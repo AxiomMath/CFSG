@@ -1,27 +1,14 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocalCover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 open scoped commutatorElement
 
 namespace CFSG.StandardType.SporadicShape
-
-private theorem gk7b_card_dvd_four_comm {H : Type*} [Group H] [Finite H]
-    (h : Nat.card H ∣ 4) : IsMulCommutative H := by
-  have h4 : Nat.card H ∣ 2 ^ 2 := by simpa using h
-  obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h4
-  interval_cases k
-  · have h1 : Nat.card H = 1 := by simpa using hk'
-    have : Subsingleton H := (Nat.card_eq_one_iff_unique.1 h1).1
-    exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-  · have : Fact (Nat.Prime (Nat.card H)) :=
-      ⟨by rw [show Nat.card H = 2 by simpa using hk']; exact Nat.prime_two⟩
-    have : IsCyclic H := isCyclic_of_prime_card (p := Nat.card H) rfl
-    infer_instance
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (by simpa using hk')
 
 theorem gk7b_card_centralizer_dvd_of_cover {Y R : Type*} [Group Y] [Finite Y] [Group R]
     {Z Y' : Subgroup Y} [(Z.subgroupOf Y').Normal] (hY' : Y'.index = 2) (hZY' : Z ≤ Y')
@@ -32,7 +19,7 @@ theorem gk7b_card_centralizer_dvd_of_cover {Y R : Type*} [Group Y] [Finite Y] [G
     Nat.card ↥(Subgroup.centralizer (E : Set Y)) ∣ 196 := by
   have hEodd : Odd (Nat.card E) := by rw [hE]; decide
   have hEY' : E ≤ Y' := fun e he =>
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal.mem_of_index_two_of_odd hY'
+    mem_of_odd_of_index_two hY'
       (Odd.of_dvd_nat hEodd (Subgroup.orderOf_dvd_natCard E he))
   let q : Y' →* R := φ.toMonoidHom.comp (QuotientGroup.mk' (Z.subgroupOf Y'))
   have hker : ∀ g : Y', q g = 1 ↔ (g : Y) ∈ Z := by
@@ -132,7 +119,7 @@ theorem gk7b_mul_comm_of_le_center {G : Type*} [Group G] [Finite G] {E : Subgrou
     a * b = b * a := by
   have : E.Normal := Subgroup.normal_of_le_center hE
   have hquot : IsMulCommutative (G ⧸ E) :=
-    gk7b_card_dvd_four_comm (H := G ⧸ E) (by rw [← Subgroup.index_eq_card]; exact h4)
+    isMulCommutative_of_card_dvd_four (E := G ⧸ E) (by rw [← Subgroup.index_eq_card]; exact h4)
   have hcE : ⁅a, b⁆ ∈ E :=
     QuotientGroup.commute_mk_iff.mp (hquot.is_comm.comm (QuotientGroup.mk a) (QuotientGroup.mk b))
   have hcZ : ⁅a, b⁆ ∈ Subgroup.center G := hE hcE

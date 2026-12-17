@@ -67,14 +67,14 @@ theorem exists_weightBasis [IsAlgClosed Ω] [CharP Ω 2] (D : Subgroup (StatedSp
     change Matrix.toLin' (matOver F n Ω ((a : StatedSp n F) * (b : StatedSp n F))) =
       Matrix.toLin' (matOver F n Ω (a : StatedSp n F)) *
         Matrix.toLin' (matOver F n Ω (b : StatedSp n F))
-    rw [map_mul, Matrix.toLin'_mul]
+    rw [map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
   have hf_pow : ∀ a : D, f a ^ 3 = 1 := by
     intro a
     have hMa : (matOver F n Ω (a : StatedSp n F)) ^ 3 = 1 := by
       rw [← map_pow, hexp (a : StatedSp n F) a.2, map_one]
     change (Matrix.toLin' (matOver F n Ω (a : StatedSp n F)) : Module.End Ω V) ^ 3 = 1
-    rw [← Matrix.toLin'_pow, hMa, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hMa, Matrix.mulVecLin_one]
     rfl
   have hf_semisimple : ∀ a : D, (f a).IsSemisimple := by
     intro a
@@ -153,11 +153,11 @@ theorem exists_weightBasis [IsAlgClosed Ω] [CharP Ω 2] (D : Subgroup (StatedSp
     intro a j
     have h : (Matrix.toLin' (matOver F n Ω (a : StatedSp n F))) (b'' j) = w a j • b'' j :=
       heigen a j
-    rwa [Matrix.toLin'_apply] at h
+    rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h
   have hdiag : ∀ a : D, LinearMap.toMatrix b'' b'' (f a) = diagonal (w a) := by
     intro a
     ext i j
-    rw [LinearMap.toMatrix_apply, heigen a j, map_smul, Finsupp.smul_apply, smul_eq_mul,
+    rw [LinearMap.toMatrix_apply, heigen a j, map_smul, _root_.smul_apply, smul_eq_mul,
       Module.Basis.repr_self]
     by_cases hij : i = j
     · subst hij
@@ -178,7 +178,7 @@ theorem exists_weightBasis [IsAlgClosed Ω] [CharP Ω 2] (D : Subgroup (StatedSp
   have hchange := basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix b'' E b'' E (f a)
   have htoMa : LinearMap.toMatrix E E (f a) = matOver F n Ω (a : StatedSp n F) := by
     simp only [E, f]
-    rw [LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
+    rw [LinearMap.toMatrix_eq_toMatrix', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
   have hmain : B * matOver F n Ω (a : StatedSp n F) * A = diagonal (w a) := by
     rw [htoMa, hdiag a] at hchange
     exact hchange

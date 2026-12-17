@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section16Conf
 public import CFSG.GH74.Uniqueness.Theorem4
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem not_mem_Z_of_mem_inf (S : ZDSetup X Z M) {t y : X} (htM : t ∉ M)
     (S.prodDisc.conjugate_eq_iff_mem hβ).mpr (Subgroup.mem_inf.mp hy).2⟩
   have h3 : conjugate M t = M := h2.trans h1.symm
   apply htM
-  have := conjugate_eq_iff_mem_normalizer.mp h3
+  have := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h3
   rwa [S.prodDisc.normalizer_eq_self] at this
 
 theorem conjugate_ne_self (S : ZDSetup X Z M) {t : X} (htM : t ∉ M) : M ≠ conjugate M t :=
@@ -46,36 +47,20 @@ section Conf
 
 variable (c : Conf16 Z M)
 
-theorem u_mem_M : c.u ∈ M := (Subgroup.mem_inf.mp c.hu).1
-
 theorem u_mem_Mt : c.u ∈ conjugate M c.t := (Subgroup.mem_inf.mp c.hu).2
 
-theorem u_mul_self : c.u * c.u = 1 := by
-  have := pow_orderOf_eq_one c.u
-  rwa [c.hu2, sq] at this
-
-theorem u_ne_one : c.u ≠ 1 := by
-  intro h
-  have h2 := c.hu2
-  rw [h, orderOf_one] at h2
-  exact absurd h2 (by norm_num)
-
-theorem u_inv : c.u⁻¹ = c.u := inv_eq_of_mul_eq_one_right (u_mul_self c)
+theorem u_inv : c.u⁻¹ = c.u := inv_eq_of_mul_eq_one_right (Conf16.u_mul_self c)
 
 theorem u_mem_B : c.u ∈ c.B := Subgroup.mem_centralizer_singleton_iff.mpr rfl
 
 theorem comm_u_of_mem_B {x : X} (hx : x ∈ c.B) : x * c.u = c.u * x :=
   Subgroup.mem_centralizer_singleton_iff.mp hx
 
-theorem B0_le_B : c.B0 ≤ c.B := Cor713.zHull_le _
-
 theorem B_le_normalizer (S : ZDSetup X Z M) : c.B ≤ normalizer (c.B0 : Set X) :=
   le_normalizer_zHull S.invariant c.B
 
 theorem mem_B0_of_mem_Z {y : X} (hy : y ∈ Z) (hyB : y ∈ c.B) : y ∈ c.B0 :=
   Subgroup.subset_closure ⟨hy, hyB⟩
-
-theorem T1_le_B : c.T1 ≤ c.B := c.hT1.le.trans inf_le_left
 
 theorem T1_le_M : c.T1 ≤ M := c.hT1.le.trans inf_le_right
 
@@ -85,10 +70,6 @@ theorem P_le_M : c.P ≤ M := c.hP.le.trans inf_le_right
 
 theorem Q_le_P : c.Q ≤ c.P := (Subgroup.closure_le _).mpr fun _ hx => hx.1
 
-theorem Q_le_B0 : c.Q ≤ c.B0 := (Q_le_P c).trans (P_le_B0 c)
-
-theorem u_mem_T1 : c.u ∈ c.T1 := mem_of_isSylowOf_centralizer (u_mem_M c) c.hu2 c.hT1
-
 theorem u_mem_J : c.u ∈ c.J := by
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
@@ -97,8 +78,6 @@ theorem u_mem_J : c.u ∈ c.J := by
 theorem z_mem_T1 : c.z ∈ c.T1 := c.hz_T1.1
 
 theorem z_mem_B0 : c.z ∈ c.B0 := mem_B0_of_mem_Z c c.hz (T1_le_B c (z_mem_T1 c))
-
-theorem t_mem_B0 : c.t ∈ c.B0 := mem_B0_of_mem_Z c c.ht c.ht_B
 
 theorem inf_B0_eq_P : c.T1 ⊓ c.B0 = c.P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -130,9 +109,9 @@ theorem false_of_four_fix_two
   have hmem : ∀ x : X, x ∈ γ → x ∈ δ → g⁻¹ * x * g ∈ c.D := by
     intro x hxγ hxδ
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-    · rw [← hg1, mem_conjugate_iff]
+    · rw [← hg1, Bender.mem_conjugate_iff_mul_inv]
       simpa [mul_assoc] using hxγ
-    · rw [← hg2, mem_conjugate_iff]
+    · rw [← hg2, Bender.mem_conjugate_iff_mul_inv]
       simpa [mul_assoc] using hxδ
   have hord : ∀ x : X, orderOf (g⁻¹ * x * g) = orderOf x := fun x => by
     have h : SemiconjBy g⁻¹ x (g⁻¹ * x * g) := by
@@ -164,58 +143,10 @@ theorem mem_M_of_comm
     rw [← hxv]
     group
   refine false_of_four_fix_two S c h165 c.hu2 hv2 hvu.symm (comm_u_of_mem_B c hvB).symm hγ
-    (self_mem_omega M) hne ?_ ?_ (u_mem_M c) hvM
-  · rw [mem_conjugate_iff, hxu]
-    exact u_mem_M c
-  · rw [mem_conjugate_iff, hxv']
+    (self_mem_omega M) hne ?_ ?_ (Conf16.u_mem_M c) hvM
+  · rw [Bender.mem_conjugate_iff_mul_inv, hxu]
+    exact Conf16.u_mem_M c
+  · rw [Bender.mem_conjugate_iff_mul_inv, hxv']
     exact hvM
-
-omit [Finite X] in
-theorem mem_or_mul_mem_of_mem_sup {Q : Subgroup X} {u : X} (hu2 : u * u = 1)
-    (hcomm : ∀ q ∈ Q, q * u = u * q) {x : X} (hx : x ∈ Q ⊔ zpowers u) : x ∈ Q ∨ x * u ∈ Q := by
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
-  have hc : ∀ y : X, y * u ∈ Q → y * u = u * y := by
-    intro y hy
-    have h1 := hcomm _ hy
-    calc y * u = y * u * u * u⁻¹ := by group
-      _ = u * (y * u) * u⁻¹ := by rw [h1]
-      _ = u * y * (u * u⁻¹) := by group
-      _ = u * y := by rw [mul_inv_cancel, mul_one]
-  let H : Subgroup X :=
-    { carrier := {y | y ∈ Q ∨ y * u ∈ Q}
-      one_mem' := Or.inl Q.one_mem
-      mul_mem' := by
-        rintro a b (ha | ha) (hb | hb)
-        · exact Or.inl (Q.mul_mem ha hb)
-        · exact Or.inr (by rw [mul_assoc]; exact Q.mul_mem ha hb)
-        · refine Or.inr ?_
-          have : a * b * u = a * u * b := by
-            rw [mul_assoc, hcomm b hb, ← mul_assoc]
-          rw [this]
-          exact Q.mul_mem ha hb
-        · refine Or.inl ?_
-          have : a * b = a * u * (b * u) := by
-            calc a * b = a * (u * u) * b := by rw [hu2, mul_one]
-              _ = a * u * (u * b) := by group
-              _ = a * u * (b * u) := by rw [hc b hb]
-          rw [this]
-          exact Q.mul_mem ha hb
-      inv_mem' := by
-        rintro a (ha | ha)
-        · exact Or.inl (Q.inv_mem ha)
-        · refine Or.inr ?_
-          have : a⁻¹ * u = (a * u)⁻¹ := by
-            rw [mul_inv_rev, hui]
-            have h1 := hc a ha
-            calc a⁻¹ * u = a⁻¹ * (a * u) * a⁻¹ := by
-                  rw [h1]; group
-              _ = u * a⁻¹ := by group
-          rw [this]
-          exact Q.inv_mem ha }
-  have hle : Q ⊔ zpowers u ≤ H := by
-    refine sup_le (fun q hq => Or.inl hq) ?_
-    rw [Subgroup.zpowers_le]
-    exact Or.inr (by rw [hu2]; exact Q.one_mem)
-  exact hle hx
 
 end CFSG.GH74.Uniqueness.Cor166

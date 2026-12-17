@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupFix
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupNum
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecStdAlt
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -39,15 +41,15 @@ theorem not_isLargeAlt_of_card_quotient {Y : Type} [Group Y] {c : ℕ}
     (hc : ∀ m : ℕ, 9 ≤ m → m.factorial / 2 ≠ c) (h : Nat.card (Y ⧸ center Y) = c) :
     ¬ IsLargeAlt Y := by
   rintro ⟨m, hm, ⟨e⟩⟩
-  have hz : center Y = ⊥ := center_eq_bot_of_alt (by omega) e
+  have hz : center Y = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) e
   have hq : Nat.card (Y ⧸ center Y) = Nat.card Y :=
     Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hz).trans QuotientGroup.quotientBot).toEquiv
-  exact hc m hm (by rw [← h, hq, card_eq_of_equiv_alt (by omega) e])
+  exact hc m hm (by rw [← h, hq, card_of_alt (by omega) e])
 
 theorem not_isLargeAlt_of_card {Y : Type} [Group Y] {c : ℕ}
     (hc : ∀ m : ℕ, 9 ≤ m → m.factorial / 2 ≠ c) (h : Nat.card Y = c) : ¬ IsLargeAlt Y := by
   rintro ⟨m, hm, ⟨e⟩⟩
-  exact hc m hm (by rw [← h, card_eq_of_equiv_alt (by omega) e])
+  exact hc m hm (by rw [← h, card_of_alt (by omega) e])
 
 theorem false_of_forall_inner {s : TauCeti.SporadicName}
     (hinner : ∀ β : MulAut (NativeSporadic.Carrier s), β ∈ inner (NativeSporadic.Carrier s))

@@ -94,7 +94,7 @@ theorem relIndex_centralizerMod_eq_index_of_fixedSection
       have hq : ((conjAct N ⟨t, hHN htH⟩ u)⁻¹ * u : ↥N) ∈ L.subgroupOf N :=
         (QuotientGroup.eq).mp hfix
       have h1 : (t * (u : G) * t⁻¹)⁻¹ * (u : G) ∈ L := by
-        simpa [conjAct_coe_apply] using Subgroup.mem_subgroupOf.mp hq
+        simpa [AutOn.coe_conjAct_apply] using Subgroup.mem_subgroupOf.mp hq
       have h2 : (u : G) * ((t * (u : G) * t⁻¹)⁻¹ * (u : G)) * (u : G)⁻¹ ∈ L :=
         (Subgroup.mem_normalizer_iff.mp (hNL u.2) _).mp h1
       have e : (u : G) * ((t * (u : G) * t⁻¹)⁻¹ * (u : G)) * (u : G)⁻¹ =
@@ -115,7 +115,7 @@ theorem relIndex_centralizerMod_eq_index_of_fixedSection
           have e : (x : G)⁻¹ * (x * t * x⁻¹ * t⁻¹) * ((x : G)⁻¹)⁻¹ =
               t * (x : G)⁻¹ * t⁻¹ * x := by group
           rwa [e] at h
-        simpa [conjAct_coe_apply, mul_assoc] using hx2
+        simpa [AutOn.coe_conjAct_apply, mul_assoc] using hx2
       simpa [X] using hxK
   calc (centralizerMod L N (Subgroup.zpowers t)).relIndex N
       = X'.relIndex N := by rw [hX'eq]

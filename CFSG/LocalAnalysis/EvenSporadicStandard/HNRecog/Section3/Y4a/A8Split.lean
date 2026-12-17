@@ -11,48 +11,6 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 open scoped commutatorElement
 
-private theorem y4aA8Split_commutator_prod_eq :
-    _root_.commutator (Elem2 2 × alternatingGroup (Fin 8)) =
-      (⊥ : Subgroup (Elem2 2)).prod ⊤ := by
-  apply le_antisymm
-  · rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [Subgroup.mem_prod]
-    refine ⟨?_, Subgroup.mem_top _⟩
-    have hxy : ⁅x, y⁆ = (⁅x.1, y.1⁆, ⁅x.2, y.2⁆) := by
-      ext <;> simp [commutatorElement_def]
-    rw [hxy]
-    exact commutatorElement_eq_one_iff_commute.mpr (Commute.all x.1 y.1)
-  · have hcommB : _root_.commutator (alternatingGroup (Fin 8)) = ⊤ :=
-      commutator_alternatingGroup_eq_top (by rw [Nat.card_fin]; norm_num)
-    have hran : (MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8))).range =
-        (⊥ : Subgroup (Elem2 2)).prod ⊤ := by
-      ext p; constructor
-      · rintro ⟨b, rfl⟩
-        exact ⟨Subgroup.mem_bot.mpr rfl, Subgroup.mem_top b⟩
-      · rintro ⟨hp1, -⟩
-        exact ⟨p.2, by ext <;> simp [Subgroup.mem_bot.mp hp1]⟩
-    rw [← hran]
-    intro x hx
-    rw [MonoidHom.mem_range] at hx
-    obtain ⟨b, rfl⟩ := hx
-    have hb : b ∈ _root_.commutator (alternatingGroup (Fin 8)) := by rw [hcommB]; trivial
-    have hmapcomm : (_root_.commutator (alternatingGroup (Fin 8))).map
-        (MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8))) =
-        ⁅(MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8))).range,
-          (MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8))).range⁆ := by
-      rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top]
-    have hmem : MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8)) b ∈
-        (_root_.commutator (alternatingGroup (Fin 8))).map
-          (MonoidHom.inr (Elem2 2) (alternatingGroup (Fin 8))) :=
-      Subgroup.mem_map.mpr ⟨b, hb, rfl⟩
-    rw [hmapcomm] at hmem
-    exact Subgroup.commutator_mono le_top le_top hmem
-
-private theorem y4aA8Split_natCard_elem2_two : Nat.card (Elem2 2) = 4 := by
-  rw [Elem2, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_fin, Nat.card_zmod]
-  norm_num
-
 private theorem y4aA8Split_mem_derivedOf_iff {G : Type} [Group G] {H : Subgroup G}
     (e : ↥H ≃* Elem2 2 × alternatingGroup (Fin 8)) (h : ↥H) :
     (h : G) ∈ derivedOf H ↔ (e h).1 = 1 := by
@@ -65,12 +23,12 @@ private theorem y4aA8Split_mem_derivedOf_iff {G : Type} [Group G] {H : Subgroup 
   · rintro ⟨h₁, hh⟩
     have hmem : e h ∈ (_root_.commutator ↥H).map e.toMonoidHom :=
       Subgroup.mem_map.mpr ⟨h, hh, rfl⟩
-    rw [hmap, y4aA8Split_commutator_prod_eq, Subgroup.mem_prod] at hmem
+    rw [hmap, commutator_prod_eq, Subgroup.mem_prod] at hmem
     exact Subgroup.mem_bot.mp hmem.1
   · intro hh
     refine ⟨h.2, ?_⟩
     have hmem : e h ∈ _root_.commutator (Elem2 2 × alternatingGroup (Fin 8)) := by
-      rw [y4aA8Split_commutator_prod_eq, Subgroup.mem_prod]
+      rw [commutator_prod_eq, Subgroup.mem_prod]
       exact ⟨Subgroup.mem_bot.mpr hh, Subgroup.mem_top _⟩
     rw [← hmap] at hmem
     obtain ⟨k, hk, hk_eq⟩ := Subgroup.mem_map.mp hmem
@@ -158,7 +116,7 @@ theorem y4a_card_inf_Gx_eq {G : Type} [Group G] {H : Subgroup G}
     Nat.card_congr (Subgroup.prodEquiv (⊤ : Subgroup (Elem2 2)) (Gx s)).toEquiv,
     Nat.card_congr (Subgroup.prodEquiv (⊥ : Subgroup (Elem2 2)) (Gx s)).toEquiv]
   simp only [Nat.card_prod, Subgroup.card_top, Subgroup.card_bot,
-    y4aA8Split_natCard_elem2_two]
+    Section4.natCard_elem2_two]
   ring
 
 theorem y4a_card_inf_Gx_of_mulEquiv {G A : Type} [Group G] [Group A] {K : Subgroup G}

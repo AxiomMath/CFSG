@@ -5,6 +5,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSzAut
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma315SzR
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma39
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -35,29 +43,6 @@ theorem quotAutHom_mem_inner_of_mem {L : Subgroup G} {l : G} (hlL : l ∈ L) :
   rw [quotAutHom_apply_mk, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
   rfl
 
-theorem isSylowOf_map_conj {p : ℕ} [Fact p.Prime] {P L : Subgroup G} (hP : IsSylowOf p P L)
-    {g : G} (hg : g ∈ normalizer (L : Set G)) :
-    IsSylowOf p (P.map (MulAut.conj g).toMonoidHom) L := by
-  rw [isSylowOf_iff] at hP ⊢
-  obtain ⟨hle, hp, hdvd⟩ := hP
-  refine ⟨?_, hp.map _, ?_⟩
-  · rintro _ ⟨z, hz, rfl⟩
-    exact (mem_normalizer_iff.mp hg z).mp (hle hz)
-  · have hcard : Nat.card (P.map (MulAut.conj g).toMonoidHom) = Nat.card P :=
-      card_map_of_injective (MulAut.conj g).injective
-    have h1 := relIndex_mul_card P L
-    have h2 := relIndex_mul_card (P.map (MulAut.conj g).toMonoidHom) L
-    rw [inf_eq_left.mpr hle] at h1
-    have hle' : P.map (MulAut.conj g).toMonoidHom ≤ L := by
-      rintro _ ⟨z, hz, rfl⟩
-      exact (mem_normalizer_iff.mp hg z).mp (hle hz)
-    rw [inf_eq_left.mpr hle', hcard] at h2
-    have hpos : 0 < Nat.card P := Nat.card_pos
-    have : (P.map (MulAut.conj g).toMonoidHom).relIndex L = P.relIndex L := by
-      apply Nat.eq_of_mul_eq_mul_right hpos
-      rw [h1, h2]
-    rwa [this]
-
 namespace SzMinCounter
 
 variable {L T : Subgroup G}
@@ -70,7 +55,7 @@ theorem inf_centralizer_eq
     centralizer (L : Set G) ⊓ centralizer ({e} : Set G) = T ⊓ centralizer (L : Set G) := by
   have hstd := hM.hyp.standard
   refine AS76b.inf_centralizer_eq_of_oddCoreIn_eq_bot hF.asc75Theorem4
-    (AS76b.tightlyEmbedded_centralizer hstd) h3.isSylowOf_T₀ (h3.isElemAbelian_T₀ hF) h4
+    (standardComponentIsStandard.tightlyEmbedded_centralizer hstd) h3.isSylowOf_T₀ (h3.isElemAbelian_T₀ hF) h4
     (AS76b.asc08Lemma34 G L hM.hyp.hyp31).2 ?_ (oddCoreIn_eq_bot_of hO) he he1
   intro hn
   apply hM.hyp.not_normal
@@ -195,9 +180,9 @@ theorem centralizer_eq_sup_of_aut
     have hev : Even (Nat.card (zpowers e)) := by
       rw [Nat.card_zpowers, orderOf_eq_prime he2 he1]
       exact even_two
-    refine AS76b.Lemma37.normalizer_le_of_le_of_even
-      (AS76b.tightlyEmbedded_centralizer hstd) hzK hev ?_
-    refine mem_normalizer_of_conj_mem_of_finite fun z hz => ?_
+    refine StandardSubgroupAPI.normalizer_le_normalizer_of_le_of_even
+      (standardComponentIsStandard.tightlyEmbedded_centralizer hstd) hzK hev ?_
+    refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨k, rfl⟩ := hz
     refine ⟨k, ?_⟩
     simp only
@@ -220,7 +205,7 @@ theorem centralizer_eq_sup_of_aut
   by_cases hin : quotAutHom L ⟨x, hxN⟩ ∈ inner (rankTwoQuot L)
   ·
     have hxLK := mem_sup_centralizer_of_quotAut_mem_inner hLp hxN hin
-    obtain ⟨l, hl, k, hk, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer
+    obtain ⟨l, hl, k, hk, rfl⟩ := gmh_exists_mul_of_mem_sup
       (le_normalizer.trans (AS76b.normalizer_centralizer_eq hstd).ge) hxLK
     have hkT₀ : k ∈ T₀ := by
       rw [← hCK]
@@ -232,7 +217,7 @@ theorem centralizer_eq_sup_of_aut
         _ = l⁻¹ * (e * l) * k := by group
         _ = l⁻¹ * (l * e) * k := by rw [hle]
         _ = e * k := by group
-    exact mul_mem (mem_sup_right hl) (mem_sup_left hkT₀)
+    exact mul_mem (Subgroup.mem_sup_right hl) (Subgroup.mem_sup_left hkT₀)
   · exfalso
     set Q := rankTwoQuot L with hQ
     have hOutodd : Odd (Nat.card (Outer Q)) := odd_card_outer_of_sz hM.one_le eS
@@ -255,7 +240,7 @@ theorem centralizer_eq_sup_of_aut
     obtain ⟨k, hkL, hk⟩ := h3.isSylowOf_T₁.exists_mem_conj (isSylowOf_map_conj h3.isSylowOf_T₁ hx2N)
     set n := k⁻¹ * x ^ 2 with hn
     have hnT₁ : n ∈ normalizer ((T ⊓ L : Subgroup G) : Set G) := by
-      refine mem_normalizer_of_conj_mem_of_finite fun t ht => ?_
+      refine mem_normalizer_of_forall_conj_mem fun t ht => ?_
       have hmem : x ^ 2 * t * (x ^ 2)⁻¹ ∈ (T ⊓ L).map (MulAut.conj (x ^ 2)).toMonoidHom :=
         ⟨t, ht, rfl⟩
       have := (hk _).mp hmem
@@ -271,9 +256,9 @@ theorem centralizer_eq_sup_of_aut
         _ = (t * k⁻¹) * x ^ 2 := by rw [hkt]
         _ = t * n := by rw [hn]; group
     have hnA : n ∈ normalizer ((gmsA L T : Subgroup G) : Set G) :=
-      mem_normalizer_inf hnT₁ (mem_normalizer_centralizer hnT₁)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hnT₁ (mem_normalizer_centralizer_of_mem_normalizer hnT₁)
     have hnV : n ∈ normalizer ((gmsV L T : Subgroup G) : Set G) :=
-      mem_normalizer_sup hnA (centralizer_le_normalizer _
+      mem_normalizer_sup_of_mem hnA (centralizer_le_normalizer _
         (mem_centralizer_iff.mpr fun t ht => (hnT₀ t ht).symm))
     have hp : (2 ^ (2 * 1 + 1) - 1).Prime := by norm_num
     obtain ⟨j, hj⟩ := hy.exists_aut_eq_of_prime h313 hX h3 hF hp hnV hnT₀
@@ -322,9 +307,9 @@ theorem centralizer_gmsV_eq_of_aut
     obtain ⟨⟨e, he⟩, he1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp h3.T₀_ne_bot
     have he1' : e ≠ 1 := fun h => he1 (Subtype.ext h)
     have hxe : x ∈ centralizer ({e} : Set G) := mem_centralizer_singleton_iff.mpr
-      (mem_centralizer_iff.mp hx e (mem_sup_right he)).symm
+      (mem_centralizer_iff.mp hx e (Subgroup.mem_sup_right he)).symm
     rw [hM.centralizer_eq_sup_of_aut h3 hF hZ h4 hO hAut he he1'] at hxe
-    obtain ⟨t, ht, l, hl, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer
+    obtain ⟨t, ht, l, hl, rfl⟩ := gmh_exists_mul_of_mem_sup
       (inf_le_right.trans h3.centralizer_le_normalizer) hxe
     obtain ⟨hA₁card, -, -⟩ := hX.sylow h3
     have hA₁1 : gmsA L T ≠ ⊥ := by
@@ -335,10 +320,10 @@ theorem centralizer_gmsV_eq_of_aut
     obtain ⟨⟨a, ha⟩, ha1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hA₁1
     have ha1' : a ≠ 1 := fun h => ha1 (Subtype.ext h)
     have haL : a ∈ L := ha.1.2
-    have ha2 : a ^ 2 = 1 := hVel.2 a (mem_sup_left ha)
+    have ha2 : a ^ 2 = 1 := hVel.2 a (Subgroup.mem_sup_left ha)
     have hla : l * a = a * l := by
       have h1 : (t * l) * a = a * (t * l) :=
-        (mem_centralizer_iff.mp hx a (mem_sup_left ha)).symm
+        (mem_centralizer_iff.mp hx a (Subgroup.mem_sup_left ha)).symm
       have h2 : t * a = a * t := (mem_centralizer_iff.mp ht.2 a haL).symm
       calc l * a = t⁻¹ * ((t * l) * a) := by group
         _ = t⁻¹ * (a * (t * l)) := by rw [h1]

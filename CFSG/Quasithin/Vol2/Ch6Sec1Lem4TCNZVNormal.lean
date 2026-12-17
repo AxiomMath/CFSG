@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCFinal
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCNZVOrder
 public import CFSG.Quasithin.EmptyFaithful.T1521SCutComp
 public import CFSG.Quasithin.Vol2.Ch1EightFourInit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -29,7 +31,7 @@ theorem nZVNormalFact_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
   have hTN : T ≤ Subgroup.normalizer (L : Set G) := hTM.trans h.normal
   have hTV : T ≤ Subgroup.normalizer (V : Set G) := Hyp611.T_le_normalizer h
   have hTC : T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-    Subgroup.le_centralizer_iff.mpr ((quasithinOmegaOneCenter_le_inf T).trans inf_le_right)
+    Subgroup.le_centralizer_iff.mpr ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   have hTM₁ : T ≤ M₁ := hTC.trans hCM₁
   have hTH : T ≤ H := by
     intro t ht
@@ -70,7 +72,7 @@ theorem nZVNormalFact_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
         ⟨hZn, hZp.of_equiv (Subgroup.subgroupOfEquivOfLe hZH).symm⟩)
     exact hmem (Subgroup.mem_subgroupOf.mpr hz)
   have hHne : pCoreOf 2 H ≠ ⊥ := fun h0 => hZne (le_bot_iff.mp (h0 ▸ hZpc))
-  have hK₁H : K₁ ≤ H := hKZ.trans (centralizer_le_normalizer614 Z)
+  have hK₁H : K₁ ≤ H := hKZ.trans (centralizer_le_normalizer_self Z)
   have hB : K₁ ∈ lFamily T :=
     cComp_mem_of_le hK₁ le_sup_left (sup_le (le_of_mem_cComp hK₁) hTM₁)
   obtain ⟨L', hL', hK₁L'⟩ := lemma_1_2_4_exists hqtke hsim hnab h37 h39 hHne hSylH hK₁H hB
@@ -84,7 +86,7 @@ theorem nZVNormalFact_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
     rw [hi, hK₁card]
   rcases lemma_1_2_4_list hqtke hsim hnab h312 hHne hSylH hK₁H hB hL' hK₁L' with heq | hcase | hnq
   ·
-    have hpT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hSylH
+    have hpT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hSylH
     have hL'N : L' ≤ Subgroup.normalizer (K₁ : Set G) := by
       intro x hx
       have hxH : x ∈ H := le_of_mem_cComp hL' hx
@@ -106,7 +108,7 @@ theorem nZVNormalFact_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK
     have hK₁L'n : (K₁.subgroupOf L').Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hK₁L').mpr hL'N
     have hsub : IsSubnormal K₁ H :=
-      CFSG.Quasithin.A3.subnormal_trans (CFSG.Quasithin.A3.subnormal_of_normal hK₁L' hK₁L'n)
+      LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (CFSG.Quasithin.A3.subnormal_of_normal hK₁L' hK₁L'n)
         (subnormal_of_mem_cComp hL')
     have hK₁eq : K₁ = L' := by
       by_contra hne

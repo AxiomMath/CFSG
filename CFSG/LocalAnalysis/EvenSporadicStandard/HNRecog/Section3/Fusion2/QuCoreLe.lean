@@ -5,32 +5,13 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.DerivedOf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.QzConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.Qz
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private theorem mem_pCoreOf_conj {G : Type} [Group G] {H : Subgroup G} {g y : G}
-    (hgn : g ∈ Subgroup.normalizer H) (hy : y ∈ CFSG.Open.pCoreOf 2 H) :
-    g * y * g⁻¹ ∈ CFSG.Open.pCoreOf 2 H := by
-  obtain ⟨m, hm, hmval⟩ :=
-    Subgroup.mem_map.mp (show y ∈ (CFSG.pCore 2 ↥H).map H.subtype from hy)
-  have hmap : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hgn
-  let f : ↥H ≃* ↥H :=
-    (MulEquiv.subgroupMap (MulAut.conj g) H).trans (MulEquiv.subgroupCongr hmap)
-  have hfm : f m ∈ CFSG.pCore 2 ↥H := by
-    rw [← CFSG.pCore_map_iso 2 f]
-    exact Subgroup.mem_map_of_mem f.toMonoidHom hm
-  refine Subgroup.mem_map.mpr ⟨f m, hfm, ?_⟩
-  have hfval : (f m : G) = g * (m : G) * g⁻¹ := by
-    show ((MulEquiv.subgroupMap (MulAut.conj g) H) m : G) = g * (m : G) * g⁻¹
-    rw [MulEquiv.coe_subgroupMap_apply, MulAut.conj_apply]
-  show (f m : G) = g * y * g⁻¹
-  rw [hfval, ← hmval]
-  rfl
 
 theorem not_mem_pCore_derived_of_central {G : Type} [Group G] {X : Subgroup G} (hT : TwoFourData X)
     {c : G} (hc : ∀ g ∈ X, g * c * g⁻¹ = c) (hc2 : c ^ 2 = 1) (hc1 : c ≠ 1) :

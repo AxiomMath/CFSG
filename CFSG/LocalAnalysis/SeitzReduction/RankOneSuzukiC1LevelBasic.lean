@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1Stage
 public import CFSG.LocalAnalysis.SeitzReduction.Endgame
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -179,10 +180,6 @@ theorem relIndex_sup_eq_relIndex_inf {H K : Subgroup G} (hK : H ≤ normalizer (
           simp [mem_subgroupOf]]
     _ = (H ⊓ K).relIndex H := relIndex_subgroupOf (H := H ⊓ K) (K := H) (L := NG) hK
 
-theorem comm_t_mul (x y t : G) :
-    x * y * t * (x * y)⁻¹ * t⁻¹ = x * (y * t * y⁻¹ * t⁻¹) * x⁻¹ * (x * t * x⁻¹ * t⁻¹) := by
-  group
-
 end SzC1
 
 namespace SzC1Stage
@@ -219,7 +216,7 @@ theorem V_le_U₁ : V ≤ U₁ := le_sup_right.trans h.sup_le_U₁
 
 theorem t_mem_U : t ∈ U := by
   rw [← h.sup_eq]
-  exact mem_sup_right (mem_zpowers t)
+  exact Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem conj_mem_U₁ {x : G} (hx : x ∈ U) {w : G} (hw : w ∈ U₁) : x * w * x⁻¹ ∈ U₁ :=
   (mem_normalizer_iff.mp (h.U₁_normal hx) w).mp hw
@@ -227,7 +224,7 @@ theorem conj_mem_U₁ {x : G} (hx : x ∈ U) {w : G} (hw : w ∈ U₁) : x * w *
 theorem t_mem_normalizer_U₁ : t ∈ normalizer (U₁ : Set G) := h.U₁_normal h.t_mem_U
 
 theorem mem_or_mul_t_mem {x : G} (hx : x ∈ U) : x ∈ U₁ ∨ x * t ∈ U₁ :=
-  CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers h.t_mul_self h.t_mem_normalizer_U₁
+  diag_mem_sup_zpowers h.t_mul_self h.t_mem_normalizer_U₁
     (by rw [h.sup_eq]; exact hx)
 
 theorem conj_V {x : G} (hx : x ∈ U₁) {r : G} (hr : r ∈ V) : x * r * x⁻¹ ∈ V := by
@@ -270,7 +267,7 @@ theorem t_mem_normalizer_sup : t ∈ normalizer ((szT₁ L T ⊔ V : Subgroup G)
       _ = y * t * r * t := by rw [← h.t_comm hy]
       _ = y * (t * r * t⁻¹) := by rw [h.t_inv]; group
   rw [e, h.inv r hr]
-  exact mul_mem (mem_sup_left hy) (mem_sup_right (inv_mem hr))
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (inv_mem hr))
 
 theorem t_mem_normalizer_T₁ : t ∈ normalizer (szT₁ L T : Set G) :=
   mem_normalizer_of_forall_inv_mul_mul_mem fun y hy => by
@@ -306,7 +303,7 @@ theorem mem_T₁_of_comm {z : G} (hz : z ∈ U₁) (hzt : z * t = t * z) : z ∈
   have hz' : z ∈ U ⊓ centralizer ({t} : Set G) :=
     mem_inf.mpr ⟨h.U₁_le hz, mem_centralizer_singleton_iff.mpr hzt⟩
   rw [h.inf_centralizer] at hz'
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers h.t_mul_self
+  rcases diag_mem_sup_zpowers h.t_mul_self
     h.t_mem_normalizer_T₁ hz' with h1 | h1
   · exact h1
   · exact absurd (by simpa using mul_mem (inv_mem hz) (h.T₁_le_U₁ h1)) h.t_not_mem

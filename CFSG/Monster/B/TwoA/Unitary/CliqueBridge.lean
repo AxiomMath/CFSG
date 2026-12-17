@@ -39,8 +39,6 @@ theorem coe_su6Equiv (h : SU6) :
     (((su6Equiv h : SU frobeniusF4 6) : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) =
       su6Mat h := rfl
 
-theorem pow_six_F4 : ∀ b : F4, b ≠ 0 → b ^ 6 = 1 := by decide
-
 theorem map_su6Equiv_scalars :
     ((LinearFlag.scalars 6 K).subgroupOf SU6).map su6Equiv.toMonoidHom = scalars := by
   ext g
@@ -55,7 +53,7 @@ theorem map_su6Equiv_scalars :
       rw [ha, map_zero, Matrix.det_zero] at this
       exact zero_ne_one this
     let c : Kˣ := Units.mk0 (show K from a) ha0
-    exact ⟨c, Units.ext (pow_six_F4 a ha0), ha⟩
+    exact ⟨c, Units.ext (Fischer.unit_pow_six a ha0), ha⟩
 
 theorem c2e6_projSU_equiv :
     (∀ v w : Fin 6 → K, herm6 v w = herm v w) ∧

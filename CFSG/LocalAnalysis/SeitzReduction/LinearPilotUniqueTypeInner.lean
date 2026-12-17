@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotEndFieldBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionBNormalForm
 public import CFSG.LargeExtraspecial.GLRCent
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalIso
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,13 +33,9 @@ theorem factorization_card_GL_two_pow {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K 
     generalize (2 ^ f) ^ j = s at h1 h2 hdvd
     omega
   have hne : ∏ j ∈ Finset.Icc 1 a, ((2 ^ f) ^ j - 1) ≠ 0 := fun h => hodd (h ▸ dvd_zero 2)
-  rw [Nat.factorization_mul (pow_ne_zero _ (pow_ne_zero _ two_ne_zero)) hne, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ (pow_ne_zero _ two_ne_zero)) hne, add_apply,
     ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
-
-theorem factorization_two_le_of_dvd {m m' : ℕ} (h : m ∣ m') (hm' : m' ≠ 0) :
-    m.factorization 2 ≤ m'.factorization 2 :=
-  (Nat.factorization_le_iff_dvd (fun h0 => hm' (Nat.eq_zero_of_zero_dvd (h0 ▸ h))) hm').2 h 2
 
 theorem factorization_card_mulAut_projectiveSL_le (hn : 3 ≤ n) {f : ℕ} (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ f) :
@@ -75,8 +74,8 @@ theorem factorization_card_mulAut_projectiveSL_le (hn : 3 ≤ n) {f : ℕ} (hf :
   have hi0 : E.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hr0 : D.relIndex E ≠ 0 := ne_zero_of_dvd_ne_zero (by omega) hEDidx
   have hD0 : Nat.card D ≠ 0 := Nat.card_pos.ne'
-  rw [hAut, Nat.factorization_mul hi0 (mul_ne_zero hr0 hD0), Finsupp.add_apply,
-    Nat.factorization_mul hr0 hD0, Finsupp.add_apply]
+  rw [hAut, Nat.factorization_mul hi0 (mul_ne_zero hr0 hD0), add_apply,
+    Nat.factorization_mul hr0 hD0, add_apply]
   have h1 : E.index.factorization 2 ≤ 1 := by
     have := factorization_two_le_of_dvd hEidx two_ne_zero
     rwa [Nat.Prime.factorization_self Nat.prime_two] at this
@@ -92,17 +91,6 @@ end AutOrder
 section Centralizer
 
 variable {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
-
-omit [Field F] [Finite F] [CharP F 2] in
-theorem odd_card_sub_one_of_two_pow {e : ℕ} (he : 1 ≤ e) (hF : Nat.card F = 2 ^ e) :
-    Odd (Nat.card F - 1) := by
-  rw [hF]
-  obtain ⟨r, hr⟩ := (Nat.even_pow' (by omega : e ≠ 0)).2 even_two
-  refine ⟨r - 1, ?_⟩
-  have : 1 ≤ r := by
-    have := Nat.one_le_two_pow (n := e)
-    omega
-  omega
 
 omit [CharP F 2] in
 theorem factorization_card_centralizer_toGL {e : ℕ} (he : 1 ≤ e) (hF : Nat.card F = 2 ^ e)
@@ -145,18 +133,15 @@ theorem factorization_card_centralizer_toGL {e : ℕ} (he : 1 ≤ e) (hF : Nat.c
   rw [← hrel]
   have hr0 : Kd.relIndex C ≠ 0 := ne_zero_of_dvd_ne_zero (Nat.pos_of_ne_zero
     (by rintro h; rw [h] at hodd; exact absurd hodd (by decide))).ne' hidx
-  rw [Nat.factorization_mul hr0 Nat.card_pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul hr0 Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.2 hodd)
       (even_iff_two_dvd.2 (h2.trans hidx))), zero_add]
-
-theorem two_mul_choose_two_eq (a : ℕ) : 2 * (a * (a - 1) / 2) = a * (a - 1) :=
-  Nat.two_mul_div_two_of_even (Nat.even_mul_pred_self a)
 
 theorem choose_two_add_three_le {k m : ℕ} (hn : 3 ≤ 2 * k + m) :
     (2 * k + m) * (2 * k + m - 1) / 2 + 3 ≤
       2 * (k * (k - 1) / 2) + 2 * (m * (m - 1) / 2) + 2 * (k * k + m * k + k * m) := by
-  rw [two_mul_choose_two_eq, two_mul_choose_two_eq]
-  have h2 := two_mul_choose_two_eq (2 * k + m)
+  rw [two_mul_choose, two_mul_choose]
+  have h2 := two_mul_choose (2 * k + m)
   have hk : k * (k - 1) + k = k * k := by
     rcases Nat.eq_zero_or_pos k with rfl | hk
     · rfl
@@ -208,8 +193,8 @@ theorem le_factorization_card_centralizer_GL {f : ℕ} (hf : 1 ≤ f)
   have hGk := factorization_card_GL_two_pow h2f hF k
   have hGm := factorization_card_GL_two_pow h2f hF m
   rw [Nat.factorization_mul (mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne')
-      (pow_ne_zero _ (by rw [hF]; positivity)), Finsupp.add_apply,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hGk, hGm,
+      (pow_ne_zero _ (by rw [hF]; positivity)), add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hGk, hGm,
     hF, ← pow_mul, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   have harith := choose_two_add_three_le (k := k) (m := m) (by omega)
   rw [show 2 * k + m = n by omega] at harith
@@ -240,7 +225,7 @@ theorem le_factorization_card_centralizer_projectiveSL {f : ℕ} (hf : 1 ≤ f)
     Nat.factorization_eq_zero_of_not_dvd fun h2 =>
       (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 (h2.trans hkerdvd))
   have hv : (Nat.card (C.map (proj n F))).factorization 2 = (Nat.card C).factorization 2 := by
-    rw [← hfac, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [← hfac, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       hker2, zero_add]
   rw [hv, ← factorization_card_centralizer_toGL (by omega : 1 ≤ 2 * f) hF (by omega) A]
   exact le_factorization_card_centralizer_GL hf hF hn (by rw [← map_mul, hAA, map_one])
@@ -252,7 +237,7 @@ theorem innerInvolutionExclusion {f : ℕ} (hf : 1 ≤ f) (hn : 3 ≤ n) {K : Ty
   have h1 := le_factorization_card_centralizer_projectiveSL hf hF hn hy
   have h2 := factorization_card_mulAut_projectiveSL_le (K := K) hn hf hK
   have h3 := factorization_two_le_of_dvd hdvd (mul_ne_zero two_ne_zero Nat.card_pos.ne')
-  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
     Nat.Prime.factorization_self Nat.prime_two] at h3
   have hv : f.factorization 2 < f := Nat.factorization_lt 2 (by omega)
   omega

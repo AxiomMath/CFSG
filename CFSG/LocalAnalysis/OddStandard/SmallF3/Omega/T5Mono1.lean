@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Frame
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmega
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,20 +15,6 @@ open CFSG.ClassicalInvolution
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V} {ι : Type} [Fintype ι] [DecidableEq ι] {c : ZMod 3}
-
-private theorem mul_self_eq_one_prod
-    (a : (ZMod 3)ˣ × Multiplicative (TauCeti.SquareClassGroup (ZMod 3))) : a * a = 1 := by
-  obtain ⟨u, b⟩ := a
-  refine Prod.ext ?_ ?_
-  · show u * u = 1
-    rcases aux_units_zmod3 u with h | h <;> rw [h] <;> decide
-  · show b * b = 1
-    apply Multiplicative.toAdd.injective
-    rw [toAdd_mul, toAdd_one]
-    have h : (2 : ℕ) • Multiplicative.toAdd b = 0 := by
-      rw [← Nat.cast_smul_eq_nsmul (ZMod 2) 2 (Multiplicative.toAdd b),
-        CharP.cast_eq_zero (ZMod 2) 2, zero_smul]
-    simpa [two_nsmul] using h
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem NFrame.exists_permOrth (fr : NFrame Q ι c) (σ : Equiv.Perm ι) :

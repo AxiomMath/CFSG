@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154Fld
 public import CFSG.GH74.L5U5.Models
 public import CFSG.Models.PGLSimple
 public import CFSG.Assembly.OpenBridges
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -49,13 +52,13 @@ theorem lin_J_equiv {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [Group 
           Matrix.GeneralLinearGroup.scalar (Fin d) z * (B * glMap σ (ι (m : GL (Fin d₁) D₁)) * B⁻¹) := by
   have hJS : J ≤ S := hJ.1.trans inf_le_left
   have hφx : φx = MulAut.congr θ (MI.indAut p S x hxN) := (MI.induces_indRel_iff hxN θ).1 hindx
-  have hpow : φx ^ p = 1 := by rw [hφx, ← map_pow, l154_indAut_pow_eq_one hxN hxp, map_one]
+  have hpow : φx ^ p = 1 := by rw [hφx, ← map_pow, FP.indAut_pow_eq_one hxN hxp, map_one]
   have hxN' : x⁻¹ ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.inv_mem _ hxN
   have hJ' : GLAPComponent p (S ⊓ Subgroup.centralizer ({x⁻¹} : Set Ω)) J := by
-    rw [l154_centralizer_inv_singleton]
+    rw [centralizer_inv_singleton]
     exact hJ
   have hT := glaPComponent_chevTransfer hp hxN'
-    (l154_isPGroup_zpowers_of_pow_eq_one (by simp [inv_pow, hxp])) hJ'
+    (isPGroup_zpowers_four (by simp [inv_pow, hxp])) hJ'
   set JP : Subgroup (LargeEvenProj (StatedSL d K)) := (chevTransfer p S J).map θ.toMonoidHom with hJPdef
   have hcompat : ∀ k : PSimple p S, θ (MI.indAut p S x hxN k) = φx (θ k) := by
     intro k
@@ -103,11 +106,11 @@ theorem lin_J_equiv {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [Group 
     exact hmemJP _ h1
   have hcen₁ : ∀ m : ↥(StatedSL d₁ D₁), q₁ m = 1 → m ∈ Subgroup.center ↥(StatedSL d₁ D₁) := by
     intro m hm
-    rw [CFSG.GH74.L5U5.center_statedSL_eq (F := D₁) d₁]
+    rw [Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL (K := D₁) d₁]
     exact (QuotientGroup.eq_one_iff m).1 hm
   have hcen₁' : ∀ m : ↥(StatedSL d₁ D₁), m ∈ Subgroup.center ↥(StatedSL d₁ D₁) → q₁ m = 1 := by
     intro m hm
-    rw [CFSG.GH74.L5U5.center_statedSL_eq (F := D₁) d₁] at hm
+    rw [Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL (K := D₁) d₁] at hm
     exact (QuotientGroup.eq_one_iff m).2 hm
   have hker₁ : ∀ m, Ψ m = 1 → q₁ m = 1 := by
     intro m hm
@@ -146,7 +149,7 @@ theorem lin_J_equiv {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [Group 
     obtain ⟨m, hm⟩ := hρΨ l
     have hqm : q₁ m = 1 := by rw [← hΘ l m hm]; exact hl
     have hmc := hcen₁ m hqm
-    refine mem_center_of_commutator_mem_center hperfJ fun j => ?_
+    refine ggrk_mem_center_of_commutator_mem_center hperfJ fun j => ?_
     apply hρJker
     rw [MonoidHom.mem_ker, map_commutatorElement]
     obtain ⟨m', hm'⟩ := hρΨ j

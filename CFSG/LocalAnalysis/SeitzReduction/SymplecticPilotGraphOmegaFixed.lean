@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphOmegaNeighbour
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamField
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

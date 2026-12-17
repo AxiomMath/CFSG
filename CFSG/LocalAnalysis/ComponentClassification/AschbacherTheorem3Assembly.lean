@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Wreat
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SmallIndex
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -72,17 +74,6 @@ theorem inf_H (h : Hyp3 Q T P S) :
 
 end Hyp3
 
-theorem pCoreOf_le_of_isSylowOf {S K : Subgroup X} (hS : IsSylowOf 2 S K) :
-    pCoreOf 2 K ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hO2 : IsPGroup 2 (pCoreOf 2 K) := LieType.BorelTits.pCoreOf_isPGroup 2 K
-  have hSN : S ≤ Subgroup.normalizer (pCoreOf 2 K : Set X) :=
-    hS.le.trans (LieType.BorelTits.le_normalizer_pCoreOf 2 K)
-  have hsup : IsPGroup 2 (S ⊔ pCoreOf 2 K : Subgroup X) :=
-    IsPGroup.to_sup_of_normal_right' hS.isPGroup hO2 hSN
-  have heq := hS.eq_of_le le_sup_left (sup_le hS.le (LieType.BorelTits.pCoreOf_le 2 K)) hsup
-  exact le_sup_right.trans heq.le
-
 omit [Finite X] in
 theorem sup_inf_le_of_inf_eq_bot {N K Q : Subgroup X} (hKQ : K ≤ Q)
     (hKN : K ≤ Subgroup.normalizer (N : Set X)) (hNQ : N ⊓ Q = ⊥) : (N ⊔ K) ⊓ Q ≤ K := by
@@ -113,7 +104,7 @@ theorem oTwoPrime_eq_commutator {Q T S : Subgroup X} {g : X} (hF : Frame Q T)
   have hO₂N : Q ⊔ T ≤ Subgroup.normalizer (O₂ : Set X) :=
     LieType.BorelTits.le_normalizer_pCoreOf 2 (Q ⊔ T)
   have hQN : Q ≤ Subgroup.normalizer (O₂ : Set X) := le_sup_left.trans hO₂N
-  have hO₂S : O₂ ≤ S := pCoreOf_le_of_isSylowOf hS
+  have hO₂S : O₂ ≤ S := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hS
   have hWQ : (T ⊔ rightConjugate T g) ⊓ Q ≤ L := by
     rintro w ⟨hw, hwQ⟩
     have hTN : T ≤ Subgroup.normalizer (rightConjugate T g : Set X) :=
@@ -207,7 +198,7 @@ theorem isMulCommutative_of_psl {Q T S : Subgroup X} {n : ℕ} (hF : Frame Q T) 
     exact hF.commutator_le
   have hLN : L ≤ Subgroup.normalizer (O₂ : Set X) :=
     (hLQ.trans le_sup_left).trans (LieType.BorelTits.le_normalizer_pCoreOf 2 (Q ⊔ T))
-  have hO₂S : O₂ ≤ S := pCoreOf_le_of_isSylowOf hS
+  have hO₂S : O₂ ≤ S := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hS
   have hSO : S ≤ oTwoPrime (Q ⊔ T) := by
     intro s hs
     obtain ⟨k, hk⟩ := hS.isPGroup ⟨s, hs⟩

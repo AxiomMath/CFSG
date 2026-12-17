@@ -20,8 +20,6 @@ theorem mem_l256 {c : ℕ} (h : c < 256) : c ∈ l256 :=
 
 theorem rd4_lt (T k : ℕ) : rd 4 T k < 16 := Nat.mod_lt _ (by norm_num)
 
-theorem xor_lt16 : ∀ i < 16, ∀ k < 16, i ^^^ k < 16 := by decide
-
 theorem ePhi_zero : ePhi 0 = 1 := by simp [ePhi]
 
 theorem pPhi_zero : pPhi 0 = 1 := by simp [pPhi]
@@ -53,7 +51,7 @@ theorem enc_pPhi_rd (h : tabOK D = true) {i : ℕ} (hi : i < 16) : enc (pPhi i) 
 theorem ePhi_mul (h : tabOK D = true) {i k : ℕ} (hi : i < 16) (hk : k < 16) :
     ePhi i * ePhi k = ePhi (i ^^^ k) := by
   refine enc_injective ?_
-  rw [enc_mul, enc_ePhi_rd h hi, enc_ePhi_rd h hk, enc_ePhi_rd h (xor_lt16 i hi k hk),
+  rw [enc_mul, enc_ePhi_rd h hi, enc_ePhi_rd h hk, enc_ePhi_rd h (CGT.PushingUpLit.SolK.S5Mod.xor_lt_aux i hi k hk),
     (tab_facts h hi hk).2.1]
 
 theorem pPhi_mul (h : tabOK D = true) {i k : ℕ} (hi : i < 16) (hk : k < 16) :
@@ -83,7 +81,7 @@ theorem ePhi_perm (h : tabOK D = true) {i : ℕ} (hi : i < 16) : (ePhi i).perm =
 theorem mulS_mod (c d : ℕ) :
     mulS D c d % 16 = c % 16 ^^^ rd 4 D.AT (16 * (c / 16 % 16) + d % 16) ∧
       mulS D c d / 16 % 16 = rd 4 D.MT (16 * (c / 16 % 16) + d / 16 % 16) := by
-  have h1 := xor_lt16 _ (Nat.mod_lt c (by norm_num)) _ (rd4_lt D.AT (16 * (c / 16 % 16) + d % 16))
+  have h1 := CGT.PushingUpLit.SolK.S5Mod.xor_lt_aux _ (Nat.mod_lt c (by norm_num)) _ (rd4_lt D.AT (16 * (c / 16 % 16) + d % 16))
   have h2 := rd4_lt D.MT (16 * (c / 16 % 16) + d / 16 % 16)
   unfold mulS
   generalize c % 16 ^^^ rd 4 D.AT (16 * (c / 16 % 16) + d % 16) = x at h1 ⊢
@@ -91,7 +89,7 @@ theorem mulS_mod (c d : ℕ) :
   omega
 
 theorem mulS_lt (c d : ℕ) : mulS D c d < 256 := by
-  have h1 := xor_lt16 _ (Nat.mod_lt c (by norm_num)) _ (rd4_lt D.AT (16 * (c / 16 % 16) + d % 16))
+  have h1 := CGT.PushingUpLit.SolK.S5Mod.xor_lt_aux _ (Nat.mod_lt c (by norm_num)) _ (rd4_lt D.AT (16 * (c / 16 % 16) + d % 16))
   have h2 := rd4_lt D.MT (16 * (c / 16 % 16) + d / 16 % 16)
   unfold mulS
   generalize c % 16 ^^^ rd 4 D.AT (16 * (c / 16 % 16) + d % 16) = x at h1 ⊢

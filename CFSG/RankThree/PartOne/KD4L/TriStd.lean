@@ -19,34 +19,6 @@ open scoped Matrix MatrixGroups commutatorElement
 
 section Simple
 
-theorem isQuasisimple_of_isSimpleGroup {G : Type*} [Group G] (hs : IsSimpleGroup G)
-    (hnc : ∃ x y : G, x * y ≠ y * x) : CFSG.IsQuasisimple G := by
-  have hperf : Group.IsPerfect G := by
-    rcases hs.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      apply hxy
-      have : ⁅x, y⁆ ∈ commutator G := Subgroup.commutator_mem_commutator (Subgroup.mem_top x)
-        (Subgroup.mem_top y)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    · exact ⟨h⟩
-  have hs' : IsSimpleGroup (G ⧸ (⊥ : Subgroup G)) := by
-    have : Nontrivial (G ⧸ (⊥ : Subgroup G)) := QuotientGroup.quotientBot.symm.injective.nontrivial
-    exact IsSimpleGroup.isSimpleGroup_of_surjective (QuotientGroup.mk' (⊥ : Subgroup G))
-      (QuotientGroup.mk'_surjective _)
-  refine CFSG.LieType.CurtisTits.isQuasisimple_of_isSimpleGroup_quotient (⊥ : Subgroup G) bot_le
-    hperf hs' ?_
-  obtain ⟨x, y, hxy⟩ := hnc
-  refine ⟨x, y, fun h => hxy ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, Subgroup.mem_bot,
-    inv_mul_eq_one] at h
-  exact h
-
-theorem isQuasisimple_of_mulEquiv' {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hG : CFSG.IsQuasisimple G) : CFSG.IsQuasisimple H :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv e hG
-
 end Simple
 
 
@@ -128,7 +100,7 @@ theorem StdTwist.finite_quasisimple (h : StdTwist n₁ π e) (hf : 1 ≤ f) :
     exact Subtype.finite
   have hψ : stdLayer ℓ f n₁ ≃* graphFixedRootGroup TwistTag.D4 K σ := h.layerEquiv.trans φ
   exact ⟨Finite.of_equiv _ hψ.symm.toEquiv,
-    isQuasisimple_of_mulEquiv' hψ.symm (isQuasisimple_of_isSimpleGroup hsimple hnc)⟩
+    LocalCores.isQuasisimple_of_mulEquiv hψ.symm (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hsimple hnc)⟩
 
 omit [IsAlgClosed L] in
 theorem middle_SL2_mem_stdLayer

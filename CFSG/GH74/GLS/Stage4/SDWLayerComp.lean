@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage4.T2P56bSyl
 public import CFSG.Milestones.LR_semidihedral_simple_recognition
 public import CFSG.Milestones.LR_wreathed_simple_recognition
 public import CFSG.GH74.GLS.LU.Local.SL2Pure
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -36,25 +37,13 @@ theorem hasSDOrWreathedSylow_normal_odd {X : Type} [Group X] [Finite X] {E : Sub
   · exact Or.inl ⟨m, hm, ⟨hiso.trans e⟩⟩
   · exact Or.inr ⟨m, hm, ⟨hiso.trans e⟩⟩
 
-theorem hasSL2Model_subgroupOf' {G : Type} [Group G] {X K : Subgroup G} (hKX : K ≤ X) {P : ℕ → Prop}
-    (h : HasSL2Model ↥K P) : HasSL2Model ↥(K.subgroupOf X) P := by
-  obtain ⟨F, iF, iFin, hF, ⟨e⟩⟩ := h
-  exact ⟨F, iF, iFin, hF, ⟨(Subgroup.subgroupOfEquivOfLe hKX).trans e⟩⟩
-
-theorem card_of_hasSL2Model {G : Type} [Group G] {K : Subgroup G} {q : ℕ}
-    (h : HasSL2Model ↥K (fun q' => q' = q)) : Nat.card ↥K = q * (q ^ 2 - 1) := by
-  obtain ⟨F, iF, iFin, hF, ⟨e⟩⟩ := h
-  rw [Nat.card_congr (e.trans (specialLinearGroupEquivStatedSL 2 F).symm).toEquiv]
-  have := t2C_card_sl2 (F := F)
-  rw [this, hF]
-
 theorem hasSL2Model_involution_central {G : Type} [Group G] {K : Subgroup G} {q : ℕ} (hq : Odd q)
     (h : HasSL2Model ↥K (fun q' => q' = q)) {z : G} (hzK : z ∈ K) (hzz : z * z = 1) :
     ∀ k ∈ K, k * z = z * k := by
   obtain ⟨F, iF, iFin, hF, ⟨e₀⟩⟩ := h
   let e : ↥K ≃* Matrix.SpecialLinearGroup (Fin 2) F := e₀.trans (specialLinearGroupEquivStatedSL 2 F).symm
   have hodd : Odd (Nat.card F) := by rw [hF]; exact hq
-  have h2 : (2 : F) ≠ 0 := t2P56_two_ne_zero hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hsq : e ⟨z, hzK⟩ * e ⟨z, hzK⟩ = 1 := by
     rw [← map_mul]
     have : (⟨z, hzK⟩ : ↥K) * ⟨z, hzK⟩ = 1 := Subtype.ext (by simpa using hzz)
@@ -83,7 +72,7 @@ theorem sdwreathedLayer_of_component
   have hK' : HasSL2Model ↥(K.subgroupOf E) (fun q => q = p ^ n) := hasSL2Model_subgroupOf' hKE hK
   have hCK' : ∀ c : ↥E, c * z' = z' * c → ∀ k ∈ K.subgroupOf E, c * k * c⁻¹ ∈ K.subgroupOf E :=
     fun c hc k hk => hCK (c : X) (congrArg Subtype.val hc) (k : X) hk
-  have hcardK : Nat.card ↥K = p ^ n * ((p ^ n) ^ 2 - 1) := card_of_hasSL2Model hK
+  have hcardK : Nat.card ↥K = p ^ n * ((p ^ n) ^ 2 - 1) := Stage2.Signalizer.Odd87.card_of_sl2_model_aux hK
   have hnonab : ∃ a b : ↥E, a * b ≠ b * a := by
     by_contra hcon
     push Not at hcon

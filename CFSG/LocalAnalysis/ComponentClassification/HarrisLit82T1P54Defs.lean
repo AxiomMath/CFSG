@@ -2,23 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54Frame
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Inputs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit.T1.P54
 
 open CFSG Subgroup Assembly.LowTwoRank
-
-theorem isSLTwoOver_of_mulEquiv {q : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : IsSLTwoOver q A) : IsSLTwoOver q B := by
-  obtain ⟨F, i₁, i₂, hF, ⟨eF⟩⟩ := h
-  exact ⟨F, i₁, i₂, hF, ⟨e.symm.trans eF⟩⟩
-
-theorem exists_orderOf_eq_two_pow {G : Type*} [Group G] {t : G} (ht : t * t = 1) :
-    ∃ k : ℕ, orderOf t = 2 ^ k := by
-  have h : orderOf t ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, sq, ht])
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h
-  exact ⟨k, hk⟩
 
 @[expose] def Concl (p f : ℕ) (Y : Type) [Group Y] (t : Y) : Prop :=
   ∃ u : Y, orderOf u = 2 ∧ u ∉ Open.fusionZStar Y ∧ ∃ J₁ J₂ : Subgroup Y,
@@ -40,7 +30,7 @@ theorem Concl.map (hφ : Function.Surjective φ) (hk : ¬ 2 ∣ Nat.card φ.ker)
     fun h => huZ ((Frame.mem_fusionZStar_iff_map hφ hk).mpr h), J₁.map φ, J₂.map φ,
     Frame.map_twoComponent hφ hk huu hJ₁, Frame.map_twoComponent hφ hk huu hJ₂,
     fun h => hne (Frame.eq_of_map_eq hk hJ₁ hJ₂ h), mem_map_of_mem φ huJ,
-    isSLTwoOver_of_mulEquiv e₁ hs, ⟨τ', n', GSThmB.OddQuot.lieModel_of_equiv e₂ hlie⟩, ?_⟩
+    OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso e₁ hs, ⟨τ', n', Blueprint.LieModel.of_mulEquiv e₂ hlie⟩, ?_⟩
   rcases ht with ht | ht
   · exact .inl (mem_map_of_mem φ ht)
   · refine .inr ?_
@@ -57,12 +47,12 @@ theorem Concl.of_map (hφ : Function.Surjective φ) (hk : ¬ 2 ∣ Nat.card φ.k
   have htu : t ∈ centralizer ({u} : Set X) := mem_centralizer_singleton_iff.mpr hut.symm
   have huc : u ∈ centralizer ({u} : Set X) := mem_centralizer_singleton_iff.mpr rfl
   refine ⟨u, hu2, fun h => hbZ ((Frame.mem_fusionZStar_iff_map hφ hk).mp h), J₁, J₂, hJ₁, hJ₂,
-    fun h => hne (by rw [← hJY₁, ← hJY₂, h]), hmem₁ u huc (exists_orderOf_eq_two_pow huu) hbY,
-    isSLTwoOver_of_mulEquiv e₁.symm hs, ⟨τ', n', GSThmB.OddQuot.lieModel_of_equiv e₂.symm hlie⟩,
+    fun h => hne (by rw [← hJY₁, ← hJY₂, h]), hmem₁ u huc (orderOf_two_pow_of_mul_self huu) hbY,
+    OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso e₁.symm hs, ⟨τ', n', Blueprint.LieModel.of_mulEquiv e₂.symm hlie⟩,
     ?_⟩
   rcases htY with h1 | h1
-  · exact .inl (hmem₂ t htu (exists_orderOf_eq_two_pow ht) h1)
-  · refine .inr (hmem₂ (t * u) (mul_mem htu huc) (exists_orderOf_eq_two_pow ?_) ?_)
+  · exact .inl (hmem₂ t htu (orderOf_two_pow_of_mul_self ht) h1)
+  · refine .inr (hmem₂ (t * u) (mul_mem htu huc) (orderOf_two_pow_of_mul_self ?_) ?_)
     · calc t * u * (t * u) = t * (u * t) * u := by group
         _ = t * (t * u) * u := by rw [hut]
         _ = 1 := by rw [← mul_assoc, ht, one_mul, huu]

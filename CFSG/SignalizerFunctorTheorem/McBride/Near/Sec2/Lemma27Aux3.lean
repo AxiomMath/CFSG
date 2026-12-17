@@ -3,6 +3,12 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux2
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,12 +27,12 @@ theorem conjOrbit_eq_of_mem {Z J K' : Subgroup Γ} (h : K' ∈ L514.conjOrbit Z 
   constructor
   · rintro ⟨b, hb, rfl⟩
     obtain ⟨c, hc, rfl⟩ := h
-    exact ⟨b * c, mul_mem hb hc, (L514.map_conj_map_conj J c b)⟩
+    exact ⟨b * c, mul_mem hb hc, (Subgroup.map_conj_map_conj J c b)⟩
   · intro hM
     obtain ⟨c, hc, rfl⟩ := h
     obtain ⟨b, hb, rfl⟩ := hM
     refine ⟨b * c⁻¹, mul_mem hb (inv_mem hc), ?_⟩
-    rw [L514.map_conj_map_conj]
+    rw [Subgroup.map_conj_map_conj]
     simp
 
 theorem orbitClosure_eq_of_mem {Z J K' : Subgroup Γ} (h : K' ∈ L514.conjOrbit Z J) :
@@ -44,7 +50,7 @@ theorem isDirectPair_orbitClosure_outsideOrbit' {Z K J : Subgroup Γ}
   have hLeq : sSup (L514.conjOrbit Z J) = orbitClosure J Z := hL.sSup_eq
   refine ⟨?_, ?_, ?_⟩
   · rw [← hLeq]
-    refine L514.commute_of_forall_commute_sSup fun J₁ hJ₁ J₂ hJ₂ x hx y hy => ?_
+    refine commute_of_forall_commute_sSup fun J₁ hJ₁ J₂ hJ₂ x hx y hy => ?_
     exact hK.commute J₁ (hsub hJ₁) J₂ hJ₂.1 (fun h => hJ₂.2 (h ▸ hJ₁)) x hx y hy
   · rw [eq_bot_iff]
     intro z hz
@@ -84,11 +90,6 @@ theorem orbitClosure_le_of_mem_lcal {K Z J : Subgroup Γ} (hK : IsDirectProduct 
   rw [← hL.sSup_eq]
   exact hK.sSup_diff_le _ (L514.conjOrbit_subset_lcal hZK hJ)
 
-omit [Finite Γ] in
-theorem centralizer_zpowers_eq (a : Γ) :
-    Subgroup.centralizer ((Subgroup.zpowers a : Subgroup Γ) : Set Γ) =
-      Subgroup.centralizer {a} := Diag.centralizer_zpowers a
-
 theorem projIn_orbit_centralizer {p : ℕ} (hp : p.Prime) {K : Subgroup Γ}
     {a : Γ} (haK : a ∈ Subgroup.normalizer (K : Set Γ))
     (hap : a ^ p = 1) {J : Subgroup Γ} (hJ : J ∈ lcal K)
@@ -103,7 +104,7 @@ theorem projIn_orbit_centralizer {p : ℕ} (hp : p.Prime) {K : Subgroup Γ}
       J'.map (MulAut.conj b).toMonoidHom ∈ L514.conjOrbit Z J :=
     fun b hb J' hJ' => L514.map_conj_mem_conjOrbit hJ' hb
   have h1 := projIn_centralizer_eq hL hper hJO
-  rw [centralizer_zpowers_eq, Diag.zpowers_inf_eq_bot hp hap haJ] at h1
+  rw [centralizer_zpowers_om, Diag.zpowers_inf_eq_bot hp hap haJ] at h1
   rw [h1]
   refine le_antisymm inf_le_left fun x hx => Subgroup.mem_inf.mpr ⟨hx, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
@@ -143,7 +144,7 @@ theorem exists_mulEquiv_diagOf {p : ℕ} (hp : p.Prime) {K : Subgroup Γ}
     have hbot := inf_centralizer_inf_sSup_eq_bot_of_transitive hL hper hJO htrans
     have hmem : (x : Γ) ∈ orbitClosure J Z ⊓ Subgroup.centralizer (Z : Set Γ) ⊓
         sSup (L514.conjOrbit Z J \ {J}) :=
-      ⟨⟨hxL, by rw [hZ, centralizer_zpowers_eq]; exact hxC⟩, hx2⟩
+      ⟨⟨hxL, by rw [hZ, centralizer_zpowers_om]; exact hxC⟩, hx2⟩
     rw [hbot, Subgroup.mem_bot] at hmem
     exact Subtype.ext hmem
   have hsurj : Function.Surjective φ := by
@@ -168,7 +169,7 @@ theorem exists_split_of_centralizes {L M : Subgroup Γ} {a y : Γ}
     (haL : a ∈ Subgroup.normalizer (L : Set Γ)) (haM : a ∈ Subgroup.normalizer (M : Set Γ))
     (hy : y ∈ L ⊔ M) (hya : y ∈ Subgroup.centralizer {a}) :
     ∃ l ∈ L, l ∈ Subgroup.centralizer {a} ∧ ∃ m ∈ M, m ∈ Subgroup.centralizer {a} ∧ y = l * m := by
-  obtain ⟨l, hl, m, hm, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hy
+  obtain ⟨l, hl, m, hm, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp hy
   have hl' : a * l * a⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp haL l).mp hl
   have hm' : a * m * a⁻¹ ∈ M := (Subgroup.mem_normalizer_iff.mp haM m).mp hm
   have hy' : (l * m) * a = a * (l * m) := Subgroup.mem_centralizer_singleton_iff.mp hya
@@ -220,7 +221,7 @@ theorem sSup_inf_centralizer_le_iSup_diagOf {K : Subgroup Γ} (hK : IsDirectProd
     intro g hg J' hJ'
     refine ⟨hTst g hg J' hJ'.1, fun hmem => hJ'.2 ?_⟩
     have := L514.map_conj_mem_conjOrbit hmem (inv_mem hg : g⁻¹ ∈ Z)
-    rwa [L514.map_conj_map_conj_inv] at this
+    rwa [conj_conj_inv] at this
   have hdp := isDirectPair_orbitClosure_outsideOrbit' hK hZK hJK
   have hM : sSup T' ≤ L514.outsideOrbit K Z J := sSup_le_sSup hT'S
   have hLK : orbitClosure J Z ≤ K := orbitClosure_le_of_mem_lcal hK hZK hJK
@@ -231,7 +232,7 @@ theorem sSup_inf_centralizer_le_iSup_diagOf {K : Subgroup Γ} (hK : IsDirectProd
   have haL : a ∈ Subgroup.normalizer ((orbitClosure J Z : Subgroup Γ) : Set Γ) :=
     L514.mem_normalizer_orbitClosure (Subgroup.mem_zpowers a)
   have haM : a ∈ Subgroup.normalizer ((sSup T' : Subgroup Γ) : Set Γ) :=
-    L514.mem_normalizer_sSup (fun J' hJ' => hT'st a (Subgroup.mem_zpowers a) J' hJ')
+    mem_normalizer_sSup_of_map_mem_gn (fun J' hJ' => hT'st a (Subgroup.mem_zpowers a) J' hJ')
       (fun J' hJ' => hT'st a⁻¹ (inv_mem (Subgroup.mem_zpowers a)) J' hJ')
   have hsup : sSup T = orbitClosure J Z ⊔ sSup T' := by
     rw [L514.orbitClosure_eq_sSup, ← sSup_union]
@@ -277,7 +278,7 @@ theorem isDirectProduct_diagSet {K : Subgroup Γ}
       rw [← L514.orbitClosure_eq_sSup]; exact diagOf_le_orbitClosure K a J₁ hx
     have hy' : y ∈ sSup (L514.conjOrbit Z J₂) := by
       rw [← L514.orbitClosure_eq_sSup]; exact diagOf_le_orbitClosure K a J₂ hy
-    refine L514.commute_of_forall_commute_sSup (fun J h1 J' h2 u hu v hv => ?_) x hx' y hy'
+    refine commute_of_forall_commute_sSup (fun J h1 J' h2 u hu v hv => ?_) x hx' y hy'
     exact hK.commute J (L514.conjOrbit_subset_lcal hZK hJ₁ h1) J'
       (L514.conjOrbit_subset_lcal hZK hJ₂ h2) (fun h => hdisj J₁ hJ₁ J₂ hJ₂ hne J h1 (h ▸ h2))
       u hu v hv
@@ -308,7 +309,7 @@ theorem orbitClosure_map_conj {Z J : Subgroup Γ} {c : Γ} (hc : ∀ g ∈ Z, c 
   refine iSup_congr fun g => ?_
   rw [Subgroup.map_iSup]
   refine iSup_congr fun hg => ?_
-  rw [L514.map_conj_map_conj, L514.map_conj_map_conj, hc g hg]
+  rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, hc g hg]
 
 omit [Finite Γ] in
 theorem diagOf_map_conj {K : Subgroup Γ} {a c : Γ} (hcK : c ∈ Subgroup.normalizer (K : Set Γ))
@@ -320,10 +321,10 @@ theorem diagOf_map_conj {K : Subgroup Γ} {a c : Γ} (hcK : c ∈ Subgroup.norma
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
     exact ((Commute.zpow_right (show Commute c a from hca) k)).eq
   ext x
-  rw [L514.mem_map_conj_iff]
+  rw [mem_map_conj_iff']
   unfold diagOf
   rw [← orbitClosure_map_conj hcZ]
-  simp only [Subgroup.mem_inf, L514.mem_map_conj_iff]
+  simp only [Subgroup.mem_inf, mem_map_conj_iff']
   have hK1 : c⁻¹ * x * c ∈ K ↔ x ∈ K := by
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem hcK) x)
     simpa using this.symm
@@ -431,8 +432,8 @@ theorem diagSetting_centralizer {p : ℕ} {A K : Subgroup Γ} (h : DiagSetting p
     lcal_eq_of_isDirectProduct hdp hsimple
   refine ⟨⟨hp, h.elemAbelian, ?_, hlcal ▸ hdp, ?_, ?_⟩, ?_, ?_⟩
   · intro c hc
-    exact L514.mem_normalizer_inf (h.normalizes hc) (mem_normalizer_centralizer_of_commute
-      (commute_of_mem h.elemAbelian.1 hc ha).eq)
+    exact mem_normalizer_inf_of_mem (h.normalizes hc) (mem_normalizer_centralizer_of_commute
+      (commute_of_mem_comm h.elemAbelian.1 hc ha).eq)
   · rw [hlcal]
     obtain ⟨J, hJ⟩ := h.nonempty
     exact ⟨diagOf K a J, J, hJ, rfl⟩
@@ -440,7 +441,7 @@ theorem diagSetting_centralizer {p : ℕ} {A K : Subgroup Γ} (h : DiagSetting p
     rintro _ ⟨J₁, hJ₁, rfl⟩ _ ⟨J₂, hJ₂, rfl⟩
     obtain ⟨c, hc, rfl⟩ := h.transitive J₁ hJ₁ J₂ hJ₂
     exact ⟨c, hc, (diagOf_map_conj (h.normalizes hc)
-      (commute_of_mem h.elemAbelian.1 hc ha).eq J₁).symm⟩
+      (commute_of_mem_comm h.elemAbelian.1 hc ha).eq J₁).symm⟩
   · rw [hlcal]
     rintro _ ⟨J, hJ, rfl⟩
     exact ⟨J, hJ, rfl⟩
@@ -450,13 +451,13 @@ theorem diagSetting_centralizer {p : ℕ} {A K : Subgroup Γ} (h : DiagSetting p
     obtain ⟨n, hnA, hn⟩ := hcyc J hJ
     refine ⟨n, hnA, fun c hc => ?_⟩
     obtain ⟨hcA, hcD⟩ := Subgroup.mem_inf.mp hc
-    have hca : c * a = a * c := (commute_of_mem h.elemAbelian.1 hcA ha).eq
+    have hca : c * a = a * c := (commute_of_mem_comm h.elemAbelian.1 hcA ha).eq
     set Z := Subgroup.zpowers a with hZ
     have hZK : Z ≤ Subgroup.normalizer (K : Set Γ) := Subgroup.zpowers_le.mpr haK
     have hZA : Z ≤ A := Subgroup.zpowers_le.mpr ha
     have hJc : J.map (MulAut.conj c).toMonoidHom ∈ lcal K := map_conj_mem_lcal hJ (h.normalizes hcA)
     have hDc : (diagOf K a J).map (MulAut.conj c).toMonoidHom = diagOf K a J :=
-      L514.map_conj_eq_of_mem_normalizer hcD
+      map_conj_eq_of_mem_normalizer' hcD
     have hDc' : diagOf K a (J.map (MulAut.conj c).toMonoidHom) = diagOf K a J := by
       rw [← diagOf_map_conj (h.normalizes hcA) hca J]; exact hDc
     have hmem : J.map (MulAut.conj c).toMonoidHom ∈ L514.conjOrbit Z J := by
@@ -469,14 +470,14 @@ theorem diagSetting_centralizer {p : ℕ} {A K : Subgroup Γ} (h : DiagSetting p
       exact diagOf_le_orbitClosure K a _
     obtain ⟨g, hg, hgJ⟩ := hmem
     have hgc : g⁻¹ * c ∈ Subgroup.normalizer (J : Set Γ) :=
-      Diag.mem_normalizer_of_map_conj_eq hgJ
+      inv_mul_mem_normalizer_of_map_eq hgJ
     have hgcA : g⁻¹ * c ∈ A := mul_mem (inv_mem (hZA hg)) hcA
     have h1 := hn (Subgroup.mem_inf.mpr ⟨hgcA, hgc⟩)
     have hgY : g ∈ Subgroup.centralizer ((K ⊓ Subgroup.centralizer {a} : Subgroup Γ) : Set Γ) := by
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
       have hyC : y ∈ Subgroup.centralizer (Z : Set Γ) := by
-        rw [hZ, centralizer_zpowers_eq]; exact (Subgroup.mem_inf.mp hy).2
+        rw [hZ, centralizer_zpowers_om]; exact (Subgroup.mem_inf.mp hy).2
       exact (Subgroup.mem_centralizer_iff.mp hyC g hg).symm
     have h2 : g⁻¹ * c ∈ (A ⊓ Subgroup.centralizer
         ((K ⊓ Subgroup.centralizer {a} : Subgroup Γ) : Set Γ)) ⊔ Subgroup.zpowers n :=

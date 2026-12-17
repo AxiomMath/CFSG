@@ -9,52 +9,18 @@ namespace CFSG.RankThree.CentralLiftSO.Lift
 open Matrix CFSG.LieType.CentralExt
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (sl2Diag sl2W coe_sl2Diag coe_sl2W)
 open CFSG.LieType.Chevalley (uSL vSL coe_uSL coe_vSL)
-open CFSG.RankThree.CentralLift.LinearRoots (uSL_add uSL_zero)
+open CFSG.RankThree.CentralLift.LinearRoots (uSL_add)
 
 section SL2
 
 variable {k : Type} [Field k]
-
-theorem vSL_add (a b : k) : vSL (a + b) = vSL a * vSL b := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_vSL, coe_vSL, coe_vSL]
-  fin_cases x <;> fin_cases y <;> simp
-
-theorem vSL_zero : vSL (0 : k) = 1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
-  rw [coe_vSL]
-  fin_cases x <;> fin_cases y <;> simp
-
-theorem uSL_inv (t : k) : (uSL t)⁻¹ = uSL (-t) :=
-  inv_eq_of_mul_eq_one_right (by rw [← uSL_add, add_neg_cancel, uSL_zero])
-
-theorem vSL_inv (t : k) : (vSL t)⁻¹ = vSL (-t) :=
-  inv_eq_of_mul_eq_one_right (by rw [← vSL_add, add_neg_cancel, vSL_zero])
-
-theorem uSL_pow (t : k) (n : ℕ) : uSL t ^ n = uSL ((n : k) * t) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, uSL_zero]
-  | succ n ih => rw [pow_succ, ih, ← uSL_add, Nat.cast_succ, add_mul, one_mul]
-
-theorem vSL_pow (t : k) (n : ℕ) : vSL t ^ n = vSL ((n : k) * t) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, vSL_zero]
-  | succ n ih => rw [pow_succ, ih, ← vSL_add, Nat.cast_succ, add_mul, one_mul]
-
-theorem uSL_mul_sl2W {t : k} (ht : t ≠ 0) :
-    uSL t * (sl2W : SpecialLinearGroup (Fin 2) k) =
-      vSL t⁻¹ * sl2Diag (Units.mk0 t ht) * uSL (-t⁻¹) := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, coe_sl2W, coe_sl2Diag,
-    Units.val_mk0, Units.val_inv_eq_inv_val]
-  fin_cases x <;> fin_cases y <;> simp [ht]
 
 variable {E : Type*} [Group E] [Fact (ringChar k).Prime]
 
 theorem exists_orderOf_map_uSL (φ : SpecialLinearGroup (Fin 2) k →* E) (t : k) :
     ∃ n : ℕ, orderOf (φ (uSL t)) = ringChar k ^ n := by
   refine exists_orderOf_eq_pow_of_pow_eq_one (n := 1) ?_
-  rw [pow_one, ← map_pow, uSL_pow, CharP.cast_eq_zero, zero_mul, uSL_zero, map_one]
+  rw [pow_one, ← map_pow, ComponentClassification.ExcSelector.uSL_pow, CharP.cast_eq_zero, zero_mul, ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one]
 
 theorem exists_orderOf_map_vSL (φ : SpecialLinearGroup (Fin 2) k →* E) (t : k) :
     ∃ n : ℕ, orderOf (φ (vSL t)) = ringChar k ^ n := by
@@ -72,14 +38,6 @@ theorem exists_orderOf_conj (e : E) {x : E} (hx : ∃ n : ℕ, orderOf x = p ^ n
     ∃ n : ℕ, orderOf (e * x * e⁻¹) = p ^ n := by
   obtain ⟨n, hn⟩ := hx
   exact ⟨n, by rw [← hn]; exact MulEquiv.orderOf_eq (MulAut.conj e) x⟩
-
-omit [Fact p.Prime] in
-theorem mem_normalizer_of_conj {S : Subgroup E} {e : E} (h1 : ∀ x ∈ S, e * x * e⁻¹ ∈ S)
-    (h2 : ∀ x ∈ S, e⁻¹ * x * e ∈ S) : e ∈ Subgroup.normalizer (S : Set E) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  simpa [mul_assoc] using h2 _ hx
 
 variable [Finite E] (hcen : π.ker ≤ Subgroup.center E)
 include hcen

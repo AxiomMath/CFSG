@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -66,7 +70,7 @@ theorem catalogIs_pSimple_map_iff [Finite G] {p : ℕ} (J' : Subgroup ↥H) (Q :
     catalogIs (PSimple p (J'.map H.subtype)) Q ↔ catalogIs (PSimple p J') Q := by
   have hle : J'.map H.subtype ≤ H := Y10F.map_subtype_le J'
   obtain ⟨e⟩ := nonempty_pQuot_equiv_subgroupOf p hle
-  rw [Y10F.map_subtype_subgroupOf] at e
+  rw [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at e
   exact (catalogIs_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e))).symm
 
 theorem innerDiagMarking_subgroupOf {B L : Subgroup G} (hBH : B ≤ H) (hLH : L ≤ H)
@@ -112,32 +116,13 @@ theorem cent_eq_zpowers {p : ℕ} [Finite G] {B L : Subgroup G} {x : G} (hp : p.
       sup_le (Subgroup.zpowers_le.2 hxc) (Subgroup.zpowers_le.2 hbc)
     have hSB : Subgroup.zpowers x ⊔ Subgroup.zpowers b ≤ B :=
       sup_le (Subgroup.zpowers_le.2 hxB) (Subgroup.zpowers_le.2 hb)
-    have hSel : IsElemAbelian p (Subgroup.zpowers x ⊔ Subgroup.zpowers b) := isElemAbelian_mono hBel hSB
-    have hcyc := IsSStarMax.cycMod hS _ (fun g hg => centMod_of_mem_centralizer (hle hg))
-      (isPGroup_of_isElemAbelian hSel)
+    have hSel : IsElemAbelian p (Subgroup.zpowers x ⊔ Subgroup.zpowers b) := MovingAround.l1110_isElemAbelian_of_le hBel hSB
+    have hcyc := IsSStarMax.cycMod hS _ (fun g hg => Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (hle hg))
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hSel)
     have hcard := card_le_of_isCyclic_of_pow hp hcyc (fun d hd => hBel.2 d (hSB hd))
     exact mem_zpowers_of_card_sup_le hp (hBel.2 x hxB) hx1 hcard
   · intro hbx
     exact (Subgroup.zpowers_le.2 hxc) hbx
-
-theorem mem_centralizer_subgroupOf_iff {L : Subgroup G} (hLH : L ≤ H) (b' : ↥H) :
-    b' ∈ Subgroup.centralizer ((L.subgroupOf H : Subgroup ↥H) : Set ↥H) ↔
-      (b' : G) ∈ Subgroup.centralizer (L : Set G) := by
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Subgroup.mem_subgroupOf]
-  constructor
-  · intro h l hl
-    exact congrArg Subtype.val (h ⟨l, hLH hl⟩ hl)
-  · intro h l hl
-    exact Subtype.ext (h (l : G) hl)
-
-theorem mem_zpowers_subtype_iff (x' b' : ↥H) :
-    b' ∈ Subgroup.zpowers x' ↔ (b' : G) ∈ Subgroup.zpowers (x' : G) := by
-  simp only [Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by simp⟩
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
 
 theorem e3_to_subgroupOf {p : ℕ} [Finite G] (hp : p.Prime) {B D K : Subgroup G} (hBH : B ≤ H)
     (hKH : K ≤ H)
@@ -185,7 +170,7 @@ theorem cfg172_of_field [Finite G] {p : ℕ} {B L D K : Subgroup G} {x : G} (hp 
       elem := (Y10F.isElemAbelian_subgroupOf_iff hBH).2 hBel
       top := ?_
       rank := ?_
-      four := by rw [Y10F.card_subgroupOf hBH]; exact h4
+      four := by rw [toAConfig_aux_card hBH]; exact h4
       mem := Subgroup.mem_subgroupOf.2 (by rw [hx']; exact hxB)
       ne_one := fun h => hx1 (by rw [← hx', h]; rfl)
       cent := ?_
@@ -196,10 +181,10 @@ theorem cfg172_of_field [Finite G] {p : ℕ} {B L D K : Subgroup G} {x : G} (hp 
       rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hLH, Subgroup.map_subgroupOf_eq_of_le hBH, hH]
     apply Subgroup.map_injective H.subtype_injective
     rw [h1, Subgroup.map_top, Subgroup.range_subtype]
-  · rw [Y10F.card_subgroupOf hBH, hBcard]
+  · rw [toAConfig_aux_card hBH, hBcard]
     exact pow_le_pow_right₀ hp.one_lt.le (S11.twoLocalRank_le_top hp H)
   · intro b' hb'
-    rw [mem_centralizer_subgroupOf_iff hLH, mem_zpowers_subtype_iff, hx']
+    rw [Quasithin.E2.mem_centralizer_subgroupOf_iff₄ hLH, smallSub_mem_zpowers_sub, hx']
     exact cent_eq_zpowers hp hS (b' : G) (Subgroup.mem_subgroupOf.1 hb')
   · have : GLAStdSubPre p ((B.subgroupOf H).map H.subtype) (x' : G) ((L.subgroupOf H).map H.subtype)
         ((D.subgroupOf H).map H.subtype) ((K.subgroupOf H).map H.subtype) := by
@@ -236,11 +221,11 @@ theorem isE3_sup_of_ne [Finite G] {p : ℕ} (hp : p.Prime) {B D D₁ : Subgroup 
     IsE3 p B (D ⊔ D₁) := by
   have : Fact p.Prime := ⟨hp⟩
   have hsup : D ⊔ D₁ ≤ B := sup_le hDB hD₁B
-  refine ⟨hsup, isElemAbelian_mono hB hsup, ?_⟩
+  refine ⟨hsup, MovingAround.l1110_isElemAbelian_of_le hB hsup, ?_⟩
   have hN : D₁ ≤ Subgroup.normalizer (D : Set G) := fun d hd =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun h hh =>
-      isElemAbelian_commute hB (hDB hh) (hD₁B hd))
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hN
+      RankThreeUC.S15.tiPair_comm hB (hDB hh) (hD₁B hd))
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   have hxp : orderOf x = p := orderOf_eq_prime (hB.2 x (hDB hxD)) hx1
   have hz : Subgroup.zpowers x ≤ D ⊓ D₁ := Subgroup.zpowers_le.2 ⟨hxD, hxD₁⟩
   have hpdvd : p ∣ Nat.card ↥(D ⊓ D₁) := by

@@ -212,7 +212,7 @@ theorem orderOf_levHom_su4Diag2 {c : Kˣ} {c' : h.fixedFieldˣ}
     (hc : ((c' : h.fixedField) : K) = (c : K)) :
     orderOf (levHom h (su4Diag2 h c')) = orderOf c := by
   have h1 : orderOf (levHom h (su4Diag2 h c')) = orderOf c' := by
-    rw [orderOf_injective (levHom h) (CFSG.Quasithin.F112R.St84.levHom_injective_u4 h)
+    rw [orderOf_injective (levHom h) (levHom_injective h)
       (su4Diag2 h c')]
     exact orderOf_injective (su4Diag2Hom_D04 h) (su4Diag2Hom_D04_injective h) c'
   have hmap : Units.map (h.fixedField.subtype : h.fixedField →* K) c' = c := by

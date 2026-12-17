@@ -5,6 +5,11 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
 public import CFSG.Quasithin.Background.A4Local
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15421
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -31,16 +36,6 @@ theorem odd_card_iSup {s : ℕ} {D : Fin s → Subgroup Γ}
   refine Odd.of_dvd_nat ?_ hdvd
   rw [Nat.card_pi]
   exact Finset.prod_induction _ Odd (fun _ _ ha hb => ha.mul hb) odd_one fun i _ => hodd i
-
-theorem commutator_mem_of_relIndex_eq_two {H K : Subgroup Γ} (h : H.relIndex K = 2) {a b : Γ}
-    (ha : a ∈ K) (hb : b ∈ K) : a * b * a⁻¹ * b⁻¹ ∈ H := by
-  have h2 : (H.subgroupOf K).index = 2 := h
-  have key : (⟨a, ha⟩ : ↥K) * ⟨b, hb⟩ * (⟨a, ha⟩ : ↥K)⁻¹ * (⟨b, hb⟩ : ↥K)⁻¹ ∈
-      H.subgroupOf K := by
-    rw [Subgroup.mul_mem_iff_of_index_two h2, Subgroup.mul_mem_iff_of_index_two h2,
-      Subgroup.mul_mem_iff_of_index_two h2, Subgroup.inv_mem_iff, Subgroup.inv_mem_iff]
-    tauto
-  simpa [Subgroup.mem_subgroupOf] using key
 
 end Insp15418
 
@@ -87,14 +82,14 @@ theorem not_isPGroup_oTwoUpper {P : Subgroup G} (hP : IsPGroup 2 P) : ¬ oTwoUpp
 
 theorem S_sup_oTwoUpper_left : S ⊔ oTwoUpper G₁ = G₁ := by
   have h := F6.inf_sup_twoResidual_left d.triple.subgroupOf
-  rw [d.inf_subgroupOf, F6.twoResidual_eq_oTwoUpper] at h
+  rw [d.inf_subgroupOf, H13.twoResidual_eq_oTwoUpper_bridge] at h
   have h2 := congrArg (Subgroup.map I.subtype) h
   rwa [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le d.S_le, ← oTwoUpper_map,
     Subgroup.map_subgroupOf_eq_of_le d.G₁_le] at h2
 
 theorem S_sup_oTwoUpper_right : S ⊔ oTwoUpper G₂ = G₂ := by
   have h := F6.inf_sup_twoResidual_right d.triple.subgroupOf
-  rw [d.inf_subgroupOf, F6.twoResidual_eq_oTwoUpper] at h
+  rw [d.inf_subgroupOf, H13.twoResidual_eq_oTwoUpper_bridge] at h
   have h2 := congrArg (Subgroup.map I.subtype) h
   rwa [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le d.S_le, ← oTwoUpper_map,
     Subgroup.map_subgroupOf_eq_of_le d.G₂_le] at h2
@@ -104,7 +99,7 @@ theorem commutator_le_pCoreOf_left : ⁅S, S⁆ ≤ pCoreOf 2 G₁ := by
   rw [d.inf_subgroupOf] at h
   rw [Subgroup.commutator_le]
   intro a ha b hb
-  have hab := Insp15418.commutator_mem_of_relIndex_eq_two h
+  have hab := commutator_mem_of_relIndex_two h
     (show (⟨a, d.S_le ha⟩ : ↥I) ∈ S.subgroupOf I from ha)
     (show (⟨b, d.S_le hb⟩ : ↥I) ∈ S.subgroupOf I from hb)
   rw [← F6.map_pCoreOf_subgroupOf d.G₁_le]
@@ -115,7 +110,7 @@ theorem commutator_le_pCoreOf_right : ⁅S, S⁆ ≤ pCoreOf 2 G₂ := by
   rw [d.inf_subgroupOf] at h
   rw [Subgroup.commutator_le]
   intro a ha b hb
-  have hab := Insp15418.commutator_mem_of_relIndex_eq_two h
+  have hab := commutator_mem_of_relIndex_two h
     (show (⟨a, d.S_le ha⟩ : ↥I) ∈ S.subgroupOf I from ha)
     (show (⟨b, d.S_le hb⟩ : ↥I) ∈ S.subgroupOf I from hb)
   rw [← F6.map_pCoreOf_subgroupOf d.G₂_le]
@@ -137,14 +132,14 @@ theorem inf_centralizer_V :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hred := (conjClosure_isTwoReducedIn_of_charTwo d.isSylowTwoOf hc le_rfl).2.2
   refine le_antisymm ?_ (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 I)
-    (pCoreOf_le_centralizer_of_isTwoReducedIn hred))
+    (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred))
   have hCT : I ⊓ Subgroup.centralizer
       (conjClosure (quasithinOmegaOneCenter S) I : Set G) ≤ S :=
     (inf_le_inf_left _ (Subgroup.centralizer_le (le_conjClosure _ _))).trans
       d.inf_centralizer_omegaOneCenter_le
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
     (d.isPGroup_S.to_le hCT)
-  exact B2F.le_normalizer_inf Subgroup.le_normalizer
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
     ((le_normalizer_conjClosure _ _).trans (B2F.normalizer_le_normalizer_centralizer _))
 
 theorem not_thompsonJ_le :
@@ -159,7 +154,7 @@ theorem not_thompsonJ_le :
   have hL : oTwoUpper G₁ ≤ pCoreOf 2 I := by
     rw [← d.thompson₁]
     exact (Subgroup.commutator_mono ((oTwoUpper_le G₁).trans d.G₁_le) hJS).trans
-      (L15421.commutator_le_right_of_le_normalizer
+      (commutator_le_of_le_normalizer_right
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
   exact d.not_isPGroup_oTwoUpper (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I) hL
 
@@ -192,7 +187,7 @@ theorem commutator_le_of_noComponent
     refine Insp15418.odd_card_iSup
       (fun i j hij a ha b hb => hcomm i j hij a (hDH i ha) b (hDH j hb)) fun i => ?_
     rw [oddCoreOfSub, Subgroup.card_map_of_injective (H i).subtype_injective]
-    exact EscapingLocal.odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hD2 : ∀ y ∈ D, ∀ k : ℕ, y ^ 2 ^ k = 1 → y = 1 := by
     intro y hy k hk
     have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
@@ -221,7 +216,7 @@ theorem commutator_le_of_noComponent
     have hk' : (l * c * l⁻¹ * c⁻¹) ^ 2 ^ k = 1 := by
       have := congrArg Subtype.val hk
       simpa using this
-    have himg := hDL (oTwoUpper Gi) hLI (A4.oTwoUpper_oTwoUpper Gi).symm hJ'
+    have himg := hDL (oTwoUpper Gi) hLI (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' Gi).symm hJ'
       (convI_mem_autI hV hm (hIN (hLI hm)))
     have h1 := hD2 _ himg k (by
       rw [← map_pow]
@@ -238,13 +233,13 @@ theorem commutator_le_of_noComponent
   have hON : I ≤ Subgroup.normalizer (pCoreOf 2 I : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 I
   have hSW : S ≤ Subgroup.normalizer (W : Set G) := fun s hs =>
-    F6.mem_normalizer_sup (Subgroup.normalizer_commutator_ge_left S S hs) (hON (d.S_le hs))
+    mem_normalizer_sup' (Subgroup.normalizer_commutator_ge_left S S hs) (hON (d.S_le hs))
   have hLW : ∀ {Gi : Subgroup G}, Gi ≤ I → S ≤ Gi →
       ⁅oTwoUpper Gi, thompsonJ S⁆ = oTwoUpper Gi → ⁅S, S⁆ ≤ pCoreOf 2 Gi →
       oTwoUpper Gi ≤ Subgroup.normalizer (W : Set G) := by
     intro Gi hGiI hSGi hJ' hSQ l hl
     have hlI : l ∈ I := hGiI (oTwoUpper_le Gi hl)
-    refine L15421.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hx' : x ∈ ((⁅S, S⁆ ⊔ pCoreOf 2 I : Subgroup G) : Set G) := hx
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ ((hSS.trans d.S_le).trans hON)] at hx'
     obtain ⟨c, hc', q, hq, rfl⟩ := Set.mem_mul.mp hx'

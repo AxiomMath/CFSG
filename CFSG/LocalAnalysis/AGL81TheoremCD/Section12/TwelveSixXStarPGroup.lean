@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFourOneProof
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenLayer
 import CFSG.GroupTheory.PerfectCentralExtensionUnique
 import TauCeti.Algebra.Group.Subgroup.Normalizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -61,7 +62,7 @@ private theorem closure_orderOf_eq_prime_eq_top {C : Type*} [Group C] [Finite C]
     rw [hy']
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right hyZ)
   have hDtop : D = ⊤ :=
-    CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect (Z := Z) le_rfl hsup
+    ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center (Z := Z) le_rfl hsup
   simpa [D] using hDtop
 
 private theorem mem_centralizer_pCore_of_forall_orderOf_eq_prime {X : Type*} [Group X] [Finite X]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.OrderForm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -19,27 +21,11 @@ theorem even_div_mul_of_dvd {first second divisor : ℕ} (even_second : Even sec
   rw [Nat.mul_comm, Nat.mul_div_assoc second divides]
   exact even_second.mul_right _
 
-theorem square_sub_one_factorization (order : ℕ) :
-    order ^ 2 - 1 = (order - 1) * (order + 1) := by
-  by_cases zero_order : order = 0
-  · simp [zero_order]
-  · have positive_order : 1 ≤ order := by omega
-    have square_positive : 1 ≤ order ^ 2 := by nlinarith
-    have subtraction := Nat.sub_add_cancel positive_order
-    have square_subtraction := Nat.sub_add_cancel square_positive
-    nlinarith
-
-theorem even_power_of_even {order exponent : ℕ} (even_order : Even order)
-    (positive_exponent : 0 < exponent) : Even (order ^ exponent) := by
-  obtain ⟨depth, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : exponent ≠ 0)
-  rw [pow_succ]
-  exact even_order.mul_left _
-
 theorem even_quotient_square_factor {order exponent remainder divisor : ℕ}
     (positive_exponent : 0 < exponent)
     (divides_minus : divisor ∣ order - 1) :
     Even (order ^ exponent * (order ^ 2 - 1) * remainder / divisor) := by
-  rw [square_sub_one_factorization]
+  rw [sq_sub_one']
   rcases Nat.even_or_odd order with even_order | odd_order
   · have divides_factor : divisor ∣ (order - 1) * (order + 1) * remainder :=
       dvd_mul_of_dvd_left (dvd_mul_of_dvd_left divides_minus _) _
@@ -59,7 +45,7 @@ theorem even_quotient_square_factor_plus {order exponent remainder divisor : ℕ
     (positive_exponent : 0 < exponent)
     (divides_plus : divisor ∣ order + 1) :
     Even (order ^ exponent * (order ^ 2 - 1) * remainder / divisor) := by
-  rw [square_sub_one_factorization]
+  rw [sq_sub_one']
   rcases Nat.even_or_odd order with even_order | odd_order
   · have divides_factor : divisor ∣ (order - 1) * (order + 1) * remainder :=
       dvd_mul_of_dvd_left (dvd_mul_of_dvd_right divides_plus _) _
@@ -101,15 +87,6 @@ theorem orderBC_even (rank order : ℕ) (rank_lower : 2 ≤ rank) : Even (orderB
   · nlinarith
   · exact Nat.gcd_dvd_right _ _
 
-theorem eight_dvd_square_sub_one_of_odd {order : ℕ} (odd_order : Odd order) :
-    8 ∣ order ^ 2 - 1 := by
-  obtain ⟨half, order_eq⟩ := odd_order
-  obtain ⟨quarter, product_eq⟩ := Nat.even_mul_succ_self half
-  have positive_square : 1 ≤ order ^ 2 := by nlinarith
-  have subtraction := Nat.sub_add_cancel positive_square
-  refine ⟨quarter, ?_⟩
-  nlinarith
-
 theorem eight_dvd_power_times_square_sub_one {order exponent : ℕ}
     (exponent_lower : 3 ≤ exponent) : 8 ∣ order ^ exponent * (order ^ 2 - 1) := by
   rcases Nat.even_or_odd order with even_order | odd_order
@@ -118,7 +95,7 @@ theorem eight_dvd_power_times_square_sub_one {order exponent : ℕ}
       have first : 2 ^ 3 ∣ order ^ 3 := pow_dvd_pow_of_dvd two_divides 3
       exact first.trans (pow_dvd_pow order exponent_lower)
     exact dvd_mul_of_dvd_left eight_divides _
-  · exact dvd_mul_of_dvd_right (eight_dvd_square_sub_one_of_odd odd_order) _
+  · exact dvd_mul_of_dvd_right (Nat.eight_dvd_sq_sub_one_of_odd odd_order) _
 
 theorem even_divisor_of_eight_dvd {numerator divisor : ℕ}
     (divides_four : divisor ∣ 4) (divides_eight : 8 ∣ numerator) :

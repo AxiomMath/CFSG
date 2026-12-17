@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.A3L3.L3Data
 public import CFSG.Milestones.ASVolI.A3L3.Finish
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -468,16 +469,6 @@ theorem shape_conclusion (hprime : ∀ a : F, ∃ n : ℕ, (n : F) = a) {B' : Su
 
 end burnsideA315y_Model
 
-theorem burnsideA315y_l3_natCast_surj [Finite F] {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p) :
-    ∀ a : F, ∃ n : ℕ, (n : F) = a := by
-  have := Fintype.ofFinite F
-  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  let ψ : ZMod p ≃+* F :=
-    ZMod.ringEquivOfPrime F Fact.out (by rw [← Nat.card_eq_fintype_card, hF])
-  intro a
-  refine ⟨(ψ.symm a).val, ?_⟩
-  rw [← map_natCast ψ, ZMod.natCast_zmod_val, RingEquiv.apply_symm_apply]
-
 theorem burnsideA315y_E_of_shape [Finite F] {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p)
     (M : burnsideA315y_Model F (MulAut PSL(3, F)))
     (hc : ∀ g : ↥M.Γ, M.c g = psl3DiagAut (g : GL (Fin 3) F)) (σ : burnsideA315y_Shape F)
@@ -496,7 +487,7 @@ theorem burnsideA315y_E_of_shape [Finite F] {p : ℕ} [Fact p.Prime] (hF : Nat.c
   let ψ : ZMod p ≃+* F :=
     ZMod.ringEquivOfPrime F Fact.out (by rw [← Nat.card_eq_fintype_card, hF])
   obtain ⟨hB, ⟨φ⟩, hN, hne', hirr⟩ :=
-    M.shape_conclusion σ (burnsideA315y_l3_natCast_surj hF) hne hP hEB hDa hDb hlift
+    M.shape_conclusion σ (exists_natCast_eq hF) hne hP hEB hDa hDb hlift
   refine ⟨?_, Nonempty.intro (φ.trans (AddEquiv.toMultiplicative
     (AddEquiv.piCongrRight fun _ => ψ.symm.toAddEquiv))), hN, hne', hirr⟩
   rw [hB]

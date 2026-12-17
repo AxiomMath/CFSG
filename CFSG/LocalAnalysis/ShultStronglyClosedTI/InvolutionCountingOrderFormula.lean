@@ -6,6 +6,11 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Group
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Tactic.Positivity.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -17,24 +22,10 @@ section Dihedral
 
 variable {v s c t x : G}
 
-theorem conj_zpow_eq_inv (h : t * c * t⁻¹ = c⁻¹) (k : ℤ) :
-    t * c ^ k * t⁻¹ = (c ^ k)⁻¹ := by
-  rw [← conj_zpow, h, inv_zpow]
-
-theorem conj_mul_left_eq_inv (hv : v * v = 1) (hs : s * s = 1) :
-    v * (v * s) * v⁻¹ = (v * s)⁻¹ := by
-  rw [inv_eq_of_mul_eq_one_right hv, mul_inv_rev, inv_eq_of_mul_eq_one_right hs,
-    inv_eq_of_mul_eq_one_right hv, ← mul_assoc, hv, one_mul]
-
-theorem conj_mul_right_eq_inv (hv : v * v = 1) (hs : s * s = 1) :
-    s * (v * s) * s⁻¹ = (v * s)⁻¹ := by
-  rw [inv_eq_of_mul_eq_one_right hs, mul_inv_rev, inv_eq_of_mul_eq_one_right hs,
-    inv_eq_of_mul_eq_one_right hv, mul_assoc, mul_assoc, hs, mul_one]
-
 theorem commute_of_mem_zpowers (h : t * c * t⁻¹ = c⁻¹) (hx : x ∈ Subgroup.zpowers c)
     (hx2 : x * x = 1) : Commute t x := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hconj := conj_zpow_eq_inv h k
+  have hconj := conj_zpow_inv_eq h k
   rw [inv_eq_of_mul_eq_one_right hx2] at hconj
   exact mul_inv_eq_iff_eq_mul.mp hconj
 
@@ -42,25 +33,6 @@ theorem mul_self_eq_one_of_isConj {u : G} (hu : u * u = 1) (h : IsConj u v) : v 
   obtain ⟨g, rfl⟩ := isConj_iff.mp h
   rw [show g * u * g⁻¹ * (g * u * g⁻¹) = g * (u * u) * g⁻¹ by group, hu, mul_one,
     mul_inv_cancel]
-
-theorem isConj_of_odd_orderOf_mul (hv : v * v = 1) (hs : s * s = 1)
-    (hodd : Odd (orderOf (v * s))) : IsConj v s := by
-  obtain ⟨k, hk⟩ := hodd
-  set c := v * s with hc
-  have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have hpow : ∀ j : ℕ, v * c ^ j = (c ^ j)⁻¹ * v := by
-    intro j
-    have h := congrArg (· ^ j) (conj_mul_left_eq_inv hv hs)
-    simp only [conj_pow, inv_pow] at h
-    calc v * c ^ j = (v * c ^ j * v⁻¹) * v := by group
-      _ = (c ^ j)⁻¹ * v := by rw [h]
-  have hcm : c ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one c
-  refine isConj_iff.mpr ⟨(c ^ (k + 1))⁻¹, ?_⟩
-  rw [inv_inv, mul_assoc, hpow (k + 1), ← mul_assoc, ← mul_inv_rev, ← pow_add]
-  have h2 : c ^ (k + 1 + (k + 1)) = c := by
-    rw [show k + 1 + (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, hcm, one_mul]
-  rw [h2, hc, mul_inv_rev, hsinv, hvinv, mul_assoc, hv, mul_one]
 
 theorem exists_orderOf_mul_eq_two_mul [Finite G] (hv : v * v = 1) (hs : s * s = 1)
     (hvs : ¬ IsConj v s) : ∃ d : ℕ, d ≠ 0 ∧ orderOf (v * s) = 2 * d := by
@@ -94,10 +66,6 @@ theorem mem_zpowers_iff_eq_pow_half {d : ℕ} (hd : orderOf c = 2 * d) (hd0 : d 
   · rw [hm, zpow_zero, orderOf_one] at hx
     exact absurd hx (by norm_num)
   · rw [hm, zpow_one]
-
-theorem orderOf_eq_of_isConj {a b : G} (h : IsConj a b) : orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := h
-  exact SemiconjBy.orderOf_eq _ hc
 
 theorem mem_zpowers_mul_iff [Finite G] (hv : v * v = 1) (hs : s * s = 1) (hvs : ¬ IsConj v s)
     (hx : orderOf x = 2) :
@@ -153,8 +121,8 @@ theorem mem_centralizer_of_mem_thompsonPairs {u z w : G} (hu : u * u = 1) (hz : 
   have hv := mul_self_eq_one_of_isConj hu h1
   have hs := mul_self_eq_one_of_isConj hz h2
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨(commute_of_mem_zpowers (conj_mul_left_eq_inv hv hs) hmem hw).eq,
-    (commute_of_mem_zpowers (conj_mul_right_eq_inv hv hs) hmem hw).eq⟩
+  exact ⟨(commute_of_mem_zpowers (dihedral_conj hv hs) hmem hw).eq,
+    (commute_of_mem_zpowers (CGT.Timmesfeld75.right_invol_inverts hv hs) hmem hw).eq⟩
 
 theorem card_centralizer_mul_card_conjugatesOf (g : G) :
     Nat.card (Subgroup.centralizer {g}) * Nat.card (conjugatesOf g) = Nat.card G := by
@@ -209,13 +177,13 @@ theorem sum_involutions_eq_sum_transversal [Fintype G] (T : Finset G)
       obtain ⟨t, ⟨htT, htx⟩, -⟩ := hTrep x hx
       exact ⟨t, htT, htx⟩
     · rintro ⟨t, htT, htx⟩
-      exact (orderOf_eq_of_isConj htx).symm.trans (hT t htT)
+      exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five htx).symm.trans (hT t htT)
   have hdisj : (T : Set G).PairwiseDisjoint fun t => (conjugatesOf t).toFinset := by
     intro t ht t' ht' hne
     rw [Function.onFun, Finset.disjoint_left]
     intro x hx hx'
     rw [Set.mem_toFinset] at hx hx'
-    have hxinv : orderOf x = 2 := (orderOf_eq_of_isConj hx).symm.trans (hT t ht)
+    have hxinv : orderOf x = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans (hT t ht)
     obtain ⟨w, -, huniq⟩ := hTrep x hxinv
     exact hne ((huniq t ⟨ht, hx⟩).trans (huniq t' ⟨ht', hx'⟩).symm)
   rw [hunion, Finset.sum_biUnion hdisj]
@@ -224,9 +192,6 @@ theorem sum_involutions_eq_sum_transversal [Fintype G] (T : Finset G)
       (ha t x (show x ∈ conjugatesOf t from Set.mem_toFinset.mp hx)).symm,
     Nat.card_eq_card_toFinset]
 
-theorem mul_self_eq_one_of_orderOf_eq_two {u : G} (hu : orderOf u = 2) : u * u = 1 := by
-  rw [← sq, ← hu, pow_orderOf_eq_one]
-
 theorem card_eq_sum_transversal [Finite G] {u z : G} (hu : orderOf u = 2) (hz : orderOf z = 2)
     (huz : ¬ IsConj u z) (T : Finset G) (hT : ∀ w ∈ T, orderOf w = 2)
     (hTrep : ∀ x : G, orderOf x = 2 → ∃! w, w ∈ T ∧ IsConj w x) :
@@ -234,8 +199,8 @@ theorem card_eq_sum_transversal [Finite G] {u z : G} (hu : orderOf u = 2) (hz : 
       Nat.card (Subgroup.centralizer {u}) * Nat.card (Subgroup.centralizer {z}) /
         Nat.card (Subgroup.centralizer {w}) := by
   have := Fintype.ofFinite G
-  have hcount := card_conjugatesOf_mul_eq_sum (mul_self_eq_one_of_orderOf_eq_two hu)
-    (mul_self_eq_one_of_orderOf_eq_two hz) huz
+  have hcount := card_conjugatesOf_mul_eq_sum (mul_self_of_orderOf_eq_two hu)
+    (mul_self_of_orderOf_eq_two hz) huz
   rw [sum_involutions_eq_sum_transversal T hT hTrep _
     fun _ _ h => thompsonPairCount_eq_of_isConj u z h] at hcount
   have hN : (Nat.card G : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
@@ -273,8 +238,8 @@ theorem card_eq_of_thompsonPairCount_support [Finite G] {u z : G} (hu : orderOf 
       Nat.card (Subgroup.centralizer {u}) * thompsonPairCount u z z := by
   classical
   have := Fintype.ofFinite G
-  have hcount := card_conjugatesOf_mul_eq_sum (mul_self_eq_one_of_orderOf_eq_two hu)
-    (mul_self_eq_one_of_orderOf_eq_two hz) huz
+  have hcount := card_conjugatesOf_mul_eq_sum (mul_self_of_orderOf_eq_two hu)
+    (mul_self_of_orderOf_eq_two hz) huz
   have hsub : (conjugatesOf u).toFinset ∪ (conjugatesOf z).toFinset ⊆
       Finset.univ.filter (fun w : G => orderOf w = 2) := by
     intro x hx
@@ -282,8 +247,8 @@ theorem card_eq_of_thompsonPairCount_support [Finite G] {u z : G} (hu : orderOf 
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
     rcases hx with hx | hx
-    · exact (orderOf_eq_of_isConj hx).symm.trans hu
-    · exact (orderOf_eq_of_isConj hx).symm.trans hz
+    · exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans hu
+    · exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans hz
   have hvanish : ∀ x ∈ Finset.univ.filter (fun w : G => orderOf w = 2),
       x ∉ (conjugatesOf u).toFinset ∪ (conjugatesOf z).toFinset →
         thompsonPairCount u z x = 0 := by
@@ -333,10 +298,53 @@ theorem thompson_all_involution_classes_order_formula [Finite G] {u z : G}
         thompsonPairCount u z w = 0) →
       Nat.card G = Nat.card (Subgroup.centralizer {z}) * thompsonPairCount u z u +
         Nat.card (Subgroup.centralizer {u}) * thompsonPairCount u z z) :=
-  ⟨fun _ hw _ hp => mem_centralizer_of_mem_thompsonPairs (mul_self_eq_one_of_orderOf_eq_two hu)
-      (mul_self_eq_one_of_orderOf_eq_two hz) (mul_self_eq_one_of_orderOf_eq_two hw) hp,
+  ⟨fun _ hw _ hp => mem_centralizer_of_mem_thompsonPairs (mul_self_of_orderOf_eq_two hu)
+      (mul_self_of_orderOf_eq_two hz) (mul_self_of_orderOf_eq_two hw) hp,
     fun _ _ h => thompsonPairCount_eq_of_isConj u z h,
     card_eq_sum_transversal hu hz huz T hT hTrep,
     card_eq_of_thompsonPairCount_support hu hz huz⟩
 
 end CFSG.ShultStronglyClosedTI.InvolutionCounting
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+
+public theorem w16n_abelian_conj_eq_inv_of_commutator_eq_self {G : Type*} [Group G]
+    {P : Subgroup G} {t : G} (hcomm : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x)
+    (ht2 : orderOf t = 2) (hn : ∀ x ∈ P, t * x * t⁻¹ ∈ P)
+    (hc : ⁅P, Subgroup.zpowers t⁆ = P) :
+    ∀ x ∈ P, t * x * t⁻¹ = x⁻¹ := by
+  have htt : t * t = 1 := by rw [← pow_two, ← ht2, pow_orderOf_eq_one]
+  let J : Subgroup G :=
+    { carrier := {x | x ∈ P ∧ t * x * t⁻¹ = x⁻¹}
+      one_mem' := ⟨P.one_mem, by rw [mul_one, inv_one, mul_inv_cancel]⟩
+      mul_mem' := by
+        rintro x y ⟨hxP, hx⟩ ⟨hyP, hy⟩
+        refine ⟨P.mul_mem hxP hyP, ?_⟩
+        have hxy : x⁻¹ * y⁻¹ = y⁻¹ * x⁻¹ :=
+          hcomm x⁻¹ (P.inv_mem hxP) y⁻¹ (P.inv_mem hyP)
+        calc t * (x * y) * t⁻¹ = (t * x * t⁻¹) * (t * y * t⁻¹) := by group
+          _ = x⁻¹ * y⁻¹ := by rw [hx, hy]
+          _ = (x * y)⁻¹ := by rw [mul_inv_rev, hxy]
+      inv_mem' := by
+        rintro x ⟨hxP, hx⟩
+        refine ⟨P.inv_mem hxP, ?_⟩
+        calc t * x⁻¹ * t⁻¹ = (t * x * t⁻¹)⁻¹ := by group
+          _ = (x⁻¹)⁻¹ := by rw [hx] }
+  have hPleJ : P ≤ J := by
+    rw [← hc]
+    refine Subgroup.commutator_le.mpr ?_
+    intro x hx s hs
+    rcases Subgroup.mem_zpowers_iff.mp hs with ⟨k, rfl⟩
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htt k with hk | hk
+    · rw [hk, commutatorElement_one_right]
+      exact J.one_mem
+    · rw [hk]
+      refine ⟨?_, w16g_conj_commutatorElement_eq_inv ht2 x⟩
+      rw [commutatorElement_def]
+      simpa only [mul_assoc] using P.mul_mem hx (hn x⁻¹ (P.inv_mem hx))
+  intro x hx
+  exact (hPleJ hx).2
+
+end CFSG.LocalAnalysis.WeakClosure81

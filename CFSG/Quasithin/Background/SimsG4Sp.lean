@@ -82,7 +82,7 @@ theorem isTransv_of_apply (halt : ∀ x, B x x = 0) (hnd : ∀ x, (∀ y, B x y 
     {w : V} (hw : w ≠ 0) {c : F} (hc : c ≠ 0) (t : V ≃ₗ[F] V)
     (ht : ∀ x, t x = x + (c * B x w) • w) : IsTransv t := by
   have hsub : ∀ x, ((t : V →ₗ[F] V) - LinearMap.id : V →ₗ[F] V) x = (c * B x w) • w := fun x => by
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, ht, LinearMap.id_apply, add_sub_cancel_left]
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, ht, LinearMap.id_apply, add_sub_cancel_left]
   refine ⟨?_, ?_⟩
   · have hR : LinearMap.range ((t : V →ₗ[F] V) - LinearMap.id) = F ∙ w := by
       apply le_antisymm

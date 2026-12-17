@@ -14,11 +14,6 @@ open Subgroup
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-omit [FiniteDimensional (ZMod 3) V] in
-private lemma fk3_ffSim_apply (g : OGroup Q) :
-    ffSim Q g = QuotientGroup.mk (orthToSim Q g) := by
-  rw [ffSim, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
-
 theorem ffOutFFE8Bridge_pi_not_mem (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 6) (hsgn : quadSign Q = 1) :
     piOrth Q ∉ omegaGroup hQ := by
@@ -110,7 +105,7 @@ theorem ffOutFFE8Bridge_main (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod
   have htsign : invSign t = 1 := by
     simpa [invType] using congrArg Prod.snd htype
   have hsimt : ffSim Q t = z := by
-    rw [fk3_ffSim_apply, ← projOrthToProjSim_toProj, hty, hyz]
+    rw [ffOutFFE8Def_ffSim_apply, ← projOrthToProjSim_toProj, hty, hyz]
   have htomega : t ∈ omegaGroup hQ := by
     rw [involution_mem_omegaGroup_iff hQ htt, htdim, htsign]
     norm_num

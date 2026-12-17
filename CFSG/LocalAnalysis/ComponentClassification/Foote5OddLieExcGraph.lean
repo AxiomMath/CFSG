@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcE6
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcToral
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2E6C4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public noncomputable section
 
@@ -27,10 +30,10 @@ theorem outerCoreTrivAt_of_normal_quasisimple {T : Type} [Group T] [Finite T]
     exact hJn _ (hTfix _ g.2) _ (mem_subgroupOf.1 hn)⟩
   have hcomp : GorensteinWalter.IsComponentOf J (oddFixed i) := by
     refine ⟨(le_oddClosure_of_perfect le_rfl hJq.1.commutator_eq_top).trans (closure_mono ?_),
-      hJN.isSubnormal, gw_isQuasisimple_of_isQuasisimple hJq⟩
+      hJN.isSubnormal, Quasithin.SBc3.gwQuasisimple hJq⟩
     rintro g ⟨hgJ, hgo⟩
     exact ⟨hJi g hgJ, hgo⟩
-  exact hfix r (odd_orderOf_of_mem hRodd hr) fun j hj =>
+  exact hfix r (ABGTheoremB.odd_orderOf_of_mem hRodd hr) fun j hj =>
     fix_of_isComponentOf hRi hRc hZ hRodd hr hcomp hj
 
 section SignedGraph
@@ -38,7 +41,6 @@ section SignedGraph
 open CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint
   CFSG.LieType.Chevalley CFSG.Blueprint.Chevalley CFSG.Assembly.LowTwoRank CFSG.LieType.CurtisTits
   CFSG.Timmesfeld CFSG.LieType.Chevalley.E6SignedGraph
-open CFSG.ComponentClassification.CatLeafProof (rootChar_single')
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit rootChar)
 open CFSG.LieType.HighestRoot (rankOneGroup rankOneGroup_adjDatum)
 open CFSG.ComponentClassification.Burgoyne.E2 (rootPair_le_rootGenerated e6Alpha4_check e6GammaC4
@@ -71,7 +73,7 @@ theorem eq_one_of_odd_fix_rootGenerated
     refine rootChar_eq_one_of_fix_pinnedX hγr (hfixS _ (rootPair_le_rootGenerated hγ ?_))
     exact le_sup_left (a := rootSubgroup TwistTag.E6.tag K γ) (Subgroup.subset_closure ⟨1, rfl⟩)
   have he4 : e k4 = 1 := by
-    rw [← rootChar_single' e k4]
+    rw [← RankThree.PartOne.KE.CTTorus.rootChar_single e k4]
     exact hchar _ e6Alpha4_check
   have hθ := hchar _ e6Theta_check
   have hpair : ∀ j : Fin TwistTag.E6.tag.rank, j ≠ ⟨1, by decide⟩ → j ≠ k4 → e j = 1 := by

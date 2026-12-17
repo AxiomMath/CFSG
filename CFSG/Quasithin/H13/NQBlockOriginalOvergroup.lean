@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.NQBlockOriginalSupplements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,9 +46,9 @@ theorem normal_original_K_overgroup_factors_have_core_containment_and_commutator
   have hTL : T ≤ normalizer (L : Set G) := h.eq_normalizer ▸ h.t_le
   have hchar := (CFSG.QuasithinUnique.Setup.Offender.solvableRadical_characterization L).1
   have hLN : L ≤ normalizer (((CFSG.solvableRadical L).map L.subtype : Subgroup G) : Set G) :=
-    le_normalizer.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    le_normalizer.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hTN : T ≤ normalizer (((CFSG.solvableRadical L).map L.subtype : Subgroup G) : Set G) :=
-    hTL.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    hTL.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hmem : ∀ y, y ∈ R ↔ y ∈ nqOriginalCentralizer T L := fun y => by
     rw [← hR]
     rfl
@@ -121,7 +122,7 @@ theorem normal_original_K_overgroup_factors_have_core_containment_and_commutator
   have hHY : H ≤ normalizer (Y : Set G) := (normal_subgroupOf_iff_le_normalizer hYH).mp hYn
   have hYQ : normalizer (Y : Set G) ≤ normalizer (pCoreOf 2 Y : Set G) := by
     unfold pCoreOf
-    exact LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hHQY : H ≤ normalizer (pCoreOf 2 Y : Set G) := hHY.trans hYQ
   have hQYH : pCoreOf 2 Y ≤ pCoreOf 2 H := le_pCoreOf_of_subgroupOf_normal (hQYY.trans hYH)
     ((normal_subgroupOf_iff_le_normalizer (hQYY.trans hYH)).mpr hHQY) hY2
@@ -148,14 +149,14 @@ theorem normal_original_K_overgroup_factors_have_core_containment_and_commutator
       have h1 : nqOriginalK T L ⊔ pCoreOf 2 Y ≤
           (nqOriginalK T L ⊔ pCoreOf 2 Y).comap (MulAut.conj y).toMonoidHom := by
         refine sup_le (fun k hk => mem_comap.mpr ?_)
-          (fun q hq => mem_comap.mpr (mem_sup_right ((mem_normalizer_iff.mp hyQ q).mp hq)))
+          (fun q hq => mem_comap.mpr (Subgroup.mem_sup_right ((mem_normalizer_iff.mp hyQ q).mp hq)))
         have hc : y * k * y⁻¹ * k⁻¹ ∈ pCoreOf 2 Y := by
           have h2 := inv_mem (hKY (commutator_mem_commutator hk hy))
           rwa [commutatorElement_def,
             show (k * y * k⁻¹ * y⁻¹)⁻¹ = y * k * y⁻¹ * k⁻¹ by group] at h2
         show y * k * y⁻¹ ∈ nqOriginalK T L ⊔ pCoreOf 2 Y
         rw [show y * k * y⁻¹ = (y * k * y⁻¹ * k⁻¹) * k by group]
-        exact mul_mem (mem_sup_right hc) (mem_sup_left hk)
+        exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hk)
       exact h1 hb
     have h1 := normalizer_le_normalizer_perfectCore (nqOriginalK T L ⊔ pCoreOf 2 Y) hyB
     rwa [hPC] at h1
@@ -169,7 +170,7 @@ theorem normal_original_K_overgroup_factors_have_core_containment_and_commutator
   have hKQ : nqOriginalK T L ⊓ pCoreOf 2 Y ≤ pCoreOf 2 (nqOriginalK T L) := by
     refine le_pCoreOf_of_subgroupOf_normal inf_le_left ?_ (hY2.to_le inf_le_right)
     refine (normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun k hk => ?_
-    exact mem_normalizer_inf (le_normalizer hk) (hHQY (hKTH (mem_sup_left hk)))
+    exact mem_normalizer_inf_of_mem (le_normalizer hk) (hHQY (hKTH (Subgroup.mem_sup_left hk)))
   have hKYQ : ⁅nqOriginalK T L, Y⁆ ≤ pCoreOf 2 (nqOriginalK T L) ⊓ pCoreOf 2 Y :=
     le_inf ((le_inf hKYK hKY).trans hKQ) hKY
   have hYc : ∀ y ∈ Y, ∀ k ∈ nqOriginalK T L,
@@ -184,7 +185,7 @@ theorem normal_original_K_overgroup_factors_have_core_containment_and_commutator
     (hker t).mpr ⟨(mem_inf.mp ht).1, hYc t (mem_inf.mp ht).2⟩
   have hRY : R ≤ normalizer (Y : Set G) := (hRT.trans hTH).trans hHY
   have hS1 : CFSG.ABGLocalTools.IsSylowOf 2 (T' : Subgroup G) (Y ⊔ T) :=
-    (isSylowOf_top T').of_le (hT' ▸ le_sup_right) le_top
+    (SeitzReduction.RankOne.gmi_isSylowOf_top T').of_le (hT' ▸ le_sup_right) le_top
   have hS2 := hS1.inf_of_le_normalizer le_sup_left (sup_le le_normalizer (hTH.trans hHY))
   have hTY : (T' : Subgroup G) ⊓ Y = R ⊓ Y :=
     le_antisymm (le_inf (hT' ▸ hTYR) inf_le_right) (inf_le_inf_right _ (hT' ▸ hRT))

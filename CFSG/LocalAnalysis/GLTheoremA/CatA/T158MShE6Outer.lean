@@ -34,16 +34,6 @@ private theorem kc_omega : ∀ m0 m1 m2 m3 m4 m5 : Fin 4,
     kcOmegaB m0 m1 m2 m3 m4 m5 = true := by
   decide +kernel
 
-private theorem rootChar_pow_three' {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ}
-    (ha : ∀ j, a j ^ 3 = 1) (v : Fin Tag.E6.rank → ℤ) : rootChar a v ^ 3 = 1 := by
-  simp only [rootChar, ← Finset.prod_pow]
-  refine Finset.prod_eq_one fun j _ => ?_
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha j, one_zpow]
-
-private theorem rootChar_neg'' {L : Type} [Field L] (a : Fin Tag.E6.rank → Lˣ)
-    (v : Fin Tag.E6.rank → ℤ) : rootChar a (-v) = (rootChar a v)⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← rootChar_add, neg_add_cancel, rootChar_zero])
-
 private theorem dotμ_add (v v' : Fin Tag.E6.rank → ℤ) (m0 m1 m2 m3 m4 m5 : ℤ) :
     dotμ (v + v') m0 m1 m2 m3 m4 m5 = dotμ v m0 m1 m2 m3 m4 m5 + dotμ v' m0 m1 m2 m3 m4 m5 := by
   simp only [dotμ, Pi.add_apply]
@@ -105,7 +95,7 @@ theorem prod_e6c_eq_one_of_ncard_eighteen {L : Type} [Field L] [IsAlgClosed L]
       rootChar a e6c * rootChar a ((3 : ℤ) • e6Omega3Quot) := by
     rw [e6Omega3_eq, rootChar_add]
   have e4 : rootChar a ((3 : ℤ) • e6Omega3Quot) = 1 := by
-    rw [CFSG.LieType.Chevalley.rootChar_zsmul]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
     norm_cast
     exact rootChar_pow_three' ha _
   rw [e4, mul_one] at e3
@@ -218,7 +208,7 @@ theorem e6A2OrbitThreeOuter_holds : E6A2OrbitThreeOuter := by
   obtain ⟨u₃, hu₃3, hu₃c⟩ :=
     CFSG.LieType.SeitzGeneration.ExcWideThree.E6DiagRegular.exists_cube_params hζ₃p ha₃3 hc₃
   have hda : baseChangeGL ι (rootDiagUnit Tag.E6 (e6RootParams u₃)) = rootDiagUnit Tag.E6 a := by
-    rw [baseChangeGL_rootDiagUnit, hu₃c]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hu₃c]
     congr 1
     funext j
     exact ha₃ j
@@ -253,7 +243,7 @@ theorem e6A2OrbitThreeOuter_holds : E6A2OrbitThreeOuter := by
       omega
     obtain ⟨x, hxF, hxγ⟩ := exists_fixed_lift_of_mem_Γ S hω hn ι hdesc (minBC e6Data_valid φ)
       (baseChangeGL φ) (fun x => e6Isogeny_minBC φ x) (fun g => by
-        rw [hΦ, CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
+        rw [hΦ, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
           baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hιφ]) _ hmem
     have hxπ : ((e6Isogeny K x : adjointGroup Tag.E6 K) : ModGL Tag.E6 K) =
         rootDiagUnit Tag.E6 (e6RootParams u₃) := baseChangeGL_injective ι (hxγ.trans hda.symm)
@@ -305,7 +295,7 @@ theorem e6A2OrbitThreeOuter_holds : E6A2OrbitThreeOuter := by
     have hva : v ∈ rootCharStabilizerSubgroup a := by
       intro x
       have h3 := rootChar_pow_three' hap x
-      rw [hvρ, rootChar_neg'', CFSG.LocalAnalysis.GLTheoremA.T171Sh.langSetup_rootChar_rho_apply S hT x,
+      rw [hvρ, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, CFSG.LocalAnalysis.GLTheoremA.T171Sh.langSetup_rootChar_rho_apply S hT x,
         pow_eq_pow_mod S.D.q h3, hqmod]
       rw [inv_eq_iff_mul_eq_one, ← pow_succ]
       exact h3

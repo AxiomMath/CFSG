@@ -34,7 +34,7 @@ theorem mclOuterSetup
       exact Subtype.ext (hc g g.2).symm
     rw [center_eq_bot_of_isSporadic_mcl hL, mem_bot] at hzc
     exact congrArg Subtype.val hzc
-  card_L := card_eq_of_isSporadic_mcl hL
+  card_L := HSStd.Zassenhaus.Outer.card_of_mcl hL
   one_class := by
     intro x hx y hy hx2 hy2 hx1 hy1
     obtain ⟨e₀⟩ := hL

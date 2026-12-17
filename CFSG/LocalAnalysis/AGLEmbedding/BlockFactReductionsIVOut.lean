@@ -7,6 +7,9 @@ import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIIOut
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -135,20 +138,20 @@ theorem three_dvd_card_outer_census {X : Type} [Group X]
   · cases d with
     | A r q =>
       change q.card = 2 at hd
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at h
       exact absurd h3 (not_three_dvd_card_outer_of_psl_two h)
     | twistedA r q =>
       change q.card = 2 at hd
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
       rw [hp, hf] at h
       exact Or.inr ⟨⟨.twistedA r q, hv⟩, ⟨r, q, hd,
         (three_dvd_of_three_dvd_card_outer_psu h h3).trans (Nat.gcd_dvd_left _ _), rfl⟩, ⟨e⟩⟩
     | B r q =>
       change q.card = 2 at hd
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
       have hr := ((TauCeti.LieTypeIndex.inStandardRange_iff _).1
         ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
       by_cases h2 : r = 2
@@ -163,7 +166,7 @@ theorem three_dvd_card_outer_census {X : Type} [Group X]
     | C r q => exact hd.elim
     | D r q =>
       change q.card = 2 at hd
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
       have hr : 4 ≤ r := ((TauCeti.LieTypeIndex.inStandardRange_iff _).1
         ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
       rcases (show r = 4 ∨ 5 ≤ r by omega) with rfl | h5
@@ -178,7 +181,7 @@ theorem three_dvd_card_outer_census {X : Type} [Group X]
         omega
     | twistedD r q =>
       change q.card = 2 at hd
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
       have hmod := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r q hv
         (MulEquiv.refl _)
       rw [hp, hf] at hmod
@@ -198,13 +201,13 @@ theorem three_dvd_card_outer_census {X : Type} [Group X]
   · rcases hd with ⟨q, hq7, hd⟩ | ⟨q, hq3, hd⟩
     · simp only at hd
       subst hd
-      obtain ⟨hp7, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq7
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp7, hf⟩ := primePower_eq_of_card Nat.prime_seven hq7
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp7, hf] at h
       exact absurd h3 (not_three_dvd_card_outer_of_psl_seven h)
     · simp only at hd
       subst hd
-      obtain ⟨hp3, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq3
+      obtain ⟨hp3, hf⟩ := primePower_eq_of_card Nat.prime_three hq3
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp3, hf] at h
       have := three_dvd_of_three_dvd_card_outer_psu h h3

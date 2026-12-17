@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UCKP1
 import CFSG.LocalAnalysis.UniquenessCase.UCKPAutQuot
 import CFSG.RankThree.GF2n.Stroth80.FieldAut
 import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -28,7 +31,7 @@ theorem u3ThreeRank : U3ThreeRank := by
   intro X _ _ n hX
   have hn2 : 2 ≤ n := u3Range X n hX
   obtain ⟨-, K, _, _, hK, ⟨ψ⟩⟩ :=
-    CFSG.SeitzReduction.RankOne.statedClassicalModel_of_lieModel_psu3 hX.2
+    EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX.2
   have hu : UnitaryFieldData 2 n K :=
     ⟨Nat.prime_two, by omega, by rw [hK, ← pow_mul, mul_comm]⟩
   have : Finite K := hu.finite
@@ -59,7 +62,7 @@ theorem u3ThreeRank : U3ThreeRank := by
     rw [h1]
     exact mem_psuConj_range_of_isInnerAut (isInnerAut_conj _)
   ·
-    have : IsCyclic (K ≃+* K) := CFSG.RankThree.GF2n.Stroth80.isCyclic_ringEquiv K
+    have : IsCyclic (K ≃+* K) := isCyclic_ringEquiv K
     have hcyc : IsCyclic (MulAut (unitaryPSU hu 3) ⧸ (psuConj hu).range) := by
       refine isCyclic_of_surjective ((QuotientGroup.mk' (psuConj hu).range).comp (psuField hu)) ?_
       intro y

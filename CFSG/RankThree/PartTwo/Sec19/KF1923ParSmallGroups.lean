@@ -7,6 +7,8 @@ public import CFSG.GH74.KGroups.L3EpsOrder
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoSpFour
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie3ProofEight
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.GH74.Uniqueness.Section4Simple
 
 public section
 
@@ -56,7 +58,7 @@ theorem ksm_nine_of_nineFree {X : Type} [Group X] [Finite X]
     obtain ⟨hPtop, T, hTN⟩ := hprop
     have hTP : (T : Subgroup X) ≤ P := le_trans Subgroup.le_normalizer hTN
     have hT' : CFSG.RankThree.PartOne.IsSylowOf 2 (T : Subgroup X) ⊤ :=
-      CFSG.ABGLocalTools.isSylowOf_iff.1 (ksm_isSylow_top_of_sylow T)
+      CFSG.ABGLocalTools.isSylowOf_iff.1 (CGT.Higman76.isSylowOf_coe_sylow T)
     have hT := CFSG.CGT.PushingUpLit.BHS6.isSylowTwoOf_of_isSylowOf hT'
     exact hPtop (hNF _ P hT hTP h9)
   · exact ksm_nine_ext hext h9
@@ -67,14 +69,6 @@ theorem ksm_nine_of_card {X : Type} [Group X] [Finite X] {n : ℕ} (hX : Nat.car
   apply hn
   rw [← hX]
   exact dvd_trans h9 (Subgroup.card_subgroup_dvd_card P)
-
-theorem ksm_card_sl_three_two : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 1)) =
-    168 := by
-  have hF : Nat.card (GaloisField 2 1) = 2 := by
-    rw [GaloisField.card 2 1 (by norm_num)]
-    norm_num
-  rw [CFSG.GH74.KGroups.L3Eps.card_specialLinear_three, hF]
-  norm_num
 
 theorem ksm_false_sp_four_two {X : Type} [Group X] (hX : CFSG.IsQuasisimple X)
     (h : Nonempty (X ≃* projSp 2 (GaloisField 2 1))) : False := by

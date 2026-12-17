@@ -17,14 +17,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {X S L : Subgroup G}
 
 omit [Finite G] in
-theorem coe_mem_pCoreOf {M : Subgroup G} {x : ↥M} (hx : x ∈ CFSG.pCore 2 ↥M) :
-    (x : G) ∈ pCoreOf 2 M := (CFSG.mem_openPCoreOf_iff x).mpr hx
-
-omit [Finite G] in
-theorem mem_pCore_of_coe_mem {M : Subgroup G} {x : ↥M} (hx : (x : G) ∈ pCoreOf 2 M) :
-    x ∈ CFSG.pCore 2 ↥M := (CFSG.mem_openPCoreOf_iff x).mp hx
-
-omit [Finite G] in
 theorem normal_barM_of_le_normalizer {M Y : Subgroup G}
     (hMY : M ≤ Subgroup.normalizer (Y : Set G)) : (barM M Y).Normal := by
   refine ⟨fun c hc q => ?_⟩
@@ -40,11 +32,6 @@ theorem normal_barM_sup (hSL : S ≤ Subgroup.normalizer (L : Set G)) :
     (barM (L ⊔ S) L).Normal :=
   normal_barM_of_le_normalizer (sup_le Subgroup.le_normalizer hSL)
 
-omit [Finite G] in
-theorem commutator_self_of_isQuasisimple {Y : Type*} [Group Y] {K : Subgroup Y}
-    (hq : CFSG.Open.IsQuasisimple ↥K) : ⁅K, K⁆ = K :=
-  Subgroup.isPerfect_iff.mp ⟨hq.1⟩
-
 theorem inf_centralizer_blockV_le_sup
     (hX : CFSG.Open.IsKGroup ↥X) (hA : Asc81bHyp X S) (hL : IsWeakSBlock X S L) :
     (L ⊔ S) ⊓ Subgroup.centralizer (blockV S L : Set G) ≤ L ⊔ pCoreOf 2 (L ⊔ S) := by
@@ -59,7 +46,7 @@ theorem inf_centralizer_blockV_le_sup
   set Lb : Subgroup B := barM M L with hLb
   have hLbn : Lb.Normal := normal_barM_sup hSL
   have hq : CFSG.Open.IsQuasisimple ↥Lb := hLs.component.2.2
-  have hperf : ⁅Lb, Lb⁆ = Lb := commutator_self_of_isQuasisimple hq
+  have hperf : ⁅Lb, Lb⁆ = Lb := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq
   set Nb : Subgroup B := barM M C with hNb
   have hMC : M ≤ Subgroup.normalizer (C : Set G) := le_normalizer_centralizer_blockV S L
   have hNbn : Nb.Normal := normal_barM_of_le_normalizer hMC
@@ -74,7 +61,7 @@ theorem inf_centralizer_blockV_le_sup
     obtain ⟨m', hm'L, hmm'⟩ := (mem_barM _).1 hx.2
     have hker : m⁻¹ * m' ∈ CFSG.pCore 2 ↥M := by
       rw [← QuotientGroup.eq]; exact hmm'.symm
-    have hq1 : ((m⁻¹ * m' : ↥M) : G) ∈ pCoreOf 2 M := coe_mem_pCoreOf hker
+    have hq1 : ((m⁻¹ * m' : ↥M) : G) ∈ pCoreOf 2 M := Quasithin.H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hker
     have hmC' : (m' : G) ∈ C := by
       have h3 : (m : G) * ((m⁻¹ * m' : ↥M) : G) ∈ C := C.mul_mem hmC (hQC hq1)
       have e : (m : G) * ((m⁻¹ * m' : ↥M) : G) = m' := by simp
@@ -100,7 +87,7 @@ theorem inf_centralizer_blockV_le_sup
     exact ⟨e, (mem_barM _).2 ⟨y ^ 2 ^ e, Subgroup.mem_subgroupOf.1 he, rfl⟩⟩
   have hodd : Odd (Nat.card (Subgroup.centralizer (Lb : Set B))) :=
     haveI := hLbn
-    StarAux.odd_card_centralizer Lb h2 StarAux.pCore_quotient_pCore_eq_bot
+    StarAux.odd_card_centralizer Lb h2 RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient
   intro c hc
   have hcM : c ∈ M := hc.1
   have hcC : c ∈ C := hc.2
@@ -120,7 +107,7 @@ theorem inf_centralizer_blockV_le_sup
   obtain ⟨m', hm'L, hmm'⟩ := (mem_barM _).1 hbL
   have hker : (⟨c, hcM⟩ : ↥M)⁻¹ * m' ∈ CFSG.pCore 2 ↥M := by
     rw [← QuotientGroup.eq]; exact hbdef ▸ hmm'.symm
-  have hq1 := coe_mem_pCoreOf hker
+  have hq1 := Quasithin.H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hker
   have e2 : c = (m' : G) * (((⟨c, hcM⟩ : ↥M)⁻¹ * m' : ↥M) : G)⁻¹ := by simp
   rw [e2]
   exact Subgroup.mul_mem_sup hm'L (Subgroup.inv_mem _ hq1)

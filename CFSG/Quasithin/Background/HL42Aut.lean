@@ -1,7 +1,9 @@
 module
 
-public import CFSG.Quasithin.Background.HL42Data
 public import CFSG.Quasithin.Background.HA7Rec
+import Certificates.Kernel.Direct.C7026
+public import Certificates.Certificate7026
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -54,18 +56,18 @@ theorem dual4_not_inner
     have h2 := congrFun h1 0
     simp at h2
   apply hw0
-  refine eq_zero_of_fix_single w fun i j hj hij => ?_
+  refine CertificateChecks.KernelDirect.C7026.eq_zero_of_fix_single_10 w fun i j hj hij => ?_
   let t : GL (Fin 4) (ZMod 2) := ⟨1 + Matrix.single i j 1, 1 + Matrix.single i j 1,
-    single_mul_self i j hij, single_mul_self i j hij⟩
+    CertificateChecks.KernelDirect.C7026.single_mul_self_7 i j hij, CertificateChecks.KernelDirect.C7026.single_mul_self_7 i j hij⟩
   have ht : ((dual4 t : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) =
-      1 + Matrix.single j i 1 := single_transpose i j
+      1 + Matrix.single j i 1 := CertificateChecks.KernelDirect.C7026.single_transpose_9 i j
   have h2 := congrArg (fun g : GL (Fin 4) (ZMod 2) =>
     (g : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ w) (hc t)
   rw [ht] at h2
   rw [h2, hw, Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
     hcc]
   change (c : Matrix (Fin 4) (Fin 4) (ZMod 2)) *ᵥ ((1 + Matrix.single i j 1) *ᵥ Pi.single 0 1) = _
-  rw [single_mulVec_e0 i j hj]
+  rw [CertificateChecks.KernelDirect.C7026.single_mulVec_e0_8 i j hj]
 
 @[expose] noncomputable def alpha8 : ↥(alternatingGroup (Fin 8)) ≃* GL (Fin 4) (ZMod 2) :=
   MulEquiv.ofBijective B5FinS8.alphaHom B5FinS8.alphaHom_bijective
@@ -129,7 +131,7 @@ theorem card_mulAut_GL_four : Nat.card (MulAut (GL (Fin 4) (ZMod 2))) = 40320 :=
 theorem card_mulAut_SL_four : Nat.card (MulAut (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2))) ≤
     2 * Nat.card (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) := by
   rw [Nat.card_congr (MulAut.congr slEquivGL).toEquiv, Nat.card_congr slEquivGL.toEquiv,
-    card_mulAut_GL_four, A7.card_GL_four]
+    card_mulAut_GL_four, card_GL_four_two]
 
 end L4
 

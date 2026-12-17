@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Ly.KeySpec
 public import Certificates.Data.CFSGNative.Ly.Faith
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Sporadic.Ly.KeySpec
 
 public section
 
@@ -12,17 +15,13 @@ namespace CFSG.Sporadic.Ly
 
 open Native Matrix Finset
 open CFSG.Sporadic.He.Native (toMat toVec toMat_mulM toVec_mulVec toMat_idM toMat_eq_of_beq
-  toVec_eq_of_beq toMat_colsMat getElem!_ofFn fold_add_eq_sum mulM mulVec idM colsMat)
+  toVec_eq_of_beq toMat_colsMat getElem!_ofFn mulM mulVec idM colsMat)
 
 theorem toMat_transM (X : Array (Array ℕ)) : toMat 5 111 (transM X) = (toMat 5 111 X)ᵀ := by
   ext i j
   simp only [toMat, of_apply, transpose_apply]
   unfold transM
   rw [getElem!_ofFn _ i.isLt, getElem!_ofFn _ j.isLt]
-
-theorem fold7_eq (f : ℕ → ℕ) :
-    ((Nat.fold 7 (fun l _ acc => acc + f l) 0 : ℕ) : ZMod 5) = ∑ l : Fin 7, (f l.val : ZMod 5) := by
-  rw [fold_add_eq_sum, Nat.cast_sum, ← Fin.sum_univ_eq_sum_range (fun l => (f l : ZMod 5)) 7]
 
 theorem toMat_keyTensor (key : ByteArray) : toMat 5 111 (keyTensor key) = keyT key := by
   ext i j
@@ -39,14 +38,6 @@ theorem toMat_keyTensor (key : ByteArray) : toMat 5 111 (keyTensor key) = keyT k
     getElem!_ofFn _ b.isLt]
   push_cast
   ring
-
-theorem arr_getElem!_push_lt {α : Type*} [Inhabited α] (xs : Array α) (x : α) {i : ℕ}
-    (h : i < xs.size) : (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos (xs.push x) i (by simp; omega), getElem!_pos xs i h, Array.getElem_push_lt h]
-
-theorem arr_getElem!_push_eq {α : Type*} [Inhabited α] (xs : Array α) (x : α) :
-    (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos (xs.push x) xs.size (by simp), Array.getElem_push_eq]
 
 theorem cyclicVecs_spec (Z : Array (Array (Array ℕ))) (v : Array ℕ) (par op : Array ℕ)
     (hpar : ∀ t < 110, par[t]! ≤ t) : ∀ n ≤ 110,
@@ -75,7 +66,7 @@ theorem cyclicVecs_spec (Z : Array (Array (Array ℕ))) (v : Array ℕ) (par op 
           arr_getElem!_push_lt _ _ (by rw [hs]; omega)]
       · have e : t = n := by omega
         rw [e] at hp ⊢
-        rw [show n + 1 = cs.size by rw [hs], arr_getElem!_push_eq,
+        rw [show n + 1 = cs.size by rw [hs], KS.PK.push_getElem!_eq,
           arr_getElem!_push_lt _ _ (by rw [hs]; omega)]
 
 structure FaithFacts (qkeys : Array ByteArray) (F Y Cinv : Array (Array ℕ))

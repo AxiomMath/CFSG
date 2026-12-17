@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -26,12 +27,6 @@ theorem exists_odd_prime_dvd_pow_four_add_one {q : ℕ} (hq : Odd q) (h3 : 3 ≤
     rw [h2] at h
     omega
   · exact (Nat.minFac_dvd _).trans ⟨2, by rw [hX]; ring⟩
-
-theorem two_ne_zero_zmod {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) : (2 : ZMod ℓ) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod ℓ) = 0 := by exact_mod_cast h
-  have hdvd := (ZMod.natCast_eq_zero_iff 2 ℓ).1 h'
-  exact hℓ2 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 hdvd)
 
 theorem pow_facts {R : Type*} [CommRing R] (h2 : (2 : R) ≠ 0) {x : R} (hx : x ^ 4 = -1) :
     x ≠ 0 ∧ (∀ j ∈ Icc 1 3, (x ^ 2) ^ j - 1 ≠ 0) ∧

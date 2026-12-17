@@ -7,6 +7,12 @@ public import CFSG.Models.PGLSimple
 public import CFSG.RankThree.GF2n.Stroth80.FieldAut
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KNine
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -24,13 +30,6 @@ section Un4
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
 
 theorem un4_hq : ¬ (4 = 3 ∧ 2 ^ f = 2) := by omega
-
-theorem coprime_four_pow_two_add_one (hf : 1 ≤ f) : Nat.Coprime 4 (2 ^ f + 1) := by
-  have h2 : Odd (2 ^ f + 1) := by
-    apply Even.add_one
-    exact (Nat.even_pow.mpr ⟨even_two, by omega⟩)
-  have h1 : Nat.Coprime 2 (2 ^ f + 1) := Nat.coprime_two_left.mpr h2
-  simpa using h1.pow_left 2
 
 theorem normOneScalars_four_eq_bot (hf : 1 ≤ f) :
     normOneScalars h (gramSU h (Cid1 4 K)) 4 = ⊥ := by
@@ -162,7 +161,7 @@ theorem eInvFour_un4_fixing {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 
     EInvFour (primeFormP h (Cid1 4 K)) Ē := by
   classical
   have : Finite K := h.finite
-  have := CFSG.RankThree.GF2n.Stroth80.isCyclic_ringEquiv K
+  have := isCyclic_ringEquiv K
   have : Finite (K ≃+* K) := Finite.of_injective (fun τ : K ≃+* K => (τ : K → K))
     (fun a b hab => RingEquiv.ext (fun x => congrFun hab x))
   have hinj : Function.Injective (MulAut.conj : primeFormP h (Cid1 4 K) →*
@@ -185,7 +184,7 @@ theorem eInvFour_un4_fixing {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 
     congrArg Subtype.val (hE3.1.is_comm.comm ⟨_, hσE⟩ ⟨_, hbE⟩)
   have hfix : Φσ g₀ = g₀ := by
     apply hinj
-    rw [← mulAut_mul_conj_mul_inv, hg₀, hcomm]
+    rw [← mul_conj_mul_inv, hg₀, hcomm]
     group
   have hg₀3 : g₀ ^ 3 = 1 := by
     apply hinj
@@ -240,7 +239,7 @@ theorem eInvFour_un4_outer {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1
   have ha1 : a ≠ 1 := fun e => haθ (by rw [e, map_one])
   have haord : orderOf a = 3 := orderOf_eq_prime ha3 ha1
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent'
+    UnitaryDescent.unitary_prime_semilinear_field_descent_core
     h (n := 4) (by norm_num) (un4_hq (f := f)) Nat.prime_three (by norm_num) a haord σ
     hσdef.symm hσo
   refine eInvFour_of_map_conj (primeFormConjHom h _ M)⁻¹ ?_
@@ -272,7 +271,7 @@ theorem eInvNine_primeForm4 (hf : Even f) (hf0 : 0 < f)
   have : Finite K := h.finite
   have h3 : 3 ∣ Nat.card K - 1 := by
     rw [h.card]
-    exact three_dvd_two_pow_sub_one (even_two_mul f)
+    exact three_dvd_two_pow_sub_one_of_even (even_two_mul f)
   obtain ⟨ω, hω, hω1⟩ := exists_primitive_cube_root h3
   have hωb := bar_primitive_of_even h hω hf
   by_cases hin : Ē ≤ (θ4 h).ker
@@ -285,7 +284,7 @@ theorem four_dvd_card_gramSU (hf : Even f) (_hf0 : 0 < f) :
   have : CharP K 2 := h.charP
   have h3 : 3 ∣ Nat.card K - 1 := by
     rw [h.card]
-    exact three_dvd_two_pow_sub_one (even_two_mul f)
+    exact three_dvd_two_pow_sub_one_of_even (even_two_mul f)
   obtain ⟨ω, hω, hω1⟩ := exists_primitive_cube_root h3
   have hωb := bar_primitive_of_even h hω hf
   let v : Fin 4 → K := ![1, 1, 0, 0]

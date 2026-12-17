@@ -55,6 +55,9 @@ theorem r0 : ∀ a < nL0, mulR (fldW L0 22 a) (fldW L0 22 a) = fldW R0 25 a * 2 
   rw [pow_zero, mul_one]
   exact Nat.eq_of_beq_eq_true r0_ok
 
+set_option maxHeartbeats 1000000 in
+set_option maxRecDepth 4000000 in
+set_option shiftLeft.threshold 600000 in
 theorem levels : Pc.preSq cmF 25 22 = arrOf L22 nL22 ∧
     ∀ a < nL22, mulR (fldW L22 22 a) (fldW L22 22 a) = fldW S 3 a * 2 ^ 22 := by
   have e0 := preSq_zero

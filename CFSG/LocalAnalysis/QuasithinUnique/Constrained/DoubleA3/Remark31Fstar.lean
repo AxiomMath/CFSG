@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtra
 public import CFSG.Quasithin.Background.C2Nine
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -83,7 +86,7 @@ theorem A3A3x.rank1₂ (hD : AppC.C56DoubleA3)
   have hw₂sq : w₂ ^ 2 = 1 := hA.isA4s.sq_U w₂ hw₂mem.1
   have hz : z₂ ∈ zpowers w₂ := by
     rw [← hw₂C]; exact ⟨hA.z₂_mem.1, hA.z₂_mem.2⟩
-  rcases (mem_zpowers_iff_of_sq_eq_one hw₂sq).mp hz with h | h
+  rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one hw₂sq).mp hz with h | h
   · exact absurd h hA.z₂_ne
   · rw [h]; exact R2
 
@@ -95,7 +98,7 @@ theorem A3A3x.z₂_mem_commutator (hD : AppC.C56DoubleA3)
   have R2 := hA.rank1₂ hD
   have hxN : x ∈ normalizer (baum S : Set G) :=
     normalizer_le_normalizer_baum S
-      (normalizer_of_relIndex_two hcs.le_T hB.idx_T hA.x_mem)
+      (le_normalizer_of_relIndex_two hcs.le_T hB.idx_T hA.x_mem)
   have hsB : s ∈ normalizer (baum S : Set G) := mem_normalizer_baum hA.s_mem
   have hUB : blockU L ≤ baum S := blockU_le_baum hcs hA.a3
   have hU₂B : blockU2 L s ≤ baum S :=
@@ -113,7 +116,7 @@ omit [Finite G] in
 theorem commutator_le_of_commute_sup {R D W : Subgroup G} (hR : R ≤ D ⊔ W)
     (hDW : ∀ d ∈ D, ∀ w ∈ W, d * w = w * d) (hD : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a) :
     ⁅R, R⁆ ≤ W := by
-  have hDN : D ≤ normalizer (W : Set G) := C5.le_normalizer_of_commute hDW
+  have hDN : D ≤ normalizer (W : Set G) := shift_le_normalizer_of_comm hDW
   have hdec : ∀ g ∈ R, ∃ d ∈ D, ∃ w ∈ W, g = d * w := by
     intro g hg
     have hg' : g ∈ ((D ⊔ W : Subgroup G) : Set G) := hR hg
@@ -155,10 +158,6 @@ theorem commutator_le_of_commute_sup {R D W : Subgroup G} (hR : R ≤ D ⊔ W)
   rw [e, commutatorElement_def]
   exact W.mul_mem (W.mul_mem (W.mul_mem hw₁ hw₂) (W.inv_mem hw₁)) (W.inv_mem hw₂)
 
-omit [Finite G] in
-theorem elemAbelian_comm {D : Subgroup G} (h : IsElemAbelian 2 D) {a b : G} (ha : a ∈ D)
-    (hb : b ∈ D) : a * b = b * a := CFSG.Open.IsElemAbelian.comm h ha hb
-
 theorem false_of_A3A3_centralizer₂ (hD : AppC.C56DoubleA3)
     (h27_1 : Lemma2_4_27_1A3) (hA : A3A3x T M H S L s x z₁ z₂) {P L' : Subgroup G} {s' : G}
     (hPG : P ≤ centralizerElem z₂) (hcfg' : A3A3 T M P (sOne S x) L' s') : False := by
@@ -196,7 +195,7 @@ theorem false_of_A3A3_centralizer₂ (hD : AppC.C56DoubleA3)
   have hcomm : ⁅baum (sOne S x), baum (sOne S x)⁆ ≤
       conjJoin (sOne S x) L' ⊔ conjR (blockU0 (sOne S x) L') x' :=
     commutator_le_of_commute_sup (le_sup_left.trans hprod.le) hcomm'
-      (fun a ha b hb => elemAbelian_comm hel ha hb)
+      (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hel ha hb)
   rw [hRR] at hcomm
   have hz₂W := hcomm (hA.z₂_mem_commutator hD h27_1)
   have hmem : z₂ ∈ blockD (sOne S x) L' ⊓
@@ -252,7 +251,7 @@ theorem oddCoreIn_centralizer₂_eq_bot (hD : AppC.C56DoubleA3)
     hcs.setting.isSylowTwoOf_M hA.sOne_le_T (z_central hB hA) hA.z_ne hA.sq_z
   rw [eq_bot_iff]
   intro y hy
-  have hyG : y ∈ centralizerElem z₂ := oddCoreIn_le _ hy
+  have hyG : y ∈ centralizerElem z₂ := E3.oddCoreIn_le _ hy
   have hz₁y : y * z₁ = z₁ * y := Subgroup.mem_centralizer_iff.mp (hUc hA.z₁_mem.1) y hy
   have hz₂y : y * z₂ = z₂ * y := Subgroup.mem_centralizer_singleton_iff.mp hyG
   have hty : (z₁ * z₂) * y = y * (z₁ * z₂) := by
@@ -282,17 +281,13 @@ theorem oddCoreIn_centralizer₂_eq_bot (hD : AppC.C56DoubleA3)
   have : (⟨y, hy⟩ : oddCoreIn (centralizerElem z₂)) = 1 := orderOf_eq_one_iff.mp hone
   exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
 
-theorem charTwo_of_no_component {X : Subgroup G} (hE : ∀ K : Subgroup G, ¬ IsComponentIn K X)
-    (hodd : oddCoreIn X = ⊥) : CharTwo X :=
-  CFSG.QuasithinUnique.charTwo_of_forall_not_isComponentIn hE hodd
-
 theorem exists_component_centralizer₂ (hD : AppC.C56DoubleA3)
     (h27_1 : Lemma2_4_27_1A3) (hSA : ConstrainedSetupAt) (hlin : Lin2BlockExcluded)
     (ha5 : A5BlockExcluded) (ha3 : SingleA3Excluded) (hA : A3A3x T M H S L s x z₁ z₂) :
     ∃ K : Subgroup G, IsComponentIn K (centralizerElem z₂) := by
   by_contra h
   exact not_charTwo_centralizer₂ hD h27_1 hSA hlin ha5 ha3 hA
-    (charTwo_of_no_component (fun K hK => h ⟨K, hK⟩)
+    (H13.Sec1216Gen.charTwo_of_no_component (fun K hK => h ⟨K, hK⟩)
       (oddCoreIn_centralizer₂_eq_bot hD h27_1 hA))
 
 end CFSG.QuasithinUnique.DoubleA3

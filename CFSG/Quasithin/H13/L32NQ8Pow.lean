@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.L32NNotation
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,30 +18,8 @@ namespace Q8Pow
 
 variable {G : Type*} [Group G]
 
-theorem eq_one_or_eq_of_mem_zpowers {a x : G} (ha : orderOf a = 2)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, ha]
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
 theorem mem_cent_iff {g a : G} : g ∈ Subgroup.centralizer {a} ↔ ⁅g, a⁆ = 1 := by
   rw [Subgroup.mem_centralizer_singleton_iff, commutatorElement_eq_one_iff_commute]
-
-theorem closure_le_centralizer_closure {S T : Set G} (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) :
-    Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure T : Set G) := by
-  rw [Subgroup.closure_le]
-  intro s hs
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  intro t ht
-  have hle : Subgroup.closure T ≤ Subgroup.centralizer {s} := by
-    rw [Subgroup.closure_le]
-    intro t' ht'
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (h s hs t' ht').symm
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle ht)
 
 structure CommPair (z : G) (C : Subgroup G) : Prop where
   z_mem : z ∈ C
@@ -254,22 +237,6 @@ section Quaternion
 
 variable {x y : G}
 
-theorem pow_mul_eq (hyx : y⁻¹ * x * y = x⁻¹) (k : ℕ) : x ^ k * y = y * x ^ (-(k : ℤ)) := by
-  have h : y⁻¹ * x ^ k * y = (x ^ k)⁻¹ := by
-    have := map_pow (MulAut.conj y⁻¹) x k
-    simp only [MulAut.conj_apply, inv_inv] at this
-    rw [this, hyx, inv_pow]
-  calc x ^ k * y = y * (y⁻¹ * x ^ k * y) := by group
-    _ = y * x ^ (-(k : ℤ)) := by rw [h, zpow_neg, zpow_natCast]
-
-theorem pow_val_eq (h4 : x ^ 4 = 1) (i : ZMod 4) (m : ℤ) (hm : (m : ZMod 4) = i) :
-    x ^ i.val = x ^ m := by
-  have h4' : x ^ (4 : ℤ) = 1 := by
-    rw [show (4 : ℤ) = ((4 : ℕ) : ℤ) by norm_num, zpow_natCast, h4]
-  rw [zpow_eq_zpow_emod m h4', ← hm, ← zpow_natCast]
-  congr 1
-  exact ZMod.val_intCast m
-
 @[expose] def quatHom (h4 : x ^ 4 = 1) (hyy : y * y = x * x) (hyx : y⁻¹ * x * y = x⁻¹) :
     QuaternionGroup 2 →* G where
   toFun g := match g with
@@ -285,7 +252,7 @@ theorem pow_val_eq (h4 : x ^ 4 = 1) (i : ZMod 4) (m : ℤ) (hm : (m : ZMod 4) = 
         zpow_add, zpow_natCast, zpow_natCast]
     · show y * x ^ (j - i).val = x ^ i.val * (y * x ^ j.val)
       rw [pow_val_eq h4 (j - i) (-(i.val : ℤ) + j.val)
-        (by push_cast [ZMod.natCast_zmod_val]; ring), ← mul_assoc, pow_mul_eq hyx]
+        (by push_cast [ZMod.natCast_zmod_val]; ring), ← mul_assoc, l3b_pow_mul_eq hyx]
       group
     · show y * x ^ (i + j).val = y * x ^ i.val * x ^ j.val
       rw [pow_val_eq h4 (i + j) ((i.val : ℤ) + j.val) (by push_cast [ZMod.natCast_zmod_val]; rfl)]
@@ -297,7 +264,7 @@ theorem pow_val_eq (h4 : x ^ 4 = 1) (i : ZMod 4) (m : ℤ) (hm : (m : ZMod 4) = 
             group
         _ = (y * y) * x ^ (-(i.val : ℤ)) * x ^ j.val := by rw [hyy]
         _ = y * (y * x ^ (-(i.val : ℤ))) * x ^ j.val := by group
-        _ = y * (x ^ i.val * y) * x ^ j.val := by rw [pow_mul_eq hyx]
+        _ = y * (x ^ i.val * y) * x ^ j.val := by rw [l3b_pow_mul_eq hyx]
         _ = y * x ^ i.val * (y * x ^ j.val) := by group
 
 theorem quatHom_injective (h4 : x ^ 4 = 1) (hyy : y * y = x * x) (hyx : y⁻¹ * x * y = x⁻¹)
@@ -666,7 +633,7 @@ theorem sympPair_of_extraspecial [Finite G] {U : Subgroup G}
   have hzc : Subgroup.zpowers z' = Subgroup.center ↥U := Subgroup.eq_of_le_of_card_ge
     (Subgroup.zpowers_le.mpr hz'c) (by rw [hcard, Nat.card_zpowers, hord])
   have hcen : ∀ w ∈ Subgroup.center ↥U, w = 1 ∨ w = z' := fun w hw =>
-    eq_one_or_eq_of_mem_zpowers hord (hzc ▸ hw)
+    ProperTwoGeneratedCore.involution_zpowers_elements hord (hzc ▸ hw)
   have hcen' : ∀ w : ↥U, w ∈ Subgroup.center ↥U → (w : G) = 1 ∨ (w : G) = z' := by
     intro w hw
     rcases hcen w hw with rfl | rfl

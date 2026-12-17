@@ -4,6 +4,9 @@ public import CFSG.Quasithin.SteinbergCBGDCocycle
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLLNorm
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.Quasithin.SteinbergCBGDFrob
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -67,7 +70,7 @@ omit [Finite F] in
 theorem bgll_map_cube {σ : F ≃+* F} (hσ : orderOf σ = 3) (M : Matrix (Fin 3) (Fin 3) F) :
     ((M.map σ).map σ).map σ = M := by
   ext i j
-  simp [bgll_sigma_cube hσ]
+  simp [sigma_cube hσ]
 
 theorem bgll_core {σ : F ≃+* F} (hσ : orderOf σ = 3) {G : Matrix (Fin 3) (Fin 3) F}
     (hGu : IsUnit G) {c d : F} (hc0 : c ≠ 0) (hd0 : d ≠ 0) (hG : G.map σ = c • G)
@@ -75,7 +78,7 @@ theorem bgll_core {σ : F ≃+* F} (hσ : orderOf σ = 3) {G : Matrix (Fin 3) (F
     ∃ ν : F, ν ≠ 0 ∧ iterMat σ (ν • G) 3 = 1 := by
   have hG0 : G ≠ 0 := hGu.ne_zero
   have hmap : ∀ (a : F) (M : Matrix (Fin 3) (Fin 3) F), (a • M).map σ = σ a • M.map σ :=
-    fun a M => smul_map σ a M
+    fun a M => map_smul_ringAut σ a M
   have hmm : ∀ A B : Matrix (Fin 3) (Fin 3) F, (A * B).map σ = A.map σ * B.map σ :=
     fun A B => Matrix.map_mul (f := σ.toRingHom)
   have hN : c * σ c * σ (σ c) = 1 := by

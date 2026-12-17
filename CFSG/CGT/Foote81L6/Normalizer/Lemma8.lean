@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Foote81L6.Normalizer.OrderThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -34,14 +35,6 @@ structure IsLemma8Pair {X : Type*} [Group X] (d₀ d₁ x₀ x₁ : X) : Prop wh
   decomp : ∀ o ∈ pPrimeCore 2 X, ∃ a b : ℤ, ∃ k ∈ oddCentralizer d₀ d₁,
     o = x₀ ^ a * x₁ ^ b * k
 
-private theorem conj_inv_comm {G : Type*} [Group G] {d o : G} (hd : d * d = 1) :
-    d * (o⁻¹ * (d * o * d⁻¹)) * d⁻¹ = (o⁻¹ * (d * o * d⁻¹))⁻¹ := by
-  have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  rw [hdinv]
-  calc d * (o⁻¹ * (d * o * d)) * d = d * o⁻¹ * d * o * (d * d) := by group
-    _ = d * o⁻¹ * d * o := by rw [hd, mul_one]
-    _ = (o⁻¹ * (d * o * d))⁻¹ := by simp only [mul_inv_rev, inv_inv, hdinv, mul_assoc]
-
 private theorem inv_eq_mul_self_of_mem {G : Type*} [Group G] {x p : G} (hx : x ^ 3 = 1)
     (hp : p ∈ Subgroup.zpowers x) : p⁻¹ = p * p := by
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
@@ -49,22 +42,6 @@ private theorem inv_eq_mul_self_of_mem {G : Type*} [Group G] {x p : G} (hx : x ^
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
   rw [pow_three] at h3
   exact inv_eq_of_mul_eq_one_right h3
-
-theorem eq_one_or_of_mem_zpowers {G : Type*} [Group G] {x y : G} (hx : x ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x * x := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hm : x ^ m = x ^ (m % 3) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod m 3]
-    rw [zpow_add, zpow_mul, show x ^ (3 : ℤ) = 1 by rw [zpow_ofNat, hx], one_zpow, one_mul]
-  have h0 : 0 ≤ m % 3 := Int.emod_nonneg m (by norm_num)
-  have h3 : m % 3 < 3 := Int.emod_lt_of_pos m (by norm_num)
-  obtain ⟨r, hr⟩ : ∃ r, m % 3 = r := ⟨_, rfl⟩
-  rw [hm, hr]
-  rw [hr] at h0 h3
-  interval_cases r
-  · exact Or.inl (zpow_zero x)
-  · exact Or.inr (Or.inl (zpow_one x))
-  · exact Or.inr (Or.inr (by rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two]))
 
 private theorem conj_mul_mul_eq {G : Type*} [Group G] {d o x p : G} (hx : x ^ 3 = 1)
     (hp : p ∈ Subgroup.zpowers x) (hpdef : p = o⁻¹ * (d * o * d⁻¹)) (hpinv : d * p * d⁻¹ = p⁻¹) :
@@ -99,14 +76,14 @@ theorem exists_isLemma8Pair {V X : Type*} [CommGroup V] [Finite V] [Group X] [Fi
   intro o ho
   set p := o⁻¹ * (d₀ * o * d₀⁻¹) with hp
   have hpO : p ∈ O := O.mul_mem (O.inv_mem ho) (hOn.conj_mem o ho d₀)
-  have hpinv : d₀ * p * d₀⁻¹ = p⁻¹ := conj_inv_comm hd₀2
+  have hpinv : d₀ * p * d₀⁻¹ = p⁻¹ := exists_lift_inverted hd₀2
   have hpx : p ∈ Subgroup.zpowers x₀ := hx₀i p hpO hpinv
   set c := o * p * p with hc
   have hcO : c ∈ O := O.mul_mem (O.mul_mem ho hpO) hpO
   have hcd₀ : d₀ * c * d₀⁻¹ = c := conj_mul_mul_eq hx₀3 hpx hp hpinv
   set q := c⁻¹ * (d₁ * c * d₁⁻¹) with hq
   have hqO : q ∈ O := O.mul_mem (O.inv_mem hcO) (hOn.conj_mem c hcO d₁)
-  have hqinv : d₁ * q * d₁⁻¹ = q⁻¹ := conj_inv_comm hd₁2
+  have hqinv : d₁ * q * d₁⁻¹ = q⁻¹ := exists_lift_inverted hd₁2
   have hqx : q ∈ Subgroup.zpowers x₁ := hx₁i q hqO hqinv
   have hd₁c : d₀ * d₁ * d₀⁻¹ = d₁ := by rw [hcomm]; group
   have hqd₀ : d₀ * q * d₀⁻¹ = q := by
@@ -197,7 +174,7 @@ theorem lemma8 {V X : Type*} [CommGroup V] [Finite V] [Group X] [Finite X]
           _ = e * (f * y * f⁻¹) * e⁻¹ := by group
       rw [e1, hyinv, hz]
       group
-    rcases eq_one_or_of_mem_zpowers hy3 (hyi z hzO hzinv) with h1 | h1 | h1
+    rcases mem_zpowers_cases hy3 (hyi z hzO hzinv) with h1 | h1 | h1
     · have hy1 : y = 1 := by
         calc y = e⁻¹ * (e * y * e⁻¹) * e := by group
           _ = 1 := by rw [← hz, h1]; group

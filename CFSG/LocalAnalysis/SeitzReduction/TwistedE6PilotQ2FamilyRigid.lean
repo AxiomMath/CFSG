@@ -211,7 +211,7 @@ theorem ovlGroup_le_ovlLevi (h2 : (2 : K) = 0) (σ : K →+* K) (p : Fin 3) :
   Subgroup.map_mono inf_le_right
 
 theorem center_ovlLevi [CharP K 2] (h2 : (2 : K) = 0) (p : Fin 3) : center (ovlLevi h2 p) = ⊥ := by
-  have h := LinearCover.scalars_four_eq_bot K
+  have h := OmegaPilot.scalars_four_eq_bot_of_charTwo K
   rw [LinearFlag.scalars_eq_center] at h
   rw [eq_bot_iff]
   intro z hz

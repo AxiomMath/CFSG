@@ -17,12 +17,9 @@ open CFSG.RankThree.PartTwo.Sec4.Census.SporadicTwoCover.Native
 
 namespace SporadicTwoCover
 
-theorem on_e8_check : e8Check (ops3 154) onE8Data = true :=
-  Certificates.certificate8094
-
 theorem on_e8Datum :
     ∃ a₁ a₂ a₃ n : NativeSporadic.ON, E8Datum a₁ a₂ a₃ n :=
-  e8Datum_of_check (spec3 154) onE8Data on_e8_check
+  e8Datum_of_check (spec3 154) onE8Data Certificates.certificate8094
 
 end SporadicTwoCover
 

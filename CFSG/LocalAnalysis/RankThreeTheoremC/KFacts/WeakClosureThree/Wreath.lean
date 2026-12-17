@@ -79,10 +79,10 @@ theorem isPGroup_closure_cycle {u v w y : G} (huv : u * v = v * u) (huw : u * w 
   intro a ha
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
   rcases ha with rfl | rfl | rfl | rfl
-  · exact mem_sup_left (subset_closure (by simp [hSdef]))
-  · exact mem_sup_left (subset_closure (by simp [hSdef]))
-  · exact mem_sup_left (subset_closure (by simp [hSdef]))
-  · exact mem_sup_right (mem_zpowers _)
+  · exact Subgroup.mem_sup_left (subset_closure (by simp [hSdef]))
+  · exact Subgroup.mem_sup_left (subset_closure (by simp [hSdef]))
+  · exact Subgroup.mem_sup_left (subset_closure (by simp [hSdef]))
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem not_isCyclic_of_four_cubes {H : Type*} [Group H] [Finite H] {a b c d : H}
     (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hc : c ^ 3 = 1) (hd : d ^ 3 = 1) (hab : a ≠ b)

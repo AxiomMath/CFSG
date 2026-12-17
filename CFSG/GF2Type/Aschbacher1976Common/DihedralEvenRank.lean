@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupFacts
 public import CFSG.RankThree.PartOne.S12.SectionalRank
 public import CFSG.CharacterTheory.Semidihedral.DerivedAndIndexTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -178,7 +179,7 @@ theorem frattini_quotient_elementary_of_rank_le_two {Q : Type*} [Group Q] [Finit
 theorem card_mulAut_frattini_quotient_dvd_six {Q : Type*} [Group Q] [Finite Q] (hQ : IsPGroup 2 Q)
     (hrank : Group.rank Q ≤ 2) : Nat.card (MulAut (Q ⧸ frattini Q)) ∣ 6 := by
   obtain ⟨d, hd, hcard, hcomm, hpow⟩ := frattini_quotient_elementary_of_rank_le_two hQ hrank
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   exact CFSG.ClassicalInvolution.Q3.GL4Two.prod_dvd_of_le_two hd
 

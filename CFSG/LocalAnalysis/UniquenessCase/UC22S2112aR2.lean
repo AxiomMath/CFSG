@@ -64,7 +64,7 @@ theorem s21_12aFR2_of_rest (hGA : GriessAllModelsStatement) {D : Data G} {Ch : C
   ·
     have hfM : f ≤ Open.pRank p D.M := by
       obtain ⟨E, hEL, hEel, hEc⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hp hfL
-      exact UC6S846.le_pRank' hp (hEL.trans hL.1.le) hEel hEc
+      exact GLTheoremA.S11.y10xE_le_pRank hp (hEL.trans hL.1.le) hEel hEc
     have hM3 : Open.pRank p D.M < 4 := by
       by_contra h4
       exact hpσ (hσ.four_mem p hp hp2 (by omega))

@@ -7,6 +7,7 @@ import CFSG.GroupTheory.SylowIntersectionControl.IsolatedCore
 import CFSG.GroupTheory.SylowIntersectionControl.AltCore.Commute
 import CFSG.GroupTheory.SylowIntersectionControl.AltCore.TransitiveCase
 import CFSG.ClassicalInvolution.LBalance.Glauberman.SylowTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -202,7 +203,7 @@ omit [DecidableEq α] in
 theorem le_normalizer_secOf (hH : IsPGroup 2 H) (hrad : IsRadical H)
     (hO : normalizer (H : Set (Perm α)) ≤ setStab O) :
     normalizer (H : Set (Perm α)) ≤ normalizer (secOf O hO : Set (Perm α)) := by
-  refine le_normalizer_of_conj_mem fun n hn g ⟨hg, hg'⟩ =>
+  refine le_normalizer_of_forall_conj fun n hn g ⟨hg, hg'⟩ =>
     ⟨mul_mem (mul_mem hn hg) (inv_mem hn), ?_⟩
   have hc := setStab_compl_le O hO
   have e : restrHom Oᶜ ⟨n * g * n⁻¹, hc (mul_mem (mul_mem hn hg) (inv_mem hn))⟩ =

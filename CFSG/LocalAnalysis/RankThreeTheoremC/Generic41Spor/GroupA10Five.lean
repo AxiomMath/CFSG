@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10Swap
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10Cent
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10Perm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -71,9 +72,9 @@ theorem a10_fiveCycleLines :
     refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr h') ?_).symm
     rw [Nat.card_zpowers, Nat.card_zpowers, A10Perm.orderOf_eq_five A10Perm.a₁_pow A10Perm.a₁_ne,
       A10Perm.orderOf_eq_five A10Perm.a₂_pow A10Perm.a₂_ne]
-  · rw [a10c_card_centralizer_equiv ψ, hψc₁]
+  · rw [card_centralizer_mulEquiv_ex ψ, hψc₁]
     exact a10c_card_line₁ (by rw [e1]; exact Subgroup.mem_zpowers _) A10Perm.a₁_ne
-  · rw [a10c_card_centralizer_equiv ψ, hψc₂]
+  · rw [card_centralizer_mulEquiv_ex ψ, hψc₂]
     exact a10c_card_line₂ (by rw [e2]; exact Subgroup.mem_zpowers _) A10Perm.a₂_ne
   ·
     refine ⟨ψ.symm A10Perm.ν₂, hnorm _ A10Perm.spt_ν₂_mem, ?_⟩
@@ -100,9 +101,9 @@ theorem a10_fiveCycleLines :
     have hs0 : s ≠ 1 := fun h => hs1 (h ▸ Subgroup.one_mem _)
     have hs0' : s' ≠ 1 := fun h => hs1' (h ▸ Subgroup.one_mem _)
     have hLcard : Nat.card (Subgroup.zpowers (ψ s)) = 5 :=
-      A10Perm.card_zpowers_of_pow_eq (hS₀pow _ hψs) (hne1 s hs0)
+      card_zpowers_of_pow_eq (hS₀pow _ hψs) (hne1 s hs0)
     have hLcard' : Nat.card (Subgroup.zpowers (ψ s')) = 5 :=
-      A10Perm.card_zpowers_of_pow_eq (hS₀pow _ hψs') (hne1 s' hs0')
+      card_zpowers_of_pow_eq (hS₀pow _ hψs') (hne1 s' hs0')
     have hmemL : ψ s ∈ Subgroup.zpowers (ψ s) := Subgroup.mem_zpowers _
     have hmemL' : ψ s' ∈ Subgroup.zpowers (ψ s') := Subgroup.mem_zpowers _
     obtain ⟨n, hnN, hnL⟩ := A10Perm.orbit_diag (Subgroup.zpowers_le.mpr hψs)

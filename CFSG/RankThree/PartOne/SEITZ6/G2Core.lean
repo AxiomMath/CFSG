@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ6.G2NormU
 public import CFSG.RankThree.PartOne.SEITZ6.G2MaxGold
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -63,7 +64,7 @@ theorem sylow_of_normalizer {X : Type*} [Group X] [Finite X] (S0 : Subgroup X)
       exact this
     exact hne (le_antisymm this hle)
   have hlt'' := hcond _ hlt'
-  obtain ⟨y, hy, hyn⟩ := IsConcreteLE.exists_of_lt hlt''
+  obtain ⟨y, hy, hyn⟩ := exists_mem_notMem_of_lt hlt''
   apply hyn
   show (y : X) ∈ S0
   apply hN

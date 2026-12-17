@@ -133,3 +133,38 @@ theorem gen_of_treeOK {mul : ℕ → ℕ → ℕ} {gens : List ℕ} {N : ℕ} {p
   exact fun c hc => key _ c (Nat.lt_succ_self _) hc
 
 end CFSG.EvenSmallLie.OmegaEight.SpBranch
+
+end
+
+namespace CFSG.KC.SBRec
+open CFSG.EvenSmallLie.OmegaEight.SpBranch
+variable {H : Type*} [Group H] {N : ℕ} {mul : ℕ → ℕ → ℕ} (Φ : CodeIso H N mul) (h0 : mul 0 0 = 0)
+
+include Φ h0 in
+omit h0 in
+public theorem mul_assoc_c {a b c : ℕ} (ha : a < N) (hb : b < N) (hc : c < N) :
+    mul (mul a b) c = mul a (mul b c) := by
+  rw [← Φ.f_g ha, ← Φ.f_g hb, ← Φ.f_g hc, ← Φ.map_mul, ← Φ.map_mul, ← Φ.map_mul, ← Φ.map_mul,
+    mul_assoc]
+
+end CFSG.KC.SBRec
+
+namespace CFSG.KC.SBLow
+open CFSG.EvenSmallLie.OmegaEight.SpBranch
+variable {S : Type*} [Group S] {N : ℕ} {mul : ℕ → ℕ → ℕ} (Φ : CodeIso S N mul) (h0 : mul 0 0 = 0)
+
+include Φ h0 in
+public theorem zero_mul_c {y : ℕ} (hy : y < N) : mul 0 y = y := by
+  rw [← Φ.f_one h0, ← Φ.f_g hy, ← Φ.map_mul, one_mul]
+
+end CFSG.KC.SBLow
+
+namespace CFSG.KC.SBLow
+open CFSG.EvenSmallLie.OmegaEight.SpBranch
+variable {S : Type*} [Group S] {N : ℕ} {mul : ℕ → ℕ → ℕ} (Φ : CodeIso S N mul) (h0 : mul 0 0 = 0)
+
+include Φ h0 in
+public theorem mul_zero_c {y : ℕ} (hy : y < N) : mul y 0 = y := by
+  rw [← Φ.f_one h0, ← Φ.f_g hy, ← Φ.map_mul, mul_one]
+
+end CFSG.KC.SBLow

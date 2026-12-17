@@ -43,24 +43,17 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -68,7 +61,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -77,22 +69,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3124
@@ -119,22 +102,20 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -251,8 +232,8 @@ theorem exists_rankS_clabelS_mul :
   · rw [← hg, dist_cvMul]
     exact hvu
   · have hc : IsConj (clabelS v * clabelS u) ((cV0 : Shat) * clabelS (cvMul u g)) := by
-      rw [coe_cV0, ← hg, CFSG.Monster.B.GSide.clabelS_cvMul,
-        CFSG.Monster.B.GSide.clabelS_cvMul]
+      rw [coe_cV0, ← hg, Amalgam.clabelS_cvMul,
+        Amalgam.clabelS_cvMul]
       exact isConj_iff.2 ⟨g⁻¹, by group⟩
     have e1 : rankS (sEquiv (rs 6 * e2158)) = ((βr (rs 6 * e2158)) - 1).rank :=
       congrArg (fun x => ((βr x) - 1).rank) (sEquiv.symm_apply_apply _)
@@ -527,25 +508,17 @@ theorem mem_of_conj_mem_dZero (hC : ∀ m ∈ M, Subgroup.centralizer {m * d * m
   mem_of_conj_mem_of_centralizer_le (fun _ ha _ hb => conj_of_mem_dZero ha hb)
     (fun _ ha => centralizer_le_of_mem_dZero hC ha) ha hga
 
-theorem smul_coe_eq_self_iff_conj_mem {a x : G} : a • (x : G ⧸ M) = x ↔ x⁻¹ * a * x ∈ M := by
-  rw [MulAction.Quotient.smul_coe, smul_eq_mul, QuotientGroup.eq]
-  constructor
-  · intro h
-    simpa [mul_assoc] using M.inv_mem h
-  · intro h
-    simpa [mul_assoc] using M.inv_mem h
-
 theorem existsUnique_fixed_coset (hdM : d ∈ M)
     (hC : ∀ m ∈ M, Subgroup.centralizer {m * d * m⁻¹} ≤ M)
     (hDM : ∀ x ∈ M, IsConj d x → x ∈ dZero M d) {a : G} (ha : IsConj d a) :
     ∃! q : G ⧸ M, a • q = q := by
   obtain ⟨g, hg⟩ := isConj_iff.1 ha
-  refine ⟨(g : G ⧸ M), smul_coe_eq_self_iff_conj_mem.2 ?_, fun q hq => ?_⟩
+  refine ⟨(g : G ⧸ M), smul_coe_eq_iff.2 ?_, fun q hq => ?_⟩
   · have e : g⁻¹ * a * g = d := by rw [← hg]; group
     rw [e]
     exact hdM
   · obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    have hx := smul_coe_eq_self_iff_conj_mem.1 hq
+    have hx := smul_coe_eq_iff.1 hq
     have hD : x⁻¹ * a * x ∈ dZero M d :=
       hDM _ hx (ha.trans (isConj_iff.2 ⟨x⁻¹, by group⟩))
     have e : x⁻¹ * g * d * (x⁻¹ * g)⁻¹ = x⁻¹ * a * x := by rw [← hg]; group
@@ -560,7 +533,7 @@ theorem odd_index_of_conj_class [Finite G] (hd : orderOf d = 2) (hdM : d ∈ M)
   have hmod := hZ.card_modEq_card_fixedPoints (G ⧸ M)
   have hU := existsUnique_fixed_coset hdM hC hDM (IsConj.refl d)
   have h1 : d • ((1 : G) : G ⧸ M) = ((1 : G) : G ⧸ M) :=
-    smul_coe_eq_self_iff_conj_mem.2 (by rw [inv_one, one_mul, mul_one]; exact hdM)
+    smul_coe_eq_iff.2 (by rw [inv_one, one_mul, mul_one]; exact hdM)
   have hfix : MulAction.fixedPoints (Subgroup.zpowers d) (G ⧸ M) = {((1 : G) : G ⧸ M)} := by
     ext q
     rw [MulAction.mem_fixedPoints, Set.mem_singleton_iff]
@@ -570,7 +543,7 @@ theorem odd_index_of_conj_class [Finite G] (hd : orderOf d = 2) (hdM : d ∈ M)
     · rintro rfl ⟨z, hz⟩
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
       show d ^ k • ((1 : G) : G ⧸ M) = ((1 : G) : G ⧸ M)
-      rw [smul_coe_eq_self_iff_conj_mem, inv_one, one_mul, mul_one]
+      rw [smul_coe_eq_iff, inv_one, one_mul, mul_one]
       exact zpow_mem hdM k
   have hone : Nat.card ({((1 : G) : G ⧸ M)} : Set (G ⧸ M)) = 1 := Nat.card_unique
   rw [hfix, hone] at hmod
@@ -582,7 +555,7 @@ theorem exists_sylow_eq_map_of_odd_index [Finite G] (hM : Odd M.index) (P : Sylo
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card ((P : Subgroup M).map M.subtype) = 2 ^ (Nat.card G).factorization 2 := by
     rw [Subgroup.card_map_of_injective M.subtype_injective, P.card_eq_multiplicity,
-      ← M.card_mul_index, Nat.factorization_mul Nat.card_pos.ne' hM.pos.ne', Finsupp.add_apply,
+      ← M.card_mul_index, Nat.factorization_mul Nat.card_pos.ne' hM.pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hM.not_two_dvd_nat, add_zero]
   exact ⟨Sylow.ofCard _ hcard, Sylow.coe_ofCard _ _⟩
 

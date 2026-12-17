@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OuterData
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4IdxElim
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,37 +14,18 @@ namespace OutInv
 
 open CFSG Subgroup CFSG.ComponentClassification.GSThmB CFSG.ComponentClassification.UnbalancedLayer
 
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {α τ : G} (hα : α * α = 1)
-    (hτ : τ ∈ zpowers α) : τ = 1 ∨ τ = α := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hτ
-  have hα2 : α ^ (2 : ℤ) = 1 := by rw [zpow_two, hα]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, hk, add_zero, zpow_mul, hα2, one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, hk, zpow_add, zpow_mul, hα2, one_zpow, one_mul, zpow_one]
-
-theorem conj_mem_coreActionKernel {G : Type*} [Group G] {L : Subgroup G} {g x : G}
-    (hg : g ∈ normalizer (L : Set G)) (hx : x ∈ coreActionKernel L) :
-    g * x * g⁻¹ ∈ coreActionKernel L := by
-  have hxN : x ∈ normalizer (L : Set G) := (mem_coreActionKernel.mp hx).1
-  have h1 : oddBarConj L (⟨g, hg⟩ * ⟨x, hxN⟩ * (⟨g, hg⟩)⁻¹) = 1 := by
-    rw [map_mul, map_mul, map_inv, oddBarConj_eq_one_of_mem_kernel (g := ⟨x, hxN⟩) hx, mul_one,
-      mul_inv_cancel]
-  exact mem_coreActionKernel_of_oddBarConj_eq_one h1
-
 theorem le_of_sup_odd {Y : Type*} [Group Y] [Finite Y] {Q X O : Subgroup Y}
     (hQ : IsQuasisimple ↥Q) (hXQ : X ≤ Q) (hOQ : O ≤ Q) (hOn : (O.subgroupOf Q).Normal)
     (hO : Odd (Nat.card O)) (hsup : X ⊔ O = Q) : Q ≤ X := by
   have hsup' : X.subgroupOf Q ⊔ O.subgroupOf Q = ⊤ := by
     rw [← subgroupOf_sup hXQ hOQ, hsup, subgroupOf_self]
-  rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ (O.subgroupOf Q) with
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ (O.subgroupOf Q) with
     hc | ht
   · have : Group.IsPerfect ↥Q := hQ.1
     have h1 : X.subgroupOf Q ⊔ center ↥Q = ⊤ := by
       rw [eq_top_iff, ← hsup']
       exact sup_le_sup_left hc _
-    have h2 := eq_top_of_sup_center h1
+    have h2 := eq_top_of_sup_center_eq_top_of_perfect h1
     intro q hq
     have h3 : (⟨q, hq⟩ : ↥Q) ∈ X.subgroupOf Q := by
       rw [h2]
@@ -54,7 +38,7 @@ theorem le_of_sup_odd {Y : Type*} [Group Y] [Finite Y] {Q X O : Subgroup Y}
         exact mem_top _
       exact h3
     have hodd : Odd (Nat.card ↥Q) := Odd.of_dvd_nat hO (Subgroup.card_dvd_of_le hQO)
-    exact false_of_isSolvable hQ (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
+    exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hQ (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
 
 variable {H : Type} [Group H] [Finite H] {h : Hyp52 H} (hKa : conjugate h.K h.a = h.K)
 
@@ -65,7 +49,7 @@ theorem mem_zStar_of_mem_kernel {y : H} (hyK : y ∈ h.K) (hy : y ∈ coreAction
   have hZ := mem_center_of_mem_kernel hKa (k := ⟨y, hyK⟩) hy
   have hMeq : Open.fusionZStar ↥h.K =
       (center (OddBar h.K)).comap (QuotientGroup.mk' (pPrimeCore 2 h.K)) :=
-    comap_center_congr (fusionOddCore_eq_pPrimeCore ↥h.K)
+    comap_center_congr (EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore ↥h.K)
   rw [SetLike.mem_coe, hMeq]
   exact hZ
 
@@ -76,7 +60,7 @@ theorem exists_conj_eq_of_mem_kernel {z g₁ : H} (hzK : z ∈ h.K) (hza : z * h
     ∃ g ∈ h.K, ∃ y ∈ h.B ⊓ (Open.fusionZStar ↥h.K).map h.K.subtype,
       g⁻¹ * h.a * g = h.a * z * y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have haN : h.a ∈ normalizer (h.K : Set H) := mem_normalizer_of_conjugate_eq hKa
+  have haN : h.a ∈ normalizer (h.K : Set H) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hKa
   have ha2 : h.a * h.a = 1 := by rw [← pow_two, ← h.orderOf_a, pow_orderOf_eq_one]
   set c := (h.a * z)⁻¹ * (g₁ * h.a * g₁⁻¹) with hc
   have hcK : c ∈ h.K := by
@@ -161,7 +145,7 @@ theorem exists_conj_eq_of_mem_kernel {z g₁ : H} (hzK : z ∈ h.K) (hza : z * h
     have hazN : h.a * z ∈ normalizer (h.K : Set H) := mul_mem haN (le_normalizer hzK)
     have e6 : y = ((h.a * z)⁻¹ * o⁻¹ * (h.a * z)⁻¹⁻¹) * (c * o) := by rw [hy, hc]; group
     rw [e6]
-    exact mul_mem (conj_mem_coreActionKernel (inv_mem hazN) (inv_mem hoC)) (mul_mem hcker hoC)
+    exact mul_mem (UnbalancedLayer.conj_mem_coreActionKernel (inv_mem hazN) (inv_mem hoC)) (mul_mem hcker hoC)
   refine ⟨g₁⁻¹ * o, mul_mem (inv_mem hg₁K) hoK, y, mem_inf.mpr ⟨hyB,
     mem_zStar_of_mem_kernel hKa hyK hyC⟩, ?_⟩
   rw [hy]
@@ -268,7 +252,7 @@ theorem tbar_mem_centralizer {t : H} (ht : t ∈ h.T) :
   have hxC : (x : H) ∈ centralizer (Idx.E h t : Set H) :=
     (mem_inf.mp ((GSLit.fixedLayer_le_inf h.J (Idx.E h t)) hx)).2
   have hxt : (x : H) * t = t * x :=
-    (mem_centralizer_iff.mp hxC t (mem_sup_left (mem_zpowers t))).symm
+    (mem_centralizer_iff.mp hxC t (Subgroup.mem_sup_left (mem_zpowers t))).symm
   rw [← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext hxt
@@ -304,7 +288,7 @@ theorem indexElimOuter_of (hCent : OuterL2Cent) : Idx.IndexElimOuter := by
     rw [← map_mul, abar_mul_self, map_one]
   have hinj := GH74.KGroups.inducedHom_injective (K := OddBar h.K) h.isQuasisimple_K.1
   apply Idx.mem_of_actW h hKa ht
-  rcases eq_one_or_eq_of_mem_zpowers hα2 hmem with h1 | h1
+  rcases mem_zpowers_involution hα2 hmem with h1 | h1
   · left
     have h2 : rhoL hKa w = 1 := by
       have := congrArg (fun g : ↥(GAut hKa) => (g : MulAut (LK h))) h1

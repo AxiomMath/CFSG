@@ -224,7 +224,8 @@ theorem rank_swap_le {P1 P2 A B : ι} (hd : Distinct4 P1 P2 A B) :
         (Finset.mem_coe.2 (Finset.mem_insert_self _ _))))
       (Submodule.smul_mem _ _ (Submodule.subset_span
         (Finset.mem_coe.2 (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)))))
-  calc M.rank = Module.finrank F (LinearMap.range M.mulVecLin) := rfl
+  calc M.rank = Module.finrank F (LinearMap.range M.mulVecLin) :=
+        (Matrix.finrank_range_mulVecLin _).symm
     _ ≤ Module.finrank F (Submodule.span F (↑({u1, u2} : Finset (ι → F)))) :=
         Submodule.finrank_mono hle
     _ ≤ ({u1, u2} : Finset (ι → F)).card := finrank_span_finset_le_card _
@@ -244,6 +245,7 @@ theorem rank_swap_pos {P1 P2 A B : ι} (hd : Distinct4 P1 P2 A B) :
     have : M.mulVecLin (Pi.single P1 1) ∈ LinearMap.range M.mulVecLin := ⟨_, rfl⟩
     rw [hbot, Submodule.mem_bot] at this
     exact this
+  rw [← Matrix.finrank_range_mulVecLin]
   exact Submodule.one_le_finrank_iff.2 this
 
 theorem ubar_matrix_aux {P1 P2 A B : ι} (hd : Distinct4 P1 P2 A B) :

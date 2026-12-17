@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSLRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeInner
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMoreU
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryOutdiag
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -17,41 +22,10 @@ open CFSG.LieType.SemisimpleCentralizers.Held CFSG.LieType.SemisimpleCentralizer
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ClassicalGroups.UnitaryFlag
 
-private theorem ggK1Al_exists_pow_eq_of_pow_eq {G : Type*} [CommGroup G] {m p N : ℕ}
-    (hm : ∀ x : G, x ^ m = 1) (hcop : Nat.Coprime p (Nat.gcd N m)) {d c : G}
-    (h : d ^ p = c ^ N) : ∃ w : G, w ^ N = d := by
-  obtain ⟨x, y, hxy⟩ : IsCoprime (p : ℤ) ((Nat.gcd N m : ℕ) : ℤ) :=
-    Nat.isCoprime_iff_coprime.mpr hcop
-  have hg := Nat.gcd_eq_gcd_ab N m
-  refine ⟨c ^ x * d ^ (y * Nat.gcdA N m), ?_⟩
-  have h1 : (c ^ x) ^ N = d ^ (p * x) := by
-    rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, ← h,
-      ← zpow_natCast, ← _root_.zpow_mul]
-  have h2 : (d ^ (y * Nat.gcdA N m)) ^ N = d ^ (y * Nat.gcdA N m * N) := by
-    rw [← zpow_natCast, ← _root_.zpow_mul]
-  have h3 : (p : ℤ) * x + y * Nat.gcdA N m * N = 1 + m * (-(y * Nat.gcdB N m)) := by
-    have h4 : (p : ℤ) * x + y * ((N : ℤ) * Nat.gcdA N m + m * Nat.gcdB N m) = 1 := by
-      rw [← hg]
-      linarith
-    linarith
-  rw [mul_pow, h1, h2, ← _root_.zpow_add, h3, _root_.zpow_add, zpow_one, _root_.zpow_mul,
-    zpow_natCast, hm d, _root_.one_zpow, mul_one]
-
-private theorem ggK1Al_exists_pow_eq_of_pow_eq_one_of_not_dvd {M : Type*} [Monoid M] {p N : ℕ}
-    (hp : p.Prime) (hpN : ¬ p ∣ N) (hN : 1 < N) {c : M} (hc : c ^ N = 1) :
-    ∃ b : M, b ^ p = c ∧ b ^ N = 1 := by
-  obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime
-    ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpN) hN
-  have hdm := Nat.div_add_mod (p * m) N
-  rw [hm] at hdm
-  refine ⟨c ^ m, ?_, ?_⟩
-  · rw [← pow_mul, mul_comm m p, ← hdm, pow_succ, pow_mul, hc, one_pow, one_mul]
-  · rw [← pow_mul, mul_comm m N, pow_mul, hc, one_pow]
-
 private theorem ggK1Al_lift_scalar {G : Type*} [CommGroup G] {m p N : ℕ} (hp : p.Prime)
     (hm : ∀ x : G, x ^ m = 1) (hmpos : 0 < m) (hcop : Nat.Coprime p (Nat.gcd N m))
     {d c : G} (h : d ^ p = c ^ N) : ∃ c0 : G, c0 ^ N = d ∧ c0 ^ p = c := by
-  obtain ⟨d0, hd0⟩ := ggK1Al_exists_pow_eq_of_pow_eq hm hcop h
+  obtain ⟨d0, hd0⟩ := exists_pow_eq_of_pow_eq hm hcop h
   set y : G := d0 ^ p * c⁻¹ with hy
   have hyN : y ^ N = 1 := by
     rw [hy, mul_pow, inv_pow]
@@ -82,7 +56,7 @@ private theorem ggK1Al_lift_scalar {G : Type*} [CommGroup G] {m p N : ℕ} (hp :
       have h2 : p ∣ Nat.gcd p (Nat.gcd N m) := Nat.dvd_gcd (dvd_refl p) hdiv
       rw [h1] at h2
       exact hp.ne_one (Nat.dvd_one.mp h2)
-    obtain ⟨b, hbp, hbg⟩ := ggK1Al_exists_pow_eq_of_pow_eq_one_of_not_dvd hp hpN' hg1 hyg
+    obtain ⟨b, hbp, hbg⟩ := exists_pow_eq_of_pow_eq_one_of_not_dvd hp hpN' hg1 hyg
     have hbN : b ^ N = 1 := by
       rw [← orderOf_dvd_iff_pow_eq_one] at hbg ⊢
       exact hbg.trans (Nat.gcd_dvd_left N m)
@@ -90,14 +64,6 @@ private theorem ggK1Al_lift_scalar {G : Type*} [CommGroup G] {m p N : ℕ} (hp :
     · rw [mul_pow, hd0, inv_pow, hbN, inv_one, mul_one]
     · rw [mul_pow, inv_pow, hbp, hy, mul_inv_rev, inv_inv, ← mul_assoc, mul_comm (d0 ^ p) c,
         mul_assoc, mul_inv_cancel, mul_one]
-
-private theorem ggK1Al_det_scalar_units {N : ℕ} {K : Type} [Field K] (c : Kˣ) :
-    Matrix.GeneralLinearGroup.det
-      (Matrix.GeneralLinearGroup.scalar (Fin N) c : GL (Fin N) K) = c ^ N := by
-  refine Units.ext ?_
-  rw [Matrix.GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_scalar,
-    Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
-    Fintype.card_fin, Units.val_pow_eq_pow_val]
 
 theorem ggK1A_exists_lift {p nf N : ℕ} {K : Type} [Field K] [Finite K]
     (hp : p.Prime) (hK : Nat.card K = 2 ^ nf) (hnotRA : ¬ (p ∣ N ∧ p ∣ 2 ^ nf - 1))
@@ -121,7 +87,7 @@ theorem ggK1A_exists_lift {p nf N : ℕ} {K : Type} [Field K] [Finite K]
         rw [Subsingleton.elim x y]⟩
     exact ⟨1, by simp, MulEquiv.ext (fun _ => Subsingleton.elim _ _)⟩
   have hN1 : 1 ≤ N := Nat.one_le_iff_ne_zero.mpr hN0
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let θ := TypeA.recipeEquiv N K
   obtain ⟨B, hB⟩ := TypeA.congr_recipeEquiv_mem hφ
   have hBpconj : conjAut N K (B ^ p) = 1 := by
@@ -171,22 +137,6 @@ theorem ggK1A_exists_lift {p nf N : ℕ} {K : Type} [Field K] [Finite K]
     rw [CFSG.ComponentClassification.OuterAutomorphisms.congr_conj, hθ, ← conjAut_toGL,
       hxSL_toGL, hXconj, hB]
 
-private theorem ggK1Al_conj_eq_one_iff {G : Type*} [Group G] (u : G) :
-    MulAut.conj u = 1 ↔ u ∈ Subgroup.center G := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg := congrArg (fun f : MulAut G => f g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hg
-    calc g * u = (u * g * u⁻¹) * u := by rw [hg]
-      _ = u * g := by group
-  · intro h
-    ext g
-    rw [MulAut.conj_apply, MulAut.one_apply]
-    have hg := Subgroup.mem_center_iff.mp h g
-    rw [← hg, mul_assoc, mul_inv_cancel, mul_one]
-
 private theorem ggK1Al_su_one {nf : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 nf K)
     (A : GL (Fin 1) K) (hA : A ∈ LargeEvenSUGroup (Fin 1) K (2 ^ nf)) : A = 1 := by
   have hA' : A ∈ unitarySU 2 nf K 1 := hA
@@ -214,7 +164,7 @@ private theorem ggK1Al_su_lift_of_conj {p nf N : ℕ} {K : Type} [Field K] [Fini
     rw [MonoidHom.mem_ker]
     have h1 : MulAut.conj (LargeEvenProjMk (LargeEvenSUGroup (Fin N) K (2 ^ nf)) (X ^ p)) = 1 := by
       rw [map_pow, map_pow, hconjX, hφp]
-    have h2 := (ggK1Al_conj_eq_one_iff _).mp h1
+    have h2 := (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).mp h1
     rwa [hZR, Subgroup.mem_bot] at h2
   have hSp : ((X ^ p : ↥(LargeEvenSUGroup (Fin N) K (2 ^ nf))) : GL (Fin N) K) ∈
       LargeEvenScalars (Fin N) K := by
@@ -246,7 +196,7 @@ private theorem ggK1Al_su_lift_of_conj {p nf N : ℕ} {K : Type} [Field K] [Fini
         rw [show Nat.gcd N (2 ^ nf + 1) = 1 from hg1.symm, pow_one] at hcg
         exact hcg
       exact ⟨1, by rw [hc1, one_pow], by rw [hg1.symm, pow_one]⟩
-    · exact ggK1Al_exists_pow_eq_of_pow_eq_one_of_not_dvd hp hpN' hg1 hcg
+    · exact exists_pow_eq_of_pow_eq_one_of_not_dvd hp hpN' hg1 hcg
   have hbN : b ^ N = 1 := by
     rw [← orderOf_dvd_iff_pow_eq_one]
     exact (orderOf_dvd_iff_pow_eq_one.mpr hbg).trans (Nat.gcd_dvd_left N (2 ^ nf + 1))
@@ -355,7 +305,7 @@ theorem ggK1A_uni_exists_lift {p nf N : ℕ} {K : Type} [Field K] [Finite K]
         (A : Matrix (Fin 2) (Fin 2) K) = μ • 1 := by rw [hbar]; exact hAμ
     have hBu : Matrix.transpose ((B : Matrix (Fin 2) (Fin 2) K).map h.bar) *
         (B : Matrix (Fin 2) (Fin 2) K) = 1 := by
-      rw [hBdef, TableB.coe_scalar_mul, TableB.transpose_map_smul, Matrix.smul_mul, Matrix.mul_smul,
+      rw [hBdef, TableB.coe_scalar_mul, adj_smul, Matrix.smul_mul, Matrix.mul_smul,
         hAμ', smul_smul, smul_smul, UnitaryFieldData.bar_apply, ← hl]
       have hinv : ((l⁻¹ : Kˣ) : K) * (l : K) = 1 := Units.inv_mul l
       have h0 : ((l⁻¹ : Kˣ) : K) ^ 2 ^ nf * ((l⁻¹ : Kˣ) : K) * (l : K) ^ (2 ^ nf + 1) = 1 := by
@@ -401,7 +351,7 @@ theorem ggK1A_uni_exists_lift {p nf N : ℕ} {K : Type} [Field K] [Finite K]
       fun h2d => (Nat.not_even_iff_odd.mpr hoddq) (even_iff_two_dvd.mpr h2d)
     obtain ⟨w, hw2, hwq1⟩ : ∃ w : Kˣ, w ^ 2 = (Matrix.GeneralLinearGroup.det B)⁻¹ ∧
         w ^ (2 ^ nf + 1) = 1 := by
-      refine ggK1Al_exists_pow_eq_of_pow_eq_one_of_not_dvd Nat.prime_two h2nd (by
+      refine exists_pow_eq_of_pow_eq_one_of_not_dvd Nat.prime_two h2nd (by
         have := Nat.one_le_two_pow (n := nf); omega) ?_
       rw [inv_pow, hdetBq1, inv_one]
     set X : GL (Fin 2) K := Matrix.GeneralLinearGroup.scalar (Fin 2) w * B with hXdef
@@ -411,7 +361,7 @@ theorem ggK1A_uni_exists_lift {p nf N : ℕ} {K : Type} [Field K] [Finite K]
       refine ⟨?_, ?_⟩
       · rw [← Matrix.GeneralLinearGroup.val_det_apply]
         rw [hXdef, map_mul, ggK1Al_det_scalar_units, hw2, inv_mul_cancel, Units.val_one]
-      · rw [hXdef, TableB.coe_scalar_mul, TableB.transpose_map_smul, Matrix.smul_mul,
+      · rw [hXdef, TableB.coe_scalar_mul, adj_smul, Matrix.smul_mul,
           Matrix.mul_smul, hBu, smul_smul, UnitaryFieldData.bar_apply]
         have h0 : ((w : K) ^ 2 ^ nf * (w : K)) • (1 : Matrix (Fin 2) (Fin 2) K) = 1 := by
           rw [show (w : K) ^ 2 ^ nf * (w : K) = 1 by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddKernelNormalizerTransferLift
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionProperHullDatum
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddCorePrimeComplementGrowthSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -44,7 +46,7 @@ theorem odd_kernel_normalizer_rank_and_noncentral_action_transfer
   let : (R.subgroupOf (Q : Subgroup G)).Characteristic := hRchar
   let N := Subgroup.normalizer (R : Set G)
   have hQN : (Q : Subgroup G) ≤ N := by
-    have hQmap := primeComplementGrowth_normalizer_le_characteristic_image_normalizer
+    have hQmap := normalizer_le_normalizer_map_characteristic
       (Q : Subgroup G) (R.subgroupOf (Q : Subgroup G))
     rw [Subgroup.map_subgroupOf_eq_of_le hRQ] at hQmap
     exact Subgroup.le_normalizer.trans hQmap

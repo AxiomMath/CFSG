@@ -15,6 +15,7 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Presheaf
 public import Std.Tactic.BVDecide.Normalize.Prop
 import CFSG.Quasithin.Background.Sp4InfA6BasicBase
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -71,21 +72,10 @@ theorem reach_step (d : ℕ) (g : Perm (Fin 6)) (l : ℕ) (hl : l < [gu, gv].len
     change Perm.sign (g * gv) = 1
     rw [Perm.sign_mul, hg.2, sign_gv, one_mul]
 
-theorem card_alt : (Finset.univ.filter fun x : Perm (Fin 6) => Perm.sign x = 1).card = 360 := by
-  have h2 := two_mul_card_alternatingGroup (α := Fin 6)
-  rw [Fintype.card_perm, Fintype.card_fin] at h2
-  have h3 : Fintype.card (alternatingGroup (Fin 6)) =
-      (Finset.univ.filter fun x : Perm (Fin 6) => Perm.sign x = 1).card := by
-    rw [← Fintype.card_coe]
-    exact Fintype.card_congr (Equiv.subtypeEquivRight fun x => by
-      simp [Equiv.Perm.mem_alternatingGroup])
-  have h6 : Nat.factorial 6 = 720 := by decide
-  omega
-
 theorem alt_subset_reach :
     (Finset.univ.filter (fun x : Perm (Fin 6) => Perm.sign x = 1)) ⊆ reach gu gv 14 := by
   classical
-  have henc := pcode_enc_proved (n := 6) (by norm_num)
+  have henc := CFSG.KC.Misc.Clos.pcode_enc (n := 6) (by norm_num)
   have hr := reach_of_tree henc [gu, gv] hG ((CFSG.KC.Misc.Clos.allN_iff _ _).1 treeB)
     ((CFSG.KC.Misc.Clos.allN_iff _ _).1 depthB)
     (fun d g => g ∈ reach gu gv d ∧ Perm.sign g = 1)
@@ -103,7 +93,7 @@ theorem alt_subset_reach :
     obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hx
     exact Finset.mem_filter.2 ⟨Finset.mem_univ _, (hfR k k.isLt).2⟩
   have heq := Finset.eq_of_subset_of_card_le hsub (by
-    rw [card_alt, Finset.card_image_of_injective _ hF, Finset.card_univ, Fintype.card_fin])
+    rw [CFSG.card_alt, Finset.card_image_of_injective _ hF, Finset.card_univ, Fintype.card_fin])
   intro x hx
   rw [← heq] at hx
   obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hx

@@ -4,6 +4,7 @@ public import CFSG.Monster.Existence.BabyW3Co1
 public import CFSG.Monster.Existence.EbFrame
 public import CFSG.Monster.AxisCount.SetupGroups
 public import CFSG.Monster.Existence.Census.CosetOneFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,7 +79,7 @@ theorem centralizer_le_stabR1 :
 
 theorem natCard_stabR1 :
     Nat.card stabR1 = 2 ^ 25 * (2 ^ 21 * 3 ^ 5 * 5 ^ 2 * 7) := by
-  rw [stabR1, TwoA.natCard_comap_of_surjective (MonoidHom.range_eq_top.1 range_piVis),
+  rw [stabR1, natCard_comap_of_surjective (MonoidHom.range_eq_top.1 range_piVis),
     ker_piVis, natCard_rhoQvis, natCard_centralizer_piVis_cosetRep_one]
 
 theorem cosetRep_one_mul_self :
@@ -97,13 +98,6 @@ theorem mem_cosetInv_conj
   · calc g⁻¹ * cosetRep 1 * g * (g⁻¹ * cosetRep 1 * g)
         = g⁻¹ * (cosetRep 1 * cosetRep 1) * g := by group
       _ = 1 := by rw [cosetRep_one_mul_self]; group
-
-theorem classRep_zero_eq :
-    classRep 0 = cosetRep 1 :=
-  (Census.classRep_zero).trans (Subtype.ext Census.cosetElt_zero)
-
-theorem classRep_four_eq :
-    classRep 4 = cosetElt 1 63 := Census.classRep_four
 
 theorem qmatClass_conj (g f : Gvis) :
     qmatClass (g⁻¹ * f * g) = (fun x => g⁻¹ * x * g) '' qmatClass f := by
@@ -134,12 +128,6 @@ theorem ncard_qmatClass_conj (g f : Gvis) :
   rw [qmatClass_conj]
   exact Set.ncard_image_of_injective _ (fun a b h => by simpa using h)
 
-theorem ncard_qmatClass_h1 :
-    (qmatClass (cosetRep 1)).ncard = 256 := by
-  have h := ncard_qmatClass_classRep (k := 0) (by norm_num)
-  rw [classRep_zero_eq, classSize_eq 0 (by norm_num)] at h
-  simpa using h
-
 theorem mem_qmatClass_trVis {f g : Gvis} (h : g ∈ qmatClass f) : trVis g = trVis f := by
   obtain ⟨u, -, rfl⟩ := h
   exact trVis_conj' u f
@@ -151,7 +139,7 @@ theorem orbit_stabR1_eq :
   · rintro ⟨g, hg, rfl⟩
     obtain ⟨k, hk, hfk⟩ := mem_qmatClass_of_mem_cosetInv_one (mem_cosetInv_conj hg)
     have hcard : (qmatClass (classRep k)).ncard = 256 := by
-      rw [← qmatClass_eq_of_mem hfk, ncard_qmatClass_conj, ncard_qmatClass_h1]
+      rw [← qmatClass_eq_of_mem hfk, ncard_qmatClass_conj, CTIB.ncard_qmatClass_cosetRep_one]
     rw [ncard_qmatClass_classRep hk, classSize_eq k hk] at hcard
     have hk04 : k = 0 ∨ k = 4 := by
       by_contra hne
@@ -159,10 +147,10 @@ theorem orbit_stabR1_eq :
       rw [h512] at hcard
       omega
     rcases hk04 with rfl | rfl
-    · rw [classRep_zero_eq] at hfk
+    · rw [eb_classRep_zero] at hfk
       exact hfk
     · exfalso
-      rw [classRep_four_eq] at hfk
+      rw [CFSG.Monster.Existence.Census.classRep_four] at hfk
       have h1 := mem_qmatClass_trVis hfk
       rw [trVis_cosetElt_sixtythree] at h1
       have h2 := trVis_conj' g (cosetRep 1)
@@ -174,7 +162,7 @@ theorem orbit_stabR1_eq :
 theorem natCard_stabR1_eq :
     Nat.card stabR1 = 256 * Nat.card ↥(Subgroup.centralizer ({cosetRep 1} : Set Gvis)) := by
   have h := ncard_conj_mul_natCard_inf_centralizer stabR1 (cosetRep 1)
-  rw [orbit_stabR1_eq, ncard_qmatClass_h1,
+  rw [orbit_stabR1_eq, CTIB.ncard_qmatClass_cosetRep_one,
     inf_eq_right.2 centralizer_le_stabR1] at h
   exact h.symm
 

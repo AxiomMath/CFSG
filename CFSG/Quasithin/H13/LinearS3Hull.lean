@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.SteinbergBSNoncentralHyperplane
 public import CFSG.Quasithin.SteinbergCBWeakClosureCommute
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -31,14 +36,11 @@ theorem perm_three_normal_eq_top {N : Subgroup (Equiv.Perm (Fin 3))} (hN : N.Nor
 
 theorem conjugate_eq_smul (V : Subgroup G) (g : G) : conjugate V g = MulAut.conj g⁻¹ • V := by
   ext x
-  rw [mem_conjugate_iff, SteinbergCB.mem_conj_inv_smul_iff]
-
-theorem card_conjugate (V : Subgroup G) (g : G) : Nat.card (conjugate V g) = Nat.card V :=
-  card_map_of_injective (MulAut.conj g⁻¹).injective
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, A7.mem_conj_smul_iff]
 
 theorem sq_eq_one_of_mem_conjugate {V : Subgroup G} [IsElementaryAbelian 2 V] {g x : G}
     (hx : x ∈ conjugate V g) : x ^ 2 = 1 := by
-  have h1 := elemPow_eq_one_of_isElementaryAbelian (p := 2) _ (mem_conjugate_iff.1 hx)
+  have h1 := elemPow_eq_one_of_isElementaryAbelian (p := 2) _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx)
   rw [conj_pow] at h1
   have h2 : x ^ 2 = g⁻¹ * (g * x ^ 2 * g⁻¹) * g := by group
   rw [h2, h1]
@@ -47,13 +49,10 @@ theorem sq_eq_one_of_mem_conjugate {V : Subgroup G} [IsElementaryAbelian 2 V] {g
 theorem conjugate_le_of_mem {X H : Subgroup G} (hXH : X ≤ H) {k : G} (hk : k ∈ H) :
     conjugate X k ≤ H := by
   intro x hx
-  have h1 := hXH (mem_conjugate_iff.1 hx)
+  have h1 := hXH (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx)
   have h2 : x = k⁻¹ * (k * x * k⁻¹) * k := by group
   rw [h2]
   exact H.mul_mem (H.mul_mem (H.inv_mem hk) h1) hk
-
-theorem conjugate_mono {X Y : Subgroup G} (hXY : X ≤ Y) (g : G) : conjugate X g ≤ conjugate Y g :=
-  fun _ hx => mem_conjugate_iff.2 (hXY (mem_conjugate_iff.1 hx))
 
 theorem conj_mem_iSup_conjugate {X H : Subgroup G} {k : G} (hk : k ∈ H) {x : G}
     (hx : x ∈ ⨆ h ∈ H, conjugate X h) : k * x * k⁻¹ ∈ ⨆ h ∈ H, conjugate X h := by
@@ -62,23 +61,14 @@ theorem conj_mem_iSup_conjugate {X H : Subgroup G} {k : G} (hk : k ∈ H) {x : G
     refine iSup₂_le fun h hh y hy => ?_
     rw [mem_comap]
     have hmem : (MulAut.conj k).toMonoidHom y ∈ conjugate X (h * k⁻¹) := by
-      rw [mem_conjugate_iff]
-      have h1 := mem_conjugate_iff.1 hy
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
+      have h1 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
       rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
         show h * k⁻¹ * (k * y * k⁻¹) * (h * k⁻¹)⁻¹ = h * y * h⁻¹ by group]
     exact le_iSup₂ (f := fun h (_ : h ∈ H) => conjugate X h) (h * k⁻¹)
       (H.mul_mem hh (H.inv_mem hk)) hmem
   have h1 := hle hx
   rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h1
-
-theorem le_normalizer_of_conj_mem {X H : Subgroup G}
-    (h : ∀ k ∈ H, ∀ x ∈ X, k * x * k⁻¹ ∈ X) : H ≤ normalizer (X : Set G) := by
-  intro k hk
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h k hk x, fun hx => ?_⟩
-  have h1 := h k⁻¹ (H.inv_mem hk) _ hx
-  rwa [show k⁻¹ * (k * x * k⁻¹) * k⁻¹⁻¹ = x by group] at h1
 
 theorem not_isCyclic_of_four_le {B : Subgroup G} (hB : ∀ x ∈ B, x ^ 2 = 1)
     (h4 : 4 ≤ Nat.card B) : ¬ IsCyclic B := fun hc => by
@@ -92,8 +82,8 @@ theorem centralizer_le_normalizer_conjugate {V : Subgroup G}
     centralizer (B : Set G) ≤ normalizer (conjugate V g : Set G) := by
   have hB'V : conjugate B g⁻¹ ≤ V := by
     intro x hx
-    rw [mem_conjugate_iff, inv_inv] at hx
-    have h1 := mem_conjugate_iff.1 (hB hx)
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at hx
+    have h1 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (hB hx)
     rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h1
   have hB'c : ¬ IsCyclic (conjugate B g⁻¹) := by
     intro hc
@@ -106,7 +96,7 @@ theorem centralizer_le_normalizer_conjugate {V : Subgroup G}
   have hgc : g * c * g⁻¹ ∈ centralizer (conjugate B g⁻¹ : Set G) := by
     rw [mem_centralizer_iff]
     intro y hy
-    rw [SetLike.mem_coe, mem_conjugate_iff, inv_inv] at hy
+    rw [SetLike.mem_coe, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at hy
     have h1 := (mem_centralizer_iff.1 hc) _ hy
     calc y * (g * c * g⁻¹) = g * ((g⁻¹ * y * g) * c) * g⁻¹ := by group
       _ = g * (c * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
@@ -114,7 +104,7 @@ theorem centralizer_le_normalizer_conjugate {V : Subgroup G}
   have hN := hcent _ hB'V hB'c hgc
   rw [mem_normalizer_iff] at hN ⊢
   intro x
-  rw [mem_conjugate_iff, mem_conjugate_iff, hN (g * x * g⁻¹),
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hN (g * x * g⁻¹),
     show g * c * g⁻¹ * (g * x * g⁻¹) * (g * c * g⁻¹)⁻¹ = g * (c * x * c⁻¹) * g⁻¹ by group]
 
 theorem mem_inSubgroup_pCore_iff {H : Subgroup G} {x : ↥H} :
@@ -126,7 +116,7 @@ theorem inSubgroup_pCore_le (H : Subgroup G) : CFSG.inSubgroup (CFSG.pCore 2) H 
 
 theorem le_normalizer_inSubgroup_pCore (H : Subgroup G) :
     H ≤ normalizer (CFSG.inSubgroup (CFSG.pCore 2) H : Set G) := by
-  refine le_normalizer_of_conj_mem fun k hk x hx => ?_
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun k hk x hx => ?_
   have hxH : x ∈ H := inSubgroup_pCore_le H hx
   have hx' : (⟨x, hxH⟩ : ↥H) ∈ CFSG.pCore 2 ↥H := mem_inSubgroup_pCore_iff.1 hx
   have h1 := (CFSG.pCore_normal (p := 2) (G := ↥H)).conj_mem _ hx' ⟨k, hk⟩
@@ -208,10 +198,10 @@ theorem linear_S3_abelian_hull_obstruction [Finite G] (T : Sylow 2 G) {V : Subgr
         inv_mem' := fun {x} hx => ⟨U.inv_mem hx.1, by rw [inv_pow, hx.2, inv_one]⟩ }
     have hUS : U ≤ S := iSup₂_le fun k hk x hx =>
       ⟨le_iSup₂ (f := fun h (_ : h ∈ H) => conjugate W h) k hk hx,
-        sq_eq_one_of_mem_conjugate (conjugate_mono hWV k hx)⟩
+        sq_eq_one_of_mem_conjugate (LocalAnalysis.GorensteinLyons.conjugate_mono_wc hWV k hx)⟩
     exact fun x hx => (hUS hx).2
   have hUQle : U ≤ Q := by
-    refine hQmax U hUH (le_normalizer_of_conj_mem hHU) fun x => ⟨1, Subtype.ext ?_⟩
+    refine hQmax U hUH (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward hHU) fun x => ⟨1, Subtype.ext ?_⟩
     rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
     exact hU2 x x.2
   have hZc : ∀ k ∈ H, ∀ z ∈ Z, k * z = z * k := by
@@ -222,14 +212,14 @@ theorem linear_S3_abelian_hull_obstruction [Finite G] (T : Sylow 2 G) {V : Subgr
     have h2 : k * z * k⁻¹ ≠ 1 := fun h => hz1 (by
       rw [show z = k⁻¹ * (k * z * k⁻¹) * k by group, h]
       group)
-    have h3 := eq_of_card_le_two hZ.le h1 hz h2 hz1
+    have h3 := eq_of_mem_of_card_le_two hZ.le h1 hz h2 hz1
     calc k * z = k * z * k⁻¹ * k := by group
       _ = z * k := by rw [h3]
   obtain ⟨g, hgT, hgQ⟩ : ∃ g : G, conjugate V g ≤ T ∧ ¬ conjugate V g ≤ Q := by
     by_contra hcon
     push Not at hcon
     apply hHW₀
-    refine le_normalizer_of_conj_mem fun k hk x hx => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun k hk x hx => ?_
     have hle : (⨆ (g : G) (_ : conjugate V g ≤ T), conjugate V g) ≤
         (⨆ (g : G) (_ : conjugate V g ≤ T), conjugate V g).comap
           (MulAut.conj k).toMonoidHom := by
@@ -238,16 +228,16 @@ theorem linear_S3_abelian_hull_obstruction [Finite G] (T : Sylow 2 G) {V : Subgr
       have hgk : conjugate V (g * k⁻¹) ≤ T := by
         intro z hz
         have hz' : k⁻¹ * z * k ∈ conjugate V g := by
-          rw [mem_conjugate_iff]
-          have h1 := mem_conjugate_iff.1 hz
+          rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
+          have h1 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hz
           rwa [show g * (k⁻¹ * z * k) * g⁻¹ = g * k⁻¹ * z * (g * k⁻¹)⁻¹ by group]
         have h2 : k * (k⁻¹ * z * k) * k⁻¹ ∈ Q := (mem_normalizer_iff.1 (hQn hk) _).1
           (hcon g hg hz')
         rw [show k * (k⁻¹ * z * k) * k⁻¹ = z by group] at h2
         exact hQT h2
       have hmem : k * y * k⁻¹ ∈ conjugate V (g * k⁻¹) := by
-        rw [mem_conjugate_iff]
-        have h1 := mem_conjugate_iff.1 hy
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
+        have h1 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
         rwa [show g * k⁻¹ * (k * y * k⁻¹) * (g * k⁻¹)⁻¹ = g * y * g⁻¹ by group]
       exact le_iSup₂ (f := fun g (_ : conjugate V g ≤ T) => conjugate V g) (g * k⁻¹) hgk hmem
     have h1 := hle hx
@@ -265,9 +255,9 @@ theorem linear_S3_abelian_hull_obstruction [Finite G] (T : Sylow 2 G) {V : Subgr
       refine ⟨fun r hr k => ?_⟩
       rw [mem_subgroupOf] at hr ⊢
       exact conj_mem_iSup_conjugate k.2 hr
-    obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.1 hgQ
+    obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.1 hgQ
     have haR : a ∈ R := le_iSup₂ (f := fun k (_ : k ∈ H) => conjugate (conjugate V g) k) 1
-      H.one_mem (by rwa [conjugate_one])
+      H.one_mem (by rwa [ComponentClassification.LiteratureLocal.conjugate_one'])
     have ha2 : (⟨a, hRH haR⟩ : ↥H) * ⟨a, hRH haR⟩ = 1 := by
       apply Subtype.ext
       rw [Subgroup.coe_mul, ← pow_two, sq_eq_one_of_mem_conjugate haA, Subgroup.coe_one]
@@ -296,13 +286,13 @@ theorem linear_S3_abelian_hull_obstruction [Finite G] (T : Sylow 2 G) {V : Subgr
     apply hgQ
     intro x hx
     have h1 : h⁻¹ * x * h ∈ A := by
-      rw [hAdef, mem_conjugate_iff]
-      have h2 := mem_conjugate_iff.1 hx
+      rw [hAdef, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
+      have h2 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx
       rwa [show g * h * (h⁻¹ * x * h) * (g * h)⁻¹ = g * x * g⁻¹ by group]
     have h3 := (mem_normalizer_iff.1 (hQn hhH) _).1 (hle h1)
     rwa [show h * (h⁻¹ * x * h) * h⁻¹ = x by group] at h3
   have hA2 : ∀ x ∈ A, x ^ 2 = 1 := fun x hx => sq_eq_one_of_mem_conjugate hx
-  have hAcard : Nat.card A = 2 ^ n := by rw [card_conjugate, hVn]
+  have hAcard : Nat.card A = 2 ^ n := by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hVn]
   have hDi : Q.relIndex A = 2 := by
     let f : ↥A →* Equiv.Perm (Fin 3) := π.comp (Subgroup.inclusion hAH)
     have hker : f.ker = Q.subgroupOf A := by

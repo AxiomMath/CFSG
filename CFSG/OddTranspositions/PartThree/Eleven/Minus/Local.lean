@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Certificates.Kernel.MinusDerived.A5Facts
 
 public section
 
@@ -19,42 +20,42 @@ private noncomputable def sA : Equiv.Perm (Fin 65) := permOfArr 65 minusSylowA
 private noncomputable def sB : Equiv.Perm (Fin 65) := permOfArr 65 minusSylowB
 
 private theorem hValidCheck : minusLocalValid () = true := by
-  have h := Certificates.certificate1383009
+  have h := CertificateChecks.KernelMinusA5.localCheck
   simp only [minusLocalCheck, Bool.and_eq_true] at h
   exact h.1.1.1
 
 private theorem hOrderCheck : minusSylowAOrder () = true := by
-  have h := Certificates.certificate1383009
+  have h := CertificateChecks.KernelMinusA5.localCheck
   simp only [minusLocalCheck, Bool.and_eq_true] at h
   exact h.1.1.2
 
 private theorem hBSqCheck : minusSylowBSq () = true := by
-  have h := Certificates.certificate1383009
+  have h := CertificateChecks.KernelMinusA5.localCheck
   simp only [minusLocalCheck, Bool.and_eq_true] at h
   exact h.1.2.1
 
 private theorem hConjCheck : minusSylowConj () = true := by
-  have h := Certificates.certificate1383009
+  have h := CertificateChecks.KernelMinusA5.localCheck
   simp only [minusLocalCheck, Bool.and_eq_true] at h
   exact h.1.2.2
 
 private theorem hNotMemCheck : minusSylowNotMem () = true := by
-  have h := Certificates.certificate1383009
+  have h := CertificateChecks.KernelMinusA5.localCheck
   simp only [minusLocalCheck, Bool.and_eq_true] at h
   exact h.2.1.1
 
 private theorem hCommuteCheck : minusA5Commute () = true := by
-  have h := Certificates.certificate1383009
+  have h := CertificateChecks.KernelMinusA5.localCheck
   simp only [minusLocalCheck, Bool.and_eq_true] at h
   exact h.2.1.2
 
 private theorem hEnumCheck : minusA5EnumOK () = true := by
-  have h := Certificates.certificate1383009
+  have h := CertificateChecks.KernelMinusA5.localCheck
   simp only [minusLocalCheck, Bool.and_eq_true] at h
   exact h.2.2.1
 
 private theorem hSimpleCheck : minusA5Simple () = true := by
-  have h := Certificates.certificate1383009
+  have h := CertificateChecks.KernelMinusA5.localCheck
   simp only [minusLocalCheck, Bool.and_eq_true] at h
   exact h.2.2.2
 
@@ -72,11 +73,6 @@ private theorem validSylowB : validA 65 minusSylowB = true := by
   have h := hValidCheck
   simp only [minusLocalValid, Bool.and_eq_true] at h
   exact h.1.1.2
-
-private theorem minusBase_lt : ∀ p ∈ minusBase, p < 65 := by
-  intro p hp
-  simp only [minusBase, List.mem_cons, List.mem_nil_iff, or_false] at hp
-  rcases hp with rfl | rfl | rfl <;> norm_num
 
 private theorem a5EnumOK : enumOK 65 minusA5Gens minusBase (minusA5Enum ()) = true := by
   have h := hEnumCheck
@@ -263,12 +259,12 @@ theorem hasDihedralSylowTwo_of_minusSylow {L : Subgroup (Equiv.Perm (Fin 65))}
 
 theorem card_minusA5Perm : Nat.card minusA5Perm = 60 := by
   have hspec := enumOK_spec (n := 65) (gs := minusA5Gens) (ps := minusBase)
-    (c := minusA5Enum ()) minusBase_lt a5EnumOK
+    (c := minusA5Enum ()) CertificateChecks.KernelMinusEnum.keysM a5EnumOK
   rw [minusA5Perm, hspec.2.1, a5EnumSize]
 
 theorem isSimpleGroup_minusA5Perm : IsSimpleGroup minusA5Perm :=
   isSimpleGroup_of_conjSimpleOK (n := 65) (gs := minusA5Gens) (ps := minusBase)
-    (c := minusA5Enum ()) minusBase_lt a5EnumOK (by rw [a5EnumSize]; norm_num) hSimpleCheck
+    (c := minusA5Enum ()) CertificateChecks.KernelMinusEnum.keysM a5EnumOK (by rw [a5EnumSize]; norm_num) hSimpleCheck
 
 theorem nonempty_minusA5Perm_mulEquiv :
     Nonempty (minusA5Perm ≃* alternatingGroup (Fin 5)) := by

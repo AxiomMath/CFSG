@@ -6,6 +6,7 @@ public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeSettingValid
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeNFactsBasic
 public import CFSG.CharacterTheory.Wreathed.NormalComponentLiftMap
 public import CFSG.CharacterTheory.Wreathed.ReducedNoncentralInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

@@ -14,7 +14,6 @@ public import CFSG.Combinatorics.AperiodicOppositeComponents
 public import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.Statements
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
@@ -22,10 +21,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Goldschmidt
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Reduce
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
 public import CFSG.Milestones.SG_two_signalizer_completeness
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.StronglyEmbedded.TheoremSE.BenderLowRank
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount

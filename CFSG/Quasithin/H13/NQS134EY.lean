@@ -10,6 +10,7 @@ public import CFSG.Quasithin.H13.GoldschmidtL1328Nat
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
 public import CFSG.Quasithin.Vol2.GoldschmidtC58Proved
 public import CFSG.Quasithin.Vol2.GoldschmidtTD317
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

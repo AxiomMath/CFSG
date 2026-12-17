@@ -85,7 +85,7 @@ theorem hess_of_l3_point {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L) (hc
   have hE9 : Nat.card Ebar = 9 := by rw [hEbar, card_map_mk_subgroupOf hD.isElemAbelian, h9]
   have hEe : CFSG.Assembly.IsElemAbelian 3 Ebar :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π (A.subgroupOf L)
-      (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L
         hD.isElemAbelian)
   have hpt : ∀ z ∈ Ebar, z ≠ 1 → ∃ y ∈ A ⊓ L, y ≠ 1 ∧ ∃ hyL : y ∈ L, π ⟨y, hyL⟩ = z := by
     rintro z ⟨y', hy', rfl⟩ hz1

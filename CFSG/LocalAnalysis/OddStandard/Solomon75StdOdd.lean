@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FinalOdd
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FinalSylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -27,7 +28,7 @@ theorem odd_false' (h : Sec5Ctx X n z N A M)
   obtain ⟨y, hyN, hy2, hyψ⟩ := h.exists_involution_odd htN hodd
   set y' : ↥N := ⟨y, hyN⟩ with hy'
   have hy'2 : y' * y' = 1 := Subtype.ext hy2
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow S hy'2
+  obtain ⟨g, hg⟩ := GH74.E2.exists_conj_into_sylow S hy'2
   set t₀ : ↥N := g * y' * g⁻¹ with ht₀
   have ht₀2 : t₀ * t₀ = 1 := by
     rw [ht₀]

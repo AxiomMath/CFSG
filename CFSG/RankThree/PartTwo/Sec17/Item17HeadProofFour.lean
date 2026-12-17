@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.FourGroupOddOrderIdentity
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -210,12 +212,6 @@ section Aux
 
 variable {Q : Type*} [Group Q]
 
-omit [Group Q] in
-theorem card_map_of_injOn {H : Type*} [Group Q] [Group H] (f : Q →* H) {T : Subgroup Q}
-    (hinj : ∀ a ∈ T, ∀ b ∈ T, f a = f b → a = b) : Nat.card (T.map f) = Nat.card T := by
-  change Nat.card (↑(T.map f) : Set H) = Nat.card (T : Set Q)
-  rw [Subgroup.coe_map, Nat.card_image_of_injOn fun a ha b hb h => hinj a ha b hb h]
-
 theorem pCore_quot_pCore_eq_bot [Finite Q] (p : ℕ) : pCore p (Q ⧸ pCore p Q) = ⊥ := by
   set N : Subgroup Q := pCore p Q with hN
   set K : Subgroup Q := (pCore p (Q ⧸ N)).comap (QuotientGroup.mk' N) with hK
@@ -240,17 +236,10 @@ theorem pCore_quot_pCore_eq_bot [Finite Q] (p : ℕ) : pCore p (Q ⧸ pCore p Q)
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact hyN
 
-theorem map_eq_of_forall_mem [Finite Q] (σ : MulAut Q) {R : Subgroup Q}
-    (hσR : ∀ x ∈ R, σ x ∈ R) : R.map σ.toMonoidHom = R := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact hσR x hx
-  · rw [Subgroup.card_map_of_injective σ.injective]
-
 theorem mem_map_of_characteristic [Finite Q] (σ : MulAut Q) {R : Subgroup Q}
     (hσR : ∀ x ∈ R, σ x ∈ R) (D₀ : Subgroup R) [hD₀ : D₀.Characteristic] :
     ∀ x ∈ D₀.map R.subtype, σ x ∈ D₀.map R.subtype := by
-  have hRmap := map_eq_of_forall_mem σ hσR
+  have hRmap := map_eq_of_le σ hσR
   let τ : R ≃* R := (σ.subgroupMap R).trans (MulEquiv.subgroupCongr hRmap)
   have hτ : ∀ y : R, ((τ y : R) : Q) = σ y := fun y => rfl
   have hfix : D₀.map τ.toMonoidHom = D₀ := Subgroup.characteristic_iff_map_eq.mp hD₀ τ
@@ -346,7 +335,7 @@ theorem exists_lift_of_quotient [Finite Q] {N : Subgroup Q} [N.Normal] (hN : IsP
     refine hinj _ (T.pow_mem hx q) _ T.one_mem ?_
     rw [map_pow, map_one]
     exact hEq _ (himage ▸ Subgroup.mem_map_of_mem π hx)
-  · rw [← himage, card_map_of_injOn π hinj]
+  · rw [← himage, card_map_eq_of_injOn' π hinj]
 
 end Aux
 
@@ -400,7 +389,7 @@ theorem le_pCore_two_of_fpf (hsolv : Group.IsSolvable X)
   have hU'2 : ∀ u ∈ U', u ^ 2 = 1 := by
     rintro _ ⟨u, hu, rfl⟩
     rw [← map_pow, hU2 u hu, map_one]
-  have hU'4 : Nat.card U' = 4 := by rw [hU', card_map_of_injOn π hinj, hU4]
+  have hU'4 : Nat.card U' = 4 := by rw [hU', card_map_eq_of_injOn' π hinj, hU4]
   have hσU' : ∀ u ∈ U', σ' u ∈ U' := by
     rintro _ ⟨u, hu, rfl⟩
     exact ⟨σ u, hσU u hu, (hσ'π u).symm⟩
@@ -431,7 +420,7 @@ theorem le_pCore_two_of_fpf (hsolv : Group.IsSolvable X)
     rw [Subgroup.mem_centralizer_iff]
     intro r hr
     have hr' : σ'.symm r ∈ R := by
-      rw [← map_eq_of_forall_mem σ' hσ'R] at hr
+      rw [← map_eq_of_le σ' hσ'R] at hr
       obtain ⟨y, hy, rfl⟩ := hr
       simpa using hy
     have := Subgroup.mem_centralizer_iff.mp hk.2 _ hr'
@@ -575,7 +564,7 @@ theorem le_pCore_two_of_fpf (hsolv : Group.IsSolvable X)
       have : D.Normal := inferInstance
       exact Subgroup.normal_inf_normal D _
     have hZodd : Odd (Nat.card Z) := by rw [hZ]; exact hq.odd_of_ne_two hq2
-    have hDmap := map_eq_of_forall_mem σ' hσ'D
+    have hDmap := map_eq_of_le σ' hσ'D
     have hσ'Z : ∀ x ∈ Z, σ' x ∈ Z := by
       rintro x ⟨hxD, hxC⟩
       refine ⟨hσ'D x hxD, Subgroup.mem_centralizer_iff.mpr fun d hd => ?_⟩

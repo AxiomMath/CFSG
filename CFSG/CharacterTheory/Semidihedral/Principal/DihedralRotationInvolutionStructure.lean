@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralCharacterFamily
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -112,7 +113,7 @@ theorem dihedral_rotation_involution_structure {n : ℕ} (hn : 2 ≤ n)
     intro x hx
     obtain ⟨i, rfl⟩ := hout x hx
     refine orderOf_eq_prime ?_ fun h => hx (h ▸ Subgroup.one_mem _)
-    rw [pow_two, ← mul_assoc, conj_pow_of_dihedral hss hrel i, inv_mul_cancel]
+    rw [pow_two, ← mul_assoc, dihedral_t_pow hss hrel i, inv_mul_cancel]
   have hzord : orderOf (r ^ K) = 2 := by
     have h := orderOf_pow_orderOf_div (x := r) (n := 2) (by rw [hr]; omega)
       (by rw [hr, hMK]; exact dvd_mul_right 2 K)
@@ -139,7 +140,7 @@ theorem dihedral_rotation_involution_structure {n : ℕ} (hn : 2 ≤ n)
       exact absurd ha2 (by norm_num)
     · rw [hpow, h1, zpow_one]
   have hcomms : Commute s (r ^ K) := by
-    have h := conj_pow_of_dihedral hss hrel K
+    have h := dihedral_t_pow hss hrel K
     rw [inv_eq_of_mul_eq_one_right hz2] at h
     show s * r ^ K = r ^ K * s
     calc s * r ^ K = s * r ^ K * s * s := by rw [mul_assoc _ s s, hss, mul_one]

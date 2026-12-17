@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Glauberman.External
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps345.SL23
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.QuotientGroup.Defs_2
 
 public section
 
@@ -31,37 +33,21 @@ private theorem eq_one_of_mem_inf_card_two_pow {A K : Subgroup H} {n : ℕ}
     exact (Nat.coprime_two_left.mpr hK).pow_left n
   exact Subgroup.disjoint_def.mp (Subgroup.disjoint_of_coprime_natCard hcop) hzA hzK
 
-private theorem mk'_eq_one_iff_mem (K : Subgroup H) [K.Normal] (x : H) :
-    QuotientGroup.mk' K x = 1 ↔ x ∈ K := by
-  rw [← MonoidHom.mem_ker, QuotientGroup.ker_mk']
-
 private theorem eq_of_mk'_eq_card_two_pow (K : Subgroup H) [K.Normal] {A : Subgroup H} {n : ℕ}
     (hA : Nat.card A = 2 ^ n) (hK : Odd (Nat.card K)) {a b : H} (ha : a ∈ A) (hb : b ∈ A)
     (h : QuotientGroup.mk' K a = QuotientGroup.mk' K b) : a = b := by
   have h1 : a⁻¹ * b ∈ K :=
-    (mk'_eq_one_iff_mem K _).mp (by rw [map_mul, map_inv, h, inv_mul_cancel])
+    (LocalAnalysis.GLTheoremA.I113.mk'_eq_one_iff K _).mp (by rw [map_mul, map_inv, h, inv_mul_cancel])
   exact inv_mul_eq_one.mp (eq_one_of_mem_inf_card_two_pow hA hK (A.mul_mem (A.inv_mem ha) hb) h1)
-
-private theorem elemAbelian_mul_comm_aux {q : ℕ} {E : Subgroup H} (hE : IsElemAbelian q E)
-    {x y : H} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hE hx hy
-
-private theorem isElemAbelian_of_forall_aux {q : ℕ} {E : Subgroup H}
-    (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hexp : ∀ x ∈ E, x ^ q = 1) :
-    IsElemAbelian q E :=
-  ⟨isMulCommutative_iff.mpr fun a b => Subtype.ext (hcomm a a.2 b b.2), hexp⟩
-
-private theorem isElemAbelian_map_aux {q : ℕ} {M N : Type*} [Group M] [Group N] {E : Subgroup M}
-    (hE : IsElemAbelian q E) (f : M →* N) : IsElemAbelian q (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
 
 private theorem isElemAbelian_comap_aux {q : ℕ} {M N : Type*} [Group M] [Group N]
     {E : Subgroup N} (hE : IsElemAbelian q E) (f : M →* N) (hf : Function.Injective f) :
     IsElemAbelian q (E.comap f) := by
-  refine isElemAbelian_of_forall_aux ?_ ?_
+  refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
   · intro x hx y hy
     apply hf
     rw [map_mul, map_mul]
-    exact elemAbelian_mul_comm_aux hE hx hy
+    exact IsElemAbelian.comm hE hx hy
   · intro x hx
     apply hf
     rw [map_pow, map_one]
@@ -89,7 +75,7 @@ private theorem exists_orderOf_eq_six_quotient [Finite H] (K : Subgroup H) [K.No
     rwa [hbot, Subgroup.mem_bot] at hmem
   obtain ⟨z, hz⟩ : ∃ z : H ⧸ K, QuotientGroup.mk' K (y : H) = z := ⟨_, rfl⟩
   have hyn : (y : H) ^ orderOf z ∈ K :=
-    (mk'_eq_one_iff_mem K _).mp (by rw [map_pow, hz]; exact pow_orderOf_eq_one z)
+    (LocalAnalysis.GLTheoremA.I113.mk'_eq_one_iff K _).mp (by rw [map_pow, hz]; exact pow_orderOf_eq_one z)
   have h6 : orderOf (φ y) ∣ orderOf z := by
     apply orderOf_dvd_of_pow_eq_one
     rw [← map_pow]
@@ -127,9 +113,9 @@ private theorem exists_quotient_fourGroup [Finite H] (K : Subgroup H) [K.Normal]
     obtain ⟨⟨w, hw⟩, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hWne
     have hmem : QuotientGroup.mk' K w ∈ W.map (QuotientGroup.mk' K) :=
       Subgroup.mem_map_of_mem _ hw
-    rw [hbot, Subgroup.mem_bot, mk'_eq_one_iff_mem] at hmem
+    rw [hbot, Subgroup.mem_bot, LocalAnalysis.GLTheoremA.I113.mk'_eq_one_iff] at hmem
     exact hw1 (Subtype.ext (eq_one_of_mem_inf_card_two_pow hW4' hK hw hmem))
-  · exact isElemAbelian_map_aux hWe _
+  · exact LocalAnalysis.GLTheoremB.MovingAround.Lemma1112b.isElemAbelian_map hWe _
   · exact Subgroup.le_normalizer_map (QuotientGroup.mk' K) (Subgroup.mem_map_of_mem _ hdW)
   · rintro _ ⟨x, hxW, rfl⟩ hfix
     have hx1 : x = 1 := hfree x hxW (eq_of_mk'_eq_card_two_pow K hW4' hK (hdW' x hxW) hxW
@@ -148,11 +134,11 @@ private theorem exists_elemAbelian_eight_of_quotient [Finite H] (K : Subgroup H)
   obtain ⟨P, hP, -, hPle⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two
     (H := (⊥ : Subgroup H)) (by rw [Subgroup.card_bot]; exact one_dvd _) hdvd bot_le
   have hPE : ∀ x ∈ P, QuotientGroup.mk' K x ∈ E := fun x hx => hPle hx
-  refine ⟨P, isElemAbelian_of_forall_aux ?_ ?_, by rw [hP]; norm_num⟩
+  refine ⟨P, HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_, by rw [hP]; norm_num⟩
   · intro x hx y hy
     refine eq_of_mk'_eq_card_two_pow K hP hK (P.mul_mem hx hy) (P.mul_mem hy hx) ?_
     rw [map_mul, map_mul]
-    exact elemAbelian_mul_comm_aux hE (hPE x hx) (hPE y hy)
+    exact IsElemAbelian.comm hE (hPE x hx) (hPE y hy)
   · intro x hx
     refine eq_of_mk'_eq_card_two_pow K hP hK (P.pow_mem hx 2) P.one_mem ?_
     rw [map_pow, map_one]
@@ -168,7 +154,7 @@ private theorem exists_elemAbelian_eight_of_core [Finite H] [Group.IsSolvable H]
         ∀ w ∈ W, d * w * d⁻¹ = w → w = 1) :
     ∃ E : Subgroup H, IsElemAbelian 2 E ∧ Nat.card E = 8 := by
   obtain ⟨d, hd3, hd1, W, hW0, hWe, hdW, hfree⟩ := exists_quotient_fourGroup K hK hW
-  obtain ⟨E, hE, hE8⟩ := exists_elemAbelian_eight hcore
+  obtain ⟨E, hE, hE8⟩ := MinimalAction.exists_elemAbelian_eight hcore
     (exists_orderOf_eq_six_quotient K hK hD) hd3 hd1 hW0 hWe hdW hfree
   exact exists_elemAbelian_eight_of_quotient K hK hE hE8
 
@@ -202,7 +188,7 @@ theorem exists_elemAbelian_eight_of_sections (C : Subgroup G) [Group.IsSolvable 
   obtain ⟨E, hE, hE8⟩ := exists_elemAbelian_eight_of_core
     (primeSetCore (GroupType := C) ({2}ᶜ : Set ℕ)) odd_card_primeSetCore_compl_two
     (prime_set_core_quotient_trivial (GroupType := C) ({2}ᶜ : Set ℕ)) hD' hW'
-  exact ⟨E.map C.subtype, Subgroup.map_subtype_le E, isElemAbelian_map_aux hE _,
+  exact ⟨E.map C.subtype, Subgroup.map_subtype_le E, LocalAnalysis.GLTheoremB.MovingAround.Lemma1112b.isElemAbelian_map hE _,
     by rw [Subgroup.card_map_of_injective C.subtype_injective]; exact hE8⟩
 
 end CFSG.SignalizerFunctorTheorem.Glauberman

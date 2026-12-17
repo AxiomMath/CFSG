@@ -8,14 +8,6 @@ namespace CFSG.KC.HeLoc
 
 open CFSG.Sporadic.HeldB
 
-theorem he_mul_mem_iff
-    {a b : Equiv.Perm (Fin 8330)} (ha : a ∈ heAutGroup) (hb : b ∈ heAutGroup) :
-    a * b ∈ heP ↔ (a ∈ heP ↔ b ∈ heP) := by
-  have h := Subgroup.mul_mem_iff_of_index_two (H := heP.subgroupOf heAutGroup)
-    heP_relIndex_heAutGroup (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf] at h
-  exact h
-
 theorem he_sq_mem
     {a : Equiv.Perm (Fin 8330)} (ha : a ∈ heAutGroup) : a * a ∈ heP :=
   (he_mul_mem_iff ha ha).2 Iff.rfl

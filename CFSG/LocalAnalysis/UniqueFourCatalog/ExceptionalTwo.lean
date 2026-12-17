@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.OrdinaryRootHyperplaneGeneration
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LocalAnalysis.RankThreeUC.CatalogClosureExcBasic
 public import CFSG.LocalAnalysis.UniqueFourCatalog.Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,37 +13,6 @@ namespace CFSG.LocalAnalysis.UniqueFourCatalog
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4)
 open CFSG.LocalAnalysis.RankThreeUC (twoLocalClosure twoLocalClosure_eq_top_of_invariant_two_subgroups)
-
-theorem twoLocalClosure_eq_top_of_map_eq_top {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (E : Subgroup G) (h : twoLocalClosure (E.map e.toMonoidHom) = ⊤) :
-    twoLocalClosure E = ⊤ := by
-  have hle := CFSG.LocalAnalysis.RankThreeUC.map_twoLocalClosure_le e.symm (E.map e.toMonoidHom)
-  have hEE : (E.map e.toMonoidHom).map e.symm.toMonoidHom = E := by
-    ext x
-    simp
-  rw [hEE, h] at hle
-  rw [eq_top_iff]
-  intro x _
-  exact hle (Subgroup.mem_map.mpr ⟨e x, Subgroup.mem_top _, by simp⟩)
-
-theorem mem_normalizer_map_subtype {G : Type} [Group G] {C : Subgroup G} {S : Subgroup C}
-    {x : C} (hx : x ∈ Subgroup.normalizer (S : Set C)) :
-    (x : G) ∈ Subgroup.normalizer ((S.map C.subtype : Subgroup G) : Set G) := by
-  have fwd : ∀ y : C, y ∈ Subgroup.normalizer (S : Set C) → ∀ z : G,
-      z ∈ S.map C.subtype → (y : G) * z * (y : G)⁻¹ ∈ S.map C.subtype := by
-    intro y hy z hz
-    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.1 hz
-    have hs' : y * s * y⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 hy s).1 hs
-    exact Subgroup.mem_map.2 ⟨y * s * y⁻¹, hs', by simp⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · exact fwd x hx z
-  · intro hz
-    have h := fwd x⁻¹ (inv_mem hx) _ hz
-    rw [Subgroup.coe_inv, inv_inv] at h
-    have e : (x : G)⁻¹ * ((x : G) * z * (x : G)⁻¹) * (x : G) = z := by group
-    rwa [e] at h
 
 section Certified
 
@@ -77,7 +47,7 @@ theorem twoLocalClosure_adjoint_eq_top_of_normalizes
       (adjointGroup τ k).subtype_injective).1 h)
   have hAR : A ≤ Subgroup.normalizer (Q₀ : Set (ModGL τ k)) := by
     rintro _ ⟨x, hx, rfl⟩
-    exact mem_normalizer_map_subtype (hEN hx)
+    exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hEN hx)
   obtain ⟨M, -, -, -, F, -, -, ⟨g₀, hg, l, hl, hl1, hgl⟩, hdom, -⟩ :=
     (RootWeightDatum.ordinary τ : RootWeightDatum k).root_p_subgroup_optimal_parabolic_containment
       2 Q₀ hQ₀C hQ₀p hQ₀ne
@@ -102,7 +72,7 @@ theorem twoLocalClosure_adjoint_eq_top_of_normalizes
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hfin⟩ := parabolic_root_radical_Levi_factors τ k J
     exact not_dvd_card_of_isPGroup hrp (hfin 2).2.1
   have hA1p : IsPGroup p (A.map (MulAut.conj g⁻¹).toMonoidHom) := hAp.map _
-  obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_not_dvd_index hA1' hA1p hindex
+  obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA1' hA1p hindex
   have hyC : y ∈ adjointGroup τ k := parabolicSubgroup_le_adjointGroup τ k J hy
   have hxC : y * g⁻¹ ∈ adjointGroup τ k := mul_mem hyC (inv_mem hgC)
   obtain ⟨w, hw⟩ : ∃ w : adjointGroup τ k, (w : ModGL τ k) = y * g⁻¹ := ⟨⟨y * g⁻¹, hxC⟩, rfl⟩
@@ -163,7 +133,7 @@ theorem twoLocalClosure_adjoint_eq_top_of_normalizes
       rw [← Subgroup.subgroupOf_sup hQC hQ'C]
       exact hCX x.2
     exact (sup_le hQ hQ') hxs
-  exact twoLocalClosure_eq_top_of_map_eq_top (MulAut.conj w) E htop
+  exact RankThreeUC.twoLocalClosure_eq_top_of_equiv (MulAut.conj w) E htop
 
 end Certified
 
@@ -171,7 +141,7 @@ theorem not_uniqueFour_of_untwistedChevalleyModel_two
     {G : Type} [Group G] [Finite G] (τ : Tag) {f : ℕ} (hS : Standing4 G)
     (h : UntwistedChevalleyModel G τ (2 ^ f)) : ¬ uniqueFourUnique G := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.LocalAnalysis.RankThreeUC.charP_two_of_card hK
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hK
   have := finite_modGL (τ := τ) (K := K)
   let e2 : AdjointQuotient τ K ≃* adjointGroup τ K :=
     (QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans QuotientGroup.quotientBot

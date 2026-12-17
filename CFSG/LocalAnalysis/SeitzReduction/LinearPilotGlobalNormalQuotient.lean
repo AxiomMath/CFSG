@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR8Basic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormal
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -77,7 +78,7 @@ theorem injective_mk_inclusion_of_mulEquiv_projectiveSL {G : Type*} [Group G]
   intro x hx
   rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
   have hZ : center L = ⊥ := by
-    rw [← map_center_eq e.symm, CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn,
+    rw [← map_center_eq e.symm, center_projectiveSL_eq_bot' hn,
       Subgroup.map_bot]
   have hxZ : x ∈ center L := mem_center_iff.mpr fun y => by
     have h := mem_center_iff.mp hx (inclusion hLG₀ y)

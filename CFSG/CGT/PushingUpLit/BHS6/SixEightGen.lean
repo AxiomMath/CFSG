@@ -17,7 +17,7 @@ variable {n : ℕ}
 theorem altOn_insert_le (H : Subgroup (Equiv.Perm (Fin n))) {S : Finset (Fin n)}
     (hS : 3 ≤ S.card) (hH : altOn S ≤ H) {p : Fin n} (hp : p ∉ S)
     {σ : Equiv.Perm (Fin n)} (hσ : σ ∈ H) (hσ3 : σ.IsThreeCycle)
-    (hsupp : σ.support ⊆ insert p S) (hpσ : p ∈ σ.support) :
+    (hsupp : σ.supportFinset ⊆ insert p S) (hpσ : p ∈ σ.supportFinset) :
     altOn (insert p S) ≤ H := by
   classical
   set S' : Finset (Fin n) := insert p S with hS'
@@ -53,10 +53,10 @@ theorem altOn_insert_le (H : Subgroup (Equiv.Perm (Fin n))) {S : Finset (Fin n)}
     intro x
     by_cases hx : σ x = x
     · rw [hx]
-    · have hxs : x ∈ σ.support := Equiv.Perm.mem_support.2 hx
-      have hσxs : σ x ∈ σ.support := Equiv.Perm.apply_mem_support.2 hxs
+    · have hxs : x ∈ σ.supportFinset := Equiv.Perm.mem_supportFinset_iff.2 hx
+      have hσxs : σ x ∈ σ.supportFinset := Equiv.Perm.apply_mem_supportFinset.2 hxs
       exact ⟨fun _ => hsupp hxs, fun _ => hsupp hσxs⟩
-  have h₂ : ∀ x, σ x ≠ x → x ∈ S' := fun x hx => hsupp (Equiv.Perm.mem_support.2 hx)
+  have h₂ : ∀ x, σ x ≠ x → x ∈ S' := fun x hx => hsupp (Equiv.Perm.mem_supportFinset_iff.2 hx)
   let σ'' : ↥(alternatingGroup ↥S') := ⟨σ.subtypePerm h₁, Equiv.Perm.mem_alternatingGroup.mpr (by
     have := (Equiv.Perm.sign_subtypePerm σ h₁ h₂).trans hσ3.sign
     convert this)⟩
@@ -69,7 +69,7 @@ theorem altOn_insert_le (H : Subgroup (Equiv.Perm (Fin n))) {S : Finset (Fin n)}
     rw [MulAction.mem_stabilizer_iff, Set.smul_set_singleton, Set.singleton_eq_singleton_iff]
       at h
     have h' := congrArg Subtype.val h
-    exact (Equiv.Perm.mem_support.1 hpσ) h'
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hpσ) h'
   have hK : K = ⊤ := by
     rcases hcoatom.le_iff.mp hle with h | h
     · exact h
@@ -86,17 +86,11 @@ theorem cyc_mul_cyc_inv {x y c s : Fin n} (hxy : x ≠ y) (hxc : x ≠ c) (hxs :
   simp only [cyc, Equiv.Perm.mul_apply, Equiv.swap_apply_def]
   split_ifs <;> simp_all
 
-theorem support_cyc_subset (i j k : Fin n) : (cyc i j k).support ⊆ {i, j, k} := by
+theorem support_cyc_subset (i j k : Fin n) : (cyc i j k).supportFinset ⊆ {i, j, k} := by
   intro m hm
   by_contra h
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h
-  exact (Equiv.Perm.mem_support.1 hm) (cyc_apply_of_ne h.1 h.2.1 h.2.2)
-
-theorem cyc_mem_altOn {S : Finset (Fin n)} {i j k : Fin n} (hi : i ∈ S) (hj : j ∈ S) (hk : k ∈ S)
-    (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) : cyc i j k ∈ altOn S := by
-  rw [mem_altOn]
-  refine ⟨fun m hm => cyc_apply_of_ne ?_ ?_ ?_, (cyc_isThreeCycle hij hik hjk).sign⟩ <;>
-    rintro rfl <;> contradiction
+  exact (Equiv.Perm.mem_supportFinset_iff.1 hm) (cyc_apply_of_ne h.1 h.2.1 h.2.2)
 
 theorem altOn_three_le (H : Subgroup (Equiv.Perm (Fin n))) {x y c : Fin n} (hxy : x ≠ y)
     (hxc : x ≠ c) (hyc : y ≠ c) (hσ : cyc x y c ∈ H) : altOn {x, y, c} ≤ H := by
@@ -153,7 +147,7 @@ theorem altOn_insert_pair_le (H : Subgroup (Equiv.Perm (Fin n))) {S : Finset (Fi
   have hτ : cyc y c s ∈ H := by
     rw [← cyc_mul_cyc_inv hxy hxc hxS hyc hyS (Ne.symm hsc)]
     exact H.mul_mem hσ (H.inv_mem hσs)
-  have hysupp : (cyc y c s).support ⊆ insert y S := by
+  have hysupp : (cyc y c s).supportFinset ⊆ insert y S := by
     refine (support_cyc_subset y c s).trans ?_
     intro m hm
     simp only [Finset.mem_insert, Finset.mem_singleton] at hm ⊢
@@ -164,7 +158,7 @@ theorem altOn_insert_pair_le (H : Subgroup (Equiv.Perm (Fin n))) {S : Finset (Fi
   have h1 : altOn (insert y S) ≤ H :=
     altOn_insert_le H hS hH hy hτ
       (cyc_isThreeCycle hyc (Ne.symm hyS |>.symm) (Ne.symm hsc).symm.symm) hysupp
-      (Equiv.Perm.mem_support.2 (by
+      (Equiv.Perm.mem_supportFinset_iff.2 (by
         rw [cyc_apply_first hyS (Ne.symm hsc)]
         exact Ne.symm hyS))
   have hxS₁ : x ∉ insert y S := by
@@ -173,7 +167,7 @@ theorem altOn_insert_pair_le (H : Subgroup (Equiv.Perm (Fin n))) {S : Finset (Fi
   have hcard₁ : 3 ≤ (insert y S).card := by
     rw [Finset.card_insert_of_notMem hy]
     omega
-  have hxsupp : (cyc x y c).support ⊆ insert x (insert y S) := by
+  have hxsupp : (cyc x y c).supportFinset ⊆ insert x (insert y S) := by
     refine (support_cyc_subset x y c).trans ?_
     intro m hm
     simp only [Finset.mem_insert, Finset.mem_singleton] at hm ⊢
@@ -182,7 +176,7 @@ theorem altOn_insert_pair_le (H : Subgroup (Equiv.Perm (Fin n))) {S : Finset (Fi
     · exact Or.inr (Or.inl rfl)
     · exact Or.inr (Or.inr hc)
   exact altOn_insert_le H hcard₁ h1 hxS₁ hσ (cyc_isThreeCycle hxy hxc hyc) hxsupp
-    (Equiv.Perm.mem_support.2 (by
+    (Equiv.Perm.mem_supportFinset_iff.2 (by
       rw [cyc_apply_first hxc hyc]
       exact Ne.symm hxc))
 
@@ -243,7 +237,7 @@ theorem alternatingGroup_le_of_cyc_mem (H : Subgroup (Equiv.Perm (Fin n)))
           · exact Or.inr (Or.inl (Or.inl rfl))
           · exact Or.inr (Or.inl (Or.inr (Or.inl rfl)))
           · exact Or.inl rfl
-        · exact Equiv.Perm.mem_support.2 (by
+        · exact Equiv.Perm.mem_supportFinset_iff.2 (by
             rw [cyc_apply_third]
             exact hy₁c')
   set S₁ : Finset (Fin n) := {x₁, y₁, c₀} ∪ Fx with hS₁
@@ -254,7 +248,7 @@ theorem alternatingGroup_le_of_cyc_mem (H : Subgroup (Equiv.Perm (Fin n)))
       _ ≤ _ := Finset.card_le_card Finset.subset_union_left
   have hc₀S₁ : c₀ ∈ S₁ := by simp [hS₁]
   have hC : ∀ 𝒬 : Finset (Equiv.Perm (Fin n)), (∀ t ∈ 𝒬, t ∈ T') →
-      altOn (S₁ ∪ 𝒬.biUnion Equiv.Perm.support) ≤ H := by
+      altOn (S₁ ∪ 𝒬.biUnion Equiv.Perm.supportFinset) ≤ H := by
     intro 𝒬
     induction 𝒬 using Finset.induction_on with
     | empty =>
@@ -265,23 +259,23 @@ theorem alternatingGroup_le_of_cyc_mem (H : Subgroup (Equiv.Perm (Fin n)))
       intro h𝒬
       have htT : t ∈ T' := h𝒬 t (Finset.mem_insert_self _ _)
       have h𝒬' : ∀ t' ∈ 𝒬, t' ∈ T' := fun t' h => h𝒬 t' (Finset.mem_insert_of_mem h)
-      have hset : S₁ ∪ (insert t 𝒬).biUnion Equiv.Perm.support =
-          (S₁ ∪ 𝒬.biUnion Equiv.Perm.support) ∪ t.support := by
+      have hset : S₁ ∪ (insert t 𝒬).biUnion Equiv.Perm.supportFinset =
+          (S₁ ∪ 𝒬.biUnion Equiv.Perm.supportFinset) ∪ t.supportFinset := by
         rw [Finset.biUnion_insert]
         ext m
         simp only [Finset.mem_union]
         tauto
       rw [hset]
-      set S : Finset (Fin n) := S₁ ∪ 𝒬.biUnion Equiv.Perm.support with hS
+      set S : Finset (Fin n) := S₁ ∪ 𝒬.biUnion Equiv.Perm.supportFinset with hS
       have hSH : altOn S ≤ H := ih h𝒬'
       have hS₁S : S₁ ⊆ S := Finset.subset_union_left
       obtain ⟨x, y, hxy, hteq⟩ := hs t htT
-      have hsuppt : t.support = {x, y} := by
+      have hsuppt : t.supportFinset = {x, y} := by
         rw [hteq]
-        exact Equiv.Perm.support_swap hxy
+        exact Equiv.Perm.supportFinset_swap hxy
       by_cases ht₁t : t = t₁
-      · have hsub : t.support ⊆ S := by
-          rw [ht₁t, ht₁eq, Equiv.Perm.support_swap hxy₁]
+      · have hsub : t.supportFinset ⊆ S := by
+          rw [ht₁t, ht₁eq, Equiv.Perm.supportFinset_swap hxy₁]
           intro m hm
           simp only [Finset.mem_insert, Finset.mem_singleton] at hm
           apply hS₁S
@@ -308,7 +302,7 @@ theorem alternatingGroup_le_of_cyc_mem (H : Subgroup (Equiv.Perm (Fin n)))
             · exact hm ((hmemFx m).1 h' t htT)
           · obtain ⟨t', ht'Q, hmt'⟩ := Finset.mem_biUnion.1 h
             have hne : t' ≠ t := fun h => htQ (h ▸ ht'Q)
-            exact (Equiv.Perm.mem_support.1 hmt') (hdisj t' (h𝒬' t' ht'Q) hne m hm)
+            exact (Equiv.Perm.mem_supportFinset_iff.1 hmt') (hdisj t' (h𝒬' t' ht'Q) hne m hm)
         have hxS : x ∉ S := hnot x hxm
         have hyS : y ∉ S := hnot y hym
         have hσ : cyc x y c₀ ∈ H := by
@@ -316,21 +310,21 @@ theorem alternatingGroup_le_of_cyc_mem (H : Subgroup (Equiv.Perm (Fin n)))
           rwa [hteq, Equiv.swap_apply_left] at this
         have hres := altOn_insert_pair_le H (hS₁card.trans (Finset.card_le_card hS₁S)) hSH
           (hS₁S hc₀S₁) hxS hyS hxy hσ
-        have hset2 : S ∪ t.support = insert x (insert y S) := by
+        have hset2 : S ∪ t.supportFinset = insert x (insert y S) := by
           rw [hsuppt]
           ext m
           simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
           tauto
         rw [hset2]
         exact hres
-  have hU : S₁ ∪ (hfinT.toFinset).biUnion Equiv.Perm.support = Finset.univ := by
+  have hU : S₁ ∪ (hfinT.toFinset).biUnion Equiv.Perm.supportFinset = Finset.univ := by
     refine Finset.eq_univ_iff_forall.2 fun m => ?_
     by_cases hm : ∀ t ∈ T', t m = m
     · exact Finset.mem_union_left _ (Finset.mem_union_right _ ((hmemFx m).2 hm))
     · push Not at hm
       obtain ⟨t, htT, htm⟩ := hm
       exact Finset.mem_union_right _ (Finset.mem_biUnion.2
-        ⟨t, hfinT.mem_toFinset.2 htT, Equiv.Perm.mem_support.2 htm⟩)
+        ⟨t, hfinT.mem_toFinset.2 htT, Equiv.Perm.mem_supportFinset_iff.2 htm⟩)
   have hfin := hC hfinT.toFinset fun t ht => hfinT.mem_toFinset.1 ht
   rw [hU] at hfin
   intro g hg

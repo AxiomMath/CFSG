@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.BMRows.M11Cent
 public import CFSG.HardMathSupport.Dickson.BMRows.M11Types
+import Certificates.Kernel.KDenseP.Norton41508
 
 public section
 
@@ -55,7 +56,7 @@ theorem isPGroup_inf_centralizer_m12K (h : CentElevenBound) :
     IsPGroup 11 ↥(Subgroup.centralizer ({gw gen11W0} : Set Gmat) ⊓
       Subgroup.centralizer (m12K : Set Gmat)) := by
   have := isSimpleGroup_m12K
-  have hZ : Subgroup.center m12K = ⊥ := I271.center_eq_bot_of_simple_nonab m12K_noncomm
+  have hZ : Subgroup.center m12K = ⊥ := center_eq_bot_of_nonabelian m12K_noncomm
   have hle : Subgroup.centralizer ({gw gen11W0} : Set Gmat) ⊓
       Subgroup.centralizer (m12K : Set Gmat) ≤ Subgroup.zpowers (gw gen11W0) := by
     intro g hg'
@@ -85,7 +86,7 @@ theorem shapeRkAt_x11 (h : CentElevenBound) : ShapeRkAt 11 GoodM12 TrivRk (gw ge
   have hnab := m12K_noncomm
   have hp : Nat.Prime 11 := by norm_num
   have hpK : 11 ∣ Nat.card m12K := by rw [card_m12K]; norm_num
-  have hZ : Subgroup.center m12K = ⊥ := I271.center_eq_bot_of_simple_nonab hnab
+  have hZ : Subgroup.center m12K = ⊥ := center_eq_bot_of_nonabelian hnab
   have hLq : CFSG.Open.IsQuasisimple m12K := by
     refine ⟨?_, ((QuotientGroup.quotientMulEquivOfEq hZ).trans
       QuotientGroup.quotientBot).isSimpleGroup⟩
@@ -97,7 +98,7 @@ theorem shapeRkAt_x11 (h : CentElevenBound) : ShapeRkAt 11 GoodM12 TrivRk (gw ge
         exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
       exact hab (commutatorElement_eq_one_iff_mul_comm.1 h1)
     · exact h'
-  have hcore : CFSG.Open.GLAPPrimeCore 11 m12K = ⊥ := I271.glaPPrimeCore_eq_bot_of_simple hp hpK
+  have hcore : CFSG.Open.GLAPPrimeCore 11 m12K = ⊥ := LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple hp hpK
   obtain ⟨e⟩ := nonempty_m12K_mulEquiv
   exact I271.shapeRkAt_of_normal_quasisimple hp m12K_le_centralizer (conj_mem_m12K_of_bound h)
     hLq hpK (isPGroup_inf_centralizer_m12K h) ⟨(I271.pSimpleEquivSelf m12K hcore hZ).trans e⟩
@@ -115,13 +116,13 @@ theorem exists_conj_pow_x11 {k : Gmat} (hk : orderOf k = 11) :
         11 ^ 2 * 6677829956979445255259999214559593033105408000000000 := by
       norm_num [CFSG.Open.monsterOrder]
     rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder, h,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   obtain ⟨hx, hy, hxy, hx1, h3, h4, -, -⟩ := eleven_gw_facts
   have hy3 := eleven_data_facts.1
   have hrot := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.eleven_rot_fact
-    Certificates.certificate41508
+    CertificateChecks.KernelKDenseP.Norton41508.c41508
   have hc : Commute (gw gen11W0) (gw gen11W1) := hxy
   obtain ⟨g, j, hgj⟩ := exists_conj_pow_of_eleven_lines (x₃ := gw gen11W2) (x₄ := gw gen11W3) hx hy
     hxy (by rw [h3, mul_inv_cancel_right, ((hc.pow_pow 6 3).symm).eq])

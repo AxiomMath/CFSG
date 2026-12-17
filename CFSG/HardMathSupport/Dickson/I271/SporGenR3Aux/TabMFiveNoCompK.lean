@@ -90,7 +90,7 @@ theorem m5bClass_of_targets (h : M5BTargets) : M5BClass := by
       omega
     rw [fiveNImg_eq j hj i hi, ← lift_wordF_eq]
     exact fiveNorm_holds j h3 i hi
-  have key := MonsterFiveB.fiveCover_of_targets hcard hm fiveGenG hpow hcomm hz hN
+  have key := MonsterFiveCensus.fiveCover_of_invariant hcard hm fiveGenG hpow hcomm hz hN
     (R := FiveBOrInv xFiveB) (fun x c hx => fiveBOrInv_conj hx c)
     (fun x k hx hk hR => fiveBOrInv_pow hx hk hR) h
   intro s hs hinv
@@ -119,7 +119,7 @@ theorem noComp_xFiveB (hGA : GriessAllModelsStatement) (hSpM : SporadicMultiplie
   have h59 : 5 ^ 9 ∣ Nat.card C := hPcard ▸ Subgroup.card_dvd_of_le hPC
   have hfacG : (Nat.card Gmat).factorization 5 = 9 := by
     have hm0 : monsterOrder / 5 ^ 9 ≠ 0 := by norm_num [monsterOrder]
-    rw [hcard, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, add_apply,
       Nat.prime_five.factorization_pow, Nat.factorization_eq_zero_of_not_dvd hm]
     simp
   have hfac : (Nat.card C).factorization 5 = 9 := by
@@ -141,7 +141,7 @@ theorem centFiveBNoComp_gmat (hGA : GriessAllModelsStatement) (hSpM : SporadicMu
   obtain ⟨j, hj, hxj⟩ := hCls x hx hinv
   obtain ⟨c, hc⟩ := isConj_iff.1 hxj
   have h1 := glaPComponent_map_equiv Nat.prime_five (MulAut.conj c) hJ
-  rw [map_centralizer_singleton (MulAut.conj c) x] at h1
+  rw [lmap_centralizer (MulAut.conj c) x] at h1
   have h4 : (MulAut.conj c) x = xFiveB ^ j := by simpa [MulAut.conj_apply] using hc
   rw [h4] at h1
   obtain ⟨P, -, hord, -⟩ := sylowData_xFiveB

@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.H13.L32AL2Ie
 public import CFSG.Quasithin.H13.L32AL2If
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,23 +24,6 @@ theorem GoodK.inf_eq_bot (hK : GoodK K) {C : Subgroup X}
   refine (Subgroup.eq_bot_iff_forall _).mpr fun a ha => hK.center a ha.1 fun b hb => ?_
   exact (Subgroup.mem_centralizer_iff.mp (hC ha.2) b hb).symm
 
-theorem isPGroup_zpowers_of_pow_three {a : X} (ha : a ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers a) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  refine ⟨1, Subtype.ext ?_⟩
-  change (a ^ n) ^ 3 ^ 1 = 1
-  rw [pow_one, zpow_pow_three_eq_one ha n]
-
-theorem isPGroup_sup_zpowers {a b : X} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab : a * b = b * a) :
-    IsPGroup 3 ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers b) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_three ha)
-    (isPGroup_zpowers_of_pow_three hb) (Subgroup.zpowers_le.mpr ?_)
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun g hg => ?_)
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  exact ((Commute.zpow_left (show Commute b a from hab.symm) n)).eq
-
 theorem three_of_not_dvd [Finite X] {Y : Subgroup X} (hY : ¬ 9 ∣ Nat.card Y) {a a' : X}
     (ha : a ∈ Y) (ha' : a' ∈ Y) (ha3 : a ^ 3 = 1) (ha'3 : a' ^ 3 = 1) (hc : a * a' = a' * a) :
     a = 1 ∨ a' ∈ Subgroup.zpowers a := by
@@ -44,7 +33,7 @@ theorem three_of_not_dvd [Finite X] {Y : Subgroup X} (hY : ¬ 9 ∣ Nat.card Y) 
   right
   set H := Subgroup.zpowers a ⊔ Subgroup.zpowers a' with hH
   have hHY : H ≤ Y := sup_le (Subgroup.zpowers_le.mpr ha) (Subgroup.zpowers_le.mpr ha')
-  obtain ⟨k, hk⟩ := (isPGroup_sup_zpowers ha3 ha'3 hc).exists_card_eq
+  obtain ⟨k, hk⟩ := (RankThree.PartTwo.Sec12.Hering129L.OTwoL3.lift_isPGroup_three ha3 ha'3 hc).exists_card_eq
   have hao : orderOf a = 3 := orderOf_eq_prime ha3 ha1
   have hk1 : k ≤ 1 := by
     by_contra h2
@@ -84,20 +73,6 @@ end General
 
 section A131
 
-theorem mem_zpowers_of_sq {G : Type*} [Group G] {t x : G} (ht2 : t ^ 2 = 1)
-    (hx : x ∈ Subgroup.zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h : t ^ n = t ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2]
-    rw [zpow_add, zpow_mul]
-    have h2 : t ^ (2 : ℤ) = 1 := by exact_mod_cast ht2
-    rw [h2, one_zpow, mul_one]
-  rcases (by omega : n % 2 = 0 ∨ n % 2 = 1) with hr | hr
-  · left
-    rw [h, hr, zpow_zero]
-  · right
-    rw [h, hr, zpow_one]
-
 theorem pow_three_of_mem_sup {G : Type*} [Group G] {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1)
     (hab : a * b = b * a) {e : G} (he : e ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b) :
     e ^ 3 = 1 := by
@@ -110,8 +85,8 @@ theorem pow_three_of_mem_sup {G : Type*} [Group G] {a b : G} (ha : a ^ 3 = 1) (h
   obtain ⟨x, hx, y, hy, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hN).1 he
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [((Commute.zpow_zpow (show Commute a b from hab) i j)).mul_pow, zpow_pow_three_eq_one ha,
-    zpow_pow_three_eq_one hb, one_mul]
+  rw [((Commute.zpow_zpow (show Commute a b from hab) i j)).mul_pow, zpow_pow_three ha,
+    zpow_pow_three hb, one_mul]
 
 variable {V : Type} [CommGroup V] [Finite V] {X K : Subgroup (MulAut V)}
 
@@ -140,7 +115,7 @@ theorem GoodK.three_centralizer (hK : GoodK K) (hKX : K ≤ X) (hX : IsQuotientO
     group
   set E := Subgroup.zpowers b ⊔ Subgroup.zpowers b' with hE
   set P := Subgroup.zpowers r ⊔ E with hP
-  have hEp : IsPGroup 3 E := isPGroup_sup_zpowers hb3 hb'3 hc
+  have hEp : IsPGroup 3 E := RankThree.PartTwo.Sec12.Hering129L.OTwoL3.lift_isPGroup_three hb3 hb'3 hc
   have hcenr : E ≤ Subgroup.centralizer ({r} : Set (MulAut V)) :=
     sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hrb.symm))
       (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hrb'.symm))
@@ -150,7 +125,7 @@ theorem GoodK.three_centralizer (hK : GoodK K) (hKX : K ≤ X) (hX : IsQuotientO
     intro e he
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hcenr he))
   have hPp : IsPGroup 3 P :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_three hr3) hEp hrE
+    IsPGroup.to_sup_of_normal_right' (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hr3) hEp hrE
   have hPX : P ≤ X := sup_le (Subgroup.zpowers_le.mpr (hKX hrK))
     (sup_le (Subgroup.zpowers_le.mpr hbX) (Subgroup.zpowers_le.mpr hb'X))
   have hcz : ∀ {w : MulAut V}, t * w = w * t →
@@ -164,7 +139,7 @@ theorem GoodK.three_centralizer (hK : GoodK K) (hKX : K ≤ X) (hX : IsQuotientO
     change Subgroup.zpowers (t * r * t⁻¹) = _
     rw [htr, Subgroup.zpowers_inv]
   have htN : t ∈ Subgroup.normalizer (P : Set (MulAut V)) :=
-    mem_normalizer_sup' h1 (mem_normalizer_sup' (hcz htb) (hcz htb'))
+    mem_normalizer_sup_of_mem h1 (mem_normalizer_sup_of_mem (hcz htb) (hcz htb'))
   have hAn : ∀ a ∈ Subgroup.zpowers t, ∀ y ∈ P, a * y * a⁻¹ ∈ P := by
     intro a ha y hy
     rcases mem_zpowers_of_sq ht2 ha with rfl | rfl

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item143StepsProofLThree
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 import CFSG.RankThree.PartTwo.Sec13.Item13K410
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -95,28 +98,10 @@ theorem signalAt_of_signalPoint {X : Type} [Group X] {b : X} (h : SignalPoint b)
   obtain ⟨W, hW3, hWN, hWle⟩ := h
   exact ⟨W, hW3, hWN, fun U hU hU3 _ => hWle U hU hU3⟩
 
-theorem map_centralizer_singleton_mulEquiv {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y)
-    (b : X) :
-    (Subgroup.centralizer ({b} : Set X)).map ψ.toMonoidHom =
-      Subgroup.centralizer ({ψ b} : Set Y) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    change ψ x * ψ b = ψ b * ψ x
-    rw [← map_mul, ← map_mul, hx]
-  · intro hy
-    refine ⟨ψ.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    apply ψ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-
 theorem signalPoint_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y) {b : X}
     (h : SignalPoint (ψ b)) : SignalPoint b := by
   obtain ⟨W, hW3, hWN, hWle⟩ := h
-  have hcen := map_centralizer_singleton_mulEquiv ψ b
+  have hcen := map_centralizer_singleton_eq ψ b
   refine ⟨W.map ψ.symm.toMonoidHom, ?_, ?_, ?_⟩
   · rwa [Subgroup.card_map_of_injective ψ.symm.injective]
   · intro g hg
@@ -154,10 +139,6 @@ theorem exists_model_of_isLThreePi {X : Type} [Group X] (hX : IsLThreePi X) :
 section Lift
 
 variable {K : Type} [Field K]
-
-theorem det_scalar_units (c : Kˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) = c ^ 3 :=
-  Units.ext (by rw [GeneralLinearGroup.val_det_apply, det_scalar, Units.val_pow_eq_pow_val])
 
 theorem pow_three_eq_one_of_conj_inv {g h : GL (Fin 3) K}
     (hdet : GeneralLinearGroup.det g = 1) (hg3 : g ^ 3 ∈ StatedScalars (Fin 3) K)

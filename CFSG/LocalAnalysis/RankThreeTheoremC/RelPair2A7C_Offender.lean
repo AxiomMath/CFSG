@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7C_Defs
 import CFSG.Quasithin.Background.B2Thompson
 import CFSG.Quasithin.Background.Equivariance
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7_Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,9 +18,9 @@ open scoped Pointwise
 theorem a7o_exists_apply_zero (y : Fin 7) :
     ∃ g ∈ (vOne ⊔ vTwo : Subgroup (Perm (Fin 7))), g 0 = y := by
   have h1 : ∀ m : Fin 4, vOneF m ∈ (vOne ⊔ vTwo : Subgroup (Perm (Fin 7))) :=
-    fun m => mem_sup_left ⟨m, rfl⟩
+    fun m => Subgroup.mem_sup_left ⟨m, rfl⟩
   have h2 : ∀ m : Fin 4, vTwoF m ∈ (vOne ⊔ vTwo : Subgroup (Perm (Fin 7))) :=
-    fun m => mem_sup_right ⟨m, rfl⟩
+    fun m => Subgroup.mem_sup_right ⟨m, rfl⟩
   fin_cases y
   · exact ⟨1, one_mem _, rfl⟩
   · exact ⟨vTwoF 1, h2 1, by decide +kernel⟩
@@ -41,7 +43,7 @@ theorem a7o_isPretransitive :
 theorem a7o_isThreeCycle : ((vOneF 1 * vTwoF 1) ^ 2).IsThreeCycle := by
   have h3 : ((vOneF 1 * vTwoF 1) ^ 2) ^ 3 = 1 := by decide +kernel
   have h1 : (vOneF 1 * vTwoF 1) ^ 2 ≠ 1 := by decide +kernel
-  have hs : ((vOneF 1 * vTwoF 1) ^ 2).support.card = 3 := by decide +kernel
+  have hs : ((vOneF 1 * vTwoF 1) ^ 2).supportFinset.card = 3 := by decide +kernel
   change Perm.cycleType _ = {3}
   rw [cycleType_of_pow_three h3 h1, hs]
   rfl
@@ -55,19 +57,13 @@ theorem a7o_alternatingGroup_le_sup : alternatingGroup (Fin 7) ≤ vOne ⊔ vTwo
   have h2 : vTwoF 1 ∈ vTwo := ⟨1, rfl⟩
   exact Perm.alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem
     (MulAction.IsPreprimitive.of_prime_card h7) a7o_isThreeCycle
-    (pow_mem (mul_mem (mem_sup_left h1) (mem_sup_right h2)) 2)
+    (pow_mem (mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)) 2)
 
 theorem a7o_eq_two_or_four {n : ℕ} (h : n ∣ 4) (h1 : n ≠ 1) : n = 2 ∨ n = 4 := by
   have h4 : n ≤ 4 := Nat.le_of_dvd (by norm_num) h
   interval_cases n <;> omega
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem a7o_map_eq_one_iff {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
-    (hF : A7Frame D H V ι) (h : ↥H) : ι h = 1 ↔ (h : G) ∈ a7K H := by
-  rw [← MonoidHom.mem_ker, hF.ker_eq, a7K]
-  exact (mem_map_iff_mem H.subtype_injective).symm
 
 theorem a7o_le_pCoreOf {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)} (hF : A7Frame D H V ι)
     {T : Subgroup G} (hTK : T ≤ a7K H) (hT : IsPGroup 2 T) : T ≤ pCoreOf 2 H := by
@@ -85,10 +81,10 @@ theorem a7o_card_eq {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)} (hF : A7F
       (inf_le_inf_left X hF.sylow.le)
   have hker : X.subgroupOf H ⊓ ι.ker = (X ⊓ pCoreOf 2 H).subgroupOf H := by
     ext h
-    rw [mem_inf, mem_subgroupOf, MonoidHom.mem_ker, a7o_map_eq_one_iff hF, mem_subgroupOf,
+    rw [mem_inf, mem_subgroupOf, MonoidHom.mem_ker, a7r_map_eq_one_iff hF, mem_subgroupOf,
       ← hXK, mem_inf]
   rw [← Nat.card_congr (subgroupOfEquivOfLe hXH).toEquiv,
-    card_eq_card_map_mul_card_inf_ker ι (X.subgroupOf H), hker,
+    GH74.GLS.Stage2.Signalizer.Odd87.card_eq_card_map_mul ι (X.subgroupOf H), hker,
     Nat.card_congr (subgroupOfEquivOfLe (inf_le_left.trans hXH)).toEquiv]
 
 omit [Finite G] in
@@ -186,7 +182,7 @@ theorem A7Frame.exists_offender {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7
     exact hAS (inf_eq_left.mp (eq_of_le_of_card_ge inf_le_left hcard.le))
   rcases a7o_eq_two_or_four hdvd hne with h2 | h4
   · exfalso
-    obtain ⟨a, haA, haS⟩ := IsConcreteLE.not_le_iff_exists.mp hAS
+    obtain ⟨a, haA, haS⟩ := not_le_iff_exists_mem_notMem.mp hAS
     have hRV : R ≤ V := hRW.trans (((a7o_W_le H).trans inf_le_left).trans hF.S_le)
     have hb := a7o_card_le (k := 2) hRW hRV hA (by rw [hcard, h2])
     have hC : Nat.card (R ⊓ centralizer (A : Set G) : Subgroup G) ≤
@@ -211,9 +207,9 @@ theorem a7o_le_of_map {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)} (hF : A
   obtain ⟨l, hlL, hl⟩ := mem_map.mp hjA
   have hK : j * (l : G)⁻¹ ∈ a7K H := by
     have h1 : ι (⟨j, hjH⟩ * l⁻¹) = 1 := by rw [map_mul, map_inv, hl, mul_inv_cancel]
-    exact (a7o_map_eq_one_iff hF _).mp h1
+    exact (a7r_map_eq_one_iff hF _).mp h1
   have hJS' : j * (l : G)⁻¹ ∈ ((J ⊔ pCoreOf 2 H : Subgroup G) : Set G) :=
-    mul_mem (mem_sup_left hj) (inv_mem (hLJ (mem_subgroupOf.mp hlL)))
+    mul_mem (Subgroup.mem_sup_left hj) (inv_mem (hLJ (mem_subgroupOf.mp hlL)))
   rw [hJS] at hJS'
   obtain ⟨j', hj', s, hs, hjs⟩ := hJS'
   have hj'K : j' ∈ a7K H := by
@@ -277,14 +273,14 @@ theorem A7Frame.card_a7W_le {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
     rw [a7o_card_eq hF (hA.1.trans hF.V_le) (hF.V_two.to_le hA.1), hAι, card_vOne]
   obtain ⟨y, hyJ, hy⟩ := mem_map.mp (hJι.ge (Perm.mem_alternatingGroup.mpr rFour_spec.1))
   have hxS : (pCoreOf 2 H).map (MulAut.conj (y : G)).toMonoidHom = pCoreOf 2 H :=
-    map_conj_eq_of_mem_normalizer (hF.H_norm.ge y.2)
+    map_conj_eq_of_mem_normalizer' (hF.H_norm.ge y.2)
   have hxJ : (J ⊔ pCoreOf 2 H).map (MulAut.conj (y : G)).toMonoidHom = J ⊔ pCoreOf 2 H := by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (le_normalizer (mem_subgroupOf.mp hyJ)),
+    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' (le_normalizer (mem_subgroupOf.mp hyJ)),
       hxS]
   have hcardA' : Nat.card (A.map (MulAut.conj (y : G)).toMonoidHom) =
       4 * Nat.card (A.map (MulAut.conj (y : G)).toMonoidHom ⊓ pCoreOf 2 H : Subgroup G) := by
-    rw [← hxS, ← map_inf _ _ _ (MulAut.conj (y : G)).injective, card_map_mulEquiv,
-      card_map_mulEquiv, hcardA]
+    rw [← hxS, ← map_inf _ _ _ (MulAut.conj (y : G)).injective, QuasithinUnique.card_map_equiv,
+      QuasithinUnique.card_map_equiv, hcardA]
   have h1 := a7o_card_le (H := H) le_rfl (hWS.trans hF.S_le) hA hcardA.le
   have h2 := a7o_card_le (H := H) le_rfl (hWS.trans (hxS.ge.trans (map_mono hF.S_le)))
     ((isMaxElemAbelian_map_mulEquiv _).mpr hA) hcardA'.le

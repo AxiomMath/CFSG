@@ -39,7 +39,7 @@ theorem hyp51_allV₃ (hB : TwinDiscBaseV₃ n) (h4 : Thm4RTwinBelow 3 n)
     (hnc : ¬ Disconnected.DConnected (CoreAssembly.conjClass (tightCore R))) :
     ∀ B ∈ TwinFrame.frameSet (CoreAssembly.conjClass (tightCore R)), Hyp51 B := by
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+    TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
   obtain ⟨S₀, h₀⟩ := TwinEdge.twinCoreHyp_core h
   have hid := TwinEdge.tightCore_idem R
   have key : ∀ B ∈ TwinFrame.frameSet (CoreAssembly.conjClass (tightCore (tightCore R))),

@@ -26,7 +26,7 @@ private theorem f112U3_K1_map_normal_in_parabolic {G : Type} [Group G]
     (L1 ⊔ bigB L1 L2 S) ≤
       Subgroup.normalizer (((f112K1 L1 L2 S).map (L1 ⊔ bigB L1 L2 S).subtype :
         Subgroup G) : Set G) :=
-  CFSG.ABGLocalTools.le_normalizer_map_subtype (L1 ⊔ bigB L1 L2 S) (f112K1 L1 L2 S)
+  le_normalizer_map_subtype' (L1 ⊔ bigB L1 L2 S) (f112K1 L1 L2 S)
 
 private theorem f112U3_K1_map_le_normalizer_left
     {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) :
@@ -150,7 +150,7 @@ private theorem f112U3_conj_L1_mem_bigB {G : Type} [Group G]
       group
     have hcent' : ((⟨g, hg⟩ * l * ⟨g, hg⟩⁻¹ * l⁻¹ : ↥L1) : oTwoQuot ↥L1) = 1 := by
       simpa only [QuotientGroup.mk'_apply] using hcent
-    exact (F1.mem_pCore_iff_coe (⟨g, hg⟩ * l * ⟨g, hg⟩⁻¹ * l⁻¹)).mp
+    exact (A38c8.mem_pCore_iff_coe' (⟨g, hg⟩ * l * ⟨g, hg⟩⁻¹ * l⁻¹)).mp
       ((QuotientGroup.eq_one_iff _).mp hcent')
   have h := (bigB L1 L2 S).mul_mem (f112U3_pCoreOf_le_bigB hF hcomm) hlB
   simpa [mul_assoc] using h

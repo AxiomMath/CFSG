@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.FullCoreReduction
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.SignalizerCore
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionCentre
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -44,7 +46,7 @@ theorem ExtremalObstruction.normalizer_le_of_signalizers_le (hS : Setting G) (hD
   have hD₂M : D ⊔ centralizer (D : Set G) ≤ M := sup_le (hDP.trans hPM) hCD
   have hND₂ : normalizer (D : Set G) ≤
       normalizer ((D ⊔ centralizer (D : Set G) : Subgroup G) : Set G) :=
-    (le_inf le_rfl (normalizer_le_normalizer_centralizer D)).trans
+    (le_inf le_rfl (normalizer_le_normalizer_CE D)).trans
       (inf_normalizer_le_normalizer_sup _ _)
   have hPsyl : CFSG.ABGLocalTools.IsSylowOf p (P : Subgroup G) (normalizer (D : Set G)) :=
     ⟨P.subtype hPD, by rw [Sylow.coe_subtype, map_subgroupOf_eq_of_le hPD]⟩
@@ -52,7 +54,7 @@ theorem ExtremalObstruction.normalizer_le_of_signalizers_le (hS : Setting G) (hD
     (sup_le le_normalizer (centralizer_le_normalizer _)) hND₂
   have hPD₁ : (P : Subgroup G) ≤ normalizer (((P : Subgroup G) ⊓ (D ⊔ centralizer (D : Set G)) :
       Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf (P : Subgroup G) (P : Subgroup G) _ le_normalizer
+    SignalizerFunctor.Helpers.normalizer_inf_of_le (P : Subgroup G) (P : Subgroup G) _ le_normalizer
       (hPD.trans hND₂)
   have hND₁ := rankTwo_full_sylow_normalizer_signalizer_branch p hprime (sigmaA_odd p hp) P M
     ((P : Subgroup G) ⊓ (D ⊔ centralizer (D : Set G))) hM.1 (inf_le_left.trans hPM) hPD₁ hPM

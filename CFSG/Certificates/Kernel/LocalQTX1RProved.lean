@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTX1HProved
+import CFSG.Init.Core
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 
 public section
 
@@ -12,7 +14,7 @@ open CFSG.KC.LQT.FS CFSG.KC.LQT.XH
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf CFSG.KC.LQT.RF.Pf CFSG.KC.LQT.BS.Pf
 open CFSG.KC.LQT.XH.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Setup.X1
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem nodes_eqn {n w : Nat} (prog : List (Nat × Nat)) (TF : Nat → Nat) (K m : Nat)
     (hKm : Nat.ble (Nat.add (lenA prog) 2) (Nat.mul K m) = true)
@@ -34,10 +36,10 @@ theorem nodes_eqn {n w : Nat} (prog : List (Nat × Nat)) (TF : Nat → Nat) (K m
   rw [Nat.div_add_mod'] at this
   dsimp only at this
   have h2 : CFSG.KC.Ord.andB (Nat.ble 2 (2 + q)) (Nat.blt (2 + q) (Nat.add (lenA prog) 2)) = true := by
-    rw [andB_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
     constructor <;> omega
-  have := impB_true this h2
-  rw [P.beq_iff, nthP_eq, show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
+  have := PH.impB_true this h2
+  rw [beq_eq_true, PPC.nthP_eq, show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
   exact this
 
 theorem nodes_rep {n w : Nat} (prog : List (Nat × Nat)) (TF : Nat → Nat) (K m : Nat)
@@ -57,7 +59,7 @@ theorem nodes_rep {n w : Nat} (prog : List (Nat × Nat)) (TF : Nat → Nat) (K m
       · exact h0
       · exact h1
       · simp at hj
-    · exact slpOKK_spec' prog 2 hso
+    · exact PP.slpOKK_spec prog 2 hso
     · exact nodes_eqn prog TF K m hKm hnd
 
 theorem nodes_hb {n w : Nat} (prog : List (Nat × Nat)) (TF : Nat → Nat)
@@ -127,7 +129,7 @@ theorem conj_gen {L : List Nat} (hvL : ∀ q ∈ L, VC n w q) {a b : Nat}
 theorem normOK_gen {L : List Nat} (hvL : ∀ q ∈ L, VC n w q) {a b : Nat}
     (ha : ∀ i < n, imgW w a i < n) (hb : ∀ i < n, imgW w b i < n) :
     normOK (L.map (tabC n w)) (tabC n w a) (tabC n w b) = normK n w L a b := by
-  rw [normOK, normK, andB_eq, conj_gen hvL ha hb, conj_gen hvL hb ha]
+  rw [normOK, normK, Misc.E6Std.andB_eq', conj_gen hvL ha hb, conj_gen hvL hb ha]
 
 theorem notNormOK_gen {L : List Nat} (hvL : ∀ q ∈ L, VC n w q) {a b : Nat}
     (ha : ∀ i < n, imgW w a i < n) (hb : ∀ i < n, imgW w b i < n) :

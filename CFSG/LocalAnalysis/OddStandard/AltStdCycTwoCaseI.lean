@@ -73,20 +73,6 @@ private theorem conj_mem_oddCoreOf_of_mem {H : Subgroup G} {g o : G} (hg : g ∈
   exact mem_oddCoreOf_iff.2 ⟨mul_mem (mul_mem hg hoH) (inv_mem hg),
     (inferInstance : (CFSG.oddCore ↥H).Normal).conj_mem _ hoO ⟨g, hg⟩⟩
 
-omit [Finite G] in
-private theorem mem_centralizer_conj_iff {c y d : G} :
-    d ∈ centralizer ({c * y * c⁻¹} : Set G) ↔ c⁻¹ * d * c ∈ centralizer ({y} : Set G) := by
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc c⁻¹ * d * c * y = c⁻¹ * (d * (c * y * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * y * c⁻¹) * d) * c := by rw [h]
-      _ = y * (c⁻¹ * d * c) := by group
-  · intro h
-    calc d * (c * y * c⁻¹) = c * ((c⁻¹ * d * c) * y) * c⁻¹ := by group
-      _ = c * (y * (c⁻¹ * d * c)) * c⁻¹ := by rw [h]
-      _ = c * y * c⁻¹ * d := by group
-
 theorem weakClaim_conj {x z c w a : G} (hw : c * x * c⁻¹ = w) (ha : c * z * c⁻¹ = a)
     (hWC : ∀ d ∈ centralizer ({x} : Set G), ∃ o ∈ oddCoreOf (centralizer ({x} : Set G)),
       o * d ∈ centralizer ({z} : Set G)) :
@@ -101,21 +87,21 @@ theorem weakClaim_conj {x z c w a : G} (hw : c * x * c⁻¹ = w) (ha : c * z * c
   refine ⟨?_, fun o ho => ?_, fun g hg o ho => ?_, fun d hd => ?_⟩
   · rw [conjSub, Subgroup.card_map_of_injective (MulAut.conj c).injective, oddCoreOf,
       Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-    exact ComponentClassification.SmallLocal.odd_card_oddCore
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
   · rw [mem_conjSub_iff] at ho
-    exact mem_centralizer_conj_iff.2 (mem_oddCoreOf_iff.1 ho).1
+    exact EvenSporadicStandard.HNRecog.HaradaModel.mem_centralizer_conj_singleton_iff.2 (mem_oddCoreOf_iff.1 ho).1
   · rw [mem_conjSub_iff] at ho ⊢
-    have h1 := conj_mem_oddCoreOf_of_mem (mem_centralizer_conj_iff.1 hg) ho
+    have h1 := conj_mem_oddCoreOf_of_mem (EvenSporadicStandard.HNRecog.HaradaModel.mem_centralizer_conj_singleton_iff.1 hg) ho
     have h2 : c⁻¹ * (g * o * g⁻¹) * c = c⁻¹ * g * c * (c⁻¹ * o * c) * (c⁻¹ * g * c)⁻¹ := by
       group
     rw [h2]
     exact h1
-  · obtain ⟨o, ho, hod⟩ := hWC _ (mem_centralizer_conj_iff.1 hd)
+  · obtain ⟨o, ho, hod⟩ := hWC _ (EvenSporadicStandard.HNRecog.HaradaModel.mem_centralizer_conj_singleton_iff.1 hd)
     refine ⟨c * o * c⁻¹, mem_conjSub_iff.2 ?_, ?_⟩
     · have h1 : c⁻¹ * (c * o * c⁻¹) * c = o := by group
       rw [h1]
       exact ho
-    · rw [mem_centralizer_conj_iff]
+    · rw [EvenSporadicStandard.HNRecog.HaradaModel.mem_centralizer_conj_singleton_iff]
       have h1 : c⁻¹ * (c * o * c⁻¹ * d) * c = o * (c⁻¹ * d * c) := by group
       rw [h1]
       exact hod
@@ -215,7 +201,7 @@ theorem false_of_caseI_of_weakClaim (T : Shape G L Q n z u) (θ : L ≃* alterna
     intro b hb hzb hbz hsw
     obtain ⟨g, hg⟩ := isConj_iff.1 hzb
     exact near_partner_false T θ hk hkn hI hb hg hbz
-      ⟨by rw [card_fixFin_of_isSwap hsw]; omega, by rw [card_fixFin_of_isSwap hsw]; omega⟩
+      ⟨by rw [card_fixFin_of_isSwap' hsw]; omega, by rw [card_fixFin_of_isSwap' hsw]; omega⟩
   obtain ⟨g, hne, hcomm, -, -⟩ := exists_zstar_partner T.std T.cyc
   set c : G := g⁻¹ with hc
   set a : G := c * z * c⁻¹ with ha
@@ -403,7 +389,7 @@ theorem false_of_caseI_of_weakClaim (T : Shape G L Q n z u) (θ : L ≃* alterna
       rw [mem_centralizer_singleton_iff]
       calc a * (a * ea) = a * (ea * a) := by rw [haea]
         _ = a * ea * a := by group
-    have hfixpq : (fixFin (swap p q)).card = n - 2 := card_fixFin_of_isSwap ⟨p, q, hpq, rfl⟩
+    have hfixpq : (fixFin (swap p q)).card = n - 2 := card_fixFin_of_isSwap' ⟨p, q, hpq, rfl⟩
     have hcase2 := perm_cases_of_forall_comm (e' := swap p q) (s := s) (swap_mul_self p q)
       fun π₀ hπ₀ => (permOf_commutator_fix T θ hyC hy2 hy1 haC hay hY2odd hY2le hY2n hY2WC
         (π₀ := π₀) (by rw [hpy]; exact hπ₀)).2 (by rw [hpy, hfixpq]; omega)

@@ -5,11 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Claim1A4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Claim1Assembly
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A8Table
 import Mathlib.Tactic.Group
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
 public import CFSG.LocalAnalysis.ComponentClassification.InvolutionGeneratedSubgroup
@@ -21,6 +18,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdComp
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -110,7 +111,7 @@ theorem A3A3K.false_of_A8_core
     omega
   have hNloc : IsTwoLocal (normalizer (V : Set G)) := ⟨V, hV1, hΛ.isPGroup_U, rfl⟩
   have hAN : conjR K s ≤ normalizer (V : Set G) := by
-    apply C5.le_normalizer_of_commute
+    apply shift_le_normalizer_of_comm
     intro a ha v hv
     exact (hAΛ a ha v (hΛ.le hv)).symm
   have hrank' : ∀ E : Subgroup G, E ≤ normalizer (V : Set G) → IsElemAbelian 3 E →

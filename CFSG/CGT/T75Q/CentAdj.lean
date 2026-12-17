@@ -15,7 +15,6 @@ public import CFSG.CGT.Timmesfeld75.Sec4CaseITheoremX
 public import CFSG.CGT.Timmesfeld75.Sec4Three
 public import CFSG.CGT.Timmesfeld75.Sec68Stmt
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 
 public section
 
@@ -92,7 +91,7 @@ theorem centralizes_of_adj [Finite G] (hS : Sec3 T T₂) {f : ℕ} (hf : 2 ≤ f
     rw [hidx] at hdvd
     exact Odd.of_dvd_nat (odd_index_of_pair hX) hdvd
   obtain ⟨a, haM, hafix⟩ := exists_fixed_of_odd_index (X := T ⊔ T₂) (A := cfgM T T₂)
-    (fun a ha => elemAbelian_mul_self hS.cfg.isElemAbelian_cfgM ha)
+    (fun a ha => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.isElemAbelian_cfgM ha)
     (fun a ha b hb => elemAbelian_mul_comm hS.cfg.isElemAbelian_cfgM ha hb)
     (fun x hx a ha => hS.cfg.conj_mem_cfgM hx ha) hu hS' hodd
   obtain ⟨k, hkX, hkN, hkodd, hk1⟩ := exists_odd_normalizer hS hf hX

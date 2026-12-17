@@ -33,12 +33,6 @@ theorem uSL_mul_vSL_pow_three (h2 : (2 : F) = 0) : (uSL 1 * vSL 1 : SL2 F) ^ 3 =
     first | linear_combination 2 * h2 | linear_combination 4 * h2 | linear_combination h2 |
       linear_combination 3 * h2 | linear_combination 5 * h2 | linear_combination 6 * h2
 
-theorem entry_mul (A B : SL2 F) (i j : Fin 2) :
-    ((A * B : SL2 F) : Matrix (Fin 2) (Fin 2) F) i j =
-      (A : Matrix (Fin 2) (Fin 2) F) i 0 * (B : Matrix (Fin 2) (Fin 2) F) 0 j +
-        (A : Matrix (Fin 2) (Fin 2) F) i 1 * (B : Matrix (Fin 2) (Fin 2) F) 1 j := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem det_entries (A : SL2 F) :
     (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 1 1 -
       (A : Matrix (Fin 2) (Fin 2) F) 0 1 * (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
@@ -153,7 +147,7 @@ theorem canonicalRep_inv_mul_pinnedX_mul
     (canonicalRep (coxeterSystem TwistTag.E6.tag) E w)⁻¹ * pinnedX TwistTag.E6.tag E β c *
         canonicalRep (coxeterSystem TwistTag.E6.tag) E w =
       pinnedX TwistTag.E6.tag E (w⁻¹ • β) c := by
-  have h := canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (IsRoot.smul hβ w⁻¹) c
+  have h := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (IsRoot.smul hβ w⁻¹) c
   rw [smul_inv_smul] at h
   rw [← h]
   group
@@ -174,9 +168,9 @@ theorem thetaSL2_WSL_conj
     rw [← wordElt_eq_canonicalRep h2]
     simp [wordElt]
   have h1 := canonicalRep_inv_mul_pinnedX_mul h2 w hβ c
-  have h2' := canonicalRep_mul_pinnedX_mul_inv_of_two h2
+  have h2' := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2
     ((coxeterSystem TwistTag.E6.tag).wordProd [e6Idx 0]) (IsRoot.smul hβ w⁻¹) c
-  have h3 := canonicalRep_mul_pinnedX_mul_inv_of_two h2 w
+  have h3 := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w
     (IsRoot.smul (IsRoot.smul hβ w⁻¹) ((coxeterSystem TwistTag.E6.tag).wordProd [e6Idx 0])) c
   rw [thetaSL2_WSL, hn, hm]
   calc canonicalRep (coxeterSystem TwistTag.E6.tag) E w *
@@ -196,8 +190,8 @@ theorem thetaSL2_WSL_conj
               ((coxeterSystem TwistTag.E6.tag).wordProd [e6Idx 0]))⁻¹) *
           (canonicalRep (coxeterSystem TwistTag.E6.tag) E w)⁻¹ := by group
     _ = _ := by
-      rw [h1, h2', h3, wordProd_smul, wordProd_smul, ← CoxeterSystem.wordProd_reverse,
-        wordProd_smul]
+      rw [h1, h2', h3, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', ← CoxeterSystem.wordProd_reverse,
+        HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
       rfl
 
 theorem thetaRefl_radList : ∀ β ∈ E6GraphRadical.radList,

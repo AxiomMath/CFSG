@@ -1,27 +1,13 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.HardMathSupport.Lang.Proving
 
 open Matrix
-
-theorem transvection_pow_eq_smul {F : Type*} [Field F] {i j : Fin 2} (hij : i ≠ j) (b : F)
-    (n : ℕ) :
-    (SpecialLinearGroup.transvection hij b) ^ n = SpecialLinearGroup.transvection hij ((n : F) * b) := by
-  induction n with
-  | zero =>
-    have h0 : SpecialLinearGroup.transvection hij (0 : F) = 1 := by
-      apply Subtype.ext
-      simp
-    simp [h0]
-  | succ n ih =>
-    rw [pow_succ, ih, ← SpecialLinearGroup.transvection_add]
-    congr 1
-    push_cast
-    ring
 
 theorem closure_pow_char_eq_one_eq_top {k : Type*} [Field k] [Finite k] {p : ℕ} [Fact p.Prime]
     [CharP k p] :

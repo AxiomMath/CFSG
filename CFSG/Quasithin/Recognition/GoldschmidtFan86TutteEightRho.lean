@@ -1,19 +1,15 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCoreRho
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
 namespace CFSG.Quasithin.Fan86.Tutte
 
 variable {H : Type*} [Group H] {s : ℕ} {r l ξ : H} {Hs : ℕ → Subgroup H}
-
-theorem eq_ofAdd_one_of_ne_one (a : Multiplicative (ZMod 2)) (ha : a ≠ 1) :
-    a = Multiplicative.ofAdd 1 := by
-  have h2 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-  rcases h2 (Multiplicative.toAdd a) with h0 | h1
-  · exact absurd (by simpa using congrArg Multiplicative.ofAdd h0) ha
-  · simpa using congrArg Multiplicative.ofAdd h1
 
 section Case8
 

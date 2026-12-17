@@ -102,7 +102,7 @@ theorem semilinear_of_mem_M {g₁ : G} (hg₁V : conjSubgroup g₁ V ≠ V)
     apply hg₁V
     have h1 : conjSubgroup m (conjSubgroup m⁻¹ (conjSubgroup g₁ V)) = conjSubgroup g₁ V := by
       rw [← conjSubgroup_mul, mul_inv_cancel, conjSubgroup_one]
-    have h2 : conjSubgroup m V = V := conjSubgroup_eq_self_iff.mpr hmV'
+    have h2 : conjSubgroup m V = V := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hmV'
     rw [← h1, h, h2]
   obtain ⟨c, σ, hc, hcσ⟩ := gammaCompat_of_opposite' H ⟨g₁, rfl⟩ hg₁V hg₁Q hU₂g hU₂V hU₂Q hVn D₁
     (D₁.conjData hmV hmQ)

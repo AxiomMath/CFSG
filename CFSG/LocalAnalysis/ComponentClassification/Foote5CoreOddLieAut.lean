@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreLieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLBalance
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,10 +41,10 @@ theorem core_commutator_le_of_outerCore (hLB : FooteLBalanceInput) {a : K}
   have hOK := Walter.map_pPrimeCore_le_of_isSubnormal hsub
   obtain ⟨hWN, hcent⟩ := hLB K a ha Y hY
   set W := oddCoreOfCentralizer a
-  have hWW := commutator_self_le W
+  have hWW := sd_commutator_self_le W
   by_cases hswap : conjugate Y a ≠ Y
   · exact ((commutator_mono hWW le_rfl).trans (hcent (Or.inl hswap))).trans hOK
-  have haN := mem_normalizer_of_conjugate_eq (not_not.mp hswap)
+  have haN := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (not_not.mp hswap)
   set N := normalizer (Y : Set K)
   set ψ := Y.normalizerMonoidHom
   set α := ψ ⟨a, haN⟩ with hαdef
@@ -54,7 +56,7 @@ theorem core_commutator_le_of_outerCore (hLB : FooteLBalanceInput) {a : K}
   ·
     refine ((commutator_mono hWW le_rfl).trans (hcent (Or.inr fun x hx => ?_))).trans hOK
     have hc := commutator_mem_oddCore_of_zStarAut_eq_one hY haN hα1 hx
-    have hc' := Walter.conj_mem_map_of_characteristic (D := pPrimeCore 2 ↥Y)
+    have hc' := conj_mem_map_of_characteristic' (D := pPrimeCore 2 ↥Y)
       (le_normalizer (inv_mem hx)) hc
     rw [show x⁻¹ * ⁅a, x⁆ * x⁻¹⁻¹ = x⁻¹ * a⁻¹ * x * a by
       rw [commutatorElement_def, hainv]; group] at hc'

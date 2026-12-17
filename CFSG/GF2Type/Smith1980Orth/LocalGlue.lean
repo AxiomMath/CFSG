@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S14SMELocal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +37,7 @@ theorem sq_eq_one_of_mem_commutator' (S : Setting G) (h34a : OE34a S) {x : G}
     (hg : g ∈ (⁅zpowers x, S.QG⁆ : Subgroup G)) : g ^ 2 = 1 := by
   have hx2 : x ^ 2 = 1 := by
     rw [_root_.sq]
-    exact SmithQ.mul_self_eq_one_of_isConj S hx
+    exact Setting.mul_self_of_isConj S hx
   have hfix : S.fixQt x = S.clSub (S.QG ⊓ centralizer ({x} : Set G)) := by
     by_contra hne
     obtain ⟨y, -, hy⟩ := S.lemma_3_2_1 hxM hne
@@ -69,9 +70,9 @@ theorem local_of_mem_QG' (S : Setting G) (h34a : OE34a S) (h24 : OE24 S) {x y : 
     rw [he]
     exact sq_eq_one_of_mem_commutator' S h34a hx hxM hxQ (SME.commutator_mem S x hyQ)
   refine ⟨SME.orderOf_mem_of_sq_sq hsq, fun h4 => ?_⟩
-  have hne := SME.sq_ne_one_of_orderOf_eq_four h4
+  have hne := sq_ne_one_of_orderOf_eq_four h4
   obtain ⟨h, rfl⟩ := isConj_iff.mp hy
-  have hy' := (SME.mem_Qa_iff S h _).mp (h24 x h hx hxM hxQ hyQ)
+  have hy' := (Quasithin.H13.AS91.mem_Qa_iff_conj S h _).mp (h24 x h hx hxM hxQ hyQ)
   obtain ⟨y', hy'd⟩ : ∃ y', y' = x * (h * S.z * h⁻¹) * x⁻¹ := ⟨_, rfl⟩
   rw [← hy'd] at hy'
   have hy'c : IsConj S.z y' := hy.trans (isConj_iff.mpr ⟨x, hy'd.symm⟩)
@@ -81,7 +82,7 @@ theorem local_of_mem_QG' (S : Setting G) (h34a : OE34a S) (h24 : OE24 S) {x y : 
     intro heq
     apply hne
     rw [he', heq]
-    exact SmithQ.mul_self_eq_one_of_isConj S hy
+    exact Setting.mul_self_of_isConj S hy
   have hback : y' = h * (h⁻¹ * y' * h) * h⁻¹ := by group
   have hy''1 : h⁻¹ * y' * h ≠ 1 := by
     intro h1
@@ -147,7 +148,7 @@ theorem local_of_sq_mem' (S : Setting G) (h34a : OE34a S) (h34b : OE34b S) (h25 
     exact sq_eq_one_of_mem_commutator' S h34a hx hxM hxQ (SME.commutator_mem S x hq)
   refine ⟨SME.orderOf_mem_of_sq_sq hsq, fun h4 => ?_⟩
   obtain ⟨c, hc, hcQ, hcl'⟩ := (h25 x y hx hy hxM hyM hxQ hyQ h1).1 h2 _ hcl
-  exact SME.isConj_of_cl_eq S hc hcQ h2 (SME.sq_ne_one_of_orderOf_eq_four h4) hcl'
+  exact SME.isConj_of_cl_eq S hc hcQ h2 (sq_ne_one_of_orderOf_eq_four h4) hcl'
 
 theorem local_of_cube_mem' (S : Setting G) (h34a : OE34a S) (h34b : OE34b S) (h25 : OE25 S)
     {x y : G} (hx : IsConj S.z x) (hy : IsConj S.z y) (hxM : x ∈ S.M) (hyM : y ∈ S.M)
@@ -156,7 +157,7 @@ theorem local_of_cube_mem' (S : Setting G) (h34a : OE34a S) (h34b : OE34b S) (h2
       (orderOf (x * y) = 4 → IsConj S.z ((x * y) ^ 2)) := by
   have hxi := SME.inv_eq_of_isConj S hx
   have hyi := SME.inv_eq_of_isConj S hy
-  have hxx := SmithQ.mul_self_eq_one_of_isConj S hx
+  have hxx := Setting.mul_self_of_isConj S hx
   have hc1 : IsConj S.z (x * (x * y) ^ 3) := by
     have h : (y * x) * y * (y * x)⁻¹ = x * (x * y) ^ 3 := by
       rw [mul_inv_rev, hxi, hyi, pow_succ, pow_succ, pow_one]
@@ -246,7 +247,7 @@ theorem oe34b_of (S : Setting G) (h34a : OE34a S) : OE34b S := by
       _ = h * s := by group
   have hx2 : x ^ 2 = 1 := by
     rw [sq]
-    exact SmithQ.mul_self_eq_one_of_isConj S hx
+    exact Setting.mul_self_of_isConj S hx
   rw [S.centralizer_inf_QG_eq_clPre inf_le_left, ← hfx, ← S.commQt_eq_orthogonal hxM hx2] at hhC
   obtain ⟨y, hy, hyh⟩ := (S.mem_commQt_iff' hxM).mp hhC.2
   rcases (S.cl_eq_cl_iff (S.commutator_mem_QG' hxM hy) hhQ).mp hyh with h1 | h1

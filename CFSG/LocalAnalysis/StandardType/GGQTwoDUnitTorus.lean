@@ -171,13 +171,6 @@ private theorem qtwoDB14_dSign_single_self {m : ℕ} (a b : Fin m) :
     dSign_apply, ite_eq_left (Or.inl rfl), neg_one_smul,
     show dBasis m a = (Pi.single a 1 : DVec m) by rw [dBasis, Pi.basisFun_apply]]
 
-private theorem qtwoDB14_dSign_single_of_ne {m : ℕ} {a b k : Fin m} (hka : k ≠ a)
-    (hkb : k ≠ b) :
-    dSign m a b (Pi.single k 1) = Pi.single k 1 := by
-  rw [show (Pi.single k 1 : DVec m) = dBasis m k by rw [dBasis, Pi.basisFun_apply],
-    dSign_apply, ite_eq_right (fun h => h.elim hka hkb), one_smul,
-    show dBasis m k = (Pi.single k 1 : DVec m) by rw [dBasis, Pi.basisFun_apply]]
-
 private theorem qtwoDB14_sum_smul_single {F0 : Type} [Field F0] {m : ℕ} (v : Fin m → F0) :
     v = ∑ i, v i • (Pi.single i 1 : Fin m → F0) := by
   funext j
@@ -302,7 +295,7 @@ theorem ggQTwoDUnit_torus (hm : 5 ≤ m) (hbase : QTwoUnitBase p B Bs x L ψ ε)
       exact Subgroup.inv_mem _ hgin
     · simp only [ofMul_inv, map_neg]
       rw [hα, hcoord', map_sub, qtwoDB14_dSign_single_self,
-        qtwoDB14_dSign_single_of_ne hka hkb]
+        qtwoDB15_dSign_single hka hkb]
       abel
   let Gen : Set ↥Bs := {u | (∃ i j : Fin m, i ≠ c ∧ j ≠ c ∧ i ≠ j ∧ u = u1 i j) ∨
     (∃ k : Fin m, k ≠ c ∧ k ≠ a ∧ k ≠ b ∧ u = u2 k)}

@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.LocalQTLatCSound
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
 public import CFSG.Certificates.Kernel.LocalQTDcosSound
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,14 +34,6 @@ theorem recPair {α : Type} (R : α → α → Bool) : ∀ l : List α,
       (fun r rs ih => CFSG.KC.Ord.andB (allA rs (R r)) ih) l) = true ↔ _
     rw [P.andB_iff, allA_eq_true, recPair R l, List.pairwise_cons]
 
-theorem filtL_eq' (l : List ℕ) (f : ℕ → Bool) : filtL l f = l.filter f := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    change Bool.rec (motive := fun _ => List ℕ) (filtL l f) (x :: filtL l f) (f x) = _
-    rw [List.filter_cons, ih]
-    cases f x <;> rfl
-
 theorem count_filter {α β : Type} [DecidableEq α] [DecidableEq β] {f : α → β}
     (hf : Function.Injective f) {E : List β} (hnd : E.Nodup) {S : Finset α}
     (hS : ∀ x, x ∈ S ↔ f x ∈ E) (hE : ∀ b ∈ E, ∃ a, f a = b) (q : β → Bool) :
@@ -53,10 +49,6 @@ theorem count_filter {α β : Type} [DecidableEq α] [DecidableEq β] {f : α �
     · rintro ⟨a, ⟨ha, hq⟩, rfl⟩
       exact ⟨(hS a).1 ha, hq⟩
   rw [e, Finset.card_image_of_injective _ hf]
-
-theorem natCard_sub {α : Type} [Fintype α] (p : α → Prop) [DecidablePred p] :
-    Nat.card {x // p x} = (Finset.univ.filter p).card := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 theorem opt_rel {α β : Type} {R : α → β → Prop} {l₁ : List α} {l₂ : List β}
     (hlen : l₁.length = l₂.length)
@@ -89,7 +81,7 @@ theorem grpM_spec (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
     change CFSG.KC.Ord.andB (closedM n C (chainF C) (MG.map P.code)
         (bfsM n C (chainF C) (MG.map P.code) d))
       (Nat.beq (bfsM n C (chainF C) (MG.map P.code) d).size (chainF C)) = true at h
-    rw [P.andB_iff, P.beq_iff] at h
+    rw [P.andB_iff, beq_eq_true] at h
     obtain ⟨hc, hs⟩ := h
     have hb : (bfsM n C (chainF C) (MG.map P.code) d).ok = true := (P.andB_iff.1 hc).1
     have hR := repN hn hok hI MG d hb
@@ -103,7 +95,7 @@ theorem grpM_spec (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
       obtain ⟨E, -, hmem, -, -, -, hlt⟩ := hR
       have := hlt _ ((hmem _).1 hσ)
       rw [rnc_enc] at this
-      exact (inC_iff hn hC σ).1 (P.blt_iff.2 this)
+      exact (inC_iff hn hC σ).1 (blt_eq_true.2 this)
     refine ⟨fun σ => ⟨fun hσ => ?_, hin σ⟩, hcl, hsz⟩
     classical
     have hK := mem_closure_iff_H (rawIsEnc n) MG d hcl
@@ -160,7 +152,7 @@ theorem ok_mem (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
       exact ⟨σ * τ, (h1 _).2 (Subgroup.mul_mem _ ((h1 σ).1 hσ) (Subgroup.subset_closure hτ)),
         (P.code_mul hn σ τ).symm⟩
     · rintro _ ⟨σ, hσ, rfl⟩
-      exact P.blt_iff.1 ((inC_iff hn hC σ).2 hσ)
+      exact blt_eq_true.1 ((inC_iff hn hC σ).2 hσ)
 
 @[expose] noncomputable def memsGo (Ls : List (List ℕ)) (ms : List Mem) : Bool :=
   List.rec (motive := fun _ => List Mem → Bool)
@@ -186,7 +178,7 @@ theorem memsOK_iff {T : List (Perm (Fin n))} {lat : List (List (Perm (Fin n)))} 
 theorem membersX_eq (n : ℕ) (C : List Lvl) (F d : ℕ) (ms : List Mem) :
     membersX n C F d ms = ms.map fun m => (m, mkX n C F d m) := by
   unfold membersX
-  exact LK.recMap _ ms
+  exact listRec_map _ ms
 
 theorem members_rel (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
     (hI : chainInj n C = true) (c : LatCert (Perm (Fin n))) (ms : List Mem)
@@ -223,7 +215,7 @@ theorem zipX_sound (A : List ℕ) : ∀ (B : List ℕ) (ws : List (List ℕ)), z
   | _ :: _, [], _ => by simp
   | b :: B, w :: ws, h => by
     change CFSG.KC.Ord.andB (Nat.beq (CFSG.KC.LQT.W.evalWK n A w) b) (zipX n A B ws) = true at h
-    rw [P.andB_iff, P.beq_iff] at h
+    rw [P.andB_iff, beq_eq_true] at h
     intro p hp
     rw [List.zip_cons_cons, List.mem_cons] at hp
     rcases hp with rfl | hp
@@ -238,7 +230,7 @@ theorem eqX_sound (hn : n ≤ 32) {C : List Lvl} {S : SetX} {H : Std.HashSet (RN
   subst hA hB
   change CFSG.KC.Ord.andB _ (CFSG.KC.Ord.andB _ (zipX n (A.map P.code) (B.map P.code) ws)) =
     true at h
-  rw [P.andB_iff, P.andB_iff, P.allL_map, P.beq_iff, LK.lenA_eq, LK.lenA_eq, List.length_map] at h
+  rw [P.andB_iff, P.andB_iff, P.allL_map, beq_eq_true, BW.Pf.lenA_eq, BW.Pf.lenA_eq, List.length_map] at h
   obtain ⟨h1, h2, h3⟩ := h
   unfold eqCert
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq]
@@ -256,7 +248,7 @@ theorem eqX_sound (hn : n ≤ 32) {C : List Lvl} {S : SetX} {H : Std.HashSet (RN
 theorem recSizeX (F : ℕ) (l : List (Mem × SetX)) :
     List.rec (motive := fun _ => List ℕ) [] (fun p _ ih => List.cons (sizeX F p.2) ih) l =
       l.map fun p => sizeX F p.2 :=
-  LK.recMap _ l
+  listRec_map _ l
 
 theorem coverOK_of (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
     (hI : chainInj n C = true) (c : LatCert (Perm (Fin n)))
@@ -316,7 +308,7 @@ theorem coverOK_of (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
       (P.code ρ') = P.code (ρ⁻¹ * τ * ρ') := fun ρ τ ρ' => by
     rw [P.code_inv hn, P.code_mul hn, P.code_mul hn]
   unfold coverC at h
-  rw [P.andB_iff, P.andB_iff, allA_eq_true, P.beq_iff] at h
+  rw [P.andB_iff, P.andB_iff, allA_eq_true, beq_eq_true] at h
   obtain ⟨c1, c2, c3⟩ := h
   have hrM : ∀ r ∈ c.reps.map Prod.fst, r ∈ Ms := fun r hr => by
     obtain ⟨rr, hrr, rfl⟩ := List.mem_map.1 hr
@@ -346,7 +338,7 @@ theorem coverOK_of (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
         (Nat.div (Nat.mul ET.size ET.size) k)
         (Nat.beq (Nat.mod (Nat.mul ET.size ET.size) k) 0)) = (dcos Ts ρ).card := by
     intro ρ
-    rw [strictN_eq, LK.lenA_eq, filtL_eq', hel, List.filter_map, List.length_map,
+    rw [KS.Ord.strictN_eqO, BW.Pf.lenA_eq, PHSnd.filtL_eq_filter, hel, List.filter_map, List.length_map,
       count_filter RN.enc_inj hnd (fun σ => (hTiff σ).trans (hmem _)) hEl]
     have hk : (Ts.filter fun a => (fun t => memM n C (chainF C) ET
         (P.mul n (P.mul n (P.inv n (P.code ρ)) t) (P.code ρ))) (rnc (RN.enc a)) = true) =
@@ -451,7 +443,7 @@ theorem latC_sound (hn : n ≤ 32) (C : List Lvl) (hI : chainInj n C = true)
       exact eqX_sound hn hR.2.1 _ _ _ (by rw [List.map_append]; rfl) hR.1 this
   ·
     unfold joinsC at h4
-    rw [P.andB_iff, P.allN_iff, allA_eq_true, LK.lenA_eq] at h4
+    rw [P.andB_iff, P.allN_iff, allA_eq_true, BW.Pf.lenA_eq] at h4
     obtain ⟨j1, j2⟩ := h4
     unfold LatCert.joinsOK
     dsimp only
@@ -466,7 +458,7 @@ theorem latC_sound (hn : n ≤ 32) (C : List Lvl) (hI : chainInj n C = true)
       have j1b := j1a b hb
       rw [LK.anyA_iff] at j1b
       obtain ⟨j, hj, e⟩ := j1b
-      rw [P.andB_iff, P.beq_iff, P.beq_iff] at e
+      rw [P.andB_iff, beq_eq_true, beq_eq_true] at e
       rw [List.any_eq_true]
       exact ⟨j, hj, by simp [e.1, e.2]⟩
     · have := j2 j hj
@@ -486,7 +478,7 @@ theorem latC_sound (hn : n ≤ 32) (C : List Lvl) (hI : chainInj n C = true)
       exact eqX_sound hn rc.2.1 _ _ _ (by rw [ra.1, rb.1, List.map_append]; rfl) rc.1 this
   ·
     unfold sizesC at h5
-    rw [P.andB_iff, LK.eqL_iff, P.beq_iff, recSizeX] at h5
+    rw [P.andB_iff, LK.eqL_iff, beq_eq_true, recSizeX] at h5
     obtain ⟨e1, e2⟩ := h5
     unfold LatCert.sizesOK
     rw [Bool.and_eq_true, beq_iff_eq, beq_iff_eq]
@@ -506,7 +498,7 @@ theorem ctC_sound (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
     (h : ctC n C (chainF C) ct.depth (ct.hGens.map P.code) (ct.nGens.map P.code) ct.expo = true) :
     ct.check RN.enc = true := by
   unfold ctC at h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at h
   obtain ⟨c1, c2, c3, c4, c5, c6⟩ := h
   have okH := (P.andB_iff.1 c1).1
   have okN := (P.andB_iff.1 c2).1
@@ -523,7 +515,7 @@ theorem ctC_sound (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
     exact this.1 c2
   rw [P.allL_map] at c3
   rw [repM_allL hRH] at c4 c5
-  rw [P.beq_iff, repM_size hRN] at c6
+  rw [beq_eq_true, repM_size hRN] at c6
   unfold CTCert.check
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨⟨⟨clH, clN⟩, ?_⟩, ?_⟩, ?_⟩, c6⟩
@@ -584,7 +576,7 @@ theorem memberC_sound (hn : n ≤ 32) (C : List Lvl) (hI : chainInj n C = true) 
     simp only [LatCert.members, List.getElem_map]
   rw [hq] at hR
   have := (P.andB_iff.1 (hall _ (List.getElem_mem hjX))).2
-  rw [P.orB_iff, P.beq_iff, hR.2.2.1, LK.anyA_iff] at this
+  rw [P.orB_iff, beq_eq_true, hR.2.2.1, LK.anyA_iff] at this
   rw [Bool.or_eq_true, beq_iff_eq, List.any_eq_true]
   rcases this with e | ⟨ct', hct', e⟩
   · exact Or.inl e

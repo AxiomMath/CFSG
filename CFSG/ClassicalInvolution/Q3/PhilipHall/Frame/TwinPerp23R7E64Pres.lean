@@ -246,12 +246,8 @@ theorem closure_modelGen : Subgroup.closure (Set.range modelGen) = e64Sub := by
 section Model
 
 
-theorem rowsCheck_holds : rowsCheck () = true := Certificates.certificate550872.1
-
-theorem relModelCheck_holds : relModelCheck () = true := Certificates.certificate550872.2
-
 theorem relVal_eq_one {r : List (Fin 28 × Bool)} (hr : r ∈ e64MemberRels) : relVal r = 1 := by
-  have h := relModelCheck_holds
+  have h := CertificateChecks.Batch550872.relModelCheck_holds
   simp only [relModelCheck, List.all_eq_true, decide_eq_true_eq] at h
   exact h r hr
 
@@ -272,7 +268,7 @@ theorem lift_modelGen_rel {r : List (Fin 28 × Bool)} (hr : r ∈ e64MemberRels)
 
 theorem exists_conjRow {g k c : Nat} (hg : g < 28) (hk : k < 14) (hc : c < 2) :
     ∃ k' w, (g, k, c, k', w) ∈ conjRows ∧ k' < 14 ∧ ∀ l ∈ w, l < 2 := by
-  have h := rowsCheck_holds
+  have h := CertificateChecks.Batch550872.rowsCheck_holds
   simp only [rowsCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   have hrow := h.2 (28 * g + 2 * k + c) (by omega)
   split at hrow

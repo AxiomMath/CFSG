@@ -17,6 +17,9 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 public import CFSG.RankThree.PartTwo.Sec15.HypS
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -37,14 +40,6 @@ section Lift
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isPGroup_zpowers_three {M : Type*} [Group M] {d : M} (hd3 : d ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers d) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
-    (show orderOf d ∣ 3 ^ 1 by rw [pow_one]; exact orderOf_dvd_of_pow_eq_one hd3)
-  exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers, hi])
-
 theorem exists_inv_of_bar {L : Subgroup G} {d : G} (hdL : d ∈ L) (hd3 : d ^ 3 = 1)
     (h : ∃ tb : ↥L ⧸ aschbacherSolvableCore 3 ↥L,
       tb * QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨d, hdL⟩ * tb⁻¹ =
@@ -54,7 +49,7 @@ theorem exists_inv_of_bar {L : Subgroup G} {d : G} (hdL : d ∈ L) (hd3 : d ^ 3 
   set d' : ↥L := ⟨d, hdL⟩ with hd'
   have hd'3 : d' ^ 3 = 1 := Subtype.ext (by simpa using hd3)
   set S := Subgroup.zpowers d' with hS
-  have hS3 : IsPGroup 3 S := isPGroup_zpowers_three hd'3
+  have hS3 : IsPGroup 3 S := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hd'3
   set mk := QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) with hmk
   have hSmap : S.map mk = Subgroup.zpowers (mk d') := by rw [hS, MonoidHom.map_zpowers]
   have htbN : tb ∈ Subgroup.normalizer ((S.map mk : Subgroup _) : Set (↥L ⧸ _)) := by
@@ -116,7 +111,7 @@ theorem exists_inv_bar_of_not_modNine {L : Subgroup G} {d : G} (hdL : d ∈ L) (
     ∃ tb : ↥L ⧸ aschbacherSolvableCore 3 ↥L,
       tb * QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨d, hdL⟩ * tb⁻¹ =
         (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨d, hdL⟩)⁻¹ := by
-  obtain ⟨π, K, _, hK, hq, ⟨e⟩⟩ := exists_projImage_model hn hiso
+  obtain ⟨π, K, _, hK, hq, ⟨e⟩⟩ := L3Proof.exists_model_of_isoLThreePi hn hiso
   have hπ : π = false → UnitaryFieldData p n K := fun h => by subst h; exact hK.unitary
   have hq' : π = false → ModThree false (p ^ n) := fun h => by subst h; exact hq
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
@@ -127,7 +122,7 @@ theorem exists_inv_bar_of_not_modNine {L : Subgroup G} {d : G} (hdL : d ∈ L) (
   have hdb1 : db ≠ 1 := by
     intro h1
     have h2 := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three
-      (isPGroup_zpowers_three hd'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hd'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
       (by rw [map_one]; exact h1)
     exact hd1 (congrArg Subtype.val h2)
   obtain ⟨s, hs, hse⟩ := Subgroup.mem_map.mp (e db).2
@@ -204,9 +199,9 @@ theorem ks1613Inv_of
     · exfalso
       rcases hMJ with ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
       · obtain ⟨-, -, -, ⟨χ'⟩⟩ := facts_of_prod h.toSec13Data hM12p hM12z χ
-        exact KFacts.KS14.not_isoLThreePi_M12 p e (isoLThreePi_of_mulEquiv χ' hisoL)
+        exact KFacts.KS14.not_isoLThreePi_M12 p e (Sec15.isoLThreePi_of_mulEquiv' χ' hisoL)
       · obtain ⟨-, -, -, ⟨χ'⟩⟩ := facts_of_prod h.toSec13Data hJ2p hJ2z χ
-        exact KFacts.KS14.ks17J2NotList.1 p e (isoLThreePi_of_mulEquiv χ' hisoL)
+        exact KFacts.KS14.ks17J2NotList.1 p e (Sec15.isoLThreePi_of_mulEquiv' χ' hisoL)
     · exact exists_inv_bar_of_type3 h.mem_thetaComponentsAt hdL hd3 hd1 (h.commute hxA hdA)
         (h.le_normalizer hxA) hx
     · exact (hcL hcL').elim

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32NInputs
 public import CFSG.Quasithin.H13.L32NLem143
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,17 +18,6 @@ variable {G : Type} [Group G] [Finite G]
     ∀ K : Subgroup G, quasithinIsFaithfulLocal T K →
       Nonempty (↥K ⧸ CFSG.pCore 2 ↥K ≃* alternatingGroup (Fin 5)) ∨
         LieModel (↥K ⧸ CFSG.pCore 2 ↥K) .PSL 3 2 1
-
-omit [Finite G] in
-theorem center_eq_bot_of_mulEquiv {Q R : Type*} [Group Q] [Group R] (e : Q ≃* R)
-    (hR : Subgroup.center R = ⊥) : Subgroup.center Q = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : e x ∈ Subgroup.center R := Subgroup.mem_center_iff.mpr fun y => by
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y']
-  rw [hR, Subgroup.mem_bot] at h1
-  exact Subgroup.mem_bot.mpr (e.injective (h1.trans (map_one e).symm))
 
 omit [Finite G] in
 theorem not_iso_five_of_iso_six {Q : Type*} [Group Q] (e : Q ≃* alternatingGroup (Fin 6)) :
@@ -59,13 +50,13 @@ theorem lemma1434One_of_inputs (h1332 : Stmt13_3_2) (h1352 : A6.Stmt13_5_2)
   · exfalso
     obtain ⟨e⟩ := he6
     have hc : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-      center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by norm_num))
+      GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by norm_num))
     refine hexcl K (hK13 (not_iso_five_of_iso_six e)) ⟨?_⟩
     exact (QuotientGroup.quotientMulEquivOfEq hc).trans (QuotientGroup.quotientBot.trans e)
   · exfalso
     refine hexcl K (hK13 fun ⟨f⟩ => ?_) he
     have hc : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-      center_eq_bot_of_mulEquiv f (alternatingGroup.center_eq_bot (by norm_num))
+      GorensteinWalter.center_eq_bot_of_mulEquiv f (alternatingGroup.center_eq_bot (by norm_num))
     rw [hc, Subgroup.card_bot] at hc3
     omega
 

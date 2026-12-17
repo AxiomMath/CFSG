@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.Sym6Ker
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -73,7 +74,7 @@ theorem tetE_surjective (hAL : A ≤ L) : Function.Surjective (tetE hA) := by
     refine Equiv.ext fun i => ?_
     rw [tetE_apply, nlE_mk, tetAct_apply]
   have htop : (tetE hA).range = ⊤ := by
-    rw [eq_top_iff, ← closure_rot_swap, Subgroup.closure_le]
+    rw [eq_top_iff, ← closure_gens, Subgroup.closure_le]
     rintro σ (rfl | rfl)
     exacts [⟨_, hT⟩, ⟨_, hS⟩]
   exact MonoidHom.range_eq_top.1 htop

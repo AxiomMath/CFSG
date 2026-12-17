@@ -77,9 +77,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
  (15, 14, .tri (1, [0, 7]) 1),
  (16, 8, .tri (1, [0, 7]) 1)]
 
-theorem hsymm : ∀ i j, (CartanMatrix.A 7) i j = (CartanMatrix.A 7) j i := fun i j =>
-  Matrix.IsSymm.apply (CartanMatrix.A_isSymm 7) j i
-
 theorem hdet : (CartanMatrix.A 7).det = 8 := by rw [CartanMatrix.A_det]; norm_num
 
 theorem hadj : adj * CartanMatrix.A 7 = (8 : ℤ) • (1 : Matrix (Fin 7) (Fin 7) ℤ) := by decide

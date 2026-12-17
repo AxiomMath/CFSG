@@ -73,7 +73,7 @@ theorem IsClassicalMember.map_oddQuotient {L : Subgroup Y} {z : Y} (h : IsClassi
     exact Group.IsPerfect.map (QuotientGroup.mk' (classicalInvolutionOddCore Y))
   subnormal := by
     rw [← centralizer_map_oddCore h.orderOf_eq_two]
-    exact CFSG.ComponentClassification.Components.chain_map _ h.subnormal
+    exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_map _ h.subnormal
   nonempty_equiv := by
     obtain ⟨e⟩ := h.nonempty_equiv
     exact ⟨(CFSG.ComponentClassification.OddKernel.coreQuotientEquiv

@@ -3,11 +3,8 @@ module
 public import CFSG.LargeExtraspecial.OrthoF2Radical
 public import CFSG.LargeExtraspecial.OrthoF2EichlerThree
 public import CFSG.GroupTheory.PrimeSqDvdCard
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.SeitzGeneration.OrthLift
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -38,6 +35,12 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -67,7 +70,7 @@ private lemma inf_perpW_eq_bot (hW2 : finrank (ZMod 2) W = 2)
   have hq2 : q w2 = 1 := hWq w2 hw2W hw20
   have hq12 : q (w1 + w2) = 1 := by
     refine hWq (w1 + w2) (Submodule.add_mem _ hw1W hw2W) fun h => hw12 ?_
-    rw [add_eq_zero_iff_eq_neg, vec_neg] at h
+    rw [add_eq_zero_iff_eq_neg, neg_eq_self'] at h
     exact h
   have hf : polar q w1 w2 = 1 := by
     have h := hq12
@@ -542,7 +545,7 @@ private lemma false_of_pairwise_orthogonal
       exact eichler_ne_one hq hqa hab hli h2
     have hE2 : E ^ 2 = 1 := by
       rw [pow_two]
-      exact Subtype.ext (eichler_mul_self hab)
+      exact Subtype.ext (AS35YR.siegel_mul_self hab)
     have hconj : ∀ h ∈ H, h * E * h⁻¹ = E := by
       intro h hh
       apply Subtype.ext
@@ -604,11 +607,11 @@ private lemma decomp_mem_V0 {a b x : V} (hab : polar q a b = 1) (hx : x ∈ orth
       (Submodule.smul_mem _ _ hbU)
   · rw [polar_add_right, polar_add_right, polar_smul_right, polar_smul_right,
       polar_self_eq_zero, smul_zero, add_zero, smul_eq_mul, hab, mul_one, polar_comm q a x]
-    exact zmod2_add_self _
+    exact Quasithin.G11.g12_add_self _
   · rw [polar_add_right, polar_add_right, polar_smul_right, polar_smul_right,
       polar_self_eq_zero, smul_zero, add_zero, smul_eq_mul, polar_comm q b a, hab, mul_one,
       polar_comm q b x]
-    exact zmod2_add_self _
+    exact Quasithin.G11.g12_add_self _
 
 omit [FiniteDimensional (ZMod 2) V] in
 private lemma eq_smul_add_smul_add_decomp {a b x : V} (_hab : polar q a b = 1) (_hx : x ∈ orthW)
@@ -616,7 +619,7 @@ private lemma eq_smul_add_smul_add_decomp {a b x : V} (_hab : polar q a b = 1) (
     polar q x b • a + polar q x a • b + (x + polar q x b • a + polar q x a • b) = x := by
   rw [show polar q x b • a + polar q x a • b + (x + polar q x b • a + polar q x a • b) =
     x + (polar q x b • a + polar q x b • a) + (polar q x a • b + polar q x a • b) from by abel]
-  rw [vec_add_self, vec_add_self, add_zero, add_zero]
+  rw [f2_add_self, f2_add_self, add_zero, add_zero]
 
 omit [FiniteDimensional (ZMod 2) V] in
 private lemma orthW_eq_sup_span_pair_V0 {a b : V} (hab : polar q a b = 1)
@@ -769,8 +772,8 @@ private lemma mem_cover_singular_aniso {a b c d x : V} (hqa : q a = 0) (hqb : q 
     q_combination_aniso hqa hqb hqc hqd hcd hab hac had hbc hbd _ _ s t
   have hq0 : polar q x b * polar q x a + s + t + s * t = 0 := by
     rw [← hqx, ← hx4, hxq]
-  rcases zmod2_eq_zero_or_eq_one (polar q x b) with hα | hα <;>
-    rcases zmod2_eq_zero_or_eq_one (polar q x a) with hβ | hβ
+  rcases A2Mod.zmodTwo_eq_zero_or_one (polar q x b) with hα | hα <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one (polar q x a) with hβ | hβ
   · have hst0 : s + t + s * t = 0 := by simpa [hα, hβ] using hq0
     obtain ⟨hs, ht⟩ := zmod2_add_add_mul_eq_zero hst0
     rw [hα, hβ, hs, ht] at hx4
@@ -828,8 +831,8 @@ private lemma mem_cover_nonsingular_hyp {a b c d x : V} (hqa : q a = 0) (hqb : q
     q_combination_hyp hqa hqb hqc hqd hcd hab hac had hbc hbd _ _ s t
   have hq1 : polar q x b * polar q x a + s * t = 1 := by
     rw [← hqx, ← hx4, hxq]
-  rcases zmod2_eq_zero_or_eq_one (polar q x b) with hα | hα <;>
-    rcases zmod2_eq_zero_or_eq_one (polar q x a) with hβ | hβ
+  rcases A2Mod.zmodTwo_eq_zero_or_one (polar q x b) with hα | hα <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one (polar q x a) with hβ | hβ
   · have hst1 : s * t = 1 := by simpa [hα, hβ] using hq1
     obtain ⟨hs, ht⟩ := zmod2_mul_eq_one hst1
     rw [hα, hβ, hs, ht] at hx4
@@ -852,8 +855,8 @@ private lemma mem_cover_nonsingular_hyp {a b c d x : V} (hqa : q a = 0) (hqb : q
       have h := hq1
       rw [hα, hβ, mul_one] at h
       exact zmod2_one_add_eq_one h
-    rcases zmod2_eq_zero_or_eq_one s with hs | hs <;>
-      rcases zmod2_eq_zero_or_eq_one t with ht | ht
+    rcases A2Mod.zmodTwo_eq_zero_or_one s with hs | hs <;>
+      rcases A2Mod.zmodTwo_eq_zero_or_one t with ht | ht
     · rw [hα, hβ, hs, ht] at hx4
       simp only [one_smul, zero_smul, add_zero] at hx4
       rw [hx4]
@@ -1017,28 +1020,28 @@ private lemma eq_one_of_fixes_nonsingular_hyp {H : Subgroup (orthogonalGroup q)}
       rw [map_add, hf _ (by simp), hf _ (by simp)]
     rw [show (a + b + c) + (a + b) = c from by
       rw [show (a + b + c) + (a + b) = c + ((a + b) + (a + b)) from by abel]
-      rw [vec_add_self, add_zero]] at h1
+      rw [f2_add_self, add_zero]] at h1
     exact h1
   have hd : (h : V ≃ₗ[ZMod 2] V) d = d := by
     have h1 : (h : V ≃ₗ[ZMod 2] V) ((a + b + d) + (a + b)) = (a + b + d) + (a + b) := by
       rw [map_add, hf _ (by simp), hf _ (by simp)]
     rw [show (a + b + d) + (a + b) = d from by
       rw [show (a + b + d) + (a + b) = d + ((a + b) + (a + b)) from by abel]
-      rw [vec_add_self, add_zero]] at h1
+      rw [f2_add_self, add_zero]] at h1
     exact h1
   have ha : (h : V ≃ₗ[ZMod 2] V) a = a := by
     have h1 : (h : V ≃ₗ[ZMod 2] V) ((a + c + d) + (c + d)) = (a + c + d) + (c + d) := by
       rw [map_add, hf _ (by simp), hf _ (by simp)]
     rw [show (a + c + d) + (c + d) = a from by
       rw [show (a + c + d) + (c + d) = a + ((c + d) + (c + d)) from by abel]
-      rw [vec_add_self, add_zero]] at h1
+      rw [f2_add_self, add_zero]] at h1
     exact h1
   have hb : (h : V ≃ₗ[ZMod 2] V) b = b := by
     have h1 : (h : V ≃ₗ[ZMod 2] V) ((b + c + d) + (c + d)) = (b + c + d) + (c + d) := by
       rw [map_add, hf _ (by simp), hf _ (by simp)]
     rw [show (b + c + d) + (c + d) = b from by
       rw [show (b + c + d) + (c + d) = b + ((c + d) + (c + d)) from by abel]
-      rw [vec_add_self, add_zero]] at h1
+      rw [f2_add_self, add_zero]] at h1
     exact h1
   apply hY h
   intro u hu
@@ -1313,7 +1316,7 @@ theorem false_of_anisotropicPlane (hq : q.polarBilin.Nondegenerate)
     exact Subtype.ext (hY (h : orthogonalGroup q) h.2 hu)
   by_cases hN : ∃ a ∈ D, ∃ b ∈ D, polar q a b ≠ 0
   · obtain ⟨a, haD, b, hbD, habne⟩ := hN
-    have hab : polar q a b = 1 := zmod2_eq_one_of_ne_zero habne
+    have hab : polar q a b = 1 := zmod_two_eq_one habne
     obtain ⟨ha0, hqa⟩ := hDq a haD
     obtain ⟨hb0, hqb⟩ := hDq b hbD
     have haU : a ∈ orthW := hDU haD
@@ -1354,7 +1357,7 @@ theorem false_of_anisotropicPlane (hq : q.polarBilin.Nondegenerate)
           simp
         rw [polarBilin_apply_apply, polar_add_right, h1, h2, add_zero]
       obtain ⟨d, hdV0, hcdne⟩ := hex
-      have hcd1 : polar q c d = 1 := zmod2_eq_one_of_ne_zero hcdne
+      have hcd1 : polar q c d = 1 := zmod_two_eq_one hcdne
       have hd'V0 : (if q d = 0 then d else d + c) ∈ V0 q W a b := by
         by_cases hq0 : q d = 0
         · rw [ite_eq_left hq0]; exact hdV0
@@ -1363,7 +1366,7 @@ theorem false_of_anisotropicPlane (hq : q.polarBilin.Nondegenerate)
         by_cases hq0 : q d = 0
         · rw [ite_eq_left hq0]; exact hq0
         · have hqd1 : q d = 1 := by
-            rcases zmod2_eq_zero_or_eq_one (q d) with h | h
+            rcases A2Mod.zmodTwo_eq_zero_or_one (q d) with h | h
             · exact absurd h hq0
             · exact h
           rw [ite_eq_right hq0, map_add_eq, hqd1, hcq, polar_comm q d c, hcd1]
@@ -1409,7 +1412,7 @@ theorem false_of_anisotropicPlane (hq : q.polarBilin.Nondegenerate)
     ·
       have haniso : ∀ v ∈ V0 q W a b, v ≠ 0 → q v = 1 := by
         intro v hv hv0
-        rcases zmod2_eq_zero_or_eq_one (q v) with h | h
+        rcases A2Mod.zmodTwo_eq_zero_or_one (q v) with h | h
         · exact absurd ⟨v, hv, hv0, h⟩ hsing
         · exact h
       obtain ⟨c, d, hli, hspan⟩ := exists_pair_of_finrank_eq_two hV0fr
@@ -1429,7 +1432,7 @@ theorem false_of_anisotropicPlane (hq : q.polarBilin.Nondegenerate)
       have hqcd : q (c + d) = 1 := by
         refine haniso (c + d) (Submodule.add_mem _ hcV0 hdV0) ?_
         intro h0
-        exact hcdne (by rwa [add_eq_zero_iff_eq_neg, vec_neg] at h0)
+        exact hcdne (by rwa [add_eq_zero_iff_eq_neg, neg_eq_self'] at h0)
       have hcd : polar q c d = 1 := by
         have h := hqcd
         rw [map_add_eq, hqc, hqd] at h

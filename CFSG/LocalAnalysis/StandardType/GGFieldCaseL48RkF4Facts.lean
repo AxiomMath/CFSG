@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcInn
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBLemmas
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -170,7 +171,7 @@ private theorem stage1_arith
     fun t => ⟨1, Subtype.ext (by simpa using hBsp _ t.2.1)⟩
   have hCx : B ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x :=
     le_antisymm
-      (GGL48TW.Cent.le_zpowers_of_isCyclic Nat.prime_three
+      (le_zpowers_of_isCyclic Nat.prime_three
         (hcycL _ inf_le_right hTp) (fun t ht => hBsp t ht.1) ⟨hsS.2.1, hxC⟩ hx1)
       (Subgroup.zpowers_le.mpr ⟨hsS.2.1, hxC⟩)
   have hxL : x ∉ L := by
@@ -264,7 +265,7 @@ private theorem stage2_center_bot
   have hAx : ∀ a ∈ A₀', a * x = x * a := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mp (hLx (hA₀'L ha))
   obtain ⟨hEab, hEcard⟩ :=
-    isElemAbelian_sup_zpowers_of_card Nat.prime_three hA₀'ab hA₀'card hx3 hxA hAx
+    LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card Nat.prime_three hA₀'ab hA₀'card hx3 hxA hAx
   have hAU : A₀' ≤ Subgroup.centralizer (U : Set G) := by
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
@@ -540,7 +541,7 @@ theorem ggL48F4TwoThreeConfigInput_of_facts
     have hEx : ∀ e ∈ E, e * x = x * e := fun e he =>
       Subgroup.mem_centralizer_singleton_iff.mp (hLx (hEL he))
     obtain ⟨hab, hcard⟩ :=
-      isElemAbelian_sup_zpowers_of_card Nat.prime_three hEab hEcard hx3 hxE hEx
+      LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card Nat.prime_three hEab hEcard hx3 hxE hEx
     exact ⟨E ⊔ Subgroup.zpowers x, sup_le (hEL.trans le_sup_left) le_sup_right, hab,
       by simpa using hcard⟩
   have hF2 : ∃ y ∈ L, y ^ 3 = 1 ∧ y ∉ Subgroup.centralizer (L : Set G) ∧

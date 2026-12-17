@@ -11,10 +11,6 @@ namespace CFSG.Quasithin.B45Exc.Ru
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.Bridge.RuExcl CFSG.Sporadic.RuSchreier
   CFSG.Monster.B.Co2
 
-theorem ru_cent_checks :
-    ruTCommCheck = true ∧ ruTSylCheck = true :=
-  Certificates.certificate260393
-
 
 theorem regIn_ruT : RegIn 4060 (ruP ⊓ Subgroup.centralizer {ruA0}) ruTGens := by
   intro r hr
@@ -23,13 +19,13 @@ theorem regIn_ruT : RegIn 4060 (ruP ⊓ Subgroup.centralizer {ruA0}) ruTGens := 
   obtain ⟨g, hg, hgr⟩ := hreg.word w
   refine ⟨g, ⟨hg, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩, hgr⟩
   exact (eqA_iff (hgr.mul pRep_ruA0P).1 (pRep_ruA0P.mul hgr).1).1
-    (List.all_eq_true.1 ru_cent_checks.1 _ hr)
+    (List.all_eq_true.1 Certificates.certificate260393.1 _ hr)
 
 theorem ru_cent_rank :
     ∀ B : Subgroup ↥(ruP ⊓ Subgroup.centralizer {ruA0}), (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) →
       (∀ x ∈ B, x * x = 1) → Nat.card B ≤ 2 ^ 5 :=
   sylVerify_sound (N := 256) (a := 8) (m := 455) (by norm_num)
-    (by rw [ruCentralizer_a, card_ruL]; norm_num) ⟨227, by norm_num⟩ regIn_ruT ru_cent_checks.2
+    (by rw [ruCentralizer_a, card_ruL]; norm_num) ⟨227, by norm_num⟩ regIn_ruT Certificates.certificate260393.2
 
 theorem ru_card_le_of_2B
     (B : Subgroup (Equiv.Perm (Fin 4060))) (hBP : B ≤ ruP)

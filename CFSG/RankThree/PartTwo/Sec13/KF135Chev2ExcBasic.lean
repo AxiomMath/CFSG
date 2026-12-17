@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.K1214.SylowShape
 import CFSG.RankThree.PartTwo.Sec13.K135OutPCore
 import CFSG.Quasithin.H13.NQCoreP134Group
 import CFSG.RankThree.PartOne.S11b.Sec109SixFiveArith
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -36,9 +37,6 @@ open CFSG.RankThree.PartOne.OutStructure (OutPChain)
     Nonempty (X ≃* (TauCeti.CFSGIndex.lie ⟨.tits, ht⟩).Group)
 
 variable {S : Type} [Group S] [Finite S]
-
-theorem finite_mulAut : Finite (MulAut S) :=
-  Finite.of_injective (fun α : MulAut S => (α : S → S)) fun _ _ h => MulEquiv.ext (congrFun h)
 
 theorem conj_injective {p : ℕ} {P : Subgroup (MulAut S)} {x u : MulAut S}
     {V : Subgroup (MulAut S)} (h : KF135Hyp S p P x u V) :
@@ -83,7 +81,7 @@ theorem false_of_rankLE1 {p : ℕ} {P : Subgroup (MulAut S)} {x u : MulAut S}
     (hr : RankLE1 p S) : False := by
   have hp := h.prime
   have : Fact p.Prime := ⟨hp⟩
-  have : Finite (MulAut S) := finite_mulAut
+  have : Finite (MulAut S) := ggIE_finite_mulAut
   have hinj := conj_injective h
   set A := P ⊓ (MulAut.conj : S →* MulAut S).range with hA
   have hrel : A.relIndex P ≤ p :=
@@ -193,10 +191,6 @@ theorem le_inn_of_forall_not_outer {T : Type} [Group T] (e : S ≃* T) {p : ℕ}
     have h1 := CFSG.LieType.SeitzGeneration.mulAut_congr_conj e (e.symm g)
     rw [MulEquiv.apply_symm_apply] at h1
     exact h1.trans hg.symm
-
-theorem sq_sub_one_eq_mul {Q : ℕ} (hQ : 1 ≤ Q) : Q ^ 2 - 1 = (Q - 1) * (Q + 1) := by
-  obtain ⟨w, rfl⟩ : ∃ w, Q = w + 1 := ⟨Q - 1, by omega⟩
-  rw [Nat.add_sub_cancel, show (w + 1) ^ 2 = w * (w + 1 + 1) + 1 by ring, Nat.add_sub_cancel]
 
 theorem isMulCommutative_of_sylowShape {X : Type} [Group X] [Finite X] {p r e : ℕ} [Fact p.Prime]
     (h : CFSG.RankThree.PartOne.K1214.SylowShape p r e X) (Q : Sylow p X) :

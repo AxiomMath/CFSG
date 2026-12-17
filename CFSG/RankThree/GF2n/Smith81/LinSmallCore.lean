@@ -17,7 +17,7 @@ theorem linWindow_two {m f N : ℕ} {Z : ℕ → Prop} (hf : 2 ≤ f) (hpr : Pro
   have hf0 : 0 < f := by omega
   have hlo' : 6 * f ≤ f * N := le_of_two_pow_dvd_of_profile hpr hlo
   have hup' : f * N ≤ 6 * f + 2 * f.factorization 2 + 2 := by
-    rwa [factorization_two_of_profile hpr] at hup
+    rwa [StandardType.l05nL4h_factorization_two_of_profile hpr] at hup
   have hv : f.factorization 2 < f := factorization_two_lt f (by omega)
   refine ⟨?_, ?_⟩
   · have h : f * 6 ≤ f * N := by rwa [mul_comm f 6]
@@ -34,7 +34,7 @@ theorem linWindow_three {m f N : ℕ} {Z : ℕ → Prop} (hf : 2 ≤ f) (hpr : P
   have hf0 : 0 < f := by omega
   have hlo' : 10 * f ≤ f * N := le_of_two_pow_dvd_of_profile hpr hlo
   have hup' : f * N ≤ 10 * f + 2 * f.factorization 2 + 1 := by
-    rwa [factorization_two_of_profile hpr] at hup
+    rwa [StandardType.l05nL4h_factorization_two_of_profile hpr] at hup
   have hv : f.factorization 2 < f := factorization_two_lt f (by omega)
   refine ⟨?_, ?_⟩
   · have h : f * 10 ≤ f * N := by rwa [mul_comm f 10]

@@ -198,7 +198,7 @@ theorem fixed_mem_centralizer_orbit [Finite G] {H Q A : Subgroup G} {z : G}
     rightCosetTranslate H (rightCosetMk H g) r = rightCosetMk H g}
   have hS : ∀ a ∈ A, ∀ r ∈ S, a⁻¹ * r * a ∈ S := by
     rintro a ha r ⟨hrD, hr⟩
-    refine ⟨conj_mem_pointClass hrD a, ?_⟩
+    refine ⟨ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hrD a, ?_⟩
     have ha' : rightCosetTranslate H (rightCosetMk H g) a⁻¹ = rightCosetMk H g := by
       conv_lhs => rw [← hγ a ha]
       rw [rightCosetTranslate_mul, mul_inv_cancel, rightCosetTranslate_one]
@@ -206,9 +206,9 @@ theorem fixed_mem_centralizer_orbit [Finite G] {H Q A : Subgroup G} {z : G}
   have hScard : Nat.card S = Nat.card Q - 1 := by
     rw [← card_diff_one Q, ← class_inter_point hdatum hQclass]
     refine Nat.card_congr
-      { toFun := fun r => ⟨g * r * g⁻¹, by simpa only [inv_inv] using conj_mem_pointClass r.2.1 g⁻¹,
+      { toFun := fun r => ⟨g * r * g⁻¹, by simpa only [inv_inv] using ComponentClassification.AschbacherStrongEmbedding.class_conj_mem r.2.1 g⁻¹,
           (translate_mk_fixed_iff H g r).mp r.2.2⟩
-        invFun := fun s => ⟨g⁻¹ * s * g, conj_mem_pointClass s.2.1 g,
+        invFun := fun s => ⟨g⁻¹ * s * g, ComponentClassification.AschbacherStrongEmbedding.class_conj_mem s.2.1 g,
           (translate_mk_fixed_iff H g _).mpr (by
             rw [show g * (g⁻¹ * (s : G) * g) * g⁻¹ = s by group]
             exact s.2.2)⟩

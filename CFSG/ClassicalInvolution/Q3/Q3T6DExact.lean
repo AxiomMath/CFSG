@@ -21,21 +21,6 @@ section Std
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K K' J : Subgroup G} {S : Sylow 2 G} {R R' W V : Subgroup G} {z t : G}
 
-theorem aviol_symmGen (hΩ : HypOmegaGen Ω) {K J : Subgroup G}
-    {zK zJ : G} (hK : K ∈ Ω) (h : AViol Ω K J zK zJ) : AViol Ω J K zJ zK where
-  star := Q3T6.Mu.omegaStarNbr_symm hΩ hK h.mem h.star
-  not_nbr := fun hn => h.not_nbr (Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen hΩ h.mem hK hn)
-  hzK := h.hzJ
-  hzJ := h.hzK
-  no_conj := by
-    intro g hg hcon
-    have hg' : g ∈ pairNormalizers K J zK zJ := by
-      unfold pairNormalizers at hg ⊢
-      rw [Set.pair_comm, sup_comm]
-      exact hg
-    apply h.no_conj g⁻¹ ((pairNormalizers K J zK zJ).inv_mem hg')
-    rw [← hcon, conjSub_inv_conjSub]
-
 theorem t_mem_sup_of_aviolGen (hΩ : HypOmegaGen Ω)
     {K₁ K₂ J₂ : Subgroup G} {z t₂ : G} (hK₁ : K₁ ∈ Ω) (h : AViol Ω K₁ J₂ z t₂)
     (htw : twinSet Ω K₁ = {K₁, K₂}) : t₂ ∈ K₁ ⊔ K₂ := by

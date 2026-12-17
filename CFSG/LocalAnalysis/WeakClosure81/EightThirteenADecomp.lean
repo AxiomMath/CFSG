@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenCommutator
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenOrderEight
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -26,8 +27,8 @@ theorem Sit813.eq_of_decomp {V H T A L K : Subgroup G} {i : ℕ} (h : Sit813 V H
     exact S.card_cosets
   have haK := D.a_normK ha
   have hbK := D.a_normK hb
-  have haK₁ := Five.mem_normalizer_inf_normalizer haK (D.a_normV ha)
-  have hbK₁ := Five.mem_normalizer_inf_normalizer hbK (D.a_normV hb)
+  have haK₁ := mem_normalizer_inf_normalizer haK (D.a_normV ha)
+  have hbK₁ := mem_normalizer_inf_normalizer hbK (D.a_normV hb)
   have habA : a * b ∈ A := A.mul_mem ha hb
   have hab1 : a * b ≠ 1 := fun h1 => hne ((mul_left_cancel (h1.trans (D.a_sq a ha).symm)).symm)
   have hpa : Five.conjPerm K K₁ a haK haK₁ = MulAction.toPerm (⟨k₁, S.le hk₁⟩ : ↥K) :=
@@ -52,7 +53,7 @@ theorem Sit813.eq_of_decomp {V H T A L K : Subgroup G} {i : ℕ} (h : Sit813 V H
       calc a * (a * (g : G) * a⁻¹) * a⁻¹ = (a * a) * (g : G) * (a * a)⁻¹ := by group
         _ = g := by rw [D.a_sq a ha]; group
   have habK := D.a_normK habA
-  have habK₁ := Five.mem_normalizer_inf_normalizer habK (D.a_normV habA)
+  have habK₁ := mem_normalizer_inf_normalizer habK (D.a_normV habA)
   have hone : Five.conjPerm K K₁ (a * b) habK habK₁ = 1 := by
     rw [Five.conjPerm_mul a b haK haK₁ hbK hbK₁ habK habK₁, hpb, ← hpab, ← hpa]
     exact hsq

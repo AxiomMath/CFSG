@@ -98,7 +98,7 @@ theorem a2l_f4_datum_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
   have hQmap : (rankOneHiF4 K).map (adjointGroup .F4 K).subtype = Q := by
     rw [rankOneHiF4, Subgroup.map_sup]
     simp only
-    rw [map_subtype_rootGroup _ isRoot_hiF4, map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
+    rw [StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiF4, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiF4)]
   have hcomm' : Commutes (⨆ k, rankOne (f4Datum K).rootGroup (c3Node k)) (rankOneHiF4 K) :=
     commutes_iSup_left.2 fun k => (commutes_rankOneHiF4 (c3Node_val_ne_zero k)).symm
   have hcomm : Commutes L Q := by

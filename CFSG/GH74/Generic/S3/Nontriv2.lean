@@ -24,7 +24,7 @@ theorem eq_of_commuting_involutions {x : G} {K : Subgroup (CentralizerBar x)} {M
   have key : ∀ c (hcz : c ∈ centralizer ({x} : Set G)), c ∈ centralizer (M : Set G) → c * c = 1 →
       c ≠ 1 → proj x ⟨c, hcz⟩ = xbar x := by
     intro c hcz hcM hc2 hc1
-    have hcb1 : proj x ⟨c, hcz⟩ ≠ 1 := fun h => hc1 (S45.eq_one_of_proj_eq_one_of_sq hcz h hc2)
+    have hcb1 : proj x ⟨c, hcz⟩ ≠ 1 := fun h => hc1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hcz h hc2)
     have hcb2 : proj x ⟨c, hcz⟩ * proj x ⟨c, hcz⟩ = 1 := by
       rw [← map_mul]
       have : (⟨c, hcz⟩ : ↥(centralizer ({x} : Set G))) * ⟨c, hcz⟩ = 1 := Subtype.ext hc2
@@ -51,7 +51,7 @@ theorem eq_of_commuting_involutions {x : G} {K : Subgroup (CentralizerBar x)} {M
     have : (⟨a * b, habz⟩ : ↥(centralizer ({x} : Set G))) = ⟨a, ha⟩ * ⟨b, hb⟩ := rfl
     rw [this, map_mul, h1, h2]
     exact xbar_mul_self hx
-  have h3 := S45.eq_one_of_proj_eq_one_of_sq habz himgab hab2
+  have h3 := BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq habz himgab hab2
   have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
   calc a = a * b * b⁻¹ := by group
     _ = b := by rw [h3, one_mul, hb']

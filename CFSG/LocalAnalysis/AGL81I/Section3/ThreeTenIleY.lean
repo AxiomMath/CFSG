@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenBorelCase
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenSylowTransfer
 public import CFSG.LocalAnalysis.AGL81I.Section3.SL2AutOuter
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenNormalizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -28,7 +29,7 @@ theorem borelSL_le_normalizer_unipSL {F : Type} [Field F] :
     obtain ⟨h10, h00, h11⟩ := (CFSG.PSL2Table.mem_unipSL_iff x).mp hx
     let t : F := ((x : Matrix (Fin 2) (Fin 2) F)) 0 1
     have hxeq : x = CFSG.PSL2Table.unip t := by
-      apply CFSG.PSL2Table.SL_ext <;> simp [t, h10, h00, h11]
+      apply SL_ext_entries <;> simp [t, h10, h00, h11]
     rw [hxeq, CFSG.PSL2Table.conj_unip_of_borel
       ((CFSG.PSL2Table.mem_borelSL_iff g).mp hg)]
     exact CFSG.PSL2Table.unip_mem_unipSL _
@@ -36,7 +37,7 @@ theorem borelSL_le_normalizer_unipSL {F : Type} [Field F] :
     obtain ⟨h10, h00, h11⟩ := (CFSG.PSL2Table.mem_unipSL_iff _).mp hx
     let t : F := (((g * x * g⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)) 0 1
     have hxeq : g * x * g⁻¹ = CFSG.PSL2Table.unip t := by
-      apply CFSG.PSL2Table.SL_ext <;> simp [t, h10, h00, h11]
+      apply SL_ext_entries <;> simp [t, h10, h00, h11]
     have hg' : g⁻¹ ∈ CFSG.PSL2Table.borelSL F := (CFSG.PSL2Table.borelSL F).inv_mem hg
     have hy : g⁻¹ * (g * x * g⁻¹) * g ∈ CFSG.PSL2Table.unipSL F := by
       rw [hxeq]

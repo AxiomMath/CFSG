@@ -643,3 +643,15 @@ theorem isBlockSet_Walpha {D α : Set G} (hN : IsNormalSet D) :
   exact hg (Set.Subset.antisymm hgV hle)
 
 end CFSG.OddTranspositions
+
+end
+
+namespace CFSG.OddTranspositions.PropFourSeven
+variable {G : Type} [Group G] [Finite G] {D : Set G}
+
+omit [Finite G] in
+public theorem mem_of_mem_DalphaStar {θ : Set G} {x : G} (hx : x ∈ DalphaStar D θ) : x ∈ D := by
+  obtain ⟨ξ, hξ, hxξ⟩ := hx
+  exact hξ.2.1 hxξ
+
+end CFSG.OddTranspositions.PropFourSeven

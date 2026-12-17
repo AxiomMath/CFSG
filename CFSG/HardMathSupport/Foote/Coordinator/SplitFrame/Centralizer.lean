@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Arith
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public noncomputable section
 
@@ -10,10 +11,6 @@ open scoped Matrix
 namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
 
 variable {K : Type*} [Field K] [Fintype K]
-
-omit [Fintype K] in
-theorem irreducible_X_sub_one : Irreducible (X - 1 : K[X]) := by
-  simpa using irreducible_X_sub_C (1 : K)
 
 theorem natDegree_of_irreducible_dvd {p n : ℕ} [hp : Fact p.Prime]
     (hord : orderOf ((Fintype.card K : ℕ) : ZMod p) = n)
@@ -100,7 +97,7 @@ theorem natCast_ne_zero_of_not_dvd {p : ℕ} [hp : Fact p.Prime]
     (hnd : ¬ p ∣ Fintype.card K) : (p : K) ≠ 0 := by
   intro h
   have h1 : ringChar K ∣ p := (CharP.cast_eq_zero_iff K (ringChar K) p).1 h
-  have hq0 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
+  have hq0 : ((Fintype.card K : ℕ) : K) = 0 := Nat.cast_card_eq_zero K
   rcases (Nat.dvd_prime hp.out).1 h1 with h2 | h2
   · exact CharP.ringChar_ne_one h2
   · apply hnd
@@ -111,9 +108,6 @@ theorem squarefree_of_dvd_X_pow_sub_one {p : ℕ} [hp : Fact p.Prime]
     (hnd : ¬ p ∣ Fintype.card K) {μ : K[X]} (hdvd : μ ∣ X ^ p - 1) : Squarefree μ :=
   ((X_pow_sub_one_separable_iff.2 (natCast_ne_zero_of_not_dvd hnd)).of_dvd hdvd).squarefree
 
-
-theorem isCyclic_units_of_finite (L : Type*) [Field L] [Finite L] : IsCyclic Lˣ := by
-  infer_instance
 
 theorem minpoly_irreducible_natDegree_eq {p n : ℕ} [hp : Fact p.Prime] (hn : 2 ≤ n)
     (hord : orderOf ((Fintype.card K : ℕ) : ZMod p) = n)
@@ -310,3 +304,30 @@ theorem isCyclic_centralizer_of_orderOf_eq (K : Type*) [Field K] [Fintype K] {n 
   exact isCyclic_of_injective φ hφinj
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.PlaneCyclic
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem isCyclic_centralizer_of_injective_hom {G : Type*} [Group G] {F : Type*} [Field F]
+    [Fintype F] {ν p : ℕ} (hp : p.Prime) (hν : 2 ≤ ν)
+    (hord : orderOf ((Fintype.card F : ℕ) : ZMod p) = ν)
+    (Λ : G →* SL(ν, F)) (hΛ : Function.Injective Λ) {g : G} (hg : orderOf g = p) :
+    IsCyclic ↥(Subgroup.centralizer ({g} : Set G)) := by
+  have h1 : orderOf (Λ g) = p := by rw [orderOf_injective Λ hΛ g, hg]
+  have hc := isCyclic_centralizer_of_orderOf_eq F hp hν hord h1
+  let φ : ↥(Subgroup.centralizer ({g} : Set G)) →*
+      ↥(Subgroup.centralizer ({Λ g} : Set SL(ν, F))) :=
+    (Λ.comp (Subgroup.centralizer ({g} : Set G)).subtype).codRestrict _ (by
+      rintro ⟨x, hx⟩
+      rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
+      simpa only [MonoidHom.comp_apply, Subgroup.coe_subtype] using hx.map Λ)
+  refine isCyclic_of_injective φ ?_
+  rintro ⟨x, hx⟩ ⟨y, hy⟩ h
+  apply Subtype.ext
+  exact hΛ (congrArg Subtype.val h)
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.PlaneCyclic

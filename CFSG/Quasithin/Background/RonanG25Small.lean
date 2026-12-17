@@ -32,25 +32,6 @@ theorem chainCounts_snoc_central {ord : Bool} {A M : Subgroup G} {a b : ℕ}
     intro B hs2 hc p hp hcard
     exact ChainCounts.other hord hs h2 (ih hs2 hc hp hcard)
 
-theorem chainCounts_snoc_other {A M : Subgroup G} {a b : ℕ} (h : ChainCounts F X true A M a b) :
-    ∀ {B : Subgroup G}, ChiefStep X M B → ¬ FactorTwo M B → ChainCounts F X true A B a b := by
-  induction h with
-  | refl A hA =>
-    intro B hs h2
-    exact ChainCounts.other rfl hs h2 (ChainCounts.refl B hs.invB)
-  | natural hs hn rest ih =>
-    intro B hs2 h22
-    exact ChainCounts.natural hs hn (ih hs2 h22)
-  | additional hs habel hc hcard rest ih =>
-    intro B hs2 h22
-    exact ChainCounts.additional hs habel hc hcard (ih hs2 h22)
-  | central hs hc hp hcard rest ih =>
-    intro B hs2 h22
-    exact ChainCounts.central hs hc hp hcard (ih hs2 h22)
-  | other hord hs h2 rest ih =>
-    intro B hs2 h22
-    exact ChainCounts.other hord hs h2 (ih hs2 h22)
-
 theorem chiefStep_index_two_central {A B : Subgroup G} (hs : ChiefStep X A B)
     (hcard : Nat.card B = 2 * Nat.card A) [Finite G] : FactorCentral X A B := by
   have hAB : A ≤ B := hs.lt.le
@@ -165,7 +146,7 @@ theorem exists_chain_small [Finite G] {A B : Subgroup G} (hAB : A ≤ B) (hA : I
               exact h3dvd
             have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
             omega
-          exact chainCounts_snoc_other hchainSM hstep hnotF
+          exact chainCounts_snoc hchainSM hstep hnotF
   exact key B hB A hAB hA hnorm hdvd
 
 end Small

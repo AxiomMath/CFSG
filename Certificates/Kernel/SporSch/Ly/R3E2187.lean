@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.SporSch.Ly.R3EData
 public import Certificates.Kernel.SporSch.Ly.BS18009
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Certificates.Kernel.SporSch.LyRunB
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -44,7 +46,7 @@ theorem us_size : (sylowGens (cStarArr (U B4))).size = 6 := by simp [sylowGens]
 
 theorem pts_eq : (sylowBFS (sylowGens (cStarArr (U B4))) 256).1 =
     Array.ofFn (n := 256) fun i => U (LySy.E i.val) := by
-  have h := runB_sound (kg := 6) (c := 256) (cap := 256) (nS := 32) (Hh := 8) (UG := LySy.UG)
+  have h := SporSch.LyRB.runB_soundL (kg := 6) (c := 256) (cap := 256) (nS := 32) (Hh := 8) (UG := LySy.UG)
     (E := LySy.E) (W := LySy.W) (SO := LySy.ST) (SOI := LySy.SIT) (C := LySy.C) consts
     (fun k hk => hv (vUGk hk)) (fun i hi => hv (vEi hi)) (Nat.eq_of_beq_eq_true LySy.e0)
     (by decide) (fun i hi => allN_spec LySy.srt i hi) rfl (Nat.eq_of_beq_eq_true LySy.c0)
@@ -74,9 +76,9 @@ theorem mg_eq : r3eGM (r3eHM (U B4)) (U (LySy.E 113)) = U LySy.MG2 := by
   obtain ⟨_, vh, _⟩ := vMs
   rw [hm_eq]
   unfold r3eGM
-  rw [mulE vh vF, matA_eq, mulE vA vh, (powM_eq consts (hv (mulV vh vF)) 7).1,
-    (powM_eq consts (hv (mulV vA vh)) 4).1,
-    mulE (powM_eq consts (hv (mulV vh vF)) 7).2 (powM_eq consts (hv (mulV vA vh)) 4).2]
+  rw [mulE vh vF, matA_eq, mulE vA vh, (CFSG.KS.SporSch.LyM.powM_eqL consts (hv (mulV vh vF)) 7).1,
+    (CFSG.KS.SporSch.LyM.powM_eqL consts (hv (mulV vA vh)) 4).1,
+    mulE (CFSG.KS.SporSch.LyM.powM_eqL consts (hv (mulV vh vF)) 7).2 (CFSG.KS.SporSch.LyM.powM_eqL consts (hv (mulV vA vh)) 4).2]
   rfl
 
 theorem p18 {D : Nat} (hD : vld D = true) :
@@ -86,10 +88,7 @@ theorem p18 {D : Nat} (hD : vld D = true) :
   have v3 := (vCFi (i := 3) (by omega)).1
   unfold r3eP18
   rw [mulE v3 hD, mulE (mulV v3 hD) LySy.vMG2]
-  exact powM_eq consts (hv (mulV (mulV v3 hD) LySy.vMG2)) 18
-
-theorem nb {X Y : Nat} (h : Bool.not (Nat.beq X Y) = true) : Nat.beq X Y = false := by
-  simpa using h
+  exact CFSG.KS.SporSch.LyM.powM_eqL consts (hv (mulV (mulV v3 hD) LySy.vMG2)) 18
 
 theorem facts : r3eCertificate () = true := by
   unfold r3eCertificate
@@ -121,9 +120,9 @@ theorem facts : r3eCertificate () = true := by
     exact LySy.a1
   · rw [mulE vF vF, idE, beqE (mulV vF vF) vOne]
     exact LySy.a2
-  · rw [idE, diffMod5_eq consts (hv vF) (hv vOne), nb LySy.a3]
+  · rw [idE, SporSch.LyRB.diffMod5_eqL consts (hv vF) (hv vOne), CFSG.not_beq LySy.a3]
     rfl
-  · rw [matA_eq, diffMod5_eq consts (hv vF) (hv vA), nb LySy.a4]
+  · rw [matA_eq, SporSch.LyRB.diffMod5_eqL consts (hv vF) (hv vA), CFSG.not_beq LySy.a4]
     rfl
   · rw [matA_eq, mulE vA vF, mulE vF vA, beqE (mulV vA vF) (mulV vF vA)]
     exact LySy.a5
@@ -141,9 +140,9 @@ theorem facts : r3eCertificate () = true := by
     · exact commW_of LySy.w5
   · rw [hP1.1, idE, beqE hP1.2 vOne]
     exact LySy.p1
-  · rw [hPA.1, idE, diffMod5_eq consts (hv hPA.2) (hv vOne), nb LySy.p2]
+  · rw [hPA.1, idE, SporSch.LyRB.diffMod5_eqL consts (hv hPA.2) (hv vOne), CFSG.not_beq LySy.p2]
     rfl
-  · rw [hPF.1, idE, diffMod5_eq consts (hv hPF.2) (hv vOne), nb LySy.p3]
+  · rw [hPF.1, idE, SporSch.LyRB.diffMod5_eqL consts (hv hPF.2) (hv vOne), CFSG.not_beq LySy.p3]
     rfl
   · rw [hPAF.1, idE, beqE hPAF.2 vOne]
     exact LySy.p4

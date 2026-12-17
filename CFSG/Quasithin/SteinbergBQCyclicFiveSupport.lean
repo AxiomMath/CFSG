@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.CoprimeFixedCommutator
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.LinearAlgebra.BinaryReflectionNormalizer
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public noncomputable section
 
@@ -135,12 +137,6 @@ section Decomposition
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 variable (Q : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V))
 
-theorem finite_generalLinearGroup [FiniteDimensional (ZMod 2) V] :
-    Finite (LinearMap.GeneralLinearGroup (ZMod 2) V) := by
-  have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (Module.End (ZMod 2) V) := Module.finite_of_finite (ZMod 2)
-  infer_instance
-
 theorem isPGroup_of_isElementaryAbelian {p : ℕ} [IsElementaryAbelian p Q] : IsPGroup p Q :=
   fun x => ⟨1, by
     rw [pow_one]
@@ -153,7 +149,7 @@ theorem commSpan_decomposition [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fact p.
       ∀ v : V, ∃ w ∈ commSpan Q, ∃ c : V, (∀ x ∈ Q, (x : V →ₗ[ZMod 2] V) c = c) ∧
         w + c = v := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have := finite_generalLinearGroup (V := V)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := V)
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_of_isElementaryAbelian Q (p := p))
   have hcop : Nat.Coprime (Nat.card Q) (Nat.card V) := by
     rw [hk, Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
@@ -221,7 +217,7 @@ theorem exists_t_sub_eq [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fact p.Prime] 
     (htw : (t : V →ₗ[ZMod 2] V) w = w) :
     ∃ u ∈ commSpan Q, (t : V →ₗ[ZMod 2] V) u - u = w := by
   classical
-  have := finite_generalLinearGroup (V := V)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := V)
   have : Fintype Q := Fintype.ofFinite Q
   have hinv : ∀ x : Q, x⁻¹ = x → x = 1 := by
     intro x hx
@@ -261,7 +257,7 @@ theorem exists_t_sub_eq [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fact p.Prime] 
   have h3 : ∑ x : Q, (if x = 1 then w else 0) = w := by simp
   rw [htu, ← Finset.sum_sub_distrib, Finset.sum_congr rfl fun x _ => h2 x, Finset.sum_sub_distrib,
     sum_apply_eq_zero Q hw, h3, zero_sub]
-  exact neg_eq_of_add_eq_zero_left (CFSG.LinearAlgebra.zmod2_vec_add_self w)
+  exact neg_eq_of_add_eq_zero_left (f2_add_self w)
 
 theorem finrank_commSpan_eq_two_mul [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) [IsElementaryAbelian p Q] {t : LinearMap.GeneralLinearGroup (ZMod 2) V}
@@ -282,7 +278,7 @@ theorem finrank_commSpan_eq_two_mul [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fa
       map_sub, htt]
     have e : v - (t : V →ₗ[ZMod 2] V) v - ((t : V →ₗ[ZMod 2] V) v - v) =
         (v + v) - ((t : V →ₗ[ZMod 2] V) v + (t : V →ₗ[ZMod 2] V) v) := by abel
-    rw [e, CFSG.LinearAlgebra.zmod2_vec_add_self, CFSG.LinearAlgebra.zmod2_vec_add_self, sub_self]
+    rw [e, f2_add_self, f2_add_self, sub_self]
   have hker : LinearMap.ker TW = LinearMap.range TW := by
     refine le_antisymm (fun w hw => ?_) ?_
     · have h0 : T w = 0 := congrArg Subtype.val hw
@@ -559,7 +555,7 @@ theorem five_support_core (hU : finrank (ZMod 2) U = 4)
   classical
   have : Nontrivial U := Module.nontrivial_of_finrank_pos (R := ZMod 2) (by omega)
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have := finite_generalLinearGroup (V := U)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := U)
   have : Finite (Module.End (ZMod 2) U) := Module.finite_of_finite (ZMod 2)
   set C := Subgroup.centralizer (P : Set (LinearMap.GeneralLinearGroup (ZMod 2) U)) with hC
   have hirrx : ∀ x ∈ P, x ≠ 1 → ∀ U₀ : Submodule (ZMod 2) U,
@@ -697,7 +693,7 @@ theorem small_inverted_odd_binary_module_forces_cyclic_five_support {V : Type*}
   classical
   have hp2 : p ≠ 2 := by omega
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have := finite_generalLinearGroup (V := V)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := V)
   obtain ⟨hfixW, -⟩ := commSpan_decomposition Q hp2
   have hinj := resComm_injective Q hp2
   have hdim := finrank_commSpan_eq_two_mul Q hp2 ht htQ

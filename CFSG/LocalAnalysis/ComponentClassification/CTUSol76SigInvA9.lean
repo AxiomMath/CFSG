@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigInvJL
 public import CFSG.RankThree.PartOne.SecRank.AltRank
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +25,7 @@ theorem rigidAt_of_mulAut (α : MulAut L) {x : L} (hx2 : x * x = 1)
         (∀ c ∈ Subgroup.centralizer ({x} : Set L), β c = c) → β = 1 := by
   refine ⟨?_, fun β hβ hβC => ?_⟩
   · have hle := ClassicalInvolution.Balance.map_involutionOddCore_le α.toMonoidHom α.surjective
-      (ClassicalInvolution.Balance.isPGroup_zpowers_of_mul_self_eq_one hx2)
+      (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hx2)
     have h1 : α.toMonoidHom x = α x := rfl
     rw [h1, hO] at hle
     exact (map_eq_bot_iff_of_injective _ α.injective).mp (le_bot_iff.mp hle)
@@ -50,8 +52,8 @@ end Transport
 section Support
 
 theorem map_support_eq_of_conj_eq {σ c : Perm (Fin 9)} (h : σ * c * σ⁻¹ = c) :
-    c.support.map σ.toEmbedding = c.support := by
-  rw [← Equiv.Perm.support_conj, h]
+    c.supportFinset.map σ.toEmbedding = c.supportFinset := by
+  rw [← Equiv.Perm.supportFinset_conj, h]
 
 theorem apply_apply_of_map_pair {σ : Perm (Fin 9)} {a b : Fin 9}
     (h : ({a, b} : Finset (Fin 9)).map σ.toEmbedding = {a, b}) : σ (σ a) = a := by
@@ -106,9 +108,9 @@ theorem exists_conjNormal_eq_of_mul_self (x : alternatingGroup (Fin 9)) (hx2 : x
   set k := Multiset.card σ.cycleType with hk
   have hrep := CFSG.RankThree.PartOne.SecRank.cycleType_eq_replicate_of_orderOf_two hord
   rw [← hk] at hrep
-  have hsupp : #σ.support = 2 * k :=
+  have hsupp : #σ.supportFinset = 2 * k :=
     (CFSG.ProperTwoGeneratedCore.Lemma37.cycleType_eq_replicate_iff_of_sq_eq_one hsq k).mp hrep
-  have hle : #σ.support ≤ 9 := (Finset.card_le_univ _).trans (by simp)
+  have hle : #σ.supportFinset ≤ 9 := (Finset.card_le_univ _).trans (by simp)
   have hk0 : k ≠ 0 := by
     intro h0
     apply hσ1
@@ -149,7 +151,7 @@ theorem map_support_of_commute {x : alternatingGroup (Fin 9)} {σ : Perm (Fin 9)
     (hC : ∀ c ∈ Subgroup.centralizer ({x} : Set (alternatingGroup (Fin 9))),
       σ * (c : Perm (Fin 9)) * σ⁻¹ = c)
     (p : Perm (Fin 9)) (hp : sign p = 1) (hpx : p * (x : Perm (Fin 9)) = x * p) :
-    p.support.map σ.toEmbedding = p.support :=
+    p.supportFinset.map σ.toEmbedding = p.supportFinset :=
   map_support_eq_of_conj_eq (hC (aNineOf p hp) (mem_centralizer_singleton_iff.mpr
     (Subtype.ext hpx)))
 
@@ -162,12 +164,12 @@ theorem eq_one_of_odd_of_commute_aNineEGenX {σ : Perm (Fin 9)} (hσ : Odd (orde
   have hD := map_support_of_commute hC (swap 0 1 * swap 6 7) (by decide) (by decide +kernel)
   have hE := map_support_of_commute hC (swap 2 3 * swap 6 7) (by decide) (by decide +kernel)
   have hX := map_support_eq_of_conj_eq (hC aNineEGenX (mem_centralizer_singleton_iff.mpr rfl))
-  rw [show (swap 0 1 * swap 2 3 : Perm (Fin 9)).support = {0, 1, 2, 3} by decide +kernel] at hA
-  rw [show (swap 0 1 * swap 4 5 : Perm (Fin 9)).support = {0, 1, 4, 5} by decide +kernel] at hB
-  rw [show (swap 2 3 * swap 4 5 : Perm (Fin 9)).support = {2, 3, 4, 5} by decide +kernel] at hC'
-  rw [show (swap 0 1 * swap 6 7 : Perm (Fin 9)).support = {0, 1, 6, 7} by decide +kernel] at hD
-  rw [show (swap 2 3 * swap 6 7 : Perm (Fin 9)).support = {2, 3, 6, 7} by decide +kernel] at hE
-  rw [show (aNineEGenX : Perm (Fin 9)).support = {0, 1, 2, 3, 4, 5, 6, 7} by decide +kernel]
+  rw [show (swap 0 1 * swap 2 3 : Perm (Fin 9)).supportFinset = {0, 1, 2, 3} by decide +kernel] at hA
+  rw [show (swap 0 1 * swap 4 5 : Perm (Fin 9)).supportFinset = {0, 1, 4, 5} by decide +kernel] at hB
+  rw [show (swap 2 3 * swap 4 5 : Perm (Fin 9)).supportFinset = {2, 3, 4, 5} by decide +kernel] at hC'
+  rw [show (swap 0 1 * swap 6 7 : Perm (Fin 9)).supportFinset = {0, 1, 6, 7} by decide +kernel] at hD
+  rw [show (swap 2 3 * swap 6 7 : Perm (Fin 9)).supportFinset = {2, 3, 6, 7} by decide +kernel] at hE
+  rw [show (aNineEGenX : Perm (Fin 9)).supportFinset = {0, 1, 2, 3, 4, 5, 6, 7} by decide +kernel]
     at hX
   have p01 : ({0, 1} : Finset (Fin 9)).map σ.toEmbedding = {0, 1} := by
     rw [show ({0, 1} : Finset (Fin 9)) = {0, 1, 2, 3} ∩ {0, 1, 4, 5} by decide, Finset.map_inter,
@@ -226,16 +228,16 @@ theorem eq_one_of_odd_of_commute_aNineInvTwo {σ : Perm (Fin 9)} (hσ : Odd (ord
   have d0167 := map_support_of_commute hC (swap 0 1 * swap 6 7) (by decide) (by decide +kernel)
   have d2345 := map_support_of_commute hC (swap 2 3 * swap 4 5) (by decide) (by decide +kernel)
   have d2367 := map_support_of_commute hC (swap 2 3 * swap 6 7) (by decide) (by decide +kernel)
-  rw [show (swap 4 5 * swap 5 6 : Perm (Fin 9)).support = {4, 5, 6} by decide +kernel] at t456
-  rw [show (swap 4 7 * swap 7 8 : Perm (Fin 9)).support = {4, 7, 8} by decide +kernel] at t478
-  rw [show (swap 5 7 * swap 7 8 : Perm (Fin 9)).support = {5, 7, 8} by decide +kernel] at t578
-  rw [show (swap 6 7 * swap 7 8 : Perm (Fin 9)).support = {6, 7, 8} by decide +kernel] at t678
-  rw [show (swap 4 5 * swap 5 7 : Perm (Fin 9)).support = {4, 5, 7} by decide +kernel] at t457
-  rw [show (swap 4 5 * swap 5 8 : Perm (Fin 9)).support = {4, 5, 8} by decide +kernel] at t458
-  rw [show (swap 0 1 * swap 4 5 : Perm (Fin 9)).support = {0, 1, 4, 5} by decide +kernel] at d0145
-  rw [show (swap 0 1 * swap 6 7 : Perm (Fin 9)).support = {0, 1, 6, 7} by decide +kernel] at d0167
-  rw [show (swap 2 3 * swap 4 5 : Perm (Fin 9)).support = {2, 3, 4, 5} by decide +kernel] at d2345
-  rw [show (swap 2 3 * swap 6 7 : Perm (Fin 9)).support = {2, 3, 6, 7} by decide +kernel] at d2367
+  rw [show (swap 4 5 * swap 5 6 : Perm (Fin 9)).supportFinset = {4, 5, 6} by decide +kernel] at t456
+  rw [show (swap 4 7 * swap 7 8 : Perm (Fin 9)).supportFinset = {4, 7, 8} by decide +kernel] at t478
+  rw [show (swap 5 7 * swap 7 8 : Perm (Fin 9)).supportFinset = {5, 7, 8} by decide +kernel] at t578
+  rw [show (swap 6 7 * swap 7 8 : Perm (Fin 9)).supportFinset = {6, 7, 8} by decide +kernel] at t678
+  rw [show (swap 4 5 * swap 5 7 : Perm (Fin 9)).supportFinset = {4, 5, 7} by decide +kernel] at t457
+  rw [show (swap 4 5 * swap 5 8 : Perm (Fin 9)).supportFinset = {4, 5, 8} by decide +kernel] at t458
+  rw [show (swap 0 1 * swap 4 5 : Perm (Fin 9)).supportFinset = {0, 1, 4, 5} by decide +kernel] at d0145
+  rw [show (swap 0 1 * swap 6 7 : Perm (Fin 9)).supportFinset = {0, 1, 6, 7} by decide +kernel] at d0167
+  rw [show (swap 2 3 * swap 4 5 : Perm (Fin 9)).supportFinset = {2, 3, 4, 5} by decide +kernel] at d2345
+  rw [show (swap 2 3 * swap 6 7 : Perm (Fin 9)).supportFinset = {2, 3, 6, 7} by decide +kernel] at d2367
   have h4 : σ 4 = 4 := apply_of_map_singleton (by
     rw [show ({4} : Finset (Fin 9)) = {4, 5, 6} ∩ {4, 7, 8} by decide, Finset.map_inter, t456,
       t478])
@@ -313,12 +315,6 @@ theorem odd_card_involutionOddCore {X : Type*} [Group X] [Finite X] (a : X) :
   rw [ClassicalInvolution.Balance.involutionOddCore_eq_oddCoreCentralizer]
   exact ClassicalInvolution.Balance.odd_card_oddCoreCentralizer _
 
-theorem involutionOddCore_le_centralizer {X : Type*} [Group X] (a : X) :
-    Assembly.Dichotomy.involutionOddCore a ≤ Subgroup.centralizer ({a} : Set X) := by
-  rw [ClassicalInvolution.Balance.involutionOddCore_eq_oddCoreCentralizer,
-    ← ClassicalInvolution.Balance.centralizer_zpowers_eq]
-  exact ClassicalInvolution.Balance.oddCoreCentralizer_le_centralizer _
-
 theorem sq_eq_one_of_mem_aNineEZero {f : alternatingGroup (Fin 9)} (hf : f ∈ ANineEZero) :
     f ^ 2 = 1 := by
   obtain ⟨v, hv⟩ := isRegularTriple_aNineEZero.exists_tripleWord_eq_coe hf
@@ -376,7 +372,7 @@ theorem lt_four_iff_of_mem_centralizer {k : alternatingGroup (Fin 9)}
     rw [Subgroup.coe_mul, Subgroup.coe_mul] at h
     rw [h, mul_inv_cancel_right]
   have hS := map_support_eq_of_conj_eq hc
-  rw [show (aNineInvTwo : Perm (Fin 9)).support = {0, 1, 2, 3} by decide +kernel] at hS
+  rw [show (aNineInvTwo : Perm (Fin 9)).supportFinset = {0, 1, 2, 3} by decide +kernel] at hS
   have hmem : ∀ j : Fin 9, j ∈ ({0, 1, 2, 3} : Finset (Fin 9)) ↔ j.val < 4 := by decide
   rw [← hmem, ← hmem]
   constructor
@@ -401,7 +397,7 @@ theorem involutionOddCore_aNineInvTwo :
   set C := Subgroup.centralizer ({aNineInvTwo} : Set (alternatingGroup (Fin 9))) with hCdef
   set F := ANineEZero ⊓ C with hFdef
   have hK : Odd (Nat.card K) := odd_card_involutionOddCore _
-  have hKC : K ≤ C := involutionOddCore_le_centralizer _
+  have hKC : K ≤ C := ClassicalInvolution.Balance.involutionOddCore_le_centralizer _
   have hF2 : IsPGroup 2 F :=
     (IsPGroup.of_card (n := 3) (by rw [card_aNineEZero]; norm_num)).to_le inf_le_left
   have hFK : F ≤ normalizer (K : Set (alternatingGroup (Fin 9))) :=
@@ -514,7 +510,7 @@ theorem isInvolutionCoreFree_A9 : IsInvolutionCoreFree (alternatingGroup (Fin 9)
   have hnab : ∃ a b : alternatingGroup (Fin 9), a * b ≠ b * a :=
     ⟨aNineOf (swap 0 1 * swap 1 2) (by decide), aNineOf (swap 1 2 * swap 2 3) (by decide),
       fun h => absurd (congrArg Subtype.val h) (by decide +kernel)⟩
-  have hZ : center (alternatingGroup (Fin 9)) = ⊥ := GrSLit.center_eq_bot_of_simple hnab
+  have hZ : center (alternatingGroup (Fin 9)) = ⊥ := center_eq_bot_of_nonabelian hnab
   exact isInvolutionCoreFree_of_rigid hZ (fun x hx2 => (rigidAt_A9 x hx2).1)
     fun x hx2 => (rigidAt_A9 x hx2).2
 

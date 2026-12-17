@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5Sit15a
 public import CFSG.Quasithin.H13.A5S1515b
 public import CFSG.Quasithin.H13.A5SitY
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 open CFSG.Quasithin.H13.A5.Orth
 open CFSG.Quasithin.H13.A5 (comm_of_conj_eq_inv_sq conj_eq_sq_of_conj_eq_inv pairSub mem_pairSub
-  perm3_mul_of_ne perm3_exists_ne perm3_conj_ne)
+  perm3_mul_of_ne perm3_conj_ne)
 
 namespace A5Sit
 
@@ -85,7 +86,7 @@ theorem I_le_H : V ⊔ conjSub P.g⁻¹ V ≤ H := sup_le S.V_le_H (S.hF.conjSub
 
 theorem Q_le_NI :
     pCoreOf 2 H ≤ Subgroup.normalizer ((V ⊔ conjSub P.g⁻¹ V : Subgroup G) : Set G) := by
-  refine B2F.le_normalizer_sup S.Q_le_NV fun q hq => ?_
+  refine A1a.le_normalizer_sup S.Q_le_NV fun q hq => ?_
   rw [Subgroup.mem_normalizer_iff]
   intro x
   have hq' : P.g * q * P.g⁻¹ ∈ pCoreOf 2 H :=
@@ -126,7 +127,7 @@ theorem mem_U_of_mem_L1_Q {x : G} (hx : x ∈ L₁) (hq : x ∈ pCoreOf 2 H) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [P.U_eq]
   refine le_pCoreOf_of_le_normalizer 2 (inf_le_left : L₁ ⊓ pCoreOf 2 H ≤ L₁)
-    (F7.le_normalizer_inf Subgroup.le_normalizer (S.L1_le_H.trans (le_normalizer_pCoreOf 2 H)))
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (S.L1_le_H.trans (le_normalizer_pCoreOf 2 H)))
     ((pCoreOf_isPGroup 2 H).to_le inf_le_right) ⟨hx, hq⟩
 
 theorem L1_trichotomy {x : G} (hx : x ∈ L₁) :
@@ -318,7 +319,7 @@ theorem S3_facts : P.g⁻¹ * P.v * P.g * P.v⁻¹ ∉ pCoreOf 2 H ∧
       rcases hV'img w hw with h | h
       · exact Or.inl h
       · exact Or.inr (h.trans hab.symm)
-    obtain ⟨ρ, hρ1, hρa⟩ := perm3_exists_ne (e (π a))
+    obtain ⟨ρ, hρ1, hρa⟩ := s3_exists_ne (e (π a))
     obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective (e.symm ρ)
     obtain ⟨y, hy, hyq⟩ := hIK q.2
     have hyq' : y = q := Subtype.ext hyq

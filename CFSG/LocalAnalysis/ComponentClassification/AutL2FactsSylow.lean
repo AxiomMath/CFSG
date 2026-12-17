@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsDihedral
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2DihedralSylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public noncomputable section
 

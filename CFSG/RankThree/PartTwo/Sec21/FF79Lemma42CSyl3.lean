@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42CBase
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem zpow_eq_of_dvd {x : G} (hx : x ^ 3 = 1) {i j : ℤ} (h : (3 : ℤ) ∣ i - j) :
-    x ^ i = x ^ j := by
-  obtain ⟨m, hm⟩ := h
-  have h3 : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx
-  rw [show i = j + 3 * m by omega, zpow_add, zpow_mul, h3, one_zpow, mul_one]
 
 namespace BGen
 
@@ -157,10 +151,6 @@ end Psi
 section Sec4
 
 omit [Finite G] in
-private theorem conj_inv_eq {n x y : G} (h : n * x * n⁻¹ = y) : n⁻¹ * y * n = x := by
-  rw [← h]; group
-
-omit [Finite G] in
 private theorem conj_mul3 (n : G) (u v w : G) (i j k : ℤ) :
     n * (u ^ i * v ^ j * w ^ k) * n⁻¹ = (n * u * n⁻¹) ^ i * (n * v * n⁻¹) ^ j *
       (n * w * n⁻¹) ^ k := by
@@ -215,10 +205,10 @@ theorem exists_inv_gamma :
   set t := c * a * c⁻¹ with ht
   have t1 : t * b₁ * t⁻¹ = b₂ := by
     calc t * b₁ * t⁻¹ = c * (a * (c⁻¹ * b₁ * c) * a⁻¹) * c⁻¹ := by rw [ht]; group
-      _ = b₂ := by rw [conj_inv_eq c0, a0, c1]
+      _ = b₂ := by rw [conj_inv_of c0, a0, c1]
   have t2 : t * b₂ * t⁻¹ = b₁ := by
     calc t * b₂ * t⁻¹ = c * (a * (c⁻¹ * b₂ * c) * a⁻¹) * c⁻¹ := by rw [ht]; group
-      _ = b₁ := by rw [conj_inv_eq c1, a1, c0]
+      _ = b₁ := by rw [conj_inv_of c1, a1, c0]
   have hβ : t * (b₁ * b₂) * t⁻¹ = b₁ * b₂ := by
     calc t * (b₁ * b₂) * t⁻¹ = (t * b₁ * t⁻¹) * (t * b₂ * t⁻¹) := by group
       _ = b₁ * b₂ := by rw [t1, t2, hB.comm.2.2]

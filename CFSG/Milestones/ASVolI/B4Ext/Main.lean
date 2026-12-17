@@ -84,7 +84,7 @@ theorem burnsideB49x_complement_nat (ρ : (W ≃ₗ[ZMod 2] W) →* (V ≃ₗ[ZM
     (θ.symm : ↥(LinearMap.ker q) →ₗ[ZMod 2] W) ∘ₗ burnsideB49x_defect ρ q hq s hs' g
   have hθδ : ∀ g x, ((θ (δ g x) : ↥(LinearMap.ker q)) : V) = ρ g (s (g.symm x)) - s x := by
     intro g x
-    simp only [δ, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
+    simp only [δ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
       burnsideB49x_defect_apply]
   have hδ : δ ∈ Z1A (burnsideB49x_muN W) := by
     intro g h
@@ -102,7 +102,7 @@ theorem burnsideB49x_complement_nat (ρ : (W ≃ₗ[ZMod 2] W) →* (V ≃ₗ[ZM
     s - (LinearMap.ker q).subtype ∘ₗ (θ : W →ₗ[ZMod 2] ↥(LinearMap.ker q)) ∘ₗ Y
   have hs'q : ∀ x, q (s' x) = x := fun x => by
     simp only [s', LinearMap.sub_apply, map_sub, LinearMap.comp_apply, Submodule.subtype_apply,
-      LinearEquiv.coe_coe, hs', LinearMap.mem_ker.1 (θ (Y x)).2, sub_zero]
+      LinearEquiv.coe_toLinearMap, hs', LinearMap.mem_ker.1 (θ (Y x)).2, sub_zero]
   have hs'e : ∀ g x, ρ g (s' x) = s' (g x) := by
     intro g x
     have h1 := congrArg (fun f : W →ₗ[ZMod 2] W => ((θ (f (g x)) : ↥(LinearMap.ker q)) : V))
@@ -110,7 +110,7 @@ theorem burnsideB49x_complement_nat (ρ : (W ≃ₗ[ZMod 2] W) →* (V ≃ₗ[ZM
     simp only [coboundaryA_apply, LinearMap.sub_apply, burnsideB49x_muN_apply,
       LinearEquiv.symm_apply_apply, map_sub, Submodule.coe_sub, hθ, hθδ] at h1
     simp only [s', LinearMap.sub_apply, map_sub, LinearMap.comp_apply, Submodule.subtype_apply,
-      LinearEquiv.coe_coe]
+      LinearEquiv.coe_toLinearMap]
     rw [sub_eq_sub_iff_sub_eq_sub]
     exact h1.symm
   refine ⟨LinearMap.range s', ?_, burnsideB49_isCompl_of_section hs'q⟩
@@ -160,7 +160,7 @@ theorem burnsideB49x_complement_dual [Finite V] (ρ : (W ≃ₗ[ZMod 2] W) →* 
       ↥(LinearMap.ker q)) ∘ₗ Y
   have hs'q : ∀ x, q (s' x) = x := fun x => by
     simp only [s', LinearMap.sub_apply, map_sub, LinearMap.comp_apply, Submodule.subtype_apply,
-      LinearEquiv.coe_coe, hs', LinearMap.mem_ker.1 (Θ.symm (Y x)).2, sub_zero]
+      LinearEquiv.coe_toLinearMap, hs', LinearMap.mem_ker.1 (Θ.symm (Y x)).2, sub_zero]
   have hs'e : ∀ g x, ρ g (s' x) = s' (g x) := by
     intro g x
     have h1 : Θ (burnsideB49x_defect ρ q hq s hs' g (g x)) =
@@ -174,7 +174,7 @@ theorem burnsideB49x_complement_dual [Finite V] (ρ : (W ≃ₗ[ZMod 2] W) →* 
     have h2 := congrArg (fun u : ↥(LinearMap.ker q) => (u : V)) (Θ.injective h1)
     simp only [burnsideB49x_defect_apply, LinearEquiv.symm_apply_apply, Submodule.coe_sub] at h2
     simp only [s', LinearMap.sub_apply, map_sub, LinearMap.comp_apply, Submodule.subtype_apply,
-      LinearEquiv.coe_coe]
+      LinearEquiv.coe_toLinearMap]
     rw [sub_eq_sub_iff_sub_eq_sub] at h2
     rw [h2]
   refine ⟨LinearMap.range s', ?_, burnsideB49_isCompl_of_section hs'q⟩

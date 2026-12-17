@@ -3,6 +3,11 @@ module
 public import CFSG.CharacterTheory.Semidihedral.OrderedPairLocalTransport
 public import CFSG.CharacterTheory.Semidihedral.Local.FourGroupCyclingOddControl
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimewiseScalarInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -61,24 +66,6 @@ theorem original_normal_complement_literal_semidirect (N U A : Subgroup G)
   intro n
   exact ⟨(e.symm n).left, (e.symm n).right,
     congrArg (fun z : N => (z : G)) (e.apply_symm_apply n)⟩
-
-theorem invariant_ambient_sylow_containing [Finite G] {ell : ℕ} (hell : ell.Prime)
-    (V R X : Subgroup G) (hV2 : IsPGroup 2 V) (hRodd : Odd (Nat.card R))
-    (hVR : V ≤ Subgroup.normalizer (R : Set G)) (hXR : X ≤ R)
-    (hXp : IsPGroup ell X) (hVX : V ≤ Subgroup.normalizer (X : Set G)) :
-    ∃ Q : Sylow ell R, X ≤ (Q : Subgroup R).map R.subtype ∧
-      V ≤ Subgroup.normalizer ((Q : Subgroup R).map R.subtype : Set G) := by
-  let _action := conjugationAction V R hVR
-  obtain ⟨Q, hXQ, hQInv⟩ := invariant_sylow_containing 2 ell Nat.prime_two hell
-    hV2 hRodd.coprime_two_left (X.subgroupOf R) hXp.comap_subtype
-    (normalized_subgroup_invariant_subgroup V R X hVR hVX)
-  refine ⟨Q, ?_, invariant_subgroup_map_normalized V R hVR (Q : Subgroup R) ?_⟩
-  · have h := Subgroup.map_mono (f := R.subtype) hXQ
-    rwa [Subgroup.map_subgroupOf_eq_of_le hXR] at h
-  · change ∀ v : V, ∀ x ∈ (Q : Subgroup R), v • x ∈ (Q : Subgroup R)
-    intro v x hx
-    have h := Subgroup.smul_mem_pointwise_smul x v (Q : Subgroup R) hx
-    rwa [← Sylow.pointwise_smul_def, hQInv] at h
 
 theorem ambient_sylow_frattini [Finite G] {ell : ℕ} (hell : ell.Prime)
     (H D : Subgroup G) (hDH : D ≤ H) (hDn : (D.subgroupOf H).Normal)
@@ -210,10 +197,10 @@ theorem factorization_restricts_odd_core_quotient_centrality
       Subgroup.center (A ⧸ CFSG.pPrimeCore 2 A) := by
   have hRAn : (R.subgroupOf A).Normal := hRn.comap (Subgroup.inclusion hAK)
   have hRAodd : Odd (Nat.card (R.subgroupOf A)) := by
-    rw [card_subgroupOf_eq]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf]
     exact hRodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have hRAcore : R.subgroupOf A ≤ CFSG.pPrimeCore 2 A := by
-    rw [← original_oddCore_eq_twoPrimeCore]
+    rw [← ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
     exact CFSG.ComponentClassification.OddCore.maximal A (R.subgroupOf A) hRAn hRAodd
   let q := QuotientGroup.mk' (CFSG.pPrimeCore 2 A)
   let tA : A := ⟨t, htA⟩
@@ -326,27 +313,6 @@ theorem invariant_sylow_adjust_preserves_actor [Finite G] {ell : ℕ} (hell : el
     ((c : G) * g) * v * ((c : G) * g)⁻¹ = c * (g * v * g⁻¹) * (c : G)⁻¹ := by group
     _ = g * v * g⁻¹ := hcomm.symm.mul_inv_cancel
 
-theorem original_pair_centralizer_eq (t s : G) :
-    Subgroup.centralizer (Subgroup.closure ({t, s} : Set G) : Set G) =
-      Subgroup.centralizer ({t} : Set G) ⊓ Subgroup.centralizer ({s} : Set G) := by
-  ext x
-  constructor
-  · intro hx
-    exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr
-      (Subgroup.mem_centralizer_iff.mp hx t (Subgroup.subset_closure (by simp))).symm,
-      Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_iff.mp hx s (Subgroup.subset_closure (by simp))).symm⟩
-  · intro hx
-    have hVx : Subgroup.closure ({t, s} : Set G) ≤ Subgroup.centralizer ({x} : Set G) := by
-      apply (Subgroup.closure_le _).mpr
-      rintro y (rfl | rfl)
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr
-          (Subgroup.mem_centralizer_singleton_iff.mp hx.1).symm
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr
-          (Subgroup.mem_centralizer_singleton_iff.mp hx.2).symm
-    exact Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      Subgroup.mem_centralizer_singleton_iff.mp (hVx hy)
-
 theorem odd_subgroup_le_four_complement (C V D X : Subgroup G)
     [IsKleinFour V] (hVC : V ≤ C) (hDC : D ≤ C) (hDn : (D.subgroupOf C).Normal)
     (hgen : V ⊔ D = C) (hXodd : Odd (Nat.card X)) (hXC : X ≤ C) : X ≤ D := by
@@ -420,7 +386,7 @@ theorem stationary_layer_cover_local_prime_is_centralized_or_inverted
   let : Fact ell.Prime := ⟨hell⟩
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let : Group.IsPerfect G :=
-    CFSG.Semidihedral.CoreFreeDihedral.isPerfect_of_simple_nonabelian hGnonab
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   let V := Subgroup.closure ({t, s} : Set G)
   let Na := (N t).map (C t).subtype
   let Po := originalSylowAmbient t P
@@ -443,8 +409,8 @@ theorem stationary_layer_cover_local_prime_is_centralized_or_inverted
       (actual_centralizer_core_normalized t (C t) le_rfl)
   have hNodd : Odd (Nat.card Na) := by
     rw [Subgroup.card_subtype]
-    exact actual_centralizer_core_odd t
-  have hellodd : Odd ell := (actual_centralizer_core_odd t).of_dvd_nat hellN
+    exact Local.odd_card_N t
+  have hellodd : Odd ell := (Local.odd_card_N t).of_dvd_nat hellN
   have hPcover : ((Subgroup.centralizer (Po : Set G)).subgroupOf (C t) ⊓
       originalLayerPreimage t).map (nu t) = originalSection t := by
     rw [original_sylow_centralizer_restriction]
@@ -455,7 +421,7 @@ theorem stationary_layer_cover_local_prime_is_centralized_or_inverted
         (Subgroup.normalizer (Po : Set G))).subtype).map
           (Subgroup.normalizer (Po : Set G)).subtype = Po := by
     change ∃ P0 : Sylow ell (CFSG.oddCore (Subgroup.normalizer (Po : Set G))), _ at hPstationOdd
-    rw [original_oddCore_eq_twoPrimeCore] at hPstationOdd
+    rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] at hPstationOdd
     exact hPstationOdd
   obtain ⟨SV, hVSV⟩ := hV2.exists_le_sylow
   obtain ⟨-, hZD, -, -, -⟩ := four_and_quaternion_eight_local_normalizer_quotients
@@ -480,7 +446,7 @@ theorem stationary_layer_cover_local_prime_is_centralized_or_inverted
     exact sup_le_sup (Subgroup.map_subtype_le _) le_rfl
   have hDodd : Odd (Nat.card D) := ambientOddCore_odd M
   have hCVpair : CV = C t ⊓ Subgroup.centralizer ({s} : Set G) :=
-    original_pair_centralizer_eq t s
+    centralizer_closure_pair_eq_inf t s
   have hDCt : D ≤ C t := hDCV.trans (by rw [hCVpair]; exact inf_le_left)
   let PD : Sylow ell D := Classical.choice inferInstance
   let Da := (PD : Subgroup D).map D.subtype
@@ -500,7 +466,7 @@ theorem stationary_layer_cover_local_prime_is_centralized_or_inverted
   have hVND : V ≤ Subgroup.normalizer (ND : Set G) :=
     (le_inf hVN (V.le_normalizer.trans hMD)).trans
       (Subgroup.inf_normalizer_le_normalizer_sup Na D)
-  obtain ⟨Q, hDaQ, hVQ⟩ := invariant_ambient_sylow_containing hell V ND Da hV2 hNDodd
+  obtain ⟨Q, hDaQ, hVQ⟩ := Wreathed.StationaryScalarCoverage.exists_invariant_sylow_containing hell V ND Da hV2 hNDodd
     hVND (hDaD.trans le_sup_right) (PD.isPGroup.map D.subtype) hVDa
   let Qa := (Q : Subgroup ND).map ND.subtype
   obtain ⟨Pi, hPi⟩ := ambient_normal_sylow_intersection hell ND Na le_sup_left hNnormalND Q
@@ -558,12 +524,12 @@ theorem stationary_layer_cover_local_prime_is_centralized_or_inverted
     have hRintrinsic : CFSG.pPrimeCore 2 (Subgroup.normalizer (U : Set G)) ≠ ⊥ := by
       intro hbot
       apply hRK
-      simp only [ambientOddCore, original_oddCore_eq_twoPrimeCore, hbot, Subgroup.map_bot]
+      simp only [ambientOddCore, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore, hbot, Subgroup.map_bot]
     have h :=
       PerfectLayerNormalization.original_full_layer_cover_forces_core_centralizer_factorization
       hGnonab hrecognition n hn S0 f0 t s ht hs hsC hts.symm hnonab hcentral hnc p f hp hpodd hf
         hq hmodel (Subgroup.normalizer (U : Set G)) hVK hRintrinsic hcovK
-    simpa only [ambientOddCore, original_oddCore_eq_twoPrimeCore] using h.1
+    simpa only [ambientOddCore, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] using h.1
   have hPaScalar : (∀ x ∈ Pa, s * x * s⁻¹ = x) ∨ (∀ x ∈ Pa, s * x * s⁻¹ = x⁻¹) := by
     let F := Pa ⊓ Subgroup.centralizer ({s} : Set G)
     have hFodd := odd_card_of_pgroup hell hellodd F (hPap.to_le inf_le_left)
@@ -633,7 +599,7 @@ theorem stationary_layer_cover_local_prime_is_centralized_or_inverted
       n hn S0 f0 H A V hAH hAn hVA t htV ht1 htAcentral g1 hg1.2 hg1.1 hg1free
     have hP1R : P1 ≤ R := by
       change P1 ≤ (CFSG.oddCore H).map H.subtype
-      rw [original_oddCore_eq_twoPrimeCore]
+      rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
       exact hcontrol.2.2.2.2.2.2.2 P1 inf_le_right hP1odd hVP1
     have hRH : R ≤ H := ambientOddCore_le H
     have hRn : (R.subgroupOf H).Normal := by
@@ -642,7 +608,7 @@ theorem stationary_layer_cover_local_prime_is_centralized_or_inverted
     have hVH : V ≤ H := hVA.trans hAH
     have hVR : V ≤ Subgroup.normalizer (R : Set G) := hVH.trans
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hRH).mp hRn)
-    obtain ⟨W, hP1W, hVW⟩ := invariant_ambient_sylow_containing hell V R P1 hV2
+    obtain ⟨W, hP1W, hVW⟩ := Wreathed.StationaryScalarCoverage.exists_invariant_sylow_containing hell V R P1 hV2
       (ambientOddCore_odd H) hVR hP1R hP1p hVP1
     let Wa := (W : Subgroup R).map R.subtype
     obtain ⟨g2, hg2, hg2W, hg2V⟩ := invariant_sylow_adjust_preserves_actor hell H R V
@@ -747,7 +713,7 @@ theorem original_all_prime_stationary_local_inverted_hall_subgroup
   let A := Na ⊓ Subgroup.centralizer ({s} : Set G)
   have hodd : Odd (Nat.card Na) := by
     rw [Subgroup.card_subtype]
-    exact actual_centralizer_core_odd t
+    exact Local.odd_card_N t
   have hsolv : Group.IsSolvable Na := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   have hsNa : s ∈ Subgroup.normalizer (Na : Set G) :=
     actual_centralizer_core_normalized t (C t) le_rfl hsC

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCConjugate
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBMFourGroupNormalizer
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,12 +16,6 @@ namespace CFSG.LocalAnalysis.GorensteinLyons
 open Subgroup
 
 variable {U : Type*} [Group U]
-
-theorem inv_mul_zpow_mul_of_conj {y r : U} {j : ℤ} (h : r⁻¹ * y * r = y ^ j) (i : ℤ) :
-    r⁻¹ * y ^ i * r = y ^ (j * i) := by
-  have := conj_zpow (i := i) (a := r⁻¹) (b := y)
-  rw [inv_inv] at this
-  rw [← this, h, ← zpow_mul]
 
 theorem principal_cyclic_two_extension_characteristic_four_group [Finite U]
     (_hU : IsPGroup 2 U) {k : ℕ} (hk : 3 ≤ k) {y : U} (hy : orderOf y = 2 ^ k)
@@ -52,7 +50,7 @@ theorem principal_cyclic_two_extension_characteristic_four_group [Finite U]
   obtain ⟨c, hc⟩ := mem_zpowers_iff.mp (sq_mem_of_index_two hYi r)
   have hceven : (2 : ℤ) ∣ c := by
     have h1 : r⁻¹ * r ^ 2 * r = r ^ 2 := by group
-    rw [← hc, inv_mul_zpow_mul_of_conj hj] at h1
+    rw [← hc, conj_zpow_eq_zpow_mul hj] at h1
     have h2 : y ^ (((1 + 4 * N : ℕ) : ℤ) * c - c) = 1 := by
       rw [zpow_sub, h1, mul_inv_cancel]
     rw [hyz] at h2
@@ -72,7 +70,7 @@ theorem principal_cyclic_two_extension_characteristic_four_group [Finite U]
     have h1 : (r * y ^ e) ^ 2 = r ^ 2 * (r⁻¹ * y ^ e * r) * y ^ e := by
       rw [pow_two, pow_two]
       group
-    rw [h1, inv_mul_zpow_mul_of_conj hj, ← hc, ← zpow_add, ← zpow_add]
+    rw [h1, conj_zpow_eq_zpow_mul hj, ← hc, ← zpow_add, ← zpow_add]
     congr 1
     push_cast
     ring
@@ -129,7 +127,7 @@ theorem principal_cyclic_two_extension_characteristic_four_group [Finite U]
     · intro hg
       by_cases hgY : g ∈ zpowers y
       · left
-        have := eq_of_orderOf_eq_two_of_isCyclic (X := zpowers y) (u := ⟨g, hgY⟩)
+        have := Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic (A := zpowers y) (u := ⟨g, hgY⟩)
           (v := ⟨z, hzY⟩) (by rw [Subgroup.orderOf_mk, hg]) (by rw [Subgroup.orderOf_mk, hzo])
         exact congrArg Subtype.val this
       · right
@@ -168,7 +166,7 @@ theorem principal_cyclic_two_extension_characteristic_four_group [Finite U]
           rw [hz, ← zpow_natCast, ← zpow_mul]
           push_cast
           rfl
-        rcases eq_one_or_eq_of_mem_zpowers hzo (zpow_mem (mem_zpowers z) q) with h1 | h1
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements hzo (zpow_mem (mem_zpowers z) q) with h1 | h1
         · left
           rw [hgxe, zpow_add, ← mul_assoc, ← hx, hyq, h1, mul_one]
         · right

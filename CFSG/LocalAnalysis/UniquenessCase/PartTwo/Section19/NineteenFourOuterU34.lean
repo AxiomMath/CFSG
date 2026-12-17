@@ -98,7 +98,7 @@ theorem mem_normalizer_zpowers_sup_pCoreOf_of_rhoL_mem_zpowers {D : Data G}
       ext
       simp [div_eq_mul_inv]
     rw [hcoe] at hdiv
-    exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := L)
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := L)
       (⟨(t * x * t⁻¹) * (x ^ k)⁻¹, hmemL⟩ : ↥L)).mpr hdiv
   have hmem : t * x * t⁻¹ ∈ Subgroup.zpowers x ⊔ Q := by
     have heq : t * x * t⁻¹ = ((t * x * t⁻¹) * (x ^ k)⁻¹) * (x ^ k) := by group
@@ -142,7 +142,7 @@ theorem calP19_4_nonempty_of_outer_U34 (hU : Inputs1719.K_U34OuterInv) (D : Data
       have hKleL : K ≤ L := hJsup.symm ▸ le_sup_right
       rcases dichotomy_19 h with ⟨-, x, hxM, hKx⟩ | ⟨-, hLn, -⟩
       · have hcard : Nat.card K = Nat.card L := by
-          rw [hKx, E3.card_conjSubgroup]
+          rw [hKx, S153E.card_conjSubgroup153]
         exact h.hne (Subgroup.eq_of_le_of_card_ge hKleL (le_of_eq hcard.symm))
       · exact hnotN hLn
   have hMN : D.M ≤ normalizer (L : Set G) :=
@@ -164,7 +164,7 @@ theorem calP19_4_nonempty_of_outer_U34 (hU : Inputs1719.K_U34OuterInv) (D : Data
   have hAeq : A = conjSubgroup V₀ g :=
     (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup hV0.2.2.2.isPGroup g) hAg).1 hmq
   have hAel : IsElemAbelian 2 A := hAeq ▸ E3.isElemAbelian_conjSubgroup hV0.2.2.2 g
-  obtain ⟨a, haA, haout⟩ := IsConcreteLE.not_le_iff_exists.mp hout
+  obtain ⟨a, haA, haout⟩ := not_le_iff_exists_mem_notMem.mp hout
   have haT : a ∈ D.T := hAT haA
   have haN : a ∈ normalizer (L : Set G) := hTL haT
   have hσout : UC6S846.rhoL L ⟨a, haN⟩ ∉
@@ -252,7 +252,7 @@ theorem calP19_4_nonempty_of_outer_U34 (hU : Inputs1719.K_U34OuterInv) (D : Data
       change (QuotientGroup.mk (⟨a * (xL : G) * a⁻¹ * (xL : G)⁻¹, hcommL⟩ :
         ↥L) : Bar2 L) = 1
       rw [QuotientGroup.eq_one_iff]
-      exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := L)
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := L)
         (⟨a * (xL : G) * a⁻¹ * (xL : G)⁻¹, hcommL⟩ : ↥L)).mp hmemO2
     have himg : QuotientGroup.mk' (CFSG.pCore 2 ↥L)
         ⟨a * (xL : G) * a⁻¹ * (xL : G)⁻¹, hcommL⟩ =

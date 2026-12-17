@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneSLThreeCases
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneTypeThree
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem exists_w_of_irred (hK : PiField true p f K) (hq : ModThree true (p ^ f))
     obtain ⟨s, hs⟩ := isPGLAt_inv_mul_mem hK hq hy hY
     have hYy : Y = y * GeneralLinearGroup.scalar (Fin 3) s := by rw [hs]; group
     have hdet := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K).det) hYy
-    simp only [Units.val_mul, det_mul, det_scalar_three] at hdet
+    simp only [Units.val_mul, det_mul, det_scalar_val] at hdet
     rw [(mem_slPi_true _).mp hYL, det_eq_of_cube hℓ hyℓ] at hdet
     apply hℓ ((s⁻¹ : Kˣ) : K)
     have hs0 : (s : K) ≠ 0 := s.ne_zero

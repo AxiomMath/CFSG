@@ -4,6 +4,15 @@ public import CFSG.Quasithin.Vol2.Ch3n317
 public import CFSG.Quasithin.Background.E2Three
 public import CFSG.Quasithin.Background.F1Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -12,11 +21,6 @@ open Equiv
 namespace CFSG.Quasithin.Ch3n317A5
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
-
-theorem swap_disjoint_of_commute : ∀ a b c d : Fin 5, a ≠ b → c ≠ d →
-    swap a b ≠ swap c d → swap a b * swap c d = swap c d * swap a b →
-    a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d := by
-  decide
 
 theorem fourGroup_facts : ∀ a b c d : Fin 5, a ≠ b → a ≠ c → a ≠ d → b ≠ c → b ≠ d → c ≠ d →
     (swap b c * swap c d) * (swap a b * swap c d) * (swap c d * swap b c) =
@@ -43,18 +47,6 @@ theorem commute_involution : ∀ a b c d : Fin 5, a ≠ b → a ≠ c → a ≠ 
       h = 1 ∨ h = swap a b * swap c d ∨ h = swap a c * swap b d ∨ h = swap a d * swap b c := by
   decide +kernel
 
-theorem sq_eq_one_of_pow_four : ∀ h : Perm (Fin 5), Perm.sign h = 1 → h ^ 4 = 1 → h ^ 2 = 1 := by
-  decide +kernel
-
-theorem swap_mul_swap_pow_three : ∀ a b c d : Fin 5, a ≠ b → c ≠ d →
-    swap a b * swap c d ≠ swap c d * swap a b →
-    (swap a b * swap c d) ^ 3 = 1 ∧ swap a b * swap c d ≠ 1 := by
-  decide +kernel
-
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem perm_four {Q : Subgroup (Perm (Fin 5))} (hQA : Q ≤ alternatingGroup (Fin 5))
     (hQ4 : Nat.card Q = 4) {a b c d : Fin 5}
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
@@ -69,7 +61,7 @@ theorem perm_four {Q : Subgroup (Perm (Fin 5))} (hQA : Q ≤ alternatingGroup (F
       have := pow_card_eq_one (G := Q) (x := ⟨h, hh⟩)
       rw [← Nat.card_eq_fintype_card, hQ4] at this
       exact congrArg Subtype.val this
-    have := sq_eq_one_of_pow_four h (hQA hh) h4
+    have := pow_four_imp_pow_two h (hQA hh) h4
     rwa [sq] at this
   have hcomm : ∀ h ∈ Q, h * (swap a b * swap c d) = (swap a b * swap c d) * h := by
     intro h hh
@@ -192,7 +184,7 @@ theorem le_normalizer_altOf : L ≤ Subgroup.normalizer (altOf L θ : Set Γ) :=
     simpa using this
 
 theorem card_altOf : Nat.card (altOf L θ) = 60 := by
-  rw [altOf, Subgroup.card_map_of_injective, card_alternatingGroup_five]
+  rw [altOf, Subgroup.card_map_of_injective, card_alternatingGroup_fin_five]
   exact L.subtype_injective.comp θ.symm.injective
 
 theorem altOf_le_of_odd {K : Subgroup Γ} [Finite Γ]
@@ -226,7 +218,7 @@ theorem exists_two_swaps [Finite Γ] {A : Subgroup Γ}
   have hswap2 : ∀ a b : Fin 5, a ≠ b → orderOf (swap a b) = 2 := fun a b hab =>
     Perm.IsSwap.orderOf ⟨a, b, hab, rfl⟩
   obtain ⟨s₁, hs₁⟩ : Sw.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro he
     rw [he, Subgroup.closure_empty, Subgroup.card_bot] at h4
     omega
@@ -244,10 +236,10 @@ theorem exists_two_swaps [Finite Γ] {A : Subgroup Γ}
   have hm₁ : elt L θ (swap a b) ∈ Subgroup.closure Sw := Subgroup.subset_closure hs₁
   have hm₂ : elt L θ (swap c d) ∈ Subgroup.closure Sw := Subgroup.subset_closure hs₂
   by_cases hc : swap a b * swap c d = swap c d * swap a b
-  · obtain ⟨h1, h2, h3, h4'⟩ := swap_disjoint_of_commute a b c d hab hcd hne' hc
+  · obtain ⟨h1, h2, h3, h4'⟩ := swaps_comm_disj a b c d hab hcd hne' hc
     exact ⟨a, b, c, d, hab, h1, h2, h3, h4', hcd, hm₁, hm₂⟩
   · exfalso
-    obtain ⟨h3, h1⟩ := swap_mul_swap_pow_three a b c d hab hcd hc
+    obtain ⟨h3, h1⟩ := swap_noncomm a b c d hab hcd hc
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hord : orderOf (swap a b * swap c d) = 3 := orderOf_eq_prime h3 h1
     have hmem : elt L θ (swap a b * swap c d) ∈ Subgroup.closure Sw := by
@@ -304,27 +296,6 @@ section Decomp
 
 variable {Γ : Type*} [Group Γ] {I : Finset (Subgroup Γ)} (alt : Subgroup Γ → Subgroup Γ)
 
-theorem exists_mul_of_mem_sup {A B : Subgroup Γ} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {g : Γ} (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  let S : Subgroup Γ :=
-    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have := hAB a' ha' b hb
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← this]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have := hAB a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-        rw [mul_inv_rev, ← this] }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hg
-
 theorem card_cases [DecidableEq (Subgroup Γ)] (hIcard : I.card = 1 ∨ I.card = 2) :
     (∃ L, I = {L}) ∨ ∃ L₁ L₂, L₁ ≠ L₂ ∧ I = {L₁, L₂} := by
   rcases hIcard with h | h
@@ -347,7 +318,7 @@ theorem odd_mem_iSup_alt [Finite Γ] (hIcard : I.card = 1 ∨ I.card = 2)
       have h1 : L₁ ∈ ({L₁, L₂} : Finset (Subgroup Γ)) := Finset.mem_insert_self _ _
       have h2 : L₂ ∈ ({L₁, L₂} : Finset (Subgroup Γ)) :=
         Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup (hcomm L₁ h1 L₂ h2 hne) hx
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (hcomm L₁ h1 L₂ h2 hne) hx
       have hab := hcomm L₁ h1 L₂ h2 hne a ha b hb
       have e : a * b * (a * b) = (a * a) * (b * b) := by
         calc a * b * (a * b) = a * (b * a) * b := by group
@@ -372,7 +343,7 @@ theorem sylow_decomp [Finite Γ] (hIcard : I.card = 1 ∨ I.card = 2)
   classical
   have h60 : (60 : ℕ).factorization 2 = 2 := by
     have h : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hN : ∀ L ∈ I, (⨆ L' ∈ I, alt L') ≤ Subgroup.normalizer (alt L : Set Γ) := by
@@ -413,12 +384,12 @@ theorem sylow_decomp [Finite Γ] (hIcard : I.card = 1 ∨ I.card = 2)
         ⨆ (_ : L' ≠ L₁), L') L₂ h2 ?_ ((halt L₂ h2).1 hx.2)
       exact le_iSup_of_le (Ne.symm hne) le_rfl
     have hA : Nat.card ↥(alt L₁ ⊔ alt L₂) = 3600 := by
-      have e := CFSG.Quasithin.B2F.card_sup_mul_card_inf_of_commute hcomm'
+      have e := card_sup_mul_card_inf_of_comm hcomm'
       rw [hind', Subgroup.card_bot, mul_one, (halt L₁ h1).2.2, (halt L₂ h2).2.2] at e
       exact e
     have h3600 : (3600 : ℕ).factorization 2 = 4 := by
       have h : (3600 : ℕ) = 2 ^ 4 * 225 := by norm_num
-      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     have hP16 : Nat.card P = 16 := by
@@ -431,7 +402,7 @@ theorem sylow_decomp [Finite Γ] (hIcard : I.card = 1 ∨ I.card = 2)
       rw [eq_bot_iff, ← hind']
       exact inf_le_inf inf_le_right inf_le_right
     have hS : Nat.card ↥((P ⊓ alt L₁) ⊔ (P ⊓ alt L₂)) = 16 := by
-      have e := CFSG.Quasithin.B2F.card_sup_mul_card_inf_of_commute hcommP
+      have e := card_sup_mul_card_inf_of_comm hcommP
       rw [hindP, Subgroup.card_bot, mul_one, h4 L₁ h1, h4 L₂ h2] at e
       exact e
     exact (Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left)
@@ -456,66 +427,18 @@ theorem card_SL_two_pow {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card
   rw [h1, h4, show (4 ^ n - 1) * (2 ^ n * (2 ^ n - 1)) = 2 ^ n * (4 ^ n - 1) * (2 ^ n - 1) by
     ring, Nat.mul_div_cancel _ hpos]
 
-theorem two_pow_mul_ne_120 (n : ℕ) : 2 ^ n * (4 ^ n - 1) ≠ 120 := by
-  rcases Nat.lt_or_ge n 3 with h | h
-  · interval_cases n <;> norm_num
-  · have h8 : 8 ≤ 2 ^ n := by
-      calc 8 = 2 ^ 3 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h
-    have h64 : 64 ≤ 4 ^ n := by
-      calc 64 = 4 ^ 3 := by norm_num
-        _ ≤ 4 ^ n := Nat.pow_le_pow_right (by norm_num) h
-    have : 63 ≤ 4 ^ n - 1 := by omega
-    nlinarith
-
 variable {W : Type*} [CommGroup W]
-
-theorem card_conjAut (g : MulAut W) (A : Subgroup (MulAut W)) :
-    Nat.card ↥(B1.conjAut g A) = Nat.card ↥A := by
-  have e : B1.conjAut g A = A.map (MulAut.conj g).toMonoidHom := by
-    ext x
-    rw [B1.mem_conjAut, Subgroup.mem_map_equiv]
-    simp
-  rw [e]
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem card_of_isL2Natural {L : Subgroup (MulAut W)} {C : Subgroup W} {n : ℕ}
     (h : E2.IsL2Natural L C n) : Nat.card ↥L = 2 ^ n * (4 ^ n - 1) := by
   obtain ⟨-, F, _, _, hF, e, -⟩ := h
   rw [Nat.card_congr e.toEquiv, card_SL_two_pow (by rw [Nat.card_eq_fintype_card, hF])]
 
-theorem card_of_isA5Module {L : Subgroup (MulAut W)} (h : E2.IsA5Module L) :
-    Nat.card ↥L = 120 := by
-  obtain ⟨θ, -⟩ := h
-  rw [Nat.card_congr θ.toEquiv, Nat.card_perm, Nat.card_fin]
-  rfl
-
 end Components
 
 section Frattini
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) {g : G} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        exact ⟨a * (b * a' * b⁻¹), A.mul_mem ha
-          ((Subgroup.mem_normalizer_iff.mp (hB hb) a').mp ha'), b * b', B.mul_mem hb hb',
-          by group⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨b⁻¹ * a⁻¹ * b, ?_, b⁻¹, B.inv_mem hb, by group⟩
-        have := (Subgroup.mem_normalizer_iff.mp (hB (B.inv_mem hb)) a⁻¹).mp (A.inv_mem ha)
-        simpa using this }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hg
 
 theorem exists_eq_mul_normalizer {V H T K : Subgroup G} (hHN : H ≤ Subgroup.normalizer (V : Set G))
     (hT : IsSylowTwoOf T H) (hKH : K ≤ H) (hHK : H ≤ Subgroup.normalizer (K : Set G))
@@ -568,7 +491,7 @@ theorem exists_eq_mul_normalizer {V H T K : Subgroup G} (hHN : H ≤ Subgroup.no
     have := B6.isSylowTwoOf_conjSub hPN₀ z
     rwa [hzN₀'] at this
   obtain ⟨n, hnN₀, hn⟩ := B6.isSylowTwoOf_exists_conj hPN₀ hzP
-  obtain ⟨c, hc, p, hp, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hPKC hnN₀
+  obtain ⟨c, hc, p, hp, rfl⟩ := SBd8.mem_sup_of_le_normalizer hPKC hnN₀
   refine ⟨p, hp, p⁻¹ * c * p, ?_, (c * p)⁻¹ * z, ⟨?_, ?_⟩, by group⟩
   · have := (Subgroup.mem_normalizer_iff.mp (hHC (hPH (P.inv_mem hp))) c).mp hc.2
     simpa using this
@@ -659,8 +582,8 @@ theorem fourGroup_le_autI {H T K S M₂ : Subgroup G} {L : Subgroup (MulAut (Int
     rw [hωinv, hω, ← elt_mul, ← elt_mul]
   have hωP : ∀ q ∈ autI hV P, ω * q * ω⁻¹ ∈ autI hV P := by
     intro q hq
-    obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_of_mem_sup (A := autI hV P ⊓ altOf L θ)
-      (B := autI hV P ⊓ Subgroup.centralizer (L : Set (MulAut (IntMod V hV))))
+    obtain ⟨w, hw, w', hw', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := autI hV P ⊓ altOf L θ)
+      (R := autI hV P ⊓ Subgroup.centralizer (L : Set (MulAut (IntMod V hV))))
       (fun x hx y hy => Subgroup.mem_centralizer_iff.mp hy.2 x (altOf_le hx.2)) (hdec hq)
     have hw'c : ω * w' = w' * ω := Subgroup.mem_centralizer_iff.mp hw'.2 _ (elt_mem _)
     have e : ω * (w * w') * ω⁻¹ = (ω * w * ω⁻¹) * w' := by
@@ -775,7 +698,7 @@ theorem gen317A5_of_e23 (he23 : E2.E23Nonsolvable) : Gen317A5 := by
         obtain ⟨t, -, ht⟩ := hconj L hL L₀ hL₀
         rcases htype L₀ hL₀ with ⟨n, hn⟩ | h0
         · have h1 := card_of_isL2Natural hn
-          rw [← ht, card_conjAut, card_of_isA5Module h] at h1
+          rw [← ht, B1.card_conjAut, GE23.card_isA5Module h] at h1
           exact two_pow_mul_ne_120 n h1.symm
         · exact hL₀a h0
     exact hS (h2 hL2).2.2.1
@@ -806,7 +729,7 @@ theorem gen317A5_of_e23 (he23 : E2.E23Nonsolvable) : Gen317A5 := by
     obtain ⟨g, hgK, rfl⟩ := (mem_autI hVe).1 hφ
     have hKD' : K ≤ ((⨆ L ∈ I, alt L).comap (convI hVe)).map
         (Subgroup.normalizer (V : Set G)).subtype := by
-      rw [hKdef, F6.twoResidual_eq_oTwoUpper, oTwoUpper, Subgroup.closure_le]
+      rw [hKdef, H13.twoResidual_eq_oTwoUpper_bridge, oTwoUpper, Subgroup.closure_le]
       rintro x ⟨hxH, hxo⟩
       refine ⟨⟨x, hHN hxH⟩, ?_, rfl⟩
       show convI hVe ⟨x, hHN hxH⟩ ∈ ⨆ L ∈ I, alt L

@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PCoreQuotien
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -58,14 +60,6 @@ section FIT
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem layer_eq_rankThreeLayer_top' (G : Type) [Group G] :
-    CFSG.layer G = rankThreeLayer (⊤ : Subgroup G) := by
-  rw [CFSG.layer.eq_sSup]
-  unfold rankThreeLayer
-  congr 1
-  ext L
-  exact CFSG.isComponent_iff_open L
-
 private theorem pCore_le_pPrimeCore_three {q : ℕ} (hq : q.Prime) (hq3 : q ≠ 3) :
     CFSG.pCore q G ≤ CFSG.pPrimeCore 3 G := by
   have : Fact q.Prime := ⟨hq⟩
@@ -97,18 +91,10 @@ private theorem pCore_three_commute_pPrimeCore {a b : G} (ha : a ∈ CFSG.pCore 
   calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
     _ = b * a := by rw [hz, one_mul]
 
-omit [Finite G] in
-private theorem mul_comm_of_mem_sup {A B : Subgroup G} {z : G} (hA : ∀ a ∈ A, a * z = z * a)
-    (hB : ∀ b ∈ B, b * z = z * b) : ∀ g ∈ A ⊔ B, g * z = z * g := fun g hg => by
-  have h : A ⊔ B ≤ Subgroup.centralizer ({z} : Set G) :=
-    sup_le (fun a ha => Subgroup.mem_centralizer_singleton_iff.2 (hA a ha))
-      (fun b hb => Subgroup.mem_centralizer_singleton_iff.2 (hB b hb))
-  exact Subgroup.mem_centralizer_singleton_iff.1 (h hg)
-
 private theorem generalizedFitting_le_three :
     CFSG.generalizedFitting G ≤
       rankThreeLayer (⊤ : Subgroup G) ⊔ CFSG.pPrimeCore 3 G ⊔ CFSG.pCore 3 G := by
-  rw [CFSG.generalizedFitting.eq_sup, layer_eq_rankThreeLayer_top']
+  rw [CFSG.generalizedFitting.eq_sup, UniquenessCase.UC22.P22y.layer_eq_rankThreeLayer_top]
   refine sup_le ?_ (le_sup_of_le_left le_sup_left)
   rw [CFSG.fitting_eq_sup_pCore]
   refine iSup_le fun q => ?_
@@ -140,8 +126,8 @@ private theorem mem_centralizer_of_mem_pCore_three {p : G} (hp : p ∈ CFSG.pCor
       Subgroup.centralizer ((CFSG.layer G : Subgroup G) : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp CFSG.LocalCores.fitting_layer_commute
   refine Subgroup.mem_centralizer_iff.2 ?_
-  exact mul_comm_of_mem_sup (fun e he => by
-      rw [← layer_eq_rankThreeLayer_top'] at he
+  exact commute_sup_of_commute (fun e he => by
+      rw [← UniquenessCase.UC22.P22y.layer_eq_rankThreeLayer_top] at he
       exact Subgroup.mem_centralizer_iff.1 (hcomm (CFSG.pCore_le_fitting G 3 hp)) e he)
     (fun w hw => (pCore_three_commute_pPrimeCore hp hw).symm)
 
@@ -164,7 +150,7 @@ theorem commute_toStar_of_mem_gnKThree {x y : X} (hx : x ∈ gnKThree T) (hy : y
       z ∈ Subgroup.centralizer ((rankThreeLayer (⊤ : Subgroup (X ⧸ gnC T)) ⊔
         CFSG.pPrimeCore 3 (X ⧸ gnC T) ⊔ CFSG.pCore 3 (X ⧸ gnC T) : Subgroup (X ⧸ gnC T)) :
         Set (X ⧸ gnC T)) := fun z hz hzP =>
-    Subgroup.mem_centralizer_iff.2 (mul_comm_of_mem_sup (Subgroup.mem_centralizer_iff.1 hz) hzP)
+    Subgroup.mem_centralizer_iff.2 (commute_sup_of_commute (Subgroup.mem_centralizer_iff.1 hz) hzP)
   exact commute_of_centralizer_three (key _ hx hxP) (key _ hy hyP)
 
 end K3
@@ -186,7 +172,7 @@ theorem inf_centralizer_conjClosure_le (hX : GNSetting X T) {K : Subgroup X} (hK
     intro g hg
     have h1 : g ∈ Subgroup.normalizer (K : Set X) := by
       rw [Subgroup.normalizer_eq_top_iff.mpr hK]; exact Subgroup.mem_top g
-    have h2 := CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup W (hMN hg)
+    have h2 := normalizer_le_centralizer_normalizer W (hMN hg)
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩
   have hYsub : Y.IsSubnormal := by
     refine Subgroup.IsSubnormal.step Y K inf_le_left hK.isSubnormal ?_
@@ -205,11 +191,11 @@ theorem inf_centralizer_conjClosure_le (hX : GNSetting X T) {K : Subgroup X} (hK
   have hC : Yb ≤ Subgroup.centralizer
       ((CFSG.layer (X ⧸ gnC T) : Subgroup (X ⧸ gnC T)) : Set _) := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [layer_eq_rankThreeLayer_top']
+    rw [UniquenessCase.UC22.P22y.layer_eq_rankThreeLayer_top]
     exact hKH hy.1
   have hO2 : pCoreOf 2 Yb = ⊥ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [CFSG.pCoreOf_eq_inf_pCoreOf_of_isSubnormal (A3.subnormal_top_iff.mpr hYbsub),
+    rw [CFSG.pCoreOf_eq_inf_pCoreOf_of_isSubnormal (IsSubnormal.top_iff.mpr hYbsub),
       B6.pCoreOf_top, CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.pCore_two_gnQuot hX,
       inf_bot_eq]
   obtain ⟨p, hp, hp2, hne⟩ := exists_odd_pCoreOf_ne_bot hYbne hYbsub hC hO2

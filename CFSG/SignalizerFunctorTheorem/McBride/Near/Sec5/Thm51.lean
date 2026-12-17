@@ -80,7 +80,7 @@ theorem not_dsub_le_of_mem_dset
     (Subgroup.normal_subgroupOf_iff_le_normalizer (inf_le_inf_left _ hX₂1.le)).mpr
       (fun d hd => Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hd.1, hX₂.2 hd.1⟩)
-  obtain ⟨-, hchief, -⟩ := fitting_minimal_normal hθ hP
+  obtain ⟨-, hchief, -⟩ := fitting_minimal_normal' hθ hP
   have hlt := hchief.2.2.1
   have hleD := hchief.2.1.1
   exact lt_irrefl _ (lt_of_le_of_lt hle (lt_of_lt_of_le hlt hleD))
@@ -91,13 +91,13 @@ theorem thetaYFun_complete
     IsCompleteIn (signalizers p A (thetaYFun p A θ Y) (NearASolvable p A)) := by
   have hθ := h.hyp.nearFunctor
   have hrank : p ^ 3 ≤ Nat.card A := h.hyp.card.ge
-  have hfun : IsFunctor p A (thetaYFun p A θ Y) := thetaY_isFunctor hθ hrank hY
+  have hfun : IsFunctor p A (thetaYFun p A θ Y) := thetaY_isFunctor' hθ hrank hY
   have hmem : ∀ a ∈ A, a ≠ 1 → thetaY p A θ Y (θ a) ∈ esetX p A θ Y (θ a) :=
-    fun a ha ha1 => thetaY_mem_esetX_of_rank hθ hrank hY ha ha1
+    fun a ha ha1 => thetaY_mem_esetX_of_rank' hθ hrank hY ha ha1
   have hnear : ∀ a ∈ A, a ≠ 1 → NearASolvable p A (thetaYFun p A θ Y a) :=
     fun a ha ha1 => (hmem a ha ha1).1.1.1.2.2.2
   refine h.complete_of_size_lt ⟨h.hyp.prime, h.hyp.odd, h.hyp.elemAbelian, h.hyp.card, hfun,
-    hnear⟩ (size_lt_size (fun a _ _ => thetaY_le Y (θ a)) ?_)
+    hnear⟩ (size_lt_size (fun a _ _ => Thm310.thetaY_le Y (θ a)) ?_)
   obtain ⟨a, ha, ha1⟩ := exists_mem_ne_one hθ
   refine ⟨a, ha, ha1, fun heq => ?_⟩
   refine not_dsub_le_of_mem_dset hθ hY ?_
@@ -116,7 +116,7 @@ theorem thetaMG_mem_or_thetaLG_eq_bot
   have hθ := h.hyp.nearFunctor
   have hc := h.thetaYFun_complete hY
   have hLmem := thetaLG_mem_assoc hθ hY hc
-  have hMle := thetaMG_le_normalizer_thetaLG hθ h.hyp.card hY hc
+  have hMle := thetaMG_le_normalizer_thetaLG' hθ h.hyp.card hY hc
   obtain ⟨M', hM'mem, hM'N, hM'max⟩ := h.isLocallyComplete (thetaLG p A θ Y) hLmem hL
   have hadmM : ∀ X, Admits A (thetaM p A θ Y X) := fun X =>
     Admits.iSup fun P => Admits.iSup fun hP => hP.1.1.1.1.1

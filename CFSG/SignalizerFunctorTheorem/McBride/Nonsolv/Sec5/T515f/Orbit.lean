@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KBasic
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,13 +14,6 @@ open CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L514
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515f
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
-
-theorem kOf_le_normalizer_orbitClosure {B G J : Subgroup Γ}
-    (hBG : B ≤ Subgroup.normalizer (G : Set Γ)) (hsol : sol G = ⊥) (hJ : J ∈ lcal G) :
-    kOf G ≤ Subgroup.normalizer (orbitClosure J B : Set Γ) := by
-  rw [← (isDirectPair_orbitClosure_outsideOrbit hBG hsol hJ).sup_eq]
-  exact sup_le Subgroup.le_normalizer
-    ((outsideOrbit_le_centralizer hBG hsol hJ).trans (Subgroup.centralizer_le_normalizer _))
 
 theorem smear_le_kOf_inf_centralizer {B G J : Subgroup Γ}
     (hBG : B ≤ Subgroup.normalizer (G : Set Γ)) (hsol : sol G = ⊥) (hJ : J ∈ lcal G) :
@@ -39,7 +34,7 @@ theorem normal_smear_subgroupOf {B G J : Subgroup Γ}
   obtain ⟨huK, huC⟩ := Subgroup.mem_inf.mp hu
   obtain ⟨htL, htC⟩ := Subgroup.mem_inf.mp ht
   exact Subgroup.mem_inf.mpr
-    ⟨(Subgroup.mem_normalizer_iff.mp (kOf_le_normalizer_orbitClosure hBG hsol hJ huK) t).mp htL,
+    ⟨(Subgroup.mem_normalizer_iff.mp (T515ab.kOf_le_normalizer_orbitClosure hBG hsol hJ huK) t).mp htL,
       mul_mem (mul_mem huC htC) (inv_mem huC)⟩
 
 theorem normal_kOf_inf_centralizer_subgroupOf (G B : Subgroup Γ) :
@@ -136,7 +131,7 @@ theorem inf_orbitClosure_eq_bot_of_not_mem_conjOrbit {B G J J' : Subgroup Γ}
     refine sSup_le_sSup fun K hK => ⟨conjOrbit_subset_lcal hBG hJ' hK, fun hKJ => h ?_⟩
     obtain ⟨b, hb, rfl⟩ := hK
     have := map_conj_mem_conjOrbit hKJ (inv_mem hb)
-    rwa [map_conj_map_conj_inv] at this
+    rwa [conj_conj_inv] at this
   exact eq_bot_iff.mpr ((inf_le_inf_left _ hle).trans hdp.inf_eq_bot.le)
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515f

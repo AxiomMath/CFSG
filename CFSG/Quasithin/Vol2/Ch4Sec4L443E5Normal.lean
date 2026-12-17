@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeAxB
 public import CFSG.Quasithin.Background.A3Structure38Basic
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443EFact
+public import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,29 +15,9 @@ open scoped Pointwise commutatorElement
 
 variable {H : Type} [Group H]
 
-theorem ker_conj_eq_center (K : Type) [Group K] :
-    (MulAut.conj : K →* MulAut K).ker = Subgroup.center K := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have h1 := congrArg (fun φ : MulAut K => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc x * g = g * x * g⁻¹ * g := by rw [h1]
-      _ = g * x := by group
-  · intro h
-    ext x
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h x]
-    group
-
-theorem sup_centralizer_le_normalizer (K : Subgroup H) :
-    K ⊔ Subgroup.centralizer (K : Set H) ≤ Subgroup.normalizer (K : Set H) :=
-  sup_le Subgroup.le_normalizer (Subgroup.centralizer_le_normalizer _)
-
 theorem normalizerMonoidHom_mem_range (K : Subgroup H)
     (y : ↥(K ⊔ Subgroup.centralizer (K : Set H))) :
-    Subgroup.normalizerMonoidHom K (Subgroup.inclusion (sup_centralizer_le_normalizer K) y) ∈
+    Subgroup.normalizerMonoidHom K (Subgroup.inclusion (sup_centralizer_self_le_normalizer K) y) ∈
       (MulAut.conj : ↥K →* MulAut ↥K).range := by
   have hKC : K ≤ Subgroup.normalizer (Subgroup.centralizer (K : Set H) : Set H) :=
     Subgroup.le_normalizer.trans
@@ -58,20 +40,20 @@ theorem normalizerMonoidHom_mem_range (K : Subgroup H)
 noncomputable def innEquiv (K : Subgroup H) :
     ↥(MulAut.conj : ↥K →* MulAut ↥K).range ≃* ↥K ⧸ Subgroup.center ↥K :=
   (QuotientGroup.quotientKerEquivRange _).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq (ker_conj_eq_center ↥K))
+    (QuotientGroup.quotientMulEquivOfEq (qtwoDB40_ker_conj ↥K))
 
 noncomputable def innerQuot (K : Subgroup H) :
     ↥(K ⊔ Subgroup.centralizer (K : Set H)) →* ↥K ⧸ Subgroup.center ↥K :=
   (innEquiv K).toMonoidHom.comp
     (((Subgroup.normalizerMonoidHom K).comp
-      (Subgroup.inclusion (sup_centralizer_le_normalizer K))).codRestrict _
+      (Subgroup.inclusion (sup_centralizer_self_le_normalizer K))).codRestrict _
       (normalizerMonoidHom_mem_range K))
 
 theorem mem_centralizer_of_innerQuot_eq_one {K : Subgroup H}
     {y : ↥(K ⊔ Subgroup.centralizer (K : Set H))} (hy : innerQuot K y = 1) :
     (y : H) ∈ Subgroup.centralizer (K : Set H) := by
   have h1 : ((Subgroup.normalizerMonoidHom K).comp
-      (Subgroup.inclusion (sup_centralizer_le_normalizer K))) y = 1 := by
+      (Subgroup.inclusion (sup_centralizer_self_le_normalizer K))) y = 1 := by
     have h2 := (innEquiv K).injective (hy.trans (map_one (innEquiv K)).symm)
     exact congrArg Subtype.val h2
   rw [Subgroup.mem_centralizer_iff]

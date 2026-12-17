@@ -40,7 +40,7 @@ private lemma w183b2_lTensorRid_tmul {M W : Type*} [AddCommGroup M] [Module k M]
     (X : Module.End k W) (Y : Module.End k M) :
     w183b2_lTensorRid φ (X ⊗ₜ[k] Y) = φ Y • X := by
   simp only [w183b2_lTensorRid, LinearMap.coe_comp, Function.comp_apply,
-    LinearMap.lTensor_tmul, LinearEquiv.coe_coe, TensorProduct.rid_tmul]
+    LinearMap.lTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul]
 
 private noncomputable def w183b2_rTensorLid {M W : Type*} [AddCommGroup M] [Module k M]
     [AddCommGroup W] [Module k W] (φ : Module.Dual k (Module.End k W)) :
@@ -53,7 +53,7 @@ private lemma w183b2_rTensorLid_tmul {M W : Type*} [AddCommGroup M] [Module k M]
     (X : Module.End k W) (Y : Module.End k M) :
     w183b2_rTensorLid φ (X ⊗ₜ[k] Y) = φ X • Y := by
   simp only [w183b2_rTensorLid, LinearMap.coe_comp, Function.comp_apply,
-    LinearMap.rTensor_tmul, LinearEquiv.coe_coe, TensorProduct.lid_tmul]
+    LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.lid_tmul]
 
 theorem w183b2_map_eq_map [FiniteDimensional k U₁] [FiniteDimensional k U₂]
     {a a' : Module.End k U₁} {b b' : Module.End k U₂} (ha : a ≠ 0) (hb : b ≠ 0)

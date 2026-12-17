@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate211002
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import Certificates.Data.U62Rank.Data
+import Certificates.Kernel.U62Q.Facts
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -19,7 +20,7 @@ theorem card_le_81_T46
     Nat.card E ≤ 81 := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨Q, hQT, hQcard, hQab⟩ := Certificates.certificate211002
+  obtain ⟨Q, hQT, hQcard, hQab⟩ := CertificateChecks.KernelU62Q.sylow_main
   let Q₀ : Subgroup CFSG.Fischer.T46 := Q.subgroupOf CFSG.Fischer.T46
   have hQ₀card : Nat.card Q₀ = 3 ^ 6 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQT).toEquiv, hQcard]
@@ -31,7 +32,7 @@ theorem card_le_81_T46
     rw [h2]
     decide
   let Q₀S : Sylow 3 CFSG.Fischer.T46 := (IsPGroup.of_card hQ₀card).toSylow hindex
-  obtain ⟨P, hEP⟩ := (isPGroup_of_isElemAbelian hE).exists_le_sylow
+  obtain ⟨P, hEP⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (CFSG.Fischer.T46) P Q₀S
   have hconj : ∀ x ∈ E, MulAut.conj g x ∈ Q₀ := by
     intro x hx
@@ -56,28 +57,12 @@ theorem card_le_81_T46
   rw [← hF_card]
   exact hQab F hFQ hFab
 
-theorem lieIndex_isU6two {S : Type} [Group S] (h : catalogIs S S9.isU6two) :
-    ∃ (q : PrimePower) (hv : (LieTypeIndex.twistedA 5 q).Valid), q.card = 2 ∧
-      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.twistedA 5 q, hv⟩) := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := exists_lieIndex h
-  cases d with
-  | twistedA r q =>
-    rcases r with _ | _ | _ | _ | _ | _ | r
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact hP.elim
-    · exact ⟨q, hv, hP, ⟨e⟩⟩
-    · exact hP.elim
-  | _ => exact hP.elim
-
 theorem bridge_u6two_T46
     {S : Type} [Group S] (h : catalogIs S S9.isU6two) : Nonempty (S ≃* CFSG.Fischer.T46) := by
-  obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isU6two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_u6two h
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
-  have hm := lieModel_twistedA' 5 q hv e
+  have hm := lieModel_twistedA_pp 5 q hv e
   rw [h1, h2] at hm
   exact CFSG.LieType.Multipliers.U62.nonempty_mulEquiv_T46 (hm.toBlueprint (by decide))
 

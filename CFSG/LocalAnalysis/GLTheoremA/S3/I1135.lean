@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD2028Holds
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1132Lift
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Alpha
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I113Y
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -38,7 +40,7 @@ private theorem i1135_lift_rank {G : Type} [Group G] [Finite G] (X : Subgroup G)
   have hEX : E ≤ barX 3 X X := by
     rw [htop]
     exact le_top
-  have hbot3 : IsPGroup 3 (⊥ : Subgroup G) := (CFSG.Open.isElemAbelian_bot 3).isPGroup
+  have hbot3 : IsPGroup 3 (⊥ : Subgroup G) := (UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3).isPGroup
   obtain ⟨W, hWX, -, hW3, -, hWE⟩ := I113.exists_W (D := ⊥) (N := X) bot_le le_rfl hbot3 bot_le E hEX
     (fun e he => hE.2 e he) (fun z hz e _ => by
       rw [hbot, Subgroup.mem_bot] at hz
@@ -52,7 +54,7 @@ private theorem i1135_lift_rank {G : Type} [Group G] [Finite G] (X : Subgroup G)
     intro x y hx hy
     have hxX : x ∈ X := hWX hx
     have hyX : y ∈ X := hWX hy
-    have hc := isElemAbelian_commute hE (hW' x hxX hx) (hW' y hyX hy)
+    have hc := RankThreeUC.S15.tiPair_comm hE (hW' x hxX hx) (hW' y hyX hy)
     have hxy : (⟨x * y, X.mul_mem hxX hyX⟩ : ↥X) = ⟨y * x, X.mul_mem hyX hxX⟩ := by
       apply I113.eq_of_mk'_eq hW3 hWX (W.mul_mem hx hy) (W.mul_mem hy hx)
       show QuotientGroup.mk' (GLAPPrimeCore 3 ↥X) (⟨x, hxX⟩ * ⟨y, hyX⟩ : ↥X) =
@@ -72,7 +74,7 @@ private theorem i1135_lift_rank {G : Type} [Group G] [Finite G] (X : Subgroup G)
   have hWel : IsElemAbelian 3 W :=
     ⟨⟨⟨fun a b => Subtype.ext (hcomm a b a.2 b.2)⟩⟩, fun x hx => hexp x hx⟩
   have hWcard : Nat.card W = 3 ^ j := by
-    rw [← card_barX_of_isPGroup Nat.prime_three hW3 hWX, hWE, hj]
+    rw [← MovingAround.Lemma1315b.card_barX_eq Nat.prime_three hW3 hWX, hWE, hj]
   have hW3' : IsPGroup 3 (W.subgroupOf X) := hW3.of_equiv (Subgroup.subgroupOfEquivOfLe hWX).symm
   have hAT : Subgroup.map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥X)) (W.subgroupOf X) ≤
       Subgroup.normalizer (T : Set (↥X ⧸ GLAPPrimeCore 3 ↥X)) := by
@@ -81,7 +83,7 @@ private theorem i1135_lift_rank {G : Type} [Group G] [Finite G] (X : Subgroup G)
     exact hET
   obtain ⟨S, hS, hS2, hWS⟩ := I113.exists_two_abstract (GLAPPrimeCore 3 ↥X)
     (I113.not_dvd_card_glaPPrimeCore X) hW3' T hT hT2 hAT
-  have hWsub : IsElemAbelian 3 (W.subgroupOf X) := isElemAbelian_subgroupOf X hWel
+  have hWsub : IsElemAbelian 3 (W.subgroupOf X) := RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf X hWel
   have hWsubcard : Nat.card (W.subgroupOf X) = 3 ^ j := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWX).toEquiv, hWcard]
   have h1 := CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) hWS hWsub hWsubcard
@@ -144,7 +146,7 @@ private theorem i1135_qcore {G : Type} [Group G] [Finite G] {X K B' : Subgroup G
   obtain ⟨hYel, hYcard, hYK, hYB0⟩ := hTr.Y_spec hy1 ho1 hnc1
   have hnorm : ∀ (S L : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X)) (f : ↥X ⧸ GLAPPrimeCore 3 ↥X),
       S ≤ L → (∀ l ∈ L, f * l = l * f) → f ∈ Subgroup.normalizer (S : Set (↥X ⧸ GLAPPrimeCore 3 ↥X)) :=
-    fun S L f hSL hf => t113_mem_normalizer_of_commute fun j hj => hf j (hSL hj)
+    fun S L f hSL hf => mem_normalizer_of_commutes fun j hj => hf j (hSL hj)
   have hB0M : ∀ z ∈ t113B0 Bq M, ∀ l ∈ M, z * l = l * z := fun z hz l hl =>
     (hTr.B0_comm_K hz l (hTr.L_le_K hl)).symm
   have hB0N : t113B0 Bq M ≤
@@ -164,20 +166,20 @@ private theorem i1135_qcore {G : Type} [Group G] [Finite G] {X K B' : Subgroup G
   have hcomm : ∀ z ∈ t113B0 Bq M, ∀ r ∈ t113Y c (φ x0), z * r = r * z :=
     fun z hz r hr => (hTr.B0_comm_K hz r (hYK hr)).symm
   have hE' : IsElemAbelian 3 (t113B0 Bq M ⊔ t113Y c (φ x0)) :=
-    I1132.isElemAbelian_sup_of_commute hTr.B0_elem hYel hcomm
+    Lemma513Ns.isElemAbelian_sup_comm hTr.B0_elem hYel hcomm
   have hinf : t113B0 Bq M ⊓ t113Y c (φ x0) = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
     exact Subgroup.mem_bot.2 (hYB0 z hz.2 hz.1)
   have hYB₀ : t113Y c (φ x0) ≤ Subgroup.normalizer (t113B0 Bq M : Set (↥X ⧸ GLAPPrimeCore 3 ↥X)) :=
-    fun r hr => t113_mem_normalizer_of_commute fun l hl => (hcomm l hl r hr).symm
+    fun r hr => mem_normalizer_of_commutes fun l hl => (hcomm l hl r hr).symm
   have hcardE : Nat.card ↥(t113B0 Bq M ⊔ t113Y c (φ x0)) =
       Nat.card ↥(t113B0 Bq M) * 27 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hYB₀
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hYB₀
     rw [hinf, Subgroup.card_bot, mul_one, hYcard] at h
     exact h
   have hBcard : Nat.card ↥Bq = Nat.card ↥B' :=
-    card_barX_of_isPGroup Nat.prime_three (CFSG.Open.IsElemAbelian.isPGroup hB') hB'X
+    MovingAround.Lemma1315b.card_barX_eq Nat.prime_three (CFSG.Open.IsElemAbelian.isPGroup hB') hB'X
   have hBq_le : Nat.card ↥Bq ≤ Nat.card ↥(t113B0 Bq M) * 27 := by
     have hH := hH9 _ hTr.H_elem
     rw [hTr.card_B]
@@ -219,9 +221,9 @@ private theorem i1135_core {G : Type} [Group G] [Finite G] {B K : Subgroup G} {y
   set Z : Subgroup G := Subgroup.zpowers g with hZdef
   have hZcard : Nat.card Z = 3 := by rw [hZdef, Nat.card_zpowers, hgo]
   have hZel : IsElemAbelian 3 Z :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← hgo]; exact pow_orderOf_eq_one g)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hgo]; exact pow_orderOf_eq_one g)
   have hZN : Z ≤ Subgroup.normalizer (B : Set G) :=
-    Subgroup.zpowers_le.2 (t113_mem_normalizer_of_commute fun j hj => (hcommB j hj).symm.eq)
+    Subgroup.zpowers_le.2 (mem_normalizer_of_commutes fun j hj => (hcommB j hj).symm.eq)
   have hBZ : B ⊓ Z = ⊥ := by
     have hdvd : Nat.card ↥(B ⊓ Z) ∣ 3 := by
       rw [← hZcard]
@@ -236,11 +238,11 @@ private theorem i1135_core {G : Type} [Group G] [Finite G] {B K : Subgroup G} {y
         exact Subgroup.mem_zpowers g
       exact hgB hgmem.1
   have hBs_el : IsElemAbelian 3 (B ⊔ Z) := by
-    refine I1132.isElemAbelian_sup_of_commute hBel hZel fun p hp r hr => ?_
+    refine Lemma513Ns.isElemAbelian_sup_comm hBel hZel fun p hp r hr => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
     exact ((hcommB p hp).zpow_right n).eq
   have hBs_card : Nat.card ↥(B ⊔ Z) = 3 ^ (k + 1) := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hZN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZN
     rw [hBZ, Subgroup.card_bot, mul_one, hBcard, hZcard] at h
     rw [h, pow_succ]
   have hBsX : B ⊔ Z ≤ X := sup_le hBX (Subgroup.zpowers_le.2 hgX)

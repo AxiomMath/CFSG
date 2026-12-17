@@ -17,7 +17,6 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213Weak
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
-public import Certificates.Kernel.J4Count.FixCPairBase1
 public import CFSG.GH74.KGroups.L3EpsOutExp
 public import CFSG.GH74.KGroups.L3EpsNoNormalThree
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03

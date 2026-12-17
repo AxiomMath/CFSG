@@ -11,6 +11,9 @@ import CFSG.RankThree.GroupTheory.SteinbergBMFaithfulPlaneTwoGroupWitness
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeCommutatorFactorization
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -195,7 +198,7 @@ theorem commutes_with_normal_p_subgroup
     exact this ▸ hw
   by_contra hne
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at hne
-  obtain ⟨q, hq, hqc⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨q, hq, hqc⟩ := not_le_iff_exists_mem_notMem.mp hne
   rw [Subgroup.mem_centralizer_iff] at hqc
   push Not at hqc
   obtain ⟨d, hd, hdq⟩ := hqc
@@ -209,14 +212,6 @@ theorem commutes_with_normal_p_subgroup
       _ = q * d := by group
   have h3 := h311 p hp hp3 B Q hB hBcard hQ2 hfaith' D hD β hnontriv
   omega
-
-theorem card_map_of_injOn {X Y : Type*} [Group X] [Group Y] (f : X →* Y) (K : Subgroup X)
-    (hf : ∀ x ∈ K, ∀ y ∈ K, f x = f y → x = y) : Nat.card (K.map f) = Nat.card K := by
-  have hinj : Function.Injective (f.comp K.subtype) := fun x y hxy =>
-    Subtype.ext (hf x x.2 y y.2 hxy)
-  calc Nat.card (K.map f) = Nat.card (f.comp K.subtype).range := by
-        rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    _ = Nat.card K := Nat.card_range_of_injective hinj
 
 omit [Finite H] in
 theorem exists_plane_complement {p : ℕ} (hp : p.Prime) {A : Subgroup H}
@@ -309,7 +304,7 @@ theorem quotient_commutes_with_pcore
   set π := QuotientGroup.mk' N with hπ
   obtain ⟨B', hB'A, hB'card, hB'b, hB'sup⟩ := exists_plane_complement hp hA hAcard hbA hb1
   have hB'el : IsElementaryAbelian p B' :=
-    CFSG.RankThree.GroupTheory.SteinbergBM.isElementaryAbelian_of_le hA hB'A
+    IsElementaryAbelian.of_le hA hB'A
   have hB'p : IsPGroup p B' := IsElementaryAbelian.isPGroup p B'
   have hdisA : Disjoint A N := Subgroup.disjoint_of_coprime_natCard (by
     rw [hAcard]
@@ -377,7 +372,7 @@ theorem quotient_commutes_with_pcore
     have := hB'el
     exact IsElementaryAbelian.map (A := B') π
   have hBbCard : Nat.card (B'.map π) = p ^ 2 := by
-    rw [card_map_of_injOn π B' (fun x hx y hy h => hπA x (hB'A hx) y (hB'A hy) h), hB'card]
+    rw [EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn π B' (fun x hx y hy h => hπA x (hB'A hx) y (hB'A hy) h), hB'card]
   have hBbQ : B'.map π ≤ normalizer ((Q.map π : Subgroup (H ⧸ N)) : Set (H ⧸ N)) :=
     (Subgroup.map_mono (hB'A.trans hAQ)).trans (Subgroup.le_normalizer_map π)
   have hfaith : ∀ x ∈ B'.map π, (∀ q ∈ Q.map π, x * q = q * x) → x = 1 := by
@@ -411,7 +406,7 @@ theorem transfer_line_witness {A S : Subgroup G} [Fact (A ≤ normalizer (S : Se
   · intro h
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h
     exact hbna (mem_zpowers_iff.mpr ⟨k, Subtype.ext (by simpa using hk)⟩)
-  · refine CFSG.RankThree.GroupTheory.SteinbergBM.le_normalizer_of_forall_conj_mem ?_
+  · refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward ?_
     rintro k hk _ ⟨s, hs, rfl⟩
     have := hinv ⟨k, hk⟩ s hs
     exact ⟨_, this, (hsmul ⟨k, hk⟩ s).symm⟩
@@ -537,7 +532,7 @@ theorem final_conjunct
   · rw [Nat.card_congr (subgroupOfEquivOfLe hAC).toEquiv]
     exact hAcard
   · exact fun h => hb1 (congrArg Subtype.val h)
-  · refine CFSG.RankThree.GroupTheory.SteinbergBM.le_normalizer_of_forall_conj_mem ?_
+  · refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward ?_
     intro k hk x hx
     exact (mem_normalizer_iff.mp (hAQ hk) x).mp hx
   · apply Subgroup.map_injective C.subtype_injective
@@ -554,7 +549,7 @@ theorem final_conjunct
     have hAθ : A ≤ normalizer (θ : Set G) :=
       le_normalizer_theta_of_le_normalizer hp (hAC.trans Subgroup.le_normalizer)
     have hU : A ≤ normalizer ((Q ⊓ θ : Subgroup G) : Set G) := by
-      refine CFSG.RankThree.GroupTheory.SteinbergBM.le_normalizer_of_forall_conj_mem ?_
+      refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward ?_
       intro k hk y hy
       exact ⟨(mem_normalizer_iff.mp (hAQ hk) y).mp hy.1,
         (mem_normalizer_iff.mp (hAθ hk) y).mp hy.2⟩
@@ -582,9 +577,5 @@ theorem section_ten_five_normal_p_core_two_group_witness_frontier_of
   exact NormalPCoreWitness.final_conjunct hp hp3 (sectionTenSetup_vanishing hS)
     (sectionTenSetup_evenRank_eq hS).le hS.2.2.2.2.2.2.1 hS.2.2.2.2.2.2.2.1 hbA
     (fun h => hbna (h ▸ Subgroup.one_mem _)) hQ2 hAQ hQC hQA hker
-
-theorem section_ten_five_normal_p_core_two_group_witness_frontier :
-    SectionTenFiveNormalPCoreTwoGroupWitnessFrontier :=
-  section_ten_five_normal_p_core_two_group_witness_frontier_of
 
 end CFSG.RankThree.PartOne

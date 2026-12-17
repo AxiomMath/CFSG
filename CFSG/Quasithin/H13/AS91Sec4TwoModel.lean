@@ -33,11 +33,6 @@ abbrev gamGrp : Subgroup (V12 ≃ₗ[ZMod 2] V12) := genGrp gamGens
 
 abbrev nGrp : Subgroup (V12 ≃ₗ[ZMod 2] V12) := genGrp nGensI
 
-theorem rep_mono {N N' : Subgroup (V12 ≃ₗ[ZMod 2] V12)} (h : N ≤ N') {x : Array ℕ}
-    (hx : Rep N x) : Rep N' x := by
-  obtain ⟨hok, U, hU, hUx⟩ := hx
-  exact ⟨hok, U, h hU, hUx⟩
-
 theorem rep_invR {gs : List (Array ℕ)} (hgs : GensOK gs) {g : Array ℕ} (hg : g ∈ gs) :
     Rep (genGrp gs) (invR g) :=
   ⟨(hgs g hg).2.1, (eqvOf g (invR g) (hgs g hg).2.2.1 (hgs g hg).2.2.2)⁻¹,
@@ -87,9 +82,9 @@ theorem sE_conj_mem {x : V12 ≃ₗ[ZMod 2] V12} (hx : x ∈ gamGrp) : sE * x * 
     simp only [gamGens, List.mem_cons, List.not_mem_nil, or_false] at he
     rcases he with rfl | rfl
     · rw [hw1]
-      exact rep_mono genGrp_gamGensI_le (rep_word gensOK_gamGensI _ (by decide))
+      exact GF2Type.Smith1979.IdxFour.rep_mono genGrp_gamGensI_le (rep_word gensOK_gamGensI _ (by decide))
     · rw [hw2]
-      exact rep_mono genGrp_gamGensI_le (rep_word gensOK_gamGensI _ (by decide)))
+      exact GF2Type.Smith1979.IdxFour.rep_mono genGrp_gamGensI_le (rep_word gensOK_gamGensI _ (by decide)))
   have hs : sE ∈ genGrp [sRows] := Subgroup.subset_closure ⟨sRows, by simp, fun _ => rfl⟩
   exact key sE hs x hx
 

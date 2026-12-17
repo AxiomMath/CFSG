@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.K128.ReeSector
 public import CFSG.RankThree.PartOne.KLR.TwistPerm
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 public import CFSG.RankThree.PartOne.K128.ReeTori
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -122,8 +123,8 @@ theorem canonicalRep_mem_twistedFixed (hF : CFSG.RankThree.PartOne.KLR.IsReeFrob
         (canonicalRep (coxeterSystem ReeTag.F4.tag) L w) := by
   refine ⟨canonicalRep_mem_adjointGroup _ L v, ?_⟩
   rw [hF.fext_canonicalRep, CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_inv_of_charTwo,
-    ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
-    ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo, hv]
+    ← StandardType.KG87B.canonicalRep_mul_two,
+    ← StandardType.KG87B.canonicalRep_mul_two, hv]
 
 omit [CharP L 2] in
 theorem canonicalRep_w0_conj_torus {h : ModGL ReeTag.F4.tag L}
@@ -258,7 +259,7 @@ theorem exists_inverting_data (hK : Nat.card K = 2 ^ (2 * a + 1)) {ℓ : ℕ} (h
   · rw [← map_mul]
     have : (⟨n₀, hmem₀⟩ * ⟨n₀, hmem₀⟩ : S) = 1 := Subtype.ext (by
       change n₀ * n₀ = 1
-      rw [hn₀, ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo, w0_mul_self,
+      rw [hn₀, ← StandardType.KG87B.canonicalRep_mul_two, w0_mul_self,
         canonicalRep_one])
     rw [this, map_one]
   · intro h1
@@ -277,8 +278,8 @@ theorem exists_inverting_data (hK : Nat.card K = 2 ^ (2 * a + 1)) {ℓ : ℕ} (h
     have : (⟨n₃, hmem₃⟩ : S) ^ 3 = 1 := Subtype.ext (by
       change n₃ ^ 3 = 1
       rw [hn₃, pow_succ, pow_two,
-        ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
-        ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo, ← pow_two,
+        ← StandardType.KG87B.canonicalRep_mul_two,
+        ← StandardType.KG87B.canonicalRep_mul_two, ← pow_two,
         ← pow_succ, hv3, canonicalRep_one])
     rw [this, map_one]
   · intro h1
@@ -291,20 +292,10 @@ theorem exists_inverting_data (hK : Nat.card K = 2 ^ (2 * a + 1)) {ℓ : ℕ} (h
     congr 1
     refine Subtype.ext ?_
     change n₀ * n₃ = n₃ * n₀
-    rw [hn₀, hn₃, ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
-      ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo, w0_mul_comm]
+    rw [hn₀, hn₃, ← StandardType.KG87B.canonicalRep_mul_two,
+      ← StandardType.KG87B.canonicalRep_mul_two, w0_mul_comm]
 
 end Lang
-
-theorem not_three_dvd_card_centralizer (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 12 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  intro h
-  have h' := (ZMod.natCast_eq_zero_iff _ 3).2 h
-  have h2 : (2 : ZMod 3) ^ (2 * a + 1) = 2 := by
-    rw [pow_succ, pow_mul, show (2 : ZMod 3) ^ 2 = 1 by decide, one_pow, one_mul]
-  push_cast [Nat.cast_sub Nat.one_le_two_pow] at h'
-  rw [h2] at h'
-  exact absurd h' (by decide)
 
 section Identify
 

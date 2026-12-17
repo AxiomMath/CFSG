@@ -12,6 +12,10 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Walter.Bender1970.S3.Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -27,27 +31,10 @@ theorem not_le_oddCore {X : Type} [Group X] [Finite X] {K : Subgroup X}
   have hodd : Odd (Nat.card (goldschmidtOddCore X)) :=
     CFSG.ComponentClassification.OddCore.odd_card X
   have hq : CFSG.Open.IsQuasisimple K := ((CFSG.isComponent_iff_open K).1 hK).2.2
-  have h2 := LemmaX.two_dvd_card_of_isQuasisimple hq
+  have h2 := LocalAnalysis.GLTheoremA.I113.two_dvd_card_of_quasisimple hq
   have hdvd : Nat.card K ∣ Nat.card (goldschmidtOddCore X) :=
     Subgroup.card_dvd_of_le hle
   exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 (h2.trans hdvd))
-
-theorem commutator_self_of_isComponent {Q : Type*} [Group Q] {L : Subgroup Q}
-    (hL : CFSG.IsComponent L) : ⁅L, L⁆ = L := by
-  have hperf : commutator L = ⊤ := hL.1.1.commutator_eq_top
-  rw [← Subgroup.map_subtype_commutator, hperf, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
-
-theorem ne_bot_of_isComponent {Q : Type*} [Group Q] {L : Subgroup Q}
-    (hL : CFSG.IsComponent L) : L ≠ ⊥ := by
-  intro h
-  obtain ⟨a, b, hab⟩ := hL.1.2.2
-  apply hab
-  have : Subsingleton (L ⧸ Subgroup.center L) := by
-    have : Subsingleton L := by
-      rw [h]; infer_instance
-    exact Quotient.instSubsingletonQuotient _
-  exact Subsingleton.elim _ _
 
 theorem normal_of_isComponent {X : Type} [Group X] [Finite X]
     (hE : CFSG.Open.pCore 2 (X ⧸ goldschmidtOddCore X) ⊔
@@ -97,25 +84,14 @@ theorem normal_of_isComponent {X : Type} [Group X] [Finite X]
   · have h1 : ⁅K.map π, K.map π⁆ = ⊥ := by
       have := congrArg (Subgroup.map π) hcomm
       rwa [Subgroup.map_commutator, Subgroup.map_bot, hmapK x] at this
-    rw [commutator_self_of_isComponent hKb] at h1
-    exact ne_bot_of_isComponent hKb h1
+    rw [Quasithin.E1.perfect_of_isComponent hKb] at h1
+    exact Quasithin.E2.E22N.E111R.ne_bot_of_isComponent' hKb h1
 
 end Components
 
 variable {G : Type} [Group G] [Finite G]
 
 section NormalClosure
-
-omit [Finite G] in
-theorem le_normalClosureIn {H A : Subgroup G} (hAH : A ≤ H) : A ≤ normalClosureIn H A := by
-  intro a ha
-  exact ⟨⟨a, hAH ha⟩, Subgroup.subset_normalClosure (by simpa [Subgroup.mem_subgroupOf] using ha),
-    rfl⟩
-
-omit [Finite G] in
-theorem normalClosureIn_le (H A : Subgroup G) : normalClosureIn H A ≤ H := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
 
 omit [Finite G] in
 theorem le_normalizer_normalClosureIn (H A : Subgroup G) :
@@ -145,7 +121,7 @@ theorem normalClosureIn_le_normalizer {H A K : Subgroup G} (hS : IsSStarIn H A)
 theorem le_normalizer_of_isComponentOf {H A K : Subgroup G} (hS : IsSStarIn H A)
     (hK : GorensteinWalter.IsComponentOf K (normalClosureIn H A)) :
     A ≤ Subgroup.normalizer (K : Set G) :=
-  (le_normalClosureIn hS.1).trans (normalClosureIn_le_normalizer hS hK)
+  (G3a.le_normalClosureIn hS.1).trans (normalClosureIn_le_normalizer hS hK)
 
 end NormalClosure
 
@@ -153,24 +129,14 @@ section Setting
 
 variable {S : Sylow 2 G} {A : Subgroup G}
 
-omit [Finite G] in
-theorem le_centralizer_of_mem {A : Subgroup G} (hA : IsElemAbelian 2 A) {a : G} (ha : a ∈ A) :
-    A ≤ Subgroup.centralizer ({a} : Set G) := fun b hb => by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact congrArg Subtype.val (hA.1.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩)
-
 theorem isSStarIn_of_mem_benderM (hset : GoldSetting G S A) {a : G} (ha : a ∈ A)
     {H : Subgroup G} (hH : H ∈ CFSG.Walter.benderM a) : IsSStarIn H A := by
-  have hAH : A ≤ H := (le_centralizer_of_mem hset.elem ha).trans hH.2.1
+  have hAH : A ≤ H := (ClassicalInvolution.Asc77.Lemma52Proof.le_centralizer_of_mem hset.elem ha).trans hH.2.1
   obtain ⟨g, hle, hS⟩ := hset.sstar H hH.1.1
   rw [inf_of_le_left hAH] at hle
   have hAg : A = conjSub g A := Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
   rw [← hAg, inf_of_le_left hAH] at hS
   exact hS
-
-theorem le_of_mem_benderM (hset : GoldSetting G S A) {a : G} (ha : a ∈ A)
-    {H : Subgroup G} (hH : H ∈ CFSG.Walter.benderM a) : A ≤ H :=
-  (le_centralizer_of_mem hset.elem ha).trans hH.2.1
 
 theorem mem_of_mem_normalizer (hset : GoldSetting G S A) {a : G} (ha1 : a ≠ 1)
     {H : Subgroup G} (hH : H ∈ CFSG.Walter.benderM a) {g : G}
@@ -218,16 +184,6 @@ section Coprime
 variable {A : Subgroup G}
 
 omit [Finite G] in
-theorem commutator_zpowers_le_self {y : G} (hy : y ∈ Subgroup.normalizer (A : Set G)) :
-    ⁅A, Subgroup.zpowers y⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha z hz
-  have hzN : z ∈ Subgroup.normalizer (A : Set G) := Subgroup.zpowers_le.mpr hy hz
-  rw [commutatorElement_def]
-  have : z * a⁻¹ * z⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.1 hzN _).1 (A.inv_mem ha)
-  simpa [mul_assoc] using A.mul_mem ha this
-
-omit [Finite G] in
 theorem commutator_zpowers_le_of_mem {K : Subgroup G} (hAK : A ≤ Subgroup.normalizer (K : Set G))
     {y : G} (hyK : y ∈ K) : ⁅A, Subgroup.zpowers y⁆ ≤ K := by
   rw [Subgroup.commutator_le]
@@ -237,22 +193,18 @@ theorem commutator_zpowers_le_of_mem {K : Subgroup G} (hAK : A ≤ Subgroup.norm
   have : a * z * a⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 (hAK ha) z).1 hzK
   exact K.mul_mem this (K.inv_mem hzK)
 
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian (hA : IsElemAbelian 2 A) : IsPGroup 2 A :=
-  CFSG.Open.IsElemAbelian.isPGroup hA
-
 theorem coprime_decomp (hA : IsElemAbelian 2 A) {y : G}
     (hy : y ∈ Subgroup.normalizer (A : Set G)) (hodd : Odd (orderOf y)) :
     A ⊓ Subgroup.centralizer ({y} : Set G) ⊔ ⁅A, Subgroup.zpowers y⁆ = A ∧
       Disjoint (A ⊓ Subgroup.centralizer ({y} : Set G)) ⁅A, Subgroup.zpowers y⁆ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hA).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hA).exists_card_eq
   have hcop : (Nat.card (Subgroup.zpowers y)).Coprime (Nat.card A) := by
     rw [Nat.card_zpowers, hk]
     exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)
   have h := CFSG.QuasithinUnique.Setup.Layer.coprime_abelian_decomp A (Subgroup.zpowers y)
     (Subgroup.zpowers_le.mpr hy) (fun x z => hA.1.is_comm.comm x z) hcop
-  rwa [CFSG.Walter.centralizer_zpowers_eq'] at h
+  rwa [centralizer_zpowers_om] at h
 
 theorem commutator_inf_centralizer_eq_bot (hA : IsElemAbelian 2 A) {y : G}
     (hy : y ∈ Subgroup.normalizer (A : Set G)) (hodd : Odd (orderOf y)) :
@@ -292,15 +244,8 @@ theorem conjSub_centralizer (x : G) (K : Subgroup G) :
     conjSub x (Subgroup.centralizer (K : Set G)) =
       Subgroup.centralizer ((conjSub x K : Subgroup G) : Set G) := by
   unfold conjSub
-  rw [CFSG.Walter.map_centralizer_mulEquiv]
+  rw [map_centralizer_set]
   rfl
-
-omit [Finite G] in
-theorem conjSub_eq_of_mem_normalizer {x : G} (hx : x ∈ Subgroup.normalizer (A : Set G)) :
-    conjSub x A = A := by
-  ext z
-  rw [mem_conjSub]
-  exact ((Subgroup.mem_normalizer_iff.1 hx z).symm)
 
 omit [Finite G] in
 theorem conjSub_inf_centralizer {x : G} (hx : x ∈ Subgroup.normalizer (A : Set G))

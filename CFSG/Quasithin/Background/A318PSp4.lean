@@ -76,7 +76,7 @@ theorem exists_nine_sp4 (σ : K ≃+* K) :
       Nat.card_zpowers, orderOf_tGL, Nat.card_fin]
     norm_num
   · refine (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).1
-      (isElementaryAbelian_range _ (fun x y => funext fun j => Subtype.ext ?_) fun x =>
+      (H13.NQCat.isElementaryAbelian_range_of_comm _ (fun x y => funext fun j => Subtype.ext ?_) fun x =>
         funext fun j => Subtype.ext ?_)
     · obtain ⟨a, ha⟩ := Subgroup.mem_zpowers_iff.1 (x j).2
       obtain ⟨b, hb⟩ := Subgroup.mem_zpowers_iff.1 (y j).2

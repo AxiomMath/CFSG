@@ -7,7 +7,6 @@ public import CFSG.Monster.B.TwoA.Amalgam.TriangleCore
 public import CFSG.Monster.B.TwoA.Amalgam.Exact3510Core
 public import CFSG.Monster.B.TwoA.Amalgam.DistTwoInst
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
@@ -49,16 +48,12 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate3025
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -90,20 +85,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Monster.B.TwoA.Amalgam
 
 open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Sp8
-
-private theorem mem_sphereFour_symm
-    {v w : CVert} : w ∈ sphereFour v ↔ v ∈ sphereFour w := by
-  have hord : ∀ a b : CVert, LabelFour a b → LabelFour b a := by
-    intro a b h
-    have e : lblOrd b a = lblOrd a b := by
-      rw [lblOrd, lblOrd, ← MulEquiv.orderOf_eq (MulAut.conj (clabel a)) (clabel b * clabel a),
-        MulAut.conj_apply]
-      congr 1
-      group
-    rw [LabelFour, e]
-    exact h
-  exact ⟨fun h => ⟨SimpleGraph.dist_comm.trans h.1, hord v w h.2⟩,
-    fun h => ⟨SimpleGraph.dist_comm.trans h.1, hord w v h.2⟩⟩
 
 theorem exists_adj_dist_two_of_dist_three
     {v u : CVert} (h : cgraph.dist v u = 3) :

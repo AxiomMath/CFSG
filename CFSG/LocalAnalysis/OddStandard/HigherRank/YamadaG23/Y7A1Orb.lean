@@ -60,7 +60,7 @@ theorem y7a_O_sub {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t d : G}
   intro w hw
   obtain ⟨x, hxX, hx⟩ := hw
   have hζV : (x * t * x⁻¹)⁻¹ * w ∈ V := hx
-  have htC1 : t ∈ (A ⊔ C0 : Subgroup G) := mem_sup_right (y7a_t_mem_C0 h)
+  have htC1 : t ∈ (A ⊔ C0 : Subgroup G) := Subgroup.mem_sup_right (y7a_t_mem_C0 h)
   have hxC1 : x * t * x⁻¹ ∈ (A ⊔ C0 : Subgroup G) := ((hX1 hxX) t).mp htC1
   have hζC1 : (x * t * x⁻¹)⁻¹ * w ∈ (A ⊔ C0 : Subgroup G) :=
     le_trans (y7a_V_le_C0 h) le_sup_right hζV
@@ -73,7 +73,7 @@ theorem y7a_O_sub {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t d : G}
   have hxAV : x * t * x⁻¹ ∈ A ⊔ V := by
     have hwζ : x * t * x⁻¹ = w * ((x * t * x⁻¹)⁻¹ * w)⁻¹ := by group
     rw [hwζ]
-    exact mul_mem hwAV (mem_sup_right (V.inv_mem hζV))
+    exact mul_mem hwAV (Subgroup.mem_sup_right (V.inv_mem hζV))
   have htAV : t ∈ A ⊔ V := ((y7a_conj_AV h (hX1 hxX) (hX2 hxX)) t).mpr hxAV
   exact y7a_t_not_mem_AV h htAV
 

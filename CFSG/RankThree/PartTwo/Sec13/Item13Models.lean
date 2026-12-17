@@ -5,6 +5,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
 import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
 import CFSG.RankThree.PartOne.S12.ModelTransport
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Open.PGLModelStated
 
 public section
 
@@ -71,7 +73,7 @@ theorem isQuasisimple_slPi (hK : PiField π p f K) (hq2 : 2 < p ^ f) :
       (CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hcard le_rfl hnq)
       (CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU K p f hcard 3 le_rfl
         hnq)).1
-  · exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+  · exact LocalCores.isQuasisimple_of_mulEquiv
       (Sec4.slPiTrueEquiv (p ^ f) K).symm
       (CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 K le_rfl)
 
@@ -176,22 +178,9 @@ section Two
 
 variable {K : Type} [Field K] {p f : ℕ}
 
-theorem eq_two_one_of_pow_eq_two (hp : p.Prime) (h2 : p ^ f = 2) : p = 2 ∧ f = 1 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at h2
-  have hp2 : p = 2 := by
-    have hdvd : p ∣ 2 := ⟨p ^ (f - 1), by rw [← pow_succ', Nat.sub_add_cancel
-      (Nat.one_le_iff_ne_zero.mpr hf), h2]⟩
-    rcases Nat.prime_two.eq_one_or_self_of_dvd p hdvd with h | h
-    · exact absurd h hp.one_lt.ne'
-    · exact h
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective le_rfl (show 2 ^ f = 2 ^ 1 by rw [h2, pow_one])⟩
-
 theorem isSolvable_slPi_two (hK : PiField false p f K) (h2 : p ^ f = 2) :
     Group.IsSolvable (slPi false 3 (p ^ f) K) := by
-  obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hK.prime h2
+  obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hK.prime h2
   have hU : UnitaryFieldData 2 1 K := hK.unitary
   have := hK.finite
   have hcard : Nat.card (slPi false 3 (2 ^ 1) K) = 216 :=
@@ -248,7 +237,7 @@ theorem piField_galoisField_two (p e : ℕ) [Fact p.Prime] (he : 1 ≤ e) :
 
 theorem projSL_eq (p e : ℕ) [Fact p.Prime] :
     projSL 3 (GaloisField p e) = projImage (slPi true 3 (p ^ e) (GaloisField p e)) :=
-  (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 3 _).symm
+  (PGLModel.projImage_statedSL 3 _).symm
 
 theorem projSU_eq (p e : ℕ) [Fact p.Prime] :
     projSU 3 p e = projImage (slPi false 3 (p ^ e) (GaloisField p (2 * e))) :=

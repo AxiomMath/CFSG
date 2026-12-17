@@ -27,7 +27,7 @@ theorem commutator_mem_inf_centralizer {V : Subgroup G} (hV : IsElemAbelian 2 V)
     rw [inv_eq_iff_mul_eq_one, ← pow_two, hV.2 v hv]
   have hbb : b * b = 1 := by rw [← pow_two]; exact hb
   refine ⟨V.mul_mem hp (V.inv_mem hv), Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-  have hc := B2F.isElemAbelian_comm hV hp (V.inv_mem hv)
+  have hc := LocalAnalysis.RankThreeTheoremC.parity_comm hV hp (V.inv_mem hv)
   calc b⁻¹ * v * b * v⁻¹ * b = (b⁻¹ * v * b * v⁻¹) * b := rfl
     _ = (v⁻¹ * (b⁻¹ * v * b)) * b := by rw [hc]
     _ = v⁻¹ * b⁻¹ * v * (b * b) := by group
@@ -69,7 +69,7 @@ theorem false_of_isPGroup_sup {V1 W A : Subgroup G} (hV1 : IsElemAbelian 2 V1)
         rw [this]
         exact U1.one_mem
       · exact ⟨he.1, hb b hbA hb1 he⟩
-    have hvu : v * u = u * v := B2F.isElemAbelian_comm hV1 hv hu.1
+    have hvu : v * u = u * v := LocalAnalysis.RankThreeTheoremC.parity_comm hV1 hv hu.1
     have e : v * (u * b) * v⁻¹ = u * b * (b⁻¹ * v * b * v⁻¹) := by
       calc v * (u * b) * v⁻¹ = (v * u) * b * v⁻¹ := by group
         _ = (u * v) * b * v⁻¹ := by rw [hvu]
@@ -88,7 +88,7 @@ theorem false_of_isPGroup_sup {V1 W A : Subgroup G} (hV1 : IsElemAbelian 2 V1)
         rw [this]
         exact A.one_mem
       · exact hCu u hu hu1 hf
-    have hwb : w * b = b * w := B2F.isElemAbelian_comm hW hw (hAW hbA)
+    have hwb : w * b = b * w := LocalAnalysis.RankThreeTheoremC.parity_comm hW hw (hAW hbA)
     have hwb' : w * b * w⁻¹ = b := by rw [hwb]; group
     have e : w * (u * b) * w⁻¹ = u * (u⁻¹ * w * u * w⁻¹) * b := by
       calc w * (u * b) * w⁻¹ = (w * u * w⁻¹) * (w * b * w⁻¹) := by group
@@ -132,7 +132,7 @@ theorem false_of_isPGroup_sup {V1 W A : Subgroup G} (hV1 : IsElemAbelian 2 V1)
     apply hv0A
     refine hb b hbA hb1 ⟨hv0, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have h1 := hcomm v0 (Subgroup.mem_sup_left hv0)
-    have hvu : v0 * u = u * v0 := B2F.isElemAbelian_comm hV1 hv0 hu.1
+    have hvu : v0 * u = u * v0 := LocalAnalysis.RankThreeTheoremC.parity_comm hV1 hv0 hu.1
     have h2 : u * (v0 * b) = u * (b * v0) := by
       calc u * (v0 * b) = v0 * (u * b) := by rw [← mul_assoc, ← hvu, mul_assoc]
         _ = u * b * v0 := h1

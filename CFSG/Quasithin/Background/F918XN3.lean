@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.HSp4Rel
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenSymplecticNormalForm
 import CFSG.LieType.Universal.Symplectic
 public import CFSG.Quasithin.Background.B4ModelsIso
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,15 +34,6 @@ theorem coe_conj_fieldSp (s : StatedSp 2 K) (σ : K ≃+* K) (g : StatedSp 2 K) 
       (s : GL (Fin 2 ⊕ Fin 2) K) * (fieldSp 2 K σ g : GL (Fin 2 ⊕ Fin 2) K) *
         (s : GL (Fin 2 ⊕ Fin 2) K)⁻¹ := rfl
   rw [h, Units.val_mul, Units.val_mul, coe_fieldSp]
-
-theorem coe_conjSp_fieldSp (A : gsp 2 K) (σ : K ≃+* K) (g : StatedSp 2 K) :
-    (((conjSp 2 K A (fieldSp 2 K σ g) : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) :
-        Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
-      ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
-        ((g : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K).map σ *
-        (((A : GL (Fin 2 ⊕ Fin 2) K)⁻¹ : GL (Fin 2 ⊕ Fin 2) K) :
-          Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) := by
-  rw [coe_conjSp, Units.val_mul, Units.val_mul, coe_fieldSp]
 
 variable [CharP K 2] [Finite K]
 
@@ -76,7 +68,7 @@ theorem exists_cover_of_natural_sp4 {W : Type*} [CommGroup W] {H : Subgroup (Mul
   obtain ⟨A, σ, h1 | h2⟩ := CFSG.Quasithin.H.Sp4.exists_aut_eq θ
   · left
     refine mem_realized_of_semilinear hπ α θ hθ (A : GL (Fin 2 ⊕ Fin 2) K) σ fun g => ?_
-    rw [h1 g, coe_conjSp_fieldSp]
+    rw [h1 g, GH74.GLS.Stage2.Local.P34.coe_conjSp_fieldSp]
   · right
     obtain ⟨s, hs⟩ := exists_conjSp_eq_conj A
     obtain ⟨s', hs'⟩ := tauSp_bijective.2 s
@@ -93,24 +85,18 @@ theorem exists_cover_of_natural_sp4 {W : Type*} [CommGroup W] {H : Subgroup (Mul
 
 end Sp4Aut
 
-theorem charP_two_of_card_two_pow {K : Type} [Field K] [Finite K] {n : ℕ}
-    (h : Nat.card K = 2 ^ n) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, h])
-
 theorem center_eq_bot_of_equiv_sp4 {K : Type} [Field K] [CharP K 2] {H : Type*} [Group H]
     (e : StatedSp 2 K ≃* H) : Subgroup.center H = ⊥ := by
   have hZ : Subgroup.center (StatedSp 2 K) = ⊥ := by
     rw [CFSG.LieType.Universal.Symplectic.center_eq]
-    exact CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.spScalars_eq_bot_of_charTwo
+    exact RankThree.PartOne.AUTSL.spScalars_eq_bot_of_charTwo
   rw [← Subgroup.map_center_eq e, hZ, Subgroup.map_bot]
 
 theorem twoClassMod_centralData_of_binaryNaturalSp4 {W : Type} [CommGroup W]
     {H : Subgroup (MulAut W)} {n : ℕ} (h : BinaryNaturalSp4 H ⊤ ⊥ n) :
     TwoClassMod H ∧ CentralData H := by
   obtain ⟨K, hK, hfin, hc, π, hπ⟩ := h
-  have : CharP K 2 := charP_two_of_card_two_pow hc
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
   have hbij : Function.Bijective π :=
     ⟨hπ.injective_of_faithful (FFModel.nat_faithful _), hπ.1⟩
   obtain ⟨γ, hγ⟩ := exists_cover_of_natural_sp4 hπ hbij

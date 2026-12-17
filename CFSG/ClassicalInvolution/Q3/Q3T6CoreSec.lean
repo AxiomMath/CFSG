@@ -181,7 +181,7 @@ theorem sectionThm6U_aux {n : ℕ} (hIH : CITBelowT (.sl2 3 1) n) (hn : Nat.card
       exists_commuting_fund (by norm_num : (3 : ℕ) ≠ 2) hft hadm hG2 hD4 hA1 h3' (M.cls_sub hR₀)
     have hK := M.map_mem (M.fund_subset_cls hΦne hG2 hD4 hR)
     have hJ := M.map_mem (M.fund_subset_cls hΦne hG2 hD4 hS)
-    exact hno _ hK _ hJ (ih8_commutes_map M.ψ hRS)
+    exact hno _ hK _ hJ (RouteD.commutes_map M.ψ hRS)
   · exfalso
     exact hTop (top_mem_of_sl23 D 0 hc)
   · exact Or.inr hc

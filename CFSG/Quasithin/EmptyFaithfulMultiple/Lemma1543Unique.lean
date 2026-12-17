@@ -18,7 +18,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
-public import CFSG.Foundations
 public import CFSG.Quasithin.Background.D1Statement
 import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -38,6 +37,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -49,27 +49,12 @@ section General
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_one_of_mem_fitting_of_pow {Q : Type*} [Group Q] [Finite Q]
-    (hO2 : CFSG.Open.pCore 2 Q = ⊥) {z : Q} (hz : z ∈ CFSG.fittingSubgroup Q) {m : ℕ}
-    (hm : z ^ 2 ^ m = 1) : z = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set F := CFSG.fittingSubgroup Q
-  have hp : IsPGroup 2 (Subgroup.zpowers (⟨z, hz⟩ : F)) := by
-    rintro ⟨_, n, rfl⟩
-    refine ⟨m, Subtype.ext (Subtype.ext ?_)⟩
-    simp only [Subgroup.coe_pow, Subgroup.coe_one, Subgroup.coe_zpow]
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hm, one_zpow]
-  obtain ⟨S, hS⟩ := hp.exists_le_sylow
-  have h1 := Sylow.map_le_pCore (inferInstance : F.Normal) CFSG.fittingSubgroup_nilpotent 2 S
-  rw [hO2] at h1
-  exact Subgroup.mem_bot.mp (h1 ⟨⟨z, hz⟩, hS (Subgroup.mem_zpowers _), rfl⟩)
-
 theorem mem_pCoreOf_of_mem_O2FOf {M : Subgroup G} {g : G} (hg : g ∈ O2FOf M) {m : ℕ}
     (hm : g ^ 2 ^ m = 1) : g ∈ pCoreOf 2 M := by
   obtain ⟨g', hg', rfl⟩ := hg
   have hm' : g' ^ 2 ^ m = 1 := Subtype.ext (by simpa using hm)
-  have h := eq_one_of_mem_fitting_of_pow B6.pCore_quotient_pCore (Subgroup.mem_comap.mp hg')
-    (m := m) (by rw [← map_pow, hm', map_one])
+  have h := CGT.PushingUpLit.ThmOne.eq_one_of_mem_fittingSubgroup_of_pow B6.pCore_quotient_pCore (Subgroup.mem_comap.mp hg')
+    (k := m) (by rw [← map_pow, hm', map_one])
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
   exact ⟨g', h, rfl⟩
 
@@ -92,19 +77,6 @@ theorem le_normalizer_O2FOf (M : Subgroup G) :
   have h1 := Subgroup.le_normalizer_map (H := O2F M) M.subtype
   rwa [Subgroup.normalizer_eq_top_iff.mpr hN, ← MonoidHom.range_eq_map,
     Subgroup.range_subtype] at h1
-
-omit [Finite G] in
-theorem oTwoUpper_sup_eq_of_le_normalizer {X R : Subgroup G} (hX : X = oTwoUpper X)
-    (hR : IsPGroup 2 R) (hRX : R ≤ Subgroup.normalizer (X : Set G)) : oTwoUpper (X ⊔ R) = X := by
-  refine le_antisymm (oTwoUpper_le_of_pow_mem fun g hg => ?_)
-    (hX.le.trans (oTwoUpper_mono le_sup_left))
-  have hg' : g ∈ (↑(X ⊔ R) : Set G) := hg
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left X R hRX] at hg'
-  obtain ⟨x, hx, r, hr, rfl⟩ := hg'
-  obtain ⟨k, hk⟩ := hR ⟨r, hr⟩
-  have hk' : r ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨x', hx', he⟩ := A4.exists_pow_mul_eq hx (hRX hr) (2 ^ k)
-  exact ⟨k, by rw [he, hk', mul_one]; exact hx'⟩
 
 theorem mem_normalizer_of_conj_mem_sup {X R : Subgroup G} (hX : X = oTwoUpper X)
     (hR : IsPGroup 2 R) (hRX : R ≤ Subgroup.normalizer (X : Set G)) {g : G}
@@ -136,8 +108,8 @@ theorem isSubnormal_of_le_O2FOf {M H : Subgroup G} (hRH : pCoreOf 2 M ≤ H)
       ((CFSG.Adapters.isSubnormal_top_iff _).mpr
         (CFSG.GorensteinWalter.isSubnormal_of_nilpotent CFSG.fittingSubgroup_nilpotent Y hYF))
   have h2 : IsSubnormal F ⊤ :=
-    A4.subnormal_of_normal le_top (Subgroup.Normal.subgroupOf inferInstance ⊤)
-  have h3 := A4.subnormal_comap π (A4.subnormal_trans h1 h2)
+    A3.subnormal_of_normal le_top (Subgroup.Normal.subgroupOf inferInstance ⊤)
+  have h3 := A4.subnormal_comap π (IsSubnormal.trans h1 h2)
   have hker : π.ker ≤ H.subgroupOf M := by
     intro g hg
     rw [QuotientGroup.ker_mk'] at hg
@@ -210,7 +182,7 @@ theorem eq_one_of_centralizes {Q : Type*} [Group Q] [Finite Q] (hsolv : Group.Is
       intro h hh
       rw [Subgroup.mem_bot.mp hh, one_mul, mul_one]
     · exact hr _ (Nat.prime_of_mem_primeFactors q.1.2) hq2
-  exact eq_one_of_mem_fitting_of_pow hO2
+  exact CGT.PushingUpLit.ThmOne.eq_one_of_mem_fittingSubgroup_of_pow hO2
     (CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hsolv hF) hs
 
 omit [Finite G] in
@@ -333,7 +305,7 @@ theorem le_pCoreOf_of_O2FOf_le_normalizer {MX R : Subgroup G} (hsolv : Group.IsS
       exact (O2F MX).mul_mem h1 ((O2F MX).inv_mem hf)
     obtain ⟨k, hk⟩ := hR2 ⟨c, hcR⟩
     have hk' : c ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
-    have h1 : π c = 1 := eq_one_of_mem_fitting_of_pow hO2 hcF (m := k)
+    have h1 : π c = 1 := CGT.PushingUpLit.ThmOne.eq_one_of_mem_fittingSubgroup_of_pow hO2 hcF (k := k)
       (by rw [← map_pow, hk', map_one])
     have h2 : π r' * π f * (π r')⁻¹ * (π f)⁻¹ = 1 := by
       rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
@@ -342,8 +314,8 @@ theorem le_pCoreOf_of_O2FOf_le_normalizer {MX R : Subgroup G} (hsolv : Group.IsS
       _ = π r' * π f := by rw [h2, inv_one, one_mul]
   obtain ⟨k, hk⟩ := hR2 ⟨r, hr⟩
   have hk' : r' ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
-  have h1 : π r' = 1 := eq_one_of_mem_fitting_of_pow hO2
-    (CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hsolvQ hc) (m := k)
+  have h1 : π r' = 1 := CGT.PushingUpLit.ThmOne.eq_one_of_mem_fittingSubgroup_of_pow hO2
+    (CFSG.centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hsolvQ hc) (k := k)
     (by rw [← map_pow, hk', map_one])
   rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   exact ⟨r', h1, rfl⟩
@@ -389,7 +361,7 @@ theorem commutator_mem_pCoreOf_of_altBlock (hK : CFSG.QuasithinUnique.quasithinI
   have hLbarP : Lbar ≤ CFSG.Open.pCore 3 (MX ⧸ CFSG.Open.pCore 2 MX) := by
     have h1 := le_pCoreOf_of_le_normalizer 3 le_rfl Subgroup.le_normalizer hLbar3
     have h2 := A4.pCoreOf_le_of_subnormal 3 hLbarsn
-    rw [pCoreOf_top] at h2
+    rw [F6.GoldAmL.pCoreOf_top_eq] at h2
     exact h1.trans h2
   set P := CFSG.Open.pCore 3 (MX ⧸ CFSG.Open.pCore 2 MX) with hP
   have : P.Normal := CFSG.LieType.BorelTits.pCore_normal 3
@@ -420,17 +392,6 @@ section Unique
 
 variable {G : Type} [Group G] [Finite G] {T : Subgroup G}
 
-omit [Finite G] in
-private theorem mem_of_pow_mem_of_coprime {Q : Subgroup G} {x : G} {m n : ℕ}
-    (hmn : Nat.Coprime m n) (hm : x ^ m ∈ Q) (hn : x ^ n ∈ Q) : x ∈ Q := by
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.mpr hmn
-  have h1 : x ^ ((m : ℤ) * a + (n : ℤ) * b) = (x ^ m) ^ a * (x ^ n) ^ b := by
-    rw [zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast]
-  have h2 : (m : ℤ) * a + (n : ℤ) * b = 1 := by linarith
-  rw [h2, zpow_one] at h1
-  rw [h1]
-  exact Q.mul_mem (Q.zpow_mem hm a) (Q.zpow_mem hn b)
-
 theorem eq_oTwoUpper_sup_of_le_O2FOf {M Y : Subgroup G} (hRY : pCoreOf 2 M ≤ Y)
     (hYK : Y ≤ O2FOf M) : Y = oTwoUpper Y ⊔ pCoreOf 2 M := by
   refine le_antisymm (fun y hy => ?_) (sup_le (oTwoUpper_le Y) hRY)
@@ -447,7 +408,7 @@ theorem eq_oTwoUpper_sup_of_le_O2FOf {M Y : Subgroup G} (hRY : pCoreOf 2 M ≤ Y
     refine le_sup_right (b := pCoreOf 2 M) (mem_pCoreOf_of_mem_O2FOf (hYK (Y.pow_mem hy _))
       (m := a) ?_)
     rw [← pow_mul, Nat.div_mul_cancel hdvd, pow_orderOf_eq_one]
-  refine mem_of_pow_mem_of_coprime ?_ h1 h2
+  refine mem_of_pow_mem_of_coprime_GB1 ?_ h1 h2
   exact Nat.Coprime.pow_left a (Nat.Coprime.symm (Nat.coprime_two_right.mpr
     (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (Nat.not_dvd_ordCompl Nat.prime_two hn0)))))
 
@@ -507,7 +468,7 @@ theorem exists_normal_pElements {M : Subgroup G} (hM : quasithinIsMaxTwoLocal M)
     apply Subtype.ext
     apply Subtype.ext
     exact hz'1
-  refine ⟨Y₀, hY₀M, (A4.oTwoUpper_oTwoUpper YZ).symm, hMY₀, ?_, ?_, ?_⟩
+  refine ⟨Y₀, hY₀M, (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' YZ).symm, hMY₀, ?_, ?_, ?_⟩
   ·
     have hO : pCoreOf 2 Y₀ ≠ ⊥ := by
       intro hbot
@@ -630,7 +591,7 @@ theorem exists_isUniqueM_of_isSmallXi (hC226 : InputC226) (hyp : MultipleCentral
   have hEven := hyp.qtke.2.1
   have hXN : X ⊔ T ≤ Subgroup.normalizer (X : Set G) := sup_le Subgroup.le_normalizer hX.2.1
   have hO2X := pCoreOf_ne_bot_of_isSmallXi hyp hX
-  obtain ⟨MX, hMX, hNMX⟩ := exists_maxTwoLocal_ge
+  obtain ⟨MX, hMX, hNMX⟩ := H13.U3.exists_maxTwoLocal_le
     (⟨pCoreOf 2 X, hO2X, pCoreOf_isPGroup 2 X, rfl⟩ :
       IsTwoLocal (Subgroup.normalizer (pCoreOf 2 X : Set G)))
   have hNX : Subgroup.normalizer (X : Set G) ≤ MX :=

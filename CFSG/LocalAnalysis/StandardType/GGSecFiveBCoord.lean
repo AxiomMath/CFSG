@@ -34,7 +34,7 @@ theorem ggLin_bCoordIota_sgnAut (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMo
   set ι := bCoordIota eta
   set φ : MulAut ↥Bs := (MulAut.congr eta).symm (SpCoord.sgnAut i)
   refine Module.Basis.ext' b fun k => ?_
-  rw [ZS.diagMap_apply_basis]
+  rw [ZS.wMon_diagMap_apply]
   let y : ↥Bs := eta.symm (fun j => Multiplicative.ofAdd ((b k) j))
   have hbk : b k = ι (Additive.ofMul y) := by
     rw [bCoordIota_apply_ofMul]
@@ -69,7 +69,7 @@ theorem ggLin_bCoordIota_permAut (eta : ↥Bs ≃* (Fin n → Multiplicative (ZM
   set ι := bCoordIota eta
   set φ : MulAut ↥Bs := (MulAut.congr eta).symm (SpCoord.permAut σ)
   refine Module.Basis.ext' b fun k => ?_
-  rw [ZS.permMap_apply_basis]
+  rw [HdRo7C.hdRo7CGenAux_permMap_apply]
   let y : ↥Bs := eta.symm (fun j => Multiplicative.ofAdd ((b k) j))
   have hbk : b k = ι (Additive.ofMul y) := by
     rw [bCoordIota_apply_ofMul]

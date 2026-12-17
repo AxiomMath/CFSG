@@ -4,6 +4,10 @@ public import Certificates.Kernel.Misc.Perm.HS100.S0Checks
 public import Certificates.Kernel.Misc.Perm.HS100.FiveGlue
 public import Certificates.Data.Kernel.Misc.PermAdj
 public import Certificates.Data.Kernel.Misc.PermClos
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Nat.Package
 
 set_option maxRecDepth 400000
 
@@ -17,8 +21,8 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KC.PermWi
   CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S0 CFSG.KC.Misc.HexFlat
 open CFSG.KC.Misc.ArrEnum (permB pp_of_permB conj_unpack' memK fixK)
 open CertificateChecks.KernelMisc.HS100
-open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP and_of commA_F ppow_canon ppow_succ
-  any_mem card_filter_fin keyInj)
+open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP commA_F ppow_canon ppow_succ any_mem
+  keyInj)
 open CFSG.KLie.CT (fget)
 
 theorem tab_eq (k : ℕ) (hk : k < 11) : tab k = unpack 100 7 (SX.F k) := by
@@ -43,11 +47,9 @@ theorem validS {k : ℕ} (hk : k < 11) : validA 100 (unpack 100 7 (SX.F k)) = tr
   validA_unpack (allN_spec sperm k hk)
 
 theorem inS {k : ℕ} (hk : k < 11) : s5InP (unpack 100 7 (SX.F k)) = true :=
-  s5InP_unpack (allN_spec (and_of ssift).1 k hk)
+  s5InP_unpack (allN_spec (CFSG.and_of ssift).1 k hk)
 
-theorem ppZ : PP 100 7 Z0 := pp_of_permB sz (and_of zperm).1
-
-theorem keysOK : ∀ p ∈ keys, p < 100 := by decide
+theorem ppZ : PP 100 7 Z0 := pp_of_permB sz (CFSG.and_of zperm).1
 
 theorem pw_unpack {p : ℕ} (hp : canonK 100 7 (mask 7) (100 * 7) p = true) :
     ∀ e, pw (unpack 100 7 p) e = unpack 100 7 (ppow 100 7 (mask 7) (pidn 100 7) p e)
@@ -144,8 +146,8 @@ theorem basicOK_true : basicOK = true := by
     have hk5 : k < 5 := hk
     rw [rGens_get k hk5, validS (c6 k (by omega)), inS (c6 k (by omega))]
     rfl
-  have z1 : validA 100 z0 = true := by rw [z0_eq]; exact validA_unpack (and_of zperm).1
-  have z2 : s5InP z0 = true := by rw [z0_eq]; exact s5InP_unpack (and_of ssift).2
+  have z1 : validA 100 z0 = true := by rw [z0_eq]; exact validA_unpack (CFSG.and_of zperm).1
+  have z2 : s5InP z0 = true := by rw [z0_eq]; exact s5InP_unpack (CFSG.and_of ssift).2
   have z3 : eqA 100 (compA 100 z0 z0) (idA 100) = true := by
     rw [z0_eq, compA_unpack ppZ.1 ppZ.1, hidA, eqA_F (canonK_pcomp ppZ.1 ppZ.1) pidPP.1]
     exact prods'.1
@@ -169,7 +171,7 @@ theorem countFix (p : ℕ) : ∀ m, m ≤ 100 →
   | 0, _ => rfl
   | m + 1, h => by
     rw [List.range_succ, List.countP_append, countFix p m (by omega), List.countP_singleton,
-      unpack_get' (by omega : m < 100)]
+      SporSch.unpack_getT (by omega : m < 100)]
     change _ = Nat.add _ _
     cases hb : Nat.beq (pg 7 (mask 7) p m) m
     · have : (pg 7 (mask 7) p m == m) = false := by
@@ -181,7 +183,7 @@ theorem countFix (p : ℕ) : ∀ m, m ≤ 100 →
 
 theorem fixCnt_eq (p : ℕ) : fixCnt (unpack 100 7 p) = fixK 100 7 p := by
   unfold fixCnt
-  have e := card_filter_fin 100 (fun i => (unpack 100 7 p)[i]! == i)
+  have e := CFSG.card_filter_fin 100 (fun i => (unpack 100 7 p)[i]! == i)
   have hf : (Finset.univ.filter fun i : Fin 100 => (unpack 100 7 p)[i.1]! = i.1) =
       Finset.univ.filter fun i : Fin 100 => ((unpack 100 7 p)[i.1]! == i.1) = true := by
     apply Finset.filter_congr
@@ -218,7 +220,7 @@ theorem zCls : classOK z0 zOrbit 5775 = true := by
     (pG_get _ binds'.2.2.2.2.2.2.2.1) (fun _ _ _ => rfl) ZO.h
     (fun i hi => ZO.cl i (by rw [hN] at hi; omega)) (fun i hi => ZO.tr0 i (by rw [hN] at hi; omega))
     (by rw [hN, nums'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]; norm_num)
-    (by rw [binds'.2.2.2.2.2.2.2.2.2.1, z0_eq]) (by rw [z0_eq]; exact validA_unpack (and_of zperm).1)
+    (by rw [binds'.2.2.2.2.2.2.2.2.2.1, z0_eq]) (by rw [z0_eq]; exact validA_unpack (CFSG.and_of zperm).1)
     keysOK ZO.k (by rw [hN]; norm_num)
   rw [h1, h3, hN]
   rfl
@@ -245,7 +247,7 @@ theorem zOrbit_mem : ∀ x, x ∈ zOrbit.pts ↔ ∃ i < 5775, unpack 100 7 (ZO.
     (pG_get _ binds'.2.2.2.2.2.2.2.1) (fun _ _ _ => rfl) ZO.h
     (fun i hi => ZO.cl i (by rw [hN] at hi; omega)) (fun i hi => ZO.tr0 i (by rw [hN] at hi; omega))
     (by rw [hN, nums'.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]; norm_num)
-    (by rw [binds'.2.2.2.2.2.2.2.2.2.1, z0_eq]) (by rw [z0_eq]; exact validA_unpack (and_of zperm).1)
+    (by rw [binds'.2.2.2.2.2.2.2.2.2.1, z0_eq]) (by rw [z0_eq]; exact validA_unpack (CFSG.and_of zperm).1)
     keysOK ZO.k (by rw [hN]; norm_num)).2.1
 
 theorem uOrbit_mem : ∀ x, x ∈ uOrbit.pts ↔ ∃ i < 15400, unpack 100 7 (UO.T i) = x := by
@@ -276,14 +278,14 @@ theorem pinOf {ng N fuel : ℕ} {G T E S : ℕ → ℕ} {SK : List ℕ} {gs : Ar
     hK hf, enumBfs_pts_base hs hg hk keysOK hK hf⟩
 
 theorem kK : keysSK 100 7 keys KK.N KK.T ((List.range 120).map KKK) = true :=
-  (and_of (and_of (and_of (and_of keysAll).1).1).1).1
+  (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of keysAll).1).1).1).1
 theorem kCY : keysSK 100 7 keys CY.N CY.T ((List.range 360).map CYK) = true :=
-  (and_of (and_of (and_of (and_of keysAll).1).1).1).2
+  (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of keysAll).1).1).1).2
 theorem kAB : keysSK 100 7 keys AB.N AB.T ((List.range 1440).map ABK) = true :=
-  (and_of (and_of (and_of keysAll).1).1).2
+  (CFSG.and_of (CFSG.and_of (CFSG.and_of keysAll).1).1).2
 theorem kCB : keysSK 100 7 keys CB.N CB.T ((List.range 2880).map CBK) = true :=
-  (and_of (and_of keysAll).1).2
-theorem kJJ : keysSK 100 7 keys JJ.N JJ.T ((List.range 360).map JJK) = true := (and_of keysAll).2
+  (CFSG.and_of (CFSG.and_of keysAll).1).2
+theorem kJJ : keysSK 100 7 keys JJ.N JJ.T ((List.range 360).map JJK) = true := (CFSG.and_of keysAll).2
 
 theorem kPin : enumOK 100 xGens keys kCert = true ∧
     kCert.pts = Array.ofFn (n := KK.N) fun i => unpack 100 7 (KK.T i.val) :=
@@ -363,7 +365,7 @@ theorem e0Pin : enumOK 100 zasE0Gens zasEKeys zasE0Cert = true ∧
       (pinvS 100 7 (mask 7) (E0.G k)) = true := fun k hk => by
     rw [nums'.2.2.2.2.2.2.2.2.2.2.1] at hk
     rw [binds'.2.2.2.2.2.2.1 k hk]
-    exact allN_spec (and_of zperm).2 k hk
+    exact allN_spec (CFSG.and_of zperm).2 k hk
   have hf : E0.N ≤ 1000 := by rw [nums'.2.2.2.2.2.2.2.2.2.2.2.1]; norm_num
   rw [e0Cert_eq]
   unfold zasEKeys
@@ -437,7 +439,7 @@ theorem yOK_true : yOK = true := by
     rw [allLt_iff]
     intro k hk
     have hk4 : k < 4 := hk
-    have hEp := allN_spec (and_of zperm).2 k hk4
+    have hEp := allN_spec (CFSG.and_of zperm).2 k hk4
     rw [listOf e0Pin.2, y0_eq, e0_get k hk4,
       conj_unpack' (p := Y0) sz (allN_spec sperm 0 (by norm_num)) hEp]
     exact (any_eq cE0 (canonK_pcomp cY (canonK_pcomp (pp_of_permB sz hEp).1 (ppS (k := 0)
@@ -446,7 +448,7 @@ theorem yOK_true : yOK = true := by
     rw [listOf e0Pin.2, z0_eq, any_eq cE0 ppZ.1]
     exact mems'.2.1
   have y6 : (eCommCount == 4) = true := by
-    have e := card_filter_fin zasE0Cert.pts.size (fun i => commA 100 y0 zasE0Cert.pts[i]!)
+    have e := CFSG.card_filter_fin zasE0Cert.pts.size (fun i => commA 100 y0 zasE0Cert.pts[i]!)
     have hc : (List.range E0.N).countP (fun i => commA 100 y0 zasE0Cert.pts[i]!) =
         cntK E0.N (fun i => cK Y0 (E0.T i)) := by
       rw [cntK_eq]
@@ -611,9 +613,6 @@ theorem ord3_any {x : ℕ} (hx : canonK 100 7 (mask 7) (100 * 7) x = true) :
   · rintro ⟨i, hi, h⟩
     exact ⟨i, hi, by rwa [hpt i hi]⟩
 
-theorem beq_nat (a b : ℕ) : (a == b) = Nat.beq a b :=
-  Bool.eq_iff_iff.2 (by rw [beq_iff_eq, Nat.beq_eq])
-
 theorem tableOK_true : tableOK = true := by
   unfold tableOK
   rw [listOf aPin.2, List.all_eq_true]
@@ -623,12 +622,12 @@ theorem tableOK_true : tableOK = true := by
   have hc := cAB i hi'
   have h := allN_spec table i hi'
   unfold tablePt at h
-  rw [CFSG.KC.ConjOrb.strictB_eq] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   unfold tableOne
   rw [compA_unpack hc hc, hidA, eqA_F (canonK_pcomp hc hc) pidPP.1, eqA_F hc pidPP.1,
     listOf jPin.2, any_eq cJJ hc, ord3_any hc, fixCnt_eq, u0_eq, compA_unpack cU0 hc, fixCnt_eq]
   unfold invoK tableB at h
-  simp only [beq_nat]
+  simp only [CFSG.KC.NatBuckets.beqN]
   rw [Bool.and_comm (!Nat.beq (AB.T i) (pidn 100 7))] at h
   exact h
 
@@ -640,3 +639,15 @@ theorem s0OK_true : s0OK = true := by
 end CertificateChecks.KernelMisc.HS100.S0
 
 end
+
+namespace CertificateChecks.KernelMisc.HS100.Sp
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.EvenSporadicStandard.HSStd
+open CertificateChecks.KernelMisc.HS100
+open CertificateChecks.KernelMisc.HS100.S0 (e0_get e0Pin listOf any_eq cE0 cK cK_eq Z0 ppZ)
+set_option maxRecDepth 400000
+
+public theorem z_eq : s5Z = unpack 100 7 Z0 := S0.z0_eq
+
+end CertificateChecks.KernelMisc.HS100.Sp

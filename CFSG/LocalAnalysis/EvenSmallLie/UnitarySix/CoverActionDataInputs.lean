@@ -1,10 +1,8 @@
 module
 
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.Certificates.WordSubgroup
 public meta import CFSG.LieType.Multipliers.U62Bridge
-public meta import CFSG.LieType.Multipliers.U62Kernel
 public meta import CFSG.LieType.Multipliers.U62Data
 public meta import CFSG.LieType.Multipliers.U62Action
 public meta import CFSG.LieType.Multipliers.CoverWords
@@ -13,6 +11,8 @@ public meta import Certificates.Data.CFSGNative.F4.T46Simple
 public meta import Certificates.Data.CFSGNative.Fi22.Local
 public meta import Certificates.Data.CFSGNative.Th.Tables
 public import CFSG.LieType.Multipliers.U62Action
+public import Certificates.Certificate10017
+public meta import Certificates.Certificate10017
 
 public section
 

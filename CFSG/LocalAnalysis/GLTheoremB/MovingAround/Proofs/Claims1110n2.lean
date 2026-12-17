@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110n
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110m2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256p2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -22,13 +23,6 @@ section Indices
 
 @[expose] def D4UpRestBigIdx (d : TauCeti.LieTypeIndex) : Prop :=
   Claims1110m.D4UpRestIdx d ∧ ¬ D4UpE8TwoIdx d
-
-theorem four_le_two_pow_of_ne_d4n {a : ℕ} (ha : 1 ≤ a) (h : 2 ^ a ≠ 2) : 4 ≤ 2 ^ a := by
-  have ha2 : 2 ≤ a := by
-    by_contra hlt
-    exact h (by rw [show a = 1 by omega, pow_one])
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) ha2
 
 theorem restBig_facts_d4n {d : TauCeti.LieTypeIndex} (hv : d.Valid) (hd : D4UpRestBigIdx d) :
     d.characteristic = 2 ∧ 4 ≤ fieldSize d ∧ (∃ a : ℕ, fieldSize d = 2 ^ a) ∧
@@ -236,16 +230,11 @@ section Components
 
 variable {Γ : Type*} [Group Γ]
 
-theorem isComponent_subgroupOf_d4n {Q H : Subgroup Γ} (hQ : CFSG.Open.IsComponentOf Q H) :
-    CFSG.IsComponent (Q.subgroupOf H) :=
-  (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hQ.1).1
-    (CFSG.Assembly.isComponentOf_iff_open.2 hQ)
-
 theorem eq_or_commute_of_isComponentOf_d4n [Finite Γ] {Q₁ Q₂ H : Subgroup Γ}
     (h₁ : CFSG.Open.IsComponentOf Q₁ H) (h₂ : CFSG.Open.IsComponentOf Q₂ H) :
     Q₁ = Q₂ ∨ ⁅Q₁, Q₂⁆ = ⊥ := by
-  rcases CFSG.LocalCores.distinct_components_commute (isComponent_subgroupOf_d4n h₁)
-    (isComponent_subgroupOf_d4n h₂) with he | hc
+  rcases CFSG.LocalCores.distinct_components_commute (Quasithin.F918V5G.isComponent_subgroupOf h₁)
+    (Quasithin.F918V5G.isComponent_subgroupOf h₂) with he | hc
   · left
     rw [Subgroup.subgroupOf_inj, inf_eq_left.2 h₁.1, inf_eq_left.2 h₂.1] at he
     exact he

@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Th.Recog.JLetters
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 public import CFSG.Sporadic.Schreier.ONPermArr
 public import CFSG.Certificates.NormalGeneration
+import CFSG.Shared.Certificates.Kernel.Th.AutD.Final_2
 
 public section
 
@@ -61,16 +62,10 @@ private theorem cert_inv : invsOK 51 letArr (letInv ()) = true :=
   Certificates.certificate687005.2.2.2.1
 private theorem cert_rd : rdCheck () = true :=
   Certificates.certificate687005.2.2.2.2.1
-private theorem cert_tconj : tConjCheck () = true :=
-  Certificates.certificate687005.2.2.2.2.2.1
-private theorem cert_enum : enumOK 51 letArr (dEnum ()) = true :=
-  Certificates.certificate687005.2.2.2.2.2.2.1
 private theorem cert_size : (dEnum ()).tabs.size = 3456 :=
   Certificates.certificate687005.2.2.2.2.2.2.2.1
 private theorem cert_ker : kerCheck () = true :=
   Certificates.certificate687005.2.2.2.2.2.2.2.2.1
-private theorem cert_sq : (sqTabs ()).length = 164 :=
-  Certificates.certificate687005.2.2.2.2.2.2.2.2.2
 
 theorem tabRep_dP (j : Fin 6) : TabRep letArr[j.val]! (dP j) :=
   ⟨letArr_size j, (CFSG.ONSchreier.prep_permOfArr (cert_pis j)).1⟩
@@ -79,7 +74,7 @@ theorem tabRep_letInv (j : Fin 6) : TabRep (letInv ())[j.val]! (dP j)⁻¹ :=
   invsOK_spec cert_inv (by rw [letArr_size_eq]; exact j.isLt) (tabRep_dP j)
 
 theorem enumerates_DP : Enumerates DP (dEnum ()).tabs.toList := by
-  refine enumerates_closure (gens := letArr) ?_ ?_ cert_enum
+  refine enumerates_closure (gens := letArr) ?_ ?_ CertificateChecks.KernelTh.DModel.enum_ok
   · rintro _ ⟨j, rfl⟩
     exact ⟨j.val, by rw [letArr_size_eq]; exact j.isLt, tabRep_dP j⟩
   · intro j hj
@@ -122,7 +117,7 @@ theorem rd_dPD : ∀ w ∈ RD, wprod dPD w = 1 := by
 
 theorem dPD_conj_t (j : Fin 6) :
     dPD j * dPD 5 * (dPD j)⁻¹ = dPD 5 ∨ dPD j * dPD 5 * (dPD j)⁻¹ = (dPD 5)⁻¹ := by
-  have h := cert_tconj
+  have h := CertificateChecks.KernelTh.DModel.tc_ok
   simp only [tConjCheck, List.all_eq_true, List.mem_finRange, forall_const] at h
   have hj := h j
   have hl := ((tabRep_dP j).comp (tabRep_dP 5)).comp (tabRep_letInv j)
@@ -161,7 +156,7 @@ theorem tabRep_kerProd {xt : Tab} {x : ↥DP} (hx : TabRep xt (x : Equiv.Perm (F
         map_wprod DP.subtype dPD ck.1]
     have hc := tabRep_wTab tabRep_dP tabRep_letInv ck.1
     have hci := tabRep_wTab tabRep_dP tabRep_letInv (FreeGroup.invRev ck.1)
-    rw [wprod_invRev] at hci
+    rw [OddStandard.ChengHeld.Model.wprod_invRev] at hci
     have hxk : TabRep (if ck.2 == 2 then comp 51 xt xt else xt)
         ((if ck.2 == 2 then x * x else x : ↥DP) : Equiv.Perm (Fin 51)) := by
       split_ifs
@@ -205,10 +200,10 @@ theorem a_or_t_mem_of_ne_bot (N : Subgroup ↥DP) [hNn : N.Normal] (hN : N ≠ �
   have hxp : x ^ p = 1 := hxo ▸ pow_orderOf_eq_one x
   obtain ⟨i, hi, hrep⟩ := enumerates_DP.exists_pos x.2
   have hk := cert_ker
-  simp only [kerCheck, Bool.and_eq_true, allBelow_eq_true] at hk
+  simp only [kerCheck, Bool.and_eq_true, KS.BfsReplay.allBelow_iff] at hk
   obtain ⟨hroots, hall⟩ := hk
   have hi' := hall i hi
-  simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', anyBelow_eq_true] at hi'
+  simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', KS.MaxD2.anyBelow_iff] at hi'
   rcases hi' with (h1 | ⟨h2, h3⟩) | ⟨r, hr, hf⟩
   · exact absurd (Subtype.ext ((hrep.beq_iff TabRep.idTab).1 h1)) hx1
   · exfalso
@@ -273,7 +268,7 @@ theorem card_sq_eq_one_DP : Nat.card {x : ↥DP // x ^ 2 = 1} = 164 := by
       obtain ⟨t, ht, hr⟩ := hE.complete g hg
       exact ⟨t, List.mem_filter.2 ⟨ht, ((hr.comp hr).beq_iff TabRep.idTab).2 hgg⟩, hr⟩
     · exact hE.nodup.filter _
-  rw [← cert_sq, ← hX]
+  rw [← CertificateChecks.KernelTh.DModel.sq_ok, ← hX]
   refine Nat.card_congr
     { toFun := fun x => ⟨x.1.1, x.1.2, ?_⟩
       invFun := fun g => ⟨⟨g.1, g.2.1⟩, Subtype.ext ?_⟩
@@ -360,7 +355,7 @@ theorem DJ_le_M : DJ ≤ Max3.M := by
 
 theorem duSix_dJ : wprod dJ duSix = 1 := by
   have h := rowsMatrix_eq_of_eqRows Certificates.certificate687005.2.1
-  rw [rowsMatrix_prodRows, rowsMatrix_idRows, List.map_replicate, rowsMatrix_mulRows,
+  rw [KC.Th.Spec.rowsMatrix_prodRows, rowsMatrix_idRows, List.map_replicate, rowsMatrix_mulRows,
     rowsMatrix_rowsHsw, rowsMatrix_rowsHsw, ← toMat_mul, List.prod_replicate] at h
   rw [← toMat_pow] at h
   have hrep : ∀ n : ℕ, wprod dJ (List.replicate n [((2 : Fin 6), true), (4, true)]).flatten =

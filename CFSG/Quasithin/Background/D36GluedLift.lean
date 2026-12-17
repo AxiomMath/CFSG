@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D36GluedOffender
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,17 +10,6 @@ namespace CFSG.Quasithin
 section Abstract
 
 variable {Y : Type} [CommGroup Y]
-
-theorem fixed_comm_of_involution (hY : ∀ y : Y, y ^ 2 = 1) {r : MulAut Y} (hr : r * r = 1)
-    (z : Y) : r (r z * z⁻¹) = r z * z⁻¹ := by
-  have h1 : r (r z) = z := by
-    have := congrArg (fun φ : MulAut Y => φ z) hr
-    simpa [MulAut.mul_apply] using this
-  have h2 : (r z * z⁻¹) ^ 2 = 1 := hY _
-  rw [map_mul, map_inv, h1]
-  have h3 : (r z * z⁻¹)⁻¹ = r z * z⁻¹ := inv_eq_of_mul_eq_one_right (by simpa [pow_two] using h2)
-  rw [← h3]
-  simp [mul_comm]
 
 theorem exists_fixed_of_commutators (hY : ∀ y : Y, y ^ 2 = 1) {R : Subgroup (MulAut Y)}
     (hR : ∀ r ∈ R, r * r = 1) (hne : ∃ r ∈ R, r ≠ 1) {D U : Subgroup Y} (hD : D ≤ fixV R)
@@ -43,7 +33,7 @@ theorem exists_fixed_of_commutators (hY : ∀ y : Y, y ^ 2 = 1) {R : Subgroup (M
   rw [← hd_def] at hd
   have hy : r₀ z₀ * z₀⁻¹ = d * (ρ z * z⁻¹) := by
     rw [hd_def]; exact (inv_mul_cancel_right _ _).symm
-  rw [hy, map_mul, hD hd ρ hρ, fixed_comm_of_involution hY (hR ρ hρ) z]
+  rw [hy, map_mul, hD hd ρ hρ, fix_comm_elt hY (hR ρ hρ) z]
 
 end Abstract
 

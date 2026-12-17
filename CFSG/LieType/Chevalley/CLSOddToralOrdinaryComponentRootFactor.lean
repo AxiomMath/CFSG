@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.OddToralInvolutionFixedComponents
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -13,43 +14,9 @@ section Components
 
 variable {G : Type*} [Group G]
 
-theorem assembly_isSubnormal_inf {L K : Subgroup G} (h : CFSG.Assembly.IsSubnormal L K)
-    (H : Subgroup G) : CFSG.Assembly.IsSubnormal (L ⊓ H) (K ⊓ H) :=
-  h.inf H
-
-theorem isSubnormal_subgroupOf_of_assembly {L K : Subgroup G}
-    (h : CFSG.Assembly.IsSubnormal L K) : (L.subgroupOf K).IsSubnormal :=
-  h.subgroupOf
-
-theorem isComponentOf_of_le_of_le {L K H : Subgroup G} (hL : CFSG.Assembly.IsComponentOf L K)
-    (hLH : L ≤ H) (hHK : H ≤ K) : CFSG.Assembly.IsComponentOf L H :=
-  hL.of_le_of_le hLH hHK
-
 theorem isComponent_subgroupOf_of_isComponentOf {L K : Subgroup G}
     (hL : CFSG.Assembly.IsComponentOf L K) : CFSG.IsComponent (L.subgroupOf K) :=
   (isComponentOf_iff_isComponent_subgroupOf hL.1).1 hL
-
-theorem range_eq_bot_of_commutator_eq_top {P Q : Type*} [Group P] [Group Q] [Group.IsSolvable Q]
-    (hP : commutator P = ⊤) (f : P →* Q) : f.range = ⊥ := by
-  have h : ∀ n, f.range ≤ Subgroup.derivedSeries Q n := by
-    intro n
-    induction n with
-    | zero => exact le_top
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ, MonoidHom.range_eq_map, ← hP, commutator_def,
-        Subgroup.map_commutator, ← MonoidHom.range_eq_map]
-      exact Subgroup.commutator_mono ih ih
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := Q)
-  exact le_bot_iff.1 (hn ▸ h n)
-
-theorem exists_mul_ne_mul_of_isQuasisimple {L : Subgroup G} (hL : CFSG.IsQuasisimple L) :
-    ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x := by
-  obtain ⟨-, -, ⟨u, v, huv⟩⟩ := hL
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective u
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective v
-  refine ⟨x, x.2, y, y.2, fun h => huv ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  exact congrArg _ (Subtype.ext h)
 
 end Components
 
@@ -57,29 +24,6 @@ section Classes
 
 variable {τ : Tag} {M M' : Type*} [CommGroup M] [CommGroup M']
   {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
-
-theorem mk_eq_mk_of_kernelRoots_subset (h : kernelRoots χ ⊆ kernelRoots χ')
-    {x y : kernelRoots χ} (hxy : (⟦x⟧ : KernelComponent χ) = ⟦y⟧) :
-    (⟦⟨x.1, h x.2⟩⟧ : KernelComponent χ') = ⟦⟨y.1, h y.2⟩⟧ := by
-  have hr : Relation.EqvGen _ x y := Quotient.exact hxy
-  clear hxy
-  apply Quotient.sound
-  change Relation.EqvGen _ _ _
-  induction hr with
-  | rel a b hab => exact Relation.EqvGen.rel _ _ hab
-  | refl a => exact Relation.EqvGen.refl _
-  | symm a b _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans a b c _ _ ih₁ ih₂ => exact Relation.EqvGen.trans _ _ _ ih₁ ih₂
-
-theorem componentRoots_eq_of_kernelRoots_eq (h : kernelRoots χ = kernelRoots χ')
-    {α : Fin τ.rank → ℤ} (hα : α ∈ kernelRoots χ) (hα' : α ∈ kernelRoots χ') :
-    componentRoots χ ⟦⟨α, hα⟩⟧ = componentRoots χ' ⟦⟨α, hα'⟩⟧ := by
-  ext β
-  constructor
-  · rintro ⟨hβ, hβα⟩
-    exact ⟨h.le hβ, mk_eq_mk_of_kernelRoots_subset h.le (x := ⟨β, hβ⟩) (y := ⟨α, hα⟩) hβα⟩
-  · rintro ⟨hβ, hβα⟩
-    exact ⟨h.ge hβ, mk_eq_mk_of_kernelRoots_subset h.ge (x := ⟨β, hβ⟩) (y := ⟨α, hα'⟩) hβα⟩
 
 theorem componentRootSpan_quasisimple_or_solvable
     {K : Type} [Field K] [Finite K]
@@ -164,10 +108,10 @@ theorem _root_.CFSG.LieType.Chevalley.odd_toral_ordinary_component_root_factor_a
   set S := rootSpan τ k (rootCharKernel a) with hSdef
   obtain ⟨hKX, hKsub, hKq⟩ := hK
   have hKq' : CFSG.IsQuasisimple K := (AssemblyBPredicates.isQuasisimple_iff_native K).1 hKq
-  obtain ⟨x₀, hx₀, y₀, hy₀, hxy₀⟩ := exists_mul_ne_mul_of_isQuasisimple hKq'
+  obtain ⟨x₀, hx₀, y₀, hy₀, hxy₀⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hKq'
   have hKS : K ≤ S := by
     intro y hy
-    have hf := MonoidHom.range_eq_bot_iff.1 (range_eq_bot_of_commutator_eq_top hKq.1
+    have hf := MonoidHom.range_eq_bot_iff.1 (range_eq_bot_of_perfect hKq.1
       ((QuotientGroup.mk' (S.subgroupOf X)).comp (Subgroup.inclusion hKX)))
     have hy' : (QuotientGroup.mk (Subgroup.inclusion hKX ⟨y, hy⟩) : X ⧸ S.subgroupOf X) = 1 :=
       DFunLike.congr_fun hf ⟨y, hy⟩
@@ -176,7 +120,7 @@ theorem _root_.CFSG.LieType.Chevalley.odd_toral_ordinary_component_root_factor_a
   rw [hχ] at hnorm
   have hKcS : CFSG.IsComponent (K.subgroupOf S) :=
     isComponent_subgroupOf_of_isComponentOf
-      (isComponentOf_of_le_of_le ⟨hKX, hKsub, hKq⟩ hKS hSX)
+      (Assembly.IsComponentOf.of_le_of_le ⟨hKX, hKsub, hKq⟩ hKS hSX)
   have hex : ∃ Ψ : KernelComponent χ, K ≤ componentRootSpan k χ Ψ := by
     by_contra hne
     push Not at hne
@@ -195,13 +139,13 @@ theorem _root_.CFSG.LieType.Chevalley.odd_toral_ordinary_component_root_factor_a
       exact iSup_le hc
     exact hxy₀ (Subgroup.mem_centralizer_iff.1 (hSc (hKS hy₀)) x₀ hx₀)
   obtain ⟨Ψ, hKΨ⟩ := hex
-  have hKcΨ := isComponentOf_of_le_of_le ⟨hKX, hKsub, hKq⟩ hKΨ ((hnorm Ψ).1.trans hSX)
-  have hsubΨ := isSubnormal_subgroupOf_of_assembly hKcΨ.2.1
+  have hKcΨ := Assembly.IsComponentOf.of_le_of_le ⟨hKX, hKsub, hKq⟩ hKΨ ((hnorm Ψ).1.trans hSX)
+  have hsubΨ := Assembly.IsSubnormal.subgroupOf hKcΨ.2.1
   have hset : kernelRoots χ = kernelRoots (maskChar (signTupleBits a)) :=
     hχ.trans (rootCharKernel_eq_kernelRoots hk2 ha)
   have hKeq : K = componentRootSpan k χ Ψ := by
     rcases componentRootSpan_quasisimple_or_solvable hk2 _ hset Ψ with hq | hs
-    · rcases quasisimple_subnormal_subgroups hq hsubΨ with h | h
+    · rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq hsubΨ with h | h
       · exact le_antisymm hKΨ (Subgroup.subgroupOf_eq_top.1 h)
       · exfalso
         apply hxy₀
@@ -210,7 +154,7 @@ theorem _root_.CFSG.LieType.Chevalley.odd_toral_ordinary_component_root_factor_a
           ⟨x₀, hKΨ hx₀⟩
         exact congrArg Subtype.val this
     · exfalso
-      have hf := MonoidHom.range_eq_bot_iff.1 (range_eq_bot_of_commutator_eq_top hKq.1
+      have hf := MonoidHom.range_eq_bot_iff.1 (range_eq_bot_of_perfect hKq.1
         (Subgroup.inclusion hKΨ))
       have hx' := congrArg Subtype.val (DFunLike.congr_fun hf ⟨x₀, hx₀⟩)
       have hy' := congrArg Subtype.val (DFunLike.congr_fun hf ⟨y₀, hy₀⟩)
@@ -231,3 +175,38 @@ theorem _root_.CFSG.LieType.Chevalley.odd_toral_ordinary_component_root_factor_a
     exact orderOf_dvd_natCard _
 
 end CFSG.LieType.Chevalley.OddToralOrdinary
+
+end
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag}
+
+public theorem exists_componentRoots_eq {M M' : Type*} [CommGroup M] [CommGroup M']
+    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
+    (h : kernelRoots χ = kernelRoots χ') (i : KernelComponent χ) :
+    ∃ j : KernelComponent χ', componentRoots χ i = componentRoots χ' j := by
+  obtain ⟨x, rfl⟩ := Quotient.exists_rep i
+  have hx' : (x : Fin τ.rank → ℤ) ∈ kernelRoots χ' := h ▸ x.2
+  exact ⟨⟦⟨x, hx'⟩⟧, OddToralOrdinary.componentRoots_eq_of_kernelRoots_eq h x.2 hx'⟩
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem exists_componentRoots_eq_of_kernelRoots_eq {τ : Tag} {M M' : Type*}
+    [CommGroup M] [CommGroup M']
+    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
+    (h : kernelRoots χ = kernelRoots χ') (i' : KernelComponent χ') :
+    ∃ i : KernelComponent χ, componentRoots χ i = componentRoots χ' i' := by
+  induction i' using Quotient.inductionOn with
+  | h a =>
+    obtain ⟨α, hα'⟩ := a
+    exact ⟨⟦⟨α, h.ge hα'⟩⟧,
+      CFSG.LieType.Chevalley.OddToralOrdinary.componentRoots_eq_of_kernelRoots_eq h (h.ge hα') hα'⟩
+
+end CFSG.StandardType.TablePThreeKG

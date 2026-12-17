@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -30,19 +32,11 @@ theorem modActR_mul (b : Bool) (g h : GL (Fin d) F) (x : Fin d → F) :
     modActR b (g * h) x = modActR b g (modActR b h x) := by
   cases b <;> simp [modActR, _root_.mul_inv_rev, Matrix.transpose_mul, Matrix.mulVec_mulVec]
 
-private theorem mem_statedSL_of_det {γ : GL (Fin d) F}
-    (h : (γ : Matrix (Fin d) (Fin d) F).det = 1) : γ ∈ StatedSL d F :=
-  CFSG.Open.StatedAPI.mem_statedSL_of_det h
-
 private theorem transvection_mulVec_eq (i j : Fin d) (c : F) (y : Fin d → F) :
     transvection i j c *ᵥ y = y + Pi.single i (c * y j) := by
   ext r
   simp [transvection, Matrix.add_mulVec, Matrix.single_mulVec, Pi.single_apply,
     Function.update_apply]
-
-private theorem transpose_transvection (i j : Fin d) (c : F) :
-    (transvection i j c)ᵀ = transvection j i c := by
-  simp [transvection, transpose_single]
 
 private def tvGL {i j : Fin d} (hij : i ≠ j) (c : F) : GL (Fin d) F where
   val := transvection i j c
@@ -51,7 +45,7 @@ private def tvGL {i j : Fin d} (hij : i ≠ j) (c : F) : GL (Fin d) F where
   inv_val := by rw [transvection_mul_transvection_same _ _ hij, neg_add_cancel, transvection_zero]
 
 private theorem tvGL_mem {i j : Fin d} (hij : i ≠ j) (c : F) : tvGL hij c ∈ StatedSL d F :=
-  mem_statedSL_of_det (det_transvection_of_ne _ _ hij c)
+  Open.StatedAPI.mem_statedSL_of_det (det_transvection_of_ne _ _ hij c)
 
 private theorem modActR_true_tvGL {i j : Fin d} (hij : i ≠ j) (c : F) (y : Fin d → F) :
     modActR true (tvGL hij c) y = y + Pi.single i (c * y j) :=
@@ -61,7 +55,7 @@ private theorem modActR_false_tvGL {i j : Fin d} (hij : i ≠ j) (c : F) (y : Fi
     modActR false (tvGL hij c) y = y + Pi.single j (-c * y i) := by
   rw [modActR_false]
   change (transvection i j (-c))ᵀ *ᵥ y = _
-  rw [transpose_transvection, transvection_mulVec_eq]
+  rw [n6_transpose_transvection, transvection_mulVec_eq]
 
 private theorem eq_zero_of_add_single_eq {i : Fin d} {a : F} {y : Fin d → F}
     (h : y + Pi.single i a = y) : a = 0 := by
@@ -127,23 +121,15 @@ theorem exists_modActR_eq {d : ℕ} {F : Type} [Field F] (hd : 2 ≤ d) (b : Boo
   obtain ⟨M, hM, hMv⟩ := exists_det_eq_one_mulVec_eq hd hv hw
   cases b
   · have hMt : Mᵀ.det = 1 := by rw [det_transpose, hM]
-    refine ⟨(unitOfDetOne hMt)⁻¹, Subgroup.inv_mem _ (mem_statedSL_of_det hMt), ?_⟩
+    refine ⟨(unitOfDetOne hMt)⁻¹, Subgroup.inv_mem _ (Open.StatedAPI.mem_statedSL_of_det hMt), ?_⟩
     rw [modActR_false, inv_inv]
     change Mᵀᵀ *ᵥ v = w
     rw [transpose_transpose, hMv]
-  · exact ⟨unitOfDetOne hM, mem_statedSL_of_det hM, hMv⟩
+  · exact ⟨unitOfDetOne hM, Open.StatedAPI.mem_statedSL_of_det hM, hMv⟩
 
 section Fixed
 
 variable {d : ℕ} {F : Type} [Field F]
-
-private theorem exists_ne_ne (hd : 3 ≤ d) (a b : Fin d) : ∃ c : Fin d, c ≠ a ∧ c ≠ b := by
-  by_contra! h
-  have h0 := h ⟨0, by omega⟩
-  have h1 := h ⟨1, by omega⟩
-  have h2 := h ⟨2, by omega⟩
-  simp only [ne_eq, Fin.ext_iff] at h0 h1 h2
-  omega
 
 private theorem coord_eq_zero_of_stab_fix (hd : 3 ≤ d) (b₁ b₂ : Bool) {i₀ k : Fin d}
     (hk : k ≠ i₀) {y : Fin d → F}

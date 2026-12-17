@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.DW4Burn
 public import CFSG.LargeExtraspecial.DW4Inv
 public import CFSG.GH74.Exceptional.LinearFourTwo
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -119,7 +121,7 @@ theorem exists_levi (hsurj : Function.Surjective H.res)
   have hη : ∀ j : L₂, η j = congrGL φ (H.res ⟨j, hL₂M j.2⟩) := fun _ => rfl
   have hzL₂ : T.z ∈ L₂ := by
     have hzn : ∀ U : Subgroup X, U ≤ T.QG → T.z ∈ normalizer (U : Set X) := fun U hU =>
-      mem_normalizer_of_conj_mem fun u hu => by
+      mem_normalizer_of_forall fun u hu => by
         rw [← T.z_comm_QG (hU hu), mul_inv_cancel_right]
         exact hu
     exact ⟨⟨hzn U₀ fun _ h => hU₀.mem_QG h, hzn U₀' fun _ h => hU₀'.mem_QG h⟩, T.z_mem_M⟩

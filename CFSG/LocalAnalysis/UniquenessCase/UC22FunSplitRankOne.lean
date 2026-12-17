@@ -4,6 +4,8 @@ public import CFSG.Milestones.ASVolI.A3OddFacts
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
 public import CFSG.GroupTheory.PermutingProducts
 public import CFSG.GH74.Uniqueness.SU.KI4Struct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -152,7 +154,7 @@ theorem exists_inv_mod_centralizer_of_psl2_quotient
     have hodd : ¬ 2 ∣ SK.index := by
       have h := hSK_sylow.2.2
       rwa [show (SK.subgroupOf ⊤).index = SK.index from Subgroup.relIndex_top_right SK] at h
-    exact (CFSG.Quasithin.H23P4.eq_of_isPGroup_two_of_le hSK_le_SH hSH_p hodd).symm
+    exact (eq_of_le_of_odd hSK_le_SH hSH_p hodd).symm
   let Bbar : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField p e)) :=
     (B.subgroupOf H).map proj
   have hBabH : IsMulCommutative ↥(B.subgroupOf H) := by

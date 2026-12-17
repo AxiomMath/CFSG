@@ -2,49 +2,12 @@ module
 
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.GH73
-
-private lemma prime_dvd_20160 {p : ℕ} (hp : p.Prime) (h : p ∣ 20160) :
-    p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 := by
-  have h20160 : (20160 : ℕ) = 2 ^ 6 * 3 ^ 2 * 5 * 7 := by norm_num
-  rw [h20160] at h
-  rcases hp.dvd_mul.mp h with h | h
-  · rcases hp.dvd_mul.mp h with h | h
-    · rcases hp.dvd_mul.mp h with h | h
-      · left
-        exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h)
-      · right; left
-        exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow h)
-    · right; right; left
-      exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).mp h
-  · right; right; right
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_seven).mp h
-
-private lemma pow_eq_prime {p n q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : p ^ n = q) :
-    p = q ∧ n = 1 := by
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    simp at h
-    exact hq.ne_one h.symm
-  have hpq : p = q := (Nat.prime_dvd_prime_iff_eq hp hq).mp (h ▸ dvd_pow_self p hn0)
-  subst hpq
-  exact ⟨rfl, Nat.pow_right_injective hq.two_le (by simpa using h)⟩
-
-private lemma pow_eq_nine {p n : ℕ} (hp : p.Prime) (h : p ^ n = 9) : p = 3 ∧ n = 2 := by
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    norm_num at h
-  have hpdvd : p ∣ 9 := h ▸ dvd_pow_self p hn0
-  have h9 : (9 : ℕ) = 3 ^ 2 := by norm_num
-  rw [h9] at hpdvd
-  have hp3 : p = 3 :=
-    (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow hpdvd)
-  subst hp3
-  rw [h9] at h
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3) h⟩
 
 theorem minimal_normal_elementary_of_solvable {Y : Type*} [Group Y] [Finite Y]
     (N : Subgroup Y) [N.Normal] (hne : N ≠ ⊥)
@@ -126,7 +89,7 @@ theorem card_mem_of_elementary_odd_dvd {N : Type*} [Group N] [Finite N] [Nontriv
   have hpdvd : p ∣ Nat.card N := by
     rw [hn]
     exact dvd_pow_self p hnpos.ne'
-  have hp_mem : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 := prime_dvd_20160 hp (hpdvd.trans hdvd)
+  have hp_mem : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 := prime_dvd_L34 hp (hpdvd.trans hdvd)
   have hp_mem' : p = 3 ∨ p = 5 ∨ p = 7 := by
     rcases hp_mem with h | h | h | h
     · exact absurd h hp2
@@ -163,27 +126,27 @@ theorem card_mulAut_lt_sixty_of_elementary {N : Type*} [Group N] [Finite N] {p :
     intro a
     exact ⟨1, by simpa using orderOf_dvd_iff_pow_eq_one.mpr (hpow a)⟩
   obtain ⟨n, hn⟩ := hpgroup.exists_card_eq
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hab hpow hn
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hab hpow hn
   have hformula : Nat.card (MulAut N) = ∏ i : Fin n, (p ^ n - p ^ (i : ℕ)) := by
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod n]
   rw [hformula]
   rcases hcard with h3 | h5 | h7 | h9
-  · obtain ⟨hp3, hn1⟩ := pow_eq_prime hp Nat.prime_three (hn.symm.trans h3)
+  · obtain ⟨hp3, hn1⟩ := eq_of_pow_eq_prime hp Nat.prime_three (hn.symm.trans h3)
     subst hp3
     subst hn1
     rw [Fin.prod_univ_one]
     norm_num
-  · obtain ⟨hp5, hn1⟩ := pow_eq_prime hp Nat.prime_five (hn.symm.trans h5)
+  · obtain ⟨hp5, hn1⟩ := eq_of_pow_eq_prime hp Nat.prime_five (hn.symm.trans h5)
     subst hp5
     subst hn1
     rw [Fin.prod_univ_one]
     norm_num
-  · obtain ⟨hp7, hn1⟩ := pow_eq_prime hp Nat.prime_seven (hn.symm.trans h7)
+  · obtain ⟨hp7, hn1⟩ := eq_of_pow_eq_prime hp Nat.prime_seven (hn.symm.trans h7)
     subst hp7
     subst hn1
     rw [Fin.prod_univ_one]
     norm_num
-  · obtain ⟨hp3, hn2⟩ := pow_eq_nine hp (hn.symm.trans h9)
+  · obtain ⟨hp3, hn2⟩ := eq_of_pow_eq_nine hp (hn.symm.trans h9)
     subst hp3
     subst hn2
     rw [Fin.prod_univ_two]

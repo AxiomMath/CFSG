@@ -6,6 +6,8 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -14,7 +16,7 @@ namespace CFSG.Certificates.LceP
 open CFSG.KC CFSG.KC.LceS CFSG.KC.Loop
 
 theorem sI_eq (S : ℕ) : sI S = S % 4294967296 := land32 S
-theorem sN_eq (S : ℕ) : sN S = S / 4294967296 := shr_eq S 32
+theorem sN_eq (S : ℕ) : sN S = S / 4294967296 := sh_div S 32
 
 theorem sI_lt (S : ℕ) : sI S < 4294967296 := by
   rw [sI_eq]
@@ -63,15 +65,15 @@ theorem factStep_good {blk WT : ℕ → ℕ} {INV INV8 L nC : ℕ} (hinv : invOK
     (hS : FGood gen H K blk INV nC S) (hw : Nat.land J 1 = 1 → ∃ k < 65536, w = WT k) :
     FGood gen H K blk INV nC (factStep blk INV nC L J S (fct blk (sI S)) w) := by
   unfold factStep
-  rw [brec_eq]
+  rw [bool_rec_eq]
   split_ifs with hpos
   · rw [Nat.blt_eq] at hpos
     rcases hS with h0 | ⟨hN, hrec, rep, hrep0, hrepK, hfacts⟩
     · omega
-    rw [brec_eq]
+    rw [bool_rec_eq]
     split_ifs with hJ
     · rw [Nat.beq_eq] at hJ
-      rw [brec_eq]
+      rw [bool_rec_eq]
       split_ifs with hwk
       · obtain ⟨k, hk, rfl⟩ := hw hJ
         have hfs : Nat.land (Nat.shiftRight J 17) 1048575 < 1048576 := by
@@ -94,10 +96,10 @@ theorem factStep_good {blk WT : ℕ → ℕ} {INV INV8 L nC : ℕ} (hinv : invOK
           · exact hfacts rep' hag h hh
           · exact (hwalk rep' hag).2
       · exact Or.inl rfl
-    · rw [brec_eq]
+    · rw [bool_rec_eq]
       split_ifs with htree
       · unfold fTree at htree
-        simp only [andB_iff, Nat.beq_eq, Nat.blt_eq] at htree
+        simp only [Co1D.andB_iff, Nat.beq_eq, Nat.blt_eq] at htree
         obtain ⟨hrR, hfy, hfx, hfc⟩ := htree
         apply FGood_mkS gen H K (Nat.succ_le_of_lt (sI_lt S)) (by omega)
         intro _
@@ -143,9 +145,9 @@ theorem chunk_good {blk WT : ℕ → ℕ} {INV INV8 L nC : ℕ} (hinv : invOK IN
         chunkRec blk WT INV nC L k (Nat.shiftRight J (jLen J w))
           (factStep blk INV nC L J S (fct blk (sI S)) w)))
       (Nat.beq (Nat.land J 1) 1))
-    rw [brec_eq]
+    rw [bool_rec_eq]
     split_ifs with hJ
-    · simp only [strictN_eq]
+    · simp only [KS.Ord.strictN_eqO]
       apply chunk_good hinv hWT hK k
       apply factStep_good gen H K hinv hWT hK hS
       intro _
@@ -166,7 +168,7 @@ theorem runFacts_good {blk WT : ℕ → ℕ} {INV INV8 L nC : ℕ} (hinv : invOK
   | C :: Cs, S, hS => by
     change FGood gen H K blk INV nC (strictN (runChunk blk WT INV nC L C S)
       (runFacts blk WT INV nC L Cs))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     apply runFacts_good hinv hWT hK Cs
     exact chunk_good gen H K hinv hWT hK _ _ _ hS
 
@@ -191,7 +193,7 @@ theorem slots_spec (blk LVs : ℕ → ℕ) (nf L x : ℕ) : ∀ k ≤ L, ∀ J,
           (slotOK blk LVs nf (Nat.lor x (Nat.shiftLeft (Nat.sub L (Nat.succ k)) (nat_lit 20)))
             (Nat.land J (nat_lit 4294967295)))
           (letB (Nat.shiftRight J (nat_lit 32)) ih)) k)) = true at h
-    rw [andB_iff, letB_eq] at h
+    rw [Co1D.andB_iff, KS.Fi24Net.letB_eq'] at h
     obtain ⟨h1, h2⟩ := h
     rcases t with _ | t
     · refine ⟨Nat.land J 4294967295, ?_⟩
@@ -210,15 +212,15 @@ theorem slotsOK_spec {blk LVs : ℕ → ℕ} {nf L x J : ℕ} (h : slotsOK blk L
 theorem covStep_good {blk LVs : ℕ → ℕ} {nf L J X : ℕ} {a : Bool} (hX : CGood blk LVs nf L X)
     (ha : alive LVs (X - 1) = a) : CGood blk LVs nf L (covStep blk LVs nf L J X a) := by
   unfold covStep
-  rw [brec_eq]
+  rw [bool_rec_eq]
   split_ifs with hpos
   · rw [Nat.blt_eq] at hpos
     rcases hX with h0 | ⟨-, hX⟩
     · omega
     have e : Nat.succ X - 1 = X := rfl
-    rw [brec_eq]
+    rw [bool_rec_eq]
     split_ifs with ha'
-    · rw [brec_eq]
+    · rw [bool_rec_eq]
       split_ifs with hsl
       · right
         refine ⟨by omega, fun x hx hal => ?_⟩
@@ -258,11 +260,11 @@ theorem cov_good {blk LVs : ℕ → ℕ} {nf L : ℕ} :
         (strictN (covStep blk LVs nf L J X true) (fun X' =>
           strictN (Nat.shiftRight J (Nat.mul 32 L)) (fun J' => covRec blk LVs nf L k J' X')))
         (alive LVs (Nat.sub X 1)))
-    rw [brec_eq]
+    rw [bool_rec_eq]
     split_ifs with ha
-    · simp only [strictN_eq]
+    · simp only [KS.Ord.strictN_eqO]
       exact cov_good k _ _ (covStep_good hX ha)
-    · simp only [strictN_eq]
+    · simp only [KS.Ord.strictN_eqO]
       exact cov_good k _ _ (covStep_good hX (by simpa using ha))
 
 theorem runCover_good {blk LVs : ℕ → ℕ} {nf L : ℕ} :
@@ -270,7 +272,7 @@ theorem runCover_good {blk LVs : ℕ → ℕ} {nf L : ℕ} :
   | [], _, hX => hX
   | C :: Cs, X, hX => by
     change CGood blk LVs nf L (strictN (covChunk blk LVs nf L C X) (runCover blk LVs nf L Cs))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact runCover_good Cs _ (cov_good _ _ _ hX)
 
 end CFSG.Certificates.LceP

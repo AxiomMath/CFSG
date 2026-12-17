@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitInInputs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -92,8 +95,8 @@ theorem mem_sup_iff {X : Subgroup G} (hXL : X ≤ L) {x : G} :
     · exact ⟨u, hu, Or.inl (mul_one u)⟩
     · exact ⟨u, hu, Or.inr rfl⟩
   · rintro ⟨u, hu, rfl | rfl⟩
-    · exact mem_sup_left hu
-    · exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left hu
+    · exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem relIndex_sup {X : Subgroup G} (hXL : X ≤ L) : X.relIndex (X ⊔ zpowers t) = 2 := by
   rw [relIndex_eq_two_iff]
@@ -174,13 +177,13 @@ theorem centralizer_E :
 theorem K_le_normalizer_E :
     P ⊔ zpowers x₀ ≤ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) := by
   intro x hx
-  have : x ∈ P ⊔ zpowers x₀ ⊔ zpowers t := mem_sup_left hx
+  have : x ∈ P ⊔ zpowers x₀ ⊔ zpowers t := Subgroup.mem_sup_left hx
   rw [← hS.shape.normalizer_eq] at this
   exact this.2
 
 theorem K_le_centralizer : P ⊔ zpowers x₀ ≤ centralizer ({t} : Set G) := by
   intro x hx
-  have : x ∈ P ⊔ zpowers x₀ ⊔ zpowers t := mem_sup_left hx
+  have : x ∈ P ⊔ zpowers x₀ ⊔ zpowers t := Subgroup.mem_sup_left hx
   rw [← hS.shape.normalizer_eq] at this
   exact this.1
 
@@ -188,7 +191,7 @@ theorem P_le_normalizer_E : P ≤ normalizer ((Q ⊔ zpowers t : Subgroup G) : S
   le_sup_left.trans hS.K_le_normalizer_E
 
 theorem x₀_mem_normalizer_E : x₀ ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
-  hS.K_le_normalizer_E (mem_sup_right (mem_zpowers x₀))
+  hS.K_le_normalizer_E (Subgroup.mem_sup_right (mem_zpowers x₀))
 
 theorem x₀_mem_normalizer_Q : x₀ ∈ normalizer (Q : Set G) := hS.inputs.x₀_mem_normalizer
 
@@ -343,7 +346,7 @@ theorem affF_eq_self_iff {g : G} (hg : g ∈ normalizer ((Q ⊔ zpowers t : Subg
   · intro hgE v
     rw [hS.affF_eq_iff hNQ hg]
     have hc : (t * ψ v) * g = g * (t * ψ v) := hS.E_comm (mul_mem (t_mem_sup (X := Q))
-      (mem_sup_left (hS.rad.ψ_mem v))) hgE
+      (Subgroup.mem_sup_left (hS.rad.ψ_mem v))) hgE
     rw [← hc, mul_inv_cancel_right]
 
 end SetupX

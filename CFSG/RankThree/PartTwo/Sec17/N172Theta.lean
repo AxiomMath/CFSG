@@ -35,8 +35,6 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaSolvableQuotient
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepCases
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepOne
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -54,6 +52,14 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
 
 public section
 
@@ -64,7 +70,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec16 CFSG.RankThree.PartTwo.Late CFSG.GH74.GLS
 open scoped commutatorElement
 
-private theorem n172g1_sup_eq_top {G : Type} [Group G] {J X : Subgroup G} (hJX : J ≤ X)
+public theorem n172g1_sup_eq_top {G : Type} [Group G] {J X : Subgroup G} (hJX : J ≤ X)
     (hX : X = J ⊔ inSubgroup (aschbacherSolvableCore 3) X) :
     J.subgroupOf X ⊔ aschbacherSolvableCore 3 ↥X = ⊤ := by
   refine Subgroup.map_injective (f := X.subtype) X.subtype_injective ?_
@@ -200,7 +206,7 @@ theorem exists_component_at_d
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1 ⟨S, hdS, hSd⟩
   have hG4 : SectionFourHyp ↥C := hD13.toTheoremFourHyp.sectionFourHyp
-    (centralizer_singleton_ne_top h.toSec14Std.isSimpleGroup h.toSec14Std.nonabelian hd1)
+    (AGLEmbedding.centralizer_singleton_ne_top h.toSec14Std.isSimpleGroup h.toSec14Std.nonabelian hd1)
   obtain ⟨K, hK, hLdK⟩ :=
     exists_mem_thetaComponentsAt_le_residual h48 hG4 hA hcA hdA hc1 hD13.mem_lA.1 hJq
   have hS' := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hdS hSd

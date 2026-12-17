@@ -5,6 +5,7 @@ import CFSG.GroupTheory.SylowIntersectionControl.Basic
 import CFSG.GroupTheory.SylowIntersectionControl.Factor
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.GroupTheory.ConjTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -110,8 +111,8 @@ private theorem isNormalSetIn_mulFamily {K G₁ G₂ : Subgroup G} (h₁ : G₁ 
     · exact (Subgroup.map_mono h₁).trans (le_of_eq (hKfix k hk))
     · exact (Subgroup.map_mono h₂).trans (le_of_eq (hKfix k hk))
   · rintro X ⟨k, hk, rfl | rfl⟩ g hg
-    · exact ⟨g * k, K.mul_mem hg hk, Or.inl (CFSG.GroupTheory.map_conj_map_conj g k G₁)⟩
-    · exact ⟨g * k, K.mul_mem hg hk, Or.inr (CFSG.GroupTheory.map_conj_map_conj g k G₂)⟩
+    · exact ⟨g * k, K.mul_mem hg hk, Or.inl (ct2_map_map g k G₁)⟩
+    · exact ⟨g * k, K.mul_mem hg hk, Or.inr (ct2_map_map g k G₂)⟩
 
 private theorem not_dvd_relIndex_mulFamily {K G₁ G₂ : Subgroup G}
     (h₁ : ¬ p ∣ G₁.relIndex K) (h₂ : ¬ p ∣ G₂.relIndex K)

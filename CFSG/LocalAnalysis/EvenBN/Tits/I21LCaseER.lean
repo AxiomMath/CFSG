@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LE25Shape
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LModA
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LHom
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -208,41 +210,6 @@ theorem e25_irred_restr {O' : Subgroup (V ≃ₗ[ZMod 2] V)} {M : Submodule (ZMo
     refine Submodule.map_injective_of_injective M.injective_subtype ?_
     rw [h, Submodule.map_top, Submodule.range_subtype]
 
-theorem e25_odd_card_sup {H : Type*} [Group H] [Finite H] {A B : Subgroup H}
-    (hA : A.Normal) (hB : B.Normal) (hAo : Odd (Nat.card A)) (hBo : Odd (Nat.card B)) :
-    Odd (Nat.card (A ⊔ B : Subgroup H)) := by
-  have : A.Normal := hA
-  have : B.Normal := hB
-  have hindexOdd : Odd (A.relIndex (A ⊔ B)) := by
-    rw [Subgroup.relIndex_sup_left]
-    exact hBo.of_dvd_nat (A.relIndex_dvd_card B)
-  have hwithin : Nat.card (A.subgroupOf (A ⊔ B)) = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show A ≤ A ⊔ B from le_sup_left)).toEquiv
-  have hproduct := (A.subgroupOf (A ⊔ B)).index_mul_card
-  have hindex : (A.subgroupOf (A ⊔ B)).index = A.relIndex (A ⊔ B) := rfl
-  rw [hindex, hwithin] at hproduct
-  rw [← hproduct]
-  exact hindexOdd.mul hAo
-
-theorem e25_odd_card_oddCore {H : Type*} [Group H] [Finite H] :
-    Odd (Nat.card (standardComponentOddCore H)) := by
-  classical
-  have hbot : (⊥ : Subgroup H).Normal ∧ Odd (Nat.card (⊥ : Subgroup H)) :=
-    ⟨inferInstance, by rw [Subgroup.card_bot]; decide⟩
-  obtain ⟨M, -, hM⟩ := Finite.exists_le_maximal (α := Subgroup H)
-    (p := fun N => N.Normal ∧ Odd (Nat.card N)) hbot
-  have hle : ∀ N : Subgroup H, N.Normal → Odd (Nat.card N) → N ≤ M := by
-    intro N hN hNo
-    have : M.Normal := hM.prop.1
-    have : N.Normal := hN
-    have hsup := e25_odd_card_sup hM.prop.1 hN hM.prop.2 hNo
-    have heq := hM.eq_of_le ⟨inferInstance, hsup⟩ le_sup_left
-    exact heq ▸ le_sup_right
-  have hEq : standardComponentOddCore H = M :=
-    le_antisymm (sSup_le fun N hN => hle N hN.1 hN.2) (le_sSup hM.prop)
-  rw [hEq]
-  exact hM.prop.2
-
 theorem e25_abelian {Y : Type*} [Group Y] [Finite Y] {ρ : Y →* (V ≃ₗ[ZMod 2] V)}
     {t u x h : Y} (H : HypYW ρ t u x h) (hxO : x ∈ standardComponentOddCore Y) :
     ∀ a ∈ Jbar ρ x, ∀ b ∈ Jbar ρ x, a * b = b * a := by
@@ -255,7 +222,7 @@ theorem e25_abelian {Y : Type*} [Group Y] [Finite Y] {ρ : Y →* (V ≃ₗ[ZMod
     have h1 : Nat.card O' = Nat.card (standardComponentOddCore Y) :=
       (Nat.card_congr (Subgroup.equivMapOfInjective _ ρ H.inj).toEquiv).symm
     rw [h1]
-    exact e25_odd_card_oddCore
+    exact ComponentClassification.GMS78.odd_card_standardComponentOddCore'
   have hρx : ρ x ∈ O' := Subgroup.mem_map_of_mem _ hxO
   have hJO : Jbar ρ x ≤ O' := by
     unfold Jbar
@@ -489,7 +456,7 @@ theorem e25_ranks (H : HypYW ρ t u x h) (hsh : E25Shape ρ x t) :
         refine lt_of_le_of_ne ((Subgroup.zpowers_le).2 haF) fun hEq => ?_
         have : Nat.card F = 2 := by rw [← hEq, Nat.card_zpowers, ha2]
         omega
-      obtain ⟨b, hbF, hbn⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+      obtain ⟨b, hbF, hbn⟩ := _root_.exists_mem_notMem_of_lt hlt
       have hb1 : b ≠ 1 := fun h1 => hbn (h1 ▸ one_mem _)
       have hab1 : a * b ≠ 1 := by
         intro h1

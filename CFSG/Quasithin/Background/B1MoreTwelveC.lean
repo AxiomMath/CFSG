@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B1MoreTwelveB
 public import CFSG.Quasithin.Background.B19Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -152,13 +153,13 @@ theorem eq_oddCoreOfSub_of_inverted (hb : IsTransvectionBlocks J 𝓗)
     exact Subgroup.mem_centralizer_iff.1 (hle hr) g hg
   have hGR : G₀ ⊓ R = ⊥ := hb.inf_biSup_ne_eq_bot hG₀
   have hRn : R ≤ Subgroup.normalizer (G₀ : Set (MulAut W)) :=
-    le_normalizer_of_conj fun r hr g hg => by
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun r hr g hg => by
       rw [(hRcent r hr g hg).symm]
       simpa using hg
   have hkJ : k ∈ G₀ ⊔ R := by
     rw [← hJeq]
     exact hKpJ hkK
-  obtain ⟨g, hg, r, hr, hkgr⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hRn).1 hkJ
+  obtain ⟨g, hg, r, hr, hkgr⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hRn).1 hkJ
   have hgr : g * r = r * g := hRcent r hr g hg
   have hcube : g ^ 3 * r ^ 3 = 1 := by
     have : (g * r) ^ 3 = g ^ 3 * r ^ 3 := Commute.mul_pow (show Commute g r from hgr) 3
@@ -176,7 +177,7 @@ theorem eq_oddCoreOfSub_of_inverted (hb : IsTransvectionBlocks J 𝓗)
     rw [hKpz]
     exact hnorm k hkK
   have hsk' : s * k * s⁻¹ = k⁻¹ := by
-    rcases B19.eq_of_mem_zpowers_three hk3 hnk with h1 | h2 | h3
+    rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers hk3 hnk with h1 | h2 | h3
     · exfalso
       apply hk1
       have : k = s⁻¹ * (s * k * s⁻¹) * s := by group

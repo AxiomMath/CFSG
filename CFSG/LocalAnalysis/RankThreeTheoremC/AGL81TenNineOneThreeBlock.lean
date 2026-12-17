@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,24 +22,12 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem eq_one_of_mem_two_three {P₂ P₃ : Subgroup G} (h₂ : IsPGroup 2 P₂) (h₃ : IsPGroup 3 P₃)
-    {x : G} (hx₂ : x ∈ P₂) (hx₃ : x ∈ P₃) : x = 1 := by
-  obtain ⟨i, hi⟩ := h₂ ⟨x, hx₂⟩
-  obtain ⟨j, hj⟩ := h₃ ⟨x, hx₃⟩
-  have hdi : orderOf x ∣ 2 ^ i :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hi)
-  have hdj : orderOf x ∣ 3 ^ j :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hj)
-  have hcop : Nat.Coprime (2 ^ i) (3 ^ j) := Nat.Coprime.pow _ _ (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (hcop.coprime_dvd_left hdi) hdj)
-
 theorem perm_fin_seven_pow_three {σ : Equiv.Perm (Fin 7)} (h : σ ^ 9 = 1) : σ ^ 3 = 1 := by
   have hd : orderOf σ ∣ 9 := orderOf_dvd_of_pow_eq_one h
   rw [← orderOf_dvd_iff_pow_eq_one, ← Equiv.Perm.lcm_cycleType]
   refine Multiset.lcm_dvd.mpr fun n hn => ?_
   have h1 : n ∣ 3 ^ 2 := (Equiv.Perm.dvd_of_mem_cycleType hn).trans hd
-  have h2 : n ≤ 7 := (Equiv.Perm.le_card_support_of_mem_cycleType hn).trans
+  have h2 : n ≤ 7 := (Equiv.Perm.le_card_supportFinset_of_mem_cycleType hn).trans
     ((Finset.card_le_univ _).trans (by simp))
   obtain ⟨k, hk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h1
   interval_cases k
@@ -65,7 +55,7 @@ theorem directProd_of_nineThreeFive (h86 : Asc81bEightSix) {M S L : Subgroup G}
     fun _ _ => rfl
   obtain ⟨hΓ, hΓs⟩ := card_mulAut_eq_and_isSimpleGroup (W := ↥(blockU L))
     (fun a b => Subtype.ext (QuasithinUnique.C1.blockU_comm hsh a a.2 b
-      (QuasithinUnique.C1.blockU_le_blockQ hsh b.2)))
+      (H13.Ch4.G2Ru.blockU_le_blockQ hsh b.2)))
     (fun a => Subtype.ext (QuasithinUnique.C1.blockU_sq hsh a a.2)) hU
   have : Finite (MulAut ↥(blockU L)) := Nat.finite_of_card_ne_zero (by rw [hΓ]; norm_num)
   set π : ↥L →* ↥M ⧸ CFSG.pCore 2 ↥M := (QuotientGroup.mk' _).comp (Subgroup.inclusion hLc.le)
@@ -149,7 +139,7 @@ theorem directProd_of_nineThreeFive (h86 : Asc81bEightSix) {M S L : Subgroup G}
   have hinjA : ∀ a (ha : a ∈ A), ρ ⟨a, hQL (hAQ ha)⟩ = 1 → a = 1 := fun a ha h1 => by
     have := (BlockAltSevenPL.conj_eq_one_iff_mem_pCoreOf hsh hρ
       (n := ⟨a, hQL (hAQ ha)⟩) (hAL ha)).mp h1
-    exact eq_one_of_mem_two_three hO2 hA3 this ha
+    exact eq_one_of_isPGroup_two_three hO2 hA3 this ha
   set ρA : ↥A →* MulAut ↥(blockU L) := ρ.comp (Subgroup.inclusion (hAQ.trans hQL))
   have hρAinj : Function.Injective ρA := by
     rw [injective_iff_map_eq_one]
@@ -199,7 +189,7 @@ theorem directProd_of_nineThreeFive (h86 : Asc81bEightSix) {M S L : Subgroup G}
       group
     have hkO := (BlockAltSevenPL.conj_eq_one_iff_mem_pCoreOf hsh hρ
       (n := ⟨k, hQL hkQ⟩) hkL).mp hk1
-    have hk : k = 1 := eq_one_of_mem_two_three hO2 hQ3 hkO hkQ
+    have hk : k = 1 := eq_one_of_isPGroup_two_three hO2 hQ3 hkO hkQ
     have : a * c = c * a := by
       have := congrArg (· * (c * a)) hk
       simp only [k, one_mul] at this

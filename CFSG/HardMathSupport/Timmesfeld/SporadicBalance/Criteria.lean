@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -29,27 +31,6 @@ variable {G : Type*} [Group G]
 
 open scoped commutatorElement
 
-theorem conj_mem_commutator_self {C : Subgroup G} {g : G} (hg : g ∈ C) {x : G}
-    (hx : x ∈ ⁅C, C⁆) : g * x * g⁻¹ ∈ ⁅C, C⁆ := by
-  rw [Subgroup.commutator_def] at hx ⊢
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    apply Subgroup.subset_closure
-    refine ⟨g * a * g⁻¹, C.mul_mem (C.mul_mem hg ha) (C.inv_mem hg), g * b * g⁻¹,
-      C.mul_mem (C.mul_mem hg hb) (C.inv_mem hg), ?_⟩
-    simp only [commutatorElement_def]
-    group
-  | one => simp
-  | mul y z _ _ hy hz =>
-    have : g * (y * z) * g⁻¹ = (g * y * g⁻¹) * (g * z * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ hy hz
-  | inv y _ hy =>
-    have : g * y⁻¹ * g⁻¹ = (g * y * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ hy
-
 theorem commutator_zpowers_sup {z : G} {L : Subgroup G} (hz : ∀ x ∈ L, x * z = z * x) :
     ⁅Subgroup.zpowers z ⊔ L, Subgroup.zpowers z ⊔ L⁆ = ⁅L, L⁆ := by
   apply le_antisymm
@@ -61,7 +42,7 @@ theorem commutator_zpowers_sup {z : G} {L : Subgroup G} (hz : ∀ x ∈ L, x * z
       exact ((Commute.zpow_left (show Commute z l from (hz l hl).symm) k)).eq
     obtain ⟨u1, hu1, l1, hl1, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hcomm ha
     obtain ⟨u2, hu2, l2, hl2, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hcomm hb
-    rw [CFSG.GroupTheory.commutatorElement_mul_of_commute hcomm hu1 hu2 hl1 hl2]
+    rw [commutatorElement_mul_ch615 hcomm hu1 hu2 hl1 hl2]
     have : ⁅u1, u2⁆ = 1 := by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu1
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu2
@@ -81,7 +62,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_zpowers_sup_simple {G : Type*} [Group G] [Fini
   have hLC : L ≤ C := hsup ▸ le_sup_right
   have hLn : ∀ g ∈ C, ∀ l ∈ L, g * l * g⁻¹ ∈ L := fun g hg l hl => by
     rw [← hder] at hl ⊢
-    exact conj_mem_commutator_self hg hl
+    exact twE6Two_conj_mem_commutator hg hl
   have hperf : ⁅L, L⁆ = L := by
     have h := commutator_zpowers_sup hcomm
     rw [← hsup, hder] at h
@@ -106,7 +87,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_zpowers_sup_simple {G : Type*} [Group G] [Fini
   have hcenter : ∀ l ∈ L, (∀ y ∈ L, y * l = l * y) → l = 1 := by
     intro l hl hy
     have hcen : Subgroup.center ↥L = ⊥ :=
-      CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+      Solomon.Coordinator.b3Lie_center_eq_bot hnab
     have hmem : (⟨l, hl⟩ : ↥L) ∈ Subgroup.center ↥L :=
       Subgroup.mem_center_iff.2 fun g => Subtype.ext (hy g g.2)
     rw [hcen] at hmem

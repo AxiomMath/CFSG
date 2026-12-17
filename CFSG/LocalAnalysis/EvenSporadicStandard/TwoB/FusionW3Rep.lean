@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.FusionLocalFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +23,7 @@ theorem map_center_centralizer {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (
     ((center ↥(centralizer ({w} : Set X))).map
         (centralizer ({w} : Set X)).subtype).map e.toMonoidHom =
       (center ↥(centralizer ({e w} : Set Y))).map (centralizer ({e w} : Set Y)).subtype := by
-  have hc := RankThree.PartOne.Torsion37.center_map_mulEquiv (centralizerEquiv e w)
+  have hc := center_map_mulEquiv (centralizerEquiv e w)
   rw [Subgroup.map_map, ← hc, Subgroup.map_map]
   rfl
 
@@ -67,9 +68,9 @@ theorem center_centralizer_eq_conj {X : Type} [Group X] {t w : X} (ht : t ∈ ce
   apply le_antisymm
   · refine sup_le (zpowers_le.2 ?_) le_sup_right
     have h3 : (a * c) * c⁻¹ ∈ zpowers (a * c) ⊔ zpowers t :=
-      mul_mem (mem_sup_left (mem_zpowers _)) (inv_mem (mem_sup_right hcz))
+      mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (inv_mem (Subgroup.mem_sup_right hcz))
     rwa [mul_inv_cancel_right] at h3
-  · exact sup_le (zpowers_le.2 (mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right hcz)))
+  · exact sup_le (zpowers_le.2 (mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right hcz)))
       le_sup_right
 
 @[expose] def TwoBLocalFourW3Rep : Prop :=

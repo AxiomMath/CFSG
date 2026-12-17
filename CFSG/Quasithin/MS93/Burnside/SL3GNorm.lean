@@ -22,22 +22,6 @@ section Group
 
 variable {Γ : Type} [Group Γ]
 
-theorem burnsideSL3G_le_normalizer_inf_centralizer {N U W : Subgroup Γ}
-    (hU : N ≤ Subgroup.normalizer (U : Set Γ)) (hW : N ≤ Subgroup.normalizer (W : Set Γ)) :
-    N ≤ Subgroup.normalizer ((U ⊓ Subgroup.centralizer (W : Set Γ) : Subgroup Γ) : Set Γ) := by
-  refine le_normalizer_of_map_conj_le fun n hn => ?_
-  rintro _ ⟨s, hs, rfl⟩
-  obtain ⟨hsU, hsC⟩ := Subgroup.mem_inf.mp hs
-  refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hU hn) s).mp hsU, ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  have hw' : n⁻¹ * w * n⁻¹⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp (hW (inv_mem hn)) w).mp hw
-  have hc := Subgroup.mem_centralizer_iff.mp hsC _ hw'
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at hc ⊢
-  calc w * (n * s * n⁻¹) = n * (n⁻¹ * w * n * s) * n⁻¹ := by group
-    _ = n * (s * (n⁻¹ * w * n)) * n⁻¹ := by rw [hc]
-    _ = n * s * n⁻¹ * w := by group
-
 theorem burnsideSL3G_le_normalizer_of_commutator_le {S Z K : Subgroup Γ}
     (hKZ : K ≤ Subgroup.normalizer (Z : Set Γ)) (hc : ⁅S, K⁆ ≤ S ⊔ Z) :
     K ≤ Subgroup.normalizer ((S ⊔ Z : Subgroup Γ) : Set Γ) :=

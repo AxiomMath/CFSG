@@ -78,7 +78,7 @@ theorem twoF4AmalgamLocal_of_outBound
     let ψ : ↥L2 ≃* ↥twoF4H := (iso.φ2.trans (f.subgroupMap M₂)).trans
       ((MulEquiv.subgroupCongr h2).trans ((MulEquiv.subgroupCongr twoF4Lattice_P₁).trans
         (Subgroup.subgroupOfEquivOfLe twoF4H_le_twoF4M)))
-    have := card_pCoreOf_eq_of_mulEquiv ψ
+    have := Fan86.card_pCoreOf_eq_of_mulEquiv ψ
     rw [hP2, card_pCoreOf_twoF4H] at this
     norm_num at this
   · exact absurd (h1.trans h2.symm) hne

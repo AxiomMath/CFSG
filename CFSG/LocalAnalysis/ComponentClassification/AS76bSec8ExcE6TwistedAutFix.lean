@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcE6TwistedLevi
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcE6TwistedCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public noncomputable section
 
@@ -15,16 +19,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 
 variable {K : Type} [Field K] {k : Type} [Field k] [Algebra k K]
 
-theorem WSL_conj_uSL (c : k) : WSL * uSL c * WSL⁻¹ = vSL (-c) := by
-  refine E6GraphRootSL2.SL2_ext fun i j => ?_
-  fin_cases i <;> fin_cases j <;>
-    simp [coe_WSL, coe_uSL, coe_vSL, Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem WSL_conj_vSL (c : k) : WSL * vSL c * WSL⁻¹ = uSL (-c) := by
-  refine E6GraphRootSL2.SL2_ext fun i j => ?_
-  fin_cases i <;> fin_cases j <;>
-    simp [coe_WSL, coe_uSL, coe_vSL, Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem WSL_inv_conj_vSL (c : k) : WSL⁻¹ * vSL c * WSL = uSL (-c) := by
   refine E6GraphRootSL2.SL2_ext fun i j => ?_
   fin_cases i <;> fin_cases j <;>
@@ -33,18 +27,6 @@ theorem WSL_inv_conj_vSL (c : k) : WSL⁻¹ * vSL c * WSL = uSL (-c) := by
 section Theta
 
 omit [Algebra k K]
-
-theorem psi_uSL
-    (h2 : (2 : K) = 0) (ι : k →+* K) (c : k) :
-    (thetaSL2 K).comp (Matrix.SpecialLinearGroup.map ι) (uSL c) =
-      pinnedX TwistTag.E6.tag K e6HighestRoot (ι c) := by
-  rw [MonoidHom.comp_apply, E6GraphLevi.map_uSL, thetaSL2_uSL h2]
-
-theorem psi_vSL
-    (h2 : (2 : K) = 0) (ι : k →+* K) (c : k) :
-    (thetaSL2 K).comp (Matrix.SpecialLinearGroup.map ι) (vSL c) =
-      pinnedX TwistTag.E6.tag K (-e6HighestRoot) (ι c) := by
-  rw [MonoidHom.comp_apply, E6GraphLevi.map_vSL, thetaSL2_vSL h2]
 
 theorem psi_HSL
     (ι : k →+* K) (t : kˣ) :
@@ -70,7 +52,7 @@ theorem conj_mem_thetaRootGroup
       (thetaTorusHom K (Units.map ι.toMonoidHom t))⁻¹ ∈ thetaRootGroup ι := by
   obtain ⟨c, rfl⟩ := (mem_thetaRootGroup ι).1 hx
   refine (mem_thetaRootGroup ι).2 ⟨(t : k) ^ 2 * c, ?_⟩
-  rw [← psi_uSL h2, ← psi_uSL h2, ← psi_HSL, ← map_inv, ← map_mul, ← map_mul, HSL_conj_uSL]
+  rw [← E6GraphRootSL2.comp_map_uSL h2, ← E6GraphRootSL2.comp_map_uSL h2, ← psi_HSL, ← map_inv, ← map_mul, ← map_mul, ClassicalInvolution.G2D4Models.HSL_conj_uSL_tt]
 
 theorem conj_mem_thetaNegRootGroup
     (h2 : (2 : K) = 0) (ι : k →+* K) (t : kˣ)
@@ -79,7 +61,7 @@ theorem conj_mem_thetaNegRootGroup
       (thetaTorusHom K (Units.map ι.toMonoidHom t))⁻¹ ∈ thetaNegRootGroup ι := by
   obtain ⟨c, rfl⟩ := (mem_thetaNegRootGroup ι).1 hx
   refine (mem_thetaNegRootGroup ι).2 ⟨((t⁻¹ : kˣ) : k) ^ 2 * c, ?_⟩
-  rw [← psi_vSL h2, ← psi_vSL h2, ← psi_HSL, ← map_inv, ← map_mul, ← map_mul, HSL_conj_vSL]
+  rw [← E6GraphRootSL2.comp_map_vSL h2, ← E6GraphRootSL2.comp_map_vSL h2, ← psi_HSL, ← map_inv, ← map_mul, ← map_mul, ClassicalInvolution.ModelFacts.Levi.HSL_conj_vSL_A2]
 
 theorem nTheta_conj_thetaRootGroup
     (h2 : (2 : K) = 0) (ι : k →+* K)
@@ -87,7 +69,7 @@ theorem nTheta_conj_thetaRootGroup
     thetaSL2 K WSL * x * (thetaSL2 K WSL)⁻¹ ∈ thetaNegRootGroup ι := by
   obtain ⟨c, rfl⟩ := (mem_thetaRootGroup ι).1 hx
   refine (mem_thetaNegRootGroup ι).2 ⟨-c, ?_⟩
-  rw [← psi_vSL h2, ← psi_uSL h2, ← psi_WSL ι, ← map_inv, ← map_mul, ← map_mul, WSL_conj_uSL]
+  rw [← E6GraphRootSL2.comp_map_vSL h2, ← E6GraphRootSL2.comp_map_uSL h2, ← psi_WSL ι, ← map_inv, ← map_mul, ← map_mul, LocalAnalysis.EvenBN.LinearThree.WSL_conj_uSL]
 
 theorem nTheta_conj_thetaNegRootGroup
     (h2 : (2 : K) = 0) (ι : k →+* K)
@@ -95,7 +77,7 @@ theorem nTheta_conj_thetaNegRootGroup
     thetaSL2 K WSL * x * (thetaSL2 K WSL)⁻¹ ∈ thetaRootGroup ι := by
   obtain ⟨c, rfl⟩ := (mem_thetaNegRootGroup ι).1 hx
   refine (mem_thetaRootGroup ι).2 ⟨-c, ?_⟩
-  rw [← psi_uSL h2, ← psi_vSL h2, ← psi_WSL ι, ← map_inv, ← map_mul, ← map_mul, WSL_conj_vSL]
+  rw [← E6GraphRootSL2.comp_map_uSL h2, ← E6GraphRootSL2.comp_map_vSL h2, ← psi_WSL ι, ← map_inv, ← map_mul, ← map_mul, RankThree.PartOne.KF4.WSL_mul_vSL_mul_inv]
 
 theorem nTheta_inv_conj_thetaNegRootGroup
     (h2 : (2 : K) = 0) (ι : k →+* K)
@@ -103,7 +85,7 @@ theorem nTheta_inv_conj_thetaNegRootGroup
     (thetaSL2 K WSL)⁻¹ * x * thetaSL2 K WSL ∈ thetaRootGroup ι := by
   obtain ⟨c, rfl⟩ := (mem_thetaNegRootGroup ι).1 hx
   refine (mem_thetaRootGroup ι).2 ⟨-c, ?_⟩
-  rw [← psi_uSL h2, ← psi_vSL h2, ← psi_WSL ι, ← map_inv, ← map_mul, ← map_mul,
+  rw [← E6GraphRootSL2.comp_map_uSL h2, ← E6GraphRootSL2.comp_map_vSL h2, ← psi_WSL ι, ← map_inv, ← map_mul, ← map_mul,
     WSL_inv_conj_vSL]
 
 theorem le_or_le_of_normalized_twisted
@@ -130,13 +112,13 @@ theorem le_or_le_of_normalized_twisted
     intro s hs
     obtain ⟨Y, rfl⟩ := hX s hs
     obtain ⟨b, rfl⟩ := h Y hs
-    rw [psi_uSL h2]
+    rw [E6GraphRootSL2.comp_map_uSL h2]
     exact (mem_thetaRootGroup ι).2 ⟨b, rfl⟩
   · right
     intro s hs
     obtain ⟨Y, rfl⟩ := hX s hs
     obtain ⟨c, rfl⟩ := h Y hs
-    rw [psi_vSL h2]
+    rw [E6GraphRootSL2.comp_map_vSL h2]
     exact (mem_thetaNegRootGroup ι).2 ⟨c, rfl⟩
 
 end Theta
@@ -190,7 +172,7 @@ theorem map_mem_parabolicRadical_twisted
       (inf_le_left.trans (parabolicRadical_le_posUnipotent setA))
   have hH : Odd (Nat.card (thetaTorus (algebraMap k K))) := by
     rw [card_thetaTorus_twisted h2, Nat.card_units, hk]
-    exact E6EvenRootTorus.odd_two_pow_sub_one hf
+    exact odd_two_pow_sub_one' hf
   have hQN : parabolicRadical TwistTag.E6.tag K setA ⊓ graphFixedRootGroup TwistTag.E6 K σ ≤
       normalizer (thetaRootGroup (algebraMap k K) : Set (ModGL TwistTag.E6.tag K)) ⊓
         graphFixedRootGroup TwistTag.E6 K σ :=
@@ -451,9 +433,9 @@ theorem exists_eq_compatDiagAutHom
     change σ (σ c) = c
     rw [hσ, hσ, ← pow_mul, ← pow_two, ← hK, Nat.card_eq_fintype_card, FiniteField.pow_card]
   have hstab : α ∈ graphFixedUnipotentStabilizer TwistTag.E6 K σ.toRingHom :=
-    ⟨E6EvenRootTorus.map_eq_of_le α fun y hy =>
+    ⟨map_eq_of_le α fun y hy =>
       map_mem_graphFixedPosUnipotent hf hk hK hσ α hL hR hy,
-    E6EvenRootTorus.map_eq_of_le α fun y hy =>
+    map_eq_of_le α fun y hy =>
       map_mem_graphFixedNegUnipotent hf hk hK hσ α hL hR' hy⟩
   obtain ⟨u, δ, rfl⟩ := exists_normalActor_eq_E6 Nat.prime_two hf hK σ hσ hstab
   have hδ : δ = 1 := eq_one_of_normalActor_fix hσσ u δ fun c =>
@@ -501,7 +483,7 @@ theorem map_le_or_le_twisted
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have h2k : (2 : k) = 0 := two_eq_zero_of_card hf1 hk
   obtain ⟨-, ⟨hXC, -⟩⟩ := even_E6_graph_root_SL2_normalizer f hf1 k K hk hK σ hσ
-  obtain ⟨t, ht⟩ := E6EvenRootTorus.exists_units_ne_one hf hk
+  obtain ⟨t, ht⟩ := Quasithin.Vol2.Ch11.SecO1.exists_units_ne_one hf hk
   obtain ⟨S, hS⟩ : ∃ S : Subgroup (ModGL TwistTag.E6.tag K),
       S = (S₀.subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).map
         ((graphFixedRootGroup TwistTag.E6 K σ).subtype.comp α.toMonoidHom) := ⟨_, rfl⟩
@@ -611,7 +593,7 @@ theorem eq_one_of_fix_twisted
     have h1 := compatDiagAutHom_pow_card σ.toRingHom u
     have hodd : Odd (Nat.card Kˣ) := by
       rw [Nat.card_units, hK, ← pow_mul]
-      exact E6EvenRootTorus.odd_two_pow_sub_one (by omega)
+      exact odd_two_pow_sub_one' (by omega)
     have hcop : Nat.Coprime (2 ^ n) (Nat.card Kˣ) :=
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2
         (by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hodd)).pow_left n
@@ -647,7 +629,7 @@ theorem eq_one_of_fix_twisted
       rw [hβy, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hn]
       exact nTheta_conj_thetaRootGroup h2 _ (hV y hy)
     obtain ⟨u, hu⟩ := exists_eq_compatDiagAutHom hf1 hk hK hσ β hβL hβR hβV
-    obtain ⟨t, ht⟩ := E6EvenRootTorus.exists_units_ne_one hf hk
+    obtain ⟨t, ht⟩ := Quasithin.Vol2.Ch11.SecO1.exists_units_ne_one hf hk
     obtain ⟨h, hh⟩ : ∃ h : graphFixedRootGroup TwistTag.E6 K σ.toRingHom,
         (h : ModGL TwistTag.E6.tag K) =
           thetaTorusHom K (Units.map (algebraMap k K).toMonoidHom t) :=

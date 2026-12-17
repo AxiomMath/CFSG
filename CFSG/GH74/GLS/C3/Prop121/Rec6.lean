@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Prop121.CzSylow
 public import CFSG.GH74.GLS.C3.Prop121.OddCore
 public import CFSG.GH74.GLS.C3.Prop121.Rec6Abs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

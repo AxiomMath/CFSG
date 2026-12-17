@@ -2,6 +2,13 @@ module
 
 public import CFSG.Monster.SteinbergMSporadicOddCoreFree
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.Co2Schreier.FullAut
 
 public section
 
@@ -14,22 +21,13 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Monster.Generated CFSG.Monster.Existence
 open CFSG.Monster.Existence.InvolutionOddCore CFSG.Monster.B.TwoA
 open CFSG.ComponentClassification.BMCase
 
-theorem not_isPGroup_of_simple_nonabelian {G : Type*} [Group G] [Finite G] (hs : IsSimpleGroup G)
-    (hna : ∃ a b : G, a * b ≠ b * a) : ¬ IsPGroup 2 G := by
-  intro hP
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial G := hs.toNontrivial
-  have hc := hP.center_nontrivial
-  rw [CatLeaf.center_eq_bot_of_simple hna] at hc
-  exact (Subgroup.nontrivial_iff_ne_bot _).mp hc rfl
-
 theorem not_isPGroup_cent_tGmat :
     ¬ IsPGroup 2 ↥(cent tGmat) := by
   intro hP
   have hC : IsPGroup 2 Cfull := hP.of_equiv
     (((cent tGmat).equivMapOfInjective Gmat.subtype Gmat.subtype_injective).trans
       (MulEquiv.subgroupCongr
-        (CFSG.Monster.Existence.InvolutionOddCore.map_subtype_centralizer tGmat)))
+        (map_subtype_centralizer_eq tGmat)))
   have hD : IsPGroup 2 Dfull := hC.to_quotient ZstarF
   obtain ⟨-, -, ⟨A, -, -, -, -, hAs, hAna, -⟩, -⟩ := full_short_centralizer_almost_simple.{0}
   exact not_isPGroup_of_simple_nonabelian hAs hAna (hD.to_subgroup A)
@@ -44,10 +42,10 @@ theorem twoNilpFor_M
       (fun i hi => N36.mulAut_oddCore_eq_bot CatalogueU.sporadicOddCoreFree_M hna e i hi) ha
   have h2 := isPGroup_of_pPrimeCore_eq_bot hO hP
   let ψ : Y ≃* Gmat := MulEquiv.ofBijective _ (catalog_fM_comp_mulEquiv_bijective e)
-  obtain ⟨t, rfl⟩ := inner_of_equiv ψ gmat_automorphisms_inner_unconditional a
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hna
+  obtain ⟨t, rfl⟩ := inner_of_equiv ψ RankThree.PartOne.SPOR.allInner_Gmat a
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have ht : orderOf t = 2 := by
-    rw [← orderOf_injective _ (Hin.conj_injective_of_center hZ) t]
+    rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t]
     exact ha
   rw [← Hin.centralizer_eq_fixedPoints_conj] at h2
   have h3 := h2.of_equiv (gmatCentralizerEquiv ψ t)

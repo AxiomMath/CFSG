@@ -4,11 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.ExoticD4GenMix
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Pairs
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairSpinFrame
 public import CFSG.ClassicalInvolution.LBalance.Main
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Center
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -26,6 +22,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Signs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -76,12 +75,6 @@ theorem span_eq_perp_of_span_eq_perp [FiniteDimensional F V] (hdim : Module.finr
 end Helpers
 
 section Singular
-
-theorem polar_span_perp (fr : OFrame Q) {x y : V} (hx : x ∈ fr.span) (hy : y ∈ fr.perp) :
-    polar Q x y = 0 := by
-  calc polar Q x y = polar Q y x := polar_comm Q x y
-    _ = polar Q y (fr.incl (fr.coords x)) := by rw [← fr.mem_span_iff.mp hx]
-    _ = 0 := by rw [fr.polar_incl_right, fr.mem_perp_iff.mp hy]; simp
 
 theorem Q_eq_zero_of_mem_span_pair (fr : OFrame Q) (a b : F) :
     Q (a • fr.e₁ + b • fr.e₂) = 0 := by
@@ -166,7 +159,7 @@ theorem case_swap [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (hY : frY.span = 
     rw [La_neg_one_of_mem_span fr hx, map_neg] at h1
     exact (neg_injective h1).symm
   have hcr : ∀ x ∈ fr.span, ∀ y ∈ fr.span, polar Q x (t' y) = 0 := fun x hx y hy =>
-    polar_span_perp fr hx (hperp y hy)
+    ModelFacts.Orth15.polar_perp_of_mem_span fr hx (hperp y hy)
   have hmem : ∀ x ∈ fr.span, x - t' x ∈ fr'.span := by
     intro x hx
     refine mem_span_of_La_neg_one h2 fr' ?_
@@ -306,7 +299,7 @@ theorem case_comm [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (hdim : Module.fi
   · obtain ⟨s, hsU, hs0, hQs⟩ := hA
     obtain ⟨w, hwU₂, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hU₂ne
     have hE : eichler Q s w ∈ G :=
-      h' (eichler_mem_omegaGrp fr' hsU.2 hwU₂.2 hQs (polar_span_perp fr hsU.1 hwU₂.1))
+      h' (eichler_mem_omegaGrp fr' hsU.2 hwU₂.2 hQs (ModelFacts.Orth15.polar_perp_of_mem_span fr hsU.1 hwU₂.1))
     exact elementaryGroup_le_of_mixed h2 hY h₁ h₃ hsU.1 (by rw [hY]; exact hwU₂.1) hQs hs0 hw0 hE
   by_cases hA' : ∃ s ∈ U₂, s ≠ 0 ∧ Q s = 0
   · obtain ⟨s, hsU₂, hs0, hQs⟩ := hA'
@@ -314,7 +307,7 @@ theorem case_comm [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (hdim : Module.fi
     have hE : eichler Q s w ∈ G :=
       h' (eichler_mem_omegaGrp fr' hsU₂.2 hwU.2 hQs (by
         rw [polar_comm]
-        exact polar_span_perp fr hwU.1 hsU₂.1))
+        exact ModelFacts.Orth15.polar_perp_of_mem_span fr hwU.1 hsU₂.1))
     exact elementaryGroup_le_of_mixed h2 hY' h₃ h₁ (by rw [hY]; exact hsU₂.1) hwU.1 hQs hs0 hw0 hE
   push Not at hA hA'
   have hdimU : Module.finrank F U ≤ 2 := by
@@ -359,7 +352,7 @@ theorem case_comm [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (hdim : Module.fi
   have hκ : Q vX ≠ 0 := hA vX hvXU hvX0
   have hQsum : Q v = Q vX + Q vY := by
     conv_lhs => rw [hvsum]
-    rw [QuadraticMap.map_add Q, polar_span_perp fr hvXs hvYp, add_zero]
+    rw [QuadraticMap.map_add Q, ModelFacts.Orth15.polar_perp_of_mem_span fr hvXs hvYp, add_zero]
   have hQvY : Q vY = -Q vX := by
     have : Q vX + Q vY = 0 := by rw [← hQsum, hQv]
     exact eq_neg_of_add_eq_zero_right this
@@ -378,13 +371,13 @@ theorem case_comm [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (hdim : Module.fi
   have hy₂s' : y₂ ∈ fr'.span := hy₂U₂.2
   have hy₂p : y₂ ∈ fr.perp := hy₂U₂.1
   have hpvy₂ : polar Q v y₂ = 0 := by
-    rw [hvsum, polar_add_left, polar_span_perp fr hvXs hy₂p, polar_comm Q vY y₂, hy₂v, add_zero]
+    rw [hvsum, polar_add_left, ModelFacts.Orth15.polar_perp_of_mem_span fr hvXs hy₂p, polar_comm Q vY y₂, hy₂v, add_zero]
   have hg : eichler Q v y₂ ∈ G := h' (eichler_mem_omegaGrp fr' hvs hy₂s' hQv hpvy₂)
   have hgO := eichler_mem_orthogonalGroup Q v y₂
   obtain ⟨s, hs, hs0, hQs, hsvX⟩ := exists_singular_polar_eq_zero fr vX
-  have hsvY : polar Q s vY = 0 := polar_span_perp fr hs hvYp
+  have hsvY : polar Q s vY = 0 := ModelFacts.Orth15.polar_perp_of_mem_span fr hs hvYp
   have hsv : polar Q s v = 0 := by rw [hvsum, polar_add_right, hsvX, hsvY, add_zero]
-  have hsy₂ : polar Q s y₂ = 0 := polar_span_perp fr hs hy₂p
+  have hsy₂ : polar Q s y₂ = 0 := ModelFacts.Orth15.polar_perp_of_mem_span fr hs hy₂p
   have hgs : eichler Q v y₂ s = s := eichler_apply_of_polar_eq_zero hsv hsy₂
   have hE₁ : eichler Q s vX ∈ G := h₁ (eichler_mem_omegaGrp fr hs hvXs hQs hsvX)
   have hc := eichler_conj hgO s vX
@@ -398,16 +391,16 @@ theorem case_comm [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (hdim : Module.fi
   set x₁ : V := (1 - Q y₂ * c) • vX with hx₁
   set y₁ : V := c • y₂ - (Q y₂ * c) • vY with hy₁
   have hpvXv : polar Q vX v = c := by
-    rw [hvsum, polar_add_right, polar_span_perp fr hvXs hvYp, polar_self_eq_two_mul, add_zero]
+    rw [hvsum, polar_add_right, ModelFacts.Orth15.polar_perp_of_mem_span fr hvXs hvYp, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, add_zero]
   have hgvX : eichler Q v y₂ vX = x₁ + y₁ := by
-    rw [eichler_apply hQv hpvy₂, hpvXv, polar_span_perp fr hvXs hy₂p]
+    rw [eichler_apply hQv hpvy₂, hpvXv, ModelFacts.Orth15.polar_perp_of_mem_span fr hvXs hy₂p]
     conv_lhs => rw [hvsum]
     module
   have hx₁s : x₁ ∈ fr.span := Submodule.smul_mem _ _ hvXs
   have hy₁p : y₁ ∈ fr.perp :=
     Submodule.sub_mem _ (Submodule.smul_mem _ _ hy₂p) (Submodule.smul_mem _ _ hvYp)
   have hsx₁ : polar Q s x₁ = 0 := by rw [hx₁, polar_smul_right_eq, hsvX, mul_zero]
-  have hsy₁ : polar Q s y₁ = 0 := polar_span_perp fr hs hy₁p
+  have hsy₁ : polar Q s y₁ = 0 := ModelFacts.Orth15.polar_perp_of_mem_span fr hs hy₁p
   have hE₃ : eichler Q s x₁ ∈ G := h₁ (eichler_mem_omegaGrp fr hs hx₁s hQs hsx₁)
   have hE₄ : eichler Q s y₁ ∈ G := by
     have h := eichler_mul hsx₁ hsy₁
@@ -426,7 +419,7 @@ theorem case_comm [FiniteDimensional F V] (h2 : (2 : F) ≠ 0) (hdim : Module.fi
       exact sub_eq_zero.mp ((smul_eq_zero.mp h5).resolve_left hc0)
     have h6 : polar Q y₂ vY = Q y₂ * (2 * Q vY) := by
       conv_lhs => rw [h1]
-      rw [polar_smul_left_eq, polar_self_eq_two_mul]
+      rw [polar_smul_left_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     rw [hy₂v] at h6
     have h7 : Q y₂ = 0 := by
       have := h6.symm

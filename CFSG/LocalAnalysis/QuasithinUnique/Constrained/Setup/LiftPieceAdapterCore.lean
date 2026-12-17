@@ -37,7 +37,7 @@ theorem adapter_core {G : Type} [Group G] [Finite G] {k : Type} [Field k] [Finit
   classical
   obtain ⟨ϱ, ψ, hset⟩ := hset
   have hWP : W ≤ P := hWS.trans hSP
-  have hchar' : CharTwo (⊤ : Subgroup ↥P) := charTwo_top_of_charTwo hchar
+  have hchar' : CharTwo (⊤ : Subgroup ↥P) := C58.charTwo_top_of_charTwo hchar
   have hnc' : NoCharNormal (S.subgroupOf P) (⊤ : Subgroup ↥P) :=
     noCharNormal_top_of hSP (fun C h1 h2 h3 => hnc C h2 h1 h3)
   have hJ' : ⁅elemThompsonIn 2 (S.subgroupOf P), W.subgroupOf P⁆ ≠ ⊥ := by

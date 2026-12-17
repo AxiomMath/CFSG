@@ -23,7 +23,7 @@ theorem sec5c3qma_repr_eq_zero_of_comm (fr : NFrame Q (Fin 6) 1) {Z : Finset (Fi
     simpa only [Subgroup.coe_mul, Submonoid.coe_mul, mul_apply_eq_comp] using this
   rw [fr.signChange_basis Z i, ite_eq_left hi, map_neg] at h1
   have h2 := congrArg (fun v => fr.b.repr v l) h1
-  simp only [map_neg, Finsupp.neg_apply, fr.repr_signChange, ite_eq_right hl] at h2
+  simp only [map_neg, neg_apply, fr.repr_signChange, ite_eq_right hl] at h2
   generalize fr.b.repr ((g : V ≃ₗ[ZMod 3] V) (fr.b i)) l = x at h2 ⊢
   revert x
   decide

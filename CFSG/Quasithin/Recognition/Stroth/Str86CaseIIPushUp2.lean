@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.St84.Sec7S3Group
 public import CFSG.GroupTheory.QuasiDihedralFusion.CharPowerBasic
 public import CFSG.GroupTheory.PCore.NormalPCoreOf
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Shared.Quasithin.Recognition.Stroth.BenderH7
 
 public section
 
@@ -20,11 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 private theorem pu_hyp111R {L1 L2 S : Subgroup G}
     (hF : F112HypW L1 L2 S) : Hyp111R L1 L2 S :=
   Hyp111R.of_hyp111 rankOneListedFacts hF.1
-
-private theorem pu_Q2_le_S {L1 L2 S : Subgroup G}
-    (hF : F112HypW L1 L2 S) : Q2 L1 L2 S ≤ S :=
-  F7.isSylowTwoOf_pCoreOf_le
-    (F112W.isSylowTwoOf_parabolic' (pu_hyp111R hF))
 
 private theorem pu_hn2 {L1 L2 S : Subgroup G}
     (hF : F112HypW L1 L2 S) (hB2 : VBig L2) {n : ℕ}
@@ -56,13 +52,13 @@ private theorem pu_X_le_L2_sup_Q2 {L1 L2 S : Subgroup G}
   have hR := pu_hyp111R hF
   have hBL2 : bigB L1 L2 S ≤ Subgroup.normalizer (L2 : Set G) :=
     (F1.bigB_le_normalizer_left hR).2
-  have hQ2S : Q2 L1 L2 S ≤ S := pu_Q2_le_S hF
+  have hQ2S : Q2 L1 L2 S ≤ S := Rq.Q2_le_S hF
   have hSL : S ≤ L2 ⊔ Q2 L1 L2 S := pu_S_le_L2_sup_Q2 hF hSB hB2 h2
   have hL2NQ2 : L2 ≤ Subgroup.normalizer (Q2 L1 L2 S : Set G) :=
     (le_sup_left : L2 ≤ P2 L1 L2 S).trans
       (le_normalizer_pCoreOf 2 (P2 L1 L2 S))
   have hL2NL : L2 ≤ Subgroup.normalizer ((L2 ⊔ Q2 L1 L2 S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup Subgroup.le_normalizer hL2NQ2
+    A1a.le_normalizer_sup Subgroup.le_normalizer hL2NQ2
   refine conjClosure_le fun h hh z hz => ?_
   obtain ⟨l, hl, b, hb, rfl⟩ :=
     (F1.mem_sup_iff_exists_mul_of_normalizes (H := L2)
@@ -73,17 +69,6 @@ private theorem pu_X_le_L2_sup_Q2 {L1 L2 S : Subgroup G}
   have hconj : l * (b * z * b⁻¹) * l⁻¹ ∈ L2 ⊔ Q2 L1 L2 S :=
     (Subgroup.mem_normalizer_iff.mp (hL2NL hl) (b * z * b⁻¹)).mp hbzL
   simpa [mul_assoc] using hconj
-
-private theorem pu_L2_inf_Q2 {L1 L2 S : Subgroup G}
-    (hF : F112HypW L1 L2 S) :
-    L2 ⊓ Q2 L1 L2 S = pCoreOf 2 L2 := by
-  refine le_antisymm ?_ ?_
-  · simpa [inf_comm] using
-      (F7.pCoreOf_inf_le (K := L2) (H := P2 L1 L2 S) le_sup_left)
-  · intro x hx
-    refine Subgroup.mem_inf.mpr ⟨(pCoreOf_le 2 L2) hx, ?_⟩
-    simpa [bigB_comm] using
-      (CFSG.Quasithin.Hyp111.pCoreOf_le_pCoreOf_vertex hF.1.symm) hx
 
 private theorem pu_pCoreOf_subgroupOf {L1 L2 S : Subgroup G}
     (hF : F112HypW L1 L2 S) :
@@ -110,7 +95,7 @@ private theorem pu_X_sup_Q2 {L1 L2 S : Subgroup G}
   let X : Subgroup G := conjClosure P (P2 L1 L2 S)
   let Lhat : Subgroup G := L2 ⊔ Q2 L1 L2 S
   have hX_le_Lhat : X ≤ Lhat := pu_X_le_L2_sup_Q2 hF hSB hB2 h2' hPS hPB
-  have hQ2leS : Q2 L1 L2 S ≤ S := pu_Q2_le_S hF
+  have hQ2leS : Q2 L1 L2 S ≤ S := Rq.Q2_le_S hF
   have hS_le_Lhat : S ≤ Lhat := pu_S_le_L2_sup_Q2 hF hSB hB2 h2'
   have hLhat_le_P2 : Lhat ≤ P2 L1 L2 S := by
     refine sup_le le_sup_left ?_
@@ -124,7 +109,7 @@ private theorem pu_X_sup_Q2 {L1 L2 S : Subgroup G}
     sup_le hX_le_Lhat le_sup_right
   have hXQ2norm : Lhat ≤
       Subgroup.normalizer ((X ⊔ Q2 L1 L2 S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hXnorm hQ2norm
+    A1a.le_normalizer_sup hXnorm hQ2norm
   have hL2NQ2 : L2 ≤ Subgroup.normalizer (Q2 L1 L2 S : Set G) :=
     (le_sup_left : L2 ≤ P2 L1 L2 S).trans (le_normalizer_pCoreOf 2 (P2 L1 L2 S))
   have hQ2subnorm : ((Q2 L1 L2 S).subgroupOf Lhat).Normal :=
@@ -202,7 +187,7 @@ private theorem pu_D2_le_X {L1 L2 S : Subgroup G}
   let X : Subgroup G := conjClosure P (P2 L1 L2 S)
   let Lhat : Subgroup G := L2 ⊔ Q2 L1 L2 S
   have hX_le_Lhat : X ≤ Lhat := pu_X_le_L2_sup_Q2 hF hSB hB2 h2 hPS hPB
-  have hQ2leS : Q2 L1 L2 S ≤ S := pu_Q2_le_S hF
+  have hQ2leS : Q2 L1 L2 S ≤ S := Rq.Q2_le_S hF
   have hLhat_le_P2 : Lhat ≤ P2 L1 L2 S := by
     refine sup_le le_sup_left ?_
     exact hQ2leS.trans (le_sup_right.trans le_sup_right)
@@ -244,7 +229,7 @@ private theorem pu_PM_eq_X_inf_S {L1 L2 S : Subgroup G}
       conjClosure P (P2 L1 L2 S) ⊓ S := by
   let X : Subgroup G := conjClosure P (P2 L1 L2 S)
   have hPX : P ≤ X := le_conjClosure P (P2 L1 L2 S)
-  have hQ2leS : Q2 L1 L2 S ≤ S := pu_Q2_le_S hF
+  have hQ2leS : Q2 L1 L2 S ≤ S := Rq.Q2_le_S hF
   have hQ2NP : Q2 L1 L2 S ≤ Subgroup.normalizer (P : Set G) :=
     (hQ2leS.trans le_sup_right).trans hPB
   refine le_antisymm ?_ ?_
@@ -277,7 +262,7 @@ private theorem pu_PM_sylow {L1 L2 S : Subgroup G}
   let Lhat : Subgroup G := L2 ⊔ Q2 L1 L2 S
   let M : Subgroup G := X ⊓ Q2 L1 L2 S
   have hX_le_Lhat : X ≤ Lhat := pu_X_le_L2_sup_Q2 hF hSB hB2 h2 hPS hPB
-  have hQ2leS : Q2 L1 L2 S ≤ S := pu_Q2_le_S hF
+  have hQ2leS : Q2 L1 L2 S ≤ S := Rq.Q2_le_S hF
   have hS_le_Lhat : S ≤ Lhat := pu_S_le_L2_sup_Q2 hF hSB hB2 h2
   have hLhat_le_P2 : Lhat ≤ P2 L1 L2 S := by
     refine sup_le le_sup_left ?_
@@ -300,7 +285,7 @@ private theorem pu_PM_sylow {L1 L2 S : Subgroup G}
     let πL : ↥Lhat →* Yq := QuotientGroup.mk' ((Q2 L1 L2 S).subgroupOf Lhat)
     have hU_sylow : IsSylowTwoOf
         ((S.subgroupOf Lhat).map πL) (⊤ : Subgroup Yq) :=
-      CFSG.Quasithin.Vol2.Ch10.SecB.isSylowTwoOf_map_of_surjective
+      H13.L619.isSylowTwoOf_map_surj
         hS_sylow_Lhat πL (QuotientGroup.mk'_surjective _)
     have hU_odd : ¬ 2 ∣ ((S.subgroupOf Lhat).map πL).index := by
       have h := hU_sylow.2.2
@@ -450,7 +435,7 @@ theorem str86_pu_sylow {L1 L2 S : Subgroup G}
   let X : Subgroup G := conjClosure P (P2 L1 L2 S)
   let M : Subgroup G := X ⊓ Q
   have hPQ2S : P ⊔ Q = S := str86_cartan_supplement hF hSB hB2 h2 hPS hPB hPQ
-  have hQleS : Q ≤ S := pu_Q2_le_S hF
+  have hQleS : Q ≤ S := Rq.Q2_le_S hF
   have hQleB : Q ≤ bigB L1 L2 S :=
     hQleS.trans (le_sup_right : S ≤ bigB L1 L2 S)
   have hS_le_L2_sup_Q : S ≤ L2 ⊔ Q := pu_S_le_L2_sup_Q2 hF hSB hB2 h2
@@ -712,7 +697,7 @@ theorem str86_pu_sylow {L1 L2 S : Subgroup G}
         change ((⟨(x : G), hxL⟩ : ↥L2) : K) = 1 at hx
         rw [QuotientGroup.eq_one_iff] at hx
         have hmem : (⟨(x : G), hxL⟩ : ↥L2) ∈ pCore 2 ↥L2 := hx
-        have hO : (x : G) ∈ pCoreOf 2 L2 := (F1.mem_pCore_iff_coe _).mp hmem
+        have hO : (x : G) ∈ pCoreOf 2 L2 := (A38c8.mem_pCore_iff_coe' _).mp hmem
         have hxQ : (x : G) ∈ Q := by
           have hle : pCoreOf 2 L2 ≤ Q := by
             rw [← pu_L2_inf_Q2 hF]
@@ -726,7 +711,7 @@ theorem str86_pu_sylow {L1 L2 S : Subgroup G}
           rw [← pu_L2_inf_Q2 hF]
           exact ⟨hxL, hxQ⟩
         have hmem : (⟨(x : G), hxL⟩ : ↥L2) ∈ pCore 2 ↥L2 :=
-          (F1.mem_pCore_iff_coe _).mpr hxO
+          (A38c8.mem_pCore_iff_coe' _).mpr hxO
         change ((⟨(x : G), hxL⟩ : ↥L2) : K) = 1
         rw [QuotientGroup.eq_one_iff]
         exact hmem
@@ -819,7 +804,7 @@ theorem str86_pu_sylow {L1 L2 S : Subgroup G}
     have hKinv : D2 ≤ Subgroup.normalizer (Ksub : Set G) := by
       have hcomm : D2 ≤ Subgroup.normalizer (((⁅P, D2⁆ : Subgroup G)) : Set G) :=
         Subgroup.normalizer_commutator_ge_right P D2
-      exact F1.le_normalizer_sup hcomm hD2_NR
+      exact A1a.le_normalizer_sup hcomm hD2_NR
     have hKneR : Ksub ≠ R := by
       intro hKR
       have hcommRle : ⁅P, D2⁆ ≤ R := by
@@ -902,7 +887,7 @@ theorem str86_pu_sylow {L1 L2 S : Subgroup G}
       simp [Subgroup.map_commutator, hmapX]
     have hK'norm : P2 L1 L2 S ≤ Subgroup.normalizer
         (((⁅X,X⁆ : Subgroup G) ⊔ R : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup hXXnorm hP2NR
+      A1a.le_normalizer_sup hXXnorm hP2NR
     refine conjClosure_le ?_
     intro g hg p hp
     exact (Subgroup.mem_normalizer_iff.mp (hK'norm hg) p).mp (hP_le_KR hp)

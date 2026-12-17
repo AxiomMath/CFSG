@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SmallOddCore.Assembly
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,7 +17,7 @@ theorem card_aschbacherCore_centralizer_mulEquiv {G G' : Type*} [Group G] [Group
       Nat.card (inSubgroup (aschbacherSolvableCore p) (centralizer ({ψ g} : Set G'))) := by
   have h := SteinbergBY.map_inSubgroup_aschbacherSolvableCore_mulEquiv hp ψ
     (centralizer ({g} : Set G))
-  rw [map_centralizer_singleton_mulEquiv ψ g] at h
+  rw [map_centralizer_singleton_eq ψ g] at h
   rw [← h]
   exact (Subgroup.card_map_of_injective ψ.injective).symm
 
@@ -76,12 +77,6 @@ theorem aschbacherCore_centralizer_eq_bot_of_model {M : Type*} [Group M] [Finite
     rw [orderOf_injective _ (h.embed_injective S θ hC), hx]
   rw [hline B hPB hBR _ hyP hord, Subgroup.card_bot] at hcard
   exact Subgroup.card_eq_one.mp hcard
-
-theorem not_dvd_card_inSubgroup_aschbacherSolvableCore {M : Type*} [Group M] [Finite M] {p : ℕ}
-    (hp : p.Prime) (C : Subgroup M) :
-    ¬ p ∣ Nat.card (inSubgroup (aschbacherSolvableCore p) C) := by
-  rw [inSubgroup, Subgroup.card_map_of_injective C.subtype_injective]
-  exact (solvable_prime_complement_core_characterization (H := C) hp).2.2.1
 
 theorem aschbacherCore_bot_of_normal_pgroup {C : Type*} [Group C] [Finite C] {p : ℕ}
     (hp : p.Prime) {Z : Subgroup C} [Z.Normal] (hZ : IsPGroup p Z)

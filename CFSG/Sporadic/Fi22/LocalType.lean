@@ -23,16 +23,6 @@ theorem t46_not_commute :
   rw [orderOf_t46xE_t46yE] at this
   norm_num at this
 
-theorem center_T46 :
-    Subgroup.center T46 = ⊥ := by
-  have := isSimpleGroup_T46
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T46) with h | h
-  · exact h
-  · exfalso
-    apply t46_not_commute
-    have hx : t46xE ∈ Subgroup.center T46 := by rw [h]; trivial
-    exact (Subgroup.mem_center_iff.1 hx t46yE).symm
-
 theorem commutator_T46 :
     commutator T46 = ⊤ := by
   have := isSimpleGroup_T46
@@ -59,7 +49,7 @@ theorem center_Ca :
       apply Subtype.ext
       show rho g' * rho z = rho z * rho g'
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz g']
-    rw [center_T46, Subgroup.mem_bot] at hcent
+    rw [EvenSporadicStandard.Co3Std.CentT.center_T46_eq_bot_of_simple, Subgroup.mem_bot] at hcent
     exact congrArg Subtype.val hcent
   · rw [ker_rho, Subgroup.zpowers_le, Subgroup.mem_center_iff]
     intro g

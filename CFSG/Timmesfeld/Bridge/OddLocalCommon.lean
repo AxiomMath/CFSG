@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.OddLocalCommonA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,7 +91,7 @@ theorem false_of_yData (h12 : OddTranspSecondKind) (h16 : OddTranspZStar)
           _ = c * (d * d₁ * y) * c⁻¹ := by group
       refine false_of_thirdKind hS hd hx hdx hy hyc hdy hno hcenter htri hord h16 IH Yd htr hn
         ?_ ?_
-      · rw [heq, orderOf_conj_eq]
+      · rw [heq, Monster.GMS.orderOf_conj_aux]
         exact hord
       · rw [heq, conj_pow]
         intro h'

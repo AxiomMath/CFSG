@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.AGFusion
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -71,7 +72,7 @@ theorem exists_minimal_normal_central_involution {T M : Subgroup G} (h : UniqueS
     exact Subgroup.mem_bot.mp hcmem
   have hMZ : M ≤
       Subgroup.normalizer ((U ⊓ Subgroup.centralizer (U : Set G) : Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf M U _ hMU
+    SignalizerFunctor.Helpers.normalizer_inf_of_le M U _ hMU
       (hMU.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer U))
   have hZU : U ⊓ Subgroup.centralizer (U : Set G) = U := by
     rcases hmin _ inf_le_left hMZ with hb | hb

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.Timmesfeld.Final.Simple
 public import CFSG.RankThree.PartOne.S11d.Common
 public import CFSG.RankThree.PartOne.S12.InputsEleven
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -20,15 +21,11 @@ variable {G : Type} [Group G] [Finite G]
 theorem fixedRes_isQuasisimple {p : ℕ} {J : Subgroup G} {u : G} (h : InducesFieldAut p u J) :
     CFSG.IsQuasisimple ↥(inSubgroup perfectResidual (J ⊓ centralizer ({u} : Set G))) := by
   obtain ⟨-, -, -, t, n, f, -, -, hfix⟩ := h
-  refine S11d.isQuasisimple_of_perfect_of_simple
+  refine ComponentClassification.GrSLit.isQuasisimple_of_perfect_of_simple_quot
     (EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) ?_
   rcases hfix with hL | ⟨-, -, -, hL⟩
-  · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL
-  · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL
-
-omit [Finite G] in
-theorem inSubgroup_perfectResidual_le (X : Subgroup G) : inSubgroup perfectResidual X ≤ X :=
-  Subgroup.map_subtype_le _
+  · exact Evidence.isSimpleGroup_of_lieModel hL
+  · exact Evidence.isSimpleGroup_of_lieModel hL
 
 theorem exists_thetaComponent_ge_fixedRes (hS : SchreierFor InCatalog) {p : ℕ} {A : Subgroup G}
     (h : SteinbergBM.SectionTenSetup G p A) {c f : G} (hcA : c ∈ A) (hc1 : c ≠ 1) (hfA : f ∈ A)
@@ -48,13 +45,13 @@ theorem exists_thetaComponent_ge_fixedRes (hS : SchreierFor InCatalog) {p : ℕ}
   set x : H := ⟨c, hcH⟩ with hx
   have hxord : orderOf x = p := by
     rw [← Subgroup.orderOf_coe]
-    exact EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hcA hc1
+    exact SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcA hc1
   have hHK : CFSG.IsKGroup H :=
-    h.2.2.1 _ (EmbeddingFixedResidual.centralizer_ne_top_of_simple h.2.1 hf1)
+    h.2.2.1 _ (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple h.2.1 hf1)
   have hHE : CFSG.Assembly.evenRank H ≤ 3 :=
     (Sec9A.evenRank_subgroup_le _).trans (sectionTenSetup_evenRank_eq h).le
   have hJc : J ≤ centralizer ({c} : Set G) := (mem_thetaComponentsAt_iff.mp hJ).1
-  have hEJ : E ≤ J ⊓ H := inSubgroup_perfectResidual_le _
+  have hEJ : E ≤ J ⊓ H := FieldFix.inSubgroup_perfectResidual_le_self _
   have hEH : E ≤ H := hEJ.trans inf_le_right
   have hEJ' : E ≤ J := hEJ.trans inf_le_left
   have hEc : E ≤ centralizer ({c} : Set G) := hEJ'.trans hJc

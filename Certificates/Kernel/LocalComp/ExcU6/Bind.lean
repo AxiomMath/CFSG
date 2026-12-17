@@ -11,7 +11,6 @@ public import CFSG.Certificates.Kernel.LocalCompExcU6Sound
 public import CFSG.Certificates.Kernel.U6Sound3010S
 public import CFSG.Certificates.Kernel.Child3Reps
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
 
@@ -44,7 +43,7 @@ theorem imgRep {g : Equiv.Perm (Fin 693)} {P : Nat}
     (h : CFSG.Monster.B.Co2.Rep 693 (unpack 693 10 P) g) :
     imageList g = (unpack 693 10 P).toList :=
   CertificateChecks.KernelLQT.He4148.imageList_of_rep
-    (CertificateChecks.KernelLQT.He4148.unpack_size' _ _ _) h
+    (SporSch.RuOrbKS.unpack_sizeR _ _ _) h
 
 theorem letterWords_len : letterWords.length = 46 := by
   unfold letterWords

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Spor
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
 import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,7 +25,7 @@ theorem exists_e27_of_two_lt_pRank {X : Type*} [Group X] (h : 2 < CFSG.pRank 3 X
     rw [Set.not_nonempty_iff_eq_empty] at hS0
     have h0 : CFSG.pRank 3 X = 0 := by
       change sSup S = 0
-      rw [hS0, csSup_empty]
+      rw [hS0, sSup_empty]
       rfl
     omega
   obtain ⟨r, ⟨E, hE, hEc⟩, hr⟩ := exists_lt_of_lt_csSup hne h
@@ -51,7 +53,7 @@ theorem exists_elemAbelian_sylow_of_three_lt_pRank {X : Type*} [Group X] [Finite
     rw [Set.not_nonempty_iff_eq_empty] at hS0
     have h0 : CFSG.pRank 3 X = 0 := by
       change sSup S = 0
-      rw [hS0, csSup_empty]
+      rw [hS0, sSup_empty]
       rfl
     omega
   obtain ⟨r, ⟨E, hE, hEc⟩, hr⟩ := exists_lt_of_lt_csSup hne h
@@ -63,26 +65,9 @@ theorem exists_elemAbelian_sylow_of_three_lt_pRank {X : Type*} [Group X] [Finite
   have := hE
   exact elemPow_eq_one_of_isElementaryAbelian (A := E) x hx
 
-theorem center_eq_bot_of_simple {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hY : ¬ (Nat.card Y).Prime) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative Y :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b : b ∈ _) a)⟩⟩
-    exact hY (Group.is_simple_iff_prime_card.mp inferInstance)
-
 section Ctx
 
 variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G} {X : Type*} [Group X]
-
-theorem card_map_quotConj (h : Ctx434Core G A M Q)
-    (e : layer G ⧸ Subgroup.center (layer G) ≃* X) :
-    Nat.card (A.map (quotConj e)) = Nat.card h.layerStar := by
-  have h1 := card_eq_card_inf_ker_mul_card_map (quotConj e) A
-  rw [ker_quotConj h.isQuasisimple e, h.isE27.2] at h1
-  have h2 := h.card_inf_mul_card_layerStar
-  exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.symm.trans h2.symm)
 
 theorem false_of_card_nine (h : Ctx434Core G A M Q) (hZ : Subgroup.center (layer G) = ⊥)
     (e : layer G ⧸ Subgroup.center (layer G) ≃* X) {D : Subgroup X}
@@ -103,10 +88,10 @@ theorem false_of_elemAbelian_sylow (h : Ctx434Core G A M Q) [Finite X]
     rcases h.card_layerStar with h9 | ⟨-, hZ⟩
     · omega
     · exact hZ
-  have hA27 : Nat.card (A.map (quotConj e)) = 27 := by rw [card_map_quotConj h e, h27]
+  have hA27 : Nat.card (A.map (quotConj e)) = 27 := by rw [Item434Cover.card_map_quotConj_eq h e, h27]
   set P := (A.map (quotConj e)).comap (MulAut.conj : X →* MulAut X) with hP
   have hPmap : P.map MulAut.conj = A.map (quotConj e) := map_comap_conj_eq h e hout
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hP27 : Nat.card P = 27 := by
     rw [← Subgroup.card_map_of_injective hinj, hPmap, hA27]
   have hPp : IsPGroup 3 P := IsPGroup.of_card (n := 3) (by rw [hP27]; norm_num)
@@ -192,3 +177,31 @@ theorem item434SporAtNineCover_of_rankFour {s : TauCeti.SporadicName}
 end Families
 
 end CFSG.RankThree.PartTwo.Sec4.Item434Spor
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item185Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4.Item434AltPerm (c1 c2 c3 tt wFacts_ten wFacts_eleven factorization_three_pow_mul)
+open Equiv
+open Equiv.Perm
+
+public theorem factorization_card_A11 :
+    (Nat.card (alternatingGroup (Fin 11))).factorization 3 = 4 := by
+  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin,
+    show Nat.factorial 11 / 2 = 3 ^ 4 * 246400 by decide,
+    factorization_three_pow_mul 4 (m := 246400) (by norm_num)]
+
+end CFSG.RankThree.PartTwo.Sec18.Item185Proof
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3
+
+public theorem factorization_alternatingGroup_fin_ten :
+    (Nat.card (alternatingGroup (Fin 10))).factorization 3 = 4 := by
+  rw [nat_card_alternatingGroup, Nat.card_fin,
+    show (10 : ℕ).factorial / 2 = 3 ^ 4 * 22400 by norm_num]
+  exact CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.factorization_three_pow_mul 4 (by norm_num)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3

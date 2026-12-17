@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineEightA
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CPComp
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Misc
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -86,12 +87,6 @@ theorem conj_mem_kSub {y : G} (hyH : y ∈ H) (hyM : y ∈ M) {x : G} (hx : x �
     have h2 := M.mul_mem (M.mul_mem (M.inv_mem hyM) h1) hyM
     simpa [mul_assoc] using h2
 
-private theorem comm_conj_aux {Γ : Type*} [Group Γ] (a b c : Γ)
-    (h : a⁻¹ * b * a * c = c * (a⁻¹ * b * a)) : b * (a * c * a⁻¹) = a * c * a⁻¹ * b := by
-  calc b * (a * c * a⁻¹) = a * (a⁻¹ * b * a * c) * a⁻¹ := by group
-    _ = a * (c * (a⁻¹ * b * a)) * a⁻¹ := by rw [h]
-    _ = a * c * a⁻¹ * b := by group
-
 omit [Finite G] in
 theorem conj_mem_xSub {y : G} (hyH : y ∈ H) (hyM : y ∈ M) {x : G} (hx : x ∈ xSub p M H) :
     y * x * y⁻¹ ∈ xSub p M H := by
@@ -117,7 +112,7 @@ theorem conj_mem_xSub {y : G} (hyH : y ∈ H) (hyM : y ∈ M) {x : G} (hx : x �
   have hc2 : (π hy)⁻¹ * π u * π hy * π z = π z * ((π hy)⁻¹ * π u * π hy) := by
     simpa only [map_mul, map_inv] using hc
   simp only [map_mul, map_inv]
-  exact comm_conj_aux _ _ _ hc2
+  exact commute_conj_of _ _ _ hc2
 
 theorem relPPrimeCore_le_xSub (hp : p.Prime) (M H : Subgroup G) :
     relPPrimeCore p H ≤ xSub p M H := by

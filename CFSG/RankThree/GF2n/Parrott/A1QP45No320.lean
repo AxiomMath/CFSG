@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Parrott.QA45ElementaryAbelian
 public import CFSG.RankThree.GF2n.Parrott.QA45SylowFacts
 import CFSG.RankThree.GF2n.Parrott.LocalData
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -63,31 +65,6 @@ private theorem card_modEq_one_of_fixedPointFree {G : Type*} [Group G] [Finite G
   have h := hB.card_modEq_card_fixedPoints ↥X
   have h1 : Nat.card ↑(({1} : Set ↥X)) = 1 := by simp
   rwa [hfp, h1] at h
-
-private theorem mem_normalizer_inf_centralizer {G : Type*} [Group G] {X : Subgroup G} {b : G}
-    (hb : b ∈ Subgroup.normalizer (X : Set G)) :
-    b ∈ Subgroup.normalizer ((X ⊓ Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ {b : G}, b ∈ Subgroup.normalizer (X : Set G) →
-      ∀ z ∈ X ⊓ Subgroup.centralizer (X : Set G),
-        b * z * b⁻¹ ∈ X ⊓ Subgroup.centralizer (X : Set G) := by
-    intro b hb z hz
-    obtain ⟨hzX, hzC⟩ := Subgroup.mem_inf.mp hz
-    refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hb z).mp hzX, ?_⟩
-    rw [Subgroup.mem_centralizer_iff] at hzC ⊢
-    intro y hy
-    have hy' : b⁻¹ * y * b ∈ X := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hb) y).mp hy
-      simpa using this
-    have h1 := hzC _ hy'
-    calc y * (b * z * b⁻¹) = b * ((b⁻¹ * y * b) * z) * b⁻¹ := by group
-      _ = b * (z * (b⁻¹ * y * b)) * b⁻¹ := by rw [h1]
-      _ = b * z * b⁻¹ * y := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨key hb z, fun hz => ?_⟩
-  have h := key (inv_mem hb) _ hz
-  convert h using 1
-  group
 
 private theorem eq_sixteen_of_dvd_of_modEq {n : ℕ} (hdvd : n ∣ 64) (hmod : n ≡ 1 [MOD 5])
     (h1 : n ≠ 1) : n = 16 := by
@@ -271,7 +248,7 @@ theorem qp45_card_ne_320 (K : Subgroup ↥QA45.originalSubgroup)
       ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
   have hfact5 : (Nat.card ↥K).factorization 5 = 1 := by
     rw [hK320, show (320 : ℕ) = 2 ^ 6 * 5 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 2 ^ 6),
       Nat.Prime.factorization_self Nat.prime_five]
   obtain ⟨P5⟩ : Nonempty (Sylow 5 ↥K) := inferInstance
@@ -311,11 +288,11 @@ theorem qp45_card_ne_320 (K : Subgroup ↥QA45.originalSubgroup)
     have hZle : N₀A ⊓ Subgroup.centralizer (N₀A : Set A45) ≤ N₀A := inf_le_left
     have hZN : B5A ≤ Subgroup.normalizer
         ((N₀A ⊓ Subgroup.centralizer (N₀A : Set A45) : Subgroup A45) : Set A45) :=
-      fun b hb => mem_normalizer_inf_centralizer (hB5AN hb)
+      fun b hb => zjr_mem_normalizer_center (hB5AN hb)
     have hZ1 : Nat.card ↥(N₀A ⊓ Subgroup.centralizer (N₀A : Set A45)) ≠ 1 := by
       have : Nontrivial ↥N₀A := Finite.one_lt_card_iff_nontrivial.mp (by rw [hN₀16]; norm_num)
       have hnt := hN₀A2.center_nontrivial
-      rw [CFSG.GroupTheory.inf_centralizer_eq_map_center,
+      rw [inf_centralizer_self_eq,
         Subgroup.card_map_of_injective N₀A.subtype_injective]
       exact (Finite.one_lt_card_iff_nontrivial.mpr hnt).ne'
     exact Subgroup.eq_of_le_of_card_ge hZle (by rw [h16of _ hZle hZN hZ1, hN₀16])
@@ -477,7 +454,7 @@ theorem qp45_card_ne_320 (K : Subgroup ↥QA45.originalSubgroup)
     rw [Subgroup.mem_subgroupOf]
     exact g0P_mem_Q
   have hg0N : g0A ∈ Subgroup.normalizer (B₀ : Set A45) := by
-    rw [hB₀_def, CFSG.GroupTheory.mem_normalizer_zpowers_iff, g0A_conj_b0A]
+    rw [hB₀_def, Quasithin.H13.KGG2.mem_normalizer_zpowers_iff, g0A_conj_b0A]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 3
   have hg0S : g0A ∈ NS := by
     have hx : (MulAut.conj (h : A45)).toMonoidHom g0A ∈ Subgroup.normalizer (B' : Set A45) := by

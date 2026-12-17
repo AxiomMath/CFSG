@@ -1,21 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
 namespace CFSG.AGLEmbedding
 
 open CFSG.Open
-
-theorem center_eq_bot_of_isSimpleGroup_nonabelian {L : Type*} [Group L] [IsSimpleGroup L]
-    (h : ∃ a b : L, a * b ≠ b * a) : Subgroup.center L = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have : a ∈ Subgroup.center L := by rw [h1]; trivial
-    exact hab (Subgroup.mem_center_iff.1 this b).symm
 
 theorem card_dvd_of_central_extension {KC Q L : Type*} [Group KC] [Finite KC] [Group Q] [Group L]
     [Finite L] [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a)
@@ -35,7 +30,7 @@ theorem card_dvd_of_central_extension {KC Q L : Type*} [Group KC] [Finite KC] [G
       congr 1
       apply Subtype.ext
       exact Subgroup.mem_center_iff.1 hc b
-    rwa [center_eq_bot_of_isSimpleGroup_nonabelian hnab, Subgroup.mem_bot] at hfa
+    rwa [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at hfa
   let g : A ⧸ π.ker →* L := QuotientGroup.lift π.ker f hker
   have hg : Function.Surjective g := fun y => by
     obtain ⟨a, rfl⟩ := hf y
@@ -47,15 +42,6 @@ theorem card_dvd_of_central_extension {KC Q L : Type*} [Group KC] [Finite KC] [G
     Subgroup.card_subgroup_dvd_card _
   rw [Nat.card_congr e.toEquiv] at h3
   exact h1.trans (h2 ▸ h3)
-
-theorem card_sylow_eq_pow_of_card_eq {G : Type*} [Group G] [Finite G] {p k m : ℕ} [Fact p.Prime]
-    (hcard : Nat.card G = p ^ k * m) (hm : ¬ p ∣ m) (S : Sylow p G) :
-    Nat.card (S : Subgroup G) = p ^ k := by
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
-  have hp : p.Prime := Fact.out
-  rw [S.card_eq_multiplicity, hcard, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0,
-    Finsupp.add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
 theorem isCyclic_sylow_of_orderOf_eq_pow {G : Type*} [Group G] [Finite G] {p k : ℕ} [Fact p.Prime]
     {g : G} (hg : orderOf g = p ^ k) (hS : ∀ S : Sylow p G, Nat.card (S : Subgroup G) = p ^ k)
@@ -79,7 +65,7 @@ theorem isCyclic_sylow_of_orderOf_eq_pow {G : Type*} [Group G] [Finite G] {p k :
 theorem isCyclic_sylow_three_of_card_three {G : Type*} [Group G] [Finite G] {m : ℕ}
     (hcard : Nat.card G = 3 * m) (hm : ¬ 3 ∣ m) (P : Sylow 3 G) : IsCyclic (P : Subgroup G) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h := card_sylow_eq_pow_of_card_eq (k := 1) (by simpa using hcard) hm P
+  have h := sylow_card_of (n := 1) (by simpa using hcard) hm P
   exact isCyclic_of_prime_card (by simpa using h)
 
 theorem isCyclic_sylow_three_of_orderOf_nine {G : Type*} [Group G] [Finite G] {m : ℕ}
@@ -87,7 +73,7 @@ theorem isCyclic_sylow_three_of_orderOf_nine {G : Type*} [Group G] [Finite G] {m
     IsCyclic (P : Subgroup G) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact isCyclic_sylow_of_orderOf_eq_pow (k := 2) (by simpa using hg)
-    (card_sylow_eq_pow_of_card_eq (by simpa using hcard) hm) P
+    (sylow_card_of (by simpa using hcard) hm) P
 
 theorem pRank_le_pRank_mulAut_of_nonabelian {L : Type*} [Group L] [Finite L] [IsSimpleGroup L]
     (hnab : ∃ a b : L, a * b ≠ b * a) {p k : ℕ} (hp : 1 < p)
@@ -102,7 +88,7 @@ theorem pRank_le_pRank_mulAut_of_nonabelian {L : Type*} [Group L] [Finite L] [Is
       simp only [MulAut.conj_apply, MulAut.one_apply] at this
       calc x * g = g * x * g⁻¹ * g := by rw [this]
         _ = g * x := by group
-    rwa [center_eq_bot_of_isSimpleGroup_nonabelian hnab, Subgroup.mem_bot] at hc
+    rwa [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at hc
   exact hk.trans (CFSG.SectionRank.pRank_top_le_of_injective hp (MulAut.conj : L →* MulAut L) hinj)
 
 end CFSG.AGLEmbedding

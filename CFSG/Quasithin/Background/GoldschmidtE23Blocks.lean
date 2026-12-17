@@ -47,13 +47,6 @@ variable {V : Type} [CommGroup V] [Finite V]
       ∃ i j : Fin (2 * k + 1), i ≠ j ∧
         A = (Subgroup.zpowers (Equiv.swap i j)).map ((L ⊔ A).subtype.comp π)
 
-theorem isSolvable_of_card_six {G : Type*} [Group G] [Finite G] (h : Nat.card G = 6) :
-    Group.IsSolvable G := by
-  have : Fintype G := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (a := 1) (b := 1)
-    (by rw [← Nat.card_eq_fintype_card, h]; norm_num)
-
 theorem commV_blk {X T M : Subgroup (MulAut V)} (hB : B69.BlkCtx X T M) {L : Subgroup (MulAut V)}
     (hL : CFSG.Open.IsComponentOf L X) : commV (B69.blk X L) = commV L :=
   B69.commV_blk_eq (B69.blk_le_centQuot hB.hV hB.hctx hL (hB.hact L hL))
@@ -101,7 +94,7 @@ theorem comp_type' {X T M : Subgroup (MulAut V)} (hB : B69.BlkCtx X T M)
     have hcard : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = 6 := by
       rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two K, hK]
       norm_num
-    have := isSolvable_of_card_six hcard
+    have := LocalAnalysis.GLTheoremA.amb_isSolvable_of_card_six hcard
     exact Group.IsPerfect.not_isSolvable ↥L (Group.isSolvable_of_surjective hπs)
 
 omit [Finite V] in

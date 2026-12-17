@@ -155,7 +155,7 @@ theorem main_case (hj1 : 1 ≤ j) (hj3 : j ≤ 3) :
     intro h; apply c.card_J_ne_one; rw [hJi, h]; simp
   have hij' : i ≠ j := by
     intro h; apply c.card_J_ne_N; rw [hJi, h]
-  obtain ⟨n₁, hn₁N, hn₁J⟩ := IsConcreteLE.exists_of_lt c.J_lt_N
+  obtain ⟨n₁, hn₁N, hn₁J⟩ := exists_mem_notMem_of_lt c.J_lt_N
   have hmemJ : ∀ {s n : G}, s ∈ c.S → n ∈ c.N → s * n * s⁻¹ * n⁻¹ ∈ c.J := fun hs hn => c.comm_mem hs hn
   have hJc : ∀ a ∈ c.S, ∀ x ∈ c.J, a * x = x * a := fun a ha x hx => c.hS.1 a ha x (c.J_le_S hx)
   have hcases : (j = 2 ∧ i = 1) ∨ (j = 3 ∧ i = 1) ∨ (j = 3 ∧ i = 2) := by omega
@@ -192,7 +192,7 @@ theorem main_case (hj1 : 1 ≤ j) (hj3 : j ≤ 3) :
       rw [h4] at h2
       omega
     · have hN₁lt : N₁ < c.N := lt_of_le_of_ne hN₁N hN₁eq
-      obtain ⟨n₂, hn₂N, hn₂N₁⟩ := IsConcreteLE.exists_of_lt hN₁lt
+      obtain ⟨n₂, hn₂N, hn₂N₁⟩ := exists_mem_notMem_of_lt hN₁lt
       set N₂ : Subgroup G := N₁ ⊔ Subgroup.zpowers n₂ with hN₂
       have hN₁N₂ : N₁ < N₂ := by
         refine lt_of_le_of_ne le_sup_left (fun h => hn₂N₁ ?_)

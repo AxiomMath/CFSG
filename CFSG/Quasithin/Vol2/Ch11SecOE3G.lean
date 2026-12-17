@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorSec
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Top
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyL3Top
 public import CFSG.Quasithin.Vol2.Ch11SecOE3D
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -17,7 +20,7 @@ open scoped IsMulCommutative
 theorem isComp_normalizer {X : Type} [Group X] {L : Subgroup X} (hL : CFSG.IsQuasisimple ↥L) :
     Family.IsComp L (Subgroup.normalizer (L : Set X)) :=
   ⟨Subgroup.le_normalizer, IsSubnormal.step Subgroup.le_normalizer Subgroup.normal_in_normalizer
-    (IsSubnormal.refl _), open_isQuasisimple hL⟩
+    (IsSubnormal.refl _), LocalAnalysis.GLTheoremA.T263.DX.open_of_native hL⟩
 
 variable {G : Type} [Group G] [Finite G]
 

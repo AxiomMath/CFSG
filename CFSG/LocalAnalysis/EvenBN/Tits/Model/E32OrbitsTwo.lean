@@ -17,7 +17,7 @@ theorem eElt_long_short
   obtain ⟨c1, c2⟩ := exists_conj_eElt hm h1
   refine ⟨fun ht => ?_, fun ht => ?_⟩
   · rcases Nat.le_one_iff_eq_zero_or_eq_one.1 ht with h0 | h1'
-    · rw [(eTag_facts.1 m hm h1).1 h0, elt_values.2.1, parrottV_twelve_eq]
+    · rw [(eTag_facts.1 m hm h1).1 h0, elt_values.2.1, CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve]
       exact isLong_titsZ
     · obtain ⟨h, hh, he⟩ := c1 h1'
       rw [← he]
@@ -43,13 +43,13 @@ theorem hatE_long
       refine ⟨m, hm, ⟨h1, ?_⟩, rfl⟩
       have h2 := eTag_facts.2.1 m hm
       have hne0 : eTag m ≠ 0 := fun h0 => hz (by
-        rw [(eTag_facts.1 m hm h1).1 h0, elt_values.2.1, parrottV_twelve_eq])
+        rw [(eTag_facts.1 m hm h1).1 h0, elt_values.2.1, CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve])
       have hne2 : eTag m ≠ 2 := fun h2' =>
         not_isLong_of_isShort ((eElt_long_short hm h1).2 h2') hl
       omega
     · rintro ⟨m, hm, ⟨h1, ht⟩, rfl⟩
       refine ⟨eElt_mem hm, (eElt_long_short hm h1).1 (by omega), fun hz => ?_⟩
-      rw [← parrottV_twelve_eq, ← elt_values.2.1] at hz
+      rw [← CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve, ← elt_values.2.1] at hz
       have := eElt_injOn hm (by norm_num) hz
       subst this
       exact absurd ht (by decide)
@@ -73,7 +73,7 @@ theorem hatE_long
           calc parrottV 11 = h⁻¹ * (h * parrottV 11 * h⁻¹) * h := by group
             _ = h⁻¹ * (h * titsZ * h⁻¹) * h := by rw [he, hz]
             _ = titsZ := by group
-        rw [← parrottV_twelve_eq, ← elt_values.2.2.1, ← elt_values.2.1] at this
+        rw [← CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve, ← elt_values.2.2.1, ← elt_values.2.1] at this
         exact absurd (eElt_injOn (by norm_num) (by norm_num) this) (by decide)
       have h' : h * parrottV 11 * h⁻¹ ∈ {e | e ∈ hatE ∧ IsLong e ∧ e ≠ titsZ} :=
         ⟨hmem, hlong, hne⟩
@@ -155,7 +155,7 @@ theorem fElt_long_short
   obtain ⟨c1, c2, c3, -⟩ := exists_conj_fElt hm h1
   refine ⟨fun ht => ?_, fun ht => ?_⟩
   · obtain ⟨n, hn, he⟩ := c1 ht
-    rw [← he, parrottV_twelve_eq]
+    rw [← he, CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve]
     exact isLong_titsZ.conj (titsD_le_titsA (titsN_le_titsD hn))
   · rcases Nat.lt_or_ge (fTag m) 3 with h | h
     · obtain ⟨n, hn, he⟩ := c2 (by omega)
@@ -191,11 +191,11 @@ theorem parrottF_long
     constructor
     · rintro ⟨m, hm, ⟨h1, ht⟩, rfl⟩
       obtain ⟨n, hn, he⟩ := (exists_conj_fElt hm h1).1 ht
-      exact ⟨n, hn, by rw [← he, parrottV_twelve_eq]⟩
+      exact ⟨n, hn, by rw [← he, CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve]⟩
     · rintro ⟨n, hn, rfl⟩
       have hmem : n * titsZ * n⁻¹ ∈ parrottF := by
         have hnN := twoF4N_le_normalizer_parrottF (CFSG.Quasithin.le_extSub hn)
-        rw [← parrottV_twelve_eq, ← elt_values.2.2.2.2.2.2.1]
+        rw [← CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve, ← elt_values.2.2.2.2.2.2.1]
         exact (mem_normalizer_iff.1 hnN _).1 (fElt_mem (by norm_num))
       have h' : n * titsZ * n⁻¹ ∈ {f | f ∈ parrottF ∧ IsLong f} :=
         ⟨hmem, isLong_titsZ.conj (titsD_le_titsA (titsN_le_titsD hn))⟩
@@ -208,17 +208,17 @@ theorem parrottF_long
     · rintro ⟨m, hm, ⟨h1, ht⟩, rfl⟩
       rcases (fTag_facts.2.1 m hm h1).1 ht with rfl | rfl | rfl
       · exact Or.inr (Or.inl elt_values.2.2.2.2.2.2.2.1)
-      · exact Or.inl (by rw [elt_values.2.2.2.2.2.2.1, parrottV_twelve_eq])
+      · exact Or.inl (by rw [elt_values.2.2.2.2.2.2.1, CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve])
       · refine Or.inr (Or.inr ?_)
-        rw [elt_values.2.2.2.2.2.2.2.2.1, ← parrottV_twelve_eq]
+        rw [elt_values.2.2.2.2.2.2.2.2.1, ← CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve]
         exact parrottV_commute (by norm_num) (by norm_num) (by norm_num) (by norm_num)
           (by decide) (by decide)
     · rintro (rfl | rfl | rfl)
       · exact ⟨16, by norm_num, ⟨by norm_num, by decide⟩, by
-          rw [elt_values.2.2.2.2.2.2.1, parrottV_twelve_eq]⟩
+          rw [elt_values.2.2.2.2.2.2.1, CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve]⟩
       · exact ⟨8, by norm_num, ⟨by norm_num, by decide⟩, elt_values.2.2.2.2.2.2.2.1⟩
       · refine ⟨24, by norm_num, ⟨by norm_num, by decide⟩, ?_⟩
-        rw [elt_values.2.2.2.2.2.2.2.2.1, ← parrottV_twelve_eq]
+        rw [elt_values.2.2.2.2.2.2.2.2.1, ← CFSG.LocalAnalysis.EvenBN.Tits.Model.parrottV_twelve]
         exact parrottV_commute (by norm_num) (by norm_num) (by norm_num) (by norm_num)
           (by decide) (by decide)
   · rw [hset, ncard_image_range (fun a ha b hb h => fElt_injOn ha hb h)]

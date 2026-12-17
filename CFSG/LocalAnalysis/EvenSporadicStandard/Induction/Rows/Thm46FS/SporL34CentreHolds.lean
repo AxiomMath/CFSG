@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm46FS.Spo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm46FS.SporCentreHe
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableSuzON
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableHeLy
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -25,7 +26,7 @@ theorem sol78Thm46SporL34Centre_holds : Sol78Thm46SporL34Centre := by
   have hcard : Nat.card ((Q.subgroupOf (fixedSubgroup σ)) ⧸ center (Q.subgroupOf
       (fixedSubgroup σ))) = 20160 := by
     rw [card_quotient_center_subgroupOf hQF]
-    obtain ⟨f⟩ := ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hL
+    obtain ⟨f⟩ := L34Q8.nonempty_equiv_S_of_lieModel hL
     rw [Nat.card_congr f.toEquiv]
     exact ComponentClassification.PSL3Four.card_S
   refine ⟨?_, ?_, ?_⟩
@@ -36,7 +37,7 @@ theorem sol78Thm46SporL34Centre_holds : Sol78Thm46SporL34Centre := by
     · obtain ⟨t, ht⟩ := hin
       obtain ⟨ht2, hQC, hcomp⟩ := inner_data hna hPF hZ ht.symm
       have hbot : center Q = ⊥ := center_eq_bot_of_component_suz e ht2 hQC hcomp
-      exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      exact LieModel.of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot) hL
     · have h := hrows.2 hin
       rw [hcard] at h

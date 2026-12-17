@@ -2,6 +2,7 @@ module
 
 import CFSG.Quasithin.Background.FFC4Case2
 public import CFSG.Quasithin.Background.FFC4Res
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,7 +27,7 @@ private theorem punctPerm_injective (U : Type*) [Group U] : Function.Injective (
 
 theorem card_eq_six_of_case2 {J : Subgroup (MulAut W)} (hc2 : B56Case2 J) : Nat.card ↥J = 6 := by
   obtain ⟨⟨e⟩, -, -⟩ := hc2
-  rw [Nat.card_congr e.toEquiv, FFC.card_perm_three]
+  rw [Nat.card_congr e.toEquiv, card_perm_three]
 
 theorem ne_bot_of_case2 {J : Subgroup (MulAut W)} (hc2 : B56Case2 J) : J ≠ ⊥ := by
   intro h
@@ -49,7 +50,7 @@ theorem exists_apply_eq_of_case2 [Finite W] {J : Subgroup (MulAut W)} (hc2 : B56
     obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.1 hv
     rw [map_mul, hx y hy, hz g hg]
     rfl
-  have hstab : J ≤ stabSub (commV J) := FFC.le_stabSub_of_invariant hUinv
+  have hstab : J ≤ stabSub (commV J) := le_stabSub_of_forall hUinv
   have : Fintype ↥(commV J) := Fintype.ofFinite _
   have hX3 : Fintype.card {v : ↥(commV J) // v ≠ 1} = 3 := by
     rw [Fintype.card_subtype_compl]

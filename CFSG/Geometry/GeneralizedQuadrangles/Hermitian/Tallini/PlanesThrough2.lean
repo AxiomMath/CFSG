@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Geometry.GeneralizedQuadrangles.Hermitian.Tallini.PlanesThrough
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -11,13 +12,6 @@ open SimpleGraph CFSG.Geometry.GeneralizedPolygons
 universe u
 
 variable {V : Type u}
-
-private theorem ncard_setOf_eq_card_filter {α : Type*} [Fintype α] (p : α → Prop)
-    [DecidablePred p] : {x | p x}.ncard = (Finset.univ.filter p).card := by
-  rw [← Set.ncard_coe_finset]
-  congr 1
-  ext x
-  simp
 
 section TangentNonabs
 

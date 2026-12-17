@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,19 +32,6 @@ theorem exists_index_oResidual_two {H : Type*} [Group H] [Finite H] :
     exact Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hm)
   exact hq.exists_card_eq
 
-theorem mem_of_odd_orderOf {R : Type*} [Group R] (K : Subgroup R) [K.Normal]
-    (hq : IsPGroup 2 (R ⧸ K)) {x : R} (hx : Odd (orderOf x)) : x ∈ K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨j, hj⟩ := IsPGroup.iff_orderOf.mp hq (x : R ⧸ K)
-  have hd : orderOf (QuotientGroup.mk' K x) ∣ orderOf x := orderOf_map_dvd (QuotientGroup.mk' K) x
-  have hmk : orderOf (QuotientGroup.mk' K x) = 2 ^ j := hj
-  rw [hmk] at hd
-  have h1 : 2 ^ j = 1 :=
-    Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_left j hx.coprime_two_right.symm) hd
-  have h2 : (QuotientGroup.mk' K x) = 1 := by
-    rw [← orderOf_eq_one_iff, hmk, h1]
-  exact (QuotientGroup.eq_one_iff x).mp h2
-
 theorem exists_normal_two_compl_of_cyclic {R : Type*} [Group R] [Finite R] (Q : Sylow 2 R)
     (hQ : IsCyclic ↥Q) : ∃ K : Subgroup R, K.Normal ∧ Odd (Nat.card K) ∧
       ∃ j : ℕ, K.index = 2 ^ j := by
@@ -67,7 +55,7 @@ theorem normal_map_subtype_of_odd {H : Type*} [Group H] (R : Subgroup H) [R.Norm
   obtain ⟨k, hk, rfl⟩ := hn
   have hmR : g * (k : H) * g⁻¹ ∈ R := Subgroup.Normal.conj_mem _ k.2 g
   refine ⟨⟨_, hmR⟩, ?_, rfl⟩
-  refine mem_of_odd_orderOf K hq ?_
+  refine mem_of_odd_orderOf_of_isPGroup_quotient K hq ?_
   have h1 : orderOf (⟨g * (k : H) * g⁻¹, hmR⟩ : ↥R) = orderOf k := by
     rw [Subgroup.orderOf_mk, ← Subgroup.orderOf_coe k]
     exact orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective (k : H)

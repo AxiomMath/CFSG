@@ -20,6 +20,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4S.KData
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.Milestones.CL_LIT_Gorenstein_Walter_L_balance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,27 +33,6 @@ open CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.StandardType
 open scoped MatrixGroups
 
 section Subnormal
-
-theorem isSubnormal_inf' {G : Type*} [Group G] {H K : Subgroup G}
-    (h : CFSG.Open.IsSubnormal H K) (Z : Subgroup G) :
-    CFSG.Open.IsSubnormal (H ⊓ Z) (K ⊓ Z) := by
-  induction h with
-  | refl H => exact .refl _
-  | step hHM hN hMK ih =>
-    rename_i H M K
-    refine .step (inf_le_inf_right _ hHM) ?_ ih
-    rw [Subgroup.normal_subgroupOf_iff (inf_le_inf_right _ hHM)]
-    intro h n hh hn
-    obtain ⟨hhH, hhZ⟩ := hh
-    obtain ⟨hnM, hnZ⟩ := hn
-    exact ⟨(Subgroup.normal_subgroupOf_iff hHM).1 hN h n hhH hnM,
-      Z.mul_mem (Z.mul_mem hnZ hhZ) (Z.inv_mem hnZ)⟩
-
-theorem assembly_isSubnormal {G : Type*} [Group G] {H K : Subgroup G}
-    (h : CFSG.Assembly.IsSubnormal H K) : CFSG.Open.IsSubnormal H K := by
-  induction h with
-  | refl H => exact .refl _
-  | step hHM hN _ ih => exact .step hHM hN ih
 
 end Subnormal
 
@@ -195,7 +177,7 @@ theorem e6_good_pair (hK : Nat.card K = 2) (h2 : (2 : K) = 0) :
     rw [Subgroup.mem_inf]
     exact hUcent x
   have hsub : CFSG.Open.IsSubnormal J (X ⊓ Y) :=
-    .step hJM hJnorm (isSubnormal_inf' hLsub' Y)
+    .step hJM hJnorm (IsSubnormal.inf hLsub' Y)
   let eJ : SL(4, K) ≃* ↥J :=
     (MonoidHom.ofInjective (blk_injective (K := K))).trans
       (Subgroup.equivMapOfInjective Jm (phi0 K) hphi0)
@@ -204,7 +186,7 @@ theorem e6_good_pair (hK : Nat.card K = 2) (h2 : (2 : K) = 0) :
       (by norm_num)
     exact ⟨h.1.commutator_eq_top, h.2.1⟩
   refine ⟨U, J, hUV, hUcard, hUXY ▸ hsub, (CFSG.Open.IsQuasisimple.congr eJ).1 hq, ?_⟩
-  rw [← natCard_quotCenter_eq eJ]
+  rw [← card_quotient_center_congr eJ]
   have hZ := center_sl4_eq_bot hK
   have hc : Nat.card (SL(4, K) ⧸ Subgroup.center SL(4, K)) = Nat.card SL(4, K) :=
     Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
@@ -218,40 +200,6 @@ section Conclusion
 
 open CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3E6 CFSG.StandardType.TableBExc.E6Three
   CFSG.StandardType.E6ThreeEnd CFSG.RankThree.CentralCover
-
-theorem multiplicative_pow_three {n : ℕ} (a : Multiplicative (Fin n → ZMod 3)) : a ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  have h3 : (3 : ZMod 3) = 0 := by decide
-  simp [nsmul_eq_mul, h3]
-
-theorem mem_range_conj_of_equiv_mem {C₀ C₁ : Type*} [Group C₀] [Group C₁] (e : C₀ ≃* C₁)
-    (α : MulAut C₀)
-    (h : MulAut.congr e α ∈ (MulAut.conj : C₁ →* MulAut C₁).range) :
-    α ∈ (MulAut.conj : C₀ →* MulAut C₀).range := by
-  obtain ⟨g, hg⟩ := h
-  refine ⟨e.symm g, ?_⟩
-  ext y
-  have h1 : (MulAut.conj g) (e y) = e (α y) := by
-    have := congrArg (fun β : MulAut C₁ => β (e y)) hg
-    simpa [MulAut.congr_apply] using this
-  have h2 : α y = e.symm ((MulAut.conj g) (e y)) := by
-    rw [h1]
-    simp
-  rw [h2]
-  simp [MulAut.conj_apply]
-
-theorem isElemAbelian_range_of_exp_three {A G : Type*} [CommGroup A] [Group G] (φ : A →* G)
-    (h3 : ∀ a : A, a ^ 3 = 1) : IsElemAbelian 3 φ.range := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, a, rfl⟩ := x
-    obtain ⟨_, b, rfl⟩ := y
-    apply Subtype.ext
-    show φ a * φ b = φ b * φ a
-    rw [← map_mul, ← map_mul, mul_comm]
-  · rintro _ ⟨a, rfl⟩
-    rw [← map_pow, h3, map_one]
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
@@ -271,10 +219,10 @@ theorem e6_conclusion {C₀ : Type} [Group C₀] [Finite C₀] (hK : Nat.card K 
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   obtain ⟨U, J, hUV, hUcard, hJsub, hJq, hJ3⟩ := e6_good_pair hK h2
   have hVel : IsElemAbelian 3 (torusE6Two h2).range :=
-    isElemAbelian_range_of_exp_three (torusE6Two h2) multiplicative_pow_three
+    HardMathSupport.Dickson.Sec6.I1431.isElemAbelian_range_of_pow_three (torusE6Two h2) pow_three_eq_one_mult
   have hVcard : Nat.card (torusE6Two h2).range = 3 ^ 4 := by
     rw [Nat.card_congr (MonoidHom.ofInjective (torusE6Two_injective h2)).toEquiv.symm,
-      card_multiplicative_fin_zmod]
+      SectionRank.OddCover.card_multiplicative_zmod]
   refine exc_final (⊤ : Subgroup (adjointGroup .E6 K)) ⊤ (torusE6Two h2).range U J 4
     (e.trans Subgroup.topEquiv.symm) (fun _ _ _ _ => Subgroup.mem_top _) le_top hVel hVcard ?_
     hUV hUcard (by rwa [top_inf_eq]) hJq hJ3 ?_

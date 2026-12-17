@@ -139,7 +139,7 @@ private theorem q2cOP_natural_component
   have hord : orderOf u = orderOf s := by
     rw [← hs]; exact orderOf_injective _ hconj s
   have hfix : ggAutFixedSubgroup u = Subgroup.centralizer ({s} : Set _) := by
-    rw [← hs]; exact ggAutFixedSubgroup_mulAut_conj s
+    rw [← hs]; exact D4Inner.four_ggAutFixed_conj s
   let C : Subgroup ↥(LargeEvenOmega ⇑Φ) := J.map e.toMonoidHom
   have hJO : CFSG.Assembly.IsComponentOf J
       (Subgroup.centralizer ({s} : Set (LargeEvenProj (LargeEvenOmega ⇑Φ)))) := by
@@ -155,7 +155,7 @@ private theorem q2cOP_natural_component
     have hcentmap : (Subgroup.centralizer
         ({s} : Set (LargeEvenProj (LargeEvenOmega ⇑Φ)))).map e.toMonoidHom =
         Subgroup.centralizer ({e s} : Set ↥(LargeEvenOmega ⇑Φ)) :=
-      CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv e s
+      Walter.map_centralizer_singleton_mulEquiv e s
     rw [hcentmap] at hmap
     exact hmap
   have hesord : orderOf (e s) = p := by
@@ -212,7 +212,7 @@ theorem q2cOP_block_structure {p d m : ℕ} {lab : LargeEvenLabel}
   have hconj : Function.Injective
       (MulAut.conj : LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K l)) →*
         MulAut (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K l)))) :=
-    mulAut_conj_injective hZR
+    conj_injective_of_center_bot hZR
   obtain ⟨s, C, hs, hC, hneC⟩ := q2cOP_natural_component
     (Q := LargeEvenQPlus K l) (Φ := TableBOrth.qPlusForm K l)
     (TableBOrth.coe_qPlusForm l) hscal hconj hp hp2 hm A hA hAI u hu huo J hJ K' hK' hne

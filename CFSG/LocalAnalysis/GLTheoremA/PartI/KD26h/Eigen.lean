@@ -61,7 +61,7 @@ theorem exists_primaryMultiplicity_ge_two {F : Type} [Field F] {p : ℕ} (hp : p
         (by rw [LinearMap.charpoly_natDegree, Module.finrank_fin_fun]; exact hmp)
     exact hc2.trans hmin.symm
   have hcpM : M.charpoly = X ^ p - C c := by
-    rw [← Matrix.charpoly_toLin' M]
+    rw [← Matrix.charpoly_mulVecLin M]
     exact hcp
   have hdetc := Matrix.det_eq_sign_charpoly_coeff M
   rw [hcpM, Fintype.card_fin, hdet] at hdetc

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnD4a
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnRed
 public import CFSG.LocalAnalysis.StandardType.SpEightCoordinates
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -74,7 +76,7 @@ theorem u4InnInner_d4two {S : Type} [Group S] [Finite S]
       rw [hZ, Subgroup.mem_bot] at h2
       simpa using h2
     have hq' : HasU4Quot (Subgroup.centralizer ({e g} : Set ↥CFSG.AGLEmbedding.Om8)) := by
-      rw [← centralizer_map_equiv e g]
+      rw [← map_centralizer_singleton_eq e g]
       exact hq.map_equiv e
     refine pPrimeCore_centralizer_of_equiv e g ?_
     refine pPrimeCore_centralizer_om8 (by rw [← map_pow, hg3, map_one]) ?_ hq'

@@ -56,7 +56,7 @@ theorem sec5pk_comm_oddCoreIn_twoCoreIn (X : Subgroup G) :
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X)
   have hOn : ((oddCoreIn X).subgroupOf X).Normal := (oddCoreIn_normal X).2
   have hP : IsPGroup 2 (twoCoreIn X) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X
-  have hO : Odd (Nat.card (oddCoreIn X)) := odd_card_oddCoreIn X
+  have hO : Odd (Nat.card (oddCoreIn X)) := s888GT3_odd_card_oddCoreIn X
   exact (commute_of_normal_two_odd hPK hOK hPn hOn hP hO q hq u hu).symm
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Common.Each
 import CFSG.Certificates.Kernel.Common.ListSlices
 public import CFSG.Certificates.Kernel.Common.ForallTree
 meta import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -114,11 +115,11 @@ theorem c8g12_eq : c8g12 = w12T.pk thK := by
 
 theorem ok687008a : invL (commL (w12T.pk thK)) = true := by
   rw [← c8g12_eq, c8invL]
-  exact CFSG.KS.ListSlices.all_chunks _ 32 16 (List.finRange 512) (by simp) c8inA_all
+  exact CFSG.all_of_slices _ 32 16 (List.finRange 512) (by simp) c8inA_all
 
 theorem ok687008b : invL (commL (w1T.pk thK)) = true := by
   rw [← c8g1_eq, c8invL]
-  exact CFSG.KS.ListSlices.all_chunks _ 32 16 (List.finRange 512) (by simp) c8inB_all
+  exact CFSG.all_of_slices _ 32 16 (List.finRange 512) (by simp) c8inB_all
 
 theorem ok687008c : Nat.beq (commL ((wjT 5).pk thK)).length 8 = true := by
   rw [← Nat.eq_of_beq_eq_true c8lv5, c8commL, ← List.countP_eq_length_filter,

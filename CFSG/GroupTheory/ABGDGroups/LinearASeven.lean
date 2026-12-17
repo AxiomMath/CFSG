@@ -12,13 +12,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.A7SylowCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenInvolutionCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenPermTable
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public noncomputable section
 
 namespace CFSG.ABGDGroups
 
-open CFSG.GorensteinWalter (a7t a7u a7a a7v a7s a7S a7U a7V
-  aSeven_structure_fact_1_8_ii_centralizer factorization_two_2520
+open CFSG.GorensteinWalter (a7t a7u a7a a7v a7s a7S a7U a7V aSeven_structure_fact_1_8_ii_centralizer
   card_sup_eq_mul_of_disjoint_of_le_normalizer)
 
 theorem odd_card_of_le_normalizer_of_inf_eq_bot {G : Type*} [Group G] [Finite G] (S : Sylow 2 G)
@@ -37,22 +38,10 @@ section Concrete
 
 local notation "A₇" => alternatingGroup (Fin 7)
 
-theorem card_alternatingGroup_fin_seven : Nat.card A₇ = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem card_a7S : Nat.card a7S = 8 := by
-  have h : ∀ x : A₇, x ∈ a7S ↔ x ∈ ({1, a7v, a7v ^ 2, a7v ^ 3, a7s, a7s * a7v, a7s * a7v ^ 2,
-      a7s * a7v ^ 3} : Finset A₇) := fun x => by
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    exact Iff.rfl
-  rw [Nat.card_congr (Equiv.subtypeEquivRight h), Nat.card_eq_finsetCard]
-  decide +kernel
-
 theorem exists_sylow_coe_eq_a7S :
     ∃ P : Sylow 2 A₇, (P : Subgroup A₇) = a7S :=
   ⟨Sylow.ofCard a7S (by
-      rw [card_a7S, card_alternatingGroup_fin_seven, factorization_two_2520]; norm_num),
+      rw [GorensteinWalter.a7S_card, card_alt7, factorization_two_2520]; norm_num),
     Sylow.coe_ofCard _ _⟩
 
 theorem a7V_le_a7S : a7V ≤ a7S := by

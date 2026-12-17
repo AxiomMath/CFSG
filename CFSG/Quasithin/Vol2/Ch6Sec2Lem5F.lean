@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5E
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -21,10 +22,10 @@ theorem isCentralType_conjSubgroup {F : Subgroup G} {g : G} (hg : g ∈ ch6MV M 
   rw [conjSubgroup_one] at hFV hP
   have hVg : conjSubgroup V g = V := conjSubgroup_eq_iff_mem_normalizer.mpr hg.2
   have hLg : conjSubgroup L g = L := conjSubgroup_eq_iff_mem_normalizer.mpr (h.normal hg.1)
-  refine ⟨?_, by rw [card_conjSubgroup, hF4], conjSubgroup P g, ?_, ?_⟩
+  refine ⟨?_, by rw [S153E.card_conjSubgroup153, hF4], conjSubgroup P g, ?_, ?_⟩
   · rw [conjSubgroup_one, ← hVg]; exact conjSubgroup_mono_left g hFV
   · rw [conjSubgroup_one, ← hLg]
-    exact isSylowIn_conjSubgroup_ch625 hP g
+    exact LocalAnalysis.WeakClosure81.nine3_isSylowIn_conj hP g
   · intro p hp
     rw [mem_conjSubgroup_iff] at hp
     refine Subgroup.mem_centralizer_iff.mpr fun f hf => ?_
@@ -39,7 +40,7 @@ theorem isFieldType_conjSubgroup {F : Subgroup G} {g : G} (hg : g ∈ ch6MV M V)
   obtain ⟨hFV, hF4, t, htM, ht, htF⟩ := hF
   rw [conjSubgroup_one] at hFV htM ht
   have hVg : conjSubgroup V g = V := conjSubgroup_eq_iff_mem_normalizer.mpr hg.2
-  refine ⟨?_, by rw [card_conjSubgroup, hF4], g⁻¹ * t * g, ?_, ?_, ?_⟩
+  refine ⟨?_, by rw [S153E.card_conjSubgroup153, hF4], g⁻¹ * t * g, ?_, ?_, ?_⟩
   · rw [conjSubgroup_one, ← hVg]; exact conjSubgroup_mono_left g hFV
   · rw [conjSubgroup_one]
     have := (ch6MV M V).mul_mem ((ch6MV M V).mul_mem ((ch6MV M V).inv_mem hg) htM) hg
@@ -92,7 +93,7 @@ theorem eq_mul_sq_of_ne_ch625 {d δ δ' : h.data.K} (hd : d ≠ 0) (hδ : δ ≠
       rw [mul_pow]
       linear_combination -this
     have e2 : d * δ = 1 := by
-      have := sq_sq_ch625 hK (d * δ)
+      have := sq_sq_eq hK (d * δ)
       rw [e1, one_pow] at this
       exact this.symm
     exact eq_inv_of_mul_eq_one_right e2
@@ -140,7 +141,7 @@ theorem exists_type3 (h331 : Stmt3_3_1) (h615 : Stmt6_1_5)
   obtain ⟨t₀, ht₀T, ht₀⟩ := h.exists_not_lin_T h331 h615
   have ht₀M : t₀ ∈ ch6MV M V := h.T_le_MV_ch625 ht₀T
   set d := h.det625 ⟨t₀, ht₀M.2⟩ with hd
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one_ch625 hK
+  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one_of_card_four hK
   obtain ⟨c, hc0, hcd⟩ : ∃ c : h.data.K, c ≠ 0 ∧ c ≠ d⁻¹ := by
     by_cases h1 : (1 : h.data.K) = d⁻¹
     · exact ⟨ω, hω0, fun h2 => hω1 (h2.trans h1.symm)⟩

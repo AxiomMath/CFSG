@@ -6,6 +6,7 @@ import CFSG.Quasithin.MS93.S4A432S
 import CFSG.Quasithin.MS93.S45Vtx
 public import CFSG.Quasithin.MS93.S46Gen
 public import CFSG.Quasithin.MS93.S4A431F
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -46,8 +47,8 @@ private theorem map_conj_eq {α μ : Vtx (puAmalgam h.le)} {k : (puAmalgam h.le)
         (MulAut.conj k).toMonoidHom =
       ⁅ZM (puAmalgam h.le) (k • μ), Qv (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α := by
   rw [Subgroup.map_sup, Subgroup.map_commutator, ← zm_smul,
-    MS93.map_conj_eq_of_mem_normalizer (stab_le_normalizer_qv _ α hk),
-    MS93.map_conj_eq_of_mem_normalizer (stab_le_normalizer_zm _ α hk)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_qv _ α hk),
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_zm _ α hk)]
 
 theorem ltil_le_normalizer (hfull : IsSL3Full M T L) {α α' μ : Vtx (puAmalgam h.le)}
     (hc : IsCritical (puAmalgam h.le) α α')
@@ -66,7 +67,7 @@ theorem ltil_le_normalizer (hfull : IsSL3Full M T L) {α α' μ : Vtx (puAmalgam
     refine iSup₂_le fun g hg => ?_
     rintro _ ⟨z, hz, rfl⟩
     have h1 := hN g⁻¹ (inv_mem hg) hz
-    rw [← map_conj_eq h (inv_mem hg), ← Subgroup.map_equiv_normalizer_eq, mem_map_conj,
+    rw [← map_conj_eq h (inv_mem hg), ← Subgroup.map_equiv_normalizer_eq, mem_map_conj_iff',
       inv_inv] at h1
     exact h1
   exact (S46.ltil_le_of_normal h hfull hc.1 (adj_geo_one_of_isCritical _ hb0 hc)
@@ -109,7 +110,7 @@ theorem relIndex_le {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(StatedS
     rw [commutatorElement_def]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha' hc')
       (Subgroup.inv_mem _ ha')) (Subgroup.inv_mem _ hc')
-  have := finite_stab h hμ
+  have := S310.finite_stab_of_isMVtx h hμ
   have : Finite ↥(Usup (puAmalgam h.le) μ β) :=
     Finite.of_injective _ (Subgroup.inclusion_injective hUs)
   have : Finite ↥⁅ZM (puAmalgam h.le) μ, Qv (puAmalgam h.le) α⁆ :=
@@ -132,7 +133,7 @@ theorem commutator_mem_zm {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(S
     (hv : v ∈ X) : ⁅l, v⁆ ∈ ZM (puAmalgam h.le) α := by
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, hφ⟩
   obtain ⟨n, hn⟩ := hφ.1
-  have : CharP F 2 := FFC.charP_two_of_card_pow (by rw [Nat.card_eq_fintype_card, hn])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [Nat.card_eq_fintype_card, hn])
   have hn1 : 1 ≤ n := by
     rcases Nat.eq_zero_or_pos n with h0 | h0
     · rw [h0, pow_zero] at hn
@@ -140,7 +141,7 @@ theorem commutator_mem_zm {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(S
     · exact h0
   obtain ⟨ψ, hψs, hψ⟩ := exists_natural_Uloc h hφ hα
   have hLs : Ltil h.le L α ≤ stab _ α := ltil_le_stab h α
-  have := finite_stab h hα
+  have := S310.finite_stab_of_isMVtx h hα
   have : Finite ↥(Ltil h.le L α) := Finite.of_injective _ (Subgroup.inclusion_injective hLs)
   have hXs : X ≤ stab _ α := hXV.trans ((vv_le_qv h (by omega) hα).trans (qv_le_stab _ α))
   have : Finite ↥X := Finite.of_injective _ (Subgroup.inclusion_injective hXs)
@@ -184,12 +185,12 @@ theorem s441C2Wlog_holds : S441C2Wlog := by
   have hd : (puAmalgam h.le).treeGraph.dist α α' = critDist (puAmalgam h.le) := hc.2.1
   obtain ⟨g, hgμ, hgα⟩ := hconj
   have hdμ : (puAmalgam h.le).treeGraph.dist α μ = 2 := by
-    have h1 := MS93.dist_smul (puAmalgam h.le) g μ α
+    have h1 := PU.dist_smul (puAmalgam h.le) g μ α
     rw [hgμ, hgα] at h1
     rw [tdist_comm, ← h1, dist_geo _ (by omega)]
   have hμ : IsMVtx _ μ := by
     have : μ = g⁻¹ • α := by rw [← hgμ, inv_smul_smul]
-    rw [this, isMVtx_smul]
+    rw [this, PU.isMVtx_smul]
     exact hα
   have hXV : ⁅ZM (puAmalgam h.le) μ, Qv (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α ≤
       Vv (puAmalgam h.le) α :=

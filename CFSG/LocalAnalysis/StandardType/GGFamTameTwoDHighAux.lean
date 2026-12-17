@@ -53,11 +53,6 @@ theorem famTwoDHigh_compRank_eq_finrank_span {τ : Tag} (Ψ : Set (Fin τ.rank �
   rw [hcomp, hM]
   exact heq
 
-theorem famTwoDHigh_finite_of_isRootComponent
-    {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ) : Ψ.Finite :=
-  (CFSG.Blueprint.Chevalley.finite_setOf_isRoot (τ := τ)).subset
-    (fun α hα => hΨ.isRoot α hα)
-
 theorem famTwoDHigh_rationalRootsM_eq_of_image_eq {τ : Tag} {M : Type*} [CommGroup M]
     {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
     {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (i : KernelComponent χ)
@@ -93,12 +88,12 @@ theorem famTwoDHigh_image_componentRoots_eq_of_rank_gt_half
   exfalso
   have hΨ : IsRootComponent Ψ := isRootComponent_componentRoots i
   have hJ : IsRootComponent (componentRoots χ j) := isRootComponent_componentRoots j
-  have hfin : Ψ.Finite := famTwoDHigh_finite_of_isRootComponent hΨ
-  have hfinJ : (componentRoots χ j).Finite := famTwoDHigh_finite_of_isRootComponent hJ
+  have hfin : Ψ.Finite := LocalAnalysis.GLTheoremA.I167.exc_component_finite hΨ
+  have hfinJ : (componentRoots χ j).Finite := LocalAnalysis.GLTheoremA.I167.exc_component_finite hJ
   have horth : ∀ u ∈ Submodule.span ℤ Ψ, ∀ v ∈ Submodule.span ℤ (componentRoots χ j),
       iform u v = 0 := fun u hu v hv =>
     iform_eq_zero_of_mem_span
-      (fun x hx y hy => iform_eq_zero_of_mem_componentRoots' hij hx hy) hu hv
+      (fun x hx y hy => LieType.Chevalley.iform_eq_zero_of_ne_class hij hx hy) hu hv
   have hrank := finrank_add_finrank_le_of_orth horth
   have hbΨ : Module.finrank ℤ (Submodule.span ℤ Ψ) = compRank Ψ :=
     famTwoDHigh_compRank_eq_finrank_span Ψ hfin
@@ -161,7 +156,7 @@ theorem famTwoDHigh_exists_isGraphTwist
     rw [← hst] at hγ
     obtain ⟨δ, hδ, rfl⟩ := hγ
     rwa [Equiv.symm_apply_apply]
-  have hfin : Ψ.Finite := famTwoDHigh_finite_of_isRootComponent hΨ
+  have hfin : Ψ.Finite := LocalAnalysis.GLTheoremA.I167.exc_component_finite hΨ
   have hf : IsIsometry Ψ S.ρ.symm := by
     refine ⟨⟨hρsΨ, S.ρ.symm.injective.injOn, fun γ hγ => ⟨S.ρ γ, hρΨ γ hγ,
       S.ρ.symm_apply_apply γ⟩⟩, fun γ _ δ _ => ?_, fun γ _ => ?_⟩
@@ -196,7 +191,7 @@ theorem famTwoDHigh_exists_isGraphTwist
     rw [S.rhoTwist_apply] at h1
     calc S.ρ γ = u • (u⁻¹ • S.ρ γ) := by rw [smul_inv_smul]
       _ = u • γ := by rw [h1]
-  have hτ := simplyLaced_of_five_le_rank (le_trans h5 (compRank_le Ψ))
+  have hτ := simplyLaced_of_five_le_rank (le_trans h5 (HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ))
   have hsl : ∀ β ∈ Ψ, iform β β = 2 := fun β hβ => by
     rw [← dotProduct_mulVec_eq_iform]
     exact rootForm_self hτ (hΨ.isRoot β hβ)
@@ -224,10 +219,10 @@ theorem famTwoDHigh_isQuasisimple_rationalComponentM
   set Ψ := componentRoots χ i with hΨdef
   have hΨ : IsRootComponent Ψ := isRootComponent_componentRoots i
   have hSC : ∀ T : Set (Fin τ.rank → ℤ), torusGroup τ L ⊔ rootSpan τ L T ≤ adjointGroup τ L :=
-    fun T => sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    fun T => sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hiso := S.iform_rhoTwist v
   have hinj := injective_of_iform _ hiso
-  have hfin : Ψ.Finite := famTwoDHigh_finite_of_isRootComponent hΨ
+  have hfin : Ψ.Finite := LocalAnalysis.GLTheoremA.I167.exc_component_finite hΨ
   have hf : IsIsometry Ψ (S.rhoTwist v) :=
     ⟨(hfin.injOn_iff_bijOn_of_mapsTo hmaps).1 hinj.injOn, fun γ _ δ' _ => hiso γ δ',
       fun γ _ => map_neg _ γ⟩
@@ -247,7 +242,7 @@ theorem famTwoDHigh_isQuasisimple_rationalComponentM
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ L ⟨y, hyM⟩ = v := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ componentRoots χ i,
       (rootSubgroup τ L γ).map (frobTwistGL τ L r e (y * Q)) =
@@ -259,7 +254,7 @@ theorem famTwoDHigh_isQuasisimple_rationalComponentM
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      CFSG.RankThree.Lattice.GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots (componentRoots χ i), ∀ A : SL2 L,
@@ -310,7 +305,7 @@ theorem famTwoDHigh_isQuasisimple_rationalComponentM
     rw [hΨdef]
     exact famTwoDHigh_rationalRootsM_eq_of_image_eq i hst
   have hspan : (rootSpan τ L Ψ).map φ = rootSpan τ L Ψ :=
-    CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (inv_mem hzN)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem hzN)
   have hRmap : (rationalComponentM S.ρ S.Γ χ i).map φ =
       ⁅rootSpan τ L Ψ ⊓ ⁅M', M'⁆, rootSpan τ L Ψ ⊓ ⁅M', M'⁆⁆ := by
     rw [rationalComponentM, rationalSpanM, hRR, Subgroup.map_commutator,
@@ -333,6 +328,6 @@ theorem famTwoDHigh_isQuasisimple_rationalComponentM
   have e' : rationalComponentM S.ρ S.Γ χ i ≃* C :=
     ((rationalComponentM S.ρ S.Γ χ i).equivMapOfInjective φ hφinj).trans
       (MulEquiv.subgroupCongr hRC)
-  exact isQuasisimple_of_mulEquiv' e'.symm hCqs
+  exact LocalCores.isQuasisimple_of_mulEquiv e'.symm hCqs
 
 end CFSG.StandardType.TableCRes

@@ -93,7 +93,7 @@ theorem rowOfH2_of_good425 {X : Type} [Group X] (hcube : CubeInner X)
         Good425 (Subgroup.centralizer ({s} : Set S))) :
     RowOfH2 X := by
   intro S _ _ hs hna ⟨eX⟩
-  exact rowH2_of_good425 (RonanK429H.center_eq_bot_of_simple_nonab hna) (cubeInner_of_mulEquiv eX hcube)
+  exact rowH2_of_good425 (center_eq_bot_of_nonabelian hna) (cubeInner_of_mulEquiv eX hcube)
     (h S hs hna ⟨eX⟩)
 
 end Inner

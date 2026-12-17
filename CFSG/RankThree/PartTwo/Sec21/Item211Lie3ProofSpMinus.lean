@@ -9,7 +9,6 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofU42Char
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.GroupTheory.BaerSuzuki
 public import CFSG.GroupTheory.HallHigmanPiCore
@@ -56,6 +55,11 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Diag
 import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.ClassicalGroups.Symplectic.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -142,12 +146,8 @@ theorem sq_eq_or_of_mk {g : StatedSp 2 K} (h : (g : StatedProj (StatedSp 2 K)) ^
   · right
     simpa using h2
 
-theorem neg_one_mem_statedSp : (-1 : GL V₄ K) ∈ StatedSp 2 K := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.mem_statedSp_iff]
-  simp
-
 @[expose] noncomputable def negSp (g : StatedSp 2 K) : StatedSp 2 K :=
-  ⟨-1 * g, mul_mem neg_one_mem_statedSp g.2⟩
+  ⟨-1 * g, mul_mem ComponentClassification.Sol76.Sig.GSYard02.neg_one_mem_statedSp2 g.2⟩
 
 theorem coe_negSp (g : StatedSp 2 K) : ((negSp g : StatedSp 2 K) : GL V₄ K) = -g := by
   simp [negSp]
@@ -168,22 +168,6 @@ theorem exists_lift_pow_three {x : StatedProj (StatedSp 2 K)} (hx : x ^ 3 = 1) :
     rw [coe_negSp]
     have h3 : (g : GL V₄ K) ^ 3 = -1 := by simpa using h2
     rw [Odd.neg_pow (by decide), h3, neg_neg]
-
-theorem center_statedProj_statedSp_eq_bot [Finite K] (hK4 : 4 ≤ Nat.card K) :
-    Subgroup.center (StatedProj (StatedSp 2 K)) = ⊥ := by
-  have : IsSimpleGroup (StatedProj (StatedSp 2 K)) :=
-    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp K 2 (by norm_num)
-      (Or.inl (Or.inr hK4))
-  have : Group.IsPerfect (StatedProj (StatedSp 2 K)) :=
-    CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp_quotient 2 K
-      (Or.inl (CFSG.LinearGroups.exists_finset_card_eq_four hK4)) _
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (StatedProj (StatedSp 2 K)))
-    with h1 | h1
-  · exact h1
-  · exfalso
-    have h2 := (commutator_eq_bot_iff_center_eq_top (StatedProj (StatedSp 2 K))).2 h1
-    rw [Group.IsPerfect.commutator_eq_top] at h2
-    exact top_ne_bot h2
 
 end Model
 
@@ -356,51 +340,12 @@ theorem conj_commutator_eq_or_eq_inv (h2 : (2 : K) ≠ 0) {a c : K} (hac : a ^ 2
 
 end Quat
 
-theorem eq_one_of_pow_three_of_mem {M : Type*} [Group M] {Q : Subgroup M} (hQ : IsPGroup 2 Q)
-    {x : M} (hx : x ∈ Q) (hx3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h3 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  have hcop : Nat.Coprime (orderOf x) 3 :=
-    Nat.Coprime.coprime_dvd_left h1 (Nat.Coprime.pow_left k (by norm_num))
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop h3)
-
-theorem mem_four_of_card {M : Type*} [Group M] {T : Subgroup M} (hT4 : Nat.card T = 4)
-    {u v : M} (hu : u ∈ T) (hv : v ∈ T) (hu1 : u ≠ 1) (hv1 : v ≠ 1) (huv : u ≠ v)
-    (huv1 : u * v ≠ 1) (huvu : u * v ≠ u) (huvv : u * v ≠ v) {w : M} (hw : w ∈ T) :
-    w = 1 ∨ w = u ∨ w = v ∨ w = u * v := by
-  by_contra hne
-  push Not at hne
-  obtain ⟨hw1, hwu, hwv, hwuv⟩ := hne
-  have : Finite T := Nat.finite_of_card_ne_zero (by rw [hT4]; norm_num)
-  let f : Fin 5 → T := ![⟨1, T.one_mem⟩, ⟨u, hu⟩, ⟨v, hv⟩, ⟨u * v, T.mul_mem hu hv⟩, ⟨w, hw⟩]
-  have hf : Function.Injective f := by
-    intro i j hij
-    have hij' := congrArg Subtype.val hij
-    fin_cases i <;> fin_cases j <;> simp only [f] at hij' <;>
-      first
-        | rfl
-        | exact absurd hij' (Ne.symm hu1) | exact absurd hij' hu1
-        | exact absurd hij' (Ne.symm hv1) | exact absurd hij' hv1
-        | exact absurd hij' (Ne.symm huv) | exact absurd hij' huv
-        | exact absurd hij' (Ne.symm huv1) | exact absurd hij' huv1
-        | exact absurd hij' (Ne.symm huvu) | exact absurd hij' huvu
-        | exact absurd hij' (Ne.symm huvv) | exact absurd hij' huvv
-        | exact absurd hij' (Ne.symm hw1) | exact absurd hij' hw1
-        | exact absurd hij' (Ne.symm hwu) | exact absurd hij' hwu
-        | exact absurd hij' (Ne.symm hwv) | exact absurd hij' hwv
-        | exact absurd hij' (Ne.symm hwuv) | exact absurd hij' hwuv
-  have h5 := Nat.card_le_card_of_injective f hf
-  rw [Nat.card_eq_fintype_card, Fintype.card_fin, hT4] at h5
-  omega
-
 theorem excMinusFor_statedSp {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0)
     (hK4 : 4 ≤ Nat.card K) {a c : K} (hac : a ^ 2 + c ^ 2 = -1) :
     ExcMinusFor (StatedProj (StatedSp 2 K)) := by
   classical
   have hZ := center_statedProj_statedSp_eq_bot hK4
-  have hinj := Item211Lie2Proof.conj_injective' hZ
+  have hinj := conj_injective_of_center_bot hZ
   intro D T hDi hTi hDe hD9 hTe hT4 hDT hTD u hu hu1
   set Inn := (MulAut.conj : StatedProj (StatedSp 2 K) →* MulAut (StatedProj (StatedSp 2 K))).range
     with hInn
@@ -437,7 +382,7 @@ theorem excMinusFor_statedSp {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0
         _ = u := by rw [h, mul_one]
     have hutu : u * t ≠ u := fun h => ht1 (by simpa using h)
     have hutt : u * t ≠ t := fun h => hu1 (by simpa using h)
-    have hmem := mem_four_of_card hT4 hu ht hu1 ht1 (Ne.symm htu) hut1 hutu hutt
+    have hmem := eq_of_mem_card_four hT4 hu ht hu1 ht1 (Ne.symm htu) hut1 hutu hutt
       (hconjT e he t ht)
     have het1 : e * t * e⁻¹ ≠ 1 := fun h => ht1 (by
       have : t = e⁻¹ * (e * t * e⁻¹) * e := by group
@@ -475,7 +420,7 @@ theorem excMinusFor_statedSp {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0
   have huvu : u * v ≠ u := fun h => hv1 (by simpa using h)
   have huvv : u * v ≠ v := fun h => hu1 (by simpa using h)
   have hdv : d * v * d⁻¹ = u * v := by
-    rcases mem_four_of_card hT4 hu hvT hu1 hv1 huv huv1 huvu huvv (hconjT d hdD v hvT) with
+    rcases eq_of_mem_card_four hT4 hu hvT hu1 hv1 huv huv1 huvu huvv (hconjT d hdD v hvT) with
       h | h | h | h
     · exfalso
       apply hv1
@@ -527,7 +472,7 @@ theorem excMinusFor_statedSp {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0
       1, by rw [pow_one, hb3]⟩, hbT⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp hbT _ hu).symm
-  have hbN := CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H hbH
+  have hbN := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H hbH
   have hcQ : q * b * q⁻¹ * b⁻¹ ∈ Q := by
     have h1 : b * q⁻¹ * b⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp hbN _).mp (Q.inv_mem hq)
     have e : q * b * q⁻¹ * b⁻¹ = q * (b * q⁻¹ * b⁻¹) := by group
@@ -566,7 +511,7 @@ theorem excMinusFor_statedSp {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0
         have h4 : q₀ * b₀ ^ 3 * q₀⁻¹ = (c₀ * b₀) ^ 3 := by rw [← hqb, conj_pow]
         rw [hb₀3, mul_one, mul_inv_cancel, (Commute.mul_pow hcb 3), hb₀3, mul_one] at h4
         exact h4.symm
-      have := eq_one_of_pow_three_of_mem hQ2 hcQ (by rw [← map_pow, h3, map_one])
+      have := S4Free.eq_one_of_pow_three hQ2 hcQ (by rw [← map_pow, h3, map_one])
       exact hinj (by rw [this, map_one])
     ·
       have hbc : b₀ * c₀ * b₀⁻¹ = c₀ * b₀ := by
@@ -587,7 +532,7 @@ theorem excMinusFor_statedSp {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0
           exact h1
         have h5 := Q.mul_mem (Q.inv_mem hcQ) h3
         rwa [inv_mul_cancel_left] at h5
-      have hb1 := eq_one_of_pow_three_of_mem hQ2 hbQ (by rw [← map_pow, hb₀3, map_one])
+      have hb1 := S4Free.eq_one_of_pow_three hQ2 hbQ (by rw [← map_pow, hb₀3, map_one])
       have hb₀1 : b₀ = 1 := hinj (by rw [hb1, map_one])
       rw [hc₀, hb₀1]
       group

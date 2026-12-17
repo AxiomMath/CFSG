@@ -5,6 +5,13 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic24
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Lem510
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen5
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -17,44 +24,21 @@ open scoped commutatorElement Pointwise
 
 namespace Basic
 
-theorem eq_or_inv_of_cyc {G : Type*} [Group G] [Finite G] {V : Subgroup G} (hV : IsCyclic ↥V) {w w' : G}
-    (hw : w ∈ V) (hw' : w' ∈ V) (h4 : orderOf w = 4) (h4' : orderOf w' = 4) :
-    w' = w ∨ w' = w⁻¹ := by
-  have hcard : Nat.card ↥(Subgroup.zpowers w) = 4 := by rw [Nat.card_zpowers, h4]
-  have hmem : w' ∈ Subgroup.zpowers w := by
-    refine mem_of_pow_four_eq_one hV (Subgroup.zpowers_le.2 hw)
-      (IsPGroup.of_card (n := 2) (by rw [hcard]; norm_num)) (by rw [hcard]) hw' ?_
-    rw [← h4']; exact pow_orderOf_eq_one w'
-  exact eq_or_inv_of_mem_zpowers_of_orderOf_four h4 h4' hmem
-
-theorem isElemAbelian2_of_sq_one {G : Type*} [Group G] {E : Subgroup G} (hE : ∀ a ∈ E, a * a = 1) :
-    IsElementaryAbelian 2 ↥E :=
-  { is_comm := ⟨fun a b => Subtype.ext (by
-      have hab := hE (a * b) (mul_mem a.2 b.2)
-      have haa := hE a a.2
-      have hbb := hE b b.2
-      calc (a : G) * b = a * (a * b * (a * b)) * b := by rw [hab]; group
-        _ = (a * a) * b * a * (b * b) := by group
-        _ = b * a := by rw [haa, hbb]; group)⟩
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x => by
-      apply Subtype.ext
-      simpa [pow_two] using hE x x.2 }
-
 theorem four_of_comm_invol {G : Type*} [Group G] [Finite G] {z u : G} (hz2 : z * z = 1)
     (hu2 : u * u = 1) (hz1 : z ≠ 1) (hu1 : u ≠ 1) (huz : u ≠ z) (hc : z * u = u * z) :
     Nat.card ↥(Subgroup.zpowers z ⊔ Subgroup.zpowers u) = 4 ∧
       (∀ y ∈ Subgroup.zpowers z ⊔ Subgroup.zpowers u, y = 1 ∨ y = z ∨ y = u ∨ y = u * z) := by
   have hcomm : ∀ a ∈ Subgroup.zpowers z, ∀ b ∈ Subgroup.zpowers u, a * b = b * a := by
     intro a ha b hb
-    rcases (mem_zpowers_of_sq' hz2).1 ha with h1 | h1 <;>
-      rcases (mem_zpowers_of_sq' hu2).1 hb with h2 | h2
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 ha with h1 | h1 <;>
+      rcases (mem_zpowers_iff_of_mul_self hu2).1 hb with h2 | h2
     · rw [h1, h2]
     · rw [h1, h2]; simp
     · rw [h1, h2]; simp
     · rw [h1, h2]; exact hc
   have hnorm : Subgroup.zpowers u ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    le_normalizer_of_commute' hcomm
-  have hcardmul := card_sup_mul_card_inf' hnorm
+    le_normalizer_of_elementwise_commute hcomm
+  have hcardmul := M.card_sup_mul_card_inf hnorm
   have hcz : Nat.card ↥(Subgroup.zpowers z) = 2 := by
     rw [Nat.card_zpowers]; exact orderOf_eq_prime (by simpa [pow_two] using hz2) hz1
   have hcu : Nat.card ↥(Subgroup.zpowers u) = 2 := by
@@ -62,17 +46,17 @@ theorem four_of_comm_invol {G : Type*} [Group G] [Finite G] {z u : G} (hz2 : z *
   have hinf : Subgroup.zpowers z ⊓ Subgroup.zpowers u = ⊥ := by
     rw [eq_bot_iff]
     intro a ha
-    rcases (mem_zpowers_of_sq' hz2).1 ha.1 with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 ha.1 with h1 | h1
     · rw [h1]; exact one_mem _
-    · rcases (mem_zpowers_of_sq' hu2).1 ha.2 with h2 | h2
+    · rcases (mem_zpowers_iff_of_mul_self hu2).1 ha.2 with h2 | h2
       · rw [h2]; exact one_mem _
       · exact absurd (h2.symm.trans h1) huz
   rw [hinf, Subgroup.card_bot, hcz, hcu] at hcardmul
   refine ⟨by omega, ?_⟩
   intro y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute' hcomm hy
-  rcases (mem_zpowers_of_sq' hz2).1 ha with h1 | h1 <;>
-    rcases (mem_zpowers_of_sq' hu2).1 hb with h2 | h2
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
+  rcases (mem_zpowers_iff_of_mul_self hz2).1 ha with h1 | h1 <;>
+    rcases (mem_zpowers_iff_of_mul_self hu2).1 hb with h2 | h2
   · left; rw [h1, h2, one_mul]
   · right; right; left; rw [h1, h2, one_mul]
   · right; left; rw [h1, h2, mul_one]
@@ -234,14 +218,14 @@ theorem swap_P₁ (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) {t x : G}
     (hn : t ∉ S1 S K₁) (hx : x ∈ Pof S K₁) : t * x * t⁻¹ ∈ Pof S K₂ := by
   obtain ⟨-, hK⟩ := hf.swap_of_not_mem hII ht hn
   have h1 : x ∈ conjugate K₂ t := by rw [hK]; exact hx.2
-  have h2 : t * x * t⁻¹ ∈ K₂ := mem_conjugate_iff.1 h1
+  have h2 : t * x * t⁻¹ ∈ K₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 h1
   exact Subgroup.mem_inf.2 ⟨mul_mem (mul_mem ht hx.1) (inv_mem ht), h2⟩
 
 theorem swap_P₂ (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) {t x : G} (ht : t ∈ S)
     (hn : t ∉ S1 S K₁) (hx : x ∈ Pof S K₂) : t * x * t⁻¹ ∈ Pof S K₁ := by
   obtain ⟨hK, -⟩ := hf.swap_of_not_mem hII ht hn
   have h1 : x ∈ conjugate K₁ t := by rw [hK]; exact hx.2
-  have h2 : t * x * t⁻¹ ∈ K₁ := mem_conjugate_iff.1 h1
+  have h2 : t * x * t⁻¹ ∈ K₁ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 h1
   exact Subgroup.mem_inf.2 ⟨mul_mem (mul_mem ht hx.1) (inv_mem ht), h2⟩
 
 theorem swap_Q₂ (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) {t x : G} (ht : t ∈ S)
@@ -274,7 +258,7 @@ theorem S1_norm_S (hf : Fused8 G z S K₁ K₂) (hS : ¬ ∀ t ∈ S, t ∈ S1 S
     ∀ s ∈ S, ∀ x ∈ S1 S K₁, s * x * s⁻¹ ∈ S1 S K₁ := by
   have h2 : (S1 S K₁).relIndex S = 2 := by
     have h1 := hf.p66.2.1.1
-    have h0 := Basic.relIndex_ne_zero' (S1 S K₁) S
+    have h0 := relIndex_ne_zero_of_finite' (S1 S K₁) S
     have h1' : (S1 S K₁).relIndex S ≠ 1 := by
       intro h
       rw [Subgroup.relIndex_eq_one] at h
@@ -291,7 +275,7 @@ theorem S1_norm_S (hf : Fused8 G z S K₁ K₂) (hS : ¬ ∀ t ∈ S, t ∈ S1 S
 theorem S1_relIndex_two (hf : Fused8 G z S K₁ K₂) (hS : ¬ ∀ t ∈ S, t ∈ S1 S K₁) :
     (S1 S K₁).relIndex S = 2 := by
   have h1 := hf.p66.2.1.1
-  have h0 := Basic.relIndex_ne_zero' (S1 S K₁) S
+  have h0 := relIndex_ne_zero_of_finite' (S1 S K₁) S
   have h1' : (S1 S K₁).relIndex S ≠ 1 := by
     intro h
     rw [Subgroup.relIndex_eq_one] at h
@@ -328,7 +312,7 @@ theorem exists_W (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) :
     set W₂ : Subgroup G := conjugate W₁ t⁻¹ with hW₂def
     have hmem₂ : ∀ x, x ∈ W₂ ↔ t⁻¹ * x * t ∈ W₁ := by
       intro x
-      rw [hW₂def, mem_conjugate_iff]
+      rw [hW₂def, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simp
     have hW₂Q : W₂ ≤ Qof S K₂ := by
       intro x hx
@@ -377,7 +361,7 @@ theorem exists_W (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) :
     · intro w hw
       rw [hmem₂]
       have h1 : t⁻¹ * s ∈ S1 S K₁ := by
-        have := Basic.mul_inv_mem_of_relIndex_two hi htiS hsiS hti hsi
+        have := mul_inv_mem_of_relIndex_eq_two hi htiS hsiS hti hsi
         simpa using this
       have := hW₁T _ h1 _ hw
       have e : (t⁻¹ * s) * w * (t⁻¹ * s)⁻¹ = t⁻¹ * (s * w * s⁻¹) * t := by group
@@ -385,7 +369,7 @@ theorem exists_W (hII : II4_4_4_center) (hf : Fused8 G z S K₁ K₂) :
     · intro w hw
       have hw' := (hmem₂ w).1 hw
       have h1 : s * t ∈ S1 S K₁ := by
-        have := Basic.mul_inv_mem_of_relIndex_two hi hsS htiS hsn hti
+        have := mul_inv_mem_of_relIndex_eq_two hi hsS htiS hsn hti
         simpa using this
       have := hW₁T _ h1 _ hw'
       have e : (s * t) * (t⁻¹ * w * t) * (s * t)⁻¹ = s * w * s⁻¹ := by group
@@ -397,11 +381,11 @@ theorem exists_w (hII : II4_4_4_center) (hq : II4_4_quat) (hf : Fused8 G z S K�
     (hc₂ : 2 * Nat.card ↥W₂ = Nat.card ↥(Qof S K₂)) :
     (∃ w₁ ∈ W₁ ⊓ Pof S K₂, orderOf w₁ = 4) ∧ ∃ w₂ ∈ W₂ ⊓ Pof S K₁, orderOf w₂ = 4 := by
   have hrel₁ : W₁.relIndex (Qof S K₁) = 2 := by
-    have h1 := Basic.card_mul_relIndex_of_le hW₁.1
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hW₁.1
     have hpos : 0 < Nat.card ↥W₁ := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_left hpos (by omega)
   have hrel₂ : W₂.relIndex (Qof S K₂) = 2 := by
-    have h1 := Basic.card_mul_relIndex_of_le hW₂.1
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hW₂.1
     have hpos : 0 < Nat.card ↥W₂ := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_left hpos (by omega)
   have hP₁ := hf.gq_P hII hq (Or.inl rfl)
@@ -410,9 +394,9 @@ theorem exists_w (hII : II4_4_4_center) (hq : II4_4_quat) (hf : Fused8 G z S K�
   have h2₁ := Basic.two_mul_card_inf (hf.P₁_le_Q₂ hII) hW₂.2.1 hrel₂ hP₁.not_isCyclic
   have h8₂ := hP₂.eight_le_card
   have h8₁ := hP₁.eight_le_card
-  refine ⟨Basic.exists_order_four (Basic.isCyclic_of_le inf_le_left hW₁.2.1)
+  refine ⟨Basic.exists_order_four (isCyclic_of_le_of_isCyclic inf_le_left hW₁.2.1)
     ((hf.S_pgroup hII).to_le (inf_le_right.trans inf_le_left)) (by omega),
-    Basic.exists_order_four (Basic.isCyclic_of_le inf_le_left hW₂.2.1)
+    Basic.exists_order_four (isCyclic_of_le_of_isCyclic inf_le_left hW₂.2.1)
     ((hf.S_pgroup hII).to_le (inf_le_right.trans inf_le_left)) (by omega)⟩
 
 omit [Finite G] in

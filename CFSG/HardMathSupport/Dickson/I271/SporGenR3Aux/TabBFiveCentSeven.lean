@@ -3,7 +3,13 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveA
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveEmb
-public import Certificates.Certificate17599
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.BabyMonster.SevenElem
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -37,7 +43,7 @@ theorem not_dvd_pow_of_cover {Y R : Type*} [Group Y] [Finite Y] [Group R] {Z Y' 
   have hTC : T ≤ centralizer ({y} : Set Y) := Subgroup.map_subtype_le K
   have hodd : ∀ t ∈ T, Odd (orderOf t) := fun t ht =>
     Odd.of_dvd_nat ((hq.odd_of_ne_two hq2).pow) (hT ▸ Subgroup.orderOf_dvd_natCard T ht)
-  have hyY' : y ∈ Y' := mem_of_index_two_of_odd hY' (by rw [hy]; exact hp.odd_of_ne_two hp2)
+  have hyY' : y ∈ Y' := mem_of_odd_of_index_two hY' (by rw [hy]; exact hp.odd_of_ne_two hp2)
   let f : Y' →* R := φ.toMonoidHom.comp (QuotientGroup.mk' (Z.subgroupOf Y'))
   have hker : ∀ g : Y', f g = 1 ↔ (g : Y) ∈ Z := by
     intro g
@@ -86,7 +92,7 @@ theorem not_dvd_pow_of_cover {Y R : Type*} [Group Y] [Finite Y] [Group R] {Z Y' 
       rfl
     rw [e1, Nat.card_image_of_injOn hinj, ← hT]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-      (fun t ht => mem_of_index_two_of_odd hY' (hodd t ht))).toEquiv
+      (fun t ht => mem_of_odd_of_index_two hY' (hodd t ht))).toEquiv
   apply hR s hs
   rw [← hT'card]
   exact Subgroup.card_dvd_of_le hT'C
@@ -94,7 +100,7 @@ theorem not_dvd_pow_of_cover {Y R : Type*} [Group Y] [Finite Y] [Group R] {Z Y' 
 theorem card_centralizer_eq_of_mulEquiv {G K : Type*} [Group G] [Group K] {C : Subgroup G}
     (ψ : C ≃* K) {x : G} (hxC : x ∈ C) (hle : centralizer ({x} : Set G) ≤ C) :
     Nat.card (centralizer ({x} : Set G)) = Nat.card (centralizer ({ψ ⟨x, hxC⟩} : Set K)) := by
-  rw [natCard_centralizer_mulEquiv ψ, card_centralizer_subtype]
+  rw [card_centralizer_equiv ψ, card_centralizer_singleton]
   exact congrArg (fun H : Subgroup G => Nat.card ↥H) (inf_eq_right.2 hle).symm
 
 end Abstract
@@ -122,9 +128,9 @@ theorem card_centralizer_seven_stdGroup : ∀ s : Rgrp, orderOf s = 7 →
     · exact ⟨rep7A, by simp, h⟩
     · exact ⟨rep7B, by simp, h⟩
   · intro a b hab ha
-    rwa [← CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj hab]
+    rwa [← natCard_centralizer_eq_of_isConj hab]
   · intro a b hab ha
-    rwa [← BSevenLocal.centralizer_eq_of_zpowers_eq hab]
+    rwa [← centralizer_eq_of_zpowers_eq hab]
   · rintro r (rfl | rfl)
     · exact Or.inl card_centralizer_rep7A
     · exact Or.inr card_centralizer_rep7B
@@ -165,7 +171,7 @@ theorem not_dvd_pow_card_centralizer_of_le
 theorem rank_ySeven
     : Matrix.rank (CFSG.Monster.B.bMat ySeven - 1) = 3480 := by
   rw [bMat_ySeven]
-  exact Certificates.certificate17599.2
+  exact CertificateChecks.KernelBM.SevenFacts.fact17599.2
 
 theorem factorization_five_card_centralizer_xSeven
     :

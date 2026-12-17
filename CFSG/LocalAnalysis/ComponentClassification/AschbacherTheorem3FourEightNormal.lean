@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightCTrick
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightGroup
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightTorusConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -16,31 +18,6 @@ open scoped MatrixGroups Pointwise
 
 variable {X : Type} [Group X] [Finite X]
 variable {G T S Q H : Subgroup X} {g y : X}
-
-omit [Finite X] in
-theorem normalizer_le_normalizer_centralizer (Y : Subgroup X) :
-    Subgroup.normalizer (Y : Set X) ≤
-      Subgroup.normalizer (Subgroup.centralizer (Y : Set X) : Set X) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  have key : ∀ x' ∈ Subgroup.normalizer (Y : Set X), ∀ c', c' ∈ Subgroup.centralizer (Y : Set X) →
-      x' * c' * x'⁻¹ ∈ Subgroup.centralizer (Y : Set X) := by
-    intro x' hx' c' hc'
-    rw [Subgroup.mem_centralizer_iff] at hc' ⊢
-    intro w hw
-    have hw' : x'⁻¹ * w * x' ∈ Y := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx') w).mp hw
-      simpa using this
-    have h1 := hc' _ hw'
-    calc w * (x' * c' * x'⁻¹) = x' * ((x'⁻¹ * w * x') * c') * x'⁻¹ := by group
-      _ = x' * (c' * (x'⁻¹ * w * x')) * x'⁻¹ := by rw [h1]
-      _ = x' * c' * x'⁻¹ * w := by group
-  constructor
-  · exact key x hx c
-  · intro hc
-    have := key x⁻¹ (Subgroup.inv_mem _ hx) _ hc
-    simpa [mul_assoc] using this
 
 namespace ElemCtx
 
@@ -118,7 +95,7 @@ theorem not_psl_of_normal (c : ElemCtx G T S Q H g y) {G₁ : Subgroup X} (hG₁
   have hLG₁ : L ≤ G₁ := by rw [hL, Subgroup.commutator_comm]; exact h₁.toFrame.commutator_le
   have hLG : L ≤ G := hLG₁.trans hG₁
   have hLN : G₁ ⊔ T ≤ Subgroup.normalizer (L : Set X) := sup_le_normalizer_commutator h₁.toFrame
-  have hES₁ : E ≤ S₁ := pCoreOf_le_of_isSylowOf h₁.sylow
+  have hES₁ : E ≤ S₁ := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf h₁.sylow
   have hEGT : E ≤ G₁ ⊔ T := LieType.BorelTits.pCoreOf_le 2 _
   have hEN : G₁ ⊔ T ≤ Subgroup.normalizer (E : Set X) := LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hP₁ : IsSylowOf 2 (S₁ ⊓ L) L :=
@@ -282,7 +259,7 @@ theorem le_centralizer_of_normal (c : ElemCtx G T S Q H g y) {Y : Subgroup X}
   have hne : G₁ ≠ G := fun h1 => hne' (by rw [← h1]; exact inf_le_right)
   have hG₁ : G₁ ≤ G := inf_le_left
   have hCN : G ⊔ T ≤ Subgroup.normalizer (Subgroup.centralizer (Y : Set X) : Set X) :=
-    hYN.trans (normalizer_le_normalizer_centralizer Y)
+    hYN.trans (normalizer_le_normalizer_CE Y)
   have hGN : G ⊔ T ≤ Subgroup.normalizer (G : Set X) :=
     sup_le Subgroup.le_normalizer hF.le_normalizer
   have hn : G ⊔ T ≤ Subgroup.normalizer (G₁ : Set X) := fun x hx =>

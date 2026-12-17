@@ -1,7 +1,21 @@
 module
 
-public import CFSG.Monster.Existence.EbNative
 public import Certificates.Certificate16030
+import Certificates.Kernel.MonsterExist.Eb.Check
+public import CFSG.Monster.B.TwoA.Base.Flags
+public meta import CFSG.Monster.B.TwoA.Base.Flags
+public import CFSG.Monster.B.TwoA.Base.Par45A
+public meta import CFSG.Monster.B.TwoA.Base.Par45A
+public import CFSG.Monster.B.TwoA.Par3.Main
+public meta import CFSG.Monster.B.TwoA.Par3.Main
+public import CFSG.Monster.B.TwoA.Par3.MainBase
+public meta import CFSG.Monster.B.TwoA.Par3.MainBase
+public import CFSG.Monster.B.TwoA.Unitary.Semilinear
+public meta import CFSG.Monster.B.TwoA.Unitary.Semilinear
+public meta import CFSG.Monster.Existence.EbCheck
+public import CFSG.Open.MonsterY443Defs
+public meta import CFSG.Open.MonsterY443Defs
+public import Certificates.Certificate6026
 
 public section
 
@@ -16,7 +30,7 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.ScalarKernel CFSG.Monster.B.TwoA.Census
 
 theorem phi0_coordOf_qP (s A D : ℕ) : phi0 (coordOf (qP s A D)) = vecX (packP (false, A, D)) := by
-  rw [vecX_packP, qP, coordOf_pauliQ]
+  rw [vecX_packP, qP, ComponentClassification.RankTwoSporadic.B.TwoDFix.coordOf_pauliQ']
 
 theorem rhoEquiv_qP_mem_frameInv
     {s A D : ℕ} (h0 : packP (false, A, D) ≠ 0)
@@ -27,24 +41,24 @@ theorem rhoEquiv_qP_mem_frameInv
 theorem rhoEquiv_qP_zero_three_sixty_mem_shortInv :
     rhoEquiv (qP 0 3 60) ∈ shortInv := by
   refine ⟨qP 0 3 60, ?_, rfl⟩
-  have h : isShortX (packP (false, 3, 60)) = true := witness_packed_shortness.1
+  have h : isShortX (packP (false, 3, 60)) = true := CertificateChecks.MonsterExist.Eb.witness_shortness.1
   rw [isShortX_iff (packP_lt _), ← phi0_coordOf_qP 0 3 60] at h
   exact h
 
 theorem rhoEquiv_qP_one_sixty_sixty_mem_frameInv :
     rhoEquiv (qP 1 60 60) ∈ frameInv :=
   rhoEquiv_qP_mem_frameInv (by exact Certificates.certificate16030.1)
-    (by exact Certificates.certificate16030.2.1) witness_packed_shortness.2.1
+    (by exact Certificates.certificate16030.2.1) CertificateChecks.MonsterExist.Eb.witness_shortness.2.1
 
 theorem rhoEquiv_qP_one_three_fortyeight_mem_frameInv :
     rhoEquiv (qP 1 3 48) ∈ frameInv :=
   rhoEquiv_qP_mem_frameInv (by exact Certificates.certificate16030.2.2.1)
-    (by exact Certificates.certificate16030.2.2.2.1) witness_packed_shortness.2.2.1
+    (by exact Certificates.certificate16030.2.2.2.1) CertificateChecks.MonsterExist.Eb.witness_shortness.2.2.1
 
 theorem rhoEquiv_qP_one_734_zero_mem_frameInv :
     rhoEquiv (qP 1 734 0) ∈ frameInv :=
   rhoEquiv_qP_mem_frameInv (by exact Certificates.certificate16030.2.2.2.2.1)
-    (by exact Certificates.certificate16030.2.2.2.2.2) witness_packed_shortness.2.2.2
+    (by exact Certificates.certificate16030.2.2.2.2.2) CertificateChecks.MonsterExist.Eb.witness_shortness.2.2.2
 
 theorem exists_Gmat_conj_rhoEquiv_qP_one_sixty_sixty :
     ∃ g ∈ Gmat, g * xmat * g⁻¹ = rhoEquiv (qP 1 60 60) :=

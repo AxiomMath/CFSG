@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,21 +25,14 @@ theorem normal_subgroupOf_of_le_center {N X : Subgroup G} (hN : N ≤ Subgroup.c
     rw [h2]
     exact hn'⟩
 
-omit [Finite G] in
-theorem conj_mem_of_normal_subgroupOf {N X : Subgroup G} (hNX : N ≤ X)
-    (hN : (N.subgroupOf X).Normal) : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N := by
-  intro x hx n hn
-  exact Subgroup.mem_subgroupOf.mp
-    (hN.conj_mem ⟨n, hNX hn⟩ (Subgroup.mem_subgroupOf.mpr hn) ⟨x, hx⟩)
-
 theorem commute_core_pcore (X : Subgroup G) :
     ∀ n ∈ rankThreePrimeCore 2 X, ∀ t ∈ pCoreOf 2 X, n * t = t * n := by
   intro n hn t ht
-  have hNX : rankThreePrimeCore 2 X ≤ X := rankThreePrimeCore_le_self 2 X
-  have hTX : pCoreOf 2 X ≤ X := pCoreOf_le_self 2 X
-  have hNc := conj_mem_of_normal_subgroupOf hNX
+  have hNX : rankThreePrimeCore 2 X ≤ X := RankThreeTheoremC.stepA_primeCore_le 2 X
+  have hTX : pCoreOf 2 X ≤ X := RankThreeUC.Section5.uc59_pCoreOf_le 2 X
+  have hNc := sixFF_ff7_aux_conj_of_normalIn hNX
     (rankThreePrimeCore_subgroupOf_normal Nat.prime_two X)
-  have hTc := conj_mem_of_normal_subgroupOf hTX (pCoreOf_subgroupOf_normal 2 X)
+  have hTc := sixFF_ff7_aux_conj_of_normalIn hTX (StandardType.pCoreOf_normal_subgroupOf' 2 X)
   have h1 : n * t * n⁻¹ * t⁻¹ ∈ pCoreOf 2 X :=
     (pCoreOf 2 X).mul_mem (hTc n (hNX hn) t ht) ((pCoreOf 2 X).inv_mem ht)
   have h2 : n * t * n⁻¹ * t⁻¹ ∈ rankThreePrimeCore 2 X := by
@@ -81,7 +75,7 @@ theorem center_le_core (X : Subgroup G) {c : G} (hc : c ∈ Subgroup.center G) (
   have hcz : ∀ k : ℤ, c ^ k ∈ Subgroup.center G := fun k => Subgroup.zpow_mem _ hc k
   have hcz' : ∀ k : ℕ, c ^ k ∈ Subgroup.center G := fun k => Subgroup.pow_mem _ hc k
   have hT : Subgroup.zpowers (c ^ m) ≤ pCoreOf 2 X := by
-    apply le_pCoreOf
+    apply WeakClosure81.le_pCoreOf_of_isPGroup_of_normal
     · rw [Subgroup.zpowers_le]
       exact Subgroup.pow_mem _ hcX m
     · exact normal_subgroupOf_of_le_center (by rw [Subgroup.zpowers_le]; exact hcz' m)

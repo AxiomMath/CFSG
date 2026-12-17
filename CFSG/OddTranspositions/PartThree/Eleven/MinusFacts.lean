@@ -9,6 +9,7 @@ public import CFSG.OddTranspositions.PartThree.EightFive.KBarSetup
 public import Certificates.Certificate2326
 import CFSG.Timmesfeld.Bridge.Asc72LocalImage
 public import CFSG.Certificates.CosetTableShort
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -54,21 +55,6 @@ private lemma s11m_localGroup_map {X Y : Type} [Group X] [Group Y] (e : X ≃* Y
     (t : X) : localGroup (e '' Θ) (e t) = (localGroup Θ t).map e.toMonoidHom := by
   rw [localGroup, localGroup, centSet_image, MonoidHom.map_closure]
   rfl
-
-private lemma s11m_centralizer_map {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (t : X) :
-    (Subgroup.centralizer ({t} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e t} : Set Y) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      ((Subgroup.mem_centralizer_singleton_iff.mp hx).map e)
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by
-        have h := Subgroup.mem_centralizer_singleton_iff.mp hy
-        simpa using h.map e.symm)
 
 theorem O4MinusFrame.map {X Y : Type} [Group X] [Group Y] {Θ : Set X} {Θ' : Set Y}
     (e : X ≃* Y) (he : e '' Θ = Θ') {T : Subgroup X} {r : Fin 3 → X}
@@ -126,7 +112,7 @@ theorem O4MinusFrame.map {X Y : Type} [Group X] [Group Y] {Θ : Set X} {Θ' : Se
     · right
       rw [← e.apply_symm_apply x, h1]
   · rw [← hte]
-    rw [← s11m_centralizer_map e (r 0 * r 1 * r 2)]
+    rw [← lmap_centralizer e (r 0 * r 1 * r 2)]
     rw [← Nat.card_congr (Subgroup.equivMapOfInjective
       (Subgroup.centralizer ({r 0 * r 1 * r 2} : Set X)) e.toMonoidHom e.injective).toEquiv]
     exact h.card_centralizer
@@ -151,7 +137,7 @@ theorem O4MinusFrame.map {X Y : Type} [Group X] [Group Y] {Θ : Set X} {Θ' : Se
 theorem O4MinusFacts.of_mulEquiv {X Y : Type} [Group X] [Group Y] {Θ : Set X} {Θ' : Set Y}
     (e : X ≃* Y) (he : e '' Θ = Θ') (h : O4MinusFacts X Θ) : O4MinusFacts Y Θ' := by
   rw [← he]
-  have hmap := map_commutator e
+  have hmap := commutator_map_equiv e
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← Nat.card_congr e.toEquiv, h.card]
   · rw [Set.ncard_image_of_injective _ e.injective, h.ncard]

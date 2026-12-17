@@ -121,7 +121,7 @@ theorem Z_le_sup (hZV : quasithinOmegaOneCenter T ≤ V) :
     quasithinOmegaOneCenter T ≤ d.Z₁ ⊔ d.Z₂ := by
   intro z hz
   have hzV : z ∈ V := hZV hz
-  have hzc := (quasithinOmegaOneCenter_le_center T hz).2
+  have hzc := (SzF53B2.B2Base.zb_le_S T hz).2
   set w : IntMod V hV := IntMod.mk hV ⟨z, hzV⟩ with hw
   have hwz : IntMod.val w = z := rfl
   have hfix : w ∈ fixV (autI hV d.Sg) := by

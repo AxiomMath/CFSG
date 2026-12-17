@@ -51,13 +51,6 @@ theorem ι_norm (x : K) : Gl.ι (d43Norm Gl.σ3 x) = Gl.Nm x :=
 
 end GalData
 
-theorem inv_of_add4 {A : Type} [Field A] {f : A → G} (h : ∀ c d, f (c + d) = f c * f d) (c : A) :
-    (f c)⁻¹ = f (-c) := by
-  have h0 : f 0 = 1 := map_zero_of_add' h
-  have := h c (-c)
-  rw [add_neg_cancel, h0] at this
-  exact inv_eq_of_mul_eq_one_right this.symm
-
 section Reorder
 
 variable (hC : Hex6Comm root) (D : HexData4 root F K) (Gl : GalData F K) {p3 : K → G}
@@ -68,10 +61,10 @@ include hC hp3mem hp3add hr5 in
 theorem inv_reorder4 (a c : F) (b d : K) :
     (D.p2 a * p3 b * D.p4 c * D.p5 d)⁻¹ =
       D.p2 (-a) * p3 (-b) * D.p4 (-c + Gl.trF (b * d)) * D.p5 (-d) := by
-  have i2 := inv_of_add4 D.p2_add
-  have i4 := inv_of_add4 D.p4_add
-  have i5 := inv_of_add4 D.p5_add
-  have i3 := inv_of_add4 hp3add
+  have i2 := inv_eq_of_add D.p2_add
+  have i4 := inv_eq_of_add D.p4_add
+  have i5 := inv_eq_of_add D.p5_add
+  have i3 := inv_eq_of_add hp3add
   have k34 : ∀ x y, D.p4 x * p3 y = p3 y * D.p4 x := fun x y =>
     (hC.c34 _ (hp3mem y) _ (D.p4_mem x)).symm
   have k24 : ∀ x y, D.p4 x * D.p2 y = D.p2 y * D.p4 x := fun x y =>
@@ -155,13 +148,13 @@ theorem d4Rel_of_data :
     rw [show -(Gl.θ k) * t * s = Gl.θ (-k) * (s * t) by simp only [map_neg]; ring, Gl.trF_smul]
   r24 s t := by
     show ⁅p3 (-(Gl.θ k) * s), D.p5 t⁆ = D.p4 (-k * Gl.ι (-(d43Tr Gl.σ3 (s * t))))
-    rw [← commutatorElement_inv, hr5, inv_of_add4 D.p4_add, Gl.ι_neg, Gl.ι_tr]
+    rw [← commutatorElement_inv, hr5, inv_eq_of_add D.p4_add, Gl.ι_neg, Gl.ι_tr]
     congr 1
     rw [show -(Gl.θ k) * s * t = Gl.θ (-k) * (s * t) by simp only [map_neg]; ring, Gl.trF_smul]
     ring
   r15 s t := by
     show ⁅D.p2 (-k * Gl.ι s), D.p6 (Gl.ι t)⁆ = D.p4 (-k * Gl.ι (-(s * t)))
-    rw [← commutatorElement_inv, D.rel_long, inv_of_add4 D.p4_add, Gl.ι_neg, Gl.ι_mul]
+    rw [← commutatorElement_inv, D.rel_long, inv_eq_of_add D.p4_add, Gl.ι_neg, Gl.ι_mul]
     congr 1; ring
   r04 s t := by
     show ⁅D.p1 s, D.p5 t⁆ = D.p2 (-k * Gl.ι (-d43Tr Gl.σ3 (d43Sharp Gl.σ s * t))) *

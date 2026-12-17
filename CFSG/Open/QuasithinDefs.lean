@@ -746,3 +746,466 @@ abbrev quasithinTits : Type :=
     (quasithinDecodePerm 1755 (by norm_num) quasithinTitsData2)
 
 end CFSG.Open
+
+end
+
+namespace CFSG.Quasithin.SzF53B2.B2Base
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G] {S : Subgroup G}
+
+end CFSG.Quasithin.SzF53B2.B2Base
+
+namespace CFSG.Quasithin.H13.N1246
+open CFSG.Open
+open scoped IsMulCommutative Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.H13.quasithinOmegaOneCenter_le_self (T : Subgroup G) : quasithinOmegaOneCenter T ≤ T :=
+  (Subgroup.closure_le _).mpr fun _ hz => hz.1.1
+
+end CFSG.Quasithin.H13.N1246
+
+namespace CFSG.Quasithin
+open CFSG.Open
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal {L : Subgroup G} (hL : IsTwoLocal L) :
+    ∃ M : Subgroup G, quasithinIsMaxTwoLocal M ∧ L ≤ M := by
+  obtain ⟨M, ⟨hM, hLM⟩, hmax⟩ := Set.exists_max_image
+    {K : Subgroup G | IsTwoLocal K ∧ L ≤ K} (fun K => Nat.card K) (Set.toFinite _)
+    ⟨L, hL, le_rfl⟩
+  refine ⟨M, ⟨hM, fun H hH hMH => ?_⟩, hLM⟩
+  exact (Subgroup.eq_of_le_of_card_ge hMH (hmax H ⟨hH, hLM.trans hMH⟩)).symm
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.SzG11NC
+open CFSG.Open
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.Quasithin.quasithinCross_self (u : Fin 3 → K) : quasithinCross u u = 0 := by
+  funext i
+  fin_cases i <;> simp [quasithinCross] <;> ring
+
+end CFSG.Quasithin.SzG11NC
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple
+open CFSG.Open
+
+public theorem _root_.CFSG.Quasithin.H13.U3.exists_maxTwoLocal_le {G : Type} [Group G] [Finite G] {H : Subgroup G}
+    (hH : IsTwoLocal H) :
+    ∃ M : Subgroup G, quasithinIsMaxTwoLocal M ∧ H ≤ M := by
+  classical
+  let s : Set (Subgroup G) := {K | IsTwoLocal K ∧ H ≤ K}
+  have hfin : s.Finite := Set.toFinite s
+  obtain ⟨M, ⟨hM2, hHM⟩, hmax⟩ := hfin.exists_maximal ⟨H, hH, le_rfl⟩
+  refine ⟨M, ⟨hM2, fun K hK hMK => ?_⟩, hHM⟩
+  exact (hmax ⟨hK, hHM.trans hMK⟩ hMK).antisymm hMK
+
+end CFSG.Quasithin.EmptyFaithfulMultiple
+
+namespace CFSG.Quasithin.He9
+open CFSG.Open
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.H13.card_le_of_isPGroup_of_quasithinIsSylowTwo {T P : Subgroup G} (hT : quasithinIsSylowTwo T) (hP : IsPGroup 2 P) :
+    Nat.card P ≤ Nat.card T := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
+  let T' : Sylow 2 G := hT.1.toSylow hT.2
+  have h1 : Nat.card Q = Nat.card T' := by
+    rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
+  calc Nat.card P ≤ Nat.card Q := Subgroup.card_le_of_le hQ
+    _ = Nat.card T' := h1
+    _ = Nat.card T := rfl
+
+end CFSG.Quasithin.He9
+
+namespace CFSG.Quasithin.Kleidman.F204
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isElemAbelian_omegaOneCenter' (R : Subgroup G) :
+    IsElemAbelian 2 (quasithinOmegaOneCenter R) := by
+  have hle : quasithinOmegaOneCenter R ≤ R ⊓ Subgroup.centralizer (R : Set G) :=
+    (Subgroup.closure_le _).mpr fun _ hx => hx.1
+  have hcomm : ∀ a ∈ quasithinOmegaOneCenter R, ∀ b ∈ quasithinOmegaOneCenter R, a * b = b * a :=
+    fun a ha b hb => Subgroup.mem_centralizer_iff.mp (hle hb).2 a (hle ha).1
+  refine ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, fun x hx => ?_⟩
+  change x ∈ Subgroup.closure _ at hx
+  induction hx using Subgroup.closure_induction with
+  | mem y hy => exact hy.2
+  | one => exact one_pow 2
+  | mul a b ha hb iha ihb => rw [Commute.mul_pow (hcomm a ha b hb) 2, iha, ihb, one_mul]
+  | inv a ha iha => rw [inv_pow, iha, inv_one]
+
+end CFSG.Quasithin.Kleidman.F204
+
+namespace CFSG.Quasithin.H13.A5
+open CFSG.Open
+open scoped commutatorElement
+
+public theorem exists_omegaOneCenter_of_normal {G : Type} [Group G] [Finite G] {T U : Subgroup G}
+    (hT : IsPGroup 2 T) (hUT : U ≤ T) (hUn : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) :
+    U ⊓ quasithinOmegaOneCenter T ≠ ⊥ := by
+  have : Group.IsNilpotent T := hT.isNilpotent
+  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
+  have hne : U.subgroupOf T ≠ ⊥ := by
+    intro h
+    apply hU
+    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
+  set C := U.subgroupOf T ⊓ Subgroup.center ↥T with hC
+  have hCne : C ≠ ⊥ := Group.IsNilpotent.inf_center_ne_bot_of_normal hne
+  have hC2 : IsPGroup 2 C := (hT.to_subgroup (U.subgroupOf T)).to_inf_left
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hdvd : 2 ∣ Nat.card ↥C := by
+    rcases hC2.card_eq_or_dvd with h1 | h2
+    · exfalso
+      apply hCne
+      exact Subgroup.eq_bot_of_card_eq C h1
+    · exact h2
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥C) 2 hdvd
+  have hx1 : x.1.1 ≠ 1 := by
+    intro h1
+    have : x = 1 := by
+      apply Subtype.ext
+      apply Subtype.ext
+      exact h1
+    rw [this, orderOf_one] at hx
+    exact absurd hx (by norm_num)
+  have hx2 : x.1.1 ^ 2 = 1 := by
+    have h2 := pow_orderOf_eq_one x
+    rw [hx] at h2
+    have h2' : (x ^ 2).1.1 = (1 : ↥C).1.1 := by rw [h2]
+    simpa using h2'
+  intro h
+  apply hx1
+  have hmem : x.1.1 ∈ U ⊓ quasithinOmegaOneCenter T := by
+    refine ⟨Subgroup.mem_subgroupOf.mp x.2.1, Subgroup.subset_closure ⟨⟨x.1.2, ?_⟩, hx2⟩⟩
+    show x.1.1 ∈ Subgroup.centralizer (T : Set G)
+    rw [Subgroup.mem_centralizer_iff]
+    intro t ht
+    have := Subgroup.mem_center_iff.mp x.2.2 ⟨t, ht⟩
+    exact congrArg Subtype.val this
+  rw [h, Subgroup.mem_bot] at hmem
+  exact hmem
+
+end CFSG.Quasithin.H13.A5
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {V : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.Vol2.Ch11.SecS.inf_omegaOneCenter_ne_bot' [Finite G] {T V : Subgroup G} (hT : IsPGroup 2 T)
+    (hV : IsElemAbelian 2 V) (hVT : V ≤ T) (hN : T ≤ Subgroup.normalizer (V : Set G))
+    (hV1 : V ≠ ⊥) : V ⊓ quasithinOmegaOneCenter T ≠ ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
+  have hnorm : (V.subgroupOf T).Normal := by
+    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hVT]
+    exact hN
+  have hne : V.subgroupOf T ≠ ⊥ := by
+    intro h0
+    apply hV1
+    rw [eq_bot_iff]
+    intro v hv
+    have : (⟨v, hVT hv⟩ : ↥T) ∈ V.subgroupOf T := hv
+    rw [h0, Subgroup.mem_bot] at this
+    exact congrArg Subtype.val this
+  obtain ⟨x, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
+    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
+  intro h0
+  apply hx1
+  have hxV : ((x : ↥T) : G) ∈ V := (Subgroup.mem_inf.mp x.2).1
+  have hxZ : (x : ↥T) ∈ Subgroup.center ↥T := (Subgroup.mem_inf.mp x.2).2
+  have hmem : ((x : ↥T) : G) ∈ quasithinOmegaOneCenter T := by
+    refine Subgroup.subset_closure ⟨⟨(x : ↥T).2, ?_⟩, hV.2 _ hxV⟩
+    show ((x : ↥T) : G) ∈ Subgroup.centralizer (T : Set G)
+    rw [Subgroup.mem_centralizer_iff]
+    intro t ht
+    have := Subgroup.mem_center_iff.mp hxZ ⟨t, ht⟩
+    exact congrArg Subtype.val this
+  have : ((x : ↥T) : G) ∈ (⊥ : Subgroup G) := h0 ▸ ⟨hxV, hmem⟩
+  rw [Subgroup.mem_bot] at this
+  exact Subtype.ext (Subtype.ext this)
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin
+open CFSG.Open
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem quasithinOmegaOneCenter_ne_bot {T : Subgroup G} (hT : IsPGroup 2 T) (hne : T ≠ ⊥) :
+    quasithinOmegaOneCenter T ≠ ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hnt : Nontrivial T := (Subgroup.nontrivial_iff_ne_bot T).mpr hne
+  have hcen : Nontrivial (Subgroup.center T) := hT.center_nontrivial
+  have hcard : 2 ∣ Nat.card (Subgroup.center T) := by
+    rcases (hT.to_subgroup (Subgroup.center T)).card_eq_or_dvd with h1 | h2
+    · exact absurd h1 (Finite.one_lt_card).ne'
+    · exact h2
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center T) 2 hcard
+  intro hbot
+  have hxmem : ((x : T) : G) ∈ quasithinOmegaOneCenter T := by
+    apply Subgroup.subset_closure
+    refine ⟨Subgroup.mem_inf.mpr ⟨(x : T).2, ?_⟩, ?_⟩
+    · rw [Subgroup.mem_centralizer_iff]
+      intro y hy
+      have := Subgroup.mem_center_iff.mp x.2 ⟨y, hy⟩
+      exact congrArg Subtype.val this
+    · have : (x : Subgroup.center T) ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
+      exact congrArg (fun u : Subgroup.center T => ((u : T) : G)) this
+  rw [hbot, Subgroup.mem_bot] at hxmem
+  have h1 : x = 1 := by
+    apply Subtype.ext; apply Subtype.ext; simpa using hxmem
+  rw [h1, orderOf_one] at hx
+  exact absurd hx (by decide)
+
+end CFSG.Quasithin
+
+namespace CFSG.AGLEmbedding.ChevOuterD48
+open CFSG.Open (quasithinRootElt quasithinD4Root)
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.Quasithin.d4b_map_rootElt {K L : Type*} [CommRing K] [CommRing L] (f : K →+* L)
+    (pos : List (Fin 8 × Fin 8)) (t : K) :
+    (quasithinRootElt pos t).map f = quasithinRootElt pos (f t) := by
+  ext r c
+  simp only [quasithinRootElt, Matrix.map_apply, Matrix.of_apply]
+  split_ifs <;> simp
+
+end CFSG.AGLEmbedding.ChevOuterD48
+
+namespace CFSG.Quasithin.H13.N1246
+open CFSG.Open
+open scoped IsMulCommutative Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem Z_le_CT (T : Subgroup G) :
+    quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
+  by
+  intro x hx
+  have hx' : x ∈ Subgroup.closure {z | z ∈ T ⊓ Subgroup.centralizer (T : Set G) ∧ z ^ 2 = 1} := hx
+  rw [Subgroup.mem_closure] at hx'
+  exact hx' _ fun y hy => hy.1.2
+
+end CFSG.Quasithin.H13.N1246
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3Aux
+open Subgroup
+open CFSG.Open
+variable {G : Type} [Group G] {Y : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.H13.A5.T_le_centralizer_omegaOneCenter (Y : Subgroup G) :
+    Y ≤ centralizer (quasithinOmegaOneCenter Y : Set G) := by
+  have hZ : quasithinOmegaOneCenter Y ≤ centralizer (Y : Set G) := by
+    refine (Subgroup.closure_le _).2 fun z hz => ?_
+    exact hz.1.2
+  exact Subgroup.le_centralizer_iff.2 hZ
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3Aux
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecA.C10KH
+open CFSG.Open
+variable (K : Type) [Field K]
+
+public theorem g2D_le : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K :=
+  Subgroup.commutator_le.mpr fun g hg h hh => by
+    rw [commutatorElement_def]
+    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hh)
+      (Subgroup.inv_mem _ hg)) (Subgroup.inv_mem _ hh)
+
+end CFSG.Quasithin.Vol2.Ch11.SecA.C10KH
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.omegaOneCenter_ne_bot_of_two_group [Finite G] {T : Subgroup G} (hT : IsPGroup 2 T) (hne : T ≠ ⊥) :
+    quasithinOmegaOneCenter T ≠ ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hnt : Nontrivial T := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
+  have hc := hT.center_nontrivial
+  have hcp : IsPGroup 2 (Subgroup.center T) := hT.to_subgroup _
+  have h2 : 2 ∣ Nat.card (Subgroup.center T) := by
+    rcases hcp.card_eq_or_dvd with h | h
+    · exact absurd (Nat.card_eq_one_iff_unique.mp h).1 (not_subsingleton_iff_nontrivial.mpr hc)
+    · exact h
+  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 h2
+  intro h0
+  have hzZ : ((z : T) : G) ∈ quasithinOmegaOneCenter T := by
+    refine Subgroup.subset_closure ⟨Subgroup.mem_inf.mpr ⟨(z : T).2, ?_⟩, ?_⟩
+    · rw [Subgroup.mem_centralizer_iff]
+      intro g hg
+      have := Subgroup.mem_center_iff.mp z.2 ⟨g, hg⟩
+      exact congrArg Subtype.val this
+    · rw [← orderOf_dvd_iff_pow_eq_one, Subgroup.orderOf_coe, Subgroup.orderOf_coe, hz]
+  rw [h0, Subgroup.mem_bot] at hzZ
+  have : orderOf ((z : T) : G) = 1 := by rw [hzZ, orderOf_one]
+  rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hz] at this
+  exact absurd this (by norm_num)
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecE
+open CFSG.Open
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G}
+
+omit [Finite G] in
+public theorem pCoreOf_ne_bot_of_faithful {J : Subgroup G} (hJ : quasithinIsFaithfulLocal T J) :
+    pCoreOf 2 J ≠ ⊥ := by
+  intro h0
+  apply hJ.2.2.2
+  have hcl : Subgroup.closure {z | z ∈ pCoreOf 2 J ⊓ Subgroup.centralizer (pCoreOf 2 J : Set G) ∧
+      z ^ 2 = 1} = ⊥ := by
+    rw [eq_bot_iff, Subgroup.closure_le]
+    rintro z ⟨⟨hz, -⟩, -⟩
+    rw [h0] at hz
+    exact hz
+  change ⁅Subgroup.closure {z | z ∈ pCoreOf 2 J ⊓ Subgroup.centralizer (pCoreOf 2 J : Set G) ∧
+      z ^ 2 = 1}, J⁆ = ⊥
+  rw [hcl, Subgroup.commutator_bot_left]
+
+end CFSG.Quasithin.Vol2.Ch11.SecE
+
+namespace CFSG.Quasithin.H13.Lem7
+open CFSG.Open
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.H13.NQCore.exists_isMaximalLocal_ge {T X : Subgroup G} (hX : quasithinIsLocal T X) :
+    ∃ Y : Subgroup G, X ≤ Y ∧ quasithinIsMaximalLocal T Y := by
+  classical
+  have : Finite (Subgroup G) :=
+    Finite.of_injective (fun H : Subgroup G => (H : Set G)) SetLike.coe_injective
+  obtain ⟨Y, ⟨hY, hXY⟩, hmax⟩ := Set.exists_max_image
+    {Y : Subgroup G | quasithinIsLocal T Y ∧ X ≤ Y} (fun Y : Subgroup G => Nat.card Y)
+    (Set.toFinite _) ⟨X, hX, le_rfl⟩
+  exact ⟨Y, hXY, hY, fun K hK hYK =>
+    (Subgroup.eq_of_le_of_card_ge hYK (hmax K ⟨hK, hXY.trans hYK⟩)).symm⟩
+
+end CFSG.Quasithin.H13.Lem7
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple
+open CFSG.Open
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.EmptyFaithfulMultiple.le_centralizer_omegaOneCenter_self (T : Subgroup G) :
+    T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
+  Subgroup.le_centralizer_iff.mp
+    (((Subgroup.closure_le _).mpr fun _ hz => hz.1 :
+      quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G)).trans inf_le_right)
+
+end CFSG.Quasithin.EmptyFaithfulMultiple
+
+namespace CFSG.Quasithin.F53B1
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.B2F.omegaOneCenter_le_inf_centralizer (S : Subgroup G) :
+    quasithinOmegaOneCenter S ≤ S ⊓ Subgroup.centralizer (S : Set G) := by
+  unfold quasithinOmegaOneCenter
+  rw [Subgroup.closure_le]
+  exact fun x hx => hx.1
+
+end CFSG.Quasithin.F53B1
+
+namespace CFSG.Quasithin
+open CFSG.Open
+open scoped Matrix
+variable {K : Type} [Field K]
+
+public theorem zornMul_self (x : quasithinZorn K) :
+    quasithinZornMul x x = (x.1 * x.1 + ∑ i, x.2.1 i * x.2.2.1 i, (x.1 + x.2.2.2) • x.2.1,
+      (x.1 + x.2.2.2) • x.2.2.1, x.2.2.2 * x.2.2.2 + ∑ i, x.2.2.1 i * x.2.1 i) := by
+  obtain ⟨r, u, v, s⟩ := x
+  simp only [quasithinZornMul, quasithinCross_self]
+  refine Prod.ext rfl (Prod.ext ?_ (Prod.ext ?_ rfl))
+  · funext i
+    simp only [Pi.smul_apply, Pi.zero_apply, smul_eq_mul]
+    ring
+  · funext i
+    simp only [Pi.smul_apply, Pi.zero_apply, smul_eq_mul]
+    ring
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.H13.A7
+open Subgroup
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_maximalLocal_ge {T K : Subgroup G} (hK : quasithinIsLocal T K) :
+    ∃ K₀, quasithinIsMaximalLocal T K₀ ∧ K ≤ K₀ := by
+  obtain ⟨K₀, hK₀⟩ := (Set.toFinite {X : Subgroup G | quasithinIsLocal T X ∧ K ≤ X}).exists_maximal
+    ⟨K, hK, le_rfl⟩
+  refine ⟨K₀, ⟨hK₀.1.1, fun X hX hK₀X => ?_⟩, hK₀.1.2⟩
+  exact le_antisymm (hK₀.2 ⟨hX, hK₀.1.2.trans hK₀X⟩ hK₀X) hK₀X
+
+end CFSG.Quasithin.H13.A7
+
+namespace CFSG.Quasithin
+open scoped MatrixGroups
+open CFSG.Open
+
+public theorem map_rootProd {K L : Type*} [CommRing K] [CommRing L] (f : K →+* L) (a : K)
+    (s : Bool) :
+    (quasithinRootElt (quasithinD4Root 0 s) a * quasithinRootElt (quasithinD4Root 2 s) (a ^ 2) *
+      quasithinRootElt (quasithinD4Root 3 s) (a ^ 4)).map f =
+    quasithinRootElt (quasithinD4Root 0 s) (f a) *
+      quasithinRootElt (quasithinD4Root 2 s) (f a ^ 2) *
+      quasithinRootElt (quasithinD4Root 3 s) (f a ^ 4) := by
+  rw [Matrix.map_mul, Matrix.map_mul, d4b_map_rootElt, d4b_map_rootElt,
+    d4b_map_rootElt, map_pow, map_pow]
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.H13.L1296
+open CFSG.Open
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.H13.le_of_le_normalizer_82 [Finite G] {T P : Subgroup G} (hT : quasithinIsSylowTwo T)
+    (hP : IsPGroup 2 P) (hTP : T ≤ Subgroup.normalizer (P : Set G)) : P ≤ T := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hR : IsPGroup 2 ↥(P ⊔ T) := IsPGroup.to_sup_of_normal_left' hP hT.1 hTP
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hR
+  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
+    (hk ▸ Subgroup.relIndex_dvd_card T (P ⊔ T))
+  have h1 := Subgroup.relIndex_dvd_index_of_le (le_sup_right : T ≤ P ⊔ T)
+  rw [hj] at h1
+  have hj0 : j = 0 := by
+    by_contra hj0
+    exact hT.2 ((dvd_pow_self 2 hj0).trans h1)
+  rw [hj0, pow_zero] at hj
+  exact le_sup_left.trans (Subgroup.relIndex_eq_one.1 hj)
+
+end CFSG.Quasithin.H13.L1296
+
+namespace CFSG.Quasithin
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem quasithinIsMaxTwoLocal_map_conj {M : Subgroup G} (hM : quasithinIsMaxTwoLocal M) (g : G) :
+    quasithinIsMaxTwoLocal (M.map (MulAut.conj g).toMonoidHom) := by
+  refine ⟨H13.isTwoLocal_map_conj' hM.1 g, fun H hH hMH => ?_⟩
+  have hH' : IsTwoLocal (H.map (MulAut.conj g⁻¹).toMonoidHom) := H13.isTwoLocal_map_conj' hH g⁻¹
+  have hMH' : M ≤ H.map (MulAut.conj g⁻¹).toMonoidHom := by
+    have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hMH
+    rwa [StandardType.ggQ2s08t1c_map_conj_map_conj_inv] at this
+  have h1 := hM.2 _ hH' hMH'
+  have h3 := StandardType.ggQ2s08t1c_map_conj_map_conj_inv H g⁻¹
+  rw [inv_inv] at h3
+  rw [← h1]
+  exact h3.symm
+
+end CFSG.Quasithin

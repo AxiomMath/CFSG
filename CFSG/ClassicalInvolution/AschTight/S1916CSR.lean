@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916HalfA
 public import CFSG.ClassicalInvolution.AschTight.S1911C11
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -59,7 +60,7 @@ theorem mem_W_inf_of_mem_centralizer_t [IsSimpleGroup G] (h11b : C19_11bTmp p f)
           ⟨hd.hWS (hd.leW hv), S1911.le_member hd hv⟩
         exact Subgroup.mem_centralizer_singleton_iff.mpr
           (commute_of_mem_centralizerModOdd hcLs inf_le_right (S.isPGroup.to_le inf_le_left)
-            (mem_normalizer_inf (Subgroup.le_normalizer hcS) hcL) hvSL).symm
+            (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hcS) hcL) hvSL).symm
     exact Subgroup.mem_centralizer_iff.mpr fun y hy =>
       (Subgroup.mem_centralizer_singleton_iff.mp (hle hy))
   have hbot := h11b G K z S W L t V hd

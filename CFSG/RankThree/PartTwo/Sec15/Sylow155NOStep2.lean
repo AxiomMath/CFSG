@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec15.Gagen155W315PImg
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 public import CFSG.RankThree.PartTwo.Sec14.Std
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -18,23 +20,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.LocalRank CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem relIndex_sup_eq {H N : Subgroup G} (hHN : H ≤ Subgroup.normalizer (N : Set G)) :
-    N.relIndex (H ⊔ N) = N.relIndex H := by
-  have h1 := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have h2 := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  exact (Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN).toEquiv).symm
-
-omit [Finite G] in
-private theorem le_pPrimeCoreOf_of_img148_eq_bot {A M X : Subgroup G} [(ker148 A M).Normal]
-    (hXM : X ≤ M) (h : img148 A M X = ⊥) : X ≤ pPrimeCoreOf 3 M := by
-  intro g hg
-  have hgM : g ∈ M ⊔ A := Subgroup.mem_sup_left (hXM hg)
-  have : QuotientGroup.mk' (ker148 A M) ⟨g, hgM⟩ ∈ img148 A M X :=
-    mem_img148_iff.mpr ⟨g, hgM, hg, rfl⟩
-  rw [h, Subgroup.mem_bot, mk'_ker148_eq_one_iff] at this
-  exact this
 
 omit [Finite G] in
 theorem inf_le_pPrimeCoreOf {A M H N : Subgroup G} [(ker148 A M).Normal] (hHM : H ≤ M)
@@ -64,7 +49,7 @@ theorem inf_le_pPrimeCoreOf {A M H N : Subgroup G} [(ker148 A M).Normal] (hHM : 
     have hdisj : Disjoint (img148 A M (H ⊓ N)) (img148 A M H) :=
       Subgroup.subgroupOf_eq_bot.mp hbot
     exact disjoint_self.mp (hdisj.mono_right hmono)
-  exact le_pPrimeCoreOf_of_img148_eq_bot hDM himg
+  exact Proof155P.le_pPrimeCoreOf_of_img148_eq_bot hDM himg
 
 omit [Finite G] in
 theorem card_img148_dvd_index {A M H Y N : Subgroup G} [(ker148 A M).Normal] (hHM : H ≤ M)
@@ -74,7 +59,7 @@ theorem card_img148_dvd_index {A M H Y N : Subgroup G} [(ker148 A M).Normal] (hH
   have h1 : (pPrimeCoreOf 3 M).relIndex H ∣ (H ⊓ N).relIndex H :=
     Subgroup.relIndex_dvd_of_le_left H hHN
   rw [Subgroup.inf_relIndex_left] at h1
-  have h2 : N.relIndex H = N.relIndex (H ⊔ N) := (relIndex_sup_eq (hHY.trans hYN)).symm
+  have h2 : N.relIndex H = N.relIndex (H ⊔ N) := (relIndex_sup_right_of_le_normalizer (hHY.trans hYN)).symm
   have h3 : N.relIndex (H ⊔ N) ∣ N.relIndex Y :=
     Dvd.intro _ (Subgroup.relIndex_mul_relIndex N (H ⊔ N) Y le_sup_right (sup_le hHY hNY))
   exact h1.trans (h2 ▸ h3)
@@ -85,13 +70,13 @@ private theorem sup_theta_le {O X : Subgroup G} (hXO : X ≤ Subgroup.normalizer
   have hθXX : inSubgroup (aschbacherSolvableCore 3) X ≤ X := Subgroup.map_subtype_le _
   have hXθ : X ≤ Subgroup.normalizer
       ((inSubgroup (aschbacherSolvableCore 3) X : Subgroup G) : Set G) :=
-    Ronan148V.le_normalizer_theta X
+    Sec17.Proof171Steps.le_normalizer_theta X
   refine le_pPrimeCoreOf (sup_le_sup_left hθXX O) ?_ ?_
   · refine sup_le (le_sup_left.trans Subgroup.le_normalizer) ?_
     exact (le_inf hXO hXθ).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   · have hθ3 : Nat.Coprime 3 (Nat.card (inSubgroup (aschbacherSolvableCore 3) X : Subgroup G)) :=
-      (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (Ronan148V.not_dvd_card_theta X)
-    have hd := card_sup_dvd_card_mul (H := inSubgroup (aschbacherSolvableCore 3) X) (K := O)
+      (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (Sec11.not_three_dvd_card_inSubgroup_theta X)
+    have hd := card_sup_dvd_card_mul (H := inSubgroup (aschbacherSolvableCore 3) X) (N := O)
       (hθXX.trans hXO)
     rw [sup_comm] at hd
     exact Nat.Coprime.coprime_dvd_right hd (Nat.Coprime.mul_right hθ3 hO3)
@@ -109,7 +94,7 @@ private theorem index_dvd_card_theta_quot {Y X : Subgroup G} (hY : Y = pPrimeCor
   have hXY : X ≤ Y := le_sup_right.trans hY.ge
   have hYN : Y ≤ Subgroup.normalizer (pPrimeCoreOf 3 Y : Set G) := le_normalizer_pPrimeCoreOf 3 Y
   have h1 : (pPrimeCoreOf 3 Y).relIndex Y = (pPrimeCoreOf 3 Y).relIndex X := by
-    have := relIndex_sup_eq (H := X) (N := pPrimeCoreOf 3 Y) (hXY.trans hYN)
+    have := relIndex_sup_right_of_le_normalizer (A := X) (D := pPrimeCoreOf 3 Y) (hXY.trans hYN)
     rwa [sup_comm, ← hY] at this
   have h2 : (pPrimeCoreOf 3 Y).relIndex X ∣
       (inSubgroup (aschbacherSolvableCore 3) X).relIndex X :=
@@ -145,14 +130,14 @@ private theorem index_dvd_card_range {Y J : Subgroup G} {Q : Type*} [Group Q] (�
       refine hY.le.trans (sup_le (le_sup_right.trans Subgroup.le_normalizer) ?_)
       exact (le_inf hnorm (hJY.trans hYN)).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
     have hcop : Nat.Coprime 3 (Nat.card ↥(φ.ker.map J.subtype ⊔ pPrimeCoreOf 3 Y)) := by
-      have hd := card_sup_dvd_card_mul (H := φ.ker.map J.subtype) (K := pPrimeCoreOf 3 Y)
+      have hd := card_sup_dvd_card_mul (H := φ.ker.map J.subtype) (N := pPrimeCoreOf 3 Y)
         (hK'J.trans (hJY.trans hYN))
       exact Nat.Coprime.coprime_dvd_right hd (Nat.Coprime.mul_right
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hker)
         (coprime_card_pPrimeCoreOf 3 Y))
     exact le_sup_left.trans (le_pPrimeCoreOf hle hN hcop)
   have h1 : (pPrimeCoreOf 3 Y).relIndex Y = (pPrimeCoreOf 3 Y).relIndex J := by
-    have := relIndex_sup_eq (H := J) (N := pPrimeCoreOf 3 Y) (hJY.trans hYN)
+    have := relIndex_sup_right_of_le_normalizer (A := J) (D := pPrimeCoreOf 3 Y) (hJY.trans hYN)
     rwa [sup_comm, ← hY] at this
   have h2 : (pPrimeCoreOf 3 Y).relIndex J ∣ (φ.ker.map J.subtype).relIndex J :=
     Subgroup.relIndex_dvd_of_le_left J hK'θ
@@ -180,7 +165,7 @@ private theorem index_dvd_1080
     obtain ⟨hdL, -, -, -, -, h6, -⟩ := Item148HJ.resProj_facts hS hB hc
     rw [hJres] at hYJ
     have hrange : Nat.card (Item148HJ.resProj Lb d).range = 1080 :=
-      HJRes2.card_of_isTripleCover_six h6
+      Res7DescFix.card_eq_of_isTripleCover_a6 h6
     have hker : ¬ 3 ∣ Nat.card ((Item148HJ.resProj Lb d).ker.map
         (inSubgroup perfectResidual (Lb ⊓ Subgroup.centralizer ({d} : Set G))).subtype) := by
       have hle : (Item148HJ.resProj Lb d).ker.map
@@ -188,7 +173,7 @@ private theorem index_dvd_1080
             inSubgroup (aschbacherSolvableCore 3) Lb := by
         rintro _ ⟨k, hk, rfl⟩
         exact (Item148HJ.mem_ker_resProj k).mp hk
-      exact fun h3 => Ronan148V.not_dvd_card_theta Lb (h3.trans (Subgroup.card_dvd_of_le hle))
+      exact fun h3 => Sec11.not_three_dvd_card_inSubgroup_theta Lb (h3.trans (Subgroup.card_dvd_of_le hle))
     have := index_dvd_card_range (Item148HJ.resProj Lb d) hYJ hker
     rwa [hrange] at this
   · push Not at hex
@@ -266,7 +251,7 @@ theorem isCentralProductA6Covers_of_five_sq_dvd
       rw [HJRes2.card_of_isTripleCover_ON hON] at h25X
       norm_num at h25X
     · exfalso
-      rw [HJRes2.card_of_isTripleCover_six hA6] at h25X
+      rw [Res7DescFix.card_eq_of_isTripleCover_a6 hA6] at h25X
       norm_num at h25X
     · exact hcp
 

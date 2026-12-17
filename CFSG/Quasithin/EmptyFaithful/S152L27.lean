@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.S152FinConj
 public import CFSG.Quasithin.EmptyFaithful.S152FinMain
 public import CFSG.Quasithin.EmptyFaithful.S1414Group
 public import CFSG.Quasithin.Background.B2FactorizationR2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -34,7 +37,7 @@ theorem thompsonJ_isWeaklyClosedIn [Finite G] (T : Subgroup G) : IsWeaklyClosedI
 
 theorem zSOf_le_V154 [Finite G] (T Mc M : Subgroup G) (B₀ : Subgroup (MulAut (V154 T Mc M))) :
     zSOf T Mc M B₀ ≤ V154 T Mc M := by
-  refine (S152Fin.commutator_le_of_le_normalizer ?_)
+  refine (commutator_le_left_of_le_normalizer ?_)
   intro y hy
   obtain ⟨hyM, hyN⟩ := hy
   obtain ⟨z, -, rfl⟩ := hyN
@@ -50,7 +53,7 @@ theorem centralizer_le_of_isUniqueM_zs [Finite G] {Mc ZS : Subgroup G}
     exact hz1 (Subgroup.mem_bot.1 (h ▸ Subgroup.mem_zpowers z))
   have hloc : IsTwoLocal (Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G)) :=
     ⟨Subgroup.zpowers z, hne, hP, rfl⟩
-  obtain ⟨K, hK, hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨K, hK, hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hCz : Subgroup.centralizer ({z} : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
     intro c hc
@@ -94,7 +97,7 @@ theorem lemma15227_three_of [Finite G] {T Mc M : Subgroup G} {B₀ : Subgroup (M
   have hz1 : (a : G) ≠ 1 := fun h => ha1 (Subtype.ext h)
   have hz2 : (a : G) ^ 2 = 1 := hV₂.2 _ (hZV hzZ)
   have hyV : g⁻¹ * (a : G) * g ∈ V154 (S : Subgroup G) Mc M := mem_conjSub.1 hzg
-  have hJT : thompsonJ (S : Subgroup G) ≤ S := thompsonJ_le_self151 _
+  have hJT : thompsonJ (S : Subgroup G) ≤ S := S152Fin.thompsonJ_le_left _
   have hVC : V154 (S : Subgroup G) Mc M ≤
       Subgroup.centralizer (thompsonJ (S : Subgroup G) : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 h1519.one_commute
@@ -117,10 +120,10 @@ theorem lemma15227_three_of [Finite G] {T Mc M : Subgroup G} {B₀ : Subgroup (M
   have hgc : conjSub g (V154 (S : Subgroup G) Mc M) =
       conjSub (g * n⁻¹) (V154 (S : Subgroup G) Mc M) := by
     have hg' : g = (g * n⁻¹) * n := by group
-    conv_lhs => rw [hg', conjSub_mul, F7.conjSub_eq_of_mem_normalizer hnV]
+    conv_lhs => rw [hg', conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hnV]
   have hcV : conjSub (g * n⁻¹) (V154 (S : Subgroup G) Mc M) ≤ S :=
     (conjSub_mono _ hVc).trans (((S152Fin.conjSub_pCoreOf_of_mem hcMc).le).trans
-      (pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le151 hs.qtfe.sylow hTMc)))
+      (pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTMc)))
   have hcw := (S152Fin.conjSub_le_wClos_zero (V := V154 (S : Subgroup G) Mc M) (g * n⁻¹) hcV).trans hw0
   rw [hgc, Subgroup.commutator_comm]
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 (hcw.trans inf_le_right)

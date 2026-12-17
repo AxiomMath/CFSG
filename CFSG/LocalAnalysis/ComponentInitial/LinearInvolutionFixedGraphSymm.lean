@@ -88,7 +88,7 @@ theorem exists_ternary_isometry_hom [Finite K] (hK : ringChar K ≠ 2) (d : Fin 
   have hζv : ∀ X v, (ζ X : Matrix (Fin 3) (Fin 3) K) *ᵥ v =
       ψ.symm ((traceZeroOrthogonalAction (SpecialLinearGroup.toGL X)).val (ψ v)) := fun X v => by
     change toLin' (LinearMap.toMatrix' _) v = _
-    rw [Matrix.toLin'_toMatrix']
+    rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
     rfl
   refine ⟨ζ, fun X => ?_, fun c hc => ?_⟩
   · set M := (ζ X : Matrix (Fin 3) (Fin 3) K) with hM

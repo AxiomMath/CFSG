@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.Od
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddUnitaryFrameMatrix
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddLinearFrameMatrix
 public import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitPermutationAction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,25 +25,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F14 (FunSet)
 open CFSG.ClassicalInvolution.Phan (Su blockEmb)
 open CFSG.ClassicalInvolution.Models (suMat suMat_mul)
 
-private lemma exists_odd_orderOf_lift_unitary {H G' : Type*} [Group H] [Finite H] [Group G']
-    (ψ : H →* G') (b : H) (hodd : Odd (orderOf (ψ b))) :
-    ∃ k : ℕ, Odd (orderOf (b ^ k)) ∧ ψ (b ^ k) = ψ b := by
-  have hN : orderOf b ≠ 0 := (orderOf_pos b).ne'
-  obtain ⟨e, m, hm, hNm⟩ := Nat.exists_eq_two_pow_mul_odd hN
-  have hcop : Nat.Coprime (2 ^ e) (orderOf (ψ b)) := Nat.Coprime.pow_left e
-    (Nat.coprime_two_left.mpr hodd)
-  obtain ⟨k, hk1, hk2⟩ := Nat.chineseRemainder hcop 0 1
-  refine ⟨k, ?_, ?_⟩
-  · have hdvd : 2 ^ e ∣ k := (Nat.modEq_zero_iff_dvd.mp hk1)
-    obtain ⟨l, rfl⟩ := hdvd
-    have h1 : (b ^ (2 ^ e * l)) ^ m = 1 := by
-      rw [← pow_mul, show 2 ^ e * l * m = 2 ^ e * m * l by ring, pow_mul, ← hNm,
-        pow_orderOf_eq_one, one_pow]
-    exact Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one h1)
-  · rw [map_pow]
-    have h1 : (ψ b) ^ k = (ψ b) ^ 1 := (pow_eq_pow_iff_modEq).mpr hk2
-    rw [h1, pow_one]
-
 private lemma exists_sylow_map_of_isSylowOf_unitary {X H : Type} [Group X] [Group H] [Finite X]
     [Finite H] {J Q : Subgroup X} (e : ↥J ≃* H)
     (hQ : CFSG.ABGLocalTools.IsSylowOf 2 Q J) :
@@ -56,22 +38,6 @@ private lemma exists_sylow_map_of_isSylowOf_unitary {X H : Type} [Group X] [Grou
   rw [hQ'coe] at hA
   obtain ⟨z, hzT, hzA⟩ := Subgroup.mem_map.mp hA
   exact ⟨z, hT ▸ Subgroup.mem_map_of_mem J.subtype hzT, hzA⟩
-
-private lemma mem_normalizer_conj_of_map_eq_unitary {G : Type*} [Group G] {H K : Subgroup G}
-    {c w : G} (hw : K.map (MulAut.conj w).toMonoidHom = K)
-    (hK : H = K.map (MulAut.conj c⁻¹).toMonoidHom) :
-    c⁻¹ * w * c ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, hK, Subgroup.map_map]
-  have hcomp : (MulAut.conj (c⁻¹ * w * c)).toMonoidHom.comp
-      (MulAut.conj c⁻¹).toMonoidHom =
-      (MulAut.conj c⁻¹).toMonoidHom.comp (MulAut.conj w).toMonoidHom := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulAut.conj_apply, MulEquiv.coe_toMonoidHom]
-    group
-  change K.map ((MulAut.conj (c⁻¹ * w * c)).toMonoidHom.comp
-    (MulAut.conj c⁻¹).toMonoidHom) = K.map ((MulAut.conj c⁻¹).toMonoidHom)
-  rw [hcomp, ← Subgroup.map_map]
-  rw [hw]
 
 private lemma unitaryFrameBlock_map_mulEquiv_su_two {F : Type} [Field F] [Finite F]
     {p f : ℕ} [Fact p.Prime] [CharP F p] (hF : Nat.card F = (p ^ f) ^ 2)
@@ -302,7 +268,7 @@ private lemma exists_unitaryLift_blockScalar
       primeFormP h (idGram F (2 * m + 1 + 1 + tail)) :=
     (MulAut.conj c).toMonoidHom.comp (unitaryCover h (2 * m + 1 + 1 + tail))
   obtain ⟨A, hA⟩ := MonoidHom.mem_range.mp hθD
-  obtain ⟨l, hAodd, hAeq⟩ := exists_odd_orderOf_lift_unitary
+  obtain ⟨l, hAodd, hAeq⟩ := exists_odd_pow_map_eq
     (primeFormConjHom h (idGram F (2 * m + 1 + 1 + tail))) A (by rwa [hA])
   let A₁ : primeFormUnitary h (idGram F (2 * m + 1 + 1 + tail)) := A ^ l
   have hA₁odd : Odd (orderOf A₁) := hAodd
@@ -503,11 +469,11 @@ private lemma theta_fixes_mul_inv_unitary
           (unitaryCover h (2 * m + 1 + 1 + tail))) : Set X) := by
     intro k
     rw [hU]
-    exact mem_normalizer_conj_of_map_eq_unitary
+    exact mem_normalizer_conj_of_map_eq
       (Subgroup.mem_normalizer_iff_map_conj_eq.mp (hwJ k)) (hPK k)
   have hUdiag : suMat U * Matrix.diagonal c' = Matrix.diagonal c' * suMat U := by
     refine commute_diagonal_of_commute_frameInvolution
-      (CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2) htail ?_ hconst
+      (RankThree.PartOne.Census3.two_ne_zero_of_charP hp2) htail ?_ hconst
     intro k
     have hcomm := commute_unitaryFrameInvolution_of_map_eq hF hp2
       (unitaryCover h (2 * m + 1 + 1 + tail))

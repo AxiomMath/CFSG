@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13d8b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13d8c
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13d8d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

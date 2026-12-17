@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.Adapters.LieModelSimple
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -40,7 +42,7 @@ theorem uc22p2214_two_le_pRank_use (D : Data G)
     rw [uc22p2214_conjClosure_eq_of_normal hKM hN]
     rcases hpre with h | ⟨hSz, -⟩
     · exact P2214R.two_le_pRank_of_sp4 D.M c.V hKM hsp hpp hp2
-        (P2214R.dvd_sq_sub_one (P2214R.dvd_of_cong h))
+        (dvd_sq_sub_one_of_dvd_add_one (dvd_of_cong h))
     · exact absurd (uc22p2214_three_dvd_card_sp4 hsp)
         (CFSG.LocalAnalysis.EvenBN.GMSK.not_three_dvd_card_of_lieModel_twistedB2 hSz)
   ·
@@ -52,7 +54,7 @@ theorem uc22p2214_two_le_pRank_use (D : Data G)
       exact Nat.odd_iff.2 (by omega)
     rw [uc22p2214_conjClosure_eq_of_normal hKM hN]
     rcases hpre with h | ⟨hSz, -⟩
-    · exact P2214R.two_le_pRank_of_su3 D.M c.V hKM hsu hodd hpp hp2 (P2214R.dvd_of_cong h)
+    · exact P2214R.two_le_pRank_of_su3 D.M c.V hKM hsu hodd hpp hp2 (dvd_of_cong h)
     · exact absurd
         ((P2214R.three_dvd_card_u3 hsu.2 hodd).trans (Subgroup.card_quotient_dvd_card _))
         (CFSG.LocalAnalysis.EvenBN.GMSK.not_three_dvd_card_of_lieModel_twistedB2 hSz)
@@ -63,7 +65,7 @@ theorem uc22p2214_two_le_pRank_use (D : Data G)
         (P2214R.dvd_index_center_bar2 D c hKC hq ?_)
       rw [CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_two
         (CFSG.Blueprint.LieModel.statedClassicalModel hL (by decide))]
-      exact (P2214R.dvd_sq_sub_one (P2214R.dvd_of_cong h)).mul_left _
+      exact (dvd_sq_sub_one_of_dvd_add_one (dvd_of_cong h)).mul_left _
     · exact (P2214S.false_of_isSz_of_isL2 hSz hL).elim
   ·
     have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hSz
@@ -74,7 +76,7 @@ theorem uc22p2214_two_le_pRank_use (D : Data G)
       rw [CFSG.LocalAnalysis.EvenBN.GMSK.card_of_lieModel_twistedB2 hSz]
       have h1 : p ∣ (2 ^ n) ^ 2 + 1 := by
         rw [← pow_mul, mul_comm]
-        exact P2214R.dvd_of_cong h
+        exact dvd_of_cong h
       exact (h1.mul_left _).mul_right _
 
 theorem uc22p2214_pre_of_not_j1 (D : Data G) {Ch : Choice2011 G} (c : Ctx22b D Ch)
@@ -168,8 +170,8 @@ theorem uc22p2214_s22_14_of_use5 (D : Data G) (Ch : Choice2011 G)
       have h5 : p = 5 → 2 ^ 12 ∣ Nat.card (Bar2 (conjClosure D.M K)) := by
         rintro rfl
         have hodd5 : Odd n → ¬ (2 : ℤ) ^ n ≡ -1 [ZMOD ((5 : ℕ) : ℤ)] := fun ⟨k, hk⟩ h => by
-          have := CFSG.RankThree.PartTwo.Census.mod_four_of_five_dvd_two_pow_add_one
-            (P2214R.dvd_of_cong h)
+          have := mod_four_of_dvd_five
+            (dvd_of_cong h)
           omega
         rcases hcl with ⟨hsp, hodd⟩ | ⟨hsu, hmod⟩ | ⟨⟨hn2, hL | hSz⟩, hc2⟩
         · rcases hpre with h | ⟨hSz, -⟩
@@ -186,7 +188,7 @@ theorem uc22p2214_s22_14_of_use5 (D : Data G) (Ch : Choice2011 G)
               (CFSG.LocalAnalysis.EvenBN.GMSK.not_three_dvd_card_of_lieModel_twistedB2 hSz)
         · rcases hpre with h | ⟨hSz, -⟩
           · exact P2214R.two_pow_twelve_dvd_pair D hV h1930 c hKC hq
-              (Or.inl ⟨hn2, hL, P2214R.dvd_of_cong h⟩) hc2
+              (Or.inl ⟨hn2, hL, dvd_of_cong h⟩) hc2
           · exact (P2214S.false_of_isSz_of_isL2 hSz hL).elim
         · exact P2214R.two_pow_twelve_dvd_pair D hV h1930 c hKC hq (Or.inr hSz) hc2
       exact fun b hb hb1 => uc22p2214_faith_of_R869NS5 D Ch h869 hV h1930 c hKC hKV

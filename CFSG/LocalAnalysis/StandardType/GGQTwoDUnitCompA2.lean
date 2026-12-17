@@ -22,7 +22,6 @@ import CFSG.Assembly.QuasithinDefs
 import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 import CFSG.Dihedral.DihedralFusionPrefixes
-import CFSG.Foundations
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DInputs
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FInputs
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Interface
@@ -121,7 +120,7 @@ theorem qtwoDB7_exists_pcomp {H J : Subgroup G}
         exact hJQ (Subgroup.mem_map_of_mem π hx)
       have hresJ : primeResidual 3 J' = ⊤ := by
         have : (primeResidual 3 J').Characteristic := primeResidual_characteristic 3 J'
-        rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hJq
+        rcases LocalCores.quasisimple_normal_subgroups hJq
           (N := primeResidual 3 J') inferInstance with htop | hcenter
         · exact htop
         · exfalso

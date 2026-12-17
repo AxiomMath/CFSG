@@ -156,7 +156,7 @@ theorem semilinear_cuspidal_characters_and_complete_family {F : Type} [Field F] 
     fun Rp hRp1 hRp => principalFamilyH_eq_of_reps hSigma hb hd Rp hRp1 hRp, ?_⟩
   ·
     intro θ hθ
-    rw [characterInertiaSubgroup_layer hSigma (classFunction_of_blocksIrr hθ.1)]
+    rw [characterInertiaSubgroup_layer hSigma (blocksIrr_classFunction hθ.1)]
     rfl
   ·
     intro θ

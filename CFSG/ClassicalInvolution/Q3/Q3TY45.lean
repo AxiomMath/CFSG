@@ -146,7 +146,7 @@ theorem minus_fixed_of_nodes_seven3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < 7 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < 7 - 1), 2 ≤ a →
       ∃ b, ∃ hb : b < 7 - 1, 2 ≤ b ∧ DNodes3.Adj (⟨a, h⟩ : Fin (7 - 1)) ⟨b, hb⟩ := by
     intro a h ha
@@ -212,7 +212,7 @@ theorem minus_fixed_of_nodes_seven3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map
       (locAut hΩ.conjInvariant htz).toMonoidHom = locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]
@@ -355,7 +355,7 @@ theorem minus_fixed_of_nodes_seven3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
       have hperf' : ⁅rankOne (minusDatum (7) hirr).rootGroup k,
           rankOne (minusDatum (7) hirr).rootGroup k⁆ =
           rankOne (minusDatum (7) hirr).rootGroup k :=
-        le_antisymm (commutator_self_le _) hperf
+        le_antisymm (Subgroup.commutator_le_self _) hperf
       intro l hl
       have h2' : ⁅(rankOne (minusDatum (7) hirr).rootGroup k).map
           (MulAut.conj x').toMonoidHom, (rankOne (minusDatum (7) hirr).rootGroup k).map
@@ -433,12 +433,12 @@ theorem PartnerPatternMinus3.of_fixed_nodes {m : ℕ} (hm : 5 ≤ m)
       rw [hyz] at this
       rw [this]
       exact ⟨j ⟨0, by omega⟩, mem_centralizingMembers_of_commutes
-        (hjΩ _ (by show 0 + 2 < m; omega)).1.1 c.hz.mem (commutes_symm (hjK _)), rfl⟩
+        (hjΩ _ (by show 0 + 2 < m; omega)).1.1 c.hz.mem (Commutes.symm (hjK _)), rfl⟩
     have hK2 : Commutes K (nd.J ⟨2, by omega⟩) := by
       rw [← h0]
       exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp)) (by fr_idx)
     have hJ2 : nd.J ⟨2, by omega⟩ ∈ centralizingMembers Ω {z} :=
-      mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (commutes_symm hK2)
+      mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (Commutes.symm hK2)
     have heq : conjSub (y₀ : G) (j ⟨0, by omega⟩) = nd.J ⟨2, by omega⟩ :=
       c.eq_of_locImg_eq hmemy hJ2 (by rw [himg, hx2])
     rw [heq]

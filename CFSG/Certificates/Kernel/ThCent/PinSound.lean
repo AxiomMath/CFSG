@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.ThCent.PinSoundBase
 
 public import Certificates.Data.Kernel.ThCent.Pin
 public import CFSG.Certificates.Kernel.Th.Spec.FwdRel
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem pkMat_wordZ (a b : J) {A B Bi : ℕ} (hA : 𝕄 a = pkMat A) (hB : 𝕄 
     have hw' : CFSG.Sporadic.Th.lettersOK w = true :=
       List.all_eq_true.2 fun l' hl' => List.all_eq_true.1 hw l' (List.mem_cons_of_mem _ hl')
     change pkMat (strictF (mulB c rm X (letZ A B Bi l)) (wordFrom c rm A B Bi w)) = _
-    rw [strictF_eq, ih hw' _ (g * pairLetters a b l) (by rw [pkMat_mulB hk, hX, hlet l hl,
+    rw [KD.ThCent.L.strictF_eq7, ih hw' _ (g * pairLetters a b l) (by rw [pkMat_mulB hk, hX, hlet l hl,
       mat_mul]), wordG, wordG, List.map_cons, List.prod_cons, mul_assoc]
 
 theorem pkMat_initPk (g h : J) {A B : ℕ} (hA : 𝕄 g = pkMat A) (hB : 𝕄 h = pkMat B) :
@@ -69,8 +70,8 @@ theorem pkMat_initPk (g h : J) {A B : ℕ} (hA : 𝕄 g = pkMat A) (hB : 𝕄 h 
   · by_cases h1 : r = 1
     · subst h1
       exact hB.symm
-    · have e0 : Nat.beq r 0 = false := beq_false' h0
-      have e1 : Nat.beq r 1 = false := beq_false' h1
+    · have e0 : Nat.beq r 0 = false := nbeqF h0
+      have e1 : Nat.beq r 1 = false := nbeqF h1
       rw [e0, e1, ite_eq_right h0, ite_eq_right h1]
       exact (pkMat_one hk).trans mat_one.symm
 
@@ -89,21 +90,21 @@ theorem pkMat_runPk : ∀ (prog : List Op), powsOK prog = true → ∀ (R : ℕ 
       · subst hrk
         rw [show Nat.beq r r = true from Nat.beq_refl r, Function.update_self]
         exact hv
-      · rw [beq_false' hrk, Function.update_of_ne hrk]
+      · rw [nbeqF hrk, Function.update_of_ne hrk]
         exact hR r
     rw [List.foldl_cons]
     cases op with
     | mul i j k =>
       change pkMat (strictF (mulB c rm (R i) (R j))
         (fun v => runPk c rm ONE prog (updN R k v)) r) = _
-      rw [strictF_eq]
+      rw [KD.ThCent.L.strictF_eq7]
       exact pkMat_runPk prog hp' _ _ (hupd k _ (RJ i * RJ j) (by rw [pkMat_mulB hk, hR, hR,
         mat_mul])) r
     | pow e i k =>
       have he : e < 64 := Nat.blt_eq.mp hop
       change pkMat (strictF (powB c rm ONE (R i) e 6)
         (fun v => runPk c rm ONE prog (updN R k v)) r) = _
-      rw [strictF_eq]
+      rw [KD.ThCent.L.strictF_eq7]
       exact pkMat_runPk prog hp' _ _ (hupd k _ (RJ i ^ e) (by rw [pkMat_powB hk _ _ _ (by
         norm_num; omega), hR, mat_pow])) r
 

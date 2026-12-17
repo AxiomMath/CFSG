@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -14,55 +17,6 @@ open scoped commutatorElement
 section Aux
 
 variable {G : Type} [Group G]
-
-theorem commutator_le_inf_of_normalizer {Q A : Subgroup G}
-    (hAQ : A ≤ Subgroup.normalizer (Q : Set G)) (hQA : Q ≤ Subgroup.normalizer (A : Set G)) :
-    ⁅Q, A⁆ ≤ Q ⊓ A := by
-  rw [Subgroup.commutator_le]
-  intro q hq a ha
-  refine ⟨?_, ?_⟩
-  · have h1 : a * q⁻¹ * a⁻¹ ∈ Q :=
-      (Subgroup.mem_normalizer_iff.mp (hAQ ha) q⁻¹).mp (Subgroup.inv_mem _ hq)
-    have : ⁅q, a⁆ = q * (a * q⁻¹ * a⁻¹) := by simp [commutatorElement_def, mul_assoc]
-    rw [this]
-    exact mul_mem hq h1
-  · have h1 : q * a * q⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hQA hq) a).mp ha
-    have : ⁅q, a⁆ = (q * a * q⁻¹) * a⁻¹ := by simp [commutatorElement_def]
-    rw [this]
-    exact mul_mem h1 (Subgroup.inv_mem _ ha)
-
-theorem commutator_le_of_le_normalizer {N A : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (N : Set G)) : ⁅N, A⁆ ≤ N := by
-  rw [Subgroup.commutator_le]
-  intro n hn a ha
-  have h1 : a * n⁻¹ * a⁻¹ ∈ N :=
-    (Subgroup.mem_normalizer_iff.mp (hA ha) n⁻¹).mp (Subgroup.inv_mem _ hn)
-  have : ⁅n, a⁆ = n * (a * n⁻¹ * a⁻¹) := by simp [commutatorElement_def, mul_assoc]
-  rw [this]
-  exact mul_mem hn h1
-
-theorem le_normalizer_sup {A X Y : Subgroup G} (hX : A ≤ Subgroup.normalizer (X : Set G))
-    (hY : A ≤ Subgroup.normalizer (Y : Set G)) :
-    A ≤ Subgroup.normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hX ha),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hY ha)]
-
-theorem le_normalizer_inf {A X Y : Subgroup G} (hX : A ≤ Subgroup.normalizer (X : Set G))
-    (hY : A ≤ Subgroup.normalizer (Y : Set G)) :
-    A ≤ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_inf_eq _ _ _ (MulAut.conj a).injective,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hX ha),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hY ha)]
-
-theorem le_normalizer_commutator {X A : Subgroup G} (hX : A ≤ Subgroup.normalizer (X : Set G)) :
-    A ≤ Subgroup.normalizer ((⁅X, A⁆ : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hX ha),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer ha)]
 
 end Aux
 
@@ -124,13 +78,13 @@ theorem not_blockIrred_of_levi {Q A L : Subgroup G} {J : Type} [Group J] [Finite
   have hUA : U ≤ A := (Subgroup.commutator_mono hQAA le_rfl).trans hperf.le
   have hZU : Z ≤ U := inf_le_left
   have hZc : Z ≤ Subgroup.centralizer (A : Set G) := inf_le_right
-  have hUn : A ≤ Subgroup.normalizer (U : Set G) := le_normalizer_commutator hQAn
+  have hUn : A ≤ Subgroup.normalizer (U : Set G) := normalizer_commutator_of_normalizes hQAn
   have hZn : A ≤ Subgroup.normalizer (Z : Set G) := by
     have hAZ : A ≤ Subgroup.centralizer (Z : Set G) := fun a ha =>
       Subgroup.mem_centralizer_iff.2 fun z hz => (Subgroup.mem_centralizer_iff.1 (hZc hz) a ha).symm
     exact hAZ.trans (Subgroup.centralizer_le_normalizer _)
   have hWn : A ≤ Subgroup.normalizer (((U ⊓ R) ⊔ Z : Subgroup G) : Set G) :=
-    le_normalizer_sup (le_normalizer_inf hUn hRn) hZn
+    H13.Ch4.CentK.le_normalizer_sup_centKU5 (St84.Setup.s46sp4q_le_normalizer_inf hUn hRn) hZn
   rcases hirr ((U ⊓ R) ⊔ Z) le_sup_right (sup_le inf_le_left hZU) hWn with hW | hW
   ·
     have hUR : U ⊓ R ≤ Z := le_sup_left.trans hW.le
@@ -139,7 +93,7 @@ theorem not_blockIrred_of_levi {Q A L : Subgroup G} {J : Type} [Group J] [Finite
     have hNR : N ≤ R := hNle.trans hQ0R
     have h1 : ⁅N, A⁆ ≤ U ⊓ R :=
       le_inf (Subgroup.commutator_mono (hNR.trans hRQA) le_rfl)
-        ((Subgroup.commutator_mono hNR le_rfl).trans (commutator_le_of_le_normalizer hRn))
+        ((Subgroup.commutator_mono hNR le_rfl).trans (commutator_le_left_of_le_normalizer hRn))
     have hNAA : ⁅⁅N, A⁆, A⁆ = ⊥ :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.2 ((h1.trans hUR).trans hZc)
     have hAN : ⁅A, N⁆ = ⊥ := by

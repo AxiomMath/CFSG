@@ -20,8 +20,8 @@ theorem a2lE6_commutes_levi_hiE6 {K : Type} [Field K] :
   have hQmap : (rootGroup (rootOperatorFamily .E6) K hiE6 ⊔
       rootGroup (rootOperatorFamily .E6) K (-hiE6)).map (adjointGroup .E6 K).subtype =
         rootSubgroup .E6 K hiE6 ⊔ rootSubgroup .E6 K (-hiE6) := by
-    rw [Subgroup.map_sup, map_subtype_rootGroup _ isRoot_hiE6,
-      map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE6)]
+    rw [Subgroup.map_sup, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_hiE6,
+      StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_hiE6)]
   have hcomm' : Commutes (⨆ k, rankOne (adjDatum (rootOperatorFamily .E6) K).rootGroup
       (e6A5Node k)) (rootGroup (rootOperatorFamily .E6) K hiE6 ⊔
         rootGroup (rootOperatorFamily .E6) K (-hiE6)) :=

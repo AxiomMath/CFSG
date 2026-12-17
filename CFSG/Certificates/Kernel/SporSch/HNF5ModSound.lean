@@ -5,6 +5,8 @@ public import Certificates.Data.Kernel.SporSch.HNF5Dig
 public import CFSG.Certificates.Kernel.SporSch.HNF5Sound
 public import CFSG.Sporadic.HNSchreier.ModuleCheckInputs
 import CFSG.Certificates.Kernel.SporSch.HNF5Lane
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -18,7 +20,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.Sporadic.He.Native CFSG.Sporadic.HNSchreier.Nativ
 
 theorem vec5_get (x : Nat) {j : Nat} (hj : j < 133) : (vec5 x)[j]! = lane5 x j := by
   unfold vec5
-  rw [LyM.ofFn_get! _ hj]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
 
 theorem dig5_sound {x : Nat} {cs : List Char} (h : dig5K x cs = true) :
     digitVec (String.ofList cs) = vec5 x := by
@@ -130,7 +132,7 @@ theorem lin5_sound {A B : Array (Array Nat)} {T1 T2 T3 T4 T5 C : Nat → Nat}
 
 private theorem rows5_row (V : Nat → Nat) {t : Nat} (ht : t < 133) : (rows5 V)[t]! = vec5 (V t) := by
   unfold rows5
-  rw [LyM.ofFn_get! _ ht]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ht]
   rfl
 
 private theorem canon5_of {x : Nat} (hx : x < 2 ^ 2128) (hl : ∀ j < 133, lane5 x j < 5) :
@@ -217,7 +219,7 @@ theorem inv5_sound {X Y : Nat → Nat} (hX : Canon5 X) (hY : Canon5 Y)
     · rw [← hT i hi k hk]
       refine Finset.sum_congr rfl fun j hj => ?_
       have hj' := Finset.mem_range.1 hj
-      rw [hP i hi j hj', LyM.ofFn_get! _ hj', LyM.ofFn_get! _ hk]
+      rw [hP i hi j hj', GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj', GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
 
 private theorem skipOne_lt {b : Nat} (hb : b < 132) : skipOne b < 133 := by
   unfold skipOne
@@ -245,7 +247,7 @@ private theorem sum_skipOne (g : Nat → ZMod 5) :
 private theorem minorRows_get (X : Array (Array Nat)) {a b : Nat} (ha : a < 132) (hb : b < 132) :
     ((minorRows X)[a]!)[b]! = (X[skipOne a]!)[skipOne b]! := by
   unfold minorRows
-  rw [LyM.ofFn_get! _ ha, LyM.ofFn_get! _ hb]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ha, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hb]
 
 private theorem fixRow5_one (C : Nat → Nat) : fixRow5 C 1 = idRow5 1 := rfl
 
@@ -253,7 +255,7 @@ private theorem fixRow5_eq {C : Nat → Nat} (hC : Canon5 C) {i : Nat} (hi : i <
     fixRow5 C i = ∑ j ∈ Finset.range 133, (if j = 1 then 0 else lane5 (C i) j) * 2 ^ (16 * j) := by
   unfold fixRow5
   have hb : ¬ Nat.beq i 1 = true := fun hc => h1 (Nat.eq_of_beq_eq_true hc)
-  rw [LyM.nIf_eqL, ite_eq_right hb]
+  rw [nIf_eq, ite_eq_right hb]
   change C i - lane5 (C i) 1 <<< 16 = _
   rw [Nat.shiftLeft_eq]
   have e : ∀ j, lane5 (C i) j * 2 ^ (16 * j) = (if j = 1 then 0 else lane5 (C i) j) * 2 ^ (16 * j) +
@@ -337,7 +339,7 @@ theorem minor5_sound {C C' Y : Nat → Nat} (hC : Canon5 C) (hY : Canon5 Y)
   · rw [← hM a ha c hc]
     refine Finset.sum_congr rfl fun b hb => ?_
     have hb' := Finset.mem_range.1 hb
-    rw [hP a ha b hb', LyM.ofFn_get! _ hb', LyM.ofFn_get! _ hc]
+    rw [hP a ha b hb', GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hb', GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hc]
 
 private theorem arr_ext5 {a b : Array (Array Nat)} (hs : a.size = b.size)
     (h : ∀ i < a.size, a[i]! = b[i]!) : a = b :=

@@ -11,17 +11,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 
 variable {G : Type*} [Group G]
 
-theorem subsingleton_outer_of_inner (h : ∀ α : MulAut G, ∃ g : G, α = MulAut.conj g) :
-    Subsingleton (Outer G) := by
-  refine ⟨fun a b => ?_⟩
-  induction a using QuotientGroup.induction_on with
-  | H α =>
-    induction b using QuotientGroup.induction_on with
-    | H β =>
-      rw [QuotientGroup.eq]
-      obtain ⟨g, hg⟩ := h (α⁻¹ * β)
-      exact ⟨g, hg.symm⟩
-
 theorem isSolvable_outer_of_inner (h : ∀ α : MulAut G, ∃ g : G, α = MulAut.conj g) :
     Group.IsSolvable (Outer G) := by
   have := subsingleton_outer_of_inner h
@@ -70,28 +59,9 @@ theorem quotKerAut_of_inner {J : Type*} [Group J] {E : Subgroup J} [E.Normal]
       rw [pow_zero, Nat.card_eq_one_iff_unique]
       exact ⟨QuotientGroup.subsingleton_quotient_top, inferInstance⟩)
 
-theorem inner_of_equiv {T S : Type*} [Group T] [Group S] (e : T ≃* S)
-    (h : ∀ α : MulAut S, ∃ g : S, α = MulAut.conj g) :
-    ∀ α : MulAut T, ∃ g : T, α = MulAut.conj g := by
-  intro α
-  obtain ⟨s, hs⟩ := h ((e.symm.trans α).trans e)
-  refine ⟨e.symm s, MulEquiv.ext fun t => ?_⟩
-  have h1 := congrArg (fun β : MulAut S => e.symm (β (e t))) hs
-  simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulAut.conj_apply] at h1
-  rw [MulAut.conj_apply, h1, map_mul, map_mul, map_inv, MulEquiv.symm_apply_apply]
-
 theorem isSolvable_outer_of_mulEquiv {T S : Type*} [Group T] [Group S] (e : T ≃* S)
     (h : ∀ α : MulAut S, ∃ g : S, α = MulAut.conj g) : Group.IsSolvable (Outer T) :=
   isSolvable_outer_of_inner (inner_of_equiv e h)
-
-theorem center_eq_bot_of_isSimpleGroup [IsSimpleGroup G] (h : ∃ a b : G, a * b ≠ b * a) :
-    Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with hc | hc
-  · exact hc
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ Subgroup.center G := hc ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
 
 theorem bijective_of_surjective_of_isSimpleGroup {F H : Type*} [Group F] [IsSimpleGroup F]
     [Group H] (f : F →* H) (hs : Function.Surjective f) (hne : ∃ x, f x ≠ 1) :

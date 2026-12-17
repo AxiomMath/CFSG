@@ -32,7 +32,7 @@ theorem pCoreOf_eq_map_of_inf : pCoreOf 2 NQ = (pCoreOf 2 Q).map (iK A hgen) := 
   have := range_normal A hgen
   have hodd' : Odd (iK A hgen).range.index := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd)
   rw [pCoreOf_eq_inf_of_odd (Inn := (iK A hgen).range) NQ hodd', hNQ,
-    pCoreOf_map_of_injective _ (iK_injective A hgen hcen)]
+    ASVolI.burnsideB46_pCoreOf_map _ (iK_injective A hgen hcen)]
 
 variable {U P P' : Subgroup C} {z t : C} {V4 : Subgroup C} (SV : UnStdV C U P P' z t V4)
   (hQP : Q.map ε.toMonoidHom = P) (hU : A.TD.map ε.toMonoidHom = U)
@@ -44,14 +44,14 @@ theorem lamK_z_mem_centerOf_perfectCore : lamK A hgen ε z ∈ centerOf (perfect
     exact perfectCore_map_of_injective ε.toMonoidHom ε.injective Q
   have hcenter : centerOf (perfectCore P) = (centerOf (perfectCore Q)).map ε.toMonoidHom := by
     rw [hperf]
-    exact centerOf_map_of_injective ε.toMonoidHom ε.injective _
+    exact ASVolI.burnsideB46_centerOf_map ε.toMonoidHom ε.injective _
   have h1 := SV.z_ZP
   rw [hcenter] at h1
   have h2 : ε.symm z ∈ centerOf (perfectCore Q) := by
     obtain ⟨x, hx, hxz⟩ := h1
     have : ε.symm z = x := by rw [← hxz]; simp
     rwa [this]
-  rw [perfectCore_eq_map_of_inf A hgen hcen hodd hNQ, centerOf_map_of_injective _
+  rw [perfectCore_eq_map_of_inf A hgen hcen hodd hNQ, ASVolI.burnsideB46_centerOf_map _
     (iK_injective A hgen hcen)]
   exact ⟨ε.symm z, h2, rfl⟩
 
@@ -84,10 +84,10 @@ theorem lamK_V4_eq (hNQ' : NQ' ⊓ (iK A hgen).range = Q'.map (iK A hgen))
     V4.map (lamK A hgen ε) = centerOf (pCoreOf 2 NQ') := by
   have h1 : pCoreOf 2 P' = (pCoreOf 2 Q').map ε.toMonoidHom := by
     rw [← hQP']
-    exact pCoreOf_map_of_injective _ ε.injective Q'
+    exact ASVolI.burnsideB46_pCoreOf_map _ ε.injective Q'
   have h2 : V4 = (centerOf (pCoreOf 2 Q')).map ε.toMonoidHom := by
     rw [SV.V4_eq, h1]
-    exact centerOf_map_of_injective _ ε.injective _
+    exact ASVolI.burnsideB46_centerOf_map _ ε.injective _
   have h3 : V4.map ε.symm.toMonoidHom = centerOf (pCoreOf 2 Q') := by
     rw [h2, Subgroup.map_map]
     have : ε.symm.toMonoidHom.comp ε.toMonoidHom = MonoidHom.id D := by
@@ -95,7 +95,7 @@ theorem lamK_V4_eq (hNQ' : NQ' ⊓ (iK A hgen).range = Q'.map (iK A hgen))
       simp
     rw [this, Subgroup.map_id]
   rw [pCoreOf_eq_map_of_inf A hgen hcen hodd hNQ',
-    centerOf_map_of_injective _ (iK_injective A hgen hcen), ← h3, Subgroup.map_map]
+    ASVolI.burnsideB46_centerOf_map _ (iK_injective A hgen hcen), ← h3, Subgroup.map_map]
   rfl
 
 include hcen hU SV in

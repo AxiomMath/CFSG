@@ -74,7 +74,7 @@ theorem rho_eq_one_of_fix_A0 (hNo : NoA2 S g) (hΩ : OmegaCase H C ht ht1 hVQ)
     (hyA : ∀ v ∈ A0 (nqRep S g t D.hX) (aV ht), nqRep S g t D.hX y v = v) (v : NQ S g t) :
     nqRep S g t D.hX y v = v := by
   have haQ := H.conj_mem
-  have htN := self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have hthb : t ∈ S.Lbar ((D.h : G) * g) := mem_Lbar_of_pair H ht D.hh
   have hb0 : bV (mem_Lbar_of_pair H ht D.hh) ≠ 0 := by
     intro h0
@@ -113,7 +113,7 @@ theorem rho_eq_one_of_fix_A0 (hNo : NoA2 S g) (hΩ : OmegaCase H C ht ht1 hVQ)
     rw [OneMemClass.coe_one, one_mul] at hx
     exact ⟨x, hx, x', hx', hxx'⟩
   have hcore := comm_mem_zpowers_of_comm_mem haQ hext htN ht1
-    (fun a ha b hb => Lbar_comm S (H.mul D.h).conj_mem ha hb) hprod r.2 hA hB
+    (fun a ha b hb => Setting.Lbar_comm S (H.mul D.h).conj_mem ha hb) hprod r.2 hA hB
   have hRD := timmesfeld_6_5_omega H hNo C ht ht1 hVQ hΩ D.hN0 D.hh D.hb D.hX D.hE
   have h1 : A0 (nqRep S g t D.hX) (aV ht) ≤ fixSpace (nqRep S g t D.hX y) := fun u hu =>
     mem_fixSpace.mpr (hyA u hu)

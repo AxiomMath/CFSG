@@ -14,24 +14,6 @@ variable {G : Type} [Group G]
 
 namespace Sec12Fus
 
-theorem exists_isSylowOf_ge [Finite G] {p : ℕ} [Fact p.Prime] {K X : Subgroup G} (hXK : X ≤ K)
-    (hX : IsPGroup p X) : ∃ P : Subgroup G, IsSylowOf p P K ∧ X ≤ P := by
-  have hX' : IsPGroup p (X.subgroupOf K) := hX.of_equiv (Subgroup.subgroupOfEquivOfLe hXK).symm
-  obtain ⟨Q, hQ⟩ := hX'.exists_le_sylow
-  refine ⟨(Q : Subgroup ↥K).map K.subtype, ⟨Subgroup.map_subtype_le _, ?_, ?_⟩, ?_⟩
-  · exact Q.isPGroup.map K.subtype
-  · have hsub : ((Q : Subgroup ↥K).map K.subtype).subgroupOf K = (Q : Subgroup ↥K) :=
-      Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
-    have : ((Q : Subgroup ↥K).map K.subtype).relIndex K = (Q : Subgroup ↥K).index := by
-      unfold Subgroup.relIndex
-      rw [hsub]
-    rw [this]
-    exact Q.not_dvd_index
-  · intro x hx
-    have hxK : x ∈ K := hXK hx
-    have : (⟨x, hxK⟩ : ↥K) ∈ X.subgroupOf K := hx
-    exact ⟨⟨x, hxK⟩, hQ this, rfl⟩
-
 theorem pElement_normalizes_thetaComponentsAt_gen [Finite G] {p : ℕ}
     (hnorm : SelectedPrimeElementsNormalizeThetaComponents) (hrank : evenRank G ≤ 3)
     (hp : p.Prime) (hp3 : 3 < p) {a y : G} (hya : y * a = a * y)

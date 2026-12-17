@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Closure.Line3
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Timmesfeld.Special.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,7 +30,7 @@ theorem mul_sq_sq_eq_of_orderOf_eq_three (hclass : ∃ d₀ : G, D = {g | IsConj
   have hainv : a⁻¹ = a := hD.inv_eq ha
   have hbinv : b⁻¹ = b := hD.inv_eq hb
   obtain ⟨hwD, hcw, -, hbcb⟩ := sq_mem_of_orderOf_eq_four hD hc hb hcb
-  have hbraid : a * b * a = b * a * b := Closure.braid_of_orderOf_eq_three ha2 hb2 hab
+  have hbraid : a * b * a = b * a * b := braid_of_orderOf_eq_three ha2 hb2 hab
   have hρ : (a * b) ^ 3 = 1 := by rw [← hab]; exact pow_orderOf_eq_one _
   have haca : a * c * a = c := by rw [hac.eq, mul_assoc, ha2, mul_one]
   obtain ⟨c₁, hc₁⟩ : ∃ x, x = b * c * b := ⟨_, rfl⟩

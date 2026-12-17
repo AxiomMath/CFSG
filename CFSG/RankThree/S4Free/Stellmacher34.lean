@@ -5,6 +5,7 @@ public import CFSG.RankThree.S4Free.Stellmacher33
 public import CFSG.RankThree.S4Free.Stellmacher32
 public import CFSG.RankThree.S4Free.StellmacherSzAll
 public import CFSG.RankThree.S4Free.Stellmacher34Perf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

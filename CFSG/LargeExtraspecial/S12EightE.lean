@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.S12Eight
 public import CFSG.LargeExtraspecial.S12EightB
 public import CFSG.LargeExtraspecial.S12EightC
 public import CFSG.LargeExtraspecial.S12Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -223,7 +226,7 @@ theorem s12_eight_caseB {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z
     have hinf : U₀ ⊓ (ZMod 2) ∙ ã = ⊥ := by
       rw [eq_bot_iff]
       rintro v ⟨hv1, hv2⟩
-      rcases OrthoF2.mem_span_singleton_iff.mp hv2 with h | h
+      rcases mem_span_singleton_iff.mp hv2 with h | h
       · rw [h]; exact Submodule.zero_mem _
       · exact absurd (h ▸ hv1) haU₀
     have h1 := Submodule.finrank_sup_add_finrank_inf_eq U₀ ((ZMod 2) ∙ ã)
@@ -281,8 +284,8 @@ theorem s12_eight_caseB {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z
         rw [hY, LinearMap.BilinForm.orthogonal_orthogonal S.q_nondegenerate S.polarBilin_isRefl,
           Submodule.mem_span_pair] at hwYY
         obtain ⟨c₁, c₂, hcw⟩ := hwYY
-        rcases OrthoF2.zmod2_eq_zero_or_eq_one c₁ with rfl | rfl <;>
-          rcases OrthoF2.zmod2_eq_zero_or_eq_one c₂ with rfl | rfl
+        rcases A2Mod.zmodTwo_eq_zero_or_one c₁ with rfl | rfl <;>
+          rcases A2Mod.zmodTwo_eq_zero_or_one c₂ with rfl | rfl
         · simp at hcw
           exact hw0 hcw.symm
         · simp at hcw

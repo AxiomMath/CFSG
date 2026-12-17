@@ -178,7 +178,7 @@ theorem ggQTwoXInLU_blockJ {n : ℕ} {K : Type} [Field K] [Finite K]
     SUTorus.isQuasisimple_map_blockSU (f := 1) C.field (ψ := C.φ) C.ker_le hS3 hSq
   have hBcomp : IsComponentOf ((TableBUE.blockSU (K := K) (n := 1) S).map C.φ)
       (C.φ.range ⊓ Subgroup.centralizer (D : Set G)) :=
-    ⟨isSubnormal_le_of_assembly hsubB, hsubB, hqB⟩
+    ⟨IsSubnormal.le hsubB, hsubB, hqB⟩
   have hJB : J = (TableBUE.blockSU (K := K) (n := 1) S).map C.φ := by
     rcases isComponentOf_le_or_commutator_eq_bot hBcomp hJ.2.1 with h | h
     · exact le_antisymm hJi h

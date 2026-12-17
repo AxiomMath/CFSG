@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec92Basic
 public import CFSG.RankThree.GF2n.Stroth80.Sec12Basic
 public import CFSG.RankThree.GF2n.Stroth80.Sec311Stmt
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Core
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -56,7 +57,7 @@ theorem sec9_N51 (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
 theorem sec9_conj_Wt_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {ρ : G}
     (hρ : ρ ∈ Rt M (LB M Q B) t) :
     conjSubgroup ρ (Wt Q (Vt M (LB M Q B) B Z t)) = Wt Q (Vt M (LB M Q B) B Z t) := by
-  rw [conjSubgroup_eq_self_iff]
+  rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   refine Subgroup.mem_normalizer_iff.mpr fun w => ⟨fun hw => sec9_conj_mem_Wt hc ht hρ hw,
     fun hw => ?_⟩
   have h1 := sec9_conj_mem_Wt hc ht ((Rt M (LB M Q B) t).inv_mem hρ) hw
@@ -67,7 +68,7 @@ theorem sec9_conj_Wt_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {ρ : G
 theorem sec9_conj_Vt_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {ρ : G}
     (hρ : ρ ∈ Rt M (LB M Q B) t) :
     conjSubgroup ρ (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-  conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hρ)
+  LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hρ)
 
 theorem sec9_numerics (h34 : Stroth34Statement) (h1 : Step91OrderQBStatement)
     (h2 : Step91OrderVQBStatement) {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec9Hyp hc n t) :
@@ -123,7 +124,7 @@ theorem stroth91b_of_steps (h34 : Stroth34Statement) (h311a : Stroth311aStatemen
   have hQQB : Nat.card ↥(Q ⊓ QB B) = Nat.card Z ^ (n + 1) := h35'.2.2.2
   set V := Vt M (LB M Q B) B Z t with hVd
   set W := Wt Q V with hWd
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hWQ : W ≤ Q := inf_le_left
   have hVW : V ≤ W := fun v hv => ⟨hVQ hv, Subgroup.mem_centralizer_iff.mpr fun h hh =>
@@ -145,9 +146,9 @@ theorem stroth91b_of_steps (h34 : Stroth34Statement) (h311a : Stroth311aStatemen
   have hq2 : 2 ≤ Nat.card Z := by have := hc.hyp.q4; omega
   obtain ⟨hX₂c, hVX₂⟩ := sec9_numerics h34 h1 h2 hs
   have hX₁c : Nat.card ↥(QB (conjSubgroup r B) ⊓ W) = Nat.card Z ^ n := by
-    rw [hX₁eq, card_conjSubgroup, hX₂c]
+    rw [hX₁eq, natCard_conjSubgroup, hX₂c]
   have hVX₁ : Nat.card ↥(V ⊓ (QB (conjSubgroup r B) ⊓ W)) = Nat.card Z ^ 4 := by
-    rw [hVX₁eq, card_conjSubgroup, hVX₂]
+    rw [hVX₁eq, natCard_conjSubgroup, hVX₂]
   have hI : Nat.card ↥((QB (conjSubgroup r B) ⊓ W) ⊓ (QB B ⊓ W)) ≤ Nat.card Z ^ 3 := by
     have e := h3 G M Q Z B hc n t hs r hr _ _ rfl rfl
     have : (QB (conjSubgroup r B) ⊓ W) ⊓ (QB B ⊓ W) = QB (conjSubgroup r B) ⊓ QB B ⊓ W := by
@@ -187,7 +188,7 @@ theorem sec9_card_X₁ (hc : Ctx M Q Z B) {t r : G} (ht : t ∈ LB M Q B)
     Nat.card ↥(QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t)) =
       Nat.card ↥(QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) := by
   rw [QB_conj, ← sec9_conj_Wt_eq hc ht hr, ← conjSubgroup_inf, sec9_conj_Wt_eq hc ht hr,
-    card_conjSubgroup]
+    natCard_conjSubgroup]
 
 theorem step92Nontriv_of (h34 : Stroth34Statement) (hA : Sec9AExistsStatement)
     (h91b : Stroth91bStatement) (hn5 : Sec9NGeFiveStatement) (h1 : Step91OrderQBStatement)
@@ -258,7 +259,7 @@ theorem step92Nontriv_of (h34 : Stroth34Statement) (hA : Sec9AExistsStatement)
       rw [e] at h1
       rw [← h1] at hx
       exact hx
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hnorm
   rw [hWeq, inf_comm, hVX₂, hX₂c, hs.card_V, hs.card_W h34, hn] at hprod
   have h6 : Nat.card Z ^ (2 * 5 - 3) * Nat.card Z ^ 4 = Nat.card Z ^ 5 * Nat.card Z ^ 5 := hprod
   rw [← pow_add, ← pow_add] at h6

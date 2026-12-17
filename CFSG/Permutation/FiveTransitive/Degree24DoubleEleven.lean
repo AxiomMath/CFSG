@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.Degree24StabilizerOneBelow
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -35,7 +36,7 @@ theorem dvd_fortyFour_of_dvd_fourHundredEightyFour
     have htarget : (44 : ℕ).factorization 11 = 1 := by
       rw [show 44 = 11 * 4 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 11 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -44,10 +45,10 @@ theorem dvd_fortyFour_of_dvd_fourHundredEightyFour
   · have horiginal :
         (484 : ℕ).factorization p =
           (44 : ℕ).factorization p := by
-      have hp' : 11 ≠ p := Ne.symm hp
+      have hp' : p ≠ 11 := hp
       rw [show 484 = 11 * 44 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 11 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']
@@ -77,9 +78,9 @@ theorem order_eleven_cycleType_eq_double
   have hsum := g.sum_cycleType
   rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgorder] at hsum
-  have hsupportLe : g.support.card ≤ 24 := by
+  have hsupportLe : g.supportFinset.card ≤ 24 := by
     calc
-      g.support.card ≤ Fintype.card X :=
+      g.supportFinset.card ≤ Fintype.card X :=
         Finset.card_le_univ _
       _ = 24 := hcard
   have hmLe : m + 1 ≤ 2 := by
@@ -89,7 +90,7 @@ theorem order_eleven_cycleType_eq_double
   · have hgcycle : g.IsCycle := by
       rw [← Equiv.Perm.card_cycleType_eq_one, hm,
         Multiset.card_replicate, hmOne]
-    have hgsupport : g.support.card = 11 := by
+    have hgsupport : g.supportFinset.card = 11 := by
       rw [← hgcycle.orderOf, hgorder]
     exact False.elim
       (hnotAlt
@@ -523,11 +524,11 @@ theorem five_point_stabilizer_mod_eleven_global_bound
       Nat.mul_assoc,
       Nat.factorization_mul (by norm_num)
         (Nat.mul_ne_zero (by norm_num) hh),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 11 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) hh,
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hnotEleven]
     norm_num
@@ -620,18 +621,18 @@ private theorem small_product_residues (c r : ℕ) (hc : c ∣ 4) (hr : r ∣ 10
 private theorem factorization_eleven_of_not_dvd (a h : ℕ)
     (ha : a.factorization 11 = 1) (ha0 : a ≠ 0)
     (hh : h ≠ 0) (hnot : ¬ 11 ∣ h) : (a * h).factorization 11 = 1 := by
-  rw [Nat.factorization_mul ha0 hh, Finsupp.add_apply, ha,
+  rw [Nat.factorization_mul ha0 hh, add_apply, ha,
     Nat.factorization_eq_zero_of_not_dvd hnot, add_zero]
 
 private theorem factorization_eleven_9240 : (9240 : ℕ).factorization 11 = 1 := by
   change (11 * 840).factorization 11 = 1
-  rw [Nat.factorization_mul (by decide) (by decide), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by decide) (by decide), add_apply,
     (show Nat.Prime 11 by decide).factorization, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by decide), add_zero]
 
 private theorem factorization_eleven_5100480 : (5100480 : ℕ).factorization 11 = 1 := by
   change (11 * 463680).factorization 11 = 1
-  rw [Nat.factorization_mul (by decide) (by decide), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by decide) (by decide), add_apply,
     (show Nat.Prime 11 by decide).factorization, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by decide), add_zero]
 

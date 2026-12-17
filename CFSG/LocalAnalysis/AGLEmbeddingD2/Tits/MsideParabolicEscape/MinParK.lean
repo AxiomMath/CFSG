@@ -13,43 +13,6 @@ open CFSG.LieType.Universal CFSG.LieType.CurtisTits CFSG.LieType.RootSystem
 
 section General
 
-theorem mem_of_pow_two_pow_eq_one_of_mem_sup {G : Type*} [Group G] {N T' : Subgroup G}
-    (hT : T' ≤ Subgroup.normalizer (N : Set G)) {M : ℕ} (hM : Odd M)
-    (hTM : ∀ t ∈ T', t ^ M = 1) {a : G} (ha : a ∈ N ⊔ T') {k : ℕ} (hk : a ^ 2 ^ k = 1) :
-    a ∈ N := by
-  have hNT : N ⊔ T' ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hT
-  have : (N.subgroupOf (N ⊔ T')).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 hNT
-  obtain ⟨x, hx, t, ht, rfl⟩ : ∃ x ∈ N, ∃ t ∈ T', a = x * t := by
-    have h := ha
-    rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hT, Set.mem_mul] at h
-    obtain ⟨x, hx, t, ht, e⟩ := h
-    exact ⟨x, hx, t, ht, e.symm⟩
-  set q := QuotientGroup.mk' (N.subgroupOf (N ⊔ T')) with hq
-  have htm : t ∈ N ⊔ T' := Subgroup.mem_sup_right ht
-  have hxm : x ∈ N ⊔ T' := Subgroup.mem_sup_left hx
-  have hqa : q ⟨x * t, ha⟩ = q ⟨t, htm⟩ := by
-    have : (⟨x * t, ha⟩ : ↥(N ⊔ T')) = ⟨x, hxm⟩ * ⟨t, htm⟩ := rfl
-    rw [this, map_mul]
-    have hx1 : q ⟨x, hxm⟩ = 1 := by
-      rw [hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-      exact (Subgroup.mem_subgroupOf).2 hx
-    rw [hx1, one_mul]
-  have h1 : q ⟨x * t, ha⟩ ^ M = 1 := by
-    rw [hqa, ← map_pow]
-    have : (⟨t, htm⟩ : ↥(N ⊔ T')) ^ M = 1 := Subtype.ext (hTM t ht)
-    rw [this, map_one]
-  have h2 : q ⟨x * t, ha⟩ ^ 2 ^ k = 1 := by
-    rw [← map_pow]
-    have : (⟨x * t, ha⟩ : ↥(N ⊔ T')) ^ 2 ^ k = 1 := Subtype.ext hk
-    rw [this, map_one]
-  have hcop : Nat.Coprime (2 ^ k) M := Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hM)
-  have h3 : orderOf (q ⟨x * t, ha⟩) = 1 := Nat.eq_one_of_dvd_coprimes hcop
-    (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h1)
-  have h4 : q ⟨x * t, ha⟩ = 1 := orderOf_eq_one_iff.1 h3
-  rw [hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h4
-  exact (Subgroup.mem_subgroupOf).1 h4
-
 end General
 
 

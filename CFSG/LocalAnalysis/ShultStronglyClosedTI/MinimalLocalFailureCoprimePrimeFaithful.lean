@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFieldPrimeSetup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -50,11 +51,6 @@ theorem exists_centralized_flip {p : ℕ} [Fact p.Prime] {B X A : Subgroup G} {t
     Nat.card_image_of_injective (mul_right_injective t) _
   obtain ⟨s, ⟨x, hx, rfl⟩, hfix⟩ := exists_conj_fixed_of_not_dvd hA hS (hcard ▸ hpX)
   exact ⟨x, hx, hfix⟩
-
-theorem card_dvd_of_injective {C K : Type*} [Group C] [Group K] [Finite K] (f : C →* K)
-    (hf : Function.Injective f) : Nat.card C ∣ Nat.card K := by
-  rw [Nat.card_congr (MonoidHom.ofInjective hf).toEquiv]
-  exact Subgroup.card_subgroup_dvd_card f.range
 
 theorem coprime_torus_data
     {H : Subgroup G} {z : G} (h : MinimalInvolutionPointLocalFailure H z)
@@ -198,7 +194,7 @@ theorem coprime_kernel_trivial
     have h1 : Nat.card P₀ ∣ Nat.card (Subgroup.centralizer (K : Set G)) := by
       rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP₀K).toEquiv]
       exact Subgroup.card_subgroup_dvd_card _
-    exact h1.trans (card_dvd_of_injective f hf)
+    exact h1.trans (card_dvd_of_injective_hom f hf)
   have hP₀one : Nat.card P₀ = 1 := by
     rcases hP₀p.card_eq_or_dvd with h1 | hdvd
     · exact h1

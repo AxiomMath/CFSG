@@ -1041,7 +1041,7 @@ public theorem huppert_II_10_12
         rw [← hk0card]
         exact Nat.card_pos
       have hfinrank : Module.finrank k0 K = 2 :=
-        huppert_II_10_4_fixedField_finrank_two J q hKcard hfixed_card
+        hermitian_fixedField_finrank_two J q hKcard hfixed_card
       let : Fintype k0 := Fintype.ofFinite k0
       have hpow : ∀ x : K, x ^ q = J.conj x := fun x =>
         (huppert_II_10_4_conj_eq_frobenius
@@ -1375,7 +1375,7 @@ public theorem huppert_II_10_12
         rw [← hk0card]
         exact Finite.one_lt_card
       have hfinrank : Module.finrank k0 K = 2 :=
-        huppert_II_10_4_fixedField_finrank_two J q hKcard hfixed_card
+        hermitian_fixedField_finrank_two J q hKcard hfixed_card
       let : Fintype k0 := Fintype.ofFinite k0
       have hpow : ∀ x : K, x ^ q = J.conj x := fun x =>
         (huppert_II_10_4_conj_eq_frobenius
@@ -3121,3 +3121,118 @@ public theorem huppert_II_10_12
 
 end External
 end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki.Converse
+open CFSG
+open Matrix
+open _root_.CFSG.BenderSuzuki.MatrixGroups
+open scoped LinearAlgebra.Projectivization Matrix
+universe u
+variable {K : Type u} [Field K] [Finite K] (J : HermitianForm 3 K) [CharP K 2] (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
+
+omit [Finite K] [CharP K 2] in
+/-- The projective root homomorphism is injective. -/
+public theorem hUPSU_injective :
+    Function.Injective (External.hermitianUnipotentPSU J hJ) := by
+  intro z w h
+  have hmk : Matrix.ProjGenLinGroup.mk (External.hermitianUnipotentGL J z) =
+      Matrix.ProjGenLinGroup.mk (External.hermitianUnipotentGL J w) := by
+    rw [← External.hermitianUnipotentPSU_val J hJ,
+      ← External.hermitianUnipotentPSU_val J hJ, h]
+  rw [Matrix.ProjGenLinGroup.mk_eq_mk_iff] at hmk
+  obtain ⟨u, hu⟩ := hmk
+  have hent : ∀ i j, (External.hermitianUnipotentGL J z :
+      Matrix (Fin 3) (Fin 3) K) i j * (u : K) =
+      (External.hermitianUnipotentGL J w :
+        Matrix (Fin 3) (Fin 3) K) i j := by
+    intro i j
+    have := congrFun (congrFun (congrArg (fun M : GL (Fin 3) K =>
+      (M : Matrix (Fin 3) (Fin 3) K)) hu) i) j
+    simpa [Matrix.mul_apply, Fin.sum_univ_three, Matrix.scalar,
+      Matrix.diagonal, Matrix.one_apply] using this
+  have h00 := hent 0 0
+  have h01 := hent 0 1
+  have h02 := hent 0 2
+  simp [External.hermitianUnipotentGL, External.hermitianUnipotentMatrix] at h00 h01 h02
+  rw [h00] at h01 h02
+  apply Subtype.ext
+  apply Prod.ext
+  · simpa using h01
+  · simpa using h02
+
+end CFSG.BenderSuzuki.Converse
+
+namespace CFSG.ShultStronglyClosedTI.UnitaryModel
+open CFSG.BenderSuzuki.MatrixGroups
+open CFSG.BenderSuzuki.External
+universe u
+variable {K : Type u} [Field K]
+
+public theorem _root_.CFSG.ShultStronglyClosedTI.UnitaryRootAutomorphism.mul_comm_of_fst_eq_zero (J : HermitianForm 3 K) {z : hermitianUnipotentCoord J}
+    (hz : z.1.1 = 0) (w : hermitianUnipotentCoord J) : z * w = w * z := by
+  apply Subtype.ext
+  apply Prod.ext
+  · change z.1.1 + w.1.1 = w.1.1 + z.1.1
+    rw [add_comm]
+  · change z.1.2 + w.1.2 - z.1.1 * J.conj w.1.1 = w.1.2 + z.1.2 - w.1.1 * J.conj z.1.1
+    rw [hz, map_zero]
+    ring
+
+end CFSG.ShultStronglyClosedTI.UnitaryModel
+
+namespace CFSG.ShultStronglyClosedTI.TwoCoreGrowth
+open Matrix
+open CFSG.BenderSuzuki
+open CFSG.BenderSuzuki.MatrixGroups
+open CFSG.BenderSuzuki.External
+open scoped LinearAlgebra.Projectivization
+universe u
+variable {K : Type u} [Field K]
+
+public theorem unitary_full_coordinate_range (J : HermitianForm 3 K)
+    (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
+    (R : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J))
+    (coord : hermitianUnipotentCoord J ≃ R)
+    (hcoord : ∀ z : hermitianUnipotentCoord J,
+      ∃ M : GL (Fin 3) K,
+        (M : Matrix (Fin 3) (Fin 3) K) =
+          !![1, z.1.1, z.1.2; 0, 1, -J.conj z.1.1; 0, 0, 1] ∧
+        (((coord z : R) : ProjectiveSpecialUnitaryMatrixGroup J) :
+          ProjGenLinGroup (Fin 3) K) = ProjGenLinGroup.mk M) :
+    (hermitianUnipotentPSU J hJ).range = R := by
+  have hmatch (z : hermitianUnipotentCoord J) :
+      (coord z : ProjectiveSpecialUnitaryMatrixGroup J) =
+        hermitianUnipotentPSU J hJ z := by
+    obtain ⟨M, hM, hproj⟩ := hcoord z
+    have hMeq : M = hermitianUnipotentGL J z := by
+      apply GeneralLinearGroup.ext
+      intro i j
+      rw [hM, hermitianUnipotentGL_val, hermitianUnipotentMatrix_eq]
+    apply Subtype.ext
+    simpa only [hermitianUnipotentPSU_val, hMeq] using hproj
+  ext g
+  constructor
+  · rintro ⟨z, rfl⟩
+    rw [← hmatch]
+    exact (coord z).property
+  · intro hg
+    obtain ⟨z, hz⟩ := coord.surjective ⟨g, hg⟩
+    exact ⟨z, (hmatch z).symm.trans (congrArg Subtype.val hz)⟩
+
+end CFSG.ShultStronglyClosedTI.TwoCoreGrowth
+
+namespace CFSG.ComponentClassification.AschbacherToolkit.Bender.UnitaryAut
+open CFSG.BenderSuzuki.External
+open scoped Matrix LinearAlgebra.Projectivization
+variable {K : Type*} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem weylGL_mul_self : (hermitianWeylGL : GL (Fin 3) K) * hermitianWeylGL = 1 := by
+  apply Matrix.GeneralLinearGroup.ext
+  intro i j
+  change (hermitianWeylMatrix * hermitianWeylMatrix : Matrix (Fin 3) (Fin 3) K) i j =
+    (1 : Matrix (Fin 3) (Fin 3) K) i j
+  fin_cases i <;> fin_cases j <;>
+    simp [hermitianWeylMatrix, Matrix.mul_apply, Fin.sum_univ_three]
+
+end CFSG.ComponentClassification.AschbacherToolkit.Bender.UnitaryAut

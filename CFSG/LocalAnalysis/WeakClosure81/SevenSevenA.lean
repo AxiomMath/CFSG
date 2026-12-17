@@ -4,6 +4,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFive
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -27,8 +28,8 @@ theorem not_le_normalizer_conjSubgroup_of_commutator_ne_bot {V : Subgroup G}
     rw [inf_eq_left.mpr hle]
     exact hVne
   have hP : IsPGroup 2 ↥(V ⊔ conjSubgroup V k) :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_two_of_isElemAbelian hV)
-      (isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup' hV k)) hle
+    IsPGroup.to_sup_of_normal_right' (G92.isPGroup_two_of_elem hV)
+      (G92.isPGroup_two_of_elem (Quasithin.conjSubgroup_isElemAbelian hV k)) hle
   have hcomm := commute_of_isPGroup_sup hV hTI
     ⟨1, (CFSG.Quasithin.conjSubgroup_one V).symm⟩ ⟨k, rfl⟩ hN hP
   apply hne

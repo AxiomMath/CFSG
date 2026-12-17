@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cA
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cAutN
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,10 +17,6 @@ namespace F6
 namespace GoldAmL3c
 
 variable {D : Type*} [Group D] {A B : Subgroup D} {z : D} {V : Subgroup D}
-
-theorem le_normalizer_of_relIndex_two' {H K : Subgroup D} (hHK : H ≤ K)
-    (h2 : H.relIndex K = 2) : K ≤ Subgroup.normalizer (H : Set D) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer hHK).1 (Subgroup.normal_of_index_eq_two h2)
 
 theorem mem_of_cube_of_relIndex_two {H K : Subgroup D} (h2 : H.relIndex K = 2) {x : D}
     (hx : x ∈ K) (hx3 : x * x * x = 1) : x ∈ H := by
@@ -37,14 +34,14 @@ theorem mem_of_cube_of_relIndex_two {H K : Subgroup D} (h2 : H.relIndex K = 2) {
 theorem pCoreOf_eq_inf_of_relIndex_two {A' : Subgroup D} [Finite D] (hle : A' ≤ A)
     (h2 : A'.relIndex A = 2) : pCoreOf 2 A' = A' ⊓ pCoreOf 2 A := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hn : A ≤ Subgroup.normalizer (A' : Set D) := le_normalizer_of_relIndex_two' hle h2
+  have hn : A ≤ Subgroup.normalizer (A' : Set D) := le_normalizer_of_relIndex_two hle h2
   apply le_antisymm
   · refine le_inf (pCoreOf_le 2 A') ?_
     refine le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 A').trans hle)
       (hn.trans (normalizer_le_normalizer_pCoreOf 2 A')) (pCoreOf_isPGroup 2 A')
   · refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
       ((pCoreOf_isPGroup 2 A).to_le inf_le_right)
-    exact le_normalizer_inf (fun g hg => (Subgroup.mem_normalizer_iff.mpr
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (fun g hg => (Subgroup.mem_normalizer_iff.mpr
       (Subgroup.mem_normalizer_iff.mp (hn (hle hg)))))
       (fun g hg => le_normalizer_pCoreOf 2 A (hle hg))
 
@@ -98,23 +95,23 @@ theorem SubAm.x_mem : x ∈ B' := mem_of_cube_of_relIndex_two s.idx₂ g.x_mem g
 
 theorem SubAm.card_T' (hT : Nat.card ↥(A ⊓ B) = 128) : Nat.card ↥(A' ⊓ B') = 64 := by
   have hT'T : A' ⊓ B' ≤ A ⊓ B := le_inf (inf_le_left.trans s.le₁) (inf_le_right.trans s.le₂)
-  have h1 := card_eq_relIndex_mul hT'T
+  have h1 := card_eq_relIndex_mul_card hT'T
   rw [s.relIndex_T' g, hT] at h1
   omega
 
 theorem SubAm.card_pCoreOf_A' (hT : Nat.card ↥(A ⊓ B) = 128) : Nat.card ↥(pCoreOf 2 A') = 32 := by
-  have h1 := card_eq_relIndex_mul s.v₁.pCoreOf_le
+  have h1 := card_eq_relIndex_mul_card s.v₁.pCoreOf_le
   rw [s.v₁.relIndex_pCoreOf_T, s.card_T' g hT] at h1
   omega
 
 theorem SubAm.card_pCoreOf_B' (hT : Nat.card ↥(A ⊓ B) = 128) : Nat.card ↥(pCoreOf 2 B') = 32 := by
-  have h1 := card_eq_relIndex_mul s.v₂.pCoreOf_le
+  have h1 := card_eq_relIndex_mul_card s.v₂.pCoreOf_le
   rw [s.v₂.relIndex_pCoreOf_T, s.card_T' g hT] at h1
   omega
 
 theorem SubAm.V_le_A' {y : D} (hyA' : y ∈ A') (hy3 : orderOf y = 3) : V ≤ A' := by
   have hyA : y ∈ A := s.le₁ hyA'
-  have hn : A ≤ Subgroup.normalizer (A' : Set D) := le_normalizer_of_relIndex_two' s.le₁ s.idx₁
+  have hn : A ≤ Subgroup.normalizer (A' : Set D) := le_normalizer_of_relIndex_two s.le₁ s.idx₁
   have hcomm : ∀ p q : D, p ∈ V → q ∈ V → p * q = q * p := fun p q hp hq =>
     g.U_comm (le_conjClosure V B hp) (le_conjClosure V B hq)
   let φ : ↥V →* ↥V :=
@@ -171,7 +168,7 @@ theorem SubAm.U_le_T' {y : D} (hyA' : y ∈ A') (hy3 : orderOf y = 3) :
     have : V ≤ A' ⊓ B := le_inf hVA' (fun v hv => (hVT hv).2)
     rw [s.inf_B_eq g] at this
     exact this.trans inf_le_right
-  have hnB : B ≤ Subgroup.normalizer (B' : Set D) := le_normalizer_of_relIndex_two' s.le₂ s.idx₂
+  have hnB : B ≤ Subgroup.normalizer (B' : Set D) := le_normalizer_of_relIndex_two s.le₂ s.idx₂
   have hUB' : conjClosure V B ≤ B' := by
     refine conjClosure_le fun k hk v hv => ?_
     exact (Subgroup.mem_normalizer_iff.mp (hnB hk) v).mp (hVB' hv)

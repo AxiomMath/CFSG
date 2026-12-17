@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item21Res10ProofCore
 public import CFSG.RankThree.PartTwo.Sec21.Implications
 public import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,29 +18,6 @@ open scoped Pointwise
 section General
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem card_comap_mk_theta {H : Type*} [Group H] [Finite H]
-    (K : Subgroup (H ⧸ aschbacherSolvableCore 3 H)) :
-    Nat.card (K.comap (QuotientGroup.mk' (aschbacherSolvableCore 3 H))) =
-      Nat.card K * Nat.card (aschbacherSolvableCore 3 H) := by
-  set θ := aschbacherSolvableCore 3 H
-  have h1 := Subgroup.card_mul_index (K.comap (QuotientGroup.mk' θ))
-  have h2 : (K.comap (QuotientGroup.mk' θ)).index = K.index :=
-    Subgroup.index_comap_of_surjective K (QuotientGroup.mk'_surjective θ)
-  have h3 := Subgroup.card_mul_index K
-  have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup θ
-  have hpos : 0 < K.index := Nat.pos_of_ne_zero Subgroup.FiniteIndex.index_ne_zero
-  rw [h2] at h1
-  rw [← h3] at h4
-  have : Nat.card (K.comap (QuotientGroup.mk' θ)) * K.index =
-      Nat.card K * Nat.card θ * K.index := by rw [h1, h4]; ring
-  exact Nat.eq_of_mul_eq_mul_right hpos this
-
-theorem card_map_eq_of_injOn' {M M' : Type*} [Group M] [Group M'] (f : M →* M')
-    {S : Subgroup M} (h : Set.InjOn f S) : Nat.card (S.map f) = Nat.card S := by
-  have := Nat.card_image_of_injOn h
-  rw [← Subgroup.coe_map] at this
-  exact this
 
 theorem exists_sylow_two_normalized {Γ B : Subgroup G} (hN : B ≤ normalizer (Γ : Set G))
     (hB : IsPGroup 3 B) (h3 : ¬ 3 ∣ Nat.card Γ) :
@@ -60,14 +39,6 @@ theorem exists_sylow_two_normalized {Γ B : Subgroup G} (hN : B ≤ normalizer (
     rw [← hsub, hfix]
   rw [hP'] at hmem
   exact ⟨(⟨a, ha⟩ : B) • x, hmem, rfl⟩
-
-theorem eq_one_of_two_pow_of_odd {Q : Type*} [Group Q] {N : Subgroup Q}
-    (hN : Odd (Nat.card N)) {x : Q} (hx : x ∈ N) {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hx
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card N) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hN)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 end General
 
@@ -97,7 +68,7 @@ theorem bar_data {L B : Subgroup G} (hBL : B ≤ L) (hB3 : IsPGroup 3 B) (hB9 : 
   have hd'B : d' ∈ B' := mem_subgroupOf.mpr hdB
   have ha'B : a' ∈ B' := mem_subgroupOf.mpr haB
   refine ⟨?_, ⟨d', hd'B, rfl⟩, ?_, ?_, ⟨a', ha'B, rfl⟩, ?_⟩
-  · rw [card_map_eq_of_injOn' π hinj, hB', Nat.card_congr (subgroupOfEquivOfLe hBL).toEquiv,
+  · rw [Sec13.card_map_eq_of_injOn π hinj, hB', Nat.card_congr (subgroupOfEquivOfLe hBL).toEquiv,
       hB9]
   · intro h
     have h1 : π d' = π 1 := by rw [h, map_one]
@@ -117,7 +88,7 @@ theorem bar_data {L B : Subgroup G} (hBL : B ≤ L) (hB3 : IsPGroup 3 B) (hB9 : 
     have hK'3 : IsPGroup 3 K' := hK3.comap_subtype
     have hinjK : Set.InjOn π (K' : Set ↥L) := injOn_mk_of_isPGroup Nat.prime_three hK'3
     have hcard : Nat.card (K'.map π) = 27 := by
-      rw [card_map_eq_of_injOn' π hinjK, hK', Nat.card_congr (subgroupOfEquivOfLe hKL).toEquiv,
+      rw [Sec13.card_map_eq_of_injOn π hinjK, hK', Nat.card_congr (subgroupOfEquivOfLe hKL).toEquiv,
         hK27]
     have hle : K'.map π ≤ centralizer ({π d'} : Set (lBar L)) := by
       rintro _ ⟨k, hk, rfl⟩
@@ -163,7 +134,7 @@ theorem exists_four_lift (h415 : Sec4.Item4_15) {L B : Subgroup G}
     exact (mem_normalizer_iff.mp (hBW ⟨b, hb, rfl⟩) (π x)).mp hx
   have hB'3 : IsPGroup 3 B' := hB3.comap_subtype
   have hN₀odd : Odd (Nat.card N₀) := hθ
-  have hPcard : Nat.card P = 4 * Nat.card N₀ := by rw [hP, card_comap_mk_theta, hW4]
+  have hPcard : Nat.card P = 4 * Nat.card N₀ := by rw [hP, Sec4.Item424Proof.card_comap_mk, hW4]
   have hP3 : ¬ 3 ∣ Nat.card P := by
     rw [hPcard]
     intro h
@@ -195,7 +166,7 @@ theorem exists_four_lift (h415 : Sec4.Item4_15) {L B : Subgroup G}
     have hk' : (s : ↥L) ^ 2 ^ k = 1 := by
       have := congrArg (fun t : S => ((t : P) : ↥L)) hk
       simpa using this
-    have := eq_one_of_two_pow_of_odd hN₀odd hsN hk'
+    have := eq_one_of_mem_odd hN₀odd hsN hk'
     exact Subtype.ext this
   set Y : Subgroup G := ((S : Subgroup P).map P.subtype).map L.subtype with hYdef
   have hYmem : ∀ y ∈ Y, ∃ s : P, s ∈ S ∧ ((s : ↥L) : G) = y := by
@@ -205,7 +176,7 @@ theorem exists_four_lift (h415 : Sec4.Item4_15) {L B : Subgroup G}
   refine ⟨Y, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact map_subtype_le _
   ·
-    refine isElemAbelian_two_of_sq fun y hy => ?_
+    refine EvenSporadicStandard.HNRecog.Section3.gzNo_isElemAbelian fun y hy => ?_
     obtain ⟨s, hs, rfl⟩ := hYmem y hy
     have h1 : π ((s : ↥L) ^ 2) = 1 := by rw [map_pow]; exact hWab.2 _ (hπS s)
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
@@ -291,11 +262,11 @@ theorem commutator_mem_theta_lift (h415 : Sec4.Item4_15) {L B : Subgroup G}
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at huv
     obtain ⟨k, hk⟩ := hY'2 ⟨u⁻¹ * v, mul_mem (inv_mem hu) hv⟩
     have hk' : (u⁻¹ * v) ^ 2 ^ k = 1 := congrArg Subtype.val hk
-    have := eq_one_of_two_pow_of_odd hN₀odd huv hk'
+    have := eq_one_of_mem_odd hN₀odd huv hk'
     exact eq_of_inv_mul_eq_one this
   set Ybar := Y'.map π with hYbar
   have hYbar4 : Nat.card Ybar = 4 := by
-    rw [hYbar, card_map_eq_of_injOn' π hinjY, hY', Nat.card_congr (subgroupOfEquivOfLe hYL).toEquiv,
+    rw [hYbar, Sec13.card_map_eq_of_injOn π hinjY, hY', Nat.card_congr (subgroupOfEquivOfLe hYL).toEquiv,
       hY4]
   have hYbar2 : IsPGroup 2 Ybar := hY'2.map π
   have hYbare : Ybar ≤ centralizer ({π e'} : Set (lBar L)) := by
@@ -357,7 +328,7 @@ theorem commutator_mem_theta_lift (h415 : Sec4.Item4_15) {L B : Subgroup G}
     have hcN : (c : G) ∈ normalizer (Q : Set G) := by
       have h1 : (c : G) ∈ normalizer
           (inSubgroup (CFSG.pCore 2) (centralizer (Y : Set G)) : Set G) :=
-        CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map _ _
+        normalizer_le_normalizer_characteristic_map _ _
           inferInstance (le_normalizer hcY)
       have h2 : (c : G) ∈ normalizer (L : Set G) := le_normalizer c.2
       refine mem_normalizer_fintype fun x hx => ⟨?_, ?_⟩

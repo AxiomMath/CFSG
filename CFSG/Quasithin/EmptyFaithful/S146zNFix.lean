@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Aut
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

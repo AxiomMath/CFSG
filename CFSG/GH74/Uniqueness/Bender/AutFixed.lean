@@ -64,3 +64,21 @@ theorem not_inner_congr (θ : K ≃* L) {α : MulAut K}
   rw [h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 end CFSG.GH74.Uniqueness.Bender
+
+end
+
+namespace CFSG.GH74.Generic.S45
+open CFSG.GH74.Uniqueness.Bender
+
+public theorem ru_card_autFixed_congr {S T : Type} [Group S] [Group T] (e : S ≃* T) (yb : MulAut S) :
+    Nat.card {x : T // (MulAut.congr e yb) x = x} = Nat.card ↥(autFixed yb) := by
+  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => ?_)).symm
+  have h : (MulAut.congr e yb) (e x) = e (yb x) := by
+    rw [MulAut.congr_apply]
+    simp
+  rw [mem_autFixed_iff]
+  show yb x = x ↔ (MulAut.congr e yb) (e x) = e x
+  rw [h]
+  exact ⟨fun h => by rw [h], fun h => e.injective h⟩
+
+end CFSG.GH74.Generic.S45

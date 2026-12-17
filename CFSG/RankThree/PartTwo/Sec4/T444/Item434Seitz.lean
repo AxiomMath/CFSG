@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Families
 public import CFSG.LieType.Seitz.Defs
 import CFSG.RankThree.PartTwo.Sec4.Steps439
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -100,7 +101,7 @@ theorem map_center_layer_le_pCore (h : Ctx434Core G A M Q) :
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp ha' b').symm
   have hF : (Subgroup.center (layer G)).map (layer G).subtype ≤ fittingSubgroup G :=
     le_sSup ⟨hnorm, inferInstance⟩
-  exact hF.trans (fittingSubgroup_le_pCore_three h.theta_eq_bot)
+  exact hF.trans (Sec11.compT_fitting_le_pCore_three h.theta_eq_bot)
 
 theorem isPGroup_center_layer (h : Ctx434Core G A M Q) :
     IsPGroup 3 (Subgroup.center (layer G)) := by
@@ -166,9 +167,9 @@ theorem map_fixedPoints_le (h : Ctx434Core G A M Q) {F : Subgroup (MulAut (layer
   set B := A ⊓ F.comap (layerConj G) with hB
   have hBA : B ≤ A := inf_le_left
   have hB9 := h.card_inf_comap_layerConj hFE hF3
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Source.isElemAbelian_of_le h.isE27.1 hBA
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Open.IsElemAbelian.mono h.isE27.1 hBA
   have hB2 : 2 ≤ CFSG.Open.pRank 3 B :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three B)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three B)
       ⟨B, le_rfl, hBe, by rw [hB9]; norm_num⟩
   have hCB : (CFSG.LieType.Seitz.fixedPoints F).map (layer G).subtype ≤
       Subgroup.centralizer (B : Set G) := by

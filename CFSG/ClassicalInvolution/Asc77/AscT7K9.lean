@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSuModel
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RInnerSL
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Inner
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15SSec
+import CFSG.Shared.ClassicalInvolution.ModelFacts.Orth15D4Inner
 
 public section
 
@@ -18,10 +19,6 @@ namespace T7K
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {Ω : Set (Subgroup G)} {K K' W : Subgroup G} {z u e g : G}
-
-theorem twinSmallInner_K (p : ℕ) [Fact p.Prime] : TwinSmallInner p :=
-  twinSmallInner_of_rows (twinSmallInnerSp p) (twinSmallInnerSL p) (twinSmallInnerSU p)
-    (CFSG.ClassicalInvolution.G2D4Models.Twin.twinSmallInnerD4 p)
 
 theorem hyp51_B_proved (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω K K' W z u e g) :
     Hyp51 (Subgroup.closure ({u * e, u, z} : Set G)) :=

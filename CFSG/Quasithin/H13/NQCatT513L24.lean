@@ -85,12 +85,11 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
 public import CFSG.Walter.JRFacts
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.ReeOrder.JT.Section7B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -111,22 +110,6 @@ theorem exists_l24_of_lieModel {X : Type} [Group X]
       GaloisField.card 2 2 (by norm_num)]
   exact ⟨e.trans (CFSG.Adapters.RankTwoModelTransports.projectiveSpecialLinearGroupCongr (Fin 2)
     (FiniteField.ringEquivOfCardEq hcard))⟩
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have hcard : Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  have heq := Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have : y = x := by simpa [MulAut.conj_apply] using hyx
-  rwa [← this]
 
 theorem card_normalizer_dvd_of_centralizer_le {G : Type*} [Group G] [Finite G] {T : Subgroup G}
     (hC : Subgroup.centralizer (T : Set G) ≤ T) :
@@ -227,7 +210,7 @@ theorem card_B {Q R S B D : Subgroup A} (h : Star513 Q R S B D) : Nat.card B = 3
     rintro _ ⟨b, rfl⟩
     have hbN : ((b : ↥R) : A) ∈ Subgroup.normalizer ((S ⊓ R : Subgroup A) : Set A) :=
       (hBY (b.2 : ((b : ↥R) : A) ∈ B)).2
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨s, hs, rfl⟩
     refine ⟨(b : ↥R) * s * (b : ↥R)⁻¹, ?_, by simp [fB]⟩
     have hs' : (s : A) ∈ S ⊓ R := hs
@@ -243,7 +226,7 @@ theorem card_B {Q R S B D : Subgroup A} (h : Star513 Q R S B D) : Nat.card B = 3
   have hyN : (y : A) ∈ R ⊓ Subgroup.normalizer ((S ⊓ R : Subgroup A) : Set A) := by
     refine ⟨y.2, ?_⟩
     have hyP : y ∈ Subgroup.normalizer (P : Set ↥R) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro s hs
       have h1 : π (y * s * y⁻¹) ∈ P.map π := by
         rw [map_mul, map_mul, map_inv]
@@ -254,7 +237,7 @@ theorem card_B {Q R S B D : Subgroup A} (h : Star513 Q R S B D) : Nat.card B = 3
         rw [← hkerπ, MonoidHom.mem_ker, map_mul, map_inv, hs'e, inv_mul_cancel]
       have := P.mul_mem hs' h2
       rwa [mul_inv_cancel_left] at this
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro s hs
     have h1 := (Subgroup.mem_normalizer_iff.mp hyP ⟨s, hs.2⟩).mp
       (show (⟨s, hs.2⟩ : ↥R) ∈ P from hs)

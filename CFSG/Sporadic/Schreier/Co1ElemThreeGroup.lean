@@ -1,6 +1,9 @@
 module
 
-public import CFSG.Sporadic.Schreier.Co1ElemThreeCheck
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.SporSch.Co1.Elem
+import Certificates.Kernel.SporSch.Co1.ElemE
+public import Certificates.Certificate2133
 
 public section
 
@@ -12,7 +15,7 @@ open ElemThree Matrix
 theorem ws_rep :
     List.Forall₂ MRep Native.elemDag.1 Ws := by
   unfold Ws
-  have h := elem_check
+  have h := CertificateChecks.KernelSporSch.Co1Elem.elem
   simp only [Native.elemCheck, Bool.and_eq_true] at h
   exact dag_rep (List.Forall₂.cons rep_y (List.Forall₂.cons rep_t
     (List.Forall₂.cons rep_z List.Forall₂.nil))) _ h.1.1
@@ -39,7 +42,7 @@ theorem rowsMatrix_injective_of_wf {X Y : Native.Rows} (hX : Native.wf X = true)
 
 theorem a_comm
     (i j : Fin 6) : Commute (a i) (a j) := by
-  have h := elem_check
+  have h := CertificateChecks.KernelSporSch.Co1Elem.elem
   simp only [Native.elemCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range,
     beq_iff_eq] at h
   have hij := h.1.2 i.val i.isLt j.val j.isLt
@@ -50,7 +53,7 @@ theorem a_comm
 
 theorem a_pow_three
     (i : Fin 6) : a i ^ 3 = 1 := by
-  have h := elem_check
+  have h := CertificateChecks.KernelSporSch.Co1Elem.elem
   simp only [Native.elemCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range,
     beq_iff_eq] at h
   have h3 := h.2 i.val i.isLt
@@ -111,11 +114,6 @@ theorem list_prod_map_mul_of_commute {ι G : Type*} [Monoid G] (l : List ι) (f 
       exact h i List.mem_cons_self j (List.mem_cons_of_mem _ hj)
     rw [mul_assoc, ← mul_assoc (g i), Commute.eq hc, mul_assoc, mul_assoc]
 
-theorem pow_val_add_of_pow_three {G : Type*} [Monoid G] {x : G} (hx : x ^ 3 = 1) (m n : ZMod 3) :
-    x ^ (m + n).val = x ^ m.val * x ^ n.val := by
-  rw [← pow_add, ZMod.val_add]
-  conv_rhs => rw [← Nat.div_add_mod (m.val + n.val) 3, pow_add, pow_mul, hx, one_pow, one_mul]
-
 theorem eProd_add
     (b b' : Fin 6 → ZMod 3) : eProd (b + b') = eProd b * eProd b' := by
   have hc : ∀ i ∈ List.finRange 6, ∀ j ∈ List.finRange 6,
@@ -126,7 +124,7 @@ theorem eProd_add
   have h := @list_prod_map_mul_of_commute (Fin 6) GL24 Units.instMonoid (List.finRange 6)
     (fun i => a i ^ (b i).val) (fun i => a i ^ (b' i).val) hc
   have h2 : ∀ i : Fin 6, a i ^ (b i + b' i).val = a i ^ (b i).val * a i ^ (b' i).val :=
-    fun i => @pow_val_add_of_pow_three GL24 Units.instMonoid (a i) (a_pow_three i) _ _
+    fun i => @pow_val_add3 GL24 Units.instMonoid (a i) (a_pow_three i) _ _
   unfold eProd
   rw [← h]
   simp only [Pi.add_apply, h2]
@@ -143,7 +141,7 @@ theorem eProd_mem (b : Fin 6 → ZMod 3) : eProd b ∈ E := by
 
 theorem eProd_single
     (i : Fin 6) : eProd (Pi.single i 1) = a i := by
-  have hc := e_check
+  have hc := CertificateChecks.KernelSporSch.Co1Elem.e
   simp only [Native.eCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
     beq_iff_eq] at hc
   have h1 := eProd_rep (Pi.single i 1)
@@ -163,7 +161,7 @@ theorem eHom_injective :
   have h2 := eProd_rep b'.toAdd
   change eProd b.toAdd = eProd b'.toAdd at h
   rw [h] at h1
-  have hc := e_check
+  have hc := CertificateChecks.KernelSporSch.Co1Elem.e
   simp only [Native.eCheck, Bool.and_eq_true, decide_eq_true_eq] at hc
   have hrows := rowsMatrix_injective_of_wf (hc.1.1 _ (Finset.mem_univ _))
     (hc.1.1 _ (Finset.mem_univ _)) (h1.trans h2.symm)
@@ -222,3 +220,15 @@ theorem E_pow_three :
   rw [hb, map_one]
 
 end CFSG.Sporadic.Co1Schreier
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1017.H1016M3.Co1Sylow
+open CFSG.Sporadic.Co1Schreier
+open scoped Matrix
+
+public theorem eProd_injective : Function.Injective eProd := fun b b' h =>
+  Multiplicative.ofAdd.injective
+    (eHom_injective (show eHom (Multiplicative.ofAdd b) = eHom (Multiplicative.ofAdd b') from h))
+
+end CFSG.LocalAnalysis.GLTheoremA.H1017.H1016M3.Co1Sylow

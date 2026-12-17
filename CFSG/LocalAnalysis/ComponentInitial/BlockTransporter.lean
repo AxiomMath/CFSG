@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,9 +19,6 @@ theorem conj_mem_centralizer_conjSub {K : Subgroup G} {t : G} (ht : t ∈ centra
   rw [← conjSub_centralizer]
   exact ⟨t, ht, by simp⟩
 
-theorem orderOf_inv_mul_mul (g t : G) : orderOf (g⁻¹ * t * g) = orderOf t := by
-  rw [show g⁻¹ * t * g = (MulAut.conj g⁻¹) t by simp, MulEquiv.orderOf_eq]
-
 section Transporter
 
 variable [Finite G] {J : Subgroup G}
@@ -30,7 +28,7 @@ theorem inv_mul_mul_mem_blockInvolutions (hq : CFSG.Assembly.IsQuasisimple J)
     (hh : h ∈ normalizer (blockGroup J : Set G)) {t : G} (ht : t ∈ blockInvolutions J) :
     h⁻¹ * t * h ∈ blockInvolutions J := by
   obtain ⟨ht2, K, hK, htK⟩ := ht
-  refine ⟨by rw [orderOf_inv_mul_mul, ht2], conjSub h⁻¹ K, ?_, ?_⟩
+  refine ⟨by rw [orderOf_conj_inv, ht2], conjSub h⁻¹ K, ?_, ?_⟩
   · exact ((mem_normalizer_blockGroup_iff hq hJ heven h⁻¹).1 (inv_mem hh) K).1 hK
   · have := conj_mem_centralizer_conjSub htK h⁻¹
     rwa [inv_inv] at this
@@ -55,7 +53,7 @@ theorem mem_normalizer_of_inv_mul_mul_mem (hJ : IsUniversalComponent J)
     exact isUniversalComponent_conjSub hJ a t htK ht2
   have hLcomp : CFSG.Assembly.IsComponentOf L (centralizer ({g⁻¹ * t * g} : Set G)) := by
     obtain ⟨a, rfl⟩ := hL.1
-    exact isUniversalComponent_conjSub hJ a _ htL (by rw [orderOf_inv_mul_mul, ht2])
+    exact isUniversalComponent_conjSub hJ a _ htL (by rw [orderOf_conj_inv, ht2])
   have hKg := isComponentOf_map_conj hKcomp g⁻¹
   rw [map_conj_centralizer_singleton, inv_inv, ← conjSub] at hKg
   have hrel : CommRel L (conjSub g⁻¹ K) := isComponentOf_eq_or_commute hLcomp hKg
@@ -126,7 +124,7 @@ theorem commuting_block_factor_centralizer_involution_transporter
       obtain ⟨hsH, u, huH, hus⟩ := Subgroup.mem_inf.1 s.2
       have hus' : (s : G) = g⁻¹ * u * g := by
         rw [← hus]; simp
-      have hu2 : orderOf u = 2 := by rw [← orderOf_inv_mul_mul g u, ← hus', hs2]
+      have hu2 : orderOf u = 2 := by rw [← orderOf_conj_inv g u, ← hus', hs2]
       exact hg ((hDD g).1 ⟨s, hcov s hsH hs2, u, hcov u huH hu2, hus'⟩)
 
 end Transporter

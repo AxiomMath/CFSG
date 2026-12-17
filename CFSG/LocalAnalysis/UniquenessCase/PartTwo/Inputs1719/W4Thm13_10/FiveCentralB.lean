@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm13_10.Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm13_10.FiveCentralA
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Quasithin.Background.B1MoreQuot
 
 public section
 
@@ -146,29 +148,6 @@ theorem fixV_autQuot_fixV_eq_bot {W : Type} [CommGroup W] {L : Subgroup (MulAut 
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact hwJ
 
-theorem rkIdx_fixV_zpowers_quotHom_le {W : Type} [CommGroup W] [Finite W] {C : Subgroup W}
-    {t : MulAut W} (ht : t ∈ stabSub C) :
-    rkIdx (fixV (Subgroup.zpowers (quotHom C ⟨t, ht⟩))) ≤
-      rkIdx (fixV (Subgroup.zpowers t)) := by
-  have hle : (fixV (Subgroup.zpowers t)).map (QuotientGroup.mk' C) ≤
-      fixV (Subgroup.zpowers (quotHom C ⟨t, ht⟩)) := by
-    rintro _ ⟨v, hv, rfl⟩
-    rw [mem_fixV_zpowers_iff_apply]
-    have htv : t v = v := mem_fixV_zpowers_iff_apply.mp hv
-    rw [QuotientGroup.mk'_apply, quotHom_mk, htv]
-  have hdvd1 : (fixV (Subgroup.zpowers (quotHom C ⟨t, ht⟩))).index ∣
-      ((fixV (Subgroup.zpowers t)).map (QuotientGroup.mk' C)).index :=
-    Subgroup.index_dvd_of_le hle
-  have hdvd2 : ((fixV (Subgroup.zpowers t)).map (QuotientGroup.mk' C)).index ∣
-      (fixV (Subgroup.zpowers t)).index :=
-    Subgroup.index_map_dvd _ (QuotientGroup.mk'_surjective C)
-  unfold rkIdx
-  exact (padicValNat_two_le_of_dvd
-      (Subgroup.index_ne_zero_of_finite
-        (H := (fixV (Subgroup.zpowers t)).map (QuotientGroup.mk' C))) hdvd1).trans
-    (padicValNat_two_le_of_dvd
-      (Subgroup.index_ne_zero_of_finite (H := fixV (Subgroup.zpowers t))) hdvd2)
-
 theorem commSub_le_fixV_of_commute_of_isAlt_five {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)} (hL : IsAlt ↥L 5) {t : MulAut W}
     (htL : t ∈ Subgroup.normalizer (L : Set (MulAut W))) (hnc : ∃ x ∈ L, t * x ≠ x * t)
@@ -185,7 +164,7 @@ theorem commSub_le_fixV_of_commute_of_isAlt_five {W : Type} [CommGroup W] [Finit
   have hLstab : L ≤ stabSub C :=
     fun l hl => centSub_le_stabSub C (fun c hc => mem_fixV.mp hc l hl)
   have hnorm_le : Subgroup.normalizer (L : Set (MulAut W)) ≤ stabSub C :=
-    le_stabSub_fixV (Y := Subgroup.normalizer (L : Set (MulAut W))) (H := L)
+    H13.NQRigid.le_stabSub_fixV (J := Subgroup.normalizer (L : Set (MulAut W))) (D := L)
       (fun y hy h hl => (Subgroup.mem_set_normalizer_iff.mp hy h).mp hl)
   have htC : t ∈ stabSub C := hnorm_le htL
   have hcN : c ∈ Subgroup.normalizer (L : Set (MulAut W)) := by
@@ -297,7 +276,7 @@ theorem commSub_le_fixV_of_isAlt_five_pair {W : Type} [CommGroup W] [Finite W]
   have hKnorm : K ≤ Subgroup.normalizer (L : Set (MulAut W)) :=
     hKcent.trans (Subgroup.centralizer_le_normalizer (L : Set (MulAut W)))
   have hKstab : K ≤ stabSub (fixV L) :=
-    hKnorm.trans (le_stabSub_fixV (Y := Subgroup.normalizer (L : Set (MulAut W))) (H := L)
+    hKnorm.trans (H13.NQRigid.le_stabSub_fixV (J := Subgroup.normalizer (L : Set (MulAut W))) (D := L)
       (fun y hy h hl => (Subgroup.mem_set_normalizer_iff.mp hy h).mp hl))
   have hKsimple : IsSimpleGroup ↥K := by
     have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)

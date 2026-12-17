@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAut
 public import CFSG.Sporadic.Schreier.MathieuOddCoreTransport
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+import Certificates.Kernel.J2Cover.K19A
 
 public section
 
@@ -268,10 +269,10 @@ theorem sylowBase_eq : (([1, 3] : List (Fin 315)).map Fin.val).toArray = sylowBa
 theorem sylowChain_ok : rawChainOK 315 (sylowStrong.extract 0 3) sylowStrong
     (([1, 3] : List (Fin 315)).map Fin.val).toArray sylowWords 4 = true := by
   rw [sylowBase_eq]
-  exact sylow_check.1
+  exact CertificateChecks.KernelJ2Cover.sylowC.1
 
 theorem sylowS_le_R : sylowS ≤ R := by
-  obtain ⟨-, -, h0, h1, h2⟩ := sylow_check
+  obtain ⟨-, -, h0, h1, h2⟩ := CertificateChecks.KernelJ2Cover.sylowC
   rw [sylowS, sylowChain, ofArrays_originalSubgroup, Subgroup.closure_le]
   rintro g ⟨i, hi, rfl⟩
   have hi5 : i < sylowStrong.size := by
@@ -288,7 +289,7 @@ theorem sylowS_le_R : sylowS ≤ R := by
 
 theorem card_sylowS : Nat.card sylowS = 256 := by
   rw [sylowS, sylowChain, ofArrays_card (by norm_num) sylowChain_ok, sylowBase_eq,
-    sylow_check.2.1]
+    CertificateChecks.KernelJ2Cover.sylowC.2.1]
   rfl
 
 theorem card_sylowS_subgroupOf : Nat.card (sylowS.subgroupOf R) = 2 ^ 8 := by

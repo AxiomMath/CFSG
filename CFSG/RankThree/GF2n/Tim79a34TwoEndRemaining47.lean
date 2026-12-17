@@ -59,7 +59,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ZZPrimeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLaughlin
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
 public import CFSG.Quasithin.Recognition.CertTrialityCheckInputs
@@ -80,10 +79,7 @@ public import CFSG.Sporadic.Co2Smith.GlAssembly
 public import CFSG.Sporadic.Co2Smith.HPTree
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.Sporadic.ThSchreier.Max3Action
-public import CFSG.Sporadic.ThSchreier.Max3ActionBase1
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate19953
 public import Certificates.Certificate7000

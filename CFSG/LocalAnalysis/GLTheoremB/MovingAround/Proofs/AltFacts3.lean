@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltFacts2
+import CFSG.CGT.PushingUpLit.BHS.TwoSixteen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,8 +15,7 @@ open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns
 namespace AltFacts3
 
 open scoped commutatorElement
-open AltFacts2 (isPiGroup_of_mulEquiv le_Ke_of_component core_le_Ke Ke_le piLayer_le
-  eq_top_of_map_center_eq_top)
+open AltFacts2 (le_Ke_of_component core_le_Ke Ke_le piLayer_le eq_top_of_map_center_eq_top)
 
 theorem exists_fixed_mem_coset_p {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (d : G)
     (hd : d ^ p = 1) (Q : Subgroup G) [Finite Q] (hcop : ¬ p ∣ Nat.card Q)
@@ -98,7 +99,7 @@ theorem exists_fixed_lift {p : ℕ} (hp : p.Prime) {K : Subgroup G} {d : G}
     rw [e] at h3
     exact h3
   obtain ⟨q, hqQ, hq⟩ := exists_fixed_mem_coset_p hp d hdp Q hcop hQn (x : G) hx
-  have hqK : q ∈ K := gLAPPrimeCoreOf_le p K hqQ
+  have hqK : q ∈ K := ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le p K hqQ
   have hxq : (x : G) * q ∈ K := K.mul_mem x.2 hqK
   refine ⟨⟨(x : G) * q, hxq⟩, ?_, ?_⟩
   · show (x : G) * q ∈ Subgroup.centralizer ({d} : Set G)
@@ -138,35 +139,6 @@ end Lift
 
 section AltBasic
 
-theorem isSimple_alt {m : ℕ} (hm : 5 ≤ m) : IsSimpleGroup (alternatingGroup (Fin m)) :=
-  alternatingGroup.isSimpleGroup (by simpa using hm)
-
-theorem center_alt {m : ℕ} (hm : 4 ≤ m) : Subgroup.center (alternatingGroup (Fin m)) = ⊥ :=
-  alternatingGroup.center_eq_bot (by simpa using hm)
-
-theorem isQuasisimple_alt {m : ℕ} (hm : 5 ≤ m) :
-    CFSG.Open.IsQuasisimple ↥(alternatingGroup (Fin m)) := by
-  have := isSimple_alt hm
-  have hnc : ∃ a b : ↥(alternatingGroup (Fin m)), a * b ≠ b * a := by
-    by_contra hc
-    push Not at hc
-    obtain ⟨a, ha⟩ := (nontrivial_iff_exists_ne (1 : ↥(alternatingGroup (Fin m)))).1 inferInstance
-    have h1 : a ∈ Subgroup.center ↥(alternatingGroup (Fin m)) :=
-      Subgroup.mem_center_iff.2 fun g => hc g a
-    rw [center_alt (by omega)] at h1
-    exact ha (Subgroup.mem_bot.1 h1)
-  refine ⟨?_, ((QuotientGroup.quotientMulEquivOfEq (center_alt (by omega : 4 ≤ m))).trans
-    QuotientGroup.quotientBot).isSimpleGroup⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (commutator ↥(alternatingGroup (Fin m))) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact hab (commutatorElement_eq_one_iff_mul_comm.mp h1)
-  · exact h
-
 theorem p_dvd_card_alt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m : ℕ} (hpm : p ≤ m) :
     p ∣ Nat.card (alternatingGroup (Fin m)) := by
   have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr (by have := hp.two_le; omega)
@@ -178,23 +150,14 @@ theorem p_dvd_card_alt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m : ℕ} (hpm :
   rw [Nat.card_eq_fintype_card]
   exact Nat.Coprime.dvd_of_dvd_mul_left ((Nat.coprime_primes hp Nat.prime_two).2 hp2) h3
 
-theorem core_eq_bot_of_simple {p : ℕ} (hp : p.Prime) {Y : Type*} [Group Y] [Finite Y]
-    [IsSimpleGroup Y] (hdvd : p ∣ Nat.card Y) : GLAPPrimeCore p Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p Y) with h | h
-  · exact h
-  · exfalso
-    have hcop := coprime_card_gLAPPrimeCore_aux p Y
-    rw [h, Subgroup.card_top] at hcop
-    exact hp.one_lt.ne' (Nat.eq_one_of_dvd_coprimes hcop (dvd_refl p) hdvd)
-
 theorem isPiGroup_alt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {k : ℕ} (hk : 1 ≤ k) :
     IsPiGroup p (alternatingGroup (Fin (k * p + 2))) := by
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   have h5 : 5 ≤ k * p + 2 := by nlinarith
-  have := isSimple_alt h5
-  refine ⟨isQuasisimple_alt h5, core_eq_bot_of_simple hp
+  have := CFSG.QuasithinUnique.Bridge.alt_isSimple h5
+  refine ⟨UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup h5, HardMathSupport.Timmesfeld.Proving.glaPPrimeCore_eq_bot_of_isSimpleGroup hp
     (p_dvd_card_alt hp hp2 (by nlinarith)), Or.inl ⟨k, ⟨?_⟩⟩⟩
-  exact (QuotientGroup.quotientMulEquivOfEq (center_alt (by omega))).trans QuotientGroup.quotientBot
+  exact (QuotientGroup.quotientMulEquivOfEq (center_alt_bot (by omega))).trans QuotientGroup.quotientBot
 
 end AltBasic
 
@@ -214,7 +177,7 @@ theorem ker_inclusion_le_core (p : ℕ) {K C : Subgroup G} (hCK : C ≤ K) :
     have h1 := Subgroup.card_dvd_of_le hle
     rw [Subgroup.card_map_of_injective C.subtype_injective] at h1
     exact Nat.Coprime.coprime_dvd_right h1 (card_gLAPPrimeCoreOf_coprime p K)
-  exact CFSG.le_pPrimeCore_of_normal_coprime inferInstance hcop
+  exact ComponentInitial.le_pPrimeCore inferInstance hcop
 
 theorem lift_component {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup G} {e : G}
     (heN : e ∈ Subgroup.normalizer (K : Set G)) (hep : e ^ p = 1)
@@ -226,7 +189,7 @@ theorem lift_component {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup G}
   have : Fact p.Prime := ⟨hp⟩
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   have h5 : 5 ≤ k * p + 2 := by nlinarith
-  have hsimpAlt := isSimple_alt h5
+  have hsimpAlt := CFSG.QuasithinUnique.Bridge.alt_isSimple h5
   have hsimpA : IsSimpleGroup ↥A₀ := g.isSimpleGroup
   have hntA : Nontrivial ↥A₀ := hsimpA.toNontrivial
   set C : Subgroup G := K ⊓ Subgroup.centralizer ({e} : Set G) with hC
@@ -342,8 +305,8 @@ theorem lift_component {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup G}
       exact hy (h1 x)
   let e₂ : ↥A₀ ≃* ↥K' := MulEquiv.ofBijective f1 ⟨hf1i, hf1s⟩
   have hKq : CFSG.Open.IsQuasisimple ↥K' :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv (g.symm.trans e₂)
-      (isQuasisimple_alt h5)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (g.symm.trans e₂)
+      (UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup h5)
   have hcomp : IsComponentOf K' (⊤ : Subgroup (↥C ⧸ NC)) := by
     refine ⟨le_top, ?_, hKq⟩
     have : K'.Normal := hPnorm.map _ (QuotientGroup.mk'_surjective NC)
@@ -351,7 +314,7 @@ theorem lift_component {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup G}
   obtain ⟨J, hJ, hJK⟩ := exists_glaPComponent_barX_eq (p := p) C hcomp
   let φ : barOf p J ≃* alternatingGroup (Fin (k * p + 2)) :=
     (barXEquiv hp hJ.2.1).trans ((MulEquiv.subgroupCongr hJK).trans (e₂.symm.trans g))
-  have hPi : IsPiGroup p (barOf p J) := isPiGroup_of_mulEquiv φ.symm (isPiGroup_alt hp hp2 hk)
+  have hPi : IsPiGroup p (barOf p J) := IsPiGroup.of_mulEquiv φ.symm (isPiGroup_alt hp hp2 hk)
   have hJKe : J ≤ Prop1116.Ke p K e := le_Ke_of_component hJ hPi
   intro a ha
   obtain ⟨c, hc⟩ := hρsurj a (hA₀F ha)
@@ -507,9 +470,9 @@ theorem alternatingGroup_le_of_swap_mul_swap {Γ : Subgroup (Perm α)} {x y : α
   rw [← Equiv.Perm.closure_three_cycles_eq_alternating, Subgroup.closure_le]
   intro g hg
   have hg3 : g.IsThreeCycle := hg
-  obtain ⟨a, ha⟩ := hg3.isCycle.nonempty_support
-  have hnodup := hg3.nodup_iff_mem_support.2 ha
-  have hgeq := (hg3.eq_swap_mul_swap_iff_mem_support (a := a)).2 ha
+  obtain ⟨a, ha⟩ := hg3.isCycle.nonempty_supportFinset
+  have hnodup := hg3.nodup_iff_mem_supportFinset.2 ha
+  have hgeq := (hg3.eq_swap_mul_swap_iff_mem_supportFinset (a := a)).2 ha
   have hdist : a ≠ g a ∧ g a ≠ g (g a) ∧ a ≠ g (g a) := by
     have h1 : (¬a = g a ∧ ¬a = g (g a)) ∧ ¬a = g a := by simpa using hnodup
     exact ⟨h1.1.1, fun h => h1.1.1 (g.injective h), h1.1.2⟩
@@ -925,7 +888,7 @@ theorem prop1117_of_inputs_fixed (h112 : Prop112Statement) (h115 : Prop115Statem
     obtain ⟨hSCs, -⟩ := hDp
     obtain ⟨hSCp, -⟩ := hSCs
     obtain ⟨-, hAel, -⟩ := hSCp
-    have hACg : A ≤ Subgroup.centralizer ({a} : Set G) := Prop1116.le_cg_of_mem_elemAbelian hAel ha
+    have hACg : A ≤ Subgroup.centralizer ({a} : Set G) := GLTheoremA.isElemAbelian_le_centralizer hAel ha
     have hBle : E ⊓ A ≤ Subgroup.centralizer ({a} : Set G) := inf_le_right.trans hACg
     have hBel : IsElemAbelian p (E ⊓ A) := l119_isElemAbelian_of_le inf_le_right hAel
     have hBrk : 2 ≤ CFSG.Open.pRank p (E ⊓ A) := hrA0
@@ -950,7 +913,7 @@ theorem prop1117_of_inputs_fixed (h112 : Prop112Statement) (h115 : Prop115Statem
       have hsub : IsSubnormal (K ⊓ Subgroup.centralizer ({e} : Set G)) (Cg2 e a) := by
         have h1 : IsSubnormal (K ⊓ Subgroup.centralizer ({e} : Set G))
             (Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({e} : Set G)) :=
-          isSubnormal_inf hKc.2.1 (Subgroup.centralizer ({e} : Set G))
+          IsSubnormal.inf hKc.2.1 (Subgroup.centralizer ({e} : Set G))
         rw [← l119_cg2_eq a e] at h1
         exact h1
       have hO2 : GLAPPrimeCoreOf p (K ⊓ Subgroup.centralizer ({e} : Set G)) ≤ M := by
@@ -1006,14 +969,6 @@ theorem prop1117_of_inputs_fixed (h112 : Prop112Statement) (h115 : Prop115Statem
     ·
       subst hp3
       exact hcover (AltFacts2.inputA7Gen_holds G (Cg a) K (E ⊓ A) hKc hBle hBnorm hBel hBrk ⟨f⟩)
-
-theorem prop1117_of_inputs_noAlt (h112 : Prop112Statement) (h115 : Prop115Statement)
-    (h117 : Prop117_cex_falseStatement) (hI19 : Input19_19) (hI22 : Input22_3_2)
-    (hI18 : Input18_3_diag) (hNot27 : Prop1116.InputNotL27Pi) (hOmDvd : Prop1116.InputOmegaDvd)
-    (hOm : Prop1116.InputOmegaGen) (hSchur : Prop1116.InputSchurAlt) :
-    Prop1117Statement :=
-  prop1117_of_inputs_fixed h112 h115 h117 hI19 hI22 hI18 hNot27 hOmDvd
-    hOm hSchur
 
 end AltFacts3
 

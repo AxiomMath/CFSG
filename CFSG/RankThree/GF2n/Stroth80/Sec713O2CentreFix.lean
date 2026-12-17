@@ -18,7 +18,7 @@ private theorem mem_H0_of_inO2NormPre {G : Type} [Group G] [Finite G] {M Q Z B :
   have h1 : ((y : Hbar M Q Z) : Mbar M Q) ∈ bar M Q (NormH0 M Z Z0) :=
     Subgroup.mem_subgroupOf.mp y.2
   rw [hy] at h1
-  exact (mk_mem_bar_iff_sec4 hc.Q_le_H0 ⟨x, hxM⟩).mp (MbarPrimeLe M Q Z Z0 h1)
+  exact (mk_mem_bar_iff hc.Q_le_H0 ⟨x, hxM⟩).mp (MbarPrimeLe M Q Z Z0 h1)
 
 theorem step713CentreFix_of (hZc : Sec7CentreMpStatement) (hZV : Sec7ZVStatement) :
     Step713CentreFixStatement := by

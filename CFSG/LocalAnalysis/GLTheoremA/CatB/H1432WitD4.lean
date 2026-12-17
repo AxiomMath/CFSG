@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Facts2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.DS81ClOmega
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -137,10 +138,6 @@ theorem gU_pow_three [CharP K 3] (x y c d : K) : gU x y c d ^ 3 = 1 := by
   have e4 : d + (d + d) = 0 := by linear_combination d * h3
   rw [e1, e2, e3, e4, gU_zero]
 
-theorem statedQuadPlus_apply' (w : Fin 4 ⊕ Fin 4 → K) :
-    StatedQuadPlus 4 K w = ∑ i, w (Sum.inl i) * w (Sum.inr i) :=
-  (congrFun (coe_quadPlus 4 K) w).symm.trans (quadPlus_apply 4 K w)
-
 @[expose] def tsT : Submodule K (Fin 4 ⊕ Fin 4 → K) :=
   Submodule.span K (Set.range fun i : Fin 3 => (Pi.single (Sum.inl (Fin.castLE (show 3 ≤ 4 by decide) i)) (1 : K) : Fin 4 ⊕ Fin 4 → K))
 
@@ -177,31 +174,25 @@ theorem gU_mem_omega [Finite K] [CharP K 3] (x y c d : K) :
     (coe_quadPlus 4 K) (nondegenerate_polarBilin_quadPlus 4 K)
     ⟨tsT, tsT_finrank, fun v hv => tsT_singular v hv⟩ (fun v => ?_) (m := 3) (by decide)
     (gU_pow_three x y c d)
-  rw [statedQuadPlus_apply', statedQuadPlus_apply']
+  rw [GLTheoremB.MovingAround.Inputs2711c.statedQuadPlus_four_apply, GLTheoremB.MovingAround.Inputs2711c.statedQuadPlus_four_apply]
   exact gBlk_isom x y c d v
 
 theorem aU_mem_isometry : aU (K := K) ∈
     CFSG.MatrixModel.isometryCore (StatedQuadPlus 4 K) :=
   Subgroup.subset_closure fun v => by
-    rw [statedQuadPlus_apply', statedQuadPlus_apply']
+    rw [GLTheoremB.MovingAround.Inputs2711c.statedQuadPlus_four_apply, GLTheoremB.MovingAround.Inputs2711c.statedQuadPlus_four_apply]
     exact aBlk_isom v
 
 theorem bU_mem_isometry : bU (K := K) ∈
     CFSG.MatrixModel.isometryCore (StatedQuadPlus 4 K) :=
   Subgroup.subset_closure fun v => by
-    rw [statedQuadPlus_apply', statedQuadPlus_apply']
+    rw [GLTheoremB.MovingAround.Inputs2711c.statedQuadPlus_four_apply, GLTheoremB.MovingAround.Inputs2711c.statedQuadPlus_four_apply]
     exact bBlk_isom v
 
 theorem tU_mem_omega : tU (K := K) ∈ StatedOmega (StatedQuadPlus 4 K) := by
   have := Subgroup.commutator_mem_commutator (aU_mem_isometry (K := K)) (bU_mem_isometry (K := K))
   rw [aU_bU_comm] at this
   exact this
-
-theorem two_ne_zero_of_charThree [CharP K 3] : (2 : K) ≠ 0 := by
-  intro h
-  have h2 : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K 3] at h2
-  omega
 
 theorem scalar_entry (c : Kˣ) (i j : Fin 4 ⊕ Fin 4) :
     (Matrix.GeneralLinearGroup.scalar (Fin 4 ⊕ Fin 4) c :
@@ -219,7 +210,7 @@ theorem tU_not_scalar [CharP K 3] : tU (K := K) ∉ StatedScalars (Fin 4 ⊕ Fin
     Matrix.empty_val', Matrix.cons_val_fin_one, Units.val_mk,
     Fin.isValue, Matrix.cons_val_two, Matrix.tail_cons,
     Matrix.vecCons_const] at h1 h2
-  apply two_ne_zero_of_charThree (K := K)
+  apply two_ne_zero_of_charThree (F := K)
   linear_combination h1 - h2
 
 theorem gBlk_entry_01 (x y c d : K) : gBlk x y c d (Sum.inl 0) (Sum.inr 1) = -x := rfl
@@ -330,18 +321,6 @@ theorem hasTwoLocalWitness_statedProj [Finite K] (f : ℕ) (hK : Nat.card K = 3 
     rw [Nat.card_prod, Nat.card_prod, Nat.card_prod, hK]
     ring
 
-theorem isElemAbelian_map_inj {p : ℕ} {A B : Type} [Group A] [Group B] (f : A →* B)
-    {E : Subgroup A} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hyb, ← map_mul, ← map_mul,
-      CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_commute hE hx hy]
-  · intro z hz
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hz
-    rw [← map_pow, hE.2 x hx, map_one]
-
 theorem hasTwoLocalWitness_of_mulEquiv {S T : Type} [Group S] [Group T] [Finite S] [Finite T]
     {r : ℕ} (e : S ≃* T) (h : HasTwoLocalWitness T r) : HasTwoLocalWitness S r := by
   obtain ⟨V, E, hV, hV2, hE, hEab, hEc⟩ := h
@@ -351,26 +330,8 @@ theorem hasTwoLocalWitness_of_mulEquiv {S T : Type} [Group S] [Group T] [Finite 
         ≤ (Subgroup.normalizer (V : Set T)).map e.symm.toMonoidHom := Subgroup.map_mono hE
       _ = Subgroup.normalizer ((V.map e.symm.toMonoidHom : Subgroup S) : Set S) :=
           Subgroup.map_equiv_normalizer_eq V e.symm
-  · exact isElemAbelian_map_inj _ hEab
+  · exact StandardType.ggK1Sa_isElemAbelian_map _ hEab
   · rw [Subgroup.card_map_of_injective e.symm.injective]; exact hEc
-
-theorem exists_D4_of_catalogIs {S : Type} [Group S] {r : ℕ}
-    (h : catalogIs S (S8.isD4of r)) :
-    ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q).Valid), q.card = r ∧
-      Nonempty (S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.D 4 q, hv⟩) := by
-  obtain ⟨d, hv, hP, he⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex
-    (P := fun | .D 4 q => q.card = r | _ => False) h
-  cases d with
-  | D r' q =>
-    by_cases hne : r' = 4
-    · subst hne
-      exact ⟨q, hv, hP, he⟩
-    · split at hP
-      · rename_i h4
-        injection h4 with h5 _
-        exact absurd h5 hne
-      · exact hP.elim
-  | _ => exact (hP : False).elim
 
 theorem hasTwoLocalWitness_D4 {S : Type} [Group S] [Finite S] (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.D 4 q).Valid)
@@ -391,12 +352,12 @@ open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 theorem i1432WitD4Three : ∀ (S : Type) [Group S] [Finite S],
     catalogIs S (S8.isD4of 3) → HasTwoLocalWitness S 4 := by
   intro S _ _ hS
-  obtain ⟨q, hv, hq, ⟨e⟩⟩ := WitD4.exists_D4_of_catalogIs hS
+  obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isD4of hS
   exact WitD4.hasTwoLocalWitness_D4 q hv e 1 (hq.trans (by norm_num))
 
 theorem i1432WitD4_holds : I1432WitD4 := by
   intro S _ _ hS
-  obtain ⟨q, hv, hq, ⟨e⟩⟩ := WitD4.exists_D4_of_catalogIs hS
+  obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isD4of hS
   exact WitD4.hasTwoLocalWitness_D4 q hv e 3 (hq.trans (by norm_num))
 
 end CFSG.LocalAnalysis.GLTheoremA.H1420

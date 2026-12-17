@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFinModelG5Plain
 public import CFSG.LocalAnalysis.StandardType.GGFinModelG5Conj
 public import CFSG.LocalAnalysis.StandardType.GGFinModelG5Orbit
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinEndCompat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,7 +40,6 @@ private theorem g5_ratSL2_eq_range (f : ℕ) (hf : 1 ≤ f) :
         rw [← ggFrobT_apply]; exact hentry i j)
     let M : Matrix (Fin 2) (Fin 2) (GaloisField 2 f) := fun i j => a i j
     have hmapdet : ggRatEmb f M.det = (A : Matrix (Fin 2) (Fin 2) GGL).det := by
-      change ggRatEmb f (Matrix.det M) = (A : Matrix (Fin 2) (Fin 2) GGL).det
       rw [RingHom.map_det]
       congr 1
       ext i j
@@ -157,21 +157,6 @@ private theorem g5_rankOne_zp
   exact g5_zp_transport (MulAut.conj : C →* MulAut C) ι₀
     (ggG5_conj_injective (ht := ht) hT) hT.pkg.inj (p := p) (S := S) hz
 
-private theorem g5_conj_conj_map {C : Type*} [Group C] (S : Subgroup C) (a : C) :
-    (S.map (MulAut.conj : C →* MulAut C)).map (MulAut.conj (MulAut.conj a)).toMonoidHom
-      = (S.map (MulAut.conj a).toMonoidHom).map (MulAut.conj : C →* MulAut C) :=
-  (Subgroup.map_map_conj S (MulAut.conj : C →* MulAut C) a).symm
-
-private theorem g5_map_conj_map {C M : Type*} [Group C] [Group M] (ι : C →* M)
-    (S : Subgroup C) (a : C) :
-    (S.map (MulAut.conj a).toMonoidHom).map ι =
-      (S.map ι).map (MulAut.conj (ι a)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul,
-    map_inv]
-
 private theorem g5_neg_mem_roots
     {t : StatedLieTag} (ht : GGExcFive t) (n f : ℕ)
     {δ : Fin (ggU t n f).D.rank → ℤ} (hδ : δ ∈ (ggU t n f).D.roots) :
@@ -256,7 +241,7 @@ private theorem g5_beta_eq_conj
   rw [hT.ggBetaHom_apply z x, MulAut.conj_apply, map_mul, map_mul, map_inv, hc]
 
 
-private theorem g5_main
+public theorem g5_main
     {t : StatedLieTag} {n f p : ℕ} [NeZero p] {ht : GGExcFive t}
     (hf : 1 ≤ f) (hp : p.Prime) (hp2 : p ≠ 2) (hreg : GGExcRegime p f)
     (F : GGLangFrame t p f ht) :
@@ -328,7 +313,7 @@ private theorem g5_main
           rw [hS₀ι]
       _ = (S₀.map (MulAut.conj a).toMonoidHom).map (ggIota t n f hf) := by
           rw [← hιa]
-          exact (g5_map_conj_map (ggIota t n f hf) S₀ a).symm
+          exact (Timmesfeld.RankOne.map_map_conj (ggIota t n f hf) S₀ a).symm
   have hαconj : ggRankOneSub (ggU t n f).D (ggPsiU t n f) α =
       (ggRankOneSub (ggU t n f).D (ggPsiU t n f) δ₀).map
         (MulAut.conj (ggPsiU t n f h₀)).toMonoidHom := by
@@ -474,13 +459,6 @@ private theorem g5_main
     exact (ggPsiU t n f).range.mul_mem
       ((ggPsiU t n f).range.mul_mem hg hsψ)
       ((ggPsiU t n f).range.inv_mem (MonoidHom.mem_range.mpr ⟨h₀, rfl⟩))
-
-theorem ggG5_f5
-    {t : StatedLieTag} {n f p : ℕ} [NeZero p] {ht : GGExcFive t} (hf : 1 ≤ f)
-    (hp : p.Prime) (hp2 : p ≠ 2) (hreg : GGExcRegime p f) (F : GGLangFrame t p f ht) :
-    GGModelF5 t n f p (F.M.torusData (n := n) hf hp hp2 hreg).ggBfull (gram t f) (piB t p f)
-      (F.M.torusData (n := n) hf hp hp2 hreg).ggCoord := by
-  exact g5_main hf hp hp2 hreg F
 
 end F5
 

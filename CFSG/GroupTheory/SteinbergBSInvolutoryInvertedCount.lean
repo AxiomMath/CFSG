@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,13 +30,6 @@ theorem inv_apply_mul_eq_iff (z w : X) :
 
 variable {t}
 
-theorem apply_apply_of_sq_eq_one (ht : t ^ 2 = 1) (x : X) : t (t x) = x := by
-  rw [← MulAut.mul_apply, ← sq, ht, MulAut.one_apply]
-
-theorem apply_inv_apply_mul (ht : t ^ 2 = 1) (z : X) :
-    t ((t z)⁻¹ * z) = ((t z)⁻¹ * z)⁻¹ := by
-  rw [map_mul, map_inv, apply_apply_of_sq_eq_one ht, mul_inv_rev, inv_inv]
-
 end General
 
 section Odd
@@ -49,9 +44,6 @@ theorem sq_pow_half_card (x : X) : (x ^ ((Nat.card X + 1) / 2)) ^ 2 = x := by
 
 theorem sq_pow_half_card' (x : X) : (x ^ 2) ^ ((Nat.card X + 1) / 2) = x := by
   rw [← pow_mul, mul_comm, pow_mul, sq_pow_half_card hX]
-
-theorem eq_one_of_sq_eq_one {c : X} (hc : c ^ 2 = 1) : c = 1 := by
-  rw [← sq_pow_half_card' hX c, hc, one_pow]
 
 theorem exists_eq_inv_apply_mul {t : MulAut X} {x : X} (hx : t x = x⁻¹) :
     ∃ z : X, x = (t z)⁻¹ * z := by
@@ -77,7 +69,7 @@ theorem eq_one_of_apply_mul_eq_inv {t : MulAut X} {c x : X} (hc : t c = c) (hx :
     have := h2.pow_right ((Nat.card X + 1) / 2)
     rwa [← sq, sq_pow_half_card' hX] at this
   have h5 : c = c⁻¹ := by rw [← h1, ← h4.eq, mul_inv_cancel_right]
-  refine eq_one_of_sq_eq_one hX ?_
+  refine eq_one_of_sq_eq_one_of_odd_card hX ?_
   calc c ^ 2 = c * c⁻¹ := by rw [sq, ← h5]
     _ = 1 := mul_inv_cancel c
 

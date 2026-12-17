@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Griess.Invariance.Octad.Basic
 public import CFSG.Monster.Spin.FourierPauli
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,10 +12,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Monster.Griess.OctadInv
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice Matrix Module
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
 
 private theorem f2_mul_add : ∀ x y : ZMod 2, y * (x + y) = x * y + y := by decide
 
@@ -33,24 +30,15 @@ theorem coord_of_cond {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ₀
       ((a : C) : Fin 24 → ZMod 2) k + ((b : C) : Fin 24 → ZMod 2) k + μ₀ d := by
   have h := congrFun (coe_cond hc) k
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Ω, mul_one] at h
-  rw [h, add_assoc, add_self_F2, add_zero]
+  rw [h, add_assoc, f2_add_self, add_zero]
 
 theorem oct_eq_of_cond {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ₀ d • ΩC) :
     (d : C) = (a : C) + b + μ₀ d • ΩC := by
-  rw [hc, add_assoc, add_self_F2, add_zero]
+  rw [hc, add_assoc, f2_add_self, add_zero]
 
 theorem odd_eq_of_cond {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ₀ d • ΩC) :
     (b : C) = (a : C) + d + μ₀ d • ΩC := by
-  rw [add_assoc, ← hc, ← add_assoc, add_self_F2, zero_add]
-
-theorem θ_add_smul_ΩC_left (x y : C) (t : ZMod 2) : θ (x + t • ΩC) y = θ x y := by
-  rcases zmod2_cases t with rfl | rfl
-  · rw [zero_smul, add_zero]
-  · rw [one_smul]
-    exact θ_add_Ω x y
-
-theorem θ_add_smul_ΩC_right (x y : C) (t : ZMod 2) : θ x (y + t • ΩC) = θ x y := by
-  rw [θ_add_right, θ_smul_right, θ_ΩC_right, mul_zero, add_zero]
+  rw [add_assoc, ← hc, ← add_assoc, f2_add_self, zero_add]
 
 theorem K_odd_odd {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ₀ d • ΩC) :
     K ((a : C) : Fin 24 → ZMod 2) (b : C) =
@@ -58,13 +46,13 @@ theorem K_odd_odd {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ₀ d �
   have h1 := P_add (a : C).2 (b : C).2
   rw [coe_cond hc, P_add_smul_Ω (d : C).2, P_oct] at h1
   linear_combination -h1 - (P ((a : C) : Fin 24 → ZMod 2) + P ((b : C) : Fin 24 → ZMod 2)) *
-    two_eq_zero'
+    zmod_two_two
 
 theorem θ_oct_odd {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ₀ d • ΩC) :
     θ (d : C) (a : C) = θ (a : C) (b : C) + P ((b : C) : Fin 24 → ZMod 2) := by
-  rw [oct_eq_of_cond hc, θ_add_smul_ΩC_left, θ_add_left, θ_self, θ_swap (a : C) (b : C),
+  rw [oct_eq_of_cond hc, Visible.SignCompat.θ_add_smul_ΩC, θ_add_left, θ_self, θ_swap (a : C) (b : C),
     K_odd_odd hc, A_self_mid (a : C).2 (b : C).2]
-  linear_combination (P ((a : C) : Fin 24 → ZMod 2)) * two_eq_zero'
+  linear_combination (P ((a : C) : Fin 24 → ZMod 2)) * zmod_two_two
 
 theorem θ_oct_odd' {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ₀ d • ΩC) :
     θ (d : C) (b : C) = θ (d : C) (a : C) := by
@@ -194,17 +182,17 @@ theorem odd_fst_iff (a b : C₀) (d : OctadWord) (n m m' : ZMod 2) :
   · intro h
     have hab : (a : C) + b = d + (n + m + m') • ΩC := by
       calc (a : C) + b = (a : C) + b + (m + m') • ΩC + (m + m') • ΩC := by
-            rw [add_assoc ((a : C) + b), add_self_F2, add_zero]
+            rw [add_assoc ((a : C) + b), f2_add_self, add_zero]
         _ = d + n • ΩC + (m + m') • ΩC := by rw [h]
         _ = d + (n + m + m') • ΩC := by rw [add_assoc, ← add_smul, add_assoc]
     have hμ := congrArg μ₀ hab
     rw [map_add, map_add, μ₀_coe, μ₀_coe, map_smul, μ₀_ΩC, smul_eq_mul, mul_one, add_zero] at hμ
-    have ht : n + m + m' = μ₀ d := (add_eq_zero_iff'.1 hμ.symm)
+    have ht : n + m + m' = μ₀ d := (chv_add_eq_zero_iff_eq.1 hμ.symm)
     exact ⟨by rw [hab, ht], ht⟩
   · rintro ⟨hab, ht⟩
     have e2 : μ₀ (d : C) + (m + m') = n := by
       rw [← ht]
-      linear_combination (m + m') * two_eq_zero'
+      linear_combination (m + m') * zmod_two_two
     rw [hab, add_assoc, ← add_smul, e2]
 
 theorem odd_snd_iff {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ₀ d • ΩC)
@@ -239,7 +227,7 @@ theorem odd_snd_iff {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ₀ d
           Submodule.Quotient.mk (((b : C) : Fin 24 → ZMod 2) * ((d : C) : Fin 24 → ZMod 2)) +
           (Submodule.Quotient.mk (Pi.single i 1) + Submodule.Quotient.mk (Pi.single j 1))) := by
     abel
-  rw [e, add_self_F2, add_self_F2, zero_add, zero_add, ← Submodule.Quotient.mk_add,
+  rw [e, f2_add_self, f2_add_self, zero_add, zero_add, ← Submodule.Quotient.mk_add,
     ← Submodule.Quotient.mk_add, ← Submodule.Quotient.mk_add]
 
 theorem pair_oddLab (a b : C₀) (i j : Fin 24) :
@@ -341,14 +329,14 @@ theorem nOct_add_mOdd_same {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + 
       ((d : C) : Fin 24 → ZMod 2) i + μ₀ d := by
   rw [qd_etaOf hc, mOdd_eq, mOdd_eq, coord_of_cond hc i]
   linear_combination (P ((a : C) : Fin 24 → ZMod 2) + P ((b : C) : Fin 24 → ZMod 2) -
-    μ₀ (d : C)) * two_eq_zero'
+    μ₀ (d : C)) * zmod_two_two
 
 theorem tau_odd_oct_same {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ₀ d • ΩC)
     (i : Fin 24) (v : Octad.EvenQuot (octSupp d)) :
     tau (oddLab a i) (oddLab b i) (octLab ⟨d, v⟩) =
       if i ∉ octSupp d ∧ v = etaOf b d then sgn (θ (d : C) (a : C)) else 0 := by
   have hcond := odd_oct_cond_iff' hc i i v
-  rw [add_self_F2 (Pi.single i (1 : ZMod 2) : Fin 24 → ZMod 2),
+  rw [f2_add_self (Pi.single i (1 : ZMod 2) : Fin 24 → ZMod 2),
     add_zero (Octad.ind (octRep d v) + ((b : C) : Fin 24 → ZMod 2) * ((d : C) : Fin 24 → ZMod 2)),
     cocode_cond_same] at hcond
   rw [tau_eq, pair_oddLab]
@@ -368,7 +356,7 @@ theorem tau_odd_oct_same {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ
         hcond.2 ⟨by rw [hsum, coe_apply_eq_zero hi, zero_add], hv⟩
       have hR : i ∉ octSupp d ∧ v = etaOf b d := ⟨hi, hv⟩
       rw [ite_eq_left hL, ite_eq_left hR, θ_oct_odd hc]
-      exact congrArg sgn (by linear_combination (((b : C) : Fin 24 → ZMod 2) i) * two_eq_zero')
+      exact congrArg sgn (by linear_combination (((b : C) : Fin 24 → ZMod 2) i) * zmod_two_two)
   · have hL : ¬((octLab ⟨d, v⟩).1 = (oddLab a i).1 + (oddLab b i).1) :=
       fun h => hv (hcond.1 h).2
     have hR : ¬(i ∉ octSupp d ∧ v = etaOf b d) := fun h => hv h.2
@@ -382,7 +370,7 @@ theorem nOct_add_mOdd_pair {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + 
   rw [qd_add, qd_etaOf hc, qd_pair hij hi hj, bd_etaOf_pair b d hij hi hj, mOdd_eq, mOdd_eq]
   linear_combination hdi + (P ((a : C) : Fin 24 → ZMod 2) + P ((b : C) : Fin 24 → ZMod 2) +
     ((b : C) : Fin 24 → ZMod 2) i + ((b : C) : Fin 24 → ZMod 2) j +
-    ((a : C) : Fin 24 → ZMod 2) i) * two_eq_zero'
+    ((a : C) : Fin 24 → ZMod 2) i) * zmod_two_two
 
 theorem tau_odd_oct_pair_in {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d + μ₀ d • ΩC)
     {i j : Fin 24} (hij : i ≠ j) (hi : i ∈ octSupp d) (hj : j ∈ octSupp d)
@@ -412,7 +400,7 @@ theorem tau_odd_oct_pair_out {a b : C₀} {d : OctadWord} (hc : (a : C) + b = d 
 theorem T_sect0_sect0_oct (a b : C₀) (i j : Fin 24) (d : OctadWord)
     (v : Octad.EvenQuot (octSupp d)) :
     T (sectVec a i 0) (sectVec b j 0) (octVec ⟨d, v⟩) = oddOctVal a b i j d v := by
-  rw [sectVec_zero, sectVec_zero, octVec_eq, T_sgl3, oddOctVal]
+  rw [sectVec_zero, sectVec_zero, octVec_eq, OddTwoInv.T_single_single_single, oddOctVal]
   by_cases hc : (a : C) + b = d + μ₀ d • ΩC
   · rw [ite_eq_left hc]
     by_cases hij : i = j
@@ -437,12 +425,6 @@ theorem T_sect0_sect0_oct (a b : C₀) (i j : Fin 24) (d : OctadWord)
           j ∈ octSupp d ∧ v = etaOf b d + Octad.cls (octSupp d) {i, j}) from
             fun h => hin ⟨h.2.1, h.2.2.1⟩)]
   · rw [tau_odd_oct_of_not hc, ite_eq_right hc]
-
-theorem shift_add_smul_ΩC (x : C) (n : ZMod 2) (c : C₀) : shift (x + n • ΩC) c = shift x c := by
-  rw [shift_add]
-  rcases zmod2_cases n with rfl | rfl
-  · rw [zero_smul, shift_zero]
-  · rw [one_smul, shift_ΩC]
 
 theorem shift_oct_eq_iff (a b : C₀) (d : OctadWord) :
     shift (d : C) a = b ↔ (a : C) + b = d + μ₀ d • ΩC := by

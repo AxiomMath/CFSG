@@ -96,3 +96,11 @@ end Pattern
 end CFSG.Quasithin.Stroth.G5
 
 end
+
+namespace CFSG.Quasithin.Stroth.G5
+variable {n : ℕ}
+
+public theorem smul_neg_vec (a : ZMod (2 ^ n - 1)) (v : Coord n) : a • -v = -(a • v) := by
+  ext <;> simp
+
+end CFSG.Quasithin.Stroth.G5

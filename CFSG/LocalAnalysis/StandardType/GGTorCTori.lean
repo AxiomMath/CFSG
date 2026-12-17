@@ -10,11 +10,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -273,7 +271,7 @@ theorem exists_spTorusData_companion [Finite F] [CharP F 2] {p : ℕ} (hp : p.Pr
   let E : Subgroup (StatedSp 1 F) := Subgroup.zpowers (L S')
   have hEcard : Nat.card E = p := by
     rw [show Nat.card E = orderOf (L S') from Nat.card_zpowers (L S'),
-      orderOf_injective L (lam_injective 0) S', hS'o]
+      orderOf_injective L (LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective 0) S', hS'o]
   have hE : IsElemAbelian p E := by
     refine ⟨?_, ?_⟩
     · have : IsCyclic E := Subgroup.isCyclic_zpowers (L S')
@@ -296,7 +294,7 @@ theorem exists_spTorusData_companion [Finite F] [CharP F 2] {p : ℕ} (hp : p.Pr
     fin_cases i
     simp
   rw [hf0, spPlaneTorus_mulSingle] at hf
-  have ha₀ : spPlaneZetaCompanion t ht (f 0) = γ * S' * γ⁻¹ := lam_injective 0 hf
+  have ha₀ : spPlaneZetaCompanion t ht (f 0) = γ * S' * γ⁻¹ := LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective 0 hf
   have hconj_o : orderOf (γ * S' * γ⁻¹) = p := by
     rw [show γ * S' * γ⁻¹ = (MulAut.conj γ).toMonoidHom S' from rfl,
       orderOf_injective (MulAut.conj γ).toMonoidHom (MulEquiv.injective _) S', hS'o]

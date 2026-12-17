@@ -10,21 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open Subgroup
 open scoped Pointwise
 
-theorem uc22s2112u_mem_normalizer_of_inv {Γ : Type*} [Group Γ] {B : Subgroup Γ} {t : Γ}
-    (ht : ∀ b ∈ B, t * b * t⁻¹ = b⁻¹) : t ∈ normalizer (B : Set Γ) := by
-  rw [mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    rw [ht g hg]
-    exact B.inv_mem hg
-  · intro hg
-    have h1 : t * (t * g * t⁻¹)⁻¹ * t⁻¹ = t * g * t⁻¹ := by
-      rw [ht _ (B.inv_mem hg), inv_inv]
-    have h2 : (t * g * t⁻¹)⁻¹ = g := mul_left_cancel (mul_right_cancel h1)
-    rw [← h2]
-    exact B.inv_mem hg
-
 theorem uc22s2112u_lift_inv {Γ H : Type*} [Group Γ] [Finite Γ] [Group H] (φ : Γ →* H)
     {B S : Subgroup Γ} (hS : IsPGroup 2 S) (hBo : Odd (Nat.card B))
     (hBS : (B : Set Γ) * S = S * B) (hfaith : ∀ b ∈ B, φ b = 1 → b = 1) {s : Γ} (hs : s ∈ S)
@@ -102,14 +87,14 @@ theorem uc22s2112u_lift_inv {Γ H : Type*} [Group Γ] [Finite Γ] [Group H] (φ 
       have h1 := hsK b⁻¹ (B.inv_mem hb)
       have hb' : b = (s * b⁻¹ * s⁻¹ * b⁻¹)⁻¹ * (s * b⁻¹ * s⁻¹) := by group
       rw [hb']
-      exact mul_mem (mem_sup_right (inv_mem h1)) (mem_sup_left (hmemBs _ (B.inv_mem hb)))
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem h1)) (Subgroup.mem_sup_left (hmemBs _ (B.inv_mem hb)))
     · refine sup_le ?_ le_sup_right
       rintro _ ⟨b, hb, rfl⟩
       have h1 := hsK b hb
       have hb' : (MulAut.conj s).toMonoidHom b = s * b * s⁻¹ * b * b⁻¹ := by
         simp [MulAut.conj_apply]
       rw [hb']
-      exact mul_mem (mem_sup_right h1) (mem_sup_left (B.inv_mem hb))
+      exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left (B.inv_mem hb))
   set X : Subgroup Γ := B ⊔ K with hXdef
   have : (K.subgroupOf X).Normal := normal_subgroupOf_sup_of_le_normalizer hBnorm
   have hBX : B ≤ X := le_sup_left

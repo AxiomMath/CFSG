@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Anisotropic.Embed
 import CFSG.LocalAnalysis.StandardType.GGOrthRk1Pieces
 import CFSG.RankThree.Classical.SteinbergBJOrthogonalInnerPlane
 import CFSG.Timmesfeld.Transvection.RelBuildField
+import CFSG.Mathlib.Algebra.Algebra.Field
 
 public section
 
@@ -22,20 +23,6 @@ open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.LieType.BorelTits
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V]
 
-private lemma q2cO4t_algebraMap_injective {K K' : Type} [Field K] [Field K'] [Algebra K K'] :
-    Function.Injective (algebraMap K K') := by
-  intro a b hab
-  by_contra hne
-  have hne0 : a - b ≠ 0 := sub_ne_zero.mpr hne
-  have h0 : algebraMap K K' (a - b) = 0 := by rw [map_sub, hab, sub_self]
-  have h1 : (1 : K') = 0 := by
-    calc (1 : K') = algebraMap K K' 1 := (map_one (algebraMap K K')).symm
-      _ = algebraMap K K' ((a - b) * (a - b)⁻¹) := by rw [mul_inv_cancel₀ hne0]
-      _ = algebraMap K K' (a - b) * algebraMap K K' ((a - b)⁻¹) :=
-            map_mul (algebraMap K K') (a - b) ((a - b)⁻¹)
-      _ = 0 := by rw [h0, zero_mul]
-  exact one_ne_zero h1
-
 omit [FiniteDimensional K V] in
 theorem TBJOmData.exists_normTriple {Q : QuadraticForm K V} {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {A : Subgroup (V ≃ₗ[K] V)} (hAΩ : A ≤ orthDerived Q) {r : ℕ} (Δ : TBJOmData Q p A r)
@@ -49,7 +36,7 @@ theorem TBJOmData.exists_normTriple {Q : QuadraticForm K V} {p : ℕ} [Fact p.Pr
   obtain ⟨inst, ψ, ζ, t, ht, hψ, hspan, hζ, hσζ, hσ⟩ :=
     (Δ.rk1Block hp2).exists_algebra_linearEquiv hf hpq K' hK'
   let := inst
-  have hinj : Function.Injective (algebraMap K K') := q2cO4t_algebraMap_injective
+  have hinj : Function.Injective (algebraMap K K') := algebraMap_injective_of_field
   let idx : Fin 3 → Fin r := ![i, j, k]
   have hidx : Function.Injective idx := by
     intro a b hab
@@ -480,32 +467,6 @@ theorem omegaGroup_le_orthDerived_of_six_extract {W : Type} [AddCommGroup W] [Mo
     exact hidx
   have hne : (orthDerived R).relIndex (omegaGroup R hR) ≠ 0 := Subgroup.index_ne_zero_of_finite
   exact Subgroup.relIndex_eq_one.mp (by omega)
-
-omit [Finite K] [CharP K 2] in
-theorem finrank_commSpace_conj_trans {M N : Type} [AddCommGroup M] [Module K M]
-    [AddCommGroup N] [Module K N] (e : M ≃ₗ[K] N) (t : M ≃ₗ[K] M) :
-    finrank K (commSpace (e.symm.trans (t.trans e))) = finrank K (commSpace t) := by
-  have hmap : (commSpace (e.symm.trans (t.trans e))).map (e.symm : N →ₗ[K] M) = commSpace t := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      obtain ⟨v, hv⟩ := mem_commSpace.mp hx
-      refine mem_commSpace.mpr ⟨e.symm v, ?_⟩
-      rw [← hv]
-      simp only [LinearEquiv.trans_apply, map_sub]
-      have hsymm : e.symm (e (t (e.symm v))) = t (e.symm v) :=
-        LinearEquiv.symm_apply_apply e _
-      change t (e.symm v) - e.symm v = e.symm (e (t (e.symm v))) - e.symm v
-      rw [hsymm]
-    · intro hy
-      obtain ⟨v, hv⟩ := mem_commSpace.mp hy
-      refine ⟨e y, ?_, ?_⟩
-      · refine mem_commSpace.mpr ⟨e v, ?_⟩
-        simp only [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
-        rw [← map_sub, hv]
-      · exact LinearEquiv.symm_apply_apply e y
-  rw [← hmap]
-  exact (LinearEquiv.finrank_map_eq e.symm (commSpace (e.symm.trans (t.trans e)))).symm
 
 noncomputable def suEquiv (g : SUid σ 3) : (Fin 3 → K') ≃ₗ[K] (Fin 3 → K') where
   toFun := suEnd (K := K) g

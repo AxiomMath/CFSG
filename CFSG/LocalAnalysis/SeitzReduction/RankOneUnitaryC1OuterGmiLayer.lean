@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmiCore
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmiCat
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,11 +20,6 @@ open scoped MatrixGroups commutatorElement
 
 @[expose] def gmiOmega {X : Type} [Group X] (Q : Sylow 2 X) : Subgroup X :=
   Subgroup.closure {x | x ∈ (Q : Subgroup X) ⊓ goldschmidtLayer X ∧ x ^ 2 = 1}
-
-theorem gmi_card_inf_centralizer {X : Type} [Group X] (K : Subgroup X) :
-    Nat.card (K ⊓ centralizer (K : Set X) : Subgroup X) = Nat.card (Subgroup.center K) := by
-  rw [CFSG.GroupTheory.inf_centralizer_eq_map_center,
-    Subgroup.card_map_of_injective K.subtype_injective]
 
 structure GmiLayerHyp (X : Type) [Group X] [Finite X] (f : ℕ) (Q : Sylow 2 X)
     (J F A₁ K₀ Dv : Subgroup X) (v e : X) (τ : MulAut X) : Prop where
@@ -68,7 +68,7 @@ variable {X : Type} [Group X] [Finite X] {f : ℕ} {Q : Sylow 2 X} {J F A₁ K�
 include h
 
 theorem layer_eq : goldschmidtLayer X = CFSG.layer X :=
-  CFSG.ComponentClassification.AschbacherTheorem3.goldschmidtLayer_eq_layer X
+  Adapters.goldschmidtLayer_eq_foundations X
 
 theorem layer_normal : (CFSG.layer X).Normal := by
   have := CFSG.LocalCores.layer_characteristic (G := X)
@@ -92,7 +92,7 @@ theorem exists_mul (x : X) : ∃ z ∈ CFSG.Open.pCore 2 X, ∃ y ∈ CFSG.layer
   have hx : x ∈ CFSG.Open.pCore 2 X ⊔ CFSG.layer X := by
     rw [← h.layer_eq, h.gen]
     exact mem_top x
-  exact ncyc_exists_mul_of_mem_sup (fun z _ => gmi_top_le_normalizer h.layer_normal (mem_top z)) hx
+  exact gmh_exists_mul_of_mem_sup (fun z _ => gmi_top_le_normalizer h.layer_normal (mem_top z)) hx
 
 theorem pCore_le_J : CFSG.Open.pCore 2 X ≤ J := h.J_eq ▸ le_sup_left
 
@@ -153,7 +153,7 @@ theorem centralizer_normal {K : Subgroup X} (hK : CFSG.IsComponent K) :
 theorem comm_of_mem_inf {K : Subgroup X} (hK : CFSG.IsComponent K) {z : X}
     (hz : z ∈ K ⊓ centralizer (K : Set X)) (y : X) : z * y = y * z := by
   have hy : y ∈ K ⊔ centralizer (K : Set X) := by rw [h.sup_centralizer hK]; exact mem_top y
-  obtain ⟨k, hk, c, hc, rfl⟩ := ncyc_exists_mul_of_mem_sup
+  obtain ⟨k, hk, c, hc, rfl⟩ := gmh_exists_mul_of_mem_sup
     (fun k _ => gmi_top_le_normalizer (h.centralizer_normal hK) (mem_top k)) hy
   obtain ⟨hzK, hzC⟩ := mem_inf.mp hz
   have h1 : z * k = k * z := (mem_centralizer_iff.mp hzC k hk).symm
@@ -269,7 +269,7 @@ theorem not_K₀_le_centralizer (hC4 : GmiCatFourInput) {K : Subgroup X}
   have hle2 : T ⊓ (F ⊔ zpowers v) ≤ K ⊓ centralizer (K : Set X) := fun x hx =>
     mem_inf.mpr ⟨(mem_inf.mp (mem_inf.mp hx).1).2, hAC (mem_inf.mp hx).2⟩
   have h2 := Subgroup.card_le_of_le hle2
-  rw [gmi_card_inf_centralizer] at h2
+  rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer] at h2
   have h4 := hC4 _ (h.type K ((CFSG.isComponent_iff_open K).mp hK))
   have hKcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center K)
   obtain ⟨c, hc⟩ := (h.center_isPGroup hK).exists_card_eq
@@ -300,12 +300,12 @@ theorem card_K₀_dvd (hC4 : GmiCatFourInput) {K : Subgroup X} (hK : CFSG.IsComp
   have hCn := h.centralizer_normal hK
   set C := centralizer (K : Set X) with hC
   have hK₀C := h.K₀_inf_centralizer hC4 hK
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer (A := C)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := C)
     (B := K₀) (fun x _ => gmi_top_le_normalizer hCn (mem_top x))
   rw [inf_comm, hK₀C, Subgroup.card_bot, mul_one] at h1
-  have h2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer (A := C)
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := C)
     (B := K) (fun x _ => gmi_top_le_normalizer hCn (mem_top x))
-  rw [sup_comm, h.sup_centralizer hK, Subgroup.card_top, inf_comm, gmi_card_inf_centralizer] at h2
+  rw [sup_comm, h.sup_centralizer hK, Subgroup.card_top, inf_comm, LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer] at h2
   have h3 : Nat.card (C ⊔ K₀ : Subgroup X) ∣ Nat.card X := Subgroup.card_subgroup_dvd_card _
   rw [h1] at h3
   have hKcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center K)

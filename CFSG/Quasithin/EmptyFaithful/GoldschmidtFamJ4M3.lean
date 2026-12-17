@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M3Ker
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Perf
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Def
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 
 public section
 
@@ -21,7 +23,7 @@ theorem isPGroup_ker_rho3_alpha3 (hF : J4Facts) :
   have hm1 : (m : ↥M3) ∈ (rho3 hF).ker := (Subgroup.mem_inf.mp m.2).1
   have hm2 : (m : ↥M3) ∈ V0.normalizerMonoidHom.ker := (Subgroup.mem_inf.mp m.2).2
   have hmD : ((m : ↥M3) : J) ∈ Subgroup.centralizer (V0 : Set J) :=
-    (normalizerMonoidHom_eq_one_iff' V0 m.1).mp hm2
+    (normalizerMonoidHom_eq_one_iff_mem_centralizer V0 m.1).mp hm2
   have hmDm : (m : ↥M3) ∈ Dm := Subgroup.mem_subgroupOf.mpr hmD
   have hdker : (⟨m.1, hmDm⟩ : ↥Dm) ∈ ((rho3 hF).comp Dm.subtype).ker := hm1
   obtain ⟨k, hk⟩ := isPGroup_ker_rho3_Dm hF ⟨⟨m.1, hmDm⟩, hdker⟩
@@ -30,18 +32,6 @@ theorem isPGroup_ker_rho3_alpha3 (hF : J4Facts) :
   simpa using h
 
 end M3Case
-
-theorem toGL_bijective_zmod_two :
-    Function.Bijective (Matrix.SpecialLinearGroup.toGL (n := Fin 3) (R := ZMod 2)) := by
-  refine ⟨Matrix.SpecialLinearGroup.toGL_injective, ?_⟩
-  intro g
-  have hdet : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
-    have h := Matrix.isUnits_det_units g
-    generalize (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = x at h
-    fin_cases x
-    · exact absurd h not_isUnit_zero
-    · rfl
-  exact ⟨⟨g, hdet⟩, Matrix.GeneralLinearGroup.ext fun _ _ => rfl⟩
 
 theorem exists_mulEquiv_GL_of_subgroup_eight {Γ : Type} [Group Γ] [Finite Γ] (V : Subgroup Γ)
     (hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hsq : ∀ a ∈ V, a * a = 1)
@@ -54,7 +44,7 @@ theorem isPSL32_mulAut_of_subgroup_eight {Γ : Type} [Group Γ] [Finite Γ] (V :
     (hcard : Nat.card V = 8) : IsPSL 3 2 1 (MulAut ↥V) := by
   obtain ⟨e⟩ := exists_mulEquiv_GL_of_subgroup_eight V hcomm hsq hcard
   exact CFSG.QuasithinUnique.Vol2Native.A312L.Seven.isPSL_three_two
-    (e.trans (MulEquiv.ofBijective _ toGL_bijective_zmod_two).symm)
+    (e.trans (MulEquiv.ofBijective _ CFSG.LocalAnalysis.ComponentInitial.bijective_toGL_three_zmod_two).symm)
 
 theorem isPSL32_mulAut_V0 (hM : MatFacts) :
     IsPSL 3 2 1 (MulAut ↥V0) :=

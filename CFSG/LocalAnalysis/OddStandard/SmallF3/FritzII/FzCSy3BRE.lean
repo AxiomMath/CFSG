@@ -15,7 +15,7 @@ theorem fzc_sy3_R_E (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁ 
     (hK : twoCore t = zpowers q) (hq4 : orderOf q = 4) (hqt : q ^ 2 = t) :
     ∀ r ∈ fzR t x₁ x₂, ∀ e ∈ baseGrp x₁ x₂, r * e * r⁻¹ * e⁻¹ ∈ fourGrp x₁ x₂ := by
   intro r hr e he
-  have hWcomm := fzc_sy2_W_comm h
+  have hWcomm := S4A.p2_commW h
   have hEW : baseGrp x₁ x₂ ≤ ctxW t x₁ x₂ := le_sup_right
   have hreW : r * e * r⁻¹ ∈ ctxW t x₁ x₂ := fzc_sy3_R_W r hr e (hEW he)
   have heiW : e⁻¹ ∈ ctxW t x₁ x₂ := (ctxW t x₁ x₂).inv_mem (hEW he)

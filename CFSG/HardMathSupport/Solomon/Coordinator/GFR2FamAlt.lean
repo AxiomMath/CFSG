@@ -195,7 +195,7 @@ theorem gapFinalPumpupAlt_holds :
     rw [← hX]
     exact glaPComponent_map_central hp ι hc hJβ
   have hq' : CFSG.Open.IsQuasisimple ↥((J₁.map π).map ι) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       ((J₁.map π).equivMapOfInjective ι hιinj) hA
   obtain ⟨h5, ⟨eJ⟩⟩ := alt_component_struct hσ3 hJ'.1 hJ'.2.1 hq'
   have hn8 : 8 ≤ n := by

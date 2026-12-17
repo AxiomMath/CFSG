@@ -44,7 +44,7 @@ theorem no_A6_component_linear (hcent : OddKernelCentralization) (hcat : Catalog
     obtain ⟨e⟩ := hA6
     exact ⟨(centerQuotientCongr (Subgroup.subgroupOfEquivOfLe hLH)).trans e⟩
   have hT' : IsSylowTwoOf (T.subgroupOf H) (⊤ : Subgroup ↥H) :=
-    Layer.isSylowTwoOf_subgroupOf_top' hT
+    Quasithin.isSylowTwoOf_subgroupOf_top'' hT
   have hTM' : T.subgroupOf H ≤ M.subgroupOf H := fun x hx => hTM hx
   have hMX' : M.subgroupOf H < ⊤ := by
     refine lt_top_iff_ne_top.2 fun h => ?_
@@ -60,7 +60,7 @@ theorem no_A6_component_linear (hcent : OddKernelCentralization) (hcat : Catalog
       apply hY.ne
       have : Y.map H.subtype = (⊤ : Subgroup ↥H).map H.subtype := by
         rw [h]
-        exact (map_subtype_top H).symm
+        exact (LieType.Chevalley.RootWeightDatum.top_map_subtype_eq H).symm
       exact Subgroup.map_injective H.subtype_injective this
     have h3 := hmax _ h1 h2
     intro x hx
@@ -94,7 +94,7 @@ theorem no_A6_component_linear (hcent : OddKernelCentralization) (hcat : Catalog
     · intro h
       apply hAne
       rw [← hmapA, h, Subgroup.map_bot]
-    · exact isElementaryAbelian_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAH) hAel
+    · exact Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm (Subgroup.subgroupOfEquivOfLe hAH) hAel
     · apply Subgroup.map_injective H.subtype_injective
       rw [Subgroup.map_commutator, hmapA]
       exact hAL

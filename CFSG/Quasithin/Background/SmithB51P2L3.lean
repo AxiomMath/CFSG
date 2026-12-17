@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB51P2Coh
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.Quasithin.B5.P2
 open CFSG.Quasithin CFSG.Quasithin.JonesParshall CFSG.Assembly.LowTwoRank
 
 variable {V : Type} [CommGroup V]
-
-theorem card_sup_mul_card_inf [Finite V] (H K : Subgroup V) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card ↥H * Nat.card ↥K := by
-  have h1 : H.relIndex (H ⊔ K) = H.relIndex K := Subgroup.relIndex_sup_left K H
-  have h2 := Subgroup.relIndex_mul_card H (H ⊔ K)
-  have h3 := Subgroup.relIndex_mul_card H K
-  rw [inf_sup_self, h1] at h2
-  rw [← h2, ← h3]
-  ring
 
 theorem inf_fixV_le {A : Subgroup (MulAut V)} {X Y : Subgroup V} (hXY : X ⊓ Y = ⊥)
     (hAX : ∀ g ∈ A, ∀ w ∈ X, g w ∈ X) (hAY : ∀ g ∈ A, ∀ w ∈ Y, g w ∈ Y) :
@@ -166,15 +158,15 @@ theorem sup_fixV_eq_top_of_offender [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
           Nat.mul_le_mul hA8 (Nat.mul_le_mul hX2 hY2)
       _ ≤ 64 := by norm_num
   have hU : Nat.card ↥(X ⊔ Y) = 64 := by
-    have h1 := card_sup_mul_card_inf X Y
+    have h1 := card_sup_mul_inf_V X Y
     rw [hXY, Subgroup.card_bot, mul_one, hX8, hY8] at h1
     exact h1
-  have hprod := card_sup_mul_card_inf (X ⊔ Y) (fixV A)
+  have hprod := card_sup_mul_inf_V (X ⊔ Y) (fixV A)
   rw [hU] at hprod
   have hinf : Nat.card ↥((X ⊔ Y) ⊓ fixV A) ≤
       Nat.card ↥(fixV A ⊓ X) * Nat.card ↥(fixV A ⊓ Y) := by
     have h1 := Subgroup.card_le_of_le (inf_fixV_le hXY hAX hAY)
-    have h2 := card_sup_mul_card_inf (fixV A ⊓ X) (fixV A ⊓ Y)
+    have h2 := card_sup_mul_inf_V (fixV A ⊓ X) (fixV A ⊓ Y)
     have h3 : 0 < Nat.card ↥((fixV A ⊓ X) ⊓ (fixV A ⊓ Y)) := Nat.card_pos
     calc Nat.card ↥((X ⊔ Y) ⊓ fixV A) ≤ Nat.card ↥((fixV A ⊓ X) ⊔ (fixV A ⊓ Y)) := h1
       _ ≤ Nat.card ↥((fixV A ⊓ X) ⊔ (fixV A ⊓ Y)) *
@@ -232,7 +224,7 @@ theorem sup_fixV_eq_top_L3 [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
   have hLW : ∀ g ∈ L, ∀ w ∈ commV L, g w ∈ commV L := FFC.commV_invariant_self L
   have hc : ∀ g ∈ L, ∀ v : V, g v * v⁻¹ ∈ commV L := fun g hg v =>
     Subgroup.subset_closure ⟨g, hg, v, rfl⟩
-  have hπi : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hX
+  have hπi : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hX
   have hcardL : Nat.card ↥L = 168 := by
     rw [← Nat.card_congr (MulEquiv.ofBijective π ⟨hπi, hX.1⟩).toEquiv]
     rw [CFSG.SectionRank.OddCover.card_statedSL_three, hK]

@@ -3,7 +3,7 @@ module
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Defs
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.HFactsNative
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.HFactsSylow
-public import Certificates.Certificate320015
+import Certificates.Kernel.HcReplay.FactsGlue
 
 public section
 
@@ -266,22 +266,10 @@ end Model
 section Certificate
 
 
-theorem hf_checks : F5Eq ∧ ClosedAt sH1 ∧ ClosedAt sH2 ∧ ClosedAt sK ∧ ClosedAt sP ∧ PFacts ∧
-    ClosedAt [gA 0] ∧ ClosedAt [gA 2] ∧ ClosedAt [gA 0 * gA 2] ∧ ClosedAt [gA 0 * (gA 2)⁻¹] ∧
-    CentOK (gA 0) sC1 ∧ CentOK (gA 2) sC2 ∧ DisjOK (gA 0) sH2 ∧ DisjOK (gA 2) sH1 ∧
-    NormSetOK [gA 0] sN1 ∧ NormSetOK [gA 2] sN2 ∧ Cent2OK (gA 0) (gA 2) sPZ ∧
-    NormSetOK sP sPE ∧ CentOK (gA 0 * gA 2) sPZ ∧ NormSetOK [gA 0 * gA 2] sPE ∧
-    CentOK (gA 0 * (gA 2)⁻¹) sPZ ∧ NormSetOK [gA 0 * (gA 2)⁻¹] sPE ∧
-    InvertOK (gA 0) (gA 2) ∧ InvertOK (gA 2) (gA 0) ∧ ConjOK sT2 ∧ ConjOK sT1 ∧
-    CentInOK (gA 0) sH1 sL1 ∧ CentInOK (gA 2) sH2 sL2 ∧ InvKOK ∧ CardCentT :=
-  Certificates.certificate320015
-
-theorem hf_f5_eq : F5Eq := hf_checks.1
-
 
 theorem hfacts_model : HFacts (⊤ : Subgroup ↥Hc) (clsub sH1) (clsub sH2) aX := by
   obtain ⟨-, cH1, cH2, cK, cP, pF, cs1, cs2, cyp, cym, ce1, ce2, di1, di2, no1, no2, cep, nop,
-    ceyp, noyp, ceym, noym, inv1, inv2, cj2, cj1, cl1, cl2, ik, ct⟩ := hf_checks
+    ceyp, noyp, ceym, noym, inv1, inv2, cj2, cj1, cl1, cl2, ik, ct⟩ := KC.HcPack.certificate320015_facts
   have cardP := model_card_P cP pF
   have elemP := model_elem_P cP pF
   exact

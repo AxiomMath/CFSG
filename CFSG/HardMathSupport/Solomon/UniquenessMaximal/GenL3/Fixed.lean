@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLLDescent
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_scalar_fixed {σ : F ≃+* F} (hσ : orderOf σ = 3) (g : GL (Fin
   have hGu : IsUnit (g : Matrix (Fin 3) (Fin 3) F) := g.isUnit
   have hG0 : (g : Matrix (Fin 3) (Fin 3) F) ≠ 0 := hGu.ne_zero
   have hmap : ∀ (a : F) (M : Matrix (Fin 3) (Fin 3) F), (a • M).map σ = σ a • M.map σ :=
-    fun a M => smul_map σ a M
+    fun a M => map_smul_ringAut σ a M
   have hN : (c : F) * σ c * σ (σ c) = 1 := by
     have h1 := bgll_map_cube hσ (g : Matrix (Fin 3) (Fin 3) F)
     simp only [hGσ, hmap, smul_smul, map_mul] at h1

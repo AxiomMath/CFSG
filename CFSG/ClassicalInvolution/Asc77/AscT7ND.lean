@@ -59,8 +59,8 @@ theorem exists_adapted_involution (c : Thompson.Ctx p f Ω W) (ρ₁ ρ₂ ρ_L 
   obtain ⟨v, hvR, hv4⟩ := exists_orderOf_four hp hq hΩ hW ρ₂.hR
   have hwK : w ∈ ρ₁.K ⊓ W := ⟨ρ₁.hRK.1 hwR.1, hwR.2⟩
   have hvK : v ∈ ρ₂.K ⊓ W := ⟨ρ₂.hRK.1 hvR.1, hvR.2⟩
-  have hw2 : w * w = z := sq_eq_involution_of_orderOf_four hz₁ hwK.1 hw4
-  have hv2 : v * v = z := sq_eq_involution_of_orderOf_four hz₂ hvK.1 hv4
+  have hw2 : w * w = z := Uniform.U4.mul_self_eq_of_orderOf_four hz₁ hwK.1 hw4
+  have hv2 : v * v = z := Uniform.U4.mul_self_eq_of_orderOf_four hz₂ hvK.1 hv4
   have hzW : z ∈ W := hw2 ▸ W.mul_mem hwK.2 hwK.2
   have hzz : z * z = 1 := hz₁.sq
   have hwv : w * v = v * w := hab w hwK.2 v hvK.2

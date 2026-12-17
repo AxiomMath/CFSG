@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6R869T3
 import CFSG.LocalAnalysis.UniquenessCase.UC6C636a
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC6C636a
 
 public section
 
@@ -24,18 +26,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F07 (QuotK7 R72 Sec7Hyp)
       ⁅Y, Y⁆ = Y → ∀ (S : Type) [Group S], IsSimpleGroup S →
         ∀ f : ↥Y →* S, Function.Surjective f → IsAlt S 5)
 
-private theorem k1471s1_imageModK_opp_normal {G : Type} [Group G] [Finite G] {p : ℕ}
-    {H : Subgroup G} : (UC22.F07.ImageModK p H (UC22.Opp p H)).Normal := by
-  have hOppH : ((UC22.Opp p H).subgroupOf H).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have hg : (g : G) ∈ Subgroup.normalizer (UC22.Opp p H : Set G) :=
-      UC6.mem_normalizer_Opp_uc6 (Subgroup.le_normalizer g.2) p
-    exact (Subgroup.mem_normalizer_iff.mp hg n).mp hn
-  have h := hOppH.map (QuotientGroup.mk' (CFSG.pPrimeCore p ↥H))
-    (QuotientGroup.mk'_surjective _)
-  simpa [UC22.F07.ImageModK] using h
-
 theorem kf7Dichotomy_of_r72 {G : Type} [Group G] [Finite G] {D : Data G}
     (h72 : R72 D) (hKF7 : KStrongEmbedded72) {p : ℕ} {H : Subgroup G}
     (h : Sec7Hyp D p H) : KF7Dichotomy D p H := by
@@ -48,17 +38,13 @@ theorem kf7Dichotomy_of_r72 {G : Type} [Group G] [Finite G] {D : Data G}
     UC6.R869S.isStronglyPEmbedded_map_quotient_pPrimeCore hp hM hHM hrankH
   have hOp : CFSG.pPrimeCore p (QuotK7 p H) = ⊥ := CFSG.pPrimeCore_quotient_eq_bot hp
   have hKF := hKF7 p hp hp2 (QuotK7 p H) hOp
-    (UC22.F07.ImageModK p H (UC22.Opp p H)) k1471s1_imageModK_opp_normal h72'.1 h72'.2
+    (UC22.F07.ImageModK p H (UC22.Opp p H)) r887_imageModK_opp_normal h72'.1 h72'.2
     (((H ⊓ D.M).subgroupOf H).map (QuotientGroup.mk' (CFSG.pPrimeCore p ↥H))) hNstrong
   rcases hKF with hsol | ⟨hp5, -, hquot⟩
   · exact Or.inl hsol
   · refine Or.inr ⟨hp5, ?_⟩
     intro Y hY hYperf S hGrp hS f hf
     exact @hquot Y hY hYperf S hGrp hS f hf
-
-private theorem k1471s2_pCoreOf_le {G : Type} [Group G] (q : ℕ) (H : Subgroup G) :
-    pCoreOf q H ≤ H :=
-  Subgroup.map_subtype_le _
 
 open scoped commutatorElement in
 private theorem k1471s2_mem_coset {G : Type} [Group G] {L X : Subgroup G}
@@ -67,7 +53,7 @@ private theorem k1471s2_mem_coset {G : Type} [Group G] {L X : Subgroup G}
   have h1 : ⁅y⁻¹, x⁆ ∈ pCoreOf 2 L :=
     hLX (Subgroup.commutator_mem_commutator (L.inv_mem hy) hx)
   have h2 : ⁅o, x⁆ ∈ pCoreOf 2 L :=
-    hLX (Subgroup.commutator_mem_commutator (k1471s2_pCoreOf_le 2 L ho) hx)
+    hLX (Subgroup.commutator_mem_commutator (RankThreeUC.Section5.uc59_pCoreOf_le 2 L ho) hx)
   have h3 : y⁻¹ * (x * (y * o) * x⁻¹) = ⁅y⁻¹, x⁆ * (⁅o, x⁆⁻¹ * o) := by
     simp only [commutatorElement_def]
     group
@@ -106,35 +92,14 @@ private theorem k1471s2_exists_fixed {G : Type} [Group G] [Finite G] {L X : Subg
 theorem eq_inf_centralizer_sup_pCore_of_commutator_le {G : Type} [Group G] [Finite G]
     {L X : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hX : IsPGroup p X)
     (hLX : ⁅L, X⁆ ≤ pCoreOf 2 L) : L = (centralizer (X : Set G) ⊓ L) ⊔ pCoreOf 2 L := by
-  refine le_antisymm (fun y hy => ?_) (sup_le inf_le_right (k1471s2_pCoreOf_le 2 L))
+  refine le_antisymm (fun y hy => ?_) (sup_le inf_le_right (RankThreeUC.Section5.uc59_pCoreOf_le 2 L))
   obtain ⟨o, ho, hfix⟩ := k1471s2_exists_fixed hp hp2 hX hLX hy
   have hyo : y * o ∈ centralizer (X : Set G) ⊓ L := by
     refine ⟨Subgroup.mem_centralizer_iff.mpr fun x hx => ?_,
-      L.mul_mem hy (k1471s2_pCoreOf_le 2 L ho)⟩
+      L.mul_mem hy (RankThreeUC.Section5.uc59_pCoreOf_le 2 L ho)⟩
     exact (mul_inv_eq_iff_eq_mul.mp (hfix x hx))
   have h := Subgroup.mul_mem_sup hyo ((pCoreOf 2 L).inv_mem ho)
   simpa using h
-
-private theorem k1471s3_surjective {G : Type} [Group G] {L C : Subgroup G} (hCL : C ≤ L)
-    (hL : L = C ⊔ pCoreOf 2 L) :
-    Function.Surjective
-      ((QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion hCL)) := by
-  have hsup : C.subgroupOf L ⊔ CFSG.pCore 2 ↥L = ⊤ := by
-    have h := congrArg (fun K : Subgroup G => K.subgroupOf L) hL.symm
-    simp only [Subgroup.subgroupOf_self] at h
-    rwa [Subgroup.subgroupOf_sup hCL (k1471s2_pCoreOf_le 2 L), CFSG.openPCoreOf_subgroupOf] at h
-  have hbot : (CFSG.pCore 2 ↥L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) = ⊥ :=
-    (Subgroup.map_eq_bot_iff _).mpr (le_of_eq (QuotientGroup.ker_mk' _).symm)
-  have hmap : (C.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) = ⊤ := by
-    have h := congrArg (Subgroup.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) hsup
-    rwa [Subgroup.map_sup, hbot, sup_bot_eq, Subgroup.map_top,
-      MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective _)] at h
-  intro b
-  have hb : b ∈ (C.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) := by
-    rw [hmap]
-    exact Subgroup.mem_top b
-  obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hb
-  exact ⟨⟨k, Subgroup.mem_subgroupOf.mp hk⟩, rfl⟩
 
 private theorem k1471s3_ker_isPGroup {G : Type} [Group G] {L C : Subgroup G} (hCL : C ≤ L) :
     IsPGroup 2 ((QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion hCL)).ker := by
@@ -152,7 +117,7 @@ private theorem k1471s3_image_elemAbelian {G : Type} [Group G] {L E : Subgroup G
     rw [QuotientGroup.ker_mk']
     exact IsPGroup.disjoint_of_ne r 2 hr2 _ _ (hEel.subgroupOf L).isPGroup CFSG.pCore_isPGroup
   refine ⟨(hEel.subgroupOf L).map _, ?_⟩
-  rw [UC6S846.card_map_of_disjoint_ker _ _ hdisj, ← hEcard]
+  rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ hdisj, ← hEcard]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv
 
 theorem two_le_pRank_inf_centralizer_of_eq_sup {G : Type} [Group G] [Finite G] {L X : Subgroup G}
@@ -168,29 +133,17 @@ theorem two_le_pRank_inf_centralizer_of_eq_sup {G : Type} [Group G] [Finite G] {
   have hQel : IsElemAbelian r Q :=
     UC6S846.isElemAbelian_of_disjoint_ker _ Q hQdisj (by rw [hQmap]; exact hEb)
   have hQcard : Nat.card Q = r ^ 2 := by
-    rw [← UC6S846.card_map_of_disjoint_ker _ Q hQdisj, hQmap, hcard]
-  refine UC6S846.le_pRank' hr (E := Q.map (centralizer (X : Set G) ⊓ L).subtype)
+    rw [← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ Q hQdisj, hQmap, hcard]
+  refine GLTheoremA.S11.y10xE_le_pRank hr (E := Q.map (centralizer (X : Set G) ⊓ L).subtype)
     (Subgroup.map_subtype_le Q) (hQel.map _) ?_
   rw [Subgroup.card_map_of_injective (centralizer (X : Set G) ⊓ L).subtype_injective, hQcard]
-
-private theorem k1471s4_centralizer_ne_top {G : Type} [Group G] [Finite G] {D : Data G}
-    {X : Subgroup G} (hcard : Nat.card X = 3) : centralizer (X : Set G) ≠ ⊤ := by
-  have : IsSimpleGroup G := D.standing.simple
-  have hX1 : 1 < Nat.card X := by
-    rw [hcard]
-    norm_num
-  obtain ⟨x, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp ((Subgroup.one_lt_card_iff_ne_bot X).mp hX1)
-  refine fun htop => CFSG.RankThree.PartOne.centralizer_singleton_ne_top_of_simple
-    D.standing.nonab (fun h => hx1 (OneMemClass.coe_eq_one.mp h)) (eq_top_iff.mpr ?_)
-  rw [← htop]
-  exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr x.2)
 
 private theorem k1471s4_one_lt_pRank {G : Type} [Group G] [Finite G] {L M X : Subgroup G}
     {r : ℕ} (hr : r.Prime) (hLM : L ≤ M)
     (hrk : 2 ≤ CFSG.Open.pRank r (centralizer (X : Set G) ⊓ L)) :
     1 < CFSG.Open.pRank r (centralizer (X : Set G) ⊓ M) := by
   obtain ⟨E, hEC, hEel, hEcard⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hr hrk
-  have h := UC6S846.le_pRank' hr (H := centralizer (X : Set G) ⊓ M) (E := E)
+  have h := GLTheoremA.S11.y10xE_le_pRank hr (H := centralizer (X : Set G) ⊓ M) (E := E)
     (hEC.trans (inf_le_inf_left _ hLM)) hEel hEcard
   omega
 
@@ -199,7 +152,7 @@ theorem sec7Hyp_centralizer_of_choiceX {G : Type} [Group G] [Finite G] {D : Data
     (hM : IsStronglyPEmbedded r D.M)
     (hrk : 2 ≤ CFSG.Open.pRank r (centralizer (X : Set G) ⊓ L)) :
     Sec7Hyp D r (centralizer (X : Set G)) :=
-  ⟨hr, by omega, hM, k1471s4_centralizer_ne_top (D := D) hX.card, hX.notLe,
+  ⟨hr, by omega, hM, centralizer_ne_top_of_card_eq_three (D := D) hX.card, hX.notLe,
     k1471s4_one_lt_pRank hr (CFSG.Open.IsSubnormal.le hX.cex.mem.1) hrk⟩
 
 private theorem k1471s5_exists_perfect {A B : Type} [Group A] [Finite A] [Group B]

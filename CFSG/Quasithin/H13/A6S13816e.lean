@@ -4,6 +4,12 @@ public import CFSG.Quasithin.H13.A6S13816c
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Background.F1Cartan
 public import CFSG.Quasithin.Background.A3Structure38Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,22 +20,6 @@ open CFSG.QuasithinUnique CFSG.Quasithin
 namespace L2Comm
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-theorem le_of_isSylowTwoOf {U S K : Subgroup Q} (hU : IsSylowTwoOf U K) (hUS : U ≤ S)
-    (hSK : S ≤ K) (hS : IsPGroup 2 S) : S ≤ U := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : U.relIndex S * S.relIndex K = U.relIndex K :=
-    Subgroup.relIndex_mul_relIndex U S K hUS hSK
-  have h2 : ¬ 2 ∣ U.relIndex S := fun h => hU.2.2 (h.trans ⟨_, h1.symm⟩)
-  obtain ⟨m, hm⟩ := hS.exists_card_eq
-  have h3 : U.relIndex S ∣ 2 ^ m := by
-    rw [← hm]
-    exact (U.subgroupOf S).index_dvd_card
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h3
-  rcases i with _ | i
-  · rw [pow_zero] at hi
-    exact Subgroup.relIndex_eq_one.mp hi
-  · exact absurd (hi ▸ dvd_pow_self 2 (Nat.succ_ne_zero i)) h2
 
 omit [Finite Q] in
 theorem mem_normalizer_of_comm {K K' A : Subgroup Q} (hcomm : ∀ x ∈ K, ∀ y ∈ K', x * y = y * x)
@@ -64,14 +54,14 @@ theorem pair_split {K₁ X N : Subgroup Q} {t c : Q}
         c = a * b ∧ a ^ 3 = 1 ∧ a ≠ 1 ∧ b ^ 3 = 1 ∧ b ≠ 1 := by
   set K₂ := K₁.map (MulAut.conj t).toMonoidHom with hK₂
   have hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a :=
-    L32Comm.mul_comm_of_commutator_eq_bot hcomm'
+    nb_comm_of_commutator_eq_bot hcomm'
   have hint : ∀ y, y ∈ K₁ → y ∈ K₂ → y = 1 := fun y h1 h2 => by
     have : y ∈ K₁ ⊓ K₂ := ⟨h1, h2⟩
     rw [hinf] at this
     exact this
   have hN1 : ∀ n ∈ N, n ^ 3 = 1 → n = 1 := fun n hn h3 => by
-    obtain ⟨k, hk⟩ := L32Comm.exists_pow_of_isPGroup hN hn
-    exact L32Comm.eq_one_of_pow_of_cube hk h3
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hN hn
+    exact eq_one_of_pow_two_pow_of_pow_three hk h3
   have hconjN : ∀ g ∈ X, ∀ n ∈ N, g * n * g⁻¹ ∈ N := fun g hg n hn =>
     (Subgroup.mem_normalizer_iff.mp (hXN hg) n).mp hn
   have hE9 : ∀ y ∈ X, y ∈ K₁ → y ^ 3 = 1 → y = 1 := by
@@ -156,16 +146,16 @@ theorem pair_split {K₁ X N : Subgroup Q} {t c : Q}
       rw [inv_pow, hc3, inv_one]
   have htwo : ∀ y ∈ X, y ∈ K₁ → ∃ k : ℕ, y ^ (2 ^ k) = 1 := by
     intro y hyX hyK
-    obtain ⟨k, hk⟩ := L32Comm.exists_pow_of_isPGroup hN (hcube y hyX)
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hN (hcube y hyX)
     refine ⟨k, hE9 _ (X.pow_mem hyX _) (K₁.pow_mem hyK _) ?_⟩
     rw [← pow_mul, mul_comm, pow_mul, hk]
   have htwo' : ∀ y ∈ X, y ∈ K₂ → ∃ k : ℕ, y ^ (2 ^ k) = 1 := by
     intro y hyX hyK
-    obtain ⟨k, hk⟩ := L32Comm.exists_pow_of_isPGroup hN (hcube y hyX)
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hN (hcube y hyX)
     refine ⟨k, hE9' _ (X.pow_mem hyX _) (K₂.pow_mem hyK _) ?_⟩
     rw [← pow_mul, mul_comm, pow_mul, hk]
   refine ⟨htwo, htwo', ?_⟩
-  obtain ⟨a, haK, b, hbK, hcab⟩ := L32Comm.exists_mul_of_mem_sup hcomm (hX' hc)
+  obtain ⟨a, haK, b, hbK, hcab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hX' hc)
   have hab : Commute a b := hcomm a haK b hbK
   have h1 : a ^ 3 * b ^ 3 = 1 := by rw [← hab.mul_pow, ← hcab, hc3]
   have ha3 : a ^ 3 = 1 := by
@@ -187,10 +177,10 @@ theorem mem_normalizer_of_pair {K K' X U : Subgroup Q} {a b c : Q}
     obtain ⟨k, hk⟩ := htwo y y.2.1 y.2.2
     exact ⟨k, Subtype.ext (by simpa using hk)⟩
   have hUQ : U ≤ Subgroup.normalizer ((X ⊓ K : Subgroup Q) : Set Q) :=
-    F7.le_normalizer_inf hUX (hU.1.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hUX (hU.1.trans Subgroup.le_normalizer)
   have hsup : IsPGroup 2 ↥(U ⊔ (X ⊓ K)) := hU.2.1.to_sup_of_normal_right' hQ2 hUQ
   have hle : X ⊓ K ≤ U :=
-    le_sup_right.trans (le_of_isSylowTwoOf hU le_sup_left (sup_le hU.1 inf_le_right) hsup)
+    le_sup_right.trans (ASVolI.burnsideAut_le_of_sylow hU le_sup_left (sup_le hU.1 inf_le_right) hsup)
   have key : ∀ u ∈ U, a * u * a⁻¹ ∈ U := by
     intro u hu
     have hp : u⁻¹ ∈ U := U.inv_mem hu
@@ -225,7 +215,7 @@ theorem mem_sup_of_two_elt {K₁ K₂ U₁ U₂ : Subgroup Q}
     {k : ℕ} (hk : s ^ (2 ^ k) = 1) : s ∈ U₁ ⊔ U₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcomm' : ∀ x ∈ K₂, ∀ y ∈ K₁, x * y = y * x := fun x hx y hy => (hcomm y hy x hx).symm
-  obtain ⟨s₁, h₁, s₂, h₂, rfl⟩ := L32Comm.exists_mul_of_mem_sup hcomm hs
+  obtain ⟨s₁, h₁, s₂, h₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hs
   have hc : Commute s₁ s₂ := hcomm s₁ h₁ s₂ h₂
   have hk₁ : s₁ ^ (2 ^ k) = 1 := by
     have h1 : s₁ ^ (2 ^ k) * s₂ ^ (2 ^ k) = 1 := by rw [← hc.mul_pow, hk]
@@ -246,7 +236,7 @@ theorem mem_sup_of_two_elt {K₁ K₂ U₁ U₂ : Subgroup Q}
     have hzN : Subgroup.zpowers g ≤ Subgroup.normalizer (U : Set Q) :=
       (Subgroup.zpowers_le).mpr hgN
     have hsup : IsPGroup 2 ↥(U ⊔ Subgroup.zpowers g) := hU.2.1.to_sup_of_normal_left' hz hzN
-    have hle := le_of_isSylowTwoOf hU le_sup_left
+    have hle := ASVolI.burnsideAut_le_of_sylow hU le_sup_left
       (sup_le hU.1 ((Subgroup.zpowers_le).mpr hgK)) hsup
     exact hle (Subgroup.mem_sup_right (Subgroup.mem_zpowers g))
   have hs₁' : s₁ ∈ Subgroup.normalizer (U₁ : Set Q) := by
@@ -281,8 +271,8 @@ theorem isSolvable_borel {K₁ K₂ U₁ U₂ : Subgroup Q}
   have hW2 : IsPGroup 2 ↥W := hU₁.2.1.to_sup_of_normal_right' hU₂.2.1 hU₁U₂
   have hBW : B ≤ Subgroup.normalizer (W : Set Q) := by
     intro g hg
-    rw [← A38.map_conj_eq_iff, hW, Subgroup.map_sup, A38.map_conj_eq_iff.mpr hg.1.2,
-      A38.map_conj_eq_iff.mpr hg.2]
+    rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, hW, Subgroup.map_sup, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hg.1.2,
+      LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hg.2]
   have hWn : (W.subgroupOf B).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hWB).mpr hBW
   have hodd : Odd (Nat.card (↥B ⧸ W.subgroupOf B)) := by
@@ -293,7 +283,7 @@ theorem isSolvable_borel {K₁ K₂ U₁ U₂ : Subgroup Q}
     obtain ⟨s, rfl⟩ := QuotientGroup.mk_surjective q
     have hs2 : (s : ↥B) ^ 2 ∈ W.subgroupOf B := by
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, ← hq, pow_orderOf_eq_one]
-    obtain ⟨j, hj⟩ := L32Comm.exists_pow_of_isPGroup hW2 (Subgroup.mem_subgroupOf.mp hs2)
+    obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one hW2 (Subgroup.mem_subgroupOf.mp hs2)
     have hsk : (s : Q) ^ (2 ^ (j + 1)) = 1 := by
       rw [pow_succ', pow_mul, ← Subgroup.coe_pow, hj]
     have hsW := mem_sup_of_two_elt hcomm hinf hU₁ hU₂ s.2.1.1 s.2.1.2 s.2.2 hsk
@@ -302,7 +292,7 @@ theorem isSolvable_borel {K₁ K₂ U₁ U₂ : Subgroup Q}
     rw [h1, orderOf_one] at hq
     exact absurd hq (by norm_num)
   have hq : Group.IsSolvable (↥B ⧸ W.subgroupOf B) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  exact F1.isSolvable_of_normal_subgroupOf hWB (F1.isSolvable_of_isPGroup_two hW2) hq
+  exact F1.isSolvable_of_normal_subgroupOf hWB (S126T2.isSolvable_of_isPGroup hW2) hq
 
 omit [Finite Q] in
 theorem nine_dvd_card {K₁ K₂ B : Subgroup Q} (hinf : K₁ ⊓ K₂ = ⊥)
@@ -312,7 +302,7 @@ theorem nine_dvd_card {K₁ K₂ B : Subgroup Q} (hinf : K₁ ⊓ K₂ = ⊥)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set A := (B ⊓ K₁).subgroupOf B with hA
   have hAn : A.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-    (F7.le_normalizer_inf Subgroup.le_normalizer hBK)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hBK)
   have h1 : 3 ∣ Nat.card A := by
     have ha : (⟨⟨a, haB⟩, Subgroup.mem_subgroupOf.mpr ⟨haB, haK⟩⟩ : A) ^ 3 = 1 :=
       Subtype.ext (Subtype.ext (by simp [ha3]))

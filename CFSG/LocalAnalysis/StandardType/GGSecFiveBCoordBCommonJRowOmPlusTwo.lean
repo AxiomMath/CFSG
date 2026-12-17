@@ -63,7 +63,7 @@ theorem ggSecFiveBNativeRow_omPlusTwo {K : Type} [Field K] [Finite K] {m : ℕ} 
       (fun lab => lab = ⟨.twA, m - 1, 1⟩) (fun lab => lab = ⟨.twD, m, 1⟩) := by
   classical
   have : CharP K 2 :=
-    CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := 1) (by simpa using hK)
+    SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 1) (by simpa using hK)
   obtain ⟨α⟩ := CommonJOmPlusTwo.ggCommonJOmPlusTwo_equiv (K := K) hK hme
   refine GGSecFiveBNativeRow.of_mulEquiv α ?_
   refine GGSecFiveBNativeRow.of_std
@@ -79,7 +79,7 @@ theorem ggSecFiveBNativeSparseRow_omPlusTwo {K : Type} [Field K] [Finite K] (hK 
     GGSecFiveBNativeSparseRow (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K 5))) 3 4 := by
   classical
   have : CharP K 2 :=
-    CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := 1) (by simpa using hK)
+    SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 1) (by simpa using hK)
   obtain ⟨α⟩ := CommonJOmPlusTwo.ggCommonJOmPlusTwo_equiv (K := K) hK (m := 4) (by norm_num)
   refine GGSecFiveBNativeSparseRow.of_mulEquiv α ?_
   refine GGSecFiveBNativeSparseRow.of_std

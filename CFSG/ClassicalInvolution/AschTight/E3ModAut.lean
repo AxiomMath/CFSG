@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.E3OddAut
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

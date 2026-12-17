@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c16ReeA
 public import CFSG.Quasithin.EmptyFaithful.R3c11L3b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -92,9 +94,9 @@ theorem noThreeAct_gamma
         Set ↥(F4.reeGamma K a)) := by
     rw [← hφ]
     rintro _ ⟨t, ht, rfl⟩
-    exact (R3c11.mem_normalizer_map_equiv_iff φ V t).mpr (hTV ht)
+    exact (mem_normalizer_map_mulEquiv φ V t).mpr (hTV ht)
   have hyN : φ y ∈ Subgroup.normalizer ((V.map φ.toMonoidHom : Subgroup ↥(F4.reeGamma K a)) :
-      Set ↥(F4.reeGamma K a)) := (R3c11.mem_normalizer_map_equiv_iff φ V y).mpr hyV
+      Set ↥(F4.reeGamma K a)) := (mem_normalizer_map_mulEquiv φ V y).mpr hyV
   have hV₁U : V.map φ.toMonoidHom ≤
       (F4.reeFixedPosUnipotent K a).subgroupOf (F4.reeGamma K a) := hφ ▸ Subgroup.map_mono hVT
   have hV₁4 : Nat.card (V.map φ.toMonoidHom) = 4 := by

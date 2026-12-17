@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Lift2
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Syl
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 import CFSG.GH74.Uniqueness.Bender.Core
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -15,21 +17,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_sylowOf_three_ge {H Z : Subgroup G} (hZH : Z ≤ H) (hZ : IsPGroup 3 Z) :
-    ∃ R : Subgroup G, IsSylowOf 3 R H ∧ Z ≤ R := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hZ' : IsPGroup 3 (Z.subgroupOf H) := hZ.of_equiv (Subgroup.subgroupOfEquivOfLe hZH).symm
-  obtain ⟨P, hP⟩ := hZ'.exists_le_sylow
-  refine ⟨(P : Subgroup H).map H.subtype, ⟨?_, ?_, ?_⟩, ?_⟩
-  · rintro _ ⟨x, -, rfl⟩
-    exact x.2
-  · exact P.isPGroup.map H.subtype
-  · rw [Subgroup.relIndex, Subgroup.subgroupOf,
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (P.not_dvd_index)
-  · intro x hx
-    exact ⟨⟨x, hZH hx⟩, hP (show (⟨x, hZH hx⟩ : ↥H) ∈ Z.subgroupOf H from hx), rfl⟩
 
 theorem exp3_lift {b : G} (hb : orderOf b = 3) {C : Subgroup G} (hbC : b ∈ Nor C) (hbnot : b ∉ C)
     (Q : Subgroup ↥C) [Q.Normal] (hQ : Nat.Coprime 3 (Nat.card Q))
@@ -58,15 +45,15 @@ theorem exp3_lift {b : G} (hb : orderOf b = 3) {C : Subgroup G} (hbC : b ∈ Nor
     have := hinv ⟨y, hyC⟩ ((hStmem ⟨y, hyC⟩).mp hy)
     exact (hStmem (conjAut C b hbC ⟨y, hyC⟩)).mpr this
   have hZSt : Z ≤ Subgroup.normalizer (St : Set G) :=
-    (Subgroup.zpowers_le).mpr (L41.mem_nor_of_forall hbSt)
+    (Subgroup.zpowers_le).mpr (StandardType.GGFF.mem_nor_of_conj_mem hbSt)
   have hbnotSt : b ∉ St := fun h => hbnot (hStC h)
   have hcZ : Nat.card Z = 3 := by rw [hZ, Nat.card_zpowers, hb]
   have hZ3 : IsPGroup 3 Z := IsPGroup.of_card (n := 1) (by rw [hcZ]; norm_num)
   set M : Subgroup G := St ⊔ Z with hM
   have hMcard : Nat.card M = Nat.card St * 3 := by
-    rw [hM, CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer hZSt
+    rw [hM, LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hZSt
       (sec34S_inf_zpowers hb hbnotSt), hcZ]
-  obtain ⟨R, hRsyl, hZR⟩ := exists_sylowOf_three_ge (le_sup_right : Z ≤ M) hZ3
+  obtain ⟨R, hRsyl, hZR⟩ := H4.exists_sylowOf_three_ge (le_sup_right : Z ≤ M) hZ3
   have hR3 : IsPGroup 3 R := hRsyl.2.1
   have hbR : b ∈ R := hZR (Subgroup.mem_zpowers b)
   have hRN : R ≤ C ⊔ Z := hRsyl.1.trans (sup_le_sup hStC le_rfl)
@@ -100,7 +87,7 @@ theorem exp3_lift {b : G} (hb : orderOf b = 3) {C : Subgroup G} (hbC : b ∈ Nor
     rwa [hk] at hSdvd
   have hRcard := L41.isSylowOf_card_p hRsyl
   have hvM : (Nat.card M).factorization 3 = (Nat.card St).factorization 3 + 1 := by
-    rw [hMcard, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply]
+    rw [hMcard, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply]
     simp [Nat.Prime.factorization Nat.prime_three]
   have hrel1 : St.relIndex R * Nat.card ↥(St ⊓ R) = Nat.card R :=
     Subgroup.relIndex_mul_card St R

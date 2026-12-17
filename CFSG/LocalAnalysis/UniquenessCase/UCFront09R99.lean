@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.EscapeTwoCore
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R9R5
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -61,7 +64,7 @@ theorem r99_holds (D : Data G) : R99 D := by
       have hRnQ : pCoreOf 2 Y ≤ normalizer (pCoreOf 2 N : Set G) := hRY.trans hYQ
       have hlt : pCoreOf 2 Y < pCoreOf 2 N ⊔ pCoreOf 2 Y :=
         lt_of_le_of_ne le_sup_right fun h => hQR (h ▸ le_sup_left)
-      obtain ⟨x, hxQR, hxR, hxN⟩ := CFSG.AGLEmbedding.exists_mem_normalizer_not_mem_of_lt_of_isPGroup
+      obtain ⟨x, hxQR, hxR, hxN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt
         ((pCoreOf_isPGroup 2 N).to_sup_of_normal_left' hRp hRnQ) hlt
       have hx' : x ∈ ((pCoreOf 2 N ⊔ pCoreOf 2 Y : Subgroup G) : Set G) := hxQR
       rw [coe_mul_of_right_le_normalizer_left _ _ hRnQ] at hx'

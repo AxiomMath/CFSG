@@ -110,12 +110,6 @@ theorem pair_le : X₁ ≤ X := hP.1.1.1
 theorem pair_lt : X₂ < X₁ := hP.1.2.2.1.2.2.1
 
 
-theorem pair_chief : IsChiefFactorOf (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) X₁ X₂ := hP.1.2.2.1
-
-theorem pair_secCenIn : secCenIn (X₁ ⊔ cenIn X (A : Set Γ)) X₁ X₂ = X₂ := hP.1.2.2.2
-
-theorem pair_inf : X₂ ⊓ cenIn X (A : Set Γ) = Y := hP.2
-
 theorem pair_admits_left : Admits (cenIn X (A : Set Γ) ⊔ A) X₁ := hP.1.1.2
 
 theorem pair_admits_H : Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) X₁ := hP.1.2.2.1.2.1.2
@@ -124,9 +118,9 @@ theorem pair_admits_H₂ : Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) X₂ := 
 
 theorem pair_le₂ : X₂ ≤ X₁ := (pair_lt hP).le
 
-theorem pair_Y_le : Y ≤ cenIn X (A : Set Γ) := (pair_inf hP) ▸ inf_le_right
+theorem pair_Y_le : Y ≤ cenIn X (A : Set Γ) := (Thm32.inf_eq_of_mem_iPairsY hP) ▸ inf_le_right
 
-theorem pair_Y_le₂ : Y ≤ X₂ := (pair_inf hP) ▸ inf_le_left
+theorem pair_Y_le₂ : Y ≤ X₂ := (Thm32.inf_eq_of_mem_iPairsY hP) ▸ inf_le_left
 
 theorem pair_admits_DA₂ : Admits (cenIn X (A : Set Γ) ⊔ A) X₂ :=
   le_trans (sup_le (le_sup_right.trans le_sup_left) le_sup_right) (pair_admits_H₂ hP)
@@ -135,7 +129,7 @@ theorem pair_admits_X₁D₂ : Admits (X₁ ⊔ cenIn X (A : Set Γ)) X₂ :=
   le_trans le_sup_left (pair_admits_H₂ hP)
 
 theorem pair_admits_Y : Admits (cenIn X (A : Set Γ) ⊔ A) Y := by
-  rw [← pair_inf hP]
+  rw [← Thm32.inf_eq_of_mem_iPairsY hP]
   exact (pair_admits_DA₂ hP).inf (admits_cenIn_sup A X)
 
 theorem pair_admits_D_Y : Admits (cenIn X (A : Set Γ)) Y :=
@@ -158,7 +152,7 @@ theorem sup_mem_iUset (hP : (X₁, X₂) ∈ iPairsY A X Y) :
     orbitClosure_le_of_admits (pair_Y_le₂ hP) (pair_admits_X₁D₂ hP)
   calc orbitClosure Y (X₁ ⊔ cenIn X (A : Set Γ)) ⊓ cenIn X (A : Set Γ)
       ≤ X₂ ⊓ cenIn X (A : Set Γ) := inf_le_inf_right _ h1
-    _ = Y := pair_inf hP
+    _ = Y := Thm32.inf_eq_of_mem_iPairsY hP
 
 theorem pair_le_iThetaU (hP : (X₁, X₂) ∈ iPairsY A X Y) : X₁ ≤ iThetaU A X Y :=
   le_sup_left.trans (le_iThetaU (sup_mem_iUset hP))

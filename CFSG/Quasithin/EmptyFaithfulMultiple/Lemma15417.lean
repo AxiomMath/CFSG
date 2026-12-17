@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Statements
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma116
 public import CFSG.Quasithin.Background.A1a
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -44,7 +45,7 @@ theorem lemma115Hyp_of_le {H I S M : Subgroup G} {z : G} (h : Lemma115Hyp H S M 
       (le_inf inf_le_right (inf_le_left.trans
         (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M))) ?_
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 M).to_le inf_le_left)
-    exact CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
+    exact SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
       (inf_le_right.trans
         (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 M))
       (inf_le_left.trans Subgroup.le_normalizer)

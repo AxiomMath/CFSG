@@ -23,37 +23,12 @@ structure QFixedRootDatum (D : Type) [Group D] (n : ℕ) (α : MulAut D) (J : Su
   ∀ (D : Type) [Group D] [Finite D], IsSimpleGroup D → P D →
     ∀ (n : ℕ) (α : MulAut D) (J : Subgroup D), QFixedRootDatum D n α J → center J = ⊥
 
-theorem center_eq_bot_of_mulEquiv_aux {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : center A = ⊥) : center B = ⊥ := by
-  rw [eq_bot_iff]
-  intro b hb
-  have hz : e.symm b ∈ center A := by
-    rw [mem_center_iff] at hb ⊢
-    intro x
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hb (e x)
-  rw [h, mem_bot] at hz
-  rw [mem_bot]
-  simpa using congrArg e hz
-
-theorem isQuasisimple_open_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native B).mpr
-    (CFSG.LocalCores.isQuasisimple_of_mulEquiv e
-      ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native A).mp h))
-
-theorem lieModel_quotient_center_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m p f : ℕ}
-    (h : LieModel (A ⧸ center A) t m p f) : LieModel (B ⧸ center B) t m p f :=
-  LieModel.of_mulEquiv (QuotientGroup.congr (center A) (center B) e (Subgroup.map_center_eq e)) h
-
 namespace QFixedRootDatum
 
 variable {D : Type} [Group D] {n : ℕ} {α : MulAut D} {J : Subgroup D}
 
 theorem two_le (d : QFixedRootDatum D n α J) : 2 ≤ n :=
-  two_le_of_lieModel_PSU3 d.model
+  UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 d.model
 
 theorem nonabelian (d : QFixedRootDatum D n α J) : ∃ a b : J, a * b ≠ b * a := by
   by_contra hcon

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Prod
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Blueprint.Chevalley
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -23,27 +25,6 @@ private lemma isElemAbelian_of_le {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian
     simpa using isMulCommutative_iff.mp hE.1 ⟨a, hH a.2⟩ ⟨b, hH b.2⟩
   · intro x hx
     exact hE.2 x (hH hx)
-
-private lemma inf_zpowers_eq_bot_of_notMem {W : Subgroup G} {v : G} (hv2 : v ^ 2 = 1)
-    (hvW : v ∉ W) : W ⊓ Subgroup.zpowers v = ⊥ := by
-  have hv1 : v ≠ 1 := fun h => hvW (h ▸ W.one_mem)
-  have hvorder : orderOf v = 2 := orderOf_eq_prime hv2 hv1
-  rw [Subgroup.eq_bot_iff_card]
-  have hdvd : Nat.card ↥(W ⊓ Subgroup.zpowers v) ∣ 2 := by
-    have h := Subgroup.card_dvd_of_le (H := W ⊓ Subgroup.zpowers v)
-      (K := Subgroup.zpowers v) inf_le_right
-    rwa [Nat.card_zpowers, hvorder] at h
-  have hne : Nat.card ↥(W ⊓ Subgroup.zpowers v) ≠ 2 := by
-    intro h2
-    have heq : W ⊓ Subgroup.zpowers v = Subgroup.zpowers v := by
-      refine Subgroup.eq_of_le_of_card_ge inf_le_right ?_
-      rw [h2, Nat.card_zpowers, hvorder]
-    have : v ∈ W ⊓ Subgroup.zpowers v := by
-      rw [heq]; exact Subgroup.mem_zpowers v
-    exact hvW this.1
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exact h1
-  · exact absurd h2 hne
 
 omit [Finite G] in
 private lemma mem_sup_zpowers_iff {H : Subgroup G} {v z : G}
@@ -98,7 +79,7 @@ private lemma sec8t84_sup_zpowers_card {Q : Subgroup G} (hQ : CFSG.Open.IsElemAb
     simpa using h
   have hinf : W ⊓ Subgroup.zpowers v = ⊥ := inf_zpowers_eq_bot_of_notMem hv2 hvW
   have hcard : Nat.card ↥(W ⊔ Subgroup.zpowers v) = 16 := by
-    rw [sec124_card_sup hcomm hinf, hWcard]
+    rw [card_sup_eq_mul hcomm hinf, hWcard]
     have hv1 : v ≠ 1 := fun h => hvW (h ▸ W.one_mem)
     have hvorder : orderOf v = 2 := orderOf_eq_prime hv2 hv1
     have : Nat.card ↥(Subgroup.zpowers v) = 2 := by rw [Nat.card_zpowers, hvorder]

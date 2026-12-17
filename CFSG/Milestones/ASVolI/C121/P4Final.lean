@@ -6,6 +6,7 @@ public import CFSG.Milestones.ASVolI.C121.P4S3
 public import CFSG.Milestones.ASVolI.C121.P4GrpC
 public import CFSG.Milestones.ASVolI.C121.P4Nat
 public import CFSG.Milestones.ASVolI.C121.P4Gbar
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -89,13 +90,13 @@ theorem burnsideC121_part4
     refine ⟨n, by omega, burnsideC121_p4_isNatL2Section hW CFSG.Quasithin.burnsideC121_p4_Hyp.Y_le_H hHW hKc θ β hβs
       (by rw [hYH]; exact hβk) hβe (h.YCW hWm hG) ?_⟩
     rw [hYH, Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map,
-      MonoidHom.range_eq_top.2 θ.surjective, C126.Nat.commutator_sl2_eq_top h4]
+      MonoidHom.range_eq_top.2 θ.surjective, Vol2.KGNat.commutator_SL2_eq_top h4]
   ·
     obtain ⟨e3⟩ := he3
     have hG := burnsideC121_p4_s3_normal e3
     have hG6 : Nat.card (↥(autI h.hV (Y ⊔ thompsonJ R)) ⧸
         CFSG.pCore 2 ↥(autI h.hV (Y ⊔ thompsonJ R))) = 6 := by
-      rw [Nat.card_congr e3.toEquiv, burnsideC121_p4_card_perm3]
+      rw [Nat.card_congr e3.toEquiv, card_perm_three]
     have heven : Even (Nat.card (↥(autI h.hV (Y ⊔ thompsonJ R)) ⧸
         CFSG.pCore 2 ↥(autI h.hV (Y ⊔ thompsonJ R)))) := by
       rw [hG6]; decide

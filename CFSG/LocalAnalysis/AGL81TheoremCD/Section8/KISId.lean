@@ -67,7 +67,7 @@ private theorem exists_altOn_map {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp T'.isPGroup
     have hdvd : p ^ k ∣ Nat.card K := hk ▸ Subgroup.card_subgroup_dvd_card _
     rw [Nat.card_congr e.toEquiv] at hdvd
-    have h2 := two_mul_card_alternatingGroup_fin (n := 2 * p) (by omega)
+    have h2 := card_alt_two_mul_factorial (m := 2 * p) (by omega)
     have hk2 : k ≤ 2 := by
       by_contra h3
       exact CFSG.AGLEmbedding.AltTwoPGammaSylow.not_cube_dvd_factorial_two_mul hp hp5

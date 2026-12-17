@@ -1,6 +1,13 @@
 module
 
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQStep
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -16,13 +23,6 @@ theorem andB_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
 theorem notB_true {a : Bool} : notB a = true ↔ a = false := by
   cases a <;> decide
 
-theorem beq_true {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-theorem blt_true {a b : ℕ} : Nat.blt a b = true ↔ a < b := Iff.of_eq Nat.blt_eq
-
-theorem ble_true {a b : ℕ} : Nat.ble a b = true ↔ a ≤ b := Iff.of_eq Nat.ble_eq
-
 theorem allLt_true {n : ℕ} {f : ℕ → Bool} : allLt n f = true ↔ ∀ i < n, f i = true := by
   induction n with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
@@ -36,10 +36,6 @@ theorem allLt_true {n : ℕ} {f : ℕ → Bool} : allLt n f = true ↔ ∀ i < n
       · exact h2
     · intro h
       exact ⟨fun i hi => h i (Nat.lt_succ_of_lt hi), h n (Nat.lt_succ_self n)⟩
-
-theorem brec_eq {α : Sort _} (x y : α) (b : Bool) :
-    Bool.rec (motive := fun _ => α) x y b = if b = true then y else x := by
-  cases b <;> rfl
 
 @[expose] def halfX (a n : ℕ) : ℕ := Nat.xor (Nat.land a (2 ^ n - 1)) (Nat.shiftRight a n)
 
@@ -102,26 +98,6 @@ theorem xorFields_two_pow (T : ℕ) {t : ℕ} (ht : t < 22) : xorFields T (2 ^ t
   | 0 => 0
   | m + 1 => xsum g c m ^^^ (if c.testBit m then g m else 0)
 
-theorem mod_succ_xor (c m : ℕ) :
-    c % 2 ^ (m + 1) = c % 2 ^ m ^^^ (if c.testBit m then 2 ^ m else 0) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor, Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow]
-  have e : (if c.testBit m then 2 ^ m else 0 : ℕ).testBit i = (c.testBit m && decide (m = i)) := by
-    split_ifs with h
-    · rw [Nat.testBit_two_pow, h, Bool.true_and]
-    · rw [Nat.zero_testBit, Bool.eq_false_iff.2 h, Bool.false_and]
-  rw [e]
-  rcases Nat.lt_trichotomy i m with hi | rfl | hi
-  · rw [decide_eq_true (by omega : i < m + 1), decide_eq_true hi,
-      decide_eq_false (by omega : ¬ m = i)]
-    simp
-  · rw [decide_eq_true (by omega : i < i + 1), decide_eq_false (Nat.lt_irrefl i)]
-    simp
-  · rw [decide_eq_false (by omega : ¬ i < m + 1), decide_eq_false (by omega : ¬ i < m),
-      decide_eq_false (by omega : ¬ m = i)]
-    simp
-
 theorem mod_lt22 (c : ℕ) {m : ℕ} (hm : m ≤ 22) : c % 2 ^ m < 2 ^ 22 :=
   lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos m)) (Nat.pow_le_pow_right (by decide) hm)
 
@@ -133,7 +109,7 @@ theorem additive_expand {f : ℕ → ℕ} (hf : ∀ u < 2 ^ 22, ∀ v < 2 ^ 22, 
     | zero => intro _; rw [Nat.pow_zero, Nat.mod_one, h0]; rfl
     | succ m ih =>
       intro hm
-      rw [mod_succ_xor, hf _ (mod_lt22 c (by omega)) _ (by
+      rw [CFSG.mod_two_pow_succ_xor, hf _ (mod_lt22 c (by omega)) _ (by
         split_ifs
         · exact Nat.pow_lt_pow_right (by decide) (by omega)
         · exact Nat.two_pow_pos 22), ih (by omega), xsum]
@@ -160,7 +136,7 @@ theorem xorFields_xsum (T : ℕ) {c : ℕ} (hc : c < 2 ^ 22) :
 
 theorem xsum_two_pow (c : ℕ) : ∀ m, xsum (fun m => 2 ^ m) c m = c % 2 ^ m
   | 0 => by rw [Nat.pow_zero, Nat.mod_one]; rfl
-  | m + 1 => by rw [xsum, xsum_two_pow c m, mod_succ_xor]
+  | m + 1 => by rw [xsum, xsum_two_pow c m, CFSG.mod_two_pow_succ_xor]
 
 theorem xsum_congr {g g' : ℕ → ℕ} (c : ℕ) (h : ∀ m < 22, g m = g' m) :
     ∀ m ≤ 22, xsum g c m = xsum g' c m
@@ -274,15 +250,15 @@ theorem relOK_spec (G : Array ℕ) (hG : SymG G) {AP : ℕ} (h : relOK (loOf G) 
   unfold relOK at h
   rw [allLt_true] at h
   have e1 : ∀ i, Nat.shiftLeft 1 i = 2 ^ i := fun i => by
-    rw [shl_eq, Nat.shiftLeft_eq, Nat.one_mul]
+    rw [CFSG.r_shl, Nat.shiftLeft_eq, Nat.one_mul]
   have hb : ∀ x y : Bool, Nat.xor x.toNat y.toNat = (x ^^ y).toNat := by decide
   refine ⟨fun i hi => ?_, fun i hi => ?_, fun i hi j hj => ?_⟩
   · have := (andB_true.1 (h i hi)).1
-    rw [beq_true, shr_eq, Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff_lt (Nat.two_pow_pos 23)]
+    rw [CFSG.beq_eq_true, Nat.shiftRight_eq, Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff_lt (Nat.two_pow_pos 23)]
       at this
     exact this
   · have := (andB_true.1 (andB_true.1 (h i hi)).2).1
-    rw [beq_true, betaK_eq G hG] at this
+    rw [CFSG.beq_eq_true, betaK_eq G hG] at this
     simp only [cc]
     rw [arrOf_getD _ hi]
     cases hc : corr G (fld32 AP i) (fld32 AP i)
@@ -292,7 +268,7 @@ theorem relOK_spec (G : Array ℕ) (hG : SymG G) {AP : ℕ} (h : relOK (loOf G) 
   · have := (andB_true.1 (andB_true.1 (h i hi)).2).2
     rw [allLt_true] at this
     have h2 := this j hj
-    rw [beq_true, betaK_eq G hG, betaK_eq G hG, betaK_eq G hG, betaK_eq G hG, e1, e1, hb, hb,
+    rw [CFSG.beq_eq_true, betaK_eq G hG, betaK_eq G hG, betaK_eq G hG, betaK_eq G hG, e1, e1, hb, hb,
       corr_two_pow G hi hj, corr_two_pow G hj hi] at h2
     simp only [cc]
     rw [arrOf_getD _ hi, arrOf_getD _ hj]
@@ -303,24 +279,24 @@ theorem relOK_spec (G : Array ℕ) (hG : SymG G) {AP : ℕ} (h : relOK (loOf G) 
 theorem setup_of {G : Array ℕ} (hG : SymG G) {AP k Bs T : ℕ}
     (h : setupOK (loOf G) AP k Bs T = true) : Setup G AP k Bs T := by
   unfold setupOK at h
-  rw [andB_true, andB_true, beq_true, allLt_true] at h
+  rw [andB_true, andB_true, CFSG.beq_eq_true, allLt_true] at h
   obtain ⟨hr, hsq, hb⟩ := h
   obtain ⟨hwf, hrel⟩ := relOK_spec G hG hr
   have e1 : ∀ i, Nat.shiftLeft 1 i = 2 ^ i := fun i => by
-    rw [shl_eq, Nat.shiftLeft_eq, Nat.one_mul]
+    rw [CFSG.r_shl, Nat.shiftLeft_eq, Nat.one_mul]
   have hb' : ∀ t < 22, xorFields T (fld32 Bs t) = 2 ^ t ∧ xorFields Bs (fld32 T t) = 2 ^ t ∧
       fld32 Bs t < 2 ^ 22 ∧ fld32 T t < 2 ^ 22 ∧
       mv G (arrOf AP) (fld32 Bs t) ^^^ fld32 Bs t =
         (if t < 22 - k then 0 else fld32 Bs (t - (22 - k))) := by
     intro t ht
     have h := hb t ht
-    simp only [andB_true, beq_true, brec_eq, e1, blt_true] at h
+    simp only [andB_true, CFSG.beq_eq_true, CFSG.bool_rec_eq, e1, CFSG.blt_eq_true] at h
     obtain ⟨h1, h2, h3, h4, h5⟩ := h
     have lt22 : ∀ x, Nat.shiftRight x 22 = 0 → x < 2 ^ 22 := fun x hx => by
-      rw [shr_eq, Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff_lt (Nat.two_pow_pos 22)] at hx
+      rw [Nat.shiftRight_eq, Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff_lt (Nat.two_pow_pos 22)] at hx
       exact hx
     refine ⟨h1, h2, lt22 _ h3, lt22 _ h4, ?_⟩
-    simp only [sub_eq, xor_eq, land_eq, M22_eq, Nat.and_two_pow_sub_one_eq_mod] at h5
+    simp only [CFSG.r_sub, CFSG.raw_xor, CFSG.raw_land, M22_eq, Nat.and_two_pow_sub_one_eq_mod] at h5
     rw [mv, ← autQ_loOf G hG]
     exact h5
   have bwf : ∀ t < 22, fld32 Bs t < 2 ^ 22 := fun t ht => (hb' t ht).2.2.1

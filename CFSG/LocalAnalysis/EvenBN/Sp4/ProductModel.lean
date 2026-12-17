@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisStructure
 public import CFSG.LocalAnalysis.SteinbergSFFullCenterWeylOvergroupsBase
 public import CFSG.LocalAnalysis.SteinbergSFFullCenterTorusComplementBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bSylow
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -21,33 +22,6 @@ open CFSG.LocalAnalysis.SymplecticFourStandard.FullCenterTorus (axisTorus)
 open CFSG.LocalAnalysis.SymplecticFourStandard.GomiFusion (diagTorus_conj exists_diagTorus)
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem mem_map_conj_iff_inv_mul_mul_mem {G : Type*} [Group G] {H : Subgroup G} {g y : G} :
-    y ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-omit [Finite K] in
-theorem eq_one_of_sq_eq_one_in_charTwo {r : K} (h : r ^ 2 = 1) : r = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h1 : (r - 1) ^ 2 = 0 := by linear_combination h - (r - 1) * h2
-  have h3 : r - 1 = 0 := (pow_eq_zero_iff two_ne_zero).mp h1
-  linear_combination h3
-
-omit [Finite K] [CharP K 2] in
-theorem eq_zero_of_mul_eq_self_of_ne_one {s x : K} (hs : s ≠ 1) (h : s * x = x) : x = 0 := by
-  have h1 : (s - 1) * x = 0 := by linear_combination h
-  exact (mul_eq_zero.mp h1).resolve_left (sub_ne_zero.mpr hs)
-
-omit [Finite K] [CharP K 2] in
-theorem glMat_coe_mul (x y : antiSp K) :
-    glMat ((x * y : antiSp K) : GL (Fin 4) K) =
-      glMat (x : GL (Fin 4) K) * glMat (y : GL (Fin 4) K) :=
-  rfl
-
-omit [Finite K] in
-theorem uElt_congr {a b c d a' b' c' d' : K} (h₁ : a = a') (h₂ : b = b') (h₃ : c = c')
-    (h₄ : d = d') : uElt a b c d = uElt a' b' c' d' := by
-  rw [h₁, h₂, h₃, h₄]
 
 omit [Finite K] [CharP K 2] in
 theorem weylMat_one_mul_two :
@@ -248,12 +222,12 @@ theorem antiUnipotent_inf_centralizer_axisTorus_le (hK : 4 ≤ Nat.card K) (i : 
     rw [diagTorus_conj hr0 (inv_ne_zero hr0) hδ] at h2
     obtain ⟨ha, -, -, hd⟩ := uElt_inj h2
     have ha0 : a = 0 := by
-      refine eq_zero_of_mul_eq_self_of_ne_one (s := r * r⁻¹⁻¹) ?_ ha
+      refine eq_zero_of_mul_eq_self_of_ne_one (w := r * r⁻¹⁻¹) ?_ ha
       rw [inv_inv, ← sq]
-      exact fun h => hr1' (eq_one_of_sq_eq_one_in_charTwo h)
+      exact fun h => hr1' (eq_one_of_sq_eq_one h)
     have hd0 : d = 0 :=
-      eq_zero_of_mul_eq_self_of_ne_one (s := r⁻¹ ^ 2)
-        (fun h => hr1' (inv_eq_one.mp (eq_one_of_sq_eq_one_in_charTwo h))) hd
+      eq_zero_of_mul_eq_self_of_ne_one (w := r⁻¹ ^ 2)
+        (fun h => hr1' (inv_eq_one.mp (eq_one_of_sq_eq_one h))) hd
     exact ⟨b, c, by rw [ha0, hd0]⟩
   · obtain ⟨δ, -, hδ⟩ := exists_diagTorus (K := K) one_ne_zero hr0
     have h1 : δ * uElt a b c d = uElt a b c d * δ := hg δ ⟨r, hr0, hδ⟩
@@ -262,12 +236,12 @@ theorem antiUnipotent_inf_centralizer_axisTorus_le (hK : 4 ≤ Nat.card K) (i : 
     rw [diagTorus_conj one_ne_zero hr0 hδ] at h2
     obtain ⟨ha, -, -, hd⟩ := uElt_inj h2
     have ha0 : a = 0 := by
-      refine eq_zero_of_mul_eq_self_of_ne_one (s := 1 * r⁻¹) ?_ ha
+      refine eq_zero_of_mul_eq_self_of_ne_one (w := 1 * r⁻¹) ?_ ha
       rw [one_mul]
       exact fun h => hr1' (inv_eq_one.mp h)
     have hd0 : d = 0 :=
-      eq_zero_of_mul_eq_self_of_ne_one (s := r ^ 2)
-        (fun h => hr1' (eq_one_of_sq_eq_one_in_charTwo h)) hd
+      eq_zero_of_mul_eq_self_of_ne_one (w := r ^ 2)
+        (fun h => hr1' (eq_one_of_sq_eq_one h)) hd
     exact ⟨b, c, by rw [ha0, hd0]⟩
 
 omit [Finite K] [CharP K 2] in
@@ -326,7 +300,7 @@ theorem exists_root_trick_axis :
     rw [e]
     refine mul_mem (Subgroup.mem_sup_left ⟨a, b + a * d, c, rfl⟩)
       (Subgroup.mem_sup_right ⟨⟨0, 0, d, rfl⟩, ?_⟩)
-    refine mem_map_conj_iff_inv_mul_mul_mem.mpr ?_
+    refine mem_map_conj_iff'.mpr ?_
     rw [hconj]
     exact ⟨0, 0, d, rfl⟩
   ·
@@ -341,7 +315,7 @@ theorem exists_root_trick_axis :
       exact uElt_congr rfl (by ring) rfl rfl
     refine ⟨uElt 1 0 0 0, ⟨⟨1, 0, 0, rfl⟩, ?_⟩, ?_, ?_⟩
     ·
-      refine mem_map_conj_iff_inv_mul_mul_mem.mpr ?_
+      refine mem_map_conj_iff'.mpr ?_
       rw [mul_inv_rev, weylElt_inv, weylElt_inv]
       have h : weylElt K Axis.one * weylElt K Axis.two * uElt 1 0 0 0 *
           (weylElt K Axis.two * weylElt K Axis.one) = uElt 0 1 0 0 := by
@@ -353,7 +327,7 @@ theorem exists_root_trick_axis :
       rw [h]
       exact ⟨0, 1, 0, rfl⟩
     ·
-      refine mem_map_conj_iff_inv_mul_mul_mem.mpr ?_
+      refine mem_map_conj_iff'.mpr ?_
       rw [ha_inv]
       have h : (weylElt K Axis.one)⁻¹ * (uElt 1 0 0 0 * weylElt K Axis.one * uElt 1 0 0 0) *
           weylElt K Axis.one = uElt 1 0 0 0 := by
@@ -366,7 +340,7 @@ theorem exists_root_trick_axis :
       rw [h]
       exact ⟨1, 0, 0, rfl⟩
     ·
-      refine mem_map_conj_iff_inv_mul_mul_mem.mpr ?_
+      refine mem_map_conj_iff'.mpr ?_
       rw [ha_inv]
       have hinv : (weylElt K Axis.one * weylElt K Axis.two * weylElt K Axis.one)⁻¹ =
           weylElt K Axis.one * weylElt K Axis.two * weylElt K Axis.one := by

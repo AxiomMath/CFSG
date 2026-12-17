@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,16 +20,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec13 CFSG.RankThree.PartTwo.Sec14
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem thetaQuotMulAut_normalizerMonoidHom_of_mem {K : Subgroup G} (k : K) :
-    Sec4.thetaQuotMulAut K (K.normalizerMonoidHom ⟨k, Subgroup.le_normalizer k.2⟩) =
-      MulAut.conj (k : ↥K ⧸ aschbacherSolvableCore 3 ↥K) := by
-  ext q
-  induction q using QuotientGroup.induction_on with
-  | H x =>
-    rw [Sec4.thetaQuotMulAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_mul,
-      ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
-    rfl
 
 theorem exists_inv_mul_mem_thetaQuotCentralizer (hJout : KFacts.KS17J2AutThree)
     {K : Subgroup G}
@@ -49,7 +40,7 @@ theorem exists_inv_mul_mem_thetaQuotCentralizer (hJout : KFacts.KS17J2AutThree)
   rw [he, map_mul, map_inv]
   change (Sec4.thetaQuotMulAut K (K.normalizerMonoidHom ⟨k, hkN⟩))⁻¹ *
     ((Sec4.thetaQuotMulAut K).comp K.normalizerMonoidHom) ⟨b, hb⟩ = 1
-  rw [thetaQuotMulAut_normalizerMonoidHom_of_mem k, ← hq, inv_mul_cancel]
+  rw [ON134.thetaQuotMulAut_of_mem k, ← hq, inv_mul_cancel]
 
 theorem inf_thetaQuotCentralizer_le {K : Subgroup G}
     (hZ : Subgroup.center (↥K ⧸ aschbacherSolvableCore 3 ↥K) = ⊥) :
@@ -189,7 +180,7 @@ theorem false_of_le_thetaQuotCentralizer (h415 : Sec4.Item4_15)
     rintro _ ⟨s, hs, rfl⟩ r hr
     exact (Subgroup.mem_centralizer_iff.mp (hS'R s hs) r hr).symm
   have hZ := KFacts.KS14.center_eq_bot_of_j2 h415 hJ
-  obtain ⟨-, hNθ3⟩ := Sec6.theta_solvable_and_not_dvd K
+  obtain ⟨-, hNθ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K
   have hFR1 : F ⊓ R = ⊥ := by
     rw [eq_bot_iff]
     rintro g ⟨hgF, hgR⟩
@@ -223,14 +214,14 @@ theorem false_of_le_thetaQuotCentralizer (h415 : Sec4.Item4_15)
     rw [hV₀card, hm]
     exact Dvd.dvd.mul_left (dvd_pow_self 2 hm0) _
   have hFV₀ : F ≤ Subgroup.normalizer (V₀ : Set G) := by
-    refine Sec6.le_normalizer_of_forall_conj_mem ?_
+    refine le_normalizer_of_forall_conj ?_
     rintro _ ⟨s, hs, rfl⟩ _ ⟨w, hw, rfl⟩
     refine ⟨s * w * s⁻¹, ?_, rfl⟩
     show QuotientGroup.mk' N (s * w * s⁻¹) ∈ Vb
     rw [map_mul, map_mul, map_inv]
     exact (Subgroup.mem_normalizer_iff.mp (hFbVb (hS'Fb s hs)) _).mp hw
   have hRV₀ : R ≤ Subgroup.normalizer (V₀ : Set G) := by
-    refine Sec6.le_normalizer_of_forall_conj_mem ?_
+    refine le_normalizer_of_forall_conj ?_
     rintro r hr _ ⟨w, hw, rfl⟩
     have hx : r * (w : G) * r⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hRN hr) _).mp w.2
     refine ⟨⟨_, hx⟩, ?_, rfl⟩
@@ -269,7 +260,7 @@ theorem le_zpowers_sup_of_j2 (h415 : Sec4.Item4_15) (hJout : KFacts.KS17J2AutThr
     B ≤ Subgroup.zpowers a ⊔ K := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZ := KFacts.KS14.center_eq_bot_of_j2 h415 hJ
-  obtain ⟨-, hNθ3⟩ := Sec6.theta_solvable_and_not_dvd K
+  obtain ⟨-, hNθ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K
   set H := B ⊔ K with hH
   set D := H ⊓ Sec4.thetaQuotCentralizer K with hD
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := sup_le hBK Subgroup.le_normalizer
@@ -283,8 +274,8 @@ theorem le_zpowers_sup_of_j2 (h415 : Sec4.Item4_15) (hJout : KFacts.KS17J2AutThr
     have hb' : b = k * (k⁻¹ * b) := by group
     rw [hb']
     exact mul_mem (Subgroup.mem_sup_right hk) (Subgroup.mem_sup_left ⟨hkdH, hkd⟩)
-  have h1 := Sec6.card_sup_mul_card_inf hBK
-  have h2 := Sec6.card_sup_mul_card_inf hDK
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hBK
+  have h2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hDK
   rw [hDKH] at h2
   have hKpos : 0 < Nat.card K := Nat.card_pos
   have key : Nat.card D * Nat.card (B ⊓ K : Subgroup G) =

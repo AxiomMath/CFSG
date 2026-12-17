@@ -20,20 +20,6 @@ theorem pRank_le_of_card_le {G : Type} [Group G] [Finite G] {p : ℕ} (hp : 2 �
   have hle : p ^ k ≤ p ^ r := hk ▸ h E hEH hE
   exact (Nat.pow_le_pow_iff_right (by omega : 1 < p)).1 hle
 
-theorem isElemAbelian_map_of_injective {G H : Type} [Group G] [Group H] (f : G →* H)
-    (_hf : Function.Injective f) {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩
-  · obtain ⟨a, ha, ha'⟩ := Subgroup.mem_map.1 x.2
-    obtain ⟨b, hb, hb'⟩ := Subgroup.mem_map.1 y.2
-    apply Subtype.ext
-    show (x : H) * (y : H) = (y : H) * (x : H)
-    have hc : a * b = b * a := congrArg Subtype.val (hE.1.is_comm.comm (⟨a, ha⟩ : E) ⟨b, hb⟩)
-    rw [← ha', ← hb', ← map_mul, ← map_mul, hc]
-  · intro x hx
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hx
-    rw [← map_pow, hE.2 a ha, map_one]
-
 theorem rk2IsLabel_rawDatum {S : Type} [Group S] {lab : GLALabel} (h : Rk2IsLabel S lab) :
     GLARawDatum lab (fun R _ _ _ => IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧
       Nonempty (S ⧸ Subgroup.center S ≃* R)) := by
@@ -94,20 +80,17 @@ theorem i107AutAt_of_rk2 (hInn : Rk2InnRank) (hOut : OutRank107) : I107AutAt := 
   intro E _ hE
   let φ : MulAut S ≃* MulAut R := MulAut.congr e
   let E' : Subgroup (MulAut R) := E.map φ.toMonoidHom
-  have hE' : IsElemAbelian p E' := isElemAbelian_map_of_injective φ.toMonoidHom φ.injective hE
+  have hE' : IsElemAbelian p E' := H248.isElemAbelian_map φ.toMonoidHom φ.injective hE
   have hcard : Nat.card E' = Nat.card E := Subgroup.card_map_of_injective φ.injective
   have hO := hPout hsR hnaR E' hE'
   have hI := hPinn hsR (E' ⊓ Subgroup.closure (I ∪ Set.range (MulAut.conj : R →* MulAut R))) inf_le_right
-    (isElemAbelian_mono hE' inf_le_left)
+    (MovingAround.l1110_isElemAbelian_of_le hE' inf_le_left)
   rw [hcard] at hO
   rw [upA107_eq]
   calc Nat.card E ≤ Nat.card ↥(E' ⊓ Subgroup.closure (I ∪ Set.range (MulAut.conj : R →* MulAut R))) *
         p ^ outBonus107 lab p := hO
     _ ≤ p ^ rk2Mult lab (rk2Ord p lab.n) * p ^ outBonus107 lab p := Nat.mul_le_mul_right _ hI
     _ = p ^ (rk2Mult lab (rk2Ord p lab.n) + outBonus107 lab p) := (pow_add _ _ _).symm
-
-theorem i107AutAt_holds (hInn : Rk2InnRank) (hOut : OutRank107) : I107AutAt :=
-  i107AutAt_of_rk2 hInn hOut
 
 end CFSG.LocalAnalysis.GLTheoremA
 

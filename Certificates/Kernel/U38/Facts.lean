@@ -8,7 +8,6 @@ public import CFSG.Certificates.Kernel.Misc.ArrEnumSound
 public import Certificates.Data.KD4BU38.Data
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Misc.ArrBind
 
 public section
@@ -100,12 +99,10 @@ theorem enumQ : enumOK 513 pgu38SylowGens pgu38Key (pgu38SylowEnum ()) = true �
   exact enum_of (ps := pgu38Key) (fuel := 300) hb hp UQ.ok hps UQ.keys
     (by rw [Nat.eq_of_beq_eq_true nums.1]; omega)
 
-theorem hw : szOK 513 10 = true := szOK'
-
-theorem hid : permB 513 10 (pidn 513 10) = true := permB_id hw
+theorem hid : permB 513 10 (pidn 513 10) = true := CFSG.KC.Wit3.permB_one CertificateChecks.KernelU38.szOK'
 
 theorem pg7i : permB 513 10 (pinvS 513 10 (mask 10) (UH.F 7)) = true :=
-  permB_pinvS hw (pH (by norm_num))
+  CFSG.KC.Wit3.permB_inv CertificateChecks.KernelU38.szOK' (pH (by norm_num))
 
 theorem invG7 : invCand 513 gensO[7]! = unpack 513 10 (pinvS 513 10 (mask 10) (UH.F 7)) := by
   rw [gO (by norm_num), inv_unpack (pH (by norm_num))]
@@ -115,7 +112,7 @@ theorem sylowSift : allLt 3 (fun j => pgu38SiftX (compA 513 pgu38SylowGens[j]!
   rw [allLt_iff]
   intro j hj
   have he : pgu38SylowExp[j]! = [1, 2, 0].getD j 0 := by interval_cases j <;> rfl
-  rw [gq hj, invG7, pow_unpack hw pg7i, he, comp_unpack hw (pF (by omega)) (permB_ppow hw pg7i _)]
+  rw [gq hj, invG7, pow_unpack CertificateChecks.KernelU38.szOK' pg7i, he, comp_unpack CertificateChecks.KernelU38.szOK' (pF (by omega)) (permB_ppow CertificateChecks.KernelU38.szOK' pg7i _)]
   exact siftX (Orb.allN_iff.1 kSylow j hj)
 
 theorem classOK : pgu38ClassCheck (pgu38SylowEnum ()).pts = true := by
@@ -130,8 +127,8 @@ theorem classOK : pgu38ClassCheck (pgu38SylowEnum ()).pts = true := by
   intro i hi
   have hc := Orb.allN_iff.1 kClass i hi
   unfold classAt at hc
-  rw [hT' i hi, CFSG.KC.Misc.ArrEnum.pow_unpack hw (hpT i hi), CFSG.KC.BfsPin.idA_eq hw,
-    eqA_unpack hw (permB_ppow hw (hpT i hi) 3) hid, eqA_unpack hw (hpT i hi) hid]
+  rw [hT' i hi, CFSG.KC.Misc.ArrEnum.pow_unpack CertificateChecks.KernelU38.szOK' (hpT i hi), CFSG.KC.BfsPin.idA_eq CertificateChecks.KernelU38.szOK',
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' CertificateChecks.KernelU38.szOK' (permB_ppow CertificateChecks.KernelU38.szOK' (hpT i hi) 3) hid, CFSG.KC.Misc.ArrEnum.eqA_unpack' CertificateChecks.KernelU38.szOK' (hpT i hi) hid]
   rw [Bool.or_eq_true] at hc ⊢
   rcases hc with hc | hc
   · exact Or.inl hc
@@ -144,9 +141,9 @@ theorem classOK : pgu38ClassCheck (pgu38SylowEnum ()).pts = true := by
     refine ⟨CW.getD i 0 / 16, List.mem_range.2 h1', ?_⟩
     rw [List.any_eq_true]
     refine ⟨CW.getD i 0 % 16, List.mem_range.2 h2', ?_⟩
-    rw [hT' _ h1', conj_unpack hw (hpT _ h1') (hpT i hi), reps h2',
-      eqA_unpack hw (permB_pcomp hw (hpT _ h1') (permB_pcomp hw (hpT i hi)
-        (permB_pinvS hw (hpT _ h1')))) (pF (by omega))]
+    rw [hT' _ h1', CFSG.KC.Misc.ArrEnum.conj_unpack' CertificateChecks.KernelU38.szOK' (hpT _ h1') (hpT i hi), reps h2',
+      CFSG.KC.Misc.ArrEnum.eqA_unpack' CertificateChecks.KernelU38.szOK' (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' (hpT _ h1') (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' (hpT i hi)
+        (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelU38.szOK' (hpT _ h1')))) (pF (by omega))]
     exact h3
 
 theorem repsOK : allLt 10 (fun j => validA 513 pgu38ClassReps[j]! && validA 513 pgu38RepConj[j]! &&
@@ -167,13 +164,13 @@ theorem repsOK : allLt 10 (fun j => validA 513 pgu38ClassReps[j]! && validA 513 
   have p3 : permB 513 10 (UF.F (3 + j)) = true := pF (by omega)
   have p13 : permB 513 10 (UF.F (13 + j)) = true := pF (by omega)
   rw [reps hj, repConj hj, CFSG.KC.BfsPin.validA_unpack p3, CFSG.KC.BfsPin.validA_unpack p13,
-    invG7, pow_unpack hw pg7i, hex, comp_unpack hw p13 (permB_ppow hw pg7i _), siftX hs,
-    conj_unpack hw p13 p3]
+    invG7, pow_unpack CertificateChecks.KernelU38.szOK' pg7i, hex, comp_unpack CertificateChecks.KernelU38.szOK' p13 (permB_ppow CertificateChecks.KernelU38.szOK' pg7i _), siftX hs,
+    CFSG.KC.Misc.ArrEnum.conj_unpack' CertificateChecks.KernelU38.szOK' p13 p3]
   simp only [Bool.true_and]
   rw [List.any_eq_true]
   refine ⟨RW.getD j 0, List.mem_range.2 hr5', ?_⟩
   obtain ⟨hi1, hi2⟩ := hidx hr5'
-  rw [hi1, reps hi2, eqA_unpack hw (permB_pcomp hw p13 (permB_pcomp hw p3 (permB_pinvS hw p13)))
+  rw [hi1, reps hi2, CFSG.KC.Misc.ArrEnum.eqA_unpack' CertificateChecks.KernelU38.szOK' (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' p13 (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' p3 (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelU38.szOK' p13)))
     (pF (by omega)), decide_eq_true hi2]
   exact he
 
@@ -198,14 +195,14 @@ theorem frobOK : allLt 5 (fun r => decide (pgu38RepIdx[r]! < 10) &&
   have p8 : permB 513 10 (UH.F 8) = true := pH (by norm_num)
   have pc : permB 513 10 (pcomp 513 10 (mask 10) (UH.F 8)
       (pcomp 513 10 (mask 10) (UF.F (3 + [7, 8, 2, 0, 3].getD r 0)) (pinvS 513 10 (mask 10) (UH.F 8))))
-      = true := permB_pcomp hw p8 (permB_pcomp hw pR (permB_pinvS hw p8))
+      = true := CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' p8 (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' pR (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelU38.szOK' p8))
   rw [hi1, reps hi2, frobConj hr, invG7, gO (show 8 < 9 by norm_num), decide_eq_true hi2,
-    CFSG.KC.BfsPin.validA_unpack p23, pow_unpack hw pg7i, hex,
-    comp_unpack hw p23 (permB_ppow hw pg7i _), siftX hs, conj_unpack hw p8 pR,
-    conj_unpack hw p23 pc, inv_unpack pR,
-    eqA_unpack hw (permB_pcomp hw p23 (permB_pcomp hw pc (permB_pinvS hw p23))) pR,
-    eqA_unpack hw (permB_pcomp hw p23 (permB_pcomp hw pc (permB_pinvS hw p23)))
-      (permB_pinvS hw pR)]
+    CFSG.KC.BfsPin.validA_unpack p23, pow_unpack CertificateChecks.KernelU38.szOK' pg7i, hex,
+    comp_unpack CertificateChecks.KernelU38.szOK' p23 (permB_ppow CertificateChecks.KernelU38.szOK' pg7i _), siftX hs, CFSG.KC.Misc.ArrEnum.conj_unpack' CertificateChecks.KernelU38.szOK' p8 pR,
+    CFSG.KC.Misc.ArrEnum.conj_unpack' CertificateChecks.KernelU38.szOK' p23 pc, inv_unpack pR,
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' CertificateChecks.KernelU38.szOK' (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' p23 (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' pc (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelU38.szOK' p23))) pR,
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' CertificateChecks.KernelU38.szOK' (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' p23 (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' pc (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelU38.szOK' p23)))
+      (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelU38.szOK' pR)]
   simp only [Bool.true_and]
   exact he
 
@@ -218,22 +215,21 @@ theorem lastOK : pgu38SiftX (CFSG.Monster.B.Mathieu.powArr 513 gensO[7]! 3) = tr
   have p8 : permB 513 10 (UH.F 8) = true := pH (by norm_num)
   obtain ⟨k1, k2, k3⟩ := kLast
   refine ⟨?_, ?_, ?_⟩
-  · rw [gO (by norm_num), pow_unpack hw p7]
+  · rw [gO (by norm_num), pow_unpack CertificateChecks.KernelU38.szOK' p7]
     exact siftX k1
-  · rw [invG7, gO (show 7 < 9 by norm_num), gO (show 8 < 9 by norm_num), conj_unpack hw p8 p7,
-      pow_unpack hw pg7i,
-      comp_unpack hw (permB_pcomp hw p8 (permB_pcomp hw p7 (permB_pinvS hw p8)))
-        (permB_ppow hw pg7i 2)]
+  · rw [invG7, gO (show 7 < 9 by norm_num), gO (show 8 < 9 by norm_num), CFSG.KC.Misc.ArrEnum.conj_unpack' CertificateChecks.KernelU38.szOK' p8 p7,
+      pow_unpack CertificateChecks.KernelU38.szOK' pg7i,
+      comp_unpack CertificateChecks.KernelU38.szOK' (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' p8 (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' p7 (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelU38.szOK' p8)))
+        (permB_ppow CertificateChecks.KernelU38.szOK' pg7i 2)]
     exact siftX k2
-  · rw [invG7, gO (show 7 < 9 by norm_num), gO (show 8 < 9 by norm_num), conjInv_unpack hw p8 p7,
-      pow_unpack hw pg7i,
-      comp_unpack hw (permB_pcomp hw (permB_pinvS hw p8) (permB_pcomp hw p7 p8))
-        (permB_ppow hw pg7i 2)]
+  · rw [invG7, gO (show 7 < 9 by norm_num), gO (show 8 < 9 by norm_num), conjInv_unpack CertificateChecks.KernelU38.szOK' p8 p7,
+      pow_unpack CertificateChecks.KernelU38.szOK' pg7i,
+      comp_unpack CertificateChecks.KernelU38.szOK' (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' (CFSG.KC.Wit3.permB_inv CertificateChecks.KernelU38.szOK' p8) (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelU38.szOK' p7 p8))
+        (permB_ppow CertificateChecks.KernelU38.szOK' pg7i 2)]
     exact siftX k3
 
 open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.PGU38Classes CFSG.RankThree.PartTwo.Sec4.Item434U38
   CFSG.Monster.B.Co2.Native CFSG.RankThree.Native CFSG.Monster.B.Mathieu in
-open Certificates in
 theorem facts :
     (enumOK 513 pgu38SylowGens pgu38Key (pgu38SylowEnum ()) = true ∧
       (pgu38SylowEnum ()).pts.size = 243) ∧

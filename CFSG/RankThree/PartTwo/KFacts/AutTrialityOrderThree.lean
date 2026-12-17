@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutTriality
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,7 +23,7 @@ theorem trialityHasKind_graphField_of_pow_three_eq_one
     MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range with hI
   have hIn : I.Normal := ⟨fun d hd β => by
     obtain ⟨y, rfl⟩ := hd
-    exact ⟨β y, (mul_mulAutConj_mul_inv β y).symm⟩⟩
+    exact ⟨β y, (Fischer.mul_conj_mul_inv β y).symm⟩⟩
   have hgI : MulAut.conj g ∈ I := ⟨g, rfl⟩
   have hδ1 : δ ≠ 1 := by
     rintro rfl

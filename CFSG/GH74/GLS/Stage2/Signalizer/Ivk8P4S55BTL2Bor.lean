@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Par
 public import CFSG.LieType.SteinbergBRPrimeLinearTwoSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -18,7 +21,7 @@ theorem perfect_eq_bot_of_le_normalizer {Y : Type} [Group Y] {p f : ℕ} (hp : p
   obtain ⟨-, hf, -, -, -⟩ := ComponentClassification.AutL2Facts.lieModel_psl2_data h
   obtain ⟨K, _, hKfin, hcard, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := Ivk8.charP_of_card_eq_pow hp hf hcard
+  have : CharP K p := ASVolI.burnsideTA11_charP_of_card hp hf hcard
   have : Finite Y := Finite.of_equiv _ e.symm.toEquiv
   let φ : Y →* LinearFlag.projectiveSL 2 K := e.toMonoidHom
   have hbij : Function.Bijective φ := e.bijective
@@ -53,7 +56,7 @@ theorem perfect_eq_bot_of_le_normalizer {Y : Type} [Group Y] {p f : ℕ} (hp : p
   have : Group.IsSolvable (X.map φ) :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
   have hXφ : X.map φ = ⊥ :=
-    LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable (by rw [← Subgroup.map_commutator, hX])
+    eq_bot_of_perfect_of_isSolvable (by rw [← Subgroup.map_commutator, hX])
   exact (Subgroup.map_eq_bot_iff_of_injective X hbij.1).mp hXφ
 
 theorem perfect_eq_bot_of_card_prime {Y : Type} [Group Y] {X : Subgroup Y} (hX : ⁅X, X⁆ = X)
@@ -62,7 +65,7 @@ theorem perfect_eq_bot_of_card_prime {Y : Type} [Group Y] {X : Subgroup Y} (hX :
   have : Finite ↥X := Nat.finite_of_card_ne_zero (by rw [hXr]; exact hr.ne_zero)
   have hP : IsPGroup r ↥X := IsPGroup.of_card (n := 1) (by rw [hXr, pow_one])
   have : Group.IsNilpotent ↥X := hP.isNilpotent
-  exact LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hX
+  exact eq_bot_of_perfect_of_isSolvable hX
 
 theorem perfect_eq_bot_of_card_dvd_six {Y : Type} [Group Y] [Finite Y] {X : Subgroup Y}
     (hX : ⁅X, X⁆ = X) (h6 : Nat.card X ∣ 6) : X = ⊥ := by
@@ -91,7 +94,7 @@ theorem perfect_eq_bot_of_card_dvd_six {Y : Type} [Group Y] [Finite Y] {X : Subg
       (by rw [← Subgroup.index, hidx, pow_one])).isNilpotent
     have : Group.IsSolvable ↥X := Group.isSolvable_of_ker_le_range N.subtype
       (QuotientGroup.mk' N) fun y hy => ⟨⟨y, by rwa [QuotientGroup.ker_mk'] at hy⟩, rfl⟩
-    have h1 := LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hX
+    have h1 := eq_bot_of_perfect_of_isSolvable hX
     rw [h1, Subgroup.card_bot] at hc
     omega
 
@@ -113,7 +116,7 @@ theorem perfect_eq_bot_of_sixty {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y
   subst hk1
   have hfac : (Nat.card Y).factorization 3 = 1 := by
     rw [hY, show (60 : ℕ) = 3 * 20 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three,
+      add_apply, Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let P : Sylow 3 Y := Sylow.ofCard W (by rw [hk, hfac])
   obtain ⟨n, hn⟩ : ∃ n, (normalizer (W : Set Y)).index = n := ⟨_, rfl⟩

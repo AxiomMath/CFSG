@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ8.D4TwoSeven
 public import CFSG.RankThree.PartOne.SEITZ8.D4BigCell
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -49,10 +50,6 @@ theorem cartan_theta_check :
     (∑ j, d4.cartan (nd 3) j * (d4Root 23) j = 0) := by
   decide +kernel
 
-theorem conj3 {G : Type*} [Group G] (a b c x : G) :
-    a * b * c * x * (a * b * c)⁻¹ = a * (b * (c * x * c⁻¹) * b⁻¹) * a⁻¹ := by
-  group
-
 omit [CharP K 2] in
 theorem torus_scalar {t : twistedGroup σ} (ht : t ∈ ⨆ i, hHat σ i) :
     ∃ χ : Kˣ, ∀ c : K,
@@ -80,7 +77,7 @@ theorem torus_scalar {t : twistedGroup σ} (ht : t ∈ ⨆ i, hHat σ i) :
       have hx' : (x : adjointGroup d4 K) ∈ (hShortHom σ).range := Subgroup.mem_subgroupOf.1 hx
       obtain ⟨s, hs⟩ := hx'
       refine ⟨1, fun c => ?_⟩
-      rw [← hs, hShortHom_apply, conj3, conj3]
+      rw [← hs, hShortHom_apply, conj_mul_mul_mul, conj_mul_mul_mul]
       rw [torusElement_conj_xd (nd 3) (by norm_num), torusElement_conj_xd (nd 1) (by norm_num),
         torusElement_conj_xd (nd 0) (by norm_num), a3, a1, a0,
         torusElement_conj_xd (nd 3) (by norm_num), torusElement_conj_xd (nd 1) (by norm_num),

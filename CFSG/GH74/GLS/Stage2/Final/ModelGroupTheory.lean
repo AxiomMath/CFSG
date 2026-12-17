@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.LocalCores.Layer
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -8,14 +9,10 @@ namespace CFSG.GH74.GLS.Stage2.Final.ModelGT
 
 open Subgroup
 
-theorem normal_le_center_or_top {H : Type*} [Group H] (hH : IsQuasisimple H) (N : Subgroup H)
-    [N.Normal] : N ≤ Subgroup.center H ∨ N = ⊤ :=
-  (CFSG.LocalCores.quasisimple_normal_subgroups hH inferInstance).symm
-
 theorem normal_odd_eq_bot {H : Type*} [Group H] [Finite H] (hH : IsQuasisimple H)
     (hZ : IsPGroup 2 ↥(Subgroup.center H)) (hev : 2 ∣ Nat.card H) (N : Subgroup H) [N.Normal]
     (hN : Odd (Nat.card N)) : N = ⊥ := by
-  rcases normal_le_center_or_top hH N with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hH N with h | h
   · obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hZ.to_le h)
     have hn0 : n = 0 := by
       by_contra hne
@@ -43,7 +40,7 @@ theorem closure_two_elements_eq_top {H : Type*} [Group H] (hH : IsQuasisimple H)
       rw [conj_pow, hk]
       group
     exact hle hn
-  rcases normal_le_center_or_top hH (Subgroup.closure {y : H | ∃ k : ℕ, y ^ (2 ^ k) = 1}) with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hH (Subgroup.closure {y : H | ∃ k : ℕ, y ^ (2 ^ k) = 1}) with h | h
   · exact absurd (h (Subgroup.subset_closure hx)) hxc
   · exact h
 

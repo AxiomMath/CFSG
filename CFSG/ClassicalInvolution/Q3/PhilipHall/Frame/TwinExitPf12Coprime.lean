@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -128,10 +129,6 @@ theorem eq_one_of_odd_orderOf_of_pGroup {L : Subgroup G} (hL : IsPGroup 2 L) {y 
     exact (Nat.not_even_iff_odd.mpr hodd) this
   rw [hk0] at hk
   exact orderOf_eq_one_iff.mp (by simpa using hk)
-
-theorem odd_orderOf_of_mem_odd {Q : Subgroup G} (hQ : Odd (Nat.card Q)) {y : G} (hy : y ∈ Q) :
-    Odd (orderOf y) :=
-  Odd.of_dvd_nat hQ (Subgroup.orderOf_dvd_natCard Q hy)
 
 open Balance in
 theorem oddCoreIn_centralizer_le_centralizer_of_normal {P : Subgroup G} (hPn : P.Normal)

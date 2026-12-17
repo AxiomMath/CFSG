@@ -72,7 +72,7 @@ theorem s16h_not_mBarGT_of_bar_two (D : Data G) (hSig : UC6S846.SigmaStd D) (h61
       obtain ⟨S, hS⟩ := D.sylowM.exists_sylow_eq_subgroupOf
       have hle : (CFSG.pCore 2 ↥D.M).map D.M.subtype ≤
           (S : Subgroup ↥D.M).map D.M.subtype :=
-        Subgroup.map_mono (CFSG.fitting_pCore_le_sylow S)
+        Subgroup.map_mono (BenderSuzuki.External.hkt_pCore_le_sylow S)
       rw [hS, Subgroup.map_subgroupOf_eq_of_le D.sylowM.le] at hle
       exact hle
     have hbarN₀ : barSub ⊥ V hV N₀ = barSub ⊥ V hV D.T := by
@@ -83,7 +83,7 @@ theorem s16h_not_mBarGT_of_bar_two (D : Data G) (hSig : UC6S846.SigmaStd D) (h61
         have hgM : (g : G) ∈ D.M := D.sylowM.le hgT
         obtain ⟨u, huO, n, hnN, hgn⟩ :=
           s11_TenP_exists_mul (M := D.M) (P := P) hp hp2 hP (g : G) hgM
-        have huM : u ∈ D.M := uc22p21c_pCoreOf_le D.M huO
+        have huM : u ∈ D.M := UC22.uc22p20b_pCoreOf_le D.M huO
         have hnM : n ∈ D.M := hnN.1
         have hu_stab : u ∈ stabTil ⊥ V := hMs huM
         have hn_stab : n ∈ stabTil ⊥ V := hMs hnM

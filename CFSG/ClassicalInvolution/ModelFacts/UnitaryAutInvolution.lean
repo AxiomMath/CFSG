@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutBlocks
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames.Chart
 public import CFSG.ClassicalInvolution.Phan.Center
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -386,7 +387,7 @@ theorem involution_pattern_standard (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠
     · simp at hq
     · exact hf
   have h : UnitaryFieldData p f K := ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have := isPerfect_suTwo_of_card hK hq
   obtain ⟨α, g, φ, hlift, hmat, hiso, hφ, hsq⟩ :=
     unitaryAutClassification_ambient hK hp2 hq (by omega) θ hker σ hσ hstab
@@ -632,7 +633,7 @@ theorem involution_pattern_standard (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠
       simp at this
     have hjj : j = ⟨(⟨j.val - 2, by omega⟩ : Fin k).val + 2, by omega⟩ :=
       Fin.ext (by simp only; omega)
-    obtain ⟨l', hl1, hl2⟩ := exists_fin_ne_ne hk (⟨0, by omega⟩ : Fin k) ⟨j.val - 2, by omega⟩
+    obtain ⟨l', hl1, hl2⟩ := exists_ne_ne hk (⟨0, by omega⟩ : Fin k) ⟨j.val - 2, by omega⟩
     obtain ⟨d, hd⟩ : ∃ d : Fin k → normOne σ₀, d = fun b => if b = (⟨0, by omega⟩ : Fin k) then u
         else if b = l' then u⁻¹ else 1 := ⟨_, rfl⟩
     have hdd : d ∈ detKer σ₀ k := hd ▸ hdet' ⟨0, by omega⟩ l' (Ne.symm hl1)
@@ -718,7 +719,7 @@ theorem root_pattern (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq : 5 ≤
     · simp at hq
     · exact hf
   have h : UnitaryFieldData p f K := ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   refine ⟨?_, ?_⟩
   · ext y
     constructor

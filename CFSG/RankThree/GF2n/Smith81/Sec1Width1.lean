@@ -293,7 +293,7 @@ theorem smith_1_12_n1 (hs : Sit M Q Z X x) (h12 : Post12 M Q Z X) (hw : Width Q 
     exact this
   have hXcard : 2 < Nat.card X := by
     obtain ⟨g, hg⟩ := hs.conj
-    have : Nat.card X = Nat.card Z := by rw [hg]; exact card_conjSubgroup g Z
+    have : Nat.card X = Nat.card Z := by rw [hg]; exact Stroth80.natCard_conjSubgroup g Z
     have h4 := H.q4
     omega
   obtain ⟨w₁, w₂, hw₁, hw₂, hw₁1, hw₂1, hw₁₂⟩ : ∃ w₁ w₂ : G, w₁ ∈ X ∧ w₂ ∈ X ∧ w₁ ≠ 1 ∧ w₂ ≠ 1 ∧

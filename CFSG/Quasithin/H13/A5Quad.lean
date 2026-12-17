@@ -9,7 +9,6 @@ public import Certificates.Certificate8952
 public import Certificates.Certificate8953
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.Fischer.Pairs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -26,7 +25,6 @@ public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -39,7 +37,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1More13A
@@ -60,9 +57,8 @@ public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.Vol2.Ch1Prop121
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -318,7 +314,7 @@ theorem zornQ_transitive
     hk₂
   obtain ⟨w₁, c₁, hc₁⟩ := exists_word ε (Multiplicative.toAdd m₁) hm₁ hk₁
   obtain ⟨w₂, c₂, hc₂⟩ := exists_word ε (Multiplicative.toAdd m₂) hm₂ hk₂
-  have hle : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K := B5.commutator_le_self _
+  have hle : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K := Subgroup.commutator_le_self _
   let g₁ : ↥⁅quasithinG2 K, quasithinG2 K⁆ := ⟨gW ε w₁, gW_mem ε w₁⟩
   let g₂ : ↥⁅quasithinG2 K, quasithinG2 K⁆ := ⟨gW ε w₂, gW_mem ε w₂⟩
   refine ⟨g₂ * g₁⁻¹, ?_⟩
@@ -412,7 +408,7 @@ theorem quad_rows_G2
     (hnd : ∀ a, a ≠ 1 → ∃ w, polarQ q a w ≠ 0) : False := by
   obtain ⟨X, hXG, hX⟩ : ∃ X ≤ G, G2NaturalDerived X ⊤ ⊥ 1 := by
     rcases hrow with h | h
-    · exact ⟨⁅ffJ G, ffJ G⁆, (B5.commutator_le_self _).trans (B6.ffJ_le G),
+    · exact ⟨⁅ffJ G, ffJ G⁆, (Subgroup.commutator_le_self _).trans (B6.ffJ_le G),
         B5.g2NaturalDerived_of_g2Natural h⟩
     · exact ⟨L, hB4.2.1 ▸ quasithinGenFitting_le G, h⟩
   obtain ⟨K, hKf, hKfin, hKc, π, hπ⟩ := hX

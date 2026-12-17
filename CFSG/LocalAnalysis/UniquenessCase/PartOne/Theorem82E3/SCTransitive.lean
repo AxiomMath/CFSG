@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.SCZeroAlpha.FivePri
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.SCZeroAlpha.Theta
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.SCZeroAlpha.Lift
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.SCZeroAlpha.Actor
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -214,24 +215,11 @@ theorem isSylowOf_top_of_normalizer_AA_le {c : Ctx812E G} (t : CaseTwoTransitive
     simpa using normalizer_P_le_of_normalizer_AA_le t hNA
   exact CFSG.ABGLocalTools.isSylowOf_of_normalizer_inf_le hT hN
 
-private theorem perm_factors_of_mem_M {c : Ctx812E G} (t : CaseTwoTransitive c) :
-    ∀ m ∈ t.d.M, ∀ i, ∃ j,
-      (t.d.Lf i).map (MulAut.conj m).toMonoidHom = t.d.Lf j := by
-  intro m hm i
-  exact t.hperm m (t.hdM ▸ hm) i
-
-private theorem A_le_AA (d : SylowThreeData G) (l : Fin 3) : d.A l ≤ d.AA := by
-  rw [d.AA_def]
-  fin_cases l
-  · exact le_sup_left.trans le_sup_left
-  · exact le_sup_right.trans le_sup_left
-  · exact le_sup_right
-
 theorem inf_iInf_normalizer_Lf_eq_S {c : Ctx812E G} (t : CaseTwoTransitive c) :
     t.P ⊓ ⨅ l, normalizer (t.d.Lf l : Set G) = t.d.S := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hperm' := perm_factors_of_mem_M t
+  have hperm' := CaseTwoTransitive.hpermM t
   have hy : ∀ i, (t.d.Lf i).map (MulAut.conj t.y).toMonoidHom ≠ t.d.Lf i := by
     intro i h
     exact (by decide : ∀ i : Fin 3, i + 1 ≠ i) i
@@ -264,7 +252,7 @@ theorem isSylowOf_S_inf_iInf_normalizer_Lf {c : Ctx812E G} (t : CaseTwoTransitiv
     CFSG.ABGLocalTools.IsSylowOf 3 t.d.S (c.S.M ⊓ ⨅ l, normalizer (t.d.Lf l : Set G)) := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hperm' := perm_factors_of_mem_M t
+  have hperm' := CaseTwoTransitive.hpermM t
   let N : Subgroup G := ⨅ l, Subgroup.normalizer (t.d.Lf l : Set G)
   have hNdef : N = ⨅ l, Subgroup.normalizer (t.d.Lf l : Set G) := rfl
   have hMK : c.S.M ≤ Subgroup.normalizer (c.S.M ⊓ N : Set G) := by
@@ -308,7 +296,7 @@ theorem mem_inf_iInf_normalizer_Lf_of_le_plane {c : Ctx812E G} (t : CaseTwoTrans
     r ∈ c.S.M ⊓ ⨅ l, normalizer (t.d.Lf l : Set G) := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hperm' := perm_factors_of_mem_M t
+  have hperm' := CaseTwoTransitive.hpermM t
   have hrNA : r ∈ Subgroup.normalizer (t.d.AA : Set G) :=
     SCFixedCentralizers.normalizer_S_le_normalizer_AA t.d hr.1
   have hrM : r ∈ t.d.M := t.hdM.symm ▸ hNA hrNA
@@ -353,7 +341,7 @@ theorem isSylowOf_S_centralizer_of_le_plane {c : Ctx812E G} (t : CaseTwoTransiti
     CFSG.ABGLocalTools.IsSylowOf 3 t.d.S (centralizer (B : Set G)) := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hBS : B ≤ t.d.S := (hB.trans (sup_le (A_le_AA t.d i) (A_le_AA t.d j))).trans t.d.AA_le_S
+  have hBS : B ≤ t.d.S := (hB.trans (sup_le (SylowThreeData.axis_le_AA t.d i) (SylowThreeData.axis_le_AA t.d j))).trans t.d.AA_le_S
   let K : Subgroup G :=
     Subgroup.normalizer (t.d.S : Set G) ⊓ Subgroup.centralizer (B : Set G)
   have hSleK : t.d.S ≤ K := by
@@ -407,7 +395,7 @@ theorem not_rankThreeGamma_le_of_escape {c : Ctx812E G} (t : CaseTwoTransitive c
     ¬ CFSG.Open.rankThreeGamma 2 3 t.d.AA ≤ t.d.M := by
   intro hΓ
   let B : Subgroup G := zpowers b
-  have hbAA : b ∈ t.d.AA := (sup_le (A_le_AA t.d i) (A_le_AA t.d j)) hb
+  have hbAA : b ∈ t.d.AA := (sup_le (SylowThreeData.axis_le_AA t.d i) (SylowThreeData.axis_le_AA t.d j)) hb
   have hB : B ≤ t.d.A i ⊔ t.d.A j := zpowers_le.mpr hb
   have hBA : B ≤ t.d.AA := zpowers_le.mpr hbAA
   have hB3 : Nat.card B = 3 := by
@@ -425,7 +413,7 @@ theorem not_rankThreeGamma_le_of_escape {c : Ctx812E G} (t : CaseTwoTransitive c
     exact hK
   have hSyl := isSylowOf_S_centralizer_of_le_plane t hNA hij hB hB3
   have hfac := SCFixedCentralizers.supportTwo_centralizer_factorization_of_sylow t.d t.hinj
-    (perm_factors_of_mem_M t) hrank hNA' hAxis' hK332 hij hB hB3 hBi hBj hK' hSyl
+    (CaseTwoTransitive.hpermM t) hrank hNA' hAxis' hK332 hij hB hB3 hBi hBj hK' hSyl
   have hle := SCFixedCentralizers.centralizer_le_of_factorization_of_gamma_two_le
     t.d hBA hfac hΓ
   change centralizer (zpowers b : Set G) ≤ t.d.M at hle
@@ -436,7 +424,7 @@ theorem isSylowOf_S_centralizer_singleton_of_mem_plane {c : Ctx812E G} (t : Case
     (hNA : normalizer (t.d.AA : Set G) ≤ c.S.M) {k l : Fin 3} (hkl : k ≠ l) {x : G}
     (hx : x ∈ t.d.A k ⊔ t.d.A l) (hx1 : x ≠ 1) :
     CFSG.ABGLocalTools.IsSylowOf 3 t.d.S (centralizer ({x} : Set G)) := by
-  have hxAA : x ∈ t.d.AA := (sup_le (A_le_AA t.d k) (A_le_AA t.d l)) hx
+  have hxAA : x ∈ t.d.AA := (sup_le (SylowThreeData.axis_le_AA t.d k) (SylowThreeData.axis_le_AA t.d l)) hx
   have hB3 : Nat.card (zpowers x) = 3 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (t.d.isElemAbelian_AA.2 x hxAA) hx1
@@ -463,7 +451,7 @@ theorem centralizer_factorization_of_mem_plane {c : Ctx812E G} (t : CaseTwoTrans
       exact (Subgroup.centralizer_le_normalizer (t.d.A m : Set G)).trans (t.hdM.symm ▸ hAxis m)
     rw [inf_eq_left.mpr hle]
     exact (sup_eq_left.mpr (Subgroup.map_subtype_le _)).symm
-  · have hxAA : x ∈ t.d.AA := (sup_le (A_le_AA t.d k) (A_le_AA t.d l)) hx
+  · have hxAA : x ∈ t.d.AA := (sup_le (SylowThreeData.axis_le_AA t.d k) (SylowThreeData.axis_le_AA t.d l)) hx
     have hB3 : Nat.card (zpowers x) = 3 := by
       rw [Nat.card_zpowers]
       exact orderOf_eq_prime (t.d.isElemAbelian_AA.2 x hxAA) hx1
@@ -474,7 +462,7 @@ theorem centralizer_factorization_of_mem_plane {c : Ctx812E G} (t : CaseTwoTrans
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
       exact isSylowOf_S_centralizer_singleton_of_mem_plane t hNA hkl hx hx1
     have hfac := SCFixedCentralizers.supportTwo_centralizer_factorization_of_sylow t.d t.hinj
-      (perm_factors_of_mem_M t) hrank (t.hdM.symm ▸ hNA)
+      (CaseTwoTransitive.hpermM t) hrank (t.hdM.symm ▸ hNA)
       (fun m => (Subgroup.centralizer_le_normalizer (t.d.A m : Set G)).trans
         (t.hdM.symm ▸ hAxis m)) hK332 hkl (zpowers_le.mpr hx) hB3
       (fun hh => hax ⟨k, hh⟩) (fun hh => hax ⟨l, hh⟩) hK' hSyl
@@ -500,7 +488,7 @@ theorem centralizer_factorization_of_plane {c : Ctx812E G} (t : CaseTwoTransitiv
       let C := centralizer ({b} : Set G)
       C = (C ⊓ t.d.M) ⊔ (CFSG.pPrimeCore 3 C).map C.subtype := by
   intro i j hij b hb hb1
-  have hbAA : b ∈ t.d.AA := (sup_le (A_le_AA t.d i) (A_le_AA t.d j)) hb
+  have hbAA : b ∈ t.d.AA := (sup_le (SylowThreeData.axis_le_AA t.d i) (SylowThreeData.axis_le_AA t.d j)) hb
   have hb3 : Nat.card (zpowers b) = 3 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (t.d.isElemAbelian_AA.2 b hbAA) hb1
@@ -546,10 +534,6 @@ theorem le_normalizer_of_mem_thetaComponentsAt {x : G} {B : Subgroup G}
   have hg := CFSG.LocalAnalysis.GLTheoremA.I113.le_normalizer_map_subtype hBC hsN
   rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hLC] at hg
 
-private theorem L_le_M (d : SylowThreeData G) : d.L ≤ d.M := by
-  rw [d.hL]
-  exact sup_le (sup_le (d.hLM 0) (d.hLM 1)) (d.hLM 2)
-
 private theorem not_nine_dvd_relIndex_L_M {c : Ctx812E G} (t : CaseTwoTransitive c) :
     ¬ 9 ∣ t.d.L.relIndex t.d.M := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -559,7 +543,7 @@ private theorem not_nine_dvd_relIndex_L_M {c : Ctx812E G} (t : CaseTwoTransitive
   have hPM : t.P ≤ t.d.M := t.hdM.symm ▸ t.hP.le
   have hab : t.d.L.relIndex t.d.M * t.d.S.relIndex t.d.L = t.P.relIndex t.d.M * 3 := by
     have hML := Subgroup.relIndex_mul_card t.d.L t.d.M
-    rw [inf_of_le_left (L_le_M t.d)] at hML
+    rw [inf_of_le_left (SylowThreeData.L_le_M t.d)] at hML
     have hLS := Subgroup.relIndex_mul_card t.d.S t.d.L
     rw [inf_of_le_left t.d.hS.le] at hLS
     have hMP := Subgroup.relIndex_mul_card t.P t.d.M
@@ -582,13 +566,13 @@ theorem pRank_le_one_of_isSec_M {c : Ctx812E G} (t : CaseTwoTransitive c)
     {T : Type} [Group T] [Finite T] [IsSimpleGroup T] (h3 : 3 ∣ Nat.card T)
     (hSec : CFSG.RankThree.PartTwo.Sec4.Ronan148V.IsSec T t.d.M) : CFSG.pRank 3 T ≤ 1 := by
   have hNormal : (t.d.L.subgroupOf t.d.M).Normal :=
-    SCThetaComponents.normal_L_of_permutes_factors t.d (perm_factors_of_mem_M t)
+    SCThetaComponents.normal_L_of_permutes_factors t.d (CaseTwoTransitive.hpermM t)
   have hSec' : CFSG.GH74.GLS.Stage2.Signalizer.Odd87.IsSection T ↥t.d.M := hSec
   rcases @CFSG.GH74.GLS.Stage2.Signalizer.Odd87.IsSection.dichotomy T ↥t.d.M _ _ _
     (t.d.L.subgroupOf t.d.M) hNormal hSec' with hL | hQ
   · exact SCThetaComponents.pRank_le_one_of_isSec_sylowThreeData t.d h3
       (CFSG.RankThree.PartTwo.Sec4.Ronan148V.IsSec.of_mulEquiv
-        (Subgroup.subgroupOfEquivOfLe (L_le_M t.d)) hL)
+        (Subgroup.subgroupOfEquivOfLe (SylowThreeData.L_le_M t.d)) hL)
   · have h9T : ¬ 9 ∣ Nat.card T := fun h => not_nine_dvd_relIndex_L_M t (h.trans hQ.card_dvd)
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
     refine CFSG.GroupTheory.pRank_le_of_not_dvd_pow_succ (G := T) (H := ⊤) (k := 1)
@@ -748,7 +732,7 @@ theorem sc_transitive_zero_alpha_false
   have hrank : CFSG.Open.pRank 3 t.d.S ≤ 3 :=
     (CFSG.SectionRank.pRank_mono Nat.prime_three.one_lt hSM).trans c.pRank_three_M.le
   have hbAA : b ∈ t.d.AA :=
-    sup_le (SCTransitive.A_le_AA t.d i) (SCTransitive.A_le_AA t.d j) hb
+    sup_le (SylowThreeData.axis_le_AA t.d i) (SylowThreeData.axis_le_AA t.d j) hb
   have hc : Nat.card (zpowers b) = 3 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (t.d.isElemAbelian_AA.2 b hbAA) hb1
@@ -884,7 +868,7 @@ theorem sc_transitive_escape_false
     exact inf_le_left.trans t.hP.le
   have hrank : CFSG.Open.pRank 3 t.d.S ≤ 3 :=
     (CFSG.SectionRank.pRank_mono Nat.prime_three.one_lt hSM).trans c.pRank_three_M.le
-  have hbAA : b ∈ t.d.AA := sup_le (SCTransitive.A_le_AA t.d i) (SCTransitive.A_le_AA t.d j) hb
+  have hbAA : b ∈ t.d.AA := sup_le (SylowThreeData.axis_le_AA t.d i) (SylowThreeData.axis_le_AA t.d j) hb
   have hc : Nat.card (zpowers b) = 3 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (t.d.isElemAbelian_AA.2 b hbAA) hb1

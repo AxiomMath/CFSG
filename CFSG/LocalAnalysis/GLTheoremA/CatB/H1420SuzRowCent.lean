@@ -51,7 +51,7 @@ theorem centRow_of_centShapeRk {s : TauCeti.SporadicName} {Q : Type} [Group Q] [
   have hx1 : x ≠ 1 := by
     rintro rfl
     exact hβ1 (map_one MulAut.conj)
-  rw [KDSpor.fixSubgroup_conj_eq] at hJ
+  rw [u42_fix_conj] at hJ
   rcases CentShapeRk.of_equiv Nat.prime_three hGood hRk φ.symm hC x hx1 hxp with
     hc | ⟨J', -, huniq, -, hR⟩
   · exact (KDSpor.false_of_glaPComponent_of_pConstrained Nat.prime_three hc hJ).elim

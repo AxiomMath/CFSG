@@ -105,12 +105,6 @@ namespace CFSG.ComponentClassification.J2Cover
 open Subgroup CFSG.Blueprint CFSG.ComponentClassification.CentralCover
 open CFSG.ComponentClassification.J2Cover.Models
 
-set_option compiler.extract_closed false in
-private theorem fRows_bits_two_sixteen :
-    (bitAt fRows 2 16 && !bitAt fRows 16 2) = false ∧
-    (!bitAt fRows 2 16 && bitAt fRows 16 2) = true :=
-  Certificates.certificate10026
-
 theorem j2_pair_displacement :
     ∃ x y : NativeSporadic.J2, orderOf x = 2 ∧ orderOf y = 2 ∧ x ≠ y ∧ x * y = y * x ∧
       ∀ (E : Type) [Group E] [Finite E], Assembly.IsQuasisimple E → ∀ t : E, orderOf t = 2 →
@@ -180,11 +174,11 @@ theorem j2_pair_displacement :
     simp only [a₀, b₀, ← map_mul, hcomm]
   have hval : fN a₀ b₀ + fN b₀ a₀ = 1 := by
     have hb1 : bitAt fRows 2 16 = false := by
-      have := fRows_bits_two_sixteen.2
+      have := Certificates.certificate10026.2
       revert this
       cases bitAt fRows 2 16 <;> simp
     have hb2 : bitAt fRows 16 2 = true := by
-      have := fRows_bits_two_sixteen.2
+      have := Certificates.certificate10026.2
       revert this
       cases bitAt fRows 16 2 <;> simp
     rw [fN_apply, fN_apply]

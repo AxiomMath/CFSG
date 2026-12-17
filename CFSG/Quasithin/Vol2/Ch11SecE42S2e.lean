@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecE42S2d
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.Quasithin.Vol2.Ch1ModO2
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -83,7 +84,7 @@ theorem mem_ker_modO2_iff {N B : Subgroup G} (hBN : B ≤ N) (b : ↥B) :
     b ∈ ((QuotientGroup.mk' (CFSG.pCore 2 ↥N)).comp (Subgroup.inclusion hBN)).ker ↔
       (b : G) ∈ pCoreOf 2 N := by
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-    QuotientGroup.eq_one_iff, ← SecD.pCoreOf_subgroupOf]
+    QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq]
   rfl
 
 theorem modO2Image_kJ_iso (T L V₁ : Subgroup G) {K N : Subgroup G} {p : ℕ} [Fact p.Prime]

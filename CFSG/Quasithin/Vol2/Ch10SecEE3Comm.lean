@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecEN3d
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -66,7 +68,7 @@ theorem mem_commV_of_fix {K' : Subgroup (MulAut W)} {θ' : ↥K' ≃* Perm (Fin 
     {β' : ↥(commV K') ≃* Multiplicative (evenWeight 5)} (hβ' : A5Equivariant θ' β')
     (htop : commV K ⊔ commV K' = ⊤) (htriv : ∀ φ ∈ K', ∀ u ∈ commV K, φ u = u) {u : W}
     (hu : ∀ φ ∈ oTwoUpper K', φ u = u) : u ∈ commV K := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup (A := commV K) (B := commV K')
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := commV K) (R := commV K')
     (fun a _ b _ => mul_comm a b) (htop ▸ Subgroup.mem_top u)
   have hbfix : ∀ φ ∈ oTwoUpper K', φ b = b := by
     intro φ hφ
@@ -111,20 +113,5 @@ theorem commute_of_adjust {x y c v w : G} (hx : x * x = 1) (hy : y * y = 1)
     _ = y * x * ((x * v * x) * w) := by rw [hcond]
     _ = y * (x * x) * v * x * w := by group
     _ = y * v * (x * w) := by rw [hx, mul_one]; group
-
-theorem mem_centralizer_sup_of {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.centralizer (A : Set G)) (hB : x ∈ Subgroup.centralizer (B : Set G)) :
-    x ∈ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : A ⊔ B ≤ Subgroup.centralizer ({x} : Set G) := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · rw [Subgroup.mem_centralizer_iff]
-      rintro _ rfl
-      exact (Subgroup.mem_centralizer_iff.mp hA a ha).symm
-    · rw [Subgroup.mem_centralizer_iff]
-      rintro _ rfl
-      exact (Subgroup.mem_centralizer_iff.mp hB b hb).symm
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  exact (Subgroup.mem_centralizer_iff.mp (key hh) x rfl).symm
 
 end CFSG.Quasithin.Vol2.Ch10.SecE

@@ -111,7 +111,7 @@ theorem SemisimpleAction.commutator_mem_fitting_of_smear (h : SemisimpleAction p
   have he' : e ∈ smear J A ⊔ sSup ({X | ∃ J' ∈ lcal G, X = smear J' A} \ {smear J A}) := by
     rw [(hD.isDirectPair hT).sup_eq]
     exact he
-  obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := (mem_sup_iff_of_commute (hD.commute_sSup_diff hT)).mp he'
+  obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (hD.commute_sSup_diff hT)).mp he'
   have hcomm : ⁅d, e₁ * e₂⁆ = ⁅d, e₁⁆ := by
     have h3 : ⁅d, e₂⁆ = 1 := by
       rw [commutatorElement_eq_one_iff_mul_comm]

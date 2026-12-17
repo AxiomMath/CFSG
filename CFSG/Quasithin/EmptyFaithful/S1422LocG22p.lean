@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1422LocBasic
 public import CFSG.Quasithin.EmptyFaithful.S1422LocAut
 public import CFSG.Quasithin.Background.A4Aut
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -104,7 +106,7 @@ theorem g22p_local (S : Setting1422 T M Y H) (hC : CaseG22P H (Y ⊔ T)) :
     have h := not_dvd_index_subgroupOf_of_sylow P (hP.le.trans S.T_le_Mc)
     rwa [hP] at h
   have hodd := odd_relIndex_of_le S.T_le_H S.H_le_centralizer hTK
-  have hcard := card_eq_card_mul_relIndex S.H_le_centralizer
+  have hcard := C5.card_eq_card_mul_relIndex S.H_le_centralizer
   rw [hH96] at hcard
   rw [hcard] at hMc
   have h1 : H.relIndex (Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) = 1 := by

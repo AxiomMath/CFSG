@@ -6,6 +6,7 @@ public import CFSG.Monster.Existence.Compat.Triangles
 public import CFSG.YGroups.Y443.Native.AlignConj
 public import CFSG.Monster.Tri.CoverFactsGBase
 public import CFSG.Monster.B.GSide.NativeCompletion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,26 +17,12 @@ namespace CFSG.Monster.Tri.TriStab
 
 open CFSG.Monster.Tri.CoverG
 
-theorem map_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (d : G) :
-    (Subgroup.centralizer {d}).map e.toMonoidHom = Subgroup.centralizer {e d} := by
-  ext w
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg e h
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-  · intro h
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h
-
 theorem triMax_map_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H) {x y z : G}
     (h : TriMax x y z) : TriMax (e x) (e y) (e z) := by
   intro F hPF hFE
   have hinj : Function.Injective e.toMonoidHom := e.injective
   have hc : ∀ d : G, Subgroup.centralizer {e d} = (Subgroup.centralizer {d}).map e.toMonoidHom :=
-    fun d => (map_centralizer_mulEquiv e d).symm
+    fun d => (map_centralizer_singleton_eq e d).symm
   have hF : F = (F.comap e.toMonoidHom).map e.toMonoidHom :=
     (Subgroup.map_comap_eq_self_of_surjective e.surjective F).symm
   have hE : Subgroup.centralizer {e x} ⊓ Subgroup.centralizer {e y} =

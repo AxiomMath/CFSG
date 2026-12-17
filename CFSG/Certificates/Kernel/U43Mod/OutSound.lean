@@ -4,6 +4,9 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43F3Base
 public import Certificates.Data.Kernel.U43Mod.OutDefs
 public import CFSG.Certificates.Kernel.U43Mod.InvSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -54,14 +57,14 @@ theorem treeP_induction_of_depth {root : Gp} {step : Gp → ℕ → Gp} {par lab
 
 theorem k4Rec_zero {R : ℕ → ℕ} {Gk : ℕ → ℕ → ℕ} (h : k4Rec R Gk 0 = true) : f4 (R 0) = 84 := by
   unfold k4Rec at h
-  rw [strictB_eq] at h
-  exact beq_iff.1 h
+  rw [KC.C690.gcSB] at h
+  exact beq_eq_true.1 h
 
 theorem k4Rec_succ {R : ℕ → ℕ} {Gk : ℕ → ℕ → ℕ} {k : ℕ} (hk : k ≠ 0) (h : k4Rec R Gk k = true) :
     f4 (R k) = Gk (klab (R k)) (f4 (R (kpar (R k)))) := by
   unfold k4Rec at h
-  simp only [strictB_eq, beq_false hk] at h
-  exact beq_iff.1 h
+  simp only [KC.C690.gcSB, nbeqF hk] at h
+  exact beq_eq_true.1 h
 
 theorem key_tree4 {R : ℕ → ℕ} {n nl : ℕ} {Gk Gr : ℕ → ℕ → ℕ} {gs : List Gp} {par lab : Array ℕ}
     (hG : ∀ l < nl, ∀ q (hq : q < 820), Gk l q = ((sFP gs l)⁻¹ ⟨q, hq⟩ : ℕ) ∧
@@ -104,7 +107,7 @@ theorem key_tree4 {R : ℕ → ℕ} {n nl : ℕ} {Gk Gr : ℕ → ℕ → ℕ} {
     | zero => omega
     | succ f =>
       have hd : kdep (R k) ≠ 0 := by omega
-      rw [eW_succ, eWi_succ, beq_false hd]
+      rw [eW_succ, eWi_succ, nbeqF hd]
       dsimp only
       have hq' : (sFP gs (klab (R k)) ⟨q, hq⟩ : ℕ) < 820 := Fin.is_lt _
       obtain ⟨w1, -⟩ := hw f (by omega) _ hq'
@@ -143,7 +146,7 @@ theorem key_clos4 {R : ℕ → ℕ} {n nl : ℕ} {Gk : ℕ → ℕ → ℕ} {e s
   have h2 : Nat.mod (k * nl + l) nl = l := by
     change (k * nl + l) % nl = l
     rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hl]
-  rw [h1, h2, Array.getElem!_toList, bAnd_iff, blt_iff, bAnd_iff, beq_iff] at h
+  rw [h1, h2, Array.getElem!_toList, bAnd_iff, blt_eq_true, bAnd_iff, beq_eq_true] at h
   obtain ⟨hx, hks, h4⟩ := h
   refine ⟨hx, ?_⟩
   obtain ⟨e0, e1, e2⟩ := keys3_spec hks
@@ -174,7 +177,7 @@ theorem orbOK_spec {f : ℕ → ℕ} {q : ℕ} :
   | 0, _, _ => fun e he => absurd he (Nat.not_lt_zero _)
   | n + 1, p, h => by
     have h' : strictB (f p) (fun p' => bAnd(bNot (Nat.beq p' q), orbOK f q n p')) = true := h
-    rw [strictB_eq, bAnd_iff] at h'
+    rw [KC.C690.gcSB, bAnd_iff] at h'
     obtain ⟨h1, h2⟩ := h'
     have h1' := bNot_true h1
     intro e he
@@ -182,7 +185,7 @@ theorem orbOK_spec {f : ℕ → ℕ} {q : ℕ} :
     | zero =>
       intro hfq
       rw [Function.iterate_one] at hfq
-      rw [beq_iff.2 hfq] at h1'
+      rw [beq_eq_true.2 hfq] at h1'
       exact Bool.noConfusion h1'
     | succ e =>
       rw [Function.iterate_succ_apply]

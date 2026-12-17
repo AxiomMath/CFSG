@@ -32,7 +32,6 @@ theorem sX7 : Co3M.sift (KT.L 4) = true := by quickRfl
 
 theorem kId : idK 276 9 (mask 9) = true := by quickRfl
 theorem cId : canonK 276 9 (mask 9) (276 * 9) idk = true := by quickRfl
-theorem cZ : canonK 276 9 (mask 9) (276 * 9) Co3Z = true := by quickRfl
 
 theorem eSq : Nat.beq (pk (KT.L 0) (KT.L 0)) idk = true := by quickRfl
 theorem eNe : bIf(Nat.beq (KT.L 0) idk, false, true) = true := by quickRfl

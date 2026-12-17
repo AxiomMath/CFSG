@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommNextTwoCoresNormal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -226,7 +230,7 @@ theorem comm_P₀_mem_F (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], �
     x * y * x⁻¹ * y⁻¹ ∈ 𝐅 :=
   comm_mem_of_sq_mem (sq_P₀_mem_F h i hne hbot hx) (sq_P₀_mem_F h i hne hbot hy)
     (sq_P₀_mem_F h i hne hbot (mul_mem hx hy))
-    (mem_normalizer_of_conj_le fun _ hf => conj_P₀_mem_F h i hne hbot hy hf)
+    (mem_normalizer_of_forall fun _ hf => conj_P₀_mem_F h i hne hbot hy hf)
 
 theorem conj_torus_mem_P₀ (h : FCHyp L K n φ t) (i : Axis) {j : G} (hj : j ∈ 𝐉) {x : G}
     (hx : x ∈ 𝐏₀[i]) : j * x * j⁻¹ ∈ 𝐏₀[i] :=
@@ -274,7 +278,7 @@ theorem exists_P₀_sq_kappa_eq (h : FCHyp L K n φ t) (i : Axis)
   have hxu := congrArg Subtype.val hq
   rw [he] at hxu
   have hPE : 𝐏₀[i] ≤ normalizer (𝐄[i] : Set G) := fun _ hp =>
-    mem_normalizer_of_conj_le fun _ he' =>
+    mem_normalizer_of_forall fun _ he' =>
       conj_mem_E_of_normalizer_D h i (P₁_le i (mem_inf.mp hp).1) he'
   have hx : (x : G) ∈ ((𝐄[i] ⊔ 𝐏₀[i] : Subgroup G) : Set G) := by
     rw [E_sup_P₀ h i hne hbot]
@@ -434,7 +438,7 @@ theorem dSub_sup_t (h : FCHyp L K n φ t) (i : Axis)
     (hj₀c : ∀ u : K, j₀⁻¹ * coordG φ i u * j₀ = coordG φ i (χ * u)) :
     dSub h i hne hbot hj₀ ⊔ zpowers t = 𝐏₀[i] := by
   have htN : zpowers t ≤ normalizer (dSub h i hne hbot hj₀ : Set G) := zpowers_le.mpr
-    (mem_normalizer_of_conj_le fun _ hx =>
+    (mem_normalizer_of_forall fun _ hx =>
       conj_P₀_mem_dSub h i hne hbot hj₀ (t_mem_P₀ h i hne hbot) hx)
   have hinf : dSub h i hne hbot hj₀ ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff]
@@ -442,14 +446,14 @@ theorem dSub_sup_t (h : FCHyp L K n φ t) (i : Axis)
     obtain ⟨hxD, hxt⟩ := mem_inf.mp hx
     obtain ⟨k, hk⟩ := hxt
     have hk' : t ^ k = x := hk
-    rcases zpow_eq_one_or_eq h.setup.t_mul_t k with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq h.setup.t_mul_t k with h1 | h1
     · rw [← hk', h1]
       exact one_mem _
     · rw [← hk', h1] at hxD
       exact absurd hxD (t_not_mem_dSub h i hne hbot hj₀)
   refine eq_of_le_of_card_ge (sup_le (dSub_le_P₀ h i hne hbot hj₀)
     (zpowers_le.mpr (t_mem_P₀ h i hne hbot))) ?_
-  have h1 := card_sup_mul_card_inf _ _ htN
+  have h1 := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer _ _ htN
   rw [hinf, card_bot, mul_one, card_dSub h i hne hbot hj₀ hχ hj₀c, Nat.card_zpowers,
     h.setup.order_t] at h1
   rw [card_P₀ h i hne hbot, h1]
@@ -472,7 +476,7 @@ theorem M_eq_dSub (h : FCHyp L K n φ t) (i : Axis)
       rw [dSub_sup_t h i hne hbot hj₀ hχ hj₀c]
       exact hp
     have htD : t ∈ normalizer (dSub h i hne hbot hj₀ : Set G) :=
-      mem_normalizer_of_conj_le fun _ hx =>
+      mem_normalizer_of_forall fun _ hx =>
         conj_P₀_mem_dSub h i hne hbot hj₀ (t_mem_P₀ h i hne hbot) hx
     have hjD : ∀ x ∈ dSub h i hne hbot hj₀, j⁻¹ * x * j ∈ dSub h i hne hbot hj₀ :=
       fun x hx => by simpa using conj_torus_mem_dSub h i hne hbot hj₀ (inv_mem hj) hx
@@ -525,7 +529,7 @@ theorem J_le_normalizer_M (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], �
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : 𝐉 ≤ normalizer (𝐌₀[i] : Set G) := by
   obtain ⟨j₀, hj₀, -, -, -, heq⟩ := exists_M_eq_dSub h i hne hbot
   rw [heq]
-  exact fun j hj => mem_normalizer_of_conj_le fun _ hx =>
+  exact fun j hj => mem_normalizer_of_forall fun _ hx =>
     conj_torus_mem_dSub h i hne hbot hj₀ hj hx
 
 theorem t_mem_normalizer_M (h : FCHyp L K n φ t) (i : Axis)
@@ -533,7 +537,7 @@ theorem t_mem_normalizer_M (h : FCHyp L K n φ t) (i : Axis)
     t ∈ normalizer (𝐌₀[i] : Set G) := by
   obtain ⟨j₀, hj₀, -, -, -, heq⟩ := exists_M_eq_dSub h i hne hbot
   rw [heq]
-  exact mem_normalizer_of_conj_le fun _ hx =>
+  exact mem_normalizer_of_forall fun _ hx =>
     conj_P₀_mem_dSub h i hne hbot hj₀ (t_mem_P₀ h i hne hbot) hx
 
 theorem M_inf_C (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)

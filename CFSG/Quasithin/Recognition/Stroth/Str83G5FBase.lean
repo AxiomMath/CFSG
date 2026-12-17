@@ -165,7 +165,7 @@ theorem CFSG.Quasithin.Stroth.G5.exists_szEmb {G : Type}
           simpa only [QuotientGroup.mk'_apply] using hyx
         rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, hyx', mul_inv_cancel]
       have hxQ1 : ((x * y⁻¹ : ↥(L1 ⊔ S)) : G) ∈ Q1 L1 L2 S := by
-        have h := (CFSG.Quasithin.F1.mem_pCore_iff_coe (x * y⁻¹)).mp hx_y
+        have h := (A38c8.mem_pCore_iff_coe' (x * y⁻¹)).mp hx_y
         rwa [hpCore] at h
       have hxS : (x : G) ∈ S := by
         have h1 : ((x * y⁻¹ : ↥(L1 ⊔ S)) : G) ∈ S := hQ1S hxQ1
@@ -183,7 +183,7 @@ theorem CFSG.Quasithin.Stroth.G5.exists_szEmb {G : Type}
             map_pow, hsqZ]
         exact e.injective (by rw [map_one]; exact h2)
       have hx2Q1 : (x : G) ^ 2 ∈ Q1 L1 L2 S := by
-        have h := (CFSG.Quasithin.F1.mem_pCore_iff_coe (x ^ 2)).mp hx2ker
+        have h := (A38c8.mem_pCore_iff_coe' (x ^ 2)).mp hx2ker
         rw [hpCore] at h
         simpa using h
       exact ⟨by rw [← hxt]; exact hxS, by rw [← hxt]; exact hx2Q1⟩
@@ -194,7 +194,7 @@ theorem CFSG.Quasithin.Stroth.G5.exists_szEmb {G : Type}
         simpa [pow_two] using S.mul_mem htS htS
       have ht2LS : t ^ 2 ∈ L1 ⊔ S := Subgroup.mem_sup_right ht2S
       have hmem : (⟨t ^ 2, ht2LS⟩ : ↥(L1 ⊔ S)) ∈ pCore 2 ↥(L1 ⊔ S) := by
-        refine (CFSG.Quasithin.F1.mem_pCore_iff_coe _).mpr ?_
+        refine (A38c8.mem_pCore_iff_coe' _).mpr ?_
         rw [hpCore]
         simpa using ht2
       have hsq1 : ψ (⟨t, htLS⟩ ^ 2) = 1 := by
@@ -225,7 +225,7 @@ theorem CFSG.Quasithin.Stroth.G5.exists_szEmb {G : Type}
     have hψs : ψ ⟨s, hsLS⟩ ∈ suzukiU a K := hψ_mem_U _ hs
     have hsq : ψ (⟨s, hsLS⟩ ^ 2) ∈ suzukiZ0 a K := by
       rw [map_pow]
-      exact sq_mem_suzukiZ0 hK hψs
+      exact CFSG.RankThree.S4Free.Suzuki.sq_mem_suzukiZ0 hK hψs
     exact Subgroup.mem_map_of_mem (L1 ⊔ S).subtype
       (show ⟨s, hsLS⟩ ^ 2 ∈ (suzukiZ0 a K).comap ψ from hsq)
   have hnotX0_sq_not_Q1 : ∀ s ∈ S, s ∉ X₀ → s ^ 2 ∉ Q1 L1 L2 S := by
@@ -320,11 +320,11 @@ theorem CFSG.Quasithin.Stroth.G5.exists_szEmb {G : Type}
           e.injective (by rw [map_one]; exact h2)
         have hmem : (⟨s, hsLS⟩ : ↥(L1 ⊔ S)) ∈ pCore 2 ↥(L1 ⊔ S) :=
           (QuotientGroup.eq_one_iff _).mp h3
-        have h := (CFSG.Quasithin.F1.mem_pCore_iff_coe (⟨s, hsLS⟩ : ↥(L1 ⊔ S))).mp hmem
+        have h := (A38c8.mem_pCore_iff_coe' (⟨s, hsLS⟩ : ↥(L1 ⊔ S))).mp hmem
         rwa [hpCore] at h
       · intro hq
         have hmem : (⟨s, hsLS⟩ : ↥(L1 ⊔ S)) ∈ pCore 2 ↥(L1 ⊔ S) := by
-          refine (CFSG.Quasithin.F1.mem_pCore_iff_coe _).mpr ?_
+          refine (A38c8.mem_pCore_iff_coe' _).mpr ?_
           rw [hpCore]
           exact hq
         have h1 : QuotientGroup.mk' (pCore 2 ↥(L1 ⊔ S)) ⟨s, hsLS⟩ = 1 :=

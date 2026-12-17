@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cY
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TSubC
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cQ8
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -46,7 +48,7 @@ theorem Gen3.exists_subData (hU : Nat.card (conjClosure V B) = 8)
   have ht1 : t ≠ 1 := fun h => htA (h ▸ (pCoreOf 2 A).one_mem)
   have hWcases : ∀ w ∈ Subgroup.zpowers t, w = 1 ∨ w = t := fun w hw => by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    exact zpow_eq_one_or_self (by rw [pow_two]; exact htt) k
+    exact zpow_sq_eq (by rw [pow_two]; exact htt) k
   have hWQ : Subgroup.zpowers t ⊓ pCoreOf 2 A = ⊥ := by
     rw [eq_bot_iff]
     rintro w ⟨hw, hwQ⟩

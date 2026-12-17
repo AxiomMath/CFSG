@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Bits
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeModel
+import Certificates.Kernel.OmegaEight.ModelCert
 
 public section
 
@@ -96,9 +97,6 @@ theorem memU_iff {ε : Eps} {g : Array ℕ} {G : Equiv.Perm (Fin (deg ε))} (hG 
   cases ε <;> exact this
 
 
-theorem psiT_eq (ε : Eps) {y : ℕ} (hy : y < 64) : psiT ε y = psiArr ε y := by
-  cases ε <;> simp [psiT, psiTab, psiTabPlus, psiTabMinus, Array.getD, hy]
-
 theorem basic_parts (ε : Eps) :
     (∀ y < 64, isInvA (deg ε) (psiArr ε y) (invCand (deg ε) (psiArr ε y)) = true ∧
       memL ε (psiArr ε y) = true ∧ memP ε (psiArr ε y) = true ∧ memU ε (psiArr ε y) = true) ∧
@@ -119,19 +117,19 @@ theorem basic_parts (ε : Eps) :
   have hb : ∀ A y, bmulVec 6 6 A y < 64 := bmulVec_lt
   refine ⟨fun y hy => ?_, fun y hy y' hy' => ?_, fun i hi => ?_, fun k hk => ?_, fun y hy hk => ?_⟩
   · have := h1 y hy
-    rw [psiT_eq ε hy] at this
+    rw [CertificateChecks.KernelO8.psiT_eq ε hy] at this
     exact ⟨this.1.1.1, this.1.1.2, this.1.2, this.2⟩
   · have := h2 y hy y' hy'
-    rw [psiT_eq ε hy, psiT_eq ε hy', psiT_eq ε (Nat.xor_lt_two_pow (n := 6) hy hy')] at this
+    rw [CertificateChecks.KernelO8.psiT_eq ε hy, CertificateChecks.KernelO8.psiT_eq ε hy', CertificateChecks.KernelO8.psiT_eq ε (Nat.xor_lt_two_pow (n := 6) hy hy')] at this
     exact this
   · obtain ⟨⟨hi1, hi2⟩, hi3⟩ := h3 i hi
     refine ⟨hi1, hi2, fun y hy => ?_⟩
     have := hi3 y hy
-    rwa [psiT_eq ε hy, psiT_eq ε (hb _ _)] at this
+    rwa [CertificateChecks.KernelO8.psiT_eq ε hy, CertificateChecks.KernelO8.psiT_eq ε (hb _ _)] at this
   · obtain ⟨⟨hk1, hk2⟩, hk3⟩ := h4 k hk
     refine ⟨hk1, hk2, fun y hy => ?_⟩
     have := hk3 y hy
-    rwa [psiT_eq ε hy, psiT_eq ε (hb _ _)] at this
+    rwa [CertificateChecks.KernelO8.psiT_eq ε hy, CertificateChecks.KernelO8.psiT_eq ε (hb _ _)] at this
   · rcases h5 y hy with (h | h) | h
     · have h' : (allLt 6 fun k => bmulVec 6 6 (urRows ε k) y == y) = true :=
         allLt_iff.2 fun k hk' => by simp [hk k hk']

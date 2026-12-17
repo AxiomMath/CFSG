@@ -21,9 +21,6 @@ theorem formJ_transpose_two [CharP K 2] : (formJ r K)ᵀ = formJ r K := by
   rcases i with i | i <;> rcases j with j | j <;>
     simp [formJ, Matrix.fromBlocks, Matrix.one_apply, CharTwo.neg_eq, eq_comm]
 
-theorem formJ_alt (y : Fin r ⊕ Fin r → K) : y ⬝ᵥ (formJ r K *ᵥ y) = 0 :=
-  CFSG.RankThree.Classical.SteinbergBY.spForm_self y
-
 theorem formJ_nondeg (w : Fin r ⊕ Fin r → K) (h : formJ r K *ᵥ w = 0) : w = 0 := by
   rw [CFSG.RankThree.Classical.SteinbergBY.formJ_mulVec] at h
   funext i

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -37,17 +38,6 @@ theorem card_center_le_of_not_isMulCommutative {T : Type*} [Group T] [Finite T] 
         Nat.mul_lt_mul_of_le_of_lt hp2 hgt (Nat.pow_pos hp.pos)
   omega
 
-theorem exists_isElemAbelian_card_sq_of_not_isCyclic {X : Type*} [Group X] [Finite X] {p : ℕ}
-    [Fact p.Prime] (hp2 : p ≠ 2) {A : Subgroup X} (hA : IsPGroup p A) (hncyc : ¬ IsCyclic A) :
-    ∃ D ≤ A, IsElemAbelian p D ∧ Nat.card D = p ^ 2 := by
-  have : Fact (IsPGroup p A) := ⟨hA⟩
-  obtain ⟨S, -, hScard, hSel⟩ := CFSG.lemma_4_5_a hp2 hncyc
-  have := hSel
-  refine ⟨S.map A.subtype, Subgroup.map_subtype_le S, ?_, ?_⟩
-  · have : CFSG.IsElementaryAbelian p (S.map A.subtype) := CFSG.IsElementaryAbelian.map_subtype
-    exact isElemAbelian_of_isElementaryAbelian
-  · rw [Subgroup.card_map_of_injective A.subtype_injective, hScard]
-
 theorem exists_pow_eq_one_not_central {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {T : Subgroup X} (hT : IsPGroup p T)
     (hnc : ∃ x ∈ T, ∃ y ∈ T, x * y ≠ y * x) (hcard : Nat.card T ≤ p ^ 3) :
@@ -57,7 +47,7 @@ theorem exists_pow_eq_one_not_central {X : Type*} [Group X] [Finite X] {p : ℕ}
     obtain ⟨x, hx, y, hy, hxy⟩ := hnc
     exact hxy (congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : T) ⟨y, hy⟩))
   have hncyc : ¬ IsCyclic T := fun hcyc => hncT inferInstance
-  obtain ⟨D, hDT, hD, hDcard⟩ := exists_isElemAbelian_card_sq_of_not_isCyclic hp2 hT hncyc
+  obtain ⟨D, hDT, hD, hDcard⟩ := CFSG.Quasithin.A1c.exists_isElemAbelian_card_sq hp2 hT hncyc
   by_contra hcon
   push Not at hcon
   have hDc : D.subgroupOf T ≤ Subgroup.center T := by

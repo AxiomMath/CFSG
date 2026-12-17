@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Restrict
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -41,9 +42,9 @@ theorem normalizer_eq_top_of_generated (h : Counterexample p A θ) {M U : Subgro
               (hfix b (hBA hb) hb1).trans
                 (le_iSup_of_le b (le_iSup_of_le hb (le_iSup_of_le hb1 le_rfl)))
     rw [← hU']
-    refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le _ _ fun b => ?_
-    refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le _ _ fun hb => ?_
-    refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le _ _ fun hb1 => ?_
+    refine normalizes_iSup _ _ fun b => ?_
+    refine normalizes_iSup _ _ fun hb => ?_
+    refine normalizes_iSup _ _ fun hb1 => ?_
     have hle : thetaOf θ B ≤ θ b := thetaOf_le_apply hb hb1
     have hθb : θ b ≤ sSup (Msig p A θ) := h.apply_le_sSup_msig (hBA hb) hb1
     exact (le_inf (hle.trans Subgroup.le_normalizer) (hle.trans (hθb.trans hWM))).trans

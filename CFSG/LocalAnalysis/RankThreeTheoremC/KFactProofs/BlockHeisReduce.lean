@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscapeBlocksAux
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrSmall
 import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatch
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrStableAlternating
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinModelAut
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -109,11 +113,6 @@ theorem oddRankLeThree_of_pRank {Y : Type} [Group Y] [Finite Y] (H : Subgroup Y)
 section K6
 
 variable {Y : Type} [Group Y]
-
-theorem heis_odd_card_center_of_eq_bot {L : Type} [Group L] (h : Subgroup.center L = ⊥) :
-    Odd (Nat.card (Subgroup.center L)) := by
-  rw [h]
-  simp
 
 theorem heis_dispatch
     (hAlt : HeisCoreAlt) (hSmall : HeisCoreSmall) (hA : HeisCoreOn IdxA)
@@ -225,19 +224,6 @@ section K7
 
 variable {Y : Type} [Group Y]
 
-theorem heis_centralizer_conj_mem {L : Subgroup Y} {n c : Y}
-    (hn : n ∈ Subgroup.normalizer (L : Set Y)) (hc : c ∈ Subgroup.centralizer (L : Set Y)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (L : Set Y) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hx' : n⁻¹ * x * n ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hn) x).1 hx
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.1 hc _ hx'
-  calc x * (n * c * n⁻¹) = n * ((n⁻¹ * x * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * x * n)) * n⁻¹ := by rw [h1]
-    _ = n * c * n⁻¹ * x := by group
-
 theorem heis_inner_exists {L R : Subgroup Y} [Group.IsPerfect ↥L]
     (hRN : R ≤ Subgroup.normalizer (L : Set Y)) (r : R)
     (h : (CFSG.RankThree.mulAutQuotientHom (Subgroup.center ↥L)).comp (conjOnL L R hRN) r ∈
@@ -270,7 +256,7 @@ theorem heis_inner_exists {L R : Subgroup Y} [Group.IsPerfect ↥L]
     calc y * ((v : Y)⁻¹ * (r : Y)) = (v : Y)⁻¹ * ((v : Y) * y * (v : Y)⁻¹ * (r : Y)) := by group
       _ = (v : Y)⁻¹ * ((r : Y) * y) := by rw [h6]
       _ = (v : Y)⁻¹ * (r : Y) * y := by group
-  have h5 := heis_centralizer_conj_mem hvN h4
+  have h5 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hvN h4
   simpa [mul_assoc] using h5
 
 theorem heis_five_cube_dvd_of_inner {L R P : Subgroup Y} [Finite Y] [Group.IsPerfect ↥L]
@@ -339,7 +325,7 @@ theorem heis_five_cube_dvd_of_inner {L R P : Subgroup Y} [Finite Y] [Group.IsPer
       group
     rw [h3]
     exact (Subgroup.centralizer (L : Set Y)).mul_mem
-      (heis_centralizer_conj_mem hra (hfC b)) (hfC a))
+      (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hra (hfC b)) (hfC a))
   have hφ : ∀ k, φ k = f k := fun k => rfl
   have hφinj : Function.Injective φ := by
     rw [injective_iff_map_eq_one]
@@ -368,26 +354,14 @@ theorem heis_five_cube_dvd_of_inner {L R P : Subgroup Y} [Finite Y] [Group.IsPer
     exact pow_dvd_pow 5 h3i
   exact hdvdW.trans (Subgroup.card_dvd_of_le hWP)
 
-theorem heis_primePower_card_four {q : TauCeti.PrimePower} (h : q.card = 4) :
-    q.p = 2 ∧ q.exponent = 2 := by
-  have h4 : q.p ^ q.exponent = 4 := by rw [← TauCeti.PrimePower.card_def]; exact h
-  have hd : q.p ∣ 2 ^ 2 := by
-    rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← h4]
-    exact dvd_pow_self _ (Nat.pos_iff_ne_zero.1 q.exponent_pos)
-  have hp2 : q.p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow hd)
-  refine ⟨hp2, ?_⟩
-  rw [hp2] at h4
-  exact Nat.pow_right_injective (le_refl 2) (by simpa using h4)
-
 theorem heis_card_outer_psu_five_four {X : Type} [Group X] (q : TauCeti.PrimePower)
     (hq4 : q.card = 4) (hv : (TauCeti.LieTypeIndex.twistedA 4 q).Valid)
     (e : X ≃* (TauCeti.CFSGIndex.lie ⟨.twistedA 4 q, hv⟩).Group) :
     Nat.card (Outer X) = 20 := by
-  obtain ⟨hp2, hf2⟩ := heis_primePower_card_four hq4
+  obtain ⟨hp2, hf2⟩ := primePower_card_four hq4
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 4 q hv e
   rw [hp2, hf2] at h
-  obtain ⟨K, _, hU3, hq, hn3, ⟨e'⟩⟩ := CFSG.AGLEmbedding.ParabAutIrr.exists_equiv_primeFormP_gen h
+  obtain ⟨K, _, hU3, hq, hn3, ⟨e'⟩⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_mulEquiv_primeFormP h
   obtain ⟨⟨eP⟩, -, -, hOutT, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.unitary_full_diagonal_outer_order
       hU3 hn3 hq

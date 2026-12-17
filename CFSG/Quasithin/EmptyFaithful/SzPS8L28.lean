@@ -3,6 +3,8 @@ module
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.CharP.Reduced
 
 public section
 
@@ -32,51 +34,12 @@ variable {K : Type*} [Field K]
 @[simp] theorem dg_10 (a : K) (ha : a ≠ 0) : (dg a ha : SL(2, K)) 1 0 = 0 := rfl
 @[simp] theorem dg_11 (a : K) (ha : a ≠ 0) : (dg a ha : SL(2, K)) 1 1 = a⁻¹ := rfl
 
-theorem sl2_ext {A B : SL(2, K)} (h00 : A 0 0 = B 0 0) (h01 : A 0 1 = B 0 1)
-    (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) : A = B := by
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  fin_cases i <;> fin_cases j <;> assumption
-
 theorem up_mul (x y : K) : up x * up y = up (x + y) := by
-  apply sl2_ext <;>
+  apply ext_entries <;>
     simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
 
 theorem up_zero : up (0 : K) = 1 := by
-  apply sl2_ext <;> simp
-
-theorem sl2_det (A : SL(2, K)) : A 0 0 * A 1 1 - A 0 1 * A 1 0 = 1 := by
-  have := A.2
-  rw [Matrix.det_fin_two] at this
-  exact this
-
-theorem sl2_inv_00 (A : SL(2, K)) : (A⁻¹ : SL(2, K)) 0 0 = A 1 1 := by
-  simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-
-theorem sl2_inv_01 (A : SL(2, K)) : (A⁻¹ : SL(2, K)) 0 1 = - A 0 1 := by
-  simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-
-theorem sl2_inv_10 (A : SL(2, K)) : (A⁻¹ : SL(2, K)) 1 0 = - A 1 0 := by
-  simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-
-theorem sl2_inv_11 (A : SL(2, K)) : (A⁻¹ : SL(2, K)) 1 1 = A 0 0 := by
-  simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-
-theorem sl2_mul_00 (A B : SL(2, K)) :
-    (A * B : SL(2, K)) 0 0 = A 0 0 * B 0 0 + A 0 1 * B 1 0 := by
-  simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem sl2_mul_01 (A B : SL(2, K)) :
-    (A * B : SL(2, K)) 0 1 = A 0 0 * B 0 1 + A 0 1 * B 1 1 := by
-  simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem sl2_mul_10 (A B : SL(2, K)) :
-    (A * B : SL(2, K)) 1 0 = A 1 0 * B 0 0 + A 1 1 * B 1 0 := by
-  simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem sl2_mul_11 (A B : SL(2, K)) :
-    (A * B : SL(2, K)) 1 1 = A 1 0 * B 0 1 + A 1 1 * B 1 1 := by
-  simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
+  apply ext_entries <;> simp
 
 theorem up_injective : Function.Injective (up : K → SL(2, K)) := by
   intro x y h
@@ -99,33 +62,28 @@ theorem mem_U_iff {g : SL(2, K)} : g ∈ U K ↔ g 0 0 = 1 ∧ g 1 0 = 0 ∧ g 1
     simp [upHom]
   · rintro ⟨h0, h1, h2⟩
     refine ⟨Multiplicative.ofAdd (g 0 1), ?_⟩
-    apply sl2_ext <;> simp [upHom, h0, h1, h2]
+    apply ext_entries <;> simp [upHom, h0, h1, h2]
 
 theorem up_mem_U (x : K) : up x ∈ U K := mem_U_iff.mpr ⟨rfl, rfl, rfl⟩
 
 theorem eq_up_of_mem_U {g : SL(2, K)} (hg : g ∈ U K) : g = up (g 0 1) := by
   obtain ⟨h0, h1, h2⟩ := mem_U_iff.mp hg
-  apply sl2_ext <;> simp [h0, h1, h2]
-
-theorem sl2_diag_mul {b : SL(2, K)} (hb : b 1 0 = 0) : b 0 0 * b 1 1 = 1 := by
-  have := sl2_det b
-  rw [hb] at this
-  simpa using this
+  apply ext_entries <;> simp [h0, h1, h2]
 
 set_option linter.unusedSimpArgs false in
 theorem conj_up {b : SL(2, K)} (hb : b 1 0 = 0) (y : K) :
     b * up y * b⁻¹ = up (b 0 0 ^ 2 * y) := by
-  have hd := sl2_diag_mul hb
-  apply sl2_ext
-  · simp [sl2_mul_00, sl2_mul_01, sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_01, sl2_inv_10,
+  have hd := diag_mul_diag hb
+  apply ext_entries
+  · simp [apply_zero_zero_mul, sl2_mul_01, sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_01, inv_lower_left,
       sl2_inv_11, hb]
     linear_combination hd
-  · simp [sl2_mul_00, sl2_mul_01, sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_01, sl2_inv_10,
+  · simp [apply_zero_zero_mul, sl2_mul_01, sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_01, inv_lower_left,
       sl2_inv_11, hb]
     ring
-  · simp [sl2_mul_00, sl2_mul_01, sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_01, sl2_inv_10,
+  · simp [apply_zero_zero_mul, sl2_mul_01, sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_01, inv_lower_left,
       sl2_inv_11, hb]
-  · simp [sl2_mul_00, sl2_mul_01, sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_01, sl2_inv_10,
+  · simp [apply_zero_zero_mul, sl2_mul_01, sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_01, inv_lower_left,
       sl2_inv_11, hb]
     linear_combination hd
 
@@ -133,13 +91,13 @@ theorem entry10_of_mem_normalizer {b : SL(2, K)}
     (hb : b ∈ Subgroup.normalizer ((U K : Subgroup SL(2, K)) : Set SL(2, K))) : b 1 0 = 0 := by
   have h := (Subgroup.mem_normalizer_iff.mp hb (up 1)).mp (up_mem_U 1)
   obtain ⟨-, h10, -⟩ := mem_U_iff.mp h
-  simp [sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_10] at h10
+  simp [sl2_mul_10, sl2_mul_11, sl2_inv_00, inv_lower_left] at h10
   have : b 1 0 * b 1 0 = 0 := by linear_combination -h10
   exact mul_self_eq_zero.mp this
 
 theorem mem_normalizer_of_entry10 {b : SL(2, K)} (hb : b 1 0 = 0) :
     b ∈ Subgroup.normalizer ((U K : Subgroup SL(2, K)) : Set SL(2, K)) := by
-  have hbi : (b⁻¹ : SL(2, K)) 1 0 = 0 := by rw [sl2_inv_10, hb, neg_zero]
+  have hbi : (b⁻¹ : SL(2, K)) 1 0 = 0 := by rw [inv_lower_left, hb, neg_zero]
   rw [Subgroup.mem_normalizer_iff]
   intro h
   constructor
@@ -248,15 +206,12 @@ theorem sq_injective : Function.Injective (fun a : K => a ^ 2) := by
 
 variable [Finite K]
 
-theorem exists_sq_eq (x : K) : ∃ a : K, a ^ 2 = x :=
-  Finite.injective_iff_surjective.mp sq_injective x
-
 theorem psi_mul (hα : ∀ g, g ∈ U K ↔ α g ∈ U K) (x y : K) :
     psi α (x * y) = psi α x * psi α y := by
   by_cases hx : x = 0
   · subst hx
     simp [psi_zero hα]
-  obtain ⟨a, rfl⟩ := exists_sq_eq x
+  obtain ⟨a, rfl⟩ := Timmesfeld.Transvection.RelBuild.exists_sq_eq x
   have ha : a ≠ 0 := fun h => hx (by rw [h]; norm_num)
   set b : SL(2, K) := dg a ha with hbdef
   have hb : b 1 0 = 0 := rfl
@@ -335,13 +290,13 @@ theorem borel_trivial_U (hGal : ∀ f : K →+* K, ∀ x, f (f (f x)) = x)
   have hab10 := alpha_entry10 hα hb10
   have h00 : (α b : SL(2, K)) 0 0 = b 0 0 := by
     rw [entry00_alpha hα hb10, psi_eq_self hGal hα m hm]
-  have hd := sl2_diag_mul hb10
-  have hd' := sl2_diag_mul hab10
+  have hd := diag_mul_diag hb10
+  have hd' := diag_mul_diag hab10
   rw [h00] at hd'
   rw [mem_U_iff]
   refine ⟨?_, ?_, ?_⟩
-  · simp [sl2_mul_00, sl2_inv_00, sl2_inv_10, h00, hb10, hd]
-  · simp [sl2_mul_10, sl2_inv_00, sl2_inv_10, hb10, hab10]
+  · simp [apply_zero_zero_mul, sl2_inv_00, inv_lower_left, h00, hb10, hd]
+  · simp [sl2_mul_10, sl2_inv_00, inv_lower_left, hb10, hab10]
   · simp [sl2_mul_11, sl2_inv_01, sl2_inv_11, hab10, mul_comm, hd']
 
 end Psi

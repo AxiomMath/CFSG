@@ -92,7 +92,7 @@ theorem hyp28_822 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   have hVT : fsuV T I ≤ T := fsuV_le_T hyp.fsu hV hN
   have hVHM : fsuV T I ≤ H ⊓ fsuM T L :=
     le_inf (hVT.trans hH.1.1) (hVT.trans (le_normalizer_conjClosure L T))
-  have hVp : IsPGroup 2 ↥(fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥(fsuV T I) := G92.isPGroup_two_of_elem hV
   refine ⟨⟨hmin, hsq, hVT, le_sup_right.trans hN, hV,
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVHM hHMN hVp, fun hJ => h1 ?_⟩,
     hchar, isTISetIn_822 hVHM hHMN, hHMN⟩

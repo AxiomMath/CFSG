@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.TBfsSound
 import CFSG.Certificates.Kernel.Common.QSort
 import CFSG.Certificates.Kernel.LocalCompTits.Bsearch
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Spor.PcompFacts_3
 
 public section
 
@@ -80,17 +82,11 @@ theorem orbHyp_of_K {gs : Array (List Nat)} {root cap N : Nat} {TP TG TR : Nat �
     obtain ⟨j, hj, e'⟩ := (testBit_foldr (a := fun j => rf (TR j) 0) k _).1 hb
     exact ⟨j, List.mem_range.1 hj, e'⟩
 
-private theorem bit_eq (v i : Nat) : (Nat.beq (Nat.land (Nat.shiftRight v i) 1) 1 = true) ↔ v.testBit i = true := by
-  rw [Nat.beq_eq]
-  show (v >>> i &&& 1 = 1) ↔ _
-  rw [Nat.testBit]
-  simp [Nat.and_comm]
-
 private theorem mvK_cons (c : Nat) (cs : List Nat) (v i : Nat) : mvK (c :: cs) v i =
    (if v.testBit i then c else 0) ^^^ mvK cs v (i+1) := by
   show Nat.xor (nIf(_,_,_)) _ = _
-  rw [CFSG.KS.Raw.Orb.nIf_eq]
-  simp only [bit_eq]
+  rw [SlpM.chk_nIf]
+  simp only [OrbRow.lvBit_iff]
   rfl
 
 private def xs (f : Nat → Nat) (m : Nat) : Nat → Nat → Nat
@@ -294,14 +290,6 @@ section Main
 
 variable {gs : Array (List Nat)} {root cap N : Nat} {TP TG TR : Nat → Nat}
 
-private theorem strictMono_of_inc (hinc : ∀ i, i + 1 < N → TP i < TP (i + 1)) :
-    ∀ j i, i < j → j < N → TP i < TP j
-  | 0, i, hij, _ => absurd hij (Nat.not_lt_zero _)
-  | j + 1, i, hij, hj => by
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h | h
-    · exact Nat.lt_trans (strictMono_of_inc hinc j i h (by omega)) (hinc j hj)
-    · subst h; exact hinc i hj
-
 private theorem mv_eq_of_mem (H : OrbHyp gs root cap N TP TG TR) {s : Nat} (hs : s < gs.size) {i : Nat}
     (hi : i < N) : mv gs[s] (TP i) = TP (pg 11 (mask 11) (TG s) i) := by
   rw [← mvK_eq_mv _ (H.lt i hi), (H.mapto s hs i hi).2]
@@ -354,7 +342,7 @@ private theorem ofFn_toList_lt (hinc : ∀ i, i + 1 < N → TP i < TP (i + 1)) :
   intro i j hi hj hij
   simp only [Array.getElem_toList, Array.getElem_ofFn]
   simp only [Array.length_toList, Array.size_ofFn] at hj
-  exact strictMono_of_inc hinc j i hij hj
+  exact mono_of_inc hinc j i hij hj
 
 private theorem sorted_eq (H : OrbHyp gs root cap N TP TG TR) :
     (orbitBFS gs root cap).qsort (· < ·) = Array.ofFn (n := N) (fun i => TP i.val) := by
@@ -381,17 +369,6 @@ private theorem sorted_eq (H : OrbHyp gs root cap N TP TG TR) :
 
 private theorem field_lt (H : OrbHyp gs root cap N TP TG TR) {s : Nat} (hs : s < gs.size) {i : Nat}
     (hi : i < N) : pg 11 (mask 11) (TG s) i < N := (H.mapto s hs i hi).1
-
-private theorem tabP_get {N P i : Nat} (hi : i < N) :
-    (tabP N P)[i]! = UInt32.ofNat (pg 11 (mask 11) P i) := by
-  unfold tabP
-  exact CFSG.KS.TBfs.ofFn_get (f := fun k => UInt32.ofNat (pg 11 (mask 11) P k)) hi
-
-private theorem toNat_tabP {N P i : Nat} (hi : i < N) :
-    ap (tabP N P) i = pg 11 (mask 11) P i := by
-  unfold ap
-  rw [tabP_get hi, UInt32.toNat_ofNat_of_lt']
-  exact Nat.lt_trans (CFSG.KS.PF.pg_lt 11 P i) (by decide)
 
 theorem orbit_sound {gs : Array (List Nat)} {root cap N : Nat} {TP TG TR : Nat → Nat}
     (h : orbitK gs root cap N TP TG TR = true) :
@@ -437,7 +414,7 @@ theorem orbit_sound {gs : Array (List Nat)} {root cap N : Nat} {TP TG TR : Nat �
     · rw [g1 i (by omega), g1 (i + 1) (by omega)]
       exact H.inc i (by omega)
     · have hs' : s < gs.size := hs
-      rw [g2 s hs', toNat_tabP hi]
+      rw [g2 s hs', Chain.ap_tabP_lt hi]
       refine ⟨field_lt H hs' hi, ?_⟩
       rw [g1 _ (field_lt H hs' hi), g1 i hi, hgs s hs', mv_eq_of_mem H hs' hi]
 

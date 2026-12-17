@@ -2,32 +2,14 @@ module
 
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG Subgroup
-
-theorem ln_closure_normal {G : Type*} [Group G] (S : Set G)
-    (hS : ∀ g : G, ∀ s ∈ S, g * s * g⁻¹ ∈ S) : (Subgroup.closure S).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  induction hn using Subgroup.closure_induction with
-  | mem x hx => exact Subgroup.subset_closure (hS g x hx)
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [e]
-    exact mul_mem hx hy
-  | inv x _ hx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact inv_mem hx
-
-theorem ln_pow_odd_of_sq_eq_one {G : Type*} [Group G] {x : G} (hx : x ^ 2 = 1) {b : ℕ}
-    (hb : Odd b) : x ^ b = x := by
-  obtain ⟨m, rfl⟩ := hb
-  rw [pow_succ, pow_mul, hx, one_pow, one_mul]
 
 theorem ln_surj_of_map_top {K : Type*} [Group K] (N N₁ : Subgroup K) [N.Normal] [N₁.Normal]
     (h : N₁.map (QuotientGroup.mk' N) = ⊤) :
@@ -95,7 +77,7 @@ theorem closure_twoElements_eq_top {K : Type*} [Group K] [Finite K] (hKperf : co
   have hgN : k ^ b ∉ N := by
     intro hmem
     have h1 : ((k ^ b : K) : K ⧸ N) = 1 := (QuotientGroup.eq_one_iff _).mpr hmem
-    rw [QuotientGroup.mk_pow, ln_pow_odd_of_sq_eq_one hkk hb] at h1
+    rw [QuotientGroup.mk_pow, pow_odd_of_sq_eq_one hkk hb] at h1
     have h2 : orderOf (k : K ⧸ N) = 1 := by rw [h1, orderOf_one]
     exact absurd (hx.symm.trans h2) (by norm_num)
   rcases normal_dichotomy hKperf N hNodd hS (Subgroup.closure {k : K | ∃ n : ℕ, k ^ (2 ^ n) = 1})

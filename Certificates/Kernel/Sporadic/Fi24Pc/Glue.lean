@@ -20,7 +20,9 @@ import CFSG.Certificates.Kernel.Common.SliceRange
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import Certificates.Certificate1016Base
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -84,8 +86,8 @@ theorem letW_spec : ∀ {w : List Nat}, List.rec (motive := fun _ => Bool) true
   | a :: v, h => by
     have h2 : (Nat.blt a 26 && List.rec (motive := fun _ => Bool) true
         (fun l _ ih2 => bAnd(Nat.blt l (nat_lit 26), ih2)) v) = true := by
-      rw [← bAnd_eq]; exact h
-    rw [Bool.and_eq_true, blt_iff] at h2
+      rw [← C690.gcBA]; exact h
+    rw [Bool.and_eq_true, blt_eq_true] at h2
     intro l hl
     rcases List.mem_cons.1 hl with rfl | hl
     · exact h2.1
@@ -97,7 +99,7 @@ theorem letOK_spec {ws : List (List Nat)} (h : letOK ws = true) : ∀ w ∈ ws, 
   | cons w ws ih =>
     have h' : ((List.rec (motive := fun _ => Bool) true
         (fun l _ ih2 => bAnd(Nat.blt l (nat_lit 26), ih2)) w) && letOK ws) = true := by
-      rw [← bAnd_eq]; exact h
+      rw [← C690.gcBA]; exact h
     rw [Bool.and_eq_true] at h'
     intro v hv
     rcases List.mem_cons.1 hv with rfl | hv
@@ -113,7 +115,7 @@ theorem lck_spec : (∀ j, ∀ l ∈ nthL J.words j, l < 26) ∧ (∀ j, ∀ l �
     ∀ j, ∀ l ∈ nthL J.tw j, l < 26 := by
   have h := CFSG.KD.Fi24Pc.Ck.l
   unfold lck at h
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [Fi24G2eS.andB_eqE, Fi24G2eS.andB_eqE, Bool.and_eq_true, Bool.and_eq_true] at h
   exact ⟨nthL_lt26 h.1, nthL_lt26 h.2.1, nthL_lt26 h.2.2⟩
 
 theorem nv_XW {j : Nat} (hj : j < 16) : NV (XW j) := (net_spec (nAll j hj)).1
@@ -139,7 +141,7 @@ theorem defs_lt {j : Nat} (hj4 : 4 ≤ j) (hj : j < 16) :
     nth J.defs (j - 4) % 256 < j ∧ nth J.defs (j - 4) / 256 < 4 := by
   have h := dAll (j - 4) (show j - 4 < 12 by omega)
   unfold dck at h
-  rw [andB_eq, Bool.and_eq_true, blt_iff, blt_iff] at h
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true, blt_eq_true, blt_eq_true] at h
   have e1 : Nat.land (nth J.defs (j - 4)) 255 = nth J.defs (j - 4) % 256 := by
     change _ &&& (2 ^ 8 - 1) = _; rw [Nat.and_two_pow_sub_one_eq_mod]
   have e2 : Nat.shiftRight (nth J.defs (j - 4)) 8 = nth J.defs (j - 4) / 256 := Nat.shiftRight_eq_div_pow _ 8
@@ -148,7 +150,7 @@ theorem defs_lt {j : Nat} (hj4 : 4 ≤ j) (hj : j < 16) :
 
 theorem genW_lt {j : Nat} (hj : j < 4) : genW J.words J.defs j = nthL J.words j := by
   unfold genW
-  rw [blt_iff.2 hj]
+  rw [blt_eq_true.2 hj]
 
 theorem genW_ge {j : Nat} (hj : 4 ≤ j) : genW J.words J.defs j =
     [2 * (nth J.defs (j - 4) % 256) + 1, 2 * (nth J.defs (j - 4) / 256) + 1, 2 * (nth J.defs (j - 4) % 256),
@@ -157,7 +159,7 @@ theorem genW_ge {j : Nat} (hj : 4 ≤ j) : genW J.words J.defs j =
   have hb : Nat.blt j 4 = false := by
     cases e : Nat.blt j 4
     · rfl
-    · exact absurd (blt_iff.1 e) (by omega)
+    · exact absurd (blt_eq_true.1 e) (by omega)
   rw [hb]
   change commL (nth J.defs (j - 4)) = _
   unfold commL
@@ -343,14 +345,14 @@ theorem oFacts : (∀ a < 729, opt J.OP a < 306936) ∧
     ∀ a < 729, ∀ b < 729, opt J.OP a = opt J.OP b → a = b := by
   have h := tAll 0 (show 0 < 16 by omega)
   unfold tck at h
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   exact oOK_spec h.1
 
 theorem tabF : TabF actJ xg J.OP J.TB := by
   intro k hk a ha
   have h := tAll k (show k < 16 by omega)
   unfold tck at h
-  rw [andB_eq, Bool.and_eq_true] at h
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨t1, t2, t3⟩ := tabOK_spec (CFSG.KC.Fi24FixS.allBelow_spec h.2 (by norm_num) a ha)
   refine ⟨t1, ?_, t3⟩
   rw [← t2, letN_eq, LN_even]
@@ -359,7 +361,7 @@ theorem tabF : TabF actJ xg J.OP J.TB := by
 omit hL in
 theorem nth_B_lt {m : ℕ} (hm : m < 7) : nth J.B m < 729 := by
   have := CFSG.KC.Fi24FixS.allBelow_spec bLt_ok (by norm_num) m hm
-  exact blt_iff.1 this
+  exact blt_eq_true.1 this
 
 omit hL in
 @[expose] noncomputable def bpt (m : ℕ) : Fin 306936 :=
@@ -395,7 +397,7 @@ theorem orb_lens : (nthL J.orb 0).length = 729 ∧ (nthL J.orb 1).length = 81 �
     (nthL J.orb 5).length = 3 ∧ (nthL J.orb 6).length = 3 := by
   have := sck_ok
   unfold sck at this
-  simp only [andB_eq, Bool.and_eq_true, beq_iff, lenL_eq] at this
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, beq_eq_true, lenL_eq] at this
   exact ⟨this.2.2.2.2.2.1, this.2.2.2.2.2.2.1, this.2.2.2.2.2.2.2.1, this.2.2.2.2.2.2.2.2.1,
     this.2.2.2.2.2.2.2.2.2.1, this.2.2.2.2.2.2.2.2.2.2.1, this.2.2.2.2.2.2.2.2.2.2.2⟩
 
@@ -410,7 +412,7 @@ theorem gens_fix {l : ℕ} (hl : l < 7) : ∀ g ∈ Hl l, ∀ m < l, g • bpt m
   have hlen : J.B.length = 7 := by
     have := sck_ok
     unfold sck at this
-    rw [andB_eq, Bool.and_eq_true, beq_iff, lenL_eq] at this
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true, beq_eq_true, lenL_eq] at this
     exact this.1
   have key : Hl l ≤ MulAction.stabilizer CFSG.Sporadic.Fi24.J (bpt m) := by
     apply (Subgroup.closure_le _).2
@@ -502,13 +504,8 @@ omit hL in
 theorem B_len : J.B.length = 7 := by
   have := sck_ok
   unfold sck at this
-  rw [andB_eq, Bool.and_eq_true, beq_iff, lenL_eq] at this
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true, beq_eq_true, lenL_eq] at this
   exact this.1
-
-omit hL in
-theorem nth_mem {B : List ℕ} {m : ℕ} (hm : m < B.length) : nth B m ∈ B := by
-  rw [← getElem!_nth, getElem!_pos B m hm]
-  exact List.getElem_mem hm
 
 theorem eqO_prod {l₁ l₂ : List ℕ} (h₁ : ∀ w ∈ l₁, ∀ k, dg w k < 3) (h₂ : ∀ w ∈ l₂, ∀ k, dg w k < 3)
     (h : eqO J.TB J.B l₁ l₂ = true) : (l₁.map (nv xg)).prod = (l₂.map (nv xg)).prod := by
@@ -519,7 +516,7 @@ theorem eqO_prod {l₁ l₂ : List ℕ} (h₁ : ∀ w ∈ l₁, ∀ k, dg w k < 
   apply eq_of_base0 hL (hP _) (hP _)
   intro m hm
   have hb := nth_B_lt hm
-  have e := eqO_spec h _ (nth_mem (by rw [B_len]; exact hm))
+  have e := eqO_spec h _ (KS.Fi24Pc.nth_mem (by rw [B_len]; exact hm))
   have e1 := (evW_spec actJ (fun g h p => idx_mul g h p) (fun p => idx_one p) (tabF hL) h₁ hb).2
   have e2 := (evW_spec actJ (fun g h p => idx_mul g h p) (fun p => idx_one p) (tabF hL) h₂ hb).2
   rw [e] at e1
@@ -550,11 +547,11 @@ theorem sck_parts : (nthL J.levels 16).length = J.fin.length ∧ nthL J.levels 0
     (nthL J.levels 16).length ≤ 1088 ∧ ∀ i < 16, (nthL J.levels i).length ≤ 2048 := by
   have := sck_ok
   unfold sck at this
-  simp only [andB_eq, Bool.and_eq_true, beq_iff, lenL_eq] at this
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, beq_eq_true, lenL_eq] at this
   refine ⟨this.2.1, eqL_spec this.2.2.1, ?_, fun i hi => ?_⟩
-  · have := blt_iff.1 this.2.2.2.1; omega
+  · have := blt_eq_true.1 this.2.2.2.1; omega
   · have h := CFSG.KC.Fi24FixS.allBelow_spec this.2.2.2.2.1 (by norm_num) i hi
-    rw [blt_iff] at h
+    rw [blt_eq_true] at h
     omega
 
 omit hL in
@@ -632,7 +629,7 @@ omit hL in
 theorem tw_eq {k : ℕ} (hk : k < 5) : nthL J.tw k = repWords ⟨k, hk⟩ := by
   have h := twck_ok
   unfold twck at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨h0, h1, h2, h3, h4⟩ := h
   rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4) with rfl | rfl | rfl | rfl | rfl
   · exact eqL_spec h0
@@ -648,7 +645,7 @@ theorem trans_conj {l : ℕ} (hl : l < 824) : (∀ k, dg (f32 J.RP l) k < 3) ∧
     (by omega)
   rw [show 8 * (l / 8) + l % 8 = l by omega] at hx
   unfold xone at hx
-  rw [bAnd_eq, Bool.and_eq_true, blt_iff] at hx
+  rw [C690.gcBA, Bool.and_eq_true, blt_eq_true] at hx
   obtain ⟨ht, hT⟩ := hx
   obtain ⟨hr, hb⟩ := transOK_spec hT
   have hrd := (nwOK_spec hr).2
@@ -670,20 +667,13 @@ theorem trans_conj {l : ℕ} (hl : l < 824) : (∀ k, dg (f32 J.RP l) k < 3) ∧
   rw [← tw_eq ht, ← e]
   group
 
-omit hL in
-theorem factorization_three (k m : ℕ) (hm : ¬ 3 ∣ m) : (3 ^ k * m).factorization 3 = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 3)
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
 theorem fi24ThreeClasses_of_letters : Fi24ThreeClasses := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hcP, -⟩ := card_P hL
   have hcard : Nat.card (Nsub xg 0) = 3 ^ (Nat.card CFSG.Sporadic.Fi24.J).factorization 3 := by
     rw [hcP, CFSG.Sporadic.Fi24.card_J,
       show (1255205709190661721292800 : ℕ) = 3 ^ 16 * 29159148014796800 by norm_num,
-      factorization_three 16 _ (by norm_num)]
+      factorization_three_pow_mul 16 _ (by norm_num)]
   let T : Sylow 3 CFSG.Sporadic.Fi24.J := Sylow.ofCard (Nsub xg 0) hcard
   intro s hs
   have hsp : IsPGroup 3 (Subgroup.zpowers s) :=

@@ -127,8 +127,6 @@ theorem glN_symm_apply (g : S) (v : N) : (glN g).symm v = v ᵥ* (g : Mat3) := b
 
 abbrev rep0 : Representation (ZMod 2) S (ZMod 2) := Representation.trivial (ZMod 2) S (ZMod 2)
 
-theorem finrank_N_three : finrank (ZMod 2) N = 3 := finrank_N
-
 theorem natRep_comp_glN :
     (CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.natRep N).comp glN.toMonoidHom = repN :=
   rfl
@@ -144,13 +142,13 @@ theorem natRep_comp_glN :
 
 theorem vecMulLinear_eq_toLin' (X : Mat3) : Matrix.vecMulLinear X = Matrix.toLin' Xᵀ :=
   LinearMap.ext fun v => by
-    rw [Matrix.vecMulLinear_apply, Matrix.toLin'_apply, Matrix.mulVec_transpose]
+    rw [Matrix.vecMulLinear_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_transpose]
 
 @[expose] def endALin :
     A →ₗ[ZMod 2] CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.traceZeroEnd N where
   toFun X := ⟨Matrix.vecMulLinear (X : Mat3), by
     change LinearMap.trace (ZMod 2) N (Matrix.vecMulLinear (X : Mat3)) = 0
-    rw [vecMulLinear_eq_toLin', Matrix.trace_toLin'_eq, Matrix.trace_transpose]
+    rw [vecMulLinear_eq_toLin', Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq, Matrix.trace_transpose]
     exact X.2⟩
   map_add' X Y := Subtype.ext (LinearMap.ext fun v => by
     change v ᵥ* ((X : Mat3) + (Y : Mat3)) = v ᵥ* (X : Mat3) + v ᵥ* (Y : Mat3)
@@ -171,11 +169,11 @@ theorem vecMulLinear_eq_toLin' (X : Mat3) : Matrix.vecMulLinear X = Matrix.toLin
     invFun := endAInv
     left_inv := fun X => Subtype.ext (by
       change (LinearMap.toMatrix' (Matrix.vecMulLinear (X : Mat3)))ᵀ = (X : Mat3)
-      rw [vecMulLinear_eq_toLin', LinearMap.toMatrix'_toLin', Matrix.transpose_transpose])
+      rw [vecMulLinear_eq_toLin', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, Matrix.transpose_transpose])
     right_inv := fun F => Subtype.ext (by
       change Matrix.vecMulLinear (LinearMap.toMatrix' (F : Module.End (ZMod 2) N))ᵀ =
         (F : Module.End (ZMod 2) N)
-      rw [vecMulLinear_eq_toLin', Matrix.transpose_transpose, Matrix.toLin'_toMatrix']) }
+      rw [vecMulLinear_eq_toLin', Matrix.transpose_transpose, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']) }
 
 @[expose] def adjEquivA :
     repA.Equiv ((CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.adjRep N).comp glN.toMonoidHom) :=
@@ -244,15 +242,15 @@ theorem rep0_isIrreducible : rep0.IsIrreducible :=
 
 theorem repN_isIrreducible : repN.IsIrreducible :=
   natRep_comp_glN ▸ (isIrreducible_comp_iff _ glN).2
-    (CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.natRep_isIrreducible finrank_N_three)
+    (CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.natRep_isIrreducible CFSG.ProperTwoGeneratedCore.PairedTensor.finrank_N)
 
 theorem repNd_isIrreducible : repNd.IsIrreducible :=
   IsIrreducible.of_equiv dualEquivNd ((isIrreducible_comp_iff _ glN).2
-    (CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.dualRep_isIrreducible finrank_N_three))
+    (CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.dualRep_isIrreducible CFSG.ProperTwoGeneratedCore.PairedTensor.finrank_N))
 
 theorem repA_isIrreducible : repA.IsIrreducible :=
   IsIrreducible.of_equiv adjEquivA ((isIrreducible_comp_iff _ glN).2
-    (CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.adjRep_isIrreducible finrank_N_three))
+    (CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.adjRep_isIrreducible CFSG.ProperTwoGeneratedCore.PairedTensor.finrank_N))
 
 open CFSG.ProperTwoGeneratedCore.BinaryThreeSpace (unitri unitriGL E13)
 
@@ -349,7 +347,7 @@ theorem exists_equiv_labelRep {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
   have hρ' := (isIrreducible_comp_iff ρ glN.symm).2 hρ
   obtain ⟨i, hi, -⟩ :=
     (CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.irreducible_binary_GL3_module_production
-      finrank_N_three).1 E (ρ.comp glN.symm.toMonoidHom) hρ'
+      CFSG.ProperTwoGeneratedCore.PairedTensor.finrank_N).1 E (ρ.comp glN.symm.toMonoidHom) hρ'
   fin_cases i
   · obtain ⟨e⟩ := hi
     exact ⟨0, ⟨(equivOfCompSymm glN e).trans labelEquiv0.symm⟩⟩

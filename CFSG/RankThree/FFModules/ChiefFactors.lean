@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.FFModules.Transvections
 public import CFSG.RankThree.FFModules.Offenders
 public import Mathlib.RepresentationTheory.Irreducible
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -82,7 +84,7 @@ theorem factor_invariant_eq_bot_or_top {U U' : Subrepresentation ρ} (h : U ⋖ 
 
 theorem factor_nontrivial {U U' : Subrepresentation ρ} (h : U ⋖ U') :
     Nontrivial (U'.toSubmodule ⧸ factorSub U U') := by
-  obtain ⟨v, hvU', hvU⟩ := IsConcreteLE.exists_of_lt h.1
+  obtain ⟨v, hvU', hvU⟩ := exists_mem_notMem_of_lt h.1
   refine ⟨⟨Submodule.Quotient.mk ⟨v, hvU'⟩, 0, ?_⟩⟩
   rw [Ne, Submodule.Quotient.mk_eq_zero]
   exact hvU
@@ -239,14 +241,14 @@ theorem IsDualNaturalModule.card [Fintype F] (h : IsDualNaturalModule σ) :
 theorem codim_eq_of_card [Finite M] {S : Submodule (ZMod 2) M} {a b : ℕ}
     (hM : Nat.card M = 2 ^ a) (hS : Nat.card S = 2 ^ b) :
     finrank (ZMod 2) M - finrank (ZMod 2) S = a - b := by
-  rw [card_eq_two_pow_finrank' (W := M)] at hM
-  rw [card_eq_two_pow_finrank] at hS
+  rw [QuasithinUnique.ONan.natCard_space (V := M)] at hM
+  rw [Quasithin.H13.L14323.card_submodule] at hS
   rw [Nat.pow_right_injective le_rfl hM, Nat.pow_right_injective le_rfl hS]
 
 theorem le_codim_of_card [Finite M] {S : Submodule (ZMod 2) M} {n : ℕ}
     (h : 2 ^ n * Nat.card S ≤ Nat.card M) :
     n ≤ finrank (ZMod 2) M - finrank (ZMod 2) S := by
-  rw [card_eq_two_pow_finrank' (W := M), card_eq_two_pow_finrank, ← pow_add,
+  rw [QuasithinUnique.ONan.natCard_space (V := M), Quasithin.H13.L14323.card_submodule, ← pow_add,
     Nat.pow_le_pow_iff_right (by norm_num)] at h
   omega
 
@@ -535,3 +537,70 @@ theorem chief_factors_of_FFClassification {n : ℕ} (hn : 1 ≤ n) (hF : Fintype
 end Main
 
 end CFSG.RankThree.FFModules
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+open CFSG.RankThree.FFModules
+open Module
+
+public theorem covBy_comp_of_factor_surj {K L : Type*} [Group K] [Group L] {V : Type*}
+    [AddCommGroup V] [Module (ZMod 2) V] {ρK : Representation (ZMod 2) K V}
+    {ρL : Representation (ZMod 2) L V} (α : L →* K) (hα : ∀ l : L, ρK (α l) = ρL l)
+    {r : ℕ} {Ws : Fin (r + 1) → Subrepresentation ρK} {Vs : Fin (r + 1) → Subrepresentation ρL}
+    {i : Fin r} (h : Ws i.castSucc ⋖ Ws i.succ)
+    (hsurj : ∀ k : K, ∃ l : L, factorRep (Ws i.castSucc) (Ws i.succ) k =
+      factorRep (Ws i.castSucc) (Ws i.succ) (α l))
+    (hVs : ∀ j, (Vs j).toSubmodule = (Ws j).toSubmodule) :
+    Vs i.castSucc ⋖ Vs i.succ := by
+  refine ⟨?_, ?_⟩
+  · change (Vs i.castSucc).toSubmodule < (Vs i.succ).toSubmodule
+    rw [hVs i.castSucc, hVs i.succ]
+    exact h.1
+  · intro c hc1 hc2
+    let cK : Subrepresentation ρK :=
+      { toSubmodule := c.toSubmodule
+        apply_mem_toSubmodule := fun k x hx => by
+          have hxsucc : x ∈ (Ws i.succ).toSubmodule := by
+            have hle : c.toSubmodule ≤ (Vs i.succ).toSubmodule := hc2.le
+            rw [hVs i.succ] at hle
+            exact hle hx
+          obtain ⟨l, hkl⟩ := hsurj k
+          have hdiff : ρK k x - ρK (α l) x ∈ (Ws i.castSucc).toSubmodule := by
+            have hcong := LinearMap.congr_fun hkl
+              (Submodule.Quotient.mk (⟨x, hxsucc⟩ : ↥(Ws i.succ).toSubmodule))
+            rw [factorRep_mk, factorRep_mk] at hcong
+            have hmem := (Submodule.Quotient.eq
+              (factorSub (Ws i.castSucc) (Ws i.succ))).mp hcong
+            have hvalk : (((Ws i.succ).toRepresentation k) ⟨x, hxsucc⟩ : V) = ρK k x :=
+              congrArg Subtype.val ((Subrepresentation.toRepresentation_apply_mk
+                (hv := hxsucc)
+                (hw := (Ws i.succ).apply_mem_toSubmodule k hxsucc)).mpr rfl)
+            have hvall : (((Ws i.succ).toRepresentation (α l)) ⟨x, hxsucc⟩ : V) =
+                ρK (α l) x :=
+              congrArg Subtype.val ((Subrepresentation.toRepresentation_apply_mk
+                (hv := hxsucc)
+                (hw := (Ws i.succ).apply_mem_toSubmodule (α l) hxsucc)).mpr rfl)
+            have hsub := Submodule.mem_comap.mp hmem
+            simp only [map_sub, Submodule.subtype_apply] at hsub
+            rw [hvalk, hvall] at hsub
+            exact hsub
+          have hleft : ρK (α l) x ∈ c.toSubmodule := by
+            rw [hα l]
+            exact c.apply_mem_toSubmodule l hx
+          have hle_ic : (Ws i.castSucc).toSubmodule ≤ c.toSubmodule := by
+            rw [← hVs i.castSucc]
+            exact hc1.le
+          rw [← sub_add_cancel (ρK k x) (ρK (α l) x)]
+          exact c.toSubmodule.add_mem (hle_ic hdiff) hleft }
+    have hc1' : Ws i.castSucc < cK := by
+      change (Ws i.castSucc).toSubmodule < c.toSubmodule
+      rw [← hVs i.castSucc]
+      exact hc1
+    have hc2' : cK < Ws i.succ := by
+      change c.toSubmodule < (Ws i.succ).toSubmodule
+      rw [← hVs i.succ]
+      exact hc2
+    exact (h.2 hc1') hc2'
+
+end CFSG.LocalAnalysis.RankThreeUC.S15

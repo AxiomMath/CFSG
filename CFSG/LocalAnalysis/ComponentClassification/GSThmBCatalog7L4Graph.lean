@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4Gamma
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecPairTwo
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -49,14 +52,14 @@ theorem false_of_outer_klein (c : Sp4Rec.Config H) {x : H} (hx2 : x ^ 2 = 1) (hx
   have hbKa : ∀ k ∈ conjugate c.K c.a, c.b * k = k * c.b := fun k hk =>
     (mem_centralizer_singleton_iff.mp (c.conjugate_K_le hk)).symm
   have hTC : T ≤ centralizer ((c.K ⊔ conjugate c.K c.a : Subgroup H) : Set H) :=
-    sup_le (Sp4Rec.le_centralizer_sup' (Sp4Rec.zpowers_le_centralizer hbK)
+    sup_le (le_centralizer_sup' (Sp4Rec.zpowers_le_centralizer hbK)
         (Sp4Rec.zpowers_le_centralizer hbKa))
-      (Sp4Rec.le_centralizer_sup' (Sp4Rec.zpowers_le_centralizer hxK)
+      (le_centralizer_sup' (Sp4Rec.zpowers_le_centralizer hxK)
         (Sp4Rec.zpowers_le_centralizer hxKa))
   have hcard := c.sylow_centralizer T hT hTC
   have : Fintype T := Fintype.ofFinite T
-  have hbT : c.b ∈ T := mem_sup_left (mem_zpowers c.b)
-  have hxT : x ∈ T := mem_sup_right (mem_zpowers x)
+  have hbT : c.b ∈ T := Subgroup.mem_sup_left (mem_zpowers c.b)
+  have hxT : x ∈ T := Subgroup.mem_sup_right (mem_zpowers x)
   have h3 : ({1, ⟨c.b, hbT⟩, ⟨x, hxT⟩} : Finset T).card = 3 := by
     rw [Finset.card_eq_three]
     refine ⟨1, ⟨c.b, hbT⟩, ⟨x, hxT⟩, ?_, ?_, ?_, rfl⟩
@@ -69,11 +72,6 @@ theorem false_of_outer_klein (c : Sp4Rec.Config H) {x : H} (hx2 : x ^ 2 = 1) (hx
   have h4 := Finset.card_le_univ ({1, ⟨c.b, hbT⟩, ⟨x, hxT⟩} : Finset T)
   rw [h3, ← Nat.card_eq_fintype_card] at h4
   omega
-
-theorem mul_conj_mul_inv {P : Type*} [Group P] (α : MulAut P) (z : P) :
-    α * MulAut.conj z * α⁻¹ = MulAut.conj (α z) := by
-  ext t
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem false_of_graph [(generalizedFitting H).Normal]
     (c : Sp4Rec.Config H) {k : Type} [Field k]
@@ -99,7 +97,7 @@ theorem false_of_graph [(generalizedFitting H).Normal]
     rintro _ ⟨w, hw, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, hρg]
     refine ⟨MulAut.conjNormal c.a w, ?_, rfl⟩
-    rw [SetLike.mem_coe, mem_subgroupOf, Sp4Rec.mem_conjugate_iff]
+    rw [SetLike.mem_coe, mem_subgroupOf, SolAltLit.mem_conjugate_iff_conj]
     have hw' : (w : H) ∈ c.K := mem_subgroupOf.mp (SetLike.mem_coe.mp hw)
     have e : c.a * ((MulAut.conjNormal c.a w : generalizedFitting H) : H) * c.a⁻¹ = w := by
       change c.a * (c.a * (w : H) * c.a⁻¹) * c.a⁻¹ = w
@@ -112,7 +110,7 @@ theorem false_of_graph [(generalizedFitting H).Normal]
     rw [MulEquiv.coe_toMonoidHom, hρg]
     refine ⟨MulAut.conjNormal c.a w, ?_, rfl⟩
     rw [SetLike.mem_coe, mem_subgroupOf]
-    exact Sp4Rec.mem_conjugate_iff.mp (mem_subgroupOf.mp (SetLike.mem_coe.mp hw))
+    exact SolAltLit.mem_conjugate_iff_conj.mp (mem_subgroupOf.mp (SetLike.mem_coe.mp hw))
   have hLR : ∀ y ∈ factorL k, ρ c.a y ∈ factorR k := by
     rcases hfac with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · intro y hy
@@ -178,7 +176,7 @@ theorem false_of_graph [(generalizedFitting H).Normal]
       x * (g : H) = (g : H) * x := by
     intro g hg
     have h1 : ρ (x * (g : H) * x⁻¹) = ρ g := by
-      rw [map_mul, map_mul, map_inv, hρx, hρW, mul_conj_mul_inv, hg]
+      rw [map_mul, map_mul, map_inv, hρx, hρW, Fischer.mul_conj_mul_inv, hg]
     have h2 := hinj h1
     calc x * (g : H) = x * (g : H) * x⁻¹ * x := by group
       _ = (g : H) * x := by rw [h2]
@@ -187,7 +185,7 @@ theorem false_of_graph [(generalizedFitting H).Normal]
     exact this
   have hKfix : ∀ g : generalizedFitting H, φ g ∈ factorL k ∨ φ g ∈ factorR k →
       γ (φ g) = φ g := fun g hg =>
-    hfixF _ (hg.elim (fun h => mem_sup_left h) (fun h => mem_sup_right h)) hg
+    hfixF _ (hg.elim (fun h => Subgroup.mem_sup_left h) (fun h => Subgroup.mem_sup_right h)) hg
   have hKF : ∀ g : generalizedFitting H, (g : H) ∈ c.K → φ g ∈ factorL k ∨ φ g ∈ factorR k := by
     intro g hg
     have hmem : φ g ∈ KP := ⟨g, mem_subgroupOf.mpr hg, rfl⟩

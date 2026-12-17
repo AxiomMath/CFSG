@@ -1,5 +1,6 @@
 module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.Decomposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup
@@ -16,14 +17,6 @@ theorem mem_of_sq_mem {V H : Subgroup G} (hVodd : Odd (Nat.card V)) {w : G} (hw 
   have : (w * w) ^ (n + 1) = w := by
     rw [← sq, ← pow_mul, show 2 * (n + 1) = Nat.card V + 1 by omega, pow_succ, h1, one_mul]
   rw [← this]; exact pow_mem h _
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨x, hx, rfl⟩; exact h x hx
-  · rw [Subgroup.card_map_of_injective (f := (MulAut.conj g : G →* G))
-      (fun a b hab => by simpa using hab)]
 
 omit [Finite G] in
 theorem orbit_prod_eq_one {V : Subgroup G} [hVn : V.Normal]
@@ -208,8 +201,8 @@ theorem false_of_frame_hyperplane {V H : Subgroup G} [hVn : V.Normal]
     subst hd
     obtain ⟨g, rfl⟩ := isConj_iff.mp hdy
     rw [show g * (c * z 0) * g⁻¹ = (g * c * g⁻¹) * (g * z 0 * g⁻¹) by group]
-    exact mul_mem (mem_normalizer_of_conj_mem (hstep3 g))
-      (mem_normalizer_of_conj_mem (hstep2 g 0))
+    exact mul_mem (mem_normalizer_of_forall (hstep3 g))
+      (mem_normalizer_of_forall (hstep2 g 0))
   have hHn : ∀ g : G, ∀ h ∈ H, g * h * g⁻¹ ∈ H := by
     intro g h hh
     have hg : g ∈ normalizer (H : Set G) := hle (by rw [hgen]; exact mem_top g)

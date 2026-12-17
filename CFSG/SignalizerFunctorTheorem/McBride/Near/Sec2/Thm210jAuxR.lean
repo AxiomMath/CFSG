@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210jAuxC
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210jAuxD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -47,7 +48,7 @@ theorem SemisimpleAction.projIn_sectionCentralizer_le
   have hcoord : hG.coord hJ y = hG.coord hJ ⟨c, hG₁G hcG₁⟩ :=
     coord_eq_of_inv_mul_mem hG hJ hgG (hG₁G hcG₁) (hsub (coord_inv_mul_mem hG' hG₁mem hgG))
   have hX'adm : Admits (cenIn G A ⊔ A) (X ⊓ orbitClosure J A) := fun q hq =>
-    mem_normalizer_inf (hX hq) (h.admits_sup_orbitClosure hJ hq)
+    mem_normalizer_inf_of_mem (hX hq) (h.admits_sup_orbitClosure hJ hq)
   have hFX' : ¬ CFSG.fittingSubgroupOf (smear J A) ≤ X ⊓ orbitClosure J A := fun hle =>
     hVX (hle.trans inf_le_left)
   have hXY' : X ⊓ orbitClosure J A ≤ Y ⊓ orbitClosure J A := inf_le_inf_right _ hXY
@@ -55,9 +56,9 @@ theorem SemisimpleAction.projIn_sectionCentralizer_le
   have hcs : c ∈ sectionCentralizer (X ⊓ orbitClosure J A) (Y ⊓ orbitClosure J A) := by
     refine mem_sectionCentralizer_iff.mpr ⟨?_, ?_, fun z hz => ?_⟩
     · exact mem_normalizer_of_conj_eq (fun z hz => hconj z (Subgroup.mem_inf.mp hz).2)
-        (mem_normalizer_inf hgX hgG₁N)
+        (mem_normalizer_inf_of_mem hgX hgG₁N)
     · exact mem_normalizer_of_conj_eq (fun z hz => hconj z (Subgroup.mem_inf.mp hz).2)
-        (mem_normalizer_inf hgY hgG₁N)
+        (mem_normalizer_inf_of_mem hgY hgG₁N)
     · obtain ⟨hzY, hzG₁⟩ := Subgroup.mem_inf.mp hz
       have h1 : ⁅c, z⁆ = ⁅(y : Γ), z⁆ := by
         simp only [commutatorElement_def]

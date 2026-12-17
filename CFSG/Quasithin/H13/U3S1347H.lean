@@ -3,6 +3,14 @@ module
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.H13.A5S1327d
 public import CFSG.Quasithin.H13.U3S1347C
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU
 
 public section
 
@@ -57,7 +65,7 @@ theorem s1347_not_hat (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G} (h : 
   obtain ⟨a, m, hm, ham⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
   have hyb : ((c ^ 2 ^ a : ↥K₀) : ↥K₀ ⧸ CFSG.pCore 2 ↥K₀) ≠ 1 := by
     rw [QuotientGroup.mk_pow]
-    exact fun e => hcb1' (eq_one_of_two_pow_of_cube e hcb3)
+    exact fun e => hcb1' (eq_one_of_pow_two_pow_of_pow_three e hcb3)
   have hy3 : (c ^ 2 ^ a) ^ 3 = 1 := by
     have hmem : (c ^ 2 ^ a) ^ 3 ∈ CFSG.pCore 2 ↥K₀ := by
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, QuotientGroup.mk_pow, ← pow_mul,
@@ -67,7 +75,7 @@ theorem s1347_not_hat (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G} (h : 
     have hmm : ((c ^ 2 ^ a) ^ 3) ^ m = 1 := by
       rw [← pow_mul, ← pow_mul, show 2 ^ a * (3 * m) = 2 ^ a * m * 3 by ring, pow_mul, ← ham,
         pow_orderOf_eq_one, one_pow]
-    exact A5.eq_one_of_pow_coprime h2 hmm (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm))
+    exact eq_one_of_pow_coprime h2 hmm (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm))
   have hyZ : ((c ^ 2 ^ a : ↥K₀) : G) ∈ A6.o2Z K₀ := by
     refine ⟨c ^ 2 ^ a, ?_, rfl⟩
     show ((c ^ 2 ^ a : ↥K₀) : ↥K₀ ⧸ CFSG.pCore 2 ↥K₀) ∈ center _
@@ -97,10 +105,10 @@ theorem simple_of_cases {K : Subgroup G}
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
       Fintype.card_fin]
     decide
-  · obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel h
-    have := HSType.isSimpleGroup_SL_three_two
+  · obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two h
+    have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     refine ⟨e.isSimpleGroup, Or.inr (Or.inl ?_)⟩
-    rw [Nat.card_congr e.toEquiv, HSType.card_SL_three_two]
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
   · obtain ⟨e⟩ := he
     have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
       alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 6))
@@ -108,10 +116,6 @@ theorem simple_of_cases {K : Subgroup G}
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
       Fintype.card_fin]
     decide
-
-omit [Finite G] in
-theorem pCoreOf_subgroupOf_eq_pCore (K : Subgroup G) :
-    (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := CFSG.openPCoreOf_subgroupOf 2 K
 
 theorem inf_le_pCoreOf_of_coprime_three {K N : Subgroup G}
     (hKN : K ≤ normalizer (N : Set G)) (hN : Nat.Coprime 3 (Nat.card N))
@@ -126,7 +130,7 @@ theorem inf_le_pCoreOf_of_coprime_three {K N : Subgroup G}
   have hle := le_pCore_of_coprime_three hs h3 _ hc
   intro x hx
   have hx' : (⟨x, hx.1⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := hle (mem_subgroupOf.2 hx)
-  rw [← pCoreOf_subgroupOf_eq_pCore, mem_subgroupOf] at hx'
+  rw [← subgroupOf_pCoreOf_eq, mem_subgroupOf] at hx'
   exact hx'
 
 end CFSG.Quasithin.H13.U3

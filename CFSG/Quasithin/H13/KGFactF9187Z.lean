@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F918C3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -59,7 +61,7 @@ theorem ker_le_pCoreOf' (h : HypF918 T V L V₁ Vp H K) (hH : H = conjClosure K 
     exact Subgroup.le_normalizer_iff_commutator_le_right.mp (le_sup_left.trans hNxn)
   have hDn : conjClosure K T ⊔ T ≤
       Subgroup.normalizer ((⁅Nx, conjClosure K T⁆ : Subgroup G) : Set G) :=
-    F9.le_normalizer_commutator_of_le hNxn hK₀n
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hNxn hK₀n
   have hDQ : ⁅Nx, conjClosure K T⁆ ≤ pCoreOf 2 H := by
     rcases exists_le_or_commutator_le_pCoreOf h.K_cComp h.T_le_H h.K_quasisimple hDK₀
         (le_sup_left.trans hDn) (le_sup_right.trans hDn) with hle | hcomm

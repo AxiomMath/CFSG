@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSU34Aux5
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Bruhat
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -13,20 +14,14 @@ open CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Balance.StrongBalanc
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem qTwoS34_card_coordBlockSU {N : ℕ} (J : Finset (Fin N)) :
-    Nat.card ↥(coordBlockSU K 2 1 J) = Nat.card (Su K 2 1 J.card) := by
-  have e : Su K 2 1 J.card ≃ ↥(coordBlockSU K 2 1 J) :=
-    Equiv.ofInjective (blockSUOn K 2 1 J) (blockSUOn_injective J)
-  exact (Nat.card_congr e).symm
-
 theorem qTwoS34_card_coordBlockSU_three (hK : Nat.card K = 4) {N : ℕ} {J : Finset (Fin N)}
     (hJ : J.card = 3) : Nat.card ↥(coordBlockSU K 2 1 J) = 216 := by
-  rw [qTwoS34_card_coordBlockSU, hJ, qTwoS34_card_Su_three hK]
+  rw [natCard_coordBlockSU, hJ, qTwoS34_card_Su_three hK]
 
 theorem qTwoS34_card_inf (hK : Nat.card K = 4) {N : ℕ} {A B : Finset (Fin N)}
     (hA : A.card = 3) (hB : B.card = 3) (hAB : (A ∪ B).card = 4) :
     Nat.card ↥(coordBlockSU K 2 1 A ⊓ coordBlockSU K 2 1 B) = 6 := by
-  rw [qTwoS34_coordBlockSU_inf, qTwoS34_card_coordBlockSU]
+  rw [qTwoS34_coordBlockSU_inf, natCard_coordBlockSU]
   have hcard : (A ∩ B).card = 2 := by
     have := Finset.card_union_add_card_inter A B
     omega
@@ -39,7 +34,7 @@ theorem qTwoS34_card_mul_set (hK : Nat.card K = 4) {N : ℕ} {A B : Finset (Fin 
   have hA216 := qTwoS34_card_coordBlockSU_three hK hA
   have hB216 := qTwoS34_card_coordBlockSU_three hK hB
   have hI6 := qTwoS34_card_inf hK hA hB hAB
-  have hmul := CFSG.LocalAnalysis.EvenBN.TrialityD4.ncard_mul_mul_card_inf
+  have hmul := ncard_mul_mul_card_inf
     (coordBlockSU K 2 1 A) (coordBlockSU K 2 1 B)
   rw [hA216, hB216, hI6] at hmul
   have h7776 : 216 * 216 = 7776 * 6 := by norm_num
@@ -64,9 +59,6 @@ theorem qTwoS34_card_sup_ge (hK : Nat.card K = 4) {N : ℕ} {A B : Finset (Fin N
     rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
   rw [hcoe] at hle
   exact hle
-
-theorem qTwoS34_card_Su_four (hK : Nat.card K = 4) : Nat.card (Su K 2 1 4) = 25920 :=
-  card_Su_four hK
 
 end CFSG.StandardType.QTwo
 

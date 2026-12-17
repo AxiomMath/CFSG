@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SimsG4Core
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticNormalForms
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -126,7 +127,7 @@ theorem exists_basis_normalForm [Finite K] [CharP K 2] (Q : QuadraticForm K W)
       ∃ c : K, (¬ ∃ x : K, x ^ 2 + x + c = 0) ∧
         ∃ b : Module.Basis (Fin 4) K W, ∀ v, Q (∑ i, v i • b i) = qMinus K c v := by
   have : FiniteDimensional K W := Module.finite_of_finrank_pos (by omega)
-  have hQ := CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall hnd
+  have hQ := nondegenerate_polarBilin hnd
   rcases (CFSG.ComponentClassification.UnbalancedCatalog.finite_even_regular_quadratic_normal_forms
       Q hQ).2.2.1 2 (by norm_num) (by omega) with ⟨b, hb⟩ | ⟨β, γ, hβ, hroot, b, hb⟩
   · refine Or.inl ⟨b.reindex plusIdx, fun v => ?_⟩

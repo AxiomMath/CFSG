@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Nine24XNonAb
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93d
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityChief
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

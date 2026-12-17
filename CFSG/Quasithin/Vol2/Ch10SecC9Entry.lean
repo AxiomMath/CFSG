@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC9Claim
 public import CFSG.Quasithin.Vol2.Ch10SecC9S49f
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -25,7 +27,7 @@ theorem inf_centralizer_le_T1 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     have key : w ∈ ⁅fsuVM T L I, CFSG.conjugate L s⁆ := by
       rw [h]
       exact hwW
-    rw [← SecA.conjugate_commutator_fsuVM (I := I) (SecA.le_fsuM T L hs), SecA.mem_conjugate_iff,
+    rw [← SecA.conjugate_commutator_fsuVM (I := I) (SecA.le_fsuM T L hs), ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
       hsw'] at key
     exact hwV1 key
 
@@ -60,7 +62,7 @@ theorem exists_conf_isQuasisimple_autI
   have hO := oddCoreIn_eq_bot h37 h38 hyp h1011 h1026 ht hw.1 hw.2.1 hJmem hLJ hJn
   have hJ2 := charTwo_of_not_isQuasisimple hJmem hq hO
   have hF : CharTwo (J ⊔ (T ⊓ Subgroup.centralizer ({w} : Set G))) :=
-    charTwo_sup hJ2 hyp.fsu.sylow.1.to_inf_left c.Tw_le_normalizer
+    A5.C25.charTwo_sup hJ2 hyp.fsu.sylow.1.to_inf_left c.Tw_le_normalizer
   have hVe := (VI_props hyp c.w_mem_V c.isSylowTwoOf_sup hF).2.1
   exact ⟨w, J, c, hq, hF, hVe,
     c.isQuasisimple_autI h36 h37 h38 h1011 h1026 h1027 hK8a hK8b hF hVe⟩

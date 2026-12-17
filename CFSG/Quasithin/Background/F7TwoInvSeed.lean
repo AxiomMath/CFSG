@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F7TwoInvAutWrap
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -70,28 +71,13 @@ theorem invAutGen_conj_of_conj {r x : L} (c : L) (hx : x = c * r * c⁻¹)
   rw [e]
   exact (InvAutGen.conj_iff (MulAut.conj c) (MulAut.conj r)).1 h
 
-theorem mul_self_eq_one_of_conj_mul_self (hZ : Subgroup.center L = ⊥) {x : L}
-    (h : MulAut.conj x * MulAut.conj x = 1) : x * x = 1 := by
-  have hxx : x * x ∈ Subgroup.center L := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 := congrArg (fun a : MulAut L => a z) h
-    simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.one_apply] at h1
-    have h2 : x * x * z * (x * x)⁻¹ = z := by
-      calc x * x * z * (x * x)⁻¹ = x * (x * z * x⁻¹) * x⁻¹ := by group
-        _ = z := h1
-    calc z * (x * x) = (x * x * z * (x * x)⁻¹) * (x * x) := by rw [h2]
-      _ = x * x * z := by group
-  rw [hZ, Subgroup.mem_bot] at hxx
-  exact hxx
-
 theorem invAutGen_of_inner_conj (hZ : Subgroup.center L = ⊥)
     (hin : ∀ φ : MulAut L, ∃ x : L, MulAut.conj x = φ)
     (h : ∀ x : L, x * x = 1 → x ≠ 1 → InvAutGen L (MulAut.conj x)) :
     ∀ φ : MulAut L, φ * φ = 1 → φ ≠ 1 → InvAutGen L φ := by
   intro φ hφ2 hφ1
   obtain ⟨x, rfl⟩ := hin φ
-  refine h x (mul_self_eq_one_of_conj_mul_self hZ hφ2) ?_
+  refine h x (mul_self_eq_one_of_conj hZ hφ2) ?_
   rintro rfl
   exact hφ1 (map_one _)
 

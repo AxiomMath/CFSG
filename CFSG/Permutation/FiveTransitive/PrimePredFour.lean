@@ -31,7 +31,7 @@ private theorem alternatingGroup_le_of_prime_dvd_descFactorial
   have hcycle : (u : Equiv.Perm X).IsCycle :=
     Equiv.Perm.isCycle_of_prime_order' (by rw [huPerm]; exact hp)
       (by rw [huPerm]; exact hsmall)
-  have hsupport : (u : Equiv.Perm X).support.card = p := by
+  have hsupport : (u : Equiv.Perm X).supportFinset.card = p := by
     rw [← hcycle.orderOf, huPerm]
   let _ : MulAction.IsMultiplyPretransitive P X 5 := h5
   have h2 : MulAction.IsMultiplyPretransitive P X 2 :=

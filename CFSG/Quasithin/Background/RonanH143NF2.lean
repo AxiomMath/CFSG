@@ -119,7 +119,7 @@ theorem normal_form {a b : Fin 24}
       c • B = Bstd ∧
       ((conjSubg c Γ = mog22 ∧ conjSubg c T₀ ⊓ mog22 = PO) ∨
         (conjSubg c Γ = mog22plus ∧ conjSubg c T₀ ⊓ mog22plus = P2)) := by
-  obtain ⟨p, hp, hp0, hp1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two a b hab
+  obtain ⟨p, hp, hp0, hp1⟩ := Monster.Schur.autPerm_maps_two' a b hab
   set τ : P24 := p⁻¹ with hτ
   have hτm : τ ∈ AutPerm := AutPerm.inv_mem hp
   have hτa : τ a = 0 := by rw [hτ, Equiv.Perm.inv_eq_iff_eq, hp0]

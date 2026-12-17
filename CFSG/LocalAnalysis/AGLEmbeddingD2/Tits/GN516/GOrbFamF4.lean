@@ -113,12 +113,6 @@ theorem edgeLevi_f4B2 : Edge.EdgeLevi (f4Datum K) 1 2 := by
   rw [CFSG.SeitzReduction.F4Pilot.range_b2LeviHom, ← CFSG.SeitzReduction.F4Pilot.levi_one_two_eq_B2Levi,
     CFSG.SeitzReduction.F4Pilot.levi_pair, levi_singleton, levi_singleton]
 
-theorem f4_edge_of_adj : ∀ u v : Fin 4, u ≠ v → (Tag.cartan .F4 u v : ℤ) ≠ 0 →
-    (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) ∨
-      (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 2) := by
-  intro u v
-  fin_cases u <;> fin_cases v <;> decide
-
 theorem edgeCond_f4
     (H : Fin (f4Datum K).rank → Subgroup ↥(adjointGroup .F4 K)) (_hrank : 3 ≤ (f4Datum K).rank)
     (u v : Fin (f4Datum K).rank) (hadj : (TauCeti.diagramGraph (f4Datum K).cartan).Adj u v) :

@@ -79,11 +79,11 @@ theorem Ctx.eq_one_of_res (c : Ctx Γ L W₁ W₂ s) (F : A6Facts c.rL c.cL) {γ
     have h5 : s⁻¹ (γ w) = s⁻¹ w := by simpa [MulAut.mul_apply] using this
     exact (s⁻¹ : MulAut V).injective h5
   have hfix : W₁ ⊔ W₂ ≤ fixV (Subgroup.zpowers γ) :=
-    sup_le (fun u hu => mem_fixV_zpowers_iff.mpr (hfix₁ u hu))
-      (fun u hu => mem_fixV_zpowers_iff.mpr (hfix₂ u hu))
+    sup_le (fun u hu => mem_fixV_zpowers_iff_apply.mpr (hfix₁ u hu))
+      (fun u hu => mem_fixV_zpowers_iff_apply.mpr (hfix₂ u hu))
   refine MulEquiv.ext fun v => ?_
   rw [MulAut.one_apply]
-  exact mem_fixV_zpowers_iff.mp (hfix (c.hsup ▸ Subgroup.mem_top v))
+  exact mem_fixV_zpowers_iff_apply.mp (hfix (c.hsup ▸ Subgroup.mem_top v))
 
 omit [Finite V] in
 theorem Ctx.res_conj_rL (c : Ctx Γ L W₁ W₂ s) {γ : MulAut V} (hγ : γ ∈ Γ) (h₁ : γ ∈ stabSub W₁)

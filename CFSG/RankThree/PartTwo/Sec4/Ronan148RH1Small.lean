@@ -25,7 +25,7 @@ theorem noCfgS427_j1 :
   have b' : Blueprint.NativeSporadic.J1 ≃* Spor .J1 := b
   have hcard : Nat.card S = 175560 :=
     (Nat.card_congr (e.trans b'.symm).toEquiv).trans CFSG.Sporadic.J1.card_J1
-  refine ⟨noCfgS427_of_inner (RonanK429H.center_eq_bot_of_simple_nonab hna)
+  refine ⟨noCfgS427_of_inner (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e spor_j1.1) fun s hs => ?_,
     noONS427_of_card (by rw [hcard]; norm_num)⟩
   refine good427_of_central_of_not_nine_dvd (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
@@ -47,7 +47,7 @@ theorem noCfgS427_m22 :
   have b' : Blueprint.NativeSporadic.M22 ≃* Spor .M22 := b
   have hcard : Nat.card S = 443520 :=
     (Nat.card_congr (e.trans b'.symm).toEquiv).trans CFSG.Sporadic.Mathieu.card_M22
-  refine ⟨noCfgS427_of_inner (RonanK429H.center_eq_bot_of_simple_nonab hna)
+  refine ⟨noCfgS427_of_inner (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e spor_m22.1) fun s hs => ?_,
     noONS427_of_card (by rw [hcard]; norm_num)⟩
   exact good427_of_card_dvd (M := 36)
@@ -71,7 +71,7 @@ theorem noCfgS427_mcl :
     good427_of_pConstrained (CFSG.HardMathSupport.Dickson.I271.mcl_pConstrained_three
       CFSG.HardMathSupport.Timmesfeld.SporadicBalance.oPrimeCoreTrivialAt_McL y hy)
   refine ⟨noCfgS427_of_model (G' := Blueprint.NativeSporadic.McL) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e (not_three_dvd_outer_of_le_two Sec4.card_outer_McL))
     hgood, noONS427_of_card (by rw [hcard]; norm_num)⟩
 

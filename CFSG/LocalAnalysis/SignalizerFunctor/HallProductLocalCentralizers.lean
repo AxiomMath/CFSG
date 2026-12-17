@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerFactorization
 public import CFSG.LocalAnalysis.SignalizerFunctor.IncompleteHallProduct
 public import CFSG.LocalAnalysis.SignalizerFunctor.SolvablePrimeCore
 public import CFSG.LocalAnalysis.SignalizerFunctor.SylowFixedIntersections
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -54,7 +55,7 @@ theorem incomplete_hall_product_local_fixed_sylow (fixedActor : Subgroup GroupTy
     rw [embedded_eq]
     exact fixedActor_le.trans datum.factor_compatible.1
   obtain ⟨sylow, equal⟩ := normalized_sylow_centralizer_intersection prime groupPrime datum.prime_prime
-    datum.groupPrime_prime fixedActor parent ((elementary_abelian_isPGroup prime actor datum.elementary).to_le fixedActor_le)
+    datum.groupPrime_prime fixedActor parent ((RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor datum.elementary).to_le fixedActor_le)
     parent_normalized (incomplete_hall_product_parent_coprime datum) parentSylow sylow_normalized
   exact ⟨sylow, by rwa [embedded_eq] at equal⟩
 
@@ -124,7 +125,7 @@ theorem incomplete_abelian_hall_product_local_normalizer_product (fixedActor sel
       have factorization := solvable_abelian_sylow_normalizer_factorization groupPrime datum.groupPrime_prime sylow sylow_abelian
       have mapped_eq := congrArg (Subgroup.map localFixed.subtype) factorization
       rw [Subgroup.map_sup, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at mapped_eq
-      have normalizer_formula := normalizer_subtype_map localFixed (sylow : Subgroup localFixed)
+      have normalizer_formula := subgroup_normalizer_map localFixed (sylow : Subgroup localFixed)
       rw [sylow_eq] at normalizer_formula
       have local_normalizer_le : (Subgroup.normalizer (sylow : Set localFixed)).map localFixed.subtype ≤ localNormalizer := by
         change (Subgroup.normalizer ((sylow : Subgroup localFixed) : Set localFixed)).map localFixed.subtype ≤ _

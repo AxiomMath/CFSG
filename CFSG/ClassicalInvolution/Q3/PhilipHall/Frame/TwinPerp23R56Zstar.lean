@@ -60,7 +60,7 @@ theorem secCentral_of_zStar (hΩ : HypOmegaGen Ω)
   set t' : ↥(coreHull Ω c) := ⟨⟨t, htC⟩, htH⟩ with ht'
   have hxL : (((h : ↥C) : G)) ∈ coreLayer Ω c := ⟨h, h.2, rfl⟩
   have hxR : (((h : ↥C) : G)) ∈ rLayer Ω c := TwinDisc.coreHull_map_le_rLayer hΩ hc2 hxL
-  have hcomm := ((CFSG.ClassicalInvolution.Asc77.C25V.mem_zStarOf_iff' _).mp hZ).2 _ hxR
+  have hcomm := ((C25W.mem_zStarOf_iff _).mp hZ).2 _ hxR
   rw [← TwinPerpV3.coreHull_map_eq_rLayer hΩ hc2 h2] at hcomm
   have hκ : (t'⁻¹ * h⁻¹ * t' * h : ↥(coreHull Ω c)) ∈
       classicalInvolutionOddCore ↥(coreHull Ω c) := by
@@ -163,7 +163,7 @@ theorem p23_cu_split (hT : Thm4RTwinBelow 3 n) (hc : P23Cfg n Y R S t K' W u e g
   refine Q3T8.Asc77.exists_mem_oddCoreOf_centralizer_of_comm (ue_sq hc) ?_ ?_ hx
   · exact mem_normalizer_iff_conjSub_eq.mp (Subgroup.le_normalizer hcC)
   · intro y hy
-    have h1 := ((CFSG.ClassicalInvolution.Asc77.C25V.mem_zStarOf_iff' _).mp hz).2 y⁻¹
+    have h1 := ((C25W.mem_zStarOf_iff _).mp hz).2 y⁻¹
       (Subgroup.inv_mem _ hy)
     rw [hinv, inv_inv] at h1
     rw [hinv]

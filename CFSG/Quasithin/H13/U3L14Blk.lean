@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.StatementsL6
 public import CFSG.Quasithin.Background.C2Blocks
 public import CFSG.Quasithin.Background.B4ModelsWitness
 public import CFSG.Quasithin.H13.U3L14G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -39,7 +41,7 @@ theorem card_altD6 : Nat.card (↥(FFModel.altDn 6).sec ⧸
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((Subgroup.zpowers (G6.allOnes 6) ⊓ G6.coreMod 6).subgroupOf (G6.coreMod 6))
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv,
-    Explicit.card_dnZ (by norm_num), Explicit.card_coreMod (by norm_num)] at h
+    Explicit.card_dnZ (by norm_num), CGT.PushingUpLit.CGT6.nrec_card_coreMod (by norm_num)] at h
   have h6 : (if Even 6 then 2 else 1) = 2 := by decide
   rw [h6] at h
   show Nat.card (↥(G6.coreMod 6) ⧸
@@ -48,19 +50,10 @@ theorem card_altD6 : Nat.card (↥(FFModel.altDn 6).sec ⧸
   omega
 
 omit [Finite G] in
-theorem relIndex_pCoreOf_eq_card (L : Subgroup G) :
-    (pCoreOf 2 L).relIndex L = Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
-  have heq : (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-    ext x
-    rw [mem_subgroupOf]
-    exact coe_mem_pCoreOf_iff
-  rw [relIndex, heq, index_eq_card]
-
-omit [Finite G] in
 theorem block_cards {L : Subgroup G} (hB : IsLnBlock L 3 ∨ H13.IsA6Block L) :
     (blockZ L).relIndex (blockU L) ≤ 16 ∧
       ((pCoreOf 2 L).relIndex L = 168 ∨ (pCoreOf 2 L).relIndex L = 360) := by
-  rw [relIndex_pCoreOf_eq_card]
+  rw [S15223P4.B.relIndex_pCoreOf_eq_card_quot]
   rcases hB with ⟨-, α, hα, hker, β, hβ, hβker, -⟩ | ⟨-, ⟨e⟩, hU, hnat⟩
   · refine ⟨?_, Or.inl ?_⟩
     · have := Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective β hβ).toEquiv
@@ -71,7 +64,7 @@ theorem block_cards {L : Subgroup G} (hB : IsLnBlock L 3 ∨ H13.IsA6Block L) :
       norm_num
     · have := Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hα).toEquiv
       rw [hker] at this
-      rw [this, card_statedSL_three_two]
+      rw [this, StatedAPI.card_statedSL_three_zmod_two]
   · refine ⟨?_, Or.inr ?_⟩
     · obtain ⟨π, -, -, -, -, -, -, -, β, hβ, hβker, -⟩ := hnat
       set β' := β.comp (Subgroup.topEquiv (G := ↥(blockU L))).symm.toMonoidHom with hβ'
@@ -148,9 +141,9 @@ theorem relIndex_R1_le_sixteen (hB : IsLnBlock L 3 ∨ H13.IsA6Block L) {x : G} 
   have hU2 : IsPGroup 2 (blockU L) := hQ2.to_le hUQ
   have hxQ : x ∈ normalizer (Q : Set G) := hLQn hxL
   have hxU : x ∈ normalizer (blockU L : Set G) :=
-    mem_normalizer_commutator (hLQn hxL) (le_normalizer hxL)
+    mem_normalizer_commutator_of_mem (hLQn hxL) (le_normalizer hxL)
   have hQU : Q ≤ normalizer (blockU L : Set G) := fun q hq =>
-    mem_normalizer_commutator (le_normalizer hq)
+    mem_normalizer_commutator_of_mem (le_normalizer hq)
       (le_normalizer (LieType.BorelTits.pCoreOf_le 2 L hq))
   have hV1Z : fsuV1 T V ⊓ blockZ L = ⊥ := by
     rw [eq_bot_iff]
@@ -213,7 +206,7 @@ theorem relIndex_R1_le_sixteen (hB : IsLnBlock L 3 ∨ H13.IsA6Block L) {x : G} 
     (LieType.BorelTits.pCoreOf_isPGroup 2 (Lp ⊔ T)).to_le inf_le_left
   have hRLQ : R ⊓ L ≤ normalizer (Q : Set G) := inf_le_right.trans hLQn
   have hxRL : x ∈ normalizer ((R ⊓ L : Subgroup G) : Set G) :=
-    mem_normalizer_inf (LieType.BorelTits.le_normalizer_pCoreOf 2 (Lp ⊔ T) (mem_sup_left hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LieType.BorelTits.le_normalizer_pCoreOf 2 (Lp ⊔ T) (Subgroup.mem_sup_left hx))
       (le_normalizer hxL)
   have h8 : Q.relIndex (R ⊓ L) ≤ 8 := by
     have h1 := relIndex_mul_relIndex Q (R ⊓ L) L hQRL inf_le_right
@@ -233,7 +226,7 @@ theorem relIndex_R1_le_sixteen (hB : IsLnBlock L 3 ∨ H13.IsA6Block L) {x : G} 
     rw [relIndex_centralizer_eq_mul (x := x) hQRL hRLQ]
     exact Nat.mul_le_mul_right _ (relIndex_sup_le_four hx3 hRL2 hQRL hRLQ hxQ hxRL h8)
   have hRn : R ≤ normalizer ((R ⊓ L : Subgroup G) : Set G) := fun r hr =>
-    mem_normalizer_inf (le_normalizer hr) (S.T_L (S.R1_le_T hr))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hr) (S.T_L (S.R1_le_T hr))
   have hcommR : ∀ r ∈ R, x * r * x⁻¹ * r⁻¹ ∈ R ⊓ L := by
     intro r hr
     have h := S.comm_R1_mem hr hx

@@ -5,6 +5,10 @@ public import CFSG.RankThree.S4Free.Stellmacher34Defs
 public import CFSG.RankThree.S4Free.Stellmacher28
 import CFSG.RankThree.S4Free.Stellmacher33
 import CFSG.LieType.Ree.SuzukiSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -114,7 +118,7 @@ theorem normalizer_A_le (h : SzCfg T W R φ) (hc : LCfgCore (⊤ : Subgroup Λ) 
   by_contra hgW
   have hsup := h.sup_conj g hgW
   have hWA : W ≤ normalizer (A W (oTwo Λ) : Set Λ) :=
-    Stell33.le_normalizer_of_forall_conj_mem fun w hw y hy => by
+    HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun w hw y hy => by
       rw [h.comm_W hw hy.1, mul_inv_cancel_right]
       exact hy
   have hWgA : W.map (MulAut.conj g).toMonoidHom ≤ normalizer (A W (oTwo Λ) : Set Λ) := by
@@ -125,7 +129,7 @@ theorem normalizer_A_le (h : SzCfg T W R φ) (hc : LCfgCore (⊤ : Subgroup Λ) 
     exact sup_le hWA hWgA
   have hB : B W (oTwo Λ) u = A W (oTwo Λ) := by
     rw [← hc.map_conj_A]
-    exact Stell33.map_conj_eq_of_mem_normalizer
+    exact map_conj_eq_of_mem_normalizer'
       (by rw [normalizer_eq_top_iff.mpr hAn]; exact mem_top u)
   have hXA : oTwo Λ ≤ W := by
     rw [hX, X, hB, sup_idem]
@@ -310,7 +314,7 @@ theorem isNatSzExt (h : SzCfg T W R φ) (hc : LCfgCore (⊤ : Subgroup Λ) W (oT
     have hinv : ρ g⁻¹ ∈ CFSG.Quasithin.stabSub Z₀ := by
       rw [map_inv]
       exact inv_mem hgs
-    refine Stell33.mem_normalizer_of_conj (key g hgs) fun x hx => ?_
+    refine mem_normalizer_of_both (key g hgs) fun x hx => ?_
     have := key g⁻¹ hinv x hx
     rwa [inv_inv] at this
   have hgen : ∀ U : Subgroup (ModPD (oTwo Λ) Dd), (∀ l ∈ ρ.range, Z₀.map l.toMonoidHom ≤ U) →

@@ -3,6 +3,14 @@ module
 public import CFSG.Quasithin.MS93.ASC134
 public import CFSG.Quasithin.MS93.ASC134NCLin
 public import CFSG.Quasithin.MS93.ASC134Ord
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -54,14 +62,14 @@ theorem exists_standard_natural {L W T : Subgroup G} {F : Type} [Field F] [Finty
     funext i
     rw [Subsingleton.elim i 0]
     have := congrArg (fun x => ((γ⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x) huv
-    simp only [hb, ← sl3_mulVec_mul, inv_mul_cancel, sl3_one_mulVec] at this
+    simp only [hb, ← M16.coe_mul_mulVec, inv_mul_cancel, sl3_one_mulVec] at this
     exact this
   · intro v
     obtain ⟨u, hu⟩ := hβs (Multiplicative.ofAdd fun _ => ((γ⁻¹ : SL3 F) :
       Matrix (Fin 3) (Fin 3) F) *ᵥ v)
     refine ⟨u, ?_⟩
     simp only [hb, hu, toAdd_ofAdd]
-    rw [← sl3_mulVec_mul, mul_inv_cancel, sl3_one_mulVec]
+    rw [← M16.coe_mul_mulVec, mul_inv_cancel, sl3_one_mulVec]
   · intro ℓ u v huv
     have := hβeq ℓ u v huv 0
     simp only [moduleAct, Bool.false_eq_true, ↓reduceIte] at this
@@ -69,7 +77,7 @@ theorem exists_standard_natural {L W T : Subgroup G} {F : Type} [Field F] [Finty
       simp only [hα₁, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
     simp only [hb, this, hcoe]
-    rw [← sl3_mulVec_mul, hcomm, sl3_mulVec_mul]
+    rw [← M16.coe_mul_mulVec, hcomm, M16.coe_mul_mulVec]
 
 theorem notCentralizerCore_of_natural {G₀ R L W : Subgroup G} (h : PUHyp G₀ R L)
     {F : Type} [Field F] [Fintype F] {n : ℕ} (hF : Fintype.card F = 2 ^ n)
@@ -82,7 +90,7 @@ theorem notCentralizerCore_of_natural {G₀ R L W : Subgroup G} (h : PUHyp G₀ 
         ¬ W ≤ Subgroup.centralizer (X : Set G) ∧ X ≤ R) :
     C134NotCentralizerCore G₀ R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := charP_two_of_card_eq hF
+  have : CharP F 2 := SBc17.charP_two_of_card_eq_pow hF
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
   have hn : 1 ≤ n := one_le_of_card_eq_two_pow hF
   have hq : 2 ≤ Nat.card F := by
@@ -97,11 +105,11 @@ theorem notCentralizerCore_of_natural {G₀ R L W : Subgroup G} (h : PUHyp G₀ 
   have hSL : IsSylowTwoOf (S ⊓ L) L :=
     RankOneRecog.isSylowTwoOf_inf_of_subnormal hS h.L_le hLn.isSubnormal
   have hRN : R ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-    hRS.trans (le_normalizer_inf Subgroup.le_normalizer (hS.1.trans h.le_normalizer))
+    hRS.trans (le_normalizer_inf' Subgroup.le_normalizer (hS.1.trans h.le_normalizer))
   obtain ⟨X, ⟨P, hP, hSLP, rfl⟩, hidx, hnc, hXR⟩ := hQj (S ⊓ L) hSL hRN
   obtain ⟨α₁, b, hα₁, hker₁, hα₁S, hb, hbeq⟩ := exists_standard_natural hF hα hW hSL
   have hPL : P ≤ L := hP.1.1
-  have hXL : pCoreOf 2 P ≤ L := (pCoreOf_le' P).trans hPL
+  have hXL : pCoreOf 2 P ≤ L := (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le P).trans hPL
   set A : Subgroup (SL3 F) := ((pCoreOf 2 P).subgroupOf L).map α₁ with hA
   have hinvP : ∀ t : ↥L, (t : G) ∈ P → ∀ v ∈ fixN A,
       ((α₁ t : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ fixN A := by
@@ -109,14 +117,14 @@ theorem notCentralizerCore_of_natural {G₀ R L W : Subgroup G} (h : PUHyp G₀ 
     obtain ⟨x', hx', rfl⟩ := hg
     have hconj : t⁻¹ * x' * t ∈ (pCoreOf 2 P).subgroupOf L := by
       rw [Subgroup.mem_subgroupOf]
-      have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf P (P.inv_mem ht))
+      have := (Subgroup.mem_normalizer_iff.mp (AGLEmbeddingD2.le_normalizer_twoCore P (P.inv_mem ht))
         (x' : G)).mp hx'
       simpa using this
     have hfix := hv _ ⟨_, hconj, rfl⟩
     have e : α₁ x' * α₁ t = α₁ t * α₁ (t⁻¹ * x' * t) := by
       rw [map_mul, map_mul, map_inv]
       group
-    rw [← sl3_mulVec_mul, e, sl3_mulVec_mul, hfix]
+    rw [← M16.coe_mul_mulVec, e, M16.coe_mul_mulVec, hfix]
   have hinvS : ∀ g ∈ (sStar : Subgroup (SL3 F)), ∀ v ∈ fixN A,
       ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ fixN A := by
     intro g hg v hv
@@ -168,7 +176,7 @@ theorem notCentralizerCore_of_natural {G₀ R L W : Subgroup G} (h : PUHyp G₀ 
       rw [h0, h1, mul_one] at hrel
       omega
     · exfalso
-      rw [h0, card_pt0] at hrel
+      rw [h0, ML3.card_pt0] at hrel
       have h3 : Nat.card F ^ 3 = Nat.card F ^ 2 * Nat.card F := by ring
       rw [h3] at hrel
       have h4 := Nat.eq_of_mul_eq_mul_right (by omega : 0 < Nat.card F) hrel
@@ -264,7 +272,7 @@ theorem notCentralizerCore_of_natural {G₀ R L W : Subgroup G} (h : PUHyp G₀ 
       _ = (ℓ₀ * c) * w := by rw [hcℓ]
       _ = ℓ₀ * (c * w) := mul_assoc _ _ _
   have hconjO : (ℓ₀ : G) * x₀ * (ℓ₀ : G)⁻¹ ∈ pCoreOf 2 C :=
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf C hℓ₀C) x₀).mp hx₀O
+    (Subgroup.mem_normalizer_iff.mp (AGLEmbeddingD2.le_normalizer_twoCore C hℓ₀C) x₀).mp hx₀O
   have hmO := (pCoreOf 2 C).mul_mem hx₀O hconjO
   obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 C ⟨_, hmO⟩
   have hk' : (x₀ * (ℓ₀ * x₀ * ℓ₀⁻¹)) ^ 2 ^ k = 1 := by
@@ -273,20 +281,20 @@ theorem notCentralizerCore_of_natural {G₀ R L W : Subgroup G} (h : PUHyp G₀ 
     simpa using this
   have hM := congrArg α₁ hk'
   rw [map_pow, map_one, map_mul, map_mul, map_mul, map_inv, hx₀, hℓ₀] at hM
-  exact threeElt_ne_one (eq_one_of_pow_two_pow_of_pow_three hM threeElt_pow_three)
+  exact threeElt_ne_one (eq_one_of_pow_two_pow_of_pow_three' hM threeElt_pow_three)
 
 theorem Uq_le_centerOf_Vq {M T L : Subgroup G} (h : PUHyp M T L) :
     Uq M T L ≤ centerOf (Vq M L) := by
   show Uq M T L ≤ Vq M L ⊓ Subgroup.centralizer (Vq M L : Set G)
   refine le_inf (Subgroup.commutator_mono h.Z0q_le_pCoreOf le_rfl) fun u hu => ?_
   have huC : u ∈ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
-    A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ (h.Uq_le_Xq hu))
+    A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (h.Uq_le_Xq hu))
   exact Subgroup.centralizer_le (Vq_le_pCoreOf h.L_le) huC
 
 theorem le_normalizer_centerOf_Vq {M T L : Subgroup G} (h : PUHyp M T L) :
     M ≤ Subgroup.normalizer (centerOf (Vq M L) : Set G) :=
-  le_normalizer_inf (le_normalizer_Vq h.le_normalizer)
-    (le_normalizer_centralizer (le_normalizer_Vq h.le_normalizer))
+  le_normalizer_inf' (le_normalizer_Vq h.le_normalizer)
+    (le_normalizer_centralizer_of_le_normalizer (le_normalizer_Vq h.le_normalizer))
 
 theorem c134NotCentralizer11_holds : C134NotCentralizer11 := by
   intro G _ _ G₀ R L hMS hL hG h hX h11
@@ -319,7 +327,7 @@ theorem c134NotCentralizer13_holds : C134NotCentralizer13 := by
   have hn : 1 ≤ n := one_le_of_card_eq_two_pow hF
   have hGZ : G₀ ≤ Subgroup.normalizer (centerOf (Vq G₀ L) : Set G) := le_normalizer_centerOf_Vq h
   have hGW : G₀ ≤ Subgroup.normalizer ((⁅centerOf (Vq G₀ L), L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hGZ h.le_normalizer
+    CFSG.le_normalizer_commutator_of hGZ h.le_normalizer
   have hWZ : ⁅centerOf (Vq G₀ L), L⁆ ≤ centerOf (Vq G₀ L) :=
     commutator_le_left_of_le_normalizer (h.L_le.trans hGZ)
   refine notCentralizerCore_of_natural h hF hα hmod.2 hU (fun x hx => ?_) (fun T hT hRT => ?_)
@@ -337,7 +345,7 @@ theorem c134NotCentralizer13_holds : C134NotCentralizer13 := by
       u, hu, by group⟩
   · obtain ⟨X, hXpar, hidx, hXR⟩ := hQj T hT hRT
     obtain ⟨P, hP, -, hXP⟩ := id hXpar
-    have hXL : X ≤ L := hXP ▸ (pCoreOf_le' P).trans hP.1.1
+    have hXL : X ≤ L := hXP ▸ (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le P).trans hP.1.1
     refine ⟨X, hXpar, ?_, fun hle => ?_, hXR⟩
     · rw [Subgroup.inf_relIndex_left]
       have hne : (Subgroup.centralizer (X : Set G)).relIndex (centerOf (Vq G₀ L)) ≠ 0 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,16 +12,6 @@ open scoped MatrixGroups commutatorElement
 namespace CFSG.GH74.GLS.LU.Local.Five
 
 theorem zmod_five_cube_root_eq_one : ∀ r : ZMod 5, r ^ 3 = 1 → r = 1 := by decide
-
-theorem center_specialLinear_three_zmod_five_eq_bot : Subgroup.center SL(3, ZMod 5) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have h1 : r = 1 := zmod_five_cube_root_eq_one r (by simpa using hr)
-  subst h1
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_one, ← hrA, map_one]
 
 theorem statedScalars_three_zmod_five_subgroupOf_eq_bot :
     (StatedScalars (Fin 3) (ZMod 5)).subgroupOf (StatedSL 3 (ZMod 5)) = ⊥ := by

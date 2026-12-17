@@ -3,6 +3,7 @@ module
 public import Certificates.Certificate260392
 public import CFSG.Quasithin.Background.SmithB45ExcHSRuLift
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42RuMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,9 +12,6 @@ namespace CFSG.Quasithin.B45Exc.Ru
 open CFSG.Quasithin.B45Exc CFSG.Quasithin.B45Exc.Tab CFSG.Quasithin.B45Exc.HSRu
   CFSG.QuasithinUnique.Setup CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.Setup.Family
   CFSG.QuasithinUnique.Bridge.RuExcl CFSG.Sporadic.RuSchreier CFSG.Blueprint
-
-theorem ru_b29_check : ruB29Check = true :=
-  Certificates.certificate260392
 
 theorem card_fixFinset_eq {n : ℕ} (g : Equiv.Perm (Fin n)) :
     (fixFinset g).card = (fixSet g).ncard := by
@@ -38,7 +36,7 @@ theorem two_pow_le_index_of_pow_29 {W : Type} [CommGroup W] [Finite W]
     2 ^ 28 ≤ (fixV (Subgroup.zpowers y)).index := by
   have : Fact (Nat.Prime 29) := ⟨by norm_num⟩
   have h := two_pow_orderOf_le_index_fixV hW (p := 29) (by norm_num) (orderOf_eq_prime h29 h1)
-  rwa [orderOf_two_zmod_29] at h
+  rwa [orderOf_two_zmod_twentyNine] at h
 
 theorem ru_order29 :
     ∃ g ∈ ruP, (ruA0 * (g * ruA0 * g⁻¹)) ^ 29 = 1 ∧ ruA0 * (g * ruA0 * g⁻¹) ≠ 1 := by
@@ -47,7 +45,7 @@ theorem ru_order29 :
   have hy : PRep 4060 (pMul 4060 ruA0P (pConj 4060 (pWord 4060 ruGens ruB29W) ruA0P))
       (ruA0 * (g * ruA0 * g⁻¹)) :=
     pRep_ruA0P.mul ((hgr.mul pRep_ruA0P).mul hgr.inv)
-  exact ⟨g, hg, orderCheck_spec hy ru_b29_check⟩
+  exact ⟨g, hg, orderCheck_spec hy CertificateChecks.Batch260392.ru_b29⟩
 
 section Disp
 
@@ -60,7 +58,7 @@ theorem ru_disp_2B
     2 ^ 14 ≤ (fixV (Subgroup.zpowers (b : MulAut W))).index := by
   obtain ⟨G₀, hG₀, h29, h1⟩ := ru_order29
   have hy₀ : ruA0 * (G₀ * ruA0 * G₀⁻¹) ∈ ruP :=
-    ruP.mul_mem ruA0_mem (ruP.mul_mem (ruP.mul_mem hG₀ ruA0_mem) (ruP.inv_mem hG₀))
+    ruP.mul_mem EvenSporadicStandard.Induction.TMemRu.tmA0_mem (ruP.mul_mem (ruP.mul_mem hG₀ EvenSporadicStandard.Induction.TMemRu.tmA0_mem) (ruP.inv_mem hG₀))
   obtain ⟨z, -, hzle, hzn⟩ := ψ.exists_mem_dihedral b hg hG₀ hb hy₀
   have hz1 : z ≠ 1 := fun h => h1 (by simpa using (hzn 1).1 (by rw [pow_one, h]))
   have h := (two_pow_le_index_of_pow_29 hW ((hzn 29).2 h29) hz1).trans hzle

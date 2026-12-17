@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma27A
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L2_4_27
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDK6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,7 +57,7 @@ theorem blockD_inf_sup_conj (hD : AppC.C56DoubleA3)
   have hcs := hcfg.cs
   have hA := hcfg.isA4
   have hAs := hcfg.isA4s
-  have hxNS : x ∈ normalizer (S : Set G) := normalizer_of_relIndex_two hSM hidx hxM
+  have hxNS : x ∈ normalizer (S : Set G) := le_normalizer_of_relIndex_two hSM hidx hxM
   have hU0eq : blockU0 S L = blockU L ⊔ blockU2 L s := hcfg.blockU0_eq hU0
   have hUL : blockU L ≤ L := hA.le
   have hU₂Ls : blockU2 L s ≤ conjR L s := hAs.le
@@ -81,10 +85,10 @@ theorem blockD_inf_sup_conj (hD : AppC.C56DoubleA3)
   have hQC : ∀ w ∈ pCoreOf 2 H, w ∈ centralizer (blockU L : Set G) ∧
       w ∈ centralizer (blockU2 L s : Set G) := fun w hw => pCoreOf_le_centralizer hcfg hU0 hQ hw
   have hnormS : S ≤ normalizer (blockD S L : Set G) := fun g hg =>
-    C5.mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (C5.mem_normalizer_centralizer (C56.S_le_normalizer_conjJoin L hg))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
+      (mem_normalizer_centralizer_of_mem (C56.S_le_normalizer_conjJoin L hg))
   have hSY : S ≤ normalizer ((blockU0 S L ⊔ conjR (blockU0 S L) x : Subgroup G) : Set G) :=
-    fun g hg => C1.mem_normalizer_sup (hSU0 hg) (hSU0x hg)
+    fun g hg => mem_normalizer_sup' (hSU0 hg) (hSU0x hg)
   have hYS : blockU0 S L ⊔ conjR (blockU0 S L) x ≤ S := sup_le hU0S hU0xS
   have hinf : blockD S L ⊓ (blockU0 S L ⊔ conjR (blockU0 S L) x) = ⊥ := by
     rw [eq_bot_iff]
@@ -183,7 +187,7 @@ theorem lemma2_4_27A3
   have hD : AppC.C56DoubleA3 := AppD.c56DoubleA3
   obtain ⟨s, hcfg⟩ := exists_A3A3 hcs h3 hne
   obtain ⟨hidx, hbJ, hJT⟩ := h27_1 G T M H S L hcs h3 hne
-  have hTN : T ≤ normalizer (S : Set G) := normalizer_of_relIndex_two hcs.le_T hidx
+  have hTN : T ≤ normalizer (S : Set G) := le_normalizer_of_relIndex_two hcs.le_T hidx
   obtain ⟨hU0, hDab, hbD, hQ, -, -, hx⟩ := hD G T M H S L hcs h3 hne T hcs.le_T le_rfl hidx
   have hQ' : pCoreOf 2 H = blockD S L ⊔ blockU0 S L := by rw [← hbD]; exact hQ
   have hUL : blockU L ≤ L := hcfg.isA4.le
@@ -200,7 +204,7 @@ theorem lemma2_4_27A3
     have hxN : x ∈ normT T S := ⟨hxT, hTN hxT⟩
     obtain ⟨A₁, hA₁, hAmax⟩ := hC4 (Or.inr ⟨h3, hne⟩) x hxN hxS r hrS (by rw [← hbJ]; exact hrB)
     refine ⟨A₁, hA₁, fun B => ?_⟩
-    have hJle : thompsonJ T ≤ S := hJT ▸ thompsonJ_le_self S
+    have hJle : thompsonJ T ≤ S := hJT ▸ S152Fin.thompsonJ_le_left S
     exact (isMaxElemAbelian_iff_of_thompsonJ_le hcs.le_T hJle).symm.trans (hAmax B)
   ·
     rw [hTC]

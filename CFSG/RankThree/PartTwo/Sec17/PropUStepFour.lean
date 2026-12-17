@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.PropUStepTwoA
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res3ProofMeet
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJNative
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -67,14 +68,6 @@ theorem no_p_subgroup_normalized_by_inner_nine
   rw [hPbot, Subgroup.mem_bot] at hxP
   rw [← hx, hxP, map_one]
 
-theorem pu_pCoreOf_eq_map (p : ℕ) {G : Type*} [Group G] (H : Subgroup G) :
-    CFSG.Open.pCoreOf p H = (CFSG.pCore p ↥H).map H.subtype := rfl
-
-theorem pu_mem_pCoreOf_iff {p : ℕ} {G : Type*} [Group G] {H : Subgroup G} (x : ↥H) :
-    (x : G) ∈ CFSG.Open.pCoreOf p H ↔ x ∈ CFSG.pCore p ↥H := by
-  rw [pu_pCoreOf_eq_map]
-  exact Subgroup.mem_map_iff_mem H.subtype_injective
-
 theorem equiv_J2_of_covers {G : Type} [Group G] [Finite G] {Y₀ X : Subgroup G} (hXY : X ≤ Y₀)
     (hXV : X ⊓ CFSG.Open.pCoreOf 2 Y₀ = ⊥) (hcov : Y₀ = X ⊔ CFSG.Open.pCoreOf 2 Y₀)
     (hYJ : Nonempty (↥Y₀ ⧸ CFSG.pCore 2 ↥Y₀ ≃* J2)) : Nonempty (↥X ≃* J2) := by
@@ -93,7 +86,7 @@ theorem equiv_J2_of_covers {G : Type} [Group G] [Finite G] {Y₀ X : Subgroup G}
   have htop : X.subgroupOf Y₀ ⊔ CFSG.pCore 2 ↥Y₀ = ⊤ := by
     apply Subgroup.map_injective Y₀.subtype_injective
     rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hXY,
-      ← pu_pCoreOf_eq_map 2 Y₀, ← hcov]
+      ← openPCoreOf_eq_map_pCore 2 Y₀, ← hcov]
     exact (Subgroup.range_subtype Y₀).symm.trans (MonoidHom.range_eq_map _)
   have hsurj : Function.Surjective f := by
     intro q

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveEpsS1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -63,7 +66,7 @@ theorem outer_sylow (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGroup G)
     lt_of_le_of_ne hS₁S (h.outer_sup_ne_sylow hP hPC hx hV' hGold hGs hP64 S).symm
   obtain ⟨S₂, hS₂⟩ : ∃ S₂ : Subgroup G,
       (S : Subgroup G) ⊓ normalizer ((P ⊔ zpowers x : Subgroup G) : Set G) = S₂ := ⟨_, rfl⟩
-  have hS₁S₂ : P ⊔ zpowers x < S₂ := hS₂ ▸ lt_inf_normalizer hSp hS₁S'
+  have hS₁S₂ : P ⊔ zpowers x < S₂ := hS₂ ▸ CGT.PushingUpLit.T2KSW.WeakCl.lt_inf_normalizer_aux hSp hS₁S'
   have hS₂S : S₂ ≤ S := hS₂ ▸ inf_le_left
   have hS₂N : S₂ ≤ normalizer ((P ⊔ zpowers x : Subgroup G) : Set G) := hS₂ ▸ inf_le_right
   have hS₂p : IsPGroup 2 S₂ := hSp.to_le hS₂S
@@ -96,8 +99,8 @@ theorem outer_sylow (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGroup G)
       (isElemAbelian_rightConjugate hV'.elem s) (by rw [rightConjugate_card, hV'.card]) with
       h1 | h1
     · exact h1
-    · exact absurd (rightConjugate_injective (hVs.trans h1.symm)) hVV'
-  obtain ⟨s₀, hs₀, hs₀S₁⟩ := IsConcreteLE.exists_of_lt hS₁S₂
+    · exact absurd (AS81.HeEnd.rightConjugate_injective (hVs.trans h1.symm)) hVV'
+  obtain ⟨s₀, hs₀, hs₀S₁⟩ := exists_mem_notMem_of_lt hS₁S₂
   have hidx : (P ⊔ zpowers x).relIndex S₂ = 2 := by
     change ((P ⊔ zpowers x).subgroupOf S₂).index = 2
     rw [Subgroup.index_eq_two_iff_exists_notMem_and]
@@ -124,7 +127,7 @@ theorem outer_sylow (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGroup G)
     by_cases hES₁' : E ≤ P ⊔ zpowers x
     · exact hES₁ E hES₁' hE hE16
     exfalso
-    obtain ⟨e, heE, heS₁⟩ := IsConcreteLE.not_le_iff_exists.mp hES₁'
+    obtain ⟨e, heE, heS₁⟩ := not_le_iff_exists_mem_notMem.mp hES₁'
     obtain ⟨hVe, hV'e⟩ := hswap e (hES heE) heS₁
     have hcomm : ∀ y ∈ E, ∀ y' ∈ E, y * y' * y⁻¹ = y' := by
       intro y hy y' hy'
@@ -134,7 +137,7 @@ theorem outer_sylow (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGroup G)
       group
     have hsub : P ⊓ E ≤ V₀ := by
       rcases h.le_or_le_of_elemAbelian hP hPC hV'.inv hV₀V' inf_le_left
-        (isElemAbelian_of_le hE inf_le_right) with h1 | h1
+        (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hE inf_le_right) with h1 | h1
       · intro y hy
         rw [← hV'.inf]
         refine mem_inf.mpr ⟨h1 hy, ?_⟩
@@ -162,7 +165,7 @@ theorem outer_sylow (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGroup G)
       have := card_le_of_le hle'
       rw [h.card_V₀] at this
       omega
-    · obtain ⟨u, huS₁E, huP⟩ := IsConcreteLE.not_le_iff_exists.mp hS₁E
+    · obtain ⟨u, huS₁E, huP⟩ := not_le_iff_exists_mem_notMem.mp hS₁E
       obtain ⟨huS₁, huE⟩ := mem_inf.mp huS₁E
       have hxu : x * u ∈ P := ((outer_mem_sup_iff hx).mp huS₁).resolve_left huP
       have hle4 : P.relIndex E ≤ 4 := by
@@ -188,7 +191,7 @@ theorem outer_sylow (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGroup G)
       n ∈ normalizer ((P ⊔ zpowers x : Subgroup G) : Set G) := by
     intro n hn hnV
     rw [← hS₂V]
-    exact mem_normalizer_inf hn (le_normalizer hnV)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hn (le_normalizer hnV)
   have hNS₂ : normalizer (S₂ : Set G) ≤ normalizer ((P ⊔ zpowers x : Subgroup G) : Set G) := by
     intro n hn
     have hS₂n : rightConjugate S₂ n = S₂ := (rightConjugate_eq_self_iff S₂ n).mpr hn
@@ -208,7 +211,7 @@ theorem outer_sylow (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGroup G)
   have hS₂eq : S₂ = S := by
     by_contra hne
     obtain ⟨n, hn, hnS₂⟩ :=
-      IsConcreteLE.exists_of_lt (lt_inf_normalizer hSp (lt_of_le_of_ne hS₂S hne))
+      exists_mem_notMem_of_lt (CGT.PushingUpLit.T2KSW.WeakCl.lt_inf_normalizer_aux hSp (lt_of_le_of_ne hS₂S hne))
     apply hnS₂
     rw [← hS₂]
     exact mem_inf.mpr ⟨(mem_inf.mp hn).1, hNS₂ (mem_inf.mp hn).2⟩
@@ -266,7 +269,7 @@ theorem outer_mul_mem_centralizer_V₀ {s : G} (hs : s ∈ (S : Subgroup G))
     (hsC : s ∉ centralizer (V₀ : Set G)) : s * x ∈ centralizer (V₀ : Set G) :=
   mul_mem_centralizer_of_card_four h.card_V₀ (fun _ hw => h.mul_self (h.V₀_le hw))
     S.isPGroup (h.outer_le_normalizer_V₀ hP hPC hx hIIa hV' hGold hGs hP64 S hS₁S) hs
-    (hS₁S (mem_sup_right (mem_zpowers x))) hsC (h.outer_not_mem_centralizer_V₀ hx)
+    (hS₁S (Subgroup.mem_sup_right (mem_zpowers x))) hsC (h.outer_not_mem_centralizer_V₀ hx)
 
 theorem outer_comm_z {s : G} (hs : s ∈ (S : Subgroup G)) : s * z = z * s := by
   by_cases hsC : s ∈ centralizer (V₀ : Set G)
@@ -283,7 +286,7 @@ theorem outer_sq_mem {s : G} (hs : s ∈ (S : Subgroup G)) : s * s ∈ P := by
   have hs1 : s * s ∈ P ⊔ zpowers x := by
     by_cases hsS₁ : s ∈ P ⊔ zpowers x
     · exact mul_mem hsS₁ hsS₁
-    · have := CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hidx (inv_mem hs) hs
+    · have := inv_mul_mem_of_not_mem hidx (inv_mem hs) hs
         (by rwa [inv_mem_iff]) hsS₁
       rwa [inv_inv] at this
   have hs2 : s * s ∈ centralizer (V₀ : Set G) := by
@@ -296,7 +299,7 @@ theorem outer_sq_mem {s : G} (hs : s ∈ (S : Subgroup G)) : s * s ∈ P := by
 
 theorem outer_relIndex_centralizer_V₀ :
     ((S : Subgroup G) ⊓ centralizer (V₀ : Set G)).relIndex S = 2 := by
-  have hxS : x ∈ (S : Subgroup G) := hS₁S (mem_sup_right (mem_zpowers x))
+  have hxS : x ∈ (S : Subgroup G) := hS₁S (Subgroup.mem_sup_right (mem_zpowers x))
   have hxC := h.outer_not_mem_centralizer_V₀ hx
   change (((S : Subgroup G) ⊓ centralizer (V₀ : Set G)).subgroupOf S).index = 2
   rw [Subgroup.index_eq_two_iff_exists_notMem_and]
@@ -328,7 +331,7 @@ theorem outer_mem_centralizer_V₀ {w : G} (hw : w ∈ V₀) (hw1 : w ≠ 1) (hw
 theorem outer_isRootInv_of_mem_V' {v : G} (hv : v ∈ V') (hv0 : v ∉ V₀) : IsRootInv A v := by
   obtain ⟨-, -, -, hswap, -⟩ := h.outer_sylow hP hPC hx hIIa hV' hGold hGs hP64 S hS₁S
   obtain ⟨s₀, hs₀, hs₀S₁⟩ :=
-    IsConcreteLE.exists_of_lt (h.outer_lt_sylow hP hPC hx hV' hGold hGs hP64 S hS₁S)
+    exists_mem_notMem_of_lt (h.outer_lt_sylow hP hPC hx hV' hGold hGs hP64 S hS₁S)
   obtain ⟨h1, -⟩ := hswap s₀ hs₀ hs₀S₁
   have hvV : s₀ * v * s₀⁻¹ ∈ R ⊔ T := by
     rw [← h1] at hv

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU2Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -28,19 +31,6 @@ theorem eq_of_swap_of_odd {G α : Type*} [Group G] [MulAction G α] [Finite G]
   calc a = (g ^ 2) ^ (m + 1) • a := (hfix _).symm
     _ = g • a := by rw [← hg]
     _ = b := h1
-
-theorem ncard_orbit_mul_card_inf {X α : Type*} [Group X] [MulAction X α] (K : Subgroup X)
-    (a : α) : (MulAction.orbit ↥K a).ncard * Nat.card ↥(K ⊓ MulAction.stabilizer X a) =
-      Nat.card K := by
-  rw [← MulAction.index_stabilizer]
-  have : Nat.card ↥(MulAction.stabilizer ↥K a) = Nat.card ↥(K ⊓ MulAction.stabilizer X a) :=
-    Nat.card_congr
-      { toFun := fun n => ⟨n.1.1, n.1.2, n.2⟩
-        invFun := fun x => ⟨⟨x.1, x.2.1⟩, x.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [← this]
-  exact Subgroup.index_mul_card _
 
 theorem card_stab_inf_le {X α : Type*} [Group X] [MulAction X α] [Finite X] (h : X) {a b c : α}
     (h1 : h • b = a) (h2 : h • a = c) :

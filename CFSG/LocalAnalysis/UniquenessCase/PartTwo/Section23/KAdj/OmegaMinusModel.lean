@@ -11,7 +11,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailPolar
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailWeylLift
-import CFSG.Foundations
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
@@ -39,12 +38,9 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.Quasithin.Background.A1cModuleCoprime
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.Quasithin.Vol2.Ch1Local
-import CFSG.Sporadic.J4Base
-import Certificates.Certificate8026Base
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 
 public section

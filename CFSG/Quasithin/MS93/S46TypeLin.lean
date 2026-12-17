@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4AEA
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -9,20 +10,6 @@ namespace CFSG.Quasithin.MS93.S46
 open Matrix
 
 variable {F : Type} [Field F]
-
-theorem eq_one_of_pow_two_pow_eq_one [CharP F 2] {a : F} {k : ℕ} (h : a ^ 2 ^ k = 1) :
-    a = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : (a - 1) ^ 2 ^ k = 0 := by rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp ((pow_eq_zero_iff (by positivity)).mp h1)
-
-theorem inv_mulVec_mulVec_SL3 (x : SL3 F) (v : Fin 3 → F) :
-    ((x⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ((x : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← coe_mul_SL3, inv_mul_cancel, coe_one_SL3, Matrix.one_mulVec]
-
-theorem mulVec_inv_mulVec_SL3 (x : SL3 F) (v : Fin 3 → F) :
-    (x : Matrix (Fin 3) (Fin 3) F) *ᵥ (((x⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← coe_mul_SL3, mul_inv_cancel, coe_one_SL3, Matrix.one_mulVec]
 
 theorem sup_span_eq_top {W : Submodule F (Fin 3 → F)} (hW : Module.finrank F W = 2)
     {v : Fin 3 → F} (hv : v ∉ W) : W ⊔ F ∙ v = ⊤ := by
@@ -74,7 +61,7 @@ theorem sub_mem_of_pow_two_pow [CharP F 2] {t : SL3 F} {k : ℕ} (ht : t ^ 2 ^ k
     have h3 : (1 - μ ^ 2 ^ k) • w ∈ S := by rw [h1]; exact hs'
     have := S.smul_mem (1 - μ ^ 2 ^ k)⁻¹ h3
     rwa [smul_smul, inv_mul_cancel₀ h2, one_smul] at this
-  rw [← e, eq_one_of_pow_two_pow_eq_one hμ, one_smul, add_sub_cancel_right]
+  rw [← e, eq_one_of_pow_two_pow hμ, one_smul, add_sub_cancel_right]
   exact hs
 
 theorem mulVec_eq_of_finrank_le_one [CharP F 2] {t : SL3 F} {k : ℕ} (ht : t ^ 2 ^ k = 1)
@@ -160,7 +147,7 @@ theorem mulVec_mem_commN_of_normalizes {E : Subgroup (SL3 F)} {n : SL3 F}
     have h := sub_mem_commN (hn e he) ((n : Matrix (Fin 3) (Fin 3) F) *ᵥ y)
     rw [Matrix.mulVec_sub]
     rwa [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-      inv_mulVec_mulVec_SL3] at h
+      mulVec_inv_mulVec] at h
   | zero => rw [Matrix.mulVec_zero]; exact Submodule.zero_mem _
   | add x y _ _ hx hy => rw [Matrix.mulVec_add]; exact Submodule.add_mem _ hx hy
   | smul c x _ hx => rw [Matrix.mulVec_smul]; exact Submodule.smul_mem _ c hx
@@ -174,7 +161,7 @@ theorem mulVec_mem_fixN_of_normalizes {E : Subgroup (SL3 F)} {n : SL3 F}
   calc (e : Matrix (Fin 3) (Fin 3) F) *ᵥ ((n : Matrix (Fin 3) (Fin 3) F) *ᵥ x) =
       (n : Matrix (Fin 3) (Fin 3) F) *ᵥ (((n⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
         ((e : Matrix (Fin 3) (Fin 3) F) *ᵥ ((n : Matrix (Fin 3) (Fin 3) F) *ᵥ x))) :=
-        (mulVec_inv_mulVec_SL3 n _).symm
+        (mulVec_mulVec_inv n _).symm
     _ = (n : Matrix (Fin 3) (Fin 3) F) *ᵥ x := by rw [h]
 
 theorem commute_of_normalizes [CharP F 2] {E : Subgroup (SL3 F)}
@@ -211,12 +198,6 @@ theorem mulVec_eq_of_mem_commN {E : Subgroup (SL3 F)} {Y : Submodule F (Fin 3 �
   | zero => exact Matrix.mulVec_zero _
   | add x y _ _ hx hy => rw [Matrix.mulVec_add, hx, hy]
   | smul c x _ hx => rw [Matrix.mulVec_smul, hx]
-
-theorem finrank_commN_le_two_of_pGroup [Finite F] [CharP F 2] {P : Subgroup (SL3 F)}
-    (hP : IsPGroup 2 P) : Module.finrank F (commN P) ≤ 2 := by
-  obtain ⟨x, hx⟩ := exists_conj_le_sStar hP
-  rw [← finrank_commN_map_conj x P, ← finrank_ln01 (F := F)]
-  exact Submodule.finrank_mono (commN_le_ln01_of_le_sStar hx)
 
 theorem finrank_fixN_pos [Finite F] [CharP F 2] {P : Subgroup (SL3 F)} (hP : IsPGroup 2 P) :
     0 < Module.finrank F (fixN P) := by

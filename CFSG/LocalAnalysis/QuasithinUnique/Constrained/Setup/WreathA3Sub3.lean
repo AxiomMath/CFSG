@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Sub2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilpA
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Lift3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -30,7 +33,7 @@ theorem a3LiftHyp {r : ℕ} {Lf : Fin r → Subgroup G} (E : ConjEnum T L Lf)
   have hLfN : ∀ i, Lf i ≤ N := fun i => by
     rw [hN_eq]
     exact le_iSup Lf i
-  have hHNR : blockQ (N ⊔ R) ⊔ N ≤ N ⊔ R := sup_le (C1.blockQ_le _) le_sup_left
+  have hHNR : blockQ (N ⊔ R) ⊔ N ≤ N ⊔ R := sup_le (Campbell.blockQ_le_self _) le_sup_left
   refine
     { Q_le := le_sup_left
       Q_norm := sup_le Subgroup.le_normalizer fun n hn => NR_norm_Q ((le_sup_left : N ≤ N ⊔ R) hn)
@@ -62,7 +65,7 @@ omit [Finite G] in
 theorem map_conj_thompsonJ {t : G} (ht : t ∈ T) :
     (CFSG.Quasithin.thompsonJ R).map (MulAut.conj t).toMonoidHom = CFSG.Quasithin.thompsonJ R := by
   have := GammaExtra.thompsonJ_map_equiv (MulAut.conj t) R
-  rw [GammaExtra.map_conj_eq_self_of_mem_normalizer (h.T_norm_R ht)] at this
+  rw [map_conj_eq_of_mem_normalizer' (h.T_norm_R ht)] at this
   exact this.symm
 
 omit [Finite G] in
@@ -75,7 +78,7 @@ theorem conj_L_J {t : G} (ht : t ∈ T) :
 omit [Finite G] in
 theorem conj_P_le_normalizer {t : G} : P.map (MulAut.conj t).toMonoidHom ≤
     normalizer ((L.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
-  rw [normalizer_map_equiv]
+  rw [Quasithin.HSType.normalizer_map_mulEquiv]
   exact Subgroup.map_mono h.L_norm
 
 end A3SubHyp
@@ -110,11 +113,11 @@ theorem subnormal_A3_quotient_actor_residual_family {X T N R P L : Subgroup G}
   have hHX : blockQ (N ⊔ R) ⊔ N ≤ X :=
     sup_le (h.Q_le_R.trans h.R_le_X) h.N_le
   have hHnorm : X ≤ normalizer ((blockQ (N ⊔ R) ⊔ N : Subgroup G) : Set G) := fun g hg =>
-    C1.mem_normalizer_sup (h.X_norm_Q hg) (h.N_norm hg)
+    mem_normalizer_sup' (h.X_norm_Q hg) (h.N_norm hg)
   have hnormal : ∀ i, ((Lf i).subgroupOf (blockQ (N ⊔ R) ⊔ N)).Normal := fun i =>
     (Subgroup.normal_subgroupOf_iff_le_normalizer (hL.L_le i)).2 (hL.H_le_normalizer_L i)
   have hsubn : ∀ i, ((Lf i).subgroupOf X).IsSubnormal := fun i =>
-    CFSG.QuasithinUnique.Setup.Layer.isSubnormal_trans (hL.L_le i) hHX (hnormal i).isSubnormal
+    fj_isSubnormal_subgroupOf_trans (hL.L_le i) hHX (hnormal i).isSubnormal
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hHX).2 hHnorm).isSubnormal
   have hmapmap : ∀ t t' : G, (L.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t').toMonoidHom =
       L.map (MulAut.conj (t' * t)).toMonoidHom := by
@@ -127,7 +130,7 @@ theorem subnormal_A3_quotient_actor_residual_family {X T N R P L : Subgroup G}
       CFSG.Quasithin.thompsonJ R := by
     intro t ht
     have := GammaExtra.thompsonJ_map_equiv (MulAut.conj t) R
-    rw [GammaExtra.map_conj_eq_self_of_mem_normalizer (h.T_norm_R ht)] at this
+    rw [map_conj_eq_of_mem_normalizer' (h.T_norm_R ht)] at this
     exact this.symm
   have hU : (⨆ i, blockQ (Lf i) : Subgroup G) = ⁅blockQ (N ⊔ R), N⁆ := by
     apply le_antisymm

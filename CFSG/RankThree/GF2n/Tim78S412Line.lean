@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S412Reduce
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.CGT.Timmesfeld75.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -137,7 +141,7 @@ theorem outer_exists_surj {h y e₀ : G} (hhP : conjSubgroup h B ≤ P)
       ((conjSubgroup h B).mul_mem ((conjSubgroup h B).inv_mem e'.2) e.2)
       (commutatorElement_eq_one_iff_mul_comm.mp h2)
     exact Subtype.ext (inv_mul_eq_one.mp h3).symm
-  have hcard : Nat.card B ≤ Nat.card (conjSubgroup h B) := (card_conjSubgroup h B).symm.le
+  have hcard : Nat.card B ≤ Nat.card (conjSubgroup h B) := (Stroth80.natCard_conjSubgroup h B).symm.le
   have hbij := hf.bijective_of_nat_card_le hcard
   intro b hb
   obtain ⟨e, he⟩ := hbij.2 ⟨b, hb⟩
@@ -186,8 +190,8 @@ theorem outer_P_le_normalizer_L :
   intro p hp
   refine Subgroup.mem_normalizer_fintype fun l hl => ?_
   have hAB : conjSubgroup g B ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hg b hb a ha).symm
-  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_mem_sup hAB hl
+    shift_le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hg b hb a ha).symm
+  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_sup hAB hl
   obtain ⟨hpa, hpaB⟩ := CFSG.RankThree.GF2n.Tim78.Hyp4.outer_conj_eq hg hp ha
   have hpb : p * b * p⁻¹ = b := by
     rw [show p * b = b * p from (H.center_Q hb (H.P_le_Q hp)).symm, mul_inv_cancel_right]
@@ -216,8 +220,8 @@ theorem outer_exists_point (hCen : BenderCenterInput) (hU : UnitaryTwoGeneration
     ∃ U : Subgroup G, (U = B ∨ ∃ p ∈ P, U = conjSubgroup p (conjSubgroup g B)) ∧
       U ∈ classIn B (B ⊔ conjSubgroup g B) ∧ w ∈ U := by
   have hAB : conjSubgroup g B ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hg b hb a ha).symm
-  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_mem_sup hAB hw
+    shift_le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hg b hb a ha).symm
+  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_sup hAB hw
   by_cases ha1 : a = 1
   · refine ⟨B, Or.inl rfl, ⟨⟨1, (conjSubgroup_one B).symm⟩, le_sup_left⟩, ?_⟩
     rw [ha1, mul_one]
@@ -267,8 +271,8 @@ theorem outer_classIn_cases (hCen : BenderCenterInput) (hU : UnitaryTwoGeneratio
 theorem outer_commutator_L_P {l p : G} (hl : l ∈ B ⊔ conjSubgroup g B) (hp : p ∈ P) :
     ⁅l, p⁆ ∈ B := by
   have hAB : conjSubgroup g B ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hg b hb a ha).symm
-  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_mem_sup hAB hl
+    shift_le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hg b hb a ha).symm
+  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_sup hAB hl
   have e : ⁅b * a, p⁆ = b * ⁅a, p⁆ * b⁻¹ * ⁅b, p⁆ := by
     simp only [commutatorElement_def]; group
   have h1 : ⁅b, p⁆ = 1 :=
@@ -280,7 +284,7 @@ theorem outer_conj_ne_of_not_cent {p : G} (hp : p ∈ P) (hCen : BenderCenterInp
     (hU : UnitaryTwoGenerationInput) (hpc : p ∉ centP B P g) :
     conjSubgroup p (conjSubgroup g B) ≠ conjSubgroup g B := fun h =>
   hpc (mem_centP.mpr ⟨hp, H.outer_comm_of_mem_normalizer hg hCen hU hp
-    (conjSubgroup_eq_self_iff.mp h)⟩)
+    (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h)⟩)
 
 omit [Finite G] in
 theorem outer_conj_ne_B {p : G} (hp : p ∈ P) : conjSubgroup p (conjSubgroup g B) ≠ B := by

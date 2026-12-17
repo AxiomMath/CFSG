@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.AmbientTwistedFrobeniusFixedNormalizer
 public import CFSG.ClassicalInvolution.Orders.Twisted
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
 public import CFSG.RankThree.Classical2.MatrixFrobeniusLang
+import CFSG.Mathlib.Tactic.CancelDenoms.Core
 
 public noncomputable section
 
@@ -66,18 +67,12 @@ section Torus
 
 variable {Ω : Type} [Field Ω]
 
-theorem torusGroup_le_adjointGroup_of_field {τ : Tag} {K : Type} [Field K] :
-    torusGroup τ K ≤ adjointGroup τ K := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, t⟩, rfl⟩
-  exact torusElt_mem_adjointGroup i t
-
 theorem natCard_graphFixedTorus_eq_compatSubgroup [IsAlgClosed Ω] {t : TwistTag}
     (Fr : Ω →+* Ω) :
     Nat.card (graphFixedTorus t Ω Fr) = Nat.card (compatSubgroup (t := t) Fr) := by
   refine (Nat.card_congr (Equiv.ofBijective (fun b : compatSubgroup (t := t) Fr =>
     (⟨rootDiagUnit t.tag b.1, rootDiagUnit_mem_torusGroup b.1,
-      torusGroup_le_adjointGroup_of_field (rootDiagUnit_mem_torusGroup b.1),
+      LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup b.1),
       twistHom_rootDiagUnit ((mem_compatSubgroup Fr).1 b.2)⟩ : graphFixedTorus t Ω Fr))
     ⟨fun b b' h => ?_, fun x => ?_⟩)).symm
   · exact Subtype.ext (rootDiagUnit_injective (congrArg Subtype.val h))
@@ -249,7 +244,7 @@ theorem twisted_E6_full_rational_fixed_group_order {ℓ f : ℕ} (hℓ : ℓ.Pri
       rcases hg with hg | hg <;> rw [hg] at hdvd
       · exact hp.one_lt.ne' (Nat.dvd_one.1 hdvd)
       · exact (by omega : p ≠ 3) ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 hdvd)
-    rw [hRC, Nat.factorization_mul hg0 hCpos, Finsupp.add_apply,
+    rw [hRC, Nat.factorization_mul hg0 hCpos, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hndvd, zero_add]
 
 end CFSG.RankThree.Classical2

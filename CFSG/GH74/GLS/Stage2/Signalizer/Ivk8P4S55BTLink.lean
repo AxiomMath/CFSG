@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTOut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTStmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55GenAct
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,15 +16,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.Local
 section Lemmas
 
 variable {A Γ₀ Γ : Type*} [Group A] [Group Γ₀] [Group Γ]
-
-theorem mem_normalizer_subgroupOf {C B : Subgroup A} {h : ↥B}
-    (hh : (h : A) ∈ normalizer (C : Set A)) :
-    h ∈ normalizer ((C.subgroupOf B : Subgroup ↥B) : Set ↥B) := by
-  rw [mem_normalizer_iff]
-  intro x
-  show (x : A) ∈ C ↔ ((h * x * h⁻¹ : ↥B) : A) ∈ C
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact mem_normalizer_iff.mp hh (x : A)
 
 theorem mem_normalizer_of_map {ι : Γ →* Γ₀} (hι : Function.Injective ι) {γ : Γ}
     {Q : Subgroup Γ} (h : ι γ ∈ normalizer ((Q.map ι : Subgroup Γ₀) : Set Γ₀)) :
@@ -100,15 +92,15 @@ theorem LinkB.exists_equiv (hq : IsQuasisimple ↥K) [K.Normal] (hL : LinkB H P 
   have : IsSimpleGroup (↥K ⧸ center ↥K) := hq.2.1
   obtain ⟨e, he⟩ := exists_equiv_of_solvable hq.2.2 hf₁s hf₂s hsol
   refine ⟨e, fun h hh => ?_⟩
-  have hhD : h ∈ normalizer (Dh : Set ↥H) := mem_normalizer_subgroupOf (hDln h hh)
+  have hhD : h ∈ normalizer (Dh : Set ↥H) := ComponentClassification.UnbalancedLayer.mem_normalizer_subgroupOf_of_mem (hDln h hh)
   have hπh : π h ∈ normalizer ((K.map ι : Subgroup Γ₀) : Set Γ₀) := by
     rw [← hDlK]
-    exact mem_normalizer_map_br π hhD
+    exact map_mem_normalizer π hhD
   obtain ⟨γ, hγ⟩ := hιN (π h) hπh
   refine ⟨γ, fun hP => ?_, fun hhg => ?_, fun y => ?_⟩
   · apply mem_normalizer_of_map hι
     rw [hγ, hP'ι]
-    exact mem_normalizer_map_br π (mem_normalizer_subgroupOf hP)
+    exact map_mem_normalizer π (ComponentClassification.UnbalancedLayer.mem_normalizer_subgroupOf_of_mem hP)
   · apply hι
     rw [hγ, hιa]
     exact congrArg π (Subtype.ext hhg)

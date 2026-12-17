@@ -126,7 +126,7 @@ theorem exists_conj_rootSL2_three (hL : ringChar L ≠ 2) {y : ModGL TwistTag.E6
       rootSL2 TwistTag.E6.tag L (Pi.single (t1Node 2) 1) A' := by
   have hd : rootSL2 TwistTag.E6.tag L (Pi.single (t1Node 2) 1) (-1) =
       rootDiagUnit TwistTag.E6.tag (signTuple TwistTag.E6.tag L (t1Node 2)) := by
-    rw [rootSL2_simple_eq, neg_one_eq_HSL_neg_one, simpleRootSL2_HSL, torusElt_neg_one_eq]
+    rw [rootSL2_simple_eq, ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL, simpleRootSL2_HSL, torusElt_neg_one_eq]
   have hyd : rootDiagUnit TwistTag.E6.tag (signTuple TwistTag.E6.tag L (t1Node 2)) * y *
       (rootDiagUnit TwistTag.E6.tag (signTuple TwistTag.E6.tag L (t1Node 2)))⁻¹ = y := by
     rw [← hd, ← hyt, mul_inv_cancel_right]

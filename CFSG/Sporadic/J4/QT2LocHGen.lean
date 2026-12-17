@@ -4,25 +4,15 @@ public import CFSG.Sporadic.J4.QT2LocRadGen
 public import Mathlib.Algebra.Order.Ring.Star
 public import Std.Tactic.BVDecide.Normalize.Bool
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.Sporadic.J4.QT2
 
 open scoped Pointwise
-
-theorem exists_conj_le_of_card {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (P K : Subgroup G) (hP : Nat.card P = p ^ (Nat.card G).factorization p)
-    (hK : IsPGroup p K) : ∃ g : G, ∀ k ∈ K, g * k * g⁻¹ ∈ P := by
-  obtain ⟨Q, hKQ⟩ := hK.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q (Sylow.ofCard P hP)
-  have hP' : (P : Subgroup G) = MulAut.conj g • (Q : Subgroup G) := by
-    have := congrArg (fun S : Sylow p G => (S : Subgroup G)) hg
-    simpa [Sylow.coe_subgroup_smul, Sylow.coe_ofCard] using this.symm
-  refine ⟨g, fun k hk => ?_⟩
-  rw [hP']
-  exact (Subgroup.mem_smul_pointwise_iff_exists _ (MulAut.conj g) _).2
-    ⟨k, hKQ hk, by simp [MulAut.smul_def]⟩
 
 theorem card_modEq_one_of_fpf {G : Type*} [Group G] [Finite G] (x : G) (hx : orderOf x = 5)
     (W : Subgroup G) (hW : ∀ w ∈ W, x * w * x⁻¹ ∈ W)
@@ -51,10 +41,10 @@ theorem card_modEq_one_of_fpf {G : Type*} [Group G] [Finite G] (x : G) (hx : ord
     ext w
     rw [pow_one, hσn, hx5]
     simp
-  have h1 := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) hσ5
-  have h2 : σ.supportᶜ = {1} := by
+  have h1 := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) hσ5
+  have h2 : σ.supportFinsetᶜ = {1} := by
     ext w
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · intro hw
       apply Subtype.ext
@@ -117,7 +107,7 @@ theorem exists_conj_into_of_involution {G : Type*} [Group G] [Finite G] (H P : S
     rcases (Nat.dvd_prime Nat.prime_two).1 hord with h1 | h1
     · exact IsPGroup.of_card (n := 0) (by rw [hc, h1]; rfl)
     · exact IsPGroup.of_card (n := 1) (by rw [hc, h1]; rfl)
-  obtain ⟨g, hg⟩ := exists_conj_le_of_card (P.subgroupOf H) (Subgroup.zpowers (⟨h, hh⟩ : ↥H)) hP'
+  obtain ⟨g, hg⟩ := exists_conj_le_sylow_of_card (P.subgroupOf H) (Subgroup.zpowers (⟨h, hh⟩ : ↥H)) hP'
     hK
   refine ⟨g.1, g.2, ?_⟩
   exact Subgroup.mem_subgroupOf.1 (hg _ (Subgroup.mem_zpowers _))
@@ -140,16 +130,6 @@ theorem norm_conj {G : Type*} [Group G] (ξ a b c d e : G) :
     ξ * (a * b * c * d * e) * ξ⁻¹ =
       (ξ * a * ξ⁻¹) * (ξ * b * ξ⁻¹) * (ξ * c * ξ⁻¹) * (ξ * d * ξ⁻¹) * (ξ * e * ξ⁻¹) := by
   group
-
-theorem comm_of_conj_eq {G : Type*} [Group G] {ξ N : G} (h : ξ * N * ξ⁻¹ = N) :
-    ξ * N = N * ξ := by
-  calc ξ * N = (ξ * N * ξ⁻¹) * ξ := by group
-    _ = N * ξ := by rw [h]
-
-theorem eq_one_of_conj_eq_one {G : Type*} [Group G] {h v : G} (e : h⁻¹ * v * h = 1) :
-    v = 1 := by
-  calc v = h * (h⁻¹ * v * h) * h⁻¹ := by group
-    _ = 1 := by rw [e]; group
 
 theorem card_conjSub {G : Type*} [Group G] (c : G) (N : Subgroup G) :
     Nat.card (conjSub c N) = Nat.card N :=
@@ -174,28 +154,13 @@ theorem comm_rot5 {G : Type*} [Group G] {a b c d e : G} (h1 : a * b = b * a)
     _ = (b * a) * c * d * e := by group
     _ = (a * b) * c * d * e := by rw [h1]
 
-theorem conj_step {G : Type*} [Group G] (a v : G) (n : ℕ) :
-    a * (a ^ n * v * (a ^ n)⁻¹) * a⁻¹ = a ^ (n + 1) * v * (a ^ (n + 1))⁻¹ := by
-  rw [pow_succ']
-  group
-
-theorem pow_conj_mem_gen {G : Type*} [Group G] {V : Subgroup G} {x : G}
-    (h : ∀ v ∈ V, x * v * x⁻¹ ∈ V) : ∀ n : ℕ, ∀ v ∈ V, x ^ n * v * (x ^ n)⁻¹ ∈ V
-  | 0, v, hv => by simpa using hv
-  | n + 1, v, hv => by
-    have := pow_conj_mem_gen h n _ (h v hv)
-    have e : x ^ n * (x * v * x⁻¹) * (x ^ n)⁻¹ = x ^ (n + 1) * v * (x ^ (n + 1))⁻¹ := by
-      rw [pow_succ']
-      group
-    rwa [e] at this
-
 theorem norm_five_eq_one {G : Type*} [Group G] {V : Subgroup G} {ξ v0 : G} (w : ℕ → G)
     (hw : ∀ i, w i = ξ ^ i * v0 * (ξ ^ i)⁻¹) (hξ5 : ξ ^ 5 = 1) (hv0 : v0 ∈ V)
     (hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hξV : ∀ v ∈ V, ξ * v * ξ⁻¹ ∈ V)
     (hfpf : ∀ v ∈ V, ξ * v = v * ξ → v = 1) : w 0 * w 1 * w 2 * w 3 * w 4 = 1 := by
   have hwV : ∀ i, w i ∈ V := fun i => by
     rw [hw]
-    exact pow_conj_mem_gen hξV i v0 hv0
+    exact conj_pow_mem hξV i v0 hv0
   have hwsucc : ∀ i, ξ * w i * ξ⁻¹ = w (i + 1) := fun i => by
     rw [hw, hw, conj_step]
   have hw5 : w 5 = w 0 := by
@@ -209,6 +174,6 @@ theorem norm_five_eq_one {G : Type*} [Group G] {V : Subgroup G} {ξ v0 : G} (w :
   rw [hwsucc, hwsucc, hwsucc, hwsucc, hwsucc, hw5] at e1
   have e2 : w 1 * w 2 * w 3 * w 4 * w 0 = w 0 * w 1 * w 2 * w 3 * w 4 :=
     comm_rot5 (hcomm 0 1) (hcomm 0 2) (hcomm 0 3) (hcomm 0 4)
-  exact comm_of_conj_eq (e1.trans e2)
+  exact commute_of_conj_eq (e1.trans e2)
 
 end CFSG.Sporadic.J4.QT2

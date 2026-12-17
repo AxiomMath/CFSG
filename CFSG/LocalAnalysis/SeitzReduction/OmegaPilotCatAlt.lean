@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatStatement
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatAlt
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatTypeDet
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -19,16 +22,6 @@ theorem card_of_lieModel_POmega_two {X : Type} [Group X] {t : StatedLieTag} {m f
     Nat.card X = F4Pilot.evenLieOrder t m f :=
   F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by rcases ht with rfl | rfl <;> decide) h
 
-theorem prod_two_mul_factors_le (q n : ℕ) :
-    ∏ i ∈ Finset.Icc 1 n, (q ^ (2 * i) - 1) ≤ q ^ (n * (n + 1)) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.prod_Icc_succ_top (by omega)]
-    calc (∏ i ∈ Finset.Icc 1 n, (q ^ (2 * i) - 1)) * (q ^ (2 * (n + 1)) - 1)
-        ≤ q ^ (n * (n + 1)) * q ^ (2 * (n + 1)) := Nat.mul_le_mul ih (Nat.sub_le _ _)
-      _ = q ^ ((n + 1) * (n + 1 + 1)) := by rw [← pow_add]; congr 1; ring
-
 theorem ordD_two_pow_bounds {n f : ℕ} (hn : 2 ≤ n) (hf : 1 ≤ f) :
     2 ^ (f * (n * (n - 1))) ∣ Open.ordD n (2 ^ f) ∧ 0 < Open.ordD n (2 ^ f) ∧
       Open.ordD n (2 ^ f) ≤ 2 ^ (3 * (f * (n * (n - 1)))) := by
@@ -39,7 +32,7 @@ theorem ordD_two_pow_bounds {n f : ℕ} (hn : 2 ≤ n) (hf : 1 ≤ f) :
   have hord : Open.ordD n q = q ^ (n * (n - 1)) *
       ((q ^ n - 1) * ∏ i ∈ Finset.Icc 1 (n - 1), (q ^ (2 * i) - 1)) := by
     rw [Open.ordD, Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr h1), Nat.div_one, mul_assoc]
-  have hP := prod_two_mul_factors_le q (n - 1)
+  have hP := prod_two_mul_le q (n - 1)
   rw [show n - 1 + 1 = n by omega] at hP
   calc Open.ordD n q = q ^ (n * (n - 1)) *
         ((q ^ n - 1) * ∏ i ∈ Finset.Icc 1 (n - 1), (q ^ (2 * i) - 1)) := hord
@@ -69,7 +62,7 @@ theorem ordTwistedD_two_pow_bounds {n f : ℕ} (hn : 3 ≤ n) (hf : 1 ≤ f) :
       ((q ^ n + 1) * ∏ i ∈ Finset.Icc 1 (n - 1), (q ^ (2 * i) - 1)) := by
     rw [Open.ordTwistedD, Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr h1), Nat.div_one,
       mul_assoc]
-  have hP := prod_two_mul_factors_le q (n - 1)
+  have hP := prod_two_mul_le q (n - 1)
   rw [show n - 1 + 1 = n by omega] at hP
   have hplus : q ^ n + 1 ≤ q ^ (n + 1) := by
     have : 1 ≤ q ^ n := Nat.one_le_pow _ _ (by omega)
@@ -113,8 +106,6 @@ theorem two_pow_twelve_dvd_card_of_lieModel_POmega {X : Type} [Group X] {t : Sta
   exact two_pow_twelve_dvd_evenLieOrder_POmega ht (four_le_of_lieModel_POmega ht h)
     (one_le_of_lieModel_POmega ht h)
 
-theorem ordD_four_two_eq : Open.ordD 4 (2 ^ 1) = 174182400 := by decide
-
 theorem ordTwistedD_four_two_eq : Open.ordTwistedD 4 (2 ^ 1) = 197406720 := by decide
 
 theorem evenLieOrder_POmega_ne_factorial_div_two {t : StatedLieTag}
@@ -141,7 +132,7 @@ theorem evenLieOrder_POmega_ne_factorial_div_two {t : StatedLieTag}
     omega
   have hM12 : M ≤ 12 := by
     by_contra h
-    have := LinearPilot.two_pow_lt_factorial_of_thirteen_le (show 13 ≤ M by omega)
+    have := ggTwo_pow_lt_factorial (show 13 ≤ M by omega)
     omega
   have h12 : 12 ≤ m * (m - 1) := by
     have : 4 * 3 ≤ m * (m - 1) := Nat.mul_le_mul hm (by omega)
@@ -165,7 +156,7 @@ theorem evenLieOrder_POmega_ne_factorial_div_two {t : StatedLieTag}
     omega
   rcases ht with rfl | rfl
   · change Open.ordD 4 (2 ^ 1) = k ! / 2 at hk
-    rw [ordD_four_two_eq] at hk
+    rw [AGLEmbedding.TrialityTwo.ordD_four_two] at hk
     revert hk
     interval_cases k
     decide
@@ -196,7 +187,7 @@ theorem catOmegaAlternating : CatOmegaAlternating := by
     rw [hσ1, orderOf_one] at hσ
     exact absurd hσ (by norm_num)
   have hPC : ProperFixedComponent σ P :=
-    ⟨hσσ, hPF, hPsub ▸ LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD, hPne⟩
+    ⟨hσσ, hPF, hPsub ▸ GH74.E2.isPComponent_two_of_component hD, hPne⟩
   have hcardP : Nat.card P = Nat.card D :=
     card_map_of_injective (fixedSubgroup σ).subtype_injective
   have hdvdS : Nat.card (D ⧸ center D) ∣ Nat.card S :=

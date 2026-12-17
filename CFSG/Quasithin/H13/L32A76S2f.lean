@@ -18,20 +18,19 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -39,10 +38,6 @@ namespace CFSG.Quasithin.H13.L32A.S2
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 open CFSG.Quasithin.A4
-
-theorem eq_bot_or_eq_top_of_subnormal {X : Type*} [Group X] [IsSimpleGroup X] {H K : Subgroup X}
-    (h : IsSubnormal H K) (hK : K = ⊤) : H = ⊥ ∨ H = ⊤ :=
-  by subst hK; exact h.eq_bot_or_top
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -124,7 +119,7 @@ theorem exists_LA (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
     norm_num at this
   have hLtop : autOn L A = ⊤ := by
     have hsub : IsSubnormal (autOn L A) (autOn N A) := autOn_subnormal (subnormal_of_mem_cComp hL)
-    rcases eq_bot_or_eq_top_of_subnormal hsub hGL with h | h
+    rcases L14413.subnormal_eq_bot_or_top hsub hGL with h | h
     · exact absurd h hLA
     · exact h
   refine ⟨L, hL, ?_, hLtop⟩
@@ -152,7 +147,7 @@ theorem exists_LA (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
   have hLxtop : autOn (L.map (MulAut.conj x).toMonoidHom) A = ⊤ := by
     have hsub : IsSubnormal (autOn (L.map (MulAut.conj x).toMonoidHom) A) (autOn N A) :=
       autOn_subnormal (subnormal_of_mem_cComp hLx)
-    rcases eq_bot_or_eq_top_of_subnormal hsub hGL with h | h
+    rcases L14413.subnormal_eq_bot_or_top hsub hGL with h | h
     · exfalso
       have hle := le_centralizer_of_autOn_eq_bot (le_of_mem_cComp hLx) h
       apply hLA

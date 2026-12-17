@@ -97,7 +97,7 @@ theorem rootCoord_orbit_eq_zero {x : ModGL t.tag K} (hxΓ : x ∈ twistedFixedGr
   obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hα
   have hroot : ∀ k : ℕ, IsRoot t.tag (permLattice (t.perm ^ k) β₀) ∧
       0 < height (permLattice (t.perm ^ k) β₀) := fun k =>
-    ⟨hβ₀.1.permLattice (t.cartan_perm_pow k), by rw [height_permLattice]; exact hβ₀.2⟩
+    ⟨hβ₀.1.permLattice (t.cartan_perm_pow k), by rw [ToralSign.height_permLattice]; exact hβ₀.2⟩
   have key : ∀ k : ℕ, rootCoord (hroot k) x = 0 := by
     intro k
     induction k with
@@ -112,9 +112,9 @@ theorem rootCoord_orbit_eq_zero {x : ModGL t.tag K} (hxΓ : x ∈ twistedFixedGr
         permLattice_pow_succ t _ _ _
       have hρ : IsRoot t.tag (permLattice t.perm (permLattice (t.perm ^ k) β₀)) ∧
           0 < height (permLattice t.perm (permLattice (t.perm ^ k) β₀)) :=
-        ⟨(hroot k).1.permLattice t.cartan_perm, by rw [height_permLattice]; exact (hroot k).2⟩
+        ⟨(hroot k).1.permLattice t.cartan_perm, by rw [ToralSign.height_permLattice]; exact (hroot k).2⟩
       have hx' : x ∈ heightSeries t.tag K (height (permLattice (t.perm ^ k) β₀)) := by
-        rw [height_permLattice]
+        rw [ToralSign.height_permLattice]
         exact hx
       rw [rootCoord_congr t e (hroot (k + 1)) hρ]
       exact rootCoord_perm_eq_zero t σ hxΓ (hroot k) hρ hx' ih
@@ -167,3 +167,29 @@ theorem rootCoord_conj_fieldActor (σ : K ≃+* K) (δ : K ≃+* K)
   rfl
 
 end CFSG.HardMathSupport.Lang.Triality
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Lang.Triality
+
+public theorem la_diagramOrbit_of_fixed {α : Fin TwistTag.D4.tag.rank → ℤ}
+    (h : permLattice TwistTag.D4.perm α = α) :
+    TwistTag.diagramOrbit TwistTag.D4 α = {α} := by
+  have hk : ∀ k : ℕ, permLattice (TwistTag.D4.perm ^ k) α = α := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [permLattice_pow_succ TwistTag.D4 TwistTag.D4.perm k α, ih, h]
+  ext β
+  unfold TwistTag.diagramOrbit
+  simp only [Finset.mem_image, Finset.mem_range, Finset.mem_singleton]
+  constructor
+  · rintro ⟨k, -, rfl⟩
+    exact hk k
+  · rintro rfl
+    exact ⟨0, by decide, hk 0⟩
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3

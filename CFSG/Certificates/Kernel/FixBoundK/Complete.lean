@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -216,15 +217,6 @@ theorem conjG_eq_of_pair {hs ht : ℕ → G} {r : ℕ} {x g : G} {mp : ℕ → �
   · have hir' : i = r := by omega
     subst hir'
     simp [hy', hx]
-
-theorem closure_insert_closure (x : G) (s : Set G) :
-    closure (insert x (closure s : Set G)) = closure (insert x s) := by
-  apply le_antisymm
-  · rw [Subgroup.closure_le]
-    rintro z (rfl | hz)
-    · exact Subgroup.subset_closure (Set.mem_insert _ _)
-    · exact (Subgroup.closure_mono (Set.subset_insert x s)) hz
-  · exact Subgroup.closure_mono (Set.insert_subset_insert Subgroup.subset_closure)
 
 theorem exists_conj_eq_closure (E : Subgroup G) (S : Set ℕ) (src : ℕ → Set G) (h0 : 0 ∈ S)
     (hsrc0 : src 0 = ∅)

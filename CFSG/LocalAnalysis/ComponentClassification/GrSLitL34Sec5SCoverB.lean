@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSec5Unit
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvSylow
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,7 +31,7 @@ theorem exists_mul_of_mul_self_mem_centralizer {K P : Subgroup G} (hP : IsSylowT
   have he2 : e * e ∈ centralizer (K : Set G) := by
     rw [he, ← (Commute.refl j).mul_pow]
     exact pow_mem hj2 _
-  obtain ⟨m, hm⟩ := HSFLit.L34Inv.eq_pow_mul_self_of_odd heo
+  obtain ⟨m, hm⟩ := eq_pow_mul_self_of_odd heo
   have heC : e ∈ centralizer (K : Set G) := by rw [hm]; exact pow_mem he2 m
   set p := j * (e ^ k)⁻¹ with hp
   have hjc : Commute j (e ^ k)⁻¹ := ((Commute.self_pow j (2 ^ a)).pow_right k).inv_right
@@ -49,7 +51,7 @@ theorem exists_mul_of_mul_self_mem_centralizer {K P : Subgroup G} (hP : IsSylowT
   have hXp : IsPGroup 2 ↥(zpowers p ⊔ P) :=
     hp2g.to_sup_of_normal_right' (GrS4.isPGroup_of_isSylowTwoIn hP) (zpowers_le.mpr hpN)
   have hpP : p ∈ P := HSFLit.L34Inv.le_of_isSylowTwoIn hP (sup_le (zpowers_le.mpr hpK) hP.1) hXp
-    (le_sup_right.trans le_normalizer) (mem_sup_left (mem_zpowers p))
+    (le_sup_right.trans le_normalizer) (Subgroup.mem_sup_left (mem_zpowers p))
   refine ⟨p, hpP, ?_⟩
   rw [show p⁻¹ * j = e ^ k by rw [hp]; group]
   exact pow_mem heC k

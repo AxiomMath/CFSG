@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8.Reducible
+import CFSG.Mathlib.NumberTheory.MulChar.Duality
 
 namespace CFSG
 end CFSG
@@ -98,17 +99,6 @@ universe u v w
           Section1.inducedCF Dm (θ i) ≠ Section1.inducedCF Dm (θ j)
 
 
-public theorem quotientBarUCardinality_pos_sec9
-    {G : Type u} [Group G] [Finite G]
-    (U C : Subgroup G) (u : ℕ) :
-    quotientBarUCardinality U C u →
-      0 < u := by
-  intro hBarU
-  rcases hBarU with ⟨_hCU, hnormal, hcard⟩
-  let : (C.subgroupOf U).Normal := hnormal
-  rw [← hcard]
-  exact Nat.card_pos
-
 public theorem card_eq_div_of_left_mul_card_eq_sec9
     {u n m : ℕ} :
     0 < u →
@@ -117,31 +107,6 @@ public theorem card_eq_div_of_left_mul_card_eq_sec9
   intro hu hmul
   rw [← hmul]
   exact (Nat.mul_div_right n hu).symm
-
-public theorem card_eq_mul_card_of_fiber_card_sec9
-    {α : Type u} {β : Type v} [Fintype α] [Fintype β] [DecidableEq β]
-    (f : α → β) (n : ℕ)
-    (hfiber : ∀ b : β, Fintype.card {a : α // f a = b} = n) :
-    Fintype.card α = n * Fintype.card β := by
-  classical
-  let e : α ≃ Σ b : β, {a : α // f a = b} :=
-    { toFun := fun a => ⟨f a, ⟨a, rfl⟩⟩
-      invFun := fun p => p.2.1
-      left_inv := by
-        intro a
-        rfl
-      right_inv := by
-        intro p
-        rcases p with ⟨b, a, ha⟩
-        dsimp at ha ⊢
-        subst ha
-        rfl }
-  calc
-    Fintype.card α = Fintype.card (Σ b : β, {a : α // f a = b}) :=
-      Fintype.card_congr e
-    _ = ∑ b : β, Fintype.card {a : α // f a = b} := Fintype.card_sigma
-    _ = ∑ _b : β, n := by simp [hfiber]
-    _ = n * Fintype.card β := by simp [Nat.mul_comm]
 
 public theorem freeAction_orbitQuotient_fiber_natCard_sec9
     {A : Type u} {κ : Type v} [Group A] [Finite A] [MulAction A κ] [Finite κ]
@@ -262,7 +227,7 @@ public theorem theorem_9_8_H0C_linear_candidate_count_ne_core_sec9
   have hcard : Nat.card (MF ⧸ H0.subgroupOf MF) = p ^ q :=
     case_9_7_a_quotient_cardinality_sec9 hcase
   have hUodd : Odd (Nat.card U) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card U)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card U)
   have huodd : Odd u := by
     rcases hBarU with ⟨_hCU, hnormal, hbarCard⟩
     let : (C.subgroupOf U).Normal := hnormal
@@ -654,44 +619,6 @@ public theorem finiteInternalProductLinearCharacter_comp_mulAut_sec9
   simp [finiteInternalProductLinearCharacter_sec9, finiteInternalProductMulAut_sec9,
     piLinearCharacter_sec9]
 
-public theorem internalSemidirectProduct_mul_unique_sec9
-    {G : Type u} [Group G] {C H K : Subgroup G}
-    (h : Section2.IsInternalSemidirectProduct C H K)
-    {h₁ h₂ k₁ k₂ : G}
-    (hh₁ : h₁ ∈ H) (hh₂ : h₂ ∈ H)
-    (hk₁ : k₁ ∈ K) (hk₂ : k₂ ∈ K)
-    (hmul : h₁ * k₁ = h₂ * k₂) :
-    h₁ = h₂ ∧ k₁ = k₂ := by
-  have hleft_eq_right : h₂⁻¹ * h₁ = k₂ * k₁⁻¹ := by
-    calc
-      h₂⁻¹ * h₁ = h₂⁻¹ * (h₁ * k₁) * k₁⁻¹ := by
-        simp [mul_assoc]
-      _ = h₂⁻¹ * (h₂ * k₂) * k₁⁻¹ := by
-        rw [hmul]
-      _ = k₂ * k₁⁻¹ := by
-        simp
-  have hmemH : h₂⁻¹ * h₁ ∈ H :=
-    H.mul_mem (H.inv_mem hh₂) hh₁
-  have hmemK : h₂⁻¹ * h₁ ∈ K := by
-    rw [hleft_eq_right]
-    exact K.mul_mem hk₂ (K.inv_mem hk₁)
-  have hbot : h₂⁻¹ * h₁ ∈ (⊥ : Subgroup G) := by
-    have hinf : h₂⁻¹ * h₁ ∈ H ⊓ K :=
-      Subgroup.mem_inf.mpr ⟨hmemH, hmemK⟩
-    simpa [h.inf_eq_bot] using hinf
-  have hh_eq_one : h₂⁻¹ * h₁ = 1 := by
-    simpa using hbot
-  have hh : h₁ = h₂ := by
-    calc
-      h₁ = h₂ * (h₂⁻¹ * h₁) := by
-        simp
-      _ = h₂ := by
-        simp [hh_eq_one]
-  have hk : k₁ = k₂ := by
-    have hmul' := congrArg (fun z : G => h₂⁻¹ * z) hmul
-    simpa [hh, mul_assoc] using hmul'
-  exact ⟨hh, hk⟩
-
 @[expose] public noncomputable def internalSemidirectLeftComponent_sec9
     {G : Type u} [Group G] {C H K : Subgroup G}
     (h : Section2.IsInternalSemidirectProduct C H K) (c : C) : H := by
@@ -730,7 +657,7 @@ public theorem internalSemidirectRightComponent_of_mul_sec9
     internalSemidirectLeft_mul_rightComponent_sec9 h
       ⟨h₀ * k₀, C.mul_mem (h.left_le hh₀) (h.right_le hk₀)⟩
   exact
-    (internalSemidirectProduct_mul_unique_sec9 h
+    (Section2.internalSemidirectProduct_mul_unique h
       (internalSemidirectLeftComponent_sec9 h
         ⟨h₀ * k₀, C.mul_mem (h.left_le hh₀) (h.right_le hk₀)⟩).2
       hh₀
@@ -746,7 +673,7 @@ public theorem internalSemidirectRightComponent_of_mul_sec9
     apply Subtype.ext
     have hdec := internalSemidirectLeft_mul_rightComponent_sec9 h (1 : C)
     exact
-      (internalSemidirectProduct_mul_unique_sec9 h
+      (Section2.internalSemidirectProduct_mul_unique h
         (internalSemidirectLeftComponent_sec9 h (1 : C)).2 H.one_mem
         (internalSemidirectRightComponent_sec9 h (1 : C)).2 K.one_mem
         (by simpa using hdec)).2
@@ -777,7 +704,7 @@ public theorem internalSemidirectRightComponent_of_mul_sec9
     have hdec_cd :=
       internalSemidirectLeft_mul_rightComponent_sec9 h (c * d)
     exact
-      (internalSemidirectProduct_mul_unique_sec9 h
+      (Section2.internalSemidirectProduct_mul_unique h
         (internalSemidirectLeftComponent_sec9 h (c * d)).2 hleft_mem
         (internalSemidirectRightComponent_sec9 h (c * d)).2 hright_mem
         (by simpa [hprod] using hdec_cd)).2
@@ -1009,7 +936,7 @@ public theorem kernelQuotientConjQuotientAction_sec9
     { (inferInstance : MulAction G (K ⧸ Hsub)) with
       smul_mul := by
         intro g q r
-        refine Quotient.inductionOn₂' q r ?_
+        refine Quotient.inductionOn₂ q r ?_
         intro x y
         change g • (((x * y : K) : K ⧸ Hsub)) =
           (((g • x : K) : K ⧸ Hsub)) * (((g • y : K) : K ⧸ Hsub))
@@ -1059,7 +986,7 @@ public theorem kernelQuotientConjHomFromDomain_ker_le_sec9
   intro k hk
   rw [MonoidHom.mem_ker]
   ext q
-  refine Quotient.inductionOn' q ?_
+  refine Quotient.inductionOn q ?_
   intro x
   let K : Subgroup G := f.ker
   let Hsub : Subgroup K := N.subgroupOf K
@@ -1192,7 +1119,7 @@ public theorem nonprincipalLinearCharacter_card_eq_pred_sec9
   classical
   let : CommGroup Q := IsMulCommutative.instCommGroup
   have : HasEnoughRootsOfUnity ℂ (Monoid.exponent Q) :=
-    Section1.complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
+    complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
   let : Fintype (Q →* ℂˣ) := Fintype.ofFinite _
   let : Fintype {χ : Q →* ℂˣ // χ ≠ 1} := Fintype.ofFinite _
   rw [Nat.card_eq_fintype_card]

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymSwaps
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymGen
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymBarGen
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymCard
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -241,9 +242,9 @@ theorem exists_symSetting (d : ShapeData V H T φ)
   obtain ⟨e₀⟩ := h
   obtain ⟨π, hπs, _hπψ, hπodd, hπmax, _⟩ := gap5X_exists_pi ψ hψsurj hoddψ e₀
   have hπker : π.ker = fusionOddCore Y := le_antisymm
-    (CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hπodd)
+    (EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hπodd)
     (hπmax (fusionOddCore Y) (fusionOddCore_normal Y)
-      (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore Y))
+      (CGT.Timmesfeld75.odd_card_fusionOddCore Y))
   let e : Y ⧸ fusionOddCore Y ≃* Perm (Fin m) :=
     (QuotientGroup.quotientMulEquivOfEq hπker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective (φ := π) hπs)

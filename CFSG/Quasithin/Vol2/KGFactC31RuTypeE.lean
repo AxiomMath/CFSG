@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Vol2.KGFactC31RuConcl
 public import CFSG.Quasithin.Vol2.KGFactC31RuBigZ
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefK
 public import CFSG.Sporadic.Schreier.RuPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Misc.RuBigZ.Glue
 
 public section
 
@@ -36,7 +41,7 @@ theorem commut_memE {k v : Equiv.Perm (Fin 4060)} (hk : k ∈ ruK) (hv : v ∈ r
 theorem uV32E_le_ruK : uV32E ≤ ruK := by
   rw [← ruP_centralizer_E, ← uE_eq]
   refine le_inf (refSub_le_ruP _) fun v hv => Subgroup.mem_centralizer_iff.mpr fun u hu => ?_
-  exact eSub_comm hvV32E u v (by rw [← refSub_eq]; exact uE_le_uV32E hu)
+  exact eSub_comm hvV32E u v (by rw [← refSub_eq]; exact CertificateChecks.KernelMisc.RuBigZ.uE_le_uV32EK hu)
     (by rw [← refSub_eq]; exact hv)
 
 end Facts
@@ -80,15 +85,15 @@ theorem config_E {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G₀ ≃*
   have hM₀E : M₀' ≤ ruN := by
     intro m hm
     rw [← ruN_eq_normalizer_E, ← uE_eq]
-    refine ⟨pb_le e M₀ hm, mem_normalizer_of_conj_le fun u hu => ?_⟩
+    refine ⟨pb_le e M₀ hm, CFSG.mem_normalizer_of_forall fun u hu => ?_⟩
     by_cases hu1 : u = 1
     · rw [hu1, mul_one, mul_inv_cancel]
       exact Subgroup.one_mem _
     by_contra hn
     have h1 : m * u * m⁻¹ ∈ V' :=
       (Subgroup.mem_normalizer_iff.mp (hM₀N hm) u).mp (hEV' hu)
-    have h2 := ncard_fixSet_of_mem_uV32E (hV32 h1) hn
-    rw [ncard_fixSet_conj, ncard_fixSet_of_mem_uE hu hu1] at h2
+    have h2 := CertificateChecks.KernelMisc.RuBigZ.ncard_fix_uV32EK (hV32 h1) hn
+    rw [ncard_fixSet_conj, CertificateChecks.KernelMisc.RuBigZ.ncard_fix_uEK hu hu1] at h2
     exact absurd h2 (by norm_num)
   have hCK : pb e (Subgroup.centralizer (V : Set A)) ≤ ruK := by
     rw [pb_centralizer, ← ruP_centralizer_E, ← uE_eq]
@@ -98,10 +103,10 @@ theorem config_E {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G₀ ≃*
   have hR : R = Subgroup.centralizer (V : Set A) := h.R_eq hC2
   have hNVR : Subgroup.normalizer (V : Set A) ≤ Subgroup.normalizer (R : Set A) := by
     rw [hR]
-    exact normalizer_le_normalizer_centralizer V
+    exact normalizer_le_normalizer_CE V
   have hKV : img e ruK ≤ Subgroup.normalizer (V : Set A) := by
     rw [le_iff_img_le e ruK_le, pb_normalizer]
-    refine le_inf ruK_le fun k hk => mem_normalizer_of_conj_le fun v hv => ?_
+    refine le_inf ruK_le fun k hk => CFSG.mem_normalizer_of_forall fun v hv => ?_
     have hvK : v ∈ ruK := uV32E_le_ruK (hV32 hv)
     have hc := commut_memE hk hvK
     rw [← uE_eq] at hc
@@ -118,7 +123,7 @@ theorem config_E {M₀ R M V : Subgroup A} (h : RuHyp M₀ R M V) (e : G₀ ≃*
     exact (isPGroup_ruK.of_equiv (Subgroup.subgroupOfEquivOfLe ruK_le).symm).map _
   have hKO : M₀ ⊓ img e ruK ≤ pCoreOf 2 M₀ :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun m hm => mem_normalizer_inf (Subgroup.le_normalizer hm) (hM₀K hm))
+      (fun m hm => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm) (hM₀K hm))
       (hK2.to_le inf_le_right)
   have hKsec : img e ruK ≤ CFSG.Quasithin.centralizerSection M M₀ (pCoreOf 2 M₀) := by
     intro k hk
@@ -210,7 +215,7 @@ theorem concl_E {S M₀ R M V : Subgroup A}
   have hVe : V = (eSub hv).map e'.toMonoidHom := by rw [eSub_liftV_map e' hvP hvE]; exact hV
   have hKN : ruK.subgroupOf ruP ≤ ruN.subgroupOf ruP := fun x hx => ruK_leN hx
   have hcN : Nat.card (ruN.subgroupOf ruP) = 168 * Nat.card (ruK.subgroupOf ruP) := by
-    rw [card_subgroupOf_of_le ruN_le, card_subgroupOf_of_le ruK_le, card_ruN, card_ruK]
+    rw [natCard_subgroupOf ruN_le, natCard_subgroupOf ruK_le, card_ruN, card_ruK]
   have hK : CFSG.Quasithin.IsSpecial2Group 3 8 ↥(ruK.subgroupOf ruP) :=
     C31Spor.isSpecial2Group_of_mulEquiv (Subgroup.subgroupOfEquivOfLe ruK_le).symm
       isSpecial2Group_ruK

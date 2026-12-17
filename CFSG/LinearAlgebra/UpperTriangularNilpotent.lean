@@ -41,7 +41,7 @@ theorem upperTriangularSubgroup_nilpotent_of_diagonal_commute
     apply Subtype.ext
     apply Units.ext
     simp only [D, Subgroup.coe_mul, Units.val_mul,
-      TauCeti.UpperTriangularGroup.coe_diagonalHom, TauCeti.diagGL_coe]
+      TauCeti.UpperTriangularGroup.coe_diagonalHom, Matrix.GeneralLinearGroup.coe_diagonal_apply]
     exact Matrix.commute_diagonal _ _
   have hcen' : ∀ x y : N,
       Commute (D x) (y : TauCeti.upperTriangularGroup (Fin n) k) := by
@@ -50,8 +50,8 @@ theorem upperTriangularSubgroup_nilpotent_of_diagonal_commute
     apply Units.ext
     dsimp only [D]
     simp only [Subgroup.coe_mul, Units.val_mul,
-      TauCeti.UpperTriangularGroup.coe_diagonalHom, TauCeti.diagGL_coe]
-    simpa only [Units.val_mul, Subgroup.coe_mul, TauCeti.diagGL_coe] using hcen x y
+      TauCeti.UpperTriangularGroup.coe_diagonalHom, Matrix.GeneralLinearGroup.coe_diagonal_apply]
+    simpa only [Units.val_mul, Subgroup.coe_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply] using hcen x y
   let u : N → TauCeti.upperUnitriangularGroup (Fin n) k := fun x =>
     ⟨(((D x)⁻¹ * (x : TauCeti.upperTriangularGroup (Fin n) k) :
         TauCeti.upperTriangularGroup (Fin n) k) : GL (Fin n) k), by

@@ -91,10 +91,10 @@ theorem sec717LTyping_of_kstruct (h34 : Stroth34Statement) (h311a : Stroth311aSt
   obtain ⟨s, hsZ0, hsQ⟩ := sec7_exists_Z0_not_Q hZcard hc hs hZ0
   have hsM : s ∈ M := hZ0M hsZ0
   have hsH : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q (H0 M Z) :=
-    (mk_mem_bar_iff_sec4 hQH _).mpr (hRH (hZ0.le hsZ0))
+    (mk_mem_bar_iff hQH _).mpr (hRH (hZ0.le hsZ0))
   set a₀ : ↥(bar M Q (H0 M Z)) := ⟨_, hsH⟩
   have ha₀ : a₀ ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) :=
-    Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQZ0 _).mpr hsZ0)
+    Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQZ0 _).mpr hsZ0)
   have ha₀1 : a₀ ≠ 1 := fun h => hsQ (Subgroup.mem_subgroupOf.mp
     ((QuotientGroup.eq_one_iff _).mp (congrArg Subtype.val h)))
   have D := Ctx.sec717LayerData h34 h311a hZt hZcard hZc h78 hZV h52a hA hc hs hp3 hZ0 hZNc hTI
@@ -138,7 +138,7 @@ theorem sec717LTyping_of_kstruct (h34 : Stroth34Statement) (h311a : Stroth311aSt
     have hZ0A : Z0 ≤ barPreH0 M Q Z A := by
       refine le_barPreH0 hQZ0 hZ0M fun s hs => ?_
       have hsb : QuotientGroup.mk' (Q.subgroupOf M) s ∈ bar M Q Z0 :=
-        (mk_mem_bar_iff_sec4 hQZ0 s).mpr hs
+        (mk_mem_bar_iff hQZ0 s).mpr hs
       exact ⟨bar_mono' (hZ0.le.trans hRH) hsb, hVA (Subgroup.mem_subgroupOf.mpr hsb)⟩
     have hAL' : barPreH0 M Q Z A ≤ L := barPreH0_le hQL hAL
     have hAN : barPreH0 M Q Z A ≤ hc.CN t := hAL'.trans hL.2.1
@@ -192,19 +192,19 @@ theorem sec717LTyping_of_kstruct (h34 : Stroth34Statement) (h311a : Stroth311aSt
     MonoidHom.codRestrict
       (MonoidHom.codRestrict ((QuotientGroup.mk' (Q.subgroupOf M)).comp
         (Subgroup.inclusion (hc.Rt_le_M t))) (bar M Q (H0 M Z)) fun x =>
-          (mk_mem_bar_iff_sec4 hQH _).mpr (hRH x.2))
-      _ fun x => Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQR _).mpr x.2)
+          (mk_mem_bar_iff hQH _).mpr (hRH x.2))
+      _ fun x => Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQR _).mpr x.2)
   have hπs : Function.Surjective π := by
     intro r
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M)
       ((r : ↥(bar M Q (H0 M Z))) : Mbar M Q)
     have hyR : (y : G) ∈ Rt M (LB M Q B) t :=
-      (mk_mem_bar_iff_sec4 hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp r.2)
+      (mk_mem_bar_iff hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp r.2)
     exact ⟨⟨(y : G), hyR⟩, Subtype.ext (Subtype.ext hy)⟩
   have hπN : ∀ x, ((π x : ↥(bar M Q (H0 M Z)))) ∈
       (bar M Q (hc.CN t)).subgroupOf (bar M Q (H0 M Z)) ↔ (x : G) ∈ hc.CN t := fun x => by
     rw [Subgroup.mem_subgroupOf]
-    exact mk_mem_bar_iff_sec4 hQN _
+    exact mk_mem_bar_iff hQN _
   obtain ⟨hperf, hcardR'⟩ := S717LN.perf_card_of_omega ρS π hπs φ₀ hφr fun x =>
     (hker _).trans ((hπN x).trans (hφker' x).symm)
   have hcardR : Nat.card ρS.range =

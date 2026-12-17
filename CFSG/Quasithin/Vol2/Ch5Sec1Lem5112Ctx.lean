@@ -74,12 +74,6 @@ theorem T_le_normalizer₁ (heq : K₁ = oTwoUpper H) : T ≤ Subgroup.normalize
   rw [heq]
   exact e.T_le_normalizer_K
 
-omit [Finite G] e in
-theorem conjClosure_hat_eq (hT : T ≤ Subgroup.normalizer (Kh₁ : Set G)) :
-    conjClosure Kh₁ T = Kh₁ :=
-  le_antisymm (conjClosure_le fun _ hg _ hl => (Subgroup.mem_normalizer_iff.mp (hT hg) _).mp hl)
-    (le_conjClosure _ _)
-
 theorem shape (heq : K₁ = oTwoUpper H) :
     IsBenderCh5 k (O2Q (oTwoUpper H)) ∨
       ((IsSL3Ch5 k (O2Q (oTwoUpper H)) ∨ LieModel (O2Q (oTwoUpper H)) .PSp 2 2 k) ∧
@@ -129,7 +123,7 @@ theorem sylow_sup : IsSylowTwoOf S (K ⊔ S) := by
   exact Dvd.dvd.mul_right hdvd _
 
 theorem sylowK : IsSylowTwoOf (S ⊓ K) K :=
-  A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp l.mem_lFamily) l.sylow_sup
+  L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp l.mem_lFamily) l.sylow_sup
 
 end EmbLoc
 

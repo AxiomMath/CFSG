@@ -26,10 +26,10 @@ theorem sq_mulVec_of_isNilpotent {N : Matrix (Fin 3) (Fin 3) K} (hN : IsNilpoten
     {W : Submodule K (Fin 3 → K)} (hW0 : W ≠ ⊥) (hWt : W ≠ ⊤)
     (hNW : ∀ v ∈ W, N *ᵥ v ∈ W) :
     (∀ v ∈ W, N *ᵥ (N *ᵥ v) = 0) ∧ ∀ v, N *ᵥ (N *ᵥ v) ∈ W := by
-  set f : Module.End K (Fin 3 → K) := Matrix.toLin' N with hf
-  have hfv : ∀ v, f v = N *ᵥ v := fun v => Matrix.toLin'_apply N v
+  set f : Module.End K (Fin 3 → K) := N.mulVecLin with hf
+  have hfv : ∀ v, f v = N *ᵥ v := fun v => Matrix.mulVecLin_apply N v
   have hfW : ∀ v ∈ W, f v ∈ W := fun v hv => by rw [hfv]; exact hNW v hv
-  have hfn : IsNilpotent f := (Matrix.isNilpotent_toLin'_iff N).mpr hN
+  have hfn : IsNilpotent f := (Matrix.isNilpotent_mulVecLin_iff N).mpr hN
   have hdim := Submodule.finrank_quotient_add_finrank W
   rw [Module.finrank_fin_fun] at hdim
   have hW1 : Module.finrank K W ≠ 0 := fun h => hW0 (Submodule.finrank_eq_zero.mp h)
@@ -93,10 +93,10 @@ theorem sq_eq_one_of_fix {W : Submodule K (Fin 3 → K)} {g : GL (Fin 3) K}
     (h2 : ∀ v, (g : Matrix (Fin 3) (Fin 3) K) *ᵥ v - v ∈ W) : g ^ 2 = 1 := by
   apply Units.ext
   rw [Units.val_pow_eq_pow_val, Units.val_one]
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.one_mulVec, sq, ← Matrix.mulVec_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.one_mulVec, sq, ← Matrix.mulVec_mulVec]
   set gm : Matrix (Fin 3) (Fin 3) K := (g : Matrix (Fin 3) (Fin 3) K)
   have hw := h1 _ (h2 v)
   rw [Matrix.mulVec_sub] at hw
@@ -276,10 +276,10 @@ theorem exists_stable_subspace {P : Subgroup (ProjGenLinGroup (Fin 3) K)} (hP2 :
       (hmemW v).mp (htop ▸ Submodule.mem_top) s hs
     have hs1 : s = 1 := by
       apply Units.ext
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       apply LinearMap.ext
       intro v
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hfix v, Units.val_one, Matrix.one_mulVec]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hfix v, Units.val_one, Matrix.one_mulVec]
     rw [hs1, map_one]
   · intro g hg v hv
     rw [hmemW]

@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,10 +50,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.ComponentClassification.OutcomeLocal
 
 open Module Submodule
-
-theorem add_self_zmod2 (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
 
 section Defs
 
@@ -150,7 +147,7 @@ theorem permCoord_swap (i j : Fin m) (x : Fin m → ZMod 2) :
   rw [permCoord_apply, Equiv.swap_inv, Pi.add_apply, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
   by_cases hij : i = j
   · subst hij
-    simp only [Equiv.swap_self, Equiv.refl_apply, add_self_zmod2, mul_zero, add_zero]
+    simp only [Equiv.swap_self, Equiv.refl_apply, two_add_self, mul_zero, add_zero]
   by_cases hki : k = i
   · subst hki
     rw [Equiv.swap_apply_left, Pi.single_eq_same, Pi.single_eq_of_ne hij, add_zero, mul_one]
@@ -280,3 +277,17 @@ theorem finrank_quotient_onesLine (hm : 2 ≤ m) (he : Even m) :
   omega
 
 end CFSG.ComponentClassification.OutcomeLocal
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.StructureLie.BotCaseKeySym.SymHeartData
+open CFSG.ComponentClassification.OutcomeLocal
+variable {m : ℕ}
+
+public theorem pairVec_self (i : Fin m) : pairVec i i = 0 := by
+  apply Subtype.ext
+  funext l
+  rw [coe_pairVec, Pi.add_apply]
+  exact two_add_self _
+
+end CFSG.HardMathSupport.Cooperstein.StructureLie.BotCaseKeySym.SymHeartData

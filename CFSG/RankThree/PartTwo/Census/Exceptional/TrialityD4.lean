@@ -109,7 +109,7 @@ theorem frob_mem_cubeField (c : cubeField d) : (c : d.Closure) ^ d.fieldOrder �
 @[expose] noncomputable def cubeFrobHom : cubeField d →+* cubeField d :=
   ((d.frobeniusEquiv : d.Closure →+* d.Closure).comp (cubeField d).subtype).codRestrict
     (cubeField d) fun c => by
-      rw [RingHom.comp_apply, RingEquiv.coe_toRingHom, ValidLieTypeIndex.frobeniusEquiv_apply]
+      rw [RingHom.comp_apply, RingHom.coe_coe, ValidLieTypeIndex.frobeniusEquiv_apply]
       exact frob_mem_cubeField d c
 
 theorem coe_cubeFrobHom (c : cubeField d) :

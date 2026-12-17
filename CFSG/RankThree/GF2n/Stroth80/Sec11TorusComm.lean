@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Ctx
 import CFSG.RankThree.GF2n.Smith81.Lin26Roots
 import CFSG.RankThree.GF2n.Smith81.Sec220Conj
 import CFSG.RankThree.GF2n.Stroth80.Sec5Comm
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-private theorem normalizes_of_centralizes {S : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.centralizer (S : Set G)) : y ∈ Subgroup.normalizer (S : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun h hh => ?_
-  have e : y * h * y⁻¹ = h := by rw [← Subgroup.mem_centralizer_iff.mp hy h hh]; group
-  rw [e]
-  exact hh
 
 theorem Ctx.rootSwap (hc : Ctx M Q Z B) : Ctx (Subgroup.normalizer (B : Set G)) (QB B) B Z := by
   obtain ⟨g, hg⟩ := hc.conj
@@ -78,16 +72,16 @@ theorem Ctx.comm_Q_PB_mem (hc : Ctx M Q Z B) {x a : G} (hx : x ∈ Q) (ha : a �
 theorem Ctx.comm_QB_P_mem (hc : Ctx M Q Z B) {u p : G} (hu : u ∈ QB B)
     (hp : p ∈ Q ⊓ Subgroup.centralizer (B : Set G)) : ⁅u, p⁆ ∈ QB B ⊓ M := by
   have hp' : p ∈ QB Z ⊓ Subgroup.normalizer (B : Set G) :=
-    ⟨by rw [QB_Z_eq hc]; exact hp.1, normalizes_of_centralizes hp.2⟩
+    ⟨by rw [QB_Z_eq hc]; exact hp.1, mem_normalizer_of_mem_centralizer hp.2⟩
   have h := hc.rootSwap.comm_Q_PB_mem hu hp'
   refine ⟨h.1, ?_⟩
   rw [← hc.hyp.normalizer_Z.1]
-  exact normalizes_of_centralizes h.2
+  exact mem_normalizer_of_mem_centralizer h.2
 
 theorem Ctx.comm_P_PB_mem (hc : Ctx M Q Z B) {p a : G}
     (hp : p ∈ Q ⊓ Subgroup.centralizer (B : Set G)) (ha : a ∈ QB B ⊓ M) : ⁅p, a⁆ ∈ Q ⊓ QB B := by
   refine ⟨hc.comm_mem_Q ha.2 hp.1, ?_⟩
-  have hpN := hc.normalizer_B_le_normalizer_QB (normalizes_of_centralizes hp.2)
+  have hpN := hc.normalizer_B_le_normalizer_QB (mem_normalizer_of_mem_centralizer hp.2)
   have h1 : p * a * p⁻¹ ∈ QB B := (Subgroup.mem_normalizer_iff.mp hpN a).mp ha.1
   rw [commutatorElement_def]
   exact (QB B).mul_mem h1 ((QB B).inv_mem ha.1)
@@ -97,7 +91,7 @@ theorem Ctx.comm_Q_PB_mul_right (hc : Ctx M Q Z B) {x a a' : G} (hx : x ∈ Q)
     (⁅x, a⁆ * ⁅x, a'⁆)⁻¹ * ⁅x, a * a'⁆ ∈ QB B := by
   have hn := hc.comm_Q_PB_mem hx ha'
   have hnN := hc.normalizer_B_le_normalizer_QB
-    (Subgroup.inv_mem _ (normalizes_of_centralizes hn.2))
+    (Subgroup.inv_mem _ (mem_normalizer_of_mem_centralizer hn.2))
   have e : (⁅x, a⁆ * ⁅x, a'⁆)⁻¹ * ⁅x, a * a'⁆ = ⁅x, a'⁆⁻¹ * a * ⁅x, a'⁆⁻¹⁻¹ * a⁻¹ := by
     simp only [commutatorElement_def]
     group
@@ -152,7 +146,7 @@ theorem Ctx.comm_Q_PB_congr_left (hc : Ctx M Q Z B) {x x' a : G} (hx : x ∈ Q) 
 private theorem mem_swap_PB (hc : Ctx M Q Z B) {p : G}
     (hp : p ∈ Q ⊓ Subgroup.centralizer (B : Set G)) :
     p ∈ QB Z ⊓ Subgroup.normalizer (B : Set G) :=
-  ⟨by rw [QB_Z_eq hc]; exact hp.1, normalizes_of_centralizes hp.2⟩
+  ⟨by rw [QB_Z_eq hc]; exact hp.1, mem_normalizer_of_mem_centralizer hp.2⟩
 
 theorem Ctx.comm_QB_P_mul_right (hc : Ctx M Q Z B) {u p p' : G} (hu : u ∈ QB B)
     (hp : p ∈ Q ⊓ Subgroup.centralizer (B : Set G))
@@ -203,7 +197,7 @@ theorem Ctx.weylQ_comm_comm_PB (hc : Ctx M Q Z B) {x u a : G} (hx : x ∈ Q) (hu
     (ha : a ∈ QB B ⊓ M) (hw : x * u * x * a * (x * u * x)⁻¹ ∈ Q) : ⁅u, ⁅x, a⁆⁆ * a ∈ Q := by
   have hn := hc.comm_Q_PB_mem hx ha
   have hm := hc.comm_QB_P_mem hu hn
-  have hb : ⁅u, a⁆ ∈ Q := hc.le (Smith81.Ctx.QB_comm_mem hc hu ha.1)
+  have hb : ⁅u, a⁆ ∈ Q := hc.le (Ctx.comm_QB_le_B hc hu ha.1)
   have hq₁ : ⁅x, ⁅u, ⁅x, a⁆⁆⁆ ∈ Q := hc.comm_mem_Q hm.2 hx
   have hq₂ : ⁅x, ⁅x, a⁆⁆ * ⁅x, a⁆ * ⁅x, ⁅u, a⁆⁆ * ⁅u, a⁆ * ⁅x, a⁆ ∈ Q := by
     have h1 : ⁅x, ⁅x, a⁆⁆ ∈ Q := hc.Z_le_Q (Smith81.comm_mem_Z hc.hyp hx hn.1)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K72Centralizer
 public import CFSG.RankThree.PartTwo.KFacts.K72LStar
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -9,34 +11,6 @@ namespace CFSG.RankThree.PartTwo.KFacts
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.GorensteinWalter
-
-theorem exists_sq_sub_mul_add_sq_eq_neg_one {F : Type*} [Field F] [Finite F] (h3 : (3 : F) ≠ 0) :
-    ∃ a b : F, a ^ 2 - a * b + b ^ 2 = -1 := by
-  have : Fintype F := Fintype.ofFinite F
-  by_cases h2 : ringChar F = 2
-  ·
-    refine ⟨1, 0, ?_⟩
-    have h20 : (2 : F) = 0 := by
-      have := (ringChar.spec F 2).mpr (by rw [h2])
-      exact_mod_cast this
-    have h : (-1 : F) = 1 := by
-      rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, h20]
-    rw [h]
-    ring
-  ·
-    have hodd : Fintype.card F % 2 = 1 := by
-      have h := (FiniteField.even_card_iff_char_two (F := F)).not.mp h2
-      omega
-    have h20 : (2 : F) ≠ 0 := Ring.two_ne_zero h2
-    obtain ⟨u, v, huv⟩ := FiniteField.exists_root_sum_quadratic
-      (f := Polynomial.C 1 * Polynomial.X ^ 2 + Polynomial.C 0 * Polynomial.X + Polynomial.C 0)
-      (g := Polynomial.C 3 * Polynomial.X ^ 2 + Polynomial.C 0 * Polynomial.X + Polynomial.C 4)
-      (Polynomial.degree_quadratic one_ne_zero) (Polynomial.degree_quadratic h3) hodd
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-      Polynomial.eval_X, one_mul, zero_mul, add_zero] at huv
-    refine ⟨(u + v) / 2, v, ?_⟩
-    field_simp
-    linear_combination huv
 
 theorem companion_conj (F : Type*) [Field F] (a b : F) :
     !![b, a - b; a, -b] * !![(0 : F), -1; 1, -1] =
@@ -164,7 +138,7 @@ theorem exists_inverting_of_bar {A L : Subgroup G} {c a d : G}
     exact ⟨_, QuotientGroup.eq.mp h1, rfl⟩
   have hR2 : (a * x * a⁻¹)⁻¹ * x ∈ θ' := by
     set al := compAction L ⟨a, haN⟩ xl with hal
-    have hal' : (al : G) = a * x * a⁻¹ := Sec4.normalizerMonoidHom_apply_coe haN xl
+    have hal' : (al : G) = a * x * a⁻¹ := StandardType.GGRootNorm.coe_normalizerMonoidHom haN xl
     have h1 : (al : L ⧸ aschbacherSolvableCore 3 L) = (xl : L ⧸ aschbacherSolvableCore 3 L) := by
       have h2 : (al : L ⧸ aschbacherSolvableCore 3 L) = τ₀ yb := by
         rw [hτ₀, ← hxl, thetaQuotMulAut_mk]
@@ -177,7 +151,7 @@ theorem exists_inverting_of_bar {A L : Subgroup G} {c a d : G}
   have hxd : x * d * x⁻¹ = d⁻¹ * w₁⁻¹ := by rw [hw₁]; group
   have hxa : x * a * x⁻¹ = (x * v * x⁻¹) * a := by rw [hv]; group
   have hxc : x * c * x⁻¹ = (c * x * c⁻¹ * x⁻¹)⁻¹ * c := by group
-  have hxv : x * v * x⁻¹ ∈ θ' := conj_mem_theta (Subgroup.le_normalizer hxL) hR2
+  have hxv : x * v * x⁻¹ ∈ θ' := Sec16.Proof1617.conj_mem_thetaG (Subgroup.le_normalizer hxL) hR2
   have hxA : ∀ y ∈ A, x * y * x⁻¹ ∈ A ⊔ θ' := by
     have hle : Subgroup.closure ({c, a, d} : Set G) ≤
         (A ⊔ θ').comap (MulAut.conj x).toMonoidHom := by
@@ -208,7 +182,7 @@ theorem exists_inverting_of_bar {A L : Subgroup G} {c a d : G}
   have h2 : l * d * l⁻¹ * d ∈ θ' := by
     have e : l * d * l⁻¹ * d = (l * d * l⁻¹ * (d⁻¹ * w₁⁻¹)⁻¹) * (d⁻¹ * w₁⁻¹ * d⁻¹⁻¹) := by group
     rw [e]
-    exact θ'.mul_mem h1 (conj_mem_theta (Subgroup.le_normalizer (L.inv_mem hdL))
+    exact θ'.mul_mem h1 (Sec16.Proof1617.conj_mem_thetaG (Subgroup.le_normalizer (L.inv_mem hdL))
       (θ'.inv_mem hR1))
   have h3 := hAθ1 _ (A.mul_mem hz hdA) h2
   calc l * d * l⁻¹ = l * d * l⁻¹ * d * d⁻¹ := by group

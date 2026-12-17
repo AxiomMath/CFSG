@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcLangNF
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcLangNTorus
 public import CFSG.LieType.SeitzGeneration.ExcTorusE7Two
 public import CFSG.LieType.SeitzGeneration.ExcTorusE8Two
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.NumberTheory.Padics.PadicVal.Defs
 
 public section
 
@@ -18,70 +20,24 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
 
 section Valuation
 
-private theorem padicValNat_mul' {p a b : ℕ} [Fact p.Prime] (ha : a ≠ 0) (hb : b ≠ 0) :
-    padicValNat p (a * b) = padicValNat p a + padicValNat p b := by
-  simp only [Nat.padicValNat_def]
-  rw [Nat.multiplicity_mul (p := p) ha hb]
-
-private theorem padicValNat_eq_zero_of_not_dvd' {p n : ℕ} (h : ¬ p ∣ n) :
-    padicValNat p n = 0 := by
-  rw [Nat.padicValNat_def]
-  exact multiplicity_eq_zero_of_not_dvd h
-
-private theorem padicValNat_self' {p : ℕ} [Fact p.Prime] : padicValNat p p = 1 := by
-  rw [Nat.padicValNat_def]
-  exact Nat.Prime.multiplicity_self
-
-private theorem padicValNat_pow' {p : ℕ} [Fact p.Prime] (a n : ℕ) :
-    padicValNat p (a ^ n) = n * padicValNat p a := by
-  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_pow]
-
-private theorem padicValNat_prime_pow' {p : ℕ} [Fact p.Prime] (n : ℕ) :
-    padicValNat p (p ^ n) = n := by
-  rw [Nat.padicValNat_def]
-  exact Nat.multiplicity_prime_pow (p := p) n
-
-private lemma padicValNat_three_one' : padicValNat 3 1 = 0 := padicValNat_eq_zero_of_not_dvd' (by norm_num)
-
-private lemma padicValNat_three_four : padicValNat 3 4 = 0 :=
-  padicValNat_eq_zero_of_not_dvd' (by norm_num)
-
 private lemma padicValNat_three_five : padicValNat 3 5 = 0 :=
-  padicValNat_eq_zero_of_not_dvd' (by norm_num)
+  padicValNat_eq_zero_of_not_dvd (by norm_num)
 
 private lemma padicValNat_three_seven : padicValNat 3 7 = 0 :=
-  padicValNat_eq_zero_of_not_dvd' (by norm_num)
-
-private lemma padicValNat_three_ten' : padicValNat 3 10 = 0 :=
-  padicValNat_eq_zero_of_not_dvd' (by norm_num)
-
-private lemma padicValNat_three_three : padicValNat 3 3 = 1 := padicValNat_self'
+  padicValNat_eq_zero_of_not_dvd (by norm_num)
 
 private lemma padicValNat_three_nine : padicValNat 3 9 = 2 := by
   rw [show (9 : ℕ) = 3 ^ 2 by norm_num, padicValNat_prime_pow']
 
-private lemma padicValNat_three_six' : padicValNat 3 6 = 1 := by
-  rw [show (6 : ℕ) = 3 * 2 by norm_num, padicValNat_mul' (by norm_num) (by norm_num),
-    padicValNat_self', padicValNat_eq_zero_of_not_dvd' (by norm_num : ¬ 3 ∣ 2)]
-
-private lemma padicValNat_three_twelve' : padicValNat 3 12 = 1 := by
-  rw [show (12 : ℕ) = 3 * 4 by norm_num, padicValNat_mul' (by norm_num) (by norm_num),
-    padicValNat_self', padicValNat_three_four]
-
 private lemma padicValNat_three_fifteen : padicValNat 3 15 = 1 := by
-  rw [show (15 : ℕ) = 3 * 5 by norm_num, padicValNat_mul' (by norm_num) (by norm_num),
+  rw [show (15 : ℕ) = 3 * 5 by norm_num, padicValNat_mul (by norm_num) (by norm_num),
     padicValNat_self', padicValNat_three_five]
-
-private lemma sq_sub_one_eq {q : ℕ} (hq : 1 < q) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  zify [h1, hq.le]
-  ring
 
 theorem padicValNat_three_sq_sub_one {q : ℕ} (hq : 1 < q) (h3 : 3 ∣ q + 1) :
     padicValNat 3 (q ^ 2 - 1) = padicValNat 3 (q + 1) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [sq_sub_one_eq hq, padicValNat_mul' (by omega) (by omega),
-    padicValNat_eq_zero_of_not_dvd' (p := 3) (n := q - 1) (by omega), zero_add]
+  rw [sq_sub_one_eq' hq, padicValNat_mul (by omega) (by omega),
+    padicValNat_eq_zero_of_not_dvd (p := 3) (n := q - 1) (by omega), zero_add]
 
 theorem padicValNat_three_pow_sub_one_neg {q e : ℕ} (hq : 1 < q) (h3 : 3 ∣ q + 1) (he : e ≠ 0)
     (h2 : 2 ∣ e) :
@@ -90,7 +46,7 @@ theorem padicValNat_three_pow_sub_one_neg {q e : ℕ} (hq : 1 < q) (h3 : 3 ∣ q
   have hm : m ≠ 0 := by omega
   have hQ : 1 < q ^ 2 := Nat.one_lt_pow (by norm_num) hq
   have h3Q : 3 ∣ q ^ 2 - 1 := by
-    rw [sq_sub_one_eq hq]
+    rw [sq_sub_one_eq' hq]
     exact Dvd.dvd.mul_left h3 _
   rw [pow_mul, padicValNat_three_pow_sub_one hQ h3Q hm, padicValNat_three_sq_sub_one hq h3]
   simp
@@ -117,7 +73,7 @@ theorem padicValNat_three_ordE7_neg {q : ℕ} (hq : 1 < q) (h3 : 3 ∣ q + 1) :
     rw [one_pow] at this
     exact (Nat.gcd_dvd_right 2 (q - 1)).trans this
   have hg : padicValNat 3 (Nat.gcd 2 (q - 1)) = 0 :=
-    padicValNat_eq_zero_of_not_dvd' fun h => by
+    padicValNat_eq_zero_of_not_dvd fun h => by
       have := h.trans (Nat.gcd_dvd_left 2 (q - 1))
       omega
   have hgpos : Nat.gcd 2 (q - 1) ≠ 0 := (Nat.gcd_pos_of_pos_left _ (by norm_num)).ne'
@@ -128,13 +84,13 @@ theorem padicValNat_three_ordE7_neg {q : ℕ} (hq : 1 < q) (h3 : 3 ∣ q + 1) :
     rw [h0, zero_mul] at hmul
     exact hX hmul.symm
   have key := congrArg (padicValNat 3) hmul
-  rw [padicValNat_mul' hne hgpos, hg, add_zero] at key
+  rw [padicValNat_mul hne hgpos, hg, add_zero] at key
   unfold CFSG.Open.ordE7
-  rw [key, padicValNat_mul' (by positivity) h2.ne', padicValNat_mul' (by positivity) h6.ne',
-    padicValNat_mul' (by positivity) h8.ne', padicValNat_mul' (by positivity) h10.ne',
-    padicValNat_mul' (by positivity) h12.ne', padicValNat_mul' (by positivity) h14.ne',
-    padicValNat_mul' (by positivity) h18.ne',
-    padicValNat_pow' q 63, padicValNat_eq_zero_of_not_dvd' hnq,
+  rw [key, padicValNat_mul (by positivity) h2.ne', padicValNat_mul (by positivity) h6.ne',
+    padicValNat_mul (by positivity) h8.ne', padicValNat_mul (by positivity) h10.ne',
+    padicValNat_mul (by positivity) h12.ne', padicValNat_mul (by positivity) h14.ne',
+    padicValNat_mul (by positivity) h18.ne',
+    padicValNat_pow' q 63, padicValNat_eq_zero_of_not_dvd hnq,
     padicValNat_three_pow_sub_one_neg hq h3 (by norm_num : 18 ≠ 0) (by norm_num),
     padicValNat_three_pow_sub_one_neg hq h3 (by norm_num : 14 ≠ 0) (by norm_num),
     padicValNat_three_pow_sub_one_neg hq h3 (by norm_num : 12 ≠ 0) (by norm_num),
@@ -143,9 +99,9 @@ theorem padicValNat_three_ordE7_neg {q : ℕ} (hq : 1 < q) (h3 : 3 ∣ q + 1) :
     padicValNat_three_pow_sub_one_neg hq h3 (by norm_num : 6 ≠ 0) (by norm_num),
     padicValNat_three_pow_sub_one_neg hq h3 (by norm_num : 2 ≠ 0) (by norm_num)]
   simp only [Nat.reduceDiv]
-  rw [padicValNat_three_nine, padicValNat_three_seven, padicValNat_three_six',
+  rw [padicValNat_three_nine, padicValNat_three_seven, padicValNat_three_six,
     padicValNat_three_five, padicValNat_three_four, padicValNat_three_three,
-    padicValNat_three_one']
+    v3_one]
   omega
 
 theorem padicValNat_three_ordE8_neg {q : ℕ} (hq : 1 < q) (h3 : 3 ∣ q + 1) :
@@ -163,11 +119,11 @@ theorem padicValNat_three_ordE8_neg {q : ℕ} (hq : 1 < q) (h3 : 3 ∣ q + 1) :
   have h8 := sub_one_pos' (n := 8) (by norm_num)
   have h2 := sub_one_pos' (n := 2) (by norm_num)
   unfold CFSG.Open.ordE8
-  rw [padicValNat_mul' (by positivity) h2.ne', padicValNat_mul' (by positivity) h8.ne',
-    padicValNat_mul' (by positivity) h12.ne', padicValNat_mul' (by positivity) h14.ne',
-    padicValNat_mul' (by positivity) h18.ne', padicValNat_mul' (by positivity) h20.ne',
-    padicValNat_mul' (by positivity) h24.ne', padicValNat_mul' (by positivity) h30.ne',
-    padicValNat_pow' q 120, padicValNat_eq_zero_of_not_dvd' hnq,
+  rw [padicValNat_mul (by positivity) h2.ne', padicValNat_mul (by positivity) h8.ne',
+    padicValNat_mul (by positivity) h12.ne', padicValNat_mul (by positivity) h14.ne',
+    padicValNat_mul (by positivity) h18.ne', padicValNat_mul (by positivity) h20.ne',
+    padicValNat_mul (by positivity) h24.ne', padicValNat_mul (by positivity) h30.ne',
+    padicValNat_pow' q 120, padicValNat_eq_zero_of_not_dvd hnq,
     padicValNat_three_pow_sub_one_neg hq h3 (by norm_num : 30 ≠ 0) (by norm_num),
     padicValNat_three_pow_sub_one_neg hq h3 (by norm_num : 24 ≠ 0) (by norm_num),
     padicValNat_three_pow_sub_one_neg hq h3 (by norm_num : 20 ≠ 0) (by norm_num),
@@ -177,9 +133,9 @@ theorem padicValNat_three_ordE8_neg {q : ℕ} (hq : 1 < q) (h3 : 3 ∣ q + 1) :
     padicValNat_three_pow_sub_one_neg hq h3 (by norm_num : 8 ≠ 0) (by norm_num),
     padicValNat_three_pow_sub_one_neg hq h3 (by norm_num : 2 ≠ 0) (by norm_num)]
   simp only [Nat.reduceDiv]
-  rw [padicValNat_three_fifteen, padicValNat_three_twelve', padicValNat_three_ten',
-    padicValNat_three_nine, padicValNat_three_seven, padicValNat_three_six',
-    padicValNat_three_four, padicValNat_three_one']
+  rw [padicValNat_three_fifteen, padicValNat_three_twelve, padicValNat_three_ten,
+    padicValNat_three_nine, padicValNat_three_seven, padicValNat_three_six,
+    padicValNat_three_four, v3_one]
   omega
 
 end Valuation
@@ -387,7 +343,7 @@ theorem exists_kill_subgroup_E78_neg {τ : Tag} (hτ : τ = Tag.E7 ∨ τ = Tag.
       simpa [Nat.padicValNat_def] using padicValNat_three_ordE7_neg hq h3
     rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E7, hord,
-      card_weylGroup_E7', Nat.multiplicity_mul (p := 3) hne (by norm_num),
+      StandardType.NoOffExc.card_weyl_E7, Nat.multiplicity_mul (p := 3) hne (by norm_num),
       Nat.multiplicity_pow (p := 3) (Nat.card F + 1) Tag.E7.rank]
     have e : multiplicity 3 2903040 = 4 := by
       rw [show (2903040 : ℕ) = 3 ^ 4 * 35840 by norm_num,
@@ -403,7 +359,7 @@ theorem exists_kill_subgroup_E78_neg {τ : Tag} (hτ : τ = Tag.E7 ∨ τ = Tag.
       simpa [Nat.padicValNat_def] using padicValNat_three_ordE8_neg hq h3
     rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E8, hord,
-      card_weylGroup_E8', Nat.multiplicity_mul (p := 3) hne8 (by norm_num),
+      StandardType.NoOffExc.card_weyl_E8, Nat.multiplicity_mul (p := 3) hne8 (by norm_num),
       Nat.multiplicity_pow (p := 3) (Nat.card F + 1) Tag.E8.rank]
     have e : multiplicity 3 696729600 = 5 := by
       rw [show (696729600 : ℕ) = 3 ^ 5 * 2867200 by norm_num,

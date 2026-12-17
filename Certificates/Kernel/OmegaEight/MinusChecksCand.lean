@@ -33,13 +33,13 @@ theorem cand_okM : candChk wM = true := by
     have hl : wM.lin = MwLin := rfl
     rw [candP_eqM, hl]
     exact hs
-  · simp only [invPair, mulK_eq, idK_eq]
+  · simp only [invPair, CFSG.KC.O8.mulK_eq_proved, idK_eq]
     decide +kernel
   · have hs2 : sortedK (decE EnC2M.D EnC2M.m).keys = true := (Enum.of_enumOK c2E_okM).2.1
     have h : (Minus.samples.all fun c => enMemK EnC2M.D EnC2M.m c) = true := by decide +kernel
     rw [List.all_eq_true] at h ⊢
     intro c hc
     have := h c hc
-    rwa [← memK_decE_eq hs2 (by decide +kernel)] at this
+    rwa [← CFSG.KC.O8.memK_decE_eq_proved hs2 (by decide +kernel)] at this
 
 end CertificateChecks.KernelO8

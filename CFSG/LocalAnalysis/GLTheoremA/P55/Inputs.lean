@@ -70,3 +70,52 @@ variable [Finite G]
     ∀ b ∈ B, InducesInnerMod p J b
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.P55
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_oPPrimeP_c2 {p : ℕ} {X : Subgroup G} {y : G} :
+    y ∈ oPPrimeP p X ↔ ∃ h : y ∈ X, QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨y, h⟩ ∈
+      CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X) := by
+  unfold oPPrimeP
+  simp [Subgroup.mem_map]
+
+end CFSG.LocalAnalysis.GLTheoremA.P55
+
+namespace CFSG.LocalAnalysis.GLTheoremA.P55
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem stepC_oPPrimeP_le (p : ℕ) (X : Subgroup G) : oPPrimeP p X ≤ X := by
+  unfold oPPrimeP
+  exact Subgroup.map_subtype_le _
+
+end CFSG.LocalAnalysis.GLTheoremA.P55
+
+namespace CFSG.LocalAnalysis.GLTheoremA.P55
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem stepC_glaPPrimeCoreOf_le_oPPrimeP (p : ℕ) (X : Subgroup G) :
+    GLAPPrimeCoreOf p X ≤ oPPrimeP p X := by
+  intro o ho
+  unfold GLAPPrimeCoreOf at ho
+  obtain ⟨o', ho', rfl⟩ := Subgroup.mem_map.1 ho
+  unfold oPPrimeP
+  refine Subgroup.mem_map.2 ⟨o', ?_, rfl⟩
+  rw [Subgroup.mem_comap]
+  have h1 : QuotientGroup.mk' (GLAPPrimeCore p ↥X) o' = 1 :=
+    (QuotientGroup.eq_one_iff o').2 ho'
+  rw [h1]
+  exact Subgroup.one_mem _
+
+end CFSG.LocalAnalysis.GLTheoremA.P55

@@ -21,7 +21,7 @@ section Aut
 theorem ringEquiv_gf9_apply_apply (φ : GaloisField 3 2 ≃+* GaloisField 3 2)
     (c : GaloisField 3 2) : φ (φ c) = c := by
   let toAlg : GaloisField 3 2 ≃ₐ[ZMod 3] GaloisField 3 2 :=
-    AlgEquiv.ofRingEquiv (f := φ) fun x => by
+    AlgEquiv.ofCommutes (e := φ) fun x => by
       simp only [Algebra.algebraMap_eq_smul_one]
       rw [← ZMod.natCast_zmod_val x, Nat.cast_smul_eq_nsmul, map_nsmul, map_one]
   have hcard : Nat.card (GaloisField 3 2 ≃ₐ[ZMod 3] GaloisField 3 2) = 2 := by

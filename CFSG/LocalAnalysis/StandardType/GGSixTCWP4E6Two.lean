@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4E6TwoLang
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4Upper
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UE6
 public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,11 +41,6 @@ theorem GGTCUFrame.DLang_zpowers_le (fr : GGTCUFrame Γ G₀ B) {x : X} (hx : x 
   rw [hb', map_zpow, map_zpow]
   rfl
 
-theorem centralizer_zpowers_eq_single {G : Type*} [Group G] (y : G) :
-    Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) =
-      Subgroup.centralizer ({y} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem GGTCUFrame.centralizer_DLang_zpowers (fr : GGTCUFrame Γ G₀ B) {x : X} (hx : x ∈ B) :
     Subgroup.centralizer ((fr.DLang (Subgroup.zpowers x) : Subgroup (ModGL τ Lf)) :
       Set (ModGL τ Lf)) = Subgroup.centralizer {fr.toLang ⟨x, hx⟩} := by
@@ -56,7 +52,7 @@ theorem GGTCUFrame.centralizer_DLang_zpowers (fr : GGTCUFrame Γ G₀ B) {x : X}
   · calc Subgroup.centralizer {fr.toLang ⟨x, hx⟩}
         = Subgroup.centralizer ((Subgroup.zpowers (fr.toLang ⟨x, hx⟩) :
             Subgroup (ModGL τ Lf)) : Set (ModGL τ Lf)) :=
-          (centralizer_zpowers_eq_single _).symm
+          (centralizer_zpowers_om _).symm
       _ ≤ _ := Subgroup.centralizer_le (SetLike.coe_subset_coe.2 (fr.DLang_zpowers_le hx))
 
 theorem GGTCUFrame.le_centralizer_of_lang_commute (fr : GGTCUFrame Γ G₀ B) {D L : Subgroup X}
@@ -159,7 +155,7 @@ theorem false_E6_two_of_inputs
   have hLq : CFSG.Open.IsQuasisimple ↥L := (Assembly.isComponentOf_iff_open.1 h.l_comp).2.2
   have hLc0 := fr₁.isComponentOf_JLang (D := Subgroup.zpowers x) (Subgroup.zpowers_le.2 hxB)
     hLG (by
-      rw [centralizer_zpowers_eq_single]
+      rw [centralizer_zpowers_om]
       exact Assembly.isComponentOf_iff_open.1 h.l_comp)
   rw [fr₁.centralizer_DLang_zpowers hxB] at hLc0
   have hres := e6two_lang hR hR2 S₁ h.prime hp5 hq hc ⟨w, hρ⟩ (fr₁.DLang D) hDcard a ha hap hT
@@ -181,7 +177,7 @@ theorem false_E6_two_of_inputs
   ·
     obtain ⟨e⟩ := fr₁.nonempty_equiv_JLang hLG hLq
     have hlabL : GGHasLabel ⟨LargeEvenLieTag.A, 5, f⟩ (↥L ⧸ Subgroup.center ↥L) :=
-      ggHasLabel_of_mulEquiv e.symm hlab.2.2.1
+      ggTP_hasLabel_of_mulEquiv e.symm hlab.2.2.1
     exact false_of_labelA5 ggLabelRigidInput_holds hp hc h.l_split hlabL hlab.1
 
 end CFSG.StandardType.TableCRes

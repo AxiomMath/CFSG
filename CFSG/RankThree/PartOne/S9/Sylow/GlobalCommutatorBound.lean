@@ -6,6 +6,11 @@ public import CFSG.RankThree.PartOne.S9.Sylow.GlobalLemmas
 public import CFSG.RankThree.PartOne.S9.Sylow.ResidualLocal
 import CFSG.RankThree.GroupTheory.SteinbergBYAlphaMixedCommutator
 import CFSG.RankThree.GroupTheory.SteinbergBMCoprimeGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,10 +52,10 @@ theorem Sec9B.commutator_two_core_le_theta (hPSR : ProperSubgroupResidual) {G : 
   set V := inSubgroup (pCore 2) C with hV
   have hAC : A ≤ C := fun x hx =>
     ⟨hAH hx, Subgroup.mem_centralizer_singleton_iff.mpr (hcomm x hx b hbA)⟩
-  have hV2 : IsPGroup 2 ↥V := SteinbergBY.isPGroup_inSubgroup_pCore 2 C
+  have hV2 : IsPGroup 2 ↥V := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 C
   have hVC : V ≤ C := SteinbergBY.inSubgroup_pCore_le 2 C
   have hAV : A ≤ Subgroup.normalizer (V : Set G) :=
-    hAC.trans (SteinbergBY.le_normalizer_inSubgroup_pCore 2 C)
+    hAC.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 C)
   have hVθ : V ≤ inSubgroup (aschbacherSolvableCore p) C :=
     Subgroup.map_mono ((solvable_prime_complement_core_characterization hp).2.2.2.2.2.2 2
       Nat.prime_two (Ne.symm hp2))
@@ -59,7 +64,7 @@ theorem Sec9B.commutator_two_core_le_theta (hPSR : ProperSubgroupResidual) {G : 
   by_cases hxb : x ∈ Subgroup.zpowers b
   ·
     have hvb : v ∈ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-      rw [← SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+      rw [← centralizer_singleton_eq_centralizer_zpowers]
       exact (hVC hv).2
     have h1 : ⁅v, x⁆ = 1 := by
       rw [commutatorElement_eq_one_iff_mul_comm]
@@ -71,7 +76,7 @@ theorem Sec9B.commutator_two_core_le_theta (hPSR : ProperSubgroupResidual) {G : 
     have hEA : E ≤ A := sup_le (Subgroup.zpowers_le.mpr hbA) (Subgroup.zpowers_le.mpr hx)
     have hEcard : Nat.card ↥E = p ^ 2 :=
       SteinbergBY.card_zpowers_sup_zpowers hp hAcard hbA hb1 hx hxb
-    have hEel : IsElementaryAbelian p E := SteinbergBM.isElementaryAbelian_of_le hA hEA
+    have hEel : IsElementaryAbelian p E := IsElementaryAbelian.of_le hA hEA
     have hbE : b ∈ E := Subgroup.mem_sup_left (Subgroup.mem_zpowers b)
     have hxE : x ∈ E := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
     have hres := hPSR G hKP he p hp hp3 E hEel hEcard H (hEA.trans hAH) hHtop b hbE hb1
@@ -97,7 +102,7 @@ theorem centralizerTwoCoreCommutatorBound_of (hPSR : ProperSubgroupResidual)
   have hsimple := hG.simple
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := (isElementaryAbelian_iff_forall.mp hA).1
   set H := Subgroup.normalizer (Subgroup.zpowers c : Set G) with hH
-  have hAH : A ≤ H := fun x hx => mem_normalizer_zpowers_of_commute (hcomm x hx c hcA)
+  have hAH : A ≤ H := fun x hx => normalizer_zpowers_of_commute (hcomm x hx c hcA)
   have hHtop : H ≠ ⊤ := normalizer_zpowers_ne_top hsimple hG.nonabelian hc1
   have hS := commutator_two_core_le_theta hPSR hG.kProper hG.evenRank_eq.le hp hp3 hA hAcard hAH
     hHtop hbA hb1
@@ -107,13 +112,13 @@ theorem centralizerTwoCoreCommutatorBound_of (hPSR : ProperSubgroupResidual)
   set C := H ⊓ Subgroup.centralizer ({b} : Set G) with hC
   have hRV : R ≤ inSubgroup (pCore 2) C := hRVS.trans inf_le_left
   have hRθ : R ≤ inSubgroup (aschbacherSolvableCore p) H := hRVS.trans inf_le_right
-  have hR2 : IsPGroup 2 ↥R := (SteinbergBY.isPGroup_inSubgroup_pCore 2 C).to_le hRV
+  have hR2 : IsPGroup 2 ↥R := (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 C).to_le hRV
   have hRH : R ≤ H := hRθ.trans (Subgroup.map_subtype_le _)
   have hQH : Q ≤ H := hcrit.sylow.1.trans (Subgroup.map_subtype_le _)
   have hDH : D ≤ H := hcrit.D_le_Q.trans hQH
   have hR1 : R ≠ ⊥ := fun h => hcrit.comm_D_ne (by rw [h, Subgroup.commutator_bot_left])
   have hND : ∀ g ∈ Subgroup.normalizer (Q : Set G), g ∈ Subgroup.normalizer (D : Set G) :=
-    fun g hg => mem_normalizer_of_characteristic hcrit.D_le_Q hcrit.D_char hg
+    fun g hg => ABGTheoremB.mem_normalizer_of_characteristic hcrit.D_le_Q hcrit.D_char hg
   have hRAD : R ⊔ A ≤ Subgroup.normalizer (D : Set G) :=
     sup_le (fun r hr => hND r (hcrit.R_normalizes_Q hr))
       (fun a ha => hND a (hcrit.A_normalizes_Q ha))
@@ -125,7 +130,7 @@ theorem centralizerTwoCoreCommutatorBound_of (hPSR : ProperSubgroupResidual)
   have hpB : p ≤ Nat.card ↥(A ⊓ Subgroup.centralizer (R : Set G)) := by
     rw [hcrit.card_B]; exact Nat.le_self_pow (by norm_num) p
   obtain ⟨-, hres⟩ := hI1 G hG.evenRank_eq p hp hG.mem_sigma hp3 q hq hq2 hqp A R D hA
-    hcrit.A_normalizes hR2 hcrit.comm_eq hR1 hRAD (isPGroup_of_forall_pow_eq_one hcrit.D_exp)
+    hcrit.A_normalizes hR2 hcrit.comm_eq hR1 hRAD (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hcrit.D_exp)
     hcrit.D_exp hDD hcrit.comm_D_ne hidx hpB (fun U hU hAU hUA => (hcrit.minimal U hU hAU hUA).2)
     hgood
   have hcR : c ∈ Subgroup.centralizer (R : Set G) := by
@@ -148,7 +153,7 @@ theorem centralizerTwoCoreCommutatorBound_of (hPSR : ProperSubgroupResidual)
     intro d hd
     have hdC : d ∈ C := ⟨hDH hd, Subgroup.mem_centralizer_singleton_iff.mpr (hbD d hd).symm⟩
     have hdN : d ∈ Subgroup.normalizer (inSubgroup (pCore 2) C : Set G) :=
-      SteinbergBY.le_normalizer_inSubgroup_pCore 2 C hdC
+      LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 C hdC
     have h1 : d * r⁻¹ * d⁻¹ ∈ inSubgroup (pCore 2) C :=
       (Subgroup.mem_normalizer_iff.mp hdN r⁻¹).mp (Subgroup.inv_mem _ (hRV hr))
     have h2 : r * d * r⁻¹ ∈ D :=
@@ -163,8 +168,8 @@ theorem centralizerTwoCoreCommutatorBound_of (hPSR : ProperSubgroupResidual)
       exact D.mul_mem h2 (D.inv_mem hd)
     have h3 : ⁅r, d⁆ = 1 :=
       Sec9B.eq_one_of_mem_isPGroup_of_ne Nat.prime_two hq (Ne.symm hq2)
-        (SteinbergBY.isPGroup_inSubgroup_pCore 2 C)
-        (isPGroup_of_forall_pow_eq_one hcrit.D_exp) hV hD'
+        (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 C)
+        (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hcrit.D_exp) hV hD'
     rw [commutatorElement_eq_one_iff_mul_comm] at h3
     exact h3.symm
   ·

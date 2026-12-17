@@ -7,6 +7,8 @@ import CFSG.RankThree.PartOne.CTP.SeitzMaxAbstract
 import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -55,7 +57,7 @@ theorem two_le_pRank_fixed_graphFixed_D4_cross {ℓ f p : ℕ} (hℓ : ℓ.Prime
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega)
       (by rw [hφord, hff']; exact ⟨p, by ring⟩), hφord, hff',
@@ -114,13 +116,13 @@ theorem two_le_pRank_fixed_graphFixed_D4_cross {ℓ f p : ℕ} (hℓ : ℓ.Prime
   have h5 : CFSG.Open.pRank p (fixedSubgroup (fieldActor (t := TwistTag.D4) σ δc)) =
       CFSG.Open.pRank p (⊤ : Subgroup ↥(graphFixedRootGroup TwistTag.D4 (fixSubfield δc)
         (fixSubfieldRestrict σ δc).toRingHom)) :=
-    (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.open_pRank_eq_pRank_top _).trans
+    (SectionRank.pRank_eq_pRank_top_subgroup _).trans
       ((CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp1 e3).trans
         (CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp1 eJ.symm))
   have h6 : CFSG.Open.pRank p (fixedSubgroup (fieldActor (t := TwistTag.D4) σ (Θ β))) ≤
       CFSG.Open.pRank p (fixedSubgroup β) :=
     pRank_fixed_le_of_intertwine hp1 (MulAut.conj h₀) β (fieldActor σ (Θ β))
-      (intertwine_of_conj' hh₀')
+      (intertwine_of_conj hh₀')
   rw [hfix_eq] at h6
   omega
 
@@ -136,7 +138,7 @@ theorem two_le_pRank_fixed_trialityD4_cross {ℓ f p : ℕ} (hℓ : ℓ.Prime) (
     exists_mulEquiv_graphFixedRootGroup_card TwistTag.D4 hℓ hf hchev.2
   have hα : MulAut.congr e' β ^ p = 1 := by rw [← map_pow, hβ, map_one]
   have hαin : MulAut.congr e' β ∉ inner (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :=
-    fun hin => hβin ((congr_mem_inner_iff e' β).mp hin)
+    fun hin => hβin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e' β).mp hin)
   have hrkC : 2 ≤ CFSG.Open.pRank p
       (⊤ : Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) := by
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp1 e'.symm]

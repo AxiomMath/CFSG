@@ -9,6 +9,7 @@ import CFSG.HardMathSupport.Dickson.Bal207.Center
 import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatAlt
 import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -63,7 +64,7 @@ theorem isLieQuot_of_isPspQuot {Y : Type} [Group Y] {J : Subgroup Y} (h : IsPspQ
     · exact ⟨CFSG.QuasithinUnique.SQTK.typeB2GroupEquivStatedProj q hv⟩
     · exact ⟨CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj s q hv rfl
         hs3⟩
-  have : Finite d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite d.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype d.fixedField := Fintype.ofFinite _
   have : Fintype E := Fintype.ofFinite E
   have hcard : Fintype.card E = Fintype.card d.fixedField := by
@@ -122,7 +123,7 @@ theorem bal207SpFirstClaim_of_griess (hGA : GriessAllModelsStatement)
       Subtype.ext (ctx.scp.2.1.2 a haB)
     rw [← map_pow, h3, map_one]
   have hβ1 : uniAut e ⟨a, hBK haB⟩ ≠ 1 := fun h1 =>
-    not_mem_centralizer_of_inf_eq_bot ctx.disj haA ha1
+    not_mem_centralizer_of_faithful ctx.disj haA ha1
       (mem_centralizer_of_uniAut_eq_one e hKq.1 (hBK haB) h1)
   have hlay := (compShape_psp hF hf hr hne _ hβ3 hβ1).layer
   obtain ⟨-, hJc, -⟩ := uni_component e Nat.prime_three hKq hZ (hBK haB) hlay hJ

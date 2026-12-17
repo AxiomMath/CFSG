@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B4ModelsLie
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -143,12 +144,6 @@ theorem frobPow_mul (a : ℕ) (M N : Matrix (Fin 2) (Fin 2) F) :
     frobPow a (M * N) = frobPow a M * frobPow a N := by
   rw [frobPow_eq_mapMatrix, frobPow_eq_mapMatrix, frobPow_eq_mapMatrix, map_mul]
 
-omit [CharP F 2] in
-theorem frobPow_transpose (a : ℕ) (M : Matrix (Fin 2) (Fin 2) F) :
-    frobPow a Mᵀ = (frobPow a M)ᵀ := by
-  ext i j
-  simp [frobPow]
-
 theorem exists_herm_fixed {a : ℕ} (hσ : ∀ x : F, (x ^ 2 ^ a) ^ 2 ^ a = x)
     {A : Matrix (Fin 2) (Fin 2) F} (hA : A.det = 1) (hA1 : A ≠ 1) (hpow : A ^ 2 ^ a = A) :
     ∃ X : Matrix (Fin 2) (Fin 2) F, X ≠ 0 ∧ (frobPow a X)ᵀ = X ∧
@@ -207,17 +202,9 @@ theorem frobPow_add (a : ℕ) (X Y : Matrix (Fin 2) (Fin 2) F) :
     congr 1
     abel
 
-omit [CharP F 2] in
-theorem pow_two_pow_two_pow_eq [Finite F] {a : ℕ} (hF : Nat.card F = 2 ^ (2 * a)) (x : F) :
-    (x ^ 2 ^ a) ^ 2 ^ a = x := by
-  have := Fintype.ofFinite F
-  rw [← pow_mul, ← pow_add, ← two_mul]
-  have h := FiniteField.pow_card x
-  rwa [Fintype.card_eq_nat_card, hF] at h
-
 theorem card_hermSub_ge [Finite F] {a : ℕ} (hF : Nat.card F = 2 ^ (2 * a)) :
     2 ^ (4 * a) ≤ Nat.card (hermSub a (Fin 2) F) := by
-  have hσ := pow_two_pow_two_pow_eq hF
+  have hσ := frob_frob hF
   have hσσ : ∀ X : Matrix (Fin 2) (Fin 2) F, frobPow a (frobPow a X) = X := by
     intro X
     ext i j

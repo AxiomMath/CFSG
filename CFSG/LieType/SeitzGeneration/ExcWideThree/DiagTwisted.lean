@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.KillsRootGroup
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Families
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 

@@ -14,6 +14,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteMarkedDisconnected
 public import CFSG.LocalAnalysis.ComponentClassification.FooteMarkedConjugacy
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -74,7 +77,7 @@ theorem gsWeakCorr_source_le_centralizer {Q : Type} [Group Q] [Finite Q]
   have hcenter : pPrimeCore 2 A ≤ Subgroup.center A := by
     have h := CFSG.ClassicalInvolution.Balance.oddCore_le_center_of_isQuasisimple hOpen
     change CFSG.oddCore A ≤ Subgroup.center A at h
-    rwa [CFSG.ComponentClassification.Sol78.oddCore_eq_pPrimeCore] at h
+    rwa [BMCase.gmat_oddCore_eq_pPrimeCore_two] at h
   rintro x ⟨y, hy, rfl⟩ m hm
   exact (congrArg (fun z : ↥A => (z : Q))
     (Subgroup.mem_center_iff.mp (hcenter hy) ⟨m, hm⟩)).symm
@@ -200,7 +203,7 @@ theorem eq_of_relative_cover
     exact sup_le hKle hKcle
   have hNleC : N ≤ C := hNle.trans hWleC
   have hNsub : (N.subgroupOf C).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hNle hWleC
+    fj_isSubnormal_subgroupOf_trans hNle hWleC
       hNnormal.isSubnormal hWsub
   have hNsolv : Group.IsSolvable (N.subgroupOf C) := by
     apply CFSG.FeitThompson.isSolvable_of_odd_natCard _
@@ -267,7 +270,7 @@ theorem eq_of_relative_cover
   have hKleW : K ≤ Wbar := by rw [hWbar]; exact le_sup_left
   have hKA : K ≤ A := hKleW.trans hWleA
   have hKcEqK : conjugate K abar = K :=
-    CFSG.ComponentClassification.UnbalancedCorr.conjugate_eq_self_of_le_centralizer
+    StandardType.GGPumpup.conjugate_eq_of_le_centralizer
       (hKA.trans hAcent)
   have : A = K := by
     rw [hAeqW, hWbar, hKcEqK, sup_idem]
@@ -352,7 +355,7 @@ theorem map_inf_oddCore_le_oddCore_map {H : Subgroup G} (P : Subgroup H) :
     exact hOodd.of_dvd_nat
       ((Subgroup.card_map_dvd S H.subtype).trans (Subgroup.card_dvd_of_le inf_le_right))
   have hle : T.subgroupOf P' ≤ CFSG.pPrimeCore 2 P' :=
-    CFSG.le_pPrimeCore_of_normal_coprime hTnormal
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hTnormal
       (Nat.coprime_two_left.mpr hTodd)
   calc
     T = (T.subgroupOf P').map P'.subtype :=
@@ -503,12 +506,12 @@ theorem relative_normal_generation
   have haV : abar ∈ Subgroup.normalizer (V : Set Q) := by
     have hconj : conjugate V abar = V := by
       dsimp [V]
-      rw [conjugate_sup, conjugate_conjugate_self_of_mul_self haa, sup_comm]
+      rw [SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, conjugate_conjugate_self_of_mul_self haa, sup_comm]
     have hainv : abar⁻¹ = abar := inv_eq_of_mul_eq_one_right haa
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     simpa [conjugate, hainv] using hconj
   have hKpC : IsPComponent 2 (K.subgroupOf C) :=
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hK
+    GH74.E2.isPComponent_two_of_component hK
   have hWperf : ⁅A, A⁆ = A := Subgroup.isPerfect_iff.mp hAq.1
   have hAne : A ≠ ⊥ :=
     (Subgroup.nontrivial_iff_ne_bot A).mp
@@ -563,7 +566,7 @@ theorem fixedShadowAt_canonical_lift_map_eq {H : Subgroup G}
   let P : Subgroup G := canonicalPerfectLift H A
   let Pb : Subgroup G := fixedShadowAt P (H.subtype b)
   have hU : IsPGroup 2 (zpowers (H.subtype b)) :=
-    isPGroup_zpowers_of_orderOf_eq_two hbG2
+    isPGroup_zpowers_of_two hbG2
   have hUK : zpowers (H.subtype b) ≤ UnbalancedLayer.coreActionKernel P :=
     Subgroup.zpowers_le.mpr hbCore
   obtain ⟨hcover, -, -⟩ := fixedShadow_cover_quotient hPq hU hUK
@@ -623,13 +626,13 @@ theorem fixedShadowAt_canonical_lift_map_eq {H : Subgroup G}
     exact hOodd.of_dvd_nat hdvd
   have hZcenterA : Z.subgroupOf A ≤ Subgroup.center A := by
     have hZcore : Z.subgroupOf A ≤ CFSG.pPrimeCore 2 A :=
-      CFSG.le_pPrimeCore_of_normal_coprime hZnormalA
+      LocalAnalysis.ComponentInitial.le_pPrimeCore hZnormalA
         (Nat.coprime_two_left.mpr hZoddA)
     have hOpen : CFSG.Open.IsQuasisimple A :=
       (CatalogueBAlternating.quasisimple_iff_native).mp hAq
     have h := CFSG.ClassicalInvolution.Balance.oddCore_le_center_of_isQuasisimple hOpen
     change CFSG.oddCore A ≤ Subgroup.center A at h
-    rw [CFSG.ComponentClassification.Sol78.oddCore_eq_pPrimeCore] at h
+    rw [BMCase.gmat_oddCore_eq_pPrimeCore_two] at h
     exact hZcore.trans h
   have hZc : ∀ z ∈ Z, ∀ a ∈ A, z * a = a * z := by
     intro z hz a ha
@@ -713,7 +716,7 @@ noncomputable def exists_relative_perfect_lift_normal_generation
   have hbb : b * b = 1 := by
     rw [← pow_two, ← hb, pow_orderOf_eq_one]
   have hU : IsPGroup 2 (Subgroup.zpowers b) :=
-    isPGroup_zpowers_of_orderOf_eq_two hb
+    isPGroup_zpowers_of_two hb
   have hCbmap : Subgroup.centralizer ({π b} : Set (H ⧸ pPrimeCore 2 H)) =
       Cb.map π := by
     rw [← UnbalancedLayer.centralizer_zpowers_eq (π b),
@@ -994,7 +997,7 @@ theorem relative_identity_of_localB
     rw [CFSG.GroupTheory.conjugate_subgroupOf] at h
     simpa [u] using h
   have hKcle : conjugate K abar ≤ Cb :=
-    CFSG.GroupTheory.conjugate_le_of_mem hKb habarCb
+    ASVolI.burnsideJ4_conjugate_le hKb habarCb
   have : Group.IsPerfect (K.subgroupOf Cb) := hKcomp.1.1
   have : Group.IsPerfect ((conjugate K abar).subgroupOf Cb) := hKccomp.1.1
   have hKperf : Group.IsPerfect K :=
@@ -1009,7 +1012,7 @@ theorem relative_identity_of_localB
   have : Group.IsPerfect (conjugate K abar) := hKcperf
   have hVperf : Group.IsPerfect V := by
     dsimp [V]
-    exact CFSG.ComponentClassification.GSThmB.B5a.isPerfect_sup
+    exact LocalAnalysis.EvenBN.Common.isPerfect_sup_of_isPerfect
   have hleV : V ≤ FooteLit.conjClosure A V ⊔ FooteLit.oddCoreIn V := by
     simpa [V] using
       (relative_normal_generation ha hKcomp hKccomp hKb hKcle hAq hAa hAK)
@@ -1063,7 +1066,7 @@ theorem relative_identity_of_localB
     relative_W_for_gs_orbit hb2 ha hbeq hMarked hKcomp hKccomp hKb hKcle
       hAq hAa hAK hVperf
   let U : Subgroup G := Subgroup.zpowers (H.subtype b)
-  have hU : IsPGroup 2 U := isPGroup_zpowers_of_orderOf_eq_two hbG2
+  have hU : IsPGroup 2 U := isPGroup_zpowers_of_two hbG2
   have hUK : U ≤ UnbalancedLayer.coreActionKernel P :=
     Subgroup.zpowers_le.mpr hbCore
   have hU0 : U ≠ ⊥ := by
@@ -1181,7 +1184,7 @@ theorem relative_identity_of_localB
       hAK hVperf hNleV hNnormal hNodd hWN
   refine ⟨hKA, ?_⟩
   rw [hKA]
-  exact UnbalancedCorr.conjugate_eq_self_of_le_centralizer hAa
+  exact StandardType.GGPumpup.conjugate_eq_of_le_centralizer hAa
 
 theorem proper_section_isKGroupCat_and_B
     (hS : CFSG.LocalAnalysis.ComponentInitial.SchreierFor CFSG.Blueprint.Catalog)
@@ -1217,7 +1220,7 @@ theorem relative_localB_of_proper_H
     have hq : CFSG.oddCore (H ⧸ CFSG.Open.componentClassificationOddCore H) = ⊥ :=
       CFSG.ComponentClassification.OddCore.quotient_corefree H
     have hq' : CFSG.oddCore (H ⧸ CFSG.pPrimeCore 2 H) = ⊥ :=
-      CFSG.QuasiDihedralFusion.oddCore_eq_bot_of_mulEquiv e hq
+      OddStandard.SmallF3.oddCore_eq_bot_of_mulEquiv_local e hq
     exact hq'
   exact ⟨hYK, hconcl, (hconcl.2.1 hcore).2⟩
 

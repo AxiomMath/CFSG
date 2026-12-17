@@ -70,7 +70,7 @@ theorem exists_bridges_spin3 (hQ : (polarBilin Q).Nondegenerate) {u : ℕ}
       (∃ W, LinearBlockStandardPair 𝔽₃ W (R (u + 3)) T₂) ∧
       (∃ W, LinearBlockStandardPair 𝔽₃ W Rtw T₂) ∧ ¬ Commutes T₁ T₂ ∧ T₁ ≠ T₂ := by
   classical
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hdim9 : 9 ≤ Module.finrank 𝔽₃ V := by omega
   obtain ⟨hdist, htwin⟩ := chain_distinct_twin_gen3 hdim9 cq hRf hRtwf hadj hcomm hadjtw hcommtw
     hcommtw'

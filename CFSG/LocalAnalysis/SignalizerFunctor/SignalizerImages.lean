@@ -69,7 +69,7 @@ theorem signalizer_image_properties (prime rank : ℕ) (prime_prime : prime.Prim
       (values otherSelected).map homomorphism
     rw [← signalizer_image_index_map homomorphism actor other other_member.1,
       ← coprime_centralizer_image prime prime_prime homomorphism otherSelected (values selected)
-        (elementary_abelian_isPGroup prime otherSelected
+        (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime otherSelected
           (elementary_abelian_of_le prime elementary other_selected_member.1))
         (other_selected_member.1.trans (normalized selected selected_member))
         (coprime selected selected_member)]
@@ -121,7 +121,7 @@ theorem signalizer_compatible_image (prime rank : ℕ) (prime_prime : prime.Prim
     (values selected).map homomorphism
   rw [← signalizer_image_index_map homomorphism actor subgroup member.1,
     ← coprime_centralizer_image prime prime_prime homomorphism selected target
-      (elementary_abelian_isPGroup prime selected
+      (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime selected
         (elementary_abelian_of_le prime elementary selected_member.1))
       (selected_member.1.trans compatible.1) coprime]
   exact Subgroup.map_mono (compatible.2 selected selected_member)

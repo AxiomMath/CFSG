@@ -26,6 +26,7 @@ import CFSG.GroupTheory.SquarefreeOrder
 import CFSG.GroupTheory.PRankBound
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsA
 import CFSG.Timmesfeld.Bridge.RootSetsConn3
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -58,26 +59,6 @@ end Defs
 
 section Main
 
-
-private theorem uc22s2112r34_l3E2_map_conj_eq_of_acts {X : Type} [Group X]
-    {K : Subgroup X} {u v : X} (hv : v ∈ K)
-    (h : ∀ z ∈ K, MulAut.conj u z = MulAut.conj v z) :
-    K.map (MulAut.conj u).toMonoidHom = K := by
-  apply le_antisymm
-  · rintro z ⟨y, hy, rfl⟩
-    change MulAut.conj u y ∈ K
-    rw [h y hy, MulAut.conj_apply]
-    exact K.mul_mem (K.mul_mem hv hy) (K.inv_mem hv)
-  · intro z hz
-    let y : X := (MulAut.conj v)⁻¹ z
-    have hy : y ∈ K := by
-      dsimp [y]
-      exact K.mul_mem (K.mul_mem (K.inv_mem hv) hz) hv
-    refine Subgroup.mem_map.mpr ⟨y, hy, ?_⟩
-    change MulAut.conj u y = z
-    rw [h y hy]
-    dsimp [y]
-    group
 
 private theorem uc22s2112r34_l3E2_exists_inverter {X : Type} [Group X] [Finite X]
     {p f r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K R Q : Subgroup X}
@@ -150,32 +131,6 @@ private theorem uc22s2112r34_l3E2_normalizes {X : Type} [Group X] [Finite X]
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   exact hEq.symm
 
-private theorem uc22s2112r34_l3E2_inner_on {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
-    (t : StatedLieTag) (n p f : ℕ) (_hp : p.Prime) (_hp2 : p ≠ 2)
-    (_hadm : StatedLieAdmissible t n p f) (_hX : LieModel X t n p f)
-    (_hA1 : ¬ (t = .PSL ∧ n = 2)) (_hRee : t ≠ .twistedG2)
-    {K R : Subgroup X} (hK : IsFundamentalOver (p ^ f) K) (hRK : R ≤ K) {x : X}
-    (hxN : x ∈ normalizer (K : Set X)) (hxo : Odd (orderOf x))
-    (hxc : x ∈ centralizer (R : Set X)) :
-    ∃ k : ↥K, (∀ a ∈ K, x * a * x⁻¹ = (k : X) * a * (k : X)⁻¹) ∧
-      (k : X) ∈ centralizer (R : Set X) := by
-  obtain ⟨k, hk⟩ := MonoidHom.mem_range.1
-    (odd_normalizer_inner_of_isFundamentalOver_general hK hxN hxo)
-  have hk' : K.normalizerMonoidHom ⟨x, hxN⟩ = MulAut.conj k := hk.symm
-  have hact : ∀ a ∈ K, x * a * x⁻¹ = (k : X) * a * (k : X)⁻¹ := by
-    intro a ha
-    rw [← Subgroup.normalizerMonoidHom_apply_apply_coe K ⟨x, hxN⟩ ⟨a, ha⟩, hk']
-    simp [MulAut.conj_apply]
-  refine ⟨k, hact, ?_⟩
-  rw [mem_centralizer_iff]
-  intro y hy
-  have hyK : y ∈ K := hRK hy
-  have hxy : x * y = y * x := (mem_centralizer_iff.1 hxc y hy).symm
-  have hfix : x * y * x⁻¹ = y := by rw [hxy]; group
-  have hky : (k : X) * y * (k : X)⁻¹ = y := by rw [← hact y hyK, hfix]
-  calc y * (k : X) = ((k : X) * y * (k : X)⁻¹) * (k : X) := by rw [hky]
-    _ = (k : X) * y := by group
-
 theorem uc22s2112r34_false_l3E2 (hKF1 : KFieldAutOdd) (hKS : KFunSplit)
     (hGA : GriessAllModelsStatement)
     {D : Data G} (hσ : UC6S846.SigmaStd D) (hKF7 : KF7Use D) (hH : H1930 D)
@@ -239,7 +194,7 @@ theorem uc22s2112r34_false_l3E2 (hKF1 : KFieldAutOdd) (hKS : KFunSplit)
         hMs hpN hBN hfaith hr hr5 hrg hrN hRB hRr (x := x) hx
     obtain ⟨P, ψ, -, hψ, -, hperm, -, hPT⟩ :=
       uc22s2112r34_exists_innerHom_permutes_of_T (B := R) hZ hRN hinnR hRN hinnR
-        (uc22p2214_isSylowOf_inf D.sylowM hL.1) D.sylowM.isPGroup hRT hRT
+        (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) D.sylowM.isPGroup hRT hRT
     have hinj : Function.Injective (MulAut.conj : BarInf L →* MulAut (BarInf L)) := by
       rw [injective_iff_map_eq_one]
       intro z hz
@@ -464,7 +419,7 @@ theorem uc22s2112r34_false_l3E2 (hKF1 : KFieldAutOdd) (hKS : KFunSplit)
       have hxN : x ∈ normalizer (K : Set (BarInf L)) :=
         uc22s2112r34_l3E2_normalizes hK.1 hRK hxcentR y₁.2 hord₁ hr hr5 hrp huniq
       obtain ⟨k, hkact, hkcent⟩ :=
-        uc22s2112r34_l3E2_inner_on t 3 p f hp hp2 hadm hX hA1 hRee hK.1 hRK hxN hxodd hxcentR
+        uc22s2112r34_swap_inner_on t 3 p f hp hp2 hadm hX hA1 hRee hK.1 hRK hxN hxodd hxcentR
       have hθ : ∀ z ∈ K, inducedBarInfAutHom L ⟨b, hBN hb⟩ z =
           (k : BarInf L) * z * (k : BarInf L)⁻¹ := by
         intro z hz
@@ -472,7 +427,7 @@ theorem uc22s2112r34_false_l3E2 (hKF1 : KFieldAutOdd) (hKS : KFunSplit)
         exact hkact z hz
       have hmap : K.map (inducedBarInfAutHom L ⟨b, hBN hb⟩).toMonoidHom = K := by
         rw [← hxb]
-        refine uc22s2112r34_l3E2_map_conj_eq_of_acts k.2 fun z hz => ?_
+        refine uc22s2112r34_swap_map_conj_eq_of_acts k.2 fun z hz => ?_
         simpa [MulAut.conj_apply] using hkact z hz
       have huk : u * (k : BarInf L) * u⁻¹ = (k : BarInf L)⁻¹ :=
         hu_inv (k : BarInf L) ⟨k.2, hkcent⟩
@@ -550,7 +505,7 @@ theorem uc22s2112r34_false_l3E2 (hKF1 : KFieldAutOdd) (hKS : KFunSplit)
       exact hr.one_lt.ne' (Nat.dvd_one.1 hdvdB)
     have hsK : K.map (inducedBarInfAutHom L ⟨s, hsN⟩).toMonoidHom = K := by
       rw [← hsu]
-      exact uc22s2112r34_l3E2_map_conj_eq_of_acts huK fun z hz => rfl
+      exact uc22s2112r34_swap_map_conj_eq_of_acts huK fun z hz => rfl
     exact uc22s2112r34_false_of_inverts_on c hBN hB0 (fun b hb => (hdata b hb).2)
       hfaithK hsT hsN hsK fun b hb k hk => by
         simpa [hsu] using (hdata b hb).1 k hk

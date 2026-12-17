@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBLevi
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWZero
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveNModel
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,10 +27,6 @@ theorem proj_pointRadElem_single_eq_xab_sixS {i j : Fin n} (hij : i ≠ j) :
     LinearFlag.proj n K (pointRadElem i (Pi.single j (1 : K))) = xab hij 1 := by
   rw [pointRadElem_single_eq_transvection_sixS hij, xab]
 
-theorem pointRadElem_inv_sixS (c : Fin n) (r : Fin n → K) :
-    (pointRadElem c r)⁻¹ = pointRadElem c (-r) :=
-  (eq_inv_of_mul_eq_one_left (by rw [pointRadElem_mul, neg_add_cancel, pointRadElem_zero])).symm
-
 theorem pointRadElem_mem_blockSpecialLinear_compl_sixS {c i : Fin n} (hci : c ≠ i) {s : Fin n → K}
     (hsc : s c = 0) : pointRadElem i s ∈ blockSpecialLinear ({c}ᶜ : Finset (Fin n)) := by
   have h := pointRadSL_le_blockSpecialLinear (K := K) i ({c}ᶜ : Finset (Fin n))
@@ -42,16 +42,7 @@ theorem conj_pointRadElem_pointRadElem_sixS {c i : Fin n} (hci : c ≠ i) {s : F
         Function.update r c 0 i • Function.update (-s) i 0) := by
   rw [conj_pointRadElem_of_mem_blockSpecialLinear
       (pointRadElem_mem_blockSpecialLinear_compl_sixS hci hsc),
-    pointRadElem_inv_sixS, coe_pointRadElem, vecMul_pointRadMat]
-
-theorem mem_normalizer_of_conj_mem_of_conj_inv_mem_sixS {X : Type*} [Group X] {H : Subgroup X}
-    {g : X} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ normalizer (H : Set X) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
+    pointRadElem_inv, coe_pointRadElem, vecMul_pointRadMat]
 
 theorem vecMul_apply_of_mem_blockSpecialLinear_sixS {I : Finset (Fin n)}
     {B : SpecialLinearGroup (Fin n) K} (hB : B ∈ blockSpecialLinear I) (v : Fin n → K) {j : Fin n}
@@ -85,7 +76,7 @@ theorem blockSL_le_normalizer_pointRadOn_sixS {c : Fin n} {I T : Finset (Fin n)}
       exact hr j hj
   intro p hp
   obtain ⟨B, hB, rfl⟩ := mem_blockSL.1 hp
-  refine mem_normalizer_of_conj_mem_of_conj_inv_mem_sixS (key B hB) fun x hx => ?_
+  refine mem_normalizer_of_both (key B hB) fun x hx => ?_
   have h := key B⁻¹ (inv_mem hB) x hx
   rwa [map_inv, inv_inv] at h
 
@@ -93,7 +84,7 @@ theorem pointRadOn_inf_pointRadOn_eq_bot_sixS (hK : Nat.card K = 2) {c c' : Fin 
     (S S' : Finset (Fin n)) : pointRadOn (K := K) c S ⊓ pointRadOn c' S' = ⊥ := by
   rw [eq_bot_iff]
   rintro v ⟨⟨_, ⟨r, -, rfl⟩, rfl⟩, ⟨_, ⟨s, -, rfl⟩, hs'⟩⟩
-  have h1 : pointRadElem c' s = pointRadElem c r := proj_injective_of_natCard_eq_two hK hs'
+  have h1 : pointRadElem c' s = pointRadElem c r := proj_injective_of_card_two hK hs'
   have hr0 : Function.update r c 0 = 0 := by
     funext j
     by_cases hjc : j = c
@@ -137,7 +128,7 @@ theorem mem_pointRadOn_of_mem_blockSL_of_forall_commute_sixS (hK : Nat.card K = 
     exact this.symm
   obtain ⟨j₀, hj₀⟩ := hS
   have hcc : (B : Matrix (Fin n) (Fin n) K) c c = 1 := by
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c c) with
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK ((B : Matrix (Fin n) (Fin n) K) c c) with
       h0 | h1
     · exfalso
       have hdet : (B : Matrix (Fin n) (Fin n) K).det = 0 :=
@@ -215,7 +206,7 @@ theorem xab_commutator_proj_pointRadElem_sixS [CharP K 2] {i j : Fin n} (hij : i
         (LinearFlag.proj n K (pointRadElem j s))⁻¹ = LinearFlag.proj n K (pointRadElem i s) := by
   have hinv : (SpecialLinearGroup.transvection hij (1 : K))⁻¹ =
       SpecialLinearGroup.transvection hij 1 :=
-    (eq_inv_of_mul_eq_one_left (InvPlacement.transvection_mul_self hij 1)).symm
+    (eq_inv_of_mul_eq_one_left (StandardType.HypSixTypeA.transvection_mul_self hij 1)).symm
   rw [xab, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul, hinv,
     transvection_mul_pointRadElem_mul_sixS hij hsi hsj, mul_inv_cancel_right]
 
@@ -245,7 +236,7 @@ theorem eq_zero_of_proj_pointRadElem_commute_sixS (hK : Nat.card K = 2) {a c : F
         LinearFlag.proj n K (pointRadElem a s)) : s = 0 := by
   have h1 : pointRadElem a s * pointRadElem c (Pi.single a 1) * (pointRadElem a s)⁻¹ =
       pointRadElem c (Pi.single a 1) := by
-    apply proj_injective_of_natCard_eq_two hK
+    apply proj_injective_of_card_two hK
     rw [map_mul, map_mul, map_inv, h, mul_inv_cancel_right]
   rw [conj_pointRadElem_pointRadElem_sixS hca hsc] at h1
   have h2 := update_eq_update_of_pointRadElem_eq h1
@@ -334,7 +325,7 @@ theorem xab_mul_xab_ne_one_sixS [CharP K 2] (hK : Nat.card K = 2) {i j : Fin n} 
     exact h2
   have h4 : SpecialLinearGroup.transvection hij (1 : K) =
       SpecialLinearGroup.transvection hij.symm 1 := by
-    apply proj_injective_of_natCard_eq_two hK
+    apply proj_injective_of_card_two hK
     rw [← xab_def, ← xab_def]
     exact h1
   have h5 : ((SpecialLinearGroup.transvection hij (1 : K) : SpecialLinearGroup (Fin n) K) :
@@ -385,7 +376,7 @@ theorem pointRadical_inf_centralizer_xab_mul_xab_le_sixS (hK : Nat.card K = 2) [
       (pointRadElem i (Pi.single j (1 : K)) * pointRadElem k (Pi.single l 1)) =
       (pointRadElem i (Pi.single j (1 : K)) * pointRadElem k (Pi.single l 1)) *
         pointRadElem c r := by
-    apply proj_injective_of_natCard_eq_two hK
+    apply proj_injective_of_card_two hK
     simp only [map_mul]
     rw [proj_pointRadElem_single_eq_xab_sixS hij, proj_pointRadElem_single_eq_xab_sixS hkl]
     exact (mem_centralizer_singleton_iff.1 hvc)
@@ -451,12 +442,12 @@ theorem pointRadOn_sup_inf_blockSL_eq_bot_sixS (hK : Nat.card K = 2) {a b : Fin 
     (pointRadOn_le_blockSL b S).trans (blockSL_le_normalizer_pointRadOn_sixS haI subset_rfl)
   rw [eq_bot_iff]
   rintro x ⟨hx, hxS'⟩
-  obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer_sOne hN hx
+  obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_sup hN hx
   obtain ⟨_, ⟨r, -, rfl⟩, rfl⟩ := hp
   obtain ⟨_, ⟨s, -, rfl⟩, rfl⟩ := hq
   obtain ⟨B, hB, hBe⟩ := mem_blockSL.1 hxS'
   rw [← map_mul] at hBe
-  have hB' : B = pointRadElem a r * pointRadElem b s := proj_injective_of_natCard_eq_two hK hBe
+  have hB' : B = pointRadElem a r * pointRadElem b s := proj_injective_of_card_two hK hBe
   have hrowb := single_vecMul_of_mem_blockSpecialLinear_sixS hB hbS'
   rw [hB', Matrix.SpecialLinearGroup.coe_mul, ← vecMul_vecMul, coe_pointRadElem,
     coe_pointRadElem, single_vecMul_pointRadMat_of_ne_sixS hab,

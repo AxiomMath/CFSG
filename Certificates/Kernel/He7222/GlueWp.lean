@@ -80,7 +80,7 @@ theorem wpK_eq :
     obtain ⟨hz, hwd⟩ := letters_cons h
     change strictN (wpK 14 (mask 14) LU LUI wd x) (fun q => strictN (icode z)
       (fun c => pg 14 (mask 14) (letT LU LUI c) q)) = (evalSignedWord gens3 (z :: wd) x : ℕ)
-    rw [strictN_eq', wpK_eq hwd x, strictN_eq', letT_icode, (letP_rep letRep_LU hz).1,
+    rw [QMdlK.strictN_q, wpK_eq hwd x, QMdlK.strictN_q, letT_icode, (letP_rep letRep_LU hz).1,
       evalSignedWord_cons' hz hwd, Equiv.Perm.mul_apply]
     rfl
 
@@ -95,7 +95,7 @@ theorem wpIK_eq :
     obtain ⟨hz, hwd⟩ := letters_cons h
     change strictN (icode z) (fun c => wpIK 14 (mask 14) LU LUI wd
       (pg 14 (mask 14) (letTI LU LUI c) x)) = ((evalSignedWord gens3 (z :: wd))⁻¹ x : ℕ)
-    rw [strictN_eq', letTI_icode, (letP_rep letRep_LU hz).2]
+    rw [QMdlK.strictN_q, letTI_icode, (letP_rep letRep_LU hz).2]
     rw [wpIK_eq hwd, evalSignedWord_cons' hz hwd, mul_inv_rev, Equiv.Perm.mul_apply]
     rfl
 

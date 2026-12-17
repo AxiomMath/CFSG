@@ -2,31 +2,16 @@ module
 
 public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiTwoAAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
 namespace CFSG.Quasithin.F134.LieD4
 
 open CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley
-
-theorem units_map_entrywiseHom_eq_pow {τ : Tag} {K : Type} [Field K] {δ : K →+* K} {m : ℕ}
-    (hδ : ∀ c, δ c = c ^ m) {g : ModGL τ K} (hg : g ∈ diagonalGroup) :
-    Units.map (entrywiseHom δ) g = g ^ m := by
-  refine Units.ext (CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.end_ext_single
-    fun b => ?_)
-  obtain ⟨c, hc⟩ := exists_apply_single_of_mem_diagonalGroup hg b
-  have hpow : ∀ k : ℕ, ((g ^ k : ModGL τ K) : Module.End K (RootModule τ K))
-      (Finsupp.single b 1) = ((c : K) ^ k) • Finsupp.single b 1 := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, Units.val_mul, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, pow_succ,
-        mul_comm]
-  rw [hpow, Units.coe_map]
-  change entrywise δ (g : Module.End K (RootModule τ K)) (Finsupp.single b 1) = _
-  rw [entrywise_single, hc, Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.mapRange_single,
-    hδ, Finsupp.smul_single, smul_eq_mul, mul_one]
 
 section Borel
 
@@ -86,10 +71,10 @@ theorem exists_inv_mul_pow_mem_graphFixedPosUnipotent (σ : K ≃+* K) {n : ℕ}
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have hconj : MulAut.conj g = α * (fieldActor σ δ)⁻¹ := by rw [hαe, mul_inv_cancel_right]
     change Subgroup.map (MulAut.conj g).toMonoidHom _ = _
-    rw [hconj, map_mulAut_mul, (inv_mem hF).1, hα]
+    rw [hconj, map_mul_toMonoidHom, (inv_mem hF).1, hα]
   have hgB : (g : ModGL TwistTag.D4.tag K) ∈ graphFixedRootBorel TwistTag.D4 K σ.toRingHom := by
     rw [← graphFixedRootGroup_inf_normalizer_graphFixedPosUnipotent hσ]
-    exact Subgroup.mem_inf.2 ⟨g.2, mem_normalizer_of_mem_normalizer_subgroupOf hUC hgN⟩
+    exact Subgroup.mem_inf.2 ⟨g.2, AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hUC hgN⟩
   obtain ⟨k, -, hδk, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.exists_frobenius_pow_eq (by omega) hK3 δ
   refine ⟨k, fun b hb => ?_⟩
@@ -112,7 +97,7 @@ theorem exists_inv_mul_pow_mem_graphFixedPosUnipotent (σ : K ≃+* K) {n : ℕ}
   have hδb : ((fieldActor σ δ b : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
       ModGL TwistTag.D4.tag K) = Units.map (entrywiseHom δ.toRingHom) u * h ^ (2 ^ k) := by
     rw [coe_fieldActor, ← hbe, map_mul, hδh]
-  obtain ⟨u', hu', hpow⟩ := exists_mul_pow_eq_mul_pow hu hhN (2 ^ k)
+  obtain ⟨u', hu', hpow⟩ := mul_pow_mem_of_normalizes hu hhN (2 ^ k)
   have hβB : ((fieldActor σ δ b : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
       ModGL TwistTag.D4.tag K) ∈ graphFixedRootBorel TwistTag.D4 K σ.toRingHom := by
     rw [hδb]

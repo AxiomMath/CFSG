@@ -97,24 +97,6 @@ theorem fix_iff (F : Frame125 T L V) (g : SL5) (v : ↥V) :
   rw [← F.e.injective.eq_iff, e_j, ← Multiplicative.toAdd.injective.eq_iff, toAdd_ofAdd]
 
 omit [Finite G] in
-theorem mem_zpowers_of_sq {M : Type*} [Group M] {a x : M} (ha : a * a = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have h2 : a ^ (2 : ℤ) = 1 := by
-    rw [zpow_two]
-    exact ha
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [_root_.zpow_mul, h2, _root_.one_zpow]
-  · right
-    rw [_root_.zpow_add, _root_.zpow_mul, h2, _root_.one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
-theorem mem_fixV_zpowers {M : Type*} [CommGroup M] {a : MulAut M} (_ha : a * a = 1) {v : M} :
-    v ∈ fixV (Subgroup.zpowers a) ↔ a v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-omit [Finite G] in
 theorem card_of_coords (F : Frame125 T L V) {P : Subgroup ↥V}
     {p : (Fin 10 → ZMod 2) → Prop} [DecidablePred p]
     (hP : ∀ v, v ∈ P ↔ p (Multiplicative.toAdd (F.e v))) :
@@ -187,12 +169,12 @@ theorem fixV_j1 (F : Frame125 T L V) [IsMulCommutative ↥V] :
   ext g
   constructor
   · rintro ⟨v, hv, rfl⟩
-    rw [SetLike.mem_coe, mem_fixV_zpowers haa, j1, fix_iff] at hv
+    rw [SetLike.mem_coe, ASVolI.ChH.mem_fixV_zpowers_iff_of_involution haa, j1, fix_iff] at hv
     exact (mem_sub_iff F _ v).2 ((fix_t1_iff _).1 hv)
   · intro hg
     obtain ⟨v, hv, rfl⟩ := hg
     refine ⟨v, ?_, rfl⟩
-    rw [SetLike.mem_coe, mem_fixV_zpowers haa, j1, fix_iff]
+    rw [SetLike.mem_coe, ASVolI.ChH.mem_fixV_zpowers_iff_of_involution haa, j1, fix_iff]
     exact (fix_t1_iff _).2 hv
 
 omit [Finite G] in
@@ -205,7 +187,7 @@ theorem rkIdx_fixV_j1 (F : Frame125 T L V) [IsMulCommutative ↥V] (hcard : Nat.
     rw [card_of_coords F (p := fun x => JonesParshall.wedgeMat S125Inv.t1 *ᵥ x = x)
       fun v => ?_]
     · exact card_fix_t1
-    · rw [mem_fixV_zpowers haa, j1]
+    · rw [ASVolI.ChH.mem_fixV_zpowers_iff_of_involution haa, j1]
       exact fix_iff F T1 v
   have h1 := Subgroup.index_mul_card (fixV (V := ↥V)
     (Subgroup.zpowers ((j1 F : ↥(autOn L V)) : MulAut ↥V)))

@@ -2,6 +2,12 @@ module
 
 public import CFSG.Certificates.Kernel.O8T0Defs
 public import CFSG.Certificates.Kernel.O8Z4Proved
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -24,13 +30,6 @@ theorem add_bits : ∀ x < 4, ∀ y < 4, ((x + y) % 4).testBit 0 = (x.testBit 0 
 theorem neg_bits : ∀ x < 4, (3 * x % 4).testBit 0 = x.testBit 0 ∧
     (3 * x % 4).testBit 1 = (x.testBit 1 ^^ x.testBit 0) := by
   decide
-
-theorem testBit_lt64 {x : ℕ} (hx : x < 64) {p : ℕ} (hp : 6 ≤ p) : x.testBit p = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx (by
-    have : 2 ^ 6 ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) hp
-    simpa using this))
-
-theorem land63_lt (x : ℕ) : Nat.land x 63 < 64 := Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
 
 theorem add_shl6 {a b : ℕ} (ha : a < 64) (p : ℕ) :
     (Nat.add a (Nat.shiftLeft b 6)).testBit p = if p < 6 then a.testBit p else b.testBit (p - 6) := by
@@ -57,7 +56,7 @@ theorem addB_eq {v w : Array ℕ} (hv : VOK v) (hw : VOK w) :
       testBit_land63, testBit_land63, decide_eq_true hp6, Bool.true_and, Bool.true_and,
       testBit_encV, testBit_encV, hd p hp6, (add_bits _ (hv p hp6) _ (hw p hp6)).1]
     simp [hp6, show p < 12 by omega]
-  · rw [ite_eq_right hp6, ite_eq_right hp6, testBit_nxor, testBit_nxor, testBit_shr6, testBit_shr6, testBit_land,
+  · rw [ite_eq_right hp6, ite_eq_right hp6, testBit_nxor, testBit_nxor, testBit_shr6, testBit_shr6, tb_land,
       testBit_land63, testBit_land63, testBit_encV, testBit_encV, testBit_encV, testBit_encV]
     by_cases hp : p < 12
     · have hk : p - 6 < 6 := by omega
@@ -106,7 +105,7 @@ theorem encT_shr (g : Array ℕ × Bool × ℕ) : Nat.shiftRight (encT g) 13 = g
   omega
 
 theorem encT_bit (g : Array ℕ × Bool × ℕ) : bitN (encT g) 12 = g.2.1.toNat := by
-  rw [bitN_eq, tb]
+  rw [AS81.bitN_toNat, testBit_eq_decide]
   have := encV_lt g.1
   have h2 : g.2.1.toNat < 2 := Bool.toNat_lt _
   have e : encT g / 2 ^ 12 % 2 = g.2.1.toNat := by
@@ -140,7 +139,7 @@ theorem tmulK_eq {T : Array (Array ℕ)} {LT : Array (Array (Array ℕ))} {LP MT
     tmulK POPT LP MT (encT g) (encT h) = encT (tmul T LT g h) := by
   unfold tmulK
   beta_reduce
-  rw [encT_land, encT_land, encT_bit, encT_bit, encT_shr, encT_shr, strictN_eq,
+  rw [encT_land, encT_land, encT_bit, encT_bit, encT_shr, encT_shr, KS.Ord.strictN_eqO,
     mvB_eq hL hL4 hh]
   have hw : VOK (mv4 (LT.getD g.2.2 #[]) h.1) := by
     unfold mv4
@@ -149,7 +148,7 @@ theorem tmulK_eq {T : Array (Array ℕ)} {LT : Array (Array (Array ℕ))} {LP MT
     unfold negV4
     exact vok_ofFn fun k => Nat.mod_lt _ (by norm_num)
   unfold tmul encT
-  rw [← hT, xor_toNat, nIf_eq]
+  rw [← hT, xor_toNat, CFSG.nIf_eq]
   simp only [Nat.add_eq, Nat.mul_eq]
   cases hgt : g.2.1
   · rw [show ((false).toNat).beq 1 = false from rfl, ite_eq_right (by simp), addB_eq hg hw]
@@ -176,7 +175,7 @@ theorem encV_twoV {q : ℕ} (hq : q < 64) : encV (twoV q) = q <<< 6 := by
         rfl
       · rw [ite_eq_right hb, Bool.eq_false_iff.2 hb]
         rfl
-    · rw [decide_eq_false hp, decide_eq_true (by omega : 6 ≤ p), testBit_lt64 hq (by omega)]
+    · rw [decide_eq_false hp, decide_eq_true (by omega : 6 ≤ p), BM.B64.testBit_lt64 hq (by omega)]
       rfl
 
 theorem vok_twoV (q : ℕ) : VOK (twoV q) := by
@@ -210,22 +209,6 @@ theorem c64_eq : (nat_lit 64 : ℕ) = encT (twoV 1, false, 0) := by decide +kern
 
 theorem t0Gen_eq : ∀ k < 6, t0Gen k = encT (t0Gens.getD k (dig4 0, false, 0)) := by decide +kernel
 
-theorem allRec_iff (f : ℕ → Bool) : ∀ n,
-    Nat.rec (motive := fun _ => Bool) true (fun q acc => Bool.rec (motive := fun _ => Bool) false acc (f q)) n = true ↔
-      ∀ q < n, f q = true
-  | 0 => ⟨fun _ q hq => absurd hq (Nat.not_lt_zero q), fun _ => rfl⟩
-  | n + 1 => by
-    change Bool.rec (motive := fun _ => Bool) false _ (f n) = true ↔ _
-    rw [show ∀ a b : Bool, Bool.rec (motive := fun _ => Bool) false b a = (a && b) from
-      fun a b => by cases a <;> rfl, Bool.and_eq_true, allRec_iff f n]
-    constructor
-    · rintro ⟨h2, h1⟩ q hq
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hq with h | rfl
-      · exact h1 q h
-      · exact h2
-    · intro h
-      exact ⟨h n (by omega), fun q hq => h q (by omega)⟩
-
 theorem allBelow_spec' {m hi : ℕ} {f : ℕ → Bool} (h : allBelow m hi f = true) (hm : m ≤ 64 * hi) :
     ∀ i < m, f i = true := by
   intro i him
@@ -253,7 +236,7 @@ theorem sliceK_lt (A : ℕ) : sliceK A < 2 ^ 72 := by
     (Nat.add (orN 6 fun k => Nat.shiftLeft (bitN (ent4 A i k) 0) k)
       (Nat.shiftLeft (orN 6 fun k => Nat.shiftLeft (bitN (ent4 A i k) 1) k) 6))
     (Nat.mul 12 i)).testBit p = false
-  rw [strictN_eq, Bool.eq_false_iff]
+  rw [KS.Ord.strictN_eqO, Bool.eq_false_iff]
   intro h
   obtain ⟨i, hi, h⟩ := (testBit_orN_iff _ p 6).1 h
   have hr : Nat.add (orN 6 fun k => Nat.shiftLeft (bitN (ent4 A i k) 0) k)
@@ -287,7 +270,7 @@ theorem fget_ltAux (G C : ℕ) : ∀ (ws : List (List ℕ)) (i0 j : ℕ) (hj : j
   | w :: ws, i0, j, hj => by
     apply Nat.eq_of_testBit_eq
     intro p
-    rw [testBit_fget]
+    rw [GMS.S17.testBit_fget]
     by_cases hp : p < 72
     · rw [decide_eq_true hp, Bool.true_and]
       change ((sliceK (prod4K G C w)) <<< (72 * i0) ||| ltAux G C ws (i0 + 1)).testBit
@@ -300,7 +283,7 @@ theorem fget_ltAux (G C : ℕ) : ∀ (ws : List (List ℕ)) (i0 j : ℕ) (hj : j
         rfl
       · have ih := fget_ltAux G C ws (i0 + 1) j (by simpa using hj)
         have h3 := congrArg (fun x => Nat.testBit x p) ih
-        simp only [testBit_fget, decide_eq_true hp, Bool.true_and] at h3
+        simp only [GMS.S17.testBit_fget, decide_eq_true hp, Bool.true_and] at h3
         rw [show (i0 + (j + 1)) * 72 + p = (i0 + 1 + j) * 72 + p by ring, h3,
           Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (sliceK_lt _)
             (Nat.pow_le_pow_right (by norm_num) (by omega : 72 ≤ (i0 + 1 + j) * 72 + p - 72 * i0))),
@@ -321,7 +304,7 @@ theorem wordsAux_spec (G L : ℕ) : ∀ (ws : List (List ℕ)) (i0 : ℕ), words
   | w :: ws, i0, h => by
     change andB (lettersOK w) (andB (Nat.beq (wordRowsK G w) (mat L i0)) (wordsAux G L ws (i0 + 1))) =
       true at h
-    rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at h
     obtain ⟨h1, h2, h3⟩ := h
     obtain ⟨ih1, ih2⟩ := wordsAux_spec G L ws (i0 + 1) h3
     refine ⟨by simp only [List.length_cons]; omega, fun t ht => ?_⟩
@@ -335,7 +318,7 @@ theorem letters_of {w : List ℕ} (h : lettersOK w = true) : ∀ s ∈ w, s < 6 
   | nil => simp
   | cons s w ih =>
     change andB (Nat.blt s 6) (lettersOK w) = true at h
-    rw [andB_eq, Bool.and_eq_true, Nat.blt_eq] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] at h
     intro t ht
     rcases List.mem_cons.1 ht with rfl | ht
     · exact h.1
@@ -440,7 +423,7 @@ theorem uIdx_sound_proved {S : Array (Array ℕ)} {U : ℕ → Array ℕ} {L UP 
     (hU : ∀ k < 6, U k = decR (mat UP k))
     (h : andB (Nat.beq (mat L 4) (mat UP 3)) (andB (Nat.beq (mat L 5) (mat UP 4))
       (Nat.beq (mat L 6) (mat UP 5))) = true) : uIdxCheckG S U = true := by
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h4, h5, h6⟩ := h
   unfold uIdxCheckG
   rw [s0Get_lt hL (by norm_num), s0Get_lt hL (by norm_num), s0Get_lt hL (by norm_num),
@@ -465,7 +448,7 @@ theorem t0_sound_proved {S : Array (Array ℕ)} {G C : ℕ → Array ℕ} {W : A
     t0CheckG S (liftTabG G C W) = true := by
   have hB := modelBind_of hL hG hC hw hl hd hm
   unfold t0OK at h
-  rw [strictN_eq, strictN_eq] at h
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO] at h
   have hall := allBelow_spec' (nIf_one h) (by norm_num)
   obtain ⟨h1, -, -, hgen⟩ := okt_const
   simp only [t0CheckG, List.all_eq_true, List.mem_range, List.mem_cons, List.mem_nil_iff, or_false,
@@ -475,7 +458,7 @@ theorem t0_sound_proved {S : Array (Array ℕ)} {G C : ℕ → Array ℕ} {W : A
     have := Bool.toNat_lt e
     omega
   have hf := hall _ hc
-  rw [strictN_eq] at hf
+  rw [KS.Ord.strictN_eqO] at hf
   have hq' : (q + 64 * (e.toNat + 2 * s)) % 64 = q := by omega
   have he' : ((q + 64 * (e.toNat + 2 * s)) / 64 % 2 == 1) = e := by
     have := Bool.toNat_lt e
@@ -491,7 +474,7 @@ theorem t0_sound_proved {S : Array (Array ℕ)} {G C : ℕ → Array ℕ} {W : A
   rw [hx1] at hf
   have ht := nIf_one hf
   unfold t0At at ht
-  rw [andB_eq, Bool.and_eq_true, Nat.blt_eq, notB_eq, Bool.not_eq_true'] at ht
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, PA.ctNotB_eq, Bool.not_eq_true'] at ht
   obtain ⟨hk, hne⟩ := ht
   set k := fget YW (q + 64 * (e.toNat + 2 * s)) 3
   set y := t0Gens.getD k (dig4 0, false, 0)
@@ -511,7 +494,7 @@ theorem comm_sound_proved {S : Array (Array ℕ)} {G C : ℕ → Array ℕ} {W :
     commCheckG S (liftTabG G C W) = true := by
   have hB := modelBind_of hL hG hC hw hl hd hm
   unfold commOK at h
-  rw [strictN_eq, strictN_eq] at h
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO] at h
   have hall := allBelow_spec' (nIf_one h) (by norm_num)
   obtain ⟨-, h641, h64, -⟩ := okt_const
   simp only [commCheckG, List.all_eq_true, List.mem_range, List.mem_cons, List.mem_nil_iff, or_false,
@@ -534,10 +517,10 @@ theorem comm_sound_proved {S : Array (Array ℕ)} {G C : ℕ → Array ℕ} {W :
   have hl' := tmulK_ok hB h641 hg
   have hr' := tmulK_ok hB hg h641
   have hrr := tmulK_ok hB hr'.2 h64
-  rw [strictN_eq] at hf
-  rw [hl'.1, strictN_eq] at hf
-  rw [hr'.1, hrr.1, nIf_eq] at hf
-  rw [orB_eq, beq_encT hl'.2 hr'.2, beq_encT hl'.2 hrr.2] at hf
+  rw [KS.Ord.strictN_eqO] at hf
+  rw [hl'.1, KS.Ord.strictN_eqO] at hf
+  rw [hr'.1, hrr.1, CFSG.nIf_eq] at hf
+  rw [HeAutK.oB_eq, beq_encT hl'.2 hr'.2, beq_encT hl'.2 hrr.2] at hf
   by_cases hb : ((tmul (mulTabG S) (liftTabG G C W) (dig4 641, false, 0) (twoV q, e, s) ==
       tmul (mulTabG S) (liftTabG G C W) (twoV q, e, s) (dig4 641, false, 0)) ||
     (tmul (mulTabG S) (liftTabG G C W) (dig4 641, false, 0) (twoV q, e, s) ==

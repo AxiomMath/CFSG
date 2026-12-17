@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -13,19 +14,10 @@ open Equiv Equiv.Perm Subgroup MulAction
 variable {α : Type} [Fintype α] [DecidableEq α]
 
 omit [Fintype α] [DecidableEq α] in
-private theorem mem_orbit_iff_exists {P : Subgroup (Perm α)} {x y : α} :
-    y ∈ orbit P x ↔ ∃ g ∈ P, g x = y := by
-  constructor
-  · rintro ⟨⟨g, hg⟩, rfl⟩
-    exact ⟨g, hg, rfl⟩
-  · rintro ⟨g, hg, rfl⟩
-    exact ⟨⟨g, hg⟩, rfl⟩
-
-omit [Fintype α] [DecidableEq α] in
 private theorem orbit_subset_of_stable {P : Subgroup (Perm α)} {S : Set α}
     (hS : ∀ g ∈ P, ∀ x ∈ S, g x ∈ S) {x : α} (hx : x ∈ S) : orbit P x ⊆ S := by
   intro y hy
-  obtain ⟨g, hg, rfl⟩ := mem_orbit_iff_exists.mp hy
+  obtain ⟨g, hg, rfl⟩ := mem_orbit_subgroup_iff.mp hy
   exact hS g hg x hx
 
 omit [Fintype α] [DecidableEq α] in
@@ -34,8 +26,8 @@ private theorem stable_sdiff_orbit {P : Subgroup (Perm α)} {S : Set α}
     ∀ g ∈ P, ∀ y ∈ S \ orbit P x, g y ∈ S \ orbit P x := by
   rintro g hg y ⟨hyS, hyO⟩
   refine ⟨hS g hg y hyS, fun h => hyO ?_⟩
-  obtain ⟨f, hf, hfx⟩ := mem_orbit_iff_exists.mp h
-  exact mem_orbit_iff_exists.mpr ⟨g⁻¹ * f, P.mul_mem (P.inv_mem hg) hf, by simp [hfx]⟩
+  obtain ⟨f, hf, hfx⟩ := mem_orbit_subgroup_iff.mp h
+  exact mem_orbit_subgroup_iff.mpr ⟨g⁻¹ * f, P.mul_mem (P.inv_mem hg) hf, by simp [hfx]⟩
 
 omit [DecidableEq α] in
 private theorem ncard_sdiff_orbit_add {P : Subgroup (Perm α)} {S : Set α}

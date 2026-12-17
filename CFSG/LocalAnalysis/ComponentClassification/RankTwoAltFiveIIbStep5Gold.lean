@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbLines
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -194,7 +199,7 @@ theorem component_cases
             rw [hAab x hxA y hy', mul_inv_cancel_right]
           rw [h1] at hy
           exact hy
-      have h16 := AS76b.card_sup_eq_mul hN hdisj
+      have h16 := inv_card_sup hN hdisj
       rw [h4, h4'] at h16
       have hle := Subgroup.card_le_of_le (sup_le (inf_le_left : D ≤ A) (inf_le_left : D' ≤ A))
       rw [h16, hA8] at hle
@@ -306,13 +311,13 @@ theorem centralizer_le_normalizer_E₁
     intro e he
     have hcN : zpowers c₁ ≤ normalizer (V₀ : Set G) :=
       zpowers_le.mpr ((mem_inf.mp (hD.S₁_le hS hD.c₁_mem_S₁)).1)
-    obtain ⟨v, hv, b, hb, rfl⟩ := AS76b.exists_mul_of_mem_sup_of_le_normalizer hcN he
+    obtain ⟨v, hv, b, hb, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hcN he
     obtain ⟨x, rfl⟩ : ∃ x : ZMod 2 × ZMod 2, f (IIbSyl.vElt x 0) = v := by
       rw [← hfV0] at hv
       obtain ⟨_, ⟨w, rfl⟩, rfl⟩ := hv
       exact ⟨Multiplicative.toAdd w, rfl⟩
     have hc2 : c₁ * c₁ = 1 := by rw [← hfc, ← map_mul, IIbSyl.c1_facts.2.1, map_one]
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq hc2 hb with h1 | h1
+    rcases mem_zpowers_involution hc2 hb with h1 | h1
     · exact ⟨x, false, by rw [h1, mul_one]; rfl⟩
     · refine ⟨x, true, ?_⟩
       rw [h1, ← hfc, ← map_mul, IIbSyl.vElt_c1 x]
@@ -321,10 +326,10 @@ theorem centralizer_le_normalizer_E₁
       f (cond b (IIbSyl.c1 * IIbSyl.vElt x 0) (IIbSyl.vElt x 0)) ∈ E₁ := by
     intro x b
     cases b
-    · exact mem_sup_left (hfV x)
+    · exact Subgroup.mem_sup_left (hfV x)
     · change f (IIbSyl.c1 * IIbSyl.vElt x 0) ∈ E₁
       rw [map_mul, hfc]
-      exact mul_mem (mem_sup_right (mem_zpowers c₁)) (mem_sup_left (hfV x))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers c₁)) (Subgroup.mem_sup_left (hfV x))
   have hE₁ab : ∀ x ∈ E₁, ∀ y ∈ E₁, x * y = y * x := by
     intro x hx y hy
     obtain ⟨x₁, b₁, rfl⟩ := hE₁f x hx
@@ -431,7 +436,7 @@ theorem centralizer_le_normalizer_E₁
   have hASbar : Ab ≤ Sbar := by
     rw [hSbar]
     exact map_mono hQ'PM
-  have hAab : IsMulCommutative Ab := isMulCommutative_map (isMulCommutative_subgroupOf hQab M) π
+  have hAab : IsMulCommutative Ab := isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hQab M) π
   have hO' : goldschmidtOddCore (M ⧸ goldschmidtOddCore M) = ⊥ :=
     goldschmidtOddCore_quotient_eq_bot M
   have hSbarT : (Sbar : Subgroup (M ⧸ goldschmidtOddCore M)) = barOf M T₀ := by
@@ -460,13 +465,13 @@ theorem centralizer_le_normalizer_E₁
     have hdisj : V₀ ⊓ zpowers c₁ = ⊥ := by
       rw [eq_bot_iff]
       rintro y ⟨hyV, hyc⟩
-      rcases eq_one_or_eq_of_mem_zpowers_of_sq hc2 hyc with h1 | h1
+      rcases mem_zpowers_involution hc2 hyc with h1 | h1
       · exact h1 ▸ one_mem _
       · exfalso
         rw [h1, ← hfV0] at hyV
         obtain ⟨_, ⟨w, rfl⟩, hw⟩ := hyV
         exact IIbSyl.c1_ne_vElt _ (hfinj (hw.trans hfc.symm)).symm
-    rw [hE₁def, AS76b.card_sup_eq_mul hcN hdisj, hS.card_V₀, Nat.card_zpowers,
+    rw [hE₁def, inv_card_sup hcN hdisj, hS.card_V₀, Nat.card_zpowers,
       orderOf_eq_prime (by rw [sq]; exact hc2) hc1]
   have hA8 : Nat.card Ab = 8 := by
     rw [hAb, card_map_of_injective hπinj,
@@ -481,7 +486,7 @@ theorem centralizer_le_normalizer_E₁
     simp only [coe_mul, coe_one]
     rw [he, ← map_mul, IIbSyl.E1_sq, map_one]
   have hzC : z₀ ∈ C := mem_centralizer_singleton_iff.mpr rfl
-  have hzE : z₀ ∈ E₁ := mem_sup_left hD.outer.z_mem
+  have hzE : z₀ ∈ E₁ := Subgroup.mem_sup_left hD.outer.z_mem
   have hzM : (⟨z₀, hzC⟩ : C) ∈ M := hQ'M (mem_subgroupOf.mpr hzE)
   set a₀ := π ⟨⟨z₀, hzC⟩, hzM⟩ with ha₀
   have ha₀A : a₀ ∈ Ab := ⟨⟨⟨z₀, hzC⟩, hzM⟩, mem_subgroupOf.mpr (mem_subgroupOf.mpr hzE), rfl⟩
@@ -602,7 +607,7 @@ theorem centralizer_le_normalizer_E₁
       intro y hy hyS hy2
       obtain ⟨m, rfl, hm⟩ := hpreM K₀ y hy
       exact hpreAb _ ((hmempre Ab m).mpr (hroot _ ⟨hpreS m hyS, hm⟩ (hsq m hy2)))
-    obtain ⟨ū, hū, hūA⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+    obtain ⟨ū, hū, hūA⟩ := not_le_iff_exists_mem_notMem.mp hnot
     obtain ⟨hūS, hūK⟩ := mem_inf.mp hū
     rw [hSbar] at hūS
     obtain ⟨u, huPM, rfl⟩ := hūS

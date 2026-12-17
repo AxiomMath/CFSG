@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTWPatAbs
 public import CFSG.LocalAnalysis.StandardType.GGDepAPattern
 public import CFSG.ClassicalInvolution.ModelFacts.Families
 public import CFSG.Sporadic.Bridge.ONSurj
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -24,20 +25,20 @@ lemma ggTW_cast_cartan_pair {p : ℕ} (hp : 3 ≤ p) {a a' b : ℤ}
     rcases hpair with ⟨hr, _⟩ | ⟨hr, _⟩ | ⟨h, ha, ha'⟩ | ⟨h, ha, ha'⟩
     · exact Or.inl hr
     · exact Or.inr (Or.inl hr)
-    · rcases l05nDP4_neg_pair_of_mul (Or.inl rfl) ha ha' h with ⟨h1, _⟩ | ⟨h1, _⟩
+    · rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inl rfl) ha ha' h with ⟨h1, _⟩ | ⟨h1, _⟩
       · exact Or.inr (Or.inl h1)
       · exact Or.inr (Or.inr (Or.inl h1))
-    · rcases l05nDP4_neg_pair_of_mul (Or.inr rfl) ha ha' h with ⟨h1, _⟩ | ⟨h1, _⟩
+    · rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inr rfl) ha ha' h with ⟨h1, _⟩ | ⟨h1, _⟩
       · exact Or.inr (Or.inl h1)
       · exact Or.inr (Or.inr (Or.inr h1))
   have ha'mem : a' = 0 ∨ a' = -1 ∨ a' = -2 ∨ a' = -3 := by
     rcases hpair with ⟨_, hr⟩ | ⟨_, hr⟩ | ⟨h, ha, ha'⟩ | ⟨h, ha, ha'⟩
     · exact Or.inl hr
     · exact Or.inr (Or.inl hr)
-    · rcases l05nDP4_neg_pair_of_mul (Or.inl rfl) ha ha' h with ⟨_, hr⟩ | ⟨_, hr⟩
+    · rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inl rfl) ha ha' h with ⟨_, hr⟩ | ⟨_, hr⟩
       · exact Or.inr (Or.inr (Or.inl hr))
       · exact Or.inr (Or.inl hr)
-    · rcases l05nDP4_neg_pair_of_mul (Or.inr rfl) ha ha' h with ⟨_, hr⟩ | ⟨_, hr⟩
+    · rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inr rfl) ha ha' h with ⟨_, hr⟩ | ⟨_, hr⟩
       · exact Or.inr (Or.inr (Or.inr hr))
       · exact Or.inr (Or.inl hr)
   constructor
@@ -157,7 +158,7 @@ private theorem l05nT1_transport {p N : ℕ} (hp : 3 ≤ p)
         rw [hJ (φ i) (φ j), hcart i j]
       have h2 : (CK (some (φ j)) (some (φ i)) : ZMod p) =
           (CartanMatrix.A (N - 3) i j : ZMod p) := by
-        rw [hJ (φ j) (φ i), hcart j i, CFSG.ClassicalInvolution.ModelFacts.cartanA_symm (N - 3) j i]
+        rw [hJ (φ j) (φ i), hcart j i, cartanA_symm (N - 3) j i]
       exact (ggTW_cast_cartan_pair hp hpair hb h1 h2).1
   obtain ⟨k, m, n, hpat, hrow⟩ := ggTW_pattern_abs (L := N - 3) hL hr hM₀ hC₀ hJ₀
   have hiff : ∀ i : {c : Fin (N - 1) // ggTWInJ N pos c.val}, φ.symm i = k ↔ i = φ k := by

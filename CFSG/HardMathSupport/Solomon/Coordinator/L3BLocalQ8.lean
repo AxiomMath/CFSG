@@ -113,25 +113,6 @@ theorem l3b_autizer_mk_eq_iff {J E : Subgroup G} (g h : ↥(J ⊓ Subgroup.norma
     refine ⟨(J.mul_mem (J.inv_mem g.2.1) h.2.1), fun e he => ?_⟩
     exact (l3b_comm_iff _ _ e).2 (H e he)
 
-theorem l3b_mem_normalizer [Finite G] {E : Subgroup G} {g : G} (h : ∀ x ∈ E, g * x * g⁻¹ ∈ E) :
-    g ∈ Subgroup.normalizer (E : Set G) := by
-  have hle : E.map (MulAut.conj g).toMonoidHom ≤ E := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : E.map (MulAut.conj g).toMonoidHom = E :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have : g * x * g⁻¹ ∈ E.map (MulAut.conj g).toMonoidHom := by rw [heq]; exact hx
-  obtain ⟨y, hy, hyx⟩ := this
-  have : y = x := by
-    have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-    simpa using h1
-  rw [← this]
-  exact hy
-
 @[expose] noncomputable def l3bToEnd (E : Type*) [CommGroup E] :
     MulAut E →* AddMonoid.End (Additive E) where
   toFun α := MonoidHom.toAdditive (α : E →* E)

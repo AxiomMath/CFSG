@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyStatements
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -8,56 +12,13 @@ namespace CFSG.QuasithinUnique.Setup.Family
 
 open Subgroup
 
-theorem map_center_mulEquiv {G : Type*} [Group G] (e : G ≃* G) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center G := by
-  ext z
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    have hc' := Subgroup.mem_center_iff.1 hc
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := hc' (e.symm g)
-    simpa using congrArg e this
-  · intro hz
-    have hz' := Subgroup.mem_center_iff.1 hz
-    refine ⟨e.symm z, ?_, by simp⟩
-    show e.symm z ∈ Subgroup.center G
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply e.injective
-    simpa using hz' (e g)
-
-theorem center_eq_bot_of_simple_nonabelian {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnonab : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    have : a ∈ Subgroup.center S := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.1 this b).symm)
-
-theorem conj_injective_of_center_eq_bot {S : Type*} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro a b hab
-  have : a⁻¹ * b ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : a * g * a⁻¹ = b * g * b⁻¹ := by
-      have := congrArg (fun φ : MulAut S => φ g) hab
-      simpa [MulAut.conj_apply] using this
-    calc g * (a⁻¹ * b) = a⁻¹ * (a * g * a⁻¹) * b := by group
-      _ = a⁻¹ * (b * g * b⁻¹) * b := by rw [h1]
-      _ = a⁻¹ * b * g := by group
-  rw [hZ, Subgroup.mem_bot] at this
-  exact (inv_mul_eq_one.1 this)
-
 theorem normal_two_subgroup_aut_eq_bot {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
     (hnonab : ∃ a b : S, a * b ≠ b * a)
     (D : Subgroup (MulAut S)) (hD : (MulAut.conj : S →* MulAut S).range ≤ D)
     (N : Subgroup (MulAut S)) (hND : N ≤ D) (hNn : (N.subgroupOf D).Normal)
     (hN2 : IsPGroup 2 N) : N = ⊥ := by
-  have hZ := center_eq_bot_of_simple_nonabelian hnonab
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
+  have hinj := conj_injective_of_center_bot hZ
   let Inn : Subgroup (MulAut S) := (MulAut.conj : S →* MulAut S).range
   have hNnorm : ∀ n ∈ N, ∀ d ∈ D, d * n * d⁻¹ ∈ N := fun n hn d hd =>
     (Subgroup.normal_subgroupOf_iff hND).1 hNn n d hn hd
@@ -121,14 +82,10 @@ section Construct
 
 variable {G : Type} [Group G] {H L : Subgroup G}
 
-theorem conj_mem_of_normal (hLH : L ≤ H) (hLn : (L.subgroupOf H).Normal) (h : G) (hh : h ∈ H)
-    (l : G) (hl : l ∈ L) : h * l * h⁻¹ ∈ L :=
-  (Subgroup.normal_subgroupOf_iff hLH).1 hLn l h hl hh
-
 @[expose] def conjAutL (hLH : L ≤ H) (hLn : (L.subgroupOf H).Normal) (h : ↥H) : MulAut ↥L where
-  toFun l := ⟨(h : G) * l * (h : G)⁻¹, conj_mem_of_normal hLH hLn h h.2 l l.2⟩
+  toFun l := ⟨(h : G) * l * (h : G)⁻¹, conj_mem_of_subgroupOf hLH hLn h h.2 l l.2⟩
   invFun l := ⟨(h : G)⁻¹ * l * (h : G), by
-    simpa using conj_mem_of_normal hLH hLn (h : G)⁻¹ (inv_mem h.2) l l.2⟩
+    simpa using conj_mem_of_subgroupOf hLH hLn (h : G)⁻¹ (inv_mem h.2) l l.2⟩
   left_inv l := by ext; simp [mul_assoc]
   right_inv l := by ext; simp [mul_assoc]
   map_mul' a b := by ext; simp [mul_assoc]
@@ -139,7 +96,7 @@ theorem conjAutL_apply (hLH : L ≤ H) (hLn : (L.subgroupOf H).Normal) (h : ↥H
 @[expose] noncomputable def actionOnCQ (hLH : L ≤ H) (hLn : (L.subgroupOf H).Normal) :
     ↥H →* MulAut (CQ L) where
   toFun h := QuotientGroup.congr (Subgroup.center ↥L) (Subgroup.center ↥L) (conjAutL hLH hLn h)
-    (map_center_mulEquiv _)
+    (map_center_local _)
   map_one' := by
     ext x
     induction x using QuotientGroup.induction_on with
@@ -368,3 +325,52 @@ theorem exists_residual_action {G : Type} [Group G] [Finite G] {H T M L : Subgro
   infer_instance
 
 end CFSG.QuasithinUnique.Setup.Family
+
+end
+
+namespace CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds
+
+public theorem autRank_of_outer_two {S : Type} [Group S] [Finite S] (hcen : Subgroup.center S = ⊥)
+    (hcard : Nat.card (MulAut S) ≤ 2 * Nat.card S) {r : ℕ}
+    (hr : ∀ B : Subgroup S, (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) → (∀ x ∈ B, x * x = 1) →
+      Nat.card B ≤ 2 ^ r)
+    (B : Subgroup (MulAut S)) (hc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
+    (hs : ∀ x ∈ B, x * x = 1) : Nat.card B ≤ 2 ^ (r + 1) := by
+  let c : S →* MulAut S := MulAut.conj
+  have hcinj : Function.Injective c :=
+    conj_injective_of_center_bot hcen
+  have hIcard : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner S) = Nat.card S :=
+    (Nat.card_congr (MonoidHom.ofInjective hcinj).toEquiv).symm
+  have hidx : (CFSG.ComponentClassification.OuterAutomorphisms.inner S).index ≤ 2 := by
+    have hmul := Subgroup.card_mul_index (CFSG.ComponentClassification.OuterAutomorphisms.inner S)
+    rw [hIcard] at hmul
+    have hpos : 0 < Nat.card S := Nat.card_pos
+    nlinarith
+  have hrel : (CFSG.ComponentClassification.OuterAutomorphisms.inner S).relIndex B ≤ 2 := by
+    have hd := Subgroup.relIndex_dvd_index_of_normal (H := CFSG.ComponentClassification.OuterAutomorphisms.inner S) B
+    have hne : (CFSG.ComponentClassification.OuterAutomorphisms.inner S).index ≠ 0 := Subgroup.index_ne_zero_of_finite
+    exact (Nat.le_of_dvd (Nat.pos_of_ne_zero hne) hd).trans hidx
+  have h1 := Subgroup.relIndex_mul_card (H := CFSG.ComponentClassification.OuterAutomorphisms.inner S) (K := B)
+  have hmap : (B.comap c).map c = CFSG.ComponentClassification.OuterAutomorphisms.inner S ⊓ B := by
+    rw [Subgroup.map_comap_eq]
+    rfl
+  have hcard' : Nat.card ↥(CFSG.ComponentClassification.OuterAutomorphisms.inner S ⊓ B) = Nat.card (B.comap c) := by
+    rw [← hmap]
+    exact Subgroup.card_map_of_injective hcinj
+  have hB0 : Nat.card (B.comap c) ≤ 2 ^ r := by
+    refine hr (B.comap c) ?_ ?_
+    · intro x hx y hy
+      apply hcinj
+      rw [map_mul, map_mul]
+      exact hc _ hx _ hy
+    · intro x hx
+      apply hcinj
+      rw [map_mul, map_one]
+      exact hs _ hx
+  calc Nat.card B = (CFSG.ComponentClassification.OuterAutomorphisms.inner S).relIndex B * Nat.card ↥(CFSG.ComponentClassification.OuterAutomorphisms.inner S ⊓ B) := h1.symm
+    _ ≤ 2 * 2 ^ r := by
+      rw [hcard']
+      exact Nat.mul_le_mul hrel hB0
+    _ = 2 ^ (r + 1) := by ring
+
+end CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds

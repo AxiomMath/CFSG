@@ -17,7 +17,7 @@ theorem glaPLayer_ne_bot_of_congr {T T' : Type} [Group T] [Group T'] [Finite T] 
     GLAPLayer p (fixSubgroup a ⊓ fixSubgroup b) ≠ ⊥ := by
   intro hbot
   apply h
-  rw [fixSubgroup_mulAutCongr, fixSubgroup_mulAutCongr,
+  rw [HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr, HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr,
     ← Subgroup.map_inf_eq _ _ _ (e.injective : Function.Injective (e : T →* T')),
     ← glaPLayer_map_eq_of_injective hp (e : T →* T') e.injective, hbot, Subgroup.map_bot]
 

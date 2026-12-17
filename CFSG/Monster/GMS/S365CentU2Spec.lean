@@ -1,8 +1,8 @@
 module
 
-public import CFSG.Monster.GMS.S365CentU2Check
 public import CFSG.Monster.GMS.S365CentDefs
 public import CFSG.Monster.GMS.S365USpec
+public import Certificates.Certificate10039
 
 public section
 
@@ -12,8 +12,7 @@ open CFSG.Blueprint.NativeSporadic
 
 namespace S365
 
-open CFSG.Sporadic.Co1.Module.Odd (rho3 Hst omega0 S_card_eq isCo1TwoA_rho3 oddHyp73
-  uCheck39_ok)
+open CFSG.Sporadic.Co1.Module.Odd (rho3 Hst omega0 S_card_eq isCo1TwoA_rho3 oddHyp73)
 
 @[expose] def UP2 (a b : Co1) : Prop :=
   ∃ v₁ v₂ : Fin 24 → ZMod 2, v₁ ≠ v₂ ∧ v₁ ∈ co1Orbit 2 ∧ v₂ ∈ co1Orbit 2 ∧
@@ -46,7 +45,7 @@ theorem UP2.conj {a b : Co1} (g : Co1) (h : UP2 a b) : UP2 (g * a * g⁻¹) (g *
 theorem UP2_of_S
     {a b : Co1} (ha : a ∈ SS) (hb : b ∈ SS)
     (hab : a * b = b * a) (hab' : a * b ∈ SS) : UP2 a b := by
-  obtain ⟨W, U, hW, hU⟩ := uCheck39_ok
+  obtain ⟨W, U, hW, hU⟩ := Certificates.certificate10039
   obtain ⟨v₁, v₂, hne, ⟨g1, a1, b1, c1⟩, ⟨g2, a2, b2, c2⟩⟩ :=
     uk45_of_S hW hU oddHyp73 (S_card_eq card_centralizer_rho3) ha hb hab hab'
   exact ⟨v₁, v₂, hne le_rfl, g1, g2, a1, b1, c1, a2, b2, c2⟩

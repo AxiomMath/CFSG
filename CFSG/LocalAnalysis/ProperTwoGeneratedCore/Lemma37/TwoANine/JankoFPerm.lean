@@ -21,11 +21,11 @@ theorem Fbar_eq_range : Fbar = (alternatingGroup.ofSubtype sixPoints).range := b
   rw [alternatingGroup.mem_range_ofSubtype_iff, mem_Fbar_iff]
   constructor
   · rintro ⟨h0, h1, h2⟩ x hx
-    rw [Perm.mem_support] at hx
+    rw [Perm.mem_supportFinset_iff] at hx
     exact mem_sixPoints (fun h => hx (h ▸ h0)) (fun h => hx (h ▸ h1)) (fun h => hx (h ▸ h2))
   · intro h
     refine ⟨?_, ?_, ?_⟩ <;> by_contra hne <;>
-      exact absurd (h (Perm.mem_support.mpr hne)) (by decide)
+      exact absurd (h (Perm.mem_supportFinset_iff.mpr hne)) (by decide)
 
 @[expose] noncomputable def FbarEquiv : alternatingGroup sixPoints ≃* Fbar :=
   (MonoidHom.ofInjective alternatingGroup.ofSubtype_injective).trans

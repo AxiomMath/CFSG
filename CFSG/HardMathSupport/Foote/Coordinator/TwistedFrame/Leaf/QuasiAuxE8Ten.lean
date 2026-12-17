@@ -61,26 +61,6 @@ theorem S₁_eq : TwClass.e8Ten.S₁ = {r | r ∈ e8ListB} := by
     rw [S₂_eq] at hα
     exact (B_root β hβ).2 α hα
 
-theorem sigmaSet_A : sigmaSetE8A4 e8VA = {r | r ∈ e8ListA} := by
-  rw [sigmaSetE8A4_eq]
-  ext r
-  simp only [Set.mem_ofPred_eq, sigmaRootE8A4_eq_smul, e8VA_smul]
-  constructor
-  · rintro ⟨i, j, hij, rfl⟩
-    exact e8A_img i j hij
-  · intro hr
-    exact e8A_cover r hr
-
-theorem sigmaSet_B : sigmaSetE8A4 e8VB = {r | r ∈ e8ListB} := by
-  rw [sigmaSetE8A4_eq]
-  ext r
-  simp only [Set.mem_ofPred_eq, sigmaRootE8A4_eq_smul, e8VB_smul]
-  constructor
-  · rintro ⟨i, j, hij, rfl⟩
-    exact e8B_img i j hij
-  · intro hr
-    exact e8B_cover r hr
-
 theorem graph_A : ∀ i j : Fin 5, i ≠ j →
     wordMat Tag.E8 TwClass.wordE8Ten *ᵥ (wordMat Tag.E8 e8WordA *ᵥ chainRoot e8a4chain i j) =
       wordMat Tag.E8 e8WordA *ᵥ chainRoot e8a4chain (Fin.revPerm j) (Fin.revPerm i) := by

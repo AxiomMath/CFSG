@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Item125DiagBasic
 import CFSG.RankThree.PartTwo.KFacts.KS12ClassOut
 import CFSG.RankThree.PartTwo.KFacts.KS12ClassExp
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_2
 
 public section
 
@@ -22,22 +24,6 @@ theorem le_of_isSylowOf_of_le_normalizer {p : ℕ} [Fact p.Prime] {P K E : Subgr
   have h := hP.eq_of_le le_sup_left (sup_le hP.le hEK) hPE
   rw [← h]
   exact le_sup_right
-
-omit [Finite G] in
-theorem ker_conj_eq_center (X : Type*) [Group X] :
-    (MulAut.conj : X →* MulAut X).ker = Subgroup.center X := by
-  ext x
-  rw [MonoidHom.mem_ker]
-  exact ⟨mem_center_of_conj_eq_one, conj_eq_one_of_mem_center⟩
-
-omit [Finite G] in
-theorem card_range_conj_mul (X : Type*) [Group X] [Finite X] :
-    Nat.card (MulAut.conj : X →* MulAut X).range * Nat.card (Subgroup.center X) =
-      Nat.card X := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X)]
-  congr 1
-  rw [← ker_conj_eq_center]
-  exact (Nat.card_congr (QuotientGroup.quotientKerEquivRange _).toEquiv).symm
 
 theorem autIn_le_transvectionGroup_of_tc
     {c : G} {L E : Subgroup G} (hD : DiagHyp c L E)
@@ -142,9 +128,9 @@ theorem autIn_le_transvectionGroup_of_tc
     have hj' : g ^ 3 ^ j = 1 := by simpa using congrArg Subtype.val hj
     rw [commute_of_conj_mem_zpowers hD.orderOf_c h2 hj', mul_inv_cancel_right]
   refine ⟨Subtype.ext ?_, fun a => ?_⟩
-  · rw [Sec4.normalizerMonoidHom_apply_coe]
+  · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact hgc
-  · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, Sec4.normalizerMonoidHom_apply_coe,
+  · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom,
       Subgroup.coe_inv]
     exact hcomm g hgP a a.2
 

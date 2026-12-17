@@ -16,6 +16,7 @@ public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtSix
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -62,7 +63,7 @@ theorem eq_reflect_of_isRefl_isIsom (hp : p ≠ 2) [Module.Finite (ZMod p) U]
   have hcl : ClassicalGroups.Orthogonal.reflect Q a ∈ ClassRefl p Q (Q a) :=
     (mem_classRefl_iff hp hQ haQ _).mpr ⟨a, rfl, rfl⟩
   have hra : ClassicalGroups.Orthogonal.reflect Q a a = -a :=
-    reflect_apply_self haQ
+    ComponentClassification.HarrisLit.Hin.reflect_self_eq haQ
   exact DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ hg' hgi hcl.1 hcl.2.1
     (by rintro rfl; exact haQ (map_zero Q)) hga hra
 
@@ -164,7 +165,7 @@ private theorem exists_reflect_of_isRefl_of_movedSpace_le [Module.Finite (ZMod p
   refine ⟨⟨a, haV⟩, haQ, ?_⟩
   exact CFSG.StandardType.ZS.DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ htr htiso
     (isRefl_reflect hp haQ) (isIsom_reflect Q a) ha0 hta
-    (reflect_apply_self haQ)
+    (ComponentClassification.HarrisLit.Hin.reflect_self_eq haQ)
 
 noncomputable def extendForm {V : Submodule (ZMod p) U}
     (Q' : QuadraticForm (ZMod p) V) (π : U →ₗ[ZMod p] V)
@@ -479,7 +480,7 @@ private theorem isOrthOn_of_movedGroup_eq_classRefl (hp : p ≠ 2) [Module.Finit
     intro t ht
     obtain ⟨a, hQa, hta⟩ := (mem_classRefl_iff hp hQ hc' t).mp ht.1
     have hQa_ne : Q a ≠ 0 := by rw [hQa]; exact hc'
-    have hta' : t a = -a := by rw [hta]; exact reflect_apply_self hQa_ne
+    have hta' : t a = -a := by rw [hta]; exact ComponentClassification.HarrisLit.Hin.reflect_self_eq hQa_ne
     have haV : a ∈ V := ht.2 (HardMathSupport.Kantor79.mem_movedSpace_of_apply_eq_neg h2 hta')
     have hQ'a : Q' ⟨a, haV⟩ = c' := by rw [← hcomp]; simpa using hQa
     have hmem : CFSG.ClassicalGroups.Orthogonal.reflect Q' ⟨a, haV⟩ ∈ movedGroup H := by
@@ -726,12 +727,12 @@ theorem eq_smul_of_polarBilin_eq_smul {Q₁ Q₂ : QuadraticForm (ZMod p) U}
   have hv : QuadraticMap.polar Q₁ v v = μ * QuadraticMap.polar Q₂ v v := by
     have := congrArg (fun B : LinearMap.BilinForm (ZMod p) U => B v v) h
     simpa [LinearMap.smul_apply, QuadraticMap.polarBilin_apply_apply, smul_eq_mul] using this
-  rw [CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
-    CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul] at hv
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at hv
   field_simp [h2] at hv ⊢
   exact hv
 
-private theorem polarBilin_restrict_apply_mem_movedGroup
+public theorem polarBilin_restrict_apply_mem_movedGroup
     {X : Subgroup (U ≃ₗ[ZMod p] U)} {Q : QuadraticForm (ZMod p) U}
     (hXQ : ∀ g ∈ X, IsIsom p Q g) :
     ∀ g ∈ movedGroup X, ∀ u v,
@@ -845,7 +846,7 @@ private theorem movedGroup_orthogonal_of_isOrthOn_full (hp : p ≠ 2)
     have hs_eq : s = CFSG.ClassicalGroups.Orthogonal.reflect (Q.comp V.subtype) a :=
       CFSG.StandardType.ZS.DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQXnd hsr hsq
         (isRefl_reflect hp haQ) (isIsom_reflect (Q.comp V.subtype) a)
-        ha0 hsa (reflect_apply_self haQ)
+        ha0 hsa (ComponentClassification.HarrisLit.Hin.reflect_self_eq haQ)
     have htT : CFSG.ClassicalGroups.Orthogonal.reflect Q a.1 ∈
         {t | IsRefl p t ∧ IsIsom p Q t ∧
           HardMathSupport.Kantor79.movedSpace t ≤ HardMathSupport.Kantor79.commutatorSpace X} :=
@@ -1043,7 +1044,7 @@ private theorem restrictHom_reflSet_eq_classRefl (hp : p ≠ 2) [Module.Finite (
     have hQa0 : Q a ≠ 0 := by rw [hQa]; exact hc
     have hta_neg : t.1 a = -a := by
       rw [hta]
-      exact reflect_apply_self hQa0
+      exact ComponentClassification.HarrisLit.Hin.reflect_self_eq hQa0
     have haV : a ∈ V :=
       HardMathSupport.Kantor79.movedSpace_le_commutatorSpace t.2
         (HardMathSupport.Kantor79.mem_movedSpace_of_apply_eq_neg

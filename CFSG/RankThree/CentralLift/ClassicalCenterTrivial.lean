@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.CentralLift.ClassicalScalarCover
 public import CFSG.RankThree.Classical.UnitaryRankWitness
 public import CFSG.RankThree.Classical2.OrthogonalDefiningPrimeRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,22 +29,6 @@ theorem card_dvd_of_nonempty_mulEquiv_quotient {G C : Type*} [Group G] [Group C]
   obtain ⟨e⟩ := h
   rw [Nat.card_congr e.toEquiv]
   exact Subgroup.card_quotient_dvd_card _
-
-theorem exists_top_cover {L T : Type*} [Group L] [Group T] (e : L ⧸ Subgroup.center L ≃* T) :
-    ∃ φ : (⊤ : Subgroup L) →* T, Function.Surjective φ ∧
-      φ.ker ≤ Subgroup.center (⊤ : Subgroup L) := by
-  refine ⟨(e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))).comp
-    (⊤ : Subgroup L).subtype, fun t => ?_, fun x hx => ?_⟩
-  · obtain ⟨y, hy⟩ := e.surjective t
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center L) y
-    exact ⟨⟨x, Subgroup.mem_top x⟩, hy⟩
-  · have hx' : (x : L) ∈ Subgroup.center L := by
-      have h := CFSG.LieType.Steinberg.ker_comp_mk' (Subgroup.center L) e
-      rw [← h]
-      exact hx
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (Subgroup.mem_center_iff.1 hx' y)
 
 theorem nonempty_statedProj_mulEquiv_projOrthDerived {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K} (hQ : ⇑Q = Q₀) :
@@ -141,11 +126,6 @@ section Center
 
 variable {p ℓ f n : ℕ} {L : Type} [Group L] [Finite L]
 
-omit [Finite L] in
-theorem ker_center_cover {T : Type*} [Group T] (e : L ⧸ Subgroup.center L ≃* T) :
-    (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))).ker = Subgroup.center L :=
-  CFSG.LieType.Steinberg.ker_comp_mk' _ e
-
 theorem symplectic_quasisimple_prime_center_trivial (hp : p.Prime) (hp3 : 3 < p)
     (hL : CFSG.IsQuasisimple L) (hZ : IsPGroup p (Subgroup.center L)) (hℓodd : Odd ℓ)
     (hM : StatedClassicalModel (L ⧸ Subgroup.center L) .PSp n ℓ f) :
@@ -153,7 +133,7 @@ theorem symplectic_quasisimple_prime_center_trivial (hp : p.Prime) (hp3 : 3 < p)
   obtain ⟨⟨hℓ, hf, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := hM
   have : Group.IsPerfect L := hL.1
   have : Fact p.Prime := ⟨hp⟩
-  have hker := ker_center_cover e
+  have hker := ker_quotientMap e
   obtain ⟨⟨_, -, -, -, -, -, hiso⟩, hD⟩ := symplectic_exact_scalar_cover hp hp3 hℓ hℓodd hf hK
     (by omega) (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L)))
     (e.surjective.comp (QuotientGroup.mk'_surjective _)) hker.le (by rw [hker]; exact hZ)
@@ -175,7 +155,7 @@ theorem omegaPlus_small_local_rank_prime_center_trivial (hp : p.Prime) (hp3 : 3 
   · subst hpℓ
     have := four_mul_le_localRank_of_omegaPlus hp hp3 hf hK hn4 e
     omega
-  have hker := ker_center_cover e
+  have hker := ker_quotientMap e
   obtain ⟨⟨_, -, -, -, -, -, hiso⟩, hD⟩ := omegaPlus_exact_scalar_cover hp hp3 hℓ hℓodd hpℓ hf hK
     (by omega) (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L)))
     (e.surjective.comp (QuotientGroup.mk'_surjective _)) hker.le (by rw [hker]; exact hZ)
@@ -208,7 +188,7 @@ theorem unitary_small_local_rank_prime_center_trivial_of_defining_or_three (hp :
       · exact Or.inl h3
       · exact Or.inr ⟨hpl, by_contra fun hne => hodd ⟨hpl, h3, hne⟩⟩
     · exact Or.inl h3
-  have hker := ker_center_cover e
+  have hker := ker_quotientMap e
   obtain ⟨⟨_, -, -, -, -, -, hiso⟩, hD⟩ := unitary_exact_scalar_cover_of_three_or_defining hp hp3
     hℓ hℓodd hf hK hn3 hcase' (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L)))
     (e.surjective.comp (QuotientGroup.mk'_surjective _)) hker.le (by rw [hker]; exact hZ)

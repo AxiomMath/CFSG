@@ -51,6 +51,10 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -65,13 +69,6 @@ open CFSG.Assembly.LowTwoRank
 namespace Vertex
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_four {t : G} (h : t ^ 4 = 1) :
-    IsPGroup 2 (Subgroup.zpowers t) := by
-  have h4 : orderOf t ∣ 2 ^ 2 := orderOf_dvd_of_pow_eq_one (by norm_num [h])
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h4
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
 
 theorem mem_exactCore_of_isPGroup {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (hp : p ≠ 2)
     (hq : 5 ≤ p ^ f) {c : G} (hc2 : IsPGroup 2 (Subgroup.zpowers c)) {N : Subgroup G}
@@ -120,7 +117,7 @@ theorem exists_pspVertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (hp 
     rintro rfl
     rw [ht₁] at hj₀
     exact absurd hj₀.1 (by decide)
-  have hj₀i₀ : j₀ = i₀ := (Seed.eq_or_eq_of_card_two hcard hne j₀).resolve_right hj₀ne
+  have hj₀i₀ : j₀ = i₀ := (eq_cases_of_card_two hcard hne j₀).resolve_right hj₀ne
   have hexK : exactCore z K = K := C.exactCore_K
   have hKbar : modOdd z K = (C.psi i₀).range := by
     rw [← hj₀i₀, ← hKimg, hexK]
@@ -157,11 +154,11 @@ theorem exists_pspVertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (hp 
     obtain ⟨b', rfl⟩ := hb
     exact C.psi_commute hne a' b'
   · obtain ⟨j, R, hR, hRimg⟩ := C.exists_fund_of_mem hN
-    rcases Seed.eq_or_eq_of_card_two hcard hne j with rfl | rfl
+    rcases eq_cases_of_card_two hcard hne j with rfl | rfl
     · exfalso
       have hR1 : R = ⊤ := C.fund_eq_top j ⟨ht₀, hr₀⟩ hR
       have hU := C.isUniqueInvolution_modOdd C.K_tq C.K_cl
-      have hwc := isCentralInvolution_of_isClassicalMember hw
+      have hwc := IsClassicalMember.isCentralInvolution hw
       have hwmem : oddQuotMk z ⟨w, hwC⟩ ∈ modOdd z (exactCore z C.K) := by
         have h1 : oddQuotMk z ⟨w, hwC⟩ ∈ modOdd z (exactCore z N) :=
           oddQuotMk_mem_modOdd (mem_exactCore hw C.hc2 hN.2) hwC
@@ -196,9 +193,9 @@ theorem hyp51At_axis_vertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (
     (helem : CFSG.Open.IsElemAbelian 2 (TypeCSetup.axis z₁ z₂ t₁ t₂ t₃))
     (hcard : Nat.card (TypeCSetup.axis z₁ z₂ t₁ t₂ t₃) = 8) :
     Asc77.Hyp51At (TypeCSetup.axis z₁ z₂ t₁ t₂ t₃) z₁ := by
-  have hz₁c := isCentralInvolution_of_isClassicalMember hz₁
-  have hz₂c := isCentralInvolution_of_isClassicalMember hz₂
-  have hz₃c := isCentralInvolution_of_isClassicalMember hz₃
+  have hz₁c := IsClassicalMember.isCentralInvolution hz₁
+  have hz₂c := IsClassicalMember.isCentralInvolution hz₂
+  have hz₃c := IsClassicalMember.isCentralInvolution hz₃
   have hc2 := ExactLayer.isPGroup_zpowers_of_sq_eq_one hz₁c.sq
   have hz₁B : z₁ ∈ TypeCSetup.axis z₁ z₂ t₁ t₂ t₃ :=
     Subgroup.subset_closure (Set.mem_insert _ _)
@@ -255,10 +252,10 @@ theorem hyp51At_axis_vertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (
     rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two, ht, hz]
   have ht₂E : t₂ ∈ exactCore z₁ K₂ := Vertex.mem_exactCore_of_isPGroup hΩ hp hq hc2 hK₂ ht₂
     (Subgroup.mem_centralizer_singleton_iff.mp ht₂C)
-    (Vertex.isPGroup_zpowers_of_pow_four (h4 hsq₂ hz₂c.sq))
+    (burnsideA315y_isPGroup_zpowers (h4 hsq₂ hz₂c.sq))
   have ht₃E : t₃ ∈ exactCore z₁ K₃ := Vertex.mem_exactCore_of_isPGroup hΩ hp hq hc2 hK₃ ht₃
     (Subgroup.mem_centralizer_singleton_iff.mp ht₃C)
-    (Vertex.isPGroup_zpowers_of_pow_four (h4 hsq₃ hz₃c.sq))
+    (burnsideA315y_isPGroup_zpowers (h4 hsq₃ hz₃c.sq))
   obtain ⟨r₂, hr₂⟩ := hX₂ (oddQuotMk_mem_modOdd ht₂E ht₂C)
   obtain ⟨r₃, hr₃⟩ := hX₃ (oddQuotMk_mem_modOdd ht₃E ht₃C)
   have hr23 : r₂ * r₃ = r₃ * r₂ := by
@@ -297,7 +294,7 @@ theorem hyp51At_axis_vertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (
     fun hw hy => Subgroup.mul_mem _ (Subgroup.mul_mem _ hw hy) (Subgroup.inv_mem _ hw)
   have htoral : Vertex.ToralOnComponentPow 4 z₁ (TypeCSetup.axis z₁ z₂ t₁ t₂ t₃) ψ₁ := by
     refine Vertex.toralOnComponentPow_of_closure hBC (P := Subgroup.closure {r₂, r₃})
-      (Asc77.ChainFrame.commutes_closure ?_) ?_
+      (GH74.GLS.Stage2.Signalizer.Odd87.closure_comm ?_) ?_
     · rintro a (rfl | rfl) b (rfl | rfl)
       exacts [rfl, hr23, hr23.symm, rfl]
     · rintro s (rfl | rfl | rfl) hs
@@ -323,7 +320,7 @@ theorem hyp51At_axis_vertex {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (
             rw [hcomm01 _ ht₁ψ _ hu, mul_inv_cancel_right]
   refine Vertex.hyp51At_of_systemPow (m := 4) hp hq hΩ.conjInvariant hΩ.classical hBelow hc2 hnc
     helem hcard hz₁B hz₁c.ne_one hz₂B hz₂c.ne_one hz₂z₁ hK₂ hz₂ ⟨D, fun j hmov => ?_⟩
-  rcases Seed.eq_or_eq_of_card_two hcard2 hne j with rfl | rfl
+  rcases eq_cases_of_card_two hcard2 hne j with rfl | rfl
   · exact absurd hmov hnot₀
   · have hexp : D.exp j = f := by
       rcases D.exp_eq j with h | ⟨h, -⟩

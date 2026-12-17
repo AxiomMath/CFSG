@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim77.Sec53T
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -24,7 +27,7 @@ theorem sec53f_elt [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S
   have hFne : F ≠ ⊥ := fun e => h2 (hF5.mp e)
   obtain ⟨⟨a, haF⟩, ha1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hFne
   have ha1 : a ≠ 1 := fun e => ha1' (Subtype.ext e)
-  have hgA : conjSubgroup g A = A := conjSubgroup_eq_self_iff.mpr hg
+  have hgA : conjSubgroup g A = A := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg
   have h' : Sec3Ctx A (conjSubgroup g Abar) (conjSubgroup g S₀) (conjSubgroup g B) := by
     have hc := h.conj g
     rwa [hgA] at hc
@@ -101,7 +104,7 @@ theorem sec53f_cube [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar 
   have hyAb0 : ∀ x ∈ Abar, y * x * y⁻¹ * x⁻¹ ∈ Section3.Abar0 A Abar :=
     sec53t_comm_mem S.hLb hAb hsqAb hq hyAb hyA
   have hyX : y ∈ Subgroup.normalizer ((A ⊔ Abar : Subgroup G) : Set G) :=
-    sec53t_mem_normalizer_sup hyA hyAb
+    mem_normalizer_sup_of_mem hyA hyAb
   have hyM : ∀ x ∈ A ⊔ Abar, y * x * y⁻¹ * x⁻¹ ∈ Section3.M A Abar := by
     have hnormM : ∀ x ∈ A ⊔ Abar, ∀ m : G, m ∈ Section3.M A Abar ↔
         x * m * x⁻¹ ∈ Section3.M A Abar := fun x hx m =>
@@ -216,12 +219,12 @@ theorem sec53f_exists_u [Finite G] {A Ab A₀ Ab₀ M Z W A₀' : Subgroup G}
   have hA : ∀ x ∈ A, ∀ x' ∈ A, x * x' = x' * x := fun x hx x' hx' => S.comm_A hx hx'
   have hsq : ∀ x ∈ A, x * x = 1 := fun x hx => S.sq_A hx
   have hA₀A : A₀ ≤ A := S.L_le
-  obtain ⟨t, ht, htL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨t, ht, htL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
   have hnot : ¬ A₀ ≤ Z := by
     intro hle
     have h1 : Z.relIndex A₀ = 1 := Subgroup.relIndex_eq_one.mpr hle
     omega
-  obtain ⟨c, hc, hcZ⟩ : ∃ c ∈ A₀, c ∉ Z := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨c, hc, hcZ⟩ : ∃ c ∈ A₀, c ∉ Z := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨y, hy, hyc⟩ := S.exists_commutator_eq ht htL hc
   have hcA : c ∈ A := hA₀A hc
   have hcc : c * c = 1 := hsq c hcA
@@ -273,8 +276,8 @@ theorem sec53f_cube_four
     exact hq
   obtain ⟨g, hg, hgn⟩ := tim77Sec50_holds G A Abar S₀ B h hq hnc
   have hne : conjSubgroup g (Section3.A0 A Abar) ≠ Section3.A0 A Abar :=
-    fun e => hgn (conjSubgroup_eq_self_iff.mp e)
-  have hgA : conjSubgroup g A = A := conjSubgroup_eq_self_iff.mpr hg
+    fun e => hgn (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp e)
+  have hgA : conjSubgroup g A = A := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg
   have hq2 : (conjSubgroup g (Section3.A0 A Abar)).relIndex A = 2 := by
     have hc := relIndex_conjSubgroup_t77 g (Section3.A0 A Abar) A
     rw [hgA] at hc
@@ -282,7 +285,7 @@ theorem sec53f_cube_four
     exact hq1
   have hq2A : conjSubgroup g (Section3.A0 A Abar) ≤ A := by
     calc conjSubgroup g (Section3.A0 A Abar) ≤ conjSubgroup g A :=
-          (conjSubgroup_le_conj_iff g).2 S.L_le
+          (Tim78.EndHelp.conj_le_conj_iff g).2 S.L_le
       _ = A := hgA
   have hZi : (Section3.A0 A Abar ⊓ conjSubgroup g (Section3.A0 A Abar)).relIndex
       (Section3.A0 A Abar) = 2 :=
@@ -291,14 +294,14 @@ theorem sec53f_cube_four
   obtain ⟨F, a, hF2, hFN, haF, haN, ha2, ha1, haW, haZ, hCa⟩ :=
     sec53f_elt h hq hg hne (by omega)
   obtain ⟨n, hn, hcomm⟩ := sec53t_comm0 h hq hnc hF2 hFN
-  have hnA : n ∈ normalizer (A : Set G) := sec51_normalizer_le h.hyp.ti S.L_le S.ne_bot hn
+  have hnA : n ∈ normalizer (A : Set G) := CGT.T75G.normalizer_le_of_isTI h.hyp.ti S.L_le S.ne_bot hn
   obtain ⟨k1, k2, k3, k4, k5, k6, k7⟩ :=
     sec53t_conj_data hnA hn haN (hFN haF) ha2 inf_le_left hZi haZ hCa
   obtain ⟨g', hg'⟩ : ∃ g' : G, g' = n⁻¹ * g := ⟨_, rfl⟩
   have hg'A : g' ∈ normalizer (A : Set G) := by
     rw [hg']
     exact mul_mem (inv_mem hnA) hg
-  have hg'A' : conjSubgroup g' A = A := conjSubgroup_eq_self_iff.mpr hg'A
+  have hg'A' : conjSubgroup g' A = A := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg'A
   have h' : Sec3Ctx A (conjSubgroup g' Abar) (conjSubgroup g' S₀) (conjSubgroup g' B) := by
     have hc := h.conj g'
     rwa [hg'A'] at hc
@@ -327,7 +330,7 @@ theorem sec53f_cube_four
     group
   have hA₀'A : conjSubgroup g' (Section3.A0 A Abar) ≤ A := by
     calc conjSubgroup g' (Section3.A0 A Abar) ≤ conjSubgroup g' A :=
-          (conjSubgroup_le_conj_iff g').2 S.L_le
+          (Tim78.EndHelp.conj_le_conj_iff g').2 S.L_le
       _ = A := hg'A'
   have hA₀'ne : ∃ l ∈ conjSubgroup g' (Section3.A0 A Abar), l ∉ Section3.A0 A Abar := by
     by_contra hcon
@@ -335,7 +338,7 @@ theorem sec53f_cube_four
       Classical.byContradiction fun hlA => hcon ⟨l, hl, hlA⟩
     apply hne
     have hnA₀ : conjSubgroup n⁻¹ (Section3.A0 A Abar) = Section3.A0 A Abar :=
-      conjSubgroup_eq_self_iff.mpr (inv_mem hn)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (inv_mem hn)
     have e1 : conjSubgroup g' (Section3.A0 A Abar) =
         conjSubgroup n⁻¹ (conjSubgroup g (Section3.A0 A Abar)) := by
       rw [hg', conjSubgroup_mul]
@@ -343,8 +346,8 @@ theorem sec53f_cube_four
         conjSubgroup n⁻¹ (Section3.A0 A Abar) := by
       rw [← e1, hnA₀]
       exact hle0
-    exact Subgroup.eq_of_le_of_card_ge ((conjSubgroup_le_conj_iff n⁻¹).1 hle)
-      (by rw [card_conjSubgroup])
+    exact Subgroup.eq_of_le_of_card_ge ((Tim78.EndHelp.conj_le_conj_iff n⁻¹).1 hle)
+      (by rw [Stroth80.natCard_conjSubgroup])
   obtain ⟨u, huA, huW, hyL, hL2⟩ := sec53f_exists_u S hq1 k1 k2 k3 k4 k5 k6 k7
     (hcomm a haF) (isTI_conjSubgroup S.ti_Ab g') haW' ha'1 hA₀'A hA₀'ne
   have hcube := sec53f_cube h' hq' huA huW (by rw [hA0']; exact hyL)
@@ -363,7 +366,7 @@ theorem sec53f_cube_four
   have h5 := hcube _ h1 h2 _ h3 h4'
   have e : (g' * α * g'⁻¹) * (g' * β * g'⁻¹) = g' * (α * β) * g'⁻¹ := by group
   rw [e, conj_pow] at h5
-  exact (conj_eq_one_iff_t77 g' _).mp h5
+  exact (conj_eq_one_iff' g' _).mp h5
 
 theorem sec53_four_holds :
     Tim77Sec53FourStatement := by
@@ -374,8 +377,8 @@ theorem sec53_four_holds :
     exact hq
   have hN : ((Section3.M A Abar).subgroupOf (A ⊔ Abar)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer S.M_le_X).mpr S.sup_le_normalizer_M
-  obtain ⟨a, ha, haL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-  obtain ⟨b, hb, hbL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, ha, haL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨b, hb, hbL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   exact sec53_dihedral_three S hq1 ha haL hb hbL (sec53f_cube_four h hq hnc h4 a ha haL b hb hbL)
 
 end CFSG.RankThree.GF2n.Tim77

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S11Refl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

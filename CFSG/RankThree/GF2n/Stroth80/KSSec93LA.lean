@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec5NatScalarsPlusTwo
 import CFSG.RankThree.GF2n.Stroth80.Sec5OmegaFacts
 public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaTransport
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

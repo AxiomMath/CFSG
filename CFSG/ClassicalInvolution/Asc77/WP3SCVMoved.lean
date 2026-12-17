@@ -77,9 +77,6 @@ theorem zt_t_mem (hs : ChainFrameSetting p f Ω K J K' z t z') :
     t ∈ Subgroup.centralizer ({z * t} : Set G) :=
   zt_le_centralizer hs (Subgroup.subset_closure (by simp))
 
-theorem zt_zt_mem (z t : G) : z * t ∈ Subgroup.centralizer ({z * t} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr rfl
-
 end Basic
 
 section Moved

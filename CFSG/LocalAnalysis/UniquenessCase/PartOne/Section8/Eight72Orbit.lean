@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LocalAnalysis.UniquenessCase.UC6S898c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -29,13 +32,6 @@ private theorem eight72_map_conj_mul {H : Subgroup G} (a b : G) :
   rw [eight72_map_mul, ← map_mul]
 
 omit [Finite G] in
-private theorem r872_map_inv_of_map_eq_self {H : Subgroup G} {f : MulAut G}
-    (h : H.map f.toMonoidHom = H) : H.map f⁻¹.toMonoidHom = H := by
-  have h1 : (H.map f.toMonoidHom).map f⁻¹.toMonoidHom = H.map f⁻¹.toMonoidHom := by rw [h]
-  rw [eight72_map_mul, inv_mul_cancel, eight72_map_one] at h1
-  exact h1.symm
-
-omit [Finite G] in
 private theorem r872_eq_of_map_eq_self (K₁ K₂ : Subgroup G) (f : MulAut G)
     (hfix : K₁.map f.toMonoidHom = K₁) (h : K₁ = K₂.map f.toMonoidHom) : K₂ = K₁ := by
   have hinv : K₁.map f⁻¹.toMonoidHom = K₁ := r872_map_inv_of_map_eq_self hfix
@@ -44,12 +40,6 @@ private theorem r872_eq_of_map_eq_self (K₁ K₂ : Subgroup G) (f : MulAut G)
     rw [eight72_map_mul, inv_mul_cancel, eight72_map_one] at h'
     exact h'.symm
   rw [hh, hinv]
-
-private theorem eight72_injective_four {α : Type*} {a b c d : α} (hab : a ≠ b) (hac : a ≠ c)
-    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    Function.Injective ![a, b, c, d] := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all
 
 theorem eight72_four_le_pRank {M : Subgroup G} {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (K : Fin 4 → Subgroup G) (hK : ∀ i, K i ∈ calC M) (hinj : Function.Injective K)
@@ -77,7 +67,7 @@ theorem eight72_four_le_pRank {M : Subgroup G} {r : ℕ} (hr : r.Prime) (hr2 : r
     Finset.univ
   have hsum : (∑ i ∈ (Finset.univ : Finset (Fin 4)), (fun _ : Fin 4 => 1) i) = 4 := by simp
   rw [hsum] at hWcard
-  exact UC6S846.le_pRank' hr (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
+  exact GLTheoremA.S11.y10xE_le_pRank hr (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
     (hWel.map _) (by rw [Subgroup.card_map_of_injective M.subtype_injective, hWcard])
 
 theorem eight72_mem_normalizer_of_coprime_six {M K : Subgroup G} (hK : K ∈ calC M) {y : G}
@@ -89,7 +79,7 @@ theorem eight72_mem_normalizer_of_coprime_six {M K : Subgroup G} (hK : K ∈ cal
   by_contra hyn
   let f : ℕ → MulAut G := fun i => MulAut.conj (y ^ i)
   have hM : ∀ i, M.map (f i).toMonoidHom = M := fun i =>
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer (M.pow_mem hy i))
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer (M.pow_mem hy i))
   have hKi : ∀ i, K.map (f i).toMonoidHom ∈ calC M := fun i =>
     UC6S846.calC_map M (f i) (hM i) hK
   have hdist : ∀ i j : ℕ, i < j → j < 4 →
@@ -108,7 +98,7 @@ theorem eight72_mem_normalizer_of_coprime_six {M K : Subgroup G} (hK : K ∈ cal
     have h2 : K = K.map (f (j - i)).toMonoidHom :=
       Subgroup.map_injective (f i).injective heq
     have hk : y ^ (j - i) ∈ normalizer (K : Set G) :=
-      UC6S846.mem_normalizer_iff_map_conj.2 h2.symm
+      sz32b_mem_normalizer_iff_map.2 h2.symm
     have hk3 : 0 < j - i ∧ j - i < 4 := by omega
     have hcop : Nat.Coprime (j - i) (orderOf y) := by
       have h3 : j - i = 1 ∨ j - i = 2 ∨ j - i = 3 := by omega
@@ -144,23 +134,23 @@ theorem eight72_mem_normalizer_of_odd {M K₁ K₂ : Subgroup G} (h₁ : K₁ �
   classical
   by_contra hyn
   have hMy : M.map (MulAut.conj y).toMonoidHom = M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hy)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hy)
   have hMy2 : M.map (MulAut.conj (y ^ 2)).toMonoidHom = M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer (M.pow_mem hy 2))
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer (M.pow_mem hy 2))
   have hfix₁ : K₁.map (MulAut.conj y).toMonoidHom = K₁ :=
-    UC6S846.mem_normalizer_iff_map_conj.1 hy₁
+    sz32b_mem_normalizer_iff_map.1 hy₁
   have hfix₁' : K₁.map (MulAut.conj (y ^ 2)).toMonoidHom = K₁ :=
-    UC6S846.mem_normalizer_iff_map_conj.1 ((Subgroup.normalizer (K₁ : Set G)).pow_mem hy₁ 2)
+    sz32b_mem_normalizer_iff_map.1 ((Subgroup.normalizer (K₁ : Set G)).pow_mem hy₁ 2)
   have hKy : K₂.map (MulAut.conj y).toMonoidHom ∈ calC M :=
     UC6S846.calC_map M (MulAut.conj y) hMy h₂
   have hKy2 : K₂.map (MulAut.conj (y ^ 2)).toMonoidHom ∈ calC M :=
     UC6S846.calC_map M (MulAut.conj (y ^ 2)) hMy2 h₂
   have h2y : K₂.map (MulAut.conj y).toMonoidHom ≠ K₂ := fun h =>
-    hyn (UC6S846.mem_normalizer_iff_map_conj.2 h)
+    hyn (sz32b_mem_normalizer_iff_map.2 h)
   have h2y2 : K₂.map (MulAut.conj (y ^ 2)).toMonoidHom ≠ K₂ := by
     intro h
     apply hyn
-    have hN : y ^ 2 ∈ normalizer (K₂ : Set G) := UC6S846.mem_normalizer_iff_map_conj.2 h
+    have hN : y ^ 2 ∈ normalizer (K₂ : Set G) := sz32b_mem_normalizer_iff_map.2 h
     obtain ⟨t, ht⟩ := exists_pow_eq_self_of_coprime (x := y) (n := 2)
       (Nat.coprime_two_left.mpr hyo)
     rw [show y = (y ^ 2) ^ t from ht.symm]
@@ -217,7 +207,7 @@ theorem eight72_mem_normalizer_of_odd {M K₁ K₂ : Subgroup G} (h₁ : K₁ �
     · show ¬ r ∣ Nat.card (center (Bar2 (K₂.map (MulAut.conj (y ^ 2)).toMonoidHom)))
       rw [UC6S846.card_center_bar2_map]; exact hZ₂
   have hinj : Function.Injective Kf := by
-    have h := eight72_injective_four (a := K₁) (b := K₂)
+    have h := vec_injective (a := K₁) (b := K₂)
       (c := K₂.map (MulAut.conj y).toMonoidHom)
       (d := K₂.map (MulAut.conj (y ^ 2)).toMonoidHom)
       hne h1y h1y2 h2y.symm h2y2.symm hy2y.symm
@@ -251,13 +241,13 @@ theorem eight72_card_le_three_mul {M K A : Subgroup G} (hK : K ∈ calC M) (hAM 
       intro h
       exact haN (by rw [haa]; exact (Subgroup.normalizer (K : Set G)).pow_mem h 2)
     have hMa : M.map (MulAut.conj a).toMonoidHom = M :=
-      UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer haM)
+      sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer haM)
     have hMa2 : M.map (MulAut.conj (a ^ 2)).toMonoidHom = M :=
-      UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer (M.pow_mem haM 2))
+      sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer (M.pow_mem haM 2))
     have hKa : K.map (MulAut.conj a).toMonoidHom ≠ K := fun h =>
-      haN (UC6S846.mem_normalizer_iff_map_conj.2 h)
+      haN (sz32b_mem_normalizer_iff_map.2 h)
     have hKa2 : K.map (MulAut.conj (a ^ 2)).toMonoidHom ≠ K := fun h =>
-      ha2N (UC6S846.mem_normalizer_iff_map_conj.2 h)
+      ha2N (sz32b_mem_normalizer_iff_map.2 h)
     have ha2a : K.map (MulAut.conj (a ^ 2)).toMonoidHom
         ≠ K.map (MulAut.conj a).toMonoidHom := by
       intro h
@@ -273,10 +263,10 @@ theorem eight72_card_le_three_mul {M K A : Subgroup G} (hK : K ∈ calC M) (hAM 
       push Not at hb
       have hbM : b ∈ M := hAM hbA
       have hMb : M.map (MulAut.conj b).toMonoidHom = M :=
-        UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hbM)
+        sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hbM)
       have hKb : K.map (MulAut.conj b).toMonoidHom ≠ K := by
         intro h
-        exact (hb 0) (by simpa using UC6S846.mem_normalizer_iff_map_conj.2 h)
+        exact (hb 0) (by simpa using sz32b_mem_normalizer_iff_map.2 h)
       have hb1 : a⁻¹ * b ∉ normalizer (K : Set G) := by simpa using hb 1
       have hb2 : (a ^ 2)⁻¹ * b ∉ normalizer (K : Set G) := by simpa using hb 2
       have hab : K.map (MulAut.conj a).toMonoidHom ≠ K.map (MulAut.conj b).toMonoidHom := by
@@ -286,7 +276,7 @@ theorem eight72_card_le_three_mul {M K A : Subgroup G} (hK : K ∈ calC M) (hAM 
         rw [eight72_map_conj_mul, eight72_map_conj_mul] at h'
         rw [show a⁻¹ * a = 1 by group, show MulAut.conj (1 : G) = 1 from map_one MulAut.conj,
           eight72_map_one] at h'
-        exact UC6S846.mem_normalizer_iff_map_conj.2 h'.symm
+        exact sz32b_mem_normalizer_iff_map.2 h'.symm
       have ha2b : K.map (MulAut.conj (a ^ 2)).toMonoidHom
           ≠ K.map (MulAut.conj b).toMonoidHom := by
         intro h
@@ -296,7 +286,7 @@ theorem eight72_card_le_three_mul {M K A : Subgroup G} (hK : K ∈ calC M) (hAM 
         rw [eight72_map_conj_mul, eight72_map_conj_mul] at h'
         rw [show (a ^ 2)⁻¹ * a ^ 2 = 1 by group,
           show MulAut.conj (1 : G) = 1 from map_one MulAut.conj, eight72_map_one] at h'
-        exact UC6S846.mem_normalizer_iff_map_conj.2 h'.symm
+        exact sz32b_mem_normalizer_iff_map.2 h'.symm
       let Kf : Fin 4 → Subgroup G :=
         ![K, K.map (MulAut.conj a).toMonoidHom, K.map (MulAut.conj (a ^ 2)).toMonoidHom,
           K.map (MulAut.conj b).toMonoidHom]
@@ -338,7 +328,7 @@ theorem eight72_card_le_three_mul {M K A : Subgroup G} (hK : K ∈ calC M) (hAM 
         · show ¬ r ∣ Nat.card (center (Bar2 (K.map (MulAut.conj b).toMonoidHom)))
           rw [UC6S846.card_center_bar2_map]; exact hZ
       have hinj : Function.Injective Kf := by
-        have h := eight72_injective_four (a := K) (b := K.map (MulAut.conj a).toMonoidHom)
+        have h := vec_injective (a := K) (b := K.map (MulAut.conj a).toMonoidHom)
           (c := K.map (MulAut.conj (a ^ 2)).toMonoidHom) (d := K.map (MulAut.conj b).toMonoidHom)
           hKa.symm hKa2.symm hKb.symm ha2a.symm hab ha2b
         simpa [Kf] using h

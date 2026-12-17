@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitPermutation
 import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitPermutation168
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
 import CFSG.GroupTheory.PermutingProducts
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

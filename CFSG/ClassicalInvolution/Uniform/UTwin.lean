@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Uniform.UFacts
 public import CFSG.ClassicalInvolution.Uniform.UTwinSolv
 public import CFSG.ClassicalInvolution.Omega
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,7 +42,7 @@ theorem of_not_isSolvableType (h : ¬ t.IsSolvableType) : IsIntrinsicU t K z :=
 theorem conj (h : IsIntrinsicU t K z) (g : Y) :
     IsIntrinsicU t (conjSub g K) (g * z * g⁻¹) := by
   intro hs
-  rw [← map_conj_centralizer_singleton g z, show (Subgroup.centralizer ({z} : Set Y)).map
+  rw [← map_conj_cen g z, show (Subgroup.centralizer ({z} : Set Y)).map
       (MulAut.conj g).toMonoidHom = conjSub g (Subgroup.centralizer ({z} : Set Y)) from rfl,
     oddCoreIn_conjSub]
   exact Subgroup.map_mono (h hs)
@@ -98,7 +99,7 @@ theorem twins_of_memberU_perfect (hK : IsClassicalMemberU t K z) (hJ : IsClassic
     (hK.isQuasisimple_quot hns)
   have hB := isTwoComponent_subgroupOf_of_perfect hJ.subnormal (hJ.perfect hns).commutator_eq_top
     (hJ.isQuasisimple_quot hns)
-  exact twoComponents_interaction (isSubnormal_le hK.subnormal) (isSubnormal_le hJ.subnormal)
+  exact twoComponents_interaction (IsSubnormal.le hK.subnormal) (IsSubnormal.le hJ.subnormal)
     hA hB hne
 
 theorem twins_of_memberU (hK : IsClassicalMemberU t K z) (hJ : IsClassicalMemberU t J z)

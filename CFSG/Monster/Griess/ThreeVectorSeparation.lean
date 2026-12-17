@@ -417,7 +417,7 @@ theorem sum_smul_basisB_eq_inX (β : SpaceX) :
 
 theorem basisB_inr_inl_eq_Xlift (c : ShortIdx) :
     basisB (Sum.inr (Sum.inl c)) = inX (Xlift (rep c.1)) := by
-  rw [basisB_inr_inl, Xlift_rep_eq]
+  rw [basisB_inr_inl, Visible.Xlift_rep]
 
 theorem exists_equiv_of_isometry (f : SpaceB →ₗ[ℚ] SpaceB)
     (hiso : ∀ u v, bform (f u) (f v) = bform u v) : ∃ g : SpaceB ≃ₗ[ℚ] SpaceB, ∀ u, g u = f u := by

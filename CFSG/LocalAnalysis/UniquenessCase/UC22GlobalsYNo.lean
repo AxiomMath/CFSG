@@ -21,7 +21,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K147SpUHolds
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20g
 public import CFSG.HardMathSupport.Foote.FamilyReduction.ClassicalFive
 public import CFSG.RankThree.PartTwo.Sec11.Item116R2K1
-public import CFSG.Milestones.ASVolI.B6Holds
 public import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K148Ind
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36EqlStarCat
@@ -75,12 +74,10 @@ public import CFSG.LargeExtraspecial.S5Three
 public import CFSG.LargeExtraspecial.S6SevenC
 public import CFSG.LargeExtraspecial.S8FusE
 public import CFSG.LargeExtraspecial.S8Lin
-public import CFSG.LieType.Universal.Spin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3OuterInvSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimLieGeneric
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimThree
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0ShapeFacts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenModule
@@ -117,8 +114,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846h
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638b
 public import CFSG.Milestones.ASVolI.F431.Final4
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 public import CFSG.Quasithin.Background.FFC11E
 public import CFSG.Quasithin.Background.FFC11G
 public import CFSG.Quasithin.Background.FFC12F
@@ -163,11 +158,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Comp2
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LieData
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocMain
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Trans
-public import CFSG.RankThree.PartOne.KS.HeSevenCheck
 public import CFSG.RankThree.PartOne.N143.QEqual
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item116E2
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -182,8 +175,6 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.Sporadic.Ly.ThreeBSpec
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import Certificates.Certificate13636Base
-public import Certificates.Certificate19800
 public import Certificates.Certificate310101
 public import Certificates.Kernel.J4Count.Prim
 import CFSG.CGT.PushingUpLit.CGT6.SixFiveJ
@@ -201,6 +192,8 @@ import CFSG.LocalAnalysis.RankThreeUC.WeakModules
 import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarU3
 import CFSG.Quasithin.Background.SmithD37Core
 import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelCentral
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69Full.Holds
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
 
 public section
 
@@ -226,7 +219,7 @@ section Holds
 
 theorem global22yNo_holds
     : Global22yNo where
-  k318 := K318.k318_of_mitchell CFSG.RankThree.SubgroupLists.mitchellPartThree_holds
+  k318 := K318.k318_of_mitchell CFSG.RankThree.SubgroupLists.mitchellPartThree_of_noFourPair
   listB_nonabelian := listBNonabelian
   listB_notSmall := listBNotSmall
   schreier := CFSG.RankThree.PartOne.TCB.schreierFor_inCatalog_holds
@@ -234,11 +227,11 @@ theorem global22yNo_holds
   k147 := (K147U.of k147SpU_holds k147L2_holds).toK147
   excFacts := uc22p20g_excFacts
   threeNoncentral := threeNoncentralFact_holds
-  griess := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  griess := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   nativeGriess := uc22p20r_nativeGriess
   k339 := k339Z_of_k339SeedBridge k339SeedBridge
   cyclicSylowThreeOutAbelian := CFSG.RankThree.PartTwo.Sec11.cyclicSylowThreeOutAbelian_holds
-  b69 := CFSG.ASVolI.as_B_6_9
+  b69 := CFSG.Quasithin.b_6_9_holds
   tcBridge := CFSG.RankThree.PartOne.TCB.tauCetiCatalogBridge
   k148 := k148_holds
   k516 := F05.k516K_holds

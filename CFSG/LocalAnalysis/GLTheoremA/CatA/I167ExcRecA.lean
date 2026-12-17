@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.RationalTypeAModel
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -86,8 +87,8 @@ private theorem excRec_frame_cases {τ : Tag} {L : Type} [Field L] [IsAlgClosed 
             (componentRoots (rootCharHom a) i)] (σ x y) = σ (π y) (π x)) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap ha1
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
   obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ := exists_frame_of_typeA_tag_T_of_prime
     g2LongA2Frame_proved S hp hpL hTp i hA.1 hA.2
   have hνr : ν = compRank (componentRoots (rootCharHom a) i) + 1 :=

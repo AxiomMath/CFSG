@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneFixed
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerBlock
 public import CFSG.RankThree.PartOne.S11d.PSpComponent
+import CFSG.LieType.SeitzGeneration.SpHyperRad
+import CFSG.RankThree.PartOne.CTP.SeitzSpClosure
 
 public section
 
@@ -20,7 +22,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (scalars_eq_center projectiveSL)
 open CFSG.LocalAnalysis.ComponentInitial.LinearCover (projectiveSpecialLinearEquivProjectiveSL)
 open CFSG.Assembly.LowTwoRank (projectiveSpecialLinearGroupEquivStatedProj)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.Blueprint (LieModel)
 open CFSG.RankThree.PartOne.Sec66T (lieModel_classical_iff)
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (longBlockEquivOne)
@@ -44,12 +45,12 @@ theorem sp_fix_ne_bot [Finite K] [CharP K 2] {a S : StatedSp r K} (hodd : Odd p)
     LinearMap.ker (spEnd a - 1) ≠ ⊥ := by
   intro hbot
   apply hS1
-  apply spEnd_injective
+  apply LocalAnalysis.GLTheoremA.T171Sh.spEnd_injective
   refine LinearMap.ext fun v => ?_
-  have hÂp : spEnd a ^ p = 1 := by rw [← spEnd_pow', hap, spEnd_one]
+  have hÂp : spEnd a ^ p = 1 := by rw [← LieType.SeitzGeneration.spEnd_pow, hap, spEnd_one]
   have hSa : S * a = a * S := Subgroup.mem_centralizer_singleton_iff.mp hS
   have hcomm : spEnd S * spEnd a = spEnd a * spEnd S := spEnd_comm_iff.mp hSa
-  have hS2' : spEnd S ^ (2 ^ 1) = 1 := by rw [← spEnd_pow', pow_one, hS2, spEnd_one]
+  have hS2' : spEnd S ^ (2 ^ 1) = 1 := by rw [← LieType.SeitzGeneration.spEnd_pow, pow_one, hS2, spEnd_one]
   obtain ⟨v₁, hv₁, w, hw, rfl⟩ := exists_fix_add_range hodd hÂp v
   rw [hbot, Submodule.mem_bot] at hv₁
   subst hv₁
@@ -113,13 +114,13 @@ theorem sp_commute_of_centralizes [Finite K] [CharP K 2] {a g g' : StatedSp r K}
     (hg' : g' ∈ Subgroup.centralizer ({a} : Set (StatedSp r K)))
     (hgD : g ∈ Subgroup.centralizer (spFixedFactor a : Set (StatedSp r K))) :
     g * g' = g' * g := by
-  have hÂp : spEnd a ^ p = 1 := by rw [← spEnd_pow', hap, spEnd_one]
+  have hÂp : spEnd a ^ p = 1 := by rw [← LieType.SeitzGeneration.spEnd_pow, hap, spEnd_one]
   have hga : spEnd g * spEnd a = spEnd a * spEnd g :=
     spEnd_comm_iff.mp (Subgroup.mem_centralizer_singleton_iff.mp hg)
   have hga' : spEnd g' * spEnd a = spEnd a * spEnd g' :=
     spEnd_comm_iff.mp (Subgroup.mem_centralizer_singleton_iff.mp hg')
   obtain ⟨l, hl⟩ := scalar_on_fix_of_centralizes hgD
-  apply spEnd_injective
+  apply LocalAnalysis.GLTheoremA.T171Sh.spEnd_injective
   refine LinearMap.ext fun v => ?_
   rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   obtain ⟨v₁, hv₁, w, hw, rfl⟩ := exists_fix_add_range hodd hÂp v
@@ -153,7 +154,7 @@ theorem spForm_comm' (u w : Fin r ⊕ Fin r → K) : spForm r K u w = spForm r K
 
 theorem spTransvection_sq (u : Fin r ⊕ Fin r → K) :
     spTransvection u (1 : K) ^ 2 = 1 := by
-  apply spEnd_injective
+  apply LocalAnalysis.GLTheoremA.T171Sh.spEnd_injective
   refine LinearMap.ext fun y => ?_
   rw [pow_two, spEnd_mul, mul_apply_eq_comp, spEnd_one, one_apply_eq_self,
     spEnd_spTransvection, spEnd_spTransvection]
@@ -215,10 +216,10 @@ theorem sp_pair [Finite K] {σ : K ≃+* K} {a : StatedSp r K} (hodd : Odd p) (h
 
 theorem sp_fix_nondegenerate [Finite K] {a : StatedSp r K} (hodd : Odd p) (hap : a ^ p = 1) :
     ((spForm r K).restrict (LinearMap.ker (spEnd a - 1))).Nondegenerate := by
-  have hÂp : spEnd a ^ p = 1 := by rw [← spEnd_pow', hap, spEnd_one]
+  have hÂp : spEnd a ^ p = 1 := by rw [← LieType.SeitzGeneration.spEnd_pow, hap, spEnd_one]
   have hBn : ∀ v, (∀ w, spForm r K v w = 0) → v = 0 := fun v hv =>
     (spForm_nondegenerate (r := r) (K := K)).1 v hv
-  have hsep := fix_sep hBn (spEnd_isom a) hodd hÂp
+  have hsep := fix_sep hBn (CTP.spEnd_isometry a) hodd hÂp
   refine ⟨fun x hx => ?_, fun y hy => ?_⟩
   · apply Subtype.ext
     exact hsep x.1 x.2 (fun v' hv' => hx ⟨v', hv'⟩)
@@ -283,7 +284,7 @@ theorem sp_model [Finite K] {f₀ : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have hmodel : LieModel (StatedSp s K ⧸ Subgroup.center (StatedSp s K)) .PSp s 2 (p * f₀) :=
       (lieModel_classical_iff (by decide)).mpr
         (CFSG.LieType.Universal.Symplectic.statedClassicalModel_center_quotient s K hadm hK)
-    exact ⟨.PSp, s, f₀, hf₀, lieModel_of_mulEquiv e3.symm hmodel⟩
+    exact ⟨.PSp, s, f₀, hf₀, Blueprint.LieModel.of_mulEquiv e3.symm hmodel⟩
 
 theorem sp_good_conclusion [Finite K] [CharP K 2] [NeZero r] {f₀ : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hf₀ : 1 ≤ f₀) (hK : Nat.card K = 2 ^ (p * f₀))

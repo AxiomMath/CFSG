@@ -1,17 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5Step6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 open scoped Pointwise
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Simple2S5
-
-private lemma conj_smul_eq_map {G : Type*} [Group G] (g : G) (H : Subgroup G) :
-    MulAut.conj g • H = H.map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]
-  congr 1
 
 private lemma map_centralizer_conj {G : Type*} [Group G] (g t : G) :
     (Subgroup.centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom

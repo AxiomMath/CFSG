@@ -9,14 +9,11 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.Fischer.Uniq.CompTau
-public import CFSG.Foundations
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -56,7 +53,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR4
@@ -95,7 +91,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Quasithin.Background.A1cTransfer
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.G11Stmts
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
@@ -116,16 +111,10 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -139,14 +128,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -155,6 +141,12 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -570,14 +562,14 @@ theorem centralizerPerfectCore_spATorus_le_omegaPlus (hset : SeitzSetting G L) {
     H'.map (StatedOmega (StatedQuadPlus (r + 1) K)).subtype with hP
   have hPperf : ⁅P, P⁆ = P := by
     rw [hP, ← Subgroup.map_commutator, hH', ← Subgroup.map_commutator,
-      CFSG.SeitzReduction.commutator_subgroupOf_eq_self hHE hHperf]
+      commutator_subgroupOf_self hHE hHperf]
   set W : Set (Fin (r + 1) ⊕ Fin (r + 1) → K) :=
     {w | ∃ s ∈ spATorusParam K r j, w = diagSpEntry (kOmegaSnoc K s)} with hW
   have hW1 : ∀ w ∈ W, w (kOmegaA r) = 1 ∧ w (kOmegaB r) = 1 := by
     rintro _ ⟨s, -, rfl⟩
     simp [kOmegaA, kOmegaB, diagSpEntry_inl, diagSpEntry_inr]
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  obtain ⟨κ, hκ⟩ := exists_units_ne_one hK4
+  obtain ⟨κ, hκ⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK4
   have hWsep : ∀ c, c ≠ kOmegaA r → c ≠ kOmegaB r → ∃ w ∈ W, w c ≠ 1 := by
     intro c hca hcb
     refine ⟨_, ⟨spASepParam j κ, spASepParam_mem κ, rfl⟩, ?_⟩
@@ -634,7 +626,7 @@ theorem centralizerPerfectCore_spATorus_le_omegaPlus (hset : SeitzSetting G L) {
 theorem spOmegaBTorusInput_omegaPlus : SpOmegaBTorusInput .omegaPlus := by
   intro G _ _ L hset n f K _ _ _ hn hKc hf e t ht hKt hroot _ j _ hjn
   obtain ⟨r, rfl⟩ : ∃ r, n = r + 1 := ⟨n - 1, by omega⟩
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   exact centralizerPerfectCore_spATorus_le_omegaPlus hset hKc hf (by omega) e htC ht
     (hroot (Fin.last r)) (by omega)
 

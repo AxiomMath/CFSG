@@ -58,7 +58,7 @@ theorem w135c2_psu_four_inner
   classical
   have htY : t ∈ Y := hctx.2.2.1 htL
   have hZ := w135c2_psu_four_center_eq_bot hctx hlie
-  have hL' : LieModel ↥L .PSU 4 2 f := CFSG.Blueprint.LieModel.of_quotient_center hZ hlie
+  have hL' : LieModel ↥L .PSU 4 2 f := GH74.E2.lieModel_of_center_bot hZ hlie
   have hU4 : IsU4Group f L := w135c2_psu_four_isU4Group hL'
   have hf : 1 ≤ f := hlie.admissible.2.1
   have hI := hctx.2.2.2.2.2

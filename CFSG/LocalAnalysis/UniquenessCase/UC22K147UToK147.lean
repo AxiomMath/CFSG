@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K147UDefs
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rx
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -36,7 +37,7 @@ theorem not_isL2_of_case147SpU {G : Type} [Group G] {L : Subgroup G}
       have heq := lgConj_eq_of_isQuasisimple hL (uc22p22a_isQuasisimple_of_simple hnab)
       have hsp' : IsSp4 (↥(lgConj L) ⧸ center ↥(lgConj L)) n :=
         CFSG.Blueprint.LieModel.of_mulEquiv
-          ((QuotientGroup.quotientMulEquivOfEq (uc22p22a_center_eq_bot hnab)).trans
+          ((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_nonabelian hnab)).trans
             QuotientGroup.quotientBot).symm hsp
       rw [heq] at hsp'
       exact Or.inl ⟨n, hsp'⟩

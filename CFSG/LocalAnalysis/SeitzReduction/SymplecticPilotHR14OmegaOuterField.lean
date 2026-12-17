@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaOuterOrders
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterOmega
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,21 +54,6 @@ theorem commutator_eq_top_of_isSimpleGroup_of_not_prime {P : Type*} [Group P] [F
       rw [← Subgroup.card_top (G := P), ← h2, Nat.card_zpowers, hx]
       exact hpp
   · exact h
-
-theorem commutator_top_transfer {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : commutator A = ⊤) : commutator B = ⊤ := by
-  rw [_root_.commutator_def] at h ⊢
-  have h1 := congrArg (Subgroup.map e.toMonoidHom) h
-  rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective _ e.surjective] at h1
-  exact h1
-
-theorem not_prime_of_four_dvd {x : ℕ} (h : 4 ∣ x) : ¬ x.Prime := by
-  intro hx
-  have h2 : 2 ∣ x := (show 2 ∣ 4 by norm_num).trans h
-  rcases (Nat.dvd_prime hx).1 h2 with h2 | h2
-  · omega
-  · rw [← h2] at h
-    omega
 
 theorem four_dvd_card_of_lieModel {Y : Type} [Group Y] {τ : StatedLieTag} {N g : ℕ}
     (hτ : τ = .POmegaPlus ∨ τ = .POmegaMinus) (hN : 2 ≤ N) (hg : 1 ≤ g)
@@ -153,13 +142,13 @@ theorem exists_lieModel_le_fixedSubgroup_of_field (hf : 1 ≤ f) (hK : Nat.card 
   have e2 : (pairDescentDerived hS) ≃* Nκ :=
     (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hNκ.symm)
   have eP : P ≃* Y := (e1.trans e2.symm).trans eY
-  have hPlie : LieModel P τ N 2 (f / 2) := LieType.CurtisTits.lieModel_of_mulEquiv eP.symm hlie
+  have hPlie : LieModel P τ N 2 (f / 2) := LieModel.of_mulEquiv eP.symm hlie
   refine ⟨hfeven, τ, P, hτ, ?_, ?_, hPlie⟩
   · intro x hx
     rw [hP] at hx
     have h1 := (Subgroup.mem_inf.mp (hNC hx)).2
     rw [Subgroup.mem_centralizer_singleton_iff] at h1
-    have h2 := RankThree.CASymplecticSubfield.mul_conj_eq γ x
+    have h2 := aut_mul_conj γ x
     rw [← h1] at h2
     have h3 : MulAut.conj (γ x) = MulAut.conj x := (mul_right_cancel h2).symm
     exact hcj h3
@@ -220,9 +209,9 @@ theorem exists_conj_linear_or_lieModel (hf : 1 ≤ f) (hK : Nat.card K' = 2 ^ f)
       have h2 := congrArg β h1
       simp only [MulAut.mul_apply, MulAut.inv_apply, MulEquiv.apply_symm_apply] at h2
       exact h2
-    · exact commutator_top_transfer
+    · exact commutator_eq_top_of_mulEquiv
         (P.equivMapOfInjective β.toMonoidHom β.injective) hPc
-    · exact LieType.CurtisTits.lieModel_of_mulEquiv
+    · exact LieModel.of_mulEquiv
         (P.equivMapOfInjective β.toMonoidHom β.injective) hPlie
 
 end Field

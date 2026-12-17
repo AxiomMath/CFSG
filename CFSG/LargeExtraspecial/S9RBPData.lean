@@ -141,8 +141,8 @@ theorem tri_setup (hR : ∀ x ∈ S.Mbar, x * t * x⁻¹ ∈ S.Lbar g → x * t 
   have f₃ := h₃.finrank_commSpace H C ht ht1 hVQ
   rw [h4] at f₁ f₂ f₃
   have x₁ := h₁.fix_Vt H C ht ht1 hVQ htr hR
-  have l₂ := commSpace_le_Wt_of_fix (h₂.fix_Vt H C ht ht1 hVQ htr hR)
-  have l₃ := commSpace_le_Wt_of_fix (h₃.fix_Vt H C ht ht1 hVQ htr hR)
+  have l₂ := S8.commSpace_le_Wt_of_fix (h₂.fix_Vt H C ht ht1 hVQ htr hR)
+  have l₃ := S8.commSpace_le_Wt_of_fix (h₃.fix_Vt H C ht ht1 hVQ htr hR)
   have htW : ∀ w ∈ Wt S g t, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w := fun w hw => by
     rw [← hct.2, mem_fixSpace] at hw
     exact hw

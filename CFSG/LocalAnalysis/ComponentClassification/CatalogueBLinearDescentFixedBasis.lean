@@ -52,3 +52,15 @@ theorem exists_fixed_coordinate_basis (n : ℕ) {K : Type u} [Field K]
 end
 
 end CFSG.ComponentClassification.CatalogueBLinearDescent
+
+end
+
+namespace CFSG
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public lemma plh_e0_ne_zero : (Pi.single 0 (1 : K) : Fin 4 → K) ≠ 0 := by
+  intro h
+  exact (one_ne_zero : (1 : K) ≠ 0) (by simpa using congrFun h 0)
+
+end CFSG

@@ -13,6 +13,7 @@ import CFSG.Sporadic.ONOddCore.OuterOrder
 import CFSG.Sporadic.ON
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem noE81TwoLocal_quot {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) {H 
   intro T E hT hT2 hE hEcard hTE
   have h1 := CFSG.LocalAnalysis.GLTheoremA.le_evenRank_of_quotient (G := ↥H)
     (N := N) Nat.prime_three (by norm_num) hN hT hT2 hE hEcard hTE
-  have h2 := evenRank_subgroup_le H
+  have h2 := PartOne.Sec9A.evenRank_subgroup_le H
   have h3 := h.evenRank_eq
   omega
 
@@ -76,7 +77,7 @@ theorem false_of_commuting_twoLocal_quot (hQ : NoE81TwoLocal Q) {J T E₁ E₂ :
   have hN : E₁ ≤ Subgroup.normalizer (E₂ : Set Q) := fun x hx =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz =>
       (hcomm x hx z hz).symm)
-  have hcard' := Sec6.card_sup_mul_card_inf hN
+  have hcard' := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
   rw [hint, Subgroup.card_bot, mul_one, hcard] at hcard'
   have hE₂T : E₂ ≤ Subgroup.normalizer (T : Set Q) := fun x hx =>
     Subgroup.centralizer_le_normalizer _ ((Subgroup.centralizer_le hTJ) (hE₂C hx))
@@ -91,7 +92,7 @@ theorem map_conj_eq_of_twoLocal_quot (hQ : NoE81TwoLocal Q) {J T E₁ F : Subgro
     J.map (MulAut.conj x).toMonoidHom = J := by
   by_contra hne
   set D := J.map (MulAut.conj x).toMonoidHom with hD
-  have hDc : IsComponent D := Res2LBal.isComponent_conj hJ x
+  have hDc : IsComponent D := Sec4.dmr_conj_isComponent hJ x
   have hDC : D ≤ Subgroup.centralizer (J : Set Q) := fun y hy =>
     Res2LBal.mem_centralizer_of_mem_of_ne hJ hDc (fun h' => hne h'.symm) hy
   set E₂ := F.map (MulAut.conj x).toMonoidHom with hE₂
@@ -104,7 +105,7 @@ theorem map_conj_eq_of_twoLocal_quot (hQ : NoE81TwoLocal Q) {J T E₁ F : Subgro
     have hfC : f ∈ Subgroup.centralizer (J : Set Q) := by
       rw [Subgroup.mem_centralizer_iff]
       intro j hj
-      have hc := Subgroup.mem_centralizer_iff.mp (hDC (Res2LBal.conj_mem_map hj x))
+      have hc := Subgroup.mem_centralizer_iff.mp (hDC (conj_mem_conjMap hj x))
         ((MulAut.conj x).toMonoidHom f) (hE₁J hy₁)
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hc
       have : x * (f * j) * x⁻¹ = x * (j * f) * x⁻¹ := by
@@ -196,7 +197,7 @@ theorem not_twentyfive_dvd_card_mulAut_of_tripleCover_ON
   obtain ⟨hZ, ⟨e⟩⟩ := hX
   have hXcard : Nat.card X = 460815505920 * 3 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X), hZ,
-      Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON]
+      Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
   have hinn : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner X) ∣ Nat.card X :=
     Subgroup.card_range_dvd _
   have hmul := (CFSG.ComponentClassification.OuterAutomorphisms.inner X).card_mul_index

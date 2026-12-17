@@ -58,17 +58,6 @@ theorem exists_datum_sylow [Finite G] [Fact p.Prime] (h : FusionGenerationOf G p
   rw [← hg, Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
   exact le_rfl
 
-theorem fusionGenerationOf_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {p : ℕ}
-    (h : FusionGenerationOf X p) : FusionGenerationOf Y p := by
-  obtain ⟨E, Γ, hEp, hE1, hΓ, hfus⟩ := h
-  refine ⟨E.map e.toMonoidHom, e.toMonoidHom '' Γ, hEp.map _, ?_, ?_, ?_⟩
-  · rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ e.injective]
-  · rw [← MonoidHom.map_closure, hΓ, Subgroup.map_top_of_surjective _ e.surjective]
-  · rintro _ ⟨g, hg, rfl⟩
-    obtain ⟨a, ha, ha1, hga⟩ := hfus g hg
-    refine ⟨e a, ⟨a, ha, rfl⟩, ?_, ⟨g * a * g⁻¹, hga, by simp⟩⟩
-    rwa [Ne, map_eq_one_iff _ e.injective]
-
 end Datum
 
 section CentralQuotient

@@ -29,8 +29,8 @@ theorem fiveConcl_of_core (hc : Ctx M Q Z B) {Y : Subgroup G}
     · exact ⟨1, M.one_mem, 1, B.one_mem, by simpa using huZ⟩
     · obtain ⟨h, hhM, -, -, huh⟩ := hcover u hu huZ
       have hc' : Ctx M Q Z (conjSubgroup h B) := hc.conj_of_mem hhM
-      obtain ⟨b', hb', z, hz, huz⟩ := sec8PointTI_mul_of_mem_sup
-        (B := conjSubgroup h B) (Z := Z) (fun b hb z hz => sec8PointTI_central hc' hb hz) huh
+      obtain ⟨b', hb', z, hz, huz⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
+        (B := conjSubgroup h B) (C := Z) (fun b hb z hz => sec8PointTI_central hc' hb hz) huh
       refine ⟨h, hhM, h⁻¹ * b' * h, ?_, ?_⟩
       · exact mem_conjSubgroup.mp hb'
       · have hbz : b' * z * b'⁻¹ = z := by
@@ -59,11 +59,11 @@ theorem fiveConcl_of_core (hc : Ctx M Q Z B) {Y : Subgroup G}
 theorem card_conj_sup_Z (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) :
     Nat.card ↥(conjSubgroup m B ⊔ Z) = Nat.card Z ^ 2 := by
   obtain ⟨g, hg⟩ := hc.conj
-  have hmZ : conjSubgroup m Z = Z := conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hm)
+  have hmZ : conjSubgroup m Z = Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hm)
   calc Nat.card ↥(conjSubgroup m B ⊔ Z)
-      = Nat.card ↥(conjSubgroup m (B ⊔ Z)) := by rw [conjSubgroup_sup', hmZ]
+      = Nat.card ↥(conjSubgroup m (B ⊔ Z)) := by rw [Tim77.conjSubgroup_sup_t77, hmZ]
     _ = Nat.card Z ^ 2 := by
-      rw [card_conjSubgroup, hc.card_sup_Z, hg, card_conjSubgroup, pow_two]
+      rw [natCard_conjSubgroup, hc.card_sup_Z, hg, natCard_conjSubgroup, pow_two]
 
 end HS9
 

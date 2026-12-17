@@ -56,14 +56,14 @@ theorem abstract_dichotomy {K J : Subgroup F} {z t : F} (hJ : Mem3 J t) (htex : 
     fun k hk => ⟨Subgroup.mem_centralizer_singleton_iff.mpr (hzK k hk),
       Subgroup.mem_centralizer_singleton_iff.mpr (htK k hk)⟩
   have hAD : A ≤ Subgroup.centralizer ({z} : Set F) ⊓ Subgroup.centralizer ({t} : Set F) :=
-    fun a ha => ⟨ha.2, twinProd_le_centralizer' hJ htK ha.1⟩
+    fun a ha => ⟨ha.2, Q3T6B.twinProd_le_centralizer hJ htK ha.1⟩
   have hM : ∀ m ∈ K ⊔ A, ∃ k ∈ K, ∃ a ∈ A, m = k * a := by
     intro m hm
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right K A hKA] at hm
     obtain ⟨k, hk, a, ha, rfl⟩ := hm
     exact ⟨k, hk, a, ha, rfl⟩
   have hKM : IsSubnormal K (K ⊔ A) :=
-    isSubnormal_of_le_of_le hKsub (sup_le hKD hAD) le_sup_left
+    Q3T6X.isSubnormal_of_le_of_le' hKsub (sup_le hKD hAD) le_sup_left
   have hAN : A ≤ Subgroup.normalizer (K : Set F) :=
     subnormal_odd_normalizer hKgen hA2 hKM le_sup_right hM
   by_cases hKA1 : ∀ d ∈ K, d ∈ A → d = 1

@@ -14,40 +14,6 @@ open CFSG.Quasithin.H13.L827X.LBCoreB
 
 section Helpers
 
-private theorem dihedral_general_caseB {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-    [FiniteDimensional (ZMod 2) W] {n : ℕ} (hn : Odd n) (y t : Module.End (ZMod 2) W)
-    (hy : y ^ n = 1) (ht : t * t = 1) (hty : t * y * t = y ^ (n - 1)) :
-    Module.finrank (ZMod 2) (LinearMap.range (y - 1)) ≤
-      2 * Module.finrank (ZMod 2) (LinearMap.range (t - 1)) := by
-  obtain ⟨d, ⟨e⟩⟩ : ∃ d : ℕ, Nonempty (W ≃ₗ[ZMod 2] (Fin d → ZMod 2)) :=
-    ⟨_, ⟨(Module.finBasis (ZMod 2) W).equivFun⟩⟩
-  obtain ⟨Φ, hΦ⟩ : ∃ Φ : Module.End (ZMod 2) W ≃+* Module.End (ZMod 2) (Fin d → ZMod 2),
-      ∀ g, Φ g = e.conj g := ⟨e.conjRingEquiv, fun g => rfl⟩
-  have hrange : ∀ g : Module.End (ZMod 2) W,
-      Module.finrank (ZMod 2) (LinearMap.range (Φ g)) =
-        Module.finrank (ZMod 2) (LinearMap.range g) := by
-    intro g
-    have hmap : LinearMap.range (Φ g) =
-        Submodule.map (e : W →ₗ[ZMod 2] (Fin d → ZMod 2)) (LinearMap.range g) := by
-      ext x
-      constructor
-      · rintro ⟨v, rfl⟩
-        refine ⟨g (e.symm v), ⟨e.symm v, rfl⟩, ?_⟩
-        simp [hΦ]
-      · rintro ⟨u, ⟨w, rfl⟩, rfl⟩
-        refine ⟨e w, ?_⟩
-        simp [hΦ]
-    rw [hmap, LinearEquiv.finrank_map_eq]
-  have hy' : (Φ y) ^ n = 1 := by rw [← map_pow, hy, map_one]
-  have ht' : Φ t * Φ t = 1 := by rw [← map_mul, ht, map_one]
-  have hty' : Φ t * Φ y * Φ t = (Φ y) ^ (n - 1) := by
-    rw [← map_mul, ← map_mul, hty, map_pow]
-  have hdih := CFSG.Quasithin.H13.L827X.dihedral_rank_count hn (Φ y) (Φ t) hy' ht' hty'
-  have e1 : Φ y - 1 = Φ (y - 1) := by rw [map_sub, map_one]
-  have e2 : Φ t - 1 = Φ (t - 1) := by rw [map_sub, map_one]
-  rw [e1, e2, hrange, hrange] at hdih
-  exact hdih
-
 private theorem exists_isPrimitiveRoot_galoisField_caseB (p : ℕ) [hp : Fact p.Prime]
     (hp5 : 5 ≤ p) : ∃ ζ : GaloisField 2 (p - 1), IsPrimitiveRoot ζ p := by
   have hp2 : (2 : ZMod p) ≠ 0 := by
@@ -237,7 +203,7 @@ theorem caseB_eight_le {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p)
     rw [← Nat.cast_smul_eq_nsmul (ZMod p) (p - 1) y, hp1, neg_one_smul]
   have hVy : V * ρ y * V = ρ y ^ (p - 1) := by
     rw [hVg y, mul_assoc, hVV, mul_one, hgy, ← hneg, hpow]
-  have hdih := dihedral_general_caseB hodd (ρ y) V hyp hVV hVy
+  have hdih := LBCaseA.dihedral_general hodd (ρ y) V hyp hVV hVy
   omega
 
 end CFSG.Quasithin.H13.L827X.LBCaseB

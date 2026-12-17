@@ -24,7 +24,7 @@ theorem closure_odd_eq_map_oddOrderSubgroup [Finite H] {Y : Type*} [Group Y] {φ
   · refine (Subgroup.closure_le _).mpr fun y hy => ?_
     obtain ⟨x, rfl⟩ := hφ y
     obtain ⟨k, hk⟩ := exists_pow_mem_oddOrderSubgroup (H := (⊤ : Subgroup H)) (Subgroup.mem_top x)
-    exact mem_of_odd_orderOf_of_pow_mem hy (k := k)
+    exact mem_of_pow_two_mem hy (n := k)
       (by rw [← map_pow]; exact Subgroup.mem_map_of_mem φ hk)
   · rw [Subgroup.map_le_iff_le_comap]
     refine (Subgroup.closure_le _).mpr fun x hx => ?_

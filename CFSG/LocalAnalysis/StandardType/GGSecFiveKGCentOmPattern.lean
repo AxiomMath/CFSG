@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveKGCentOmFixed
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergTrialitySpin
+import CFSG.Init.Core
 
 public section
 
@@ -24,10 +25,6 @@ private theorem sum_sq_lv : ∀ a b : Fin 4, ∀ s t : Bool, a ≠ b → ∑ m, 
 private theorem ne_of_lv_apply_eq_zero : ∀ a b i : Fin 4, ∀ s t : Bool, a ≠ b →
     lv a b s t i = 0 → a ≠ i ∧ b ≠ i := by
   decide +kernel
-
-private theorem exists_fourth_of_three : ∀ x y z : Fin 4, x ≠ y → y ≠ z → x ≠ z →
-    ∃ i, i ≠ x ∧ i ≠ y ∧ i ≠ z ∧ ∀ m, m = x ∨ m = y ∨ m = z ∨ m = i := by
-  decide
 
 private theorem tri_dot_check : ∀ e₀ e₁ e₂ e₃ : Bool, ∃ j : Fin 3, ∃ i₀ : Fin 4, ∀ a b : Fin 4,
     ∀ s t : Bool, a ≠ b → a ≠ i₀ → b ≠ i₀ →

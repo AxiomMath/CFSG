@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148BJ2V
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatJ3Dc
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.Co1Block.TwoBTri
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 set_option maxRecDepth 100000
 

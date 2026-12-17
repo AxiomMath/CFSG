@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64D
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64E
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64B
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,17 +21,6 @@ theorem eq_one_of_mem_inf_CxK {x : G} {K W : Subgroup G} (hcen : CenterlessBar K
   have hsec : g ∈ centralizerSection K (pPrimeCoreOf 2 K) := hgC.2
   exact card_inf_pPrimeCoreOf_eq hW hgW
     (mem_pPrimeCoreOf_of_commutators hcen hgK (fun k hk => hsec.2.2 k hk))
-
-omit [Finite G] in
-theorem x_mem_CxK {x : G} {K : Subgroup G} (hK : K ≤ centralizer ({x} : Set G)) : x ∈ CxK x K := by
-  refine ⟨mem_centralizer_singleton_iff.2 rfl,
-    C3.Layer1.Back.mem_centralizerSection_of_centralizes ?_ ?_⟩
-  · intro k hk
-    exact (mem_centralizer_singleton_iff.1 (hK hk)).symm
-  · unfold pPrimeCoreOf
-    intro z hz
-    obtain ⟨z', -, rfl⟩ := hz
-    exact z'.2
 
 theorem mem_of_isSylowOf_of_central {D V : Subgroup G} (hV : IsSylowOf 2 V D) {z : G}
     (hz2 : orderOf z = 2) (hzD : z ∈ D) (hzc : ∀ d ∈ D, z * d = d * z) : z ∈ V := by
@@ -90,7 +81,7 @@ theorem prop64_false_of_lemma66
     rcases hg with rfl | rfl
     · exact (mem_centralizer_singleton_iff.1 (hBx hβ)).symm
     · exact hBc _ h.mem β hβ
-  obtain ⟨V, hV, hBV⟩ := Th2.L627.exists_isSylowOf_ge (CFSG.IsElementaryAbelian.isPGroup 2 ↥B) hBD
+  obtain ⟨V, hV, hBV⟩ := C3.Layer1.Bk.exists_isSylowOf_ge_two (CFSG.IsElementaryAbelian.isPGroup 2 ↥B) hBD
   have hVD : V ≤ D := hV.le
   have hV2 : IsPGroup 2 ↥V := hV.isPGroup
   have hVb : V ≤ centralizer ({b} : Set G) := hVD.trans hDb
@@ -118,7 +109,7 @@ theorem prop64_false_of_lemma66
   obtain ⟨hZ8, hVnab⟩ := h.V_structure hG4 hB hA hN2 hVb hV2 hBV hBne
   have hL66 := h66 V hV hBV
   have hxV : x ∈ V := mem_of_isSylowOf_of_central hV hxo hxD hxDc
-  have hxCx : x ∈ CxK x K := x_mem_CxK hKM
+  have hxCx : x ∈ CxK x K := Generic.BProg.mem_CxK_self hKM
   have hxK : x ∉ K := fun hxK => hx1 (eq_one_of_mem_inf_CxK hcen hV2 hxV hxK hxCx)
   have hP₀c : ∀ p ∈ V ⊓ K, ∀ v ∈ V, v * p = p * v := by
     intro p hp v hv
@@ -215,7 +206,7 @@ theorem prop64_false_of_lemma66
       have hpx : p * x = x * p := (hxDc p (hVD hp.1)).symm
       exact ((Commute.zpow_right (show Commute p x from hpx) n)).eq
     · refine eq_bot_iff.2 fun g hg => ?_
-      rcases mem_zpowers_two hxo hg.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hxo hg.2 with h0 | h0
       · rw [h0]; exact Subgroup.one_mem _
       · exact absurd (h0 ▸ hg.1.2) hxK
   have hsupcard : Nat.card ↥((V ⊓ K) ⊔ zpowers x) = Nat.card ↥(V ⊓ K) * 2 := by
@@ -229,8 +220,8 @@ theorem prop64_false_of_lemma66
   have hZCx : ∀ g ∈ Zc, g ∈ CxK x K → g = 1 ∨ g = x := by
     intro g hgZ hgC
     rw [← hZeq] at hgZ
-    obtain ⟨p, hp, q, hq, hpq⟩ := Th2.exists_mul_of_mem_sup_of_commute hPx.comm hgZ
-    rcases mem_zpowers_two hxo hq with h0 | h0
+    obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_of_mem_sup_of_comm hPx.comm hgZ
+    rcases eq_one_or_eq_of_mem_zpowers_two hxo hq with h0 | h0
     · left
       rw [h0, mul_one] at hpq
       rw [hpq]
@@ -354,17 +345,17 @@ theorem prop64_false_of_lemma66
       rw [mem_centralizer_singleton_iff]
       calc n * x = (n * x * n⁻¹) * n := by group
         _ = x * n := by rw [h4]
-  obtain ⟨S, hS, hVS⟩ := Th2.L627.exists_isSylowOf_ge hV2 (le_top : V ≤ ⊤)
+  obtain ⟨S, hS, hVS⟩ := C3.Layer1.Bk.exists_isSylowOf_ge_two hV2 (le_top : V ≤ ⊤)
   have hVeq : V = S := by
     by_contra hne'
-    obtain ⟨a', ha'S, ha'N, ha'V, -⟩ := Th2.L627.exists_normalizer_sq_mem hS.isPGroup hVS hne'
+    obtain ⟨a', ha'S, ha'N, ha'V, -⟩ := exists_normalizing_sq hS.isPGroup hVS hne'
     have ha'M : a' ∈ centralizer ({x} : Set G) := hnormM a' ha'N
     have hWS : V ⊔ zpowers a' ≤ S := sup_le hVS (zpowers_le.2 ha'S)
     have hWM : V ⊔ zpowers a' ≤ centralizer ({x} : Set G) :=
       sup_le hVx (zpowers_le.2 ha'M)
     have hW2 : IsPGroup 2 ↥(V ⊔ zpowers a') := hS.isPGroup.to_le hWS
     have hWeq : V ⊔ zpowers a' = V := hSylM.eq_of_le le_sup_left hWM hW2
-    exact ha'V (hWeq ▸ mem_sup_right (mem_zpowers a'))
+    exact ha'V (hWeq ▸ Subgroup.mem_sup_right (mem_zpowers a'))
   have hcardV : Nat.card ↥V = 2 ^ (Nat.card G).factorization 2 := by
     rw [hVeq, hS.card_eq, Subgroup.card_top]
   have hcent : IsCentralInvolution b := by

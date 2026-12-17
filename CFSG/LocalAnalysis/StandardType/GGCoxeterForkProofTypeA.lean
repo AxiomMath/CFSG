@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelProof
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -66,17 +67,17 @@ variable [DecidableEq Λ]
 
 theorem ggAttachCartan_forkShapeA_c (hm : 2 ≤ m)
     (hC : ∀ i j, C (e i) (e j) = CartanMatrix.A (m + 1) i j) :
-    ggAttachCartan C (e ⟨m - 1, by omega⟩) =
-      Matrix.reindex (ggLastEquiv e) (ggLastEquiv e) (CartanMatrix.D (m + 2)) := by
+    ggAttachCartan C (e ⟨m - 1, by omega⟩) = Matrix.reindex (ggLastEquiv e) (ggLastEquiv e)
+      ((CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev) := by
   refine ggMatrix_eq_reindex _ fun i j => ?_
   induction i using Fin.lastCases with
   | last =>
     induction j using Fin.lastCases with
-    | last => simp [CartanMatrix.D]
+    | last => simp
     | cast j =>
       have hj := j.isLt
       simp only [ggLastEquiv_last, ggLastEquiv_castSucc, ggAttachCartan_none_some,
-        EmbeddingLike.apply_eq_iff_eq, CartanMatrix.D, Matrix.of_apply, Fin.ext_iff,
+        EmbeddingLike.apply_eq_iff_eq, D_apply', Fin.ext_iff,
         Fin.val_last, Fin.val_castSucc, or_true, and_true]
       split_ifs <;> omega
   | cast i =>
@@ -84,13 +85,13 @@ theorem ggAttachCartan_forkShapeA_c (hm : 2 ≤ m)
     induction j using Fin.lastCases with
     | last =>
       simp only [ggLastEquiv_last, ggLastEquiv_castSucc, ggAttachCartan_some_none,
-        EmbeddingLike.apply_eq_iff_eq, CartanMatrix.D, Matrix.of_apply, Fin.ext_iff,
+        EmbeddingLike.apply_eq_iff_eq, D_apply', Fin.ext_iff,
         Fin.val_last, Fin.val_castSucc, or_true, and_true]
       split_ifs <;> omega
     | cast j =>
       have hj := j.isLt
       simp only [ggLastEquiv_castSucc, ggAttachCartan_some_some, hC, CartanMatrix.A,
-        CartanMatrix.D, Matrix.of_apply, Fin.ext_iff, Fin.val_castSucc]
+        Matrix.of_apply, D_apply', Fin.ext_iff, Fin.val_castSucc]
       split_ifs <;> omega
 
 theorem ggAttachCartan_forkShapeA_b (hC : ∀ i j, C (e i) (e j) = CartanMatrix.A (m + 1) i j) :

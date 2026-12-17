@@ -43,7 +43,7 @@ theorem normal_odd_index_subgroup_preserves_actual_local_layer {G : Type} [Group
     refine ⟨Sylow.ofCard _ ?_, Sylow.coe_ofCard _ _⟩
     rw [Subgroup.card_map_of_injective H.subtype_injective, Sylow.card_eq_multiplicity,
       ← H.card_mul_index, Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hnot2, add_zero]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hnot2, add_zero]
   have hG2 : ∀ U : Subgroup G, U.index ≠ 2 := by
     intro U hU
     have hUn : U.Normal := Subgroup.normal_of_index_eq_two hU

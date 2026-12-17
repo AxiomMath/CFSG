@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112Lie
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.GH74.Bender.Suzuki
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryCentralCover
+import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Quasithin.Background.A4Four_4
+import CFSG.Shared.Quasithin.EmptyFaithful.S1421QA15Defs
 
 public section
 
@@ -16,22 +19,12 @@ namespace S1421
 
 variable {G : Type} [Group G] [Finite G] {T M H K1 L M₁ : Subgroup G}
 
-omit [Finite G] in
-theorem sl2Equiv_of_isL2Quot {K : Subgroup G} {f : ℕ} (h : IsL2Quot f (OTwoQuot K)) :
-    Nonempty (ModO2 K ≃* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) := by
-  obtain ⟨e⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥K 2)).trans e).trans
-    ((CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 2
-      (GaloisField 2 f)).trans
-      (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSLTwoEquivSL (GaloisField 2 f)))⟩
-
 theorem Core3Ctx.concl_of_l2 (hP : Vol2.Ch11.SecA.FactL2Parabolic)
     (h36 : A36ForSQTK) (h312 : A312ForSQTK) (h37 : A37ForSQTK) (c : Core3Ctx T M H K1 L M₁)
     {n : ℕ} (hn : 2 ≤ n) (hK : IsL2Quot n (OTwoQuot K1)) :
     Vol2.Ch11.SecA.Concl1111 (↥L ⧸ CFSG.pCore 2 ↥L) n := by
   have l := c.embLoc h37
-  obtain ⟨eF⟩ := sl2Equiv_of_isL2Quot hK
+  obtain ⟨eF⟩ := QA24.sl2Equiv_of_isL2Quot hK
   obtain ⟨eB⟩ := l.bar_equiv
   obtain ⟨eH⟩ := l.hat_equiv
   have hFc : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n (by omega)
@@ -61,7 +54,7 @@ theorem Core3Ctx.false_of_unitary
       Nonempty (OTwoQuot K1 ≃* CFSG.Open.StatedProj (CFSG.Open.StatedSU 3 (2 ^ n) F))) :
     False := by
   have l := c.embLoc h37
-  have hadm := CFSG.ShultStronglyClosedTI.unitaryCover_psu_admissible n hn
+  have hadm := RankTwoShapes.statedLieAdmissible_PSU_three_two n hn
   have e2 : H13.O2Q K1 ≃* OTwoQuot K1 :=
     QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥K1 2)
   have hperf : Group.IsPerfect ↥K1 := Subgroup.isPerfect_iff.mpr

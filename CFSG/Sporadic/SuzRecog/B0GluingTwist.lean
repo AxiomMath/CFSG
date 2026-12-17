@@ -45,7 +45,7 @@ theorem thetaJ_symm_mem {i : ℕ} (hi : i < 36) {x : ↥J0} (hx : (x : Equiv.Per
 
 theorem factorization_card_J0 : (Nat.card ↥J0).factorization 2 = 6 := by
   rw [card_J0, show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

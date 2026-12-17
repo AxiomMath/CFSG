@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143FI
 public import CFSG.Quasithin.EmptyFaithful.S143EG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -147,7 +148,7 @@ theorem Counter.conj_mem_inf_qOf {y : ↥(mcOf T)}
   have hBfix : ∀ (b' : G) (hb'U : b' ∈ uOfL22 T M), b' ∈ B → tclsE hUN hb'U ∈ autFixedSub α := by
     intro b' hb'U hb'B
     have hcomm : g * r * g⁻¹ * b' = b' * (g * r * g⁻¹) :=
-      mul_comm_of_sq_eq_one (fun x hx => c.sq_Ac hrW hrV hr2 hx) (c.r1_mem_Ac hrW hrV hr2) hb'B.1
+      comm_of_sq (fun x hx => c.sq_Ac hrW hrV hr2 hx) (c.r1_mem_Ac hrW hrV hr2) hb'B.1
     have hconj : (g * r * g⁻¹) * b' * (g * r * g⁻¹)⁻¹ = b' := by
       calc (g * r * g⁻¹) * b' * (g * r * g⁻¹)⁻¹ = (b' * (g * r * g⁻¹)) * (g * r * g⁻¹)⁻¹ := by
             rw [hcomm]
@@ -195,7 +196,7 @@ theorem Counter.mem_Ac_of_centralizes {u a : G} (huU : u ∈ uOfL22 T M)
   have hu : ∀ b ∈ c.Ac hrW hrV hr2 ⊓ qOf T, u * b = b * u := by
     intro b hb
     have hab : a * b = b * a :=
-      mul_comm_of_sq_eq_one (fun x hx => c.sq_Ac hrW hrV hr2 hx) haA hb.1
+      comm_of_sq (fun x hx => c.sq_Ac hrW hrV hr2 hx) haA hb.1
     have h1 := hcent b hb
     have h2 : u * b * a = b * u * a := by
       calc u * b * a = u * (b * a) := by group
@@ -243,7 +244,7 @@ theorem Counter.conj_mem_Ac_of_odd {x : ↥(mcOf T)} (hx : Odd (orderOf x))
     have hb1 : (x : G)⁻¹ * b * (x : G) ∈ c.Ac hrW hrV hr2 ⊓ qOf T := by
       have := c.conj_mem_inf_qOf hrW hrV hr2 (y := x⁻¹) hxinvα hb
       simpa using this
-    have hab := mul_comm_of_sq_eq_one (fun z hz => c.sq_Ac hrW hrV hr2 hz) ha hb1.1
+    have hab := comm_of_sq (fun z hz => c.sq_Ac hrW hrV hr2 hz) ha hb1.1
     calc ((x : G) * a * (x : G)⁻¹ * a⁻¹ * a) * b = (x : G) * (a * ((x : G)⁻¹ * b * (x : G))) *
           (x : G)⁻¹ := by group
       _ = (x : G) * (((x : G)⁻¹ * b * (x : G)) * a) * (x : G)⁻¹ := by rw [hab]

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
 import CFSG.RankThree.PartTwo.KFacts.KS14Mult
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,56 +18,6 @@ namespace Proof1413Res2
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutatorElement_mul_central_left {Q : Type*} [Group Q] {z : Q}
-    (hz : z ∈ Subgroup.center Q) (a b : Q) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hz b
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-omit [Finite G] in
-theorem commutatorElement_mul_central_right {Q : Type*} [Group Q] {z : Q}
-    (hz : z ∈ Subgroup.center Q) (a b : Q) : ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hz a⁻¹
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-omit [Finite G] in
-theorem le_center_of_isQuasisimple' {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    {K : Subgroup Q} [hK : K.Normal] (hne : K ≠ ⊤) : K ≤ Subgroup.center Q := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have hmap : (K.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
-    hK.map _ (QuotientGroup.mk'_surjective _)
-  rcases hmap.eq_bot_or_eq_top with h | h
-  · intro x hx
-    have hx' := Subgroup.mem_map_of_mem (QuotientGroup.mk' (Subgroup.center Q)) hx
-    rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx'
-    exact hx'
-  · exfalso
-    apply hne
-    have hKZ : ∀ q : Q, ∃ k ∈ K, ∃ z ∈ Subgroup.center Q, q = k * z := by
-      intro q
-      have hq : QuotientGroup.mk' (Subgroup.center Q) q ∈
-          K.map (QuotientGroup.mk' (Subgroup.center Q)) := h ▸ Subgroup.mem_top _
-      obtain ⟨k, hk, hkq⟩ := hq
-      rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hkq
-      exact ⟨k, hk, k⁻¹ * q, hkq, by group⟩
-    have hcomm : commutator Q ≤ K := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro a _ b _
-      obtain ⟨k₁, hk₁, z₁, hz₁, rfl⟩ := hKZ a
-      obtain ⟨k₂, hk₂, z₂, hz₂, rfl⟩ := hKZ b
-      rw [commutatorElement_mul_central_left hz₁, commutatorElement_mul_central_right hz₂,
-        commutatorElement_def]
-      exact K.mul_mem (K.mul_mem (K.mul_mem hk₁ hk₂) (K.inv_mem hk₁)) (K.inv_mem hk₂)
-    rw [Group.isPerfect_def] at hperf
-    rw [eq_top_iff, ← hperf]
-    exact hcomm
 
 theorem theta_eq_bot_of_odd (h135 : Item135) {A L : Subgroup G} {c : G}
     (hD : Sec13Data G A c L) (hST : HypS A ∨ HypT A)
@@ -129,7 +80,7 @@ theorem mem_scriptQPi_of_concl142 (h142 : Concl142S14) {A : Subgroup G} {c : G}
     omega
   have hRN : R ≤ Subgroup.normalizer (Subgroup.zpowers c' : Set G) :=
     hRL.trans ((Sec6.le_centralizer_of_mem_thetaComponentsAt hL'.1).trans
-      (centralizer_singleton_le_normalizer_zpowers c'))
+      (ggCentralizer_le_normalizer_zpowers c'))
   have hRinv : R ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c' : Set G)) A
       (piCompl 3) := ⟨hRN, (isPiSubgroup_piCompl_iff Nat.prime_three R).mpr hR3, hAR⟩
   obtain ⟨Q, hRQ, hQ⟩ := Finite.exists_le_maximal

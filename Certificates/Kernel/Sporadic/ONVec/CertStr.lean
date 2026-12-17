@@ -13,10 +13,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.ON CFSG.Sporadic.ON.Native CFSG.ONSchreier.Nat
 open CertificateChecks.KernelSpor
 open CertificateChecks.KernelSpor.ON (TT UU)
 
-theorem band' {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
-
 theorem strong_a : peq nPts TTA[0]!
     (natTab (vorbit (digitsW CFSG.ONSchreier.Data.rootDigits)).alpha) = true := by
   have h : peq 245520 (Array.ofFn (n := 245520) fun i => TT 0 i.val) (tabArr ONV.A 245520) = true :=
@@ -35,7 +31,7 @@ theorem strong_words_ok : allBelowN 7 (fun j => decide (j < 2) ||
     (plettersOK j CFSG.ONSchreier.Data.strongWords[j]! &&
       peq 245520 TTA[j]! (pword 245520 TTA (pinvs 245520 TTA) CFSG.ONSchreier.Data.strongWords[j]!))) =
     true := by
-  refine allBelowN_of fun j hj => ?_
+  refine ON2127.allBelowN_of fun j hj => ?_
   by_cases h2 : j < 2
   · simp only [h2, decide_true, Bool.true_or]
   · have hw := strong_word hj (by omega)
@@ -54,7 +50,7 @@ theorem strong_TTA : strongOK nPts (natTab (vorbit (digitsW CFSG.ONSchreier.Data
   unfold strongOK
   have hb : (TTA.size == CFSG.ONSchreier.Data.strongWords.size) = true := by
     rw [hs, beq_self_eq_true]
-  refine band' (band' (band' (band' (band' (decide_eq_true h2) hb) ?_) ?_) ?_) ?_
+  refine Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (decide_eq_true h2) hb) ?_) ?_) ?_) ?_
   · exact strong_a
   · exact strong_b
   · exact hi

@@ -38,6 +38,7 @@ import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop1310a5b
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11Defs
 import CFSG.RankThree.PartOne.S11d.OrthModels
 import Certificates.Certificate41501
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -51,20 +52,6 @@ open Module QuadraticMap CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup PerfectInLayer mem_fixSubgroup)
 open CFSG.StandardType (GGLabelRigidInput GGLabelIso)
 open CFSG.RankThree.Classical2 (orthDerived)
-
-theorem i167COrth_conj_injective {S : Type} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro u v h
-  have hc : v⁻¹ * u ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 : u * x * u⁻¹ = v * x * v⁻¹ := by
-      simpa [MulAut.conj_apply] using congrArg (fun f : MulAut S => f x) h
-    calc x * (v⁻¹ * u) = v⁻¹ * (v * x * v⁻¹) * u := by group
-      _ = v⁻¹ * (u * x * u⁻¹) * u := by rw [h1]
-      _ = v⁻¹ * u * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
 
 theorem i167COrth_halfSplit {p : ℕ} {labK : GLALabel} (hFam : FamOrth labK)
     (h : ∃ labH : GLALabel, GGLabelIso labH labK ∧ GLAHalfSplit16 p labH True) :
@@ -151,13 +138,6 @@ theorem i167COrth_fix_map {S T : Type} [Group S] [Group T] (e : S ≃* T) (a₀ 
     calc a₀ * e.symm y * a₀⁻¹ = (e.symm y * a₀) * a₀⁻¹ := by rw [h1]
       _ = e.symm y := by group
 
-theorem i167COrth_type167J_congr {S T : Type} [Group S] [Group T] {p : ℕ} {J : Subgroup S} {J' : Subgroup T}
-    (f : PSimple p J ≃* PSimple p J') (h : Type167J p J) : Type167J p J' := by
-  rcases h with ⟨rfl, n, h1, h2, hc⟩ | ⟨rfl, n, h1, h2, hc⟩ | ⟨n, k, h1, h2, h3, h4, h5, hc⟩
-  · exact Or.inl ⟨rfl, n, h1, h2, (catalogIs_congr f).1 hc⟩
-  · exact Or.inr (Or.inl ⟨rfl, n, h1, h2, (catalogIs_congr f).1 hc⟩)
-  · exact Or.inr (Or.inr ⟨n, k, h1, h2, h3, h4, h5, (catalogIs_congr f).1 hc⟩)
-
 section Model
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
@@ -179,7 +159,7 @@ theorem i167COrth_inner_model (hD : COrthLabelDict) (hRig : GGLabelRigidInput) (
         catalogIs S (isOmPA (n + 1) 2)) ∨
       ∃ n k : ℕ, Odd n ∧ 1 ≤ k ∧ p ∣ 2 ^ k + 1 ∧ catalogIs (PSimple p J) (isOmPA n (2 ^ k)) ∧
         catalogIs S (isOmMA (n + 1) (2 ^ k)) := by
-  have hinj := i167COrth_conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hA := i167COrth_descent_elem e hZ hBb
   have hmax := i167COrth_descent_max e hBinn hScp
   have hgA := i167COrth_innerImage_mem e hα
@@ -199,7 +179,7 @@ theorem i167COrth_inner_model (hD : COrthLabelDict) (hRig : GGLabelRigidInput) (
     ⟨((QuotientGroup.congr (Subgroup.center ↥J) (Subgroup.center ↥(J.map e.toMonoidHom)) eJ
       (Subgroup.map_center_eq eJ)).symm.trans eJ0).trans hpf⟩
   have key := i167COrth_fixed hD hRig hb hQ hp hp2 hpq hdim hN hA hmax hgA hg hJm hJmp
-    (i167COrth_descent_cent e hZ hCent) (i167COrth_type167J_congr hpf hJt)
+    (i167COrth_descent_cent e hZ hCent) (type167J_of_equiv hpf hJt)
   rcases key with ⟨hp3, n, hn, hc, h2⟩ | ⟨n, k, hn, hk, hpk, hc, h2⟩
   · subst hp3
     exact Or.inl ⟨rfl, n, hn, (catalogIs_congr hpf).2 hc, (catalogIs_congr e).2 h2⟩
@@ -221,7 +201,7 @@ theorem i167COrth_inner (hD : COrthLabelDict) (hRig : GGLabelRigidInput) (hb : C
       ∃ n k : ℕ, Odd n ∧ 1 ≤ k ∧ p ∣ 2 ^ k + 1 ∧ catalogIs (PSimple p J) (isOmPA n (2 ^ k)) ∧
         catalogIs S (isOmMA (n + 1) (2 ^ k)) := by
   obtain ⟨hmod, a₀, rfl⟩ := Y10GInnOrthMark.innDiagKind_orth_data hZ hFam hInn
-  have hinj := i167COrth_conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hαp1 : (MulAut.conj a₀ : MulAut S) ^ p = 1 := by
     rw [← hαp]
     exact pow_orderOf_eq_one _

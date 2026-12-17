@@ -19,16 +19,12 @@ namespace CFSG.GH74.Generic
 open CFSG CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native CFSG.GH74.Generic.Fusion
   Subgroup
 
-theorem lyFus_check :
-    fusCheck (opsP 5 111) lyFus = true :=
-  Certificates.certificate5104
-
 theorem exists_e_Ly : ∃ e : Fin 4 → NativeSporadic.Ly,
     (∀ i, e i * e i = 1) ∧ (∀ i j, e i * e j = e j * e i) ∧
     (∀ a : Fin 4 → Fin 2, a ≠ 0 → (List.ofFn fun i => e i ^ (a i : ℕ)).prod ≠ 1) ∧
     ∀ a : Fin 4 → Fin 2, a ≠ 0 →
       ∃ g : NativeSporadic.Ly, g * e 0 * g⁻¹ = (List.ofFn fun i => e i ^ (a i : ℕ)).prod :=
-  exists_of_fusCheck (specP 5 111) lyFus lyFus_check
+  exists_of_fusCheck (specP 5 111) lyFus Certificates.certificate5104
 
 theorem coverGen4_Ly
     (S : Type) [Group S] (h : NativeSporadic.IsSporadic S .Ly) :

@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionRank
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
 public import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -94,7 +97,7 @@ theorem setup_of_inspections (hS : SchreierFor InCatalog) (h65 : Sec65LnTwo)
   have hα : ∀ (a : A) (l : L), ((α a l : L) : G) = (a : G) * (l : G) * (a : G)⁻¹ := by
     intro a l
     change ((L.normalizerMonoidHom ⟨(a : G), hAL a.2⟩ l : L) : G) = _
-    exact coe_normalizerMonoidHom_apply ⟨(a : G), hAL a.2⟩ l
+    exact normalizerMonoidHom_val ⟨(a : G), hAL a.2⟩ l
   have hin : ∀ a : A, ∃ l : L, MulAut.conj l = α a := by
     intro a
     refine inner_of_pow_prime_eq_one (by omega) hp hp5 ?_
@@ -191,7 +194,7 @@ theorem setup_of_inspections (hS : SchreierFor InCatalog) (h65 : Sec65LnTwo)
         exact hlpow
     set X : Subgroup G := Subgroup.closure ((A : Set G) ∪ {(l : G)}) with hX
     have hXc : IsMulCommutative X := ⟨⟨fun x y => Subtype.ext
-      (CFSG.RankThree.CentralCover.commute_of_mem_closure hlcomm x.2 y.2).eq⟩⟩
+      (commute_of_mem_closure_pairwise hlcomm x.2 y.2).eq⟩⟩
     have hXpow : ∀ x ∈ X, x ^ p = 1 := fun x hx =>
       CFSG.RankThree.CentralCover.pow_eq_one_of_mem_closure hlcomm hgen hx
     have hXp : IsPGroup p X := fun x => ⟨1, by rw [pow_one]; exact Subtype.ext (hXpow x x.2)⟩

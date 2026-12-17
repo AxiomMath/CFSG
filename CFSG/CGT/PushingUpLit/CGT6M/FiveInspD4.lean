@@ -12,6 +12,7 @@ public import CFSG.Sporadic.ThSchreier.AutCore
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -142,23 +143,6 @@ section Weyl
 
 variable {K : Type} [Field K]
 
-theorem weylElt_conj_rootDiagUnit
-    {τ : Tag} (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    weylElt τ K i 1 * rootDiagUnit τ a * (weylElt τ K i 1)⁻¹ =
-      rootDiagUnit τ fun j => a j * a i ^ (-τ.cartan i j) := by
-  have h := rootDiagUnit_conj_weylElt_one (K := K) a i
-  have h2 : weylElt τ K i 1 * rootDiagUnit τ a * (weylElt τ K i 1)⁻¹ =
-      (torusElt τ K i (a i))⁻¹ * rootDiagUnit τ a := by
-    rw [eq_inv_mul_iff_mul_eq]
-    calc torusElt τ K i (a i) * (weylElt τ K i 1 * rootDiagUnit τ a * (weylElt τ K i 1)⁻¹) =
-        (rootDiagUnit τ a * weylElt τ K i 1 * (rootDiagUnit τ a)⁻¹) * rootDiagUnit τ a *
-          (weylElt τ K i 1)⁻¹ := by rw [h]; group
-      _ = rootDiagUnit τ a := by group
-  rw [h2, torusElt_eq_rootDiagUnit, rootDiagUnit_inv, ← rootDiagUnit_mul]
-  congr 1
-  funext j
-  simp [mul_comm, zpow_neg]
-
 end Weyl
 
 section Main
@@ -242,7 +226,7 @@ theorem trialityD4_five_invData
   have hhx : h * ι₀ t * h⁻¹ = rootDiagUnit TwistTag.D4.tag b := by
     calc h * ι₀ t * h⁻¹ = n₂ * (g₁ * ι₀ t * g₁⁻¹) * n₂⁻¹ := by rw [hh]; group
       _ = n₂ * rootDiagUnit TwistTag.D4.tag a * n₂⁻¹ := by rw [hg₁x]
-      _ = rootDiagUnit TwistTag.D4.tag b := weylElt_conj_rootDiagUnit (K := L) a d4Center
+      _ = rootDiagUnit TwistTag.D4.tag b := LieType.Chevalley.weylElt_conj_rootDiagUnit (K := L) a d4Center
   have hcart : ∀ j : Fin TwistTag.D4.tag.rank, j ∈ TwistTag.D4.orbit d4Outer →
       TwistTag.D4.tag.cartan d4Center j = -1 := by decide
   have hbit : ∀ j : Fin TwistTag.D4.tag.rank, j ∈ TwistTag.D4.orbit d4Outer →
@@ -307,7 +291,7 @@ theorem coverInv_trialityD4
     exact invData_of_equiv e (trialityD4_five_invData hf K' hK'c σ' hσ' (e w) hew1 hew2)
   · have hmod : ChevalleyExceptionalModel (L ⧸ Subgroup.center L) .trialityD4 5 f :=
       ⟨hadm, K, hKf, hKfin, hKc, σ, hσ, ⟨e'.trans e0⟩⟩
-    exact hECS L (isQuasisimple_of_open hq)
+    exact hECS L (Quasithin.E2.isQuasisimple_of_open hq)
       (Or.inl ⟨.trialityD4, 5, f, by simp [chevalleyExceptionalTags], hmod⟩) 5 Nat.prime_five
       (by norm_num)
 

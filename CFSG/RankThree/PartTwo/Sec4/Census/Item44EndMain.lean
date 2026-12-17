@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndLift
 import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -19,7 +21,7 @@ open CFSG Subgroup
 theorem oddCore_le_of_isSimpleGroup {G : Type*} [Group G] [Finite G] [Group.IsPerfect G]
     {K : Subgroup G} [K.Normal] [IsSimpleGroup (G ⧸ K)] : oddCore G ≤ K :=
   le_of_isSolvable_of_normal inferInstance
-    (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CFSG.ABGDGroups.odd_card_oddCore G))
+    (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G))
 
 theorem partTwoRankThreeEndgame : PartTwoRankThreeEndgame := by
   intro G _ _ K _ hyp hnq
@@ -34,7 +36,7 @@ theorem partTwoRankThreeEndgame : PartTwoRankThreeEndgame := by
     (QuotientGroup.quotientQuotientEquivQuotient (oddCore G) K hOK).isSimpleGroup
   have hKXs : Group.IsSolvable KX :=
     Group.isSolvable_of_surjective ((QuotientGroup.mk' (oddCore G)).subgroupMap_surjective K)
-  have hOX : oddCore (G ⧸ oddCore G) = ⊥ := CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot G
+  have hOX : oddCore (G ⧸ oddCore G) = ⊥ := ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot G
   have hz₀ : (a₀ : G ⧸ oddCore G) ∈ center (G ⧸ oddCore G) := by
     rw [mem_center_iff]
     intro x
@@ -58,13 +60,13 @@ theorem partTwoRankThreeEndgame : PartTwoRankThreeEndgame := by
     have h2 : (2 : ZMod p) = 0 := by
       calc (2 : ZMod p) = 1 - (-1) := by ring
         _ = 0 := by rw [h00, sub_self]
-    exact CFSG.RankThree.PartTwo.two_ne_zero_zmod hp hp2 h2
+    exact two_ne_zero_zmod hp hp2 h2
   have hz₀1 : (a₀ : G ⧸ oddCore G) ≠ 1 := by
     intro h
     have ha₀O : a₀ ∈ oddCore G := (QuotientGroup.eq_one_iff a₀).mp h
     have ha₀1 : a₀ ≠ 1 := fun h' => hneg (by rw [← ha₀, h', map_one])
     have hord : orderOf a₀ = 2 := orderOf_eq_prime (by rw [sq, ha₀2]) ha₀1
-    have := odd_orderOf_of_mem_oddCore' ha₀O
+    have := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore ha₀O
     rw [hord] at this
     exact (Nat.not_odd_iff_even.mpr even_two) this
   have hz₀2 : (a₀ : G ⧸ oddCore G) * a₀ = 1 := by

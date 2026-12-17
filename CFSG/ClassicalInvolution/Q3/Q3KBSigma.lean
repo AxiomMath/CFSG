@@ -17,14 +17,6 @@ section Lift
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem isPGroup_zpowers_of_sq {x : X} (hx : x * x = 1) : IsPGroup 2 (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  have h2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  show (g : X) ^ 2 = 1
-  rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h2, one_zpow]
-
 theorem exists_odd_normalized_lift {N : Subgroup X} [N.Normal] (hN : Odd (Nat.card N)) {f : X}
     (hf : IsPGroup 2 (Subgroup.zpowers f)) {d : X ⧸ N}
     (hd : d ∈ oddCoreIn (Subgroup.centralizer ({QuotientGroup.mk' N f} : Set (X ⧸ N)))) :

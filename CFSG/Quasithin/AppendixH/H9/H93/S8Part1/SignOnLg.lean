@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H9.GLBasics
 public import CFSG.Quasithin.AppendixH.H9.ModelBasic
 public import CFSG.Quasithin.AppendixH.H9.H93.H93Defs
+import CFSG.Shared.Adapters.SpecialLinearPerfect
 
 public section
 
@@ -17,7 +18,7 @@ theorem sign_psiExt_pairActN (ψ : ↥(Mg 4) ≃* Equiv.Perm (Fin 8)) (A : GL (F
     Equiv.Perm.sign (psiExt ψ (pairActN 4 A)) = 1 := by
   let χ : GL (Fin 4) (ZMod 2) →* ℤˣ :=
     Equiv.Perm.sign.comp (ψ.toMonoidHom.comp pairActToMg)
-  have hperf : Group.IsPerfect (GL (Fin 4) (ZMod 2)) := isPerfect_GL_two (by norm_num)
+  have hperf : Group.IsPerfect (GL (Fin 4) (ZMod 2)) := G11.g119_isPerfect_generalLinearGroup_zmod2 (by norm_num)
   have hA : A ∈ commutator (GL (Fin 4) (ZMod 2)) := by
     rw [Group.isPerfect_def.mp hperf]
     trivial

@@ -6,6 +6,10 @@ import CFSG.GH74.Generic.BProg.B2.GenLocL2SL
 import CFSG.GH74.Generic.BProg.B2.GenLocG2SL2
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -20,51 +24,38 @@ section Klein
 
 variable {X : Type} [Group X] {a b : X}
 
-theorem klein_aab (ha : a * a = 1) : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-
-theorem klein_bab (hb : b * b = 1) (hc : a * b = b * a) : b * (a * b) = a := by
-  rw [← mul_assoc, ← hc, mul_assoc, hb, mul_one]
-
-theorem klein_aba (ha : a * a = 1) (hc : a * b = b * a) : a * b * a = b := by
-  rw [mul_assoc, ← hc, ← mul_assoc, ha, one_mul]
-
-theorem klein_abb (hb : b * b = 1) : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-
-theorem klein_abab (ha : a * a = 1) (hb : b * b = 1) (hc : a * b = b * a) : a * b * (a * b) = 1 := by
-  rw [← mul_assoc, klein_aba ha hc, hb]
-
 @[expose] def kleinSub (ha : a * a = 1) (hb : b * b = 1) (hc : a * b = b * a) : Subgroup X where
   carrier := {x | x = 1 ∨ x = a ∨ x = b ∨ x = a * b}
   one_mem' := Or.inl rfl
   mul_mem' := by
     rintro x y (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) <;>
-      simp [ha, hb, hc.symm, klein_aab ha, klein_bab hb hc, klein_aba ha hc, klein_abb hb,
-        klein_abab ha hb hc]
+      simp [ha, hb, hc.symm, klein_aab ha, klein_bab hb hc, klein_aba ha hc, mul_z_z hb,
+        mul_self_of_commute ha hb hc]
   inv_mem' := by
     rintro x (rfl | rfl | rfl | rfl)
     · simp
     · right; left; exact inv_eq_of_mul_eq_one_right ha
     · right; right; left; exact inv_eq_of_mul_eq_one_right hb
     · right; right; right
-      exact inv_eq_of_mul_eq_one_right (klein_abab ha hb hc)
+      exact inv_eq_of_mul_eq_one_right (mul_self_of_commute ha hb hc)
 
 theorem mem_kleinSub (ha : a * a = 1) (hb : b * b = 1) (hc : a * b = b * a) {x : X} :
     x ∈ kleinSub ha hb hc ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := Iff.rfl
 
 theorem isEA_kleinSub (ha : a * a = 1) (hb : b * b = 1) (hc : a * b = b * a) :
     CFSG.IsElementaryAbelian 2 ↥(kleinSub ha hb hc) := by
-  refine CFSG.GH74.Generic.BProg.B2.WeakSigGen.isElementaryAbelian_of_forall (U := kleinSub ha hb hc)
+  refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (T := kleinSub ha hb hc)
     ?_ ?_
   · intro x hx y hy
     rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-      simp [ha, hb, hc.symm, klein_aab ha, klein_bab hb hc, klein_aba ha hc, klein_abb hb,
-        klein_abab ha hb hc]
+      simp [ha, hb, hc.symm, klein_aab ha, klein_bab hb hc, klein_aba ha hc, mul_z_z hb,
+        mul_self_of_commute ha hb hc]
   · intro x hx
     rcases hx with rfl | rfl | rfl | rfl
     · simp
     · exact ha
     · exact hb
-    · exact klein_abab ha hb hc
+    · exact mul_self_of_commute ha hb hc
 
 theorem card_kleinSub_le (ha : a * a = 1) (hb : b * b = 1) (hc : a * b = b * a) :
     Nat.card ↥(kleinSub ha hb hc) ≤ 4 := by
@@ -175,13 +166,13 @@ open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
 variable {X : Type} [Group X] {F₁ F₂ : Type} [Field F₁] [Field F₂] (S : Shape X F₁ F₂)
 
 theorem z_comm_I₁ {i : X} (hi : i ∈ S.I₁) : S.z * i = i * S.z := by
-  have h := Subgroup.mem_center_iff.1 (neg_one_mem_center (F := F₁)) (S.e₁ ⟨i, hi⟩)
+  have h := Subgroup.mem_center_iff.1 (neg_one_mem_center (k := F₁)) (S.e₁ ⟨i, hi⟩)
   have : S.e₁ (⟨S.z, S.z_mem₁⟩ * ⟨i, hi⟩) = S.e₁ (⟨i, hi⟩ * ⟨S.z, S.z_mem₁⟩) := by
     rw [map_mul, map_mul, S.e₁_z]; exact h.symm
   exact congrArg Subtype.val (S.e₁.injective this)
 
 theorem z_comm_I₂ {i : X} (hi : i ∈ S.I₂) : S.z * i = i * S.z := by
-  have h := Subgroup.mem_center_iff.1 (neg_one_mem_center (F := F₂)) (S.e₂ ⟨i, hi⟩)
+  have h := Subgroup.mem_center_iff.1 (neg_one_mem_center (k := F₂)) (S.e₂ ⟨i, hi⟩)
   have : S.e₂ (⟨S.z, S.z_mem₂⟩ * ⟨i, hi⟩) = S.e₂ (⟨i, hi⟩ * ⟨S.z, S.z_mem₂⟩) := by
     rw [map_mul, map_mul, S.e₂_z]; exact h.symm
   exact congrArg Subtype.val (S.e₂.injective this)
@@ -220,45 +211,18 @@ open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
 
 variable {X : Type} [Group X] {F₁ F₂ : Type} [Field F₁] [Field F₂] (S : Shape X F₁ F₂)
 
-theorem mem_N_or_mul_t (x : X) : x ∈ S.I₁ ⊔ S.I₂ ∨ x * S.t ∈ S.I₁ ⊔ S.I₂ := by
-  have := S.normal₁
-  have := S.normal₂
-  have hx : x ∈ (S.I₁ ⊔ S.I₂) ⊔ Subgroup.zpowers S.t := by rw [S.gen]; exact Subgroup.mem_top x
-  obtain ⟨h, hh, k, hk, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hx
-  rcases mem_zpowers_of_sq S.t_sq hk with rfl | rfl
-  · left; simpa using hh
-  · right; rw [mul_assoc, S.t_sq, mul_one]; exact hh
-
 theorem mul_mem_N_of_not_mem {x y : X} (hx : x ∉ S.I₁ ⊔ S.I₂) (hy : y ∉ S.I₁ ⊔ S.I₂) :
     x * y ∈ S.I₁ ⊔ S.I₂ := by
   have := S.normal₁
   have := S.normal₂
-  have hxt : x * S.t ∈ S.I₁ ⊔ S.I₂ := (mem_N_or_mul_t S x).resolve_left hx
-  have hyt : y * S.t ∈ S.I₁ ⊔ S.I₂ := (mem_N_or_mul_t S y).resolve_left hy
+  have hxt : x * S.t ∈ S.I₁ ⊔ S.I₂ := (GenLocG2OuterShape.mem_E_or S x).resolve_left hx
+  have hyt : y * S.t ∈ S.I₁ ⊔ S.I₂ := (GenLocG2OuterShape.mem_E_or S y).resolve_left hy
   have h1 : S.t * (y * S.t) * S.t⁻¹ ∈ S.I₁ ⊔ S.I₂ := (inferInstance : (S.I₁ ⊔ S.I₂).Normal).conj_mem _ hyt S.t
   have h2 : x * y = (x * S.t) * (S.t * (y * S.t) * S.t⁻¹) := by
     calc x * y = x * (S.t * S.t) * y := by rw [S.t_sq, mul_one]
       _ = (x * S.t) * (S.t * (y * S.t) * S.t⁻¹) := by group
   rw [h2]
   exact (S.I₁ ⊔ S.I₂).mul_mem hxt h1
-
-theorem eq_top_of_N_le {Y : Subgroup X} (hN : S.I₁ ⊔ S.I₂ ≤ Y) {x : X} (hx : x ∈ Y)
-    (hxN : x ∉ S.I₁ ⊔ S.I₂) : Y = ⊤ := by
-  have := S.normal₁
-  have := S.normal₂
-  rw [eq_top_iff]
-  intro y _
-  have hxt : x * S.t ∈ Y := by
-    rcases mem_N_or_mul_t S x with h | h
-    · exact absurd h hxN
-    · exact hN h
-  have ht : S.t ∈ Y := by
-    have := Y.mul_mem (Y.inv_mem hx) hxt
-    simpa using this
-  rcases mem_N_or_mul_t S y with h | h
-  · exact hN h
-  · have := Y.mul_mem (hN h) ht
-    rwa [mul_assoc, S.t_sq, mul_one] at this
 
 theorem e₁_t_conj {i : X} (hi : i ∈ S.I₁) (hi' : S.t * i * S.t⁻¹ ∈ S.I₁) :
     S.e₁ ⟨S.t * i * S.t⁻¹, hi'⟩ = conjSLAut S.g₁ (S.e₁ ⟨i, hi⟩) := by
@@ -298,24 +262,6 @@ end L3Step
 
 section Sq
 
-theorem eq_one_or_z_of_sq₁ (h2 : (2 : F₁) ≠ 0) {a : X} (ha : a ∈ S.I₁) (hsq : a * a = 1) :
-    a = 1 ∨ a = S.z := by
-  have hA : (S.e₁ ⟨a, ha⟩) ^ 2 = 1 := by
-    rw [← map_pow, pow_two]
-    have : (⟨a, ha⟩ : S.I₁) * ⟨a, ha⟩ = 1 := Subtype.ext hsq
-    rw [this, map_one]
-  by_cases h1 : S.e₁ ⟨a, ha⟩ = 1
-  · left
-    have : (⟨a, ha⟩ : S.I₁) = 1 := S.e₁.injective (by rw [h1, map_one])
-    exact congrArg Subtype.val this
-  · right
-    have h3 := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 _ hA h1
-    have h4 : S.e₁ ⟨a, ha⟩ = S.e₁ ⟨S.z, S.z_mem₁⟩ := by
-      rw [S.e₁_z]
-      apply Subtype.ext
-      rw [h3, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
-    exact congrArg Subtype.val (S.e₁.injective h4)
-
 end Sq
 
 
@@ -331,7 +277,7 @@ theorem exists_mem_centralizer_not_mem_N (hF : Nat.card F = p ^ f) (hp2 : p ≠ 
     have : CharP F p := charP_of_card_eq_prime_pow (by simpa using hF)
     have hchar : ringChar F ≠ 2 := by rw [ringChar.eq F p]; exact hp2
     exact Ring.two_ne_zero hchar
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute T.comm huN
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' T.comm huN
   have hba : b * a = a * b := (T.comm a ha b hb).symm
   have hsq : a * a * (b * b) = 1 := by
     calc a * a * (b * b) = a * (a * b) * b := by group
@@ -344,7 +290,7 @@ theorem exists_mem_centralizer_not_mem_N (hF : Nat.card F = p ^ f) (hp2 : p ≠ 
     rw [this]
     exact T.I₂.inv_mem (T.I₂.mul_mem hb hb)
   rw [T.inter] at hmem
-  rcases mem_zpowers_of_sq T.z_sq hmem with h1 | h1
+  rcases zpowers_cases T.z_sq hmem with h1 | h1
   ·
     exfalso
     have hb1 : b * b = 1 := by rw [h1, one_mul] at hsq; exact hsq
@@ -579,7 +525,7 @@ theorem g2_centralizer_le_iSup_four (hf : 3 ≤ f) (hJ : LieModel J .G2 0 3 f) {
     centralizer ({t} : Set J) ≤
       ⨆ (V : Subgroup J) (_ : V ≤ E) (_ : t ∈ V) (_ : Nat.card ↥V = 4), centralizer (V : Set J) := by
   classical
-  obtain ⟨hcomm, hsq⟩ := CFSG.GH74.Generic.BProg.B2.WeakSigGen.forall_of_isElementaryAbelian hE
+  obtain ⟨hcomm, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hE
   have ht2 : orderOf t = 2 := orderOf_eq_prime (by rw [sq]; exact hsq t htE) ht
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨F, _, _, S, hcardF, hSz⟩ :=

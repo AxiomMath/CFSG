@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofAutQ8
 public import CFSG.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -40,22 +42,6 @@ theorem finrank_coordImage (σ : F ≃+* F) {n : ℕ} (W : Submodule F (Fin n �
     (flagSpace n F (finrank F W))
   rw [finrank_flagSpace hle] at h2
   exact h2
-
-theorem finrank_map_gl {n : ℕ} (A : GL (Fin n) F) (W : Submodule F (Fin n → F)) :
-    finrank F (W.map (mulVecLin (A : Matrix (Fin n) (Fin n) F))) = finrank F W := by
-  let e : (Fin n → F) ≃ₗ[F] (Fin n → F) :=
-    LinearEquiv.ofLinearMap (mulVecLin (A : Matrix (Fin n) (Fin n) F))
-      (mulVecLin ((A⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F))
-      (by rw [← Matrix.mulVecLin_mul, ← Matrix.GeneralLinearGroup.coe_mul, mul_inv_cancel,
-        Matrix.GeneralLinearGroup.coe_one, Matrix.mulVecLin_one])
-      (by rw [← Matrix.mulVecLin_mul, ← Matrix.GeneralLinearGroup.coe_mul, inv_mul_cancel,
-        Matrix.GeneralLinearGroup.coe_one, Matrix.mulVecLin_one])
-  exact LinearEquiv.finrank_map_eq e W
-
-theorem map_mulAut_mul {P : Type*} [Group P] (φ ψ : MulAut P) (H : Subgroup P) :
-    H.map ((φ * ψ : MulAut P) : P →* P) = (H.map (ψ : P →* P)).map (φ : P →* P) := by
-  rw [Subgroup.map_map]
-  rfl
 
 theorem bot_lt_lt_top_iff {n : ℕ} (W : Submodule F (Fin n → F)) :
     (⊥ < W ∧ W < ⊤) ↔ (1 ≤ finrank F W ∧ finrank F W < n) := by
@@ -145,19 +131,6 @@ theorem eq_one_of_pow_two_pow_eq_one {n : ℕ} (hn : Odd n)
 
 end Aut
 
-theorem isMaxParabolicRankTwo_map {Q S : Type*} [Group Q] [Group S] [Finite Q] (ε : Q ≃* S)
-    {X : Subgroup Q} (h : Sec18.IsMaxParabolicRankTwo X) :
-    Sec18.IsMaxParabolicRankTwo (X.map ε.toMonoidHom) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hX, T, hT⟩ := h
-  have hs : Function.Surjective ε.toMonoidHom := fun y => by
-    obtain ⟨a, ha⟩ := ε.surjective y
-    exact ⟨a, ha⟩
-  refine ⟨(OrderIso.isCoatom_iff (MulEquiv.mapSubgroup ε) X).mpr hX, T.mapSurjective hs, ?_⟩
-  show Subgroup.normalizer (((T : Subgroup Q).map ε.toMonoidHom : Subgroup S) : Set S) ≤ _
-  rw [← Subgroup.map_equiv_normalizer_eq]
-  exact Subgroup.map_mono hT
-
 end Res7
 
 theorem kFactL3OddParabolicInner_holds : KFactL3OddParabolicInner := by
@@ -208,10 +181,10 @@ theorem kFactL3OddParabolicInner_holds : KFactL3OddParabolicInner := by
     set W'' := (coordImage σ (dotOrth W)).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) F))
       with hW''
     have hmap : X'.map (β : projectiveSL 3 F →* projectiveSL 3 F) = projStabilizer W'' := by
-      rw [← hWX, hβeq, Res7.map_mulAut_mul, Res7.map_mulAut_mul, htrans.2.2.2.2.2.2.2.2.1,
+      rw [← hWX, hβeq, map_coe_mulAut_mul, map_coe_mulAut_mul, htrans.2.2.2.2.2.2.2.2.1,
         htrans.2.2.2.2.2.2.2.1, htrans.2.2.2.2.2.2.1]
     have hfin : finrank F W'' = 3 - finrank F W := by
-      rw [hW'', Res7.finrank_map_gl, Res7.finrank_coordImage, finrank_dotOrth]
+      rw [hW'', finrank_map_mulVecLin_gl, Res7.finrank_coordImage, finrank_dotOrth]
     have hWW : ⊥ < W'' ∧ W'' < ⊤ := (Res7.bot_lt_lt_top_iff W'').mpr (by omega)
     have heq : W'' = W := hinj hWW ⟨hW0, hWt⟩ (by rw [← hmap, hβX, hWX])
     rw [heq] at hfin

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineLift
 public import CFSG.LocalAnalysis.WeakClosure81.ThreeTwo
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -51,14 +52,14 @@ theorem le_barSub_commConjSup (h : Hyp73 V H E J) {X : Type} [Group X]
     refine mem_barPre.mpr ⟨hCK hw, ?_⟩
     have hwbar : φ ⟨w, hCK hw⟩ ∈ barSub K φ (conjSubgroup V (k : G)) :=
       mem_barSub.mpr ⟨⟨w, hCK hw⟩, hw, rfl⟩
-    rw [barSub_conjSubgroup (K := K) φ V k] at hwbar
+    rw [DichCfg.w16q_barSub_conjSubgroup (K := K) φ V k] at hwbar
     exact Subgroup.mem_sup_right hwbar
   have hP2 : IsPGroup 2 ↥(V ⊔ conjSubgroup V (k : G) ⊔ J) := by
     have hQnormJ : Q ≤ Subgroup.normalizer (J : Set G) :=
       (barPre_le K φ M).trans (hKH.trans hHJ)
     exact (hQ2.to_sup_of_normal_right' hJ2 hQnormJ).to_le
       (sup_le ((sup_le hVQ hCQ).trans le_sup_left) le_sup_right)
-  rw [← barSub_conjSubgroup (K := K) φ V k]
+  rw [← DichCfg.w16q_barSub_conjSubgroup (K := K) φ V k]
   intro z hz
   obtain ⟨a, ha, rfl⟩ := mem_barSub.mp hz
   have hcomm : ∀ u ∈ V, ∀ b ∈ conjSubgroup V (k : G), u * b = b * u :=
@@ -151,7 +152,7 @@ theorem exists_sevenNineCompl (h : Hyp73 V H E J) {X : Type} [Group X]
       group
   have hCcomm : IsMulCommutative (↥Y ⧸ C.subgroupOf Y) := IsMulCommutative.of_comm hcommq
   have hnil : Group.IsNilpotent (↥Y ⧸ C.subgroupOf Y) := inferInstance
-  have hv2 : v * v = 1 := elemAbelian_mul_self h.elemAbelian hvV
+  have hv2 : v * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian hvV
   have hvN : v ∈ Subgroup.normalizer (Y : Set G) :=
     le_normalizer_barPre hφ (le_kSub h.mem) hc.s_le hvV
   have hfix : ∀ x ∈ Y, x⁻¹ * (v * x * v⁻¹) ∈ C →

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,19 +22,6 @@ theorem map_conj_zpowers (e : K ≃* M) (x g : K) :
   ext y
   simp [MulAut.conj_apply]
 
-theorem map_symm_map (e : K ≃* M) (S : Subgroup K) :
-    (S.map e.toMonoidHom).map e.symm.toMonoidHom = S := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id K := by
-    ext y
-    simp
-  rw [this, Subgroup.map_id]
-
-theorem map_map_symm (e : K ≃* M) (S : Subgroup M) :
-    (S.map e.symm.toMonoidHom).map e.toMonoidHom = S := by
-  have := map_symm_map e.symm S
-  simpa using this
-
 theorem ncard_conj_map (e : K ≃* M) (x : K) (Q : Subgroup K) :
     Set.ncard {B : Subgroup M | ∃ g : M,
         B = (Subgroup.zpowers (e x)).map (MulAut.conj g).toMonoidHom ∧
@@ -49,12 +37,12 @@ theorem ncard_conj_map (e : K ≃* M) (x : K) (Q : Subgroup K) :
     constructor
     · rintro ⟨g, rfl, hle⟩
       refine ⟨((Subgroup.zpowers (e x)).map (MulAut.conj g).toMonoidHom).map e.symm.toMonoidHom,
-        ⟨e.symm g, ?_, ?_⟩, map_map_symm e _⟩
+        ⟨e.symm g, ?_, ?_⟩, WeakClosure81.w183finSp44Pair_map_map_symm e _⟩
       · have h := map_conj_zpowers e.symm (e x) g
         rw [MulEquiv.symm_apply_apply] at h
         exact h
       · calc _ ≤ (Q.map e.toMonoidHom).map e.symm.toMonoidHom := Subgroup.map_mono hle
-          _ = Q := map_symm_map e Q
+          _ = Q := map_symm_map_equiv e Q
     · rintro ⟨A, ⟨g, rfl, hle⟩, rfl⟩
       exact ⟨e g, map_conj_zpowers e x g, Subgroup.map_mono hle⟩
   rw [himg]

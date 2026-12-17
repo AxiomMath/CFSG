@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSCH23
 public import CFSG.ClassicalInvolution.Asc77.AscSCH22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -71,7 +74,7 @@ theorem card_radical_sup_levi (h : UnitaryFieldData ℓ f K) :
     Nat.card (siegelRadicalSU h 2 ⊔ leviUnipotentU h 2 : Subgroup (gramSU h (hypGram2 2 K))) =
       ℓ ^ (Nat.card (gramSU h (hypGram2 2 K))).factorization ℓ := by
   have := h.finite
-  rw [card_sup_of_le_normalizer (leviUnipotentU_le_normalizer h)
+  rw [inv_card_sup (leviUnipotentU_le_normalizer h)
     (siegelRadicalSU_inf_leviUnipotentU h), (siegel_radical_su h 2).2, leviUnipotentU,
     Subgroup.card_map_of_injective (leviU_injective h), card_unitriangular, h.card,
     pow_factorization_card_gramSU h (by norm_num)]
@@ -129,7 +132,7 @@ theorem gramSU_hyp_perfect_ker_eq_bot_defining {f : ℕ} (h : UnitaryFieldData 3
       (leviUnipotentU_le_range h hx) (leviUnipotentU_le_range h hy))
     a hacop ?_ ?_ ?_ ?_
   · rw [ha]
-    exact mem_normalizer_of_conj_mem fun x hx => suTorus_conj_mem_siegelRadicalSU h _ hτb hx
+    exact mem_normalizer_of_forall fun x hx => suTorus_conj_mem_siegelRadicalSU h _ hτb hx
   · intro v hv
     rw [ha]
     obtain ⟨A, -, rfl⟩ := hv
@@ -158,7 +161,7 @@ theorem gramSU_hyp_perfect_ker_eq_bot_defining {f : ℕ} (h : UnitaryFieldData 3
       · simpa using h5
     have h6 : v = 1 := Multiplicative.toAdd.injective (Subtype.ext h3)
     rw [h6, map_one]
-  · rw [card_radical_sup_levi h, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+  · rw [card_radical_sup_levi h, Nat.factorization_pow, smul_apply, smul_eq_mul,
       Nat.Prime.factorization_self hp, mul_one]
 
 end Main

@@ -115,7 +115,7 @@ theorem KD264Y1UniLowEightPos_holds : KD264Y1UniLowEightPos := by
   let h : UnitaryFieldData ℓ f (GaloisField ℓ (2 * f)) := ⟨Fact.out, hf, hK⟩
   have h3 : (3 : GaloisField ℓ (2 * f)) ≠ 0 := three_ne_zero_of_charP ℓ hℓ3
   obtain ⟨β⟩ := UniLow.nonempty_blockOrder3 h h3
-  exact le_pRank_of_elemAbelian_card (k := 4) (by norm_num) le_top
+  exact HardMathSupport.Malle.OvergroupTransport.le_pRank_of_elemAbelian (k := 4) (by norm_num) le_top
     (UniLow.Θ_range_isElemAbelian β r) (UniLow.Θ_range_card β r)
 
 theorem KD264Y1ClsUni_core_pos (r : ℕ) (q : TauCeti.PrimePower) (ℓ f : ℕ) [Fact ℓ.Prime]
@@ -157,7 +157,7 @@ theorem KD264Y1ClsUni_core_pos (r : ℕ) (q : TauCeti.PrimePower) (ℓ f : ℕ) 
       omega
     · exfalso
       obtain ⟨E, hE, hc⟩ := exists_elemAbelian_card_81_unitary hUF hdivp (m := r + 1) (by omega)
-      have h4 := le_pRank_of_elemAbelian_card (k := 4) (by norm_num) le_top hE hc
+      have h4 := HardMathSupport.Malle.OvergroupTransport.le_pRank_of_elemAbelian (k := 4) (by norm_num) le_top hE hc
       omega
   ·
     have hnd : ¬ 3 ∣ q.p ^ q.exponent + 1 := by

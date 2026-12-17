@@ -7,6 +7,7 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSliceNF
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSplitCases
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXKlPc
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -189,12 +190,12 @@ theorem false_of_x_pc (hK : ringChar K ≠ 2) {ℓ f : ℕ} (hℓ : ℓ.Prime) (
   have hxA : Θ (projH _ A) = projH _ A₁ := by rw [hΘ, oTransport_proj]
   set J₁ := J.map Θ.toMonoidHom with hJ₁
   have hJ₁C : J₁ ≤ centralizer ({projH _ A₁} : Set (StatedProj (matrixDerived (oQ R₁)))) := by
-    rw [← hxA, ← CatFactsSp4.map_centralizer_singleton]
+    rw [← hxA, ← map_centralizer_singleton_eq]
     exact map_mono hJC
   have hJ₁c : IsPComponent 2 (J₁.subgroupOf
       (centralizer ({projH _ A₁} : Set (StatedProj (matrixDerived (oQ R₁)))))) := by
     have := CatFactsSp4.isPComponent_map_subgroupOf 2 Θ hJC hJc
-    rwa [CatFactsSp4.map_centralizer_singleton, hxA] at this
+    rwa [map_centralizer_singleton_eq, hxA] at this
   set Z := isoCent R₁ (A₁ : GL (Fin (2 * m)) K) with hZ
   have hq := C.isQuasisimple_isoCent_pc hK hℓ hKc (neg_ne_zero.2 one_ne_zero) (by omega) hR₁m hAm
   have hZΩ : ⁅Z, Z⁆ ≤ matrixDerived (oQ R₁) := by

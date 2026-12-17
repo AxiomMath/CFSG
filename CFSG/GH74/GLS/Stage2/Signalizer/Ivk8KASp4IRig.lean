@@ -149,7 +149,7 @@ theorem kaSp4I_rigid {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2) {
     exact h
   subst hσ
   have ho : Odd (orderOf (conjAut 2 F A * fieldAut 2 F 1)) :=
-    ka_odd_of_mem_pGroup hp hp2 hpe (Subgroup.mem_zpowers _)
+    odd_orderOf_of_isPGroup hp hp2 hpe (Subgroup.mem_zpowers _)
   rw [map_one, mul_one] at ho ⊢
   exact ka_conjAut_inner_of_odd hodd A ho
 

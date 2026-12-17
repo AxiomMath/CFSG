@@ -38,7 +38,7 @@ theorem lyMultTrivial_of_five
   have hTfin : Finite (J ⧸ Subgroup.center J) := inferInstance
   have hcard : Nat.card (J ⧸ Subgroup.center J) = 51765179004000000 := by
     rw [Nat.card_congr eT.toEquiv]
-    exact CFSG.Sporadic.Ly.card_Ly
+    exact CFSG.Sporadic.Ly.card_Ly'
   have := Fact.mk hp
   by_cases h2 : p = 2
   · subst h2
@@ -50,7 +50,7 @@ theorem lyMultTrivial_of_five
   · subst h5'
     have hsimple : IsSimpleGroup (J ⧸ Subgroup.center J) := hJ.2.1
     have hnab : ∃ a b : J ⧸ Subgroup.center J, a * b ≠ b * a :=
-      exists_noncomm_of_simple (by rw [hcard]; norm_num)
+      RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcard]; norm_num)
     obtain ⟨hTq, hTZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab
     have hq₁ : IsQuasisimple J₁ :=
       (CFSG.LocalCores.isQuasisimple_iff_of_surjective hperf₁ π₁ hs₁ hz₁).mpr hTq

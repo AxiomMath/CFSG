@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGK1CCoDefs
 public import CFSG.LocalAnalysis.StandardType.GGK1CBlDefs
 public import CFSG.LocalAnalysis.StandardType.GGK1CBlIdx
 public import CFSG.LocalAnalysis.StandardType.GGK1CBlRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -14,7 +18,7 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.RankThree.Classical (spEnd IsReciprocalTransversal SpPrimaryBlocks spSupported
   symplectic_cross_prime_primary_centralizer_blocks spForm spForm_isAlt spEnd_pow
   altPrimaryData_spLin SpSelfDualBlock primaryComponent_eq_bot_of_not_mem
-  irreducible_X_sub_one monic_X_sub_one reciprocalPolynomial_X_sub_one reciprocalOrbits)
+  reciprocalPolynomial_X_sub_one reciprocalOrbits)
 open CFSG.RankThree.PartOne.KCPrimary
 open CFSG.RankThree.PartOne.KCOrthogonal (reciprocalPolynomial)
 
@@ -43,50 +47,13 @@ private theorem ggK1D2_univ_subtype_unit_map {γ : Type*} (c : Prop) [Decidable 
     rw [Finset.univ_eq_empty]
     simp [h]
 
-private theorem ggK1D2_charP_two {K : Type} [Field K] [Finite K] {nf : ℕ}
-    (hK : Nat.card K = 2 ^ nf) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := nf)
-    (by rw [← Nat.card_eq_fintype_card]; exact hK)
-
-private theorem ggK1D2_prime_ne_two {p nf : ℕ} (hnf : 1 ≤ nf)
-    (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) : p ≠ 2 := by
-  rintro rfl
-  have hpos : 1 ≤ 2 ^ nf := Nat.one_le_two_pow
-  have h2n : 2 ∣ 2 ^ nf := dvd_pow_self 2 (by omega)
-  rcases hdvd with h | h
-  · have h1 : 2 ∣ 1 := by
-      have := Nat.dvd_sub h2n h
-      rwa [show 2 ^ nf - (2 ^ nf - 1) = 1 by omega] at this
-    exact Nat.prime_two.not_dvd_one h1
-  · have h1 : 2 ∣ 1 := by
-      have := Nat.dvd_sub h h2n
-      rwa [show 2 ^ nf + 1 - 2 ^ nf = 1 by omega] at this
-    exact Nat.prime_two.not_dvd_one h1
-
-private theorem ggK1D2_prime_cast_ne_zero {K : Type} [Field K] [Finite K] {p nf : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = 2 ^ nf) : (p : K) ≠ 0 := by
-  have : CharP K 2 := ggK1D2_charP_two hK
-  intro h
-  rw [CharP.cast_eq_zero_iff K 2 p] at h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h).symm
-
-private theorem ggK1D2_primaryMultiplicity_pos {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {x : Module.End K V}
-    (hsq : Squarefree (minpoly K x)) {h : K[X]} (hh : h ∈ primaryFactors x) :
-    0 < primaryMultiplicity x h := by
-  have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
-  have : Nontrivial (primaryComponent x h) :=
-    Submodule.nontrivial_iff_ne_bot.mpr (primaryComponent_ne_bot hsq hh)
-  exact Module.finrank_pos
-
 private theorem ggK1D2_squarefree_spEnd {p nf r : ℕ} {K : Type} [Field K] [Finite K]
     {x : ↥(StatedSp r K)} (hp : p.Prime) (hnf : 1 ≤ nf)
     (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) (hK : Nat.card K = 2 ^ nf)
     (hx : x ^ p = 1) : Squarefree (minpoly K (spEnd x)) := by
   have : Fintype K := Fintype.ofFinite K
   have hpK : (p : K) ≠ 0 :=
-    ggK1D2_prime_cast_ne_zero hp (ggK1D2_prime_ne_two hnf hdvd) hK
+    ggK1Dw_prime_cast_ne_zero hp (ggRemTableBLExc_ne_two hnf hdvd) hK
   exact (altPrimaryData_spLin hpK hx).squarefree
 
 private theorem ggK1D2_mem_X1_of_headD_ne_zero {p nf r : ℕ} {K : Type} [Field K]
@@ -273,7 +240,7 @@ theorem ggK1CBl_witness_d2 {p nf r : ℕ} {K : Type} [Field K] [Finite K]
       primaryComponent (spEnd x) (h' : K[X]), inferInstance, inferInstance, inferInstance, Hf,
       hHfsymm, hHfsep, ⟨e, he⟩, ⟨φ⟩⟩
     exact Nat.one_le_iff_ne_zero.mpr
-      (ne_of_gt (ggK1D2_primaryMultiplicity_pos hSq hmem))
+      (ne_of_gt (ggK1Dm_primaryMultiplicity_pos hSq hmem))
   | inr u =>
     have hmemX1 : (X - 1 : K[X]) ∈ primaryFactors (spEnd x) :=
       ggK1D2_mem_X1_of_headD_ne_zero hm u.2

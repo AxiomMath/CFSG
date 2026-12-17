@@ -15,28 +15,6 @@ private lemma bit_add_bit_div_two (a b : Bool) (i k : ℕ) :
     (Nat.bit a i + Nat.bit b k) / 2 = i + k + (a && b).toNat := by
   cases a <;> cases b <;> simp [Nat.bit] <;> omega
 
-theorem add_eq_or_of_and_eq_zero {i k : ℕ} (h : i &&& k = 0) : i + k = i ||| k := by
-  revert k
-  induction i using Nat.binaryRec with
-  | zero => intro k _; simp
-  | bit a i ih =>
-    intro k h
-    cases k using Nat.bitCasesOn with
-    | bit b k =>
-      have h' : Nat.bit (a && b) (i &&& k) = 0 := by
-        simpa only [Nat.land_bit] using h
-      cases a <;> cases b
-      · have hk : i &&& k = 0 := by simpa using h'
-        rw [← Nat.bit_add, Nat.lor_bit, ih hk]
-        rfl
-      · have hk : i &&& k = 0 := by simpa using h'
-        rw [← Nat.bit_add, Nat.lor_bit, ih hk]
-        rfl
-      · have hk : i &&& k = 0 := by simpa using h'
-        rw [← Nat.bit_add', Nat.lor_bit, ih hk]
-        rfl
-      · simp at h'
-
 private lemma odd_iff_of_modEq_two {a b : ℕ} (h : a ≡ b [MOD 2]) : Odd a ↔ Odd b := by
   simp only [Nat.odd_iff, Nat.ModEq] at h ⊢
   rw [h]

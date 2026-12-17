@@ -13,16 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_pCore_iff_mem_pCoreOf (Mc : Subgroup G) (y : ↥Mc) :
-    y ∈ CFSG.pCore 2 ↥Mc ↔ (y : G) ∈ CFSG.Open.pCoreOf 2 Mc := by
-  unfold CFSG.Open.pCoreOf
-  constructor
-  · intro hy; exact ⟨y, hy, rfl⟩
-  · rintro ⟨z, hz, hzy⟩
-    have : z = y := Subtype.ext hzy
-    exact this ▸ hz
-
 theorem exists_threeComplement_caseI_amb {Mc K : Subgroup G} (hKMc : K ≤ Mc)
     (hKn : Mc ≤ Subgroup.normalizer (K : Set G)) (hFa : ∀ x ∈ Mc, orderOf x = 3 → x ∈ K) :
     ∃ (Ct W : Subgroup G) (k : ℕ), Ct ≤ Mc ∧ W ≤ Mc ∧ Mc ≤ Subgroup.normalizer (W : Set G) ∧
@@ -49,7 +39,7 @@ theorem exists_threeComplement_caseI_amb {Mc K : Subgroup G} (hKMc : K ≤ Mc)
     exact hW'3
   · intro y hy hcomm
     refine ⟨⟨y, hy⟩, (hCt' ⟨y, hy⟩).mpr fun z hz => ?_, rfl⟩
-    exact (mem_pCore_iff_mem_pCoreOf Mc _).mpr
+    exact (ASVolI.burnsideJ7_mem_pCore_iff Mc _).mpr
       (hcomm z (Subgroup.mem_subgroupOf.mp hz))
   · rintro _ ⟨y, hy, rfl⟩
     exact ⟨y ^ 3 ^ k, hpow y hy, by simp⟩

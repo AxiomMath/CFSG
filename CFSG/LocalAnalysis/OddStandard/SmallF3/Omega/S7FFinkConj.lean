@@ -2,14 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
-open CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977 (mem_conj_iff
-  eq_of_orderOf_eq_two_of_isCyclic)
 
 variable {G : Type} [Group G]
 
@@ -43,7 +44,7 @@ theorem s7f_conj_eq_of_involutions [Finite G] {C : Subgroup G}
     have h := MulEquiv.orderOf_eq (MulAut.conj c⁻¹) (⟨w, hw⟩ : ↥C)
     rw [MulAut.conj_apply, inv_inv] at h
     rw [h, Subgroup.orderOf_mk, hw2]
-  have heq := eq_of_orderOf_eq_two_of_isCyclic (hcyc P) hcw htP hord
+  have heq := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic (hcyc P) hcw htP hord
     (by rw [Subgroup.orderOf_mk, ht2])
   refine ⟨(c : G)⁻¹, inv_mem c.2, ?_⟩
   have h := congrArg Subtype.val heq
@@ -74,7 +75,7 @@ theorem s7f_exists_conj_commute [Finite G] {L : Subgroup G}
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := ↥T) 2 hT2
   have hu2 : orderOf (u : G) = 2 := by rw [Subgroup.orderOf_coe, hu]
   have huC : (u : G) ∈ (centralizer (L : Set G)).map (MulAut.conj g').toMonoidHom := hTg u.2
-  have hwC : g'⁻¹ * (u : G) * g' ∈ centralizer (L : Set G) := mem_conj_iff.mp huC
+  have hwC : g'⁻¹ * (u : G) * g' ∈ centralizer (L : Set G) := mem_map_conj_iff'.mp huC
   have hw2 : orderOf (g'⁻¹ * (u : G) * g') = 2 := by
     have h := MulEquiv.orderOf_eq (MulAut.conj g'⁻¹) (u : G)
     rwa [MulAut.conj_apply, inv_inv, hu2] at h

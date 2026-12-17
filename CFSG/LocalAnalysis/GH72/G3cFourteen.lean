@@ -43,7 +43,7 @@ theorem sup_inf_eq_inf_sup {S S₁ S₂ : Subgroup G} (hd : DDDecomp S S₁ S₂
   have hxN : x ∈ N := by
     have h := N.mul_mem hgN (N.inv_mem (hS₂N hy))
     rwa [mul_inv_cancel_right] at h
-  exact mul_mem (mem_sup_left (mem_inf.2 ⟨hx, hxN⟩)) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨hx, hxN⟩)) (Subgroup.mem_sup_right hy)
 
 omit [Finite G] in
 theorem bar_self' (H : Subgroup G) : bar H H = ⊤ := by

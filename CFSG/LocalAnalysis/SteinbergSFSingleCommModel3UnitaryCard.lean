@@ -13,17 +13,6 @@ open CFSG.LinearGroups
 
 variable {m : ℕ} {F' : Type} [Field F']
 
-private theorem u3_eq_of_mulVecLin {p f : ℕ} {K : Type} [Field K] {n : ℕ}
-    {A B : ↥(unitarySU p f K n)}
-    (h : Matrix.mulVecLin ((A : Matrix.GeneralLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      Matrix.mulVecLin ((B : Matrix.GeneralLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K)) :
-    A = B := by
-  apply Subtype.ext
-  apply Units.ext
-  ext i j
-  have hij := LinearMap.congr_fun h (Pi.single j 1)
-  simpa [Matrix.mulVec_single_one] using congrFun hij i
-
 private theorem u3_mulVecLin_mul {p f : ℕ} {K : Type} [Field K] {n : ℕ}
     (A B : ↥(unitarySU p f K n)) :
     Matrix.mulVecLin ((((A * B : ↥(unitarySU p f K n)) : Matrix.GeneralLinearGroup (Fin n) K) :
@@ -64,7 +53,7 @@ theorem model3_unitary_card_point (hF' : UnitaryFieldData 2 m F')
   choose g hgG hgT using hgen
   have hmul : ∀ c d : ↥hF'.traceZero, g (c + d) = g c * g d := by
     intro c d
-    apply u3_eq_of_mulVecLin
+    apply UnitaryHigher.unitarySU_ext_mulVecLin
     rw [u3_mulVecLin_mul, hgT, hgT, hgT, AddSubgroup.coe_add, hermTransvection_comp _ hvv]
   obtain ⟨Φ, hΦ⟩ : ∃ Φ : Multiplicative ↥hF'.traceZero →* ↥(unitarySU 2 m F' 3),
       ∀ x, Φ x = g x.toAdd :=
@@ -101,7 +90,7 @@ theorem model3_unitary_card_point (hF' : UnitaryFieldData 2 m F')
       refine MonoidHom.mem_range.mpr
         ⟨Multiplicative.ofAdd (⟨hF'.norm t * c, hd⟩ : ↥hF'.traceZero), ?_⟩
       rw [hΦ]
-      apply u3_eq_of_mulVecLin
+      apply UnitaryHigher.unitarySU_ext_mulVecLin
       rw [hk]
       exact hgT _
     · rintro _ ⟨x, rfl⟩

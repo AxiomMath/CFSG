@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelComps
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -123,7 +124,7 @@ theorem card_U2_lin [Finite F] :
     Nat.card_congr Subgroup.topEquiv.toEquiv
   rw [h1, ModelOrd.card_gl_two]
   show _ = Nat.card ↥(StatedSL 2 F) * _
-  rw [ModelOrd.card_statedSL_two]
+  rw [Open.StatedAPI.card_statedSL_two]
   ring
 
 theorem card_U2_sp [Finite F] :

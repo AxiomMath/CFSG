@@ -96,7 +96,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate27010 : Certificates.TitsAschbacherParrott.relCheck = true := by
-  exact CertificateChecks.Batch27010.tits_parrott_check_0
-
 end Certificates

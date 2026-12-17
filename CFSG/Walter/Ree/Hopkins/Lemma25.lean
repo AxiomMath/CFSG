@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.Ree.Hopkins.Lemma24
 public import CFSG.Walter.Ree.T2Interface
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -63,9 +65,6 @@ section Identities
 omit [Fintype k]
 
 theorem two_eq_neg_one : (2 : k) = -1 := by linear_combination three_eq_zero (k := k)
-
-theorem two_ne_zero_k : (2 : k) ≠ 0 := by
-  rw [two_eq_neg_one]; exact neg_ne_zero.mpr one_ne_zero
 
 omit [CharP k 3] in
 theorem not_GF3 {u : k} (hu : u ^ 3 ≠ u) : u ≠ 0 ∧ u - 1 ≠ 0 ∧ u + 1 ≠ 0 := by
@@ -207,9 +206,9 @@ theorem A_ne_zero {u : k} (hu : u ^ 3 ≠ u) : (u + 1) ^ (2 + a) - (u - 1) ^ (2 
   intro h
   rcases eq_pm_of_pow_r haσ hsσ h1 (sub_eq_zero.mp h) with h' | h'
   · have : (2 : k) = 0 := by linear_combination h'
-    exact two_ne_zero_k this
+    exact two_ne_zero_of_charThree this
   · have : 2 * u = 0 := by linear_combination h'
-    exact h0 ((mul_eq_zero.mp this).resolve_left two_ne_zero_k)
+    exact h0 ((mul_eq_zero.mp this).resolve_left two_ne_zero_of_charThree)
 
 include hk hm haσ hsσ in
 theorem D_ne_zero {u : k} (hu : u ^ 3 ≠ u) : u ^ (2 + a) - (u ^ 2 - 1) ^ (2 + a) ≠ 0 := by
@@ -299,7 +298,7 @@ theorem mem_GF3_of_uOf (H : AllSat26 σ a) {y : k} (hu : uOf σ s y ^ 3 = uOf σ
       have hy1 : y = 1 := sigmaP_injective hsσ (by rw [map_one]; linear_combination -hP)
       rw [uOf, hz, hy1] at hu1
       simp only [map_zero, mul_zero, map_one, mul_one, zero_sub] at hu1
-      exact two_ne_zero_k (by linear_combination -hu1)
+      exact two_ne_zero_of_charThree (by linear_combination -hu1)
     have h := H _ _ _ (mem_E hsσ y) (by rw [hu1, mul_one]; exact mul_ne_zero hz hy)
       (by rw [hu1]; simp [hr0])
     rw [lhs26, hu1, hP] at h
@@ -315,7 +314,7 @@ theorem mem_GF3_of_uOf (H : AllSat26 σ a) {y : k} (hu : uOf σ s y ^ 3 = uOf σ
       rintro rfl
       rw [uOf, zOf_zero hs] at hu2
       simp only [map_neg, map_one, mul_neg, mul_one, neg_neg, map_zero, mul_zero, sub_zero] at hu2
-      exact two_ne_zero_k (by linear_combination hu2)
+      exact two_ne_zero_of_charThree (by linear_combination hu2)
     have hz : zOf σ s y ≠ 0 := by
       intro hz
       rw [hz] at hP

@@ -21,8 +21,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.LU.Ident
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
@@ -56,6 +54,10 @@ public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -89,7 +91,7 @@ theorem exists_noncomm_two_elements_of_isQuasi2CompIn {Y : Type} [Group Y] [Fini
       rintro _ ⟨z, -, rfl⟩
       exact z.2
     refine ⟨hLbH, ?_⟩
-    obtain ⟨s, t, hs, ht, hst⟩ := exists_noncomm_sl23
+    obtain ⟨s, t, hs, ht, hst⟩ := kl_noncomm_pair
     have lift : ∀ u : SL(2, ZMod 3), u ^ 4 = 1 → ∃ z : ↥H, (∃ k : ℕ, z ^ (2 ^ k) = 1) ∧
         QuotientGroup.mk' (pPrimeCore 2 ↥H) z = ((e.symm u : ↥Lbb) : ↥H ⧸ pPrimeCore 2 ↥H) := by
       intro u hu

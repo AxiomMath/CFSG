@@ -7,6 +7,10 @@ import all Init.Data.String.Slice
 import all Init.Data.String.Search
 import Std.Data.String.ToNat
 import Std.Data.String.ToInt
+import CFSG.Init.Data.String.Search
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Init.Data.String.Defs
+import CFSG.Init.Data.Char.Basic
 
 public section
 
@@ -29,42 +33,10 @@ theorem splitPK_eq (c : Char) : ∀ (l acc : List Char),
 theorem splitK_eq (c : Char) (l : List Char) : splitK c l = l.splitOn c := by
   rw [splitK, splitPK_eq, List.splitOn_eq_splitOnP, List.splitOnP_eq_splitOnPPrepend]
 
-theorem nl_eq : ("\n" : String) = String.singleton '\n' := by rw [String.singleton_eq_ofList]
-
-theorem sp_eq : (" " : String) = String.singleton ' ' := by rw [String.singleton_eq_ofList]
-
 theorem startsWith_ofList (pre : String) (l : List Char) :
     (String.ofList l).startsWith pre = pre.toList.isPrefixOf l := by
   apply Bool.eq_iff_iff.mpr
   rw [String.startsWith_string_iff, toList_ofList, List.isPrefixOf_iff_prefix]
-
-theorem isEmpty_ofList (t : List Char) : (String.ofList t).isEmpty = t.isEmpty := by
-  cases t with
-  | nil => rfl
-  | cons c t =>
-    simp only [List.isEmpty_cons]
-    rw [Bool.eq_false_iff]
-    intro h
-    have := congrArg String.toList (String.isEmpty_iff.1 h)
-    simp at this
-
-theorem ne_underscore'' {c : Char} (h : c.isDigit = true) : c ≠ '_' := by
-  rintro rfl
-  exact absurd h (by decide)
-
-theorem slice_toNat' {u : Slice} {ds : List Char} (hu : u.copy.toList = ds) (hne : ds ≠ [])
-    (hd : ∀ c ∈ ds, c.isDigit = true) : u.toNat? = some (decVal ds) := by
-  simp only [Slice.toNat?, Slice.isNat]
-  simp only [Slice.forIn_eq_forIn_toList, Slice.foldl_eq_foldl_toList, hu]
-  rw [forIn_yield (y := ((none : Option Bool), true)) ds]
-  · simp only [hne, ↓reduceIte]
-    split
-    · exact congrArg some (foldl_congr _ _ ds 0 fun x hx n => by simp [ne_underscore'' (hd x hx)])
-    · rename_i h
-      exact absurd rfl h
-  · intro c hc x
-    simp [ne_underscore'' (hd c hc), hd c hc]
-    rfl
 
 theorem digitsL_iff {p : List Char} (h : digitsL p = true) :
     p ≠ [] ∧ ∀ c ∈ p, c.isDigit = true := by
@@ -75,14 +47,14 @@ theorem digitsL_iff {p : List Char} (h : digitsL p = true) :
 theorem toNat?_ofList' {p : List Char} (h : digitsL p = true) :
     (String.ofList p).toNat? = some (decVal p) := by
   obtain ⟨hne, hd⟩ := digitsL_iff h
-  exact slice_toNat' (by rw [copy_toSlice, toList_ofList]) hne hd
+  exact KC.EvenSporSuz.slice_toNat (by rw [copy_toSlice, toList_ofList]) hne hd
 
 theorem toInt?_ofList' {p : List Char} (h : digitsL p = true) :
     (String.ofList p).toInt? = some (decVal p : Int) := by
   rw [← String.toInt?_toSlice]
   apply String.Slice.toInt?_eq_some_of_toNat?_eq_some
   obtain ⟨hne, hd⟩ := digitsL_iff h
-  exact slice_toNat' (by rw [copy_toSlice, toList_ofList]) hne hd
+  exact KC.EvenSporSuz.slice_toNat (by rw [copy_toSlice, toList_ofList]) hne hd
 
 theorem toInt?_ofList_neg' {p : List Char} (h : digitsL p = true) :
     (String.ofList ('-' :: p)).toInt? = some (-(decVal p : Int)) := by
@@ -97,12 +69,12 @@ theorem tokInt_eq {t : List Char} (h : tokIntOK t = true) :
   match t, h with
   | [], _ => rfl
   | '-' :: ds, h =>
-    simp only [isEmpty_ofList, List.isEmpty_cons, Bool.false_eq_true, ite_false]
+    simp only [ofList_isEmpty, List.isEmpty_cons, Bool.false_eq_true, ite_false]
     exact toInt?_ofList_neg' h
   | c :: ds, h =>
     by_cases hc : c = '-'
     · subst hc
-      simp only [isEmpty_ofList, List.isEmpty_cons, Bool.false_eq_true, ite_false]
+      simp only [ofList_isEmpty, List.isEmpty_cons, Bool.false_eq_true, ite_false]
       exact toInt?_ofList_neg' h
     · have h' : digitsL (c :: ds) = true := by
         unfold tokIntOK at h
@@ -110,7 +82,7 @@ theorem tokInt_eq {t : List Char} (h : tokIntOK t = true) :
       have e : tokInt (c :: ds) = some (decVal (c :: ds) : Int) := by
         unfold tokInt
         split <;> simp_all
-      simp only [isEmpty_ofList, List.isEmpty_cons, Bool.false_eq_true, ite_false, e]
+      simp only [ofList_isEmpty, List.isEmpty_cons, Bool.false_eq_true, ite_false, e]
       exact toInt?_ofList' h'
 
 theorem filterMap_congr' {α β γ : Type} (f : α → Option γ) (g : β → Option γ) (m : β → α) :
@@ -137,7 +109,7 @@ theorem prefLines_ofList (pre : String) (cs : List Char) (h : prefOKL pre.toList
   intro l hl
   unfold prefOKL at h
   have hl' := List.all_eq_true.1 h l hl
-  simp only [Function.comp, sp_eq, splitOn_ofList, ← splitK_eq, ← List.map_drop]
+  simp only [Function.comp, space_eq, splitOn_ofList, ← splitK_eq, ← List.map_drop]
   exact filterMap_congr' _ _ _ _ fun t ht => tokInt_eq (List.all_eq_true.1 hl' t ht)
 
 theorem slpLines_ofList (cs : List Char) (h : prefOKL ['L', ' '] cs = true) :
@@ -147,14 +119,6 @@ theorem slpLines_ofList (cs : List Char) (h : prefOKL ['L', ' '] cs = true) :
 theorem wordLines_ofList (pre : String) (cs : List Char) (h : prefOKL pre.toList cs = true) :
     wordLines (String.ofList cs) pre = (prefLinesL pre.toList cs).toArray :=
   prefLines_ofList pre cs h
-
-theorem toNat?_nil : (String.ofList []).toNat? = none := by
-  rw [← String.toNat?_toSlice]
-  apply String.Slice.toNat?_eq_none
-  rw [Bool.eq_false_iff]
-  intro h
-  have := (String.Slice.isNat_iff.1 h).1
-  simp at this
 
 theorem tokNat_eq {t : List Char} (h : (t.isEmpty || digitsL t) = true) :
     String.toNat? (String.ofList t) = tokNat t := by
@@ -181,7 +145,7 @@ theorem lineNums_ofList (pre : String) (skip : Nat) (cs : List Char)
   | some l =>
     rw [hf] at h
     simp only [Option.map_some]
-    rw [sp_eq, splitOn_ofList, ← splitK_eq, ← List.map_drop]
+    rw [space_eq, splitOn_ofList, ← splitK_eq, ← List.map_drop]
     congr 1
     exact filterMap_congr' _ _ _ _ fun t ht => tokNat_eq (List.all_eq_true.1 h t ht)
 
@@ -225,7 +189,7 @@ theorem y332LevelNums_ofList (cs : List Char) (h : levelOKL "LEVEL ".toList cs =
   unfold levelOKL at h
   have hl' := List.all_eq_true.1 h l hl
   simp only [Function.comp]
-  rw [sp_eq, splitOn_ofList, ← splitK_eq]
+  rw [space_eq, splitOn_ofList, ← splitK_eq]
   congr 1
   exact filterMap_congr' _ _ _ _ fun t ht => tokNat'_eq (List.all_eq_true.1 hl' t ht)
 

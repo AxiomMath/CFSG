@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -165,9 +166,6 @@ theorem outTwo_of_centralizers {t t₁ : G}
     ∀ α : MulAut G, ∃ k : ℕ, α ^ (2 ^ k) ∈ innerAut G :=
   fun α => pow_mem_innerAut_of_centralizers (hcls α) hH hH₁ ht₁ hgen hC
 
-theorem finite_mulAut [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun f : MulAut G => (f : G → G)) fun _ _ h => MulEquiv.ext (congrFun h)
-
 theorem isConj_map_mulAut (β : MulAut G) {a b : G} (h : IsConj a b) : IsConj (β a) (β b) :=
   (β : G →* G).map_isConj h
 
@@ -183,7 +181,7 @@ theorem pow_mem_innerAut_of_two_classes [Finite G] {t t₂ t₁ : G} (ht : t * t
     (hC : ∀ y ∈ Subgroup.centralizer {t₁}, (∀ x ∈ Subgroup.centralizer {t},
       x ∈ Subgroup.centralizer {t₁} → y * x = x * y) → ∃ r : ℕ, y ^ (2 ^ r) = 1)
     (α : MulAut G) : ∃ k : ℕ, α ^ (2 ^ k) ∈ innerAut G := by
-  have := finite_mulAut (G := G)
+  have := finite_mulAut_82 (G := G)
   have hN := innerAut_normal (G := G)
   set q : MulAut G ⧸ innerAut G := QuotientGroup.mk α
   have hn : orderOf q ≠ 0 := (orderOf_pos q).ne'
@@ -249,7 +247,7 @@ theorem pow_mem_innerAut_of_two_classes [Finite G] {t t₂ t₁ : G} (ht : t * t
 theorem eq_top_of_outTwo [Finite G] (hout : ∀ α : MulAut G, ∃ k : ℕ, α ^ (2 ^ k) ∈ innerAut G)
     {R : Subgroup (MulAut G)} (hR : innerAut G ≤ R)
     (hNR : Subgroup.normalizer (R : Set (MulAut G)) = R) : R = ⊤ := by
-  have := finite_mulAut (G := G)
+  have := finite_mulAut_82 (G := G)
   have hN := innerAut_normal (G := G)
   have hp : IsPGroup 2 (MulAut G ⧸ innerAut G) := by
     intro q

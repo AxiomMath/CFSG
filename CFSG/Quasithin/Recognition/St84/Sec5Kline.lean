@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.St84.Sec5Step89
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86LineOfPair
 import CFSG.Quasithin.Background.F6Amalgams
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -34,7 +36,7 @@ private theorem fixes_iff_dist_le_three_of_mem (Y : Setup Γ G) (H : Y.Sec5Hyp s
   refine ⟨fun hv z hz => ?_, fun hle => hle hz₀Z⟩
   rcases eq_or_ne z 1 with rfl | hz1
   · exact one_mem _
-  · rw [CFSG.Quasithin.F6.eq_of_card_eq_two hcard hz hz₀Z hz1 hz₀ne]
+  · rw [LieType.Multipliers.L34Upper.eq_of_card_two hcard hz hz₀Z hz1 hz₀ne]
     exact MulAction.mem_stabilizer_iff.mpr hv
 
 private theorem smul_vert_eq_iff_natAbs_le_three (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)

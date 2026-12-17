@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.BranchC4Frame
 public import CFSG.CGT.PushingUpLit.SolKNA.Lemma14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,7 +15,6 @@ set_option linter.unusedSectionVars false
 open CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.CGT.PushingUpLit.SolKAb (IsCommSubgroup)
 
-open CFSG.RankThree.GF2n (exists_mul_of_mem_sup)
 
 open C4Aux
 
@@ -40,7 +42,7 @@ theorem exists_x_normalizer_P {R T W R₁ : Subgroup G} (A : AData R T W) (hT4 :
     intro h
     rw [h, Subgroup.card_bot] at hcardZ
     omega
-  obtain ⟨t₀, ht₀, ht₀1⟩ : ∃ t ∈ T, t ≠ 1 := exists_ne_one_of_ne_bot A.T_ne
+  obtain ⟨t₀, ht₀, ht₀1⟩ : ∃ t ∈ T, t ≠ 1 := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot A.T_ne
   have hZN₁ : Z ≤ Subgroup.normalizer (R₁ : Set G) := by
     intro z hz
     have hzt : z * t₀ * z⁻¹ = t₀ := by
@@ -54,7 +56,7 @@ theorem exists_x_normalizer_P {R T W R₁ : Subgroup G} (A : AData R T W) (hT4 :
       _ = ⊥ := hRR₁
       _ ≤ ⊥ := le_rfl
   have hcomm : IsCommSubgroup Z := fun a ha b hb =>
-    comm_of_sq_eq_one (fun n hn => A.elem_N hn) ha hb
+    four_comm (fun n hn => A.elem_N hn) ha hb
   have hnc : ¬ IsCyclic ↥Z := by
     intro hcyc
     obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥Z)
@@ -66,13 +68,13 @@ theorem exists_x_normalizer_P {R T W R₁ : Subgroup G} (A : AData R T W) (hT4 :
     omega
   have hN₁ : R₁ ⊓ Subgroup.normalizer (Z : Set G) = T := by
     refine le_antisymm (fun y hy => ?_) (le_inf hTR₁ A.T_le_normalizer_N)
-    obtain ⟨z, hz, hz1⟩ : ∃ z ∈ Z, z ≠ 1 := exists_ne_one_of_ne_bot hZ1
+    obtain ⟨z, hz, hz1⟩ : ∃ z ∈ Z, z ≠ 1 := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot hZ1
     have hyz : y * z * y⁻¹ ∈ R := hZR ((Subgroup.mem_normalizer_iff.mp hy.2 z).mp hz)
     exact hR₁N y hy.1 (normalizer_of_tight tight A.two_R (hZR hz) hz1 hyz)
   have hTI : ∀ x ∈ R₁ ⊔ Z, Z ⊓ rightConjugate Z x ≠ ⊥ → rightConjugate Z x = Z := by
     intro x hx hne
-    obtain ⟨s, hs, z₀, hz₀, rfl⟩ := exists_mul_of_mem_sup hZN₁ hx
-    obtain ⟨y, hy, hy1⟩ := exists_ne_one_of_ne_bot hne
+    obtain ⟨s, hs, z₀, hz₀, rfl⟩ := exists_mul_of_sup hZN₁ hx
+    obtain ⟨y, hy, hy1⟩ := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot hne
     have hxR : (s * z₀) * y * (s * z₀)⁻¹ ∈ R := hZR ((mem_rightConjugate_iff Z _ y).mp hy.2)
     have hN : s * z₀ ∈ Subgroup.normalizer (R : Set G) :=
       normalizer_of_tight tight A.two_R (hZR hy.1) hy1 hxR
@@ -93,7 +95,7 @@ theorem exists_x_normalizer_P {R T W R₁ : Subgroup G} (A : AData R T W) (hT4 :
     rw [h1, hT4, hcardR] at this
     omega
   · exfalso
-    obtain ⟨z, hz, hz1⟩ : ∃ z ∈ Z, z ≠ 1 := exists_ne_one_of_ne_bot hZ1
+    obtain ⟨z, hz, hz1⟩ : ∃ z ∈ Z, z ≠ 1 := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot hZ1
     have hle := hB.relIndex_le_card hz hz1
     rw [hN₁, hT4] at hle
     have h1 := Subgroup.relIndex_mul_card (H := T) (K := R₁)
@@ -116,7 +118,7 @@ theorem exists_x_normalizer_P {R T W R₁ : Subgroup G} (A : AData R T W) (hT4 :
       by_contra hcon
       exact hW₁P' fun w hw => by_contra fun h => hcon ⟨w, hw, h⟩
     refine ⟨x, hW₁P hxW, fun hxN => hxP ?_⟩
-    obtain ⟨s, hs, z₀, hz₀, rfl⟩ := exists_mul_of_mem_sup hZN₁ (A₁.W_le hxW)
+    obtain ⟨s, hs, z₀, hz₀, rfl⟩ := exists_mul_of_sup hZN₁ (A₁.W_le hxW)
     have hz₀N : z₀ ∈ Subgroup.normalizer (R : Set G) := Subgroup.le_normalizer (hZR hz₀)
     have hsN : s ∈ Subgroup.normalizer (R : Set G) := by
       have e : s = (s * z₀) * z₀⁻¹ := by group

@@ -29,9 +29,9 @@ theorem IsMonomial.mul {x y : G} {w w' : W} (hx : IsMonomial b wt ρ x w)
   set c := b.repr (ρ y (b j)) with hc
   have hexp : ρ y (b j) = c.sum fun k a => a • b k := by
     rw [hc, ← Finsupp.linearCombination_apply, Module.Basis.linearCombination_repr]
-  rw [hexp, Finsupp.sum, map_sum, map_sum, Finsupp.finsetSum_apply] at h
+  rw [hexp, Finsupp.sum, map_sum, map_sum, sum_apply] at h
   obtain ⟨k, hk, hk'⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
-  rw [map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul] at hk'
+  rw [map_smul, map_smul, smul_apply, smul_eq_mul] at hk'
   have h1 : b.repr (ρ x (b k)) i ≠ 0 := right_ne_zero_of_mul hk'
   rw [hx i k h1, hy k j (Finsupp.mem_support_iff.mp hk), mul_smul]
 

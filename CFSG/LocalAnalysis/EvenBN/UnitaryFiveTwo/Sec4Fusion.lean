@@ -100,7 +100,7 @@ theorem exists_conj_mem_withT_F_of_inner (h : d.Hyp) {s k : G}
         _ = m * l * m⁻¹ * (m * c * m⁻¹) := by rw [← hs, hlc]; group
         _ = d.ι (n * σ * n⁻¹) * c := by rw [hml, hmc]
     rw [e]
-    refine mul_mem (mem_sup_left (d.ι_mem_pull_iff.2 hn)) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 hn)) (Subgroup.mem_sup_right ?_)
     rcases hc' with rfl | rfl
     · exact one_mem _
     · exact mem_zpowers _
@@ -289,12 +289,12 @@ theorem mem_ST_of_inner (h : d.Hyp) {Q : Subgroup G} (hQ : IsPGroup 2 Q)
   have hlQ : l ∈ Q := by
     have : l = e * c⁻¹ := by rw [hlc]; group
     rw [this]
-    exact mul_mem heQ (inv_mem (hSTQ (mem_sup_right hc)))
+    exact mul_mem heQ (inv_mem (hSTQ (Subgroup.mem_sup_right hc)))
   have hlS : l ∈ d.S := by
     rw [← h.Q_inf_L hQ (le_sup_left.trans hSTQ)]
     exact ⟨hlQ, hl⟩
   rw [hlc]
-  exact mul_mem (mem_sup_left hlS) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left hlS) (Subgroup.mem_sup_right hc)
 
 theorem withT_F_comm_A₂T (h : d.Hyp) {z b : G} (hz : z ∈ d.withT d.F)
     (hb : b ∈ d.A₂ ⊔ (centralizer (d.L : Set G) ⊓ d.H)) : z * b = b * z := by
@@ -319,7 +319,7 @@ theorem withT_F_comm_A₂T (h : d.Hyp) {z b : G} (hz : z ∈ d.withT d.F)
 
 theorem withT_F_le_A₂T (h : d.Hyp) :
     d.withT d.F ≤ d.A₂ ⊔ (centralizer (d.L : Set G) ⊓ d.H) :=
-  sup_le (d.F_le_A₂.trans le_sup_left) (zpowers_le.2 (mem_sup_right h.t_mem_kernel))
+  sup_le (d.F_le_A₂.trans le_sup_left) (zpowers_le.2 (Subgroup.mem_sup_right h.t_mem_kernel))
 
 theorem mem_A₂T_of_comm_F (h : d.Hyp) {Q : Subgroup G} (hQH : Q ≤ d.H) (hQ : IsPGroup 2 Q)
     (hSTQ : d.S ⊔ (centralizer (d.L : Set G) ⊓ d.H) ≤ Q) {q : G} (hq : q ∈ Q)
@@ -341,8 +341,8 @@ theorem mem_A₂T_of_comm_F (h : d.Hyp) {Q : Subgroup G} (hQH : Q ≤ d.H) (hQ :
     calc d.ι σ * d.ι z = d.ι σ * c * d.ι z * c⁻¹ := by rw [mul_assoc _ c, ← hcz]; group
       _ = d.ι z * (d.ι σ * c) * c⁻¹ := by rw [e]
       _ = d.ι z * d.ι σ := by group)
-  exact mul_mem (mem_sup_left (d.ι_mem_pull_iff.2 (mem_A₂sub_of_comm_Fsub hσS hσF)))
-    (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 (mem_A₂sub_of_comm_Fsub hσS hσF)))
+    (Subgroup.mem_sup_right hc)
 
 theorem card_A₂T (h : d.Hyp) :
     Nat.card (d.A₂ ⊔ (centralizer (d.L : Set G) ⊓ d.H) : Subgroup G) =
@@ -441,7 +441,7 @@ theorem eq_withT_F_of_inner (h : d.Hyp) {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQ
         _ = d.ι σ * c * (d.ι σ * c) := by rw [show d.ι σ * c * (d.ι σ * c) =
               d.ι σ * (c * d.ι σ) * c by group, ← hcσ]; group
         _ = 1 := e2
-    refine mul_mem (mem_sup_left (d.ι_mem_pull_iff.2 hσE₁)) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 hσE₁)) (Subgroup.mem_sup_right ?_)
     rcases h.eq_one_or_eq_t_of_mem_kernel hc hcc with rfl | rfl
     · exact one_mem _
     · exact mem_zpowers _
@@ -487,7 +487,7 @@ theorem weakly_closed_A₂T (h : d.Hyp) {Q : Subgroup G}
     intro r hr
     have hrB : x⁻¹ * r * x ∈ B := ⟨r, hr, by simp⟩
     refine h.mem_A₂T_of_comm_F hQH hQp hSTQ (hBQ hrB) fun z hz => ?_
-    have hzE : z ∈ E := hEF ▸ mem_sup_left hz
+    have hzE : z ∈ E := hEF ▸ Subgroup.mem_sup_left hz
     obtain ⟨a, ha, rfl⟩ := hzE
     simpa [MulAut.conj_apply] using (hconj_comm a ha r hr).symm
   ·
@@ -590,7 +590,7 @@ theorem normalizer_le_H_of_two_lt (h : d.Hyp)
   intro n hn
   set w := n⁻¹ * (τ' : G) * n with hw
   have hwB : w ∈ d.A₂ ⊔ T := by
-    have := (mem_normalizer_iff.1 (inv_mem hn) (τ' : G)).1 (mem_sup_right τ'.2)
+    have := (mem_normalizer_iff.1 (inv_mem hn) (τ' : G)).1 (Subgroup.mem_sup_right τ'.2)
     simpa [hw] using this
   have hwc := conj_central_of_mem_normalizer hn hcen
   obtain ⟨a, ha, c, hc, hac⟩ := (mem_sup_kernel_iff (d.pull_le_L _)).1 hwB
@@ -600,7 +600,7 @@ theorem normalizer_le_H_of_two_lt (h : d.Hyp)
     intro b hb
     have hcb : c * b = b * c :=
       (comm_of_mem_centralizer (Subgroup.mem_inf.1 hc).1 (d.pull_le_L _ hb)).symm
-    have e := hwc b (mem_sup_left hb)
+    have e := hwc b (Subgroup.mem_sup_left hb)
     rw [← hw, hac] at e
     calc a * b = a * b * c * c⁻¹ := by group
       _ = a * (c * b) * c⁻¹ := by rw [hcb]; group
@@ -769,7 +769,7 @@ theorem mem_center_A₂t_iff
       intro b hb
       have hcb : c * b = b * c :=
         (comm_of_mem_centralizer (Subgroup.mem_inf.1 hc).1 (d.pull_le_L _ hb)).symm
-      have e := hzc b (mem_sup_left hb)
+      have e := hzc b (Subgroup.mem_sup_left hb)
       calc a * b = a * b * c * c⁻¹ := by group
         _ = a * (c * b) * c⁻¹ := by rw [hcb]; group
         _ = b * (a * c) * c⁻¹ := by rw [← mul_assoc, e]
@@ -779,7 +779,7 @@ theorem mem_center_A₂t_iff
       rw [map_mul, map_mul]
       exact (ha_cen _ (d.ι_mem_pull_iff.2 hβ)).symm)
     rw [h.centralizer_inf_H_eq] at hc
-    exact mul_mem (mem_sup_left (d.ι_mem_pull_iff.2 hαF)) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left (d.ι_mem_pull_iff.2 hαF)) (Subgroup.mem_sup_right hc)
   · intro hz
     have h1 := h.withT_F_le_A₂T hz
     rw [h.A₂T_eq] at h1

@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.LocalQTSecLemmas
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 import all CFSG.Certificates.Kernel.LocalQTSecLemmas
 import CFSG.Certificates.Kernel.J4.ChainSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -23,28 +25,10 @@ open CFSG.KC.Ord CFSG.KS.Ord Matrix
 
 variable {p d w S T L H CM RM ONE LV HV nb : Nat}
 
-theorem andT' {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem rec_and' {f : Nat → Bool} : ∀ m,
-    Nat.rec (motive := fun _ => Bool) true (fun g ih => andB ih (f g)) m = true →
-      ∀ g < m, f g = true
-  | 0, _, g, hg => absurd hg (Nat.not_lt_zero g)
-  | m + 1, h, g, hg => by
-    have h' : andB (Nat.rec (motive := fun _ => Bool) true (fun g ih => andB ih (f g)) m)
-        (f m) = true := h
-    obtain ⟨h1, h2⟩ := andT' h'
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hg with hg | rfl
-    · exact rec_and' m h1 g hg
-    · exact h2
-
 theorem regsIn_spec {PR n r : Nat} (h : regsIn PR n r = true) :
     ∀ k < n, 0 < at16 PR k ∧ at16 PR k < r := by
   intro k hk
-  obtain ⟨h1, h2⟩ := andT' (rec_and' (f := fun k => regBelow (at16 PR k) r) n h k hk)
+  obtain ⟨h1, h2⟩ := Mat3.andB_true3 (Ord.rec_and (f := fun k => regBelow (at16 PR k) r) n h k hk)
   exact ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2⟩
 
 theorem pc_reg (hnb : nb = d * S) {G : Subgroup (GL (Fin d) (ZMod p))}
@@ -90,8 +74,8 @@ theorem validV_canon (hc : constsOK p w S d T L H CM RM ONE LV HV = true) {v : N
   obtain ⟨hLV, hHV⟩ := consts_v hc hw
   subst hS hLV hHV
   unfold validM at hv
-  obtain ⟨h1, hv⟩ := andT' hv
-  obtain ⟨h2, h3⟩ := andT' hv
+  obtain ⟨h1, hv⟩ := Mat3.andB_true3 hv
+  obtain ⟨h2, h3⟩ := Mat3.andB_true3 hv
   have hp2 : p ≤ 2 ^ (w - 1) :=
     Nat.le_trans (Nat.le_mul_of_pos_right p (Nat.two_pow_pos T)) hT
   have e2 := two_pow_pred hw
@@ -129,12 +113,6 @@ theorem validV_canon (hc : constsOK p w S d T L H CM RM ONE LV HV = true) {v : N
   simp only [hn', ↓reduceIte] at hz
   exact absurd hz (Nat.mul_ne_zero (Nat.two_pow_pos _).ne' (Nat.two_pow_pos _).ne')
 
-theorem brec_zero {Q : Nat → Prop} (h0 : Q 0) {Y : Nat} {c : Bool} (h : c = true → Q Y) :
-    Q (Bool.rec (motive := fun _ => Nat) (nat_lit 0) Y c) := by
-  cases c
-  · exact h0
-  · exact h rfl
-
 noncomputable def treeChunk (RB PT : Nat → Nat) (vm : Nat → Nat → Nat) (PR fr tb: Nat) :
     Nat → Nat → Nat → Nat :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat) (fun _ S => S)
@@ -150,7 +128,7 @@ theorem runTree_cons (RB PT : Nat → Nat) (vm : Nat → Nat → Nat) (PR fr tb 
     runTree RB PT vm PR fr tb (C :: Cs) s =
       runTree RB PT vm PR fr tb Cs (treeChunk RB PT vm PR fr tb (Nat.land C (nat_lit 65535))
         (Nat.shiftRight C (nat_lit 16)) s) :=
-  strictN_eq' _ _
+  Ord.strictN_eqO _ _
 
 def TreeGood (RB PT : Nat → Nat) (vm : Nat → Nat → Nat) (PR fr tb k : Nat) : Prop :=
   ∃ par g, par < k ∧ fr ≤ g ∧ g < tb∧ PT k = vm (PT par) (RB (at16 PR g))
@@ -168,14 +146,14 @@ theorem treeChunk_inv (RB PT : Nat → Nat) (vm : Nat → Nat → Nat) (PR fr tb
           (andB (Nat.blt (nat_lit 0) s) (andB (Nat.blt (bitsN J 0 16) (s - 1))
             (andB (Nat.ble fr (bitsN J 16 8)) (andB (Nat.blt (bitsN J 16 8) tb)
               (Nat.beq (PT (s - 1)) (vm (PT (bitsN J 0 16)) (RB (at16 PR (bitsN J 16 8)))))))))) :=
-      strictN_eq' _ _
+      Ord.strictN_eqO _ _
     rw [e]
     apply treeChunk_inv
     refine brec_zero (Q := TreeInv RB PT vm PR fr tb) (Or.inl rfl) fun hc => ?_
-    · obtain ⟨h0, hc⟩ := andT' hc
-      obtain ⟨h1, hc⟩ := andT' hc
-      obtain ⟨h2, hc⟩ := andT' hc
-      obtain ⟨h3, h4⟩ := andT' hc
+    · obtain ⟨h0, hc⟩ := Mat3.andB_true3 hc
+      obtain ⟨h1, hc⟩ := Mat3.andB_true3 hc
+      obtain ⟨h2, hc⟩ := Mat3.andB_true3 hc
+      obtain ⟨h3, h4⟩ := Mat3.andB_true3 hc
       have hs0 : 0 < s := Nat.blt_eq.mp h0
       rcases h with h | ⟨hs2, hk⟩
       · omega
@@ -215,7 +193,7 @@ noncomputable def sortChunk (PT : Nat → Nat) (n : Nat) : Nat → Nat → Nat �
 theorem runSorted_cons (PT : Nat → Nat) (n C : Nat) (Cs : List Nat) (s : Nat) :
     runSorted PT n (C :: Cs) s =
       runSorted PT n Cs (sortChunk PT n (Nat.land C (nat_lit 255)) (Nat.shiftRight C (nat_lit 8)) s) :=
-  strictN_eq' _ _
+  Ord.strictN_eqO _ _
 
 def SortInv (PT : Nat → Nat) (n s : Nat) : Prop :=
   s = 0 ∨ ∃ c bm pv : Nat, ∃ V : Finset Nat, s = (c + 1) + 2 ^ 16 * bm + 2 ^ (16 + n) * pv ∧
@@ -254,7 +232,7 @@ theorem sortChunk_inv (PT : Nat → Nat) (n : Nat) (hn : n + 1 < 2 ^ 16) :
   | m + 1, J, s, h => by
     have e : sortChunk PT n (m + 1) J s =
         sortChunk PT n m (Nat.shiftRight J (nat_lit 16)) (sortStep PT n s (bitsN J 0 16)) :=
-      strictN_eq' _ _
+      Ord.strictN_eqO _ _
     rw [e]
     apply sortChunk_inv PT n hn
     generalize bitsN J 0 16 = x
@@ -270,9 +248,9 @@ theorem sortChunk_inv (PT : Nat → Nat) (n : Nat) (hn : n + 1 < 2 ^ 16) :
     dsimp only
     rw [f2]
     refine brec_zero (Q := SortInv PT n) (Or.inl rfl) fun hc => ?_
-    obtain ⟨-, hc⟩ := andT' hc
-    obtain ⟨hx, hc⟩ := andT' hc
-    obtain ⟨hnv, hpv⟩ := andT' hc
+    obtain ⟨-, hc⟩ := Mat3.andB_true3 hc
+    obtain ⟨hx, hc⟩ := Mat3.andB_true3 hc
+    obtain ⟨hnv, hpv⟩ := Mat3.andB_true3 hc
     rw [f3] at hpv
     have hx' : x < n := Nat.blt_eq.mp hx
     have hpv' : pv ≤ PT x := Nat.le_of_ble_eq_true hpv
@@ -329,7 +307,7 @@ theorem runSorted_inv (PT : Nat → Nat) (n : Nat) (hn : n + 1 < 2 ^ 16) :
 theorem sorted_spec {PT : Nat → Nat} {n SS : Nat} {Cs : List Nat}
     (h : Nat.beq (runSorted PT n Cs 1) SS = true) (hs : sortedAll n SS = true) :
     ∀ i < n, ∀ j < n, PT i = PT j → i = j := by
-  obtain ⟨h0, h1⟩ := andT' hs
+  obtain ⟨h0, h1⟩ := Mat3.andB_true3 hs
   have hf : Nat.land SS (nat_lit 65535) = n + 1 := Nat.eq_of_beq_eq_true h1
   have hn : n + 1 < 2 ^ 16 := by
     rw [← hf]
@@ -358,9 +336,9 @@ theorem sorted_spec {PT : Nat → Nat} {n SS : Nat} {Cs : List Nat}
 theorem baseFixed_spec {RB : Nat → Nat} {vm : Nat → Nat → Nat} {vldV : Nat → Bool}
     {PR v tb n : Nat} (h : baseFixed RB vm vldV PR v tb n = true) :
     vldV v = true ∧ ∀ k < n, tb≤ k → vm v (RB (at16 PR k)) = v := by
-  obtain ⟨h1, h2⟩ := andT' h
+  obtain ⟨h1, h2⟩ := Mat3.andB_true3 h
   refine ⟨h1, fun k hk htk => ?_⟩
-  have := rec_and' (f := fun k => Bool.rec (motive := fun _ => Bool) true
+  have := Ord.rec_and (f := fun k => Bool.rec (motive := fun _ => Bool) true
     (Nat.beq (vm v (RB (at16 PR k))) v) (Nat.ble tb k)) n h2 k hk
   rw [Nat.ble_eq_true_of_le htk] at this
   exact Nat.eq_of_beq_eq_true this
@@ -382,8 +360,8 @@ theorem blkAcc_succ {BL b : Nat} (h : 0 < blkAcc BL (b + 1)) :
     (Nat.sub (blkAcc BL b) (nat_lit 1))) (Nat.blt (blkFr BL b) (blkTo BL b))) = c at h ⊢
   cases c
   · exact absurd h (Nat.lt_irrefl 0)
-  · obtain ⟨h1, h2⟩ := andT' hc
-    obtain ⟨h2, h3⟩ := andT' h2
+  · obtain ⟨h1, h2⟩ := Mat3.andB_true3 hc
+    obtain ⟨h2, h3⟩ := Mat3.andB_true3 h2
     exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2, Nat.blt_eq.mp h3, rfl⟩
 
 open CFSG.KC.LQT.SecS in
@@ -455,7 +433,7 @@ theorem blocks_le (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : nb
   have := finite_GL (d := d) hp
   obtain ⟨hok, hblk⟩ := hbl
   have hfin : 0 < blkAcc BL nbl ∧ blkAcc BL nbl - 1 = n := by
-    obtain ⟨h1, h2⟩ := andT' hok
+    obtain ⟨h1, h2⟩ := Mat3.andB_true3 hok
     exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2⟩
   have step : ∀ b ≤ nbl, 0 < blkAcc BL b → q ^ (blkAcc BL b - 1) *
       Nat.card (pcSub p d w S RB PR (blkAcc BL b - 1) n) ≤ Nat.card (pcSub p d w S RB PR 0 n) := by

@@ -6,6 +6,7 @@ public import Certificates.Data.Kernel.Co1BFix
 public import Certificates.Data.Co1HoltFreeTwoC
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Co1BFixPSound
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
 
 public section
 
@@ -30,18 +31,11 @@ open CFSG.ComponentClassification.RankTwoExceptional.HoltFree
 theorem xO : (Nat.beq (powWK PP 11) oneK && (unpack 24 24 PP != unpack 24 24 oneK)) = true := by
   quickRfl
 
-theorem pg_eq_mod (w P i : Nat) : pg w (CFSG.KS.mask w) P i = P / 2 ^ (w * i) % 2 ^ w := by
-  change Nat.land (Nat.shiftRight P (w * i)) (Nat.sub (1 <<< w) 1) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-  change (P >>> (w * i)) &&& (2 ^ w - 1) = _
-  rw [Nat.shiftRight_eq_div_pow]
-  exact Nat.and_two_pow_sub_one_eq_mod _ _
-
 theorem unpack_beq_mod (n w A B : Nat) :
     (unpack n w A == unpack n w B) = Nat.beq (A % 2 ^ (n * w)) (B % 2 ^ (n * w)) := by
   have key : unpack n w A = unpack n w B ↔ A % 2 ^ (n * w) = B % 2 ^ (n * w) := by
     rw [unpack, unpack, ← Array.toList_inj, Array.toList_ofFn, Array.toList_ofFn, List.ofFn_inj]
-    simp only [funext_iff, pg_eq_mod]
+    simp only [funext_iff, CFSG.KS.PEnumR.pg_div]
     constructor
     · intro h
       apply Nat.eq_of_testBit_eq

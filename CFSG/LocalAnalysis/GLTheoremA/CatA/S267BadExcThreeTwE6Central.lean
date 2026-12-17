@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcThreeTwE6CentralLift
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ThreeModel
 import CFSG.GH74.Uniqueness.SU.SU7Gen3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenActLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -88,7 +92,7 @@ theorem concA_twistedE6_three_of_center_ne_bot_of_card_le {K : Type} [Field K] [
         have hz' : z ∈ π.ker := hπker ▸ hz
         rw [MonoidHom.mem_ker.1 hz']
         exact A.one_mem
-      · refine centMod_iff.1 (centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 ?_))
+      · refine centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 ?_))
         intro y hy
         have := Subgroup.mem_center_iff.1 hz ⟨y, hy⟩
         exact (congrArg Subtype.val this : _)
@@ -99,7 +103,7 @@ theorem concA_twistedE6_three_of_center_ne_bot_of_card_le {K : Type} [Field K] [
       (fun x => Γ x) (fun x g => (hΓ x g).symm) hW
   have hMc : Nat.card M = 3 ^ 6 := by
     rw [hM, Subgroup.card_map_of_injective S.subtype_injective]
-    have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker π (A.comap π)
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker π (A.comap π)
     rw [Subgroup.map_comap_eq_self_of_surjective hπ, inf_eq_right.2 (Subgroup.ker_le_comap π A),
       hker, hAc] at h
     rw [← h]
@@ -122,14 +126,14 @@ theorem concA_twistedE6_three_of_center_ne_bot_of_card_le {K : Type} [Field K] [
       _ = π g := by rw [hst, mul_inv_cancel_right]
   have hMT : M ≤ Subgroup.normalizer (Subgroup.zpowers (t' : Ω) : Set Ω) := by
     intro g hg
-    refine ModelGen.mem_normalizer_of_forall_comm fun k hk => ?_
+    refine modelB_mem_normalizer_of_comm fun k hk => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     exact Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (hMt hg)) n
   obtain ⟨B'', D, J, hB'', hD, hor, hBC, t'', ht''1, ht''2, ht''D, ht''J⟩ := hconc
   refine ⟨B'', D, J, hB'', hD, Or.inr ?_, hBC, t'', ht''1, ht''2, ht''D, ht''J⟩
   rcases hor with rfl | ⟨hle', T', hT', hT'2, hN⟩
   · refine ⟨hBle.trans hMc.ge, Subgroup.zpowers (t' : Ω),
-      ModelGen.zpowers_ne_bot_of_ne_one ht'1, ModelGen.isPGroup_two_zpowers_of_sq ?_, hMT⟩
+      zpowers_ne_bot_of_ne_one ht'1, GroupTheory.isPGroup_zpowers_of_sq_eq_one ?_, hMT⟩
     rw [← Subgroup.coe_pow, ht'2, Subgroup.coe_one]
   · exact ⟨(hBle.trans hMc.ge).trans hle', T', hT', hT'2, hN⟩
 
@@ -248,7 +252,7 @@ theorem concA_twistedE6_three_of_center_ne_bot_of_not_mem_inndiag {K : Type} [Fi
         have hz' : z ∈ π.ker := hπker ▸ hz
         rw [MonoidHom.mem_ker.1 hz']
         exact A.one_mem
-      · refine centMod_iff.1 (centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 ?_))
+      · refine centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 ?_))
         intro y hy
         have := Subgroup.mem_center_iff.1 hz ⟨y, hy⟩
         exact (congrArg Subtype.val this : _)
@@ -286,7 +290,7 @@ theorem concA_twistedE6_three_of_center_ne_bot_of_not_mem_inndiag {K : Type} [Fi
     rw [Subgroup.mem_bot, h0, pow_zero]
   have hMc : Nat.card M = 3 ^ 6 := by
     rw [hM, Subgroup.card_map_of_injective S.subtype_injective]
-    have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker π (A.comap π)
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker π (A.comap π)
     rw [Subgroup.map_comap_eq_self_of_surjective hπ, inf_eq_right.2 (Subgroup.ker_le_comap π A),
       hker3, hAc] at h
     rw [← h]

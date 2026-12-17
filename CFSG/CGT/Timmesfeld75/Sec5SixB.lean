@@ -48,7 +48,7 @@ theorem card_lt_of_not_isUIdx (hP : MaxPair T T₁) (hS : Sec3Global T) (hI : Se
     have : conjSubgroup g (secA T T₁) ≤ ⊥ := by
       rw [← hbot]
       exact fun x hx => mem_normIn.2 ⟨conjSubgroup_mono secA_le_left hx, hg hx⟩
-    exact conjSubgroup_eq_bot_iff.1 (le_bot_iff.1 this)
+    exact LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 (le_bot_iff.1 this)
   have hL : normIn T (conjSubgroup g T) ≠ ⊥ := normIn_ne_bot_of_conj hP.wc hgT hL₂
   have hsec := hS g hgT hL
   have hle := hP.maximal g hgT

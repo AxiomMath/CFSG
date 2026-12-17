@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSylData
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSylAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,14 +21,6 @@ section TypeFree
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_zpowers_of_pow_two_pow_eq_one {g : G} {n : ℕ} (h : g ^ 2 ^ n = 1) :
-    IsPGroup 2 (zpowers g) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  refine ⟨n, Subtype.ext ?_⟩
-  change (g ^ k) ^ 2 ^ n = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
 theorem mul_self_notMem_of_notMem {S₀ S₁ : Subgroup G} (hidx : S₀.relIndex S₁ = 2) {d : G} (hdS₀ : d ∈ normalizer (S₀ : Set G))
     (hdS₁ : d ∈ normalizer (S₁ : Set G)) (hdd : d * d ∈ S₁) (hdd₀ : d * d ∉ S₀) {h : G}
     (hh : h ∈ S₁ ⊔ zpowers d) (hhS : h ∉ S₁) : h * h ∉ S₀ := by
@@ -29,12 +29,12 @@ theorem mul_self_notMem_of_notMem {S₀ S₁ : Subgroup G} (hidx : S₀.relIndex
     · exact absurd h1 hhS
     · exact h1
   set a := h * d with hadef
-  have hb : d⁻¹ * a * d ∈ S₁ := inv_mul_mul_mem_of_mem_normalizer hdS₁ ha
+  have hb : d⁻¹ * a * d ∈ S₁ := inv_conj_mem_of_mem_normalizer hdS₁ ha
   have hc : (d * d)⁻¹ ∈ S₁ := inv_mem hdd
   have hc₀ : (d * d)⁻¹ ∉ S₀ := fun h' => hdd₀ (by simpa using inv_mem h')
   have hab : a ∈ S₀ ↔ d⁻¹ * a * d ∈ S₀ := by
     constructor
-    · exact fun h' => inv_mul_mul_mem_of_mem_normalizer hdS₀ h'
+    · exact fun h' => inv_conj_mem_of_mem_normalizer hdS₀ h'
     · intro h'
       have h1 := (mem_normalizer_iff.1 hdS₀ _).1 h'
       have h2 : d * (d⁻¹ * a * d) * d⁻¹ = a := by group
@@ -83,14 +83,14 @@ theorem false_of_mul_self_mul_mem
   have htS₀' : t ∉ S₀ := fun h => hconj 1 (by simpa using hS₀N h)
   set S₁ : Subgroup G := S₀ ⊔ zpowers t with hS₁def
   have hS₁p : IsPGroup 2 S₁ :=
-    isPGroup_sup_zpowers_of_mem_normalizer hS₀p htS₀ (isPGroup_zpowers_two_of_mul_self ht2)
-  have htS₁ : t ∈ S₁ := mem_sup_right (mem_zpowers t)
+    isPGroup_sup_zpowers_of_mem_normalizer hS₀p htS₀ (isPGroup_zpowers_of_mul_self ht2)
+  have htS₁ : t ∈ S₁ := Subgroup.mem_sup_right (mem_zpowers t)
   have hdN₁ : d ∈ normalizer (S₁ : Set G) :=
-    mem_normalizer_sup_of_mem_of_mem_normalizer hdS₀ (mem_normalizer_zpowers_of_mul_eq_mul hdt.symm)
+    mem_normalizer_sup_of_mem hdS₀ (mem_normalizer_zpowers_of_mul_eq_mul hdt.symm)
   have hdd' : d * d = d * d * t * t := by rw [mul_assoc (d * d) t t, ht2, mul_one]
   have hddQt : d * d ∈ Q₀ ⊔ zpowers t := by
     rw [hdd']
-    exact mul_mem (mem_sup_left hdd4) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left hdd4) (Subgroup.mem_sup_right (mem_zpowers t))
   have hdd : d * d ∈ S₁ := sup_le_sup_right hQS _ hddQt
   have hdd₀ : d * d ∉ S₀ := fun h => htS₀' (by
     have h1 : t = (d * d)⁻¹ * (d * d * t) := by group
@@ -110,7 +110,7 @@ theorem false_of_mul_self_mul_mem
     (fun h => hdS (sup_le_sup_right hQS _ h)) hddQt hle
   have hodd : ¬ 2 ∣ S.index := by
     refine not_two_dvd_index_of_forall_conj hSp hmax fun s hsN _ => ?_
-    have htS : t ∈ S := mem_sup_left htS₁
+    have htS : t ∈ S := Subgroup.mem_sup_left htS₁
     have hyS : s * t * s⁻¹ ∈ S := (mem_normalizer_iff.1 hsN t).1 htS
     have hy2 : s * t * s⁻¹ * (s * t * s⁻¹) = 1 := by
       calc s * t * s⁻¹ * (s * t * s⁻¹) = s * (t * t) * s⁻¹ := by group
@@ -119,13 +119,13 @@ theorem false_of_mul_self_mul_mem
       by_contra h
       exact hsq _ hyS h (by rw [hy2]; exact one_mem _)
     have hyt : s * t * s⁻¹ * t ∈ S₀ := by
-      rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htS₀ hyS₁ with h | h
+      rcases diag_mem_sup_zpowers ht2 htS₀ hyS₁ with h | h
       · exact absurd (hS₀N h) (by simpa using hconj s⁻¹)
       · exact h
     have h3 : s * t * s⁻¹ * t * t = s * t * s⁻¹ := by rw [mul_assoc _ t t, ht2, mul_one]
     obtain ⟨z, hzS₀, hz⟩ := hThom _ hyt (by rw [h3]; exact hy2)
     rw [h3] at hz
-    exact ⟨z, mem_sup_left (mem_sup_left hzS₀), hz⟩
+    exact ⟨z, Subgroup.mem_sup_left (Subgroup.mem_sup_left hzS₀), hz⟩
   have hCN : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
     CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard hset.standardSetting.standard htC ht
   have htL : t ∉ L := by
@@ -157,7 +157,7 @@ theorem false_of_mul_self_mul_mem
     mem_centralizer_singleton_iff.2 ((mem_centralizer_iff.1 htC) l hl)
   have hyC : y ∈ centralizer ({t} : Set G) := mul_mem (inv_mem hlt) hdC
   have hyp : IsPGroup 2 (zpowers y) := by
-    refine isPGroup_zpowers_of_pow_two_pow_eq_one (n := 2) ?_
+    refine ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 2) ?_
     rw [show (2 : ℕ) ^ 2 = 2 + 2 from rfl, pow_add, sq, hyt, ht2]
   obtain ⟨w, hwC, hwx⟩ := exists_conj_mem_of_maximal (hSp.to_le inf_le_left) inf_le_right hmax
     hyC hyp
@@ -173,7 +173,7 @@ theorem false_of_mul_self_mul_mem
     have hxL := sup_inf_centralizer_le_sup hset hK e ht hKt c hW₁t htN Kc
       (mem_inf.2 ⟨sup_le_sup_right hS₀N _ hx, (mem_inf.1 hwx).2⟩)
     have hwN : w ∈ normalizer ((L ⊔ zpowers t : Subgroup G) : Set G) :=
-      mem_normalizer_sup_of_mem_of_mem_normalizer (hCN hwC)
+      mem_normalizer_sup_of_mem (hCN hwC)
         (mem_normalizer_zpowers_of_mul_eq_mul hwt.symm)
     have hyL : y ∈ L ⊔ zpowers t := by
       have h1 := (mem_normalizer_iff.1 hwN x).1 hxL
@@ -182,7 +182,7 @@ theorem false_of_mul_self_mul_mem
     apply hdL
     have h3 : d = l * y := by rw [hydef]; group
     rw [h3]
-    exact mul_mem (mem_sup_left hl) hyL
+    exact mul_mem (Subgroup.mem_sup_left hl) hyL
   have hxo : orderOf x = 2 ^ 2 := by
     refine orderOf_eq_prime_pow (p := 2) (n := 1) ?_ ?_
     · rw [pow_one, sq, hxx]
@@ -203,7 +203,7 @@ theorem false_of_mul_self_mul_mem
       exact hsq _ hy'S hy'S₁ (by rw [h1]; exact one_mem _)
   have hfus : ∀ g : G, g⁻¹ * x * g ∉ S₁ := by
     intro g hg
-    have h1 := mul_self_mem_of_mem_sup_zpowers ht2 htS₀ hg
+    have h1 := ClassicalInvolution.Disconnected.AschTight.mul_self_mem_of_mem_sup_zpowers ht2 htS₀ hg
     have h2 : g⁻¹ * x * g * (g⁻¹ * x * g) = g⁻¹ * (x * x) * g := by group
     rw [h2, hxx] at h1
     exact hconj g (hS₀N h1)

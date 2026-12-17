@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNFam
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,7 +20,7 @@ variable {X : Type} [Group X] [Finite X] {L K : Subgroup X} {x y : X}
 theorem card_mulAut_eq_card_outer_mul (h : Lem711Cfg X L K x y) :
     Nat.card (MulAut ↥L) = Nat.card (Outer ↥L) * Nat.card ↥L := by
   have hc : Function.Injective (MulAut.conj : ↥L →* MulAut ↥L) :=
-    IVK.GHInv.conj_injective_of_center_eq_bot h.center_L_eq_bot
+    conj_inj_of_center_bot h.center_L_eq_bot
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (inner ↥L)
   have h2 : Nat.card ↥(inner ↥L) = Nat.card ↥L :=
     (Nat.card_congr (MonoidHom.ofInjective hc).toEquiv).symm
@@ -85,10 +86,6 @@ theorem lem711_empty_of_comp_top {P : (X : Type) → [Group X] → Prop}
     rw [htop']
     exact Subgroup.mem_top _
   exact hy
-
-theorem isMulCommutative_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hB : IsMulCommutative B) : IsMulCommutative A :=
-  ⟨⟨fun a b => e.injective (by rw [map_mul, map_mul]; exact hB.is_comm.comm _ _)⟩⟩
 
 theorem lem711_empty_of_cent_card_comm {P : (X : Type) → [Group X] → Prop}
     (hOut : ∀ (L : Type) [Group L] [Finite L], P L → IsMulCommutative (Outer L))

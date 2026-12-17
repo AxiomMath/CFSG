@@ -18,7 +18,7 @@ section ON
 theorem s3_statedClassicalModel :
     CFSG.Assembly.LowTwoRank.StatedClassicalModel S3 .PSL 3 2 2 := by
   refine ⟨⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩, PSL3Four.F4,
-    inferInstance, inferInstance, card_F4, ⟨?_⟩⟩
+    inferInstance, inferInstance, CFSG.ComponentClassification.PSL3Four.natCard_F4', ⟨?_⟩⟩
   exact (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL
     3 PSL3Four.F4).symm.trans
     (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 PSL3Four.F4)

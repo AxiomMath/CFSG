@@ -55,14 +55,6 @@ theorem sp4Full_of_sp4U_gen4 (hG : Gen4 G) (h : PUHyp M T L) (hU : IsSp4U M T L)
     omega
   · exact ⟨1, ZMod 2, inferInstance, inferInstance, α, le_rfl, by simp, hα, hnat⟩
 
-theorem card_zloc (h : PUHyp M T L) {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ) :
-    Nat.card (Zloc h.le L δ) = Nat.card (Zq M L) := by
-  obtain ⟨g, rfl⟩ := (PU.isMVtx_iff _).1 hδ
-  rw [zloc_smul h, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have : Zloc h.le L (baseA (puAmalgam h.le)) = imM h.le (Zq M L) :=
-    puTrans_baseA h.le (S4A.Zq_normal h)
-  rw [this, S33.card_imM h.le Zq_le]
-
 theorem card_Zq_mul_card_Uq_le (h : PUHyp M T L) (hX : Xq M = Zq M L ⊔ Uq M T L)
     (hZU : Zq M L ⊓ Uq M T L = ⊥) :
     Nat.card (Zq M L) * Nat.card (Uq M T L) ≤ Nat.card (Xq M) := by

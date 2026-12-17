@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Statement
 public import CFSG.LocalAnalysis.QuasithinUnique.ComponentNormalization
 public import CFSG.Walter.AStar.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,13 +15,6 @@ open CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.AschbacherTheorem
 section Abstract
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_mul_self {s : G} (hs : s * s = 1) :
-    IsPGroup 2 (Subgroup.zpowers s) :=
-  IsPGroup.of_card_dvd_pow (n := 1) (by
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hs))
 
 theorem exists_smul_eq_of_le (M : Subgroup G) {Q R : Sylow 2 G} (hQ : (Q : Subgroup G) ≤ M)
     (hR : (R : Subgroup G) ≤ M) : ∃ m ∈ M, m • Q = R := by
@@ -34,7 +28,7 @@ theorem exists_conj_mem_of_le (M : Subgroup G) {Q : Sylow 2 G} (hQ : (Q : Subgro
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set s' : M := ⟨s, hs⟩
   have hs'2 : IsPGroup 2 (Subgroup.zpowers s') :=
-    isPGroup_zpowers_of_mul_self (Subtype.ext hs2)
+    isPGroup_two_zpowers_of_mul_self (Subtype.ext hs2)
   obtain ⟨R, hR⟩ := hs'2.exists_le_sylow
   obtain ⟨m, hm⟩ := MulAction.exists_smul_eq M (Q.subtype hQ) R
   have hsR : s' ∈ (R : Subgroup M) := hR (Subgroup.mem_zpowers s')
@@ -142,7 +136,7 @@ theorem centralizers_eq_top_or_isBenderGroup [IsSimpleGroup G] (Q : Sylow 2 G)
   have hSylC : ∀ s : G, s * s = 1 → ∃ R : Sylow 2 G, (R : Subgroup G) ≤ Subgroup.centralizer {s} ∧
       s ∈ (R : Subgroup G) := by
     intro s hs2
-    have hs2' : IsPGroup 2 (Subgroup.zpowers s) := isPGroup_zpowers_of_mul_self hs2
+    have hs2' : IsPGroup 2 (Subgroup.zpowers s) := isPGroup_two_zpowers_of_mul_self hs2
     obtain ⟨R, hR⟩ := hs2'.exists_le_sylow
     have hsR : s ∈ (R : Subgroup G) := hR (Subgroup.mem_zpowers s)
     refine ⟨R, fun r hr => ?_, hsR⟩

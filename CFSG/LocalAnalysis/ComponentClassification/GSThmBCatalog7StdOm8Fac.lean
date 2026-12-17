@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.ClassicalInvolution.Orders.OrthogonalIndex
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthWitness
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorOrthogonal
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -14,17 +15,6 @@ open CFSG Subgroup Module QuadraticMap CFSG.ClassicalGroups.Orthogonal
 section Product
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem pComponent_map_injective_normal [Finite Y] (φ : X →* Y) (hφ : Function.Injective φ)
-    [φ.range.Normal] {L : Subgroup X} (hL : IsPComponent 2 L) : IsPComponent 2 (L.map φ) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set e := MonoidHom.ofInjective hφ
-  have h1 := CatalogueBAlternating.pComponent_of_normal_subgroup 2 φ.range (L.map e.toMonoidHom)
-    (CatalogueBAlternating.pComponent_map_equiv 2 e L hL)
-  have h2 : (L.map e.toMonoidHom).map φ.range.subtype = L.map φ := by
-    rw [map_map]
-    rfl
-  rwa [h2] at h1
 
 theorem map_inl_eq_prod_bot (L : Subgroup X) :
     L.map (MonoidHom.inl X Y) = L.prod (⊥ : Subgroup Y) := by
@@ -67,14 +57,14 @@ variable [Finite X] [Finite Y]
 theorem isPComponent_prod_bot {L : Subgroup X} (hL : IsPComponent 2 L) :
     IsPComponent 2 (L.prod (⊥ : Subgroup Y)) := by
   have := inl_range_normal (X := X) (Y := Y)
-  have h := pComponent_map_injective_normal (MonoidHom.inl X Y)
+  have h := QPUAlt.isPComponent_map_of_injective (MonoidHom.inl X Y)
     (fun _ _ h => (Prod.ext_iff.mp h).1) hL
   rwa [map_inl_eq_prod_bot] at h
 
 theorem isPComponent_bot_prod {L : Subgroup Y} (hL : IsPComponent 2 L) :
     IsPComponent 2 ((⊥ : Subgroup X).prod L) := by
   have := inr_range_normal (X := X) (Y := Y)
-  have h := pComponent_map_injective_normal (MonoidHom.inr X Y)
+  have h := QPUAlt.isPComponent_map_of_injective (MonoidHom.inr X Y)
     (fun _ _ h => (Prod.ext_iff.mp h).2) hL
   rwa [map_inr_eq_bot_prod] at h
 
@@ -87,7 +77,7 @@ variable {K W : Type} [Field K] [Finite K] [AddCommGroup W] [Module K W] [Finite
 theorem isPComponent_commutator {Q : QuadraticForm K W}
     (hq : IsQuasisimple (commutator (TauCeti.QuadraticMap.orthogonalGroup Q))) :
     IsPComponent 2 (commutator (TauCeti.QuadraticMap.orthogonalGroup Q)) :=
-  LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent
+  GH74.E2.isPComponent_two_of_component
     ⟨hq, (inferInstance : (commutator (TauCeti.QuadraticMap.orthogonalGroup Q)).Normal).isSubnormal⟩
 
 open LocalAnalysis.ComponentInitial CatalogueBOrthogonalFourSplit in
@@ -103,7 +93,7 @@ theorem exists_pComponent_split_four (hodd : Odd (Nat.card K)) (hK3 : Nat.card K
   have hsub : L.IsSubnormal :=
     Subgroup.IsSubnormal.trans hLD hn₁.isSubnormal
       (inferInstance : (commutator (TauCeti.QuadraticMap.orthogonalGroup Q)).Normal).isSubnormal
-  exact ⟨L, LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent ⟨hq₁, hsub⟩⟩
+  exact ⟨L, GH74.E2.isPComponent_two_of_component ⟨hq₁, hsub⟩⟩
 
 open LocalAnalysis.ComponentInitial in
 theorem exists_pComponent_of_dim (hodd : Odd (Nat.card K)) {Q : QuadraticForm K W}

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.MSPOmega
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.MS93.M15LiftGen
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -126,50 +127,6 @@ theorem exists_omega5_quotient [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) (h
     rw [hψβ, QuotientGroup.eq_one_iff] at h1
     exact Subgroup.mem_subgroupOf.1 h1
 
-theorem exists_hom_two_of_not_mem {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
-    {D : Subgroup W} {z : W} (hz : z ∉ D) :
-    ∃ f : W →* Multiplicative (ZMod 2), (∀ d ∈ D, f d = 1) ∧ f z ≠ 1 := by
-  let _ : Module (ZMod 2) (Additive W) := AddCommGroup.zmodModule (n := 2) fun x => by
-    have := hW (Additive.toMul x)
-    apply Additive.toMul.injective
-    rw [toMul_nsmul, this, toMul_zero]
-  let D' : Submodule (ZMod 2) (Additive W) :=
-    { carrier := {x | Additive.toMul x ∈ D}
-      add_mem' := fun ha hb => D.mul_mem ha hb
-      zero_mem' := D.one_mem
-      smul_mem' := fun c x hx => by
-        fin_cases c
-        · show Additive.toMul ((0 : ZMod 2) • x) ∈ D
-          rw [zero_smul]
-          exact D.one_mem
-        · show Additive.toMul ((1 : ZMod 2) • x) ∈ D
-          rw [one_smul]
-          exact hx }
-  have hz' : Submodule.Quotient.mk (p := D') (Additive.ofMul z) ≠ 0 := by
-    rw [Ne, Submodule.Quotient.mk_eq_zero]
-    exact hz
-  obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual (ZMod 2) (Additive W ⧸ D'),
-      φ (Submodule.Quotient.mk (Additive.ofMul z)) ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    exact hz' ((Module.forall_dual_apply_eq_zero_iff (ZMod 2) _).1 hall)
-  let f : W →* Multiplicative (ZMod 2) :=
-    { toFun := fun w => Multiplicative.ofAdd (φ (D'.mkQ (Additive.ofMul w)))
-      map_one' := by
-        show Multiplicative.ofAdd (φ (D'.mkQ 0)) = 1
-        rw [map_zero, map_zero]
-        rfl
-      map_mul' := fun a b => by
-        show Multiplicative.ofAdd (φ (D'.mkQ (Additive.ofMul a + Additive.ofMul b))) = _
-        rw [map_add, map_add, ofAdd_add] }
-  refine ⟨f, fun d hd => ?_, fun h1 => hφ ?_⟩
-  · have h0 : D'.mkQ (Additive.ofMul d) = 0 := (Submodule.Quotient.mk_eq_zero _).2 hd
-    show Multiplicative.ofAdd (φ (D'.mkQ (Additive.ofMul d))) = 1
-    rw [h0, map_zero]
-    rfl
-  · have : Multiplicative.ofAdd (φ (D'.mkQ (Additive.ofMul z))) = 1 := h1
-    exact this
-
 theorem le_orthSp_of_omega5 [Finite F] {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {H : Subgroup (MulAut W)} {π : ↥(StatedSp 2 F) →* ↥H}
     {ψ : Multiplicative ((Fin 2 ⊕ Fin 2 → F) × F) →* W} (hψs : Function.Surjective ψ)
@@ -200,7 +157,7 @@ theorem exists_pi_of_ker (hAU : A ≤ Subgroup.normalizer (U : Set G))
       ∀ a : ↥A, ((π (α a) : ↥(autOn A U)) : MulAut ↥U) = conjAct U ⟨a, hAU a.2⟩ := by
   let χ : ↥A →* ↥(autOn A U) :=
     ((conjAct U).comp (Subgroup.inclusion hAU)).codRestrict (autOn A U)
-      (fun a => Setup.mem_autOn_iff.2 ⟨Subgroup.inclusion hAU a, a.2, rfl⟩)
+      (fun a => CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨Subgroup.inclusion hAU a, a.2, rfl⟩)
   have hker' : α.ker ≤ χ.ker := by
     intro a ha
     rw [MonoidHom.mem_ker]
@@ -220,7 +177,7 @@ theorem exists_pi_of_ker (hAU : A ≤ Subgroup.normalizer (U : Set G))
       ((QuotientGroup.quotientKerEquivOfSurjective α hsurj).symm (α a)) = χ a
     rw [e, QuotientGroup.lift_mk]
   refine ⟨π, fun x => ?_, fun a => by rw [hπa]; rfl⟩
-  obtain ⟨g, hgA, hgx⟩ := Setup.mem_autOn_iff.1 x.2
+  obtain ⟨g, hgA, hgx⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 x.2
   refine ⟨α ⟨g, hgA⟩, ?_⟩
   rw [hπa]
   apply Subtype.ext
@@ -292,7 +249,7 @@ theorem realizesVia_nat_of (hAU : A ≤ Subgroup.normalizer (U : Set G)) {Y : Su
     have hval : ((((π (α a₀) : ↥(autOn A U)) : MulAut ↥U) (u : ↥U) : ↥U) : G) =
         (a₀ : G) * ((u : ↥U) : G) * (a₀ : G)⁻¹ := by
       rw [hπa]
-      exact InternalSec.coe_conjAct_apply _ _
+      exact H13.Ch4.G2Ru.conjAct_apply_coe _ _
     exact hβ₁e a₀ (u : ↥U) _ hval
 
 end Module

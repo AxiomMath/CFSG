@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBlock
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PowerMap
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerPlaneAux
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +24,7 @@ theorem pow_two_pow_mem_of_sup_eq' {Y J T : Subgroup G}
   intro g hg
   have hTn : T ≤ normalizer (J : Set G) := hTY.trans hJn
   have hg' : g ∈ J ⊔ T := by rw [hsup]; exact hg
-  obtain ⟨j, hj, t, ht, rfl⟩ := CFSG.QuasithinUnique.Setup.Layer.mem_sup_mul hTn hg'
+  obtain ⟨j, hj, t, ht, rfl⟩ := exists_mul_of_sup hTn hg'
   obtain ⟨n, hn⟩ := hT2 ⟨t, ht⟩
   refine ⟨n, ?_⟩
   have ht1 : t ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn

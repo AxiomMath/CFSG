@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecC9Case5
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4d
 public import CFSG.Quasithin.Vol2.Ch10SecC9S3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -51,9 +55,9 @@ theorem centralizer_VI_le (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     have hTwVI : Tw ≤ Subgroup.normalizer (VI T L I J w : Set G) :=
       le_sup_right.trans (le_normalizer_VI T L I J w)
     have hLY : L ≤ Subgroup.normalizer ((VI T L I J w ⊓ fsuUL T L I : Subgroup G) : Set G) :=
-      fun l hl => mem_normalizer_inf' (hLVI hl) (le_normalizer_fsuUL T L I hl)
+      fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLVI hl) (le_normalizer_fsuUL T L I hl)
     have hTwY : Tw ≤ Subgroup.normalizer ((VI T L I J w ⊓ fsuUL T L I : Subgroup G) : Set G) :=
-      fun s hs => mem_normalizer_inf' (hTwVI hs) (hTwV1 hs)
+      fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTwVI hs) (hTwV1 hs)
     have hfix : fsuUL T L I ⊓ Subgroup.centralizer (Tw : Set G) ≤
         VI T L I J w ⊓ fsuUL T L I := le_inf (le_conjClosure _ _) inf_le_left
     rcases irrG_or_case5 (modCase_of h37 h38 hyp h1011 h1027 c.ht c.htn) hC' hK8a hK8b with
@@ -85,8 +89,8 @@ theorem centralizer_VI_le (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
       exact hv1 (Subtype.ext (Subtype.ext hv'))
     have hT1U : T1 T L ≤ Subgroup.normalizer
         ((fsuUL T L I ⊓ Subgroup.centralizer (fsuL0 T L : Set G) : Subgroup G) : Set G) :=
-      fun s hs => mem_normalizer_inf' (T1_le_normalizer_fsuUL T L I hs)
-        (mem_normalizer_centralizer' (SecA.le_fsuM T L hs.1))
+      fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (T1_le_normalizer_fsuUL T L I hs)
+        (mem_normalizer_centralizer_of_mem_normalizer (SecA.le_fsuM T L hs.1))
     obtain ⟨z, hzU, hz1, hzC⟩ :=
       exists_mem_centralizer_ne_one hT2 (inf_le_left.trans hV1T) inf_le_left hT1U hU
     have hzVI : z ∈ VI T L I J w := le_conjClosure _ _

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.R3c18D
 import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUOrderThree
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -60,13 +62,6 @@ theorem pow_psuConj_mul_psuField (σ : K ≃+* K) (A : unitaryIsom3 h) (n : ℕ)
   | zero => simp [normU]
   | succ m ih => rw [pow_succ, ih, normU, psuConj_mul_psuField_mul, ← pow_succ]
 
-theorem det_glAut (σ : K ≃+* K) (g : GL (Fin 3) K) :
-    GeneralLinearGroup.det (glAut σ g) =
-      Units.map (σ : K →* K) (GeneralLinearGroup.det g) := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, coe_glAut, Units.coe_map, GeneralLinearGroup.val_det_apply]
-  exact (RingHom.map_det σ.toRingHom _).symm
-
 theorem det_normU (σ : K ≃+* K) (A : unitaryIsom3 h) (n : ℕ) :
     GeneralLinearGroup.det ((normU σ A n : unitaryIsom3 h) : GL (Fin 3) K) =
       ∏ i ∈ Finset.range n, Units.map ((σ ^ i : K ≃+* K).toRingHom : K →* K)
@@ -76,7 +71,7 @@ theorem det_normU (σ : K ≃+* K) (A : unitaryIsom3 h) (n : ℕ) :
   | succ m ih =>
     rw [normU, Subgroup.coe_mul, map_mul, ih, Finset.prod_range_succ]
     congr 1
-    exact det_glAut (σ ^ m) _
+    exact RankThree.PartTwo.Sec14.Item148Rank.det_glAut148 (σ ^ m) _
 
 theorem psuConj_mem_inner_of_det (C : unitaryIsom3 h) {y : Kˣ} (hy : y ∈ normOneGp h)
     (hC : GeneralLinearGroup.det (C : GL (Fin 3) K) = y ^ 3) :
@@ -298,12 +293,6 @@ theorem exists_sq_u3 (σ : K ≃+* K) {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) {
     exact orderOf_dvd_of_pow_eq_one this
 
 end ElemAbelian
-
-theorem dvd_succ_of_dvd_pow_succ {p q : ℕ} (hp : p.Prime) (h : p ∣ q ^ p + 1) : p ∣ q + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [← ZMod.natCast_eq_zero_iff] at h ⊢
-  push_cast at h ⊢
-  rwa [ZMod.pow_card] at h
 
 section Frame
 

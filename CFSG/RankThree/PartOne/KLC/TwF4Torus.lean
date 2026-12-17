@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KLR.SectorTori
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 

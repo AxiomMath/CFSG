@@ -5,18 +5,13 @@ public import CFSG.CGT.T75Q.OrdersSL
 public import CFSG.Sporadic.Mathieu.M22
 public import CFSG.Sporadic.Mathieu.M23
 public import CFSG.Sporadic.Mathieu.M24
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.CGT.T75Q
 
 open CFSG.Open CFSG.CGT.Timmesfeld75 CFSG.CGT.T75P CFSG.Assembly.LowTwoRank
-
-theorem card_native_M23 :
-    Nat.card CFSG.Blueprint.NativeSporadic.M23 = 10200960 := by
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-  exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans
-    CFSG.M23.M23Group.card_M23
 
 theorem card_eq_of_sixteen
     {K : Type} [Group K] [Finite K] {Tb : Subgroup K} (hstd : StdPair K Tb) (hnb : NonBender K)
@@ -39,7 +34,7 @@ theorem card_eq_of_sixteen
       subst hm5
       left
       have hF2 : Nat.card F = 2 := by simpa using hFc
-      rw [hKc, card_statedProj_of_card_two 5 hF2, card_SL_five_two hF2]
+      rw [hKc, card_statedProj_of_card_two 5 hF2, card_sl_five hF2]
     · have hm3' : m = 3 := by omega
       subst hm3'
       exfalso
@@ -63,7 +58,7 @@ theorem card_eq_of_sixteen
     obtain ⟨e⟩ := h23
     have hc : Nat.card K = 10200960 := by
       rw [Nat.card_congr e.toEquiv]
-      exact card_native_M23
+      exact Sporadic.Schreier.m23_card
     rw [hc] at hdvd
     exact absurd hdvd (by norm_num)
   · right

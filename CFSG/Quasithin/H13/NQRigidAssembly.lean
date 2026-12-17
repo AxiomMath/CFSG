@@ -58,7 +58,7 @@ theorem rigidEscape_normal_of_irreducible (hcen : FactCenterOddPart) (houter : F
   have hX'A₀ : X' ≤ A₀ := le_inf hX'A' E.x_normalizes
   have hA₀N : A₀ ≤ normalizer (X' : Set H) := inf_le_left.trans hAN
   have hA₀Q : A₀ ≤ normalizer (((CFSG.pCore 2 X').map X'.subtype : Subgroup H) : Set H) :=
-    hA₀N.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    hA₀N.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hlat := isFrattiniLatticeIrreducible_of hirr0
   have hHSQ := isSQTKCat_centralizer h E.mem_u E.ne_one
   have hESQ := isSQTKCat_quotient_pCore hHSQ

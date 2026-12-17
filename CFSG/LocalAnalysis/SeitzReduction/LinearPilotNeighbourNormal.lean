@@ -10,6 +10,10 @@ import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Out
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionGenericSetting
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -235,7 +239,7 @@ theorem nonempty_fieldNeighbourParam_rootTorus_or_swap_of_transvection (hset : S
   have := finite_of_card_eq_two_pow hKc
   have := charP_two_of_card_eq_two_pow hKc
   obtain ⟨g, y, hy1, hyD, hg⟩ := exists_conj_eq_mul_mem_blockSL_compl_pair e
-    (le_centralizer_of_mem_centralizer htC) (by omega) hab hR5
+    (le_centralizer_singleton_of_mem htC) (by omega) hab hR5
   have hyG : (y : G) ∈ modelToG e (blockSL (K := K) (({a, b} : Finset (Fin n))ᶜ)) :=
     (mem_modelToG e).2 ⟨e y, hyD, by simp⟩
   have hy2 : orderOf (y : G) = 2 := by

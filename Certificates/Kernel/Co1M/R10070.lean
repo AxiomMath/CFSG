@@ -26,9 +26,8 @@ theorem invLoop_steps {M : Nat} : ∀ (j fuel C Rs : Nat), j < fuel → stepsK M
     invRowsLoop (unpackR 24 M) fuel (unpackR 24 C) = unpackR 24 Rs
   | 0, fuel + 1, C, Rs, _, h => by
     obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
-    rw [invRowsLoop, CFSG.KC.F2W.mulRows_unpackR, Nat.eq_of_beq_eq_true h1, TwoBK.unpackR_idF,
-      beq_self_eq_true]
-    simp only [↓reduceIte, Nat.eq_of_beq_eq_true h2]
+    rw [invRowsLoop, CFSG.KC.F2W.mulRows_unpackR, Nat.eq_of_beq_eq_true h1, TwoBK.unpackR_idF]
+    simp only [beq_self_eq_true, ↓reduceIte, Nat.eq_of_beq_eq_true h2]
   | j + 1, fuel + 1, C, Rs, hj, h => by
     change CFSG.KC.M1F2.strictB (mulF 24 C M) (fun N =>
       andB (notB (Nat.beq N (idF 24))) (stepsK M j N Rs)) = true at h
@@ -37,8 +36,8 @@ theorem invLoop_steps {M : Nat} : ∀ (j fuel C Rs : Nat), j < fuel → stepsK M
     rw [hs] at h
     obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
     have hne : Nat.beq (mulF 24 C M) (idF 24) = false := notB_true' h1
-    rw [invRowsLoop, CFSG.KC.F2W.mulRows_unpackR,
-      unpackR_ne_id (TwoBK.canon_mulF C M) hne]
+    rw [invRowsLoop, CFSG.KC.F2W.mulRows_unpackR]
+    simp only [unpackR_ne_id (TwoBK.canon_mulF C M) hne, Bool.false_eq_true, ↓reduceIte]
     exact invLoop_steps j fuel _ Rs (by omega) h2
 where
   notB_true' {b : Bool} (h : notB b = true) : b = false := by

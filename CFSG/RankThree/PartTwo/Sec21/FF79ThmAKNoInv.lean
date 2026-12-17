@@ -39,20 +39,6 @@ theorem exists_orderOf_five_of_l24 {Y : Type} [Group Y] [Finite Y] (K : Subgroup
   obtain ⟨k, hk⟩ := exists_prime_orderOf_dvd_card' (G := K) 5 (by rw [hKcard]; norm_num)
   exact ⟨k, k.2, by rw [Subgroup.orderOf_coe]; exact hk⟩
 
-theorem statedScalars_subgroupOf_card_two {F : Type} [Field F] (hF : Nat.card F = 2) (n : ℕ) :
-    (StatedScalars (Fin n) F).subgroupOf (StatedSL n F) = ⊥ := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F)).1 hF
-  rw [eq_bot_iff]
-  intro g hg
-  obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.1 hg
-  have hc1 : c = 1 := by
-    apply Units.ext
-    rw [huniq c.val c.ne_zero, ← huniq 1 one_ne_zero]; rfl
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hc, hc1, map_one]
-  rfl
-
 theorem ff79KNoInvA5_holds : FF79KNoInvA5 := by
   intro Y _ _ n hn hY K hK t ht hKt
   obtain ⟨z, hzK, hz⟩ := exists_orderOf_five_of_l24 K hK

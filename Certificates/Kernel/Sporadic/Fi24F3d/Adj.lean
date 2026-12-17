@@ -10,7 +10,6 @@ public import Certificates.Kernel.Sporadic.Fi24F3d.Data
 import Certificates.Kernel.Sporadic.Fi24F3d.P
 import Mathlib.Tactic.Group
 public import CFSG.Sporadic.Fi24.Orbit
-public import Certificates.Certificate1016Base
 
 public section
 
@@ -435,3 +434,15 @@ theorem KnModel.card {g : GL (Fin 781) (ZMod 3)} {n : ℕ} (M : KnModel g n) :
 end CertificateChecks.KernelFi24F3d
 
 end
+
+namespace CertificateChecks.KernelFi24F3d
+open CertificateChecks.KernelFi24Orb
+open CFSG.KC.Fi24FixC
+open CFSG.KC.Fi24FixK
+
+public theorem act_xw_iff {w : List ℕ} (hw : ∀ g ∈ w, g < 12) {r : ℕ} (hr : r < N) :
+    act (xw w) (ψ r) = ψ r ↔ walk CFSG.KD.Fi24Fix.TG w r = r := by
+  rw [← act_inv_eq_iff, act_xw_inv hw hr]
+  exact ⟨ψ_inj (walk_lt hw hr) hr, fun h => by rw [h]⟩
+
+end CertificateChecks.KernelFi24F3d

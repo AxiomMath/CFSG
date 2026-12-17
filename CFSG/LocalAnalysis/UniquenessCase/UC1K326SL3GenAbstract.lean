@@ -3,6 +3,7 @@ module
 public import TauCeti.GroupTheory.FixedSubgroup
 public import CFSG.GroupTheory.ThompsonIsomorphism
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -30,11 +31,6 @@ structure ModelHyp (α : MulAut G) (T : Subgroup G) : Prop where
 
 @[expose] def ModelGen (G : Type*) [Group G] : Prop :=
   ∀ (α : MulAut G) (T : Subgroup G), ModelHyp α T → T ⊔ fixSub α = ⊤
-
-private theorem aut_cube_apply {α : MulAut G} (hα : α ^ 3 = 1) (x : G) :
-    α (α (α x)) = x := by
-  have := congrArg (fun β : MulAut G => β x) hα
-  simpa [pow_succ] using this
 
 private def autRestrict {α : MulAut G} {T : Subgroup G} (hTα : ∀ t ∈ T, α t ∈ T) (t : ↥T) :
     ↥T := ⟨α t, hTα t t.2⟩
@@ -92,10 +88,10 @@ private theorem autRestrict_quot_eq {α : MulAut G} {T : Subgroup G} (hα : α ^
       QuotientGroup.leftRel_apply.mpr (hcomp a b (QuotientGroup.leftRel_apply.mp hab)))
   have hf3 : f ^ 3 = 1 := by
     funext c
-    induction c using Quotient.inductionOn' with
+    induction c using Quotient.inductionOn with
     | _ s =>
       have e : autRestrict hTα (autRestrict hTα (autRestrict hTα s)) = s :=
-        Subtype.ext (aut_cube_apply hα s)
+        Subtype.ext (cC_cube hα s)
       show f (f (f (Quotient.mk'' s))) = Quotient.mk'' s
       rw [show f (Quotient.mk'' s) = Quotient.mk'' (autRestrict hTα s) from rfl,
         show f (Quotient.mk'' (autRestrict hTα s)) =
@@ -151,7 +147,7 @@ theorem commutator_fixed {α : MulAut G} {T : Subgroup G} (hH : ModelHyp α T) {
   have hfF : f ∈ fixSub α := hcos t ht
   have hαf : α f = f := mem_fixSub.mp hfF
   have hαt : α t = t * f := by rw [hf]; group
-  have h3 : ∀ x, α (α (α x)) = x := aut_cube_apply hH.cube
+  have h3 : ∀ x, α (α (α x)) = x := cC_cube hH.cube
   have hu : t * (α t)⁻¹ = t * f⁻¹ * t⁻¹ := by rw [hαt]; group
   refine ⟨?_, ?_⟩
   · rw [hu]

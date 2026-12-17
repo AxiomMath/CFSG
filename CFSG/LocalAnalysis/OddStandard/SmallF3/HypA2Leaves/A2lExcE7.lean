@@ -89,7 +89,7 @@ theorem e7_levi_D6_recognition
     (U.equivMapOfInjective _ (adjointGroup .E7 K).subtype_injective).trans
       (MulEquiv.subgroupCongr (map_subtype_iSup_rankOne e7D6Node))
   exact ⟨LocalCores.isQuasisimple_of_mulEquiv e hqs,
-    lieModel_of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
+    LieModel.of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
 
 end Frame
 
@@ -239,8 +239,8 @@ theorem a2l_e7_datum_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
     rw [rootCharKernel_e7BitsA1D6 hK2, rootSpan_union_pair, ← subsystemGroup_eq_rootSpan]
   have hQmap : (rootGroup (rootOperatorFamily .E7) K e7Theta ⊔
       rootGroup (rootOperatorFamily .E7) K (-e7Theta)).map (adjointGroup .E7 K).subtype = Q := by
-    rw [Subgroup.map_sup, map_subtype_rootGroup _ isRoot_e7Theta,
-      map_subtype_rootGroup _ (IsRoot.neg isRoot_e7Theta)]
+    rw [Subgroup.map_sup, StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ isRoot_e7Theta,
+      StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg isRoot_e7Theta)]
   have hcomm' : Commutes (⨆ k, rankOne (adjDatum (rootOperatorFamily .E7) K).rootGroup
       (e7D6Node k)) (rootGroup (rootOperatorFamily .E7) K e7Theta ⊔
         rootGroup (rootOperatorFamily .E7) K (-e7Theta)) :=
@@ -277,7 +277,7 @@ theorem a2l_e7_datum_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
       (a2l_not_inChev2_of_card hC hm ?_)
     have hcard : Nat.card (↥H ⧸ center ↥H) = Open.ordD 6 (3 ^ 1) :=
       (ClassicalInvolution.card_statedClassicalModel_of_ne_two (by norm_num)
-        (GH74.statedClassicalModel_of_lieModel (by norm_num) hlieH)).2.2.2.2.1 rfl
+        (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hlieH)).2.2.2.2.1 rfl
     rw [hcard]
     decide
   exact a2l_datum_of_levi_a5 hK hz2 hz1 hHcomp hTU Ψ' hker' hAT hzA

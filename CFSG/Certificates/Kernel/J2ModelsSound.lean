@@ -4,6 +4,12 @@ public import CFSG.Certificates.Kernel.J2ModelsGen
 public import Certificates.Data.Kernel.Spor.Prim
 import CFSG.Certificates.Kernel.Child3Inv
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Order.SuccPred.Nat_2
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq_2
 
 public section
 
@@ -41,19 +47,8 @@ theorem colsFold_zero (yD : Nat → Nat → Nat × Nat) (mtA : Array (Array Nat)
     colsFold yD mtA gn pr 0 =
       (#[Array.replicate 4725 0], #[Array.ofFn (n := 4725) fun i => i.val]) := rfl
 
-theorem single0J {α : Type} [Inhabited α] (x : α) : (#[x] : Array α)[0]! = x := rfl
-
-theorem getElem!_push_ltJ {a : Array (Array Nat)} {x : Array Nat} {i : Nat} (h : i < a.size) :
-    (a.push x)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push x) i (by simp only [Array.size_push]; omega), getElem!_pos a i h,
-    Array.getElem_push_lt h]
-
 theorem getElem!_push_eqJ (a : Array (Array Nat)) (x : Array Nat) : (a.push x)[a.size]! = x := by
   rw [getElem!_pos (a.push x) a.size (by simp only [Array.size_push]; omega), Array.getElem_push_eq]
-
-theorem getElem!_ofFnJ {α : Type} [Inhabited α] {m : Nat} (f : Fin m → α) {i : Nat} (h : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, h⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simp only [Array.size_ofFn]; omega), Array.getElem_ofFn]
 
 theorem arr_eq_ofJ {α : Type} [Inhabited α] {a b : Array α} (hs : a.size = b.size)
     (h : ∀ i < a.size, a[i]! = b[i]!) : a = b := by
@@ -100,10 +95,10 @@ theorem colsStep_eq (F G : Nat → Nat) :
   refine Prod.ext ?_ ?_
   · refine arr_eq_ofJ (by rw [h1, Array.size_ofFn]) fun i hi => ?_
     rw [h1] at hi
-    rw [(h3 i hi).1, getElem!_ofFnJ _ hi]
+    rw [(h3 i hi).1, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   · refine arr_eq_ofJ (by rw [h2, Array.size_ofFn]) fun i hi => ?_
     rw [h2] at hi
-    rw [(h3 i hi).2, getElem!_ofFnJ _ hi]
+    rw [(h3 i hi).2, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
 
 theorem decompColsG_sound {yD : Nat → Nat → Nat × Nat} {mtA : Array (Array Nat)} {gn pr : Nat → Nat}
     {P I : Nat → Nat → Nat}
@@ -129,14 +124,14 @@ theorem decompColsG_sound {yD : Nat → Nat → Nat × Nat} {mtA : Array (Array 
       refine ⟨rfl, rfl, fun a ha => ?_⟩
       have a0 : a = 0 := by omega
       subst a0
-      rw [single0J, single0J]
+      rw [singleton_get, singleton_get]
       refine ⟨arr_eq_ofJ (by rw [Array.size_replicate, Array.size_ofFn]) fun i hi => ?_,
         arr_eq_ofJ (by rw [Array.size_ofFn, Array.size_ofFn]) fun i hi => ?_⟩
       · rw [Array.size_replicate] at hi
-        rw [getElem!_ofFnJ _ hi, (h0 i hi).1, getElem!_pos _ i (by rw [Array.size_replicate]; exact hi),
+        rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, (h0 i hi).1, getElem!_pos _ i (by rw [Array.size_replicate]; exact hi),
           Array.getElem_replicate]
       · rw [Array.size_ofFn] at hi
-        rw [getElem!_ofFnJ _ hi, getElem!_ofFnJ _ hi, (h0 i hi).2]
+        rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, (h0 i hi).2]
     | succ k ih =>
       intro hk
       obtain ⟨s1, s2, hc⟩ := ih (by omega)
@@ -152,7 +147,7 @@ theorem decompColsG_sound {yD : Nat → Nat → Nat × Nat} {mtA : Array (Array 
           ((Array.ofFn (n := 3) fun k => Array.ofFn (n := 4725) fun i => yD k.val i.val)[
             gn (1 + k)]!)[i]! = yD (gn (1 + k)) i := by
         intro i hi
-        rw [getElem!_ofFnJ _ (hgn _ ha), getElem!_ofFnJ _ hi]
+        rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (hgn _ ha), GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
       have col : colsOuter yD mtA gn pr (colsFold yD mtA gn pr k) (1 + k) =
           ⟨(colsFold yD mtA gn pr k).1.push (Array.ofFn (n := 4725) fun i => P (1 + k) i.val),
             (colsFold yD mtA gn pr k).2.push (Array.ofFn (n := 4725) fun i => I (1 + k) i.val)⟩ := by
@@ -164,15 +159,15 @@ theorem decompColsG_sound {yD : Nat → Nat → Nat × Nat} {mtA : Array (Array 
         · refine Array.ext (by simp) fun i h1' _ => ?_
           have hi : i < 4725 := by simpa using h1'
           simp only [Array.getElem_ofFn]
-          rw [hY i hi, getElem!_ofFnJ _ (hy _ ha h1 i hi), (hP _ ha h1 i hi).1]
+          rw [hY i hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (hy _ ha h1 i hi), (hP _ ha h1 i hi).1]
         · refine Array.ext (by simp) fun i h1' _ => ?_
           have hi : i < 4725 := by simpa using h1'
           simp only [Array.getElem_ofFn]
-          rw [hY i hi, getElem!_ofFnJ _ (hy _ ha h1 i hi), (hP _ ha h1 i hi).2]
+          rw [hY i hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (hy _ ha h1 i hi), (hP _ ha h1 i hi).2]
       rw [hcf, col]
       refine ⟨by rw [Array.size_push, s1], by rw [Array.size_push, s2], fun a ha' => ?_⟩
       rcases Nat.lt_succ_iff_lt_or_eq.1 ha' with hlt | rfl
-      · rw [getElem!_push_ltJ (by rw [s1]; exact hlt), getElem!_push_ltJ (by rw [s2]; exact hlt)]
+      · rw [SuzOut.push_get_lt (by rw [s1]; exact hlt), SuzOut.push_get_lt (by rw [s2]; exact hlt)]
         exact hc a hlt
       · have e1 := getElem!_push_eqJ (colsFold yD mtA gn pr k).1
           (Array.ofFn (n := 4725) fun i => P (1 + k) i.val)
@@ -187,10 +182,10 @@ theorem decompColsG_sound {yD : Nat → Nat → Nat × Nat} {mtA : Array (Array 
   refine Prod.ext ?_ ?_
   · refine arr_eq_ofJ (by rw [s1, Array.size_ofFn]) fun a ha => ?_
     rw [s1] at ha
-    rw [(hc a ha).1, getElem!_ofFnJ _ ha]
+    rw [(hc a ha).1, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ha]
   · refine arr_eq_ofJ (by rw [s2, Array.size_ofFn]) fun a ha => ?_
     rw [s2] at ha
-    rw [(hc a ha).2, getElem!_ofFnJ _ ha]
+    rw [(hc a ha).2, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ha]
 
 theorem pcompK_assoc {n w p q r : Nat} (_ : canonK n w (mask w) (n * w) p = true)
     (_ : canonK n w (mask w) (n * w) q = true) (hr : canonK n w (mask w) (n * w) r = true) :
@@ -208,13 +203,6 @@ theorem pcomp_idR {n w p : Nat} (hp : canonK n w (mask w) (n * w) p = true) :
   have hn32 : n < 2 ^ 32 := by omega
   refine PF.eq_of_fields (PF.w_pos hw) (PF.pcomp_shr _ _ hn32 (PF.w_pos hw)) hp0 fun i hi => ?_
   rw [PF.pg_pcomp hn32 hi, PF.pg_pidn hn hw hi]
-
-theorem pcomp_idL {n w p : Nat} (hp : canonK n w (mask w) (n * w) p = true) :
-    pcomp n w (mask w) (pidn n w) p = p := by
-  obtain ⟨hn, hw, hp0, hp4⟩ := PF.canon_facts hp
-  have hn32 : n < 2 ^ 32 := by omega
-  refine PF.eq_of_fields (PF.w_pos hw) (PF.pcomp_shr _ _ hn32 (PF.w_pos hw)) hp0 fun i hi => ?_
-  rw [PF.pg_pcomp hn32 hi, PF.pg_pidn hn hw (hp4 i hi)]
 
 theorem decomp_sound {n w : Nat} {RP EL LP YT : Nat → Nat} {P I mt wit act : Nat → Nat → Nat}
     {yw : List (List Nat)} {gn' pr' : Nat → Nat}
@@ -282,7 +270,7 @@ theorem decomp_sound {n w : Nat} {RP EL LP YT : Nat → Nat} {P I mt wit act : N
     rcases Nat.eq_zero_or_pos a with h0a | h1
     · subst h0a
       obtain ⟨e1, e2⟩ := h0 i hi
-      rw [e1, e2, hE0, pcomp_idR (hcan i hi), pcomp_idL (hcan i hi)]
+      rw [e1, e2, hE0, pcomp_idR (hcan i hi), MulH.pidn_pcomp_canon (hcan i hi)]
       exact ⟨by norm_num, hi, rfl⟩
     · obtain ⟨hq, hg, hEa⟩ := hT a ha h1
       obtain ⟨hPa, hIa⟩ := hP a ha h1 i hi
@@ -292,7 +280,7 @@ theorem decomp_sound {n w : Nat} {RP EL LP YT : Nat → Nat} {P I mt wit act : N
           pcomp n w (mask w) (RP i) (YT (gn' a)) =
             pcomp n w (mask w) (EL (yD (gn' a) i).1) (RP (yD (gn' a) i).2) := by
         have h := hW _ (hY (gn' a) hg).1 0 (by norm_num) i hi
-        rw [← (hY (gn' a) hg).2, ← hyD (gn' a) hg i hi, hE0, pcomp_idL (hcan i hi)] at h
+        rw [← (hY (gn' a) hg).2, ← hyD (gn' a) hg i hi, hE0, MulH.pidn_pcomp_canon (hcan i hi)] at h
         exact h
       obtain ⟨hy1, hy2, hyE⟩ := hw0
       obtain ⟨ip, ii, iE⟩ := ih (pr' a) hq _ hy2 (by omega)

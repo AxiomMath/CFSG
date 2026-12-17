@@ -3,7 +3,6 @@ module
 public import CFSG.Quasithin.Background.HSp4A
 public import CFSG.Quasithin.Background.HSL3Bridge
 public import CFSG.Quasithin.Background.HPairBridge
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication

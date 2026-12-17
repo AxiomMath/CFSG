@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.SporCov.Words
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestPath
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestTwoCent
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -112,7 +113,7 @@ theorem cover_of_val_two [Finite G] {p : ℕ} (hp : p.Prime) (hval : (Nat.card G
     (hne : neOK E t = true) (hpow : E (repW t p) [] = true)
     (hgen : ∀ y, IsConj (ev t) y → SporKRestGenerating p y) : SporKRestCover p G :=
   sporKRest_cover_of_orderE hp hval (ev t) (CFSG.KD.SporCov.Model.ne_one hc ht hne)
-    (isPGroup_zpowers_of_pow (hM.pow ht hpow)) hgen
+    (ggIsPGroup_zpowers (hM.pow ht hpow)) hgen
 
 theorem cover_of_cl [Finite G] {p nL : ℕ} (hp : p.Prime) (hval : (Nat.card G).factorization p = 2)
     (hc : ∀ u, chW L u = true → ev u = 1 → E u [] = true) {t y₁ y₂ g₁ g₂ : List ℕ}
@@ -127,7 +128,7 @@ theorem cover_of_cl [Finite G] {p nL : ℕ} (hp : p.Prime) (hval : (Nat.card G).
   have hpow : ev t ^ p = 1 := by
     rw [hY, conj_pow, h₁, mul_one, mul_inv_cancel]
   exact sporKRest_cover_of_orderE hp hval (ev t) (CFSG.KD.SporCov.Model.ne_one hc ht hne)
-    (isPGroup_zpowers_of_pow hpow) (hM.generating_of_cl hp h ht htop)
+    (ggIsPGroup_zpowers hpow) (hM.generating_of_cl hp h ht htop)
 
 end Model
 

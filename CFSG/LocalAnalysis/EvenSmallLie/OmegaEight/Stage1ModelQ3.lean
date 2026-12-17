@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelAut
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Final
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeMain
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelLink
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -52,7 +54,7 @@ theorem pull_inf_bot (θ : L ≃* L') {A B : Subgroup X} (h : A ⊓ B = ⊥) :
 theorem mem_pull_of_normalizes [Finite X] (θ : L ≃* L') {U' : Subgroup X} (hU : U' ≤ L')
     (h : ∀ x ∈ L', x ∈ normalizer (U' : Set X) → x ∈ U') {g : G} (hg : g ∈ L)
     (hgN : g ∈ normalizer (pull θ U' : Set G)) : g ∈ pull θ U' := by
-  refine mem_pull.2 ⟨hg, h _ (θ ⟨g, hg⟩).2 (OmegaEight.mem_normalizer_of_conj_mem fun y hy => ?_)⟩
+  refine mem_pull.2 ⟨hg, h _ (θ ⟨g, hg⟩).2 (mem_normalizer_of_forall fun y hy => ?_)⟩
   have h1 : pullE θ y (hU hy) ∈ pull θ U' := (pullE_mem_pull (hU hy)).2 hy
   have h2 := (mem_normalizer_iff.1 hgN _).1 h1
   have h3 := theta_mem_of_mem_pull h2
@@ -134,7 +136,7 @@ theorem rep_sigTarget (j : Fin 6) : Rep (deg .plus) (sigTarget j) (sigTargetM j)
   have hp : ∀ i : Fin 6, Rep (deg .plus) (psiArr .plus (2 ^ (i : ℕ))) (psiM .plus (Pi.single i 1)) :=
     fun i => by
       have := (rep_psiM (ε := .plus) (Pi.single i 1)).1
-      rwa [vecBits_single] at this
+      rwa [Chain.vecBits_single] at this
   fin_cases j
   · exact hp 0
   · exact hp 1
@@ -148,7 +150,7 @@ theorem sigL_psiM (j : Fin 6) :
       sigTargetM j := by
   have ht : Rep 360 (psiTT .plus (2 ^ (j : ℕ))) (psiTMp (Pi.single j 1)) := by
     have := (rep_psiTM (ε := .plus) (Pi.single j 1)).1
-    rwa [vecBits_single] at this
+    rwa [Chain.vecBits_single] at this
   have h1 := rep_sig (restrict_psiTMp (Pi.single j 1)) ht
   exact eq_of_eqA h1 (rep_sigTarget j) (q3_parts.2.2.2.2.2.2.2.2.2.2.2 j j.2)
 
@@ -270,7 +272,7 @@ theorem normalizer_sup_of_shapeA [Finite G] {t : G} {L U : Subgroup G} (hA : Sha
       have := mul_mem (inv_mem (hUL hy)) hzL
       rwa [inv_mul_cancel_left] at this
   have htN : t ∈ normalizer ((U ⊔ zpowers t : Subgroup G) : Set G) :=
-    le_normalizer (mem_sup_right (mem_zpowers t))
+    le_normalizer (Subgroup.mem_sup_right (mem_zpowers t))
   intro x hxN hxt
   obtain ⟨l, hl, hxl⟩ := hA.mem_iff.1 (mem_centralizer_singleton_iff.2 hxt)
   have hlN : l ∈ normalizer ((U ⊔ zpowers t : Subgroup G) : Set G) := by
@@ -279,13 +281,13 @@ theorem normalizer_sup_of_shapeA [Finite G] {t : G} {L U : Subgroup G} (hA : Sha
     · have := mul_mem hxN (inv_mem htN)
       rwa [mul_inv_cancel_right] at this
   have hlU : l ∈ normalizer (U : Set G) :=
-    OmegaEight.mem_normalizer_of_conj_mem fun y hy =>
-      hsup _ ((mem_normalizer_iff.1 hlN y).1 (mem_sup_left hy))
+    mem_normalizer_of_forall fun y hy =>
+      hsup _ ((mem_normalizer_iff.1 hlN y).1 (Subgroup.mem_sup_left hy))
         (mul_mem (mul_mem hl (hUL hy)) (inv_mem hl))
   have hlU' := hN l hl hlU
   rcases hxl with rfl | rfl
-  · exact mem_sup_left hlU'
-  · exact mul_mem (mem_sup_left hlU') (mem_sup_right (mem_zpowers t))
+  · exact Subgroup.mem_sup_left hlU'
+  · exact mul_mem (Subgroup.mem_sup_left hlU') (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem exists_link_plus' [Finite G]
     (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a)

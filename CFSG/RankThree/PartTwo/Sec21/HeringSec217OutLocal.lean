@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutFinal
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -150,7 +151,7 @@ theorem CoverOut.exists_component_ge_iCore (h48 : Sec4.Item4_8) (h45 : Sec4.Item
   have ha1 : a ≠ 1 := fun h1 => hfr.not_mem (h1 ▸ Subgroup.one_mem _)
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({a} : Set G)) :=
     h.pair.toSec21Std.standing.toTheoremFourHyp.sectionFourHyp
-      (Sec6.centralizer_ne_top_of_ne_one h.pair.toSec21Std.standing.toTheoremFourHyp ha1)
+      (Sec17.Proof1711.centralizer_ne_top h.pair.toSec21Std.standing.toTheoremFourHyp ha1)
   have hLc : L ∈ thetaComponentsAt 3 c := h.mem_thetaComponentsAt
   have hE27 := Late.isE27_of_mem_partTwoE h.pair.mem_E.1
   obtain ⟨hJperf0, -⟩ : Group.IsPerfect ↥(perfectResidual ↥(L ⊓ Subgroup.centralizer ({a} : Set G))) ∧

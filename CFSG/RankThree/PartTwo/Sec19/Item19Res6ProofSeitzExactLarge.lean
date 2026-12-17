@@ -95,7 +95,7 @@ theorem conj_homology_mem (h : UnitaryFieldData ℓ f K) {Q : Subgroup (unitaryS
       ((y : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
         ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
         (((y : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ := by
-    rw [← val_inv_eq_star h y]
+    rw [← GH74.GLS.IVK.Proofs2.Std44UniConj.coe_inv_unitary h y]
     rfl
   rw [e, hg]
   exact conj_homMat h v hyP

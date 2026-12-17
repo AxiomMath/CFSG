@@ -47,11 +47,6 @@ private theorem tbSh_permAut_mem {p m : ℕ} {S : Finset (Fin m)} {π : Equiv.Pe
       exact (Fin.castSucc_lt_succ : j.castSucc < j.succ).ne (e.injective h')
     exact hle hmem
 
-private theorem tbSh_perm_le {p m : ℕ} (S : Finset (Fin m)) :
-    permSupportedAut m p S ≤ signedSupportedAut m p S := by
-  unfold permSupportedAut signedSupportedAut
-  exact Subgroup.closure_mono Set.subset_union_right
-
 private theorem tbSh_diag_mem {p m : ℕ} (S₀ : Finset (Fin m)) :
     ∀ (S : Finset (Fin m)), S ⊆ S₀ →
       ∀ (u : MulAut (Fin m → Multiplicative (ZMod p))) (ε : Fin m → ZMod p),

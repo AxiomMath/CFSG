@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Linear
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Symplectic
 public import CFSG.LocalAnalysis.SectionRank.ExceptionalModels
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructureTransport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -36,17 +38,9 @@ theorem uc22lb_orderOf_alt6Elt : orderOf uc22lbAlt6Elt = 2 ^ 2 := by
   · decide
   · decide
 
-theorem uc22lb_factorization_two_card_alt6 :
-    (Nat.card (alternatingGroup (Fin 6))).factorization 2 = 3 := by
-  have h : Nat.card (alternatingGroup (Fin 6)) = 2 ^ 3 * 45 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  rw [h]
-  exact factorization_two_pow_mul_odd (by decide)
-
 theorem uc22lb_twoRank_alt6_le_two : twoRank (alternatingGroup (Fin 6)) ≤ 2 :=
   twoRank_le_two_of_orderOf uc22lbAlt6Elt 2 uc22lb_orderOf_alt6Elt
-    uc22lb_factorization_two_card_alt6
+    SectionRank.QTK.Insp443.factorization_two_card_alt6
 
 @[expose] def uc22lbAlt7Elt : alternatingGroup (Fin 7) :=
   ⟨List.formPerm [0, 1, 2, 3] * List.formPerm [4, 5], by
@@ -58,18 +52,6 @@ theorem uc22lb_orderOf_alt7Elt : orderOf uc22lbAlt7Elt = 2 ^ 2 := by
   apply orderOf_eq_prime_pow (n := 1)
   · decide
   · decide
-
-theorem uc22lb_factorization_two_card_alt7 :
-    (Nat.card (alternatingGroup (Fin 7))).factorization 2 = 3 := by
-  have h : Nat.card (alternatingGroup (Fin 7)) = 2 ^ 3 * 315 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  rw [h]
-  exact factorization_two_pow_mul_odd (by decide)
-
-theorem uc22lb_twoRank_alt7_le_two : twoRank (alternatingGroup (Fin 7)) ≤ 2 :=
-  twoRank_le_two_of_orderOf uc22lbAlt7Elt 2 uc22lb_orderOf_alt7Elt
-    uc22lb_factorization_two_card_alt7
 
 theorem uc22lb_notSmall_of_big {L : Type} [Group L] [Finite L]
     (h3 : 3 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup L)) :
@@ -86,7 +68,7 @@ theorem uc22lb_notSmall_of_big {L : Type} [Group L] [Finite L]
     unfold twoRank at h1 h2
     omega
   · have h1 := twoRank_eq_of_mulEquiv e
-    have h2 := uc22lb_twoRank_alt7_le_two
+    have h2 := CFSG.GH74.SmallRanks.twoRank_alternatingGroup_seven_le_two
     unfold twoRank at h1 h2
     omega
 
@@ -473,11 +455,6 @@ theorem uc22lb_big_alt9 {L : Type} [Group L] (e : L ≃* alternatingGroup (Fin 9
       (CFSG.ProperTwoGeneratedCore.involution_zpowers_disjoint E₁ uc22lbAltZ uc22lbAlt_oz hzE)
   exact CFSG.SectionRank.le_pRank Nat.one_lt_two le_top hE (k := 1 + 1 + 1) hEcard
 
-theorem uc22lb_nonab_alt9 : ∃ a b : alternatingGroup (Fin 9), a * b ≠ b * a := by
-  refine ⟨⟨swap 0 1 * swap 2 3, by rw [Perm.mem_alternatingGroup]; decide⟩,
-    ⟨swap 0 4 * swap 1 5, by rw [Perm.mem_alternatingGroup]; decide⟩, ?_⟩
-  decide +kernel
-
 end Alt9
 
 section Nonabelian
@@ -502,7 +479,7 @@ theorem uc22lb_nonab_of_big {L : Type} [Group L]
   have hcomm' : ∀ a b : L, a * b = b * a := fun a b => by
     by_contra hne
     exact hcomm ⟨a, b, hne⟩
-  obtain ⟨P, hP, hN⟩ := hBT E hEne (CFSG.GH74.SmallRanks.isPGroup_two_of_isElemAbelian hE)
+  obtain ⟨P, hP, hN⟩ := hBT E hEne (Quasithin.G92.isPGroup_two_of_elem hE)
   have hnorm : Subgroup.normalizer (E : Set L) = ⊤ :=
     Subgroup.normalizer_eq_top_iff.mpr ⟨fun x hx g => by
       rw [hcomm' g x, mul_inv_cancel_right]
@@ -535,7 +512,7 @@ theorem uc22lb_classical_facts {L : Type} [Group L] {t : StatedLieTag} {m f : �
 theorem uc22lb_alt9_facts {L : Type} [Group L] (e : L ≃* alternatingGroup (Fin 9)) :
     ∃ _ : Finite L, 3 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup L) ∧ ∃ a b : L, a * b ≠ b * a := by
   obtain ⟨hfin, h3⟩ := uc22lb_big_alt9 e
-  obtain ⟨a, b, hab⟩ := uc22lb_nonab_alt9
+  obtain ⟨a, b, hab⟩ := exists_noncomm_alt9
   exact ⟨hfin, h3, e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
 end ClassicalFacts

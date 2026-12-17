@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionAlternatingFive
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -61,11 +63,11 @@ theorem sum_involutions (K : Subgroup H) (χ : H → ℂ)
   rw [← Finset.sum_filter_add_sum_filter_not _ (fun u => u ∈ K)]
   have hcard1 : ((Finset.univ.filter (fun u : H => orderOf u = 2)).filter
       (fun u => u ∈ K)).card = Nat.card {u : H // u ∈ K ∧ orderOf u = 2} := by
-    rw [Finset.filter_filter, CyclicSymmetricFour.card_filter_eq_nat_card]
+    rw [Finset.filter_filter, card_filter_eq_nat_card]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun _ => and_comm)
   have hcard2 : ((Finset.univ.filter (fun u : H => orderOf u = 2)).filter
       (fun u => u ∉ K)).card = Nat.card {u : H // u ∉ K ∧ orderOf u = 2} := by
-    rw [Finset.filter_filter, CyclicSymmetricFour.card_filter_eq_nat_card]
+    rw [Finset.filter_filter, card_filter_eq_nat_card]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun _ => and_comm)
   rw [Finset.sum_congr rfl fun u hu => hconst u t (by
       rw [Finset.mem_filter, Finset.mem_filter] at hu
@@ -152,7 +154,7 @@ theorem column_sum_core {H : Type u} [Group H] [Fintype H] (W : Subgroup H) [W.N
                 (basis.representation α).character 1 =
               4 * a * (Nat.card W : ℂ) / (c : ℂ) ^ 2 := by
   have hℓp : ℓ.Prime := Fact.out
-  have hWK : W ≤ Subgroup.centralizer (W : Set H) := CyclicInversion.le_centralizer_of_isCyclic W
+  have hWK : W ≤ Subgroup.centralizer (W : Set H) := le_centralizer_self_of_cyclic W
   have hKn : (Subgroup.centralizer (W : Set H)).Normal := Subgroup.normal_of_index_eq_two hindex
   have hWpos : 0 < Nat.card W := Nat.card_pos
   have hapos : 0 < a := ha ▸ Nat.card_pos
@@ -212,7 +214,7 @@ theorem column_sum_core {H : Type u} [Group H] [Fintype H] (W : Subgroup H) [W.N
       omega
     · exact hℓa h2
   have hPsyl : Nat.card P = ℓ ^ (Nat.card H).factorization ℓ := by
-    rw [hPcard, hHcard, Nat.factorization_mul (by positivity) hWpos.ne', Finsupp.add_apply,
+    rw [hPcard, hHcard, Nat.factorization_mul (by positivity) hWpos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hℓ2a, zero_add]
   obtain ⟨S, rfl⟩ : ∃ S : Sylow ℓ H, (S : Subgroup H) = P := ⟨Sylow.ofCard P hPsyl, rfl⟩
   have hSodd : Odd (Nat.card (S : Subgroup H)) := by
@@ -476,7 +478,7 @@ theorem odd_cyclic_A4_A5_inversion_normalizer_principal_sylow_column_sum
       rfl
     obtain ⟨J, π, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16⟩ :=
       column_sum_core W hodd (by norm_num) CyclicSymmetricFour.autEquiv
-        CyclicSymmetricFour.autEquiv_apply CyclicSymmetricFour.alternating_eq_one_of_forall_commute
+        CyclicSymmetricFour.autEquiv_apply alt_four_center
         CyclicSymmetricFour.alternating_involution_conj CyclicSymmetricFour.odd_involution_conj
         12 3 6 4 ha CyclicSymmetricFour.nat_card_alternating_involutions
         CyclicSymmetricFour.nat_card_odd_involutions (by norm_num) (by norm_num) hindex hinv ψ P₂
@@ -492,12 +494,12 @@ theorem odd_cyclic_A4_A5_inversion_normalizer_principal_sylow_column_sum
     norm_num
     ring
   · have ha : Nat.card (alternatingGroup (Fin 5)) = 60 :=
-      CyclicAlternatingFive.nat_card_alternating
+      card_alternatingGroup_fin_five
     obtain ⟨J, π, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16⟩ :=
       column_sum_core W hodd (by norm_num) CyclicAlternatingFive.autEquiv
         CyclicAlternatingFive.autEquiv_apply
-        CyclicAlternatingFive.alternating_eq_one_of_forall_commute
-        CyclicAlternatingFive.alternating_involution_conj
+        alternatingGroup_five_center
+        A5_invol_conj
         CyclicAlternatingFive.odd_involution_conj
         60 15 10 12 ha CyclicAlternatingFive.nat_card_alternating_involutions
         CyclicAlternatingFive.nat_card_odd_involutions (by norm_num) (by norm_num) hindex hinv ψ P₂

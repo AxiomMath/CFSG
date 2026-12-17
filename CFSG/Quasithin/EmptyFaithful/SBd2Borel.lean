@@ -99,7 +99,7 @@ theorem exists_sylow_of_borel {L U M : Subgroup G} (hLU : L ≤ Subgroup.normali
     have hgM : ((g : ↥(autOn L U)) : MulAut ↥U) ∈ autOn (M ⊓ L) U := by
       rw [hB]
       exact ⟨g.2, hgN⟩
-    obtain ⟨m, hmN, hmML, hmg⟩ := mem_autOn_iff_exists.mp hgM
+    obtain ⟨m, hmN, hmML, hmg⟩ := FLc.mem_autOn_iff.mp hgM
     obtain ⟨ℓ', hℓ'⟩ := hπs g
     have hmL : m ∈ L := hmML.2
     refine ⟨ℓ', ?_, ?_⟩

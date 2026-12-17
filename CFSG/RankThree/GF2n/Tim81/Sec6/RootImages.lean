@@ -13,6 +13,7 @@ import CFSG.GroupTheory.PCore.SubgroupOfNormalizer
 import CFSG.GroupTheory.SubgroupOfLattice
 import CFSG.GroupTheory.ChiefFactors.RadicalCentralizer
 public import CFSG.Timmesfeld.Transvection.AssembleRel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -135,13 +136,13 @@ theorem IsSUImage.inSubgroup_pCore_cenOf_eq {K : Type} [Group K] {X : Subgroup K
       (Subgroup.centralizer_le_normalizer (T : Set K))).mp
       (Subgroup.normal_subgroupOf_centralizer_normalizer (T : Set K))
   refine le_antisymm (CFSG.RankThree.GroupTheory.SteinbergBY.inSubgroup_pCore_mono hCN
-    fun x hx => CFSG.RankThree.GroupTheory.SteinbergBY.mem_normalizer_inf
+    fun x hx => mem_normalizer_inf_of_mem
       (Subgroup.le_normalizer hx.1) (hNC hx.2)) ?_
   exact CFSG.RankThree.GroupTheory.SteinbergBY.le_inSubgroup_pCore
-    (CFSG.RankThree.GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 2 _)
+    (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _)
     (le_inf ((CFSG.RankThree.GroupTheory.SteinbergBY.inSubgroup_pCore_le 2 _).trans inf_le_left)
       (hX.le_inSubgroup_pCore_normalizer hm4 hT).2)
-    (hCN.trans (CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 _))
+    (hCN.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _))
 
 theorem IsSUImage.natCard_pCore_normalizer {K : Type} [Group K] {X : Subgroup K}
     {Δ : Set (Subgroup K)} {f m : ℕ} {hf : 1 ≤ f} {hm : 2 ≤ m} (hX : IsSUImage X Δ f m hf hm)

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.BProg.B2.T3S1Abs
 public import CFSG.GH74.Generic.BProg.B3.S1DiagActFrame
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -38,15 +41,6 @@ variable (F) in
     rw [ha, diagonal_mul_diagonal, show (fun i => ε i * ε i) = fun _ => (1 : F) from funext hε.1,
       diagonal_one]
 
-theorem comm_of_diag {g h : GL (Fin 4) F} {ε δ : Fin 4 → F}
-    (hg : (g : Matrix (Fin 4) (Fin 4) F) = diagonal ε) (hh : (h : Matrix (Fin 4) (Fin 4) F) = diagonal δ) :
-    g * h = h * g := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, hg, hh, diagonal_mul_diagonal, diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
-
 theorem mul_self_of_mem_signDiag4 {g : GL (Fin 4) F} (hg : g ∈ signDiag4 F) : g * g = 1 := by
   obtain ⟨ε, hε, hg⟩ := hg
   apply Units.ext
@@ -57,22 +51,12 @@ theorem comm_of_mem_signDiag4 {g h : GL (Fin 4) F} (hg : g ∈ signDiag4 F) (hh 
     g * h = h * g := by
   obtain ⟨ε, -, hg⟩ := hg
   obtain ⟨δ, -, hh⟩ := hh
-  exact comm_of_diag hg hh
+  exact mul_comm_of_diag hg hh
 
 theorem det_of_mem_signDiag4 {g : GL (Fin 4) F} (hg : g ∈ signDiag4 F) :
     (g : Matrix (Fin 4) (Fin 4) F).det = 1 := by
   obtain ⟨ε, ⟨-, hεp⟩, hg⟩ := hg
   rw [hg, det_diagonal, Fin.prod_univ_four, hεp]
-
-theorem isElementaryAbelian_of_forall' {X : Type*} [Group X] {U : Subgroup X}
-    (hab : ∀ u ∈ U, ∀ v ∈ U, u * v = v * u) (hsq : ∀ u ∈ U, u * u = 1) :
-    CFSG.IsElementaryAbelian 2 ↥U := CFSG.IsElementaryAbelian.two_of_forall_mul_self hab hsq
-
-theorem eq_one_or_neg_one_of_mul_self {a : F} (ha : a * a = 1) : a = 1 ∨ a = -1 := by
-  have : (a - 1) * (a + 1) = 0 := by linear_combination ha
-  rcases mul_eq_zero.1 this with h | h
-  · exact Or.inl (sub_eq_zero.1 h)
-  · exact Or.inr (eq_neg_of_add_eq_zero_left h)
 
 @[expose] def bsign (b : Bool) : F := if b then -1 else 1
 
@@ -92,7 +76,7 @@ theorem bsign_decide {a : F} (ha : a * a = 1) : bsign (decide (a = -1)) = a := b
   unfold bsign
   split_ifs with h
   · exact (of_decide_eq_true h).symm
-  · rcases eq_one_or_neg_one_of_mul_self ha with h1 | h1
+  · rcases sign_cases ha with h1 | h1
     · exact h1.symm
     · exact absurd (decide_eq_true h1) h
 
@@ -195,7 +179,7 @@ theorem frame_mul_diag {P x d : GL (Fin 4) F} {δ : Fin 4 → F}
     (hd : (d : Matrix (Fin 4) (Fin 4) F) = diagonal δ) (hx : P⁻¹ * x * P ∈ signDiag4 F) :
     (P * d)⁻¹ * x * (P * d) ∈ signDiag4 F := by
   obtain ⟨ε, hε, hxε⟩ := hx
-  have hc : (P⁻¹ * x * P) * d = d * (P⁻¹ * x * P) := comm_of_diag hxε hd
+  have hc : (P⁻¹ * x * P) * d = d * (P⁻¹ * x * P) := mul_comm_of_diag hxε hd
   have e : (P * d)⁻¹ * x * (P * d) = P⁻¹ * x * P := by
     calc (P * d)⁻¹ * x * (P * d) = d⁻¹ * ((P⁻¹ * x * P) * d) := by group
       _ = d⁻¹ * (d * (P⁻¹ * x * P)) := by rw [hc]
@@ -213,7 +197,7 @@ theorem isE8_comap {X : Type*} [Group X] (ι : X →* GL (Fin 4) F) (hι : Funct
   have hWmem : ∀ w ∈ W, ∃ d ∈ signDiag4 F, w = P * d * P⁻¹ := by
     rintro _ ⟨d, hd, rfl⟩
     exact ⟨d, hd, rfl⟩
-  refine ⟨isElementaryAbelian_of_forall' ?_ ?_, ?_⟩
+  refine ⟨IsElementaryAbelian.two_of_forall_mul_self ?_ ?_, ?_⟩
   · intro u hu v hv
     apply hι
     obtain ⟨d, hd, hdu⟩ := hWmem _ hu

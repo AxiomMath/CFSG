@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H16.OmegaPlus6
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG.ASVolI.ChH
 @[expose] def evBlk (i : Fin 6) (p : Fin 8) : ZMod 2 := if p ∈ evBlkSet i then 1 else 0
 
 @[expose] def evVec (x : Fin 6 → ZMod 2) (p : Fin 8) : ZMod 2 := ∑ i, x i * evBlk i p
-
-private theorem zmod2_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 private theorem evBlk_sum_all : ∀ i : Fin 6, ∑ p, evBlk i p = 0 := by
   decide +kernel
@@ -141,7 +138,7 @@ theorem evDec_add {Z Z' : Fin 8 → ZMod 2} (hZ : ∑ p, Z p = 0) (hZ' : ∑ p, 
 
 @[expose] def evWt (Z : Fin 8 → ZMod 2) : ℕ := (Finset.univ.filter fun p => Z p = 1).card
 
-private theorem qPlus6_eq_evWt_all :
+public theorem qPlus6_eq_evWt_all :
     ∀ x : Fin 6 → ZMod 2, qPlus6 x = ((evWt (evVec x) / 2 : ℕ) : ZMod 2) := by
   decide +kernel
 
@@ -172,7 +169,7 @@ private theorem evWt_add_one (Z : Fin 8 → ZMod 2) : evWt (Z + 1) = 8 - evWt Z 
   have hiff : ∀ p, (Z + 1) p = 1 ↔ Z p = 0 := by
     intro p
     change Z p + 1 = 1 ↔ Z p = 0
-    rcases zmod2_eq_zero_or_one (Z p) with h | h <;> rw [h] <;> decide
+    rcases zmod2_cases (Z p) with h | h <;> rw [h] <;> decide
   have hset : (Finset.univ.filter fun p => (Z + 1) p = 1) =
       (Finset.univ.filter fun p => Z p = 0) := by
     apply Finset.filter_congr
@@ -182,7 +179,7 @@ private theorem evWt_add_one (Z : Fin 8 → ZMod 2) : evWt (Z + 1) = 8 - evWt Z 
       (Finset.univ.filter fun p => Z p = 0) := by
     apply Finset.filter_congr
     intro p _
-    rcases zmod2_eq_zero_or_one (Z p) with h | h <;> simp [h]
+    rcases zmod2_cases (Z p) with h | h <;> simp [h]
   have hsplit := Finset.card_filter_add_card_filter_not
     (s := (Finset.univ : Finset (Fin 8))) (p := fun p => Z p = 1)
   rw [hnot, Finset.card_univ, Fintype.card_fin] at hsplit
@@ -200,10 +197,6 @@ private theorem zmod2_half_eq_half_complement {w : ℕ} (hw8 : w ≤ 8) (heven :
     exact Nat.mul_div_cancel_left k (by norm_num)
   rw [h1, h2, Nat.mul_div_cancel_left (4 - k) (by norm_num)]
   interval_cases k <;> decide
-
-theorem qPlus6_eq_evWt (x : Fin 6 → ZMod 2) :
-    qPlus6 x = ((evWt (evVec x) / 2 : ℕ) : ZMod 2) :=
-  qPlus6_eq_evWt_all x
 
 @[expose] noncomputable def evAct (σ : Equiv.Perm (Fin 8)) (x : Fin 6 → ZMod 2) :
     Fin 6 → ZMod 2 :=
@@ -316,7 +309,7 @@ theorem qPlus6_evAct (σ : Equiv.Perm (Fin 8)) (x : Fin 6 → ZMod 2) :
   have heven : Even (evWt Z) := by
     rw [even_iff_two_dvd]
     exact (ZMod.natCast_eq_zero_iff (evWt Z) 2).1 hwcast
-  rw [qPlus6_eq_evWt, qPlus6_eq_evWt]
+  rw [qPlus6_eq_evWt_all, qPlus6_eq_evWt_all]
   rcases evVec_evAct σ x with h | h
   · have hw : evWt (evVec (evAct σ x)) = evWt Z := by
       rw [h]
@@ -337,7 +330,7 @@ theorem evVec_evPair {i j : Fin 8} (hij : i ≠ j) :
   exact evVec_evDec (ind_pair_sum_all i j hij)
 
 theorem qPlus6_evPair {i j : Fin 8} (hij : i ≠ j) : qPlus6 (evPair i j) = 1 := by
-  rw [qPlus6_eq_evWt]
+  rw [qPlus6_eq_evWt_all]
   rcases evVec_evPair hij with h | h
   · rw [h, evWt_ind_pair_all i j hij]
     decide

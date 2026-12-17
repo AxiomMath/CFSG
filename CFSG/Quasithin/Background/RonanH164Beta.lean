@@ -93,7 +93,7 @@ theorem perm6_closure : Subgroup.closure ({perm6X, perm6T} : Set (Equiv.Perm (Fi
   have key : Subgroup.closure
       ({finRotate 6, Equiv.swap (0 : Fin 6) (finRotate 6 0)} : Set (Equiv.Perm (Fin 6))) = ⊤ :=
     Equiv.Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 4))
-      (support_finRotate (n := 4)) 0
+      (supportFinset_finRotate (n := 4)) 0
   rw [eq_top_iff, ← key, Subgroup.closure_le]
   rintro τ (rfl | rfl)
   · exact hc

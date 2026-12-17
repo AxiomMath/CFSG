@@ -4,6 +4,12 @@ public import CFSG.GH74.Uniqueness.Section128Index
 public import CFSG.GH74.Uniqueness.Section128Bender
 public import CFSG.GH74.Uniqueness.Section126Dihedral
 public import CFSG.GH74.Uniqueness.Section122Inv
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,42 +22,9 @@ variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} {c : Ctx12
 
 namespace Sec128
 
-theorem not_mem_Z (S : ZDSetup X Z M) {t : X} (htM : t ∉ M) {u : X}
-    (hu : u ∈ M ⊓ conjugate M t) : u ∉ Z := by
-  intro huZ
-  obtain ⟨β, -, huniq⟩ := S.prodDisc.existsUnique_fixed_point S.invariant huZ
-  have hMω : M ∈ omega M := self_mem_omega M
-  have hCω : conjugate M t ∈ omega M := ⟨t, rfl⟩
-  have h1 := huniq M ⟨hMω, (S.prodDisc.conjugate_eq_iff_mem hMω).mpr (Subgroup.mem_inf.mp hu).1⟩
-  have h2 := huniq (conjugate M t)
-    ⟨hCω, (S.prodDisc.conjugate_eq_iff_mem hCω).mpr (Subgroup.mem_inf.mp hu).2⟩
-  have h3 : conjugate M t = M := h2.trans h1.symm
-  apply htM
-  rw [← S.prodDisc.normalizer_eq_self]
-  exact conjugate_eq_iff_mem_normalizer.mp h3
-
 theorem not_mem_Z_of_isConj (S : ZDSetup X Z M) (c : Ctx12 Z M) {u v : X} (huD : u ∈ c.D)
     (hv : IsConj u v) : v ∉ Z :=
-  fun hvZ => not_mem_Z S c.htM huD (S.invariant.isConj_mem hvZ hv)
-
-omit [Finite X] in
-theorem mem_zpowers_conj {a w : X} (g : X) (hw : w ∈ zpowers a) :
-    g⁻¹ * w * g ∈ zpowers (g⁻¹ * a * g) := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-  have := conj_zpow (a := g⁻¹) (b := a) (i := k)
-  rw [inv_inv] at this
-  exact this
-
-omit [Finite X] in
-theorem orderOf_conj' (x g : X) : orderOf (g⁻¹ * x * g) = orderOf x :=
-  (orderOf_eq_of_isConj (isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv]⟩)).symm
-
-omit [Finite X] in
-theorem ne_one_of_two {x : X} (hx : orderOf x = 2) : x ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hx
-  exact absurd hx (by norm_num)
+  fun hvZ => ZDSetup.sec126_not_mem_of_mem_dGrp S c.htM huD (S.invariant.isConj_mem hvZ hv)
 
 theorem mem_Z_of_mem_zHull (h : LData c n i) {y : X} (hy : y ∈ zHull Z M) (hy1 : y ≠ 1) :
     y ∈ Z := by
@@ -60,36 +33,16 @@ theorem mem_Z_of_mem_zHull (h : LData c n i) {y : X} (hy : y ∈ zHull Z M) (hy1
     exact ⟨hy, hy1⟩
   exact this.1
 
-theorem ncard_inter_centralizer (h : LData c n i) (v : X) :
-    (Z ∩ ((centralizer ({v} : Set X) ⊓ M : Subgroup X) : Set X)).ncard = qU Z M v - 1 := by
-  have hset : Z ∩ ((centralizer ({v} : Set X) ⊓ M : Subgroup X) : Set X) =
-      ((centralizer ({v} : Set X) ⊓ zHull Z M : Subgroup X) : Set X) \ {1} := by
-    ext x
-    constructor
-    · rintro ⟨hxZ, hxCM⟩
-      obtain ⟨hxC, hxM⟩ := Subgroup.mem_inf.mp hxCM
-      have hx : x ∈ zM Z M := ⟨hxZ, hxM⟩
-      rw [h.zM_eq] at hx
-      exact ⟨Subgroup.mem_inf.mpr ⟨hxC, hx.1⟩, hx.2⟩
-    · rintro ⟨hxCM, hx1⟩
-      obtain ⟨hxC, hxH⟩ := Subgroup.mem_inf.mp hxCM
-      have hx : x ∈ zM Z M := by
-        rw [h.zM_eq]
-        exact ⟨hxH, hx1⟩
-      exact ⟨hx.1, Subgroup.mem_inf.mpr ⟨hxC, hx.2⟩⟩
-  rw [hset, Set.ncard_sdiff_singleton_of_mem (Subgroup.one_mem _), ← Nat.card_coe_set_eq]
-  rfl
-
 theorem dihedral_core (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u ∈ c.D)
     (hu2 : orderOf u = 2) {v s w : X} (hv : IsConj u v) (hs : s ∈ Z) (hw2 : orderOf w = 2)
     (hw : w ∈ zpowers (v * s)) (hwZ : w ∉ Z) :
     ∃ k : ℕ, Odd k ∧ orderOf (v * s) = 2 * k ∧ w = (v * s) ^ k ∧ v * w ∈ Z := by
-  have hv2 : orderOf v = 2 := (orderOf_eq_of_isConj hv).symm.trans hu2
+  have hv2 : orderOf v = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hv).symm.trans hu2
   have hvZ : v ∉ Z := not_mem_Z_of_isConj S c huD hv
   have hz2 : orderOf c.z = 2 := S.invariant.1 c.z c.hz
   obtain ⟨g, hg⟩ := isConj_iff.mp (S.prodDisc.isConj_of_mem S.invariant c.hz hs)
   have hsz : g⁻¹ * s * g = c.z := by rw [← hg]; group
-  have hv'2 : orderOf (g⁻¹ * v * g) = 2 := (orderOf_conj' v g).trans hv2
+  have hv'2 : orderOf (g⁻¹ * v * g) = 2 := (GF2Type.CenterFour.orderOf_conj_eq' v g).trans hv2
   have hv'Z : g⁻¹ * v * g ∉ Z := by
     intro h'
     apply hvZ
@@ -100,17 +53,17 @@ theorem dihedral_core (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u ∈
     rw [he]
     exact mem_zpowers_conj g hw
   have hord : orderOf (v * s) = orderOf (g⁻¹ * v * g * c.z) := by
-    rw [he, orderOf_conj']
+    rw [he, GF2Type.CenterFour.orderOf_conj_eq']
   obtain ⟨hcard, hsec⟩ := h.dihedral (g⁻¹ * v * g) hv'2 hv'Z
   have hcard2 := card_closure_pair_eq_two_mul_orderOf
-    (mul_self_eq_one_of_orderOf_eq_two hv'2) (mul_self_eq_one_of_orderOf_eq_two hz2)
-    (ne_one_of_two hv'2) (ne_one_of_two hz2)
-  have hw'2 : orderOf (g⁻¹ * w * g) = 2 := (orderOf_conj' w g).trans hw2
+    (mul_self_of_orderOf_eq_two hv'2) (mul_self_of_orderOf_eq_two hz2)
+    (OddStandard.Solomon75.sca_ne_one hv'2) (OddStandard.Solomon75.sca_ne_one hz2)
+  have hw'2 : orderOf (g⁻¹ * w * g) = 2 := (GF2Type.CenterFour.orderOf_conj_eq' w g).trans hw2
   rcases hcard with h8 | ⟨k, hk, hk4⟩
   · exfalso
     obtain ⟨hle, -, -⟩ := hsec _ hw' hw'2 h8
     have hw'M : g⁻¹ * w * g ∈ zHull Z M := hle (subset_closure (Set.mem_insert _ _))
-    have hw'Z := mem_Z_of_mem_zHull h hw'M (ne_one_of_two hw'2)
+    have hw'Z := mem_Z_of_mem_zHull h hw'M (OddStandard.Solomon75.sca_ne_one hw'2)
     apply hwZ
     have := S.invariant.2 _ hw'Z g⁻¹
     rwa [show g⁻¹⁻¹ * (g⁻¹ * w * g) * g⁻¹ = w by group] at this
@@ -120,7 +73,7 @@ theorem dihedral_core (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u ∈
       exact absurd hk (by decide)
     have hwk : w = (v * s) ^ k := (mem_zpowers_iff_eq_pow_half hk2 hk0 hw2).mp hw
     obtain ⟨x, -, hx⟩ := exists_conj_mul_pow_of_odd_half
-      (mul_self_eq_one_of_orderOf_eq_two hv2) (S.invariant.mul_self_eq_one hs) hk2 hk
+      (mul_self_of_orderOf_eq_two hv2) (S.invariant.mul_self_eq_one hs) hk2 hk
     refine ⟨k, hk, hk2, hwk, ?_⟩
     rw [hwk, ← hx]
     exact S.invariant.2 s hs x
@@ -139,10 +92,10 @@ theorem thompsonPairCount_eq_zero (S : ZDSetup X Z M) (h : LData c n i)
     by_cases hwZ : w ∈ Z
     · exact hwz (S.prodDisc.isConj_of_mem S.invariant c.hz hwZ)
     · obtain ⟨k, -, -, -, hvw⟩ := dihedral_core S h huD hu2 hv' hsZ hw2 hw' hwZ
-      have hvv := mul_self_eq_one_of_isConj (mul_self_eq_one_of_orderOf_eq_two hu2) hv'
+      have hvv := mul_self_eq_one_of_isConj (mul_self_of_orderOf_eq_two hu2) hv'
       have hss := S.invariant.mul_self_eq_one hsZ
-      have hcomm : Commute v w := commute_of_mem_zpowers (conj_mul_left_eq_inv hvv hss) hw'
-        (mul_self_eq_one_of_orderOf_eq_two hw2)
+      have hcomm : Commute v w := commute_of_mem_zpowers (dihedral_conj hvv hss) hw'
+        (mul_self_of_orderOf_eq_two hw2)
       have h1 := (h127 c n i h u huD hu2).2 v (v * w) hv'
         (S.prodDisc.isConj_of_mem S.invariant c.hz hvw)
         (by rw [mul_assoc v w v, ← hcomm.eq])
@@ -159,8 +112,8 @@ theorem thompsonPairCount_self (S : ZDSetup X Z M) (h : LData c n i) (h127 : Lem
         orderOf p.2 = 2 ∧ Odd (orderOf (p.1 * p.2))}.ncard := by
   set A := {p : X × X | p.1 ∈ cenHull Z u ∧ orderOf p.1 = 2 ∧ p.2 ∈ cenHull Z u ∧
     orderOf p.2 = 2 ∧ Odd (orderOf (p.1 * p.2))} with hA
-  have huu := mul_self_eq_one_of_orderOf_eq_two hu2
-  have huZ : u ∉ Z := not_mem_Z S c.htM huD
+  have huu := mul_self_of_orderOf_eq_two hu2
+  have huZ : u ∉ Z := ZDSetup.sec126_not_mem_of_mem_dGrp S c.htM huD
   have hcen : ∀ y ∈ cenHull Z u, y * u = u * y := fun y hy =>
     mem_centralizer_singleton_iff.mp (Cor713.zHull_le _ hy)
   have himage : (fun p : X × X => (u * p.1, p.2)) '' A = thompsonPairs u c.z u := by
@@ -191,8 +144,8 @@ theorem thompsonPairCount_self (S : ZDSetup X Z M) (h : LData c n i) (h127 : Lem
       obtain ⟨k, hk, -, huk, hvu⟩ := dihedral_core S h huD hu2 hv' hsZ hu2 hu' huZ
       have hvv := mul_self_eq_one_of_isConj huu hv'
       have hss := S.invariant.mul_self_eq_one hsZ
-      have hvc : Commute v u := commute_of_mem_zpowers (conj_mul_left_eq_inv hvv hss) hu' huu
-      have hsc : Commute s u := commute_of_mem_zpowers (conj_mul_right_eq_inv hvv hss) hu' huu
+      have hvc : Commute v u := commute_of_mem_zpowers (dihedral_conj hvv hss) hu' huu
+      have hsc : Commute s u := commute_of_mem_zpowers (CGT.Timmesfeld75.right_invol_inverts hvv hss) hu' huu
       have hrZ : u * v ∈ Z := by rw [← hvc.eq]; exact hvu
       have hrC : u * v ∈ centralizer ({u} : Set X) := by
         rw [mem_centralizer_singleton_iff]
@@ -221,7 +174,7 @@ theorem mem_thompsonPairs_z_iff (S : ZDSetup X Z M) (h : LData c n i) {u : X} (h
       IsConj u v ∧ v * c.z = c.z * v ∧ s ∈ zHull Z M ∧ (v * s) ^ 2 = c.z := by
   have hzz : c.z * c.z = 1 := S.invariant.mul_self_eq_one c.hz
   have hz2 : orderOf c.z = 2 := S.invariant.1 c.z c.hz
-  have huu := mul_self_eq_one_of_orderOf_eq_two hu2
+  have huu := mul_self_of_orderOf_eq_two hu2
   have hzH : c.z ∈ zHull Z M := subset_closure ⟨c.hz, c.hzM⟩
   constructor
   · rintro ⟨hv, hs, hzmem⟩
@@ -261,14 +214,14 @@ theorem mem_thompsonPairs_z_iff (S : ZDSetup X Z M) (h : LData c n i) {u : X} (h
     · exfalso
       have hv' : v = c.z * s := by rw [hdz, pow_one, mul_assoc, hss, mul_one]
       have hvH : v ∈ zHull Z M := hv' ▸ (zHull Z M).mul_mem hzH hsH
-      have hv1 : v ≠ 1 := ne_one_of_two ((orderOf_eq_of_isConj hv).symm.trans hu2)
+      have hv1 : v ≠ 1 := OddStandard.Solomon75.sca_ne_one ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hv).symm.trans hu2)
       exact not_mem_Z_of_isConj S c huD hv (mem_Z_of_mem_zHull h hvH hv1)
     · exact hdz.symm
   · rintro ⟨hv, -, hsH, hsq⟩
     have hvv : v * v = 1 := mul_self_eq_one_of_isConj huu hv
     have hs1 : s ≠ 1 := by
       rintro rfl
-      apply ne_one_of_two hz2
+      apply OddStandard.Solomon75.sca_ne_one hz2
       rw [← hsq, mul_one, sq, hvv]
     have hsZ : s ∈ Z := mem_Z_of_mem_zHull h hsH hs1
     refine ⟨hv, S.prodDisc.isConj_of_mem S.invariant c.hz hsZ, ?_⟩
@@ -286,18 +239,18 @@ theorem thompsonPairCount_z_eq_zero (S : ZDSetup X Z M) (h : LData c n i) {u : X
     obtain ⟨hv, hvz, hsH, hsq⟩ := (mem_thompsonPairs_z_iff S h huD hu2).mp hp
     have hvM : v ∈ M := S.prodDisc.centralizer_le_of_mem c.hz c.hzM
       (mem_centralizer_singleton_iff.mpr hvz)
-    obtain ⟨g, hg, rfl⟩ := exists_conj_of_isConj S huM hu2 hvM hv
+    obtain ⟨g, hg, rfl⟩ := ZDSetup.sec126_exists_conj_of_isConj S huM hu2 hvM hv
     have hgs : g * s * g⁻¹ ∈ zHull Z M := h.m_normal g hg s hsH
     have hcs : g * s * g⁻¹ * u = u * (g * s * g⁻¹) := mem_centralizer_iff.mp hcent _ hgs
     have hvs : g⁻¹ * u * g * s = s * (g⁻¹ * u * g) := by
       calc g⁻¹ * u * g * s = g⁻¹ * (u * (g * s * g⁻¹)) * g := by group
         _ = g⁻¹ * (g * s * g⁻¹ * u) * g := by rw [hcs]
         _ = s * (g⁻¹ * u * g) := by group
-    have huu := mul_self_eq_one_of_orderOf_eq_two hu2
+    have huu := mul_self_of_orderOf_eq_two hu2
     have hss : s * s = 1 := by
       have := h.m_abelian.2 s hsH
       rwa [sq] at this
-    apply ne_one_of_two (S.invariant.1 c.z c.hz)
+    apply OddStandard.Solomon75.sca_ne_one (S.invariant.1 c.z c.hz)
     rw [← hsq, sq]
     calc g⁻¹ * u * g * s * (g⁻¹ * u * g * s)
         = g⁻¹ * u * g * (s * (g⁻¹ * u * g)) * s := by group
@@ -402,7 +355,7 @@ theorem thompsonPairCount_z (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD :
     (hu2 : orderOf u = 2) {m : ℕ} (hq : qU Z M u = 2 ^ m) (hn : n = 2 * m) :
     thompsonPairCount u c.z c.z = {v : X | IsConj u v ∧ v * c.z = c.z * v}.ncard * 2 ^ m := by
   have huM : u ∈ M := (Subgroup.mem_inf.mp huD).1
-  have huu := mul_self_eq_one_of_orderOf_eq_two hu2
+  have huu := mul_self_of_orderOf_eq_two hu2
   have hset : thompsonPairs u c.z c.z =
       {p : X × X | p.1 ∈ {v : X | IsConj u v ∧ v * c.z = c.z * v} ∧
         p.2 ∈ (fun v : X => {s : X | s ∈ zHull Z M ∧ (v * s) ^ 2 = c.z}) p.1} := by
@@ -411,12 +364,12 @@ theorem thompsonPairCount_z (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD :
     simp only [Set.mem_ofPred_eq]
     tauto
   rw [thompsonPairCount, hset, Nat.card_coe_set_eq]
-  refine ncard_pairs_eq_mul {v : X | IsConj u v ∧ v * c.z = c.z * v}
+  refine ncard_pairs {v : X | IsConj u v ∧ v * c.z = c.z * v}
     (fun v : X => {s : X | s ∈ zHull Z M ∧ (v * s) ^ 2 = c.z}) (2 ^ m) fun v hv => ?_
   obtain ⟨hvc, hvz⟩ := hv
   have hvM : v ∈ M := S.prodDisc.centralizer_le_of_mem c.hz c.hzM
     (mem_centralizer_singleton_iff.mpr hvz)
-  obtain ⟨g, hg, rfl⟩ := exists_conj_of_isConj S huM hu2 hvM hvc
+  obtain ⟨g, hg, rfl⟩ := ZDSetup.sec126_exists_conj_of_isConj S huM hu2 hvM hvc
   refine ncard_fiber h hvM (mul_self_eq_one_of_isConj huu hvc) hvz ?_ hn
   rw [qU_conj h hg, hq]
 
@@ -430,7 +383,7 @@ theorem ncard_V_mul (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u ∈ c
   set B : X → Set X := fun v => {w : X | w ∈ Z ∩ (M : Set X) ∧ v * w = w * v} with hB
   set B' : X → Set X := fun w => {v : X | v ∈ UM ∧ v * w = w * v} with hB'
   have h1 : {p : X × X | p.1 ∈ UM ∧ p.2 ∈ B p.1}.ncard = UM.ncard * (2 ^ m - 1) := by
-    refine ncard_pairs_eq_mul UM B (2 ^ m - 1) fun v hv => ?_
+    refine ncard_pairs UM B (2 ^ m - 1) fun v hv => ?_
     obtain ⟨g, hg, rfl⟩ := hv
     have e : B (g⁻¹ * u * g) =
         Z ∩ ((centralizer ({g⁻¹ * u * g} : Set X) ⊓ M : Subgroup X) : Set X) := by
@@ -445,7 +398,7 @@ theorem ncard_V_mul (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u ∈ c
     rw [e, ncard_inter_centralizer h, qU_conj h hg, hq]
   have h2 : {p : X × X | p.1 ∈ Z ∩ (M : Set X) ∧ p.2 ∈ B' p.1}.ncard =
       (Z ∩ (M : Set X)).ncard * V.ncard := by
-    refine ncard_pairs_eq_mul (Z ∩ (M : Set X)) B' V.ncard fun w hw => ?_
+    refine ncard_pairs (Z ∩ (M : Set X)) B' V.ncard fun w hw => ?_
     obtain ⟨g, hg, rfl⟩ := S.prodDisc.exists_conj_mem S.invariant c.hz c.hzM hw.1 hw.2
     have hVz : B' c.z = V := by
       ext v
@@ -456,7 +409,7 @@ theorem ncard_V_mul (S : ZDSetup X Z M) (h : LData c n i) {u : X} (huD : u ∈ c
       · rintro ⟨hvc, hc⟩
         have hvM : v ∈ M := S.prodDisc.centralizer_le_of_mem c.hz c.hzM
           (mem_centralizer_singleton_iff.mpr hc)
-        exact ⟨exists_conj_of_isConj S huM hu2 hvM hvc, hc⟩
+        exact ⟨ZDSetup.sec126_exists_conj_of_isConj S huM hu2 hvM hvc, hc⟩
     have himg : B' (g⁻¹ * c.z * g) = (fun v => g⁻¹ * v * g) '' B' c.z := by
       ext v
       simp only [hB', hUM, Set.mem_ofPred_eq, Set.mem_image]

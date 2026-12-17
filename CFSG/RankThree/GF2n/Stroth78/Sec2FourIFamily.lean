@@ -18,7 +18,7 @@ theorem isElemAbelian_ZQ (S : Setting z E F) : IsElemAbelian 2 (ZQ z) := by
     simpa [S.hyp.orderOf_z] using pow_orderOf_eq_one z
   have hzF : z ∈ F := Subgroup.commutator_le_self F S.hyp.mem_derived
   rw [ZQ_eq S]
-  refine IsElemAbelian.sup_of_commute S.hyp.elemAbelian (isElemAbelian_zpowers hz2) ?_
+  refine IsElemAbelian.sup_of_commute S.hyp.elemAbelian (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz2) ?_
   intro e he w hw
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hw
   rw [← hk]

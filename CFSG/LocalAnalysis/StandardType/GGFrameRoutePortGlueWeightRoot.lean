@@ -32,14 +32,14 @@ theorem isUnit_det_cartan : IsUnit cartan.det := by
 
 @[expose] noncomputable def rootToWeight : FEVec 7 ≃ₗ[ZMod 3] FEVec 7 :=
   LinearEquiv.ofLinearMap (Matrix.toLin' cartan) (Matrix.toLin' cartan⁻¹)
-    (by rw [← Matrix.toLin'_mul, Matrix.mul_nonsing_inv _ isUnit_det_cartan,
-      Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, Matrix.nonsing_inv_mul _ isUnit_det_cartan,
-      Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+      Matrix.mul_nonsing_inv _ isUnit_det_cartan, Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+      Matrix.nonsing_inv_mul _ isUnit_det_cartan, Matrix.mulVecLin_one])
 
 theorem rootToWeight_apply (v : FEVec 7) : rootToWeight v = cartan.mulVec v := by
   change Matrix.toLin' cartan v = _
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem rootToWeight_single (i : Fin 7) :
     rootToWeight (Pi.single i 1) = feCol 7 i := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3SCVPart
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -61,14 +63,14 @@ theorem fuzzyFrame_of_third (hs : ChainFrameSetting p f Ω K J K' z t z') {N : S
     intro a ha b hb
     rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl
     all_goals first | rfl | assumption | exact (by assumption : _ = _).symm
-  have hcl := ChainFrame.commutes_closure hcomm
+  have hcl := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcomm
   have hcard : Nat.card (Subgroup.closure ({z, t, w} : Set G)) = 8 :=
     ChainFrame.card_closure_triple_eq_eight hfd.hz.sq hfd.ht.sq hw.sq hzt hzw htw hfd.hz.ne_one
       hfd.ht.ne_one (hfd.t_ne_z hp hq hΩ) hw.ne_one hwz hwt hne
   have hel : IsElemAbelian 2 (Subgroup.closure ({z, t, w} : Set G)) := by
     refine ⟨⟨⟨fun a b => Subtype.ext (hcl _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
     rw [pow_two]
-    exact ChainFrame.sq_closure hsq hcomm x hx
+    exact sq_closure hsq hcomm x hx
   have tK : w ∈ trivialOnQuot K :=
     tq_of_third hΩ hp hq hfd.mem hfd.hz hN hNK hw hzN
   have tJ : w ∈ trivialOnQuot J :=

@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofG2Two
 public import CFSG.RankThree.PartTwo.Sec4.Item47CoreClosed
 import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofE9
 import CFSG.RankThree.PartTwo.KFacts.K71Sp4
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -85,7 +89,7 @@ theorem exists_twist_of_not_outer {G : Type} [Group G] [Finite G] {L : Subgroup 
       imageModTheta L (inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {d})) ≤
         barCentralizer (Subgroup.zpowers (a * k'⁻¹)) L := by
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {d}) with hKdef
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   set τ := Sec4.thetaQuotMulAut K (Sec4.compAction K ⟨a, haK⟩) with hτ
   have hin : τ ∈ (MulAut.conj : K ⧸ aschbacherSolvableCore 3 K →*
       MulAut (K ⧸ aschbacherSolvableCore 3 K)).range := by
@@ -94,7 +98,7 @@ theorem exists_twist_of_not_outer {G : Type} [Group G] [Finite G] {L : Subgroup 
   obtain ⟨k, hk⟩ := hin
   obtain ⟨eQ⟩ := nonempty_quot_mulEquiv_psl2 hn1 eK
   have hZ : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_fwd eQ.symm (CFSG.GorensteinWalter.psl2_center_eq_bot _)
+    center_eq_bot_congr eQ.symm (CFSG.GorensteinWalter.psl2_center_eq_bot _)
   have hkfix : k ∈ barCentralizer (Subgroup.zpowers a) K := by
     rw [KFacts.mem_barCentralizer_zpowers_iff haK, ← hτ, ← hk]
     simp
@@ -118,7 +122,7 @@ theorem exists_twist_of_not_outer {G : Type} [Group G] [Finite G] {L : Subgroup 
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk3, one_zpow]
   obtain ⟨E, hEK, hEa, -, himg, -, hinj⟩ := KFacts.exists_lift_of_le_barCentralizer (L := K) haK
-    ⟨1, by rw [pow_one]; exact ha3⟩ (Item8KFactsProof.isPGroup_of_pow_three hkp)
+    ⟨1, by rw [pow_one]; exact ha3⟩ (isPGroup_of_pow hkp)
     ((Subgroup.zpowers_le).mpr hkfix)
   have hkE : k ∈ imageModTheta K E := by
     rw [himg]
@@ -256,7 +260,7 @@ theorem false_of_twist
     intro M _ e
     rw [hsplit, map_mul, map_inv, KFacts.inducedAutHom_eq_conj_of_mem e hk'L hk'N]
   have h3n : 2 ^ (3 * n) % 3 = 2 :=
-    Sec8.Item8KFactsProof.two_pow_mod_three_of_odd (Odd.mul (by decide) hn)
+    two_pow_mod_three_odd (Odd.mul (by decide) hn)
   refine false_of_le_of_iso hn hle eK ?_
   rcases hL with hLt | hLSU | hLU | hLSp
   · rcases hLt with hD4 | ⟨F, _, _, hF, ⟨e⟩⟩
@@ -313,7 +317,7 @@ theorem false_of_twist
       apply (KFacts.stdPinnedPSU3 h₁).inn_le
       refine ⟨KFacts.suCenterEquiv h₁ hq₁ (y : _ ⧸ Subgroup.center _), ?_⟩
       rw [hΦ, MonoidHom.comp_apply, KFacts.centerDescend_conj, MulEquiv.coe_toMonoidHom,
-        KFacts.congr_mulAutConj]
+        congr_mulAutConj]
     have hsep := KFacts.stdPinnedPSU3_separated (h := h₁)
     have hfa : (KFacts.stdPinnedPSU3 h₁).IsField (Φ (KFacts.inducedAutHom L e₁ ⟨a, haN⟩)) := hk₁
     rcases KFacts.inducesKindSU3_inner_or_diagonal_or_field (h := h₁) L hq₁ ha'N ha'3 e₁ with
@@ -340,7 +344,7 @@ theorem false_of_twist
     have hcard : Nat.card (L ⧸ aschbacherSolvableCore 3 L) = ordTwistedA 2 (2 ^ (3 * n)) :=
       (Nat.card_congr eL.toEquiv).trans (KFacts.card_projSU_three_two (by omega))
     have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      KFacts.center_eq_bot_of_mulEquiv_fwd (eL.trans (Sec4.projSUEquivUnitaryPSU 2 _ hU)).symm
+      center_eq_bot_congr (eL.trans (Sec4.projSUEquivUnitaryPSU 2 _ hU)).symm
         (KFacts.center_unitaryPSU_three_eq_bot hU hq2)
     have hodd := KFacts.not_oddCharStdModel_of_mulEquiv_projSU hm2 eL
     have hkU : ∃ (K₁ : Type) (_ : Field K₁)

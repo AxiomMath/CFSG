@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
 public import CFSG.LocalAnalysis.RankFourTheoremC.P5.Ctx
 public import CFSG.LocalAnalysis.RankFourTheoremC.P5.QK
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -47,45 +50,6 @@ theorem mem_glbPrimeCore_of_mk_eq_one_p {H : Subgroup G} {r : G} (hr : r ∈ H)
   have h1 : (⟨r, hr⟩ : H) ∈ primeComplementCore (G := H) p := (QuotientGroup.eq_one_iff _).mp h
   rw [← glbPrimeCore_subgroupOf] at h1
   exact Subgroup.mem_subgroupOf.mp h1
-
-theorem weakClosed_sylow_p {P : Sylow p G} {x : G}
-    (hwc : ∀ g : G, (zpowers x).map (MulAut.conj g).toMonoidHom ≤ (P : Subgroup G) →
-      (zpowers x).map (MulAut.conj g).toMonoidHom = zpowers x)
-    (Q : Sylow p G) (hxQ : x ∈ (Q : Subgroup G)) (g : G)
-    (hg : (zpowers x).map (MulAut.conj g).toMonoidHom ≤ (Q : Subgroup G)) :
-    (zpowers x).map (MulAut.conj g).toMonoidHom = zpowers x := by
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G P Q
-  have h : ((c • P : Sylow p G) : Subgroup G) = (Q : Subgroup G) := by rw [hc]
-  rw [Sylow.coe_subgroup_smul] at h
-  have hmem : ∀ y ∈ (Q : Subgroup G), c⁻¹ * y * c ∈ (P : Subgroup G) := by
-    intro y hy
-    rw [← h, Subgroup.mem_smul_pointwise_iff_exists] at hy
-    obtain ⟨z, hz, rfl⟩ := hy
-    have : c⁻¹ * (c * z * c⁻¹) * c = z := by group
-    show c⁻¹ * (c * z * c⁻¹) * c ∈ (P : Subgroup G)
-    rw [this]
-    exact hz
-  have h1 : (zpowers x).map (MulAut.conj (c⁻¹ * g)).toMonoidHom ≤ (P : Subgroup G) := by
-    rintro _ ⟨z, hz, rfl⟩
-    have hgz : g * z * g⁻¹ ∈ (Q : Subgroup G) := hg ⟨z, hz, rfl⟩
-    have := hmem _ hgz
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev, inv_inv]
-    simpa [mul_assoc] using this
-  have h2 : (zpowers x).map (MulAut.conj c⁻¹).toMonoidHom ≤ (P : Subgroup G) := by
-    rintro _ ⟨z, hz, rfl⟩
-    have hz' : z ∈ (Q : Subgroup G) := zpowers_le.mpr hxQ hz
-    have := hmem _ hz'
-    simpa [MulAut.conj_apply] using this
-  have e1 := hwc _ h1
-  have e2 := hwc _ h2
-  have e3 : (zpowers x).map (MulAut.conj (c⁻¹ * g)).toMonoidHom =
-      ((zpowers x).map (MulAut.conj g).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom := by
-    rw [Subgroup.map_map]
-    congr 1
-    ext y
-    simp
-  apply Subgroup.map_injective (f := (MulAut.conj c⁻¹).toMonoidHom) (MulAut.conj c⁻¹).injective
-  rw [← e3, e1, e2]
 
 theorem two_ne_zero_galois_p {n : ℕ} (h5 : 5 ≤ p) : (2 : GaloisField p n) ≠ 0 := by
   intro h0
@@ -215,7 +179,7 @@ theorem conj_mem_sup_p (hK : P5KFacts) (hG : P5Global G) (hloc : D1Local p P M)
     intro a
     obtain ⟨g, hgx, hg⟩ := hB.torus a
     have hgN : g ∈ normalizer (hB.QK : Set G) :=
-      CFSG.LocalAnalysis.RankFourTheoremC.mem_normalizer_of_map_conj_le (by
+      mem_normalizer_of_map_le (by
         rintro _ ⟨q, hq, rfl⟩
         obtain ⟨t, rfl⟩ := hB.mem_QK.mp hq
         show g * f t * g⁻¹ ∈ hB.QK
@@ -346,6 +310,6 @@ theorem conj_mem_sup_p (hK : P5KFacts) (hG : P5Global G) (hloc : D1Local p P M)
   have hrO := mem_glbPrimeCore_of_mk_eq_one_p hr hker
   have : m * f t * m⁻¹ = (p' : G) * ((p' : G)⁻¹ * (m * f t * m⁻¹)) := by group
   rw [this]
-  exact Subgroup.mul_mem _ (mem_sup_left hp'P) (mem_sup_right hrO)
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hp'P) (Subgroup.mem_sup_right hrO)
 
 end CFSG.LocalAnalysis.RankFourTheoremC.P5

@@ -20,20 +20,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 variable {K : Type} [Field K] [Finite K]
 
 omit [Finite K] in
-private theorem coe_conj_mul_exactNormalAut_one (g : adjointGroup Tag.D4 K)
-    (a : Fin Tag.D4.rank → Kˣ) (h : adjointGroup Tag.D4 K) :
-    ((MulAut.conj g * exactNormalAut Tag.D4 K a 1 0) h : ModGL Tag.D4 K) =
-      ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) * (h : ModGL Tag.D4 K) *
-        ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a)⁻¹ := by
-  have h1 : Units.map (entrywiseHom (1 : K ≃+* K).toRingHom) (h : ModGL Tag.D4 K) = h := by
-    have e1 : (1 : K ≃+* K).toRingHom = RingHom.id K := RingHom.ext fun _ => rfl
-    rw [e1]
-    exact Units.ext (entrywise_id (R := K) _)
-  rw [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
-    coe_exactNormalAut, exactQ_zero, h1]
-  group
-
-omit [Finite K] in
 theorem d4_inner_of_diag (_hK3 : ringChar K ≠ 3) (g : adjointGroup Tag.D4 K)
     (a : Fin Tag.D4.rank → Kˣ) (hα : (MulAut.conj g * exactNormalAut Tag.D4 K a 1 0) ^ 3 = 1) :
     ∃ h : adjointGroup Tag.D4 K, MulAut.conj g * exactNormalAut Tag.D4 K a 1 0 = MulAut.conj h := by
@@ -53,12 +39,6 @@ theorem d4_inner_of_diag (_hK3 : ringChar K ≠ 3) (g : adjointGroup Tag.D4 K)
     exact hα
   exact ⟨_, by rw [hinv, hα2, ← map_inv]⟩
 
-private theorem perfectInLayer_of_fix_eq {S : Type*} [Group S] {β β' : MulAut S}
-    (h : fixSubgroup β = fixSubgroup β') (hβ : PerfectInLayer β) : PerfectInLayer β' := by
-  intro P hP hPP
-  rw [← h] at hP ⊢
-  exact hβ P hP hPP
-
 private theorem perfectInLayer_of_inv {S : Type*} [Group S] {β : MulAut S}
     (h : PerfectInLayer β⁻¹) : PerfectInLayer β := by
   refine perfectInLayer_of_fix_eq (β := β⁻¹) ?_ h
@@ -73,13 +53,6 @@ private theorem perfectInLayer_of_inv {S : Type*} [Group S] {β : MulAut S}
     have h1 : β⁻¹ (β x) = β⁻¹ x := congrArg (fun y => β⁻¹ y) hx
     rw [MulAut.inv_apply_self] at h1
     exact h1.symm
-
-private theorem perfectInLayer_of_conj_eq {S : Type*} [Group S] {α δ ψ : MulAut S}
-    (h : ψ * α * ψ⁻¹ = δ) (hδ : PerfectInLayer δ) : PerfectInLayer α := by
-  have h1 := perfectInLayer_conj ψ⁻¹ δ hδ
-  rw [← h] at h1
-  have e : ψ⁻¹ * (ψ * α * ψ⁻¹) * ψ⁻¹⁻¹ = α := by group
-  rwa [e] at h1
 
 private theorem isSimpleGroup_adjointGroup_D4 (k : Type) [Field k] [Finite k] :
     IsSimpleGroup (adjointGroup Tag.D4 k) ∧ ∃ x y : adjointGroup Tag.D4 k, x * y ≠ y * x := by
@@ -160,26 +133,7 @@ private theorem perfectInLayer_entrywiseAdjointAut_D4 (σ : K ≃+* K) :
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, Subgroup.mem_subgroupOf,
       hJmem]
     exact hq
-  exact perfectInLayer_of_normal_quasisimple hJle (isQuasisimple_of_isSimpleGroup hJs hJnc) hsol
-
-omit [Finite K] in
-private theorem d4Graph_zero' : d4Graph K 0 = 1 :=
-  MulEquiv.ext fun h => Subtype.ext (by
-    rw [coe_d4Graph, pow_zero, one_mul, inv_one, mul_one]; rfl)
-
-private theorem exists_frobenius_data (σ : K ≃+* K) (hσ : σ ≠ 1) (hσ3 : σ ^ 3 = 1) :
-    ∃ (ℓ e : ℕ) (T : K ≃+* K), ℓ.Prime ∧ CharP K ℓ ∧ 1 ≤ e ∧ Nat.card K = ℓ ^ (e * 3) ∧
-      (∀ c, T c = c ^ (ℓ ^ e)) ∧ (σ = T ∨ σ = T⁻¹) := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hpr, hn⟩ := FiniteField.card K (ringChar K)
-  have : Fact (ringChar K).Prime := ⟨hpr⟩
-  have hK : Nat.card K = ringChar K ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord : orderOf σ = 3 := orderOf_eq_prime hσ3 hσ
-  obtain ⟨e, T, he, hef, hT, hσT⟩ :=
-    exists_frobenius_eq_or_inv_of_orderOf_three hpr n.pos K hK σ hord
-  exact ⟨ringChar K, e, T, hpr, ringChar.charP K, he, by rw [hef, hK], hT, hσT⟩
+  exact perfectInLayer_of_normal_quasisimple hJle (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hJs hJnc) hsol
 
 private theorem perfectInLayer_of_lang {ℓ e : ℕ} [Fact ℓ.Prime] [CharP K ℓ] (he : 1 ≤ e)
     (hK : Nat.card K = ℓ ^ (e * 3)) (T : K ≃+* K) (hT : ∀ c, T c = c ^ (ℓ ^ e))
@@ -199,11 +153,11 @@ private theorem perfectInLayer_of_lang {ℓ e : ℕ} [Fact ℓ.Prime] [CharP K �
   · subst hσT
     obtain ⟨ψ, hψ⟩ := exists_conj_eq_twistedEntrywiseAut_of_normalForm K hK hK4 he rfl σ hT α hα
       g a ε hαdef
-    exact perfectInLayer_of_conj_eq hψ (hP _ (Or.inl rfl))
+    exact perfectInLayer_of_conj_eq_exc hψ (hP _ (Or.inl rfl))
   · subst hσT
     obtain ⟨ψ, hψ⟩ := exists_conj_inv_eq_twistedEntrywiseAut_of_normalForm K hK hK4 he rfl T T⁻¹
       hT (mul_inv_cancel T) α hα g a ε hαdef
-    exact perfectInLayer_of_inv (perfectInLayer_of_conj_eq hψ (hP _ (Or.inr rfl)))
+    exact perfectInLayer_of_inv (perfectInLayer_of_conj_eq_exc hψ (hP _ (Or.inr rfl)))
 
 omit [Finite K] in
 private theorem perfectInLayer_twistedEntrywiseAut_one {ℓ e : ℕ} [Fact ℓ.Prime] [CharP K ℓ]
@@ -270,9 +224,9 @@ theorem perfectInLayer_d4_field (_hK3 : ringChar K ≠ 3) (g : adjointGroup Tag.
   obtain ⟨ℓ, e, T, hℓ, hchar, he, hK, hT, hσT⟩ := exists_frobenius_data σ hσ hσ3
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have hα' : (MulAut.conj g * (exactNormalAut Tag.D4 K a σ 0 * d4Graph K 0)) ^ 3 = 1 := by
-    rwa [d4Graph_zero', mul_one]
+    rwa [Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one]
   have h := perfectInLayer_of_lang he hK T hT g a σ hσT 0 (fun j hj => ?_) hα'
-  · rwa [d4Graph_zero', mul_one] at h
+  · rwa [Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at h
   · have hj0 : j = 0 := by rcases hj with h | h <;> simpa using h
     subst hj0
     have e0 : twistedEntrywiseAut TwistTag.D4 0 T = entrywiseAdjointAut Tag.D4 T := by

@@ -102,3 +102,15 @@ theorem pRank_mulAut_le_two_of_L34 {X : Type} [Group X] [Finite X]
   h.elim pRank_mulAut_le_two_of_isLThreeFour fun h => pRank_mulAut_le_two_of_isSLThreeFour h hperf
 
 end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs123b
+
+public theorem quotientCenterAut'_conj {Q : Type*} [Group Q] (k : Q) :
+    quotientCenterAut' Q (MulAut.conj k) = MulAut.conj (QuotientGroup.mk k : Q ⧸ Subgroup.center Q) := by
+  ext x
+  induction x using QuotientGroup.induction_on with
+  | H y => rfl
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs123b

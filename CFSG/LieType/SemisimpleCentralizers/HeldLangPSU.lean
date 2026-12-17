@@ -42,16 +42,6 @@ theorem mem_scalars_of_glFixEmb [NeZero d] (x₀ : GL (Fin d) (fixField σ)) (c 
   have hcen := Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.2 hscal
   rwa [Matrix.GeneralLinearGroup.center_eq_range_scalar] at hcen
 
-theorem suScalars_le_center (S : Subgroup (GL (Fin d) K)) :
-    (StatedScalars (Fin d) K).subgroupOf S ≤ Subgroup.center S := by
-  intro x hx
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have hx' : (x : GL (Fin d) K) ∈ Subgroup.center (GL (Fin d) K) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact Subgroup.mem_subgroupOf.1 hx
-  exact Subtype.ext (Subgroup.mem_center_iff.1 hx' y)
-
 @[expose] def suFixEmb (hcomm : ∀ x, σ (bar x) = bar (σ x)) (hbb : ∀ x, bar (bar x) = x)
     (u : GL (Fin d) K) (hu : IsIso bar u) : SUid (barFix σ bar hcomm hbb) d →* SUid bar d where
   toFun x₀ := ⟨u⁻¹ * glFixEmb σ (x₀ : GL (Fin d) (fixField σ)) * u, by

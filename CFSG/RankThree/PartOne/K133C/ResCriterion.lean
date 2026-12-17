@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.K133C.Transport
 public import CFSG.RankThree.PartOne.K133C.InnerPlane
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,7 +48,7 @@ theorem goodResV_of_radAut {X : Type} [Group X] {p : ℕ} (hp : p.Prime) (hp2 : 
   have hcomm : ∀ φ ∈ C, φ ∈ Subgroup.centralizer ({MulAut.conj u} : Set (MulAut X)) := by
     intro φ hφ
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 := conj_map_aut φ u
+    have h1 := conj_apply_eq φ u
     rw [hfixu φ hφ] at h1
     calc φ * MulAut.conj u = (φ * MulAut.conj u * φ⁻¹) * φ := by group
       _ = MulAut.conj u * φ := by rw [← h1]
@@ -53,7 +56,7 @@ theorem goodResV_of_radAut {X : Type} [Group X] {p : ℕ} (hp : p.Prime) (hp2 : 
     intro φ hφ s hs
     have hn := (Subgroup.mem_normalizer_iff.1 (hnorm φ (hcomm φ hφ)) (MulAut.conj s)).1 hs
     show MulAut.conj (φ s) ∈ R
-    rw [conj_map_aut]
+    rw [conj_apply_eq]
     exact hn
   have hCne : C ≠ ⊥ := by
     intro hb
@@ -75,7 +78,7 @@ theorem goodResV_of_radAut {X : Type} [Group X] {p : ℕ} (hp : p.Prime) (hp2 : 
       obtain ⟨x, rfl⟩ := hRinn hr
       have hx : x ∈ S := hr
       have h1 := hno x hx
-      have h2 := conj_map_aut φ x
+      have h2 := conj_apply_eq φ x
       rw [h1] at h2
       calc MulAut.conj x * φ = (φ * MulAut.conj x * φ⁻¹) * φ := by rw [← h2]
         _ = φ * MulAut.conj x := by group

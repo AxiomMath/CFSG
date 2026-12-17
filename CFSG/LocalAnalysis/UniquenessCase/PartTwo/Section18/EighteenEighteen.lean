@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Statements
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.DeltaAPI
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenAk
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyEight
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,7 +18,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem Hyp125.centralizer_le_of_mem_V₀ {D : Data G} {V₀ V : Subgroup G} (h : Hyp125 D V₀ V)
     {w : G} (hw : w ∈ V₀) (hw1 : w ≠ 1) : centralizer ({w} : Set G) ≤ D.M :=
-  (CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers w).trans
+  (ggSix_centralizer_le_normalizer_zpowers w).trans
     (h.hyp62.normalizer_le _ (Subgroup.zpowers_le.2 hw) (Subgroup.zpowers_ne_bot.mpr hw1))
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
@@ -183,7 +185,7 @@ theorem eighteen_eighteen_b (D : Data G) (hSg : UC6S846.SigmaStd D) {V₀ V : Su
   obtain ⟨hAM, g, hAg, hmA⟩ := id hA
   have hVg : IsElemAbelian 2 (conjSubgroup V g) := E3.isElemAbelian_conjSubgroup hV g
   have hAst : A ≤ stabTil V₀ V := hAM.trans hMst
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAg hVg
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAg hVg
   refine ⟨⟨barSub_mono V₀ V hV hAM, hA1, isElemAbelian2_barSub hV hAel, ?_⟩, ?_⟩
   · intro C hC hlt
     have hBA : preBarSub A V₀ V hV C ≤ A := inf_le_left
@@ -212,7 +214,7 @@ theorem eighteen_eighteen_b (D : Data G) (hSg : UC6S846.SigmaStd D) {V₀ V : Su
       have h1 := mQuot_le_rk_of_le hVg.isPGroup (inf_le_left : conjSubgroup V g ⊓ D.M ≤ _)
       have h2 : rk ↥(conjSubgroup V g) = rk ↥V := by
         unfold rk
-        rw [E3.card_conjSubgroup]
+        rw [S153E.card_conjSubgroup153]
       unfold mSub
       omega
     have hδj : ((E3.mQuot A B' + i : ℕ) : ℕ∞) <

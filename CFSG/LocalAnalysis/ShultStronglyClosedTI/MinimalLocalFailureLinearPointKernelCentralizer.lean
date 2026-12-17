@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLinearPointKernelBasic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -15,22 +17,6 @@ open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) =
-      Nat.card A * Nat.card B := by
-  have hrel := Subgroup.relIndex_mul_card A B
-  have hrel' := Subgroup.relIndex_mul_card A (A ⊔ B)
-  rw [inf_eq_left.mpr le_sup_left] at hrel'
-  have : (A.subgroupOf (B ⊔ A)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hB
-  have : (A.subgroupOf B).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hB
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient B A hB
-  have hidx : A.relIndex B = A.relIndex (A ⊔ B) := by
-    rw [Subgroup.relIndex, Subgroup.relIndex, Subgroup.index, Subgroup.index, sup_comm]
-    exact Nat.card_congr e.toEquiv
-  rw [← hrel', ← hrel, hidx, inf_comm]
-  ring
 
 theorem centralizer_hull_le_pair_stabilizer {H : Subgroup G} {z : G}
     (h : InvolutionPointLocalEmbedding H z) {beta : rightCosetSpace H} {t : G}
@@ -186,7 +172,7 @@ theorem root_centralizer_normalizer_and_index
       (TwoCoreGrowth.original_point_hull_centralizes_two_core h.local_datum h.central_sylow)).1
   have hBC : B ≤ Subgroup.normalizer (C : Set G) :=
     hBH.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mp hCnormal)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hBC
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hBC
   rw [hCB] at hprod
   have hCBH : C ⊔ B ≤ H := sup_le inf_le_left hBH
   have hHcard : Nat.card H = Nat.card Q ^ 3 * Nat.card B := by
@@ -195,7 +181,7 @@ theorem root_centralizer_normalizer_and_index
     exact h1.symm
   have hdvdH : Nat.card (C ⊔ B : Subgroup G) ∣ Nat.card H := Subgroup.card_dvd_of_le hCBH
   have hQJcard : Nat.card (Q ⊔ J : Subgroup G) = Nat.card Q * Nat.card J := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes
       (hJQ.trans (Subgroup.centralizer_le_normalizer (s := (Q : Set G))))
     rwa [hQJ, Subgroup.card_bot, mul_one] at h1
   have hQJC : Q ⊔ J ≤ C := sup_le (le_inf hQH hQQ) (le_inf (hJB.trans hBH) hJQ)

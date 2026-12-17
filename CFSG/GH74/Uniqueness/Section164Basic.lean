@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section163
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.FeitThompson.Definitions.LocalComplementaryPrimeConstraint
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
 
 public section
 
@@ -17,13 +21,9 @@ section Conf
 
 variable (c : Conf16 Z M)
 
-theorem t_mem_B0 : c.t ∈ c.B0 := subset_closure ⟨c.ht, c.ht_B⟩
-
 theorem z_mem_B : c.z ∈ c.B := (mem_inf.mp c.z_mem_BM).1
 
 theorem z_mem_B0 : c.z ∈ c.B0 := subset_closure ⟨c.hz, z_mem_B c⟩
-
-theorem B0_le_B : c.B0 ≤ c.B := Cor713.zHull_le _
 
 theorem gamma_subset_Bzero : Z ∩ ((c.B ⊓ M : Subgroup X) : Set X) ⊆ (c.Bzero : Set X) :=
   fun _ hy => subset_closure (Or.inl (subset_closure hy))
@@ -40,7 +40,7 @@ theorem Bzero_le_B0 : c.Bzero ≤ c.B0 := by
     exact closure_mono hsub hy
   · exact t_mem_B0 c
 
-theorem Bzero_le_B : c.Bzero ≤ c.B := (Bzero_le_B0 c).trans (B0_le_B c)
+theorem Bzero_le_B : c.Bzero ≤ c.B := (Bzero_le_B0 c).trans (Cor166.B0_le_B c)
 
 theorem u_mem_centralizer_Bzero : c.u ∈ centralizer (c.Bzero : Set X) := by
   rw [mem_centralizer_iff]
@@ -61,7 +61,7 @@ theorem mem_D_of_commute (S : ZDSetup X Z M) (c : Ctx16 Z M) {g : X} (hgz : g * 
     (hgt : g * c.t = c.t * g) : g ∈ M ⊓ conjugate M c.t := by
   have hgM : g ∈ M :=
     S.prodDisc.centralizer_le_of_mem c.hz c.hzM (mem_centralizer_singleton_iff.mpr hgz)
-  refine mem_inf.mpr ⟨hgM, mem_conjugate_iff.mpr ?_⟩
+  refine mem_inf.mpr ⟨hgM, Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
   have e : c.t * g * c.t⁻¹ = g := by
     calc c.t * g * c.t⁻¹ = g * c.t * c.t⁻¹ := by rw [hgt]
       _ = g := by group
@@ -87,55 +87,13 @@ theorem commutator_zpowers_commutator_eq {A : Subgroup X} {t : X} (hA : Odd (Nat
   have hidem := (CFSG.RankThree.Coprime.solvable_coprime_fixed_commutator_factorization
     (A := ↥(zpowers t)) (H := ↥A) (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hA) hcop).2.2.2
   have hmap := congrArg (Subgroup.map A.subtype) hidem
-  simp only [map_actionCommutator_conj hsmul, map_subtype_top] at hmap
+  simp only [map_actionCommutator_conj hsmul, FeitThompson.map_top_subtype] at hmap
   exact hmap
-
-omit [Finite X] in
-theorem mem_normalizer_commutator {H₁ H₂ : Subgroup X} {g : X}
-    (h₁ : g ∈ normalizer (H₁ : Set X)) (h₂ : g ∈ normalizer (H₂ : Set X)) :
-    g ∈ normalizer ((⁅H₁, H₂⁆ : Subgroup X) : Set X) := by
-  have key : ∀ k : X, k ∈ normalizer (H₁ : Set X) → k ∈ normalizer (H₂ : Set X) →
-      ∀ x ∈ ⁅H₁, H₂⁆, k * x * k⁻¹ ∈ ⁅H₁, H₂⁆ := by
-    intro k hk₁ hk₂ x hx
-    have hle : ⁅H₁, H₂⁆ ≤ (⁅H₁, H₂⁆).comap (MulAut.conj k).toMonoidHom := by
-      rw [commutator_le]
-      intro a ha b hb
-      rw [mem_comap]
-      have e : (MulAut.conj k).toMonoidHom ⁅a, b⁆ = ⁅k * a * k⁻¹, k * b * k⁻¹⁆ := by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
-        group
-      rw [e]
-      exact commutator_mem_commutator ((mem_normalizer_iff.mp hk₁ a).mp ha)
-        ((mem_normalizer_iff.mp hk₂ b).mp hb)
-    have := hle hx
-    rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key g h₁ h₂ x
-  · intro hx
-    have := key g⁻¹ (inv_mem h₁) (inv_mem h₂) _ hx
-    simpa [mul_assoc] using this
-
-theorem kGrp_le_D (hZ : IsInvariantInvolutionSet Z) {t : X} (ht : t ∈ Z) :
-    kGrp M t ≤ M ⊓ conjugate M t := by
-  have ht2 : t * t = 1 := hZ.mul_self_eq_one ht
-  have hTO : zpowers t ≤ normalizer (pPrimeCoreIn (M ⊓ conjugate M t) : Set X) :=
-    zpowers_le.mpr (mem_normalizer_pPrimeCoreIn (mem_normalizer_inf_conjugate ht2))
-  exact (Subgroup.le_normalizer_iff_commutator_le_right.mp hTO).trans (pPrimeCoreIn_le _)
-
-omit [Finite X] in
-theorem mem_centralizer_zpowers {t g : X} (hgt : g * t = t * g) :
-    g ∈ centralizer ((zpowers t : Subgroup X) : Set X) := by
-  rw [mem_centralizer_iff]
-  intro x hx
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  exact (Commute.zpow_left (show Commute t g from hgt.symm) k).eq
 
 omit [Finite X] in
 theorem mem_normalizer_kGrp {t g : X} (hgD : g ∈ M ⊓ conjugate M t) (hgt : g * t = t * g) :
     g ∈ normalizer (kGrp M t : Set X) :=
-  mem_normalizer_commutator (centralizer_le_normalizer _ (mem_centralizer_zpowers hgt))
+  mem_normalizer_commutator_of_mem (centralizer_le_normalizer _ (mem_centralizer_zpowers hgt))
     (pPrimeCoreIn_normalizes _ hgD)
 
 omit [Finite X] in

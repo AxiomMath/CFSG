@@ -38,7 +38,7 @@ theorem gen4_of_degree_three (hE2 : SolomonTimmesfeldTight) (hOrd : TightSmallGr
   have hev : Even (Nat.card ↥C) := by
     have hRC : rOf M X ≤ C := inf_le_right
     have hR2 : IsPGroup 2 ↥(rOf M X) :=
-      (isPGroup_pCoreOf' M).of_injective (Subgroup.inclusion (inf_le_left : rOf M X ≤ pCoreOf 2 M))
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).of_injective (Subgroup.inclusion (inf_le_left : rOf M X ≤ pCoreOf 2 M))
         (Subgroup.inclusion_injective _)
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hR2
     have h1 : 1 < Nat.card ↥(rOf M X) := (Subgroup.one_lt_card_iff_ne_bot (rOf M X)).2 hR

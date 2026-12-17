@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L611
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L612
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L68
@@ -11,6 +10,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L63
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L69
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T61.Geom
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T66
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -95,11 +95,6 @@ theorem Setting614.sup_eq (S : Setting614 p A θ E) (h : Counterexample p A θ) 
   rw [card_sup_of_le_elemAbelian h.elemAbelian S.mem.1 hB.1 hEB, S.mem.2, hB.2, h.card,
     ← pow_add]
 
-theorem kDown_apply
-    (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
-    kDown (θ a) A = ⊥ :=
-  h.theorem_6_6_b (h.apply_mem_msig ha ha1) (thetaOf_le_apply ha ha1)
-
 theorem sol_apply
     (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
     sol (θ a) = ⊥ :=
@@ -110,8 +105,8 @@ theorem inf_sup_eq_of_le (h : Counterexample p A θ) (hE : E ≤ A) {B R : Subgr
   apply le_antisymm
   · rintro x ⟨hxB, hxRE⟩
     have hcomm : ∀ r ∈ R, ∀ y ∈ E, Commute r y := fun r hr y hy =>
-      comm_of_mem_of_isMulCommutative h.elemAbelian.1 (hB (hR hr)) (hE hy)
-    obtain ⟨r, hr, y, hy, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hxRE
+      szb_comm_of_isMulComm h.elemAbelian.1 (hB (hR hr)) (hE hy)
+    obtain ⟨r, hr, y, hy, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp hxRE
     have hyB : y ∈ B := by
       have := mul_mem (inv_mem (hR hr)) hxB
       simpa using this
@@ -169,7 +164,7 @@ theorem thetaOf_inf_centralizer_le (h : Counterexample p A θ) {B E' : Subgroup 
   intro a ha ha1
   have hcomm : ∀ β ∈ B, ∀ ε ∈ E', Commute β ε := fun β hβ ε hε =>
     h.comm_of_mem_A (hBA hβ) (hE' hε)
-  obtain ⟨β, hβ, ε, hε, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp ha
+  obtain ⟨β, hβ, ε, hε, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp ha
   have hxε : x * ε = ε * x := (Subgroup.mem_centralizer_iff.mp hxE ε hε).symm
   by_cases hβ1 : β = 1
   · subst hβ1

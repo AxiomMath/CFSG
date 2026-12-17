@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddAdm
 public import CFSG.RankThree.PartOne.KC.OrthogonalCommutatorBridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,11 +22,6 @@ variable {K : Type} [Field K] {d : ℕ}
       r.val * r.val = 1 ∧ β * u * β⁻¹ = MulAut.conj g * conjAct Q (matrixIsometryInclusion Q r)
 
 variable {Q : QuadraticForm K (Fin d → K)}
-
-theorem conj_map_mulAut {X : Type*} [Group X] (α : MulAut X) (g : X) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem center_matrixDerived_eq_bot [Finite K] [CharP K 2]
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hd : 8 ≤ d) :
@@ -46,7 +43,7 @@ theorem ggEndNodeEltAdm_of_goodOuterInv [Finite K] [CharP K 2]
   have hdim : finrank K (Fin d → K) = 2 * ℓ := by rw [Module.finrank_fin_fun, hd]
   have hV8 : 8 ≤ finrank K (Fin d → K) := by omega
   have hZ := center_matrixDerived_eq_bot hQ (by omega : 8 ≤ d)
-  have hinj := OrthRest.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have : Finite (GL (Fin d) K) := Finite.of_injective (fun g : GL (Fin d) K =>
     (g : Matrix (Fin d) (Fin d) K)) Units.val_injective
   have : Finite (matrixDerived Q) := inferInstance
@@ -126,7 +123,7 @@ theorem ggEndNodeEltAdm_of_goodOuterInv [Finite K] [CharP K 2]
     have hcommB : ∀ b ∈ B, MulAut.conj b * (β * (u : MulAut (matrixDerived Q)) * β⁻¹) =
         (β * (u : MulAut (matrixDerived Q)) * β⁻¹) * MulAut.conj b := by
       rintro _ ⟨a, ha, rfl⟩
-      rw [MulEquiv.coe_toMonoidHom, ← conj_map_mulAut]
+      rw [MulEquiv.coe_toMonoidHom, ← Fischer.mul_conj_mul_inv]
       calc β * MulAut.conj a * β⁻¹ * (β * (u : MulAut (matrixDerived Q)) * β⁻¹) =
           β * (MulAut.conj a * u) * β⁻¹ := by group
         _ = β * (u * MulAut.conj a) * β⁻¹ := by rw [hcommA a ha]

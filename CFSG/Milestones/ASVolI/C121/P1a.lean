@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C121.J
 public import CFSG.Milestones.ASVolI.C121.MP
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem alpha_surjective (hn : 2 ≤ n) : Function.Surjective D.α := by
     rw [Nat.card_eq_fintype_card, D.card]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  rw [← MonoidHom.range_eq_top, D.αr, CFSG.Quasithin.C126.Nat.commutator_sl2_eq_top h4]
+  rw [← MonoidHom.range_eq_top, D.αr, Vol2.KGNat.commutator_SL2_eq_top h4]
 
 theorem alpha_ker_eq : D.α.ker = (Y ⊓ Subgroup.centralizer (W : Set Ω)).subgroupOf Y := by
   rw [c.inf_centralizer_W D, D.αk]
@@ -93,7 +94,7 @@ theorem minParabolic_YS (hYS : ¬ Y ≤ Subgroup.normalizer (baum T : Set Ω))
     ∃ M : Subgroup Ω, MinParabolic (Y ⊔ baum T) (baum T) M := by
   have hsyl : IsSylowTwoOf (baum T ⊓ Y) Y :=
     A4.isSylowTwoOf_inf_normal hSyl le_sup_left (sup_le Subgroup.le_normalizer c.S_le_normalizer)
-  have hO : pCoreOf 2 Y ≤ baum T := (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl).trans inf_le_left
+  have hO : pCoreOf 2 Y ≤ baum T := (Quasithin.pCoreOf_le_of_isSylowTwoOf hsyl).trans inf_le_left
   by_cases hn : 2 ≤ n
   · obtain ⟨e⟩ := c.exists_autIEquiv_W D hn
     have hF : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, D.card]

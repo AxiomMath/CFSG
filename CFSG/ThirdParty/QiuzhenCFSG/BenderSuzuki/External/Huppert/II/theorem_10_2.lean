@@ -7,6 +7,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.LinearAlgebra.SesquilinearForm.Star
+public import Mathlib.LinearAlgebra.SesquilinearForm.Orthogonal
 
 namespace CFSG
 end CFSG

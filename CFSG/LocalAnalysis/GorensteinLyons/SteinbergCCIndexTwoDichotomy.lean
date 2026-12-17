@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCSymplecticCore
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,7 +22,7 @@ variable {G : Type*} [Group G]
 
 theorem isCoatom_of_index_eq_two {A : Subgroup G} (hA : A.index = 2) : IsCoatom A := by
   refine ⟨fun h => by rw [h, index_top] at hA; exact absurd hA (by norm_num), fun K hK => ?_⟩
-  obtain ⟨x, hxK, hxA⟩ := IsConcreteLE.exists_of_lt hK
+  obtain ⟨x, hxK, hxA⟩ := exists_mem_notMem_of_lt hK
   rw [eq_top_iff]
   intro y _
   by_cases hy : y ∈ A
@@ -28,17 +34,12 @@ theorem isCoatom_of_index_eq_two {A : Subgroup G} (hA : A.index = 2) : IsCoatom 
     rw [h2]
     exact mul_mem (hK.le h1) hxK
 
-theorem mul_comm_of_mul_self (hsq : ∀ y : G, y * y = 1) (y y' : G) : y * y' = y' * y :=
-  calc y * y' = y * y' * (y' * y * (y' * y)) := by rw [hsq, mul_one]
-    _ = y * (y' * y') * y * (y' * y) := by group
-    _ = y' * y := by rw [hsq, mul_one, hsq, one_mul]
-
 theorem eq_mul_of_three_ne (hsq : ∀ y : G, y * y = 1) {u w : G}
     (hV : ∀ x : G, x = 1 ∨ x = u ∨ x = w ∨ x = u * w) {x y z : G} (hx : x ≠ 1) (hy : y ≠ 1)
     (hz : z ≠ 1) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) : z = x * y := by
   have hu2 : ∀ v, u * (u * v) = v := fun v => by rw [← mul_assoc, hsq, one_mul]
   have hw2 : ∀ v, w * (w * v) = v := fun v => by rw [← mul_assoc, hsq, one_mul]
-  have hwu : w * u = u * w := mul_comm_of_mul_self hsq w u
+  have hwu : w * u = u * w := Quasithin.SzN31.comm_of_sq_eq_one hsq w u
   have hwu' : ∀ v, w * (u * v) = u * (w * v) := fun v => by rw [← mul_assoc, hwu, mul_assoc]
   have hw1 : w * w = 1 := hsq w
   rcases hV x with h | h | h | h <;> subst x <;> rcases hV y with h | h | h | h <;> subst y <;>
@@ -111,7 +112,7 @@ theorem cyclic_index_two_odd_automorphism_dichotomy {P : Type*} [Group P] [Finit
         ⁅a, b⁆ = z ∧ z ^ 2 = 1) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hncyc : ¬ IsCyclic P := fun _ => hAut (isPGroup_two_mulAut_of_isCyclic hP)
+  have hncyc : ¬ IsCyclic P := fun _ => hAut (automorphism_two_group hP)
   obtain ⟨a, hAa⟩ : ∃ a : P, zpowers a = A := by
     obtain ⟨a, ha⟩ := (isCyclic_iff_exists_zpowers_eq_top (α := A)).mp inferInstance
     refine ⟨a, ?_⟩
@@ -124,7 +125,7 @@ theorem cyclic_index_two_odd_automorphism_dichotomy {P : Type*} [Group P] [Finit
     have h2 : A.index ≠ 1 := fun h => hAtop (index_eq_one.mp h)
     omega
   have hAco : IsCoatom A := isCoatom_of_index_eq_two hA2
-  obtain ⟨g, -, hgA⟩ := IsConcreteLE.exists_of_lt hAtop.lt_top
+  obtain ⟨g, -, hgA⟩ := exists_mem_notMem_of_lt hAtop.lt_top
   have hmemA : ∀ x : P, x ∉ A → g⁻¹ * x ∈ A := fun x hx => by
     rw [mul_mem_iff_of_index_two hA2, inv_mem_iff]
     exact iff_of_false hgA hx
@@ -139,13 +140,13 @@ theorem cyclic_index_two_odd_automorphism_dichotomy {P : Type*} [Group P] [Finit
     rw [← QuotientGroup.eq_one_iff]
     change QuotientGroup.mk' (frattini P) ⁅x, y⁆ = 1
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact mul_comm_of_mul_self hsqV _ _
+    exact Quasithin.SzN31.comm_of_sq_eq_one hsqV _ _
   have haΦ : a ∉ frattini P := by
     intro haΦ
     have hAΦ : A ≤ frattini P := by rw [← hAa]; exact zpowers_le.mpr haΦ
     refine hncyc (isCyclic_iff_exists_zpowers_eq_top.mpr ⟨g, ?_⟩)
     rw [zpowers_eq_closure]
-    refine CFSG.LocalAnalysis.ComponentInitial.frattini_generator_lifting {g} ?_
+    refine frattini_generators_lift {g} ?_
     rw [Set.image_singleton, eq_top_iff]
     intro v _
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective v
@@ -210,7 +211,7 @@ theorem cyclic_index_two_odd_automorphism_dichotomy {P : Type*} [Group P] [Finit
     intro x hx
     rw [← hAa] at hx
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
-    exact eq_one_or_eq_of_mem_zpowers haV2 ⟨n, rfl⟩
+    exact ProperTwoGeneratedCore.involution_zpowers_elements haV2 ⟨n, rfl⟩
   have hV : ∀ v : P ⧸ frattini P,
       v = 1 ∨ v = a ∨ v = g ∨ v = (a : P ⧸ frattini P) * g := by
     intro v
@@ -223,7 +224,7 @@ theorem cyclic_index_two_odd_automorphism_dichotomy {P : Type*} [Group P] [Finit
         rw [← QuotientGroup.mk_mul, mul_inv_cancel_left]
       rcases hAV _ (hmemA x hx) with h | h
       · exact Or.inr (Or.inr (Or.inl (by rw [e, h, mul_one])))
-      · exact Or.inr (Or.inr (Or.inr (by rw [e, h, mul_comm_of_mul_self hsqV])))
+      · exact Or.inr (Or.inr (Or.inr (by rw [e, h, Quasithin.SzN31.comm_of_sq_eq_one hsqV])))
   have hbV : (b : P ⧸ frattini P) = αV a := by rw [hαVmk, hb]
   have hcV : (c : P ⧸ frattini P) = αV b := by rw [hαVmk, hc]
   have hfix : ∀ v : P ⧸ frattini P, v ≠ 1 → αV v ≠ v := fun v hv hαv =>

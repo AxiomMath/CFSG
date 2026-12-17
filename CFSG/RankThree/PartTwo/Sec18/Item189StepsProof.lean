@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec20.OneBasics
 import CFSG.RankThree.PartTwo.Sec11.FixedCentralizer
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.RankThree.PartTwo.Sec15.HypR
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 
@@ -17,37 +19,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_le_three_of_pRank_le_one189 {K E : Subgroup G} (hK : CFSG.Open.pRank 3 K ≤ 1)
-    (hEK : E ≤ K) (hE : CFSG.Open.IsElemAbelian 3 E) : Nat.card E ≤ 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hE3 : IsPGroup 3 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
-  obtain ⟨k, hk⟩ := hE3.exists_card_eq
-  have hkle : k ≤ CFSG.Open.pRank 3 K :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three K)
-      ⟨E, hEK, hE, hk⟩
-  rw [hk]
-  calc 3 ^ k ≤ 3 ^ 1 := Nat.pow_le_pow_right (by norm_num) (hkle.trans hK)
-    _ = 3 := by norm_num
-
-theorem mem_zpowers_of_commute189 {K : Subgroup G} (hK : CFSG.Open.pRank 3 K ≤ 1) {x z : G}
-    (hxK : x ∈ K) (hzK : z ∈ K) (hx3 : x ^ 3 = 1) (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1)
-    (hxz : x * z = z * x) : x ∈ Subgroup.zpowers z := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hZ : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers z) := by
-    refine ⟨inferInstance, fun y hy => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz3, one_zpow]
-  have hE := Sec15.isElemAbelian_sup_zpowers hZ hx3 fun e he => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
-    exact ((Commute.zpow_left hxz.symm k).eq)
-  have hcard := card_le_three_of_pRank_le_one189 hK
-    (sup_le (Subgroup.zpowers_le.mpr hzK) (Subgroup.zpowers_le.mpr hxK)) hE
-  have hord : orderOf z = 3 := orderOf_eq_prime hz3 hz1
-  have heq : Subgroup.zpowers z = Subgroup.zpowers z ⊔ Subgroup.zpowers x :=
-    Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [Nat.card_zpowers, hord]; exact hcard)
-  rw [heq]
-  exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
 
 omit [Finite G] in
 theorem normalClosureIn_one189 (M : Subgroup G) : normalClosureIn M (1 : G) = ⊥ := by
@@ -84,8 +55,8 @@ theorem step189Two : Step189Two := by
     have hcomm : (w * c * w⁻¹) * c = c * (w * c * w⁻¹) :=
       congrArg Subtype.val (hA.1.1.is_comm.comm ⟨_, hwA⟩ ⟨c, hcA⟩)
     have hwc3 : (w * c * w⁻¹) ^ 3 = 1 := hA.1.2 _ hwA
-    exact mem_zpowers_of_commute189 hrank.le hwK hcK hwc3 hc3 hc1 hcomm
-  apply Sec20.mem_normalizer_of_map_conj_le
+    exact Sec17.Proof17Res11.mem_zpowers_of_commute_of_pRank hrank.le hwK hcK hwc3 hc3 hc1 hcomm
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rw [Subgroup.map_le_iff_le_comap, Subgroup.zpowers_le, Subgroup.mem_comap]
   exact hwc
 
@@ -134,7 +105,7 @@ theorem conj_mem_zpowers_of_isSylowOf189 {K P : Subgroup G} {c : G}
   have hcomm : ∀ y ∈ P, y * z' = z' * y := fun y hy =>
     congrArg Subtype.val ((Subgroup.mem_center_iff.mp z.2) ⟨y, hy⟩)
   have hmem : ∀ y ∈ P, y ^ 3 = 1 → y ∈ Subgroup.zpowers z' := fun y hy hy3 =>
-    mem_zpowers_of_commute189 hK (hPK hy) (hPK hz'P) hy3 hz'3 hz'1 (hcomm y hy)
+    Sec17.Proof17Res11.mem_zpowers_of_commute_of_pRank hK (hPK hy) (hPK hz'P) hy3 hz'3 hz'1 (hcomm y hy)
   have hzc : Subgroup.zpowers z' = Subgroup.zpowers c := by
     have hle : Subgroup.zpowers c ≤ Subgroup.zpowers z' :=
       Subgroup.zpowers_le.mpr (hmem c hcP hc3)
@@ -151,7 +122,7 @@ theorem exists_conj_of_mem189 {M : Subgroup G} {c : G} (hc3 : c ^ 3 = 1) (hc1 : 
     (hK : CFSG.Open.pRank 3 (normalClosureIn M c) ≤ 1) {m : G} (hm : m ∈ M) :
     ∃ k ∈ normalClosureIn M c, m * c * m⁻¹ ∈ Subgroup.zpowers (k * c * k⁻¹) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, hP, hcP⟩ := Sec20.exists_isSylowOf_le (Sec20.isPGroup_zpowers_of_pow_three hc3)
+  obtain ⟨P, hP, hcP⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le (isPGroup_three_zpowers hc3)
     (Subgroup.zpowers_le.mpr (Sec20.self_mem_normalClosureIn M c))
   obtain ⟨k, hk, n, hn, rfl⟩ :=
     exists_mul_of_isSylowOf hP (Sec20.le_normalizer_normalClosureIn M c) hm
@@ -174,7 +145,7 @@ theorem normalizer_le_of_normal189 (hchar : CFSG.Assembly.IsCharTwoType G) {M K 
     intro hbot
     have hKQ : K ⊓ Q ≤ CFSG.Open.pCoreOf 2 K :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (fun k hk => Sec20.mem_normalizer_inf_of_mem (Subgroup.le_normalizer hk) (hMQ (hKM hk)))
+        (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk) (hMQ (hKM hk)))
         (hQ2.to_le inf_le_right)
     rw [hbot] at hKQ
     have hcent : K ≤ M ⊓ Subgroup.centralizer (Q : Set G) := by
@@ -260,33 +231,6 @@ theorem step189SNe_of (h186 : Item186H) (h187 : Item187) : Step189SNe := by
 
 section FourNe
 
-theorem omegaOneCenter_ne_bot189 {S : Type*} [Group S] [Finite S] {J : Subgroup S}
-    (hJ : IsPGroup 2 J) (hJ1 : J ≠ ⊥) : CFSG.omegaOneCenter J ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial J := (Subgroup.nontrivial_iff_ne_bot J).mpr hJ1
-  have hZ := hJ.center_nontrivial
-  intro hbot
-  have hdvd : 2 ∣ Nat.card (Subgroup.center J) := by
-    obtain ⟨k, hk⟩ := (hJ.to_subgroup (Subgroup.center J)).exists_card_eq
-    have h1 : 1 < Nat.card (Subgroup.center J) := Finite.one_lt_card_iff_nontrivial.mpr hZ
-    rw [hk] at h1 ⊢
-    exact dvd_pow_self 2 (by rintro rfl; simp at h1)
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  have hmem : ((z : J) : S) ∈ CFSG.omegaOneCenter J := by
-    rw [Sec20.mem_omegaOneCenter_iff']
-    refine ⟨(z : J).2, fun y hy =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp z.2 ⟨y, hy⟩), ?_⟩
-    rw [← Subgroup.coe_pow, ← Subgroup.coe_pow, ← hz, pow_orderOf_eq_one]
-    rfl
-  rw [hbot, Subgroup.mem_bot] at hmem
-  have hz1 : z = 1 := Subtype.ext (Subtype.ext hmem)
-  rw [hz1, orderOf_one] at hz
-  exact absurd hz (by norm_num)
-
-theorem isElementaryAbelian_of_le189 {S : Type*} [Group S] {E F : Subgroup S}
-    [IsElementaryAbelian 2 E] (h : F ≤ E) : IsElementaryAbelian 2 F :=
-  CFSG.IsElementaryAbelian.of_le inferInstance h
-
 theorem higherElemThompson_ne_bot189 {S : Type*} [Group S] [Finite S] {j : ℕ}
     (hj : j < CFSG.pRank 2 S) : CFSG.higherElemThompson S j ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -311,7 +255,7 @@ theorem higherElemThompson_ne_bot189 {S : Type*} [Group S] [Finite S] {j : ℕ}
     (show 2 ^ (CFSG.pRank 2 S - j) ∣ Nat.card E by
       rw [hcard]; exact pow_dvd_pow 2 (Nat.sub_le _ _))
   have hF'E : F.map E.subtype ≤ E := Subgroup.map_subtype_le F
-  have hF'el : IsElementaryAbelian 2 (F.map E.subtype) := isElementaryAbelian_of_le189 hF'E
+  have hF'el : IsElementaryAbelian 2 (F.map E.subtype) := Quasithin.B15P4.isElementaryAbelian_two_of_le hF'E
   have hF'card : Nat.card (F.map E.subtype) = 2 ^ (CFSG.pRank 2 S - j) := by
     rw [Subgroup.card_map_of_injective E.subtype_injective, hF]
   have hF'mem : F.map E.subtype ∈ CFSG.higherElemThompsonFamily S j :=
@@ -415,7 +359,7 @@ theorem step189NotNL_of (h1812 : Item181_2) (h184 : Item184_1) : Step189NotNL :=
   have hKp : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp (isPerfect_of_mem_thetaComponentsIn189 hKθ)
   have hLK : L ≤ Subgroup.normalizer (K : Set G) := by
     intro l hl
-    apply Sec20.mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     have hle : K.map (MulAut.conj l).toMonoidHom ≤ K ⊔ O := by
       rintro _ ⟨k, hk, rfl⟩
       change l * k * l⁻¹ ∈ K ⊔ O

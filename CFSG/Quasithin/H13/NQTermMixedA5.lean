@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQBlockMixedA5
 public import CFSG.Quasithin.H13.NQTermTensorEquality
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public section
 
@@ -250,7 +252,7 @@ theorem near_maximal_mixed_A5_action_exceeds_the_rank_budget
     LocalAnalysis.CommutingFactor.commuting_factor_irreducible_modules_have_isotypic_multiplicity
       hXD hirr hDI hI0 hIirr
   have hr2' : 2 ≤ r := hr2 hX1 hXp
-  have : Finite (Module.End (ZMod 2) S)ˣ := LocalAnalysis.CommutingFactor.finite_endUnits
+  have : Finite (Module.End (ZMod 2) S)ˣ := finite_endUnits
   have hcodA := hcod A hAD
   set C := fixedSub A with hC
   have hcI : 1 ≤ finrank (ZMod 2) I - finrank (ZMod 2) ↥(I ⊓ C) := by

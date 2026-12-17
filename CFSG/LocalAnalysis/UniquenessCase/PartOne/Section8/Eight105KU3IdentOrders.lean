@@ -4,6 +4,9 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2TypeDet
 import CFSG.Quasithin.Vol2.GoldschmidtF134OddSporSmall
 import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 
@@ -12,24 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 open CFSG.Open Subgroup
 open CFSG.Blueprint (LieModel)
 open CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private theorem odd_of_two_pow_mod_three {f : ℕ} (hf : 2 ^ f % 3 = 2) : Odd f := by
-  by_contra h
-  have hf_even : Even f := Nat.not_odd_iff_even.mp h
-  obtain ⟨k, rfl⟩ := hf_even
-  have hpow : 2 ^ (k + k) % 3 = 1 := by
-    have h4 : (4 : ℕ) ≡ 1 [MOD 3] := by decide
-    have hk := h4.pow k
-    have h2 : 2 ^ (k + k) = 4 ^ k := by
-      rw [pow_add, ← Nat.mul_pow]
-    rw [h2]
-    have hk' : 4 ^ k % 3 = 1 := by
-      have hk2 := hk
-      rw [Nat.ModEq] at hk2
-      norm_num at hk2
-      exact hk2
-    exact hk'
-  omega
 
 private theorem gcd_three_two_pow_sub_one (f : ℕ) (hf : 2 ^ f % 3 = 2) :
     Nat.gcd 3 (2 ^ f - 1) = 1 := by
@@ -40,18 +25,6 @@ private theorem gcd_three_two_pow_sub_one (f : ℕ) (hf : 2 ^ f % 3 = 2) :
     have h0 : (2 ^ f - 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
     omega
   exact Nat.Coprime.gcd_eq_one ((Nat.prime_three.coprime_iff_not_dvd).mpr hnot)
-
-private theorem orderOf_two_dvd_of_dvd_pow_sub_one {ℓ a : ℕ} (hdvd : ℓ ∣ 2 ^ a - 1) :
-    orderOf (2 : ZMod ℓ) ∣ a := by
-  have h0 : ((2 ^ a - 1 : ℕ) : ZMod ℓ) = 0 := by
-    rw [ZMod.natCast_eq_zero_iff]
-    exact hdvd
-  have hc : ((2 ^ a - 1 : ℕ) : ZMod ℓ) = (2 : ZMod ℓ) ^ a - 1 := by
-    rw [Nat.cast_sub (Nat.one_le_two_pow)]
-    push_cast
-    ring
-  rw [hc] at h0
-  exact orderOf_dvd_of_pow_eq_one (sub_eq_zero.mp h0)
 
 private theorem orderOf_two_dvd_four_mul_and_not_two_mul {ℓ n : ℕ} (hℓ : ℓ.Prime)
     (hodd : Odd ℓ) (hdvd : ℓ ∣ 2 ^ (2 * n) + 1) :
@@ -146,7 +119,7 @@ theorem false_of_isSpor_j1 {X : Type} [Group X] [Finite X] (hX : IsSpor X .J1) (
     have hpow : 2 ^ 4 ∣ 2 ^ m := pow_dvd_pow 2 hm
     exact hpow.trans (h2m.trans (hdq.trans hdK))
   have hXc : Nat.card X = 175560 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.H13.NQCore.card_carrier_j1]
+    rw [Nat.card_congr e.toEquiv, Quasithin.F134.card_carrier_J1]
   rw [hXc] at h16
   norm_num at h16
 
@@ -154,7 +127,7 @@ theorem false_of_psl_three_two_odd {X : Type} [Group X] [Finite X] {f : ℕ}
     (hX : LieModel X .PSL 3 2 f) (hf : 2 ^ f % 3 = 2) (K : Subgroup X) (n : ℕ)
     (hL2 : IsL2 (Bar2 K) (2 * n)) : False := by
   have hn : 1 ≤ n := by
-    have h2 := CFSG.SeitzReduction.RankOne.two_le_of_lieModel_PSL_two_two hL2
+    have h2 := InS3.two_le_of_lieModel_psl2 hL2
     omega
   have hgcd : Nat.gcd 3 (2 ^ f - 1) = 1 := gcd_three_two_pow_sub_one f hf
   have hfodd : Odd f := odd_of_two_pow_mod_three hf
@@ -192,12 +165,12 @@ theorem false_of_psl_three_two_odd {X : Type} [Group X] [Finite X] {f : ℕ}
   · have h2f : orderOf (2 : ZMod ℓ) ∣ 2 * f := by
       have hA' : ℓ ∣ 2 ^ (2 * f) - 1 := by
         simpa [← pow_mul, Nat.mul_comm] using hA
-      exact orderOf_two_dvd_of_dvd_pow_sub_one hA'
+      exact UC22.orderOf_two_dvd_of_dvd hA'
     exact hnot2n (dvd_two_mul_of_dvd_four_mul_of_dvd_two_mul hfodd h4n h2f)
   · have h3f : orderOf (2 : ZMod ℓ) ∣ 3 * f := by
       have hB' : ℓ ∣ 2 ^ (3 * f) - 1 := by
         simpa [← pow_mul, Nat.mul_comm] using hB
-      exact orderOf_two_dvd_of_dvd_pow_sub_one hB'
+      exact UC22.orderOf_two_dvd_of_dvd hB'
     exact hnot2n (dvd_two_mul_of_dvd_four_mul_of_dvd_three_mul hfodd h4n h3f)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

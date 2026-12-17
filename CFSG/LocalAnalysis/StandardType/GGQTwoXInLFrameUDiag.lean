@@ -33,19 +33,6 @@ private lemma ggQTUf_exists_diagUnits {K : Type} [Field K] {n d : ℕ} {L' : Typ
   subst hDσ
   exact ⟨σ, hD, hact⟩
 
-private lemma ggQTUf_scalar_mem_center {K : Type} [Field K] {n d : ℕ}
-    {g : ↥(unitarySU 2 n K d)} {c : K}
-    (hc : ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal (fun _ => c)) :
-    g ∈ Subgroup.center ↥(unitarySU 2 n K d) := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul]
-  apply Units.ext
-  ext i j
-  simp only [Units.val_mul, hc, Matrix.mul_diagonal, Matrix.diagonal_mul]
-  exact mul_comm _ c
-
 theorem ggQTwoXInLU_frame
     {N : ℕ} {K : Type} [Field K] [Finite K]
     (hS : GGQTwoSetting 3 B Bs x L D J) (hperf : commutator ↥(ggG0 3 B x L D J) = ⊤)

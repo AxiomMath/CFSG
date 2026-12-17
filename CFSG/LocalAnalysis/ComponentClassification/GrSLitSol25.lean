@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25Quot
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGWBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25Diag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -48,49 +52,27 @@ theorem commutator_pCore_eq_bot (hS2 : ∀ s ∈ S, s * s = 1)
     rw [show ⁅y, d'⁆ = y * (d' * y⁻¹ * d'⁻¹) by rw [commutatorElement_def]; group]
     exact mul_mem hy (pCore_normal.conj_mem _ (inv_mem hy) d')
   obtain ⟨n, hn⟩ := pCore_isPGroup (p := 2) (G := ↥(centralizer (T : Set G))) ⟨_, h2⟩
-  have h3 : ⁅y, d'⁆ = 1 := eq_one_of_mem_odd_of_pow
-    (Nat.coprime_two_left.mp pPrimeCore_coprime_card) h1 (n := n) (congrArg Subtype.val hn)
+  have h3 : ⁅y, d'⁆ = 1 := eq_one_of_two_elem
+    (Nat.coprime_two_left.mp pPrimeCore_coprime_card) h1 (a := n) (congrArg Subtype.val hn)
   rw [mem_bot]
   exact congrArg Subtype.val h3
-
-theorem commutator_le_of_le_normalizer {X : Type*} [Group X] {L B : Subgroup X}
-    (hBN : B ≤ normalizer (L : Set X)) : ⁅L, B⁆ ≤ L := by
-  rw [commutator_le]
-  intro l hl b hb
-  rw [show ⁅l, b⁆ = l * (b * l⁻¹ * b⁻¹) by rw [commutatorElement_def]; group]
-  exact mul_mem hl ((mem_normalizer_iff.mp (hBN hb) l⁻¹).mp (inv_mem hl))
-
-omit [Finite G] in
-theorem mem_normalizer_subgroupOf {H L : Subgroup G} {c : ↥H}
-    (hc : (c : G) ∈ normalizer (L : Set G)) : c ∈ normalizer (L.subgroupOf H : Set ↥H) := by
-  rw [mem_normalizer_iff] at hc ⊢
-  intro x
-  rw [mem_subgroupOf, mem_subgroupOf]
-  simpa using hc x
 
 theorem inf_le_oddIn {L C : Subgroup G} (hLC : L ≤ C) :
     (pPrimeCore 2 C).map C.subtype ⊓ L ≤ (pPrimeCore 2 L).map L.subtype :=
   le_map_pPrimeCore inf_le_right (fun _ hh _ hd => mem_inf.mpr
     ⟨GrS4.conj_mem_oddIn (hLC hh) (mem_inf.mp hd).1,
       mul_mem (mul_mem hh (mem_inf.mp hd).2) (inv_mem hh)⟩)
-    ((odd_card_map_pPrimeCore C).of_dvd_nat (card_dvd_of_le inf_le_left))
-
-theorem oddIn_le_of_isPComponent {M C : Subgroup G} (hMC : M ≤ C)
-    (hM : IsPComponent 2 (M.subgroupOf C)) :
-    (pPrimeCore 2 M).map M.subtype ≤ (pPrimeCore 2 C).map C.subtype := by
-  rw [← pPrimeCore_map_subgroupOf 2 M C hMC]
-  obtain ⟨-, -, hsn, -, -⟩ := hM
-  exact map_mono (Walter.map_pPrimeCore_le_of_isSubnormal hsn)
+    ((UnbalancedGS.odd_card_map_pPrimeCore_two C).of_dvd_nat (card_dvd_of_le inf_le_left))
 
 omit [Finite G] in
 theorem commutator_eq_of_ne_bot {X : Type*} [Group X] {K B : Subgroup X} (hK : IsQuasisimple K)
     (hB : B ≤ normalizer (K : Set X)) (hne : ⁅K, B⁆ ≠ ⊥) : ⁅K, B⁆ = K := by
-  have hle : ⁅K, B⁆ ≤ K := commutator_le_of_le_normalizer hB
+  have hle : ⁅K, B⁆ ≤ K := comm_le_of_le_normalizer hB
   have hnorm : (⁅K, B⁆.subgroupOf K).Normal := by
     rw [normal_subgroupOf_iff_le_normalizer hle]
     exact le_sup_left.trans ((normal_subgroupOf_iff_le_normalizer (commutator_le_sup K B)).mp
       (commutator_normal_in_sup K B))
-  rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hK hnorm with htop | hcen
+  rcases LocalCores.quasisimple_normal_subgroups hK hnorm with htop | hcen
   · exact le_antisymm hle (subgroupOf_eq_top.mp htop)
   · exfalso
     refine hne (LocalAnalysis.ComponentInitial.perfect_double_commutator
@@ -119,7 +101,7 @@ theorem commutator_le_oddIn_of_image (hS2 : ∀ s ∈ S, s * s = 1)
   refine le_trans ?_ (inf_le_oddIn hLC)
   rw [commutator_le]
   intro l hl d hd
-  refine mem_inf.mpr ⟨?_, commutator_le_of_le_normalizer (solD_le_normalizer hS2 hST hLC hL)
+  refine mem_inf.mpr ⟨?_, comm_le_of_le_normalizer (solD_le_normalizer hS2 hST hLC hL)
     (commutator_mem_commutator hl hd)⟩
   have hd' : (⟨d, (mem_inf.mp hd).2⟩ : ↥(centralizer (T : Set G))) ∈
       (solD S T).subgroupOf (centralizer (T : Set G)) := mem_subgroupOf.mpr hd
@@ -144,13 +126,13 @@ theorem commutator_eq_self_of_image {L B : Subgroup G} (hLC : L ≤ centralizer 
     rintro _ ⟨b, hb, rfl⟩
     rw [← hmap]
     exact Subgroup.le_normalizer_map _ (mem_map_of_mem _
-      (mem_normalizer_subgroupOf (hBN (mem_subgroupOf.mp hb))))
+      (uc22pwex_mem_normalizer_subgroupOf (hBN (mem_subgroupOf.mp hb))))
   have hne' : ⁅K, (B.subgroupOf (centralizer (T : Set G))).map (solπ T)⁆ ≠ ⊥ := by
     intro h
     apply hne
     rw [hmap, ← commutator_eq_bot_iff_le_centralizer, commutator_comm, h]
   have hKB := commutator_eq_of_ne_bot hK.1 hBK hne'
-  have hNL : ⁅L, B⁆ ≤ L := commutator_le_of_le_normalizer hBN
+  have hNL : ⁅L, B⁆ ≤ L := comm_le_of_le_normalizer hBN
   have hle1 : ⁅L.subgroupOf (centralizer (T : Set G)), B.subgroupOf (centralizer (T : Set G))⁆ ≤
       ⁅L, B⁆.subgroupOf (centralizer (T : Set G)) := by
     rw [commutator_le]
@@ -171,7 +153,7 @@ theorem commutator_eq_self_of_image {L B : Subgroup G} (hLC : L ≤ centralizer 
       (L.subgroupOf (centralizer (T : Set G)))).Normal := by
     rw [normal_subgroupOf_iff_le_normalizer hle2]
     intro c hc
-    apply mem_normalizer_subgroupOf
+    apply uc22pwex_mem_normalizer_subgroupOf
     exact le_sup_left.trans ((normal_subgroupOf_iff_le_normalizer (commutator_le_sup L B)).mp
       (commutator_normal_in_sup L B)) (mem_subgroupOf.mp hc)
   by_contra hne2
@@ -240,7 +222,7 @@ theorem le_oddIn_of_forall (hS2 : ∀ s ∈ S, s * s = 1) (hST : S ≤ centraliz
           ⁅M'.map (centralizer (T : Set G)).subtype, solD S T⁆ :=
         commutator_mem_commutator (mem_map_of_mem _ (inv_mem hy))
           (mem_subgroupOf.mp (inv_mem hd))
-      have h2 := oddIn_le_of_isPComponent (map_subtype_le M') hM'
+      have h2 := Sol78.map_pPrimeCore_le_of_isPComponent' (map_subtype_le M') hM'
         (h _ (map_subtype_le M') hM' h1)
       have h3 : ⁅y⁻¹, d⁻¹⁆ ∈ pPrimeCore 2 ↥(centralizer (T : Set G)) :=
         (mem_map_iff_mem (centralizer (T : Set G)).subtype_injective).mp h2

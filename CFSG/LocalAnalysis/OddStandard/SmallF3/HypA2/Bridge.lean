@@ -24,6 +24,7 @@ import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -35,14 +36,6 @@ private theorem oddCore_eq_pPrimeCore' (X : Type) [Group X] :
     oddCore X = pPrimeCore 2 X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [CFSG.oddCore_eq_piCore, CFSG.pPrimeCore_eq_piCore]
-
-private theorem smallF3StarQuotient_of_mulEquiv {Q Q' : Type} [Group Q] [Group Q']
-    (e : Q ≃* Q') (h : Omega.SmallF3StarQuotient Q) : Omega.SmallF3StarQuotient Q' := by
-  rcases h with h | h | h | h
-  · exact Or.inl (LieModel.of_mulEquiv e h)
-  · exact Or.inr (Or.inl (LieModel.of_mulEquiv e h))
-  · exact Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h)))
-  · exact Or.inr (Or.inr (Or.inr (LieModel.of_mulEquiv e h)))
 
 private theorem isFStar_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : IsFStar X) : IsFStar Y := by
@@ -103,9 +96,9 @@ theorem aschA2_of_hypA2 {G : Type} [Group G] [Finite G] (h : CFSG.OddStandard.Sm
   have hLq : IsQuasisimple ↥L := hL.isQuasisimple
   have hKq : IsQuasisimple ↥K := hK.isQuasisimple
   have hLc : IsPComponent 2 (L.subgroupOf (centralizer ({x, y} : Set G))) :=
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hL.2
+    GH74.E2.isPComponent_two_of_component hL.2
   have hKc : IsPComponent 2 (K.subgroupOf (centralizer ({y} : Set G))) :=
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hK.2
+    GH74.E2.isPComponent_two_of_component hK.2
   have hLK' : L ≤ K ⊔ K.map (MulAut.conj x).toMonoidHom := by
     rw [← CFSG.GSGrammar.conjugate_eq_map_conj hx K]
     exact hLK

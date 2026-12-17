@@ -8,6 +8,7 @@ public import Certificates.Data.CFSGNative.H13.J4Elems
 public import Certificates.Data.CFSGNative.H13.J4Data
 public import Certificates.Kernel.J4F2.H13
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -77,15 +78,15 @@ theorem re_pad (X : Array V2) : RE X (padRows X) := fun i => by
 theorem rowsAgree_eq {X : Array V2} {x : Nat} (hX : WfA X ∧ encR X = x) {d : Nat} (hd : d ≤ 112)
     (f : Nat → Nat → Bool) : rowsAgree X d f = agreeK x d f := by
   unfold rowsAgree agreeK
-  apply mkRange_congr
+  apply CFSG.mkRange_congr
   intro i hi
-  apply mkRange_congr
+  apply CFSG.mkRange_congr
   intro j hj
   rw [← hX.2, encR_bit]
   have h1 : (128 * i + j) / 128 = i := by omega
   have h2 : (128 * i + j) % 128 = j := by omega
   have hi' : i < 112 := by omega
-  rw [h1, h2, testBit_v2N _ (by omega)]
+  rw [h1, h2, CFSG.KC.J4Q.testBit_V2 _ (by omega)]
   simp [hi']
 
 @[expose] noncomputable def rowsK (x : Nat) (g : Nat → Nat) : Bool :=
@@ -95,7 +96,7 @@ theorem rowsAgree_full {X : Array V2} {x : Nat} (hX : WfA X ∧ encR X = x) (g :
     (hg : ∀ i < 112, g i < 2 ^ 112) (f : Nat → Nat → Bool)
     (hf : ∀ i < 112, ∀ j < 112, f i j = (g i).testBit j) : rowsAgree X 112 f = rowsK x g := by
   unfold rowsAgree rowsK
-  apply mkRange_congr
+  apply CFSG.mkRange_congr
   intro i hi
   have hw : ∀ k (h : k < X.size), X[k].wf = true := Array.all_eq_true.mp hX.1.2
   have hr : rowJ rm x i = v2N (X[i]?.getD V2.zero) := by
@@ -112,7 +113,7 @@ theorem rowsAgree_full {X : Array V2} {x : Nat} (hX : WfA X ∧ encR X = x) (g :
       intro j
       by_cases hj : j < 112
       · have h1 := beq_iff_eq.mp (h j (List.mem_range.mpr hj))
-        rw [← testBit_v2N _ (by omega), h1, hf i hi j hj]
+        rw [← CFSG.KC.J4Q.testBit_V2 _ (by omega), h1, hf i hi j hj]
       · have hle : 2 ^ 112 ≤ 2 ^ j := Nat.pow_le_pow_right (by omega) (by omega)
         rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hlt hle),
           Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (hg i hi) hle)]
@@ -120,7 +121,7 @@ theorem rowsAgree_full {X : Array V2} {x : Nat} (hX : WfA X ∧ encR X = x) (g :
     exact Nat.beq_refl _
   · intro h j hj
     have hj' := List.mem_range.mp hj
-    rw [testBit_v2N _ (by omega), Nat.eq_of_beq_eq_true h, hf i hi j hj']
+    rw [CFSG.KC.J4Q.testBit_V2 _ (by omega), Nat.eq_of_beq_eq_true h, hf i hi j hj']
     exact beq_self_eq_true _
 
 theorem rowsZero_eq {X : Array V2} {x : Nat} (hX : WfA X ∧ encR X = x) :
@@ -128,9 +129,9 @@ theorem rowsZero_eq {X : Array V2} {x : Nat} (hX : WfA X ∧ encR X = x) :
   rw [← rowsAgree_full hX (fun _ => 0) (fun _ _ => by omega) (fun _ _ => false)
     (fun _ _ j _ => (Nat.zero_testBit j).symm)]
   unfold rowsZero rowsAgree
-  apply mkRange_congr
+  apply CFSG.mkRange_congr
   intro i _
-  apply mkRange_congr
+  apply CFSG.mkRange_congr
   intro j _
   cases (X[i]?.getD V2.zero).testBit j <;> rfl
 
@@ -236,7 +237,7 @@ theorem mk_Et : WfA (transposeRows eCols) ∧
 
 theorem quotChecks_eq : quotChecks = quotChecksK := by
   unfold quotChecks quotChecksK quotChecksW
-  simp only [strictB_eq]
+  simp only [CFSG.KC.J4NPV.vj_strictB_eq]
   rw [rowsZero_congr (re_mul re_phi (re_refl _)), rowsZero_eq (mkMul mk_phi mk_T),
     rowsZero_eq (mkMul mk_T mk_Et),
     rowsAgree_congr (re_mul re_phi (re_refl _)),
@@ -246,7 +247,7 @@ theorem quotChecks_eq : quotChecks = quotChecksK := by
   rw [(mkMul mk_T mk_g).2, (mkMul mk_h mk_T).2] at h1
   have h2 := enc_addRows h1.1 (mkMul mk_Et mk_phi).1
   rw [h1.2, (mkMul mk_Et mk_phi).2] at h2
-  rw [mkEq h2 mkId]
+  rw [CFSG.KC.J4Q.eqRows_of h2 mkId]
 
 theorem mk_img {X : Array V2} {x : Nat} (hX : WfA X ∧ encR X = x) (f : Nat → Nat → Bool) :
     rowsAgree (mulRows (mulRows phiRows X) (transposeRows eCols)) 12 f =
@@ -256,11 +257,10 @@ theorem mk_img {X : Array V2} {x : Nat} (hX : WfA X ∧ encR X = x) (f : Nat →
 
 theorem imageChecks_eq : imageChecks = imageChecksK := by
   unfold imageChecks imageChecksK imageChecksW
-  simp only [strictB_eq]
+  simp only [CFSG.KC.J4NPV.vj_strictB_eq]
   rw [mk_img pe_t.1, mk_img (pt_uv 0).1, mk_img (pt_uv 1).1,
-    mkRange_congr (fun i _ => mk_img (pe_rc (coreBasisConjugators.getD i [])).1 _)]
+    CFSG.mkRange_congr (fun i _ => mk_img (pe_rc (coreBasisConjugators.getD i [])).1 _)]
 
-open Certificates in
 open CFSG CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Quasithin.H13.J4 CFSG.Sporadic.J4 in
 open CFSG.Sporadic.J4.Native CFSG.Quasithin.H13.J4.Native Matrix in
 theorem c7015 :

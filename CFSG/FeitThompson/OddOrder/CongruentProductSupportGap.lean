@@ -7,6 +7,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -14,12 +15,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 namespace CFSG.FeitThompson
-
-theorem add_one_le_of_one_lt_of_modEq_one {m u : ℤ} (hu : 1 < u) (hmod : u ≡ 1 [ZMOD m]) :
-    m + 1 ≤ u := by
-  have hdvd : m ∣ u - 1 := hmod.symm.dvd
-  have := Int.le_of_dvd (by omega : (0:ℤ) < u - 1) hdvd
-  omega
 
 theorem modEq_one_of_mul_modEq_one {m u x : ℤ} (hu : u ≡ 1 [ZMOD m])
     (hux : u * x ≡ 1 [ZMOD m]) : x ≡ 1 [ZMOD m] := by
@@ -36,13 +31,9 @@ section CongruentProduct
 variable {m u x h : ℤ} (hm : 2 ≤ m) (hu : 1 < u) (hx : 1 < x) (hh : h = u * x)
   (hhm : h ≡ 1 [ZMOD m]) (hum : u ≡ 1 [ZMOD m])
 
-include hu hum in
-theorem add_one_le_left_of_modEq_one : m + 1 ≤ u :=
-  add_one_le_of_one_lt_of_modEq_one hu hum
-
 include hx hh hhm hum in
 theorem add_one_le_right_of_modEq_one : m + 1 ≤ x :=
-  add_one_le_of_one_lt_of_modEq_one hx
+  add_one_le_left_of_modEq_one hx
     (modEq_one_of_mul_modEq_one hum (by rw [← hh]; exact hhm))
 
 include hm hu hx hh hhm hum in

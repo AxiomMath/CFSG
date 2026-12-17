@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixTwoMod
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -88,80 +94,6 @@ private theorem seven_eight_core_mod_le_normalizer_of_commutator_le {I B Y : Sub
     group
 
 omit [Finite G] in
-private theorem seven_eight_core_mod_le_normalizer_centralizer {B Y : Subgroup G}
-    (hYB : Y ≤ Subgroup.normalizer (B : Set G)) :
-    Y ≤ Subgroup.normalizer (Subgroup.centralizer (B : Set G) : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨c, hc, hcx⟩ := Subgroup.mem_map.mp hx
-    rw [← hcx]
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro b hb
-    have hb' : y⁻¹ * b * y ∈ B := by
-      simpa using (Subgroup.mem_normalizer_iff.mp
-        ((Subgroup.normalizer (B : Set G)).inv_mem (hYB hy)) b).mp hb
-    have h1 := hc (y⁻¹ * b * y) hb'
-    change b * (y * c * y⁻¹) = (y * c * y⁻¹) * b
-    calc b * (y * c * y⁻¹) = y * ((y⁻¹ * b * y) * c) * y⁻¹ := by group
-      _ = y * (c * (y⁻¹ * b * y)) * y⁻¹ := by rw [h1]
-      _ = (y * c * y⁻¹) * b := by group
-  · intro x hx
-    refine Subgroup.mem_map.mpr ⟨y⁻¹ * x * y, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_iff] at hx ⊢
-      intro b hb
-      have hb' : y * b * y⁻¹ ∈ B :=
-        (Subgroup.mem_normalizer_iff.mp (hYB hy) b).mp hb
-      have h1 := hx (y * b * y⁻¹) hb'
-      calc b * (y⁻¹ * x * y) = y⁻¹ * ((y * b * y⁻¹) * x) * y := by group
-        _ = y⁻¹ * (x * (y * b * y⁻¹)) * y := by rw [h1]
-        _ = (y⁻¹ * x * y) * b := by group
-    · change y * (y⁻¹ * x * y) * y⁻¹ = x
-      group
-
-omit [Finite G] in
-private theorem seven_eight_core_mod_le_normalizer_commutator {A Y : Subgroup G}
-    (hYA : Y ≤ Subgroup.normalizer (A : Set G)) :
-    Y ≤ Subgroup.normalizer (⁅A, Y⁆ : Subgroup G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  rw [Subgroup.map_commutator]
-  have hA : A.map (MulAut.conj y) = A :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hYA hy)
-  have hY : Y.map (MulAut.conj y) = Y :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer (H := Y) hy)
-  rw [hA, hY]
-
-omit [Finite G] in
-private theorem seven_eight_core_mod_mem_normalizer_of_conj_mem {H : Subgroup G} {v : G}
-    (hv2 : v * v = 1) (h : ∀ c ∈ H, v * c * v⁻¹ ∈ H) :
-    v ∈ Subgroup.normalizer (H : Set G) := by
-  have hv_inv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨h c, fun hc => ?_⟩
-  have := h (v * c * v⁻¹) hc
-  rwa [show v * (v * c * v⁻¹) * v⁻¹ = c from by
-    calc v * (v * c * v⁻¹) * v⁻¹ = (v * v) * c * (v⁻¹ * v⁻¹) := by group
-      _ = (v * v) * c * (v * v) := by rw [hv_inv]
-      _ = c := by rw [hv2]; group] at this
-
-omit [Finite G] in
-private theorem seven_eight_core_mod_mem_centralizer_sup {H K : Subgroup G} {x : G}
-    (hH : x ∈ Subgroup.centralizer (H : Set G))
-    (hK : x ∈ Subgroup.centralizer (K : Set G)) :
-    x ∈ Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have hH' : Subgroup.zpowers x ≤ Subgroup.centralizer (H : Set G) :=
-    Subgroup.zpowers_le.mpr hH
-  have hK' : Subgroup.zpowers x ≤ Subgroup.centralizer (K : Set G) :=
-    Subgroup.zpowers_le.mpr hK
-  have hsup : (H ⊔ K : Subgroup G) ≤
-      Subgroup.centralizer (Subgroup.zpowers x : Set G) :=
-    sup_le (Subgroup.le_centralizer_iff.mp hH') (Subgroup.le_centralizer_iff.mp hK')
-  exact Subgroup.zpowers_le.mp (Subgroup.le_centralizer_iff.mpr hsup)
-
-omit [Finite G] in
 private theorem seven_eight_core_mod_inf_centralizer_sup_eq {I B : Subgroup G}
     (hIcomm : IsMulCommutative I) :
     I ⊓ Subgroup.centralizer ((B ⊔ I : Subgroup G) : Set G)
@@ -179,7 +111,7 @@ private theorem seven_eight_core_mod_inf_centralizer_sup_eq {I B : Subgroup G}
       let := hIcomm
       exact congrArg Subtype.val (mul_comm' (⟨i, hi⟩ : I) (⟨x, hxI⟩ : I))
     exact Subgroup.mem_inf.mpr
-      ⟨hxI, seven_eight_core_mod_mem_centralizer_sup hxB hxI'⟩
+      ⟨hxI, FeitThompson.mem_centralizer_sup hxB hxI'⟩
 
 omit [Finite G] in
 private theorem seven_eight_core_mod_map_centralizer_eq {H : Subgroup G} (e : G ≃* G) :
@@ -207,7 +139,7 @@ private theorem seven_eight_core_mod_commutator_inf_centralizer_eq_bot
     ⁅A, Y⁆ ⊓ Subgroup.centralizer (Y : Set G) = ⊥ := by
   have hleI : ⁅A, Y⁆ ≤ I :=
     (Subgroup.commutator_mono hAI le_rfl).trans
-      (CFSG.Quasithin.E1.commutator_le_of_le_normalizer hYI)
+      (comm_le_of_le_normalizer hYI)
   refine le_bot_iff.mp ?_
   intro x hx
   obtain ⟨hxA, hxC⟩ := Subgroup.mem_inf.mp hx
@@ -385,17 +317,17 @@ theorem eq_or_le_of_commutator_inf_centralizer_ne_bot {p : ℕ} (hp : p.Prime)
         (K := Subgroup.centralizer (B : Set G)))
   have hZleA : Z ≤ A := by
     rw [hZdef]
-    exact CFSG.Quasithin.E1.commutator_le_of_le_normalizer hYleNA
+    exact comm_le_of_le_normalizer hYleNA
   have hZleI : Z ≤ I := hZleA.trans inf_le_left
   have hZleCB : Z ≤ Subgroup.centralizer (B : Set G) := hZleA.trans inf_le_right
   have hYleNZ : Y ≤ Subgroup.normalizer (Z : Set G) := by
     rw [hZdef]
-    exact seven_eight_core_mod_le_normalizer_commutator hYleNA
+    exact AGLEmbedding.le_normalizer_commutator_of_le_normalizer hYleNA
   have hZbot : Z ⊓ Subgroup.centralizer (Y : Set G) = ⊥ := by
     rw [hZdef]
     exact seven_eight_core_mod_commutator_inf_centralizer_eq_bot hI hIY hYI hodd inf_le_left
   have hvC : v ∈ Subgroup.normalizer (C : Set G) := by
-    refine seven_eight_core_mod_mem_normalizer_of_conj_mem hv2 ?_
+    refine mem_normalizer_of_involution hv2 ?_
     intro c hc
     have hcv : ⁅v, c⁆ ∈ I := by
       have h' : ⁅c, v⁆⁻¹ ∈ I := I.inv_mem (hCv c hc)
@@ -477,7 +409,7 @@ theorem eq_or_le_of_commutator_inf_centralizer_ne_bot {p : ℕ} (hp : p.Prime)
       intro x hx
       obtain ⟨hxZ, hxZ'⟩ := Subgroup.mem_inf.mp hx
       have hxCBB' : x ∈ Subgroup.centralizer ((B ⊔ B' : Subgroup G) : Set G) :=
-        seven_eight_core_mod_mem_centralizer_sup (hZleCB hxZ) (hZ'leCB' hxZ')
+        FeitThompson.mem_centralizer_sup (hZleCB hxZ) (hZ'leCB' hxZ')
       rw [hBsupB'] at hxCBB'
       have hmem : x ∈ Z ⊓ Subgroup.centralizer (Y : Set G) :=
         Subgroup.mem_inf.mpr ⟨hxZ, hxCBB'⟩
@@ -488,7 +420,7 @@ theorem eq_or_le_of_commutator_inf_centralizer_ne_bot {p : ℕ} (hp : p.Prime)
       intro x hx
       obtain ⟨hxZ, hxC⟩ := Subgroup.mem_inf.mp hx
       have hxCBC : x ∈ Subgroup.centralizer ((B ⊔ C : Subgroup G) : Set G) :=
-        seven_eight_core_mod_mem_centralizer_sup (hZleCB hxZ) hxC
+        FeitThompson.mem_centralizer_sup (hZleCB hxZ) hxC
       rw [hBsupC] at hxCBC
       have hmem : x ∈ Z ⊓ Subgroup.centralizer (Y : Set G) :=
         Subgroup.mem_inf.mpr ⟨hxZ, hxCBC⟩

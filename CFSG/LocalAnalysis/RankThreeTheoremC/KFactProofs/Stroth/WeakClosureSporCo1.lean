@@ -4,11 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureSporHeis
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureSporModule
 public import CFSG.Sporadic.Co1Block.Perm
-public import Certificates.Certificate2043
-public import Certificates.Certificate3024
 public import Certificates.Certificate9596
 public import Certificates.Certificate13696
-public import Certificates.Certificate14987
 import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1SevenBase
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaRowCo1Three
 import CFSG.RankThree.PartOne.KS.Co1ScalCheck
@@ -21,8 +18,6 @@ public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Ree.SmallReeModelSchreier
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverWeakGenData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaGrpSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaModSound
@@ -44,12 +39,7 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
@@ -59,6 +49,11 @@ public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaOf
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+public import CFSG.RankThree.PartOne.KS.Co1ScalInputs
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -105,7 +100,7 @@ theorem wcOn_GA_seven :
   have hS : Timmesfeld.Co1Seven.sylowOK CFSG.Sporadic.Co1Schreier.Native.aR
       CFSG.Sporadic.Co1Schreier.Native.bR = true := Certificates.certificate13696
   have h3 : ¬ 7 ^ 3 ∣ Nat.card ↥CFSG.Sporadic.Co1Schreier.GA := by
-    rw [CFSG.Sporadic.Co1Schreier.card_GA_eq]
+    rw [Sporadic.Co1Schreier.card_GA]
     norm_num
   open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1S in
   exact wcOn_seven_of_fusion (sE_pow hS) (tE_pow hS) (sE_comm hS) (card_P0 hS) h3

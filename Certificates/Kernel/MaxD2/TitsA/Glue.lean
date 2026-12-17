@@ -17,6 +17,7 @@ public import Certificates.Kernel.MaxD2.TitsA.N11
 public import CFSG.Certificates.Kernel.MaxD2.Max
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue
 public import Certificates.Kernel.EvenBN.DWord
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -179,7 +180,7 @@ theorem hyps : Hyps titsAData KA := by
   case hMd =>
     intro i hi j hj hij
     refine Or.inl fun e => ?_
-    have h := bnot_e (bif_t (Nat.blt_eq.mpr hij) ((PK.allN_iff.1 ((PK.allN_iff.1 k_mkd) i hi)) j hj))
+    have h := bnot_e (Raw.bIf_of_true (Nat.blt_eq.mpr hij) ((PK.allN_iff.1 ((PK.allN_iff.1 k_mkd) i hi)) j hj))
     change (rg 512 (mask 512) MK 0 i).beq (rg 512 (mask 512) MK 0 j) = false at h
     change rg 512 (mask 512) MK 0 i = rg 512 (mask 512) MK 0 j at e
     rw [e, Nat.beq_refl] at h

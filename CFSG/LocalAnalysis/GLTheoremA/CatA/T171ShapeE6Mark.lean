@@ -85,8 +85,6 @@ import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 import CFSG.RankThree.S4Free.SuzukiEight
-import Certificates.Certificate131101Base
-import Certificates.Certificate13620Base
 import Certificates.Certificate13659
 import Certificates.Certificate13660
 import Certificates.Certificate14953
@@ -150,10 +148,10 @@ theorem e6Marking_holds :
       cases tag <;> simp [markChar] at h2
       · have h : CFSG.Blueprint.LieModel R .PSL 2 3 2 := hM
         exact ⟨.PSL, 2, 3, 2, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
+          Blueprint.LieModel.admissible h, h⟩
       · have h : CFSG.Blueprint.LieModel R .PSU 3 3 1 := hM
         exact ⟨.PSU, 3, 3, 1, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
+          Blueprint.LieModel.admissible h, h⟩
     exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two_of_ne_Tits hLieR
       (by decide) (by simp) (by simp) (by simp) hodd
   obtain ⟨hlabE6, hlabn⟩ := NbrInnerMore.eq_of_markedModel_E6 hn1 hLieR hlab hc hM

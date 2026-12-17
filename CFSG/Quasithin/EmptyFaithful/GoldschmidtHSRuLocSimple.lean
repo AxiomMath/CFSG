@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuL32
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Adapters.StatedPSLTwoSeven
 
 public section
 
@@ -14,24 +17,9 @@ theorem mem_of_mem_ker_toPermHom {N : Subgroup H} {g : H}
     (hg : g ∈ (MulAction.toPermHom H (H ⧸ N)).ker) : g ∈ N := by
   have h1 := congrArg (fun f : Perm (H ⧸ N) => f ((1 : H) : H ⧸ N)) (MonoidHom.mem_ker.mp hg)
   simp at h1
-  simpa using QuotientGroup.eq.mp h1
+  exact h1
 
 variable [Finite H] [IsSimpleGroup H]
-
-theorem card_le_factorial_of_index {N : Subgroup H} (hN : N ≠ ⊤) :
-    Nat.card H ≤ N.index.factorial := by
-  have hker : (MulAction.toPermHom H (H ⧸ N)).ker = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (MulAction.toPermHom H (H ⧸ N)).ker with h | h
-    · exact h
-    · exfalso
-      apply hN
-      rw [eq_top_iff]
-      intro g _
-      exact mem_of_mem_ker_toPermHom (h ▸ Subgroup.mem_top g)
-  have h1 := Nat.card_le_card_of_injective _ ((MonoidHom.ker_eq_bot_iff _).mp hker)
-  rw [Nat.card_perm] at h1
-  exact h1
 
 theorem exists_perm_seven {N : Subgroup H} (hN : N.index = 7) :
     ∃ ι : H →* Perm (Fin 7), Function.Injective ι ∧ ∀ i j : Fin 7, ∃ h : H, ι h i = j := by
@@ -55,11 +43,6 @@ theorem exists_perm_seven {N : Subgroup H} (hN : N.index = 7) :
     rw [h1, hy]
     simp
 
-theorem factorization_168_three : (168 : ℕ).factorization 3 = 1 := by
-  rw [show (168 : ℕ) = 3 * 56 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp [Nat.Prime.factorization_self Nat.prime_three,
-    Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 56 by norm_num)]
-
 theorem isPSL_of_order_six (hcard : Nat.card H = 168) {x : H} (hx : orderOf x = 6) :
     IsPSL 3 2 1 H := by
   classical
@@ -70,7 +53,7 @@ theorem isPSL_of_order_six (hcard : Nat.card H = 168) {x : H} (hx : orderOf x = 
     norm_num
   have hA3 : Nat.card (Subgroup.zpowers a) = 3 := by rw [Nat.card_zpowers, ha3]
   have hA : Nat.card (Subgroup.zpowers a) = 3 ^ (Nat.card H).factorization 3 := by
-    rw [hA3, hcard, factorization_168_three]
+    rw [hA3, hcard, factorization_168]
     norm_num
   let P : Sylow 3 H := Sylow.ofCard (Subgroup.zpowers a) hA
   have hPA : (P : Subgroup H) = Subgroup.zpowers a := rfl
@@ -174,7 +157,7 @@ theorem isPSL_three_two_of_simple_card_168 (hcard : Nat.card H = 168) : IsPSL 3 
       exact absurd hp (by norm_num)
     obtain ⟨-, -, ℓ, φ, -, -, -, hmodel⟩ :=
       simple_order_168_without_six_projective_seven_recognition H hnonab hcard h6
-    exact CFSG.QuasithinUnique.Vol2Native.L239.statedClassicalModel_psl_three_two_of_psl_two_seven
+    exact Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven
       hmodel
 
 end CFSG.Quasithin.HSRuLoc.Mod

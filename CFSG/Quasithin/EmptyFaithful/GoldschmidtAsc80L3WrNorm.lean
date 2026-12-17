@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80L3WrCen
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -85,7 +86,7 @@ theorem exists_wreathed_normalizer (hp : p % 4 = 1) :
       Matrix.cons_val_one] at e00 e11
     rw [val_inv_eq_neg hi] at e11
     have h2i : (2 : ZMod p) * (i : ZMod p) = 0 := by linear_combination e11 - e00
-    exact (Units.ne_zero i) ((mul_eq_zero.mp h2i).resolve_left (two_ne_zero_zmod hp2))
+    exact (Units.ne_zero i) ((mul_eq_zero.mp h2i).resolve_left (two_ne_zero_of_ne_two hp2))
   · intro hN
     have hw : piL p (w13 p) ∈ Subgroup.normalizer (Subgroup.centralizer
         ((⁅U, U⁆ : Subgroup (PSL3 p)) : Set (PSL3 p)) : Set (PSL3 p)) := by

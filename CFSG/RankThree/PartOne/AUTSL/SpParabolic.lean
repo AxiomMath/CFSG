@@ -65,38 +65,6 @@ theorem coe_inv_mulVec_mulVec_sp (g : StatedSp r K) (w : Fin r ⊕ Fin r → K) 
     simp
   rw [Matrix.mulVec_mulVec, this, Matrix.one_mulVec]
 
-theorem spScalars_eq_bot_of_charTwo [NeZero r] [CharP K 2] : spScalars r K = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  have hg' := hg
-  rw [Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hg'
-  obtain ⟨c, hc⟩ := hg'
-  have hmul : ∀ v : Fin r ⊕ Fin r → K,
-      ((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v =
-        (c : K) • v := fun v => by
-    rw [← hc, Matrix.GeneralLinearGroup.coe_scalar, scalar_apply]
-    ext x
-    simp [mulVec_diagonal]
-  have hform := SymplecticTorusWeyl.mem_statedSp_iff.mp g.2
-  have hcc : (c : K) * (c : K) = 1 := by
-    have h1 := congrFun (congrFun hform (Sum.inl 0)) (Sum.inr 0)
-    have hg2 : ((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) =
-        Matrix.scalar (Fin r ⊕ Fin r) (c : K) := by
-      rw [← hc, Matrix.GeneralLinearGroup.coe_scalar]
-    rw [hg2] at h1
-    simpa [Matrix.scalar_apply, Matrix.mul_apply, Matrix.fromBlocks, Matrix.diagonal,
-      Matrix.transpose_apply] using h1
-  have hc1 : (c : K) = 1 := by
-    have h5 : ((c : K) - 1) ^ 2 = 0 := by
-      have := sub_pow_char (R := K) (p := 2) (c : K) 1
-      rw [this]
-      simp [pow_two, hcc]
-    exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h5)
-  rw [Subgroup.mem_bot]
-  refine Subtype.ext (Units.ext ?_)
-  rw [← hc, Matrix.GeneralLinearGroup.coe_scalar, hc1]
-  simp
-
 end SpFamily
 
 section SpFamily2

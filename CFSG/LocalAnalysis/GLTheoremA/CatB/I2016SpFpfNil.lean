@@ -3,6 +3,7 @@ module
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -19,17 +20,6 @@ private theorem fpfSqEqZeroOfIsNilpotent {L V : Type*} [Field L] [AddCommGroup V
     rw [hn, LinearMap.ker_zero] at this
     exact LinearMap.ker_eq_top.mp (top_unique this)
   rw [show 2 = (2 - Module.finrank L V) + Module.finrank L V by omega, pow_add, h, mul_zero]
-
-private theorem fpfCommuteAevalRight {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
-    {a b : A} (h : Commute a b) (p : R[X]) : Commute a (aeval b p) := by
-  refine Polynomial.induction_on p (fun c => ?_) (fun p q hp hq => ?_) (fun n c _ => ?_)
-  · rw [aeval_C]
-    exact (show Commute a (algebraMap R A c) from (Algebra.commutes c a).symm)
-  · rw [map_add]
-    exact hp.add_right hq
-  · rw [map_mul, map_pow, aeval_C, aeval_X]
-    exact (show Commute a (algebraMap R A c) from (Algebra.commutes c a).symm).mul_right
-      (h.pow_right (n + 1))
 
 theorem sq_eq_zero_of_commute_nilpotent {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (hirr : ∀ a : K, a ^ 2 + a + 1 ≠ 0) (g : Module.End K V)
@@ -71,7 +61,7 @@ theorem sq_eq_zero_of_commute_nilpotent {K V : Type*} [Field K] [AddCommGroup V]
     induction l using AdjoinRoot.induction_on with
     | ih p =>
       rw [hψ]
-      exact congrArg (fun φ : Module.End K V => φ v) (fpfCommuteAevalRight hNg p).eq
+      exact congrArg (fun φ : Module.End K V => φ v) (commute_aeval_right hNg p).eq
   let NL : V →ₗ[AdjoinRoot f] V :=
     { toFun := N
       map_add' := N.map_add

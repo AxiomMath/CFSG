@@ -15,19 +15,6 @@ section Fib
 
 variable {P : Type} {M : LocalModel P}
 
-theorem muSet_eq_of_muImg_eq {d : X} (L : LocalPoints M E d) {c c' : X}
-    (h : L.muImg c = L.muImg c') : muSet E d c = muSet E d c' := by
-  ext s
-  constructor
-  · intro hs
-    have := (L.χ_mem_muImg_iff ⟨s, hs.1⟩).2 hs
-    rw [h] at this
-    exact (L.χ_mem_muImg_iff ⟨s, hs.1⟩).1 this
-  · intro hs
-    have := (L.χ_mem_muImg_iff ⟨s, hs.1⟩).2 hs
-    rw [← h] at this
-    exact (L.χ_mem_muImg_iff ⟨s, hs.1⟩).1 this
-
 theorem Pair.eq_or_eq_of_muSet_eq (hT : TripleProperty E) {d c c' : X} (hd : d ∈ E)
     (hc : c ∈ farSet E d) (hc' : c' ∈ farSet E d) (h : muSet E d c = muSet E d c') :
     c' = c ∨ c' = d * c * d := by
@@ -39,7 +26,7 @@ theorem Pair.eq_or_eq_of_muSet_eq (hT : TripleProperty E) {d c c' : X} (hd : d �
 
 theorem fib_of_triple (hT : TripleProperty E) {d : X} (hd : d ∈ E) (L : LocalPoints M E d) :
     ∀ c ∈ farSet E d, ∀ c' ∈ farSet E d, L.muImg c = L.muImg c' → c' = c ∨ c' = d * c * d :=
-  fun _ hc _ hc' h => Pair.eq_or_eq_of_muSet_eq hT hd hc hc' (muSet_eq_of_muImg_eq L h)
+  fun _ hc _ hc' h => Pair.eq_or_eq_of_muSet_eq hT hd hc hc' (LocalPoints.muSet_eq_of_muImg_eq L h)
 
 theorem Pair.conj_nu_eq (hP : Pair X E) {d : X} (hd : d ∈ E) (c f : X) :
     d * (d * c * f * c * d) * d = c * f * c := by

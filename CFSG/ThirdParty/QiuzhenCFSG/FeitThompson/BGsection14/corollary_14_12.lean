@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection14.lemma_14_11
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 namespace CFSG
 end CFSG
@@ -13,68 +15,6 @@ open scoped Pointwise
 section Section14
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
-omit [IsMinCE G] in
-private theorem CFSG.section14_ambientSylow_isSylow_of_hall
-    {H K : Subgroup G} {π : Set Nat.Primes} {q : Nat.Primes}
-    (hHall : section12HallSubgroupIn π K H) (hqπ : q ∈ π)
-    (Q : Sylow q.val K) :
-    ∃ S : Sylow q.val H,
-      section10AmbientSylowSubgroup H S = section10AmbientSylowSubgroup K Q := by
-  classical
-  rcases hHall with ⟨hKH, hHallK⟩
-  have : Fact q.val.Prime := ⟨q.2⟩
-  have hQamb_le_H : section10AmbientSylowSubgroup K Q ≤ H := by
-    intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-    exact hKH y.2
-  let R : Subgroup H := (section10AmbientSylowSubgroup K Q).subgroupOf H
-  have hR_p : IsPGroup q.val R := by
-    have hRG : IsPGroup q.val (section10AmbientSylowSubgroup K Q) :=
-      section14_ambientSylow_isPGroup (M := K) Q
-    exact hRG.of_equiv
-      (Subgroup.subgroupOfEquivOfLe
-        (H := section10AmbientSylowSubgroup K Q) (K := H) hQamb_le_H).symm
-  have hR_map : R.map H.subtype = section10AmbientSylowSubgroup K Q := by
-    simp [R, inf_eq_left.2 hQamb_le_H]
-  have hR_not_dvd : ¬ q.val ∣ R.index := by
-    intro hidx
-    have hR_card : Nat.card R = Nat.card (Q : Subgroup K) := by
-      calc
-        Nat.card R = Nat.card (section10AmbientSylowSubgroup K Q) := by
-          simpa [R] using section12_card_subgroupOf_eq hQamb_le_H
-        _ = Nat.card (Q : Subgroup K) := by
-          simpa [section10AmbientSylowSubgroup] using
-            (Subgroup.card_map_of_injective
-              (K := (Q : Subgroup K)) (f := K.subtype) K.subtype_injective)
-    have hK_card : Nat.card (K.subgroupOf H) = Nat.card K :=
-      section12_card_subgroupOf_eq hKH
-    have hidx2 :
-        R.index = (Q : Subgroup K).index * (K.subgroupOf H).index := by
-      have hmul :
-          Nat.card R * R.index =
-            Nat.card (Q : Subgroup K) * ((Q : Subgroup K).index * (K.subgroupOf H).index) := by
-        calc
-          Nat.card R * R.index = Nat.card H := R.card_mul_index
-          _ = Nat.card (K.subgroupOf H) * (K.subgroupOf H).index := by
-            rw [Subgroup.card_mul_index]
-          _ = Nat.card K * (K.subgroupOf H).index := by rw [hK_card]
-          _ = (Nat.card (Q : Subgroup K) * (Q : Subgroup K).index) *
-                (K.subgroupOf H).index := by rw [Subgroup.card_mul_index]
-          _ = Nat.card (Q : Subgroup K) * ((Q : Subgroup K).index *
-                (K.subgroupOf H).index) := by ring
-      rw [hR_card] at hmul
-      exact Nat.eq_of_mul_eq_mul_left Nat.card_pos hmul
-    have hq_dvd_mul : q.val ∣ (Q : Subgroup K).index * (K.subgroupOf H).index := by
-      simpa [hidx2] using hidx
-    rcases q.2.dvd_mul.mp hq_dvd_mul with hqQ | hqK
-    · exact Q.not_dvd_index hqQ
-    · exact (hHallK.p_in_pi_of_p_dvd_index q hqK) hqπ
-  let S : Sylow q.val H := IsPGroup.toSylow (p := q.val) hR_p hR_not_dvd
-  refine ⟨S, ?_⟩
-  calc
-    section10AmbientSylowSubgroup H S = R.map H.subtype := by
-      simp [S, section10AmbientSylowSubgroup]
-    _ = section10AmbientSylowSubgroup K Q := hR_map
 
 omit [IsMinCE G] in
 private theorem CFSG.section14_regular_normalizes_ambientSylow
@@ -85,8 +25,8 @@ private theorem CFSG.section14_regular_normalizes_ambientSylow
     K ≤ Subgroup.normalizer (section10AmbientSylowSubgroup U R : Set G) := by
   classical
   let P : Subgroup G := section10AmbientSylowSubgroup U R
-  have hP_le_U : P ≤ U := section14_ambientSylow_le (M := U) R
-  have hP_p : IsPGroup r.val P := section14_ambientSylow_isPGroup (M := U) R
+  have hP_le_U : P ≤ U := CFSG.section11_ambientSylow_le (H := U) R
+  have hP_p : IsPGroup r.val P := CFSG.section11_ambientSylow_isPGroup (H := U) R
   have : Fact r.val.Prime := ⟨r.2⟩
   have : IsMulCommutative U := hUcomm
   have hR_normal : ((R : Subgroup U)).Normal := by
@@ -180,8 +120,8 @@ private theorem CFSG.section14_cor14_12_not_le_partner
     have hrMsigmaSub : r.val ∣ Nat.card (section10MsigmaSubgroup M) := by
       have hcardMsigma :
           Nat.card (section10MsigmaSubgroup M) = Nat.card (section10Msigma M) := by
-        simpa [section14_msigma_subgroupOf_eq (M := M)] using
-          (section12_card_subgroupOf_eq (section14_msigma_le M))
+        simpa [CFSG.section12Msigma_subgroupOf_eq (M := M)] using
+          (section12_card_subgroupOf_eq (CFSG.section11_msigma_le M))
       rw [hcardMsigma]
       exact hrMsigma
     have hrSigma : r ∈ section10SigmaPrimes M :=
@@ -231,7 +171,7 @@ private theorem CFSG.section14_cor14_12_H_in_F
     let π : Set Nat.Primes := (section14KappaPrimes M ∪ section10SigmaPrimes M)ᶜ
     have hcardHM : Nat.card H = Nat.card M := by
       rw [hHa]
-      exact section14_card_conjBy M a
+      exact CFSG.section10_conjBy_card M a
     have hcardUH : Nat.card (U.subgroupOf H) = Nat.card U :=
       section12_card_subgroupOf_eq hUH
     have hcardUM : Nat.card (U.subgroupOf M) = Nat.card U :=
@@ -263,7 +203,7 @@ private theorem CFSG.section14_cor14_12_H_in_F
         simpa [subgroupPrimeSet, section12_card_subgroupOf_eq hUH] using hr
       exact hUhallH.2.p_in_pi_of_p_dvd_card r hrUH
     obtain ⟨S, hP_eq⟩ :=
-      section14_ambientSylow_isSylow_of_hall
+      CFSG.section14_ambientSylow_isSylow_of_hall
         (H := H) (K := U) (π := π) hUhallH hrπ R
     have hrSigmaH : r ∈ section10SigmaPrimes H := by
       refine ⟨hr.trans (Subgroup.card_dvd_of_le hUH), S, ?_⟩
@@ -272,7 +212,7 @@ private theorem CFSG.section14_cor14_12_H_in_F
       simpa [hHa] using hrSigmaH
     have hrSigmaM :
         r ∈ section10SigmaPrimes ((M.conjBy a).conjBy a⁻¹) :=
-      section14_sigma_mem_conjBy (L := M.conjBy a) hrSigmaHa a⁻¹
+      CFSG.section10_sigma_conjBy (M := M.conjBy a) hrSigmaHa a⁻¹
     have hrSigma : r ∈ section10SigmaPrimes M := by
       simpa [section11_conjBy_inv] using hrSigmaM
     have hrUM : r.val ∣ Nat.card (U.subgroupOf M) := by
@@ -306,7 +246,7 @@ private theorem CFSG.section14_cor14_12_H_in_F
     have hHeq : H = Mstar := by
       calc
         H = Mstar.conjBy a := hHa
-        _ = Mstar := section11_conjBy_eq_of_mem_normalizer
+        _ = Mstar := CFSG.conjBy_eq_of_mem_normalizer_local
           (H := Mstar) (Subgroup.le_normalizer haMstar)
     exact
       section14_cor14_12_not_le_partner
@@ -422,7 +362,7 @@ private theorem CFSG.section14_cor14_12_subnormal_le_partner
   have hKleMstar : K ≤ Mstar := by
     rw [hKeq]
     intro x hx
-    exact section14_msigma_le Mstar hx.1
+    exact CFSG.section11_msigma_le Mstar hx.1
   rcases hSub with ⟨n, chain, h0, hlast, hstep, hnorm⟩
   have hKle_chain : ∀ i : Fin (n + 1), K ≤ chain i := by
     intro i
@@ -537,7 +477,7 @@ public theorem CFSG.corollary_14_12
     have hFsubD : IsSubnormalIn (section8FittingSubgroup D) D := by
       let : ((section8FittingSubgroup D).subgroupOf D).Normal := by
         simpa using section8FittingSubgroup_normal_in D
-      exact section8_isSubnormalIn_of_normal_subgroupOf (section8FittingSubgroup_le D)
+      exact CFSG.isSubnormalIn_of_normal_subgroupOf (section8FittingSubgroup_le D)
     have hDleMstar : D ≤ Mstar := by
       have hKsubD : IsSubnormalIn K D := by
         let Fsub : Subgroup D := (section8FittingSubgroup D).subgroupOf D
@@ -555,7 +495,7 @@ public theorem CFSG.corollary_14_12
           have hKsubFsub' : ((K.subgroupOf D).subgroupOf Fsub).IsSubnormal := by
             let : Group.IsNilpotent Fsub := hnilFsub
             exact
-              section8_isSubnormal_of_normalizerCondition
+              CFSG.isSubnormal_of_normalizerCondition
                 (G := Fsub) Group.normalizerCondition_of_isNilpotent
                 ((K.subgroupOf D).subgroupOf Fsub)
           have hFsubSubnormal : Fsub.IsSubnormal := by
@@ -584,7 +524,7 @@ public theorem CFSG.corollary_14_12
         simpa [OqD] using piCoreIn_le (G := G) ({q} : Set Nat.Primes) D
       have hDnormOqD : D ≤ Subgroup.normalizer (OqD : Set G) := by
         simpa [OqD] using
-          section8_le_normalizer_piCoreIn_of_le_normalizer
+          CFSG.le_normalizer_piCoreIn_of_le_normalizer
             (G := G) (π := ({q} : Set Nat.Primes)) (H := D) (P := D)
             (Subgroup.le_normalizer : D ≤ Subgroup.normalizer (D : Set G))
       have hOqDnormInD : section10NormalIn OqD D := by
@@ -617,7 +557,7 @@ public theorem CFSG.corollary_14_12
         intro x hxK
         exact Subgroup.mem_sup_right (hKleOqD hxK)
       have hsolvU : Group.IsSolvable U :=
-        section14_solvable_of_le_maximal hH.1 hUH
+        CFSG.section11_solvable_of_le_maximal hH.1 hUH
       have hcopKU : Nat.Coprime (Nat.card K) (Nat.card U) := by
         refine Nat.coprime_of_dvd ?_
         intro p hpprime hpKcard hpUcard
@@ -687,7 +627,7 @@ public theorem CFSG.corollary_14_12
       let : Nσ.Normal := hNσnormal
       have hcompN : OqDN.IsComplement' Nσ := by
         simpa [N', Nσ, OqDN] using
-          (section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+          (CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
             (G := G) (H := section10Msigma H) (R := OqD) hOqDnormσ hσOqDdisj.eq_bot).symm
       have hOqDNq : IsPiSubgroup (G := N') ({q} : Set Nat.Primes) OqDN := by
         intro p hp
@@ -720,10 +660,10 @@ public theorem CFSG.corollary_14_12
               ((U.subgroupOf N').map (QuotientGroup.mk' Nσ))))
         have hp_not_mem : p' ∉ ({q} : Set Nat.Primes) := by
           simpa using
-            (section14_isPiSubgroup_map hUNqcompl (QuotientGroup.mk' Nσ)) p' hpMap
+            (CFSG.section12_isPiSubgroup_map hUNqcompl (QuotientGroup.mk' Nσ)) p' hpMap
         exact hp_not_mem hp_mem
       exact
-        section14_7_subgroup_le_of_subgroupOf_quotient_map_eq_bot
+        CFSG.section12_subgroup_le_of_subgroupOf_quotient_map_eq_bot_pre
           (G := G) (N := section10Msigma H) (L := N') (C := U) hUN'
           (by simpa [Nσ] using hUmap_bot)
     rcases h14 with
@@ -780,7 +720,7 @@ public theorem CFSG.corollary_14_12
       let Dsub : Subgroup H := D.subgroupOf H
       let xH : H := ⟨x, hxHMstar.1⟩
       have : σHsub.Normal := by
-        simpa [σHsub, section14_msigma_subgroupOf_eq] using
+        simpa [σHsub, CFSG.section12Msigma_subgroupOf_eq] using
           (section14_msigma_normalIn (G := G) (M := H)).2
       have htop : σHsub ⊔ Dsub = ⊤ := by
         calc
@@ -1202,7 +1142,7 @@ public theorem CFSG.corollary_14_12
           have hcomp0 :
               (N0.subgroupOf (K ⊔ N0)).IsComplement' (K.subgroupOf (K ⊔ N0)) := by
             simpa [inf_comm] using
-              section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+              CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
                 (G := G) (H := N0) (R := K) hKNnorm
                 (by simpa [N0, disjoint_iff, inf_comm] using hKdisjN)
           change (K.subgroupOf M).IsComplement' (N0.subgroupOf M)
@@ -1409,7 +1349,7 @@ public theorem CFSG.corollary_14_12
         let Nσ : Subgroup (section10Msigma H) :=
           Subgroup.normalizer ((U.subgroupOf (section10Msigma H) : Subgroup (section10Msigma H)) : Set (section10Msigma H))
         have hUσ_lt_Nσ : Uσ < Nσ := hnc Uσ hUσ_lt_top
-        obtain ⟨z, hzN, hzU⟩ := _root_.IsConcreteLE.exists_of_lt hUσ_lt_Nσ
+        obtain ⟨z, hzN, hzU⟩ := _root_.exists_mem_notMem_of_lt hUσ_lt_Nσ
         have hzσH : (z : G) ∈ section10Msigma H := z.2
         have hzNormU : (z : G) ∈ Subgroup.normalizer (U : Set G) := by
           rw [Subgroup.mem_normalizer_iff]

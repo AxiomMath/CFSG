@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepOneOutdiagLinear
 public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOtherUnitary
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GLinMat
 public import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem ggL45NtAut_of_inputs {p : ℕ} (hp : p.Prime) {R : Type} [Group R] {I F 
     exact hle (hID hs hna g n hnI)
   refine ⟨⟨J, hJ, hJcoe⟩, fun α hαP hαI hαp f hfF hford => ?_⟩
   have : (J.subgroupOf S).Normal := hJnorm
-  have : IsCyclic (S ⧸ J.subgroupOf S) := ggL45NtAutAsm_isCyclic_quotient hJnorm hgen
+  have : IsCyclic (S ⧸ J.subgroupOf S) := isCyclic_quotient hJnorm hgen
   have hmk : ∀ x : S, (QuotientGroup.mk x : S ⧸ J.subgroupOf S) = 1 ↔ (x : MulAut R) ∈ I := by
     intro x
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf, ← hJcoe]

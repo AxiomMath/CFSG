@@ -62,7 +62,7 @@ theorem inf_normalizer_le_of_key (hKey : KeyNormalizer) {M₀ M L V : Subgroup G
       (∀ t ∈ S, IsF2Transvection t) ∧ ρ.range = Subgroup.closure S := by
     refine ⟨_, ?_, hrange⟩
     rintro _ ⟨g, -, rfl⟩
-    exact isF2Transvection_conj htr g
+    exact CGT.PushingUpLit.CGT6.isF2Transvection_conj htr g
   have hirrρ : ∀ P : Submodule (ZMod 2) W,
       (∀ g ∈ ρ.range, ∀ u ∈ P, (g : W →ₗ[ZMod 2] W) u ∈ P) → P = ⊥ ∨ P = ⊤ := by
     intro P hP
@@ -103,7 +103,7 @@ theorem inf_normalizer_le_of_key (hKey : KeyNormalizer) {M₀ M L V : Subgroup G
     apply hL1₁
     have hTM : (ρ₁.ker).map M.subtype ≤ M := Subgroup.map_subtype_le _
     have hMT : M ≤ Subgroup.normalizer (((ρ₁.ker).map M.subtype : Subgroup G) : Set G) := by
-      apply TransvIrr.le_normalizer_of_conj_mem
+      apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
       rintro g hg _ ⟨k, hk, rfl⟩
       exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, (MonoidHom.normal_ker ρ₁).conj_mem k hk _, rfl⟩
     have hCT : M ⊓ Subgroup.centralizer (V : Set G) ≤ (ρ₁.ker).map M.subtype := by

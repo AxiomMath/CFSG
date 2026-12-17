@@ -22,7 +22,7 @@ theorem center_eq_bot_of_not_hatON (hSpM : SporadicMultipliers) {X : Type} [Grou
   obtain ⟨e⟩ := hS
   have hZ : IsPGroup 3 (Subgroup.center ↥K) :=
     i271h_center_isPGroup Nat.prime_three hH.primeCore
-  have hd := card_center_dvd_multiplier hSpM hH.quasi .ONan e
+  have hd := Solomon.Coordinator.card_center_dvd_mult hSpM hH.quasi .ONan e
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hZ
   have hd3 : 3 ^ n ∣ 3 := by
@@ -50,7 +50,7 @@ theorem onThree_centShapeRk :
   have : Finite (NativeSporadic.Carrier .ONan) :=
     Nat.finite_of_card_ne_zero (by
       show Nat.card NativeSporadic.ON ≠ 0
-      rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+      rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
   obtain ⟨φ, hφ, hker, hconj, hcard⟩ := on_cover_data
   obtain ⟨E, hEn, ⟨eE⟩, hq9⟩ := alt6_normal_of_cover φ hφ hker hcard
   have := hEn

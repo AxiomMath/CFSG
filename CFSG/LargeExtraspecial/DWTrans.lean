@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import CFSG.LargeExtraspecial.S3Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -24,13 +25,6 @@ namespace MaxEA
 
 variable {S : Setting G} {A : Subgroup G} [IsElementaryAbelian 2 A]
 
-theorem comm_of_mem {a b : G} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a :=
-  congrArg Subtype.val (mul_comm (⟨a, ha⟩ : A) ⟨b, hb⟩)
-
-theorem mul_self_of_mem {a : G} (ha : a ∈ A) : a * a = 1 := by
-  rw [← pow_two]
-  exact elemPow_eq_one_of_isElementaryAbelian a ha
-
 variable [Finite G]
 
 theorem clPre_comm {x y : G} (hx : x ∈ S.clPre (S.clSub A)) (hy : y ∈ S.clPre (S.clSub A)) :
@@ -44,7 +38,7 @@ theorem clPre_comm {x y : G} (hx : x ∈ S.clPre (S.clSub A)) (hy : y ∈ S.clPr
 theorem q_clSub {v : S.Qt} (hv : v ∈ S.clSub A) : S.q v = 0 := by
   obtain ⟨a, haA, haQ, rfl⟩ := S.mem_clSub_iff.mp hv
   rw [S.q_cl_eq_zero_iff haQ, pow_two]
-  exact mul_self_of_mem haA
+  exact QuasithinUnique.Setup.X7Sec.sq_of_mem haA
 
 theorem polar_clSub {v w : S.Qt} (hv : v ∈ S.clSub A) (hw : w ∈ S.clSub A) :
     polar S.q v w = 0 := by

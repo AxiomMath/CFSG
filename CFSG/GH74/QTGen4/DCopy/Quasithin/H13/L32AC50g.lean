@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32AC50g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A74
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC50f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk1
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -204,7 +206,7 @@ theorem false_of_six_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 :
         rw [← hker]
         exact hk
       have hp : IsPGroup 2 (CFSG.Open.pCore 2 ↥H) := by
-        rw [← CFSG.Quasithin.A3.pCore_eq_openCore]
+        rw [← Open.pCore_eq_pCore]
         exact CFSG.pCore_isPGroup
       obtain ⟨n, hn⟩ := hp ⟨_, hk'⟩
       refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩

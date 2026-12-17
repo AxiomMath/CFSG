@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCoverBridge
 import CFSG.RankThree.GF2n.Stroth80.GriessOrthSmall
 public import CFSG.ClassicalGroups.Orthogonal.Models
 import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,10 +16,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
 
 open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
-
-private theorem w1369_sixteen_dvd_of_pow {a : ℕ} (ha : 4 ≤ a) : 16 ∣ 2 ^ a := by
-  rw [show (16 : ℕ) = 2 ^ 4 by norm_num]
-  exact Nat.pow_dvd_pow 2 ha
 
 private theorem w1369_ne_168_of_sixteen_dvd {N : ℕ} (h : 16 ∣ N) : N ≠ 168 := by
   intro hN
@@ -99,7 +96,7 @@ private theorem w1369_card_statedSp_ne_168 {K : Type} [Field K] [Finite K]
       calc 4 = 2 * 2 := by norm_num
         _ ≤ (k + 2) * (k + 2) := Nat.mul_le_mul (by omega) (by omega)
         _ = (k + 2) ^ 2 := by rw [pow_two]
-    exact (w1369_sixteen_dvd_of_pow h4).trans (dvd_mul_right _ _)
+    exact (sixteen_dvd_two_pow h4).trans (dvd_mul_right _ _)
 
 private theorem w1369_card_alternatingGroup_ne_168 (n : ℕ) :
     Nat.card (alternatingGroup (Fin n)) ≠ 168 := by
@@ -133,7 +130,7 @@ private theorem w1369_quadMinus_one_ne_168 {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     Nat.card (StatedProj (StatedOmega (StatedQuadMinus 1 K b c))) ≠ 168 := by
   have hchar : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by rw [hK, pow_one])
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK, pow_one])
   have hle : Nat.card (StatedProj (StatedOmega (StatedQuadMinus 1 K b c))) ≤
       Nat.card (CFSG.MatrixModel.isometryCore (StatedQuadMinus 1 K b c)) :=
     w1369_card_statedProj_statedOmega_le (StatedQuadMinus 1 K b c)
@@ -154,7 +151,7 @@ private theorem w1369_card_statedProj_statedOmega_quadPlus_ne_168 {K : Type} [Fi
     (hK : Nat.card K = 2) (k : ℕ) :
     Nat.card (StatedProj (StatedOmega (StatedQuadPlus k K))) ≠ 168 := by
   have hchar : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by rw [hK, pow_one])
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK, pow_one])
   rcases k with _ | _ | _ | k
   · have : Subsingleton (StatedProj (StatedOmega (StatedQuadPlus 0 K))) := Quot.Subsingleton
     have h1 : Nat.card (StatedProj (StatedOmega (StatedQuadPlus 0 K))) = 1 :=
@@ -213,7 +210,7 @@ private theorem w1369_card_statedProj_statedOmega_quadMinus_ne_168 {K : Type} [F
     (hK : Nat.card K = 2) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (k : ℕ) :
     Nat.card (StatedProj (StatedOmega (StatedQuadMinus k K b c))) ≠ 168 := by
   have hchar : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by rw [hK, pow_one])
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK, pow_one])
   rcases k with _ | _ | _ | _ | k
   · change Nat.card (StatedProj (StatedOmega (StatedQuadMinus 1 K b c))) ≠ 168
     exact w1369_quadMinus_one_ne_168 hK hirr

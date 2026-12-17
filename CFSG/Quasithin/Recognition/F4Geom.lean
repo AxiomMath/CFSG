@@ -238,3 +238,90 @@ theorem Qvert_smul {Qx Ql : Subgroup c.G0} (hQ : QNormalized Qx Ql) (h : c.G0) (
 end RankTwoAmalgam.Completion
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y] {c : α.Completion Y}
+
+public theorem burnsideF46_nbPaths_smul {u : c.Γ} {n : ℕ} (g : c.G0) :
+    GPath.nbPaths c.graph (g • u) n = (fun r => g • r) '' GPath.nbPaths c.graph u n := by
+  ext r
+  constructor
+  · intro hr
+    refine ⟨g⁻¹ • r, ?_, ?_⟩
+    · have := nbPaths_smul hr g⁻¹
+      rwa [inv_smul_smul] at this
+    · show g • g⁻¹ • r = r
+      rw [← GPath.mul_smul', mul_inv_cancel, GPath.one_smul']
+  · rintro ⟨q, hq, rfl⟩
+    exact nbPaths_smul hq g
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.H13.TwoF4F48
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+
+public theorem _root_.CFSG.Quasithin.H13.F431.U42.f48_f1_sup_f2 (c : α.Completion Y) : (f1 (c := c)).range ⊔ (f2 (c := c)).range = ⊤ := by
+  have h1 : (f1 (c := c)).range.map (c.φ1.range ⊔ c.φ2.range).subtype = c.φ1.range := by
+    ext y
+    constructor
+    · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
+      exact ⟨a, rfl⟩
+    · rintro ⟨a, rfl⟩
+      exact ⟨_, ⟨a, rfl⟩, rfl⟩
+  have h2 : (f2 (c := c)).range.map (c.φ1.range ⊔ c.φ2.range).subtype = c.φ2.range := by
+    ext y
+    constructor
+    · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
+      exact ⟨a, rfl⟩
+    · rintro ⟨a, rfl⟩
+      exact ⟨_, ⟨a, rfl⟩, rfl⟩
+  refine Subgroup.map_injective (f := (c.φ1.range ⊔ c.φ2.range).subtype)
+    (Subgroup.subtype_injective _) ?_
+  rw [Subgroup.map_sup, h1, h2, Subgroup.map_top, Subgroup.range_subtype]
+
+end CFSG.Quasithin.H13.TwoF4F48
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+
+public theorem burnsideF45_Qvert_eq_of_equivariant {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+    (c : α.Completion Y) (Q : c.Γ → Subgroup c.G0)
+    (hQ : ∀ (g : c.G0) (v : c.Γ), Q (g • v) = conjSub g (Q v)) (u : c.Γ) :
+    c.Qvert (Q c.xv) (Q c.lv) u = Q u := by
+  have hb : ∀ b : Bool, cond b (Q c.lv) (Q c.xv) = Q (c.baseVert b) := by
+    intro b
+    cases b <;> rfl
+  have hterm : ∀ g : c.G0, g • c.baseVert (CosetGeom.vtype u) = u →
+      conjSub g (cond (CosetGeom.vtype u) (Q c.lv) (Q c.xv)) = Q u := by
+    intro g hg
+    rw [hb, ← hQ, hg]
+  obtain ⟨g0, hg0⟩ := exists_smul_eq_baseVert c u
+  unfold Completion.Qvert
+  exact le_antisymm (iSup₂_le fun g hg => (hterm g hg).le)
+    ((hterm g0 hg0).ge.trans (le_iSup₂ (f := fun (g : c.G0)
+      (_ : g • c.baseVert (CosetGeom.vtype u) = u) =>
+        conjSub g (cond (CosetGeom.vtype u) (Q c.lv) (Q c.xv))) g0 hg0))
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.H13.TwoF4F48
+open CFSG.Quasithin
+open CFSG.Quasithin.RankTwoAmalgam
+open CFSG.Quasithin.RankTwoAmalgam.Completion
+variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
+
+public theorem _root_.CFSG.ASVolI.burnsideF4n_f1_alpha1 (c : α.Completion Y) (x : α.G12) :
+    f1 (c := c) (α.α1 x) = f2 (c := c) (α.α2 x) :=
+  Subtype.ext ((c.comm1 x).trans (c.comm2 x).symm)
+
+end CFSG.Quasithin.H13.TwoF4F48

@@ -23,6 +23,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.GF2Perm.FamPSU
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.GF2Perm.FamOmegaMinus
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.GF2Perm.FamTwistedE6
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.GF2Perm.OfTypeBridge
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -109,7 +110,7 @@ theorem seventeen_fortythree
     have hm3L : 2 < CFSG.Open.pRank 3 L := by
       rwa [CFSG.Quasithin.R3c.pRank_three_eq_pCore_quotient L]
     have hstr : CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M :=
-      h82 L ⟨hC.mem_calC.1, hC.mem_calC.2.1, hm3L, Or.inl (s15_Three_qs_of_open hC.mem_calC.2.2)⟩
+      h82 L ⟨hC.mem_calC.1, hC.mem_calC.2.1, hm3L, Or.inl (Quasithin.E2.isQuasisimple_of_open hC.mem_calC.2.2)⟩
     have hk : D.k = 1 := Data.k_eq_one_of_isStronglyPEmbedded D hstr
     exact false_of_k_one_of_permutes h17_1 hKp hC.mem_calC hcv1 hk (Or.inl hm3)
   · push Not at hm3
@@ -154,7 +155,7 @@ theorem seventeen_fortythree
           CFSG.Blueprint.LieModel.statedClassicalModel hmodel (by decide)
         obtain ⟨e1⟩ := barO2Z17_equiv_barInf hC.mem_calC
         obtain ⟨e2⟩ :=
-          CFSG.CGT.PushingUpLit.CGT6.nonempty_mulEquiv_alt_eight_of_psl_four_two hSC
+          Quasithin.He4.nonempty_mulEquiv_alt8 hSC
         exact h5 L hC.mem_calC 8 (by norm_num) ⟨e1.trans e2⟩
       ·
         have hZbot : Subgroup.center (Bar2 L) = ⊥ :=

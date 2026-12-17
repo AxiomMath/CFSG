@@ -20,7 +20,7 @@ theorem glbCore_one_eq_top_Gmat
     have h : monsterOrder = 13 ^ 3 * 367782168773105542051187940355808264454144000000000 := by
       norm_num [monsterOrder]
     rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder, h,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hCG : CFSG.HardMathSupport.Dickson.I271.CentGen 13 K :=

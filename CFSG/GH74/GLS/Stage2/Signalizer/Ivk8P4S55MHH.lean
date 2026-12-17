@@ -19,6 +19,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Prop43
 public import CFSG.GH74.GLS.Stage2.Signalizer.Prop47
 public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

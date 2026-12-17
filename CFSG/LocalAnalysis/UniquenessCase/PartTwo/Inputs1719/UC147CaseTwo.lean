@@ -10,6 +10,10 @@ import CFSG.RankThree.GroupTheory.PerfectSubnormalModNormal
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UC147Route
 import CFSG.GroupTheory.ThreeTranspositions.StrongSup
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -22,56 +26,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 namespace Ctx147
-
-omit [Finite G] in
-theorem subgroupOf_commutator {H K N : Subgroup G} (hHN : H ≤ N) (hKN : K ≤ N) :
-    (⁅H, K⁆).subgroupOf N = ⁅H.subgroupOf N, K.subgroupOf N⁆ := by
-  refine le_antisymm ?_ ?_
-  · set S : Set G := {g | ∃ g₁ ∈ H, ∃ g₂ ∈ K, ⁅g₁, g₂⁆ = g} with hSdef
-    have hS : S ⊆ N := by
-      rintro g ⟨g₁, hg₁, g₂, hg₂, rfl⟩
-      exact N.mul_mem (N.mul_mem (N.mul_mem (hHN hg₁) (hKN hg₂)) (N.inv_mem (hHN hg₁)))
-        (N.inv_mem (hKN hg₂))
-    have hSN : Subgroup.closure S ≤ N := (Subgroup.closure_le N).2 hS
-    intro x hx
-    have hxS : (x : G) ∈ Subgroup.closure S := by
-      rw [← Subgroup.commutator_def]
-      exact Subgroup.mem_subgroupOf.mp hx
-    have key : ∀ y : G, y ∈ Subgroup.closure S → ∀ (hy : y ∈ N),
-        (⟨y, hy⟩ : ↥N) ∈ ⁅H.subgroupOf N, K.subgroupOf N⁆ := by
-      intro y hy
-      refine Subgroup.closure_induction (k := S)
-        (p := fun y _ => ∀ hy : y ∈ N, (⟨y, hy⟩ : ↥N) ∈
-          ⁅H.subgroupOf N, K.subgroupOf N⁆) ?_ ?_ ?_ ?_ hy
-      · intro z hz hzN
-        obtain ⟨g₁, hg₁, g₂, hg₂, rfl⟩ := hz
-        have h1N : g₁ ∈ N := hHN hg₁
-        have h2N : g₂ ∈ N := hKN hg₂
-        have heq : (⟨⁅g₁, g₂⁆, hzN⟩ : ↥N) =
-            ⁅(⟨g₁, h1N⟩ : ↥N), (⟨g₂, h2N⟩ : ↥N)⁆ := by
-          ext
-          simp [commutatorElement_def]
-        rw [heq]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_subgroupOf.mpr hg₁)
-          (Subgroup.mem_subgroupOf.mpr hg₂)
-      · intro _
-        exact Subgroup.one_mem _
-      · intro a b _ha _hb haT hbT habN
-        have haN : a ∈ N := hSN _ha
-        have hbN : b ∈ N := hSN _hb
-        have heq : (⟨a * b, habN⟩ : ↥N) = (⟨a, haN⟩ : ↥N) * (⟨b, hbN⟩ : ↥N) := rfl
-        rw [heq]
-        exact Subgroup.mul_mem _ (haT haN) (hbT hbN)
-      · intro a _ha haT haN
-        have haN' : a ∈ N := hSN _ha
-        have heq : (⟨a⁻¹, haN⟩ : ↥N) = (⟨a, haN'⟩ : ↥N)⁻¹ := rfl
-        rw [heq]
-        exact Subgroup.inv_mem _ (haT haN')
-    exact key x hxS x.2
-  · rw [Subgroup.commutator_le]
-    intro x hx y hy
-    exact Subgroup.mem_subgroupOf.mpr <| Subgroup.commutator_mem_commutator
-      (Subgroup.mem_subgroupOf.mp hx) (Subgroup.mem_subgroupOf.mp hy)
 
 theorem mem_sup_of_mem_normalizer_of_isSylowOf {D : Data G} {Q P Y N : Subgroup G} {p : ℕ}
     [Fact p.Prime]
@@ -288,7 +242,7 @@ theorem normal_image_of_pCore_quotient_ne_bot (c : Ctx147 D L n r p A X B R) {N 
   have hBs3 : IsPGroup 3 Bs := IsPGroup.of_card (n := 1) (by rw [hBs_card]; norm_num)
   obtain ⟨Pstar, hBsPstar⟩ := hBs3.exists_le_sylow
   have hPstar_cyc : IsCyclic ↥(Pstar : Subgroup Ns) :=
-    CFSG.Quasithin.S146zY.FiveOdd.isCyclic_of_isPGroup_of_surjective_hom
+    isCyclic_of_isPGroup_of_surjective
       (f := π) (QuotientGroup.mk'_surjective Pc) (fun S => isCyclic_sylow_three hcyc S)
       Pstar Pstar.isPGroup
   let K : Subgroup Ns := CFSG.pCore 3 Ns
@@ -611,7 +565,7 @@ theorem caseC_quotient_facts {N : Subgroup G}
   have hO3' : CFSG.pPrimeCore 3 Ns = ⊥ :=
     CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥N) 3
   have hcycNs : ∀ S : Subgroup Ns, IsPGroup 3 S → IsCyclic S :=
-    CFSG.Quasithin.S146zY.FiveOdd.isCyclic_of_isPGroup_of_surjective_hom
+    isCyclic_of_isPGroup_of_surjective
       (f := π) (QuotientGroup.mk'_surjective Pc) (fun S => isCyclic_sylow_three hcyc S)
   have hpRankNs : CFSG.pRank 3 Ns ≤ 1 :=
     CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.pRank_le_one_of_sylow_cyclic
@@ -669,7 +623,7 @@ theorem caseC_image_facts (c : Ctx147 D L n r p A X B R) {N : Subgroup G}
   have hcomm : ((R.subgroupOf N).map π) = ⁅(R.subgroupOf N).map π, (B.subgroupOf N).map π⁆ := by
     have h1 : (R.subgroupOf N) = (⁅R, B⁆).subgroupOf N := by rw [c.hRB]
     have h2 : (⁅R, B⁆).subgroupOf N = ⁅R.subgroupOf N, B.subgroupOf N⁆ :=
-      subgroupOf_commutator (le_sup_right.trans hN.2) (le_sup_left.trans hN.2)
+      ggSubgroupOf_commutator (le_sup_right.trans hN.2) (le_sup_left.trans hN.2)
     calc (R.subgroupOf N).map π = ((⁅R, B⁆).subgroupOf N).map π := by rw [h1]
       _ = (⁅R.subgroupOf N, B.subgroupOf N⁆).map π := by rw [h2]
       _ = ⁅(R.subgroupOf N).map π, (B.subgroupOf N).map π⁆ :=
@@ -804,7 +758,7 @@ theorem caseC_kGen147Hyp {D : Data G} {N : Subgroup G}
     rwa [h'] at hle
   let : IsSimpleGroup G := D.standing.simple
   have hNne : N ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top D.standing.nonab N hN.1.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top D.standing.nonab N hN.1.1
   have hKGK : CFSG.Open.IsKGroup ↥K :=
     (D.standing.kProper.isKGroup N hNne).quotient Pc |>.subgroup K
   have hKnc : ∃ a b : K, a * b ≠ b * a := by
@@ -929,7 +883,7 @@ theorem caseC_normalizer_subgroupOf (c : Ctx147 D L n r p A X B R) {N : Subgroup
     rw [← hpre_eq]
     exact mem_normalizer_comap_of_mem_normalizer_map π (by rw [hn_eq]; exact hxk_norm)
   have hnormP : (n : G) ∈ normalizer ((Q ⊔ B : Subgroup G) : Set G) :=
-    CFSG.RankThree.GroupTheory.mem_normalizer_of_mem_normalizer_subgroupOf
+    AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf
       (sup_le hQN hBN) hnorm_pre
   have hn_mem : (n : G) ∈ Q ⊔ (N ⊓ D.M) :=
     caseC_mem_sup_of_mem_normalizer_sup c hN hsp3 n.2 hnormP
@@ -1095,7 +1049,7 @@ theorem caseC_normalizer_seven (c : Ctx147 D L n r p A X B R) {N : Subgroup G}
     mem_normalizer_comap_of_mem_normalizer_map π (by rw [hn_eq]; exact hxk)
   have hnormP : (n : G) ∈
       normalizer (((Ys.comap π).map N.subtype : Subgroup G) : Set G) :=
-    CFSG.RankThree.GroupTheory.mem_normalizer_of_mem_normalizer_subgroupOf
+    AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf
       (Subgroup.map_subtype_le _) (by rw [hconv]; exact hnorm_pre)
   have hn_mem : (n : G) ∈ Q ⊔ (N ⊓ D.M) :=
     caseC_mem_sup_of_normalizer_seven hA hYnorm hYle n.2 hnormP

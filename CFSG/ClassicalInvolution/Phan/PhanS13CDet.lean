@@ -20,12 +20,12 @@ theorem det_swap_ne_one (h2 : (2 : F) ≠ 0) (φ : W7 F ≃ₗ[F] W7 F)
   have h1 : (φ : W7 F →ₗ[F] W7 F) = Matrix.toLin'
       ((Equiv.swap (Sum.inl 0 : Fin 3 ⊕ Fin 3 ⊕ Unit) (Sum.inr (Sum.inl 0))).permMatrix F) := by
     refine LinearMap.ext fun x => ?_
-    rw [Matrix.toLin'_apply, Matrix.permMatrix_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.permMatrix_mulVec]
     exact hφ x
   have h3 : LinearMap.det (φ : W7 F →ₗ[F] W7 F) = 1 := by
     rw [← LinearEquiv.coe_det, hdet]
     rfl
-  rw [h1, LinearMap.det_toLin', Matrix.det_permutation, Equiv.Perm.sign_swap (by simp)] at h3
+  rw [h1, Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.det_permutation, Equiv.Perm.sign_swap (by simp)] at h3
   have h4 : (-1 : F) = 1 := by simpa using h3
   exact h2 (by linear_combination (-1 : F) * h4)
 

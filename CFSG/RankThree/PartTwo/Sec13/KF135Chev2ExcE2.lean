@@ -5,6 +5,8 @@ import CFSG.RankThree.PartOne.K1214.OmegaAlg
 import CFSG.Quasithin.Background.A1cRank
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
 import CFSG.RankThree.PartTwo.Sec13.K135OutPCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,13 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.KF135Chev2Exc
 open CFSG.RankThree.PartTwo.Sec13.KF135Proof
 
 variable {S : Type} [Group S] [Finite S]
-
-omit [Finite S] in
-theorem mul_conj_mul_inv (φ : MulAut S) (g : S) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
 
 omit [Finite S] in
 theorem mem_normalizer_range_conj (φ : MulAut S) :
@@ -35,15 +30,6 @@ theorem mem_normalizer_range_conj (φ : MulAut S) :
     rw [hg] at h1
     rw [← h1]
     group
-
-omit [Finite S] in
-theorem isPGroup_zpowers_of_pow_eq_one {p : ℕ} {α : MulAut S} (hα : α ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers α) := by
-  intro y
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp y.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, ← hn, pow_one, Subgroup.coe_one, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, zpow_natCast, hα, one_zpow]
 
 omit [Finite S] in
 theorem eq_of_isSylowOf_le {G : Type*} [Group G] {p : ℕ} {R H J : Subgroup G}
@@ -65,7 +51,7 @@ theorem commute_of_sylowShape {p e : ℕ} {P : Subgroup (MulAut S)} {x u : MulAu
   classical
   have hp := h.prime
   have : Fact p.Prime := ⟨hp⟩
-  have : Finite (MulAut S) := finite_mulAut
+  have : Finite (MulAut S) := ggIE_finite_mulAut
   have hinj := conj_injective h
   have hp5 : 5 ≤ p := by
     have := h.seven_le
@@ -123,8 +109,8 @@ theorem commute_of_sylowShape {p e : ℕ} {P : Subgroup (MulAut S)} {x u : MulAu
         _ = α⁻¹ * ((α * y * α⁻¹) * (α * c * α⁻¹)) * α := by rw [this]
         _ = y * c := by group
   have hαp : α ^ p = 1 := h.exponent α hα
-  obtain ⟨R, hR, hER⟩ := CFSG.RankThree.PartOne.exists_invariant_sylowOf
-    (Subgroup.zpowers_le.mpr hαJ) (isPGroup_zpowers_of_pow_eq_one hαp)
+  obtain ⟨R, hR, hER⟩ := Sec21.Item2110Res3Proof.exists_invariant_sylowOf
+    (Subgroup.zpowers_le.mpr hαJ) (LocalAnalysis.RankFourTheoremC.PEmpty.KBlk.isPGroup_zpowers hαp)
   have hRJ : R ≤ J := hR.le
   have hRp : IsPGroup p R := hR.isPGroup
   have hαR : α ∈ Subgroup.normalizer (R : Set (MulAut S)) := hER (Subgroup.mem_zpowers α)
@@ -183,7 +169,7 @@ theorem false_of_fix_two_subgroup {p : ℕ} {P : Subgroup (MulAut S)} {x u : Mul
   classical
   have hp := h.prime
   have : Fact p.Prime := ⟨hp⟩
-  have : Finite (MulAut S) := finite_mulAut
+  have : Finite (MulAut S) := ggIE_finite_mulAut
   have hinj := conj_injective h
   set c : MulAut S := MulAut.conj b with hc
   have hc1 : c ≠ 1 := fun h1 => hb1 (hinj (h1.trans (map_one _).symm))
@@ -294,7 +280,7 @@ theorem false_of_E2 {T : Type} [Group T] {p e : ℕ} {P : Subgroup (MulAut S)} {
   have hp := h.prime
   have : Fact p.Prime := ⟨hp⟩
   have hinj := conj_injective h
-  have : Finite (MulAut S) := finite_mulAut
+  have : Finite (MulAut S) := ggIE_finite_mulAut
   have hr2 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rankLE2_of_sylowShape hp hshape
   have hab := isMulCommutative_of_sylowShape hshape
   obtain ⟨α, hα, hαout⟩ : ∃ α ∈ P, α ∉ (MulAut.conj : S →* MulAut S).range := by

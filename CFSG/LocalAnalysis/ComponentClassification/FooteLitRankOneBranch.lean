@@ -33,7 +33,7 @@ theorem card_center_le_two_of_footeFamilyType (hGA : TBLit.GriessMultipliersAllM
   obtain ⟨b, -, hBC, hBpc⟩ := hB
   have hBq := isQuasisimple_quotient_of_isPComponent hBC hBpc
   have hZp := isPGroup_center_quotient_pPrimeCore ↥B
-  obtain ⟨e⟩ := nonempty_fusionZStar_quotient_equiv ↥B
+  obtain ⟨e⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥B
   rcases hfam with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, -, -, hL⟩
   · exact card_center_le_two_of_alt_seven hSA hBq hZp (e.symm.trans e7)
   · exact card_center_le_two_of_lieModel_psl_two hGA hGC hBq hZp e.symm hp hp2 hL
@@ -54,7 +54,7 @@ theorem family_rank_two_and_kernel_rank_of_simple_counterexample
   have hLpc : IsPComponent 2 (L.subgroupOf (Subgroup.centralizer ({t} : Set G))) :=
     hce.1.2.2.1.2.2
   have hLq := isQuasisimple_quotient_of_isPComponent hLt hLpc
-  have hLna := exists_mul_ne_mul_of_isQuasisimple hLq
+  have hLna := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hLq
   have hLne : L ≠ ⊥ := by
     rintro rfl
     obtain ⟨a, b, hab⟩ := hLna

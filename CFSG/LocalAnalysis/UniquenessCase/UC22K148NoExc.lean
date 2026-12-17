@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFrontExt
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K148Strip
 import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.RGroupExclusionGL
 import CFSG.HardMathSupport.U4FF.SmallGL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -31,23 +34,13 @@ private theorem mem_four_of_commute : ∀ σ : Equiv.Perm (Fin 5), σ * σ = 1 �
         υ = 1 ∨ υ = σ ∨ υ = τ ∨ υ = σ * τ := by
   decide +kernel
 
-private theorem card_even : Nat.card {y : Fin 5 → ZMod 2 // ∑ i, y i = 0} = 16 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
-private theorem card_le_of_forall_mem {M : Type*} [Group M] {K : Subgroup M} {F : Finset M}
-    (h : ∀ z ∈ K, z ∈ F) : Nat.card K ≤ F.card :=
-  (Nat.card_le_card_of_injective (fun z : K => (⟨z, h z z.2⟩ : F))
-    fun _ _ hab => Subtype.ext (congrArg (fun w : F => (w : M)) hab)).trans_eq
-      (by rw [Nat.card_eq_fintype_card, Fintype.card_coe])
-
 private theorem two_mul_card_fixOn_le [Finite V] {X : Subgroup G} {N : Submodule (ZMod 2) V}
     {x : G} (hx : x ∈ X) {u : V} (hu : u ∈ N) (hxu : ρ x u ≠ u) :
     2 * Nat.card (fixOn ρ X N) ≤ Nat.card N := by
   have hlt : fixOn ρ X N < N :=
     lt_of_le_of_ne inf_le_left fun h => hxu ((mem_fixOn.1 (h ▸ hu)).2 x hx)
   have hr := Submodule.finrank_lt_finrank_of_lt hlt
-  rw [card_eq_two_pow_finrank, card_eq_two_pow_finrank, ← pow_succ']
+  rw [Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule, ← pow_succ']
   exact Nat.pow_le_pow_right (by norm_num) hr
 
 private theorem noExcess_of_card_imgGL_mul_le {X : Subgroup G} {N : Submodule (ZMod 2) V}
@@ -64,7 +57,7 @@ private theorem noExcess_of_card_imgGL_le_two [Finite V] {X : Subgroup G}
     (h2 : Nat.card (imgGL ρ X N hXN X) ≤ 2) : NoExcess ρ X N := by
   refine noExcess_of_card_imgGL_mul_le hXN ?_
   by_cases hbot : imgGL ρ X N hXN X = ⊥
-  · rw [hbot, Subgroup.card_bot, one_mul, card_eq_two_pow_finrank, card_eq_two_pow_finrank]
+  · rw [hbot, Subgroup.card_bot, one_mul, Quasithin.H13.L14323.card_submodule, Quasithin.H13.L14323.card_submodule]
     exact Nat.pow_le_pow_right (by norm_num) (Submodule.finrank_mono inf_le_left)
   · rw [imgGL_eq_bot_iff le_rfl] at hbot
     obtain ⟨x, hx, hxN⟩ := Set.not_subset.1 hbot
@@ -162,13 +155,13 @@ theorem noExcess_of_secNatS5 [Finite V] {H : Subgroup G} {N : Submodule (ZMod 2)
       h₃ (hsame y hy (σ x hx) x (hXN x hx) (hσ x hx) he.symm u₃ hu₃)
     refine noExcess_of_card_imgGL_mul_le hXN ?_
     have hN16 : Nat.card N = 16 := by
-      rw [← card_even]
+      rw [← card_sum_eq_zero]
       refine Nat.card_congr (Equiv.ofBijective (fun u : N => ⟨ψ u, hsum u u.2⟩) ⟨fun u u' h =>
         Subtype.ext (hinj _ u.2 _ u'.2 (congrArg Subtype.val h)), fun y => ?_⟩)
       obtain ⟨u, hu, hyu⟩ := hsurj y.1 y.2
       exact ⟨⟨u, hu⟩, Subtype.ext hyu⟩
     have hI : Nat.card (imgGL ρ X N hXN X) ≤ 4 := by
-      refine (card_le_of_forall_mem (F := {1, resGL ρ X N hXN ⟨x, hx⟩,
+      refine (GH74.Uniqueness.SU.SU5.card_le_card_of_subset_finset (F := {1, resGL ρ X N hXN ⟨x, hx⟩,
         resGL ρ X N hXN ⟨y, hy⟩, resGL ρ X N hXN ⟨x * y, X.mul_mem hx hy⟩}) ?_).trans
           Finset.card_le_four
       intro z hz
@@ -211,7 +204,7 @@ theorem noExcess_of_secNatS5 [Finite V] {H : Subgroup G} {N : Submodule (ZMod 2)
   · refine noExcess_of_card_imgGL_le_two hXN ?_
     by_cases hx : ∃ x ∈ X, ∃ u ∈ N, ρ x u ≠ u
     · obtain ⟨x, hx, hxu⟩ := hx
-      refine (card_le_of_forall_mem (F := {1, resGL ρ X N hXN ⟨x, hx⟩}) fun z hz => ?_).trans
+      refine (GH74.Uniqueness.SU.SU5.card_le_card_of_subset_finset (F := {1, resGL ρ X N hXN ⟨x, hx⟩}) fun z hz => ?_).trans
         Finset.card_le_two
       obtain ⟨b, hb, rfl⟩ := mem_imgGL.1 hz
       by_cases hb1 : ∃ u ∈ N, ρ b u ≠ u
@@ -222,7 +215,7 @@ theorem noExcess_of_secNatS5 [Finite V] {H : Subgroup G} {N : Submodule (ZMod 2)
       · refine Finset.mem_insert.2 (Or.inl ((resGL_eq_one_iff _).2 fun u hu => ?_))
         by_contra hne
         exact hb1 ⟨u, hu, hne⟩
-    · refine (card_le_of_forall_mem (F := {1}) fun z hz => ?_).trans (by simp)
+    · refine (GH74.Uniqueness.SU.SU5.card_le_card_of_subset_finset (F := {1}) fun z hz => ?_).trans (by simp)
       obtain ⟨b, hb, rfl⟩ := mem_imgGL.1 hz
       refine Finset.mem_singleton.2 ((resGL_eq_one_iff _).2 fun u hu => ?_)
       by_contra hne

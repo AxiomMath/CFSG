@@ -17,12 +17,6 @@ variable {G : Type} [Group G] [Finite G] {V H T A L K : Subgroup G} {i : ℕ}
 section SitHelpers
 
 omit [Finite G] [Finite Q] in
-private theorem wc813psit_barSub_mono {X Y : Subgroup G} (hXY : X ≤ Y) :
-    barSub H φ X ≤ barSub H φ Y := by
-  change (X.subgroupOf H).map φ ≤ (Y.subgroupOf H).map φ
-  exact Subgroup.map_mono (Subgroup.subgroupOf_mono H hXY)
-
-omit [Finite G] [Finite Q] in
 private theorem wc813psit_barSub_inf_of_le (hφ : IsBarMap H (cGrp H T) φ) {X Y : Subgroup G}
     (hCY : cGrp H T ≤ Y) : barSub H φ X ⊓ barSub H φ Y = barSub H φ (X ⊓ Y) := by
   refine le_antisymm ?_ (le_inf
@@ -101,7 +95,7 @@ theorem Sit813.isComponentOf_barSub (h : Sit813 V H T i A L K)
   have hqs' : Open.IsQuasisimple X :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open X).mp
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native X).mpr hqs)
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (MulEquiv.ofBijective ψ ⟨hinj, hψ⟩) hqs'
 
 omit [Finite Q] in
@@ -126,7 +120,7 @@ theorem Sit813.caseAB_barSub (h : Sit813 V H T i A L K) (hφ : IsBarMap H (cGrp 
       · have hCP : cGrp H T ≤ P := hP.1
         have hPH : P ≤ H := hP.2.1.le.trans hLH
         have hodd := oddResMod_barPre hφ inf_le_left (barSub H φ P)
-        rw [barPre_barSub hφ hCP hPH] at hodd
+        rw [wc813pbar_barPre_barSub hφ hCP hPH] at hodd
         calc barSub H φ K = barSub H φ (oddResMod (cGrp H T) P) := by rw [hKeq]
           _ = barSub H φ (barPre H φ (oddResMod (⊥ : Subgroup Q) (barSub H φ P))) := by
                 rw [hodd]
@@ -189,7 +183,7 @@ theorem Sit813.isSylowIn_barSub (h : Sit813 V H T i A L K) (hφ : IsBarMap H (cG
   have hCH : cGrp H T ≤ H := hCK.trans hKH
   have hSyl : IsSylowIn 2 (T ⊓ K) K := h.concl813.t_sylow
   rw [wc813psit_barSub_inf_of_le (X := T) (Y := K) hφ hCK]
-  refine ⟨wc813psit_barSub_mono inf_le_right, ?_, ?_⟩
+  refine ⟨wc813pbd_barSub_mono inf_le_right, ?_, ?_⟩
   · have hp : IsPGroup 2 ((T ⊓ K).subgroupOf H) :=
       hSyl.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe (inf_le_right.trans hKH)).symm
     exact hp.map φ

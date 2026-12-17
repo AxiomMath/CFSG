@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42L2Nat
 public import CFSG.CGT.PushingUpLit.CGT6X.ExtCocycle
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -104,7 +105,7 @@ theorem burnsideC121_p4_global_of_section (h2 : ∀ w : 𝕎, w ^ 2 = 1)
       _ ≤ Nat.card F := B42L2.card_fixed_le M hM
       _ = q := hFc
   have hcomm : ∀ a ∈ U₁, ∀ b ∈ fixV A, a * b = b * a := fun a _ b _ => mul_comm a b
-  have hsup := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hsup := card_sup_mul_card_inf_of_comm hcomm
   have hinf := card_inf_fixV_le_autSec hU hAU₁
   have hsec := card_sec_mul hU
   have hsupW : Nat.card ↥(U₁ ⊔ fixV A) ≤ Nat.card 𝕎 := Subgroup.card_le_card_group _

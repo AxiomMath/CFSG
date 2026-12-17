@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632NearCyclic
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632LemmaA
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632Coprime
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632StepASetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,22 +16,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.RankThree.PartTwo.KFacts Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem stepA_primeCore_eq_map (p : ℕ) (M : Subgroup G) :
-    rankThreePrimeCore p M = (primeComplementCore (G := M) p).map M.subtype := by
-  apply le_antisymm
-  · refine sSup_le fun N hN => ?_
-    obtain ⟨hNM, hnormal, hcop⟩ := hN
-    rw [← map_subgroupOf_eq_of_le hNM]
-    refine map_mono (normal_coprime_le_primeComplementCore p _ hnormal ?_)
-    rwa [Nat.card_congr (subgroupOfEquivOfLe hNM).toEquiv]
-  · refine le_sSup ⟨map_subtype_le _, ?_, ?_⟩
-    · rw [show ((primeComplementCore (G := M) p).map M.subtype).subgroupOf M =
-          primeComplementCore (G := M) p from
-          comap_map_eq_self_of_injective M.subtype_injective _]
-      infer_instance
-    · rw [card_map_of_injective M.subtype_injective]
-      exact primeComplementCore_coprime p
 
 omit [Finite G] in
 private theorem stepA_isSolvable_map {M : Subgroup G} (D : Subgroup M) [Group.IsSolvable D] :
@@ -51,21 +37,6 @@ private theorem stepA_index_subgroupOf {p : ℕ} {M T : Subgroup G} :
       (T.subgroupOf (rankThreePrimeCore p M)).index := by
   rw [stepA_primeCore_eq_map]
   exact relIndex_comap T M.subtype _
-
-omit [Finite G] in
-private theorem stepA_le_normalizer {M T K : Subgroup G} (hTM : T ≤ M)
-    (hK : K ≤ normalizer (T : Set G)) :
-    K.subgroupOf M ≤ normalizer ((T.subgroupOf M : Subgroup M) : Set M) := by
-  rw [← subgroupOf_normalizer_eq hTM]
-  exact comap_mono hK
-
-omit [Finite G] in
-private theorem stepA_mem_centralizer_map {M : Subgroup G} {K : Subgroup M} {a : M}
-    (ha : a ∈ centralizer (K : Set M)) :
-    (a : G) ∈ centralizer ((K.map M.subtype : Subgroup G) : Set G) := by
-  rw [mem_centralizer_iff] at ha ⊢
-  rintro _ ⟨k, hk, rfl⟩
-  exact congrArg Subtype.val (ha k hk)
 
 omit [Finite G] in
 private theorem stepA_isCyclic_of_map_le {M : Subgroup G} {K : Subgroup M} {C : Subgroup G}
@@ -162,10 +133,6 @@ private theorem stepA_false {M : Type} [Group M] [Finite M]
       (stepA_commute_of_le_comap _ (stepA_zpowers_le_comap _ hQx))
 
 omit [Finite G] in
-private theorem stepA_primeCore_le (p : ℕ) (M : Subgroup G) : rankThreePrimeCore p M ≤ M :=
-  sSup_le fun _ hN => hN.1
-
-omit [Finite G] in
 private theorem stepA_isCyclic_centralizer_sup {M T : Subgroup G} {x z : G} (hx : x ∈ M)
     (hz : z ∈ M)
     (h : IsCyclic ↥(T ⊓ centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G))) :
@@ -175,7 +142,7 @@ private theorem stepA_isCyclic_centralizer_sup {M T : Subgroup G} {x z : G} (hx 
     (C := T ⊓ centralizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G)) ?_
   rintro _ ⟨a, ⟨haT, haC⟩, rfl⟩
   refine ⟨haT, ?_⟩
-  have hmem := stepA_mem_centralizer_map haC
+  have hmem := coe_mem_centralizer_map haC
   rwa [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers] at hmem
 
 private theorem stepA_nearCyclic_centralizer {M T : Subgroup G} {x : G} (hx : x ∈ M)
@@ -196,7 +163,7 @@ theorem isSolvable_primeCore_of_data (hKP : KPSz) (hS : Setting G)
     (sylow_le_of_isCoreMaxLocal hS hs.mem_sigmaA hs.isCoreMaxLocal).1
   have hMtop : M ≠ ⊤ := by
     have := hS.simple
-    exact CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hS.nonab M hs.isCoreMaxLocal.1.1
+    exact RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab M hs.isCoreMaxLocal.1.1
   have hTM : T ≤ M := hd.sylowTwo.le_core.trans (stepA_primeCore_le 3 M)
   rw [stepA_primeCore_eq_map]
   by_contra hsol
@@ -216,7 +183,7 @@ theorem isSolvable_primeCore_of_data (hKP : KPSz) (hS : Setting G)
     rw [stepA_index_subgroupOf]
     exact hd.sylowTwo.index_odd
   exact stepA_false (M := M) hRD hD3 hND hN3 hr hSF hSz P.isPGroup.comap_subtype hTD
-    hd.sylowTwo.isPGroup.comap_subtype hTsyl (stepA_le_normalizer hTM hd.sylowTwo.normalized)
+    hd.sylowTwo.isPGroup.comap_subtype hTsyl (le_normalizer_subgroupOf_of_le hTM hd.sylowTwo.normalized)
     (x := ⟨x, hPM hd.point.mem⟩) (z := ⟨z, hPM hd.central.mem⟩) (g := ⟨g, hPM hd.g_mem⟩)
     hd.point.mem hd.central.mem (Subtype.ext hd.point.pow_eq_one)
     (Subtype.ext hd.central.pow_eq_one) (Subtype.ext hxz) hb (Subtype.ext hgx)

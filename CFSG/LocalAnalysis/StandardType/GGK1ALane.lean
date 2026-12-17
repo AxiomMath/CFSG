@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGK1ADefs
 public import CFSG.LocalAnalysis.StandardType.GGK1ACore
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Open Polynomial
 open CFSG.RankThree.PartOne.KCPrimary
 open CFSG.LieType.SemisimpleCentralizers.Held CFSG.LieType.SemisimpleCentralizers.HeldLang
-
-private theorem ggK1A_not_dvd_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 2 :=
-  fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
-
-private theorem ggK1A_not_dvd_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ 4 := by
-  intro h
-  have hle : p ≤ 4 := Nat.le_of_dvd (by norm_num) h
-  have hge : 2 ≤ p := hp.two_le
-  interval_cases p <;> norm_num at *
 
 theorem ggK1A_raw_linear_A {p r n : ℕ} (Q : LargeEvenRawCont)
     (hQ : LargeEvenRawDatum ⟨.A, r, n⟩ Q)
@@ -153,7 +146,7 @@ theorem ggK0MainBS_clA (hS : GGK0Schur GGKacGenericClA) :
   · obtain ⟨hD, hr3⟩ := hD3
     subst hD
     subst hr3
-    have hnotRA : ¬ (p ∣ 4 ∧ p ∣ 2 ^ n - 1) := fun h => ggK1A_not_dvd_four hp hp2 h.1
+    have hnotRA : ¬ (p ∣ 4 ∧ p ∣ 2 ^ n - 1) := fun h => SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2 h.1
     refine ggK1A_raw_linear_D3 (p := p) Q hQ ?_
     intro K _ _ hK
     have hQpin : LargeEvenRawDatum ⟨.D, 3, n⟩
@@ -164,9 +157,9 @@ theorem ggK0MainBS_clA (hS : GGK0Schur GGKacGenericClA) :
       (ggK1A_core_D3 (p := p) (n := n) hp hp2 hdvd hnotRA hK)
   · obtain ⟨htwD, hrle⟩ := htwD
     subst htwD
-    have hr2 : 2 ≤ r := by simpa using ggKacLambda2_twD_rank hlab rfl
+    have hr2 : 2 ≤ r := by simpa using LocalAnalysis.GLTheoremA.T263.DX.two_le_rank_of_twD hlab rfl
     interval_cases r
-    · have hnotRA : ¬ (p ∣ 2 ∧ p ∣ (2 ^ n) ^ 2 - 1) := fun h => ggK1A_not_dvd_two hp hp2 h.1
+    · have hnotRA : ¬ (p ∣ 2 ∧ p ∣ (2 ^ n) ^ 2 - 1) := fun h => not_dvd_two hp hp2 h.1
       refine ggK1A_raw_linear_twD2 (p := p) Q hQ ?_
       intro K _ _ hK
       have hQpin : LargeEvenRawDatum ⟨.twD, 2, n⟩
@@ -175,7 +168,7 @@ theorem ggK0MainBS_clA (hS : GGK0Schur GGKacGenericClA) :
         exact ⟨K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
       exact ggK1_cont_of_core (ggK1A_coprime_center hS hlab hgen hQpin)
         (ggK1A_core_twD2 (p := p) (n := n) hp hp2 hdvd hnotRA hK)
-    · have hnotRAu : ¬ (p ∣ 4 ∧ p ∣ 2 ^ n + 1) := fun h => ggK1A_not_dvd_four hp hp2 h.1
+    · have hnotRAu : ¬ (p ∣ 4 ∧ p ∣ 2 ^ n + 1) := fun h => SectionRank.QTK.not_dvd_four_of_odd_prime hp hp2 h.1
       refine ggK1A_raw_unitary_twD3 (p := p) Q hQ ?_
       intro K _ _ hK
       have hQpin : LargeEvenRawDatum ⟨.twD, 3, n⟩

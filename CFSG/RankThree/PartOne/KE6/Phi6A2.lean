@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KE6.Phi6Transport
 public import CFSG.RankThree.Classical2.TwistedE6Phi3A2Case
 public import CFSG.RankThree.PartOne.KE6.Phi6Torsion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.FieldTheory.KummerExtension
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -478,7 +481,7 @@ theorem phi6_A2_case {K : Type} [Field K] [Finite K] [Algebra K Ω] [IsAlgClosur
   have : Fact p.Prime := ⟨hp⟩
   have hq0 : ((ℓ ^ f : ℕ) : Ω) = 0 := by
     rw [Nat.cast_pow, CharP.cast_eq_zero, zero_pow (by omega)]
-  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq
+  obtain ⟨hpΩ, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq
   have hq3 : 3 ≤ ℓ ^ f := by
     have h2 : 2 ≤ ℓ ^ f := le_trans hℓ.two_le (Nat.le_self_pow (by omega) ℓ)
     by_contra h
@@ -508,13 +511,13 @@ theorem phi6_A2_case {K : Type} [Field K] [Finite K] [Algebra K Ω] [IsAlgClosur
   have hfinQ : Finite ↥(phi6Qθ Ω Fr (torusRootKernel x)) := Finite.of_equiv _ e.symm.toEquiv
   have hHN : torusGroup Tag.E6 Ω ≤
       Subgroup.normalizer (rootSpan Tag.E6 Ω (torusRootKernel x) : Set (ModGL Tag.E6 Ω)) :=
-    CFSG.RankThree.Classical2.torusGroup_le_normalizer_rootSpan fun α hα => hα.1
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.torusGroup_le_normalizer_rootSpan_e6 fun α hα => hα.1
   have hkey := fun {h z : ModGL Tag.E6 Ω} (hh : h ∈ torusGroup Tag.E6 Ω)
       (hz : z ∈ rootSpan Tag.E6 Ω (torusRootKernel x))
       (hc : ∀ u ∈ phi6Qθ Ω Fr (torusRootKernel x), h * z * u = u * (h * z)) =>
     phi6_A2_key hQ₁ e he H' hH' hscal hh hz hc
-  refine ⟨hfinQ, CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm hqsΦ',
-    (natCard_center_eq_of_mulEquiv e).trans hcardΦ, ?_, ?_⟩
+  refine ⟨hfinQ, LocalCores.isQuasisimple_of_mulEquiv e.symm hqsΦ',
+    (card_center_congr e).trans hcardΦ, ?_, ?_⟩
   · rintro y ⟨hyHQ, hyc⟩
     have hmul := Subgroup.coe_mul_of_left_le_normalizer_right _ _ hHN
     have hy' : y ∈ (torusGroup Tag.E6 Ω : Set (ModGL Tag.E6 Ω)) *

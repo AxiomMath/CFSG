@@ -6,13 +6,14 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291Zero
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291Np
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.KD291Constr
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.KD291Center
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 
 open CFSG CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.Blueprint Subgroup
-open CFSG.LocalAnalysis.RankFourTheoremC (IsLinearOrUnitaryAt exists_char_pow_card
+open CFSG.LocalAnalysis.RankFourTheoremC (IsLinearOrUnitaryAt
   mem_of_pow_eq_one_of_not_dvd_card_outer)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.ComponentClassification.CatalogueSchreierAlternating
@@ -108,7 +109,7 @@ theorem kdL64I291_of_data (hMult : KDMultP5) (hGA : CFSG.Open.GriessAllModelsSta
   intro p hprime hp5 Y _ _ hcat hcore L hL hLu h3 x hxo hxc
   have : Fact p.Prime := ⟨hprime⟩
   have hp1 : 1 < p := hprime.one_lt
-  have hLn : L.Normal := I291.normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have hq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hLbot : L ≠ ⊥ :=
     CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3.kd291_ne_bot_of_quasisimple L hq
@@ -165,7 +166,7 @@ theorem kdL64I291_of_data (hMult : KDMultP5) (hGA : CFSG.Open.GriessAllModelsSta
       · exfalso
         have := hOuterLin p hprime hp5 Y L hq hZp n K hpn hpK e x hxo hin
         omega
-    · obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_char_pow_card K
+    · obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_charP_card K
       have : Fact r.Prime := ⟨hr⟩
       obtain ⟨f, -, hqf⟩ : ∃ f ≤ m, q = r ^ f := by
         refine (Nat.dvd_prime_pow hr).1 ?_

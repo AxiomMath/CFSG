@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117Rank
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117Two
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117ZeroA
 public import CFSG.HardMathSupport.Timmesfeld.DFour.CrossOdd
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -122,7 +124,7 @@ theorem d4TrialityCentRank_holds : D4TrialityCentRank := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_contra hlt
   push Not at hlt
-  have hf : 1 ≤ f := one_le_of_card_field hK
+  have hf : 1 ≤ f := one_le_of_card_eq_pow hK
   let e0 : D4Model K ≃* StatedProj (StatedOmega (StatedQuadPlus 4 K)) :=
     (statedProjectiveReindexEquiv (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K)).symm
   have hm : StatedClassicalModel (D4Model K) .POmegaPlus 4 r f :=
@@ -145,7 +147,7 @@ theorem d4TrialityCentRank_holds : D4TrialityCentRank := by
     rw [hK]
     exact hr5.trans (Nat.le_self_pow (by omega) r)
   obtain ⟨hQ0, -, -⟩ := d4Facts2 hr hr2 hf hK
-  have hQv := CFSG.ComponentClassification.CatalogueBOrthogonalSemilinearFiltration.exists_nonzero_value
+  have hQv := exists_nonzero_value
     (coordinateQuadPlus 4 K) hQ0
   have hEA := coordinate_plus_family_eq_matrixImage hm K hK e0
   have hp : IsPGroup 3 A := fun g => ⟨1, Subtype.ext (by
@@ -199,7 +201,7 @@ theorem d4TrialityCentRank_holds : D4TrialityCentRank := by
     simpa [pow_succ, mul_apply_eq_comp] using this
   have heven : ∀ x : E, Even (finrank K (LinearMap.ker (ρ x - 1))) := fun x =>
     even_finrank_ker_sub_one h2 h3 (hO x) (hcube x)
-  refine false_of_fixDim_two_four h3 finrank_V8 ρ hρinj
+  refine false_of_fixDim_two_four h3 ClassicalInvolution.Q3.TL4.finrank_d4 ρ hρinj
     (fun x => Subtype.ext (by rw [Subgroup.coe_pow, hE3 x.1 x.2, OneMemClass.coe_one]))
     (by rw [hEcard]; norm_num) heven ?_
   intro x hx1
@@ -210,10 +212,10 @@ theorem d4TrialityCentRank_holds : D4TrialityCentRank := by
     apply hρinj
     rw [map_one]
     have htop : LinearMap.ker (ρ x - 1) = ⊤ :=
-      Submodule.eq_top_of_finrank_eq (by rw [h8, finrank_V8])
+      Submodule.eq_top_of_finrank_eq (by rw [h8, ClassicalInvolution.Q3.TL4.finrank_d4])
     exact sub_eq_zero.mp (LinearMap.ker_eq_top.mp htop)
   have hxle : finrank K (LinearMap.ker (ρ x - 1)) ≤ 8 :=
-    finrank_V8 (K := K) ▸ Submodule.finrank_le _
+    ClassicalInvolution.Q3.TL4.finrank_d4 (F := K) ▸ Submodule.finrank_le _
   have heq := card_maximal_eq_two_mul_card_lines hEA ht3 htE x.1 (hfix _ (hA'A (hEA' _ x.2)))
   have hx6 : finrank K (LinearMap.ker (ρ x - 1)) ≠ 6 := fun h6 =>
     card_maximal_ne_two_mul_card_lines h2 h3 (hO x) (hcube x) h6 heq

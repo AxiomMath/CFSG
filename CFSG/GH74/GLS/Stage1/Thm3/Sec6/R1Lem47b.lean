@@ -2,6 +2,14 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Lem47
 public import CFSG.GH74.GLS.Bg.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -10,11 +18,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1
 open Subgroup CFSG.GH74.GLS.Stage1.Thm3.Sec4.M CFSG.GH74.GLS CFSG.GH74
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S P Q F : Subgroup G} {FA : G → Prop}
-
-omit [Finite G] in
-theorem comm_of_cyclic (hF : IsCyclic ↥F) {a b : G} (ha : a ∈ F) (hb : b ∈ F) : a * b = b * a := by
-  have := (hF.isMulCommutative).is_comm.comm (⟨a, ha⟩ : ↥F) ⟨b, hb⟩
-  exact congrArg Subtype.val this
 
 namespace Cfg1
 
@@ -25,7 +28,7 @@ theorem Q_comm_R (h : Cfg1 G z S P Q F FA) (hF : IsCyclic ↥F) {q : G} (hq : q 
     · intro p hp
       exact Subgroup.mem_centralizer_singleton_iff.2 (h.PQ_comm p hp q hq)
     · intro b hb
-      exact Subgroup.mem_centralizer_singleton_iff.2 (comm_of_cyclic hF (h.Q_le_F hb) (h.Q_le_F hq))
+      exact Subgroup.mem_centralizer_singleton_iff.2 (mul_comm_of_isCyclic hF (h.Q_le_F hb) (h.Q_le_F hq))
   exact Subgroup.mem_centralizer_singleton_iff.1 (hle hv)
 
 theorem Q_conj_inv (h : Cfg1 G z S P Q F FA) {s : G} (hs : s ∈ S) {q : G} (hq : q ∈ Q) :
@@ -47,12 +50,12 @@ theorem card_Qy (h : Cfg1 G z S P Q F FA) {y : G} (hyS : y ∈ S) (hy2 : y * y =
   have hinf : Q ⊓ zpowers y = ⊥ := by
     rw [eq_bot_iff]
     intro a ha
-    rcases (mem_zpowers_of_sq hy2).1 ha.2 with h1 | h1
+    rcases (mem_zpowers_iff_of_mul_self hy2).1 ha.2 with h1 | h1
     · rw [h1]; exact Subgroup.one_mem _
     · exact absurd (h1 ▸ ha.1) hyQ
   have hord : Nat.card ↥(zpowers y) = 2 := by
     rw [Nat.card_zpowers]
-    exact orderOf_two_of_sq_one hy2 hy1
+    exact OddStandard.Solomon75.sca_orderOf_two hy2 hy1
   rw [hinf, Subgroup.card_bot, hord] at hc
   omega
 
@@ -60,8 +63,8 @@ theorem mem_Qy (h : Cfg1 G z S P Q F FA) {y : G} (hyS : y ∈ S) (hy2 : y * y = 
     (hx : x ∈ Q ⊔ zpowers y) : x ∈ Q ∨ ∃ b ∈ Q, x = y * b := by
   have hnorm : zpowers y ≤ normalizer (Q : Set G) := zpowers_le.2 (h.S_le_normalizer_Q hyS)
   rw [sup_comm] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_le_normalizer hnorm hx
-  rcases (mem_zpowers_of_sq hy2).1 ha with h1 | h1
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_normalizer hnorm hx
+  rcases (mem_zpowers_iff_of_mul_self hy2).1 ha with h1 | h1
   · left; rw [h1, one_mul]; exact hb
   · right; exact ⟨b, hb, by rw [h1]⟩
 
@@ -81,7 +84,7 @@ theorem maxClass_Qy (h : Cfg1 G z S P Q F FA) (hF : IsCyclic ↥F)
   have hwz : w ≠ z := by
     intro e; rw [e, h.z_sq] at hw2; exact hz1 hw2.symm
   have h4 := h.four_le_card_Q hF hwQ hw1 hwz
-  have hyQ : y ∉ Q := fun hmem => hyPF (mem_sup_right (h.Q_le_F hmem))
+  have hyQ : y ∉ Q := fun hmem => hyPF (Subgroup.mem_sup_right (h.Q_le_F hmem))
   have hcard := h.card_Qy hyS hy2 hyQ hy1
   have hF2 : IsPGroup 2 ↥F := h.S_pgroup.to_le h.F_le
   have hX2 : IsPGroup 2 ↥(Q ⊔ zpowers y) := h.S_pgroup.to_le (sup_le h.Q_le (zpowers_le.2 hyS))
@@ -94,11 +97,11 @@ theorem maxClass_Qy (h : Cfg1 G z S P Q F FA) (hF : IsCyclic ↥F)
         _ = 1 := mul_inv_cancel w
     rw [hw2] at e2
     exact hz1 e2
-  have hyX : y ∈ Q ⊔ zpowers y := mem_sup_right (mem_zpowers y)
+  have hyX : y ∈ Q ⊔ zpowers y := Subgroup.mem_sup_right (mem_zpowers y)
   have hnab : ¬ IsMulCommutative ↥(Q ⊔ zpowers y) := by
     intro hc
     apply hwy
-    have hwX : w ∈ Q ⊔ zpowers y := mem_sup_left hwQ
+    have hwX : w ∈ Q ⊔ zpowers y := Subgroup.mem_sup_left hwQ
     exact congrArg Subtype.val (hc.is_comm.comm (⟨y, hyX⟩ : ↥(Q ⊔ zpowers y)) ⟨w, hwX⟩)
   have hcQ : ∀ b ∈ Q, y * b = b * y → b = 1 ∨ b = z := by
     intro b hb hcom
@@ -115,7 +118,7 @@ theorem maxClass_Qy (h : Cfg1 G z S P Q F FA) (hF : IsCyclic ↥F)
         rw [this, one_mul]
       have hk1 : k ≠ 1 := by
         rintro rfl
-        exact hb2 (sq_one_of_orderOf_two (by simpa using hk'))
+        exact hb2 (mul_self_eq_one_of_orderOf_eq_two (by simpa using hk'))
       have hb4 : 4 ≤ orderOf b := by
         rw [hk']
         calc 4 = 2 ^ 2 := by norm_num
@@ -157,7 +160,7 @@ theorem maxClass_Qy (h : Cfg1 G z S P Q F FA) (hF : IsCyclic ↥F)
         rcases hcQ _ hb hbc with e1 | e1
         · right; right; left; rw [hcb, e1, mul_one]
         · right; right; right; rw [hcb, e1]
-    have h1 := B.card_subgroup_le_finset (C.map (Q ⊔ zpowers y).subtype) _ hmem
+    have h1 := card_subgroup_le_finset (C.map (Q ⊔ zpowers y).subtype) _ hmem
     have h2 : ({1, z, y, y * z} : Finset G).card ≤ 4 := Finset.card_le_four
     omega
   have hcard3 : 2 ^ 3 ≤ Nat.card ↥(Q ⊔ zpowers y) := by rw [hcard]; omega
@@ -171,7 +174,7 @@ namespace Cfg1
 theorem decomp_four (h : Cfg1 G z S P Q F FA) (hF : IsCyclic ↥F) {u : G} (huR : u ∈ P ⊔ Q)
     (hu2 : u * u = 1) (hu1 : u ≠ 1) (huz : u ≠ z) :
     ∃ u₁ ∈ P, ∃ u₂ ∈ Q, u = u₁ * u₂ ∧ u₁ * u₁ = z ∧ u₂ * u₂ = z := by
-  obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute (fun a ha b hb => h.PQ_comm a ha b hb) huR
+  obtain ⟨p, hp, q, hq, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb => h.PQ_comm a ha b hb) huR
   have hcomm : q * p = p * q := (h.PQ_comm p hp q hq).symm
   have hpq : (p * p) * (q * q) = 1 := by
     calc (p * p) * (q * q) = p * (p * q) * q := by group
@@ -204,7 +207,7 @@ theorem inverts_u₂ (h : Cfg1K G z S P Q F FA) {y u₁ u₂ : G} (hy : Is47b S 
     (hu₂ : u₂ ∈ Q) (h1 : u₁ * u₁ = z) (h2 : u₂ * u₂ = z)
     (hc : y * (u₁ * u₂) = (u₁ * u₂) * y) : y * u₂ * y⁻¹ = u₂⁻¹ := by
   obtain ⟨hyS, hy2, hyPF, -⟩ := hy
-  have hyP : y ∉ P := fun hm => hyPF (mem_sup_left hm)
+  have hyP : y ∉ P := fun hm => hyPF (Subgroup.mem_sup_left hm)
   have hSD := h.sd y hyS hy2 (h.toCfg1.not_R_of_not_PF hyPF)
     (h.toCfg1.not_FA_of_not_PF hyS hy2 hyPF)
   have hnormP : ∀ p ∈ P, y * p * y⁻¹ ∈ P := fun p hp => h.P_norm y hyS p hp
@@ -247,9 +250,9 @@ theorem lemma_C (h : Cfg1K G z S P Q F FA) {y y₁ : G} (hy : Is47b S P F y) (hy
   obtain ⟨hyS, hy2, hyPF, -⟩ := hy
   obtain ⟨hy₁S, hy₁2, hy₁PF, -⟩ := hy₁
   have hdiag := h.diag' hy₁S hyS hy₁2 hy2 hy₁PF hyPF
-  obtain ⟨v, hv, q, hq, hvq⟩ := mem_sup_of_commute (fun a ha b hb => h.PQ_comm a ha b hb) hdiag
+  obtain ⟨v, hv, q, hq, hvq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb => h.PQ_comm a ha b hb) hdiag
   have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
-  have hyP : y ∉ P := fun hm => hyPF (mem_sup_left hm)
+  have hyP : y ∉ P := fun hm => hyPF (Subgroup.mem_sup_left hm)
   have hSD := h.sd y hyS hy2 (h.toCfg1.not_R_of_not_PF hyPF)
     (h.toCfg1.not_FA_of_not_PF hyS hy2 hyPF)
   have hnormP : ∀ p ∈ P, y * p * y⁻¹ ∈ P := fun p hp => h.P_norm y hyS p hp

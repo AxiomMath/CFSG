@@ -20,7 +20,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -75,10 +75,10 @@ theorem lemma8_1_case_two {H : Type} [Group H] [Finite H]
     Subgroup.Normal.map (inferInstance : M.Normal) _ (QuotientGroup.mk'_surjective N)
   have : E.Normal := hEn
   have hEc : E ≤ Subgroup.center X := h2
-  have hO : CFSG.oddCore X = ⊥ := CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot H
+  have hO : CFSG.oddCore X = ⊥ := ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H
   have hE2 : IsPGroup 2 E := EightOne.isPGroup_two_of_le_center hEc hO
   have hBX : CFSG.BenderSuzuki.IsBenderGroup (X ⧸ E) :=
-    CFSG.Timmesfeld.Bridge.Asc72.isBenderGroup_of_mulEquiv
+    CGT.Timmesfeld75.isBenderGroup_of_mulEquiv
       (QuotientGroup.quotientQuotientEquivQuotient N M hNM) hB
   have hSX : Setup X (QuotientGroup.mk' N '' D) :=
     EightOne.setup_quotient_of_le_solvableRadical hS hB hNM
@@ -93,10 +93,10 @@ theorem lemma8_1_case_two {H : Type} [Group H] [Finite H]
       EightOne.mem_closure_commSet_of_benderType hSX hEc hE2 hBtype hcase huXD
     have hcent : u ∈ Subgroup.closure (CFSG.Timmesfeld.Bridge.commSet D u) :=
       EightOne.mem_closure_commSet_of_quotient hS.oddT
-        (EightOne.odd_card_oddCore (X := H)) huD (by simpa [uX] using hcentX)
+        (oddCore_odd_cfsg (X := H)) huD (by simpa [uX] using hcentX)
     have hNcenter : N ≤ Subgroup.center H :=
       CFSG.OddTranspositions.normal_le_center_of_mem_closure_commSet' hS
-        (inferInstance : N.Normal) (EightOne.odd_card_oddCore (X := H)) huD hcent
+        (inferInstance : N.Normal) (oddCore_odd_cfsg (X := H)) huD hcent
     exact Or.inl (hM_center hNcenter)
   · have hEne : E ≠ ⊥ := fun h => hcase (Or.inl h)
     have hnlt : n < 3 := by omega
@@ -128,7 +128,7 @@ theorem lemma8_1 :
     EightOne.map_solvableRadical_eq hQ
   have hBbar : CFSG.BenderSuzuki.IsBenderGroup (H ⧸ M) := by
     obtain ⟨e⟩ := EightOne.nonempty_mulEquiv_quotient_solvableRadical hQ
-    exact CFSG.Timmesfeld.Bridge.Asc72.isBenderGroup_of_mulEquiv e hB
+    exact CGT.Timmesfeld75.isBenderGroup_of_mulEquiv e hB
   have hQbar : CFSG.pCore 2 H = ⊥ := CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot
   have hNM : N ≤ M := EightOne.oddCore_le_of_isBenderGroup hBbar
   have hM_center : N ≤ Subgroup.center H → M = Subgroup.center H := by

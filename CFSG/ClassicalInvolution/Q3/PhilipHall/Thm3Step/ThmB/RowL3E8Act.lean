@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.ThmB.RowL3E8E
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf12L3E8
 public import CFSG.ClassicalInvolution.Q3.TL3T25
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,14 +17,10 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
 open scoped Matrix
 
-theorem l3Two_card' : Nat.card L3Two = 168 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 noncomputable def slEquivGL' : L3Two ≃* GL (Fin 3) (ZMod 2) :=
   MulEquiv.ofBijective (Matrix.SpecialLinearGroup.toGL : L3Two →* GL (Fin 3) (ZMod 2))
     (Matrix.SpecialLinearGroup.toGL_injective.bijective_of_nat_card_le (by
-      rw [l3Two_card', CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2) 3]
+      rw [Frame.FrameAEmptyPf.l3Two_card, CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2) 3]
       simp [Fin.prod_univ_succ]))
 
 variable {G : Type} [Group G] [Finite G]
@@ -33,7 +30,7 @@ theorem exists_action_e8 (E : Subgroup G) [E.Normal] (hcomm : ∀ a ∈ E, ∀ b
     ∃ Θ : G →* L3Two, ∀ x : G, Θ x = 1 ↔ x ∈ Subgroup.centralizer (E : Set G) := by
   have hcomm' : ∀ a b : E, a * b = b * a := fun a b => Subtype.ext (hcomm a a.2 b b.2)
   have hpow : ∀ a : E, a ^ 2 = 1 := fun a => Subtype.ext (by simpa [sq] using hsq a a.2)
-  obtain ⟨ε⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm' hpow
+  obtain ⟨ε⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm' hpow
     (n := 3) (by rw [h8]; norm_num)
   let Θ : G →* L3Two := slEquivGL'.symm.toMonoidHom.comp
     ((CFSG.SectionRank.Ccomm.elemAutEquivGL ε).toMonoidHom.comp MulAut.conjNormal)
@@ -176,7 +173,7 @@ theorem isPGroup_centralizer (d : LJ Ω K J K' z j u v)
       rw [he_def] at h1
       calc g * a = (g * a * g⁻¹ * a⁻¹) * (a * g) := by group
         _ = a * g := by rw [h1, one_mul]
-    have h2 := (TC.Thin.isPGroup_center_of_oddCore h.hO) ⟨a, hcen⟩
+    have h2 := (Generic.isPGroup_center_of_corefree h.hO) ⟨a, hcen⟩
     obtain ⟨k, hk⟩ := h2
     have hk' : a ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have h3 : orderOf a ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'

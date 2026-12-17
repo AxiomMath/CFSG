@@ -96,8 +96,8 @@ theorem natSec_of_four_le_card_centralizer_of_finite
     IsElemAbelian 2 (pCoreOf 2 P) ∧ NatSec L ⊥ (pCoreOf 2 P) := by
   classical
   have hpTop : pCoreOf 2 (⊤ : Subgroup ↥P) = (pCoreOf 2 P).subgroupOf P := by
-    have h := CFSG.Quasithin.Vol2.Ch10.SecB.C10KH.pCoreOf_subgroupOf_map'
-      (K := P) (Y := P) le_rfl
+    have h := H13.L14331.map_pCoreOf_subgroupOf'
+      (I := P) (X := P) le_rfl
     rw [Subgroup.subgroupOf_self] at h
     rw [← h]
     exact (Subgroup.comap_map_eq_self_of_injective P.subtype_injective

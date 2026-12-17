@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth21Local
 public import CFSG.LocalAnalysis.EvenSmallLie.StandardForm
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth21Aut
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -80,7 +84,7 @@ theorem iota_center_eq_gen (hZ : (center D).map D.subtype = zpowers c) (hc2 : or
   have hmem : ι z ∈ center D := (CFSG.Monster.B.GSide.mem_center_iff_of_mulEquiv ι).1 hz
   have h2 : ((ι z : D) : E) ∈ (center D).map D.subtype := ⟨_, hmem, rfl⟩
   rw [hZ] at h2
-  rcases CFSG.Monster.B.CTIB.eq_one_or_eq_of_mem_zpowers hc2 h2 with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hc2 h2 with h | h
   · exfalso
     apply hz1
     apply ι.injective
@@ -146,7 +150,7 @@ theorem false_of_large_conj_inter_gen (hcc : ∀ y : E, y * c = c * y) (hc2 : or
   have hgdo : orderOf (g * d * g⁻¹) = 2 := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hdo]
   have hug : u = g * d * g⁻¹ :=
-    CFSG.ComponentClassification.M12Cover.CyclicKernel.eq_of_orderOf_eq_two_of_isCyclic hC'cyc
+    LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hC'cyc
       (mul_mem hwC hwC) hgdC hu2 hgdo
   have huL : u ∈ L := by
     have hZeven : Even (Nat.card (center L)) := by rw [hc]; exact even_two
@@ -296,7 +300,7 @@ theorem stroth21_of_inputs
     have ha1 : a ≠ 1 := by
       rintro rfl
       exact hne (by rw [ha, pow_one])
-    rw [Sylow.card_eq_multiplicity, ha, Nat.factorization_pow, Finsupp.smul_apply,
+    rw [Sylow.card_eq_multiplicity, ha, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) (by omega)

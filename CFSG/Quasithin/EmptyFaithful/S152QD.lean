@@ -12,19 +12,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1
 open scoped commutatorElement
 
-theorem card_centralizer_swap_alt6 :
-    ∀ i j : Fin 6, i ≠ j →
-      Fintype.card {a : alternatingGroup (Fin 6) //
-        (a : Equiv.Perm (Fin 6)) * Equiv.swap i j = Equiv.swap i j * (a : Equiv.Perm (Fin 6))} = 24 :=
-  fun i j hij => S152QDPack.card_swap i j hij
-
-theorem card_centralizer_invol_alt6 :
-    ∀ g : alternatingGroup (Fin 6), g * g = 1 → g ≠ 1 →
-      Fintype.card {a : alternatingGroup (Fin 6) //
-        (a : Equiv.Perm (Fin 6)) * (g : Equiv.Perm (Fin 6)) =
-          (g : Equiv.Perm (Fin 6)) * (a : Equiv.Perm (Fin 6))} = 8 :=
-  fun g h2 h1 => S152QDPack.card_invol g h2 h1
-
 @[expose] def altCentOf (σ : Equiv.Perm (Fin 6)) : Subgroup (alternatingGroup (Fin 6)) where
   carrier := {a | (a : Equiv.Perm (Fin 6)) * σ = σ * (a : Equiv.Perm (Fin 6))}
   one_mem' := by simp
@@ -43,7 +30,7 @@ theorem card_altCentOf_swap (i j : Fin 6) (hij : i ≠ j) :
   have h : Nat.card ↥(altCentOf (Equiv.swap i j)) = Nat.card {a : alternatingGroup (Fin 6) //
       (a : Equiv.Perm (Fin 6)) * Equiv.swap i j = Equiv.swap i j * (a : Equiv.Perm (Fin 6))} := rfl
   rw [h, Nat.card_eq_fintype_card]
-  exact card_centralizer_swap_alt6 i j hij
+  exact S152QDPack.card_swap i j hij
 
 theorem card_altCentOf_invol (g : alternatingGroup (Fin 6)) (h2 : g * g = 1) (h1 : g ≠ 1) :
     Nat.card ↥(altCentOf (g : Equiv.Perm (Fin 6))) = 8 := by
@@ -51,7 +38,7 @@ theorem card_altCentOf_invol (g : alternatingGroup (Fin 6)) (h2 : g * g = 1) (h1
       (a : Equiv.Perm (Fin 6)) * (g : Equiv.Perm (Fin 6)) =
         (g : Equiv.Perm (Fin 6)) * (a : Equiv.Perm (Fin 6))} := rfl
   rw [h, Nat.card_eq_fintype_card]
-  exact card_centralizer_invol_alt6 g h2 h1
+  exact S152QDPack.card_invol g h2 h1
 
 variable {G : Type} [Group G] [Finite G]
 

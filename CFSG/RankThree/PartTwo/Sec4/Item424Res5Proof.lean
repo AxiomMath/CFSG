@@ -20,14 +20,6 @@ theorem Item424Res5.three_ne_zero_galoisField {p n : ℕ} [Fact p.Prime] (hp : 3
   have := Nat.le_of_dvd (by norm_num) h'
   omega
 
-theorem Item424Res5.three_ne_zero_galoisField_two (n : ℕ) : (3 : GaloisField 2 n) ≠ 0 := by
-  have h2 : (2 : GaloisField 2 n) = 0 := by
-    have : ((2 : ℕ) : GaloisField 2 n) = 0 := CharP.cast_eq_zero (GaloisField 2 n) 2
-    exact_mod_cast this
-  have h31 : (3 : GaloisField 2 n) = 1 := by linear_combination h2
-  rw [h31]
-  exact one_ne_zero
-
 theorem Item424Res5.no_root_galoisField {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) (h2 : p % 3 = 2) :
     ∀ c : GaloisField p 1, c ^ 2 + c + 1 ≠ 0 := by
   intro c hc
@@ -62,6 +54,6 @@ theorem k424ThreeL4_holds : K424ThreeL4 := by
 
 theorem k424SixSp4Odd_holds : K424SixSp4Odd := by
   intro X _ _ n _ ⟨eX⟩ _
-  exact Item424Res5.census424_of_projSp (Item424Res5.three_ne_zero_galoisField_two n) eX
+  exact Item424Res5.census424_of_projSp (RonanK432.three_ne_zero_galoisField_two n) eX
 
 end CFSG.RankThree.PartTwo.Sec4

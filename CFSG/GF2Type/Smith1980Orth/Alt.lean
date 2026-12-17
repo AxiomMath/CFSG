@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1980Orth.Order
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 
 public section
 
@@ -247,7 +248,7 @@ theorem altInput : AltInput := by
     calc (n)!.factorization 2 = (2 * Nat.card G).factorization 2 := by
           rw [hG, Nat.mul_div_cancel' h2]
       _ = (2 : ℕ).factorization 2 + (Nat.card G).factorization 2 := by
-          rw [Nat.factorization_mul two_ne_zero hne, Finsupp.add_apply]
+          rw [Nat.factorization_mul two_ne_zero hne, add_apply]
       _ = (S.width / 2 + 1) * (S.width / 2 + 2) + ε + 1 := by
           rw [Nat.prime_two.factorization_self, hF]; ring
   have hB : 2 ^ K * (K)! * (n - 2 * K)! ∣

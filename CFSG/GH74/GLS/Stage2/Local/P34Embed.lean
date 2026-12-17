@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage12.Interface
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.StrongEmbeddingSylow
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -62,11 +63,6 @@ theorem not_exists_stronglyEmbedded (hstd : Std G) : ¬ ∃ M : Subgroup G, Disc
     (even_card_of_pRank hQ (by omega))
 
 omit [Finite G] in
-theorem orderOf_eq_of_isConj' {a b : G} (h : IsConj a b) : orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := h
-  exact SemiconjBy.orderOf_eq _ hc
-
-omit [Finite G] in
 theorem closure_involutions_eq_top (hs : IsSimpleGroup G) {z : G} (hz : orderOf z = 2) :
     Subgroup.closure {t : G | orderOf t = 2} = ⊤ := by
   have hN : Subgroup.normalClosure {t : G | orderOf t = 2} ≠ ⊥ := by
@@ -84,7 +80,7 @@ theorem closure_involutions_eq_top (hs : IsSimpleGroup G) {z : G} (hz : orderOf 
     refine Subgroup.closure_mono ?_
     intro x hx
     obtain ⟨a, ha, hax⟩ := Group.mem_conjugatesOfSet_iff.1 hx
-    exact (orderOf_eq_of_isConj' hax).symm.trans ha
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hax).symm.trans ha
   rw [htop] at hle
   exact top_le_iff.1 hle
 

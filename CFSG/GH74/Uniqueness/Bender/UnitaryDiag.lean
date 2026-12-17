@@ -243,18 +243,6 @@ theorem diagAut_fixed_iff (f : ℕ) (hf : 2 ≤ f) (hcard : Nat.card E = (2 ^ f)
     diagAut_fixed_of_mem J hJ c⟩
 
 omit [Finite E] [CharP E 2] in
-theorem psuMk_torusHom_eq_hermitianTorusPSU (c : normOne J) :
-    psuMk J (torusHom J hJ c) = hermitianTorusPSU J hJ (c : Eˣ) := by
-  apply Subtype.ext
-  rw [coe_psuMk, hermitianTorusPSU_val]
-  congr 1
-  apply Matrix.GeneralLinearGroup.ext
-  intro i j
-  have hc : J.conj ((c : Eˣ) : E) = ((c : Eˣ) : E)⁻¹ := conj_eq_inv_of_mem_normOne J c.2
-  rw [hermitianTorusGL_val, hermitianTorusMatrix_eq, coe_torusHom, coe_diag3]
-  fin_cases i <;> fin_cases j <;> simp [hc, sq]
-
-omit [Finite E] [CharP E 2] in
 theorem torusP_le_unitaryCoverTorus : torusP J hJ ≤ unitaryCoverTorus J hJ := by
   intro y hy
   obtain ⟨c, rfl⟩ := (mem_torusP_iff J hJ).mp hy

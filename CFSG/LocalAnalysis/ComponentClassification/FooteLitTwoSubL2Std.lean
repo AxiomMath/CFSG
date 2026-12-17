@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTwoSubL2Nm
 public import CFSG.CharacterTheory.Wreathed.CentralSL2Abelianization
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Statement
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTwoSubBase
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 
 public section
 
@@ -26,7 +28,7 @@ theorem exists_twist_fu_stdGen {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : 
   have hu : (twist F ε (fu F σ (stdGen F)) * (stdGen F)⁻¹) *
       (twist F ε (fu F σ (stdGen F)) * (stdGen F)⁻¹) = 1 := by
     rw [← pow_two, mul_pow, ← twist_pow', ← map_pow, hε, inv_pow, mul_inv_cancel]
-  rcases eq_one_or_neg_one_of_mul_self hu with h | h
+  rcases GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one hu with h | h
   · exfalso
     have h1 : twist F ε (fu F σ (stdGen F)) = stdGen F := mul_inv_eq_one.mp h
     have hfix : fu F σ (stdGen F) = stdGen F ∨ fu F σ (stdGen F) = (stdGen F)⁻¹ := by
@@ -46,7 +48,7 @@ theorem isSemidihedral_of {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.c
     {Q : Subgroup (PGammaL2 F)} (hTQ : (stdT F).map (incl F) ≤ Q)
     (hQc : Nat.card Q ≤ 2 ^ (twoVal F + 1)) {σ : F ≃+* F} (hσ2 : orderOf σ = 2)
     (hx₀ : nm F (stdGen F) false σ ∈ Q) : AschbacherTheorem3.IsSemidihedralTwoGroup Q := by
-  have := finite_pGammaL2 (F := F)
+  have := GH74.Generic.BProg.B3.S3KG.finite_pGammaL2 (F := F)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ : ∃ k, twoVal F = k + 3 := ⟨twoVal F - 3, by omega⟩
   obtain ⟨ε, hε⟩ := exists_twist_fu_stdGen hp hp2 hF hodd (by omega) σ hσ2
@@ -131,7 +133,7 @@ theorem twoSub_std {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F =
   · obtain ⟨b, hb, ε, σ, hσσ, hσ1, hmem⟩ := hg
     exact Or.inr (exists_central_of_good hp hp2 hF hodd hsq hn hTQ hb hσσ hσ1 hmem)
   left
-  have := finite_pGammaL2 (F := F)
+  have := GH74.Generic.BProg.B3.S3KG.finite_pGammaL2 (F := F)
   obtain ⟨x₁, hx₁, hσ1⟩ := hnl
   obtain ⟨σ, hσ⟩ : ∃ σ, x₁.right = σ := ⟨_, rfl⟩
   rw [hσ] at hσ1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Rank2GLEigen
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Rank2GLDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -87,14 +88,6 @@ theorem abelian_cubes [Finite F] (h3 : 3 ∣ Nat.card F - 1) (A : Subgroup (GL (
   rw [coe_scal, hyscal]
   rfl
 
-theorem mul_apply_diag_of_isDiag' {A B : Matrix (Fin 3) (Fin 3) F} (hA : A.IsDiag) (i : Fin 3) :
-    (A * B) i i = A i i * B i i := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single i]
-  · intro j _ hj
-    rw [hA hj.symm, zero_mul]
-  · intro hi
-    exact absurd (Finset.mem_univ i) hi
-
 theorem mem_torusThree_of_diag_cube {h : GL (Fin 3) F}
     (hh : ∀ i j : Fin 3, i ≠ j → (h : Matrix (Fin 3) (Fin 3) F) i j = 0) {c : Fˣ}
     (h3 : h ^ 3 = scal (c ^ 3)) : h ∈ torusThree F := by
@@ -104,7 +97,7 @@ theorem mem_torusThree_of_diag_cube {h : GL (Fin 3) F}
     have h1 : (((h : Matrix (Fin 3) (Fin 3) F)) * ((h⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F))
         i i = 1 := by
       rw [← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_apply_eq]
-    rw [mul_apply_diag_of_isDiag' hdiag] at h1
+    rw [mul_diag_apply hdiag] at h1
     exact left_ne_zero_of_mul_eq_one h1
   have hmat : (h : Matrix (Fin 3) (Fin 3) F) =
       Matrix.diagonal ![(h : Matrix (Fin 3) (Fin 3) F) 0 0, (h : Matrix (Fin 3) (Fin 3) F) 1 1,

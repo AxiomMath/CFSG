@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc17Inn2
 public import CFSG.Quasithin.EmptyFaithful.SBc17Ent3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -37,10 +38,10 @@ theorem false_of_inner_cases (hC27 : ASC27Statement G) {H R M J : Subgroup G} (h
   set V := omegaOneCenterOf (pCoreOf 2 (J ⊔ R)) with hV
   have hcJ : CharTwo J := charTwo_of_mem_cComp hH hJc
   have h1 := (hC27 H R M J V hyp hJc hq hcJ hJM hR rfl).1
-  have hJV : J ≤ Subgroup.normalizer (V : Set G) := le_normalizer_V J R
+  have hJV : J ≤ Subgroup.normalizer (V : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup J R
   have hD : J ⊓ Subgroup.centralizer (V : Set G) ≤ oTwoZIn J := inf_centralizer_le_oTwoZIn h1.2.1
   have hOC : pCoreOf 2 J ≤ Subgroup.centralizer (V : Set G) := fun x hx =>
-    (h1.1 (pCoreOf_le_pCoreOf_sup hR hx)).2
+    (h1.1 (pCoreOf_le_pCoreOf_sup_of_normalizer hR hx)).2
   rcases asc27_cases hC27 hyp hJc hq hcJ hJM hR rfl with
     h | h | h | h | h | h | h | h | h | h | h
   · exact absurd (isL2BorelBlock_of_C27L2 hR hq h1.1 h1.2.1 h) hL

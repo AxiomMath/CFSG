@@ -9,6 +9,7 @@ public import CFSG.FeitThompson.Representations.DisjointConjugateFamiliesOrthogo
 import CFSG.FeitThompson.Representations.LinearIrreduciblesKillDerived
 import CFSG.FeitThompson.Representations.SolvableGroupNonprincipalLinearCharacter
 public import CFSG.FeitThompson.Definitions.KernelFilteredIrreducibleCharacters
+import CFSG.Mathlib.GroupTheory.Complement
 
 public section
 

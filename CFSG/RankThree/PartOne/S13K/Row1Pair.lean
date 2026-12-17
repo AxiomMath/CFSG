@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.S13K.Row1At
 public import CFSG.RankThree.PartOne.S13K.Comm134
 public import CFSG.RankThree.PartOne.N143.JDiag
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,7 +14,7 @@ namespace CFSG.RankThree.PartOne.S13K
 open CFSG CFSG.Assembly CFSG.RankThree.GroupTheory CFSG.RankThree.PartOne
   CFSG.Assembly.LowTwoRank CFSG.RankThree.PartOne.N143
 open CFSG.RankThree.PartOne.KFOUT3 (SL3 Tor IsZeta diagSL permSL permSL_conj_rt rt ent ent_ext tSep
-  tSep_mem cover_three)
+  tSep_mem)
 open scoped commutatorElement
 
 section Generation
@@ -61,8 +64,8 @@ theorem eq_top_of_rootsIn {H : Subgroup (SL3 K)} {u m w : Fin 3} (hum : u ≠ m)
   rw [eq_top_iff, ← CFSG.LinearGroups.special_linear_elementary_generation (n := 3) (K := K),
     Subgroup.closure_le]
   rintro _ ⟨i, j, hij, c, rfl⟩
-  rcases cover_three hum huw hmw i with rfl | rfl | rfl <;>
-    rcases cover_three hum huw hmw j with rfl | rfl | rfl <;>
+  rcases cases_three hum huw hmw i with rfl | rfl | rfl <;>
+    rcases cases_three hum huw hmw j with rfl | rfl | rfl <;>
     first
     | exact absurd rfl hij
     | exact h1 hij c
@@ -162,7 +165,7 @@ theorem centrallyLThree_of_cover (hρ : IsPSL3Cover p A J ρ) {f : ℕ} (hK : Na
     let e : ↥J ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) K :=
       (MulEquiv.subgroupCongr hρ.range_eq).symm.trans
         ((QuotientGroup.quotientKerEquivRange ρ).symm.trans (QuotientGroup.quotientMulEquivOfEq hcen))
-    exact Or.inr (statedClassicalModel_of_equiv e.symm hcl)
+    exact Or.inr (Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm hcl)
 
 end Cover
 
@@ -180,8 +183,8 @@ theorem actsBy_perm_eq_of_map_eq (hp : p.Prime) (hρ : IsPSL3Cover p A J ρ) {ζ
     (KFU.torusElt_mem (by decide : (0 : Fin 3) ≠ 1) hζ.pow :
       KFU.torusElt 0 1 ζ ∈ KFU.torusVec p 3 K).1 k
   have h1 : m * diagSL (tSep ζ 0 1) hv0 * m⁻¹ = m' * diagSL (tSep ζ 0 1) hv0 * m'⁻¹ :=
-    hρ.eq_of_map_eq hp (by rw [conj_pow, Tor_pow_eq_one hw, mul_one, mul_inv_cancel])
-      (by rw [conj_pow, Tor_pow_eq_one hw, mul_one, mul_inv_cancel]) h
+    hρ.eq_of_map_eq hp (by rw [conj_pow, KFOUT3.Tor_pow_eq_one hw, mul_one, mul_inv_cancel])
+      (by rw [conj_pow, KFOUT3.Tor_pow_eq_one hw, mul_one, mul_inv_cancel]) h
   rw [hm _ hv0 hv1, hm' _ hv0 hv1] at h1
   have h2 : ∀ a, permVec σ (tSep ζ 0 1) a = permVec σ' (tSep ζ 0 1) a := by
     intro a
@@ -239,10 +242,10 @@ theorem kfPairL_row1 [Finite G]
   subst hEA
   have hJ : JGood p E c L := jGood_of_row1 h hF rfl ⟨f, hf1, hf, hm⟩
   obtain ⟨K, hKf, hKfin, hK, ρ, hρ⟩ := exists_psl3Data hGA hJ hf hm
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hp := h.prime
   have h5 := Sec12Three.five_le h
-  have hf3 := three_le_of_dvd_pred h5 hf1 hf
+  have hf3 := three_le_of_dvd h5 hf1 hf
   obtain ⟨ζ, hζ⟩ := exists_isZeta hp h5 (by rw [hK]; exact hf)
   intro s hs hsL t ht htL hst
   obtain ⟨τ, -, hBs, hks, hse⟩ := kfAt_of_cover hJ hρ hK hf1 hf hs hsL

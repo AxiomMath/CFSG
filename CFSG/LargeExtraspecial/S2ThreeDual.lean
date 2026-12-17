@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LargeExtraspecial.S2Three
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -17,7 +24,7 @@ namespace S2
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {f : BilinForm (ZMod 2) V}
 variable [FiniteDimensional (ZMod 2) V]
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] [FiniteDimensional (ZMod 2) M]
-variable (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+variable (ρ : LinearMap.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
 
 omit [FiniteDimensional (ZMod 2) M] in
 theorem sp_commSpace_spT_le (hf : f.IsAlt) (hnd : f.Nondegenerate) (h4 : 4 ≤ finrank (ZMod 2) V)
@@ -42,10 +49,10 @@ theorem sp_commSpace_spT_le (hf : f.IsAlt) (hnd : f.Nondegenerate) (h4 : 4 ≤ f
     refine linearIndependent_pair_iff.mpr ⟨ha0,
       fun h => hx₀a (by rw [h]; exact Submodule.zero_mem _),
       fun h => hx₀a (by rw [← h]; exact Submodule.mem_span_singleton_self a)⟩
-  have hinv : ∀ g ∈ LinearMap.BilinForm.isometryGroup f, g a = a →
+  have hinv : ∀ g ∈ LinearMap.isometryGroup f, g a = a →
       ∀ x ∈ Submodule.span (ZMod 2) {a, x₀}, g x ∈ Submodule.span (ZMod 2) {a, x₀} := by
     intro g hg hga x hx
-    set g' : LinearMap.BilinForm.isometryGroup f := ⟨g, hg⟩
+    set g' : LinearMap.isometryGroup f := ⟨g, hg⟩
     have hgx₀ : g x₀ ∈ Submodule.span (ZMod 2) {a, x₀} := by
       obtain ⟨y, hy⟩ := hcomm g' v
       have h1 : ι (g x₀) = δ (ρ g' v) := by
@@ -94,8 +101,8 @@ theorem sp_timmesfeld_2_3_2 (hf : f.IsAlt) (hnd : f.Nondegenerate)
     rw [← hδv, ← hc, map_smul, hspec, smul_eq_mul, mul_one]
   have hcoef : ∀ a : V, a ≠ 0 → ∀ c d : ZMod 2, c • ι a = d • ι a → c = d := by
     intro a ha c d h
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl <;>
-      rcases zmod2_eq_zero_or_eq_one d with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl <;>
+      rcases A2Mod.zmodTwo_eq_zero_or_one d with rfl | rfl
     · rfl
     · rw [zero_smul, one_smul] at h
       exact absurd h.symm (hιa a ha)
@@ -104,7 +111,7 @@ theorem sp_timmesfeld_2_3_2 (hf : f.IsAlt) (hnd : f.Nondegenerate)
     · rfl
   have hlamι : ∀ a : V, a ≠ 0 → ∀ x, lam a (ι x) = f x a := fun a ha x =>
     (hcoef a ha _ _ (by rw [← hlam a ha, hδι])).symm
-  have hequiv : ∀ (g : LinearMap.BilinForm.isometryGroup f) (a : V), a ≠ 0 → ∀ v,
+  have hequiv : ∀ (g : LinearMap.isometryGroup f) (a : V), a ≠ 0 → ∀ v,
       lam ((g : V ≃ₗ[ZMod 2] V) a) (ρ g v) = lam a v := by
     intro g a ha v
     have hga : (g : V ≃ₗ[ZMod 2] V) a ≠ 0 := fun h => ha (g.1.map_eq_zero_iff.mp h)
@@ -124,17 +131,17 @@ theorem sp_timmesfeld_2_3_2 (hf : f.IsAlt) (hnd : f.Nondegenerate)
     rw [hTinv, spT_apply, hab, one_smul] at h1
     rw [h1, show ρ (spT hf b) v = v + lam b v • ι b by
       rw [← hlam b hb, ← hδv]; abel, map_add, map_smul, hlamι a ha, smul_eq_mul,
-      isAlt_symm hf b a, hab, mul_one]
+      alt_comm hf b a, hab, mul_one]
   have hlam0 : lam 0 = 0 := by simp [lam]
   have hdef : ∀ a b a' b' : V, a ≠ 0 → b ≠ 0 → a' ≠ 0 → b' ≠ 0 → f a b = 0 → b ≠ a →
       f a' b' = 0 → b' ≠ a' → lam (a + b) + lam a + lam b = lam (a' + b') + lam a' + lam b' := by
     intro a b a' b' ha hb ha' hb' hab hne hab' hne'
     have hab0 : a + b ≠ 0 := fun h => hne (by
-      rw [add_eq_zero_iff_eq_neg, vec_neg] at h
+      rw [add_eq_zero_iff_eq_neg, neg_eq_self'] at h
       exact h.symm)
     obtain ⟨g, hg, hga, hgb⟩ := exists_mem_spRadGen_apply_eq_orth hf hnd hF (htop a) (htop b)
       (htop a') (htop b') ha hb ha' hb' hab hne hab' hne'
-    set g' : LinearMap.BilinForm.isometryGroup f := ⟨g, (spRadGen_le_spFix ⊥ hg).1⟩
+    set g' : LinearMap.isometryGroup f := ⟨g, (spRadGen_le_spFix ⊥ hg).1⟩
     have hga' : (g' : V ≃ₗ[ZMod 2] V) a = a' := hga
     have hgb' : (g' : V ≃ₗ[ZMod 2] V) b = b' := hgb
     have hει : ∀ y, (lam (a + b) + lam a + lam b) (ι y) = 0 := by
@@ -201,19 +208,19 @@ theorem sp_timmesfeld_2_3_2 (hf : f.IsAlt) (hnd : f.Nondegenerate)
       by_cases hy : y = 0
       · rw [hy, add_zero, hlam0, LinearMap.zero_apply, add_zero]
       by_cases hxy : y = x
-      · rw [hxy, vec_add_self x, hlam0, LinearMap.zero_apply, zmod2_add_self]
-      rcases zmod2_eq_zero_or_eq_one (f x y) with h0 | h1
+      · rw [hxy, f2_add_self x, hlam0, LinearMap.zero_apply, Quasithin.G11.g12_add_self]
+      rcases A2Mod.zmodTwo_eq_zero_or_one (f x y) with h0 | h1
       · have h := congrArg (fun φ => φ v) (hdef x y a₀ b₀ hx hy ha₀ hb₀0 h0 hxy hab₀ hb₀a₀)
         rw [← hε₀, hv2] at h
         simp only [LinearMap.add_apply] at h
-        rw [add_assoc, add_eq_zero_iff_eq_neg, zmod2_neg] at h
+        rw [add_assoc, add_eq_zero_iff_eq_neg, neg_zmod2] at h
         exact h
       · exact hadd1 x y hx hy h1 v
     let H : V →ₗ[ZMod 2] ZMod 2 :=
       { toFun := fun a => lam a v
         map_add' := hadd
         map_smul' := fun c x => by
-          rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+          rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
           · rw [zero_smul, hlam0, LinearMap.zero_apply, RingHom.id_apply, zero_smul]
           · rw [one_smul, RingHom.id_apply, one_smul] }
     have hH : H = 0 := e.ext fun i => hv1 i
@@ -265,7 +272,7 @@ theorem sp_timmesfeld_2_3_2 (hf : f.IsAlt) (hnd : f.Nondegenerate)
     rcases hind _ _ hιinv hN₀inv hc with h | h
     · exact hιne h
     · exact hN₀ne h
-  · obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr htop)
+  · obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr htop)
     set M' := LinearMap.range ι ⊔ (ZMod 2) ∙ v with hM'
     have hvι : v ∉ LinearMap.range ι := fun h => hv (Submodule.mem_sup_left h)
     have hM'dim : finrank (ZMod 2) M' = n + 1 := by

@@ -213,3 +213,15 @@ structure Concl15358 (cx : Ctx15350 T Mc M V₁ V₂ t) (s : ℕ) : Prop where
 end Concl58
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S153E56p
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem comm153_symm (u v : G) : comm153 u v = comm153 v u := by
+  unfold comm153
+  rw [← commutatorElement_inv v u, inv_eq_one]
+
+end CFSG.Quasithin.S153E56p

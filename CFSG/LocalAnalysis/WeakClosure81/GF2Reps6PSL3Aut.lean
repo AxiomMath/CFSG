@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.GroupTheory.MulAutCongr
 public import CFSG.ClassicalInvolution.Models.LinearPairs.RootSL2
 public import CFSG.GH74.GLS.IVK.L2.Fixed
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,26 +26,6 @@ open CFSG.ClassicalInvolution.Models
 open scoped MatrixGroups
 
 variable {F : Type} [Field F] [Finite F]
-
-private theorem mulAut_congr_apply_apply {X P : Type*} [Group X] [Group P] (e : X ≃* P)
-    (β : MulAut X) (x : X) : (MulAut.congr e) β (e x) = e (β x) := by
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
-
-private theorem mulAut_congr_symm_conj {X P : Type*} [Group X] [Group P] (e : X ≃* P) (y : P) :
-    (MulAut.congr e).symm (MulAut.conj y) = MulAut.conj (e.symm y) := by
-  have h := mulAut_congr_conj e (e.symm y)
-  simp only [MulEquiv.apply_symm_apply] at h
-  rw [← h, MulEquiv.symm_apply_apply]
-
-private theorem map_centralizer_eq {G H : Type*} [Group G] [Group H] (e : G ≃* H) (S : Set G) :
-    (Subgroup.centralizer S).map e.toMonoidHom = Subgroup.centralizer (e '' S) := by
-  refine le_antisymm (Subgroup.map_centralizer_le_centralizer_image S e.toMonoidHom) ?_
-  intro y hy
-  refine Subgroup.mem_map.mpr ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro s hs
-  have h1 := hy (e s) (Set.mem_image_of_mem e hs)
-  simpa using congrArg e.symm h1
 
 omit [Finite F] in
 private theorem conj_proj (s g : Matrix.SpecialLinearGroup (Fin 3) F) :
@@ -290,7 +273,7 @@ theorem psl3_inner {p e : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) (he : Odd e) (hF 
       calc b = Φ.symm (Φ b) := (MulEquiv.symm_apply_apply Φ b).symm
         _ = Φ.symm β := by rw [show Φ b = β from hfb]
         _ = Φ.symm (MulAut.conj y) := by rw [hy]
-        _ = MulAut.conj ((pslEquiv F).symm y) := mulAut_congr_symm_conj (pslEquiv F) y
+        _ = MulAut.conj ((pslEquiv F).symm y) := HardMathSupport.Timmesfeld.ComponentBalance.congr_symm_conj (pslEquiv F) y
     exact hbconj.symm
 
 theorem psl3_cent (hF : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
@@ -305,7 +288,7 @@ theorem psl3_cent (hF : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     rw [← map_mul, h2, map_one]
   have hmapC : (Subgroup.centralizer ({linU₀ F} : Set (StatedProj (StatedSL 3 F)))).map
       e.toMonoidHom = Subgroup.centralizer ({psl3xN F} : Set (projectiveSL 3 F)) := by
-    rw [map_centralizer_eq e ({linU₀ F} : Set (StatedProj (StatedSL 3 F))),
+    rw [map_centralizer_set e ({linU₀ F} : Set (StatedProj (StatedSL 3 F))),
       Set.image_singleton, hpe]
   have hmapK : (derivedCent (linU₀ F)).map e.toMonoidHom =
       ⁅Subgroup.centralizer ({psl3xN F} : Set (projectiveSL 3 F)),
@@ -340,7 +323,7 @@ theorem psl3_cent (hF : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       exact (conj_proj _ g).symm
     show β = MulAut.conj (linU₀ F)
     apply (MulAut.congr e).injective
-    rw [show (MulAut.congr e) β = α from rfl, hαconj, mulAut_congr_conj, hpe]
+    rw [show (MulAut.congr e) β = α from rfl, hαconj, congr_conj_eq, hpe]
 
 end CFSG.LocalAnalysis.WeakClosure81.Asch6
 

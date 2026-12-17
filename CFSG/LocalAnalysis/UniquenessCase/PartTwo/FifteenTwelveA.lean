@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenGlue
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -52,18 +53,6 @@ theorem cond1512_inv {n : ℕ} {M V : Subgroup G} {k : G} (h : Cond1512 n M V k)
     exact h3
 
 omit [Finite G] in
-private lemma s15_TwelveA_imgTil_mono {V₀ V A B : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hAB : A ≤ B) : imgTil V₀ V hV A ≤ imgTil V₀ V hV B := by
-  unfold imgTil intSub
-  exact Subgroup.map_mono fun x hx => hAB hx
-
-omit [Finite G] in
-private lemma s15_TwelveA_conjSubgroup_sup (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊔ B) g = conjSubgroup A g ⊔ conjSubgroup B g := by
-  unfold conjSubgroup
-  exact Subgroup.map_sup _ _ _
-
-omit [Finite G] in
 private lemma s15_TwelveA_conjSubgroup_conjSubgroup_of_mem_normalizer {F : Subgroup G}
     {g c : G} (hc : g * c * g⁻¹ ∈ normalizer (F : Set G)) :
     conjSubgroup (conjSubgroup F g) c = conjSubgroup F g := by
@@ -92,7 +81,7 @@ private lemma s15_TwelveA_fSub_conj_inf_V_eq_bot (D : Data G) {V₀ V L : Subgro
   have heq : conjSubgroup (fSub15 D.M V₀ V hV L (conjSubgroup (wSub V₀ V hV L) m)) k =
       conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) (m * k) := by
     unfold fSub15
-    rw [s15_TwelveA_conjSubgroup_sup, s15_TwelveA_conjSubgroup_sup, conjSubgroup_conjSubgroup,
+    rw [WeakClosure81.nineThree_conj_sup, WeakClosure81.nineThree_conj_sup, conjSubgroup_conjSubgroup,
       ← conjSubgroup_conjSubgroup (v1Sub D.M V₀ V hV L) m k, hV1m]
   rw [heq]
   exact h1
@@ -171,7 +160,7 @@ private lemma s15_TwelveA_commute_of_four_le_s (D : Data G) {V₀ V L : Subgroup
   set w : G := ⁅y, a⁆ with hwdef
   set a' : G := k * a * k⁻¹ with ha'def
   have ha'M : a' ∈ D.M := mem_conjSubgroup_iff.1 haM
-  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp151.hyp125 hV
+  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp151.hyp125 hV
   have hXleV : X ≤ V := by
     obtain ⟨m, hm, rfl⟩ := hX
     exact s15_Tools_conj_wSub_le D h.hyp151.hyp125 hV hm
@@ -193,7 +182,7 @@ private lemma s15_TwelveA_commute_of_four_le_s (D : Data G) {V₀ V L : Subgroup
   have hF' : fSub15 D.M V₀ V hV L X' = conjSubgroup (fSub15 D.M V₀ V hV L X) a'⁻¹ := by
     rw [hX'def]
     unfold fSub15
-    rw [s15_TwelveA_conjSubgroup_sup,
+    rw [WeakClosure81.nineThree_conj_sup,
       s15_Infra_conjSubgroup_v1Sub h.hyp151.hyp125 hV (D.M.inv_mem ha'M)]
   have hFk' : conjSubgroup (conjSubgroup (fSub15 D.M V₀ V hV L X) k) a⁻¹ =
       conjSubgroup (fSub15 D.M V₀ V hV L X') k := by
@@ -218,7 +207,7 @@ private lemma s15_TwelveA_commute_of_four_le_s (D : Data G) {V₀ V L : Subgroup
         conjSubgroup (fSub15 D.M V₀ V hV L X') k) (g := k⁻¹) (x := k * w * k⁻¹)).2 (by
           rw [show k⁻¹ * (k * w * k⁻¹) * (k⁻¹)⁻¹ = w by group]
           exact hwmem)
-    rwa [s15_TwelveA_conjSubgroup_sup, E3.conjSubgroup_conj_inv,
+    rwa [WeakClosure81.nineThree_conj_sup, E3.conjSubgroup_conj_inv,
       E3.conjSubgroup_conj_inv] at hmem
   have hw'1 : k * w * k⁻¹ ≠ 1 := by
     intro h1
@@ -289,7 +278,7 @@ private lemma s15_TwelveA_commute_of_four_le_s (D : Data G) {V₀ V L : Subgroup
     intro t ht
     rw [Set.mem_singleton_iff] at ht
     subst ht
-    exact (B2F.isElemAbelian_comm hV hv hwV).symm
+    exact (RankThreeTheoremC.parity_comm hV hv hwV).symm
   have hcent_le : centralizer ({w} : Set G) ≤ conjSubgroup D.M k := by
     intro x hx
     rw [mem_conjSubgroup_iff]
@@ -343,7 +332,7 @@ theorem s15_Twelve_rank_bound (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D
   set Y : Subgroup G := ySub15 D.M V₀ V hV L X k with hYdef
   set P : Subgroup G := V ⊓ conjSubgroup D.M k with hPdef
   have hPleV : P ≤ V := by rw [hPdef]; exact inf_le_left
-  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp151.hyp125 hV
+  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp151.hyp125 hV
   have hP : E3.mQuot V P ≤ n := by
     have h3 := hk.2.2.1
     rw [hPdef]
@@ -421,7 +410,7 @@ theorem s15_Twelve_rank_bound (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D
             s15_Infra_conjSubgroup_v1Sub h.hyp151.hyp125 hV hrM
           refine conjSubgroup_eq_iff_mem_normalizer.1 ?_
           unfold fSub15
-          rw [s15_TwelveA_conjSubgroup_sup, hXr, hV1r]
+          rw [WeakClosure81.nineThree_conj_sup, hXr, hV1r]
         have hN : k * (MulEquiv.toMonoidHom (MulAut.conj k⁻¹)) r * k⁻¹ ∈
             normalizer (fSub15 D.M V₀ V hV L X : Set G) := by
           change k * (MulAut.conj k⁻¹) r * k⁻¹ ∈
@@ -461,7 +450,7 @@ theorem s15_Twelve_moved_rank (D : Data G) (_h1217 : R1217 D) {V₀ V L : Subgro
   have hZV : Z ≤ V := by
     obtain ⟨m, hm, rfl⟩ := hZ
     exact s15_Tools_conj_wSub_le D h.hyp125 hV hm
-  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   have hyN : y ∈ normalizer (V : Set G) := h.hyp125.pairFacts.le_normalizer hy
   have hV1y : conjSubgroup (v1Sub D.M V₀ V hV L) y = v1Sub D.M V₀ V hV L :=
     s15_Infra_conjSubgroup_v1Sub h.hyp125 hV hy
@@ -470,7 +459,7 @@ theorem s15_Twelve_moved_rank (D : Data G) (_h1217 : R1217 D) {V₀ V L : Subgro
       conjSubgroup (fSub15 D.M V₀ V hV L (wSub V₀ V hV L)) m := by
     rw [hZeq]
     unfold fSub15
-    rw [s15_TwelveA_conjSubgroup_sup, s15_Infra_conjSubgroup_v1Sub h.hyp125 hV hm]
+    rw [WeakClosure81.nineThree_conj_sup, s15_Infra_conjSubgroup_v1Sub h.hyp125 hV hm]
   have hxn : m * y * m⁻¹ ∉ nBar D.M V₀ V hV L := by
     intro hmem
     have hnormW : m * y * m⁻¹ ∈
@@ -577,7 +566,7 @@ theorem s15_Twelve_moved_rank (D : Data G) (_h1217 : R1217 D) {V₀ V L : Subgro
         have hyaV : y * z.val * y⁻¹ ∈ V :=
           (Subgroup.mem_normalizer_iff.1 (h.hyp125.pairFacts.le_normalizer hy) z.val).1 (hZV z.2)
         have hcommab : z.val * (y * z.val * y⁻¹) = (y * z.val * y⁻¹) * z.val :=
-          B2F.isElemAbelian_comm hV (hZV z.2) hyaV
+          RankThreeTheoremC.parity_comm hV (hZV z.2) hyaV
         have hinv : z.val⁻¹ = z.val := inv_eq_of_mul_eq_one_left ha2
         rw [hinv, hcommab]
       have hcommV1 : (m * y * m⁻¹) * (m * z.val * m⁻¹) * (m * y * m⁻¹)⁻¹ *
@@ -590,7 +579,7 @@ theorem s15_Twelve_moved_rank (D : Data G) (_h1217 : R1217 D) {V₀ V L : Subgro
           rw [← hcomm_eq]
           group
         rw [hconj]
-        exact (Subgroup.mem_normalizer_iff.1 (s15_Infra_le_normalizer_v1Sub h.hyp125 hV hm)
+        exact (Subgroup.mem_normalizer_iff.1 (s15_LP_le_normalizer_v1Sub h.hyp125 hV hm)
           (φ (incl z)).val).1 hφzV1
       have hwV1 : m * z.val * m⁻¹ ∈ v1Sub D.M V₀ V hV L :=
         mem_v1Sub_of_commutator_mem D h hV hxM hxn hwWV hcommV1
@@ -602,7 +591,7 @@ theorem s15_Twelve_moved_rank (D : Data G) (_h1217 : R1217 D) {V₀ V L : Subgro
       change mkTil (v1Sub D.M V₀ V hV L) V hV (φ (incl z)) = 1
       rw [← map_one (mkTil (v1Sub D.M V₀ V hV L) V hV), mkTil_eq_iff]
       have hyaV1 : y * z.val * y⁻¹ ∈ v1Sub D.M V₀ V hV L :=
-        (Subgroup.mem_normalizer_iff.1 (s15_Infra_le_normalizer_v1Sub h.hyp125 hV hy) z.val).1
+        (Subgroup.mem_normalizer_iff.1 (s15_LP_le_normalizer_v1Sub h.hyp125 hV hy) z.val).1
           hzV1
       have hprod : (φ (incl z)).val ∈ v1Sub D.M V₀ V hV L := by
         rw [hφ_val]
@@ -620,8 +609,8 @@ theorem s15_Twelve_moved_rank (D : Data G) (_h1217 : R1217 D) {V₀ V L : Subgro
     have hInf : Z ⊓ v1Sub D.M V₀ V hV L ≤ Z := inf_le_left
     have h1 := E3.mQuot_add (V := Z) (U := ⊥) (U' := Z ⊓ v1Sub D.M V₀ V hV L) bot_le hInf
     have h2 := s15_Infra_mSub_eq_rk_imgTil_add (v1Sub D.M V₀ V hV L) V Z hV hZV
-    have h3 := s15_FiveTen_mQuot_bot_eq_rk Z
-    have h4 := s15_FiveTen_mQuot_bot_eq_rk (Z ⊓ v1Sub D.M V₀ V hV L)
+    have h3 := WeakClosure81.nineStep6b_mQuot_bot Z
+    have h4 := WeakClosure81.nineStep6b_mQuot_bot (Z ⊓ v1Sub D.M V₀ V hV L)
     have h5 := s15_Two_rk_wStarConj h hV hZstar
     rw [h3, h4] at h1
     rw [h5] at h2
@@ -653,7 +642,7 @@ theorem s15_Twelve_fSub_inj (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup 
   have hX'V : X' ≤ V := by
     obtain ⟨m, hm, rfl⟩ := hX'
     exact s15_Tools_conj_wSub_le D h.hyp125 hV hm
-  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   have hle : X ≤ fSub15 D.M V₀ V hV L X' := by
     rw [← heq]
     exact le_sup_left
@@ -661,9 +650,9 @@ theorem s15_Twelve_fSub_inj (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup 
       imgTil (v1Sub D.M V₀ V hV L) V hV X' := by
     calc imgTil (v1Sub D.M V₀ V hV L) V hV X
         ≤ imgTil (v1Sub D.M V₀ V hV L) V hV (X' ⊔ v1Sub D.M V₀ V hV L) :=
-          s15_TwelveA_imgTil_mono hV hle
+          c8_imgTil_mono hV hle
       _ = imgTil (v1Sub D.M V₀ V hV L) V hV X' :=
-          s15_Infra_imgTil_sup_left hV hX'V hV1V
+          WeakClosure81.imgTil_sup_V₀ hV hX'V hV1V
   have hinj := s15_TwelveA_imgTil_wConj_injOn D h1217 h hV hL
   have hne_img : imgTil (v1Sub D.M V₀ V hV L) V hV X ≠
       imgTil (v1Sub D.M V₀ V hV L) V hV X' :=
@@ -709,7 +698,7 @@ theorem s15_Twelve_fixes (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     have heq : fSub15 D.M V₀ V hV L (conjSubgroup Z y) = fSub15 D.M V₀ V hV L Z := by
       rw [← hFy]
       unfold fSub15
-      rw [s15_TwelveA_conjSubgroup_sup, s15_Infra_conjSubgroup_v1Sub h.hyp125 hV (hY hy)]
+      rw [WeakClosure81.nineThree_conj_sup, s15_Infra_conjSubgroup_v1Sub h.hyp125 hV (hY hy)]
     exact ⟨hFy, s15_Twelve_fSub_inj D h1217 h hV hL hγ hZy hZ heq⟩
   refine ⟨fun y hy => conjSubgroup_eq_iff_mem_normalizer.1 (hstep y hy).1, ?_⟩
   exact fun y hy => conjSubgroup_eq_iff_mem_normalizer.1 (hstep y hy).2

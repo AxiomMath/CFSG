@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.CharacterTheory.Burnside
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGenArith
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -37,10 +38,6 @@ theorem not_isQuasisimple_of_isSolvable {G : Type*} [Group G] (hG : Group.IsSolv
   obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
   exact hxy (by rw [Subsingleton.elim a b])
 
-theorem card_centerQuotient_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ Subgroup.center A) = Nat.card (B ⧸ Subgroup.center B) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (map_center_mulEquiv e)).toEquiv
-
 theorem card_centerQuotient_SL [Finite K] {m : ℕ} (hm : 1 ≤ m) :
     Nat.card (SpecialLinearGroup (Fin m) K ⧸ Subgroup.center (SpecialLinearGroup (Fin m) K)) =
       ordA (m - 1) (Nat.card K) := by
@@ -66,7 +63,7 @@ theorem blockSL_facts [Finite K] (hK : 4 ≤ Nat.card K) {m : ℕ} (hm : 1 ≤ m
   intro S
   let e : SpecialLinearGroup (Fin m) K ≃* S :=
     MonoidHom.ofInjective (SpecialLinearGroup.toGL_injective)
-  refine ⟨?_, fun _ => (card_centerQuotient_congr e).symm.trans (card_centerQuotient_SL hm)⟩
+  refine ⟨?_, fun _ => (card_quotient_center_congr e).symm.trans (card_centerQuotient_SL hm)⟩
   rcases Nat.lt_or_ge m 2 with hm2 | hm2
   · right
     obtain rfl : m = 1 := by omega
@@ -79,7 +76,7 @@ theorem blockSL_facts [Finite K] (hK : 4 ≤ Nat.card K) {m : ℕ} (hm : 1 ≤ m
       exact hA.trans hB.symm
     have : Subsingleton S := e.symm.injective.subsingleton
     infer_instance
-  · exact Or.inl (isQuasisimple_of_mulEquiv e (isQuasisimple_SL_of_four_le hK hm2))
+  · exact Or.inl (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e (isQuasisimple_SL_of_four_le hK hm2))
 
 variable {p f s ε : ℕ}
 
@@ -108,8 +105,8 @@ theorem hypSU_facts_of_three_le (h : UnitaryFieldData p f K) (hm : 3 ≤ 2 * s +
   obtain ⟨R, hR⟩ := exists_isHypTransport h (r := s) (ε := ε)
   set e := hypTransport h hR
   have hq := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hF hm hmq
-  refine ⟨isQuasisimple_of_mulEquiv e.symm ⟨Group.isPerfect_def.mp hq.1.1, hq.1.2.1⟩, ?_⟩
-  rw [card_centerQuotient_congr e]
+  refine ⟨LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e.symm ⟨Group.isPerfect_def.mp hq.1.1, hq.1.2.1⟩, ?_⟩
+  rw [card_quotient_center_congr e]
   change Nat.card (StatedSU (2 * s + ε) (p ^ f) K ⧸
     Subgroup.center (StatedSU (2 * s + ε) (p ^ f) K)) = _
   rw [hq.2]
@@ -155,8 +152,8 @@ theorem hypSU_facts_two (h : UnitaryFieldData 2 f K) (hf : 2 ≤ f) :
   have h4 : 4 ≤ 2 ^ f := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  refine ⟨isQuasisimple_of_mulEquiv e.symm (isQuasisimple_SL_of_four_le (hq ▸ h4) le_rfl), ?_⟩
-  rw [card_centerQuotient_congr e, card_centerQuotient_SL (by norm_num), hq]
+  refine ⟨LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e.symm (isQuasisimple_SL_of_four_le (hq ▸ h4) le_rfl), ?_⟩
+  rw [card_quotient_center_congr e, card_centerQuotient_SL (by norm_num), hq]
   exact ordA_one_eq_ordTwistedA_one (Nat.even_pow.mpr ⟨even_two, by omega⟩)
     (Nat.one_le_two_pow)
 

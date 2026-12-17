@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -33,8 +34,6 @@ abbrev P3 : Type := Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)
 
 theorem sign_of_invol : ∀ p : Perm (Fin 3), p ≠ 1 → p * p = 1 → Perm.sign p = -1 := by decide
 
-theorem cube_of_sign : ∀ p : Perm (Fin 3), Perm.sign p = 1 → p ^ 3 = 1 := by decide
-
 @[expose] def evenPart : Subgroup P3 :=
   (alternatingGroup (Fin 3)).prod (alternatingGroup (Fin 3))
 
@@ -43,13 +42,6 @@ theorem card_evenPart : Nat.card evenPart = 9 := by
     rw [Nat.card_eq_fintype_card]; decide
   unfold evenPart
   rw [Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv, Nat.card_prod, h3]
-
-theorem card_units_int : Nat.card ℤˣ = 2 := by
-  rw [Nat.card_eq_two_iff]
-  exact ⟨1, -1, by decide, by
-    ext u
-    simp only [Set.mem_univ, Set.mem_insert_iff, Set.mem_singleton_iff]
-    rcases Int.units_eq_one_or u with h | h <;> simp [h]⟩
 
 theorem card_of_signEq {H : Subgroup P3} (hH : H ≤ signEq) (hodd : ∃ x ∈ H, Perm.sign x.1 = -1) :
     Nat.card H = 2 ∨ Nat.card H = 6 ∨ Nat.card H = 18 := by
@@ -62,7 +54,7 @@ theorem card_of_signEq {H : Subgroup P3} (hH : H ≤ signEq) (hodd : ∃ x ∈ H
     · exact one_mem _
     · exact ⟨⟨x, hx⟩, hxs⟩
   have hcardr : Nat.card φ.range = 2 := by
-    rw [hrange, Subgroup.card_top, card_units_int]
+    rw [hrange, Subgroup.card_top, lyCardUnitsInt]
   have hmul : Nat.card H = Nat.card φ.range * Nat.card φ.ker := by
     rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
     exact (Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker)
@@ -94,9 +86,6 @@ theorem eq_of_card_two {H : Subgroup P3} (h2 : Nat.card H = 2) {a b : P3} (ha : 
   have h1 : (⟨a, ha⟩ : H) = y := hy _ (fun h => ha1 (congrArg Subtype.val h))
   have h2' : (⟨b, hb⟩ : H) = y := hy _ (fun h => hb1 (congrArg Subtype.val h))
   exact congrArg Subtype.val (h1.trans h2'.symm)
-
-theorem perm3_eq_one_of_even_invol : ∀ p : Perm (Fin 3), p * p = 1 → Perm.sign p = 1 → p = 1 := by
-  decide
 
 @[expose] def Frame203Psi : Prop :=
   ∀ (G : Type) [Group G] [Finite G] [FrameCore G] (K K' J : Subgroup G) (S : Sylow 2 G)

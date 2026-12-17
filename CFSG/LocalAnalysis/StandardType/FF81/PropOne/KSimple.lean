@@ -34,8 +34,8 @@ theorem isSimpleGroup_ksec {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L 
   obtain ⟨β, hβ, -, O, J', hfix, hOJ, hcom, hcop, hJ'model⟩ := exists_fixed_ksec h hJ hR
   have hJ'simple : IsSimpleGroup ↥J' := by
     rcases hJ'model with h4 | h5
-    · exact CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel h4
-    · exact CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel h5
+    · exact OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h4
+    · exact OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h5
   have hJ'nonab : ∃ x ∈ J', ∃ y ∈ J', x * y ≠ y * x := by
     by_contra hc
     have hcomm : IsMulCommutative ↥J' := IsMulCommutative.of_comm fun (x y : ↥J') => by

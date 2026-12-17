@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.StandardType.GGL45NtExcFrame
 import CFSG.LocalAnalysis.StandardType.GGLieCoreRatFinite
 import CFSG.LieType.Chevalley.WeylNormalizerQuotient
 import CFSG.RankThree.PartOne.KE.A1Weyl
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Shared.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -16,50 +18,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.StandardType CFSG.RankThree.PerfectCover CFSG.HardMathSupport.C14Exc
   CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.RankThree.PartOne.TCX.Ree
   CFSG.StandardType.LieCore
-
-private lemma kgLangReeInputAux_pow_apply {G : Type*} [Group G] (e : MulAut G) (n : ℕ) :
-    ∀ x : G, (e ^ n) x = e^[n] x := by
-  induction n with
-  | zero => intro x; rfl
-  | succ n ih =>
-    intro x
-    rw [pow_succ, MulAut.mul_apply, ih, Function.iterate_succ_apply]
-
-private theorem kgLangReeInputAux_prod_range_mul_succ {M : Type*} [Monoid M] (k : ℕ)
-    (f : ℕ → M) :
-    ((List.range k).map f).prod * f k = f 0 * ((List.range k).map (fun i => f (i + 1))).prod := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    simp only [List.range_succ, List.map_append, List.map_singleton, List.prod_append,
-      List.prod_singleton]
-    rw [ih, mul_assoc]
-
-private theorem kgLangReeInputAux_endPow_mul_prod {Γ : Type*} [Group Γ] (F : Γ →* Γ)
-    (x z : Γ) (hFz : F z = z * x) (k : ℕ) :
-    endPow F k z = z * ((List.range k).map fun i => endPow F i x).prod := by
-  have hFstep : ∀ i, F (endPow F i x) = endPow F (i + 1) x := by
-    intro i
-    rw [endPow_apply, endPow_apply, Function.iterate_succ_apply', ← endPow_apply]
-  induction k with
-  | zero => simp [endPow_apply]
-  | succ k ih =>
-    have hstep : endPow F (k + 1) z = F (endPow F k z) := by
-      rw [endPow_apply, Function.iterate_succ_apply', ← endPow_apply]
-    rw [hstep, ih, map_mul, hFz]
-    have hFP : F (((List.range k).map (fun i => endPow F i x)).prod) =
-        ((List.range k).map (fun i => endPow F (i + 1) x)).prod := by
-      rw [map_list_prod, List.map_map]
-      congr 1
-      apply List.map_congr_left
-      intro i _
-      exact hFstep i
-    rw [hFP]
-    simp only [List.range_succ, List.map_append, List.prod_append, List.map_singleton,
-      List.prod_singleton]
-    rw [kgLangReeInputAux_prod_range_mul_succ k (fun i => endPow F i x)]
-    simp only [endPow_apply, Function.iterate_zero, id_eq]
-    rw [mul_assoc]
 
 theorem kgLangReeTorusInput (hRLP : GGReeLangPositionF4)
     (hM1 : GGLieToralPosition) {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
@@ -180,7 +138,7 @@ theorem kgLangReeTorusInput (hRLP : GGReeLangPositionF4)
     obtain ⟨hyH, hyfix⟩ := (mem_Hp y).mp hyHp
     have hyfix' : Fw^[p] y = y := hyfix
     show (S ^ p) (g * y * g⁻¹) = g * y * g⁻¹
-    rw [kgLangReeInputAux_pow_apply S p, hconj_iter p y, hyfix']
+    rw [om_mulAut_pow_apply S p, hconj_iter p y, hyfix']
   ·
     intro a ha b hb
     obtain ⟨y, hyHp, rfl⟩ := Subgroup.mem_map.mp ha
@@ -244,7 +202,7 @@ theorem kgLangReeTorusInput (hRLP : GGReeLangPositionF4)
       rfl
     have hzfix : endPow Fw p z = z := by
       change endPow Fw.toMonoidHom p z = z
-      rw [kgLangReeInputAux_endPow_mul_prod Fw.toMonoidHom y z hFwz p]
+      rw [kgLangExcTorusAux_endPow_mul_prod Fw.toMonoidHom y z hFwz p]
       have : ((List.range p).map fun i => endPow Fw.toMonoidHom i y).prod = 1 := by
         have hp' : ((List.range p).map fun i => endPow Fw.toMonoidHom i y).prod =
             ((List.range p).map fun i => Fw^[i] y).prod := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiOppositeRootCenter
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -12,14 +15,6 @@ open CFSG.ShultStronglyClosedTI CFSG.ShultStronglyClosedTI.SuzukiModel
 open CFSG.ShultStronglyClosedTI.SuzukiLayerKernel CFSG.ShultStronglyClosedTI.SuzukiRootAutomorphism
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K]
-
-theorem eq_zero_or_eq_one_of_pow_eq_self (hK : Nat.card K = 2 ^ (2 * a + 1)) {x : K}
-    (hx : x ^ 2 ^ (a + 1) = x) : x = 0 ∨ x = 1 := by
-  obtain ⟨-, -, hθ, -⟩ := suzuki_frobenius_exponents a K hK
-  have h := hθ x
-  rw [hx, hx] at h
-  have h' : x * (x - 1) = 0 := by linear_combination -h
-  exact (mul_eq_zero.1 h').imp id sub_eq_zero.1
 
 theorem suzukiSElt_commute_iff
     (hK : Nat.card K = 2 ^ (2 * a + 1)) (u v c d : K) :
@@ -36,7 +31,7 @@ theorem eq_zero_or_eq_of_commute
   have hx : (c / u) ^ 2 ^ (a + 1) = c / u := by
     rw [div_pow, div_eq_div_iff (pow_ne_zero _ hu) hu]
     linear_combination -h
-  rcases eq_zero_or_eq_one_of_pow_eq_self hK hx with h0 | h1
+  rcases RankThree.S4Free.Suzuki.eq_zero_or_eq_one_of_pow_theta hK hx with h0 | h1
   · exact Or.inl ((div_eq_zero_iff.1 h0).resolve_right hu)
   · exact Or.inr ((div_eq_one_iff_eq hu).1 h1)
 
@@ -71,14 +66,14 @@ theorem suzukiU_rootCenterAutomorphisms
   have hcent := (suzuki_unipotent_structure hK).2.2.2.2.2.1
   have hinner : ∀ r ∈ suzukiU a K, (suzukiU a K).map (MulAut.conj r).toMonoidHom =
       suzukiU a K ∧ ∀ z ∈ suzukiZ0 a K, MulAut.conj r z = z := fun r hr =>
-    ⟨map_conj_of_mem hr, fun z hz => by
+    ⟨map_conj_self_of_mem hr, fun z hz => by
       rw [MulAut.conj_apply, ← hcent z hz r hr, mul_inv_cancel_right]⟩
   have hA : ∀ γ : MulAut (suzukiGroup a K), (suzukiU a K).map γ.toMonoidHom = suzukiU a K →
       (∀ z ∈ suzukiZ0 a K, γ z = z) → ∃ r ∈ suzukiU a K, MulAut.conj r = γ := by
     intro γ hγU hγZ
     obtain ⟨P, hPU, -, -, ⟨φ, hφ, hφξ, hφ0, -, -⟩, -, -⟩ :=
       Suzuki_model_opposite_root_interface ha hK
-    have hγP : γ • P = P := Sylow.ext (by rw [coe_mulAut_smul_sylow', hPU, hγU])
+    have hγP : γ • P = P := Sylow.ext (by rw [coe_mulAut_smul_sylow, hPU, hγU])
     have hWP : suzukiWElt a K • P ≠ P := by
       intro h
       apply hpt.ne
@@ -99,13 +94,13 @@ theorem suzukiU_rootCenterAutomorphisms
     have hγ'S : γ' • (suzukiWElt a K • P) = suzukiWElt a K • P := by
       rw [hγ', mul_smul, ← hS, ← hrS, Sylow.smul_def, inv_smul_smul]
     have hγ'U : (suzukiU a K).map γ'.toMonoidHom = suzukiU a K := by
-      rw [hγ', map_mul_mulAut, hγU, ← map_inv]
-      exact map_conj_of_mem (inv_mem r.2)
+      rw [hγ', map_mulAut_mul, hγU, ← map_inv]
+      exact map_conj_self_of_mem (inv_mem r.2)
     have hγ'W : ((suzukiU a K).map (MulAut.conj (suzukiWElt a K)).toMonoidHom).map
         γ'.toMonoidHom = (suzukiU a K).map (MulAut.conj (suzukiWElt a K)).toMonoidHom := by
       have h := congrArg (fun S : Sylow 2 (suzukiGroup a K) => (S : Subgroup (suzukiGroup a K)))
         hγ'S
-      simp only [coe_mulAut_smul_sylow', coe_smul_sylow', hPU] at h
+      simp only [coe_mulAut_smul_sylow, Glauberman.sylow_smul_subgroup_eq_map_conj, hPU] at h
       exact h
     have hγ'Q : ∀ b : K, γ' (suzukiSElt a K 0 b) = suzukiSElt a K 0 b := fun b => by
       have hz : suzukiSElt a K 0 b ∈ suzukiZ0 a K := (mem_suzukiZ0_iff hK).2 ⟨b, rfl⟩
@@ -116,7 +111,7 @@ theorem suzukiU_rootCenterAutomorphisms
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   apply RootCenterAutomorphisms.of_core (fun x => mem_suzukiZ0_iff_commute ha hK)
-    (isElementaryAbelian_of_isElemAbelian (isElemAbelian_suzukiZ0 hK)) (card_suzukiZ0 hK)
+    (LieType.SeitzGeneration.QuasiHigh.isElementaryAbelian_of_isElemAbelian (isElemAbelian_suzukiZ0 hK)) (card_suzukiZ0 hK)
   · intro x hx
     obtain ⟨u, v, rfl⟩ := (mem_suzukiU_iff hK).1 hx
     rw [suzukiSElt_sq hK]

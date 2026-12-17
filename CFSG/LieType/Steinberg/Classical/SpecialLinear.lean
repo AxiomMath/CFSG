@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Universal.SpecialLinearExtras
 public import CFSG.LieType.Steinberg.PartBAssembly
 public import CFSG.LieType.Steinberg.Presentation
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -95,9 +97,6 @@ end Single
 
 variable (m : ℕ) (F : Type) [Field F]
 
-theorem toStd_add (v w : Fin m → ℤ) : toStd m (v + w) = toStd m v + toStd m w := by
-  rw [← sub_neg_eq_add, toStd_sub, toStd_neg, sub_neg_eq_add]
-
 open _root_.Classical in
 @[expose] def pairOf (γ : Fin m → ℤ) : Fin (m + 1) × Fin (m + 1) :=
   if h : ∃ p : Fin (m + 1) × Fin (m + 1), p.1 ≠ p.2 ∧
@@ -171,7 +170,7 @@ private theorem not_opp {α β : Fin m → ℤ} (hα : α ∈ roots (isFiniteTyp
   rintro ⟨e1, e2⟩
   apply hαβ
   apply toStd_injective m
-  rw [toStd_add, (pairOf_spec hα).2, (pairOf_spec hβ).2, e1, e2, toStd_zero]
+  rw [SpecialLinear.toStd_add, (pairOf_spec hα).2, (pairOf_spec hβ).2, e1, e2, toStd_zero]
   abel
 
 theorem mem_expPairs_iff {α β : Fin m → ℤ} (hα : α ∈ roots (isFiniteType_A m) ∅)
@@ -183,7 +182,7 @@ theorem mem_expPairs_iff {α β : Fin m → ℤ} (hα : α ∈ roots (isFiniteTy
   · rintro ⟨hp1, hp2, hr⟩
     rw [Φ_roots, roots_eq] at hr
     obtain ⟨r, s, -, hrs⟩ := hr
-    rw [toStd_add, ← natCast_zsmul, ← natCast_zsmul, toStd_smul, toStd_smul, hα', hβ'] at hrs
+    rw [SpecialLinear.toStd_add, ← natCast_zsmul, ← natCast_zsmul, toStd_smul, toStd_smul, hα', hβ'] at hrs
     obtain ⟨ha, hb, hc⟩ := coeff_eq_one hij hkl (not_opp hα hβ hαβ) (by omega) (by omega) hrs
     exact ⟨Prod.ext (by omega) (by omega), hc⟩
   · rintro ⟨rfl, hc⟩
@@ -191,10 +190,10 @@ theorem mem_expPairs_iff {α β : Fin m → ℤ} (hα : α ∈ roots (isFiniteTy
     rw [one_smul, one_smul, Φ_roots, roots_eq]
     rcases hc with hc | hc
     · refine ⟨(pairOf m α).1, (pairOf m β).2, fun e => not_opp hα hβ hαβ ⟨e, hc⟩, ?_⟩
-      rw [toStd_add, hα', hβ', hc]
+      rw [SpecialLinear.toStd_add, hα', hβ', hc]
       abel
     · refine ⟨(pairOf m β).1, (pairOf m α).2, fun e => not_opp hα hβ hαβ ⟨hc.symm, e.symm⟩, ?_⟩
-      rw [toStd_add, hα', hβ', hc]
+      rw [SpecialLinear.toStd_add, hα', hβ', hc]
       abel
 
 @[expose] def commC (α β : Fin m → ℤ) (_ : ℕ × ℕ) : ℤ :=
@@ -219,16 +218,6 @@ private theorem comm_chain {i j k l : Fin (m + 1)} (hij : i ≠ j) (hkl : k ≠ 
   subst hk
   exact SpecialLinearGroup.commutatorElement_transvection hij hkl hil c d
 
-private theorem transvection_inv {i j : Fin (m + 1)} (hij : i ≠ j) (c : F) :
-    (SpecialLinearGroup.transvection hij c)⁻¹ = SpecialLinearGroup.transvection hij (-c) := by
-  rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← SpecialLinearGroup.transvection_add, neg_add_cancel,
-    SpecialLinearGroup.transvection_coeff_zero]
-
-private theorem list_eq_singleton {l : List (ℕ × ℕ)} (hl : l.Nodup) (h : ∀ p, p ∈ l ↔ p = (1, 1)) :
-    l = [(1, 1)] :=
-  List.perm_singleton.1 ((List.perm_ext_iff_of_nodup hl (List.nodup_singleton _)).2
-    fun p => by rw [h, List.mem_singleton])
-
 theorem commutatorFormula (O : CommOrder (Φ (m := m) (F := F))) :
     CommutatorFormula (x m F) O (commC (m := m)) := by
   intro α hα β hβ hαβ c d
@@ -238,22 +227,22 @@ theorem commutatorFormula (O : CommOrder (Φ (m := m) (F := F))) :
   rw [x_eq hij hα', x_eq hkl hβ']
   by_cases hc : Chain α β
   · have hl : O.list α β = [(1, 1)] :=
-      list_eq_singleton (O.nodup α β) fun p => (hmem p).trans (and_iff_left hc)
+      list_eq_singleton' (O.nodup α β) fun p => (hmem p).trans (and_iff_left hc)
     rw [hl, List.map_singleton, List.prod_singleton, one_smul, one_smul, pow_one, pow_one]
     rcases hc with hc | hc
     · have hil : (pairOf m α).1 ≠ (pairOf m β).2 := fun e => not_opp hα hβ hαβ ⟨e, hc⟩
       have hsum : toStd m (α + β) = Pi.single (pairOf m α).1 1 - Pi.single (pairOf m β).2 1 := by
-        rw [toStd_add, hα', hβ', hc]
+        rw [SpecialLinear.toStd_add, hα', hβ', hc]
         abel
       rw [x_eq hil hsum, commC_of_eq hc, Int.cast_one, one_mul]
       exact comm_chain hij hkl hil hc.symm c d
     · have hji : (pairOf m β).1 ≠ (pairOf m α).2 := fun e => not_opp hα hβ hαβ ⟨hc.symm, e.symm⟩
       have hnc : (pairOf m α).2 ≠ (pairOf m β).1 := fun e => hji e.symm
       have hsum : toStd m (α + β) = Pi.single (pairOf m β).1 1 - Pi.single (pairOf m α).2 1 := by
-        rw [toStd_add, hα', hβ', hc]
+        rw [SpecialLinear.toStd_add, hα', hβ', hc]
         abel
       rw [x_eq hji hsum, commC_of_ne hnc, ← commutatorElement_inv,
-        comm_chain hkl hij hji hc.symm d c, transvection_inv]
+        comm_chain hkl hij hji hc.symm d c, transvection_inv']
       congr 1
       push_cast
       ring
@@ -726,7 +715,7 @@ theorem apply_eq_levelOf (f : (Fin m → ℤ) →+ ℤ) (v : Fin m → ℤ) :
   let g : (Fin m → ℤ) →+ ℤ :=
     { toFun := fun v => ∑ a : Fin (m + 1), -levelOf f a * toStd m v a
       map_zero' := by simp [toStd_zero]
-      map_add' := fun v w => by simp [toStd_add, mul_add, Finset.sum_add_distrib] }
+      map_add' := fun v w => by simp [SpecialLinear.toStd_add, mul_add, Finset.sum_add_distrib] }
   have hfg : f = g := addMonoidHom_ext_single fun b => by
     change f (Pi.single b 1) = ∑ a : Fin (m + 1), -levelOf f a * toStd m (Pi.single b 1) a
     rw [toStd_single]
@@ -801,7 +790,7 @@ theorem cast_eq_commC_of_commutatorFormula {O : CommOrder (Φ (m := m) (F := F))
     {α β : Fin m → ℤ} (hα : α ∈ roots (isFiniteType_A m) ∅) (hβ : β ∈ roots (isFiniteType_A m) ∅)
     (hαβ : α + β ≠ 0) (hc : Chain α β) : (C α β (1, 1) : F) = (commC α β (1, 1) : F) := by
   have hl : O.list α β = [(1, 1)] :=
-    list_eq_singleton (O.nodup α β) fun p =>
+    list_eq_singleton' (O.nodup α β) fun p =>
       ((O.mem_iff α hα β hβ hαβ p).trans (mem_expPairs_iff hα hβ hαβ p)).trans (and_iff_left hc)
   have h1 := hC α hα β hβ hαβ 1 1
   have h2 := commutatorFormula (m := m) (F := F) O α hα β hβ hαβ 1 1
@@ -831,14 +820,14 @@ theorem rankTwo (hm : 2 ≤ m) {O : CommOrder (Φ (m := m) (F := F))}
       · have := congrArg Fin.val e
         simp only [Fin.val_castSucc, Fin.val_succ] at this
         omega
-      · rw [toStd_add, toStd_single, toStd_single,
+      · rw [SpecialLinear.toStd_add, toStd_single, toStd_single,
           show l.succ = i.castSucc from Fin.ext (by simp only [Fin.val_succ, Fin.val_castSucc]; omega)]
         abel
     · refine ⟨i.castSucc, l.succ, fun e => ?_, ?_⟩
       · have := congrArg Fin.val e
         simp only [Fin.val_castSucc, Fin.val_succ] at this
         omega
-      · rw [toStd_add, toStd_single, toStd_single,
+      · rw [SpecialLinear.toStd_add, toStd_single, toStd_single,
           show i.succ = l.castSucc from Fin.ext (by simp only [Fin.val_succ, Fin.val_castSucc]; omega)]
         abel
   have hγ : -Pi.single l 1 ∈ roots (isFiniteType_A m) ∅ := by

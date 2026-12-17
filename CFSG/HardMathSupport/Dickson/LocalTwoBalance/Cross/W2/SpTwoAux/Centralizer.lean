@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.SpTwoAux.Symp
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.SpTwoAux.Unitary
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2SpFamily
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -28,12 +32,12 @@ theorem monic_cyc3' : (cyc3' K).Monic := by
 
 variable {K} in
 theorem irreducible_cyc3' (hK : Nat.card K = 2) : Irreducible (cyc3' K) := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   apply Polynomial.irreducible_of_degree_le_three_of_not_isRoot
   · rw [natDegree_cyc3']
     decide
   · intro a ha
-    rcases eq_zero_or_one_of_card hK a with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK a with rfl | rfl
     · simp [cyc3', IsRoot] at ha
     · have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
       have h3 : (1 : K) ^ 2 + 1 + 1 = 1 := by
@@ -80,8 +84,8 @@ theorem eq_X_sub_one_or_cyc3' (hK : Nat.card K = 2) {x : StatedSp r K} (hx3 : x 
   rcases hirr.prime.dvd_or_dvd hdvd with h1 | h2
   · left
     exact eq_of_monic_of_associated (monic_of_mem_primaryFactors hh)
-      CFSG.RankThree.Classical.monic_X_sub_one
-      (hirr.associated_of_dvd CFSG.RankThree.Classical.irreducible_X_sub_one h1)
+      monic_X_sub_one
+      (hirr.associated_of_dvd irreducible_X_sub_one h1)
   · right
     exact eq_of_monic_of_associated (monic_of_mem_primaryFactors hh) (monic_cyc3' K)
       (hirr.associated_of_dvd (irreducible_cyc3' hK) h2)

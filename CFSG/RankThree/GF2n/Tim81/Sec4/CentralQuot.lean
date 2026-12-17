@@ -10,6 +10,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_sylow_le_normalizer {T : Subgroup Y} (hT : IsPGroup 2 T)
   have : Group.IsNilpotent ↥S := S.isPGroup.isNilpotent
   have hnc : NormalizerCondition ↥S := Group.normalizerCondition_of_isNilpotent (G := ↥S)
   obtain ⟨y, hyNorm, hyU⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (hnc (U.subgroupOf (S : Subgroup Y)) hlt)
+    _root_.exists_mem_notMem_of_lt (hnc (U.subgroupOf (S : Subgroup Y)) hlt)
   have hyconj : conjSubgroup y (U.subgroupOf (S : Subgroup Y)) = U.subgroupOf (S : Subgroup Y) :=
     mem_normalizer_iff_conjSubgroup_eq.mp hyNorm
   have hyUY : conjSubgroup (y : Y) U = U := by

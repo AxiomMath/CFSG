@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5EInv
 public import CFSG.Quasithin.Background.A1cTransferVariants
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -221,7 +223,7 @@ theorem conj_J_le {w : X} (hw : w ∈ normalizer (B.R₂ : Set X)) {x : X} (hx :
   have hle : B.J.map (MulAut.conj w).toMonoidHom ≤ B.J := by
     rw [J, MonoidHom.map_closure, closure_le]
     rintro _ ⟨s, ⟨hs, hc⟩, rfl⟩
-    exact subset_closure ⟨conj_mem_of_mem_normalizer hw hs, conjTo_conj hc w⟩
+    exact subset_closure ⟨conj_mem_of_normalizer hw hs, conjTo_conj hc w⟩
   exact hle ⟨x, hx, rfl⟩
 
 theorem exists_sylow : ∃ P : Sylow 2 X, (P : Subgroup X) = B.R₂ := by
@@ -230,9 +232,9 @@ theorem exists_sylow : ∃ P : Sylow 2 X, (P : Subgroup X) = B.R₂ := by
   obtain ⟨w, hwN, hwR, hwp⟩ := exists_mem_normalizer_not_mem B.isPGroup hne
   have hwT : w ∈ normalizer (C.D.T₂ : Set X) := by
     rw [← B.J_eq]
-    exact mem_normalizer_of_conj_le' fun x hx => B.conj_J_le hwN hx
+    exact mem_normalizer_of_conj_le_finite fun x hx => B.conj_J_le hwN hx
   have h := B.maximal (B.R₂ ⊔ zpowers w) hwp le_sup_left (sup_le B.le_N (zpowers_le.mpr hwT))
-  exact hwR (h ▸ mem_sup_right (mem_zpowers w))
+  exact hwR (h ▸ Subgroup.mem_sup_right (mem_zpowers w))
 
 theorem not_conj_mem_Q' (x : X) : x⁻¹ * S.t * x ∉ B.Q' := by
   intro h

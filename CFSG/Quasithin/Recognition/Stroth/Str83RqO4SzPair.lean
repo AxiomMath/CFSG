@@ -10,6 +10,8 @@ import CFSG.Quasithin.Recognition.GoldschmidtF112RAutJ2
 import CFSG.Goldschmidt.Steps.Sec82Tools
 public import CFSG.Quasithin.EmptyFaithful.S152Y06
 public import CFSG.Quasithin.Recognition.Stroth.Str83RqTrack
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -73,7 +75,7 @@ private theorem szp_eq_top_or_pair
     by_contra hc
     push Not at hc
     obtain ⟨hc1, hc2⟩ := hc
-    have : Finite (Sylow 2 X) := CFSG.GroupTheory.SuzukiTorusData.sylow_finite
+    have : Finite (Sylow 2 X) := sylow_finite
     have hQ₁ : t • Q₁ = Q₁ := hfix Q₁ (Or.inl rfl)
     have hQ₂ : t • Q₂ = Q₂ := hfix Q₂ (Or.inr (Or.inl rfl))
     let f : Fin 3 → {P : Sylow 2 X // t • P = P} := ![⟨Q₁, hQ₁⟩, ⟨Q₂, hQ₂⟩, ⟨P, hP⟩]
@@ -122,7 +124,7 @@ private theorem szp_K_le_normalizer_sup {a f : ℕ} (hfr : Frame L1 L2 S a f) :
         ((le_of_eq t.hD2sup.symm).trans hfr.hF.1.h1.borel_le)
   have hKS : t.K ≤ normalizer (S : Set G) :=
     ((le_sup_right : t.K ≤ S ⊔ t.K).trans (le_of_eq t.sup_K_eq_bigB)).trans hfr.hN
-  exact F1.le_normalizer_sup hKL1 hKS
+  exact A1a.le_normalizer_sup hKL1 hKS
 
 private theorem szp_vertex {a f : ℕ} (hfr : Frame L1 L2 S a f) :
     pCoreOf 2 (L1 ⊔ S) = t.Qv 0 ∧ IsSylowTwoOf S (L1 ⊔ S) ∧
@@ -157,11 +159,6 @@ private theorem szp_mem_bigB {a f : ℕ} (hfr : Frame L1 L2 S a f)
   have hle : borelOf L1 S ≤ bigB L1 L2 S := le_sup_left.trans le_sup_left
   exact (bigB L1 L2 S).mul_mem ((le_sup_right : S ≤ bigB L1 L2 S) hs) (hle hmB)
 
-private theorem szp_bigB_le_Gv_one {a f : ℕ}
-    (hfr : Frame L1 L2 S a f) : bigB L1 L2 S ≤ t.Gv 1 := by
-  rw [t.Gv_one, ← f112_parabolic_inf_eq_bigB hfr.hF]
-  exact inf_le_right
-
 private theorem szp_mk_mem_normalizer_iff {a f : ℕ}
     (hfr : Frame L1 L2 S a f) (l : ↥(L1 ⊔ S)) :
     (QuotientGroup.mk l : OTwoQuot (L1 ⊔ S)) ∈
@@ -188,7 +185,7 @@ private theorem szp_mk_mem_normalizer_iff {a f : ℕ}
       rw [hpc, sup_eq_left.mpr hQS] at h3
       simpa using h3
     have hlN : (l : G) ∈ normalizer (S : Set G) :=
-      CFSG.Goldschmidt.Sec82.mem_normalizer_of_conj_mem hconj
+      mem_normalizer_of_forall hconj
     exact t.szp_bigB_le_Gv_one hfr (szp_mem_bigB hfr l.2 hlN)
   · intro hl1
     have hl0 : (l : G) ∈ t.Gv 0 := by

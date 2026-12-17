@@ -117,7 +117,7 @@ theorem eq_LcU_of_le_centralizer_zElt (hK : Nat.card K = (p ^ f) ^ 2) (hp : p �
     (h₃ : ρ ≤ Subgroup.centralizer ({zEltU K p f (nodePair 5 3 (by norm_num))} : Set _))
     (h₄ : ρ ≤ Subgroup.centralizer ({zEltU K p f (nodePair 5 4 (by norm_num))} : Set _)) :
     ρ = LcU K p f (nodePair 5 0 (by norm_num)) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have hle := le_range_blockEmb_of_le_centralizer_zElt h2 hperf h₂ h₃ h₄
   rw [range_blockEmb_zero_eq_LcU h2] at hle
   have hL0 := isLongRootSU2_LcU (p := p) (f := f) h2 (by norm_num : 2 ≤ 5 + 1)
@@ -142,14 +142,14 @@ theorem UNodes.mem_centralizingMembers_mul {m : ℕ} (c : UCtx p f m Ω K z) (nd
   refine (le_centralizer_pair_mul_iff (nd.mem a ha).2).mpr ?_
   rcases h with rfl | h2
   · exact le_centralizer_of_isClassicalMember (nd.isCl 0 h0)
-  · exact le_centralizer_of_commutes (commutes_symm (nd.far 0 h0 a ha (by omega)))
+  · exact Q3.Q3W.le_centralizer_of_commutes3 (Commutes.symm (nd.far 0 h0 a ha (by omega)))
       (nd.isCl 0 h0).mem
 
 omit [Finite G] in
 theorem UNodes.K_mem_centralizingMembers_mul {m : ℕ} (c : UCtx p f m Ω K z) (nd : UNodes c)
     (hm : 0 < m) : K ∈ centralizingMembers Ω {z * nd.w 0} :=
   ⟨c.hK, (le_centralizer_pair_mul_iff (le_centralizer_of_isClassicalMember c.hz)).mpr
-    (le_centralizer_of_commutes (nd.commK 0 hm) (nd.isCl 0 hm).mem)⟩
+    (Q3.Q3W.le_centralizer_of_commutes3 (nd.commK 0 hm) (nd.isCl 0 hm).mem)⟩
 
 theorem linked_of_visible (c : UCtx p f 5 Ω K z) (nd : UNodes c) {β : Subgroup G}
     (hβ : β ∈ centralizingMembers Ω {z * nd.w 0}) (hnK : ¬ Commutes K β)
@@ -174,7 +174,7 @@ theorem linked_of_visible (c : UCtx p f 5 Ω K z) (nd : UNodes c) {β : Subgroup
   obtain ⟨hRz, hRw⟩ := mem_centralizingMembers_pair.mp (centralizingMembers_mul_iff.mp hR)
   have hstep : ∀ a (ha : a < 5), 2 ≤ a → Linked Ω (z * nd.w 0) K (nd.j a) →
       ¬ Commutes R (nd.j a) → Linked Ω (z * nd.w 0) K R := fun a ha h2a hKa hnc =>
-    hKa.trans (Linked.single ⟨hj a ha (Or.inr h2a), hRx, fun hc => hnc (commutes_symm hc)⟩)
+    hKa.trans (Linked.single ⟨hj a ha (Or.inr h2a), hRx, fun hc => hnc (Commutes.symm hc)⟩)
   by_cases hRK : R = K
   · subst hRK
     exact Relation.ReflTransGen.refl
@@ -185,7 +185,7 @@ theorem linked_of_visible (c : UCtx p f 5 Ω K z) (nd : UNodes c) {β : Subgroup
   have hρle : ∀ a (ha : a < 5), Commutes R (nd.j a) →
       ρ ≤ Subgroup.centralizer ({zEltU (GaloisField p (2 * f)) p f (nodePair 5 a ha)} : Set _) :=
     fun a ha hc => (UNodes.le_centralizer_iff_root_node c nd ha hRz hperf hRρ).mp
-      (le_centralizer_of_commutes hc (nd.isCl a ha).mem)
+      (Q3.Q3W.le_centralizer_of_commutes3 hc (nd.isCl a ha).mem)
   by_cases h2 : Commutes R (nd.j 2)
   · by_cases h3 : Commutes R (nd.j 3)
     · by_cases h4 : Commutes R (nd.j 4)

@@ -1,6 +1,7 @@
 module
 
 import all CFSG.LocalAnalysis.StandardType.GGTwA5ThreeDescentB
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -87,7 +88,7 @@ private theorem twd_T_cube {L' R : Type} [Group L'] [Finite L'] [Group R]
   have ht3 : (U63TB.redHom (U63TB.twoSub ψ.ker hker) ⟨x, hxP⟩) ^ 3 = 1 := by
     apply h11 _ (w₁.T.pow_mem hxT 3)
     intro k
-    rw [hαpow k 3, twd_mu3_cube]
+    rw [hαpow k 3, pow_three_eq_one_of_multiplicative_zmod]
   have hinj := U63TB.redHom_injective (U63TB.twoSub ψ.ker hker) (U63TB.twoSub_le_center hker) hperf
   have h3 : U63TB.redHom (U63TB.twoSub ψ.ker hker)
       ⟨x ^ 3, (U63TB.presZ (U63TB.twoSub ψ.ker hker)).pow_mem hxP 3⟩ = 1 := by
@@ -145,7 +146,7 @@ private theorem twd_n_exists {L' R : Type} [Group L'] [Finite L'] [Group R]
   obtain ⟨n₀, hn₀⟩ := QuotientGroup.mk_surjective (w₁.n k)
   have hcube : ∀ θ : Multiplicative (ZMod 3), (w₁.cor k θ) ^ 3 = 1 := by
     intro θ
-    rw [← map_pow, twd_mu3_cube θ, map_one]
+    rw [← map_pow, pow_three_eq_one_of_multiplicative_zmod θ, map_one]
   have h3 : ∀ τ ∈ twd_T hker hAle w₁,
       (n₀ * (τ n₀)⁻¹) ^ 3 ∈ U63TB.twoSub ψ.ker hker := by
     intro τ hτ

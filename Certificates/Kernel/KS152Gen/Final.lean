@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutModel
 public import CFSG.RankThree.PartTwo.KFacts.ONanKS152J2Sound
 public import Certificates.Kernel.J2Cover.AutChain
 public import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Certificates.Kernel.J2FiveSound
 
 public section
 
@@ -24,13 +26,6 @@ theorem g00_eq : getN g0 0 = CertificateChecks.KernelJ2Cover.PA.S 0 := by decide
 
 theorem g01_eq : getN g0 1 = CertificateChecks.KernelJ2Cover.PA.S 1 := by decide +kernel
 
-theorem prep_of_arr {p : ℕ} {g : Equiv.Perm (Fin 315)}
-    (h : CFSG.Monster.B.Co2.Rep 315 (CFSG.KS.Raw.unpack 315 9 p) g) : PRep p g := by
-  intro q hq
-  have e := h ⟨q, hq⟩
-  rw [CFSG.KC.BfsPin.unpack_get' hq] at e
-  exact e
-
 theorem hpts : ∀ p ∈ pts, p < 315 := by
   intro p hp
   simp only [pts, List.mem_cons, List.not_mem_nil, or_false] at hp
@@ -44,7 +39,7 @@ theorem prep_a : PRep (getN g0 0) (CFSG.Monster.B.Co2.permOfArr 315 autStrong[0]
       (CFSG.Monster.B.Co2.permOfArr 315 autStrong[0]!) := rep_permA
   rw [ha] at h
   rw [g00_eq]
-  have := prep_of_arr h
+  have := J2Five.prep_of_arr h
   rwa [← ha] at this
 
 theorem prep_b : PRep (getN g0 1) (CFSG.Monster.B.Co2.permOfArr 315 autStrong[1]!) := by
@@ -54,7 +49,7 @@ theorem prep_b : PRep (getN g0 1) (CFSG.Monster.B.Co2.permOfArr 315 autStrong[1]
       (CFSG.Monster.B.Co2.permOfArr 315 autStrong[1]!) := rep_permB
   rw [hb] at h
   rw [g01_eq]
-  have := prep_of_arr h
+  have := J2Five.prep_of_arr h
   rwa [← hb] at this
 
 theorem σ0_zero : σ0 0 = CFSG.Monster.B.Co2.permOfArr 315 autStrong[0]! := by
@@ -71,7 +66,7 @@ theorem σ0_two : σ0 2 = (CFSG.Monster.B.Co2.permOfArr 315 autStrong[1]!)⁻¹ 
 
 theorem hG0 : ∀ i < g0.length, PRep (getN g0 i) (σ0 i) := by
   have h := base_ok
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, lenN_eq] at h
+  rw [KC.C690.gcBA, KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, lenN_eq] at h
   obtain ⟨hl, e2, e3⟩ := h
   intro i hi
   rw [hl] at hi
@@ -93,7 +88,7 @@ theorem hG0 : ∀ i < g0.length, PRep (getN g0 i) (σ0 i) := by
 
 theorem g0_len : g0.length = 3 := by
   have h := base_ok
-  rw [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, lenN_eq] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq, lenN_eq] at h
   exact h.1
 
 theorem σ0_mem : ∀ i < g0.length, σ0 i ∈ genGroup 315 autStrong[0]! autStrong[1]! := by
@@ -138,7 +133,7 @@ theorem comm_sound {x y : ℕ} {X Y : Equiv.Perm (Fin 315)} (hx : PRep x X) (hy 
 
 theorem ne_one_sound {x : ℕ} {X : Equiv.Perm (Fin 315)} (hx : PRep x X)
     (h : Bool.rec (motive := fun _ => Bool) true false (eq x one) = true) : X ≠ 1 := by
-  rw [bIf_eq, Bool.not_eq_true'] at h
+  rw [KC.TitsDSound.bNotD, Bool.not_eq_true'] at h
   intro e
   rw [(prep_eq hx prep_one).2 e] at h
   exact absurd h (by decide)
@@ -161,7 +156,7 @@ theorem facts : ∃ (Tp Wp Sp : Subgroup (Equiv.Perm (Fin 315))) (z0 y0 : Equiv.
   obtain ⟨hTl, hT⟩ := vals vals_t
   have ht := t_ok
   unfold ckT at ht
-  rw [bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq] at ht
+  rw [KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA] at ht
   simp only [Bool.and_eq_true, Nat.beq_eq, lenW_eq, lenN_eq] at ht
   obtain ⟨hTg, h128, hx4, hq4, hxs⟩ := ht
   set Tg : ℕ → Equiv.Perm (Fin 315) := fun k => wordP σ0 (tw.getD k [])
@@ -177,7 +172,7 @@ theorem facts : ∃ (Tp Wp Sp : Subgroup (Equiv.Perm (Fin 315))) (z0 y0 : Equiv.
   have hxk : ∀ k < 4, getN xI k < 128 ∧ PRep (getN qg k) (Qv k) ∧ xv k ∈ Tp := by
     intro k hk
     have e := allN_spec hxs k hk
-    rw [strictB_eq', bAnd_eq, Bool.and_eq_true, Nat.blt_eq, strictB_eq'] at e
+    rw [CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, CFSG.KS.PF.strictB_eqP] at e
     obtain ⟨hi, e⟩ := e
     have hi' : getN xI k < tW.length := by rw [h128]; exact hi
     have hr := hTrep _ hi'
@@ -186,7 +181,7 @@ theorem facts : ∃ (Tp Wp Sp : Subgroup (Equiv.Perm (Fin 315))) (z0 y0 : Equiv.
     (hxk k (by rw [hq4] at hk; exact hk)).2.1
   have hw := w_ok
   unfold ckW at hw
-  rw [bAnd_eq, Bool.and_eq_true] at hw
+  rw [KC.C690.gcBA, Bool.and_eq_true] at hw
   obtain ⟨hWg, hWn⟩ := hw
   obtain ⟨hWmem, -, -, hWrep, -, -⟩ := grpOK_sound Qv hQ hpts hWg
   set Wp := closure (Qv '' {k | k < qg.length}) with hWpdef
@@ -204,13 +199,13 @@ theorem facts : ∃ (Tp Wp Sp : Subgroup (Equiv.Perm (Fin 315))) (z0 y0 : Equiv.
     exact mul_mem (hTX (hxk k hk').2.2) (hTX (hxk k hk').2.2)
   have hc := c_ok
   unfold ckC at hc
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, lenN_eq] at hc
+  rw [KC.C690.gcBA, KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, lenN_eq] at hc
   obtain ⟨h14, hshape, horb⟩ := hc
   obtain ⟨-, hC⟩ := vals vals_c
   obtain ⟨-, hCi⟩ := vals vals_ci
   set κ : ℕ → Equiv.Perm (Fin 315) := fun i => wordP σ0 (gcw.getD i [])
   have hinv := invs_ok
-  rw [bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
+  rw [KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at hinv
   obtain ⟨hi1, hi2, hi3, hi4, hi5⟩ := hinv
   obtain ⟨hcl, hce⟩ := invsOK_sound (X := κ) (Y := fun i => wordP σ0 (gciw.getD i []))
@@ -240,7 +235,7 @@ theorem facts : ∃ (Tp Wp Sp : Subgroup (Equiv.Perm (Fin 315))) (z0 y0 : Equiv.
     have hcube := cubeOK_sound hQ hi3
     have hqil : qgi.length = qg.length := by
       unfold cubeOK at hi3
-      rw [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, lenN_eq, lenN_eq] at hi3
+      rw [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq, lenN_eq, lenN_eq] at hi3
       exact hi3.1
     obtain ⟨-, e⟩ := invsOK_sound (X := Qv) (Y := fun k => Qv k * (Qv k * Qv k)) hQ
       (fun k hk => hcube k (by rw [← hqil]; exact hk)) hi2
@@ -255,7 +250,7 @@ theorem facts : ∃ (Tp Wp Sp : Subgroup (Equiv.Perm (Fin 315))) (z0 y0 : Equiv.
   obtain ⟨-, hS⟩ := vals vals_s
   have hs := s_ok
   unfold ckS at hs
-  rw [bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq, strictB_eq', bAnd_eq, bAnd_eq, bAnd_eq] at hs
+  rw [KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA] at hs
   simp only [Bool.and_eq_true, Nat.beq_eq, lenW_eq, lenN_eq, Nat.blt_eq] at hs
   obtain ⟨hSg, h27, hs2, hzi, hy5, hz1, hz0, hz1', hzy⟩ := hs
   set Sg : ℕ → Equiv.Perm (Fin 315) := fun k => wordP σ0 (sw.getD k [])
@@ -279,7 +274,7 @@ theorem facts : ∃ (Tp Wp Sp : Subgroup (Equiv.Perm (Fin 315))) (z0 y0 : Equiv.
     · exact (comm_sound pz (hSr 1 (by rw [hs2]; norm_num)) hz1').symm
   have hY5 : Y ^ 5 = 1 ∧ Y ≠ 1 := by
     unfold ord5 at hy5
-    rw [bAnd_eq, Bool.and_eq_true] at hy5
+    rw [KC.C690.gcBA, Bool.and_eq_true] at hy5
     refine ⟨?_, ne_one_sound pY hy5.2⟩
     have e := (prep_eq (prep_pm pY (prep_pm pY (prep_pm pY (prep_pm pY pY)))) prep_one).1 hy5.1
     rw [← e]
@@ -287,7 +282,7 @@ theorem facts : ∃ (Tp Wp Sp : Subgroup (Equiv.Perm (Fin 315))) (z0 y0 : Equiv.
   obtain ⟨hFl, hF⟩ := vals vals_f
   have hf := f_ok
   unfold ckF at hf
-  rw [bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq] at hf
+  rw [KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA] at hf
   simp only [Bool.and_eq_true, Nat.beq_eq, lenW_eq, lenN_eq] at hf
   obtain ⟨hf4, hAg, h25, hKg, h4, hc0, hc1, hc2, hc3, ht3⟩ := hf
   set Fv : ℕ → Equiv.Perm (Fin 315) := fun k => wordP σ0 (fw.getD k [])
@@ -337,7 +332,7 @@ theorem facts : ∃ (Tp Wp Sp : Subgroup (Equiv.Perm (Fin 315))) (z0 y0 : Equiv.
     · rw [zpowers_le]
       exact hFC 3 (by norm_num)
     · unfold ord3 at ht3
-      rw [bAnd_eq, Bool.and_eq_true] at ht3
+      rw [KC.C690.gcBA, Bool.and_eq_true] at ht3
       have e := (prep_eq (prep_pm (hFr 3 (by norm_num)) (prep_pm (hFr 3 (by norm_num))
         (hFr 3 (by norm_num)))) prep_one).1 ht3.1
       have hp : Fv 3 ^ 3 = 1 := by

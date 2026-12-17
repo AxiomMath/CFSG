@@ -141,18 +141,6 @@ theorem torusElement_xPar (i : Fin Tag.D4.rank) (t : Kˣ) {γ : Fin Tag.D4.rank 
 theorem sl2At_HSL (i : Fin Tag.D4.rank) (t : Kˣ) : sl2At K i (HSL t) = torusElement Tag.D4 K i t :=
   Subtype.ext (simpleRootSL2_HSL i t)
 
-theorem HSL_mul (a b : Kˣ) : HSL a * HSL b = HSL (a * b) := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  simp only [HSL]
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
-theorem HSL_pow_three {ω : Kˣ} (hω : ω ^ 3 = 1) : HSL ω ^ 3 = 1 := by
-  rw [pow_succ, pow_two, HSL_mul, HSL_mul, ← pow_two, ← pow_succ, hω]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL]
-
 theorem gammaP_pow_three {B : SL2 K} (hB : B ^ 3 = 1) : gammaP K B ^ 3 = 1 := by
   have hc : Commute (MulAut.conj (sl2At K ⟨2, by decide⟩ B)) (d4Graph K 1) := by
     refine MulEquiv.ext fun y => ?_
@@ -265,7 +253,7 @@ theorem closure_fixedSubgroup_gammaP_HSL_torus {ω : Kˣ} (hω : ω ^ 3 = 1) {l 
   have hα3 : ∀ g, α (α (α g)) = g := by
     intro g
     have h := congrArg (fun φ : MulAut ↥(adjointGroup Tag.D4 K) => φ g)
-      (gammaP_pow_three (HSL_pow_three hω))
+      (gammaP_pow_three (HardMathSupport.Timmesfeld.Tables.Census.HSL_pow_three hω))
     simpa [pow_succ, MulAut.mul_apply] using h
   have horb : ∀ r ∈ orbitRoots, ∀ c, 𝕩 r c ∈ M := by
     intro r hr c

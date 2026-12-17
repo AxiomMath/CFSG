@@ -1,7 +1,11 @@
 module
 
 public import CFSG.GF2Type.SmithTypeE.LMod.UaAct
-public import Certificates.Certificate38607
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Finset.Card
+import Certificates.Kernel.SmithL6Coll.Assemble
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -9,9 +13,6 @@ namespace CFSG.GF2Type.SmithTypeE.LMod
 
 open CFSG.SmithL6
 open CFSG.SmithE (applyCols)
-
-theorem collCheck_holds : chkColl = true :=
-  Certificates.certificate38607
 
 theorem collAux_uco_size : uco.size = 49 := by decide
 
@@ -46,13 +47,6 @@ theorem collAux_mem_newPts {j q : ℕ} :
 theorem collAux_size_extract {cols : Array ℕ} {k : ℕ} (hk : k ≤ cols.size) :
     (cols.extract 0 k).size = k := by
   rw [Array.size_extract]; omega
-
-theorem collAux_extract_get {cols : Array ℕ} {k m : ℕ} (hk : k ≤ cols.size) (hm : m < k) :
-    (cols.extract 0 k)[m]! = cols[m]! := by
-  have h1 : m < (cols.extract 0 k).size := by rw [Array.size_extract]; omega
-  have h2 : m < cols.size := by omega
-  rw [getElem!_pos (cols.extract 0 k) m h1, getElem!_pos cols m h2]
-  simp
 
 theorem collAux_take_push {cols : Array ℕ} {j : ℕ} (hj : j < cols.size) :
     (cols.extract 0 j).push cols[j]! = cols.extract 0 (j + 1) := by
@@ -104,7 +98,7 @@ theorem collAux_invol {cols : Array ℕ} (hs : cols.size = 9)
     intro _ a ha
     have ha0 : a = 0 := by simpa using ha
     subst ha0
-    rw [applyCols_zero, applyCols_zero]
+    rw [CFSG.SmithL6.K.applyCols_zeroL, CFSG.SmithL6.K.applyCols_zeroL]
   | succ n ih =>
     intro hn a ha
     have hn9 : n < 9 := by omega
@@ -220,30 +214,10 @@ section Reading
 
 attribute [local irreducible] collL collFixTab collCommTab collFixList collCommList collGo collLeaves
 
-theorem collAux_card_filter (p : ℕ → Prop) [DecidablePred p] (n : ℕ) :
-    ((Finset.range n).filter p).card = ((List.range n).filter fun v => decide (p v)).length := by
-  simp only [Finset.card_def, Finset.filter_val, Finset.range_val, Multiset.range,
-    Multiset.filter_coe, Multiset.coe_card]
-
-theorem collAux_arr_map_get {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (xs : Array α)
-    {i : Nat} (h : i < xs.size) : (xs.map f)[i]! = f xs[i]! := by
-  have h' : i < (xs.map f).size := by simpa using h
-  rw [getElem!_pos (xs.map f) i h', Array.getElem_map, getElem!_pos xs i h]
-
-theorem collAux_range_map_get {α : Type} [Inhabited α] (f : ℕ → α) {n a : ℕ} (h : a < n) :
-    ((List.range n).map f)[a]! = f a := by
-  have h' : a < ((List.range n).map f).length := by simpa using h
-  rw [getElem!_pos ((List.range n).map f) a h', List.getElem_map, List.getElem_range]
-
-theorem collAux_ofFn_get {α : Type} [Inhabited α] {n : ℕ} (f : Fin n → α) {v : ℕ} (hv : v < n) :
-    (Array.ofFn f)[v]! = f ⟨v, hv⟩ := by
-  have h' : v < (Array.ofFn f).size := by simpa using hv
-  rw [getElem!_pos (Array.ofFn f) v h', Array.getElem_ofFn]
-
 theorem collAux_colsFix_get {a : Nat} (ha : a < collL.size) :
     collFixTab[a]! = Array.ofFn (n := 512) fun w : Fin 512 => applyCols collL[a]! w.val == w.val := by
   unfold collFixTab
-  exact collAux_arr_map_get _ collL ha
+  exact arr_map_get! _ collL ha
 
 theorem collAux_colsFix_apply {a v : Nat} (ha : a < collL.size) (hv : v < 512) :
     (collFixTab[a]!)[v]! = decide (applyCols collL[a]! v = v) := by
@@ -264,17 +238,7 @@ theorem collAux_fixCount_eq {a : Nat} (ha : a < collL.size) :
 theorem collAux_commTab_row {a : Nat} (ha : a < collL.size) :
     collCommTab[a]! = collL.map fun B => collComm collL[a]! B := by
   unfold collCommTab
-  exact collAux_arr_map_get _ collL ha
-
-theorem collAux_commTab_apply {a b : Nat} (ha : a < collL.size) (hb : b < collL.size) :
-    (collCommTab[a]!)[b]! = collComm collL[a]! collL[b]! := by
-  rw [collAux_commTab_row ha]
-  exact collAux_arr_map_get _ collL hb
-
-theorem collAux_commList {a : Nat} (ha : a < collL.size) :
-    collCommList[a]! = (List.range collL.size).filter fun m => (collCommTab[a]!)[m]! := by
-  unfold collCommList
-  rw [List.getElem!_toArray, collAux_range_map_get (α := List ℕ) _ ha]
+  exact arr_map_get! _ collL ha
 
 theorem collAux_toList : collL.toList = (List.range collL.size).map fun m => collL[m]! := by
   refine List.ext_getElem (by simp) fun n h1 h2 => ?_
@@ -284,7 +248,7 @@ theorem collAux_toList : collL.toList = (List.range collL.size).map fun m => col
 
 theorem collAux_chk_fst {a : Nat} (ha : a < collL.size) :
     collFixCount a ≤ 64 := by
-  have h := collCheck_holds
+  have h := CertificateChecks.KernelSmithL6Coll.chkColl_holds
   unfold chkColl at h
   rw [Bool.and_eq_true] at h
   have h1 := List.all_eq_true.mp h.1 a (List.mem_range.mpr ha)
@@ -296,7 +260,7 @@ theorem collAux_chk_snd {a b c : Nat} (ha : a < collL.size)
     (hguard : ((collCommTab[b]!)[c]! && collL[a]! != collL[b]! && collL[c]! != collL[a]! &&
       collL[c]! != collL[b]! && collMul collL[a]! collL[b]! != collL[c]!) = true) :
     collFix3 a b c ≤ 16 ∧ collComm3 a b c ≤ 23 := by
-  have h := collCheck_holds
+  have h := CertificateChecks.KernelSmithL6Coll.chkColl_holds
   unfold chkColl at h
   rw [Bool.and_eq_true] at h
   have h2 := List.all_eq_true.mp h.2 a (List.mem_range.mpr ha)
@@ -331,10 +295,10 @@ theorem collAux_comm3_eq {a b c : Nat} (ha : a < collL.size) (hb : b < collL.siz
       collComm collL[c]! M).length := by
   rw [collAux_toList_len]
   unfold collComm3
-  rw [collAux_commList ha, List.countP_eq_length_filter, List.filter_filter]
+  rw [CollK.collCommList_get ha, List.countP_eq_length_filter, List.filter_filter]
   refine congrArg List.length (List.filter_congr fun m hm => ?_)
   have hm' : m < collL.size := List.mem_range.mp hm
-  rw [collAux_commTab_apply ha hm', collAux_commTab_apply hb hm', collAux_commTab_apply hc hm']
+  rw [CollK.collCommTab_get ha hm', CollK.collCommTab_get hb hm', CollK.collCommTab_get hc hm']
   exact collAux_bool3 _ _ _
 
 theorem fix_le {A : Array ℕ} (hA : A ∈ collL) :
@@ -358,13 +322,13 @@ theorem triple_bound {A B C : Array ℕ} (hA : A ∈ collL)
   have eB : collL[b]! = B := by rw [getElem!_pos collL b hb]; exact hBb
   have eC : collL[c]! = C := by rw [getElem!_pos collL c hc]; exact hCc
   subst eA eB eC
-  have tAB : (collCommTab[a]!)[b]! = true := by rw [collAux_commTab_apply ha hb]; exact hAB
-  have tAC : (collCommTab[a]!)[c]! = true := by rw [collAux_commTab_apply ha hc]; exact hAC
-  have tBC : (collCommTab[b]!)[c]! = true := by rw [collAux_commTab_apply hb hc]; exact hBC
+  have tAB : (collCommTab[a]!)[b]! = true := by rw [CollK.collCommTab_get ha hb]; exact hAB
+  have tAC : (collCommTab[a]!)[c]! = true := by rw [CollK.collCommTab_get ha hc]; exact hAC
+  have tBC : (collCommTab[b]!)[c]! = true := by rw [CollK.collCommTab_get hb hc]; exact hBC
   have mB : b ∈ collCommList[a]! := by
-    rw [collAux_commList ha, List.mem_filter, List.mem_range]; exact ⟨hb, tAB⟩
+    rw [CollK.collCommList_get ha, List.mem_filter, List.mem_range]; exact ⟨hb, tAB⟩
   have mC : c ∈ collCommList[a]! := by
-    rw [collAux_commList ha, List.mem_filter, List.mem_range]; exact ⟨hc, tAC⟩
+    rw [CollK.collCommList_get ha, List.mem_filter, List.mem_range]; exact ⟨hc, tAC⟩
   have hguard : ((collCommTab[b]!)[c]! && collL[a]! != collL[b]! && collL[c]! != collL[a]! &&
       collL[c]! != collL[b]! && collMul collL[a]! collL[b]! != collL[c]!) = true := by
     simp [tBC, h1, h2, h3, h4]

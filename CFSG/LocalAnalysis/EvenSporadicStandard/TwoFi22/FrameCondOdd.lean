@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.ThreeTransposition.Section24Connected
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -83,7 +84,7 @@ theorem fixed_of_component_of_odd [Finite G] {D : Set G}
   intro x hx hx2
   rw [image_supp_connectedComponentMk hv] at hx ⊢
   obtain ⟨c, rfl⟩ := isConj_iff.1 (Timmesfeld.isConj_of_isClass hclass hωD hv)
-  have hx2' : x * x = 1 := mul_self_of_orderOf hx2
+  have hx2' : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx2
   have hct : c⁻¹ * (c * ω * c⁻¹) * c⁻¹⁻¹ = ω := by group
   have hx' : c⁻¹ * x * c ∈ normalizer (compSet D ω) := by
     rw [mem_normalizer_compSet_iff hDinv hωD]

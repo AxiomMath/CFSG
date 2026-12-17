@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 public import CFSG.LieType.SeitzGeneration.ExcVacuousSuzuki
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.ListDefs
 public import CFSG.Sporadic.Bridge.Catalogue
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -43,7 +44,7 @@ theorem kGroupLowRank24_12_of_lie_cross_five
     obtain ⟨d, hv⟩ := d
     rcases hd with hd | hd <;> simp only at hd <;> subst hd
     · exact Or.inr (Or.inl (CFSG.StandardType.ChevTwo.reeTitsModel_of_tits hv φ))
-    · exact Or.inl (CFSG.SectionRank.suzukiModel_of_mulEquiv φ
+    · exact Or.inl (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv φ
         (CFSG.LieType.SeitzGeneration.suzukiModel_cat hv))
   · exact absurd (le_gammaOver_of_seitz hS hp hp2 hKn hpd hexc φ hE hEc) hΓ
 
@@ -88,7 +89,7 @@ theorem kGroupLowRank24_12_of_sporadic_five
   let φ : ↥K ≃* s.Group :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans e
   by_cases hin : SporadicIn24_12 p s
-  · obtain ⟨ψ⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  · obtain ⟨ψ⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
     have hspor : IsSporadic ↥K s := ⟨φ.trans ψ.symm⟩
     refine ⟨hp, hp2, hKq, hKcat, ?_⟩
     rcases hin with ⟨rfl, hs⟩ | ⟨rfl, hs⟩ | ⟨rfl, rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.H13
 public import CFSG.Monster.B.Cbar.Octads
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,7 +64,7 @@ theorem isOctad_iff_mem_octads {O : Finset (Fin 24)} : IsOctad O ↔ O ∈ octad
     · have heq : Multiplicative.toAdd (eY O) = x := by
         funext i
         rw [toAdd_eY]
-        rcases h13_zmod2_cases (x i) with h0 | h1
+        rcases zmod2_cases (x i) with h0 | h1
         · have hi : i ∉ O := by
             rw [← hxsupp, mem_suppFin]
             simp [h0]

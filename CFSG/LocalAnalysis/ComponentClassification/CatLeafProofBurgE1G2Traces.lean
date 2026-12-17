@@ -84,7 +84,7 @@ theorem trace_apply_of_G2_expression
       σ (LinearMap.trace K (RootModule Tag.G2 K)
         ((x : ModGL Tag.G2 K) : Module.End K (RootModule Tag.G2 K))) := by
   rw [hexpr x, Units.val_mul, Units.val_mul, LinearMap.trace_conj,
-    units_map_entrywiseHom_eq_baseChangeGL, trace_baseChangeGL]
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, trace_baseChangeGL]
   rfl
 
 theorem G2_descended_root_SL2_pointwise_inner

@@ -25,7 +25,7 @@ theorem two_spec : ∀ kb ∈ kbList,
   obtain ⟨m, hm, rfl⟩ := List.mem_map.1 hkb
   obtain ⟨k, hk, e⟩ := mem_kbMasks_getD m hm
   have h := allN_spec two_k k hk
-  rw [strictB_eq, e] at h
+  rw [CFSG.KS.PF.strictB_eqP, e] at h
   exact twoC_spec t1Of h
 
 end CertificateChecks.KernelL34W

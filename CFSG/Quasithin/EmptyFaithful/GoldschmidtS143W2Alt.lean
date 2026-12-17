@@ -39,17 +39,9 @@ theorem resWAny_a6 : ResWAny (fun L _ => Nonempty (L ≃* alternatingGroup (Fin 
     (Subtype.val_injective.comp e.injective)
   omega
 
-theorem card_mulAut_alt7 : Nat.card (MulAut (alternatingGroup (Fin 7))) = 5040 := by
-  have hbij := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 7
-    (by norm_num) (by norm_num)
-  let c : Equiv.Perm (Fin 7) →* MulAut (alternatingGroup (Fin 7)) :=
-    MulAut.conjNormal (H := alternatingGroup (Fin 7))
-  rw [← Nat.card_congr (MulEquiv.ofBijective c hbij).toEquiv]
-  simp [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.factorial]
-
 theorem resWAny_a7 : ResWAny (fun L _ => Nonempty (L ≃* alternatingGroup (Fin 7))) :=
   resWAny_of_not_dvd_aut fun _ _ _ _ ⟨e⟩ => by
-    rw [Nat.card_congr (MulAut.congr e).toEquiv, card_mulAut_alt7]
+    rw [Nat.card_congr (MulAut.congr e).toEquiv, EvenSporadicStandard.HSStd.InvCent.Harada.card_mulAut_alt_seven]
     decide
 
 theorem inspWo : InspWo := by

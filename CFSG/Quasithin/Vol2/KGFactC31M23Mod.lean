@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31M23Cases
 public import CFSG.Quasithin.Vol2.KGFactC31Concl
 import CFSG.Quasithin.Vol2.KGFactC31M22Mod
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,10 +40,6 @@ theorem elt_mem_genOf {ws : List (List ℤ)} {j : ℕ} (hj : j < ws.length) :
 
 theorem fix_eq_zero : ∀ y : Fin 2 → Duad.F4, (trU : Matrix (Fin 2) (Fin 2) Duad.F4) *ᵥ y = y →
     (trL : Matrix (Fin 2) (Fin 2) Duad.F4) *ᵥ y = y → y = 0 := by decide
-
-theorem mem_statedSL2 (g : Matrix.SpecialLinearGroup (Fin 2) Duad.F4) :
-    Matrix.SpecialLinearGroup.toGL g ∈ StatedSL 2 Duad.F4 :=
-  CFSG.Quasithin.KGC31.M22.mem_statedSL2 g
 
 theorem concl_duad [Finite A]
     {S M₀ R M V : Subgroup A} (hSs : IsSporadic .M23 ↥S)
@@ -179,8 +181,8 @@ theorem concl_duad [Finite A]
         show x = (m : A) * x * (m : A)⁻¹
         rw [Subgroup.mem_centralizer_iff.mp hxC m m.2, mul_inv_cancel_right])
       exact h1.symm
-    obtain ⟨mU, hmU⟩ := hsurj₀ ⟨_, mem_statedSL2 trU⟩
-    obtain ⟨mL, hmL⟩ := hsurj₀ ⟨_, mem_statedSL2 trL⟩
+    obtain ⟨mU, hmU⟩ := hsurj₀ ⟨_, CFSG.Quasithin.KGC31.M22.mem_statedSL2 trU⟩
+    obtain ⟨mL, hmL⟩ := hsurj₀ ⟨_, CFSG.Quasithin.KGC31.M22.mem_statedSL2 trL⟩
     have h1 := hfix mU
     have h2 := hfix mL
     rw [hmU] at h1
@@ -236,7 +238,7 @@ theorem concl_e8 [Finite A]
     have h1 := card_range_eq hVM₀ α₀ hker₀
     rw [card_eSub, hcM] at h1
     have h2 : Nat.card α₀.range = Nat.card ↥(StatedSL 3 (ZMod 2)) := by
-      rw [E8.card_statedSL3]; omega
+      rw [StatedAPI.card_statedSL_three_zmod_two]; omega
     rw [← MonoidHom.range_eq_top]
     exact Subgroup.eq_top_of_card_eq _ h2
   have hpk : CFSG.pCore 2 ↥M₀ = α₀.ker := by rw [← Hex.pCoreOf_subgroupOf', hO, hker₀]
@@ -388,11 +390,11 @@ theorem config_s [Finite A]
     ((le_of_eq hCW.symm).trans (Subgroup.centralizer_le hRW)).trans
       ((Subgroup.centralizer_le_normalizer _).trans hNR)
   have hM₀W : M₀ ≤ Subgroup.normalizer (Wt : Set A) := by
-    have h := hM₀V.trans (normalizer_le_normalizer_centralizer V)
+    have h := hM₀V.trans (normalizer_le_normalizer_CE V)
     rwa [hCV] at h
   have hWO : M₀ ⊓ Wt ≤ pCoreOf 2 M₀ :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun m hm => mem_normalizer_inf (Subgroup.le_normalizer hm) (hM₀W hm))
+      (fun m hm => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm) (hM₀W hm))
       (hW2.to_le inf_le_right)
   have hWsec : Wt ≤ CFSG.Quasithin.centralizerSection M M₀ (pCoreOf 2 M₀) := by
     intro w hw
@@ -420,7 +422,7 @@ theorem config_s [Finite A]
     rcases simple_map ι hι refData_w.simple (M₀ ⊔ Wt) le_sup_right (sup_le hM₀Mw hWMw)
         (fun g hg => by
           rw [← hNW] at hg
-          exact mem_normalizer_sup (hNWM₀ hg) hg) with h | h
+          exact mem_normalizer_sup' (hNWM₀ hg) hg) with h | h
     · exfalso
       have hM₀le : M₀ ≤ Wt := le_sup_left.trans h.le
       exact hyt (by rw [hWab y (hM₀le hy) t (hVW ht), mul_inv_cancel_right])
@@ -428,7 +430,7 @@ theorem config_s [Finite A]
   have hInf : M₀ ⊓ Wt = Wt := by
     have hN : Mw.map ι ≤ Subgroup.normalizer ((M₀ ⊓ Wt : Subgroup A) : Set A) := fun g hg => by
       rw [← hNW] at hg
-      exact mem_normalizer_inf (hNWM₀ hg) hg
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hNWM₀ hg) hg
     rcases irr_map ι hι inf_le_right hN with h | h
     · exfalso
       have htM : t ∈ M₀ ⊓ Wt := ⟨hVM₀ ht, hVW ht⟩

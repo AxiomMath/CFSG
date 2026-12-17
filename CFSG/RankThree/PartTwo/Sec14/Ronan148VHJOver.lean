@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148VJ2Over
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JHJ
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -10,10 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan148V
 open CFSG.ComponentClassification.J2Cover CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
   CFSG.RankThree.PartTwo.Sec4.Ronan148V Subgroup
 
-theorem centralizer_zpowers_eq {X : Type*} [Group X] (w : X) :
-    centralizer ((zpowers w : Subgroup X) : Set X) = centralizer ({w} : Set X) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
 theorem le_normalizer_or_eq_top_of_mulEquiv {X X' : Type*} [Group X] [Group X'] (ψ : X ≃* X')
     {z : X} {z' : X'} (hz : zpowers (ψ z) = zpowers z')
     (h : ∀ M' : Subgroup X', centralizer ({z'} : Set X') ≤ M' →
@@ -21,7 +19,7 @@ theorem le_normalizer_or_eq_top_of_mulEquiv {X X' : Type*} [Group X] [Group X'] 
     {M : Subgroup X} (hM : centralizer ({z} : Set X) ≤ M) :
     M ≤ normalizer ((zpowers z : Subgroup X) : Set X) ∨ M = ⊤ := by
   have hCz' : centralizer ({z'} : Set X') = centralizer ({ψ z} : Set X') := by
-    rw [← centralizer_zpowers_eq, ← hz, centralizer_zpowers_eq]
+    rw [← centralizer_zpowers_om, ← hz, centralizer_zpowers_om]
   have hCM : centralizer ({z'} : Set X') ≤ M.map ψ.toMonoidHom := by
     rw [hCz']
     intro x hx
@@ -73,7 +71,7 @@ theorem exists_mulEquiv_zpowers_eq {X : Type} [Group X] [Finite X]
   set P3S : Sylow 3 X := hP3Xp.toSylow hP3Xi with hP3S
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P3S Q
   have hQ : (Q : Subgroup X) = P3X.map (MulAut.conj g).toMonoidHom := by
-    rw [← hg, Sec14.coe_sylow_smul_eq_map]
+    rw [← hg, coe_sylow_smul_eq_map]
     rfl
   have hzQ' := hzQ
   rw [hQ] at hzQ'

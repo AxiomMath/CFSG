@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93CovSL
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93PGLType
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -83,7 +84,7 @@ theorem ivk93cov_psl_false {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card
     rw [hA, ← map_pow, hx2, map_one]
   obtain ⟨hKle, hK⟩ := isPComponent_map_of_normal φ hφ h.le h.comp.2
   rw [← hA] at hK hKle
-  have htwo : (2 : F) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have htwo : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   let χ : ↥((B.map φ).subgroupOf (centralizer ({Matrix.ProjGenLinGroup.mk A} : Set _))) →* ↥B :=
     ((B.equivMapOfInjective φ hφ).symm.toMonoidHom).comp
       (Subgroup.subgroupOfEquivOfLe hKle).toMonoidHom
@@ -110,7 +111,7 @@ theorem ivk93cov_l4 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → p ^ f %
     Ivk93CovEmpty (fun X _ => LieModel X .PSL 4 p f) := by
   intro p f hp hp2 hf _
   refine ivk93cov_empty_of_cfg fun J _ _ hJ x _ n B hc => ?_
-  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (hp.odd_of_ne_two hp2).pow
@@ -121,7 +122,7 @@ theorem ivk93cov_l5 : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f % 4 = 3 →
     Ivk93CovEmpty (fun X _ => LieModel X .PSL 5 p f) := by
   intro p f hp hf hmod
   refine ivk93cov_empty_of_cfg fun J _ _ hJ x _ n B hc => ?_
-  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact Nat.odd_iff.mpr (by omega)

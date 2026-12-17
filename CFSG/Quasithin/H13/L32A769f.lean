@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A769e
 public import CFSG.Quasithin.H13.L32A769c
 public import CFSG.Quasithin.H13.L32A769d
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open CFSG.Quasithin.CosetGeom
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-omit [Finite G] in
-theorem relIndex_conjSub (w : G) (A B : Subgroup G) :
-    (conjSub w A).relIndex (conjSub w B) = A.relIndex B :=
-  Subgroup.relIndex_map_map_of_injective A B (MulAut.conj w).injective
 
 theorem sup_eq_R1_of_relIndex (h : Hyp147 G T L V) (h63 : Thm14_7_63)
     (hF : HypF98 T V L (fsuV1 T V) V (hz T V)) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
@@ -74,7 +70,7 @@ theorem relIndex_dvd (h : Hyp147 G T L V) (h63 : Thm14_7_63)
       le_sup_left.trans (Subgroup.relIndex_eq_one.mp h1)
     have hγQ : F8.Uγ V (hz T V) (g : G) ≤ pCoreOf 2 (hz T V) := by
       have := conjSub_mono (k : G)⁻¹ hαQ
-      rwa [conjSub_conjSub_inv, conjSub_eq_self_iff.mpr
+      rwa [conjSub_conjSub_inv, ASVolI.burnsideF437_conjSub_eq_iff.mpr
         (le_normalizer_pCoreOf 2 _ (inv_mem N.mem))] at this
     refine lt_irrefl _ (lt_of_lt_of_le N.dγ_lt fun u hu => ?_)
     have hq := hγQ hu
@@ -100,7 +96,7 @@ theorem conf69 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
     have h1 := (hF.F913_2 N.setup).1.trans ((pCoreOf_le 2 _).trans inf_le_right)
     rw [N.stab_γ hF, ← hUeq] at h1
     have h2 := conjSub_mono (k : G) h1
-    rw [hUeq, conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ N.mem), ← hUeq,
+    rw [hUeq, ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ N.mem), ← hUeq,
       ← conjSub_mul] at h2
     exact h2
   exact ⟨h, hMod, h63, hF, h1222, h1332, h1334, h64, hR,
@@ -124,16 +120,16 @@ theorem exists_sym69 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7
     have := mem_stab_of_smul_eq hh₀1
     rwa [hstabγ₁] at this
   have hUH' : ∀ w ∈ hz T V, conjSub w (conjClosure V (hz T V)) = conjClosure V (hz T V) :=
-    fun w hw => conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ hw)
+    fun w hw => ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ hw)
   have hUH : ∀ w ∈ hz T V, conjSub w (fsuU T V) = fsuU T V := fun w hw => by
     rw [hUeq]
     exact hUH' w hw
   have hQH : ∀ w ∈ hz T V, conjSub w (pCoreOf 2 (hz T V)) = pCoreOf 2 (hz T V) := fun w hw =>
-    conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ hw)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ hw)
   have hHH : ∀ w ∈ hz T V, conjSub w (hz T V) = hz T V := fun w hw =>
-    conjSub_eq_self_iff.mpr (Subgroup.le_normalizer hw)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (Subgroup.le_normalizer hw)
   have hV1H : ∀ w ∈ hz T V, conjSub w (fsuV1 T V) = fsuV1 T V := fun w hw =>
-    conjSub_eq_self_iff.mpr (hF.H_normalizes_V₁ hw)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.H_normalizes_V₁ hw)
   have hUδ' : conjSub (k₂ : G) (fsuU T V) = conjSub (y₀ : G) (fsuU T V) := by
     rw [hUeq]
     exact hUδ
@@ -174,11 +170,11 @@ theorem exists_sym69 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7
   have h5 : (conjSub ((k : G) * g) (pCoreOf 2 (hz T V))).relIndex (fsuU T V) = 4 := by
     rw [← Subgroup.inf_relIndex_left, c.inf_QW]
     exact (relIndex_sup_u0 h hMod h63 hF).2
-  rw [conjSub_mul, ← hUH _ N.mem, relIndex_conjSub] at h5
+  rw [conjSub_mul, ← hUH _ N.mem, S152Fin.relIndex_conjSub] at h5
   have h4 : (pCoreOf 2 (hz T V)).relIndex (conjSub ((h₀ : G) * k₂) (fsuU T V) ⊔
       pCoreOf 2 (hz T V)) = 4 := by
-    rw [A4.relIndex_sup_eq_of_le_normalizer' hWN, conjSub_mul, hUδ', ← conjSub_mul,
-      ← relIndex_conjSub ((h₀ : G) * y₀)⁻¹, conjSub_conjSub_inv, mul_inv_rev, conjSub_mul,
+    rw [relIndex_sup_of_le_normalizer_ctl hWN, conjSub_mul, hUδ', ← conjSub_mul,
+      ← S152Fin.relIndex_conjSub ((h₀ : G) * y₀)⁻¹, conjSub_conjSub_inv, mul_inv_rev, conjSub_mul,
       hQH _ (inv_mem hh₀H), ← pCoreOf_conjSub, hy₀H, pCoreOf_conjSub]
     exact h5
   have hW'comm : ⁅fsuU T V, conjSub ((h₀ : G) * k₂) (fsuU T V)⁆ ≤

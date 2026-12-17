@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotRows
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryNormal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2UnitaryCTQuot
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPartEvenInner
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,7 +61,7 @@ theorem exists_conj_quot_unitaryOdd_two (hset : SeitzSetting G L) {m : ℕ} (hK 
   obtain ⟨⟨-, hZ, hty⟩, -⟩ := hglob
   have hty' : LieModel (nsGlobal e ⧸ center (nsGlobal e)) .PSU (2 * (m + 1) + 1) 2 1 := hty
   have hadm : StatedLieAdmissible .PSU (2 * (m + 1) + 1) 2 1 :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨K', _, h, ⟨ψ⟩⟩ := CatLeafProof.nonempty_mulEquiv_primeFormP_of_lieModel hadm hty'
   have : Finite K' := h.finite
   have hq : ¬(2 * (m + 1) + 1 = 3 ∧ 2 ^ 1 = 2) := by omega
@@ -86,12 +88,12 @@ theorem exists_conj_quot_unitaryOdd_two (hset : SeitzSetting G L) {m : ℕ} (hK 
     rw [← map_mul, hθw, centerQuotAction_mul_self hw2 hg, map_one]
   have hlet : (Nat.card (fixedSubgroup (MulAut.congr ψ θt))).factorization 2 ≤
       1 * (m + 1) ^ 2 + 1 + (1 : ℕ).factorization 2 := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (factorization_card_fixedSubgroup_quot_le hZ (MulEquiv.refl _) ht htN).trans
       (factorization_card_fixedSubgroup_le_of_mem hset (by omega) hKc e ht hKt htN)
   have hlew : (Nat.card (fixedSubgroup (MulAut.congr ψ θw))).factorization 2 ≤
       1 * (m + 1) ^ 2 + 1 + (1 : ℕ).factorization 2 := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (factorization_card_fixedSubgroup_quot_le hZ (MulEquiv.refl _) hw2 hg).trans
       (factorization_card_fixedSubgroup_conj_le hset (by omega) hKc e ht hKt hg)
   obtain ⟨C₁, hC₁, hc₁, θ₁, he₁⟩ :=
@@ -118,7 +120,7 @@ theorem unique_quot_unitaryOdd_two (hset : SeitzSetting G L) {m : ℕ} (hK : Nat
     ∀ g : G, g⁻¹ * t * g ∈ normalizer (nsGlobal e : Set G) →
       g ∈ normalizer (nsGlobal e : Set G) := by
   intro g hg
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   obtain ⟨γ, hγ⟩ := exists_conj_quot_unitaryOdd_two hset hK hm e ht hKt hglob htN g hg
   exact mem_normalizer_nsGlobal_of_conj_centerQuotAction hset hK hm e ht hKt hglob.1.1.1
@@ -139,7 +141,7 @@ theorem exists_conj_quot_unitaryEven_two (hset : SeitzSetting G L) {m : ℕ}
   obtain ⟨⟨-, hZ, hty⟩, -⟩ := hglob
   have hty' : LieModel (nsGlobal e ⧸ center (nsGlobal e)) .PSU (2 * (m + 1)) 2 1 := hty
   have hadm : StatedLieAdmissible .PSU (2 * (m + 1)) 2 1 :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨K', _, h, ⟨ψ⟩⟩ := CatLeafProof.nonempty_mulEquiv_primeFormP_of_lieModel hadm hty'
   have : Finite K' := h.finite
   have hq : ¬(2 * (m + 1) = 3 ∧ 2 ^ 1 = 2) := by omega
@@ -152,7 +154,7 @@ theorem exists_conj_quot_unitaryEven_two (hset : SeitzSetting G L) {m : ℕ}
     set φ := CFSG.ComponentClassification.OutcomeLocal.primeFormOneEquiv h (2 * (m + 1))
     have h1 := unitaryEvenInnerTwoPart_holds 1 K' h (m + 1) (by omega) (φ y)
       (by rw [MulEquiv.orderOf_eq, hy])
-    rw [card_centralizer_map_mulEquiv] at h1
+    rw [card_centralizer_equiv] at h1
     have h0 : (1 : ℕ).factorization 2 = 0 := by simp
     rw [h0]
     simp only [one_mul] at h1 ⊢
@@ -176,7 +178,7 @@ theorem exists_conj_quot_unitaryEven_two (hset : SeitzSetting G L) {m : ℕ}
     have hlew : (Nat.card (fixedSubgroup (MulAut.congr ψ
         (centerQuotAction (nsGlobal e) ⟨g⁻¹ * t * g, hg⟩)))).factorization 2 ≤
           1 * (m + 1) ^ 2 + 1 + (1 : ℕ).factorization 2 := by
-      rw [LinearPilot.card_fixedSubgroup_congr]
+      rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
       exact (factorization_card_fixedSubgroup_quot_le hZ (MulEquiv.refl _) hw2 hg).trans
         (factorization_card_fixedSubgroup_conj_le hset (by omega) hKc e ht hKt hg)
     obtain ⟨C₀, hC₀, hc, θ, he⟩ :=
@@ -213,7 +215,7 @@ theorem unique_quot_unitaryEven_two (hset : SeitzSetting G L) {m : ℕ} (hK : Na
     ∀ g : G, g⁻¹ * t * g ∈ normalizer (nsGlobal e : Set G) →
       g ∈ normalizer (nsGlobal e : Set G) := by
   intro g hg
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   obtain ⟨γ, hγ⟩ := exists_conj_quot_unitaryEven_two hset hK hm e ht hKt hglob htN h2 g hg
   exact mem_normalizer_nsGlobal_of_conj_centerQuotAction hset hK hm e ht hKt hglob.1.1.1
@@ -253,7 +255,7 @@ theorem false_of_unitaryRow_of_quot_of_odd (hset : SeitzSetting G L) {M : Subgro
   have hφ1 : φ ≠ 1 := by
     rintro rfl
     apply hout
-    refine (FixedFourGroup.congr_mem_inner_iff ε _).1 ?_
+    refine (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv ε _).1 ?_
     rw [hnf, map_one]
     exact one_mem _
   have : IsSimpleGroup G := hset.1
@@ -277,7 +279,7 @@ theorem false_of_nsCoverType_unitaryOdd (hset : SeitzSetting G L) {m : ℕ} (hK 
     (hm : 3 ≤ m) (e : L ≃* StatedSp (m + 1) K) {t : G} (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
     (hcov : NsCoverType e .unitaryOdd) : False := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hglob := nsRowGlobalQuot_of_coverType hset hK hm e ht hKt
     (Or.inr (Or.inr (Or.inr rfl))) hcov
@@ -293,7 +295,7 @@ theorem false_of_nsCoverType_unitaryEven (hset : SeitzSetting G L) {m : ℕ}
       ∀ (g : G) (hg : g⁻¹ * t * g ∈ normalizer (nsGlobal e : Set G)),
         ¬ IsCharacteristicP 2
           (fixedSubgroup (centerQuotAction (nsGlobal e) ⟨g⁻¹ * t * g, hg⟩))) : False := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hglob := nsRowGlobalQuot_of_coverType hset hK hm e ht hKt
     (Or.inr (Or.inl rfl)) hcov

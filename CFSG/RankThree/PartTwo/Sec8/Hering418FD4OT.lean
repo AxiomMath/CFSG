@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofGL3
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -12,24 +15,6 @@ open Matrix Matrix.ProjGenLinGroup
 section PGL
 
 variable {F : Type} [Field F]
-
-theorem exists_pow_four_eq [Finite F] [CharP F 2] (d : F) : ∃ e : F, e ^ 4 = d := by
-  have hinj : Function.Injective (fun y : F => y ^ 4) := by
-    intro y z h
-    have h2 : (y - z) ^ 4 = 0 := by
-      have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      have h3 : (y - z) ^ (2 ^ 2) = y ^ (2 ^ 2) - z ^ (2 ^ 2) := sub_pow_char_pow y z 2
-      rw [show (2 : ℕ) ^ 2 = 4 by norm_num] at h3
-      rw [h3]
-      exact sub_eq_zero.mpr h
-    exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h2)
-  exact (Finite.injective_iff_surjective.mp hinj) d
-
-theorem eq_one_of_pow_four_eq_one [CharP F 2] {c : F} (hc : c ^ 4 = 1) : c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h3 : (c - 1) ^ (2 ^ 2) = c ^ (2 ^ 2) - 1 ^ (2 ^ 2) := sub_pow_char_pow c 1 2
-  rw [show (2 : ℕ) ^ 2 = 4 by norm_num, hc, one_pow, sub_self] at h3
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h3)
 
 theorem scalar_eq_scalar_iff {c d : Fˣ} :
     (GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) F) = GeneralLinearGroup.scalar (Fin 3) d ↔
@@ -102,7 +87,7 @@ theorem eq_one_of_pgl3_fixed [Finite F] [CharP F 2] {x u : ProjGenLinGroup (Fin 
     rw [Matrix.GeneralLinearGroup.center_eq_range_scalar] at hB4
     obtain ⟨d, hd⟩ := hB4
     exact ⟨d, hd.symm⟩
-  obtain ⟨e, he⟩ := exists_pow_four_eq (F := F) (d : F)
+  obtain ⟨e, he⟩ := PartOne.S15K.exists_pow_four_eq (K := F) (d : F)
   have he0 : e ≠ 0 := by
     rintro rfl
     rw [zero_pow (by norm_num)] at he

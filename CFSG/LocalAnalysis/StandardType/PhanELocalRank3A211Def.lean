@@ -6,6 +6,7 @@ import CFSG.ClassicalInvolution.Phan.Geometry.Points
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
 public import CFSG.LocalAnalysis.StandardType.PhanELocalAdm
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 

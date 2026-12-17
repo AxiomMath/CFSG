@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.J4.QTRankProof
 public import CFSG.Sporadic.J4.QTRankInvCheck
+import Certificates.Kernel.J4Q.C4025
+import Certificates.Kernel.J4Q.MaskU
 
 public section
 
@@ -57,7 +59,7 @@ theorem Mx_foldl : ∀ (s : List ℕ), (∀ i ∈ s, i < 4) → ∀ (acc : Array
     rw [map_mul, h, Mx_kJ hM (hs i (List.mem_cons_self ..)), rowsMatrix_mulRows]
 
 theorem Mx_Kel {e : ℕ} (he : e < 1024) : Mx (Kel e) = rowsMatrix (KelRows e) := by
-  have := Mx_foldl hM (pcSeq e) (pcSeq_lt e he) idRows 1 (by rw [map_one, rowsMatrix_idRows])
+  have := Mx_foldl hM (pcSeq e) (CertificateChecks.KernelJ4Q.pcSeq_lt e he) idRows 1 (by rw [map_one, rowsMatrix_idRows])
   rw [one_mul] at this
   exact this
 
@@ -166,14 +168,14 @@ theorem eta_conj_root {c : ℕ} (hc0 : c ≠ 0) (hc : c < 2 ^ 11) :
   obtain ⟨o, ho, p, hp, hpc⟩ := orbit_cover c hc hc0
   have hconj := eta_conj_orbit hF ho hp
   rw [hpc] at hconj
-  rcases orbit_roots o ho with h | h
+  rcases EvenSporadicStandard.J4Std.DataMod.orbit_root_cases o ho with h | h
   · left; rwa [h] at hconj
   · right; rwa [h] at hconj
 
 omit hF in
 theorem invAllOK_spec : ∀ x ∈ invData, invOKT (uTab (locMats ()) (locInvs ())) (kRowsTab ()) x =
     true := by
-  have h := invAllOK_true
+  have h := CertificateChecks.KernelJ4Q.invAll_ok
   unfold invAllOK at h
   simpa only [List.all_eq_true] using h
 

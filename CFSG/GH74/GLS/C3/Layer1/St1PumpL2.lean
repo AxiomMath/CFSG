@@ -13,13 +13,6 @@ section Involution
 
 variable {F₀ : Type} [Field F₀] [Finite F₀] {K : Type} [Group K] [Finite K]
 
-private theorem exists_eps_of_l2Field (hF : L2Field F₀) :
-    ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ (Nat.card F₀ : ℤ) ≡ ε [ZMOD 4] := by
-  obtain ⟨t, ht⟩ := hF.1
-  by_cases h : t % 2 = 0
-  · exact ⟨1, Or.inl rfl, by unfold Int.ModEq; omega⟩
-  · exact ⟨-1, Or.inr rfl, by unfold Int.ModEq; omega⟩
-
 theorem solvable_fixedSubgroup_of_involution (hF : L2Field F₀) (hfm : IsFM9 (Nat.card F₀))
     (e : K ≃* L2 F₀) (N : L2Notation e) {y : MulAut K} (hy2 : y ^ 2 = 1) (hy1 : y ≠ 1) :
     Group.IsSolvable ↥(CFSG.GH74.GLS.fixedSubgroup K y) := by
@@ -37,7 +30,7 @@ theorem solvable_fixedSubgroup_of_involution (hF : L2Field F₀) (hfm : IsFM9 (N
     obtain ⟨d, hd⟩ : ∃ d : ℕ, (d : ℤ) = Nat.card F₀ - ε :=
       ⟨(Nat.card F₀ - ε).toNat, Int.toNat_of_nonneg (by have := hF.2; omega)⟩
     have hdih := (ivk_1_3a F₀ hF K e ε hε1 hε d hd u hu).2.1
-    rw [Lemma118.fixedSubgroup_conj]
+    rw [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer]
     exact CFSG.GH74.GLS.IVK.Lifted.isSolvable_of_isDihedralOrder hdih
   · by_cases hyD : y ∈ innDiagSub e
     ·

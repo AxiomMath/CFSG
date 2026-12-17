@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGF4N2RootAut
 import CFSG.LocalAnalysis.StandardType.GGTPNDefs
 import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylNoLine
-import CFSG.LocalAnalysis.ComponentClassification.Walter86.TableII.Component
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
 import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.CenterProofFastPart2
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixFivePumpup
@@ -100,6 +99,13 @@ public import CFSG.Quasithin.EmptyFaithful.S146P13
 public import CFSG.Quasithin.EmptyFaithful.S146P17
 public import CFSG.Quasithin.EmptyFaithful.S146P20
 public import CFSG.Quasithin.EmptyFaithful.SBc14Call
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -169,7 +175,7 @@ theorem ggF4N2J_not_psl2_of_card_sixteen
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card,
       GaloisField.card 2 4 (by decide), hF]
     norm_num)
-  obtain ⟨e⟩ := CFSG.RankThree.PartOne.CTP.nonempty_sl_equiv_of_ringEquiv κ 2
+  obtain ⟨e⟩ := nonempty_sl_equiv_of_ringEquiv κ 2
   let eQ : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃*
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 4) :=
     QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
@@ -211,7 +217,7 @@ theorem ggF4N2J_native_positions_of_model
   let eJQ := QuotientGroup.congr _ _ eJ (Subgroup.map_center_eq eJ)
   have hJ' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective
     hJCa θ.toMonoidHom θ.injective
-  rw [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv] at hJ'
+  rw [Walter.map_centralizer_singleton_mulEquiv] at hJ'
   have hJLlayer : J.subgroupOf L = LargeEvenLayer (Subgroup.centralizer ({a} : Set L)) := by
     apply Subgroup.map_injective L.subtype_injective
     rw [Subgroup.map_subgroupOf_eq_of_le hJL]
@@ -219,7 +225,7 @@ theorem ggF4N2J_native_positions_of_model
   have hJlayer : (J.subgroupOf L).map θ.toMonoidHom =
       LargeEvenLayer (Subgroup.centralizer ({θ a} : Set (ProjOrthDerived (quadMinus 4 F b c)))) := by
     rw [hJLlayer, ← largeEvenLayer_map_of_injective _ θ.injective,
-      CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv]
+      Walter.map_centralizer_singleton_mulEquiv]
   obtain ⟨hQ, hT⟩ := CFSG.ClassicalGroups.Orthogonal.regular_quadMinus (by norm_num : 4 ≤ 4) hbc
   have hm := CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus (by norm_num : 1 ≤ 4) hbc
   have ha5 : (θ a) ^ 5 = 1 := by rw [← map_pow, ← ha, pow_orderOf_eq_one a, map_one]
@@ -270,7 +276,7 @@ theorem ggF4N2J_native_positions
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   obtain ⟨-, F, _, _, hF, b, c, hbc, ⟨e⟩⟩ := ggN2Model_of_centralImage hL eQ
   have : CharP F 2 :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl.charP_two_of_card_four
+    LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card
       (by simpa using hF)
   obtain ⟨e₂⟩ := CFSG.RankThree.CentralLift.nonempty_statedProj_mulEquiv_projOrthDerived
     (coe_quadMinus 4 F b c)
@@ -291,7 +297,7 @@ theorem ggF4N2_innerRepresentative_mem_plane
   have hpre := hcfg.2.2.1
   have hZ := ggN2Center_eq_bot_of_centralImage hL
   have hBsN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hBsEl : IsElemAbelian 5 Bs := hcfg.2.1.2.1
   have hdBs : d ∈ Bs := hcfg.2.1.1 (hpre.1 hdD)
   let dB : Bs := ⟨d, hdBs⟩
@@ -314,7 +320,7 @@ theorem ggF4N2_innerRepresentative_mem_plane
       ⟨⟨a, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm⟩
     rw [CFSG.innerAut_inf_centralizer_eq_map_eqLocus hZ] at hmem
     obtain ⟨a', ha', heq⟩ := Subgroup.mem_map.mp hmem
-    have haa : a' = a := CFSG.mulAutConj_injective_of_center_eq_bot hZ heq
+    have haa : a' = a := conj_injective_of_center_bot hZ heq
     subst a'
     change β a = a at ha'
     have hfix : b * (a : G) * b⁻¹ = a := by
@@ -705,7 +711,7 @@ theorem ggF4N2J_native_fixed_plus_six
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   obtain ⟨-, F, _, _, hF, b, c, hbc, ⟨e⟩⟩ := ggN2Model_of_centralImage hL eQ
   have : CharP F 2 :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl.charP_two_of_card_four
+    LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card
       (by simpa using hF)
   obtain ⟨e₂⟩ := CFSG.RankThree.CentralLift.nonempty_statedProj_mulEquiv_projOrthDerived
     (coe_quadMinus 4 F b c)
@@ -1566,7 +1572,7 @@ theorem sl6FixedMultiplicity_eq_finrank_fixedSubmodule
       Module.finrank F (sl6End F a).fixedSubmodule := by
   classical
   have : Fact (Irreducible (X - 1 : F[X])) :=
-    ⟨CFSG.RankThree.Classical.irreducible_X_sub_one⟩
+    ⟨irreducible_X_sub_one⟩
   have hdeg : (X - 1 : F[X]).natDegree = 1 := by
     simpa using (natDegree_X_sub_C (1 : F))
   by_cases hmem : (X - 1 : F[X]) ∈ primaryFactors (sl6End F a)
@@ -1584,8 +1590,8 @@ theorem sl6FixedMultiplicity_eq_finrank_fixedSubmodule
       simp [hbne]
     have hbot : primaryComponent (sl6End F a) (X - 1) = ⊥ :=
       CFSG.RankThree.Classical.primaryComponent_eq_bot_of_not_mem
-        CFSG.RankThree.Classical.irreducible_X_sub_one
-        CFSG.RankThree.Classical.monic_X_sub_one hmem
+        irreducible_X_sub_one
+        monic_X_sub_one hmem
     rw [hsum, sl6End_fixedSubmodule_eq_primaryComponent, hbot, finrank_bot]
 
 
@@ -1871,10 +1877,10 @@ theorem exists_coordinateTorus_decomposition {a : SL6F4}
       coordBlock45 A₃ ∈ coordT45 := by
   classical
   change a ∈ coordT01 ⊔ (coordT23 ⊔ coordT45) at ha
-  rw [CFSG.SignalizerFunctorTheorem.McBride.mem_sup_iff_of_commute
+  rw [OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute
     (fun x hx y hy => coordT01_commutes_coordT23_45 hx hy)] at ha
   rcases ha with ⟨x, hx, y, hy, hxy⟩
-  rw [CFSG.SignalizerFunctorTheorem.McBride.mem_sup_iff_of_commute
+  rw [OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute
     (fun x hx y hy => coordT23_45_commute hx hy)] at hy
   rcases hy with ⟨z, hz, w, hw, hzw⟩
   rcases Subgroup.mem_zpowers_iff.mp hx with ⟨k₁, hk₁⟩
@@ -2314,7 +2320,7 @@ noncomputable section
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem five_dvd_card_original_J
+public theorem five_dvd_card_original_J
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     {y : G} {K : Subgroup G}
     {Rd Ra : Prop} (hR : GGSecFiveRestGen 5 B Bs x L D J Rd Ra)
@@ -2395,7 +2401,7 @@ theorem ggF4N2K_normalizer_inf_of_original
   have hK_eq' : K = K.map (MulAut.conj g).toMonoidHom :=
     eq_of_pComponents_of_perfect_common hA hA' hJK hJK' hperf
       (g := (g0 : G)) g0.2 hg0_ne hg0_pow
-  exact mem_normalizer_iff_map_conj.mpr hK_eq'.symm
+  exact sz32b_mem_normalizer_iff_map.mpr hK_eq'.symm
 
 
 theorem arbitrary_neighbor_component
@@ -2547,7 +2553,7 @@ private theorem split46_blockFour_apply (A : Matrix.SpecialLinearGroup (Fin 4) F
     split46 ((Matrix.toLin' (blockFour A)) (split46.symm (x, y))) =
       ((A : Matrix (Fin 4) (Fin 4) F4).mulVec x, y) := by
   have h := split46_mulVec_blockFourMat A (split46.symm (x, y))
-  simpa [Matrix.toLin'_apply, coe_blockFour, split46] using h
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, coe_blockFour, split46] using h
 
 private def firstCoord : Submodule F4 (Fin 6 → F4) :=
   Submodule.comap split46.toLinearMap
@@ -2697,7 +2703,7 @@ private theorem split46_blockFour_apply_arbitrary (A : Matrix.SpecialLinearGroup
     split46 ((Matrix.toLin' (blockFour A)) v) =
       ((A : Matrix (Fin 4) (Fin 4) F4).mulVec (split46 v).1, (split46 v).2) := by
   have h := split46_mulVec_blockFourMat A v
-  simpa [Matrix.toLin'_apply, coe_blockFour] using h
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, coe_blockFour] using h
 
 private theorem blockFour_fixes_lastCoord (A : Matrix.SpecialLinearGroup (Fin 4) F4)
     {v : Fin 6 → F4} (hv : v ∈ lastCoord) :
@@ -2740,8 +2746,8 @@ private theorem X_sub_one_mem_primaryFactors (A0 : SL2F4) (hAord : orderOf A0 = 
     rw [fixedSubmodule_block45End A0 (coordBlock45_no_fixed A0 hAord hA1)]
     exact mem_firstCoord.mpr (by simp [v])
   exact CFSG.RankThree.PartOne.KCLinPlane.mem_primaryFactors_of_ne_zero
-    CFSG.RankThree.Classical.irreducible_X_sub_one
-    CFSG.RankThree.Classical.monic_X_sub_one hvne hvmem
+    irreducible_X_sub_one
+    monic_X_sub_one hvne hvmem
 
 
 private def firstCoordEquiv : firstCoord ≃ₗ[F4] (Fin 4 → F4) where
@@ -3121,7 +3127,7 @@ private theorem gFirstLin_det_one (g : SL6F4)
     (hgfixlast : ∀ v ∈ lastCoord, sl6End F4 g v = v) :
     LinearMap.det (gFirstLin g hgpres) = 1 := by
   have hdetg : LinearMap.det (sl6End F4 g) = 1 := by
-    rw [sl6End, coe_slGL, LinearMap.det_toLin']
+    rw [sl6End, coe_slGL, Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact g.2
   have hconj := LinearMap.det_conj (sl6End F4 g) split46
   change LinearMap.det (split46.conj (sl6End F4 g)) = LinearMap.det (sl6End F4 g) at hconj
@@ -4210,7 +4216,7 @@ theorem ggF4N2K_complementary_centralizer_of_literal_J
       ((blockM.map (K.subtype.comp ψ) : Subgroup G) : Set G) =
       (Subgroup.centralizer ((blockM.map ψ : Subgroup K) : Set K)).map K.subtype := by
     rw [hM]
-    exact (CFSG.RankThree.Coprime.map_subtype_centralizer K (blockM.map ψ)).symm
+    exact (map_subtype_centralizer_eq_inf K (blockM.map ψ)).symm
   have hcompker : (K.subtype.comp ψ).ker ≤ Subgroup.center SL6F4 := by
     rw [MonoidHom.ker_comp_of_injective ψ K.subtype K.subtype_injective]
     exact hker
@@ -4265,7 +4271,7 @@ theorem tv03_one_order : orderOf (CFSG.StandardType.tv03 (1 : F4)) = 2 := by
   have hne : CFSG.StandardType.tv03 (1 : F4) ≠ 1 := by
     intro h
     have h03 := congrArg (fun g : SL4F4 => (g : Matrix (Fin 4) (Fin 4) F4) 0 3) h
-    simp [CFSG.StandardType.tv03, Matrix.SpecialLinearGroup.transvection_coe] at h03
+    simp [CFSG.StandardType.tv03] at h03
   exact orderOf_eq_prime hsq hne
 
 private theorem exists_rootQuotientEquiv
@@ -4333,7 +4339,7 @@ theorem chart_K_structure
   have hKcore : CFSG.pCore 2 ↥K = ⊥ :=
     CFSG.Quasithin.pCore_eq_bot_of_surjective_of_ker_le_center ψ hSurj hker hSLcore
   have hOddK : Odd (Nat.card (Subgroup.center ↥K)) :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.odd_card_center_of_pCore_eq_bot hKcore
+    GroupTheory.odd_card_center_of_pCore hKcore
   have hPle : CFSG.pPrimeCore 5 ↥K ≤ Subgroup.center ↥K :=
     CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoInAux.pPrimeCore_le_center_of_quasisimple
       hKqOpen Nat.prime_five hpK
@@ -4341,7 +4347,7 @@ theorem chart_K_structure
     QuotientGroup.mk' (CFSG.pPrimeCore 5 ↥K)
   have hcenterQ : Subgroup.center (↥K ⧸ CFSG.pPrimeCore 5 ↥K) =
       (Subgroup.center ↥K).map q :=
-    CFSG.Quasithin.SteinbergBT.center_quotient_eq_map_center
+    center_quotient_eq_map_center
       (A := CFSG.pPrimeCore 5 ↥K) hPle
   have hkernel : ggPComponentRootKernelInA 5 K = Subgroup.center ↥K := by
     rw [ggPComponentRootKernelInA, hcenterQ, Subgroup.comap_map_eq]
@@ -4352,7 +4358,7 @@ theorem chart_K_structure
       (QuotientGroup.mk'_surjective (CFSG.pPrimeCore 5 ↥K))
       (by rw [QuotientGroup.ker_mk']; exact hPle) hKcore
   have hZ : Odd (Nat.card (Subgroup.center (↥K ⧸ CFSG.pPrimeCore 5 ↥K))) :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.odd_card_center_of_pCore_eq_bot hQcore
+    GroupTheory.odd_card_center_of_pCore hQcore
   have hOdd : Odd (Nat.card (CFSG.Assembly.LargeEvenPPrimeCoreOf 5 K)) :=
     CFSG.StandardType.ggOdd_card_pPrimeCoreOf_of_isQuasisimple hKqAssembly hpK hOddK
   exact ⟨hKq, hOddSL, hOddK, hPle, hkernel, hZ, hOdd⟩
@@ -5117,7 +5123,7 @@ public theorem actual_neighbour_inner_centralizer_packet
   have hImageLe : (Subgroup.centralizer ({u} : Set Y)).map pi ≤
       Subgroup.centralizer ({pi u} : Set (adjointGroup Tag.F4 F)) := by
     simpa using Subgroup.map_centralizer_le_centralizer_image ({u} : Set Y) pi
-  have hImageNormal := CFSG.ComponentClassification.Walter86.TableII.normal_map_centralizer
+  have hImageNormal := normal_map_centralizer
     pi hSurj hKer.le u
   have hImageSub : IsSubnormal ((Subgroup.centralizer ({u} : Set Y)).map pi)
       (Subgroup.centralizer ({pi u} : Set (adjointGroup Tag.F4 F))) :=

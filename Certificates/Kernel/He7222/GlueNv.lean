@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.He7222.NvSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.OrbRow.LevelSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Sporadic.Schreier.PairHeClassesBase
 
 public section
 
@@ -29,9 +31,6 @@ theorem comm_pow_mod {G : Type*} [Group G] {y τ : G} {p e : ℕ} (hp : Commute 
   rw [e1]
   exact (hp.pow_left _).inv_left
 
-theorem conj_eq_of_commute {G : Type*} [Group G] {y τ : G} (h : Commute y τ) : y * τ * y⁻¹ = τ := by
-  rw [h.eq, mul_inv_cancel_right]
-
 theorem nv_false {G : Type*} [Group G] {τ s y : G} (hs2 : s * s = 1) (hts : τ * s = s * τ)
     (hyτ : y * τ * y⁻¹ = s) (hsτ : s ≠ τ) (hs1 : s ≠ 1)
     (hys : y * s * y⁻¹ = τ ∨ y * s * y⁻¹ = s ∨ y * s * y⁻¹ = τ * s ∨ y * s * y⁻¹ = 1)
@@ -43,7 +42,7 @@ theorem nv_false {G : Type*} [Group G] {τ s y : G} (hs2 : s * s = 1) (hts : τ 
   have h1 : ∀ k, Commute (y ^ k) τ → k = 1 → False := fun k hk hk1 => by
     subst hk1
     rw [pow_one] at hk
-    exact hsτ (by rw [← hyτ]; exact conj_eq_of_commute hk)
+    exact hsτ (by rw [← hyτ]; exact CFSG.twDec_conj_eq_of_commute hk)
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hes
   rcases hys with hys | hys | hys | hys
   ·
@@ -77,7 +76,7 @@ theorem nv_false {G : Type*} [Group G] {τ s y : G} (hs2 : s * s = 1) (hts : τ 
       have h17 : (17 : ℕ) % 3 = 2 := by norm_num
       rw [h17] at this
       apply hs1
-      have e2 := conj_eq_of_commute this
+      have e2 := CFSG.twDec_conj_eq_of_commute this
       rw [h2, hys] at e2
       calc s = τ⁻¹ * (τ * s) := by group
         _ = 1 := by rw [e2, inv_mul_cancel]
@@ -175,7 +174,7 @@ theorem a0_nv_cls
     z * rep0P 4 * z⁻¹ = rep0P 4 ∨ z * rep0P 4 * z⁻¹ = heGenPerm 0 * rep0P 4 := by
   obtain ⟨f, hf, rfl⟩ := a0_cent_chain.2 z hz
   have hτ2 : heGenPerm 0 * heGenPerm 0 = 1 := by
-    rw [← sq, ← orderOf_heA0]
+    rw [← sq, ← CFSG.Sporadic.Schreier.orderOf_heGenPerm_zero]
     exact pow_orderOf_eq_one _
   refine pair_prod hτ2 _ fun g hg => ?_
   simp only [List.mem_map, List.mem_range] at hg
@@ -197,7 +196,7 @@ theorem a0_scan2 :
   rw [s2] at hcj
   have hτP := heGenPerm_mem (by norm_num : (0 : ℕ) < 2)
   have hτ2 : heGenPerm 0 * heGenPerm 0 = 1 := by
-    rw [← sq, ← orderOf_heA0]
+    rw [← sq, ← CFSG.Sporadic.Schreier.orderOf_heGenPerm_zero]
     exact pow_orderOf_eq_one _
   have hsC := (prep_rep0 r4).2
   have hsP := (mem_centralizerIn.1 hsC).1
@@ -226,7 +225,7 @@ theorem a0_scan2 :
   obtain ⟨⟨hkh, -⟩, -⟩ := hnv
   have hshr := Nat.eq_of_beq_eq_true ch7222shr
   have hl : scH.length = 8 := by
-    rw [← lenS_eq]
+    rw [← CFSG.KC.OrbRow.cent_lenS]
     exact Nat.eq_of_beq_eq_true ch7222hlen
   have hinv := (invLK_sound ch7222ih).2 2 (by rw [hl]; norm_num)
   have hHI : PRep 8330 14 (getS scHI 2) (hP 2)⁻¹ := by

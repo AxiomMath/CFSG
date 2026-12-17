@@ -14,20 +14,6 @@ namespace CFSG.Quasithin.H153
 open CFSG.ASVolI.ChH CFSG.Open CFSG.Monster.Code CFSG.Quasithin CFSG.Quasithin.H.Mathieu
   CFSG.Quasithin.H.Coc24 CFSG.Quasithin.H.ModChk CFSG.Quasithin.H.FixSyl CFSG.Quasithin.H.ZTrans
 
-theorem z0_mul_self : z0 * z0 = 1 := by
-  rw [← toW_xor, Nat.xor_self, toW_zero]
-
-theorem z0_ne_one : z0 ≠ 1 := by
-  intro h
-  have : (31 : ℕ) = 0 := toW_inj (by norm_num) (by norm_num) (h.trans (toW_zero 11).symm)
-  omega
-
-theorem orderOf_z0 : orderOf z0 = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact z0_mul_self) z0_ne_one
-
-theorem card_zpowers_z0 : Nat.card ↥(Subgroup.zpowers z0) = 2 := by
-  rw [Nat.card_zpowers, orderOf_z0]
-
 theorem zpowers_z0_lt_W0 : Subgroup.zpowers z0 < W0 := by
   refine lt_of_le_of_ne ((Subgroup.zpowers_le).2 z0_mem_W0) fun h => ?_
   have h1 : Nat.card ↥(Subgroup.zpowers z0) = Nat.card ↥W0 :=
@@ -128,7 +114,7 @@ theorem transv_std_surj (τ : MulAut ↥W0)
     have h5 : (⟨toW 11 (w0Basis.getD ((3 : Fin 7) : ℕ) 0), hb 3⟩ : ↥W0) = 1 :=
       τ.injective (h4.trans (map_one τ).symm)
     have h6 : toW 11 (w0Basis.getD ((3 : Fin 7) : ℕ) 0) = 1 := congrArg Subtype.val h5
-    exact z0_ne_one (h31 ▸ h6)
+    exact EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.coc24_z0_ne_one (h31 ▸ h6)
   obtain ⟨c, hc⟩ := pat_check ε hε3
   set g := rho11 AutPerm le_rfl ⟨ksP c, ksP_mem_autPerm c⟩ with hg
   refine ⟨g, mem_img11_KSp.2 ⟨c, rfl⟩, ?_⟩

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.Symplectic.CycNode
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherSubflag
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.Symplectic.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,25 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.Symplectic
 
 noncomputable section
-
-private theorem s16c11_case2lie_sp_eq_one_of_ne_zero {K : Type} [Field K] (hK : Nat.card K = 2)
-    {x : K} (hx : x ≠ 0) : x = 1 := by
-  have : Subsingleton Kˣ :=
-    (Nat.card_eq_one_iff_unique.mp (by rw [Nat.card_units, hK])).1
-  exact congrArg Units.val (Subsingleton.elim (Units.mk0 x hx) 1)
-
-private theorem s16c11_case2lie_sp_eq_zero_or_eq_one {K : Type} [Field K] (hK : Nat.card K = 2)
-    (x : K) : x = 0 ∨ x = 1 := by
-  by_cases hx : x = 0
-  · exact Or.inl hx
-  · exact Or.inr (s16c11_case2lie_sp_eq_one_of_ne_zero hK hx)
-
-private theorem s16c11_case2lie_sp_borel_eq_unipotent {r : ℕ} {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) :
-    SymplecticFlag.borelSubgroup r K = SymplecticFlag.unipotent r K := by
-  refine (Subgroup.eq_of_le_of_card_ge SymplecticFlag.unipotent_le_borelSubgroup ?_).symm
-  rw [SymplecticFlag.card_borelSubgroup, SymplecticFlag.card_unipotent, hK]
-  simp
 
 private theorem s16c11_case2lie_sp_e1_ne_zero {r : ℕ} (hr : 2 ≤ r) {K : Type} [Field K] :
     (Pi.single (Sum.inl ⟨0, by omega⟩) (1 : K) : Fin r ⊕ Fin r → K) ≠ 0 := by
@@ -117,7 +99,7 @@ theorem s16c11_case2lie_sp_unipotent_fixes {r : ℕ} (hr : 2 ≤ r) {K : Type} [
       (Sum.inl ⟨0, by omega⟩) ≠ 0 := by
     intro hc0
     exact hgvne (by rw [hw, hc0, zero_smul])
-  rw [hw, s16c11_case2lie_sp_eq_one_of_ne_zero hK hc, one_smul]
+  rw [hw, eq_one_of_card_two hK hc, one_smul]
 
 private theorem s16c11_case2lie_sp_mem_unipotent_of_mem_flagStabilizer_of_fix {r : ℕ}
     (hr : 2 ≤ r) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) {g : StatedSp r K}
@@ -152,7 +134,7 @@ private theorem s16c11_case2lie_sp_mem_unipotent_of_mem_flagStabilizer_of_fix {r
         exact s16c11_case2lie_sp_mulVec_mem_isoFlag_one hr hgv' hw
     · have hi2 : 2 ≤ i := by omega
       exact SymplecticHigher.mem_flagStabilizer.mp hgX i ⟨hi2, hir⟩
-  rwa [s16c11_case2lie_sp_borel_eq_unipotent hK] at hgB
+  rwa [RankThreeTheoremC.ParabCensus.borelSubgroup_eq_unipotent_of_card_two hK] at hgB
 
 private theorem s16c11_case2lie_sp_isoFlag_two_cases {r : ℕ} (hr : 2 ≤ r) {K : Type} [Field K]
     (hK : Nat.card K = 2) {w : Fin r ⊕ Fin r → K} (hw : w ∈ SymplecticFlag.isoFlag r K 2)
@@ -167,8 +149,8 @@ private theorem s16c11_case2lie_sp_isoFlag_two_cases {r : ℕ} (hr : 2 ≤ r) {K
     have h0 : (j : ℕ) ≠ 0 := fun h => hj0 (Fin.ext h)
     have h1 : (j : ℕ) ≠ 1 := fun h => hj1 (Fin.ext h)
     omega
-  rcases s16c11_case2lie_sp_eq_zero_or_eq_one hK (w (Sum.inl ⟨0, by omega⟩)) with h0 | h0 <;>
-    rcases s16c11_case2lie_sp_eq_zero_or_eq_one hK (w (Sum.inl ⟨1, by omega⟩)) with h1 | h1
+  rcases eq_zero_or_eq_one_of_card hK (w (Sum.inl ⟨0, by omega⟩)) with h0 | h0 <;>
+    rcases eq_zero_or_eq_one_of_card hK (w (Sum.inl ⟨1, by omega⟩)) with h1 | h1
   · exfalso
     apply hw0
     funext x

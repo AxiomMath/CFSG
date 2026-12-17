@@ -7,6 +7,11 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Data
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporAut168
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporTh7
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
+import Certificates.Kernel.B3S3.M24Facts
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -34,7 +39,7 @@ theorem not_isChevSimple_of_not_lieOrder
       simp only [ambiguousChev] at hi
       have hc : Nat.card T = n.factorial / 2 :=
         (Nat.card_congr e.toEquiv).trans
-          (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+          (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
       rw [hT] at hc
       rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
       · exact h60 (by rw [hc]; decide)
@@ -62,7 +67,7 @@ theorem qtypeOK_three_of_card_dvd_360
       omega
     interval_cases c <;> omega
   rcases hcases with h | h | h | h | h | h
-  · obtain ⟨fA⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h
+  · obtain ⟨fA⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h
     exact qtypeOK_A5 (Or.inl rfl) fA
   · exact qtypeOK_of_card hb h (by norm_num) (by norm_num)
       (by simp only [Nat.primeFactorsList_ofNat]; decide +kernel) (by decide) (by decide)
@@ -83,7 +88,7 @@ theorem qcompOK_three_of_card_dvd_1080
     [Finite Q] {k : Q} (hk3 : orderOf k = 3)
     (hk : Nat.card (Subgroup.centralizer ({k} : Set Q)) ∣ 1080) : QCompOK 3 k := by
   intro I hI
-  obtain ⟨hs, hnab⟩ := KDSpor.pSimple_simple_nonab Nat.prime_three hI
+  obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hI
   have := hs
   have h3 : 3 * Nat.card (PSimple 3 I) ∣ 1080 :=
     (prime_mul_card_pSimple_dvd_cent Nat.prime_three hk3 hI.1).trans hk
@@ -103,7 +108,7 @@ theorem qrow_three_of_check_1080 {s : TauCeti.SporadicName}
   obtain ⟨hcardP, hcls⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.B3S3.check_card_order_sound D hA hB hD
   refine qrow_of_model hOut b
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcardP]; exact hpr))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcardP]; exact hpr))
     fun x hx => ?_
   have hx3 : orderOf (x : Equiv.Perm (Fin D.n)) = 3 := by rw [Subgroup.orderOf_coe]; exact hx
   obtain ⟨c, hc, hcc⟩ := hcls x x.2 hx3
@@ -140,7 +145,7 @@ theorem qcompOK_three_of_card_dvd_1080_or_504
   rcases hk with hk | hk
   · exact qcompOK_three_of_card_dvd_1080 hb hk3 hk
   · intro I hI
-    obtain ⟨hs, hnab⟩ := KDSpor.pSimple_simple_nonab Nat.prime_three hI
+    obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hI
     have := hs
     have h3 : 3 * Nat.card (PSimple 3 I) ∣ 504 :=
       (prime_mul_card_pSimple_dvd_cent Nat.prime_three hk3 hI.1).trans hk
@@ -162,7 +167,7 @@ theorem qrow_three_of_check_1080_504 {s : TauCeti.SporadicName}
   obtain ⟨hcardP, hcls⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.B3S3.check_card_order_sound D hA hB hD
   refine qrow_of_model hOut b
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcardP]; exact hpr))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcardP]; exact hpr))
     fun x hx => ?_
   have hx3 : orderOf (x : Equiv.Perm (Fin D.n)) = 3 := by rw [Subgroup.orderOf_coe]; exact hx
   obtain ⟨c, hc, hcc⟩ := hcls x x.2 hx3
@@ -182,7 +187,7 @@ theorem qrow_M24_three
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges)
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     I1416QRow .M24 3 :=
-  qrow_three_of_check_1080_504 hOut hb m24S3Data Certificates.certificate13512 rep_m24A
+  qrow_three_of_check_1080_504 hOut hb m24S3Data CertificateChecks.KernelB3S3.M24.m24_ok rep_m24A
     rep_m24B (hbr .M24).some CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
     (by rw [show m24S3Data.ord = 244823040 from rfl]; norm_num) (by decide +kernel)
 

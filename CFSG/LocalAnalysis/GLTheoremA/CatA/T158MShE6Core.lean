@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcU2Ind
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NBase
 public import CFSG.Fischer.Classification.Recognition.Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgCore
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -51,9 +52,9 @@ omit [Finite C] in
 theorem glaPComponent_eq_of_le_component {q : ℕ} {X J K : Subgroup C}
     (hJ : GLAPComponent q X J) (hK : CFSG.Open.IsComponentOf K X) (hJK : J ≤ K) : J = K := by
   have hperf : ⁅J, J⁆ = J := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hJ
-  have hne : J ≠ ⊥ := CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hJ
+  have hne : J ≠ ⊥ := GLTheoremB.MovingAround.glaPComponent_ne_bot' hJ
   have hsub : CFSG.Open.IsSubnormal J K :=
-    CFSG.LocalAnalysis.GLTheoremB.isSubnormal_of_le_of_le hJ.2.1 hJK hK.1
+    Quasithin.A3.subnormal_of_le_of_le hJ.2.1 hJK hK.1
   rcases CFSG.Fischer.Classification.Recognition.IsSubnormal.eq_or_le_center hsub hK.2.2 with h | h
   · exact h
   · exfalso
@@ -89,7 +90,7 @@ theorem glaPComponent_map_eq_rationalComponent {τ : Tag} {Lf : Type} [Field Lf]
   set R : KernelComponent (rootCharHom a) → Subgroup (ModGL τ Lf) :=
     fun i => rationalComponent S.ρ S.Γ (rootCharHom a) i
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {d} := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj ι hι β d hβ, hrange]
+    rw [S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β d hβ, hrange]
   have hcomapfix : (S.Γ ⊓ Subgroup.centralizer {d}).comap ι = fixSubgroup β := by
     rw [← hfix]
     exact Subgroup.comap_map_eq_self_of_injective hι _
@@ -101,7 +102,7 @@ theorem glaPComponent_map_eq_rationalComponent {τ : Tag} {Lf : Type} [Field Lf]
     intro i
     obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S hT i.1
     exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub,
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple i.2⟩
+      T263.DX.open_of_native i.2⟩
   have hRrange : ∀ i : Q, R i.1 ≤ ι.range := fun i => (hcompR i).1.trans hCdrange
   let F : Q → Subgroup C := fun i => (R i.1).comap ι
   have hF : ∀ i : Q, IsComponentOf (F i) (fixSubgroup β) := by
@@ -148,7 +149,7 @@ theorem map_le_iSup_rationalComponent {G : Type} [Group G] {τ : Tag} {Lf : Type
       rw [mul_assoc, hkc, ← mul_assoc, inv_mul_cancel, one_mul]
     exact hind k k hkd
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj ι hι β _ hβ, hrange]
+    rw [S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β _ hβ, hrange]
   have hKperf' : ⁅K.subgroupOf L, K.subgroupOf L⁆ = K.subgroupOf L := by
     apply Subgroup.map_injective L.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hKL, hKperf]
@@ -278,7 +279,7 @@ theorem t158E6LangData_of_modelData {G : Type} [Group G] [Finite G] {L J A : Sub
     intro h0
     have h23 := (CharP.cast_eq_zero_iff Lf 2 3).1 h0
     omega
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S hp hpL
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL
     (fun h => by cases h) hT hap h1
   obtain ⟨i, hqs, hRi⟩ := glaPComponent_map_eq_rationalComponent S hp ι hι hrange β hβ hT hap h1 hTame hp
     hJcomp

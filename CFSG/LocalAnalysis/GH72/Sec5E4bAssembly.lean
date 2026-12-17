@@ -62,7 +62,7 @@ theorem exists_isCovering_b2_of {p : ℕ} (hp : p.Prime)
     ∃ H, 𝔖.IsCovering p A H := by
   by_contra hno
   obtain ⟨D, hDp, hAD, hAD', hDgen⟩ := hD
-  obtain ⟨P, hP, hDP⟩ := exists_isMaxInvIn_ge (H := ⊤) le_top hDp hAD
+  obtain ⟨P, hP, hDP⟩ := exists_isMaxInvIn_le (H := ⊤) le_top hDp hAD
   have hW : ∀ K, CFSG.IsPLocal p K → A ≤ K →
         Covers K (𝔖.sec5Roles hAS hA).swap.N₀ (O (𝔖.sec5Roles hAS hA).swap.N) →
         ¬ Sec4Setting.PConstrainedWrt p A K (𝔖.sec5Roles hAS hA).swap.X :=

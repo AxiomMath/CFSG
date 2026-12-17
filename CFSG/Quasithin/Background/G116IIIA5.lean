@@ -161,7 +161,7 @@ theorem IsA5Module.fixes_of_commute {L : Subgroup (GLV V)} {I : Submodule (ZMod 
   let T : ↥(permCore 5) →ₗ[ZMod 2] ↥(permCore 5) := ψ.toLinearMap ∘ₗ cI ∘ₗ ψ.symm.toLinearMap
   have hT : ∀ i : ↥I, T (ψ i) = ψ ⟨c i, hcI i i.2⟩ := by
     intro i
-    simp only [T, cI, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [T, cI, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     rfl
   obtain ⟨a, ha⟩ := permCore_five_endo_scalar T (by
     intro σ y y' hyy'

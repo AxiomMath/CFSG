@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C35InspLevi
 public import CFSG.Quasithin.Background.C35InspL45C
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -71,7 +72,7 @@ theorem le_pCoreOf [Finite A] (hD : C35Base K Y M₀ V) :
     exact Subgroup.le_normalizer.trans (normalizer_le_normalizer_perfectCore Y)
   refine ⟨?_, ?_⟩
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hD.V_le ?_ ?_
-    · exact le_normalizer_of_comm hD.V_comm
+    · exact le_normalizer_of_commutator_eq1521 hD.V_comm
     · exact fun x => ⟨1, Subtype.ext (by simpa using hD.V_elem.2 x x.2)⟩
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((Subgroup.map_subtype_le _).trans hMY) ?_

@@ -3,9 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveLeU42O8Act
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ICitedHyp111K
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Lat2
-public import Certificates.Certificate2012
 public import Certificates.Certificate4161
-public import Certificates.Certificate10010
 public import Certificates.Certificate10011
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvU42
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommGeneric
@@ -23,15 +21,11 @@ public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -113,7 +107,6 @@ import CFSG.LocalAnalysis.GLTheoremA.S4S.Inputs
 import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 import CFSG.Models.Transport
-import CFSG.Quasithin.Background.F3
 import CFSG.Quasithin.Background.F9FiveStruct
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 import CFSG.Quasithin.H13.A5S1326
@@ -142,7 +135,7 @@ theorem center_eq_bot
     Subgroup.center ↥Y = ⊥ := by
   have hodd : Odd (Nat.card (Subgroup.center ↥Y)) :=
     CFSG.Quasithin.SteinbergCD.odd_card_center_of_pCore_eq_bot
-      (ParabComm.pCore_eq_bot_of_pCoreOf hO)
+      (Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf hO)
   obtain ⟨-, ⟨eM⟩⟩ := CFSG.LieType.Multipliers.U42.multiplier_PSU_four_two _
     (lieModel_of_isLieOver h)
   have hdvd := card_center_dvd_card_griessHopfMultiplier (Q := ↥Y) ⟨hY.1⟩ (MulEquiv.refl _)
@@ -159,14 +152,6 @@ theorem lieModel {A : Type} [Group A] {Y : Subgroup A} (hcen : Subgroup.center �
   refine TransvW.U42.lieModel_of_twistedA d ⟨q, ?_, hd⟩
     (((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).symm.trans e)
   rw [TauCeti.PrimePower.card_def, hqp, hqe, pow_one]
-
-theorem isSylowTwoOf_top_subgroupOf {A : Type} [Group A] {Y T : Subgroup A}
-    (hT : IsSylowTwoOf T Y) : IsSylowTwoOf (T.subgroupOf Y) (⊤ : Subgroup ↥Y) := by
-  refine ⟨le_top, hT.2.1.comap_of_injective Y.subtype Y.subtype_injective, ?_⟩
-  have h1 : ((T.subgroupOf Y).subgroupOf (⊤ : Subgroup ↥Y)).index = (T.subgroupOf Y).index :=
-    Subgroup.relIndex_top_right _
-  rw [h1]
-  exact hT.2.2
 
 theorem normalizer_subgroupOf_le {A : Type} [Group A] {Y T P : Subgroup A} (hTY : T ≤ Y)
     (hTN : Y ⊓ Subgroup.normalizer (T : Set A) ≤ P) :
@@ -190,7 +175,7 @@ theorem exists_overgroup_borel
       CFSG.Quasithin.H13.F431.U42.B0 ≤ H ∧ Nat.card H = Nat.card P := by
   obtain ⟨hPY, T, hT, hTN⟩ := hP
   have hT'' : IsSylowTwoOf ((T.subgroupOf Y).map e.toMonoidHom) ⊤ :=
-    CFSG.Quasithin.H13.F431.U42.isSylowTwoOf_top_map' e (isSylowTwoOf_top_subgroupOf hT)
+    CFSG.Quasithin.H13.F431.U42.isSylowTwoOf_top_map' e (Quasithin.isSylowTwoOf_top_subgroupOf' hT)
   obtain ⟨c, hc⟩ := CFSG.Quasithin.H13.F431.U42.exists_conj_isSylowTwoOf_top hT''
     CFSG.Quasithin.H13.F431.U42.isSylow_T
   let e' : ↥Y ≃* CFSG.Quasithin.H13.F431.U42.Y := e.trans (MulAut.conj c)

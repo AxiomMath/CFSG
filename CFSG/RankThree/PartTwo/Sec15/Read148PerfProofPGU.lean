@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Res6ProofPGLFacts
 import CFSG.RankThree.PartTwo.Sec13.Item13ResProofCentral
 import CFSG.RankThree.PartTwo.Sec17.Item17Res2ProofL3Two
 import CFSG.RankThree.PartTwo.KFacts.KS14PGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeCover
 
 public section
 
@@ -16,12 +19,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.Assembly.RankThreeEven (projImage)
 open Matrix (ProjGenLinGroup GeneralLinearGroup)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
-
-theorem isoLThreePi_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X') {p n : ℕ}
-    [Fact p.Prime] (h : Sec4.IsoLThreePi X' p n) : Sec4.IsoLThreePi X p n := by
-  rcases h with ⟨h1, ⟨φ⟩⟩ | ⟨h1, ⟨φ⟩⟩
-  · exact Or.inl ⟨h1, ⟨e.trans φ⟩⟩
-  · exact Or.inr ⟨h1, ⟨e.trans φ⟩⟩
 
 theorem exists_pgu_structure {P : Type} [Group P] [Finite P] {p f : ℕ}
     (h : Sec14.IsZ3PGLThreeAt P p f) (h2 : p ^ f = 2) :
@@ -41,7 +38,7 @@ theorem exists_pgu_structure {P : Type} [Group P] [Finite P] {p f : ℕ}
     refine Subgroup.Normal.of_commutator_le ↥PG fun x hx => ?_
     rw [hPS', Subgroup.mem_subgroupOf]
     have hx' : (x : ProjGenLinGroup (Fin 3) K) ∈ ⁅PG, PG⁆ := by
-      rw [← map_subtype_commutator]
+      rw [← Subgroup.map_subtype_commutator]
       exact ⟨x, hx, rfl⟩
     exact Sec14.Item148PtRes2.commutator_projImage_glPi_le hπ hx'
   set N : Subgroup (Multiplicative (ZMod 3) × ↥PG) :=
@@ -94,7 +91,7 @@ theorem exists_pgu_structure {P : Type} [Group P] [Finite P] {p f : ℕ}
       map_mul' := fun x y => rfl }
   obtain ⟨hp, hiso⟩ := Sec13.ResProof.isoLThreePi_projImage_slPi hK hq
   have hisoS : Sec4.IsoLThreePi ↥S p f :=
-    isoLThreePi_of_mulEquiv ((e1.trans e2).trans (Subgroup.subgroupOfEquivOfLe hSG)) hiso
+    Sec14.isoLThreePi_of_mulEquiv148 ((e1.trans e2).trans (Subgroup.subgroupOfEquivOfLe hSG)) hiso
   obtain ⟨T⟩ := (Sylow.nonempty : Nonempty (Sylow 3 ↥S))
   obtain ⟨-, -, hT3, hTn, hTc⟩ := Sec17.Proof17Res2.u32_structure hK.one_le hisoS h2 T
   refine ⟨S, (T : Subgroup ↥S).map S.subtype, Subgroup.normal_comap _, hcube, hindex,
@@ -113,7 +110,7 @@ theorem exists_pgu_structure {P : Type} [Group P] [Finite P] {p f : ℕ}
     have hTT : T' = T := Subsingleton.elim _ _
     have hsT : (⟨s, hs⟩ : ↥S) ∈ (T : Subgroup ↥S) := hTT ▸ hT' (Subgroup.mem_zpowers _)
     exact ⟨_, hsT, rfl⟩
-  · refine le_normalizer_of_conj fun g hg v hv => ?_
+  · refine le_normalizer_of_forall_conj fun g hg v hv => ?_
     obtain ⟨t, ht, rfl⟩ := hv
     exact ⟨_, hTn.conj_mem t ht ⟨g, hg⟩, rfl⟩
   · rintro _ ⟨x, hx, rfl⟩ hx1 t ht htx
@@ -130,7 +127,7 @@ theorem exists_pgu_structure_ambient {Γ : Type} [Group Γ] [Finite Γ] {P : Sub
   obtain ⟨S₀, V₀, hS₀, hcube, hindex, hVS, hV3, hV3k, hSV, hcent⟩ := exists_pgu_structure hZ h2
   refine ⟨S₀.map P.subtype, V₀.map P.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_,
     Subgroup.map_mono hVS, ?_, ?_, ?_, ?_⟩
-  · refine le_normalizer_of_conj fun g hg s hs => ?_
+  · refine le_normalizer_of_forall_conj fun g hg s hs => ?_
     obtain ⟨s₀, hs₀, rfl⟩ := hs
     exact ⟨_, hS₀.conj_mem s₀ hs₀ ⟨g, hg⟩, rfl⟩
   · intro y hy
@@ -157,7 +154,7 @@ theorem exists_pgu_structure_ambient {Γ : Type} [Group Γ] [Finite Γ] {P : Sub
     simpa using h1
   · rintro _ ⟨s, hs, rfl⟩ k hk
     exact ⟨s, hV3k s hs k (Subtype.ext (by simpa using hk)), rfl⟩
-  · refine le_normalizer_of_conj fun g hg v hv => ?_
+  · refine le_normalizer_of_forall_conj fun g hg v hv => ?_
     obtain ⟨g₀, hg₀, rfl⟩ := hg
     obtain ⟨v₀, hv₀, rfl⟩ := hv
     have h1 := (Subgroup.mem_normalizer_iff.mp (hSV hg₀) v₀).mp hv₀
@@ -259,7 +256,7 @@ theorem false_of_isZ3PGLThreeAt_two {Γ : Type} [Group Γ] [Finite Γ]
       have h1 : (j₁ * j₂) ^ orderOf q = 1 := by
         rw [hq']
         exact pow_orderOf_eq_one q
-      rw [(commute_of_commutator_eq_bot hcomm hj₁ hj₂).mul_pow] at h1
+      rw [(commute_of_comm hcomm hj₁ hj₂).mul_pow] at h1
       refine hmemJ _ (Subgroup.mem_inf.mpr ⟨pow_mem hj₁ _, ?_⟩)
       rw [eq_inv_of_mul_eq_one_left h1]
       exact inv_mem (pow_mem hj₂ _)
@@ -298,7 +295,7 @@ theorem false_of_isZ3PGLThreeAt_two {Γ : Type} [Group Γ] [Finite Γ]
   have hVtriv : ∀ y ∈ V, Nat.Coprime (orderOf y) 3 → y = 1 := fun y hy hco =>
     eq_one_of_pow_three_of_coprime (hV3 y hy) hco
   have hBD : B ≤ Subgroup.normalizer ((X ⊓ U : Subgroup Γ) : Set Γ) :=
-    le_normalizer_of_conj fun b hb x hx => Subgroup.mem_inf.mpr
+    le_normalizer_of_forall_conj fun b hb x hx => Subgroup.mem_inf.mpr
       ⟨(Subgroup.mem_normalizer_iff.mp (hBX hb) x).mp (Subgroup.mem_inf.mp hx).1,
         (Subgroup.mem_normalizer_iff.mp (hPU (hBP hb)) x).mp (Subgroup.mem_inf.mp hx).2⟩
   have hW : J₂ ⊓ U = ⊥ := by
@@ -309,18 +306,18 @@ theorem false_of_isZ3PGLThreeAt_two {Γ : Type} [Group Γ] [Finite Γ]
     have hWV : ∀ w' ∈ J₂, w' ∈ V → w' = 1 := fun w' hw'J hw'V => by
       by_contra hne
       exact hu1 (hVtriv u (hcent w' hw'V hne u (hJU hu)
-        (commute_of_commutator_eq_bot hcomm hu hw'J).eq) hu3)
+        (commute_of_comm hcomm hu hw'J).eq) hu3)
     have hJV : ∀ s ∈ J₁, s ∈ V → s = 1 := fun s hsJ hsV => by
       by_contra hne
       exact hw1 (hWV w hwJ (hcent s hsV hne w hwU
-        (commute_of_commutator_eq_bot hcomm hsJ hwJ).eq.symm))
+        (commute_of_comm hcomm hsJ hwJ).eq.symm))
     have hDV : (X ⊓ U) ⊓ V = ⊥ := by
       rw [eq_bot_iff]
       intro d hd
       obtain ⟨hdXU, hdV⟩ := Subgroup.mem_inf.mp hd
       obtain ⟨hdX, hdU⟩ := Subgroup.mem_inf.mp hdXU
       obtain ⟨j, hj, w', hw', rfl⟩ := exists_mul_of_mem_sup hcomm (hsup.symm ▸ hdX)
-      have hc := commute_of_commutator_eq_bot hcomm hj hw'
+      have hc := commute_of_comm hcomm hj hw'
       have hj3 : j ^ 3 = 1 := by
         have h1 := hV3 _ hdV
         rw [hc.mul_pow] at h1
@@ -366,7 +363,7 @@ theorem false_of_isZ3PGLThreeAt_two {Γ : Type} [Group Γ] [Finite Γ]
     rw [hj₁1, one_mul]
     exact hj₂
   have hBN₂ : B ≤ Subgroup.normalizer (J₂ : Set Γ) := by
-    refine le_normalizer_of_conj fun b hb x hx => hJ₂eq _ ?_ ?_
+    refine le_normalizer_of_forall_conj fun b hb x hx => hJ₂eq _ ?_ ?_
     · exact (Subgroup.mem_normalizer_iff.mp (hBX hb) x).mp (hJX₂ hx)
     · refine Subgroup.mem_centralizer_iff.mpr fun j hj => ?_
       have hj' : b⁻¹ * j * b ∈ J₁ := by
@@ -381,9 +378,9 @@ theorem false_of_isZ3PGLThreeAt_two {Γ : Type} [Group Γ] [Finite Γ]
     intro Q hQ
     have hQN : Q ≤ Subgroup.normalizer (J₂ : Set Γ) := (hSX Q hQ).trans hXN₂
     have hBQJ : B ≤ Subgroup.normalizer ((Q ⊔ J₂ : Subgroup Γ) : Set Γ) :=
-      Sec14.le_normalizer_sup (hSB Q hQ) hBN₂
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hSB Q hQ) hBN₂
     have hBR : B ≤ Subgroup.normalizer (((Q ⊔ J₂) ⊓ J₁ : Subgroup Γ) : Set Γ) :=
-      le_normalizer_of_conj fun b hb x hx => Subgroup.mem_inf.mpr
+      le_normalizer_of_forall_conj fun b hb x hx => Subgroup.mem_inf.mpr
         ⟨(Subgroup.mem_normalizer_iff.mp (hBQJ hb) x).mp (Subgroup.mem_inf.mp hx).1,
           (Subgroup.mem_normalizer_iff.mp (hBN₁ hb) x).mp (Subgroup.mem_inf.mp hx).2⟩
     have hpow : ∀ r ∈ (Q ⊔ J₂) ⊓ J₁, r ^ Nat.card Q = 1 := by
@@ -395,7 +392,7 @@ theorem false_of_isZ3PGLThreeAt_two {Γ : Type} [Group Γ] [Finite Γ]
       have hqe : q = (q * j) * j⁻¹ := by rw [mul_inv_cancel_right]
       have hq1 : q ^ Nat.card Q = 1 :=
         orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard Q hq)
-      rw [hqe, (commute_of_commutator_eq_bot hcomm hrJ (inv_mem hj)).mul_pow] at hq1
+      rw [hqe, (commute_of_comm hcomm hrJ (inv_mem hj)).mul_pow] at hq1
       refine hmemJ _ (Subgroup.mem_inf.mpr ⟨pow_mem hrJ _, ?_⟩)
       rw [eq_inv_of_mul_eq_one_left hq1]
       exact inv_mem (pow_mem (inv_mem hj) _)

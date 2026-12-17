@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationL32Tab
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -15,15 +16,6 @@ open scoped commutatorElement
 section ThreeCycle
 
 variable {X : Type} [Group X] [Finite X] {n : ℕ}
-
-omit [Finite X] in
-private theorem pow_three_of_mem_center (hZ3 : Nat.card (Subgroup.center X) = 3)
-    {z : X} (hz : z ∈ Subgroup.center X) : z ^ 3 = 1 := by
-  have h : orderOf (⟨z, hz⟩ : Subgroup.center X) ∣ 3 := by
-    have := orderOf_dvd_natCard (⟨z, hz⟩ : Subgroup.center X)
-    rwa [hZ3] at this
-  have h2 : (⟨z, hz⟩ : Subgroup.center X) ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.mp h
-  simpa using congrArg Subtype.val h2
 
 omit [Finite X] in
 private theorem exists_lift (e : X ⧸ Subgroup.center X ≃* alternatingGroup (Fin n))

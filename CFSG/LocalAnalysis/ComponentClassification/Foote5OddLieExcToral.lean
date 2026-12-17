@@ -17,17 +17,6 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem gw_isQuasisimple_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    GorensteinWalter.IsQuasisimple Q := by
-  obtain ⟨hperf, hs, a, b, hab⟩ := h
-  refine ⟨?_, hperf.commutator_eq_top, hs⟩
-  by_contra hnt
-  rw [not_nontrivial_iff_subsingleton] at hnt
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [@Subsingleton.elim _ hnt x y]
-
 theorem isSubnormal_subgroupOf_of_conj {G : Type*} [Group G] {E A T : Subgroup G}
     (hEA : E ≤ A) (hAn : ∀ t ∈ T, ∀ a ∈ A, t * a * t⁻¹ ∈ A)
     (hEn : ∀ a ∈ A, a ∈ T → ∀ e ∈ E, a * e * a⁻¹ ∈ E) : (E.subgroupOf T).IsSubnormal := by
@@ -56,7 +45,7 @@ theorem closedRoots_inter {a : Fin τ.rank → Kˣ} {S : Set (Fin τ.rank → �
   intro α hα β hβ m n hm hn hr
   refine ⟨⟨hr, ?_⟩, hS α hα.2 β hβ.2 m n hm hn hr⟩
   rw [rootChar_add, ← Nat.cast_smul_eq_nsmul ℤ m α, ← Nat.cast_smul_eq_nsmul ℤ n β,
-    rootChar_zsmul, rootChar_zsmul, hα.1.2, hβ.1.2, one_zpow, one_zpow, one_mul]
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hα.1.2, hβ.1.2, one_zpow, one_zpow, one_mul]
 
 theorem closedRoots_inversionSet (w : WeylGroup τ) : ClosedRoots (inversionSet w) :=
   inversionSet_closed w
@@ -69,10 +58,6 @@ theorem mem_rootSpan_inter_of_conj_eq'
   have hfin : S.Finite := (finite_setOf_isRoot τ).subset fun α hα => (hSpos α hα).1
   exact mem_rootSpan_inter_of_conj_eq a hfin (fun α hα => (hSpos α hα).1)
     (fun α hα hrange => bijOn_prod_pinnedX K hSpos hScl α hα hrange) hu hfix
-
-theorem rootSpan_empty :
-    rootSpan τ K (∅ : Set (Fin τ.rank → ℤ)) = ⊥ := by
-  simp [rootSpan]
 
 theorem eq_one_of_conj_rootDiagUnit_eq
     {S : Set (Fin τ.rank → ℤ)} (hSpos : ∀ α ∈ S, IsRoot τ α ∧ 0 < height α)
@@ -142,7 +127,7 @@ theorem exists_mem_rootCharKernel
 theorem neg_mem_rootCharKernel {c : Fin τ.rank → Kˣ} {β : Fin τ.rank → ℤ}
     (hβ : β ∈ rootCharKernel c) : -β ∈ rootCharKernel c := by
   refine ⟨IsRoot.neg hβ.1, ?_⟩
-  rw [← neg_one_smul ℤ β, rootChar_zsmul, hβ.2, one_zpow]
+  rw [← neg_one_smul ℤ β, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hβ.2, one_zpow]
 
 theorem eq_of_pinnedX_eq_pinnedX_of_pos'
     {δ γ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) (hγ : IsRoot τ γ) (hγp : 0 < height γ) {d e : K}

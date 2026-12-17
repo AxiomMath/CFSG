@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OStep5
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 
@@ -15,7 +16,7 @@ theorem sec5o_centerIn_eq_zpowers {G : Type} [Group G] [Finite G] (h52b : Asc82L
     {t : G} {L : Subgroup G} (hs : Sec5Setting G t L) (hO : oddCoreIn L = ⊥) :
     centerIn L = zpowers t := by
   have hΩ : IsOm6Z2 L := hs.isOm6Z2
-  have ht : t ∈ centerIn L := sec5o_t_mem_centerIn h52b hs
+  have ht : t ∈ centerIn L := sec5_t_mem_centerIn h52b hs
   apply le_antisymm
   · intro x hx
     obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'

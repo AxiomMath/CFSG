@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGRawAutRestCore
 import CFSG.Quasithin.Background.SmithB45MatM22Cls
 import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,8 +19,8 @@ private theorem isPGroup_two_outer_m22 :
     IsPGroup 2 (Outer Blueprint.NativeSporadic.M22) := by
   have : Finite (MulAut Blueprint.NativeSporadic.M22) := MulEquiv.finite_left
   have hle : Nat.card (Outer Blueprint.NativeSporadic.M22) ≤ 2 :=
-    CFSG.ClassicalInvolution.Nobq.card_outer_le_two_of_card_mulAut_le
-      CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card
+    HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot
+      Quasithin.H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card
   have hpos : 0 < Nat.card (Outer Blueprint.NativeSporadic.M22) := Nat.card_pos
   refine IsPGroup.of_card_dvd_pow (n := 1) ?_
   generalize Nat.card (Outer Blueprint.NativeSporadic.M22) = n at hle hpos
@@ -30,7 +31,7 @@ private theorem false_of_commute_of_five_seven
     (hτ : ∀ p : ℕ, p.Prime → p ∣ orderOf τ → p = 5 ∨ p = 7) (hστ : σ * τ = τ * σ) : False := by
   have : Finite (MulAut Blueprint.NativeSporadic.M22) := MulEquiv.finite_left
   have hout := isPGroup_two_outer_m22
-  have hinj := CFSG.mulAutConj_injective_of_center_eq_bot CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  have hinj := conj_injective_of_center_bot Quasithin.H13.J4.center_M22
   have hn1 : orderOf τ ≠ 1 := fun h => hτ1 (orderOf_eq_one_iff.mp h)
   obtain ⟨p, hp, hpn⟩ := Nat.exists_prime_and_dvd hn1
   have hp57 := hτ p hp hpn

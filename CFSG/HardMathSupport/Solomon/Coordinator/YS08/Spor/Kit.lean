@@ -12,22 +12,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.UniquenessMaximal CFSG.HardMathSupport.Solomon.Coordinator
 
-theorem eq_bot_or_eq_top_of_isSubnormal {S : Type} [Group S] [IsSimpleGroup S] {J K : Subgroup S}
-    (h : CFSG.Open.IsSubnormal J K) (hK : K = ⊤) : J = ⊥ ∨ J = ⊤ := by
-  induction h with
-  | refl H => right; exact hK
-  | @step H M K' hHM hn _ ih =>
-    rcases ih hK with hM | hM
-    · left
-      rw [hM] at hHM
-      exact le_bot_iff.1 hHM
-    · have hHn : H.Normal := ⟨fun n hn' g => by
-        have h1 := hn.conj_mem ⟨n, hHM hn'⟩
-          (show (⟨n, hHM hn'⟩ : ↥M) ∈ H.subgroupOf M from hn') ⟨g, hM ▸ Subgroup.mem_top g⟩
-        exact h1⟩
-      have := hHn
-      exact IsSimpleGroup.eq_bot_or_eq_top_of_normal H
-
 theorem card_barOf_top_of_simple {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hnt : Nontrivial (barOf 3 (⊤ : Subgroup S))) :
     Nat.card (barOf 3 (⊤ : Subgroup S)) = Nat.card S := by
@@ -44,11 +28,6 @@ theorem card_barOf_top_of_simple {S : Type} [Group S] [Finite S] [IsSimpleGroup 
       exact QuotientGroup.eq.2 (h ▸ Subgroup.mem_top _)
     exact (not_nontrivial_iff_subsingleton.2 hsub) hnt
 
-theorem nontrivial_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    Nontrivial Q := by
-  have := hQ.2
-  exact (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-
 theorem sporL3DownInner_of_model {s : TauCeti.SporadicName} (M : Type) [Group M] [Finite M]
     (hM : Nonempty (M ≃* (TauCeti.CFSGIndex.sporadic s).Group)) (hcard : NoL3Eq (Nat.card M))
     (hC : ∀ x : M, orderOf x = 3 → Nat.card (Subgroup.centralizer ({x} : Set M)) < 20160) :
@@ -64,8 +43,8 @@ theorem sporL3DownInner_of_model {s : TauCeti.SporadicName} (M : Type) [Group M]
     have hsn : CFSG.Open.IsSubnormal J ⊤ := hCtop ▸ hJ.2.1
     have := hS
     have hq : CFSG.Open.IsQuasisimple (barOf 3 J) := isQuasisimple_quotient_of_glaPComponent hJ
-    have hnt := nontrivial_of_isQuasisimple hq
-    rcases eq_bot_or_eq_top_of_isSubnormal hsn rfl with hJ0 | hJ1
+    have hnt := ComponentClassification.Quasisimple.nontrivial hq
+    rcases LocalAnalysis.GLTheoremA.rtd_isSubnormal_top hsn rfl with hJ0 | hJ1
     · exfalso
       subst hJ0
       have hsub : Subsingleton (barOf 3 (⊥ : Subgroup S)) := by
@@ -83,7 +62,7 @@ theorem sporL3DownInner_of_model {s : TauCeti.SporadicName} (M : Type) [Group M]
     have h1 := hC (e x) (by rw [MulEquiv.orderOf_eq]; exact hx3)
     have hcc : Nat.card (Subgroup.centralizer ({x} : Set S)) =
         Nat.card (Subgroup.centralizer ({e x} : Set M)) := by
-      rw [← map_centralizer_mulEquiv e x, Subgroup.card_map_of_injective e.injective]
+      rw [← map_centralizer_singleton_eq e x, Subgroup.card_map_of_injective e.injective]
     have := Nat.le_of_dvd Nat.card_pos hdvd
     omega
 

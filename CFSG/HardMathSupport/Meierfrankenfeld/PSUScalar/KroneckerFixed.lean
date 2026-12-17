@@ -20,7 +20,7 @@ theorem mem_matFix {k I : Type*} [Field k] [Fintype I] [DecidableEq I] {r : ℕ}
     (T : Fin r → Matrix I I k) (v : I → k) :
     v ∈ matFix T ↔ ∀ i, T i *ᵥ v = v := by
   simp only [matFix, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    LinearMap.id_apply, sub_eq_zero, Matrix.toLin'_apply]
+    LinearMap.id_apply, sub_eq_zero, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 @[expose] def matFixStack {F I : Type*} [Field F] [DecidableEq I] {r : ℕ}
     (T : Fin r → Matrix I I F) :
@@ -114,36 +114,40 @@ theorem finrank_matFix_kronecker_le {k I J : Type*} [Field k] [CharP k 2] [Finty
       (by
         apply LinearMap.ext
         intro v
-        rw [LinearMap.comp_apply, ← Matrix.toLin'_mul_apply, hT2 i, Matrix.toLin'_one])
+        rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+          Matrix.mulVec_mulVec, hT2 i, Matrix.one_mulVec, LinearMap.id_apply])
       (by
         apply LinearMap.ext
         intro v
-        rw [LinearMap.comp_apply, ← Matrix.toLin'_mul_apply, hT2 i, Matrix.toLin'_one])
+        rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+          Matrix.mulVec_mulVec, hT2 i, Matrix.one_mulVec, LinearMap.id_apply])
   let U' : Fin r → (J → k) ≃ₗ[k] (J → k) := fun i =>
     LinearEquiv.ofLinearMap (Matrix.toLin' (U i)) (Matrix.toLin' (U i))
       (by
         apply LinearMap.ext
         intro v
-        rw [LinearMap.comp_apply, ← Matrix.toLin'_mul_apply, hU2 i, Matrix.toLin'_one])
+        rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+          Matrix.mulVec_mulVec, hU2 i, Matrix.one_mulVec, LinearMap.id_apply])
       (by
         apply LinearMap.ext
         intro v
-        rw [LinearMap.comp_apply, ← Matrix.toLin'_mul_apply, hU2 i, Matrix.toLin'_one])
+        rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+          Matrix.mulVec_mulVec, hU2 i, Matrix.one_mulVec, LinearMap.id_apply])
   have hT'2 : ∀ i, T' i * T' i = 1 := by
     intro i
     apply LinearEquiv.ext
     intro v
     simp only [mul_apply_eq_comp, LinearEquiv.one_eq_refl, LinearEquiv.refl_apply]
     simp only [T', LinearEquiv.coe_ofLinearMap]
-    rw [← Matrix.toLin'_mul_apply, hT2 i, Matrix.toLin'_one]
-    rfl
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
+      hT2 i, Matrix.one_mulVec]
   have hT'c : ∀ i j, T' i * T' j = T' j * T' i := by
     intro i j
     apply LinearEquiv.ext
     intro v
     simp only [mul_apply_eq_comp]
     simp only [T', LinearEquiv.coe_ofLinearMap]
-    simp only [← Matrix.toLin'_mul_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     rw [hTc i j]
   have hU'2 : ∀ i, U' i * U' i = 1 := by
     intro i
@@ -151,15 +155,15 @@ theorem finrank_matFix_kronecker_le {k I J : Type*} [Field k] [CharP k 2] [Finty
     intro v
     simp only [mul_apply_eq_comp, LinearEquiv.one_eq_refl, LinearEquiv.refl_apply]
     simp only [U', LinearEquiv.coe_ofLinearMap]
-    rw [← Matrix.toLin'_mul_apply, hU2 i, Matrix.toLin'_one]
-    rfl
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
+      hU2 i, Matrix.one_mulVec]
   have hU'c : ∀ i j, U' i * U' j = U' j * U' i := by
     intro i j
     apply LinearEquiv.ext
     intro v
     simp only [mul_apply_eq_comp]
     simp only [U', LinearEquiv.coe_ofLinearMap]
-    simp only [← Matrix.toLin'_mul_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     rw [hUc i j]
   let b : Basis (I × J) k ((I → k) ⊗[k] (J → k)) :=
     (Pi.basisFun k I).tensorProduct (Pi.basisFun k J)
@@ -167,7 +171,7 @@ theorem finrank_matFix_kronecker_le {k I J : Type*} [Field k] [CharP k 2] [Finty
     b.equiv (Pi.basisFun k (I × J)) (Equiv.refl (I × J))
   have he : ∀ p : I × J, e (b p) = Pi.basisFun k (I × J) p := by
     intro p
-    simp [e]
+    simp [e, Finsupp.coe_single]
   have hconj : ∀ i : Fin r,
       Matrix.toLin' (Matrix.kroneckerMap (· * ·) (T i) (U i)) =
         e.toLinearMap ∘ₗ TensorProduct.map (T' i : (I → k) →ₗ[k] (I → k))
@@ -213,7 +217,7 @@ theorem finrank_matFix_kronecker_le {k I J : Type*} [Field k] [CharP k 2] [Finty
       have hc := congrFun (congrArg DFunLike.coe (hconj i)) (e x)
       simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.symm_apply_apply, hxmem] at hc
-      simpa [Matrix.toLin'_apply] using hc
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hc
     · intro hy
       rw [mem_matFix] at hy
       refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
@@ -222,7 +226,7 @@ theorem finrank_matFix_kronecker_le {k I J : Type*} [Field k] [CharP k 2] [Finty
       rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero]
       have hc := congrFun (congrArg DFunLike.coe (hconj i)) y
       simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hc
-      rw [Matrix.toLin'_apply, hy i] at hc
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hy i] at hc
       have hc' := congrArg e.symm hc
       simpa using hc'.symm
   have hL : finrank k (tensorFixed T' U') =
@@ -233,9 +237,9 @@ theorem finrank_matFix_kronecker_le {k I J : Type*} [Field k] [CharP k 2] [Finty
     rw [mem_iterFixed, mem_matFix]
     constructor
     · intro h i
-      simpa [T', LinearEquiv.coe_ofLinearMap, Matrix.toLin'_apply] using h i i.2
+      simpa [T', LinearEquiv.coe_ofLinearMap, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h i i.2
     · intro h i hi
-      simpa [T', LinearEquiv.coe_ofLinearMap, Matrix.toLin'_apply] using h i
+      simpa [T', LinearEquiv.coe_ofLinearMap, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h i
   have hmain := finrank_fixed_tensor_le_zm_elemAbelian (K := k) (V := I → k) (W := J → k)
     T' U' hT'2 hT'c hU'2 hU'c
   rw [hL, hiter, Module.finrank_fintype_fun_eq_card] at hmain

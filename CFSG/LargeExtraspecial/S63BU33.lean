@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S63BU33Lem
 public import CFSG.GH74.KGroups.U33
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -192,7 +193,7 @@ end SmithConf
 
 theorem smith59Input_of (hR : U33CentInput) : Smith59Input := by
   intro X _ _ ζ F hC hU
-  have hs : IsSimpleGroup (UZ ζ) := Timmesfeld.isSimpleGroup_of_lieModel hU
+  have hs : IsSimpleGroup (UZ ζ) := Evidence.isSimpleGroup_of_lieModel hU
   have hF2 : Nat.card F ≤ 2 * Nat.card (Finn ζ F) :=
     hC.card_le_mul_card_Finn (k := 2) fun H _ =>
       (card_le_card_group H).trans (card_outer_le_two_of_psu33 (conj_injective hs) hU)

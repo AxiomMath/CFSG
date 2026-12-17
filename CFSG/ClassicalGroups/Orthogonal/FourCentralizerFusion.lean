@@ -5,6 +5,7 @@ public import CFSG.ClassicalGroups.Orthogonal.FiveDimensionalPlaneConjugacy
 public import CFSG.ClassicalGroups.Orthogonal.FiveDimensionalCentralizerParity
 public import CFSG.GroupTheory.CentralizerMap
 import all CFSG.ClassicalGroups.Orthogonal.FiveDimensionalCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -113,7 +114,7 @@ private noncomputable def centralizerEquivOfCentralizer (F : FrameData Q) (a : C
         Subgroup.centralizer ({centralizerEquivU F a} :
           Set (TauCeti.QuadraticMap.orthogonalGroup (Q.comp (U F).subtype)))
       rw [← MulEquiv.toMonoidHom_eq_coe]
-      exact CFSG.centralizer_singleton_map (centralizerEquivU F) a))
+      exact map_centralizer_singleton_eq (centralizerEquivU F) a))
 
 omit [Finite K] in
 private theorem centralizerEquivU_apply_ne_neg_one

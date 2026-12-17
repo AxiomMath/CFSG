@@ -6,6 +6,7 @@ import CFSG.CGT.PushingUpLit.Glue.LocalFactorization
 import CFSG.LocalAnalysis.AGLEmbedding.A9MSideOneAux
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreeMain
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,7 +26,7 @@ private theorem card_map_center_dvd_card_normalizer_inf {M S L : Subgroup G}
   rw [hJ]
   refine (Subgroup.card_map_dvd _ _).trans ?_
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (barM_mono inf_le_right)).toEquiv]
-  exact CFSG.AGLEmbedding.card_barM_dvd (inf_le_right.trans hLM)
+  exact RankThreeTheoremC.card_barM_dvd (inf_le_right.trans hLM)
 
 omit [Finite G] in
 private theorem card_center_dvd_card_normalizer_inf {M S L : Subgroup G}
@@ -44,7 +45,7 @@ private theorem card_center_dvd_card_normalizer_inf {M S L : Subgroup G}
     rw [CFSG.center_map_subtype_eq_inf_centralizer]
     exact (inf_le_inf le_rfl hCnorm).trans hNT₀
   have hcard := (Subgroup.card_dvd_of_le hZle).trans
-    (CFSG.AGLEmbedding.card_barM_dvd (inf_le_right.trans hLM))
+    (RankThreeTheoremC.card_barM_dvd (inf_le_right.trans hLM))
   rwa [Subgroup.card_map_of_injective (barM M L).subtype_injective] at hcard
 
 
@@ -63,7 +64,7 @@ theorem pRank_barM_add_one_le_of_nineThreeTwo
   have hphase : CFSG.AGLEmbedding.TwoLocalPhaseThree M H := h.twoLocalPhaseThree
   have hK : CFSG.Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper
-      (CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1)
+      (RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1)
   have h85 : CFSG.AGLEmbedding.Asc81bEightFive :=
     CFSG.AGLEmbedding.asc81bEightFive_of_factorization
       (CFSG.CGT.PushingUpLit.Glue.aschbacherLocalFactorization_of_bhs

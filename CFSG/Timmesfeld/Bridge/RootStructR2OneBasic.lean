@@ -5,6 +5,9 @@ public import CFSG.Timmesfeld.Bridge.RootStructR2ManyCore
 public import CFSG.Timmesfeld.Bridge.RootStructWTIQuot
 public import CFSG.Timmesfeld.ARS.NaturalModule
 public import CFSG.Timmesfeld.Bridge.RootStructR2HigmanLin
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
@@ -91,11 +94,11 @@ theorem orderOf_ya : orderOf (y * a) = 4 :=
     C.hdT C.lineTI C.hy C.hdy C.hyT
 
 theorem not_commute_xd : ¬ Commute x d :=
-  not_commute_of_orderOf_mul_eq_four (C.root.mul_self_eq_one C.hx) (C.root.mul_self_eq_one C.hd)
+  Moufang.not_commute_of_orderOf_eq_four (C.root.mul_self_eq_one C.hx) (C.root.mul_self_eq_one C.hd)
     C.orderOf_xd
 
 theorem not_commute_ya : ¬ Commute y a :=
-  not_commute_of_orderOf_mul_eq_four (C.root.mul_self_eq_one C.hy) (C.root.mul_self_eq_one C.ha)
+  Moufang.not_commute_of_orderOf_eq_four (C.root.mul_self_eq_one C.hy) (C.root.mul_self_eq_one C.ha)
     C.orderOf_ya
 
 theorem commute_of_mem_Na {k : G} (hk : k ∈ nCore D a ⊓ Subgroup.centralizer {d}) {t : G}
@@ -285,10 +288,10 @@ theorem conj_mem_T {g : G} (hg : g ∈ rootGroup D x ⊔ rootGroup D y) {t : G}
       Subgroup.normalizer ((rootGroup D a ⊔ rootGroup D d : Subgroup G) : Set G) := by
     refine sup_le ?_ ?_ <;> rw [rootGroup, Subgroup.closure_le] <;> intro e he
     · have hae : Commute a e := ((he.2 a C.ha).2 C.hax.symm).symm
-      exact RootSubgroup.mem_normalizer_of_map_eq
+      exact mem_normalizer_of_map_conj_eq'
         (C.setting.map_conj_eq_of_commute C.ha he.1 hae C.mem_rootLines_a)
     · have hde : Commute d e := ((he.2 d C.hd).2 C.hdy.symm).symm
-      exact RootSubgroup.mem_normalizer_of_map_eq
+      exact mem_normalizer_of_map_conj_eq'
         (C.setting.map_conj_eq_of_commute C.hd he.1 hde C.mem_rootLines_d)
   exact (Subgroup.mem_normalizer_iff.1 (hle hg) t).1 ht
 
@@ -375,7 +378,7 @@ theorem exists_natural {K : Type*} [Field K] [Finite K] [CharP K 2] [PerfectRing
         (rootSet_subset_rootGroup D x (mem_rootSet_self C.hx))
     obtain ⟨u, hu⟩ := RankOne.mem_upperUnipotent_iff K |>.1 hφ
     have h1 := hθ.map_mulVec ⟨x, hxX⟩ ![s, 0]
-    rw [hu, Higman.upperElt_mulVec] at h1
+    rw [hu, ARS.NaturalModule.upperElt_mulVec] at h1
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero,
       add_zero] at h1
     exact (mul_inv_eq_iff_eq_mul.1 h1.symm).symm
@@ -415,7 +418,7 @@ theorem card_dvd_ncard_of_centralizes (C : ThinGateCounter G D) {a d : G} (ha : 
     { smul := fun g B => ⟨B.1.map (MulAut.conj (g : G)).toMonoidHom, hmapΩ g g.2 B B.2⟩
       one_smul := fun B => Subtype.ext (RankOne.map_conj_one B.1)
       mul_smul := fun g g' B => Subtype.ext (RankOne.map_conj_mul B.1 g g') }
-  have hdvd := RootMany.card_dvd_of_free (P := P) (β := Ω) fun g B hgB => ?_
+  have hdvd := CFSG.card_dvd_of_free (P := P) (β := Ω) fun g B hgB => ?_
   · rwa [Nat.card_coe_set_eq] at hdvd
   obtain ⟨⟨u, hu, hBu, hau, hoddau, hu1⟩, hBg⟩ := B.2
   have hnogate : ∀ p ∈ D, p ∈ rootGroup D a ⊔ rootGroup D d → orderOf (u * p) ≠ 4 :=

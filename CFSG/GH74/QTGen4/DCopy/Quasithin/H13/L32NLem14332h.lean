@@ -264,7 +264,7 @@ theorem not_case_i_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h1222 
       rw [e1, e2, e3]
       exact hc
 
-  obtain ⟨w, hwZ, hwV₁⟩ := IsConcreteLE.exists_of_lt C.lt
+  obtain ⟨w, hwZ, hwV₁⟩ := exists_mem_notMem_of_lt C.lt
   have hwU : w ∈ fsuU T V := (Subgroup.mem_inf.mp hwZ).1
   exact hwV₁ (mem_of_norm (V₂ := V₂) C.U_le (l32nH_le_normalizer_fsuU T V) C.H_V1
     (fun u hu v hv => by simpa [commutatorElement_def] using C.comm u hu v hv)

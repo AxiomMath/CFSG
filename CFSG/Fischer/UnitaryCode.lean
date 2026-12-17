@@ -56,15 +56,12 @@ theorem codeOf_nested (w : Fin 6 → F4) :
   unfold codeOf; ring
 
 theorem codeOf_add (a b : Fin 6 → F4) : codeOf (a + b) = codeOf a ^^^ codeOf b := by
-  have l := fun x : F4 => code_lt x
+  have l := fun x : F4 => AGLEmbedding.code_val_lt x
   rw [codeOf_nested, codeOf_nested a, codeOf_nested b]
-  simp only [Pi.add_apply, code_add]
+  simp only [Pi.add_apply, Quasithin.H13.Ch9.L34Q.code_val_add]
   rw [xor_digit _ _ _ _ (l _) (l _), xor_digit _ _ _ _ (l _) (l _),
     xor_digit _ _ _ _ (l _) (l _), xor_digit _ _ _ _ (l _) (l _),
     xor_digit _ _ _ _ (l _) (l _)]
-
-theorem code_eq_zero_iff (x : F4) : x.code.val = 0 ↔ x = 0 := by
-  revert x; decide
 
 @[expose] def lead (w : Fin 6 → F4) : F4 :=
   if w 0 ≠ 0 then w 0 else if w 1 ≠ 0 then w 1 else if w 2 ≠ 0 then w 2 else
@@ -81,7 +78,7 @@ theorem leadC_codeOf (w : Fin 6 → F4) : leadC (codeOf w) = (lead w).code.val :
   unfold leadC lead
   simp only [List.range_succ, List.range_zero, List.nil_append, List.foldr_append,
     List.foldr_cons, List.foldr_nil, e0, e1, e2, e3, e4, e5, bne_iff_ne, ne_eq,
-    code_eq_zero_iff]
+    AGLEmbedding.code_val_eq_zero_iff]
   split_ifs <;> simp_all; rfl
 
 @[expose] def normV (w : Fin 6 → F4) : Fin 6 → F4 := (lead w * lead w) • w
@@ -97,3 +94,14 @@ theorem tvC_codeOf (v x : Fin 6 → F4) :
   rw [hermC_codeOf, scaleC_codeOf, codeOf_add]
 
 end CFSG.Fischer
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Three
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+
+public theorem compT_size (P Q : Table) : (compT 3510 P Q).size = 3510 := by
+  unfold compT; simp
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Three

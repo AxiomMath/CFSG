@@ -3,6 +3,13 @@ module
 public import Certificates.Data.Kernel.OpsF2KEnum
 import all CFSG.Certificates.Kernel.LocalCompCubSound
 import all CFSG.Certificates.Kernel.OpsF2KMcertSound
+import CFSG.Init.Core
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_2
+import CFSG.Shared.Certificates.Kernel.Co1F2Sound
+import CFSG.Shared.Certificates.Kernel.F2WordSound_2
+import CFSG.Shared.Init.Data.Range.Basic
 
 public section
 
@@ -65,7 +72,7 @@ private theorem eq_unpackR_iff {d X Y : Nat} (hX : X < 2 ^ (d * d)) (hY : Y < 2 
   · subst e
     rw [Nat.beq_refl]
     exact beq_self_eq_true _
-  · rw [CFSG.KC.LocalComp.Cub.nat_beq_false.mpr e]
+  · rw [beqF_iff.mpr e]
     exact beq_eq_false_iff_ne.mpr fun h => e (unpackR_inj hX hY h)
 
 private def gStep {M V : Type} (O : Ops M V) [Inhabited M] (gens : Array M) (h : Nat) (X : M)
@@ -93,14 +100,11 @@ private theorem forIn_eq_pure_foldl {β : Type} (l : List Nat) (init : β)
     rw [List.forIn_cons, hf]
     exact ih (F init a)
 
-private theorem range_size (n : Nat) : ([:n] : Std.Legacy.Range).size = n := by
-  simp [Std.Legacy.Range.size]
-
 private theorem enumBFS_eq_foldl {M V : Type} (O : Ops M V) [Inhabited M] (gens : Array M)
     (cap : Nat) :
     O.enumBFS gens cap = (List.range' 0 cap).foldl (hStep O gens) (#[O.one], #[0], #[0], #[]) := by
   unfold Ops.enumBFS
-  simp only [Std.Legacy.Range.forIn_eq_forIn_range', range_size]
+  simp only [Std.Legacy.Range.forIn_eq_forIn_range', Misc.Lines.legacyRange_size]
   rw [forIn_eq_pure_foldl _ _ _ (hStep O gens) ?_]
   · rfl
   · intro h s
@@ -255,11 +259,6 @@ private theorem enumBFS_lockstep (d : Nat) (gens : List Nat) (cap : Nat) :
     rw [List.mem_singleton.1 hx]
     exact idF_lt d)
 
-private theorem getElem!_toArray_nat {L : List Nat} {i : Nat} : L.toArray[i]! = L.getD i 0 := by
-  by_cases hi : i < L.length
-  · simp [hi]
-  · simp [hi]
-
 private theorem getElem!_cl {cl : List (List Nat)} {i g : Nat} :
     ((cl.map List.toArray).toArray[i]!)[g]! = (cl.getD i []).getD g 0 := by
   by_cases hi : i < cl.length
@@ -279,12 +278,12 @@ private theorem distinctK_iff_nodup : ∀ L : List Nat, distinctK L = true ↔ L
     · rintro ⟨h1, h2⟩
       refine List.nodup_cons.2 ⟨fun hx => ?_, h2⟩
       have := h1 x hx
-      rw [Bool.not_eq_true', CFSG.KC.LocalComp.Cub.nat_beq_false] at this
+      rw [Bool.not_eq_true', beqF_iff] at this
       exact this rfl
     · intro h
       obtain ⟨hx, h2⟩ := List.nodup_cons.1 h
       refine ⟨fun y hy => ?_, h2⟩
-      rw [Bool.not_eq_true', CFSG.KC.LocalComp.Cub.nat_beq_false]
+      rw [Bool.not_eq_true', beqF_iff]
       exact fun e => hx (e ▸ hy)
 
 private theorem distinctOK_of_distinctK {d : Nat} {L : List Nat} (hL : ∀ x ∈ L, x < 2 ^ d)
@@ -303,7 +302,7 @@ private theorem distinctOK_of_distinctK {d : Nat} {L : List Nat} (hL : ∀ x ∈
     rw [List.Nodup.getElem_inj hnd] at e
     omega
   rw [CFSG.KC.LocalComp.Cub.vne_eq, Nat.mod_eq_of_lt (hL _ (List.getElem_mem _)),
-    Nat.mod_eq_of_lt (hL _ (List.getElem_mem _)), CFSG.KC.LocalComp.Cub.nat_beq_false.mpr hne]
+    Nat.mod_eq_of_lt (hL _ (List.getElem_mem _)), beqF_iff.mpr hne]
   rfl
 
 private theorem vecs_upk {d t : Nat} (E : List Nat) :
@@ -331,7 +330,7 @@ private theorem enumOK_of_K {d n t : Nat} {gens : List Nat} {s : EnSt}
     ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · have e0 : (upk d E)[0]! = unpackR d (E.getD 0 0) := getElem!_upk (by omega)
     rw [e0, ← unpackR_idF_eq_one]
-    exact eq_of_beq h0
+    exact Ops2.eq_unpack h0
   · intro i hi
     rcases htree i hi with h | ⟨⟨hp, hl⟩, hb⟩
     · exact Or.inl h
@@ -346,7 +345,7 @@ private theorem enumOK_of_K {d n t : Nat} {gens : List Nat} {s : EnSt}
       · rw [getElem!_toArray_nat]
         simpa [upk] using hl
       · rw [getElem!_toArray_nat, getElem!_toArray_nat, e1, e2, e3, ← unpackR_mulF]
-        exact eq_of_beq hb
+        exact Ops2.eq_unpack hb
   · intro i hi g hg
     have hg' : g < gens.length := by simpa [upk] using hg
     obtain ⟨hc, hb⟩ := hclose i hi g hg'
@@ -359,7 +358,7 @@ private theorem enumOK_of_K {d n t : Nat} {gens : List Nat} {s : EnSt}
     · rw [getElem!_cl]
       exact hc
     · rw [getElem!_cl, e1, e2, e3, ← unpackR_mulF]
-      exact eq_of_beq hb
+      exact Ops2.eq_unpack hb
   · rw [vecs_upk]
     exact distinctOK_of_distinctK (fun x hx => by
       obtain ⟨X, -, rfl⟩ := List.mem_map.1 hx
@@ -373,7 +372,7 @@ private theorem memOK_of_K {d X : Nat} {E : List Nat} (h : memK E X = true) :
   unfold Ops.memOK
   refine List.any_eq_true.2 ⟨j, List.mem_range.2 (by simpa [upk] using hj), ?_⟩
   rw [getElem!_upk hj, List.getD_eq_getElem _ _ hj]
-  exact eq_of_beq hb
+  exact Ops2.eq_unpack hb
 
 private theorem appK_eqF (d X : Nat) : ∀ (n v : Nat),
     (ops2 d).app (unpackR d X) n v = appK d X n v
@@ -394,11 +393,6 @@ private theorem appBaseK_eqF (d b : Nat) :
       appBaseK d b xs (n / b) (appK d X (n % b) v)
     rw [← appK_eqF]
     exact appBaseK_eqF d b xs (n / b) ((ops2 d).app (unpackR d X) (n % b) v)
-
-private theorem appK_ltF (d X n v : Nat) (hv : v < 2 ^ d) : appK d X n v < 2 ^ d := by
-  induction n generalizing v with
-  | zero => exact hv
-  | succ n ih => exact ih (v := vmF d X v) (CFSG.KC.F2W.vmF_lt d X v)
 
 private theorem appBaseK_ltF (d b : Nat) :
     ∀ (xs : List Nat) (n v : Nat), v < 2 ^ d → appBaseK d b xs n v < 2 ^ d
@@ -426,7 +420,7 @@ private theorem pow_one_of_K {d X e : Nat} (he : e < 2 ^ 16)
     (h : Nat.beq (powK d X e) (idF d) = true) :
     (ops2 d).eq ((ops2 d).pow (unpackR d X) e) (ops2 d).one = true := by
   rw [← unpackR_powK he, ← unpackR_idF_eq_one]
-  exact eq_of_beq h
+  exact Ops2.eq_unpack h
 
 theorem sylowCentralCheck_of_K {d A B : Nat} {csA csB : List Char} {D : SylowCentralData}
     (hA : m1Bind csA d A = true) (hB : m1Bind csB d B = true)
@@ -506,7 +500,7 @@ theorem commTripleCheck_of_K {d A B : Nat} {csA csB : List Char} {D : CommTriple
     rw [hreg _ h1, hreg _ h2, hreg _ h3]
     refine ⟨h1, h2, h3, h4, memOK_of_K h5, pow_one_of_K (by norm_num) h6, ?_⟩
     rw [← unpackR_mulF, ← unpackR_mulF, ← unpackR_mulF]
-    exact eq_of_beq h7
+    exact Ops2.eq_unpack h7
   · have hvec : (D.trip.toArray.map fun t => (ops2 d).vmul ((ops2 d).unit D.base.t)
         ((ops2 d).regsOf D.base.seedA D.base.seedB D.base.nregs D.base.prog)[t.1]!) =
         (D.trip.map fun t =>

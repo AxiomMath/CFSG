@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E2Pair
 public import CFSG.Quasithin.Background.E2Thirteen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -93,14 +94,6 @@ theorem exists_pow_two_pow_eq_one_of_stable [Finite G] {H V₁ : Subgroup G}
   rw [pow_add, pow_mul]
   simpa using congrArg Subtype.val hm
 
-theorem isPGroup_zpowers_of_pow [Finite G] {a : G} {k : ℕ} (h : a ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers a) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine IsPGroup.of_card (n := padicValNat 2 (orderOf a)) ?_
-  rw [Nat.card_zpowers]
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  rw [hi, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
-
 namespace Pair
 
 variable [Finite G] {X T M V : Subgroup G} {g : G}
@@ -191,7 +184,7 @@ theorem commutator_kerIn_mem_P (h : Pair X T M V g) {x j : G} (hx : x ∈ X)
     have haJ : a ∈ J := Subgroup.zpowers_le.2 hj ha
     have hbJ : b ∈ J := Subgroup.zpowers_le.2 hj hb
     have haQ : a ∈ pCoreOf 2 X :=
-      h.le_pCoreOf_of_le_kerIn (isPGroup_zpowers_of_pow hk) (Subgroup.zpowers_le.2 haJ)
+      h.le_pCoreOf_of_le_kerIn (B2F.isPGroup_zpowers hk) (Subgroup.zpowers_le.2 haJ)
         (Subgroup.mem_zpowers a)
     have h1 := hodd v hv b hbJ hbo
     have h2 := h.commutator_mem_P_of_mem_pCoreOf (h.V_le hv) haQ
@@ -294,7 +287,7 @@ theorem not_le_centralizer (h : Pair X T M V g) (hchar : CharTwo X) (hXV : X ≠
             y * (d * (y⁻¹ * q * y) * d⁻¹ * (y⁻¹ * q * y)⁻¹) * y⁻¹ := by group
         rw [e]
         exact h1
-    exact fun y hy => mem_normalizer_of_forall_mem (key y hy)
+    exact fun y hy => r5e_mem_normalizer_of_conj (key y hy)
       (fun d hd => by simpa using key y⁻¹ (X.inv_mem hy) d hd)
   have hD2 : IsPGroup 2 D := by
     rintro ⟨d, hdX, hdC, hdq⟩

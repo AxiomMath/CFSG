@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Lang.AnisoF4.B4Conj
 public import CFSG.HardMathSupport.Lang.AnisoF4.B4Planes
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Transport
 public import CFSG.LieType.SeitzGeneration.ExcAnisotropicClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -17,31 +19,6 @@ open CFSG CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Steinberg
 open scoped MatrixGroups
 
 set_option linter.unusedSectionVars false
-
-theorem closure_centralizers_eq_top_of_map_conj {G : Type*} [Group G] (g : G) (E : Subgroup G)
-    (h : Subgroup.closure {k | ∃ x ∈ E.map (MulAut.conj g).toMonoidHom, x ≠ 1 ∧ Commute k x} = ⊤) :
-    Subgroup.closure {k | ∃ x ∈ E, x ≠ 1 ∧ Commute k x} = ⊤ := by
-  set φ : G →* G := (MulAut.conj g).toMonoidHom with hφ
-  have himg : {k | ∃ x ∈ E.map φ, x ≠ 1 ∧ Commute k x} =
-      φ '' {k | ∃ x ∈ E, x ≠ 1 ∧ Commute k x} := by
-    ext k
-    constructor
-    · rintro ⟨_, ⟨x, hx, rfl⟩, hx1, hkx⟩
-      refine ⟨g⁻¹ * k * g, ⟨x, hx, fun h => hx1 (by rw [h, map_one]), ?_⟩, ?_⟩
-      · have h := hkx.map (MulAut.conj g⁻¹).toMonoidHom
-        simpa [hφ, MulAut.conj_apply, mul_assoc] using h
-      · simp [hφ, MulAut.conj_apply, mul_assoc]
-    · rintro ⟨k', ⟨x, hx, hx1, hkx⟩, rfl⟩
-      refine ⟨φ x, ⟨x, hx, rfl⟩, fun h => hx1 ?_, hkx.map φ⟩
-      exact (MulAut.conj g).injective (h.trans (map_one φ).symm)
-  rw [himg, ← MonoidHom.map_closure] at h
-  rw [eq_top_iff]
-  intro k _
-  have hk : φ k ∈ (Subgroup.closure {k | ∃ x ∈ E, x ≠ 1 ∧ Commute k x}).map φ := by
-    rw [h]
-    exact Subgroup.mem_top _
-  obtain ⟨k', hk', hkk⟩ := hk
-  rwa [(MulAut.conj g).injective hkk] at hk'
 
 
 theorem closure_centralizers_eq_top_F4_four_odd {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0)
@@ -87,7 +64,7 @@ theorem seitzExcAnisotropicF4Class_four_of_even (heven : F4FourEvenClosure) :
   have : Fact p.Prime := ⟨hp⟩
   have hpq : p ∣ Nat.card K ^ 2 + 1 := by
     rw [hKq]
-    exact dvd_sq_add_one_of_orderOf_eq_four hp hord
+    exact dvd_sq_add_one_of_orderOf hp hord
   refine CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.planeGen_of_native_closure e
     center_adjointGroup_eq_bot (fun E₀ hE₀p hE₀c => ?_) hE hcard hin
   by_cases h2 : (2 : K) = 0

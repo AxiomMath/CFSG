@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSix68
 public import CFSG.ClassicalInvolution.Asc77.AscSix66Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -108,7 +109,7 @@ theorem exists_invariant_mem_etaSet [Finite G] (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     subst hJK
     obtain ⟨R₁, hR₁, hTR₁⟩ := IsSylow2In.exists_ge hT2 hTK
     have hR₁card : Nat.card R₁ = 2 * Nat.card U₀ := by rw [← hR₀card, hR₁.natCard_eq hR₀J]
-    rcases eq_or_eq_of_natCard_eq_two_mul hU₀T hTR₁ hR₁card with hTeq | hTeq
+    rcases eq_or_eq_of_between hU₀T hTR₁ hR₁card with hTeq | hTeq
     · refine ⟨U₀, hU₀.1, hU₀T, fun q hq => ?_⟩
       have := hTn q hq
       rwa [hTeq] at this
@@ -250,3 +251,54 @@ theorem l6_9AEmpty (h : L6_6iiAEmpty p f) : L6_9AEmpty p f := by
     fun η hη hinv => eta_abelian_of_cyc66 hp hq hΩ (h hp hq G Ω hΩ hA) hη hinv⟩
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G]
+
+public theorem conjSub_eq_of_le_self [Finite G] {A : Subgroup G} {g : G} (h : conjSub g A ≤ A) :
+    conjSub g A = A :=
+  Subgroup.eq_of_le_of_card_ge h (by rw [natCard_conjSub])
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isSylow2In_inf_of_normal {V X Y : Subgroup G} (hV : IsSylow2In V X)
+    (hYX : Y ≤ X) (hn : X ≤ Subgroup.normalizer (Y : Set G)) : IsSylow2In (V ⊓ Y) Y := by
+  refine ⟨inf_le_right, hV.2.1.to_le inf_le_left, fun T hTY hT2 hle => ?_⟩
+  obtain ⟨x, hx, hTx⟩ := exists_conj_le_of_isSylow2In hV hT2 (hTY.trans hYX)
+  have hxY : conjSub x⁻¹ Y = Y :=
+    mem_normalizer_iff_conjSub_eq.mp ((Subgroup.normalizer (Y : Set G)).inv_mem (hn hx))
+  have hTV : conjSub x⁻¹ T ≤ V ⊓ Y := by
+    refine le_inf ?_ ?_
+    · rw [conjSub_le_iff, inv_inv]
+      exact hTx
+    · have := conjSub_mono (n := x⁻¹) hTY
+      rwa [hxY] at this
+  have hcard : Nat.card T ≤ Nat.card ↥(V ⊓ Y) := by
+    rw [← natCard_conjSub T x⁻¹]
+    exact Subgroup.card_le_of_le hTV
+  exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.S1911
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G]
+
+public theorem conjSub_iSup_eq {η : Set (Subgroup G)} {x : G} (h : ∀ U ∈ η, conjSub x U ∈ η) :
+    conjSub x (⨆ U ∈ η, U) = ⨆ U ∈ η, U :=
+  Subgroup.eq_of_le_of_card_ge (Sec7.conjSub_iSup_le h) (natCard_conjSub _ x).ge
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.S1911

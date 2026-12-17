@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rs
 import CFSG.LocalAnalysis.UniquenessCase.UC22Main1
 import CFSG.LocalAnalysis.UniquenessCase.UC6Mod
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S22c
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_isChev {M K : Subgroup G} (hK : K ∈ calC M) (hbs : BadShape22 (
   have key : ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ CFSG.Blueprint.LieModel (Bar2 K) .PSL 2 p 1 := by
     rcases hbs with h | h
     · refine ⟨5, Nat.prime_five, by norm_num, ?_⟩
-      obtain ⟨eA⟩ := BadShape22.nonempty_mulEquiv_alt_five_of_isL2Ev_two h
+      obtain ⟨eA⟩ := P2251f.nonempty_mulEquiv_alt_five h
       have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
       have hK5 : Nat.card (GaloisField 5 1) = 5 ^ 1 := GaloisField.card 5 1 one_ne_zero
       obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five (GaloisField 5 1)
@@ -96,10 +97,6 @@ theorem conj_mem_opp {X : Subgroup G} {w : G} (hw : w ∈ normalizer (X : Set G)
     mem_map.2 ⟨x, hx, by simp [MulAut.conj_apply]⟩
   rw [← h2] at h3
   exact h3
-
-omit [Finite G] in
-theorem mem_pCoreOf_iff {K : Subgroup G} (x : ↥K) : (x : G) ∈ pCoreOf 2 K ↔ x ∈ CFSG.pCore 2 ↥K :=
-  mem_map_iff_mem K.subtype_injective
 
 theorem exists_mem_inf_centralizer {A K : Subgroup G} {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hA : IsPGroup r A)
     (hAK : A ≤ normalizer (K : Set G)) (hc : ⁅A, K⁆ ≤ pCoreOf 2 K) {b : G} (hb : b ∈ K) :
@@ -125,7 +122,7 @@ theorem exists_mem_inf_centralizer {A K : Subgroup G} {r : ℕ} (hr : r.Prime) (
   refine ⟨y, mem_inf.2 ⟨?_, ?_⟩, hy⟩
   · have : y = b * (b⁻¹ * y) := by group
     rw [this]
-    exact mul_mem hb (uc22main1_pCoreOf_le K hy)
+    exact mul_mem hb (uc22p20b_pCoreOf_le K hy)
   · rw [mem_centralizer_iff]
     intro x hx
     have := hyA x hx
@@ -143,7 +140,7 @@ theorem barMap_surjective {Y K : Subgroup G} (hYK : Y ≤ K)
   obtain ⟨y, hy, hky⟩ := hcov k k.2
   refine ⟨⟨y, hy⟩, ?_⟩
   show QuotientGroup.mk' _ (inclusion hYK ⟨y, hy⟩) = QuotientGroup.mk' _ k
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← mem_pCoreOf_iff]
+  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
   have := inv_mem hky
   rw [mul_inv_rev, inv_inv] at this
   simpa using this
@@ -156,7 +153,7 @@ theorem nonempty_bar2_equiv {Y K : Subgroup G} (hYK : Y ≤ K) (hcov : ∀ b ∈
   have hker : (barMap hYK).ker = (CFSG.pCore 2 ↥K).comap (inclusion hYK) := by
     rw [barMap, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
   have le1 : (barMap hYK).ker ≤ CFSG.pCore 2 ↥Y := by
-    refine CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (barMap hYK).normal_ker ?_
+    refine Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (barMap hYK).normal_ker ?_
     rw [hker]
     exact (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).comap_of_injective _ (inclusion_injective hYK)
   have le2 : CFSG.pCore 2 ↥Y ≤ (barMap hYK).ker := by
@@ -205,22 +202,22 @@ theorem eq_opp_sup {Y K : Subgroup G} (hYK : Y ≤ K) (hcov : ∀ b ∈ K, ∃ y
       have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥K) (⟨y, hYK y.2⟩ : ↥K) ∈ Xb :=
         mem_map_of_mem _ (show (⟨y, hYK y.2⟩ : ↥K) ∈ (Opp 3 Y).subgroupOf K from hyX)
       rw [h, mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      exact (mem_pCoreOf_iff (K := K) ⟨(y : G), hYK y.2⟩).2 h1
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (L := K) ⟨(y : G), hYK y.2⟩).2 h1
     obtain ⟨k, hk⟩ := (uc22main1_isPGroup_pCoreOf K) ⟨_, hyP⟩
     have h2 : orderOf (y : G) ∣ 2 ^ k :=
       orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
     rw [orderOf_coe, hy] at h2
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2) (by norm_num)
-  · refine le_antisymm (fun b hb => ?_) (sup_le (hXY.trans hYK) (uc22main1_pCoreOf_le K))
+  · refine le_antisymm (fun b hb => ?_) (sup_le (hXY.trans hYK) (uc22p20b_pCoreOf_le K))
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥K) (⟨b, hb⟩ : ↥K) ∈ Xb := by
       rw [h]
       exact mem_top _
     obtain ⟨x, hx, hxb⟩ := mem_map.1 h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hxb
-    have h2 : ((x⁻¹ * ⟨b, hb⟩ : ↥K) : G) ∈ pCoreOf 2 K := (mem_pCoreOf_iff _).2 hxb
+    have h2 : ((x⁻¹ * ⟨b, hb⟩ : ↥K) : G) ∈ pCoreOf 2 K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 hxb
     have h3 : b = (x : G) * ((x⁻¹ * ⟨b, hb⟩ : ↥K) : G) := by simp
     rw [h3]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.1 hx)) (mem_sup_right h2)
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.1 hx)) (Subgroup.mem_sup_right h2)
 
 end P2251h
 
@@ -291,12 +288,12 @@ theorem uc22p2251h_cover {M A K : Subgroup G} (hKM : K ≤ M) (hKn : (K.subgroup
   have hcov : ∀ b ∈ K, ∃ y ∈ K ⊓ centralizer (A : Set G), b⁻¹ * y ∈ pCoreOf 2 K := fun b hb =>
     exists_mem_inf_centralizer hA hA2 (IsPGroup.of_card (n := 1) (pow_one _).symm) hAK hc hb
   have hYK : K ⊓ centralizer (A : Set G) ≤ K := inf_le_left
-  refine ⟨hcov, le_antisymm (fun b hb => ?_) (sup_le hYK (uc22main1_pCoreOf_le K)),
+  refine ⟨hcov, le_antisymm (fun b hb => ?_) (sup_le hYK (uc22p20b_pCoreOf_le K)),
     nonempty_bar2_equiv hYK hcov hK, eq_opp_sup hYK hcov hK⟩
   obtain ⟨y, hy, hby⟩ := hcov b hb
   have : b = y * (b⁻¹ * y)⁻¹ := by group
   rw [this]
-  exact mul_mem (mem_sup_left hy) (mem_sup_right (inv_mem hby))
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (inv_mem hby))
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
 

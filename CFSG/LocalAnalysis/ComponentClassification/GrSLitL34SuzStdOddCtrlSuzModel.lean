@@ -1,7 +1,7 @@
 module
 
-public import Certificates.Certificate786001
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23SuzModel
+import Certificates.Kernel.Sporadic.OddCore.Suz786001Glue
 
 public section
 
@@ -16,7 +16,7 @@ private theorem sY2_mem_suzL : sY2 ∈ suzL :=
 theorem sup_suzL_map_conj_sMm_eq_suzM :
     suzL ⊔ suzL.map (MulAut.conj sMm).toMonoidHom = suzM := by
   have hMle : suzM ≤ Subgroup.closure {sY1, sY2, sMm * sY1 * sMm⁻¹, sMm * sY2 * sMm⁻¹} :=
-    Certificates.certificate786001
+    CertificateChecks.KernelSpor.Suz786001.le_closure
   have hLM : suzL ≤ suzM := fun x hx => (suzL_le_centM hx).2
   have hHmem : {sY1, sY2, sMm * sY1 * sMm⁻¹, sMm * sY2 * sMm⁻¹} ⊆
       ((suzL ⊔ suzL.map (MulAut.conj sMm).toMonoidHom : Subgroup (Equiv.Perm (Fin 1782))) :

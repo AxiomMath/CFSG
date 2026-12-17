@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenBlock
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -19,7 +21,7 @@ theorem eleven11_blockType_two {M V Q U L X : Subgroup G}
     IsLTwoBlockType L 2 ∧ rMV M V = 2 := by
   obtain ⟨n, hn, h78, hr, -⟩ := hd.ten
   have hUΓ := deltaEleven_subset_gammaEleven M V hd.mem_delta
-  have hVpg : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hd.setting.isElemAbelian
+  have hVpg : IsPGroup 2 V := G92.isPGroup_two_of_elem hd.setting.isElemAbelian
   have hcard : Nat.card V = 2 ^ E3.mQuot V U * Nat.card U := E3.card_eq_two_pow_mul hVpg hUΓ.1
   rw [h8, eleven11_card_U hd h8] at hcard
   have hm : E3.mQuot V U = 2 := by
@@ -74,14 +76,14 @@ theorem eleven11_commutator_VX {M V Q U L X : Subgroup G}
   have hXU : V ⊓ Subgroup.centralizer (X : Set G) = U := (hD X hd.isHall).2.2.1
   have hVsup : V = U ⊔ ⁅V, X⁆ := by
     refine le_antisymm ?_ (sup_le hUV (hcomm_le.trans inf_le_left))
-    have hVpg : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hd.setting.isElemAbelian
+    have hVpg : IsPGroup 2 V := G92.isPGroup_two_of_elem hd.setting.isElemAbelian
     have hcop : Nat.Coprime (Nat.card X) (Nat.card V) := by
       obtain ⟨k, hk⟩ := hVpg.exists_card_eq
       rw [hk]
       exact Nat.Coprime.pow_right k
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hd.isHall.2.1.not_two_dvd_nat).symm
     have hsolv : Group.IsSolvable ↥V := _root_.Group.isSolvable_of_comm (fun a b =>
-      Subtype.ext (B2F.isElemAbelian_comm hd.setting.isElemAbelian a.2 b.2))
+      Subtype.ext (RankThreeTheoremC.parity_comm hd.setting.isElemAbelian a.2 b.2))
     calc V ≤ ⁅V, X⁆ ⊔ V ⊓ Subgroup.centralizer (X : Set G) :=
           CFSG.AGLEmbedding.le_commutator_sup_inf_centralizer_of_coprime hXN hcop hsolv
       _ = U ⊔ ⁅V, X⁆ := by rw [hXU, sup_comm]
@@ -89,33 +91,11 @@ theorem eleven11_commutator_VX {M V Q U L X : Subgroup G}
   have hUcomm : ∀ a ∈ U, ∀ b ∈ ⁅V, X⁆, a * b = b * a := fun a ha b hb =>
     setLike_mul_comm (hUV ha) (hcomm_le.trans inf_le_left hb)
   have hinf : U ⊓ ⁅V, X⁆ = ⊥ := by
-    have hmul := B2F.card_sup_mul_card_inf_of_commute hUcomm
+    have hmul := card_sup_mul_card_inf_of_comm hUcomm
     rw [← hVsup, h8, eleven11_card_U hd h8, hcard] at hmul
     have h1 : Nat.card (U ⊓ ⁅V, X⁆ : Subgroup G) = 1 := by omega
     exact Subgroup.card_eq_one.1 h1
   exact ⟨hcomm_le, hcard, hZ, hVsup, hinf⟩
-
-omit [Finite G] in
-private theorem mem_sup_of_commute_aux {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
-  have key : ∀ a ∈ A, ∀ h ∈ B, a * h * a⁻¹ ∈ B := by
-    intro a ha h hh
-    rw [hAB a ha h hh, mul_assoc, mul_inv_cancel, mul_one]
-    exact hh
-  have hle : A ≤ normalizer (B : Set G) := by
-    intro a ha
-    rw [mem_normalizer_iff]
-    intro h
-    refine ⟨fun hh => key a ha h hh, fun hh => ?_⟩
-    have h2 := key a⁻¹ (A.inv_mem ha) _ hh
-    have e : a⁻¹ * (a * h * a⁻¹) * a⁻¹⁻¹ = h := by group
-    rwa [e] at h2
-  have := Subgroup.coe_mul_of_left_le_normalizer_right A B hle
-  have hg' : g ∈ ((A ⊔ B : Subgroup G) : Set G) := hg
-  rw [this] at hg'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hg'
-  exact ⟨a, ha, b, hb, rfl⟩
 
 theorem eleven11_inf_blockU_sup_blockZ {M V Q U L X : Subgroup G}
     (hd : Eleven11Data M V Q U L X) (h8 : Nat.card V = 8) :
@@ -133,7 +113,7 @@ theorem eleven11_inf_blockU_sup_blockZ {M V Q U L X : Subgroup G}
   have hVab := hd.setting.isElemAbelian.1
   have hUcomm : ∀ a ∈ U, ∀ b ∈ ⁅V, X⁆, a * b = b * a := fun a ha b hb =>
     setLike_mul_comm (hUV ha) ((hle.trans inf_le_left) hb)
-  obtain ⟨u, hu, l, hl, rfl⟩ := mem_sup_of_commute_aux hUcomm hvsup
+  obtain ⟨u, hu, l, hl, rfl⟩ := exists_mul_of_mem_sup' hUcomm hvsup
   have hlW : l ∈ blockU L := (hle hl).2
   have huW : u ∈ blockU L := by
     have := (blockU L).mul_mem hvW ((blockU L).inv_mem hlW)

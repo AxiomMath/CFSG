@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseFactorization
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.Defs
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -47,63 +48,7 @@ universe u
 
 /-! ## Second isomorphism theorem (cardinal part) -/
 
-/-- If a normal subgroup `E` generates the whole group with a subgroup `C`,
-then `C` has the same index as `E ∩ C` in `E`.  This is the cardinal part
-of the second isomorphism theorem for the non-normal factor `C`. -/
-private lemma index_eq_index_of_normal_sup_local
-    {G : Type u} [Group G] [Finite G]
-    (E C : Subgroup G) (hE : E.Normal) (hEC : E ⊔ C = ⊤) :
-    C.index = ((E ⊓ C).subgroupOf E).index := by
-  classical
-  let : E.Normal := hE
-  let b : G ⧸ C := QuotientGroup.mk (1 : G)
-  have horbit : MulAction.orbit E b = Set.univ := by
-    apply Set.eq_univ_iff_forall.mpr
-    intro q
-    refine Quotient.inductionOn' q ?_
-    intro g
-    have hg : g ∈ E ⊔ C := by
-      rw [hEC]
-      trivial
-    rcases ((@Subgroup.mem_sup_of_normal_left G _ E C hE g).mp hg) with ⟨e, he, c, hc, rfl⟩
-    refine ⟨⟨e, he⟩, ?_⟩
-    change (e : G) • (QuotientGroup.mk (1 : G) : G ⧸ C) =
-      (QuotientGroup.mk (e * c : G) : G ⧸ C)
-    have hsmul : (e : G) • (QuotientGroup.mk (1 : G) : G ⧸ C) =
-        QuotientGroup.mk (e * 1 : G) := rfl
-    rw [hsmul, mul_one]
-    rw [QuotientGroup.eq]
-    simpa using hc
-  have hstab : MulAction.stabilizer E b = C.subgroupOf E := by
-    ext e
-    rw [MulAction.mem_stabilizer_iff]
-    rw [Subgroup.mem_subgroupOf]
-    change (e : E) • (QuotientGroup.mk (1 : G) : G ⧸ C) =
-      (QuotientGroup.mk (1 : G) : G ⧸ C) ↔ (e : G) ∈ C
-    have hsmul : (e : E) • (QuotientGroup.mk (1 : G) : G ⧸ C) =
-        QuotientGroup.mk ((e : G) * 1 : G) := rfl
-    rw [hsmul, mul_one]
-    rw [QuotientGroup.eq]
-    simp
-  have hindex : (MulAction.stabilizer E b).index = C.index := by
-    rw [MulAction.index_stabilizer]
-    rw [horbit, Set.ncard_univ]
-    rfl
-  rw [← hindex]
-  rw [hstab, ← Subgroup.inf_subgroupOf_right, inf_comm]
-
 /-! ## Arithmetic of the complementary halves -/
-
-private lemma odd_card_field {K : Type u} [Field K] [Finite K]
-    (hodd : IsOddPrimePower (Nat.card K)) : Odd (Nat.card K) := by
-  rcases hodd with ⟨p, n, hp, hpOdd, hn, hcard⟩
-  rw [hcard]
-  exact hpOdd.pow
-
-/-- `(n / 2) * 2 = n` for even `n`. -/
-private lemma two_mul_div_two_of_even {n : ℕ} (hn : Even n) : (n / 2) * 2 = n := by
-  rcases hn with ⟨k, hk⟩
-  omega
 
 /-- With `a` the even half and `b` the odd half of `(q ± 1)/2` for odd `q`,
 one has `2a · 2b = q² − 1`. -/
@@ -122,13 +67,13 @@ private lemma complementary_half_product {q a b : ℕ} (hq : Odd q)
       omega
     · have h2a : 2 * a = q - 1 := by
         rw [ha1, mul_comm]
-        exact two_mul_div_two_of_even (by
+        exact Nat.div_two_mul_two_of_even (by
           rcases hq with ⟨m, hm⟩
           use m
           omega)
       have h2b : 2 * b = q + 1 := by
         rw [hb2, mul_comm]
-        exact two_mul_div_two_of_even (by
+        exact Nat.div_two_mul_two_of_even (by
           rcases hq with ⟨m, hm⟩
           use m + 1
           omega)
@@ -144,13 +89,13 @@ private lemma complementary_half_product {q a b : ℕ} (hq : Odd q)
   · rcases hb with hb1 | hb2
     · have h2a : 2 * a = q + 1 := by
         rw [ha2, mul_comm]
-        exact two_mul_div_two_of_even (by
+        exact Nat.div_two_mul_two_of_even (by
           rcases hq with ⟨m, hm⟩
           use m + 1
           omega)
       have h2b : 2 * b = q - 1 := by
         rw [hb1, mul_comm]
-        exact two_mul_div_two_of_even (by
+        exact Nat.div_two_mul_two_of_even (by
           rcases hq with ⟨m, hm⟩
           use m
           omega)
@@ -222,7 +167,7 @@ public theorem secondCase_psl2_centralizer_index
       exact Subgroup.subgroupOf_self w.M
     simpa [E0, C0, Subgroup.subgroupOf_sup d.E_component.1 inf_le_right] using hsub
   have hIdx0 : C0.index = ((E0 ⊓ C0).subgroupOf E0).index :=
-    index_eq_index_of_normal_sup_local E0 C0 hE0normal hE0top
+    index_eq_index_of_normal_sup E0 C0 hE0normal hE0top
   have hE0C0 : E0 ⊓ C0 = CE.subgroupOf w.M := by
     ext x
     simp [E0, C0, CE, centralizerIn, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
@@ -354,7 +299,7 @@ public theorem secondCase_psl2_centralizer_index
           simpa [tE] using h.symm
         exact hxcommG
   -- step 4: `|E/Z(E) : C(t̄)| = q · k'`
-  have hqodd : Odd (Nat.card K) := odd_card_field hK
+  have hqodd : Odd (Nat.card K) := ComponentClassification.AschbacherKnownGroup.FactsL2.odd_card_of_isOddPrimePower hK
   have hQcard : Nat.card Q = Nat.card (PSL2 K) := Nat.card_congr e.some.toEquiv
   have hQcard' : Nat.card Q = Nat.card K * (Nat.card K ^ 2 - 1) / 2 := by
     rw [hQcard]
@@ -408,7 +353,7 @@ public theorem secondCase_psl2_odd_centralizer_index_half
     ∃ k' : ℕ, (k' = (Nat.card K - 1) / 2 ∨ k' = (Nat.card K + 1) / 2) ∧
       Odd k' ∧ 2 * Nat.card qt.T * (2 * k') = Nat.card K ^ 2 - 1 := by
   classical
-  have hq : Odd (Nat.card K) := odd_card_field qt.primePower
+  have hq : Odd (Nat.card K) := ComponentClassification.AschbacherKnownGroup.FactsL2.odd_card_of_isOddPrimePower qt.primePower
   rcases qt.T_card with hT | hT
   · have hodd : Odd ((Nat.card K + 1) / 2) := by
       have hTeven2 : Even ((Nat.card K - 1) / 2) := by

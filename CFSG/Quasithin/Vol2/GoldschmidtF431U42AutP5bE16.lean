@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP3Core
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5bInv
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5bV
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -135,7 +136,7 @@ theorem outer_inv_type {u : Ah}
     have e : u = g⁻¹ * fhatA * g⁻¹⁻¹ := by
       rw [← hg]
       group
-    rw [e, card_centralizer_conj fhatA g⁻¹]
+    rw [e, card_centralizer_conj24650 fhatA g⁻¹]
     exact card_centralizer_fhat
   · right
     exact ⟨k, hk, hrep, hj⟩

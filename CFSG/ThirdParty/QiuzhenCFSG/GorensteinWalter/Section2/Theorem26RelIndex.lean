@@ -244,7 +244,7 @@ public theorem S_relIndex_E_eq_two_t26
         exact ⟨hconjP, hconjEi⟩
     have hA_norm_B : A ≤ Subgroup.normalizer (B : Set c.Hhat) :=
       (inf_le_left : A ≤ (P : Subgroup c.Hhat)).trans
-        (le_normalizer_of_isNormalIn hBnormP)
+        (le_normalizer_of_isNormalIn_local hBnormP)
     let : (B.subgroupOf A).Normal := by
       exact Subgroup.normal_subgroupOf_of_le_normalizer (H := A) (N := B)
         hA_norm_B

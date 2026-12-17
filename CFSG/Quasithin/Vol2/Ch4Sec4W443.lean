@@ -61,7 +61,7 @@ theorem normalizer_VB_le (hU : IsUniqueM (perfectCore (conjClosure L T ⊓
     Subgroup.centralizer (B : Set G)) ⊔ (Tp ⊓ Subgroup.normalizer (B : Set G))) M) :
     Subgroup.normalizer (VB : Set G) ≤ M := by
   have hVT : VB ≤ T := fun v hv =>
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le s.hyp.sylow le_sup_right)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo s.hyp.sylow le_sup_right)
       (mem_quasithinOmegaOneCenter_iff.mp (s.hyp.VB_le hv)).1
   refine isUniqueM_normalizer_le hU s.hyp.VB_ne_bot (s.hyp.sylow.1.to_le hVT) ?_
   refine _root_.sup_le ((perfectCore_le _).trans (inf_le_left.trans

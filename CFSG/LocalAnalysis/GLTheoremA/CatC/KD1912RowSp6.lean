@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp6
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.D4Dichotomy
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.SpTwoAux.Centralizer
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LieType.Universal.Symplectic
 
 public section
 
@@ -33,7 +35,7 @@ theorem oddCoreFact_three_statedProj_three_two {K : Type} [Field K] [Finite K]
         (Subgroup.center (StatedSp 3 K)) = Subgroup.center (StatedProj (StatedSp 3 K)) :=
       Subgroup.map_center_eq eProj
     rw [← h1, W2.center_statedSp_eq_bot hK 3, Subgroup.map_bot]
-  have hinj := mulAutConj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   constructor
   ·
     have hinnerAut : innerAut (StatedProj (StatedSp 3 K)) = ⊤ := by
@@ -74,14 +76,14 @@ theorem oddCoreFact_three_statedProj_three_two {K : Type} [Field K] [Finite K]
     have hC : Subgroup.centralizer ({t} : Set (StatedProj (StatedSp 3 K))) =
         (Subgroup.centralizer ({u} : Set (StatedSp 3 K))).map ρ := by
       rw [← hu]
-      exact (CFSG.centralizer_singleton_map eProj u).symm
+      exact (map_centralizer_singleton_eq eProj u).symm
     have hNN : NoNormalPPrime 3 (Subgroup.centralizer ({u} : Set (StatedSp 3 K))) :=
       W2.noNormalPPrime_three_centralizer_statedSp hK (by norm_num) hu3 hu1
     have hO : GLAPPrimeCoreOf 3
         (Subgroup.centralizer ({t} : Set (StatedProj (StatedSp 3 K)))) = ⊥ := by
       rw [hC]
-      exact W2.core_eq_bot_of_noNormalPPrime Nat.prime_three
-        ((W2.noNormalPPrime_map_iff ρ hρinj _).2 hNN)
+      exact AQ2.core_eq_bot_of_noNormalPPrime Nat.prime_three
+        ((AQ2.noNormalPPrime_map_iff ρ hρinj _).2 hNN)
     rw [hO, Subgroup.card_bot]
     exact odd_one
 
@@ -90,7 +92,7 @@ theorem oddCoreFact_three_of_B3_two {S : Type} [Group S] [Finite S]
     (e : S ≃* (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.B 3 q, hv⟩).Group) :
     OddCoreFact 3 S := by
   classical
-  obtain ⟨hA, hB⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (q := q) (s := 1)
+  obtain ⟨hA, hB⟩ := primePower_eq_of_card_pow (q := q) (s := 1)
     Nat.prime_two (by norm_num) (by rw [hq]; norm_num)
   let K := TauCeti.ValidLieTypeIndex.fixedField ⟨TauCeti.LieTypeIndex.B 3 q, hv⟩
   have hKc : Nat.card K = 2 := by

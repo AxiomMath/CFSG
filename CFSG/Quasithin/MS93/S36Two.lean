@@ -5,6 +5,9 @@ public import CFSG.Quasithin.MS93.S32Basic
 public import CFSG.Quasithin.MS93.SkTypes
 public import CFSG.Quasithin.MS93.ML3Sec
 import CFSG.Adapters.StatedSLPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -128,12 +131,6 @@ section Sixteen
 
 variable [Finite G]
 
-theorem relIndex_ne_zero' (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  intro h0
-  have := Subgroup.relIndex_mul_card H K
-  rw [h0, zero_mul] at this
-  exact Nat.card_pos.ne this
-
 theorem four_le_card_of_lt {U A W : Subgroup G} (hU16 : Nat.card ↥U = 16) (hA2 : Nat.card ↥A = 2)
     (hAW : A ≤ W) (hWA : ¬ W ≤ A) (hWU : W ≤ U) : 4 ≤ Nat.card ↥W := by
   have hlt := Subgroup.card_lt_of_lt (lt_of_le_of_ne hAW fun e => hWA (le_of_eq e.symm))
@@ -178,23 +175,9 @@ section TImageCard
 
 variable {T : Subgroup G}
 
-theorem mem_tImage {ψ : MulAut ↥T} {K : Subgroup G} {x : G} :
-    x ∈ tImage ψ K ↔ ∃ k : ↥T, (k : G) ∈ K ∧ ((ψ k : ↥T) : G) = x := by
-  constructor
-  · rintro ⟨y, ⟨k, hk, rfl⟩, rfl⟩
-    exact ⟨k, hk, rfl⟩
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨ψ k, ⟨k, hk, rfl⟩, rfl⟩
-
-theorem card_tImage (ψ : MulAut ↥T) {K : Subgroup G} (hK : K ≤ T) :
-    Nat.card ↥(tImage ψ K) = Nat.card ↥K := by
-  rw [tImage, Subgroup.card_map_of_injective T.subtype_injective,
-    Subgroup.card_map_of_injective ψ.injective]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv
-
 theorem sq_eq_one_of_mem_tImage {ψ : MulAut ↥T} {K : Subgroup G} (hK : ∀ k ∈ K, k ^ 2 = 1)
     {x : G} (hx : x ∈ tImage ψ K) : x ^ 2 = 1 := by
-  obtain ⟨k, hk, rfl⟩ := mem_tImage.mp hx
+  obtain ⟨k, hk, rfl⟩ := S36SP.mem_tImage.mp hx
   have : k ^ 2 = 1 := Subtype.ext (by simpa using hK _ hk)
   calc ((ψ k : ↥T) : G) ^ 2 = ((ψ (k ^ 2) : ↥T) : G) := by rw [map_pow]; rfl
     _ = 1 := by rw [this, map_one]; rfl
@@ -202,8 +185,8 @@ theorem sq_eq_one_of_mem_tImage {ψ : MulAut ↥T} {K : Subgroup G} (hK : ∀ k 
 theorem commute_of_mem_tImage {ψ : MulAut ↥T} {K K' : Subgroup G}
     (hKK : ∀ k ∈ K, ∀ k' ∈ K', k * k' = k' * k) {x y : G} (hx : x ∈ tImage ψ K)
     (hy : y ∈ tImage ψ K') : x * y = y * x := by
-  obtain ⟨k, hk, rfl⟩ := mem_tImage.mp hx
-  obtain ⟨k', hk', rfl⟩ := mem_tImage.mp hy
+  obtain ⟨k, hk, rfl⟩ := S36SP.mem_tImage.mp hx
+  obtain ⟨k', hk', rfl⟩ := S36SP.mem_tImage.mp hy
   have : k * k' = k' * k := Subtype.ext (hKK _ hk _ hk')
   rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, this]
 
@@ -247,9 +230,6 @@ end NatSecFacts
 section CaseIV
 
 variable [Finite G] {M T L : Subgroup G}
-
-theorem isPerfect_statedSL3_two : Group.IsPerfect ↥(StatedSL 3 (ZMod 2)) :=
-  CFSG.Open.StatedAPI.isPerfect_statedSL_of_three_le (by norm_num) (ZMod 2)
 
 variable (h : PUHyp M T L) {α : ↥M →* ↥(StatedSL 3 (ZMod 2))} (hαs : Function.Surjective α)
   (hnat : IsSumOfNaturalModulesVia M (Uq M T L) (Uq M T L ⊓ Zq M L) α false 1)
@@ -330,20 +310,15 @@ theorem mem_pCoreOf_of_alpha_eq_one {t : G} (ht : t ∈ M) (ht2 : ∃ e : ℕ, t
         (M.inv_mem (h.L_le hl'))⟩ : ↥M) = ⁅(⟨t, ht⟩ : ↥M), ⟨l', h.L_le hl'⟩⁆ := rfl
     rw [e, map_commutatorElement, hα1, commutatorElement_one_left]
 
-omit [Finite G] h hnat in
-theorem commute_of_mem_pCoreOf_Xq {q x : G} (hq : q ∈ pCoreOf 2 M) (hx : x ∈ Xq M) :
-    q * x = x * q :=
-  Subgroup.mem_centralizer_iff.mp ((PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M) hx).2) q hq
-
 theorem alpha_eq_one_of_mem_pCoreOf {q : G} (hq : q ∈ pCoreOf 2 M) :
-    α ⟨q, pCoreOf_le' M hq⟩ = 1 :=
+    α ⟨q, LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq⟩ = 1 :=
   eq_one_of_isSumOfNaturalModulesVia hnat fun v hv => by
-    rw [commute_of_mem_pCoreOf_Xq hq (h.Uq_le_Xq hv), mul_inv_cancel_right]
+    rw [S33.pCoreOf_comm_xq hq (h.Uq_le_Xq hv), mul_inv_cancel_right]
 
 omit hnat in
 include hαs in
 theorem map_L_eq_top : (L.subgroupOf M).map α = ⊤ := by
-  have : Group.IsPerfect ↥(StatedSL 3 (ZMod 2)) := isPerfect_statedSL3_two
+  have : Group.IsPerfect ↥(StatedSL 3 (ZMod 2)) := LRed6.isPerfect_statedSL_three_two
   have hn : ((L.subgroupOf M).map α).Normal :=
     ((Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer).map α hαs
   refine eq_top_of_perfect_of_pow_mem _ fun x => ?_
@@ -398,7 +373,7 @@ theorem commute_of_mem_T_Zq {t z : G} (ht : t ∈ T) (hz : z ∈ Zq M L) : t * z
     have e : (⟨k ^ m, hkmM⟩ : ↥M) = (⟨k, hkM⟩ : ↥M) ^ m := rfl
     rw [e, map_pow, hαk, one_pow]
   have htm : t ^ m * z * (t ^ m)⁻¹ = z := by
-    rw [hpow m z hz, commute_of_mem_pCoreOf_Xq hkmQ hz.1, mul_inv_cancel_right]
+    rw [hpow m z hz, S33.pCoreOf_comm_xq hkmQ hz.1, mul_inv_cancel_right]
   have htmC : t ^ m ∈ Subgroup.centralizer ({z} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc t ^ m * z = t ^ m * z * (t ^ m)⁻¹ * t ^ m := by group
@@ -425,7 +400,7 @@ theorem card_eq_card_inf_kerG_mul {K : Subgroup G} (hK : K ≤ M) :
   exact h1
 
 theorem pCoreOf_le_kerG : pCoreOf 2 M ≤ kerG α := fun _ hq =>
-  mem_kerG.mpr ⟨pCoreOf_le' M hq, alpha_eq_one_of_mem_pCoreOf h hnat hq⟩
+  mem_kerG.mpr ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq, alpha_eq_one_of_mem_pCoreOf h hnat hq⟩
 
 theorem inf_kerG_le {K : Subgroup G} (hK2 : IsPGroup 2 K) : K ⊓ kerG α ≤ pCoreOf 2 M := by
   rintro x ⟨hxK, hxk⟩
@@ -447,15 +422,11 @@ theorem card_eq_card_inf_pCoreOf_mul {K : Subgroup G} (hKT : K ≤ T) :
   rw [card_eq_card_inf_kerG_mul (α := α) (hKT.trans h.le), e]
 
 omit [Finite G] h hnat in
-theorem card_statedSL3_two : Nat.card ↥(StatedSL 3 (ZMod 2)) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_zmod_two
-
-omit [Finite G] h hnat in
 theorem card_dvd_eight_of_isPGroup {P : Subgroup ↥(StatedSL 3 (ZMod 2))} (hP : IsPGroup 2 P) :
     Nat.card ↥P ∣ 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hP
-  have hdvd : Nat.card ↥P ∣ 168 := card_statedSL3_two ▸ Subgroup.card_subgroup_dvd_card P
+  have hdvd : Nat.card ↥P ∣ 168 := Open.StatedAPI.card_statedSL_three_zmod_two ▸ Subgroup.card_subgroup_dvd_card P
   rw [hn] at hdvd ⊢
   have hcop : Nat.Coprime (2 ^ n) 21 := Nat.Coprime.pow_left n (by norm_num)
   exact hcop.dvd_of_dvd_mul_right (by simpa using hdvd)
@@ -467,7 +438,7 @@ theorem card_map_dvd_eight {K : Subgroup G} (hKM : K ≤ M) (hK2 : IsPGroup 2 K)
 
 omit hnat in
 theorem uq_comm : ∀ a ∈ Uq M T L, ∀ b ∈ Uq M T L, a * b = b * a := fun _ ha _ hb =>
-  commute_of_mem_pCoreOf_Xq (Xq_le_pCoreOf M (h.Uq_le_Xq ha)) (h.Uq_le_Xq hb)
+  S33.pCoreOf_comm_xq (Xq_le_pCoreOf M (h.Uq_le_Xq ha)) (h.Uq_le_Xq hb)
 
 theorem not_commImg_le {t : G} (htM : t ∈ M) (hαt : α ⟨t, htM⟩ ≠ 1) :
     ¬ commImg (uq_comm h) (le_normalizer_Uq h.le_normalizer htM) ≤ Uq M T L ⊓ Zq M L := by
@@ -535,23 +506,23 @@ theorem four_le_card_map_tImage_inv (hA₀2 : Nat.card ↥(Uq M T L ⊓ Zq M L) 
       Nat.mul_le_mul (by omega) hC4
     omega
   have hrZ : C.relIndex (Uq M T L) ≤ C.relIndex (Z0q M T) :=
-    Subgroup.relIndex_le_of_le_right (Uq_le_Z0q h.L_le) (relIndex_ne_zero' _ _)
+    Subgroup.relIndex_le_of_le_right (Uq_le_Z0q h.L_le) (Stroth.s1_relIndex_ne_zero _ _)
   have hψQC : tImage ψ (pCoreOf 2 M) ≤ C := by
     intro y hy
     rw [hCdef, Subgroup.mem_centralizer_singleton_iff]
-    exact commute_of_mem_tImage (fun q hq x hx => commute_of_mem_pCoreOf_Xq hq hx) hy
+    exact commute_of_mem_tImage (fun q hq x hx => S33.pCoreOf_comm_xq hq hx) hy
       (tImage_mono ψ h.Z0q_le_Xq hz'Z)
   have hrQ : C.relIndex (Z0q M T) ≤ (tImage ψ (pCoreOf 2 M)).relIndex (Z0q M T) :=
-    Subgroup.relIndex_le_of_le_left hψQC (relIndex_ne_zero' _ _)
+    Subgroup.relIndex_le_of_le_left hψQC (Stroth.s1_relIndex_ne_zero _ _)
   have hcardZ := Subgroup.relIndex_mul_card (tImage ψ (pCoreOf 2 M)) (Z0q M T)
   set B := tImage ψ⁻¹ (Z0q M T) with hBdef
   have hBT : B ≤ T := tImage_le _ _
-  have hBcard : Nat.card ↥B = Nat.card ↥(Z0q M T) := card_tImage ψ⁻¹ (Z0q_le_T h)
+  have hBcard : Nat.card ↥B = Nat.card ↥(Z0q M T) := card_tImage ψ⁻¹ (PUHyp.Z0q_le_T h)
   have hBQ : Nat.card ↥(B ⊓ pCoreOf 2 M) ≤
       Nat.card ↥(tImage ψ (pCoreOf 2 M) ⊓ Z0q M T) := by
     rw [← card_tImage ψ (inf_le_left.trans hBT)]
     refine Subgroup.card_le_of_le (le_inf (tImage_mono ψ inf_le_right) ?_)
-    exact (tImage_mono ψ inf_le_left).trans (tImage_tImage_inv ψ (Z0q_le_T h)).le
+    exact (tImage_mono ψ inf_le_left).trans (tImage_tImage_inv ψ (PUHyp.Z0q_le_T h)).le
   have hcB := card_eq_card_inf_pCoreOf_mul h hnat hBT (α := α)
   have hpos : 0 < Nat.card ↥(B ⊓ pCoreOf 2 M) := Nat.card_pos
   by_contra hlt
@@ -586,7 +557,7 @@ theorem not_Uq_inf_centralizer_le (hXZU : Xq M = Zq M L ⊔ Uq M T L) :
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hzC) hxC
     exact Subgroup.mul_mem _ hz (hle ⟨hu, huC⟩)
-  refine h.noChar _ (PU.omegaOneCenterOf_le T) (PU.omegaOneCenterOf_ne_bot h.isPGroup h.ne_bot)
+  refine h.noChar _ (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T) (PU.omegaOneCenterOf_ne_bot h.isPGroup h.ne_bot)
     (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf T) ?_
   rw [heq]
   exact le_normalizer_Zq h.le_normalizer
@@ -649,13 +620,13 @@ theorem relIndex_eq_of_sl3Two (hb : critDist (puAmalgam h.le) = 2)
     rw [natSec_card_eq (NatSec.ofIsSum hnat), hA₀2, Nat.card_zmod]
     norm_num
   obtain ⟨S, hS, hTS⟩ :=
-    CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge h.le h.isPGroup
+    Loc442Q.exists_sylowTwo_ge h.le h.isPGroup
   have hK7 := not_Uq_inf_centralizer_le h hαs hnat hXZU
   have hA₀C : Uq M T L ⊓ Zq M L ≤ Subgroup.centralizer (M : Set G) :=
-    le_centralizer_of_card_eq_two (le_normalizer_inf (le_normalizer_Uq h.le_normalizer)
+    le_centralizer_of_card_eq_two (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer)
       (le_normalizer_Zq h.le_normalizer)) hA₀2
   obtain ⟨ψ, hψ⟩ := exists_critical_inr h hb
-  obtain ⟨z', hz'Z, hz'Q⟩ := IsConcreteLE.not_le_iff_exists.mp ((not_le_tImage_iff h hb ψ).mp hψ)
+  obtain ⟨z', hz'Z, hz'Q⟩ := not_le_iff_exists_mem_notMem.mp ((not_le_tImage_iff h hb ψ).mp hψ)
   have hz'T : z' ∈ T := tImage_le ψ _ hz'Z
   have hz'2 : z' ^ 2 = 1 := sq_eq_one_of_mem_tImage h.isElemAbelian_Z0q.2 hz'Z
   have hαz' : α ⟨z', h.le hz'T⟩ ≠ 1 := fun h1 =>
@@ -702,7 +673,7 @@ theorem relIndex_eq_of_sl3Two (hb : critDist (puAmalgam h.le) = 2)
             (⟨b, hbM⟩ : ↥M)⁻¹ * ⟨t, htM⟩ := rfl
         rw [e, map_mul, map_inv, hbt, inv_mul_cancel]
       have hqu : (b⁻¹ * t) * u⁻¹ * (b⁻¹ * t)⁻¹ = u⁻¹ := by
-        rw [commute_of_mem_pCoreOf_Xq hq (h.Uq_le_Xq ((Uq M T L).inv_mem hu)),
+        rw [S33.pCoreOf_comm_xq hq (h.Uq_le_Xq ((Uq M T L).inv_mem hu)),
           mul_inv_cancel_right]
       have hut : ⁅u, t⁆ = ⁅u, b⁆ := by
         rw [commutatorElement_def, commutatorElement_def]

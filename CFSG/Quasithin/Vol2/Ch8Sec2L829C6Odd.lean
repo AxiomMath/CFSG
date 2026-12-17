@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem11
 public import CFSG.Quasithin.Vol2.Ch7E61
 public import CFSG.Quasithin.Background.HMathieuO2Data
 public import CFSG.Quasithin.Background.InternalSecISec
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,23 +16,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped IsMulCommutative commutatorElement
-
-private theorem c6Odd829_mem_conj {G : Type} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have e : g * x * g⁻¹ = y := by
-      rw [← hyx]
-      show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y
-      group
-    rw [e]
-    exact hy
-  · intro hx
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
-    group
 
 theorem c6Odd829_psl2_card_ne_m24 {n : ℕ} (hn : 2 ≤ n) :
     2 ^ n * (4 ^ n - 1) ≠ 244823040 := by
@@ -87,10 +73,10 @@ theorem c6Odd829_of
     rw [hL0] at h
     exact h
   have hLconj : ∀ t ∈ T, CFSG.conjugate L t = L := fun t ht =>
-    conjugate_eq_self_of_normalizes (hTL ht)
+    CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hTL ht)
   have hconjI : ∀ t ∈ T, CFSG.conjugate I t ≤ fsuV T I := by
     intro t ht x hx
-    rw [c6Odd829_mem_conj] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have h1 := mem_conjClosure (T.inv_mem ht) hx
     have e : t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x := by group
     rw [e] at h1
@@ -106,7 +92,7 @@ theorem c6Odd829_of
   have hVL : fsuV T I = ⁅fsuV T I, L⁆ := by
     refine le_antisymm (conjClosure_le fun t ht z hz => ?_) ?_
     · have hx : t * z * t⁻¹ ∈ CFSG.conjugate I t⁻¹ := by
-        rw [c6Odd829_mem_conj]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         have e : t⁻¹ * (t * z * t⁻¹) * t⁻¹⁻¹ = z := by group
         rw [e]
         exact hz
@@ -178,17 +164,17 @@ theorem c6Odd829_of
         ⟨fun a b => (hsub1 a).trans (hsub1 b).symm⟩
       have h1 := Nat.card_of_subsingleton (1 : ↥(autOn L (fsuV T I)))
       omega
-  · have h := CFSG.Quasithin.H13.Ch4.T4213.card_of_lieModel_psl32 hL32
+  · have h := Blueprint.LieModel.card_psl_three_two hL32
     omega
   · have h := CFSG.Quasithin.H13.Ch4.T4213.card_of_lieModel_psl42 hL42
     omega
   · obtain ⟨e⟩ := e6
     have h := Nat.card_congr e.toEquiv
-    have h6 := CFSG.Quasithin.H13.Ch4.C489.card_alt6
+    have h6 := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     omega
   · obtain ⟨e⟩ := e7
     have h := Nat.card_congr e.toEquiv
-    have h7 := CFSG.Quasithin.H13.Ch4.C489.card_alt7
+    have h7 := card_alt7
     omega
   · have h := CFSG.Quasithin.H13.Ch4.T4213.card_of_hatA6 ⟨hperf, hz3, e6'⟩
     omega

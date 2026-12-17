@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even13Grp
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseC
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseC2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -33,8 +35,8 @@ theorem relIndex_ne_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43
   have hc' := hs.isCritPair₁_symm hA he hc
   have hd : dist α' β < bMin H M := by rw [dist_eq_one_iff_adj.mpr hβ', hb]; norm_num
   obtain ⟨z, hz, -, hzidx, hzle⟩ := hs'.exists_transposition_of_two hA h26 he hc' hβ hd h2
-  have hβα : α ∈ nbrs β := nbrs_symm hβ
-  have hβα' : α' ∈ nbrs β := nbrs_symm hβ'
+  have hβα : α ∈ nbrs β := S42B1.nbrs_symm hβ
+  have hβα' : α' ∈ nbrs β := S42B1.nbrs_symm hβ'
   have hZQβ : Zv α' ≤ Qv β := hs'.Zv_le_Qv_of_dist_lt_false hs'.vα hd
   have hzα : z ∈ stab α := Qv_le_stab_of_mem_nbrs hA hβα (hZQβ hz)
   have hzS : z ∈ stab α ⊓ stab β := ⟨hzα, pCoreOf_le 2 _ (hZQβ hz)⟩
@@ -53,13 +55,13 @@ theorem relIndex_ne_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43
           (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hx))
     exact (Subgroup.mem_centralizer_iff.mp (hle (hzle hy)) x rfl).symm
   have hnα : Qv α ≤ Subgroup.normalizer ((Zv α ⊓ Qv α' : Subgroup G) : Set G) :=
-    le_normalizer_of_conj fun q hq x hx => by
+    CFSG.le_normalizer_of_conj fun q hq x hx => by
       have h1 : x * q = q * x :=
         Subgroup.mem_centralizer_iff.mp (Qv_le_centralizer_Zv hA α hq) x hx.1
       have h2 : q * x * q⁻¹ = x := by rw [← h1]; group
       rw [h2]; exact hx
   have hnβ : Qv β ≤ Subgroup.normalizer ((Zv α ⊓ Qv α' : Subgroup G) : Set G) :=
-    le_normalizer_of_conj fun q hq x hx =>
+    CFSG.le_normalizer_of_conj fun q hq x hx =>
       ⟨conj_mem_of_normalizes (stab_le_normalizer_Zv hA α)
           (Qv_le_stab_of_mem_nbrs hA hβα hq) hx.1,
         conj_mem_of_normalizes (le_normalizer_pCoreOf 2 (stab α'))
@@ -106,7 +108,7 @@ theorem Zv_inf_Qv_eq_Yv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43
     (hβ' : β ∈ nbrs α') : Zv α ⊓ Qv α' = Yv β := by
   have hβv : vtype β = true := Sit43.vtype_true_of_adj hs.vα hβ
   have hle : Yv β ≤ Zv α ⊓ Qv α' :=
-    le_inf (Yv_le_Zv (nbrs_symm hβ)) ((Yv_le_Zv (nbrs_symm hβ')).trans (Zv_le_Qv hA α'))
+    le_inf (Yv_le_Zv (S42B1.nbrs_symm hβ)) ((Yv_le_Zv (S42B1.nbrs_symm hβ')).trans (Zv_le_Qv hA α'))
   symm
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [hs.card_Yv hA h26 hβv]
@@ -120,7 +122,7 @@ theorem comm_mem_Zv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hβ' : β ∈ nbrs α') : ∀ a ∈ Zv α, ∀ u ∈ Qv α' ⊓ Qv β, a * u * a⁻¹ * u⁻¹ ∈ Zv α' := by
   intro a ha u hu
   have haα' : a ∈ stab α' := hs.Zv_le_stab_crit hA hc ha
-  have huα : u ∈ stab α := Qv_le_stab_of_mem_nbrs hA (nbrs_symm hβ) hu.2
+  have huα : u ∈ stab α := Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hβ) hu.2
   have h1 : a * u * a⁻¹ * u⁻¹ ∈ Zv α ⊓ Qv α' := by
     refine ⟨?_, ?_⟩
     · have h2 : u * a⁻¹ * u⁻¹ ∈ Zv α :=
@@ -131,7 +133,7 @@ theorem comm_mem_Zv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     · exact (Qv α').mul_mem (conj_mem_of_normalizes (le_normalizer_pCoreOf 2 (stab α')) haα' hu.1)
         ((Qv α').inv_mem hu.1)
   rw [Zv_inf_Qv_eq_Yv hA h26 hs hb hc hβ hβ'] at h1
-  exact Yv_le_Zv (nbrs_symm hβ') h1
+  exact Yv_le_Zv (S42B1.nbrs_symm hβ') h1
 
 theorem exists_mem_oTwoRes (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hb : bMin H M = 2) {α' β : Geo H M} (hc : IsCritPair₁ α α') (hβ : β ∈ nbrs α)
@@ -143,7 +145,7 @@ theorem exists_mem_oTwoRes (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Si
     (relIndex_eq_four hA h26 hs hb hc hβ hβ')
   obtain ⟨D⟩ := hs'.exists_dict5 hA hβ'
   have hβv : vtype β = true := Sit43.vtype_true_of_adj hs.vα hβ
-  have hY := hs.Yv_eq_comm_comm hA h26 hβv (nbrs_symm hβ')
+  have hY := hs.Yv_eq_comm_comm hA h26 hβv (S42B1.nbrs_symm hβ')
   have hσT : (swap 0 2 * swap 1 3 : Perm (Fin 5)) ∈ S5That :=
     Subgroup.mul_mem _ (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
   obtain ⟨x, hx⟩ := D.surj (swap 0 2 * swap 1 3)
@@ -247,10 +249,10 @@ theorem Qv_eq_Zv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hA α' ha).2 q hq).symm
   have hZ2 : ∀ a ∈ Zv α', a * a = 1 := fun a ha => by
     rw [← pow_two]; exact (isElemAbelian_Zv hA α').2 a ha
-  have hab := comm_of_sq_eq_one (sq_eq_one_of_comm hcomm hZc hZ2 hbot)
+  have hab := abelian_of_sq (sq_eq_one_of_comm hcomm hZc hZ2 hbot)
   obtain ⟨D⟩ := hs'.exists_dict5 hA hβ'
   exact pCoreOf_eq_of_comm D (Zv_le_Qv hA α')
-    (fun a ha b hb => comm_of_mem_isElemAbelian (isElemAbelian_Zv hA α') ha hb)
+    (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_Zv hA α') ha hb)
     (stab_le_normalizer_Zv hA α') hcomm hab hbot
 
 theorem false_of_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)

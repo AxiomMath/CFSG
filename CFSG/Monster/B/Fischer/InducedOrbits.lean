@@ -2,6 +2,9 @@ module
 
 public import CFSG.Monster.B.Fischer.InducedGens
 public import CFSG.Monster.B.Fischer.InducedOrbitChecks
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 public section
 
@@ -43,7 +46,7 @@ theorem m22_induction {P : CFSG.Blueprint.NativeSporadic.M22 → Prop} (ha : P m
     (hmul : ∀ x y, P x → P y → P (x * y)) (hinv : ∀ x, P x → P x⁻¹) (h1 : P 1)
     (k : CFSG.Blueprint.NativeSporadic.M22) : P k := by
   have hk : k ∈ Subgroup.closure ({m22a, m22b} : Set CFSG.Blueprint.NativeSporadic.M22) := by
-    rw [closure_pair_eq_top m22_eq]
+    rw [closure_pair_top m22_eq]
     exact Subgroup.mem_top k
   induction hk using Subgroup.closure_induction with
   | mem x hx =>
@@ -58,10 +61,6 @@ theorem exists_idx {a : Array ℕ} {u : ℕ} (hu : u ∈ a.toList) : ∃ i < a.s
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hu
   have hi' : i < a.size := by simpa using hi
   exact ⟨i, hi', by rw [getElem!_pos a i hi', Array.getElem_toList]⟩
-
-theorem mem_toList {a : Array ℕ} {i : ℕ} (hi : i < a.size) : a[i]! ∈ a.toList := by
-  rw [getElem!_pos a i hi, ← Array.getElem_toList]
-  exact List.getElem_mem _
 
 section W
 
@@ -83,13 +82,13 @@ theorem orbitW_cert
     {s : ℕ} (hs : s ∈ [0, 1, 3, 7]) :
     orbitW (wv s) = (fun i => wv (wCert s).pts[i]!) '' {i | i < (wCert s).pts.size} := by
   rw [orbitW_eq_orbit, ← orbit_closure_eq closure_genAB]
-  exact orbit_of_natCertOK (wCert_ok s hs) wv_act
+  exact orbit_of_natCertOK (CertificateChecks.Batch3035.wCert_ok_0 s hs) wv_act
 
 theorem ncard_orbitW
     {s : ℕ} (hs : s ∈ [0, 1, 3, 7]) :
     (orbitW (wv s)).ncard = (wCert s).pts.size := by
   rw [orbitW_eq_orbit, ← orbit_closure_eq closure_genAB]
-  exact ncard_orbit_of_natCertOK (wCert_ok s hs) wv_act wv_inj'
+  exact ncard_orbit_of_natCertOK (CertificateChecks.Batch3035.wCert_ok_0 s hs) wv_act wv_inj'
 
 theorem mem_orbitW
     {s : ℕ} (hs : s ∈ [0, 1, 3, 7]) {u : ℕ} (hu : u ∈ (wCert s).pts.toList) :
@@ -103,7 +102,7 @@ theorem orbitW_mem
     ∃ u ∈ (wCert s).pts.toList, u < 1024 ∧ wv u = w := by
   rw [orbitW_cert hs] at hw
   obtain ⟨i, hi, rfl⟩ := hw
-  exact ⟨_, mem_toList hi, of_decide_eq_true (natCertOK_valid (wCert_ok s hs) hi), rfl⟩
+  exact ⟨_, mem_toList_get hi, of_decide_eq_true (natCertOK_valid (CertificateChecks.Batch3035.wCert_ok_0 s hs) hi), rfl⟩
 
 end W
 
@@ -207,7 +206,7 @@ theorem decZn_act :
   have hn' : n < 2464 := of_decide_eq_true hn
   have hrep : RepArr (kF (genAB g)) (indAB g) := (indAB_eq g hg).symm ▸ repArr_gen hg
   obtain ⟨hlt, e⟩ := hrep (1046 + n) (by omega)
-  obtain ⟨hge, hlt'⟩ := zAct_range g hg n hn'
+  obtain ⟨hge, hlt'⟩ := CertificateChecks.KernelMonB.IndOrbGlue.zAct_range' g hg n hn'
   have hz : (indAB g)[1046 + n]! = 1046 + zAct g n := by
     unfold zAct
     omega
@@ -228,13 +227,13 @@ theorem orbitZ_cert
     {s : ℕ} (hs : s ∈ [0, 24, 1]) :
     orbitZ (decZn s) = (fun i => decZn (zCert s).pts[i]!) '' {i | i < (zCert s).pts.size} := by
   rw [orbitZ_eq_orbit, ← orbit_closure_eq closure_genAB]
-  exact orbit_of_natCertOK (zCert_ok s hs) decZn_act
+  exact orbit_of_natCertOK (CertificateChecks.Batch3035.zCert_ok_3 s hs) decZn_act
 
 theorem ncard_orbitZ
     {s : ℕ} (hs : s ∈ [0, 24, 1]) :
     (orbitZ (decZn s)).ncard = (zCert s).pts.size := by
   rw [orbitZ_eq_orbit, ← orbit_closure_eq closure_genAB]
-  exact ncard_orbit_of_natCertOK (zCert_ok s hs) decZn_act decZn_inj'
+  exact ncard_orbit_of_natCertOK (CertificateChecks.Batch3035.zCert_ok_3 s hs) decZn_act decZn_inj'
 
 theorem mem_orbitZ
     {s : ℕ} (hs : s ∈ [0, 24, 1]) {n : ℕ} (hn : n ∈ (zCert s).pts.toList) :
@@ -248,7 +247,7 @@ theorem orbitZ_mem
     ∃ n ∈ (zCert s).pts.toList, n < 2464 ∧ decZn n = z := by
   rw [orbitZ_cert hs] at hz
   obtain ⟨i, hi, rfl⟩ := hz
-  exact ⟨_, mem_toList hi, of_decide_eq_true (natCertOK_valid (zCert_ok s hs) hi), rfl⟩
+  exact ⟨_, mem_toList_get hi, of_decide_eq_true (natCertOK_valid (CertificateChecks.Batch3035.zCert_ok_3 s hs) hi), rfl⟩
 
 end Zsec
 
@@ -290,13 +289,6 @@ theorem kF_mul
 theorem amulN_size (s x : Array ℕ) : (amulN s x).size = x.size := by
   rw [amulN, Array.size_map]
 
-theorem wordArr_size' (w : List ℤ) : (wordArr w).size = 3510 := by
-  induction w with
-  | nil => simp only [wordArr, List.foldr_nil, idArrN, List.size_toArray, List.length_range]
-  | cons z w ih =>
-    change (amulN (genArr z) (wordArr w)).size = 3510
-    rw [amulN_size, ih]
-
 theorem repArr_one :
     RepArr 1 (idArrN 3510) := by
   intro n hn
@@ -331,7 +323,7 @@ theorem repArr_word
         exact repArr_a
       · rw [genArr_two, letterM22_two]
         exact repArr_b
-    exact hl.mul ih' (wordArr_size' w)
+    exact hl.mul ih' (CertificateChecks.KernelMonB.IndOrbGlue.wordArr_size w)
 
 @[expose] noncomputable def sElt (k : ℕ) : CFSG.Blueprint.NativeSporadic.M22 := wordM22 (sWord k)
 
@@ -360,7 +352,7 @@ theorem fixed_iff
 
 theorem sElt_fix_seed
     (k : ℕ) (hk : k < 4) : rhoW (sElt k) (wv 7) = wv 7 := by
-  have := (fixed_iff (repArr_sElt hk) (n := 22 + 7) (by norm_num)).2 (sFix k hk)
+  have := (fixed_iff (repArr_sElt hk) (n := 22 + 7) (by norm_num)).2 (CertificateChecks.Batch3035.sFix_7 k hk)
   rw [decY_W (by norm_num), kF_smul_W] at this
   exact Sum.inl_injective (Sum.inr_injective this)
 
@@ -373,7 +365,7 @@ theorem eq_seed_of_fixed
     intro k hk
     refine (fixed_iff (repArr_sElt hk) (n := 22 + u) (by omega)).1 ?_
     rw [decY_W hult, kF_smul_W, hfix k hk]
-  rw [sFix_W u hu h]
+  rw [CertificateChecks.Batch3035.sFix_W_8 u hu h]
 
 theorem eq_z24_of_fixed
     {z : Z} (hz : z ∈ Z770) (hfix : ∀ k < 4, zK (sElt k) z = z) :
@@ -383,11 +375,11 @@ theorem eq_z24_of_fixed
     intro k hk
     refine (fixed_iff (repArr_sElt hk) (n := 1046 + n) (by omega)).1 ?_
     rw [decY_Zn hnlt, kF_smul_Z, hfix k hk]
-  rw [sFix_Z n hn h]
+  rw [CertificateChecks.Batch3035.sFix_Z_9 n hn h]
 
 theorem s2Elt_fix_seed
     (k : ℕ) (hk : k < 3) : zK (s2Elt k) (decZn 1) = decZn 1 := by
-  have := (fixed_iff (repArr_s2Elt hk) (n := 1046 + 1) (by norm_num)).2 (s2Fix k hk)
+  have := (fixed_iff (repArr_s2Elt hk) (n := 1046 + 1) (by norm_num)).2 (CertificateChecks.Batch3035.s2Fix_10 k hk)
   rw [decY_Zn (by norm_num), kF_smul_Z] at this
   exact Sum.inr_injective (Sum.inr_injective this)
 
@@ -399,7 +391,7 @@ theorem eq_z1_or_of_fixed
     intro k hk
     refine (fixed_iff (repArr_s2Elt hk) (n := 1046 + n) (by omega)).1 ?_
     rw [decY_Zn hnlt, kF_smul_Z, hfix k hk]
-  rcases s2Fix_Z n hn h with rfl | rfl
+  rcases CertificateChecks.Batch3035.s2Fix_Z_11 n hn h with rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr rfl
 
@@ -451,7 +443,7 @@ theorem sigma_mem
     (w : L3) : decZn (sigmaFun (idxW w)) ∈ Z770 := by
   obtain ⟨u, hu, hult, e⟩ := L3_mem w
   rw [← e, idxW_wv hult]
-  exact mem_orbitZ (by simp) (sigma_check.2.1 u hu).1
+  exact mem_orbitZ (by simp) (CertificateChecks.Batch3035.sigma_check_16.2.1 u hu).1
 
 @[expose] noncomputable def sigmaL
     (w : L3) : Z770T := ⟨decZn (sigmaFun (idxW w)), sigma_mem w⟩
@@ -462,13 +454,13 @@ theorem sigmaL_gen
   apply Subtype.ext
   obtain ⟨u, hu, hult, e⟩ := L3_mem w
   change decZn (sigmaFun (idxW (rhoW (genAB g) w))) = zK (genAB g) (decZn (sigmaFun (idxW w)))
-  rw [← e, rhoW_wv hg hult, idxW_wv (linW_lt g hg u hult), idxW_wv hult,
-    (sigma_check.2.1 u hu).2 g hg]
-  have hz := (sigma_check.2.1 u hu).1
+  rw [← e, rhoW_wv hg hult, idxW_wv (CertificateChecks.Batch16010.linW_lt_5 g hg u hult), idxW_wv hult,
+    (CertificateChecks.Batch3035.sigma_check_16.2.1 u hu).2 g hg]
+  have hz := (CertificateChecks.Batch3035.sigma_check_16.2.1 u hu).1
   obtain ⟨i, hi, hiu⟩ := exists_idx hz
   have hlt : sigmaFun u < 2464 := by
     rw [← hiu]
-    exact of_decide_eq_true (natCertOK_valid (zCert_ok 24 (by simp)) hi)
+    exact of_decide_eq_true (natCertOK_valid (CertificateChecks.Batch3035.zCert_ok_3 24 (by simp)) hi)
   exact decZn_act g hg _ (decide_eq_true hlt)
 
 theorem sigmaL_equivariant
@@ -499,11 +491,11 @@ theorem sigmaL_equivariant
 
 theorem natCard_L3 :
     Nat.card L3 = 770 := by
-  rw [Nat.card_coe_set_eq, L3_eq, ncard_orbitW (by simp), wCert_size.2.2.2]
+  rw [Nat.card_coe_set_eq, L3_eq, ncard_orbitW (by simp), CertificateChecks.Batch3035.wCert_size_1.2.2.2]
 
 theorem natCard_Z770 :
     Nat.card Z770T = 770 := by
-  rw [Nat.card_coe_set_eq, Z770, ncard_orbitZ (by simp), zCert_size.2.1]
+  rw [Nat.card_coe_set_eq, Z770, ncard_orbitZ (by simp), CertificateChecks.Batch3035.zCert_size_4.2.1]
 
 theorem sigmaL_injective :
     Function.Injective sigmaL := by
@@ -514,10 +506,10 @@ theorem sigmaL_injective :
   rw [← e, ← e', idxW_wv hult, idxW_wv hult'] at h'
   have hlt : ∀ v ∈ (wCert 7).pts.toList, sigmaFun v < 2464 := by
     intro v hv
-    obtain ⟨i, hi, hiv⟩ := exists_idx (sigma_check.2.1 v hv).1
+    obtain ⟨i, hi, hiv⟩ := exists_idx (CertificateChecks.Batch3035.sigma_check_16.2.1 v hv).1
     rw [← hiv]
-    exact of_decide_eq_true (natCertOK_valid (zCert_ok 24 (by simp)) hi)
-  have := sigma_check.2.2 u hu u' hu' (decZn_inj (hlt u hu) (hlt u' hu') h')
+    exact of_decide_eq_true (natCertOK_valid (CertificateChecks.Batch3035.zCert_ok_3 24 (by simp)) hi)
+  have := CertificateChecks.Batch3035.sigma_check_16.2.2 u hu u' hu' (decZn_inj (hlt u hu) (hlt u' hu') h')
   apply Subtype.ext
   rw [← e, ← e', this]
 
@@ -555,7 +547,7 @@ theorem eq_sigmaL
       exact (congrArg Subtype.val this).symm
     apply Subtype.ext
     rw [eq_z24_of_fixed (f w7).2 hfix, sigmaL_val, w7_val, idxW_wv (by norm_num),
-      sigma_check.1]
+      CertificateChecks.Batch3035.sigma_check_16.1]
   funext w
   obtain ⟨k, rfl⟩ := L3_transitive w
   rw [hf, h7, sigmaL_equivariant]
@@ -576,9 +568,9 @@ theorem centralizer_L3
 
 theorem tau_lt
     {n : ℕ} (hn : n ∈ (zCert 1).pts.toList) : tauFun n < 2464 := by
-  obtain ⟨i, hi, hin⟩ := exists_idx (tau_check.2 n hn).1
+  obtain ⟨i, hi, hin⟩ := exists_idx (CertificateChecks.Batch3035.tau_check_17.2 n hn).1
   rw [← hin]
-  exact of_decide_eq_true (natCertOK_valid (zCert_ok 1 (by simp)) hi)
+  exact of_decide_eq_true (natCertOK_valid (CertificateChecks.Batch3035.zCert_ok_3 1 (by simp)) hi)
 
 theorem Z1232_mem
     (z : Z1232T) : ∃ n ∈ (zCert 1).pts.toList, n < 2464 ∧ decZn n = z :=
@@ -588,14 +580,14 @@ theorem tau_mem
     (z : Z1232T) : decZn (tauFun (idxZ z)) ∈ Z1232 := by
   obtain ⟨n, hn, hnlt, e⟩ := Z1232_mem z
   rw [← e, idxZ_decZn hnlt]
-  exact mem_orbitZ (by simp) (tau_check.2 n hn).1
+  exact mem_orbitZ (by simp) (CertificateChecks.Batch3035.tau_check_17.2 n hn).1
 
 @[expose] noncomputable def tauL
     (z : Z1232T) : Z1232T := ⟨decZn (tauFun (idxZ z)), tau_mem z⟩
 
 theorem tauL_decZn
     {n : ℕ} (hn : n ∈ (zCert 1).pts.toList) (hnlt : n < 2464) (h) :
-    tauL ⟨decZn n, h⟩ = ⟨decZn (tauFun n), mem_orbitZ (by simp) (tau_check.2 n hn).1⟩ := by
+    tauL ⟨decZn n, h⟩ = ⟨decZn (tauFun n), mem_orbitZ (by simp) (CertificateChecks.Batch3035.tau_check_17.2 n hn).1⟩ := by
   apply Subtype.ext
   change decZn (tauFun (idxZ (decZn n))) = _
   rw [idxZ_decZn hnlt]
@@ -605,7 +597,7 @@ theorem tauL_tauL
   obtain ⟨n, hn, hnlt, e⟩ := Z1232_mem z
   apply Subtype.ext
   change decZn (tauFun (idxZ (decZn (tauFun (idxZ z))))) = z
-  rw [← e, idxZ_decZn hnlt, idxZ_decZn (tau_lt hn), (tau_check.2 n hn).2.1]
+  rw [← e, idxZ_decZn hnlt, idxZ_decZn (tau_lt hn), (CertificateChecks.Batch3035.tau_check_17.2 n hn).2.1]
 
 theorem tauL_ne
     (z : Z1232T) : tauL z ≠ z := by
@@ -613,7 +605,7 @@ theorem tauL_ne
   intro h
   have h' : decZn (tauFun (idxZ z)) = z := congrArg Subtype.val h
   rw [← e, idxZ_decZn hnlt] at h'
-  exact (tau_check.2 n hn).2.2.1 (decZn_inj (tau_lt hn) hnlt h')
+  exact (CertificateChecks.Batch3035.tau_check_17.2 n hn).2.2.1 (decZn_inj (tau_lt hn) hnlt h')
 
 @[expose] noncomputable def tauPerm :
     Equiv.Perm Z1232T where
@@ -636,10 +628,10 @@ theorem tauL_gen
   change decZn (zAct g n) = zK (genAB g) (decZn n) at hact
   change decZn (zAct g (tauFun n)) = zK (genAB g) (decZn (tauFun n)) at hact'
   have hlt : zAct g n < 2464 := by
-    have := zAct_range g hg n hnlt
+    have := CertificateChecks.KernelMonB.IndOrbGlue.zAct_range' g hg n hnlt
     unfold zAct
     omega
-  rw [← e, ← hact, idxZ_decZn hlt, idxZ_decZn hnlt, (tau_check.2 n hn).2.2.2 g hg, hact']
+  rw [← e, ← hact, idxZ_decZn hlt, idxZ_decZn hnlt, (CertificateChecks.Batch3035.tau_check_17.2 n hn).2.2.2 g hg, hact']
 
 theorem tauL_equivariant
     (k : CFSG.Blueprint.NativeSporadic.M22) (z : Z1232T) :
@@ -681,7 +673,7 @@ theorem tauL_val
 
 theorem tauL_z1 :
     (tauL z1 : Z) = decZn 277 := by
-  rw [tauL_val, z1_val, idxZ_decZn (by norm_num), tau_check.1]
+  rw [tauL_val, z1_val, idxZ_decZn (by norm_num), CertificateChecks.Batch3035.tau_check_17.1]
 
 theorem centralizer_Z1232
     {c : Equiv.Perm Z1232T} (hc : ∀ k z, c (kZ12 k z) = kZ12 k (c z)) :
@@ -813,19 +805,19 @@ theorem ι_decZn
 
 theorem sigma_lt
     {u : ℕ} (hu : u ∈ (wCert 7).pts.toList) : sigmaFun u < 2464 := by
-  obtain ⟨i, hi, hiu⟩ := exists_idx (sigma_check.2.1 u hu).1
+  obtain ⟨i, hi, hiu⟩ := exists_idx (CertificateChecks.Batch3035.sigma_check_16.2.1 u hu).1
   rw [← hiu]
-  exact of_decide_eq_true (natCertOK_valid (zCert_ok 24 (by simp)) hi)
+  exact of_decide_eq_true (natCertOK_valid (CertificateChecks.Batch3035.zCert_ok_3 24 (by simp)) hi)
 
 theorem wCert7_lt
     {u : ℕ} (hu : u ∈ (wCert 7).pts.toList) : u < 1024 := by
   obtain ⟨i, hi, rfl⟩ := exists_idx hu
-  exact of_decide_eq_true (natCertOK_valid (wCert_ok 7 (by simp)) hi)
+  exact of_decide_eq_true (natCertOK_valid (CertificateChecks.Batch3035.wCert_ok_0 7 (by simp)) hi)
 
 theorem zCert1_lt
     {n : ℕ} (hn : n ∈ (zCert 1).pts.toList) : n < 2464 := by
   obtain ⟨i, hi, rfl⟩ := exists_idx hn
-  exact of_decide_eq_true (natCertOK_valid (zCert_ok 1 (by simp)) hi)
+  exact of_decide_eq_true (natCertOK_valid (CertificateChecks.Batch3035.zCert_ok_3 1 (by simp)) hi)
 
 theorem ι_sigma
     (w : L3) : ∃ u ∈ (wCert 7).pts.toList, (ι (.inr (.inl (w : W₀))) : ℕ) = 22 + u ∧
@@ -887,12 +879,12 @@ theorem Fischer_induced_Mathieu_orbits_and_centralizers :
     fun c hc h1 => (centralizer_Z1232 hc).resolve_left h1, Equiv.ext tauL_tauL, tauL_ne,
     ι_bijective, fun x => rfl, ?_, ?_, exists_hRep, ?_, repArr_a.ι_smul, repArr_b.ι_smul, ?_, ?_,
     ?_, ?_, ?_⟩
-  · rw [L1_eq, ncard_orbitW (by simp), wCert_size.2.1]
-  · rw [L2_eq, ncard_orbitW (by simp), wCert_size.2.2.1]
-  · rw [L3_eq, ncard_orbitW (by simp), wCert_size.2.2.2]
-  · rw [Z462, ncard_orbitZ (by simp), zCert_size.1]
-  · rw [Z770, ncard_orbitZ (by simp), zCert_size.2.1]
-  · rw [Z1232, ncard_orbitZ (by simp), zCert_size.2.2]
+  · rw [L1_eq, ncard_orbitW (by simp), CertificateChecks.Batch3035.wCert_size_1.2.1]
+  · rw [L2_eq, ncard_orbitW (by simp), CertificateChecks.Batch3035.wCert_size_1.2.2.1]
+  · rw [L3_eq, ncard_orbitW (by simp), CertificateChecks.Batch3035.wCert_size_1.2.2.2]
+  · rw [Z462, ncard_orbitZ (by simp), CertificateChecks.Batch3035.zCert_size_4.1]
+  · rw [Z770, ncard_orbitZ (by simp), CertificateChecks.Batch3035.zCert_size_4.2.1]
+  · rw [Z1232, ncard_orbitZ (by simp), CertificateChecks.Batch3035.zCert_size_4.2.2]
   · exact ⟨sigmaEquiv, sigmaL_equivariant, fun σ hσ => Equiv.coe_fn_injective (eq_sigmaL hσ)⟩
   · intro u hu
     rw [← wv_eq_sum_bW, ι_wv hu]
@@ -900,16 +892,16 @@ theorem Fischer_induced_Mathieu_orbits_and_centralizers :
     rw [← qv_eq_sum_bQ, ι_zMk hi hq]
   · intro i hi
     rw [hexad_hRep, hexad_hRep]
-    exact hexMask_lt i hi
+    exact CertificateChecks.Batch3035.hexMask_lt_20 i hi
   · intro t y
     rw [bW_eq]
     exact (repArr_trans t.2).ι_smul y
   · intro w
     obtain ⟨u, hu, e1, e2⟩ := ι_sigma w
     rw [e1, e2, Nat.add_sub_cancel_left, Nat.add_sub_cancel_left]
-    exact indSigma_graph u hu
+    exact CertificateChecks.Batch3035.indSigma_graph_18 u hu
   · intro p hp
-    obtain ⟨hp1, hp2⟩ := indSigma_spec p hp
+    obtain ⟨hp1, hp2⟩ := CertificateChecks.Batch3035.indSigma_spec_14 p hp
     have hlt := wCert7_lt hp1
     let w : L3 := ⟨wv p.1, L3_eq ▸ mem_orbitW (s := 7) (by simp) hp1⟩
     obtain ⟨u, hu, e1, e2⟩ := ι_sigma w
@@ -922,9 +914,9 @@ theorem Fischer_induced_Mathieu_orbits_and_centralizers :
   · intro z
     obtain ⟨n, hn, e1, e2⟩ := ι_tau z
     rw [e1, e2, Nat.add_sub_cancel_left, Nat.add_sub_cancel_left]
-    exact indTau_graph n hn
+    exact CertificateChecks.Batch3035.indTau_graph_19 n hn
   · intro p hp
-    obtain ⟨hp1, hp2⟩ := indTau_spec p hp
+    obtain ⟨hp1, hp2⟩ := CertificateChecks.Batch3035.indTau_spec_15 p hp
     have hlt := zCert1_lt hp1
     let z : Z1232T := ⟨decZn p.1, mem_orbitZ (by simp) hp1⟩
     obtain ⟨n, hn, e1, e2⟩ := ι_tau z

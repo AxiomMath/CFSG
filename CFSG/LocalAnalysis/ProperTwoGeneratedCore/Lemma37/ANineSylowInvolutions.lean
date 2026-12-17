@@ -10,7 +10,7 @@ open Equiv Finset
 
 theorem cycleType_eq_replicate_iff_of_sq_eq_one {α : Type*} [Fintype α] [DecidableEq α]
     {σ : Perm α} (h : σ ^ 2 = 1) (k : ℕ) :
-    σ.cycleType = Multiset.replicate k 2 ↔ #σ.support = 2 * k := by
+    σ.cycleType = Multiset.replicate k 2 ↔ #σ.supportFinset = 2 * k := by
   constructor
   · intro hk
     rw [← Perm.sum_cycleType, hk, Multiset.sum_replicate, smul_eq_mul, mul_comm]

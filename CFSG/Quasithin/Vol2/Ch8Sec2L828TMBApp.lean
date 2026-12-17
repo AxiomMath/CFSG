@@ -27,7 +27,7 @@ theorem s828_mb_data (hcard : Mathieu.StmtH13Card) {T L I H : Subgroup G} {h : G
         Subgroup.normalizer (autOn L (fsuV T I) : Set (MulAut ↥(fsuV T I))) ∧
       IsElemAbelian2 (autOn (ch82A (fsuV T I) h) (fsuV T I)) ∧
       MBRows (autOn L (fsuV T I)) (autOn (ch82A (fsuV T I) h) (fsuV T I)) := by
-  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := B6.isPGroup_of_isElemAbelian c.hAe
+  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := G92.isPGroup_two_of_elem c.hAe
   have hrows := rows_hlu82_828 hcard c.hL0 c.hV c.hC5 c.hAN hAp
   refine ⟨autOn_le_normalizer_82 c.hAL, isElemAbelian2_of_828 (isElemAbelian_autOn_82 c.hAe), ?_⟩
   rcases hrow with hr | hr | hr | hr
@@ -118,7 +118,7 @@ theorem s828_mb2_field4_G (hMB2 : MB2_828) (hcard : Mathieu.StmtH13Card)
     · exact Or.inr (Or.inr (Or.inl hr))
   obtain ⟨hX, hXe, -⟩ := s828_mb_data hcard hrow c
   obtain ⟨e1, e2, e3⟩ := s828_mb_eqs c
-  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := B6.isPGroup_of_isElemAbelian c.hAe
+  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := G92.isPGroup_two_of_elem c.hAe
   have hrows := rows_hlu82_828 hcard c.hL0 c.hV c.hC5 c.hAN hAp
   have hsel : (BinaryNineTensor (autOn L (fsuV T I)) ⊤ ⊥ 1 ∧
         rk ↥(autOn (ch82A (fsuV T I) h) (fsuV T I)) = 4 ∧
@@ -142,7 +142,7 @@ theorem s828_mb2_field2_G (hMB2 : MB2_828) (hcard : Mathieu.StmtH13Card)
   have hrow : Case8_2 T L I := Or.inr (Or.inl hr)
   obtain ⟨hX, hXe, -⟩ := s828_mb_data hcard hrow c
   obtain ⟨e1, e2, e3⟩ := s828_mb_eqs c
-  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := B6.isPGroup_of_isElemAbelian c.hAe
+  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := G92.isPGroup_two_of_elem c.hAe
   have hrows := rows_hlu82_828 hcard c.hL0 c.hV c.hC5 c.hAN hAp
   exact mb2_field2' hMB2 _ _ _ hX hXe (hrows.2.1 hr) e1 e2 (by rw [e3])
 

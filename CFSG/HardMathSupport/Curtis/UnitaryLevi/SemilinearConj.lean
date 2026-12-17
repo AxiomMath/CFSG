@@ -3,41 +3,14 @@ module
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.OutRank
 public import CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
 import all CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
 namespace CFSG.HardMathSupport.Curtis.UnitaryLevi
 
 open CFSG.Assembly.LowTwoRank
-
-theorem ringEquiv_sq_eq_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
-    (φ : K ≃+* K) : φ ^ 2 = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card, hK]
-  ext x
-  show φ (φ x) = x
-  by_cases hx : φ x = x
-  · rw [hx, hx]
-  have h0 : x ≠ 0 := fun h => hx (by rw [h, map_zero])
-  have h1 : x ≠ 1 := fun h => hx (by rw [h, map_one])
-  have hy0 : φ x ≠ 0 := fun h => h0 (φ.injective (by rw [h, map_zero]))
-  have hy1 : φ x ≠ 1 := fun h => h1 (φ.injective (by rw [h, map_one]))
-  have hz0 : φ (φ x) ≠ 0 := fun h => hy0 (φ.injective (by rw [h, map_zero]))
-  have hz1 : φ (φ x) ≠ 1 := fun h => hy1 (φ.injective (by rw [h, map_one]))
-  have hcard : ({0, 1, x, φ x} : Finset K).card = 4 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_pair (Ne.symm hx)]
-    · simp [h1.symm, hy1.symm]
-    · simp [zero_ne_one, h0.symm, hy0.symm]
-  have huniv : ({0, 1, x, φ x} : Finset K) = Finset.univ :=
-    Finset.eq_univ_of_card _ (hcard.trans hc.symm)
-  have hmem : φ (φ x) ∈ ({0, 1, x, φ x} : Finset K) := huniv ▸ Finset.mem_univ _
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
-  rcases hmem with h | h | h | h
-  · exact absurd h hz0
-  · exact absurd h hz1
-  · exact h
-  · exact absurd (φ.injective h) hx
 
 section Descend
 

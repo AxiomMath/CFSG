@@ -36,11 +36,11 @@ theorem gen5_close (hG : Gen5Global G) (hl : Gen5Local G p P M x)
   have hLX : gen5L x ≤ normalizer (X : Set G) := by
     refine le_normalizer_iff.mpr fun l hl k hk => ?_
     refine (sup_le (fun o ho => ?_) (fun w hw => ?_) : X ≤ X.comap (MulAut.conj l).toMonoidHom) hk
-    · exact mem_sup_left (le_normalizer_iff.mp (hLN.trans hNO) l hl o ho)
+    · exact Subgroup.mem_sup_left (le_normalizer_iff.mp (hLN.trans hNO) l hl o ho)
     · have heq : l * w * l⁻¹ = w * (w⁻¹ * (l⁻¹⁻¹ * w * l⁻¹)) := by group
       change l * w * l⁻¹ ∈ X
       rw [heq]
-      exact X.mul_mem (mem_sup_right hw) (mem_sup_left (hcomm w hw l⁻¹ (inv_mem hl)))
+      exact X.mul_mem (Subgroup.mem_sup_right hw) (Subgroup.mem_sup_left (hcomm w hw l⁻¹ (inv_mem hl)))
   have hXM : X ≤ M := sup_le (gen5_coprime_le hG hl ((Nat.Prime.coprime_iff_not_dvd hp).mp hOcop)
     (hUL.trans (hLN.trans hNO))) hWM
   have hΓ : rankThreeGamma 1 p U ≤ M := by

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1Six
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1Eight
 import CFSG.LocalAnalysis.EvenBN.Common.SL2Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -117,8 +121,8 @@ variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
 
 theorem Hyp.centralizer_I₁_ne_top (hd : d.Hyp) : centralizer (d.I₁ : Set G) ≠ ⊤ := by
   intro htop
-  have := finite_fixedField h
-  have := charP_fixedField h
+  have := ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have hK2 : 2 < Nat.card h.fixedField := by
     rw [h.card_fixedField]
     have := hd.four_le
@@ -179,7 +183,7 @@ theorem Hyp.sec3_5_three_four
   set Hs := centralizer (d.I₁ : Set G) with hHs
   have hNH : d.N₁ ≤ Hs := d.N₁_le_centralizer_I₁
   have hKH : CFSG.SectionRank.IsKGroupCat Hs :=
-    CFSG.QuasithinUnique.isKGroupCat_of_kProper hd.setting.std.kProper hd.centralizer_I₁_ne_top
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hd.setting.std.kProper hd.centralizer_I₁_ne_top
   have happ := hd.gmsLinearLocalApplication_one hGMS
   have key := gms_linear_local_normal_closure_four hL hKH happ (hd.V₁_le_normalClosure hGMS)
   obtain ⟨-, -, -, -, -, hCX, hperf, hZ, -, hXor, -⟩ := key
@@ -234,8 +238,8 @@ theorem Hyp.sec3_5_three_four
     have hsub : d.M₁.subgroupOf Hs = X := by
       rw [hM]
       exact comap_map_eq_self_of_injective Hs.subtype_injective X
-    rw [← U4.card_subgroupOf_of_le (inf_le_left : Hs ⊓ centralizer
-      (d.M₁ : Set G) ≤ Hs), inf_subgroupOf_left, ← U4.centralizer_subgroupOf hMH, hsub, hCX]
+    rw [← UniquenessCase.PartTwo.card_subgroupOf_of_le (inf_le_left : Hs ⊓ centralizer
+      (d.M₁ : Set G) ≤ Hs), inf_subgroupOf_left, ← subgroupOf_centralizer_eq hMH, hsub, hCX]
     exact hRodd
   exact ⟨hMH, hHN, hNM, hMM, hZodd, hZbot, hXor', hCodd⟩
 

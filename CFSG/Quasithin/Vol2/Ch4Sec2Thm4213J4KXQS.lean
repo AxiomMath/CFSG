@@ -2,6 +2,9 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -13,32 +16,6 @@ open scoped commutatorElement
 section Generic
 
 variable {Q : Type} [Group Q]
-
-theorem commutatorElement_central_mul_left {z : Q} (hz : z ∈ Subgroup.center Q) (a b : Q) :
-    ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  have hzX : ∀ X : Q, X * z = z * X := fun X => Subgroup.mem_center_iff.mp hz X
-  rw [commutatorElement_def, commutatorElement_def]
-  have hzi : ∀ X : Q, z⁻¹ * X = X * z⁻¹ := fun X =>
-    (Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ hz) X).symm
-  calc z * a * b * (z * a)⁻¹ * b⁻¹ = z * a * b * a⁻¹ * (z⁻¹ * b⁻¹) := by group
-    _ = z * a * b * a⁻¹ * (b⁻¹ * z⁻¹) := by rw [hzi b⁻¹]
-    _ = z * (a * b * a⁻¹ * b⁻¹) * z⁻¹ := by group
-    _ = (a * b * a⁻¹ * b⁻¹) * z * z⁻¹ := by rw [← hzX (a * b * a⁻¹ * b⁻¹)]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_central_mul_right {w : Q} (hw : w ∈ Subgroup.center Q) (a b : Q) :
-    ⁅a, w * b⁆ = ⁅a, b⁆ := by
-  have hwX : ∀ X : Q, X * w = w * X := fun X => Subgroup.mem_center_iff.mp hw X
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (w * b) * a⁻¹ * (w * b)⁻¹ = a * w * (b * a⁻¹ * b⁻¹ * w⁻¹) := by group
-    _ = w * a * (b * a⁻¹ * b⁻¹ * w⁻¹) := by rw [hwX a]
-    _ = w * (a * b * a⁻¹ * b⁻¹) * w⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [← hwX (a * b * a⁻¹ * b⁻¹)]; group
-
-theorem commutatorElement_mul_expand (x q₁ q₂ : Q) :
-    ⁅x, q₁ * q₂⁆ = ⁅x, q₁⁆ * (q₁ * ⁅x, q₂⁆ * q₁⁻¹) := by
-  simp only [commutatorElement_def]
-  group
 
 theorem hom_trivial_of_commuting_values {A : Type} [Group A] (hP : ⁅(⊤ : Subgroup Q), ⊤⁆ = (⊤ : Subgroup Q))
     (f : Q →* A) (S : Set A) (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
@@ -53,40 +30,6 @@ theorem hom_trivial_of_commuting_values {A : Type} [Group A] (hP : ⁅(⊤ : Sub
       _ = 1 := by group
   intro q
   exact MonoidHom.mem_ker.mp (hker (Subgroup.mem_top q))
-
-theorem normal_le_center_or_top (hQ : CFSG.IsQuasisimple Q) (N : Subgroup Q) [N.Normal] :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2.1
-  let π : Q →* Q ⧸ Subgroup.center Q := QuotientGroup.mk' (Subgroup.center Q)
-  have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
-  have hN' : (N.map π).Normal := Subgroup.Normal.map inferInstance π hπ
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map π) with h | h
-  · left
-    intro x hx
-    have hmem : π x ∈ N.map π := Subgroup.mem_map_of_mem π hx
-    rw [h, Subgroup.mem_bot] at hmem
-    exact (QuotientGroup.eq_one_iff x).mp hmem
-  · right
-    have key : ∀ g : Q, ∃ n ∈ N, ∃ z ∈ Subgroup.center Q, g = n * z := by
-      intro g
-      have hg : π g ∈ N.map π := by rw [h]; exact Subgroup.mem_top (π g)
-      obtain ⟨n, hn, hng⟩ := Subgroup.mem_map.mp hg
-      refine ⟨n, hn, n⁻¹ * g, ?_, by group⟩
-      exact QuotientGroup.eq.mp hng
-    have hc : ⁅(⊤ : Subgroup Q), ⊤⁆ ≤ N := by
-      refine commutator_le.mpr fun a _ b _ => ?_
-      obtain ⟨n, hn, z, hz, rfl⟩ := key a
-      obtain ⟨m, hm, w, hw, rfl⟩ := key b
-      rw [Subgroup.mem_center_iff.mp hz n, Subgroup.mem_center_iff.mp hw m,
-        commutatorElement_central_mul_left hz, commutatorElement_central_mul_right hw]
-      have e : ⁅n, m⁆ = n * (m * n⁻¹ * m⁻¹) := by rw [commutatorElement_def]; group
-      rw [e]
-      exact N.mul_mem hn (Subgroup.Normal.conj_mem n⁻¹ (N.inv_mem hn) m)
-    have htop : (⊤ : Subgroup Q) ≤ N := by
-      have h2 := hc
-      rw [show ⁅(⊤ : Subgroup Q), ⊤⁆ = (⊤ : Subgroup Q) from hQ.1.commutator_eq_top] at h2
-      exact h2
-    exact top_le_iff.mp htop
 
 theorem center_quot_eq (hP : ⁅(⊤ : Subgroup Q), ⊤⁆ = (⊤ : Subgroup Q)) (N : Subgroup Q) [N.Normal]
     (hN : N ≤ Subgroup.center Q) :
@@ -107,7 +50,7 @@ theorem center_quot_eq (hP : ⁅(⊤ : Subgroup Q), ⊤⁆ = (⊤ : Subgroup Q))
       have hconj : a * ⁅x, b⁆ * a⁻¹ = ⁅x, b⁆ := by
         rw [Subgroup.mem_center_iff.mp (hval b) a]
         group
-      rw [commutatorElement_mul_expand, hconj]
+      rw [cmE_mul_right, hconj]
     let f : Q →* Q := MonoidHom.mk' (fun q => ⁅x, q⁆) hmul
     have htriv := hom_trivial_of_commuting_values hP f (Subgroup.center Q : Set Q)
       (fun a ha b _ => (Subgroup.mem_center_iff.mp ha b).symm) hval
@@ -120,13 +63,6 @@ theorem center_quot_eq (hP : ⁅(⊤ : Subgroup Q), ⊤⁆ = (⊤ : Subgroup Q))
     refine Subgroup.mem_center_iff.mpr fun g => ?_
     obtain ⟨q, rfl⟩ := hπ g
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz q]
-
-theorem nonabelian_transfer {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e a, e b, fun h' => hab ?_⟩
-  apply e.injective
-  simpa [map_mul] using h'
 
 theorem isQuasisimple_quot_of_le_center (hQ : CFSG.IsQuasisimple Q) (N : Subgroup Q) [N.Normal]
     (hN : N ≤ Subgroup.center Q) : CFSG.IsQuasisimple (Q ⧸ N) := by
@@ -144,7 +80,7 @@ theorem isQuasisimple_quot_of_le_center (hQ : CFSG.IsQuasisimple Q) (N : Subgrou
   refine ⟨⟨hcomm⟩, ?_, ?_⟩
   · have := hQ.2.1
     exact MulEquiv.isSimpleGroup ε
-  · exact nonabelian_transfer ε.symm hQ.2.2
+  · exact nonab_of_mulEquiv ε.symm hQ.2.2
 
 theorem isQuasisimple_of_quot_le_center (hP : Group.IsPerfect Q) (N : Subgroup Q)
     [N.Normal] (hN : N ≤ Subgroup.center Q) (hq : CFSG.IsQuasisimple (Q ⧸ N)) :
@@ -156,12 +92,12 @@ theorem isQuasisimple_of_quot_le_center (hP : Group.IsPerfect Q) (N : Subgroup Q
   have := hq.2.1
   refine ⟨hP, ?_, ?_⟩
   · exact MulEquiv.isSimpleGroup ε.symm
-  · exact nonabelian_transfer ε hq.2.2
+  · exact nonab_of_mulEquiv ε hq.2.2
 
 theorem subgroup_eq_of_normal_quasisimple {X : Type} [Group X] {K' K : Subgroup X}
     (hK' : CFSG.IsQuasisimple ↥K') (hK : CFSG.IsQuasisimple ↥K) (hKK' : K ≤ K')
     (hn : (K.subgroupOf K').Normal) : K = K' := by
-  rcases normal_le_center_or_top hK' (K.subgroupOf K') with hc | htop
+  rcases LocalAnalysis.UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hK' (K.subgroupOf K') with hc | htop
   · exfalso
     obtain ⟨a, b, hab⟩ := hK.2.2
     obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a

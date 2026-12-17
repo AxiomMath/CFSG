@@ -128,7 +128,7 @@ theorem card_mul_fixV_le_pair {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
     rw [hV, show 8 * n = 3 * n + 5 * n by ring, pow_add]
     exact Nat.mul_le_mul h3 (h2.trans h1)
   ·
-    obtain ⟨x₀, hx₀B, hx₀⟩ := IsConcreteLE.not_le_iff_exists.mp hlin
+    obtain ⟨x₀, hx₀B, hx₀⟩ := not_le_iff_exists_mem_notMem.mp hlin
     have h1 := card_fixV_le_of_nonlinear hn hK (hBN hx₀B) (hsq x₀ hx₀B) (hV1 x₀ hx₀B) hx₀
     have h2 := hfix (Subgroup.zpowers x₀) (by rw [Subgroup.zpowers_le]; exact hx₀B)
     obtain ⟨c, hcB, hc1, -⟩ := exists_card_le hn hK hBN hsq hV1

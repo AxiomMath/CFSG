@@ -17,15 +17,10 @@ theorem kList_conj_vec_odd : ∀ u : Fin 4 → ZMod 2, u 0 + u 1 + u 2 + u 3 = 1
       ∀ a ∈ kStarList, ofVec u * a * (ofVec u)⁻¹ ∈ kList := by
   decide +kernel
 
-theorem univ_map_emb (α : Finset (Fin n)) (h : α.card = 4) :
-    (Finset.univ : Finset (Fin 4)).map (emb α h) = α := by
-  apply Finset.coe_injective
-  rw [Finset.coe_map, Finset.coe_univ, Set.image_univ, range_emb]
-
 theorem sum_emb (α : Finset (Fin n)) (h : α.card = 4) (f : Fin n → ZMod 2) :
     f (emb α h 0) + f (emb α h 1) + f (emb α h 2) + f (emb α h 3) = ∑ x ∈ α, f x := by
   have e : ∑ x ∈ (Finset.univ : Finset (Fin 4)).map (emb α h), f x = ∑ x ∈ α, f x := by
-    rw [univ_map_emb α h]
+    rw [PhilipHall.Frame.TwinPerp23.LemL.map_univ_emb α h]
   rw [← e, Finset.sum_map, Fin.sum_univ_four]
 
 theorem conjSub_memBar_of_odd {w : Wr n} (hw : w.perm = 1) (α : Finset (Fin n)) (h : α.card = 4)

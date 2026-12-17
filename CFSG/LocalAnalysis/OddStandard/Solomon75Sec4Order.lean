@@ -12,19 +12,19 @@ open Equiv Equiv.Perm Subgroup CFSG CFSG.GH74.GLS
 open scoped commutatorElement
 
 theorem exists_two_pairs {m : ℕ} {σ : Perm (Fin m)} (h2 : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hk2 : 2 ≤ k) :
+    (hk : σ.supportFinset.card = 2 * k) (hk2 : 2 ≤ k) :
     ∃ a b c d : Fin m, a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
       σ a = b ∧ σ b = a ∧ σ c = d ∧ σ d = c := by
   have hinv : ∀ x, σ (σ x) = x := fun x => by
     have := congrArg (fun p : Perm (Fin m) => p x) h2
     simpa using this
-  have hpos : 0 < σ.support.card := by omega
+  have hpos : 0 < σ.supportFinset.card := by omega
   obtain ⟨a, ha⟩ := Finset.card_pos.1 hpos
-  have haσ : σ a ≠ a := Equiv.Perm.mem_support.1 ha
-  have hex : ∃ c ∈ σ.support, c ≠ a ∧ c ≠ σ a := by
+  have haσ : σ a ≠ a := Equiv.Perm.mem_supportFinset_iff.1 ha
+  have hex : ∃ c ∈ σ.supportFinset, c ≠ a ∧ c ≠ σ a := by
     by_contra hcon
     push Not at hcon
-    have hsub : σ.support ⊆ {a, σ a} := fun x hx => by
+    have hsub : σ.supportFinset ⊆ {a, σ a} := fun x hx => by
       by_cases hxa : x = a
       · simp [hxa]
       · simp [hcon x hx hxa]
@@ -32,7 +32,7 @@ theorem exists_two_pairs {m : ℕ} {σ : Perm (Fin m)} (h2 : σ * σ = 1) {k : �
     have h22 : ({a, σ a} : Finset (Fin m)).card ≤ 2 := Finset.card_le_two
     omega
   obtain ⟨c, hc, hca, hcb⟩ := hex
-  have hcσ : σ c ≠ c := Equiv.Perm.mem_support.1 hc
+  have hcσ : σ c ≠ c := Equiv.Perm.mem_supportFinset_iff.1 hc
   refine ⟨a, σ a, c, σ c, haσ.symm, hca.symm, ?_, hcb.symm, ?_, hcσ.symm, rfl, hinv a, rfl,
     hinv c⟩
   · intro h
@@ -77,7 +77,7 @@ theorem card_inf_alternating_mul_two {α : Type*} [Fintype α] [DecidableEq α]
   exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).symm
 
 theorem card_centralizer_involution {m : ℕ} {σ : Perm (Fin m)} (h2 : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hk1 : 1 ≤ k) :
+    (hk : σ.supportFinset.card = 2 * k) (hk1 : 1 ≤ k) :
     Nat.card (centralizer ({σ} : Set (Perm (Fin m)))) =
       (m - 2 * k).factorial * (2 ^ k * k.factorial) := by
   have hcyc := cycleType_eq_replicate_of_involution h2 hk
@@ -91,12 +91,12 @@ theorem card_centralizer_involution {m : ℕ} {σ : Perm (Fin m)} (h2 : σ * σ 
   ring
 
 theorem card_centralizer_inf_alternating {m : ℕ} {σ : Perm (Fin m)} (h2 : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hk1 : 1 ≤ k) :
+    (hk : σ.supportFinset.card = 2 * k) (hk1 : 1 ≤ k) :
     Nat.card ↥(centralizer ({σ} : Set (Perm (Fin m))) ⊓ alternatingGroup (Fin m)) * 2 =
       (m - 2 * k).factorial * (2 ^ k * k.factorial) := by
-  have hpos : 0 < σ.support.card := by omega
+  have hpos : 0 < σ.supportFinset.card := by omega
   obtain ⟨a, ha⟩ := Finset.card_pos.1 hpos
-  have haσ : σ a ≠ a := Equiv.Perm.mem_support.1 ha
+  have haσ : σ a ≠ a := Equiv.Perm.mem_supportFinset_iff.1 ha
   rw [card_inf_alternating_mul_two (swap_mem_centralizer_involution h2 a)
     (Perm.sign_swap haσ.symm), card_centralizer_involution h2 hk hk1]
 
@@ -106,7 +106,7 @@ variable {n : ℕ} {K : Type} [Group K]
 
 theorem CoverSetup.Induces.exists_not_fixed {C : CoverSetup n K} (hn : 8 ≤ n) {α : MulAut K}
     {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hk2 : 2 ≤ k) :
+    (hk : σ.supportFinset.card = 2 * k) (hk2 : 2 ≤ k) :
     ∃ y : K, C.ρ y * σ = σ * C.ρ y ∧ α y ≠ y := by
   obtain ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, ha, hb, hc, hd⟩ :=
     exists_two_pairs hσ hk hk2
@@ -157,7 +157,7 @@ theorem CoverSetup.Induces.exists_not_fixed {C : CoverSetup n K} (hn : 8 ≤ n) 
 
 theorem CoverSetup.Induces.card_fixSub_of_not_fixed [Finite K] {C : CoverSetup n K}
     {α : MulAut K} {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hk1 : 1 ≤ k)
+    (hk : σ.supportFinset.card = 2 * k) (hk1 : 1 ≤ k)
     (hex : ∃ y : K, C.ρ y * σ = σ * C.ρ y ∧ α y ≠ y) :
     Nat.card (fixSub α) = 2 ^ (k - 1) * k.factorial * (n - 2 * k).factorial := by
   classical
@@ -212,7 +212,7 @@ theorem CoverSetup.Induces.card_fixSub_of_not_fixed [Finite K] {C : CoverSetup n
 
 theorem CoverSetup.Induces.card_fixSub [Finite K] {C : CoverSetup n K} (hn : 8 ≤ n)
     {α : MulAut K} {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hk2 : 2 ≤ k) :
+    (hk : σ.supportFinset.card = 2 * k) (hk2 : 2 ≤ k) :
     Nat.card (fixSub α) = 2 ^ (k - 1) * k.factorial * (n - 2 * k).factorial :=
   h.card_fixSub_of_not_fixed hσ hk (by omega) (h.exists_not_fixed hn hσ hk hk2)
 

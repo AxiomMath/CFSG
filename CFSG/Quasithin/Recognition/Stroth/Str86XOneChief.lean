@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.F7TwoInvAutWrap
 public import CFSG.Quasithin.Vol2.Ch3E215MH
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Quasithin.Recognition.Stroth.Str86XOne3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -81,7 +83,7 @@ theorem str86_X1_chiefFactor_natural
   have hker : pCore 2 ↥H ≤ (Ch3z.chiefHom hHL hHN).ker := by
     intro g hg
     rw [MonoidHom.mem_ker]
-    have hgH : ((g : ↥H) : G) ∈ pCoreOf 2 H := (F1.mem_pCore_iff_coe (H := H) g).mp hg
+    have hgH : ((g : ↥H) : G) ∈ pCoreOf 2 H := (A38c8.mem_pCore_iff_coe' (N := H) g).mp hg
     exact (Ch3z.chiefHom_eq_one_iff hHL hHN hNL g).mpr
       (Ch3z.pCoreOf_le_centralizerMod hX1H hstep hE hgH)
   have hkerPsi : pCore 2 ↥H ≤ (Ch3z.chiefPsi hHL hHN).ker := by
@@ -119,7 +121,7 @@ theorem str86_X1_chiefFactor_natural
     fun U hU => Ch3z.chiefMod_irr hstep hX1H U hU
   obtain ⟨z, hzZ2, hzQ1⟩ := Set.not_subset.mp hZQ
   have hZ2S : Z2 L1 L2 S ≤ S :=
-    (omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
       (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW))
   have hzH : z ∈ H := (le_sup_right : S ≤ H) (hZ2S hzZ2)
   have hz2 : z * z = 1 := by
@@ -216,7 +218,7 @@ theorem str86_X1_chiefFactor_natural
         CFSG.Quasithin.F6.InspRest.exists_noncomm_statedProj
           (StatedSU 3 (2 ^ k) F) hSUq.1 hsimplePSU
       have hZbot : Subgroup.center (StatedProj (StatedSU 3 (2 ^ k) F)) = ⊥ :=
-        CFSG.Quasithin.F7Two.center_eq_bot_of_isSimpleGroup hsimplePSU hncPSU
+        sd_center_eq_bot_of_simple hsimplePSU hncPSU
       let e2 : oTwoQuot ↥L1 ⧸ Subgroup.center (oTwoQuot ↥L1) ≃*
           StatedProj (StatedSU 3 (2 ^ k) F) :=
         (QuotientGroup.congr (Subgroup.center (oTwoQuot ↥L1))
@@ -267,7 +269,7 @@ theorem str86_X1_chiefFactor_natural
     have hNY : N ⊓ Y ≤ N := inf_le_left
     have hcard1 : Nat.card Simg = L.relIndex (N ⊓ Y) := by
       rw [show Simg = ((N ⊓ Y).subgroupOf N).map (Ch3z.chiefIota hNL) from rfl,
-        ← Ch3E215M.card_map_eq_relIndex_ker, hkerIota, Subgroup.relIndex_subgroupOf hNY]
+        ← relIndex_ker_eq, hkerIota, Subgroup.relIndex_subgroupOf hNY]
     have hcard2 : L.relIndex (N ⊓ Y) ≤ (Z1 L1 L2 S ⊓ N).relIndex (N ⊓ Y) := by
       have heq : (L ⊓ Y).subgroupOf (N ⊓ Y) = L.subgroupOf (N ⊓ Y) := by
         ext x

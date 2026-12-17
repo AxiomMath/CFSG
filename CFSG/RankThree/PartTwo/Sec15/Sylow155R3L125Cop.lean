@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.ComponentClassification.CoprimeAutomorphisms
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -38,11 +42,6 @@ private theorem restrictAutL125_pow_eq_one {G : Type u} [Group G] (R : Subgroup 
   apply Subtype.ext
   rw [key m r, hm]
   rfl
-
-private theorem mulAut_mul_conj_mul_inv_L125 {S : Type u} [Group S] (α : MulAut S) (s : S) :
-    α * MulAut.conj s * α⁻¹ = MulAut.conj (α s) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 private theorem displacement_mem_inner_L125 {S : Type u} [Group S]
     (hOut : Odd (Nat.card (commutator (Outer S))))
@@ -85,7 +84,7 @@ private theorem fix_of_conj_mem_L125 {S : Type u} [Group S] [Finite S]
     {V : Subgroup (MulAut S)} (hV : IsPGroup 2 V) {α : MulAut S}
     (hα : α ∈ Subgroup.normalizer (V : Set (MulAut S))) (hcop : Nat.Coprime (orderOf α) 6)
     {s : S} (hs : (MulAut.conj s : MulAut S) ∈ V) : α s = s := by
-  have hinj := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set R1 : Subgroup S := V.comap (MulAut.conj : S →* MulAut S)
   have hmem : ∀ x : S, x ∈ R1 ↔ (MulAut.conj x : MulAut S) ∈ V := fun x => Iff.rfl
   have hR1p : IsPGroup 2 R1 :=
@@ -103,7 +102,7 @@ private theorem fix_of_conj_mem_L125 {S : Type u} [Group S] [Finite S]
       exact congrArg Subtype.val (hE2 a ha)
   have hstab : ∀ x : S, x ∈ R1 ↔ α x ∈ R1 := by
     intro x
-    rw [hmem, hmem, ← mulAut_mul_conj_mul_inv_L125]
+    rw [hmem, hmem, ← Fischer.mul_conj_mul_inv]
     exact Subgroup.mem_set_normalizer_iff.mp hα _
   set β : MulAut R1 := restrictAutL125 R1 α hstab
   have hβcop : Nat.Coprime (orderOf β) 6 :=
@@ -135,7 +134,7 @@ theorem res3L125_centralizes_of_normalizes {S : Type u} [Group S] [Finite S]
   have hφ : ∀ x : V, ((φ x : V) : MulAut S) = α * x * α⁻¹ := fun x => rfl
   set N : Subgroup V := (inner S).subgroupOf V
   have hφ1 : φ = 1 := by
-    refine CFSG.ComponentClassification.CoprimeAutomorphisms.eq_one_of_fixed_displacement
+    refine eq_one_of_fixed_displacement
       N φ (orderOf α) ?_ ?_ ?_ ?_
     · exact restrictAutL125_pow_eq_one V (MulAut.conj α) hstabV
         (by rw [← map_pow, pow_orderOf_eq_one, map_one])
@@ -148,7 +147,7 @@ theorem res3L125_centralizes_of_normalizes {S : Type u} [Group S] [Finite S]
       obtain ⟨s, hs⟩ := Subgroup.mem_subgroupOf.mp hx
       have hsV : (MulAut.conj s : MulAut S) ∈ V := hs ▸ x.2
       have hfix := fix_of_conj_mem_L125 hZ hW hE hWp hV hα hcop hsV
-      rw [← hs, mulAut_mul_conj_mul_inv_L125, hfix]
+      rw [← hs, Fischer.mul_conj_mul_inv, hfix]
     · intro x
       refine Subgroup.mem_subgroupOf.mpr ?_
       exact displacement_mem_inner_L125 hOut hV hα x.2

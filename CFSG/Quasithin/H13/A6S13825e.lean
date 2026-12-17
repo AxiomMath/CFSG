@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A6S13825y
 public import CFSG.Quasithin.H13.A6S13825c
 public import CFSG.Quasithin.H13.A6S13822c
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Quasithin.Background.SmithB42LnL4Grp
 
 public section
 
@@ -232,7 +235,7 @@ theorem top_coords (hA21 : AsA21SQTKSection) (h21 : Lem13821)
   have hKnH : H ≤ Subgroup.normalizer (K : Set G) := (h16 G T L V S hS H hH K hK).1.1
   have hHU : H ≤ Subgroup.normalizer (U : Set G) := le_normalizer_conjClosure S.V3 H
   have hHUW : H ≤ Subgroup.normalizer ((U ⊓ W : Subgroup G) : Set G) := fun _ hh =>
-    F7.mem_normalizer_inf (hHU hh) (hHW hh)
+    ABGLocalTools.mem_normalizer_inf (hHU hh) (hHW hh)
   have hWU' : W ≤ U := hWU.le
   have hU2 : ∀ u ∈ U, u ^ 2 = 1 := (L13825.isElemAbelian_UH hS hH).2
   have hW2 : ∀ w : Sec (⊤ : Subgroup ↥U) (W.subgroupOf U), w ^ 2 = 1 :=
@@ -363,7 +366,7 @@ theorem top_coords (hA21 : AsA21SQTKSection) (h21 : Lem13821)
       obtain ⟨a, b, hab⟩ := hncX
       have ha : a ∈ Subgroup.center ↥X := by rw [h]; exact Subgroup.mem_top a
       exact hab (Subgroup.mem_center_iff.mp ha b).symm
-  have hperf : Group.IsPerfect ↥X := He7.isPerfect_of_simple_noncomm hncX
+  have hperf : Group.IsPerfect ↥X := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hncX
   have hq : CFSG.IsQuasisimple ↥X := LRed5.isQuasisimple_of_simple_nonabelian hperf hncX
   have hSQ : SQTKGroup ↥X := S.sqtkGroup_autSec hA21 hH hHUW le_rfl hq
   have hirr : ∀ Z : Subgroup (Sec (⊤ : Subgroup ↥U) (W.subgroupOf U)),
@@ -543,7 +546,7 @@ theorem top_coords (hA21 : AsA21SQTKSection) (h21 : Lem13821)
     · intro h1
       exact S.v2_not_mem hH hV₁W hWU hHW
         ((A6Mod.secMk_eq_one_iff (U := U) (C := W) ⟨S.v2, S.v2_mem_UH H⟩).1 h1)
-    · obtain ⟨t, ht, hte⟩ := hU1 _ (x4_mem_unitriangular i)
+    · obtain ⟨t, ht, hte⟩ := hU1 _ (L32A.C.Lin.x4_mem_uni i)
       refine ⟨⟨σ ⟨t, hTH ht⟩, hσX _⟩, hte, ?_⟩
       show σ ⟨t, hTH ht⟩ _ = _
       rw [hσ, A6Mod.secAct_secMk, ← mul_inv_eq_one, ← map_inv, ← map_mul,

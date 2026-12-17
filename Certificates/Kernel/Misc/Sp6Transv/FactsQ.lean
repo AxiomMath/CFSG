@@ -29,14 +29,14 @@ theorem Hyp.Q_facts (H : Hyp z t s f0 f2 q) :
     (∀ k < 32, ∃ g ∈ Subgroup.closure (Set.range q), enc6 g = EQ k) ∧
       Nat.card (Subgroup.closure (Set.range q)) = 32 ∧
       ∀ g ∈ Subgroup.closure (Set.range q), ∃ k < 32, enc6 g = EQ k := by
-  obtain ⟨h1, -, h3⟩ := clos_card_proved enc6_enc [q 0, q 1, q 2, q 3, q 4] H.eq (by norm_num)
+  obtain ⟨h1, -, h3⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc [q 0, q 1, q 2, q 3, q 4] H.eq (by norm_num)
     q_parts.1 q_parts.2.1
   obtain ⟨h4, h5⟩ := h3 q_parts.2.2.1
   rw [range_q] at h1 h4 h5
   exact ⟨h1, h4, h5⟩
 
 theorem Q_dist : ∀ i < 32, ∀ j < 32, EQ i = EQ j → i = j :=
-  sort_distinct_proved q_parts.2.1
+  CFSG.KC.Misc.Clos.sort_distinct q_parts.2.1
 
 theorem Hyp.eqi (H : Hyp z t s f0 f2 q) (i : Fin 5) : enc6 (q i) = QG i := by
   have h := H.eq i i.2
@@ -54,7 +54,7 @@ theorem Hyp.Q_le (H : Hyp z t s f0 f2 q) :
 theorem abel_parts : ∀ i < 32, MULF (EQ i) (EQ i) = ONE ∧ ∀ j < 32, commF (EQ i) (EQ j) = true := by
   intro i hi
   have h := (allN_iff _ _).1 q_parts.2.2.2.1 i hi
-  obtain ⟨h1, h2⟩ := andB_eq_true h
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 h
   exact ⟨Nat.eq_of_beq_eq_true h1, (allN_iff _ _).1 h2⟩
 
 theorem commF_iff (g h : H6) :
@@ -85,10 +85,10 @@ theorem count_parts : cntR 32 (fun i => commF (EQ i) (KS 1)) = 8 ∧
     cntR 32 (fun i => commF (EQ i) (MULF (KS 1) (MULF (KS 3) (KS 3)))) = 2 := by
   have h := q_parts.2.2.2.2.1
   unfold countQ at h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h⟩ := andB_eq_true h
-  obtain ⟨h4, h5⟩ := andB_eq_true h
+  obtain ⟨h1, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h2, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h3, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h4, h5⟩ := CFSG.KS.Mat3.andB_true3 h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3,
     Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5⟩
 
@@ -113,7 +113,7 @@ theorem Hyp.counts (H : Hyp z t s f0 f2 q) :
     refine (card_inf_of_cnt H.Q_facts.1 H.Q_facts.2.2 Q_dist fun k _ g hg => ?_).trans
       count_parts.2.2.1
     rw [Subgroup.mem_inf, ← commF_iff, ← commF_iff, hg, H.ez0, H.ez2]
-    exact ⟨fun h => andB_eq_true h, fun ⟨h1, h2⟩ => by rw [h1, h2]; rfl⟩
+    exact ⟨fun h => CFSG.KS.Mat3.andB_true3 h, fun ⟨h1, h2⟩ => by rw [h1, h2]; rfl⟩
   · rw [H.card_Q_cen (by rw [emul, H.ez0, H.ez2]), count_parts.2.2.2.1]
   · rw [H.card_Q_cen (by rw [sq, emul, emul, H.ez0, H.ez2]), count_parts.2.2.2.2]
 

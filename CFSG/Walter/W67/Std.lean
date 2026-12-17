@@ -43,7 +43,4 @@ theorem Std.nonempty_of
   simp only [L, dite_eq_left (And.intro hXE hX)]
   exact Classical.choose_spec (h26 G m fr hq hperf hJ hR hM hXE hX)
 
-theorem Std.nonempty :
-    S_Std_nonempty := Std.nonempty_of
-
 end CFSG.Walter.W67

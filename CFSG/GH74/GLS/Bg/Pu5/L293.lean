@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Bg.Pu5.L293Step0
 public import CFSG.GH74.GLS.Bg.Iii2.ExtBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -62,9 +64,9 @@ theorem l293_main (hLP : L292LP) (hTP : L292TP) (h44 : II4_44) (hquat : II4_4_qu
     rintro w ⟨K', hK', huK', hw, hw2⟩
     refine ⟨cmap t K', isRigidRankOneComp_cmap hK' htz, ?_,
       ⟨S.mul_mem (S.mul_mem hC.tS hw.1) (S.inv_mem hC.tS), conj_mem_cmap' hw.2 t⟩, ?_⟩
-    · have := conj_mem_cSec_cmap huK' t
+    · have := IVK.Lifted.mem_cSec_cmap huK' t
       rwa [htcomm] at this
-    · rw [orderOf_conj_eq']
+    · rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       exact hw2
   have hEt : ∀ w ∈ E, t * w * t⁻¹ ∈ E := by
     have hmap : E.map (MulAut.conj t).toMonoidHom ≤ E := by
@@ -89,7 +91,7 @@ theorem l293_main (hLP : L292LP) (hTP : L292TP) (h44 : II4_44) (hquat : II4_4_qu
     obtain ⟨K', hK', huK', hwS, hw2⟩ := hw
     exact hLP G hC.simple hC.rank z u K' hK' hu huz huK' w
       (mem_zStar_of_involution h44 hC.simple hK' hwS.2 hw2)
-      (exists_two_pow_eq_one_of_orderOf hw2)
+      (two_power_of_orderOf hw2)
       (Subgroup.mem_centralizer_singleton_iff.2 (hWu w ⟨K', hK', huK', hwS, hw2⟩))
   have hvZ : v ∈ zStar (rigidProduct u) := hEZ hvE
   have hvL : v ∈ cSec L₀ := hTP G hC.simple hC.rank t u L₀ hL₀ hu hut huL₀ v hv2 hvt' hvu hvZ
@@ -101,33 +103,33 @@ theorem l293_main (hLP : L292LP) (hTP : L292TP) (h44 : II4_44) (hquat : II4_4_qu
       by_cases hKK : K' = K''
       · subst hKK
         exact rr_inv_mem_cSec h44 hC.simple hK' hw.2 hw2
-      · exact le_cSec_of_ne (rr_pcomp hK') (rr_pcomp hK'') hKK hw.2
+      · exact le_cSec_of_ne (IVK.Lifted.rigid_isPCompIn hK') (IVK.Lifted.rigid_isPCompIn hK'') hKK hw.2
     exact hle hvE
   have hvz : v ∈ centralizer ({z} : Set G) := hSz (hES hvE)
   have hzv : z ∈ centralizer ({v} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_singleton_iff.1 hvz).symm
   have hz_v : z ∈ zStar (rigidProduct v) :=
     lpFull hLP h44 hquat hC.simple hC.gen4 hC.rank hv2 hvz hvK hC.z_mem_zStar
-      (exists_two_pow_eq_one_of_orderOf hC.hz) hzv
+      (two_power_of_orderOf hC.hz) hzv
   have hzL₀ : z ∈ cSec L₀ :=
     hTP G hC.simple hC.rank t v L₀ hL₀ hv2 hvt' hvL z hC.hz hC.z_mem_centralizer_t hzv hz_v
-  obtain ⟨T', hT', hzT'⟩ := exists_isSylowOf_ge' (zpowers_le.2 hC.z_mem_centralizer_t)
-    (isPGroup_zpowers_of_pow_eq_one (exists_two_pow_eq_one_of_orderOf hC.hz))
+  obtain ⟨T', hT', hzT'⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' (zpowers_le.2 hC.z_mem_centralizer_t)
+    (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers (two_power_of_orderOf hC.hz))
   obtain ⟨w, hwT'L, hw2⟩ := exists_involution_inf hquat hC.simple hL₀ hT'
   have hwz : w * z = z * w :=
     comm_of_mem_cSec hT'.isPGroup hwT'L.1 (hzT' (mem_zpowers z)) hwT'L.2 hzL₀
   have hwZ : w ∈ zStar (rigidProduct z) :=
     hLP G hC.simple hC.rank t z L₀ hL₀ hC.hz hC.z_mem_centralizer_t hzL₀ w
       (mem_zStar_of_involution h44 hC.simple hL₀ hwT'L.2 hw2)
-      (exists_two_pow_eq_one_of_orderOf hw2) (Subgroup.mem_centralizer_singleton_iff.2 hwz)
+      (two_power_of_orderOf hw2) (Subgroup.mem_centralizer_singleton_iff.2 hwz)
   refine step0 hLP hTP h44 hquat hC hw2 (Subgroup.mem_centralizer_singleton_iff.2 hwz)
-    ((rr_pcomp hL₀).1 hwT'L.2) (fun K hK => ?_) (fun L hL => ?_)
+    ((IVK.Lifted.rigid_isPCompIn hL₀).1 hwT'L.2) (fun K hK => ?_) (fun L hL => ?_)
   · exact mem_cSec_of_mem_zStar h44 hquat hC.simple hC.gen4 hwZ
-      (exists_two_pow_eq_one_of_orderOf hw2) hK
+      (two_power_of_orderOf hw2) hK
   · by_cases hLL : L₀ = L
     · subst hLL
       exact rr_inv_mem_cSec h44 hC.simple hL₀ hwT'L.2 hw2
-    · exact le_cSec_of_ne (rr_pcomp hL₀) (rr_pcomp hL) hLL hwT'L.2
+    · exact le_cSec_of_ne (IVK.Lifted.rigid_isPCompIn hL₀) (IVK.Lifted.rigid_isPCompIn hL) hLL hwT'L.2
 
 theorem l293_of (hLP : L292LP) (hTP : L292TP) (h44 : II4_44) (hquat : II4_4_quat) : L293 := by
   intro G _ _ z t S hC u hu hz ht K hK huK L hL huL
@@ -135,8 +137,8 @@ theorem l293_of (hLP : L292LP) (hTP : L292TP) (h44 : II4_44) (hquat : II4_4_quat
       (centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G)) := hC.ext
   have huD : u ∈ centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G) := ⟨hz, ht⟩
   obtain ⟨c, hcD, hcu⟩ := exists_conj_mem_of_isSylowOf' hD huD ⟨1, by rw [hu, pow_one]⟩
-  exact l293_main hLP hTP h44 hquat hC (u := c * u * c⁻¹) (by rw [orderOf_conj_eq']; exact hu)
-    hcu.1 hcu.2 (isRigidRankOneComp_cmap hK hcD.1) (conj_mem_cSec_cmap huK c)
-    (isRigidRankOneComp_cmap hL hcD.2) (conj_mem_cSec_cmap huL c)
+  exact l293_main hLP hTP h44 hquat hC (u := c * u * c⁻¹) (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hu)
+    hcu.1 hcu.2 (isRigidRankOneComp_cmap hK hcD.1) (IVK.Lifted.mem_cSec_cmap huK c)
+    (isRigidRankOneComp_cmap hL hcD.2) (IVK.Lifted.mem_cSec_cmap huL c)
 
 end CFSG.GH74.GLS.Bg.Pu5

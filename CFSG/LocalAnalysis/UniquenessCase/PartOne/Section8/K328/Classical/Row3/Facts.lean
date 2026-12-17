@@ -4,6 +4,10 @@ import CFSG.ClassicalGroups.Orthogonal.MinusLeviBlocks
 import CFSG.Adapters.StatedQuasisimple
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalOrthogonalBlocks
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -39,7 +43,7 @@ private noncomputable abbrev k328r3f_Y {F : Type} [Field F] (b c : F) :
 private theorem k328r3f_Y_perfect {F : Type} [Field F] (b c : F) :
     ⁅k328r3f_Y b c, k328r3f_Y b c⁆ = k328r3f_Y b c := by
   rw [← Subgroup.map_commutator,
-    commutator_self_of_perfect
+    commutator_self_eq_of_perfect
       (StatedAPI.isQuasisimple_statedSL_of_two_le (m := 2) (by norm_num) F).1.1]
 
 private theorem k328r3f_Y_le {F : Type} [Field F] (b c : F) :
@@ -55,46 +59,12 @@ private theorem k328r3f_Y_le {F : Type} [Field F] (b c : F) :
   rw [← k328r3f_Y_perfect b c]
   exact Subgroup.commutator_mono hle hle
 
-private theorem k328r3f_two_eq_zero {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4) :
-    (2 : F) = 0 := by
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F (ringChar F)
-  have h2 : ringChar F = 2 := by
-    have hdvd : ringChar F ∣ 2 ^ 2 := by
-      have : ringChar F ∣ ringChar F ^ (n : ℕ) := dvd_pow_self _ n.ne_zero
-      rw [← hn, hF] at this
-      simpa using this
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd)
-  have : CharP F 2 := ringChar.of_eq h2
-  exact_mod_cast CharP.cast_eq_zero F 2
-
-private theorem k328r3f_omega_facts {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4)
-    (ω : F) (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 ∧ ω ≠ 1 ∧ ω ^ 2 ≠ ω ∧ ω ^ 3 = 1 := by
-  have h2 := k328r3f_two_eq_zero (F := F) hF
-  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, by linear_combination (ω - 1) * hω⟩
-  · rw [h] at hω
-    exact one_ne_zero (by linear_combination hω)
-  · rw [h] at hω
-    exact one_ne_zero (by linear_combination hω - h2)
-  · exact one_ne_zero (by linear_combination hω - h - ω * h2)
-
 private theorem k328r3f_diag_mem_Y {F : Type} [Field F] (b c : F) (d : Fin 3 → Fˣ)
     (hd : d 0 * d 1 * d 2 = 1) : diagGL (torusEntMinus 3 F d) ∈ k328r3f_Y b c := by
   refine ⟨diagGL d, Subgroup.subset_closure ?_, rho_diagGL (planeNorm b c) d⟩
   show ((diagGL d : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1
   rw [coe_diagGL, Matrix.det_diagonal, Fin.prod_univ_three]
   simpa using congrArg Units.val hd
-
-private theorem k328r3f_z_eq {F : Type} [Field F] {ω : F} (hω0 : ω ≠ 0) (h3 : ω ^ 3 = 1)
-    {z₀ : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F}
-    (hz : (z₀ : Matrix _ _ F) =
-      Matrix.diagonal (Sum.elim ![ω, ω, ω] (Sum.elim ![ω ^ 2, ω ^ 2, ω ^ 2] ![1, 1]))) :
-    z₀ = diagGL (torusEntMinus 3 F fun _ => Units.mk0 ω hω0) := by
-  have hinv : ω⁻¹ = ω ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact h3)
-  apply Units.ext
-  rw [hz, coe_diagGL]
-  congr 1
-  funext i
-  rcases i with i | i | i <;> fin_cases i <;> simp [torusEntMinus, hinv]
 
 private theorem k328r3f_t_eq {F : Type} [Field F] {ω : F} (hω0 : ω ≠ 0) (h3 : ω ^ 3 = 1)
     {t₀ : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F}
@@ -109,23 +79,6 @@ private theorem k328r3f_t_eq {F : Type} [Field F] {ω : F} (hω0 : ω ≠ 0) (h3
   congr 1
   funext i
   rcases i with i | i | i <;> fin_cases i <;> simp [torusEntMinus, hinv, hinv2]
-
-private theorem k328r3f_pow_three {F : Type} [Field F] (d : Fin 3 → Fˣ) (h : ∀ i, d i ^ 3 = 1) :
-    (diagGL (torusEntMinus 3 F d) : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) ^ 3 = 1 := by
-  rw [← map_pow, ← map_one (diagGL (ι := Fin 3 ⊕ Fin 3 ⊕ Fin 2) (K := F))]
-  congr 1
-  funext j
-  rcases j with i | i | i <;> simp [torusEntMinus, inv_pow, h]
-
-private theorem k328r3f_orderOf_three {F : Type} [Field F] {ω : F} (hω1 : ω ≠ 1)
-    {g : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F} (h3 : g ^ 3 = 1)
-    (h : (g : Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) (Sum.inl 0) (Sum.inl 0) =
-      ω) :
-    orderOf g = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine orderOf_eq_prime h3 fun h1 => hω1 ?_
-  rw [h1] at h
-  simpa using h.symm
 
 private theorem k328r3f_not_mem {F : Type} [Field F] {ω : F} (hω0 : ω ≠ 0) (hω2 : ω ^ 2 ≠ ω)
     {z₀ t₀ : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F}
@@ -184,7 +137,7 @@ theorem row3_facts (F : Type) [Field F] [Fintype F] [DecidableEq F]
       Matrix.diagonal (Sum.elim ![ω, ω ^ 2, 1] (Sum.elim ![ω ^ 2, ω, 1] ![1, 1]))) :
     FactsLeaf (StatedOmega (StatedQuadMinus 4 F b c)) z₀ t₀ := by
   have _ := hbc
-  obtain ⟨hω0, hω1, hω2, hω3⟩ := k328r3f_omega_facts hF ω hω
+  obtain ⟨hω0, hω1, hω2, hω3⟩ := k328r3c_omega_facts hF ω hω
   have hzE := k328r3f_z_eq hω0 hω3 hz
   have htE := k328r3f_t_eq hω0 hω3 ht
   have hzY : z₀ ∈ k328r3f_Y b c := by

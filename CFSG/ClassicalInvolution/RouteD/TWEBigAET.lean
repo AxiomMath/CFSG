@@ -62,6 +62,7 @@ public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.Asc77.AscT8Setup
 public import CFSG.ClassicalInvolution.AschTight.Sec7L713E
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -102,7 +103,7 @@ theorem tag_ne_of_twinShapeData {X : Type} [Group X] {Φ : Set (Subgroup X)}
     {D : LieSystemData p f X Φ} (hD : TwinShapeData D) (i : Fin D.card) :
     D.tag i ≠ .G2 ∧ D.tag i ≠ .trialityD4 := by
   obtain ⟨hcard, i₀, i₁, i₂, h01, h12, h02, ht₀, -, ht₂, -, hL⟩ := hD
-  rcases eq_cases_of_card_three hcard h01 h12 h02 i with rfl | rfl | rfl
+  rcases CFSG.ClassicalInvolution.Asc77.eq_cases_of_card_three hcard h01 h12 h02 i with rfl | rfl | rfl
   · rw [ht₀]
     exact ⟨by decide, by decide⟩
   · rcases hL with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h] <;>
@@ -245,7 +246,7 @@ theorem aEmpty_of_twinExactB (hAE : AEmptyTwinExactB p f) (hcls : TwinInvolution
     {K : Subgroup G} {z : G} (S : RouteDSetup p f K z) {tY : LTag} {nY : ℕ}
     (hrow : TwinRow tY nY) (hL : BigTwin tY nY) (hshape : LocalShapeT p f 2 tY nY (𝒞 K) z) :
     ∀ M ∈ 𝒞 K, AEmpty (𝒞 K) M := by
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   obtain ⟨hG2, hD4, hnA1⟩ := hrow.tag_facts
   have hKiso : ∀ N ∈ centralizingMembers (𝒞 K) {z}, N ≠ K → Commutes K N := fun N hN hNK =>
     (S.cp_at_member hcen (CoreAssembly.mem_conjClass_self K) S.cls hN).resolve_right hNK

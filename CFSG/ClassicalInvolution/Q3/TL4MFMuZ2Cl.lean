@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4MFMuZ2Ord
 public import CFSG.GH74.Generic.Context
 public import CFSG.ClassicalInvolution.Q3.TA3SmallCriteria
 public import CFSG.ClassicalInvolution.Q3.TL4ModelFacts
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.Blueprint
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem center_fstar_eq_bot [IsSimpleGroup ↥(genFittingFStar X)]
-    (hnab : ∃ a b : genFittingFStar X, a * b ≠ b * a) :
-    Subgroup.center ↥(genFittingFStar X) = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥(genFittingFStar X)) with
-    h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm hab
 
 omit [Finite X] in
 theorem nonempty_fstar_equiv (hZ : Subgroup.center ↥(genFittingFStar X) = ⊥) :
@@ -36,7 +27,7 @@ theorem card_fstarQuot_dvd : Nat.card (TL4.FStarQuot X) ∣ Nat.card X :=
 theorem eq_top_of_sixteen_dvd {R : Subgroup X} {S : Sylow 2 R} {z : X} (hd : TightDatum R S z)
     (hgen : TightSelfGen R) (h32 : ¬ 32 ∣ Nat.card X)
     (h16 : 16 ∣ Nat.card (TL4.FStarQuot X)) : genFittingFStar X = ⊤ := by
-  have hn : (genFittingFStar X).Normal := genFittingFStar_normal X
+  have hn : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have h16F : 16 ∣ Nat.card ↥(genFittingFStar X) := h16.trans (Subgroup.card_quotient_dvd_card _)
   have hodd : ¬ 2 ∣ (genFittingFStar X).index := fun h2 => h32 (by
     have := Nat.mul_dvd_mul h16F h2
@@ -72,7 +63,7 @@ theorem simple_and_model_of_eq_top [IsSimpleGroup ↥(genFittingFStar X)]
     (hnab : ∃ a b : genFittingFStar X, a * b ≠ b * a) (htop : genFittingFStar X = ⊤)
     {t : Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (ht : t = .PSL ∨ t = .PSU)
     (hL : LieModel (TL4.FStarQuot X) t n p f) : IsSimpleGroup X ∧ LieModel X t n p f := by
-  obtain ⟨eF⟩ := nonempty_fstar_equiv (center_fstar_eq_bot hnab)
+  obtain ⟨eF⟩ := nonempty_fstar_equiv (PhilipHall.Frame.TwinPerp.Small.SP1.center_genFittingFStar_eq_bot hnab)
   let eX : X ≃* ↥(genFittingFStar X) :=
     Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr htop).symm
   exact ⟨eX.isSimpleGroup, lieModel_of_mulEquiv_classical (eX.trans eF) ht hL⟩
@@ -83,7 +74,7 @@ theorem u3_clause (hm : TL4.EdgelessMember3 R S z) [IsSimpleGroup ↥(genFitting
     (hnab : ∃ a b : genFittingFStar X, a * b ≠ b * a) (h32 : ¬ 32 ∣ Nat.card X) {p f : ℕ}
     (hL : LieModel (TL4.FStarQuot X) .PSU 3 p f) :
     IsSimpleGroup X ∧ LieModel X .PSU 3 p f ∧ p ^ f % 4 = 1 := by
-  have hadm := (CFSG.GH74.Generic.stated_of_lieModel_PSU hL).1
+  have hadm := (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hL).1
   obtain ⟨hp, hf, K, _, _, hK, ⟨e⟩⟩ := CFSG.GH74.Generic.lieModel_psu_data hL
   have hc : Nat.card (TL4.FStarQuot X) = Nat.card (Assembly.LowTwoRank.StatedProj
       (Assembly.LowTwoRank.StatedSU 3 (p ^ f) K)) :=

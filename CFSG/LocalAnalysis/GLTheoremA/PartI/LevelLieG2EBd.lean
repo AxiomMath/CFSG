@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieOrd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
@@ -21,17 +23,13 @@ theorem pow_bound {a m k e g R ord : ℕ} (hm : Odd m) (hg : Nat.Coprime (2 ^ k)
   have h6 : 2 ∣ m := Nat.dvd_of_mul_dvd_mul_left (by positivity) h5
   exact hm.not_two_dvd_nat h6
 
-theorem two_le_two_pow {k : ℕ} (hk : 1 ≤ k) : 2 ≤ 2 ^ k :=
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-
 theorem orderA_bound {a m n k : ℕ} (hm : Odd m) (hn : 1 ≤ n) (hk : 1 ≤ k)
     (h : orderA n (2 ^ k) ∣ 2 ^ a * m) : k * (n * (n + 1) / 2) ≤ a := by
   have hq2 := two_le_two_pow hk
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hGd : Nat.gcd (n + 1) (2 ^ k - 1) ∣ (2 ^ k) ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), ((2 ^ k) ^ i - 1) :=
-    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one (2 ^ k))).trans
+    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one (2 ^ k))).trans
       (Finset.dvd_prod_of_mem (fun i => (2 ^ k) ^ i - 1) hmem)) _
   have hmul : Nat.gcd (n + 1) (2 ^ k - 1) * orderA n (2 ^ k) = (2 ^ k) ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), ((2 ^ k) ^ i - 1) := Nat.mul_div_cancel' hGd
@@ -43,7 +41,7 @@ theorem orderTwistedA_bound {a m n k : ℕ} (hm : Odd m) (hn : 1 ≤ n) (hk : 1 
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hfac : 2 ^ k + 1 ∣ (fun i => if Even i then (2 ^ k) ^ i - 1 else (2 ^ k) ^ i + 1) 2 := by
     show 2 ^ k + 1 ∣ (if Even 2 then (2 ^ k) ^ 2 - 1 else (2 ^ k) ^ 2 + 1)
-    simpa using add_one_dvd_sq_sub_one (2 ^ k) (by omega)
+    simpa using l154_dvd_sq_sub_one (2 ^ k) (by omega)
   have hGd : Nat.gcd (n + 1) (2 ^ k + 1) ∣ (2 ^ k) ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), (if Even i then (2 ^ k) ^ i - 1 else (2 ^ k) ^ i + 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans hfac).trans
@@ -105,7 +103,7 @@ theorem orderE6_bound {a m k : ℕ} (hm : Odd m) (hk : 1 ≤ k)
   have hq2 := two_le_two_pow hk
   have hGd : Nat.gcd 3 ((2 ^ k) - 1) ∣ (2 ^ k) ^ 36 * ((2 ^ k) ^ 12 - 1) * ((2 ^ k) ^ 9 - 1) *
       ((2 ^ k) ^ 8 - 1) * ((2 ^ k) ^ 6 - 1) * ((2 ^ k) ^ 5 - 1) * ((2 ^ k) ^ 2 - 1) :=
-    Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one (2 ^ k))) _
+    Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one (2 ^ k))) _
   have hmul : Nat.gcd 3 ((2 ^ k) - 1) * orderE6 (2 ^ k) = (2 ^ k) ^ 36 * (((2 ^ k) ^ 12 - 1) *
       ((2 ^ k) ^ 9 - 1) * ((2 ^ k) ^ 8 - 1) * ((2 ^ k) ^ 6 - 1) * ((2 ^ k) ^ 5 - 1) *
       ((2 ^ k) ^ 2 - 1)) := by
@@ -123,7 +121,7 @@ theorem orderTwistedE6_bound {a m k : ℕ} (hm : Odd m) (hk : 1 ≤ k)
   have hq2 := two_le_two_pow hk
   have hGd : Nat.gcd 3 ((2 ^ k) + 1) ∣ (2 ^ k) ^ 36 * ((2 ^ k) ^ 12 - 1) * ((2 ^ k) ^ 9 + 1) *
       ((2 ^ k) ^ 8 - 1) * ((2 ^ k) ^ 6 - 1) * ((2 ^ k) ^ 5 + 1) * ((2 ^ k) ^ 2 - 1) :=
-    Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans (add_one_dvd_sq_sub_one (2 ^ k) (by omega))) _
+    Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans (l154_dvd_sq_sub_one (2 ^ k) (by omega))) _
   have hmul : Nat.gcd 3 ((2 ^ k) + 1) * orderTwistedE6 (2 ^ k) = (2 ^ k) ^ 36 *
       (((2 ^ k) ^ 12 - 1) * ((2 ^ k) ^ 9 + 1) * ((2 ^ k) ^ 8 - 1) * ((2 ^ k) ^ 6 - 1) *
       ((2 ^ k) ^ 5 + 1) * ((2 ^ k) ^ 2 - 1)) := by
@@ -142,7 +140,7 @@ theorem orderE7_bound {a m k : ℕ} (hm : Odd m) (hk : 1 ≤ k)
   have hGd : Nat.gcd 2 ((2 ^ k) - 1) ∣ (2 ^ k) ^ 63 * ((2 ^ k) ^ 18 - 1) * ((2 ^ k) ^ 14 - 1) *
       ((2 ^ k) ^ 12 - 1) * ((2 ^ k) ^ 10 - 1) * ((2 ^ k) ^ 8 - 1) * ((2 ^ k) ^ 6 - 1) *
       ((2 ^ k) ^ 2 - 1) :=
-    Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one (2 ^ k))) _
+    Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one (2 ^ k))) _
   have hmul : Nat.gcd 2 ((2 ^ k) - 1) * orderE7 (2 ^ k) = (2 ^ k) ^ 63 *
       (((2 ^ k) ^ 18 - 1) * ((2 ^ k) ^ 14 - 1) * ((2 ^ k) ^ 12 - 1) * ((2 ^ k) ^ 10 - 1) *
       ((2 ^ k) ^ 8 - 1) * ((2 ^ k) ^ 6 - 1) * ((2 ^ k) ^ 2 - 1)) := by

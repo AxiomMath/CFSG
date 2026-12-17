@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415AutC
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -39,19 +44,14 @@ theorem mem_zpowers_of_mem_inf {G : Type*} [Group G] [Finite G] {D A : Subgroup 
   rw [h5]
   exact hg
 
-theorem mulAut_conj_conj {Y : Type*} [Group Y] (α : MulAut Y) (s : Y) :
-    α * MulAut.conj s * α⁻¹ = MulAut.conj (α s) := by
-  ext g
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 theorem commutator_mem {G : Type*} [Group G] {U : Subgroup G} {w a b : G} (hwU : w ∉ U)
     (hww : w * w = 1) (hwinv : ∀ x ∈ U, w * x * w⁻¹ = x⁻¹) (ha : a ∈ U ⊔ zpowers w)
     (hb : b ∈ U ⊔ zpowers w) : ⁅a, b⁆ ∈ U := by
   rw [commutatorElement_def]
   obtain ⟨u, hu, ha'⟩ :=
-    (GorensteinWalter.mem_sup_zpowers_of_involution_inverts hwU hww hwinv).mp ha
+    (mem_sup_zpowers_of_involution_inverts hwU hww hwinv).mp ha
   obtain ⟨v, hv, hb'⟩ :=
-    (GorensteinWalter.mem_sup_zpowers_of_involution_inverts hwU hww hwinv).mp hb
+    (mem_sup_zpowers_of_involution_inverts hwU hww hwinv).mp hb
   rcases ha' with ha' | ha' <;> rcases hb' with hb' | hb' <;> rw [ha', hb']
   · exact mul_mem (mul_mem (mul_mem hu hv) (inv_mem hu)) (inv_mem hv)
   · have h1 : u * (v * w) * u⁻¹ * (v * w)⁻¹ = u * v * (w * u⁻¹ * w⁻¹) * v⁻¹ := by group
@@ -163,7 +163,7 @@ theorem autPSL2RDerived : AutPSL2RDerivedInput := by
   subst hQ
   obtain ⟨-, hn1, -, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psl2_data hY
   have hodd := isOddPrimePower_of hp hp2 hn1 hF
-  have h2 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Φ := autEquiv e with hΦ
   have hΦc : ∀ y : Y, Φ (MulAut.conj y) = incl F (e y) := fun y => autEquiv_conj e y
@@ -193,7 +193,7 @@ theorem autPSL2RDerived : AutPSL2RDerivedInput := by
   have hm4 : 4 ≤ 2 ^ m := by omega
   have hZcard : Nat.card (center ↥(Q : Subgroup Y)) = 2 := by
     rw [Nat.card_congr (centerCongr ρ).toEquiv]
-    exact CFSG.Walter.card_center_dihedralGroup hm4 ((Nat.even_pow' (by omega)).mpr even_two)
+    exact card_center_dihedral hm4 ((Nat.even_pow' (by omega)).mpr even_two)
   have hQnab : ∃ a ∈ (Q : Subgroup Y), ∃ b ∈ (Q : Subgroup Y), a * b ≠ b * a := by
     by_contra h
     push Not at h
@@ -240,7 +240,7 @@ theorem autPSL2RDerived : AutPSL2RDerivedInput := by
   have hPQ : ∀ x ∈ P, ∀ r ∈ (Q : Subgroup Y), x r ∈ (Q : Subgroup Y) := by
     intro x hx r hr
     apply hR'
-    rw [← AutD.mulAut_conj_conj]
+    rw [← Fischer.mul_conj_mul_inv]
     exact mul_mem (mul_mem hx (hRP r hr)) (inv_mem hx)
   have hPz : ∀ x ∈ P, x z = z := by
     intro x hx

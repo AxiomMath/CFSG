@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Sporadic.OddCore.SuzRTF
 public import CFSG.Certificates.Kernel.Spor.OrbElems
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -16,7 +18,6 @@ open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.SuzRTK
 open CertificateChecks.KernelSpor.L2K
 open CertificateChecks.KernelSpor.SuzRTF
 open CertificateChecks.KernelSpor.SuzTwCF (P p_comp eqA_P pidn_P commA_P)
-open CertificateChecks.KernelSpor.L2G (sB band bif_true nbeq nblt nble nblt_f allN_get)
 
 local notation "pc" => pcomp 1782 11 (mask 11)
 local notation "cn" => canonK 1782 11 (mask 11) (1782 * 11)
@@ -26,17 +27,17 @@ local notation "Idn" => pidn 1782 11
 theorem actK_sound {g gi : Array Nat} {G GI v y : Nat} (hg : P g G) (hgi : P gi GI)
     (h : actK G GI v y = true) : actV g gi v = y := by
   unfold actK at h
-  rw [bif_true] at h
+  rw [CFSG.bif_iff] at h
   by_cases hvl : v < 2835
-  · have h1 := h.1 (nblt.2 hvl)
-    rw [band, nblt, nbeq] at h1
+  · have h1 := h.1 (CFSG.blt_eq_true.2 hvl)
+    rw [CFSG.KS.bAnd_iff, CFSG.blt_eq_true, CFSG.beq_eq_true] at h1
     unfold actV
     simp only [hvl, ↓reduceIte]
     rw [(L2G.pA hvA hvl).1, hg.1, hgi.1,
       L2G.fpConj_unpack hg.2 hgi.2 (L2G.pA hvA hvl).2, ← h1.2]
     exact L2G.aIdx_get hvA L2G.vtxOK.sA h1.1
-  · have h1 := h.2 (nblt_f hvl)
-    rw [band, band, band, band, nble, nblt, nble, nblt, sB, sB] at h1
+  · have h1 := h.2 (CFSG.blt_false hvl)
+    rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.ble_gl, CFSG.blt_eq_true, CFSG.ble_gl, CFSG.blt_eq_true, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h1
     obtain ⟨-, hv2, hy1, hy2, h3⟩ := h1
     generalize hf : fpCK 11 (mask 11) G GI (TK (Nat.sub v 2835) 0) = f at h3
     generalize hb : Nat.mul 3 (Nat.sub y 2835) = b at h3
@@ -46,13 +47,13 @@ theorem actK_sound {g gi : Array Nat} {G GI v y : Nat} (hg : P g G) (hgi : P gi 
     have hb' : 3 * (y - 2835) = b := hb
     have hf' : fpCK 11 (mask 11) G GI (TK (v - 2835) 0) = f := hf
     have key : ∃ k < 3, fT (b + k) = f := by
-      simp only [bif_true, nbeq] at h3
+      simp only [CFSG.bif_iff, CFSG.beq_eq_true] at h3
       by_cases e0 : fT b = f
       · exact ⟨0, by norm_num, by rw [Nat.add_zero]; exact e0⟩
-      · have h3' := h3.2 (Q3AG.nbeq_false e0)
+      · have h3' := h3.2 (CFSG.KC.SlpM.chk_beq_false e0)
         by_cases e1 : fT (Nat.add b 1) = f
         · exact ⟨1, by norm_num, e1⟩
-        · exact ⟨2, by norm_num, h3'.2 (Q3AG.nbeq_false e1)⟩
+        · exact ⟨2, by norm_num, h3'.2 (CFSG.KC.SlpM.chk_beq_false e1)⟩
     obtain ⟨k, hk, hfk⟩ := key
     unfold actV
     simp only [hvl, ↓reduceIte]
@@ -67,7 +68,7 @@ theorem orb_rec {o off cnt b : Nat} {gs : Array Elt} (hgs : gs.size = 6)
       (orbKey gs b).2.1[i]! = (if i = 0 then 0 else oPL o i / 6) ∧
       (orbKey gs b).2.2[i]! = (if i = 0 then 0 else oPL o i % 6) := by
   unfold oHd at hh
-  rw [band, nbeq, nblt] at hh
+  rw [CFSG.KS.bAnd_iff, CFSG.beq_eq_true, CFSG.blt_eq_true] at hh
   obtain ⟨hT0, hc0⟩ := hh
   have sp : ∀ i < cnt, oT o i < 2997 ∧ oVP o (oT o i) = i ∧
       (i ≠ 0 → oPL o i / 6 < i ∧ oPOS o (oPL o i) = i ∧
@@ -80,19 +81,19 @@ theorem orb_rec {o off cnt b : Nat} {gs : Array Elt} (hgs : gs.size = 6)
     unfold oPt at h
     simp only [strictB_eq, bAnd_iff] at h
     obtain ⟨a1, a2, a3, a4⟩ := h
-    refine ⟨blt_true a1, Nat.eq_of_beq_eq_true a2, fun h0 => ?_, fun s hs => ?_⟩
+    refine ⟨CFSG.lt_of_blt a1, Nat.eq_of_beq_eq_true a2, fun h0 => ?_, fun s hs => ?_⟩
     · have hz : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun e => h0 (Nat.eq_of_beq_eq_true e)
       rw [hz] at a3
       simp only [bAnd_iff] at a3
       obtain ⟨b1, b2, b3⟩ := a3
-      refine ⟨blt_true b1, Nat.eq_of_beq_eq_true b2, fun h1 => ?_⟩
+      refine ⟨CFSG.lt_of_blt b1, Nat.eq_of_beq_eq_true b2, fun h1 => ?_⟩
       have hb : Nat.blt (Nat.succ i) cnt = true := by simpa [Nat.blt_eq] using h1
       rw [hb] at b3
-      exact blt_true b3
+      exact CFSG.lt_of_blt b3
     · have h := allN_spec a4 s hs
       simp only [bAnd_iff] at h
       obtain ⟨b1, b2, b3⟩ := h
-      refine ⟨blt_true b1, actK_sound (hg s hs).1 (hg s hs).2 b2, ?_⟩
+      refine ⟨CFSG.lt_of_blt b1, actK_sound (hg s hs).1 (hg s hs).2 b2, ?_⟩
       by_cases hz : oPOS o (6 * i + s) = 0
       · exact Or.inl hz
       · have hz' : Nat.beq (oPOS o (Nat.add (Nat.mul 6 i) s)) 0 = false :=
@@ -178,7 +179,7 @@ theorem orb_get {o off cnt b : Nat} {gs : Array Elt} (hgs : gs.size = 6)
   obtain ⟨t0, t1⟩ := orbitElems_tree gs b
   have hc0 : 0 < cnt := by
     unfold oHd at hh
-    rw [band, nblt] at hh
+    rw [CFSG.KS.bAnd_iff, CFSG.blt_eq_true] at hh
     exact hh.2
   refine ⟨by rw [← (hr 0 hc0).1]; exact t0, fun i hi h0 => ?_⟩
   obtain ⟨a1, a2, a3⟩ := t1 i (by omega) h0
@@ -198,16 +199,16 @@ theorem getP : elPq.getD (oT 0 0) eltOne = eltOne ∧
     ∀ i < 18, 0 < i → elPq.getD (oT 0 i) eltOne =
       stE genP (oPL 0 i % 6) (elPq.getD (oT 0 (oPL 0 i / 6)) eltOne) :=
   orb_get (o := 0) (off := 0) (cnt := 18) (b := 2835) genP_size hgP
-    ((band (oHd 0 2835 18) (allN 18 (oPt 0 0 18))).1 kOrbP).1
-    (fun _ hi => allN_get ((band (oHd 0 2835 18) (allN 18 (oPt 0 0 18))).1 kOrbP).2 hi)
+    ((CFSG.KS.bAnd_iff (oHd 0 2835 18) (allN 18 (oPt 0 0 18))).1 kOrbP).1
+    (fun _ hi => CertificateChecks.KernelSpor.Q3AG.allN_get ((CFSG.KS.bAnd_iff (oHd 0 2835 18) (allN 18 (oPt 0 0 18))).1 kOrbP).2 hi)
     (by norm_num)
 
 theorem getQ : elQp.getD (oT 1 0) eltOne = eltOne ∧
     ∀ i < 315, 0 < i → elQp.getD (oT 1 i) eltOne =
       stE genQ (oPL 1 i % 6) (elQp.getD (oT 1 (oPL 1 i / 6)) eltOne) :=
   orb_get (o := 1) (off := 6) (cnt := 315) (b := 0) genQ_size hgQ
-    ((band (oHd 1 0 315) (allN 315 (oPt 1 6 315))).1 kOrbQ).1
-    (fun _ hi => allN_get ((band (oHd 1 0 315) (allN 315 (oPt 1 6 315))).1 kOrbQ).2 hi)
+    ((CFSG.KS.bAnd_iff (oHd 1 0 315) (allN 315 (oPt 1 6 315))).1 kOrbQ).1
+    (fun _ hi => CertificateChecks.KernelSpor.Q3AG.allN_get ((CFSG.KS.bAnd_iff (oHd 1 0 315) (allN 315 (oPt 1 6 315))).1 kOrbQ).2 hi)
     (by norm_num)
 
 theorem paths : oT 0 11 = 2970 ∧ oPL 0 11 = 6 * 3 + 4 ∧ oPL 0 3 = 6 * 0 + 3 ∧ oT 0 2 = 2890 ∧
@@ -215,7 +216,7 @@ theorem paths : oT 0 11 = 2970 ∧ oPL 0 11 = 6 * 3 + 4 ∧ oPL 0 3 = 6 * 0 + 3 
     oPL 1 1 = 6 * 0 + 0 ∧ oT 1 53 = 1660 ∧ oPL 1 53 = 6 * 8 + 5 ∧ oPL 1 8 = 6 * 1 + 1 := by
   have h := kPath
   unfold pathK at h
-  simp only [Bool.and_eq_true, nbeq] at h
+  simp only [Bool.and_eq_true, CFSG.beq_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
 
@@ -267,7 +268,7 @@ theorem elemOK_P {g gi : Array Nat} {G GI : Nat} (hg : P g G) (hgi : P gi GI) (h
   rw [hg.1, hgi.1, (invEqK_sound hi).2, L2XCG.memX_of rfl hg.2 hm]
   rfl
 
-theorem pW0R : P w0RArr W0R := conj_P pRho pRhoI pW0
+theorem pW0R : P w0RArr W0R := conj_P CertificateChecks.KernelSpor.L2G.pRho pRhoI CertificateChecks.KernelSpor.L2G.pW0
 
 theorem plusB_P {m : Array Nat} {M MI : Nat} (hm : P m M) (hcMI : cn MI = true)
     (h : plusBK M MI = true) : plusB m = true := by
@@ -276,10 +277,10 @@ theorem plusB_P {m : Array Nat} {M MI : Nat} (hm : P m M) (hcMI : cn MI = true)
   obtain ⟨⟨⟨hie, hc⟩, hn⟩, he⟩ := h
   have hmi := SuzMGF.p_invR hm hie hcMI
   unfold plusB evenAt
-  rw [commA_P hm pT1, normV_P pW0 pW0R hm hmi.1,
-    commA_P (p_comp hm (powA_P pRhoI 0)) pW0, commA_P (p_comp hm (powA_P pRhoI 0)) pW0R,
-    commA_P (p_comp hm (powA_P pRhoI 1)) pW0, commA_P (p_comp hm (powA_P pRhoI 1)) pW0R,
-    commA_P (p_comp hm (powA_P pRhoI 2)) pW0, commA_P (p_comp hm (powA_P pRhoI 2)) pW0R]
+  rw [commA_P hm pT1, normV_P CertificateChecks.KernelSpor.L2G.pW0 pW0R hm hmi.1,
+    commA_P (p_comp hm (SuzMGF.p_pow pRhoI 0)) CertificateChecks.KernelSpor.L2G.pW0, commA_P (p_comp hm (SuzMGF.p_pow pRhoI 0)) pW0R,
+    commA_P (p_comp hm (SuzMGF.p_pow pRhoI 1)) CertificateChecks.KernelSpor.L2G.pW0, commA_P (p_comp hm (SuzMGF.p_pow pRhoI 1)) pW0R,
+    commA_P (p_comp hm (SuzMGF.p_pow pRhoI 2)) CertificateChecks.KernelSpor.L2G.pW0, commA_P (p_comp hm (SuzMGF.p_pow pRhoI 2)) pW0R]
   simp only [Bool.and_eq_true]
   exact ⟨⟨hc, hn⟩, he⟩
 
@@ -292,7 +293,7 @@ theorem squareOK_of {v : Nat} {m xi : Array Nat} {X XI y : Nat} {ph pk : List Na
   simp only [strictB_eq, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := h
   have hact : actV (hEl v).2 (hEl v).1 CFSG.Sporadic.SuzRecog.LevelTwo.p1 = y := by
-    rw [L2G.p1_eq]
+    rw [CertificateChecks.KernelSpor.SuzWF.p1_eq]
     exact actK_sound hH.2 hH.1 h5
   have hu : uEl v = (compA 1782 (hEl v).1 (elQp.getD y eltOne).1,
       compA 1782 (elQp.getD y eltOne).2 (hEl v).2) := by
@@ -302,7 +303,7 @@ theorem squareOK_of {v : Nat} {m xi : Array Nat} {X XI y : Nat} {ph pk : List Na
     rw [hu]
     dsimp only
     exact ⟨p_comp hH.1 hK.1, p_comp hK.2 hH.2⟩
-  have hp1 : CFSG.Sporadic.SuzRecog.LevelTwo.p1 = 342 := L2G.p1_eq
+  have hp1 : CFSG.Sporadic.SuzRecog.LevelTwo.p1 = 342 := CertificateChecks.KernelSpor.SuzWF.p1_eq
   unfold squareOK CFSG.Sporadic.SuzRecog.LevelTwo.pElemOK conjInvA
   rw [hp1, L2G.sendsB_eq hvA hvW hH.1 hH.2 (by norm_num : 0 < 2997),
     L2G.sendsB_eq hvA hvW hH.1 hH.2 (by norm_num : 2835 < 2997),

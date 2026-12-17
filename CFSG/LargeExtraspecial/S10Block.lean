@@ -2,6 +2,9 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.S7Perm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,22 +13,6 @@ namespace CFSG.LargeExtraspecial.S10
 open Module
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem add_self_zmod2 (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  exact (show (2 : ZMod 2) = 0 from rfl) ▸ zero_smul (ZMod 2) v
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem sub_eq_add_zmod2 (v w : V) : v - w = v + w := by
-  rw [sub_eq_iff_eq_add, add_assoc, add_self_zmod2, add_zero]
-
-theorem finrank_map_add_finrank_inf_ker (f : V →ₗ[ZMod 2] V) (U : Submodule (ZMod 2) V) :
-    finrank (ZMod 2) (U.map f) + finrank (ZMod 2) ↥(U ⊓ LinearMap.ker f) =
-      finrank (ZMod 2) U := by
-  have h1 := LinearMap.finrank_range_add_finrank_ker (f.domRestrict U)
-  rw [LinearMap.range_domRestrict, LinearMap.ker_domRestrict] at h1
-  rw [← h1, ← Submodule.map_comap_subtype, Submodule.finrank_map_subtype_eq]
 
 theorem half_dim (D T : V →ₗ[ZMod 2] V) (hD3 : ∀ v, D (D (D v)) = v)
     (hT2 : ∀ v, T (T v) = v) (hTD : ∀ v, T (D v) = D (D (T v))) (U : Submodule (ZMod 2) V)
@@ -56,7 +43,7 @@ theorem half_dim (D T : V →ₗ[ZMod 2] V) (hD3 : ∀ v, D (D (D v)) = v)
     · simp only [LinearMap.sub_apply, one_apply_eq_self]
       exact sub_mem (hTU u hu) hu
     · simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hT2]
-      rw [sub_eq_add_zmod2, sub_eq_add_zmod2, add_comm]
+      rw [e_sub, e_sub, add_comm]
   have h1 : finrank (ZMod 2) (U.map (T - 1)) + finrank (ZMod 2) F = finrank (ZMod 2) U :=
     finrank_map_add_finrank_inf_ker (T - 1) U
   have h2 := Submodule.finrank_mono hrange
@@ -78,13 +65,13 @@ theorem exists_fix_of_ne_bot (T₁ T₂ : V →ₗ[ZMod 2] V) (hT₁ : ∀ v, T�
     by_cases h : T₁ w = w
     · exact ⟨w, hw, hw0, h⟩
     · refine ⟨T₁ w + w, add_mem (h₁ w hw) hw, fun h' => h ?_, ?_⟩
-      · rw [← sub_eq_add_zmod2, sub_eq_zero] at h'
+      · rw [← e_sub, sub_eq_zero] at h'
         exact h'
       · rw [map_add, hT₁, add_comm]
   by_cases h : T₂ w₁ = w₁
   · exact ⟨w₁, hw₁, hw₁0, hT₁w₁, h⟩
   · refine ⟨T₂ w₁ + w₁, add_mem (h₂ w₁ hw₁) hw₁, fun h' => h ?_, ?_, ?_⟩
-    · rw [← sub_eq_add_zmod2, sub_eq_zero] at h'
+    · rw [← e_sub, sub_eq_zero] at h'
       exact h'
     · rw [map_add, hT, hT₁w₁]
     · rw [map_add, hT₂, add_comm]
@@ -110,7 +97,7 @@ theorem block_fix (D E T₁ T₂ : V →ₗ[ZMod 2] V) (hD3 : ∀ v, D (D (D v))
     rw [hPv, map_add, map_add, hE3]
     abel
   have hPP : ∀ v, P (P v) = P v := fun v => by
-    rw [hPv (P v), hEP, hEP, add_self_zmod2, zero_add]
+    rw [hPv (P v), hEP, hEP, f2_add_self, zero_add]
   have hDP : ∀ v, D (P v) = P (D v) := fun v => by
     simp only [hPv, map_add, hDE]
   have hT₁P : ∀ v, T₁ (P v) = P (T₁ v) := fun v => by
@@ -157,7 +144,7 @@ theorem block_fix (D E T₁ T₂ : V →ₗ[ZMod 2] V) (hD3 : ∀ v, D (D (D v))
     (fun u hu => by rw [hYP] at hu ⊢; rw [← hT₂P, hu, map_zero])
     (fun u hu hEu => by
       rw [hYP] at hu
-      rw [hPv, hEu, hEu, add_self_zmod2, zero_add] at hu
+      rw [hPv, hEu, hEu, f2_add_self, zero_add] at hu
       exact hu)
   have hsplit : C ≤ (C ⊓ LinearMap.range P) ⊔ (C ⊓ LinearMap.ker P) := by
     intro v hv

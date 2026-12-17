@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Th.Recog.NormT
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -195,7 +196,7 @@ theorem hswJ_zero_not_comm_one : hswJ 0 * hswJ 1 ≠ hswJ 1 * hswJ 0 := by
 
 theorem hswJ_mem_YJ (i : Fin 8) (hi : i ≠ 5) :
     hswJ i ∈ Subgroup.normalizer (Subgroup.zpowers (hswJ 6) : Set ↥J) := by
-  rw [mem_normalizer_zpowers_iff orderOf_hswJ_six]
+  rw [mem_normalizer_zpowers_iff_of_order_three orderOf_hswJ_six]
   by_cases h7 : i = 7
   · subst h7
     exact Or.inr hswJ_seven_conj_six

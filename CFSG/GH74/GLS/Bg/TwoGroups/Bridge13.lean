@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Bg.TwoGroups.Lemma218
 public import CFSG.GH74.GLS.Bg.TwoGroups.L27C
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.ExtA
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.ExtB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -253,14 +255,14 @@ theorem sec13_iv2_2_7 : Sec13.IV2_2_7 := by
     orderOf_eq_prime (by rw [pow_two]; exact Subtype.ext ht2) (fun h => ht1 (congrArg Subtype.val h))
   have hmemC : ∀ a : ↥H, a ∈ Subgroup.centralizer ({t'} : Set ↥H) ↔ t * (a : G) = (a : G) * t := by
     intro a
-    rw [L27.mem_cent]
+    rw [sixK_mem_cent_iff]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   have hmemCH : ∀ a : ↥H, a ∈ Subgroup.centralizer ({t'} : Set ↥H) →
       (a : G) ∈ H ⊓ Subgroup.centralizer ({t} : Set G) := fun a ha =>
-    ⟨a.2, L27.mem_cent.mpr ((hmemC a).mp ha)⟩
+    ⟨a.2, sixK_mem_cent_iff.mpr ((hmemC a).mp ha)⟩
   let ψ : ↥(Subgroup.centralizer ({t'} : Set ↥H)) ≃ ↥(H ⊓ Subgroup.centralizer ({t} : Set G)) :=
     { toFun := fun a => ⟨((a : ↥H) : G), hmemCH a a.2⟩
-      invFun := fun b => ⟨⟨b, b.2.1⟩, (hmemC ⟨b, b.2.1⟩).mpr (L27.mem_cent.mp b.2.2)⟩
+      invFun := fun b => ⟨⟨b, b.2.1⟩, (hmemC ⟨b, b.2.1⟩).mpr (sixK_mem_cent_iff.mp b.2.2)⟩
       left_inv := fun a => rfl
       right_inv := fun b => rfl }
   have hCcard : Nat.card ↥(Subgroup.centralizer ({t'} : Set ↥H)) = 2 ^ 3 := by

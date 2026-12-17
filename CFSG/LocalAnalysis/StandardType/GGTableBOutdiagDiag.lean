@@ -200,3 +200,34 @@ end Main
 end TableB
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.GGQ2Frame.ExcPlacement
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+
+public theorem chevIDImage_subset_inn_of_field_two {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ}
+    {K : Type} [Field K] [Subsingleton Kˣ] (H : Subgroup (LargeEvenChevGL A K)) :
+    LargeEvenChevIDImage A K H ⊆
+      (MulAut.conj : LargeEvenCenterQuot H →* MulAut (LargeEvenCenterQuot H)).range := by
+  have hH : ∀ a : Fin r → Kˣ,
+      (∀ h ∈ H, TableB.diagHom A K a * h * (TableB.diagHom A K a)⁻¹ ∈ H) →
+        TableB.diagHom A K a ∈ H := fun a _ => by
+    rw [Subsingleton.elim a 1, map_one]
+    exact H.one_mem
+  intro φ hφ
+  have hle : Subgroup.closure (LargeEvenInnSet _ ∪ LargeEvenChevDiagImage A K H) ≤
+      (MulAut.conj : LargeEvenCenterQuot H →* MulAut (LargeEvenCenterQuot H)).range := by
+    rw [Subgroup.closure_le]
+    refine Set.union_subset ?_ ?_
+    · rintro _ ⟨x, rfl⟩
+      exact ⟨x, rfl⟩
+    · intro ψ hψ
+      obtain ⟨a, ha⟩ := TableB.exists_isDiagOf hψ
+      rw [TableB.isDiagOf_eq_conj ha (hH a ha.1)]
+      exact ⟨_, rfl⟩
+  exact hle hφ
+
+end CFSG.StandardType.GGQ2Frame.ExcPlacement

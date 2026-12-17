@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.WeaklyClosed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -40,12 +42,9 @@ theorem classD_conj {x : G} (hx : x ∈ classD T) (g : G) : g⁻¹ * x * g ∈ c
 theorem mem_classD_of_mem {t : G} (ht : t ∈ T) (ht1 : t ≠ 1) : t ∈ classD T :=
   ⟨1, t, ht, ht1, by group⟩
 
-theorem orderOf_inv_mul_mul_eq (g t : G) : orderOf (g⁻¹ * t * g) = orderOf t := by
-  simpa [MulAut.conj_apply] using MulEquiv.orderOf_eq (MulAut.conj g⁻¹) t
-
 theorem classD_orderOf (h : StrongWC T) {x : G} (hx : x ∈ classD T) : orderOf x = 2 := by
   obtain ⟨g, t, ht, ht1, rfl⟩ := hx
-  rw [orderOf_inv_mul_mul_eq]
+  rw [orderOf_conj_inv]
   exact orderOf_eq_prime (h.1.2 t ht) ht1
 
 theorem classD_mul_self (h : StrongWC T) {x : G} (hx : x ∈ classD T) : x * x = 1 := by
@@ -75,16 +74,6 @@ theorem inv_pow_mul_mul_pow_of_inverts {a w : G} (h : a * w * a⁻¹ = w⁻¹) (
 
 variable {x y : G}
 
-theorem left_invol_inverts (hx : x * x = 1) (hy : y * y = 1) :
-    x * (x * y) * x⁻¹ = (x * y)⁻¹ := by
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy, ← mul_assoc, hx,
-    one_mul]
-
-theorem right_invol_inverts (hx : x * x = 1) (hy : y * y = 1) :
-    y * (x * y) * y⁻¹ = (x * y)⁻¹ := by
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy]
-  simp only [mul_assoc, hy, mul_one]
-
 theorem invol_eq_inv_mul_mul (hy : y * y = 1) : y = (x * y)⁻¹ * x := by
   rw [mul_inv_rev, inv_mul_cancel_right, inv_eq_of_mul_eq_one_right hy]
 
@@ -110,7 +99,7 @@ theorem dihedral_central_of_even_order (hx : x * x = 1) (hy : y * y = 1) {m : �
   have hzinv : ((x * y) ^ m)⁻¹ = (x * y) ^ m := inv_eq_of_mul_eq_one_right hzz
   have hxz : x * (x * y) ^ m = (x * y) ^ m * x := by
     have h1 : x * (x * y) ^ m * x⁻¹ = (x * y) ^ m := by
-      rw [← conj_pow, left_invol_inverts hx hy, inv_pow, hzinv]
+      rw [← conj_pow, dihedral_conj hx hy, inv_pow, hzinv]
     exact mul_inv_eq_iff_eq_mul.1 h1
   have hxw : x * (x * y) = y := by rw [← mul_assoc, hx, one_mul]
   have hyz : y * (x * y) ^ m = (x * y) ^ m * y := by
@@ -129,7 +118,7 @@ theorem dihedral_central_of_even_order (hx : x * x = 1) (hy : y * y = 1) {m : �
       show 2 * k = m by omega, hzinv, hyz]
   · left
     refine ⟨(x * y) ^ (k + 1), ?_⟩
-    have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hx hy) (k + 1)
+    have h1 := inv_pow_mul_mul_pow_of_inverts (dihedral_conj hx hy) (k + 1)
     calc y * (x * y) ^ m = (x * y)⁻¹ * x * (x * y) ^ m := by rw [← invol_eq_inv_mul_mul hy]
       _ = (x * y)⁻¹ * ((x * y) ^ m * x) := by rw [mul_assoc, hxz]
       _ = (x * y)⁻¹ * (x * y) ^ m * x := (mul_assoc _ _ _).symm
@@ -137,17 +126,6 @@ theorem dihedral_central_of_even_order (hx : x * x = 1) (hy : y * y = 1) {m : �
       _ = ((x * y) ^ (2 * (k + 1)))⁻¹ * x := by
         rw [show 2 * (k + 1) = m + 1 by omega, pow_succ]
       _ = ((x * y) ^ (k + 1))⁻¹ * x * (x * y) ^ (k + 1) := h1.symm
-
-theorem isConj_of_odd_orderOf_mul (hx : x * x = 1) (hy : y * y = 1)
-    (hodd : Odd (orderOf (x * y))) : IsConj x y := by
-  obtain ⟨k, hk⟩ := hodd
-  have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hx hy) (k + 1)
-  have hpow : (x * y) ^ (2 * (k + 1)) = x * y := by
-    rw [show 2 * (k + 1) = orderOf (x * y) + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]
-  rw [hpow] at h1
-  refine isConj_iff.2 ⟨((x * y) ^ (k + 1))⁻¹, ?_⟩
-  rw [inv_inv, h1]
-  exact (invol_eq_inv_mul_mul hy).symm
 
 end Dihedral
 
@@ -190,7 +168,7 @@ theorem orderOf_mul_classD [Finite G] (h : StrongWC T) {x y : G} (hx : x ∈ cla
     have := classD_conj hy g⁻¹
     rwa [inv_inv] at this
   have hord : orderOf (g⁻¹ * t * g * y) = orderOf (t * (g * y * g⁻¹)) := by
-    rw [← orderOf_inv_mul_mul_eq g (t * (g * y * g⁻¹))]
+    rw [← orderOf_conj_inv g (t * (g * y * g⁻¹))]
     congr 1
     group
   rw [hord]
@@ -245,5 +223,17 @@ theorem single_class_or_normal [Finite G] (h : StrongWC T) (hT : T ≠ ⊥) :
     rwa [key] at this
 
 end Fusion
+
+end CFSG.CGT.Timmesfeld75
+
+end
+
+namespace CFSG.CGT.Timmesfeld75
+open scoped MatrixGroups Matrix commutatorElement
+variable {G : Type} [Group G] {T : Subgroup G}
+
+public theorem classD_conj_mul {x : G} (hx : x ∈ classD T) (g : G) : g * x * g⁻¹ ∈ classD T := by
+  have := classD_conj hx g⁻¹
+  rwa [inv_inv] at this
 
 end CFSG.CGT.Timmesfeld75

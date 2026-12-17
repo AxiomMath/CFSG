@@ -29,27 +29,6 @@ theorem mem_closure_of_mem_table (l : List (List ℕ × List ℕ)) (h : l.all pa
   rw [mat6_injective hgu] at hg
   exact hg
 
-theorem card_centralizer_conj {H : Type*} [Group H] (t g : H) :
-    Nat.card (Subgroup.centralizer ({g * t * g⁻¹} : Set H)) =
-      Nat.card (Subgroup.centralizer ({t} : Set H)) := by
-  have h : (Subgroup.centralizer ({t} : Set H)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * t * g⁻¹} : Set H) := by
-    ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff,
-      MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      calc g * y * g⁻¹ * (g * t * g⁻¹) = g * (y * t) * g⁻¹ := by group
-        _ = g * (t * y) * g⁻¹ := by rw [hy]
-        _ = g * t * g⁻¹ * (g * y * g⁻¹) := by group
-    · intro hx
-      refine ⟨g⁻¹ * x * g, ?_, by group⟩
-      calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx]
-        _ = t * (g⁻¹ * x * g) := by group
-  rw [← h]
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem centralizer_tH_eq (i : Fin 4) :
     Subgroup.centralizer ({tH i} : Set H6) = XH i := by
   refine (Subgroup.eq_of_le_of_card_ge (XH_le_centralizer i) ?_).symm
@@ -113,23 +92,6 @@ theorem exists_sylow_le_of_dvd {K : Subgroup H6} (hK : 512 ∣ Nat.card K) :
     rw [this]
     decide
   exact ⟨hP2.toSylow hidx, Subgroup.map_subtype_le Q⟩
-
-theorem card_centralizer_map_equiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (d : X) :
-    Nat.card (Subgroup.centralizer ({φ d} : Set Y)) =
-      Nat.card (Subgroup.centralizer ({d} : Set X)) := by
-  have h : (Subgroup.centralizer ({d} : Set X)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ d} : Set Y) := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact hx.map φ.toMonoidHom
-    · intro hy
-      refine ⟨φ.symm y, ?_, by simp⟩
-      apply φ.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-  rw [← h]
-  exact Subgroup.card_map_of_injective φ.injective
 
 theorem exists_sylow_le_centralizer_of_equiv {X Y : Type*} [Group X] [Group Y] [Finite Y]
     (φ : X ≃* Y) {c : X}

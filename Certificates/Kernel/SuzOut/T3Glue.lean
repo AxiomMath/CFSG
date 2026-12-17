@@ -12,6 +12,7 @@ public import CFSG.Certificates.Kernel.LocalQTCovTPrim
 import CFSG.Certificates.Kernel.Spor.Co2ChainSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -42,15 +43,11 @@ theorem roots_get : ∀ i < 3, t3Roots[i]! = Rc i := by
   rw [t3Roots, T3RootsC.eq]
   exact parseNats_get texts'.2.1 i hi
 
-private theorem toArray_get (l : List (List Int)) (i : Nat) : l.toArray[i]! = l.getD i [] := by
-  rw [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-  rfl
-
 theorem ab_eq : t3Ab = abW.toArray := by
   rw [t3Ab, T3AbC.eq, textWords_eq texts'.2.2.1]
   rfl
 
-theorem ab_get (i : Nat) : t3Ab[i]! = abW.getD i [] := by rw [ab_eq, toArray_get]
+theorem ab_get (i : Nat) : t3Ab[i]! = abW.getD i [] := by rw [ab_eq, T2G.toArray_get]
 
 theorem xwords_eq : t3XWords = derivX3.toArray := by
   rw [t3XWords, T3XwC.eq, textWords_eq texts'.2.2.2.1]
@@ -77,11 +74,11 @@ theorem kGens_get {j : Nat} (hj : j < 5) : (kGens 3)[j]! = unpack 100 7 (T3X.S j
 
 theorem permX {j : Nat} (hj : j < 15) :
     permOK 100 7 (mask 7) (100 * 7) (T3X.S j) (T3X.SI j) = true :=
-  Raw.Orb.allN_iff.1 (perms_of_head T3X.head) j hj
+  Raw.Orb.allN_iff.1 (CFSG.KC.O8.perm_head T3X.head) j hj
 
 theorem permD {j : Nat} (hj : j < 7) :
     permOK 100 7 (mask 7) (100 * 7) (T3D.S j) (T3D.SI j) = true :=
-  Raw.Orb.allN_iff.1 (perms_of_head T3D.head) j hj
+  Raw.Orb.allN_iff.1 (CFSG.KC.O8.perm_head T3D.head) j hj
 
 theorem letters' : lettersOK 5 (abW.getD 0 []) = true ∧ lettersOK 5 (abW.getD 1 []) = true := by
   have h := letters
@@ -134,12 +131,12 @@ theorem bindsD : Binds 100 7 T3D.S 7 4 T3D.BP t3DStrong (t3DBase.map Fin.val).to
     fun t ht => Nat.eq_of_beq_eq_true (Raw.Orb.allN_iff.1 baseD t ht)⟩
 
 theorem orbitsX : rawOrbitSizes 100 t3XStrong (t3XBase.map Fin.val).toArray = [100, 63, 24, 8] := by
-  have h := rawOrbitSizesK_sound bindsX (perms_of_head T3X.head) T3X.hl
+  have h := rawOrbitSizesK_sound bindsX (CFSG.KC.O8.perm_head T3X.head) T3X.hl
   have e : (List.range 4).map (fun i => rcnt (T3X.LR i)) = [100, 63, 24, 8] := by decide +kernel
   exact h.trans e
 
 theorem orbitsD : rawOrbitSizes 100 t3DStrong (t3DBase.map Fin.val).toArray = [100, 63, 24, 4] := by
-  have h := rawOrbitSizesK_sound bindsD (perms_of_head T3D.head) T3D.hl
+  have h := rawOrbitSizesK_sound bindsD (CFSG.KC.O8.perm_head T3D.head) T3D.hl
   have e : (List.range 4).map (fun i => rcnt (T3D.LR i)) = [100, 63, 24, 4] := by decide +kernel
   exact h.trans e
 
@@ -191,13 +188,13 @@ theorem szOK' : szOK 100 7 = true := by decide +kernel
 theorem canon_pidn : canonK 100 7 (mask 7) (100 * 7) (pidn 100 7) = true := by decide +kernel
 
 theorem idA_eq : idA 100 = unpack 100 7 (pidn 100 7) :=
-  (CFSG.KC.LQT.Cov.T.unpack_pidn (by norm_num) (by norm_num)).symm
+  (SporSch.unpack_pidn₀ (by norm_num) (by norm_num)).symm
 
 theorem cA : canonK 100 7 (mask 7) (100 * 7) A = true :=
-  canon_of_perm szOK' (permD (j := 0) (by norm_num))
+  CFSG.KC.U6Sec3.canonK_of_permOK szOK' (permD (j := 0) (by norm_num))
 
 theorem cB : canonK 100 7 (mask 7) (100 * 7) B = true :=
-  canon_of_perm szOK' (permD (j := 1) (by norm_num))
+  CFSG.KC.U6Sec3.canonK_of_permOK szOK' (permD (j := 1) (by norm_num))
 
 theorem cAB : canonK 100 7 (mask 7) (100 * 7) (pc A B) = true := CFSG.KC.BfsPin.canonK_pcomp cA cB
 

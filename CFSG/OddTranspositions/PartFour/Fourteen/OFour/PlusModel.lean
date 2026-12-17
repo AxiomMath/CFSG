@@ -16,7 +16,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 
@@ -60,7 +59,7 @@ theorem jProd_range_le_orthogonalPlus :
 theorem commutator_plusN_eq_top [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) :
     commutator ↥(plusN (F := F)) = ⊤ := by
   have hSL : commutator (Matrix.SpecialLinearGroup (Fin 2) F) = ⊤ :=
-    Group.isPerfect_def.1 (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4).1
+    Group.isPerfect_def.1 (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4).1
   have hSL' : ⁅(⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)), ⊤⁆ = ⊤ := hSL
   have hprod : commutator (Matrix.SpecialLinearGroup (Fin 2) F ×
       Matrix.SpecialLinearGroup (Fin 2) F) = ⊤ := by

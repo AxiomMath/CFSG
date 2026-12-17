@@ -7,6 +7,8 @@ public import CFSG.Quasithin.EmptyFaithful.T1515dC
 public import CFSG.Quasithin.Background.FFC4Five
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CK8D
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -24,14 +26,14 @@ theorem factA7FF_of (h51 : AsB51) : FactA7FF := by
   have hYK : K ⊔ Q ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hQK
   have hKN : K ≤ Subgroup.normalizer (W : Set G) := le_sup_left.trans hred.2.1
   have hY2 : ∀ y ∈ K ⊔ Q, ∃ e : ℕ, y ^ 2 ^ e ∈ K := InternalSec.two_of_sup hQS.2.1 hQK
-  have hSQK : SQTKGroup ↥K := K8.sqtkGroup_of_le hSQ le_sup_left
+  have hSQK : SQTKGroup ↥K := InternalSec.sqtkGroup_mono hSQ le_sup_left
   obtain ⟨hB, hN⟩ := K8.b51Hyp_A7 hQS le_sup_left hYK hY2 hWe hred (Or.inl ⟨e⟩) hSQK hKW hJW
   have hV2 : ∀ v : ↥W, v ^ 2 = 1 := fun v => Subtype.ext (by simpa [sq] using hWe.2 v v.2)
   obtain ⟨hP1, hP2, -⟩ := h51 ↥W hV2 _ _ hB
   have hshape := K8.part1_shape hP1 hN
   have hcard : Nat.card ↥(autOn K W) = 2520 := hshape.elim K8.card_of_alt7 K8.card_of_a7Four
   have hdir := K8.part2_direct hP2 hcard
-  have hUW : ⁅W, K⁆ ≤ W := A7ZK.commutator_le_left_of_le_normalizer hKN
+  have hUW : ⁅W, K⁆ ≤ W := commutator_le_left_of_le_normalizer hKN
   have hcomm : commV (autOn K W) = (⁅W, K⁆).subgroupOf W := commV_autOn_eq1527d hKN
   have hfix : fixV (autOn K W) = (Subgroup.centralizer (K : Set G)).subgroupOf W := by
     ext v
@@ -125,7 +127,7 @@ theorem factA7FF_of (h51 : AsB51) : FactA7FF := by
       obtain ⟨π, hπ⟩ := h7
       rw [hcU, FFC.card_eq_of_realizes (D := FFModel.altDn 7) K8.dnZ_seven hπ,
         Subgroup.card_bot, one_mul]
-      exact Explicit.card_coreMod (n := 7) (by norm_num)
+      exact CGT.PushingUpLit.CGT6.nrec_card_coreMod (k := 7) (by norm_num)
     · left
       rw [hcU, K8.card_of_a7Four_bot h4]
       norm_num

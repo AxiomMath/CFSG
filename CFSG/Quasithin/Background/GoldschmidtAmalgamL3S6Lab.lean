@@ -64,7 +64,7 @@ theorem conj_pair_mul {a1 a1' a2 : CosetGeom (A ⊔ B) A B} (h2 : vtype a2 = fal
   have hab := h.elemAbelian_Vv_B t1
   have hcV : c ∈ Vv V a1 := isPair_mem_Vv t1 hc
   have hc3 : (q * c' * q⁻¹ * c'⁻¹) * c = c * (q * c' * q⁻¹ * c'⁻¹) :=
-    isElemAbelian_comm hab (Vv_le_Vv_of_adj h12 h2 hV3) hcV
+    StandardType.a8nr_comm_of_mem hab (Vv_le_Vv_of_adj h12 h2 hV3) hcV
   refine ⟨(q * c * q⁻¹ * c⁻¹) * (q * c' * q⁻¹ * c'⁻¹), (Vv V a2).mul_mem hV1 hV3, ?_⟩
   calc q * (c * c') * q⁻¹ = (q * c * q⁻¹ * c⁻¹ * c) * (q * c' * q⁻¹ * c'⁻¹ * c') := by group
     _ = (q * c * q⁻¹ * c⁻¹) * (c * (q * c' * q⁻¹ * c'⁻¹)) * c' := by group

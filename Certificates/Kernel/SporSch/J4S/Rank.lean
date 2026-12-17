@@ -10,8 +10,6 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Init.Data.Nat.Fold
 import Init.Data.Range.Basic
 import Init.Data.Array.Basic
-public import CFSG.Sporadic.Schreier.J4SThreeDataBase
-meta import CFSG.Sporadic.Schreier.J4SThreeDataBase
 
 public section
 

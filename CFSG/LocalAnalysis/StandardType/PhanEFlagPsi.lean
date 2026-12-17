@@ -21,25 +21,6 @@ variable {K : Type} [Field K] [Finite K] (f : ℕ) [CharP K 2] {n m : ℕ} {d : 
 
 variable {f}
 
-private theorem q2cFS_getD_mono {d : List ℕ} (hd : IsCut n d) (i : ℕ) :
-    ∀ {j : ℕ}, i ≤ j → j ≤ d.length - 1 → d.getD i 0 ≤ d.getD j 0 := by
-  have aux : ∀ k j, j = i + k → j ≤ d.length - 1 → d.getD i 0 ≤ d.getD j 0 := by
-    intro k; induction k with
-    | zero => intro j hj _; rw [hj, Nat.add_zero]
-    | succ k ih =>
-      intro j hj hjlen
-      have hprev : d.getD (i + k) 0 ≤ d.getD j 0 := by
-        have hstep : d.getD (i + k) 0 < d.getD (i + k + 1) 0 := hd.strict (i + k) (by omega)
-        rw [show j = i + k + 1 from by omega]; exact hstep.le
-      exact le_trans (ih (i + k) rfl (by omega)) hprev
-  intro j hij hj
-  exact aux (j - i) j (by omega) hj
-
-private theorem q2cFS_getD_le {d : List ℕ} (hd : IsCut n d) {i : ℕ} (hi : i < d.length) :
-    d.getD i 0 ≤ n := by
-  have h := q2cFS_getD_mono hd i (show i ≤ d.length - 1 by omega) le_rfl
-  rwa [hd.last] at h
-
 private def q2cFS_cutBlock (d : List ℕ) (j : ℕ) : ℕ :=
   Nat.findGreatest (fun b => d.getD b 0 ≤ j) (d.length - 1)
 
@@ -68,7 +49,7 @@ private theorem q2cFS_cutBlock_eq_self {d : List ℕ} (hd : IsCut n d) {b j : �
   refine (Nat.findGreatest_eq_iff (P := fun b => d.getD b 0 ≤ j) (k := d.length - 1)).2
     ⟨by omega, fun _ => h1, ?_⟩
   intro b' hbb' hb'k hPb'
-  have hmono := q2cFS_getD_mono hd (b + 1) (show b + 1 ≤ b' by omega) hb'k
+  have hmono := plr_getD_mono hd (b + 1) (show b + 1 ≤ b' by omega) hb'k
   omega
 
 private theorem q2cFS_Vsub_le_psiSub (hd : IsCut n d) (pol : List Bool) {x : FlagK K n}
@@ -134,7 +115,7 @@ private theorem q2cFS_finrank_psiSub (hK : Nat.card K = (2 ^ f) ^ 2) (hd : IsCut
     finrank K (psiSub f n d pol x.E b s) = d.getD b 0 + s := by
   have hb' : b < d.length := by omega
   have hle : d.getD b 0 ≤ d.getD (b + 1) 0 := le_of_lt (hd.strict b hb)
-  have hbn : d.getD (b + 1) 0 ≤ n := q2cFS_getD_le hd hb
+  have hbn : d.getD (b + 1) 0 ≤ n := q2cFPt_le_last hd hb
   rw [psiSub]
   by_cases hp : pol.getD b false = true
   · rw [ite_eq_left hp]
@@ -178,14 +159,14 @@ theorem exists_flagPsi (hK : Nat.card K = (2 ^ f) ^ 2) (hd : IsCut n d) (pol : L
         omega
       rw [hyE, ite_eq_left hin, q2cFS_cutBlock_eq_self hd hi1 le_rfl (hd.strict i hi1),
         Nat.sub_self, q2cFS_psiSub_zero hd pol hx hi1]
-    · rw [show d.getD i 0 = n from by have := q2cFS_getD_le hd hi; omega, hyE,
+    · rw [show d.getD i 0 = n from by have := q2cFPt_le_last hd hi; omega, hyE,
         ite_eq_right (by omega : ¬ n < n)]
   have hmain : ∀ b s, b + 1 < d.length → s ≤ blockSize d b →
       yE (d.getD b 0 + s) = psiSub f n d pol x.E b s := by
     intro b s hb hs
     have hb' : b < d.length := by omega
     have hle : d.getD b 0 ≤ d.getD (b + 1) 0 := le_of_lt (hd.strict b hb)
-    have hbn : d.getD (b + 1) 0 ≤ n := q2cFS_getD_le hd hb
+    have hbn : d.getD (b + 1) 0 ≤ n := q2cFPt_le_last hd hb
     by_cases hsm : s = blockSize d b
     · subst hsm
       rw [show d.getD b 0 + blockSize d b = d.getD (b + 1) 0 by
@@ -224,7 +205,7 @@ theorem exists_flagPsi (hK : Nat.card K = (2 ^ f) ^ 2) (hd : IsCut n d) (pol : L
         have hlt2 := q2cFS_lt_cutBlock_succ hd hjn
         refine le_trans (q2cFS_psiSub_le_Vsub hd pol hx hb1 (by
             simp only [blockSize]; omega))
-          (le_trans (Vsub_mono (q2cFS_getD_mono hd (q2cFS_cutBlock d j + 1)
+          (le_trans (Vsub_mono (plr_getD_mono hd (q2cFS_cutBlock d j + 1)
               (show q2cFS_cutBlock d j + 1 ≤ q2cFS_cutBlock d (j + 1) by omega)
               (Nat.findGreatest_le _)))
             (q2cFS_Vsub_le_psiSub hd pol hx hb2 (by simp only [blockSize]; omega)))

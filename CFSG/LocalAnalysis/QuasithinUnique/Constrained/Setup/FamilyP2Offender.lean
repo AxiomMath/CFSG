@@ -38,10 +38,10 @@ theorem range_disp_conj (ρ : G →* (E ≃ₗ[ZMod 2] E)) (a g : G) :
   constructor
   · rintro ⟨v, rfl⟩
     refine ⟨disp ρ a (ρ g⁻¹ v), ⟨_, rfl⟩, ?_⟩
-    simp only [disp_apply, LinearEquiv.coe_coe, map_sub, hg, map_mul, mul_apply_eq_comp]
+    simp only [disp_apply, LinearEquiv.coe_toLinearMap, map_sub, hg, map_mul, mul_apply_eq_comp]
   · rintro ⟨_, ⟨w, rfl⟩, rfl⟩
     refine ⟨ρ g w, ?_⟩
-    simp only [disp_apply, LinearEquiv.coe_coe, map_sub, hg', map_mul, mul_apply_eq_comp]
+    simp only [disp_apply, LinearEquiv.coe_toLinearMap, map_sub, hg', map_mul, mul_apply_eq_comp]
 
 theorem finrank_range_disp_conj (ρ : G →* (E ≃ₗ[ZMod 2] E)) (a g : G) :
     Module.finrank (ZMod 2) (LinearMap.range (disp ρ (g * a * g⁻¹))) =

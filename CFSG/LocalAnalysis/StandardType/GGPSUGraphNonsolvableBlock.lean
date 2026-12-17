@@ -77,49 +77,13 @@ private theorem psuC2a_commuting_join {G : Type*} [Group G] {ι : Type*} [Decida
             (show (z : G) ∈ φ.range by rw [hrange]; exact z.property)
           ⟨w, Subtype.ext hw⟩)
 
-private theorem psuC2a_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    ∀ a ∈ psuAlg B, ∀ b ∈ psuAlg B, a * b = b * a := by
-  have hgen : ∀ a ∈ psuAlg B, a * (B : Matrix (Fin n) (Fin n) K) =
-      (B : Matrix (Fin n) (Fin n) K) * a := by
-    intro a ha
-    refine Algebra.adjoin_induction
-      (p := fun x _ => x * (B : Matrix (Fin n) (Fin n) K) =
-        (B : Matrix (Fin n) (Fin n) K) * x) ?_ ?_ ?_ ?_ ha
-    · rintro x ⟨s, hs, rfl⟩
-      rw [Set.mem_singleton_iff] at hs
-      subst hs
-      rfl
-    · intro r
-      rw [Algebra.algebraMap_eq_smul_one, Matrix.smul_mul, Matrix.mul_smul,
-        Matrix.one_mul, Matrix.mul_one]
-    · intro x y hx hy hpx hpy
-      rw [add_mul, mul_add, hpx, hpy]
-    · intro x y hx hy hpx hpy
-      rw [Matrix.mul_assoc x y (B : Matrix (Fin n) (Fin n) K), hpy,
-        ← Matrix.mul_assoc x (B : Matrix (Fin n) (Fin n) K) y, hpx,
-        Matrix.mul_assoc (B : Matrix (Fin n) (Fin n) K) x y]
-  intro a ha b hb
-  refine Algebra.adjoin_induction (p := fun x _ => a * x = x * a) ?_ ?_ ?_ ?_ hb
-  · rintro x ⟨s, hs, rfl⟩
-    rw [Set.mem_singleton_iff] at hs
-    subst hs
-    exact hgen a ha
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul,
-      Matrix.mul_one, Matrix.one_mul]
-  · intro x y hx hy hpx hpy
-    rw [mul_add, add_mul, hpx, hpy]
-  · intro x y hx hy hpx hpy
-    rw [← Matrix.mul_assoc a x y, hpx, Matrix.mul_assoc x a y, hpy,
-      ← Matrix.mul_assoc x y a]
-
 private theorem psuC2a_dag_perm {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
     (P : Finset (Matrix (Fin n) (Fin n) K)) (hP : PrimFamily (psuAlg B) P) :
     ∀ e ∈ P, psuDag h e ∈ P := by
   intro e he
   exact primFamily_map_mem hP (psuDag h) (psuDag_add h) (psuDag_mul h)
-    (fun a ha => (psuGraph_star_mem S a ha).1) (fun a _ => psuDag_dag h a) (psuC2a_comm B) e he
+    (fun a ha => (psuGraph_star_mem S a ha).1) (fun a _ => psuDag_dag h a) (psuCPF_comm B) e he
 
 private theorem psuC2a_orbit_mem {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
@@ -627,35 +591,6 @@ private theorem psuC2a_C_le_chat {f n : ℕ} {K : Type} [Field K]
   rw [one_smul]
   exact hg
 
-private theorem psuC2a_comm_of_centralizer {n : ℕ} {K : Type} [Field K]
-    {B : GL (Fin n) K} (x : GL (Fin n) K)
-    (hx : (x : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K) =
-      (B : Matrix (Fin n) (Fin n) K) * (x : Matrix (Fin n) (Fin n) K)) :
-    ∀ a ∈ psuAlg B, (x : Matrix (Fin n) (Fin n) K) * a = a * (x : Matrix (Fin n) (Fin n) K) := by
-  intro a ha
-  refine Algebra.adjoin_induction (p := fun y _ => (x : Matrix (Fin n) (Fin n) K) * y =
-    y * (x : Matrix (Fin n) (Fin n) K)) ?_ ?_ ?_ ?_ ha
-  · rintro y ⟨s, hs, rfl⟩
-    rw [Set.mem_singleton_iff] at hs
-    subst hs
-    exact hx
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
-      Matrix.mul_one]
-  · intro y z hy hz hpy hpz
-    rw [mul_add, add_mul, hpy, hpz]
-  · intro y z hy hz hpy hpz
-    rw [← Matrix.mul_assoc, hpy, Matrix.mul_assoc, hpz, ← Matrix.mul_assoc]
-
-private lemma psuC2a_J_mul_J (n : ℕ) (K : Type) [Field K] :
-    psuJ n K * psuJ n K = (1 : Matrix (Fin n) (Fin n) K) := by
-  simpa [psuJ, AutPSU.coe_gramJ] using
-    (CFSG.LieType.Universal.Unitary.antidiag_mul_self (F := K) n)
-
-private lemma psuC2a_J_inv (n : ℕ) (K : Type) [Field K] :
-    (psuJ n K)⁻¹ = psuJ n K :=
-  Matrix.inv_eq_right_inv (psuC2a_J_mul_J n K)
-
 private theorem psuC2a_mem_XJ_iff {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (g : GL (Fin n) K) :
     g ∈ AutPSU.XJ h n ↔ psuDag h (g : Matrix (Fin n) (Fin n) K) *
@@ -664,20 +599,20 @@ private theorem psuC2a_mem_XJ_iff {f n : ℕ} {K : Type} [Field K] (h : UnitaryF
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨?_, h2⟩
-    rw [psuDag, formAdj, psuC2a_J_inv]
+    rw [psuDag, formAdj, psuLayer0a_J_inv]
     calc psuJ n K * Matrix.transpose ((g : Matrix (Fin n) (Fin n) K).map h.bar) * psuJ n K *
           (g : Matrix (Fin n) (Fin n) K)
         = psuJ n K * (Matrix.transpose ((g : Matrix (Fin n) (Fin n) K).map h.bar) *
             psuJ n K * (g : Matrix (Fin n) (Fin n) K)) := by noncomm_ring
       _ = psuJ n K * psuJ n K := by rw [h1]
-      _ = 1 := psuC2a_J_mul_J n K
+      _ = 1 := psuLayer0a_J_mul_J n K
   · rintro ⟨h1, h2⟩
     refine ⟨?_, h2⟩
     have h1' : psuJ n K * (Matrix.transpose ((g : Matrix (Fin n) (Fin n) K).map h.bar) *
         psuJ n K * (g : Matrix (Fin n) (Fin n) K)) = 1 := by
-      simpa [psuDag, formAdj, psuC2a_J_inv, Matrix.mul_assoc] using h1
+      simpa [psuDag, formAdj, psuLayer0a_J_inv, Matrix.mul_assoc] using h1
     have h2' := congrArg (fun M => psuJ n K * M) h1'
-    rw [← Matrix.mul_assoc, psuC2a_J_mul_J n K, Matrix.one_mul, Matrix.mul_one] at h2'
+    rw [← Matrix.mul_assoc, psuLayer0a_J_mul_J n K, Matrix.one_mul, Matrix.mul_one] at h2'
     exact h2'
 
 private theorem psuC2a_dag_eq_inv {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
@@ -701,7 +636,7 @@ private theorem psuC2a_C_comm_K {f n : ℕ} {K : Type} [Field K]
     (a : Matrix (Fin n) (Fin n) K) (ha : a ∈ psuAlg B) :
     ((((x : psuC2a_C h B) : AutPSU.XJ h n) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * a =
       a * ((((x : psuC2a_C h B) : AutPSU.XJ h n) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) :=
-  psuC2a_comm_of_centralizer _ (psuC2a_C_comm x) a ha
+  psuKg3_comm_alg _ (psuC2a_C_comm x) a ha
 
 private theorem psuC2a_ext_det_ne_zero {n : ℕ} {K : Type} [Field K]
     (x : GL (Fin n) K) (ε : Matrix (Fin n) (Fin n) K) (hε : ε * ε = ε)
@@ -802,7 +737,7 @@ private theorem psuC2a_ext_mem_block {f n : ℕ} {K : Type} [Field K] [Finite K]
   have hεA : psuOrbitIdem h e ∈ psuAlg B := (psuC2a_orbit_mem S P hP e he).1
   have hxε : ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * psuOrbitIdem h e =
       psuOrbitIdem h e * ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) :=
-    psuC2a_comm_of_centralizer (x : GL (Fin n) K) hxB (psuOrbitIdem h e) hεA
+    psuKg3_comm_alg (x : GL (Fin n) K) hxB (psuOrbitIdem h e) hεA
   have hxinv : psuDag h ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       ((x⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) :=
     psuC2a_dag_eq_inv h (x : GL (Fin n) K)
@@ -829,7 +764,7 @@ private theorem psuC2a_ext_mem_block {f n : ℕ} {K : Type} [Field K] [Finite K]
       Algebra.subset_adjoin ⟨B, rfl, rfl⟩
     have hBε : (B : Matrix (Fin n) (Fin n) K) * psuOrbitIdem h e =
         psuOrbitIdem h e * (B : Matrix (Fin n) (Fin n) K) :=
-      (psuC2a_comm B (psuOrbitIdem h e) hεA (B : Matrix (Fin n) (Fin n) K) hBmem).symm
+      (psuCPF_comm B (psuOrbitIdem h e) hεA (B : Matrix (Fin n) (Fin n) K) hBmem).symm
     exact psuC2a_ring_ext_comm_B ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
       (B : Matrix (Fin n) (Fin n) K) (psuOrbitIdem h e) hxB hBε
   · change (((psuC2a_extGL (x : GL (Fin n) K) (psuOrbitIdem h e) hεidem hxε :
@@ -852,7 +787,7 @@ private theorem psuC2a_extSum_mem_join {f n : ℕ} {K : Type} [Field K] [Finite 
   set Q := P.image (psuOrbitIdem h) with hQ
   have hxε_all : ∀ e ∈ P, ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
       psuOrbitIdem h e = psuOrbitIdem h e * ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) :=
-    fun e he => psuC2a_comm_of_centralizer (x : GL (Fin n) K) hxB (psuOrbitIdem h e)
+    fun e he => psuKg3_comm_alg (x : GL (Fin n) K) hxB (psuOrbitIdem h e)
       (psuC2a_orbit_mem S P hP e he).1
   have hpoint : ∀ ε : ↥Q, ∃ g ∈ ⨆ e ∈ P, psuBlock h B e,
       ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = psuC2a_ext (x : GL (Fin n) K) ε.1 := by
@@ -888,7 +823,7 @@ private theorem psuC2a_extSum_mem_join {f n : ℕ} {K : Type} [Field K] [Finite 
         have hxa : ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * (∑ ε' ∈ s, ε') =
             (∑ ε' ∈ s, ε') * ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) :=
           psuC2a_ring_sum_comm s ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
-            (fun a ha => psuC2a_comm_of_centralizer (x : GL (Fin n) K) hxB a
+            (fun a ha => psuKg3_comm_alg (x : GL (Fin n) K) hxB a
               (psuC2a_Q_mem_alg S P hP ⟨a, hsQ ha⟩))
         have hεA : ε * (∑ ε' ∈ s, ε') = 0 :=
           psuC2a_ring_sum_mul_zero_right s ε (fun a ha =>
@@ -1049,11 +984,11 @@ private theorem psuC2a_blocks_solvable {f n : ℕ} {K : Type} [Field K] [Finite 
       intro h; exact hne (Subtype.ext_iff.mp h))
     have hxε' : ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * ε' =
         ε' * ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) :=
-      psuC2a_comm_of_centralizer (x : GL (Fin n) K) hxB ε'
+      psuKg3_comm_alg (x : GL (Fin n) K) hxB ε'
         (psuC2a_Q_mem_alg S P hP (⟨ε', hε'⟩ : ↥(P.image (psuOrbitIdem h))))
     have hyε : ((y : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * ε =
         ε * ((y : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) :=
-      psuC2a_comm_of_centralizer (y : GL (Fin n) K) hyB ε
+      psuKg3_comm_alg (y : GL (Fin n) K) hyB ε
         (psuC2a_Q_mem_alg S P hP (⟨ε, hε⟩ : ↥(P.image (psuOrbitIdem h))))
     apply Subtype.ext
     apply Units.ext

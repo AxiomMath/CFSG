@@ -4,38 +4,15 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.GH74.GLS.IVK.DihedralAux
 
 open DihedralGroup
-
-theorem eq_r_half_of_central {k : ℕ} (hk : Even k) (hk2 : k ≠ 2) {a : DihedralGroup k}
-    (ha : a ∈ Subgroup.center (DihedralGroup k)) (ha1 : a ≠ 1) :
-    a = r ((k / 2 : ℕ) : ZMod k) := by
-  rw [center_eq_closure_of_even_ne_two hk hk2] at ha
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨h, hh⟩ := hk
-  have hk0 : ((h : ℕ) : ZMod k) + h = 0 := by rw [← Nat.cast_add, ← hh, ZMod.natCast_self]
-  have hdiv : k / 2 = h := by omega
-  rw [hdiv] at hm ⊢
-  rw [r_zpow] at hm
-  rcases Int.even_or_odd m with ⟨m', hm'⟩ | ⟨m', hm'⟩
-  · exfalso
-    apply ha1
-    rw [← hm, hm']
-    have : ((h : ZMod k) * ((m' + m' : ℤ) : ZMod k)) = 0 := by
-      push_cast
-      calc (h : ZMod k) * (m' + m') = ((h : ZMod k) + h) * m' := by ring
-        _ = 0 := by rw [hk0]; ring
-    rw [this]; rfl
-  · rw [← hm, hm']
-    have : ((h : ZMod k) * ((2 * m' + 1 : ℤ) : ZMod k)) = h := by
-      push_cast
-      calc (h : ZMod k) * (2 * m' + 1) = ((h : ZMod k) + h) * m' + h := by ring
-        _ = h := by rw [hk0]; ring
-    rw [this]
 
 theorem sq_eq_central_is_sq {t : ℕ} (ht : 0 < t) {d : DihedralGroup (8 * t)}
     (hd : d * d = r (((8 * t) / 2 : ℕ) : ZMod (8 * t))) :
@@ -161,15 +138,6 @@ theorem cyclic_unique_involution {G : Type*} [Group G] [Finite G] [IsCyclic G] {
   omega
 
 open Subgroup in
-theorem pow_mem_iff_even {G : Type*} [Group G] (H : Subgroup G) (hH : H.index = 2) {ρ : G}
-    (hρ : ρ ∉ H) (k : ℕ) : ρ ^ k ∈ H ↔ Even k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, Subgroup.mul_mem_iff_of_index_two hH, ih, Nat.even_add_one]
-    simp [hρ]
-
-open Subgroup in
 theorem involution_mem_iff {G : Type*} [Group G] (H : Subgroup G) (hH : H.index = 2)
     (U : Subgroup G) [Finite U] [IsCyclic U] (hU : ¬ U ≤ H) {s : G} (hsU : s ∈ U)
     (hs2 : s * s = 1) (hs1 : s ≠ 1) : s ∈ H ↔ 4 ∣ Nat.card U := by
@@ -240,38 +208,6 @@ theorem centralizer_equiv_of_conj {G : Type*} [Group G] {g A s : G} (h : g * A *
   exact ⟨((centralizer ({A} : Set G)).equivMapOfInjective (MulAut.conj g).toMonoidHom
     (MulAut.conj g).injective).trans (MulEquiv.subgroupCongr hmap)⟩
 
-open Subgroup in
-theorem centralizer_equiv_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (x : G) :
-    Nonempty (↥(centralizer ({x} : Set G)) ≃* ↥(centralizer ({φ x} : Set G'))) := by
-  have hmap : (centralizer ({x} : Set G)).map φ.toMonoidHom = centralizer ({φ x} : Set G') := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨a, ha, rfl⟩
-      show φ a * φ x = φ x * φ a
-      rw [← map_mul, ← map_mul, ha]
-    · intro hy
-      refine ⟨φ.symm y, ?_, by simp⟩
-      show φ.symm y * x = x * φ.symm y
-      apply φ.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hy
-  exact ⟨(Subgroup.equivMapOfInjective _ φ.toMonoidHom φ.injective).trans
-    (MulEquiv.subgroupCongr hmap)⟩
-
-theorem two_mul_eq_zero_iff {k : ℕ} [NeZero k] (i : ZMod k) (h : i + i = 0) :
-    i = 0 ∨ i = ((k / 2 : ℕ) : ZMod k) := by
-  have hneg : -i = i := neg_eq_of_add_eq_zero_right h
-  rcases (ZMod.neg_eq_self_iff i).mp hneg with h0 | h1
-  · left; exact h0
-  · right
-    have hk2 : k % 2 = 0 := by
-      have := ZMod.val_lt i
-      omega
-    rw [← ZMod.natCast_zmod_val i]
-    congr 1
-    omega
-
 theorem card_le_four_of_elemAbelian {k : ℕ} [NeZero k] (E : Subgroup (DihedralGroup k))
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hsq : ∀ x ∈ E, x * x = 1) : Nat.card E ≤ 4 := by
   classical
@@ -289,14 +225,14 @@ theorem card_le_four_of_elemAbelian {k : ℕ} [NeZero k] (E : Subgroup (Dihedral
         have h2 : i + i = 0 := by
           have := sr.inj hc
           linear_combination (-1 : ZMod k) * this
-        rcases two_mul_eq_zero_iff i h2 with h | h
+        rcases two_mul_eq_zero_iff' i h2 with h | h
         · left; rw [h]
         · right; left; rw [h]
       · rw [sr_mul_sr, sr_mul_sr] at hc
         have h2 : (m - j) + (m - j) = 0 := by
           have := r.inj hc
           linear_combination (-1 : ZMod k) * this
-        rcases two_mul_eq_zero_iff (m - j) h2 with h | h
+        rcases two_mul_eq_zero_iff' (m - j) h2 with h | h
         · right; right; left
           have : m = j := by linear_combination h
           rw [this]
@@ -319,7 +255,7 @@ theorem card_le_four_of_elemAbelian {k : ℕ} [NeZero k] (E : Subgroup (Dihedral
       · have h1 := hsq _ hx
         rw [r_mul_r] at h1
         have h2 : i + i = 0 := by rw [← r_zero] at h1; exact r.inj h1
-        rcases two_mul_eq_zero_iff i h2 with h | h
+        rcases two_mul_eq_zero_iff' i h2 with h | h
         · left; rw [h]
         · right; rw [h]
       · exact absurd hx (hrefl' m)

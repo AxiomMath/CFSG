@@ -37,7 +37,7 @@ theorem noV_psp2_three (hadm : StatedLieAdmissible .PSp 2 3 1)
   refine CFSG.ClassicalInvolution.Asc77.S22.noV_of_autSq (t := .PSp) (modelUniv .PSp 2 3 1 Fact.out)
     (proj 2 (GaloisField 3 1)) proj_surjective ?_ ?_ ?_ ψ R R' x x' hpair v hvR hvR' hvv
   · exact ker_proj.trans (CFSG.LieType.Universal.Symplectic.center_eq 2 _).symm
-  · exact fund_noncentral_modelUniv trivial hadm (by simp)
+  · exact S28.fund_noncentral_center trivial hadm (by simp)
   · intro R R' x x' hR hR' hne _ hxR hx2 hx1 hx'R' hx'2 hx'1 hc β hβ hβ' _
     exact Q3TIY.psp4_autVac3 hF h2
       ((exists_isLongRootSp2_iff h2 R).mpr ((mem_fundamentalSubgroups_PSp_iff hadm R).mp hR))

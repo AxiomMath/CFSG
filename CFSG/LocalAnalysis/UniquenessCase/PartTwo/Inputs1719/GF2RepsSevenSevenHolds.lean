@@ -31,7 +31,7 @@ theorem w4Lem7_7_holds : W4Lem7_7 := by
     (fun x y h => Subtype.ext (DFunLike.ext _ _ (congrFun h)))
   by_cases hNC : A ⊓ Subgroup.normalizer (K : Set (MulAut W)) ≤
       Subgroup.centralizer (K : Set (MulAut W))
-  · exact w4Lem7_7_of_normalizer_le_centralizer hW hK hA hlt hNC
+  · exact SevenSevenA.w4Lem7_7_of_normalizer_le_centralizer_aux hW hK hA hlt hNC
   · exact w4Lem7_7_of_not_normalizer_le_centralizer hW hK hA hlt hNC
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

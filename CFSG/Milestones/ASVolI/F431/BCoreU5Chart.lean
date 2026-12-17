@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F431.BCoreGen
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModU5Par
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -51,49 +52,6 @@ theorem burnsideF4m_isHypTransport {p f : ℕ} (h : UnitaryFieldData p f K) (hε
 
 variable {p f : ℕ} (h : UnitaryFieldData p f K) {R : Matrix (Fin (2 * r + ε)) (HypIndex r ε) K}
 
-theorem burnsideF4m_mem_image_iff (hR : IsHypTransport h R) (W : Set (HypIndex r ε → K))
-    (v : Fin (2 * r + ε) → K) :
-    v ∈ (fun w => R *ᵥ w) '' W ↔ transportInv h R *ᵥ v ∈ W := by
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [mulVec_mulVec, transportInv_mul hR, one_mulVec]
-    exact hw
-  · intro hv
-    exact ⟨_, hv, by
-      show R *ᵥ (transportInv h R *ᵥ v) = v
-      rw [mulVec_mulVec, mul_transportInv hR, one_mulVec]⟩
-
-theorem burnsideF4m_transportInv_mulVec (hR : IsHypTransport h R) (g : hypSU h r ε)
-    (v : Fin (2 * r + ε) → K) :
-    transportInv h R *ᵥ (((hypTransport h hR g : GL (Fin (2 * r + ε)) K) :
-        Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K) *ᵥ v) =
-      ((g : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) *ᵥ
-        (transportInv h R *ᵥ v) := by
-  rw [coe_hypTransport, mulVec_mulVec, mulVec_mulVec]
-  congr 1
-  rw [show transportInv h R * (R * ((g : GL (HypIndex r ε) K) :
-      Matrix (HypIndex r ε) (HypIndex r ε) K) * transportInv h R) =
-    (transportInv h R * R) * ((g : GL (HypIndex r ε) K) :
-      Matrix (HypIndex r ε) (HypIndex r ε) K) * transportInv h R by
-    simp only [Matrix.mul_assoc], transportInv_mul hR, Matrix.one_mul]
-
-theorem burnsideF4m_stab_iff (hR : IsHypTransport h R) (W : Set (HypIndex r ε → K))
-    (g : hypSU h r ε) :
-    (∀ v, ((hypTransport h hR g : GL (Fin (2 * r + ε)) K) :
-        Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K) *ᵥ v ∈ (fun w => R *ᵥ w) '' W ↔
-          v ∈ (fun w => R *ᵥ w) '' W) ↔
-      ∀ w, ((g : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) *ᵥ w ∈ W ↔
-        w ∈ W := by
-  simp only [burnsideF4m_mem_image_iff h hR, burnsideF4m_transportInv_mulVec h hR]
-  constructor
-  · intro H w
-    have e : transportInv h R *ᵥ (R *ᵥ w) = w := by
-      rw [mulVec_mulVec, transportInv_mul hR, one_mulVec]
-    have := H (R *ᵥ w)
-    rwa [e] at this
-  · intro H v
-    exact H _
-
 theorem burnsideF4m_image_posFlag (B : Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K) (i : ℕ)
     (S : Set (Fin (2 * r + ε))) (hS : ∀ j : Fin (2 * r + ε), j ∉ S ↔ i ≤ (j : ℕ))
     (v : Fin (2 * r + ε) → K) :
@@ -124,7 +82,7 @@ theorem burnsideF4m_mem_isoStabilizer_iff (hε : ε ≤ 1)
             (fun u => B *ᵥ u) '' {u : Fin (2 * r + ε) → K | ∀ j, j ∉ S → u j = 0} ↔
           v ∈ (fun u => B *ᵥ u) '' {u : Fin (2 * r + ε) → K | ∀ j, j ∉ S → u j = 0} := by
   rw [UnitaryHigher.mem_isoStabilizer, hypFlag_eq_posFlag h hε hi,
-    Subgroup.smul_def, burnsideF4gU4_smul_eq_iff]
+    Subgroup.smul_def, burnsideF4h_clu_smul_eq_iff]
   have := burnsideF4m_stab_iff h hR
     ((posFlag r ε K i : Submodule K (HypIndex r ε → K)) : Set (HypIndex r ε → K)) g
   simp only [burnsideF4m_image_posFlag B i S hS, SetLike.mem_coe] at this

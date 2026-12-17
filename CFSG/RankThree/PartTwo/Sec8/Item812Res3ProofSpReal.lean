@@ -332,7 +332,7 @@ theorem exists_statedSp_conj_eq_inv [Finite F] {X : GL (Fin n ⊕ Fin n) F}
   set M : 𝕄 := (X : 𝕄) with hMdef
   set W : Submodule F 𝕍 := LinearMap.ker (Matrix.toLin' (M * M + M + 1)) with hW
   have hmemW : ∀ v, v ∈ W ↔ M *ᵥ (M *ᵥ v) + M *ᵥ v + v = 0 := fun v => by
-    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply, add_mulVec, add_mulVec, one_mulVec,
+    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, add_mulVec, add_mulVec, one_mulVec,
       ← mulVec_mulVec]
   have hWW : ∀ u ∈ W, M *ᵥ (M *ᵥ u) = M *ᵥ u + u := fun u hu => by
     have h := (hmemW u).mp hu

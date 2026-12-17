@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T158GInn3
 import CFSG.GroupTheory.PrimeOrderSubgroups
 import CFSG.RankThree.PartTwo.Sec14.Ronan148BD4Short
 import CFSG.CGT.PushingUpLit.CGT6K1.InnerEven
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -29,16 +31,6 @@ private lemma r891_mem_map_conj {G : Type} [Group G] {c z : G} {R : Subgroup G}
   refine Subgroup.mem_map.2 ⟨c * z * c⁻¹, h, ?_⟩
   simp
   group
-
-private lemma r891_centralizer_map_conj {G : Type} [Group G] {c z : G} {R : Subgroup G}
-    (h : R ≤ Subgroup.centralizer ({c * z * c⁻¹} : Set G)) :
-    R.map (MulAut.conj c⁻¹).toMonoidHom ≤ Subgroup.centralizer ({z} : Set G) := by
-  intro s hs
-  obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.1 hs
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have hr' := Subgroup.mem_centralizer_singleton_iff.1 (h hr)
-  have hc := congrArg (fun t => c⁻¹ * t * c) hr'
-  simpa [commute_iff_eq, MulAut.conj_apply, mul_assoc] using hc
 
 private lemma r891_commutator_map_conj {G : Type} [Group G] {c z : G} {R : Subgroup G}
     (hc : ∀ a ∈ Subgroup.centralizer ({c * z * c⁻¹} : Set G),
@@ -112,35 +104,8 @@ private lemma r891_map_centralizer_mulEquiv {X Y : Type} [Group X] [Group Y] (e 
   have := congrArg e.symm hc
   simpa [commute_iff_eq, hz] using this
 
-private lemma r891_two_pow_mod_three_of_even {n : ℕ} (h : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := h
-  have hm : 2 ^ (k + k) ≡ 1 [MOD 3] := by
-    rw [← two_mul, pow_mul]
-    simpa using (show (2 : ℕ) ^ 2 ≡ 1 [MOD 3] by decide).pow k
-  simpa [Nat.ModEq] using hm
-
-private lemma r891_two_pow_mod_three_of_odd {n : ℕ} (h : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := h
-  have h1 : 2 ^ (2 * k) % 3 = 1 := by
-    simpa [two_mul] using r891_two_pow_mod_three_of_even (n := 2 * k) ⟨k, by ring⟩
-  rw [pow_succ, Nat.mul_mod, h1]
-
 section Model
 
-
-theorem r891_is3D4_model {X : Type} [Group X] {n : ℕ} (hX : Is3D4 X n) :
-    1 ≤ n ∧ ∃ (K : Type) (_ : Field K) (_ : Finite K) (σ : K ≃+* K),
-      Nat.card K = (2 ^ n) ^ 3 ∧ (∀ c, σ c = c ^ 2 ^ n) ∧
-        Nonempty (X ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  have hadm := hX.admissible
-  rcases hX with ⟨ht, -⟩ | ⟨-, -, hM⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
-  · exact absurd ht (by decide)
-  · obtain ⟨K, _, _, σ, hcard, hσ, ⟨e⟩⟩ :=
-      CFSG.LieType.Chevalley.exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two
-        hadm.2.1 hM.2
-    exact ⟨hadm.2.1, K, inferInstance, inferInstance, σ, hcard, hσ, ⟨e⟩⟩
-  · exact absurd ht (by decide)
-  · exact absurd ht (by decide)
 
 end Model
 
@@ -187,7 +152,7 @@ theorem r891_threeA_model_of_conj_short
     rwa [show g⁻¹ * (g * z * g⁻¹) * g = z by group] at h'
   rcases Nat.even_or_odd n with hn_even | hn_odd
   ·
-    have hq1 : 2 ^ n % 3 = 1 := r891_two_pow_mod_three_of_even hn_even
+    have hq1 : 2 ^ n % 3 = 1 := two_pow_mod_three_even hn_even
     obtain ⟨c, R, hcR, hRcent, hRcomm, hRq, F, hFfield, hFfin, hFcard, ⟨eR⟩⟩ :=
       CFSG.RankThree.PartTwo.Sec21.Item219LieProof.d4_threeA_model (K := K) (ℓ := 2) (f := n)
         Nat.prime_two hn1 (by norm_num) hq1 hcard hσ hgS hw3 hw1
@@ -219,7 +184,7 @@ theorem r891_threeA_model_of_conj_short
     exact ⟨RX, hxRX, hcentX, hcommX, Or.inl ⟨hn_even, hQSX, F, hFfield, hFfin,
       hFcard, ⟨eRX.trans (eRS.symm.trans eR)⟩⟩⟩
   ·
-    have hq1 : 2 ^ n % 3 = 2 := r891_two_pow_mod_three_of_odd hn_odd
+    have hq1 : 2 ^ n % 3 = 2 := two_pow_mod_three_odd hn_odd
     by_cases hn2 : 2 ≤ n
     · have hq2 : 2 < 2 ^ n := by
         have h4 : 4 ≤ 2 ^ n := by
@@ -620,7 +585,7 @@ theorem r891_outer_cases {X : Type} [Group X] [Finite X] {n : ℕ} (hX : Is3D4 X
     apply hout
     have h' : MulAut.congr e α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner
         (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := h
-    exact (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e α).mp h'
+    exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp h'
   rcases CFSG.LocalAnalysis.GLTheoremA.T158G.t158g_td4_outer_cases hn1 hcard hσ hβ3 hβout with
     ⟨k, hkfield, hkfin, hkcard, ⟨eG⟩⟩ | ⟨π, F, hFfield, hFfin, hPi, hc, ⟨eP⟩⟩
   · left

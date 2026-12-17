@@ -27,32 +27,15 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem oddCore_card_eq_pPrimeCore_local
-    {G : Type u} [Group G] [Finite G] (H : Subgroup G) :
-    Nat.card (oddCoreOf H) = Nat.card (pPrimeCore 2 H) := by
-  simpa [oddCoreOf] using
-    (Subgroup.card_map_of_injective (K := pPrimeCore 2 H) H.subtype_injective)
-
-private theorem firstCase_klein_U_coprime_two
+public theorem firstCase_klein_U_coprime_two
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G) (c : CentralizerSetup G) :
     Nat.Coprime 2 (Nat.card c.U) := by
   have h26 := theorem_2_6 hmin c
   rw [h26.1]
   change Nat.Coprime 2 (Nat.card (oddCoreOf c.Hhat))
-  rw [oddCore_card_eq_pPrimeCore_local]
+  rw [oddCore_card_eq_pPrimeCore]
   simpa using pPrimeCore_coprime_card (p := 2) (G := c.Hhat)
-
-private theorem firstCase_klein_V_sq_one
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G)
-    (hklein : IsKleinFour (pCore 2 c.Hhat))
-    {v : G} (hv : v ∈ twoCoreOf c.Hhat) :
-    v * v = 1 := by
-  have hVK : IsKleinFour (twoCoreOf c.Hhat) :=
-    firstCase_klein_V_klein c hklein
-  simpa [pow_two] using
-    congrArg Subtype.val (hVK.mul_self (⟨v, hv⟩ : twoCoreOf c.Hhat))
 
 /-- A nontrivial `V`-component cannot occur in restriction (5). -/
 public theorem firstCase_klein_restrictionFive_V_component
@@ -261,5 +244,35 @@ public theorem firstCase_klein_restrictionFive
       (twoCoreOf c.Hhat ⊔ c.U) y} = 1 := by
   exact firstCase_klein_restrictionFive_of_transfer hmin c hfirst hklein
     (firstCase_klein_involution_transfer hmin c hfirst hklein) y hy hyH
+
+end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public theorem probe_X_inf_B_bot
+    {G : Type u} [Group G] [Finite G]
+    (hmin : IsMinimalCounterexample G)
+    (c : CentralizerSetup G)
+    (hfirst : FirstCase c)
+    (hklein : IsKleinFour (pCore 2 c.Hhat))
+    {y : G} (hy : IsInvolution y) (hyH : y ∉ c.Hhat)
+    {X : Subgroup G} (_hXle : X ≤ c.Hhat)
+    (hXinv : ∀ x : G, x ∈ X → x ∈ invertedElements c.Hhat y) :
+    X ⊓ (twoCoreOf c.Hhat ⊔ c.U) = ⊥ := by
+  let B : Subgroup G := twoCoreOf c.Hhat ⊔ c.U
+  have hBcard : Nat.card {z : G // z ∈ invertedElements B y} = 1 := by
+    simpa [B] using firstCase_klein_restrictionFive hmin c hfirst hklein y hy hyH
+  apply le_bot_iff.mp
+  intro z hz
+  have hI : z ∈ invertedElements B y := ⟨hz.2, (hXinv z hz.1).2⟩
+  have hone : (1 : G) ∈ invertedElements B y := ⟨B.one_mem, by simp⟩
+  obtain ⟨z0, hz0⟩ := Nat.card_eq_one_iff_exists.mp hBcard
+  have hzEq : (⟨z, hI⟩ : {w : G // w ∈ invertedElements B y}) = z0 := hz0 _
+  have h1Eq : (⟨1, hone⟩ : {w : G // w ∈ invertedElements B y}) = z0 := hz0 _
+  have hz1 : z = 1 := congrArg Subtype.val (hzEq.trans h1Eq.symm)
+  exact Subgroup.mem_bot.mpr hz1
 
 end CFSG.GorensteinWalter

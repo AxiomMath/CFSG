@@ -2,22 +2,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneSylowPBase
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 @[expose] public section
 
 namespace CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
 
 open CFSG.EvenSmallLie.OmegaEight.SpBranch (xorBits xorBits_succ eq_xorBits xorBits_two_pow_of_lt)
-
-theorem card_filter_range (n : ℕ) (p : ℕ → Bool) :
-    ((List.range n).filter p).length = Nat.card {x : Fin n // p x = true} := by
-  rw [← List.toFinset_card_of_nodup (List.nodup_range.filter p), List.toFinset_filter,
-    List.toFinset_range, ← Nat.card_eq_finsetCard]
-  refine Nat.card_congr ⟨fun x => ⟨⟨x.1, List.mem_range.1 ?_⟩, ?_⟩,
-    fun y => ⟨y.1.val, Finset.mem_filter.2 ⟨Finset.mem_range.2 y.1.2, y.2⟩⟩,
-    fun x => rfl, fun y => rfl⟩
-  · exact Finset.mem_range.1 (Finset.mem_filter.1 x.2).1 |> List.mem_range.2
-  · exact (Finset.mem_filter.1 x.2).2
 
 def eAct (u : Bool) (σ : Equiv.Perm (Fin 64)) (x : ℕ) : ℕ :=
   evalE (bOf u (tupleOf σ)) x
@@ -42,10 +33,10 @@ theorem eq_of_eq_on_q {u : Bool} {f g : ℕ → ℕ}
   have hb : ∀ k, k < 9 → f (2 ^ k) = g (2 ^ k) := by
     intro k hk
     obtain ⟨ha, hb, hc, he⟩ := spanW_spec u k hk
-    rw [← he, hf _ _ (Nat.xor_lt_two_pow (n := 9) (qOf_lt u _) (qOf_lt u _)) (qOf_lt u _),
-      hf _ _ (qOf_lt u _) (qOf_lt u _),
-      hg _ _ (Nat.xor_lt_two_pow (n := 9) (qOf_lt u _) (qOf_lt u _)) (qOf_lt u _),
-      hg _ _ (qOf_lt u _) (qOf_lt u _), hfg _ ha, hfg _ hb, hfg _ hc]
+    rw [← he, hf _ _ (Nat.xor_lt_two_pow (n := 9) (KC.Misc.Oq.qOf_lt u _) (KC.Misc.Oq.qOf_lt u _)) (KC.Misc.Oq.qOf_lt u _),
+      hf _ _ (KC.Misc.Oq.qOf_lt u _) (KC.Misc.Oq.qOf_lt u _),
+      hg _ _ (Nat.xor_lt_two_pow (n := 9) (KC.Misc.Oq.qOf_lt u _) (KC.Misc.Oq.qOf_lt u _)) (KC.Misc.Oq.qOf_lt u _),
+      hg _ _ (KC.Misc.Oq.qOf_lt u _) (KC.Misc.Oq.qOf_lt u _), hfg _ ha, hfg _ hb, hfg _ hc]
   rw [eq_xorBits (n := 9) hf hx, eq_xorBits (n := 9) hg hx]
   exact xorBits_congr_bits fun k hk _ => hb k hk
 
@@ -64,7 +55,7 @@ theorem eAct_unique {u : Bool} {σ : Equiv.Perm (Fin 64)} (hσ : σ ∈ Gq u)
   rw [← fn9_val]
   refine eq_of_eq_on_q (u := u) (fun a b ha hb => fn9_xor hτ ha hb)
     (fun a b _ _ => eAct_xor u σ a b) (fun v hv => ?_) x.2
-  rw [fn9, dite_eq_left (qOf_lt u v)]
+  rw [fn9, dite_eq_left (KC.Misc.Oq.qOf_lt u v)]
   have h := congrArg Fin.val (hq ⟨v, hv⟩)
   simp only [qF] at h
   rw [← h, q_eAct hσ]
@@ -202,7 +193,7 @@ theorem offender_bound_P {u : Bool} {A : Subgroup (Equiv.Perm (Fin 64))} (hA : A
     exact Nat.card_congr (Equiv.subtypeEquivRight fun l => List.mem_toFinset.symm)
   have hE : ((List.range 512).filter fun e => (L.map (bOf u)).all fun B => evalE B e == e).length =
       Nat.card {e : Fin 512 // ∀ σ ∈ A, eAct u σ e = e} := by
-    rw [card_filter_range]
+    rw [ggE6c_length_filter_range]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun e => ?_)
     simp only [List.all_eq_true, List.mem_map, beq_iff_eq, forall_exists_index, and_imp,
       forall_apply_eq_imp_iff₂]
@@ -214,7 +205,7 @@ theorem offender_bound_P {u : Bool} {A : Subgroup (Equiv.Perm (Fin 64))} (hA : A
       exact h σ hσ
   have hV : ((List.range 64).filter fun v => qOf u v == 0 && L.all fun a => evalV a v == v).length =
       Nat.card {v : Fin 64 // qOf u v = 0 ∧ ∀ σ ∈ A, σ v = v} := by
-    rw [card_filter_range]
+    rw [ggE6c_length_filter_range]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun v => ?_)
     simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true]
     refine and_congr_right fun _ => ⟨fun h σ hσ => ?_, fun h t ht => ?_⟩

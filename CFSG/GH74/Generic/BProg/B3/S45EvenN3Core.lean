@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S45.LAltCore
 public import CFSG.GH74.Generic.BProg.B3.S45EvenN3Comb
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,24 +11,6 @@ namespace CFSG.GH74.Generic.BProg.B3.S45EvenN3Core
 
 open Equiv Equiv.Perm Subgroup CFSG.GH74.Generic.S45.LAlt CFSG.GH74.Generic.BProg.B3.S45EvenN3Comb
 open scoped commutatorElement
-
-theorem isPGroup_sup_zpowers {G : Type*} [Group G] {u v : G} (hu : u * u = 1) (hv : v * v = 1)
-    (huv : u * v = v * u) : IsPGroup 2 ↥(zpowers u ⊔ zpowers v) := by
-  have hz : ∀ {a : G}, a * a = 1 → IsPGroup 2 ↥(zpowers a) := by
-    intro a ha2
-    by_cases ha1 : a = 1
-    · subst ha1
-      exact IsPGroup.of_card (n := 0) (by simp)
-    · refine IsPGroup.of_card (n := 1) ?_
-      rw [Nat.card_zpowers, pow_one]
-      exact orderOf_eq_prime (by rw [sq]; exact ha2) ha1
-  refine IsPGroup.to_sup_of_normal_right' (hz hu) (hz hv) ?_
-  rw [Subgroup.zpowers_le]
-  apply Subgroup.centralizer_le_normalizer _
-  rw [mem_centralizer_iff]
-  intro x hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  exact ((show Commute u v from huv).zpow_right k).symm.eq
 
 theorem mul_eq_one_of_card_le_two {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 2) {a b : G}
     (ha : a ≠ 1) (hb : b ≠ 1) : a * b = 1 := by
@@ -36,20 +20,6 @@ theorem mul_eq_one_of_card_le_two {G : Type*} [Group G] [Finite G] (h : Nat.card
   have hab : a = b := (hc a ha).trans (hc b hb).symm
   rw [← hab, ← pow_two]
   exact sq_eq_one_of_card_le_two h a
-
-theorem commutator_mul_central {X : Type*} [Group X] {g h a b : X} (ha : a ∈ center X)
-    (hb : b ∈ center X) : ⁅g * a, h * b⁆ = ⁅g, h⁆ := by
-  have ha' := Subgroup.mem_center_iff.1 ha
-  have hb' := Subgroup.mem_center_iff.1 hb
-  have hb'' := Subgroup.mem_center_iff.1 (Subgroup.inv_mem _ hb)
-  have hh : a * (h * b) * a⁻¹ = h * b := by
-    rw [mul_inv_eq_iff_eq_mul, ← ha' (h * b)]
-  calc ⁅g * a, h * b⁆ = g * (a * (h * b) * a⁻¹) * g⁻¹ * (h * b)⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = g * (h * b) * g⁻¹ * (h * b)⁻¹ := by rw [hh]
-    _ = g * h * (b * g⁻¹) * b⁻¹ * h⁻¹ := by group
-    _ = g * h * (g⁻¹ * b) * b⁻¹ * h⁻¹ := by rw [← hb' g⁻¹]
-    _ = ⁅g, h⁆ := by simp only [commutatorElement_def]; group
 
 theorem commutator_fixed {X : Type*} [Group X] {P : Type*} [Group P] (ψ : X →* P)
     (hker : ψ.ker ≤ center X) {y : MulAut X} {σ : P} (hyσ : ∀ k, ψ (y k) = σ * ψ k * σ⁻¹)
@@ -68,7 +38,7 @@ theorem commutator_fixed {X : Type*} [Group X] {P : Type*} [Group P] (ψ : X →
     show y ⁅g, h⁆ = ⁅g, h⁆
     calc y ⁅g, h⁆ = ⁅y g, y h⁆ := map_commutatorElement y g h
       _ = ⁅g * (g⁻¹ * y g), h * (h⁻¹ * y h)⁆ := by simp only [mul_inv_cancel_left]
-      _ = ⁅g, h⁆ := commutator_mul_central ha hb
+      _ = ⁅g, h⁆ := commutatorElement_mul_center ha hb
   exact fun k hk => hle hk
 
 theorem false_of_klein_commutators {X : Type} [Group X] [Finite X] (hXp : Group.IsPerfect X)

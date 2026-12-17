@@ -16,37 +16,6 @@ open scoped commutatorElement
 private theorem openpCore_eq {p : ℕ} {G : Type} [Group G] : CFSG.Open.pCore p G = CFSG.pCore p G :=
   rfl
 
-private theorem comm_le_comm_comm {G : Type*} [Group G] (W R : Subgroup G)
-    (hRW : R ≤ Subgroup.normalizer (W : Set G)) (hcop : Nat.Coprime (Nat.card R) (Nat.card W)) :
-    ⁅W, R⁆ ≤ ⁅⁅W, R⁆, R⁆ := by
-  classical
-  have : Subgroup.Normalizes R W := ⟨hRW⟩
-  have h2 : CFSG.commutatorAction₂ (A := R) (G := W) = CFSG.commutatorAction (A := R) (G := W) :=
-    CFSG.commutatorAction₂_eq_commutatorAction_of_coprime (G := W) (A := R) hcop
-  have hmap : (CFSG.commutatorAction (A := R) (G := W)).map W.subtype = ⁅W, R⁆ := by
-    simpa using CFSG.commutatorAction_subgroup_conj_map_eq_commutator W R hRW
-  have hmap2 : (CFSG.commutatorAction₂ (A := R) (G := W)).map W.subtype ≤ ⁅⁅W, R⁆, R⁆ := by
-    let C : Subgroup W := CFSG.commutatorAction (A := R) (G := W)
-    let S : Set W := {x : W | ∃ a : R, ∃ h : W, h ∈ C ∧ x = h⁻¹ * (a • h)}
-    calc (CFSG.commutatorAction₂ (A := R) (G := W)).map W.subtype =
-          (Subgroup.closure S).map W.subtype := rfl
-      _ = Subgroup.closure (W.subtype '' S) := by
-        simpa using (MonoidHom.map_closure (f := W.subtype) S)
-      _ ≤ ⁅⁅W, R⁆, R⁆ := by
-        refine (Subgroup.closure_le (K := ⁅⁅W, R⁆, R⁆)).2 ?_
-        rintro _ ⟨y, hy, rfl⟩
-        rcases hy with ⟨a, h, hhC, rfl⟩
-        have hhcomm : (h : G) ∈ ⁅W, R⁆ := by
-          rw [← hmap]
-          exact Subgroup.mem_map_of_mem W.subtype hhC
-        have hcomm : ⁅(h : G)⁻¹, (a : G)⁆ ∈ ⁅⁅W, R⁆, R⁆ :=
-          Subgroup.commutator_mem_commutator ((⁅W, R⁆ : Subgroup G).inv_mem hhcomm) a.2
-        simpa [commutatorElement_def, Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe,
-          hRW, mul_assoc] using hcomm
-  intro x hx
-  rw [← hmap, ← h2] at hx
-  exact hmap2 hx
-
 private theorem pCoreOf_conj_mem {p : ℕ} {G : Type} [Group G] {H : Subgroup G} {b k : G}
     (hb : b ∈ H) (hk : k ∈ CFSG.Open.pCoreOf p H) : b⁻¹ * k * b ∈ CFSG.Open.pCoreOf p H := by
   unfold CFSG.Open.pCoreOf at *

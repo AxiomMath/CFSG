@@ -71,7 +71,7 @@ theorem factNatPointG2_holds : Ch11.SecS.FactNatPointG2 := by
   intro K _ _ n hn hK W _ _ hW H π hπ P hP U₁ hU₁ D hD
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   have hinj : ∀ a b : W, f a = f b → a = b := fun a b h => injective_of_botG hf h
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
@@ -96,7 +96,7 @@ theorem factNatPointG2_holds : Ch11.SecS.FactNatPointG2 := by
       obtain ⟨u, hu, rfl⟩ := (hg p).mp hp
       apply hinj
       obtain ⟨t, ht⟩ := mem_gmapG_stdF_one_iff.mp ((hmemU w).mp hw)
-      rw [IsCoord.actG hf hc0 hc1, ht, g2Act_smul, g2Act_mul_apply, g2Act_mul_apply,
+      rw [IsCoord.actG hf hc0 hc1, ht, JonesParshall.g2Act_smul, g2Act_mul_apply, g2Act_mul_apply,
         g2Act_inv_apply, show g2Act u (eu 0 1) = eu 0 1 from U0_le_stabV0 hu]
   refine ⟨fun w hw1 hwP => ⟨(hPU w).mp hwP, fun h hh hhw => ?_⟩, ?_⟩
   · obtain ⟨t, ht⟩ := mem_gmapG_stdF_one_iff.mp ((hmemU w).mp ((hPU w).mp hwP))
@@ -108,7 +108,7 @@ theorem factNatPointG2_holds : Ch11.SecS.FactNatPointG2 := by
     have hhM : h = ((rhoG hc0 hc1 π M : ↥H) : MulAut W) := by rw [hM]
     have hMg : g2Act M (g2Act g (eu 0 1)) = g2Act g (eu 0 1) := by
       have h1 := congrArg f hhw
-      rw [hhM, IsCoord.actG hf hc0 hc1, ht, g2Act_smul] at h1
+      rw [hhM, IsCoord.actG hf hc0 hc1, ht, JonesParshall.g2Act_smul] at h1
       exact smul_right_injective _ ht0 h1
     have hMg' : g2Act M⁻¹ (g2Act g (eu 0 1)) = g2Act g (eu 0 1) := by
       conv_lhs => rw [← hMg]
@@ -119,10 +119,10 @@ theorem factNatPointG2_holds : Ch11.SecS.FactNatPointG2 := by
     rw [mem_gmapG_stdF_one_iff, mem_gmapG_stdF_one_iff]
     constructor
     · rintro ⟨s, rfl⟩
-      exact ⟨s, by rw [g2Act_smul, hMg]⟩
+      exact ⟨s, by rw [JonesParshall.g2Act_smul, hMg]⟩
     · rintro ⟨s, hs⟩
       refine ⟨s, ?_⟩
-      rw [← g2Act_inv_apply M y, hs, g2Act_smul, hMg']
+      rw [← g2Act_inv_apply M y, hs, JonesParshall.g2Act_smul, hMg']
   · set B := H ⊓ Subgroup.normalizer (P : Set (MulAut W)) with hB
     have hBU : ∀ b ∈ B, ∀ w ∈ U₁, b w ∈ U₁ := by
       intro b hb w hw

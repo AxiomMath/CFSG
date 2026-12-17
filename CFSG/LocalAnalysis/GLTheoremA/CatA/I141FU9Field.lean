@@ -10,7 +10,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I141F
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup lieOrderBridge_holds)
 
-open CFSG.LocalAnalysis.GLTheoremA.I2018 (catalogIs_congr' fixSubgroup_one_eq_top)
+open CFSG.LocalAnalysis.GLTheoremA.I2018 (catalogIs_congr')
 
 
 theorem u9_fieldSize_eq_two_pow {d : TauCeti.LieTypeIndex} (hd : d.characteristic = 2) :
@@ -77,9 +77,9 @@ theorem u9_card_of_chevAut_eq_one {Γ : Type} [Group Γ] [Finite Γ] {K J : Subg
   have hU' : catalogIs (PSimple 3 (chevTransfer 3 K J)) S9.isU3eight := catalogIs_congr' eJ hJU
   have := hs
   have hI : GLAPComponent 3 (⊤ : Subgroup (PSimple 3 K)) (chevTransfer 3 K J) := by
-    rw [hα1, fixSubgroup_one_eq_top] at hJ'
+    rw [hα1, kdc_fixSubgroup_one] at hJ'
     exact hJ'
-  obtain ⟨eT⟩ := chevQ_pSimple_top_equiv Nat.prime_three hna hI
+  obtain ⟨eT⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hna hI
   rw [← Nat.card_congr eT.toEquiv]
   exact CatSingle.card_isU3eight lieOrderBridge_holds hU'
 

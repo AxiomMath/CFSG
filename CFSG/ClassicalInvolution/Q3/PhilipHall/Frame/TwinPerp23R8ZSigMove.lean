@@ -5,7 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinE4tModel
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Sp6B
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8D
 public import Certificates.Certificate550105
-public import Certificates.Certificate550106
+import Certificates.Kernel.LocalComp.Sp6J.Facts
+import Certificates.Kernel.OmegaEight.E4O8CentGlue
 
 public section
 
@@ -16,12 +17,6 @@ namespace CFSG.ClassicalInvolution.Q3.TL4.E4Sp6
 open CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Co3 CFSG.EvenSmallLie.Sp6
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Asc77
 open CFSG.ClassicalInvolution.Q3.TL4.E4C CFSG.ClassicalInvolution.Q3.TL4.E4Sp6Data
-
-theorem valid_of_centCheck_sp6 {Q : RawSchreierDatum 36} {c : ℕ}
-    {gs reps : List (Equiv.Perm (Fin 36))} {r : Equiv.Perm (Fin 36)}
-    (h : CFSG.EvenSmallLie.Sp6.centCheck Q c gs reps r = true) : ValidSchreier Q := by
-  simp only [CFSG.EvenSmallLie.Sp6.centCheck, Bool.and_eq_true] at h
-  exact h.1.1.1.1.1
 
 theorem sp6_move :
     ∀ a ∈ co3X36, a * a = 1 → a ≠ 1 → a ≠ sp6Rep2 → (∀ x ∈ K0, a * x = x * a) →
@@ -41,7 +36,7 @@ theorem sp6_move :
       _ = rho () * (a * rho ()) := by rw [mul_assoc]
       _ = rho () * (rho () * a) := by rw [haρ]
       _ = (rho () * rho ()) * a := by rw [mul_assoc]
-  have hvalid : ValidSchreier sp6CentQ2 := valid_of_centCheck_sp6 sp6_cent_check₂
+  have hvalid : ValidSchreier sp6CentQ2 := Z2W.Sp62S.valid_of_centCheck CertificateChecks.KernelLC.Sp6J.cent2
   have hmemA : a ∈ moveElems () := by
     rw [moveElems, mem_enumerationTab_iff _ hvalid, ← sp6_cent_spec₂.1]
     exact mem_centralizerIn.2 ⟨by rwa [sp6Q_originalSubgroup], har⟩
@@ -77,7 +72,7 @@ theorem o8_move :
   have hv0K : v0 ∈ K0 := Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
   have hau := hK u0 hu0K
   have hav := hK v0 hv0K
-  exact Certificates.certificate550106 a ha ha2 ha1 hax hau hav
+  exact CertificateChecks.KernelO8.E4C.e4c_move a ha ha2 ha1 hax hau hav
 
 end CFSG.ClassicalInvolution.Q3.TL4.E4O8
 

@@ -21,7 +21,6 @@ import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-import CFSG.Permutation.BurnsideSchur
 import CFSG.Timmesfeld.Moufang.Three
 import CFSG.Timmesfeld.Transvection.OddResidueBlock
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux7
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -101,14 +103,6 @@ section Orbit
 variable [Finite Γ]
 
 omit [Finite Γ] in
-theorem orbitClosure_le_of_le_of_normalizes {J R X : Subgroup Γ} (hJ : J ≤ R)
-    (hXR : X ≤ Subgroup.normalizer (R : Set Γ)) : orbitClosure J X ≤ R := by
-  refine iSup₂_le fun x hx => ?_
-  rintro _ ⟨j, hj, rfl⟩
-  have := (Subgroup.mem_normalizer_iff.mp (hXR hx) j).mp (hJ hj)
-  exact this
-
-omit [Finite Γ] in
 theorem orbitClosure_le_of_le {J X : Subgroup Γ} (hJ : J ≤ X) : orbitClosure J X ≤ X :=
   orbitClosure_le_of_le_of_normalizes hJ (fun x hx => Subgroup.mem_normalizer_iff.mpr fun y =>
     ⟨fun hy => mul_mem (mul_mem hx hy) (inv_mem hx), fun hy => by
@@ -142,7 +136,7 @@ theorem mem_normalizer_orbitClosure_of_normalizer {J X : Subgroup Γ} {d : Γ}
   have key : ∀ d : Γ, d ∈ Subgroup.normalizer (J : Set Γ) → d ∈ Subgroup.normalizer (X : Set Γ) →
       ∀ y ∈ orbitClosure J X, d * y * d⁻¹ ∈ orbitClosure J X := by
     intro d hdJ hdX
-    have hJd := L514.map_conj_eq_of_mem_normalizer hdJ
+    have hJd := map_conj_eq_of_mem_normalizer' hdJ
     have hle : orbitClosure J X ≤ (orbitClosure J X).comap (MulAut.conj d).toMonoidHom := by
       refine iSup₂_le fun x hx => ?_
       intro z hz
@@ -152,10 +146,10 @@ theorem mem_normalizer_orbitClosure_of_normalizer {J X : Subgroup Γ} {d : Γ}
       have h1 : (J.map (MulAut.conj x).toMonoidHom).map (MulAut.conj d).toMonoidHom =
           J.map (MulAut.conj (d * x * d⁻¹)).toMonoidHom := by
         calc (J.map (MulAut.conj x).toMonoidHom).map (MulAut.conj d).toMonoidHom
-            = J.map (MulAut.conj (d * x)).toMonoidHom := L514.map_conj_map_conj J x d
+            = J.map (MulAut.conj (d * x)).toMonoidHom := Subgroup.map_conj_map_conj J x d
           _ = J.map (MulAut.conj ((d * x * d⁻¹) * d)).toMonoidHom := by rw [e]
           _ = (J.map (MulAut.conj d).toMonoidHom).map (MulAut.conj (d * x * d⁻¹)).toMonoidHom :=
-            (L514.map_conj_map_conj J d (d * x * d⁻¹)).symm
+            (Subgroup.map_conj_map_conj J d (d * x * d⁻¹)).symm
           _ = J.map (MulAut.conj (d * x * d⁻¹)).toMonoidHom := by rw [hJd]
       have h2 : (J.map (MulAut.conj (d * x * d⁻¹)).toMonoidHom) ≤ orbitClosure J X :=
         map_conj_le_orbitClosure J hx'
@@ -180,7 +174,7 @@ theorem centralizer_orbitClosure {A J : Subgroup Γ} (hA : IsMulCommutative A) {
     refine iSup₂_le fun a ha => ?_
     rintro _ ⟨j, hj, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hca : c * a = a * c := (commute_of_mem hA hc ha).eq
+    have hca : c * a = a * c := (commute_of_mem_comm hA hc ha).eq
     have hcj : c * j = j * c := (Subgroup.mem_centralizer_iff.mp hcJ j hj).symm
     show (MulAut.conj a) j * c = c * (MulAut.conj a) j
     simp only [MulAut.conj_apply]

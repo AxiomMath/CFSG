@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBHomocyclic
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -116,7 +117,7 @@ theorem coverP_at_of_tableB {p : ℕ} {B Bs : Subgroup G} {x : G}
   have : h = (ℓ : G) * g := by rw [hg]; group
   rw [this]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_sup_right ℓ.2))
-    (_root_.IsConcreteLE.le_iff.mp (sup_le (le_sup_left.trans le_sup_left) le_sup_right) hgFY)
+    (_root_.IsMemLE.le_iff_mem_imp_mem.mp (sup_le (le_sup_left.trans le_sup_left) le_sup_right) hgFY)
 
 theorem card_bstar_eq {p : ℕ} {B Bs : Subgroup G} {x : G}
     {L D J X B₂ : Subgroup G} {d y : G} {K U U₁ : Subgroup G}
@@ -146,7 +147,7 @@ theorem card_bstar_eq {p : ℕ} {B Bs : Subgroup G} {x : G}
   · have hle : B₁ ≤ Bs := inf_le_left
     have hc := (B₁.subgroupOf Bs).card_mul_index
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at hc
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hBst.2.1)
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBst.2.1)
     have hdvd : (B₁.subgroupOf Bs).index ∣ p ^ k := by
       rw [← hk]; exact Subgroup.index_dvd_card _
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow hp).mp hdvd
@@ -189,7 +190,7 @@ theorem exists_monoidHom_of_irredTableB (hF : GGL48NbrFieldInput) {p : ℕ} {B B
   have hTp : IsPGroup p ↥(Bs ⊓ Subgroup.centralizer (L : Set G)) := fun t =>
     ⟨1, Subtype.ext (by simpa using hBsp _ t.2.1)⟩
   have hCx : Bs ⊓ Subgroup.centralizer (L : Set G) = zpowers x :=
-    le_antisymm (GGL48TW.Cent.le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
+    le_antisymm (le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
       (fun t ht => hBsp t ht.1) ⟨hxBs, hxC⟩ hx1) (zpowers_le.mpr ⟨hxBs, hxC⟩)
   obtain ⟨hcard, hirr⟩ := hKG G L Bs θ hBsN (tableBPosition_of_setup hS θ hL hBsN h3)
   rw [hCx, Nat.card_zpowers, hxo, card_bstar_eq hS] at hcard

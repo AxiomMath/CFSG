@@ -15,17 +15,11 @@ open Subgroup CFSG.Blueprint
 variable {G : Type} [Group G] {t : G} {L S : Subgroup G} {z r : G} {B A : Subgroup G}
   {φ : (Fin 6 → ZMod 2) → G}
 
-theorem sec5c3q_phi_comm (hm : Sec5Model58 t L z r A φ) (v w : Fin 6 → ZMod 2) :
-    φ v * φ w = φ w * φ v := by
-  calc φ v * φ w = φ (v + w) := (hm.perm.map_add v w).symm
-    _ = φ (w + v) := by rw [add_comm]
-    _ = φ w * φ v := hm.perm.map_add w v
-
 theorem sec5c3q_A_comm (hm : Sec5Model58 t L z r A φ) {x y : G} (hx : x ∈ A) (hy : y ∈ A) :
     x * y = y * x := by
   obtain ⟨v, rfl⟩ := (hm.perm.mem_iff x).mp hx
   obtain ⟨w, rfl⟩ := (hm.perm.mem_iff y).mp hy
-  exact sec5c3q_phi_comm hm v w
+  exact perm6_mul_comm hm v w
 
 theorem sec5c3q_A_sq (hm : Sec5Model58 t L z r A φ) {x : G} (hx : x ∈ A) : x * x = 1 := by
   obtain ⟨v, rfl⟩ := (hm.perm.mem_iff x).mp hx

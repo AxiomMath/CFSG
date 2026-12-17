@@ -122,7 +122,7 @@ theorem slice_dichotomy (hK : ringChar K ≠ 2) (hd : 5 ≤ d) {w : Fin d → K}
       omega]
     exact Finset.card_pair (by simp [Fin.ext_iff])
   have hJd : 2 * (jSet : Finset (Fin d)).card ≠ d := by omega
-  have hodd : Odd (Nat.card K) := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd : Odd (Nat.card K) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   by_cases h3 : Nat.card K = 3
   · exact Or.inl (split_two_oddCoreIn_eq_bot_three h3 hK hw hker hsurj hinj hB hJ2 hJd hJc)
   · have hK5 : 5 ≤ Nat.card K := by

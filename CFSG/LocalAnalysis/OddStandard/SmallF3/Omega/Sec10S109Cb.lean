@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L104Odd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10TPk
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10TK0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,47 +13,14 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem sec10C_mem_normalizer_of_comm {X : Subgroup G} {b : G} (hb : ∀ a ∈ X, a * b = b * a) :
-    b ∈ normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : b * x * b⁻¹ = x := by rw [← hb x hx]; group
-    rwa [this]
-  · intro hx
-    have h : b * x * b⁻¹ * b = b * (b * x * b⁻¹) := hb _ hx
-    have h' : b * x = b * (b * x * b⁻¹) := by simpa [mul_assoc] using h
-    have h'' : b * x * b⁻¹ = x := (mul_left_cancel h').symm
-    rwa [h''] at hx
-
-theorem sec10C_mem_normalizer_of_invol {K : Subgroup G} {s : G} (hs2 : s * s = 1)
-    (h : ∀ x ∈ K, s * x * s⁻¹ ∈ K) : s ∈ normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h' := h _ hx
-  have hs' : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs2
-  have e : s * (s * x * s⁻¹) * s⁻¹ = x := by
-    rw [hs']
-    calc s * (s * x * s) * s = (s * s) * x * (s * s) := by group
-      _ = x := by rw [hs2]; group
-  rwa [e] at h'
-
-theorem sec10C_conjugate_eq_of_normalizer {K : Subgroup G} {s : G}
-    (hs : s ∈ normalizer (K : Set G)) : CFSG.conjugate K s = K := by
-  ext x
-  rw [mem_conjugate_iff']
-  exact (Subgroup.mem_normalizer_iff.mp hs x).symm
-
 theorem sec10C_sup_normalizes [Finite G] (hP5 : Asc82FactPockets5) {t : G} {L S : Subgroup G}
     {z : G} {K1 K2 : Subgroup G} (hpsp : IsPSp43 L) (hctx : Sec10Ctx G t L S z K1 K2) :
     K1 ⊔ K2 ≤ normalizer (K1 : Set G) ⊓ normalizer (K2 : Set G) := by
   have hc : ∀ a ∈ K1, ∀ b ∈ K2, a * b = b * a := sec10Z_comm hP5 hpsp hctx
   refine le_inf (sup_le Subgroup.le_normalizer fun b hb => ?_)
     (sup_le (fun a ha => ?_) Subgroup.le_normalizer)
-  · exact sec10C_mem_normalizer_of_comm fun a ha => hc a ha b hb
-  · exact sec10C_mem_normalizer_of_comm fun b hb => (hc a ha b hb).symm
+  · exact sixH_mem_normalizer_of_comm fun a ha => hc a ha b hb
+  · exact sixH_mem_normalizer_of_comm fun b hb => (hc a ha b hb).symm
 
 theorem sec10C_normalizer_pocket [Finite G] (hP5 : Asc82FactPockets5) {t : G} {L S : Subgroup G}
     {z : G} {K1 K2 : Subgroup G} (hpsp : IsPSp43 L) (hctx : Sec10Ctx G t L S z K1 K2) {l : G}
@@ -65,7 +33,7 @@ theorem sec10C_normalizer_pocket [Finite G] (hP5 : Asc82FactPockets5) {t : G} {L
   have hl' : CFSG.conjugate K1' l = K2' := hswap l hl (by rw [← hK]; exact hnot)
   have hinj : Function.Injective (fun K : Subgroup G => CFSG.conjugate K l) :=
     Subgroup.map_injective (f := (MulAut.conj l⁻¹).toMonoidHom) (MulAut.conj l⁻¹).injective
-  have hconj1 : CFSG.conjugate K1 l = K1 := sec10C_conjugate_eq_of_normalizer hn
+  have hconj1 : CFSG.conjugate K1 l = K1 := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hn
   rcases huniq K1 hctx.pocket1 with h1 | h1
   · rw [h1] at hconj1
     exact hne' (hconj1.symm.trans hl')
@@ -80,7 +48,7 @@ theorem sec10C_no_swap [Finite G] (hK0 : Asc82Lemma10K0) (h36 : Asc82Lemma36)
     s ∈ normalizer (K1 : Set G) ∧ s ∈ normalizer (K2 : Set G) := by
   have hpsp : IsPSp43 L := (hb G t L S z hctx.toSec10Z).1
   rcases sec10T_pocket_dichotomy hP5 hb hctx hs with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact ⟨sec10C_mem_normalizer_of_invol hs2 h1, sec10C_mem_normalizer_of_invol hs2 h2⟩
+  · exact ⟨normalizer_of_stable hs2 h1, normalizer_of_stable hs2 h2⟩
   · exfalso
     have hOC := sec10L104_oddK0_le_centralizer hK0 h36 hP5 hC5 hb hctx
     have hLC : L ⊓ centralizer (L : Set G) = ⊥ :=
@@ -94,7 +62,7 @@ theorem sec10C_no_swap [Finite G] (hK0 : Asc82Lemma10K0) (h36 : Asc82Lemma36)
           (Subgroup.mem_sup_left (h2 y hy))
       have hcomm : ∀ k ∈ K1, ∀ o ∈ oddCoreIn (secK0 t z), k * o = o * k := fun k hk o ho =>
         Subgroup.mem_centralizer_iff.mp (hOC ho) k (hK1L hk)
-      obtain ⟨k, hk, o, ho, hyko⟩ := exists_mul_of_mem_sup_of_commute hcomm hyP
+      obtain ⟨k, hk, o, ho, hyko⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hyP
       have hoL : o ∈ L := by
         have : o = k⁻¹ * y := by rw [hyko]; group
         rw [this]
@@ -129,7 +97,7 @@ theorem sec10C_inner_in_W [Finite G] (hK0 : Asc82Lemma10K0) (h36 : Asc82Lemma36)
     inf_centralizer_eq_bot_of_psp43 hctx.component.isQuasisimple hpsp
   have hcomm : ∀ l ∈ L, ∀ c ∈ centralizer (L : Set G), l * c = c * l := fun l hl c hc =>
     Subgroup.mem_centralizer_iff.mp hc l hl
-  obtain ⟨l, hlL, c, hcC, hxlc⟩ := exists_mul_of_mem_sup_of_commute hcomm hxLC
+  obtain ⟨l, hlL, c, hcC, hxlc⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hxLC
   have hzL : z ∈ L := (hctx.pocket1.2.1 hctx.pocket1.1).1
   have hK1L : K1 ≤ L := hctx.pocket1.2.1.trans inf_le_left
   have hl2 : l * l = 1 := by
@@ -155,7 +123,7 @@ theorem sec10C_inner_in_W [Finite G] (hK0 : Asc82Lemma10K0) (h36 : Asc82Lemma36)
     have h2 : l * z * c = z * l * c := by simpa only [mul_assoc] using h1
     exact mul_right_cancel h2
   have hln1 : l ∈ normalizer (K1 : Set G) := by
-    refine sec10C_mem_normalizer_of_invol hl2 fun y hy => ?_
+    refine normalizer_of_stable hl2 fun y hy => ?_
     have hyL : y ∈ L := hK1L hy
     have hcy : c * y = y * c := (hcomm y hyL c hcC).symm
     have hxy : x * y * x⁻¹ = l * y * l⁻¹ := by

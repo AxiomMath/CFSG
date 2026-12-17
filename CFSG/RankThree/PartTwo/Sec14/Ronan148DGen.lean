@@ -5,6 +5,7 @@ public import Certificates.Certificate148002
 public import CFSG.RankThree.PartTwo.Sec13.Item134ONProof
 import CFSG.RankThree.PartTwo.KFacts.KS14HJTwentySeven
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCore
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem le_of_isPerfect_of_le_sup {X : Type} [Group X] {u : X} {K J : Subgroup X
     intro x hx y hy
     obtain ⟨a, k, hk, rfl⟩ := KFacts.KS14.exists_zpow_mul_of_mem_sup huK hx
     obtain ⟨b, k', hk', rfl⟩ := KFacts.KS14.exists_zpow_mul_of_mem_sup huK hy
-    rw [CFSG.ComponentClassification.RankTwoSporadic.commutatorElement_mul_left_central
+    rw [commutatorElement_mul_left_central
       ((hcu hk).zpow_left a) ((hcu hk').zpow_left a) ((hcu hk).zpow_left b)
       ((hcu hk').zpow_left b) ((Commute.refl u).zpow_zpow a b), commutatorElement_def]
     exact K.mul_mem (K.mul_mem (K.mul_mem hk hk') (K.inv_mem hk)) (K.inv_mem hk')

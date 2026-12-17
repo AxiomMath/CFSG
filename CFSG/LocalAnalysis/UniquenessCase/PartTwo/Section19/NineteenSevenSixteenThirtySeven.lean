@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R37A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R37Cnt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Lin
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Conj
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -81,9 +82,9 @@ theorem nineteen_seven_conjSubgroup_le_of_E {M V₀ V : Subgroup G} {hV : IsElem
     have h := E3.conjSubgroup_mono_left g⁻¹ hEM
     rwa [E3.conjSubgroup_conj_inv] at h
   have hX : IsElemAbelian 2 (conjSubgroup E g⁻¹) :=
-    E3.isElemAbelian_conjSubgroup (B2F.isElemAbelian_mono hEV hV) g⁻¹
+    E3.isElemAbelian_conjSubgroup (Fan86.Sigma3.elem_mono hEV hV) g⁻¹
   have hXcard : 2 * Nat.card ↥V₀ < Nat.card ↥(conjSubgroup E g⁻¹) := by
-    rw [E3.card_conjSubgroup E g⁻¹, hEcard, hSK]
+    rw [S153E.card_conjSubgroup153 E g⁻¹, hEcard, hSK]
     have h4 : 4 ≤ 2 ^ m := by
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
@@ -185,7 +186,7 @@ theorem nineteen_seven_false_of_inCalO2 (D : Data G) {V₀ V : Subgroup G} {p : 
   classical
   have hP : PairFacts D.M V₀ V := hS.ctx.hyp.hyp125.pairFacts
   have hMst : D.M ≤ stabTil V₀ V := le_stabTil hP.le_normalizer hP.le_normalizer₀
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hSK2 : Nat.card S.K = 2 ^ 2 := by rw [hSK]; norm_num
   obtain ⟨b, hbB, hbC, hbn⟩ := exists_b_of_inCalO2 hV2 hg (Or.inr hcase)
   have hbM : b ∈ D.M := (Subgroup.mem_inf.1 hbB).2
@@ -219,7 +220,7 @@ theorem nineteen_seven_false_of_inCalO2 (D : Data G) {V₀ V : Subgroup G} {p : 
     (nineteen_seven_mbar_le_normalizer D hV hS S hSω) hBcal hbmem hb1 hfixcard
   obtain ⟨E, hEV, hEB, hEcard, hEc⟩ :=
     nineteen_seven_exists_subgroup_of_line hP S
-      (fun x hx hx1 => centralizer_singleton_le_M_of_mem_V₀' D hS.ctx.hyp.hyp125 hx hx1)
+      (fun x hx hx1 => centralizer_singleton_le_M_of_mem_V₀ D hS.ctx.hyp.hyp125 hx hx1)
       (fun x hx => nineteen_seven_centralizer_le_of_nonsingular D hV hS h5 h61 S hSω hSK hx)
       hBst hcB hQ hfixe
   have hEM : E ≤ conjSubgroup D.M g := fun x hx => hMg ⟨hEV hx, hEB hx⟩

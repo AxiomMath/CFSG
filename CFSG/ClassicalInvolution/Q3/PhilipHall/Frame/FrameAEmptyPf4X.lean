@@ -57,7 +57,7 @@ theorem sec20X_eq (d : Std20Frame K K' J S R R' W V z t) :
     · have h1 : conjSub c U ≤ V ⊔ K :=
         h.trans ((d.W_le_V_sup_K hx).trans (sup_le_sup_left inf_le_right V))
       have h2 := conjSub_mono (n := c⁻¹) h1
-      rw [conjSub_inv_conjSub, conjSub_sup'] at h2
+      rw [conjSub_inv_conjSub, Sec7.conjSub_sup_eq] at h2
       exact h2.trans (sup_le (hVc c⁻¹ hc') ((hKconj c⁻¹ hc').trans hMN))
     · have h2 := conjSub_mono (n := c⁻¹) h
       rw [conjSub_inv_conjSub] at h2
@@ -69,5 +69,26 @@ theorem sec20X_eq (d : Std20Frame K K' J S R R' W V z t) :
     exact (conjSub_mono tw.hVX).trans (conjSub_sec20X_le d.hyp.conjInvariant d.viol.hzK d.twins hc)
 
 end Std20Frame
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge (FrameCore)
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Asc77.T3CII
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] [FrameCore G] {K : Subgroup G} {K' : Subgroup G} {J : Subgroup G} {S : Sylow 2 G} {R : Subgroup G} {R' : Subgroup G} {W : Subgroup G} {V : Subgroup G} {z : G} {t : G}
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.Std20Frame.V_le_X (d : Std20Frame K K' J S R R' W V z t) :
+    V ≤ sec20X (CoreAssembly.conjClass K) z K K' := by
+  rw [Std20Frame.sec20X_eq d]
+  refine le_sup_of_le_left ?_
+  refine le_iSup₂_of_le (1 : G) (Subgroup.one_mem _) ?_
+  rw [conjSub_one]
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

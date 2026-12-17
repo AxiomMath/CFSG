@@ -9,6 +9,7 @@ import Mathlib.FieldTheory.Finiteness
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,9 +28,12 @@ private theorem coord_linInd {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {W : Type*
         (cartanD k).map (fun c : ℤ => (c : ZMod p)) := by
       ext i j
       simp [Matrix.map_apply, hP]
-    rw [hmap, ← Int.cast_det (cartanD k), cartanD_eq, CartanMatrix.D_det hk, Int.cast_ofNat,
+    rw [hmap, ← Int.cast_det (cartanD k), cartanD_eq,
+      show (CartanMatrix.D k).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D k).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det hk, Int.cast_ofNat,
       show (4 : ZMod p) = 2 * 2 by norm_num]
-    exact mul_ne_zero (zmod_two_ne_zero hp2) (zmod_two_ne_zero hp2)
+    exact mul_ne_zero (two_ne_zero_of_ne_two hp2) (two_ne_zero_of_ne_two hp2)
   rw [Fintype.linearIndependent_iff]
   intro g hg
   have hv : (Matrix.of fun i j => f i (x j)).mulVec g = 0 := by

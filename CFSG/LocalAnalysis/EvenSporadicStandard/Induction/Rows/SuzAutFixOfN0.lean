@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzHyp31A
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,11 +18,11 @@ open Subgroup CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStandard.Solomon78
 theorem oddCover_top_suz {Y : Type} [Group Y] (hY : IsSporadic Y .Suz) :
     OddCover .Suz (⊤ : Subgroup Y) := by
   obtain ⟨hfin, hs, hnc⟩ := suz_simple_data hY
-  have hZ : center Y = ⊥ := center_eq_bot_of_isSimpleGroup_nonabelian hnc
+  have hZ : center Y = ⊥ := center_eq_bot_of_nonabelian hnc
   obtain ⟨e⟩ := hY
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.topEquiv (G := Y)).symm
-    (isQuasisimple_of_simple_nonabelian hs hnc), ?_, ?_⟩
-  · rw [card_center_of_mulEquiv' (Subgroup.topEquiv (G := Y)), hZ, Subgroup.card_bot]
+    (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc), ?_, ?_⟩
+  · rw [card_center_congr (Subgroup.topEquiv (G := Y)), hZ, Subgroup.card_bot]
     exact odd_one
   · exact ⟨(quotientCenterEquiv' (Subgroup.topEquiv (G := Y))).trans
       (((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e)⟩
@@ -29,10 +32,10 @@ theorem suzQ_of_pair_top {Y : Type} [Group Y] (hY : IsSporadic Y .Suz) {K : Subg
   obtain ⟨hu, hu2, hKL, hKu, hKperf, hcard⟩ := hP
   refine ⟨hu, hu2, hKL, hKu, hKperf, ?_⟩
   obtain ⟨hfin, hs, hnc⟩ := suz_simple_data hY
-  have hZ : center Y = ⊥ := center_eq_bot_of_isSimpleGroup_nonabelian hnc
+  have hZ : center Y = ⊥ := center_eq_bot_of_nonabelian hnc
   have hZ' : center ↥(⊤ : Subgroup Y) = ⊥ := by
     apply Subgroup.card_eq_one.1
-    rw [card_center_of_mulEquiv' (Subgroup.topEquiv (G := Y)), hZ, Subgroup.card_bot]
+    rw [card_center_congr (Subgroup.topEquiv (G := Y)), hZ, Subgroup.card_bot]
   have hqinj : Function.Injective (q ↥(⊤ : Subgroup Y)) := by
     rw [← MonoidHom.ker_eq_bot_iff]
     unfold q

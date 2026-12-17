@@ -69,7 +69,7 @@ theorem S36_assemble {b t b₁ b₂ : G} {L B : Subgroup G} (hA9 : A9Centralizer
   obtain ⟨-, -, r, hr⟩ := F6_H d h31 h33
   have hTne : Op 2 (Cen t) ≠ Subgroup.zpowers t := F6_r_pos hchar d
   have hne32 : Nat.card ↥(Op 2 (Cen t)) ≠ 2 ^ 5 :=
-    F6_r_ne_one_stmt (G := G) hA9 hchar d h31 h33 h34
+    F6_r_ne_one_of_A9 (G := G) hA9 hchar d h31 h33 h34
   have hx : Nat.card ↥(Op 2 (Cen t) ⊓ Cen b₁) ≤ 32 := by
     have := Subgroup.card_le_of_le hT₁Q₁
     omega

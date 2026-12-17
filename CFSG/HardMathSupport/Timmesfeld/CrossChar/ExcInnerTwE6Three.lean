@@ -196,7 +196,7 @@ theorem e6Three_langTorusPlaneBalance (hsub : LangSubnormal)
     (w : WeylGroup Tag.E6) :
     LangTorusPlaneBalance Tag.E6 w 3 fun q => ¬ 3 ∣ q ∧ q ≠ 2 :=
   langTorusPlaneBalance_of_setupRigidAt (Or.inr (Or.inl rfl))
-    (fun K _ _ => commutator_adjointGroup_E6_eq_top K) w Nat.prime_three
+    (fun K _ _ => Dickson.Sec6.I923.commutator_adjointGroup_e6 K) w Nat.prime_three
     (fun _ hq2 hQ => ⟨hQ.1, Or.inr (four_le_of_not_three_dvd hq2 hQ.1 hQ.2)⟩)
     (e6Three_setupRigidAtFrobenius hAK hAF hbig w) hsub hin hsu htw hex
 

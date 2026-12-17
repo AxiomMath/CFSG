@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Q47Ref
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step410
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -229,7 +230,7 @@ theorem ystarMat_injective : Function.Injective (ystarMat hq hb).toHomUnits := b
 @[expose] noncomputable def ystarEquiv : ↥ystar ≃* GL (Fin 3) (ZMod 2) :=
   MulEquiv.ofBijective (ystarMat hq hb).toHomUnits
     ((ystarMat_injective hq hb).bijective_of_nat_card_le (by
-      rw [card_GL32, card_ystar hq]))
+      rw [card_GL_three_two, card_ystar hq]))
 
 end Iso
 

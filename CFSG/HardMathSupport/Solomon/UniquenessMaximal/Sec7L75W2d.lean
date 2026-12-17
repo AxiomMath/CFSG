@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,25 +11,12 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem exists_pow_mul_eq {J : Subgroup G} {q : G}
-    (hq : q ∈ Subgroup.normalizer (J : Set G)) {j : G} (hj : j ∈ J) (n : ℕ) :
-    ∃ j' ∈ J, (j * q) ^ n = j' * q ^ n := by
-  induction n with
-  | zero => exact ⟨1, J.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨j', hj', he⟩ := ih
-    refine ⟨j' * (q ^ n * j * (q ^ n)⁻¹), J.mul_mem hj' ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.1 (pow_mem hq n) j).1 hj
-    · rw [pow_succ, he]
-      group
-
 theorem mem_layer_of_isPGroup {p : ℕ} (hp : p.Prime) {X : Subgroup G}
     (hcov : X ≤ GLAPLayer p X ⊔ GLAPPrimeCoreOf p X) {g : G} (hg : g ∈ X)
     (h : IsPGroup p (Subgroup.zpowers g)) : g ∈ GLAPLayer p X := by
   set J := GLAPLayer p X with hJ
   set O := GLAPPrimeCoreOf p X with hO
-  have hJX : J ≤ X := glaPLayer_le p X
+  have hJX : J ≤ X := Proving.lbUp_layer_le_self p X
   have hOX : O ≤ X := Sec7.glaPPrimeCoreOf_le_self' p X
   have hJO : J ≤ Subgroup.normalizer (O : Set G) := hJX.trans (le_normalizer_glaPPrimeCoreOf p X)
   have hk : g ∈ ((J ⊔ O : Subgroup G) : Set G) := hcov hg
@@ -38,7 +26,7 @@ theorem mem_layer_of_isPGroup {p : ℕ} (hp : p.Prime) {X : Subgroup G}
   have hqN : q ∈ Subgroup.normalizer (J : Set G) := Sec7.le_normalizer_glaPLayer p X (hOX hq)
   obtain ⟨k, hk⟩ := h ⟨g, Subgroup.mem_zpowers g⟩
   have hgk : g ^ (p ^ k) = 1 := congrArg Subtype.val hk
-  obtain ⟨j', hj', he⟩ := exists_pow_mul_eq hqN hj (p ^ k)
+  obtain ⟨j', hj', he⟩ := pow_mul_mem_coset hqN hj (p ^ k)
   rw [hgq, hgk] at he
   have hqk : q ^ (p ^ k) ∈ J := by
     have : q ^ (p ^ k) = j'⁻¹ := eq_inv_of_mul_eq_one_right he.symm
@@ -48,7 +36,7 @@ theorem mem_layer_of_isPGroup {p : ℕ} (hp : p.Prime) {X : Subgroup G}
     refine Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd hp).2 fun hd => ?_)
     exact not_dvd_card_glaPPrimeCoreOf hp X (hd.trans (Subgroup.orderOf_dvd_natCard O hq))
   rw [← hgq]
-  exact J.mul_mem hj (Sec7.mem_of_pow_mem_of_coprime hcop hqk)
+  exact J.mul_mem hj (GH74.GLS.Balance.mem_of_pow_mem_of_coprime hcop hqk)
 
 omit [Finite G] in
 theorem le_glaPPrimeCoreOf_of_normal_of_cover {p : ℕ} (_hp : p.Prime) {X L V : Subgroup G}
@@ -92,7 +80,7 @@ theorem comm_of_mem_centralizerQuot' {B K : Subgroup G}
     (hBK : B ≤ Subgroup.normalizer (K : Set G)) {a : G} (ha : a ∈ centralizerQuot B K) :
     a ∈ B ∧ ∀ k ∈ K, a * k * a⁻¹ * k⁻¹ ∈ GLAPPrimeCoreOf 3 K := by
   set O := GLAPPrimeCoreOf 3 K with hO
-  have hBO : B ≤ Subgroup.normalizer (O : Set G) := le_normalizer_glaPPrimeCoreOf_of_le' hBK
+  have hBO : B ≤ Subgroup.normalizer (O : Set G) := le_normalizer_glaPPrimeCoreOf_of_le_normalizer hBK
   let T : Subgroup G :=
     { carrier := {b | b ∈ B ∧ ∀ k ∈ K, b * k * b⁻¹ * k⁻¹ ∈ O}
       one_mem' := ⟨B.one_mem, fun k _ => by simp⟩

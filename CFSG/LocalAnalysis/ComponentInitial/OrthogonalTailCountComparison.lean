@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryCount
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 

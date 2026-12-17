@@ -31,14 +31,14 @@ theorem inv_t : Native.inv Native.tR = TI := by
 
 theorem actsBy_yInv :
     ActsBy ThreeLocal.y⁻¹ cY.toArray := by
-  have h := threeLocal_check
+  have h := KernelSporSch.Co1ThreeLocal.check
   simp only [Native.threeLocalCheck, Bool.and_eq_true, beq_iff_eq] at h
   have ha := MRep.actsBy (rep_y.inv h.2)
   rwa [inv_y, ← cY_eq] at ha
 
 theorem actsBy_tInv :
     ActsBy ThreeLocal.t⁻¹ cT.toArray := by
-  have h := threeLocal_check
+  have h := KernelSporSch.Co1ThreeLocal.check
   simp only [Native.threeLocalCheck, Bool.and_eq_true, beq_iff_eq] at h
   have ha := MRep.actsBy (rep_t.inv h.1.2)
   rwa [inv_t, ← cT_eq] at ha

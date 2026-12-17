@@ -17,14 +17,6 @@ section Ratio
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-theorem two_le_rAV_iff (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} (hA : IsA2 X A) :
-    (2 : ℚ) ≤ rAV A ↔ Nat.card A ^ 2 * Nat.card ↥(fixV A) ≤ Nat.card V :=
-  CFSG.Quasithin.RAV.two_le_rAV_iff hV hA
-
-theorem two_lt_rAV_iff (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} (hA : IsA2 X A) :
-    (2 : ℚ) < rAV A ↔ Nat.card A ^ 2 * Nat.card ↥(fixV A) < Nat.card V :=
-  CFSG.Quasithin.RAV.two_lt_rAV_iff hV hA
-
 end Ratio
 
 theorem eq_refl_of_apply_ω {σ : FieldFour ≃+* FieldFour} (h : σ ω = ω) :

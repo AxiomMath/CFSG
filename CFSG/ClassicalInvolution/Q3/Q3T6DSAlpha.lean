@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6DSConf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

@@ -84,7 +84,7 @@ theorem mem_centralizer_of_isSylowOf (hK2 : KU45Syl3) {L P S : Subgroup G} {n : 
       intro m hmP
       rw [← hSL, Subgroup.mem_inf]
       refine ⟨?_, (Subgroup.normalizerMonoidHom L ⟨s, hSN hs⟩ m).2⟩
-      rw [UC6S846.rhoL_mk_coe]
+      rw [actN_mk_coe]
       exact S.mul_mem (S.mul_mem hs (hPS hmP)) (S.inv_mem hs)
     have hmap : ∀ y ∈ barImage L P, rhoL L ⟨s, hSN hs⟩ y ∈ barImage L P := by
       intro y hy

@@ -47,7 +47,7 @@ theorem exists_gamma_not_le_kerMV (c : MinCex183 D V₀ V H i) :
     exact isSylowOf_two_iff_isSylowIn.mp (hT.inf_of_le_normalizer hKH hHnormK)
   have hHM : H ≤ D.M := by
     intro x hx
-    obtain ⟨k, hkK, n, hn, rfl⟩ := frattini_argument hKH hKn hS hx
+    obtain ⟨k, hkK, n, hn, rfl⟩ := nineMinimal_frattini_argument hKH hKn hS hx
     have hkM : k ∈ D.M := by
       rw [← c.hyp.setting.normalizer_eq]
       exact kerMV_le_normalizer V H hkK

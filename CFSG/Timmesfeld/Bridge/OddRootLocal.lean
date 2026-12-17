@@ -2,6 +2,8 @@ module
 
 import CFSG.Timmesfeld.Bridge.OddLocalRoot
 public import CFSG.Timmesfeld.Bridge.OddRootDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -195,7 +197,7 @@ theorem orderOf_mul_mul_eq_four (hD : IsOddTransp D) (hN : IsNormalSet D) {d x c
     have hconj : d * ((c' * c * d) ^ 2) * d⁻¹ = d * ((c' * c) * d * (c' * c)) := by
       rw [pow_two]; group
     have hord : orderOf ((c' * c * d) ^ 2) = orderOf (d * ((c' * c) * d * (c' * c))) := by
-      rw [← hconj, orderOf_conj_eq]
+      rw [← hconj, Monster.GMS.orderOf_conj_aux]
     obtain ⟨k, hk⟩ := isPGroup_Qof d x ⟨_, hsq⟩
     have hk' : ((c' * c * d) ^ 2) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hdvd : orderOf (d * ((c' * c) * d * (c' * c))) ∣ 2 := by
@@ -238,7 +240,7 @@ theorem orderOf_mul_mul_eq_four (hD : IsOddTransp D) (hN : IsNormalSet D) {d x c
             = (c' * c)⁻¹ * ((c' * c * d) * (c' * c * d)) * (c' * c) := by
                 group
           _ = 1 := by rw [hsq1]; simp
-      exact (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hd) hq2).mpr
+      exact (commute_iff_sq_eq_one (hD.mul_self_eq_one hd) hq2).mpr
         (by simpa [pow_two] using h')
     exact hdc ((hD.commute_mul_iff hc' hc hd hne hq_comm).mp hcomm).2
   have hdvd4 : orderOf (c' * c * d) ∣ 4 := orderOf_dvd_of_pow_eq_one h4

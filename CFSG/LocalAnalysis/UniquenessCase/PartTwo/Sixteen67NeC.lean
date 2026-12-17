@@ -143,10 +143,10 @@ theorem le_U_of_not_mem_cTilde (h : Cfg1667Ne M V₀ V W₁ W₂) (hg : InCalO 1
   by_contra hcon
   rw [not_or] at hcon
   obtain ⟨hw₁le, hw₂le⟩ := hcon
-  obtain ⟨w₁, hw₁W₁, hw₁U⟩ := IsConcreteLE.not_le_iff_exists.mp hw₁le
-  obtain ⟨w₂, hw₂W₂, hw₂U⟩ := IsConcreteLE.not_le_iff_exists.mp hw₂le
+  obtain ⟨w₁, hw₁W₁, hw₁U⟩ := not_le_iff_exists_mem_notMem.mp hw₁le
+  obtain ⟨w₂, hw₂W₂, hw₂U⟩ := not_le_iff_exists_mem_notMem.mp hw₂le
   apply hb
-  rw [CFSG.LocalAnalysis.WeakClosure81.FourteenTwo.mem_cTilde_iff_comm]
+  rw [c23ne_mem_cTilde_iff]
   obtain ⟨hfix₁, hfix₂⟩ := conj_eq_of_mem_centralizer h hg hbM hbU
   have hw₁norm : b ∈ normalizer (W₁ : Set G) :=
     conjSubgroup_eq_iff_mem_normalizer.mp hfix₁
@@ -276,7 +276,7 @@ theorem le_normalizer_conj_of_le_U (h : Cfg1667Ne M V₀ V W₁ W₂) (hg : InCa
     have hcard := two_mul_card_le_card_conj_inf h hg
     have hle' : Nat.card (conjSubgroup W₁ g ⊓ M : Subgroup G) ≤ Nat.card (conjSubgroup V₀ g) :=
       Nat.card_le_card_of_injective (Subgroup.inclusion hle) (Subgroup.inclusion_injective hle)
-    rw [E3.card_conjSubgroup] at hle'
+    rw [S153E.card_conjSubgroup153] at hle'
     have hpos : 0 < Nat.card V₀ := Nat.card_pos
     omega
   constructor
@@ -299,10 +299,10 @@ theorem conj_le_M_of_le_U (h : Cfg1667Ne M V₀ V W₁ W₂) (hg : InCalO 1 M V�
     rw [h.card₁] at h1
     omega
   have hcard₁ : Nat.card (conjSubgroup W₁ g) < 2 * Nat.card W₁ := by
-    rw [E3.card_conjSubgroup, h.card₁]
+    rw [S153E.card_conjSubgroup153, h.card₁]
     omega
   have hcard₂ : Nat.card (conjSubgroup W₂ g) < 2 * Nat.card W₁ := by
-    rw [E3.card_conjSubgroup, h.card₂, h.card₁]
+    rw [S153E.card_conjSubgroup153, h.card₂, h.card₁]
     omega
   have hW₁M : conjSubgroup W₁ g ≤ M := by
     obtain ⟨a, haW₁, ha1, hcent⟩ :=

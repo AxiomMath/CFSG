@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.F6CatRecogTools3
 public import CFSG.Quasithin.Background.F6CatAssemblyMS
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurEight
 public import CFSG.Quasithin.Background.F6CatRecogTools2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -134,7 +137,7 @@ theorem f618RecogZ2D8SQT_holds
                 (ψ.trans ((MulAut.congr (eK.trans
                   (projectiveSpecialLinearGroupEquivStatedProj 2 K).symm)).trans
                     (mulAutPSL2EquivPGL2 K hp5 hK)))
-            obtain ⟨S', ⟨ι⟩⟩ := exists_sylow_mulEquiv_of_mulEquiv ε S
+            obtain ⟨S', ⟨ι⟩⟩ := exists_sylow_mulEquiv ε S
             obtain ⟨m, -, ⟨eDm⟩⟩ := pgl2_odd_hasDihedralSylowTwo_model K hodd S'
             have hm : 2 ^ m = 2 ^ 3 := by
               have h1 := Nat.card_congr (ι.trans eDm).toEquiv
@@ -159,7 +162,7 @@ theorem f618RecogZ2D8SQT_holds
             rw [hindex] at hrel
             obtain ⟨Q₁, ⟨e₁⟩⟩ := exists_sylow_quotient_ker hS.toF618RecogSetting S
             have : Finite (PGammaL2 K) := finite_pGammaL2 K
-            obtain ⟨Q₂, ⟨e₂⟩⟩ := exists_sylow_mulEquiv_of_mulEquiv eH Q₁
+            obtain ⟨Q₂, ⟨e₂⟩⟩ := exists_sylow_mulEquiv eH Q₁
             have hHeq : H = PSigmaL2 K := (hPG p K hp hK hp8).1 H hle hrel
               ⟨Q₂, ⟨(e₂.symm.trans e₁.symm).trans eS⟩⟩
             let eH' : D ⧸ (conjQuotHom D).ker ≃* ↥(PSigmaL2 K) :=

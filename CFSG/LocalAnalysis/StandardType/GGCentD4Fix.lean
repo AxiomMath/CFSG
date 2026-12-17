@@ -53,6 +53,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -129,7 +133,7 @@ private theorem d4f_card_g2der_of_component
     (E : ↥C ≃* ↥(adjointGroup Tag.G2 k)) (hQ : IsComponentOf Q C) :
     Nat.card Q = 6048 ∧ Nat.card (↥Q ⧸ Subgroup.center ↥Q) = 6048 := by
   obtain ⟨hDs, hDcard⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy.g2Two_derived_exc hk
+    QuasithinUnique.Id2519.g2Two_derived hk
   let T : ↥⁅C, C⁆ ≃* ↥(commutator ↥(adjointGroup Tag.G2 k)) :=
     (ggCommutatorEquiv C).trans (ggCommutatorCongr E)
   obtain ⟨Qe⟩ := gffa2_component_equiv T hDs (CFSG.Assembly.isComponentOf_iff_open.2 hQ)
@@ -144,20 +148,6 @@ private theorem d4f_card_g2der_of_component
     (Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
       (QuotientGroup.quotientBot (G := ↥Q))).toEquiv).trans hcard
   simpa using hqcard
-
-private theorem d4f_three_dvd_two_pow_sub_one {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    have hpow : 2 ^ (k + 1 + (k + 1)) = 4 * 2 ^ (k + k) := by
-      rw [show k + 1 + (k + 1) = k + k + 2 by ring, pow_add]
-      norm_num
-      ring
-    rw [hpow]
-    obtain ⟨c, hc⟩ := ih
-    have hge : 1 ≤ 2 ^ (k + k) := Nat.one_le_two_pow
-    exact ⟨4 * c + 1, by omega⟩
 
 private theorem d4f_lieModel_psl_of_component
     {X : Type} [Group X] {C Q : Subgroup X} {n : ℕ} (hn2 : 2 ≤ n)
@@ -343,7 +333,7 @@ private theorem d4f_ntpD4Labels_of_graphAut
           exact Group.isSolvable_of_isSolvable_injective
             (f := Subgroup.topEquiv.toMonoidHom)
             (fun x y h => Subgroup.topEquiv.injective (by simpa using h))
-        exact (gffa2_false_of_solvable hsolvTop
+        exact (ggFieldOuterInvPSp_false_of_component hsolvTop
           (CFSG.Assembly.isComponentOf_iff_open.2 hQ)).elim
       · have hf3 : 3 ≤ f₀ := by obtain ⟨k, hk⟩ := hodd; omega
         have hf2 : 2 ≤ f₀ := by omega
@@ -358,7 +348,7 @@ private theorem d4f_ntpD4Labels_of_graphAut
       have hf2 : 2 ≤ f₀ := by obtain ⟨k, hk⟩ := heven; omega
       have h3 : 3 ∣ Nat.card F - 1 := by
         rw [hF]
-        exact d4f_three_dvd_two_pow_sub_one heven
+        exact three_dvd_two_pow_sub_one_of_even heven
       obtain ⟨ePGL⟩ := TriBridge.ggD4SecondCentPGLInput_holds F h3
       let E0 : ↥(projImage (Sec4.glPi true 3 (2 ^ f₀) F)) ≃*
           Matrix.ProjGenLinGroup (Fin 3) F :=
@@ -422,7 +412,7 @@ theorem ntpD4_fix_untwisted
     rw [← hcongr, ← map_pow, hφ3, map_one]
   let M : Subgroup X := R ⊓ Subgroup.centralizer ({n} : Set X)
   have hKcM : CFSG.Open.IsComponentOf (Kc.subgroupOf M) (⊤ : Subgroup ↥M) :=
-    CFSG.Goldschmidt.G3a.isComponentOf_subgroupOf hKc
+    LieType.SemisimpleCentralizers.Held.isComponentOf_subgroupOf_top_of hKc
   have hMtop : ∀ {β : MulAut (Om8 F)} (eM : ↥M ≃* ↥(ggFix β)),
       (⊤ : Subgroup ↥M).map eM.toMonoidHom = ⊤ := by
     intro β eM
@@ -439,7 +429,7 @@ theorem ntpD4_fix_untwisted
     let eM : ↥M ≃* ↥(ggFix (MulAut.conj γ * theta : MulAut (Om8 F))) :=
       (d4f_restrict_fixed_equiv' hnR e hβ).trans (MulEquiv.subgroupCongr hggFix)
     have hQ : CFSG.Open.IsComponentOf ((Kc.subgroupOf M).map eM.toMonoidHom) ⊤ := by
-      have h := CFSG.Goldschmidt.G310.isComponentOf_map_mulEquiv eM hKcM
+      have h := Goldschmidt.G37.open_isComponentOf_map eM hKcM
       rwa [hMtop eM] at h
     have hNTP := d4f_ntpD4Labels_of_graphAut hF hf₀ hβ3' hQ
     exact d4f_ntpD4Labels_of_mulEquiv (2 ^ f₀)
@@ -468,7 +458,7 @@ theorem ntpD4_fix_untwisted
     let eM : ↥M ≃* ↥(ggFix (MulAut.conj (theta γ⁻¹) * theta : MulAut (Om8 F))) :=
       (d4f_restrict_fixed_equiv' hnR e hβ).trans (MulEquiv.subgroupCongr hggFix)
     have hQ : CFSG.Open.IsComponentOf ((Kc.subgroupOf M).map eM.toMonoidHom) ⊤ := by
-      have h := CFSG.Goldschmidt.G310.isComponentOf_map_mulEquiv eM hKcM
+      have h := Goldschmidt.G37.open_isComponentOf_map eM hKcM
       rwa [hMtop eM] at h
     have hNTP := d4f_ntpD4Labels_of_graphAut hF hf₀ hβ3' hQ
     exact d4f_ntpD4Labels_of_mulEquiv (2 ^ f₀)
@@ -530,8 +520,8 @@ private theorem d4f_compsWith_P_projImage
     have hK' : CFSG.Assembly.IsComponentOf K
         (⊤ : Subgroup ↥(projImage (Sec4.glPi false 3 (2 ^ 1) F))) :=
       CFSG.Assembly.isComponentOf_iff_open.2 hK
-    exact (gffa2_false_of_solvable
-      (X := ↥(projImage (Sec4.glPi false 3 (2 ^ 1) F))) hsolvTop hK').elim
+    exact (ggFieldOuterInvPSp_false_of_component
+      (G := ↥(projImage (Sec4.glPi false 3 (2 ^ 1) F))) hsolvTop hK').elim
   · have hf2 : 2 ≤ f₀ := by omega
     cases π with
     | false =>
@@ -616,14 +606,14 @@ theorem ntpD4_fix_triality
   let eM : ↥M ≃* ↥(CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup φ) :=
     (d4f_restrict_fixed_equiv' hnR e he).trans (MulEquiv.subgroupCongr hfix.symm)
   have hKcM : CFSG.Open.IsComponentOf (Kc.subgroupOf M) (⊤ : Subgroup ↥M) :=
-    CFSG.Goldschmidt.G3a.isComponentOf_subgroupOf hKc
+    LieType.SemisimpleCentralizers.Held.isComponentOf_subgroupOf_top_of hKc
   have hMtop : (⊤ : Subgroup ↥M).map eM.toMonoidHom = ⊤ := by
     rw [eq_top_iff]
     rintro y -
     obtain ⟨x, rfl⟩ := eM.surjective y
     exact ⟨x, Subgroup.mem_top x, rfl⟩
   have hQ : CFSG.Open.IsComponentOf ((Kc.subgroupOf M).map eM.toMonoidHom) ⊤ := by
-    have h := CFSG.Goldschmidt.G310.isComponentOf_map_mulEquiv eM hKcM
+    have h := Goldschmidt.G37.open_isComponentOf_map eM hKcM
     rwa [hMtop] at h
   have hcomps : CFSG.HardMathSupport.Solomon.Coordinator.LieComp.CompsWith
       (fun X _ => NTPD4Labels (2 ^ f₀) (⊤ : Subgroup X))

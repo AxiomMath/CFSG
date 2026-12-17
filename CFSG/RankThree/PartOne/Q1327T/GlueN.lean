@@ -54,7 +54,7 @@ theorem exists_N (hS : SchreierFor InCatalog) (H : Hyp G p A c L E f r R s s' zs
     have hq : CFSG.IsQuasisimple ↥(kZero p E u) := (KFAt.toLiftAt hKu).1
     have hDM : autFixedInG E u ≤ M' := (Subgroup.map_subtype_le _).trans hEM
     have hDel : IsElementaryAbelian p ↥(autFixedInG E u) :=
-      isElementaryAbelian_of_le' h.E_elem (Subgroup.map_subtype_le _)
+      AlphaTheory.isElementaryAbelian_of_le_alpha h.E_elem (Subgroup.map_subtype_le _)
     obtain ⟨J, hJ, hKJ⟩ := exists_thetaComponent_ge hp h.three_lt hS hKM h.evenRank_eq.le
       (Nat.card ↥(autFixedInG E u)) (autFixedInG E u) hDM rfl hDel (kZero p E u)
       (le_inf hKM' (kZero_le_centralizer_fixed p E u))

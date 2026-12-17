@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InTorus
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -65,7 +66,7 @@ theorem one_lt_card_inf_of_relIndex_two [Finite G] {E S₁ T₁ : Subgroup G} (h
     rwa [inf_comm] at this
   have h4 : Nat.card E = Nat.card (E ⊓ S₁ : Subgroup G) * S₁.relIndex E := by
     rw [← h3]
-    exact card_eq_mul_of_relIndex (inf_le_left : E ⊓ S₁ ≤ E)
+    exact card_eq_mul_relIndex_le (inf_le_left : E ⊓ S₁ ≤ E)
   have h5 : Nat.card E ≤ Nat.card (E ⊓ S₁ : Subgroup G) * 2 := by
     rw [h4]; exact Nat.mul_le_mul_left _ h1
   omega

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Malle.E27Lie.ExcCross.WeylE6Data
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -155,13 +156,6 @@ theorem psi3_commute {s : ModGL τ L} (hs : s ∈ monomialSubgroup τ L)
     _ = rootDiagUnit τ (fun i => ((f i : rootsOfUnity 3 L) : Lˣ)) * h *
           canonicalRep (coxeterSystem τ) L w := by rw [hc]
     _ = _ := by group
-
-theorem prodZpowSum {G ι : Type*} [CommGroup G] (a : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, a ^ f i = a ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.prod_insert hj, Finset.sum_insert hj, zpow_add, ih]
 
 variable (τ) in
 @[expose] def fz (ζ : rootsOfUnity 3 L) (z : Fin τ.rank → ZMod 3) : Fin τ.rank → rootsOfUnity 3 L :=

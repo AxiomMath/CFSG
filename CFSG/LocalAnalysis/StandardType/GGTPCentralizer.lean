@@ -10,19 +10,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem ggTP_fixS_all : ∀ v : E6Dep.Vec6, (∀ i : Fin 5, (E6Dep.gS i).mulVec v = v) →
-    v 0 = 0 ∧ v 1 = 0 ∧ v 2 = 0 ∧ v 3 = 0 := by decide +kernel
-
-private theorem ggTP_xx_eq_single : (E6Dep.xx : E6Dep.Vec6) = Pi.single 5 1 := by decide +kernel
-
-private theorem ggTP_gS_fix_xs : ∀ i : Fin 5,
-    (E6Dep.gS i).mulVec (E6Dep.xs : E6Dep.Vec6) = E6Dep.xs := by decide +kernel
-
-private theorem ggTP_vec_eq_smul_xs_add_smul_xx : ∀ u : E6Dep.Vec6,
-    u 0 = 0 → u 1 = 0 → u 2 = 0 → u 3 = 0 →
-      u = u 4 • (E6Dep.xs : E6Dep.Vec6) + u 5 • (E6Dep.xx : E6Dep.Vec6) := by
-  decide +kernel
-
 private theorem ggTP_ofMul_mul {G : Type} [Group G] {Bs : Subgroup G} (a b : ↥Bs) :
     Additive.ofMul (a * b) = Additive.ofMul a + Additive.ofMul b := rfl
 
@@ -49,7 +36,7 @@ theorem ggTPCentralizerJ_le_D {G : Type} [Group G] {Bs L D J : Subgroup G} {x y 
   let γx : ↥Bs := ⟨x, hxBs⟩
   have hγy : ι (Additive.ofMul γ) = E6Dep.xs := hyι
   have hγx : ι (Additive.ofMul γx) = E6Dep.xx := by
-    rw [ggTP_xx_eq_single]
+    rw [E6Dep.xx_eq_single]
     exact hι.1
   have hfix : ∀ φ ∈ ggAutomizer J Bs, φ β = β := by
     intro φ hφ
@@ -82,13 +69,13 @@ theorem ggTPCentralizerJ_le_D {G : Type} [Group G] {Bs L D J : Subgroup G} {x y 
     have h := hφActs β
     rw [hφfixβ] at h
     exact h.symm
-  obtain ⟨hu0, hu1, hu2, hu3⟩ := ggTP_fixS_all (ι (Additive.ofMul β)) hfixu
+  obtain ⟨hu0, hu1, hu2, hu3⟩ := E6Dep.fixS_all (ι (Additive.ofMul β)) hfixu
   let a : ZMod 3 := (ι (Additive.ofMul β)) 4
   let c : ZMod 3 := (ι (Additive.ofMul β)) 5
   have hu : ι (Additive.ofMul β) =
       a • (E6Dep.xs : E6Dep.Vec6) + c • (E6Dep.xx : E6Dep.Vec6) := by
     dsimp [a, c]
-    exact ggTP_vec_eq_smul_xs_add_smul_xx _ hu0 hu1 hu2 hu3
+    exact E6Dep.vec_eq_smul_xs_add_smul_xx _ hu0 hu1 hu2 hu3
   have hβ_eq : β = γ ^ a.val * γx ^ c.val := by
     apply Additive.ofMul.injective
     apply ι.injective

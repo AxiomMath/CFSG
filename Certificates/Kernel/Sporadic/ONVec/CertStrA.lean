@@ -5,8 +5,9 @@ public import CFSG.Certificates.Kernel.Spor.ONVecSound
 public import CFSG.Certificates.Kernel.Spor.PWord
 public import CFSG.Certificates.Kernel.Spor.ChainKGen
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.Spor.ONMvSound
 public import CFSG.Certificates.Kernel.Spor.ONSplitSound
+public import CFSG.Monster.B.Co2.PermArr
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -31,12 +32,6 @@ theorem TTA_get {j : Nat} (hj : j < 7) : TTA[j]! = Array.ofFn (n := 245520) fun 
 
 theorem ofFn_get2 {j x : Nat} (hj : j < 7) (hx : x < 245520) : (TTA[j]!)[x]! = TT j x := by
   rw [TTA_get hj, getElem!_ofFn' hx]
-
-theorem allBelowN_of {n : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) : allBelowN n p = true := by
-  unfold allBelowN
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  intro ⟨i, hi⟩ _
-  exact h i hi
 
 theorem pinvs_TTA : ∀ j < 7, ∀ x < 245520, ((pinvs 245520 TTA)[j]!)[x]! = UU j x :=
   CFSG.KS.CH.pinvs_get (n := 245520) (s := 7) TTA_size fun j hj x hx =>
@@ -83,9 +78,6 @@ theorem encW_lt' : ∀ w : List Int, (∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ 8) �
     have : encL l * 16 ^ w.length ≤ 15 * 16 ^ w.length := Nat.mul_le_mul_right _ (by omega)
     omega
 
-theorem shr4' (W k : Nat) : W >>> (4 * k) = W / 16 ^ k := by
-  rw [Nat.shiftRight_eq_div_pow, Nat.pow_mul]
-
 theorem decW_congr' {W W' : Nat} : ∀ L, (∀ k < L, (W >>> (4 * k)) % 16 = (W' >>> (4 * k)) % 16) →
     CFSG.KS.Words.decW W L = CFSG.KS.Words.decW W' L
   | 0, _ => rfl
@@ -104,11 +96,11 @@ theorem decW_encW' : ∀ w : List Int, (∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ 8)
     simp only [encW, List.length_cons]
     rw [CFSG.KS.Words.decW]
     congr 1
-    · rw [shr4', Nat.add_mul_div_right _ _ hpos, Nat.div_eq_of_lt hlt, Nat.zero_add,
+    · rw [ON.shr4, Nat.add_mul_div_right _ _ hpos, Nat.div_eq_of_lt hlt, Nat.zero_add,
         Nat.mod_eq_of_lt hl, hc]
     · rw [decW_congr' (W' := encW w) w.length fun k hk => ?_]
       · exact decW_encW' w hw
-      · rw [shr4', shr4']
+      · rw [ON.shr4, ON.shr4]
         have e : 16 ^ w.length = 16 ^ k * (16 * 16 ^ (w.length - k - 1)) := by
           rw [← Nat.pow_succ', ← Nat.pow_add]
           congr 1
@@ -122,7 +114,7 @@ theorem decW_encW' : ∀ w : List Int, (∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ 8)
 theorem peq_ofFn2 {n : Nat} {f g : Nat → Nat} (h : ∀ i < n, f i = g i) :
     peq n (Array.ofFn (n := n) fun i => f i.val) (Array.ofFn (n := n) fun i => g i.val) = true := by
   unfold peq
-  refine allBelowN_of fun i hi => ?_
+  refine ON2127.allBelowN_of fun i hi => ?_
   rw [getElem!_ofFn' hi, getElem!_ofFn' hi]
   dsimp only
   rw [h i hi]

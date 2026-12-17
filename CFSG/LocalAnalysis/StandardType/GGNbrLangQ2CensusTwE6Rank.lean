@@ -14,22 +14,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 
-private theorem q2cTE6R_seven_not_dvd (n : ℕ) : ¬ 7 ∣ 2 ^ n + 1 := by
-  intro h
-  have hz : ((2 : ZMod 7) ^ n + 1) = 0 := by
-    have h' := (ZMod.natCast_eq_zero_iff (2 ^ n + 1) 7).2 h
-    push_cast at h'
-    exact h'
-  have h2 : (2 : ZMod 7) ^ n = -1 := by
-    linear_combination hz
-  have h3 : ((2 : ZMod 7) ^ n) ^ 3 = 1 := by
-    rw [← pow_mul, mul_comm n 3, pow_mul]
-    have h23 : (2 : ZMod 7) ^ 3 = 1 := by decide
-    rw [h23, one_pow]
-  rw [h2] at h3
-  have hne : ((-1 : ZMod 7)) ^ 3 ≠ 1 := by decide
-  exact hne h3
-
 theorem q2c_twE6_rank {p d : ℕ} {lab : LargeEvenLabel} (hlab : lab.tag = .twE6) (hp : p.Prime)
     (hp2 : p ≠ 2) (hsplit : LargeEvenSplit p lab) (hpd : p ∣ d) :
     LargeEvenLabelAll lab (fun R _ I _ =>
@@ -109,6 +93,6 @@ theorem q2c_twE6_rank {p d : ℕ} {lab : LargeEvenLabel} (hlab : lab.tag = .twE6
       · exact hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h)
     · exfalso
       have hp7 : p = 7 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_seven).mp hpd
-      exact q2cTE6R_seven_not_dvd n (hp7 ▸ hpn)
+      exact not_seven_dvd_two_pow_add_one n (hp7 ▸ hpn)
 
 end CFSG.StandardType

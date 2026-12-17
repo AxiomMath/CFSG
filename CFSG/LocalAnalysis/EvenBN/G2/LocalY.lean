@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalU
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LieType.BorelTits.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,7 +72,7 @@ variable
 theorem commutator_leviB_mem_M [Finite K] {a g : ModGL .G2 K} (ha : a ∈ leviB K)
     (hg : g ∈ M K ⊔ (J₁ K ⊓ J₅ K)) : a * g * a⁻¹ * g⁻¹ ∈ M K := by
   have hJM : J₁ K ⊓ J₅ K ≤ normalizer (M K : Set (ModGL .G2 K)) := fun j hj =>
-    borelGroup_le_normalizer_M (mem_sup_left hj.1.1)
+    borelGroup_le_normalizer_M (Subgroup.mem_sup_left hj.1.1)
   obtain ⟨m, hm, j, hj, rfl⟩ := Common.exists_mul_of_le_normalizer hJM g hg
   have hja : j * a = a * j := (mem_centralizer_iff.1 (J₄_le_centralizer_leviB
     (J₁_inf_J₅_le_J₄ hj)) a ha).symm
@@ -180,7 +187,7 @@ theorem mem_tY_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f
   have hcomm : ∀ s ∈ d.S, ∀ c ∈ zpowers t, ∀ s' ∈ d.S, ∀ c' ∈ zpowers t,
       ⁅s * c, s' * c'⁆ = ⁅s, s'⁆ := by
     intro s hs c hc s' hs' c' hc'
-    exact commutatorElement_mul_mul_of_commute
+    exact commutatorElement_mul_mul_eq
       (commute_of_mem_zpowers hc (h.L_le_centralizer (hSL hs'))).symm
       (commute_of_mem_zpowers hc ((zpowers_le).2 h.t_mem_centralizer hc')).symm
       (commute_of_mem_zpowers hc' (h.L_le_centralizer (hSL hs))).symm
@@ -202,18 +209,18 @@ theorem mem_tY_iff (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f
     have hx' : x ∈ ((d.Y ⊔ zpowers t : Subgroup G) : Set G) := hx
     rw [hset] at hx'
     obtain ⟨y, hy, c, hc, rfl⟩ := hx'
-    refine ⟨(h.yamadaR_eq d).ge (mul_mem (mem_sup_left (hYS hy)) (mem_sup_right hc)),
+    refine ⟨(h.yamadaR_eq d).ge (mul_mem (Subgroup.mem_sup_left (hYS hy)) (Subgroup.mem_sup_right hc)),
       fun r hr => ?_⟩
     obtain ⟨s', hs', c', hc', rfl⟩ := hdec r hr
     rw [hcomm y (hYS hy) c hc s' hs' c' hc']
-    exact mem_sup_left (((d.mem_Y_iff_commutator hK4 (hYS hy)).1 hy) s' hs')
+    exact Subgroup.mem_sup_left (((d.mem_Y_iff_commutator hK4 (hYS hy)).1 hy) s' hs')
   · rintro ⟨hxR, hx⟩
     obtain ⟨s, hs, c, hc, rfl⟩ := hdec x hxR
     have hsY : s ∈ d.Y := (d.mem_Y_iff_commutator hK4 hs).2 fun s' hs' => by
-      have h1 := hx s' ((h.yamadaR_eq d).ge (mem_sup_left hs'))
+      have h1 := hx s' ((h.yamadaR_eq d).ge (Subgroup.mem_sup_left hs'))
       rw [show s' = s' * 1 by rw [mul_one], hcomm s hs c hc s' hs' 1 (one_mem _)] at h1
       exact hUL _ (hcL s hs s' hs') h1
-    exact mul_mem (mem_sup_left hsY) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left hsY) (Subgroup.mem_sup_right hc)
 
 theorem normalizer_yamadaR_le_normalizer_tY (h : Setup G L f t) (d : G2Data L K)
     (hK : Nat.card K = 2 ^ f) :
@@ -238,7 +245,7 @@ omit [Finite K] in
 theorem centralizer_inf_normalizer_Y_le (_h : Setup G L f t) (d : G2Data L K) :
     centralizer ({t} : Set G) ⊓ normalizer (d.Y : Set G) ≤
       normalizer ((d.Y ⊔ zpowers t : Subgroup G) : Set G) := fun _ hx =>
-  mem_normalizer_sup hx.2 (mem_normalizer_zpowers (mem_centralizer_singleton_iff.1 hx.1))
+  BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes hx.2 (normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1 hx.1))
 
 theorem leviB_le_centralizer_inf_normalizer_Y (h : Setup G L f t) (d : G2Data L K) :
     d.leviB ≤ centralizer ({t} : Set G) ⊓ normalizer (d.Y : Set G) := by
@@ -246,7 +253,7 @@ theorem leviB_le_centralizer_inf_normalizer_Y (h : Setup G L f t) (d : G2Data L 
   intro x hx
   have hx' : x ∈ L ⊓ normalizer (d.Y : Set G) := by
     rw [h1]
-    exact mem_sup_right (mem_sup_left hx)
+    exact Subgroup.mem_sup_right (Subgroup.mem_sup_left hx)
   exact ⟨h.L_le_centralizer hx'.1, hx'.2⟩
 
 theorem conj_tY (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) :
@@ -257,7 +264,7 @@ theorem conj_tY (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) :
   constructor
   · rintro ⟨n, hn, rfl⟩
     have h1 : n * t * n⁻¹ ∈ d.Y ⊔ zpowers t :=
-      (mem_normalizer_iff.1 hn t).1 (mem_sup_right (mem_zpowers t))
+      (mem_normalizer_iff.1 hn t).1 (Subgroup.mem_sup_right (mem_zpowers t))
     rcases (h.mem_sup_zpowers_iff hYL).1 h1 with h2 | h2
     · exact absurd h2 (h.conj_not_mem_Y d hK n)
     · exact ⟨_, h2, by beta_reduce; rw [← mul_assoc, h.t_mul_t, one_mul]⟩
@@ -271,7 +278,7 @@ theorem conj_tY (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) :
       mem_centralizer_singleton_iff.1 (h.L_le_centralizer (d.image_le _ hl))
     refine ⟨l * c⁻¹, mul_mem (h.centralizer_inf_normalizer_Y_le d
       (h.leviB_le_centralizer_inf_normalizer_Y d hl))
-      (inv_mem (h.yamadaR₁_le_normalizer_tY d hK (mem_sup_left hc))), ?_⟩
+      (inv_mem (h.yamadaR₁_le_normalizer_tY d hK (Subgroup.mem_sup_left hc))), ?_⟩
     calc l * c⁻¹ * t * (l * c⁻¹)⁻¹ = l * (c⁻¹ * t * c) * l⁻¹ := by group
       _ = l * (t * (l⁻¹ * y * l)) * l⁻¹ := by rw [hct]
       _ = (l * t) * l⁻¹ * y * l * l⁻¹ := by group
@@ -281,7 +288,7 @@ theorem normalizer_tY_le_normalizer_Y (h : Setup G L f t) (d : G2Data L K)
     (hK : Nat.card K = 2 ^ f) :
     normalizer ((d.Y ⊔ zpowers t : Subgroup G) : Set G) ≤ normalizer (d.Y : Set G) := by
   refine le_normalizer_of_conj_mem fun g hg u hu => ?_
-  have h1 : g * u * g⁻¹ ∈ d.Y ⊔ zpowers t := (mem_normalizer_iff.1 hg u).1 (mem_sup_left hu)
+  have h1 : g * u * g⁻¹ ∈ d.Y ⊔ zpowers t := (mem_normalizer_iff.1 hg u).1 (Subgroup.mem_sup_left hu)
   rcases (h.mem_sup_zpowers_iff (d.image_le _)).1 h1 with h2 | h2
   · exact h2
   · exfalso
@@ -351,7 +358,7 @@ theorem isPGroup_tM (h : Setup G L f t) (d : G2Data L K) :
     IsPGroup 2 (d.M ⊔ zpowers t : Subgroup G) := by
   obtain ⟨-, -, -, -, -, -, -, -, hMS, -⟩ := d.inclusions
   exact (h.isSylowOf_yamadaR d).isPGroup.to_le
-    (sup_le (hMS.trans le_sup_left) ((zpowers_le).2 (mem_sup_right h.t_mem_kernel)))
+    (sup_le (hMS.trans le_sup_left) ((zpowers_le).2 (Subgroup.mem_sup_right h.t_mem_kernel)))
 
 theorem normalizer_tY_le_normalizer_kernel (h : Setup G L f t) (d : G2Data L K)
     (hK : Nat.card K = 2 ^ f) :
@@ -376,9 +383,9 @@ theorem oTwo_kernel_Y (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
       ((h.centralizer_inf_normalizer_Y_le d).trans hHo) (isPGroup_oTwo _)
   · refine le_oTwo (h.tM_le_kernel d) (fun k hk => ?_) (h.isPGroup_tM d)
     have hk' := hK₂ hk
-    exact mem_normalizer_sup
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes
       (h.centralizer_inf_normalizer_le_of_pCoreOf d (h.pCoreOf_range_act d hK).2 hk')
-      (mem_normalizer_zpowers (mem_centralizer_singleton_iff.1 hk'.1))
+      (normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1 hk'.1))
 
 theorem normalizer_tY_le_normalizer_tM (h : Setup G L f t) (d : G2Data L K)
     (hK : Nat.card K = 2 ^ f) :
@@ -431,11 +438,11 @@ theorem two_core_L₂ (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
     intro x hx g hg
     rw [hHC] at hx
     have hxLY : x ∈ normalizer ((L ⊓ normalizer (d.Y : Set G) : Subgroup G) : Set G) :=
-      Common.mem_normalizer_inf (h.centralizer_le_normalizer hx.1) (le_normalizer hx.2)
+      mem_normalizer_inf_of_mem (h.centralizer_le_normalizer hx.1) (le_normalizer hx.2)
     rw [(d.yamada_3_13_3_G).1, ← (d.yamada_3_13_3_G).2.2.1] at hxLY
-    have hxD := normalizer_le_normalizer_commutator _ hxLY
+    have hxD := normalizer_commutator_le_normalizer _ hxLY
     rw [(d.yamada_3_13_4_G hK4).2.2.1] at hxD
-    have h1 : x * g * x⁻¹ ∈ d.M ⊔ d.leviB := (mem_normalizer_iff.1 hxD g).1 (mem_sup_right hg)
+    have h1 : x * g * x⁻¹ ∈ d.M ⊔ d.leviB := (mem_normalizer_iff.1 hxD g).1 (Subgroup.mem_sup_right hg)
     obtain ⟨m, hm, g', hg', he⟩ := Common.exists_mul_of_le_normalizer hBM _ h1
     refine ⟨g', hg', fun w hw => ?_⟩
     rw [he]
@@ -470,7 +477,7 @@ theorem two_core_L₂ (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
         _ = d.emb a₀ * d.emb g₀ * ((d.emb a₀)⁻¹ * c) * c⁻¹ * (d.emb g₀)⁻¹ := by rw [hca]
         _ = d.emb a₀ * d.emb g₀ * (d.emb a₀)⁻¹ * (d.emb g₀)⁻¹ := by group
     rw [e]
-    refine mem_sup_left (d.emb_mem_image ?_)
+    refine Subgroup.mem_sup_left (d.emb_mem_image ?_)
     simp only [coe_mul, coe_inv]
     exact Model.commutator_leviB_mem_M ha₀ hg₀
   obtain ⟨h1, h2, h3, h4⟩ := hc.sl_two_core ι htr hA hnat hsurj hAn (h.isPGroup_tM d)
@@ -503,7 +510,7 @@ theorem yamada_5_5_1 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^
       (mem_centralizer_iff.1 hxc r hr).symm
     exact ⟨h5, mem_centralizer_iff.2 fun r hr => (h6 r hr).symm⟩
   · obtain ⟨c, hc, x, hx, rfl⟩ := h4 g hg
-    exact mul_mem (mem_sup_right hc) (mem_sup_left hx)
+    exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hx)
   · ext g
     constructor
     · intro hg
@@ -561,7 +568,7 @@ theorem yamada_5_5_4 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^
     rw [← h2]
     exact inf_le_left
   have hYL₂ : d.Y ≤ yamadaL₂ d t := (hYM.trans le_sup_left).trans hBL₂
-  have htL₂ : t ∈ yamadaL₂ d t := hBL₂ (mem_sup_right (mem_zpowers t))
+  have htL₂ : t ∈ yamadaL₂ d t := hBL₂ (Subgroup.mem_sup_right (mem_zpowers t))
   have hSU : d.S ≤ centralizer (d.U : Set G) := by
     rw [Subgroup.le_centralizer_iff, ← (d.yamada_3_12_centers).1]
     exact inf_le_right
@@ -593,7 +600,7 @@ theorem yamada_5_5_4 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^
       (by rw [Subgroup.le_centralizer_iff]; exact hR₂U))
     obtain ⟨hzR₂, hzc⟩ := hz
     have hzt : z ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.2
-      (mem_centralizer_iff.1 hzc t (mem_sup_left htL₂)).symm
+      (mem_centralizer_iff.1 hzc t (Subgroup.mem_sup_left htL₂)).symm
     have hSN : d.S ≤ normalizer (yamadaL₂ d t : Set G) := fun s hs =>
       le_normalizer_yamadaL₂ d t (h.centralizer_inf_normalizer_Y_le d
         ⟨h.S_le_centralizer d hs, d.S_le_normalizers.2.1 hs⟩)
@@ -610,12 +617,12 @@ theorem yamada_5_5_4 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^
       exact sup_le_sup_right hMS _ hxB
     have hRR₂ : yamadaR d t ≤ yamadaR₂ d t := by
       rw [h.yamadaR_eq d]
-      exact sup_le le_sup_right ((zpowers_le).2 (mem_sup_left htL₂))
+      exact sup_le le_sup_right ((zpowers_le).2 (Subgroup.mem_sup_left htL₂))
     have hzZ : x * s ∈ d.U ⊔ zpowers t := by
       rw [← h.center_yamadaR d]
-      refine ⟨mul_mem hxR ((h.yamadaR_eq d).ge (mem_sup_left hs)), mem_centralizer_iff.2
+      refine ⟨mul_mem hxR ((h.yamadaR_eq d).ge (Subgroup.mem_sup_left hs)), mem_centralizer_iff.2
         fun r hr => mem_centralizer_iff.1 hzc r (hRR₂ hr)⟩
-    exact h.mem_of_mem_sup_zpowers (d.image_le _) hR₂U (mem_sup_left hx₀) hx₀' hzZ hzc
+    exact h.mem_of_mem_sup_zpowers (d.image_le _) hR₂U (Subgroup.mem_sup_left hx₀) hx₀' hzZ hzc
 
 end Local
 

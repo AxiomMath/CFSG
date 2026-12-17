@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item223Rank2ProofD4
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
 
 open CFSG.LieType.SeitzGeneration CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.TauCetiBridge.Twisted CFSG.RankThree.PartTwo.Sec21.Item223Rank2Proof TauCeti Matrix
-
-theorem not_three_dvd_prime_pow {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ3 : ℓ ≠ 3) (k : ℕ) : ¬ 3 ∣ ℓ ^ k :=
-  fun h => hℓ3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hℓ).1
-    (Nat.prime_three.dvd_of_dvd_pow h)).symm
 
 section Fixed
 

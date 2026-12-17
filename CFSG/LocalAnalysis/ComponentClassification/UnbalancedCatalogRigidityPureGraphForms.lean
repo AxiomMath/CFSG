@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidi
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupEvenCanonical
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearHigherBIsometry
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -293,16 +294,11 @@ section Restrict
 
 variable [CharP K 2] {V : Type*} [AddCommGroup V] [Module K V]
 
-theorem sq_injective_of_charTwo {a b : K} (h : a ^ 2 = b ^ 2) : a = b := by
-  have h22 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h1 : (a - b) ^ 2 = 0 := by linear_combination h + (b * b - a * b) * h22
-  exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h1)
-
 variable (B : BilinForm K V) (d : V)
 
 theorem isometry_apply_of_sq (hsq : ∀ x, B x x = B d x ^ 2) {g : V ≃ₗ[K] V}
     (hg : g ∈ isometryGroup B) (x : V) : B d (g x) = B d x := by
-  apply sq_injective_of_charTwo
+  apply eq_of_sq_eq_sq
   rw [← hsq, ← hsq]
   exact (mem_isometryGroup_iff B g).mp hg x x
 
@@ -375,7 +371,7 @@ theorem map_ker_eq_of_sq (hsq : ∀ x, B x x = B d x ^ 2) {g : V ≃ₗ[K] V}
     (hg : g ∈ isometryGroup B) :
     (LinearMap.ker (B d)).map (g : V →ₗ[K] V) = LinearMap.ker (B d) := by
   ext x
-  simp only [Submodule.mem_map, LinearMap.mem_ker, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearMap.mem_ker, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨y, hy, rfl⟩
     rw [isometry_apply_of_sq B d hsq hg, hy]

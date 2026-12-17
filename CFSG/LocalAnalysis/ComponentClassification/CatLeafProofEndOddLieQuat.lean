@@ -9,6 +9,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.Basic
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Seven
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -43,16 +45,12 @@ theorem exists_quaternion_of_mulEquiv_SL {F : Type*} [Field F] [Finite F] (hF : 
     ∃ H : Subgroup G, Nonempty (H ≃* QuaternionGroup 2) :=
   exists_quaternion_of_injective_SL hF e.symm.toMonoidHom e.symm.injective
 
-theorem quaternionGroup_two_eq_of_sq_eq_one :
-    ∀ x : QuaternionGroup 2, x ^ 2 = 1 → x = 1 ∨ x = QuaternionGroup.a 2 := by
-  decide
-
 theorem not_nonempty_quaternion_equiv_dihedral {k : ℕ} (hk : 1 ≤ k) :
     ¬ Nonempty (QuaternionGroup 2 ≃* DihedralGroup (2 ^ k)) := by
   rintro ⟨e⟩
   have hinv : ∀ i : ZMod (2 ^ k), e.symm (DihedralGroup.sr i) = QuaternionGroup.a 2 := by
     intro i
-    rcases quaternionGroup_two_eq_of_sq_eq_one (e.symm (DihedralGroup.sr i))
+    rcases quaternionGroup_two_sq_eq_one (e.symm (DihedralGroup.sr i))
       (by rw [← map_pow, sq, DihedralGroup.sr_mul_self, map_one]) with h | h
     · have h' : DihedralGroup.sr i = 1 := e.symm.injective (h.trans (map_one _).symm)
       rw [DihedralGroup.one_def] at h'
@@ -78,7 +76,7 @@ theorem false_of_quaternion_of_hasDihedralSylowTwo {G : Type*} [Group G] [Finite
   let eT : QuaternionGroup 2 ≃* (H.subgroupOf S).map eS.toMonoidHom :=
     e.symm.trans ((Subgroup.subgroupOfEquivOfLe hHS).symm.trans
       ((H.subgroupOf S).equivMapOfInjective _ eS.injective))
-  rcases GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral hm
+  rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm
       ((H.subgroupOf S).map eS.toMonoidHom) with hc | ⟨k, hk, ⟨eT'⟩⟩
   · have hQ8 : ¬ IsMulCommutative (QuaternionGroup 2) := by
       intro h
@@ -122,7 +120,7 @@ theorem center_quotient_pPrimeCore_eq_bot_of_footeFamilyType {X : Type} [Group X
   · exact h
   · exfalso
     have htop : Open.fusionZStar K = ⊤ := by
-      rw [Sol78.fusionZStar_eq_comap, h, comap_top]
+      rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, h, comap_top]
     obtain ⟨S⟩ : Nonempty (Sylow 2 (K ⧸ Open.fusionZStar K)) := inferInstance
     obtain ⟨m, -, ⟨eS⟩⟩ := hdih S
     have h1 : Nat.card (S : Subgroup (K ⧸ Open.fusionZStar K)) ≤ (Open.fusionZStar K).index :=

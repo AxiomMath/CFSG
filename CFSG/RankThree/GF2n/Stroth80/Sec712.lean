@@ -104,8 +104,8 @@ theorem sec712_DR (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
   have hNnorm : ∀ g ∈ R, ∀ y ∈ N, g * y * g⁻¹ ∈ N := by
     intro g hg y hy
     refine mem_CN_conj_of_normalizes hc (hRM hg) ?_ ?_ hy
-    · exact conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
-    · exact conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
   let D : Subgroup G :=
     { carrier := {y | y ∈ M ∧ ∀ c ∈ N, ⁅y, c⁆ ∈ Q}
       mul_mem' := by
@@ -213,10 +213,10 @@ theorem stroth712_holds (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   have hQR : Q ≤ R := hQN.trans hNR
   have hXR : ∀ g ∈ X, ∀ y ∈ R, g * y * g⁻¹ ∈ R := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp
-      (conjSubgroup_eq_self_iff.mp (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hg).1) y).mp hy
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hg).1) y).mp hy
   have hXN : ∀ g ∈ X, ∀ y ∈ N, g * y * g⁻¹ ∈ N := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp
-      (conjSubgroup_eq_self_iff.mp (sec7_conj_CN_eq hZt hZcard hc hs hZ0 hg)) y).mp hy
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (sec7_conj_CN_eq hZt hZcard hc hs hZ0 hg)) y).mp hy
   have hRn : ((bar M Q R).subgroupOf (bar M Q X)).Normal := sec712_bar_normal hXR
   have hNn : ((bar M Q N).subgroupOf (bar M Q X)).Normal := sec712_bar_normal hXN
   have hN2 : IsPGroup 2 ↥((bar M Q N).subgroupOf (bar M Q X)) :=

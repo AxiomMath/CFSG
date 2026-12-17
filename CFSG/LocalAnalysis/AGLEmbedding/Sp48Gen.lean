@@ -11,18 +11,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 
 section Generic
 
-theorem card_sup_of_commute {Y : Type*} [Group Y] [Finite Y] {A B : Subgroup Y}
-    (hAB : A ≤ Subgroup.centralizer (B : Set Y)) (hdisj : A ⊓ B = ⊥) :
-    Nat.card (A ⊔ B : Subgroup Y) = Nat.card A * Nat.card B := by
-  have comm : ∀ (a : A) (b : B), Commute (A.subtype a) (B.subtype b) := fun a b =>
-    (Subgroup.mem_centralizer_iff.mp (hAB a.2) b b.2).symm
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype comm) :=
-    (MonoidHom.noncommCoprod_injective _ _ comm).mpr ⟨A.subtype_injective, B.subtype_injective,
-      by rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]; exact hdisj⟩
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype comm).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
-
 theorem eq_bot_of_le_layer_of_centralizes {Y : Type*} [Group Y] [Finite Y]
     (hO : CFSG.pCore 3 Y = ⊥) {B : Subgroup Y} (hB3 : IsPGroup 3 B)
     (hBL : B ≤ CFSG.ComponentClassification.Layer.subgroup Y)

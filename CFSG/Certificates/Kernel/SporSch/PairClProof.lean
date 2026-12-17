@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.SporSch.PairClDefs
 public import CFSG.Certificates.Kernel.SporSch.ConjClosReplay
 public import CFSG.Certificates.Kernel.Spor.RawSiftK
 public import CFSG.Certificates.Kernel.Spor.RawSound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -17,7 +18,7 @@ theorem keyL_eq (n : Nat) (f : Nat → Nat) : ∀ bs : List Nat, keyL n f bs = i
   | [] => rfl
   | b :: bs => by
     change strictN (keyL n f bs) (fun r => Nat.add (f b) (Nat.mul n r)) = _
-    rw [strictN_eq, keyL_eq n f bs]
+    rw [QMdlK.strictN_q, keyL_eq n f bs]
     rfl
 
 theorem range_of_canonL {n w : Nat} : ∀ {Ws : List Nat}, canonL n w Ws = true →
@@ -40,9 +41,9 @@ theorem evRK_eq {n w : Nat} : ∀ {Ws : List Nat}, (∀ W ∈ Ws, ∀ q < n, pg 
     have ih := evRK_eq (Ws := Ws) (fun V hV => hW V (List.mem_cons_of_mem _ hV)) _ h1
     change strictN (pg w (mask w) W p) (evRK w Ws) = _ ∧
       strictN (pg w (mask w) W p) (evRK w Ws) < n
-    rw [strictN_eq]
+    rw [QMdlK.strictN_q]
     refine ⟨?_, ih.2⟩
-    rw [ih.1, List.map_cons, evR_cons, unpack_get hp]
+    rw [ih.1, List.map_cons, evR_cons, unpack_getT hp]
 
 @[expose] noncomputable def nfArr (nb NF : Nat) : Array Nat :=
   Array.ofFn (n := nb) fun t => Nat.land (Nat.shiftRight NF (Nat.mul (nat_lit 16) t.val))
@@ -60,7 +61,7 @@ theorem fld_nfX {nb x t : Nat} (ht : t < nb) :
   have e16 : (nat_lit 65535) = mask 16 := rfl
   unfold nfX
   have shr : ∀ a b : Nat, Nat.shiftRight a b = a / 2 ^ b := fun a b => Nat.shiftRight_eq_div_pow a b
-  rw [e16, land_mask, land_mask, land_mask, shr, shr]
+  rw [e16, PK.land_mask, PK.land_mask, PK.land_mask, shr, shr]
   have hp : 2 ^ (Nat.mul 16 nb) = 2 ^ (Nat.mul 16 t) * 2 ^ (16 * (nb - t)) := by
     rw [← Nat.pow_add]
     congr 1
@@ -74,7 +75,7 @@ theorem nfPt_succ (n w : Nat) (LR TR : Nat → Nat) (j NF x : Nat) :
     nfPt n w LR TR (j + 1) NF x = nfPt n w LR TR j NF (pg w (mask w)
       (trK n (Nat.mul n w) LR TR j (Nat.land (Nat.shiftRight NF (Nat.mul (nat_lit 16) j))
         (nat_lit 65535))) x) :=
-  strictN_eq _ _
+  QMdlK.strictN_q _ _
 
 section Levels
 
@@ -163,10 +164,10 @@ theorem conjKey_eq {NF G GI : Nat} {g gi : Array Nat}
   refine List.map_congr_left fun b hm => ?_
   have hbn := base_mem_lt hb hl hm
   have hy : gi[b]! < n := by rw [hgi]; exact R2.lt hbn
-  have hy' : gi[b]! = pg w (mask w) GI b := by rw [hgi, unpack_get hbn]
+  have hy' : gi[b]! = pg w (mask w) GI b := by rw [hgi, unpack_getT hbn]
   have hz := evR_hw_lt hL hnf nb (by rw [nfArr_size]) _ hy
   rw [nfWord_eq_hw, nfArr_size, ← hy', nfPt_eq hb hp hl hv nb (Nat.le_refl nb) _ hy, hg,
-    unpack_get hz]
+    unpack_getT hz]
 
 end Levels
 
@@ -184,12 +185,6 @@ theorem wordKey_eq {n w : Nat} {bs RP : List Nat} (hRP : canonL n w RP = true)
 theorem posW_eq (W : Nat → Nat) (h l : Nat) :
     Nat.land (Nat.shiftRight (W h) (Nat.mul (nat_lit 20) l)) (nat_lit 1048575) = posW W h l := rfl
 
-theorem brec_ite (b : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t b = if b = true then t else e := by
-  cases b <;> rfl
-
-theorem failC_eq : failC = 1099511627776 := rfl
-
 section Step
 
 variable {n w : Nat} {LR TR TRI : Nat → Nat} {nb : Nat} {bs : List Nat} {G GI X W : Nat → Nat}
@@ -205,7 +200,7 @@ theorem stepNF_spec (hne : stepNF n w LR TR TRI nb bs G GI X W c h l cur ≠ fai
         stepNF n w LR TR TRI nb bs G GI X W c h l cur = cur + 1) ∨
       (cur ≤ h ∧ cur = c ∧ stepNF n w LR TR TRI nb bs G GI X W c h l cur = cur) := by
   unfold stepNF at hne ⊢
-  simp only [strictN_eq, bAnd_eq, posW_eq, brec_ite, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq,
+  simp only [QMdlK.strictN_q, bAnd_eq, posW_eq, KC.SlpM.chk_nIf, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq,
     Nat.succ_eq_add_one] at hne ⊢
   split_ifs at hne ⊢ with h1 h2 h3 h4
   all_goals first
@@ -217,7 +212,7 @@ theorem stepNF_spec (hne : stepNF n w LR TR TRI nb bs G GI X W c h l cur ≠ fai
 theorem stepNF_fail : stepNF n w LR TR TRI nb bs G GI X W c h l failC = failC := by
   have hj : posW W h l ≤ 1048575 := Nat.and_le_right
   unfold stepNF
-  simp only [strictN_eq, bAnd_eq, posW_eq, brec_ite, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq,
+  simp only [QMdlK.strictN_q, bAnd_eq, posW_eq, KC.SlpM.chk_nIf, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq,
     Nat.succ_eq_add_one]
   generalize posW W h l = j at hj ⊢
   have hf := failC_eq
@@ -263,7 +258,7 @@ theorem closNF_proved {n w kS nb BP kg c cap nS R H nB B : Nat}
     intro i hi t ht
     have h1 := all_of_blocks hcB hnf i hi
     unfold nfOKAt at h1
-    rw [blt_true hi] at h1
+    rw [blt_t hi] at h1
     have h2 : strictB (X i) (fun x => allN nb (fun t =>
         Nat.blt (Nat.land (Nat.shiftRight x (Nat.mul (nat_lit 16) t)) (nat_lit 65535))
           (rcnt (LR t)))) = true := h1

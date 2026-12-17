@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.T73.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.T73.Inf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +24,7 @@ theorem theorem_7_3
   have ha1 : a ≠ 1 := fun h1 => haE (h1 ▸ one_mem E)
   have hF := h.zpowers_mem_E1 ha ha1
   have hFE : Subgroup.zpowers a ≠ E := fun heq => haE (heq ▸ Subgroup.mem_zpowers a)
-  rw [← centralizer_zpowers_eq_singleton a]
+  rw [← centralizer_zpowers_om a]
   refine le_antisymm ?_ ?_
   · refine (zOf_le_sup h hr hS hB hF hFE).trans (sup_le le_rfl (le_inf ?_ ?_))
     · exact (le_inf (zOf_inf_centralizer_le h hr hS hB hF hFE) inf_le_left).trans

@@ -116,7 +116,7 @@ theorem fix_cases (hA21 : AsA21SQTKSection) {B : Subgroup G} (hB : QCrit (fsuV1 
     intro k hk
     have he := hv k hk
     rw [map_mul] at he
-    exact Split.eq_of_mul_eq S.inf (S.inv _ (hmemK k) j hj) hj (S.inv' _ (hmemK k) j' hj') hj' he
+    exact InternalSec.eq_of_mul_eq_mul S.inf (S.inv _ (hmemK k) j hj) hj (S.inv' _ (hmemK k) j' hj') hj' he
   have hcard := S.card_eq
   rcases S.types hπs hkerK hA21 hB hD with ⟨h16, hJ⟩ | ⟨h64, hJ⟩ <;>
     rcases S.symm.types hπs hkerK hA21 hB hD with ⟨h16', hJ'⟩ | ⟨h64', hJ'⟩

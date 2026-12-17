@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreEscapingBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedCore
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,25 +14,6 @@ open scoped commutatorElement
 section Abstract
 
 variable {H : Type*} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem commutator_eq_self_of_isSimpleGroup {S : Subgroup H} [IsSimpleGroup S]
-    (hS : ¬ IsMulCommutative S) : ⁅S, S⁆ = S := by
-  have hc : (commutator S).Normal := inferInstance
-  rcases hc.eq_bot_or_eq_top with hb | ht
-  · exfalso
-    apply hS
-    refine ⟨⟨fun a b => ?_⟩⟩
-    have hmem : ⁅a, b⁆ ∈ commutator S := by
-      rw [_root_.commutator_def]
-      exact Subgroup.commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [hb, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hmem
-  · have h1 : (commutator S).map S.subtype = S := by
-      rw [ht, ← MonoidHom.range_eq_map, range_subtype]
-    rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-      range_subtype] at h1
-    exact h1
 
 omit [Finite H] in
 theorem commutator_biSup_eq {ι : Type*} {p : ι → Prop} (S : ι → Subgroup H)
@@ -63,7 +45,7 @@ theorem perfectResidual_minimal_structure {T X : Subgroup H}
     rw [hKeq]
     refine commutator_biSup_eq _ fun t ht => ?_
     obtain ⟨hs, hna⟩ := hconjs t ht
-    exact commutator_eq_self_of_isSimpleGroup hna
+    exact AGLEmbeddingD2.Tits.S3AmalgamBound.commutator_eq_self_of_simple hna
   have hpg : IsPGroup 2 (H ⧸ oddResidualPreimage H) := by
     intro g
     obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective g

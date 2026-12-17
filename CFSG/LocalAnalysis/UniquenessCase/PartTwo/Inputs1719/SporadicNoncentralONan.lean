@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CentralThreeL
 public import CFSG.Sporadic.ONOddCore.OuterQuot
 public import CFSG.RankThree.PartTwo.Sec13.Item134ONProof
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.ON
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -31,20 +34,10 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo
     Subgroup Pv :=
   ((sncon_Pb.comap piR).map onM.subtype).subgroupOf Pv
 
-private theorem sncon_T_le_M :
-    onT ≤ onM := by
-  rw [onM_eq_centralizer_z]
-  intro t ht
-  refine ⟨onT_le ht, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  have hz : onz ∈ CFSG.centerIn onT := by
-    rw [onT_centerIn]
-    exact Subgroup.mem_zpowers _
-  exact (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hz).2 t ht)
-
 private theorem sncon_card_Tb :
     128 ≤ Nat.card sncon_Tb ∧ IsPGroup 2 sncon_Tb := by
   have hT : Nat.card (onT.subgroupOf onM) = 512 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe sncon_T_le_M).toEquiv, card_onT]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe ONPar.onT_le_M).toEquiv, card_onT]
   have hp : IsPGroup 2 (onT.subgroupOf onM) := IsPGroup.of_card (n := 9) (by rw [hT]; norm_num)
   refine ⟨?_, hp.map piR⟩
   have hr : (piR.comp (onT.subgroupOf onM).subtype).range = sncon_Tb := by
@@ -58,7 +51,7 @@ private theorem sncon_card_Tb :
     have h := Subgroup.card_le_of_le hle
     rwa [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), ker_piR,
       card_onQ_subgroupOf_M] at h
-  have h := card_range_mul_ker (piR.comp (onT.subgroupOf onM).subtype)
+  have h := card_eq_range_mul_ker (piR.comp (onT.subgroupOf onM).subtype)
   rw [hT, hr] at h
   have h2 : 512 ≤ Nat.card sncon_Tb * 4 :=
     calc 512 = _ := h
@@ -96,7 +89,7 @@ private theorem sncon_card_Cb :
   rw [hk] at hlow ⊢
   omega
 
-private theorem sncon_Tb_le_Pb :
+public theorem sncon_Tb_le_Pb :
     sncon_Tb ≤ sncon_Pb := by
   intro t ht
   rw [sncon_Pb, Subgroup.mem_normalizer_iff]
@@ -130,7 +123,7 @@ theorem sncon_card_P :
     (Subgroup.map_subtype_le _).trans onM_le
   rw [sncon_P, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
     Subgroup.card_map_of_injective onM.subtype_injective,
-    CFSG.Quasithin.RonanE43.card_comap_of_surjective _ piR_surjective, ker_piR,
+    card_comap_of_surjective _ piR_surjective, ker_piR,
     card_onQ_subgroupOf_M, sncon_card_Pb, card_onT_subgroupOf]
 
 theorem sncon_U_le_P :
@@ -138,8 +131,8 @@ theorem sncon_U_le_P :
   intro x hx
   rw [Subgroup.mem_subgroupOf] at hx
   rw [sncon_P, Subgroup.mem_subgroupOf]
-  refine ⟨⟨x, sncon_T_le_M hx⟩, ?_, rfl⟩
-  exact sncon_Tb_le_Pb ⟨⟨x, sncon_T_le_M hx⟩, Subgroup.mem_subgroupOf.2 hx, rfl⟩
+  refine ⟨⟨x, ONPar.onT_le_M hx⟩, ?_, rfl⟩
+  exact sncon_Tb_le_Pb ⟨⟨x, ONPar.onT_le_M hx⟩, Subgroup.mem_subgroupOf.2 hx, rfl⟩
 
 private theorem sncon_fix_z
     (α : MulAut Pv)

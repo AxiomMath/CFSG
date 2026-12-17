@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.CFSGNative.J3.Basic
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Blueprint.NativeSporadic_3
 
 public section
 
@@ -133,10 +135,6 @@ theorem rowsMatrix_powRows (d : ℕ) (M : Array ℕ) (e : ℕ) :
   | zero => rw [pow_zero]; exact rowsMatrix_idRows d
   | succ e ih => rw [powRows, rowsMatrix_mulRows, ih, pow_succ]
 
-theorem wsChar_eq_asciiWhitespace :
-    Th.Native.wsChar = CFSG.Blueprint.NativeSporadic.asciiWhitespace := by
-  funext c; unfold Th.Native.wsChar; rfl
-
 theorem decode_apply_eq_decodeEntries (d : ℕ) (s : String) (i j : Fin d) :
     CFSG.Blueprint.NativeSporadic.decode 2 d 1 s i j =
       (((Th.Native.decodeEntries s)[i.val * d + j.val]?.getD 0 : ℕ) : ZMod 2) := by
@@ -144,17 +142,12 @@ theorem decode_apply_eq_decodeEntries (d : ℕ) (s : String) (i j : Fin d) :
   rw [wsChar_eq_asciiWhitespace]
   rfl
 
-private theorem natCast_zmod_two (n : ℕ) :
-    (n : ZMod 2) = if (n % 2 == 1) = true then 1 else 0 := by
-  rw [← ZMod.natCast_mod]
-  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
-
 theorem rowsMatrix_rowsOfPayload (d : ℕ) (s : String) :
     rowsMatrix d (rowsOfPayload d s) = CFSG.Blueprint.NativeSporadic.decode 2 d 1 s := by
   ext i j
   rw [decode_apply_eq_decodeEntries, rowsMatrix_apply]
   unfold rowsOfPayload
   simp only [Array.getElem?_ofFn, i.isLt, ↓reduceDIte, Option.getD_some]
-  rw [toVecD_ofBits, List.getElem?_toArray, natCast_zmod_two]
+  rw [toVecD_ofBits, List.getElem?_toArray, natCast_zmod_two']
 
 end CFSG.Sporadic.J3

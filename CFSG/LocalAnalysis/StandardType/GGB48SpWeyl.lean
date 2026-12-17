@@ -5,7 +5,6 @@ public import CFSG.RankThree.PartOne.KFCL.SpPerm
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.WeakCT.StandardPair
-public import CFSG.Foundations
 public import CFSG.LieType.CurtisTits.SpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper

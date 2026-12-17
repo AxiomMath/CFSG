@@ -11,11 +11,6 @@ namespace CFSG.QuasithinUnique.A5
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2A
   CFSG.Sporadic.J4.QT2
 
-theorem commute_of_rows {x y : J} {A B : Array V2} (hx : Mx x = rowsMatrix A)
-    (hy : Mx y = rowsMatrix B) (h : eqRows (mulRows A B) (mulRows B A) = true) : x * y = y * x := by
-  apply Mx_injective
-  rw [map_mul, map_mul, hx, hy, ← rowsMatrix_mulRows, ← rowsMatrix_mulRows, eqRows_iff.1 h]
-
 theorem conj_eq_of_rows {y x z : J} {Y Yi A P : Array V2} (hy : Mx y = rowsMatrix Y)
     (hyi : Mx y⁻¹ = rowsMatrix Yi) (hx : Mx x = rowsMatrix A) (hz : Mx z = rowsMatrix P)
     (h : eqRows (mulRows (mulRows Y A) Yi) P = true) : y * x * y⁻¹ = z := by
@@ -75,10 +70,6 @@ theorem exists_L_of_rows {Cl : List J} {R : List (Array V2)}
   obtain ⟨L, hL, hlen⟩ := key Cl R hR hRwf
   exact ⟨L, hL, hlen ▸ hk⟩
 
-theorem orderOf_conj_eq {Y : Type*} [Group Y] (g x : Y) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have h := (MulAut.conj g).orderOf_eq x
-  rwa [MulAut.conj_apply] at h
-
 theorem classRad_of_gens_fin4 {Y : Type*} [Group Y] {V : Subgroup Y} {c vs : Fin 4 → Y}
     (hV : V = Subgroup.closure (Set.range c)) (g : Y)
     (h1 : ∀ i, vs i ∈ Subgroup.closure (Set.range fun j => g * c j * g⁻¹))
@@ -119,7 +110,7 @@ theorem classRad_of_zData4 (vs : Fin 4 → J) (ms : Fin 4 → Array V2)
     (fun a ha b hb => by
       obtain ⟨i, rfl⟩ := List.mem_ofFn.1 ha
       obtain ⟨j, rfl⟩ := List.mem_ofFn.1 hb
-      exact commute_of_rows (hms i) (hms j) (hcomm i j))
+      exact QT.comm_of_rows (hms i) (hms j) (hcomm i j))
     (fun a ha => by
       obtain ⟨i, rfl⟩ := List.mem_ofFn.1 ha
       have hz : Mx (((S i).map vs).prod) = rowsMatrix (prodRows ((S i).map ms)) :=

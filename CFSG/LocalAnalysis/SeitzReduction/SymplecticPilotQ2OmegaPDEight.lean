@@ -36,7 +36,7 @@ theorem pd_exists_pair_of_mem_image [Finite K] (hQ : ∃ v, Q v ≠ 0) (α : Mul
   refine ⟨g, MulEquiv.ext fun A => ?_⟩
   have h1 : Φ (α A) = Φ (matrixDerivedConjugation Q g A) := by
     have h2 : MulAut.congr Φ α (Φ A) = Φ (α A) :=
-      CFSG.RankThree.PartOne.AUTSL.congr_apply_apply' Φ α A
+      mulAut_congr_apply_apply Φ α A
     rw [← h2, ← hg]
     show matrixProjectiveConjugation _ g (matrixProjectiveProjection _ A) =
       matrixProjectiveProjection _ _
@@ -140,8 +140,8 @@ theorem pd_eq_one_or_eq_kOmegaBetaC_three (hK : Nat.card K = 2)
     convert hmem using 1
     refine MulEquiv.ext fun x => ?_
     obtain ⟨A, rfl⟩ := ω.surjective x
-    rw [CFSG.RankThree.PartOne.AUTSL.congr_apply_apply' ω α A, hΦω,
-      CFSG.RankThree.PartOne.AUTSL.congr_apply_apply', hα'app, ← hΦω]
+    rw [mulAut_congr_apply_apply ω α A, hΦω,
+      mulAut_congr_apply_apply, hα'app, ← hΦω]
   rcases pd_eq_one_or_eq_symmetry_of_fix_mem_image hK hnd (by norm_num) hv' α' hmem' hfix' with
     h1 | h1
   · left

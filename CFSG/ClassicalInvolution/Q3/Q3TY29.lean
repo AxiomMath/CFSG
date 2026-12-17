@@ -50,7 +50,7 @@ theorem bridgeOmega_of_members3
         (minusCoeffs 3 1).2))) (RN₂.map (spinAction (quadMinus 5 (GaloisField 3 1)
         (minusCoeffs 3 1).1 (minusCoeffs 3 1).2))) := by
   classical
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨w₁, hw₁⟩ := c.hΩ.classical N₁ hN₁z.1
   have hcomm : Commute w₁ n₂ := by
     have hconj : IsClassicalMember3 (conjSub n₂ N₁) (n₂ * w₁ * n₂⁻¹) := hw₁.conj n₂
@@ -204,7 +204,7 @@ theorem pattern_td5_3 (c : TCtx3 .POmegaMinus 5 Ω K z) {β : Subgroup G} {t : G
       simp [map_mul, map_inv]
     rw [hu1, ← hαθ, hαs]
   have hn2z : J₁ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hJ₁Ω c.hz.mem (commutes_symm hKJ₁)
+    mem_centralizingMembers_of_commutes hJ₁Ω c.hz.mem (Commutes.symm hKJ₁)
   have hr0 : rankOne (minusDatum 5 hirr).rootGroup (⟨0, by norm_num⟩ : Fin (5 - 1)) =
       rootSL2 (minusFrame 5 (minusCoeffs 3 1).1 (minusCoeffs 3 1).2).toHypFrame 0 1 (by omega)
         (by omega) (by omega) true false :=

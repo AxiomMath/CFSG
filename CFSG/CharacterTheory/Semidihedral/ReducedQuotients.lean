@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.CoreResidual
 public import CFSG.CharacterTheory.Semidihedral.OddCoreQuotient
 public import CFSG.CharacterTheory.Semidihedral.CentralQuotients
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -197,24 +198,6 @@ theorem nativeQuaternion_half_order (q : ℕ) [NeZero q] :
   exact h
 
 omit [Finite H] in
-theorem involution_zpowers_mem_iff (t x : H) (ht : orderOf t = 2) :
-    x ∈ Subgroup.zpowers t ↔ x = 1 ∨ x = t := by
-  classical
-  have hfin : IsOfFinOrder t := orderOf_pos_iff.mp (by omega)
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, ht]
-  simp only [Finset.mem_image, Finset.mem_range]
-  constructor
-  · rintro ⟨i, hi, he⟩
-    have hi' : i = 0 ∨ i = 1 := by omega
-    rcases hi' with rfl | rfl
-    · exact Or.inl (by simpa only [pow_zero] using he.symm)
-    · exact Or.inr (by simpa only [pow_one] using he.symm)
-  · intro hx
-    rcases hx with hx | hx
-    · exact ⟨0, by decide, (pow_zero t).trans hx.symm⟩
-    · exact ⟨1, by decide, (pow_one t).trans hx.symm⟩
-
-omit [Finite H] in
 theorem supplied_quaternion_involution (S : Sylow 2 H)
     (q : ℕ) (hq : 2 ≤ q) (f : QuaternionGroup q ≃* S) (t : H)
     (htc : t ∈ Subgroup.center H) (ht : orderOf t = 2) :
@@ -231,7 +214,7 @@ theorem supplied_quaternion_involution (S : Sylow 2 H)
     exact ⟨tS, CentralQuotients.sylowInvolution_mem_center S t htc ht, rfl⟩
   rw [CentralQuotients.nativeQuaternion_center q hq] at hc
   have ho : orderOf (f.symm tS) = 2 := (equiv_orderOf f.symm tS).trans hoS
-  rcases (involution_zpowers_mem_iff (QuaternionGroup.a (q : ZMod (2 * q)))
+  rcases (mem_zpowers_order_two_iff (QuaternionGroup.a (q : ZMod (2 * q)))
     (f.symm tS) (nativeQuaternion_half_order q)).mp hc with h | h
   · rw [h, orderOf_one] at ho
     omega

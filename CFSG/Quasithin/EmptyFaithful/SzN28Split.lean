@@ -68,7 +68,7 @@ theorem split_of_dual {K : Type*} [Group K] {Vt Vh : Type*} [AddCommGroup Vt] [M
         rw [Submodule.mem_dualAnnihilator]
         intro z' hz'
         rw [LinearMap.mem_ker] at hz'
-        rw [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, hKZ k⁻¹ z' hz',
+        rw [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hKZ k⁻¹ z' hz',
           sub_self]
       rw [← LinearMap.range_dualMap_eq_dualAnnihilator_ker_of_surjective π hπ] at hmem
       obtain ⟨ν, hν⟩ := hmem
@@ -76,14 +76,14 @@ theorem split_of_dual {K : Type*} [Group K] {Vt Vh : Type*} [AddCommGroup Vt] [M
     choose ν hν using hdesc
     have hνapp : ∀ k x, ν k (π x) = l₀ (ρ k⁻¹ x) - l₀ x := fun k x => by
       have := congrArg (fun f : Module.Dual (ZMod 2) Vt => f x) (hν k)
-      simpa only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_coe] using this
+      simpa only [LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap] using this
     have hνcoc : ∀ k l, ν (k * l) =
         ν k + ν l ∘ₗ ((σ k⁻¹ : Vh ≃ₗ[ZMod 2] Vh) : Vh →ₗ[ZMod 2] Vh) := by
       intro k l
       apply LinearMap.ext
       intro v
       obtain ⟨x, rfl⟩ := hπ v
-      rw [LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, ← hπρ, hνapp, hνapp,
+      rw [LinearMap.add_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ← hπρ, hνapp, hνapp,
         hνapp, mul_inv_rev, hρmul]
       abel
     have hνker : ∀ k, σ k = 1 → ν k = 0 := by

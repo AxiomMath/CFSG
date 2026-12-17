@@ -25,6 +25,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeUSetup
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSingleRank
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76LayerFix
 public import CFSG.Open.QuasithinDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -53,7 +56,7 @@ theorem le_coreActionKernel_of_ne {M K K' : Subgroup G} (hKM : K ≤ M) (hK'M : 
   intro k hk
   have hkM := hKM hk
   have hkX : (⟨k, hkM⟩ : ↥M) ∈ K.subgroupOf M := hk
-  refine ⟨mem_normalizer_of_subgroupOf hK'M (hKN hkX), fun j hj => ?_⟩
+  refine ⟨AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hK'M (hKN hkX), fun j hj => ?_⟩
   have hjM := hK'M hj
   have hjX : (⟨j, hjM⟩ : ↥M) ∈ K'.subgroupOf M := hj
   have h1 : ⁅(⟨j, hjM⟩ : ↥M)⁻¹, (⟨k, hkM⟩ : ↥M)⁻¹⁆ ∈ ⁅K.subgroupOf M, K'.subgroupOf M⁆ := by
@@ -80,17 +83,6 @@ theorem le_normalizer_layerIn (C : Subgroup G) :
     · simp only [coe_subtype, coe_mul, coe_inv] at hyx ⊢
       rw [hyx]
       group
-
-omit [Finite G] in
-theorem le_layerIn {C N : Subgroup G} (hNC : N ≤ C) (hN : IsPComponent 2 (N.subgroupOf C)) :
-    N ≤ layerIn C := by
-  intro x hx
-  exact ⟨⟨x, hNC hx⟩, le_sSup (s := {L : Subgroup ↥C | IsPComponent 2 L}) hN hx, rfl⟩
-
-theorem layerIn_le_normalizer {C N : Subgroup G} (hNC : N ≤ C)
-    (hN : IsPComponent 2 (N.subgroupOf C)) : layerIn C ≤ normalizer (N : Set G) := by
-  rintro _ ⟨y, hy, rfl⟩
-  exact mem_normalizer_of_subgroupOf hNC (GrSLit.pLayer_le_normalizer_of_isPComponent hN hy)
 
 end GrS4
 
@@ -119,7 +111,7 @@ theorem l34Lemma43HeldFactorCase_holds
     fun L h1 h2 h3 => hHe ⟨a, L, ha2, h1, h2, h3⟩
   set KX : Subgroup ↥M := conjugate (K.subgroupOf M) ⟨m, hm⟩ with hKX
   have hKXmap : KX.map M.subtype = conjugate K m := by
-    rw [hKX, GrS4.map_conjugate_subtype, GrS4.map_subgroupOf_subtype hKM]
+    rw [hKX, GrS4.map_conjugate_subtype, map_subgroupOf_subtype hKM]
   have hK'M : conjugate K m ≤ M := hKXmap ▸ map_subtype_le KX
   have hK'c : IsPComponent 2 ((conjugate K m).subgroupOf M) := by
     have h1 : (conjugate K m).subgroupOf M = KX := by
@@ -140,7 +132,7 @@ theorem l34Lemma43HeldFactorCase_holds
   have hJperf : ⁅J, J⁆ = J := GrS4.commutator_eq_self_of_gsMaximalSetting hgs
   have hJKle : J ≤ K := by
     have hOK := GrS4.oddIn_le_normalizer_of_isPComponent hKM hKc
-    exact GrS5.le_of_le_sup_of_odd (isPerfect_iff.mpr hJperf) (odd_card_map_pPrimeCore M) hOK
+    exact GrS5.le_of_le_sup_of_odd (isPerfect_iff.mpr hJperf) (UnbalancedGS.odd_card_map_pPrimeCore_two M) hOK
       (hJK.trans (sup_le le_normalizer hOK)) (by rwa [sup_comm])
   have h64J : 64 ∣ Nat.card J := by
     have h1 : 20160 ∣ Nat.card J := by
@@ -152,7 +144,7 @@ theorem l34Lemma43HeldFactorCase_holds
     have hcount := GrS4.card_inf_centralizer_eq haN haa
     rw [h15] at hcount
     have hodd : Odd (Nat.card ↥(oddIn K ⊓ centralizer ({a} : Set G))) :=
-      (odd_card_map_pPrimeCore K).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
+      (UnbalancedGS.odd_card_map_pPrimeCore_two K).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
     have h64 : 64 ∣ Nat.card ↥(K ⊓ centralizer ({a} : Set G)) :=
       h64J.trans (Subgroup.card_dvd_of_le (le_inf hJKle hJa))
     rw [hcount] at h64
@@ -189,12 +181,12 @@ theorem l34Lemma43HeldFactorCase_holds
       rw [mem_subgroupOf] at hz ⊢
       obtain ⟨hzJ, hzO⟩ := mem_inf.mp hz
       refine mem_inf.mpr ⟨mul_mem (mul_mem g.2 hzJ) (inv_mem g.2), ?_⟩
-      exact (mem_normalizer_iff.mp (normalizer_le_normalizer_map_of_characteristic K
+      exact (mem_normalizer_iff.mp (normalizer_le_normalizer_map_characteristic K
         (pPrimeCore 2 ↥K) (le_normalizer (hJKle g.2))) _).mp hzO
     have hodd : Odd (Nat.card ↥((J ⊓ oddIn K).subgroupOf J)) := by
       rw [Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv]
-      exact (odd_card_map_pPrimeCore K).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
-    exact ⟨⟨y, hyJ⟩, le_pPrimeCore_of_normal_of_odd hn hodd (mem_inf.mpr ⟨hyJ, hyO⟩), rfl⟩
+      exact (UnbalancedGS.odd_card_map_pPrimeCore_two K).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
+    exact ⟨⟨y, hyJ⟩, UnbalancedGS.le_pPrimeCore_two_of_normal_odd hn hodd (mem_inf.mpr ⟨hyJ, hyO⟩), rfl⟩
   have hJt : ∀ j ∈ J, j⁻¹ * t⁻¹ * j * t ∈ (pPrimeCore 2 ↥J).map J.subtype := by
     intro j hj
     have hja : j * a = a * j := mem_centralizer_singleton_iff.mp (hJa hj)
@@ -229,7 +221,7 @@ theorem l34Lemma43HeldFactorCase_holds
     refine ⟨ha2, ht2, hat, hJa, hJc, hNat, hNap, htJ, hJt, ?_⟩
     have hNaa : conjugate (conjugate N a) a = N := by
       ext y
-      rw [GrS4.mem_conjugate_iff_held, GrS4.mem_conjugate_iff_held, hai]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hai]
       have e1 : a * (a * y * a) * a = y := by
         calc a * (a * y * a) * a = (a * a) * y * (a * a) := by group
           _ = y := by rw [haa, one_mul, mul_one]
@@ -239,7 +231,7 @@ theorem l34Lemma43HeldFactorCase_holds
   have htype : ∀ {N' : Subgroup G}, GSWeakCorr a J t N' →
       IsL34Type (↥N' ⧸ Open.fusionZStar ↥N') := fun {N'} h => by
     obtain ⟨eN⟩ := hmax.2 N' (GSWeakReach.single h)
-    exact LieType.CurtisTits.lieModel_of_mulEquiv eN hL34
+    exact Blueprint.LieModel.of_mulEquiv eN hL34
   have hJtperf : ⁅Jt, Jt⁆ = Jt := by
     rw [hJtdef, gsFixedLayer, ← map_commutator, UnbalancedCorr.pLayer_two_isPerfect]
   obtain ⟨-, -, ⟨eJt⟩⟩ := gsFixedLayer_isPComponent_of_gsWeakCorr hS hK hcorr htZ
@@ -252,19 +244,19 @@ theorem l34Lemma43HeldFactorCase_holds
       exact hO.dvd_of_dvd_mul_right h2
     rw [← Nat.card_congr eJt.toEquiv] at h2J
     exact even_iff_two_dvd.mpr (h2J.trans (Subgroup.card_quotient_dvd_card _))
-  have hNΛ : N ≤ layerIn (centralizer ({t} : Set G)) := GrS4.le_layerIn hNt hNp
-  have hNaΛ : conjugate N a ≤ layerIn (centralizer ({t} : Set G)) := GrS4.le_layerIn hNat hNap
+  have hNΛ : N ≤ layerIn (centralizer ({t} : Set G)) := GrS5.le_layerIn hNt hNp
+  have hNaΛ : conjugate N a ≤ layerIn (centralizer ({t} : Set G)) := GrS5.le_layerIn hNat hNap
   obtain ⟨P, hJtP, -, hPΛ, -, hsmall⟩ := GrS4.exists_perfect_cover e htt htK
     (GrS4.le_normalizer_layerIn _) ((gsFixedLayer_le_inf J t).trans (inf_le_left.trans hJKle))
     ((gsFixedLayer_le_inf J t).trans inf_le_right) (hJtNN.trans (sup_le hNΛ hNaΛ)) hJtperf hJt2
-  have hPN := hPΛ.trans (GrS4.layerIn_le_normalizer hNt hNp)
-  have hPNa := hPΛ.trans (GrS4.layerIn_le_normalizer hNat hNap)
+  have hPN := hPΛ.trans (GrS5.layerIn_le_normalizer hNt hNp)
+  have hPNa := hPΛ.trans (GrS5.layerIn_le_normalizer hNat hNap)
   have hPk := GrS4.le_coreActionKernel_of_small
     (GSThmB.commutator_eq_self_of_isPComponent hNt hNp) (htype hcorr) hPN hsmall
   have hPk' := GrS4.le_coreActionKernel_of_small
     (GSThmB.commutator_eq_self_of_isPComponent hNat hNap) (htype hcorr') hPNa hsmall
-  exact GrS4.false_of_le_coreActionKernel (hNaΛ.trans (GrS4.layerIn_le_normalizer hNt hNp))
-    (hNΛ.trans (GrS4.layerIn_le_normalizer hNat hNap)) hJtperf hJt2 hJtNN (hJtP.trans hPk)
+  exact GrS4.false_of_le_coreActionKernel (hNaΛ.trans (GrS5.layerIn_le_normalizer hNt hNp))
+    (hNΛ.trans (GrS5.layerIn_le_normalizer hNat hNap)) hJtperf hJt2 hJtNN (hJtP.trans hPk)
     (hJtP.trans hPk')
 
 theorem l34Lemma43HeldFactor2AStep_holds

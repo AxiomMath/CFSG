@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Representations.NonprincipalInducedOrthPrincipalInduced
 import CFSG.FeitThompson.Representations.CommonClassLinearCharacterCongruence
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 import CFSG.FeitThompson.Foundations.OrbitStabilizerIndex
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -19,20 +20,6 @@ namespace NormalInducedFamily
 open NormalInduction (conjClassFun conjClassFun_apply coe_conjNormal_inv)
 
 variable {L : Type*} [Group L] {A K : Subgroup L}
-
-theorem eq_one_of_mem_Irr_of_forall_apply_eq {G : Type*} [Group G] [Finite G] {χ : G → ℂ}
-    (hχ : χ ∈ Irr G) (h : ∀ g : G, χ g = χ 1) : χ = 1 := by
-  have : Fintype G := Fintype.ofFinite G
-  obtain ⟨d, -, hχ1⟩ := exists_apply_one_eq_of_mem_Irr hχ
-  have hone : cfInner χ χ = 1 := cfInner_self_of_mem_Irr hχ
-  rw [cfInner_def] at hone
-  simp only [h, hχ1, Complex.conj_natCast, Finset.sum_const, Finset.card_univ,
-    ← Nat.card_eq_fintype_card, nsmul_eq_mul] at hone
-  rw [inv_mul_cancel_left₀ (Nat.cast_ne_zero.2 Nat.card_pos.ne' : (Nat.card G : ℂ) ≠ 0)] at hone
-  have hd1 : d = 1 := Nat.eq_one_of_mul_eq_one_right (by exact_mod_cast hone)
-  funext g
-  rw [h g, hχ1, hd1]
-  simp
 
 @[simp] theorem conjClassFun_apply_one [K.Normal] (t : L) (θ : ↥K → ℂ) :
     conjClassFun K t θ 1 = θ 1 := by
@@ -127,7 +114,7 @@ theorem sq_degree_div_norm_indClassFun [Fintype L] [K.Normal] {θ : ↥K → ℂ
     Subgroup.relIndex_mul_index hKI
   have hr : (K.relIndex (inertiaGroup K θ) : ℂ) ≠ 0 :=
     Nat.cast_ne_zero.2 (relIndex_inertiaGroup_ne_zero K θ)
-  rw [cfInner_self_indClassFun K hθ, indClassFun_one_eq_index_mul, div_eq_iff hr]
+  rw [cfInner_self_indClassFun K hθ, indClassFun_apply_one, div_eq_iff hr]
   have h : ((K.relIndex (inertiaGroup K θ) : ℂ)) * ((inertiaGroup K θ).index : ℂ)
       = (K.index : ℂ) := by exact_mod_cast congrArg (Nat.cast : ℕ → ℂ) hmul
   calc ((K.index : ℂ) * θ 1) ^ 2 = (K.index : ℂ) * ((K.index : ℂ)) * θ 1 ^ 2 := by ring

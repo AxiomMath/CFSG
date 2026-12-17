@@ -4,6 +4,8 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.LinearCombination
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -12,10 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec4
 open Matrix
 
 variable {K : Type} [Field K]
-
-theorem one_add_tau_add_sq {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) : 1 + τ + τ ^ 2 = 0 := by
-  have h : (τ - 1) * (1 + τ + τ ^ 2) = 0 := by linear_combination hτ
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hτ1)
 
 theorem tau_pow_fin_add {τ : K} (hτ : τ ^ 3 = 1) (a b : Fin 3) :
     τ ^ ((a + b : Fin 3) : ℕ) = τ ^ (a : ℕ) * τ ^ (b : ℕ) := by
@@ -181,3 +179,38 @@ theorem exists_normal_form {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (h3 : (
     fin_cases i <;> simp
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo
+open Matrix
+variable {L : Type} [Field L] [CharP L 2]
+
+omit [CharP L 2] in
+public theorem entry_eq_zero_of_commute_diag {d : Fin 3 → L}
+    {M : Matrix (Fin 3) (Fin 3) L} (h : M * diagonal d = diagonal d * M) {i j : Fin 3}
+    (hij : d i ≠ d j) : M i j = 0 := by
+  have e := congrFun (congrFun h i) j
+  rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at e
+  have h0 : M i j * (d j - d i) = 0 := by rw [mul_sub, e, mul_comm, sub_self]
+  exact (mul_eq_zero.mp h0).resolve_right (sub_ne_zero.mpr (Ne.symm hij))
+
+end CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo
+
+namespace CFSG
+variable {E : Type} [Field E]
+
+public theorem eq_diagonal_of_commute_diagonal {d : Fin 3 → E} (hd : Function.Injective d)
+    {M : Matrix (Fin 3) (Fin 3) E} (h : M * Matrix.diagonal d = Matrix.diagonal d * M) :
+    M = Matrix.diagonal fun i => M i i := by
+  ext i j
+  by_cases hij : i = j
+  · subst hij
+    rw [Matrix.diagonal_apply_eq]
+  · rw [Matrix.diagonal_apply_ne _ hij]
+    have h1 := congrFun (congrFun h i) j
+    rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at h1
+    have h2 : M i j * (d j - d i) = 0 := by linear_combination h1
+    exact (mul_eq_zero.mp h2).resolve_right (sub_ne_zero.mpr (hd.ne (Ne.symm hij)))
+
+end CFSG

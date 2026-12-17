@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonInputs
 public import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonAut
 import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonHooksEng
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -93,12 +94,6 @@ section Fixed
 
 variable [Finite G] {p f : ℕ} [Fact p.Prime]
 
-omit [Finite G] in
-theorem normalizer_inf_normalizer_conj {K : Subgroup G} {a : G} (haK : conjSub a K = K)
-    (haN : a ∈ Subgroup.normalizer (W : Set G)) :
-    a ∈ Subgroup.normalizer ((K ⊓ Subgroup.normalizer (W : Set G) : Subgroup G) : Set G) := by
-  exact normalizer_inf_normalizer_conjE haK haN
-
 theorem exists_fixed_member (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {R₀ : Subgroup G}
     (hR₀ : R₀ ∈ DSet Ω W) {a : G} (haN : a ∈ Subgroup.normalizer (W : Set G)) (ha2 : a * a = 1)
     {K : Subgroup G} (hK : K ∈ Ω) (hR₀K : R₀ ≤ K) (hR₁K : conjSub a R₀ ≤ K) :
@@ -170,7 +165,7 @@ theorem exists_orderOf_four (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod
   have hinfo := inf_W_of_mem_D hp hq hΩ hW hR hK hRK
   obtain ⟨g, hg⟩ := exists_zpowers_eq_inf_W hp hq hΩ hW hR
   have hgm : g ∈ R ⊓ W := hg ▸ Subgroup.mem_zpowers g
-  obtain ⟨j, hj⟩ := AscL62.orderOf_eq_two_pow_of_isPGroup hRK.2.1 hgm.1
+  obtain ⟨j, hj⟩ := orderOf_eq_two_pow_of_isPGroup hRK.2.1 hgm.1
   have hcard : orderOf g = Nat.card ↥(R ⊓ W) := by rw [← hg, Nat.card_zpowers]
   have h4 : 4 ≤ orderOf g := by rw [hcard]; exact hinfo.2.2.2.1
   have hj2 : 2 ≤ j := by

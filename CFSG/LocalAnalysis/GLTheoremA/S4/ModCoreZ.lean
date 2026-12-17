@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma48
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma45
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -52,7 +56,7 @@ theorem le_glaPPrimeCoreOf_of_commutator_le {p : ℕ} (hp : p.Prime) {C N : Subg
         · have hko : k * o * k⁻¹ ∈ GLAPPrimeCoreOf p C :=
             (Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf p C (hKC hk)) o).1 ho
           exact hOsup hko
-      exact CFSG.LocalAnalysis.GLTheoremA.mem_normalizer_of_conj_mem
+      exact mem_normalizer_of_forall_conj_mem
         (fun y hy => mem_gLBConj.1 (key hy))
     · exact hOsup.trans Subgroup.le_normalizer
   have hE : ∀ L ∈ 𝓛, GLAPLayer p C ≤ Subgroup.normalizer (L : Set G) := by
@@ -65,18 +69,18 @@ theorem le_glaPPrimeCoreOf_of_commutator_le {p : ℕ} (hp : p.Prime) {C N : Subg
       exact CFSG.HardMathSupport.Solomon.LocalBalance.mem_normalizer_of_ne hp (h𝓛 L hL)
         (hL' : GLAPComponent p C L') (fun h => hLL h.symm) hg
   have hEK : GLAPLayer p C ≤ Subgroup.normalizer ((sSup 𝓛 : Subgroup G) : Set G) :=
-    fun e he => CFSG.LocalAnalysis.GLTheoremA.mem_normalizer_sSup (fun L hL => hE L hL he)
+    fun e he => sk_mem_normalizer_sSup (fun L hL => hE L hL he)
   have hEO : GLAPLayer p C ≤ Subgroup.normalizer (GLAPPrimeCoreOf p C : Set G) := hEC.trans hCN
   have hEKO : GLAPLayer p C ⊔ GLAPPrimeCoreOf p C ≤
       Subgroup.normalizer ((sSup 𝓛 ⊔ GLAPPrimeCoreOf p C : Subgroup G) : Set G) := by
     refine sup_le (fun e he => ?_) ?_
-    · exact CFSG.LocalAnalysis.GLTheoremA.mem_normalizer_sup (hEK he) (hEO he)
+    · exact mem_normalizer_sup_of_mem (hEK he) (hEO he)
     · exact (le_sup_right : GLAPPrimeCoreOf p C ≤ sSup 𝓛 ⊔ GLAPPrimeCoreOf p C).trans
         Subgroup.le_normalizer
   have hCEO : C ≤
       Subgroup.normalizer ((GLAPLayer p C ⊔ GLAPPrimeCoreOf p C : Subgroup G) : Set G) :=
-    fun g hg => CFSG.LocalAnalysis.GLTheoremA.mem_normalizer_sup
-      (CFSG.LocalAnalysis.GLTheoremA.mem_normalizer_glaPLayer (p := p) (Subgroup.le_normalizer hg))
+    fun g hg => mem_normalizer_sup_of_mem
+      (HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (p := p) (Subgroup.le_normalizer hg))
       (hCN hg)
   have hle1 : N ⊔ GLAPPrimeCoreOf p C ≤ sSup 𝓛 ⊔ GLAPPrimeCoreOf p C :=
     sup_le hNK le_sup_right

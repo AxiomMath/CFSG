@@ -6,6 +6,7 @@ public import CFSG.Adapters.WholeGroupLayer
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,27 +19,6 @@ open CFSG CFSG.RankThree.GF2n.Smith81.OrthTN CFSG.LocalCores
 section ThreeFactorLemmas
 
 variable {H : Type*} [Group H]
-
-theorem sup_eq_mul_of_comm {A B : Subgroup H} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup H :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← hc a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h1 : a * b = b * a := hc a ha b hb
-        calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [h1]
-          _ = a⁻¹ * b⁻¹ := by group }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)
-  exact fun x hx => hle hx
 
 theorem threeFactors_sup (F : Fin 3 → Subgroup H) (hs : ∀ i, IsSimpleGroup ↥(F i))
     (hn : ∀ i, ∃ x ∈ F i, ∃ y ∈ F i, x * y ≠ y * x)
@@ -73,7 +53,7 @@ theorem threeFactors_inf_eq_bot (h : ThreeFactors A E) {i j : Fin 3} (hij : i �
   rw [eq_bot_iff]
   intro x hx
   rw [Subgroup.mem_bot]
-  exact eq_one_of_mem_of_commute_of_isSimpleGroup (h.simple i) (h.nonab i) hx.1
+  exact eq_one_of_commute_of_simple (h.simple i) (h.nonab i) hx.1
     (fun y hy => h.comm i j hij y hy x hx.2)
 
 theorem threeFactors_exists_le (h : ThreeFactors A E) {S : Subgroup H}
@@ -91,7 +71,7 @@ theorem threeFactors_exists_le (h : ThreeFactors A E) {S : Subgroup H}
       exact S.mul_mem hsS h1
     · exact mul_mem (h.conj_mem i hsE hx) (inv_mem hx)
   have hbot : S ⊓ A i = ⊥ := by
-    rcases eq_bot_or_eq_of_isSimpleGroup_of_normalized (inf_le_right : S ⊓ A i ≤ A i)
+    rcases eq_bot_or_eq_of_isSimpleGroup (inf_le_right : S ⊓ A i ≤ A i)
         (h.simple i) (fun b hb a ha => Subgroup.mem_inf.mpr
           ⟨hS i b hb a (Subgroup.mem_inf.mp ha).1,
             mul_mem (mul_mem hb (Subgroup.mem_inf.mp ha).2) (inv_mem hb)⟩) with h1 | h1
@@ -115,7 +95,7 @@ theorem centralizer_layer_eq_bot
     (hF : ∀ A : Subgroup H, A.Normal → Group.IsNilpotent A → A = ⊥) :
     Subgroup.centralizer (layer H : Set H) = ⊥ := by
   have hFit := fitting_eq_bot hF
-  have h1 := CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup H
+  have h1 := Quasithin.G8.centralizer_generalizedFitting_le_fitting H
   rw [generalizedFitting.eq_sup, hFit, bot_sup_eq] at h1
   exact le_bot_iff.mp h1
 

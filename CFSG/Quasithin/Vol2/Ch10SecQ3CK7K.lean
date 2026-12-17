@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CK7I
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CK7J
 public import CFSG.Quasithin.Background.G64ProofBasic
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -38,7 +40,7 @@ theorem false_of_even
   have hJn : (J.subgroupOf M₁).Normal := normal_subgroupOf h38' hSQ cfg.hJ hY
   have hJN : M₁ ≤ Subgroup.normalizer (J : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hJM).mp hJn
-  have hTM₁ : T ≤ M₁ := (SecE.le_normalizer_baum T).trans (le_sup_left.trans cfg.hM₁.2)
+  have hTM₁ : T ≤ M₁ := (CGT.PushingUpLit.BHS7.le_normalizer_baum T).trans (le_sup_left.trans cfg.hM₁.2)
   have hTS : IsSylowTwoOf T M₁ :=
     ⟨hTM₁, cfg.hyp.fsu.sylow.1, SecA.not_two_dvd_index_of_le cfg.hyp.fsu.sylow hTM₁⟩
   have hch : CharTwo M₁ := by
@@ -66,13 +68,13 @@ theorem false_of_even
       ((⁅Z, J⁆ ⊓ Subgroup.centralizer (baum T : Set G) : Subgroup G) : Set G) := fun y hy =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.normalizer_commutator_ge_right Z J (hEJ hy),
-        mem_normalizer_centralizer (hB0S (hEB hy))⟩
+        mem_normalizer_centralizer_of_mem_normalizer (hB0S (hEB hy))⟩
   obtain ⟨y, hyE, hy1, hyc⟩ := exists_ne_one_centralizes hE9 hE3 hEY h8
   have hZT : ∀ z ∈ Z, ∀ s ∈ T, s * z = z * s := fun z hz s hs =>
-    Subgroup.mem_centralizer_iff.mp (E3.omegaOneCenter_le_inf_centralizer T hz).2 s hs
-  have hZO : Z ≤ pCoreOf 2 M₁ := fun z hz => hch ⟨hTM₁ (E3.omegaOneCenter_le_inf_centralizer T
+    Subgroup.mem_centralizer_iff.mp (B2F.omegaOneCenter_le_inf_centralizer T hz).2 s hs
+  have hZO : Z ≤ pCoreOf 2 M₁ := fun z hz => hch ⟨hTM₁ (B2F.omegaOneCenter_le_inf_centralizer T
     hz).1, Subgroup.mem_centralizer_iff.mpr fun x hx =>
-      hZT z hz x (B6.pCoreOf_two_le_of_isSylowTwoOf hTS hx)⟩
+      hZT z hz x (pCoreOf_le_of_isSylowTwoOf hTS hx)⟩
   have hUO : ⁅Z, J⁆ ≤ pCoreOf 2 M₁ := by
     rw [Subgroup.commutator_le]
     intro z hz j hj
@@ -93,7 +95,7 @@ theorem false_of_even
       Subgroup.mem_centralizer_iff.mpr fun s hs => hZT z hz s ((inf_le_left : baum T ≤ T) hs)
     have hwC : w ∈ Subgroup.centralizer (baum T : Set G) :=
       Subgroup.mul_mem _ ((Subgroup.mem_normalizer_iff.mp
-        (mem_normalizer_centralizer (hB0S (hEB hyE))) z).mp hzC) (Subgroup.inv_mem _ hzC)
+        (mem_normalizer_centralizer_of_mem_normalizer (hB0S (hEB hyE))) z).mp hzC) (Subgroup.inv_mem _ hzC)
     have hyw : y * w * y⁻¹ = w := hyc w ⟨hwU, hwC⟩
     have e1 : y * z * y⁻¹ = w * z := by rw [hw]; group
     have s1 : y * (y * z * y⁻¹) * y⁻¹ = w * (w * z) := by

@@ -171,7 +171,7 @@ theorem nonempty_sl2_mulEquiv_unitarySU_two [Finite K] (h : UnitaryFieldData p f
 
 theorem not_isCharTwoType_unitaryPSU_block [Finite K] (h : UnitaryFieldData p f K)
     (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hm : 1 ≤ m) : ¬ IsCharTwoType (unitaryPSU h (2 + m)) := by
-  have h2 := two_ne_zero_of_unitaryFieldData h hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨F, _, _, hF, ⟨ψ⟩⟩ := nonempty_sl2_mulEquiv_unitarySU_two h
   set φ := (unitaryBlock h m).comp ψ.toMonoidHom
   have hφ : Function.Injective φ := (unitaryBlock_injective h).comp ψ.injective

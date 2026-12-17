@@ -67,7 +67,7 @@ theorem uc22p22x_natpfact_of (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch
     rw [hQdef, fixSub_mbarImage hV e ρ hc hJM] at hvfix
     have hz : iota e v ∈ centralizer ((jOf D.T : Subgroup G) : Set G) := mem_bsub.1 hvfix
     have hzE : iota e v ∈ proofE D :=
-      uc22p22e_mem_omegaZJ'.2 ⟨uc22p22xf_UleT D (iota_mem e v),
+      uc22p22e_mem_omegaZJ'.2 ⟨Data.u_le_T D (iota_mem e v),
         fun j hj => Subgroup.mem_centralizer_iff.1 hz j hj,
         (uc22p22xf_hel D).2 _ (iota_mem e v)⟩
     apply iota_injective e

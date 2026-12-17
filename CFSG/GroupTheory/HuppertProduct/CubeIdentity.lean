@@ -42,15 +42,6 @@ theorem mul_pow_three_of_commute {x y : G} (hx : Commute ⁅y, x⁆ x) (hy : Com
     _ = c * (c ^ 2 * x * x) * x * y ^ 2 * y := by rw [hxxc2]
     _ = c ^ 3 * x ^ 3 * y ^ 3 := by simp only [pow_two, pow_three, mul_assoc]
 
-theorem commutatorElement_mul_right_of_commute {x a b : G} (h : Commute ⁅x, b⁆ a) :
-    ⁅x, a * b⁆ = ⁅x, a⁆ * ⁅x, b⁆ := by
-  have hd : a * ⁅x, b⁆ * a⁻¹ = ⁅x, b⁆ := by
-    rw [← h.eq, mul_inv_cancel_right]
-  calc ⁅x, a * b⁆ = ⁅x, a⁆ * (a * ⁅x, b⁆ * a⁻¹) := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅x, a⁆ * ⁅x, b⁆ := by rw [hd]
-
 theorem commutatorElement_pow_three_of_commute {x a : G} (h : Commute ⁅x, a⁆ a) :
     ⁅x, a ^ 3⁆ = ⁅x, a⁆ ^ 3 :=
   (h.symm.commutatorElement_pow_right 3).symm

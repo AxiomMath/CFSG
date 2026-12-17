@@ -84,11 +84,11 @@ theorem sylowCentWitOK_spec {n : ℕ} (hn : n < 2 ^ 32) {cap m : ℕ} {gs : List
     have hPmem := (hrep j hj).2
     rw [getElem!_pos E j hj] at hPmem
     refine ⟨w, hwm, tablePerm n E[j], hPmem, ?_, (commTT_iff haR hxR).1 hax,
-      (commTT_iff hbR hxR).1 hbx, (tblEq_iff_eq (Rep.powT hn haR 2) (Rep.idT hn)).1 ha2,
-      (tblEq_iff_eq (Rep.powT hn hbR 3) (Rep.idT hn)).1 hb3,
-      (tblEq_iff_eq (Rep.powT hn (Rep.compT haR hbR) 5) (Rep.idT hn)).1 hab5, ?_⟩
+      (commTT_iff hbR hxR).1 hbx, (KS.Tbl.tblEq_iff_eq (Rep.powT hn haR 2) (Rep.idT hn)).1 ha2,
+      (KS.Tbl.tblEq_iff_eq (Rep.powT hn hbR 3) (Rep.idT hn)).1 hb3,
+      (KS.Tbl.tblEq_iff_eq (Rep.powT hn (Rep.compT haR hbR) 5) (Rep.idT hn)).1 hab5, ?_⟩
     · have hPX : tablePerm n E[j] * tp n w.x = s * tablePerm n E[j] :=
-        (tblEq_iff_eq (Rep.compT hpR hxR) (Rep.compT hkrep hpR)).1 hp
+        (KS.Tbl.tblEq_iff_eq (Rep.compT hpR hxR) (Rep.compT hkrep hpR)).1 hp
       rw [hPX]; group
     · intro e'
       rw [Bool.not_eq_true'] at hb1

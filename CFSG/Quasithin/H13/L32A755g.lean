@@ -95,9 +95,6 @@ theorem sConj_mem (hXS : X ≤ sSubG) (hN0 : ∀ i ∈ innerS, ∀ x ∈ X, sElt
   have hpk := sMats_inj p hp k hk hmat
   exact mem_idx.2 ⟨hk, hpk ▸ hpe ▸ hx⟩
 
-theorem mmul_comm_of_mem (hXc : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a) {l k : ℕ} (hl : l ∈ idx X)
-    (hk : k ∈ idx X) : mmul (sM l) (sM k) = mmul (sM k) (sM l) := idx_comm hXc hl hk
-
 theorem mul_mem_idx (hXS : X ≤ sSubG) {l k p : ℕ} (hl : l ∈ idx X) (hk : k ∈ idx X)
     (hp : p < 64) (hlk : mmul (sM l) (sM k) = sM p) : p ∈ idx X := by
   obtain ⟨q, hq, hqe⟩ := idx_mul hXS hl hk
@@ -150,9 +147,9 @@ theorem idx_B0_or_A0 (hXS : X ≤ sSubG) (hX2 : ∀ x ∈ X, x ^ 2 = 1)
     rcases key l hl64 hev with h | h | h | h
     · exact h
     · obtain ⟨k, hk, hke, hkc⟩ := hbad1 l h
-      exact absurd (mmul_comm_of_mem hXc hl (sConj_mem hXS hN0 h1i h11 hl hk hke)) hkc
+      exact absurd (idx_comm hXc hl (sConj_mem hXS hN0 h1i h11 hl hk hke)) hkc
     · obtain ⟨-, hkc⟩ := hbad2 l h
-      exact absurd (mmul_comm_of_mem hXc hl (zConj_mem hXS hNz hl).2) hkc
+      exact absurd (idx_comm hXc hl (zConj_mem hXS hNz hl).2) hkc
     · exact absurd hsq (hnsq l h)
   have h0 : (0 : ℕ) ∈ idx X := zero_mem_idx
   have hB0 : (2 : ℕ) ∈ idx X ∨ (4 : ℕ) ∈ idx X ∨ (6 : ℕ) ∈ idx X := by

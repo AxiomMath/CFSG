@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepFieldTypes
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec14
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 
 namespace Item148Rank
-
-theorem coprime_two_pow_of_odd148 {m : ℕ} (k : ℕ) (hm : Odd m) : Nat.Coprime (2 ^ k) m :=
-  (Nat.coprime_two_left.mpr hm).pow_left k
-
-theorem eq_of_two_pow_mul_odd148 {a b r s : ℕ} (hr : Odd r) (hs : Odd s)
-    (h : 2 ^ a * r = 2 ^ b * s) : a = b := by
-  have h2 := congrArg (multiplicity 2) h
-  have hr2 : ¬ 2 ∣ r := by have := Nat.odd_iff.mp hr; omega
-  have hs2 : ¬ 2 ∣ s := by have := Nat.odd_iff.mp hs; omega
-  rwa [Nat.multiplicity_mul (by positivity) hr.pos.ne', Nat.multiplicity_mul (by positivity) hs.pos.ne',
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hr2,
-    multiplicity_eq_zero_of_not_dvd hs2, add_zero, add_zero] at h2
 
 theorem two_pow_le_of_dvd148 {k u : ℕ} (hk : 2 ≤ k) (hu : Even u) (hu0 : 0 < u)
     (h : 2 ^ k ∣ u ^ 2 * (u + 2) ∨ 2 ^ k ∣ u * (u + 2) ^ 2) : 2 ^ k ≤ 2 * (u + 2) ^ 2 := by
@@ -43,7 +33,7 @@ theorem two_pow_le_of_dvd148 {k u : ℕ} (hk : 2 ≤ k) (hu : Even u) (hu0 : 0 <
         convert h using 1
         ring
       have h3 : 2 ^ (k - 1) ∣ (s + s) ^ 2 :=
-        (coprime_two_pow_of_odd148 (k - 1) ht).dvd_of_dvd_mul_left
+        (coprime_two_pow_of_odd (k - 1) ht).dvd_of_dvd_mul_left
           (Nat.dvd_of_mul_dvd_mul_left (by norm_num) h')
       have h4 := Nat.le_of_dvd (by positivity) h3
       nlinarith
@@ -52,7 +42,7 @@ theorem two_pow_le_of_dvd148 {k u : ℕ} (hk : 2 ≤ k) (hu : Even u) (hu0 : 0 <
         convert h using 1
         ring
       have h3 : 2 ^ (k - 2) ∣ s + s :=
-        (coprime_two_pow_of_odd148 (k - 2) ht.pow).dvd_of_dvd_mul_left
+        (coprime_two_pow_of_odd (k - 2) ht.pow).dvd_of_dvd_mul_left
           (Nat.dvd_of_mul_dvd_mul_left (by norm_num) h')
       have h4 := Nat.le_of_dvd (by omega) h3
       nlinarith
@@ -63,7 +53,7 @@ theorem two_pow_le_of_dvd148 {k u : ℕ} (hk : 2 ≤ k) (hu : Even u) (hu0 : 0 <
         convert h using 1
         ring
       have h3 : 2 ^ (k - 2) ∣ s + s + 2 :=
-        (coprime_two_pow_of_odd148 (k - 2) hs.pow).dvd_of_dvd_mul_left
+        (coprime_two_pow_of_odd (k - 2) hs.pow).dvd_of_dvd_mul_left
           (Nat.dvd_of_mul_dvd_mul_left (by norm_num) h')
       have h4 := Nat.le_of_dvd (by omega) h3
       nlinarith
@@ -72,18 +62,10 @@ theorem two_pow_le_of_dvd148 {k u : ℕ} (hk : 2 ≤ k) (hu : Even u) (hu0 : 0 <
         convert h using 1
         ring
       have h3 : 2 ^ (k - 1) ∣ (s + s + 2) ^ 2 :=
-        (coprime_two_pow_of_odd148 (k - 1) hs).dvd_of_dvd_mul_left
+        (coprime_two_pow_of_odd (k - 1) hs).dvd_of_dvd_mul_left
           (Nat.dvd_of_mul_dvd_mul_left (by norm_num) h')
       have h4 := Nat.le_of_dvd (by positivity) h3
       nlinarith
-
-theorem succ_sq_sub_one148 (u : ℕ) : (u + 1) ^ 2 - 1 = u * (u + 2) := by
-  have : (u + 1) ^ 2 = u * (u + 2) + 1 := by ring
-  omega
-
-theorem succ_cube_sub_one148 (u : ℕ) : (u + 1) ^ 3 - 1 = u * (u ^ 2 + 3 * u + 3) := by
-  have : (u + 1) ^ 3 = u * (u ^ 2 + 3 * u + 3) + 1 := by ring
-  omega
 
 theorem mul_le_pow_five148 (q : ℕ) :
     (q ^ 2 - 1) * (q ^ 3 - 1) ≤ q ^ 5 ∧ (q ^ 2 - 1) * (q ^ 3 + 1) ≤ q ^ 5 := by
@@ -145,13 +127,13 @@ theorem false_of_card_eq_odd148 {n N Q g : ℕ} (hn : 1 ≤ n)
     nlinarith
   have hcop3 : Nat.Coprime (q ^ 3) 3 := by
     rw [hqdef, ← pow_mul]
-    exact coprime_two_pow_of_odd148 _ (by decide)
+    exact coprime_two_pow_of_odd _ (by decide)
   have hqN : q ^ 3 ∣ N := by
     refine hcop3.dvd_of_dvd_mul_left ?_
     rcases hq with h | h <;> rw [h] <;> exact Dvd.intro _ rfl
   have hcopQ : Nat.Coprime (q ^ 3) (Q ^ 3) := by
     rw [hqdef, ← pow_mul]
-    exact coprime_two_pow_of_odd148 _ hQ.pow
+    exact coprime_two_pow_of_odd _ hQ.pow
   obtain ⟨u, rfl⟩ : ∃ u, Q = u + 1 := ⟨Q - 1, by omega⟩
   have hu : Even u := by
     obtain ⟨k, hk⟩ := hQ
@@ -166,28 +148,28 @@ theorem false_of_card_eq_odd148 {n N Q g : ℕ} (hn : 1 ≤ n)
         exact Dvd.dvd.mul_right hqN g
       have h2 : q ^ 3 ∣ (u ^ 2 * (u + 2)) * (u ^ 2 + 3 * u + 3) := by
         have h1' := hcopQ.dvd_of_dvd_mul_left (by rwa [mul_assoc] at h1)
-        rwa [succ_sq_sub_one148, succ_cube_sub_one148,
+        rwa [id_sq, id_cube,
           show u * (u + 2) * (u * (u ^ 2 + 3 * u + 3)) =
             u ^ 2 * (u + 2) * (u ^ 2 + 3 * u + 3) by ring] at h1'
       have hodd : Odd (u ^ 2 + 3 * u + 3) := by
         obtain ⟨k, rfl⟩ := hu
         exact ⟨2 * k ^ 2 + 3 * k + 1, by ring⟩
       rw [hqdef, ← pow_mul] at h2 ⊢
-      exact (coprime_two_pow_of_odd148 _ hodd).dvd_of_dvd_mul_right h2
+      exact (coprime_two_pow_of_odd _ hodd).dvd_of_dvd_mul_right h2
     · right
       have h1 : q ^ 3 ∣ (u + 1) ^ 3 * ((u + 1) ^ 2 - 1) * ((u + 1) ^ 3 + 1) := by
         rw [mul_assoc, ← h]
         exact Dvd.dvd.mul_right hqN g
       have h2 : q ^ 3 ∣ (u * (u + 2) ^ 2) * (u ^ 2 + u + 1) := by
         have h1' := hcopQ.dvd_of_dvd_mul_left (by rwa [mul_assoc] at h1)
-        rwa [succ_sq_sub_one148, show (u + 1) ^ 3 + 1 = (u + 2) * (u ^ 2 + u + 1) by ring,
+        rwa [id_sq, show (u + 1) ^ 3 + 1 = (u + 2) * (u ^ 2 + u + 1) by ring,
           show u * (u + 2) * ((u + 2) * (u ^ 2 + u + 1)) =
             u * (u + 2) ^ 2 * (u ^ 2 + u + 1) by ring] at h1'
       have hodd : Odd (u ^ 2 + u + 1) := by
         obtain ⟨k, rfl⟩ := hu
         exact ⟨2 * k ^ 2 + k, by ring⟩
       rw [hqdef, ← pow_mul] at h2 ⊢
-      exact (coprime_two_pow_of_odd148 _ hodd).dvd_of_dvd_mul_right h2
+      exact (coprime_two_pow_of_odd _ hodd).dvd_of_dvd_mul_right h2
   have hbound := two_pow_le_of_dvd148 (by omega) hu hu0 hdiv
   rw [pow_mul, ← hqdef] at hbound
   rcases Nat.lt_or_ge q 4 with h4 | h4
@@ -269,7 +251,7 @@ theorem kf148FieldChar_holds : KF148FieldChar := by
       calc 2 ^ (n * 3) * (R1 * g) = 3 * Nat.card X * g := by rw [hq']; ring
         _ = 3 * (Nat.card X * g) := by ring
         _ = 2 ^ (f * 3) * (3 * R2) := by rw [hN']; ring
-    have := eq_of_two_pow_mul_odd148 (hR1.mul hgodd) ((by decide : Odd 3).mul hR2) heq
+    have := eq_of_pow_mul_odd (hR1.mul hgodd) ((by decide : Odd 3).mul hR2) heq
     omega
   ·
     have hp3 : 3 ≤ p := by

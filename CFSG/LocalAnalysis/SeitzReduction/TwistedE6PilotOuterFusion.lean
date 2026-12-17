@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotOuterFusionEta
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFusionC2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -135,7 +136,7 @@ theorem classTU_map (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+*
         (MulAut.conj : graphFixedRootGroup TwistTag.E6 K σE.toRingHom →*
           MulAut (graphFixedRootGroup TwistTag.E6 K σE.toRingHom)).range := by
       have hmem : compatDiagAutHom TwistTag.E6 K σE.toRingHom u ∈
-          twistedE6Inn K σE ⊔ twistedE6Diag K σE := mem_sup_right ⟨u, rfl⟩
+          twistedE6Inn K σE ⊔ twistedE6Diag K σE := Subgroup.mem_sup_right ⟨u, rfl⟩
       have h1 := hexp (QuotientGroup.mk ⟨_, hmem⟩)
       rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, mem_subgroupOf] at h1
       exact h1
@@ -156,7 +157,7 @@ theorem card_eqLocus_xiAut_lt_etaAut {f : ℕ} (hf : 1 ≤ f) {k K : Type} [Fiel
       Nat.card ((etaAut σ (apply_apply_eq hK hσ)).toMonoidHom.eqLocus
         (MonoidHom.id (graphFixedRootGroup TwistTag.E6 K σ))) := by
   have := finite_of_card hK
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   set hσσ := apply_apply_eq hK hσ with hσσdef
   obtain ⟨-, ⟨⟨η', hη', -, hJC, hfixJ, -⟩, e, -⟩⟩ :=
     even_E6_twisted_E6_canonical_graph_fixed_subgroup f hf k K hk hK σ hσ
@@ -195,7 +196,7 @@ theorem card_eqLocus_xiAut_lt_etaAut {f : ℕ} (hf : 1 ≤ f) {k K : Type} [Fiel
     rw [← map_mul, ← map_mul, hcomm x]
   rw [center_adjointGroup_eq_bot, mem_bot, ← map_one e] at hZ
   have h1 := congrArg Subtype.val (e.injective hZ)
-  exact pinnedX_highRoot_one_ne_one h1
+  exact E6SecondGraphFixed.pinnedX_e6HighestRoot_one_ne_one h1
 
 end Dist
 
@@ -214,7 +215,7 @@ theorem outer_solvable_and_center_eq_bot_twistedE6 {f : ℕ} {K : Type} [Field K
   subst hσE
   exact ⟨⟨⟨5, derivedSeries_outer_eq_bot_of_mulEquiv e
       ((exceptional_fixed_root_group_Schreier TwistTag.E6 K σE).1 rfl)⟩⟩,
-    F4Pilot.center_eq_bot_congr e.symm (exceptional_fixed_center_trivial TwistTag.E6 K σE)⟩
+    center_eq_bot_congr e.symm (exceptional_fixed_center_trivial TwistTag.E6 K σE)⟩
 
 theorem outerFusionIn_twistedE6 (hset : StandardSetting G L) {f : ℕ} (hf : 1 ≤ f) {k K : Type}
     [Field k] [Field K] [CharP K 2] [Algebra k K] (hk : Nat.card k = 2 ^ f)

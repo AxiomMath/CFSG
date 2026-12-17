@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Co1.Module.OddCount
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Order.Interval.Set.Nat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,19 +55,6 @@ theorem OddCert.conj_mem {n t : G} (hn : n ∈ stabilizer G C.ω₀) (ht : t ∈
   exact ht.2.trans (isConj_iff.2 ⟨n, rfl⟩)
 
 theorem OddCert.ρ_mem_S : C.ρ ∈ C.S := ⟨C.ρ_mem, IsConj.refl _⟩
-
-omit [MulAction G Ω] in
-theorem orderOf_conj' (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  simpa using (MulAut.conj g).orderOf_eq x
-
-theorem orderOf_mul_conj {c ρ s : G} (hc : c * ρ = ρ * c) :
-    orderOf (ρ * (c * s * c⁻¹)) = orderOf (ρ * s) := by
-  have : ρ * (c * s * c⁻¹) = c * (ρ * s) * c⁻¹ := by
-    calc ρ * (c * s * c⁻¹) = (ρ * c) * s * c⁻¹ := by group
-      _ = (c * ρ) * s * c⁻¹ := by rw [hc]
-      _ = c * (ρ * s) * c⁻¹ := by group
-  rw [this]
-  exact (MulAut.conj c).orderOf_eq (ρ * s)
 
 theorem OddCert.nf_pair {a b : G} (ha : a ∈ C.S) (hb : b ∈ C.S) (hab : a ≠ b)
     (hodd : Odd (orderOf (a * b))) :
@@ -144,7 +133,7 @@ theorem OddCert.pairs_eq_orbit (k : Fin 3) : C.Pairs k = C.Orb k := by
     have haS : a ∈ C.S := ⟨ha, isConj_iff.2 ⟨g, hga⟩⟩
     have hbS : b ∈ C.S := ⟨hb, (C.s_conj k).trans (isConj_iff.2 ⟨g, hgb⟩)⟩
     have hprod : a * b = g * (C.ρ * C.s k) * g⁻¹ := by rw [← hga, ← hgb]; group
-    have hord : orderOf (a * b) = C.o k := by rw [hprod, orderOf_conj', C.o_spec]
+    have hord : orderOf (a * b) = C.o k := by rw [hprod, Monster.GMS.orderOf_conj_aux, C.o_spec]
     have hab : a ≠ b := by
       intro h
       have h1 : C.ρ = C.s k := by
@@ -157,7 +146,7 @@ theorem OddCert.pairs_eq_orbit (k : Fin 3) : C.Pairs k = C.Orb k := by
     have hprod' : a * b = m * (C.ρ * C.s k') * m⁻¹ := by rw [hma, hmb]; group
     have hk : k' = k := by
       apply C.sep k' k
-      · rw [← C.o_spec, ← orderOf_conj' m, ← hprod', hord]
+      · rw [← C.o_spec, ← Monster.GMS.orderOf_conj_aux m, ← hprod', hord]
       · have h1 := ncard_fixInter_conj (Ω := Ω) m C.ρ (C.s k')
         have h2 := ncard_fixInter_conj (Ω := Ω) g C.ρ (C.s k)
         rw [← hma, ← hmb] at h1
@@ -228,10 +217,6 @@ theorem OddCert.card_centralizer_inf (k : Fin 3) {q : ℕ}
     _ = (C.Zn k * q) * (C.Orb k).ncard := by ring
 
 omit [Finite G] in
-theorem orderOf_conj_inv' (y x : G) : orderOf (y⁻¹ * x * y) = orderOf x := by
-  simpa using orderOf_conj' y⁻¹ x
-
-omit [Finite G] in
 theorem OddCert.nf_vector {s : G} (hconj : IsConj C.ρ s) (hne : s ≠ C.ρ)
     (hodd : Odd (orderOf (C.ρ * s))) {v : Ω} (hv : v ∈ orbit G C.ω₀) (h1 : C.ρ • v = v)
     (h2 : s • v = v) :
@@ -249,7 +234,7 @@ theorem OddCert.nf_vector {s : G} (hconj : IsConj C.ρ s) (hne : s ≠ C.ρ)
     exact (mul_left_cancel (mul_right_cancel h)).symm
   have hprod : (y⁻¹ * C.ρ * y) * (y⁻¹ * s * y) = y⁻¹ * (C.ρ * s) * y := by group
   have hodd' : Odd (orderOf ((y⁻¹ * C.ρ * y) * (y⁻¹ * s * y))) := by
-    rw [hprod, orderOf_conj_inv']
+    rw [hprod, orderOf_conj_inv]
     exact hodd
   obtain ⟨k, m, hm, ha, hb⟩ := C.nf_pair haS hbS hab hodd'
   refine ⟨k, y * m, ?_, ?_⟩

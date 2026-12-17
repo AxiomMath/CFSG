@@ -12,11 +12,8 @@ open CFSG.Open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryF
 
 variable {K L : Type} [Field K] [Field L]
 
-theorem unitaryFieldData_of_card (hK : Nat.card K = 4) : UnitaryFieldData 2 1 K :=
-  ⟨Nat.prime_two, le_rfl, by simpa using hK⟩
-
 theorem finite_of_card_four (hK : Nat.card K = 4) : Finite K :=
-  (unitaryFieldData_of_card hK).finite
+  (StandardType.QTwo.qTwoNGB_ufd hK).finite
 
 theorem mem_su4_iff (h : UnitaryFieldData 2 1 K) (A : GL (Fin 4) K) :
     A ∈ StatedSU 4 2 K ↔ (A : Matrix (Fin 4) (Fin 4) K).det = 1 ∧

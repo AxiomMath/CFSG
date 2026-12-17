@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3ExcClass
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -62,12 +63,6 @@ theorem exc3_exists_simpleRoot (i : KernelComponent χ) :
   obtain ⟨-, -, β, hβ, -⟩ := exists_smul_simpleRoot (isRootComponent_componentRoots _) hαΨ
   exact ⟨β, hβ⟩
 
-theorem exc3_class_eq_of_mem {i i' : KernelComponent χ} {β : Fin τ.rank → ℤ}
-    (h : β ∈ componentRoots χ i) (h' : β ∈ componentRoots χ i') : i = i' := by
-  obtain ⟨hβ, e⟩ := h
-  obtain ⟨hβ', e'⟩ := h'
-  rw [← e, ← e']
-
 end Class
 
 section Datum
@@ -80,7 +75,7 @@ theorem exc3_small_orbits {c : ModGL τ k} (hc : Exc3Frob D c) (hq3 : p₀ ^ D.e
   rcases exc3_orbitGroup_big_or_small hc hq3 with hB | ⟨-, hβ⟩
   · exfalso
     obtain ⟨e⟩ := hS
-    exact false_of_isQuasisimple_of_isSolvable (ModelFacts.open_isQuasisimple hB.1)
+    exact HardMathSupport.Solomon.Coordinator.false_of_quasisimple_of_solvable (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hB.1)
       (CFSG.LieType.HighestRoot.isSolvable_of_mulEquiv (Nat.card_zmod 3)
         (e.symm : _ ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)))
   · exact hβ
@@ -107,7 +102,7 @@ theorem exc3_not_small_of_two_classes {c : ModGL τ k} (hc : Exc3Frob D c) (hq3 
   have h3 : b ∈ componentRoots D.χ i := simpleRoots_subset hb
   have h4 : b' ∈ componentRoots D.χ i' := simpleRoots_subset hb'
   rw [h2.trans h1.symm] at h4
-  exact hne (exc3_class_eq_of_mem h3 h4)
+  exact hne (LieType.Chevalley.eq_of_mem_componentRoots h3 h4)
 
 theorem exc3_not_small_of_pair (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {c : ModGL τ k} (hc : Exc3Frob D c) (hq3 : p₀ ^ D.e = 3) {i : KernelComponent D.χ}

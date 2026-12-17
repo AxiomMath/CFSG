@@ -2,6 +2,7 @@ module
 
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -46,15 +47,7 @@ section Criterion
 
 variable {H : Type*} [Group H]
 
-private theorem mem_map_conj_iff {L : Subgroup H} {g x : H} :
-    x ∈ L.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ L := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-private theorem exists_conj_le [Finite H] {T L R : Subgroup H} (hT : IsMaximalTwoSubgroup T L)
+public theorem exists_conj_le [Finite H] {T L R : Subgroup H} (hT : IsMaximalTwoSubgroup T L)
     (hRL : R ≤ L) (hR : IsPGroup 2 R) : ∃ m ∈ L, ∀ r ∈ R, m * r * m⁻¹ ∈ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hTL, hT2, hTmax⟩ := hT
@@ -84,7 +77,7 @@ private theorem exists_normalizing_gt [Finite H] {P Q : Subgroup H} (hP : IsPGro
     rw [Subgroup.subgroupOf_eq_top] at h
     exact not_le_of_gt hQP h
   have hgrow := Group.normalizerCondition_of_isNilpotent (G := ↥P) _ hlt
-  obtain ⟨x, hxN, hxQ⟩ := _root_.IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨x, hxN, hxQ⟩ := _root_.exists_mem_notMem_of_lt hgrow
   have hxN' : (x : H) ∈ Subgroup.normalizer (Q : Set H) := by
     have := hxN
     rw [← Subgroup.subgroupOf_normalizer_eq hQP.le] at this
@@ -152,7 +145,7 @@ private theorem mem_of_le_sylow_le_conj [Finite H] {L S : Subgroup H}
     intro Q hn hQS hQ1 g hg
     obtain heq | hlt := hQS.eq_or_lt
     ·
-      have hgS : ∀ s ∈ S, g⁻¹ * s * g ∈ L := fun s hs => mem_map_conj_iff.1 (hg (heq ▸ hs))
+      have hgS : ∀ s ∈ S, g⁻¹ * s * g ∈ L := fun s hs => mem_map_conj_iff'.1 (hg (heq ▸ hs))
       have hS'L : S.map (MulAut.conj g⁻¹).toMonoidHom ≤ L := by
         rintro _ ⟨s, hs, rfl⟩
         simpa [MulAut.conj_apply] using hgS s hs
@@ -179,7 +172,7 @@ private theorem mem_of_le_sylow_le_conj [Finite H] {L S : Subgroup H}
     ·
       obtain ⟨Y, hQY, hYS, hYN, hY2⟩ := exists_normalizing_gt hS.2.1 hlt
       obtain ⟨i, hiQ, hi2, hi1, hYi⟩ := exists_central_involution hY2 hQY.le hYN hQ1
-      have hiL : g⁻¹ * i * g ∈ L := mem_map_conj_iff.1 (hg hiQ)
+      have hiL : g⁻¹ * i * g ∈ L := mem_map_conj_iff'.1 (hg hiQ)
       have hi2' : (g⁻¹ * i * g) * (g⁻¹ * i * g) = 1 := by
         calc (g⁻¹ * i * g) * (g⁻¹ * i * g) = g⁻¹ * (i * i) * g := by group
           _ = 1 := by rw [hi2]; group
@@ -191,7 +184,7 @@ private theorem mem_of_le_sylow_le_conj [Finite H] {L S : Subgroup H}
         group
       have hYg : Y ≤ L.map (MulAut.conj g).toMonoidHom := by
         intro y hy
-        refine mem_map_conj_iff.2 (hC _ hiL hi2' hi1' _ ?_)
+        refine mem_map_conj_iff'.2 (hC _ hiL hi2' hi1' _ ?_)
         have := hYi y hy
         calc g⁻¹ * y * g * (g⁻¹ * i * g) = g⁻¹ * (y * i) * g := by group
           _ = g⁻¹ * (i * y) * g := by rw [this]
@@ -228,10 +221,10 @@ theorem isStronglyEmbeddedOrder_of_centralizers [Finite H] {L S : Subgroup H} (h
       _ = 1 := by rw [h1]; group
   have hQg : Subgroup.zpowers (m * (t : H) * m⁻¹) ≤ L.map (MulAut.conj (m * g)).toMonoidHom := by
     rw [Subgroup.zpowers_le]
-    refine mem_map_conj_iff.2 ?_
+    refine mem_map_conj_iff'.2 ?_
     have h1 : (m * g)⁻¹ * (m * (t : H) * m⁻¹) * (m * g) = g⁻¹ * t * g := by group
     rw [h1]
-    exact mem_map_conj_iff.1 htg
+    exact mem_map_conj_iff'.1 htg
   have hmg : m * g ∈ L := mem_of_le_sylow_le_conj hS hC hN _ _ rfl hQS hQ1 (m * g) hQg
   apply hg
   have hgeq : g = m⁻¹ * (m * g) := by group

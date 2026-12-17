@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A7Nat1233FourInputs
 public import CFSG.Quasithin.Background.C2Twelve
 public import CFSG.Quasithin.H13.A7NatG10
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -14,28 +18,6 @@ namespace CFSG.Quasithin.H13.A7
 open CFSG.Open CFSG.Quasithin Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_center_ne_bot_two {P U : Subgroup G} (hP : IsPGroup 2 P) (hUP : U ≤ P)
-    (hUn : P ≤ normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    U ⊓ (P ⊓ centralizer (P : Set G)) ≠ ⊥ := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnormal : (U.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUP, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ centralizer (P : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  apply hy1
-  have hmem : (y : G) ∈ U ⊓ (P ⊓ centralizer (P : Set G)) :=
-    ⟨hy.1, y.2, hyC⟩
-  rw [h, mem_bot] at hmem
-  exact Subtype.ext (Subtype.ext hmem)
 
 theorem a7FourExcluded_of_inputs
     (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
@@ -56,7 +38,7 @@ theorem a7FourExcluded_of_inputs
   have hV1 : V ≠ ⊥ := fun h => by
     rw [h, card_bot] at hcard
     norm_num at hcard
-  have hVZ := inf_center_ne_bot_two hyp.sylow.1 hVT hTV hV1
+  have hVZ := inf_center_ne_bot' hyp.sylow.1 hVT hTV hV1
   set W := V ⊓ (T ⊓ centralizer (T : Set G)) with hWdef
   have hW2 : IsPGroup 2 W := hyp.sylow.1.to_le (inf_le_right.trans inf_le_left)
   have hWnt : Nontrivial W := (Subgroup.nontrivial_iff_ne_bot W).2 hVZ
@@ -72,7 +54,7 @@ theorem a7FourExcluded_of_inputs
   have hzZ : z ∈ quasithinOmegaOneCenter T :=
     subset_closure ⟨hzW.2, by rw [← hz2]; exact pow_orderOf_eq_one z⟩
   obtain ⟨htrans, hO2, hperf, hVL, hKzF⟩ := hMod G T L V hyp hS z hzV hz1 hzZ
-  have hcardL := card_eq_of_quot_center_alternating_seven hA7
+  have hcardL := card_quot_of_alternating_seven hA7
   obtain ⟨-, -, hodd⟩ := SteinbergBM.five_core_quotient_center_odd hyp.quasisimple
   have hcpos : 0 < Nat.card (center (↥L ⧸ CFSG.pCore 2 ↥L)) := Nat.card_pos
   have hGz : ¬ centralizer ({z} : Set G) ≤ normalizer (L : Set G) := by
@@ -86,19 +68,19 @@ theorem a7FourExcluded_of_inputs
     · exfalso
       have hc := Nat.card_congr e.toEquiv
       rcases hm with rfl | rfl
-      · rw [hcardL, nat_card_SL_three_zmod_two] at hc
+      · rw [hcardL, E9P2.FinL3.card_sl3] at hc
         omega
-      · rw [hcardL, nat_card_SL_four_zmod_two] at hc
+      · rw [hcardL, card_SL_four_two] at hc
         have h8 : Nat.card (center (↥L ⧸ CFSG.pCore 2 ↥L)) = 8 := by omega
         rw [h8] at hodd
         exact absurd hodd (by decide)
     · exfalso
       have hc := Nat.card_congr e.toEquiv
-      rw [hcardL, nat_card_SL_three_zmod_two] at hc
+      rw [hcardL, E9P2.FinL3.card_sl3] at hc
       omega
     · exfalso
       have hc := Nat.card_congr e.toEquiv
-      rw [hcardL, nat_card_SL_four_zmod_two] at hc
+      rw [hcardL, card_SL_four_two] at hc
       have h8 : Nat.card (center (↥L ⧸ CFSG.pCore 2 ↥L)) = 8 := by omega
       rw [h8] at hodd
       exact absurd hodd (by decide)

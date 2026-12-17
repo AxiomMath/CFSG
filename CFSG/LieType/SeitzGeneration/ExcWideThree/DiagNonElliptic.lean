@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.NonEllipticCore
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagKill
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -11,9 +13,6 @@ open CFSG.LieType.Chevalley CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroup
   CFSG.HardMathSupport.Timmesfeld.Torality CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.LieType.SeitzGeneration.ExcHighThree CFSG.RankThree.PartOne.KE
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem conjHom_apply {G : Type*} [Group G] (g x : G) :
-    (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ := rfl
 
 section NonElliptic
 
@@ -115,10 +114,10 @@ theorem exists_normalized_rGroup_of_fixed {K : Type} [Field K] [Finite K] (hp : 
     have hzp : z ^ ringChar K = 1 := by
       apply hinj
       rw [map_pow, ← hxz, map_one]
-      simp only [conjHom_apply]
+      simp only [CFSG.wsup_conj_apply]
       rw [conj_pow, hVpow x hx]
       group
-    simp only [conjHom_apply]
+    simp only [CFSG.wsup_conj_apply]
     rw [conj_pow, hzp]
     group
   · intro y hy z hz
@@ -131,14 +130,14 @@ theorem exists_normalized_rGroup_of_fixed {K : Type} [Field K] [Finite K] (hp : 
       exact this
     ·
       obtain ⟨t, ht, hte⟩ := D.hc y hy
-      obtain ⟨a, rfl⟩ := exists_rootDiagUnit_of_mem_torusGroup (Subgroup.mem_inf.1 ht).1
+      obtain ⟨a, rfl⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (Subgroup.mem_inf.1 ht).1
       obtain ⟨x, hx, hxz⟩ := Subgroup.mem_map.1 (Subgroup.mem_comap.1 hz₁.2)
       rw [map_mul, map_mul, map_inv, ← hte, ← hxz]
       refine ⟨rootDiagUnit Tag.E6 a * x * (rootDiagUnit Tag.E6 a)⁻¹,
         rootLevel_conj_diag a hx, ?_⟩
-      simp only [conjHom_apply]
+      simp only [CFSG.wsup_conj_apply]
       group
-    · simp only [conjHom_apply]
+    · simp only [CFSG.wsup_conj_apply]
       group
 
 end NonElliptic

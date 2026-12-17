@@ -69,7 +69,7 @@ theorem mat_zJ : 𝕄 ThCent.zJ = pkMat CFSG.KD.ThCent.W.Z3B := by
   have h2 := pkMat_wordZ hk a b hA hB hA2 hBi' (w := Native.abWord Native.x2Str)
     (by decide +kernel)
   have e := CFSG.KD.ThCent.Pin.z3B
-  rw [strictF_eq] at e
+  rw [ThCent.L.strictF_eq7] at e
   unfold ThCent.zJ ThCent.x1J ThCent.x2J
   rw [mat_pow, mat_mul, ← Nat.eq_of_beq_eq_true e, pkMat_powB hk _ _ _ (by norm_num),
     pkMat_mulB hk, h1, h2]

@@ -15,13 +15,11 @@ public import CFSG.LocalAnalysis.WeakClosure81.W19Conf
 public import CFSG.LocalAnalysis.WeakClosure81.W19Hyp197
 public import CFSG.LocalAnalysis.WeakClosure81.W19Min
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.H13.StatementsL1
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 
 public section

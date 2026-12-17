@@ -98,14 +98,6 @@ theorem U4qExtLocalReduction.notMem_sup_bigB_right (R : U4qExtLocalReduction L1 
   exact hsyl.2.2 (Dvd.intro _ h)
 
 omit [Finite G] in
-private theorem le_pCoreOf_of_normal_u4Twist {p : ℕ} {H N : Subgroup G} (hNH : N ≤ H)
-    (hN : (N.subgroupOf H).Normal) (hp : IsPGroup p N) : N ≤ pCoreOf p H := by
-  have hcore : N.subgroupOf H ≤ CFSG.pCore p H :=
-    le_sSup ⟨hN, hp.of_equiv (Subgroup.subgroupOfEquivOfLe hNH).symm⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hNH]
-  exact Subgroup.map_mono hcore
-
-omit [Finite G] in
 private theorem U4qExtLocalReduction.sup_bigB_le_u4Twist (R : U4qExtLocalReduction L1 L2 S f) :
     L1 ⊔ bigB L1 L2 (S ⊓ L1) ≤ L1 ⊔ S ⊔ borelOf L2 S := by
   refine sup_le (le_sup_left.trans le_sup_left) ?_
@@ -206,7 +198,7 @@ theorem U4qExtLocalReduction.false_of_conj_eq_conj {Y : Type} [Group Y] {M1 M2 :
       Subgroup.mem_centralizer_singleton_iff.mp (hXC hh)
   have ht1 : β⁻¹ * τ ∈ (⊥ : Subgroup G) := by
     rw [← hH.o2]
-    exact le_pCoreOf_of_normal_u4Twist hNX hnorm hpt (Subgroup.mem_zpowers _)
+    exact LocalAnalysis.WeakClosure81.le_pCoreOf_of_isPGroup_of_normal hNX hnorm hpt (Subgroup.mem_zpowers _)
   have hτβ : τ = β := by
     rw [Subgroup.mem_bot, inv_mul_eq_one] at ht1
     exact ht1.symm

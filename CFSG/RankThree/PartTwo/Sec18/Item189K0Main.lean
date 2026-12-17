@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec18.Item189Steps
 public import CFSG.RankThree.PartTwo.Sec18.SylowPlane
 import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRem
 public import CFSG.RankThree.PartTwo.Sec18.Item189K0Member
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
 
 public section
 
@@ -24,7 +26,7 @@ theorem k0Setting_of_sec18H (h1812 : Item181_2) (h184 : Item184_1) (h185 : Item1
       (lc H c ⊓ Subgroup.normalizer (A : Set G)) M c := by
   have : IsSimpleGroup G := hH.isSimpleGroup
   have hMtop : M ≠ ⊤ :=
-    ne_top_of_pCoreOf_ne_bot hH.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hH.mem_scriptM.1)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hH.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hH.mem_scriptM.1)
   exact
     { plane := planeQ8_of_sec18H h1812 h184 hH
       hAM := sec18Std_le hH.toSec18Std
@@ -32,7 +34,7 @@ theorem k0Setting_of_sec18H (h1812 : Item181_2) (h184 : Item184_1) (h185 : Item1
       oTwoThree := h185 G A M H c hH
       sec4 := hH.toTheoremFourHyp.sectionFourHyp hMtop
       thm4 := hH.toTheoremFourHyp
-      rank := (pRank_le_localRank_of_isTwoLocal Nat.prime_three hH.mem_scriptM.1.1).trans
+      rank := (PartOne.Sec12Two.pRank_le_localRank_of_isTwoLocal Nat.prime_three hH.mem_scriptM.1.1).trans
         hH.toTheoremFourHyp.localRank_three.le }
 
 theorem step189K0_of (h1812 : Item181_2) (h184 : Item184_1) (h185 : Item185) (h188 : Item188)

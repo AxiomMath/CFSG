@@ -131,7 +131,7 @@ theorem exists_stab_of_overgroup_plus (hn : 4 ≤ n) {Y : Type} [Group Y] [Finit
           spinMatrix_mem_of_range_eq _ (range_spinMatrix_quadPlus hn3) k⟩ * Ag⁻¹) := by
       rw [hA, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hAg, ← hπk]
       simp [hπ', MulAut.conj_apply]
-    obtain ⟨d, hd⟩ := exists_smul_mulVec_of_mk_eq hek
+    obtain ⟨d, hd⟩ := Open.StatedAPI.exists_smul_mulVec_of_mk_eq hek
     rw [hd]
     refine Submodule.smul_mem _ _ ⟨spinMatrix (quadPlus n F) k *ᵥ v, ?_, ?_⟩
     · rw [spinMatrix_mulVec]

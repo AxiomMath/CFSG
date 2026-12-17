@@ -4,6 +4,8 @@ module
 public import Certificates.Kernel.Ly3085.ChartGlue
 public import Certificates.Kernel.Ly3085.Omega.O1K
 public import CFSG.Certificates.Kernel.Common.ForallChunks
+import CFSG.Certificates.Kernel.LyOmega.SoundC1
+import CFSG.Certificates.Kernel.LyOmega.SoundCNode
 
 public section
 
@@ -70,9 +72,9 @@ theorem o1_sort {k : ℕ} (hk : k + 1 < 19530) :
       cKey CFSG.KD.LyO1.KX CFSG.KD.LyO1.PT (getRec CFSG.KD.LyO1.SG 20 k) <
         cKey CFSG.KD.LyO1.KX CFSG.KD.LyO1.PT (getRec CFSG.KD.LyO1.SG 20 (k + 1)) := by
   by_cases hl : k < 19456
-  · exact cSort_sound (CFSG.KD.LyO1.sortsOK (k / 1024) (by change k / 1024 < 19; omega)) k
+  · exact SC1.cSort_sound (CFSG.KD.LyO1.sortsOK (k / 1024) (by change k / 1024 < 19; omega)) k
       (by omega) (by omega)
-  · exact cSort_sound CFSG.KD.LyO1.o1s19 k (by change 19456 ≤ k; omega)
+  · exact SC1.cSort_sound CFSG.KD.LyO1.o1s19 k (by change 19456 ≤ k; omega)
       (by change k < 19456 + 73; omega)
 
 theorem o1_tree
@@ -96,10 +98,10 @@ theorem o1_tree
     (PI := CFSG.KD.LyO1.PI) (PJ := CFSG.KD.LyO1.PJ) (SG := CFSG.KD.LyO1.SG) (n := CFSG.KD.LyO1.n)
     (nc := CFSG.KD.LyO1.nc) (G0 := CFSG.KD.LyOm.P0) (G1 := CFSG.KD.LyOm.P1)
     (Gi0 := bigM CFSG.KD.LyOm.PI0) (Gi1 := bigM CFSG.KD.LyOm.PI1) hnc ⟨cP0, cP1⟩
-    ⟨by rw [← (fmul cP0 cPI0).2, beq_eq CFSG.KD.LyOm.pi0, one_facts.2],
-      by rw [← (fmul cP1 cPI1).2, beq_eq CFSG.KD.LyOm.pi1, one_facts.2]⟩
+    ⟨by rw [← (fmul cP0 cPI0).2, Nat.eq_of_beq_eq_true CFSG.KD.LyOm.pi0, one_facts.2],
+      by rw [← (fmul cP1 cPI1).2, Nat.eq_of_beq_eq_true CFSG.KD.LyOm.pi1, one_facts.2]⟩
     CFSG.KD.LyOm.o1pi o1_gt CFSG.KD.LyOm.o1wc
-    (fun i hi => cRange_sound (CFSG.KD.LyO1.nodesOK (i / 64) (by
+    (fun i hi => SC1.cRange_sound (CFSG.KD.LyO1.nodesOK (i / 64) (by
       rw [CFSG.KD.LyO1.n_eq] at hi
       change i / 64 < 306
       omega)) i (by omega) (by omega) hi)
@@ -142,10 +144,10 @@ theorem o1_tree
     rw [CFSG.KD.LyO1.n_eq] at this
     change i / 64 < 306
     omega)
-  have hs := cNode_sound' hBC (GT := CFSG.KD.LyO1.GT) (WC := CFSG.KD.LyO1.WC)
+  have hs := CN.cNode_sound' hBC (GT := CFSG.KD.LyO1.GT) (WC := CFSG.KD.LyO1.WC)
     (fun s hs c hc c' hc' => fvld_canon (o1_gt s hs c hc c' hc').1)
     (fun e c hec hc => fvld_canon ((tabWC_sound CFSG.KD.LyOm.o1wc) e c hec hc hnc).1)
-    (fun j hj => hcan j (by omega)) (cRange_sound hnode i (by omega) (by omega) hi)
+    (fun j hj => hcan j (by omega)) (SC1.cRange_sound hnode i (by omega) (by omega) hi)
   exact hs.2.2.1
 
 theorem card_orbit_o1_sp

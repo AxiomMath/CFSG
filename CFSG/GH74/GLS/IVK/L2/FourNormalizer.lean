@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.L2.NotationTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Four
 public import CFSG.Dihedral.Glauberman.DicksonMaxTables
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -33,7 +34,7 @@ theorem klein_normalizer_a4_or_s4 {N U A : Subgroup G} [Finite N]
   have hCF : ∀ g : N, (∀ f ∈ F, g * f = f * g) → g ∈ F := fun g hg =>
     hC g g.2 (fun u hu => congrArg Subtype.val (hg ⟨u, hUN hu⟩ hu))
   have hA12 : Nat.card A = 12 := by
-    rw [Nat.card_congr eA.toEquiv, CFSG.Glauberman.Dickson.QuatTable.card_alternatingFour]
+    rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_four]
   have h12 : 12 ∣ Nat.card N := by
     have := Subgroup.card_dvd_of_le hAN
     rwa [hA12] at this

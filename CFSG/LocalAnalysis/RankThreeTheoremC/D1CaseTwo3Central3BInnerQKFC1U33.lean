@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3Central3BInnerQKFC1
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.U33Proved
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Gls3PlusU3Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -157,7 +158,7 @@ theorem le_frattini_or_eq_top {P : Type*} [Group P] [Finite P] (hP : IsPGroup 3 
         have h1 := hmk _ _ hk'
         have : y = x ^ k * ((x ^ k)⁻¹ * y) := by group
         rw [this]
-        exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers x) k)) (mem_sup_right h1)
+        exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers x) k)) (Subgroup.mem_sup_right h1)
       have htop := frattini_nongenerating hsup
       apply hnab
       intro a b
@@ -184,7 +185,7 @@ theorem le_frattini_or_eq_top {P : Type*} [Group P] [Finite P] (hP : IsPGroup 3 
     have h1 := hmk _ _ hdy
     have : y = d * (d⁻¹ * y) := by group
     rw [this]
-    exact mul_mem (mem_sup_left hd) (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right h1)
   exfalso
   have hL1 : L ≠ ⊥ := by
     intro h
@@ -376,7 +377,7 @@ theorem kFactU33SylowIrr : KFactU33SylowIrr := by
     · intro hy
       exact ⟨⟨y, hBK hy⟩, (hmemU _).mpr hy, rfl⟩
   have hjB : (j : X) ∈ normalizer (B : Set X) := by
-    have := CFSG.LocalAnalysis.RankThreeTheoremC.InnerQ.KFC1.coe_mem_normalizer_map hjN
+    have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hjN
     rwa [hUB] at this
   set f := InnerQ.KFC1.conjOf hjB
   have hcardB : Nat.card B = 27 := by

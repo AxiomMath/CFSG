@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.SzVBA5Geo
 public import CFSG.Quasithin.Recognition.SzVBA5Uc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,13 +31,6 @@ theorem Uc_eq_at (hN : G₁ ≤ Subgroup.normalizer (V : Set G))
   have e2 := Uc_smul (V := V) (G₂ := G₂) hN g (γ₀ G₀ G₁ G₂) (g⁻¹ • l')
   rw [smul_inv_smul] at e1 e2
   rw [e1, e2, e]
-
-theorem eq_of_ne_bot_of_le_card_two {C Z : Subgroup G} (hne : C ≠ ⊥) (hle : C ≤ Z)
-    (hZ : Nat.card Z = 2) : C = Z := by
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  have h1 : Nat.card C ≠ 1 := fun h => hne (Subgroup.card_eq_one.mp h)
-  have h0 : 0 < Nat.card C := Nat.card_pos
-  omega
 
 section Crit
 

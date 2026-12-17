@@ -9,6 +9,10 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzBranches
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -21,25 +25,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 section Model
 
 variable {n : ℕ} {K : Type*} [Field K]
-
-private theorem center_projectiveSL_eq_bot' (hn : 3 ≤ n) :
-    Subgroup.center (LinearFlag.projectiveSL n K) = ⊥ := by
-  have hsimple : IsSimpleGroup (LinearFlag.projectiveSL n K) := by
-    have := (CFSG.LinearGroups.linear_projective_simple (K := K) (n := n) (by omega)
-      (Or.inl hn)).2.1
-    exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL n K).symm.isSimpleGroup
-  have hperf : Group.IsPerfect (LinearFlag.projectiveSL n K) := by
-    have := CFSG.LinearGroups.linear_projective_perfect (K := K) (n := n) (by omega) (Or.inl hn)
-    exact Group.IsPerfect.ofSurjective
-      (f := (LinearCover.projectiveSpecialLinearEquivProjectiveSL n K).toMonoidHom)
-      (LinearCover.projectiveSpecialLinearEquivProjectiveSL n K).surjective
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (Subgroup.center (LinearFlag.projectiveSL n K)) with h | h
-  · exact h
-  · exfalso
-    have h1 := (commutator_eq_bot_iff_center_eq_top (LinearFlag.projectiveSL n K)).2 h
-    rw [Group.IsPerfect.commutator_eq_top] at h1
-    exact top_ne_bot h1
 
 private theorem eq_of_conj_eq_projectiveSL (hn : 3 ≤ n) {w u : LinearFlag.projectiveSL n K}
     (h : MulAut.conj w = MulAut.conj u) : w = u := by
@@ -68,17 +53,6 @@ private theorem eq_of_agrees_one_of_submatrix_eq {r : ℕ} {e : Fin r → Fin n}
     have := congrFun (congrFun h k) l
     simpa only [submatrix_apply] using this
   · rw [hM i j (not_and_or.1 hij), hN i j (not_and_or.1 hij)]
-
-omit [Field K] in
-private theorem eq_zero_or_eq_one_of_card_two [Field K] (hK : Nat.card K = 2) (c : K) :
-    c = 0 ∨ c = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hK, sq] at h
-  rcases eq_or_ne c 0 with h0 | h0
-  · exact Or.inl h0
-  · exact Or.inr (mul_left_cancel₀ h0 (h.trans (mul_one c).symm))
 
 variable [Finite K] [CharP K 2]
 
@@ -141,8 +115,8 @@ theorem mem_of_mem_centralizer_torusQ1_two (hK : Nat.card K = 2) (hn : 5 ≤ n) 
   obtain ⟨s₂, r₂, hsr₂⟩ := exists_eq_smul_one_add_smul_of_mul_eq_mul hx0
     (show y₀ * y₀ * y₀ = y₀ * (y₀ * y₀) from Matrix.mul_assoc _ _ _)
   have hy2 : y₀ * y₀ = 1 + y₀ := by
-    rcases eq_zero_or_eq_one_of_card_two hK s₂ with rfl | rfl <;>
-      rcases eq_zero_or_eq_one_of_card_two hK r₂ with rfl | rfl
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK s₂ with rfl | rfl <;>
+      rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK r₂ with rfl | rfl
     · exact (hy0ne0 (by rw [hsr₂, zero_smul, zero_smul, add_zero])).elim
     · exact (hy0ne (by rw [hsr₂, zero_smul, one_smul, zero_add])).elim
     · exact (hy0ne1 (by rw [hsr₂, one_smul, zero_smul, add_zero])).elim
@@ -155,8 +129,8 @@ theorem mem_of_mem_centralizer_torusQ1_two (hK : Nat.card K = 2) (hn : 5 ≤ n) 
       Units.ext (by rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix]; exact hS)
     apply eq_of_conj_eq_projectiveSL (by omega : 3 ≤ n)
     rw [hA, hAS, conjAut_toGL]
-  rcases eq_zero_or_eq_one_of_card_two hK s with rfl | rfl <;>
-    rcases eq_zero_or_eq_one_of_card_two hK r with rfl | rfl
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK s with rfl | rfl <;>
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK r with rfl | rfl
   ·
     exfalso
     apply Matrix.GeneralLinearGroup.det_ne_zero A
@@ -221,7 +195,7 @@ theorem inf_centralizer_eq_torusQ1_two {n : ℕ} {K : Type} [Field K] [Finite K]
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hcyc : IsCyclic X₀ := isCyclic_of_prime_card (p := 3) (by rw [hX₀c, hK])
     have hXc : X ≤ centralizer (X : Set G) :=
-      hX ▸ F4Pilot.le_centralizer_self_of_isCyclic (isCyclic_map_symm e hcyc)
+      hX ▸ le_centralizer_self_of_isCyclic (isCyclic_map_symm e hcyc)
     have hDX : D ≤ centralizer (X : Set G) := by
       rw [hDe, hX]
       exact map_symm_le_centralizer_map_symm e (blockSL_compl_le_centralizer hX₀)

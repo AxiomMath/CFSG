@@ -6,6 +6,9 @@ import CFSG.Certificates.PerfectCoverBound
 import CFSG.Quasithin.Background.SmithB51LnReal
 import CFSG.GH74.E2.DirectProd
 import CFSG.Adapters.StatedSLPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -389,7 +392,7 @@ private theorem blockSub_stable {W : Type} [CommGroup W] {K : Type} [Field K] {m
     (hRinv : ∀ (y : ↥L₂), ∀ v ∈ R, (ψ y : Matrix (Fin m) (Fin m) K) *ᵥ v ∈ R)
     {x : MulAut W} (hx : x ∈ L₁ ⊔ L₂) {u : W} (hu : e u ∈ blockSub (ι := Fin 2) R) :
     e (x u) ∈ blockSub (ι := Fin 2) R := by
-  obtain ⟨a, ha, c, hc, hac⟩ := (CFSG.GH74.E2.mem_sup_iff_of_commute hcomm).1 hx
+  obtain ⟨a, ha, c, hc, hac⟩ := (mem_sup_iff_of_comm hcomm).1 hx
   rw [← hac, MulAut.mul_apply]
   exact pres_left hπ₁ e he₁ ha (pres_right e he₂ hRinv hc hu)
 
@@ -425,7 +428,7 @@ private theorem psiR_det {π₂ : ↥(StatedSL 2 K) →* ↥L₂} (hπ₂ : Func
   have hperf : Group.IsPerfect ↥(StatedSL 2 K) :=
     CFSG.Open.StatedAPI.isPerfect_statedSL_two_of_four_le_card (K := K) (by rw [hK]; norm_num)
   obtain ⟨g, rfl⟩ := hπ₂.2 y
-  have h := congrArg Units.val (CFSG.Certificates.perfect_hom_comm_trivial
+  have h := congrArg Units.val (RankThree.PartTwo.Sec15.Wales154.eq_one_of_isPerfect
     ((Matrix.GeneralLinearGroup.det (n := Fin 2) (R := K)).comp ((psiRG hRinv b).comp π₂)) g)
   simpa [psiR, psiRG_apply] using h
 

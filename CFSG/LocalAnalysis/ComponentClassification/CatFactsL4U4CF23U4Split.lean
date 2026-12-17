@@ -25,7 +25,7 @@ theorem u4_split_false (hp : p ≠ 2)
     (hTZ : T ∉ sesqNormOneScalars h (stdHermForm h 4)) : False := by
   classical
   have : Finite K := h.finite
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   obtain ⟨T', hT'⟩ := le_range_toSesqUnitary h hY₂p hTY₂
   have hιt : ιU h (QuotientGroup.mk T') =
       QuotientGroup.mk' (sesqNormOneScalars h (stdHermForm h 4)) T := by

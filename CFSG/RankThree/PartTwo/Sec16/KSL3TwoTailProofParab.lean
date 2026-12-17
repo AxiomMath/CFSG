@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec16.Item1621StepsProofPara
 public import CFSG.LieType.SteinbergBRLinearSmallParabolic
 public import CFSG.RankThree.PartOne.S15K.ProjSLBridge
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.SteinbergBRParabolicTransport
 
 public section
 
@@ -27,10 +29,6 @@ open Matrix
         V.subgroupOf (inSubgroup perfectResidual (Subgroup.normalizer (V : Set G))) ≃*
         projSL 2 (GaloisField 2 m))
 
-theorem isElemAbelian_map {G G' : Type*} [Group G] [Group G'] {r : ℕ} (f : G →* G')
-    {V : Subgroup G} (hV : CFSG.Assembly.IsElemAbelian r V) :
-    CFSG.Assembly.IsElemAbelian r (V.map f) := CFSG.SectionRank.isElemAbelian_map hV _
-
 theorem parabConcl_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G') {b : G}
     {P : Subgroup G} {p m : ℕ} (h : ParabConcl (e b) (P.map e.toMonoidHom) p m) :
     ParabConcl b P p m := by
@@ -44,7 +42,7 @@ theorem parabConcl_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G'
       (inSubgroup perfectResidual (Subgroup.normalizer (V' : Set G'))).map ι := by
     rw [hN, Proof1623Para.inSubgroup_perfectResidual_map hιinj]
   obtain ⟨hn', ⟨q'⟩⟩ := Proof1623Para.exists_quot_map hιinj hn q
-  refine ⟨V'.map ι, X'.map ι, isElemAbelian_map ι hV'el, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨V'.map ι, X'.map ι, StandardType.ExcFrames.isElemAbelian_map_frame ι hV'el, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective hιinj, hV'c]
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := hx
@@ -64,20 +62,6 @@ theorem parabConcl_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G'
 
 variable {F : Type} [Field F]
 
-theorem mem_flagSpace_two {v : Fin 3 → F} : v ∈ flagSpace 3 F 2 ↔ v 2 = 0 := by
-  rw [mem_flagSpace]
-  constructor
-  · intro h
-    exact h 2 (by norm_num)
-  · intro h j hj
-    have : j = 2 := by
-      ext
-      have := j.2
-      simp only [Fin.val_two]
-      omega
-    rw [this]
-    exact h
-
 theorem conj_mem_radU {n : ℕ} {W : Submodule F (Fin n → F)} {g u : SpecialLinearGroup (Fin n) F}
     (hg : g ∈ stabilizer W) (hu : u ∈ radU F W) : g * u * g⁻¹ ∈ radU F W := by
   have hgW : ∀ w ∈ W, g.val *ᵥ w ∈ W := fun w hw => by
@@ -93,10 +77,10 @@ theorem conj_mem_radU {n : ℕ} {W : Submodule F (Fin n → F)} {g u : SpecialLi
       ← mulVec_mulVec]
   refine ⟨fun v => ?_, fun w hw => ?_⟩
   · have h1 := hgW _ (hu.1 ((g⁻¹).val *ᵥ v))
-    rw [mulVec_sub, val_mulVec_inv_val_mulVec] at h1
+    rw [mulVec_sub, sl_mulVec_inv_mulVec] at h1
     rw [hval]
     exact h1
-  · rw [hval, hu.2 _ (hgW' w hw), val_mulVec_inv_val_mulVec]
+  · rw [hval, hu.2 _ (hgW' w hw), sl_mulVec_inv_mulVec]
 
 @[expose] def uOneMat (F : Type) [Field F] : Matrix (Fin 3) (Fin 3) F :=
   !![1, 0, 1; 0, 1, 0; 0, 0, 1]
@@ -106,24 +90,24 @@ theorem conj_mem_radU {n : ℕ} {W : Submodule F (Fin n → F)} {g u : SpecialLi
 
 theorem uOne_mem_radU : uOne F ∈ radU F (flagSpace 3 F 2) := by
   refine ⟨fun v => ?_, fun w hw => ?_⟩
-  · rw [mem_flagSpace_two]
+  · rw [ASVolI.burnsideF411_mem_flag2]
     simp [uOne, uOneMat, dotProduct, Fin.sum_univ_three]
-  · rw [mem_flagSpace_two] at hw
+  · rw [ASVolI.burnsideF411_mem_flag2] at hw
     ext i
     fin_cases i <;> simp [uOne, uOneMat, Matrix.mulVec, dotProduct, Fin.sum_univ_three, hw]
 
 theorem diag_eq_one_of_mem_radU {u : SpecialLinearGroup (Fin 3) F}
     (hu : u ∈ radU F (flagSpace 3 F 2)) (i : Fin 3) : u.val i i = 1 := by
   have he0 : (Pi.single 0 1 : Fin 3 → F) ∈ flagSpace 3 F 2 := by
-    rw [mem_flagSpace_two]; simp
+    rw [ASVolI.burnsideF411_mem_flag2]; simp
   have he1 : (Pi.single 1 1 : Fin 3 → F) ∈ flagSpace 3 F 2 := by
-    rw [mem_flagSpace_two]; simp
+    rw [ASVolI.burnsideF411_mem_flag2]; simp
   fin_cases i
   · have h := congrFun (hu.2 _ he0) 0
     simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_three] using h
   · have h := congrFun (hu.2 _ he1) 1
     simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_three] using h
-  · have h := (mem_flagSpace_two).mp (hu.1 (Pi.single 2 1))
+  · have h := (ASVolI.burnsideF411_mem_flag2).mp (hu.1 (Pi.single 2 1))
     have h' : u.val 2 2 - 1 = 0 := by
       simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_three] using h
     exact sub_eq_zero.mp h'
@@ -175,8 +159,8 @@ theorem mem_stabilizer_of_normalizes [CharP F 2] {h : SpecialLinearGroup (Fin 3)
       ← mulVec_mulVec] at h2
     have h3 : (uOne F).val *ᵥ ((h⁻¹).val *ᵥ w) = (h⁻¹).val *ᵥ w := by
       have := congrArg (fun v => (h⁻¹).val *ᵥ v) h2
-      simpa only [inv_val_mulVec_val_mulVec] using this
-    rw [hW, mem_flagSpace_two]
+      simpa only [PartOne.AUTSL.coe_inv_mulVec_mulVec] using this
+    rw [hW, ASVolI.burnsideF411_mem_flag2]
     generalize (h⁻¹).val *ᵥ w = v at h3
     have h4 := congrFun h3 0
     simp only [uOne, uOneMat, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at h4
@@ -204,9 +188,9 @@ theorem normalizer_radU [Finite F] [CharP F 2] :
 theorem radU_commute {n : ℕ} {W : Submodule F (Fin n → F)} {u u' : SpecialLinearGroup (Fin n) F}
     (hu : u ∈ radU F W) (hu' : u' ∈ radU F W) : u * u' = u' * u := by
   apply Subtype.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
     show (u * u').val = u.val * u'.val from rfl, show (u' * u).val = u'.val * u.val from rfl,
     ← mulVec_mulVec, ← mulVec_mulVec]
   have e1 : u'.val *ᵥ v = v + (u'.val *ᵥ v - v) := by abel
@@ -214,29 +198,12 @@ theorem radU_commute {n : ℕ} {W : Submodule F (Fin n → F)} {u u' : SpecialLi
   rw [e1, mulVec_add, hu.2 _ (hu'.1 v), e2, mulVec_add, hu'.2 _ (hu.1 v)]
   abel
 
-theorem radU_mul_self [CharP F 2] {n : ℕ} {W : Submodule F (Fin n → F)}
-    {u : SpecialLinearGroup (Fin n) F} (hu : u ∈ radU F W) : u * u = 1 := by
-  apply Subtype.ext
-  apply Matrix.toLin'.injective
-  refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply,
-    show (u * u).val = u.val * u.val from rfl, ← mulVec_mulVec,
-    show (1 : SpecialLinearGroup (Fin n) F).val = 1 from rfl, one_mulVec]
-  have e2 : u.val *ᵥ v = v + (u.val *ᵥ v - v) := by abel
-  rw [e2, mulVec_add, hu.2 _ (hu.1 v)]
-  have : (u.val *ᵥ v - v) + (u.val *ᵥ v - v) = 0 := by
-    ext i
-    simp only [Pi.add_apply, Pi.zero_apply]
-    exact CharTwo.add_self_eq_zero _
-  calc u.val *ᵥ v + (u.val *ᵥ v - v) = v + ((u.val *ᵥ v - v) + (u.val *ᵥ v - v)) := by abel
-    _ = v := by rw [this, add_zero]
-
 theorem isElemAbelian_radU [CharP F 2] {n : ℕ} (W : Submodule F (Fin n → F)) :
     CFSG.Assembly.IsElemAbelian 2 ((radU F W).map (proj n F)) := by
-  refine isElemAbelian_map (proj n F) ⟨⟨⟨fun a b => Subtype.ext (radU_commute a.2 b.2)⟩⟩,
+  refine StandardType.ExcFrames.isElemAbelian_map_frame (proj n F) ⟨⟨⟨fun a b => Subtype.ext (radU_commute a.2 b.2)⟩⟩,
     fun u hu => ?_⟩
   rw [sq]
-  exact radU_mul_self hu
+  exact Quasithin.QP.radU_mul_self hu
 
 @[expose] def levMat (A : Matrix (Fin 2) (Fin 2) F) : Matrix (Fin 3) (Fin 3) F :=
   !![A 0 0, A 0 1, 0; A 1 0, A 1 1, 0; 0, 0, 1]
@@ -319,7 +286,7 @@ theorem parabConcl_of_le_levi {m : ℕ} (hm : 2 ≤ m)
   have hK : inSubgroup perfectResidual (Subgroup.normalizer (V : Set (projectiveSL 3 F))) = B := by
     rw [hNV]
   have hlevB : leviP F ≤ B :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect
+    PartOne.U4F.le_inSubgroup_perfectResidual_of_perfect
       leviP_le_stabilizer (isPerfect_leviP hF4)
   refine ⟨V, X, isElemAbelian_radU W, ?_, hXP, hXc, ?_, ?_, ?_, ?_⟩
   · rw [hcard, hFc, ← pow_mul]

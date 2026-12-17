@@ -10,18 +10,12 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.LieType.Universal.Spin CFSG.Quasithin.SmithCurtis
 
-private theorem c2slomqsi_spinMatrix_apply {K : Type*} [Field K] {σ : Type*} [Fintype σ]
-    [DecidableEq σ] {Q : QuadraticForm K (σ → K)} (x : spinGroup Q) (a b : σ) :
-    (spinMatrix Q x : Matrix σ σ K) a b = spinAction Q x (Pi.single b 1) a := by
-  rw [coe_spinMatrix, LinearMap.toMatrix'_apply]
-  rfl
-
 private theorem c2slomqsi_t0_torusD {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F]
     (i : Fin n) (a : Fˣ) {m : Fin n} (_hm : m.val = 0) :
     (spinMatrix (quadPlus n F) (torusD F hn i a) :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (Sum.inl m) (Sum.inl m) =
       ((a ^ longCoroot (rootIdxD n i) (rootIdxD' n i) true (rootSignD n i) m true : Fˣ) : F) := by
-  rw [c2slomqsi_spinMatrix_apply, ← plusVec_true, spinAction_torusD]
+  rw [LieType.Steinberg.SpinFrame.spinMatrix_apply, ← plusVec_true, spinAction_torusD]
   simp
 
 private theorem c2slomqsi_spinAction_torusD_e0 {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F]
@@ -37,19 +31,7 @@ private theorem c2slomqsi_t0_apply {n : ℕ} {F : Type} [Field F]
     (spinMatrix (quadPlus n F) h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
         (Sum.inl m) (Sum.inl m) =
       spinAction (quadPlus n F) h (plusVec n F m true) (Sum.inl m) := by
-  rw [c2slomqsi_spinMatrix_apply, ← plusVec_true]
-
-private theorem c2slomqsi_longCoroot_self {n : ℕ} (hn : 3 ≤ n) {m : Fin n}
-    (hm : m.val = 0) :
-    longCoroot (rootIdxD n m) (rootIdxD' n m) true (rootSignD n m) m true = 1 := by
-  have h1 : m.val + 1 < n := by omega
-  rw [rootIdxD_of_lt n h1, rootIdxD'_of_lt n h1, rootSignD_of_lt n h1]
-  have hne : m ≠ (⟨m.val + 1, h1⟩ : Fin n) := by
-    intro h
-    have hv := congrArg Fin.val h
-    simp only at hv
-    omega
-  simp [longCoroot, hne]
+  rw [LieType.Steinberg.SpinFrame.spinMatrix_apply, ← plusVec_true]
 
 private theorem c2slomqsi_longCoroot_ne {n : ℕ} (hn : 3 ≤ n) {m i : Fin n}
     (hm : m.val = 0) (hi : i ≠ m) :
@@ -120,7 +102,7 @@ private theorem c2slomqsi_exists_pow_of_units_hom {F : Type} [Field F] [Finite F
           congr 1
           rw [hcoe, map_pow]
 
-private theorem c2slomqsi_d'Scalar_eq_dScalar {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F]
+public theorem c2slomqsi_d'Scalar_eq_dScalar {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F]
     [Finite F] [CharP F 2] {k : Type*} [Field k] (χ : spinGroup (quadPlus n F) → k)
     (i : Fin n) :
     (omPlusCurtisDatum n F hn).d'Scalar χ i = (omPlusCurtisDatum n F hn).dScalar χ i :=
@@ -235,7 +217,7 @@ theorem omq_omPlus_label_of_single {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F]
           rw [show t0 (torusD F hn m a) =
             ((a ^ longCoroot (rootIdxD n m) (rootIdxD' n m) true (rootSignD n m) m true : Fˣ)
               : F) from c2slomqsi_t0_torusD hn m a hm,
-            c2slomqsi_longCoroot_self hn hm, zpow_one]
+            c2slomqnb_longCoroot_self hn hm, zpow_one]
         have hchi : χ (torusD F hn m a) = 1 := by simpa [hc₀, θ] using hc₀val a
         rw [hchi, ht0]
         exact (hpow_card a).symm
@@ -279,7 +261,7 @@ theorem omq_omPlus_label_of_single {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F]
           rw [show t0 (torusD F hn m a) =
             ((a ^ longCoroot (rootIdxD n m) (rootIdxD' n m) true (rootSignD n m) m true : Fˣ)
               : F) from c2slomqsi_t0_torusD hn m a hm,
-            c2slomqsi_longCoroot_self hn hm, zpow_one]
+            c2slomqnb_longCoroot_self hn hm, zpow_one]
         have hchi : χ (torusD F hn m a) = ι (a : F) ^ c₀ := by simpa [θ] using hc₀val a
         rw [hchi, ht0]
       · have hival : i.val ≠ 0 := fun h => hi (Fin.ext (by rw [h, hm]))

@@ -59,9 +59,7 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
@@ -72,7 +70,6 @@ public import CFSG.Quasithin.Background.FFC8A
 public import CFSG.Quasithin.Background.G64ProofBasic
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S151cA2
 public import CFSG.Quasithin.EmptyFaithful.S151cCases
@@ -124,13 +121,9 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -158,7 +151,7 @@ theorem sylowAutBoundAll_thirtyOne_split
     · rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_G2]
       norm_num
     · exact CFSG.RankThree.PartOne.KGD.not_dvd_card_weylGroup_D4 (by norm_num) (by norm_num)
-    · rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_F4]
+    · rw [Monster.B.Geometry.card_f4WeylGroup]
       norm_num
   refine CFSG.Quasithin.KGC31.SylowAutBoundAll.of_abelian_index
     (D := (torusGroup τ K).subgroupOf (adjointGroup τ K)) ?_ ?_ ?_
@@ -224,7 +217,7 @@ theorem sylowAutBoundAll_thirtyOne_split
           rw [rootDiagUnit_pow, ha31, rootDiagUnit_one]
         have hd_P : (⟨rootDiagUnit τ a, hd_adj⟩ : C) ∈ (P : Subgroup C) :=
           CFSG.Quasithin.KGC31.sylow_mem_of_comm P hPD hDCcomm hd_D
-            (CFSG.Quasithin.KGC31.zpowers_isPGroup_of_pow hd_pow)
+            (isPGroup_zpowers_four hd_pow)
         have hmemV : rootDiagUnit τ a ∈ V := Subgroup.mem_map_of_mem C.subtype hd_P
         exact ((Subgroup.mem_centralizer_iff.1 hyV) _ hmemV).symm
       exact CFSG.StandardType.PhiTwoRootGen.mem_torusGroup_of_forall_commute_zetaVec

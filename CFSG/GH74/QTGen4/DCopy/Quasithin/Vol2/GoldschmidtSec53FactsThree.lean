@@ -7,6 +7,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec3Lemmas
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsExt
 import CFSG.Quasithin.Vol2.Ch5Sec1Basic
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Shared.Quasithin.Vol2.Ch5Sec3Statements
 
 public section
 
@@ -181,8 +182,8 @@ theorem facts_iii_F4 (h527 : Stmt5_2_7_F4) (hyp : Hyp5_2_4 G T M L V H B D L₂ 
     (centerOf_K_le_centerOf_S_F4 Φ h527 hyp hpc2 hS.le₂)
     (centerOf_L_ne_bot Φ hpc1 hS.ne₁) (centerOf_K_ne_bot Φ hpc2 hS.ne₂)
     (centerOf_inf_eq_bot_F4 Φ h527 hyp hpc1 hpc2 hS)
-    ((T_le_normalizer_L hyp).trans (normalizer_le_normalizer_centerOf L))
-    ((T_le_normalizer_K hyp).trans (normalizer_le_normalizer_centerOf (oTwoUpper H)))
+    ((T_le_normalizer_L hyp).trans (normalizer_le_normalizer_centerOf_self L))
+    ((T_le_normalizer_K hyp).trans (normalizer_le_normalizer_centerOf_self (oTwoUpper H)))
     (fun x hx y hy hx1 hy1 => h2.1 x hx hx1 y hy hy1)
     (fun x hx y hy hx1 hy1 => h2.2 x hx hx1 y hy hy1)
     (third_transitive_F4 Φ h527 hyp hpc1 hpc2 hS)

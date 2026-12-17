@@ -3,10 +3,16 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DGroupQuotientNotTwoGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddSubgroupLeNormalIndexTwo
-public meta import Mathlib.GroupTheory.Perm.Support
+public meta import Mathlib.GroupTheory.Perm.Support.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Disjoint
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public meta import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public meta import Mathlib.GroupTheory.Perm.Sign
 public meta import Mathlib.Algebra.Group.End
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 namespace CFSG
 end CFSG
@@ -27,40 +33,6 @@ namespace CFSG.GorensteinWalter
 universe u
 
 open Equiv
-
-private lemma all_swaps_conjugate :
-    ∀ t s : Equiv.Perm (Fin 4), t.support.card = 2 → s.support.card = 2 →
-      ∃ g : Equiv.Perm (Fin 4), g * t * g⁻¹ = s := by
-  intro t s ht hs
-  revert t s ht hs
-  decide
-
-set_option maxRecDepth 10000 in
-private lemma all_four_cycles_conjugate :
-    ∀ t s : Equiv.Perm (Fin 4), t.support.card = 4 → t ^ 2 ≠ 1 →
-      s.support.card = 4 → s ^ 2 ≠ 1 →
-        ∃ g : Equiv.Perm (Fin 4), g * t * g⁻¹ = s := by
-  intro t s ht ht2 hs hs2
-  revert t s ht ht2 hs hs2
-  decide
-
-set_option maxRecDepth 10000 in
-private lemma four_cycles_product_swap :
-    ∀ t : Equiv.Perm (Fin 4), t.support.card = 4 → t ^ 2 ≠ 1 →
-      ∃ u v : Equiv.Perm (Fin 4),
-        u.support.card = 4 ∧ u ^ 2 ≠ 1 ∧
-        v.support.card = 4 ∧ v ^ 2 ≠ 1 ∧
-          (t * u * v).support.card = 2 := by
-  intro t ht ht2
-  revert t ht ht2
-  decide
-
-private lemma odd_class_swap_or_four_cycle :
-    ∀ t : Equiv.Perm (Fin 4), t.sign = -1 →
-      t.support.card = 2 ∨ (t.support.card = 4 ∧ t ^ 2 ≠ 1) := by
-  intro t ht
-  revert t ht
-  decide
 
 private lemma sign_ne_one_eq_neg_one :
     ∀ t : Equiv.Perm (Fin 4), t.sign ≠ 1 → t.sign = -1 := by
@@ -111,7 +83,7 @@ public theorem normal_two_subgroup_le_alternating_of_perm_four
     exact htA (by rw [Perm.mem_alternatingGroup]; exact hs)
   have hsign : (t : Equiv.Perm (Fin 4)).sign = -1 :=
     sign_ne_one_eq_neg_one (t : Equiv.Perm (Fin 4)) hnotsign
-  rcases odd_class_swap_or_four_cycle (t : Equiv.Perm (Fin 4)) hsign with
+  rcases certificate6 (t : Equiv.Perm (Fin 4)) hsign with
     htSwap | htFour
   · have hclosure : Subgroup.closure
         ({σ : Equiv.Perm (Fin 4) | σ.IsSwap} : Set _) = ⊤ :=
@@ -122,8 +94,8 @@ public theorem normal_two_subgroup_le_alternating_of_perm_four
       apply (Subgroup.closure_le _).2
       intro σ hσ
       have hσswap : σ.IsSwap := hσ
-      have hσcard : σ.support.card = 2 := Equiv.Perm.card_support_eq_two.mpr hσswap
-      rcases all_swaps_conjugate (t : Equiv.Perm (Fin 4)) σ htSwap hσcard with ⟨g, hg⟩
+      have hσcard : σ.supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.mpr hσswap
+      rcases certificate3 (t : Equiv.Perm (Fin 4)) σ htSwap hσcard with ⟨g, hg⟩
       have hmem := hTnormal.conj_mem (t : Equiv.Perm (Fin 4)) htT g
       simpa [hg] using hmem
     have hwhole : IsPGroup 2 (Equiv.Perm (Fin 4)) := by
@@ -131,15 +103,15 @@ public theorem normal_two_subgroup_le_alternating_of_perm_four
       exact hT2.of_equiv (Subgroup.topEquiv (G := Equiv.Perm (Fin 4)))
     exact False.elim (not_isPGroup_two_perm_four hwhole)
   · rcases htFour with ⟨hfour, hsquare⟩
-    rcases four_cycles_product_swap (t : Equiv.Perm (Fin 4)) hfour hsquare with
+    rcases certificate5 (t : Equiv.Perm (Fin 4)) hfour hsquare with
       ⟨u, v, hUV⟩
     rcases hUV with ⟨hu1, hu2, hv1, hv2, hprod⟩
     have huT : (u : Equiv.Perm (Fin 4)) ∈ T := by
-      rcases all_four_cycles_conjugate (t : Equiv.Perm (Fin 4)) u hfour hsquare hu1 hu2 with ⟨g, hg⟩
+      rcases certificate4 (t : Equiv.Perm (Fin 4)) u hfour hsquare hu1 hu2 with ⟨g, hg⟩
       have hmem := hTnormal.conj_mem (t : Equiv.Perm (Fin 4)) htT g
       simpa [hg] using hmem
     have hvT : (v : Equiv.Perm (Fin 4)) ∈ T := by
-      rcases all_four_cycles_conjugate (t : Equiv.Perm (Fin 4)) v hfour hsquare hv1 hv2 with ⟨g, hg⟩
+      rcases certificate4 (t : Equiv.Perm (Fin 4)) v hfour hsquare hv1 hv2 with ⟨g, hg⟩
       have hmem := hTnormal.conj_mem (t : Equiv.Perm (Fin 4)) htT g
       simpa [hg] using hmem
     have hswapT : (t * u * v : Equiv.Perm (Fin 4)) ∈ T :=
@@ -153,8 +125,8 @@ public theorem normal_two_subgroup_le_alternating_of_perm_four
       apply (Subgroup.closure_le _).2
       intro σ hσ
       have hσswap : σ.IsSwap := hσ
-      have hσcard : σ.support.card = 2 := Equiv.Perm.card_support_eq_two.mpr hσswap
-      rcases all_swaps_conjugate (t * u * v) σ hprod hσcard with ⟨g, hg⟩
+      have hσcard : σ.supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.mpr hσswap
+      rcases certificate3 (t * u * v) σ hprod hσcard with ⟨g, hg⟩
       have hmem := hTnormal.conj_mem (t * u * v) hswapT g
       simpa [hg] using hmem
     have hwhole : IsPGroup 2 (Equiv.Perm (Fin 4)) := by

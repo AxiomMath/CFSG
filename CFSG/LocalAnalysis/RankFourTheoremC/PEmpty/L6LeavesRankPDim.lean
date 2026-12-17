@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesRankPDimCore
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -147,7 +148,7 @@ theorem card_ge_of_faithful_nonabelian {f p : ℕ} (hf : f.Prime) (hp : p.Prime)
   have : Fact p.Prime := ⟨hp⟩
   have hWp : IsPGroup f W := fun g => ⟨1, by simpa using hpow g⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hWp
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hn
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hn
   let φ : MulAut W ≃* GL (Fin n) (ZMod f) := CFSG.SectionRank.Ccomm.elemAutEquivGL e
   let toEnd : GL (Fin n) (ZMod f) →* Module.End (ZMod f) (Fin n → ZMod f) :=
     (Matrix.toLinAlgEquiv' (R := ZMod f) (n := Fin n)).toAlgHom.toMonoidHom.comp

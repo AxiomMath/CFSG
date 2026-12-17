@@ -24,7 +24,7 @@ theorem fittingSubgroup_map_mulEquiv (e : A ≃* B) :
 theorem generalizedFitting_map_mulEquiv (e : A ≃* B) :
     (generalizedFitting A).map e.toMonoidHom = generalizedFitting B := by
   rw [generalizedFitting, generalizedFitting, Subgroup.map_sup, fittingSubgroup_map_mulEquiv,
-    layer_map_mulEquiv]
+    Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer]
 
 theorem fittingSubgroup_map_le_of_surjective {C R : Type*} [Group C] [Group R] [Finite C]
     (ψ : C →* R) (hψ : Function.Surjective ψ) : (fittingSubgroup C).map ψ ≤ fittingSubgroup R := by
@@ -35,3 +35,13 @@ theorem fittingSubgroup_map_le_of_surjective {C R : Type*} [Group C] [Group R] [
   exact le_sSup ⟨hn, hnil⟩
 
 end CFSG.WholeGroup
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Final
+
+public theorem map_generalizedFitting_equiv {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
+    (e : A ≃* B) : (generalizedFitting A).map e.toMonoidHom = generalizedFitting B :=
+  CFSG.WholeGroup.generalizedFitting_map_mulEquiv e
+
+end CFSG.GH74.GLS.Stage2.Final

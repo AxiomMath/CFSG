@@ -146,7 +146,7 @@ theorem chi_xbar_ne_one : chi xbar ≠ 1 := by
     exact (smul_eq_zero.1 this).resolve_left two_ne_zero
   have hu : uQ (shortCls isShortCoord_rStar) ≠ 0 := by
     intro h0
-    have := uQ_dotProduct_uQ_self (shortCls isShortCoord_rStar)
+    have := Griess.uQ_dotProduct_self (shortCls isShortCoord_rStar)
     rw [h0, zero_dotProduct] at this
     norm_num at this
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hu

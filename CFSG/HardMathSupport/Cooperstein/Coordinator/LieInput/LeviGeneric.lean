@@ -14,29 +14,6 @@ section Generic
 
 variable {K Y : Type} [Group K] [Group Y]
 
-theorem leviM_mono_gen {D : UniversalRootDatum K} {J J' : Set (Fin D.rank)} (h : J ⊆ J') :
-    leviM D J ≤ leviM D J' :=
-  iSup₂_le fun _i hi => rankOne_le_leviM (h hi)
-
-theorem leviM_le_centralizer_of_rankOne {D : UniversalRootDatum K} {J J' : Set (Fin D.rank)}
-    (h : ∀ i ∈ J, ∀ j ∈ J', rankOne D.rootGroup i ≤
-      Subgroup.centralizer (rankOne D.rootGroup j : Set K)) :
-    leviM D J ≤ Subgroup.centralizer ((leviM D J' : Subgroup K) : Set K) := by
-  refine iSup₂_le fun i hi x hx => ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have : leviM D J' ≤ Subgroup.centralizer ({x} : Set K) := by
-    refine iSup₂_le fun j hj y hy => ?_
-    have hc := h i hi j hj hx
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro z hz
-    rw [Set.mem_singleton_iff] at hz
-    subst hz
-    exact (hc y hy).symm
-  have h2 := this hy
-  rw [Subgroup.mem_centralizer_iff] at h2
-  exact (h2 x rfl).symm
-
 theorem decomp_of_chev (π : K →* Y)
     (hker : ∀ z ∈ π.ker, z ∈ Subgroup.center K)
     (A G : Subgroup K) (hA : A ≤ Subgroup.normalizer (G : Set K)) {M : Type} [Group M]

@@ -3,17 +3,16 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511K
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511M
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.Foote5
 
 open CFSG Subgroup CFSG.GH74.GLS.IVK.Lifted
-
-theorem commute_of_mul_sq_L512 {X : Type*} [Group X] {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * (a * b) = 1) : a * b = b * a := by
-  have h1 : a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left hab
-  rw [h1, mul_inv_rev, inv_eq_of_mul_eq_one_left ha, inv_eq_of_mul_eq_one_left hb]
 
 section DSDFour
 
@@ -36,7 +35,7 @@ theorem dsd_mem_of_commute_L512 (hM : IsPGroup 2 M) {A : Subgroup M} (hA : IsCyc
     by_cases hcc : c * c = 1
     · by_cases hc1 : c = 1
       · exact Or.inl hc1
-      · exact Or.inr (CFSG.GH74.GLS.Stage1.Thm3.Sec6.B.cyclic_invol_unique hA hcA (mul_mem hu hu)
+      · exact Or.inr (cyc_inv_unique hA hcA (mul_mem hu hu)
           hcc hww hc1 hw1)
     · exfalso
       obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hM) c
@@ -93,7 +92,7 @@ theorem dsd_mem_of_commute_four_L512 (hM : IsPGroup 2 M) (hD : DSDData M) {a b :
   have hout : a ∉ A ∨ b ∉ A := by
     by_contra h
     push Not at h
-    exact hab (CFSG.GH74.GLS.Stage1.Thm3.Sec6.B.cyclic_invol_unique hA h.1 h.2 ha2 hb2 ha1 hb1)
+    exact hab (cyc_inv_unique hA h.1 h.2 ha2 hb2 ha1 hb1)
   rcases hout with haA | hbA
   · have hb := dsd_mem_of_commute_L512 hM hA hu hu4 hinv haA hc.symm
     have hd := dsd_mem_of_commute_L512 hM hA hu hu4 hinv haA hda
@@ -177,7 +176,7 @@ theorem conj_cube_of_fpf_L512 {V : Subgroup G} (hV4 : Nat.card V = 4) (hVsq : �
     (hv : v ∈ V) :
     g ^ 3 * v * (g ^ 3)⁻¹ = v ∧ v * (g * v * g⁻¹) * (g ^ 2 * v * (g ^ 2)⁻¹) = 1 := by
   have hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    commute_of_mul_sq_L512 (hVsq a ha) (hVsq b hb) (hVsq _ (mul_mem ha hb))
+    comm_of_sq_eq_one (hVsq a ha) (hVsq b hb) (hVsq _ (mul_mem ha hb))
   obtain ⟨v₁, hv₁⟩ : ∃ w, g * v * g⁻¹ = w := ⟨_, rfl⟩
   obtain ⟨v₂, hv₂⟩ : ∃ w, g * v₁ * g⁻¹ = w := ⟨_, rfl⟩
   obtain ⟨v₃, hv₃⟩ : ∃ w, g * v₂ * g⁻¹ = w := ⟨_, rfl⟩

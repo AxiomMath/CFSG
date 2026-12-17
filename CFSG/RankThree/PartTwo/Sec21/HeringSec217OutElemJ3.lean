@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutLocal
 public import CFSG.Holt.SmallGroups
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -20,7 +25,7 @@ theorem card_normalizer_le_of_A6 {X : Type*} [Group X] [Finite X]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfac : (Nat.card X).factorization 3 = 2 := by
     rw [hX, show (360 : ℕ) = 3 ^ 2 * 40 by norm_num]
-    exact CFSG.RankThree.PartOne.factorization_pow_mulG Nat.prime_three (by norm_num)
+    exact factorization_pow_mul Nat.prime_three (by norm_num)
   let P : Sylow 3 X := Sylow.ofCard E (by rw [hE, hfac]; norm_num)
   have hPE : (P : Subgroup X) = E := rfl
   have hn1 : Nat.card (Sylow 3 X) ≡ 1 [MOD 3] := card_sylow_modEq_one 3 X
@@ -40,7 +45,7 @@ theorem card_normalizer_le_of_A6 {X : Type*} [Group X] [Finite X]
       rw [h0, Subgroup.card_bot] at hE; omega
     · rw [hPE] at h0
       rw [h0, Subgroup.card_top, hX] at hE; omega
-  have hfact := CFSG.Holt.SmallGroups.card_le_factorial_index hne_top
+  have hfact := card_le_factorial_index hne_top
   rw [hX] at hfact
   set n := (normalizer ((P : Subgroup X) : Set X)).index with hn
   have hndvd : n ∣ 40 := by rw [← hidxE, ← hn2]; exact hn3
@@ -55,13 +60,6 @@ theorem card_normalizer_le_of_A6 {X : Type*} [Group X] [Finite X]
   rw [hX] at hcard
   have : Nat.card (normalizer ((P : Subgroup X) : Set X)) ≤ 36 := by nlinarith
   exact this
-
-theorem mem_normalizer_inf_out {Y : Type*} [Group Y] {F I : Subgroup Y} {g : Y}
-    (hF : g ∈ normalizer (F : Set Y)) (hI : g ∈ normalizer (I : Set Y)) :
-    g ∈ normalizer ((F ⊓ I : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff] at *
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hF x, hI x]
 
 section Main
 
@@ -78,7 +76,7 @@ theorem exists_u_J3Plain {Y : Type} [Group Y] [Finite Y] (e : Y ≃* NativeSpora
     {u₀ : Y} (hu₀N : u₀ ∈ normalizer (F : Set Y)) (hu₀ : orderOf u₀ = 8) :
     ∃ u : Y, u ∈ normalizer (F : Set Y) ∧ orderOf u = 8 ∧
       u ∈ normalizer ((zpowers l : Subgroup Y) : Set Y) ∧ u ∉ centralizer ({l} : Set Y) := by
-  obtain ⟨hFcomm, hF3⟩ := isElementaryAbelian_iff.1 hF
+  obtain ⟨hFcomm, hF3⟩ := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hF
   have hl3 : l ^ 3 = 1 := hF3 l hlF
   obtain ⟨I, hIC, hIperf, ⟨eI⟩, hImax, hC1080, hD3, hDI, hDcomm, hCeq⟩ :=
     centralizer_structure_J3Plain e hl3 hl1 h5
@@ -119,17 +117,17 @@ theorem exists_u_J3Plain {Y : Type} [Group Y] [Finite Y] (e : Y ≃* NativeSpora
         zpowers l ⊔ (I ⊓ normalizer ((F ⊓ I : Subgroup Y) : Set Y)) := by
       intro y hy
       have hyC : y ∈ zpowers l ⊔ I := by rw [hCeq]; exact hy.2
-      obtain ⟨d, hd, i, hi, rfl⟩ := (mem_sup_of_commute hDIcomm).1 hyC
+      obtain ⟨d, hd, i, hi, rfl⟩ := (GL83.CompFam.mem_sup_of_commute hDIcomm).1 hyC
       have hdN : d ∈ N := Subgroup.le_normalizer ((Subgroup.zpowers_le.2 hlF) hd)
       have hiN : i ∈ N := by
         have := N.mul_mem (N.inv_mem hdN) hy.1
         simpa using this
       have hi' : i ∈ normalizer ((F ⊓ I : Subgroup Y) : Set Y) :=
-        mem_normalizer_inf_out hiN (Subgroup.le_normalizer hi)
+        mem_normalizer_inf_of_mem hiN (Subgroup.le_normalizer hi)
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right ⟨hi, hi'⟩)
     have hM₀N : (I ⊓ normalizer ((F ⊓ I : Subgroup Y) : Set Y)) ≤
         normalizer ((zpowers l : Subgroup Y) : Set Y) := by
-      refine le_trans ?_ (centralizer_le_normalizer' (zpowers l))
+      refine le_trans ?_ (centralizer_le_normalizer_set (zpowers l))
       intro x hx
       rw [Subgroup.mem_centralizer_iff]
       intro d hd
@@ -159,7 +157,7 @@ theorem exists_u_J3Plain {Y : Type} [Group Y] [Finite Y] (e : Y ≃* NativeSpora
     intro hB
     have hne : (n : Y) * l * (n : Y)⁻¹ ≠ 1 := fun h1 => hl1 (conj_eq_one_iff.1 h1)
     have h1 := hB₁3B _ hB hne
-    rw [card_cent_conj] at h1
+    rw [natCard_centralizer_conj] at h1
     omega
   let φ : ↥N ⧸ ((N ⊓ centralizer ({l} : Set Y)).subgroupOf N) → Y :=
     Quotient.lift (fun n : ↥N => (n : Y) * l * (n : Y)⁻¹) (by

@@ -1,7 +1,10 @@
 module
 
-public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalBridge
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.CoverA6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.QuotientCentralizer
+public import CFSG.RankThree.PartTwo.KFacts.K426A6
+public import CFSG.Sporadic.Schreier.PairJ3CertBase
 
 public section
 
@@ -31,14 +34,14 @@ theorem SplitShapeAt.of_centralizer_eq {p : ℕ} {k k' : Q}
 
 theorem SplitShapeAt.pow {c : Q} (hc : c ^ 3 = 1) {e : ℕ} (he : e = 1 ∨ e = 2)
     (h : SplitShapeAt 3 c) : SplitShapeAt 3 (c ^ e) :=
-  SplitShapeAt.of_centralizer_eq (CFSG.Quasithin.Kleidman.centralizer_pow_eq hc he).symm h
+  SplitShapeAt.of_centralizer_eq (centralizer_pow_eq_of_pow_three hc he).symm h
 
 variable [Finite Q] [Finite Q']
 
 theorem SplitShapeAt.of_equiv {p : ℕ} (hp : p.Prime) (e : Q ≃* Q') {k : Q}
     (h : SplitShapeAt p k) : SplitShapeAt p (e k) := by
   have hmap : (Subgroup.centralizer ({k} : Set Q)).map e.toMonoidHom =
-      Subgroup.centralizer ({e k} : Set Q') := map_centralizer_singleton e k
+      Subgroup.centralizer ({e k} : Set Q') := lmap_centralizer e k
   rcases h with hc | ⟨J, hJ, hu, hG⟩
   · left
     rw [← hmap]
@@ -51,7 +54,7 @@ theorem SplitShapeAt.of_equiv {p : ℕ} (hp : p.Prime) (e : Q ≃* Q') {k : Q}
       have h1 := glaPComponent_map_equiv hp e.symm hI'
       have hmap' : (Subgroup.centralizer ({e k} : Set Q')).map e.symm.toMonoidHom =
           Subgroup.centralizer ({k} : Set Q) := by
-        rw [map_centralizer_singleton e.symm (e k)]
+        rw [lmap_centralizer e.symm (e k)]
         simp
       rw [hmap'] at h1
       have h2 := hu _ h1

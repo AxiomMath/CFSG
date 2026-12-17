@@ -96,7 +96,7 @@ theorem step21_of_not_le {S : Setting4 G T L V}
   have P := S.plusData_X13820
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
   have hXH : S.X13820 ≤ H := P.le_L1.trans (le_sup_left.trans hH.1.1)
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hP' : IsPSL 3 2 1 (L32A.cStar K) := IsPSL.of_mulEquiv (L32A.C.cStarEquiv K).symm hP
   have hX3 : (pCoreOf 2 (oTwoUpper S.X13820)).relIndex (oTwoUpper S.X13820) = 3 := by
     rw [← P.eq]

@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9B
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Quot
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3P34Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -81,7 +83,7 @@ theorem l28end_endgame3_exists_centralizer_ne_bot (hS : Setting G) (hU0 : FullCo
     have h3 : 3 ≤ Open.pRank 3 F := by omega
     exact hesc (le_of_three_le_pRank_inf hD1 hp hM hH2
       (h3.trans (CFSG.PreuniquenessRankFour.Helpers.pRank_mono 3 hp3 (le_inf hFH.le hFM))))
-  have hrk : Open.pRank 3 H ≤ 2 := (pRank_eq_of_isSylowOf3 hp3 hFH) ▸ hrkF
+  have hrk : Open.pRank 3 H ≤ 2 := (RankFourTheoremC.pRank_eq_of_isSylowOf hp3 hFH) ▸ hrkF
   have hFab : IsMulCommutative F :=
     hAb S R₀ F hS2 hSne hUS hesc hR₀2 hR₀O hR₀S hUR₀ hR₀n hFH hUF hFM hrkF
   have hwcF := l28end_wc_of_abelian hx3 hwc (l28end_omega1_eq hFab hUF hU hUc hrkF)
@@ -117,13 +119,13 @@ theorem l28end_endgame3_exists_centralizer_ne_bot (hS : Setting G) (hU0 : FullCo
   rcases gl83Generic4_9B_holds hInn hWC hyp with hΓtop | ⟨K, hKn, hKC, hKΓ⟩
   ·
     exfalso
-    have hObbot : Ob = ⊥ := eq_bot_of_normalized_coprime3 hcore hObcop
+    have hObbot : Ob = ⊥ := RankFourTheoremC.eq_bot_of_normalized_coprime hcore hObcop
       (fun g o ho => hObΓ g (by rw [hΓtop]; exact mem_top g) o ho)
     apply hR₀n
     intro r hr
     obtain ⟨hrH, hrb⟩ := hRb r hr
     rw [hObbot, Subgroup.mem_bot] at hrb
-    exact mem_glbPrimeCore_of_mk_eq_one_three hrH hrb
+    exact RankFourTheoremC.mem_glbPrimeCore_of_mk_eq_one hrH hrb
   ·
     intro hbot
     have hcentr := centralizes_of_normal_centralizer3 hcore hxo' hObcop hObΓ hxΓ hKn hKC hKΓ
@@ -135,7 +137,7 @@ theorem l28end_endgame3_exists_centralizer_ne_bot (hS : Setting G) (hU0 : FullCo
       have h1 := hcentr _ hrb
       have hmem : r * x * r⁻¹ * x⁻¹ ∈ H :=
         H.mul_mem (H.mul_mem (H.mul_mem hrH hxH) (H.inv_mem hrH)) (H.inv_mem hxH)
-      refine mem_glbPrimeCore_of_mk_eq_one_three hmem ?_
+      refine RankFourTheoremC.mem_glbPrimeCore_of_mk_eq_one hmem ?_
       change π (⟨r, hrH⟩ * ⟨x, hxH⟩ * ⟨r, hrH⟩⁻¹ * ⟨x, hxH⟩⁻¹) = 1
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, h1, mul_inv_cancel_right, mul_inv_cancel]
     have hmaps : ∀ r ∈ R₀, r * x * r⁻¹ * x⁻¹ ∈ R₀ := by
@@ -203,7 +205,7 @@ theorem l28end_false_three_of_plane (hS : Setting G) (hU0 : FullCoreLocal G) (hD
     (by norm_num) hUp hUM hOle hOM hOcop hL43 hS₁ hS₁M hTloc hint hSO
   have hS2 : IsPGroup 2 (S₁ ⊓ T : Subgroup G) := hS₁.1.to_inf_left
   have hUS : U ≤ normalizer ((S₁ ⊓ T : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁ T hS₁.2.1 hT.2.1
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁ T hS₁.2.1 hT.2.1
   have hesc : ¬ normalizer ((S₁ ⊓ T : Subgroup G) : Set G) ≤ M :=
     relative_pair_intersection_normalizer_escapes M S₁ T hS₁.1 hS₁M hTM hint
   have hend := l28end_endgame3_exists_centralizer_ne_bot hS hU0 hD1 hInn hWC hp hM hU hUc hUP

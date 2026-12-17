@@ -8,6 +8,8 @@ import CFSG.Quasithin.Background.C126NatDMin
 import CFSG.Quasithin.Background.C126NatBlock
 import CFSG.Quasithin.EmptyFaithful.R3c21B
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -54,10 +56,6 @@ theorem not_isPGroup_of_isQuasisimple [Finite Q] {L : Subgroup Q} (hL : Open.IsQ
   intro h
   have := nontrivial_of_isQuasisimple hL
   exact false_of_isPGroup_of_perfect h hL.1
-
-theorem commutator_eq_self_of_isQuasisimple {L : Subgroup Q} (hL : Open.IsQuasisimple ↥L) :
-    ⁅L, L⁆ = L := by
-  rw [← Subgroup.map_subtype_commutator, hL.1, Subgroup.map_top, Subgroup.range_subtype]
 
 theorem le_centerOf_or_eq_of_isQuasisimple {L N : Subgroup Q} (hL : Open.IsQuasisimple ↥L)
     (hNL : N ≤ L) (hN : L ≤ Subgroup.normalizer (N : Set Q)) : N ≤ centerOf L ∨ N = L := by
@@ -119,31 +117,6 @@ end Elementary
 
 section Normalizer
 
-theorem mem_normalizer_map_of_mem {K P : Type*} [Group K] [Group P] (f : K →* P)
-    {N : Subgroup K} {k : K} (hk : k ∈ Subgroup.normalizer (N : Set K)) :
-    f k ∈ Subgroup.normalizer ((N.map f : Subgroup P) : Set P) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    exact ⟨k * n * k⁻¹, (Subgroup.mem_normalizer_iff.1 hk n).1 hn, by simp⟩
-  · rintro ⟨n, hn, e⟩
-    refine ⟨k⁻¹ * n * k, ?_, ?_⟩
-    · refine (Subgroup.mem_normalizer_iff.1 hk (k⁻¹ * n * k)).2 ?_
-      rw [show k * (k⁻¹ * n * k) * k⁻¹ = n by group]
-      exact hn
-    · rw [map_mul, map_mul, map_inv, e]
-      group
-
-theorem mem_normalizer_sup {G : Type*} [Group G] {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hA' : x⁻¹ ∈ Subgroup.normalizer (A : Set G) := (Subgroup.normalizer (A : Set G)).inv_mem hA
-  have hB' : x⁻¹ ∈ Subgroup.normalizer (B : Set G) := (Subgroup.normalizer (B : Set G)).inv_mem hB
-  refine B6.mem_normalizer_of_conjSub_le ?_ ?_
-  · rw [map_sup, B6.conjSub_eq_self hA, B6.conjSub_eq_self hB]
-  · rw [map_sup, B6.conjSub_eq_self hA', B6.conjSub_eq_self hB']
-
 theorem conj_mem_centerOf {Q : Type*} [Group Q] {L : Subgroup Q} {y : Q}
     (hy : y ∈ Subgroup.normalizer (L : Set Q)) {z : Q} (hz : z ∈ centerOf L) :
     y * z * y⁻¹ ∈ centerOf L := by
@@ -156,15 +129,6 @@ theorem conj_mem_centerOf {Q : Type*} [Group Q] {L : Subgroup Q} {y : Q}
   calc l * (y * z * y⁻¹) = y * ((y⁻¹ * l * y) * z) * y⁻¹ := by group
     _ = y * (z * (y⁻¹ * l * y)) * y⁻¹ := by rw [hc]
     _ = y * z * y⁻¹ * l := by group
-
-theorem mem_normalizer_centerOf {Q : Type*} [Group Q] {L : Subgroup Q} {y : Q}
-    (hy : y ∈ Subgroup.normalizer (L : Set Q)) :
-    y ∈ Subgroup.normalizer ((centerOf L : Subgroup Q) : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨fun hz => conj_mem_centerOf hy hz, fun hz => ?_⟩
-  have := conj_mem_centerOf ((Subgroup.normalizer (L : Set Q)).inv_mem hy) hz
-  simpa [mul_assoc] using this
 
 end Normalizer
 
@@ -259,7 +223,7 @@ theorem false_of_two_factors {S M : Subgroup K} (hmin : MinParabolic (⊤ : Subg
     intro N hN l hl
     have : l ∈ A.map f := hfA ▸ hl
     obtain ⟨k, hk, rfl⟩ := this
-    exact mem_normalizer_map_of_mem f (hN k hk)
+    exact map_mem_normalizer f (hN k hk)
   have hfNV : NV.map f ≤ centerOf Lq := by
     have hle : NV.map f ≤ Lq := hfA ▸ Subgroup.map_mono inf_le_left
     rcases le_centerOf_or_eq_of_isQuasisimple hL hle (hLnorm fun k _ => nrm NV k) with h | h
@@ -279,7 +243,7 @@ theorem false_of_two_factors {S M : Subgroup K} (hmin : MinParabolic (⊤ : Subg
       group
   have hZn : ∀ k : K, f k ∈ Subgroup.normalizer ((centerOf Lq : Subgroup Q) : Set Q) := by
     intro k
-    exact mem_normalizer_centerOf (hfN ⟨k, rfl⟩)
+    exact H13.NQCat.G2Rad.mem_normalizer_centerOf (hfN ⟨k, rfl⟩)
   set Y' : Subgroup K := A ⊓ (centerOf Lq).comap f with hY'
   have hY'n : Y'.Normal := by
     refine ⟨fun x hx k => ⟨hAn.conj_mem x hx.1 k, ?_⟩⟩
@@ -303,7 +267,7 @@ theorem false_of_two_factors {S M : Subgroup K} (hmin : MinParabolic (⊤ : Subg
     rw [← hgA]; exact Subgroup.map_mono inf_le_left
   have hY''n : g.range ≤ Subgroup.normalizer ((Y'.map g : Subgroup W) : Set W) := by
     rintro _ ⟨k, rfl⟩
-    exact mem_normalizer_map_of_mem g (nrm Y' k)
+    exact map_mem_normalizer g (nrm Y' k)
   have hgA' : ∀ a ∈ A, g a ∈ Pi := fun a ha => by
     rw [← hgA]; exact ⟨a, ha, rfl⟩
   have hY''ne : Y'.map g ≠ Pi := by
@@ -361,7 +325,7 @@ theorem false_of_two_factors {S M : Subgroup K} (hmin : MinParabolic (⊤ : Subg
     have hn2 : Pi ≤ Subgroup.normalizer ((Y'.map g : Subgroup W) : Set W) :=
       fun x hx => hY''n (hPig hx)
     have hn : Pi ≤ Subgroup.normalizer ((L ⊔ Y'.map g : Subgroup W) : Set W) :=
-      fun x hx => mem_normalizer_sup (hn1 hx) (hn2 hx)
+      fun x hx => mem_normalizer_sup' (hn1 hx) (hn2 hx)
     rcases hmax (L ⊔ Y'.map g) le_sup_right (sup_le (hLP L hL') hY''le) hn with h | h
     · exact Or.inl (le_sup_left.trans h.le)
     · exact Or.inr h
@@ -520,7 +484,7 @@ theorem map_twoResidual_eq_of_range {K : Type} [Group K] [Finite K] {Q : Type} [
     rw [E1.map_twoResidual f ⊤, ← MonoidHom.range_eq_map]
   rw [h1, hfK]
   exact le_antisymm (twoResidual_sup_le_of_pGroup hR hRN)
-    (C126.Nat.le_twoResidual_of_perfect le_sup_left (commutator_eq_self_of_isQuasisimple hL))
+    (C126.Nat.le_twoResidual_of_perfect le_sup_left (L246C127.MAbs.comm_eq_self hL))
 
 variable {G : Type} [Group G] [Finite G]
 

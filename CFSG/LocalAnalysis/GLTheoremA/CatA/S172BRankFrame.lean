@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172BRankBound
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -61,15 +62,15 @@ theorem exists_hyperbolic_pair_of_no_minusPair {P : Submodule (ZMod 2) V} (hP : 
   obtain ⟨y, hyP, hxy⟩ : ∃ y ∈ P, polar Q x y = 1 := by
     by_contra h
     push Not at h
-    exact hx0 (hnd x hxP fun y hy => (zmod_two_cases _).resolve_right (h y hy))
+    exact hx0 (hnd x hxP fun y hy => (zmod2_cases _).resolve_right (h y hy))
   obtain ⟨e, f', heP, hf'P, he, hef'⟩ :
       ∃ e f' : V, e ∈ P ∧ f' ∈ P ∧ Q e = 0 ∧ polar Q e f' = 1 := by
-    rcases zmod_two_cases (Q x) with hQx | hQx
+    rcases zmod2_cases (Q x) with hQx | hQx
     · exact ⟨x, y, hxP, hyP, hQx, hxy⟩
-    · rcases zmod_two_cases (Q y) with hQy | hQy
+    · rcases zmod2_cases (Q y) with hQy | hQy
       · exact ⟨y, x, hyP, hxP, hQy, by rw [polar_comm]; exact hxy⟩
       · exact (hno ⟨x, y, hxP, hyP, ⟨hQx, hQy, hxy⟩⟩).elim
-  rcases zmod_two_cases (Q f') with hQf' | hQf'
+  rcases zmod2_cases (Q f') with hQf' | hQf'
   · exact ⟨e, f', heP, hf'P, he, hQf', hef'⟩
   · refine ⟨e, f' + e, heP, P.add_mem hf'P heP, he, ?_, ?_⟩
     · rw [map_add_polar, hQf', he, polar_comm Q f' e, hef']

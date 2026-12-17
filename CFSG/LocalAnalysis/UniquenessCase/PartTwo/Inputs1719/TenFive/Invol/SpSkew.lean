@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpCases
 import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.QuadIsotropic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpHeis_2
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG.Open Subgroup Matrix
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (formJ)
 
 variable {r : ℕ} {K : Type} [Field K]
-
-private theorem spN_smul_right (t : K) (a c : Fin r ⊕ Fin r → K) :
-    spN a (t • c) = t • spN a c := by
-  ext i j
-  simp only [spN, spT, vecMulVec_apply, Matrix.add_apply, Matrix.smul_apply, Pi.smul_apply,
-    Matrix.mulVec_smul, smul_eq_mul]
-  ring
 
 theorem exists_spN_inv_skew [Finite K] (hr : 2 ≤ r) (A : GL (Fin r ⊕ Fin r) K) {d : K}
     (hA : (A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)ᵀ * formJ r K * A = (-d) • formJ r K)

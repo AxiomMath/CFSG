@@ -14,7 +14,7 @@ open CFSG.GH74.BNPair CFSG.QuasithinUnique CFSG.Quasithin.SmithC27
 
 theorem hasParGen_of_rankTwoSystem {X : Type} [Group X] [Finite X] {n : ℕ}
     (R : RankTwoSystem X n) (hU : IsSylowTwoOf R.U ⊤) : HasParGen X := by
-  obtain ⟨W, hW⟩ := exists_sylow_two_coe_eq hU
+  obtain ⟨W, hW⟩ := Quasithin.QA24.exists_sylow_two_of_top hU
   have F : ParFam X Bool :=
     { W := W
       P := fun i => CFSG.Quasithin.H13.F431.BN.P R i

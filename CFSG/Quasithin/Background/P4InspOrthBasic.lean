@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.G12Ortho
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -19,11 +21,6 @@ namespace P4InspOrth
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem p4insporth_comm_le_self (O : Subgroup G) : ⁅O, O⁆ ≤ O :=
-  Subgroup.commutator_le.2 fun g hg h hh => by
-    rw [commutatorElement_def]
-    exact O.mul_mem (O.mul_mem (O.mul_mem hg hh) (O.inv_mem hg)) (O.inv_mem hh)
 
 theorem p4insporth_perfect_le {O K : Subgroup G} (hKO : K ≤ O) (hperf : Group.IsPerfect ↥K) :
     K ≤ ⁅O, O⁆ := by
@@ -144,7 +141,7 @@ theorem p4insporth_ne_bot {K : Subgroup (GLV U)} (hirr : IsIrr K ⊤)
 @[expose] noncomputable def p4insporth_quad (hq : ∀ x y, q (x + y) = q x + q y + f x y) :
     QuadraticForm (ZMod 2) U where
   toFun := q
-  toFun_smul a x := by rw [g12o_q_smul hq, smul_eq_mul, g12o_mul_self]
+  toFun_smul a x := by rw [q_smul hq, smul_eq_mul, zmod2_mul_self]
   exists_companion' := ⟨f, hq⟩
 
 theorem p4insporth_quad_apply (hq : ∀ x y, q (x + y) = q x + q y + f x y) (x : U) :
@@ -234,3 +231,16 @@ end P4InspOrth
 end G11
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.GF2Type.Smith1979.W4Insp
+open CFSG.Quasithin.G11
+
+public theorem orthogonalGroup_eq_orthSub {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+    (Q : QuadraticForm (ZMod 2) V) : TauCeti.QuadraticMap.orthogonalGroup Q = orthSub (⇑Q) := by
+  ext g
+  rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
+  exact Iff.rfl
+
+end CFSG.GF2Type.Smith1979.W4Insp

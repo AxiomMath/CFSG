@@ -43,28 +43,6 @@ theorem isSolvable_of_ker {X Y : Type*} [Group X] [Group Y] (f : X →* Y) [Grou
     (hk : Group.IsSolvable f.ker) : Group.IsSolvable X :=
   Group.isSolvable_of_ker_le_range f.ker.subtype f (Subgroup.range_subtype _).ge
 
-theorem isSolvable_of_isBorelIn {Γ : Type} [Group Γ] [Finite Γ] {X B : Subgroup Γ}
-    (h : IsBorelIn X B) : Group.IsSolvable B := by
-  obtain ⟨S, ⟨hSX, hS2, hSi⟩, rfl⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hSB : S ≤ X ⊓ Subgroup.normalizer (S : Set Γ) := le_inf hSX Subgroup.le_normalizer
-  set N := S.subgroupOf (X ⊓ Subgroup.normalizer (S : Set Γ)) with hN
-  have hNn : N.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hSB).mpr inf_le_right
-  have hNsolv : Group.IsSolvable N := by
-    have hNp : IsPGroup 2 N := hS2.comap_subtype
-    have : Group.IsNilpotent N := hNp.isNilpotent
-    infer_instance
-  have hodd : Odd (Nat.card (↥(X ⊓ Subgroup.normalizer (S : Set Γ)) ⧸ N)) := by
-    have hmul := Subgroup.relIndex_mul_relIndex S (X ⊓ Subgroup.normalizer (S : Set Γ)) X hSB
-      inf_le_left
-    have hdvd : S.relIndex (X ⊓ Subgroup.normalizer (S : Set Γ)) ∣ S.relIndex X :=
-      ⟨_, hmul.symm⟩
-    rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-    exact fun h2 => hSi (h2.trans hdvd)
-  have hQ : Group.IsSolvable (↥(X ⊓ Subgroup.normalizer (S : Set Γ)) ⧸ N) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  exact isSolvable_of_ker (QuotientGroup.mk' N) (by rw [QuotientGroup.ker_mk']; exact hNsolv)
-
 theorem two_le_pRank_of_surjective {G : Type} [Group G] [Finite G] {K : Subgroup G} {Q : Type}
     [Group Q] [Finite Q] (f : ↥K →* Q) (hf : Function.Surjective f) {p : ℕ} [hp : Fact p.Prime]
     (hp2 : p ≠ 2) (h : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup Q)) :

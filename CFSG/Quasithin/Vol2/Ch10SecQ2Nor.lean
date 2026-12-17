@@ -58,7 +58,7 @@ theorem normalizer_baum_le_normalizer (hT : ¬ 2 ∣ T.index)
   classical
   have hV := SecA.isElemAbelian_fsuVM hyp
   have hVS : fsuVM T L I ≤ baum T := (D.fsuVM_le_baum hC0 hCV).2
-  have hTN : T ≤ Subgroup.normalizer (baum T : Set G) := le_normalizer_baum T
+  have hTN : T ≤ Subgroup.normalizer (baum T : Set G) := CGT.PushingUpLit.BHS7.le_normalizer_baum T
   have hTV : T ≤ Subgroup.normalizer (fsuVM T L I : Set G) := SecA.le_normalizer_fsuVM T L I
   have hodd : Odd (orbF (Subgroup.normalizer (baum T : Set G)) (fsuVM T L I)).card :=
     odd_card_orbF hTN hTV hT

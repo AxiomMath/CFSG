@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.BProg.B2.FixFourS3
 public import CFSG.GH74.Generic.BProg.B2.Thm2Comp
 public import CFSG.GH74.Generic.BProg.B1.PilotS1
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -21,32 +24,13 @@ variable {F : Type} [Field F]
 @[expose] def diagSet (F : Type) [Field F] : Set (GL (Fin 3) F) :=
   {x | (x : Matrix (Fin 3) (Fin 3) F).IsDiag ∧ x * x = 1 ∧ (x : Matrix (Fin 3) (Fin 3) F).det = 1}
 
-theorem sq_eq_one_iff_pm {a : F} : a * a = 1 ↔ a = 1 ∨ a = -1 := by
-  constructor
-  · intro h
-    have : (a - 1) * (a + 1) = 0 := by linear_combination h
-    rcases mul_eq_zero.1 this with h1 | h1
-    · exact Or.inl (sub_eq_zero.1 h1)
-    · exact Or.inr (eq_neg_of_add_eq_zero_left h1)
-  · rintro (rfl | rfl) <;> ring
-
-theorem diag_entry_sq {x : GL (Fin 3) F} (hd : (x : Matrix (Fin 3) (Fin 3) F).IsDiag) (hx : x * x = 1)
-    (i : Fin 3) : (x : Matrix (Fin 3) (Fin 3) F) i i = 1 ∨ (x : Matrix (Fin 3) (Fin 3) F) i i = -1 := by
-  have h1 : ((x * x : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 := by rw [hx]; rfl
-  rw [Units.val_mul] at h1
-  have h2 := congrFun (congrFun h1 i) i
-  rw [Matrix.mul_apply, Fintype.sum_eq_single i (fun j hj => by
-    rw [hd (Ne.symm hj), zero_mul])] at h2
-  simp only [Matrix.one_apply_eq] at h2
-  exact sq_eq_one_iff_pm.1 h2
-
 theorem ncard_diagSet_le : (diagSet F).ncard ≤ 4 := by
   let f : GL (Fin 3) F → F × F := fun x =>
     ((x : Matrix (Fin 3) (Fin 3) F) 0 0, (x : Matrix (Fin 3) (Fin 3) F) 1 1)
   have hmaps : ∀ x ∈ diagSet F, f x ∈ (({1, -1} : Set F) ×ˢ ({1, -1} : Set F)) := by
     intro x hx
     obtain ⟨hd, hsq, -⟩ := hx
-    exact ⟨diag_entry_sq hd hsq 0, diag_entry_sq hd hsq 1⟩
+    exact ⟨B2.FixFourS3.diag_entry_sq hd hsq 0, B2.FixFourS3.diag_entry_sq hd hsq 1⟩
   have hinj : Set.InjOn f (diagSet F) := by
     intro x hx y hy hxy
     obtain ⟨hdx, hsx, hdetx⟩ := hx
@@ -100,7 +84,7 @@ theorem card_le_four_projectiveSL3 (hF : ringChar F ≠ 2)
           B⁻¹ * (SpecialLinearGroup.toGL (σ d) * SpecialLinearGroup.toGL (σ d)) * B := by group
       rw [h1, ← map_mul, hsq, map_one]
       group
-    · rw [B2.FixFourS3.det_conj_gl]
+    · rw [det_inv_mul_mul]
       exact (σ d).2
   have hinj : Function.Injective (fun d : ↥D => B⁻¹ * SpecialLinearGroup.toGL (σ d) * B) := by
     intro a b hab
@@ -143,8 +127,8 @@ theorem card_le_four_statedSU3 (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K =
     · have h1 : (B⁻¹ * ρ d * B) * (B⁻¹ * ρ d * B) = B⁻¹ * (ρ d * ρ d) * B := by group
       rw [h1, hsq]
       group
-    · rw [B2.FixFourS3.det_conj_gl]
-      exact det_eq_one_of_mem_statedSU hdS
+    · rw [det_inv_mul_mul]
+      exact GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hdS
   have hinj : Function.Injective (fun d : ↥D => B⁻¹ * ρ d * B) := by
     intro a b hab
     have h1 : ρ a = ρ b := by
@@ -170,14 +154,14 @@ end Uni
 theorem card_le_four_of_qShape3 {Kt : Type} [Group Kt] [Finite Kt] (hKt : QShape3 Kt)
     {D : Subgroup Kt} (hD : CFSG.IsElementaryAbelian 2 ↥D) : Nat.card ↥D ≤ 4 := by
   obtain ⟨p, f, hp, hp2, -, hm | hm⟩ := hKt
-  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := B2.GenLocL5Out.stated_PSL hm
+  · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := B2.T4.T4OutCore.stated_PSL hm
     let ψ : Kt ≃* LinearFlag.projectiveSL 3 F :=
       e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
         (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F))
     have hF2 : ringChar F ≠ 2 := CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hp hp2 hF
     have h := card_le_four_projectiveSL3 hF2 (B2.FixFourS3.isElementaryAbelian_map_equiv ψ hD)
     rwa [Subgroup.card_map_of_injective ψ.injective] at h
-  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := B2.GenLocL5Out.stated_PSU hm
+  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := B2.T4.T4OutCore.stated_PSU hm
     have h := card_le_four_statedSU3 hp hp2 hK (B2.FixFourS3.isElementaryAbelian_map_equiv e hD)
     rwa [Subgroup.card_map_of_injective e.injective] at h
 
@@ -192,7 +176,7 @@ theorem card_le_four_of_le {G : Type} [Group G] [Finite G] {K E : Subgroup G}
   have hmapel : CFSG.IsElementaryAbelian 2 ↥(E'.map (QuotientGroup.mk' (pPrimeCore 2 ↥K))) :=
     CFSG.IsElementaryAbelian.map (QuotientGroup.mk' (pPrimeCore 2 ↥K))
   have hmcard : Nat.card ↥(E'.map (QuotientGroup.mk' (pPrimeCore 2 ↥K))) = Nat.card ↥E' :=
-    B1.PilotS1.card_map_eq_of_inj _ E' (B2.Thm2Comp.eq_one_of_isPGroup hE'p)
+    card_map_of_forall_eq_one _ E' (B2.Thm2Comp.eq_one_of_isPGroup hE'p)
   have := card_le_four_of_qShape3 h3 hmapel
   omega
 

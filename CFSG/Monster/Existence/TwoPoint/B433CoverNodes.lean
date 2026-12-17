@@ -15,10 +15,6 @@ open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons)
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem evalWord_append (gen : ℕ → G) (u v : List ℕ) :
-    evalWord gen (u ++ v) = evalWord gen u * evalWord gen v := by
-  simp [evalWord]
-
 theorem evalWord_inv_of_involutive (gen : ℕ → G) {w : List ℕ}
     (hw : ∀ l ∈ w, gen l * gen l = 1) : (evalWord gen w)⁻¹ = evalWord gen w.reverse := by
   induction w with
@@ -26,22 +22,8 @@ theorem evalWord_inv_of_involutive (gen : ℕ → G) {w : List ℕ}
   | cons a w ih =>
     have ha : gen a * gen a = 1 := hw a List.mem_cons_self
     have hw' : ∀ l ∈ w, gen l * gen l = 1 := fun l hl => hw l (List.mem_cons_of_mem _ hl)
-    rw [evalWord_cons, mul_inv_rev, ih hw', List.reverse_cons, evalWord_append]
+    rw [evalWord_cons, mul_inv_rev, ih hw', List.reverse_cons, Certificates.CosetEnumeration.evalWord_append]
     simp only [evalWord_cons, evalWord_nil, mul_one, inv_eq_of_mul_eq_one_right ha]
-
-theorem evalWord_congr {gen gen' : ℕ → G} {w : List ℕ} (h : ∀ l ∈ w, gen l = gen' l) :
-    evalWord gen w = evalWord gen' w := by
-  induction w with
-  | nil => rfl
-  | cons a w ih =>
-    rw [evalWord_cons, evalWord_cons, h a List.mem_cons_self,
-      ih fun l hl => h l (List.mem_cons_of_mem _ hl)]
-
-theorem map_evalWord (f : G →* H) (gen : ℕ → G) (w : List ℕ) :
-    f (evalWord gen w) = evalWord (fun l => f (gen l)) w := by
-  induction w with
-  | nil => simp
-  | cons a w ih => rw [evalWord_cons, evalWord_cons, map_mul, ih]
 
 @[expose] def nodeConj (gen : ℕ → G) (t : G) (j : ℕ) : G :=
   evalWord gen (nodeWord j) * t * (evalWord gen (nodeWord j))⁻¹
@@ -80,7 +62,7 @@ theorem nodeProd_map (f : G →* H) (gen : ℕ → G) (t : G) (j : ℕ) :
   | _ j ih =>
     by_cases hj : 0 < j ∧ j < 23
     · rw [nodeProd_eq gen t hj.1 hj.2, nodeProd_eq _ _ hj.1 hj.2, map_mul, map_mul, map_mul,
-        map_inv, map_evalWord, ih _ (nodeParent_lt j hj.2 hj.1)]
+        map_inv, KC.B433Alt.omS_map_evalWord, ih _ (nodeParent_lt j hj.2 hj.1)]
     · rw [nodeProd_of_not gen t hj, nodeProd_of_not _ _ hj, map_one]
 
 theorem nodeProd_congr {gen gen' : ℕ → G} (h : ∀ l < 10, gen l = gen' l) (t : G) (j : ℕ) :
@@ -90,7 +72,7 @@ theorem nodeProd_congr {gen gen' : ℕ → G} (h : ∀ l < 10, gen l = gen' l) (
     by_cases hj : 0 < j ∧ j < 23
     · rw [nodeProd_eq gen t hj.1 hj.2, nodeProd_eq gen' t hj.1 hj.2,
         ih _ (nodeParent_lt j hj.2 hj.1),
-        evalWord_congr (gen := gen) (gen' := gen') fun l hl => h l (nodeWord_lt j hj.2 l hl)]
+        KC.B433Alt.omS_evalWord_congr (gen := gen) (gen' := gen') fun l hl => h l (nodeWord_lt j hj.2 l hl)]
     · rw [nodeProd_of_not gen t hj, nodeProd_of_not gen' t hj]
 
 @[expose] def nodeLetters (j : ℕ) : List ℕ :=
@@ -137,8 +119,8 @@ theorem nodeProd_eq_evalWord {gen : ℕ → G} {t : G} (ht : gen 10 = t)
   induction j using Nat.strong_induction_on with
   | _ j ih =>
     by_cases hj : 0 < j ∧ j < 23
-    · rw [nodeProd_eq gen t hj.1 hj.2, nodeLetters_eq hj.1 hj.2, evalWord_append,
-        ih _ (nodeParent_lt j hj.2 hj.1), evalWord_append, evalWord_cons, ht,
+    · rw [nodeProd_eq gen t hj.1 hj.2, nodeLetters_eq hj.1 hj.2, Certificates.CosetEnumeration.evalWord_append,
+        ih _ (nodeParent_lt j hj.2 hj.1), Certificates.CosetEnumeration.evalWord_append, evalWord_cons, ht,
         evalWord_inv_of_involutive gen fun l hl => hinv l (nodeWord_lt j hj.2 l hl)]
       simp only [mul_assoc]
     · rw [nodeProd_of_not gen t hj, nodeLetters_of_not hj]

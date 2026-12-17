@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.S45.LEvSporSpec
 public import Certificates.Kernel.Sporadic.OddCore.M12SylF
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue3
 public import Certificates.Kernel.Sporadic.OddCore.MulHPos
+import CFSG.Init.Data.List.OfFn
 
 public section
 
@@ -31,7 +32,7 @@ theorem tab_of_list {n w X : Nat} {T : Table}
   congr 1
   apply Array.toList_inj.1
   rw [natArr, Array.toList_map, h, unpack, Array.toList_ofFn]
-  exact (CFSG.KS.PEnum.ofFn_range n (pg w (mask w) X)).symm
+  exact (CFSG.ofFn_range n (pg w (mask w) X)).symm
 
 theorem closArr_eq {n w k cnt cap : Nat} {G GI T PL POS SRT SRI HS HSI : Nat → Nat}
     {gs : List Table} (hn : szOK n w = true) (hG : ∀ j < k, G j = pidn n w)
@@ -73,17 +74,6 @@ theorem evEnum_of_pos {n w k cnt cap m : Nat} {G GI GJ T PL POS SRT SRI HS HSI :
   intro g hgm
   obtain ⟨j, hj, rfl, hc⟩ := TabsOK_list hg hgm
   exact permOK_unpack hc (hgj j hj).1
-
-theorem all_hRec_iff {n w cnt : Nat} {T PL : Nat → Nat} {p : Table → Bool} :
-    (hRec n w cnt T PL).1.all p = true ↔ ∀ i < cnt, p (tabT (unpack n w (T i))) = true := by
-  rw [Array.all_eq_true]
-  constructor
-  · intro h i hi
-    have := h i (by simpa [hRec] using hi)
-    simpa [hRec] using this
-  · intro h i hi
-    have hi' : i < cnt := by simpa [hRec] using hi
-    simpa [hRec] using h i hi'
 
 theorem invsOK_of_enumOK {n cap sz : Nat} {gs : List Table} (hn : n < 2 ^ 32)
     (h : enumOK n cap gs sz = true) : invsOK n (closArr n cap gs) = true := by

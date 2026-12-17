@@ -7,6 +7,8 @@ public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -86,13 +88,9 @@ theorem exists_gl_rep {W : Type*} [Group W] [Finite W] (hc : ∀ a b : W, a * b 
   · intro h w
     exact key h w
 
-theorem card_eq_two_pow_finrank_aux {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] :
-    Nat.card V = 2 ^ Module.finrank (ZMod 2) V := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := V), Nat.card_zmod]
-
 theorem card_submodule_eq_two_pow (U : Submodule (ZMod 2) (Fin 8 → ZMod 2)) :
     Nat.card U = 2 ^ Module.finrank (ZMod 2) U :=
-  @card_eq_two_pow_finrank_aux U (Submodule.addCommGroup U) (Submodule.module U) inferInstance
+  @QuasithinUnique.ONan.natCard_space U (Submodule.addCommGroup U) (Submodule.module U) inferInstance
 
 
 theorem stab_of_trans_sixty {R : Type*} [Group R] [Finite R] (hR : Nat.card R = 16)

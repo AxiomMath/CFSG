@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -16,36 +18,6 @@ open CFSG.Quasithin (perfectCore perfectCore_le_derivedSeriesOf derivedSeriesOf_
 open scoped commutatorElement
 
 variable {n : ℕ} {K : Type*} [Field K]
-
-private theorem map_mulAut_eq_of_le {G : Type*} [Group G] [Finite G] (φ : MulAut G)
-    {H : Subgroup G} (h : H.map φ.toMonoidHom ≤ H) : H.map φ.toMonoidHom = H :=
-  Subgroup.eq_of_le_of_card_ge h (by rw [Subgroup.card_map_of_injective φ.injective])
-
-private theorem map_mul_mulAut {G : Type*} [Group G] (φ ψ : MulAut G) (H : Subgroup G) :
-    H.map (φ * ψ).toMonoidHom = (H.map ψ.toMonoidHom).map φ.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-private theorem map_centralizer_mulAut {G : Type*} [Group G] (φ : MulAut G) (H : Subgroup G) :
-    (centralizer (H : Set G)).map φ.toMonoidHom =
-      centralizer ((H.map φ.toMonoidHom : Subgroup G) : Set G) := by
-  refine le_antisymm ?_ fun x hx => ?_
-  · rintro _ ⟨y, hy, rfl⟩ _ ⟨h, hh, rfl⟩
-    change φ h * φ y = φ y * φ h
-    rw [← map_mul, ← map_mul, hy h hh]
-  · refine ⟨φ.symm x, fun h hh => φ.injective ?_, φ.apply_symm_apply x⟩
-    rw [map_mul, map_mul, φ.apply_symm_apply]
-    exact hx (φ h) ⟨h, hh, rfl⟩
-
-private theorem commutatorElement_mul_central {G : Type*} [Group G] {p q z z' : G}
-    (hz : z ∈ Subgroup.center G) (hz' : z' ∈ Subgroup.center G) : ⁅p * z, q * z'⁆ = ⁅p, q⁆ := by
-  rw [Subgroup.mem_center_iff] at hz hz'
-  have c1 : ∀ a b : G, z * (a * b) = a * (z * b) := fun a b => by
-    rw [← mul_assoc, ← hz a, mul_assoc]
-  have c2 : ∀ a b : G, z' * (a * b) = a * (z' * b) := fun a b => by
-    rw [← mul_assoc, ← hz' a, mul_assoc]
-  simp only [commutatorElement_def, _root_.mul_inv_rev, mul_assoc]
-  rw [c1 q, c1 z', mul_inv_cancel_left, c2 p⁻¹, mul_inv_cancel_left]
 
 theorem transpose_inv_mem_blockSpecialLinear {I : Finset (Fin n)}
     {A : SpecialLinearGroup (Fin n) K} (hA : A ∈ blockSpecialLinear I) :
@@ -125,7 +97,7 @@ variable [Finite K]
 
 theorem map_blockSL_dualAut (I : Finset (Fin n)) :
     (blockSL (K := K) I).map (dualAut n K).toMonoidHom = blockSL I := by
-  refine map_mulAut_eq_of_le _ ?_
+  refine map_eq_of_map_le _ ?_
   rintro _ ⟨x, hx, rfl⟩
   obtain ⟨A, hA, rfl⟩ := mem_blockSL.mp hx
   change dualAut n K (proj n K A) ∈ blockSL I
@@ -134,7 +106,7 @@ theorem map_blockSL_dualAut (I : Finset (Fin n)) :
 
 theorem map_blockSL_fieldAut (I : Finset (Fin n)) (σ : K ≃+* K) :
     (blockSL (K := K) I).map (fieldAut n K σ).toMonoidHom = blockSL I := by
-  refine map_mulAut_eq_of_le _ ?_
+  refine map_eq_of_map_le _ ?_
   rintro _ ⟨x, hx, rfl⟩
   obtain ⟨A, hA, rfl⟩ := mem_blockSL.mp hx
   change fieldAut n K σ (proj n K A) ∈ blockSL I
@@ -144,7 +116,7 @@ theorem map_blockSL_fieldAut (I : Finset (Fin n)) (σ : K ≃+* K) :
 theorem map_blockSL_conjAut_diagonal (I : Finset (Fin n)) (D : GL (Fin n) K)
     (d : Fin n → K) (hD : (D : Matrix (Fin n) (Fin n) K) = diagonal d) :
     (blockSL (K := K) I).map (conjAut n K D).toMonoidHom = blockSL I := by
-  refine map_mulAut_eq_of_le _ ?_
+  refine map_eq_of_map_le _ ?_
   rintro _ ⟨x, hx, rfl⟩
   obtain ⟨A, hA, rfl⟩ := mem_blockSL.mp hx
   change conjAut n K D (proj n K A) ∈ blockSL I
@@ -156,7 +128,7 @@ theorem exists_map_blockSL_conjAut (a : Fin n) (I : Finset (Fin n)) (A : GL (Fin
       (blockSL I).map (MulAut.conj g).toMonoidHom := by
   obtain ⟨s, hs⟩ := exists_toGL_mul_diagAt a A
   refine ⟨proj n K s, ?_⟩
-  rw [hs, map_mul, conjAut_toGL, map_mul_mulAut,
+  rw [hs, map_mul, conjAut_toGL, map_mulAut_mul,
     map_blockSL_conjAut_diagonal I _ _ (coe_diagAt a _)]
 
 theorem exists_map_blockSL_of_mulAut (hn : 3 ≤ n) (β : MulAut (projectiveSL n K))
@@ -172,7 +144,7 @@ theorem exists_map_blockSL_of_mulAut (hn : 3 ≤ n) (β : MulAut (projectiveSL n
     · rw [pow_one]
       exact map_blockSL_dualAut I
   obtain ⟨g, hg⟩ := exists_map_blockSL_conjAut ⟨0, by omega⟩ I A
-  exact ⟨g, by rw [map_mul_mulAut, map_mul_mulAut, hδ, map_blockSL_fieldAut, hg]⟩
+  exact ⟨g, by rw [map_mulAut_mul, map_mulAut_mul, hδ, map_blockSL_fieldAut, hg]⟩
 
 theorem map_rootSL2_of_mulAut {m : ℕ} (hm : 3 ≤ m) (β : MulAut (projectiveSL m K))
     (a b : Fin m) :
@@ -187,7 +159,7 @@ theorem exists_map_rootSL2_eq_conj_rootSL2 {m : ℕ} (hm : 3 ≤ m) (β : MulAut
   obtain ⟨g, hg⟩ := map_rootSL2_of_mulAut (K := K) hm β a b
   obtain ⟨h, hh⟩ := exists_conj_rootSL2 (K := K) c d a b hcd hab
   refine ⟨g * h, ?_⟩
-  rw [hg, map_mul, map_mul_mulAut, hh]
+  rw [hg, map_mul, map_mulAut_mul, hh]
 
 end Automorphisms
 
@@ -476,7 +448,7 @@ theorem perfectCore_centralizer_map_rootSL2 [Finite K] (hn : 5 ≤ n) {a b : Fin
     perfectCore (centralizer ((rootSL2 (K := K) a b).map φ.toMonoidHom :
         Set (projectiveSL n K))) =
       (blockSL (K := K) ({a, b}ᶜ : Finset (Fin n))).map φ.toMonoidHom := by
-  rw [← map_centralizer_mulAut, ← CFSG.Quasithin.map_perfectCore,
+  rw [← map_centralizer_eq_of_mulAut, ← CFSG.Quasithin.map_perfectCore,
     perfectCore_centralizer_rootSL2 hn hab]
 
 theorem exists_map_blockSpecialLinear_pair_of_mulAut [Finite K] {m : ℕ} (hm : 3 ≤ m)

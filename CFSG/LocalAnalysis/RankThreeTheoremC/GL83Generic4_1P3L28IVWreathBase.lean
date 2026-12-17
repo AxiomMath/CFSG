@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Wreath
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,9 +11,6 @@ open Subgroup CFSG.RankThree.PartTwo.Sec11
 
 private theorem l28iv_z3_orbit : ∀ q x y : Multiplicative (ZMod 3), q ≠ 1 →
     y = x ∨ y = q * x ∨ y = q * (q * x) := by
-  decide
-
-private theorem l28iv_z3_cube : ∀ a : Multiplicative (ZMod 3), a * a * a = 1 := by
   decide
 
 theorem l28iv_w33_left_const {b h : W33} (hb : b.right = 1) (hh : h.right ≠ 1)
@@ -41,7 +39,7 @@ theorem l28iv_w33_pow_three_of_abelian {H : Subgroup W33}
     apply RegularWreathProduct.ext
     · funext x
       simp [RegularWreathProduct.mul_def, hr]
-      exact l28iv_z3_cube (h.left x)
+      exact wreath_zmod_three_cube (h.left x)
     · simp [RegularWreathProduct.mul_def, hr]
   · push Not at hbase
     obtain ⟨h₀, hh₀, hr₀⟩ := hbase

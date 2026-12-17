@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.Existence.MilestoneInputs
 public import Certificates.Certificate13623
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23SylowBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Fi23C.Final
 
 public section
 
@@ -18,15 +20,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_dvd_card_of_mem {H : Subgroup G} {y : G} (hy : y ∈ H) :
-    orderOf y ∣ Nat.card H := by
-  have := orderOf_dvd_natCard (⟨y, hy⟩ : H)
-  rwa [Subgroup.orderOf_mk] at this
-
-theorem commute_of_conj {y x : G} (h : y * x * y⁻¹ = x) : y * x = x * y := by
-  calc y * x = y * x * y⁻¹ * y := by group
-    _ = x * y := by rw [h]
 
 end Generic
 
@@ -98,7 +91,7 @@ theorem klein_parts :
     (∀ i < 3, ap (qLettersT letters kleinZ) kleinPts[i]! = kleinPts[i]!) := by
   have h := Certificates.certificate13623
   unfold kleinOK kleinCheckL at h
-  simp only [Bool.and_eq_true, beq_iff_eq, allIn_eq_true, Bool.or_eq_true, List.all_eq_true,
+  simp only [Bool.and_eq_true, beq_iff_eq, KS.PK.mth_allIn_iff, Bool.or_eq_true, List.all_eq_true,
     Array.all_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨hc, -⟩, hw⟩, hy⟩, hz⟩, hzf⟩ := h
   refine ⟨fun i hi j hj hij => ?_, fun k hk z hz' => ?_, fun k hk => ?_,
@@ -133,7 +126,7 @@ theorem kleinD_commute {i j : ℕ} (hi : i < 3) (hj : j < 3) :
   have hB : Rep 31671 (genTables orb (-2)) b⁻¹ := by
     have := rep_gen (-2)
     simpa [genG] using this
-  have hspec := treeAct_spec rep_alpha rep_beta hB hD a_inv conjPt conjPt_eq
+  have hspec := CertificateChecks.KernelFi23C.treeAct_rep rep_alpha rep_beta hB hD a_inv conjPt conjPt_eq
   rw [hspec _ _ (kleinPts_lt hj)] at h
   have hc := (idx_eq_iff (kleinPts_lt hj) (kleinPts_lt hj)).1 h
   unfold kleinD
@@ -160,7 +153,7 @@ theorem orderOf_kleinY {k : ℕ} (hk : k < 5) : orderOf (kleinY k) = kleinOrders
     have hr := Rep.powT (by norm_num) hrep kleinOrders[k]!
     refine Fi23Sylow.eq_of_base fun t ht => ?_
     unfold baseFixed at h1
-    rw [allIn_eq_true] at h1
+    rw [KS.PK.mth_allIn_iff] at h1
     have := h1 t (Nat.zero_le _) ht
     rw [beq_iff_eq, hr t (by omega)] at this
     rw [this, idx_one]
@@ -171,7 +164,7 @@ theorem orderOf_kleinY {k : ℕ} (hk : k < 5) : orderOf (kleinY k) = kleinOrders
       rw [h2]
       exact Bool.false_ne_true
     apply h2'
-    rw [allIn_eq_true]
+    rw [KS.PK.mth_allIn_iff]
     intro t _ ht
     rw [beq_iff_eq, hrep t (by omega), h, idx_one]
   have hp : (kleinOrders[k]!).Prime := by

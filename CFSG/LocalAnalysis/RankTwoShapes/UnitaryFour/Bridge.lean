@@ -302,11 +302,6 @@ theorem open_statedClassicalModel_PSU_iff (G : Type) [Group G] (n p f : ℕ) :
       CFSG.Assembly.LowTwoRank.StatedClassicalModel G .PSU n p f :=
   Iff.rfl
 
-theorem open_statedClassicalModel_PSU_three_two_iff (G : Type) [Group G] (f : ℕ) (hf : 2 ≤ f) :
-    CFSG.Open.StatedClassicalModel G .PSU 3 2 f ↔
-      Nonempty (G ≃* CFSG.Theory.Comparator.PSU3Model f) :=
-  (open_statedClassicalModel_PSU_iff G 3 2 f).trans (statedClassicalModel_PSU_three_two_iff G f hf)
-
 end
 
 end CFSG.RankTwoShapes

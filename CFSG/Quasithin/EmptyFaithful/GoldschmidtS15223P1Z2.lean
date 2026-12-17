@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P1Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -69,7 +70,7 @@ theorem normalizer_le_normalizer_z2Of (X : Subgroup G) :
   have hgP : g ∈ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
     normalizer_le_normalizer_pCoreOf 2 X hg
   have hgiP : g⁻¹ ∈ Subgroup.normalizer (pCoreOf 2 X : Set G) := inv_mem hgP
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   unfold z2Of at hy ⊢
   induction hy using Subgroup.closure_induction with
   | mem z hz =>

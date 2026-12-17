@@ -72,14 +72,14 @@ theorem tD_eq : tD = imageList m22Delta := by decide
 theorem imgD : imageList m22Delta = (unpack 22 5 M22D).toList := img_of_bind tD_eq bindD
 
 theorem imgDi : imageList m22Delta⁻¹ = (unpack 22 5 (pinvS 22 5 (mask 5) M22D)).toList :=
-  invK_rep imgD pD
+  SporSch.MOC.invK_rep' imgD pD
 
 theorem imgCA : imageList (m22Delta * m22gA * m22Delta⁻¹) = (unpack 22 5 CA).toList := by
-  rw [mulK_rep szOK' (mulK_rep szOK' imgD imgA) imgDi]
+  rw [SporSch.MOC.mulK_rep' szOK' (SporSch.MOC.mulK_rep' szOK' imgD imgA) imgDi]
   rfl
 
 theorem imgCB : imageList (m22Delta * m22gB * m22Delta⁻¹) = (unpack 22 5 CB).toList := by
-  rw [mulK_rep szOK' (mulK_rep szOK' imgD imgB) imgDi]
+  rw [SporSch.MOC.mulK_rep' szOK' (SporSch.MOC.mulK_rep' szOK' imgD imgB) imgDi]
   rfl
 
 theorem imgRO (j : Nat) (hj : j < 2) {R : Nat} (ha : abOK (m22OutRepWords.getD j []) = true)
@@ -88,7 +88,7 @@ theorem imgRO (j : Nat) (hj : j < 2) {R : Nat} (ha : abOK (m22OutRepWords.getD j
     imageList (m22OutReps.getD j 1) = (unpack 22 5 R).toList := by
   have hl : j < m22OutRepWords.length := by simpa [m22OutRepWords] using hj
   rw [m22OutReps, List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map,
-    mulK_rep szOK' (abWordK_rep szOK' imgA imgB pA pB
+    SporSch.MOC.mulK_rep' szOK' (SporSch.MOC.abWordK_rep' szOK' imgA imgB pA pB
       (by rw [List.getD_eq_getElem _ _ hl] at ha; exact ha)) imgD,
     ← Nat.eq_of_beq_eq_true hb, List.getD_eq_getElem _ _ hl]
 
@@ -173,7 +173,7 @@ theorem delta : m22Delta * m22Delta = 1 ∧ m22Certificate.sift (m22Delta * m22g
     (P := fun y : Equiv.Perm (Fin 22) => y * m22gA = m22gA * y ∧ y * m22gB = m22gB * y)
     (f := commAll 22 [toTable m22gA, toTable m22gB]) (fun T y hT => by
       simp only [commAll, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-      rw [commT_iff hT (rep_toTable hn32 m22gA), commT_iff hT (rep_toTable hn32 m22gB)])
+      rw [OddStandard.commT_iff hT (rep_toTable hn32 m22gA), OddStandard.commT_iff hT (rep_toTable hn32 m22gB)])
     (forall₂_levelTables hn32 m22Certificate) (rep_toTable hn32 m22Delta)
   rw [hspec, List.countP_eq_zero]
   intro y hy

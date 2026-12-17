@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBJF4LeviDatum
 public import CFSG.LocalAnalysis.StandardType.GGTBE6IndSplit
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenNonSplitExcPlus
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian_3
 
 public section
 
@@ -39,37 +40,6 @@ private theorem e6fr_eq_of_mem_X_of_eps_eq {G H : Type} [Group G] [Group H]
   calc b₁ = b₁ * b₂⁻¹ * b₂ := by group
     _ = b₂ := by rw [hmem]; simp
 
-private theorem e6fr_eps_sum {G H : Type} [Group G] [Group H] {n : ℕ} {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} [CFSG.IsElementaryAbelian p ↥Bs] (ε : ↥Bs →* H)
-    {ι₀ : Multiplicative (Fin n → ZMod p) →* H}
-    (coordL : Additive ↥Bs →ₗ[ZMod p] (Fin n → ZMod p))
-    (hcoord : ∀ v, ι₀ (Multiplicative.ofAdd (coordL v)) = ε (Additive.toMul v))
-    (bk : Fin n → ↥Bs) (hbk : ∀ j, coordL (Additive.ofMul (bk j)) = Pi.single j 1)
-    (c : Fin n → ZMod p) :
-    ε (Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs))) =
-      ι₀ (Multiplicative.ofAdd c) := by
-  have h1 : coordL (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) = c := by
-    rw [map_sum]
-    simp only [map_smul, hbk]
-    exact (pi_eq_sum_univ' c).symm
-  rw [← hcoord, h1]
-
-private theorem e6fr_toMul_sum_mem {G : Type} [Group G] {n : ℕ} {p : ℕ} [Fact p.Prime]
-    {Bs X : Subgroup G} [CFSG.IsElementaryAbelian p ↥Bs] (bk : Fin n → ↥Bs)
-    (hbkX : ∀ k, (bk k : G) ∈ X) (c : Fin n → ZMod p) :
-    ((Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) : ↥Bs) : G) ∈ X := by
-  have h1 : (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) =
-      Additive.ofMul ((List.ofFn fun j => (bk j) ^ (c j).val).prod) := by
-    simpa using ggTD_sum_eq (E := ↥Bs) (V := Additive ↥Bs) (AddEquiv.refl (Additive ↥Bs)) bk c
-  rw [h1]
-  simp only [toMul_ofMul]
-  rw [SubmonoidClass.coe_list_prod, List.map_ofFn]
-  refine Subgroup.list_prod_mem X ?_
-  intro y hy
-  simp only [List.mem_ofFn] at hy
-  obtain ⟨j, rfl⟩ := hy
-  exact X.pow_mem (hbkX j) _
-
 private theorem e6fr_ofMul_eq_sum_of_coord {G H : Type} [Group G] [Group H] {n : ℕ} {p : ℕ}
     [Fact p.Prime] {Bs X : Subgroup G} [CFSG.IsElementaryAbelian p ↥Bs]
     (hexp : ∀ b : ↥Bs, b ^ p = 1)
@@ -85,32 +55,12 @@ private theorem e6fr_ofMul_eq_sum_of_coord {G H : Type} [Group G] [Group H] {n :
     Additive.ofMul x = ∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs) := by
   have hεx : ε x = ι₀ (Multiplicative.ofAdd c) := by rw [← hc, hcoord, toMul_ofMul]
   have heps : ε (Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs))) = ε x := by
-    rw [e6fr_eps_sum ε coordL hcoord bk hbk c, hεx]
-  have hmem := e6fr_toMul_sum_mem bk hbkX c
+    rw [eps_sum ε coordL hcoord bk hbk c, hεx]
+  have hmem := f4fr_toMul_sum_mem bk hbkX c
   have hxeq : x = Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) :=
     e6fr_eq_of_mem_X_of_eps_eq hexp hZp ε hker hx hmem heps.symm
   rw [hxeq]
   simp
-
-private theorem e6fr_ggAutomizer_apply_of_mem_centralizer {G : Type} [Group G]
-    {Bs X : Subgroup G} {b : ↥Bs} (hb : (b : G) ∈ Subgroup.centralizer (X : Set G))
-    (ψ : MulAut ↥Bs) (hψ : ψ ∈ ggAutomizer X Bs) : ψ b = b := by
-  have hfix : ∀ ψ ∈ Subgroup.closure (ggInduced X Bs), ψ b = b := by
-    intro ψ hψ
-    induction hψ using Subgroup.closure_induction with
-    | mem ψ hψ =>
-        obtain ⟨g, hgX, -, hgψ⟩ := hψ
-        apply Subtype.ext
-        rw [hgψ b, (Subgroup.mem_centralizer_iff.mp hb) g hgX, mul_inv_cancel_right]
-    | one => rfl
-    | mul x y hx hy ihx ihy => rw [MulAut.mul_apply, ihy, ihx]
-    | inv x hx ih =>
-        have h1 : x⁻¹ (x b) = x⁻¹ b := congrArg (fun y => x⁻¹ y) ih
-        rw [show x⁻¹ (x b) = b by
-          rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]] at h1
-        exact h1.symm
-  rw [ggAutomizer] at hψ
-  exact hfix ψ hψ
 
 theorem e6Cover_datum
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] [NeZero p] (hp2 : p ≠ 2)
@@ -266,7 +216,7 @@ theorem e6Cover_datum
         ι₀ (Multiplicative.ofAdd (TableBExc.torusAct .E6 p (simple .E6 i) (coord b))) := by
       rw [map_mul, map_inv, map_pow, hxeps, hbk_eps, ← hcoord b, hspow,
         ← Nat.cast_smul_eq_nsmul (ZMod p), ZMod.natCast_zmod_val,
-        ggExcPlus_torusAct_simple_eq .E6 i (coord b), sub_eq_add_neg, ofAdd_add, ofAdd_neg,
+        ExcFrames.torusAct_simple .E6 i (coord b), sub_eq_add_neg, ofAdd_add, ofAdd_neg,
         map_mul, map_inv]
     have hφx : φ i x = x * (bk i ^
         (∑ j, ((Tag.cartan .E6 i j : ℤ) : ZMod p) * coord b j).val)⁻¹ :=
@@ -280,7 +230,7 @@ theorem e6Cover_datum
           group
       _ = φ i (b * x⁻¹) * φ i x := map_mul _ _ _
       _ = (b * x⁻¹) * φ i x := by
-            rw [e6fr_ggAutomizer_apply_of_mem_centralizer hc_mem (φ i) hφmem]
+            rw [ggAutomizer_fix_of_mem_centralizer hc_mem (φ i) hφmem]
       _ = (b * x⁻¹) * (x * (bk i ^
             (∑ j, ((Tag.cartan .E6 i j : ℤ) : ZMod p) * coord b j).val)⁻¹) := by
             rw [hφx]
@@ -404,14 +354,14 @@ theorem e6Cover_datum
     have hεx : ε ((f (κ u) : MulAut ↥Bs) x) =
         ι₀ (Multiplicative.ofAdd (TableBExc.torusAct .E6 p u (coord b))) := by
       have h := congrArg (fun a : Additive ↥Bs => ε (Additive.toMul a)) hval
-      rw [e6fr_eps_sum ε coordL hcoordL bk hcoordL_bk
+      rw [eps_sum ε coordL hcoordL bk hcoordL_bk
         (fun j => ((u • TableBExc.liftMod .E6 p (coord b)) j : ZMod p))] at h
       have hred : (fun j => ((u • TableBExc.liftMod .E6 p (coord b)) j : ZMod p)) =
           TableBExc.torusAct .E6 p u (coord b) := rfl
       rw [hred] at h
       simpa [toMul_ofMul] using h
     have hfixR : (f (κ u) : MulAut ↥Bs) (b * x⁻¹) = b * x⁻¹ :=
-      e6fr_ggAutomizer_apply_of_mem_centralizer hc_mem _ (f (κ u)).2
+      ggAutomizer_fix_of_mem_centralizer hc_mem _ (f (κ u)).2
     have hεc : ε (b * x⁻¹) = 1 := by rw [map_mul, map_inv, hxeps, mul_inv_cancel]
     have hb_eq : b = (b * x⁻¹) * x := by group
     calc ε ((f (κ u) : MulAut ↥Bs) b)
@@ -478,7 +428,7 @@ theorem e6Cover_datum
           (f (κ v) : MulAut ↥Bs) x, hsumx]
         exact hκcoord v (TableBExc.liftMod .E6 p (coord b))
       have h := congrArg (fun a : Additive ↥Bs => ε (Additive.toMul a)) hval
-      rw [e6fr_eps_sum ε coordL hcoordL bk hcoordL_bk
+      rw [eps_sum ε coordL hcoordL bk hcoordL_bk
         (fun j => ((v • TableBExc.liftMod .E6 p (coord b)) j : ZMod p))] at h
       have hred : (fun j => ((v • TableBExc.liftMod .E6 p (coord b)) j : ZMod p)) =
           TableBExc.torusAct .E6 p v (coord b) := rfl
@@ -492,7 +442,7 @@ theorem e6Cover_datum
       rw [ggTDρB_apply, (Subgroup.mem_centralizer_iff.mp hc_mem) (g : G) g.2.1,
         mul_inv_cancel_right]
     have hfixR : (f (κ v) : MulAut ↥Bs) (b * x⁻¹) = b * x⁻¹ :=
-      e6fr_ggAutomizer_apply_of_mem_centralizer hc_mem _ (f (κ v)).2
+      ggAutomizer_fix_of_mem_centralizer hc_mem _ (f (κ v)).2
     calc ggTDρB X Bs g b
         = ggTDρB X Bs g ((b * x⁻¹) * x) := congrArg _ hb_eq
       _ = ggTDρB X Bs g (b * x⁻¹) * ggTDρB X Bs g x := map_mul _ _ _

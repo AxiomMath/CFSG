@@ -2,11 +2,11 @@ module
 
 public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T65
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L63
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T66.KDown
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T66.NS
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -45,13 +45,13 @@ theorem theorem_6_6_a
       · exact iSup_le fun b => iSup_le fun hb => iSup_le fun hb1 =>
           hWmax _ (hfun.apply_mem_signalizers (hBA hb) hb1 (hC b (hBA hb) hb1))
     rw [hWgen]
-    refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le _ _ fun b => ?_
-    refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le _ _ fun hb => ?_
-    refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le _ _ fun hb1 => ?_
+    refine normalizes_iSup _ _ fun b => ?_
+    refine normalizes_iSup _ _ fun hb => ?_
+    refine normalizes_iSup _ _ fun hb1 => ?_
     refine h.theorem_6_5_b (hBA hb) hb1 ⟨(kOf_le _).trans (thetaOf_le_apply hb hb1), ?_, ?_⟩
       (kOf_kOf _)
     · rw [h.isFunctor.inf_centralizer_self (hBA hb) hb1]
-      exact (thetaOf_anti hBA).trans (le_normalizer_kOf _)
+      exact (thetaOf_anti hBA).trans (Near.Thm41Aux.le_normalizer_kOf _)
     · exact le_normalizer_kOf_of_le_normalizer (h.isFunctor.normalizes_thetaOf hBA)
   obtain ⟨Y, hY, hYN, hYmax⟩ := h.locallyComplete W hWθ hW1
   obtain ⟨B, hB2, hBY⟩ := (h.lemma_6_3 hY).2
@@ -67,3 +67,27 @@ theorem theorem_6_6_b
 end Counterexample
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Counterexample
+universe u
+variable {p : ℕ} {G : Type u} [Group G] [Finite G] {A : Subgroup G} {θ : G → Subgroup G}
+
+public theorem kDown_thetaOf
+    (h : Counterexample p A θ) {B : Subgroup G} (hBA : B ≤ A)
+    (hB : B ≠ ⊥) : kDown (thetaOf θ B) A = ⊥ :=
+  h.theorem_6_6_b (h.thetaOf_mem_msig hBA hB) (thetaOf_anti hBA)
+
+end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Counterexample
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Counterexample
+universe u
+variable {p : ℕ} {G : Type u} [Group G] [Finite G] {A : Subgroup G} {θ : G → Subgroup G}
+
+public theorem kDown_apply
+    (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
+    kDown (θ a) A = ⊥ :=
+  h.theorem_6_6_b (h.apply_mem_msig ha ha1) (thetaOf_le_apply ha ha1)
+
+end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Counterexample

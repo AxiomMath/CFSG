@@ -362,7 +362,7 @@ theorem Dl_ne_bot_of_eq_t_mul {k : G} (hxM : k * S.z * k⁻¹ ∈ S.M) (hxQ : k 
     rw [← e2, ← e1]
     exact hH'2
   have h12 := (D.card_le_four_mul_card_inf_Cbar_of_isPGroup hLM
-    (S14.SMK.isPGroup_Lbar S k)).trans (Nat.mul_le_mul_left 4 hcardC)
+    (SmithTypeE.L6.isPGroup_Lbar S k)).trans (Nat.mul_le_mul_left 4 hcardC)
   have h64 : 2 ^ 4 ≤ 2 ^ S.width := Nat.pow_le_pow_right (by norm_num) D.four_le
   have := hcardL.trans h12
   omega
@@ -397,7 +397,7 @@ theorem not_bad_of_eq_t_mul {k : G} (hbad : Bad S k) {c : D.Cbar}
     rcases SMF.isConj_of_mem_J S hxM hxQ hd1' hdJ hdx hd.2 with h | h
     · exact hbad.not_mem h hd
     · exact hbad.not_mem (hxz.trans h) hd
-  · have hfix := SMK.fixQt_eq_of_not_isConj S hxM hxz
+  · have hfix := SmithTypeE.E7.fixQt_eq_of_not_isConj S hxM hxz
     have hc2 : ∀ a, ρV c (ρV c a) = a := D.resC_resC_apply hcc
     have hqψ : ∀ a, D.betaV a (ρV c a) = 0 := by
       intro a

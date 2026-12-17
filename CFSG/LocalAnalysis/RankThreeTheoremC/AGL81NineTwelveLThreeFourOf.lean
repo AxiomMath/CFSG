@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTwelveOneLayer
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111ElevenTwentyTwo
 import CFSG.RankThree.PartTwo.KFacts.L34CenterProof
 import CFSG.RankThree.PartTwo.Sec18.Item186a
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -32,7 +33,7 @@ theorem agl81NineTwelveLThreeFour_of
   have := hS.simple
   have hHtop : H ≠ ⊤ := CFSG.PreuniquenessRankFour.Helpers.twoLocal_ne_top hS.nonab hH.1
   obtain ⟨Y', hY', hYK⟩ := CFSG.LocalAnalysis.ComponentInitial.exists_isPComponent_of_isComponent
-    3 (isComponent_of_isComponentOf_top'' hKc)
+    3 (fstar_isComponent_of_open hKc)
   set Y : Subgroup G := Y'.map H.subtype with hYdef
   have hYY : Y.subgroupOf H = Y' :=
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective _

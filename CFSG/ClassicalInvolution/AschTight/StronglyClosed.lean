@@ -5,6 +5,9 @@ public import CFSG.GH74.Bender.Suzuki
 public import CFSG.StronglyEmbedded.UniqueCosetEnd
 public import CFSG.ClassicalInvolution.SmallCases.DisconnectedA2
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurReeJ1
 
 public section
 
@@ -12,22 +15,12 @@ namespace CFSG.ClassicalInvolution.Disconnected.AschTight
 
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
-theorem isBenderGroup_of_fusionIsBenderGroup' {X : Type} [Group X]
-    (h : CFSG.Open.fusionIsBenderGroup X) : CFSG.BenderSuzuki.IsBenderGroup X := by
-  rcases h with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-  · exact .isPSL2 f hf e
-  · have hmodel : CFSG.Theory.Comparator.PSU3Model f = CFSG.Open.PSU3 2 f :=
-        CFSG.Models.benderPSU3Model_eq_psu3 f
-    exact .isPSU3 f hf (e.trans (MulEquiv.subgroupCongr hmodel.symm))
-  · exact .isSuzuki a ha (e.trans (MulEquiv.subgroupCongr
-      (CFSG.GH74.Bender.szModel_eq_sz a).symm))
-
 theorem isSolvable_centralizer_of_isBenderGroup {X : Type} [Group X] [Finite X]
     (h : CFSG.BenderSuzuki.IsBenderGroup X) {z : X} (hz : orderOf z = 2) :
     Group.IsSolvable (Subgroup.centralizer ({z} : Set X)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, i, e, hT⟩ := CFSG.GH74.Uniqueness.Bender.isBenderGroup_iff_exists_benderType.mp h
-  obtain ⟨Q, hzQ⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_orderOf_two hz)
+  obtain ⟨Q, hzQ⟩ := IsPGroup.exists_le_sylow (isPGroup_zpowers_of_two hz)
   obtain ⟨t, hc⟩ := hT.exists_benderCore Q
   have hzQ' : z ∈ (Q : Subgroup X) := hzQ (Subgroup.mem_zpowers z)
   have hzr := hc.involution_iff.mp ⟨CFSG.GH74.Uniqueness.Bender.le_borel _ hzQ', hz⟩
@@ -37,7 +30,7 @@ theorem isSolvable_centralizer_of_isBenderGroup {X : Type} [Group X] [Finite X]
     exact sup_le (CFSG.GH74.Uniqueness.Bender.le_borel _)
       ((CFSG.GH74.Uniqueness.Bender.fixCartan_le_cartan _ _).trans
         (CFSG.GH74.Uniqueness.Bender.cartan_le_borel _ _))
-  have := CFSG.StronglyEmbedded.UniqueCoset.isSolvable_normalizer_sylow Q
+  have := ProperTwoGeneratedCore.Lemma37.isSolvable_normalizer_sylow Q
   exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
     (Subgroup.inclusion_injective hle)
 
@@ -110,7 +103,7 @@ theorem eq_bot_of_stronglyClosed_of_abelian [Finite G] [IsSimpleGroup G]
     CFSG.Milestones.cl_lit_goldschmidt_strongly_closed_abelian hnab T hA1 hAT hAab hcl
   have hbender : CFSG.Open.fusionIsBenderGroup G → False := by
     intro hB
-    have := isSolvable_centralizer_of_isBenderGroup (isBenderGroup_of_fusionIsBenderGroup' hB) hz
+    have := isSolvable_centralizer_of_isBenderGroup (Q3.TL4.LinkDisc.B2b.bender_of_fusionIsBenderGroup hB) hz
     exact hL (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hLz)
       (Subgroup.inclusion_injective hLz))
   have hsmall : ∀ a j : ℕ, a ≤ 3 → Odd j → Nat.card G = 2 ^ a * j → False := by
@@ -133,11 +126,11 @@ theorem eq_bot_of_stronglyClosed_of_abelian [Finite G] [IsSimpleGroup G]
       ⟨p, f, hp.out, hodd, hf0, hK⟩
     have hc := CFSG.GorensteinWalter.psl2_card_formula (GaloisField p f) hodd'
     rw [hK] at hc
-    obtain ⟨j, hj, hj4⟩ := CFSG.ClassicalInvolution.Hat2A7.psl2_card_eq_four_mul_odd hmod
+    obtain ⟨j, hj, hj4⟩ := psl2_card_two_part hmod
     exact hsmall 2 j (by norm_num) hj (by
       rw [Nat.card_congr e.toEquiv]
       exact hc.trans (hj4.trans (by norm_num)))
-  · obtain ⟨j, hj, hj8⟩ := CFSG.ClassicalInvolution.Hat2A7.ordRee_eq_eight_mul_odd m
+  · obtain ⟨j, hj, hj8⟩ := ComponentClassification.WalterSchur.ordRee_eq_eight_mul m
     exact hsmall 3 j le_rfl hj (by rw [hcard, hj8]; norm_num)
   · exact hsmall 3 21945 le_rfl ⟨10972, by norm_num⟩
       (by rw [← CFSG.ClassicalInvolution.Hat2A7.card_goldschmidtJ1_eq, Nat.card_congr e.toEquiv])

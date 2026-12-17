@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec12c
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -181,54 +183,13 @@ theorem exists_threePart_in {H P : Subgroup Γ} (hPH : P ≤ H) (hP : IsPGroup 3
   · rw [Subgroup.card_map_of_injective H.subtype_injective]
     exact Sylow.card_eq_multiplicity S
 
-theorem card_comap_mk (O : Subgroup Γ) [O.Normal] (Qb : Subgroup (Γ ⧸ O)) :
-    Nat.card ↥(Qb.comap (QuotientGroup.mk' O)) = Nat.card O * Nat.card ↥Qb := by
-  have hsurj : Function.Surjective (QuotientGroup.mk' O) := QuotientGroup.mk'_surjective O
-  have h1 := Subgroup.card_mul_index (Qb.comap (QuotientGroup.mk' O))
-  have h2 : (Qb.comap (QuotientGroup.mk' O)).index = Qb.index :=
-    Subgroup.index_comap_of_surjective (H := Qb) hsurj
-  have h3 := Subgroup.card_mul_index Qb
-  have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup O
-  have hpos : 0 < Qb.index := by
-    unfold Subgroup.index
-    exact Nat.card_pos
-  rw [h2] at h1
-  have h5 : Nat.card ↥(Qb.comap (QuotientGroup.mk' O)) * Qb.index
-      = (Nat.card O * Nat.card ↥Qb) * Qb.index := by
-    rw [h1, h4, ← h3]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right hpos h5
-
-omit [Finite Γ] in
-theorem card_map_mk_of_inf_eq_bot (O Q : Subgroup Γ) [O.Normal] (h : Q ⊓ O = ⊥) :
-    Nat.card ↥(Q.map (QuotientGroup.mk' O)) = Nat.card ↥Q := by
-  have hinj : Function.Injective ((QuotientGroup.mk' O).comp Q.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    have hxO : (x : Γ) ∈ O := (QuotientGroup.eq_one_iff _).1 hx
-    have hm : (x : Γ) ∈ Q ⊓ O := ⟨x.2, hxO⟩
-    rw [h, Subgroup.mem_bot] at hm
-    exact Subtype.ext hm
-  have heq : Q.map (QuotientGroup.mk' O) =
-      (⊤ : Subgroup ↥Q).map ((QuotientGroup.mk' O).comp Q.subtype) := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_top, true_and, MonoidHom.coe_comp,
-      Function.comp_apply, Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hx⟩, rfl⟩
-    · rintro ⟨x, rfl⟩
-      exact ⟨x, x.2, rfl⟩
-  rw [heq, Subgroup.card_map_of_injective hinj]
-  simp
-
 theorem exists_lift_sylow (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.card O))
     (Qb : Subgroup (Γ ⧸ O)) (hQb : IsPGroup 3 ↥Qb) {P : Subgroup Γ}
     (hPT : P ≤ Qb.comap (QuotientGroup.mk' O)) (hP : IsPGroup 3 ↥P) :
     ∃ Q : Subgroup Γ, Q ≤ Qb.comap (QuotientGroup.mk' O) ∧ IsPGroup 3 ↥Q ∧ P ≤ Q ∧
       Q.map (QuotientGroup.mk' O) = Qb := by
   obtain ⟨Q, hQT, hQp, hPQ, hQc⟩ := exists_threePart_in hPT hP
-  have hTc := card_comap_mk O Qb
+  have hTc := sec46_card_comap O Qb
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hQb
   have h3O : ¬ 3 ∣ Nat.card O := fun h => by
     have := Nat.Coprime.eq_one_of_dvd hO h
@@ -237,7 +198,7 @@ theorem exists_lift_sylow (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.
   have hQb0 : Nat.card ↥Qb ≠ 0 := Nat.card_pos.ne'
   have hfac : (Nat.card O * Nat.card ↥Qb).factorization 3
       = (Nat.card ↥Qb).factorization 3 := by
-    rw [Nat.factorization_mul hO0 hQb0, Finsupp.add_apply,
+    rw [Nat.factorization_mul hO0 hQb0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd h3O, zero_add]
   have hv : (Nat.card ↥Qb).factorization 3 = k := by
     rw [hk, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same]
@@ -248,13 +209,8 @@ theorem exists_lift_sylow (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.
     rintro _ ⟨x, hx, rfl⟩
     exact hQT hx
   have hcard' : Nat.card ↥Qb ≤ Nat.card ↥(Q.map (QuotientGroup.mk' O)) := by
-    rw [card_map_mk_of_inf_eq_bot O Q (inf_eq_bot_of_coprime hO hQp), hcard]
+    rw [lemmaQ_card_map O Q (inf_eq_bot_of_coprime hO hQp), hcard]
   exact Subgroup.eq_of_le_of_card_ge hle hcard'
-
-omit [Finite Γ] in
-theorem elemAb_comm {E : Subgroup Γ} (hE : CFSG.Open.IsElemAbelian 3 E) {x y : Γ}
-    (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (hE.1.is_comm.comm (⟨x, hx⟩ : E) ⟨y, hy⟩)
 
 omit [Finite Γ] in
 theorem commute_mk_of_comm_mod (O : Subgroup Γ) [O.Normal] {y z : Γ}
@@ -310,7 +266,7 @@ theorem no_central_three (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.c
       · intro a' ha'
         rw [mem_commMod]
         intro z hz
-        rw [Set.mem_singleton_iff.1 hz, elemAb_comm hAe ha' ha, mul_inv_cancel_right, mul_inv_cancel]
+        rw [Set.mem_singleton_iff.1 hz, Prop95Iv.g7_comm_of_mem hAe ha' ha, mul_inv_cancel_right, mul_inv_cancel]
         exact O.one_mem
       · rw [Subgroup.zpowers_le, mem_commMod]
         intro z hz
@@ -435,7 +391,7 @@ theorem no_central_three (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.c
     rw [hWb, QuotientGroup.comap_map_mk' O Y', sup_eq_right.2 hOY]
   have hWbcard : Nat.card ↥Y' = Nat.card O * Nat.card ↥Wb := by
     conv_lhs => rw [hY'eq]
-    exact card_comap_mk O Wb
+    exact sec46_card_comap O Wb
   have hWbp : IsPGroup 3 ↥Wb := by
     intro w
     obtain ⟨y, hy, hwy⟩ := Subgroup.mem_map.1 w.2
@@ -451,11 +407,11 @@ theorem no_central_three (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.c
       omega
     have hO0 : Nat.card O ≠ 0 := Nat.card_pos.ne'
     rw [Nat.factorization_mul hO0 (pow_ne_zero _ (by norm_num)),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h3O, zero_add,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd h3O, zero_add,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same]
   set Ab : Subgroup (Γ ⧸ O) := AG.map (QuotientGroup.mk' O) with hAbdef
   have hAb : Nat.card ↥Ab = Nat.card ↥AG :=
-    card_map_mk_of_inf_eq_bot O AG (inf_eq_bot_of_coprime hO hA)
+    lemmaQ_card_map O AG (inf_eq_bot_of_coprime hO hA)
   have hAbWb : Ab ≤ Wb := Subgroup.map_mono hAY
   have hcWb : QuotientGroup.mk' O c ∈ Wb := Subgroup.mem_map.2 ⟨c, hcY, rfl⟩
   have hcAb : QuotientGroup.mk' O c ∉ Ab := by
@@ -608,10 +564,6 @@ theorem pRank_bdd (p : ℕ) (hp : 1 < p) (H : Subgroup Y) :
   have h2 : k < p ^ k := Nat.lt_pow_self hp
   omega
 
-theorem le_pRank_of_elemAb {p : ℕ} (hp : 1 < p) {H E : Subgroup Y} (hEH : E ≤ H)
-    (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) : k ≤ CFSG.Open.pRank p H :=
-  le_csSup (pRank_bdd p hp H) ⟨E, hEH, hE, hk⟩
-
 theorem exists_elemAb_pRank {p : ℕ} (hp : 1 < p) (H : Subgroup Y) :
     ∃ E : Subgroup Y, E ≤ H ∧ IsElemAbelian p E ∧ Nat.card E = p ^ CFSG.Open.pRank p H := by
   unfold CFSG.Open.pRank
@@ -686,10 +638,10 @@ theorem pRank_map_eq {Γ1 Γ2 : Type} [Group Γ1] [Group Γ2] [Finite Γ1] [Fini
       exact ⟨x, hx, rfl⟩
     obtain ⟨E1, hE1H, hE1e, hE1c⟩ := elemAb_lift (p := p) f H (H.map f)
       (fun x _ hx => hf (by rw [hx, map_one])) hsur E hEH hEe
-    exact le_pRank_of_elemAb hp hE1H hE1e (by rw [hE1c, hEk])
+    exact RankThreeTheoremC.le_pRank_of_isElemAbelian' hp hE1H hE1e (by rw [hE1c, hEk])
   · obtain ⟨E, hEH, hEe, hEk⟩ := exists_elemAb_pRank hp H
     have hE' := isElemAbelian_map f hf hEe
-    exact le_pRank_of_elemAb hp (Subgroup.map_mono hEH) hE' (by
+    exact RankThreeTheoremC.le_pRank_of_isElemAbelian' hp (Subgroup.map_mono hEH) hE' (by
       rw [Subgroup.card_map_of_injective hf, hEk])
 
 end PRank
@@ -719,12 +671,6 @@ theorem normalizer_lift (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.ca
   · have ho' : QuotientGroup.mk' O o = 1 := (QuotientGroup.eq_one_iff o).2 ho
     rw [← hxo, map_mul, ho', mul_one]
   · rw [hnm, map_mul]
-
-theorem normalizer_le_GLBCore' {G : Type} [Group G] [Finite G] {p k : ℕ} {P Q : Subgroup G}
-    (hQP : Q ≤ P) (hk : k ≤ CFSG.Open.pRank p Q) :
-    Subgroup.normalizer (Q : Set G) ≤ GLBCore p k P := by
-  unfold GLBCore
-  exact le_sSup ⟨Q, hQP, hk, rfl⟩
 
 theorem cover_of_lifts (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.card O))
     (QΓ MΓ : Subgroup Γ) (hQ : IsPGroup 3 ↥QΓ) (hQM : QΓ ≤ MΓ)
@@ -785,7 +731,7 @@ theorem cover_of_lifts (O : Subgroup Γ) [O.Normal] (hO : Nat.Coprime 3 (Nat.car
       (fun y hy => hsurQ y hy) (E.map Yb.subtype) (Subgroup.map_mono hEQ') hE'
     have hk : Nat.card E1 = 3 ^ CFSG.Open.pRank 3 Q' := by
       rw [hE1c, Subgroup.card_map_of_injective Yb.subtype_injective, hEk]
-    have hle := le_pRank_of_elemAb (p := 3) (by norm_num) hE1X hE1e hk
+    have hle := RankThreeTheoremC.le_pRank_of_isElemAbelian' (p := 3) (by norm_num) hE1X hE1e hk
     exact le_trans hpr hle
   have hNm : Subgroup.normalizer (Xg : Set Γ) ≤ MΓ := hHN Xg hXgH hXgrank
   have hnb : ∀ xb ∈ Xg.map (QuotientGroup.mk' O),
@@ -822,10 +768,6 @@ section GlueA
 variable {G : Type} [Group G] [Finite G]
 
 instance instNormalO (N : Subgroup G) : (GLAPPrimeCore 3 ↥N).Normal := GLAPPrimeCore.normal 3 ↥N
-
-theorem coprime_three_card_O (N : Subgroup G) : Nat.Coprime 3 (Nat.card ↥(GLAPPrimeCore 3 ↥N)) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact CFSG.pPrimeCore_coprime_card
 
 omit [Finite G] in
 theorem barX_eq_map (N X : Subgroup G) :
@@ -996,7 +938,7 @@ theorem barX_index_coprime (N K A : Subgroup G) (hKN : K ≤ N) (hAN : A ≤ N)
       apply hc1
       have hcen := barX_centre_trivial N K φ ⟨_, hcY⟩ (fun g => Subtype.ext (hc g.1 g.2).symm)
       exact congrArg Subtype.val hcen
-    exact no_central_three (GLAPPrimeCore 3 ↥N) (coprime_three_card_O N) (A.subgroupOf N) hA' hAN'
+    exact no_central_three (GLAPPrimeCore 3 ↥N) (GLTheoremA.LevelLieU4E.coprime_core3 N) (A.subgroupOf N) hA' hAN'
       hmax' c' hc3' hcA' hcn'
   have hz : ∀ y ∈ barX 3 N K, (∀ g ∈ barX 3 N K, g * y = y * g) → y = 1 := by
     intro y hy hcomm
@@ -1030,7 +972,7 @@ theorem factor_three_eq_of_coprime {Nb : Type} [Group Nb] [Finite Nb] (Yb : Subg
     intro h
     have := Nat.Coprime.eq_one_of_dvd hcop h
     omega
-  rw [← h1, Nat.factorization_mul (Nat.card_pos.ne') hI, Finsupp.add_apply,
+  rw [← h1, Nat.factorization_mul (Nat.card_pos.ne') hI, add_apply,
     Nat.factorization_eq_zero_of_not_dvd h3, add_zero]
 
 theorem card_subgroupOf_isSylowIn {N Q : Subgroup G} (hQ : IsSylowIn 3 N Q) :
@@ -1090,7 +1032,7 @@ theorem liftSub_elemAb {Γ : Type} [Group Γ] [Finite Γ] (O : Subgroup Γ) [O.N
       obtain ⟨x, hx, hxy⟩ := hsur y hy
       exact Subgroup.mem_map.2 ⟨x, hx, hxy⟩
   have hcard : Nat.card ↥HΓ = Nat.card Hb := by
-    rw [← card_map_mk_of_inf_eq_bot O HΓ hHΓO, himg, Subgroup.card_map_of_injective Yb.subtype_injective]
+    rw [← lemmaQ_card_map O HΓ hHΓO, himg, Subgroup.card_map_of_injective Yb.subtype_injective]
   obtain ⟨E1, hE1H, hE1e, hE1c⟩ := elemAb_lift (p := 3) (QuotientGroup.mk' O) HΓ (Hb.map Yb.subtype)
     hinj hsur (Hb.map Yb.subtype) le_rfl (isElemAbelian_map Yb.subtype Yb.subtype_injective hHb)
   have hE1eq : E1 = HΓ := by
@@ -1115,7 +1057,7 @@ theorem normalizer_le_of_lift104 {m : ℕ} {B M E A N Q : Subgroup G} (h : Sec11
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hQp : IsPGroup 3 ↥(Q.subgroupOf N) :=
     hQ.2.1.comap_of_injective N.subtype Subtype.val_injective
-  obtain ⟨hHΓel, hHΓc⟩ := liftSub_elemAb (GLAPPrimeCore 3 ↥N) (coprime_three_card_O N)
+  obtain ⟨hHΓel, hHΓc⟩ := liftSub_elemAb (GLAPPrimeCore 3 ↥N) (GLTheoremA.LevelLieU4E.coprime_core3 N)
     (Q.subgroupOf N) hQp Yb Hb hHb hHbQ
   set HΓ : Subgroup ↥N := ((Hb.map Yb.subtype).comap (QuotientGroup.mk' (GLAPPrimeCore 3 ↥N)))
     ⊓ Q.subgroupOf N with hHΓ
@@ -1127,7 +1069,7 @@ theorem normalizer_le_of_lift104 {m : ℕ} {B M E A N Q : Subgroup G} (h : Sec11
     rintro _ ⟨x, hx, rfl⟩
     exact Subgroup.mem_subgroupOf.1 (inf_le_right (a := ((Hb.map Yb.subtype).comap
       (QuotientGroup.mk' (GLAPPrimeCore 3 ↥N)))) hx)
-  obtain ⟨R', hR'M, hQR'⟩ := Sec12c.exists_isSylowIn_above hQM hQ.2.1
+  obtain ⟨R', hR'M, hQR'⟩ := Claims1110.exists_sylowIn_above'' hQM hQ.2.1
   have hEk : IsEkIn 3 4 R' HG := ⟨hHG_Q.trans hQR', hHG_el, hHG_c⟩
   obtain ⟨hv4, -⟩ := lemma104_v_holds h.toSec10Fails h.pair (Or.inr hA3) hR'M
   obtain ⟨-, -, A₁, hA₁, hHA₁⟩ := hv4 HG hEk
@@ -1180,7 +1122,7 @@ theorem factor_three_quotient {Γ' : Type} [Group Γ'] [Finite Γ'] (O : Subgrou
     have := Nat.Coprime.eq_one_of_dvd hO hd
     omega
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup O, Nat.factorization_mul hq0 hO0,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h3O, add_zero]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd h3O, add_zero]
 
 theorem not_le_of_sylow_contains_A {m : ℕ} {B M E A N K : Subgroup G} (h : Sec11 G m 3 B M E A)
     (hA3 : CFSG.Open.pRank 3 A = 3) (hAe : CFSG.Open.IsElemAbelian 3 A)
@@ -1207,10 +1149,10 @@ theorem not_le_of_sylow_contains_A {m : ℕ} {B M E A N K : Subgroup G} (h : Sec
     card_subgroupOf_isSylowIn hQ
   have hcardQb : Nat.card ↥((Q.subgroupOf N).map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥N)))
       = Nat.card ↥(Q.subgroupOf N) :=
-    card_map_mk_of_inf_eq_bot _ _ (inf_eq_bot_of_coprime (coprime_three_card_O N) hQp)
+    lemmaQ_card_map _ _ (inf_eq_bot_of_coprime (GLTheoremA.LevelLieU4E.coprime_core3 N) hQp)
   have hfacN : (Nat.card ↥N).factorization 3
       = (Nat.card (↥N ⧸ GLAPPrimeCore 3 ↥N)).factorization 3 :=
-    factor_three_quotient (GLAPPrimeCore 3 ↥N) (coprime_three_card_O N)
+    factor_three_quotient (GLAPPrimeCore 3 ↥N) (GLTheoremA.LevelLieU4E.coprime_core3 N)
   have hfacY := factor_three_eq_of_coprime (barX 3 N K) hcop
   have hQb'card : Nat.card ↥(((Q.subgroupOf N).map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥N))).subgroupOf
       (barX 3 N K)) = 3 ^ (Nat.card ↥(barX 3 N K)).factorization 3 := by
@@ -1232,7 +1174,7 @@ theorem not_le_of_sylow_contains_A {m : ℕ} {B M E A N K : Subgroup G} (h : Sec
       (Q.subgroupOf N).map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥N)) := fun x hx =>
     Subgroup.mem_subgroupOf.1 (hHbQ hx)
   have hHN := normalizer_le_of_lift104 h hA3 hQ hQM (barX 3 N K) Hb hHbel hHbc hHbQ'
-  have hcov := cover_of_lifts (GLAPPrimeCore 3 ↥N) (coprime_three_card_O N) (Q.subgroupOf N)
+  have hcov := cover_of_lifts (GLAPPrimeCore 3 ↥N) (GLTheoremA.LevelLieU4E.coprime_core3 N) (Q.subgroupOf N)
     (M.subgroupOf N) hQp (fun x hx => Subgroup.mem_subgroupOf.2 (hQM (Subgroup.mem_subgroupOf.1 hx)))
     (barX 3 N K) hQbY Hb hHbQ' hHN
   rw [hHbgen] at hcov
@@ -1264,13 +1206,6 @@ theorem normalizer_E_inf_le_M {m : ℕ} {B M E A : Subgroup G} (h : Sec11 G m 3 
     normalizer_le_GLBCore' inf_le_left hE2.ge
   have h2 : GLBCore 3 2 E ≤ M := h.pair.1.1.2.clause_d
   exact h1.trans h2
-
-omit [Finite G] in
-theorem barX_mono_left {N X Y : Subgroup G} (h : X ≤ Y) : barX 3 N X ≤ barX 3 N Y := by
-  rw [barX_eq_map, barX_eq_map]
-  apply Subgroup.map_mono
-  intro x hx
-  exact Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx))
 
 end GlueA
 
@@ -1311,34 +1246,16 @@ theorem le_cg_of_mem_centerOf {G : Type} [Group G] {Q : Subgroup G} {z : G} (hz 
   have h2 : q * (c : G) = (c : G) * q := congrArg Subtype.val h1
   exact h2.symm
 
-theorem isElemAbelian_comm_gen {G : Type} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (hE.1.is_comm.comm (⟨x, hx⟩ : E) ⟨y, hy⟩)
-
 theorem mem_normalizer_of_elemAb {G : Type} [Group G] [Finite G] {p : ℕ} {A B : Subgroup G}
     (hA : CFSG.Open.IsElemAbelian p A) (hBA : B ≤ A) {x : G} (hx : x ∈ A) :
     x ∈ Subgroup.normalizer (B : Set G) := by
   apply mem_normalizer_of_conj_inv_mem B x
   intro y hy
-  have hc : x * y = y * x := isElemAbelian_comm_gen hA hx (hBA hy)
+  have hc : x * y = y * x := RankThreeUC.S15.tiPair_comm hA hx (hBA hy)
   have hx' : x⁻¹ * y * x = y := by
     rw [mul_assoc, ← hc, ← mul_assoc, inv_mul_cancel, one_mul]
   rw [hx']
   exact hy
-
-theorem join_zpowers_isElemAbelian_gen {G : Type} [Group G] {p : ℕ} {C : Subgroup G} {x : G}
-    (hC : CFSG.Open.IsElemAbelian p C) (hxp : x ^ p = 1) (hCx : ∀ c ∈ C, c * x = x * c) :
-    CFSG.Open.IsElemAbelian p (C ⊔ Subgroup.zpowers x : Subgroup G) := by
-  have : CFSG.IsElementaryAbelian p C :=
-    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p C).2 hC
-  have : CFSG.IsElementaryAbelian p (Subgroup.zpowers x) :=
-    CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hxp
-  have hle : Subgroup.zpowers x ≤ Subgroup.centralizer (C : Set G) := by
-    rw [Subgroup.zpowers_le]
-    exact Subgroup.mem_centralizer_iff.2 fun c hc => hCx c hc
-  have hY : CFSG.IsElementaryAbelian p (C ⊔ Subgroup.zpowers x : Subgroup G) :=
-    CFSG.IsElementaryAbelian.sup_of_le_centralizer hle
-  exact (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).1 hY
 
 theorem isPGroup_of_le_gen {G : Type} [Group G] {p : ℕ} {P Q : Subgroup G} (hPQ : P ≤ Q)
     (hQ : IsPGroup p ↥Q) : IsPGroup p ↥P := by
@@ -1406,7 +1323,7 @@ theorem lemma1210_b_of_inputs (hW : Input1210b_wreath) : Lemma1210_bStatement :=
     inf_le_left.trans hN0M
   have hANg : A ≤ Subgroup.normalizer ((E ⊓ A : Subgroup G) : Set G) ⊓ (H ⊔ (E ⊓ A)) :=
     fun x hx => Subgroup.mem_inf.2 ⟨mem_normalizer_of_elemAb hAe inf_le_right hx, hAle hx⟩
-  obtain ⟨R, hRM, hNR⟩ := Sec12c.exists_isSylowIn_above hNM hNp
+  obtain ⟨R, hRM, hNR⟩ := Claims1110.exists_sylowIn_above'' hNM hNp
   have hAR : A ≤ R := hANg.trans hNR
   have hAnt : ∃ x ∈ A, x ≠ 1 := exists_ne_one_of_pRank hpp.one_lt hA3 (by norm_num)
   have hne : ∃ x ∈ R, x ≠ 1 := by
@@ -1441,7 +1358,7 @@ theorem lemma1210_b_of_inputs (hW : Input1210b_wreath) : Lemma1210_bStatement :=
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     rw [Set.mem_singleton_iff.1 hw]
-    exact isElemAbelian_comm_gen hHe hzH hx
+    exact RankThreeUC.S15.tiPair_comm hHe hzH hx
   have hnotCg : ¬ Cg z ≤ M := fun hCM => hHM (hHc.trans hCM)
   exact ⟨z, hzA, hz1, ⟨R, hRM, hzR⟩, hnotCg⟩
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Tab5Cov
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5PocketType
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmegaConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -93,7 +95,7 @@ theorem asc82Tab5_inner_lift_of (hS : Asc82SchurU43) :
     rw [hd]
     exact Subgroup.mem_centralizer_iff.mp (inv_mem (mul_mem hc hc)) (m : G) m.2
   have hphil2_cent : φ ((⟨l, hl⟩ : ↥L) * ⟨l, hl⟩) ∈ Subgroup.center (omegaGroup hQ) :=
-    t5_map_center_le_center φ h.surjective (Subgroup.mem_map_of_mem φ hl'2_center)
+    map_center_le_center_of_surjective φ h.surjective (Subgroup.mem_map_of_mem φ hl'2_center)
   rcases t5_center_omegaGroup_six_minus hQ hdim hsgn hphil2_cent with hsq | hpi
   · have hsl'_sq : φ ⟨l, hl⟩ * φ ⟨l, hl⟩ = 1 := by rw [← map_mul]; exact hsq
     have hpow1 : (⟨l, hl⟩ : ↥L) ^ Nat.card φ.ker * ⟨l, hl⟩ ^ Nat.card φ.ker = 1 :=
@@ -155,11 +157,11 @@ theorem asc82Tab5_inv_classes_of (hS : Asc82SchurU43) :
   obtain ⟨t', ht'center, ht'val⟩ := Subgroup.mem_map.mp ht
   have htL : t ∈ L := ht'val ▸ t'.2
   have hz'sq : (⟨z, hzL⟩ : ↥L) * ⟨z, hzL⟩ = 1 :=
-    t5_mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
+    mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
   have hu'sq : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 :=
-    t5_mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hu2])
+    mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hu2])
   have ht'sq : (⟨t, htL⟩ : ↥L) * ⟨t, htL⟩ = 1 :=
-    t5_mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, ht2])
+    mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, ht2])
   have hzphi_type : invType (((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q)) = (4, 1) :=
     t5_phi_pocket_invType h hL hz hzL
   have hzphi_sq : ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) *

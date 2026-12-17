@@ -3,10 +3,13 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemL
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZData
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7E64Facts
-import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf63E64Aut
 import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import Certificates.Kernel.E64Aut.Glue
+import Certificates.Certificate393003
 
 public section
 
@@ -105,10 +108,6 @@ theorem mem_normalizer_of_conjSub_eq {g : G} {H : Subgroup G} (h : conjSub g H =
     rw [← h, mem_conjSub_iff] at hx
     simpa [mul_assoc] using hx
 
-theorem conjSub_eq_of_le {g : G} {H : Subgroup G} (h : conjSub g H ≤ H) : conjSub g H = H :=
-  Subgroup.eq_of_le_of_card_ge h (by
-    rw [conjSub, Subgroup.card_map_of_injective (MulAut.conj g).injective])
-
 theorem mem_normalizer_sup {g : G} {A B : Subgroup G} (hA : g ∈ Subgroup.normalizer (A : Set G))
     (hB : g ∈ Subgroup.normalizer (B : Set G)) :
     g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
@@ -162,40 +161,6 @@ theorem toHom_of_aeIdentOn {n : ℕ} {𝒜 : Set (Finset (Fin n))} {H : Subgroup
     · rintro ⟨x, hx, rfl⟩
       exact ⟨ε x, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
 
-theorem exists_induced_aut_center {H : Type} [Group H] (f : X →* H) (hf : Function.Surjective f)
-    (hNc : f.ker ≤ Subgroup.center X) (hZ : Subgroup.center H = ⊥) (α : MulAut X) :
-    ∃ β : MulAut H, ∀ x : X, β (f x) = f (α x) := by
-  have hle : f.ker.map α.toMonoidHom ≤ f.ker := by
-    rintro _ ⟨m, hm, rfl⟩
-    have hcen : α m ∈ Subgroup.center X := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have h1 := Subgroup.mem_center_iff.mp (hNc hm) (α.symm g)
-      calc g * α m = α (α.symm g * m) := by simp
-        _ = α (m * α.symm g) := by rw [h1]
-        _ = α m * g := by simp
-    have hc2 : f (α m) ∈ Subgroup.center H := by
-      rw [Subgroup.mem_center_iff]
-      intro g'
-      obtain ⟨g, rfl⟩ := hf g'
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hcen g]
-    rw [hZ, Subgroup.mem_bot] at hc2
-    exact hc2
-  have heq : f.ker.map α.toMonoidHom = f.ker :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective α.injective])
-  have heq' : f.ker.map (α : X →* X) = f.ker := heq
-  let e := QuotientGroup.quotientKerEquivOfSurjective f hf
-  refine ⟨e.symm.trans ((QuotientGroup.congr f.ker f.ker α heq').trans e), fun x => ?_⟩
-  have h1 : e.symm (f x) = (x : X ⧸ f.ker) := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  have h2 := QuotientGroup.congr_mk f.ker f.ker α heq' x
-  calc (e.symm.trans ((QuotientGroup.congr f.ker f.ker α heq').trans e)) (f x)
-      = e (QuotientGroup.congr f.ker f.ker α heq' (e.symm (f x))) := rfl
-    _ = e (QuotientGroup.congr f.ker f.ker α heq' (x : X ⧸ f.ker)) := by rw [h1]
-    _ = e (((α x : X)) : X ⧸ f.ker) := by rw [h2]
-    _ = f (α x) := rfl
-
 end Ident
 
 theorem bool_eq_of_ne {a b c : Bool} (h1 : b ≠ c) (h2 : a ≠ b) : a = c := by
@@ -228,15 +193,15 @@ theorem isSylow2In_inf_sup {K O H T : Subgroup G} (hOodd : Odd (Nat.card O))
     (hHN : H ≤ Subgroup.normalizer ((K ⊔ O : Subgroup G) : Set G)) :
     IsSylow2In (T ⊓ (K ⊔ O)) K := by
   set M := K ⊔ O with hMdef
-  have hT₀ : IsSylow2In (T ⊓ M) M := isSylow2In_inf_of_le_normalizer hT hMH hHN
+  have hT₀ : IsSylow2In (T ⊓ M) M := Sec7.isSylow2In_inf_of_normal hT hMH hHN
   obtain ⟨R₀, hR₀, -⟩ := IsSylow2In.exists_ge (P := K) (T := ⊥) IsPGroup.of_bot bot_le
   have hMO : M ≤ Subgroup.normalizer (O : Set G) := sup_le hKO Subgroup.le_normalizer
-  have hOle : O ≤ oddCoreOf M := AscFusion.le_oddCoreOf_of_normal_odd_gen le_sup_right hMO hOodd
+  have hOle : O ≤ oddCoreOf M := S1911.le_oddCoreOf_of_le_of_odd le_sup_right hMO hOodd
   have hM : M = K ⊔ oddCoreOf M :=
     le_antisymm (sup_le le_sup_left (hOle.trans le_sup_right))
       (sup_le le_sup_left (oddCoreOf_le_self M))
   have hR₀M : IsSylow2In R₀ M := T8R.isSylow2In_of_eq_sup_oddCoreOf le_sup_left hM hR₀
-  obtain ⟨y, hyM, hle⟩ := exists_conj_of_isSylow2In hR₀M hT₀.2.1 hT₀.1
+  obtain ⟨y, hyM, hle⟩ := Sec7.exists_conj_le_of_isSylow2In hR₀M hT₀.2.1 hT₀.1
   have hMK : M ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hOK
   have hyK : conjSub y K = K := conjSub_eq_of_mem_normalizer (hMK hyM)
   have hTK : T ⊓ M ≤ K := hle.trans (by rw [← hyK]; exact conjSub_mono hR₀.1)
@@ -249,27 +214,6 @@ section Twins
 
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K' W : Subgroup Y} {u e g : Y} {Z : Subgroup Y}
-
-theorem conjSub_twins_of_odd (hc : P23Cfg n Y R S t K' W u e g) {o : Y}
-    (hoC : o ∈ Subgroup.centralizer ({t} : Set Y)) (ho : Odd (orderOf o)) :
-    conjSub o (tightCore R) = tightCore R ∧ conjSub o K' = K' := by
-  rcases p23_conj_twins hc hoC with h | ⟨h1, h2⟩
-  · exact h
-  · exfalso
-    have hsq : conjSub (o * o) (tightCore R) = tightCore R := by
-      rw [conjSub_mul, h1, h2]
-    obtain ⟨k, hk⟩ := ho
-    have h1o : o ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one o
-    have hpow : (o * o) ^ (k + 1) = o := by
-      rw [← sq, ← pow_mul, show 2 * (k + 1) = 2 * k + 1 + 1 by ring, pow_succ, h1o, one_mul]
-    have hfix : ∀ m : ℕ, conjSub ((o * o) ^ m) (tightCore R) = tightCore R := by
-      intro m
-      induction m with
-      | zero => rw [pow_zero, conjSub_one]
-      | succ m ih => rw [pow_succ, conjSub_mul, hsq, ih]
-    have := hfix (k + 1)
-    rw [hpow, h1] at this
-    exact hc.std.hne this
 
 theorem exists_cent_twin_sylows (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZData t u e Z) :
     ∃ R₁ R₁' : Subgroup Y, IsSylow2In R₁ (tightCore R) ∧ IsSylow2In R₁' K' ∧ Commutes R₁ R₁' ∧
@@ -291,7 +235,7 @@ theorem exists_cent_twin_sylows (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZDat
   have hZC : Z ≤ C := hZ.le_t
   have hZ2 : IsPGroup 2 Z := hZ.isPGroup
   have hoddK : ∀ o ∈ O, conjSub o K₀ = K₀ ∧ conjSub o K' = K' := fun o ho =>
-    conjSub_twins_of_odd hc (hOC ho)
+    P23Cfg.conjSub_eq_of_odd hc (hOC ho)
       (Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard O ho))
   have hON : O ≤ Subgroup.normalizer (K₀ : Set Y) := fun o ho =>
     mem_normalizer_of_conjSub_eq (hoddK o ho).1
@@ -304,7 +248,7 @@ theorem exists_cent_twin_sylows (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZDat
   have hZN : ∀ {L : Subgroup Y}, L ≤ K₀ ⊔ K' →
       Z ≤ Subgroup.normalizer ((L ⊔ O : Subgroup Y) : Set Y) := by
     intro L hL z hz
-    refine mem_normalizer_of_conjSub_eq (conjSub_eq_of_le ?_)
+    refine mem_normalizer_of_conjSub_eq (TwinThin.conjSub_eq_of_le_fin ?_)
     rw [conjSub, Subgroup.map_sup]
     refine sup_le (fun x hx => ?_) ?_
     · obtain ⟨l, hl, rfl⟩ := hx
@@ -392,7 +336,7 @@ theorem p23E7LL1_of_lemLId (hL : P23E7LemLId n) : P23E7LL1 n := by
     hFker (by
       rw [MonoidHom.mem_ker] at hx ⊢
       exact congrArg Subtype.val hx)
-  have hcen : Subgroup.center ↥AE.e64Sub = ⊥ := TwinDisc.E64Aut.center_e64Sub_eq_bot
+  have hcen : Subgroup.center ↥AE.e64Sub = ⊥ := KD.E64Aut.e64Center_k
   obtain ⟨R₁, R₁', hR₁, hR₁', hcomm, hzR₁, hzR₁'⟩ := exists_cent_twin_sylows hc hZ
   have hcV : ∀ {L : Subgroup Y}, (∀ z ∈ Z, ∀ r ∈ L, z * r = r * z) →
       L ≤ Subgroup.centralizer (V : Set Y) := fun hL' r hr =>
@@ -440,7 +384,7 @@ theorem p23E7LL1_of_lemLId (hL : P23E7LemLId n) : P23E7LL1 n := by
     f₀ (secConjAut (z : Y) (hzX z z.2) x) = c * f₀ x * c⁻¹
   have hexist : ∀ z : ↥Z, ∃ c : ↥AE.e64Sub, c ∈ E64F.centPairSub α h ∧ Q z c := by
     intro z
-    obtain ⟨θ, hθ⟩ := exists_induced_aut_center f₀ hf₀s hf₀c hcen (secConjAut (z : Y) (hzX z z.2))
+    obtain ⟨θ, hθ⟩ := exists_induced_aut_free f₀ hf₀s hf₀c hcen (secConjAut (z : Y) (hzX z z.2))
     have hfixθ : ∀ {L : Subgroup Y} {c : Bool}, (∀ z ∈ Z, ∀ r ∈ L, z * r = r * z) →
         (secImage (rLayerSub (Om R) V) L).map F = AE.memBar α h c →
         ∀ y : ↥AE.e64Sub, (y : AE.AEQ 7) ∈ AE.memBar α h c → θ y = y := by
@@ -457,7 +401,7 @@ theorem p23E7LL1_of_lemLId (hL : P23E7LemLId n) : P23E7LL1 n := by
       · have hcb' : c = b' := bool_eq_of_ne hbb hcb
         subst hcb'
         exact hfixθ hzR₁' hlab''
-    obtain ⟨c, -, hconj⟩ := TwinDisc.E64Aut.e64_aut_eq_conj θ hα h (key true) (key false)
+    obtain ⟨c, -, hconj⟩ := KD.E64Aut.e64Aut_k θ hα h (key true) (key false)
     have hall : ∀ x : SecQuot (rLayerSub (Om R) V), θ (f₀ x) = c * f₀ x * c⁻¹ := by
       have hle : TC.Thin.pSpan (p23SecFamV R V) ≤
           MonoidHom.eqLocus (θ.toMonoidHom.comp f₀) ((MulAut.conj c).toMonoidHom.comp f₀) := by
@@ -578,13 +522,13 @@ theorem p23E7LL1_of_lemLId (hL : P23E7LemLId n) : P23E7LL1 n := by
           Odd.of_dvd_nat (oddCoreOf_odd_natCard _) (Subgroup.card_dvd_of_le inf_le_left)
         have hAN : A ≤ Subgroup.normalizer (OE : Set Y) := inf_le_right.trans hBN
         have hNodd : Odd (Nat.card (A ⊔ OE : Subgroup Y)) :=
-          Sec7.odd_card_sup_of_le_normalizer' hAN hAodd (oddCoreOf_odd_natCard _)
+          odd_card_sup_of_le_normalizer' hAN hAodd (oddCoreOf_odd_natCard _)
         have hNE : A ⊔ OE ≤ rLayer (Om R) w :=
           sup_le (inf_le_right.trans inf_le_left) (oddCoreOf_le_self _)
         have hEN : rLayer (Om R) w ≤ Subgroup.normalizer ((A ⊔ OE : Subgroup Y) : Set Y) := by
           refine hcov.trans (sup_le ?_ ?_)
           · intro o ho
-            refine mem_normalizer_of_conjSub_eq (conjSub_eq_of_le ?_)
+            refine Sec13.e4_mem_normalizer_of_conjSub_eq (TwinThin.conjSub_eq_of_le_fin ?_)
             rw [conjSub, Subgroup.map_sup]
             refine sup_le (fun x hx => ?_) ?_
             · obtain ⟨a, haA, rfl⟩ := hx
@@ -601,7 +545,7 @@ theorem p23E7LL1_of_lemLId (hL : P23E7LemLId n) : P23E7LL1 n := by
           · intro x hx
             exact mem_normalizer_sup (mem_normalizer_inf (Sec7.le_normalizer_oddCoreOf _ hx.2)
               (Subgroup.le_normalizer hx)) (hBN hx)
-        exact le_sup_left.trans (AscFusion.le_oddCoreOf_of_normal_odd_gen hNE hEN hNodd)
+        exact le_sup_left.trans (S1911.le_oddCoreOf_of_le_of_odd hNE hEN hNodd)
       intro b hb
       have hb' : b ∈ ((oddCoreOf (rLayer (Om R) w) ⊔ (rLayer (Om R) w ⊓ rLayerSub (Om R) V) :
           Subgroup Y) : Set Y) := hcov hb

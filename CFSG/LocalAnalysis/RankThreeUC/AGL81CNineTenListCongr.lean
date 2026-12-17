@@ -169,7 +169,7 @@ theorem eq_of_normal_of_isQuasisimple {X : Type*} [Group X] {O N : Subgroup X} [
     N = O := by
   have : (N.subgroupOf O).Normal := inferInstance
   have hq' : CFSG.Open.IsQuasisimple ↥O := ⟨hq.1.commutator_eq_top, hq.2.1⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq'
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq'
     (N.subgroupOf O) with hcent | htop
   · exfalso
     obtain ⟨x, hxN, y, hyO, hxy⟩ := hx

@@ -13,8 +13,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.PSL3Four.Native CFSG.ComponentClassif
 open CFSG.ComponentClassification.GrSLit.L34Facts CFSG.ComponentClassification.GrSLit.L34Facts.Real
 open CFSG.ComponentClassification.GrSLit.L34Facts.Real.WIso
 
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem bNot_iff {b : Bool} : bNot b = true ↔ b = false := by cases b <;> simp [bNot]
 
 theorem bEq_iff {a b : Bool} : bEq a b = true ↔ a = b := by cases a <;> cases b <;> simp [bEq, bNot]
@@ -27,7 +25,7 @@ theorem Y_eq (hy : yOK G Y = true) {t i : ℕ} (ht : t < 64) (hi : i < 36) :
     Y (64 * i + t) = yK G t i := by
   unfold yOK at hy
   have h1 := allN_spec hy i hi
-  rw [strictB_eq] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   exact Nat.eq_of_beq_eq_true (allN_spec h1 t ht)
 
 theorem tabRep_Y (hG : GensG G) (hy : yOK G Y = true) {t i : ℕ} (ht : t < 64) (hi : i < 36) :
@@ -54,7 +52,7 @@ theorem out_parts (ho : outOK Y OT RK = true) :
   have A : ∀ n < 2304, bIf(Nat.blt (RK n) 144, bAnd(Nat.beq (OT (RK n)) n, isOutK Y n),
       bNot (isOutK Y n)) = true := fun n hn => by
     have h := allN_spec h1 n hn
-    rwa [strictB_eq] at h
+    rwa [CFSG.KS.PF.strictB_eqP] at h
   refine ⟨fun n hn hr => ?_, fun n hn hr => ?_, fun j hj => ?_⟩
   · have h := A n hn
     have hb : Nat.blt (RK n) 144 = true := Nat.blt_eq.mpr hr
@@ -69,7 +67,7 @@ theorem out_parts (ho : outOK Y OT RK = true) :
     rw [hb] at h
     exact bNot_iff.1 h
   · have h := allN_spec h2 j hj
-    rw [strictB_eq, bAnd_iff] at h
+    rw [CFSG.KS.PF.strictB_eqP, bAnd_iff] at h
     exact ⟨Nat.blt_eq.mp h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem outer_mem (hG : GensG G) (hy : yOK G Y = true) (ho : outOK Y OT RK = true) {t i : ℕ}
@@ -115,7 +113,7 @@ theorem comm_iff (hG : GensG G) (hy : yOK G Y = true) (ho : outOK Y OT RK = true
   obtain ⟨c2, r2⟩ := tabRep_OT hG hy ho hj'
   unfold commOK at hc
   have h := allN_spec hc j hj
-  rw [strictB_eq, strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   rw [bEq_iff.1 (allN_spec h j' hj'), CFSG.KC.L34KSnd.commPt_iff c1 c2, (r1.comp r2).eq_iff (r2.comp r1)]
 
 variable {T A BT : ℕ → ℕ}
@@ -127,7 +125,7 @@ theorem bt_spec (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true)
   have hlt := ho j hj
   unfold betaOK at hbt
   have h := allN_spec hbt j hj
-  rw [strictB_eq, strictB_eq, strictB_eq, strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e : pg 10 (mask 10) (BT j) k = betaC T A (OT j % 64) (OT j / 64) (16 * k) :=
     Nat.eq_of_beq_eq_true (allN_spec h k hk)
   have ht : OT j % 64 < 64 := Nat.mod_lt _ (by norm_num)

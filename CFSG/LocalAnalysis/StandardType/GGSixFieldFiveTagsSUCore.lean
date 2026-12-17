@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixFieldFiveTagsSUHerm
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -71,7 +72,7 @@ theorem exists_fixedCore_component_su {K : Type} [Field K] {n : ℕ} {G : Type} 
     intro g hg
     have hgU := (Subgroup.mem_inf.mp (hFy.1 c' hg)).2
     have hgdet : g ∈ (Matrix.GeneralLinearGroup.det : GL (Fin n) K →* Kˣ).ker := by
-      have hperf := LayerFacts.ggCommutator_eq_of_isQuasisimple (hFy.2.2.1 c')
+      have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hFy.2.2.1 c')
       have hg' : g ∈ ⁅Y, Y⁆ := by rw [hperf]; exact hg
       exact ((Subgroup.commutator_mono le_top le_top).trans
         (Group.Abelianization.commutator_le_ker _)) hg'
@@ -139,7 +140,7 @@ theorem exists_fixedCore_component_su {K : Type} [Field K] {n : ℕ} {G : Type} 
     simp only [map_mul, Subgroup.coe_mul]
     exact h2
   have hqY' : CFSG.IsQuasisimple Y' := CFSG.LocalCores.isQuasisimple_of_mulEquiv ε hqj
-  have hperfY' : ⁅Y', Y'⁆ = Y' := LayerFacts.ggCommutator_eq_of_isQuasisimple hqY'
+  have hperfY' : ⁅Y', Y'⁆ = Y' := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqY'
   refine ⟨Y'.map ψ, hYcomp, Subgroup.map_mono (Subgroup.comap_mono hSle), ?_,
     fun w s hs hs5 hst => ?_⟩
   ·
@@ -191,7 +192,7 @@ theorem exists_fixedCore_component_su {K : Type} [Field K] {n : ℕ} {G : Type} 
     have hconj : ∀ u : ↥Y', s * ((u : ↥(unitarySU 2 1 K n)) : GL (Fin n) K) * s⁻¹ =
         ((u : ↥(unitarySU 2 1 K n)) : GL (Fin n) K) := by
       have key := CFSG.RankThree.PartOne.S15K.eq_of_perfect_of_map_eq ψ hker
-        (LayerFacts.ggIsPerfect_of_commutator_eq hperfY')
+        (isPerfect_of_comm_eq hperfY')
         (((unitarySU 2 1 K n).normalizerMonoidHom ⟨s, hs.1⟩).toMonoidHom.comp Y'.subtype)
         Y'.subtype (fun u => by
           have h1 := hs.2 (u : ↥(unitarySU 2 1 K n))

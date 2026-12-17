@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25OddA
 import CFSG.Walter.Models
 import CFSG.Walter.J1Props.Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -206,7 +207,7 @@ theorem oddSylowJ1_holds : OddSylowJ1 := by
   intro S _ _ hS hna hJ P hP d r hr hr2 hd hdP hx hcent
   obtain ⟨e⟩ := hJ
   let ψ : S ≃* walterJ1 := e.trans CFSG.Walter.walterJ1EquivNative.symm
-  have hinj := conj_injective hS hna
+  have hinj := conj_injective_of_isSimpleGroup hS hna
   have hinn : d ∈ innAut S := by
     obtain ⟨g, hg⟩ := J3_aut (MulAut.congr ψ d)
     refine ⟨ψ.symm g, MulEquiv.ext fun x => ?_⟩

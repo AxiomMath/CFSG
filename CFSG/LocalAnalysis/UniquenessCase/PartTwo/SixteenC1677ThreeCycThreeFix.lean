@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.Asc81cTenFourA
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,46 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin Subgroup
 
 variable {W : Type} [CommGroup W]
-
-private theorem s168e3_cyc_mem_fixV_zpowers {y : MulAut W} {w : W}
-    (h : y w = w) : w ∈ fixV (Subgroup.zpowers y) := by
-  rw [mem_fixV]
-  intro g hg
-  have hle : Subgroup.zpowers y ≤ MulAction.stabilizer (MulAut W) w := by
-    rw [Subgroup.zpowers_le]
-    exact (MulAction.mem_stabilizer_iff).mpr (by rw [MulAut.smul_def]; exact h)
-  have := (MulAction.mem_stabilizer_iff).mp (hle hg)
-  rwa [MulAut.smul_def] at this
-
-private theorem s168e3_cyc_fixV_zpowers_mem {a b : MulAut W}
-    (hcomm : a * b = b * a) (n : ℤ) {w : W} (hw : w ∈ fixV (Subgroup.zpowers b)) :
-    (a ^ n) w ∈ fixV (Subgroup.zpowers b) := by
-  have hc : Commute a b := hcomm
-  rw [mem_fixV] at hw ⊢
-  intro z hz
-  rw [Subgroup.mem_zpowers_iff] at hz
-  obtain ⟨m, rfl⟩ := hz
-  have hcab : Commute (a ^ n) (b ^ m) := (hc.zpow_left n).zpow_right m
-  calc (b ^ m) ((a ^ n) w) = ((b ^ m) * (a ^ n)) w := (MulAut.mul_apply ..).symm
-    _ = ((a ^ n) * (b ^ m)) w := by rw [hcab.eq.symm]
-    _ = (a ^ n) ((b ^ m) w) := MulAut.mul_apply ..
-    _ = (a ^ n) w := by rw [hw (b ^ m) (Subgroup.mem_zpowers_iff.mpr ⟨m, rfl⟩)]
-
-private theorem s168e3_cyc_commSub_zpowers_mem {a b : MulAut W}
-    (hcomm : a * b = b * a) (n : ℤ) {u : W} (hu : u ∈ commSub ⊤ (Subgroup.zpowers b)) :
-    (a ^ n) u ∈ commSub ⊤ (Subgroup.zpowers b) := by
-  have hc : Commute a b := hcomm
-  have hcn : MulAut.conj (a ^ n) b = b := by
-    rw [MulAut.conj_apply, (hc.zpow_left n).eq, mul_assoc, mul_inv_cancel, mul_one]
-  have hmap : (Subgroup.zpowers b).map (MulAut.conj (a ^ n)).toMonoidHom = Subgroup.zpowers b := by
-    rw [MonoidHom.map_zpowers]
-    exact congrArg Subgroup.zpowers hcn
-  have hEq : (commSub ⊤ (Subgroup.zpowers b)).map (a ^ n).toMonoidHom =
-      commSub ⊤ (Subgroup.zpowers b) := by
-    rw [← CFSG.Quasithin.Asc81c.commSub_map_conj, hmap]
-  have hmem : (a ^ n) u ∈ (commSub ⊤ (Subgroup.zpowers b)).map (a ^ n).toMonoidHom :=
-    ⟨u, hu, rfl⟩
-  rwa [hEq] at hmem
 
 private lemma s168e3_cyc3_x_stable_fixV {x y : MulAut W} (hxy : x * y = y * x) :
     ∀ z ∈ fixV (Subgroup.zpowers y), x z ∈ fixV (Subgroup.zpowers y) := by
@@ -62,20 +23,6 @@ private lemma s168e3_cyc3_x_stable_fixV {x y : MulAut W} (hxy : x * y = y * x) :
     _ = (x * m) z := by rw [hmx.eq]
     _ = x (m z) := by rw [MulAut.mul_apply]
     _ = x z := by rw [hz m hm]
-
-private lemma s168e3_cyc3_x_stable_commSub {x y : MulAut W} (hxy : x * y = y * x) :
-    ∀ z ∈ commSub ⊤ (Subgroup.zpowers y), x z ∈ commSub ⊤ (Subgroup.zpowers y) := by
-  have hmapY : (Subgroup.zpowers y).map (MulAut.conj x).toMonoidHom = Subgroup.zpowers y := by
-    rw [MonoidHom.map_zpowers]
-    congr 1
-    change (MulAut.conj x) y = y
-    rw [MulAut.conj_apply, hxy]
-    group
-  have h := CFSG.Quasithin.Asc81c.commSub_map_conj (Subgroup.zpowers y) x
-  rw [hmapY] at h
-  intro z hz
-  rw [h]
-  exact Subgroup.mem_map.mpr ⟨z, hz, rfl⟩
 
 private lemma s168e3_cyc3_block_sub [Finite W] {x : MulAut W} {Z U : Subgroup W}
     (hUZ : U ≤ Z) (hxU : ∀ z ∈ U, x z ∈ U) (hfpf : ∀ w : W, x w = w → w = 1)
@@ -111,76 +58,12 @@ private lemma s168e3_cyc3_block_sub [Finite W] {x : MulAut W} {Z U : Subgroup W}
   · exact Or.inl (Subgroup.card_eq_one.mp h1)
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge hUZ (by rw [h4, hZ]))
 
-private lemma s168e3_cyc3_pow_three_apply {ξ : MulAut W} (hξ : ξ ^ 3 = 1) (z : W) :
-    ξ (ξ (ξ z)) = z := by
-  have h : (ξ ^ 3) z = ξ (ξ (ξ z)) := by simp [pow_succ, MulAut.mul_apply]
-  rw [← h, hξ, MulAut.one_apply]
-
-private lemma s168e3_cyc3_orbit_exhaust {Z : Subgroup W} (hZ : Nat.card ↥Z = 4) {ξ : MulAut W}
-    (hξ : ξ ^ 3 = 1) (hξZ : ∀ z ∈ Z, ξ z ∈ Z) (hfix : ∀ z ∈ Z, ξ z = z → z = 1)
-    {z₀ : W} (hz₀ : z₀ ∈ Z) (hz₀1 : z₀ ≠ 1) :
-    ∀ z ∈ Z, z = 1 ∨ z = z₀ ∨ z = ξ z₀ ∨ z = ξ (ξ z₀) := by
-  have hz₁Z : ξ z₀ ∈ Z := hξZ z₀ hz₀
-  have hz₂Z : ξ (ξ z₀) ∈ Z := hξZ (ξ z₀) hz₁Z
-  have h1z₀ : (1 : W) ≠ z₀ := fun h => hz₀1 h.symm
-  have h1z₁ : (1 : W) ≠ ξ z₀ := by
-    intro h
-    exact hz₀1 (ξ.injective (by rw [h.symm, map_one]))
-  have h1z₂ : (1 : W) ≠ ξ (ξ z₀) := by
-    intro h
-    have h2 : ξ z₀ = 1 := ξ.injective (by rw [h.symm, map_one])
-    exact hz₀1 (ξ.injective (by rw [h2, map_one]))
-  have hz₀z₁ : z₀ ≠ ξ z₀ := fun h => hz₀1 (hfix z₀ hz₀ h.symm)
-  have hz₀z₂ : z₀ ≠ ξ (ξ z₀) := by
-    intro h
-    have h3 : ξ (ξ (ξ z₀)) = ξ z₀ := (congrArg ξ h).symm
-    rw [s168e3_cyc3_pow_three_apply hξ z₀] at h3
-    exact hz₀z₁ h3
-  have hz₁z₂ : ξ z₀ ≠ ξ (ξ z₀) := fun h => hz₀z₁ (ξ.injective h)
-  have hnot1 : (1 : W) ∉ ({z₀, ξ z₀, ξ (ξ z₀)} : Set W) := by
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨h1z₀, h1z₁, h1z₂⟩
-  have hnot2 : z₀ ∉ ({ξ z₀, ξ (ξ z₀)} : Set W) := by
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨hz₀z₁, hz₀z₂⟩
-  have hnot3 : ξ z₀ ∉ ({ξ (ξ z₀)} : Set W) := by
-    simpa using hz₁z₂
-  have hS : ({1, z₀, ξ z₀, ξ (ξ z₀)} : Set W).ncard = 4 := by
-    rw [Set.ncard_insert_of_notMem (s := ({z₀, ξ z₀, ξ (ξ z₀)} : Set W)) hnot1,
-      Set.ncard_insert_of_notMem (s := ({ξ z₀, ξ (ξ z₀)} : Set W)) hnot2,
-      Set.ncard_insert_of_notMem (s := ({ξ (ξ z₀)} : Set W)) hnot3, Set.ncard_singleton]
-  have hZc : (Z : Set W).ncard = 4 := by
-    rw [← Nat.card_coe_set_eq]
-    exact hZ
-  intro z hz
-  by_contra hmem
-  have hz4 : z ∉ ({1, z₀, ξ z₀, ξ (ξ z₀)} : Set W) := by
-    simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hmem
-  have hins : (insert z ({1, z₀, ξ z₀, ξ (ξ z₀)} : Set W)).ncard = 5 := by
-    rw [Set.ncard_insert_of_notMem hz4, hS]
-  have hsub : insert z ({1, z₀, ξ z₀, ξ (ξ z₀)} : Set W) ⊆ (Z : Set W) := by
-    intro v hv
-    rw [Set.mem_insert_iff] at hv
-    rcases hv with rfl | hv
-    · exact hz
-    · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hv
-      rcases hv with rfl | rfl | rfl | rfl
-      · exact Z.one_mem
-      · exact hz₀
-      · exact hz₁Z
-      · exact hz₂Z
-  have : Finite (Z : Set W) :=
-    Nat.finite_of_card_ne_zero (by rw [Nat.card_coe_set_eq, hZc]; decide)
-  have hle := Set.ncard_le_ncard hsub
-  rw [hins, hZc] at hle
-  omega
-
 private lemma s168e3_cyc3_pow_eq_of_reg {Z : Subgroup W} (hZ : Nat.card ↥Z = 4)
     {ξ : MulAut W} (hξ : ξ ^ 3 = 1) (hξZ : ∀ z ∈ Z, ξ z ∈ Z)
     (hfix : ∀ z ∈ Z, ξ z = z → z = 1)
     {z z' : W} (hz : z ∈ Z) (hz1 : z ≠ 1) (hz' : z' ∈ Z) (hz'1 : z' ≠ 1) :
     ∃ a : ℕ, a < 3 ∧ (ξ ^ a) z = z' := by
-  have hex := s168e3_cyc3_orbit_exhaust hZ hξ hξZ hfix hz hz1
+  have hex := s16e_d5_orbit_exhaust hZ hξ hξZ hfix hz hz1
   rcases hex z' hz' with h | h | h | h
   · exact absurd h hz'1
   · exact ⟨0, by norm_num, by rw [h, pow_zero, MulAut.one_apply]⟩
@@ -305,14 +188,14 @@ theorem s168e3_cyc3_fix [Finite W] (_hW : ∀ w : W, w ^ 2 = 1) {A E L : Subgrou
     intro z hz hzy
     have hz₂ : z ∈ Z₂ := by
       rw [← hfix₂]
-      exact s168e3_cyc_mem_fixV_zpowers hzy
+      exact TwelveNineteen.mem_fixV_zpowers_of hzy
     have hmem : z ∈ Z₁ ⊓ Z₂ := ⟨hz, hz₂⟩
     rwa [hZ, Subgroup.mem_bot] at hmem
   have hy₁fixZ₂ : ∀ z ∈ Z₂, y₁ z = z → z = 1 := by
     intro z hz hzy
     have hz₁ : z ∈ Z₁ := by
       rw [← hfix₁]
-      exact s168e3_cyc_mem_fixV_zpowers hzy
+      exact TwelveNineteen.mem_fixV_zpowers_of hzy
     have hmem : z ∈ Z₁ ⊓ Z₂ := ⟨hz₁, hz⟩
     rwa [hZ, Subgroup.mem_bot] at hmem
   have hxZ₁ : ∀ z ∈ Z₁, x z ∈ Z₁ := by

@@ -4,6 +4,7 @@ public import CFSG.Sporadic.SuzOddCore.CompQuot
 public import Mathlib.GroupTheory.GroupAction.Primitive
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.ComponentClassification.CatFactsL4U4.SuzCS
 
 open CFSG CFSG.LocalCores Subgroup
 open scoped commutatorElement
-
-theorem mem_normalizer_of_comm {G : Type*} [Group G] {H : Subgroup G} {a : G}
-    (h : ∀ x ∈ H, x * a = a * x) : a ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h1 := h _ hx
-    rw [inv_mul_cancel_right] at h1
-    rw [mul_left_cancel h1]
-    exact hx
 
 theorem map_eq_of_component {E K : Type*} [Group E] [Group K] [Finite E]
     (ρ : E →* K) (hρ : Function.Surjective ρ) (hker : Group.IsSolvable ρ.ker)
@@ -40,7 +27,7 @@ theorem map_eq_of_component {E K : Type*} [Group E] [Group K] [Finite E]
   have hle : B.map ρ ≤ D := by
     rw [← hcomm]
     exact (Subgroup.commutator_mono le_top le_top).trans
-      (CFSG.Sporadic.SuzOddCore.commutator_le_of_index_two hDi)
+      (Sporadic.FischerOddCore.commutator_le_of_index_two' hDi)
   have hsubD : ((B.map ρ).subgroupOf D).IsSubnormal := (hsub.map hρ).subgroupOf
   rcases hsubD.eq_bot_or_top_of_isSimpleGroup hDs with h | h
   · exfalso
@@ -132,7 +119,7 @@ theorem normal_of_component {X : Type*} [Group X] [Finite X] {K : Subgroup X} (h
           exact ⟨1, (pow_one p).symm⟩
         have hnorm : zpowers a ≤ normalizer (zpowers b : Set X) := by
           rw [zpowers_le]
-          apply mem_normalizer_of_comm
+          apply mem_normalizer_of_commute_all
           rintro _ ⟨k, rfl⟩
           exact ((Commute.zpow_left (show Commute b a from hab.symm) k)).eq
         have hP := IsPGroup.to_sup_of_normal_right' hPa hPb hnorm
@@ -141,7 +128,7 @@ theorem normal_of_component {X : Type*} [Group X] [Finite X] {K : Subgroup X} (h
           refine lt_of_le_of_ne le_sup_left fun h => hbK' ?_
           have hb' : b ∈ zpowers a := by
             rw [h]
-            exact mem_sup_right (mem_zpowers b)
+            exact Subgroup.mem_sup_right (mem_zpowers b)
           exact (zpowers_le.mpr g.2) hb'
         have hcardlt := Subgroup.card_lt_of_lt hlt
         rw [Nat.card_zpowers, hao, hk] at hcardlt
@@ -175,38 +162,10 @@ theorem le_of_perfect_of_index_two {W : Type*} [Group W] {M T H : Subgroup W}
     (hidx : (M.subgroupOf T).index = 2) (hHT : H ≤ T) (hH : ⁅H, H⁆ = H) : H ≤ M := by
   rw [← hH, Subgroup.commutator_le]
   intro x hx y hy
-  have h := CFSG.Sporadic.SuzOddCore.commutator_le_of_index_two hidx
+  have h := Sporadic.FischerOddCore.commutator_le_of_index_two' hidx
   have hm : ⁅(⟨x, hHT hx⟩ : T), (⟨y, hHT hy⟩ : T)⁆ ∈ M.subgroupOf T :=
     h (Subgroup.commutator_mem_commutator (mem_top _) (mem_top _))
   rw [Subgroup.mem_subgroupOf] at hm
   simpa [commutatorElement_def] using hm
-
-theorem eq_of_mem_of_card_eq_four {G : Type*} [Group G] {K : Subgroup G} (hK : Nat.card K = 4)
-    {a b c d : G} (ha : a ∈ K) (hb : b ∈ K) (hc : c ∈ K) (hd : d ∈ K)
-    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
-    {x : G} (hx : x ∈ K) : x = a ∨ x = b ∨ x = c ∨ x = d := by
-  classical
-  by_contra h
-  push Not at h
-  obtain ⟨hxa, hxb, hxc, hxd⟩ := h
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  let _ := Fintype.ofFinite K
-  let s : Finset K := {⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩, ⟨x, hx⟩}
-  have hs : s.card = 5 := by
-    simp only [s]
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
-      Finset.card_pair]
-    · exact fun h => hxd (congrArg Subtype.val h).symm
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun h => hcd (congrArg Subtype.val h), fun h => hxc (congrArg Subtype.val h).symm⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun h => hbc (congrArg Subtype.val h), fun h => hbd (congrArg Subtype.val h),
-        fun h => hxb (congrArg Subtype.val h).symm⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun h => hab (congrArg Subtype.val h), fun h => hac (congrArg Subtype.val h),
-        fun h => had (congrArg Subtype.val h), fun h => hxa (congrArg Subtype.val h).symm⟩
-  have h1 := s.card_le_univ
-  rw [hs, Fintype.card_eq_nat_card, hK] at h1
-  omega
 
 end CFSG.ComponentClassification.CatFactsL4U4.SuzCS

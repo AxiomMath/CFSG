@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec20.TwoThetaNorm
 import CFSG.RankThree.PartTwo.Sec20.Item20Res5ProofTheta
 import CFSG.GH74.GLS.Stage2.Final.Thm4.L192Rep
 import CFSG.HardMathSupport.Solomon.Coordinator.L3ASL2
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -32,7 +33,7 @@ theorem hom_eq_one_of_gl_two
     have := (ZMod.natCast_eq_zero_iff 3 p).mp h'
     exact hp3 ((Nat.prime_dvd_prime_iff_eq (Fact.out) Nat.prime_three).mp this)
   have hdet : ∀ l, Matrix.GeneralLinearGroup.det (ρ l) = 1 := fun l =>
-    CFSG.SectionRank.Ccomm.perfect_hom_eq_one (Matrix.GeneralLinearGroup.det.comp ρ) l
+    ext_perfect_hom_eq_one (Matrix.GeneralLinearGroup.det.comp ρ) l
   interval_cases n
   · exact MonoidHom.ext fun l => Subsingleton.elim _ _
   · refine MonoidHom.ext fun l => ?_

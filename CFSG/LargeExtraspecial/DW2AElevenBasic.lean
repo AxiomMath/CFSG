@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DW2AAlphaTrans
 public import CFSG.LargeExtraspecial.DW2AOutInput
 public import CFSG.LargeExtraspecial.DW2ModFour
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -60,7 +61,7 @@ theorem isSpTypeA_of_isTypeA {t : S.Qt ≃ₗ[ZMod 2] S.Qt} (ht : IsTypeA S.q t 
     have e : t v = v + (t v - v) := by abel
     have h1 := hiso v
     rw [e, QuadraticMap.map_add S.q, hc, add_zero, add_eq_left] at h1
-    rw [e, polar_add_right, polar_self, h1, add_zero, two_nsmul, add_self_zmod2]
+    rw [e, polar_add_right, polar_self, h1, add_zero, two_nsmul, f2_add_self]
 
 variable (S W) in
 @[expose] noncomputable def XbarL : Subgroup (S.Qt ≃ₗ[ZMod 2] S.Qt) := (Xbar S W).map S.O.subtype

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveEpsS1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,7 +41,7 @@ theorem inf_le_V₀_of_elemAbelian {E : Subgroup G} (hEP : E ≤ P) (hE : IsElem
 
 theorem card_le_eight_of_mType (hm : MType (R ⊔ T) P) {E : Subgroup G} (hEP : E ≤ P)
     (hE : IsElemAbelian 2 E) (hEV : ¬ E ≤ R ⊔ T) : Nat.card E ≤ 8 := by
-  obtain ⟨e, heE, heV⟩ := IsConcreteLE.not_le_iff_exists.mp hEV
+  obtain ⟨e, heE, heV⟩ := not_le_iff_exists_mem_notMem.mp hEV
   have hEV₀ := h.inf_le_V₀_of_elemAbelian hP hPC hEP hE heE heV
   have h4 : Nat.card (E ⊓ (R ⊔ T) : Subgroup G) ≤ 4 :=
     (card_le_of_le hEV₀).trans (le_of_eq h.card_V₀)
@@ -48,7 +49,7 @@ theorem card_le_eight_of_mType (hm : MType (R ⊔ T) P) {E : Subgroup G} (hEP : 
   have hHE : H ≤ E := sup_le inf_le_left (zpowers_le.mpr heE)
   have hcomm : zpowers e ≤ normalizer ((E ⊓ (R ⊔ T) : Subgroup G) : Set G) :=
     le_normalizer_of_le hE inf_le_left (zpowers_le.mpr heE)
-  have hcard := card_sup_mul_card_inf_of_le hcomm
+  have hcard := nfCard_sup_mul_card_inf hcomm
   have he2 : Nat.card (zpowers e) ≤ 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_le_of_pow_eq_one two_pos (hE.2 e heE)
@@ -68,10 +69,10 @@ theorem card_le_eight_of_mType (hm : MType (R ⊔ T) P) {E : Subgroup G} (hEP : 
     push Not at hall
     have := card_le_of_le (show E ≤ H from hall)
     omega
-  have he₂V : e₂ ∉ R ⊔ T := fun hv => he₂H (mem_sup_left (mem_inf.mpr ⟨he₂E, hv⟩))
+  have he₂V : e₂ ∉ R ⊔ T := fun hv => he₂H (Subgroup.mem_sup_left (mem_inf.mpr ⟨he₂E, hv⟩))
   have he₁₂ : e⁻¹ * e₂ ∉ R ⊔ T := fun hv => he₂H (by
-    have h1 : e⁻¹ * e₂ ∈ H := mem_sup_left (mem_inf.mpr ⟨mul_mem (inv_mem heE) he₂E, hv⟩)
-    have := mul_mem (mem_sup_right (mem_zpowers e)) h1
+    have h1 : e⁻¹ * e₂ ∈ H := Subgroup.mem_sup_left (mem_inf.mpr ⟨mul_mem (inv_mem heE) he₂E, hv⟩)
+    have := mul_mem (Subgroup.mem_sup_right (mem_zpowers e)) h1
     rwa [mul_inv_cancel_left] at this)
   have hcomm' := congrArg Subtype.val (hE.1.is_comm.comm ⟨e, heE⟩ ⟨e₂, he₂E⟩)
   simp only [coe_mul] at hcomm'
@@ -94,7 +95,7 @@ theorem eq_of_elemAbelian_of_mType (hm : MType (R ⊔ T) P) {E : Subgroup G}
   by_cases hEP : E ≤ P
   · exact h.eq_of_elemAbelian_P_of_mType hP hPC hm hEP hEe hE16
   exfalso
-  obtain ⟨u, huE, huP⟩ := IsConcreteLE.not_le_iff_exists.mp hEP
+  obtain ⟨u, huE, huP⟩ := not_le_iff_exists_mem_notMem.mp hEP
   have hxu : x * u ∈ P := ((outer_mem_sup_iff hx).mp (hE huE)).resolve_left huP
   have hle : P.relIndex E ≤ 2 := by
     have h1 := Subgroup.relIndex_le_of_le_right (H := P) hE (by
@@ -109,11 +110,11 @@ theorem eq_of_elemAbelian_of_mType (hm : MType (R ⊔ T) P) {E : Subgroup G}
   have hXC : P ⊓ E ≤ centralizer ({u} : Set G) := fun e he =>
     mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hEe.1.is_comm.comm ⟨e, (mem_inf.mp he).2⟩ ⟨u, huE⟩))
-  have hPEe : IsElemAbelian 2 (P ⊓ E : Subgroup G) := isElemAbelian_of_le hEe inf_le_right
+  have hPEe : IsElemAbelian 2 (P ⊓ E : Subgroup G) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hEe inf_le_right
   by_cases hPEV : P ⊓ E ≤ R ⊔ T
   · have := h.outer_card_le_four_V hP hPC hx hxu hPEV hXC
     omega
-  obtain ⟨e, heE, heV⟩ := IsConcreteLE.not_le_iff_exists.mp hPEV
+  obtain ⟨e, heE, heV⟩ := not_le_iff_exists_mem_notMem.mp hPEV
   have hPE8 := h.card_le_eight_of_mType hP hPC hm inf_le_left hPEe hPEV
   have hPE8' : Nat.card (P ⊓ E : Subgroup G) = 8 := le_antisymm hPE8 h8
   have hV₀le : V₀ ≤ P ⊓ E := by
@@ -125,12 +126,12 @@ theorem eq_of_elemAbelian_of_mType (hm : MType (R ⊔ T) P) {E : Subgroup G}
       have hHle : H ≤ P ⊓ E := sup_le hFle (zpowers_le.mpr heE)
       have hHeq : H = P ⊓ E := by
         by_contra hne
-        obtain ⟨e₂, he₂E, he₂H⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hHle hne)
-        have he₂V : e₂ ∉ R ⊔ T := fun hv => he₂H (mem_sup_left (mem_inf.mpr ⟨he₂E, hv⟩))
+        obtain ⟨e₂, he₂E, he₂H⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hHle hne)
+        have he₂V : e₂ ∉ R ⊔ T := fun hv => he₂H (Subgroup.mem_sup_left (mem_inf.mpr ⟨he₂E, hv⟩))
         have he₁₂ : e⁻¹ * e₂ ∉ R ⊔ T := fun hv => he₂H (by
           have h1 : e⁻¹ * e₂ ∈ H :=
-            mem_sup_left (mem_inf.mpr ⟨mul_mem (inv_mem heE) he₂E, hv⟩)
-          have := mul_mem (mem_sup_right (mem_zpowers e)) h1
+            Subgroup.mem_sup_left (mem_inf.mpr ⟨mul_mem (inv_mem heE) he₂E, hv⟩)
+          have := mul_mem (Subgroup.mem_sup_right (mem_zpowers e)) h1
           rwa [mul_inv_cancel_left] at this)
         have hcomm' := congrArg Subtype.val (hPEe.1.is_comm.comm ⟨e, heE⟩ ⟨e₂, he₂E⟩)
         simp only [coe_mul] at hcomm'
@@ -138,7 +139,7 @@ theorem eq_of_elemAbelian_of_mType (hm : MType (R ⊔ T) P) {E : Subgroup G}
           (by rw [← sq]; exact hPEe.2 e heE) (by rw [← sq]; exact hPEe.2 e₂ he₂E) he₁₂ hcomm'
       have hcomm : zpowers e ≤ normalizer (F : Set G) :=
         le_normalizer_of_le hPEe hFle (zpowers_le.mpr heE)
-      have hcard := card_sup_mul_card_inf_of_le hcomm
+      have hcard := nfCard_sup_mul_card_inf hcomm
       rw [sup_comm, ← hH, hHeq, hPE8'] at hcard
       have he2 : Nat.card (zpowers e) ≤ 2 := by
         rw [Nat.card_zpowers]
@@ -168,12 +169,12 @@ theorem isSylowOf_top_of_mType (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64)
     IsSylowOf 2 (P ⊔ zpowers x) ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS₁ := h.outer_isSylowOf_sup hP hPC hx hP64
-  obtain ⟨S, hS, hS₁S⟩ := exists_isSylowOf_le le_top hS₁.isPGroup
+  obtain ⟨S, hS, hS₁S⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge le_top hS₁.isPGroup
   have hS₁N : P ⊔ zpowers x ≤ normalizer ((R ⊔ T : Subgroup G) : Set G) := hS₁.le
   have hVS₁ : R ⊔ T ≤ P ⊔ zpowers x := (hPC ▸ inf_le_left : R ⊔ T ≤ P).trans le_sup_left
   by_contra hne
   have hlt : P ⊔ zpowers x < S := lt_of_le_of_ne hS₁S fun he => hne (he ▸ hS)
-  obtain ⟨n, hn, hnS₁⟩ := IsConcreteLE.exists_of_lt (lt_inf_normalizer hS.isPGroup hlt)
+  obtain ⟨n, hn, hnS₁⟩ := exists_mem_notMem_of_lt (CGT.PushingUpLit.T2KSW.WeakCl.lt_inf_normalizer_aux hS.isPGroup hlt)
   obtain ⟨hnS, hnN⟩ := mem_inf.mp hn
   have hnV : n ∈ normalizer ((R ⊔ T : Subgroup G) : Set G) := by
     have hS₁n : rightConjugate (P ⊔ zpowers x) n = P ⊔ zpowers x :=
@@ -185,7 +186,7 @@ theorem isSylowOf_top_of_mType (hm : MType (R ⊔ T) P) (hP64 : Nat.card P = 64)
   have hT2 : IsPGroup 2 ((P ⊔ zpowers x) ⊔ zpowers n : Subgroup G) :=
     hS.isPGroup.to_le (sup_le hS₁S (zpowers_le.mpr hnS))
   have heq := hS₁.eq_of_le le_sup_left (sup_le hS₁N (zpowers_le.mpr hnV)) hT2
-  exact hnS₁ (heq ▸ mem_sup_right (mem_zpowers n))
+  exact hnS₁ (heq ▸ Subgroup.mem_sup_right (mem_zpowers n))
 
 end PStructure
 

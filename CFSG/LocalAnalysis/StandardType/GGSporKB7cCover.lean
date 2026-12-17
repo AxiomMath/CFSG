@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocalCover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,7 +24,7 @@ theorem gk7c_exists_not_dvd_nine_of_cover {Y R : Type*} [Group Y] [Finite Y] [Gr
     rw [MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
       Subgroup.mem_subgroupOf]
   have hEY' : ∀ e ∈ E, e ∈ Y' := fun e he =>
-    mem_of_index_two_of_odd hY'
+    mem_of_odd_of_index_two hY'
       (Odd.of_dvd_nat (by decide) (hE ▸ Subgroup.orderOf_dvd_natCard E he))
   have hEZ : ∀ g ∈ E, g ∈ Z → g = 1 := by
     intro g hgE hgZ
@@ -97,7 +98,7 @@ theorem gk7c_exists_not_dvd_nine_of_cover {Y R : Type*} [Group Y] [Finite Y] [Gr
         rfl
       rw [e1, Nat.card_image_of_injOn hinjT, ← hT]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-        (fun t ht => mem_of_index_two_of_odd hY' (hodd t ht))).toEquiv
+        (fun t ht => mem_of_odd_of_index_two hY' (hodd t ht))).toEquiv
     apply hs9
     rw [← hT'card]
     exact Subgroup.card_dvd_of_le hT'C

@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L67a
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109KLPComb
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109KLPCtx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -14,29 +20,9 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem kl_pgroup_zpowers {x : G} (hx : x * x = 1) : IsPGroup 2 (zpowers x) := by
-  have hd : orderOf x ∣ 2 ^ 1 :=
-    orderOf_dvd_of_pow_eq_one (by rw [pow_one, pow_two]; exact hx)
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers]; exact hi)
-
-theorem kl_mem_B_or {B : Subgroup G} {t' : G} (ht2 : t' * t' = 1)
-    (hcomm : ∀ b ∈ B, b * t' = t' * b) {x : G} (hx : x ∈ B ⊔ zpowers t') :
-    x ∈ B ∨ x * t' ∈ B := by
-  obtain ⟨b, hb, i, rfl⟩ := (mem_sup_zpowers_iff_of_commute hcomm).1 hx
-  rcases sec10D_eq_one_or_of_mem_zpowers ht2 (Subgroup.zpow_mem_zpowers t' i) with h | h
-  · left
-    rw [h, mul_one]
-    exact hb
-  · right
-    rw [h]
-    have e : b * t' * t' = b := by rw [mul_assoc, ht2, mul_one]
-    rw [e]
-    exact hb
-
 theorem kl_mem_normalizer_zpowers {n t' : G} (h : n ∈ centralizer ({t'} : Set G)) :
     n ∈ normalizer (zpowers t' : Set G) := by
-  refine sec10C_mem_normalizer_of_comm fun x hx => ?_
+  refine sixH_mem_normalizer_of_comm fun x hx => ?_
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   exact (Commute.zpow_left
     (show Commute t' n from (Subgroup.mem_centralizer_singleton_iff.mp h).symm) i).eq
@@ -85,7 +71,7 @@ theorem kl_inn_le [Finite G] (hb5 : Asc82FactB5) {L' B : Subgroup G} {t' : G} (h
     have hcc : c * c = 1 := by
       rw [hll, one_mul] at h1
       exact h1
-    exact ⟨l, hl, c, htwo c hct hcC (kl_pgroup_zpowers hcc), hbl⟩
+    exact ⟨l, hl, c, htwo c hct hcC (isPGroup_zpowers_of_mul_self hcc), hbl⟩
   obtain ⟨hAE, hAcard⟩ := sec67_card_sup_zpowers hBE ht2 ht'B hcomm
   obtain ⟨Bb, hBbdef⟩ : ∃ Bb : Subgroup G, Bb = (B ⊔ zpowers t') ⊓ L' := ⟨_, rfl⟩
   have hBbA : Bb ≤ B ⊔ zpowers t' := by rw [hBbdef]; exact inf_le_left
@@ -113,7 +99,7 @@ theorem kl_inn_le [Finite G] (hb5 : Asc82FactB5) {L' B : Subgroup G} {t' : G} (h
   have hcardBb : Nat.card Bb = 16 := by
     rw [← hAeq, hAcard, hB16] at hAcard'
     omega
-  obtain ⟨Q, hQ, hBbQ⟩ := exists_isSylow2Of_ge hBbE.isPGroup hBbL
+  obtain ⟨Q, hQ, hBbQ⟩ := sec68_exists_sylow_ge hBbE.isPGroup hBbL
   obtain ⟨B'', -, -, huniq, -, φ', hperm, h4, h2, -⟩ := hb5 G L' hL' Q hQ
   have hBbeq : Bb = B'' := huniq Bb hBbQ hBbE.1 (by rw [hcardBb]; norm_num)
   rw [← hBbeq] at hperm
@@ -145,7 +131,7 @@ theorem kl_inn_le [Finite G] (hb5 : Asc82FactB5) {L' B : Subgroup G} {t' : G} (h
       obtain ⟨n, hn, hnact⟩ := hsurj σ hσ
       have hnA : n ∈ normalizer ((B ⊔ zpowers t' : Subgroup G) : Set G) := by
         rw [hAeq]
-        exact kl_mem_normalizer_sup hn.2 (kl_mem_normalizer_zpowers (hL't hn.1))
+        exact mem_normalizer_sup_of_mem hn.2 (kl_mem_normalizer_zpowers (hL't hn.1))
       have := h1010 n hnA (φ' v) hpv
       rw [hnact v hv] at this
       exact this
@@ -159,7 +145,7 @@ theorem kl_inn_le [Finite G] (hb5 : Asc82FactB5) {L' B : Subgroup G} {t' : G} (h
       have e : c = l⁻¹ * b := by rw [hbl]; group
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (hBbB hl)) hb
-    rcases sec10D_eq_one_or_of_mem_zpowers htt hcz with h1 | h1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self htt hcz with h1 | h1
     · rw [hbl, h1, mul_one]
       exact hl
     · exact absurd (h1 ▸ hcB) ht'B

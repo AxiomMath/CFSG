@@ -78,14 +78,8 @@ open CFSG.GroupActions
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom onCenterQuotient
   onCenterQuotient_apply_mk centerQuotientHom_congr)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived Outer inner
-  mem_innAutDerived_congr inner_map_congr congr_mem_inner_iff)
+  mem_innAutDerived_congr inner_map_congr)
 open CFSG.LocalAnalysis.GLTheoremA.S265C.DynE
-
-theorem shapeAct_mem_normalizer_commutator_self {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, H⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  rw [Subgroup.map_commutator, hg]
 
 theorem shapeAct_chevStTag_of_markTag {lab : LargeEvenLabel} {t : StatedLieTag}
     (ht : markTag lab = t) (hB2 : t ≠ .twistedB2) (hF4 : t ≠ .twistedF4)
@@ -150,38 +144,10 @@ theorem shapeAct_centerQuot_mem_inner_transport {G H : Type} [Group G] [Group H]
     (e : G ≃* H) {α : MulAut G} {β : MulAut H} (hαβ : MulAut.congr e α = β)
     (h : centerQuotientHom H β ∈ inner (H ⧸ Subgroup.center H)) :
     centerQuotientHom G α ∈ inner (G ⧸ Subgroup.center G) :=
-  (congr_mem_inner_iff (QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e
+  (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv (QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e
     (Subgroup.map_center_eq e)) (centerQuotientHom G α)).mp (by
       rw [centerQuotientHom_congr e α, hαβ]
       exact h)
-
-theorem shapeAct_lieModel_centerQuot_transport {G H : Type} [Group G] [Group H]
-    (e : G ≃* H) {t : StatedLieTag} {n f : ℕ}
-    (hLM : CFSG.Blueprint.LieModel (H ⧸ Subgroup.center H) t n 2 f) :
-    CFSG.Blueprint.LieModel (G ⧸ Subgroup.center G) t n 2 f :=
-  CFSG.Blueprint.LieModel.of_mulEquiv
-    (QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e
-      (Subgroup.map_center_eq e)).symm hLM
-
-theorem shapeAct_map_le_normalizer_iff {H G : Type} [Group H] [Group G] (f : H →* G)
-    (hf : Function.Injective f) (E X : Subgroup H) :
-    E.map f ≤ Subgroup.normalizer (X.map f : Set G) ↔
-      E ≤ Subgroup.normalizer (X : Set H) := by
-  constructor
-  · intro h
-    calc E ≤ ((E.map f).comap f) := by
-          intro x hx
-          exact Subgroup.mem_map_of_mem f hx
-      _ ≤ (Subgroup.normalizer ((X.map f : Subgroup G) : Set G)).comap f :=
-          Subgroup.comap_mono h
-      _ ≤ Subgroup.normalizer (((X.map f : Subgroup G).comap f) : Set H) :=
-          Subgroup.le_normalizer_comap f
-      _ = Subgroup.normalizer (X : Set H) := by
-          rw [Subgroup.comap_map_eq_self_of_injective hf X]
-  · intro h
-    calc E.map f ≤ (Subgroup.normalizer (X : Set H)).map f := Subgroup.map_mono h
-      _ ≤ Subgroup.normalizer ((X.map f : Subgroup G) : Set G) :=
-        Subgroup.le_normalizer_map f
 
 theorem shapeAct_congr_subgroupStabRestrict {G H : Type} [Group G] [Group H]
     {J : Subgroup G} {R : Subgroup H} (e : ↥J ≃* ↥R) {a : G} {b : H}

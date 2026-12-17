@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelPGLLin
 public import CFSG.GH74.GLS.Stage2.Final.ModelIVKFam
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,14 +21,6 @@ theorem Ez_map_equiv {K G : Type} [Group K] [Group G] (Φ : K ≃* G) (z : K) :
     unfold CFSG.GH74.GLS.layerTimesSylow IVK.Ez
     rw [sup_bot_eq]
   rw [h1, h2, ModelLT.layerTimesSylow_map Φ z ⊥, Subgroup.map_bot]
-
-theorem map_conj_comm {K G : Type} [Group K] [Group G] (Φ : K ≃* G) (t : K) (E : Subgroup K) :
-    (E.map (MulAut.conj t).toMonoidHom).map Φ.toMonoidHom =
-      (E.map Φ.toMonoidHom).map (MulAut.conj (Φ t)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
 
 theorem Dat410.map_equiv {K G : Type} [Group K] [Group G] (Φ : K ≃* G) {q : ℕ} {z : K}
     {S : Subgroup K} {t w : K} {E₁ E₂ : Subgroup K} (h : Dat410 q z S t w E₁ E₂) :
@@ -68,7 +62,7 @@ theorem Dat410.map_equiv {K G : Type} [Group K] [Group G] (Φ : K ≃* G) {q : �
       hEz, Subgroup.map_bot] at this
     exact this
   · rw [← hEz, h.Ez_eq, Subgroup.map_sup]
-  · rw [h.E₂_eq, map_conj_comm]
+  · rw [h.E₂_eq, map_conj_equiv]
   · obtain ⟨F₀, iF, fF, hP, ⟨e⟩⟩ := h.sl2
     exact ⟨F₀, iF, fF, hP, ⟨(MulEquiv.subgroupMap Φ E₁).symm.trans e⟩⟩
   · have := congrArg (Subgroup.map Φ.toMonoidHom) h.inter_E
@@ -130,17 +124,6 @@ theorem Dat410.map_equiv {K G : Type} [Group K] [Group G] (Φ : K ≃* G) {q : �
       have := hconj (h2 y (Subgroup.mem_inf.2 ⟨hyS, hyE⟩) hy2)
       rwa [map_mul] at this
 
-theorem isCentralInvolution_map {K G : Type} [Group K] [Group G] [Finite K] [Finite G] (Φ : K ≃* G)
-    {y : K} (hy : CFSG.GH74.IsCentralInvolution y) : CFSG.GH74.IsCentralInvolution (Φ y) := by
-  obtain ⟨h2, S, hyS, hyc⟩ := hy
-  refine ⟨by rw [MulEquiv.orderOf_eq]; exact h2, sylowMap Φ S, ?_, ?_⟩
-  · rw [coe_sylowMap]
-    exact Subgroup.mem_map_of_mem _ hyS
-  · rw [coe_sylowMap]
-    rintro _ ⟨s, hs, rfl⟩
-    show Φ s * Φ y = Φ y * Φ s
-    rw [← map_mul, ← map_mul, hyc s hs]
-
 theorem exists_Phi_sylow {K G : Type} [Group K] [Group G] [Finite K] [Finite G] (e : K ≃* G)
     {S₀ : Sylow 2 G} {y : G} (hy : orderOf y = 2) (hc : CenterIs (S₀ : Subgroup G) y)
     (P : Sylow 2 K) {z : K} (hz : orderOf z = 2) (hzP : z ∈ (P : Subgroup K))
@@ -178,7 +161,7 @@ theorem ivk410_of_model {K G : Type} [Group K] [Finite K] [Group G] [Finite G] (
   rw [hzr, hPr] at hD'
   refine ⟨Φ.symm t, Φ.symm w, E₁.map Φ.symm.toMonoidHom, E₂.map Φ.symm.toMonoidHom, hD',
     (MulEquiv.map_eq_one_iff Φ.symm).trans hiff, fun y' hy' => ?_⟩
-  have h1 := hcen _ (isCentralInvolution_map Φ hy')
+  have h1 := hcen _ (IVK.Proofs2.isCentralInvolution_map Φ hy')
   rw [← hΦz] at h1
   exact isConj_of_equiv Φ h1
 

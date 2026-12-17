@@ -32,7 +32,6 @@ public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -98,10 +97,10 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteProvers
 public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

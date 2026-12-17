@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimple
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUAut
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -137,7 +138,7 @@ theorem rationalComponent_of_unitary_frame_T (hT : rootDiagUnit τ ta ∈ S.D.to
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp
@@ -232,7 +233,7 @@ theorem rationalComponent_of_unitary_frame_T (hT : rootDiagUnit τ ta ∈ S.D.to
         Commute w y := fun w hw y => (Subgroup.mem_center_iff.1 hw y).symm
     have hfixc : stdUnitary σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+      exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
         (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     refine ⟨⟨⁅X, X'⁆, (hCmem _).2 hfixc⟩, ?_⟩
     rw [hθ]
@@ -253,7 +254,7 @@ theorem rationalComponent_of_unitary_frame_T (hT : rootDiagUnit τ ta ∈ S.D.to
   · rw [hQ] at hne
     have hQS := hqsC hne
     rw [le_antisymm hf1 (hf2 hQS.1)]
-    exact LangTorus.isQuasisimple_range_of_ker_le_center hQS f hfker
+    exact GH74.Generic.S1.isQuasisimple_range_of_ker hQS f hfker
   · rw [hQ] at h32
     have h1 := hcardC h32
     rw [← h1]
@@ -329,3 +330,68 @@ theorem rationalComponent_quasisimple_suN_of_frame_T (hT : rootDiagUnit τ ta �
 end Unitary
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.Up34Exc
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.LieType.AlgebraicGroups
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open Matrix
+open scoped commutatorElement MatrixGroups
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p) {ta : Fin τ.rank → Lˣ}
+
+public theorem two_suN_perm (hT : rootDiagUnit τ ta ∈ S.D.torus)
+    (i : KernelComponent (rootCharHom ta)) (hkind : twistKind S.ρ (rootCharHom ta) i = .suN)
+    {ν : ℕ} (hν : 3 ≤ ν) {ψ : SL(ν, L) →* ModGL τ L}
+    {σ : Fin ν → Fin ν → Fin τ.rank → ℤ} (hψ : IsSLFrame ψ σ) {κ : ℤ} (hκ : κ ≠ 0)
+    (hnorm : ∀ a b, a ≠ b → iform (σ a b) (σ a b) = 2 * κ)
+    (hΨ : componentRoots (rootCharHom ta) i = frameRoots σ) :
+    ∃ π : Equiv.Perm (Fin ν), ∀ a b, a ≠ b → (S.ρ : (Fin τ.rank → ℤ) → _)^[componentOrbitLength S.ρ
+      (componentRoots (rootCharHom ta) i)] (σ a b) = σ (π b) (π a) := by
+  classical
+  obtain ⟨hs0, hs, -⟩ := outer_componentOrbitLength_spec S hT i
+  set s := componentOrbitLength S.ρ (componentRoots (rootCharHom ta) i) with hsdef
+  have hout : ¬ twistInner (componentRoots (rootCharHom ta) i)
+      ((S.ρ : (Fin τ.rank → ℤ) → _)^[s]) := by
+    intro h
+    unfold twistKind at hkind
+    rw [ite_eq_left_iff.2 (fun h' => absurd h h')] at hkind
+    exact absurd hkind (by decide)
+  have hmaps : ∀ a b, a ≠ b → (S.ρ : (Fin τ.rank → ℤ) → _)^[s] (σ a b) ∈ frameRoots σ := by
+    intro a b hab
+    have h1 : σ a b ∈ componentRoots (rootCharHom ta) i := by
+      rw [hΨ]
+      exact ⟨a, b, hab, rfl⟩
+    have h2 : (S.ρ : (Fin τ.rank → ℤ) → _)^[s] (σ a b) ∈
+        (S.ρ : (Fin τ.rank → ℤ) → _)^[s] '' componentRoots (rootCharHom ta) i := ⟨_, h1, rfl⟩
+    rw [hs, hΨ] at h2
+    exact h2
+  have hneg : ∀ (n : ℕ) (γ : Fin τ.rank → ℤ),
+      (S.ρ : (Fin τ.rank → ℤ) → _)^[n] (-γ) = -(S.ρ : (Fin τ.rank → ℤ) → _)^[n] γ := by
+    intro n
+    induction n with
+    | zero => exact fun γ => rfl
+    | succ n ih =>
+      intro γ
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, S.frob.neg_eq]
+  rcases hψ.aut_cases hν hκ hnorm ((S.ρ : (Fin τ.rank → ℤ) → _)^[s]) hmaps (hneg s)
+      (iform_rho_iterate S s) with ⟨π, hπ⟩ | ⟨π, hπ⟩
+  · exfalso
+    apply hout
+    obtain ⟨w, hw, hwσ⟩ := hψ.exists_weyl_perm hκ hnorm π
+    refine ⟨w, ?_, fun γ hγ => ?_⟩
+    · rw [hΨ]
+      exact hw
+    · rw [hΨ] at hγ
+      obtain ⟨a, b, hab, rfl⟩ := hγ
+      rw [hπ a b hab, hwσ]
+  · exact ⟨π, hπ⟩
+
+end CFSG.HardMathSupport.Dickson.Sec6.Up34Exc

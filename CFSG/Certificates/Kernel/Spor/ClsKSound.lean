@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Spor.ClsK
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Tactic.Group
+import CFSG.Init.Core
 
 public section
 
@@ -67,10 +68,6 @@ theorem cjK_spec {H R Q : Nat} {h r x : Equiv.Perm (Fin n)} (hH : PRep n w H h)
       exact e
     · exact ih (fun p hp => hks p (List.mem_cons_of_mem _ hp)) hc.2 p hp hp'
 
-theorem clsK_bRec_true (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = true ↔
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp
-
 theorem ptK_facts {m i t : Nat} (h : ptK w m idn N T ks reps i t = true) :
     (T i ≠ idn → movK w m (T i) (nat_lit 1) ks = true) ∧
     (t = 0 → T i ≠ idn →
@@ -80,7 +77,7 @@ theorem ptK_facts {m i t : Nat} (h : ptK w m idn N T ks reps i t = true) :
       cjK w m (T (Nat.div (Nat.sub t (nat_lit 1)) (nat_lit 4)))
         (T (nthN reps (Nat.mod (Nat.sub t (nat_lit 1)) (nat_lit 4)))) (T i) ks = true) := by
   unfold ptK at h
-  simp only [CFSG.KS.Raw.Orb.strictB_eq, clsK_bRec_true, Bool.eq_false_iff, Nat.beq_eq,
+  simp only [CFSG.KS.Raw.Orb.strictB_eq, bIf_iff, Bool.eq_false_iff, Nat.beq_eq,
     Nat.blt_eq, ne_eq, Bool.false_eq_true, and_false, or_false, and_true] at h
   refine ⟨fun he => by tauto, fun ht he => by tauto, fun ht => by tauto⟩
 
@@ -119,14 +116,14 @@ theorem cntK_spec (c : Nat) : ∀ tg : List Nat, ∃ S : Finset ℕ, S.card = cn
     by_cases ht : t ≠ 0 ∧ (t - 1) % 4 = c
     · refine ⟨insert 0 (S.map ⟨Nat.succ, Nat.succ_injective⟩), ?_, fun i hi => ?_⟩
       · rw [Finset.card_insert_of_notMem h0, Finset.card_map, hS, e]
-        simp only [CFSG.KS.Raw.Orb.nIf_eq]
+        simp only [KC.SlpM.chk_nIf]
         rw [ite_eq_right (by rw [Nat.beq_eq]; exact ht.1), ite_eq_left (by rw [Nat.beq_eq]; exact ht.2)]
       · rcases Finset.mem_insert.1 hi with rfl | hi
         · exact ⟨by simp, ht.1, ht.2⟩
         · exact hS1 i hi
     · refine ⟨S.map ⟨Nat.succ, Nat.succ_injective⟩, ?_, hS1⟩
       rw [Finset.card_map, hS, e]
-      simp only [CFSG.KS.Raw.Orb.nIf_eq]
+      simp only [KC.SlpM.chk_nIf]
       by_cases t0 : t = 0
       · rw [ite_eq_left (by rw [Nat.beq_eq]; exact t0)]
       · rw [ite_eq_right (by rw [Nat.beq_eq]; exact t0),

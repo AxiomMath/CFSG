@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.E22SFrame
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofField
+import CFSG.Init.Core
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -264,7 +266,7 @@ theorem not_commute_u_four [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp3 
     by_contra hc
     push Not at hc
     obtain ⟨hc1, hc2⟩ := hc
-    obtain ⟨m, hmk, hml⟩ := CFSG.Quasithin.E22S.exists_third k l hkl
+    obtain ⟨m, hmk, hml⟩ := exists_third k l hkl
     have hd : ∀ d : Fin 3 → K, (∀ k, d k = 1 ∨ d k = -1) → d 0 * d 1 * d 2 = 1 →
         d k = d l → ¬ (∀ k, d k = 1) → d k = -1 ∧ d l = -1 ∧ d m = 1 := by
       intro d hs hp hkl' hn
@@ -276,7 +278,7 @@ theorem not_commute_u_four [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp3 
         have hm' : d m = 1 := by rw [h, hl', one_mul, one_mul] at hprod; exact hprod
         apply hn
         intro j
-        rcases CFSG.Quasithin.E22S.cases_three hkl hmk.symm hml.symm j with hj | hj | hj
+        rcases cases_three hkl hmk.symm hml.symm j with hj | hj | hj
         · rw [hj]; exact h
         · rw [hj]; exact hl'
         · rw [hj]; exact hm'
@@ -288,7 +290,7 @@ theorem not_commute_u_four [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp3 
     obtain ⟨b1, b2, b3⟩ := hd d₂ hs₂ hp₂ hc2 hn₂
     apply hn₁₂
     intro j
-    rcases CFSG.Quasithin.E22S.cases_three hkl hmk.symm hml.symm j with hj | hj | hj
+    rcases cases_three hkl hmk.symm hml.symm j with hj | hj | hj
     · rw [hj, a1, b1]
     · rw [hj, a2, b2]
     · rw [hj, a3, b3]

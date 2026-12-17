@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154UniFin
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154UniAux
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154Lin
 public import CFSG.GH74.L5U5.Models
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -14,30 +15,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Assembly CFSG.StandardType CFS
   CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LieType.SemisimpleCentralizers.HeldLang
   CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni
 open scoped commutatorElement
-
-theorem l154_projMk_eq_iff {I : Type} [Fintype I] [DecidableEq I] {K : Type} [Field K]
-    (H : Subgroup (GL I K)) (x y : ↥H) :
-    LargeEvenProjMk H x = LargeEvenProjMk H y ↔
-      ∃ c : Kˣ, Matrix.GeneralLinearGroup.scalar I c = (x : GL I K)⁻¹ * (y : GL I K) := by
-  rw [LargeEvenProjMk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  exact MonoidHom.mem_range
-
-theorem l154_ker_projMk_le_center {I : Type} [Fintype I] [DecidableEq I] {K : Type} [Field K]
-    (H : Subgroup (GL I K)) : (LargeEvenProjMk H).ker ≤ Subgroup.center ↥H := by
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hx' : LargeEvenProjMk H x = LargeEvenProjMk H 1 := by rw [hx, map_one]
-  obtain ⟨c, hc⟩ := (l154_projMk_eq_iff H x 1).mp hx'
-  have hxG : (x : GL I K) = Matrix.GeneralLinearGroup.scalar I c⁻¹ := by
-    have : (x : GL I K)⁻¹ = Matrix.GeneralLinearGroup.scalar I c := by simpa using hc.symm
-    rw [map_inv, ← this, inv_inv]
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  simp only [Subgroup.coe_mul]
-  rw [hxG]
-  exact (scalar_mul_comm c⁻¹ (y : GL I K)).symm
 
 theorem l154_J_matrix_equiv {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {y : Ω}
     {X J : Subgroup Ω} (hSp : GLAPPrimeCore p ↥S = ⊥) (hJ : GLAPComponent p X J) (hJS : J ≤ S)
@@ -64,7 +41,7 @@ theorem l154_J_matrix_equiv {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Fin
     intro m hm
     have h1 : LargeEvenProjMk H ⟨ι' m, hι'H m⟩ =
         LargeEvenProjMk H 1 := by rw [← hΨ, hm, map_one]
-    obtain ⟨c, hc⟩ := (l154_projMk_eq_iff _ _ _).1 h1
+    obtain ⟨c, hc⟩ := (StandardType.cuq2b_projMk_eq_iff _ _ _).1 h1
     refine hscal m c⁻¹ ?_
     have h2 : ι' m = (Matrix.GeneralLinearGroup.scalar I c)⁻¹ := by
       rw [hc]
@@ -77,7 +54,7 @@ theorem l154_J_matrix_equiv {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Fin
   have hψm : ψ (Ψ m) = LargeEvenProjMk H ⟨B * glMap σ (ι' m) * B⁻¹, hgm⟩ :=
     hψB ⟨ι' m, hι'H m⟩ ⟨_, hgm⟩ rfl
   rw [hψm] at hm'2
-  obtain ⟨c, hc⟩ := (l154_projMk_eq_iff _ _ _).1 hm'2
+  obtain ⟨c, hc⟩ := (StandardType.cuq2b_projMk_eq_iff _ _ _).1 hm'2
   refine ⟨m', c⁻¹, hm'1, ?_⟩
   have h1 : ι' m' * Matrix.GeneralLinearGroup.scalar I c = B * glMap σ (ι' m) * B⁻¹ := by
     have hc' : Matrix.GeneralLinearGroup.scalar I c =
@@ -116,10 +93,6 @@ theorem l154_notInner_of_line {X : Type} [Group X] {F D : Type} [Field F] [Field
     rw [this, ← map_inv]
     exact (scalar_mul_comm c⁻¹ _).symm
   rw [← hm2, h5]
-
-theorem l154_sq_eq_one_char_two {F : Type} [Field F] (h2 : (2 : F) = 0) {c : F} (hc : c ^ 2 = 1) : c = 1 := by
-  have h : (c - 1) ^ 2 = 0 := by linear_combination hc + (1 - c) * h2
-  exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h)
 
 theorem l154_notInner_sl2 {X : Type} [Group X] {F : Type} [Field F] [Finite F] (hF2 : (2 : F) = 0) {K : Type}
     [Field K] {I : Type} [Fintype I] [DecidableEq I] (ι : ↥(StatedSL 2 F) →* GL I K) (hperf : commutator ↥(StatedSL 2 F) = ⊤)

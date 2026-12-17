@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.S12.Sec159Fin
 public import CFSG.RankThree.PartOne.S12.Sec159Tr
 import CFSG.RankThree.PartOne.K159.AutSzIso
 public import CFSG.RankThree.PartOne.S12.Equivariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -144,7 +147,7 @@ theorem Cfg5.false_of_sz
     exact Nat.eq_of_mul_eq_mul_right (pow_pos h.prime.pos 2) this
   set Ê : Subgroup ↥(X.map π) := (E.map π).subgroupOf (X.map π) with hÊ
   have hÊel : IsElementaryAbelian p ↥Ê := Sec159Tr.isElementaryAbelian_subgroupOf hEel
-  have hÊcard : Nat.card ↥Ê = p ^ 2 := (Sec159Tr.card_subgroupOf hπE).trans hE2
+  have hÊcard : Nat.card ↥Ê = p ^ 2 := (LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hπE).trans hE2
   have hdvd : p ^ 2 ∣ 32537600 := by
     rw [← hSz.card, ← hÊcard]
     exact Subgroup.card_subgroup_dvd_card Ê

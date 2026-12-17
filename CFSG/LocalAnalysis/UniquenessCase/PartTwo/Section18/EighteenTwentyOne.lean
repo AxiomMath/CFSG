@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenTwenty
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenSixteenCaseOne
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4R52c
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.GammaTwoBarHyp18
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -112,7 +113,7 @@ theorem comm_eq_bot_of_conj_le_M (D : Data G) {V : Subgroup G} (h : Hyp125 D ⊥
     ⁅V, conjSubgroup V g⁆ = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV2 : IsPGroup 2 V := h.isElemAbelian.isPGroup
-  obtain ⟨m, hmM, hm⟩ := UC6.exists_conj_le_of_isSylowOf D.sylowM hg
+  obtain ⟨m, hmM, hm⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup D.sylowM hg
     (E3.isPGroup_conjSubgroup hV2 g)
   have hle : conjSubgroup V (g * m) ≤ D.T := by
     rw [← conjSubgroup_conjSubgroup]
@@ -639,7 +640,7 @@ theorem eighteen_twentyone (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Sub
           have h : rk ↥A = rk ↥V := by
             rw [hAeqC]
             unfold rk
-            rw [E3.card_conjSubgroup]
+            rw [S153E.card_conjSubgroup153]
           rw [h]
           exact hrkV
         omega
@@ -881,7 +882,7 @@ theorem eighteen_twentyone (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Sub
         rw [hAeq]
         exact Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj gg))
       have hmQA : E3.mQuot (conjSubgroup V x) A = 2 := by
-        have hVg : Nat.card ↥(conjSubgroup V x) = Nat.card ↥V := E3.card_conjSubgroup V x
+        have hVg : Nat.card ↥(conjSubgroup V x) = Nat.card ↥V := S153E.card_conjSubgroup153 V x
         have hrel : A.relIndex (conjSubgroup V x) = 4 := by
           have hmul := Subgroup.relIndex_mul_card (H := A) (K := conjSubgroup V x)
           rw [inf_eq_left.2 hAgA, hVg, hcard, ← hcardA,

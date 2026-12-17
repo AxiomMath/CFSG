@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Cent
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoQuotient
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -54,21 +55,11 @@ section NormalForms
 
 variable {Y : Type*} [Group Y] {t u x : Y}
 
-theorem a6grp_pow_nf (h : I21.CRel t u x) (n a i j : ℕ) :
-    ∃ m : ℕ, (t ^ a * x ^ i * u ^ j) ^ n = t ^ (n * a) * x ^ m * u ^ (n * j) := by
-  induction n with
-  | zero => exact ⟨0, by simp⟩
-  | succ n ih =>
-    obtain ⟨m, hm⟩ := ih
-    refine ⟨m + i * 2 ^ (n * j), ?_⟩
-    rw [pow_succ, hm, h.nf_mul, show (n + 1) * a = n * a + a by ring,
-      show (n + 1) * j = n * j + j by ring]
-
 theorem a6grp_exists_pow_of_odd (h : I21.CRel t u x) {c : Y}
     (hc : c ∈ closure ({t, u, x} : Set Y)) {m : ℕ} (hm : Odd m) (hcm : c ^ m = 1) :
     ∃ i : ℕ, c = x ^ i := by
   obtain ⟨a, i, j, rfl⟩ := h.mem_closure_iff.mp hc
-  obtain ⟨m', hm'⟩ := a6grp_pow_nf h m a i j
+  obtain ⟨m', hm'⟩ := dich_crel_pow_nf h m a i j
   rw [hm', h.nf_eq_one_iff] at hcm
   obtain ⟨ha, -, hj⟩ := hcm
   have hcop : Nat.Coprime 2 m := Nat.coprime_two_left.mpr hm
@@ -159,7 +150,7 @@ theorem a6grp_oddCore_abelian [Finite Y] {h : Y} (hs : SecTwoHyp Y t u) (hx : or
       ∀ o ∈ standardComponentOddCore Y, u ^ 2 * o = o * u ^ 2 := by
   obtain ⟨u', hc, hcl, -⟩ := a6grp_exists_crel hs hx htx hux
   have hC' : centralizer ({t} : Set Y) = closure ({t, u', x} : Set Y) := by rw [hcl, hC]
-  have hfix := a6grp_fixfree hc hx hC' secTwo_odd_card_oddCore hxO
+  have hfix := a6grp_fixfree hc hx hC' ComponentClassification.GMS78.odd_card_standardComponentOddCore' hxO
   have hinv := a6grp_conj_inv (standardComponentOddCore Y) hs.t_mul_t hfix
   refine ⟨hinv, a6grp_comm_of_conj_inv _ hinv, ?_⟩
   intro o ho

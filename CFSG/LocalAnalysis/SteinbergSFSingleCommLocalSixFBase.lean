@@ -33,7 +33,7 @@ theorem mul_eq_sup_of_comm_mod {P N A B : Subgroup X} (hNP : N ≤ P)
     (A : Set X) * (B : Set X) = ((A ⊔ B : Subgroup X) : Set X) := by
   apply le_antisymm
   · rintro _ ⟨a, ha, b, hb, rfl⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
   have hAN := coe_mul_of_left_le_normalizer_right A N fun g hg =>
     mem_normalizer_of_comm_mod le_rfl hNP hcomm (hAP hg)
   have hNB := coe_mul_of_right_le_normalizer_left N B fun g hg =>
@@ -118,7 +118,7 @@ theorem le_of_elementary_mod {E X₀ U D Y : Subgroup X} {t : X} (htt : t * t = 
     (hYE : Y ≤ E) (hY : ∀ x ∈ Y, ∀ y ∈ Y, x * x ∈ U ∧ x⁻¹ * y⁻¹ * x * y ∈ U)
     (hYX : ¬ Y ≤ X₀) : Y ≤ D := by
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  obtain ⟨y₀, hy₀Y, hy₀X⟩ := IsConcreteLE.not_le_iff_exists.mp hYX
+  obtain ⟨y₀, hy₀Y, hy₀X⟩ := not_le_iff_exists_mem_notMem.mp hYX
   have hx₀ : t * y₀ ∈ X₀ := (hcov y₀ (hYE hy₀Y)).resolve_left hy₀X
   set x₀ := t * y₀ with hx₀def
   have hy₀ : y₀ = t * x₀ := by rw [hx₀def, ← mul_assoc, htt, one_mul]

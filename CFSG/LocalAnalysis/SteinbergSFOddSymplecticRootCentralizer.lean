@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.SteinbergCCCentralQuotientComponentLift
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRepresentation
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorSpCert
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public noncomputable section
 
@@ -32,26 +34,11 @@ section Config
     Nat.card (fixedSubgroup β ⊓
       centralizer ((S.map (fixedSubgroup β).subtype : Subgroup P) : Set P) : Subgroup P) ≤ 2
 
-theorem map_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (T : Subgroup G) :
-    (centralizer (T : Set G)).map e.toMonoidHom =
-      centralizer ((T.map e.toMonoidHom : Subgroup H) : Set H) := by
-  ext y
-  rw [mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨t, ht, rfl⟩
-    have h' := congrArg e (h t ht)
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h'
-  · intro h t ht
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h (e t) ⟨t, ht, rfl⟩
-
 theorem FixedRootConfig.of_mulEquiv {P P' : Type*} [Group P] [Group P'] {K : Type*} [Field K]
     (e : P ≃* P') {β : MulAut P} {β' : MulAut P'} (hint : ∀ x, e (β x) = β' (e x))
     (h : FixedRootConfig β K) : FixedRootConfig β' K := by
   obtain ⟨S, hSn, hSs, ⟨a, b, hab⟩, ⟨φ⟩, hcard⟩ := h
-  have hfix := OddClassSelector.map_fixedSubgroup_of_comm e β β' hint
+  have hfix := CatalogueBOrthogonalFixedTransfer.fixedSubgroup_map_of_intertwining e β β' hint
   let eF : fixedSubgroup β ≃* fixedSubgroup β' :=
     ((fixedSubgroup β).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr hfix)
@@ -63,22 +50,9 @@ theorem FixedRootConfig.of_mulEquiv {P P' : Type*} [Group P] [Group P'] {K : Typ
   refine ⟨S.map eF.toMonoidHom, hSn.map _ eF.surjective, eS.symm.isSimpleGroup,
     ⟨eS a, eS b, fun h' => hab (eS.injective (by rw [map_mul, map_mul, h']))⟩,
     ⟨eS.symm.trans φ⟩, ?_⟩
-  rw [hmapS, ← map_centralizer_mulEquiv, ← hfix, ← map_inf_eq _ _ _ e.injective,
+  rw [hmapS, ← map_centralizer_of_equiv, ← hfix, ← map_inf_eq _ _ _ e.injective,
     card_map_of_injective e.injective]
   exact hcard
-
-theorem three_le_card {G : Type*} [Group G] {H : Subgroup G} [Finite H] {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) : 3 ≤ Nat.card H := by
-  classical
-  have := Fintype.ofFinite H
-  have hcard : ({⟨1, H.one_mem⟩, ⟨a, ha⟩, ⟨b, hb⟩} : Finset H).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair]
-    · exact fun h => hab (congrArg Subtype.val h)
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun h => ha1 (congrArg Subtype.val h).symm,
-        fun h => hb1 (congrArg Subtype.val h).symm⟩
-  rw [Nat.card_eq_fintype_card, ← hcard]
-  exact Finset.card_le_univ _
 
 end Config
 
@@ -86,15 +60,6 @@ section Lift
 
 variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
   {B : LinearMap.BilinForm F V}
-
-theorem isComponentOf_map_subtype {G : Type*} [Group G] {H : Subgroup G} (S : Subgroup H)
-    (hSn : S.Normal) (hSs : IsSimpleGroup S) (hSnab : ∃ a b : S, a * b ≠ b * a) :
-    CFSG.Assembly.IsComponentOf (S.map H.subtype) H := by
-  rw [isComponentOf_iff_isComponent_subgroupOf (map_subtype_le S)]
-  have hS : (S.map H.subtype).subgroupOf H = S :=
-    comap_map_eq_self_of_injective H.subtype_injective S
-  rw [hS]
-  exact ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hSnab).1, hSn.isSubnormal⟩
 
 theorem nonempty_quotient_map {Y L Q : Type*} [Group Y] [Group L] [Group Q] (ι : Y ≃* L)
     (A : Subgroup Y) [A.Normal] (e : Y ⧸ A ≃* Q) :
@@ -137,8 +102,8 @@ theorem field_case_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
   have := hfin
   have hY₁ := (isComponentOf_iff_isComponent_subgroupOf hY.1).mp hY
   have hq := isometry_quasisimple_of_four_le _ hB0alt hB0nd (by rw [hrank]; omega) hodd
-  have htop := OddClassSelector.eq_top_of_isComponent_of_quasisimple hq
-    (isComponent_map_of_isComponent eD hY₁)
+  have htop := OddSelector.eq_top_of_isComponent_quasisimple hq
+    (LocalCores.isComponent_map_mulEquiv eD hY₁)
   have hYC : Y = semilinearSymplecticCentralizer B τ₀ := by
     refine le_antisymm hY.1 fun g hg => ?_
     have h1 : eD ⟨g, hg⟩ ∈ (Y.subgroupOf _).map eD.toMonoidHom := by
@@ -187,7 +152,7 @@ theorem isometry_component_eq_top {k : Type} [Field k] [Finite k] (hodd : Odd (N
     have : Nontrivial L := CFSG.LocalCores.isQuasisimple_nontrivial hL.1
     exact Group.IsPerfect.not_isSolvable L inferInstance
   · have hq := isometry_quasisimple C hC hCnd hdim hodd (by tauto)
-    exact OddClassSelector.eq_top_of_isComponent_of_quasisimple hq hL
+    exact OddSelector.eq_top_of_isComponent_quasisimple hq hL
 
 theorem sp_component_quotient {k : Type} [Field k] [Finite k] (hodd : Odd (Nat.card k))
     {W : Type*} [AddCommGroup W] [Module k W] [FiniteDimensional k W] {C : BilinForm k W}
@@ -197,14 +162,14 @@ theorem sp_component_quotient {k : Type} [Field k] [Finite k] (hodd : Odd (Nat.c
     {K : Type*} [Field K] {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
     (eQ : Y ⧸ A ≃* Matrix.SpecialLinearGroup (Fin 2) K) :
     finrank k W = 2 ∧ Nat.card k = 5 ∧ Nat.card A = 2 := by
-  have htop := isometry_component_eq_top hodd hC hCnd hdim (isComponent_map_of_isComponent Φ hY)
+  have htop := isometry_component_eq_top hodd hC hCnd hdim (LocalCores.isComponent_map_mulEquiv Φ hY)
   let ι : Y ≃* isometryGroup C := (Y.equivMapOfInjective Φ.toMonoidHom Φ.injective).trans
     ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv)
   obtain ⟨-, hn', ⟨eQ'⟩⟩ := nonempty_quotient_map ι A eQ
   have hscal : ∀ g ∈ A.map ι.toMonoidHom, ∃ c : k, ∀ w, (g : W ≃ₗ[k] W) w = c • w := by
     rintro _ ⟨a, ha, rfl⟩
     exact hA a ha
-  obtain ⟨m, hm⟩ := even_finrank C hC hCnd
+  obtain ⟨m, hm⟩ := even_finrank_of_alt_nondegenerate C hC hCnd
   obtain ⟨-, h5, hr1, hcardA, -⟩ :=
     (SteinbergBT.odd_classical_scalar_quotients_even_SL2_small_exception hn K hK).2.2.1 k hodd
       W C hC hCnd m (by omega) (by omega) (A.map ι.toMonoidHom) hscal ⟨eQ'⟩
@@ -219,7 +184,7 @@ theorem gl_component_quotient {k : Type} [Field k] [Finite k] (hodd : Odd (Nat.c
     (eQ : Y ⧸ A ≃* Matrix.SpecialLinearGroup (Fin 2) K) :
     m = 2 ∧ Nat.card k = 5 ∧
       Y.map Φ.toMonoidHom = CatalogueBGeneralLinear.specialLinearRange m k := by
-  have hL' := isComponent_map_of_isComponent Φ hY
+  have hL' := LocalCores.isComponent_map_mulEquiv Φ hY
   have : Group.IsPerfect (Y.map Φ.toMonoidHom) := hL'.1.1
   have : Nontrivial (Y.map Φ.toMonoidHom) := CFSG.LocalCores.isQuasisimple_nontrivial hL'.1
   have hSL : Y.map Φ.toMonoidHom = CatalogueBGeneralLinear.specialLinearRange m k := by
@@ -282,7 +247,7 @@ theorem unitary_component_quotient {E : Type} [Field E] [Finite E] {V : Type*} [
   obtain ⟨-, hsmall, hnonsmall⟩ :=
     CatalogueBUnitaryTwo.odd_unitary_all_dimensional_isometry_p_components ℓ e hℓ2 he hE h hsym
       hnd hdim
-  have hL' := isComponent_map_of_isComponent Φ hY
+  have hL' := LocalCores.isComponent_map_mulEquiv Φ hY
   have : Group.IsPerfect (Y.map Φ.toMonoidHom) := hL'.1.1
   have : Nontrivial (Y.map Φ.toMonoidHom) := CFSG.LocalCores.isQuasisimple_nontrivial hL'.1
   by_cases hs : finrank E V = 1 ∨ (finrank E V, ℓ ^ e) = (2, 3)
@@ -340,7 +305,7 @@ theorem split_half_false (hodd : Odd (Nat.card F)) (h2 : (2 : F) ≠ 0) (hB : B.
       apply hw0
       have h3 : (2 : F) • w = 0 := by rw [two_smul]; nth_rewrite 1 [← h1]; exact neg_add_cancel w
       exact (smul_eq_zero.mp h3).resolve_left h2
-  obtain ⟨m, hm⟩ := even_finrank _ hMalt hMnd
+  obtain ⟨m, hm⟩ := even_finrank_of_alt_nondegenerate _ hMalt hMnd
   have : Nontrivial M := Submodule.nontrivial_iff_ne_bot.mpr hM0
   have hMpos : 0 < finrank F M := Module.finrank_pos
   let ι : Y₁ ≃* ρ.range := MonoidHom.ofInjective hρi

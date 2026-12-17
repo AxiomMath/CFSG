@@ -28,7 +28,7 @@ theorem cube_eq_zero_of_mem_radFl {ι : Type} [Fintype ι] [DecidableEq ι] {H :
     exact hg2 _ hx
   have hz : N *ᵥ (N *ᵥ (N *ᵥ x)) = 0 := by
     rw [hN, Matrix.sub_mulVec, Matrix.one_mulVec, hg1 _ hy, sub_self]
-  rw [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hz, map_zero,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hz, map_zero,
     LinearMap.zero_apply]
 
 theorem mul_single_apply' {ι : Type} [Fintype ι] [DecidableEq ι] (M : Matrix ι ι K) (a b : ι)

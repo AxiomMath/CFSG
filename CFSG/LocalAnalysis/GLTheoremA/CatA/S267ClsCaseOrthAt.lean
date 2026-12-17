@@ -31,7 +31,7 @@ theorem badClsAt_B {n : ℕ} {Q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeInde
   obtain ⟨e⟩ := he
   have := hSn
   set K := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B n Q, hv⟩) with hKdef
-  have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have : Fintype K := Fintype.ofFinite K
   have hKc : Nat.card K = Q.p ^ Q.exponent := CFSG.Models.card_fixedField_of
     (TauCeti.LieTypeIndex.characteristic_B n Q) (TauCeti.LieTypeIndex.fieldExponent_B n Q)
@@ -70,7 +70,7 @@ theorem badClsAt_D {n : ℕ} {Q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeInde
   obtain ⟨e⟩ := he
   have := hSn
   set K := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D n Q, hv⟩) with hKdef
-  have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have : Fintype K := Fintype.ofFinite K
   have hKc : Nat.card K = Q.p ^ Q.exponent := CFSG.Models.card_fixedField_of
     (TauCeti.LieTypeIndex.characteristic_D n Q) (TauCeti.LieTypeIndex.fieldExponent_D n Q)
@@ -113,7 +113,7 @@ theorem badClsAt_twistedD {n : ℕ} {Q : TauCeti.PrimePower}
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   have hn1 : 1 ≤ n := by omega
   set K := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD n Q, hv⟩) with hKdef
-  have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have : Fintype K := Fintype.ofFinite K
   have hKc : Nat.card K = Q.p ^ Q.exponent := CFSG.Models.card_fixedField_of
     (TauCeti.LieTypeIndex.characteristic_twistedD n Q)
@@ -177,7 +177,7 @@ theorem badClsAt_D_four_of_ne_three {Q : TauCeti.PrimePower}
     · exact absurd (h ▸ hp) (by norm_num)
     · exact h
   set K := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 Q, hv⟩) with hKdef
-  have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have : Fintype K := Fintype.ofFinite K
   have hKc : Nat.card K = Q.p ^ Q.exponent := CFSG.Models.card_fixedField_of
     (TauCeti.LieTypeIndex.characteristic_D 4 Q) (TauCeti.LieTypeIndex.fieldExponent_D 4 Q)

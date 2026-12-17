@@ -29,7 +29,7 @@ theorem mul_self_eq_one_of_mulEquiv_sl2 (e : ↥K ≃* SL(2, F)) {x : G} (hx : x
     obtain ⟨y, rfl⟩ := e.surjective s
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hcen y]
   have hsq : e ⟨x, hx⟩ * e ⟨x, hx⟩ = 1 := by
-    simpa [pow_two] using CFSG.ABGLocalTools.sq_eq_one_of_mem_center hcen'
+    simpa [pow_two] using sq_eq_one_of_mem_center_SL hcen'
   have h2 : (⟨x, hx⟩ : ↥K) * ⟨x, hx⟩ = 1 := e.injective (by rw [map_mul, hsq, map_one])
   simpa using congrArg Subtype.val h2
 

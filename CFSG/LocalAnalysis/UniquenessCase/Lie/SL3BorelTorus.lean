@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.SL3Torus
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aOvergroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -92,7 +93,7 @@ theorem uc22pwI3_exists_torus_of_mem_normalizer [Finite K] [CharP K 2] {X : Type
         exact (Commute.mul_pow (Subgroup.mem_center_iff.1 hzc u₀) _)
       rw [hN1, hpow u₀ hu₀, one_mul] at h2
       exact h2.symm
-    have hz3 := uc22pwI3_center_pow_three hzc
+    have hz3 := QuasithinUnique.Setup.Family.center_cube hzc
     have hord : orderOf (u₀⁻¹ * (y * s * y⁻¹)) ∣ Nat.gcd (2 ^ k) 3 :=
       Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hz1) (orderOf_dvd_of_pow_eq_one hz3)
     have hgcd : Nat.gcd (2 ^ k) 3 = 1 := Nat.Coprime.pow_left k (by norm_num)

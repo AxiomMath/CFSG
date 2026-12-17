@@ -87,7 +87,7 @@ theorem kdL64I204L2_holds
     CFSG.HardMathSupport.Dickson.DefCharOuter.Export.isChevSimple_projectiveSL_two hp hp2
       (by omega) hKcard h3
   have hchev : IsChevSimple p (↥L ⧸ Subgroup.center ↥L) :=
-    CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv
+    GLTheoremA.I141F.isChevSimple_congr'
       ((QuotientGroup.quotientMulEquivOfEq hZL).trans
         (QuotientGroup.quotientBot.trans eLP)).symm hchevP
   have hH : Chev204Hyp p L B := ⟨hp, hp2, hcore, hcomp, hscp, hnorm, hchev⟩

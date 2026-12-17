@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.PK.O73Mat
 public import CFSG.Certificates.Kernel.Spor.PK.MiscPerm
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.GetElem
 
 public section
 
@@ -11,26 +12,9 @@ namespace CFSG.KS.PK
 open CFSG.KC.Misc CFSG.KC.Misc.O73 CFSG.LieType.Multipliers.O73 CFSG.YGroups.ModelNative
   CFSG.Monster.B.Co2.Native Matrix
 
-private theorem allLt_iff' {n : Nat} {p : Nat → Bool} : allLt n p = true ↔ ∀ i < n, p i = true := by
-  unfold allLt
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    exact h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h i _
-    exact h i i.2
-
 private theorem getElem!_ofFn' {m : Nat} (f : Fin m → Nat) {i : Nat} (hi : i < m) :
     (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
   rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
-private theorem idA_get' {n i : Nat} (hi : i < n) : (idA n)[i]! = i := by
-  rw [idA, getElem!_ofFn' _ hi]
-
-private theorem map_toArray_get {α β : Type} [Inhabited β] (f : α → β) (L : List α) {c : Nat}
-    (hc : c < L.length) : (L.map f).toArray[c]! = f L[c] := by
-  rw [getElem!_pos _ _ (by simpa using hc)]
-  simp
 
 theorem tabOf_size (A : Matrix Idx Idx (ZMod 3)) : (tabOf A).size = 2187 := by
   unfold tabOf
@@ -46,7 +30,7 @@ theorem tabOf_mul (A B : Matrix Idx Idx (ZMod 3)) :
   have h : ∀ x : Fin 2187,
       code ((A * B) *ᵥ dec x.val) = (tabOf A)[(tabOf B)[x.val]!]! := by
     intro x
-    rw [tabOf_get B x.2, tabOf_get A (code_lt _), dec_code, Matrix.mulVec_mulVec]
+    rw [tabOf_get B x.2, tabOf_get A (HardMathSupport.Dickson.I271.TabFi23O7.code_lt _), dec_code, Matrix.mulVec_mulVec]
   exact congrArg Array.ofFn (funext h)
 
 theorem tabOf_one : tabOf 1 = idA 2187 := by
@@ -58,14 +42,14 @@ theorem tabOf_one : tabOf 1 = idA 2187 := by
 theorem eqA_tabOf_iff (A B : Matrix Idx Idx (ZMod 3)) :
     eqA 2187 (tabOf A) (tabOf B) = true ↔ A = B := by
   unfold eqA
-  rw [allLt_iff']
+  rw [KC.CosetJ.ModelKS.allLt_iffM]
   constructor
   · intro h
     rw [Matrix.ext_iff_mulVec]
     intro v
-    have hv := h (code v) (code_lt v)
+    have hv := h (code v) (HardMathSupport.Dickson.I271.TabFi23O7.code_lt v)
     simp only [beq_iff_eq] at hv
-    rw [tabOf_get A (code_lt v), tabOf_get B (code_lt v), dec_code] at hv
+    rw [tabOf_get A (HardMathSupport.Dickson.I271.TabFi23O7.code_lt v), tabOf_get B (HardMathSupport.Dickson.I271.TabFi23O7.code_lt v), dec_code] at hv
     have := congrArg dec hv
     rwa [dec_code, dec_code] at this
   · rintro rfl i _
@@ -127,7 +111,7 @@ private theorem isInvA_ofFn {n : Nat} {T : Nat → Nat} (hT : IsPermN n T) :
     isInvA n (Array.ofFn (n := n) fun i => T i.val)
       (invCand n (Array.ofFn (n := n) fun i => T i.val)) = true := by
   unfold isInvA
-  rw [allLt_iff']
+  rw [KC.CosetJ.ModelKS.allLt_iffM]
   intro i hi
   have h1 : (Array.ofFn (n := n) fun i => T i.val)[i]! = T i :=
     getElem!_ofFn' (fun i : Fin n => T i.val) hi
@@ -138,12 +122,12 @@ private theorem isInvA_ofFn {n : Nat} {T : Nat → Nat} (hT : IsPermN n T) :
 theorem permsOK_tabOf (Ms : List (Matrix Idx Idx (ZMod 3))) (h : ∀ M ∈ Ms, M * M = 1) :
     permsOK 2187 (Ms.map tabOf).toArray = true := by
   unfold permsOK
-  rw [allLt_iff']
+  rw [KC.CosetJ.ModelKS.allLt_iffM]
   intro c hc
   have hc' : c < Ms.length := by simpa using hc
-  rw [map_toArray_get _ _ hc']
+  rw [o73_map_toArray_get _ _ hc']
   have hM := h _ (List.getElem_mem hc')
-  refine isInvA_ofFn (T := fun x => code (Ms[c] *ᵥ dec x)) ⟨fun x _ => code_lt _, ?_⟩
+  refine isInvA_ofFn (T := fun x => code (Ms[c] *ᵥ dec x)) ⟨fun x _ => HardMathSupport.Dickson.I271.TabFi23O7.code_lt _, ?_⟩
   have hTT : ∀ x < 2187, code (Ms[c] *ᵥ dec (code (Ms[c] *ᵥ dec x))) = x := by
     intro x hx
     rw [dec_code, Matrix.mulVec_mulVec, hM, Matrix.one_mulVec, code_dec hx]
@@ -164,7 +148,7 @@ theorem evalW_tabOf (Ms : List (Matrix Idx Idx (ZMod 3))) (w : List Nat) :
       unfold letterOf
       by_cases hc : c < Ms.length
       · have hc0 : Ms.getD c 1 = Ms[c] := by simp [List.getD_eq_getElem?_getD, hc]
-        rw [ite_eq_left (by simpa using hc), ite_eq_left hc, map_toArray_get _ _ hc, hc0]
+        rw [ite_eq_left (by simpa using hc), ite_eq_left hc, o73_map_toArray_get _ _ hc, hc0]
       · rw [ite_eq_right (by simpa using hc), ite_eq_right hc, tabOf_one]
     show compA 2187 (letterOf 2187 (Ms.map tabOf).toArray c)
       (evalW 2187 (Ms.map tabOf).toArray w) =
@@ -176,10 +160,10 @@ theorem evalW_tabOf (Ms : List (Matrix Idx Idx (ZMod 3))) (w : List Nat) :
 theorem permsOK_unpack {n w : Nat} {Ps : List Nat} (h : ∀ P ∈ Ps, permK n w P = true) :
     permsOK n (Ps.map (unpackA n w)).toArray = true := by
   unfold permsOK
-  rw [allLt_iff']
+  rw [KC.CosetJ.ModelKS.allLt_iffM]
   intro c hc
   have hc' : c < Ps.length := by simpa using hc
-  rw [map_toArray_get _ _ hc']
+  rw [o73_map_toArray_get _ _ hc']
   have hP := (permK_iff.1 (h _ (List.getElem_mem hc'))).2
   exact isInvA_ofFn (T := fd w Ps[c]) hP
 
@@ -226,7 +210,7 @@ theorem evalW_unpack {n w : Nat} (hw : n ≤ 2 ^ w) {Ps : List Nat} (h : ∀ P �
       unfold letterOf
       by_cases hc : c < Ps.length
       · have hc0 : Ps.getD c 0 = Ps[c] := by simp [List.getD_eq_getElem?_getD, hc]
-        rw [ite_eq_left (by simpa using hc), ite_eq_left hc, map_toArray_get _ _ hc, unpackA,
+        rw [ite_eq_left (by simpa using hc), ite_eq_left hc, o73_map_toArray_get _ _ hc, unpackA,
           getElem!_ofFn' _ hxn, hc0]
       · rw [ite_eq_right (by simpa using hc), ite_eq_right hc, idA_get' hxn]
   rw [wordP_eq_of_maps hw Ps hPs wd, key wd, unpackA]
@@ -237,7 +221,7 @@ theorem eqA_unpack_idP {n w P : Nat} (hw : n ≤ 2 ^ w) (hP : P < 2 ^ (w * n)) :
     eqA n (unpackA n w P) (idA n) = true ↔ P = idP n w := by
   rw [idP_eq hw]
   unfold eqA
-  rw [allLt_iff']
+  rw [KC.CosetJ.ModelKS.allLt_iffM]
   have hlt : enc w (fun x => x) n < 2 ^ (w * n) := enc_lt (fun i hi => Nat.lt_of_lt_of_le hi hw)
   have hfd : ∀ i < n, fd w (enc w (fun x => x) n) i = i :=
     fun i hi => fd_enc (fun j hj => Nat.lt_of_lt_of_le hj hw) hi

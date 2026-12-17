@@ -72,7 +72,7 @@ theorem minimalLocalFailure_theta_core_Hall_subgroup
       obtain ⟨Q, hQne, _hQp, _hQle, hXQ, hzQ⟩ :=
         properHull_theta_nontrivial_joint_sylow p q hp hq E X z hXp
           h.local_datum.distinguished_order
-          (mem_normalizer_of_rightConjugate_eq_self hXz)
+          (ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer.invariant_subgroup_mem_normalizer hXz)
           (hXE.trans Subgroup.le_normalizer)
           (triple_stabilizer_normalized_by_distinguished h.local_datum beta) hqD
       exact ⟨Q, hQne, hXQ, hzQ⟩

@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveOver
 import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -62,22 +63,6 @@ theorem map_subtype_oUpperTwo_sup_pCore (I₀ : Subgroup G) :
       CFSG.ComponentClassification.AS76b.oUpperTwo I₀ ⊔ pCoreOf 2 I₀ := by
   rw [Subgroup.map_sup, SUPair.map_oUpperTwo, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   rfl
-
-theorem ne_top_of_isTwoLocal (hS : Setting G) {H : Subgroup G} (hH : IsTwoLocal H) : H ≠ ⊤ := by
-  obtain ⟨S, hS1, hS2, rfl⟩ := hH
-  intro htop
-  have : IsSimpleGroup G := hS.simple
-  have hSn : S.Normal := Subgroup.normalizer_eq_top_iff.mp htop
-  rcases hSn.eq_bot_or_eq_top with h | h
-  · exact hS1 h
-  · subst h
-    have hG2 : IsPGroup 2 G := hS2.of_equiv Subgroup.topEquiv
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hZ := hG2.bot_lt_center
-    rcases (Subgroup.center G).normal_of_characteristic.eq_bot_or_eq_top with hZ' | hZ'
-    · exact hZ.ne' hZ'
-    · obtain ⟨x, y, hxy⟩ := hS.nonab
-      exact hxy (Subgroup.mem_center_iff.mp (hZ' ▸ Subgroup.mem_top y) x)
 
 theorem pCoreOf_two_d1X0_le_centralizer {p : ℕ} {P : Sylow p G} {M H Q : Subgroup G}
     {K : Subgroup (H ⧸ primeComplementCore (G := H) p)} (hd : AGL81CfgData p P M H Q K)

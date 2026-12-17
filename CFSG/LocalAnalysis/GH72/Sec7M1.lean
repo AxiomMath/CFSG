@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GH72.Sec7Two
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectSubgroupLeTwoResidual
 public import CFSG.LocalAnalysis.GH72.GWTwoExtension
 public import CFSG.LocalAnalysis.GH72.Sec7Fusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -116,7 +117,7 @@ theorem exists_M₁_of {S P Q A : Subgroup G} (MP M0P : Subgroup G → Subgroup 
   have hord : ∀ (B : Subgroup G), IsE16 B → ∀ a ∈ B, a ≠ 1 → orderOf a = 2 := fun B hB a ha ha1 =>
     orderOf_eq_prime (hB.1.2 a ha) ha1
   have hNPK : normalizer (P : Set G) ≤ normalizer (K : Set G) := fun k hk =>
-    mem_normalizer_centralizer hk
+    mem_normalizer_centralizer_of_mem hk
   obtain ⟨hK₀K, hK₀n, hK₀syl, hK₀iso⟩ := h49 A hAS hA rfl P le_rfl hPne K hKmem
   set K₀ := (K ⊓ M0P A) ⊔ O K with hK₀def
   obtain ⟨L, _, f₁, f₂, hf₁, hf₂, hf₁ker, hf₂ker⟩ := hK₀iso
@@ -138,10 +139,10 @@ theorem exists_M₁_of {S P Q A : Subgroup G} (MP M0P : Subgroup G → Subgroup 
   have hp1' : p ≠ 1 := fun h => hp1 (Subtype.ext h)
   have hpN : p ∈ normalizer (P : Set G) := le_normalizer hp.2
   have hOKp : O K ≤ O (C p) := by
-    have h1 := h413 A hAS hA rfl _ hNP (Covers.mono hcov hKNP) p hp hp1' hpN
+    have h1 := h413 A hAS hA rfl _ hNP (G5a.covers_mono hcov hKNP) p hp hp1' hpN
     refine (le_inf hOKO fun o ho => ?_).trans h1
     rw [mem_centralizer_singleton_iff]
-    exact (mem_centralizer_iff.mp (O_le K ho) p hp.2).symm
+    exact (mem_centralizer_iff.mp (G4b.O_le_self K ho) p hp.2).symm
   have hAK : A ≤ normalizer (O K : Set G) :=
     (hAS.trans hSP).trans (hNPK.trans (normalizer_le_normalizer_O K))
   have hOKodd : Odd (Nat.card (O K)) := card_O_odd K

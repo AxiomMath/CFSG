@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,47 +17,9 @@ private lemma center_eq_bot_of_simple {G : Type*} [Group G] (hs : IsSimpleGroup 
   · exact h
   · exact absurd (Subgroup.center_eq_top_iff.mp h) hna
 
-private lemma commutatorElement_mul_central {G : Type*} [Group G] {k k' z z' : G}
-    (hz : z ∈ Subgroup.center G) (hz' : z' ∈ Subgroup.center G) :
-    ⁅k * z, k' * z'⁆ = ⁅k, k'⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul]
-  have hz1 : ⁅z, k' * z'⁆ = 1 := by
-    rw [commutatorElement_mul_right_eq_mul_conj,
-      Commute.commutator_eq (Subgroup.mem_center_iff.mp hz k').symm,
-      Commute.commutator_eq (Subgroup.mem_center_iff.mp hz z').symm]
-    group
-  have hk1 : ⁅k, k' * z'⁆ = ⁅k, k'⁆ := by
-    rw [commutatorElement_mul_right_eq_mul_conj,
-      Commute.commutator_eq (Subgroup.mem_center_iff.mp hz' k)]
-    group
-  rw [hz1, hk1]
-  group
-
-private lemma commutator_sup_central_le {G : Type*} [Group G] {K Z : Subgroup G}
-    (hZ : Z ≤ Subgroup.center G) : ⁅K ⊔ Z, K ⊔ Z⁆ ≤ ⁅K, K⁆ := by
-  have : Z.Normal := Subgroup.normal_of_le_center hZ
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨k, hk, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-  obtain ⟨k', hk', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
-  rw [commutatorElement_mul_central (hZ hz) (hZ hz')]
-  exact Subgroup.commutator_mem_commutator hk hk'
-
-private lemma commutator_sup_central_eq {G : Type*} [Group G] {K Z : Subgroup G}
-    (hZ : Z ≤ Subgroup.center G) : ⁅K ⊔ Z, K ⊔ Z⁆ = ⁅K, K⁆ :=
-  le_antisymm (commutator_sup_central_le hZ)
-    (Subgroup.commutator_mono le_sup_left le_sup_left)
-
-private lemma isPerfect_of_simple {G : Type*} [Group G] (hs : IsSimpleGroup G)
-    (hna : ¬ IsMulCommutative G) : Group.IsPerfect G := by
-  refine ⟨?_⟩
-  rcases hs.eq_bot_or_eq_top_of_normal (⁅(⊤ : Subgroup G), ⊤⁆) with h | h
-  · exact absurd ((commutator_eq_bot_iff G).mp h) hna
-  · exact h
-
 theorem y6f4a_isQuasisimple_of_simple {X : Type} [Group X] (hs : IsSimpleGroup X)
     (hna : ¬ IsMulCommutative X) : CFSG.Open.IsQuasisimple X := by
-  refine ⟨(isPerfect_of_simple hs hna).commutator_eq_top, ?_⟩
+  refine ⟨(LocalAnalysis.RankThreeUC.S15.K63ThreeProof.isPerfect_of_simple hs hna).commutator_eq_top, ?_⟩
   have hc : Subgroup.center X = ⊥ := center_eq_bot_of_simple hs hna
   have e : X ⧸ Subgroup.center X ≃* X :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
@@ -64,7 +27,7 @@ theorem y6f4a_isQuasisimple_of_simple {X : Type} [Group X] (hs : IsSimpleGroup X
 
 private lemma commutator_eq_self_of_simple_subgroup {G : Type*} [Group G] (H : Subgroup G)
     (hs : IsSimpleGroup ↥H) (hna : ¬ IsMulCommutative ↥H) : ⁅H, H⁆ = H :=
-  Subgroup.isPerfect_iff.mp (isPerfect_of_simple hs hna)
+  Subgroup.isPerfect_iff.mp (LocalAnalysis.RankThreeUC.S15.K63ThreeProof.isPerfect_of_simple hs hna)
 
 variable {C Y : Type} [Group C] [Group Y] {π : C →* Y} {E : Subgroup Y}
 

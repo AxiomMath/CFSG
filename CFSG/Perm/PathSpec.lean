@@ -21,7 +21,7 @@ theorem orbPathOK_card_le {T : Tree} {letters : Array Table} {lv : Array ℕ} {l
       (k = 0 ∨ (ap T.par k < k ∧ ap T.lab k ∈ lv ∧
         ap letters[ap T.lab k]! (ap T.pts (ap T.par k)) = ap T.pts k)) := by
     intro k hkm
-    have := (allIn_eq_true.1 hall) k (Nat.zero_le _) hkm
+    have := (KS.PK.mth_allIn_iff.1 hall) k (Nat.zero_le _) hkm
     simp only [orbPathAt, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
       Bool.or_eq_true, Array.contains_iff_mem] at this
     obtain ⟨⟨hlt, hpos⟩, hpar⟩ := this

@@ -14,6 +14,7 @@ import CFSG.Goldschmidt.Steps.GSz8Mult
 import CFSG.Goldschmidt.Steps.G3MFSz8
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import Certificates.Kernel.J4Count.KFacts
+import Certificates.Kernel.PermCent.K5129Glue
 
 public section
 
@@ -51,7 +52,7 @@ theorem ki5d :
     (fun P b hb hbc hbZ z hz => (hMF P).2 b hb hbc hbZ z hz)
     M S0 E0 (by rw [hMP]; exact QS_le) (v := 6) (m := 455) card_S (card_K' eP) (by decide)
     E0_le E0_central (fun σ => σ cpt = cpt) hfix tt (by rw [hMP]; exact tt_mem) (ys 0) (ys_mem 0)
-    ys0_ne (by
+    Kernel.PkCV.KGrp.K5129.ys0_k (by
       intro κ h1 h2 h3 h5 h4t σ hσA hσfix hσP h4σ
       rw [hMA] at hσA
       rw [hMP] at hσP

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection13.PFsection13_14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -64,7 +65,7 @@ private theorem section13_15_primes_odd_ne
         _hSeq, _hTeq, _hSdisj, _hTdisj, _hST, _hTypeII, _hSType, _hTType,
         _hCover⟩
     have hcop_cards : Nat.Coprime (Nat.card W1) (Nat.card W2) :=
-      section13_natCard_coprime_of_section12InternalDirectProduct_cyclic hprod hWcyc
+      CFSG.Section8.section8_natCard_coprime_of_section12InternalDirectProduct_cyclic hprod hWcyc
     have hcop_qp : Nat.Coprime q p := by
       simpa [hq_card, hp_card] using hcop_cards
     intro hpq

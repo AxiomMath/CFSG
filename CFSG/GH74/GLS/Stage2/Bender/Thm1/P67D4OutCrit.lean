@@ -24,6 +24,8 @@ public import CFSG.RankThree.PartOne.KC.UnitaryPlaneOrthogonal
 public import CFSG.RankThree.PartOne.KGD.D4QFrame
 public import CFSG.RankThree.PartOne.KGD.D4T36Frame
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -194,7 +196,7 @@ theorem d4_inner_fix_trivial {Y : Type} [Group Y] (hcen : Subgroup.center Y = �
   have hinj := mulAut_conj_injective_of_center_eq_bot hcen
   have hφz : φ z = z := by
     apply hinj
-    rw [← mulAut_conj_conj φ z]
+    rw [← mul_conj_mul_inv φ z]
     calc φ * MulAut.conj z * φ⁻¹ = MulAut.conj z * φ * φ⁻¹ := by rw [← hcomm]
       _ = MulAut.conj z := by group
   have hzF : z ∈ fixSub φ := mem_fixSub.2 hφz
@@ -260,10 +262,10 @@ theorem d4_card_fixSub_fieldActor {p f r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
   have : Finite (K ≃+* K) := Nat.finite_of_card_ne_zero (by rw [hcard]; omega)
   have := hcyc
   obtain ⟨k, -, hk⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic hr.pos hδord hηpow))
+    (mem_zpowers_of_pow_eq_one hr.pos hδord hηpow))
   replace hk : δ ^ k = η := hk
   obtain ⟨s, -, hs⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic hr.pos hη hδpow))
+    (mem_zpowers_of_pow_eq_one hr.pos hη hδpow))
   replace hs : η ^ s = δ := hs
   set α₀ : MulAut C := fieldActor σ δ with hα₀
   set φ' : MulAut C := fieldActor σ η with hφ'

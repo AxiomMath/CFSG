@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusionCoordinates
 public import CFSG.CharacterTheory.Wreathed.AdaptedBaseFusionAction
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -48,14 +49,6 @@ theorem cycleMap_eq : ∀ p : ZMod 4 × ZMod 4,
 
 variable {G : Type u} [Group G]
 
-theorem conj_pow_eq (k x : G) (n : ℕ) : k⁻¹ * x ^ n * k = (k⁻¹ * x * k) ^ n := by
-  have h := conj_pow (a := k⁻¹) (b := x) (i := n)
-  rw [inv_inv] at h
-  exact h.symm
-
-theorem conj_mul_eq (k x y : G) : k⁻¹ * (x * y) * k = (k⁻¹ * x * k) * (k⁻¹ * y * k) := by
-  group
-
 variable [Finite G] {S : Sylow 2 G} {e : S ≃* Wreath (2 ^ 2)} {σ υ g : G}
   (h : IsAdaptedBase (modelBase S e) (wreathModelHom S e (Original.a (2 ^ 2)))
     (wreathModelHom S e (Original.z (2 ^ 2))) σ υ g)
@@ -101,7 +94,7 @@ theorem swap_coord (p : ZMod 4 × ZMod 4) :
     calc W * (W * σ * W) * W = (W * W) * σ * (W * W) := by simp only [mul_assoc]
       _ = σ := by rw [show W * W = 1 by rw [← mul_inv_cancel W, hW], one_mul, mul_one]
   have hc := commute_left_right' h
-  rw [coord, conj_mul_eq, conj_pow_eq, conj_pow_eq, hσW, hυW, ← swapMap_eq,
+  rw [coord, conj_mul_distrib, inv_mul_pow_mul, inv_mul_pow_mul, hσW, hυW, ← swapMap_eq,
     ← coord_mul (left_pow_four h) (right_pow_four h) hc,
     ← coord_pow (left_pow_four h) (right_pow_four h) hc,
     ← coord_pow (left_pow_four h) (right_pow_four h) hc, coord_left, coord_right]
@@ -113,7 +106,7 @@ theorem cycle_coord (p : ZMod 4 × ZMod 4) :
     rw [← h.mul_eq, show ((3, 3) : ZMod 4 × ZMod 4) = -((1, 0) + (0, 1)) by decide,
       ← coord_inv (left_pow_four h) (right_pow_four h) hc,
       ← coord_mul (left_pow_four h) (right_pow_four h) hc, coord_left, coord_right]
-  rw [coord, conj_mul_eq, conj_pow_eq, conj_pow_eq, h.conj_left, h.conj_right, ha,
+  rw [coord, conj_mul_distrib, inv_mul_pow_mul, inv_mul_pow_mul, h.conj_left, h.conj_right, ha,
     ← cycleMap_eq, ← coord_mul (left_pow_four h) (right_pow_four h) hc,
     ← coord_pow (left_pow_four h) (right_pow_four h) hc,
     ← coord_pow (left_pow_four h) (right_pow_four h) hc, coord_right]

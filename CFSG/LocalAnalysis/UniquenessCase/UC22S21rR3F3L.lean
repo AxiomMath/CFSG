@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4XB
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.QuotInfBar2
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 import CFSG.Quasithin.H13.KGFactLieOutAbL
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,20 +21,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem false_of_conj_eq_inv {X : Type} [Group X] (N : Subgroup (MulAut X))
-    {θ μ : MulAut X} {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hθr : orderOf θ = r)
-    (hμ : μ * θ * μ⁻¹ = θ⁻¹) (hN : μ * θ * μ⁻¹ * θ⁻¹ ∈ N) (hθN : θ ∉ N) : False := by
-  rw [hμ] at hN
-  obtain ⟨k, hk⟩ := hr.odd_of_ne_two hr2
-  have hordg : orderOf (θ⁻¹) = r := by rw [orderOf_inv, hθr]
-  have hpow : (θ⁻¹) = ((θ⁻¹) ^ 2) ^ (k + 1) := by
-    have h1 : 2 * (k + 1) = orderOf (θ⁻¹) + 1 := by omega
-    rw [← pow_mul, h1, pow_succ, pow_orderOf_eq_one, one_mul]
-  have hmem : (θ⁻¹) ∈ N := by
-    rw [hpow]
-    exact N.pow_mem (by simpa [pow_two] using hN) (k + 1)
-  exact hθN (by simpa using N.inv_mem hmem)
 
 omit [Finite G] in
 private theorem false_of_inverted {L : Subgroup G}
@@ -81,7 +70,7 @@ theorem uc22r3g_not_inner {M L : Subgroup G} (hL : L ∈ calC M) (hZ : center (B
     rw [← solvableRadical_eq_pCore_of_center_bar2_eq_bot hL.2.2 hZ, ← piBarInf_ker hL.2.2,
       MonoidHom.mem_ker, map_mul, map_inv, mul_inv_eq_one]
     exact h1.symm
-  exact uc22ine229_pCoreOf_le_of_isSubnormal hL.1 (Subgroup.mem_map.2 ⟨_, h2, rfl⟩)
+  exact Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hL.1 (Subgroup.mem_map.2 ⟨_, h2, rfl⟩)
 
 theorem uc22r3g_false_of_uniqueSet {D : Data G} {Ch : Choice2011 G} (h1930 : H1930 D)
     (c : Ctx21 D Ch) {L K : Subgroup G} (hne : K ≠ L) (hset : conjSetOf D.M L = {L, K})
@@ -145,7 +134,7 @@ theorem uc22r3g_false_of_isL2 {D : Data G} {Ch : Choice2011 G} (h8107 : F08.R810
     False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨K, hne, hset, hK⟩ := uc22s21ru4e_exists_second_member hc2 hL
-  have hq7 := PartTwo.s13_seven_le_of_dvd hm hq hqm
+  have hq7 := seven_le_of_prime_dvd_two_pow_sub_one hm hq hqm
   have hq2 : q ≠ 2 := by omega
   have hqL := uc22r3g_not_dvd_card (Or.inl hL2) hq hq2 hqn hm hqm
   obtain ⟨a, haL, hao, hba⟩ := uc22r3g_exists_commute Nat.prime_three hq hbo hbL hqL

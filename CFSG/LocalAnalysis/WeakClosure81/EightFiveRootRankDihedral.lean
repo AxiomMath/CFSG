@@ -6,6 +6,8 @@ import CFSG.CGT.Timmesfeld75.Sec3TwelveIrr
 import CFSG.LocalAnalysis.WeakClosure81.SU3RankInvert
 import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -15,22 +17,6 @@ open CFSG.SignalizerFunctorTheorem.Quadratic
 open CFSG.Quasithin.H13.QRC
 
 variable {F : Type} [AddCommGroup F] [Module (ZMod 2) F]
-
-private theorem mul_pow_mul_eq_inv_pow {G : Type*} [Group G] {s z : G} (hs : s * s = 1)
-    (hsz : s * z * s = z⁻¹) (k : ℕ) : s * z ^ k * s = (z ^ k)⁻¹ := by
-  have hzs : z * s = s * z⁻¹ := by
-    calc z * s = (s * s) * z * s := by rw [hs, one_mul]
-      _ = s * (s * z * s) := by group
-      _ = s * z⁻¹ := by rw [hsz]
-  induction k with
-  | zero => simpa using hs
-  | succ n ih =>
-    calc s * z ^ (n + 1) * s
-        = (s * z ^ n) * (z * s) := by rw [pow_succ]; group
-      _ = (s * z ^ n) * (s * z⁻¹) := by rw [hzs]
-      _ = (s * z ^ n * s) * z⁻¹ := by group
-      _ = (z ^ n)⁻¹ * z⁻¹ := by rw [ih]
-      _ = (z ^ (n + 1))⁻¹ := by rw [← inv_pow, ← inv_pow, pow_succ]
 
 private theorem orderOf_dvd_natCard_sub_one_of_free [Finite F] {y z : LGL 2 F}
     {W : Submodule (ZMod 2) F} (hW : W = LinearMap.range ((z : F →ₗ[ZMod 2] F) - LinearMap.id))
@@ -124,8 +110,8 @@ private theorem eq_zero_of_pow_apply_eq_self_of_pow_nine {y : LGL 2 F} (hy : y ^
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
     have hyw : y w = w := by
       rw [← hm]
-      exact zpow_apply_eq_self hfix m
-    have hzw : (y ^ 3) w = w := pow_apply_eq_self hyw 3
+      exact zpow_apply_of_apply_eq hfix m
+    have hzw : (y ^ 3) w = w := s12_mem_fixSpace_pow hyw 3
     exact eq_zero_of_mem_range_sub_of_fixed hzodd hw hzw
 
 private theorem six_le_finrank_range_pow_three_sub [Finite F] {y : LGL 2 F} (hy : y ^ 9 = 1)
@@ -233,7 +219,7 @@ theorem three_le_modCommRank_of_pow_nine {F : Type} [AddCommGroup F] [Module (ZM
   have : Module.Finite (ZMod 2) F := Module.Finite.of_finite
   have hz3 : (y ^ 3) ^ 3 = 1 := by
     rw [← pow_mul, show 3 * 3 = 9 by norm_num, hy]
-  have hsz : s * (y ^ 3) * s = (y ^ 3)⁻¹ := mul_pow_mul_eq_inv_pow hs hsy 3
+  have hsz : s * (y ^ 3) * s = (y ^ 3)⁻¹ := conj_pow_of_inv hs hsy 3
   have hcore := finrank_range_sub_le_two_mul_modCommRank hs hsz
     (Odd.of_dvd_nat (by decide : Odd 3) (orderOf_dvd_of_pow_eq_one hz3))
   have h6 := six_le_finrank_range_pow_three_sub hy hy3

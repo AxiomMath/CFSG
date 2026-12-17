@@ -22,7 +22,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 
 public section
 
@@ -68,47 +67,6 @@ private theorem omPlusParams_sgnAut (hζ : ζ ^ p = 1) (j : Fin m)
     simp
   · rw [SpCoord.sgnAut_apply, Function.update_of_ne hk]
     simp [hk]
-
-private theorem permAut_swap_eq_self_iff {p k : ℕ} {a b : Fin k}
-    (f : Fin k → Multiplicative (ZMod p)) :
-    SpCoord.permAut (Equiv.swap a b) f = f ↔ f a = f b := by
-  constructor
-  · intro h
-    have h1 := congrFun h a
-    rw [SpCoord.permAut_apply, Function.comp_apply, Equiv.swap_inv, Equiv.swap_apply_left] at h1
-    exact h1.symm
-  · intro h
-    funext j
-    rw [SpCoord.permAut_apply, Function.comp_apply, Equiv.swap_inv]
-    by_cases hja : j = a
-    · subst hja
-      rw [Equiv.swap_apply_left, h]
-    · by_cases hjb : j = b
-      · subst hjb
-        rw [Equiv.swap_apply_right, h]
-      · rw [Equiv.swap_apply_of_ne_of_ne hja hjb]
-
-private theorem omPlusRefl_true_apply {i j : Fin m} (hij : i < j)
-    (f : Fin m → Multiplicative (ZMod p)) (k : Fin m) :
-    omPlusRefl p (⟨(i, j), hij⟩, true) f k =
-      if k = i then (f j)⁻¹ else if k = j then (f i)⁻¹ else f k := by
-  have hne : i ≠ j := ne_of_lt hij
-  rw [omPlusRefl_true (p := p), MulAut.mul_apply, MulAut.mul_apply]
-  simp only [SpCoord.sgnAut_apply, SpCoord.permAut_apply, Equiv.swap_inv]
-  by_cases hki : k = i
-  · subst hki
-    rw [ite_eq_left rfl]
-    simp only [Function.update_self, Function.update_of_ne hne, Function.comp_apply,
-      Equiv.swap_apply_left]
-  · rw [ite_eq_right hki]
-    by_cases hkj : k = j
-    · subst hkj
-      rw [ite_eq_left rfl]
-      simp only [Function.update_self, Function.update_of_ne (Ne.symm hne),
-        Function.comp_apply, Equiv.swap_apply_right]
-    · rw [ite_eq_right hkj]
-      simp only [Function.update_of_ne hki, Function.update_of_ne hkj,
-        Function.comp_apply, Equiv.swap_apply_of_ne_of_ne hki hkj]
 
 private theorem omPlusRefl_true_fixed {i j : Fin m} (hij : i < j) :
     {f : Fin m → Multiplicative (ZMod p) | omPlusRefl p (⟨(i, j), hij⟩, true) f = f} =
@@ -165,13 +123,6 @@ private theorem centralizer_omPlusTorus_image [Finite K] [CharP K 2] (hζ : ζ ^
   · rintro ⟨-, h⟩
     rintro _ ⟨f, hf, rfl⟩
     exact Subtype.ext (h _ ⟨_, ⟨f, hf, rfl⟩, rfl⟩)
-
-private theorem isComponentOf_of_perfectCore_eq {G : Type*} [Group G] {C S : Subgroup G}
-    (h : perfectCore C = S) (hq : CFSG.Assembly.IsQuasisimple S) :
-    CFSG.Assembly.IsComponentOf S C := by
-  subst h
-  exact ⟨perfectCore_le C, CFSG.Assembly.IsSubnormal.step (perfectCore_le C)
-    (perfectCore_normal C) (CFSG.Assembly.IsSubnormal.refl _), hq⟩
 
 section Components
 
@@ -263,7 +214,7 @@ theorem isComponentOf_omPlusBlock (hK : 4 ≤ Nat.card K)
   · rw [omPlusRefl_false (p := p) hij,
       show {f : Fin m → Multiplicative (ZMod p) | SpCoord.permAut (Equiv.swap i j) f = f} =
         {f : Fin m → Multiplicative (ZMod p) | f i = f j} from
-        Set.ext fun _ => permAut_swap_eq_self_iff _]
+        Set.ext fun _ => SpAvoid.permAut_swap_eq_self_iff _]
     have hcore : perfectCore (StatedOmega (StatedQuadPlus m K) ⊓
         centralizer (OmegaPilot.diagOmega K m ''
           (omPlusParams hζ '' {f : Fin m → Multiplicative (ZMod p) | f i = f j}))) =
@@ -297,7 +248,7 @@ theorem isComponentOf_omPlusBlock (hK : 4 ≤ Nat.card K)
         (StatedOmega (StatedQuadPlus m K))) :=
       CFSG.Assembly.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle)
         (by rwa [omPlusBlock_false (K := K) hij])
-    exact isComponentOf_of_perfectCore_eq hpc hq
+    exact SpAvoid.isComponentOf_of_perfectCore_eq hpc hq
   · rw [omPlusRefl_true_fixed hij]
     have hflip : omPlusParams hζ '' (SpCoord.sgnAut j ''
         {g : Fin m → Multiplicative (ZMod p) | g i = g j}) =
@@ -349,7 +300,7 @@ theorem isComponentOf_omPlusBlock (hK : 4 ≤ Nat.card K)
             (Subgroup.equivMapOfInjective (OmegaPilot.siegelBlockGL K ({i, j} : Finset (Fin m)))
               (MulAut.conj (OmegaPilot.flipGL K {j})).toMonoidHom
               (MulAut.conj (OmegaPilot.flipGL K {j})).injective).symm hqSiegel)
-    exact isComponentOf_of_perfectCore_eq hpc hq
+    exact SpAvoid.isComponentOf_of_perfectCore_eq hpc hq
 
 end Components
 

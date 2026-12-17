@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompA
 public import CFSG.Permutation.FiveTransitive.CharacteristicAutomorphism
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3A6Abstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -64,12 +65,6 @@ theorem apply_apply_of_sq {ν : MulAut X} (hν : ν ^ 2 = 1) (x : X) : ν (ν x)
   have := congrArg (fun φ : MulAut X => φ x) hν
   simpa [pow_two] using this
 
-omit [N.Characteristic] in
-theorem pow_card_eq_one_of_mem {z : X} (hz : z ∈ N) : z ^ Nat.card N = 1 := by
-  have h1 : (⟨z, hz⟩ : N) ^ Nat.card N = 1 := pow_card_eq_one'
-  have h2 := congrArg Subtype.val h1
-  rwa [Subgroup.coe_pow, Subgroup.coe_one] at h2
-
 theorem exists_fix_lift (hodd : Odd (Nat.card N)) {ν : MulAut X}
     (hν : ν ^ 2 = 1) (c : X) (hc : ((ν c : X) : X ⧸ N) = c) :
     ∃ c' : X, (c' : X ⧸ N) = c ∧ ν c' = c' := by
@@ -78,7 +73,7 @@ theorem exists_fix_lift (hodd : Odd (Nat.card N)) {ν : MulAut X}
   set z := c⁻¹ * ν c with hzdef
   have hνz : ν z = z⁻¹ := by
     rw [hzdef, map_mul, map_inv, apply_apply_of_sq hν, mul_inv_rev, inv_inv]
-  have hzm : z ^ (2 * k + 1) = 1 := hk ▸ pow_card_eq_one_of_mem hz
+  have hzm : z ^ (2 * k + 1) = 1 := hk ▸ uc22pws_pow_card hz
   refine ⟨c * z ^ (k + 1), ?_, ?_⟩
   · rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).mpr (pow_mem hz _), mul_one]
   · have hνc : ν c = c * z := by rw [hzdef, mul_inv_cancel_left]
@@ -100,7 +95,7 @@ theorem exists_inv_lift (hN : N ≤ Subgroup.center X) (hodd : Odd (Nat.card N))
     calc ν x * x = x⁻¹ * (x * ν x) * x := by group
       _ = x⁻¹ * (x * (x * ν x)) := by rw [mul_assoc, ← hzc x]
       _ = x * ν x := by group
-  have hzm : z ^ (2 * k + 1) = 1 := hk ▸ pow_card_eq_one_of_mem hz
+  have hzm : z ^ (2 * k + 1) = 1 := hk ▸ uc22pws_pow_card hz
   refine ⟨x * z ^ k, ?_, ?_⟩
   · rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).mpr (pow_mem hz _), mul_one]
   · have hνx : ν x = x⁻¹ * z := by rw [hzdef, inv_mul_cancel_left]
@@ -136,7 +131,7 @@ theorem AutConf.descend [Group.IsPerfect X] (hN : N ≤ Subgroup.center X)
       have hmem : x' ^ orderOf (x' : X ⧸ N) ∈ N := by
         rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, pow_orderOf_eq_one]
       have hpow : x' ^ (orderOf (x' : X ⧸ N) * Nat.card N) = 1 := by
-        rw [pow_mul, pow_card_eq_one_of_mem hmem]
+        rw [pow_mul, uc22pws_pow_card hmem]
       exact Odd.of_dvd_nat (ho.mul hodd) (orderOf_dvd_of_pow_eq_one hpow)
     rcases h.inv x' hodd' hνx' with h3 | h5
     · left

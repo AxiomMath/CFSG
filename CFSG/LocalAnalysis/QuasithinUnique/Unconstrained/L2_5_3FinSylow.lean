@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinShape
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRadical
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,7 +30,7 @@ theorem sylowRadical_of_isBorelIn {M L : Subgroup G} (h : IsBorelIn (M ⊓ L) L)
   have hn : M ⊓ L ≤ Subgroup.normalizer (P : Set G) := by
     rw [hB]
     exact inf_le_right
-  have h1 : P ≤ pCoreOf 2 (M ⊓ L) := le_pCoreOf_of_normal_pGroup hPB hn hP.isPGroup
+  have h1 : P ≤ pCoreOf 2 (M ⊓ L) := ASVolI.burnsideF4nB_le_pCoreOf hPB hn hP.isPGroup
   have h2 : pCoreOf 2 (M ⊓ L) ≤ L :=
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans inf_le_right
   have h3 : pCoreOf 2 (M ⊓ L) = P :=
@@ -41,7 +45,7 @@ theorem sylowRadical_of_inf_eq {M S L : Subgroup G} (hS : IsPGroup 2 S) (hMS : M
   have h2 : IsPGroup 2 ↥(S ⊓ L) := hS.to_le inf_le_left
   have h3 : pCoreOf 2 (S ⊓ L) = S ⊓ L :=
     le_antisymm (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _)
-      (le_pCoreOf_of_normal_pGroup le_rfl Subgroup.le_normalizer h2)
+      (ASVolI.burnsideF4nB_le_pCoreOf le_rfl Subgroup.le_normalizer h2)
   unfold SylowRadical
   rw [hMS, h3]
   exact hsyl
@@ -49,7 +53,7 @@ theorem sylowRadical_of_inf_eq {M S L : Subgroup G} (hS : IsPGroup 2 S) (hMS : M
 theorem sylowRadical_conjugate {M L : Subgroup G} (h : SylowRadical M L) {s : G} (hs : s ∈ M) :
     SylowRadical M (CFSG.conjugate L s) := by
   have hM : M.map (MulAut.conj s⁻¹).toMonoidHom = M :=
-    Unc25G2.map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer (M.inv_mem hs))
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer (M.inv_mem hs))
   have hinf : (M ⊓ L).map (MulAut.conj s⁻¹).toMonoidHom = M ⊓ CFSG.conjugate L s := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj s⁻¹).injective, hM]
     rfl
@@ -95,7 +99,7 @@ theorem isSylowTwoOf_sup_of_commute {A B P P' : Subgroup G}
     have h1' : (Nat.card ↥(A ⊔ B) * 2 ^ k).factorization 2 =
         (Nat.card ↥A * Nat.card ↥B).factorization 2 := by rw [h1]
     rw [Nat.factorization_mul hD0 (by positivity), Nat.factorization_mul hA0 hB0,
-      Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+      add_apply, add_apply, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization_self Nat.prime_two] at h1'
     simpa using h1'
   have hcard : Nat.card ↥(P ⊔ P') * 2 ^ k = twoPart A * twoPart B := by
@@ -118,11 +122,11 @@ theorem isSylowTwoOf_pCoreOf_inf_sup {M A B : Subgroup G}
   have hBn : A ⊔ B ≤ Subgroup.normalizer (B : Set G) :=
     sup_le (hAcent.trans (Subgroup.centralizer_le_normalizer _)) Subgroup.le_normalizer
   have hXA : M ⊓ (A ⊔ B) ≤ Subgroup.normalizer (pCoreOf 2 (M ⊓ A) : Set G) :=
-    (CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ M A
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le _ M A
       (inf_le_left.trans Subgroup.le_normalizer) (inf_le_right.trans hAn)).trans
       (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_localGroup_le_normalizer_pCoreOf 2 _)
   have hXB : M ⊓ (A ⊔ B) ≤ Subgroup.normalizer (pCoreOf 2 (M ⊓ B) : Set G) :=
-    (CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ M B
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le _ M B
       (inf_le_left.trans Subgroup.le_normalizer) (inf_le_right.trans hBn)).trans
       (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_localGroup_le_normalizer_pCoreOf 2 _)
   have hPPX : pCoreOf 2 (M ⊓ A) ⊔ pCoreOf 2 (M ⊓ B) ≤ M ⊓ (A ⊔ B) :=
@@ -131,7 +135,7 @@ theorem isSylowTwoOf_pCoreOf_inf_sup {M A B : Subgroup G}
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans
         (inf_le_inf_left M le_sup_right))
   have hle : pCoreOf 2 (M ⊓ A) ⊔ pCoreOf 2 (M ⊓ B) ≤ pCoreOf 2 (M ⊓ (A ⊔ B)) :=
-    le_pCoreOf_of_normal_pGroup hPPX (le_normalizer_sup hXA hXB) hsyl.isPGroup
+    ASVolI.burnsideF4nB_le_pCoreOf hPPX (le_normalizer_sup' hXA hXB) hsyl.isPGroup
   have heq : pCoreOf 2 (M ⊓ (A ⊔ B)) = pCoreOf 2 (M ⊓ A) ⊔ pCoreOf 2 (M ⊓ B) :=
     hsyl.eq_of_le hle ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans inf_le_right)
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _)
@@ -151,7 +155,7 @@ theorem shape (hs : UnconstrainedSetting G T M) (ht : Tuple25 T M H S z)
       ⁅K, CFSG.conjugate K s⁆ = ⊥ ∧ conjJoin H K = K ⊔ CFSG.conjugate K s := by
   by_cases hall : ∀ g ∈ H, CFSG.conjugate K g = K
   · left
-    refine le_antisymm (iSup_le fun g => ?_) (le_conjJoin_self H K)
+    refine le_antisymm (iSup_le fun g => ?_) (Setup.Lift.PieceDel.self_le_conjJoin H K)
     have := hall (g : G)⁻¹ (H.inv_mem g.2)
     simp only [CFSG.conjugate, inv_inv] at this
     exact this.le
@@ -166,7 +170,7 @@ theorem shape (hs : UnconstrainedSetting G T M) (ht : Tuple25 T M H S z)
     have hcomm : ⁅K, CFSG.conjugate K s⁆ = ⊥ :=
       (BenderBranch.eq_or_commute_of_isComponentIn hK hK'c).resolve_left fun h => hs' h.symm
     refine ⟨s, hsS, hs', hK'c, hcomm, ?_⟩
-    refine le_antisymm (iSup_le fun g => ?_) (sup_le (le_conjJoin_self H K) ?_)
+    refine le_antisymm (iSup_le fun g => ?_) (sup_le (Setup.Lift.PieceDel.self_le_conjJoin H K) ?_)
     · have := hd (g : G)⁻¹ (H.inv_mem g.2)
       simp only [CFSG.conjugate, inv_inv] at this ⊢
       rcases this with h | h
@@ -183,7 +187,7 @@ theorem isSylowTwoOf_radicalOf (hs : UnconstrainedSetting G T M) (ht : Tuple25 T
     rw [hD]
     exact hsyl
   · have hc : ∀ a ∈ K, ∀ b ∈ CFSG.conjugate K s, a * b = b * a := fun a ha b hb =>
-      BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+      commute_of_commutator_eq_bot hcomm ha hb
     have hcen : Unc25G2.CentreTwo K := ht.centreTwo hs hK (hinn K hK)
     have hAB : IsPGroup 2 ↥(K ⊓ CFSG.conjugate K s) := by
       rintro ⟨x, hxK, hxK'⟩

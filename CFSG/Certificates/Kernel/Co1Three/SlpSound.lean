@@ -4,42 +4,15 @@ public import Certificates.Data.Kernel.Co1Three.Seeds
 public import CFSG.Certificates.Kernel.Co1BWordSound
 public import CFSG.Certificates.Kernel.Co1BSound
 public import CFSG.Sporadic.Schreier.Co1Base
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.Co1Cl
 
 open CFSG.KC.Enum CFSG.KC.Co1F2 CFSG.KC.Co1B CFSG.Sporadic.Co1Schreier CFSG.Sporadic.SmallF2
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem brec_eq_true (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = true ↔ (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp
-
-theorem nrec_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem getL_eq (x : Nat) (L : List Nat) (i : Nat) : getL x L i = L.getD i x := by
-  induction L generalizing i with
-  | nil => rfl
-  | cons a L ih => cases i with
-    | zero => rfl
-    | succ i => exact ih i
-
-theorem lenL_eq (L : List Nat) : lenL L = L.length := by
-  induction L with
-  | nil => rfl
-  | cons a L ih => exact congrArg Nat.succ ih
-
-theorem getL_mem {S : List Nat} {r : Nat} (h : r < S.length) : getL 0 S r ∈ S := by
-  rw [getL_eq, List.getD_eq_getElem _ _ h]
-  exact List.getElem_mem h
 
 theorem chGet_eq (CH : List (Nat × Nat × List Nat)) (i : Nat) : chGet CH i = CH.getD i (0, 0, []) := by
   induction CH generalizing i with
@@ -54,7 +27,7 @@ theorem eqLK_sound : ∀ a b : List Nat, eqLK a b = true → a = b
   | _ :: _, [], h => absurd h (by simp [eqLK])
   | x :: a, y :: b, h => by
     have h' : Bool.rec (motive := fun _ => Bool) false (eqLK a b) (Nat.beq x y) = true := h
-    rw [brec_eq_true] at h'
+    rw [bIf_iff] at h'
     simp only [Bool.false_eq_true, and_false, or_false, Nat.beq_eq] at h'
     rw [h'.1, eqLK_sound a b h'.2]
 
@@ -82,12 +55,12 @@ theorem okRefK_sound {S : List Nat} {lo k r : Nat} (h : okRefK S.length lo k r =
     refK S S.length lo r ∈ S ∨ (lo ≤ refK S S.length lo r ∧ refK S S.length lo r < k) := by
   unfold okRefK at h
   unfold refK
-  rw [brec_eq_true] at h
-  rw [nrec_eq]
+  rw [bIf_iff] at h
+  rw [nIf_eq]
   rcases h with ⟨h1, -⟩ | ⟨h1, h2⟩
   · rw [ite_eq_left h1]
     rw [Nat.blt_eq] at h1
-    exact Or.inl (getL_mem h1)
+    exact Or.inl (CertificateChecks.KernelCo1B.getL_mem0 h1)
   · rw [h1]
     simp only [Bool.false_eq_true, ↓reduceIte]
     rw [Nat.blt_eq] at h2
@@ -99,9 +72,9 @@ theorem recK_sound {TS : Nat → Nat} {S : List Nat} {lo k c : Nat} (h : recK TS
           TS k = mulWK (TS (refK S S.length lo r₁)) (TS (refK S S.length lo r₂))) ∨
         mulWK (TS k) (TS (refK S S.length lo r₁)) = oneK) := by
   unfold recK at h
-  simp only [strictB_eq, lenL_eq] at h
+  simp only [KS.PackFld.strictB_eqP, Co1Sub.lenL_eq_length] at h
   refine ⟨(c.shiftRight 1).land 1048575, c.shiftRight 21, ?_⟩
-  simp only [brec_eq_true, Bool.false_eq_true, and_false, or_false] at h
+  simp only [bIf_iff, Bool.false_eq_true, and_false, or_false] at h
   obtain ⟨-, h1, h3⟩ := h
   refine ⟨h1, ?_⟩
   rcases h3 with ⟨-, h3⟩ | ⟨-, h3, h4⟩
@@ -113,14 +86,14 @@ theorem runK_cons (TS : Nat → Nat) (S : List Nat) (lo k c : Nat) (cs : List Na
       (recK TS S lo k c) := by
   change strictB k (fun k => Bool.rec (motive := fun _ => Bool) false (runK TS S lo (Nat.succ k) cs)
     (recK TS S lo k c)) = _
-  rw [strictB_eq]
+  rw [KS.PackFld.strictB_eqP]
 
 theorem runK_sound {TS : Nat → Nat} {S : List Nat} {lo : Nat} :
     ∀ {k : Nat} {cs : List Nat}, runK TS S lo k cs = true →
       ∀ j < cs.length, recK TS S lo (k + j) (cs.getD j 0) = true
   | _, [], _, j, hj => absurd hj (Nat.not_lt_zero j)
   | k, c :: cs, h, j, hj => by
-    rw [runK_cons, brec_eq_true] at h
+    rw [runK_cons, bIf_iff] at h
     simp only [Bool.false_eq_true, and_false, or_false] at h
     cases j with
     | zero => exact h.1
@@ -150,8 +123,8 @@ theorem layFromK_cons (WL : Nat → List Nat) (N st lo : Nat) (S : List Nat) (CH
       (layFromK WL N CH (Nat.succ i) (Nat.add st (lenL (WL i))) lo S)
       (Bool.rec (motive := fun _ => Bool) (Bool.rec (motive := fun _ => Bool) false (eqLK S pS) (Nat.beq lo plo))
         true (Nat.beq lo st))) (Nat.beq st s)) = true ↔ _
-  rw [strictB_eq, strictB_eq, lenL_eq]
-  simp only [brec_eq_true, Bool.false_eq_true, and_false, or_false, Nat.beq_eq, and_true]
+  rw [KS.PackFld.strictB_eqP, KS.PackFld.strictB_eqP, Co1Sub.lenL_eq_length]
+  simp only [bIf_iff, Bool.false_eq_true, and_false, or_false, Nat.beq_eq, and_true]
   constructor
   · rintro ⟨h1, h2, h3⟩
     refine ⟨h1, ?_, h3⟩
@@ -225,7 +198,7 @@ theorem seedsBelowK_sound :
   | [], _, j, hj => absurd hj (Nat.not_lt_zero j)
   | (st, lo, S) :: CH, h, j, hj => by
     have h' : Bool.rec (motive := fun _ => Bool) false (seedsBelowK CH) (allLtK st S) = true := h
-    rw [brec_eq_true] at h'
+    rw [bIf_iff] at h'
     simp only [Bool.false_eq_true, and_false, or_false] at h'
     cases j with
     | zero =>
@@ -237,7 +210,7 @@ theorem seedsBelowK_sound :
         | cons a T ih =>
           intro hT s hs
           have hT' : Bool.rec (motive := fun _ => Bool) false (allLtK st T) (Nat.blt a st) = true := hT
-          rw [brec_eq_true] at hT'
+          rw [bIf_iff] at hT'
           simp only [Bool.false_eq_true, and_false, or_false, Nat.blt_eq] at hT'
           rcases List.mem_cons.1 hs with rfl | hs
           · exact hT'.1

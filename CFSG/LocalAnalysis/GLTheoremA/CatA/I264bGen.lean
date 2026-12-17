@@ -52,18 +52,6 @@ section Transfer
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem isChevSimple_of_mulEquiv_held {r : ℕ} {S S' : Type} [Group S] [Group S']
-    (e : S ≃* S') (h : IsChevSimple r S) : IsChevSimple r S' := by
-  rcases h with h | h
-  · exact Or.inl (ys03_catalogIs_of_mulEquiv e h)
-  · exact Or.inr (ys03_catalogIs_of_mulEquiv e h)
-
-omit [Finite G] in
-private theorem barX_mono_held {p : ℕ} {M T L : Subgroup G} (h : T ≤ L) :
-    barX p M T ≤ barX p M L :=
-  Subgroup.map_mono fun _x hx =>
-    Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx))
-
 theorem exists_kLevel_of_hyp {p : ℕ} (hp : p.Prime) {B L : Subgroup G} (h : I264bHyp p B L) :
     ∃ (Y : Type) (_ : Group Y) (_ : Finite Y) (K B' : Subgroup Y),
       KHyp p K B' ∧ Nat.card K ≤ Nat.card L ∧ (KConcl p K B' → IsGB p B L) := by
@@ -71,7 +59,7 @@ theorem exists_kLevel_of_hyp {p : ℕ} (hp : p.Prime) {B L : Subgroup G} (h : I2
   have : Fact p.Prime := ⟨hp⟩
   have hBab := h.elem
   have hBN := h.norm
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hBab
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBab
   set M : Subgroup G := L ⊔ B with hM
   have hLM : L ≤ M := le_sup_left
   have hBM : B ≤ M := le_sup_right
@@ -86,7 +74,7 @@ theorem exists_kLevel_of_hyp {p : ℕ} (hp : p.Prime) {B L : Subgroup G} (h : I2
     exact h1.symm
   have eK : ↥(barX p M L) ≃* PQuot p L := (quotEquivBarX hp hLM hsn).symm
   have hKq : CFSG.Open.IsQuasisimple ↥(barX p M L) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK.symm h.qs
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm h.qs
   have hKcore : GLAPPrimeCore p ↥(barX p M L) = ⊥ := by
     have h1 := glaPPrimeCore_map_iso p eK
     rw [ys03_glaPPrimeCore_quot_eq_bot hp ↥L] at h1
@@ -103,7 +91,7 @@ theorem exists_kLevel_of_hyp {p : ℕ} (hp : p.Prime) {B L : Subgroup G} (h : I2
       rw [← hM, Subgroup.subgroupOf_self]
     rw [htop, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
   have hpow : p ^ 4 ≤ Nat.card (barX p M B) := by
-    rw [ys03_card_barX_of_isPGroup hp hBp hBM]
+    rw [MovingAround.Lemma1315b.card_barX_eq hp hBp hBM]
     exact h.card
   have hcop : ¬ p ∣ Nat.card (GLAPPrimeCore p ↥M) :=
     (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
@@ -114,7 +102,7 @@ theorem exists_kLevel_of_hyp {p : ℕ} (hp : p.Prime) {B L : Subgroup G} (h : I2
     have hle := h.maxrank (S.map M.subtype) (Subgroup.map_subtype_le S) hS0
     have hc1 : Nat.card (S.map M.subtype) = Nat.card S :=
       Subgroup.card_map_of_injective M.subtype_injective
-    rw [ys03_card_barX_of_isPGroup hp hBp hBM]
+    rw [MovingAround.Lemma1315b.card_barX_eq hp hBp hBM]
     have : Nat.card E = Nat.card S := hSc.symm
     omega
   obtain ⟨⟨x, hxmem⟩, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 h.cent
@@ -149,7 +137,7 @@ theorem exists_kLevel_of_hyp {p : ℕ} (hp : p.Prime) {B L : Subgroup G} (h : I2
   have hKgrp : CFSG.Open.IsKGroup (PQuot p M) :=
     hMK.of_surjective (QuotientGroup.mk' (GLAPPrimeCore p ↥M)) (QuotientGroup.mk'_surjective _)
   have hKchev : IsChevSimple 2 (↥(barX p M L) ⧸ Subgroup.center ↥(barX p M L)) :=
-    isChevSimple_of_mulEquiv_held
+    I141F.isChevSimple_congr'
       (QuotientGroup.congr _ _ eK (Subgroup.map_center_eq eK)).symm h.chev
   obtain ⟨T, hTL, hT2, hTB, hTO⟩ := h.twogrp
   have hTM : T ≤ M := hTL.trans hLM
@@ -171,7 +159,7 @@ theorem exists_kLevel_of_hyp {p : ℕ} (hp : p.Prime) {B L : Subgroup G} (h : I2
   · exact
       { normal := hKn, qs := hKq, core := hKcore, chev := hKchev, kgroup := hKgrp, elem := hBab',
         sup := hsup, card := hpow, maxrank := hmaxY, cent := hcent,
-        twogrp := ⟨barX p M T, barX_mono_held hTL, hT2', hTne, hTnorm⟩ }
+        twogrp := ⟨barX p M T, MovingAround.Lemma129.barX_mono129 hTL, hT2', hTne, hTnorm⟩ }
   ·
     have : Nat.card (barX p M L) ≤ Nat.card (L.subgroupOf M) :=
       Nat.card_le_card_of_surjective _
@@ -183,7 +171,7 @@ theorem exists_kLevel_of_hyp {p : ℕ} (hp : p.Prime) {B L : Subgroup G} (h : I2
     have hEM : E ≤ M := hEB.trans hBM
     have hEp : IsPGroup p E := hBp.to_le hEB
     have hEcard : Nat.card E = p ^ 3 := by
-      rw [← ys03_card_barX_of_isPGroup hp hEp hEM, hEq]
+      rw [← MovingAround.Lemma1315b.card_barX_eq hp hEp hEM, hEq]
       exact hE''card
     have hcE := ys03_barX_inf_centralizer_eq hp hLM hEM hEp hOL
     rw [hEq] at hcE
@@ -206,7 +194,7 @@ theorem exists_kLevel_of_hyp {p : ℕ} (hp : p.Prime) {B L : Subgroup G} (h : I2
       rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ M.subtype_injective]
       exact hK₂ne
     unfold IsGB
-    refine ⟨E, hEB, isElemAbelian_mono hBab hEB, hEcard, hEB.trans hBN, ?_⟩
+    refine ⟨E, hEB, MovingAround.l1110_isElemAbelian_of_le hBab hEB, hEcard, hEB.trans hBN, ?_⟩
     intro hbot
     have hle : K₂.map M.subtype ≤ GLAPLayer p (L ⊓ Subgroup.centralizer (E : Set G)) :=
       le_sSup hK₂G
@@ -229,7 +217,7 @@ theorem i264bAt_of_gen {G : Type} [Group G] [Finite G] {p : ℕ} (h : I264bGenAt
   have hxc : x ∈ Subgroup.centralizer (L : Set G) :=
     Subgroup.mem_centralizer_iff.2 fun l hl =>
       (Subgroup.mem_centralizer_iff.1 (hL.1 hl) x (Set.mem_singleton x)).symm
-  have hmem : x ∈ B ⊓ centModSubgroup p L := ⟨hxB, centMod_iff.1 (centMod_of_mem_centralizer hxc)⟩
+  have hmem : x ∈ B ⊓ centModSubgroup p L := ⟨hxB, centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxc)⟩
   rw [hbot] at hmem
   exact hx1 (Subgroup.mem_bot.1 hmem)
 

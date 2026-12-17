@@ -6,6 +6,8 @@ public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291LinUniFam
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -147,19 +149,6 @@ theorem kd291_lu_false_abs {p : ℕ} (hp : p.Prime) (_hp5 : 5 ≤ p) {Y : Type} 
       (fun a => od_torus_pow a) hA f' hf' le_top
   omega
 
-theorem kd291_aux_T4L_exists_chi {p : ℕ} (hp : p.Prime) {K : Type} [Field K] [Finite K]
-    (hpK : p ∣ Nat.card K - 1) :
-    ∃ χ : Multiplicative (ZMod p) →* Kˣ, Function.Injective χ := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : NeZero p := ⟨hp.ne_zero⟩
-  obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) p (by rwa [Nat.card_units])
-  have hprimU : IsPrimitiveRoot ζ p := by
-    rw [← hζ]
-    exact IsPrimitiveRoot.orderOf ζ
-  exact ⟨(Subgroup.zpowers ζ).subtype.comp
-    (AddEquiv.toMultiplicativeLeft hprimU.zmodEquivZPowers).toMonoidHom,
-    Subtype.val_injective.comp (AddEquiv.toMultiplicativeLeft hprimU.zmodEquivZPowers).injective⟩
-
 @[expose] noncomputable def kd291_aux_T4L_diag (p : ℕ) (K : Type) [Field K] :
     (Fin p → Kˣ) →* GL (Fin p) K :=
   (Units.map (Matrix.diagonalRingHom (Fin p) K).toMonoidHom).comp
@@ -211,7 +200,7 @@ theorem kd291_linear_torus4 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {K : Type} 
       Function.Injective (fun a =>
         CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut p K (f a)) := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨χ, hχ⟩ := kd291_aux_T4L_exists_chi hp hpK
+  obtain ⟨χ, hχ⟩ := kd291_aux_T4U_chi hp hpK
   refine ⟨kd291_aux_T4L_f p K χ, ?_⟩
   have hinj : Function.Injective
       ((CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut p K).comp
@@ -249,23 +238,6 @@ section KD291T4UAux
 
 open Matrix CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary
   CFSG.ComponentClassification.CatalogueBUnitaryIsometry
-
-theorem kd291_aux_T4U_chi {p : ℕ} (hp : p.Prime) {K : Type} [Field K] [Finite K]
-    (hpK : p ∣ Nat.card K - 1) :
-    ∃ χ : Multiplicative (ZMod p) →* Kˣ, Function.Injective χ := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : NeZero p := ⟨hp.ne_zero⟩
-  obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) p (by rwa [Nat.card_units])
-  have hprimU : IsPrimitiveRoot ζ p := by
-    rw [← hζ]
-    exact IsPrimitiveRoot.orderOf ζ
-  exact ⟨(Subgroup.zpowers ζ).subtype.comp
-    (AddEquiv.toMultiplicativeLeft hprimU.zmodEquivZPowers).toMonoidHom,
-    Subtype.val_injective.comp (AddEquiv.toMultiplicativeLeft hprimU.zmodEquivZPowers).injective⟩
-
-theorem kd291_aux_T4U_powp {p : ℕ} (a : Multiplicative (ZMod p)) : a ^ p = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 
 @[expose] noncomputable def kd291_aux_T4U_diag {p : ℕ} {K : Type} [Field K]
     (χ : Multiplicative (ZMod p) →* Kˣ) (a : Fin 4 → Multiplicative (ZMod p)) : Fin p → Kˣ :=
@@ -374,7 +346,7 @@ theorem kd291_aux_T4U_eq_one {p : ℕ} (hp5 : 5 ≤ p) {K : Type} [Field K]
 theorem kd291_aux_T4U_dvd {p r f : ℕ} [Fact r.Prime] {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (r ^ f) ^ 2) (hpq : p ∣ r ^ f + 1) : p ∣ Nat.card K - 1 := by
   have hq1 : 1 ≤ r ^ f := Nat.one_le_pow _ _ (Fact.out : r.Prime).pos
-  rw [hK, CFSG.LocalAnalysis.RankFourTheoremC.od_sq_sub_one _ hq1]
+  rw [hK, ClassicalGroups.Unitary.sq_sub_one_eq _ hq1]
   exact Dvd.dvd.mul_right hpq _
 
 theorem kd291_aux_T4U_ker {p r f : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) [Fact r.Prime] {K : Type}
@@ -397,7 +369,7 @@ theorem kd291_unitary_torus4 {p r f : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) [Fact 
   have hχq : ∀ a : Multiplicative (ZMod p), χ a ^ (r ^ f + 1) = 1 := by
     intro a
     have hpa : χ a ^ p = 1 := by
-      rw [← map_pow, kd291_aux_T4U_powp, map_one]
+      rw [← map_pow, ggTor_pow_m, map_one]
     obtain ⟨k, hk⟩ := hpq
     rw [hk, pow_mul, hpa, one_pow]
   let G0 := kd291_aux_T4U_hom (K := K) χ
@@ -566,7 +538,7 @@ theorem kd291_not_lu {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   rcases hlu with ⟨n, K, _, _, hpn, hpK, ⟨e⟩⟩ | ⟨n, q, K, _, _, hKq, hpn, hpq, ⟨e⟩⟩
   · exact kd291_lu_false_linear hp hp5 hGA L hq hZp hcen hperf hY3 hx hx2 hpn hpK e
   · obtain ⟨r, m, hr, hchar, -, hKr⟩ :=
-      CFSG.LocalAnalysis.RankFourTheoremC.exists_char_pow_card K
+      exists_charP_card K
     have : Fact r.Prime := ⟨hr⟩
     obtain ⟨f, -, hqf⟩ : ∃ f ≤ m, q = r ^ f := by
       refine (Nat.dvd_prime_pow hr).1 ?_
@@ -575,16 +547,10 @@ theorem kd291_not_lu {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     subst hqf
     exact kd291_lu_false_unitary hp hp5 hGA L hq hZp hcen hperf hY3 hx hx2 hpn hKq hpq e
 
-theorem kd291_aux_NLI_isLU_equiv {p : ℕ} {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
-    (h : IsLinearOrUnitaryAt p X) : IsLinearOrUnitaryAt p X' := by
-  rcases h with ⟨n, K, hF, hFin, hn, hK, ⟨f⟩⟩ | ⟨n, q, K, hF, hFin, hq, hn, hq1, ⟨f⟩⟩
-  · exact Or.inl ⟨n, K, hF, hFin, hn, hK, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨n, q, K, hF, hFin, hq, hn, hq1, ⟨e.symm.trans f⟩⟩
-
 theorem kd291_not_lu_of_center_bot {p : ℕ} {Y : Type} [Group Y] (L : Subgroup Y)
     (hZ : center ↥L = ⊥) (h : ¬ IsLinearOrUnitaryAt p (↥L ⧸ center ↥L)) :
     ¬ IsLinearOrUnitaryAt p ↥L := fun hlu =>
-  h (kd291_aux_NLI_isLU_equiv
+  h (RankFourTheoremC.PEmpty.I291.isLinearOrUnitaryAt_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm hlu)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3

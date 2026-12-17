@@ -20,7 +20,7 @@ theorem z0_sq : z0 * z0 = 1 := by decide +kernel
 
 theorem z0_ne_one : z0 ≠ 1 := by decide +kernel
 
-theorem z0_support_card : z0.support.card = 8 := by decide +kernel
+theorem z0_support_card : z0.supportFinset.card = 8 := by decide +kernel
 
 theorem z0_sign : Perm.sign z0 = 1 := by decide +kernel
 

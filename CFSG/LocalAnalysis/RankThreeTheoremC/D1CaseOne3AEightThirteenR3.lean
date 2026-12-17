@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec20.Item2012
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieUniqueJ
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111WeakCore
 public import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -58,11 +59,6 @@ theorem theoremFourHyp_of_setting (hS : Setting G) (h3 : 3 ∈ rankThreeSigmaA G
   evenRank_eq := hS.rank
   localRank_lt := localRank_lt_of_three_mem_sigmaA hS.rank h3
 
-omit [Finite G] in
-theorem isMaximalTwoLocal_of_glbIsMaxTwoLocal {M : Subgroup G} (hM : GLBIsMaxTwoLocal M) :
-    CFSG.IsMaximalTwoLocal M :=
-  ⟨hM.1, fun H hMH hH => hMH.ne (hM.2 H hH hMH.le).symm⟩
-
 theorem gammaZero_le_of_glbWeakCore_le {P : Sylow 3 G} {M A : Subgroup G}
     (hcore : GLBWeakCore 3 (P : Subgroup G) ≤ M) (hA : IsElemAbelian 3 A)
     (hA27 : Nat.card A = 27) (hAM : A ≤ M) : CFSG.RankThree.PartTwo.gammaZero A ≤ M := by
@@ -101,11 +97,11 @@ theorem agl81EightThirteenC_of_rankThreeII (h2012 : CFSG.RankThree.PartTwo.Item2
   obtain ⟨A, hAHM, hA, hA27⟩ :=
     CFSG.PreuniquenessRankFour.Helpers.pRank_attained 3 Nat.prime_three (H ⊓ M)
   have hA27' : Nat.card A = 27 := by rw [hA27, hr]; norm_num
-  have hHmax := isMaximalTwoLocal_of_glbIsMaxTwoLocal hH
+  have hHmax := NoXBlock.isMaximalTwoLocal_of_glb hH
   have hAE : A ∈ CFSG.RankThree.LocalRank.partTwoE G :=
     CFSG.RankThree.PartTwo.Late.mem_partTwoE_of_le ⟨hA, hA27'⟩ hHmax (hAHM.trans inf_le_left)
   exact h2012 G hst (h236 G hst) A M H L hAE
-    ⟨isMaximalTwoLocal_of_glbIsMaxTwoLocal hM,
+    ⟨NoXBlock.isMaximalTwoLocal_of_glb hM,
       gammaZero_le_of_glbWeakCore_le hPM hA hA27' (hAHM.trans inf_le_right)⟩
     ⟨hHmax, hAHM.trans inf_le_left⟩ hne hL
 

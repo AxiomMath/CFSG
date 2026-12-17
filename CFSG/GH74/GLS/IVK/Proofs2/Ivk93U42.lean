@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Field2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Leaves2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93U4
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93UBlock2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 theorem ivk93_u42 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → p ^ f % 8 ≠ 7 →
     Ivk93Eq2 (fun X _ => LieModel X .PSU 4 p f) (p ^ f) := by
   intro p f hp hp2 hf _ J _ _ hJ x hx q₁ q₂ L₁ L₂ h
-  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have : Finite (StatedProj (StatedSU (2 * 2 + 0) (p ^ f) K)) := Finite.of_equiv _ φ.toEquiv
   have h' := h.of_equiv (J' := StatedProj (StatedSU (2 * 2 + 0) (p ^ f) K)) φ
   obtain ⟨hud, A, hA, M₁, M₂, hM₁, hM₂, hne, ⟨e₁⟩, ⟨e₂⟩⟩ :=
@@ -31,9 +32,9 @@ theorem ivk93_u42 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → p ^ f % 8
   obtain ⟨hq3, k, _, _, hk, ⟨eSL⟩⟩ := b₁ (by omega)
   obtain ⟨hq3', k', _, _, hk', ⟨eSL'⟩⟩ := b₂ (by omega)
   have h1 := h'.q_eq_of_equiv_sl2 (by rw [hk]; exact hodd)
-    (by rw [hk]; exact ivk93_five_le_pow hp hp2 hf hq3) (eSL.trans e₁.symm)
+    (by rw [hk]; exact five_le_pow_of_ne_three hp hp2 hf hq3) (eSL.trans e₁.symm)
   have h2 := h'.q_eq_of_equiv_sl2' (by rw [hk']; exact hodd)
-    (by rw [hk']; exact ivk93_five_le_pow hp hp2 hf hq3') (eSL'.trans e₂.symm)
+    (by rw [hk']; exact five_le_pow_of_ne_three hp hp2 hf hq3') (eSL'.trans e₂.symm)
   rw [hk] at h1
   rw [hk'] at h2
   exact ⟨h1, h2⟩

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section153
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -46,7 +49,7 @@ theorem U_comm_Mo (H : Hyp156 M n L D K J Mo V U Y) {u : X} (hu : u ∈ U) {m : 
 omit [Finite X] in
 theorem mem_E (H : Hyp156 M n L D K J Mo V U Y) {x : X} (hx : x ∈ Mo ⊔ U) :
     ∃ m ∈ Mo, ∃ u ∈ U, x = m * u :=
-  Bender.exists_mul_of_mem_sup_of_commute (fun _ hm _ hu => (H.U_comm_Mo hu hm).symm) hx
+  HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun _ hm _ hu => (H.U_comm_Mo hu hm).symm) hx
 
 omit [Finite X] in
 theorem E_le_V (H : Hyp156 M n L D K J Mo V U Y) : Mo ⊔ U ≤ V := sup_le H.F.Mo_le_V H.U_le_V
@@ -121,7 +124,7 @@ theorem NV_L (H : Hyp156 M n L D K J Mo V U Y) {x : X} (hxV : x ∈ V)
   have hdU : d ∈ U := by
     rw [← H.VD_eq]
     exact mem_inf.mpr ⟨hdV, hd⟩
-  exact mul_mem (mem_sup_left hm) (mem_sup_right hdU)
+  exact mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right hdU)
 
 omit [Finite X] in
 theorem mem_N_U_iff (H : Hyp156 M n L D K J Mo V U Y) {g : X} :
@@ -146,13 +149,13 @@ theorem centralizer_le_N (H : Hyp156 M n L D K J Mo V U Y) {u : X} (hu : u ∈ U
     rw [hb] at this
     exact mem_bot.mp this
   exact H.F.NY_le (zpowers u) (zpowers_le.mpr (H.U_le hu)) hne
-    (mem_normalizer_zpowers_of_commute hxu)
+    (CGT.Hall82.Setting.normalizer_zpowers_of_commute hxu)
 
 omit [Finite X] in
 theorem K_conj_E (H : Hyp156 M n L D K J Mo V U Y) {k : X} (hk : k ∈ K) {x : X}
     (hx : x ∈ Mo ⊔ U) : k * x * k⁻¹ ∈ Mo ⊔ U := by
   have hkN : k ∈ normalizer (L : Set X) := H.F.D_le_N (H.F.K_le_D hk)
-  refine conj_mem_sup (fun m hm => H.F.Mo_normal k (H.F.K_le_M hk) m hm) (fun u hu => ?_) hx
+  refine Quasithin.U31521.conj_mem_sup_aux (fun m hm => H.F.Mo_normal k (H.F.K_le_M hk) m hm) (fun u hu => ?_) hx
   exact (mem_normalizer_iff.mp (H.NU hkN) u).mp hu
 
 omit [Finite X] in
@@ -193,7 +196,7 @@ theorem M_inf_NU (H : Hyp156 M n L D K J Mo V U Y) :
   · intro g hg
     obtain ⟨hgM, hgN⟩ := mem_inf.mp hg
     obtain ⟨m, hm, d, hd, rfl⟩ := H.F.NM_eq g hgM (H.mem_N_U_iff.mp hgN)
-    exact mul_mem (mem_sup_left hm) (mem_sup_right hd)
+    exact mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right hd)
   · refine sup_le (fun m hm => mem_inf.mpr ⟨H.F.Mo_le_M hm, H.NU (le_normalizer (H.F.Mo_le_L hm))⟩)
       (fun d hd => mem_inf.mpr ⟨H.F.D_le hd, H.NU (H.F.D_le_N hd)⟩)
 
@@ -259,7 +262,7 @@ theorem conjSet_disjoint_Mo (H : Hyp156 M n L D K J Mo V U Y) {G : Subgroup X} (
 theorem E_ne_V (H : Hyp156 M n L D K J Mo V U Y) : (Mo ⊔ U : Subgroup X) ≠ V := by
   intro hEV
   have hsub : conjSet M U ∪ (Mo : Set X) ⊆ ((Mo ⊔ U : Subgroup X) : Set X) := by
-    refine Set.union_subset ?_ (fun x hx => mem_sup_left hx)
+    refine Set.union_subset ?_ (fun x hx => Subgroup.mem_sup_left hx)
     rintro _ ⟨g, hg, a, ha, -, rfl⟩
     rw [hEV]
     exact H.F.V_normal g hg a (H.U_le_V ha)

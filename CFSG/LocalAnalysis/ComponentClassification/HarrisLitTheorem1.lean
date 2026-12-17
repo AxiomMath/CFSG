@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -55,21 +56,9 @@ open scoped MatrixGroups
             pPrimeCore 2 ↥(GH74.GLS.oPrimeResidual 2 G)) ∨
           Nonempty (G ⧸ pPrimeCore 2 G ≃* ↥Blueprint.NativeSporadic.M11)
 
-theorem card_specialLinearGroup_two_zmod_three : Nat.card SL(2, ZMod 3) = 24 := by
-  rw [Matrix.card_SL_field (𝔽 := ZMod 3) 2, ZMod.card, Fin.prod_univ_two]
-  norm_num
-
 section Simple
 
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
-
-theorem pPrimeCore_eq_bot_of_simple {z : G} (hz : orderOf z = 2) : pPrimeCore 2 G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (pPrimeCore 2 G) with h | h
-  · exact h
-  · exfalso
-    have hdvd := Subgroup.orderOf_dvd_natCard (pPrimeCore 2 G) (h ▸ mem_top z)
-    rw [hz] at hdvd
-    exact absurd hdvd (Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card)
 
 omit [Finite G] in
 theorem oPrimeResidual_eq_top_of_simple {z : G} (hz : orderOf z = 2) :
@@ -131,7 +120,7 @@ theorem lieModel_or_m11_of_theorem1 (hnonab : ∃ a b : G, a * b ≠ b * a) {z :
       obtain ⟨a, b, hab⟩ := hnonab
       exact ⟨e₁.symm a, e₁.symm b, fun hc => hab (by simpa using congrArg e₁ hc)⟩
     have hZ := (LocalCores.isQuasisimple_of_isSimpleGroup hnonab').2
-    exact ⟨τ, n, k, GSThmB.OddQuot.lieModel_of_equiv
+    exact ⟨τ, n, k, Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans e₁)) hm⟩
   · exfalso
     have h60 := GroupTheory.nonabelian_simple_order_at_least_sixty (G := G) inferInstance
@@ -140,9 +129,9 @@ theorem lieModel_or_m11_of_theorem1 (hnonab : ∃ a b : G, a * b ≠ b * a) {z :
       rw [← Nat.card_congr e₁.toEquiv]
       rcases hY with hP | hP
       · obtain ⟨e⟩ := hP
-        rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two_zmod_three]
+        rw [Nat.card_congr e.toEquiv, sl23_card]
       · obtain ⟨e⟩ := hP
-        rw [Nat.card_congr e.toEquiv, ← card_specialLinearGroup_two_zmod_three]
+        rw [Nat.card_congr e.toEquiv, ← sl23_card]
         exact Nat.card_le_card_of_surjective _ (QuotientGroup.mk_surjective)
     omega
   · right
@@ -173,3 +162,45 @@ theorem not_isMTypeSchur_of_theorem1 (hT1 : Harris82Theorem1Input)
 end Simple
 
 end CFSG.ComponentClassification.HarrisLit
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.F3L226
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isSolvableTwoComponentIn_subgroupOf {J A M : Subgroup G} (hJA : J ≤ A)
+    (hAM : A ≤ M) (h : IsSolvableTwoComponentIn J A) :
+    IsSolvableTwoComponentIn (J.subgroupOf M) (A.subgroupOf M) := by
+  have hJM : J ≤ M := hJA.trans hAM
+  let eA : ↥(A.subgroupOf M) ≃* ↥A := subgroupOfEquivOfLe hAM
+  let eJ : ↥(J.subgroupOf M) ≃* ↥J := subgroupOfEquivOfLe hJM
+  refine ⟨fun x hx => hJA hx, ?_, ?_, ?_⟩
+  · have hmap : (J.subgroupOf A).map eA.symm.toMonoidHom =
+        (J.subgroupOf M).subgroupOf (A.subgroupOf M) := by
+      ext x
+      constructor
+      · rintro ⟨y, hy, rfl⟩
+        exact hy
+      · intro hx
+        exact ⟨eA x, hx, eA.symm_apply_apply x⟩
+    rw [← hmap]
+    exact h.2.1.map eA.symm.surjective
+  · apply map_injective M.subtype_injective
+    rw [map_map, map_map]
+    have h1 : M.subtype.comp (J.subgroupOf M).subtype = J.subtype.comp eJ.toMonoidHom :=
+      MonoidHom.ext fun _ => rfl
+    have h2 : M.subtype.comp (A.subgroupOf M).subtype = A.subtype.comp eA.toMonoidHom :=
+      MonoidHom.ext fun _ => rfl
+    rw [h1, h2, ← map_map, ← map_map, pPrimeCore_map_iso 2 eJ, pPrimeCore_map_iso 2 eA]
+    exact h.2.2.1
+  · rcases h.2.2.2 with h1 | h1
+    · obtain ⟨e⟩ := h1
+      exact .inl ⟨(QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)).trans e⟩
+    · obtain ⟨e⟩ := h1
+      exact .inr ⟨(QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)).trans e⟩
+
+end CFSG.ComponentClassification.HarrisLit.T1.F3L226

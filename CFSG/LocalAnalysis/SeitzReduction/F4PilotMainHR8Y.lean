@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainKinds
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusPointwiseAut
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -87,8 +89,8 @@ section HR8Y
 
 theorem hr8YInput_holds : HR8YInput := by
   intro hcat G _ _ L K _ t f e hw hf htY
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have : CharP K ReeTag.F4.prime := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have : CharP K ReeTag.F4.prime := charTwo_of_natCard_eq_two_pow hw.card_eq
   exact neighbour_overgroup_torusLineR hcat hw.standard hf hw.card_eq
     (e.trans (graphAutF4 K).symm) hw.orderOf_eq hw.inf_eq (neighbourTorusG_Y_eq e) htY
     (neighbourLeviG_Y_eq e)

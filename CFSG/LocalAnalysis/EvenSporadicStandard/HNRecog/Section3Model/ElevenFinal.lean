@@ -28,7 +28,7 @@ theorem suborbitFacts_eleven_one_class :
     obtain ⟨e⟩ := table_eleven_P hP t ht
     rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_congr Multiplicative.toAdd,
       Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, Nat.card_zmod]
-  exact TwoHSData.isConj_of_map_mulEquiv Ψ
+  exact isConj_of_equiv Ψ
     (Section3Model.isConj_of_orderOf_eleven hP hC (by rw [MulEquiv.orderOf_eq, hx])
       (by rw [MulEquiv.orderOf_eq, hy]))
 

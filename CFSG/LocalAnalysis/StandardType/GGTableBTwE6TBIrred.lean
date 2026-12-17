@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBTransport
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLLine
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLTv
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -165,7 +166,7 @@ theorem ggTableBIrred_of_irredSCr {p r : ℕ} {B Bs : Subgroup G} {x : G}
     have hex : ∀ a ∈ γ.range, ∃ h, ∃ hh : h ∈ H, γ ⟨h, hHB hh⟩ = a := by
       rintro _ ⟨b, rfl⟩
       have hxH : ∀ h ∈ H, x * h = h * x := fun h hh =>
-        mul_comm_of_isElemAbelian hBs hxB (hHB hh)
+        Open.IsElemAbelian.comm hBs hxB (hHB hh)
       have hbsup : (b : G) ∈ H ⊔ Subgroup.zpowers x := by
         rw [hHsup]
         exact b.2

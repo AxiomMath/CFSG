@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFrameE78Refl
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -45,18 +48,6 @@ open CFSG.StandardType.FrameRoute
 @[expose] def chkCol (n L : ℕ) (T : ℕ) (C : List (List ℕ)) (Cl : Fin n → Fin L) : Bool :=
   (List.finRange n).all fun i => digits n (lane T (Cl i).val) == C.getD i []
 
-theorem getD_map_range {n p : ℕ} (f : ℕ → ℕ) (hp : p < n) :
-    ((List.range n).map f).getD p 0 = f p := by
-  simp [List.getD_eq_getElem?_getD, hp]
-
-theorem sub_eq_add_two_mul (x y : ZMod 3) : x - y = x + 2 * y := by
-  revert x y
-  decide
-
-theorem two_mul_eq_neg (x : ZMod 3) : 2 * x = -x := by
-  revert x
-  decide
-
 theorem eq_of_bridgeB {n L : ℕ} {R : Fin L → FEVec n} {T : ℕ} (h : bridgeB n L R T = true)
     (x : Fin L) : R x = ofL n (digits n (lane T x.val)) := by
   simp only [bridgeB, List.all_eq_true, List.mem_finRange, beq_iff_eq, true_implies] at h
@@ -83,7 +74,7 @@ theorem mulVec_ofL {n : ℕ} {C : List (List ℕ)} (hC : colOK n C = true) (i : 
     (l : List ℕ) : (feS n i).mulVec (ofL n l) = ofL n (reflD n i.val C l) := by
   rw [feS_mulVec, feCol_eq_ofL hC i]
   funext p
-  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, ofL, reflD, getD_map_range _ p.isLt,
+  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, ofL, reflD, wk_getD_map _ p.isLt,
     ZMod.natCast_mod]
   push_cast
   exact sub_eq_add_two_mul _ _
@@ -108,7 +99,7 @@ theorem neg_of {n L : ℕ} {R : Fin L → FEVec n} {T : ℕ} {N : Fin L → Fin 
   simp only [chkNeg, List.all_eq_true, List.mem_finRange, beq_iff_eq, true_implies] at h
   rw [eq_of_bridgeB hB, eq_of_bridgeB hB, h k]
   funext p
-  simp only [Pi.neg_apply, ofL, negD, getD_map_range _ p.isLt, ZMod.natCast_mod]
+  simp only [Pi.neg_apply, ofL, negD, wk_getD_map _ p.isLt, ZMod.natCast_mod]
   push_cast
   exact two_mul_eq_neg _
 

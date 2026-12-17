@@ -27,7 +27,6 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.A1Action
 public import CFSG.RankThree.PartOne.KE.A1Levi
 public import CFSG.RankThree.PartOne.KE.A1Torus
@@ -37,6 +36,8 @@ public import CFSG.RankThree.PartOne.KGD.D4Frame
 public import CFSG.RankThree.PartOne.KLCE.Sector
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.TwistedFrame.Frame
+import CFSG.Shared.LieType.Chevalley.GraphFixedF4GroupDescent
 
 public noncomputable section
 
@@ -129,28 +130,12 @@ theorem e6Six_exchange {K : Type} [Field K] [Finite K]
           b * Matrix.SpecialLinearGroup.map D.Fr A * b⁻¹) := by
   have : IsAlgClosed D.L := IsAlgClosure.isAlgClosed K
   exact CFSG.RankThree.PartOne.KE6.exists_exchanged_layer_pos (Fr := D.Fr)
-    (Fr_bijective D).2 ((MulAut.conj (nW D)).toMonoidHom.comp (frobGL D))
+    (LangLevi.Fr_bijective D).2 ((MulAut.conj (nW D)).toMonoidHom.comp (frobGL D))
     (IsSLFrame.conj_entrywise_injective (nW D) D.Fr) 1 1 (e6Six_twist_13 D) (e6Six_twist_56 D)
-
-theorem S₂_e6Six_eq : TwClass.S₂ TwClass.e6Six = parabolicRoots Tag.E6 supportA2A2 := by
-  have hiff : ∀ i : Fin Tag.E6.rank,
-      i ∈ CFSG.RankThree.E6.supportA2A2 ↔ i.val ∈ TwClass.J₂ TwClass.e6Six := by
-    intro i
-    rw [CFSG.RankThree.E6.mem_supportA2A2]
-    have key : ∀ k : Fin 6, i = e6Index k ↔ i.val = k.val := fun k => Fin.ext_iff
-    rw [key 0, key 2, key 4, key 5]
-    simp only [TwClass.J₂, Finset.mem_insert, Finset.mem_singleton]
-    exact Iff.rfl
-  ext α
-  constructor
-  · rintro ⟨hr, hs⟩
-    exact ⟨hr, fun i hi => hs i fun h => hi ((hiff i).2 h)⟩
-  · rintro ⟨hr, hs⟩
-    exact ⟨hr, fun i hi => hs i fun h => hi ((hiff i).1 h)⟩
 
 theorem rootSpan_S₂_e6Six (L : Type) [Field L] :
     rootSpan TwClass.e6Six.tag L (TwClass.S₂ TwClass.e6Six) = Q12 L := by
-  rw [S₂_e6Six_eq]
+  rw [PlaneCyclic.e6Six_S₂_eq]
   exact rootSpan_supportA2A2 (Ω := L)
 
 theorem e6Six_X₂_outer {K : Type} [Field K] [Finite K]

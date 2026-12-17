@@ -36,7 +36,7 @@ theorem catSUmCovers : CatSUmCovers := by
   have : Group.IsPerfect K := hK.1
   obtain ⟨hD', ⟨e⟩⟩ := isComponent_map_centerFixedProjection hD
   refine ⟨orderOf_centerQuotientAut hτ, centerQuotientAut_mem_range,
-    D.map (centerFixedProjection τ), hD', LieType.CurtisTits.lieModel_of_mulEquiv e hDm,
+    D.map (centerFixedProjection τ), hD', LieModel.of_mulEquiv e hDm,
     odd_card_center_map_centerFixedProjection hD,
     fun hodd => ⟨odd_card_center_of_twoFree hτ hodd, twoFree_centerQuotientAut hD hτ hodd⟩,
     fun hin hsmall => ?_⟩

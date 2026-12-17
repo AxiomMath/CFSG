@@ -2,6 +2,11 @@ module
 
 public import Certificates.Data.Kernel.Cert690.SqA8T
 public import CFSG.Certificates.Kernel.Cert690.SqA8Sound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -60,7 +65,7 @@ theorem liftF_invF {g g' : ℕ} (f : ℕ) (h : ∀ u < 64, Code.act g (Code.act 
   have hc2 : c < 2 := by
     rw [← hc]
     exact xor_lt2 (Nat.mod_lt y (by norm_num)) (ite_lt2 _)
-  rw [mk_mod hc2, mk_div hc2, h _ (by omega), ← hc, xor_xor_cancel]
+  rw [mk_mod hc2, mk_div hc2, h _ (by omega), ← hc, Nat.xor_xor_cancel_right]
   omega
 
 theorem invF_liftF {g g' : ℕ} (f : ℕ) (h : ∀ u < 64, Code.act g' (Code.act g u) = u) {x : ℕ}
@@ -70,7 +75,7 @@ theorem invF_liftF {g g' : ℕ} (f : ℕ) (h : ∀ u < 64, Code.act g' (Code.act
   have hc2 : c < 2 := by
     rw [← hc]
     exact xor_lt2 (Nat.mod_lt x (by norm_num)) (ite_lt2 _)
-  rw [mk_mod hc2, mk_div hc2, h _ (by omega), ← hc, xor_xor_cancel]
+  rw [mk_mod hc2, mk_div hc2, h _ (by omega), ← hc, Nat.xor_xor_cancel_right]
   omega
 
 theorem invTab_fn {t : Array ℕ} (hs : t.size = 128) {φ ψ : ℕ → ℕ}
@@ -122,17 +127,6 @@ theorem itp_eq {y : ℕ} (hy : y < 128) :
       liftF_invF 0 hk hx]
 
 end Wit
-
-theorem all_range_congr {n : ℕ} {p q : ℕ → Bool} (h : ∀ x < n, p x = q x) :
-    (List.range n).all p = (List.range n).all q := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-  constructor
-  · intro hp x hx
-    rw [← h x (List.mem_range.1 hx)]
-    exact hp x hx
-  · intro hq x hx
-    rw [h x (List.mem_range.1 hx)]
-    exact hq x hx
 
 theorem beq_arr {a b : Array ℕ} (ha : a.size = 128) (hb : b.size = 128) :
     (a == b) = (List.range 128).all fun x => a[x]! == b[x]! := by
@@ -205,7 +199,7 @@ theorem qmulN_lt {x y : ℕ} (hx : x < 128) (hy : y < 128) : qmulN x y < 128 := 
   simp only [qmulN]
   have h1 := xor_lt2 (xor_lt2 (Nat.mod_lt x (by norm_num : 0 < 2))
     (Nat.mod_lt y (by norm_num : 0 < 2))) (ite_lt2 (b0n (x / 2) (y / 2)))
-  have h2 := xor_lt64 (by omega : x / 2 < 64) (by omega : y / 2 < 64)
+  have h2 := Certificates.Kernel.RouteCK.xor_lt64 (by omega : x / 2 < 64) (by omega : y / 2 < 64)
   omega
 
 theorem sOf_lt (r₁ r₂ : ℕ) (b₀ b₁ : Bool) {i : ℕ} (hi : i < 2) :
@@ -353,11 +347,8 @@ theorem candA8G_eq_Y (r₁ r₂ : ℕ) (w : ℕ × ℕ × ℕ × ℕ) (f : ℕ) 
 theorem zFlipA8_split {a A : ℕ} (ha : a < 2) : (a + 2 * A) % 2 = a ∧ (a + 2 * A) / 2 = A := by
   omega
 
-theorem xorA8_lt {a b : ℕ} (ha : a < 2) (hb : b < 2) : a ^^^ b < 2 := by
-  interval_cases a <;> interval_cases b <;> decide
-
 theorem zFlipA8_mod (x : ℕ) : zFlipA8 x % 2 = x % 2 ^^^ 1 ∧ zFlipA8 x / 2 = x / 2 :=
-  zFlipA8_split (xorA8_lt (Nat.mod_lt x two_pos) one_lt_two)
+  zFlipA8_split (xor_lt2 (Nat.mod_lt x two_pos) one_lt_two)
 
 theorem qmulN_z0A8 (x : ℕ) : qmulN x z0N = zFlipA8 x := by
   simp [qmulN, z0N, zFlipA8, b0n]
@@ -366,7 +357,7 @@ theorem zFlipA8_qmulN (x y : ℕ) : qmulN (zFlipA8 x) y = zFlipA8 (qmulN x y) :=
   have hx := Nat.mod_lt x two_pos
   have hy := Nat.mod_lt y two_pos
   have hc : (if b0n (x / 2) (y / 2) then 1 else 0) < 2 := by split <;> omega
-  have hs := xorA8_lt (xorA8_lt hx hy) hc
+  have hs := xor_lt2 (xor_lt2 hx hy) hc
   unfold qmulN
   dsimp only
   rw [(zFlipA8_mod x).1, (zFlipA8_mod x).2]
@@ -379,7 +370,7 @@ theorem zFlipA8_qmulN (x y : ℕ) : qmulN (zFlipA8 x) y = zFlipA8 (qmulN x y) :=
 theorem zFlipA8_liftF (g f x : ℕ) : liftF g f (zFlipA8 x) = zFlipA8 (liftF g f x) := by
   have hx := Nat.mod_lt x two_pos
   have hc : (if (fB g 64 (x / 2) ^^ dotN f (x / 2)) then 1 else 0) < 2 := by split <;> omega
-  have hs := xorA8_lt hx hc
+  have hs := xor_lt2 hx hc
   unfold liftF
   rw [(zFlipA8_mod x).1, (zFlipA8_mod x).2]
   unfold zFlipA8
@@ -646,26 +637,15 @@ theorem act_mulA8 (a b v : ℕ) :
     Code.vec (Code.act a (Code.act b v)) = Code.vec (Code.act (Code.mul a b) v) := by
   rw [Code.vec_act, Code.vec_act, Code.vec_act, Code.mat_mul, Matrix.mulVec_mulVec]
 
-theorem vec_injA8 {u v : ℕ} (hu : u < 64) (hv : v < 64) (h : Code.vec u = Code.vec v) : u = v := by
-  apply Nat.eq_of_testBit_eq
-  intro k
-  by_cases hk : k < 6
-  · exact Code.testBit_eq_of_bitZ_eq (congrFun h ⟨k, hk⟩)
-  · have h64 : 2 ^ 6 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-    rw [Nat.testBit_eq_false_of_lt (by omega), Nat.testBit_eq_false_of_lt (by omega)]
-
-theorem act_oneA8 {u : ℕ} (hu : u < 64) : Code.act Code.one u = u :=
-  vec_injA8 (Code.act_lt _ _) hu (by rw [Code.vec_act, Code.mat_one, Matrix.one_mulVec])
-
 theorem invPairM_spec {a b : ℕ} (h : invPairM a b = true) :
     (∀ u < 64, Code.act a (Code.act b u) = u) ∧ (∀ u < 64, Code.act b (Code.act a u) = u) := by
   unfold invPairM at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   refine ⟨fun u hu => ?_, fun u hu => ?_⟩
-  · apply vec_injA8 (Code.act_lt _ _) hu
-    rw [act_mulA8, h.1, act_oneA8 hu]
-  · apply vec_injA8 (Code.act_lt _ _) hu
-    rw [act_mulA8, h.2, act_oneA8 hu]
+  · apply LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (Code.act_lt _ _) hu
+    rw [act_mulA8, h.1, Code.act_one_of_lt hu]
+  · apply LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (Code.act_lt _ _) hu
+    rw [act_mulA8, h.2, Code.act_one_of_lt hu]
 
 theorem invPair_spec {a b : ℕ} (h : invPair a b = true) :
     (∀ u < 64, Code.act a (Code.act b u) = u) ∧ (∀ u < 64, Code.act b (Code.act a u) = u) := by

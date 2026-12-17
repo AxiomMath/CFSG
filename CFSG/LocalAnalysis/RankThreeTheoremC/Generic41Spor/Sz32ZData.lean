@@ -8,7 +8,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 import CFSG.HardMathSupport.Timmesfeld.Proving.PRankCore
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Abstract
@@ -17,6 +16,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIICommon
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PSU3.Aut
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -49,15 +51,6 @@ theorem szz_swap_le {H : Type*} [Group H] {A B L : Subgroup H} {g : H}
   calc A.map (MulAut.conj g).toMonoidHom ≤ L.map (MulAut.conj g).toMonoidHom := Subgroup.map_mono hA
     _ = L := h
 
-theorem szz_mem_sup_of_commute {H : Type*} [Group H] {A B : Subgroup H}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {s : H} (hs : s ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, s = a * b := by
-  have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype (fun a b => h a a.2 b b.2)
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hr
-  rw [← hr] at hs
-  obtain ⟨⟨a, b⟩, rfl⟩ := hs
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
 theorem szz_irr {H : Type*} [Group H] {e x m g : H} {L : Subgroup H}
     (he : orderOf e = 5) (hx : orderOf x = 5) (hex : e * x = x * e)
     (hme : m * e * m⁻¹ = e ^ 2) (hmx : m * x * m⁻¹ = x)
@@ -74,7 +67,7 @@ theorem szz_irr {H : Type*} [Group H] {e x m g : H} {L : Subgroup H}
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hu
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
     exact ((Commute.zpow_zpow (show Commute e x from hex) i j)).eq
-  obtain ⟨u, hu, v, hv, rfl⟩ := szz_mem_sup_of_commute hcomm (hLZ hzL)
+  obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hLZ hzL)
   have hmu : m * u * m⁻¹ = u ^ 2 := by
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hu
     rw [← conj_zpow, hme, ← zpow_natCast e 2, ← zpow_natCast (e ^ i) 2, ← zpow_mul, ← zpow_mul,
@@ -99,19 +92,6 @@ theorem szz_irr {H : Type*} [Group H] {e x m g : H} {L : Subgroup H}
     exact le_antisymm hLZ (sup_le (szz_swap_le hgx hgL hB) hB)
   · have hA : zpowers e ≤ L := (szz_gen_of_mem he hu hu1).trans (zpowers_le.mpr huL)
     exact le_antisymm hLZ (sup_le hA (szz_swap_le hge hgL hA))
-
-theorem szz_map_conj_mul {H : Type*} [Group H] (A : Subgroup H) (h g : H) :
-    (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      A.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
-theorem szz_map_conj_inj {H : Type*} [Group H] {A B : Subgroup H} (g : H)
-    (h : A.map (MulAut.conj g).toMonoidHom = B.map (MulAut.conj g).toMonoidHom) : A = B :=
-  Subgroup.map_injective (MulAut.conj g).injective h
 
 theorem szz_swap_back {H : Type*} [Group H] {P A B : Subgroup H} (hAB : A ≠ B) (hBP : B ≤ P)
     (hlines : ∀ g : H, A.map (MulAut.conj g).toMonoidHom ≤ P →
@@ -178,11 +158,6 @@ theorem szz_torus_norm {H : Type*} [Group H] [Finite H] {e x m : H}
   exact Subgroup.eq_of_le_of_card_ge hle
     (by rw [Subgroup.card_map_of_injective (MulAut.conj m).injective])
 
-theorem szz_Z_eq {a c y : G} (hP : Sz32Struct P x J a c y) :
-    zpowers (a ^ 5) ⊔ zpowers x = sz32Z a c := by
-  rw [hP.facts.x_eq]
-  rfl
-
 theorem szz_ord_e {a c y : G} (hP : Sz32Struct P x J a c y) : orderOf (a ^ 5) = 5 := by
   rw [orderOf_pow_of_dvd (by norm_num) (by rw [hP.pres_P.ord_a]; norm_num), hP.pres_P.ord_a]
 
@@ -190,7 +165,7 @@ theorem szz_lines_ne {a c y : G} (hP : Sz32Struct P x J a c y) : zpowers x ≠ z
   intro h
   have h1 := hP.facts.Z_card
   have h2 : sz32Z a c = zpowers (a ^ 5) := by
-    rw [← szz_Z_eq hP, ← h, sup_idem]
+    rw [← szj_Z_eq hP, ← h, sup_idem]
   rw [h2, Nat.card_zpowers, szz_ord_e hP] at h1
   norm_num at h1
 
@@ -225,7 +200,7 @@ theorem szz_NZ_le (hS : Setting G) (hU0 : FullCoreLocal G) (hc : PointConfig IsS
   have hPM : (P : Subgroup G) ≤ M := (sylow_le_of_isCoreMaxLocal hS hc.sigma hc.core).1
   have hZe := hP.facts.Z_elem
   have hZc := hP.facts.Z_card
-  rw [← szz_Z_eq hP] at hZe hZc
+  rw [← szj_Z_eq hP] at hZe hZc
   have h2 : 2 ≤ CFSG.Open.pRank 5 (zpowers (a ^ 5) ⊔ zpowers x : Subgroup G) :=
     CFSG.HardMathSupport.Timmesfeld.Proving.le_pRank_of_elemAbelian_card (by norm_num) le_rfl hZe
       hZc

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -102,7 +103,7 @@ theorem emb_concl_sharp (hMinus : EmbDictMinus) (hArrow : EmbDictArrow) (hOmega 
     have h1 : xh ∈ autOn (⊤ : Subgroup G) V := hXG hxh
     rw [← map_ambRho V ⊤] at h1
     obtain ⟨g, -, rfl⟩ := h1
-    exact CGT6.map_mem_normalizer_map (ambRho V)
+    exact map_mem_normalizer (ambRho V)
       (CGT6.le_normalizer_conjClosure (show g ∈ Xh.comap (ambRho V) from hxh))
   have hVC : V ≤ Subgroup.centralizer (V : Set G) :=
     Subgroup.le_centralizer_iff_isMulCommutative.mpr hV.1
@@ -215,7 +216,7 @@ theorem aschbacherEmbeddingAmbK'_of_embedding (hE : AschbacherEmbeddingK) (hPlus
   obtain ⟨-, hTG, hTne, hT2, hYc, hYs, -⟩ :=
     emb_hyp_data (kProper_of_isKGroup' hK) hV hY hP2 hPC hYN hs hU
   have hKp : CFSG.IsKGroup ↥(autOn (⊤ : Subgroup G) V) :=
-    isKGroup_of_surjective hK (ambRhoHat V) (ambRhoHat_surjective V)
+    IsKGroup.of_surjective hK (ambRhoHat V) (ambRhoHat_surjective V)
   have hV2 : ∀ v : ↥V, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hV.2 v v.2)
   have hYU : InClassX ↥(yuHolOf hV (autOn Y V)) := hPlus G V Y hV hY hVY hU
   rcases hY.1.quotient_type with hq | hp

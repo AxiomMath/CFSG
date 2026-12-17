@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreWholeModuleTools
 public import CFSG.Quasithin.SteinbergBQStrictFixedSpaceThompson
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -53,7 +54,7 @@ theorem card_glFixedSpace_map_congrGL (E : Subgroup (MulAut Y)) :
   have hmem : ∀ y : Y, Additive.ofMul (ψ y) ∈ glFixedSpace (E.map (congrGL V ψ)) ↔
       y ∈ FixedPoints.subgroup ↥E Y := by
     intro y
-    rw [mem_glFixedSpace, SteinbergBQ.mem_fixedPoints_subgroup_mulAut_iff]
+    rw [mem_glFixedSpace, mem_fixedPoints_subgroup_mulAut_iff]
     constructor
     · intro h σ hσ
       have h1 := h _ ⟨σ, hσ, rfl⟩

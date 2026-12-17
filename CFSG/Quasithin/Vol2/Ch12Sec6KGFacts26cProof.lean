@@ -7,6 +7,7 @@ public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26p
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -291,7 +292,7 @@ theorem clause5 : ∀ k x : P, k ^ 2 = 1 → k ≠ 1 → orderOf x = 3 → x * k
   have h4 : (y * x * y⁻¹ * x⁻¹) ^ 3 = 1 := by
     rw [← hm, ← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, ← hx,
       pow_orderOf_eq_one, _root_.one_zpow]
-  have h5 : y * x * y⁻¹ * x⁻¹ = 1 := S126L26.eq_one_of_two_three' h3 h4
+  have h5 : y * x * y⁻¹ * x⁻¹ = 1 := cube_two_pow_eq_one h3 h4
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc y * x = y * x * y⁻¹ * x⁻¹ * x * y := by group
     _ = x * y := by rw [h5]; group

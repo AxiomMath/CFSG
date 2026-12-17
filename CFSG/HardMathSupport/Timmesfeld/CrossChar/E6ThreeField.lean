@@ -14,35 +14,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
 open CFSG.LocalAnalysis.ComponentInitial (finite_field_prime_power_characteristic)
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 
-theorem three_dvd_ordE6 {q : ℕ} (hq : ¬ 3 ∣ q) : 3 ∣ ordE6 q := by
-  have hq1 : 1 ≤ q := Nat.pos_of_ne_zero fun h => hq (h ▸ dvd_zero 3)
-  have h2 : 3 ∣ q ^ 2 - 1 := by
-    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (Nat.one_le_pow _ _ hq1), Nat.cast_pow,
-      Nat.cast_one, sub_eq_zero]
-    have h0 : ((q : ℕ) : ZMod 3) ≠ 0 := fun h => hq ((ZMod.natCast_eq_zero_iff q 3).1 h)
-    generalize ((q : ℕ) : ZMod 3) = z at h0 ⊢
-    revert z
-    decide
-  have h6 : 3 ∣ q ^ 6 - 1 := by
-    have h := Nat.sub_dvd_pow_sub_pow (q ^ 2) 1 3
-    rw [one_pow, ← pow_mul] at h
-    exact h2.trans h
-  have hnum : 9 ∣ q ^ 36 * (q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 - 1) *
-      (q ^ 2 - 1) := by
-    have h9 : (9 : ℕ) = 3 * 3 := by norm_num
-    rw [h9]
-    exact Nat.mul_dvd_mul (Dvd.dvd.mul_right (Dvd.dvd.mul_left h6 _) _) h2
-  have hg : Nat.gcd 3 (q - 1) = 1 ∨ Nat.gcd 3 (q - 1) = 3 :=
-    (Nat.Prime.eq_one_or_self_of_dvd Nat.prime_three) _ (Nat.gcd_dvd_left 3 (q - 1))
-  unfold ordE6
-  obtain ⟨m, hm⟩ := hnum
-  rw [hm]
-  rcases hg with h | h
-  · rw [h, Nat.div_one]
-    exact Dvd.intro (3 * m) (by ring)
-  · rw [h, show 9 * m = 3 * (3 * m) by ring, Nat.mul_div_cancel_left _ (by norm_num)]
-    exact Dvd.intro m rfl
-
 @[expose] noncomputable def e6Inndiag
     (K : Type) [Field K] : Subgroup (MulAut (adjointGroup Tag.E6 K)) :=
   innerAut (adjointGroup Tag.E6 K) ⊔ (rootDiagAutHom Tag.E6 K).range

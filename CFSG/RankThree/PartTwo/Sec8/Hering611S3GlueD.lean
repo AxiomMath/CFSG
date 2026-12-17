@@ -32,7 +32,7 @@ theorem Cfg611.imageSub_inf_K_eq (C : Cfg611 G A c L E T d S K) {k a : G} (hkA :
       Set (K ⧸ aschbacherSolvableCore 3 K)) := by
   have hBK : A ⊓ K ≤ K := inf_le_right
   have hB3 : IsPGroup 3 (A ⊓ K : Subgroup G) :=
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian'
       C.toFrame611.isElemAbelian).to_le inf_le_left
   have hcomm : ∀ z u : K, (z : G) ∈ A → (u : G) ∈ A →
       QuotientGroup.mk' (aschbacherSolvableCore 3 K) z *
@@ -91,7 +91,7 @@ theorem Cfg611.exists_conj_g (C : Cfg611 G A c L E T d S K) {k : K} {j : ℤ} (h
     ∃ g ∈ K, g ∈ Subgroup.normalizer (A : Set G) ∧ g * d * g⁻¹ = d ∧ g * c * g⁻¹ = c * a ^ m := by
   have hBK : A ⊓ K ≤ K := inf_le_right
   have hB3 : IsPGroup 3 (A ⊓ K : Subgroup G) :=
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian'
       C.toFrame611.isElemAbelian).to_le inf_le_left
   have hkB : (k : G) ∈ A ⊓ K := Subgroup.mem_inf.mpr ⟨hkA, k.2⟩
   have haB : a ∈ A ⊓ K := Subgroup.mem_inf.mpr ⟨haA, haK⟩
@@ -113,7 +113,7 @@ theorem Cfg611.exists_conj_g (C : Cfg611 G A c L E T d S K) {k : K} {j : ℤ} (h
     have hc : Commute g d := hgd_comm
     rw [(hc.zpow_right n).eq, mul_inv_cancel_right]
   have hgA : g ∈ Subgroup.normalizer (A : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     intro x hx
     obtain ⟨k'', hk''B, hxk⟩ := hAdec x hx
     have hzA : x * k''⁻¹ ∈ A := A.mul_mem hx (A.inv_mem (Subgroup.mem_inf.mp hk''B).1)

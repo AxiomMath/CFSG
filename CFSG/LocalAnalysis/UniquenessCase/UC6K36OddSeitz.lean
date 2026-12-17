@@ -11,24 +11,6 @@ open CFSG.Open Subgroup
 
 namespace Odd
 
-theorem characteristic_eq_two_of_isD2SeitzException {p : ℕ} {d : TauCeti.LieTypeIndex}
-    (h : AGLEmbeddingD2.IsD2SeitzException p d) : d.characteristic = 2 := by
-  unfold AGLEmbeddingD2.IsD2SeitzException at h
-  rcases h with ⟨-, h | h | h | h | h⟩ | ⟨-, h | h⟩
-  · obtain ⟨q, hq, -, rfl⟩ := h
-    simpa using hq
-  · obtain ⟨q, hq, -, rfl⟩ := h
-    simpa using hq
-  · obtain ⟨q, hq, -, rfl⟩ := h
-    simpa using hq
-  · obtain ⟨q, hq, -, h | h⟩ := h <;> subst h <;> simpa using hq
-  · subst h
-    simp
-  · subst h
-    simp
-  · subst h
-    simp
-
 end Odd
 
 namespace Hyp36

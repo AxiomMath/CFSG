@@ -207,7 +207,7 @@ theorem phi3_A2_layer_gen₂ {K : Type} [Field K] [Finite K] [Algebra K Ω]
       exact ⟨y, hy, rfl⟩
   have hfinP : Finite ↥P := Finite.of_equiv _ e.symm.toEquiv
   have hqsP : CFSG.IsQuasisimple ↥P :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm hqs
+    LocalCores.isQuasisimple_of_mulEquiv e.symm hqs
   set m : ModGL Tag.E6 Ω := a2Inv₂ Ω H' with hmdef
   have hmQ : m ∈ subsystemGroup Tag.E6 Ω support56 := (isA2Layer_a2Inv₂ (Ω := Ω)).mem H'
   have hconj : P.map (MulAut.conj n).toMonoidHom =

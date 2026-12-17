@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscFusionLift
 public import CFSG.ClassicalInvolution.Asc77.AscHypOmegaTwin
 public import CFSG.ClassicalInvolution.Asc77.ModOApi
 public import CFSG.GroupTheory.SubnormalJoin
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -123,10 +125,10 @@ theorem mem_pPrimeCore_of_mem_oddCoreOf {Q M : Subgroup G} (hQM : Q ≤ M)
 omit [Finite G] in
 theorem subnormal_subgroupOf_member {K : Subgroup G} {z : G} (h : IsClassicalMember p f K z) :
     (K.subgroupOf (Subgroup.centralizer ({z} : Set G))).IsSubnormal := by
-  have := CFSG.ClassicalInvolution.isSubnormal_subgroupOf h.subnormal
+  have := ComponentClassification.LBalance.subnormal_subgroupOf h.subnormal
     (Subgroup.centralizer ({z} : Set G))
   rw [Subgroup.subgroupOf_self] at this
-  exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain this
+  exact IsSubnormal.mathlib this
     Subgroup.IsSubnormal.top
 
 theorem isSubnormal_map_of_isSubnormal_range {A B : Type*} [Group A] [Group B] (ι : A →* B)
@@ -231,30 +233,30 @@ theorem exists_twin_diagonal' (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClass
         have := congrArg (fun z : ↥(pPrimeCore 2 ↥M) => ((z : ↥M) : G)) hxy
         exact this
       have hodd : Odd (Nat.card ψ.ker) :=
-        Odd.of_dvd_nat (odd_card_pPrimeCore (↥M)) (Subgroup.card_dvd_of_injective g hg)
+        Odd.of_dvd_nat (OddStandard.ThmC.O2.A8.oc_odd_card (↥M)) (Subgroup.card_dvd_of_injective g hg)
       exact le_sSup ⟨hkn, hodd⟩
     · intro x hx
       have h1 : (x : G) ∈ oddCoreOf Q := mem_oddCoreOf_iff.mpr ⟨x.2, hx⟩
       obtain ⟨h, hmem⟩ := mem_pPrimeCore_of_mem_oddCoreOf hQM hMQ h1
       exact (hψker x).mpr hmem
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp2 hq
-  have h4 : 4 ≤ Nat.card (GaloisField p f) := four_le_natCard_galoisField hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp2 hq
+  have h4 : 4 ≤ Nat.card (GaloisField p f) := CFSG.four_le_natCard_galoisField hq
   let eA : ↥((Q.subgroupOf M).map π) ≃* SL(2, GaloisField p f) :=
     ((QuotientGroup.quotientKerEquivOfSurjective ψ hψ).symm).trans
       ((QuotientGroup.quotientMulEquivOfEq hker).trans eQ)
   have hSL : CFSG.IsQuasisimple SL(2, GaloisField p f) :=
     CFSG.ComponentClassification.CatalogueBAlternating.quasisimple_iff_native.mpr
       (isQuasisimple_specialLinearGroup_two h4)
-  have hAqs : CFSG.IsQuasisimple ↥((Q.subgroupOf M).map π) := isQuasisimple_of_mulEquiv eA hSL
+  have hAqs : CFSG.IsQuasisimple ↥((Q.subgroupOf M).map π) := IsQuasisimple.of_mulEquiv eA hSL
   have hAcore : pPrimeCore 2 ↥((Q.subgroupOf M).map π) = ⊥ :=
     normal_odd_of_equiv_sl2 hodd (by omega) eA _ inferInstance
-      (odd_card_pPrimeCore ↥((Q.subgroupOf M).map π))
+      (OddStandard.ThmC.O2.A8.oc_odd_card ↥((Q.subgroupOf M).map π))
   obtain ⟨L', hL'fix, hL'perf, hL'qs, hL'sub, hL'diag, hL'two⟩ :=
     exists_diagonal_lift' σ hσσ hAB hsup hcommM hAqs hAcore
   have hQ'mem' : IsClassicalMember p f Q' r :=
     isClassicalMember_of_mem_conjClass hp2 hq h₀ hQ'mem hQ'r
-  have hQHr : Q ≤ Subgroup.centralizer ({r} : Set G) := isSubnormal_le hQmem.subnormal
-  have hQ'Hr : Q' ≤ Subgroup.centralizer ({r} : Set G) := isSubnormal_le hQ'mem'.subnormal
+  have hQHr : Q ≤ Subgroup.centralizer ({r} : Set G) := IsSubnormal.le hQmem.subnormal
+  have hQ'Hr : Q' ≤ Subgroup.centralizer ({r} : Set G) := IsSubnormal.le hQ'mem'.subnormal
   set L : Subgroup G := L'.map M.subtype with hLdef
   have hLM : L ≤ M := Subgroup.map_subtype_le _
   refine ⟨L, hLM, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -265,7 +267,7 @@ theorem exists_twin_diagonal' (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClass
     exact h2
   · rw [hLdef, ← Subgroup.map_commutator, hL'perf]
   · let e : ↥L' ≃* ↥L := L'.equivMapOfInjective M.subtype M.subtype_injective
-    exact isQuasisimple_of_mulEquiv
+    exact IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (pPrimeCore 2 ↥L') (pPrimeCore 2 ↥L) e
         (pPrimeCore_map_iso 2 e)).symm hL'qs
   ·

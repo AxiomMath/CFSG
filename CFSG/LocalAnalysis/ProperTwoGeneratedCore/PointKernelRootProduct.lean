@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.PointKernelRootProductConjugate
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.PointKernelRootProductKernel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.PointKernelRootProductPair
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -17,13 +19,6 @@ open scoped Pointwise
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem mul_comm_of_sq_eq_one {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1)
-    (hab : (a * b) ^ 2 = 1) : a * b = b * a := by
-  have h1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact ha)
-  have h2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hb)
-  have h3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hab)
-  rw [← h3, mul_inv_rev, h1, h2]
 
 theorem closure_eq_of_coe_eq {U : Subgroup G} {S : Set G} (hU : (U : Set G) = {1} ∪ S) :
     Subgroup.closure S = U := by
@@ -121,7 +116,7 @@ theorem linear_Suzuki_pair_centralizer_point_kernel_is_root_product
     rintro x ⟨⟨hxD, hxu⟩, hxH⟩
     refine ⟨⟨hxD, ?_⟩, hxH⟩
     have hxU : x ∈ originalPointRoot H z u := Subgroup.subset_closure ⟨⟨hxD, hxu⟩, hxH⟩
-    have hxz : x * z = z * x := mul_comm_of_sq_eq_one (hHu.sq_eq_one x hxU)
+    have hxz : x * z = z * x := mul_comm_of_sq (hHu.sq_eq_one x hxU)
       (hHu.sq_eq_one z hzU) (hHu.sq_eq_one _ (Subgroup.mul_mem _ hxU hzU))
     have hxu' : x * u = u * x := Subgroup.mem_centralizer_singleton_iff.mp hxu
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
@@ -173,7 +168,7 @@ theorem linear_Suzuki_pair_centralizer_point_kernel_is_root_product
   have hdisj : Disjoint (Subgroup.zpowers u) Rg := by
     rw [Subgroup.disjoint_def]
     intro x hxu hxR
-    rcases (mem_zpowers_involution_iff hu).mp hxu with h1 | h1
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hu).mp hxu with h1 | h1
     · exact h1
     · subst h1
       exact absurd (hRu.le hxR).1 hHu.not_mem

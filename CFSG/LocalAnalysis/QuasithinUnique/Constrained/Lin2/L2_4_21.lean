@@ -19,7 +19,7 @@ theorem lemma2_4_21 (h8 : Lemma2_4_8) (h16 : Lemma2_4_16) (h19 : Lemma2_4_19)
   obtain ⟨-, ⟨-, hUQ⟩, ⟨-, -, h3⟩, -, -, -, h7, -⟩ := h8 G T M H S L D n hcfg
   have hcore' := hcore G T M H S L D n hcfg
   obtain ⟨x, hxT, hxS⟩ := hcfg.exists_mem_T_not_mem_S
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have h19' := h19 G T M H S L D n hcfg (lin2Z L (thompsonJ S)) rfl
   have hZU : lin2Z L (thompsonJ S) ≤ blockU L := by
     refine (lin2Z_le_centerOf h16 hcfg rfl).trans ?_
@@ -33,7 +33,7 @@ theorem lemma2_4_21 (h8 : Lemma2_4_8) (h16 : Lemma2_4_16) (h19 : Lemma2_4_19)
     rintro y ⟨hyT, a, ha, g, rfl⟩
     exact hcore' a (hUQ ▸ ha) g hyT
   · intro i hi hi2 g hg
-    have hE := isElemAbelian_zpowers_of_sq_eq_one hi2
+    have hE := Setup.Campbell.isElemAbelian_zpowers hi2
     have hEle : Subgroup.zpowers i ≤ thompsonJ S := Subgroup.zpowers_le.2 hi
     rcases (h7 x hxT hxS).2.2 _ hEle hE with hiU | hiUx
     · exact hcore' i (hiU (Subgroup.mem_zpowers i)) g hg

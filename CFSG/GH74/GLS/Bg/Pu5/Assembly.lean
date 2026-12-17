@@ -41,7 +41,7 @@ theorem exists_cfg (hG : IsKProperSimple G) (hgen : Gen4 G) (h3 : 3 ≤ pRank 2 
     refine mem_sylow_of_forall_comm hT (Subgroup.mem_inf.2 ⟨ht, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩)
       ht2 fun y hy => ?_
     exact Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hy).2
-  obtain ⟨S, hS, hTS⟩ := exists_isSylowOf_ge' (K := centralizer ({z} : Set G))
+  obtain ⟨S, hS, hTS⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' (N := centralizer ({z} : Set G))
     (hT.le.trans inf_le_left) hT.isPGroup
   refine ⟨S, hG, hgen, h3, hz, hzK, hconj, ht, hnot, hS, hTS htT, ?_⟩
   have hle : S ⊓ centralizer ({t} : Set G) ≤ centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G) :=
@@ -77,7 +77,7 @@ theorem cfg_swap (h44 : II4_44) (hquat : II4_4_quat) (h293 : L293) {z t : G} {S 
     (Subgroup.mem_centralizer_singleton_iff.2 rfl) h.hz fun y hy =>
       Subgroup.mem_centralizer_singleton_iff.1 hy
   have hzT : z ∈ S ⊓ centralizer ({t} : Set G) := ⟨hzS, hzC⟩
-  obtain ⟨S', hS', hTS'⟩ := exists_isSylowOf_ge' (K := centralizer ({t} : Set G))
+  obtain ⟨S', hS', hTS'⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' (N := centralizer ({t} : Set G))
     (h.ext.le.trans inf_le_right) h.ext.isPGroup
   refine ⟨S', h.simple, h.gen4, h.rank, ht2, htK, h.conj.symm, hzC, hzZ, hS', hTS' hzT, ?_⟩
   have hle : S' ⊓ centralizer ({z} : Set G) ≤ centralizer ({t} : Set G) ⊓ centralizer ({z} : Set G) :=
@@ -117,7 +117,7 @@ theorem normalizes_zStar_rigidProduct {z c : G} (hc : c ∈ centralizer ({z} : S
       d * x * d⁻¹ ∈ zStar (rigidProduct z) := by
     intro d hd x hx
     refine ⟨hconj d hd x (Subgroup.mem_inf.1 hx).1, ?_⟩
-    have h1 := conj_mem_cSec_cmap (Subgroup.mem_inf.1 hx).2 d
+    have h1 := IVK.Lifted.mem_cSec_cmap (Subgroup.mem_inf.1 hx).2 d
     rwa [hcmap d hd] at h1
   rw [Subgroup.mem_normalizer_iff]
   intro x

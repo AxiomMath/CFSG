@@ -239,3 +239,18 @@ end Wspan
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.OmC
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S172B.Cent
+open QuadraticMap
+open Module
+open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.OmC
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
+
+omit [FiniteDimensional (ZMod 2) V] in
+public theorem rot_apply_mem_planeSpan {p : V × V} (hp : MinusPair Q p.1 p.2) {x : V}
+    (hx : x ∈ planeSpan p) : rot Q p.1 p.2 x ∈ planeSpan p := by
+  rw [rot_apply hp]
+  exact add_mem (add_mem hx (Submodule.smul_mem _ _ (left_mem_planeSpan p)))
+    (Submodule.smul_mem _ _ (right_mem_planeSpan p))
+
+end CFSG.LocalAnalysis.GLTheoremA.S172B.Cent

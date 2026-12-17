@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.J2HypOne.Checks
 public import Certificates.Kernel.J2Cover.KFact17260Facts
+import CFSG.Certificates.Kernel.J2CoverSnd.Packed
+import CFSG.Shared.Certificates.Kernel.Spor.MulHSound
 
 public section
 
@@ -19,7 +21,7 @@ open CertificateChecks.KernelJ2Cover.KF17260 CFSG.EvenSporadicStandard.HypOne
 theorem compT_arr {X Y : Nat} (hX : CnN 315 9 X) (hY : CnN 315 9 Y) :
     compT 315 (arrTable 315 (unpack 315 9 X)) (arrTable 315 (unpack 315 9 Y)) =
       arrTable 315 (unpack 315 9 (pc X Y)) := by
-  rw [arrTable_unpack, arrTable_unpack, compT_unpack hX hY, ← arrTable_unpack]
+  rw [KernelSeitz77.J2U0K.arrTable_unpack, KernelSeitz77.J2U0K.arrTable_unpack, compT_unpack hX hY, ← KernelSeitz77.J2U0K.arrTable_unpack]
   rfl
 
 theorem binds : arrE1 = unpack 315 9 (E 0) ∧ arrE2 = unpack 315 9 (E 1) ∧
@@ -50,7 +52,7 @@ theorem e8Data_eq : e8Data = true := by
   unfold e8Data
   rw [i1, i2, i3, p1, p2, p3]
   unfold e8Check
-  rw [b1, b2, b3, commT_unpack c1 c2, commT_unpack c1 c3, commT_unpack c2 c3,
+  rw [b1, b2, b3, Snd.commT_unpack' c1 c2, Snd.commT_unpack' c1 c3, Snd.commT_unpack' c2 c3,
     compT_arr c1 c2, compT_arr c1 c3, compT_arr c2 c3,
     compT_arr (X := pc (E 0) (E 1)) (canon_pcN c1 c2) c3,
     ordTest_of (by norm_num) c1, ordTest_of (by norm_num) c2, ordTest_of (by norm_num) c3,

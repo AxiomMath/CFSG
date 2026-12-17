@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.LocalDatumRank
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames.Chart
 public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -30,7 +31,7 @@ theorem negN_ne_one (σ : K ≃+* K) (h2 : (2 : K) ≠ 0) : negN σ ≠ 1 := by
   intro h
   have := congrArg (fun u : normOne σ => ((u : Kˣ) : K)) h
   simp only [negN, Subgroup.coe_one, Units.val_neg, Units.val_one] at this
-  exact neg_one_ne_one_of_two_ne_zero h2 this
+  exact neg_one_ne_one_of_two h2 this
 
 omit [Finite K] in
 theorem diagU3_mul (σ : K ≃+* K) (a b a' b' : normOne σ) :
@@ -110,7 +111,7 @@ theorem uA_ne_one (h2 : (2 : K) ≠ 0) : uA K p f ≠ 1 := by
   have := congrFun (congrFun (congrArg suMat h) 0) 0
   rw [suMat_uA, suMat_one] at this
   simp at this
-  exact neg_one_ne_one_of_two_ne_zero h2 this
+  exact neg_one_ne_one_of_two h2 this
 
 theorem uA_conj (hK : Nat.card K = (p ^ f) ^ 2) (x : Su K p f 3) :
     uA K p f * x * (uA K p f)⁻¹ =
@@ -746,7 +747,7 @@ theorem LocalDatumU.exists_frameGroup [Finite G] {L₁ L₂ : Subgroup G} {t : G
   have htc : ∀ x, t' * θ x = θ x * t' := fun x => ((Commute.pow_left (ht x) (2 ^ k)) : _)
   have hnot : t' ∉ θ.range := fun hm =>
     ht'1 (eq_one_of_mem_range_of_centralizesU hK hq hker hm htc (k := 1) (by simpa using hord))
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   obtain ⟨ζ, hζ0, hζ⟩ := exists_unitaryInvolution_eq_neg hK
   obtain ⟨μ, hμ⟩ := exists_norm_eq_neg_one hK
   have hψ := isChartEquiv_psiEquiv hζ0 hζ h2 hμ

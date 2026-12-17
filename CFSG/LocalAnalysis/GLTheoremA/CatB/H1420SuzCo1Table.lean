@@ -34,6 +34,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K14SporRows1
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporFi24
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporHe7
 public import Certificates.Data.TabCo1ThreeE
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -64,7 +65,7 @@ private theorem rkCo1_alt9 {G : Type} [Group G] {L : Subgroup G} (hs : IsSimpleG
     (hnab : ∃ a b : ↥L, a * b ≠ b * a) (hcardL : Nat.card ↥L = 181440) : RkCo1 ↥L := by
   have := hs
   refine Or.inr ?_
-  rw [center_eq_bot_of_simple_nonab hnab, Subgroup.card_bot, hcardL]
+  rw [center_eq_bot_of_nonabelian hnab, Subgroup.card_bot, hcardL]
   norm_num
 
 private theorem rkCo1_suz3 {G : Type} [Group G] {J : Subgroup G}
@@ -85,14 +86,14 @@ private theorem hRkCo1 : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' →
 
 private theorem shapeRkAt_threeB (x : ↥GA) (hx : MRep (rootRows3B ()) (x : GL24)) :
     ShapeRkAt 3 (fun _ _ => True) RkCo1 x := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   obtain ⟨J, hJC, hJn, hq, hp3, hZ3, hcent, -, hc9⟩ := suzCo1_threeB_data hx
   exact shapeRkAt_of_subgroup_data_quasi Nat.prime_three hGoodTrue hRkCo1 GA x J hJC hJn hq hp3
     hZ3 hcent trivial (Or.inl hc9)
 
 private theorem shapeRkAt_threeD (x : ↥GA) (hx : MRep (rootRows3D ()) (x : GL24)) :
     ShapeRkAt 3 (fun _ _ => True) RkCo1 x := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   obtain ⟨hx1, hx3, hxy, hM, hy1⟩ := moore_data (x := (x : GL24)) hx
   have hpres := (CFSG.Sporadic.SchreierLemmas.moore_alternating_presentation (n := 9)
     (by norm_num) mooreM hM).2.2.2.2.2 (by norm_num) ⟨1, ⟨le_rfl, by norm_num⟩, hy1⟩
@@ -102,10 +103,10 @@ private theorem shapeRkAt_threeD (x : ↥GA) (hx : MRep (rootRows3D ()) (x : GL2
     refine (Subgroup.closure_le _).2 ?_
     rintro _ ⟨j, ⟨hj1, hj7⟩, rfl⟩
     exact ⟨Subgroup.mem_centralizer_singleton_iff.2 (hxy j hj1 (by omega)).symm, mooreM_mem j⟩
-  obtain ⟨hs, hnab, hcardL⟩ := alt9_subgroup_data e
+  obtain ⟨hs, hnab, hcardL⟩ := Fi24FiveRows.alt9_data e
   have hbound : Nat.card ↥(Subgroup.centralizer ({(x : GL24)} : Set GL24) ⊓ GA) ≤
       3 * Nat.card ↥L := by
-    rw [← card_centralizer_GA_eq_inf GA x, hcardL]
+    rw [← card_centralizer_sub GA x, hcardL]
     exact TabCo1ThreeDRoot.card_cent_threeD_root_le x hx
   exact shapeRkAt_of_bound Nat.prime_three hGoodTrue hRkCo1 GA x L hLC hs hnab
     (by rw [hcardL]; norm_num) hx1 hx3 hbound trivial (rkCo1_alt9 hs hnab hcardL)
@@ -114,7 +115,7 @@ private theorem shapeRkAt_threeA
     (hb : Nonempty (CFSG.Blueprint.NativeSporadic.Suz ≃* (TauCeti.CFSGIndex.sporadic .Suz).Group))
     (x : ↥GA) (hx : MRep (mul (mul (aRows 1) (aRows 4)) (aRows 5)) (x : GL24)) :
     ShapeRkAt 3 (fun _ _ => True) RkCo1 x := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   obtain ⟨J, hJC, hJn, hq, hp3, hcard3, hcent, hqcard, -⟩ := threeA_data hb hx
   have hZp : IsPGroup 3 ↥(Subgroup.center ↥J) :=
     IsPGroup.of_card (n := 1) (by rw [hcard3]; norm_num)
@@ -124,7 +125,7 @@ private theorem shapeRkAt_threeA
 theorem suzCo1_centShapeRk_three
     (hb : Nonempty (CFSG.Blueprint.NativeSporadic.Suz ≃* (TauCeti.CFSGIndex.sporadic .Suz).Group)) :
     CentShapeRk 3 (fun _ _ => True) RkCo1 ↥GA := by
-  have : Finite ↥GA := CFSG.Sporadic.Co1Schreier.finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro k hk1 hk3
   obtain ⟨g, x, hx, hcases⟩ := tabCo1_census_three k (orderOf_eq_prime hk3 hk1)
@@ -142,7 +143,7 @@ theorem centRow_co1 (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Sporadic
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     CentRow .Co1 fun (T : Type) [Group T] =>
       Nat.card (Subgroup.center T) = 9 ∨ Nat.card T ≠ Nat.card (Subgroup.center T) * 3265920 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := co1_model_five hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := Co1S.co1_model hbr
   exact @centRow_of_centShapeRk .Co1 ↥GA _ hfin hs hOut b hnc _ _ hGoodTrue hRkCo1
     (suzCo1_centShapeRk_three (hbr .Suz))
 

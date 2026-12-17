@@ -2,6 +2,11 @@ module
 
 public import CFSG.Milestones.ASVolI.A3OddFacts
 public import CFSG.GH74.BNPair.Lemma3013
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,49 +18,7 @@ section Core
 
 variable {A : Type} [Group A]
 
-theorem burnsideAut_map_conj_le_normalizer {X Y : Subgroup A} {g : A}
-    (hg : g ∈ Subgroup.normalizer (Y : Set A)) (h : X ≤ Subgroup.normalizer (Y : Set A)) :
-    X.map (MulAut.conj g).toMonoidHom ≤ Subgroup.normalizer (Y : Set A) := by
-  rintro _ ⟨x, hx, rfl⟩
-  have : (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ := rfl
-  rw [this]
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg (h hx)) (Subgroup.inv_mem _ hg)
-
-theorem burnsideAut_map_conj_self {Y : Subgroup A} {g : A} (hg : g ∈ Y) :
-    Y.map (MulAut.conj g).toMonoidHom = Y :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer hg)
-
-theorem burnsideAut_mem_map_conj {X : Subgroup A} {g x : A} :
-    x ∈ X.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have : (MulAut.conj g).toMonoidHom y = g * y * g⁻¹ := rfl
-    rw [this]
-    simpa [mul_assoc] using hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, hx, ?_⟩
-    show g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
-
-theorem burnsideAut_mem_sup_iff {Y X : Subgroup A} (hXY : X ≤ Subgroup.normalizer (Y : Set A))
-    {x : A} : x ∈ Y ⊔ X ↔ ∃ y ∈ Y, ∃ z ∈ X, x = y * z := by
-  constructor
-  · intro hx
-    have : x ∈ ((Y ⊔ X : Subgroup A) : Set A) := hx
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left Y X hXY] at this
-    obtain ⟨y, hy, z, hz, rfl⟩ := Set.mem_mul.1 this
-    exact ⟨y, hy, z, hz, rfl⟩
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact Subgroup.mul_mem_sup hy hz
-
 variable [Finite A]
-
-theorem burnsideAut_disjoint_of_odd {S H : Subgroup A} (hS : IsPGroup 2 S) (hH : Odd (Nat.card H)) :
-    Disjoint S H := by
-  obtain ⟨k, hk⟩ := hS.exists_card_eq
-  refine Subgroup.disjoint_of_coprime_natCard ?_
-  rw [hk]
-  exact Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hH)
 
 
 theorem burnsideAut_conj_of_complements {p : ℕ} [Fact p.Prime] {E Z Y : Subgroup A}
@@ -120,13 +83,6 @@ theorem burnsideAut_conj_of_complements {p : ℕ} [Fact p.Prime] {E Z Y : Subgro
     refine ⟨(y : A), hy, ?_⟩
     have := congrArg Subtype.val hyx
     simpa [MulAut.conj_apply] using this
-
-omit [Finite A] in
-theorem burnsideAut_card_sup_of_le_normalizer {X Y : Subgroup A}
-    (hYX : Y ≤ Subgroup.normalizer (X : Set A)) (hXY : X ⊓ Y = ⊥) :
-    Nat.card ↥(X ⊔ Y) = Nat.card X * Nat.card Y :=
-  burnsideA315x_card_sup (Subgroup.set_mul_normalizer_comm (Y : Set A) X fun _ hy => hYX hy).symm
-    hXY
 
 theorem burnsideAut_case5_core_aux {Lb I J Φ Sb H₀ Bb : Subgroup A}
     (hSbLb : Sb ≤ Lb) (hLbI : Lb ≤ I) (hIJ : I ≤ J)
@@ -203,9 +159,9 @@ theorem burnsideAut_case5_core_aux {Lb I J Φ Sb H₀ Bb : Subgroup A}
     obtain ⟨h, hh, φ, hφ, rfl⟩ := hdec b hb
     exact Subgroup.mul_mem_sup (hH₁H₀ hh) hφ
   have hcardF : Nat.card ↥(H₀ ⊔ F) = Nat.card H₀ * Nat.card F :=
-    burnsideAut_card_sup_of_le_normalizer hFH₀n hH₀F
+    ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hFH₀n hH₀F
   have hcardFdvd : Nat.card F ∣ Nat.card Bb := by
-    have h1 : Bb.relIndex (H₀ ⊔ Bb) = Bb.relIndex H₀ := burnsideA315x_relIndex_sup hBH₀
+    have h1 : Bb.relIndex (H₀ ⊔ Bb) = Bb.relIndex H₀ := LocalAnalysis.WeakClosure81.relIndex_sup_eq_relIndex_of_le_normalizer hBH₀
     have h2 : Bb.relIndex (H₀ ⊔ Bb) * Nat.card ↥(Bb ⊓ (H₀ ⊔ Bb)) = Nat.card ↥(H₀ ⊔ Bb) :=
       Subgroup.relIndex_mul_card Bb (H₀ ⊔ Bb)
     have h3 : Bb.relIndex H₀ * Nat.card ↥(Bb ⊓ H₀) = Nat.card H₀ := Subgroup.relIndex_mul_card Bb H₀
@@ -224,7 +180,7 @@ theorem burnsideAut_case5_core_aux {Lb I J Φ Sb H₀ Bb : Subgroup A}
     exact (Nat.eq_of_mul_eq_mul_left hpos h5).symm
   have hFodd : Odd (Nat.card F) := Odd.of_dvd_nat hBodd hcardFdvd
   have hHcard : Nat.card H = Nat.card H₁ * Nat.card F₀ :=
-    burnsideAut_card_sup_of_le_normalizer hF₀H₁n hH₁F₀
+    ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hF₀H₁n hH₁F₀
   have hHodd : Odd (Nat.card H) := by
     rw [hHcard]
     exact Nat.odd_mul.2 ⟨Odd.of_dvd_nat hH₀odd (Subgroup.card_dvd_of_le hH₁H₀),
@@ -268,7 +224,7 @@ theorem burnsideAut_case5_core_aux {Lb I J Φ Sb H₀ Bb : Subgroup A}
   have hSbH : Sb ⊓ H = ⊥ := disjoint_iff.1 (burnsideAut_disjoint_of_odd hSb2 hHodd)
   have hindex : H.relIndex (Sb ⊔ H) = Nat.card Sb := by
     have hHn : H ≤ Subgroup.normalizer (Sb : Set A) := hHle.trans inf_le_right
-    rw [burnsideA315x_relIndex_sup hHn]
+    rw [LocalAnalysis.WeakClosure81.relIndex_sup_eq_relIndex_of_le_normalizer hHn]
     have h1 := Subgroup.relIndex_mul_card H Sb
     rw [inf_comm, hSbH] at h1
     simpa using h1
@@ -379,16 +335,16 @@ theorem burnsideAut_case5_core {Lb I J Φ Sb H₀ Bb : Subgroup A}
   have hBle : Bb ≤ H₀.map ψ ⊔ Φ.map ψ := by
     rw [← hCe, ← Subgroup.map_sup]
     exact Subgroup.map_mono inf_le_right
-  have hIψ : I.map ψ = I := burnsideAut_map_conj_self heI
+  have hIψ : I.map ψ = I := ggRCS_map_conj_eq_of_mem heI
   have hNψ : (Subgroup.normalizer (Sb : Set A)).map ψ = Subgroup.normalizer (Sb : Set A) :=
-    burnsideAut_map_conj_self heN
-  have hSbψ : Sb.map ψ = Sb := burnsideAut_map_conj_self he
+    ggRCS_map_conj_eq_of_mem heN
+  have hSbψ : Sb.map ψ = Sb := ggRCS_map_conj_eq_of_mem he
   have hΦ'I : Φ.map ψ ≤ Subgroup.normalizer (I : Set A) :=
     burnsideAut_map_conj_le_normalizer (Subgroup.le_normalizer heI) hΦI
   have hIΦ'' : I ⊓ Φ.map ψ = ⊥ := by
     rw [eq_bot_iff]
     intro x ⟨hxI, hxΦ⟩
-    have h1 : e⁻¹ * x * e ∈ Φ := burnsideAut_mem_map_conj.1 hxΦ
+    have h1 : e⁻¹ * x * e ∈ Φ := mem_conj_map.1 hxΦ
     have h2 : e⁻¹ * x * e ∈ I := I.mul_mem (I.mul_mem (I.inv_mem heI) hxI) heI
     have h3 := hIΦ' h1 h2
     have : x = e * (e⁻¹ * x * e) * e⁻¹ := by group
@@ -423,23 +379,6 @@ section Borel
 @[expose] def burnsideAut_SolvBorel (X : Type) [Group X] (S : Subgroup X) : Prop :=
   ∀ Y : Subgroup X, S ≤ Y → Group.IsSolvable ↥Y → Y ≤ Subgroup.normalizer (S : Set X)
 
-theorem burnsideAut_le_of_sylow {G : Type} [Group G] [Finite G] {S P L : Subgroup G}
-    (hS : CFSG.QuasithinUnique.IsSylowTwoOf S L) (hSP : S ≤ P) (hPL : P ≤ L)
-    (hP : IsPGroup 2 P) : P ≤ S := by
-  have h1 := Subgroup.relIndex_mul_relIndex S P L hSP hPL
-  have h2 : S.relIndex P ∣ Nat.card P := Subgroup.relIndex_dvd_card S P
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  rw [hk] at h2
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h2
-  rcases j with _ | j
-  · simp only [pow_zero] at hj
-    exact Subgroup.relIndex_eq_one.1 hj
-  · exfalso
-    apply hS.2.2
-    change 2 ∣ S.relIndex L
-    rw [← h1, hj]
-    exact Dvd.dvd.mul_right (dvd_pow_self 2 (Nat.succ_ne_zero j)) _
-
 theorem burnsideAut_le_normalizer_of_hyp {G : Type} [Group G] {L T B : Subgroup G}
     (h : CFSG.Quasithin.A315Hyp L T B)
     (hsb : burnsideAut_SolvBorel ↥L ((T ⊓ L).subgroupOf L)) :
@@ -471,7 +410,7 @@ theorem burnsideAut_le_normalizer_of_hyp {G : Type} [Group G] {L T B : Subgroup 
       exact (Nat.coprime_two_left.2 h.odd).symm.pow_right k
     · intro g
       have hg : (g : G) ∈ ((B ⊔ T : Subgroup G) : Set G) := g.2
-      rw [burnsideA315x_coe_sup h.perm] at hg
+      rw [coe_sup_eq_mul_of_mul_comm h.perm] at hg
       obtain ⟨b, hb, t, ht, hbt⟩ := hg
       exact ⟨⟨b, hBle hb⟩, hb, ⟨t, hTle ht⟩, ht, Subtype.ext hbt.symm⟩
   set Y : Subgroup G := X ⊓ L with hY

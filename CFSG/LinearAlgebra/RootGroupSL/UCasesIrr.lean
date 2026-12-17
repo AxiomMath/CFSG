@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.SpecialLinearGroup
 import Mathlib.LinearAlgebra.Projectivization.Action
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 public section
 
@@ -98,7 +99,7 @@ private theorem comp_algebraLinearMap_mem_of_stable_hom_to
           Matrix.replicateRow Unit (fun j => f (Module.finBasis k X j)) := by
       ext i j
       simp [LinearMap.toMatrix_apply, Matrix.mul_apply, Matrix.one_apply, Finsupp.single_apply,
-        mul_comm, eq_comm]
+        mul_comm]
     have hsum : dotProduct (fun j => f (Module.finBasis k X j))
         (fun i => (Module.finBasis k X).repr w i) = f w := by
       have h := congrArg f ((Module.finBasis k X).sum_repr w)
@@ -149,7 +150,7 @@ private theorem smulRightLinearMap_mem_of_stable_hom_from
           Matrix.replicateRow Unit (fun j => f (Module.finBasis k X j)) := by
       ext i j
       simp [LinearMap.toMatrix_apply, Matrix.mul_apply, Matrix.one_apply, Finsupp.single_apply,
-        mul_comm, eq_comm]
+        mul_comm]
     have hsum : dotProduct (fun j => f (Module.finBasis k X j))
         (fun i => (Module.finBasis k X).repr w i) = f w := by
       have h := congrArg f ((Module.finBasis k X).sum_repr w)

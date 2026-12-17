@@ -6,13 +6,14 @@ public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6RatLabelOuterD
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6FrobAdd
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6FrobData
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6CompLabel
-public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TableT
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6RatQS
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6RatDistinct
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6RatTransfer
 import CFSG.Quasithin.H13.NQTermLinearThreeTools
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TableTStatic
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TableTTransport
+public import Certificates.Certificate707001
+import CFSG.Shared.Certificates.Kernel.E6TT.Glue
 
 public section
 
@@ -20,17 +21,6 @@ namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroups CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-private theorem exists_componentRoots_eq_of_kernelRoots_eq {τ : Tag} {M M' : Type*}
-    [CommGroup M] [CommGroup M']
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
-    (h : kernelRoots χ = kernelRoots χ') (i' : KernelComponent χ') :
-    ∃ i : KernelComponent χ, componentRoots χ i = componentRoots χ' i' := by
-  induction i' using Quotient.inductionOn with
-  | h a =>
-    obtain ⟨α, hα'⟩ := a
-    exact ⟨⟦⟨α, h.ge hα'⟩⟧,
-      CFSG.LieType.Chevalley.OddToralOrdinary.componentRoots_eq_of_kernelRoots_eq h (h.ge hα') hα'⟩
 
 section Certificates
 
@@ -104,7 +94,7 @@ theorem e6_lang_rationalComponents
     obtain ⟨i'', hi''⟩ := exists_componentRoots_eq_of_kernelRoots_eq hker i'
     obtain ⟨kk, hkk⟩ := horbit i''
     exact ⟨kk, hkk.trans hi''⟩
-  have hTres := e6TableT_sound S.ρ v ((S.D.q : ℕ) : ZMod 3)
+  have hTres := CertificateChecks.KernelE6TT.e6TableT_kernel S.ρ v ((S.D.q : ℕ) : ZMod 3)
     (frobRootMap_map_add S.D S.frob) (fun γ hγ => (S.frob.isRoot_iff γ).2 hγ)
     (frobRootMap_e6_admissible S hT ω hω v hv).1 hvne
     (componentRoots (rootCharHom a) i) (e6_kerComponent_of_component hω v hv i) horbitE
@@ -127,7 +117,7 @@ theorem e6_lang_rationalComponents
       · right; exact hr5
       · rw [hdeg, horb1]
     · obtain ⟨lab, hdeg, hc1, hc2, hc3, hRL⟩ :=
-        rationalLabel_outerD S Nat.prime_three hT hap h1 i hshape hinner hQSi
+        rationalLabel_outerD_aux S Nat.prime_three hT hap h1 i hshape hinner hQSi
       refine ⟨lab, hRL, ?_⟩
       have hk := twistKind_outerD S.ρ (rootCharHom a) i hshape hinner
       refine e6CompLabel_of_outerD (q := S.D.q) (m := 1)
@@ -204,7 +194,7 @@ theorem e6_lang_rationalComponents
       · left; exact hr4
       · rw [hdeg, horb1]
     · obtain ⟨lab, hdeg, hc1, hc2, hc3, hRL⟩ :=
-        rationalLabel_outerD S Nat.prime_three hT hap h1 i hshape hinner hQSi
+        rationalLabel_outerD_aux S Nat.prime_three hT hap h1 i hshape hinner hQSi
       refine ⟨lab, hRL, ?_⟩
       have hk := twistKind_outerD S.ρ (rootCharHom a) i hshape hinner
       refine e6CompLabel_of_outerD (q := S.D.q) (m := 1)

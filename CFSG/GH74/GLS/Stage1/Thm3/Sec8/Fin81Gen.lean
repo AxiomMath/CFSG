@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81Ref
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -105,43 +108,6 @@ theorem exists_hom_two_cyclic (V W : Subgroup G) (hV : IsCyclic V) (hW : IsCycli
         exact ⟨Multiplicative.ofAdd (0, (Multiplicative.toAdd t)), by simp [fn]⟩
 
 
-theorem card_eq_mul_of_factor {S A R : Subgroup G} (hAS : A ≤ S) (hRS : R ≤ S) (hdisj : A ⊓ R = ⊥)
-    (hfac : ∀ s ∈ S, ∃ a ∈ A, ∃ r ∈ R, s = a * r) : Nat.card S = Nat.card A * Nat.card R := by
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective (fun p : A × R => (⟨p.1 * p.2, S.mul_mem (hAS p.1.2) (hRS p.2.2)⟩ : S)) ⟨?_, ?_⟩)
-  · rintro ⟨⟨a, ha⟩, ⟨r, hr⟩⟩ ⟨⟨a', ha'⟩, ⟨r', hr'⟩⟩ h
-    have h1 : a * r = a' * r' := congrArg Subtype.val h
-    have h2 : a'⁻¹ * a = r' * r⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * r) * r⁻¹ := by group
-        _ = a'⁻¹ * (a' * r') * r⁻¹ := by rw [h1]
-        _ = r' * r⁻¹ := by group
-    have h3 : a'⁻¹ * a ∈ A ⊓ R := ⟨A.mul_mem (A.inv_mem ha') ha, by rw [h2]; exact R.mul_mem hr' (R.inv_mem hr)⟩
-    rw [hdisj, Subgroup.mem_bot] at h3
-    have h4 : a = a' := by
-      have := congrArg (fun x => a' * x) h3
-      simpa using this
-    subst h4
-    have h5 : r = r' := by simpa using h1
-    subst h5
-    rfl
-  · rintro ⟨s, hs⟩
-    obtain ⟨a, ha, r, hr, rfl⟩ := hfac s hs
-    exact ⟨(⟨a, ha⟩, ⟨r, hr⟩), rfl⟩
-
-
-theorem inf_pgroups_trivial {P Q : Subgroup G} {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
-    (hP : IsPGroup p P) (hQ : IsPGroup q Q) {x : G} (hxP : x ∈ P) (hxQ : x ∈ Q) : x = 1 := by
-  obtain ⟨a, ha⟩ := hP ⟨x, hxP⟩
-  obtain ⟨b, hb⟩ := hQ ⟨x, hxQ⟩
-  have ha' : x ^ (p ^ a) = 1 := by simpa using congrArg Subtype.val ha
-  have hb' : x ^ (q ^ b) = 1 := by simpa using congrArg Subtype.val hb
-  have h1 := orderOf_dvd_of_pow_eq_one ha'
-  have h2 := orderOf_dvd_of_pow_eq_one hb'
-  have hcop : Nat.Coprime (p ^ a) (q ^ b) :=
-    Nat.Coprime.pow _ _ ((Nat.coprime_primes (Fact.out) (Fact.out)).2 hpq)
-  have h3 : Nat.Coprime (orderOf x) (q ^ b) := Nat.Coprime.coprime_dvd_left h1 hcop
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd h3 h2)
 
 
 theorem exists_fn_fg [Finite G]

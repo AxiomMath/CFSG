@@ -97,12 +97,12 @@ private theorem rootOmega_eq_map_of (t : Track L1 L2 S) {v e : ℤ} {f : G}
       have hyR : f⁻¹ * x * f ∈ pCoreOf 2 (t.Gw 0 1) := by
         have hxR' : x ∈ (pCoreOf 2 (t.Gw 0 1)).map (MulAut.conj f).toMonoidHom :=
           hP ▸ hxR
-        exact (mem_map_conj_iff (K := pCoreOf 2 (t.Gw 0 1)) (g := f)).mp hxR'
+        exact (mem_map_conj_iff' (K := pCoreOf 2 (t.Gw 0 1)) (g := f)).mp hxR'
       have hyQ : (f⁻¹ * x * f) ^ 2 ∈ t.Qv e := by
         rw [show (f⁻¹ * x * f) ^ 2 = f⁻¹ * x ^ 2 * f by
           rw [pow_two, pow_two]; group]
         have hxQ' : x ^ 2 ∈ (t.Qv e).map (MulAut.conj f).toMonoidHom := hQ.symm ▸ hxQ
-        exact (mem_map_conj_iff (K := t.Qv e) (g := f)).mp hxQ'
+        exact (mem_map_conj_iff' (K := t.Qv e) (g := f)).mp hxQ'
       exact ⟨f⁻¹ * x * f, ⟨hyR, hyQ⟩, by group⟩
     · rintro ⟨y, ⟨hyR, hyQ⟩, rfl⟩
       refine ⟨?_, ?_⟩
@@ -223,7 +223,7 @@ private theorem baseSz_facts {a f : ℕ}
       exact hs
     have hx2 : π xL * π xL = 1 := by
       have hsq : xL * xL ∈ pCore 2 ↥L := by
-        refine (F1.mem_pCore_iff_coe (xL * xL)).mpr ?_
+        refine (A38c8.mem_pCore_iff_coe' (xL * xL)).mpr ?_
         rw [hQ0]
         simpa [Subgroup.coe_mul, pow_two] using hxQ
       have h1 : (QuotientGroup.mk (xL * xL) : oTwoQuot ↥L) = 1 :=
@@ -237,7 +237,7 @@ private theorem baseSz_facts {a f : ℕ}
     have hpcL : ⁅xL, sL⁆ ∈ pCore 2 ↥L := by
       have h := MonoidHom.mem_ker.mpr hpi
       rwa [show π.ker = pCore 2 ↥L from QuotientGroup.ker_mk' _] at h
-    have hcoe := (F1.mem_pCore_iff_coe ⁅xL, sL⁆).mp hpcL
+    have hcoe := (A38c8.mem_pCore_iff_coe' ⁅xL, sL⁆).mp hpcL
     rw [hQ0] at hcoe
     simpa [commutatorElement_def] using hcoe
   have hclos : closure {x : G | x ∈ pCoreOf 2 (t.Gw 0 1) ∧ x ^ 2 ∈ t.Qv 0} = X0 := by
@@ -271,7 +271,7 @@ private theorem sq_mem_Q2_of_mem_S {a f : ℕ}
     rw [QuotientGroup.mk_mul]
     simpa [π] using h1
   have h3 : xL * xL ∈ pCore 2 ↥L := (QuotientGroup.eq_one_iff (xL * xL)).mp h2
-  have h4 := (F1.mem_pCore_iff_coe (xL * xL)).mp h3
+  have h4 := (A38c8.mem_pCore_iff_coe' (xL * xL)).mp h3
   rw [hQ] at h4
   simpa [Subgroup.coe_mul, pow_two] using h4
 
@@ -326,7 +326,7 @@ private theorem S_commutator_le_Q2 {a f : ℕ}
   have hpcL : ⁅xL, yL⁆ ∈ pCore 2 ↥L := by
     have h := MonoidHom.mem_ker.mpr hpi
     rwa [show π.ker = pCore 2 ↥L from QuotientGroup.ker_mk' _] at h
-  have hcoe := (F1.mem_pCore_iff_coe ⁅xL, yL⁆).mp hpcL
+  have hcoe := (A38c8.mem_pCore_iff_coe' ⁅xL, yL⁆).mp hpcL
   rw [hQ] at hcoe
   simpa [commutatorElement_def] using hcoe
 
@@ -337,13 +337,13 @@ private theorem mem_pCoreOf_Gw_move_iff (t : Track L1 L2 S) {v : ℤ} {f : G}
   have hP : pCoreOf 2 (t.Gw v (v + 1)) =
       (pCoreOf 2 (t.Gw 0 1)).map (MulAut.conj f).toMonoidHom := by
     rw [← hG, pCoreOf_map_mulEquiv]
-  rw [hP, mem_map_conj_iff]
+  rw [hP, mem_map_conj_iff']
 
 omit [Finite G] in
 private theorem mem_Qv_move_iff (t : Track L1 L2 S) {v e : ℤ} {f : G}
     (hQ : (t.Qv e).map (MulAut.conj f).toMonoidHom = t.Qv v) {x : G} :
     x ∈ t.Qv v ↔ f⁻¹ * x * f ∈ t.Qv e := by
-  rw [← hQ, mem_map_conj_iff]
+  rw [← hQ, mem_map_conj_iff']
 
 private theorem Qv_le_pCoreOf_Gw {a f : ℕ}
     (hfr : Frame L1 L2 S a f) (v : ℤ) :
@@ -372,7 +372,7 @@ theorem mem_rootOmega_iff {a f : ℕ} (hfr : Frame L1 L2 S a f)
   classical
   by_cases hv : Even v
   · obtain ⟨X0, hmem, -, -, -, -, hclos⟩ := baseSz_facts t hfr
-    rw [rootOmega_eq_map t v, ite_eq_left hv, hclos, mem_map_conj_iff, hmem]
+    rw [rootOmega_eq_map t v, ite_eq_left hv, hclos, mem_map_conj_iff', hmem]
     constructor
     · rintro ⟨hyS, hyQ⟩
       refine ⟨(mem_pCoreOf_Gw_move_iff t (map_Gw_moveElt t v)).mpr ?_,
@@ -390,7 +390,7 @@ theorem mem_rootOmega_iff {a f : ℕ} (hfr : Frame L1 L2 S a f)
       · have h := (mem_Qv_move_iff t (map_Qv_zero_moveElt t hv) (x := x ^ 2)).mp hxQ
         rwa [t.Qv_zero, show (moveElt t v)⁻¹ * x ^ 2 * moveElt t v =
           ((moveElt t v)⁻¹ * x * moveElt t v) ^ 2 by rw [pow_two, pow_two]; group] at h
-  · rw [rootOmega_eq_map t v, ite_eq_right hv, base_closure_one t hfr, mem_map_conj_iff]
+  · rw [rootOmega_eq_map t v, ite_eq_right hv, base_closure_one t hfr, mem_map_conj_iff']
     constructor
     · intro hyS
       refine ⟨(mem_pCoreOf_Gw_move_iff t (map_Gw_moveElt t v)).mpr ?_,
@@ -496,7 +496,7 @@ private theorem base_zero_closure_le_sup {a f : ℕ}
     have hdQ : d ∈ normalizer (Q1 L1 L2 S : Set G) :=
       (le_normalizer_pCoreOf 2 (P1 L1 L2 S)) hdP
     have hdXQ : d ∈ normalizer ((X ⊔ Q1 L1 L2 S : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup (X := Subgroup.zpowers d) (zpowers_le.mpr hdX)
+      A1a.le_normalizer_sup (K := Subgroup.zpowers d) (zpowers_le.mpr hdX)
         (zpowers_le.mpr hdQ) (mem_zpowers d)
     have hdSL : d ∈ normalizer ((S ⊓ L1 : Subgroup G) : Set G) := by
       have hd' := t.hD1hall.1 hd
@@ -593,7 +593,7 @@ private theorem base_one_closure_le_sup {a f : ℕ}
     have hdQ : d ∈ normalizer (Q2 L1 L2 S : Set G) :=
       (le_normalizer_pCoreOf 2 (P2 L1 L2 S)) hdP
     have hdXQ : d ∈ normalizer ((X ⊔ Q2 L1 L2 S : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup (X := Subgroup.zpowers d) (zpowers_le.mpr hdX)
+      A1a.le_normalizer_sup (K := Subgroup.zpowers d) (zpowers_le.mpr hdX)
         (zpowers_le.mpr hdQ) (mem_zpowers d)
     have hdSL : d ∈ normalizer ((S ⊓ L2 : Subgroup G) : Set G) := by
       have hd' := t.hD2hall.1 hd
@@ -671,7 +671,7 @@ theorem rootOmega_le_sup {a f : ℕ} (hfr : Frame L1 L2 S a f)
         (pCoreOf 2 (t.Gw 0 1)).map (MulAut.conj f).toMonoidHom := by
       rw [← hG, pCoreOf_map_mulEquiv]
     have hx' : x ∈ (pCoreOf 2 (t.Gw 0 1)).map (MulAut.conj f).toMonoidHom := hP ▸ hXR hxX
-    have hy' := (mem_map_conj_iff (K := pCoreOf 2 (t.Gw 0 1)) (g := f)).mp hx'
+    have hy' := (mem_map_conj_iff' (K := pCoreOf 2 (t.Gw 0 1)) (g := f)).mp hx'
     simpa [MulAut.conj_apply] using hy'
   have hYK : t.K ≤ normalizer (Y : Set G) := by
     intro k hk
@@ -700,7 +700,7 @@ theorem rootOmega_le_sup {a f : ℕ} (hfr : Frame L1 L2 S a f)
       simpa [Y, MulAut.conj_apply] using h
     have hyQ : f⁻¹ * x * f ∈ t.Qv e := hle hy
     have hxmap : x ∈ (t.Qv e).map (MulAut.conj f).toMonoidHom :=
-      (mem_map_conj_iff (K := t.Qv e) (g := f)).mpr hyQ
+      (mem_map_conj_iff' (K := t.Qv e) (g := f)).mpr hyQ
     rwa [hQ] at hxmap
   have hbase : closure {x : G | x ∈ pCoreOf 2 (t.Gw 0 1) ∧ x ^ 2 ∈ t.Qv e} ≤
       Y ⊔ t.Qv e := by
@@ -784,7 +784,7 @@ private theorem exists_mul_of_mem_Gv_zero
   have hx1Q : t.x₁ ∈ normalizer (Q1 L1 L2 S : Set G) :=
     (le_normalizer_pCoreOf 2 (P1 L1 L2 S)) t.track.x₁_mem
   have hx1N : t.x₁ ∈ normalizer (L : Set G) :=
-    F1.le_normalizer_sup (X := Subgroup.zpowers t.x₁) (zpowers_le.mpr hx1L1)
+    A1a.le_normalizer_sup (K := Subgroup.zpowers t.x₁) (zpowers_le.mpr hx1L1)
       (zpowers_le.mpr hx1Q) (mem_zpowers t.x₁)
   have hmapL : L.map (MulAut.conj t.x₁).toMonoidHom = L :=
     (Subgroup.mem_normalizer_iff_map_conj_eq).mp hx1N
@@ -896,7 +896,7 @@ private theorem exists_mul_of_mem_Gv_one
   have hx2QN : t.x₂ ∈ normalizer (Q2 L1 L2 S : Set G) :=
     (le_normalizer_pCoreOf 2 (P2 L1 L2 S)) t.track.x₂_mem
   have hx2N : t.x₂ ∈ normalizer (L : Set G) :=
-    F1.le_normalizer_sup (X := Subgroup.zpowers t.x₂)
+    A1a.le_normalizer_sup (K := Subgroup.zpowers t.x₂)
       (zpowers_le.mpr (hP2L2 t.track.x₂_mem)) (zpowers_le.mpr hx2QN) (mem_zpowers t.x₂)
   have hmapL : L.map (MulAut.conj t.x₂).toMonoidHom = L :=
     (Subgroup.mem_normalizer_iff_map_conj_eq).mp hx2N
@@ -1015,7 +1015,7 @@ private theorem mem_Gv_map_inv_of_mem {v e : ℤ} {f : G}
     (hGv : (t.Gv e).map (MulAut.conj f).toMonoidHom = t.Gv v) {x : G}
     (hx : x ∈ t.Gv v) : f⁻¹ * x * f ∈ t.Gv e := by
   have hxmap : x ∈ (t.Gv e).map (MulAut.conj f).toMonoidHom := hGv.symm ▸ hx
-  have h := (mem_map_conj_iff (K := t.Gv e) (g := f)).mp hxmap
+  have h := (mem_map_conj_iff' (K := t.Gv e) (g := f)).mp hxmap
   simpa [MulAut.conj_apply] using h
 
 omit [Finite G] in
@@ -1095,7 +1095,7 @@ theorem exists_mul_of_mem_Gv
         simpa [Y, MulAut.conj_apply] using h
       have hyQ := hle hy
       have hxmap : x ∈ (t.Qv 0).map (MulAut.conj f).toMonoidHom :=
-        (mem_map_conj_iff (K := t.Qv 0) (g := f)).mpr hyQ
+        (mem_map_conj_iff' (K := t.Qv 0) (g := f)).mpr hyQ
       rwa [hQ] at hxmap
     have hY1 : ∀ x ∈ pCoreOf 2 (t.Gw 0 1), x ^ 2 ∈ t.Qv 0 →
         x ∈ Y ⊔ t.Qv 0 := by
@@ -1164,7 +1164,7 @@ theorem exists_mul_of_mem_Gv
         simpa [Y, MulAut.conj_apply] using h
       have hyQ := hle hy
       have hxmap : x ∈ (t.Qv 1).map (MulAut.conj f).toMonoidHom :=
-        (mem_map_conj_iff (K := t.Qv 1) (g := f)).mpr hyQ
+        (mem_map_conj_iff' (K := t.Qv 1) (g := f)).mpr hyQ
       rwa [hQ] at hxmap
     have hY1 : ∀ x ∈ pCoreOf 2 (t.Gw 1 2), x ^ 2 ∈ t.Qv 1 →
         x ∈ Y ⊔ t.Qv 1 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.Attach
 public import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.PermAut
 public import CFSG.Permutation.SymmetricCoxeter
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -44,19 +45,6 @@ omit [Finite G] in
 private theorem pt_last (h : n - 1 < n) : pt c att (n - 1) h = att.ρ := by
   simp [pt, relabel]
 
-private theorem disjoint_swap_swap_of_ne {α : Type*} [DecidableEq α] {a b d e : α}
-    (had : a ≠ d) (hae : a ≠ e) (hbd : b ≠ d) (hbe : b ≠ e) :
-    (swap a b).Disjoint (swap d e) := by
-  intro x
-  by_cases hx : x = a ∨ x = b
-  · right
-    apply swap_apply_of_ne_of_ne
-    · rcases hx with rfl | rfl <;> assumption
-    · rcases hx with rfl | rfl <;> assumption
-  · left
-    push Not at hx
-    exact swap_apply_of_ne_of_ne hx.1 hx.2
-
 omit [Finite G] in
 private theorem braid_of_orderOf_three {x y : G} (hx : x * x = 1) (hy : y * y = 1)
     (h : orderOf (x * y) = 3) : x * y * x = y * x * y := by
@@ -85,7 +73,7 @@ private theorem τ_isSwap (i : ℕ) (h : i + 1 < n) : (τ c att i h).IsSwap :=
 omit [Finite G] in
 private theorem τ_disjoint {i j : ℕ} (hi : i + 1 < n) (hj : j + 1 < n) (hij : i + 2 ≤ j) :
     (τ c att i hi).Disjoint (τ c att j hj) := by
-  refine disjoint_swap_swap_of_ne ?_ ?_ ?_ ?_ <;>
+  refine swap_disjoint ?_ ?_ ?_ ?_ <;>
     exact fun e => absurd (pt_injective e) (by omega)
 
 omit [Finite G] in

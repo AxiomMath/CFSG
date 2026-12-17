@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.BorelOvergroupHolds
 public import CFSG.StronglyEmbedded.BenderCentre
 public import CFSG.CGT.Timmesfeld75.ListWCSzU3
+import CFSG.Shared.Open.Catalog
 
 public section
 

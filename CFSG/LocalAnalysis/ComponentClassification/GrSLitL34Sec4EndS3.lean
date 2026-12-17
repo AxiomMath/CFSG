@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndS3
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4EndS
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndS2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,34 +16,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open Matrix
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem subgroupOf_map_subtype_eq'' {M : Subgroup X} (L : Subgroup M) :
-    (L.map M.subtype).subgroupOf M = L := by
-  rw [← comap_subtype, comap_map_eq_self_of_injective M.subtype_injective]
-
-omit [Finite X] in
-theorem mem_normalizer_centralizer {B : Subgroup X} {s : X}
-    (hs : s ∈ normalizer (B : Set X)) : s ∈ normalizer (centralizer (B : Set X) : Set X) := by
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [mem_centralizer_iff] at hh ⊢
-    intro b hb
-    have hb' : s⁻¹ * b * s⁻¹⁻¹ ∈ B := (mem_normalizer_iff.mp (inv_mem hs) b).mp hb
-    have h1 := hh _ hb'
-    calc b * (s * h * s⁻¹) = s * ((s⁻¹ * b * s⁻¹⁻¹) * h) * s⁻¹ := by group
-      _ = s * (h * (s⁻¹ * b * s⁻¹⁻¹)) * s⁻¹ := by rw [h1]
-      _ = s * h * s⁻¹ * b := by group
-  · intro hh
-    rw [mem_centralizer_iff] at hh ⊢
-    intro b hb
-    have hb' : s * b * s⁻¹ ∈ B := (mem_normalizer_iff.mp hs b).mp hb
-    have h1 := hh _ hb'
-    calc b * h = s⁻¹ * ((s * b * s⁻¹) * (s * h * s⁻¹)) * s := by group
-      _ = s⁻¹ * ((s * h * s⁻¹) * (s * b * s⁻¹)) * s := by rw [h1]
-      _ = h * b := by group
 
 theorem exists_fourCube_model {S T N : Subgroup X} (hS : ∃ P : Sylow 2 X, (P : Subgroup X) = S)
     (hN : N = normalizer (T : Set X)) (hTS : T ≤ S) (hSN : S ≤ N)
@@ -88,7 +63,7 @@ theorem exists_fourCube_model {S T N : Subgroup X} (hS : ∃ P : Sylow 2 X, (P :
       ((subgroupOfEquivOfLe hTN).trans eT)
   have hsupT : (T ⊔ oddIn N).subgroupOf N = T₀ ⊔ O := by
     unfold oddIn
-    rw [subgroupOf_sup hTN (map_subtype_le _), subgroupOf_map_subtype_eq'']
+    rw [subgroupOf_sup hTN (map_subtype_le _), EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
   have hOker : O ≤ f.ker := by
     rw [hfk, hsupT]
     exact le_sup_right
@@ -261,7 +236,7 @@ theorem l34EndInvolutions_of_inputs (hcls : L34CyclicInvolutionClassFact) {G : T
     ∀ y ∈ S ⊓ J, y * y = 1 → y ≠ 1 → ∃ g : G, y = g⁻¹ * a * g := by
   obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
   set P : Subgroup G := S ⊓ J with hPdef
   have hP : IsSylowTwoIn P J := isSylowTwoIn_inf hS
   have hZJ : zStarIn J ≤ J := map_subtype_le _
@@ -298,7 +273,7 @@ theorem l34EndStructureRestStep_of_inputs (hcls : L34CyclicInvolutionClassFact)
   rcases hE4 G a x J S A hset hcent hZ hrun hZc hZ4 hQc hinv hSyl hInv B hBSJ hB8 hBZ hSB hBcen
       hBaut _ rfl with ⟨⟨eT⟩, hCT, f, hfs, hfk⟩ | ⟨c, hcS, hc2, hcK, hTc⟩
   · have hSN : S ≤ normalizer ((S ⊓ centralizer (B : Set G) : Subgroup G) : Set G) :=
-      fun s hs => inf_mem_normalizer (le_normalizer hs) (mem_normalizer_centralizer (hSB hs))
+      fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hs) (mem_normalizer_centralizer_of_mem_normalizer (hSB hs))
     exact exists_fourCube_model hSyl rfl inf_le_left hSN eT hCT f hfs hfk
   · exact (hE6 G a x J S A hset hcent hZ hrun hZc hZ4 hQc hinv hSyl hInv B hBSJ hB8 hBZ hSB
       hBcen hBaut c hcS hc2 hcK hTc).elim

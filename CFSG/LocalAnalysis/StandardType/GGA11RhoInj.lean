@@ -9,9 +9,6 @@ open CFSG CFSG.Assembly CFSG.StandardType Matrix CFSG.LieType.Universal
 
 namespace CFSG.StandardType.A11
 
-private theorem a11ri_swapBlocks_three : swapBlocks 3 = 1 := by
-  decide
-
 private theorem a11ri_swap01 :
     Equiv.swap ((0 : Fin 8).castSucc) ((0 : Fin 8).succ) = (Equiv.swap (0 : Fin 9) 1) := by
   decide
@@ -19,18 +16,6 @@ private theorem a11ri_swap01 :
 private theorem a11ri_swap12 :
     Equiv.swap ((1 : Fin 8).castSucc) ((1 : Fin 8).succ) = (Equiv.swap (1 : Fin 9) 2) := by
   decide
-
-private theorem a11ri_coe_permSL_simple (k : Fin 8) :
-    (((permSL 8) (Equiv.swap k.castSucc k.succ) : SL 9) : Matrix (Fin 9) (Fin 9) F2)
-      = signedPerm (Equiv.swap k.castSucc k.succ) (1 : Fin 9 → F2) := by
-  have hhom : typeAWeylHom 8 (Equiv.swap k.castSucc k.succ) =
-      (coxeterMatrix (isFiniteType_A 8)).toCoxeterSystem.simple k :=
-    typeARealizes_inj 8 (typeAWeylOf_spec 8 (Equiv.swap k.castSucc k.succ))
-      (typeARealizes_simple 8 k)
-  change (((slWeylLift 8 two_eq_zero) (typeAWeylHom 8 (Equiv.swap k.castSucc k.succ)) :
-    SL 9) : Matrix (Fin 9) (Fin 9) F2) = _
-  rw [hhom, slWeylLift_simple]
-  exact coe_weylRep_of_two 8 two_eq_zero k
 
 private theorem a11ri_coe_permSL_01 :
     (((permSL 8) (Equiv.swap (0 : Fin 9) 1) : SL 9) : Matrix (Fin 9) (Fin 9) F2)
@@ -74,13 +59,13 @@ private theorem a11ri_permSL_three_ne_one :
 
 private theorem a11ri_trAt_three_01 :
     trAt 3 (0 : Fin 12) 1 = permSL 8 (Equiv.swap (0 : Fin 9) (1 : Fin 9)) := by
-  simp only [trAt, a11ri_swapBlocks_three, Equiv.Perm.one_apply]
+  simp only [trAt, a11rc_swapBlocks_three, Equiv.Perm.one_apply]
   rw [dite_eq_left (by decide : (0 : Fin 12).val < 9 ∧ (1 : Fin 12).val < 9 ∧ (0 : Fin 12) ≠ 1)]
   rfl
 
 private theorem a11ri_trAt_three_12 :
     trAt 3 (1 : Fin 12) 2 = permSL 8 (Equiv.swap (1 : Fin 9) (2 : Fin 9)) := by
-  simp only [trAt, a11ri_swapBlocks_three, Equiv.Perm.one_apply]
+  simp only [trAt, a11rc_swapBlocks_three, Equiv.Perm.one_apply]
   rw [dite_eq_left (by decide : (1 : Fin 12).val < 9 ∧ (2 : Fin 12).val < 9 ∧ (1 : Fin 12) ≠ 2)]
   rfl
 

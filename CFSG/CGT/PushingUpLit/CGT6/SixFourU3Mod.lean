@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourU3Nat
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourU3Gen
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourMod
+import CFSG.Shared.CGT.PushingUpLit.Defs
 
 public section
 

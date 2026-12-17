@@ -51,7 +51,7 @@ theorem card_fund_mul_of_central {X : Type} [Group X] (hodd : Odd (Nat.card K))
   have hbij : Nat.card Fund = Nat.card (fundSet Q) := by
     refine Nat.card_eq_of_bijective (fun R => ⟨R.1.map π, hmap _ R.2⟩) ⟨?_, ?_⟩
     · intro R₁ R₂ h
-      exact Subtype.ext (ModelFacts.eq_of_map_eq_of_isPerfect π hker (hperf _ R₁.2)
+      exact Subtype.ext (StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker (hperf _ R₁.2)
         (hperf _ R₂.2) (congrArg Subtype.val h))
     · rintro ⟨L, hL⟩
       obtain ⟨R, hR, rfl⟩ := hsurj L hL

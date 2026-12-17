@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6TwoBasic
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -152,7 +153,7 @@ theorem fixedRoot_mem_closure_odd_of_torus [CharP K 2] {f : ℕ} (hf : 1 ≤ f) 
       c * t = t * c ∧ Odd (orderOf c)} := by
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   obtain ⟨hxr, hxΓ⟩ := Subgroup.mem_inf.1 hx
-  rw [CFSG.LieType.Chevalley.rootSpan_singleton] at hxr
+  rw [Quasithin.SmithCurtis.Chev.rootSpan_singleton] at hxr
   obtain ⟨c, hc⟩ := mem_rootSubgroup.1 hxr
   have hF := ((mem_twistedFixedGroup_iff_twistHom _ _ _).1 hxΓ).2
   rw [← hc, twistHom_pinnedX_eq_of_charTwo h2 _ hγ, hργ] at hF

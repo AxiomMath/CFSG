@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ThmCDefs
 public import CFSG.LocalAnalysis.OddStandard.ThmCTGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,29 +12,9 @@ namespace CFSG.OddStandard.ThmC.T
 open CFSG.GH74.GLS.Bg.TwoGroups CFSG.GH74.GLS.Bg.TwoGroups.L23
 open scoped commutatorElement
 
-theorem orderOf_eq_two_iff_sq {G : Type*} [Group G] {x : G} :
-    orderOf x = 2 ↔ x * x = 1 ∧ x ≠ 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [orderOf_eq_prime_iff, pow_two]
-
 section Equiv
 
 variable {P Q : Type*} [Group P] [Group Q]
-
-theorem mem_center_equiv_iff (e : P ≃* Q) (x : P) :
-    x ∈ Subgroup.center P ↔ e x ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h q
-    obtain ⟨p, rfl⟩ := e.surjective q
-    rw [← map_mul, ← map_mul, h p]
-  · intro h p
-    apply e.injective
-    rw [map_mul, map_mul, h (e p)]
-
-theorem card_comap_equiv (e : P ≃* Q) (H : Subgroup Q) :
-    Nat.card (H.comap e.toMonoidHom) = Nat.card H :=
-  Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun _ => Iff.rfl)
 
 end Equiv
 
@@ -109,8 +91,8 @@ theorem isTwoE16_of_equiv : IsTwoE16 P (A.comap e.toMonoidHom) (B.comap e.toMono
     exact h.symm
   ne := fun h => A_ne_B ((MulEquiv.comapSubgroup e).injective h)
   card_center := card_center_of_equiv e
-  card_left := (card_comap_equiv e A).trans card_A
-  card_right := (card_comap_equiv e B).trans card_B
+  card_left := (card_comap_mulEquiv e A).trans card_A
+  card_right := (card_comap_mulEquiv e B).trans card_B
   sq_left := fun x hx => e.injective (by
     rw [map_mul, map_one]
     exact sq_eq_one_of_mem_A hx)

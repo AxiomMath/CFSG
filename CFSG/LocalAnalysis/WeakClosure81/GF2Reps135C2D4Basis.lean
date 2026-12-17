@@ -1,24 +1,13 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42D4Main
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.LieType.Chevalley
-
-private lemma w183_zmod_two_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  have hle : c.val ≤ 1 := by
-    have := ZMod.val_lt c
-    omega
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hle with h | h
-  · left
-    rw [← ZMod.natCast_zmod_val c, h]
-    norm_num
-  · right
-    rw [← ZMod.natCast_zmod_val c, h]
-    norm_num
 
 theorem exists_fixedField_basis {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K)
     {f : ℕ} (hk : Nat.card (trialityFixedField K σ.toRingHom) = 2 ^ f) :
@@ -54,7 +43,7 @@ theorem exists_fixedField_basis {K : Type} [Field K] [Finite K] [CharP K 2] (σ 
       exact h
     rw [hcoe]
     refine AddSubgroup.sum_mem _ fun j _ => ?_
-    rcases w183_zmod_two_eq_zero_or_one (B.repr e' j) with hc | hc
+    rcases zmod2_cases (B.repr e' j) with hc | hc
     · rw [hc, zero_smul]
       simp
     · rw [hc, one_smul]

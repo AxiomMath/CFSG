@@ -27,9 +27,6 @@ structure NatTailData (G T Ê : Subgroup Γ) : Prop where
   baum_le : baum T ≤ Subgroup.normalizer (Ê : Set Γ)
   caseTwo : baum T ⊔ Ê = G → ∃ V : Subgroup Γ, ThreeEightHyp G T V
 
-theorem le_of_isSubnormal_bhs {L K : Subgroup Γ} (h : IsSubnormal L K) : L ≤ K :=
-  h.le
-
 variable [Finite Γ] {G T : Subgroup Γ}
 
 theorem false_of_subnormal_block (h : MinCex G T) (h4 : Seven4 G T) {F : Subgroup Γ}

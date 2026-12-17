@@ -7,6 +7,8 @@ public import Certificates.Kernel.GammaU.ColPt
 public import Certificates.Kernel.GammaU.S0Bridge
 public import CFSG.GF2Type.Smith1979.GammaU.CensusDefs
 public import CFSG.GF2Type.Smith1979.GammaU.FrameLemma
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -129,10 +131,10 @@ theorem frameTr : FrameTr TD 108 := by
     obtain ⟨hSA, hrows⟩ := cf16966_sap
     rw [hSA, nthD_map _ _ _ #[] hs] at hU
     have hmem : saGens.getD s #[] ∈ saGens := by
-      rw [getD_of_lt _ hs]
+      rw [KC.Mtx.getD_of_lt _ hs]
       exact List.getElem_mem hs
     have hUr := (isP_packR (List.all_eq_true.1 hrows _ hmem) U).1 hU
-    rw [getD_of_lt _ hs] at hUr
+    rw [KC.Mtx.getD_of_lt _ hs] at hUr
     refine ⟨j', hj', ?_⟩
     have hcomp : (linOfRows saGens[s]).comp (TD j : V12 →ₗ[ZMod 2] V12) =
         ((U * TD j : GL) : V12 →ₗ[ZMod 2] V12) :=
@@ -140,7 +142,7 @@ theorem frameTr : FrameTr TD 108 := by
     rw [← Submodule.map_comp]
     refine (congrArg (fun f => Submodule.map f (spanOf d0)) hcomp).trans
       (hperm U (TD j) (TD j') (fun y => ?_) (isP_TD hj) (isP_TD hj'))
-    rw [getD_of_lt _ hs]
+    rw [KC.Mtx.getD_of_lt _ hs]
     exact hUr y
 
 @[expose] noncomputable def te0 (e : Nat) : GL :=

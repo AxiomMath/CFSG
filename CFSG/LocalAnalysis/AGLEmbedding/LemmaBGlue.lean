@@ -31,22 +31,4 @@ theorem perfectCyclicSylow_barM {M S L : Subgroup G} (hLM : L ≤ M) {p : ℕ} (
     ((Subgroup.equivMapOfInjective _ _ M.subtype_injective).toMonoidHom)
     (Subgroup.equivMapOfInjective _ _ M.subtype_injective).injective
 
-omit [Finite G] in
-theorem isPGroup_barM {M Y : Subgroup G} {p : ℕ} (hYp : IsPGroup p Y) : IsPGroup p (barM M Y) :=
-  (hYp.comap_of_injective M.subtype M.subtype_injective).map _
-
-omit [Finite G] in
-theorem relIndex_blockCentralizer_eq {M L Y : Subgroup G} (hYM : Y ≤ M) :
-    (Y ⊓ blockCentralizer M L).relIndex Y =
-      (barM M Y ⊓ Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M))).relIndex
-        (barM M Y) := by
-  rw [Subgroup.inf_relIndex_left, Subgroup.inf_relIndex_left,
-    ← Subgroup.relIndex_subgroupOf hYM]
-  have h : (blockCentralizer M L).subgroupOf M =
-      (Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M))).comap
-        (QuotientGroup.mk' (CFSG.pCore 2 ↥M)) :=
-    Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
-  rw [h, Subgroup.relIndex_comap]
-  rfl
-
 end CFSG.AGLEmbedding

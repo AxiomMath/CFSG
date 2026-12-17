@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGFactC31RuCoverDbl
 public import CFSG.Quasithin.Vol2.KGFactC31Ru
 public import CFSG.Sporadic.Recognition.HeMultiplier
 public import CFSG.Quasithin.Background.C48SporCoverM22
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import Certificates.Kernel.CosetJ.Ru
 
 public section
 
@@ -48,11 +50,11 @@ theorem c48SporCoverRu_holds
   obtain ⟨eK⟩ := id hsK
   have hle2 : Nat.card (Subgroup.center ↥K) ≤ 2 := by
     obtain ⟨hpos, hle⟩ := CFSG.Sporadic.Recognition.RuMultiplier.card_griessHopfMultiplier_J_le
-      Certificates.certificate15024 Certificates.certificate15026
+      Certificates.certificate15024 CertificateChecks.KernelCosetJ.Ru.index_le
     have e' : ↥K ⧸ Subgroup.center ↥K ≃*
         ↥(CFSG.Sporadic.SmallF2.J CFSG.Sporadic.Recognition.RuMultiplier.ruVec) :=
       (eK.trans ruEquivP).trans ruJEquivP.symm
-    have hd := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess
+    have hd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess
       (S := ↥(CFSG.Sporadic.SmallF2.J CFSG.Sporadic.Recognition.RuMultiplier.ruVec)) hKp e'
     exact (Nat.le_of_dvd hpos hd).trans hle
   rcases Nat.lt_or_ge (Nat.card (Subgroup.center ↥K)) 2 with h1 | h2
@@ -62,7 +64,7 @@ theorem c48SporCoverRu_holds
   have hKX := K_le_sporX (H := H) hK.1
   have hM0ne : img (sporN H K) M₀ ≠ ⊥ := fun hb =>
     img_V_ne_bot h h31 (le_bot_iff.mp (hb ▸ img_mono h.V_le))
-  have hsK' : IsSporadic .Ru ↥(img (sporN H K) K) := IsSporadic.of_mulEquiv (kStarEquiv hKX) hsK
+  have hsK' : IsSporadic .Ru ↥(img (sporN H K) K) := isSporadic_congr (kStarEquiv hKX) hsK
   have hCS := centralizer_kStar_eq_bot (commutator_eq_of_isComponentOf hK) hKX
   obtain ⟨-, hStop, -⟩ := KGC31.Ru.exists_equiv (img_K_normal H K) hsK' hCS
   obtain ⟨e, hcfg⟩ := KGC31.Ru.config_ru_insp (img (sporN H K) K) (img (sporN H K) M₀)
@@ -177,7 +179,7 @@ theorem c48SporCoverRu_holds
       obtain ⟨w, hw, rfl⟩ := hx
       exact ⟨w⁻¹, Subgroup.inv_mem _ hw, by rw [map_inv]; rfl⟩
   have hVc : ⁅V.subgroupOf K, M₀.subgroupOf K⁆ = V.subgroupOf K := by
-    rw [← C48Spor.commutator_subgroupOf_of_le (h.V_le.trans hM₀K) hM₀K, h.V_comm]
+    rw [← commutator_subgroupOf_insp (h.V_le.trans hM₀K) hM₀K, h.V_comm]
   rw [← hqker]
   refine inf_ker_eq_bot q ht2 hker hcen he hconj het (fun v hv => ?_) (fun m hm => ?_) hVc
   · have h1 := hqV v hv

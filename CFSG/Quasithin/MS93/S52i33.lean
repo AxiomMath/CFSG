@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S33LamH
 public import CFSG.Quasithin.MS93.S5BExcl
 public import CFSG.Quasithin.MS93.S5ASp
 public import CFSG.Quasithin.MS93.S33LamF
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -70,7 +71,7 @@ theorem conj_data_of_not_le (h : PUHyp M T L) {α' : Vtx (puAmalgam h.le)}
         Subgroup.centralizer (critR (puAmalgam h.le) (baseA _) α' : Set _) := by
       rw [hYY'] at hYR
       exact hYR ⟨y, hy, rfl⟩
-    rw [hR, PU.centralizer_map_mulEquiv] at hy'
+    rw [hR, centralizer_map_mulEquiv_toMonoidHom] at hy'
     exact (Subgroup.mem_map_iff_mem (MulAut.conj g).injective).1 hy'
   · intro hle
     apply hn

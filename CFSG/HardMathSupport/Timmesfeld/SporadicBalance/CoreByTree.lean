@@ -135,7 +135,7 @@ theorem prodG_pow_ne_one_of_witOK (hW : WalkFacts n T letters lG) {k : ℕ} (hk 
   simp only [Bool.not_eq_true'] at h
   have : tupleEq (powApply (prodApply T letters k wl) m q) q = true := by
     simp only [tupleEq, Bool.and_eq_true, beq_iff_eq]
-    refine ⟨s, allIn_eq_true.2 fun t _ ht => ?_⟩
+    refine ⟨s, KS.PK.mth_allIn_iff.2 fun t _ ht => ?_⟩
     rw [e t ht, h1, idx_one]
     simp
   rw [this] at h

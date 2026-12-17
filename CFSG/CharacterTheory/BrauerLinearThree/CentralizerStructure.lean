@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerStructureMatrix
 public import CFSG.LinearAlgebra.DesarguesianPlanes.RootSubgroups
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -91,7 +92,7 @@ theorem coprime_ringChar_card_Z : Nat.Coprime (ringChar F) (Nat.card Z) := by
   intro hdvd
   have hcard : ringChar F ∣ Nat.card F := by
     rw [Nat.card_eq_fintype_card]
-    exact ringChar.dvd (FiniteField.cast_card_eq_zero F)
+    exact ringChar.dvd (Nat.cast_card_eq_zero F)
   have hpos : 0 < Nat.card F := Nat.card_pos
   have : ringChar F ∣ Nat.card F - (Nat.card F - 1) := Nat.dvd_sub hcard hdvd
   rw [Nat.sub_sub_self hpos] at this
@@ -292,18 +293,6 @@ theorem card_torusC : Nat.card (torusC φ) * Nat.card Z = (Nat.card F - 1) ^ 2 :
   rw [torusC, ← hker, ← Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv,
     ← Subgroup.card_eq_card_quotient_mul_card_subgroup, Nat.card_prod, Nat.card_units, sq]
 
-omit [Z.Normal] hZ hZodd in
-theorem odd_card_F : Odd (Nat.card F) := by
-  have : Fintype F := Fintype.ofFinite F
-  have hc : ringChar F ≠ 2 := by
-    intro h
-    apply h2
-    have := ringChar.Nat.cast_ringChar (R := F)
-    rw [h] at this
-    exact_mod_cast this
-  rw [Nat.card_eq_fintype_card, Nat.odd_iff]
-  exact FiniteField.odd_card_of_char_ne_two hc
-
 include φ in
 theorem sylow_center_involution (hJ : orderOf J = 2)
     (S : Sylow 2 (Subgroup.centralizer ({J} : Set G))) :
@@ -380,7 +369,7 @@ theorem sylow_center_involution (hJ : orderOf J = 2)
     have hC := card_centralizer_J φ
     have hT := card_torusC φ hZ
     rw [← Subgroup.card_mul_index (S : Subgroup (Subgroup.centralizer ({J} : Set G)))] at hC
-    have hq := odd_card_F h2
+    have hq := odd_card_of_two_ne_zero h2
     have hZpos : 0 < Nat.card Z := Nat.card_pos
     have hSpos : 0 < Nat.card S := Nat.card_pos
     have hkey : (S : Subgroup (Subgroup.centralizer ({J} : Set G))).index =

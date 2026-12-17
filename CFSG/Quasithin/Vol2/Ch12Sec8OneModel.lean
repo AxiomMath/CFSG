@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneHat
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma8
 public import CFSG.Quasithin.Background.G2Omega4PlusQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -22,31 +24,6 @@ theorem neOneInd_eq_zero_iff {x : G} : neOneInd x = 0 ↔ x = 1 := by
   by_cases hx : x = 1
   · simp [neOneInd, hx]
   · simp [neOneInd, hx]
-
-private theorem commutator_mul_mul_eq {a b z z' : G}
-    (hzb : z * b = b * z) (hz'a : z' * a = a * z') (hzz' : z * z' = z' * z) :
-    ⁅a * z, b * z'⁆ = ⁅a, b⁆ := by
-  have e1 : z * (b * z') * z⁻¹ = b * z' := by
-    have : z * (b * z') = (b * z') * z := by
-      rw [← mul_assoc, hzb, mul_assoc, hzz', ← mul_assoc]
-    rw [this]
-    group
-  have e2 : z' * a⁻¹ * z'⁻¹ = a⁻¹ := by
-    have : z' * a⁻¹ = a⁻¹ * z' := by
-      have h1 : a * z' = z' * a := hz'a.symm
-      calc z' * a⁻¹ = a⁻¹ * (a * z') * a⁻¹ := by group
-        _ = a⁻¹ * (z' * a) * a⁻¹ := by rw [h1]
-        _ = a⁻¹ * z' := by group
-    rw [this]
-    group
-  calc ⁅a * z, b * z'⁆ = a * (z * (b * z') * z⁻¹) * a⁻¹ * z'⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-    _ = a * (b * z') * a⁻¹ * z'⁻¹ * b⁻¹ := by rw [e1]
-    _ = a * b * (z' * a⁻¹ * z'⁻¹) * b⁻¹ := by group
-    _ = ⁅a, b⁆ := by
-        rw [e2]
-        simp only [commutatorElement_def]
 
 variable [Finite G]
 
@@ -117,7 +94,7 @@ theorem Setting1282One.exists_hatModelU (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_
     · rw [hx1, one_mul, neOneInd_one, zero_add]
     by_cases hy1 : y = 1
     · rw [hy1, mul_one, neOneInd_one, add_zero]
-    have e : x = y := SteinbergBS.eq_of_card_le_two hV₁2.le hx hy hx1 hy1
+    have e : x = y := eq_of_mem_of_card_le_two hV₁2.le hx hy hx1 hy1
     have hy' : neOneInd y = 1 := by simp [neOneInd, hy1]
     rw [e, hsq y hy, neOneInd_one, hy']
     decide
@@ -132,7 +109,7 @@ theorem Setting1282One.exists_hatModelU (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_
     intro a' b' a b ha hb
     have ha1 := secMk_eq_secMk_iff.mp ha
     have hb1 := secMk_eq_secMk_iff.mp hb
-    have := commutator_mul_mul_eq (a := (a' : G)) (b := (b' : G))
+    have := comm_mul_mul_eq_ch619 (a := (a' : G)) (b := (b' : G))
       (z := (a' : G)⁻¹ * a) (z' := (b' : G)⁻¹ * b)
       (hZc _ ha1 b' b'.2).symm (hZc _ hb1 a' a'.2).symm (hZc _ ha1 _ (hZuU hb1)).symm
     simpa using this.symm

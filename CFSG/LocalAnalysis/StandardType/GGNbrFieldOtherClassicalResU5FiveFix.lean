@@ -181,7 +181,7 @@ theorem ggFixNoCompOn_u5Five (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n) {σ 
     fun _ => rfl
   have hAmat : (A : Matrix (Fin 5) (Fin 5) K) = (c : K) • (Mt : Matrix (Fin 5) (Fin 5) K) := by
     rw [hAeq, ← TypeA.PGLTor.scalar_mul_comm c Mt, Units.val_mul,
-      Matrix.GeneralLinearGroup.coe_scalar, TableBUD.scalar_mul_eq_smul]
+      Matrix.GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat]
   have hMNt : (Mt : Matrix (Fin 5) (Fin 5) K) * (F₁ N : GL (Fin 5) K) =
       ι ζ • (((F₁ N : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) * Mt) := by
     rw [hMt, hcoe, hcoe, ← Matrix.map_mul, hMN,

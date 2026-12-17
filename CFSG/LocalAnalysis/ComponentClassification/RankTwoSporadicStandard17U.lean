@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicStandard
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCensus
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicUWitness
 public import CFSG.Monster.Schur.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -83,19 +89,6 @@ theorem oddMultiplier_of_noPerfectDoubleCover {X₀ : Type*} [Group X₀]
     exact Nat.card_zmod 2
   exact h (A ⧸ Z₀) π hπ hperf hcard
 
-theorem card_inf_centralizer_eq_card_center (A : Subgroup G) :
-    Nat.card ↥(A ⊓ centralizer (A : Set G)) = Nat.card (center ↥A) := by
-  have hmap : (center ↥A).map A.subtype = A ⊓ centralizer (A : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      refine ⟨y.2, mem_centralizer_iff.mpr fun z hz => ?_⟩
-      exact congrArg Subtype.val (mem_center_iff.mp hy ⟨z, hz⟩)
-    · rintro ⟨hxA, hxC⟩
-      refine ⟨⟨x, hxA⟩, mem_center_iff.mpr fun z => Subtype.ext ?_, rfl⟩
-      exact mem_centralizer_iff.mp hxC z z.2
-  rw [← hmap, card_map_of_injective A.subtype_injective]
-
 end Multiplier
 
 section Transport
@@ -103,32 +96,12 @@ section Transport
 variable (ι : W →* U) (hι : Function.Injective ι)
 include hι
 
-theorem map_centralizer_eq (E : Subgroup W) :
-    (centralizer (E : Set W)).map ι = ι.range ⊓ centralizer ((E.map ι : Subgroup U) : Set U) := by
-  ext y
-  simp only [mem_map, mem_inf, MonoidHom.mem_range, mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨⟨x, rfl⟩, ?_⟩
-    rintro _ ⟨e, he, rfl⟩
-    rw [← map_mul, ← map_mul, hx e he]
-  · rintro ⟨⟨x, rfl⟩, hx⟩
-    refine ⟨x, fun e he => hι ?_, rfl⟩
-    rw [map_mul, map_mul]
-    exact hx (ι e) ⟨e, he, rfl⟩
-
-theorem map_inf_centralizer_eq (X E : Subgroup W) :
-    (X ⊓ centralizer (E : Set W)).map ι =
-      X.map ι ⊓ centralizer ((E.map ι : Subgroup U) : Set U) := by
-  rw [map_inf_eq _ _ _ hι, map_centralizer_eq ι hι, ← inf_assoc,
-    inf_eq_left.mpr (map_le_range ι X)]
-
 theorem uWitness_map_iff (X E : Subgroup W) :
     UWitness (X.map ι) (E.map ι) ↔ UWitness X E := by
   have hD : (⁅X ⊓ centralizer (E : Set W), X ⊓ centralizer (E : Set W)⁆).map ι =
       ⁅X.map ι ⊓ centralizer ((E.map ι : Subgroup U) : Set U),
         X.map ι ⊓ centralizer ((E.map ι : Subgroup U) : Set U)⁆ := by
-    rw [map_commutator, map_inf_centralizer_eq ι hι]
+    rw [map_commutator, OddStandard.SmallF3.Omega.map_inf_centralizer_eq ι hι]
   constructor
   · rintro ⟨_, ⟨s, hs, rfl⟩, hs1, ⟨_, ⟨t, ht, rfl⟩, ht1, _, ⟨c, hc, rfl⟩, hct, hc2, _,
       ⟨v, hv, rfl⟩, hvc⟩, P', hP'le, hP'perf, hsP'⟩
@@ -164,7 +137,7 @@ theorem yCensus17U_of_le_sylow [Finite W] {X S : Subgroup W} (hX : X.Normal)
       YWitness X E ∨ PWitness X E ∨ UWitness X E) :
     YCensus17U X Exc := by
   intro E hE hE4 hExcE
-  obtain ⟨m, -, hm⟩ := exists_conj_le_of_isSylowOf hS (isPGroup_of_isElemAbelian hE) le_top
+  obtain ⟨m, -, hm⟩ := exists_conj_le_of_isSylowOf hS (Quasithin.G92.isPGroup_two_of_elem hE) le_top
   set σ := MulAut.conj m⁻¹
   have hle : E.map σ.toMonoidHom ≤ S := by
     rintro _ ⟨x, hx, rfl⟩
@@ -172,7 +145,7 @@ theorem yCensus17U_of_le_sylow [Finite W] {X S : Subgroup W} (hX : X.Normal)
   have hw := h _ hle (isElemAbelian_map hE _)
     (by rwa [card_map_of_injective σ.injective])
     (fun hc => hExcE (hExc E m⁻¹ hc))
-  rwa [← map_conj_eq_of_normal hX m⁻¹, yWitness_map_iff σ.toMonoidHom σ.injective,
+  rwa [← map_conj_of_normal hX m⁻¹, yWitness_map_iff σ.toMonoidHom σ.injective,
     pWitness_map_iff σ.toMonoidHom σ.injective,
     uWitness_map_iff σ.toMonoidHom σ.injective] at hw
 
@@ -196,7 +169,7 @@ theorem exc_of_yCensus17U (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) {G : 
   · exact hExc
   exfalso
   have hR := h32 G A hA
-  have hK := tightlyEmbedded_centralizer_of_standard hA.standard
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [hA.standard.2.2.2.1]
     exact hg
@@ -219,7 +192,7 @@ theorem exc_of_yCensus17U (h32 : AS76b.Lemma32) (h33 : AS76b.Lemma33Three) {G : 
   have hQ : ∀ t ∈ T, t ≠ 1 → ∀ c ∈ A, c * t = t * c → c ∈ normalizer (A' : Set G) := by
     intro t ht ht1 c _ hct
     have hcK := mem_normalizer_of_commute_of_tightlyEmbedded
-      (tightlyEmbedded_rightConjugate' hK g) (hT2.le ht) ht1 (hTab t ht) hct
+      (StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g) (hT2.le ht) ht1 (hTab t ht) hct
     rw [mem_normalizer_rightConjugate_iff, hA.standard.2.2.2.1] at hcK
     exact mem_normalizer_rightConjugate_iff.mpr hcK
   let eA : ↥A' ≃* ↥A := rightConjugateEquiv' A g

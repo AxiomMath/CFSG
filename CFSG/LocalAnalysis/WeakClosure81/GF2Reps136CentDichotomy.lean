@@ -37,3 +37,28 @@ theorem cent_dichotomy {Q : Type} [CommGroup Q] [Finite Q] (hQ : ∀ x : Q, x ^ 
   exact w1369_cent_dichotomy_aux k hQ hstab hsimple hspan hind hend hk hXc hXp
 
 end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
+open CFSG.Quasithin
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open scoped commutatorElement Pointwise Matrix
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem w1369_stable_commSub_self (L : Subgroup (MulAut W)) :
+    StableUnder L (commSub ⊤ L) := by
+  intro l hl c hc
+  rw [commSub] at hc ⊢
+  induction hc using Subgroup.closure_induction with
+  | mem z hz =>
+      obtain ⟨m, hm, v, -, rfl⟩ := hz
+      refine Subgroup.subset_closure ⟨l * m * l⁻¹,
+        L.mul_mem (L.mul_mem hl hm) (L.inv_mem hl), l v, trivial, ?_⟩
+      simp [MulAut.mul_apply, map_mul, map_inv]
+  | one => rw [map_one]; exact Subgroup.one_mem _
+  | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
+  | inv x _ hx => rw [map_inv]; exact inv_mem hx
+
+end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136

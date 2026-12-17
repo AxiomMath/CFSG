@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddTwelveSec
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddCore4
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -33,10 +35,6 @@ structure Data (α α' ν β l : Geo H M) : Prop where
   lν : l ≠ ν
 
 variable {α' ν β l : Geo H M}
-
-omit [Finite G] in
-theorem comm_of_elemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
 
 theorem Data.vtypes (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Odd (bMin H M))
     (d : Data α α' ν β l) : vtype α' = true ∧ vtype l = false ∧ vtype ν = false :=
@@ -73,7 +71,7 @@ theorem Data.le_Yv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hz : z ∈ Zv α) (hzQ : z ∉ Qv α') (hzU : ∀ x ∈ U, z * x = x * z) : U ≤ Yv α' := by
   obtain ⟨hz', hmov⟩ := d.smul_ne hA h26 hs ho hz hzQ
   exact hs.le_Yv_of_normalizes hA h26 (d.vtypes hA hs ho).1 d.hl hU hz' hmov
-    (conjSub_eq_of_commute hzU)
+    (Stroth.str86_conjSub_eq_of_forall_commute hzU)
 
 theorem Data.Zv_inf_Qv_le_Yv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (ho : Odd (bMin H M)) (d : Data α α' ν β l) : Zv l ⊓ Qv α ≤ Yv α' := by
@@ -98,7 +96,7 @@ theorem Data.inf_inf_eq (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43
     exact le_inf (le_inf (h1.trans inf_le_left) (d.Yv_le_Qv_beta hA hs ho)) (h1.trans inf_le_right)
 
 theorem Data.Qv_beta_le (hA : F53Amalgam H M S) (d : Data α α' ν β l) : Qv β ≤ stab α :=
-  Qv_le_stab_of_mem_nbrs hA (nbrs_symm d.hβ)
+  Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm d.hβ)
 
 theorem Data.card_le_eight (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (ho : Odd (bMin H M)) (hb : 3 ≤ bMin H M) (d : Data α α' ν β l) :
@@ -149,7 +147,7 @@ theorem Data.exists_gamma (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Odd (bMi
   have hγv : vtype γ = false := Sit43.vtype_false_of_adj (Core.vtype_beta hs d.hβ) hγ
   refine ⟨γ, hγ, hγv, ?_⟩
   have h1 := Core.dist_le_of_mem_nbrs hA (x := γ) (y := α') (z := l) d.hl
-  have h2 := Core.dist_le_of_mem_nbrs hA (x := γ) (y := ν) (z := α') (nbrs_symm d.hν)
+  have h2 := Core.dist_le_of_mem_nbrs hA (x := γ) (y := ν) (z := α') (S42B1.nbrs_symm d.hν)
   rw [CosetGeom.dist_comm γ ν] at h2
   exact hs.Zv_le_Qv_of_dist_lt_false (d.vtypes hA hs ho).2.1
     (by rw [CosetGeom.dist_comm]; omega)
@@ -158,7 +156,7 @@ theorem Data.relIndex_le_two (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Odd (
     (hb : 4 ≤ bMin H M) (d : Data α α' ν β l) :
     (Zv l ⊓ Qv β).relIndex (Zv l) ≤ 2 := by
   obtain ⟨γ, hγ, hγv, hle⟩ := d.exists_gamma hA hs ho hb
-  have hβγ : β ∈ nbrs γ := nbrs_symm hγ
+  have hβγ : β ∈ nbrs γ := S42B1.nbrs_symm hγ
   have hE : Zv l ≤ stab γ ⊓ stab β :=
     le_inf (hle.trans (pCoreOf_le 2 _)) (hle.trans (Qv_le_stab_of_mem_nbrs hA hβγ))
   rw [inf_comm, Subgroup.inf_relIndex_right]

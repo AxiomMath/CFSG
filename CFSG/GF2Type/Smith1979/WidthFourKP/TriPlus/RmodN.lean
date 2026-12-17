@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaCases
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -26,7 +27,7 @@ theorem card_RmodN_eq_thirtysix {S : Setting G} {g : G} (H : Hyp4 S g) (C : Cons
     by_cases hv0 : v = 0
     · rw [hv0, map_zero]
     · exact (hsing v hv0).mpr (hP v hv hv0)
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have hcardZ := CFSG.GroupTheory.WeirSylow.natCard_orthogonalGroup_of_type
     (K := ZMod 2) (V := Vt S g t) hQ (m := 1) (by rw [h4]) (ε := 1)
     (Or.inl ⟨rfl, hplusQ⟩)

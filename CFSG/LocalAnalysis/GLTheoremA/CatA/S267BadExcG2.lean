@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenA
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.KFacts.AutG2
 public import CFSG.RankThree.PartTwo.KFacts.K73L27
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -27,7 +29,7 @@ theorem exists_outer_of_card_le_pow {X : Type} [Group X] [Finite X] (hZ : Subgro
   by_contra h
   push Not at h
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    CFSG.LocalAnalysis.RankFourTheoremC.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   set F := E.comap (MulAut.conj : X →* MulAut X) with hF
   have hFE : F.map (MulAut.conj : X →* MulAut X) = E := Subgroup.map_comap_eq_self fun x hx => h x hx
   have hFc : Nat.card F = p ^ (n + 1) := by
@@ -96,7 +98,7 @@ theorem exists_outer_mem_of_card {p n : ℕ} (hp : p.Prime) (hS : S.Normal)
       exact ⟨hb, (hker b).2 fun s hs =>
         CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.comm_of_mem_centMod hS hcore hc hs⟩
   have hcard : Nat.card (B.map Γ) = p ^ (n + 1) := by
-    have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Γ B
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Γ B
     rw [hBker, hBC, hBc] at h
     have h' : Nat.card (B.map Γ) * p = p ^ (n + 1) * p := by rw [h, pow_succ]
     exact Nat.eq_of_mul_eq_mul_right hp.pos h'

@@ -39,25 +39,6 @@ variable {F K : Type} [Field F] [Field K] [Finite K] [Algebra F K] [CharP K 2]
   inv_mem' := fun {t} ht a b ha1 ha2 hb1 hb2 => by
     simp only [Pi.inv_apply, ht a b ha1 ha2 hb1 hb2]
 
-private theorem pmow_qtwoStdWin_apply_window (m k d : ℕ) (h : k + d ≤ m + 1)
-    (s : Su K 2 1 d) (v : Fin (m + 1) → K) (x : Fin d) :
-    (qtwoStdWin (F := F) (K := K) m k d h s) v (blockIdx k h x) =
-      ((((s : Su K 2 1 d) : GL (Fin d) K) : Matrix (Fin d) (Fin d) K).mulVec
-        (fun y => v (blockIdx k h y))) x := by
-  change (suEndN (F := F) (unitaryInvolution K 2 1) (m + 1)
-    (blockEmb K 2 1 (m + 1) d k h s)) v (blockIdx k h x) = _
-  rw [suEndN_apply, CFSG.ClassicalGroups.Unitary.smul_def, coe_coe_blockEmb]
-  exact blockMat_mulVec_blockIdx h _ _ x
-
-private theorem pmow_qtwoStdWin_apply_not_mem (m k d : ℕ) (h : k + d ≤ m + 1)
-    (s : Su K 2 1 d) (v : Fin (m + 1) → K) (i : Fin (m + 1))
-    (hi : ¬ (k ≤ i.val ∧ i.val < k + d)) :
-    (qtwoStdWin (F := F) (K := K) m k d h s) v i = v i := by
-  change (suEndN (F := F) (unitaryInvolution K 2 1) (m + 1)
-    (blockEmb K 2 1 (m + 1) d k h s)) v i = _
-  rw [suEndN_apply, CFSG.ClassicalGroups.Unitary.smul_def, coe_coe_blockEmb]
-  exact blockMat_mulVec_of_not_mem _ _ hi
-
 private theorem pmow_diagHom_comm_qtwoStdWin (m k d : ℕ) (h : k + d ≤ m + 1)
     (u : Fin (m + 1) → normOne (unitaryInvolution K 2 1))
     (hu : u ∈ qtwoWinTorus (unitaryInvolution K 2 1) (m + 1) k d) (s : Su K 2 1 d) :
@@ -70,7 +51,7 @@ private theorem pmow_diagHom_comm_qtwoStdWin (m k d : ℕ) (h : k + d ≤ m + 1)
   by_cases hi : k ≤ i.val ∧ i.val < k + d
   · have hix : i = blockIdx k h ⟨i.val - k, by omega⟩ := by
       ext; simp only [blockIdx_val]; omega
-    rw [hix, pmow_qtwoStdWin_apply_window, pmow_qtwoStdWin_apply_window]
+    rw [hix, plh_qtwoStdWin_apply_window, plh_qtwoStdWin_apply_window]
     simp only [diagHom_apply]
     have hv : (fun y : Fin d =>
           (((u (blockIdx k h y) : normOne (unitaryInvolution K 2 1)) : Kˣ) : K) *
@@ -86,8 +67,8 @@ private theorem pmow_diagHom_comm_qtwoStdWin (m k d : ℕ) (h : k + d ≤ m + 1)
           (by simp only [blockIdx_val]; omega) (by simp only [blockIdx_val]; omega)
           (by simp only [blockIdx_val]; omega) (by simp only [blockIdx_val]; omega))
     rw [hv, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul]
-  · rw [pmow_qtwoStdWin_apply_not_mem m k d h s v i hi,
-      pmow_qtwoStdWin_apply_not_mem m k d h s
+  · rw [plh_qtwoStdWin_apply_not_mem m k d h s v i hi,
+      plh_qtwoStdWin_apply_not_mem m k d h s
         (diagHom F (unitaryInvolution K 2 1) (m + 1) u v) i hi,
       diagHom_apply]
 

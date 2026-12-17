@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim77.InvolAut
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -20,26 +23,10 @@ theorem invAutD_eq_one_of_sq_odd {x : G} {n : ℕ} (hn : Odd n) (h2 : x ^ 2 = 1)
   calc x = x ^ (2 * q + 1) := h1.symm
     _ = 1 := hxn
 
-theorem invAutD_conj_zpow {a r : G} (h : a * r * a⁻¹ = r⁻¹) (s : ℤ) :
-    a * r ^ s * a⁻¹ = (r ^ s)⁻¹ := by
-  rw [← inv_zpow, ← h, conj_zpow]
-
 theorem invAutD_swap {a r : G} (h : a * r * a⁻¹ = r⁻¹) (s : ℤ) :
     a * r ^ s = (r ^ s)⁻¹ * a := by
-  rw [← invAutD_conj_zpow h s]
+  rw [← conj_zpow_eq_inv h s]
   group
-
-theorem invAutD_zpow_pow {r : G} {n : ℕ} (hn : r ^ n = 1) (j : ℤ) : (r ^ j) ^ n = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hn, one_zpow]
-
-theorem invAutD_conj_inj (a X Y : G) : a * X * a⁻¹ = a * Y * a⁻¹ ↔ X = Y := by
-  constructor
-  · intro h
-    calc X = a⁻¹ * (a * X * a⁻¹) * a := by group
-      _ = a⁻¹ * (a * Y * a⁻¹) * a := by rw [h]
-      _ = Y := by group
-  · intro h
-    rw [h]
 
 end Helpers
 
@@ -79,9 +66,9 @@ theorem invAutDD_mem {M : Subgroup G} {r : G}
 
 theorem invAutDSig_conj_a {a r : G} (hara : a * r * a⁻¹ = r⁻¹) (s : ℤ) (v : G) :
     a * invAutDSig r s v * a⁻¹ = invAutDSig r (-s) (a * v * a⁻¹) := by
-  have h1 : a * r ^ s * a⁻¹ = (r ^ s)⁻¹ := invAutD_conj_zpow hara s
+  have h1 : a * r ^ s * a⁻¹ = (r ^ s)⁻¹ := conj_zpow_eq_inv hara s
   have h2 : a * (r ^ s)⁻¹ * a⁻¹ = r ^ s := by
-    have h := invAutD_conj_zpow hara (-s)
+    have h := conj_zpow_eq_inv hara (-s)
     rwa [zpow_neg, inv_inv] at h
   unfold invAutDSig
   rw [zpow_neg]
@@ -184,17 +171,6 @@ section Setup
 
 variable {G : Type} [Group G] {A Ab L Lb M : Subgroup G}
 
-theorem invAutD_mem_or_mem {K H : Subgroup G} (hK : H.relIndex K = 2) {a y : G} (ha : a ∈ K)
-    (haH : a ∉ H) (hy : y ∈ K) : y ∈ H ∨ a⁻¹ * y ∈ H := by
-  by_cases hyH : y ∈ H
-  · exact Or.inl hyH
-  refine Or.inr ?_
-  have haH' : a⁻¹ ∉ H := fun h' => haH (by simpa using H.inv_mem h')
-  have h := Subgroup.mul_mem_iff_of_index_two (H := H.subgroupOf K) hK
-    (a := ⟨a⁻¹, K.inv_mem ha⟩) (b := ⟨y, hy⟩)
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul] at h
-  exact h.mpr (by simp [haH', hyH])
-
 theorem invAutD_closure_pred {T : Set G} {Q : G → Prop} (h1 : Q 1) (hgen : ∀ x ∈ T, Q x)
     (hmul : ∀ x y, x ∈ Subgroup.closure T → y ∈ Subgroup.closure T → Q x → Q y → Q (x * y))
     (hinv : ∀ x, x ∈ Subgroup.closure T → Q x → Q x⁻¹) :
@@ -205,15 +181,6 @@ theorem invAutD_closure_pred {T : Set G} {Q : G → Prop} (h1 : Q 1) (hgen : ∀
   | one => exact h1
   | mul x y hx hy ihx ihy => exact hmul x y hx hy ihx ihy
   | inv x hx ih => exact hinv x hx ih
-
-theorem invAutD_conj_mem' {N : Subgroup G} {y z : G} (hy : y ∈ Subgroup.normalizer (N : Set G))
-    (hz : z ∈ N) : y * z * y⁻¹ ∈ N :=
-  (Subgroup.mem_normalizer_iff.mp hy z).mp hz
-
-theorem invAutD_conj_inv_mem' {N : Subgroup G} {y z : G}
-    (hy : y ∈ Subgroup.normalizer (N : Set G)) (hz : z ∈ N) : y⁻¹ * z * y ∈ N := by
-  have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy) z).mp hz
-  simpa using h
 
 theorem invAutD_le_closure [Finite G] (S : Prop24Setup A Ab L Lb M) (hrel : L.relIndex A = 2)
     {a b : G} (ha : a ∈ A) (haL : a ∉ L) (hb : b ∈ Ab) (hbL : b ∉ Lb) :
@@ -276,7 +243,7 @@ theorem invAutD_N_conj {a : G} {M : Subgroup G} (hara : a * r * a⁻¹ = r⁻¹)
     ∃ i : ℤ, ∃ m ∈ M, a * x * a⁻¹ = r ^ i * m := by
   obtain ⟨i, m, hm, rfl⟩ := hx
   refine ⟨-i, a * m * a⁻¹, haM m hm, ?_⟩
-  rw [zpow_neg, ← invAutD_conj_zpow hara i]
+  rw [zpow_neg, ← conj_zpow_eq_inv hara i]
   group
 
 theorem invAutD_normal_form {a : G} {M : Subgroup G} (ha2 : a * a = 1)
@@ -596,20 +563,20 @@ theorem invAutD_defect [Finite G] (S : Prop24Setup A Ab L Lb M) (hrel : L.relInd
       simp
     · rintro x ((hx | hx) | hx) v hv
       · rw [hx, invAutDD_conj_a hara haM hrM hMc k hv, invAutDD_conj_a hara haM hrM hMc 1 hv]
-        exact (invAutD_conj_inj a _ _).symm
+        exact (conj_eq_conj_iff a _ _).symm
       · rw [hx, invAutDD_conj_r (a * b) k v, invAutDD_conj_r (a * b) 1 v]
-        exact (invAutD_conj_inj (a * b) _ _).symm
+        exact (conj_eq_conj_iff (a * b) _ _).symm
       · have e : x * v * x⁻¹ = v := by
           rw [hMc x hx v hv]
           group
         rw [e]
     · intro x y hx hy hQx hQy v hv
-      have hyv : y * v * y⁻¹ ∈ M := invAutD_conj_mem' (hcl hy) hv
+      have hyv : y * v * y⁻¹ ∈ M := conj_mem_of_mem_normalizer' (hcl hy) hv
       have hxyv : (x * y) * v * (x * y)⁻¹ = x * (y * v * y⁻¹) * x⁻¹ := by group
       rw [hxyv]
       exact (hQy v hv).trans (hQx _ hyv)
     · intro x hx hQx v hv
-      have hv' : x⁻¹ * v * x ∈ M := invAutD_conj_inv_mem' (hcl hx) hv
+      have hv' : x⁻¹ * v * x ∈ M := conj_inv_mem_of_mem_normalizer (hcl hx) hv
       have e : x * (x⁻¹ * v * x) * x⁻¹ = v := by group
       have h := hQx _ hv'
       rw [e] at h
@@ -747,17 +714,17 @@ theorem invAutD_fix [Finite G] (S : Prop24Setup A Ab L Lb M) (hrel : L.relIndex 
     · intro x y hx hy hQx hQy
       rw [show g * (x * y) * g⁻¹ * (x * y)⁻¹
           = (g * x * g⁻¹ * x⁻¹) * (x * (g * y * g⁻¹ * y⁻¹) * x⁻¹) by group]
-      exact M.mul_mem hQx (invAutD_conj_mem' (hcl hx) hQy)
+      exact M.mul_mem hQx (conj_mem_of_mem_normalizer' (hcl hx) hQy)
     · intro x hx hQx
       rw [inv_inv, show g * x⁻¹ * g⁻¹ * x = x⁻¹ * (g * x * g⁻¹ * x⁻¹)⁻¹ * x by group]
-      exact invAutD_conj_inv_mem' (hcl hx) (M.inv_mem hQx)
+      exact conj_inv_mem_of_mem_normalizer (hcl hx) (M.inv_mem hQx)
   intro x hx
   have hxT : x ∈ Subgroup.closure ({a, a * b} ∪ (M : Set G)) :=
     invAutD_le_closure S hrel ha haL hb hbL hx
   have hc := hΩ x hxT
-  have hz : x⁻¹ * (g * x * g⁻¹ * x⁻¹) * x ∈ M := invAutD_conj_inv_mem' (hcl hxT) hc
+  have hz : x⁻¹ * (g * x * g⁻¹ * x⁻¹) * x ∈ M := conj_inv_mem_of_mem_normalizer (hcl hxT) hc
   have hz' : g⁻¹ * (x⁻¹ * (g * x * g⁻¹ * x⁻¹) * x) * g ∈ M :=
-    invAutD_conj_inv_mem' hgN hz
+    conj_inv_mem_of_mem_normalizer hgN hz
   have e : g⁻¹ * (x⁻¹ * (g * x * g⁻¹ * x⁻¹) * x) * g = g⁻¹ * x⁻¹ * g * x := by group
   rw [e] at hz'
   exact hz'
@@ -766,8 +733,8 @@ theorem invAutD_main [Finite G] (S : Prop24Setup A Ab L Lb M) (hrel : L.relIndex
     {u : G} (hu : conjSubgroup u (A ⊔ Ab) = A ⊔ Ab) (hC : u ∈ centralizer (A : Set G))
     (hMu : conjSubgroup u M = M) :
     ∃ a₀ ∈ A, ∀ x ∈ A ⊔ Ab, (a₀ * u)⁻¹ * x⁻¹ * (a₀ * u) * x ∈ M := by
-  obtain ⟨a, ha, haL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-  obtain ⟨b, hb, hbL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, ha, haL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨b, hb, hbL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have hodd : Odd (orderOf (a * b)) := S.odd_orderOf_mul ha haL hb hbL
   have hrn : (a * b) ^ orderOf (a * b) = 1 := pow_orderOf_eq_one (a * b)
   have ha2 : a * a = 1 := S.sq_A ha
@@ -823,7 +790,7 @@ theorem invAutD_main [Finite G] (S : Prop24Setup A Ab L Lb M) (hrel : L.relIndex
           _ = a * ((a * b) ^ k * m₀) * a⁻¹ * (a * b)⁻¹ := by rw [hR]
           _ = (a * (a * b) ^ k * a⁻¹) * (a * m₀ * a⁻¹) * (a * b)⁻¹ := by group
           _ = ((a * b) ^ k)⁻¹ * (a * m₀ * a⁻¹) * (a * b)⁻¹ := by
-              rw [invAutD_conj_zpow hara k]
+              rw [conj_zpow_eq_inv hara k]
           _ = (a * b) * (a * m₀ * a⁻¹) * (a * b)⁻¹ := by rw [hkinv, inv_inv]
       rw [e]
       have h := hrM 1 (a * m₀ * a⁻¹) (haM m₀ hm₀)

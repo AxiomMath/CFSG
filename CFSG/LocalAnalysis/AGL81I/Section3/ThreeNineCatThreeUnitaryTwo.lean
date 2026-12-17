@@ -31,7 +31,6 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossReeF4Fam
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossSuzFaithful
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6TwoAssembly
-public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6Two
 public import CFSG.LieType.SeitzGeneration.ExcOuterAssemblyV5
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagTorus
 public import CFSG.LieType.SeitzGeneration.InnerSymplecticThreeAll
@@ -57,12 +56,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatEvenOuterOmegaExc
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatTen
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsBorLie
@@ -113,6 +109,11 @@ public import Certificates.Certificate3137
 public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate8160
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+public import Certificates.Certificate14946
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -170,10 +171,10 @@ theorem prod_tPair {ω : Fˣ} {a b : Fin n} (hab : a ≠ b) : ∏ k, tPair ω a 
   simp
 
 theorem diagGL_tPair_mem {ω : Fˣ} (hω : ω ^ 3 = 1) {a b : Fin n} (hab : a ≠ b) :
-    diagGL (tPair ω a b) ∈ StatedSU n 2 F := by
+    Matrix.GeneralLinearGroup.diagonal (tPair ω a b) ∈ StatedSU n 2 F := by
   refine Subgroup.subset_closure ⟨?_, ?_⟩
-  · rw [diagGL_coe, Matrix.det_diagonal, ← Units.coe_prod, prod_tPair hab, Units.val_one]
-  · rw [diagGL_coe, Matrix.diagonal_map (by simp), Matrix.diagonal_transpose,
+  · rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.det_diagonal, ← Units.coe_prod, prod_tPair hab, Units.val_one]
+  · rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_map (by simp), Matrix.diagonal_transpose,
       Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
     congr 1
     funext k
@@ -197,7 +198,7 @@ theorem permutationGL_mem [CharP F 2] (σ : Equiv.Perm (Fin n)) :
 
 @[expose] noncomputable def yE {ω : Fˣ} (hω : ω ^ 3 = 1) {a b : Fin n} (hab : a ≠ b) :
     StatedSU n 2 F :=
-  ⟨diagGL (tPair ω a b), diagGL_tPair_mem hω hab⟩
+  ⟨Matrix.GeneralLinearGroup.diagonal (tPair ω a b), diagGL_tPair_mem hω hab⟩
 
 @[expose] noncomputable def pE [CharP F 2] (σ : Equiv.Perm (Fin n)) : StatedSU n 2 F :=
   ⟨permutationGL σ, permutationGL_mem σ⟩
@@ -221,7 +222,7 @@ theorem yE_cube {ω : Fˣ} (hω : ω ^ 3 = 1) {a b : Fin n} (hab : a ≠ b) :
     yE hω hab * yE hω hab * yE hω hab = 1 := by
   apply Subtype.ext
   simp only [Subgroup.coe_mul, Subgroup.coe_one, yE, ← map_mul]
-  convert map_one (diagGL (k := F) (ι := Fin n)) using 2
+  convert map_one (Matrix.GeneralLinearGroup.diagonal (R := F) (n := Fin n)) using 2
   funext k
   simp only [Pi.mul_apply, Pi.one_apply]
   rw [← pow_three', tPair_pow_three hω]
@@ -271,7 +272,7 @@ theorem hasLiftableTriple_statedSU_two [CharP F 2] {ω : Fˣ} (hω : ω ^ 3 = 1)
       have h1 := congrArg (fun g : GL (Fin n) F => (g : Matrix (Fin n) (Fin n) F) k k) hu
       simp only [Subgroup.coe_mul, Subgroup.coe_pow, Y, yE, ← map_pow, ← map_mul,
         Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq,
-        diagGL_apply, ite_true] at h1
+        Matrix.GeneralLinearGroup.coe_diagonal_apply_apply, ite_true] at h1
       exact h1.symm
     have key : ∀ i : Fin 3,
         ((tPair ω (aI hn 0) (bI hn 0) ^ a.val * tPair ω (aI hn 1) (bI hn 1) ^ b.val *
@@ -319,16 +320,6 @@ theorem hasLiftableTriple_statedSU_two [CharP F 2] {ω : Fˣ} (hω : ω ^ 3 = 1)
     · rw [← map_mul, ← map_mul]
       exact congrArg mk (pE_mul_yE hω _ _ _ hσa' hσb')
 
-theorem exists_units_pow_three [Finite F] (hF : Nat.card F = 4) :
-    ∃ ω : Fˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  classical
-  have := Fintype.ofFinite F
-  have hU : Fintype.card Fˣ = 3 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hF]
-  have : Nontrivial Fˣ := Fintype.one_lt_card_iff_nontrivial.mp (by rw [hU]; norm_num)
-  obtain ⟨ω, hω⟩ := exists_ne (1 : Fˣ)
-  exact ⟨ω, hU ▸ pow_card_eq_one, hω⟩
-
 theorem hasLiftableTriple_statedSU_of_eq_two [CharP F 2] {Q : ℕ} (hQ : Q = 2) {ω : Fˣ}
     (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) (hn : 6 ≤ n) :
     HasLiftableTriple (StatedProj (StatedSU n Q F)) := by
@@ -344,7 +335,7 @@ theorem hasLiftableTriple_twistedA_two {r : ℕ} {q : PrimePower}
   rw [h2] at hF
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP F 2 := CFSG.SectionRank.ClassicalOdd.charP_of_card (f := 2) hF
-  obtain ⟨ω, hω, hω1⟩ := exists_units_pow_three (F := F) (hF.trans (by norm_num))
+  obtain ⟨ω, hω, hω1⟩ := exists_cube_root_unit (K := F) (hF.trans (by norm_num))
   exact HasLiftableTriple.of_mulEquiv e.symm
     (hasLiftableTriple_statedSU_of_eq_two h2 hω hω1 (by omega))
 

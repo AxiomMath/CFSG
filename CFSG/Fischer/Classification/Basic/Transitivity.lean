@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Basic.Reduced
 public import CFSG.Fischer.Uniq.Connected
 public import CFSG.Fischer.Uniq.MuSets
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

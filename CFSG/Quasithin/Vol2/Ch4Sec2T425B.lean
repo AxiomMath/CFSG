@@ -18,7 +18,7 @@ variable {T M L Mm I H : Subgroup G} (s : Set425 G T M L Mm I H)
 include s
 
 theorem charTwo_M : CharTwo M :=
-  charTwo_of_isTwoLocal_of_isSylowTwoOf_le s.hyp.qtke.2.1 (isSylowTwoOf_top s.hyp.sylow)
+  charTwo_of_isTwoLocal_of_isSylowTwoOf_le s.hyp.qtke.2.1 (U3.isSylowTwoOf_top_of_quasithin s.hyp.sylow)
     s.hyp.maxTwoLocal.1 s.hyp.T_le
 
 theorem oddCoreIn_M : oddCoreIn M = ⊥ := by
@@ -40,11 +40,11 @@ theorem oddCoreIn_M : oddCoreIn M = ⊥ := by
   exact le_bot_iff.mp h2
 
 theorem pCoreOf_inf_eq : pCoreOf 2 (H ⊓ M) = pCoreOf 2 H :=
-  a4_4_1 (pCoreOf_le_oTwoFstarIn H) (le_inf (oTwoFstarIn_le H) s.le) (a44Hyp_oTwoFstarIn H)
+  a4_4_1 (pCoreOf_le_oTwoFstarIn H) (le_inf (C2ThirteenStep.oTwoFstarIn_le H) s.le) (a44Hyp_oTwoFstarIn H)
 
 theorem normalizer_Q : Subgroup.normalizer (pCoreOf 2 (H ⊓ M) : Set G) = H := by
   rw [s.pCoreOf_inf_eq]
-  exact eq_normalizer_pCoreOf_of_isMaxTwoLocal s.inM.1
+  exact normalizer_pCoreOf_eq_of_isMaxTwoLocal s.inM.1
 
 theorem isTwoRadicalIn_Q : IsTwoRadicalIn M (pCoreOf 2 (H ⊓ M)) := by
   refine ⟨(pCoreOf_le 2 _).trans inf_le_right, ?_, ?_⟩
@@ -58,7 +58,7 @@ theorem hypC23 : HypC23 M (pCoreOf 2 (H ⊓ M)) (H ⊓ M) := by
   refine ⟨sqtkGroup_of_pCoreOf_ne_bot s.hyp.qtke s.hyp.simple s.hyp.nonabelian
       (pCoreOf_ne_bot_of_isTwoLocal s.hyp.maxTwoLocal.1), s.isTwoRadicalIn_Q, inf_le_right,
     ?_, ?_⟩
-  · exact a4_4_2 (pCoreOf_le_oTwoFstarIn H) (le_inf (oTwoFstarIn_le H) s.le)
+  · exact a4_4_2 (pCoreOf_le_oTwoFstarIn H) (le_inf (C2ThirteenStep.oTwoFstarIn_le H) s.le)
       (a44Hyp_oTwoFstarIn H) s.inM.1
   · rw [hcc]
     refine ⟨le_rfl, pCoreOf_isPGroup 2 _, ?_⟩

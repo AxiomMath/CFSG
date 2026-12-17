@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.KlingenSpFour
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk47f
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.OuterG2Lie
 import CFSG.LocalAnalysis.GLTheoremA.CatB.U4OutQuot
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,7 +53,7 @@ private theorem card_center_sylow_quot_psp {X : Type} [Group X] [Finite X] {r : 
   obtain ⟨W, hW⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.exists_sylow_projUnipotent
       (K := ZMod r) r (r := 2) (by norm_num)
-  rw [card_center_eq_of_equiv eK T W, hW, ← card_centerOf_eq_card_center]
+  rw [card_center_eq_of_equiv eK T W, hW, ← Quasithin.card_centerOf_eq_card_center]
   exact CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.card_centerOf_projUnipotent r hr2
 
 private theorem card_center_sylow_quot_g2
@@ -63,7 +64,7 @@ private theorem card_center_sylow_quot_g2
   obtain ⟨F, hFfield, hFfin, hFcard, ⟨e⟩⟩ :=
     CFSG.GH74.GLS.IVK.Proofs2.Ivk47.exists_mulEquiv_sylow_G2 hr h T
   have hchar : CharP F r :=
-    CFSG.GH74.GLS.IVK.Proofs2.Ivk47.charP_of_natCard_eq_pow hr hFcard
+    PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hr hFcard
   have hr2' : 2 ≤ r := hr.two_le
   have h3r : 3 < r := by omega
   have h3 : (3 : F) ≠ 0 := by

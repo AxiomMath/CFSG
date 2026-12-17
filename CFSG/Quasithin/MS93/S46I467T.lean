@@ -113,7 +113,7 @@ theorem bloc_le_centerOf_transv (hb4 : critDist (puAmalgam h.le) = 4)
   rw [Subgroup.le_centralizer_iff, vv_eq_iSup_vv hδ]
   refine iSup₂_le fun ρ hρ => ?_
   obtain ⟨k, hk, rfl⟩ := exists_mem_stab_smul_eq hδ hδβ hρ
-  have hρH : ¬ IsMVtx 𝔛 (k • β) := by rwa [isMVtx_smul]
+  have hρH : ¬ IsMVtx 𝔛 (k • β) := by rwa [PU.isMVtx_smul]
   have hBρ : Bloc h.le L δ ≤ Vv 𝔛 (k • β) := by
     rw [show Vv 𝔛 (k • β) = Vi 𝔛 (k • β) 2 from rfl, vi_smul]
     have e : (Bloc h.le L δ).map (MulAut.conj k).toMonoidHom = Bloc h.le L δ := by

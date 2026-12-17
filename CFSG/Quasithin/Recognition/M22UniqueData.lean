@@ -5,7 +5,7 @@ public import CFSG.Sporadic.Mathieu.M22
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Count
 public meta import CFSG.Sporadic.Mathieu.M22
 public import CFSG.Quasithin.Recognition.M22UniqueDataInputs
-public import Certificates.Certificate7041
+import Certificates.Kernel.LocalComp.WittA7041
 
 public section
 
@@ -25,15 +25,6 @@ theorem m22Fix_spec :
       PresHex m22Fix17) ∧
     ((m22Fix19 : Equiv.Perm (Fin 22)) 0 = 0 ∧ (m22Fix19 : Equiv.Perm (Fin 22)) 1 = 19 ∧
       PresHex m22Fix19) :=
-  Certificates.certificate7041.2.2.2.1
-
-theorem count_two_point :
-    m22Count (fun σ => σ 0 = 0 ∧ σ 1 = 1) = 960 :=
-  Certificates.certificate7041.2.2.2.2.2.2.2.1
-
-theorem count_two_point_hexad :
-    m22Count (fun σ => σ 0 = 0 ∧ σ 1 = 1 ∧
-    ∀ p ∈ m22HexadL, σ p ∈ m22HexadL) = 192 :=
-  Certificates.certificate7041.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelLC.Witt.facts7041.2.2.2.1
 
 end CFSG.Quasithin.Asc94

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.E2Two
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -15,59 +18,22 @@ private theorem l829_subsingleton_of_perfect_solvable {A : Type} [Group A]
   rw [not_subsingleton_iff_nontrivial] at hns
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial A).ne h
 
-private theorem l829_commutator_eq_top_of_surj {A B : Type} [Group A] [Group B] {f : A →* B}
-    (hf : Function.Surjective f) (h : commutator A = ⊤) : commutator B = ⊤ := by
-  have key : (commutator A).map f = commutator B := by
-    rw [commutator_def A, commutator_def B, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective f hf]
-  rw [← key, h]
-  exact Subgroup.map_top_of_surjective f hf
-
-private theorem l829_exists_noncomm {A : Type} [Group A] [Nontrivial A]
-    (h : commutator A = ⊤) : ∃ a b : A, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have := Group.isSolvable_of_comm hc
-  exact (not_subsingleton_iff_nontrivial.mpr inferInstance)
-    (l829_subsingleton_of_perfect_solvable h)
-
-private theorem l829_mk_comm_iff {A : Type} [Group A] (N : Subgroup A) [N.Normal] (a y : A) :
-    (QuotientGroup.mk a : A ⧸ N) * QuotientGroup.mk y =
-      QuotientGroup.mk y * QuotientGroup.mk a ↔ a * y * a⁻¹ * y⁻¹ ∈ N := by
-  rw [← mul_inv_eq_one, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv,
-    ← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]
-  simp only [mul_inv_rev, mul_assoc]
-
 private theorem l829_mk_mem_center_iff {A : Type} [Group A] (N : Subgroup A) [N.Normal] (a : A) :
     (QuotientGroup.mk a : A ⧸ N) ∈ Subgroup.center (A ⧸ N) ↔
       ∀ y : A, a * y * a⁻¹ * y⁻¹ ∈ N := by
   rw [Subgroup.mem_center_iff]
   constructor
   · intro h y
-    exact (l829_mk_comm_iff N a y).mp (h (QuotientGroup.mk y)).symm
+    exact (mk_commute_iff_commutator_mem N a y).mp (h (QuotientGroup.mk y)).symm
   · intro h g
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective g
-    exact ((l829_mk_comm_iff N a y).mpr (h y)).symm
+    exact ((mk_commute_iff_commutator_mem N a y).mpr (h y)).symm
 
 private theorem l829_quotient_comm {A : Type} [Group A] (N : Subgroup A) [N.Normal]
     (h : ∀ a y : A, a * y * a⁻¹ * y⁻¹ ∈ N) (x z : A ⧸ N) : x * z = z * x := by
   obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective z
-  exact (l829_mk_comm_iff N a y).mpr (h a y)
-
-private theorem l829_subgroupOf_normal {G : Type} [Group G] {A N : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (N : Set G)) : (N.subgroupOf A).Normal where
-  conj_mem n hn g := by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (hA g.2) (n : G)).mp hn
-
-private theorem l829_inf_subgroupOf_normal {G : Type} [Group G] {A Q : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (Q : Set G)) : ((A ⊓ Q).subgroupOf A).Normal where
-  conj_mem n hn g := by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    obtain ⟨hn1, hn2⟩ := Subgroup.mem_inf.mp hn
-    exact Subgroup.mem_inf.mpr ⟨A.mul_mem (A.mul_mem g.2 hn1) (A.inv_mem g.2),
-      (Subgroup.mem_normalizer_iff.mp (hA g.2) (n : G)).mp hn2⟩
+  exact (mk_commute_iff_commutator_mem N a y).mpr (h a y)
 
 private def l829Cen {G : Type} [Group G] (H Q : Subgroup G)
     (hQ : H ≤ Subgroup.normalizer (Q : Set G)) (k : G) (_hk : k ∈ H) : Subgroup G where
@@ -101,7 +67,7 @@ private theorem l829_pCoreOf_eq_inf {G : Type} [Group G] [Finite G] {H K : Subgr
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKH) hHn
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K))
   · exact CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_left
-      (l829_inf_subgroupOf_normal (hKH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)))
+      (normal_inf_subgroupOf_self (hKH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)))
       (IsPGroup.to_le (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) inf_le_right)
 
 private theorem l829_mem_kerIn_iff {G : Type} [Group G] [Finite G] {M H K : Subgroup G}
@@ -133,10 +99,6 @@ private theorem l829_mem_kerIn_iff {G : Type} [Group G] [Finite G] {M H K : Subg
     exact (hJ k).mpr ⟨Subgroup.mem_sup_left hk,
       fun y hy => ((l829Cen_mem H _ hQn k hkH y).mp (hS hy)).2⟩
 
-private theorem l829_mem_pCoreOf_iff {G : Type} [Group G] (K : Subgroup G) (w : ↥K) :
-    (w : G) ∈ pCoreOf 2 K ↔ w ∈ CFSG.pCore 2 ↥K :=
-  Subgroup.mem_map_iff_mem K.subtype_injective
-
 noncomputable def starHom {G : Type} [Group G] (M H K : Subgroup G) (hKH : K ≤ H) :
     ↥K →* ↥(E2.star M H K) :=
   MonoidHom.codRestrict
@@ -155,14 +117,6 @@ theorem mem_ker_starHom {G : Type} [Group G] (M H K : Subgroup G) (hKH : K ≤ H
       E2.StarQuot M H) = 1 ↔ (k : G) ∈ kerIn M H :=
     (QuotientGroup.eq_one_iff _).trans Subgroup.mem_subgroupOf
   exact ⟨fun h => key.mp (congrArg Subtype.val h), fun h => Subtype.ext (key.mpr h)⟩
-
-theorem commutator_top_of_perfect {G : Type} [Group G] {K : Subgroup G} (h : ⁅K, K⁆ = K) :
-    commutator ↥K = ⊤ := by
-  apply Subgroup.map_injective (f := K.subtype) K.subtype_injective
-  have h1 : Subgroup.map K.subtype (⊤ : Subgroup ↥K) = K := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [commutator_def, Subgroup.map_commutator, h1]
-  exact h
 
 theorem proper_normal_le_ker_of_perfect {K Ks : Type} [Group K] [Group Ks] [Finite K]
     (hperf : commutator K = ⊤) (hs : IsSimpleGroup Ks) (ψ : K →* Ks)
@@ -196,7 +150,7 @@ theorem proper_normal_le_ker_of_perfect {K Ks : Type} [Group K] [Group Ks] [Fini
       rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff y).mpr hy, one_mul]
     have : Group.IsSolvable (K ⧸ N) := Group.isSolvable_of_surjective hf
     have hperfQ : commutator (K ⧸ N) = ⊤ :=
-      l829_commutator_eq_top_of_surj (QuotientGroup.mk'_surjective N) hperf
+      y10xD_commutator_surj (QuotientGroup.mk'_surjective N) hperf
     have := l829_subsingleton_of_perfect_solvable hperfQ
     apply hNtop
     rw [eq_top_iff]
@@ -239,9 +193,9 @@ theorem star_facts_case2 {G : Type} [Group G] [Finite G] {H T M K : Subgroup G}
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker, l829Quot_eq_one_iff, mem_ker_starHom, hK k.2]
     constructor
     · intro h y
-      exact (l829_mem_pCoreOf_iff K (k * y * k⁻¹ * y⁻¹)).mp (h y y.2)
+      exact (U3.GC137.mem_pCoreOf_iff_gc K (k * y * k⁻¹ * y⁻¹)).mp (h y y.2)
     · intro h y hy
-      exact (l829_mem_pCoreOf_iff K (k * ⟨y, hy⟩ * k⁻¹ * ⟨y, hy⟩⁻¹)).mpr (h ⟨y, hy⟩)
+      exact (U3.GC137.mem_pCoreOf_iff_gc K (k * ⟨y, hy⟩ * k⁻¹ * ⟨y, hy⟩⁻¹)).mpr (h ⟨y, hy⟩)
   have hsurjψ : Function.Surjective (l829Quot ↥K (CFSG.Open.pCore 2 ↥K)) :=
     l829Quot_surjective _ _
   have hstar_eq : ↥(E2.star M H K) ≃*
@@ -254,8 +208,8 @@ theorem star_facts_case2 {G : Type} [Group G] [Finite G] {H T M K : Subgroup G}
   have hnonab : ∃ a b : ↥(E2.star M H K), a * b ≠ b * a := by
     have hpq : commutator ((↥K ⧸ CFSG.Open.pCore 2 ↥K) ⧸
         Subgroup.center (↥K ⧸ CFSG.Open.pCore 2 ↥K)) = ⊤ :=
-      l829_commutator_eq_top_of_surj (QuotientGroup.mk'_surjective _) hq1
-    obtain ⟨a', b', hab⟩ := l829_exists_noncomm hpq
+      y10xD_commutator_surj (QuotientGroup.mk'_surjective _) hq1
+    obtain ⟨a', b', hab⟩ := simpleFactors_exists_noncomm hpq
     refine ⟨hstar_eq.symm a', hstar_eq.symm b', fun h => hab ?_⟩
     have := congrArg hstar_eq h
     simpa using this
@@ -263,7 +217,7 @@ theorem star_facts_case2 {G : Type} [Group G] [Finite G] {H T M K : Subgroup G}
     have hP2 : IsPGroup 2 ↥((pCoreOf 2 K).subgroupOf (K ⊓ kerIn M H)) :=
       IsPGroup.comap_subtype (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
     have : ((pCoreOf 2 K).subgroupOf (K ⊓ kerIn M H)).Normal :=
-      l829_subgroupOf_normal (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K))
+      subgroupOf_normal_of_le (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K))
     have := IsPGroup.isNilpotent hP2
     have hcomm : ∀ a y : ↥(K ⊓ kerIn M H),
         a * y * a⁻¹ * y⁻¹ ∈ (pCoreOf 2 K).subgroupOf (K ⊓ kerIn M H) := by

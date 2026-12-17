@@ -104,7 +104,7 @@ theorem U_le_of_root_le (R : RGD2 n H r₁ r₂ U root) {S : Subgroup X}
     (hroot : ∀ i, IsRoot n i → root i ≤ S) : U ≤ S := by
   intro u hu
   have : u ∈ chainProd root (intList 1 n) := by rw [← R.carrier_eq]; exact hu
-  exact chainProd_subset root S (intList 1 n) (fun k hk => hroot k (isRoot_pos
+  exact chainProd_subset root S (intList 1 n) (fun k hk => hroot k (GH74.GLS.SP.isRoot_of_pos_le
     (mem_intList_iff.1 hk).1 (mem_intList_iff.1 hk).2)) this
 
 theorem perfect_le_adjust_gen (R : RGD2 n H r₁ r₂ U root) (hgen : (H ⊔ U) ⊔ R.N = ⊤)

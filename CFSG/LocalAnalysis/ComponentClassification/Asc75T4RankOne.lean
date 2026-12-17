@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4RankOneBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bExistBasic
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Main
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Assembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -30,7 +34,7 @@ theorem not_shape_bar {Q T S : Subgroup G} (hK : twoPrimeLayerIn Q ≠ oddCoreIn
   have hSQ : IsSylowOf 2 (S ⊓ Q) Q := hS.inf_of_le_normalizer le_sup_left hQT
   have hRN : S ⊓ Q ≤ normalizer (Q : Set G) := inf_le_right.trans le_normalizer
   have hbar : bar Q (S ⊓ Q) = bar Q S ⊓ bar Q Q :=
-    bar_inf_of_core_le (AschbacherTheorem5.core_le Q)
+    bar_inf_of_core_le (Lemma22Full.core_le Q)
   let e : (S ⊓ Q : Subgroup G) ≃* (bar Q S ⊓ bar Q Q : Subgroup (Bar Q)) :=
     (barEquiv hSQ.isPGroup hRN).trans (MulEquiv.subgroupCongr hbar)
   obtain ⟨E, hER, hE, hE4⟩ := hasFourGroup_of_isSylowOf hSQ (hasFourGroup_of_one_lt_pRank hm)
@@ -47,7 +51,7 @@ theorem not_shape_bar {Q T S : Subgroup G} (hK : twoPrimeLayerIn Q ≠ oddCoreIn
   · have : IsCyclic (S ⊓ Q : Subgroup G) :=
       isCyclic_of_surjective e.symm.toMonoidHom e.symm.surjective
     exact not_isCyclic_of_fourGroup hER hE hE4 this
-  · exact false_of_le_cyclic_or_quaternion hER (TwoGroups.isElemAbelian_of_sq hE) hE4
+  · exact false_of_le_cyclic_or_quaternion hER (EvenSporadicStandard.HNRecog.Section3.gzNo_isElemAbelian hE) hE4
       (Or.inr ⟨n, hn, ⟨e.trans f⟩⟩)
   · exact hZc (isCyclic_of_le_isDihedral ⟨n, hn, ⟨e.trans f⟩⟩ hZR hZ4)
 
@@ -156,7 +160,7 @@ theorem exists_isSylowOf_le_normalizer_of_nonabelian (h3 : AschbacherTheorem3.Th
     have hUn : bar Q' U ≤ normalizer (bar Q' Q' : Set (Bar Q')) :=
       bar_le_normalizer hUN le_normalizer
     have hinf : bar Q' Q' ⊓ bar Q' U = ⊥ := by
-      rw [inf_comm, ← bar_inf_of_core_le (AschbacherTheorem5.core_le Q'), hUQ']
+      rw [inf_comm, ← bar_inf_of_core_le (Lemma22Full.core_le Q'), hUQ']
       ext x
       simp only [mem_bar_iff, mem_bot]
       constructor
@@ -171,7 +175,7 @@ theorem exists_isSylowOf_le_normalizer_of_nonabelian (h3 : AschbacherTheorem3.Th
     obtain ⟨⟨u, huU⟩, hu⟩ := exists_prime_orderOf_dvd_card' (G := U) 2
       (two_dvd_card_of_ne_bot hU2 hU1)
     rw [Subgroup.orderOf_mk] at hu
-    have hCu := centralizer_le_of_involution htight (hUQ huU) hu
+    have hCu := StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two htight (hUQ huU) hu
     intro r hr
     apply hCu
     rw [mem_centralizer_singleton_iff]
@@ -180,7 +184,7 @@ theorem exists_isSylowOf_le_normalizer_of_nonabelian (h3 : AschbacherTheorem3.Th
     let r' : normalizer (Q' : Set G) := ⟨r, le_normalizer hrQ'⟩
     let u' : normalizer (Q' : Set G) := ⟨u, hUN huU⟩
     have h1 : toBar Q' r' * toBar Q' u' = toBar Q' u' * toBar Q' r' :=
-      commute_of_inf_eq_bot hQn hUn hinf (toBar_mem_bar Q' (h := r') hrQ')
+      mul_comm_of_inf_eq_bot hQn hUn hinf (toBar_mem_bar Q' (h := r') hrQ')
         (toBar_mem_bar Q' (h := u') huU)
     have hcore : r⁻¹ * u⁻¹ * r * u ∈ aschbacherThm5Core Q' :=
       (commutator_mem_core_iff Q' r' u').mpr h1
@@ -193,7 +197,7 @@ theorem exists_isSylowOf_le_normalizer_of_nonabelian (h3 : AschbacherTheorem3.Th
       have heq : r⁻¹ * u⁻¹ * r * u = r⁻¹ * (u⁻¹ * r * u) := by group
       rw [heq]
       exact mul_mem (inv_mem hrQ') hur
-    have h1' : r⁻¹ * u⁻¹ * r * u = 1 := eq_one_of_mem_of_mem hR.isPGroup
+    have h1' : r⁻¹ * u⁻¹ * r * u = 1 := eq_one_of_mem_of_mem_odd hR.isPGroup
       (AschbacherTheorem5.core_odd Q') hmem hcore
     calc r * u = u * r * (r⁻¹ * u⁻¹ * r * u) := by group
       _ = u * r := by rw [h1', mul_one]
@@ -227,11 +231,11 @@ theorem stepRankOne (h3 : AschbacherTheorem3.Theorem3Statement) : StepRankOne :=
   obtain ⟨Z, hZle, hZ2, a, ha, b, hb, hab⟩ :=
     RankOne.exists_nonabelian_le_centralizer hK h4 hT.isPGroup hTH hc
   obtain ⟨⟨t, htT⟩, ht⟩ := exists_prime_orderOf_dvd_card' (G := T) 2
-    (RankOne.two_dvd_card_of_ne_bot hT.isPGroup hT1)
+    (two_dvd_card_of_ne_bot hT.isPGroup hT1)
   rw [Subgroup.orderOf_mk] at ht
   have hZN : Z ≤ normalizer (rightConjugate Q g : Set G) := by
     intro z hz
-    refine centralizer_le_of_involution (rightConjugate_tightlyEmbedded Q htight g) (hTQg htT) ht ?_
+    refine StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two (rightConjugate_tightlyEmbedded Q htight g) (hTQg htT) ht ?_
     rw [mem_centralizer_singleton_iff]
     exact (mem_centralizer_iff.mp (mem_inf.mp (hZle hz)).2 t htT).symm
   have hZQ : Z ≤ Q := hZle.trans (inf_le_left.trans (twoPrimeLayerIn_le Q))

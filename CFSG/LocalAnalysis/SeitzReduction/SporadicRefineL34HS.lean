@@ -107,7 +107,7 @@ theorem hs_false_of_l34 {S : Type} [Group S] (e : S ≃* NativeSporadic.HS) {σ 
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans
         ((B.equivMapOfInjective outerC.subtype outerC.subtype_injective).trans
           (MulEquiv.subgroupCongr hBeq))
-    exact hs_outerE_not_l34 (LieType.CurtisTits.lieModel_of_mulEquiv ε hBm)
+    exact hs_outerE_not_l34 (LieModel.of_mulEquiv ε hBm)
   · rw [h] at hdvd
     norm_num at hdvd
 

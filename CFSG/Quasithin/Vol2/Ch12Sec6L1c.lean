@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L1b
 public import CFSG.Quasithin.H13.A7Nat1233LinCover
 public import CFSG.Quasithin.Background.InternalSecAutOn
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -134,7 +137,7 @@ theorem eq_of_fix_Q8 {m : ↥(coreMod 8)} (h : ∀ σ ∈ Q8, coreAct 8 σ m = m
 theorem coreAct_allOnes (τ : Perm (Fin 8)) {m : ↥(coreMod 8)} (hm : (m : PermMod 8) = allOnes 8) :
     coreAct 8 τ m = m := by
   apply Subtype.ext
-  rw [coreAct_coe, hm, permAct_allOnes]
+  rw [coreAct_coe, hm, LocalAnalysis.UniquenessCase.PartTwo.s1611e3_permAct_allOnes]
 
 theorem fix_eq_of_sylow {P : Subgroup (Perm (Fin 8))} (hPA : P ≤ alternatingGroup (Fin 8))
     (hP2 : IsPGroup 2 P) (hP64 : 64 ≤ Nat.card P) {m : ↥(coreMod 8)}
@@ -170,7 +173,7 @@ theorem fix_eq_of_sylow {P : Subgroup (Perm (Fin 8))} (hPA : P ≤ alternatingGr
   rcases eq_of_fix_Q8 hfix with h1 | h1
   · rw [hm, h1, map_one, map_one]
   · have hm' : (m : PermMod 8) = allOnes 8 := by
-      rw [hm, coreAct_coe, h1, permAct_allOnes]
+      rw [hm, coreAct_coe, h1, LocalAnalysis.UniquenessCase.PartTwo.s1611e3_permAct_allOnes]
     exact coreAct_allOnes τ hm'
 
 theorem commOf_top_eq {W : Type*} [CommGroup W] (X : Subgroup (MulAut W)) :
@@ -209,22 +212,6 @@ theorem card_of_isSylowTwoOf {Γ : Type} [Group Γ] [Finite Γ] {S H : Subgroup 
       Nat.Coprime.pow_left a ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd)
     exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 (hc.dvd_of_dvd_mul_left hd)
   rw [show k = a by omega]
-
-omit [IsMulCommutative ↥V] in
-theorem card_ge_three [Finite G] {K : Subgroup G} {x y : G} (hx : x ∈ K) (hy : y ∈ K) (hx1 : x ≠ 1)
-    (hy1 : y ≠ 1) (hxy : x ≠ y) : 3 ≤ Nat.card K := by
-  have hsub : ({1, x, y} : Set G) ⊆ (K : Set G) := by
-    intro z hz
-    rcases hz with rfl | rfl | rfl
-    · exact K.one_mem
-    · exact hx
-    · exact hy
-  have h3 : ({1, x, y} : Set G).ncard = 3 :=
-    Set.ncard_eq_three.2 ⟨1, x, y, hx1.symm, hy1.symm, hxy, rfl⟩
-  have := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [h3] at this
-  rw [← Nat.card_coe_set_eq] at this
-  exact this
 
 omit [IsMulCommutative ↥V] in
 theorem card_autOn [Finite G] (hH : Hyp126 G T L V)
@@ -318,11 +305,11 @@ theorem part2 [Finite G] (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
         exact ⟨σ, by simp [f, hσ]⟩
     have hsylTL : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
       A4.isSylowTwoOf_inf_normal
-        (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
+        (isSylowTwoOf_of_isSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
         (sup_le Subgroup.le_normalizer hTL)
-    have hS := CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hsylTL hLV
+    have hS := AutOn.isSylowTwoOf_autOn hsylTL hLV
     have hS64 : Nat.card ↥(autOn (T ⊓ L) V) = 2 ^ 6 :=
-      card_of_isSylowTwoOf hS (m := 315) (by rw [hcardA, card_A8]; norm_num) (by decide)
+      card_of_isSylowTwoOf hS (m := 315) (by rw [hcardA, card_alt8]; norm_num) (by decide)
     let P₀ : Subgroup ↥(alternatingGroup (Fin 8)) := (autOn (T ⊓ L) V).comap f
     have hP₀ : Nat.card P₀ = 64 := by
       have h1 : P₀.map f = autOn (T ⊓ L) V := by
@@ -341,7 +328,7 @@ theorem part2 [Finite G] (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
     let v' : ↥(⊤ : Subgroup ↥V) := ⟨⟨v, hv.1⟩, Subgroup.mem_top _⟩
     have hfixP : ∀ σ ∈ P, coreAct 8 σ (Φ v') = Φ v' := by
       rintro _ ⟨σ, hσ, rfl⟩
-      obtain ⟨t, ht, htTL, hta⟩ := mem_autOn_iff_exists.mp (show f σ ∈ autOn (T ⊓ L) V from hσ)
+      obtain ⟨t, ht, htTL, hta⟩ := FLc.mem_autOn_iff.mp (show f σ ∈ autOn (T ⊓ L) V from hσ)
       have hvt : ((π' σ : ↥(autOn L V)) : MulAut ↥V) ⟨v, hv.1⟩ = ⟨v, hv.1⟩ := by
         have e1 : ((π' σ : ↥(autOn L V)) : MulAut ↥V) = conjAct V ⟨t, ht⟩ := hta.symm
         rw [e1]
@@ -356,7 +343,7 @@ theorem part2 [Finite G] (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
     have hfixA := fix_eq_of_sylow hPA hP2 hP.ge hfixP
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
-    obtain ⟨σ, hσ⟩ := hπ's ⟨conjAct V ⟨l, hLV hl⟩, mem_autOn_iff_exists.mpr ⟨l, hLV hl, hl, rfl⟩⟩
+    obtain ⟨σ, hσ⟩ := hπ's ⟨conjAct V ⟨l, hLV hl⟩, FLc.mem_autOn_iff.mpr ⟨l, hLV hl, hl, rfl⟩⟩
     have hmem : ((π' σ : ↥(autOn L V)) : MulAut ↥V) v' ∈ (⊤ : Subgroup ↥V) := Subgroup.mem_top _
     have h1 := hΦ σ v' hmem
     rw [show VolI.act8 σ (Φ v') = coreAct 8 σ (Φ v') from rfl, hfixA] at h1

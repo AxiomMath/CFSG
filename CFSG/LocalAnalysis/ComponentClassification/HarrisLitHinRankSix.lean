@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinAltRank
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinAut
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -67,7 +70,7 @@ theorem not_sectionalTwoRankLE_of_perm_six (hnab : ∃ a b : Y, a * b ≠ b * a)
   classical
   obtain ⟨eN⟩ := hN
   obtain ⟨E₀, hE₀c, hE₀s, hE₀8⟩ := exists_elemAbelian_perm_six
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hF := CatLeaf.generalizedFitting_mulAut_eq_range hnab
   set E₁ : Subgroup (MulAut P) := (E₀.map eN.symm.toMonoidHom).map N.subtype with hE₁
   have hE₁N : E₁ ≤ N := map_subtype_le _
@@ -91,7 +94,7 @@ theorem not_sectionalTwoRankLE_of_perm_six (hnab : ∃ a b : Y, a * b ≠ b * a)
   have hE₂W : E₁.comap ρ ≤ (MulAut.conj : Y →* MulAut Y).range :=
     (hE₂G.trans inf_le_left).trans hF.le
   obtain ⟨hE₃card, hE₃c, hE₃s⟩ :=
-    elemAbelian_comap (conj_injective_of_center hZ) hE₂W hE₂c hE₂s
+    elemAbelian_comap (conj_inj_of_center_bot hZ) hE₂W hE₂c hE₂s
   refine not_sectionalTwoRankLE_of_le (E := (E₁.comap ρ).comap MulAut.conj) ?_ hE₃c
     (fun x hx => by rw [pow_two]; exact hE₃s x hx) ?_
   · intro y hy

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -109,11 +110,6 @@ theorem eq_or_eq_top_of_le_of_index_eq {A : Type} [Group A] [Finite A] [IsSimple
       exact Nat.eq_of_mul_eq_mul_right (by omega) (hD'.trans hS'.symm)
     exact (Subgroup.eq_of_le_of_card_ge (H := S) (K := D) hSD (by omega)).symm
 
-theorem b114_ElevenFourBAltGp_factorization_twelve_three : Nat.factorization 12 3 = 1 := by
-  have h12 : (12 : ℕ) = 2 ^ 2 * 3 := by norm_num
-  rw [h12, Nat.factorization_mul (by norm_num) (by norm_num : (3 : ℕ) ≠ 0)]
-  simp [Nat.prime_three]
-
 theorem b114_ElevenFourBAltGp_card_le_twelve_of_ne_top {A : Type} [Group A] [Finite A]
     [IsSimpleGroup A] (hA : Nat.card A = 60) {H : Subgroup A} (hH : H ≠ ⊤) :
     Nat.card H ≤ 12 := by
@@ -133,7 +129,7 @@ theorem b114_ElevenFourBAltGp_sylow_card_three {G : Type} [Group G] [Finite G]
   rw [Sylow.card_eq_multiplicity]
   have hfac : Nat.factorization (Nat.card G) 3 = 1 := by
     rw [hG]
-    exact b114_ElevenFourBAltGp_factorization_twelve_three
+    exact factorization_12_three
   rw [hfac]
   norm_num
 

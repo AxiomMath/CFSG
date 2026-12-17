@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Syl
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Mod
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512DeltaC
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Shape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -24,7 +26,7 @@ theorem card_img_mul_card_fix {n : ℕ} (hn : n = 3 ∨ n = 5) {T P H U L N A : 
       2 ^ (n - 1) := by
   have hLN : L ≤ N := c.step.2.2.1.le
   have hAH : A ≤ H := c.le.trans c.mp.isSylow.1
-  have hHL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_forall c.step.2.1.2
+  have hHL : H ≤ Subgroup.normalizer (L : Set G) := CFSG.le_normalizer_of_conj c.step.2.1.2
   have hAC : A ⊓ cSecIn H L N = A ⊓ pCoreOf 2 H := (inf_cSecIn_eq hAH hHL).trans c.count.1
   have h1 := card_eq_inf_mul_card_map hker hAH
   rw [hAC] at h1
@@ -60,7 +62,7 @@ theorem shapeDatum_nat {n : ℕ} (hn : n = 3 ∨ n = 5) {T P H U L N A : Subgrou
   have hAH : A ≤ H := c.le.trans hTH
   obtain ⟨hCP, -⟩ := le_and_isSylow c.mp (S152Fin.cSecIn_le_left H L N) c.normalizes c.pCoreOf_le hK
   have hD : IsSylowTwoOf ((T.subgroupOf H).map θ) ⊤ :=
-    sylow_map_top θ hθs (sylow_subgroupOf_top c.mp.isSylow)
+    sylow_map_top θ hθs (AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf c.mp.isSylow)
   have hDcard := card_sylow_perm hn hD
   have hBD : (A.subgroupOf H).map θ ≤ (T.subgroupOf H).map θ := by
     refine Subgroup.map_mono fun a ha => ?_

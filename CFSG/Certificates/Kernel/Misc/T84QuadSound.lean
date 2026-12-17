@@ -60,10 +60,6 @@ theorem beq_iff {c u w : ℕ} (_hc : c < 65536) (hu : u < 16) (hw : w < 16) :
     apply ofCode_inj (mul4F_lt _ _) (colC_lt w hw)
     rw [mul4F_ofCode, colC_ofCode u hu, mul_colM, h, colC_ofCode w hw]
 
-theorem vecOfCode_zero : vecOfCode 0 = 0 := by
-  funext i
-  simp [vecOfCode]
-
 theorem check_of {L : List ℕ} (hL : ∀ c ∈ L, c ∈ Certificates.Asc82NormA6.codesS0)
     (hb : q442350B L = true) (ht : q442350T L = true) (hf : q442350F L = true) :
     Certificates.T84Quad.check () = true := by
@@ -77,7 +73,7 @@ theorem check_of {L : List ℕ} (hL : ∀ c ∈ L, c ∈ Certificates.Asc82NormA
   unfold Certificates.T84Quad.check
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   refine ⟨fun v _ hv => ?_, fun w _ hw => ?_⟩
-  · obtain ⟨u, hu, rfl⟩ := vec_surj v
+  · obtain ⟨u, hu, rfl⟩ := OddStandard.SmallF3.Omega.t84_exists_vecOfCode v
     have hu0 : u ≠ 0 := by
       rintro rfl
       exact hv vecOfCode_zero
@@ -85,7 +81,7 @@ theorem check_of {L : List ℕ} (hL : ∀ c ∈ L, c ∈ Certificates.Asc82NormA
     have e1 : Nat.succ (u - 1) = u := by omega
     rw [e1] at e
     exact ⟨ofCode c, hmem c hc, (beq_iff (hlt c hc) (by decide) hu).1 e⟩
-  · obtain ⟨u, hu, rfl⟩ := vec_surj w
+  · obtain ⟨u, hu, rfl⟩ := OddStandard.SmallF3.Omega.t84_exists_vecOfCode w
     rcases (by omega : u = 0 ∨ u = 1 ∨ 2 ≤ u) with rfl | rfl | h2
     · exact Or.inl vecOfCode_zero
     · exact Or.inr rfl

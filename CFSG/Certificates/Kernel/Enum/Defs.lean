@@ -232,3 +232,108 @@ namespace CFSG.KC.Enum
 end CFSG.KC.Enum
 
 end
+
+namespace CertificateChecks.KernelSporSch.HNXCert
+open CFSG.KC.Enum
+
+public theorem _root_.CFSG.KC.U62P.Snd.allBlk_eq_true {b len : Nat} {f : Nat → Bool} :
+    allBlk b f len = true ↔ ∀ l < len, f (b + l) = true := by
+  induction len with
+  | zero => exact ⟨fun _ l hl => absurd hl (Nat.not_lt_zero _), fun _ => rfl⟩
+  | succ len ih =>
+    show Bool.rec false (allBlk b f len) (f (Nat.add b len)) = true ↔ _
+    constructor
+    · intro h l hl
+      cases hf : f (Nat.add b len) <;> rw [hf] at h
+      · exact absurd h Bool.false_ne_true
+      · rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
+        · exact ih.1 h l hl
+        · exact hf
+    · intro h
+      have h1 : f (Nat.add b len) = true := h len (Nat.lt_succ_self _)
+      rw [h1]
+      exact ih.2 fun l hl => h l (Nat.lt_succ_of_lt hl)
+
+end CertificateChecks.KernelSporSch.HNXCert
+
+namespace CFSG.KS.PK
+open CFSG.KC.Enum
+
+public theorem allBlk_eq (b : Nat) (f : Nat → Bool) (len : Nat) :
+    allBlk b f len = (List.range len).all fun l => f (b + l) := by
+  induction len with
+  | zero => rfl
+  | succ len ih =>
+    have hs : allBlk b f (len + 1) = (f (b + len) && allBlk b f len) := rfl
+    rw [hs, List.range_succ, List.all_append, ← ih, List.all_cons, List.all_nil, Bool.and_true,
+      Bool.and_comm]
+
+end CFSG.KS.PK
+
+namespace CFSG.KS.QMdlK
+open CFSG.KC.Enum
+
+public theorem strictN_q (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
+
+end CFSG.KS.QMdlK
+
+namespace CFSG.KC.C690
+open CFSG.KC.Enum
+
+public theorem gcSB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
+
+end CFSG.KC.C690
+
+namespace CertificateChecks.KernelT49
+open CFSG.KC.Enum
+set_option maxRecDepth 400000
+
+public theorem allBlk_succ_true0 {b n : Nat} {f : Nat → Bool} (h1 : f (Nat.add b n) = true)
+    (h2 : allBlk b f n = true) : allBlk b f (n + 1) = true := by
+  change Bool.rec (motive := fun _ => Bool) false (allBlk b f n) (f (Nat.add b n)) = true
+  rw [h1]
+  exact h2
+
+end CertificateChecks.KernelT49
+
+namespace CertificateChecks.KernelT49
+open CFSG.KC.Enum
+set_option maxRecDepth 400000
+
+public theorem allN92_true0 {f : Nat → Bool} (h1 : allBlk 64 f 28 = true) (h2 : allBlk 0 f 64 = true) :
+    allN 92 f = true := by
+  change Bool.rec (motive := fun _ => Bool) false
+    (Bool.rec (motive := fun _ => Bool) false true (allBlk 0 f 64)) (allBlk 64 f 28) = true
+  rw [h1, h2]
+
+end CertificateChecks.KernelT49
+
+namespace CFSG.KC.EnumSound
+
+end CFSG.KC.EnumSound
+
+namespace CFSG.KS.Raw.Orb
+open CFSG.KC.Enum
+open CFSG.KS
+
+public theorem foldBlk_succ (b : Nat) (f : Nat → Nat → Nat) (l s : Nat) :
+    foldBlk b f (l + 1) s = foldBlk b f l (f (b + l) s) := by
+  have e : foldBlk b f (l + 1) s = strictN (f (b + l) s) (foldBlk b f l) := rfl
+  rw [e, QMdlK.strictN_q]
+
+end CFSG.KS.Raw.Orb
+
+namespace CFSG.KS.SporSch.LyK
+open CFSG.KC.Enum
+open CFSG.KS
+
+public theorem foldBlk_eqL (b : Nat) (f : Nat → Nat → Nat) (len s : Nat) :
+    foldBlk b f len s = (List.range len).foldr (fun l s => f (b + l) s) s := by
+  induction len generalizing s with
+  | zero => rfl
+  | succ len ih =>
+    have e : foldBlk b f (len + 1) s = foldBlk b f len (f (b + len) s) :=
+      QMdlK.strictN_q (f (b + len) s) (foldBlk b f len)
+    rw [e, ih, List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil]
+
+end CFSG.KS.SporSch.LyK

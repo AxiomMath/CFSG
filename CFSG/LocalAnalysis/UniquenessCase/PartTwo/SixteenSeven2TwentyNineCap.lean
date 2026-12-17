@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineF
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineNorm
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineOdd
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineFix
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -316,7 +317,7 @@ theorem s16c167_twenty_nine_cap (D : Data G) {V L : Subgroup G}
   have hIErk : rk ↥I_E = rk ↥E := by
     show rk ↥(conjSubgroup E g⁻¹) = rk ↥E
     unfold rk
-    rw [E3.card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153]
   have hcj : imgTil ⊥ V hV '' Δ =
       conjSubs (Mbar D.M ⊥ V hV) (commSub ⊤ (lBar ⊥ V hV L)) := by
     rw [hΔ.2.2.2.2.2.2 (Or.inl h9)]
@@ -351,14 +352,14 @@ theorem s16c167_twenty_nine_cap (D : Data G) {V L : Subgroup G}
   have hYrk : rk ↥Y = rk ↥(B ⊓ E) := by
     have h1 := s16c167_rk_imgTil hV hBEV
     have h2 : rk ↥(conjSubgroup (B ⊓ E) g⁻¹) = rk ↥(B ⊓ E) := by
-      unfold rk; rw [E3.card_conjSubgroup]
+      unfold rk; rw [S153E.card_conjSubgroup153]
     rw [show Y = imgTil ⊥ V hV (conjSubgroup (B ⊓ E) g⁻¹) from rfl, h1, h2]
   have hrk : 6 ≤ rk ↥Y := by rw [hYrk]; exact hrkBE_ge
   have hYJ : Y ≤ J_E :=
     Subgroup.map_mono (Subgroup.subgroupOf_mono V (E3.conjSubgroup_mono_left g⁻¹ inf_le_right))
   obtain ⟨Z, -, hZcard, -, hZnorm, hZL, hZJ, hZf, -⟩ :=
     s16c167_case9_frame D hC hΔ h9
-  have hL9 : IsPSL 3 2 1 ↥(lBar ⊥ V hV L) := s16c167_isPSL_of_isL3 h9.2.1
+  have hL9 : IsPSL 3 2 1 ↥(lBar ⊥ V hV L) := s16n9b_isPSL_of_isL3 h9.2.1
   let L_E : Subgroup (MulAut (Vtil ⊥ V hV)) := (lBar ⊥ V hV L).map (MulAut.conj φ).toMonoidHom
   have hL_E : IsPSL 3 2 1 ↥L_E := by
     have h := isPSL_conjAutSub φ hL9
@@ -439,7 +440,7 @@ theorem s16c167_twenty_nine_cap (D : Data G) {V L : Subgroup G}
         group }
   let f : U →* MulAut (Vtil ⊥ V hV) := (actTil ⊥ V hV).comp conjU
   have hf_apply : ∀ a : U, f a = actTil ⊥ V hV (conjU a) := fun a => rfl
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hconj2 : ∀ a : U, (conjU a : G) ^ 2 = 1 := by
     intro a
     show (g * (a : G) * g⁻¹) ^ 2 = 1
@@ -563,7 +564,7 @@ theorem s16c167_twenty_nine_cap (D : Data G) {V L : Subgroup G}
       rw [Subgroup.mem_sup] at hw'
       obtain ⟨y, hy, z, hz, rfl⟩ := hw'
       rw [map_mul, h y hy, hfFixF a z hz]
-  have hA2 : IsPGroup 2 U := B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hUV hV)
+  have hA2 : IsPGroup 2 U := G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hUV hV)
   have hcap := s16c167_natSum3_ker_index_le_four hW hL_E hJ_E hZcard hZLE hZJE hZfE
     hA2 f hf2 hfL hfZ hfJ hker hYJ hfFixY hrk
   have hfker : ∀ a : U, f a = 1 ↔ (a : G) ∈ centralizer (conjSubgroup V g : Set G) := by

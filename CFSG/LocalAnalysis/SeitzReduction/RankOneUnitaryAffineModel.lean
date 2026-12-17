@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryAffinePerm
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageChain
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -99,17 +101,6 @@ theorem rootU_normal {U : Subgroup V} (hMU : ∀ m ∈ M, ∀ u ∈ U, m u ∈ U
     rw [conj_inl]
     exact ⟨_, hMU _ g.right.2 u hu, rfl⟩
 
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {t x : G} (ht : t ^ 2 = 1)
-    (hx : x ∈ zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have hk := Int.mul_ediv_add_emod k 2
-  have h2 : t ^ (2 * (k / 2)) = 1 := by rw [zpow_mul, zpow_two, ← sq, ht, one_zpow]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← hk, h0, add_zero, h2]
-  · right
-    rw [← hk, h1, zpow_add, h2, one_mul, zpow_one]
-
 theorem mem_centralizer_rootR {t : V} {g : D M} :
     g ∈ centralizer (rootR M t : Set (D M)) ↔ (g.right : MulAut V) t = t := by
   constructor
@@ -134,7 +125,7 @@ theorem mem_normalizer_rootR {t : V} (ht2 : t ^ 2 = 1) (ht : t ≠ 1) {g : D M} 
   · intro hg
     have h1 : g * inl t * g⁻¹ ∈ rootR M t := (mem_normalizer_iff.mp hg _).mp (mem_zpowers _)
     rw [conj_inl, rootR_eq_map, Subgroup.mem_map_iff_mem inl_injective] at h1
-    rcases eq_one_or_eq_of_mem_zpowers ht2 h1 with h | h
+    rcases mem_zpowers_of_sq ht2 h1 with h | h
     · exact absurd ((map_eq_one_iff _ (g.right : MulAut V).injective).mp h) ht
     · exact h
   · intro hg
@@ -346,8 +337,8 @@ theorem singer :
     intro x hx
     have hxX := (mem_inf.mp hx).1
     rw [← inl_left_mul_inr_right x]
-    exact mul_mem (mem_sup_left ⟨x.left, hxX.1, rfl⟩)
-      (mem_sup_right ⟨x.right, mem_subgroupOf.mpr hxX.2, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨x.left, hxX.1, rfl⟩)
+      (Subgroup.mem_sup_right ⟨x.right, mem_subgroupOf.mpr hxX.2, rfl⟩)
   have hreg : ∀ x ∈ rootU M U, x ≠ 1 → ∀ y ∈ rootU M U, y ≠ 1 →
       ∃! d : rootH M H, (d : D M) * x * (d : D M)⁻¹ = y := by
     rintro _ ⟨u, hu, rfl⟩ hu1 _ ⟨v, hv, rfl⟩ hv1
@@ -508,7 +499,7 @@ theorem ne_one_of_mem_orbit {s : V} (hs : s ∈ MulAction.orbit M t) : s ≠ 1 :
     have h1 : (inl (s : V) : D M) ∈ zpowers (inl (s' : V)) := by
       rw [← hss']
       exact mem_zpowers _
-    rcases eq_one_or_eq_of_mem_zpowers (by rw [← map_pow, h.sq, map_one]) h1 with h2 | h2
+    rcases mem_zpowers_of_sq (by rw [← map_pow, h.sq, map_one]) h1 with h2 | h2
     · exact absurd (inl_injective (h2.trans (map_one _).symm)) (h.ne_one_of_mem_orbit s.2)
     · exact Subtype.ext (inl_injective h2), fun Q => by
     obtain ⟨g, hg, -⟩ := Q.2

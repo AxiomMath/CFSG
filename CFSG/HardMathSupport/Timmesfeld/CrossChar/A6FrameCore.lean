@@ -19,36 +19,9 @@ open scoped MatrixGroups
 
 variable {τ : Tag}
 
-private theorem iform_neg_left_a6
-    (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, iform_smul_left]
-  ring
-
-private theorem iform_neg_right_a6
-    (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right]
-  ring
-
 section Braid
 
 variable {K : Type} [Field K]
-
-private theorem braid_one_a6 :
-    uSL (1 : K) * vSL (-1) * uSL 1 = vSL (-1) * uSL 1 * vSL (-1) := by
-  apply Subtype.ext
-  simp only [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-
-private theorem braid_unit_a6 {a b : K} (ha : a ≠ 0)
-    (h : uSL a * vSL (-b) * uSL a = vSL (-b) * uSL a * vSL (-b)) : a * b = 1 := by
-  have h0 := congrArg Subtype.val h
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at h0
-  have h1 := congrFun (congrFun h0 0) 1
-  simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two] at h1
-  rcases h1 with h1 | h1
-  · linear_combination -h1
-  · exact absurd h1 ha
 
 private theorem blk0_uSL_a6 (t : K) : blockSL K 3 2 0 (by omega) (uSL t) =
     Matrix.SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 1 by decide) t := by
@@ -89,13 +62,13 @@ theorem mul_eq_one_of_sl2_hom_a6 (j : Fin τ.rank) (ψ : SL2 L →* ModGL τ L) 
     (ha : a ≠ 0) (hu : ∀ t, ψ (uSL t) = xUnit τ L j (a * t))
     (hv : ∀ t, ψ (vSL t) = yUnit τ L j (b * t)) : a * b = 1 := by
   have hS := simpleRootSL2_injective_of_field (Ω := L) τ j
-  have h := congrArg ψ (braid_one_a6 (K := L))
+  have h := congrArg ψ (RankThree.PartOne.KA5L.braid_one (K := L))
   simp only [map_mul, hu, hv, mul_one, mul_neg_one] at h
   have h' : simpleRootSL2 τ L j (uSL a * vSL (-b) * uSL a) =
       simpleRootSL2 τ L j (vSL (-b) * uSL a * vSL (-b)) := by
     simp only [map_mul, simpleRootSL2_uSL, simpleRootSL2_vSL]
     exact h
-  exact braid_unit_a6 ha (hS h')
+  exact RankThree.PartOne.KA5L.braid_unit ha (hS h')
 
 theorem exists_normalized_a2Frame_a6 (ρ : SL(3, L) →* ModGL τ L) (j j' : Fin τ.rank)
     (he01 : ∃ e : Lˣ, ∀ t, ρ (Matrix.SpecialLinearGroup.transvection
@@ -167,20 +140,20 @@ theorem not_isRoot_single_add_of_cartan_zero_a6 (hτ : τ = .D4 ∨ τ = .E6 ∨
     rcases hα with rfl | rfl
     · rw [iform_single_single, hs]
       rfl
-    · rw [iform_neg_left_a6, iform_neg_right_a6, neg_neg, iform_single_single, hs]
+    · rw [iform_neg_fst, iform_neg_snd, neg_neg, iform_single_single, hs]
       rfl
   have hqq : iform β β = 2 := by
     rcases hβ with rfl | rfl
     · rw [iform_single_single, hs]
       rfl
-    · rw [iform_neg_left_a6, iform_neg_right_a6, neg_neg, iform_single_single, hs]
+    · rw [iform_neg_fst, iform_neg_snd, neg_neg, iform_single_single, hs]
       rfl
   have h0 : iform (Pi.single p 1 : Fin τ.rank → ℤ) (Pi.single q 1) = 0 := by
     rw [iform_single_left, Finset.sum_eq_single q (fun k _ hk => by simp [hk]) (by simp)]
     simp [hc]
   have hpq : iform α β = 0 := by
     rcases hα with rfl | rfl <;> rcases hβ with rfl | rfl <;>
-      simp only [iform_neg_left_a6, iform_neg_right_a6, h0, neg_zero]
+      simp only [iform_neg_fst, iform_neg_snd, h0, neg_zero]
   have hqp : iform β α = 0 := by rw [iform_comm, hpq]
   obtain ⟨j, hj⟩ := iform_self_of_isRoot hroot
   rw [iform_add_left, iform_add_right, iform_add_right, hpp, hqq, hpq, hqp, hs] at hj

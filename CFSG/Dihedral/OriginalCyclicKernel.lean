@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseRe
 public import CFSG.Dihedral.GorensteinWalter
 public import CFSG.Dihedral.OriginalCosetModel
 public import CFSG.GroupTheory.CentralizerMap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -39,7 +40,7 @@ theorem R_isCyclic_of_psl2_model (K : Type) [Field K] [Finite K]
     exact d.R_odd.of_dvd_nat (d.R.orderOf_dvd_natCard hy)
   have hRC : d.R.map e.toMonoidHom ≤
       Subgroup.centralizer ({e d.t} : Set (PSL2 K)) := by
-    rw [← centralizer_singleton_map]
+    rw [← map_centralizer_singleton_eq]
     apply Subgroup.map_mono
     simpa only [d.centralizer, t] using d.R_le
   let : IsCyclic T := hTcyclic

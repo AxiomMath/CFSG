@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActNorm
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgExcCore
 import CFSG.RankThree.Classical2.SLnConjLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -59,19 +60,11 @@ private theorem toGL_stdUnitary (σ : L ≃+* L) (A : SL(ν, L)) :
   rw [coe_stdUnitary]
   rfl
 
-private theorem toGL_conjSLn (M : GL (Fin ν) L) (A : SL(ν, L)) :
-    Matrix.SpecialLinearGroup.toGL (conjSLn M A) =
-      M * Matrix.SpecialLinearGroup.toGL A * M⁻¹ := by
-  apply Units.ext
-  change ((conjSLn M A : SL(ν, L)) : Matrix (Fin ν) (Fin ν) L) = _
-  rw [coe_conjSLn, Units.val_mul, Units.val_mul]
-  rfl
-
 private theorem stdUnitary_conjSLn (σ : L ≃+* L) (M : GL (Fin ν) L) (A : SL(ν, L)) :
     stdUnitary σ.toRingHom (conjSLn M A) =
       conjSLn (stdGL σ M) (stdUnitary σ.toRingHom A) := by
   apply Matrix.SpecialLinearGroup.toGL_injective
-  rw [toGL_stdUnitary, toGL_conjSLn, toGL_conjSLn, map_mul, map_mul, map_inv,
+  rw [toGL_stdUnitary, KD264Lie.toGL_conjSLn_kd264alg, KD264Lie.toGL_conjSLn_kd264alg, map_mul, map_mul, map_inv,
     toGL_stdUnitary]
 
 private theorem stdGL_scalar (σ : L ≃+* L) (μ : Lˣ) :
@@ -156,7 +149,7 @@ theorem centerQuotientHom_mem_innAutDerived_unitaryFrame [CharP L 2]
     exact Units.ne_zero _ (pinnedX_injective τ L _ h1)
   have hSLq : CFSG.IsQuasisimple SL(ν, L) := isQuasisimple_specialLinearGroup hν
   have hker : ψ.ker ≤ Subgroup.center SL(ν, L) := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hSLq ψ.ker with h | h
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hSLq ψ.ker with h | h
     · exact h
     · exact absurd h hkerne
   set P := outerOrbitFamily S hT i hs hmin with hP
@@ -230,7 +223,7 @@ theorem centerQuotientHom_mem_innAutDerived_unitaryFrame [CharP L 2]
         Commute w q := fun w hw q => (Subgroup.mem_center_iff.1 hw q).symm
     have hfixc : stdUnitary σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+      exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
         (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     refine ⟨⟨⁅X, X'⁆, (hCmem _).2 hfixc⟩, ?_⟩
     rw [hθ]
@@ -258,7 +251,7 @@ theorem centerQuotientHom_mem_innAutDerived_unitaryFrame [CharP L 2]
     rw [← conjSLn_mul, mul_inv_cancel, conjSLn_one] at h1
     rw [← h1]
     group
-  have hFs : iterHom S.D.step s y = y := iterHom_eq_self_of_fixed hyF s
+  have hFs : iterHom S.D.step s y = y := HardMathSupport.Dickson.Sec6.Up34Exc.iterHom_eq_self_of_fixed hyF s
   have hcomm : ∀ A : SL(ν, L),
       ψ (conjSLn (stdGL σQ M) (stdUnitary σQ.toRingHom A)) =
         ψ (conjSLn M (stdUnitary σQ.toRingHom A)) := by
@@ -277,7 +270,7 @@ theorem centerQuotientHom_mem_innAutDerived_unitaryFrame [CharP L 2]
     rw [hDm, conjSLn_mul, hMinv, hcomm, ← hM]
     group
   have hperfSL : Group.IsPerfect SL(ν, L) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have := hperfSL
   have hDtriv : ∀ B : SL(ν, L), conjSLn Dm B = B := by
     have hcentralD : ∀ B : SL(ν, L), B⁻¹ * conjSLn Dm B ∈ Subgroup.center SL(ν, L) := by

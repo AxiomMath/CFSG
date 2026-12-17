@@ -12,11 +12,6 @@ attribute [local irreducible] dotProduct
 open CFSG.RankThree.Native.ONTriple Subgroup
 open scoped commutatorElement
 
-theorem orderOf_zG_eq_three :
-    orderOf zG = 3 := by
-  rw [← modelEquiv_zF]
-  exact (MulEquiv.orderOf_eq modelEquiv zF).trans orderOf_zF
-
 theorem zG_mem_commutator :
     zG ∈ commutator GM := by
   rw [← comm_x0_x3, commutator_def]
@@ -96,7 +91,7 @@ theorem three_dvd_card_hopfMultiplier_ON :
       (CFSG.Blueprint.NativeSporadic.Carrier .ONan)) := by
   obtain ⟨φ, hφ, hker⟩ := exists_hom_ON
   have hcard : Nat.card φ.ker = 3 := by
-    rw [hker, Nat.card_zpowers, orderOf_zG_eq_three]
+    rw [hker, Nat.card_zpowers, L37.orderOf_zG']
   have hcen : φ.ker ≤ Subgroup.center GM := by
     rw [hker, zpowers_le, Subgroup.mem_center_iff]
     intro g

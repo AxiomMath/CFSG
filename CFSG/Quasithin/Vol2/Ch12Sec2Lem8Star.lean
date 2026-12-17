@@ -17,7 +17,7 @@ theorem nonempty_mulEquiv_starImage {H : Type} [Group H] [Finite H] (L : Subgrou
     intro x hx
     rw [MonoidHom.mem_ker]
     apply Subtype.ext
-    have h1 : (x : H) ∈ CFSG.pCore 2 H := A318.map_pCore_le_pCore L ⟨x, hx, rfl⟩
+    have h1 : (x : H) ∈ CFSG.pCore 2 H := AGLEmbeddingD2.map_pCore_le_pCore_of_normal L ⟨x, hx, rfl⟩
     exact (QuotientGroup.eq_one_iff _).2 (A318.pCore_two_le_pPrimeCore (by norm_num) h1)
   let ψ : (↥L ⧸ CFSG.pCore 2 ↥L) →* ↥(starImage 3 L) :=
     QuotientGroup.lift _ (π'.subgroupMap L) hker

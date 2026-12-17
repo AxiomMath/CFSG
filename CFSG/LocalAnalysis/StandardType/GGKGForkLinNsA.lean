@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneLinear
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorusFix
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSL
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -115,7 +117,7 @@ private theorem ggKGLn_T_mul {K : Type} [Field K] {L : Type} [Field L] [Algebra 
     show (T g) (d, w) = (fun i => ζ ^ (toAdd (g i)).val * d i, w) from hT g d w, hT]
   congr 1
   funext i
-  rw [Pi.mul_apply, toAdd_mul, CoordSL.pow_val_add hζ, mul_assoc, mul_left_comm]
+  rw [Pi.mul_apply, toAdd_mul, pow_val_add_of_pow_eq_one hζ, mul_assoc, mul_left_comm]
 
 private theorem ggKGLn_T_single {K : Type} [Field K] {L : Type} [Field L] [Algebra K L] 
     {s r p : ℕ} {ζ : L} 
@@ -399,17 +401,6 @@ private theorem ggKGLn_aeval_root_pow_eq_zero {K : Type} [Field K] {g : K[X]} [F
 
 
 
-private theorem ggKGLn_exists_irreducible_dvd_cyclotomic {K : Type} [Field K] {p : ℕ}
-    (hp : p.Prime) :
-    ∃ g : Polynomial K, Irreducible g ∧ g ∣ Polynomial.cyclotomic p K := by
-  have hne : ¬ IsUnit (cyclotomic p K) := by
-    rw [Polynomial.isUnit_iff_degree_eq_zero,
-      degree_eq_natDegree (cyclotomic_ne_zero p K), natDegree_cyclotomic, Nat.totient_prime hp]
-    have := hp.two_le
-    norm_cast
-    omega
-  exact WfDvdMonoid.exists_irreducible_factor hne (cyclotomic_ne_zero p K)
-
 theorem ggKGLn_signedEltSC_specialLinear {K : Type} [Field K] [Finite K] {d p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpK0 : (p : K) ≠ 0)
     (hpq : p ∣ Nat.card K + 1) :
     GGTorusSignedEltSC p (Matrix.SpecialLinearGroup (Fin d) K) := by
@@ -419,7 +410,7 @@ theorem ggKGLn_signedEltSC_specialLinear {K : Type} [Field K] [Finite K] {d p : 
   have : Nonempty K := ⟨0⟩
   have : Fintype K := Fintype.ofFinite K
   have hpK' : ¬ p ∣ Nat.card K - 1 := SpNS.not_dvd_card_sub_one hp hp2 hpq
-  obtain ⟨g, hg, hgd⟩ := ggKGLn_exists_irreducible_dvd_cyclotomic (K := K) hp
+  obtain ⟨g, hg, hgd⟩ := exists_irreducible_dvd_cyclotomic (K := K) hp
   have : Fact (Irreducible g) := ⟨hg⟩
   have hζo := CoordSL.root_isPrimitiveRoot (g := g) hp hpK0 hgd
   have hCdet : (CoordSL.rootMat g).det = 1 := CoordSL.det_rootMat hp hpK' hpK0 hgd

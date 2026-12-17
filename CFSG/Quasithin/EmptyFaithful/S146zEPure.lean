@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zNCount
 public import CFSG.Quasithin.EmptyFaithful.S146zCtx
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,7 +35,7 @@ theorem PCtx.inf_centralizer_Q (S : Setting146 G T M) (c : PCtx T M K U₁ U₂ 
   set Q := pCoreOf 2 (mcOf T) with hQ
   set C := Subgroup.centralizer (Q : Set G) with hC
   have hKC : K ≤ Subgroup.normalizer (C : Set G) := fun k hk =>
-    normalizer_le_normalizer_centralizer' (hQN (hKH hk))
+    normalizer_le_normalizer_centralizer_self (hQN (hKH hk))
   have hZC : Zz ≤ C := fun z hz => by
     rw [Subgroup.mem_centralizer_iff]
     intro q hq
@@ -44,7 +46,7 @@ theorem PCtx.inf_centralizer_Q (S : Setting146 G T M) (c : PCtx T M K U₁ U₂ 
     rintro x ⟨hx2, hxC⟩
     have hx1 : s⁻¹ * x * s ∈ U₁ := mem_conjSub.mp (c.hU₂ ▸ hx2)
     have hxC' : s⁻¹ * x * s ∈ C := by
-      have h1 := conj_mem_centralizer' (Subgroup.inv_mem _ (hQN hsH)) hxC
+      have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ (hQN hsH)) hxC
       simpa using h1
     have h1 : s⁻¹ * x * s ∈ Zz := hE₁ ⟨hx1, hxC'⟩
     have h2 := (Subgroup.mem_normalizer_iff.mp c.hsZ _).mp h1
@@ -55,14 +57,14 @@ theorem PCtx.inf_centralizer_Q (S : Setting146 G T M) (c : PCtx T M K U₁ U₂ 
   have hEU : E ≤ uOfL22 T M := hEsup.trans (sup_le c.hU₁U c.hU₂U)
   have hKE : K ≤ Subgroup.normalizer (E : Set G) := fun k hk => by
     refine Subgroup.inf_normalizer_le_normalizer_inf ⟨?_, hKC hk⟩
-    exact le_normalizer_sup_of_le (fun k hk => c.hSec.KU hk) c.le_normalizer_U₂ hk
+    exact H13.Ch4.CentK.le_normalizer_sup_centKU5 (fun k hk => c.hSec.KU hk) c.le_normalizer_U₂ hk
   have hE₁' : U₁ ⊓ E ≤ Zz := fun x hx => hE₁ ⟨hx.1, hx.2.2⟩
   have hE₂' : conjSub s U₁ ⊓ E ≤ Zz := fun x hx => hE₂ ⟨c.hU₂ ▸ hx.1, hx.2.2⟩
   set X := U₁ ⊔ E with hX
   have hXU : X ≤ uOfL22 T M := sup_le c.hU₁U hEU
   have hZX : Zz ≤ X := c.hSec.le.trans le_sup_left
   have hKX : K ≤ Subgroup.normalizer (X : Set G) := fun k hk =>
-    le_normalizer_sup_of_le (fun k hk => c.hSec.KU hk) hKE hk
+    H13.Ch4.CentK.le_normalizer_sup_centKU5 (fun k hk => c.hSec.KU hk) hKE hk
   have hKXU₂ : K ≤ Subgroup.normalizer ((X ⊓ U₂ : Subgroup G) : Set G) := fun k hk =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hKX hk, c.le_normalizer_U₂ hk⟩
   rcases c.irr₂ (le_inf hZX c.hZU₂) inf_le_right hKXU₂ with h | h
@@ -142,7 +144,7 @@ theorem PCtx.pure_conj (S : Setting146 G T M) (c : PCtx T M K U₁ U₂ s u) {x 
     have hUZ : U₁ ≤ Subgroup.normalizer (Zz : Set G) := c.hSec.norm
     have hel := c.hSec.isElemAbelian_tilde
     have hcommW : ∀ a b : ↥(tildeOf Zz U₁), a * b = b * a :=
-      fun a b => Subtype.ext (isElemAbelian_comm hel a.2 b.2)
+      fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hel a.2 b.2)
     have hsqW : ∀ a : ↥(tildeOf Zz U₁), a ^ 2 = 1 := fun a =>
       Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel a.2)
     have hne1 : ∀ y (hy : y ∈ U₁), y ∉ Zz → tildeElt hUZ y hy ≠ 1 := by

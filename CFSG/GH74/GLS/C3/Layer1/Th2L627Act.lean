@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpCalc
 public import CFSG.GH74.GLS.C3.Layer1.Th2Cent5
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,31 +38,13 @@ theorem card_T_eq_eight_mul {t : G} {J T : Subgroup G}
     Nat.card ↥T = 8 * Nat.card ↥(T ⊓ CxK t J) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQ : IsSylowOf 2 (T ⊓ CxK t J) (CxK t J) :=
-    hT.inf_of_le_normalizer inf_le_left (fun g hg => mem_normalizer_of_two_sided
+    hT.inf_of_le_normalizer inf_le_left (fun g hg => mem_normalizer_of_conj'
       (fun c hc => CxK_conj_mem hnorm hg hc)
       (fun c hc => by simpa using CxK_conj_mem hnorm (Subgroup.inv_mem _ hg) hc))
   rw [← Th2.twoPartCard_eq_card_of_isSylowOf hT, ← Th2.twoPartCard_eq_card_of_isSylowOf hQ]
   exact h8
 
 
-
-theorem commDisj_inf {t : G} {J T : Subgroup G} (hT2 : IsPGroup 2 ↥T) (hcen : CenterlessBar J) :
-    Th2.CommDisj (T ⊓ J) (T ⊓ CxK t J) := by
-  have hbot := C3.Layer1.Back.Setup91.inf_pPrimeCoreOf_eq_bot J hT2
-  refine ⟨fun p hp q hq => ?_, ?_⟩
-  · have h1 : ⁅p, q⁆ ∈ pPrimeCoreOf 2 J := hq.2.2.2.2 p hp.2
-    have h2 : ⁅p, q⁆ ∈ T := by
-      rw [commutatorElement_def]
-      exact T.mul_mem (T.mul_mem (T.mul_mem hp.1 hq.1) (T.inv_mem hp.1)) (T.inv_mem hq.1)
-    have h3 : ⁅p, q⁆ ∈ T ⊓ pPrimeCoreOf 2 J := ⟨h2, h1⟩
-    rw [hbot, Subgroup.mem_bot] at h3
-    exact commutatorElement_eq_one_iff_mul_comm.1 h3
-  · refine eq_bot_iff.2 fun p hp => ?_
-    have hpO : p ∈ pPrimeCoreOf 2 J :=
-      mem_pPrimeCoreOf_of_commutators hcen hp.1.2 (fun k hk => hp.2.2.2.2.2 k hk)
-    have h3 : p ∈ T ⊓ pPrimeCoreOf 2 J := ⟨hp.1.1, hpO⟩
-    rw [hbot] at h3
-    exact h3
 
 
 omit [Finite G] in
@@ -132,7 +116,7 @@ theorem exists_central_involution_of_normal {H W : Subgroup G} (hH : IsPGroup 2 
   have hzne : zpowers w ≠ ⊥ := by
     intro h
     exact hw1 (by simpa using (Subgroup.zpowers_eq_bot.1 h))
-  obtain ⟨v, hvz, hv2⟩ := exists_involution_of_ne_bot hzp hzne
+  obtain ⟨v, hvz, hv2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hzp hzne
   refine ⟨v, hzW hvz, hv2, fun h hh => ?_⟩
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hvz
   rw [← hk]
@@ -146,22 +130,22 @@ theorem inf_conj_normal {T Q : Subgroup G} {a : G} (haN : a ∈ normalizer (T : 
   have hWn : ∀ τ ∈ T, ∀ w ∈ Q ⊓ conjugate Q a, τ * w * τ⁻¹ ∈ Q ⊓ conjugate Q a := by
     intro τ hτ w hw
     refine Subgroup.mem_inf.2 ⟨hQn τ hτ w hw.1, ?_⟩
-    rw [mem_conjugate_iff']
-    have h1 := hQn (a * τ * a⁻¹) (haT τ hτ) _ (mem_conjugate_iff'.1 hw.2)
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+    have h1 := hQn (a * τ * a⁻¹) (haT τ hτ) _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hw.2)
     have e : a * τ * a⁻¹ * (a * w * a⁻¹) * (a * τ * a⁻¹)⁻¹ = a * (τ * w * τ⁻¹) * a⁻¹ := by group
     rwa [e] at h1
   have hTnorm : T ≤ normalizer ((Q ⊓ conjugate Q a : Subgroup G) : Set G) := fun τ hτ =>
-    mem_normalizer_of_two_sided (hWn τ hτ)
+    mem_normalizer_of_conj' (hWn τ hτ)
       (fun w hw => by simpa using hWn τ⁻¹ (T.inv_mem hτ) w hw)
   have haW : a ∈ normalizer ((Q ⊓ conjugate Q a : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_two_sided (fun w hw => Subgroup.mem_inf.2 ⟨?_, ?_⟩)
+    refine mem_normalizer_of_conj' (fun w hw => Subgroup.mem_inf.2 ⟨?_, ?_⟩)
       (fun w hw => Subgroup.mem_inf.2 ⟨?_, ?_⟩)
-    · exact mem_conjugate_iff'.1 hw.2
-    · rw [mem_conjugate_iff']
+    · exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hw.2
+    · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have := hQn (a * a) ha2 w hw.1
       have e : a * (a * w * a⁻¹) * a⁻¹ = a * a * w * (a * a)⁻¹ := by group
       rw [e]; exact this
-    · have := hQn (a * a)⁻¹ (T.inv_mem ha2) _ (mem_conjugate_iff'.1 hw.2)
+    · have := hQn (a * a)⁻¹ (T.inv_mem ha2) _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hw.2)
       have e : (a * a)⁻¹ * (a * w * a⁻¹) * (a * a)⁻¹⁻¹ = a⁻¹ * w * a := by group
       rwa [e] at this
     · exact Sec4Core.mem_conj_of (a := a) Q hw.1

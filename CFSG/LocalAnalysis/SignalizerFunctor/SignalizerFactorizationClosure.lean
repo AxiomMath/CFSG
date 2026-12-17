@@ -54,15 +54,15 @@ theorem signalizer_factorization_source_normalizes_closure
         (signalizerPrimeCompletion prime rank actor values
           (signalizerSpectrum prime rank actor values \ {groupPrime})) factor : Set GroupType) := by
   have generation_large : prime ^ (rank + 1) ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
+    (pow_le_pow_right prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
   have rank_large : prime ^ rank ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (Nat.le_succ rank)).trans generation_large
+    (pow_le_pow_right prime_prime.one_le (Nat.le_succ rank)).trans generation_large
   have actor_nontrivial : actor ≠ ⊥ := by
     intro trivial
     have cardinality := (Subgroup.eq_bot_iff_card actor).mp trivial
     rw [cardinality] at large
     have prime_bound : prime ≤ prime ^ (rank + 2) := by
-      simpa only [pow_one] using pow_le_pow_right' prime_prime.one_le (by omega : 1 ≤ rank + 2)
+      simpa only [pow_one] using pow_le_pow_right prime_prime.one_le (by omega : 1 ≤ rank + 2)
     have lower := prime_bound.trans large
     have prime_large := prime_prime.two_le
     omega
@@ -110,7 +110,7 @@ theorem signalizer_local_factorization_complete
     solvableSignalizerCompatible prime rank actor values
       (⨆ selected ∈ signalizerFunctorEk prime rank actor, values selected) := by
   have generation_large : prime ^ (rank + 1) ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
+    (pow_le_pow_right prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
   let complement := signalizerPrimeCompletion prime rank actor values
     (signalizerSpectrum prime rank actor values \ {groupPrime})
   let parent := complement ⊔ factor

@@ -13,12 +13,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 open CFSG.LieType.Universal.Symplectic CFSG.LieType.Universal.Symplectic.SpExtras
   CFSG.LieType.Steinberg
 
-private theorem rckSpRoot_allEven_stdVec_positiveLong {n : ℕ} (i : Fin n) :
-    GGRootSp.AllEven (stdVec (.positiveLong i)) := by
-  intro a
-  simp only [stdVec, Pi.smul_apply, Pi.single_apply]
-  split_ifs <;> simp
-
 private theorem rckSpRoot_allEven_of_ggLongRoot (n : ℕ) (F : Type) [Field F] (hn : 2 ≤ n)
     {β : Fin (Symplectic.rootDatum n F).rank → ℤ}
     (hl : GGLongRoot (Symplectic.rootDatum n F) β) :
@@ -39,7 +33,7 @@ private theorem rckSpRoot_allEven_of_ggLongRoot (n : ℕ) (F : Type) [Field F] (
   rw [← hr₀] at hγ2
   have h4 : 4 * (n : ℤ) - 4 < lv n (stdVec r₀) := by omega
   rw [GGRootSp.stdVec_eq_of_lv_lt hn r₀ h4]
-  exact rckSpRoot_allEven_stdVec_positiveLong _
+  exact LieKnownR2.Geo.allEven_stdVec_positiveLong _
 
 theorem rckSp_shortRoot (m g : ℕ) (hm : 2 ≤ m) :
     ∃ β : Fin (Symplectic.rootDatum m (GaloisField 2 g)).rank → ℤ,

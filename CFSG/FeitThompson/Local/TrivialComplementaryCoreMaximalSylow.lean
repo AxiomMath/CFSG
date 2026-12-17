@@ -11,6 +11,9 @@ import CFSG.FeitThompson.Local.MaximalIntersectionSylowNormalizerControl
 import CFSG.FeitThompson.Local.InvariantRankTwoFactorsFixedFreeCycle
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -42,7 +45,7 @@ theorem le_normalizer_map_puigCenter [Finite G] [Group.IsSolvable ↥M] (hp : p.
   have hnorm := normal_map_puigCenter_sylow (G := ↥M) hp hpodd hModd hp'
     (Sylow.ofCard (P.subgroupOf M) hcard)
   rw [Sylow.coe_ofCard] at hnorm
-  refine le_normalizer_of_normal_subgroupOf ((Subgroup.map_subtype_le _).trans hPM) ?_
+  refine le_normalizer_of_subgroupOf_normal ((Subgroup.map_subtype_le _).trans hPM) ?_
   have hsub : ((puigCenter ↥P).map P.subtype).subgroupOf M
       = (puigCenter ↥(P.subgroupOf M)).map (P.subgroupOf M).subtype := by
     rw [← map_map_puigCenter_subgroupOf hPM]
@@ -97,7 +100,7 @@ theorem normalizer_le_and_natCard_eq_of_trivial_pComplCore [Finite G] [IsSimpleG
   have hNK := normalizer_eq_of_trivial_pComplCore hp hodd hsolv hM hdvd hPM hPcard hp'
   have hNP : normalizer (P : Set G) ≤ M := by
     rw [← hNK]
-    exact normalizer_le_normalizer_map_subtype P (puigCenter ↥P)
+    exact normalizer_le_normalizer_map_characteristic P (puigCenter ↥P)
   exact ⟨hNP, natCard_eq_pow_factorization_of_normalizer_le hp hPcard hNP⟩
 
 theorem normalizer_le_and_exists_sylow_of_trivial_pComplCore [Finite G] [IsSimpleGroup G]

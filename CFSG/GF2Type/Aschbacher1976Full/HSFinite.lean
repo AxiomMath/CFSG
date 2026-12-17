@@ -26,10 +26,10 @@ theorem six_classify {Q : Type*} [Group Q] [Finite Q] (ι : Q →* Equiv.Perm (F
       calc z * a * z⁻¹ * (z * a * z⁻¹) = z * (a * a) * z⁻¹ := by group
         _ = 1 := by rw [ha2]; group
     rw [← map_mul, this, map_one]
-  have hsupp : ∀ z : Q, (ι (z * a * z⁻¹)).support.card = (ι a).support.card := by
+  have hsupp : ∀ z : Q, (ι (z * a * z⁻¹)).supportFinset.card = (ι a).supportFinset.card := by
     intro z
     have : ι (z * a * z⁻¹) = ι z * ι a * (ι z)⁻¹ := by simp [map_mul, map_inv]
-    rw [this, Equiv.Perm.card_support_conj]
+    rw [this, Equiv.Perm.card_supportFinset_conj]
   have hc : ι (x * a * x⁻¹) * ι (y * a * y⁻¹) = ι (y * a * y⁻¹) * ι (x * a * x⁻¹) := by
     rw [← map_mul, ← map_mul, hcomm]
   have hde : ι (x * a * x⁻¹) * ι (y * a * y⁻¹) = ι (w * a * w⁻¹) := by rw [← map_mul, hw]

@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6M11
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.M11Order
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -80,7 +86,7 @@ theorem exists_elemAbelian_card_pow_succ_of_commuting {p : ℕ} (hp : p.Prime)
     exact pow_orderOf_eq_one a₂
   have hP₂ : Subgroup.zpowers a₂ ≤ L₂ := Subgroup.zpowers_le.mpr x₂.2
   have hc : ∀ x ∈ E₁, ∀ y ∈ Subgroup.zpowers a₂, x * y = y * x := fun x hx y hy =>
-    BenderBranch.commute_of_commutator_eq_bot h₁₂ (hE₁L hx) (hP₂ hy)
+    commute_of_commutator_eq_bot h₁₂ (hE₁L hx) (hP₂ hy)
   have hpowB : ∀ v ∈ Subgroup.zpowers a₂, v ^ p = 1 := by
     intro v hv
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
@@ -100,11 +106,11 @@ theorem exists_elemAbelian_card_pow_succ_of_commuting {p : ℕ} (hp : p.Prime)
     rintro y ⟨hy1, hy2⟩
     have hyL₂ : y ∈ L₂ := hP₂ hy2
     have hyc : ∀ w ∈ L₂, w * y = y * w := fun w hw =>
-      (BenderBranch.commute_of_commutator_eq_bot h₁₂ (hE₁L hy1) hw).symm
+      (commute_of_commutator_eq_bot h₁₂ (hE₁L hy1) hw).symm
     exact Subgroup.mem_bot.mpr (hZ₂ y hyL₂ hyc (hpowB y hy2))
   have hmem : ∀ x : G, x ∈ E₁ ⊔ Subgroup.zpowers a₂ ↔
       ∃ u ∈ E₁, ∃ v ∈ Subgroup.zpowers a₂, u * v = x := fun x =>
-    BenderBranch.mem_sup_iff_of_commute hc
+    mem_sup_iff_of_comm hc
   refine ⟨E₁ ⊔ Subgroup.zpowers a₂, sup_le_sup hE₁L hP₂, ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩, ?_⟩
   · apply Subtype.ext
     obtain ⟨u, hu, v, hv, hx⟩ := (hmem x.1).mp x.2
@@ -120,7 +126,7 @@ theorem exists_elemAbelian_card_pow_succ_of_commuting {p : ℕ} (hp : p.Prime)
     obtain ⟨u, hu, v, hv, rfl⟩ := (hmem x).mp hx
     have hcuv : Commute u v := hc u hu v hv
     rw [hcuv.mul_pow, hE₁.2 u hu, hpowB v hv, one_mul]
-  · rw [BenderBranch.card_sup_of_commute_of_inf_eq_bot hc hinf, hE₁card, Nat.card_zpowers, ho₂,
+  · rw [reduce_card_sup hc hinf, hE₁card, Nat.card_zpowers, ho₂,
       pow_succ]
 
 end Rank
@@ -195,13 +201,13 @@ theorem conjugate_eq_of_iso_M11
   have hcardKE : Nat.card KE = 7920 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Semidihedral.GL2Recognition.card_nativeM11
   have h3 : 3 ∣ Nat.card (CFSG.conjugate KE g) := by
-    rw [BenderBranch.card_conjugate, hcardKE]
+    rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hcardKE]
     norm_num
   have hZ : ∀ x ∈ CFSG.conjugate KE g, (∀ y ∈ CFSG.conjugate KE g, y * x = x * y) →
       x ^ 3 = 1 → x = 1 := by
     intro x hx hxc hxp
     obtain ⟨k, hk⟩ := (hcen.conjugate g) x hx hxc
-    exact Unc25G2.eq_one_of_pow_eq_one_of_two_pow Nat.prime_three (by norm_num) hxp hk
+    exact eq_one_of_two_pow_of_exp Nat.prime_three (by norm_num) hxp hk
   obtain ⟨E, hEle, hE, hEcard⟩ := Unc25G2.exists_elemAbelian_card_pow_succ_of_commuting
     Nat.prime_three hcomm hE₉KE hE₉ (n := 2) (by rw [hE₉card]; norm_num) hZ h3
   exact Unc25G2.false_of_isElemAbelian_card_cube he hX (hEle.trans (sup_le hKE.1 hKEg.1))
@@ -336,30 +342,30 @@ theorem lemma256_of_inputs
     have hnormKE : ∀ g ∈ Subgroup.normalizer (E : Set G), CFSG.conjugate KE g = KE :=
       fun g hg => conjugate_eq_of_iso_M11 hs.setting.qtke.2.2 hX hKEX hcenKE eE hg
     have hSKE : N.S ≤ Subgroup.normalizer (KE : Set G) := fun s hs' =>
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mp (hnormKE s (hES hs'))
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp (hnormKE s (hES hs'))
     have hK0 : N.K0 = N.K := by
       rcases N.shape hin with h | ⟨s₀, hs₀S, hne, -, hcommK⟩
       · exact h
       · exfalso
         have hs₀X : s₀ ∈ Subgroup.normalizer (E : Set G) := hES hs₀S
         have hKs₀ : CFSG.conjugate N.K s₀ ≤ KE := by
-          have := BenderBranch.conjugate_mono hKKE s₀
+          have := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hKKE s₀
           rwa [hnormKE s₀ hs₀X] at this
         have hle : N.K ⊔ CFSG.conjugate N.K s₀ ≤ KE := sup_le hKKE hKs₀
         have hc : ∀ a ∈ N.K, ∀ b ∈ CFSG.conjugate N.K s₀, a * b = b * a := fun a ha b hb =>
-          BenderBranch.commute_of_commutator_eq_bot hcommK ha hb
+          commute_of_commutator_eq_bot hcommK ha hb
         have hinf : N.K ⊓ CFSG.conjugate N.K s₀ = ⊥ := by
           rw [eq_bot_iff]
           rintro y ⟨hy1, hy2⟩
           exact Subgroup.mem_bot.mpr
             (Unc25G2.eq_one_of_central_of_iso_alt6 eK hy1 (fun w hw => hc w hw y hy2))
-        have hcard := BenderBranch.card_sup_of_commute_of_inf_eq_bot hc hinf
+        have hcard := reduce_card_sup hc hinf
         have hcardK : Nat.card N.K = 360 :=
-          (Nat.card_congr eK.toEquiv).trans Unc25G2.card_alternatingGroup_six
+          (Nat.card_congr eK.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
         have hcardKE : Nat.card KE = 7920 :=
           (Nat.card_congr eE.toEquiv).trans CFSG.Semidihedral.GL2Recognition.card_nativeM11
         have hle' := Subgroup.card_le_of_le hle
-        rw [hcard, BenderBranch.card_conjugate, hcardK, hcardKE] at hle'
+        rw [hcard, LocalAnalysis.GorensteinLyons.card_conjugate_wc, hcardK, hcardKE] at hle'
         omega
     have hSK : N.S ≤ Subgroup.normalizer (N.K : Set G) := by
       have := N.S_le_normalizer_K0
@@ -370,17 +376,17 @@ theorem lemma256_of_inputs
       rw [N.join]
       exact nonempty_autOn_equiv_m10 hout hnorm eK eE hKKE hSK hSKE hQ
     · have hKbKE : (⨆ g : ↥(Subgroup.normalizer (E : Set G)), CFSG.conjugate N.K (g : G)) ≤ KE :=
-        iSup_le fun g => (BenderBranch.conjugate_mono hKKE (g : G)).trans (hnormKE g g.2).le
+        iSup_le fun g => (LocalAnalysis.GorensteinLyons.conjugate_mono_wc hKKE (g : G)).trans (hnormKE g g.2).le
       have hKbN : KE ≤ Subgroup.normalizer
           ((⨆ g : ↥(Subgroup.normalizer (E : Set G)), CFSG.conjugate N.K (g : G) : Subgroup G) :
             Set G) := by
         rw [Unc25G2.iSup_conjugate_eq_conjJoin]
-        exact hKEle.trans (le_normalizer_conjJoin _ _)
+        exact hKEle.trans (SteinbergBN.le_normalizer_conjJoin' _ _)
       have hKbnormal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKbKE).mpr hKbN
       have hKQ : CFSG.IsQuasisimple ↥KE := BenderBranch.isQuasisimple_of_isComponentIn hKEX
       have hKKb : N.K ≤ (⨆ g : ↥(Subgroup.normalizer (E : Set G)),
           CFSG.conjugate N.K (g : G)) :=
-        (BenderBranch.conjugate_one N.K).symm.le.trans
+        (ComponentClassification.LiteratureLocal.conjugate_one' N.K).symm.le.trans
           (le_iSup (fun g : ↥(Subgroup.normalizer (E : Set G)) => CFSG.conjugate N.K (g : G))
             ⟨1, Subgroup.one_mem _⟩)
       have hKb : (⨆ g : ↥(Subgroup.normalizer (E : Set G)), CFSG.conjugate N.K (g : G)) = KE := by

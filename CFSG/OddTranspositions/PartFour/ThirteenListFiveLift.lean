@@ -3,39 +3,13 @@ module
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import CFSG.Quasithin.Background.KnownMultL2
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.OddTranspositions.PartFour.ListFive
 
 open scoped commutatorElement Pointwise
-
-private theorem commutatorElement_mul_center {X : Type} [Group X] {a b z w : X}
-    (hz : z ∈ Subgroup.center X) (hw : w ∈ Subgroup.center X) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * b) * (w * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * (z⁻¹ * w) * a⁻¹ * w⁻¹ * b⁻¹ := by
-        rw [hz' b, ← Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ hz) w]
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [hw' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-private theorem eq_one_of_mul_self_of_mem_center {X : Type} [Group X] [Finite X]
-    (hZ : Odd (Nat.card (Subgroup.center X))) {x : X} (hx : x ∈ Subgroup.center X)
-    (h2 : x * x = 1) : x = 1 := by
-  have hdvd2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two, h2])
-  have hdvdZ : orderOf x ∣ Nat.card (Subgroup.center X) := by
-    rw [← Subgroup.orderOf_mk x hx]
-    exact orderOf_dvd_natCard _
-  have h1 : orderOf x = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd2 with h | h
-    · exact h
-    · rw [h] at hdvdZ
-      exact absurd (even_iff_two_dvd.mpr hdvdZ) (Nat.not_even_iff_odd.mpr hZ)
-  exact orderOf_eq_one_iff.mp h1
 
 theorem exists_lift_of_psl_two {X : Type} [Group X] [Finite X]
     (hZ : Odd (Nat.card (Subgroup.center X))) {s : X} (hs : s * s = 1)
@@ -71,7 +45,7 @@ theorem exists_lift_of_psl_two {X : Type} [Group X] [Finite X]
       group
     obtain ⟨q, hq, z, hz, rfl⟩ := hdec a ha
     obtain ⟨q', hq', z', hz', rfl⟩ := hdec b hb
-    rw [commutatorElement_mul_center hz hz']
+    rw [sd_commutator_mul_central hz hz']
     exact Subgroup.commutator_mem_commutator hq hq'
   have hQZ : Q ⊓ Subgroup.center X = ⊥ := by
     have : Group.IsPerfect Q := Subgroup.isPerfect_iff.mpr hQperf
@@ -141,7 +115,7 @@ theorem exists_lift_of_psl_two {X : Type} [Group X] [Finite X]
       have : q * y * (q * y) ∈ Q ⊓ Subgroup.center X := Subgroup.mem_inf.mpr ⟨hsq, hsqZ⟩
       rw [hQZ] at this
       exact Subgroup.mem_bot.mp this
-    exact Subgroup.mem_bot.mpr (eq_one_of_mul_self_of_mem_center hZ hxZ h1)
+    exact Subgroup.mem_bot.mpr (HardMathSupport.Meierfrankenfeld.Proving.eq_one_of_mem_center_of_mul_self hZ hxZ h1)
   · rw [Subgroup.map_sup, hQmap, MonoidHom.map_zpowers]
     rfl
 

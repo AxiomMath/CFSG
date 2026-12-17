@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183Br1Defs
 public import CFSG.LocalAnalysis.WeakClosure81.W183Mem
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,29 +14,6 @@ open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Quasithin C
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem w183_normalizer_le_normalizer_centralizer (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) :=
-  Subgroup.le_normalizer_of_normal_subgroupOf (H := Subgroup.centralizer (X : Set G))
-    (K := Subgroup.normalizer (X : Set G))
-    (Subgroup.centralizer_le_normalizer (X : Set G))
-
-omit [Finite G] in
-private theorem w183_mem_sup_of_le_normalizer {A C : Subgroup G}
-    (hAC : A ≤ Subgroup.normalizer (C : Set G)) {x : G} :
-    x ∈ A ⊔ C ↔ ∃ a ∈ A, ∃ c ∈ C, a * c = x := by
-  constructor
-  · intro hx
-    have hx' : x ∈ (A : Set G) * (C : Set G) := by
-      rw [← Subgroup.coe_mul_of_left_le_normalizer_right A C hAC]
-      exact hx
-    exact Set.mem_mul.mp hx'
-  · rintro ⟨a, ha, c, hc, rfl⟩
-    show a * c ∈ (↑(A ⊔ C) : Set G)
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right A C hAC]
-    exact Set.mem_mul.mpr ⟨a, ha, c, hc, rfl⟩
 
 namespace Ctx188
 
@@ -62,7 +40,7 @@ theorem br1_weakClosure (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D
     rw [hCdef]
     exact (le_inf H.le_normalizer
       ((Hyp183.normalizer_eOmegaZ H D.T).trans
-        (w183_normalizer_le_normalizer_centralizer (eOmegaZ H D.T)))).trans
+        (normalizer_le_normalizer_CE (eOmegaZ H D.T)))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hTC : D.T ≤ Subgroup.normalizer (C : Set G) := x.hyp.hyp171.2.1.trans hCnormH
   have hDgJ : Dg ≤ D.T ⊔ C := by
@@ -84,7 +62,7 @@ theorem br1_weakClosure (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D
     isSylowIn_of_le_of_le x.hyp.isSylowIn_T le_sup_left
       (sup_le x.hyp.hyp171.2.1 inf_le_left)
   obtain ⟨y, hyJ, hDy⟩ := E3.exists_le_conj_of_isSylowIn hSJ hDgJ hDgP
-  obtain ⟨t, htT, c, hcC, htc⟩ := (w183_mem_sup_of_le_normalizer hTC).mp hyJ
+  obtain ⟨t, htT, c, hcC, htc⟩ := (mem_sup_iff_mul_of_le_normalizer hTC).mp hyJ
   rw [hCdef] at hcC
   have hcH : c ∈ H := hcC.1
   have hcCent : c ∈ Subgroup.centralizer (eOmegaZ H D.T : Set G) := hcC.2

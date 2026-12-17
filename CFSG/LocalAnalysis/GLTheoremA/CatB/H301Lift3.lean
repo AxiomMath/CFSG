@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S10.StrongCover
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.GLTheoremB.Lemma99Setup
 
 public section
 
@@ -40,7 +42,7 @@ theorem le_of_pPrimePerfect_of_le_sup {p : ℕ} [Fact p.Prime] {Q I Θ : Subgrou
   have hIQn : ((I ⊓ Q).subgroupOf Q).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
     intro q hq
-    exact S10.mem_normalizer_inf_of (hQI hq) (Subgroup.le_normalizer hq)
+    exact mem_normalizer_inf_of (hQI hq) (Subgroup.le_normalizer hq)
   have hc3 : Nat.Coprime ((I ⊓ Q).relIndex Q) p := by
     rw [Subgroup.inf_relIndex_right]
     exact hc2
@@ -85,13 +87,13 @@ theorem map_glaPLayer_inf_normalizer {M : Type} [Group M] [Finite M] {p : ℕ} (
   have hn : (Y.subgroupOf Y').Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hYY']
     intro y hy
-    exact S10.mem_normalizer_inf_of (hCI (hY'C hy)) (Subgroup.le_normalizer (hY'N hy))
+    exact mem_normalizer_inf_of (hCI (hY'C hy)) (Subgroup.le_normalizer (hY'N hy))
   have hall : ∀ Q, GLAPComponent p Y' Q → Q ≤ Y := by
     intro Q hQ
     have hQY' : Q ≤ Y' := hQ.1
     have hIΘ : I ≤ Subgroup.normalizer (Θ : Set H) := by
       intro i hi
-      exact S10.mem_normalizer_inf_of (Subgroup.le_normalizer (hIC hi))
+      exact mem_normalizer_inf_of (Subgroup.le_normalizer (hIC hi))
         (by rw [Subgroup.normalizer_eq_top_iff.mpr (MonoidHom.normal_ker π)]
             exact Subgroup.mem_top _)
     have hΘcop : Nat.Coprime (Nat.card Θ) p := by
@@ -125,57 +127,13 @@ section Normal
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mk_mem_centralizer_barX_of_le {p : ℕ} {X L : Subgroup G} (hLsn : IsSubnormal L X)
-    {a : G} (ha : a ∈ X) (haL : (⁅L, Subgroup.zpowers a⁆ : Subgroup G) ≤ GLAPPrimeCoreOf p L) :
-    QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨a, ha⟩ ∈
-      Subgroup.centralizer (barX p X L : Set (↥X ⧸ GLAPPrimeCore p ↥X)) := by
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨l, hl, rfl⟩
-  have hlL : (l : G) ∈ L := hl
-  obtain ⟨w, hw, hwc⟩ :=
-    HardMathSupport.Solomon.LocalBalance.glaPPrimeCoreOf_le_of_isSubnormal p hLsn
-      (haL (Subgroup.commutator_mem_commutator hlL (Subgroup.mem_zpowers a)))
-  have hw' : w = ⁅l, ⟨a, ha⟩⁆ := Subtype.ext (by simpa [commutatorElement_def] using hwc)
-  have h1 : QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⁅l, ⟨a, ha⟩⁆ = 1 := by
-    rw [← hw']
-    exact (QuotientGroup.eq_one_iff _).mpr hw
-  rwa [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
-
-theorem centMod_of_mk_mem_centralizer {p : ℕ} (hp : p.Prime) {X L : Subgroup G}
-    (hL : GLAPComponent p X L) {a : G} (ha : a ∈ X)
-    (hc : QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨a, ha⟩ ∈
-      Subgroup.centralizer (barX p X L : Set (↥X ⧸ GLAPPrimeCore p ↥X))) :
-    CentMod p L a := by
-  have hN : a ∈ Subgroup.normalizer (L : Set G) :=
-    GLTheoremB.mem_normalizer_of_barX_normalizes hp le_rfl hL ha (Subgroup.le_normalizer ha)
-      (Subgroup.centralizer_le_normalizer _ hc)
-  refine ⟨hN, Subgroup.commutator_le.mpr fun l hl b hb => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have hlX : l ∈ X := hL.1 hl
-  have hcL : ⁅l, a ^ k⁆ ∈ L := by
-    have h1 : a ^ k * l⁻¹ * (a ^ k)⁻¹ ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.zpow_mem _ hN k) _).mp (L.inv_mem hl)
-    rw [commutatorElement_def]
-    simpa only [mul_assoc] using L.mul_mem hl h1
-  have hcO : ⁅l, a ^ k⁆ ∈ GLAPPrimeCoreOf p X := by
-    refine ⟨⁅(⟨l, hlX⟩ : ↥X), ⟨a, ha⟩ ^ k⁆, (QuotientGroup.eq_one_iff _).mp ?_, ?_⟩
-    · have hcomm' : Commute (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨l, hlX⟩)
-          (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨a, ha⟩) :=
-        Subgroup.mem_centralizer_iff.mp hc _ ⟨⟨l, hlX⟩, hl, rfl⟩
-      show QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⁅(⟨l, hlX⟩ : ↥X), ⟨a, ha⟩ ^ k⁆ = 1
-      rw [map_commutatorElement, map_zpow, commutatorElement_eq_one_iff_mul_comm]
-      exact hcomm'.zpow_right k
-    · simp [commutatorElement_def]
-  have h2 := HardMathSupport.Solomon.LocalBalance.gLAPPrimeCoreOf_inf_le hp X L ⟨hcO, hcL⟩
-  rwa [inf_eq_right.mpr hL.1] at h2
-
 theorem centMod_of_glaPComponent_ne {p : ℕ} (hp : p.Prime) {X L J : Subgroup G}
     (hL : GLAPComponent p X L) (hJ : GLAPComponent p X J) (hne : J ≠ L) {j : G} (hj : j ∈ J) :
     CentMod p L j := by
   have hjX : j ∈ X := hJ.1 hj
   have hbar : barX p X L ≠ barX p X J := fun h => hne (glaPComponent_unique hL hJ h).symm
   have hcomm : ⁅barX p X L, barX p X J⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hL.2.2.1 hJ.2.2.1 hbar
+    UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hL.2.2.1 hJ.2.2.1 hbar
   refine centMod_of_mk_mem_centralizer hp hL hjX ?_
   rw [Subgroup.mem_centralizer_iff]
   intro l hl

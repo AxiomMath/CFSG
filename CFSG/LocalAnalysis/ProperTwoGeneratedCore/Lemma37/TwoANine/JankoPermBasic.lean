@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Finite.Perm
 public import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -92,26 +93,14 @@ theorem card_dvd_of_odd_of_forall_apply_eq {Y : Subgroup (Perm (Fin 9))} (hY : O
     {a : Fin 9} (h : ∀ g ∈ Y, g a = a) : Nat.card Y ∣ 315 :=
   dvd_of_odd_of_dvd_two_pow_mul hY (card_dvd_of_forall_apply_eq h)
 
-theorem cycleType_of_orderOf_prime {x : Perm (Fin 9)} {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
-    (hx : orderOf x = p) : x.cycleType = {p} := by
-  obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (hx ▸ hp)
-  rw [hx] at hn
-  have hle : x.cycleType.sum ≤ 9 := by
-    rw [Perm.sum_cycleType]
-    exact (card_le_univ _).trans (by simp)
-  rw [hn, Multiset.sum_replicate, smul_eq_mul] at hle
-  have : n = 0 := by nlinarith
-  subst this
-  simpa using hn
-
 theorem card_support_of_orderOf_prime {x : Perm (Fin 9)} {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
-    (hx : orderOf x = p) : #x.support = p := by
-  rw [← Perm.sum_cycleType, cycleType_of_orderOf_prime hp hp5 hx, Multiset.sum_singleton]
+    (hx : orderOf x = p) : #x.supportFinset = p := by
+  rw [← Perm.sum_cycleType, cycleType_eq_of_orderOf hp hp5 hx, Multiset.sum_singleton]
 
 theorem card_centralizer_of_orderOf_prime {x : Perm (Fin 9)} {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hx : orderOf x = p) :
     Nat.card (centralizer {x}) = (9 - p).factorial * p := by
-  rw [Perm.nat_card_centralizer, cycleType_of_orderOf_prime hp hp5 hx]
+  rw [Perm.nat_card_centralizer, cycleType_eq_of_orderOf hp hp5 hx]
   simp [Multiset.count_singleton]
 
 theorem exists_apply_eq_of_orderOf_prime {x : Perm (Fin 9)} {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -121,19 +110,19 @@ theorem exists_apply_eq_of_orderOf_prime {x : Perm (Fin 9)} {p : ℕ} (hp : p.Pr
   have hp9' : p ≠ 9 := by
     rintro rfl
     exact absurd hp (by decide)
-  have hc : 0 < #x.supportᶜ := by
+  have hc : 0 < #x.supportFinsetᶜ := by
     rw [card_compl, hs, Fintype.card_fin]
     omega
   obtain ⟨a, ha⟩ := card_pos.mp hc
-  exact ⟨a, Perm.notMem_support.mp (mem_compl.mp ha)⟩
+  exact ⟨a, Perm.notMem_supportFinset_iff.mp (mem_compl.mp ha)⟩
 
 theorem exists_fixed_pair {q : Perm (Fin 9)} (hq : orderOf q = 7) {a : Fin 9} (ha : q a = a) :
     ∃ b, b ≠ a ∧ q b = b ∧ ∀ i, q i = i → i = a ∨ i = b := by
-  have hc : #q.supportᶜ = 2 := by
+  have hc : #q.supportFinsetᶜ = 2 := by
     rw [card_compl, card_support_of_orderOf_prime Nat.prime_seven (by norm_num) hq,
       Fintype.card_fin]
-  have hmem : ∀ i, i ∈ q.supportᶜ ↔ q i = i := fun i => by
-    rw [mem_compl, Perm.notMem_support]
+  have hmem : ∀ i, i ∈ q.supportFinsetᶜ ↔ q i = i := fun i => by
+    rw [mem_compl, Perm.notMem_supportFinset_iff]
   obtain ⟨x, y, hxy, hs⟩ := card_eq_two.mp hc
   have hxa : ∀ i, q i = i → i = x ∨ i = y := fun i hi => by
     have := (hmem i).mpr hi
@@ -175,7 +164,7 @@ theorem apply_eq_of_mem_normalizer {q g : Perm (Fin 9)} (hq : orderOf q = 7)
   exact hba h.symm
 
 theorem eight_le_card_support_of_orderOf_eq_fifteen {g : Perm (Fin 9)} (hg : orderOf g = 15) :
-    8 ≤ #g.support := by
+    8 ≤ #g.supportFinset := by
   have hsum : g.cycleType.sum ≤ 9 := by
     rw [Perm.sum_cycleType]
     exact (card_le_univ _).trans (by simp)

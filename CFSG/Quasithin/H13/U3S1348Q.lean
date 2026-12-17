@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3S1348P
 public import CFSG.Quasithin.H13.U3S1349S
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem s134_quot_I_of {H VH R : Subgroup G} (hred : IsTwoReducedIn H VH)
   have hTIC : (T ⊓ I) ⊓ centralizer (VH : Set G) = I ⊓ centralizer (VH : Set G) := by
     refine le_antisymm (inf_le_inf_right _ inf_le_right) (le_inf (le_inf ?_ inf_le_left)
       inf_le_right)
-    exact hIC.trans (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+    exact hIC.trans (F53Push.pCoreOf_le_of_sylow hTsyl)
   have hJI : thompsonJ R ≤ T ⊓ I := le_inf hJT (le_conjClosure _ _)
   have hc2 : Nat.card ↥(autI hred.2.2.1 (T ⊓ I)) = 2 := by
     have hle : autI hred.2.2.1 (T ⊓ I) ≤ K := hIK ▸ autI_mono _ inf_le_right
@@ -74,11 +75,11 @@ theorem s134_quot_I_of {H VH R : Subgroup G} (hred : IsTwoReducedIn H VH)
     omega
   refine quot_S3_of_index_three hsyl h3 fun hN => ?_
   have hTO : T ⊓ I ≤ pCoreOf 2 I := by
-    refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+    refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
       inf_le_right ?_ (hTsyl.2.1.to_le inf_le_left)
     exact (normal_subgroupOf_iff_le_normalizer inf_le_right).2 hN
-  exact hJ ((hJI.trans hTO).trans ((pCoreOf_le_pCoreOf hIH hHI).trans
-    (pCoreOf_le_centralizer_of_reduced' hred)))
+  exact hJ ((hJI.trans hTO).trans ((S1549D.pCoreOf_le_pCoreOf_of_normalizes hIH hHI).trans
+    (pCoreOf_le_centralizer_of_reduced hred)))
 
 theorem s134_I_inf_C_of_sylow (S : A6.Setting134 G T L V) {Lp : Subgroup G}
     (P : S134Plus S Lp) {z : G} {H VH : Subgroup G} (hHz : InHz T L V z H)
@@ -136,11 +137,11 @@ theorem s134_I_inf_C_of_sylow (S : A6.Setting134 G T L V) {Lp : Subgroup G}
   have hker : CFSG.pCore 2 ↥H ≤ (convHom hred.2.2.1 H hHN).ker := by
     intro x hx
     rw [MonoidHom.mem_ker, convHom_apply, convI_eq_one_iff]
-    exact pCoreOf_le_centralizer_of_reduced' hred ((AppC.mem_pCore_iff_mem_blockQ x).1 hx)
+    exact pCoreOf_le_centralizer_of_reduced hred ((ModA5.mem_pCore_iff_mem_blockQ' x).1 hx)
   set ψ := QuotientGroup.lift (CFSG.pCore 2 ↥H) (convHom hred.2.2.1 H hHN) hker with hψ
   have hψπ : ∀ x : ↥H, ψ (π x) = convI hred.2.2.1 ⟨x, hHN x.2⟩ := fun _ => rfl
   have hπ1 : ∀ x : ↥H, π x = 1 ↔ (x : G) ∈ pCoreOf 2 H := fun x => by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, AppC.mem_pCore_iff_mem_blockQ]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ModA5.mem_pCore_iff_mem_blockQ']
     exact Iff.rfl
   obtain ⟨w, hw⟩ : ∃ q, q = π ⟨ℓ, hℓH⟩ := ⟨_, rfl⟩
   have hw3 : w ^ 3 = 1 := by
@@ -234,7 +235,7 @@ theorem s134_I_inf_C_of_sylow (S : A6.Setting134 G T L V) {Lp : Subgroup G}
     · right; simp
   have hUN : zpowers U ≤
       normalizer ((zpowers Yp : Subgroup _) : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun l hl x hx => ?_
+    refine CFSG.le_normalizer_of_conj fun l hl x hx => ?_
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hl
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hx
     rcases hpow2 U hU2 n with h | h
@@ -297,8 +298,8 @@ theorem s134_I_inf_C_of_sylow (S : A6.Setting134 G T L V) {Lp : Subgroup G}
     have hle : K ≤ D.map ψ := by
       rw [← hM]
       refine sup_le (zpowers_le.2 ⟨Yp, ?_, hψYp⟩) (zpowers_le.2 ⟨U, ?_, hψU⟩)
-      · exact hD ▸ mem_sup_left (mem_zpowers Yp)
-      · exact hD ▸ mem_sup_right (mem_zpowers U)
+      · exact hD ▸ Subgroup.mem_sup_left (mem_zpowers Yp)
+      · exact hD ▸ Subgroup.mem_sup_right (mem_zpowers U)
     intro k hk
     obtain ⟨d, hd, hdk⟩ := hle hk
     exact ⟨d, hd, hdk⟩

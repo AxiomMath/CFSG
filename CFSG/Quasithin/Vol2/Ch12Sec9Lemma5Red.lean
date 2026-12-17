@@ -50,37 +50,6 @@ namespace L1295
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_isHStar_le {T M X : Subgroup G} (hX : InH T X) (hXM : ¬ X ≤ M) :
-    ∃ H₁ : Subgroup G, IsHStar T M H₁ ∧ H₁ ≤ X := by
-  obtain ⟨H₁, hH₁⟩ := (Set.toFinite {Y : Subgroup G | InH T Y ∧ Y ≤ X ∧ ¬ Y ≤ M}).exists_minimal
-    ⟨X, hX, le_rfl, hXM⟩
-  obtain ⟨hin, hle, hnM⟩ := hH₁.prop
-  refine ⟨H₁, ⟨hin, hnM, fun Y hY hYH hYM => ?_⟩, hle⟩
-  exact hH₁.eq_of_le ⟨hY, hYH.trans hle, hYM⟩ hYH
-
-omit [Finite G] in
-theorem oTwoUpper_le_of_normal_sup {H N S : Subgroup G} (hNH : N ≤ H)
-    (hN : (N.subgroupOf H).Normal) (hS : IsPGroup 2 S) (hSH : S ≤ H) (hH : H ≤ N ⊔ S) :
-    oTwoUpper H ≤ N := by
-  refine oTwoUpper_le_of_pow_mem fun x hx => ?_
-  have hsup : N.subgroupOf H ⊔ S.subgroupOf H = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hNH hSH]
-    exact Subgroup.subgroupOf_eq_top.mpr hH
-  have hx' : (⟨x, hx⟩ : ↥H) ∈ N.subgroupOf H ⊔ S.subgroupOf H := by
-    rw [hsup]
-    exact Subgroup.mem_top _
-  obtain ⟨n, hn, s, hs, hns⟩ := Subgroup.mem_sup_of_normal_left.mp hx'
-  have hS' : IsPGroup 2 (S.subgroupOf H) := hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSH).symm
-  obtain ⟨k, hk⟩ := hS' ⟨s, hs⟩
-  refine ⟨k, ?_⟩
-  have hs1 : s ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : (QuotientGroup.mk (⟨x, hx⟩ : ↥H) : ↥H ⧸ N.subgroupOf H) = QuotientGroup.mk s := by
-    rw [← hns, QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff n).mpr hn, one_mul]
-  have h2 : (QuotientGroup.mk ((⟨x, hx⟩ : ↥H) ^ 2 ^ k) : ↥H ⧸ N.subgroupOf H) = 1 := by
-    rw [QuotientGroup.mk_pow, h1, ← QuotientGroup.mk_pow, hs1, QuotientGroup.mk_one]
-  rw [QuotientGroup.eq_one_iff] at h2
-  simpa using Subgroup.mem_subgroupOf.mp h2
-
 end L1295
 
 variable {G : Type} [Group G] [Finite G]
@@ -121,7 +90,7 @@ theorem lemma12_9_5_of (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h37 : A37For
       (hK₁n.trans (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K₁))
       (LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
   have hO₂G₁T : pCoreOf 2 G₁ ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTG₁)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTG₁)
   have hO₂L₁T : pCoreOf 2 G₁ ≤ pCoreOf 2 (L₁ ⊔ T) :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hO₂G₁T.trans le_sup_right)
       ((sup_le hL₁G₁ hTG₁).trans (LieType.BorelTits.le_normalizer_pCoreOf 2 G₁))
@@ -137,7 +106,7 @@ theorem lemma12_9_5_of (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h37 : A37For
       oTwoUpper (oTwoUpper (L ⊓ Subgroup.normalizer (V₁ : Set G)))
     exact Subgroup.closure_mono fun x hx => ⟨Subgroup.subset_closure hx, hx.2⟩
   have hO2L₁Q : oTwoUpper (L₁ ⊔ Q) = L₁ := by
-    refine le_antisymm (oTwoUpper_le_of_normal_sup le_sup_left
+    refine le_antisymm (oTwoUpper_le_of_normal_sup_ch6 le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 hL₁Q) hQ2 le_sup_right
       le_rfl) ?_
     calc L₁ = oTwoUpper L₁ := hidem.symm
@@ -194,9 +163,9 @@ theorem lemma12_9_5_of (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h37 : A37For
       LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ((hV₁.1.trans hVT).trans le_sup_right)
         (sup_le hCG₁ hTG₁) hV₁p
     have hCT : InH T (C ⊔ T) := ⟨le_sup_right, fun hb => hV₁ne (le_bot_iff.1 (hb ▸ hV₁CT))⟩
-    obtain ⟨H₁, hH₁, hH₁le⟩ := exists_isHStar_le hCT fun h1 => hCM (le_sup_left.trans h1)
+    obtain ⟨H₁, hH₁, hH₁le⟩ := A5.exists_isHStar_le' hCT fun h1 => hCM (le_sup_left.trans h1)
     have hO2C : oTwoUpper H₁ ≤ C := (oTwoUpper_mono hH₁le).trans
-      (oTwoUpper_le_of_normal_sup le_sup_left
+      (oTwoUpper_le_of_normal_sup_ch6 le_sup_left
         ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
           (sup_le Subgroup.le_normalizer (hTG₁.trans hCn))) hT2 le_sup_right le_rfl)
     refine hAm G T L V n hcx V₁ H₁ hV₁ hab hH₁ (hH₁le.trans (sup_le hCG₁ hTG₁))
@@ -208,7 +177,7 @@ theorem lemma12_9_5_of (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h37 : A37For
     intro hle
     have hK₁L₁ : K₁ ≤ Subgroup.normalizer (L₁ : Set G) :=
       le_normalizer_lOne (le_sup_left.trans hle) hK₁G₁
-    have hL₁sub : IsSubnormal L₁ G₁ := A3.subnormal_trans (A3.subnormal_of_normal hLK
+    have hL₁sub : IsSubnormal L₁ G₁ := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hLK
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hLK).2 hK₁L₁)) hK.2.2.1
     have hL₁K₁ : L₁ = K₁ := by
       by_contra hne

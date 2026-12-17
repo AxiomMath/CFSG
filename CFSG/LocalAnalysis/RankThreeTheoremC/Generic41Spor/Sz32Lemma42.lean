@@ -14,6 +14,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Misc
 import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PSU3.Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,8 +67,8 @@ theorem sz32_lemma42 (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G
   have hZV : sz32Z a c ≤ sz32Om a c y := le_sup_left
   have hZcard : Nat.card (sz32Z a c) = 5 ^ 2 := hfacts.Z_card
   have hZeq : zpowers (a ^ 5) ⊔ zpowers x = sz32Z a c := by rw [hfacts.x_eq]; rfl
-  have hxZ : x ∈ sz32Z a c := hZeq ▸ (mem_sup_right (mem_zpowers x))
-  have heZ : a ^ 5 ∈ sz32Z a c := hZeq ▸ (mem_sup_left (mem_zpowers _))
+  have hxZ : x ∈ sz32Z a c := hZeq ▸ (Subgroup.mem_sup_right (mem_zpowers x))
+  have heZ : a ^ 5 ∈ sz32Z a c := hZeq ▸ (Subgroup.mem_sup_left (mem_zpowers _))
   have hx1 : x ≠ 1 := hc.generic.2.1.2.1
   have hxp : x ^ 5 = 1 := hc.generic.2.1.2.2.1
   have hxM : x ∈ M := hc.generic.2.1.1
@@ -100,7 +102,7 @@ theorem sz32_lemma42 (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G
     have huj : u ∈ zpowers x ⊔ zpowers w := hsup ▸ hu
     have hcomm : ∀ s ∈ zpowers x, ∀ t ∈ zpowers w, s * t = t * s := fun s hs t ht =>
       hVc s (hUV (zpowers_le.2 hxU hs)) t (hUV (zpowers_le.2 hwU ht))
-    obtain ⟨s, hs, t, ht, hst⟩ := spw_mem_sup_of_commute hcomm huj
+    obtain ⟨s, hs, t, ht, hst⟩ := exists_mul_of_mem_sup_of_comm hcomm huj
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hs
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 ht
     have hw5 : w ^ 5 = 1 := hUel.2 w hwU

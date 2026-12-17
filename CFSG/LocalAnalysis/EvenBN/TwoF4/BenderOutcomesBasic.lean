@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.CosetInvolutions
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -75,7 +77,7 @@ theorem exists_eq_or_eq_mul_of_mem_sup {W : Subgroup H} {a : H} (haa : a * a = 1
   rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left W (zpowers a)
     (zpowers_le.mpr ha), Set.mem_mul] at hx
   obtain ⟨w, hw, b, hb, rfl⟩ := hx
-  rcases eq_one_or_eq_of_mem_zpowers haa hb with rfl | rfl
+  rcases mem_zpowers_involution haa hb with rfl | rfl
   · exact ⟨w, hw, Or.inl (mul_one w)⟩
   · exact ⟨w, hw, Or.inr rfl⟩
 
@@ -259,7 +261,7 @@ theorem le_sup_of_isPGroup [Finite H] [D.Normal]
       (le_inf (le_sup_left.trans hVT) (h.le.trans h.le_D))
   have hWeq : W = (T : Subgroup H) ⊓ D := hTD.eq_of_le hTDW h.le_D h.isPGroup
   have hWT : W ≤ T := hWeq ▸ inf_le_left
-  have haT : a ∈ T := hVT (mem_sup_right (mem_zpowers a))
+  have haT : a ∈ T := hVT (Subgroup.mem_sup_right (mem_zpowers a))
   have hMT : W ⊔ zpowers a ≤ T := sup_le hWT (zpowers_le.mpr haT)
   have hTC : (T : Subgroup H) ⊓ centralizer {a} = V ⊔ zpowers a := by
     refine hC.eq_of_le (le_inf hVT ?_) inf_le_right (T.isPGroup.to_le inf_le_left)
@@ -272,7 +274,7 @@ theorem le_sup_of_isPGroup [Finite H] [D.Normal]
     have : (⟨x, hx⟩ : T) ∈ M := hMtop ▸ mem_top _
     exact this
   have : Group.IsNilpotent (T : Subgroup H) := T.isPGroup.isNilpotent
-  obtain ⟨s, hsN, hsM⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨s, hsN, hsM⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent M hMlt)
   apply hsM
   have hsW : (s : H) ∈ normalizer (W : Set H) := by
@@ -292,7 +294,7 @@ theorem le_sup_of_isPGroup [Finite H] [D.Normal]
       · have := (inferInstance : D.Normal).conj_mem _ hwD (s : H)⁻¹
         rwa [show (s : H)⁻¹ * (s * w * (s : H)⁻¹) * (s : H)⁻¹⁻¹ = w by group] at this
   have hsa : (s : H)⁻¹ * a * s ∈ W ⊔ zpowers a := by
-    have h1 := (mem_normalizer_iff''.mp hsN ⟨a, haT⟩).mp (mem_sup_right (mem_zpowers a))
+    have h1 := (mem_normalizer_iff''.mp hsN ⟨a, haT⟩).mp (Subgroup.mem_sup_right (mem_zpowers a))
     exact h1
   obtain ⟨w, hw, hsw | hsw⟩ := exists_eq_or_eq_mul_of_mem_sup h.mul_self h.mem_normalizer hsa
   · exfalso
@@ -320,7 +322,7 @@ theorem le_sup_of_isPGroup [Finite H] [D.Normal]
     have hcM : c ∈ V ⊔ zpowers a := hTC ▸ ⟨hcT, hc.2⟩
     change (s : H) ∈ W ⊔ zpowers a
     rw [← hwc]
-    exact mul_mem (mem_sup_left hw') (sup_le (le_sup_left.trans (sup_le_sup_right h.le _))
+    exact mul_mem (Subgroup.mem_sup_left hw') (sup_le (le_sup_left.trans (sup_le_sup_right h.le _))
       le_sup_right hcM)
 
 theorem isPGroup_sup : IsPGroup 2 (W ⊔ zpowers a : Subgroup H) := by
@@ -570,8 +572,8 @@ theorem benderSylowAut_swap [Finite A] {P : Subgroup A} (hP : IsPGroup 2 P)
       change (x⁻¹ * y, y⁻¹ * x) = (x⁻¹ * y * 1, x⁻¹ * y * ((x⁻¹ * y) * (x⁻¹ * y))⁻¹)
       congr 1 <;> group
     rw [hsplit, hcomm]
-    exact mul_mem (mem_sup_right ⟨_, hc, rfl⟩)
-      (mem_sup_left (mem_prod.mpr ⟨one_mem _, inv_mem (h2 _ hc)⟩))
+    exact mul_mem (Subgroup.mem_sup_right ⟨_, hc, rfl⟩)
+      (Subgroup.mem_sup_left (mem_prod.mpr ⟨one_mem _, inv_mem (h2 _ hc)⟩))
   · set C := closure {x : A × A | ∃ w ∈ P.prod P,
       x = w⁻¹ * (MulEquiv.prodComm : MulAut (A × A)) w} with hC
     have hg : ∀ c ∈ P, ((c, c⁻¹) : A × A) ∈ C := fun c hc => subset_closure
@@ -634,7 +636,7 @@ theorem benderSylowAut_swap [Finite A] {P : Subgroup A} (hP : IsPGroup 2 P)
       change (x, y) = (x * 1, x * (x⁻¹ * y))
       congr 1 <;> group
     rw [this, hZ]
-    exact mul_mem (mem_sup_left ⟨x, hx, rfl⟩) (mem_sup_right (mem_prod.mpr ⟨one_mem _, hc⟩))
+    exact mul_mem (Subgroup.mem_sup_left ⟨x, hx, rfl⟩) (Subgroup.mem_sup_right (mem_prod.mpr ⟨one_mem _, hc⟩))
   · rintro _ ⟨c, hc, rfl⟩ hcc
     rw [hZ]
     have hc2 : c * c = 1 := congrArg Prod.fst hcc

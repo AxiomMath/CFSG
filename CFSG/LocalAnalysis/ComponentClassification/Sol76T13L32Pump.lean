@@ -38,7 +38,7 @@ theorem le_coreActionKernel_of_odd_commutator {X A J R : Subgroup G} (hA : IsTwo
   have hZE : Z ≤ E := inf_le_left
   have hZn : (Z.subgroupOf E).Normal := by
     rw [normal_subgroupOf_iff_le_normalizer hZE]
-    refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc x hx => ?_
     obtain ⟨hxE, hxC⟩ := mem_inf.mp hx
     refine mem_inf.mpr ⟨mul_mem (mul_mem hc hxE) (inv_mem hc), ?_⟩
     rw [mem_centralizer_iff]

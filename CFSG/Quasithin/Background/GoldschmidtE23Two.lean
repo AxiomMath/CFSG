@@ -6,6 +6,10 @@ public import CFSG.Quasithin.EmptyFaithful.LRed10Frat
 public import CFSG.Quasithin.Vol2.Ch3yB69
 public import CFSG.Quasithin.Background.GoldschmidtE23E22
 public import CFSG.Quasithin.Background.GoldschmidtE23Glue
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,18 +18,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits B2F
 
 namespace GE23
-
-theorem two_pow_mul_ne_120 (n : ℕ) : 2 ^ n * (4 ^ n - 1) ≠ 120 := by
-  rcases Nat.lt_or_ge n 3 with h | h
-  · interval_cases n <;> norm_num
-  · have h8 : 8 ≤ 2 ^ n := by
-      calc 8 = 2 ^ 3 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h
-    have h64 : 64 ≤ 4 ^ n := by
-      calc 64 = 4 ^ 3 := by norm_num
-        _ ≤ 4 ^ n := Nat.pow_le_pow_right (by norm_num) h
-    have : 63 ≤ 4 ^ n - 1 := by omega
-    nlinarith
 
 section Card
 
@@ -40,11 +32,6 @@ theorem card_isL2Natural {C : Subgroup W} {n : ℕ} (h : E2.IsL2Natural L C n) :
     rw [← pow_mul, mul_comm, pow_mul]
     norm_num
   rw [h4]
-
-theorem card_isA5Module (h : E2.IsA5Module L) : Nat.card ↥L = 120 := by
-  obtain ⟨θ, -⟩ := h
-  rw [Nat.card_congr θ.toEquiv, Nat.card_perm, Nat.card_fin]
-  rfl
 
 end Card
 
@@ -116,7 +103,7 @@ theorem exists_twoResidual_le_of_gen (he22 : E2.E22StatementNoN) (h : MinParabol
     have hk' : k ∈ ((I₀ ⊔ pCoreOf 2 H : Subgroup Γ) : Set Γ) := hKIQ hk
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hI₀N] at hk'
     obtain ⟨i, hi, q, hq, rfl⟩ := hk'
-    have hqT : q ∈ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT hq
+    have hqT : q ∈ T := pCoreOf_le_of_isSylowTwoOf hT hq
     have hJTN : T ≤ Subgroup.normalizer (thompsonJ T : Set Γ) :=
       Subgroup.le_normalizer.trans (normalizer_le_normalizer_thompsonJ T)
     have hz' : (q * t) * z * (q * t)⁻¹ ∈ thompsonJ T :=
@@ -130,7 +117,7 @@ theorem exists_twoResidual_le_of_gen (he22 : E2.E22StatementNoN) (h : MinParabol
     have h1 : thompsonJ T ≤ pCoreOf 2 H :=
       h.le_pCoreOf_of_isPGroup_of_le_kerIn (hT.2.1.to_le (thompsonJ_le_self T))
         ((le_conjClosure _ _).trans hle)
-    exact h1.trans (MinParabolic.pCoreOf_le_centralizer hred)
+    exact h1.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred)
   have hclH : conjClosure (thompsonJ T) H ≤ H :=
     conjClosure_le fun y hy z hz => H.mul_mem (H.mul_mem hy (hJTH hz)) (H.inv_mem hy)
   have hKcl := (h.le_kerIn_or_twoResidual_le hclH (le_normalizer_conjClosure _ _)).resolve_left
@@ -175,8 +162,8 @@ theorem e23_two_nat (hP4 : AsB15Part4) (hComp : B69.AsB69Component)
   classical
   have hT := h.isSylow
   have hHN : H ≤ Subgroup.normalizer (V : Set Γ) := hred.2.1
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (pCoreOf_le_of_isSylowTwoOf hT)
   have hTN : T ≤ Subgroup.normalizer (V : Set Γ) := hT.1.trans hHN
   have hHV : ¬ H ≤ Subgroup.centralizer (V : Set Γ) := fun hle =>
     hJ ((thompsonJ_le_self T).trans (hT.1.trans hle))
@@ -217,7 +204,7 @@ theorem e23_two_nat (hP4 : AsB15Part4) (hComp : B69.AsB69Component)
     rw [autI_twoResidual_eq hV hHN, hC.twoResidual_eq_ffJ]
   have hJN : thompsonJ T ≤ Subgroup.normalizer (V : Set Γ) := (thompsonJ_le_self T).trans hTN
   have hS : autI hV (baum T) = autI hV (thompsonJ T) := by
-    refine le_antisymm ?_ (autI_mono hV (B2F.thompsonJ_le_baum T))
+    refine le_antisymm ?_ (autI_mono hV (C5.thompsonJ_le_baum' T))
     have hbaum : autI hV (baum T) ≤ autI hV T ⊓ centSub (fixV (autI hV (thompsonJ T))) := by
       refine le_inf (autI_mono hV (B2F.baum_le T)) ?_
       intro φ hφ
@@ -277,7 +264,7 @@ theorem e23_two_nat (hP4 : AsB15Part4) (hComp : B69.AsB69Component)
         exact hsub hw
       rw [mul_comm]
       exact Subgroup.mul_mem_sup hc' hw'
-    refine le_antisymm ?_ (sup_le (E2.commutator_le_self hKN) inf_le_left)
+    refine le_antisymm ?_ (sup_le (comm_le_of_le_normalizer hKN) inf_le_left)
     calc V = (⊤ : Subgroup (IntMod V hV)).map (E2.valHom hV) := E2.map_valHom_top.symm
       _ = (fixV (autI hV (twoResidual H)) ⊔ commSub ⊤ (autI hV (twoResidual H))).map
             (E2.valHom hV) := by rw [hdec]

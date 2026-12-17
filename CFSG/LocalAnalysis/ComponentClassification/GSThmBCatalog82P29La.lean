@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PT
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AZ
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSLd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSLe
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -99,7 +103,7 @@ theorem conj_kSL_of_component (hC : centralizer (N : Set H) = ⊥) {p f : ℕ} (
   have hAy : conjAut 4 F A (e ⟨y, hyN⟩) = e ⟨y, hyN⟩ := by
     rw [← hαA]
     have := actP_comm_conj e hyN hyα.symm
-    rw [← mul_inv_eq_iff_eq_mul, mul_conj_mul_inv] at this
+    rw [← mul_inv_eq_iff_eq_mul, Fischer.mul_conj_mul_inv] at this
     exact CSL.conj_injective this
   have hys' : orderOf (e ⟨y, hyN⟩) = s := by rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hys]
   obtain ⟨l, hl2, hns⟩ := exists_nonsquare_of_conjAut hq hs hs2 (by rw [hFq]; exact hsq) A hA1
@@ -142,7 +146,7 @@ theorem map_eq_JK {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hFq : Fintype.card
     rw [actP_eq_conj e hιN, hek, conjAut_kG_eq]
   set J' : Subgroup (projectiveSL 4 F) := (J₁.subgroupOf N).map e.toMonoidHom with hJ'
   have hJ'p : ⁅J', J'⁆ = J' := by
-    rw [hJ', ← Subgroup.map_commutator, AZ.subgroupOf_perfect hJN hJp]
+    rw [hJ', ← Subgroup.map_commutator, perfect_subgroupOf hJN hJp]
   have hJ'k : ∀ x ∈ J', conjAut 4 F (kG neg_one_ne_zero') x = x := by
     rintro _ ⟨z, hz, rfl⟩
     rw [← hα']
@@ -198,13 +202,13 @@ theorem exists_std_L4 {H : Type} [Group H] [Finite H] {p f : ℕ} (hp : p.Prime)
         (J₁.subgroupOf (generalizedFitting H)).map e.toMonoidHom = JK F neg_one_ne_zero' := by
   classical
   have : (generalizedFitting H).Normal := (LocalCores.generalized_fitting_characteristic (G := H)).2
-  obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+  obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   let : Fintype F := Fintype.ofFinite F
   have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
   set e₀ : ↥(generalizedFitting H) ≃* projectiveSL 4 F :=
     eL.trans ((Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 F).symm.trans
       (QuotientGroup.quotientMulEquivOfEq (LinearFlag.scalars_eq_center 4 F).symm)) with he₀
-  have hJp : ⁅J₁, J₁⁆ = J₁ := P211.commutator_eq_of_isPComp hJC hJ
+  have hJp : ⁅J₁, J₁⁆ = J₁ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC hJ
   obtain ⟨hJN, hneg, g, hg⟩ := conj_kSL_of_component hC hp hp2 hf hFq e₀ hιF hι hJC hJp hJt
   set e : ↥(generalizedFitting H) ≃* projectiveSL 4 F := e₀.trans (MulAut.conj g⁻¹) with he
   have hek : e ⟨ι, hιF⟩ = proj 4 F kSL := by

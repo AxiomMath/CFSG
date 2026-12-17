@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Sec7S3
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -36,12 +38,12 @@ theorem commutator_mem_R72_of_Q_one_gen :
     ∀ a ∈ X.Q 1, ∀ b ∈ X.Q 1, ⁅a, b⁆ ∈ X.R72 := by
   intro a ha b hb
   have hQ1L : X.Q 1 ≤ X.L 2 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) (X.Q_le_Gi_succ 1)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Q_le_Gi_succ 1)
   have hN : IsLocL2 Γ G (X.vert 2) (X.n 2) (X.L 2) :=
     X.hyp.isLocL2_oTwoPrime (X.vert 2)
   let φ : ↥(X.Q 1) →* PSL(2, GaloisField 2 (X.n 2)) :=
     hN.phi.comp (Subgroup.inclusion hQ1L)
-  have hQ1p : IsPGroup 2 (X.Q 1) := pCoreOf_isPGroup' (X.Gi 1)
+  have hQ1p : IsPGroup 2 (X.Q 1) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)
   have hφ2 : IsPGroup 2 φ.range := by
     have htop : IsPGroup 2 ↥(⊤ : Subgroup ↥(X.Q 1)) :=
       hQ1p.of_equiv Subgroup.topEquiv.symm
@@ -78,7 +80,7 @@ theorem M72_inf_Q_two_inf_le_gen (hc : CharTwoStab (V := V) (G := G))
   have hRn : X.M72 ≤ Subgroup.normalizer (X.R72 : Set G) :=
     X.M72_le_Gi.trans (X.Gi_two_le_normalizer_R72 hR3)
   have hZ2 : IsPGroup 2 ((X.M72 ⊓ X.Q 2 : Subgroup G)) :=
-    (pCoreOf_isPGroup' (X.Gi 2)).to_le (K := X.Q 2) inf_le_right
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)).to_le (K := X.Q 2) inf_le_right
   have hZc : ∀ z ∈ X.M72 ⊓ X.Q 2, ∀ m ∈ X.M72, ⁅z, m⁆ ∈ X.R72 := by
     intro z hz m hm
     have hcomm : ⁅m, z⁆ ∈ X.R72 :=
@@ -134,7 +136,7 @@ theorem Q_one_le_commutator_sup_gen (hc : CharTwoStab (V := V) (G := G))
     have hui : r ∈ X.Gi 2 := X.Q_le_Gi_succ 1 hr
     have huj : r ∈ X.Gi 1 := X.Q_le_Gi 1 hr
     have hu2 : ∃ m : ℕ, r ^ 2 ^ m = 1 := by
-      obtain ⟨m, hm⟩ := (pCoreOf_isPGroup' (X.Gi 1)) ⟨r, hr⟩
+      obtain ⟨m, hm⟩ := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) ⟨r, hr⟩
       exact ⟨m, by simpa using congrArg Subtype.val hm⟩
     have hmem := X.mem_Q_of_commutator_mem 2 (by rw [X.n_two]; exact hn0)
       hkKi hk1 (j := 1) (Or.inl (by norm_num)) hu2 hui huj hcommQ2
@@ -228,7 +230,7 @@ theorem isSylowTwoOf_Q_one_H72_of_inf (hc : CharTwoStab (V := V) (G := G))
     have hnorm : X.H72 ≤ Subgroup.normalizer (X.Q 2 : Set G) :=
       X.H72_le_L.trans ((X.L_le_Gi 2).trans
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 2)))
-    rw [← CFSG.Quasithin.Fan86.relIndex_sup_right_of_le_normalizer hnorm,
+    rw [← C5.relIndex_sup_eq_of_le_normalizer hnorm,
       X.H72_sup_Q_two hc]
   have h2 : (X.Q 2).relIndex (X.L 2) =
       2 ^ X.n 0 * (X.edgeSylow 1).relIndex (X.L 2) := by
@@ -242,7 +244,7 @@ theorem isSylowTwoOf_Q_one_H72_of_inf (hc : CharTwoStab (V := V) (G := G))
     rw [← h3, h1, h2]
   have hcancel : (X.Q 1).relIndex (X.H72) = (X.edgeSylow 1).relIndex (X.L 2) :=
     Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (by norm_num : (0 : ℕ) < 2)) hEq
-  refine ⟨le_sup_right, pCoreOf_isPGroup' (X.Gi 1), ?_⟩
+  refine ⟨le_sup_right, ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1), ?_⟩
   change ¬ 2 ∣ (X.Q 1).relIndex (X.H72)
   rw [hcancel]
   exact not_two_dvd_relIndex_of_isSylowTwoOf hSyl le_rfl hSyl.1

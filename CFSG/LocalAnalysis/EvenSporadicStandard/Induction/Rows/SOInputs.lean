@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SOReach
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.L3Rank
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.ONRank
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

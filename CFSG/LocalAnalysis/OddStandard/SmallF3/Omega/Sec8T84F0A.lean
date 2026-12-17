@@ -1,15 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8Fink
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private theorem oddCoreIn_le_X {G : Type} [Group G] (X : Subgroup G) : oddCoreIn X ≤ X :=
-  Subgroup.map_subtype_le (CFSG.oddCore X)
 
 private theorem oddCoreIn_normal {G : Type} [Group G] (N : Subgroup G) :
     ((oddCoreIn N).subgroupOf N).Normal := by
@@ -19,38 +17,6 @@ private theorem oddCoreIn_normal {G : Type} [Group G] (N : Subgroup G) :
     exact Subgroup.comap_map_eq_self_of_injective N.subtype_injective _
   rw [hOsub]
   infer_instance
-
-private theorem map_conj_eq_self_of_mem_normalizer {G : Type} [Group G] {H : Subgroup G} {u : G}
-    (hu : u ∈ Subgroup.normalizer (H : Set G)) :
-    H.map (MulAut.conj u).toMonoidHom = H := by
-  have h := (Subgroup.mem_normalizer_iff_map_conj_eq (H := H) (g := u)).mp hu
-  simpa using h
-
-private theorem mem_normalizer_of_mem {G : Type} [Group G] {H : Subgroup G} {u : G}
-    (hu : u ∈ H) : u ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact H.mul_mem (H.mul_mem hu hx) (H.inv_mem hu)
-  · intro hx
-    have hx' : u⁻¹ * (u * x * u⁻¹) * u ∈ H := H.mul_mem (H.mul_mem (H.inv_mem hu) hx) hu
-    have hx'' : u⁻¹ * (u * x * u⁻¹) * u = x := by group
-    rw [hx''] at hx'
-    exact hx'
-
-private theorem map_conj_eq_self_of_mem {G : Type} [Group G] {H : Subgroup G} {u : G}
-    (hu : u ∈ H) : H.map (MulAut.conj u).toMonoidHom = H :=
-  map_conj_eq_self_of_mem_normalizer (mem_normalizer_of_mem hu)
-
-private theorem isElemAbelian_map_conj {G : Type} [Group G] {E : Subgroup G} (u : G)
-    (hE : CFSG.Open.IsElemAbelian 2 E) :
-    CFSG.Open.IsElemAbelian 2 (E.map (MulAut.conj u).toMonoidHom) := by
-  have : IsMulCommutative E := hE.1
-  refine ⟨inferInstance, ?_⟩
-  rintro x hx
-  obtain ⟨e, he, rfl⟩ := hx
-  rw [← map_pow, hE.2 e he, map_one]
 
 private theorem conj_apply_eq_of_comm {G : Type} [Group G] {u b : G} (hb : u * b = b * u) :
     ((MulAut.conj u).toMonoidHom) b = b := by
@@ -108,7 +74,7 @@ theorem sec8E_conj_oddCore (h8A : Asc82Lemma8A) {G : Type} [Group G] [Finite G] 
       obtain ⟨e, he, rfl⟩ := hxE
       have hmapC : (centralizer ({t} : Set G)).map (MulAut.conj u).toMonoidHom
           = centralizer ({t} : Set G) :=
-        map_conj_eq_self_of_mem hC
+        ggRCS_map_conj_eq_of_mem hC
       have hfe : ((MulAut.conj u).toMonoidHom) e
           ∈ (centralizer ({t} : Set G)).map (MulAut.conj u).toMonoidHom := by
         rw [hmapC]
@@ -138,11 +104,11 @@ theorem sec8E_conj_oddCore (h8A : Asc82Lemma8A) {G : Type} [Group G] [Finite G] 
     refine ⟨((MulAut.conj u).toMonoidHom) e, Subgroup.mem_map.mpr ⟨e, he, rfl⟩, ?_⟩
     rw [conj_commutator hut (hcommB _ hmem), hcomm]
   · have hNmap : (Nsub8 t B).map (MulAut.conj u).toMonoidHom = Nsub8 t B :=
-      map_conj_eq_self_of_mem huN
+      ggRCS_map_conj_eq_of_mem huN
     have hNCmem : u ∈ Nsub8 t B ⊓ centralizer ({t} : Set G) := ⟨huN, hC⟩
     have hNCmap : (Nsub8 t B ⊓ centralizer ({t} : Set G)).map (MulAut.conj u).toMonoidHom
         = Nsub8 t B ⊓ centralizer ({t} : Set G) :=
-      map_conj_eq_self_of_mem hNCmem
+      ggRCS_map_conj_eq_of_mem hNCmem
     have hmap := congrArg (fun H => Subgroup.map (MulAut.conj u).toMonoidHom H) hE.decomp
     rw [Subgroup.map_sup, hNmap, hNCmap] at hmap
     exact hmap
@@ -152,12 +118,12 @@ theorem sec8E_conj_oddCore (h8A : Asc82Lemma8A) {G : Type} [Group G] [Finite G] 
       (Subgroup.normal_subgroupOf_iff_le_normalizer (oddCoreIn_le_X (Nsub8 t B))).mp hOnorm
     have hOmap : (oddCoreIn (Nsub8 t B)).map (MulAut.conj u).toMonoidHom
         = oddCoreIn (Nsub8 t B) :=
-      map_conj_eq_self_of_mem_normalizer (hNleO huN)
+      map_conj_eq_self (hNleO huN)
     have huEO : u ∈ E ⊔ oddCoreIn (Nsub8 t B) :=
       (le_sup_right : oddCoreIn (Nsub8 t B) ≤ E ⊔ oddCoreIn (Nsub8 t B)) hu
     have hEOmap : (E ⊔ oddCoreIn (Nsub8 t B)).map (MulAut.conj u).toMonoidHom
         = E ⊔ oddCoreIn (Nsub8 t B) :=
-      map_conj_eq_self_of_mem huEO
+      ggRCS_map_conj_eq_of_mem huEO
     have heq : E.map (MulAut.conj u).toMonoidHom ⊔ oddCoreIn (Nsub8 t B)
         = E ⊔ oddCoreIn (Nsub8 t B) := by
       calc E.map (MulAut.conj u).toMonoidHom ⊔ oddCoreIn (Nsub8 t B)

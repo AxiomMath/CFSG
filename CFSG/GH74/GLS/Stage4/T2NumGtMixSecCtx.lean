@@ -53,7 +53,7 @@ theorem t2MixSec_Y1
     Subgroup.mem_centralizer_singleton_iff.1 (ctx.C₁C hx)
   have hKC : K₁ ⊔ K₂ ≤ oPrimeResidualOf 2 (centralizer ({z} : Set G)) := hSet.le_residual
   obtain ⟨hn₁, hn₂⟩ := t2C_C₁_normalizes hRem hSet.comm
-  obtain ⟨s₀, hs₀H, hs₀K⟩ := IsConcreteLE.not_le_iff_exists.1 hLoc.H_not_le_K
+  obtain ⟨s₀, hs₀H, hs₀K⟩ := not_le_iff_exists_mem_notMem.1 hLoc.H_not_le_K
   have hY1 := t2C_Y1 hSet.comm hSet.inter_eq.le ctx.zz hzc hKC (ctx.SC₁ hLoc.u_mem_S) hn₁ hn₂ hu2
     hLoc.w₁_mem hLoc.w₂_mem hLoc.w₁_u hLoc.w₂_u hH₁ hH₂ hLoc.H_comm hLoc.u_mem_H hHC
     hLoc.w₀_inv hSet.index_two hs₀H hs₀K

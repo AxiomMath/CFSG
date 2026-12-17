@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6ProjRepClauses
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FG2SWeights
 public import CFSG.RankThree.PartOne.KF.ClsCover
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_sl2Lower_eq_conj {F : Type*} [Field F] (c : F) :
   refine ⟨(sl2Rels F).w 1, ?_⟩
   rw [eq_mul_inv_iff_mul_eq]
   ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
     coe_sl2Rels_w (one_ne_zero (α := F))]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
@@ -161,7 +162,7 @@ theorem kProjRepL2_holds : KProjRepL2 := by
   have hSperf : Group.IsPerfect (J ⧸ N) := Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective N)
   have hEperf : Group.IsPerfect SL(2, F) :=
     CFSG.LinearGroups.special_linear_dimension_two_perfect
-      (CFSG.LieType.Steinberg.CentralExt.SL2Closed.exists_four_of_five_le (by omega))
+      (exists_card_eq_four (by omega))
   obtain ⟨eM⟩ := CFSG.LieType.Steinberg.CentralExt.SL2Closed.sl2_hopfMultiplier_mulEquiv_ker
     (k := F) (by omega) h9 π hπs hπc
   obtain ⟨ρ, -, hρs⟩ := CFSG.RankThree.PartOne.KFU.exists_hom_of_card_multiplier_eq hSperf hEperf π hπs

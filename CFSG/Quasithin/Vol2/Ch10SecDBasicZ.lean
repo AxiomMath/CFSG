@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecDBasic
 public import CFSG.Quasithin.Vol2.Ch10SecABasicV
 public import CFSG.Quasithin.Vol2.Ch10StatementsD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -11,20 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecD
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
-
-theorem eq_of_card_le_two [Finite G] {X : Subgroup G} (hX : Nat.card X ≤ 2) {x y : G}
-    (hx : x ∈ X) (hy : y ∈ X) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  by_contra hne
-  have h3 : ({1, x, y} : Set G).ncard = 3 := by
-    rw [Set.ncard_insert_of_notMem (by simp [Ne.symm hx1, Ne.symm hy1]), Set.ncard_pair hne]
-  have hle : ({1, x, y} : Set G).ncard ≤ (X : Set G).ncard := by
-    refine Set.ncard_le_ncard ?_ (Set.toFinite _)
-    rintro w (rfl | rfl | rfl)
-    · exact X.one_mem
-    · exact hx
-    · exact hy
-  have hX' : (X : Set G).ncard = Nat.card X := (Nat.card_coe_set_eq _).symm
-  omega
 
 variable {T L I : Subgroup G}
 
@@ -56,7 +46,7 @@ theorem mem_centralizer_L_of_conj (h37 : Vol2Native.A37ForSQTKCat)
   have htt := SecA.mul_self_mem_normalizer h37 h38 h ht htn
   have hm : t * t * l * (t * t)⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp htt l).mp hl
   have hlt : t * l * t⁻¹ ∈ CFSG.conjugate L t := by
-    rw [SecA.mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hm
   have h1 := (Subgroup.mem_centralizer_iff.mp hx) _ hlt
   calc l * x = t⁻¹ * ((t * l * t⁻¹) * (t * x * t⁻¹)) * t := by group
@@ -74,7 +64,7 @@ theorem V1_inf_V2 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKC
   have hx2' : x ∈ CFSG.conjugate ⁅fsuVM T L I, L⁆ t := by
     rw [SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht)]
     exact hx2
-  rw [SecA.mem_conjugate_iff] at hx2'
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx2'
   replace hx2 := hx2'
   have hxL := mem_centralizer_L_of_conj h37 h38 h ht htn (hUC hx2)
   have hxLt := hUC hx1
@@ -91,7 +81,7 @@ theorem conj_mem_centralizer_T1 (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (h : Hyp10 G T L I) {t : G} (ht : t ∈ T) {v : G}
     (hv : v ∈ Subgroup.centralizer (T1 T L : Set G)) :
     t * v * t⁻¹ ∈ Subgroup.centralizer (T1 T L : Set G) :=
-  conj_mem_centralizer (T_le_normalizer_T1 h37 h38 h ht) hv
+  EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (T_le_normalizer_T1 h37 h38 h ht) hv
 
 theorem conj_v2 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (h : Hyp10 G T L I) (h3 : Case10_1_1Three T L I) (hc : fsuCVM T L I = ⊥) {t v₁ v₂ : G}
@@ -101,7 +91,7 @@ theorem conj_v2 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat
     have h1 : v₂ ∈ CFSG.conjugate ⁅fsuVM T L I, L⁆ t := by
       rw [SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht)]
       exact hv2.1
-    exact SecA.mem_conjugate_iff.mp h1
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp h1
   have hne : t * v₂ * t⁻¹ ≠ 1 := fun h1 => hv21 (by
     calc v₂ = t⁻¹ * (t * v₂ * t⁻¹) * t := by group
       _ = 1 := by rw [h1]; group)

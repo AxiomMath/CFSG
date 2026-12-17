@@ -35,7 +35,7 @@ theorem factorization_card_sl2 {K : Type} [Field K] [Finite K] {p : ℕ} (hpQ : 
     have : 4 ≤ Nat.card K ^ 2 := by nlinarith
     omega
   rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
-    Nat.factorization_mul (by omega) hA, Finsupp.add_apply,
+    Nat.factorization_mul (by omega) hA, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hpQ, zero_add]
 
 theorem row8U3At_leaf7_five
@@ -57,7 +57,7 @@ theorem row8U3At_leaf7_five
   refine h.concl_of_inv hZ ?_
   obtain ⟨K, _, _, hK, ⟨θ⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hmodel.2
   have hm : 1 ≤ q.exponent := hmodel.1.2.1
-  have : CharP K 2 := N143X.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let ce : Q ≃* Q ⧸ Subgroup.center Q :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   let eQ : Q ≃* adjointGroup .G2 K := ce.trans θ
@@ -91,7 +91,7 @@ theorem row8U3At_leaf7_five
       rw [hEcard] at h1
       exact (dvd_pow_self p two_ne_zero).trans h1
     have hrk := K128.pRank_le_one_G2 K hp hp5 hK hm hpC hd
-    have h2 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt _ hEel hEcard
+    have h2 := le_pRank_of_elementaryAbelian hp.one_lt _ hEel hEcard
     omega
 
 end CFSG.RankThree.PartOne.Q1327T

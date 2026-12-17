@@ -1,7 +1,9 @@
 module
 
-public import Certificates.Certificate6009
 public import CFSG.Monster.AxisCount.AxisFacts
+import Certificates.Kernel.KDenseP.Axis.C6009
+public import CFSG.Monster.AxisCount.DenseWord
+public import CFSG.Monster.AxisCount.SchreierBasic
 
 public section
 
@@ -12,15 +14,6 @@ namespace CFSG.Monster.AxisCount.HS
 
 open CFSG.Monster CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.Generated
   CFSG.Monster.B CFSG.Monster.B.Short
-
-theorem babyFix_ok : ∀ j, j < 10 → ∀ b ∈ babyBlocks[j]!,
-    (∀ g ∈ b, g ≠ Native.Gen.tau) ∧ wordLin b aStar = aStar :=
-  Certificates.certificate6009
-
-theorem hs_baby :
-    ∀ j, j < 10 → ∀ b ∈ babyBlocks[j]!,
-    (∀ g ∈ b, g ≠ Native.Gen.tau) ∧ wordLin b aStar = aStar :=
-  babyFix_ok
 
 theorem wordLin_joinTau_mem_Cgen (bs : List (List Native.Gen))
     (hb : ∀ b ∈ bs, (∀ g ∈ b, g ≠ Native.Gen.tau) ∧ wordLin b aStar = aStar) :
@@ -54,6 +47,6 @@ theorem wordLin_joinTau_mem_Cgen (bs : List (List Native.Gen))
 
 theorem babyW_mem_Cgen
     {j : Nat} (hj : j < 10) : wordLin (babyW j) ∈ Cgen :=
-  wordLin_joinTau_mem_Cgen _ (hs_baby j hj)
+  wordLin_joinTau_mem_Cgen _ (CertificateChecks.KernelKDenseP.Axis.c6009 j hj)
 
 end CFSG.Monster.AxisCount.HS

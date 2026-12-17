@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.KDenseP.Axis.Base
-public import CFSG.Certificates.Kernel.KDenseP.Axis.MonoAll
 public import CFSG.Certificates.Kernel.KDense.Data.Checks
 import Certificates.Kernel.KDenseP.MonoTabL
 public import CFSG.Certificates.Kernel.KDenseP.Axis.MonoCChk0

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2Norm2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415JX
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -135,7 +137,7 @@ theorem EndB.conj_mem_inf_innAut {Y : Type} [Group Y] {P : Subgroup (MulAut Y)} 
     (hπ : π ∈ P) (hρ : ρ ∈ P ⊓ innAut Y) : π * ρ * π⁻¹ ∈ P ⊓ innAut Y := by
   refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hπ hρ.1) (Subgroup.inv_mem _ hπ), ?_⟩
   obtain ⟨y, hy⟩ := hρ.2
-  exact ⟨π y, by rw [← hy]; exact (EndB.mul_conj_mul_inv π y).symm⟩
+  exact ⟨π y, by rw [← hy]; exact (Fischer.mul_conj_mul_inv π y).symm⟩
 
 namespace EndB.L2Ctx
 

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B610
 public import CFSG.Quasithin.Background.G64RealizeSec
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,13 +66,13 @@ theorem isNaturalL2Prime_of_isNatQuotCh5 {L V : Subgroup G} {n : ℕ} (hn : 1 < 
   classical
   obtain ⟨hLV, hVc, F, _, _, hF, π, hπ⟩ := hnq
   have hπi : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   obtain ⟨hπs, -, -, -, -, -, -, β, hβs, hβk, hβe⟩ := hπ
   have : Fintype F := Fintype.ofFinite F
   set U : Subgroup G := ⁅V, L⁆ with hU
   have hUV : U ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hLU : L ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_commutator_of hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   let φ : ↥L →* ↥(autOn L V) := InternalSec.autOnHom hLV
   let πe : ↥(StatedSL 2 F) ≃* ↥(autOn L V) := MulEquiv.ofBijective π ⟨hπi, hπs⟩
   let α : ↥L →* ↥(StatedSL 2 F) := πe.symm.toMonoidHom.comp φ

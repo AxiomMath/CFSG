@@ -46,6 +46,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2Even
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverBase
 public import CFSG.RankThree.PartOne.S10.PlaneContract
 public import CFSG.Sporadic.Th.Max3.Packet
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -65,16 +66,6 @@ section Conj
 
 variable {G P : Type} [Group G] [Group P]
 
-theorem map_conjSub_hom (ψ : G →* P) (g : G) (R : Subgroup G) :
-    (conjSub g R).map ψ = conjSub (ψ g) (R.map ψ) := by
-  ext x
-  simp only [conjSub, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨r, hr, rfl⟩, rfl⟩
-    exact ⟨ψ r, ⟨r, hr, rfl⟩, by simp⟩
-  · rintro ⟨_, ⟨r, hr, rfl⟩, rfl⟩
-    exact ⟨g * r * g⁻¹, ⟨r, hr, rfl⟩, by simp⟩
-
 theorem conjInvariant_union_conjClass (A B : Subgroup G) :
     ConjInvariant (CoreAssembly.conjClass A ∪ CoreAssembly.conjClass B) := by
   rintro n _ (⟨g, rfl⟩ | ⟨g, rfl⟩)
@@ -91,12 +82,6 @@ theorem card_map_of_injOn {ψ : G →* P} {R : Subgroup G} (h : ∀ r ∈ R, ψ 
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   rw [← hr]
   exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
-theorem isClassicalMember3_conjSub {Λ : Subgroup G} {w : G} (h : IsClassicalMember3 Λ w)
-    (g : G) : IsClassicalMember3 (conjSub g Λ) (g * w * g⁻¹) := by
-  have := h.map_mulEquiv (MulAut.conj g)
-  rw [MulAut.conj_apply] at this
-  exact this
 
 end Conj
 
@@ -166,7 +151,7 @@ theorem td4ThreeFund24_proved : TD4ThreeFund24 := by
     obtain ⟨g', hg'⟩ := ModelFacts.exists_map_conj_rankOne hct w
     have h1 := hg' (Pi.single i 1) (Or.inl ⟨1, i, by simp⟩)
     refine ⟨i, g * g', ?_⟩
-    rw [← h1, ModelFacts.map_conj_map_conj]
+    rw [← h1, Subgroup.map_conj_map_conj]
   have hK : Nat.card (GaloisField 3 (3 * 1)) = (3 ^ 1) ^ 3 := by
     rw [GaloisField.card 3 (3 * 1) (by norm_num)]
     norm_num
@@ -209,12 +194,8 @@ theorem td4ThreeFund24_proved : TD4ThreeFund24 := by
   obtain ⟨hi₂, g₂, rfl⟩ := hlong R₂ hR₂ h₂
   refine ⟨g₂ * g₁⁻¹, ?_⟩
   show _ = Subgroup.map _ _
-  rw [ModelFacts.map_conj_map_conj, inv_mul_cancel_right]
+  rw [Subgroup.map_conj_map_conj, inv_mul_cancel_right]
 
-
-theorem modelFacts_isFundTag_of {t : CFSG.Assembly.LowTwoRank.StatedLieTag}
-    (h : Generic.IsFundTag t) : ModelFacts.IsFundTag t := by
-  cases t <;> first | trivial
 
 theorem exists_conj_of_fund (hD4 : TD4ThreeFund24) {c : CompData} (hV : c.Valid) {P : Type}
     [Group P] (ψ : c.G →* P) (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center c.G)
@@ -241,7 +222,7 @@ theorem exists_conj_of_fund (hD4 : TD4ThreeFund24) {c : CompData} (hV : c.Valid)
           Nat.prime_three trivial hadm hR hr (hker h1)
       exact hD4 n hadm R₁ h₁ R₂ h₂ (by rw [← hinj h₁, h24₁]) (by rw [← hinj h₂, h24₂])
     · obtain ⟨g, hg⟩ := ModelFacts.fundamentalSingleClass t n 3 1 Nat.prime_three
-        (modelFacts_isFundTag_of hfund) hadm hG2 hD R₁ h₁ R₂ h₂
+        (Asc77.isFundTag_modelFacts hfund) hadm hG2 hD R₁ h₁ R₂ h₂
       exact ⟨g, hg⟩
   · have := isSolvable_sl2Three
     exact absurd (Group.isSolvable_of_surjective hψ) hsol
@@ -266,15 +247,15 @@ theorem inClass3_union {X : Type} [Group X] [IsSimpleGroup X] {Λ₁ Λ₂ : Sub
     · exact ht
   classical := by
     rintro _ (⟨g, rfl⟩ | ⟨g, rfl⟩)
-    · exact ⟨_, isClassicalMember3_conjSub h₁ g⟩
-    · exact ⟨_, isClassicalMember3_conjSub h₂ g⟩
+    · exact ⟨_, IsClassicalMember3.conj h₁ g⟩
+    · exact ⟨_, IsClassicalMember3.conj h₂ g⟩
 
 theorem twoLieOrbitsSame_of_cit3 (hD4 : TD4ThreeFund24) : TwoLieOrbitsSame := by
   classical
   intro Y _ _ hcit hO _ hF Φ hΦ K hK J hJ zK zJ hzK hzJ ⟨hzKH, hLK⟩ ⟨hzJH, hLJ⟩ hG
   set L := genFittingFStar Y with hLdef
   have : IsSimpleGroup ↥L := hF.1
-  have hLn : L.Normal := genFittingFStar_normal Y
+  have hLn : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC := centralizer_eq_bot_of_fStarSimple hF
   obtain ⟨hK8, Λ₁, w₁, -, hKΛ₁, h24₁, hcl₁⟩ := exists_classical_of_orbitLie hF hΦ hK hzK hzKH hLK
   obtain ⟨hJ8, Λ₂, w₂, -, hJΛ₂, h24₂, hcl₂⟩ := exists_classical_of_orbitLie hF hΦ hJ hzJ hzJH hLJ
@@ -300,7 +281,7 @@ theorem twoLieOrbitsSame_of_cit3 (hD4 : TD4ThreeFund24) : TwoLieOrbitsSame := by
     D.fundamental Λ₂ (hmem _ (Or.inr (CoreAssembly.mem_conjClass_self _)))
   have hrange : ∀ i, (D.hom i).range = ⊤ := by
     intro i
-    rcases (Q3W.range_normal3 D i).eq_bot_or_eq_top with hb | ht
+    rcases (LieSystemData3.range_normal D i).eq_bot_or_eq_top with hb | ht
     · exfalso
       obtain ⟨R, -, hRm⟩ := D.meets i
       have h24' := D.card_eq _ hRm
@@ -324,7 +305,7 @@ theorem twoLieOrbitsSame_of_cit3 (hD4 : TD4ThreeFund24) : TwoLieOrbitsSame := by
     hsol hG hR₁ hR₂ (hΛR₁ ▸ h24₁) (hΛR₂ ▸ h24₂)
   set l : ↥L := D.hom i₂ g with hl
   have hΛY : Λ₂.map L.subtype = conjSub (l : Y) (Λ₁.map L.subtype) := by
-    rw [hΛR₂, hg, map_conjSub_hom, ← hΛR₁, map_conjSub_hom]
+    rw [hΛR₂, hg, Asc77.map_conjSub_eq, ← hΛR₁, Asc77.map_conjSub_eq]
     rfl
   obtain ⟨eΛ⟩ := nonempty_sl23_of_classical hcl₂ h24₂
   let eΛY : ↥(Λ₂.map L.subtype) ≃* SL(2, ZMod 3) :=

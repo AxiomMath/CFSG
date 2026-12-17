@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.FixScan
 public import CFSG.Certificates.Kernel.Co1BMulSound
 public import CFSG.Certificates.Kernel.Co1FixCount
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_6
 
 public section
 
@@ -81,44 +82,6 @@ theorem countBelow_slices {p : Nat → Bool} {L NS : Nat} {C : Nat → Nat} (h0 
       rw [Nat.succ_mul, countBelow_split, countBelow_add_acc, ih (by omega), ← h1, Nat.add_comm]
   exact key NS le_rfl
 
-theorem vmF_xorT (d M a b : Nat) : vmF d M (a ^^^ b) = vmF d M a ^^^ vmF d M b := by
-  rw [CFSG.KC.F2W.vmF_rec, CFSG.KC.F2W.vmF_rec, CFSG.KC.F2W.vmF_rec]
-  suffices h : ∀ n, (Nat.rec (motive := fun _ => Nat) 0
-      (fun k acc => if (a ^^^ b).testBit k then rowF d M k ^^^ acc else acc) n : Nat) =
-      (Nat.rec (motive := fun _ => Nat) 0
-        (fun k acc => if a.testBit k then rowF d M k ^^^ acc else acc) n : Nat) ^^^
-      (Nat.rec (motive := fun _ => Nat) 0
-        (fun k acc => if b.testBit k then rowF d M k ^^^ acc else acc) n : Nat) from h d
-  have hl : ∀ r A B : Nat, r ^^^ (A ^^^ B) = A ^^^ (r ^^^ B) := by
-    intro r A B
-    apply Nat.eq_of_testBit_eq
-    intro i
-    simp only [Nat.testBit_xor]
-    cases r.testBit i <;> cases A.testBit i <;> cases B.testBit i <;> rfl
-  have hc : ∀ r A B : Nat, A ^^^ B = r ^^^ A ^^^ (r ^^^ B) := by
-    intro r A B
-    apply Nat.eq_of_testBit_eq
-    intro i
-    simp only [Nat.testBit_xor]
-    cases r.testBit i <;> cases A.testBit i <;> cases B.testBit i <;> rfl
-  intro n
-  induction n with
-  | zero => exact (Nat.xor_self 0).symm
-  | succ k ih =>
-    have e : ∀ c : Nat → Bool, (Nat.rec (motive := fun _ => Nat) 0
-        (fun k acc => if c k then rowF d M k ^^^ acc else acc) (k + 1) : Nat) =
-        if c k then rowF d M k ^^^ (Nat.rec (motive := fun _ => Nat) 0
-          (fun k acc => if c k then rowF d M k ^^^ acc else acc) k : Nat)
-        else (Nat.rec (motive := fun _ => Nat) 0
-          (fun k acc => if c k then rowF d M k ^^^ acc else acc) k : Nat) := fun _ => rfl
-    rw [e (Nat.testBit (a ^^^ b)), e (Nat.testBit a), e (Nat.testBit b), ih, Nat.testBit_xor]
-    cases a.testBit k <;> cases b.testBit k <;> simp only [Bool.false_xor, Bool.true_xor,
-      Bool.not_false, Bool.false_eq_true, ↓reduceIte, Bool.xor_self] <;>
-      first
-      | exact (Nat.xor_assoc _ _ _).symm
-      | exact hl _ _ _
-      | exact hc _ _ _
-
 theorem split24 {x : Nat} (hx : x < 2 ^ 24) :
     x = (x &&& 255) ^^^ ((((x >>> 8) &&& 255) <<< 8) ^^^ (((x >>> 16) &&& 255) <<< 16)) := by
   apply Nat.eq_of_testBit_eq
@@ -191,11 +154,6 @@ theorem vmT_eq {t o Mt : Nat} (h : tabOK t o Mt = true) {x : Nat} (hx : x < 2 ^ 
     fget t (o + (512 + ((x >>> 16) &&& 255))) 24) = _
   rw [e0, e1, e2, ← vmF_xorT, ← vmF_xorT, ← split24 hx]
 
-theorem ptK_lt24 (T : Nat → Nat) (k : Nat) : ptK T k < 2 ^ 24 := by
-  have e : ptK T k = recK T k &&& 16777215 := rfl
-  rw [e]
-  exact Nat.and_lt_two_pow _ (by decide)
-
 theorem allFixT_eq {t : Nat} {os Ms : List Nat}
     (h : List.Forall₂ (fun o Mt => tabOK t o Mt = true) os Ms) {x : Nat} (hx : x < 2 ^ 24) :
     allFixT t os x = allFixK Ms x := by
@@ -216,7 +174,7 @@ theorem fixScanT_eq (T : Nat → Nat) {t : Nat} {os Ms : List Nat}
       (allFixT t os (ptK T (Nat.add lo n)))) (fixScanT T t os lo n) =
       strictN (Bool.rec (motive := fun _ => Nat) acc (Nat.succ acc)
       (allFixK Ms (ptK T (Nat.add lo n)))) (fixScanK T Ms lo n)
-    rw [allFixT_eq h (ptK_lt24 T _), CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq, ih]
+    rw [allFixT_eq h (KS.SporSch.VOrb.ptK_lt T _), CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq, ih]
 
 theorem fqXor_eq (a b : Bool) : fqXor a b = (a ^^ b) := by
   cases a <;> cases b <;> rfl
@@ -225,7 +183,7 @@ theorem dotK_succT (d x y : Nat) :
     dotK (d + 1) x y = (dotK d x y ^^ (x.testBit d && y.testBit d)) := by
   change Bool.rec (motive := fun _ => Bool) (dotK d x y) (notB (dotK d x y))
     (andB (bit x d) (bit y d)) = _
-  rw [CFSG.KC.Co1Fix.bit_eq', CFSG.KC.Co1Fix.bit_eq']
+  rw [F2W.bit_eq, F2W.bit_eq]
   cases x.testBit d <;> cases y.testBit d <;> cases dotK d x y <;> rfl
 
 theorem dotK_xorL (a b y : Nat) : ∀ d, dotK d (a ^^^ b) y = (dotK d a y ^^ dotK d b y)
@@ -254,11 +212,6 @@ theorem dotK_zeroR (x : Nat) : ∀ d, dotK d x 0 = false
     rw [dotK_succT, dotK_zeroR x d, Nat.zero_testBit]
     cases x.testBit d <;> rfl
 
-theorem vmF_zeroT (d M : Nat) : vmF d M 0 = 0 := by
-  have h := vmF_xorT d M 0 0
-  rw [Nat.xor_self, Nat.xor_self] at h
-  exact h
-
 theorem fqVal_xor (Qt a b : Nat) :
     fqVal Qt (a ^^^ b) = (fqVal Qt a ^^ fqVal Qt b ^^ fqPol Qt a b) := by
   have e : ∀ p q r s : Bool, ((p ^^ q) ^^ (r ^^ s)) = ((p ^^ s) ^^ (q ^^ r)) := by decide
@@ -279,7 +232,7 @@ theorem fqVal_zero (Qt : Nat) : fqVal Qt 0 = false := by
 
 theorem fqPol_zeroL (Qt y : Nat) : fqPol Qt 0 y = false := by
   unfold fqPol vecK
-  rw [vmF_zeroT, dotK_zeroL, dotK_zeroR]
+  rw [Co1F2.vmF_zero, dotK_zeroL, dotK_zeroR]
   rfl
 
 theorem testBit_bitQ_zero (c : Bool) (r : Nat) :
@@ -319,7 +272,7 @@ theorem fqCount_eq (Qt : Nat) : ∀ (F : List Nat) (acc : Nat) (l : Nat),
       exact hl (j + 1) (by simp; omega)
     have h2 : fqXor (fqVal Qt acc) (bit (l ^^^ (Bool.rec (motive := fun _ => Nat) 0 1 (fqVal Qt f) +
         2 * fqRow Qt f G)) 0) = fqVal Qt (acc ^^^ f) := by
-      rw [CFSG.KC.Co1Fix.bit_eq', Nat.testBit_xor, hm0, hl 0 (by simp), fqXor_eq, fqVal_xor]
+      rw [F2W.bit_eq, Nat.testBit_xor, hm0, hl 0 (by simp), fqXor_eq, fqVal_xor]
       exact e3 _ _ _
     have h3 : ∀ j (h : j < G.length), ((l ^^^ (Bool.rec (motive := fun _ => Nat) 0 1 (fqVal Qt f) +
         2 * fqRow Qt f G)) >>> 1).testBit j = fqPol Qt (acc ^^^ f) G[j] := by

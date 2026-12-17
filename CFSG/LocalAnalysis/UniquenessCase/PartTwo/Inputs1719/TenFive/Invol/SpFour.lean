@@ -16,14 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 
 variable {K : Type} [Field K]
 
-private lemma two_ne_zero_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [CharP K p] :
-    (2 : K) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff K p 2).mp (by exact_mod_cast h)
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  have hge : 2 ≤ p := hp.two_le
-  omega
-
 private lemma transpose_mul_formJ (M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) {d : K}
     (hA : Mᵀ * formJ 2 K * M = d • formJ 2 K) (hd : M * M = d • 1) (hd0 : d ≠ 0) :
     Mᵀ * formJ 2 K = formJ 2 K * M := by
@@ -192,11 +184,6 @@ private lemma skewS_aniso {d : K} (hdsq : ¬ IsSquare d) :
         ring
       rw [h4, h1, mul_assoc, mul_inv_cancel₀ h3, mul_one]
     exact hdsq ⟨v 1 * (v 0)⁻¹, hx.symm⟩
-
-private lemma tau_zero : tau (C := (0 : Matrix (Fin 2) (Fin 2) K)) (transpose_zero) = 1 := by
-  apply CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.statedSp_ext
-  rw [coe_tau]
-  simp
 
 private lemma tau_pow {C : Matrix (Fin 2) (Fin 2) K} (hC : Cᵀ = C) (n : ℕ) :
     tau hC ^ n = tau (C := n • C) (by

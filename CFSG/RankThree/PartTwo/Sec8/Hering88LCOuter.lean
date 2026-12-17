@@ -15,6 +15,10 @@ import CFSG.RankThree.PartTwo.Sec8.Item86ResProofOrders
 import CFSG.RankThree.PartTwo.Sec8.Item86ResProofUnitary
 import CFSG.RankThree.PartTwo.Sec8.Item812Res7ProofD4N
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofPairModels
+import CFSG.Mathlib.Algebra.Group.Units.Hom
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -43,7 +47,7 @@ theorem ybarFacts_of {Q : Type} [Group Q] (hY : YbarOne Q) : YbarFacts Q := by
   ·
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := id hG
     have hK8 : Nat.card K = 2 ^ 3 := by rw [hK]
-    have hK2 : ringChar K = 2 := Item8KFacts3.ringChar_eq_two_of_card hK8
+    have hK2 : ringChar K = 2 := exc_ringChar_two hK8
     have hK3 : ringChar K ≠ 3 := by rw [hK2]; decide
     have hK4 : 4 ≤ Nat.card K := by rw [hK8]; norm_num
     refine ⟨center_trivial_of_eq_bot (Hering88F.center_eq_bot_of_case1 (Or.inr hG)),
@@ -59,7 +63,7 @@ theorem ybarFacts_of {Q : Type} [Group Q] (hY : YbarOne Q) : YbarFacts Q := by
       Or.inl ⟨InnerFacts.of_mulEquiv e innerFacts_projSp_eight, fun h25 => ?_⟩⟩
     have hc : Nat.card Q = 1056706560 := by
       rw [Nat.card_congr e.toEquiv]
-      exact Item812Res2.card_projSp_two_three
+      exact PGLModel.card_projSp_two_eight
     rw [hc] at h25
     norm_num at h25
   ·
@@ -149,7 +153,7 @@ theorem iside_ree {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : 
     simp only [sec8I, hUn, ↓reduceIte]
   rw [hIdef]
   have hWM : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({a} : Set G)) ≤ L :=
-    (Item87Proof.residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hW_img : imageModTheta L
       (inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({a} : Set G))) =
       inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) L) :=
@@ -170,7 +174,7 @@ theorem iside_ree {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : 
     rw [Nat.card_congr φ.toEquiv, Nat.card_congr (ReeTag.reeFixedEquivReeGamma k' 0).symm.toEquiv]
     exact (card_commutator_reeFixed_zero hk2).1
   have hdvd : Nat.card (inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) L)) ∣
-      35942400 := hC ▸ Subgroup.card_dvd_of_le (Item87Proof.residual_le _)
+      35942400 := hC ▸ Subgroup.card_dvd_of_le (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _)
   rw [hN]
   set N := Nat.card (inSubgroup perfectResidual (barCentralizer (Subgroup.zpowers a) L))
   obtain ⟨i, hi⟩ := hdvd

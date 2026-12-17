@@ -28,11 +28,6 @@ theorem reflectionSet_subset_torusWeyl {p : ℕ} {E : Subgroup G} :
 theorem reflectionGroup_le {p : ℕ} (E : Subgroup G) : reflectionGroup p E ≤ torusWeyl E :=
   reflectionGroup_le_torusWeyl reflectionSet_subset_torusWeyl
 
-theorem exists_lift {E : Subgroup G} {g : MulAut E} (hg : g ∈ torusWeyl E) :
-    ∃ (w : G) (hw : w ∈ Subgroup.normalizer (E : Set G)), conjAut E w hw = g := by
-  obtain ⟨⟨w, hw⟩, h⟩ := MonoidHom.mem_range.mp hg
-  exact ⟨w, hw, h⟩
-
 variable [Finite G]
 
 theorem conj_mem_reflectionGroup {p : ℕ} (hp : p.Prime) {E : Subgroup G} {g x : MulAut E}

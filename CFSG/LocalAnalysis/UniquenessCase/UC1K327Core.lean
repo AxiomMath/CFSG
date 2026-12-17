@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLem
 public import CFSG.Foundations.KCoreOpen
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.GeneratedCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,10 +39,6 @@ theorem injOn_mk'_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ} (O : Su
     rw [← QuotientGroup.ker_mk' O, MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]
   rw [inf_eq_bot_of_isPGroup_of_coprime hR hcop, Subgroup.mem_bot] at h1
   exact inv_mul_eq_one.mp h1
-
-theorem card_map_of_injOn {G H : Type*} [Group G] [Group H] (f : G →* H) (S : Subgroup G)
-    (hf : Set.InjOn f (S : Set G)) : Nat.card (S.map f) = Nat.card S :=
-  Nat.card_image_of_injOn hf
 
 theorem isElemAbelian_of_injOn {G H : Type*} [Group G] [Group H] {p : ℕ} {φ : G →* H}
     {P E : Subgroup G} (h : Set.InjOn φ P) (hEP : E ≤ P)
@@ -81,11 +78,11 @@ theorem pRank_map_of_injOn {p : ℕ} {A B : Type*} [Group A] [Finite A] [Group B
       hf.mono (by exact_mod_cast (inf_le_right : E.comap f ⊓ S ≤ S))
     refine ⟨E.comap f ⊓ S, inf_le_right, ?_, ?_⟩
     · exact isElemAbelian_of_injOn (φ := f) (P := S) hf inf_le_right (by rw [hmap]; exact hE)
-    · rw [← card_map_of_injOn f _ hinj, hmap]
+    · rw [← card_subgroup_map_eq_of_injOn f _ hinj, hmap]
       exact hcard
   · rintro ⟨E, hES, hE, hcard⟩
     refine ⟨E.map f, Subgroup.map_mono hES, CFSG.SectionRank.isElemAbelian_map hE f, ?_⟩
-    rw [card_map_of_injOn f E (hf.mono (by exact_mod_cast hES))]
+    rw [card_subgroup_map_eq_of_injOn f E (hf.mono (by exact_mod_cast hES))]
     exact hcard
 
 theorem isSylowOf_map {G H : Type*} [Group G] [Finite G] [Group H] {p : ℕ} [Fact p.Prime]
@@ -124,7 +121,7 @@ theorem map_jOf_of_injective {G H : Type} [Group G] [Group H] {P : Subgroup G} (
     ext x
     rfl
   simp only [jOf, inSubgroup]
-  rw [Subgroup.map_map, ← hcomp, ← Subgroup.map_map, elemThompson_map_mulEquiv e 3]
+  rw [Subgroup.map_map, ← hcomp, ← Subgroup.map_map, RankThree.Coprime.elemThompson_map_mulEquiv e 3]
 
 theorem normalizer_map_quotient_eq {G : Type*} [Group G] [Finite G] (p : ℕ) [Fact p.Prime]
     (T O : Subgroup G) [O.Normal] [Fact (IsPGroup p T)] (hcop : Nat.Coprime p (Nat.card O)) :
@@ -195,7 +192,7 @@ theorem hyp_quotient (h : Hyp327 G P A) :
   · rw [h.jA]
     exact map_jOf_of_injective π hfP
   · exact h.elem.map π
-  · rw [card_map_of_injOn π A hinjA, h.card]
+  · rw [card_subgroup_map_eq_of_injOn π A hinjA, h.card]
   · rcases h.shape with hAP | hne
     · exact Or.inl (by rw [hAP])
     · rcases hne with ⟨eP⟩

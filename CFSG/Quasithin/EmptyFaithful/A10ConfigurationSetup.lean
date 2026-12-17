@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationFacts
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Quasithin.Background.CharTwoLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -102,7 +104,7 @@ theorem isElemAbelian_map_iff (hι : Function.Injective ι) {S : Subgroup H} :
     have := isElemAbelian_comap h hι
     rwa [Subgroup.comap_map_eq_self_of_injective hι] at this
   · intro h
-    exact isElemAbelian_map h ι
+    exact ComponentClassification.RankTwoSporadic.isElemAbelian_map h ι
 
 theorem isMaxElemAbelian_map_iff (hι : Function.Injective ι) {S E : Subgroup H} :
     IsMaxElemAbelian (S.map ι) (E.map ι) ↔ IsMaxElemAbelian S E := by
@@ -112,7 +114,7 @@ theorem isMaxElemAbelian_map_iff (hι : Function.Injective ι) {S E : Subgroup H
   refine and_congr_right fun _ => and_congr_right fun _ => ?_
   constructor
   · intro h B' hB' hB'a
-    have := h (B'.map ι) (Subgroup.map_mono hB') (isElemAbelian_map hB'a ι)
+    have := h (B'.map ι) (Subgroup.map_mono hB') (ComponentClassification.RankTwoSporadic.isElemAbelian_map hB'a ι)
     rwa [card_map_of_inj hι] at this
   · intro h B hB hBa
     have hBr : B ≤ ι.range := hB.trans (by
@@ -159,7 +161,7 @@ end Transport
 theorem isMaxElemAbelian_map_conj {T F : Subgroup G} (hF : IsMaxElemAbelian T F) (x : G)
     (hx : F.map (MulAut.conj x).toMonoidHom ≤ T) :
     IsMaxElemAbelian T (F.map (MulAut.conj x).toMonoidHom) := by
-  refine ⟨hx, isElemAbelian_map hF.2.1 _, fun B hB hBa => ?_⟩
+  refine ⟨hx, ComponentClassification.RankTwoSporadic.isElemAbelian_map hF.2.1 _, fun B hB hBa => ?_⟩
   rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
   exact hF.2.2 B hB hBa
 
@@ -174,21 +176,5 @@ theorem eq_of_le_isPGroup [Finite G] {T X : Subgroup G} (hT : quasithinIsSylowTw
   have h3 : Nat.card T ≤ Nat.card X := Subgroup.card_le_of_le h
   have h4 : Nat.card S = Nat.card T := by rw [hS]
   exact (Subgroup.eq_of_le_of_card_ge h (by omega)).symm
-
-theorem exists_mem_inf_normalizer_not_mem [Finite G] {U V : Subgroup G} (hV : IsPGroup 2 V)
-    (hUV : U ≤ V) (hne : U ≠ V) :
-    ∃ x ∈ V ⊓ Subgroup.normalizer (U : Set G), x ∉ U := by
-  have : Group.IsNilpotent V := hV.isNilpotent
-  have hlt : U.subgroupOf V < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun htop => hne ?_
-    refine le_antisymm hUV ?_
-    intro v hv
-    have : (⟨v, hv⟩ : V) ∈ U.subgroupOf V := htop ▸ Subgroup.mem_top _
-    exact this
-  have hnorm := Group.normalizerCondition_of_isNilpotent (G := V) _ hlt
-  obtain ⟨x, hx, hxn⟩ := Set.exists_of_ssubset hnorm
-  refine ⟨x, ?_, hxn⟩
-  rw [← CT.map_subtype_normalizer hUV]
-  exact ⟨x, hx, rfl⟩
 
 end CFSG.Quasithin.A10

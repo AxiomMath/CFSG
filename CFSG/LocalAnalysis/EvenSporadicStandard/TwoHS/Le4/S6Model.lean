@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Fix
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.OddFix
+import Certificates.Kernel.SporSch.PairHS.HS2272Facts
 
 public section
 
@@ -149,10 +150,6 @@ end Main
 
 section Tight
 
-theorem hsP_le_hsR :
-    hsP ≤ hsR := fun x hx =>
-  (hs_normalizing_model.2.2.2.2.2.1 x).2 (Or.inl hx)
-
 theorem e_apply_of_mem {e : hsR ≃* MulAut ↥hsP}
     (he : ∀ (x : hsR) (p : hsP), ((e x p : hsP) : Equiv.Perm (Fin 3850)) =
       (x : Equiv.Perm (Fin 3850)) * p * (x : Equiv.Perm (Fin 3850))⁻¹)
@@ -194,9 +191,9 @@ theorem sq_eq_of_aut_sq
       (x : Equiv.Perm (Fin 3850)) * p * (x : Equiv.Perm (Fin 3850))⁻¹)
     {z : ↥hsP} {ρ : hsR} {φ : MulAut ↥hsP} (hρ : e ρ = φ) (hφ2 : φ * φ = MulAut.conj z) :
     (ρ : Equiv.Perm (Fin 3850)) * ρ = z := by
-  have h1 : e (ρ * ρ) = e ⟨z, hsP_le_hsR z.2⟩ := by
+  have h1 : e (ρ * ρ) = e ⟨z, CertificateChecks.KernelSporSch.HS72.P_le_R z.2⟩ := by
     rw [map_mul, hρ, hφ2]
-    exact (e_apply_of_mem he ⟨z, hsP_le_hsR z.2⟩ z.2).symm
+    exact (e_apply_of_mem he ⟨z, CertificateChecks.KernelSporSch.HS72.P_le_R z.2⟩ z.2).symm
   exact congrArg Subtype.val (e.injective h1)
 
 theorem hs_not_tight_2B
@@ -212,7 +209,7 @@ theorem hs_not_tight_2B
   have hρ2 := sq_eq_of_aut_sq he hρ hφ2
   have key := commute_odd_conj he hρ hφ hg hzg
   have hρ'R : g⁻¹ * (ρ : Equiv.Perm (Fin 3850)) * g ∈ hsR :=
-    hsR.mul_mem (hsR.mul_mem (hsR.inv_mem (hsP_le_hsR hg)) ρ.2) (hsP_le_hsR hg)
+    hsR.mul_mem (hsR.mul_mem (hsR.inv_mem (CertificateChecks.KernelSporSch.HS72.P_le_R hg)) ρ.2) (CertificateChecks.KernelSporSch.HS72.P_le_R hg)
   have hA := key hsOddA (mem_inf.1 hsOddA_mem).1
     (mem_centralizer_singleton_iff.1 (mem_inf.1 hsOddA_mem).2) 5 (by decide) hsOddA_pow
   have hB := key hsOddB (mem_inf.1 hsOddB_mem).1
@@ -256,7 +253,7 @@ theorem hs_tight_data
     set ρp : Equiv.Perm (Fin 3850) := (ρ : Equiv.Perm (Fin 3850)) with hρp
     set ρ' : Equiv.Perm (Fin 3850) := g⁻¹ * ρp * g with hρ'
     have hρ'R : ρ' ∈ hsR :=
-      hsR.mul_mem (hsR.mul_mem (hsR.inv_mem (hsP_le_hsR hg)) ρ.2) (hsP_le_hsR hg)
+      hsR.mul_mem (hsR.mul_mem (hsR.inv_mem (CertificateChecks.KernelSporSch.HS72.P_le_R hg)) ρ.2) (CertificateChecks.KernelSporSch.HS72.P_le_R hg)
     have hρpg : ρp = g * ρ' * g⁻¹ := by rw [hρ']; group
     have key := commute_odd_conj he hρ hφ hg hzg
     have hA := key hsOdd1A (mem_inf.1 hsOdd1A_mem).1

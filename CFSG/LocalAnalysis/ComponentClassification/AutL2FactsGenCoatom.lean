@@ -2,6 +2,7 @@ module
 
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.Walter.PSL2Facts.Odd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public noncomputable section
 
@@ -83,7 +84,7 @@ theorem centralizer_ne_of_involution {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hneven : Even ((p ^ f - 1) / 2) := ⟨(p ^ f - 1) / 4, by omega⟩
   have hZ : Nat.card (center (centralizer ({t₁} : Set (PSL2 F)))) = 2 := by
     rw [Nat.card_congr (Subgroup.centerCongr ρ).toEquiv]
-    exact CFSG.Walter.card_center_dihedralGroup hn4 hneven
+    exact card_center_dihedral hn4 hneven
   have h1 : t₁ ∈ centralizer ({t₁} : Set (PSL2 F)) := mem_centralizer_singleton_iff.mpr rfl
   have h2 : t₂ ∈ centralizer ({t₁} : Set (PSL2 F)) := by
     rw [h]

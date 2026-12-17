@@ -21,17 +21,6 @@ theorem exists_equiv_sl2_of_exact (hΩ : HypOmegaMod p f Ω) (hex : ExactMembers
   obtain ⟨z, hz⟩ := hΩ.classical L hL
   exact hz.nonempty_equiv_sl2 (hex L hL)
 
-omit [Finite G] in
-theorem odd_natCard_galoisField (hp : p ≠ 2) (hq : 5 ≤ p ^ f) :
-    Odd (Nat.card (GaloisField p f)) := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p f hf]
-  rcases (Fact.out : p.Prime).eq_two_or_odd' with h | h
-  · exact absurd h hp
-  · exact h.pow
-
 theorem commute_of_twin_exact (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (hex : ExactMembers Ω) {K K' : Subgroup G} {z : G} (hK : K ∈ Ω) (hK' : K' ∈ Ω)
     (hne : K' ≠ K) (hz : IsUniqueInvolution K z) (hz' : IsUniqueInvolution K' z) :

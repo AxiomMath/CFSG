@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.M22WittData
+import Certificates.Kernel.LocalComp.M22Hexads
 
 public section
 
@@ -297,7 +298,7 @@ theorem isSteinerTriple_blocks
     have h1 : (g⁻¹ • B).map D.psiEquiv.toEmbedding = X := by
       refine hXu _ ⟨?_, Finset.map_subset_map.mpr hTB'⟩
       rw [hk₁, D.map_smul_theta]
-      exact smul_mem_hexads _ m22HexadF_mem_hexads
+      exact CertificateChecks.KernelLC.smul_mem_hexads' _ m22HexadF_mem_hexads
     have h2 : g⁻¹ • B = (k : G) • D.theta := Finset.map_injective _ (h1.trans hBmap.symm)
     rw [← h2, smul_inv_smul]
 

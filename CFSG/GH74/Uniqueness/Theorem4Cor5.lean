@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section6Defs
 public import CFSG.GH74.Uniqueness.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -17,7 +18,7 @@ omit [Finite X] in
 private theorem conjugate_centralizer_singleton_eq (s g : X) :
     conjugate (centralizer ({s} : Set X)) g = centralizer ({g⁻¹ * s * g} : Set X) := by
   ext x
-  rw [mem_conjugate_iff, Subgroup.mem_centralizer_singleton_iff,
+  rw [Bender.mem_conjugate_iff_mul_inv, Subgroup.mem_centralizer_singleton_iff,
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro hx
@@ -41,7 +42,7 @@ theorem IsProductDisconnected.inf_conjugate_eq_inf_centralizer (hZ : IsInvariant
   have hCE : D ⊓ centralizer ({z} : Set X) ≤ E := by
     intro c hc
     obtain ⟨hcD, hcC⟩ := Subgroup.mem_inf.mp hc
-    refine Subgroup.mem_inf.mpr ⟨hcD, mem_conjugate_iff.mpr ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨hcD, Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
     have hcz : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hcC
     have e : z * c * z⁻¹ = c := by rw [← hcz]; group
     rw [e]
@@ -50,7 +51,7 @@ theorem IsProductDisconnected.inf_conjugate_eq_inf_centralizer (hZ : IsInvariant
   have hz2 : z * z = 1 := hZ.mul_self_eq_one hz
   have hzE : z ∈ normalizer (E : Set X) := by
     rw [hE, hD, inf_assoc]
-    exact mem_normalizer_inf (Subgroup.le_normalizer hzM)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hzM)
       (mem_normalizer_inf_conjugate (M := β) hz2)
   have hzW : z ∈ normalizer (pPrimeCoreIn E : Set X) := mem_normalizer_pPrimeCoreIn hzE
   have hWE : pPrimeCoreIn E ≤ E := pPrimeCoreIn_le E
@@ -72,7 +73,7 @@ theorem IsProductDisconnected.inf_conjugate_eq_inf_centralizer (hZ : IsInvariant
     refine le_pPrimeCoreIn (N := E ⊓ pPrimeCoreIn D) (D := E) inf_le_left ?_ ?_
       (Subgroup.mem_inf.mpr ⟨haE, ha⟩)
     · intro e he
-      exact mem_normalizer_inf (Subgroup.le_normalizer he) (pPrimeCoreIn_normalizes D (hED he))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer he) (pPrimeCoreIn_normalizes D (hED he))
     · exact Odd.of_dvd_nat (odd_card_pPrimeCoreIn D) (Subgroup.card_dvd_of_le inf_le_right)
   have haz : z * a = a * z := hcomm a haW
   have hcz : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc).2
@@ -92,20 +93,20 @@ theorem ZDSetup.cor5 (S : ZDSetup X Z M) (hT4 : Theorem4Stmt Z M) (h61 : Lemma61
   obtain ⟨g, hg⟩ := exists_conjugate_eq_base hγ
   have hzZ : g⁻¹ * s * g ∈ Z := hZ.2 s hs g
   have hzM : g⁻¹ * s * g ∈ M := by
-    rw [← hg, mem_conjugate_iff]
+    rw [← hg, Bender.mem_conjugate_iff_mul_inv]
     have e : g * (g⁻¹ * s * g) * g⁻¹ = s := by group
     rw [e]
     exact (h.conjugate_eq_iff_mem hγ).mp hsγ
   have hδ' : conjugate δ g ∈ omega M := conjugate_mem_omega hδ g
-  have hδ'M : conjugate δ g ≠ M := fun heq => hγδ (conjugate_injective g (hg.trans heq.symm))
+  have hδ'M : conjugate δ g ≠ M := fun heq => hγδ (OddStandard.SmallF3.Omega.s888_conjugate_injective g (hg.trans heq.symm))
   have hbase := h.inf_conjugate_eq_inf_centralizer hZ hT4.2 hzZ hzM hδ' hδ'M
   have e : conjugate (conjugate δ s) g = conjugate (conjugate δ g) (g⁻¹ * s * g) := by
-    rw [conjugate_conjugate, conjugate_conjugate]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     congr 1
     group
-  apply conjugate_injective g
+  apply OddStandard.SmallF3.Omega.s888_conjugate_injective g
   show conjugate (γ ⊓ δ ⊓ conjugate δ s) g = conjugate ((γ ⊓ δ) ⊓ centralizer ({s} : Set X)) g
-  simp only [conjugate_inf, hg, conjugate_centralizer_singleton_eq]
+  simp only [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hg, conjugate_centralizer_singleton_eq]
   rw [e]
   exact hbase
 

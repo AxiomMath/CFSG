@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148RNineDef
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -25,11 +26,6 @@ theorem mod_six_of_two_pow_mod_nine {f : ℕ} (h9 : 2 ^ f % 9 = 8) : f % 6 = 3 :
   rw [h, ← hr] at h9
   rw [← hr]
   interval_cases r <;> first | rfl | (norm_num at h9)
-
-theorem two_pow_mod_three_of_odd {n : ℕ} (hn : n % 2 = 1) : 2 ^ n % 3 = 2 := by
-  obtain ⟨r, rfl⟩ : ∃ r, n = 2 * r + 1 := ⟨n / 2, by omega⟩
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem exists_cube_root_of_pow {K : Type} [Field K] [Finite K] {Q m : ℕ}
     (hK : Nat.card K = Q ^ 2) (hQ : 1 ≤ Q) (hm : Q + 1 = 3 * m) {u : Kˣ} (hu : u ^ m = 1) :
@@ -77,21 +73,13 @@ section Field
 
 variable {f : ℕ} {K : Type} [Field K]
 
-theorem glAut_scalar (σ : K ≃+* K) (c : Kˣ) :
-    glAut σ (GeneralLinearGroup.scalar (Fin 3) c) =
-      GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) c) := by
-  apply Units.ext
-  rw [coe_glAut, GeneralLinearGroup.coe_scalar, GeneralLinearGroup.coe_scalar, scalar_apply,
-    scalar_apply, diagonal_map (map_zero σ), Units.coe_map]
-  rfl
-
 theorem kf148PGUFieldCent : Sec14.Ronan148R.KF148PGUFieldCent := by
   intro f K _ h h9 σ hσ A hA
   have := h.finite
   have h2 : Nat.Prime 2 := Nat.prime_two
   obtain ⟨f₀, hf, -, hk⟩ := exists_card_fixedField_of_orderOf_eq_three h hσ
   have hf6 := mod_six_of_two_pow_mod_nine h9
-  have hq3 : 2 ^ f₀ % 3 = 2 := two_pow_mod_three_of_odd (by omega)
+  have hq3 : 2 ^ f₀ % 3 = 2 := two_pow_mod_three_of_odd_chev2 (by omega)
   obtain ⟨t, ht⟩ : ∃ t, 2 ^ f₀ = 3 * t + 2 := ⟨2 ^ f₀ / 3, by omega⟩
   set m : ℕ := (2 ^ f₀ + 1) * (3 * t ^ 2 + 3 * t + 1) with hmdef
   have hQf : 2 ^ f = (2 ^ f₀) ^ 3 := by rw [hf, ← pow_mul, mul_comm]
@@ -189,7 +177,7 @@ theorem kf148PGUFieldCent : Sec14.Ronan148R.KF148PGUFieldCent := by
     · rw [hc, mul_pow, inv_pow, hσμ3, inv_mul_cancel]
     · have hgσ : glAut σ g = GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) μ) *
           (A : GL (Fin 3) K) := by
-        rw [hg, map_mul, hS, glAut_scalar, hA]
+        rw [hg, map_mul, hS, Sec14.Item148Rank.glAut_scalar148, hA]
       change (glAut σ g)⁻¹ * g = GeneralLinearGroup.scalar (Fin 3) c
       rw [hgσ, hg, hS, hc, map_mul, map_inv]
       have hcomm := (commute_scalar ((Units.map (σ : K →* K) μ)⁻¹ * μ)

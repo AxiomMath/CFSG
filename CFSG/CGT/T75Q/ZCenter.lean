@@ -14,7 +14,7 @@ variable {G : Type} [Group G]
 theorem odd_index_normalizer_subgroupOf [Finite G] {T U : Subgroup G} (hWC : IsWC T)
     (hTU : T ≤ U) : Odd ((Subgroup.normalizer (T : Set G)).subgroupOf U).index := by
   classical
-  have hT2 : IsPGroup 2 T := isPGroup_two_of_isElemAbelian hWC.1
+  have hT2 : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem hWC.1
   have hT'2 : IsPGroup 2 (T.subgroupOf U) := by
     intro x
     obtain ⟨n, hn⟩ := hT2 ⟨(x : G), Subgroup.mem_subgroupOf.1 x.2⟩
@@ -96,7 +96,7 @@ theorem commutator_eq_top_of_good {T H U : Subgroup G} (hWC : IsWC T) (hTH : T �
       exact (inf_eq_left.2 hHCT).symm
     apply hH2
     rw [hHT]
-    exact isPGroup_two_of_isElemAbelian hWC.1
+    exact Quasithin.G92.isPGroup_two_of_elem hWC.1
 
 theorem odd_card_center_of_good [Finite G] {T H U : Subgroup G} (hWC : IsWC T) (hTH : T ≤ H)
     (hHU : H ≤ U) (hHN : H ≤ Subgroup.normalizer (T : Set G))

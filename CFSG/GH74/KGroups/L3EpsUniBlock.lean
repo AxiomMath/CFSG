@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 public import CFSG.GH74.KGroups.L3EpsBlockLin
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -498,7 +499,7 @@ theorem ringChar_ne_two_of_odd_pow (h : UnitaryFieldData p f F) (hq : Odd (p ^ f
 theorem su2_sq_eq_one (h : UnitaryFieldData p f F) (hq : Odd (p ^ f)) {B : ↥(unitarySU p f F 2)}
     (hB : B * B = 1) : B = 1 ∨ B = negI h := by
   have h1 : toSL2 h B * toSL2 h B = 1 := by rw [← map_mul, hB, map_one]
-  rcases sl2c_sq_eq_one (ringChar_ne_two_of_odd_pow h hq) h1 with h2 | h2
+  rcases Generic.S3.sl2_sq_eq_one (ringChar_ne_two_of_odd_pow h hq) h1 with h2 | h2
   · left
     apply matU_ext
     rw [matU_one]

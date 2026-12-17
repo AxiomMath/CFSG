@@ -46,9 +46,6 @@ theorem idxTH_spec {n : ℕ} {L : Array Table} {idx : Std.HashMap UInt64 ℕ} {x
       exact (Bool.and_eq_true_iff.1 hc).2
     · simp [idxTH, hx, hc] at h
 
-theorem tblEq_symm' {n : ℕ} {S T : Table} (h : tblEq n S T = true) : tblEq n T S = true :=
-  tblEq_iff.2 fun i hi => ((tblEq_iff.1 h) i hi).symm
-
 theorem piGens_even : ∀ l < 2, ∃ σ ∈ alternatingGroup (Fin 6), Rep 6 piGens[l]! σ := by
   intro l hl
   interval_cases l
@@ -200,14 +197,14 @@ theorem betaFor_of_check {n : ℕ} (hn : n < 2 ^ 32) {X : Subgroup (Equiv.Perm (
     have hrepc : Rep n (compT n elts[idxOf x]! gens[(l : ℕ)]!) (x * gg l) :=
       Rep.compT hxk (hgg_rep l)
     have hrepj : Rep n elts[idxTH n elts (hashIndex n elts) (compT n elts[idxOf x]!
-        gens[(l : ℕ)]!)]! (x * gg l) := rep_of_tblEq hrepc (tblEq_symm' hjeq)
+        gens[(l : ℕ)]!)]! (x * gg l) := rep_of_tblEq hrepc (RuStd.B2.tblEq_symm hjeq)
     have hjk : idxOf (x * gg l) = idxTH n elts (hashIndex n elts) (compT n elts[idxOf x]!
         gens[(l : ℕ)]!) := huniq _ _ (hidx _ hxg).1 hjlt _ (hidx _ hxg).2 hrepj
     show tp 6 img[idxOf (x * gg l)]! = tp 6 img[idxOf x]! * φ l
     rw [hjk]
     have hrc : Rep 6 (compT 6 img[idxOf x]! pg[(l : ℕ)]!) (tp 6 img[idxOf x]! * φ l) :=
       Rep.compT (himgrep _ hk) (hpgrep l l.2)
-    exact rep_unique (himgrep _ hjlt) (rep_of_tblEq hrc himgj)
+    exact TwoFi22.DS81.RouteP.Model.rep_unique (himgrep _ hjlt) (rep_of_tblEq hrc himgj)
   have hF1 : F 1 = 1 := by
     obtain ⟨hk, hrep⟩ := hidx 1 K.one_mem
     have h7a := h7
@@ -217,7 +214,7 @@ theorem betaFor_of_check {n : ℕ} (hn : n < 2 ^ 32) {X : Subgroup (Equiv.Perm (
     have h0 : idxOf 1 = 0 := huniq _ _ hk h0lt 1 hrep hr0
     show tp 6 img[idxOf 1]! = 1
     rw [h0]
-    exact rep_unique (himgrep 0 h0lt) (rep_of_tblEq (Rep.idT (by norm_num)) h13)
+    exact TwoFi22.DS81.RouteP.Model.rep_unique (himgrep 0 h0lt) (rep_of_tblEq (Rep.idT (by norm_num)) h13)
   have hFker : ∀ x ∈ K, F x = 1 ↔ (x = 1 ∨ x = β ∨ x = β * β) := by
     intro x hx
     obtain ⟨hk, hrep⟩ := hidx x hx
@@ -228,9 +225,9 @@ theorem betaFor_of_check {n : ℕ} (hn : n < 2 ^ 32) {X : Subgroup (Equiv.Perm (
     have hA : tblEq 6 img[idxOf x]! (idT 6) = true ↔ F x = 1 :=
       tblEq_idT_iff (by norm_num) (himgrep _ hk)
     have hB : tblEq n elts[idxOf x]! (idT n) = true ↔ x = 1 := tblEq_idT_iff hn hrep
-    have hC : tblEq n elts[idxOf x]! bT = true ↔ x = β := tblEq_iff_eq hrep rb
+    have hC : tblEq n elts[idxOf x]! bT = true ↔ x = β := KS.Tbl.tblEq_iff_eq hrep rb
     have hD : tblEq n elts[idxOf x]! (compT n bT bT) = true ↔ x = β * β :=
-      tblEq_iff_eq hrep (Rep.compT rb rb)
+      KS.Tbl.tblEq_iff_eq hrep (Rep.compT rb rb)
     constructor
     · intro h
       have h' := hA.2 h
@@ -297,7 +294,7 @@ theorem betaFor_of_check {n : ℕ} (hn : n < 2 ^ 32) {X : Subgroup (Equiv.Perm (
   have hφalt : ∀ l : Fin 2, φ l ∈ alternatingGroup (Fin 6) := by
     intro l
     obtain ⟨σ, hσ, hrσ⟩ := hpg l l.2
-    have : tp 6 pg[(l : ℕ)]! = σ := rep_unique (hpgrep l l.2) hrσ
+    have : tp 6 pg[(l : ℕ)]! = σ := TwoFi22.DS81.RouteP.Model.rep_unique (hpgrep l l.2) hrσ
     show tp 6 pg[(l : ℕ)]! ∈ alternatingGroup (Fin 6)
     rw [this]
     exact hσ

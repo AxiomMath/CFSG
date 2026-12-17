@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.OddKernelGL2PrincipalColumns
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Cyclotomic.IsolatedCharacterField
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_6
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -75,7 +77,7 @@ theorem rep_eq_one_of_character_eq {K : Type*} [Group K] [Finite K] {V : Type*}
   have htr : LinearMap.trace ℂ V (ρ g) = (Module.finrank ℂ V : ℂ) := by
     rw [← Representation.char_one ρ, ← h]
     rfl
-  exact CFSG.Section1.finite_order_eq_one_of_trace_eq_finrank (ρ g) hn hpow htr
+  exact BenderGlauberman.finite_order_eq_one_of_trace_eq_finrank (ρ g) hn hpow htr
 
 theorem class_sum_square {K : Type*} [Group K] {V : Type*} [AddCommGroup V] [Module ℂ V]
     [FiniteDimensional ℂ V] (ρ : Representation ℂ K V) [ρ.IsIrreducible] (A : Finset K)
@@ -413,17 +415,11 @@ theorem centralizer_index_odd {G : Type*} [Group G] [Fintype G]
   rw [hindex, (ConjClasses.mk_eq_mk_iff_isConj).mpr (hinv t _ ht hz'), ← hindex]
   exact hodd
 
-theorem orderOf_C : orderOf FourPointMatrices.C = 2 :=
-  orderOf_eq_prime FourPointMatrices.C_square (by decide)
-
 theorem C_not_mem_center : FourPointMatrices.C ∉ Subgroup.center G23 := by
   intro h
   have e := Subgroup.mem_center_iff.mp h GL2ThreeStructure.U
   revert e
   decide
-
-theorem orderOf_U : orderOf GL2ThreeStructure.U = 3 :=
-  orderOf_eq_prime (by decide) (by decide)
 
 theorem neg_one_mem_center : (-1 : G23) ∈ Subgroup.center G23 :=
   Subgroup.mem_center_iff.mpr fun g => GL2OddKernel.neg_one_mul_comm g
@@ -434,7 +430,7 @@ theorem classOf_eq_five_iff (h : G23) : classOf h = 5 ↔ orderOf h = 2 ∧ h �
     have hconj : IsConj FourPointMatrices.C h :=
       (isConj_iff_classOf _ _).mpr (by rw [hh]; exact classOf_reference 5)
     obtain ⟨c, rfl⟩ := isConj_iff.mp hconj
-    refine ⟨by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, orderOf_C], fun hneg => ?_⟩
+    refine ⟨by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, CFSG.Semidihedral.GL2ThreeStructure.C_order], fun hneg => ?_⟩
     have := congrArg classOf hneg
     rw [hh, classOf_neg_one] at this
     exact absurd this (by decide)
@@ -691,8 +687,8 @@ theorem odd_kernel_GL2_scaled_orders_and_faithful_small_character {G : Type} [Gr
   intro a a₁ r
   obtain ⟨basisH⟩ := finiteIrreducibleCharacterBasis_exists (G := G23)
   obtain ⟨-, -, -, -, φ', hφ'bij, -, hφ'val, -⟩ := GL2_three_ordinary_character_table_construction
-    basisH a0 GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 GL2ScaledOrders.orderOf_U
-    GL2ScaledOrders.orderOf_C GL2ScaledOrders.C_not_mem_center
+    basisH a0 GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 CFSG.Semidihedral.GL2ThreeStructure.U_order
+    CFSG.Semidihedral.GL2ThreeStructure.C_order GL2ScaledOrders.C_not_mem_center
   let φ : Fin 8 → G23 → ℂ := fun i => (basisH.representation (φ' i)).character
   have hφirr : ∀ i, φ i ∈ CFSG.BlocksIrr G23 := fun i =>
     GL2Columns.label_mem_blocksIrr basisH (φ' i)
@@ -708,7 +704,7 @@ theorem odd_kernel_GL2_scaled_orders_and_faithful_small_character {G : Type} [Gr
   obtain ⟨⟨χ₁, χ₂, χ₃, χ₄, χ₅, χ₆, χ₇, ε, ε₁, ε₂, ε₃, hsol⟩, hall⟩ :=
     odd_kernel_GL2_principal_character_columns_and_exhaustion ideal basis principal hprincipal t
       ht π hπ hN hπt a0 GL2ThreeStructure.U FourPointMatrices.C orderOf_a0
-      GL2ScaledOrders.orderOf_U GL2ScaledOrders.orderOf_C GL2ScaledOrders.C_not_mem_center φ
+      CFSG.Semidihedral.GL2ThreeStructure.U_order CFSG.Semidihedral.GL2ThreeStructure.C_order GL2ScaledOrders.C_not_mem_center φ
       hφirr hφ'val
   obtain ⟨hmem, hcols, -, hexh⟩ := hall χ₁ χ₂ χ₃ χ₄ χ₅ χ₆ χ₇ ε ε₁ ε₂ ε₃ hsol
   obtain ⟨hnd, h1, h2, h3, h4, h5, h6, h7, hε, hε₁, hε₂, hε₃, hβ0, hβ1, hβ2, hβ3, hβ4⟩ := hsol
@@ -719,8 +715,8 @@ theorem odd_kernel_GL2_scaled_orders_and_faithful_small_character {G : Type} [Gr
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
       -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ :=
       odd_kernel_GL2_centralizer_produces_actual_characters t ht π hπ hN hπt a0
-        GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 GL2ScaledOrders.orderOf_U
-        GL2ScaledOrders.orderOf_C GL2ScaledOrders.C_not_mem_center φ hφirr hφ'val
+        GL2ThreeStructure.U FourPointMatrices.C orderOf_a0 CFSG.Semidihedral.GL2ThreeStructure.U_order
+        CFSG.Semidihedral.GL2ThreeStructure.C_order GL2ScaledOrders.C_not_mem_center φ hφirr hφ'val
     exact h
   obtain ⟨q, hq⟩ := hπ GL2ThreeStructure.U
   have hvt := ((hcols q hq).2 1).1
@@ -736,10 +732,10 @@ theorem odd_kernel_GL2_scaled_orders_and_faithful_small_character {G : Type} [Gr
   have hcirr : ∀ k, c k ∈ CFSG.BlocksIrr G := by
     intro k
     fin_cases k
-    exacts [principal_mem_blocksIrr G, χ₁.2, χ₂.2, χ₃.2, χ₄.2, χ₅.2, χ₆.2, χ₇.2]
+    exacts [DirectProduct.one_mem_blocksIrr G, χ₁.2, χ₂.2, χ₃.2, χ₄.2, χ₅.2, χ₆.2, χ₇.2]
   have hcinj : Function.Injective c :=
     GL2Columns.injective_of_nodup hnd h1 h2 h3 h4 h5 h6 h7
-  choose l hl using fun k => GL2Columns.exists_label_of_mem_blocksIrr basis (hcirr k)
+  choose l hl using fun k => Walter.WardLocal.mem_range_basis basis (hcirr k)
   have hlinj : Function.Injective l := fun i j h => hcinj (by rw [← hl i, ← hl j, h])
   have hcmem : ∀ k, c k ∈ B₀ := by
     intro k
@@ -838,7 +834,7 @@ theorem odd_kernel_GL2_scaled_orders_and_faithful_small_character {G : Type} [Gr
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hu]
   have hφconj : ∀ j, ∀ x g : G23, φ j (x * g * x⁻¹) = φ j g := fun j =>
-    GL2OddKernel.blocksIrr_conj (hφirr j)
+    LyonsUnitaryFour.blocksIrr_conj (hφirr j)
   have hT : ∀ j, (∑ u ∈ Finset.univ.filter (fun x : C => orderOf x = 2),
       ∑ v ∈ Finset.univ.filter (fun x : C => orderOf x = 2), φ j (π (u * v))) * φ j 1 =
       (φ j (-1) + 12 * (r : ℂ) * φ j (π β)) ^ 2 := by
@@ -927,7 +923,7 @@ theorem odd_kernel_GL2_scaled_orders_and_faithful_small_character {G : Type} [Gr
           GL2OddKernel.bigPhi φ i (π (u * v)) := fun i =>
     GL2ScaledOrders.pair_count_induced t _ fun x hx =>
       GL2Columns.bigPhi_comp_eq_zero_of_not_mem ht π hN hπt' orderOf_a0
-        GL2ScaledOrders.orderOf_U GL2ScaledOrders.orderOf_C GL2ScaledOrders.C_not_mem_center
+        CFSG.Semidihedral.GL2ThreeStructure.U_order CFSG.Semidihedral.GL2ThreeStructure.C_order GL2ScaledOrders.C_not_mem_center
         hφirr hφ' i x hx
   have hβ0' : inducedFunction C (fun x => GL2OddKernel.bigPhi φ 0 (π x)) =
       1 + (ε : ℂ) • ((χ₁ : G → ℂ) - χ₂) := hβ0

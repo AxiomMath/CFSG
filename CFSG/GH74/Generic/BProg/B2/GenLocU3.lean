@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocU3Blk
 public import CFSG.GH74.Generic.BProg.B2.GenLocU3NF
 public import CFSG.GH74.Generic.BProg.B2.GenLocL2SLAll
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicExc
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,10 +18,6 @@ open Matrix CFSG CFSG.GH74 CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.Classica
 open scoped MatrixGroups
 
 namespace GenLocU3
-
-theorem stated_PSU {J : Type} [Group J] {n p f : ℕ} (h : LieModel J .PSU n p f) :
-    StatedClassicalModel J .PSU n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
 
 theorem gammaAct_su2_of_ge11
     {p f : ℕ} [Fact p.Prime] {F : Type} [Field F] [Finite F] [CharP F p]
@@ -45,7 +42,7 @@ theorem gammaAct_psu3
     (hp : p.Prime) (hp2 : p ≠ 2) (h11 : 11 ≤ p ^ f) (hJ : LieModel J .PSU 3 p f)
     {A : Type} [Group A] [Finite A] (α : A →* MulAut J) (hA : IsRank23 A) : gammaAct α = ⊤ := by
   classical
-  obtain ⟨hadm, F, _, _, hF, ⟨e₀⟩⟩ := GenLocU3.stated_PSU hJ
+  obtain ⟨hadm, F, _, _, hF, ⟨e₀⟩⟩ := T4.T4OutCore.stated_PSU hJ
   have hf : 1 ≤ f := hadm.2.1
   have hud : UnitaryFieldData p f F := ⟨hp, hf, by rw [hF, ← pow_mul, mul_comm]⟩
   have : Fact p.Prime := ⟨hp⟩
@@ -70,7 +67,7 @@ theorem gammaAct_psu3
     have : w ∈ θ.ker := by rw [hθ.ker]; exact hw
     exact this
   have hinj : Function.Injective (MulAut.conj : J →* MulAut J) :=
-    GenLocBasic.conj_injective_of_center_trivial hZ
+    conj_injective_of_center_trivial hZ
   have hq : p ^ f ≠ 2 := by omega
   have hq3 : 3 ≤ p ^ f := by omega
   have hD : CFSG.IsElementaryAbelian 2 ↥α.range :=

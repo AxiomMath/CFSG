@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinCen
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,8 +17,6 @@ open Matrix
 section Torus
 
 variable (F : Type) [Field F] [CharP F 2]
-
-theorem two_eq_zero_F : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
 
 theorem sq_eq_one_F {a : F} (h : a ^ 2 = 1) : a = 1 := by
   have h2 := two_eq_zero_F F

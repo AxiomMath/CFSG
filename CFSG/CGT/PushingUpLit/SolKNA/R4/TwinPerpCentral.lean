@@ -31,7 +31,7 @@ private theorem comm_of_zpowers {z : G} {R : Subgroup G} (h : R = Subgroup.zpowe
 private theorem false_of_comm {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {K R : Subgroup G}
     (hK : K ∈ Ω) (hR : IsSylow2In R K) (hc : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a) : False := by
   obtain ⟨-, P, hP, hPnc⟩ := hΩ.omega1 K hK
-  obtain ⟨g, -, hgP⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hR hP
+  obtain ⟨g, -, hgP⟩ := Thompson.exists_conj_of_isSylow2In hR hP
   apply hPnc
   refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
   have hmem : ∀ c ∈ P, g⁻¹ * c * g ∈ R := fun c hcP => by
@@ -54,7 +54,7 @@ private theorem exists_normalizes_not_mem {T V : Subgroup G} (hV : IsPGroup 2 V)
       exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp hmem
   obtain ⟨y, hyN, hyU⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥V) _ hU)
+    _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥V) _ hU)
   refine ⟨y, y.2, fun t ht => ?_, fun hy => hyU (Subgroup.mem_subgroupOf.mpr hy)⟩
   have hsV : (y : G)⁻¹ * t * (y : G) ∈ V := V.mul_mem (V.mul_mem (V.inv_mem y.2) (hTV ht)) y.2
   have hconj : y * ⟨(y : G)⁻¹ * t * (y : G), hsV⟩ * y⁻¹ ∈ T.subgroupOf V := by
@@ -65,38 +65,13 @@ private theorem exists_normalizes_not_mem {T V : Subgroup G} (hV : IsPGroup 2 V)
   have hs := (Subgroup.mem_normalizer_iff.mp hyN ⟨(y : G)⁻¹ * t * (y : G), hsV⟩).mpr hconj
   exact Subgroup.mem_subgroupOf.mp hs
 
-private theorem mem_of_isSylow2In_of_isUniqueInvolution {K R : Subgroup G} {z : G}
-    (hz : IsUniqueInvolution K z) (hR : IsSylow2In R K) : z ∈ R := by
-  have hz2 : IsPGroup 2 ↥(Subgroup.zpowers z) := by
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_eq_prime (by rw [pow_two]; exact hz.sq) hz.ne_one
-  obtain ⟨W, hW, hzW⟩ := IsSylow2In.exists_ge hz2 (Subgroup.zpowers_le.mpr hz.mem)
-  obtain ⟨g, hgK, hgW⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hR hW
-  have hzgR : z ∈ conjSub g R := by
-    rw [hgW]
-    exact hzW (Subgroup.mem_zpowers z)
-  rw [mem_conjSub_iff] at hzgR
-  have hy : g⁻¹ * z * g ∈ K := K.mul_mem (K.mul_mem (K.inv_mem hgK) hz.mem) hgK
-  have hy2 : (g⁻¹ * z * g) * (g⁻¹ * z * g) = 1 := by
-    calc (g⁻¹ * z * g) * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g := by group
-      _ = 1 := by rw [hz.sq]; group
-  have hy1 : g⁻¹ * z * g ≠ 1 := by
-    intro h1
-    apply hz.ne_one
-    calc z = g * (g⁻¹ * z * g) * g⁻¹ := by group
-      _ = 1 := by rw [h1]; group
-  have hyz : g⁻¹ * z * g = z := (hz.unique _ hy hy2).resolve_left hy1
-  rw [hyz] at hzgR
-  exact hzgR
-
 theorem conj_eq_of_le_centralizer {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     (hnbr : ∀ J ∈ Ω, ∀ L ∈ omegaNbr Ω J, L ∈ twinSet Ω J)
     {K : Subgroup G} (hK : K ∈ Ω) {z : G} (hz : IsUniqueInvolution K z)
     {R : Subgroup G} (hR : IsSylow2In R K) {g : G}
     (hgR : R ≤ Subgroup.centralizer ({g * z * g⁻¹} : Set G)) : g * z * g⁻¹ = z := by
   by_contra hne
-  have hzR : z ∈ R := mem_of_isSylow2In_of_isUniqueInvolution hz hR
+  have hzR : z ∈ R := Sec6Gen.mem_of_isSylow2In hz hR
   have hRsyl : IsSylow2In R (K ⊓ Subgroup.centralizer ({g * z * g⁻¹} : Set G)) :=
     ⟨le_inf hR.1 hgR, hR.2.1, fun V'' hV''le hV''2 hRV'' =>
       hR.2.2 V'' (hV''le.trans inf_le_left) hV''2 hRV''⟩

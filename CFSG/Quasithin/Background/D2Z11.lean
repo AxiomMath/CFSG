@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.D2Z9
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -24,7 +26,7 @@ theorem PDecomp.eq_one_of_trivial_on_V (hV : ∀ v : V, v ^ 2 = 1) (d : PDecomp 
   have hU : commV (pCoreOf 3 X) ≤ fixV (Subgroup.zpowers g) := by
     rw [← d.vsup]
     refine iSup_le fun i v hv => ?_
-    exact mem_fixV_zpowers_iff.mpr (hgV i v hv)
+    exact mem_fixV_zpowers_iff_apply.mpr (hgV i v hv)
   have hW : fixV (pCoreOf 3 X) ≤ fixV (Subgroup.zpowers g) :=
     fixV_anti (Subgroup.zpowers_le.mpr hg)
   apply eq_one_of_fixV_eq_top
@@ -57,7 +59,7 @@ theorem PDecomp.range_eq (hV : ∀ v : V, v ^ 2 = 1) (d : PDecomp X Pi)
         exact iSup_split_single Pi i
       have hc : ∀ a ∈ Pi i, ∀ b ∈ (⨆ (j) (_ : j ≠ i), Pi j), a * b = b * a := fun a ha b hb =>
         hcomm a (d.le_P i ha) b (hK i hb)
-      obtain ⟨p, hp, q, hq, e⟩ := mem_sup_of_forall_commute hc (hsplit ▸ hyP)
+      obtain ⟨p, hp, q, hq, e⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hsplit ▸ hyP)
       exact ⟨p, hp, q, hq, e⟩
     choose p hp q hq hy using hfac
     have hA : ∀ i, p i ≠ 1 → commV (Pi i) ≤ commV (Subgroup.zpowers y) := by
@@ -69,7 +71,7 @@ theorem PDecomp.range_eq (hV : ∀ v : V, v ^ 2 = 1) (d : PDecomp X Pi)
         rw [hKtriv i (q i) (hq i) w hw]
       have hpz : Subgroup.zpowers (p i) = Pi i := zpowers_eq_of_prime_card (d.card_eq i) (hp i) hpi
       have hinvp : ∀ w ∈ commV (Pi i), p i w ∈ commV (Pi i) := fun w hw =>
-        commV_smul_mem (fun x hx => (Pi i).mul_mem ((Pi i).mul_mem (hp i) hx)
+        commV_apply_mem_of_normalizes (fun x hx => (Pi i).mul_mem ((Pi i).mul_mem (hp i) hx)
           ((Pi i).inv_mem (hp i))) hw
       have hinvy : ∀ w ∈ commV (Pi i), y w ∈ commV (Pi i) := fun w hw => by
         rw [hyV w hw]; exact hinvp w hw
@@ -79,10 +81,10 @@ theorem PDecomp.range_eq (hV : ∀ v : V, v ^ 2 = 1) (d : PDecomp X Pi)
       have hfixbot : commV (Pi i) ⊓ fixV (Subgroup.zpowers y) = ⊥ := by
         rw [eq_bot_iff]
         rintro w ⟨hw, hwf⟩
-        have h1 : y w = w := mem_fixV_zpowers_iff.mp hwf
+        have h1 : y w = w := mem_fixV_zpowers_iff_apply.mp hwf
         rw [hyV w hw] at h1
         have h2 : w ∈ fixV (Pi i) := by
-          rw [← hpz]; exact mem_fixV_zpowers_iff.mpr h1
+          rw [← hpz]; exact mem_fixV_zpowers_iff_apply.mpr h1
         have : w ∈ commV (Pi i) ⊓ fixV (Pi i) := ⟨hw, h2⟩
         rwa [(commV_card_three hV (d.card_eq i)).2.1, Subgroup.mem_bot] at this
       have hodd : Odd (Nat.card (Subgroup.zpowers y)) := by

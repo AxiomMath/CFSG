@@ -25,6 +25,10 @@ import CFSG.RankThree.PartTwo.Sec17.Item1711Proof
 import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofKM
 import CFSG.RankThree.PartTwo.Sec17.Item17Res6ProofKMd
 import CFSG.RankThree.PartTwo.Sec5.Hyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -53,37 +57,6 @@ open scoped commutatorElement
 namespace Proof17Res11
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_le_three_of_pRank_le_one {K E : Subgroup G} (hK : CFSG.Open.pRank 3 K ≤ 1)
-    (hEK : E ≤ K) (hE : CFSG.Open.IsElemAbelian 3 E) : Nat.card E ≤ 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hE3 : IsPGroup 3 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
-  obtain ⟨k, hk⟩ := hE3.exists_card_eq
-  have hkle : k ≤ CFSG.Open.pRank 3 K :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three K)
-      ⟨E, hEK, hE, hk⟩
-  rw [hk]
-  calc 3 ^ k ≤ 3 ^ 1 := Nat.pow_le_pow_right (by norm_num) (hkle.trans hK)
-    _ = 3 := by norm_num
-
-theorem mem_zpowers_of_commute_of_pRank {K : Subgroup G} (hK : CFSG.Open.pRank 3 K ≤ 1)
-    {x z : G} (hxK : x ∈ K) (hzK : z ∈ K) (hx3 : x ^ 3 = 1) (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1)
-    (hxz : x * z = z * x) : x ∈ Subgroup.zpowers z := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hZ : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers z) := by
-    refine ⟨inferInstance, fun y hy => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz3, one_zpow]
-  have hE := Sec15.isElemAbelian_sup_zpowers hZ hx3 fun e he => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
-    exact ((Commute.zpow_left hxz.symm k).eq)
-  have hcard := card_le_three_of_pRank_le_one hK
-    (sup_le (Subgroup.zpowers_le.mpr hzK) (Subgroup.zpowers_le.mpr hxK)) hE
-  have hord : orderOf z = 3 := orderOf_eq_prime hz3 hz1
-  have heq : Subgroup.zpowers z = Subgroup.zpowers z ⊔ Subgroup.zpowers x :=
-    Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [Nat.card_zpowers, hord]; exact hcard)
-  rw [heq]
-  exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
 
 theorem mem_zpowers_of_mem_pGroup {K P : Subgroup G} (hK : CFSG.Open.pRank 3 K ≤ 1)
     (hP3 : IsPGroup 3 P) (hPK : P ≤ K) {c y : G} (hcP : c ∈ P) (hyP : y ∈ P) (hc3 : c ^ 3 = 1)
@@ -129,8 +102,8 @@ theorem exists_conj_mem_zpowers_of_pRank {X : Subgroup G} (hX : CFSG.Open.pRank 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hc3' : (⟨c, hcX⟩ : ↥X) ^ 3 = 1 := Subtype.ext (by simpa using hc3)
   have hy3' : (⟨y, hyX⟩ : ↥X) ^ 3 = 1 := Subtype.ext (by simpa using hy3)
-  obtain ⟨S, hcS⟩ := (isPGroup_zpowers_of_pow_three hc3').exists_le_sylow
-  obtain ⟨S', hyS'⟩ := (isPGroup_zpowers_of_pow_three hy3').exists_le_sylow
+  obtain ⟨S, hcS⟩ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc3').exists_le_sylow
+  obtain ⟨S', hyS'⟩ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hy3').exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥X S' S
   have hz : g * ⟨y, hyX⟩ * g⁻¹ ∈ (S : Subgroup ↥X) := by
     rw [← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
@@ -156,14 +129,14 @@ theorem mul_conj_mul_conj_eq_one {V : Subgroup G} {c : G} (hc3 : c ^ 3 = 1) (hV 
       Subgroup.le_normalizer (Subgroup.mem_zpowers c)
   have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers c)) (Nat.card V) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hV
-    obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (isPGroup_zpowers_of_pow_three hc3)
+    obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc3)
     rw [hn, hm]
     exact Nat.Coprime.pow m n (by norm_num)
   have hfit := CFSG.RankThree.Coprime.commutator_inf_centralizer_eq_bot hVab
     (Subgroup.zpowers_le.mpr hcV) hcop
   rw [Subgroup.commutator_comm] at hfit
-  have hu1 : c * u * c⁻¹ ∈ ⁅V, Subgroup.zpowers c⁆ := conj_mem hcU hu
-  have hu2 : c * (c * u * c⁻¹) * c⁻¹ ∈ ⁅V, Subgroup.zpowers c⁆ := conj_mem hcU hu1
+  have hu1 : c * u * c⁻¹ ∈ ⁅V, Subgroup.zpowers c⁆ := uq_conj_mem hcU hu
+  have hu2 : c * (c * u * c⁻¹) * c⁻¹ ∈ ⁅V, Subgroup.zpowers c⁆ := uq_conj_mem hcU hu1
   have hc3' : c * c * c = 1 := by rw [← pow_three', hc3]
   have e1 : c * (c * (c * u * c⁻¹) * c⁻¹) * c⁻¹ = u := by
     rw [show c * (c * (c * u * c⁻¹) * c⁻¹) * c⁻¹ = (c * c * c) * u * (c * c * c)⁻¹ by group,
@@ -223,7 +196,7 @@ theorem mem_of_normalClosureIn {K U : Subgroup G} {c : G} (hcK : c ∈ K) (hc3 :
       rw [this, orderOf_one] at hy
       exact absurd hy (by norm_num)
     obtain ⟨g, hgX, hgy⟩ := exists_conj_mem_zpowers_of_pRank hrank hcX (hCX y.2) hc3 hc1 hy3
-    have hgyC : g * (y : G) * g⁻¹ ∈ C := conj_mem (hXC hgX) y.2
+    have hgyC : g * (y : G) * g⁻¹ ∈ C := uq_conj_mem (hXC hgX) y.2
     have hgy1 : g * (y : G) * g⁻¹ ≠ 1 := by
       intro h1
       apply hy1
@@ -269,11 +242,11 @@ theorem pPrimeCoreOf_centralizer_le_of {A : Subgroup G} {c : G} {L Y₀ : Subgro
     Subgroup.mem_centralizer_singleton_iff.mpr (h.toSec13Data.commute ha hbA)
   have hcCb : c ∈ Cb := hACb hcA
   have hCbne : Cb ≠ ⊤ :=
-    centralizer_singleton_ne_top h.toSec14Std.isSimpleGroup h.toSec14Std.nonabelian hb1
+    AGLEmbedding.centralizer_singleton_ne_top h.toSec14Std.isSimpleGroup h.toSec14Std.nonabelian hb1
   have hrank : CFSG.Open.pRank 3 Xb = 1 := (h176 hΩ).1 Cb hCbne hcCb
   have hcM : c ∈ M := h.normalizer_c_le (Subgroup.le_normalizer (Subgroup.mem_zpowers c))
   have hCcM : Subgroup.centralizer ({c} : Set G) ≤ M :=
-    (centralizer_singleton_le_normalizer_zpowers c).trans h.normalizer_c_le
+    (ggCentralizer_le_normalizer_zpowers c).trans h.normalizer_c_le
   have hcX : c ∈ Xb := Subgroup.subset_closure ⟨1, one_mem _, by group⟩
   have hXbCb : Xb ≤ Cb := by
     rw [hXbdef, normalClosureIn, Subgroup.closure_le]
@@ -325,7 +298,7 @@ theorem pPrimeCoreOf_centralizer_le {A : Subgroup G} {c : G} {L Y₀ : Subgroup 
   have hcA : c ∈ A := h.toSec13Data.mem_A
   have hc3 : c ^ 3 = 1 := pow_three_of_std h hcA
   have hcM : c ∈ M := h.normalizer_c_le (Subgroup.le_normalizer (Subgroup.mem_zpowers c))
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
   have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hVab.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hVsq : ∀ v ∈ V, v * v = 1 := fun v hv => by rw [← pow_two]; exact hVab.2 v hv
@@ -373,7 +346,7 @@ theorem xb172_le_sup {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (hbal : Step
   have hOAOb : OA ≤ Subgroup.normalizer (Ob : Set G) :=
     ((pPrimeCoreOf_le 3 _).trans hCAb).trans (le_normalizer_pPrimeCoreOf 3 Cb)
   have hOAJ : OA ≤ Subgroup.normalizer ((Ob ⊔ X : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_sup hOAOb hOAX
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hOAOb hOAX
   have hOA3 : ¬ 3 ∣ Nat.card OA :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _)
   have hO3 : oPrimeResidualOf 3 (delta A (lB A) Cb) ≤ Ob ⊔ X := by
@@ -416,7 +389,7 @@ theorem xb172_le_residual {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (hbal :
     have hOACb : pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) ≤
         Subgroup.normalizer (Cb : Set G) :=
       ((pPrimeCoreOf_le 3 _).trans hCAb).trans Subgroup.le_normalizer
-    exact (Late.le_normalizer_inf hOAL hOACb).trans
+    exact (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hOAL hOACb).trans
       (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
         _)
   exact xb172_le_sup hbal h hΩ hcL hb hb1 (X := Lb) (fun D hD hbD =>
@@ -442,7 +415,7 @@ theorem le_normalizer_xB172 {A B K : Subgroup G}
   have hle : xB172 A B ≤ (xB172 A B).comap (MulAut.conj g).toMonoidHom :=
     iSup_le fun b => iSup_le fun hb => iSup_le fun hb1 => fun y hy =>
       (le_iSup_of_le b (le_iSup_of_le hb (le_iSup_of_le hb1 le_rfl)) :
-        xb172 A b ≤ xB172 A B) (conj_mem (h b hb hb1 hg) hy)
+        xb172 A b ≤ xB172 A B) (uq_conj_mem (h b hb hb1 hg) hy)
   exact hle hx
 
 theorem centralizer_le_normalizer_xB172_of_lB_eq_bot {A : Subgroup G} {c : G}
@@ -477,7 +450,7 @@ theorem not_mem_L_of_config {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
   have hcM : c ∈ Subgroup.normalizer (Y₀ : Set G) :=
     h.normalizer_c_le (Subgroup.le_normalizer (Subgroup.mem_zpowers c))
   have hcNV : c ∈ Subgroup.normalizer (V : Set G) := hMV hcM
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
   have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hVab.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hcU : c ∈ Subgroup.normalizer ((⁅V, Subgroup.zpowers c⁆ : Subgroup G) : Set G) :=
@@ -531,7 +504,7 @@ theorem false_of_le_normalizer {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
   have hcNV : c ∈ Subgroup.normalizer (V : Set G) := hMV hcM
   have hUV : U ≤ V :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (Subgroup.zpowers_le.mpr hcNV)
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
   have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hVab.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hcU : c ∈ Subgroup.normalizer (U : Set G) :=
@@ -563,7 +536,7 @@ theorem false_of_le_normalizer {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVM hMV hV2
   have hle : X ⊓ CFSG.Open.pCoreOf 2 M ≤ CFSG.Open.pCoreOf 2 X :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (le_normalizer_inf Subgroup.le_normalizer
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
         (hXM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M)))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_right)
   have hUO : U ≤ CFSG.Open.pCoreOf 2 X := fun u hu => hle ⟨hUX hu, hVO (hUV hu)⟩

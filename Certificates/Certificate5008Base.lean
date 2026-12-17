@@ -16,7 +16,7 @@ open CFSG.GH74.E2
 namespace CertificateChecks.Batch5008
 
 set_option maxHeartbeats 0 in
-private theorem d8_searches_0 : D8SearchOK 2 (d8c 2 ^ 2) ∧ D8SearchOK 4 (d8c 4 ^ 4) := by
+public theorem d8_searches_0 : D8SearchOK 2 (d8c 2 ^ 2) ∧ D8SearchOK 4 (d8c 4 ^ 4) := by
   decide +kernel
 
 end CertificateChecks.Batch5008

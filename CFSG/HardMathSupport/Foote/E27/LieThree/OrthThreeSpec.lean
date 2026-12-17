@@ -4,7 +4,7 @@ public import CFSG.HardMathSupport.Foote.E27.LieThree.OrthThreeOrder
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.Kill
 public import CFSG.RankThree.PartOne.N143.O7
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
-public import Certificates.Certificate131009
+import Certificates.Kernel.E27Orth.O73Glue
 
 public section
 
@@ -20,7 +20,7 @@ section Certificates
 
 theorem o73_S0 : ∃ S : Subgroup ↥Om, Nat.card S = 3 ^ (Nat.card ↥Om).factorization 3 ∧
     ∀ s ∈ S, orderOf s = 3 → 81 ∣ Nat.card ↥(S ⊓ centralizer ({s} : Set ↥Om)) := by
-  obtain ⟨S, hcard, hprop⟩ := Certificates.certificate131009
+  obtain ⟨S, hcard, hprop⟩ := CertificateChecks.KernelE27Orth.O73.o73131009_fact
   have hdvd : 3 ^ 9 ∣ Nat.card ↥Om := hcard ▸ Subgroup.card_subgroup_dvd_card S
   have hge : 9 ≤ (Nat.card ↥Om).factorization 3 :=
     (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three Nat.card_pos.ne').1 hdvd

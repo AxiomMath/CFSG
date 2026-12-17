@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7SecL
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubQComp
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubQData
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma513
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.LieModelSimple
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -39,7 +43,7 @@ theorem eight_le_card_P_sub (hB7 : EmbedsTQuotStatement) (hc : h.SecCond y)
     (hkT : k.toHyp52.T = (h.T.subgroupOf (h.secSub y)).map (h.subQ y))
     (hkT2 : Nat.card (↥k.toHyp52.T ⧸ k.B.subgroupOf k.toHyp52.T) = 2) :
     8 ≤ Nat.card k.toHyp52.P := by
-  have hB0T : h.secB0 y ≤ h.T := (h.secB0_le_B y).trans (B5a.B_le_T h)
+  have hB0T : h.secB0 y ≤ h.T := (h.secB0_le_B y).trans (Hyp52.B_le_T' h)
   by_contra hlt
   push Not at hlt
   have hPT := k.P_eq_T_of_card_lt hB7 hkT2 hlt
@@ -70,7 +74,7 @@ theorem lieModel_psp_of_section_sub_ne (hB1 : ConjFixStatement) (hCF23 : CFProp2
   have hkKa : conjugate k.K k.a ≠ k.K := fun h1 => hKa (hconj.mp h1)
   obtain ⟨p, f, hp, hp2, hf, hLie, hJLie'⟩ := k.lieModel_psp hB1 hCF23 hCI hDC hRec hkB hkKa
   obtain ⟨eJ⟩ := hOJ hZJ
-  have hJLie := LieType.CurtisTits.lieModel_of_mulEquiv eJ hJLie'
+  have hJLie := Blueprint.LieModel.of_mulEquiv eJ hJLie'
   exact ⟨p, f, hp, hp2, hf, five_le_of_lieModel_psl_two hp2 hJLie, hLie, hJLie⟩
 
 theorem lieModel_psp_of_section_sub
@@ -95,14 +99,14 @@ theorem lieModel_psp_of_section_sub
   have hkB := Sub71Aux.card_B_sub hcard hidx
   have hkKa : conjugate k.K k.a = k.K := hconj.mpr hKa
   have hZK : center (OddBar h.K) = ⊥ := by
-    have : IsSimpleGroup (OddBar h.K) := isSimpleGroup_of_lieModel_psl_two hKL
-    exact center_eq_bot_of_isSimpleGroup_of_isQuasisimple h.isQuasisimple_K
+    have : IsSimpleGroup (OddBar h.K) := Blueprint.LieModel.isSimpleGroup_psl_two hKL
+    exact Quasithin.SmithD37.center_eq_bot_b h.isQuasisimple_K
   have hkJL : Blueprint.LieModel (↥k.J ⧸ pPrimeCore 2 ↥k.J) .PSL 2 p f := by
     obtain ⟨eJ⟩ := hOJ hZJ
-    exact LieType.CurtisTits.lieModel_of_mulEquiv eJ.symm hJL
+    exact Blueprint.LieModel.of_mulEquiv eJ.symm hJL
   have hkKL : Blueprint.LieModel (↥k.K ⧸ pPrimeCore 2 ↥k.K) .PSL 2 p (2 * f) := by
     obtain ⟨eK⟩ := hOK hZK
-    exact LieType.CurtisTits.lieModel_of_mulEquiv eK.symm hKL
+    exact Blueprint.LieModel.of_mulEquiv eK.symm hKL
   have hP8 := Sub71Aux.eight_le_card_P_sub hB7 hc k hkP hkT (Sub71Aux.card_T_quot_sub k eT hT)
   exact k.lieModel_psp_of_eq hRS hRec hKG hLB hkB hkKa hP8 hp hp2 hf h5 hkJL hkKL
 
@@ -118,7 +122,7 @@ theorem lieModel_Lay_of_section_sub (hCov : CFSp4CoverInv) (hc : h.SecCond y)
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M _ hMC).mp hM).2.2
   have hLieZ : Blueprint.LieModel ((↥M ⧸ pPrimeCore 2 ↥M) ⧸ center (↥M ⧸ pPrimeCore 2 ↥M))
       .PSp 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv ((oddBarCenterEquiv M).trans eM).symm hLie
+    Blueprint.LieModel.of_mulEquiv ((oddBarCenterEquiv M).trans eM).symm hLie
   have ha : h.a * h.a = 1 := by rw [← pow_two, ← h.orderOf_a, pow_orderOf_eq_one]
   have haB0 : h.a ∈ centralizer (B0 h y : Set X) := mem_centralizer_iff.mpr fun _ hb =>
     h.comm_a (((inf_le_left : B0 h y ≤ h.B).trans h.B_le_S) hb)
@@ -129,7 +133,7 @@ theorem lieModel_Lay_of_section_sub (hCov : CFSp4CoverInv) (hc : h.SecCond y)
     le_inf (hLM ▸ J0_le_Lay h y)
       (((GSLit.fixedLayer_le_inf _ _).trans inf_le_left).trans h.J_le)
   have hJ0pc : IsPComponent 2 ((J0 h y).subgroupOf (M ⊓ centralizer ({h.a} : Set X))) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hJ0M
+    B5a.isPComponent_subgroupOf_of_le hJ0M
       (fun w hw => mem_inf.mpr ⟨(mem_inf.mp hw).2, hMC (mem_inf.mp hw).1⟩)
       (Hyp52.isPComponent_secJ0 (h := h) (y := y))
   have hZJ0 : center (↥(J0 h y) ⧸ pPrimeCore 2 ↥(J0 h y)) = ⊥ := by
@@ -141,7 +145,7 @@ theorem lieModel_Lay_of_section_sub (hCov : CFSp4CoverInv) (hc : h.SecCond y)
   have e1 : (↥M ⧸ pPrimeCore 2 ↥M) ≃* (↥M ⧸ pPrimeCore 2 ↥M) ⧸ center (↥M ⧸ pPrimeCore 2 ↥M) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
   rw [hLM]
-  exact LieType.CurtisTits.lieModel_of_mulEquiv e1.symm hLieZ
+  exact Blueprint.LieModel.of_mulEquiv e1.symm hLieZ
 
 end Section
 
@@ -178,7 +182,7 @@ theorem B0_inf_Lay_of_lieModel {h : Hyp52 X} {y : X} {p f : ℕ}
       exact h1
     have : Group.IsPerfect (↥(Lay h y) ⧸ pPrimeCore 2 ↥(Lay h y)) :=
       Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-    exact center_eq_bot_of_isPerfect
+    exact center_eq_bot_of_isSimpleGroup_of_isPerfect
   rw [eq_bot_iff]
   intro g hg
   obtain ⟨hgL, hgB⟩ := mem_inf.mp hg

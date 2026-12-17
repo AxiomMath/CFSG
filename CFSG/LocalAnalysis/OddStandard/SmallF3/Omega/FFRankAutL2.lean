@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisT
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10AutL2Count
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open CFSG.ComponentClassification.AutL2Facts CFSG.GorensteinWalter Subgroup
 
 variable {F : Type} [Field F] [Finite F]
-
-private theorem ffOutFFRankAutL2_isPGroup_two {G : Type} [Group G] {A : Subgroup G}
-    (hel : ∀ x ∈ A, x * x = 1) : IsPGroup 2 A :=
-  fun x => ⟨1, by
-    apply Subtype.ext
-    rw [Subgroup.coe_pow, pow_one, pow_two]
-    exact hel (x : G) x.2⟩
 
 private theorem ffOutFFRankAutL2_card_le_eight_S0 (_hH : HarrisHyp F)
     (_hF : Nat.card F = 3 ^ 4) {A : Subgroup (PGammaL2 F)} (hA : A ≤ sylS0 F)
@@ -95,7 +89,7 @@ theorem ffRA_aut_psl281_elemAb_le_eight {Y : Type} [Group Y] [Finite Y]
   have hmap : ∀ x ∈ X.map Φ.toMonoidHom, x * x = 1 := by
     rintro _ ⟨x, hx, rfl⟩
     rw [← map_mul, hX x hx, map_one]
-  have hp : IsPGroup 2 (X.map Φ.toMonoidHom) := ffOutFFRankAutL2_isPGroup_two hmap
+  have hp : IsPGroup 2 (X.map Φ.toMonoidHom) := isPGroup_two_of_sq hmap
   have h := ffOutFFRankAutL2_card_le_eight_of_isPGroup hH hF hp hmap
   rwa [Subgroup.card_map_of_injective Φ.injective] at h
 

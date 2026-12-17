@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevToral
 import CFSG.LocalAnalysis.SectionRank.OddCover.ScalarCover
 import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -26,7 +28,7 @@ theorem natCast_three_ne_zero_of_dvd_card_sub_one {F : Type} [Field F] [Fintype 
     (h3 : 3 ∣ Fintype.card F - 1) : ((3 : ℕ) : F) ≠ 0 := by
   intro h0
   obtain ⟨k, hk⟩ := h3
-  have hc : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+  have hc : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
   have hpos : 0 < Fintype.card F := Fintype.card_pos
   rw [show Fintype.card F = 3 * k + 1 by omega, Nat.cast_add, Nat.cast_mul, h0, zero_mul,
     zero_add, Nat.cast_one] at hc
@@ -35,7 +37,7 @@ theorem natCast_three_ne_zero_of_dvd_card_sub_one {F : Type} [Field F] [Fintype 
 theorem natCast_three_ne_zero_of_card_eq_sq {F : Type} [Field F] [Fintype F] {q : ℕ}
     (hF : Fintype.card F = q ^ 2) (h3 : 3 ∣ q + 1) : ((3 : ℕ) : F) ≠ 0 := by
   intro h0
-  have hc : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+  have hc : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
   rw [hF, Nat.cast_pow] at hc
   have hq0 : (q : F) = 0 := (pow_eq_zero_iff (by norm_num)).1 hc
   obtain ⟨k, hk⟩ := h3
@@ -43,40 +45,12 @@ theorem natCast_three_ne_zero_of_card_eq_sq {F : Type} [Field F] [Fintype F] {q 
   rw [Nat.cast_add, Nat.cast_mul, hq0, h0, zero_mul, zero_add, Nat.cast_one] at h1
   exact one_ne_zero h1
 
-theorem card_scalars_statedSL_three_of_dvd {F : Type} [Field F] [Finite F]
-    (h3 : 3 ∣ Nat.card F - 1) :
-    Nat.card ((StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F)) = 3 := by
-  have hdvd : Nat.card ((StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F)) ∣ 3 :=
-    card_scalars_dvd (by norm_num) _ fun x c hc => by
-      have hdet := det_of_mem_statedSL x.1.2
-      rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-        Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
-      exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) 3 (by rw [card_units_eq]; exact h3)
-  have hcS : Matrix.GeneralLinearGroup.scalar (Fin 3) c ∈ StatedSL 3 F := by
-    refine Subgroup.subset_closure ?_
-    change ((Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) F) :
-      Matrix (Fin 3) (Fin 3) F).det = 1
-    rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-      Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← Units.val_pow_eq_pow_val,
-      ← hc, pow_orderOf_eq_one, Units.val_one]
-  have hx : (⟨_, hcS⟩ : StatedSL 3 F) ∈ (StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F) :=
-    Subgroup.mem_subgroupOf.2 ⟨c, rfl⟩
-  have hord : orderOf (⟨_, hx⟩ : (StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F)) = 3 := by
-    rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk,
-      orderOf_injective _ (scalar_injective (by norm_num)) c, hc]
-  have h3D := orderOf_dvd_natCard
-    (⟨_, hx⟩ : (StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F))
-  rw [hord] at h3D
-  exact Nat.dvd_antisymm hdvd h3D
-
 theorem factorization_three_card_statedSL_three {q : ℕ} (hq : 2 ≤ q) (h3 : 3 ∣ q - 1) :
     (q ^ 3 * (q ^ 2 - 1) * (q ^ 3 - 1)).factorization 3 = (3 * (q - 1) ^ 2).factorization 3 := by
   have hq1 : 1 ≤ q := by omega
   have e1 : q ^ 2 - 1 = (q - 1) * (q + 1) := by zify [hq1, Nat.one_le_pow 2 _ hq1]; ring
   have e2 : q ^ 3 - 1 = (q - 1) * (q ^ 2 + q + 1) := by zify [hq1, Nat.one_le_pow 3 _ hq1]; ring
-  rw [e1, e2, ← factorization_six_mul_three (pow_ne_zero 2 (by omega : q - 1 ≠ 0))]
+  rw [e1, e2, ← factorization_six_mul_eq (pow_ne_zero 2 (by omega : q - 1 ≠ 0))]
   exact factorization_order_eq Nat.prime_three (by norm_num) (by omega) (by omega) (by omega)
     (by positivity) (by omega) (by omega) (factorization_sq_add_add_one Nat.prime_three hq1 h3)
 
@@ -86,7 +60,7 @@ theorem factorization_three_card_statedSU_three {q : ℕ} (h3 : 3 ∣ q + 1) :
   have hqq : q ≤ q ^ 2 := Nat.le_self_pow (by norm_num) q
   have e1 : q ^ 2 - 1 = (q + 1) * (q - 1) := by zify [hq1, Nat.one_le_pow 2 _ hq1]; ring
   have e2 : q ^ 3 + 1 = (q + 1) * (q ^ 2 - q + 1) := by zify [hqq]; ring
-  rw [e1, e2, ← factorization_six_mul_three (pow_ne_zero 2 (by omega : q + 1 ≠ 0))]
+  rw [e1, e2, ← factorization_six_mul_eq (pow_ne_zero 2 (by omega : q + 1 ≠ 0))]
   exact factorization_order_eq Nat.prime_three (by norm_num) (by omega) (by omega) (by omega)
     (by omega) (by omega) (by omega) (factorization_sq_sub_add_one Nat.prime_three h3)
 

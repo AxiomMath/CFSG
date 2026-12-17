@@ -64,7 +64,7 @@ theorem exists_fixed_anisotropic (S : Matrix (Fin 5) (Fin 5) K) (hSS : S * S = 1
   push Not at hne
   obtain ⟨N, hN⟩ : ∃ N : Module.End K (Fin 5 → K), N = Matrix.toLin' S - 1 := ⟨_, rfl⟩
   have hmem : ∀ x, x ∈ LinearMap.ker N ↔ S *ᵥ x = x := fun x => by
-    rw [LinearMap.mem_ker, hN, LinearMap.sub_apply, Matrix.toLin'_apply, one_apply_eq_self,
+    rw [LinearMap.mem_ker, hN, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_apply_eq_self,
       sub_eq_zero]
   have hW := totallyIsotropic_of_isotropic (LinearMap.ker N) fun x hx =>
     hne x ((hmem x).mp hx)
@@ -73,7 +73,7 @@ theorem exists_fixed_anisotropic (S : Matrix (Fin 5) (Fin 5) K) (hSS : S * S = 1
   have hNN : ∀ v, N (N v) = 0 := fun v => by
     have hS2 : ∀ w, S *ᵥ (S *ᵥ w) = w := fun w => by rw [mulVec_mulVec, hSS, one_mulVec]
     rw [hN]
-    simp only [LinearMap.sub_apply, Matrix.toLin'_apply, one_apply_eq_self, mulVec_sub, hS2]
+    simp only [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_apply_eq_self, mulVec_sub, hS2]
     have h : v - S *ᵥ v - (S *ᵥ v - v) = (2 : K) • (v - S *ᵥ v) := by module
     rw [h, show (2 : K) = 0 from CharTwo.two_eq_zero, zero_smul]
   have h3 : LinearMap.range N ≤ LinearMap.ker N := by
@@ -155,9 +155,9 @@ theorem toMatrix'_yMap :
     LinearMap.toMatrix' (yMap ω c x) =
       ω • (1 : Matrix (Fin 5) (Fin 5) K) + c • vecMulVec x (unitaryInvolution K 2 3 ∘ x) := by
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_toMatrix']
+  rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, yMap_apply, add_mulVec, smul_mulVec, smul_mulVec, one_mulVec,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, yMap_apply, add_mulVec, smul_mulVec, smul_mulVec, one_mulVec,
     vecMulVec_mulVec, op_smul_eq_smul, smul_smul]
   rfl
 

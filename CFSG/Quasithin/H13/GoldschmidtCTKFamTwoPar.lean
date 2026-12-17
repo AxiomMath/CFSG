@@ -68,7 +68,7 @@ theorem not_noA5Block_perfectCore {K V T₁ T₂ P' : Subgroup S} (hVK : V ≤ K
   intro hno
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKB : K ≤ perfectCore P' := le_perfectCore_of_perfect hKP hΔ.perfect
-  obtain ⟨T₂', hT₂'S, hT₁T₂'⟩ := EscapingLocal.exists_isSylowTwoOf_ge hT₁P hT₁2
+  obtain ⟨T₂', hT₂'S, hT₁T₂'⟩ := Loc442Q.exists_sylowTwo_ge hT₁P hT₁2
   have hrel' : T₁.relIndex T₂' ≤ 2 := by
     have h1 := Subgroup.relIndex_mul_card T₁ T₂'
     have h2 := Subgroup.relIndex_mul_card T₁ T₂

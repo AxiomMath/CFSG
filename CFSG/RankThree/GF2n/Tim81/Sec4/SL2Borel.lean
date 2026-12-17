@@ -26,7 +26,7 @@ theorem exists_conj_eq_utri {T : Subgroup SL(2, F)} (hT : IsPGroup 2 T) (hT1 : T
   refine ⟨x, ?_⟩
   have hle : T ≤ conjSubgroup x (utri F) := by rw [hxP]; exact hTP
   have hcard : Nat.card (conjSubgroup x (utri F)) = Nat.card T := by
-    rw [card_conjSubgroup, card_utri, hcardT]
+    rw [Stroth80.natCard_conjSubgroup, card_utri, hcardT]
   exact Subgroup.eq_of_le_of_card_ge hle hcard.le
 
 theorem exists_frobeniusComplement {T : Subgroup SL(2, F)} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥)
@@ -51,7 +51,7 @@ theorem exists_frobeniusComplement {T : Subgroup SL(2, F)} (hT : IsPGroup 2 T) (
     have hmem := Subgroup.mem_map_of_mem (MulAut.conj x).toMonoidHom htn
     rw [Subgroup.map_equiv_normalizer_eq] at hmem
     simpa [conjSubgroup, MulAut.conj_apply] using hmem
-  · rw [card_conjSubgroup, card_torus, hcardT]
+  · rw [Stroth80.natCard_conjSubgroup, card_torus, hcardT]
   · intro a ha b hb
     obtain ⟨p, hp, rfl⟩ := ha
     obtain ⟨q, hq, rfl⟩ := hb
@@ -125,7 +125,7 @@ theorem exists_involution_conj_eq_of_weaklyClosed_ne {T T' : Subgroup SL(2, F)}
   obtain ⟨g, hP, hQ⟩ := exists_conj_utri_ltri_of_ne hab
   have hw2 : (wElt : SL(2, F)) * wElt = 1 := by
     have h := CFSG.Glauberman.Dickson.standardSplitWeylSL_sq_mem_center F
-    rw [center_sl2_eq_bot, Subgroup.mem_bot] at h
+    rw [PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot, Subgroup.mem_bot] at h
     simpa [wElt] using h
   have hw1 : (wElt : SL(2, F)) ≠ 1 := by
     intro h

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.FusionControl
 import CFSG.LocalAnalysis.RankThreeTheoremC.LayerNormal
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,15 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 open CFSG.AGLEmbedding CFSG.ComponentClassification.OuterAutomorphisms
 open scoped MatrixGroups Pointwise
-
-private theorem map_eq_one_of_isPerfect_of_isSolvable {A B : Type*} [Group A] [Group B]
-    [Group.IsPerfect A] [Group.IsSolvable B] (f : A →* B) (a : A) : f a = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hsub : Subsingleton f.range := by
-    by_contra hns
-    rw [not_subsingleton_iff_nontrivial] at hns
-    exact Group.IsPerfect.not_isSolvable f.range inferInstance
-  exact congrArg Subtype.val (Subsingleton.elim (⟨f a, a, rfl⟩ : f.range) 1)
 
 theorem isCatalogGroup_psl_two_galoisField_two {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) :
     IsCatalogGroup PSL(2, GaloisField p 2) := by
@@ -166,7 +158,7 @@ theorem gen5_weakly_closed_P (hG : Gen5Global G) (hl : Gen5Local G p P M x) {h :
       hyp hyx)
   have hXc : Nat.card (zpowers x) = p := by
     rw [Nat.card_zpowers, orderOf_eq_prime hxL.2.2.1 hxL.2.1]
-  exact (eq_zpowers_of_card_eq_prime hXc hyx hy1).symm
+  exact (zpowers_eq_of_mem_ne_one hXc hyx hy1).symm
 
 theorem gen5_weakly_closed (hG : Gen5Global G) (hl : Gen5Local G p P M x)
     (Q : Sylow p G) (hxQ : x ∈ (Q : Subgroup G)) (g : G)
@@ -248,7 +240,7 @@ theorem gen5_perfect_le (hG : Gen5Global G) (hl : Gen5Local G p P M x)
   have : Group.IsPerfect J := Subgroup.isPerfect_iff.mpr hJp
   have hρ0 : ∀ j : J, ρ j ∈ inner (gen5L x) := fun j =>
     (QuotientGroup.eq_one_iff _).mp
-      (map_eq_one_of_isPerfect_of_isSolvable ((QuotientGroup.mk' (inner (gen5L x))).comp ρ) j)
+      (eq_one_of_perfect_of_isSolvable ((QuotientGroup.mk' (inner (gen5L x))).comp ρ) j)
   have hρ : ∀ j : J, ρ j ∈ (MulAut.conj : gen5L x →* MulAut (gen5L x)).range := hρ0
   let ℓ : J →* gen5L x := (MonoidHom.ofInjective hinj).symm.toMonoidHom.comp (ρ.codRestrict _ hρ)
   have hℓ : ∀ j : J, ∀ m ∈ gen5L x,
@@ -284,7 +276,7 @@ theorem gen5_perfect_le (hG : Gen5Global G) (hl : Gen5Local G p P M x)
   have : Group.IsSolvable (centralizer ((gen5L x : Subgroup G) : Set G)) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (gen5_Z hG hl).2.1))
   intro j hj
-  have h1 := congrArg Subtype.val (map_eq_one_of_isPerfect_of_isSolvable μ ⟨j, hj⟩)
+  have h1 := congrArg Subtype.val (eq_one_of_perfect_of_isSolvable μ ⟨j, hj⟩)
   have h2 : (ℓ ⟨j, hj⟩ : G)⁻¹ * j = 1 := h1
   rw [inv_mul_eq_one] at h2
   exact h2 ▸ (ℓ ⟨j, hj⟩).2

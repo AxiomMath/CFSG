@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepDEF0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -17,22 +20,14 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 set_option linter.unusedSectionVars false
 
 omit [Finite G] in
-theorem le_normalizer_of_conj_mem {X K : Subgroup G}
-    (h : ∀ x ∈ X, ∀ w ∈ K, x * w * x⁻¹ ∈ K) : X ≤ Subgroup.normalizer (K : Set G) := by
-  intro x hx
-  refine Subgroup.mem_normalizer_iff.mpr fun w => ⟨h x hx w, fun hw => ?_⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hw
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem normalizes_fixedSpace {H0 Za Zc Zp Qc : Subgroup G} (hZaH0 : Za ≤ H0)
     (hcomm : ⁅H0, Zp⁆ ≤ Za) (hZc : Zc ≤ Subgroup.normalizer (Za : Set G))
     (hQc : ∀ q ∈ Qc, ∀ c ∈ Zc, q * c = c * q) (hQN : Qc ≤ Subgroup.normalizer (Za : Set G)) :
     Qc ⊔ Zp ≤ Subgroup.normalizer ((H0 ⊓ (Zc ⊔ Za) : Subgroup G) : Set G) := by
   refine sup_le ?_ ?_
-  · refine le_normalizer_of_conj_mem fun q hq w hw => ?_
+  · refine CFSG.le_normalizer_of_conj fun q hq w hw => ?_
     obtain ⟨hwH0, hwW⟩ := Subgroup.mem_inf.mp hw
-    obtain ⟨c, hc, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hZc w hwW
+    obtain ⟨c, hc, a, ha, rfl⟩ := LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes hZc w hwW
     have hcH0 : c ∈ H0 := by
       have := H0.mul_mem hwH0 (H0.inv_mem (hZaH0 ha))
       simpa using this
@@ -43,7 +38,7 @@ theorem normalizes_fixedSpace {H0 Za Zc Zp Qc : Subgroup G} (hZaH0 : Za ≤ H0)
         _ = _ := by rw [this]
     rw [h2]
     exact Subgroup.mem_inf.mpr ⟨H0.mul_mem hcH0 (hZaH0 h1), Subgroup.mul_mem_sup hc h1⟩
-  · refine le_normalizer_of_conj_mem fun z hz w hw => ?_
+  · refine CFSG.le_normalizer_of_conj fun z hz w hw => ?_
     obtain ⟨hwH0, hwW⟩ := Subgroup.mem_inf.mp hw
     have hc : w * z * w⁻¹ * z⁻¹ ∈ Za := by
       have := hcomm (Subgroup.commutator_mem_commutator hwH0 hz)
@@ -53,9 +48,6 @@ theorem normalizes_fixedSpace {H0 Za Zc Zp Qc : Subgroup G} (hZaH0 : Za ≤ H0)
     have hinv := Za.inv_mem hc
     exact Subgroup.mem_inf.mpr ⟨H0.mul_mem (hZaH0 hinv) hwH0,
       Subgroup.mul_mem _ (Subgroup.mem_sup_right hinv) hwW⟩
-
-theorem relIndex_ne_zero' (A B : Subgroup G) : A.relIndex B ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
 
 theorem relIndex_Zv_smul (g : ↥(H ⊔ M)) (δ μ l : Geo H M) :
     (Zv (g • δ) ⊓ (Zv (g • μ) ⊔ Zv (g • l))).relIndex (Zv (g • δ)) =
@@ -127,15 +119,15 @@ theorem claim3'_core (hA : F53Amalgam H M S) (h28 : Hss28At H M) (hc : IsCritDat
   have hXN : Qv γ ⊔ Zv α' ≤ Subgroup.normalizer (Qv α : Set G) :=
     (sup_le hQγst hZα'G).trans (le_normalizer_pCoreOf 2 (stab α))
   obtain ⟨g, hg, hgγ⟩ := stab_transitive_on_nbrs hγ hμ
-  obtain ⟨x, hx, q, hq, hxq⟩ := exists_mul_of_mem_sup_of_le_normalizer hXN (g : G) (hXQ hg)
+  obtain ⟨x, hx, q, hq, hxq⟩ := LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes hXN (g : G) (hXQ hg)
   have hqst : q ∈ stab γ := Qv_le_stab_of_mem_nbrs hA hγ hq
   have hZμ : Zv μ = conjSub x (Zv γ) := by
     rw [← hgγ, Zv_smul, hxq, conjSub_mul,
-      conjSub_eq_of_mem_normalizer (stab_le_normalizer_Zv hA γ hqst)]
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (stab_le_normalizer_Zv hA γ hqst)]
   have hZα : conjSub x (Zv α) = Zv α :=
-    conjSub_eq_of_mem_normalizer (stab_le_normalizer_Zv hA α ((sup_le hQγst hZα'G) hx))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (stab_le_normalizer_Zv hA α ((sup_le hQγst hZα'G) hx))
   have hfix : conjSub x (H0 ⊓ (Zv γ ⊔ Zv α)) = H0 ⊓ (Zv γ ⊔ Zv α) :=
-    conjSub_eq_of_mem_normalizer (hN hx)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hN hx)
   calc H0 ⊓ (Zv γ ⊔ Zv α) = conjSub x (H0 ⊓ (Zv γ ⊔ Zv α)) := hfix.symm
     _ ≤ conjSub x (Zv γ ⊔ Zv α) := conjSub_mono x inf_le_right
     _ = Zv μ ⊔ Zv α := by rw [conjSub_sup, hZα, ← hZμ]
@@ -149,9 +141,9 @@ theorem relIndex_le_two_of_core {H0 : Subgroup G} {δ μ α : Geo H M}
       (Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hx).2,
         Subgroup.mem_sup_left (Subgroup.mem_inf.mp hx).1⟩)⟩
   have h2 : H0.relIndex (Zv δ) ≤ H0.relIndex (Vn α) :=
-    Subgroup.relIndex_le_of_le_right hZδ (relIndex_ne_zero' _ _)
+    Subgroup.relIndex_le_of_le_right hZδ (Stroth.s1_relIndex_ne_zero _ _)
   calc (Zv δ ⊓ (Zv μ ⊔ Zv α)).relIndex (Zv δ)
-      ≤ (Zv δ ⊓ H0).relIndex (Zv δ) := Subgroup.relIndex_le_of_le_left h1 (relIndex_ne_zero' _ _)
+      ≤ (Zv δ ⊓ H0).relIndex (Zv δ) := Subgroup.relIndex_le_of_le_left h1 (Stroth.s1_relIndex_ne_zero _ _)
     _ = H0.relIndex (Zv δ) := by rw [inf_comm, Subgroup.inf_relIndex_right]
     _ ≤ H0.relIndex (Vn α) := h2
     _ ≤ 2 := hidx

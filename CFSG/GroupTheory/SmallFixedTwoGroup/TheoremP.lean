@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.S12TriG2
 public import CFSG.GroupTheory.SmallFixedTwoGroup.TheoremPBound
 public import CFSG.GroupTheory.SmallFixedTwoGroup.TheoremPSimple
 public import CFSG.GroupTheory.SmallFixedTwoGroup.TheoremPFive
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -54,7 +55,7 @@ theorem nonempty_mulEquiv_alt5_of_inverted_card {G : Type} [Group G] [Finite G] 
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨P⟩ : Nonempty (Sylow 5 G) := inferInstance
   obtain ⟨hab, hbound⟩ := sylow_abelian_and_index_bound hθ hS (le_refl 5) P
-  exact CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
+  exact QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
     (card_eq_sixty_of_sylow_five hnab h5dvd P hab hbound)
 
 theorem nonempty_mulEquiv_alt5_of_fixed_card_le_four {G : Type} [Group G] [Finite G]

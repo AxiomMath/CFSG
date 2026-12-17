@@ -1,6 +1,5 @@
 module
 
-public import CFSG.RankThree.PartOne.Q1327C.BFinal
 public import CFSG.RankThree.PartOne.Q1327C.BL4
 public import CFSG.RankThree.PartOne.Q1327C.BU5b
 public import CFSG.RankThree.PartOne.Q1327C.BOm8
@@ -10,6 +9,8 @@ public import CFSG.RankThree.PartOne.Q1327C.BClassify
 public import CFSG.RankThree.PartOne.Q1327C.BSp6
 public import CFSG.RankThree.PartTwo.Census.Exceptional.Main
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -165,7 +166,7 @@ theorem false_of_sp6_splitM {p : ℕ} {X A₀ F : Subgroup G} (h : Q1327.T123Bas
   have hEel : IsElementaryAbelian p E := barF_elem h
   let Em : Subgroup (StatedSp 3 K) := E.map Ψ.toMonoidHom
   have hEmP : IsPGroup p Em := (IsElementaryAbelian.isPGroup p E).map Ψ.toMonoidHom
-  obtain ⟨g, hg⟩ := N143X.exists_conj_map_le_of_not_dvd_index' hidx hEmP
+  obtain ⟨g, hg⟩ := exists_conj_map_le hidx hEmP
   let χ : (↥X ⧸ Subgroup.center ↥X) ≃* StatedSp 3 K := Ψ.trans (MulAut.conj g)
   have hEχ : E.map χ.toMonoidHom = Em.map (MulAut.conj g).toMonoidHom := by
     rw [Subgroup.map_map]
@@ -227,7 +228,7 @@ theorem kf1327BM_holds
   obtain ⟨t, K, f, -, -, -, -, -, -, -, hpf⟩ := hdat
   have h7 : p ≠ 7 := by
     rintro rfl
-    exact seven_not_dvd_two_pow_add_one f hpf
+    exact not_seven_dvd_two_pow_add_one f hpf
   rcases bClassify hGA CTP.spinRankFour PartTwo.Census.Exceptional.exceptionalRankFour h h7
     hLie with h9 | h10 | h12 | hM3
   · exact h9

@@ -52,7 +52,7 @@ theorem agl81TenThirteenSp62_holds
     hLevi CFSG.AGLEmbedding.kFactOmegaEightMinusAut kFactU62ThreeRank kFactOmegaMinusThreeRank
     (CFSG.AGLEmbedding.asc81bEightFour_of_cgtBlock aschbacherLocalCGTBlock_proved)
     (CFSG.AGLEmbedding.asc81bEightFive_of_factorization aschbacherLocalFactorization_proved)
-    (CFSG.AGLEmbedding.asc81bEightSix_of_bhs bhsLocalCStar_proved)
+    (CFSG.AGLEmbedding.asc81bEightSix_of_tenThree bhsLocalCStar_proved)
     BlockB.asc81bNineThree_holds
     (d1NoXBlock3_of_inputsK CFSG.HardMathSupport.Foote.Coordinator.aschbacherTheoremOneK_proved
       CFSG.CGT.PushingUpLit.aschbacherTheoremTwoK_holds

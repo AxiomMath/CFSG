@@ -32,7 +32,7 @@ theorem kAdj_model_sp {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc (4 : ℕ) = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := pow_le_pow_right' (a := 2) (by norm_num) hn
+      _ ≤ 2 ^ n := pow_le_pow_right (a := 2) (by norm_num) hn
   obtain ⟨htα, ht0⟩ := Subgroup.mem_inf.mp ht
   have htQα : t ∈ flagStabilizer (m + 2) K (Set.Icc 2 (m + 2)) :=
     Subgroup.map_subtype_le _ htα

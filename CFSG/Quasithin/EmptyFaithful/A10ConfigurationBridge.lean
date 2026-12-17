@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationSetup
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -40,18 +43,12 @@ noncomputable def wcToWreathFun (w : Wc) : Equiv.Perm (Fin 4) ≀ᵣ Multiplicat
   ⟨fun q => if q = 1 then permS4Equiv.symm w.a else permS4Equiv.symm w.b,
     Multiplicative.ofAdd (if w.e then 1 else 0)⟩
 
-theorem mult_zmod_two_cases : ∀ q : Multiplicative (ZMod 2), q = 1 ∨ q = Multiplicative.ofAdd 1 := by
-  decide
-
 theorem wcToWreath_one : wcToWreathFun 1 = 1 := by
   refine RegularWreathProduct.ext ?_ ?_
   · funext q
     simp [wcToWreathFun, one_def, RegularWreathProduct.one_left]
   · simp [wcToWreathFun, one_def]
 
-theorem zmod2_one_ne : (Multiplicative.ofAdd (1 : ZMod 2) : Multiplicative (ZMod 2)) ≠ 1 := by decide
-theorem zmod2_mul_self : (Multiplicative.ofAdd (1 : ZMod 2) : Multiplicative (ZMod 2)) *
-    Multiplicative.ofAdd 1 = 1 := by decide
 theorem wcToWreath_mul (w w' : Wc) :
     wcToWreathFun (w * w') = wcToWreathFun w * wcToWreathFun w' := by
   rcases w with ⟨a, b, e⟩
@@ -59,10 +56,10 @@ theorem wcToWreath_mul (w w' : Wc) :
   rw [RegularWreathProduct.mul_def]
   refine RegularWreathProduct.ext ?_ ?_
   · funext q
-    rcases mult_zmod_two_cases q with rfl | rfl <;> cases e <;> cases e' <;>
+    rcases zmodTwo_cases q with rfl | rfl <;> cases e <;> cases e' <;>
       simp [wcToWreathFun, Wc.mul_false, Wc.mul_true, map_mul]
   · cases e <;> cases e' <;> simp [wcToWreathFun, Wc.mul_false, Wc.mul_true]
-    exact zmod2_mul_self.symm
+    exact ofAdd_one_mul_self.symm
 
 @[expose] noncomputable def wcToWreath : Wc →* Equiv.Perm (Fin 4) ≀ᵣ Multiplicative (ZMod 2) where
   toFun := wcToWreathFun
@@ -76,7 +73,7 @@ theorem wcToWreath_injective : Function.Injective wcToWreath := by
   have h1 := congrFun hl 1
   have h2 := congrFun hl (Multiplicative.ofAdd 1)
   simp only [wcToWreath, MonoidHom.coe_mk, OneHom.coe_mk, wcToWreathFun] at h1 h2 hr
-  simp only [ite_true, zmod2_one_ne, ite_false] at h1 h2
+  simp only [ite_true, ofAdd_one_ne_one, ite_false] at h1 h2
   refine Wc.ext (permS4Equiv.symm.injective h1) (permS4Equiv.symm.injective h2) ?_
   have hr' := Multiplicative.ofAdd.injective hr
   revert hr'
@@ -87,10 +84,10 @@ theorem wcToWreath_surjective : Function.Surjective wcToWreath := by
   refine ⟨⟨permS4Equiv (f 1), permS4Equiv (f (Multiplicative.ofAdd 1)), decide (q ≠ 1)⟩, ?_⟩
   refine RegularWreathProduct.ext ?_ ?_
   · funext x
-    rcases mult_zmod_two_cases x with rfl | rfl
+    rcases zmodTwo_cases x with rfl | rfl
     · simp [wcToWreath, wcToWreathFun]
     · simp [wcToWreath, wcToWreathFun]
-  · rcases mult_zmod_two_cases q with rfl | rfl
+  · rcases zmodTwo_cases q with rfl | rfl
     · simp [wcToWreath, wcToWreathFun]
     · simp [wcToWreath, wcToWreathFun]
 

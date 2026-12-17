@@ -11,13 +11,6 @@ open CFSG.Open CFSG.SectionRank CFSG.Assembly.LowTwoRank
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem IsAlt.of_mulEquiv {n : ℕ} (e : X ≃* Y) (h : IsAlt n X) : IsAlt n Y :=
-  h.elim fun f => ⟨e.symm.trans f⟩
-
-theorem IsSporadic.of_mulEquiv {s : TauCeti.SporadicName} (e : X ≃* Y) (h : IsSporadic s X) :
-    IsSporadic s Y :=
-  h.elim fun f => ⟨e.symm.trans f⟩
-
 theorem IsPSL.of_mulEquiv {n p f : ℕ} (e : X ≃* Y) (h : IsPSL n p f X) : IsPSL n p f Y :=
   statedClassicalModel_of_mulEquiv e.symm h
 
@@ -46,7 +39,7 @@ theorem IsTits.of_mulEquiv (e : X ≃* Y) (h : IsTits X) : IsTits Y :=
   reeTitsModel_of_mulEquiv e.symm h
 
 theorem IsSz.of_mulEquiv {f : ℕ} (e : X ≃* Y) (h : IsSz f X) : IsSz f Y :=
-  suzukiModel_of_mulEquiv e.symm h
+  EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e.symm h
 
 theorem IsSL3.of_mulEquiv {q : ℕ} (e : X ≃* Y) (h : IsSL3 q X) : IsSL3 q Y := by
   obtain ⟨K, _, _, hK, ⟨f⟩⟩ := h

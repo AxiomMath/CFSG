@@ -6,6 +6,8 @@ public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
 public import CFSG.LieType.Chevalley.OddDiagramFixedAmbientCentralizer
 public import CFSG.LieType.Chevalley.TwistedE6OddNormalForm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -65,7 +67,7 @@ theorem exists_mulEquiv_twisted_E6_outer_fixed
     hHG hgH
   have hbG := (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag k b).1
   have hxG : x ∈ adjointGroup TwistTag.E6.tag k := mul_mem hgG hbG
-  have hdb : baseChangeGL ι D = rootDiagUnit TwistTag.E6.tag b := baseChangeGL_rootDiagUnit ι _
+  have hdb : baseChangeGL ι D = rootDiagUnit TwistTag.E6.tag b := SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι _
   have hPι : baseChangeGL ι (diagramMap TwistTag.E6 F) = P := baseChangeGL_diagramMap ι TwistTag.E6
   have hxconj : ∀ h : graphFixedRootGroup TwistTag.E6 F σ.toRingHom,
       x * P * baseChangeGL ι (h : ModGL TwistTag.E6.tag F) * (x * P)⁻¹ =
@@ -153,25 +155,19 @@ theorem exists_mulEquiv_twisted_E6_outer_fixed
   exact ⟨x, hRF ▸ hxR, hx2, ⟨(Subgroup.equivMapOfInjective _ φ hφ).trans
     (MulEquiv.subgroupCongr hmap)⟩⟩
 
-theorem mulAut_congr_conj_twistedE6 {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext y
-  change e (g * e.symm y * g⁻¹) = e g * y * (e g)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem oddTwistedE6OuterInput_holds
     : OddTwistedE6OuterInput := by
   intro J _ p f hp hp2 hadm hm α hα hαo L hL
   have hf : 1 ≤ f := hadm.2.1
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨F, _, _, σ, hF, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card TwistTag.E6 hp hf
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   have hF2 : Nat.card F = (p ^ f) ^ 2 := hF
   have : CharP F p := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
     (show 1 ≤ f * 2 by omega) (by rw [hF2, ← pow_mul])
   have : CharP (AlgebraicClosure F) p :=
     charP_of_injective_algebraMap (algebraMap F (AlgebraicClosure F)).injective p
-  have halg := isAlgebraic_zmod_of_isAlgClosure p F (AlgebraicClosure F)
+  have halg := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F (AlgebraicClosure F)
   have hα' : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   have hα'2 : MulAut.congr e α ^ 2 = 1 := by
@@ -180,7 +176,7 @@ theorem oddTwistedE6OuterInput_holds
   have hα'o : MulAut.congr e α ∉ twistedE6Inn F σ := by
     rintro ⟨c, hc⟩
     refine hαo ⟨e.symm c, (MulAut.congr e).injective ?_⟩
-    rw [mulAut_congr_conj_twistedE6, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     exact hc
   obtain ⟨x, hxR, hx2, ⟨Φ⟩⟩ :=
     exists_mulEquiv_twisted_E6_outer_fixed hp2 hf F hF2 σ hσ _ hα'2 hα'o

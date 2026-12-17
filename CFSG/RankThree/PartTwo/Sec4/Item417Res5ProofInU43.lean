@@ -44,7 +44,7 @@ theorem item417InU43McLRest_of (hK : K417CoverE35) : Item417InU43McLRest := by
     have hx1 : x ∈ E₀ ⊓ Subgroup.center L := ⟨hx, hz⟩
     rw [hE₀Z, Subgroup.mem_bot] at hx1
     rw [Subgroup.mem_bot, hx1, map_one]
-  refine false_of_star417 hconf.1 hconf.2.2.2.1 hcC hc3 (isElemAbelian_map L.subtype hP)
+  refine false_of_star417 hconf.1 hconf.2.2.2.1 hcC hc3 (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map L.subtype hP)
     (fun a ha => Subgroup.mem_centralizer_iff.mp hcC a (hPL ha)) (Subgroup.map_mono hE₀P)
     (by rw [Subgroup.card_map_of_injective L.subtype_injective, hE₀9]) hE₀C
     (T₀ := T₀.map L.subtype) (by rintro _ ⟨x, -, rfl⟩; exact x.2) (hT₀.map _)

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Quot
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Setup2
 import CFSG.LocalAnalysis.RankThreeTheoremC.Psl2TorusData
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerTwoGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,23 +16,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools CFSG.AGLEmbedding Subgroup
 open scoped MatrixGroups
-
-theorem GL83Generic5MComp.map_moves_of_injective {H G : Type*} [Group H] [Group G] {p : ℕ}
-    (f : H →* G) (hf : Function.Injective f) {V : Subgroup H} {σ : H}
-    (hσ : σ ∈ normalizer (V : Set H))
-    (hmove : ∀ D : Subgroup H, D ≤ V → Nat.card D = p → ∃ d ∈ D, σ * d * σ⁻¹ ∉ D) :
-    f σ ∈ normalizer ((V.map f : Subgroup G) : Set G) ∧
-      ∀ D : Subgroup G, D ≤ V.map f → Nat.card D = p → ∃ d ∈ D, f σ * d * (f σ)⁻¹ ∉ D := by
-  refine ⟨le_normalizer_map f ⟨σ, hσ, rfl⟩, fun D hD hDc => ?_⟩
-  have hDr : D ≤ f.range := hD.trans (map_le_range f V)
-  obtain ⟨d, hd, hdσ⟩ := hmove (D.comap f)
-    (fun v hv => by
-      obtain ⟨w, hw, hwv⟩ := hD hv
-      exact hf hwv ▸ hw)
-    (by rw [← card_map_of_injective hf, map_comap_eq_self hDr, hDc])
-  refine ⟨f d, hd, fun h => hdσ ?_⟩
-  rw [mem_comap, map_mul, map_mul, map_inv]
-  exact h
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
 
@@ -63,7 +47,7 @@ theorem gen5_exists_torus (hG : Gen5Global G) (hl : Gen5Local G p P M x) :
       rwa [show k⁻¹ * (k * z * k⁻¹) * k = z by group]
     · intro hy
       exact ⟨k⁻¹ * y * k, hy, by simp [mul_assoc]⟩
-  obtain ⟨hN, hmove⟩ := GL83Generic5MComp.map_moves_of_injective f hfinj hσ₀N hσ₀
+  obtain ⟨hN, hmove⟩ := movesLines_map f hfinj hσ₀N hσ₀
   rw [hfU] at hN hmove
   exact ⟨f σ₀, hN, hmove⟩
 

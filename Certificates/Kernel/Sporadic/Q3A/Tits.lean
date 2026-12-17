@@ -2,6 +2,9 @@ module
 
 public import Certificates.Kernel.Sporadic.Q3A.Main
 public import Certificates.Kernel.Sporadic.Q3A.KT
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -14,54 +17,47 @@ open CertificateChecks.KernelSpor.SuzTwCF (P p_comp eqA_P pidn_P)
 
 local notation "cn" => canonK 1782 11 (mask 11) (1782 * 11)
 
-theorem hex1 {cs : List Char} {s : String} {F : Nat → Nat} (hs : s = String.ofList cs)
-    (h : CFSG.KC.Misc.HexFlat.hexFlat cs 3 1782 11 1 F = true) :
-    hexTable 3 1782 0 s = unpack 1782 11 (F 0) := by
-  have h' := CFSG.KC.Misc.HexFlat.hexTable_sound h 0 (by norm_num)
-  rw [Nat.mul_zero, ← hs] at h'
-  exact h'
-
 theorem tcan : cn W0 = true ∧ cn TAU = true ∧ cn RH0 = true ∧ cn S1 = true ∧ cn S2 = true ∧
     cn (ST 0) = true ∧ cn (ST 1) = true ∧ cn (ST 2) = true := by
   have h := tCan
-  simp only [band] at h
+  simp only [CFSG.KS.bAnd_iff] at h
   exact h
 
 theorem pW0 : P CFSG.Sporadic.SuzRecog.LevelTwoData.w0Arr W0 := SuzTwCF.pW0
 theorem pTau : P CFSG.Sporadic.SuzRecog.Q3ATitsData.tau0Arr TAU :=
-  ⟨hex1 Q3ATau.eq Q3ATau.all, tcan.2.1⟩
+  ⟨CertificateChecks.KernelSpor.SuzTwCF.hex_eq Q3ATau.eq Q3ATau.all, tcan.2.1⟩
 theorem pRh0 : P CFSG.Sporadic.SuzRecog.Q3ATitsData.rho0Arr RH0 :=
-  ⟨hex1 Q3ARho0.eq Q3ARho0.all, tcan.2.2.1⟩
+  ⟨CertificateChecks.KernelSpor.SuzTwCF.hex_eq Q3ARho0.eq Q3ARho0.all, tcan.2.2.1⟩
 theorem pS1 : P CFSG.Sporadic.SuzRecog.ModelGroupsData.s1Arr S1 :=
-  ⟨hex1 SuzMGS1.eq SuzMGS1.all, tcan.2.2.2.1⟩
+  ⟨CertificateChecks.KernelSpor.SuzTwCF.hex_eq SuzMGS1.eq SuzMGS1.all, tcan.2.2.2.1⟩
 theorem pS2 : P CFSG.Sporadic.SuzRecog.ModelGroupsData.s2Arr S2 :=
-  ⟨hex1 SuzMGS2.eq SuzMGS2.all, tcan.2.2.2.2.1⟩
+  ⟨CertificateChecks.KernelSpor.SuzTwCF.hex_eq SuzMGS2.eq SuzMGS2.all, tcan.2.2.2.2.1⟩
 theorem ST0 : ST 0 = Q3ASt0.F 0 := by
   unfold Q3AK.ST
-  rw [nIf_eq, ite_eq_left (Nat.beq_refl 0)]
+  rw [CFSG.KC.SlpM.chk_nIf, ite_eq_left (Nat.beq_refl 0)]
 
 theorem ST1 : ST 1 = Q3ASt1.F 0 := by
   unfold Q3AK.ST
-  rw [nIf_eq, ite_eq_right (by decide), nIf_eq, ite_eq_left (Nat.beq_refl 1)]
+  rw [CFSG.KC.SlpM.chk_nIf, ite_eq_right (by decide), CFSG.KC.SlpM.chk_nIf, ite_eq_left (Nat.beq_refl 1)]
 
 theorem ST2 : ST 2 = Q3ASt2.F 0 := by
   unfold Q3AK.ST
-  rw [nIf_eq, ite_eq_right (by decide), nIf_eq, ite_eq_right (by decide)]
+  rw [CFSG.KC.SlpM.chk_nIf, ite_eq_right (by decide), CFSG.KC.SlpM.chk_nIf, ite_eq_right (by decide)]
 
 theorem pSt0 : P CFSG.Sporadic.SuzRecog.Q3ATitsData.stab0Arr (ST 0) := by
   have hc := tcan.2.2.2.2.2.1
   rw [ST0] at hc ⊢
-  exact ⟨hex1 Q3ASt0.eq Q3ASt0.all, hc⟩
+  exact ⟨CertificateChecks.KernelSpor.SuzTwCF.hex_eq Q3ASt0.eq Q3ASt0.all, hc⟩
 
 theorem pSt1 : P CFSG.Sporadic.SuzRecog.Q3ATitsData.stab1Arr (ST 1) := by
   have hc := tcan.2.2.2.2.2.2.1
   rw [ST1] at hc ⊢
-  exact ⟨hex1 Q3ASt1.eq Q3ASt1.all, hc⟩
+  exact ⟨CertificateChecks.KernelSpor.SuzTwCF.hex_eq Q3ASt1.eq Q3ASt1.all, hc⟩
 
 theorem pSt2 : P CFSG.Sporadic.SuzRecog.Q3ATitsData.stab2Arr (ST 2) := by
   have hc := tcan.2.2.2.2.2.2.2
   rw [ST2] at hc ⊢
-  exact ⟨hex1 Q3ASt2.eq Q3ASt2.all, hc⟩
+  exact ⟨CertificateChecks.KernelSpor.SuzTwCF.hex_eq Q3ASt2.eq Q3ASt2.all, hc⟩
 
 theorem pStab {k : Nat} (hk : k < 3) : P (stabA k) (ST k) := by
   obtain rfl | rfl | rfl : k = 0 ∨ k = 1 ∨ k = 2 := by omega
@@ -86,7 +82,7 @@ theorem tinv : invEqK 1782 11 (mask 11) (1782 * 11) W0 (Q3AI 10) = true ∧
     invEqK 1782 11 (mask 11) (1782 * 11) (ST 1) (Q3AI 8) = true ∧
     invEqK 1782 11 (mask 11) (1782 * 11) (ST 2) (Q3AI 9) = true := by
   have h := tInv
-  simp only [band] at h
+  simp only [CFSG.KS.bAnd_iff] at h
   exact h
 
 theorem tmem : OddCore.msift W0 = true ∧ OddCore.msift TAU = true ∧ OddCore.msift RH0 = true ∧
@@ -94,7 +90,7 @@ theorem tmem : OddCore.msift W0 = true ∧ OddCore.msift TAU = true ∧ OddCore.
     OddCore.msift (ST 1) = true ∧ OddCore.msift (ST 2) = true := by
   have h1 := tMemA
   have h2 := tMemB
-  simp only [band] at h1 h2
+  simp only [CFSG.KS.bAnd_iff] at h1 h2
   exact ⟨h1.1, h1.2.1, h1.2.2.1, h1.2.2.2, h2.1, h2.2.1, h2.2.2.1, h2.2.2.2⟩
 
 theorem gen_ok {a : Array Nat} {A AI : Nat} (ha : P a A)
@@ -109,7 +105,7 @@ theorem img_id {X : Nat} (hX : ∀ t < 162, pg 11 (mask 11) X t < 1782) :
   apply Array.ext
   · simp only [imgA, Array.size_map]
   · intro t h1 h2
-    have ht : t < 162 := by rwa [unpack_size] at h2
+    have ht : t < 162 := by rwa [Fi22CtiA.unpack_size] at h2
     simp only [imgA, Array.getElem_map]
     rw [unpack_getElem, CFSG.Monster.B.Co2.idA_get (hX t ht)]
 
@@ -124,7 +120,7 @@ theorem tacts : actK W0 0 = 58 ∧ actK RH0 58 = 2622 ∧ actK S1 58 = 2158 ∧ 
     actK TAU 2622 = 2622 ∧ actK RH0 0 = 58 ∧ actK RH0 2622 = 0 ∧ actK S1 0 = 0 ∧
     actK S1 2158 = 58 ∧ actK S2 0 = 58 ∧ actK S2 58 = 0 ∧ actK S2 2158 = 2158 := by
   have h := tAct
-  simp only [band, nbeq] at h
+  simp only [CFSG.KS.bAnd_iff, CFSG.beq_eq_true] at h
   exact h
 
 theorem iv1_eq : iv1 = 58 := by
@@ -168,30 +164,30 @@ theorem forestCheck_true : forestCheck = true := by
     by unfold odep; exact hexTable_size, fun y hy => ?_⟩
   have h := allN_get tForest hy
   unfold otOK at h
-  rw [sB, bIf_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bIf_eq] at h
   rw [opar_get hy, odep_get hy, olab_get hy, iu0_eq, iu1_eq]
   by_cases hp : oparK y = 22880
   · exact Or.inl hp
   right
-  rw [ite_eq_right (by rw [nbeq]; exact hp), bIf_eq] at h
+  rw [ite_eq_right (by rw [CFSG.beq_eq_true]; exact hp), Orb.bIf_eq] at h
   by_cases hd : odepK y = 0
-  · rw [ite_eq_left (nbeq.2 hd), bIf_eq] at h
+  · rw [ite_eq_left (CFSG.beq_eq_true.2 hd), Orb.bIf_eq] at h
     rw [ite_eq_left (by simpa using hd)]
     simp only [Bool.or_eq_true, beq_iff_eq]
     by_cases h1 : y = 2622
     · exact Or.inl h1
-    · rw [ite_eq_right (by rw [nbeq]; exact h1)] at h
-      exact Or.inr (nbeq.1 h)
-  · rw [ite_eq_right (by rw [nbeq]; exact hd)] at h
+    · rw [ite_eq_right (by rw [CFSG.beq_eq_true]; exact h1)] at h
+      exact Or.inr (CFSG.beq_eq_true.1 h)
+  · rw [ite_eq_right (by rw [CFSG.beq_eq_true]; exact hd)] at h
     rw [ite_eq_right (by simpa using hd)]
-    simp only [band] at h
+    simp only [CFSG.KS.bAnd_iff] at h
     obtain ⟨h1, h2, h3, h4, h5⟩ := h
-    have h1' := nblt.1 h1
+    have h1' := CFSG.blt_eq_true.1 h1
     rw [opar_get h1', odep_get h1']
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-    refine ⟨⟨⟨⟨h1', nblt.1 h2⟩, nblt.1 h3⟩, nblt.1 h4⟩, ?_⟩
-    rw [actIdx_eq hv (pStab (nblt.1 h4)) h1']
-    exact nbeq.1 h5
+    refine ⟨⟨⟨⟨h1', CFSG.blt_eq_true.1 h2⟩, CFSG.blt_eq_true.1 h3⟩, CFSG.blt_eq_true.1 h4⟩, ?_⟩
+    rw [actIdx_eq hv (pStab (CFSG.blt_eq_true.1 h4)) h1']
+    exact CFSG.beq_eq_true.1 h5
 
 theorem common {y : Nat} (hy : y < 22880) (h0 : isNbr0 y = true)
     (h1 : adjWith (cArrInv 58) y = true) : opar[y]! < 22880 := by
@@ -199,12 +195,12 @@ theorem common {y : Nat} (hy : y < 22880) (h0 : isNbr0 y = true)
   rw [nbr0_eq hv hf, List.mem_toArray] at hm
   obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hm
   have h := allN_get tCommon (List.mem_range.1 ht)
-  rw [sB, bIf_eq, ite_eq_left] at h
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bIf_eq, ite_eq_left] at h
   · rw [opar_get hy]
-    exact nblt.1 h
+    exact CFSG.blt_eq_true.1 h
   · unfold adjWith at h1
     rw [actIdx_eq hv (p_cArrInv hv (by norm_num)) hy] at h1
-    rw [nbeq.1 tCI, adjK_iff]
+    rw [CFSG.beq_eq_true.1 tCI, adjK_iff]
     exact (isNbr0_iff hv hf _).1 h1
 
 theorem titsCheck_true : titsCheck = true := by
@@ -242,7 +238,7 @@ theorem titsCheck_true : titsCheck = true := by
   · rw [actIdx_eq hv pS2 (by norm_num), a15]
   · rw [actIdx_eq hv pS2 (by norm_num), a16]
   · have h := allN_get tStab hk
-    rw [band, nbeq, nbeq] at h
+    rw [CFSG.KS.bAnd_iff, CFSG.beq_eq_true, CFSG.beq_eq_true] at h
     rw [actIdx_eq hv (pStab hk) (by norm_num), actIdx_eq hv (pStab hk) (by norm_num)]
     exact h
   · have hw := (pInv pW0 i1 c).1

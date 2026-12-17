@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.ClassicalGroups.Orthogonal.Matrix
 import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddLayer
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -17,10 +18,6 @@ open CFSG CFSG.Open CFSG.StandardType.ClassicalBlocks Matrix
 private theorem l937z_bo_pCore_eq_bot_of_subsingleton {G : Type} [Group G] [Subsingleton G] :
     pCore 2 G = ⊥ :=
   Subgroup.eq_bot_of_subsingleton _
-
-private theorem l937z_bo_pCore_eq_bot_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (h : pCore 2 G = ⊥) : pCore 2 H = ⊥ := by
-  rw [← pCore_map_iso 2 e, h, Subgroup.map_bot]
 
 private theorem l937z_bo_gl_eq_one_of_fixes {ι : Type} [Fintype ι] [DecidableEq ι] {E : Type}
     [Field E] (A : GL ι E)
@@ -126,13 +123,6 @@ private theorem l937z_bo_irreducible_GL {m : ℕ} {E : Type} [Field E]
     change v j • ej ∈ W
     rw [hsub]
     exact W.smul_mem (v j) (W.sub_mem hmem₂ hei)
-
-private theorem l937z_bo_irreducible_Sp {n : ℕ} {K : Type} [Field K]
-    (W : Submodule K (Fin n ⊕ Fin n → K))
-    (hW : ∀ g ∈ StatedSp n K, ∀ v ∈ W,
-      (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ v ∈ W) :
-    W = ⊥ ∨ W = ⊤ :=
-  CFSG.ClassicalGroups.Symplectic.eq_bot_or_eq_top_of_invariant_statedSp W hW
 
 private theorem l937z_bo_irreducible_GU {m Q : ℕ} {E : Type} [Field E] [Finite E] [CharP E 2]
     (hE : Nat.card E = Q ^ 2) (W : Submodule E (Fin m → E))
@@ -452,13 +442,6 @@ private theorem l937z_bo_even_card_of_charP_two {E : Type} [Field E] [Fintype E]
   rw [pow_succ]
   ring
 
-private theorem l937z_bo_even_pow_of_pos {a m : ℕ} (ha : Even a) (hm : 0 < m) : Even (a ^ m) := by
-  obtain ⟨c, rfl⟩ := ha
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-  refine ⟨(c + c) ^ k * c, ?_⟩
-  rw [pow_succ]
-  ring
-
 theorem pCore_two_GL_eq_bot {E : Type} [Field E] [Finite E] [CharP E 2] (m : ℕ) :
     pCore 2 (GL (Fin m) E) = ⊥ := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
@@ -469,7 +452,7 @@ theorem pCore_two_GL_eq_bot {E : Type} [Field E] [Finite E] [CharP E 2] (m : ℕ
     · intro W hW
       exact l937z_bo_irreducible_GL W (fun g v hv => hW g trivial v hv)
     · rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin]
-      exact l937z_bo_even_pow_of_pos (l937z_bo_even_card_of_charP_two (E := E)) hm
+      exact even_power_of_even (l937z_bo_even_card_of_charP_two (E := E)) hm
 
 theorem pCore_two_StatedSp_eq_bot {K : Type} [Field K] [Finite K] [CharP K 2] (n : ℕ) :
     pCore 2 ↥(StatedSp n K) = ⊥ := by
@@ -479,9 +462,9 @@ theorem pCore_two_StatedSp_eq_bot {K : Type} [Field K] [Finite K] [CharP K 2] (n
     refine l937z_bo_pCore_eq_bot_of_irreducible (ι := Fin n ⊕ Fin n) (F := K)
       (G := StatedSp n K) ?_ ?_
     · intro W hW
-      exact l937z_bo_irreducible_Sp W hW
+      exact ClassicalGroups.Symplectic.eq_bot_or_eq_top_of_invariant_statedSp W hW
     · rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_sum, Fintype.card_fin]
-      exact l937z_bo_even_pow_of_pos (l937z_bo_even_card_of_charP_two (E := K)) (by omega)
+      exact even_power_of_even (l937z_bo_even_card_of_charP_two (E := K)) (by omega)
 
 theorem pCore_two_GUFull_eq_bot {E : Type} [Field E] [Finite E] [CharP E 2] (m Q : ℕ)
     (hE : Nat.card E = Q ^ 2) : pCore 2 ↥(GUFull m Q E) = ⊥ := by
@@ -492,7 +475,7 @@ theorem pCore_two_GUFull_eq_bot {E : Type} [Field E] [Finite E] [CharP E 2] (m Q
     · intro W hW
       exact l937z_bo_irreducible_GU hE W hW
     · rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin]
-      exact l937z_bo_even_pow_of_pos (l937z_bo_even_card_of_charP_two (E := E)) hm
+      exact even_power_of_even (l937z_bo_even_card_of_charP_two (E := E)) hm
 
 theorem pCore_two_StatedOmega_eq_bot {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Finite K]
     [CharP K 2] (Φ : QuadraticForm K (ι → K)) (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)

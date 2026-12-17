@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocleForms
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinMaxL3Fix
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -17,20 +18,6 @@ open CFSG.ComponentClassification.CatalogueBAlternatingIsometry (exists_planeIso
 open CFSG.ComponentClassification.OutcomeLocal (dotForm_restrict_isAlt
   dotForm_restrict_nondegenerate finrank_dotForm_ker oneRestrictEquiv)
 open scoped MatrixGroups
-
-theorem card_SL_two {k : Type*} [Field k] [Finite k] :
-    Nat.card SL(2, k) = Nat.card k * (Nat.card k ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite k
-  have h := Matrix.card_SL_mul_card_units (n := Fin 2) (R := k)
-  rw [Matrix.card_GL_field, Fin.prod_univ_two, Nat.card_units] at h
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one] at h
-  rw [← Nat.card_eq_fintype_card] at h
-  set q := Nat.card k
-  have hq : 2 ≤ q := Finite.one_lt_card
-  apply Nat.eq_of_mul_eq_mul_right (show 0 < q - 1 by omega)
-  rw [h, show q ^ 2 - q = q * (q - 1) by rw [Nat.mul_sub_one, ← pow_two]]
-  ring
 
 section Delta
 
@@ -171,7 +158,7 @@ theorem eq_one_of_fix_Wg {A : GL (Fin 3) F} {σ : F ≃+* F}
   simp [wM, Matrix.mul_apply, Fin.sum_univ_three, Matrix.map_apply] at f10 f20 f21 f00
   have hA02 : (A : Matrix (Fin 3) (Fin 3) F) 0 2 ≠ 0 := by
     intro h0
-    apply det_ne_zero A
+    apply det_ne_zero_GL A
     rw [Matrix.det_fin_three, h0, f10, f20]
     ring
   refine RingEquiv.ext fun c => ?_

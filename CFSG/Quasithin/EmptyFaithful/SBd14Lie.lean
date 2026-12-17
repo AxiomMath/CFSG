@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupLinearThreeFour
 public import CFSG.Quasithin.EmptyFaithful.SBd9LieA
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 

@@ -6,6 +6,8 @@ import CFSG.GH74.GLS.Stage1.Thm4.P92Basic
 import CFSG.GroupTheory.Frattini.PSubgroupLift
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Hat
 import CFSG.GH74.GLS.Stage1.Thm4.Alt51Q1
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,7 +53,7 @@ theorem exists_involution_inf_zStar_of_mem_rigidSet
         (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZK).toEquiv).symm
       _ = Nat.card ((Subgroup.center (CFSG.GH74.GLS.Stage1.Thm3.Sec5.HatT K)).comap (hatMk K)) := by rw [hZeq]
       _ = Nat.card (hatMk K).ker * Nat.card (Subgroup.center (CFSG.GH74.GLS.Stage1.Thm3.Sec5.HatT K)) :=
-        CFSG.GroupTheory.card_comap_eq_card_ker_mul_card (hatMk K)
+        Semidihedral.FixedFieldCentralizer.preimage_card (hatMk K)
           (hatMk_surjective K) (Subgroup.center (CFSG.GH74.GLS.Stage1.Thm3.Sec5.HatT K))
       _ = Nat.card (hatMk K).ker * 16 := by rw [hcenter]
   have h2Z : 2 ∣ Nat.card (zStar K) := by
@@ -69,7 +71,7 @@ theorem exists_involution_inf_zStar_of_mem_rigidSet
       exact h2Z
     exact hnotdvd hdvd
   obtain ⟨s, hs, hs2⟩ :=
-    CFSG.ABGLocalTools.exists_mem_orderOf_eq_two hA.isPGroup hAne
+    ABGTheoremB.exists_orderOf_eq_two hA.isPGroup hAne
   exact ⟨s, hs, hs2⟩
 
 
@@ -110,7 +112,7 @@ theorem exists_involution_inf_zStar_of_mem_rigidSet_of_even
         (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZK).toEquiv).symm
       _ = Nat.card ((Subgroup.center (CFSG.GH74.GLS.Stage1.Thm3.Sec5.HatT K)).comap (hatMk K)) := by rw [hZeq]
       _ = Nat.card (hatMk K).ker * Nat.card (Subgroup.center (CFSG.GH74.GLS.Stage1.Thm3.Sec5.HatT K)) :=
-        CFSG.GroupTheory.card_comap_eq_card_ker_mul_card (hatMk K)
+        Semidihedral.FixedFieldCentralizer.preimage_card (hatMk K)
           (hatMk_surjective K) (Subgroup.center (CFSG.GH74.GLS.Stage1.Thm3.Sec5.HatT K))
       _ = Nat.card (hatMk K).ker * Nat.card (Subgroup.center fullQ) := by rw [hcenter]
   have h2Z : 2 ∣ Nat.card (zStar K) := by
@@ -128,7 +130,7 @@ theorem exists_involution_inf_zStar_of_mem_rigidSet_of_even
       exact h2Z
     exact hnotdvd hdvd
   obtain ⟨s, hs, hs2⟩ :=
-    CFSG.ABGLocalTools.exists_mem_orderOf_eq_two hA.isPGroup hAne
+    ABGTheoremB.exists_orderOf_eq_two hA.isPGroup hAne
   exact ⟨s, hs, hs2⟩
 
 end CFSG.GH74.GLS.NT44

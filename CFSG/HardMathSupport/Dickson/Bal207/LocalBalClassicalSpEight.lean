@@ -5,6 +5,7 @@ import CFSG.HardMathSupport.Dickson.Bal207.CoreFreeInner
 import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.OrthOuterThreeAux.SympPrimeSubfieldOdd
 import CFSG.RankThree.Classical.SteinbergR3EHigherSymplecticOuterOrder
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalInner
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,7 +65,7 @@ theorem fieldCoreAt_fieldAut_sp_eight (hr : 3 ≤ r) (hK : Nat.card K = 8) {σ :
     exact hβmem
   ·
     have hk2 : Nat.card (descentField σ) = 2 := by rw [hkcard]; norm_num
-    have : CharP (descentField σ) 2 := W2.charP_two_of_card_two hk2
+    have : CharP (descentField σ) 2 := charP_two_of_card_two hk2
     have h3 : 3 ∣ Nat.card (StatedSp r (descentField σ)) :=
       W2.three_dvd_card_statedSp hk2 (by omega)
     have e1 : StatedProj (StatedSp r (descentField σ)) ≃* subfieldFixedGroup K r σ :=
@@ -123,7 +124,7 @@ theorem isLocallyBalancedAbs_three_one_B_eight_of_three_le {q : TauCeti.PrimePow
   have hq8 : q.card = 8 := by
     rw [TauCeti.PrimePower.card_def, hq.1, hq.2]
     norm_num
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)
   have hK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
       (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)) = 8 := by

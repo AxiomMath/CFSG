@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS4
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -228,7 +232,7 @@ theorem exists_twin_diag_element (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ : Subg
   have hvK : conjSub t⁻¹ K ≠ K := fun h =>
     htK (by
       have := (Subgroup.normalizer (K : Set G)).inv_mem
-        (AscHypOmega.mem_normalizer_of_conjSub_eq h)
+        (ih8_mem_normalizer_of_conjSub_eq h)
       simpa using this)
   have hn : t * t ∈ Subgroup.normalizer (K : Set G) := by
     rw [ht2]
@@ -309,7 +313,7 @@ theorem mem_oddCoreOf_or_mul_mem (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgrou
   classical
   obtain ⟨e⟩ := hK.nonempty_equiv
   have hKz := ConnectedA2.isUniqueInvolution_of_isClassicalMember hp2 hq hK
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp2 hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp2 hq
   have hF2 : (2 : GaloisField p f) ≠ 0 :=
     CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ hodd
   have hdK : d ∈ K := hKz.mem
@@ -338,11 +342,6 @@ theorem mem_oddCoreOf_or_mul_mem (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgrou
     rw [e1, map_mul, hφd, h]
     apply Subtype.ext
     simp
-
-theorem eq_one_of_sq_eq_one_of_mem_odd {N : Subgroup G} (hodd : Odd (Nat.card N)) {x : G}
-    (hx : x ∈ N) (hx2 : x * x = 1) : x = 1 := by
-  have : IsPGroup 2 (Subgroup.zpowers x) := isPGroup_zpowers_of_sq_sq (by rw [hx2, one_mul])
-  exact eq_one_of_isPGroup_of_mem_odd hodd hx this
 
 
 theorem false_of_mem_twin_product (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ : Subgroup G} {z₀ : G}
@@ -381,13 +380,13 @@ theorem false_of_mem_twin_product (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K₀ : Sub
     intro m hm
     have hmN1 : m ∈ Subgroup.normalizer (I₁ : Set G) := (sup_le Subgroup.le_normalizer h21) hm
     have hmN2 : m ∈ Subgroup.normalizer (I₂ : Set G) := (sup_le h12 Subgroup.le_normalizer) hm
-    exact ⟨mem_normalizer_oddCoreOf_of_mem_normalizer' hmN1,
-      mem_normalizer_oddCoreOf_of_mem_normalizer' hmN2⟩
+    exact ⟨mem_normalizer_oddCore_of_mem_normalizer hmN1,
+      mem_normalizer_oddCore_of_mem_normalizer hmN2⟩
   have hO₁ : oddCoreOf I₁ ≤ oddCoreOf (I₁ ⊔ I₂) :=
-    le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self I₁).trans le_sup_left)
+    Disconnected.AschTight.S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self I₁).trans le_sup_left)
       (fun m hm => (hOM m hm).1) (oddCoreOf_odd_natCard I₁)
   have hO₂ : oddCoreOf I₂ ≤ oddCoreOf (I₁ ⊔ I₂) :=
-    le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self I₂).trans le_sup_right)
+    Disconnected.AschTight.S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self I₂).trans le_sup_right)
       (fun m hm => (hOM m hm).2) (oddCoreOf_odd_natCard I₂)
   set N' : Subgroup G := oddCoreOf (I₁ ⊔ I₂) with hN'
   have hN'odd : Odd (Nat.card N') := oddCoreOf_odd_natCard _

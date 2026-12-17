@@ -1,16 +1,15 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
 namespace CFSG.GH74.GLS.Stage1.Main
 
 open Subgroup QuaternionGroup
-
-theorem swap_natCast_inj {N a b : ℕ} (ha : a < N) (hb : b < N) :
-    ((a : ZMod N) = (b : ZMod N)) ↔ a = b := by
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
 
 theorem swap_four_k (k : ℕ) : (4 : ZMod (2 * (2 * k))) * (k : ZMod (2 * (2 * k))) = 0 := by
   have h : ((2 * (2 * k) : ℕ) : ZMod (2 * (2 * k))) = 0 := ZMod.natCast_self _
@@ -30,7 +29,7 @@ theorem swap_k_add_k (k : ℕ) :
 theorem swap_two_k_ne_zero {k : ℕ} (hk : 1 ≤ k) :
     ((2 * k : ℕ) : ZMod (2 * (2 * k))) ≠ 0 := by
   intro h
-  have := (swap_natCast_inj (N := 2 * (2 * k)) (a := 2 * k) (b := 0) (by omega) (by omega)).1
+  have := (lane_cast_inj (N := 2 * (2 * k)) (a := 2 * k) (b := 0) (by omega) (by omega)).1
     (by rw [h, Nat.cast_zero])
   omega
 
@@ -38,7 +37,7 @@ theorem swap_two_ne_zero {k : ℕ} (hk : 1 ≤ k) : (2 : ZMod (2 * (2 * k))) ≠
   intro h
   have h2 : ((2 : ℕ) : ZMod (2 * (2 * k))) = ((0 : ℕ) : ZMod (2 * (2 * k))) := by
     rw [Nat.cast_ofNat, h, Nat.cast_zero]
-  have := (swap_natCast_inj (N := 2 * (2 * k)) (a := 2) (b := 0) (by omega) (by omega)).1 h2
+  have := (lane_cast_inj (N := 2 * (2 * k)) (a := 2) (b := 0) (by omega) (by omega)).1 h2
   omega
 
 theorem swap_double_eq_zero {k : ℕ} (hk : 1 ≤ k) {i : ZMod (2 * (2 * k))} (h : i + i = 0) :
@@ -160,19 +159,17 @@ section Conjugation
 
 variable {T : Type*} [Group T]
 
-theorem swap_inv_eq {u : T} (hu : u * u = 1) : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-
 theorem swap_conj_mem_left {P₁ P₂ : Subgroup T} {u : T} (hu : u * u = 1)
     (hu1 : P₁.map (MulAut.conj u).toMonoidHom = P₂) {g : T} (hg : g ∈ P₁) : u * g * u ∈ P₂ := by
   have hmem : (MulAut.conj u).toMonoidHom g ∈ P₂ := hu1 ▸ Subgroup.mem_map_of_mem _ hg
-  simpa [MulAut.conj_apply, swap_inv_eq hu] using hmem
+  simpa [MulAut.conj_apply, inv_eq_of_sq hu] using hmem
 
 theorem swap_conj_mem_right {P₁ P₂ : Subgroup T} {u : T} (hu : u * u = 1)
     (hu1 : P₁.map (MulAut.conj u).toMonoidHom = P₂) {g : T} (hg : g ∈ P₂) : u * g * u ∈ P₁ := by
   rw [← hu1] at hg
   obtain ⟨h, hh, rfl⟩ := Subgroup.mem_map.1 hg
   have : u * ((MulAut.conj u).toMonoidHom h) * u = h := by
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, swap_inv_eq hu]
+    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_eq_of_sq hu]
     calc u * (u * h * u) * u = (u * u) * h * (u * u) := by group
       _ = h := by rw [hu]; group
   rw [this]; exact hh
@@ -182,11 +179,6 @@ theorem swap_conj_sq {u ζ g : T} (hu : u * u = 1) (huζ : u * ζ * u = ζ) (hg 
   calc (u * g * u) * (u * g * u) = u * (g * (u * u) * g) * u := by group
     _ = u * (g * g) * u := by rw [hu, mul_one]
     _ = ζ := by rw [hg, huζ]
-
-theorem swap_comm_conj {u ζ : T} (hu : u * u = 1) (huζ : u * ζ * u = ζ) : ζ * u = u * ζ := by
-  calc ζ * u = (u * ζ * u) * u := by rw [huζ]
-    _ = u * ζ * (u * u) := by group
-    _ = u * ζ := by rw [hu, mul_one]
 
 theorem swap_conj_rel {u ζ w o : T} (hu : u * u = 1) (huζ : u * ζ * u = ζ)
     (hwo : w * o = ζ * (o * w)) :
@@ -233,13 +225,6 @@ theorem swap_pair_comm {g g' h h' ζ : T}
     _ = h * (h' * g) * g' := by rw [c2]
     _ = (h * h') * (g * g') := by group
 
-theorem swap_zeta_mul_comm {ζ g g' : T} (h1 : ζ * g = g * ζ) (h2 : ζ * g' = g' * ζ) :
-    ζ * (g * g') = (g * g') * ζ := by
-  calc ζ * (g * g') = (ζ * g) * g' := by group
-    _ = g * (ζ * g') := by rw [h1]; group
-    _ = g * (g' * ζ) := by rw [h2]
-    _ = (g * g') * ζ := by group
-
 theorem swap_regroup {c w w' o o' : T} (h : w' * o = o * w') (α β γ : Bool) :
     cond α c 1 * cond β (w * w') 1 * cond γ (o * o') 1 =
       (cond α c 1 * cond β w 1 * cond γ o 1) * (cond β w' 1 * cond γ o' 1) := by
@@ -250,7 +235,7 @@ theorem swap_conj_mem_of_mul {P₁ P₂ : Subgroup T} (hc : ∀ a ∈ P₁, ∀ 
     {u : T} (hu : u * u = 1) {p₁ p₂ : T} (hp₁ : p₁ ∈ P₁) (hp₂ : p₂ ∈ P₂) (hup : p₁ * p₂ = u)
     {g : T} (hg : g ∈ P₁) : u * g * u ∈ P₁ := by
   have h : u * g * u = p₁ * g * p₁⁻¹ := by
-    calc u * g * u = u * g * u⁻¹ := by rw [swap_inv_eq hu]
+    calc u * g * u = u * g * u⁻¹ := by rw [inv_eq_of_sq hu]
       _ = (p₁ * p₂) * g * (p₁ * p₂)⁻¹ := by rw [hup]
       _ = p₁ * (p₂ * g) * p₂⁻¹ * p₁⁻¹ := by group
       _ = p₁ * (g * p₂) * p₂⁻¹ * p₁⁻¹ := by rw [← hc g hg p₂ hp₂]
@@ -298,7 +283,7 @@ theorem swap_independent {P₁ P₂ : Subgroup T} {u ζ w o : T}
     exfalso
     have hup : (cond α ζ 1 * cond β w 1 * cond γ o 1) *
         (cond β (u * w * u) 1 * cond γ (u * o * u) 1) = u :=
-      (eq_inv_of_mul_eq_one_left h).trans (swap_inv_eq hu)
+      (eq_inv_of_mul_eq_one_left h).trans (inv_eq_of_sq hu)
     have hmem := swap_conj_mem_of_mul hc hu hp₁ hp₂ hup hw
     have := hZ _ hmem hw'
     rw [hw'sq] at this
@@ -399,8 +384,8 @@ theorem swap_exists_E [Finite T] {P₁ P₂ : Subgroup T} {u ζ w o : T}
   have hyu : u * (o * (u * o * u)) * u = o * (u * o * u) := swap_pair_fix hu hoo'
   have hxy : (w * (u * w * u)) * (o * (u * o * u)) = (o * (u * o * u)) * (w * (u * w * u)) :=
     swap_pair_comm hwo hwo'' hw'o hwo' hζo hζw hζ
-  have hζx : ζ * (w * (u * w * u)) = (w * (u * w * u)) * ζ := swap_zeta_mul_comm hζw hζw'
-  have hζy : ζ * (o * (u * o * u)) = (o * (u * o * u)) * ζ := swap_zeta_mul_comm hζo hζo'
+  have hζx : ζ * (w * (u * w * u)) = (w * (u * w * u)) * ζ := comm_mul_mul hζw hζw'
+  have hζy : ζ * (o * (u * o * u)) = (o * (u * o * u)) * ζ := comm_mul_mul hζo hζo'
   have hxu' := swap_comm_conj hu hxu
   have hyu' := swap_comm_conj hu hyu
   set x := w * (u * w * u) with hx

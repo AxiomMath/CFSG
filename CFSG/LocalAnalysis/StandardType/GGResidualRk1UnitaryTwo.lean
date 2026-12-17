@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.StandardType.GGRk1ConclExSix
 import CFSG.LocalAnalysis.StandardType.GGResidualRk1Frame
 import CFSG.LocalAnalysis.StandardType.GGTWReflConj
 import CFSG.LocalAnalysis.StandardType.GGSecFiveNSQ2U62Setup
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -134,7 +135,7 @@ private theorem mem_ggCoxRefl_of_typeA {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
     s ∈ ggCoxRefl (CoxeterMatrix.A n) f := by
   obtain ⟨w, hw, i, hsi⟩ :=
     ggTW_refl_conj_of_typeA hp2 hn hBs (Equiv.refl (Fin n))
-      (ggCoxeterMatrix_reindex_refl (CoxeterMatrix.A n)).symm W f
+      (ggBCDE_reindex_refl (CoxeterMatrix.A n)).symm W f
       (fun i => ((f ((CoxeterMatrix.A n).simple i) : ↥W) : MulAut ↥Bs)) (fun _ => rfl) hf s hs hr
   obtain ⟨u, hu⟩ := MulEquiv.surjective f ⟨w, hw⟩
   refine ⟨u, i, ?_⟩
@@ -151,10 +152,10 @@ theorem GGWeylOfType.exists_conj_of_typeA {p n : ℕ} [Fact p.Prime] (hp2 : p �
   obtain ⟨f, hf⟩ := hW
   have hWeyl : GGIsWeylMatrix (CoxeterMatrix.A n) :=
     Or.inl ⟨n, Equiv.refl (Fin n), by omega,
-      Or.inl (ggCoxeterMatrix_reindex_refl (CoxeterMatrix.A n)).symm⟩
+      Or.inl (ggBCDE_reindex_refl (CoxeterMatrix.A n)).symm⟩
   have h3 : ∀ i j : Fin n, i ≠ j → (CoxeterMatrix.A n).M i j ≤ 3 :=
     GGIsWeylMatrixAD.le_three (Or.inl ⟨n, Equiv.refl (Fin n), hn,
-      (ggCoxeterMatrix_reindex_refl (CoxeterMatrix.A n)).symm⟩)
+      (ggBCDE_reindex_refl (CoxeterMatrix.A n)).symm⟩)
   have hconn : GGSimplyLacedConnected (CoxeterMatrix.A n) :=
     ggSimplyLacedConnected_of_weyl hWeyl h3
   exact ggCoxRefl_conj_of_connected f hconn

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4ModIsoAct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,13 +20,6 @@ open scoped Pointwise
 
 section Coords
 
-theorem v3_add_self (v : Fin 3 → ZMod 2) : v + v = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize v i = a
-  revert a
-  decide
-
 variable {G : Type} [Group G] {z : G} {T : Subgroup G} {κ : GL (Fin 3) (ZMod 2) →* G}
   {E₀ : Subgroup G} {cT : (Fin 3 → ZMod 2) → (Fin 3 → ZMod 2) → G} (hc : TCoords z T κ E₀ cT)
 
@@ -33,14 +31,14 @@ theorem cT_zero : cT 0 0 = 1 := by
   exact mul_left_cancel (a := cT 0 0) (by rw [mul_one]; exact h.symm)
 
 theorem cT_mul_self (v w : Fin 3 → ZMod 2) : cT v w * cT v w = 1 := by
-  rw [← hc.add, v3_add_self, v3_add_self, cT_zero hc]
+  rw [← hc.add, add_self_v, add_self_v, cT_zero hc]
 
 theorem cT_eq_iff {v w v' w' : Fin 3 → ZMod 2} : cT v w = cT v' w' ↔ v = v' ∧ w = w' := by
   refine ⟨fun h => ?_, fun h => by rw [h.1, h.2]⟩
   have h1 : cT (v + v') (w + w') = 1 := by rw [hc.add, h, cT_mul_self hc]
   obtain ⟨h2, h3⟩ := hc.inj _ _ h1
   have key : ∀ a b : Fin 3 → ZMod 2, a + b = 0 → a = b := fun a b hab => by
-    calc a = a + (b + b) := by rw [v3_add_self, add_zero]
+    calc a = a + (b + b) := by rw [add_self_v, add_zero]
       _ = (a + b) + b := by rw [add_assoc]
       _ = b := by rw [hab, zero_add]
   exact ⟨key _ _ h2, key _ _ h3⟩
@@ -80,34 +78,6 @@ theorem exists_conj_mem_of_two {K P P' : Subgroup G} (hPK : P ≤ K) (hP'K : P' 
   have h2 := Subgroup.smul_mem_pointwise_smul _ (MulAut.conj k) _ hx'
   rw [← Sylow.coe_subgroup_smul, hk] at h2
   exact h2
-
-omit [Finite G] in
-theorem card_sup_eq_mul {T O : Subgroup G} (hTO : T ≤ normalizer (O : Set G))
-    (hinf : T ⊓ O = ⊥) : Nat.card (T ⊔ O : Subgroup G) = Nat.card T * Nat.card O := by
-  have hm := Subgroup.coe_mul_of_left_le_normalizer_right T O hTO
-  let f : T × O → (T ⊔ O : Subgroup G) := fun p =>
-    ⟨(p.1 : G) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨t, o⟩ ⟨t', o'⟩ h
-      have e : (t : G) * o = t' * o' := congrArg Subtype.val h
-      have h1 : (t' : G)⁻¹ * t ∈ T ⊓ O := by
-        refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem t'.2) t.2, ?_⟩
-        have : (t' : G)⁻¹ * t = o' * (o : G)⁻¹ := by
-          calc (t' : G)⁻¹ * t = (t' : G)⁻¹ * (t * o) * (o : G)⁻¹ := by group
-            _ = (t' : G)⁻¹ * (t' * o') * (o : G)⁻¹ := by rw [e]
-            _ = o' * (o : G)⁻¹ := by group
-        rw [this]
-        exact mul_mem o'.2 (inv_mem o.2)
-      rw [hinf, mem_bot, inv_mul_eq_one] at h1
-      have ht : t = t' := Subtype.ext h1.symm
-      subst ht
-      exact Prod.ext rfl (Subtype.ext (mul_left_cancel e))
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ (T : Set G) * (O : Set G) := by rw [← hm]; exact hx
-      obtain ⟨t, ht, o, ho, rfl⟩ := Set.mem_mul.1 hx'
-      exact ⟨(⟨t, ht⟩, ⟨o, ho⟩), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
 
 end Sylow
 
@@ -239,7 +209,7 @@ theorem exists_cent_lift {h : G} (_hh : h ∈ normalizer (T : Set G))
   have hTC : T ≤ centralizer (T : Set G) := fun x hx =>
     mem_centralizer_iff.2 fun y hy => comm_T c hH hy hx
   have hTOH : T ≤ normalizer (OH : Set G) :=
-    le_normalizer_of_conj' fun g hg o ho => conj_mem_oddCoreOf' (Subgroup.le_normalizer hg) ho
+    CFSG.le_normalizer_of_conj fun g hg o ho => conj_mem_oddCoreOf (Subgroup.le_normalizer hg) ho
   have hinf : T ⊓ OH = ⊥ := by
     apply (Subgroup.disjoint_of_coprime_natCard ?_).eq_bot
     rw [hH.n0.card_eq]
@@ -255,7 +225,7 @@ theorem exists_cent_lift {h : G} (_hh : h ∈ normalizer (T : Set G))
     rw [hto]
     group
   have ht' : z * t * z⁻¹ ∈ T := (mem_normalizer_iff.1 hzN t).1 ht
-  have ho' : z * o * z⁻¹ ∈ OH := conj_mem_oddCoreOf' hzN ho
+  have ho' : z * o * z⁻¹ ∈ OH := conj_mem_oddCoreOf hzN ho
   have hot : o * (z * t * z⁻¹) = (z * t * z⁻¹) * o := (mem_centralizer_iff.1 (hOC ho) _ ht').symm
   have hsq : (t * (z * t * z⁻¹)) * (o * (z * o * z⁻¹)) = 1 := by
     have h1 : (h * z * h⁻¹) * (h * z * h⁻¹) = 1 := by
@@ -332,7 +302,7 @@ theorem exists_normalizer_dg (A : GL (Fin 3) (ZMod 2)) : ∃ g ∈ normalizer (T
   have hcard : Nat.card T' = Nat.card T := card_map_of_injective (MulAut.conj κ).injective
   have hodd : ¬ 2 ∣ T.relIndex (T ⊔ O) := by
     have h1 := T.relIndex_mul_card (T ⊔ O)
-    rw [inf_of_le_left le_sup_left, card_sup_eq_mul hTO hinf, mul_comm (Nat.card T)] at h1
+    rw [inf_of_le_left le_sup_left, card_sup_mul hTO hinf, mul_comm (Nat.card T)] at h1
     have h2 : T.relIndex (T ⊔ O) = Nat.card O := Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
     rw [h2]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 (coprime_card_oddCoreOf _)
@@ -471,7 +441,7 @@ theorem cent_act {h : G} (hh : h ∈ normalizer (T : Set G)) (hz : h * z = z * h
       (by rw [MulEquiv.apply_symm_apply, coe_lin]; exact hyl A)
     exact h1
   have hesN : es ∈ N0 θ c.hn8 z :=
-    Subgroup.le_normalizer (mem_sup_left (N0.eps_mem_E θ c.hn8 s))
+    Subgroup.le_normalizer (Subgroup.mem_sup_left (N0.eps_mem_E θ c.hn8 s))
   have hκPN : κP ∈ N0 θ c.hn8 z := kap_mem_N0 c P
   have hmN : m ∈ N0 θ c.hn8 z := mul_mem (inv_mem hκPN) hhN
   have hyN : y ∈ N0 θ c.hn8 z := mul_mem hesN hmN
@@ -506,7 +476,7 @@ theorem cent_act {h : G} (hh : h ∈ normalizer (T : Set G)) (hz : h * z = z * h
     have h2 := ((cT_eq_iff hc).1 h1).1
     have hb : b = w := by
       have h3 : w + a + a = a + b + a := by rw [h2]
-      rwa [add_assoc, v3_add_self, add_zero, add_comm a b, add_assoc, v3_add_self, add_zero,
+      rwa [add_assoc, add_self_v, add_zero, add_comm a b, add_assoc, add_self_v, add_zero,
         eq_comm] at h3
     rw [← hab, hb]
   choose α hα using hcoord

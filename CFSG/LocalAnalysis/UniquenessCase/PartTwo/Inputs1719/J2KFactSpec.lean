@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutOddCore
 public import CFSG.Sporadic.SmallOddCore.LocalSpec
-public import Certificates.Certificate17260
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbU33Data
+import Certificates.Kernel.J2Cover.KFact17260Facts
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.J2KFactNative
 
 public section
 
@@ -23,7 +24,7 @@ theorem rep_permY0 (h : isInvA 315 y0Arr (invCand 315 y0Arr) = true) :
 
 theorem exists_conj_orderOf_four :
     ∀ r ∈ [permA, permTwoA, permU], ∃ y ∈ P, orderOf (r * (y⁻¹ * r * y)) = 4 := by
-  have hc : kf2Check = true := Certificates.certificate17260.1
+  have hc : kf2Check = true := CertificateChecks.KernelJ2Cover.KF17260.facts17260.1
   have key : ∀ i < 3, ∀ r, CFSG.Monster.B.Co2.Rep 315 invReps[i]! r →
       ∃ y ∈ P, orderOf (r * (y⁻¹ * r * y)) = 4 := by
     intro i hi r hr
@@ -43,7 +44,7 @@ theorem exists_conj_orderOf_four :
 
 theorem permY0_facts :
     permY0 ∈ P ∧ permY0 * permTwoA = permTwoA * permY0 ∧ orderOf permY0 = 3 := by
-  have h : y0Check = true := Certificates.certificate17260.2.1
+  have h : y0Check = true := CertificateChecks.KernelJ2Cover.KF17260.facts17260.2.1
   simp only [y0Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨hinv, hP⟩, hcomm⟩, hord⟩ := h
   have hy := rep_permY0 hinv
@@ -53,12 +54,12 @@ theorem permY0_facts :
 
 theorem tp_arrTable_eq {g : Array ℕ} (hg : isInvA 315 g (invCand 315 g) = true)
     (hp : permOK 315 (arrTable 315 g) = true) : tp 315 (arrTable 315 g) = permOfArr 315 g :=
-  CFSG.Sporadic.Schreier.rep_unique (rep_tp hp) (rep_arrTable (by norm_num) (rep_permOfArr hg).1)
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hp) (rep_arrTable (by norm_num) (rep_permOfArr hg).1)
 
 theorem P3j_facts :
     P3j ≤ P ∧ Nat.card P3j = 27 ∧ CFSG.Quasithin.centerOf P3j = Subgroup.zpowers permY0 := by
   classical
-  have h : p3Check = true := Certificates.certificate17260.2.2
+  have h : p3Check = true := CertificateChecks.KernelJ2Cover.KF17260.facts17260.2.2
   simp only [p3Check, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨hgens, hperm⟩, henum⟩, hnc⟩ := h
   have hgens' := List.all_eq_true.1 hgens
@@ -105,7 +106,7 @@ theorem P3j_facts :
     | one => simp
     | mul x y _ _ hx hy => rw [mul_assoc, hy, ← mul_assoc, hx, mul_assoc]
     | inv x _ hx => rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hx, mul_inv_cancel_right]
-  have hy0 : y0Check = true := Certificates.certificate17260.2.1
+  have hy0 : y0Check = true := CertificateChecks.KernelJ2Cover.KF17260.facts17260.2.1
   simp only [y0Check, Bool.and_eq_true] at hy0
   have hordY : orderOf permY0 = 3 :=
     (ordTest_iff_perm (rep_arrTable (by norm_num) (rep_permY0 hinv0)) (by norm_num)).1 hy0.2

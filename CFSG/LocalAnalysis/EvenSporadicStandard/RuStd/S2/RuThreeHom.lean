@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuThreeCent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuThreeM10
+import Certificates.Kernel.RuThree.Facts
 
 public section
 
@@ -29,12 +30,12 @@ theorem ruThreeGamma_spec :
     (∀ x, x ∈ ruThreeGamma ↔ ∃ i < ruThreeGraphCert.pts.size,
       prodDec 4060 11 ruThreeGraphCert.pts[i]! = x) ∧
     Nat.card ruThreeGamma = 2160 := by
-  have h := prodOK_spec ruThreeKeys_lt ruThree_graph_check.1
-  exact ⟨h.1, h.2.trans ruThree_graph_check.2.1⟩
+  have h := prodOK_spec CertificateChecks.KernelRuThree.keys_lt Certificates.certificate24947.1
+  exact ⟨h.1, h.2.trans Certificates.certificate24947.2.1⟩
 
 theorem ruThree_gens_valid {k : ℕ} (hk : k < ruThreeC0Gens.size) :
     validA 4060 ruThreeC0Gens[k]! = true ∧ validA 11 ruThreeM[k]! = true := by
-  have h := ruThree_graph_check.1
+  have h := Certificates.certificate24947.1
   simp only [prodOK, Bool.and_eq_true] at h
   have := allLt_spec h.1.2 hk
   simpa [Bool.and_eq_true] using this
@@ -43,8 +44,8 @@ theorem ruThreeX0_mem_C0 :
     ruThreeLine 0 ∈ ruThreeC0 := by
   have hlt : 0 < ruThreeC0Gens.size := by simp [ruThreeC0Gens]
   have h0 : permOfArr 4060 ruThreeC0Gens[0]! = ruThreeLine 0 :=
-    eq_of_eqA (rep_of_validA (enumOK_gens_valid (centOKP_enum ruThree_case0_check.2.2.2.2.1) hlt))
-      (rep_ruThreeLine 0) ruThree_case0_check.2.2.2.2.2.1
+    eq_of_eqA (rep_of_validA (enumOK_gens_valid (centOKP_enum Certificates.certificate24946.2.2.2.2.1) hlt))
+      (rep_ruThreeLine 0) Certificates.certificate24946.2.2.2.2.2.1
   rw [← h0]
   exact subset_closure (mem_permsA hlt)
 
@@ -53,9 +54,9 @@ theorem ruThree_pair_mem :
   have hlt : 0 < ruThreeC0Gens.size := by simp [ruThreeC0Gens]
   have h0 : permOfArr 4060 ruThreeC0Gens[0]! = ruThreeLine 0 :=
     eq_of_eqA (rep_of_validA (ruThree_gens_valid hlt).1) (rep_ruThreeLine 0)
-      ruThree_case0_check.2.2.2.2.2.1
+      Certificates.certificate24946.2.2.2.2.2.1
   have hm : permOfArr 11 ruThreeM[0]! = 1 :=
-    eq_of_eqA (rep_of_validA (ruThree_gens_valid hlt).2) rep_idA ruThree_graph_check.2.2.2
+    eq_of_eqA (rep_of_validA (ruThree_gens_valid hlt).2) rep_idA Certificates.certificate24947.2.2.2
   have := subset_closure (Set.mem_image_of_mem (prodGens 4060 11 ruThreeC0Gens ruThreeM)
     (show 0 ∈ {k | k < ruThreeC0Gens.size} from hlt))
   rwa [prodGens, h0, hm] at this
@@ -74,9 +75,9 @@ theorem exists_ruThreeHom0 :
     have hΓ : ((a : Equiv.Perm (Fin 4060)), (1 : Equiv.Perm (Fin 11))) ∈ ruThreeGamma := by
       simpa [ha] using hφ1 a
     obtain ⟨i, hi, hdec⟩ := (hmem _).1 hΓ
-    have hk := allLt_spec ruThree_graph_check.2.2.1 hi
+    have hk := allLt_spec Certificates.certificate24947.2.2.1 hi
     have hv : prodValid 4060 11 ruThreeGraphCert.pts[i]! = true := by
-      have h := ruThree_graph_check.1
+      have h := Certificates.certificate24947.1
       simp only [prodOK, Bool.and_eq_true] at h
       exact arrCertOK_valid h.2 hi
     simp only [prodValid, Bool.and_eq_true] at hv

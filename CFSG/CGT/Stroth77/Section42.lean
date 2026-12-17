@@ -17,11 +17,6 @@ theorem orderOf_c_coe {S : Type*} [Group S] {B : Subgroup S} {τ : StrothTypeInd
   rw [Subgroup.orderOf_coe, StrothWeakTypeData.c, ← addOrderOf_ofMul_eq_orderOf, ofMul_toMul,
     AddEquiv.addOrderOf_eq, addOrderOf_c]
 
-theorem frame_exists_mul_ne (F : StrothFrame G) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  exact F.uv_not_mem_centralizer_A (Subgroup.mem_centralizer_iff.mpr fun y _ => hc y F.dA.uv)
-
 end Stroth42
 
 theorem StrothFrame.IsD.not_isConj_of_omega {F : StrothFrame G} {D : Subgroup G}

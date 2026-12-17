@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.ShapeGenS13
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4Inner
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,21 +13,10 @@ open CFSG CFSG.GH74.Generic.BProg CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.L
 
 namespace ShapeGenS13
 
-theorem exists_prime_pow_of_card_sq {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.card F = q ^ 2) :
-    ∃ p f : ℕ, p.Prime ∧ q = p ^ f := by
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F = q ^ 2 := by rw [← hF, Nat.card_eq_fintype_card]
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F (ringChar F)
-  have hdvd : q ∣ (ringChar F) ^ (n : ℕ) := by
-    rw [← hn, hcard]
-    exact Dvd.intro_left q (by ring)
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow hp).1 hdvd
-  exact ⟨ringChar F, i, hp, hi⟩
-
 theorem genConjSU4_proved : GenConjSU4 := by
   intro q F _ _ hF hq Kt _ _ he B hB hcard
   obtain ⟨e⟩ := he
-  obtain ⟨p, f, hp, rfl⟩ := exists_prime_pow_of_card_sq hF
+  obtain ⟨p, f, hp, rfl⟩ := exists_char_pow_of_sq hF
   have hp2 : p ≠ 2 := by
     rintro rfl
     have h1 : Nat.card F ≥ 2 := Nat.succ_le_of_lt (Finite.one_lt_card (α := F))

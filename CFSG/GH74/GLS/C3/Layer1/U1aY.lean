@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.U1aSetup
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -10,46 +14,6 @@ namespace CFSG.GH74.GLS.C3.Layer1.U1a
 open Subgroup CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] {M L N W Q T : Subgroup G}
-
-theorem mem_closure_pair {a b x : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
-    (hx : x ∈ closure ({a, b} : Set G)) : x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have ha' : ∀ y : G, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hb' : ∀ y : G, b * (b * y) = y := fun y => by rw [← mul_assoc, hb, one_mul]
-  have hba' : ∀ y : G, b * (a * y) = a * (b * y) := fun y => by
-    rw [← mul_assoc, ← hab, mul_assoc]
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;> rw [hx, hy] <;>
-      simp [mul_assoc, ha, hb, ha', hba', hab.symm]
-  | inv x _ hx =>
-    rcases hx with hx | hx | hx | hx <;> rw [hx]
-    · simp
-    · right; left; exact inv_eq_of_mul_eq_one_right ha
-    · right; right; left; exact inv_eq_of_mul_eq_one_right hb
-    · right; right; right
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb, ← hab]
-
-theorem isPGroup_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    IsPGroup 2 ↥(closure ({a, b} : Set G)) := by
-  intro x
-  refine ⟨1, ?_⟩
-  have hx := mem_closure_pair ha hb hab x.2
-  apply Subtype.ext
-  show (x : G) ^ 2 ^ 1 = 1
-  rw [pow_one, sq]
-  rcases hx with hx | hx | hx | hx <;> rw [hx]
-  · simp
-  · exact ha
-  · exact hb
-  · calc a * b * (a * b) = a * (b * a) * b := by group
-      _ = a * (a * b) * b := by rw [← hab]
-      _ = (a * a) * (b * b) := by group
-      _ = 1 := by rw [ha, hb, one_mul]
 
 theorem mul_self_pair {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) (hab : a ≠ b)
     (hcomm : a * b = b * a) : orderOf (a * b) = 2 := by
@@ -64,7 +28,7 @@ theorem mul_self_pair {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) (hab :
   · intro h
     apply hab
     have : a = b⁻¹ := eq_inv_of_mul_eq_one_left h
-    rw [this, inv_eq_self_of_orderOf_eq_two hb]
+    rw [this, z_inv_eq hb]
 
 @[expose] def A2 (M Q : Subgroup G) : Prop :=
   ∀ a ∈ Q, ∀ b ∈ Q, orderOf a = 2 → orderOf b = 2 → a ≠ b → a * b = b * a →
@@ -234,7 +198,7 @@ theorem exists_swap [Finite G] (hA2 : A2 M Q) {z : G} (hzQ : z ∈ Q) (hz2 : ord
     ∃ a ∈ Q, a * y * a⁻¹ = z * y := by
   have hy2 := hy.1
   have hyy := mul_self_eq_one_of_orderOf_eq_two hy2
-  have hyinv := inv_eq_self_of_orderOf_eq_two hy2
+  have hyinv := z_inv_eq hy2
   have hnormQ : ∀ q ∈ Q, y * q * y⁻¹ ∈ Q := S.Q_norm_T y hyT
   obtain ⟨q₁, hq₁Q, hq₁⟩ : ∃ q₁ ∈ Q, q₁ * y ≠ y * q₁ := by
     by_contra hcon
@@ -243,17 +207,17 @@ theorem exists_swap [Finite G] (hA2 : A2 M Q) {z : G} (hzQ : z ∈ Q) (hz2 : ord
     exact S.Y_no_four hA2 hy (S.Q_le_W haQ) (S.Q_le_W hbQ) ha2 hb2 hab hcomm (hcon a haQ)
       (hcon b hbQ)
   set P' : Subgroup G := Q ⊔ zpowers y with hP'
-  have hyP' : y ∈ P' := mem_sup_right (mem_zpowers y)
+  have hyP' : y ∈ P' := Subgroup.mem_sup_right (mem_zpowers y)
   have hP'T : P' ≤ T := sup_le S.Q_le_T (zpowers_le.mpr hyT)
   have hnil : Group.IsNilpotent ↥P' := (S.T_isPGroup.to_le hP'T).isNilpotent
   set C : Subgroup G := P' ⊓ centralizer ({y} : Set G) with hC
   have hlt : C.subgroupOf P' < ⊤ := by
     refine lt_top_iff_ne_top.mpr fun htop => hq₁ ?_
-    have hq₁P : q₁ ∈ P' := mem_sup_left hq₁Q
+    have hq₁P : q₁ ∈ P' := Subgroup.mem_sup_left hq₁Q
     have : (⟨q₁, hq₁P⟩ : ↥P') ∈ C.subgroupOf P' := htop ▸ Subgroup.mem_top _
     have h2 : q₁ ∈ centralizer ({y} : Set G) := (Subgroup.mem_inf.mp this).2
     exact mem_centralizer_singleton_iff.mp h2
-  obtain ⟨r, hrN, hrC⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨r, hrN, hrC⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyC : (⟨y, hyP'⟩ : ↥P') ∈ C.subgroupOf P' := ⟨hyP', mem_centralizer_singleton_iff.mpr rfl⟩
   have h1 := (Subgroup.mem_normalizer_iff.mp hrN ⟨y, hyP'⟩).mp hyC
   have h1' : (r : G) * y * (r : G)⁻¹ ∈ centralizer ({y} : Set G) := by

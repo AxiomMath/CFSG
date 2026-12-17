@@ -3,7 +3,6 @@ module
 
 public import Certificates.Kernel.Sporadic.ON.GenTab
 public import Certificates.Kernel.Sporadic.ON.GenLv
-public meta import CFSG.Sporadic.Schreier.ONCheckLocalBase
 public meta import CFSG.Sporadic.Schreier.ONCheckAuxInputs
 
 public section

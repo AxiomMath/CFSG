@@ -99,11 +99,6 @@ theorem reeTorus_mem_reeFixed (hK : Nat.card K = t.prime ^ (2 * a + 1)) {j : Fin
   rw [← pow_mul, ← pow_add, show a + (a + 1) = 2 * a + 1 by ring, hu]
   exact (torusElement_commute _ _ _ _).eq
 
-omit [CharP K t.prime] in
-theorem exists_orderOf_eq_card_sub_one : ∃ u : Kˣ, orderOf u = Nat.card K - 1 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  exact ⟨g, by rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units]⟩
-
 omit [Finite K] [CharP K t.prime] in
 theorem exists_reeTorus_char_ne_one (ha : 1 ≤ a) (hK : Nat.card K = t.prime ^ (2 * a + 1))
     {u : Kˣ} (hu : orderOf u = Nat.card K - 1) (β : Root t.tag) (hβ : 0 < height β.1) :

@@ -51,7 +51,7 @@ theorem false_of_le_centralizer_I9 (hKF : KFactShape92NoFaithfulA5) {M L X H : S
       congrArg Subtype.val hx
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     exact Subgroup.mem_map_of_mem H.subtype h1
-  have hker : ψ.ker ≤ CFSG.pCore 2 ↥X := fun x hx => (CFSG.mem_openPCoreOf_iff x).1
+  have hker : ψ.ker ≤ CFSG.pCore 2 ↥X := fun x hx => (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).1
     ((inf_pCoreOf_eq_of_isAlt_bar2 hXL hcov hA5).le (mem_inf.2 ⟨x.2,
       inf_I9_le_pCoreOf hXL hcov hA5 hXH (mem_inf.2 ⟨x.2, hψ x (MonoidHom.mem_ker.1 hx)⟩)⟩))
   have hKA5 : IsAlt (Bar2 ψ.range) 5 := by
@@ -94,11 +94,11 @@ theorem false_of_le_centralizer_I9 (hKF : KFactShape92NoFaithfulA5) {M L X H : S
     refine hKF (Lbar9 X H) h92 Q ψ.range hQ1 hQ2 hKQ hKA5 fun y hy => ?_
     obtain ⟨x, rfl⟩ := (mem_inf.1 hy).1
     have hx : x ∈ CFSG.pCore 2 ↥X :=
-      (CFSG.mem_openPCoreOf_iff x).1 (hC ((hCmem x).2 (mem_inf.1 hy).2))
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).1 (hC ((hCmem x).2 (mem_inf.1 hy).2))
     have hmap : (CFSG.pCore 2 ↥X).map ψ.rangeRestrict ≤ CFSG.pCore 2 ↥ψ.range :=
       le_sSup ⟨(CFSG.pCore_normal (p := 2) (G := ↥X)).map _ ψ.rangeRestrict_surjective,
         (CFSG.pCore_isPGroup (p := 2) (G := ↥X)).map _⟩
-    exact (CFSG.mem_openPCoreOf_iff (ψ.rangeRestrict x)).2
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (ψ.rangeRestrict x)).2
       (hmap (Subgroup.mem_map_of_mem _ hx))
   · exact hall fun x => (hCmem x).1 (hC x.2)
 

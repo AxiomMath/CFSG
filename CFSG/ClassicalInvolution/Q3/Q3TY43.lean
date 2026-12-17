@@ -44,7 +44,7 @@ theorem map_conj_mem_fund3 (cq : CentralQuot3 (spinAction Q) 𝓕 (fundSet Q) Z'
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => map_spinAction _ x v
   have himg : (R.map (MulAut.conj x).toMonoidHom).map (spinAction Q) =
       (R.map (spinAction Q)).map (MulAut.conj (spinAction Q x)).toMonoidHom :=
-    CFSG.ClassicalInvolution.ModelFacts.map_conj_map (spinAction Q) x R
+    k330c_map_conj_map (spinAction Q) x R
   have hL : (R.map (MulAut.conj x).toMonoidHom).map (spinAction Q) ∈ fundSet Q :=
     ⟨_, himg ▸ IsFundamental.conj hg hi⟩
   obtain ⟨R', hR', hR'e⟩ := cq.surj _ hL
@@ -88,7 +88,7 @@ theorem leaf_fixed_cluster3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < 7 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   obtain ⟨R, hR, hRF, hcommR, hncommR, hneR, hinvR⟩ := exists_leaf_subgroup3 (m := 7)
     (by norm_num) (i := ⟨2, by omega⟩) (j := ⟨3, by omega⟩)
     (by simp [Fin.ext_iff]) true false
@@ -100,7 +100,7 @@ theorem leaf_fixed_cluster3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
       fundamentalSubgroups .POmegaMinus (minusDatum 7 (minusCoeffs_irr 3 1)) :=
     cq.rootSL2_conj_mem _ (by omega) (by omega) (by omega) _ _ x
   obtain ⟨N, hNz, hNK, hNQ, hNimg⟩ := c.exists_member_of_fund hRx
-  have hNK' : Commutes N K := commutes_symm (c.commutes_K_of_ne hNz hNK)
+  have hNK' : Commutes N K := Commutes.symm (c.commutes_K_of_ne hNz hNK)
   have hJ2z := hmemz 2 (by omega) le_rfl
   have hJ4z := hmemz 4 (by omega) (by omega)
   have hMK : Commutes M K := by
@@ -110,11 +110,11 @@ theorem leaf_fixed_cluster3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
     mem_centralizingMembers_of_commutes hMΩ c.hz.mem hMK
   have hN2 : Commutes N (nd.J ⟨2, by omega⟩) :=
     (c.commutes_iff_fund hNz hJ2z hRx hNimg (hnode 0 (by omega))).mpr
-      (commutes_map_of_commutes _ (hcommR 0 1 (by omega) (by omega) (by omega) (by simp) (by simp)
+      (RouteD.commutes_map_hom _ (hcommR 0 1 (by omega) (by omega) (by omega) (by simp) (by simp)
         (by simp) (by simp) true false))
   have hNM : Commutes N M :=
     (c.commutes_iff_fund hNz hMz hRx hNimg hMimg).mpr
-      (commutes_map_of_commutes _ (hcommR 4 5 (by omega) (by omega) (by omega) (by simp) (by simp)
+      (RouteD.commutes_map_hom _ (hcommR 4 5 (by omega) (by omega) (by omega) (by simp) (by simp)
         (by simp) (by simp) true tM))
   obtain ⟨wN, hwN⟩ := hΩ.classical N hNz.1
   have hDne : nd.J ⟨4, by omega⟩ ≠ N := by
@@ -138,11 +138,11 @@ theorem leaf_fixed_cluster3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
   have a32 : DNodes3.Adj (⟨3, by omega⟩ : Fin (7 - 1)) ⟨2, by omega⟩ := by fr_idx
   have hβN : Commutes N β :=
     leaf_commutes_beta_gen3 (by norm_num : 7 ≤ 7) c hsingle nd h0 h1 hMΩ hxM
-      (fun a h _ => commutes_symm (nd.commK ⟨a, h⟩)) (nd.mem ⟨3, by omega⟩) (nd.cl _)
-      (commutes_symm (nd.commK _)) (commutes_symm (hKJ 3 (by omega) (by omega)))
+      (fun a h _ => Commutes.symm (nd.commK ⟨a, h⟩)) (nd.mem ⟨3, by omega⟩) (nd.cl _)
+      (Commutes.symm (nd.commK _)) (Commutes.symm (hKJ 3 (by omega) (by omega)))
       (nd.not_commutes_of_adj a32) (nd.ne_J a32.ne) (nd.commute_w _ _)
-      (nd.mem ⟨4, by omega⟩) hNz.1 (nd.cl _) hwN (commutes_symm (nd.commK _)) hNM
-      (commutes_symm (hKJ 4 (by omega) (by omega)))
+      (nd.mem ⟨4, by omega⟩) hNz.1 (nd.cl _) hwN (Commutes.symm (nd.commK _)) hNM
+      (Commutes.symm (hKJ 4 (by omega) (by omega)))
       (nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp)) (by fr_idx)) hNK' hN2 hDne hDNn hDNw
   refine ⟨R, hR, hRF, fun y hy => ?_⟩
   have hNt : N ≤ Subgroup.centralizer ({t} : Set G) := fun n hn =>
@@ -179,7 +179,7 @@ theorem leaf_fixed_M3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < 7 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hMK : Commutes M K := by
     rw [← h0]
     exact nd.commK _
@@ -198,31 +198,31 @@ theorem leaf_fixed_M3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
       fundamentalSubgroups .POmegaMinus (minusDatum 7 (minusCoeffs_irr 3 1)) :=
     cq.rootSL2_conj_mem _ (by omega) (by omega) (by omega) _ _ x
   obtain ⟨N, hNz, hNK, hNQ, hNimg⟩ := c.exists_member_of_fund hRx
-  have hNK' : Commutes N K := commutes_symm (c.commutes_K_of_ne hNz hNK)
+  have hNK' : Commutes N K := Commutes.symm (c.commutes_K_of_ne hNz hNK)
   have hN2 : Commutes N (nd.J ⟨2, by omega⟩) :=
     (c.commutes_iff_fund hNz hJ2z hRx hNimg (hnode 0 (by omega))).mpr
-      (commutes_map_of_commutes _ (hcommR 0 1 (by omega) (by omega) (by omega) (by simp) (by simp)
+      (RouteD.commutes_map_hom _ (hcommR 0 1 (by omega) (by omega) (by omega) (by simp) (by simp)
         (by simp) (by simp) true false))
   have hN4 : Commutes N (nd.J ⟨4, by omega⟩) :=
     (c.commutes_iff_fund hNz hJ4z hRx hNimg (hnode 2 (by omega))).mpr
-      (commutes_map_of_commutes _ (hcommR 2 3 (by omega) (by omega) (by omega) (by simp) (by simp)
+      (RouteD.commutes_map_hom _ (hcommR 2 3 (by omega) (by omega) (by omega) (by simp) (by simp)
         (by simp) (by simp) true false))
   have hRE : (rootSL2 (minusHyp 7 (minusCoeffs 3 1).1 (minusCoeffs 3 1).2) 1 4 (by omega)
       (by omega) (by omega) true false).map (MulAut.conj x).toMonoidHom ∈
       fundamentalSubgroups .POmegaMinus (minusDatum 7 (minusCoeffs_irr 3 1)) :=
     cq.rootSL2_conj_mem _ (by omega) (by omega) (by omega) _ _ x
   obtain ⟨E, hEz, hEK, hEQ, hEimg⟩ := c.exists_member_of_fund hRE
-  have hEK' : Commutes E K := commutes_symm (c.commutes_K_of_ne hEz hEK)
+  have hEK' : Commutes E K := Commutes.symm (c.commutes_K_of_ne hEz hEK)
   obtain ⟨wE, hwE⟩ := hΩ.classical E hEz.1
   have hE4 : Commutes E (nd.J ⟨4, by omega⟩) :=
     (c.commutes_iff_fund hEz hJ4z hRE hEimg (hnode 2 (by omega))).mpr
-      (commutes_map_of_commutes _ (commutes_rootSL2_disjoint _ (a := 1) (b := 4) (c := 2) (d := 3)
+      (RouteD.commutes_map_hom _ (commutes_rootSL2_disjoint _ (a := 1) (b := 4) (c := 2) (d := 3)
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
         (by omega) (by omega) true false true false))
   obtain ⟨W, hW⟩ := TwinSmall.stdPair_E (p := 3) (f := 1) (by norm_num) x
   obtain ⟨W', hW'⟩ := c.stdPair_of_fund hJ2z hEz hW (hnode 0 (by omega)) hEimg
   have hEJ : ¬ Commutes E (nd.J ⟨2, by omega⟩) := fun h =>
-    not_commutes_of_linearBlockStandardPair hW' (commutes_symm h)
+    not_commutes_of_linearBlockStandardPair hW' (Commutes.symm h)
   have hEne : E ≠ nd.J ⟨2, by omega⟩ := fun e =>
     ne_of_linearBlockStandardPair hW' e.symm
   have hEw : Commute wE (nd.w ⟨2, by omega⟩) :=

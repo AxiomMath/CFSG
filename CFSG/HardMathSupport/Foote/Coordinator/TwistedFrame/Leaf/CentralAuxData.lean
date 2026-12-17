@@ -34,22 +34,9 @@ section Words
 
 variable {τ : Tag}
 
-theorem wordProd_smul_foldr (ω : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd ω • v = ω.foldr (reflect τ) v := by
-  induction ω with
-  | nil => simp
-  | cons i ω ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 theorem wordProd_inv_smul_foldr (ω : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
     ((coxeterSystem τ).wordProd ω)⁻¹ • v = ω.reverse.foldr (reflect τ) v := by
-  rw [← CoxeterSystem.wordProd_reverse, wordProd_smul_foldr]
-
-theorem iform_sub_right (x y z : Fin τ.rank → ℤ) :
-    CFSG.LieType.Steinberg.Adjoint.iform x (y - z) =
-      CFSG.LieType.Steinberg.Adjoint.iform x y - CFSG.LieType.Steinberg.Adjoint.iform x z := by
-  rw [Heis.iform_eq_sum_single, Heis.iform_eq_sum_single, Heis.iform_eq_sum_single,
-    ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun j _ => by rw [Pi.sub_apply, mul_sub]
+  rw [← CoxeterSystem.wordProd_reverse, Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 theorem fix_of_cert {k : ℕ} (J₂ : Finset ℕ) (δ₀ : Fin τ.rank → ℤ) (δ : Fin k → Fin τ.rank → ℤ)
     (μ₀ : Fin τ.rank → ℤ) (μ : Fin τ.rank → Fin k → ℤ) (Nf : Fin τ.rank → ℤ)
@@ -195,7 +182,7 @@ theorem leviDataFor_of_words {k : ℕ} (J₂ : Set (Fin τ.rank)) (S₁ : Set (F
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro i β hβ
     obtain ⟨hr, h0, hp⟩ := hA.1 hβ
-    rw [wordProd_smul_foldr]
+    rw [Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact hmin i β (mem_rootFinset.2 hr) h0 hp
   · intro β hβ hall
     obtain ⟨hr, h0, hp⟩ := hA.1 hβ
@@ -216,22 +203,22 @@ theorem leviDataFor_of_words {k : ℕ} (J₂ : Set (Fin τ.rank)) (S₁ : Set (F
       intro δ hδ
       have := iform_smul w δ v
       rw [hδ] at this
-      rw [iform_sub_right, this, sub_self]
+      rw [LieType.Steinberg.Adjoint.iform_sub_right, this, sub_self]
     have h := hfix (w • v - v) (key _ hwθ) (fun i => by
       refine key _ ?_
       have := hwδ i
-      rwa [wordProd_smul_foldr] at this) j hj
+      rwa [Cooperstein.Coordinator.CurtisExc.wordProd_smul'] at this) j hj
     simpa [sub_eq_zero] using h
   · intro i
     have h1 := hS₁ i
     have h2 := hdeg i
-    rw [wordProd_smul_foldr]
+    rw [Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact ⟨h1, h2⟩
   · intro v hv
     obtain ⟨c₀, co, hco⟩ := hlat v hv
     refine ⟨c₀, co, ?_⟩
     rw [hco]
-    simp only [wordProd_smul_foldr]
+    simp only [Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 theorem leviDataFor_of_cert {k : ℕ} (J₂ : Finset ℕ) (S₁ : Set (Fin τ.rank → ℤ))
     (words : Fin k → List (Fin τ.rank))

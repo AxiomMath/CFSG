@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.E8KSound
 public import CFSG.GH74.KGroups.U33
 public import CFSG.GH74.KGroups.L33
 import CFSG.GH74.KGroups.AutModelIndexTwo
+import Certificates.Kernel.Misc.KGroups.U33Valid
 
 set_option maxRecDepth 400000
 
@@ -60,7 +61,7 @@ theorem u33 : E8GenFacts ↥U33.QA.originalSubgroup ∧
   have hn : 28 ≤ 32 := by norm_num
   have hcardQ : Nat.card (Subgroup.closure {g | g ∈ [U33.pa, U33.pb, U33.sg0]}) = 12096 := by
     rw [← QU_eq]
-    exact (card_group U33.QA U33.QA_ok).trans U33.QA_valid.2
+    exact (card_group U33.QA KernelMisc.U33AC.valid).trans U33.QA_valid.2
   have hodd : 12096 / 64 % 2 = 1 := by norm_num
   have hg := (allN_iff _ _).1 genB
   have ht := (allN_iff _ _).1 treeB

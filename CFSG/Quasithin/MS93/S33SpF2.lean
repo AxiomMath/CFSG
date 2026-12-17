@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S33SpCoord
 public import CFSG.Quasithin.MS93.S33F2
 public import CFSG.Quasithin.MS93.S33Faith
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -153,7 +156,7 @@ variable [Finite G] {M T L : Subgroup G} {F : Type} [Field F] [Fintype F]
 
 theorem le_normalizer_Uq_inf_Zq (h : PUHyp M T L) :
     M ≤ Subgroup.normalizer ((Uq M T L ⊓ Zq M L : Subgroup G) : Set G) :=
-  le_normalizer_inf (le_normalizer_Uq h.le_normalizer) (le_normalizer_Zq h.le_normalizer)
+  le_normalizer_inf' (le_normalizer_Uq h.le_normalizer) (le_normalizer_Zq h.le_normalizer)
 
 omit [Fintype F] in
 theorem exists_isCoordAct_sp (h : PUHyp M T L) (hβ : Function.Surjective β)
@@ -167,12 +170,12 @@ theorem mem_actTriv_of_fix (h : PUHyp M T L)
     {f : MSP.V4 F → MSP.V4 F} (hf : IsCoordAct β m f) (hid : ∀ x, f x = x) :
     m ∈ actTriv h := by
   refine ⟨hm, fun u hu => ?_⟩
-  have hv := conj_mem_of_mem_normalizer (le_normalizer_Uq (T := T) h.le_normalizer hm) ⟨u, hu⟩
+  have hv := mem_normalizer_conj (le_normalizer_Uq (T := T) h.le_normalizer hm) ⟨u, hu⟩
   have he := hf ⟨u, hu⟩ ⟨_, hv⟩ rfl
   rw [hid] at he
   have hc := mul_inv_mem_of_coord_eq hβker he
   simp only at hc
-  have hcomm := isMulCommutative_subgroup_iff.mp h.isElemAbelian_Uq.1
+  have hcomm := wsup_isMulCommutative_iff.mp h.isElemAbelian_Uq.1
   have e : ⁅u, m⁆ = u * ((m * u * m⁻¹)⁻¹ * u) * u⁻¹ := by
     simp only [commutatorElement_def]
     group
@@ -270,7 +273,7 @@ theorem relIndex_eq_two_of_nonlinear_sp {n : ℕ} (hcard : Fintype.card F = 2 ^ 
       obtain ⟨u, rfl⟩ := exists_coord_eq hβ x
       have hc : ⁅e, (u : G)⁆ ∈ Uq M T L := by
         rw [commutatorElement_def]
-        exact mul_mem (conj_mem_of_mem_normalizer (hTV he) u) (inv_mem u.2)
+        exact mul_mem (mem_normalizer_conj (hTV he) u) (inv_mem u.2)
       have hcE : ⁅e, (u : G)⁆ ∈ E := hUE (by
         rw [Subgroup.commutator_comm]
         exact Subgroup.commutator_mem_commutator he u.2)
@@ -309,7 +312,7 @@ theorem relIndex_eq_two_of_nonlinear_sp {n : ℕ} (hcard : Fintype.card F = 2 ^ 
     obtain ⟨g₂, hg₂⟩ := exists_isCoordAct_sp h hβ hβker (hEM (he₂))
     obtain ⟨σ₁, hσ₁⟩ := hsemi e₁ he₁ g₁ hg₁
     obtain ⟨σ₂, hσ₂⟩ := hsemi e₂ he₂ g₂ hg₂
-    have heq := ringHom_eq_of_involutive (hσinv e₁ he₁ g₁ hg₁ σ₁ hσ₁)
+    have heq := eq_of_involution (hσinv e₁ he₁ g₁ hg₁ σ₁ hσ₁)
       (hσinv e₂ he₂ g₂ hg₂ σ₂ hσ₂) (hnt e₁ he₁ hn₁ g₁ hg₁ σ₁ hσ₁) (hnt e₂ he₂ hn₂ g₂ hg₂ σ₂ hσ₂)
     apply hA _ (mul_mem he₁ he₂)
     intro f hf c x

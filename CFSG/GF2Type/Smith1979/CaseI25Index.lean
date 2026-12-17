@@ -124,7 +124,7 @@ theorem exists_card_Mbar (H : Hyp4 S g) (h12 : finrank (ZMod 2) S.Qt = 12) :
   have hOS := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup S.Mbar a)
   rw [Nat.card_prod, hcard_stab] at hOS
   refine ⟨Nat.card (MulAction.orbit S.Mbar a), ?_, by rw [← hOS, mul_comm]⟩
-  have ha0 : a ≠ 0 := cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  have ha0 : a ≠ 0 := Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   have hne : ∀ v : MulAction.orbit S.Mbar a, (v : S.Qt) ≠ 0 := by
     rintro ⟨_, x, rfl⟩ h
     exact ha0 ((LinearEquiv.map_eq_zero_iff _).mp h)
@@ -236,7 +236,7 @@ theorem inverts_Obar (hodd : Nat.card (timmesfeldOddCore S.Mbar) ∣ 3)
       exact (mem_centralizer_singleton_iff.mp (hle hr)).symm
     have hmem := CFSG.LargeExtraspecial.S14.mem_zpowers_of_commute hCE H hNo C ht ht1 hVQ
       (Or.inl hΩ) hRc
-    rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hmem with h | h
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hmem with h | h
     · exact hθ1 h
     · apply ht1
       rw [h] at hθ3

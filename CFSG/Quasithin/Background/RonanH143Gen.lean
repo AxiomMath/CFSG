@@ -82,9 +82,9 @@ theorem card_mul_factorial_le {G : Type*} [Group G] [Finite G] {n : ℕ}
 
 theorem map_closure_eq_top_of_cycle_swap {G : Type*} [Group G] {n : ℕ}
     (π : G →* Equiv.Perm (Fin n)) (σ : Equiv.Perm (Fin n)) (hσ : σ.IsCycle)
-    (hs : σ.support = ⊤) (x : Fin n) (g₁ g₂ : G) (h1 : π g₁ = σ)
+    (hs : σ.supportFinset = ⊤) (x : Fin n) (g₁ g₂ : G) (h1 : π g₁ = σ)
     (h2 : π g₂ = Equiv.swap x (σ x)) : (Subgroup.closure ({g₁, g₂} : Set G)).map π = ⊤ := by
-  have hs' : σ.support = Finset.univ := hs.trans Finset.top_eq_univ
+  have hs' : σ.supportFinset = Finset.univ := hs.trans Finset.top_eq_univ
   have key := Equiv.Perm.closure_cycle_adjacent_swap hσ hs' x
   rw [MonoidHom.map_closure, Set.image_pair, h1, h2, key]
 

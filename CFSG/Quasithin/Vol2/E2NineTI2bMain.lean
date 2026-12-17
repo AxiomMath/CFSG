@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.E2NineTI2bRank
 public import CFSG.Quasithin.Vol2.E2NineTIProof
 public import CFSG.Quasithin.Vol2.Ch3E213MP5F
 public import CFSG.Quasithin.Vol2.E2SevenSp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,10 +38,10 @@ theorem diag_of_star_top {A : Type} [Group A] [Finite A] {Ts Ms K : Subgroup A}
   refine hD (P.map e₀.toMonoidHom) ?_ ?_ ?_
   · rw [hstar K]
     exact Ch3E213M.P5.isMaxParabolic2_map_equiv e₀ hP
-  · rw [hstar K, hstar (Ts ⊓ K), ← Ch3E213M.P5.map_inf_normalizer e₀]
+  · rw [hstar K, hstar (Ts ⊓ K), ← spUCited_map_inf_normalizer e₀]
     exact Subgroup.map_mono hle
   · rw [hstar Ts]
-    exact Ch3E213M.P5.map_le_normalizer e₀ hTsP
+    exact GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinGlue.map_le_normalizer e₀ hTsP
 
 theorem as_E_2_9_nStarTI_2b_of_leaves (hL3 : L3Leaf) (hSp4 : Sp4Leaf) :
     ASInputs.AS_E_2_9_nStarTI_2b := by
@@ -76,11 +77,11 @@ theorem as_E_2_9_nStarTI_2b_of_leaves (hL3 : L3Leaf) (hSp4 : Sp4Leaf) :
   have hLT : K ⊔ star M H T = ⊤ := hHK.symm
   have eK := equivStarOfKerInEqBot hJY hKH
   have hty' : IsPSL 3 2 n ↥K ∨ IsSp4Prime n ↥K :=
-    hty.imp (isPSL_of_mulEquiv_gen eK) (fun hs => isSp4Prime_of_mulEquiv eK hs)
+    hty.imp (SmithD37.isPSL_transfer eK) (fun hs => isSp4Prime_of_mulEquiv eK hs)
   have hs : IsSimpleGroup ↥K := by
     rcases hty' with hP | hP
     · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 n hP).2
-    · exact isSimpleGroup_of_isSp4Prime hP
+    · exact H13.L828N.isSimpleGroup_of_isSp4Prime_828N hP
   have hnab : ∃ a b : ↥K, a * b ≠ b * a := by
     by_contra hab
     push Not at hab

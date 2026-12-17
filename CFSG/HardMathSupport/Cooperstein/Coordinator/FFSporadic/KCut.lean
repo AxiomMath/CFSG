@@ -192,17 +192,6 @@ theorem exists_fixed_ne_one (hW : ∀ w : W, w * w = 1) [Nontrivial W] {e : MulA
   have h2 : e w = w := by rwa [hφ, mul_inv_eq_one] at h1
   exact hcon w hw h2
 
-theorem mem_fixV_zpowers_iff {e : MulAut W} {v : W} :
-    v ∈ fixV (Subgroup.zpowers e) ↔ e v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-theorem cent_stab {e g : MulAut W} (hg : g * e = e * g) {u : W} (hu : u ∈ fixV (Subgroup.zpowers e)) :
-    g u ∈ fixV (Subgroup.zpowers e) := by
-  rw [mem_fixV_zpowers_iff] at hu ⊢
-  have := congrArg (fun m : MulAut W => m u) hg
-  simp only [MulAut.mul_apply] at this
-  rw [← this, hu]
-
 theorem exists_fixed_ne_of_max [Finite W] [Nontrivial W] (hW : ∀ w : W, w * w = 1)
     {L : Subgroup (MulAut W)}
     (hirr : ∀ U : Subgroup W, (∀ g ∈ L, ∀ u ∈ U, g u ∈ U) → U = ⊥ ∨ U = ⊤)
@@ -213,7 +202,7 @@ theorem exists_fixed_ne_of_max [Finite W] [Nontrivial W] (hW : ∀ w : W, w * w 
   by_contra hcon
   push Not at hcon
   have hle : fixV (Subgroup.zpowers e) ≤ fixV (Subgroup.zpowers f) := fun v hv =>
-    mem_fixV_zpowers_iff.2 (hcon v (mem_fixV_zpowers_iff.1 hv))
+    Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 (hcon v (Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hv))
   have heq : fixV (Subgroup.zpowers e) = fixV (Subgroup.zpowers f) :=
     Subgroup.eq_of_le_of_card_ge hle hcard
   set U := fixV (Subgroup.zpowers e) with hU
@@ -223,15 +212,15 @@ theorem exists_fixed_ne_of_max [Finite W] [Nontrivial W] (hW : ∀ w : W, w * w 
       rw [hgen]; exact hg
     have key := sup_induction' (p := fun g : MulAut W =>
         (∀ u ∈ U, g u ∈ U) ∧ (∀ u ∈ U, g⁻¹ u ∈ U)) hg'
-      (fun g hg => ⟨fun u hu => cent_stab (Subgroup.mem_centralizer_singleton_iff.1 hg.2) hu,
-        fun u hu => cent_stab (Subgroup.mem_centralizer_singleton_iff.1
+      (fun g hg => ⟨fun u hu => Meierfrankenfeld.Proving.apply_mem_fixV_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.1 hg.2) hu,
+        fun u hu => Meierfrankenfeld.Proving.apply_mem_fixV_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.1
           ((Subgroup.inv_mem_iff _).2 hg).2) hu⟩)
       (fun g hg => ⟨fun u hu => by
           rw [heq] at hu ⊢
-          exact cent_stab (Subgroup.mem_centralizer_singleton_iff.1 hg.2) hu,
+          exact Meierfrankenfeld.Proving.apply_mem_fixV_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.1 hg.2) hu,
         fun u hu => by
           rw [heq] at hu ⊢
-          exact cent_stab (Subgroup.mem_centralizer_singleton_iff.1
+          exact Meierfrankenfeld.Proving.apply_mem_fixV_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.1
             ((Subgroup.inv_mem_iff _).2 hg).2) hu⟩)
       ⟨fun u hu => by simpa using hu, fun u hu => by simpa using hu⟩
       (fun x y hx hy => ⟨fun u hu => by
@@ -242,13 +231,13 @@ theorem exists_fixed_ne_of_max [Finite W] [Nontrivial W] (hW : ∀ w : W, w * w 
     exact key.1 u hu
   rcases hirr U hinv with h | h
   · obtain ⟨w, hw1, hw⟩ := exists_fixed_ne_one hW he2
-    have : w ∈ U := mem_fixV_zpowers_iff.2 hw
+    have : w ∈ U := Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 hw
     rw [h] at this
     exact hw1 (Subgroup.mem_bot.1 this)
   · apply he1
     ext w
     have : w ∈ U := by rw [h]; trivial
-    simpa using mem_fixV_zpowers_iff.1 this
+    simpa using Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 this
 
 @[expose] def GenPair (L : Subgroup (MulAut W)) (u v : MulAut W) : Prop :=
   (L ⊓ Subgroup.centralizer {u}) ⊔ (L ⊓ Subgroup.centralizer {v}) = L

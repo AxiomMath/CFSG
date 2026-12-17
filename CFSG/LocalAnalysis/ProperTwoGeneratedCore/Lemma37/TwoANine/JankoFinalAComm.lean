@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -107,7 +111,7 @@ theorem S_le_I (h : Hyp fr) : fr.S ≤ fr.I := h.S_le_ZN.trans le_sup_right
 theorem z_conj_mul_inv_mem_S (h : Hyp fr) {x : G} (hx : x ∈ fr.I) :
     z * x * z⁻¹ * x⁻¹ ∈ fr.S := by
   rw [h.I_eq_E_sup_S] at hx
-  obtain ⟨e, he, s, hs, rfl⟩ := exists_mul_of_mem_sup h.E_le_normalizer_S hx
+  obtain ⟨e, he, s, hs, rfl⟩ := mem_sup_prod h.E_le_normalizer_S hx
   have hze : z * e * z⁻¹ = e := by
     have := mem_centralizer_singleton_iff.mp (fr.E_le he)
     rw [← this, mul_inv_cancel_right]
@@ -123,13 +127,13 @@ theorem z_mem_trivOn (h : Hyp fr) (p12 : JankoProp12 fr) : z ∈ trivOn fr.I fr.
   ⟨h.z_mem_normalizer_I, p12.K_le_normalizer_S h.z_mem_K, fun _ hx => z_conj_mul_inv_mem_S h hx⟩
 
 theorem E_le_trivOn (h : Hyp fr) : fr.E ≤ trivOn fr.I fr.S := fun e he =>
-  ⟨le_normalizer_of_commute (fun a ha b hb => h.p11.I_comm a (E_le_I ha) b hb) he,
+  ⟨q_normalizes_of_comm (fun a ha b hb => h.p11.I_comm a (E_le_I ha) b hb) he,
     h.E_le_normalizer_S he, fun x hx => by
       rw [h.p11.I_comm e (E_le_I he) x hx, mul_inv_cancel_right, mul_inv_cancel]
       exact one_mem _⟩
 
 theorem U_le_normalizer_S (h : Hyp fr) : fr.U ≤ normalizer (fr.S : Set G) :=
-  le_normalizer_of_commute fun _ hu s hs =>
+  q_normalizes_of_comm fun _ hu s hs =>
     ((mem_centralizer_iff.mp (h.U_le_centralizer_S hu)) s hs).symm
 
 theorem U_le_trivOn (h : Hyp fr) (p12 : JankoProp12 fr) : fr.U ≤ trivOn fr.I fr.S := by
@@ -137,7 +141,7 @@ theorem U_le_trivOn (h : Hyp fr) (p12 : JankoProp12 fr) : fr.U ≤ trivOn fr.I f
   have hle : fr.U ≤ fr.U ⊓ trivOn fr.I fr.S := by
     refine le_of_commutator_mem h.z_mul_z inf_le_left
       (Odd.of_dvd_nat h.odd_card_U (card_dvd_of_le inf_le_left))
-      (inf_mem_normalizer h.z_mem_normalizer_U (mem_normalizer_trivOn hzT.1 hzT.2.1))
+      (mem_normalizer_inf_of_mem h.z_mem_normalizer_U (mem_normalizer_trivOn hzT.1 hzT.2.1))
       (fun u hu => ⟨?_, ?_⟩) ?_
     · have := mul_mem (inv_mem hu) ((mem_normalizer_iff.mp (inv_mem h.z_mem_normalizer_U) u).mp hu)
       simpa [mul_assoc] using this

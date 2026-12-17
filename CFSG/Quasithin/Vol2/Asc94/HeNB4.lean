@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Asc94.HeNB3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -128,7 +130,7 @@ theorem image_Q_NB (hd : NXDatum X L ι ψ) (hQ : Sec4QNB G A R g E F S₁ Q z) 
       simp only at this
       calc (x : G) * y = y * x * y⁻¹ * y := by rw [this]
         _ = y * x := by group
-    rcases eq_one_or_eq_of_mem_zpowers hQ.order_z (hcent x (hXS x.2) hxc) with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hQ.order_z (hcent x (hXS x.2) hxc) with h | h
     · left
       rw [show x = 1 from Subtype.ext h, map_one]
     · right
@@ -158,7 +160,7 @@ theorem z_mem_of_card_NB (hQ : Sec4QNB G A R g E F S₁ Q z) {X : Subgroup G}
     refine mem_centerIn.mpr ⟨(y : Q).2, mem_centralizer_iff.mpr fun w hw => ?_⟩
     exact congrArg Subtype.val ((mem_center_iff.mp (mem_inf.mp y.2).2) ⟨w, hw⟩)
   rw [hQ.center_Q] at hyZ
-  rcases eq_one_or_eq_of_mem_zpowers hQ.order_z hyZ with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hQ.order_z hyZ with h | h
   · exact absurd (Subtype.ext (Subtype.ext h)) hy1
   · rwa [← h]
 

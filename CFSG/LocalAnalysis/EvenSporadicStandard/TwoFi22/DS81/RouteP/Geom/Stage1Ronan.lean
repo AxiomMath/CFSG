@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Geom.Stage1Graph
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.OrbitRepsRonan
-public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Geom.Stage1Facts
+import Certificates.Kernel.RouteP.S1.Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Geom.Stage1Sem
 
 public section
 
@@ -191,7 +192,7 @@ end Distances
 section Consequences
 
 theorem Γ23_reachable_base (v : Zp ⧸ XpZ) : Γ23.Reachable base v := by
-  obtain ⟨y, w, S⟩ := stage1_sem
+  obtain ⟨y, w, S⟩ := CertificateChecks.KernelRouteP.s1_sem
   exact (dist_eq_lvl_of_sem S).1 v
 
 theorem Γ23_connected : Γ23.Connected :=
@@ -199,7 +200,7 @@ theorem Γ23_connected : Γ23.Connected :=
   ⟨fun u v => (Γ23_reachable_base u).symm.trans (Γ23_reachable_base v)⟩
 
 theorem Γ23_triangulable : Triangulable Γ23 := by
-  obtain ⟨y, w, S⟩ := stage1_sem
+  obtain ⟨y, w, S⟩ := CertificateChecks.KernelRouteP.s1_sem
   have hdist := dist_eq_lvl_of_sem S
   refine triangulable_of_ronan_of_reps (X := Zp) (V := Zp ⧸ XpZ) Γ23_adj_smul KZ (a₀ := base)
     (fun k hk => KZ_smul_base hk) (d := 2) (fun v => by rw [hdist.2 v]; exact lvl_le_two v)

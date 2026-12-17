@@ -3,8 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFinModelExists
 public import Certificates.Certificate1952
 public import Certificates.Certificate13691
-public import Certificates.Certificate13720
-public import Certificates.Certificate13722
 import CFSG.LocalAnalysis.StandardType.GGExcElemToralLangStep
 import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfSylow
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
@@ -51,6 +49,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+public import CFSG.HardMathSupport.Timmesfeld.Steinberg.PrimeChar
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -271,7 +272,7 @@ private theorem ggE8LangModelAux_lang
     exact ((LangDatum.mem_fix M.D).mp hsfix).2
   have hsp : ggIota .E8 n f hf c ^ p = 1 := by rw [← map_pow, hc, map_one]
   have halg :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite (ZMod 2) 2
+    OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure (ZMod 2) 2
   have hmon : CFSG.HardMathSupport.Timmesfeld.CrossChar.MonomialToralAt (langTag .E8) p :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.monomialToralAt_exc
       CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.monomialToralAt_E6_five
@@ -360,20 +361,13 @@ private theorem ggE8LangModelAux_lang
   rw [GGTorusData.uMap_apply, hzz, hsa, ← hg₁']
   group
 
-private theorem ggE8LangModelAux_cases {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    p = 3 ∨ p = 5 ∨ p = 7 ∨ 11 ≤ p := by
-  rcases Nat.lt_or_ge 10 p with h | h
-  · exact Or.inr (Or.inr (Or.inr (by omega)))
-  · have := hp.two_le
-    interval_cases p <;> first | omega | exact absurd hp (by norm_num)
-
 theorem ggE8_conj_bfull
     {f p : ℕ} [NeZero p] (hf : 1 ≤ f) (hp : p.Prime) (hp2 : p ≠ 2) (hreg : GGExcRegime p f)
     (M : GGDatumModel .E8 f p (Or.inr (Or.inr (Or.inr (Or.inl rfl))))) (n : ℕ)
     (c : GGKb .E8 n f) (hc : c ^ p = 1) :
     ∃ b ∈ (M.torusData (n := n) hf hp hp2 hreg).ggBfull, ∃ α : MulAut (GGKb .E8 n f),
       ∀ x : GGKb .E8 n f, α (c * x * c⁻¹) = (b : MulAut (GGKb .E8 n f)) (α x) := by
-  have hcases : p = 3 ∨ p = 5 ∨ p = 7 ∨ 11 ≤ p := ggE8LangModelAux_cases hp hp2
+  have hcases : p = 3 ∨ p = 5 ∨ p = 7 ∨ 11 ≤ p := prime_cases_B hp hp2
   have hfin : ∃ c₀ ∈ M.D.fix, ∃ z : Multiplicative (ggFixAdd p (piB .E8 p f)),
       ggIota .E8 n f hf c = c₀ * (M.torusData (n := n) hf hp hp2 hreg).uMap z * c₀⁻¹ := by
     rcases hcases with h | h | h | h

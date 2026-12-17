@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Img
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Pg
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GTOdd
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

@@ -9,6 +9,7 @@ public import Mathlib.Algebra.CharP.Algebra
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -112,12 +113,6 @@ theorem mem_span_triple [Fact p.Prime] {W : Submodule (ZMod p) (Fin 4 → ZMod p
       neg_inv_mul_smul_eq h3 (by rw [one_smul]; exact hg')
     rw [← hw3, mul_one, smul_add, smul_add, smul_smul, smul_smul, smul_smul, neg_mul, neg_mul,
       neg_mul]
-
-theorem two_ne_zero_of_ne_two [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h1 : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h1
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h1)
 
 theorem exists_smul_add_of_fix [Fact p.Prime] (hp2 : p ≠ 2)
     {T : Module.End (ZMod p) (Fin 4 → ZMod p)} (hTp : T ^ p = 1)

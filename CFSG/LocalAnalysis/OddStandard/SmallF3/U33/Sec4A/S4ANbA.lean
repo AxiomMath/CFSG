@@ -47,7 +47,7 @@ theorem n4_W_le_O (h : L41GPh3 t L S x₁ x₂ lam rho) : ctxW t x₁ x₂ ≤ l
 theorem n4_O_comm_rho (h : L41GPh3 t L S x₁ x₂ lam rho) {q : G} (hq : q ∈ l41O2 t x₁ x₂)
     (hc : q * rho * q⁻¹ * rho⁻¹ ∈ ctxW t x₁ x₂) : q ∈ ctxW t x₁ x₂ := by
   obtain ⟨φ, -, hker⟩ := n4_quot_N h
-  have hqN : q ∈ l41N t x₁ x₂ := pCoreOf_two_le _ hq
+  have hqN : q ∈ l41N t x₁ x₂ := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _ hq
   have hρN : rho ∈ l41N t x₁ x₂ := n4_K_le_N h.toL41GPh1 (Subgroup.subset_closure (by simp))
   have hρ3 : φ ⟨rho, hρN⟩ ^ 3 = 1 := by
     rw [← map_pow]
@@ -55,7 +55,7 @@ theorem n4_O_comm_rho (h : L41GPh3 t L S x₁ x₂ lam rho) {q : G} (hq : q ∈ 
     rw [this, map_one]
   have hρ1 : φ ⟨rho, hρN⟩ ≠ 1 := fun h1 => n4_rho_not_mem_W h ((n4_ker_iff hker _).mp h1)
   have hq4 : φ ⟨q, hqN⟩ ^ 4 = 1 := by
-    obtain ⟨k, hk⟩ := pCoreOf_two_isPGroup (l41N t x₁ x₂) ⟨q, hq⟩
+    obtain ⟨k, hk⟩ := LocalAnalysis.UniquenessCase.UC22.uc22main1_isPGroup_pCoreOf (l41N t x₁ x₂) ⟨q, hq⟩
     have h1 : q ^ 2 ^ k = 1 := congrArg Subtype.val hk
     have h2 : (⟨q, hqN⟩ : ↥(l41N t x₁ x₂)) ^ 2 ^ k = 1 := Subtype.ext h1
     exact perm_pow_four_of_two_pow (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]) _
@@ -134,23 +134,6 @@ end QuotCert
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem n4_comm_mul_of_comm {p b r : G} (hp : p * r = r * p) (hu : p * ⁅b, r⁆ = ⁅b, r⁆ * p) :
-    ⁅p * b, r⁆ = ⁅b, r⁆ := by
-  have hpr : r * p⁻¹ * r⁻¹ = p⁻¹ := by
-    have e : r * p * r⁻¹ = p := by
-      calc r * p * r⁻¹ = (p * r) * r⁻¹ := by rw [hp]
-        _ = p := by group
-    calc r * p⁻¹ * r⁻¹ = (r * p * r⁻¹)⁻¹ := by group
-      _ = p⁻¹ := by rw [e]
-  have h1 : ⁅p * b, r⁆ = p * ⁅b, r⁆ * p⁻¹ := by
-    calc ⁅p * b, r⁆ = p * (b * r * b⁻¹ * r⁻¹) * (r * p⁻¹ * r⁻¹) := by
-          simp only [commutatorElement_def]
-          group
-      _ = p * ⁅b, r⁆ * p⁻¹ := by rw [hpr, commutatorElement_def]
-  rw [h1]
-  calc p * ⁅b, r⁆ * p⁻¹ = (⁅b, r⁆ * p) * p⁻¹ := by rw [hu]
-    _ = ⁅b, r⁆ := by group
 
 end Generic
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinL3Cover
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -116,7 +117,7 @@ theorem exists_center_commutator_centralizer_onan
     have hsub : CFSG.centerIn S = (CFSG.centerIn CFSG.ONSchreier.onL).subgroupOf
         CFSG.ONSchreier.Pv := by
       rw [CFSG.centerIn, CFSG.centerIn,
-        CFSG.QuasiDihedralFusion.centralizer_subgroupOf CFSG.ONSchreier.onL_le]
+        subgroupOf_centralizer_eq CFSG.ONSchreier.onL_le]
       ext x
       simp only [S, Subgroup.mem_inf, Subgroup.mem_subgroupOf]
     rw [hsub, CFSG.ONSchreier.onL_centerIn, CFSG.ONSchreier.onQ]
@@ -255,7 +256,7 @@ theorem mul_self_mem_commutator_centralizer_onan
     CFSG.ONSchreier.onL.subgroupOf CFSG.ONSchreier.Pv
   have hyC : e' y ∈ Subgroup.centralizer
       ({CFSG.ONSchreier.zP} : Set CFSG.ONSchreier.Pv) := by
-    rw [← he'a, ← CFSG.Sporadic.ONOddCore.centralizer_map_equiv e' a]
+    rw [← he'a, ← map_centralizer_singleton_eq e' a]
     exact Subgroup.mem_map.2 ⟨y, hy, rfl⟩
   have hyM : (e' y : Equiv.Perm (Fin CFSG.ONSchreier.N)) ∈ CFSG.ONSchreier.onM := by
     rw [CFSG.ONSchreier.onM_eq_centralizer_z]

@@ -12,6 +12,7 @@ public import Certificates.Kernel.Ru4120.S0
 public import Certificates.Kernel.Ru4120.S1
 public import Certificates.Kernel.Ru4120.S2
 public import Certificates.Kernel.Ru4120.S3
+import CFSG.Mathlib.Data.Array
 
 set_option maxRecDepth 100000
 
@@ -109,7 +110,7 @@ theorem getD_foldl_eltStep : ∀ (l : List (Nat × Nat)) (acc : Array Γ) {i : N
   | [], _, _, _ => rfl
   | p :: l, acc, i, hi => by
     rw [List.foldl_cons, getD_foldl_eltStep l _ (by unfold eltStep; simp; omega)]
-    exact getD_push_lt acc _ 1 hi
+    exact getD_push_of_lt acc _ 1 hi
 
 theorem size_foldl_eltStep : ∀ (l : List (Nat × Nat)) (acc : Array Γ),
     (l.foldl eltStep acc).size = acc.size + l.length

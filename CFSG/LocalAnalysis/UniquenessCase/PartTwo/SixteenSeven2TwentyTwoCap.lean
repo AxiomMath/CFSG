@@ -10,9 +10,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyTwoCa
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyTwoCapOmega
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyTwoX
 public import CFSG.Quasithin.Background.F918V2F
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitDefs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule_2
+import CFSG.Shared.Quasithin.Background.B4Models_2
 
 public section
 
@@ -23,59 +25,13 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16c167_realizesVia_of_iso {W : Type} [CommGroup W] {D : FFModel}
-    {H : Subgroup (MulAut W)} {U U' : Subgroup W} {π : D.Gam →* ↥H}
-    (hU : StableUnder H U) (hU' : StableUnder H U')
-    (j : ↥U ≃* ↥U') (hj : Z391.V2fEqv ↥H j)
-    (h : D.RealizesVia H U ⊥ π) : D.RealizesVia H U' ⊥ π := by
-  obtain ⟨hπs, -, hks, -, hZinv, hsec, hker, β, hβs, hβk, hβe⟩ := h
-  refine ⟨hπs, bot_le, hks, fun h u hu => hU' h h.2 u hu, fun h z hz => ?_,
-    hsec, hker, β.comp j.symm.toMonoidHom, ?_, ?_, ?_⟩
-  · rw [Subgroup.mem_bot] at hz ⊢
-    rw [hz, map_one]
-  · intro y
-    obtain ⟨u, hu⟩ := hβs y
-    exact ⟨j u, by simpa using hu⟩
-  · intro u
-    show β (j.symm u) = 1 ↔ _
-    rw [hβk (j.symm u), Subgroup.mem_bot, Subgroup.mem_bot]
-    constructor
-    · intro h
-      have h1 : j.symm u = 1 := Subtype.ext h
-      have h2 : u = 1 := by rw [← j.apply_symm_apply u, h1, map_one]
-      exact congrArg Subtype.val h2
-    · intro h
-      have h1 : u = 1 := Subtype.ext h
-      have h2 : j.symm u = 1 := by rw [h1, map_one]
-      exact congrArg Subtype.val h2
-  · intro γ u m hu hm hβu
-    simp only [MonoidHom.comp_apply]
-    change β (j.symm ⟨((π γ : ↥H) : MulAut W) (u : W), hu⟩) = _
-    have hjinv : j.symm ⟨((π γ : ↥H) : MulAut W) (u : W), hu⟩ =
-        ⟨((π γ : ↥H) : MulAut W) (j.symm u : W),
-          hU (π γ) (π γ).2 (j.symm u : W) (j.symm u).2⟩ := by
-      apply Subtype.ext
-      have h1 := hj (π γ) (j.symm u)
-        ⟨((π γ : ↥H) : MulAut W) (j.symm u : W),
-          hU (π γ) (π γ).2 (j.symm u : W) (j.symm u).2⟩ rfl
-      have h2 : ((π γ : ↥H) : MulAut W) (u : W) =
-          (j ⟨((π γ : ↥H) : MulAut W) (j.symm u : W),
-            hU (π γ) (π γ).2 (j.symm u : W) (j.symm u).2⟩ : W) := by
-        simpa only [Subgroup.smul_def, MulAut.smul_def, MulEquiv.apply_symm_apply] using h1
-      have h3 : (⟨((π γ : ↥H) : MulAut W) (u : W), hu⟩ : ↥U') =
-          j ⟨((π γ : ↥H) : MulAut W) (j.symm u : W),
-            hU (π γ) (π γ).2 (j.symm u : W) (j.symm u).2⟩ := Subtype.ext h2
-      rw [h3, MulEquiv.symm_apply_apply]
-    rw [hjinv]
-    exact hβe γ (j.symm u) m _ hm hβu
-
 private theorem s16c167_realizes_of_iso {W : Type} [CommGroup W] {D : FFModel}
     {H : Subgroup (MulAut W)} {U U' : Subgroup W}
     (hU : StableUnder H U) (hU' : StableUnder H U')
     (j : ↥U ≃* ↥U') (hj : Z391.V2fEqv ↥H j)
     (h : D.Realizes H U ⊥) : D.Realizes H U' ⊥ := by
   obtain ⟨π, hπ⟩ := h
-  exact ⟨π, s16c167_realizesVia_of_iso hU hU' j hj hπ⟩
+  exact ⟨π, s1611e3_realizesVia_of_iso hU hU' j hj hπ⟩
 
 private theorem s16c167_alternatingNatural_of_iso {W : Type} [CommGroup W]
     {H : Subgroup (MulAut W)} {U U' : Subgroup W}
@@ -94,18 +50,6 @@ private theorem s16c167_natOmegaMinus_of_iso {W : Type} [CommGroup W]
     s16c167_realizes_of_iso (D := FFModel.nat (StatedOmega (StatedQuadMinus (n / 2) K b c)))
       hU hU' j hj hr⟩
 
-private theorem s16c167_xmod_isIrr_iff {W : Type} [CommGroup W] (L : Subgroup (MulAut W))
-    (J : Subgroup W) : IsIrrOn L J ⊥ ↔ XMod.IsIrr ↥L J := by
-  unfold IsIrrOn XMod.IsIrr XMod.IsIrrSec XMod.IsInv StableUnder
-  constructor
-  · rintro ⟨hlt, hstab, -, hmin⟩
-    exact ⟨fun a j hj => hstab a a.2 j hj, hlt,
-      fun J' hJ' _ hJ'J => hmin J' (fun a ha u hu => hJ' ⟨a, ha⟩ u hu) bot_le hJ'J⟩
-  · rintro ⟨hinv, hlt, hmin⟩
-    exact ⟨hlt, (fun a ha u hu => hinv ⟨a, ha⟩ u hu),
-      (fun a _ u hu => by rw [Subgroup.mem_bot] at hu ⊢; rw [hu, map_one]),
-      fun J' hJ' _ hJ'J => hmin J' (fun a u hu => hJ' (a : MulAut W) a.2 u hu) bot_le hJ'J⟩
-
 private theorem s16c167_isIrrOn_bot_of_mem_irrSet {W : Type} [CommGroup W]
     {L : Subgroup (MulAut W)} (hfix : fixV L = ⊥) {J : Subgroup W} (hJ : J ∈ irrSet L) :
     IsIrrOn L J ⊥ := by
@@ -122,11 +66,11 @@ private theorem s16c167_alt_of_mem_irrSet {W : Type} [CommGroup W] [Finite W]
   by_cases hK1 : K = J₁
   · rwa [hK1]
   have hIrr₀ : XMod.IsIrr ↥L J₀ :=
-    (s16c167_xmod_isIrr_iff L J₀).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hJ₀)
+    (s1611e3_isIrrOn_iff L J₀).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hJ₀)
   have hIrr₁ : XMod.IsIrr ↥L J₁ :=
-    (s16c167_xmod_isIrr_iff L J₁).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hJ₁)
+    (s1611e3_isIrrOn_iff L J₁).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hJ₁)
   have hIrrK : XMod.IsIrr ↥L K :=
-    (s16c167_xmod_isIrr_iff L K).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hK)
+    (s1611e3_isIrrOn_iff L K).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hK)
   have hKle : K ≤ J₀ ⊔ J₁ := by rw [hsup]; exact le_top
   have hK₀ : K ⊓ J₀ = ⊥ := Z391.v2f_inf_eq_bot hIrrK hIrr₀ hK0
   have hK₁ : K ⊓ J₁ = ⊥ := Z391.v2f_inf_eq_bot hIrrK hIrr₁ hK1
@@ -201,11 +145,11 @@ private theorem s16c167_omega_of_mem_irrSet {W : Type} [CommGroup W] [Finite W]
   by_cases hK1 : K = J₁
   · rwa [hK1]
   have hIrr₀ : XMod.IsIrr ↥L J₀ :=
-    (s16c167_xmod_isIrr_iff L J₀).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hJ₀)
+    (s1611e3_isIrrOn_iff L J₀).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hJ₀)
   have hIrr₁ : XMod.IsIrr ↥L J₁ :=
-    (s16c167_xmod_isIrr_iff L J₁).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hJ₁)
+    (s1611e3_isIrrOn_iff L J₁).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hJ₁)
   have hIrrK : XMod.IsIrr ↥L K :=
-    (s16c167_xmod_isIrr_iff L K).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hK)
+    (s1611e3_isIrrOn_iff L K).1 (s16c167_isIrrOn_bot_of_mem_irrSet hfix hK)
   have hKle : K ≤ J₀ ⊔ J₁ := by rw [hsup]; exact le_top
   have hK₀ : K ⊓ J₀ = ⊥ := Z391.v2f_inf_eq_bot hIrrK hIrr₀ hK0
   have hK₁ : K ⊓ J₁ = ⊥ := Z391.v2f_inf_eq_bot hIrrK hIrr₁ hK1
@@ -270,66 +214,6 @@ private theorem s16c167_omega_of_mem_irrSet {W : Type} [CommGroup W] [Finite W]
   have hstabK : StableUnder L K := fun x hx u hu => hIrrK.1 ⟨x, hx⟩ u hu
   exact s16c167_natOmegaMinus_of_iso hstab₀ hstabK ψe hψeqv hN₀
 
-omit [Finite G] in
-private theorem s16c167_conj_conj {g u m : G} (hm : m = g * u * g⁻¹)
-    (I : Subgroup G) :
-    conjSubgroup (conjSubgroup I g) u = conjSubgroup (conjSubgroup I m) g := by
-  rw [conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup, hm]
-  congr 1
-  group
-
-omit [Finite G] in
-private theorem s16c167_conjSubgroup_inj {A B : Subgroup G} {g : G}
-    (h : conjSubgroup A g = conjSubgroup B g) : A = B := by
-  have hc := congrArg (fun C : Subgroup G => conjSubgroup C g⁻¹) h
-  rwa [E3.conjSubgroup_conj_inv, E3.conjSubgroup_conj_inv] at hc
-
-omit [Finite G] in
-private theorem s16c167_conj_centralizer_singleton {g u m : G}
-    (hm : m = g * u * g⁻¹) :
-    conjSubgroup (Subgroup.centralizer ({m} : Set G)) g =
-      Subgroup.centralizer ({u} : Set G) := by
-  subst hm
-  ext x
-  rw [mem_conjSubgroup_iff, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
-  constructor
-  · intro h
-    have h' := congrArg (fun y => g⁻¹ * y * g) h
-    group at h'
-    exact h'
-  · intro h
-    have h' := congrArg (fun y => g * y * g⁻¹) h
-    group at h' ⊢
-    exact h'
-
-omit [Finite G] in
-private theorem s16c167_imgTil_inj {V U U' : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hU : U ≤ V) (hU' : U' ≤ V)
-    (h : imgTil ⊥ V hV U = imgTil ⊥ V hV U') : U = U' := by
-  have hmk : Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-    intro x y hxy
-    rw [mkTil_eq_iff, Subgroup.mem_bot] at hxy
-    exact IntMod.val_injective (mul_inv_eq_one.1 hxy)
-  have hmain : (intSub V hV U).map (mkTil (⊥ : Subgroup G) V hV) =
-      (intSub V hV U').map (mkTil (⊥ : Subgroup G) V hV) := h
-  have h1 : intSub V hV U = intSub V hV U' := Subgroup.map_injective hmk hmain
-  have h2 : (U.subgroupOf V).map V.subtype = (U'.subgroupOf V).map V.subtype := by
-    simpa only [intSub] using congrArg (Subgroup.map V.subtype) h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hU, Subgroup.map_subgroupOf_eq_of_le hU'] at h2
-
-omit [Finite G] in
-private theorem s16c167_imgTil_le_iff {V U U' : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hU : U ≤ V) (_hU' : U' ≤ V) :
-    imgTil ⊥ V hV U ≤ imgTil ⊥ V hV U' ↔ U ≤ U' := by
-  constructor
-  · intro h
-    have h1 : imgTil ⊥ V hV (U ⊓ U') = imgTil ⊥ V hV U := by
-      rw [s16c167_imgTil_inf_bot hV, inf_eq_left.2 h]
-    exact inf_eq_left.1 (s16c167_imgTil_inj hV (le_trans inf_le_left hU) hU h1)
-  · intro h
-    exact Subgroup.map_mono (Subgroup.subgroupOf_mono V h)
-
 theorem s16c167_twenty_two_cap (D : Data G) {V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hC : Counterex16 D ⊥ V L hV)
     (h14 : ((D.k + 2 : ℕ) : ℕ∞) < rMV D.M V) {A : Subgroup G} {g : G} {Δ : Set (Subgroup G)}
@@ -338,7 +222,7 @@ theorem s16c167_twenty_two_cap (D : Data G) {V L : Subgroup G}
     (h2 : Case168_2 D ⊥ V hV L) (hS : Case168_2Small D ⊥ V hV L)
     (hn4 : ¬ IsLn ↥(lBar ⊥ V hV L) 4 1) {B U : Subgroup G} (hBU : Hyperplane1618 V A B U) :
     E3.mQuot U (V ⊓ centralizer (A : Set G)) ≤ 1 := by
-  have hW2 : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW2 : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hW2inv : ∀ w : Vtil ⊥ V hV, w⁻¹ = w := by
     intro w
     have h : w * w = 1 := by rw [← pow_two]; exact hW2 w
@@ -486,14 +370,14 @@ theorem s16c167_twenty_two_cap (D : Data G) {V L : Subgroup G}
       have hne : ¬ V ≤ centralizer ({m} : Set G) := by
         intro hle
         apply htriv
-        rw [← s16c167_conj_centralizer_singleton hm]
+        rw [← s16c167_n19_conjSubgroup_centralizer_singleton hm]
         exact E3.conjSubgroup_mono_left g hle
       have hbar := s16c167_mBar_le_mQuot hV hM hmM hm2 hne
       have hconj : E3.mQuot V (V ⊓ centralizer ({m} : Set G)) =
           E3.mQuot (conjSubgroup V g) (conjSubgroup V g ⊓ centralizer ({u} : Set G)) := by
         rw [← E3.mQuot_conjSubgroup V (V ⊓ centralizer ({m} : Set G)) g]
         congr 1
-        rw [E3.conjSubgroup_inf, s16c167_conj_centralizer_singleton hm]
+        rw [E3.conjSubgroup_inf, s16c167_n19_conjSubgroup_centralizer_singleton hm]
       calc E3.mQuot (conjSubgroup V g) B = mBar D.M ⊥ V hV := h18.1.1
         _ ≤ E3.mQuot V (V ⊓ centralizer ({m} : Set G)) := hbar
         _ = E3.mQuot (conjSubgroup V g)
@@ -570,10 +454,10 @@ theorem s16c167_twenty_two_cap (D : Data G) {V L : Subgroup G}
       change fixV (Subgroup.zpowers (actTil ⊥ V hV ⟨m', hm_stab'⟩)) = _
       exact s16c167_fixV_actTil hV hm_stab'
     have hB_eq : B = conjSubgroup (V ⊓ centralizer ({m} : Set G)) g := by
-      rw [E3.conjSubgroup_inf, s16c167_conj_centralizer_singleton hm,
+      rw [E3.conjSubgroup_inf, s16c167_n19_conjSubgroup_centralizer_singleton hm,
         (htriv_or_axis u hu).resolve_left hnu]
     have hB_eq' : B = conjSubgroup (V ⊓ centralizer ({m'} : Set G)) g := by
-      rw [E3.conjSubgroup_inf, s16c167_conj_centralizer_singleton hm',
+      rw [E3.conjSubgroup_inf, s16c167_n19_conjSubgroup_centralizer_singleton hm',
         (htriv_or_axis u' hu').resolve_left hnu']
     have hBm : V ⊓ centralizer ({m} : Set G) = conjSubgroup B g⁻¹ := by
       rw [← E3.conjSubgroup_conj_inv (V ⊓ centralizer ({m} : Set G)) g, ← hB_eq]
@@ -597,16 +481,16 @@ theorem s16c167_twenty_two_cap (D : Data G) {V L : Subgroup G}
       rw [← hmqJ]
       exact h18.2.2.2 h2 (conjSubgroup I g) ⟨I, hI, rfl⟩
     have hxH : ∀ e ∈ imgTil ⊥ V hV I ⊓ fixV (Subgroup.zpowers t), t e = e :=
-      fun e he => (mem_fixV_zpowers t e).1 he.2
+      fun e he => (ASVolI.ChH.mem_fixV_zpowers t e).1 he.2
     have hyH : ∀ e ∈ imgTil ⊥ V hV I ⊓ fixV (Subgroup.zpowers t), t' e = e :=
-      fun e he => (mem_fixV_zpowers t' e).1 (hfixVV ▸ he.2)
+      fun e he => (ASVolI.ChH.mem_fixV_zpowers t' e).1 (hfixVV ▸ he.2)
     have hxT : ∀ e ∈ imgTil ⊥ V hV I,
         t e * e⁻¹ ∈ imgTil ⊥ V hV I ⊓ fixV (Subgroup.zpowers t) := by
       intro e he
       refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
       · exact (imgTil ⊥ V hV I).mul_mem (hxE ▸ Subgroup.mem_map_of_mem t.toMonoidHom he)
           ((imgTil ⊥ V hV I).inv_mem he)
-      · rw [mem_fixV_zpowers]
+      · rw [ASVolI.ChH.mem_fixV_zpowers]
         have h1 : t (t e * e⁻¹) = e * (t e)⁻¹ := by
           rw [map_mul, map_inv]
           have h2 : t (t e) = e := by
@@ -619,7 +503,7 @@ theorem s16c167_twenty_two_cap (D : Data G) {V L : Subgroup G}
       refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
       · exact (imgTil ⊥ V hV I).mul_mem (hyE ▸ Subgroup.mem_map_of_mem t'.toMonoidHom he)
           ((imgTil ⊥ V hV I).inv_mem he)
-      · rw [hfixVV, mem_fixV_zpowers]
+      · rw [hfixVV, ASVolI.ChH.mem_fixV_zpowers]
         have h1 : t' (t' e * e⁻¹) = e * (t' e)⁻¹ := by
           rw [map_mul, map_inv]
           have h2 : t' (t' e) = e := by
@@ -629,11 +513,11 @@ theorem s16c167_twenty_two_cap (D : Data G) {V L : Subgroup G}
     rcases hleaf I hI t t' hxL hyL hxE hyE hxH hyH hxT hyT hH with htriv | htriv' | heq
     · exfalso
       have hIle : imgTil ⊥ V hV I ≤ fixV (Subgroup.zpowers t) :=
-        fun e he => (mem_fixV_zpowers t e).2 (htriv e he)
+        fun e he => (ASVolI.ChH.mem_fixV_zpowers t e).2 (htriv e he)
       have hIle' : I ≤ V ⊓ centralizer ({m} : Set G) :=
         (s16c167_imgTil_le_iff hV (hΔ.2.1 I hI) inf_le_left).1 (by rwa [hfixVt] at hIle)
       have hJle : conjSubgroup I g ≤ centralizer ({u} : Set G) := by
-        rw [← s16c167_conj_centralizer_singleton hm]
+        rw [← s16c167_n19_conjSubgroup_centralizer_singleton hm]
         exact E3.conjSubgroup_mono_left g (hIle'.trans inf_le_right)
       have hJleB : conjSubgroup I g ≤ B := by
         rw [← (htriv_or_axis u hu).resolve_left hnu]
@@ -645,11 +529,11 @@ theorem s16c167_twenty_two_cap (D : Data G) {V L : Subgroup G}
       exact absurd hone (by norm_num)
     · exfalso
       have hIle : imgTil ⊥ V hV I ≤ fixV (Subgroup.zpowers t') :=
-        fun e he => (mem_fixV_zpowers t' e).2 (htriv' e he)
+        fun e he => (ASVolI.ChH.mem_fixV_zpowers t' e).2 (htriv' e he)
       have hIle' : I ≤ V ⊓ centralizer ({m'} : Set G) :=
         (s16c167_imgTil_le_iff hV (hΔ.2.1 I hI) inf_le_left).1 (by rwa [hfixVt'] at hIle)
       have hJle : conjSubgroup I g ≤ centralizer ({u'} : Set G) := by
-        rw [← s16c167_conj_centralizer_singleton hm']
+        rw [← s16c167_n19_conjSubgroup_centralizer_singleton hm']
         exact E3.conjSubgroup_mono_left g (hIle'.trans inf_le_right)
       have hJleB : conjSubgroup I g ≤ B := by
         rw [← (htriv_or_axis u' hu').resolve_left hnu']
@@ -675,7 +559,7 @@ theorem s16c167_twenty_two_cap (D : Data G) {V L : Subgroup G}
         _ = g⁻¹ * (m' * (g * j * g⁻¹) * m'⁻¹) * g := by rw [hval]
         _ = u' * j * u'⁻¹ := by rw [hm']; group
   set C : Subgroup G := U ⊓ centralizer (conjSubgroup V g : Set G) with hCdef
-  have hU2 : IsPGroup 2 U := B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hUV hV)
+  have hU2 : IsPGroup 2 U := G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hUV hV)
   have hJ₀mem : conjSubgroup a₀ g ∈ deltaConj Δ g := ⟨a₀, by
     rw [hΔab₀]; exact Set.mem_insert_iff.2 (Or.inl rfl), rfl⟩
   have hΓ : deltaConj Δ g = {conjSubgroup a₀ g, conjSubgroup b₀ g} := by

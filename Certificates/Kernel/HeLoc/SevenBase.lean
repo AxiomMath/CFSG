@@ -5,6 +5,8 @@ public import Certificates.Kernel.HeLoc.SevenMem0
 public import Certificates.Kernel.HeLoc.SevenMem1
 public import Certificates.Kernel.HeLoc.SevenMem2
 public import Certificates.Kernel.HeLoc.Mem
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Kernel.SporSch.HeT.Out2116
 
 public section
 
@@ -63,12 +65,6 @@ theorem gp_mem (k : Nat)
     (hk : k < 75) : gp k ∈ heAutGroup ∧ (gp k ∈ heP ↔ FL.getD k 0 = 0) :=
   (mem_of_memB (perm_k k hk) (nf_k k hk).1 (nf_k k hk).2 fun c hc => memB_k k c hk hc).2
 
-theorem lit3_0 (a b c : Array Nat) : (#[a, b, c] : Array (Array Nat))[0]! = a := rfl
-theorem lit3_1 (a b c : Array Nat) : (#[a, b, c] : Array (Array Nat))[1]! = b := rfl
-theorem lit3_2 (a b c : Array Nat) : (#[a, b, c] : Array (Array Nat))[2]! = c := rfl
-theorem lit2_0 (a b : Array Nat) : (#[a, b] : Array (Array Nat))[0]! = a := rfl
-theorem lit2_1 (a b : Array Nat) : (#[a, b] : Array (Array Nat))[1]! = b := rfl
-
 theorem trans_eq (j : Nat) (hj : j < 57) : heSevenTransporters[j]! = unpack 8330 14 (A (2 + j)) := by
   rw [heSevenTransporters, getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn,
     show j + 2 = 2 + j by omega]
@@ -79,13 +75,13 @@ theorem repIx_lt (i : Nat) : repIx i < 75 := by
   cases Nat.beq i 0 <;> cases Nat.beq i 1 <;> decide
 
 theorem reps_eq (i : Nat) (hi : i < 3) : heSevenReps[i]! = unpack 8330 14 (A (repIx i)) := by
-  rw [heSevenReps, heSevenC0Gens, heSevenC1Gens, heSevenC2Gens, lit3_0, lit3_0, lit3_0]
+  rw [heSevenReps, heSevenC0Gens, heSevenC1Gens, heSevenC2Gens, CFSG.lit3_0, CFSG.lit3_0, CFSG.lit3_0]
   interval_cases i
-  · rw [lit3_0]
+  · rw [CFSG.lit3_0]
     exact arr_eq 59 (by norm_num)
-  · rw [lit3_1]
+  · rw [CFSG.lit3_1]
     exact arr_eq 65 (by norm_num)
-  · rw [lit3_2]
+  · rw [CFSG.lit3_2]
     exact arr_eq 70 (by norm_num)
 
 theorem rec_lt : ∀ j < 57, heSevenRec.getD j 0 < 3 := by decide
@@ -130,3 +126,14 @@ theorem eq_of_P
 end CertificateChecks.KernelHeLoc.Seven
 
 end
+
+namespace CertificateChecks.KernelHeLoc.Seven
+open CFSG.Sporadic.HeldB
+set_option maxRecDepth 400000
+
+public theorem pfaith : ∀ x ∈ heP, ∀ y ∈ heP, (x ∈ heP ↔ y ∈ heP) →
+    (∀ b (hb : b ∈ bs), (x ⟨b, bs_lt b hb⟩ : Nat) = y ⟨b, bs_lt b hb⟩) → x = y :=
+  fun x hx y hy _ hb => faithful x (heP_le_heAutGroup hx) y (heP_le_heAutGroup hy)
+    (iff_of_true hx hy) hb
+
+end CertificateChecks.KernelHeLoc.Seven

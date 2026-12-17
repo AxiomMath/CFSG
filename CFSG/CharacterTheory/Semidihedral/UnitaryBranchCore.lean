@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.DefectZeroSylow.Main
 public import CFSG.Permutation.SylowTrivialIntersection
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
@@ -140,19 +142,6 @@ theorem isComplement'_ker_transfer {X : Type*} [Group X] [Finite X] (K : Subgrou
 
 
 
-
-theorem card_dvd_card_of_free {H X : Type*} [Group H] [MulAction H X] [Finite H] [Finite X]
-    (hfree : ∀ (h : H) (x : X), h • x = x → h = 1) : Nat.card H ∣ Nat.card X := by
-  classical
-  have := Fintype.ofFinite (Quotient (MulAction.orbitRel H X))
-  rw [Nat.card_congr (MulAction.selfEquivSigmaOrbitsQuotientStabilizer H X), Nat.card_sigma]
-  apply Finset.dvd_sum
-  intro ω _
-  have hstab : MulAction.stabilizer H ω.out = ⊥ := by
-    ext h
-    rw [MulAction.mem_stabilizer_iff, Subgroup.mem_bot]
-    exact ⟨hfree h _, fun h1 => h1 ▸ one_smul _ _⟩
-  rw [hstab, Nat.card_congr (QuotientGroup.quotientBot (G := H)).toEquiv]
 
 theorem eq_of_sq_eq_one_of_isCyclic {K : Type*} [Group K] [Finite K] [IsCyclic K] {a b : K}
     (ha : a ^ 2 = 1) (ha1 : a ≠ 1) (hb : b ^ 2 = 1) (hb1 : b ≠ 1) : a = b := by
@@ -418,7 +407,7 @@ theorem exists_sylow_of_centralizer_data {G : Type} [Group G] [Finite G]
       rw [h0] at hGfac
       simp at hGfac
       exact (Nat.card_pos (α := G)).ne' hGfac)]
-    rw [Finsupp.add_apply, hp.factorization_pow, Finsupp.single_eq_same,
+    rw [add_apply, hp.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (fun h => hp.one_lt.ne'
         (Nat.Coprime.eq_one_of_dvd hcopG h)), add_zero]
   have he3 : e ≤ 3 * f := by
@@ -496,7 +485,7 @@ theorem exists_sylow_of_centralizer_data {G : Type} [Group G] [Finite G]
         have : ω.1 ∈ Q ⊓ N := ⟨ω.2.1, hωN⟩
         rw [hQN] at this
         exact ω.2.2 this
-      have hdvdΩ : Nat.card H ∣ Nat.card Ω := card_dvd_card_of_free hfree
+      have hdvdΩ : Nat.card H ∣ Nat.card Ω := card_dvd_of_free hfree
       have hΩ : Nat.card Ω = p ^ e - p ^ f := by
         have h1 : Nat.card Ω = ((Q : Set G) \ (Q₀ : Set G)).ncard := by
           rw [← Nat.card_coe_set_eq]
@@ -529,7 +518,7 @@ theorem exists_sylow_of_centralizer_data {G : Type} [Group G] [Finite G]
         omega
       have : Group.IsNilpotent P := (Sylow.isPGroup P).isNilpotent
       obtain ⟨g, hgN, hgQ₀⟩ :=
-        IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+        exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
       have hgQ₀' : (g : G) ∉ Q₀ := fun h => hgQ₀ h
       set g' : G := (g : G) with hg'
       have hgnorm : ∀ a ∈ Q₀, g'⁻¹ * a * g' ∈ Q₀ := by

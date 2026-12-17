@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSp
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Embed
 public import CFSG.LieType.Universal.SymplecticExtras.Matrices
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Pairs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,7 +33,7 @@ variable {F : Type} [Field F] {n p : ℕ}
 
 theorem mat_spDiag (u : Fin n → Fˣ) :
     mat n F (spDiag u) = diagonal fun x => ((TableBSymp.pairedUnits u x : Fˣ) : F) := by
-  rw [CFSG.LieType.Universal.Symplectic.SpExtras.mat_apply, coe_spDiag, TauCeti.diagGL_coe]
+  rw [CFSG.LieType.Universal.Symplectic.SpExtras.mat_apply, coe_spDiag, Matrix.GeneralLinearGroup.coe_diagonal_apply]
 
 theorem mat_torusElt [NeZero p] {ζ : Fˣ} (hζ : ζ ^ p = 1) (β : Fin n → ZMod p) :
     mat n F (torusElt ζ β) = diagonal fun x => ((ζ ^ (spWt β x).val : Fˣ) : F) := by
@@ -48,14 +49,6 @@ theorem frameHom_eq_torusElt {G : Type} [Group G] [NeZero p] (ψ : StatedSp n F 
     (A₀ : StatedSp n F) {ζ : Fˣ} (hζ : ζ ^ p = 1) (t : Fin n → ZMod p) :
     frameHom ψ A₀ hζ (ofAdd t) = ψ (A₀ * torusElt ζ t * A₀⁻¹) :=
   rfl
-
-theorem eq_of_pow_val_eq [NeZero p] {ζ : Fˣ} (hζo : orderOf ζ = p) {a b : ZMod p}
-    (h : ζ ^ a.val = ζ ^ b.val) : a = b := by
-  have h1 := pow_eq_pow_iff_modEq.mp h
-  rw [hζo] at h1
-  have h2 : a.val % p = b.val % p := h1
-  rw [Nat.mod_eq_of_lt (ZMod.val_lt a), Nat.mod_eq_of_lt (ZMod.val_lt b)] at h2
-  exact ZMod.val_injective p h2
 
 @[expose] def WtPres (β : Fin n → ZMod p) (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) :
     Prop :=

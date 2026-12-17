@@ -52,7 +52,7 @@ theorem i271h_center_eq_bot {K : Type} [Group K] [Finite K]
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   by_cases hp3' : p = 3
   · subst hp3'
-    rcases CFSG.AGLEmbedding.eq_six_or_seven_of_center hn e hp hp2 hZ (isPGroup_center hp hcore)
+    rcases CFSG.AGLEmbedding.eq_six_or_seven_of_center hn e hp hp2 hZ (Lemma55Ns.t4_isPGroup_center hp hcore)
       with h | h
     · exact hnp (h ▸ (by norm_num : 3 ∣ 6))
     · exact h73 ⟨rfl, h⟩
@@ -85,7 +85,7 @@ theorem i271AltNdiv_holds : I271AltNdiv := by
   by_cases h73 : p = 3 ∧ n = 7
   · obtain ⟨rfl, rfl⟩ := h73
     exact i271h_isInGOne_of_centGenI hBel hBN h4
-      (le_centGenI_of_seven (stab_le_normalizer B K) (elem_mono hBel inf_le_left) hodd e)
+      (le_centGenI_of_seven (stab_le_normalizer B K) (IsElemAbelian.mono hBel inf_le_left) hodd e)
   · have hZ : Subgroup.center ↥K = ⊥ := i271h_center_eq_bot hp hpodd hOK hn e hnp h73
     have hn6 : n ≠ 6 := by
       intro h6
@@ -112,7 +112,7 @@ theorem i271AltNdiv_holds : I271AltNdiv := by
         | (exfalso; revert hp; norm_num)
     have hpn : p ≤ n := by
       have hdvdK := i116e_dvd_card hp hH.core hH.comp
-      obtain ⟨φ⟩ := exists_mulEquiv_of_center_eq_bot hZ e
+      obtain ⟨φ⟩ := GL83.PiGen.exists_mulEquiv_of_center_eq_bot hZ e
       have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)
       rw [Nat.card_congr φ.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
         Fintype.card_fin] at hdvdK
@@ -125,7 +125,7 @@ theorem i271AltNdiv_holds : I271AltNdiv := by
     have hnk : n = n / p * p + n % p := by rw [mul_comm]; exact (Nat.div_add_mod n p).symm
     have horb := i271h_orbit_card_le hp3 hk hcpos hcp hnk hn hn6 hBel hKc hZ e hrank
     set π := permHom (stab_le_normalizer B K) hn hn6 e with hπ
-    have hApg : IsPGroup p (stab B K) := isPGroup_of_elem (elem_mono hBel inf_le_left)
+    have hApg : IsPGroup p (stab B K) := IsElemAbelian.isPGroup (IsElemAbelian.mono hBel inf_le_left)
     have hRpg : IsPGroup p π.range :=
       hApg.of_surjective π.rangeRestrict π.rangeRestrict_surjective
     have hnp' : ¬ p ∣ Fintype.card (Fin n) := by simpa using hnp

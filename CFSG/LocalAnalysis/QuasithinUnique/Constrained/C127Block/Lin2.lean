@@ -19,12 +19,6 @@ open MAut
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem isSolvable_of_card_six {A : Type*} [Group A] [Finite A] (h : Nat.card A = 6) :
-    Group.IsSolvable A := by
-  have := Fintype.ofFinite A
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 1) (b := 1)
-    Nat.prime_two Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, h]; norm_num)
-
 theorem natural_realizes_injective {V : Type} [CommGroup V] {K' : Type} [Field K']
     {H : Subgroup (MulAut V)} {U Z : Subgroup V} {π : ↥(StatedSL 2 K') →* ↥H}
     (h : (FFModel.nat (StatedSL 2 K')).RealizesVia H U Z π) : Function.Injective π := by
@@ -69,7 +63,7 @@ theorem isSolvable_statedSL_of_card_two {K' : Type} [Field K'] [Finite K'] (h : 
     norm_num
   have : Finite ↥(StatedSL 2 K') :=
     Finite.of_equiv _ (specialLinearGroupEquivStatedSL 2 K').toEquiv
-  exact isSolvable_of_card_six hc
+  exact LocalAnalysis.GLTheoremA.amb_isSolvable_of_card_six hc
 
 theorem isLin2Type_of_natural_shape {V K : Subgroup G} (hV : IsElemAbelian 2 V)
     (hKN : K ≤ Subgroup.normalizer (V : Set G)) (hshort : IsShort2 K) (hUV : blockU K ≤ V)

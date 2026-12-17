@@ -73,15 +73,6 @@ theorem glaPrimeCoreOf_normalized {M : Type} [Group M] (Y : Subgroup M) :
   refine Subgroup.mem_map.2 ⟨⟨y, hy⟩ * m * ⟨y, hy⟩⁻¹, ?_, rfl⟩
   exact (GLAPPrimeCore.normal 3 ↥Y).conj_mem m hm ⟨y, hy⟩
 
-theorem coprime_card_glaPrimeCoreOf {M : Type} [Group M] [Finite M] (Y : Subgroup M) :
-    Nat.Coprime 3 (Nat.card (GLAPPrimeCoreOf 3 Y)) := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have h := CFSG.pPrimeCore_coprime_card (p := 3) (G := ↥Y)
-  have : Nat.card (GLAPPrimeCoreOf 3 Y) = Nat.card (GLAPPrimeCore 3 ↥Y) :=
-    Subgroup.card_map_of_injective Subtype.val_injective
-  rw [this]
-  exact h
-
 theorem isPGroup_two_of_index {M : Type} [Group M] [Finite M] (I X C : Subgroup M) [I.Normal]
     (hIX : I ≤ X) (hA : GLAPPrimeCoreOf 3 (I ⊓ C) = ⊥) {a b : ℕ} (hO : I.index = 2 ^ a * 3 ^ b) :
     IsPGroup 2 (GLAPPrimeCoreOf 3 (X ⊓ C)) := by

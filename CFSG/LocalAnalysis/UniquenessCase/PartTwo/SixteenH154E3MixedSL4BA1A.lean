@@ -43,13 +43,13 @@ theorem s16h_sl4_bad_k_eq_one
     have hq' := D.sig_prime q hq
     have hV := h.hyp151.isElemAbelian
     have hc : s16h_H5Cfg (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) t :=
-      ⟨s15_Infra_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+      ⟨s15_LP_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
     have hBB : s16h_BlockBound (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) q 1 :=
       s16h_sl4_row_block_bound_one hc hrow hq'.1 hq'.2 hq3
     obtain ⟨E, hEM, hEab, hEX⟩ :=
       s16h_exists_Eb_of_blockBound_one_two D h (le_of_eq hs2) hq (S.hx.three_le q hq) hBB
     exact absurd (hbad q hq E hEM hEab) (not_lt.2 hEX)
   obtain ⟨q, hq⟩ := S.hx.sig_nonempty
-  exact Data.k_eq_one_of_three_mem D S.hSig hσ ((key q hq) ▸ hq)
+  exact s16c13beta_main_k_eq_one D S.hSig hσ ((key q hq) ▸ hq)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

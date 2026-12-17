@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbMin
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,34 +13,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUpLit.BHS6 CFSG.
 open scoped commutatorElement Pointwise
 
 section Helpers
-
-theorem centralizer_zpowers_eq {Γ : Type*} [Group Γ] (u : Γ) :
-    Subgroup.centralizer ((Subgroup.zpowers u : Subgroup Γ) : Set Γ) =
-      Subgroup.centralizer ({u} : Set Γ) := by
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    exact h u (Subgroup.mem_zpowers u)
-  · intro h x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact (Commute.zpow_left (show Commute u g from h) k).eq
-
-theorem isPGroup_zpowers_of_sq {Γ : Type*} [Group Γ] {u : Γ} (hu2 : u ^ 2 = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers u) := by
-  by_cases hu : u = 1
-  · subst hu
-    exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, orderOf_one]; norm_num)
-  · have hord : orderOf u = 2 := by
-      have hd : orderOf u ∣ 2 := orderOf_dvd_of_pow_eq_one hu2
-      rcases (Nat.dvd_prime Nat.prime_two).mp hd with h | h
-      · exact absurd (orderOf_eq_one_iff.mp h) hu
-      · exact h
-    exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord]; norm_num)
-
-theorem zpowers_ne_bot {Γ : Type*} [Group Γ] {u : Γ} (hu : u ≠ 1) :
-    Subgroup.zpowers u ≠ ⊥ := fun h =>
-  hu (Subgroup.zpowers_eq_bot.mp h)
 
 theorem exists_central_involution {Γ : Type*} [Group Γ] [Finite Γ] {T : Subgroup Γ} (hT1 : T ≠ ⊥)
     (hT2 : IsPGroup 2 ↥T) :
@@ -155,7 +130,7 @@ theorem inf_centralizer_ne_of_pCore_bot {G : Subgroup (MulAut V)} (ho2 : pCore 2
     rw [this, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers c k
   have hc2 : c ^ 2 = 1 := Subtype.ext (by simpa [hcu] using hu2)
-  have hle : Subgroup.zpowers c ≤ pCore 2 ↥G := le_sSup ⟨hn, isPGroup_zpowers_of_sq hc2⟩
+  have hle : Subgroup.zpowers c ≤ pCore 2 ↥G := le_sSup ⟨hn, GroupTheory.isPGroup_zpowers_of_sq_eq_one hc2⟩
   rw [ho2] at hle
   have hc1 : c = 1 := Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers c))
   exact hu1 (hcu ▸ congrArg Subtype.val hc1)
@@ -176,16 +151,16 @@ theorem Emb4Pre.core (hV : ∀ v : V, v ^ 2 = 1) {G T Y : Subgroup (MulAut V)}
   have hsm : Smaller H G :=
     Or.inl (lt_of_not_ge fun hge => hHne (Subgroup.eq_of_le_of_card_ge hHG hge))
   have hadm : Adm4 H S Y := ⟨hSH, hS1, hS2, hYH, hsub, h.adm.hperf, h.adm.hcls⟩
-  obtain ⟨X₁, hX₁⟩ := h.ih V hV H hsm (isKGroup_of_le h.kgroup hHG) S Y hadm
+  obtain ⟨X₁, hX₁⟩ := h.ih V hV H hsm (cbvIsKGroup h.kgroup hHG) S Y hadm
   by_cases hYX : Y = X₁
   · rw [hYX]
     exact hX₁.2.2.1
   exfalso
-  have hcent := centralizer_zpowers_eq u
+  have hcent := centralizer_zpowers_om u
   have hadmG : Adm4 G (Subgroup.zpowers u) X₁ :=
     { hTG := Subgroup.zpowers_le.mpr huG
-      hT1 := zpowers_ne_bot hu1
-      hT2 := isPGroup_zpowers_of_sq hu2
+      hT1 := zpowers_ne_bot_of_ne_one hu1
+      hT2 := GroupTheory.isPGroup_zpowers_of_sq_eq_one hu2
       hYC := by rw [hcent]; exact hX₁.2.1
       hsub := by rw [hcent]; exact hX₁.2.2.1
       hperf := hX₁.commutator_eq_self hV h.adm.hperf h.adm.hcls
@@ -241,7 +216,7 @@ theorem CentHyp.cent {G T Y : Subgroup (MulAut V)} (h : CentHyp G T Y) :
       (Y.subgroupOf (G ⊓ Subgroup.centralizer ({s} : Set (MulAut V)))).IsSubnormal := by
     intro s hsT hs1 hs2
     have hsG : s ∈ G := h.hTG hsT
-    refine h.core hsG hs1 hs2 (zpowers_ne_bot hz1) (isPGroup_zpowers_of_sq hz2) ?_ ?_ ?_
+    refine h.core hsG hs1 hs2 (zpowers_ne_bot_of_ne_one hz1) (GroupTheory.isPGroup_zpowers_of_sq_eq_one hz2) ?_ ?_ ?_
     · intro x hx
       refine ⟨Subgroup.zpowers_le.mpr hzG hx, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_⟩
       rw [Set.mem_singleton_iff] at ha
@@ -266,7 +241,7 @@ theorem CentHyp.cent {G T Y : Subgroup (MulAut V)} (h : CentHyp G T Y) :
   have hTK : T ≤ G ⊓ Subgroup.centralizer (Y : Set (MulAut V)) := fun x hx =>
     ⟨h.hTG hx, Subgroup.mem_centralizer_iff.mpr fun y hy => (hYT y hy x hx).symm⟩
   obtain ⟨c, hcK, hc⟩ := exists_conj_le_of_maximal hTK h.hT2 h.sylow
-    (P := Subgroup.zpowers t) (Subgroup.zpowers_le.mpr ht) (isPGroup_zpowers_of_sq ht2)
+    (P := Subgroup.zpowers t) (Subgroup.zpowers_le.mpr ht) (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2)
   have hsT : c * t * c⁻¹ ∈ T := hc ⟨t, Subgroup.mem_zpowers t, by simp [MulAut.conj_apply]⟩
   have hs1 : c * t * c⁻¹ ≠ 1 := fun h1 => ht1 (by simpa using h1)
   have hs2 : (c * t * c⁻¹) ^ 2 = 1 := by

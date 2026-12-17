@@ -2,10 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreDefs
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreInsideWit
-public import Certificates.Certificate712571
-public import Certificates.Certificate712572
-public import Certificates.Certificate712573
-import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusInsideCode
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreInsideA8
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreInsideGe
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreInsideSat
@@ -13,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreNormLe
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusInsideCodeBase
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusInsideImg
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusInsideList
+import Certificates.Kernel.ExcIns.Census
 
 public section
 
@@ -47,15 +44,15 @@ theorem excCoreInside_of_insideCensus {m : Fin 6} {τ : Tag}
   · exact hflag hS d hfl
 
 theorem excCoreInside_F4 : ExcCoreInside 0 .F4 :=
-  excCoreInside_of_insideCensus (Or.inl rfl) ExcRaw.insideCensus_F4
+  excCoreInside_of_insideCensus (Or.inl rfl) ExcInsK.insideCensus0
     fun _ _ hfl => absurd hfl (not_insideFlag (Or.inl rfl))
 
 theorem excCoreInside_E7 : ExcCoreInside 4 .E7 :=
-  excCoreInside_of_insideCensus (Or.inr (Or.inr (Or.inl rfl))) ExcRaw.insideCensus_E7
+  excCoreInside_of_insideCensus (Or.inr (Or.inr (Or.inl rfl))) ExcInsK.insideCensus4
     fun _ _ hfl => absurd hfl (not_insideFlag (Or.inr rfl))
 
 theorem excCoreInside_E8 : ExcCoreInside 5 .E8 :=
-  excCoreInside_of_insideCensus (Or.inr (Or.inr (Or.inr rfl))) ExcRaw.insideCensus_E8
+  excCoreInside_of_insideCensus (Or.inr (Or.inr (Or.inr rfl))) ExcInsK.insideCensus5
     fun hS d hfl => by
       unfold ExcRaw.InsideFlag at hfl
       rcases hfl with ⟨h | h, -⟩ | ⟨-, ⟨w⟩⟩

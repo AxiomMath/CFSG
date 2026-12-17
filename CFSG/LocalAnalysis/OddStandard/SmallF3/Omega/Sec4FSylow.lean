@@ -62,7 +62,7 @@ theorem sec4F_exists_normalizer_elt {P : Subgroup G} (hP2 : IsPGroup 2 P)
     exact hPQne (le_antisymm hPQ (Subgroup.subgroupOf_eq_top.mp htop))
   have : Group.IsNilpotent ↥Q := Q.isPGroup.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥Q)
-  obtain ⟨y, hy_norm, hy_H⟩ := _root_.IsConcreteLE.exists_of_lt (hnc H hHlt)
+  obtain ⟨y, hy_norm, hy_H⟩ := _root_.exists_mem_notMem_of_lt (hnc H hHlt)
   have hyQ : (y : G) ∈ Q := y.2
   have hy_normP : (y : G) ∈ normalizer (P : Set G) := by
     have hmap := Subgroup.le_normalizer_map (f := (Q : Subgroup G).subtype) (H := H)

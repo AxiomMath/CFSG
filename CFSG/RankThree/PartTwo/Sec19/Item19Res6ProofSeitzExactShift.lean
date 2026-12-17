@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofSeitzExact
 public import CFSG.LieType.SeitzGeneration.UnitaryOuterB12
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -9,20 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec19
 
 open Matrix CFSG.LieType.SeitzGeneration CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag
-
-theorem pow_mul_eq_smul_mul_pow {K : Type} [Field K] {X M : Matrix (Fin 3) (Fin 3) K} {d : K}
-    (hXM : X * M = d • (M * X)) (m : ℕ) : X ^ m * M = d ^ m • (M * X ^ m) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    calc X ^ (m + 1) * M = X ^ m * (X * M) := by rw [pow_succ, Matrix.mul_assoc]
-      _ = X ^ m * (d • (M * X)) := by rw [hXM]
-      _ = d • (X ^ m * (M * X)) := by rw [Matrix.mul_smul]
-      _ = d • ((X ^ m * M) * X) := by rw [Matrix.mul_assoc]
-      _ = d • ((d ^ m • (M * X ^ m)) * X) := by rw [ih]
-      _ = d • (d ^ m • (M * X ^ m * X)) := by rw [Matrix.smul_mul]
-      _ = d ^ (m + 1) • (M * X ^ (m + 1)) := by
-          rw [smul_smul, pow_succ' d m, pow_succ X m, ← Matrix.mul_assoc]
 
 theorem mul_comm_of_smul {K : Type} [Field K] {g X M : Matrix (Fin 3) (Fin 3) K} {c d : K}
     (hgM : g * M = c • (M * g)) (hXM : X * M = d • (M * X)) (hcd : c * d = 1) :
@@ -53,11 +40,11 @@ theorem fixU_le_exactClosure_of_shift {ℓ f : ℕ} {K : Type} [Field K] (h : Un
     intro M hM
     simp only [outerHeisLines, Set.mem_insert_iff, Set.mem_singleton_iff] at hM
     rcases hM with rfl | rfl | rfl | rfl
-    · rw [det_heisC_gen]; exact hα0
+    · rw [Item19Res5Proof.det_heisC]; exact hα0
     · rw [det_heisD]; exact pow_ne_zero _ hω0
-    · rw [Matrix.det_mul, det_heisC_gen, det_heisD]
+    · rw [Matrix.det_mul, Item19Res5Proof.det_heisC, det_heisD]
       exact mul_ne_zero hα0 (pow_ne_zero _ hω0)
-    · rw [Matrix.det_mul, det_heisC_gen, Matrix.det_pow, det_heisD]
+    · rw [Matrix.det_mul, Item19Res5Proof.det_heisC, Matrix.det_pow, det_heisD]
       exact mul_ne_zero hα0 (pow_ne_zero _ (pow_ne_zero _ hω0))
   have hc3 : ∀ (A M : Matrix (Fin 3) (Fin 3) K) (c : K), A.det = 1 → M.det ≠ 0 →
       A * M = c • (M * A) → c ^ 3 = 1 := by
@@ -144,13 +131,13 @@ theorem fixU_le_exactClosure_of_shift {ℓ f : ℕ} {K : Type} [Field K] (h : Un
   simp only [outerHeisLines, Set.mem_insert_iff, Set.mem_singleton_iff] at hM
   rcases hM with rfl | rfl | rfl | rfl
   · exact hfin g (Ds ^ (3 - i)) (heisC α) (ω ^ i) (ω ^ (3 - i)) hmC (hpowD _) hgM
-      (by rw [hDpow]; exact pow_mul_eq_smul_mul_pow hDC (3 - i)) (hcdA i hi)
+      (by rw [hDpow]; exact pow_mul_eq_smul hDC (3 - i)) (hcdA i hi)
   · exact hfin g (s ^ i) (heisD ω) (ω ^ i) ((ω ^ 2) ^ i) hmD (hpows i) hgM
-      (by rw [hsPow]; exact pow_mul_eq_smul_mul_pow hSD i) (hcdD i)
+      (by rw [hsPow]; exact pow_mul_eq_smul hSD i) (hcdD i)
   · exact hfin g (Ds ^ (3 - i)) (heisC α * heisD ω) (ω ^ i) (ω ^ (3 - i)) hmCD (hpowD _) hgM
-      (by rw [hDpow]; exact pow_mul_eq_smul_mul_pow hDCD (3 - i)) (hcdA i hi)
+      (by rw [hDpow]; exact pow_mul_eq_smul hDCD (3 - i)) (hcdA i hi)
   · exact hfin g (Ds ^ (3 - i)) (heisC α * heisD ω ^ 2) (ω ^ i) (ω ^ (3 - i)) hmCD2
-      (hpowD _) hgM (by rw [hDpow]; exact pow_mul_eq_smul_mul_pow hDCD2 (3 - i)) (hcdA i hi)
+      (hpowD _) hgM (by rw [hDpow]; exact pow_mul_eq_smul hDCD2 (3 - i)) (hcdA i hi)
 
 end CFSG.RankThree.PartTwo.Sec19
 

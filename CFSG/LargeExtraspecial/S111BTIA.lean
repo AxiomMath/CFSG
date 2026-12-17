@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S3Fusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.LargeExtraspecial.S11
 open Subgroup
 
 variable {H : Type*} [Group H] [Finite H] {X N L : Subgroup H}
-
-omit [Finite H] in
-theorem exists_mul_of_mem_sup {P N : Subgroup H}
-    (hPN : P ≤ normalizer (N : Set H)) {y : H} (hy : y ∈ P ⊔ N) :
-    ∃ a ∈ P, ∃ b ∈ N, a * b = y := by
-  have hy' : y ∈ ((P ⊔ N : Subgroup H) : Set H) := hy
-  rw [coe_mul_of_left_le_normalizer_right P N hPN] at hy'
-  exact Set.mem_mul.mp hy'
 
 theorem mem_sup_of_conj_mem_of_comm (hLX : L ≤ X)
     (hNn : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hL : IsPGroup 2 L)
@@ -50,9 +43,9 @@ theorem mem_sup_of_conj_mem_of_comm (hLX : L ≤ X)
       have e : (v : H) = (w : H) * ((w⁻¹ * v : X) : H) := by
         rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
       rw [e]
-      exact mul_mem (mem_sup_left hw0) (mem_sup_right hwv)
+      exact mul_mem (Subgroup.mem_sup_left hw0) (Subgroup.mem_sup_right hwv)
     · intro hv
-      obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup hLN hv
+      obtain ⟨a, ha, b, hb, hab⟩ := gmh_exists_mul_of_mem_sup hLN hv
       refine ⟨⟨a, hLX ha⟩, mem_subgroupOf.mpr ha, ?_⟩
       rw [hπeq, mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv, ← hab]
       simpa using hb

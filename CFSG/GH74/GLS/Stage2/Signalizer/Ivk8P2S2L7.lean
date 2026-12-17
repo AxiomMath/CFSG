@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S2L7Theta
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S2L7Aux
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S2L6W
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S2Sev
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -20,7 +21,7 @@ theorem layer_centralizes_pPrimeCore (X : Type) [Group X] [Finite X] :
     ∀ y ∈ layer X, ∀ a ∈ pPrimeCore 2 X, y * a = a * y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsolv : Group.IsSolvable (pPrimeCore 2 X) :=
-    CFSG.LocalAnalysis.ComponentInitial.isSolvable_pPrimeCore_two
+    E2.isSolvable_pPrimeCore_two
   have hsub : (pPrimeCore 2 X).IsSubnormal := (pPrimeCore_normal (p := 2) (G := X)).isSubnormal
   have h := (CFSG.LocalCores.component_solvable_centralizer hsolv hsub).2
   intro y hy a ha
@@ -116,10 +117,10 @@ theorem key_in_layer {r₁ : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
     simp only [map_mul, map_inv] at h1
     rw [h1]
     exact mem_centralizer_iff.2 fun g _ => ((Commute.zpow_right (show Commute g (zBar z) from
-      zBar_central z g) n).eq)
+      Stage1.Main.zbar_central z g) n).eq)
   have hSC : S ≤ Cen z := ctx.S_le_Cen
   have hι : ∀ s : ↥S, toBar z (Subgroup.inclusion hSC s) ∈ L₂ ⊔ SBar S z := fun s =>
-    mem_sup_right ⟨Subgroup.inclusion hSC s, Subgroup.mem_subgroupOf.2 s.2, rfl⟩
+    Subgroup.mem_sup_right ⟨Subgroup.inclusion hSC s, Subgroup.mem_subgroupOf.2 s.2, rfl⟩
   let ι : ↥S →* ↥(L₂ ⊔ SBar S z) :=
     ((toBar z).comp (Subgroup.inclusion hSC)).codRestrict (L₂ ⊔ SBar S z) hι
   obtain ⟨Θ, hΘs, hΘone, hΘsign⟩ := exists_theta m₂ hind₂
@@ -163,7 +164,7 @@ theorem key_in_layer {r₁ : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
     rw [hker_idx] at h1
     rw [hRidx] at h2
     omega
-  have hx : toBar z u ∈ L₂ ⊔ SBar S z := mem_sup_right ⟨u, Subgroup.mem_subgroupOf.2 huS, rfl⟩
+  have hx : toBar z u ∈ L₂ ⊔ SBar S z := Subgroup.mem_sup_right ⟨u, Subgroup.mem_subgroupOf.2 huS, rfl⟩
   obtain ⟨w, hw, hwc⟩ := exists_mul_centralizer_of_commutes m₂ hind₂ hWL hW8 hW4 hx hcomm_W
   have huLC : (u : G) ∈ LC z := by
     have hsign : Equiv.Perm.sign (Θ ⟨toBar z u, hx⟩) = 1 :=
@@ -175,12 +176,12 @@ theorem key_in_layer {r₁ : ℕ} {L₁ L₂ : Subgroup (CentralizerBar z)}
     rw [hprod.1]
     exact ⟨u, Subgroup.mem_subgroupOf.2 huLC, rfl⟩
   have hc₀sup : w⁻¹ * toBar z u ∈ L₁ ⊔ L₂ :=
-    mul_mem (inv_mem (mem_sup_right (hWL hw))) hūL
+    mul_mem (inv_mem (Subgroup.mem_sup_right (hWL hw))) hūL
   have hc₀L₁ : w⁻¹ * toBar z u ∈ L₁ :=
     mem_left_of_centralizes hr₂ m₂ hprod.2.1 hprod.2.2 hc₀sup hwc
   obtain ⟨J, hJ⟩ := exists_component_of_Em_ne_bot hEm
   have hJL : J.map (toBar z) = L₁ :=
-    comp_eq_L1_of_three hsh' (isComponent_map_pPrimeCore hJ)
+    comp_eq_L1_of_three hsh' (Final.Thm6.L20.isComponent_map_bar hJ)
   have hJlayer : J ≤ layer ↥(Cen z) := le_sSup hJ
   rw [← hJL] at hc₀L₁
   obtain ⟨j, hjJ, hj⟩ := hc₀L₁
@@ -275,7 +276,7 @@ theorem lemma17_7B_of (h171 : Prop17_1) : Lemma17_7B := by
   have hsimp : IsSimpleGroup G := (isKProperSimple_iff.1 ctx.std.kps).1
   have hDM : pPrimeCoreOf 2 (Cen z) ≤ Cen z := Subgroup.map_subtype_le _
   have hDn : ∀ m ∈ Cen z, ∀ d ∈ pPrimeCoreOf 2 (Cen z), m * d * m⁻¹ ∈ pPrimeCoreOf 2 (Cen z) :=
-    fun m hm d hd => pPrimeCoreOf_norm hm hd
+    fun m hm d hd => Bender.Thm2.L915.pPrimeCoreOf_conj hm hd
   have hNorm : normalizer (pPrimeCoreOf 2 (Cen z) : Set G) = Cen z :=
     normalizer_eq_of_coatom hcoat hA1 hDM hDn
   have huC : u ∈ Cen z := hNorm ▸ Subgroup.centralizer_le_normalizer _ huD

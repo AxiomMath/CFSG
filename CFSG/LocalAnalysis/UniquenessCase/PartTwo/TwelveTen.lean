@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSixLocal
 import CFSG.LocalAnalysis.WeakClosure81.FourteenTwo
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -85,7 +87,7 @@ theorem exists_card_centralizer_ge_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       rw [← hgen]
       refine iSup₂_le fun F hF => ?_
       exact le_centralizer_of_card_lt_four hV inf_le_left
-        (A1a.le_normalizer_inf hEV (A1a.le_normalizer_centralizer (hEF F hF.1))) (hcon F hF)
+        (A1a.le_normalizer_inf hEV (le_normalizer_centralizer_of (hEF F hF.1))) (hcon F hF)
     obtain ⟨F₀, hF₀⟩ := Sylow.exists_subgroup_card_pow_prime (G := E) p (n := n - 1)
       (by rw [hn]; exact pow_dvd_pow p (by omega))
     have hF₀mem : F₀.map E.subtype ∈ CFSG.SignalizerFunctorTheorem.Coprime.hyperplanes p E := by
@@ -131,7 +133,7 @@ theorem one_lt_rMV (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) {V : Subgrou
     hEel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩ |> congrArg Subtype.val
   have hBel : IsElemAbelian p B :=
     ⟨⟨⟨fun a b => Subtype.ext (hEab a (hBE a.2) b (hBE b.2))⟩⟩, fun x hx => hEel.2 x (hBE hx)⟩
-  have hBnc : ¬ IsCyclic B := uc22p22n_not_isCyclic_of_card hp hBel hBcard.ge
+  have hBnc : ¬ IsCyclic B := s16k_not_isCyclic_of_elemAbelian hp hBel hBcard.ge
   have hBp : IsPGroup p B := IsPGroup.of_card hBcard
   have hBU : UniqueMax D.M B := h61 p hpσ B (hBE.trans hEM) hBp hBnc
   set W : Subgroup G := U ⊓ centralizer (B : Set G) with hW

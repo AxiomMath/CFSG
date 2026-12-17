@@ -4,6 +4,7 @@ module
 public import Certificates.Data.Kernel.HexaK
 public import CFSG.Certificates.Kernel.BfsPinAlg
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaTests
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -14,64 +15,33 @@ open CFSG.Monster.B.Co2.Native CFSG.RankThree.Native CFSG.ComponentClassificatio
 open CFSG.ComponentClassification.AS81.HeSylow
 open CFSG.KLie.CT (anyN sumN andB orB notB)
 
-theorem andB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by cases a <;> rfl
-theorem orB_eq (a b : Bool) : CFSG.KLie.CT.orB a b = (a || b) := by cases a <;> rfl
-theorem notB_eq (a : Bool) : CFSG.KLie.CT.notB a = !a := by cases a <;> rfl
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
   cases h : Nat.beq a b
   · exact beq_false_of_ne (Nat.ne_of_beq_eq_false h)
   · exact beq_iff_eq.2 (Nat.eq_of_beq_eq_true h)
 
-theorem blt_eq_decide (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  cases h : Nat.blt a b
-  · exact (decide_eq_false fun h' => by rw [Nat.blt_eq.mpr h'] at h; cases h).symm
-  · exact (decide_eq_true (Nat.blt_eq.mp h)).symm
-
-theorem all_map_congr {α β : Type} {l : List α} {f : α → β} {p : β → Bool} {q : α → Bool}
-    (h : ∀ a ∈ l, p (f a) = q a) : (l.map f).all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    rw [List.map_cons, List.all_cons, List.all_cons, h x List.mem_cons_self,
-      ih fun a ha => h a (List.mem_cons_of_mem x ha)]
-
-theorem any_map_congr {α β : Type} {l : List α} {f : α → β} {p : β → Bool} {q : α → Bool}
-    (h : ∀ a ∈ l, p (f a) = q a) : (l.map f).any p = l.any q := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    rw [List.map_cons, List.any_cons, List.any_cons, h x List.mem_cons_self,
-      ih fun a ha => h a (List.mem_cons_of_mem x ha)]
-
 theorem all_congr_mem {α : Type} {l : List α} {p q : α → Bool} (h : ∀ a ∈ l, p a = q a) :
     l.all p = l.all q := by
-  simpa using all_map_congr (f := id) h
-
-theorem any_congr_mem {α : Type} {l : List α} {p q : α → Bool} (h : ∀ a ∈ l, p a = q a) :
-    l.any p = l.any q := by
-  simpa using any_map_congr (f := id) h
+  simpa using all_mapL (f := id) h
 
 variable {n w : Nat}
 
 theorem _root_.CFSG.KC.BfsPin.PP.conjK {g y : Nat} (hg : PP n w g) (hy : PP n w y) :
     PP n w (conj n w g y) := by
   unfold CFSG.KC.HexaK.conj
-  rw [strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP]
   exact hg.mul (hy.mul hg.inv)
 
 theorem _root_.CFSG.KC.BfsPin.PP.conjInvK {g y : Nat} (hg : PP n w g) (hy : PP n w y) :
     PP n w (conjInv n w g y) := by
   unfold CFSG.KC.HexaK.conjInv
-  rw [strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP]
   exact hg.inv.mul (hy.mul hg)
 
 theorem _root_.CFSG.KC.BfsPin.PP.commuK {g h : Nat} (hg : PP n w g) (hh : PP n w h) :
     PP n w (commu n w g h) := by
   unfold CFSG.KC.HexaK.commu
-  rw [strictN_eq', strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
   exact (hg.mul hh).mul (hg.inv.mul hh.inv)
 
 theorem _root_.CFSG.KC.BfsPin.PP.pow4K {a : Nat} (ha : PP n w a) : PP n w (pow4 n w a) :=
@@ -83,26 +53,26 @@ theorem mulN_PP {a b : Nat} (ha : PP n w a) (hb : PP n w b) :
 theorem conjA_PP {g y : Nat} (hg : PP n w g) (hy : PP n w y) :
     conjA n (unpack n w g) (unpack n w y) = unpack n w (conj n w g y) := by
   unfold conjA CFSG.KC.HexaK.conj
-  rw [strictN_eq', invCand_PP hg, compA_PP hy hg.inv, compA_PP hg (hy.mul hg.inv)]
+  rw [CFSG.KS.PF.strictN_eqP, invCand_PP hg, compA_PP hy hg.inv, compA_PP hg (hy.mul hg.inv)]
   rfl
 
 theorem conjInvA_PP {g y : Nat} (hg : PP n w g) (hy : PP n w y) :
     conjInvA n (unpack n w g) (unpack n w y) = unpack n w (conjInv n w g y) := by
   unfold conjInvA CFSG.KC.HexaK.conjInv
-  rw [strictN_eq', invCand_PP hg, compA_PP hy hg, compA_PP hg.inv (hy.mul hg)]
+  rw [CFSG.KS.PF.strictN_eqP, invCand_PP hg, compA_PP hy hg, compA_PP hg.inv (hy.mul hg)]
   rfl
 
 theorem commutatorA_PP {g h : Nat} (hg : PP n w g) (hh : PP n w h) :
     commutatorA n (unpack n w g) (unpack n w h) = unpack n w (commu n w g h) := by
   unfold commutatorA CFSG.KC.HexaK.commu
-  rw [strictN_eq', strictN_eq', invCand_PP hg, invCand_PP hh, compA_PP hg hh,
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP, invCand_PP hg, invCand_PP hh, compA_PP hg hh,
     compA_PP hg.inv hh.inv, compA_PP (hg.mul hh) (hg.inv.mul hh.inv)]
   rfl
 
 theorem commN_PP {a b : Nat} (ha : PP n w a) (hb : PP n w b) :
     commN n (unpack n w a) (unpack n w b) = comm n w a b := by
   unfold commN comm
-  rw [strictB_eq', strictB_eq', mulN_PP ha hb, mulN_PP hb ha, eqA_PP (ha.mul hb) (hb.mul ha)]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, mulN_PP ha hb, mulN_PP hb ha, eqA_PP (ha.mul hb) (hb.mul ha)]
   rfl
 
 theorem eqA_id_PP {a : Nat} (ha : PP n w a) :
@@ -121,7 +91,7 @@ theorem inLN_eq {N x : Nat} {T : Nat → Nat} (hx : PP n w x) (hT : ∀ i < N, P
     inLN n ((List.range N).map fun i => unpack n w (T i)) (unpack n w x) = inL N T x := by
   rw [inLN_PP hx hT]
   unfold inL
-  rw [strictB_eq', anyN_eq]
+  rw [CFSG.KS.PF.strictB_eqP, anyN_eq]
 
 @[expose] noncomputable def cI (n w t a : Nat) : Bool :=
   CFSG.KLie.CT.andB (comm n w a t) (CFSG.KLie.CT.andB (Nat.beq (mul n w a a) (pidn n w)) (CFSG.KLie.CT.notB (Nat.beq a (pidn n w))))
@@ -166,23 +136,23 @@ theorem invCentN_eq {N t : Nat} {T : Nat → Nat} (hT : ∀ i < N, PP n w (T i))
   simp only [Function.comp_apply]
   rw [commN_PP ha ht, mulN_PP ha ha, eqA_id_PP (ha.mul ha), eqA_id_PP ha]
   unfold cI
-  rw [andB_eq, andB_eq, notB_eq, Bool.and_assoc]
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, Bool.and_assoc]
   rfl
 
 theorem noE8N_eq {I : List Nat} (hI : ∀ a ∈ I, PP n w a) :
     noE8N n (I.map (unpack n w)) = noE8 n w I := by
   unfold noE8N noE8
-  refine all_map_congr fun a ha => all_map_congr fun b hb => all_map_congr fun c hc => ?_
+  refine all_mapL fun a ha => all_mapL fun b hb => all_mapL fun c hc => ?_
   have pa := hI a ha
   have pb := hI b hb
   have pc := hI c hc
   rw [commN_PP pa pb, commN_PP pa pc, commN_PP pb pc, eqA_PP pb pa, eqA_PP pc pa, eqA_PP pc pb,
     mulN_PP pa pb, eqA_PP pc (pa.mul pb)]
-  simp only [orB_eq, andB_eq, notB_eq, Bool.and_assoc, Bool.or_assoc]
+  simp only [HeAutK.oB_eq, CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, Bool.and_assoc, Bool.or_assoc]
   rfl
 
 theorem pgC_eq (t x : Nat) : pgC n w t x = (unpack n w t)[x]! := by
-  rw [unpack_getElem!]
+  rw [WordF.getElem!_unpack]
   unfold pgC
   cases h : Nat.blt x n
   · have : ¬ x < n := fun h' => by rw [Nat.blt_eq.mpr h'] at h; cases h

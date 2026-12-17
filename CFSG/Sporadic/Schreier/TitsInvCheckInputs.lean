@@ -4,10 +4,8 @@ public import CFSG.Sporadic.Schreier.TitsAbelCheck
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
 public meta import CFSG.Sporadic.Schreier.TitsEnum
-public meta import CFSG.Sporadic.Schreier.TitsCentralCheck
 public meta import CFSG.Sporadic.Schreier.TitsAbelCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
@@ -97,3 +95,30 @@ open CFSG.Certificates.Native CFSG.Monster.B.Co2.Native
 @[expose] def titsCCQ : List (Array ℕ) := titsCNt.filter fun c => titsQt.all fun q => commA c q
 
 end CFSG.Sporadic.Schreier.Tits
+
+end
+
+namespace CertificateChecks.Batch27583
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.Sporadic.Schreier.Tits
+set_option maxRecDepth 400000
+
+public theorem tw_eq {X P V W : Array Nat} {σ p ν ν' : Equiv.Perm (Fin 1755)} (hX : Rep 1755 X σ)
+    (hP : Rep 1755 P p) (hV : Rep 1755 V ν) (hW : Rep 1755 W ν')
+    (hrel : compA 1755 W P = compA 1755 P V) :
+    commA (compA 1755 X P) V = eqA 1755 (compA 1755 X W) (compA 1755 V X) := by
+  have hPV := rep_compA hP hV
+  rw [← hrel] at hPV
+  have e : ν' * p = p * ν := Rep.unique (rep_compA hW hP) hPV
+  unfold commA
+  rw [Bool.eq_iff_iff, eqA_iff (rep_compA (rep_compA hX hP) hV) (rep_compA hV (rep_compA hX hP)),
+    eqA_iff (rep_compA hX hW) (rep_compA hV hX)]
+  constructor
+  · intro h
+    have h' : σ * ν' * p = ν * σ * p := by rw [mul_assoc, e, ← mul_assoc, h, mul_assoc]
+    exact mul_right_cancel h'
+  · intro h
+    rw [mul_assoc, ← e, ← mul_assoc, h, mul_assoc]
+
+end CertificateChecks.Batch27583

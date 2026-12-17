@@ -13,6 +13,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Co
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTame.SuN
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FDynExc
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterPerfAssemble
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -62,8 +63,8 @@ theorem e6_lieModel_alternative (hD4 : InnerD4FixedPointsPerfect) {L : Type} [Fi
   have hring : ringChar L = 2 := ringChar.eq L 2
   have hp : Nat.Prime 3 := Nat.prime_three
   have hℓp : ringChar L ≠ 3 := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hD : compRank (componentRoots (rootCharHom a) i) = 4 ∧
       (componentRoots (rootCharHom a) i).ncard = 24
   · by_cases hinner : twistInner (componentRoots (rootCharHom a) i)

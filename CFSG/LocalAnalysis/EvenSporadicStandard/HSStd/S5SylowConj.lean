@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Aut
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,7 +53,7 @@ theorem exists_conj_of_one_sylow {W : Type*} [Group W] [Finite W] (Q : Subgroup 
   have hzz : zw * zw = 1 := by
     rw [← pow_two, ← hzw2]
     exact pow_orderOf_eq_one zw
-  rcases zpow_eq_one_or_self hzz k with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hzz k with h | h
   · exfalso
     apply hz₀1
     have h1 : g * z₀ * g⁻¹ = 1 := by rw [← hk, h]

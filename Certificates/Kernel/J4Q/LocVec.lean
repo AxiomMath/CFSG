@@ -20,7 +20,7 @@ theorem pathVecFrom_enc : ∀ (p : List Nat) (v : V2), v.wf = true →
     rw [pathVecFrom_cons]
     refine ⟨h1, h2.trans ?_⟩
     change _ = strictN (vecJ rm (v2N v) (getN one [A, B] (l - 1))) (pathVK rm one [A, B] p)
-    rw [strictN_eq, ← hb.2, ← v2N_frApply hK hb.1 hv]
+    rw [CFSG.KS.Ord.strictN_eqO, ← hb.2, ← v2N_frApply hK hb.1 hv]
 
 theorem pathVec_enc (p : List Nat) :
     (pathVec p).wf = true ∧ v2N (pathVec p) = pathVK rm one [A, B] p (v2N rootV) :=

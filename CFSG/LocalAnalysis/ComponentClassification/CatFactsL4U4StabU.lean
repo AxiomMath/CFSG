@@ -387,7 +387,7 @@ theorem inner_or_fixed (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) (P : GL (Fin 4) K)
   obtain ⟨A, φ, hA, hAu, hlift, -⟩ :=
     ClassicalInvolution.ModelFacts.UnitaryAut.exists_lift_unitarySU h hp2 hq5 (d := 4)
       (by norm_num) θ hθ hker α
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have h4 : (4 : K) ≠ 0 := by
     have : (4 : K) = 2 * 2 := by norm_num
     rw [this]
@@ -652,7 +652,7 @@ theorem not_mem_normalizer (hp2 : p ≠ 2) (P : GL (Fin 4) K)
     (QuotientGroup.mk g : StatedProj (StatedSU 4 (p ^ f) K)) ∉
       Subgroup.normalizer (J' : Set (StatedProj (StatedSU 4 (p ^ f) K))) := by
   intro hN
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hl0 : l ≠ 0 := by
     rintro rfl
     rw [zero_pow (by norm_num)] at hl

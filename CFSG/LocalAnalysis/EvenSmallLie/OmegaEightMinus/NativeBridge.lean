@@ -14,8 +14,7 @@ open QuadraticMap CFSG.LocalAnalysis.ComponentInitial CFSG.LieType.Universal.Spi
 open CFSG.ClassicalGroups.Orthogonal
 open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail (quadTail minusTailForm quadTail_apply
   polar_quadTail minusTailForm_apply minusTailIsometry)
-open CFSG.EvenSmallLie.OmegaEight (ind ind_and ind_xor ind_injective charP_two_of_card_eq_two
-  one_add_one_eq_zero)
+open CFSG.EvenSmallLie.OmegaEight (ind ind_and ind_xor ind_injective one_add_one_eq_zero)
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointIsometry (elementaryIsometryEquiv)
 
 theorem ns_ok : nsArr.size = 136 ∧ nsIdx.size = 256 ∧

@@ -47,21 +47,6 @@ section Torus
 
 variable {K : Type} [Field K]
 
-theorem torusElt_mem_rootSpan_e6 {S : Set (Fin Tag.E6.rank → ℤ)} {k : Fin Tag.E6.rank}
-    (h1 : (Pi.single k 1 : Fin Tag.E6.rank → ℤ) ∈ S)
-    (h2 : (-Pi.single k 1 : Fin Tag.E6.rank → ℤ) ∈ S) (t : Kˣ) :
-    torusElt .E6 K k t ∈ rootSpan .E6 K S := by
-  have hx : ∀ c, xUnit .E6 K k c ∈ rootSpan .E6 K S := fun c => by
-    rw [← pinnedX_single]
-    exact pinnedX_mem_rootSpan h1 c
-  have hy : ∀ c, yUnit .E6 K k c ∈ rootSpan .E6 K S := fun c => by
-    rw [← pinnedX_neg_single]
-    exact pinnedX_mem_rootSpan h2 c
-  have hw : ∀ s : Kˣ, weylElt .E6 K k s ∈ rootSpan .E6 K S := fun s => by
-    rw [weylElt_eq_xUnit_mul]
-    exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
-  exact mul_mem (hw t) (hw (-1))
-
 theorem torusElt_mul_torusElt_e6 (a b : Fin Tag.E6.rank) (t : Kˣ) :
     torusElt .E6 K a t * torusElt .E6 K b t =
       rootDiagUnit .E6 (fun j => t ^ (Tag.E6.cartan a j + Tag.E6.cartan b j)) := by
@@ -103,7 +88,7 @@ theorem canonicalRep_e6LineWeyl_commutator_torusElt_mem (k : Fin Tag.E6.rank) (t
     intro α hα
     obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hα
     exact isRoot_of_mem_e6LineRoots (Finset.mem_coe.1 hi)
-  have hHL := torusGroup_le_normalizer_rootSpan_e6 (K := K) hS
+  have hHL := torusGroup_le_normalizer_rootSpan_e6 (Ω := K) hS
   have hnL := canonicalRep_e6LineWeyl_mem_normalizer (K := K)
   have hL : ∀ k : Fin Tag.E6.rank, k ≠ 3 → ∀ t : Kˣ, torusElt .E6 K k t ∈
       rootSpan .E6 K (⋃ i, (e6LineRoots i : Set (Fin Tag.E6.rank → ℤ))) := by
@@ -149,7 +134,7 @@ theorem canonicalRep_e6LineWeyl_commutator_mem {d : ModGL Tag.E6 K}
     obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hα
     exact isRoot_of_mem_e6LineRoots (Finset.mem_coe.1 hi)
   refine commutator_mem_of_mem_closure_normalizer
-    (torusGroup_le_normalizer_rootSpan_e6 (K := K) hS) ?_ hd
+    (torusGroup_le_normalizer_rootSpan_e6 (Ω := K) hS) ?_ hd
   rintro _ ⟨⟨k, t⟩, rfl⟩
   exact canonicalRep_e6LineWeyl_commutator_torusElt_mem k t
 

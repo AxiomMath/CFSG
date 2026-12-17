@@ -8,6 +8,7 @@ public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAut
 public import CFSG.Monster.B.TwoA.Fischer.M22Aut
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -29,7 +30,7 @@ theorem hasNoncommPair_three_M24 :
 theorem card_outer_M24 :
     Nat.card (Outer NativeSporadic.M24) = 1 := by
   change (inner NativeSporadic.M24).index = 1
-  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le CFSG.Sporadic.Schreier.m24_center_eq_bot'
+  rw [CFSG.Sporadic.Schreier.inner_eq_top_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
     CFSG.Sporadic.Schreier.m24_mulAut_card, Subgroup.index_top]
 
 section M11

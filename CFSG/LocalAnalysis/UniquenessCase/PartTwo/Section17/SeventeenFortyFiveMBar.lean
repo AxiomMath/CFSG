@@ -160,7 +160,7 @@ theorem s17_45_mBar_le_three (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
     have h2 : mBar D.M V₀ V h.isElemAbelian ≤
         bBar (UC22.conjClosure D.M L) D.M V₀ V h.isElemAbelian + 2 := by omega
     simpa [mBar, bBar] using h2
-  have hW := hW4a (Vtil V₀ V h.isElemAbelian) (s15_Infra_vtil_sq_eq_one V₀ V h.isElemAbelian)
+  have hW := hW4a (Vtil V₀ V h.isElemAbelian) (s15_LP_vtil_sq_eq_one V₀ V h.isElemAbelian)
     (Mbar D.M V₀ V h.isElemAbelian) (barSub V₀ V h.isElemAbelian L)
     (barSub V₀ V h.isElemAbelian (UC22.conjClosure D.M L))
   rcases hc with h3 | h4

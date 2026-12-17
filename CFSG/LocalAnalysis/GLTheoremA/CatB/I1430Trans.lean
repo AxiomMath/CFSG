@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430Facts
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.Transfer
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I106TGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S8.L84
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremA
 open scoped commutatorElement
-
-theorem quasisimple_of_equiv' {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
 
 theorem catalogIs_center_quot_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     (P : TauCeti.CFSGIndex → Prop) (h : catalogIs (A ⧸ Subgroup.center A) P) :
@@ -28,15 +25,10 @@ theorem isCatalogGroup_center_quot_of_equiv {A B : Type} [Group A] [Group B] (e 
   exact ⟨i, ⟨(QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e
     (Subgroup.map_center_eq e)).symm.trans f⟩⟩
 
-theorem card_center_eq_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (Subgroup.center A) = Nat.card (Subgroup.center B) := by
-  have h2 : (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := Subgroup.map_center_eq e
-  rw [← h2, Subgroup.card_map_of_injective e.injective]
-
 theorem isTypeWithCenter_of_equiv {G₁ G₂ : Type} [Group G₁] [Group G₂] [Finite G₁] [Finite G₂]
     {X : Subgroup G₁} {Y : Subgroup G₂} {P : TauCeti.CFSGIndex → Prop} {z : ℕ}
     (e : PQuot 3 X ≃* PQuot 3 Y) (h : IsTypeWithCenter 3 X P z) : IsTypeWithCenter 3 Y P z :=
-  ⟨catalogIs_center_quot_of_equiv e P h.1, by rw [← card_center_eq_of_equiv e]; exact h.2⟩
+  ⟨catalogIs_center_quot_of_equiv e P h.1, by rw [← card_center_transfer e]; exact h.2⟩
 
 theorem model_of_component {G : Type} [Group G] [Finite G] {J I : Subgroup G} {x : G}
     (hJQ : CFSG.Open.IsQuasisimple (PQuot 3 J)) (hcat : IsCatalogGroup (PSimple 3 J))
@@ -73,7 +65,7 @@ theorem model_of_component {G : Type} [Group G] [Finite G] {J I : Subgroup G} {x
     rw [hker]
     exact hN₀K
   have hx₀p : IsPGroup 3 (Subgroup.zpowers (⟨x, hxH⟩ : ↥H)) :=
-    isPGroup_zpowers_mk hxH (isPGroup_zpowers_of_pow_eq_one hx3)
+    isPGroup_zpowers_mk hxH (ggIsPGroup_zpowers hx3)
   have hmapsub : N₀.map H.subtype = GLAPPrimeCoreOf 3 J :=
     map_subtype_glaPPrimeCoreOf_subgroupOf 3 hJH
   set ψ : ↥H →* ↥H ⧸ N₀ := QuotientGroup.mk' N₀ with hψ
@@ -85,7 +77,7 @@ theorem model_of_component {G : Type} [Group G] [Finite G] {J I : Subgroup G} {x
     (Classical.choice (nonempty_pQuot_equiv_map_self (p := 3) (ψ := ψ) (K := K₀)
       (by rw [hker, inf_eq_left.2 hN₀K]))).symm.trans
       (Classical.choice (nonempty_pQuot_equiv_subgroupOf 3 hJH))
-  have hK'q : CFSG.Open.IsQuasisimple ↥K' := quasisimple_of_equiv' _e.symm hJQ
+  have hK'q : CFSG.Open.IsQuasisimple ↥K' := MovingAround.Lemma1314.openQuasi_of_equiv _e.symm hJQ
   have hcat' : IsCatalogGroup (↥K' ⧸ Subgroup.center ↥K') :=
     isCatalogGroup_center_quot_of_equiv _e.symm hcat
   have hK'c : ∀ z ∈ Subgroup.center ↥K', ∃ n : ℕ, z ^ 3 ^ n = 1 := by
@@ -127,9 +119,9 @@ theorem model_of_component {G : Type} [Group G] [Finite G] {J I : Subgroup G} {x
       rw [(MonoidHom.ker_eq_bot_iff _).2 _e.injective] at h3
       exact le_bot_iff.1 h3
     have hY : CFSG.Open.IsQuasisimple (↥K' ⧸ GLAPPrimeCore 3 ↥K') :=
-      quasisimple_of_equiv' (((QuotientGroup.quotientMulEquivOfEq hO).trans
+      MovingAround.Lemma1314.openQuasi_of_equiv (((QuotientGroup.quotientMulEquivOfEq hO).trans
         QuotientGroup.quotientBot).symm) hK'q
-    have hbar : barX 3 K' I'' = ⊤ := eq_top_of_isComponentOf_of_isQuasisimple hY hcomp.2.2.1
+    have hbar : barX 3 K' I'' = ⊤ := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_comp_eq_top hY hcomp.2.2.1
     have hIK' : I'' ≤ K' := Subgroup.map_mono (fun a ha => Subgroup.mem_subgroupOf.2
       (hIJ (Subgroup.mem_subgroupOf.1 ha)))
     have hsup : I'' ⊔ GLAPPrimeCoreOf 3 K' = K' :=

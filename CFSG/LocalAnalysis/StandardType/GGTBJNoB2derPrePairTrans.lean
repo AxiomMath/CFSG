@@ -61,7 +61,7 @@ private theorem l48pT_image {G : Type} [Group G] {L : Subgroup G} {x b : G}
 
 private theorem l48pT_component {G : Type} [Group G] {L : Subgroup G} {K A : Subgroup ↥L}
     (h : IsComponentOf K A) : IsComponentOf (K.map L.subtype) (A.map L.subtype) :=
-  isComponentOf_map_of_injective L.subtype L.subtype_injective h
+  E6ThreeModel.isComponentOf_map_of_injective L.subtype L.subtype_injective h
 
 private theorem l48pT_small {G : Type} [Group G] {L : Subgroup G} (K : Subgroup ↥L) :
     ¬ LargeEvenSmall K → ¬ LargeEvenSmall (K.map L.subtype) := by

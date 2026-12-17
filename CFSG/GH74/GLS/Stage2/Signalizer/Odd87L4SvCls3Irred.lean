@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvCls3Hom
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -161,7 +162,7 @@ theorem l4_cls3_irred_std (hodd : Odd (Nat.card F)) {D : GL (Fin 4) F} {d : Fin 
     (hW : ∀ A : SL(4, F), proj 4 F A ∈ fixSub (conjAut 4 F D * dualAut 4 F) → ∀ w ∈ W,
       (A : Matrix (Fin 4) (Fin 4) F) *ᵥ w ∈ W) :
     W = ⊥ ∨ W = ⊤ := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   obtain ⟨ρA, hA⟩ := exists_diagAd hodd ![d 1, d 2, d 3] (fun i => by fin_cases i <;> simp [hd])
   obtain ⟨ρB, hB⟩ := exists_diagAd hodd ![d 0, d 1, d 2] (fun i => by fin_cases i <;> simp [hd])
   exact cls3_irred_of_dichotomy

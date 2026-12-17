@@ -30,7 +30,7 @@ theorem FF81Basis.mem_opp_of_mem_cen_inf (hB : FF81Basis b L B b₁ b₂ b₃) {
   obtain ⟨P⟩ : Nonempty (Sylow 3 D) := inferInstance
   have hpow : ∀ z : D, (∃ k : ℕ, z ^ (3 ^ k) = 1) → IsPGroup 3 (Subgroup.zpowers (z : G)) := by
     rintro z ⟨k, hk⟩
-    exact isPGroup_zpowers_of_pow (e := k) (by rw [← Subgroup.coe_pow, hk, Subgroup.coe_one])
+    exact a6vi_isPGroup_zpowers (e := k) (by rw [← Subgroup.coe_pow, hk, Subgroup.coe_one])
   have hPc : Subgroup.normalizer (P : Set D) ≤ Subgroup.centralizer (P : Set D) := by
     intro g _
     refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
@@ -234,7 +234,7 @@ theorem ff81_4_4 :
   have hR'C : conjBy σ⁻¹ O ≤ Cen t₀ := by
     rintro _ ⟨o, ho, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := conj_commute (a := σ⁻¹) (hB.opp_comm ho ht₁L)
+    have h := conj_commute (g := σ⁻¹) (hB.opp_comm ho ht₁L)
     rw [show σ⁻¹ * (σ * t₀ * σ⁻¹) * σ⁻¹⁻¹ = t₀ by group] at h
     exact h
   have hR'N : B₁ ≤ Nor (conjBy σ⁻¹ O) := by

@@ -65,7 +65,7 @@ theorem commute_of_mem_centerIn_QaOf_of_le_centerIn_H (S : Setting z E F) {a : G
   obtain ⟨g, hgQaz, hga⟩ :=
     exists_conj_eq_z_of_mem_QaOf_mul_z S h.mem_Q h.isConj h.not_mem_ZQ h.mem_Qa
   have hgz : g * z * g⁻¹ = a := conj_z_eq_of_conj_a_eq S h.mem_Q h.isConj h.not_mem_ZQ hgQaz hga
-  rw [centerIn_QaOf_eq_map_of_conj_eq S hgz] at hs
+  rw [centerIn_QaOf_eq_map_conj S hgz] at hs
   obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.mp hs
   have hrH : r ∈ centerIn (H z) := hZZ hr
   have hy'H : g⁻¹ * y * g ∈ H z := by

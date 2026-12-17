@@ -16,10 +16,10 @@ theorem rootOp_single_apply_sRefl
     (ha : D.wt a i = -1) : D.rootOp R (Pi.single i 1) X (hV.sRefl i a) = X a := by
   induction X using Finsupp.induction_linear with
   | zero => simp
-  | add X Y hX hY => rw [map_add, Finsupp.add_apply, hX, hY, Finsupp.add_apply]
+  | add X Y hX hY => rw [map_add, add_apply, hX, hY, add_apply]
   | single b c =>
-    rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, hV.rootOp_single_apply,
-      Finsupp.smul_apply]
+    rw [← Finsupp.smul_single_one, map_smul, smul_apply, hV.rootOp_single_apply,
+      smul_apply]
     congr 1
     by_cases hba : b = a
     · subst hba
@@ -60,8 +60,8 @@ theorem eq_smul_one_of_commute
     · have e : a = ⟨0, hd⟩ := Fin.ext ha
       subst e
       rw [hz', LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
-        Finsupp.sub_apply, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
-        ← hc, sub_self, Finsupp.coe_zero, Pi.zero_apply]
+        sub_apply, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
+        ← hc, sub_self, FunLike.coe_zero, Pi.zero_apply]
     · obtain ⟨i, hi⟩ := hhw a ha
       rw [← rootOp_single_apply_sRefl hV (z' (Finsupp.single ⟨0, hd⟩ 1)) hi,
         ← mul_apply_eq_comp, ← (hE' i).eq, mul_apply_eq_comp, hV.rootOp_single_apply,
@@ -115,12 +115,12 @@ theorem exists_eq_smul_one_of_adCarrier_eq_one
   refine ⟨c, ?_⟩
   ext r s
   conv_lhs => rw [← (toMat lab L).apply_symm_apply (z : Matrix.GeneralLinearGroup (Fin n) L)]
-  rw [toMat_apply, hc, LinearMap.smul_apply, one_apply_eq_self, Finsupp.smul_apply,
+  rw [toMat_apply, hc, LinearMap.smul_apply, one_apply_eq_self, smul_apply,
     Matrix.smul_apply, Matrix.one_apply, Finsupp.single_apply]
   by_cases hrs : r = s
   · subst hrs
     simp
-  · simp [hrs, lab.injective.ne (Ne.symm hrs)]
+  · simp [hrs]
 
 end Carrier
 

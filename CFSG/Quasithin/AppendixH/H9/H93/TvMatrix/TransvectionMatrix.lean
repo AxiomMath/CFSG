@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.AppendixH.H9.ModelBasic
 public import CFSG.Quasithin.AppendixH.H9.GLBasics
 import CFSG.Quasithin.AppendixH.H9.F2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,14 +21,14 @@ variable {n : ℕ}
 private theorem dotProduct_eq_zero_of_val_eq {A : GL (Fin n) (ZMod 2)} {u f : Fin n → ZMod 2}
     (hA : (A : Matrix (Fin n) (Fin n) (ZMod 2)) = 1 + Matrix.vecMulVec u f) (hu : u ≠ 0) :
     f ⬝ᵥ u = 0 := by
-  rcases zmod_two_cases (f ⬝ᵥ u) with h | h
+  rcases zmod2_cases (f ⬝ᵥ u) with h | h
   · exact h
   · exfalso
     apply hu
     apply (GL_mulVec_eq_zero_iff A u).mp
     rw [hA, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.vecMulVec_mulVec, op_smul_eq_smul, h,
       one_smul]
-    exact vec_add_self u
+    exact inv_add_self_fin u
 
 theorem IsTvMat.mul_self {A : GL (Fin n) (ZMod 2)} (hA : IsTvMat A) : A * A = 1 := by
   obtain ⟨u, f, hu, _, hA⟩ := hA
@@ -73,8 +75,8 @@ theorem IsTvMat.ne_one {A : GL (Fin n) (ZMod 2)} (hA : IsTvMat A) : A ≠ 1 := b
   obtain ⟨j, hj⟩ := Function.ne_iff.mp hf
   have h2 := congrFun (congrFun hAv i) j
   simp only [Matrix.add_apply, Matrix.vecMulVec_apply] at h2
-  have hu1 : u i = 1 := (zmod_two_cases (u i)).resolve_left hi
-  have hf1 : f j = 1 := (zmod_two_cases (f j)).resolve_left hj
+  have hu1 : u i = 1 := (zmod2_cases (u i)).resolve_left hi
+  have hf1 : f j = 1 := (zmod2_cases (f j)).resolve_left hj
   rw [hu1, hf1, mul_one] at h2
   generalize (1 : Matrix (Fin n) (Fin n) (ZMod 2)) i j = c at h2
   revert c

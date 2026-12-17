@@ -14,9 +14,6 @@ section Values
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem isOddPrimePower_zmod (hp2 : p ≠ 2) : IsOddPrimePower (Nat.card (ZMod p)) :=
-  ⟨p, 1, Fact.out, (Fact.out : p.Prime).odd_of_ne_two hp2, le_rfl, by simp⟩
-
 theorem nParam_psl2_zmod_le_one
     (hp7 : 7 ≤ p) : nParam (⊤ : Subgroup (PSL2 (ZMod p))) ≤ 1 := by
   have hK : Nat.card (ZMod p) = p := Nat.card_zmod p
@@ -31,7 +28,7 @@ theorem nParam_psl2_zmod_le_one
 
 theorem nParam_pgl2_zmod_le_one
     (hp7 : 7 ≤ p) : nParam (⊤ : Subgroup (PGL2 (ZMod p))) ≤ 1 := by
-  have := E22L2.e22pl2pgl_finite (ZMod p)
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite (ZMod p)
   have hK : Nat.card (ZMod p) = p := Nat.card_zmod p
   have hodd : p % 2 = 1 :=
     Nat.odd_iff.mp (((Fact.out : p.Prime).eq_two_or_odd').resolve_left (by omega))
@@ -44,7 +41,7 @@ theorem nParam_pgl2_zmod_le_one
 
 theorem nParam_pslRange_le_one
     (hp7 : 7 ≤ p) : nParam (pslRange (ZMod p)) ≤ 1 := by
-  have := E22L2.e22pl2pgl_finite (ZMod p)
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite (ZMod p)
   let e : PSL2 (ZMod p) ≃* ↥(pslRange (ZMod p)) := MonoidHom.ofInjective
     (Matrix.ProjectiveSpecialLinearGroup.toPGL_injective (n := Fin 2) (R := ZMod p))
   have h1 : nParam (pslRange (ZMod p)) = nParam (⊤ : Subgroup ↥(pslRange (ZMod p))) :=
@@ -57,8 +54,8 @@ theorem nParam_pslRange_le_one
 theorem nParam_le_one_of_pslRange_le
     (hp7 : 7 ≤ p) {X : Subgroup (PGL2 (ZMod p))}
     (hX : pslRange (ZMod p) ≤ X) : nParam X ≤ 1 := by
-  have := E22L2.e22pl2pgl_finite (ZMod p)
-  have hodd := isOddPrimePower_zmod (p := p) (by omega)
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite (ZMod p)
+  have hodd := E2.E22N.E111L.isOddPrimePower_zmod (p := p) (by omega)
   have hidx := pslRange_index_eq_two hodd
   have hdvd : X.index ∣ (pslRange (ZMod p)).index := Subgroup.index_dvd_of_le hX
   rw [hidx] at hdvd

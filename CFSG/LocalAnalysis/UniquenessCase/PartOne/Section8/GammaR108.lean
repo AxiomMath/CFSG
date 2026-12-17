@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointSetup
 public import CFSG.GroupTheory.PGroup.CardCoprime
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.Theorem76
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Aut
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -57,7 +59,7 @@ theorem exists_gamma_le_of_isSL3Four
       (N := Subgroup.center (Bar2 L)) (p := 3) Nat.prime_three
       (by norm_num : (3 : ℕ) ≠ 2) ?_
     obtain ⟨K, hfield, hfin, hKcard, ⟨e⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hSL.1.2
+      ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hSL.1.2
     let := hfield
     let := hfin
     have hk : Nat.card K = 4 := by rw [hKcard]; norm_num
@@ -98,7 +100,7 @@ theorem exists_gamma_le_of_isSL3Four
   have hcardAut : Nat.card (MulAut (Bar2 L ⧸ Subgroup.center (Bar2 L))) =
       2 ^ 8 * 3 ^ 3 * 5 * 7 := by
     obtain ⟨K, hfield, hfin, hKcard, ⟨e⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hSL.1.2
+      ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hSL.1.2
     let := hfield
     let := hfin
     have hk : Nat.card K = 4 := by rw [hKcard]; norm_num

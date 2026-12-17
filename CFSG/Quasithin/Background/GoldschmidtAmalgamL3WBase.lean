@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3XBasic
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3VNbr
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -26,7 +28,7 @@ variable {D : Type*} [Group D] [Finite D] {A B : Subgroup D} {z : D} {V : Subgro
         (t * w * t⁻¹ * w⁻¹) * (w * (t * w' * t⁻¹ * w'⁻¹) * w⁻¹) := by group
     rw [e]
     have hc : w * (t * w' * t⁻¹ * w'⁻¹) = (t * w' * t⁻¹ * w'⁻¹) * w :=
-      isElemAbelian_comm hab hw (hS hw'S)
+      StandardType.a8nr_comm_of_mem hab hw (hS hw'S)
     rw [hc]
     have e2 : (t * w' * t⁻¹ * w'⁻¹) * w * w⁻¹ = t * w' * t⁻¹ * w'⁻¹ := by group
     rw [e2]
@@ -37,7 +39,7 @@ variable {D : Type*} [Group D] [Finite D] {A B : Subgroup D} {z : D} {V : Subgro
     refine ⟨U.inv_mem hw, ?_⟩
     have htw : t * w * t⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp ht w).mp hw
     have hc' : (t * w * t⁻¹)⁻¹ * w = w * (t * w * t⁻¹)⁻¹ :=
-      isElemAbelian_comm hab (U.inv_mem htw) hw
+      StandardType.a8nr_comm_of_mem hab (U.inv_mem htw) hw
     have e : t * w⁻¹ * t⁻¹ * (w⁻¹)⁻¹ = (t * w * t⁻¹ * w⁻¹)⁻¹ := by
       calc t * w⁻¹ * t⁻¹ * (w⁻¹)⁻¹ = (t * w * t⁻¹)⁻¹ * w := by group
         _ = w * (t * w * t⁻¹)⁻¹ := hc'
@@ -207,7 +209,7 @@ theorem comm_mem_sup_zpowers {u₁ u₂ u₃ v : CosetGeom (A ⊔ B) A B} (hv : 
     sup_le hZU (Subgroup.zpowers_le.mpr ((Vv V v).mul_mem ha₂U ha₃U))
   have ha₂sq : a₂ * a₂ = 1 := by rw [← pow_two]; exact hU.2 a₂ ha₂U
   have ha₃sq : a₃ * a₃ = 1 := by rw [← pow_two]; exact hU.2 a₃ ha₃U
-  have hcomm : a₂ * a₃ = a₃ * a₂ := isElemAbelian_comm hU ha₂U ha₃U
+  have hcomm : a₂ * a₃ = a₃ * a₂ := StandardType.a8nr_comm_of_mem hU ha₂U ha₃U
   have hG : t ∈ A ⊔ B := stab_le _ ht.1
   have key : ∀ (ua ub : CosetGeom (A ⊔ B) A B) (a b : D), (graph (A ⊔ B) A B).Adj v ua →
       (graph (A ⊔ B) A B).Adj v ub → u₁ ≠ ua → u₁ ≠ ub → ua ≠ ub → a ∈ Vv V ua → a ∉ Zv z v →
@@ -312,7 +314,7 @@ theorem card_frame_le_four {u₁ u₂ u₃ v : CosetGeom (A ⊔ B) A B} (hv : vt
   have ha₂U : a₂ ∈ Vv V v := Vv_le_Vv_of_adj h₂.symm hu₂ ha₂
   have ha₃U : a₃ ∈ Vv V v := Vv_le_Vv_of_adj h₃.symm hu₃ ha₃
   have hZU : Zv z v ≤ Vv V v := (h.Zv_le_Vv h₁.symm hu₁).trans (Vv_le_Vv_of_adj h₁.symm hu₁)
-  have hcomm : a₂ * a₃ = a₃ * a₂ := isElemAbelian_comm hU ha₂U ha₃U
+  have hcomm : a₂ * a₃ = a₃ * a₂ := StandardType.a8nr_comm_of_mem hU ha₂U ha₃U
   have ha₂sq : a₂ * a₂ = 1 := by rw [← pow_two]; exact hU.2 a₂ ha₂U
   have ha₃sq : a₃ * a₃ = 1 := by rw [← pow_two]; exact hU.2 a₃ ha₃U
   have hn2 : (a₂ * a₃) ^ 2 = 1 := by
@@ -324,11 +326,11 @@ theorem card_frame_le_four {u₁ u₂ u₃ v : CosetGeom (A ⊔ B) A B} (hv : vt
     rwa [← pow_two] at this
   have hnorm : Zv z v ≤ Subgroup.normalizer (Subgroup.zpowers (a₂ * a₃) : Set D) := by
     intro ζ hζ
-    exact mem_normalizer_zpowers_of_mul_comm
-      (isElemAbelian_comm hU (hZU hζ) ((Vv V v).mul_mem ha₂U ha₃U))
+    exact normalizer_zpowers_of_commute
+      (StandardType.a8nr_comm_of_mem hU (hZU hζ) ((Vv V v).mul_mem ha₂U ha₃U))
   have c1 := GoldAmN.card_sup_le_of_le_normalizer (Zv z v) (Subgroup.zpowers (a₂ * a₃)) hnorm
   rw [h.card_Zv hv] at c1
-  have c2 := card_zpowers_le_two hn2
+  have c2 := F112Crit.card_zpowers_le_two_of_sq hn2
   calc Nat.card ↥(Zv z v ⊔ Subgroup.zpowers (a₂ * a₃))
       ≤ 2 * Nat.card (Subgroup.zpowers (a₂ * a₃)) := c1
     _ ≤ 2 * 2 := Nat.mul_le_mul_left 2 c2
@@ -378,7 +380,7 @@ theorem comm_mul_mem_Zv {u₁ u₂ u₃ v : CosetGeom (A ⊔ B) A B} (hv : vtype
   have ha₃U : a₃ ∈ Vv V v := Vv_le_Vv_of_adj h₃.symm hu₃ ha₃
   have ha₂sq : a₂ * a₂ = 1 := by rw [← pow_two]; exact hU.2 a₂ ha₂U
   have ha₃sq : a₃ * a₃ = 1 := by rw [← pow_two]; exact hU.2 a₃ ha₃U
-  have hcomm : a₂ * a₃ = a₃ * a₂ := isElemAbelian_comm hU ha₂U ha₃U
+  have hcomm : a₂ * a₃ = a₃ * a₂ := StandardType.a8nr_comm_of_mem hU ha₂U ha₃U
   have hG : t ∈ A ⊔ B := stab_le _ ht.1
   have hgen : ∀ (ua : CosetGeom (A ⊔ B) A B), (graph (A ⊔ B) A B).Adj v ua → u₁ ≠ ua →
       ua ≠ u₂ → ua ≠ u₃ → False := fun ua hua h1 h2 h3 => by
@@ -426,7 +428,7 @@ theorem comm_mul_mem_Zv {u₁ u₂ u₃ v : CosetGeom (A ⊔ B) A B} (hv : vtype
     have hq₂ : (g : D) * a₂ * (g : D)⁻¹ = ζ₂ * a₃ := by rw [hζ₂def]; group
     have hq₃ : (g : D) * a₃ * (g : D)⁻¹ = ζ₃ * a₂ := by rw [hζ₃def]; group
     have hζ₃U : ζ₃ ∈ Vv V v := hZU hζ₃
-    have hcz : a₃ * ζ₃ = ζ₃ * a₃ := isElemAbelian_comm hU ha₃U hζ₃U
+    have hcz : a₃ * ζ₃ = ζ₃ * a₃ := StandardType.a8nr_comm_of_mem hU ha₃U hζ₃U
     have hinv : (a₂ * a₃)⁻¹ = a₃ * a₂ := by
       rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha₃sq, inv_eq_of_mul_eq_one_right ha₂sq]
     have e1 : (g : D) * (a₂ * a₃) * (g : D)⁻¹ * (a₂ * a₃)⁻¹ =
@@ -503,11 +505,11 @@ theorem mul_not_mem_Vv_frame {u₁ u₂ u₃ v : CosetGeom (A ⊔ B) A B} (hv : 
       exact (h.Vv_le_sup_zpowers hu₃ h₃.symm ha₃ ha₃').trans
         (sup_le hZS (Subgroup.zpowers_le.mpr ha₃S))
   have hnorm : Vv V u₁ ≤ Subgroup.normalizer (Subgroup.zpowers a₂ : Set D) := fun y hy =>
-    mem_normalizer_zpowers_of_mul_comm (isElemAbelian_comm hU (hV1U hy) ha₂U)
+    normalizer_zpowers_of_commute (StandardType.a8nr_comm_of_mem hU (hV1U hy) ha₂U)
   have c1 : Nat.card ↥S ≤ Nat.card ↥(Vv V u₁) * Nat.card ↥(Subgroup.zpowers a₂) :=
     GoldAmN.card_sup_le_of_le_normalizer (Vv V u₁) (Subgroup.zpowers a₂) hnorm
   rw [h.card_Vv_A hu₁] at c1
-  have c2 := card_zpowers_le_two (w := a₂) (by rw [pow_two]; exact ha₂sq)
+  have c2 := F112Crit.card_zpowers_le_two_of_sq (y := a₂) (by rw [pow_two]; exact ha₂sq)
   have c3 := Subgroup.card_le_of_le hle
   rw [hU16] at c3
   have : 4 * Nat.card (Subgroup.zpowers a₂) ≤ 4 * 2 := Nat.mul_le_mul_left 4 c2

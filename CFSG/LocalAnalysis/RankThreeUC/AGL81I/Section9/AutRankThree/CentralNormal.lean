@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.AutRankThree.CentralAbelian
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.AutRankThree.AutTwoGroup
 public import CFSG.RankThree.PartTwo.Sec13.Item135CritProof
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -308,7 +309,7 @@ theorem critical_center_le_center (hι : Fintype.card ι ≤ 4) {Y : Subgroup (G
     (C ⊓ centralizer (C : Set P)).map P.subtype ≤ center Y := by
   have := hC.1
   have : (centralizer (C : Set P)).Characteristic :=
-    CFSG.SectionRank.Ccomm.characteristic_centralizer C
+    centralizer_characteristic C
   have : (C ⊓ centralizer (C : Set P)).Characteristic :=
     CFSG.SectionRank.Ccomm.characteristic_inf _ _
   have hp : IsPGroup s ((C ⊓ centralizer (C : Set P)).map P.subtype) :=

@@ -2,21 +2,15 @@ module
 
 public import CFSG.Certificates.Kernel.J4NP.Elab7851Lanes
 public import CFSG.Certificates.Kernel.J4Loc.SubsSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
 
 public section
 
 namespace CFSG.KC.J4NP
 
 open CFSG.KC.J4Q CFSG.KC.J4Loc CFSG.KS.J4Loc CFSG.Sporadic.J4.QT
-
-theorem beq_true {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem ble_true {a b : ℕ} (h : Nat.ble a b = true) : a ≤ b := Nat.le_of_ble_eq_true h
-
-theorem notB_true {b : Bool} (h : notB b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
 
 theorem boolRec_eq (b x y : Bool) : Bool.rec (motive := fun _ => Bool) x y b = if b then y else x := by
   cases b <;> rfl
@@ -29,7 +23,7 @@ theorem lenB_eq : ∀ B : List (List (List ℕ)), lenB B = B.length
 
 theorem tabOK_spec {t : List ℕ} (h : tabOK t = true) : t.length = 11 ∧ ∀ x ∈ t, x < 2 ^ 11 := by
   obtain ⟨h1, h2⟩ := andB_true h
-  exact ⟨by rw [← lenK_len]; exact beq_true h1, fun x hx => lt_of_blt (allL_spec h2 x hx)⟩
+  exact ⟨by rw [← lenK_len]; exact Nat.eq_of_beq_eq_true h1, fun x hx => lt_of_blt (allL_spec h2 x hx)⟩
 
 theorem pinGo_cons (KK : ℕ) (t : List ℕ) (TL : List (List ℕ)) (i : ℕ) :
     pinGo KK (t :: TL) i = andB (tabOK t) (Bool.rec (motive := fun _ => Bool) (pinGo KK TL i)
@@ -38,13 +32,13 @@ theorem pinGo_cons (KK : ℕ) (t : List ℕ) (TL : List (List ℕ)) (i : ℕ) :
   rw [show pinGo KK (t :: TL) i = strictB i (fun i => andB (tabOK t)
       (Bool.rec (motive := fun _ => Bool) (pinGo KK TL i)
         (andB (Nat.beq (lnS 121 KK i) (keyT t)) (pinGo KK TL (Nat.succ i)))
-        (andB (notB (eqLK t idL)) (invK t)))) from rfl, strictB_eq]
+        (andB (notB (eqLK t idL)) (invK t)))) from rfl, J4NPV.vj_strictB_eq]
 
 theorem pinGo_spec (KK : ℕ) : ∀ (TL : List (List ℕ)) (i : ℕ), pinGo KK TL i = true →
     i ≤ 191 ∧ (∀ t ∈ TL, tabOK t = true) ∧
       ∀ t ∈ TL, andB (notB (eqLK t idL)) (invK t) = true → ∃ j, j < 191 ∧ lnS 121 KK j = keyT t
   | [], i, h => by
-    refine ⟨(beq_true h).le, by simp, by simp⟩
+    refine ⟨(Nat.eq_of_beq_eq_true h).le, by simp, by simp⟩
   | t :: TL, i, h => by
     rw [pinGo_cons] at h
     obtain ⟨ht, hr⟩ := andB_true h
@@ -59,7 +53,7 @@ theorem pinGo_spec (KK : ℕ) : ∀ (TL : List (List ℕ)) (i : ℕ), pinGo KK T
         · exact hall s hs
       · intro s hs hcs
         rcases List.mem_cons.mp hs with rfl | hs
-        · exact ⟨i, by omega, beq_true hk⟩
+        · exact ⟨i, by omega, Nat.eq_of_beq_eq_true hk⟩
         · exact hinv s hs hcs
     · obtain ⟨hi, hall, hinv⟩ := pinGo_spec KK TL _ hr
       refine ⟨hi, ?_, ?_⟩
@@ -94,14 +88,14 @@ theorem pairOK_spec {KK Ka Ca Pa x : ℕ} (h : pairOK KK Ka Ca Pa x = true) :
         lnS 121 KK (fld 8 Pa x) = prodK Ka (lnS 121 KK x)) ∧
       (Ca.testBit x = false → prodK Ka (lnS 121 KK x) ≠ prodK (lnS 121 KK x) Ka) := by
   unfold pairOK at h
-  simp only [strictB_eq] at h
+  simp only [J4NPV.vj_strictB_eq] at h
   obtain ⟨h1, h2⟩ := andB_true h
   rw [boolRec_eq, bitB_eq] at h2
   refine ⟨fun e => by rw [e, notB_eq] at h1; simp at h1, fun hb => ?_, fun hb => ?_⟩
   · rw [ite_eq_left hb] at h2
     obtain ⟨h3, h4⟩ := andB_true h2
     obtain ⟨h5, h6⟩ := andB_true h4
-    exact ⟨beq_true h3, lt_of_blt h5, beq_true h6⟩
+    exact ⟨Nat.eq_of_beq_eq_true h3, lt_of_blt h5, Nat.eq_of_beq_eq_true h6⟩
   · rw [hb, ite_eq_right (by decide)] at h2
     intro e
     rw [e, notB_eq] at h2
@@ -113,15 +107,15 @@ theorem rowOK_spec {KK CMK PRK FMK XP : ℕ} {FL : List (List ℕ)} {a : ℕ}
       subK (lnS 2048 FMK a) (keyK (rowL FL a)) = true ∧ (rowL FL a).length ≤ 128 ∧
       ∀ x < 191, x ≠ a → pairOK KK (lnS 121 KK a) (lnS 191 CMK a) (lnS 1528 PRK a) x = true := by
   unfold rowOK at h
-  simp only [strictB_eq] at h
+  simp only [J4NPV.vj_strictB_eq] at h
   obtain ⟨h1, h2⟩ := andB_true h
   obtain ⟨h3, h4⟩ := andB_true h2
   obtain ⟨h5, h6⟩ := andB_true h4
   obtain ⟨h7, h8⟩ := andB_true h6
-  refine ⟨by rw [← bitB_eq]; exact notB_true h1, beq_true h3, h5,
-    by rw [← lenK_len]; exact ble_true h7, fun x hx hxa => ?_⟩
+  refine ⟨by rw [← bitB_eq]; exact notB_true h1, Nat.eq_of_beq_eq_true h3, h5,
+    by rw [← lenK_len]; exact Co2R3.Snd.ble_t h7, fun x hx hxa => ?_⟩
   rcases orB_true (allR_spec h8 x hx) with e | e
-  · exact absurd (beq_true e) hxa
+  · exact absurd (Nat.eq_of_beq_eq_true e) hxa
   · exact e
 
 theorem descK_spec : ∀ (L : List ℕ) (ub : ℕ), descK L ub = true →
@@ -209,33 +203,33 @@ theorem entOK_spec {MK CMK PRK FMK N i : ℕ} {R : List (List ℕ)}
           (p ∈ rowL R 0 ∨ p = x ∨ ∃ a ∈ rowL R 0, fld 8 (lnS 1528 PRK x) a = p)) ∧
       bndOK FMK (lnS 191 MK i) (rowL R 0) (rowL R 2) (rowL R 3) = true := by
   unfold entOK at h
-  simp only [strictB_eq] at h
+  simp only [J4NPV.vj_strictB_eq] at h
   obtain ⟨h1, h2⟩ := andB_true h
   obtain ⟨h3, h4⟩ := andB_true h2
   obtain ⟨h5, h6⟩ := andB_true h4
-  have hm := beq_true h1
+  have hm := Nat.eq_of_beq_eq_true h1
   have hbits : ∀ p, (lnS 191 MK i).testBit p = true ↔ p ∈ rowL R 0 := fun p => by
     rw [hm, mem_keyK]
   obtain ⟨hpw, hlt⟩ := descK_spec _ _ h3
   refine ⟨hbits, hpw, hlt, fun x hx hxL => ?_, h6⟩
   unfold chOK at h5
-  simp only [strictB_eq] at h5
+  simp only [J4NPV.vj_strictB_eq] at h5
   obtain ⟨h7, h8⟩ := andB_true h5
   have hC : (caK CMK (rowL R 0)).testBit x = true :=
     (testBit_caK CMK x _).mpr ⟨hx, fun a ha => (hxL a ha).2⟩
   have hab := testBit_above _ x (rowL R 0) (fun a ha => (hxL a ha).1) hC
   have h7' : chMask (rowL R 1) = caK CMK (rowL R 0) - (caK CMK (rowL R 0) &&& lowK (rowL R 0)) :=
-    beq_true h7
+    Nat.eq_of_beq_eq_true h7
   rw [← h7', testBit_chMask] at hab
   obtain ⟨c, hc, hcx⟩ := hab
   have hch := allL_spec h8 c hc
   unfold childOK at hch
-  simp only [strictB_eq] at hch
+  simp only [J4NPV.vj_strictB_eq] at hch
   obtain ⟨h9, h10⟩ := andB_true hch
   refine ⟨c >>> 8, lt_of_blt h9, fun p => ?_⟩
   have h10' : lnS 191 MK (c >>> 8) =
       (lnS 191 MK i ||| 1 <<< (c &&& 255)) ||| imgK (lnS 1528 PRK (c &&& 255)) (rowL R 0) :=
-    beq_true h10
+    Nat.eq_of_beq_eq_true h10
   rw [h10', hcx, Nat.testBit_or, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, Bool.or_eq_true,
     Bool.or_eq_true, hbits, testBit_imgK, decide_eq_true_iff]
   constructor
@@ -258,7 +252,7 @@ theorem entGo_spec {MK CMK PRK FMK N : ℕ} : ∀ (B : List (List (List ℕ))) (
           (entGo MK CMK PRK FMK N B (Nat.succ s)) := by
       rw [show entGo MK CMK PRK FMK N (R :: B) s = strictB s (fun i =>
         andB (orB (notB (Nat.blt i N)) (entOK MK CMK PRK FMK N i R))
-          (entGo MK CMK PRK FMK N B (Nat.succ i))) from rfl, strictB_eq]
+          (entGo MK CMK PRK FMK N B (Nat.succ i))) from rfl, J4NPV.vj_strictB_eq]
     rw [e] at h
     obtain ⟨h1, h2⟩ := andB_true h
     intro r hr hrN
@@ -284,9 +278,9 @@ theorem ent_ok {MK CMK PRK FMK : ℕ} {ENT : List (List (List (List ℕ)))}
   rw [lenB_eq] at h1
   have hr : i % 32 < (blk4 ENT (i / 32)).length := by
     rcases orB_true h1 with h3 | h3
-    · rw [beq_true h3]
+    · rw [Nat.eq_of_beq_eq_true h3]
       exact Nat.mod_lt _ (by norm_num)
-    · have := ble_true h3
+    · have := Co2R3.Snd.ble_t h3
       change 7507 ≤ 32 * (i / 32) + _ at this
       omega
   have := entGo_spec _ _ h2 (i % 32) hr (by change 32 * (i / 32) + i % 32 < 7507; omega)
@@ -300,9 +294,9 @@ theorem facts_of_checks {TL : List (List ℕ)} {KK CMK PRK FMK XP MK : ℕ}
     (hrows : ∀ a < 191, rowOK KK CMK PRK FMK XP FL a = true)
     (hents : ∀ k < 235, entBlk MK CMK PRK FMK 7507 ENT k = true) :
     Facts7851 KK CMK PRK FMK MK ENT := by
-  have hXP : ∀ j < 11, lnS 2048 XP j = planeK j := fun j hj => beq_true (allR_spec hxp j hj)
+  have hXP : ∀ j < 11, lnS 2048 XP j = planeK j := fun j hj => Nat.eq_of_beq_eq_true (allR_spec hxp j hj)
   have hK : ∀ i, lnS 121 KK i < 2 ^ 121 := fun i => lnS_lt _ _ _
-  refine ⟨fun i _ => lenOK_dec _, ?_, pin_inv hTL hpin, ?_, ?_, ?_, ?_, beq_true hroot, ?_, ?_, ?_⟩
+  refine ⟨fun i _ => lenOK_dec _, ?_, pin_inv hTL hpin, ?_, ?_, ?_, ?_, Nat.eq_of_beq_eq_true hroot, ?_, ?_, ?_⟩
   · intro i hi j hj h
     by_contra hne
     obtain ⟨-, -, -, -, hpair⟩ := rowOK_spec (hrows i hi)
@@ -346,7 +340,7 @@ theorem facts_of_checks {TL : List (List ℕ)} {KK CMK PRK FMK XP MK : ℕ}
     rcases orB_true hb with h | h
     · left
       rw [← lenK_len]
-      exact ble_true h
+      exact Co2R3.Snd.ble_t h
     · right
       obtain ⟨h1, h2⟩ := andB_true h
       obtain ⟨h3, h4⟩ := andB_true h2
@@ -355,7 +349,7 @@ theorem facts_of_checks {TL : List (List ℕ)} {KK CMK PRK FMK XP MK : ℕ}
       · have hgL := (hbits g).mp (by rw [← bitB_eq]; exact allL_spec h1 g hg)
         exact ⟨hgL, hlt g hgL⟩
       · exact (mem_keyK c _).mp (subK_spec h3 c ((testBit_andG FMK c _).mpr ⟨hc, hall⟩))
-      · have := ble_true h4
+      · have := Co2R3.Snd.ble_t h4
         rw [lenK_len, lenK_len] at this
         exact this
 

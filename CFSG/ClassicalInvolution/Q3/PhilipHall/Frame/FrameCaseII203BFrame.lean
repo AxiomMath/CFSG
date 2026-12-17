@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII203Defs
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII207Cent
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII203BGroup
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -45,11 +46,11 @@ theorem cent203b_oddCore_le_trivialOnQuot {X J : Subgroup G} (hJX : J ≤ X)
     rw [e]
     exact J.mul_mem ((Subgroup.mem_normalizer_iff.mp (hXN hxX) y).mp hy) (J.inv_mem hy)
   rw [oddCoreIn_eq_oddCoreOf]
-  exact Out.oddCoreOf_inf_le hJX ⟨h1, h2⟩
+  exact T8W.oddCoreOf_inf_le_oddCoreOf hJX ⟨h1, h2⟩
 
 theorem cent203b_oddCore_le_oddCore {X J : Subgroup G} (hJX : J ≤ X)
     (hXN : X ≤ Subgroup.normalizer (J : Set G)) : oddCoreOf J ≤ oddCoreOf X := by
-  refine le_oddCoreOf_of_normalizes ((oddCoreOf_le_self J).trans hJX) ?_
+  refine S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self J).trans hJX) ?_
     (oddCoreOf_odd_natCard J)
   intro x hx
   exact mem_normalizer_oddCore_of_mem_normalizer (hXN hx)
@@ -61,13 +62,6 @@ theorem cent203b_z_comm (d : Std20Frame K K' J S R R' W V z t) :
     sec20X_le_centralizer (le_sup_left.trans d.sup_le_centralizer_z)
       (le_sup_right.trans d.sup_le_centralizer_z)
   exact (Subgroup.mem_centralizer_singleton_iff.mp (hC hy)).symm
-
-theorem cent203b_V_le_X (d : Std20Frame K K' J S R R' W V z t) :
-    V ≤ sec20X (CoreAssembly.conjClass K) z K K' := by
-  rw [Std20Frame.sec20X_eq d]
-  refine le_sup_of_le_left ?_
-  refine le_iSup₂_of_le (1 : G) (Subgroup.one_mem _) ?_
-  rw [conjSub_one]
 
 theorem cent203b_mem_trivialOnQuot_of_comm (J : Subgroup G) {g : G}
     (hg : ∀ y ∈ J, g * y = y * g) : g ∈ trivialOnQuot J := by
@@ -162,16 +156,11 @@ theorem cent203b_trivialOnQuot_le_kerG : trivialOnQuot K ≤ kerG K := by
   intro a ha
   exact mem_kerG.mpr ⟨ha.1, psiK_eq_one_of_mem_trivialOnQuot K ha⟩
 
-theorem cent203b_N_le_kerG (d : Std20Frame K K' J S R R' W V z t) :
-    oddCoreOf (sec20X (CoreAssembly.conjClass K) z K K') ⊔ (K ⊔ K') ≤ kerG K :=
-  sup_le (fun _ hy => oddCoreX_le_kerG d hy)
-    (sup_le (fun _ hy => K_le_kerG d hy) (fun _ hy => K'_le_kerG d hy))
-
 theorem cent203b_exists_v (d : Std20Frame K K' J S R R' W V z t) :
     ∃ v ∈ sec20X (CoreAssembly.conjClass K) z K K', v ∉ kerG K ∧
       v * v ∈ oddCoreOf (sec20X (CoreAssembly.conjClass K) z K K') ⊔ (K ⊔ K') := by
   obtain ⟨v, hvV, -, hv2, hvt⟩ := exists_gen_V d
-  refine ⟨v, cent203b_V_le_X d hvV, ?_, ?_⟩
+  refine ⟨v, Std20Frame.V_le_X d hvV, ?_, ?_⟩
   · intro hvk
     obtain ⟨h, h1⟩ := mem_kerG.mp hvk
     obtain ⟨e⟩ := kbar_equiv_q8 d
@@ -303,7 +292,7 @@ theorem cent203b_main (d : Std20Frame K K' J S R R' W V z t)
   have : Zx.Normal := hZn
   have hDN_kerG : D ⊔ N ≤ kerG K :=
     sup_le ((inf_le_left.trans inf_le_left).trans cent203b_trivialOnQuot_le_kerG)
-      (cent203b_N_le_kerG d)
+      (Std20Frame.M_le_kerG d)
   obtain ⟨v, hvX, hvkerG, hv2N⟩ := cent203b_exists_v d
   have hvD : v ∉ D ⊔ N := fun h => hvkerG (hDN_kerG h)
   set vx : X := ⟨v, hvX⟩ with hvxdef
@@ -407,7 +396,7 @@ theorem cent203b_main (d : Std20Frame K K' J S R R' W V z t)
     cent203b_exists_normal_complement D hzD hz1 hz2 hzc hidx
   have hXY : X ≤ Subgroup.normalizer (Y : Set G) :=
     cent203b_le_normalizer_of_closed fun x hx a ha => hYnorm x (hXnD hx) a ha
-  have hYO : Y ≤ oddCoreOf X := le_oddCoreOf_of_normalizes (hYD.trans hDX) hXY hYodd
+  have hYO : Y ≤ oddCoreOf X := S1911.le_oddCoreOf_of_le_of_odd (hYD.trans hDX) hXY hYodd
   have hxD : x ∈ D := Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨hxK, hxK'⟩, hxX⟩
   exact sup_le_sup_right hYO _ (hYcov x hxD)
 

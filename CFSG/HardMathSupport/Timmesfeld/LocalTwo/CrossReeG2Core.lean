@@ -41,7 +41,7 @@ theorem fieldCoreAt_reeGamma_G2 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [F
       rw [← Nat.card_eq_fintype_card, hkcard]
       rfl)
   have hinj : Function.Injective (MulAut.conj : Γ →* MulAut Γ) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.center_reeGamma_G2_eq_bot hK)
   have hFix : CFSG.Open.signalizerFixedSubgroup δ = J := Subgroup.ext fun _ => Iff.rfl
   let eC : J ≃* ReeTag.G2.reeGamma k b :=
@@ -118,7 +118,7 @@ theorem fieldCoreAt_reeGamma_G2 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [F
     · subst hb0
       obtain ⟨-, h504, -⟩ := hzero rfl w₀ hw₀
       have hΓk : Nat.card (ReeTag.G2.reeGamma k 0) = 1512 := by
-        rw [CFSG.HardMathSupport.Lang.Coordinator.card_reeGamma_G2_eq (a := 0) hkcard]
+        rw [SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 (a := 0) hkcard]
         norm_num
       rw [hΓk] at hJcard
       rw [hJcard] at hdvd

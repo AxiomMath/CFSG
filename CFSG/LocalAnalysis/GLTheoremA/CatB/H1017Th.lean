@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Ly
 public import CFSG.Sporadic.ThSchreier.NodeCentralCentralizer
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 @[expose] def TwoLocalBound27 (G : Type) [Group G] : Prop :=
   ∀ R E : Subgroup G, R ≠ ⊥ → IsPGroup 2 R → E ≤ Subgroup.normalizer (R : Set G) →
     IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 3
-
-theorem comm_of_elemAbelian' {X : Type} [Group X] {p : ℕ} {E : Subgroup X} (hE : IsElemAbelian p E)
-    {x y : X} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := by
-  have := hE.1
-  have := congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : E) ⟨y, hy⟩)
-  simpa using this
 
 theorem twoLocalBound27_of_mulEquiv {G H : Type} [Group G] [Group H] (φ : G ≃* H)
     (h : TwoLocalBound27 H) : TwoLocalBound27 G := by
@@ -33,7 +28,7 @@ theorem twoLocalBound27_of_mulEquiv {G H : Type} [Group G] [Group H] (φ : G ≃
     · obtain ⟨_, x, hx, rfl⟩ := a
       obtain ⟨_, y, hy, rfl⟩ := b
       show φ x * φ y = φ y * φ x
-      rw [← map_mul, ← map_mul, comm_of_elemAbelian' hE hx hy]
+      rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE hx hy]
     · rintro _ ⟨x, hx, rfl⟩
       show φ x ^ 3 = 1
       rw [← map_pow, hE.2 x hx, map_one]
@@ -72,7 +67,7 @@ theorem involution_data_of_conj {X : Type} [Group X] [Finite X] {a : X}
     · obtain ⟨_, x, hx, rfl⟩ := a
       obtain ⟨_, y, hy, rfl⟩ := b
       show c x * c y = c y * c x
-      rw [← map_mul, ← map_mul, comm_of_elemAbelian' hF hx hy]
+      rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hF hx hy]
     · rintro _ ⟨x, hx, rfl⟩
       show c x ^ 3 = 1
       rw [← map_pow, hF.2 x hx, map_one]
@@ -166,7 +161,7 @@ theorem th_data_a (hQ : ThQCentFact) :
       rw [Subgroup.mem_bot]
       exact Subtype.ext (Subtype.ext (hQ3 _ hwQ hw3))
     refine ⟨isElemAbelian_range _ (fun x y => Subtype.ext (Subtype.ext
-      (comm_of_elemAbelian hF (Subgroup.mem_subgroupOf.1 x.2) (Subgroup.mem_subgroupOf.1 y.2))))
+      (RankThreeUC.S15.tiPair_comm hF (Subgroup.mem_subgroupOf.1 x.2) (Subgroup.mem_subgroupOf.1 y.2))))
       (fun x => Subtype.ext (Subtype.ext (hF.2 _ (Subgroup.mem_subgroupOf.1 x.2)))), ?_⟩
     rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFM).toEquiv
@@ -230,7 +225,7 @@ set_option maxRecDepth 100000 in
 theorem twoLocalBound27_J (hQ : ThQCentFact) : TwoLocalBound27 ↥J := by
   have : Finite ↥J := Finite.of_equiv _ thEquivJ.toEquiv
   have hTh : Nat.card CFSG.Blueprint.NativeSporadic.Th = 90745943887872000 :=
-    CFSG.RankThree.PartOne.CTP.card_Th
+    CFSG.Sporadic.Th.card_nativeTh_kernel
   intro R E hR hR2 hEN hE
   have hd := th_data_a hQ
   exact card_le_of_involution_data
@@ -243,7 +238,7 @@ theorem i1016ThFact_of_qCent (hQ : ThQCentFact) : I1016ThFact := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Th
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Th
   have φ₁ : K ≃* CFSG.Blueprint.NativeSporadic.Carrier .Th := e.trans b.symm
   have hN : TwoLocalBound27 CFSG.Blueprint.NativeSporadic.Th := by
     have hJ := twoLocalBound27_J hQ
@@ -253,7 +248,7 @@ theorem i1016ThFact_of_qCent (hQ : ThQCentFact) : I1016ThFact := by
     unfold CFSG.Blueprint.NativeSporadic.Carrier
     exact hN
   have hK : TwoLocalBound27 K := twoLocalBound27_of_mulEquiv φ₁ hC
-  exact CFSG.LocalAnalysis.GLTheoremA.glaTwoLocalRank_le_of_card_le Nat.prime_three
+  exact twoLocalRank_le_of_elemAbelian_bound Nat.prime_three
     fun R E hR hR2 hEN hE => hK R E hR hR2 hEN hE
 
 end Th

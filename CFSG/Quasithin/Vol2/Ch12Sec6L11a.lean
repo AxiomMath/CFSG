@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L610
 public import CFSG.Quasithin.Vol2.Ch12Sec6L16d
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -215,7 +216,7 @@ theorem eq_of_beta_eq_of_mem_Vv (h1222 : Stmt12_2_2) {F : Frame126 T L V} (hH : 
 omit [IsMulCommutative ↥V] in
 theorem Lv_le_normalizer_Vv (hH : Hyp126 G T L V) (v : G) :
     Lv L v ≤ Subgroup.normalizer (Vv L V v : Set G) :=
-  le_normalizer_commutator_of_le ((Lv_le_L L v).trans hH.hyp.irrPlus.2.2.1)
+  le_normalizer_commutator_of ((Lv_le_L L v).trans hH.hyp.irrPlus.2.2.1)
     Subgroup.le_normalizer
 
 theorem exists_Lv_conj_eq (h1222 : Stmt12_2_2) {F : Frame126 T L V} (hH : Hyp126 G T L V)

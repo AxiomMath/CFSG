@@ -23,7 +23,7 @@ private lemma actsByMatrix_unique {G : Type*} [Group G] {F : Type*} [Field F] {n
   rw [hx] at h1 h2
   simpa using h1.symm.trans h2
 
-private lemma actsByMatrix_mul {G : Type*} [Group G] {F : Type*} [Field F] {n : ℕ}
+public lemma actsByMatrix_mul {G : Type*} [Group G] {F : Type*} [Field F] {n : ℕ}
     {Q : Subgroup G} {β : ↥Q ≃* Multiplicative (Fin n → F)} {p q : G}
     (hnormq : ∀ x : ↥Q, ∃ y : ↥Q, (y : G) = q * x * q⁻¹)
     {A B : Matrix (Fin n) (Fin n) F}

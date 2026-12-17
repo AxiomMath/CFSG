@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FQMat
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -12,19 +13,9 @@ open CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LocalAnalysis.GLTheoremA.FP
 open CFSG.LocalAnalysis.GLTheoremA.YS09Field CFSG.Assembly CFSG.Open
 open CFSG.Timmesfeld.Orders CFSG.Timmesfeld.ClassicalOrders CFSG.Assembly.LowTwoRank
 
-theorem twoPart_two_pow_mul_odd {N r : ℕ} (hr : Odd r) : twoPart (2 ^ N * r) = 2 ^ N := by
-  have h2 : ¬ 2 ∣ r := by
-    rintro ⟨c, hc⟩
-    exact (Nat.not_even_iff_odd.2 hr) ⟨c, by omega⟩
-  unfold twoPart
-  rw [Nat.factorization_mul (by positivity) hr.pos.ne', Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd h2, add_zero, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two]
-  simp
-
 theorem twoPart_of_profile {m N : ℕ} {Z : ℕ → Prop} (h : Profile m N Z) : twoPart m = 2 ^ N := by
   obtain ⟨r, hr, rfl⟩ := h.two
-  exact twoPart_two_pow_mul_odd hr
+  exact K155X.l154d4tp_twoPart_two_pow_mul_odd hr
 
 section Classical
 
@@ -64,9 +55,9 @@ theorem twoPart_card_statedProj_statedSU {n g : ℕ} (hn : 3 ≤ n) (hg : 1 ≤ 
 
 theorem twoPart_card_statedProj_statedSp {n e : ℕ} (he : 1 ≤ e) (hL : Nat.card L = 2 ^ e) :
     twoPart (Nat.card (StatedProj (StatedSp n L))) = 2 ^ (e * (n * n)) := by
-  have : CharP L 2 := charP_two_of_card_eq hL
+  have : CharP L 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hL
   have hgcd : Nat.gcd 2 (2 ^ e - 1) = 1 :=
-    Nat.coprime_two_left.mpr (by simpa using odd_two_pow_pow_sub_one he (n := 1) le_rfl)
+    Nat.coprime_two_left.mpr (by simpa using odd_pow_sub_one_two_pow he (j := 1) le_rfl)
   have h : Nat.card (StatedProj (StatedSp n L)) = ordBC n (2 ^ e) := by
     rw [card_statedProj_statedSp_of_charTwo, hL, ordBC, hgcd, Nat.div_one, sq]
   rw [h, twoPart_of_profile (profile_ordBC (n := n) (f := e) he)]

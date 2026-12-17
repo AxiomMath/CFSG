@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.K36K.Planes
 public import CFSG.Certificates.Kernel.K36K.Sound
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36SporPlane
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -175,7 +176,7 @@ theorem planes_three_idx {S : SData} {GP GPI GT GTI EG EGI T PL POS SRT SRI : Na
     exact ⟨e j, ⟨j, hj, rfl⟩, by rw [hgget j hj]; exact (hEP j hj).2⟩
   have hE := enumerates_closure hA hgensE henum
   have hEc : Nat.card E = p ^ 3 := by
-    rw [hE.card, Array.length_toList, rec_size, H.hcnt]
+    rw [hE.card, Array.length_toList, LQT.TL.penumRec_size, H.hcnt]
   have hEG : E ≤ Subgroup.closure {a, b} := by
     rw [hEdef, Subgroup.closure_le]
     rintro g ⟨k, hk, rfl⟩

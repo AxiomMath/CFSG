@@ -126,7 +126,7 @@ theorem check_parts :
     closureOK (slList ()) (slRows ()) = true ∧
     (∀ e₁ e₂ e₃ d₁ : ZMod 2,
       wordOKb (slRows ()) tMat (wordOf e₁ e₂ e₃ d₁) e₁ e₂ e₃ 1 d₁ (e₃ + 1) 1 = true) := by
-  have h := Certificates.certificate561001
+  have h := CertificateChecks.Batch561001.kappa_d_check_0
   unfold kappaDCheck at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_finRange,
     true_implies] at h

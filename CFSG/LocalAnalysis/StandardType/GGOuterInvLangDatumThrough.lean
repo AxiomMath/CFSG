@@ -44,12 +44,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
@@ -57,11 +54,7 @@ public import CFSG.RankThree.PartOne.S12.Sec137
 public import CFSG.RankThree.PartOne.S12.Sec15FA
 public import CFSG.RankThree.PartOne.S12.Sec15Items
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.M24
@@ -78,10 +71,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate100
-public import Certificates.Certificate10050
 public import Certificates.Certificate101
 public import Certificates.Certificate102
 public import Certificates.Certificate103
@@ -97,13 +88,6 @@ public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3
 public import Certificates.Certificate3044
@@ -145,6 +129,20 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -173,7 +171,7 @@ theorem exc_langDatum_through {τ : Tag}
   have : CharP L 2 := charP_of_injective_algebraMap (algebraMap K L).injective _
   set ι₁ : K →+* L := algebraMap K L
   set u : ModGL τ L := baseChangeGL ι₁ (b : ModGL τ K)
-  have hhL : u ∈ adjointGroup τ L := baseChangeGL_mem_adjointGroup_of_mem' ι₁ b.2
+  have hhL : u ∈ adjointGroup τ L := Quasithin.R3c18.baseChangeGL_mem_adj ι₁ b.2
   have hup : u ^ p = 1 := by
     change baseChangeGL ι₁ (b : ModGL τ K) ^ p = 1
     rw [← map_pow, ← Subgroup.coe_pow, hb]
@@ -187,12 +185,12 @@ theorem exc_langDatum_through {τ : Tag}
       rw [← hK, Nat.card_eq_fintype_card]
       exact FiniteField.pow_card c
     change entrywiseFrobGL τ L 2 f (baseChangeGL ι₁ (b : ModGL τ K)) = _
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hmon : MonomialToralAt τ p :=
     monomialToralAt_exc monomialToralAt_E6_five monomialToralAt_E7_five hτ hp hp2
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon (Ne.symm hp2)
-    (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hhL hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hhL hup
   have hpq : Nat.Coprime p (2 ^ f) :=
     Nat.Coprime.pow_right _ ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
   exact exists_langDatum_of_toral_untw f hf hpq hup hfix hconj
@@ -259,7 +257,7 @@ theorem f4_langDatum_through {K : Type} [Field K] [Finite K] [CharP K 2] {f : �
     exact horder.finite_zpowers
   have hel : CFSG.Open.IsElemAbelian p A := by
     change CFSG.Open.IsElemAbelian p (Subgroup.zpowers u)
-    exact CFSG.Open.isElemAbelian_zpowers (p := p) hup
+    exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := p) hup
   have hcardA : Nat.card A ≤ p ^ 2 := by
     have hdvd : orderOf u ∣ p := orderOf_dvd_of_pow_eq_one hup
     have hle : orderOf u ≤ p := Nat.le_of_dvd hp.pos hdvd
@@ -275,7 +273,7 @@ theorem f4_langDatum_through {K : Type} [Field K] [Finite K] [CharP K 2] {f : �
           _ ≤ p * p := Nat.mul_le_mul_left p hp.one_lt.le
           _ = p ^ 2 := (pow_two p).symm
   have halg : letI := ZMod.algebra L 2; Algebra.IsAlgebraic (ZMod 2) L := by
-    have h := isAlgebraic_zmod_algebraicClosure_of_finite K 2
+    have h := OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
     simpa [L] using h
   have htor : IsToralSubgroup Tag.F4 L A :=
     isToralSubgroup_F4_of_card_le_sq (L := L) halg hp hp2 hA hfin hel hcardA
@@ -326,7 +324,7 @@ theorem exc_langDatum_through_fixed {τ : Tag}
   have hmon : MonomialToralAt τ p :=
     monomialToralAt_exc monomialToralAt_E6_five monomialToralAt_E7_five hτ hp hp2
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon (Ne.symm hp2)
-    (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hu hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hu hup
   have hpq : Nat.Coprime p (2 ^ f) :=
     Nat.Coprime.pow_right _ ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
   exact exists_langDatum_of_toral_untw f hf hpq hup hfix hconj

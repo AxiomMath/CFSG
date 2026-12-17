@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1513Res3ProofCentGen
 public import CFSG.LieType.SeitzGeneration.UnitaryHeisCoreMain
 public import CFSG.LieType.SeitzGeneration.UnitaryToralNine
 public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem ks1517SeitzU :
     omega
   have hpe2 : p ^ e ≠ 2 := by
     intro h2
-    obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two hp h2
+    obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp h2
     have : Group.IsSolvable (CFSG.Assembly.RankThreeEven.projSU 3 2 1) :=
       Sec13.isSolvable_projSU_two
     have hsolv : Group.IsSolvable X :=
@@ -39,7 +40,7 @@ theorem ks1517SeitzU :
     exact Group.IsPerfect.not_isSolvable X hsolv
   set Φ : StatedProj (StatedSU 3 (p ^ e) K) ≃* CFSG.Assembly.RankThreeEven.projSU 3 p e :=
     (Census.statedProjEquivProjImage _).trans
-      (MulEquiv.subgroupCongr (Census.projImage_statedSU 3 p e)) with hΦ
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 3 p e)) with hΦ
   set θ : X ≃* StatedProj (StatedSU 3 (p ^ e) K) := ψ.trans Φ.symm with hθ
   set E := D.map θ.toMonoidHom with hE
   have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := by

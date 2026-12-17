@@ -113,7 +113,7 @@ theorem comm_Qst_Vn_mem (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43
     (hδ : δ ∈ nbrs α) {x v : G} (hx : x ∈ Qst δ) (hv : v ∈ Vn δ) :
     x * v * x⁻¹ * v⁻¹ ∈ Zv α := by
   have hδv : vtype δ = true := vtype_true_of_adj hs.vα hδ
-  have h1 : ⁅v, x⁆ ∈ Zv α := Yv_le_Zv (nbrs_symm hδ) (hs.comm_Vn_Qst hA h26 hδv (nbrs_symm hδ) ▸
+  have h1 : ⁅v, x⁆ ∈ Zv α := Yv_le_Zv (S42B1.nbrs_symm hδ) (hs.comm_Vn_Qst hA h26 hδv (S42B1.nbrs_symm hδ) ▸
     Subgroup.commutator_mem_commutator hv hx)
   have h2 := (Zv α).inv_mem h1
   have e : ⁅v, x⁆⁻¹ = x * v * x⁻¹ * v⁻¹ := by simp only [commutatorElement_def]; group
@@ -121,7 +121,7 @@ theorem comm_Qst_Vn_mem (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43
 
 theorem relIndex_Qst_le_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hδ : δ ∈ nbrs α) {P : Subgroup G} (hP : P ≤ Qv α) : (Qst δ).relIndex P ≤ 2 := by
-  have hQ : Qv α ⊓ Qv δ ≤ Qst δ := Qv_inf_Qv_le_Qst hA (nbrs_symm hδ)
+  have hQ : Qv α ⊓ Qv δ ≤ Qst δ := Qv_inf_Qv_le_Qst hA (S42B1.nbrs_symm hδ)
   have h1 : (Qst δ).relIndex P ∣ (Qv α ⊓ Qv δ).relIndex P :=
     Subgroup.relIndex_dvd_of_le_left P hQ
   have h2 := Subgroup.relIndex_inf_mul_relIndex (Qv δ) (Qv α) P
@@ -165,7 +165,7 @@ theorem exists_Qst_of_S5That (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : 
     (hδ : δ ∈ nbrs α) (D : Dict5 (stab α) (stab α ⊓ stab δ) (Zv α)) {τ : Perm (Fin 5)}
     (hτ : τ ∈ S5That) : ∃ k ∈ Qst δ, ∃ hk : k ∈ stab α, D.ψ ⟨k, hk⟩ = τ := by
   have hδv : vtype δ = true := vtype_true_of_adj hs.vα hδ
-  have hαδ : α ∈ nbrs δ := nbrs_symm hδ
+  have hαδ : α ∈ nbrs δ := S42B1.nbrs_symm hδ
   have hYc := hs.Yv_eq_comm_comm hA h26 hδv hαδ
   have hSyl : τ ∈ D.bar (stab α ⊓ stab δ) := by
     rw [D.bar_S]; exact S5That_le_S5Syl hτ
@@ -189,7 +189,7 @@ theorem commutator_Lres_mem (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : S
     ∀ l ∈ Lres α, ∀ w ∈ Wn α, l * w * l⁻¹ * w⁻¹ ∈ F := by
   obtain ⟨D⟩ := hs.exists_dict hA h.hδ
   have hδv : vtype δ = true := vtype_true_of_adj hs.vα h.hδ
-  have hαδ : α ∈ nbrs δ := nbrs_symm h.hδ
+  have hαδ : α ∈ nbrs δ := S42B1.nbrs_symm h.hδ
   have hQs : Qst δ ≤ stab α := inf_le_left.trans (Qv_le_stab_of_mem_nbrs hA hαδ)
   have hτ : (Equiv.swap 0 2 : Perm (Fin 5)) ∈ S5That := Subgroup.subset_closure (by simp)
   obtain ⟨k, hk, hkX, hψ⟩ := hs.exists_Qst_of_S5That hA h26 h.hδ D hτ
@@ -490,7 +490,7 @@ theorem S17 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α) (hW : W
     calc Nat.card B = Nat.card ((B.comap j).map j) := by rw [hBB]
       _ = Nat.card (B.comap j) := Subgroup.card_map_of_injective hj
       _ ≤ Nat.card (fixW F53Mod.orth S5That) := Subgroup.card_le_of_le hfixB
-      _ = 4 := card_fixW_orth_S5That
+      _ = 4 := CFSG.Quasithin.F53Push.card_fixW_That
 
 end Sit43
 

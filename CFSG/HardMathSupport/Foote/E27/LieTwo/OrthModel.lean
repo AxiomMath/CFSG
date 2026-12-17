@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.MatTable
 public import CFSG.Blueprint.SourceClassicalTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,23 +85,9 @@ section Transport
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
-theorem zmod_two_units_eq_one (u : (ZMod 2)ˣ) : u = 1 := by
-  apply Units.ext
-  have h : (u : ZMod 2) ≠ 0 := u.ne_zero
-  revert h
-  generalize (u : ZMod 2) = a
-  revert a
-  decide
-
-theorem statedScalars_zmod_two : StatedScalars ι (ZMod 2) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro _ ⟨u, rfl⟩
-  rw [zmod_two_units_eq_one u]
-  simp
-
 noncomputable def statedProjEquiv (H : Subgroup (GL ι (ZMod 2))) : StatedProj H ≃* H := by
   have h : (StatedScalars ι (ZMod 2)).subgroupOf H = ⊥ := by
-    rw [statedScalars_zmod_two, Subgroup.bot_subgroupOf]
+    rw [LieType.ChevTwo.AutLarge.statedScalars_zmodTwo, Subgroup.bot_subgroupOf]
   exact (QuotientGroup.quotientMulEquivOfEq (G := ↥H) h).trans (QuotientGroup.quotientBot (G := ↥H))
 
 theorem nonempty_mulEquiv_omegaPlus {G : Type} [Group G] {r : ℕ}

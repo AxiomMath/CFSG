@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7KeyC
 public import CFSG.ClassicalInvolution.AschTight.Sec7L76D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +64,7 @@ theorem oddCoreOf_inf_centralizer_le_OCW (hΩ : HypOmegaMod p f Ω) {J W : Subgr
   have hzz : z' = z := (hz.unique z' hz'.mem hz'2).resolve_left hz'1
   have hCW : Subgroup.centralizer (W : Set G) ≤ Subgroup.centralizer ({z'} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (hzz ▸ hzW))
-  have h1 := isSubnormal_inf hz'.subnormal (Subgroup.centralizer (W : Set G))
+  have h1 := IsSubnormal.inf hz'.subnormal (Subgroup.centralizer (W : Set G))
   rw [inf_eq_right.mpr hCW] at h1
   rw [oddCoreOf_eq_oddCoreIn, OCW, oddCoreOf_eq_oddCoreIn]
   exact Balance.oddCoreIn_le_of_isSubnormal h1
@@ -80,7 +82,7 @@ theorem keyOn (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) (habe
   have h8 := hΩ.eight_le_of_mem_RSet hp hR.1
   have hWJ := le_normalizer_of_mem_DSet hp hq hΩ habel h611 hW hR hJ hRJ
   obtain ⟨η, hη, hWη⟩ := id hW
-  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_RSet hR.1)
+  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_rSet hR.1)
     (isPGroup_of_mem_WSet hW) hR.2).exists_le_sylow
   have hJS₁ : 2 < Nat.card ↥(J ⊓ (S₁ : Subgroup G)) := by
     have := Subgroup.card_le_of_le (le_inf hRJ (le_sup_left.trans hS₁))
@@ -109,8 +111,8 @@ theorem keyOn (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) (habe
   have hHO : J ⊓ Subgroup.normalizer (W : Set G) ≤
       Subgroup.normalizer (oddCoreOf (J ⊓ Subgroup.centralizer (W : Set G)) : Set G) :=
     fun h hh => mem_normalizer_oddCoreOf_of_mem_normalizer
-      (mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
-        (normalizer_le_normalizer_centralizer W (Subgroup.mem_inf.mp hh).2))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
+        (normalizer_le_normalizer_CE W (Subgroup.mem_inf.mp hh).2))
   have hRH : IsSylow2In R (J ⊓ Subgroup.normalizer (W : Set G)) :=
     ⟨le_inf hRJ hR.2, hRsyl.2.1, fun V' hV'H hV'2 hRV' =>
       hRsyl.2.2 V' (hV'H.trans inf_le_left) hV'2 hRV'⟩

@@ -34,7 +34,7 @@ theorem exists_critical {M : Subgroup G} :
     rintro _ ⟨v, hv, rfl⟩
     exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hw.2 v hv)
   refine ⟨S, Subgroup.map_subtype_le _, fun m hm =>
-    mem_normalizer_map_subtype_of_characteristic (hMQ hm) S', ?_, ?_⟩
+    Monster.Existence.StdOdd.mem_normalizer_map_characteristic (hMQ hm) S', ?_, ?_⟩
   · refine inSubgroup_frattini_le_of_sq hS2 (fun s hs => ?_) (fun a ha b hb => ?_)
     · obtain ⟨s', hs', rfl⟩ := Subgroup.mem_map.mp hs
       have : Fact (IsPGroup 2 S') := ⟨hQ2.to_subgroup S'⟩
@@ -170,7 +170,7 @@ theorem tim78_2_3 {M : Subgroup G} (hF : generalizedFitting M = pCore 2 M) {y : 
         have : q ∈ S := hcenS ⟨hq, Subgroup.mem_centralizer_iff.mpr fun s hs => (hqS s hs).symm⟩
         exact hcS q this)
     have hcQ' : c ∈ Q := hCQ ⟨hcM, Subgroup.mem_centralizer_iff.mpr fun q hq => (hcQ q hq).symm⟩
-    have := eq_one_of_odd_of_isPGroup hQ2 hcQ' (by rw [hcr]; exact hr.odd_of_ne_two hr2)
+    have := Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 hcQ' (by rw [hcr]; exact hr.odd_of_ne_two hr2)
     rw [this, orderOf_one] at hcr
     exact hr.one_lt.ne' hcr.symm
   have hT2 : IsPGroup 2 T := by

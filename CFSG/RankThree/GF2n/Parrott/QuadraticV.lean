@@ -12,14 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
-omit [Finite G] in
-private theorem sq_eq_one_of_mem_card_two {A : Subgroup G} (hA : Nat.card A = 2) {a : G}
-    (ha : a ∈ A) : a * a = 1 := by
-  have h1 : (⟨a, ha⟩ : A) ^ Nat.card A = 1 := pow_card_eq_one'
-  rw [hA] at h1
-  have := congrArg Subtype.val h1
-  simpa [pow_two] using this
-
 theorem center_map_eq_zpowers (h : Tim79a.ParrottHyp z) {T F : Subgroup G}
     (hTF : T ⊔ F = J z) (hF : IsExtraspecial2 F) :
     (Subgroup.center F).map F.subtype = Subgroup.zpowers z := by
@@ -45,7 +37,7 @@ theorem sq_mem_zpowers_z (h : Tim79a.ParrottHyp z) {x : G} (hx : x ∈ J z) :
   have hcenter := center_map_eq_zpowers hpar hTF hF
   rw [J_eq_sup_T_F hpar hTF] at hx
   obtain ⟨t, ht, f, hf, rfl⟩ := (CFSG.mem_sup_of_commute hcomm).mp hx
-  have ht2 : t * t = 1 := sq_eq_one_of_mem_card_two hT ht
+  have ht2 : t * t = 1 := sq_of_card_two hT ht
   have hff : f * f ∈ (Subgroup.center F).map F.subtype :=
     CFSG.IsExtraspecial2.mul_self_mem_center_map hF hf
   have heq : (t * f) * (t * f) = f * f := by

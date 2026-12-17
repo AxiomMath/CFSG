@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIILinearRadic
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUAllInvolutions
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -576,53 +577,6 @@ section Config
 
 variable {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
 
-theorem oddCore_inf_eq_bot {W : Type*} [Group W] [Finite W] {X C : Subgroup W} (hX : X.Normal)
-    (hO : CFSG.oddCore ↥C = ⊥) : CFSG.oddCore ↥(X ⊓ C) = ⊥ := by
-  set G := X ⊓ C with hG
-  have hchar : (CFSG.oddCore ↥G).Characteristic := OddCore.characteristic G
-  set Q := (CFSG.oddCore ↥G).map G.subtype with hQ
-  have hQC : Q ≤ C := (map_subtype_le _).trans inf_le_right
-  have hodd : Odd (Nat.card Q) := by
-    rw [hQ, card_map_of_injective G.subtype_injective]
-    exact OddCore.odd_card G
-  have hnorm : ∀ c ∈ C, c ∈ normalizer (Q : Set W) := by
-    intro c hc
-    have hcG : c ∈ normalizer (G : Set W) := by
-      rw [mem_normalizer_iff]
-      intro x
-      constructor
-      · intro hx
-        exact mem_inf.mpr ⟨hX.conj_mem _ (mem_inf.mp hx).1 c,
-          C.mul_mem (C.mul_mem hc (mem_inf.mp hx).2) (C.inv_mem hc)⟩
-      · intro hx
-        have h1 := hX.conj_mem _ (mem_inf.mp hx).1 c⁻¹
-        have h2 := C.mul_mem (C.mul_mem (C.inv_mem hc) (mem_inf.mp hx).2) hc
-        refine mem_inf.mpr ⟨?_, ?_⟩
-        · simpa [mul_assoc] using h1
-        · simpa [mul_assoc] using h2
-    have hGc := mem_normalizer_iff_map_conj_eq.mp hcG
-    let φ : G ≃* G := ((MulAut.conj c).subgroupMap G).trans (MulEquiv.subgroupCongr hGc)
-    have hφ : (CFSG.oddCore ↥G).map φ.toMonoidHom = CFSG.oddCore ↥G :=
-      characteristic_iff_map_eq.mp hchar φ
-    rw [mem_normalizer_iff_map_conj_eq, hQ, Subgroup.map_map]
-    have hcomp : (MulAut.conj c : W →* W).comp G.subtype = G.subtype.comp φ.toMonoidHom := by
-      ext g
-      rfl
-    rw [hcomp, ← Subgroup.map_map, hφ]
-  have hn : (Q.subgroupOf C).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hQC).mpr fun c hc => hnorm c hc
-  have hodd' : Odd (Nat.card (Q.subgroupOf C)) := by
-    rwa [Nat.card_congr (subgroupOfEquivOfLe hQC).toEquiv]
-  have hle : Q.subgroupOf C ≤ CFSG.oddCore ↥C := le_sSup ⟨hn, hodd'⟩
-  rw [hO, le_bot_iff] at hle
-  have hQ1 : Q = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hQC hx⟩ : C) ∈ Q.subgroupOf C := hx
-    rw [hle] at this
-    exact congrArg Subtype.val ((mem_bot).mp this)
-  exact (map_eq_bot_iff_of_injective _ G.subtype_injective).mp hQ1
-
 theorem map_radicalMatrix_zero (μ : h.fixedField) :
     (radicalMatrix (0 : Fin n → h.fixedField) μ).map h.fixedField.subtype =
       1 + (μ : K) • vecMulVec onesVec onesVec := by
@@ -639,7 +593,7 @@ theorem false_of_config_bar (hev : Even n) (hn : 4 ≤ n) (h42 : ¬ (n = 4 ∧ f
     (hγ : primeFormFieldHom h isPrimeFormGram_one σ ∈ E)
     (hE0 : ∃ e ∈ E, e ∈ inner (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) ∧
       e ≠ 1) : False := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have := h.finite
   have : CharP K 2 := h.charP
@@ -668,7 +622,7 @@ theorem false_of_config_bar (hev : Even n) (hn : 4 ≤ n) (h42 : ¬ (n = 4 ∧ f
     have h0 := even_unitary_all_involution_full_centralizer_odd_core h isPrimeFormGram_one
       (by omega) hq (H := ⊤) le_top _ (mem_top _) hord2
     rw [top_inf_eq] at h0
-    exact oddCore_inf_eq_bot hXn h0
+    exact Sporadic.HNOddCore.oddCore_inf_normal_bot hXn h0
   have hCγ := hc.centralizer_le_normalizer hXn hγ hγ1 hO
   have hXN : inner (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) ⊓
       centralizer {primeFormFieldHom h (isPrimeFormGram_one (n := n)) σ} ≤

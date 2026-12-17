@@ -25,10 +25,10 @@ theorem piS_im_B : (piS sp).im (baum S) = Estd := by
     have hσ' : σ ∈ Eset := (mem_Estd σ).1 hσ
     obtain ⟨⟨b₁, hb₁, hb₁1, hb₁2⟩, ⟨b₂, hb₂, hb₂1, hb₂2⟩⟩ := exists_swap_elements sp
     have m1 : Equiv.swap 0 1 ∈ (piS sp).im (baum S) := by
-      have := (piS sp).pi_mem_im (K := baum S) (y := ⟨b₁, baum_le_S' S hb₁⟩) hb₁
+      have := (piS sp).pi_mem_im (K := baum S) (y := ⟨b₁, YG.AppD.baum_le_S' S hb₁⟩) hb₁
       rwa [piS_swap01 sp hb₁ hb₁1 hb₁2] at this
     have m2 : Equiv.swap 2 3 ∈ (piS sp).im (baum S) := by
-      have := (piS sp).pi_mem_im (K := baum S) (y := ⟨b₂, baum_le_S' S hb₂⟩) hb₂
+      have := (piS sp).pi_mem_im (K := baum S) (y := ⟨b₂, YG.AppD.baum_le_S' S hb₂⟩) hb₂
       rwa [piS_swap23 sp hb₂ hb₂1 hb₂2] at this
     simp only [Eset, Finset.mem_insert, Finset.mem_singleton] at hσ'
     rcases hσ' with rfl | rfl | rfl | rfl
@@ -46,7 +46,7 @@ theorem piS_im_S : (piS sp).im S = Dstd := by
   · intro τ hτ
     have hτ' : τ ∈ Dset := (mem_Dstd τ).1 hτ
     have hB : ∀ e ∈ Eset, e ∈ (piS sp).im S := fun e he =>
-      (piS sp).im_mono (baum_le_S' S) ((piS_im_B sp).symm ▸ (mem_Estd e).2 he)
+      (piS sp).im_mono (YG.AppD.baum_le_S' S) ((piS_im_B sp).symm ▸ (mem_Estd e).2 he)
     have hσ₀ : (piS sp).π ⟨s, h.s_mem⟩ ∈ (piS sp).im S :=
       (piS sp).pi_mem_im (K := S) h.s_mem
     rcases Dset_cosets _ (piS_mem_Dset sp ⟨s, h.s_mem⟩) (piS_s_not_mem sp) τ hτ' with h1 | h1

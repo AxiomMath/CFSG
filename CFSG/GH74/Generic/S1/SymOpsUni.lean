@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.SymCore
 public import CFSG.GH74.Generic.S1.SymDiagUni
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData_2
 
 public section
 
@@ -34,7 +35,7 @@ def uniOps [Finite F] {q : ℕ} (hF : Nat.card F = q ^ 2) (hq : q % 4 = 1) :
   to_std := fun ρ hρ hdet hnorm => FrameUni.exists_refl_unitary hF hq hρ hdet hnorm
   commutant := fun M hM => by
     obtain ⟨p, f, h, rfl, hp2⟩ := FrameUni.exists_unitaryFieldData hF hq
-    exact FrameUni.eq_scalar_of_commute h hp2 (fun A hA => congrArg Units.val (hM A hA))
+    exact Uni.commutant_scalar h hp2 (fun A hA => congrArg Units.val (hM A hA))
   diag := fun ρ hρ2 hdet hstd hcomm hne => by
     obtain ⟨P, ε, hε, hP, h⟩ := exists_diag_frame_uni hF hq ρ hρ2 hdet hstd hcomm hne
     exact ⟨P, ε, hP, hε, h⟩

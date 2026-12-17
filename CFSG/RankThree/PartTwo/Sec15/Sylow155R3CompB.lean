@@ -82,7 +82,7 @@ theorem Res3QBase.mem_normalizer_of_isComponent (_h : Res3QBase c d A B₀ K)
   · have hxK := Subgroup.mem_normalizer_iff_map_conj_eq.1 (hnK x hx)
     refine Subgroup.mem_normalizer_iff_map_conj_eq.2 ?_
     have hJ' : CFSG.IsComponent (J.map (MulAut.conj x).toMonoidHom) :=
-      CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent (MulAut.conj x) hJ
+      LocalCores.isComponent_map_mulEquiv (MulAut.conj x) hJ
     refine huniq _ _ hJ' hJ (fun hEq => hJK ?_) hJK
     exact Subgroup.map_injective (MulAut.conj x).injective (hEq.trans hxK.symm)
 
@@ -131,12 +131,12 @@ theorem Res3QBase.d_mem_of_isComponent (h : Res3QBase c d A B₀ K)
     hdJ (mem_of_mem_zpowers_of_orderOf_three hord hed he1 heJ)
   obtain ⟨w, hwA, hwe⟩ := h.wsym e heD hed
   have hK' : CFSG.IsComponent (K.map w.toMonoidHom) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent w
+    LocalCores.isComponent_map_mulEquiv w
       ⟨h.K_quasi, h.K_subnormal⟩
   by_cases hwK : K.map w.toMonoidHom = K
   ·
     have hwJ : J.map w.toMonoidHom = J := by
-      refine huniq _ _ (CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent w hJ)
+      refine huniq _ _ (LocalCores.isComponent_map_mulEquiv w hJ)
         hJ (fun hEq => hJK ?_) hJK
       exact Subgroup.map_injective w.injective (hEq.trans hwK.symm)
     have hweJ : w e ∈ J := hwJ ▸ Subgroup.mem_map_of_mem w.toMonoidHom heJ

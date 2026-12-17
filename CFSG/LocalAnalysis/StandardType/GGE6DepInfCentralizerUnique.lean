@@ -53,12 +53,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -104,7 +101,7 @@ theorem isComponentOf_inf_centralizer_of_unique {C M D : Subgroup G} {S : Set G}
         M ⊓ Subgroup.centralizer S := by
       rw [Subgroup.map_inf M (Subgroup.centralizer S) (MulAut.conj y).toMonoidHom
           (MulAut.conj y).injective,
-        map_conj_eq_of_mem_normalizer hyM, map_conj_eq_of_mem hyS]
+        map_conj_eq_of_mem_normalizer hyM, ggRCS_map_conj_eq_of_mem hyS]
     have hDy : IsComponentOf (D.map (MulAut.conj y).toMonoidHom)
         (M ⊓ Subgroup.centralizer S) := by
       rw [← hmap]

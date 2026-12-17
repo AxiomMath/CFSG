@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.TwoThin.Bridge
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.GH74.GLS.C3.Layer1.Th2CaseI
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31s
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +43,7 @@ theorem isPCompIn_of_le_normalizer
   have h2 : 2 ∣ Nat.card ↥(K.subgroupOf X) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKX).toEquiv]
     exact hs.two_dvd_K
-  exact isPComponent_two_of_normal'
+  exact isPComponent_two_of_normal
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mpr hXN) hq hZ h2
 
 end CFSG.GH74.GLS.EvenSel
@@ -62,7 +63,7 @@ theorem exists_conj_mem_Q {y : G} (hQ : IsSylowOf 2 Q (centralizer (K : Set G)))
   have hp : IsPGroup 2 ↥(zpowers y) := by
     have : Nat.card ↥(zpowers y) = 2 := by rw [Nat.card_zpowers, hy2]
     exact IsPGroup.of_card (n := 1) (by rw [this]; simp)
-  obtain ⟨k, hk, hkQ⟩ := C3.Layer1.Thm1.exists_conj_le_of_isSylowOf hQ
+  obtain ⟨k, hk, hkQ⟩ := C3.Layer1.U1a.exists_mem_conj_le hQ
     (X := zpowers y) (by rw [zpowers_le]; exact hy) hp
   exact ⟨k, hk, hkQ y (mem_zpowers y)⟩
 
@@ -85,25 +86,6 @@ theorem centralizer_le_of_mem_centralizer (hQ : IsSylowOf 2 Q (centralizer (K : 
   have := N.mul_mem (N.mul_mem hcN h1) (N.inv_mem hcN)
   simpa [mul_assoc] using this
 
-omit [Finite G] in
-theorem le_pPrimeCoreOf_two {A X : Subgroup G} (hAX : A ≤ X) (hnorm : X ≤ normalizer (A : Set G))
-    (hcop : Nat.Coprime 2 (Nat.card A)) : A ≤ pPrimeCoreOf 2 X := by
-  have hnormal : (A.subgroupOf X).Normal := by
-    refine ⟨fun a ha h => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    simpa using (Subgroup.mem_normalizer_iff.mp (hnorm h.2) a).mp ha
-  have hcop' : Nat.Coprime 2 (Nat.card (A.subgroupOf X)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAX).toEquiv]
-  have hle : A.subgroupOf X ≤ pPrimeCore 2 X := le_sSup ⟨hnormal, hcop'⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hAX]
-  exact Subgroup.map_mono hle
-
-theorem coprime_card_pPrimeCoreOf_two (X : Subgroup G) :
-    Nat.Coprime 2 (Nat.card (pPrimeCoreOf 2 X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [pPrimeCoreOf, Subgroup.card_map_of_injective X.subtype_injective]
-  exact pPrimeCore_coprime_card
-
 theorem pPrimeCoreOf_eq_bot {Q N : Subgroup G} (hrk : 2 ≤ pRank 2 ↥Q) (hQN : Q ≤ N)
     (hC : ∀ b ∈ Q, orderOf b = 2 → centralizer ({b} : Set G) ≤ N)
     (hE : ∀ b : G, orderOf b = 2 → pPrimeCore 2 ↥(centralizer ({b} : Set G)) = ⊥) :
@@ -115,7 +97,7 @@ theorem pPrimeCoreOf_eq_bot {Q N : Subgroup G} (hrk : 2 ≤ pRank 2 ↥Q) (hQN :
   · have h := coprime_card_pPrimeCoreOf_two N
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 h
   · intro e he
-    exact C3.Layer1.Back.Setup91.mem_normalizer_pPrimeCoreOf_self (hQN (hEQ he))
+    exact Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hQN (hEQ he))
   · intro b hb hb1
     have hb2 : orderOf b = 2 :=
       orderOf_eq_prime (CFSG.elemPow_eq_one_of_isElementaryAbelian b hb) hb1
@@ -124,13 +106,13 @@ theorem pPrimeCoreOf_eq_bot {Q N : Subgroup G} (hrk : 2 ≤ pRank 2 ↥Q) (hQN :
       unfold pPrimeCoreOf
       rw [hE b hb2]
       exact Subgroup.map_bot _
-    refine (le_pPrimeCoreOf_two (A := pPrimeCoreOf 2 N ⊓ centralizer ({b} : Set G))
+    refine (LU.Local.le_pPrimeCoreOf_odd (N := pPrimeCoreOf 2 N ⊓ centralizer ({b} : Set G))
       (X := centralizer ({b} : Set G)) inf_le_right ?_ ?_).trans hcore.le
     · intro c hc
       rw [Subgroup.mem_normalizer_iff]
       intro h
       have h1 := Subgroup.mem_normalizer_iff.mp
-        (C3.Layer1.Back.Setup91.mem_normalizer_pPrimeCoreOf_self (hCN hc)) h
+        (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hCN hc)) h
       have h2 := Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hc) h
       simp only [Subgroup.mem_inf]
       exact and_congr h1 h2
@@ -159,16 +141,6 @@ theorem isTwoComponent_in_N {b : G} (hb : b ∈ N) (hCN : centralizer ({b} : Set
   · intro a ha
     exact hKC ha
   · exact TwoThin.isTwoComponent_subgroupOf_subgroupOf hKC hCN hKT
-
-theorem one_le_pRank_of_involution {H : Subgroup G} {y : G} (hy : y ∈ H) (hy2 : orderOf y = 2) :
-    1 ≤ pRank 2 ↥H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let g : ↥H := ⟨y, hy⟩
-  have hg : orderOf g = 2 := by rw [Subgroup.orderOf_mk]; exact hy2
-  exact CFSG.LieType.SteinbergBR.le_pRank_of_card one_lt_two (zpowers g)
-    ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 (zpowers g)).2
-      (CFSG.ProperTwoGeneratedCore.involution_zpowers_elementary g hg))
-    (k := 1) (by rw [Nat.card_zpowers, hg, pow_one])
 
 theorem fitting_eq_bot (hcoreN : pPrimeCore 2 ↥N = ⊥)
     (hQC : IsSylowOf 2 Q (centralizer (K : Set G))) (hCKN : centralizer (K : Set G) ≤ N)
@@ -201,14 +173,14 @@ theorem fitting_eq_bot (hcoreN : pPrimeCore 2 ↥N = ⊥)
     rintro n hn _ ⟨f, hf, rfl⟩
     refine ⟨⟨n, hn⟩ * f * ⟨n, hn⟩⁻¹, hFn.conj_mem f hf ⟨n, hn⟩, ?_⟩
     simp
-  obtain ⟨c, hc, hcQ⟩ := C3.Layer1.Thm1.exists_conj_le_of_isSylowOf hQC (X := F') hF'C hF'p
+  obtain ⟨c, hc, hcQ⟩ := C3.Layer1.U1a.exists_mem_conj_le hQC (X := F') hF'C hF'p
   have hcN : c ∈ N := hCKN hc
   have hF'Q : F' ≤ Q := by
     intro y hy
     have h1 := hcQ (c * y * c⁻¹) (hF'N c hcN y hy)
     simpa [mul_assoc] using h1
-  obtain ⟨b, hbF', hb2⟩ := Th2.exists_involution_mem hF'p hF'ne
-  have hr : 1 ≤ pRank 2 ↥F' := one_le_pRank_of_involution hbF' hb2
+  obtain ⟨b, hbF', hb2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hF'p hF'ne
+  have hr : 1 ≤ pRank 2 ↥F' := Generic.BProg.one_le_pRank_of_mem_order_two hbF' hb2
   have hNF : N ≤ normalizer (F' : Set G) := by
     intro n hn
     rw [Subgroup.mem_normalizer_iff]
@@ -238,13 +210,6 @@ theorem exists_involution_of_isComponent {H : Type} [Group H] [Finite H] {L : Su
   have : Nontrivial ↥L := CFSG.LocalCores.isQuasisimple_nontrivial hL.1
   have : Group.IsPerfect ↥L := hL.1.1
   exact Group.IsPerfect.not_isSolvable ↥L hsolv
-
-omit [Finite G] in
-theorem map_subtype_map_conj {n : G} (hn : n ∈ N) (A : Subgroup ↥N) :
-    (A.map (MulAut.conj (⟨n, hn⟩ : ↥N)).toMonoidHom).map N.subtype =
-      (A.map N.subtype).map (MulAut.conj n).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem le_normalizer_of_component_eq {Lh : Subgroup ↥N} (hLc : CFSG.IsComponent Lh)
     (hstd : IsStandardSubgroup K) (heq : K = Lh.map N.subtype) : N ≤ normalizer (K : Set G) := by

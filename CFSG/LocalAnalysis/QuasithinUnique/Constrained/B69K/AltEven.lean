@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.PermCentInv
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.PermHalves
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.AltGenHalves
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.MaximalSubgroups
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -22,16 +23,6 @@ theorem ncard_triple_le_three {m : ℕ} (x y z : Fin m) : ({x, y, z} : Set (Fin 
   have h1 := Set.ncard_insert_le x ({y, z} : Set (Fin m))
   have h2 := ncard_pair_le_two y z
   omega
-
-theorem exists_ne_two {m : ℕ} (hm : 3 ≤ m) (a b : Fin m) : ∃ c : Fin m, c ≠ a ∧ c ≠ b := by
-  have hu : (Set.univ : Set (Fin m)).ncard = m := by
-    rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
-  have hlt : ({a, b} : Set (Fin m)).ncard < (Set.univ : Set (Fin m)).ncard := by
-    have := ncard_pair_le_two a b
-    omega
-  obtain ⟨c, -, hc⟩ := Set.exists_mem_notMem_of_ncard_lt_ncard hlt
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hc
-  exact ⟨c, hc.1, hc.2⟩
 
 theorem sig_mem_alt {m : ℕ} {ι : Perm (Fin m)} {a b : Fin m} (hab : a ≠ b) (hιab : ι a ≠ ι b) :
     swap a b * swap (ι a) (ι b) ∈ alternatingGroup (Fin m) := by
@@ -172,7 +163,7 @@ theorem exists_cross_pair {m : ℕ} (hm : 3 ≤ m) {ι : Perm (Fin m)} (hιι : 
   obtain ⟨a₀, ha₀⟩ := h0
   obtain ⟨b₀, hb₀⟩ := h1
   have hb₀' : b₀ = ι a₀ := hcon a₀ ha₀ b₀ hb₀
-  obtain ⟨y, hya₀, hyb₀⟩ := exists_ne_two hm a₀ b₀
+  obtain ⟨y, hya₀, hyb₀⟩ := CFSG.exists_ne_ne hm a₀ b₀
   have hyO : y ∈ O := by
     by_contra hy
     exact hyb₀ (by rw [hcon a₀ ha₀ y hy, hb₀'])
@@ -218,7 +209,7 @@ theorem alt_pair_even {m : ℕ} (hm : 10 ≤ m) (hev : Even m) (T' : Subgroup (P
     fun u hu => (hQ₁ u).2 (hιT _ hu)
   have hQ₁ne : Q₁ ≠ ⊤ := by
     obtain ⟨a⟩ : Nonempty (Fin m) := ⟨⟨0, by omega⟩⟩
-    obtain ⟨c, hca, hci⟩ := exists_ne_two (by omega) a (ι a)
+    obtain ⟨c, hca, hci⟩ := CFSG.exists_ne_ne (by omega) a (ι a)
     have hai : a ≠ ι a := fun h => hιfix a h.symm
     have hσ : swap a c * swap a (ι a) ∈ alternatingGroup (Fin m) :=
       cycle3_mem_alt hca.symm hai

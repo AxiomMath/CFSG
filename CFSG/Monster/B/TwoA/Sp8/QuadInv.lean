@@ -4,6 +4,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Sp8.T9
 public import Certificates.Certificate16001
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -107,12 +108,8 @@ theorem tauhat_conj_aT_triM
   rw [tauhat_conj_aT, coe_aEquiv, toAdd_ofAdd]
   rfl
 
-theorem triM_qPoly :
-    ∀ v : Fin 8 → ZMod 2, qPoly (0 + ∑ j, v j • triM j) = qPoly v :=
-  Certificates.certificate16001
-
 theorem qPres_tauhat :
     QPres tauhat :=
-  qPres_of_rows tauhat_conj_aT_triM tauhat_conj_cQ triM_qPoly
+  qPres_of_rows tauhat_conj_aT_triM tauhat_conj_cQ Certificates.certificate16001
 
 end CFSG.Monster.B.TwoA.Sp8

@@ -75,7 +75,7 @@ theorem outTwoCyclic_reeF4
       2 ^ (2 * (ReeF4LieIndex.of m hv).toSuzukiReeIndex.halfExponent + 1) := by
     rw [hhalf]
     exact hK
-  obtain ⟨e₁⟩ := CFSG.TauCetiBridge.reeF4_candidate_equiv_of_card (ReeF4LieIndex.of m hv) hcard
+  obtain ⟨e₁⟩ := RankThree.PartOne.KF132.nonempty_candidate_equiv_reeF4_of_card (ReeF4LieIndex.of m hv) hcard
   rw [hhalf] at e₁
   have hadm : CFSG.Open.StatedLieAdmissible .twistedF4 0 2 (2 * m + 1) := by
     unfold CFSG.Open.StatedLieAdmissible

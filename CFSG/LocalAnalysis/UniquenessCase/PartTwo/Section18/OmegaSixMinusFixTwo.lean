@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OFixW
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -179,7 +180,7 @@ theorem exists_fix_two (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {n : ℕ}
         fin_cases i <;> fin_cases j
         · show polar (quadMinus 3 F b c) x x =
             polar (quadMinus 3 F b c) (stdOne _) (stdOne _)
-          rw [polar_self_eq_two_mul, polar_self_eq_two_mul, h2, zero_mul, zero_mul]
+          rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul, zero_mul]
         · show polar (quadMinus 3 F b c) x y =
             polar (quadMinus 3 F b c) (stdOne _) (stdTwo _ _)
           rw [polar_stdOne_stdTwo]
@@ -188,7 +189,7 @@ theorem exists_fix_two (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {n : ℕ}
           rw [polar_comm (quadMinus 3 F b c) (stdTwo _ _), polar_stdOne_stdTwo, polar_comm]
         · show polar (quadMinus 3 F b c) y y =
             polar (quadMinus 3 F b c) (stdTwo _ _) (stdTwo _ _)
-          rw [polar_self_eq_two_mul, polar_self_eq_two_mul, h2, zero_mul, zero_mul])
+          rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul, zero_mul])
     have hx' : h (stdOne (StatedQuadMinus 3 F b c x)) = x := hhu 0
     have hy' : h (stdTwo (polar (quadMinus 3 F b c) x y) (StatedQuadMinus 3 F b c y)) = y :=
       hhu 1

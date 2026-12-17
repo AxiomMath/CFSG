@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.LieEmbed.C3Roots
 import CFSG.ClassicalGroups.Symplectic.Model
 public import CFSG.LieType.Steinberg.Adjoint.Presentation
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 

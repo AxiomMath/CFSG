@@ -23,10 +23,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstructi
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddSporDef
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -57,7 +53,7 @@ theorem exists_le_stabilizer_of_ne_top {Q : Subgroup (StatedSp 2 K)}
     ∃ d : ℕ, (d = 1 ∨ d = 2) ∧ Q ≤ stabilizer 2 K (flag 2 K d) := by
   obtain ⟨hQI, -⟩ := borel_overgroups Q hBQ
   obtain ⟨d, hd⟩ : (borelCuts K Q).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h
     exact hQ (by rw [hQI, h, flagStabilizer_empty])
   obtain ⟨h1, h2⟩ := borelCuts_le Q d hd

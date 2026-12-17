@@ -140,7 +140,7 @@ theorem map_autI_top_eq {e : IntMod (fsuV T I) S.hV ≃* PairMod (ZMod 2)}
         rw [h1', inv_inv] at h2
         exact h2
       have h5 : t⁻¹ * v * t ∈ CFSG.conjugate I t := by
-        rw [mem_conjugate_iff']
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hv
       have h6 : t⁻¹ * v * t ∈ I ⊓ CFSG.conjugate I t := ⟨h3, h5⟩
       rw [hinf, Subgroup.mem_bot] at h6
@@ -220,7 +220,7 @@ theorem exists_sylow_of_singDiag {e : IntMod (fsuV T I) S.hV ≃* PairMod (ZMod 
     ∃ S₀ : Subgroup G, IsSylowTwoOf S₀ ⊤ ∧ w ∈ S₀ ∧
       w ∈ Subgroup.centralizer (S₀ : Set G) := by
   have hidx := S.relIndex_centralizer_sd he hwV hw
-  obtain ⟨S₀, hS₀, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : ⊥ ≤ fsuM T L ⊓
+  obtain ⟨S₀, hS₀, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : ⊥ ≤ fsuM T L ⊓
     Subgroup.centralizer ({w} : Set G)) IsPGroup.of_bot
   have hS₀M : IsSylowTwoOf S₀ (fsuM T L) := isSylowTwoOf_of_odd hS₀ inf_le_left (by
     rw [hidx]

@@ -22,12 +22,9 @@ theorem repL_sT (i : Fin 45) : RepL (tpL i) (sT i) := by
 theorem sT_mem (i : Fin 45) : sT i ∈ Xs :=
   Xs.mul_mem (Xs.mul_mem (wordP_mem _) x45_mem) (Xs.inv_mem (wordP_mem _))
 
-theorem chkTau_spec : chkTau = true :=
-  Certificates.certificate4161.1
-
 theorem chkTau_pts : ∀ j : Fin 45, applyW (wpW.getD j []) 0 = j := by
   intro j
-  have h := chkTau_spec
+  have h := Certificates.chkTau_true
   simp only [chkTau, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact h.1.1.1 j j.2
 
@@ -43,7 +40,7 @@ theorem point_move (j : Fin 45) : (wordP (wpW.getD j [])) 0 = j := by
 
 theorem gen_conj (k : ℕ) (i : Fin 45) :
     gP k * sT i * (gP k)⁻¹ = sT (gP k i) := by
-  have h := chkTau_spec
+  have h := Certificates.chkTau_true
   simp only [chkTau, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have hk : k % 3 < 3 := Nat.mod_lt _ (by norm_num)
   have h2 := h.1.2 i i.2 (k % 3) hk
@@ -88,7 +85,7 @@ theorem tau_conj {g : P45} (hg : g ∈ Xs) (i : Fin 45) :
 theorem sT_injective : Function.Injective sT := by
   intro i j hij
   by_contra hne
-  have h := chkTau_spec
+  have h := Certificates.chkTau_true
   simp only [chkTau, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have h2 := h.2 i i.2 j j.2
   have hij' : (i : ℕ) ≠ j := fun e => hne (Fin.ext e)

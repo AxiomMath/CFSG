@@ -230,26 +230,10 @@ end Single
 
 section Center
 
-theorem exists_scalar_of_mem_center {g : StatedSp n K} (hg : g ∈ Subgroup.center (StatedSp n K)) :
-    ∃ c : Kˣ, (g : GL (Fin n ⊕ Fin n) K) = Matrix.GeneralLinearGroup.scalar (Fin n ⊕ Fin n) c := by
-  have hsp := CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := n) (K := K)
-  have hmem : (⟨(g : GL (Fin n ⊕ Fin n) K), by rw [← hsp]; exact g.2⟩ :
-      TauCeti.GLSymplectic (Fin n) K) ∈ Subgroup.center (TauCeti.GLSymplectic (Fin n) K) := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have h' : (h : GL (Fin n ⊕ Fin n) K) ∈ StatedSp n K := by rw [hsp]; exact h.2
-    have := Subgroup.mem_center_iff.1 hg ⟨h, h'⟩
-    apply Subtype.ext
-    have h3 := congrArg Subtype.val this
-    simpa using h3
-  rw [CFSG.ClassicalGroups.Symplectic.center_GLSymplectic_eq, Subgroup.mem_subgroupOf] at hmem
-  obtain ⟨c, hc⟩ := hmem
-  exact ⟨c, hc.symm⟩
-
 theorem eq_one_of_mem_center_of_mem_suppGroup {S : Set (Fin n ⊕ Fin n)} {g : StatedSp n K}
     (hg : g ∈ Subgroup.center (StatedSp n K)) (hS : g ∈ suppGroup S) {t : Fin n ⊕ Fin n}
     (ht : t ∉ S) : g = 1 := by
-  obtain ⟨c, hc⟩ := exists_scalar_of_mem_center hg
+  obtain ⟨c, hc⟩ := ComponentClassification.OddSelector.exists_scalar_of_mem_center_statedSp hg
   have h1 : mat n K g t t = 1 := by
     rw [hS t t (fun h => ht h.1)]
     simp
@@ -264,7 +248,7 @@ theorem eq_one_of_mem_center_of_mem_suppGroup {S : Set (Fin n ⊕ Fin n)} {g : S
 
 theorem mul_self_eq_one_of_mem_center (hn : 1 ≤ n) {g : StatedSp n K}
     (hg : g ∈ Subgroup.center (StatedSp n K)) : g * g = 1 := by
-  obtain ⟨c, hc⟩ := exists_scalar_of_mem_center hg
+  obtain ⟨c, hc⟩ := ComponentClassification.OddSelector.exists_scalar_of_mem_center_statedSp hg
   have hmat : mat n K g = Matrix.diagonal (fun _ => (c : K)) := by
     change ((g : GL (Fin n ⊕ Fin n) K) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = _
     rw [hc, Matrix.GeneralLinearGroup.coe_scalar]

@@ -28,19 +28,21 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSetting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocGen
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 public import CFSG.Open.MonsterY443Defs
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -67,7 +69,7 @@ theorem sol78Local39Q_of_monsterFacts {P : PairClass} (hP : IsMPairShape P)
   have hu'2 : orderOf u' = 2 := by rw [Subgroup.orderOf_mk]; exact hu2
   have hZK : ∀ z ∈ (center K).map K.subtype, z * z = 1 → z = 1 ∨ z = u := by
     intro z hz _
-    obtain ⟨hzK, hzc⟩ := mem_center_map_iff.1 hz
+    obtain ⟨hzK, hzc⟩ := mem_map_center_iff_ch615.1 hz
     have hz'C : (⟨z, hKL hzK⟩ : ↥L) ∈ centralizer ({u'} : Set ↥L) := by
       rw [← hKeq']
       exact mem_subgroupOf.2 hzK

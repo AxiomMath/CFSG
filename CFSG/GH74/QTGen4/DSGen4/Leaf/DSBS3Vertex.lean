@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
 public import CFSG.LargeExtraspecial.S7Perm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,21 +20,6 @@ namespace DSBS3
 
 variable {G : Type} [Group G]
 
-theorem cos_two {M A : Subgroup G} (h : M.relIndex A = 2) {a b : G}
-    (ha : a ∈ A) (hb : b ∈ A) (ha' : a ∉ M) (hb' : b ∉ M) : a⁻¹ * b ∈ M := by
-  have h2 : (M.subgroupOf A).index = 2 := h
-  obtain ⟨c, hc⟩ := (Subgroup.index_eq_two_iff' (H := M.subgroupOf A)).mp h2
-  have key : ∀ x : G, ∀ hx : x ∈ A, x ∉ M → (c : G) * x ∈ M := by
-    intro x hx hxM
-    have h1 := hc ⟨x, hx⟩
-    simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul] at h1
-    rcases h1 with ⟨h1, _⟩ | ⟨h1, _⟩
-    · exact h1
-    · exact absurd h1 hxM
-  have e : a⁻¹ * b = ((c : G) * a)⁻¹ * ((c : G) * b) := by group
-  rw [e]
-  exact M.mul_mem (M.inv_mem (key a ha ha')) (key b hb hb')
-
 theorem two_pow_dvd_six {m a : ℕ} (h1 : m ∣ 2 ^ a) (h2 : m ∣ 6) (hm : m ≠ 1) : m = 2 := by
   obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
   rcases j with _ | _ | j
@@ -39,21 +29,6 @@ theorem two_pow_dvd_six {m a : ℕ} (h1 : m ∣ 2 ^ a) (h2 : m ∣ 6) (hm : m �
     have h4 : 2 ^ 2 ∣ 2 ^ (j + 1 + 1) := pow_dvd_pow 2 (by omega)
     have h5 := h4.trans h2
     norm_num at h5
-
-theorem mem_normalizer_of_conj {H P : Subgroup G} (hP : ∀ g ∈ P, ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    P ≤ Subgroup.normalizer (H : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨hP g hg x, fun hx => ?_⟩
-  have h := hP g⁻¹ (P.inv_mem hg) _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rw [e] at h
-  exact h
-
-theorem mem_centMod {P L Q : Subgroup G} {p : G} :
-    p ∈ dsCentMod P L Q ↔ p ∈ P ∧ p ∈ Subgroup.normalizer (Q : Set G) ∧ ∀ l ∈ L, ⁅p, l⁆ ∈ Q :=
-  Iff.rfl
 
 @[expose] noncomputable def psS3 (L : Subgroup G) (e : oTwoQuot ↥L ≃* Equiv.Perm (Fin 3)) :
     ↥L →* Equiv.Perm (Fin 3) :=
@@ -69,7 +44,7 @@ theorem psS3_apply (L : Subgroup G) (e : oTwoQuot ↥L ≃* Equiv.Perm (Fin 3)) 
 
 theorem psS3_eq_one_iff (L : Subgroup G) (e : oTwoQuot ↥L ≃* Equiv.Perm (Fin 3)) (x : ↥L) :
     psS3 L e x = 1 ↔ (x : G) ∈ pCoreOf 2 L := by
-  rw [psS3_apply, map_eq_one_iff e e.injective, QuotientGroup.eq_one_iff, F1.mem_pCore_iff_coe]
+  rw [psS3_apply, map_eq_one_iff e e.injective, QuotientGroup.eq_one_iff, A38c8.mem_pCore_iff_coe']
 
 theorem psS3_surj (L : Subgroup G) (e : oTwoQuot ↥L ≃* Equiv.Perm (Fin 3)) :
     Function.Surjective (psS3 L e) := by
@@ -96,7 +71,7 @@ theorem psS3_conj (L : Subgroup G) (e : oTwoQuot ↥L ≃* Equiv.Perm (Fin 3)) {
   have hker : pCore 2 ↥L ≤ ((psS3 L e).comp (conjSubHom L g hgL)).ker := by
     intro y hy
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, psS3_eq_one_iff]
-    have hy' : (y : G) ∈ pCoreOf 2 L := (F1.mem_pCore_iff_coe y).mp hy
+    have hy' : (y : G) ∈ pCoreOf 2 L := (A38c8.mem_pCore_iff_coe' y).mp hy
     exact (Subgroup.mem_normalizer_iff.mp hgN _).mp hy'
   let φ : oTwoQuot ↥L →* Equiv.Perm (Fin 3) :=
     QuotientGroup.lift (pCore 2 ↥L) ((psS3 L e).comp (conjSubHom L g hgL)) hker
@@ -127,7 +102,7 @@ theorem relIndex_pCoreOf (L : Subgroup G) (e : oTwoQuot ↥L ≃* Equiv.Perm (Fi
     (pCoreOf 2 L).relIndex L = 6 := by
   have h1 : (pCoreOf 2 L).subgroupOf L = pCore 2 ↥L := by
     ext x
-    rw [Subgroup.mem_subgroupOf, F1.mem_pCore_iff_coe]
+    rw [Subgroup.mem_subgroupOf, A38c8.mem_pCore_iff_coe']
   show ((pCoreOf 2 L).subgroupOf L).index = 6
   rw [h1, Subgroup.index_eq_card]
   show Nat.card (oTwoQuot ↥L) = 6
@@ -171,7 +146,7 @@ theorem leafDSBS3Vertex (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLea
     intro g hg x hx
     rw [hNQ] at hx ⊢
     exact ⟨hQnorm g hg x hx.1, (Subgroup.mem_normalizer_iff.mp (hPN hg) x).mp hx.2⟩
-  have hgNN : P ≤ Subgroup.normalizer (N : Set G) := mem_normalizer_of_conj hNnorm
+  have hgNN : P ≤ Subgroup.normalizer (N : Set G) := W_le_normalizer_of hNnorm
   set ψ := psS3 L2 e with hψdef
   have hψsurj : Function.Surjective ψ := psS3_surj L2 e
   have hψker : ∀ x : ↥L2, ψ x = 1 ↔ (x : G) ∈ N := fun x => psS3_eq_one_iff L2 e x
@@ -234,7 +209,7 @@ theorem leafDSBS3Vertex (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLea
         calc ψ ⟨l, hlL⟩ * ψ x
             = (ψ ⟨l, hlL⟩ * ψ x * (ψ ⟨l, hlL⟩)⁻¹ * (ψ x)⁻¹) * (ψ x * ψ ⟨l, hlL⟩) := by group
           _ = ψ x * ψ ⟨l, hlL⟩ := by rw [hk', one_mul]
-      have h1 : ψ ⟨l, hlL⟩ = 1 := CFSG.LargeExtraspecial.S7.perm_three_eq_one_of_comm _ hcomm
+      have h1 : ψ ⟨l, hlL⟩ = 1 := perm_three_center _ hcomm
       exact (hψker _).mp h1
     · exact le_inf hNL2 (hNQ'.trans hQC)
   have hBS : B ≤ Subgroup.normalizer (S : Set G) := by
@@ -257,7 +232,7 @@ theorem leafDSBS3Vertex (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLea
     exact ⟨(Subgroup.mem_normalizer_iff.mp (hBS hb) x).mp hxS, hCnorm b (hBP hb) x hxC⟩
   have hTP : S ⊓ C ≤ P := inf_le_left.trans hSP
   have hPT : P ≤ Subgroup.normalizer ((S ⊓ C : Subgroup G) : Set G) :=
-    sup_le (mem_normalizer_of_conj hLe) (mem_normalizer_of_conj hBT)
+    sup_le (W_le_normalizer_of hLe) (W_le_normalizer_of hBT)
   have hTpg : IsPGroup 2 ↥(S ⊓ C) := hS2.to_le inf_le_left
   have hTQ : S ⊓ C ≤ Q := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hTP hPT hTpg
   have hT : S ⊓ C = Q := le_antisymm hTQ (le_inf hQS hQC)
@@ -265,15 +240,15 @@ theorem leafDSBS3Vertex (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLea
     obtain ⟨l, hl, c, hc, rfl⟩ := hdecomp p hp
     exact (L2 ⊔ C).mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hc))
   have hL2N : L2 ≤ Subgroup.normalizer (C : Set G) :=
-    mem_normalizer_of_conj (fun g hg c hc => hCnorm g (hLP hg) c hc)
+    W_le_normalizer_of (fun g hg c hc => hCnorm g (hLP hg) c hc)
   have hCP6 : C.relIndex P = 6 := by
-    rw [← hsup, F1.relIndex_sup_eq_of_le_normalizer hL2N, ← Subgroup.inf_relIndex_right, inf_comm,
+    rw [← hsup, Lin2.relIndex_sup_of_le_normalizer hL2N, ← Subgroup.inf_relIndex_right, inf_comm,
       hL2C, hNidx]
   have hSN : S ≤ Subgroup.normalizer (C : Set G) :=
-    mem_normalizer_of_conj (fun g hg c hc => hCnorm g (hSP hg) c hc)
+    W_le_normalizer_of (fun g hg c hc => hCnorm g (hSP hg) c hc)
   have hCS : C.relIndex S = Q.relIndex S := by
     rw [← Subgroup.inf_relIndex_right, inf_comm, hT]
-  have hCSC : C.relIndex (S ⊔ C) = C.relIndex S := F1.relIndex_sup_eq_of_le_normalizer hSN
+  have hCSC : C.relIndex (S ⊔ C) = C.relIndex S := Lin2.relIndex_sup_of_le_normalizer hSN
   have hdvd6 : C.relIndex (S ⊔ C) ∣ 6 := by
     have h6 := Subgroup.relIndex_mul_relIndex (H := C) (K := S ⊔ C) (L := P) le_sup_right
       (sup_le hSP hCP)
@@ -320,7 +295,7 @@ theorem leafDSBS3Vertex (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLea
   have hsq : t ^ 2 ∈ N := by
     by_contra hc
     apply htN
-    have h1 := cos_two hN2 htS2 (pow_mem htS2 2) htN hc
+    have h1 := inv_mul_mem_of_relIndex_two hN2 htS2 (pow_mem htS2 2) htN hc
     have e1 : t⁻¹ * t ^ 2 = t := by group
     rwa [e1] at h1
   have hτ₀ne : ψ ⟨t, htL⟩ ≠ 1 := fun h1 => htN ((hψker ⟨t, htL⟩).mp h1)
@@ -341,7 +316,7 @@ theorem leafDSBS3Vertex (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLea
     have hu_S2 : d * t * d⁻¹ ∈ S ⊓ L2 := (Subgroup.mem_normalizer_iff.mp hdS2 t).mp htS2
     have hu_ne : d * t * d⁻¹ ∉ N := fun hm =>
       htN ((Subgroup.mem_normalizer_iff.mp (hgNN hdP) t).mpr hm)
-    have hcos : t⁻¹ * (d * t * d⁻¹) ∈ N := cos_two hN2 htS2 hu_S2 htN hu_ne
+    have hcos : t⁻¹ * (d * t * d⁻¹) ∈ N := inv_mul_mem_of_relIndex_two hN2 htS2 hu_S2 htN hu_ne
     have hψu : ψ (conjSubHom L2 d (hPN hdP) ⟨t, htL⟩) = ψ ⟨t, htL⟩ := by
       have hK : ψ ((⟨t, htL⟩ : ↥L2)⁻¹ * conjSubHom L2 d (hPN hdP) ⟨t, htL⟩) = 1 :=
         (hψker _).mpr hcos
@@ -353,7 +328,7 @@ theorem leafDSBS3Vertex (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLea
       have h2 : τ * ψ ⟨t, htL⟩ * τ⁻¹ = ψ ⟨t, htL⟩ := h1.symm
       calc τ * ψ ⟨t, htL⟩ = τ * ψ ⟨t, htL⟩ * τ⁻¹ * τ := by group
         _ = ψ ⟨t, htL⟩ * τ := by rw [h2]
-    rcases CFSG.LargeExtraspecial.S7.perm_three_eq_of_comm_inv τ _ hτ₀sq hτ₀ne hτeq with
+    rcases perm_three_eq_of_comm_inv τ _ hτ₀sq hτ₀ne hτeq with
       hτ1 | hτ2
     ·
       have hψ1 : ψ (conjSubHom L2 d (hPN hdP) ⟨l, hl⟩) = ψ ⟨l, hl⟩ := by
@@ -424,7 +399,7 @@ theorem leafDSBS3Vertex (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLea
       exact ⟨hNQ' hx, hNS₂ hx⟩
   have hS2Qidx : Q.relIndex (S ⊓ L2 ⊔ Q) = 2 := by
     have hS2N' : S ⊓ L2 ≤ Subgroup.normalizer (Q : Set G) := fun x hx => hPQ (hSP hx.1)
-    rw [F1.relIndex_sup_eq_of_le_normalizer hS2N', ← Subgroup.inf_relIndex_right, hS2Q, hN2]
+    rw [Lin2.relIndex_sup_of_le_normalizer hS2N', ← Subgroup.inf_relIndex_right, hS2Q, hN2]
   have hG1 : S = S ⊓ L2 ⊔ Q := by
     have h1 := Subgroup.relIndex_mul_relIndex (H := Q) (K := S ⊓ L2 ⊔ Q) (L := S) le_sup_right
       (sup_le inf_le_left hQS)

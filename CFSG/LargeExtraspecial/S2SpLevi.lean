@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S2SpRad
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -25,11 +27,11 @@ theorem sp_exists_common_nonorth (hf : f.IsAlt) (hnd : f.Nondegenerate)
   · subst hpp'
     obtain ⟨x, hxF, hx⟩ := exists_mem_spPerp_apply_eq_one hf hnd hF hpF hp0
     exact ⟨x, hxF, hx, hx⟩
-  rcases zmod2_eq_zero_or_eq_one (f p p') with h0 | h1
+  rcases A2Mod.zmodTwo_eq_zero_or_one (f p p') with h0 | h1
   · exact exists_mem_spPerp_eq_one_eq_one hf hnd hF hpF hp'F
       (linearIndependent_pair_iff.mpr ⟨hp0, hp'0, hpp'⟩)
   · refine ⟨p + p', Submodule.add_mem _ hpF hp'F, ?_, ?_⟩
-    · rw [map_add, LinearMap.add_apply, hf.self_eq_zero, isAlt_symm hf, h1, zero_add]
+    · rw [map_add, LinearMap.add_apply, hf.self_eq_zero, alt_comm hf, h1, zero_add]
     · rw [map_add, LinearMap.add_apply, hf.self_eq_zero, h1, add_zero]
 
 variable (f) in
@@ -74,7 +76,7 @@ theorem exists_mem_spRadGen_apply_eq_pair (hf : f.IsAlt) (hnd : f.Nondegenerate)
   have hgS := spRadGen_le_spFix F hg
   have hgp₁F : g p₁ ∈ spPerp f F := apply_mem_spPerp hgS.1 hgS.2 hp₁F
   have hp'gp₁ : f p' (g p₁) = 1 := by
-    rw [← hgp, LinearMap.BilinForm.mem_isometryGroup_iff.mp hgS.1, hpp₁]
+    rw [← hgp, LinearMap.mem_isometryGroup_iff.mp hgS.1, hpp₁]
   obtain ⟨t, ht, htp⟩ := exists_mem_spRadFix_apply_eq hf hp'F hgp₁F hp₁'F hp'gp₁ hpp₁'
   refine ⟨t * g, mul_mem (spRadFix_le_spRadGen hp'F hp'0 ht) hg, ?_, ?_⟩
   · rw [mul_apply_eq_comp, hgp]
@@ -88,7 +90,7 @@ theorem exists_mem_spRadFix_inv_mul_mem (hf : f.IsAlt) {F : Submodule (ZMod 2) V
     ∃ t ∈ spRadFix f F p, t⁻¹ * g ∈ spFix f (F ⊔ Submodule.span (ZMod 2) {p, p₁}) := by
   have hgp₁F : g p₁ ∈ spPerp f F := apply_mem_spPerp hg.1 hg.2 hp₁F
   have hpgp₁ : f p (g p₁) = 1 := by
-    rw [← hgp, LinearMap.BilinForm.mem_isometryGroup_iff.mp hg.1, hpp₁]
+    rw [← hgp, LinearMap.mem_isometryGroup_iff.mp hg.1, hpp₁]
   obtain ⟨t, ht, htp₁⟩ := exists_mem_spRadFix_apply_eq hf hpF hp₁F hgp₁F hpp₁ hpgp₁
   have htS := spRadFix_le_spFix F p ht
   refine ⟨t, ht, mem_spFix_sup_span_pair.mpr ⟨mul_mem (inv_mem htS) hg, ?_, ?_⟩⟩
@@ -110,7 +112,7 @@ theorem sp_exists_partner (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodule 
     (hF : F ⊓ spPerp f F = ⊥) {p : V} (hpF : p ∈ spPerp f F) (hp0 : p ≠ 0) :
     ∃ p₁ ∈ spPerp f F, f p p₁ = 1 := by
   obtain ⟨y, hyF, hyp⟩ := exists_mem_spPerp_apply_eq_one hf hnd hF hpF hp0
-  exact ⟨y, hyF, by rw [isAlt_symm hf, hyp]⟩
+  exact ⟨y, hyF, by rw [alt_comm hf, hyp]⟩
 
 theorem spFix_le_spRadGen (hf : f.IsAlt) (hnd : f.Nondegenerate) :
     ∀ (m : ℕ) (F : Submodule (ZMod 2) V), F ⊓ spPerp f F = ⊥ →
@@ -170,13 +172,13 @@ theorem spRadFix_le_closure (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodul
     rw [← htp]
     exact hconj hp₁F hp₁0 (Subgroup.subset_closure (Or.inl ht)) ht
       (fun s hs => Subgroup.subset_closure (Or.inr hs))
-  rcases zmod2_eq_zero_or_eq_one (f p p') with h0 | h1
+  rcases A2Mod.zmodTwo_eq_zero_or_one (f p p') with h0 | h1
   · obtain ⟨p'', hp''F, hp''p, hp''p'⟩ := sp_exists_common_nonorth hf hnd hF hpF hp'F hp0 hp'0
     have hp''0 : p'' ≠ 0 := by
       rintro rfl
       rw [map_zero, LinearMap.zero_apply] at hp''p
       exact zero_ne_one hp''p
-    have hL'' := key hp''F hp''0 (by rw [isAlt_symm hf]; exact hp''p)
+    have hL'' := key hp''F hp''0 (by rw [alt_comm hf]; exact hp''p)
     obtain ⟨t, ht, htp⟩ := exists_mem_spRadFix_apply_eq hf hp''F hpF hp'F hp''p hp''p'
     rw [← htp]
     exact hconj hpF hp0 (hL'' ht) ht (fun s hs => Subgroup.subset_closure (Or.inl hs))
@@ -203,7 +205,7 @@ theorem exists_eq_spSiegel_one_of_not_isSpTypeA (hf : f.IsAlt) (hnd : f.Nondegen
     ∃ u ∈ spPerp f F, f p u = 0 ∧ t = spSiegel f hf p u 1 := by
   obtain ⟨u, huF, hpu, c, rfl⟩ := (mem_spRadFix_iff hf hnd hp0 hpF).mp ht
   refine ⟨u, huF, hpu, ?_⟩
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · exfalso
     have hun : u ∉ (ZMod 2) ∙ p := fun h =>
       ht1 ((spSiegel_eq_one_iff hf hnd hp0 hpu 0).mpr ⟨h, rfl⟩)
@@ -220,7 +222,7 @@ theorem apply_spSiegel_one_apply_self (hf : f.IsAlt) {p p₁ u : V} (hp₁u : f 
   rw [spSiegel_apply hf hp₁u, hpp₁, one_smul, one_mul]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hf.self_eq_zero,
     smul_eq_mul, zero_add]
-  rw [isAlt_symm hf p₁ p, hpp₁, mul_one, isAlt_symm hf u p]
+  rw [alt_comm hf p₁ p, hpp₁, mul_one, alt_comm hf u p]
   exact key _
 
 theorem spFix_eq_closure_insert (hf : f.IsAlt) (hnd : f.Nondegenerate)
@@ -234,7 +236,7 @@ theorem spFix_eq_closure_insert (hf : f.IsAlt) (hnd : f.Nondegenerate)
   have hxpF : x p ∈ spPerp f F := apply_mem_spPerp hxS.1 hxS.2 hpF
   have hpxp : f p (x p) = 1 := by
     obtain ⟨u, -, hp₁u, rfl⟩ := exists_eq_spSiegel_one_of_not_isSpTypeA hf hnd hp₁F hp₁0 hx hx1 hxa
-    rw [isAlt_symm hf]
+    rw [alt_comm hf]
     exact apply_spSiegel_one_apply_self hf hp₁u hpp₁
   refine le_antisymm ?_ ?_
   · rw [spFix_eq_closure_spRadFix hf hnd hF hdim hpF hxpF hpxp, Subgroup.closure_le]

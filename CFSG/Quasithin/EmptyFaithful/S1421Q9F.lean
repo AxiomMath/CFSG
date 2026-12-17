@@ -30,7 +30,7 @@ theorem isMaximalLocal_oTwoUpper
   · obtain ⟨n, hn2, -, hcen⟩ := hs3.exists_n
     have hex := exactType_oTwoQuot (perfect_of_mem_cComp hK) hn2 hcen
     let e : OTwoQuot (oTwoUpper H) ≃* ModO2 (oTwoUpper H) :=
-      QuotientGroup.quotientMulEquivOfEq (BlueprintB2.pCore_eq_open_pCore 2 _).symm
+      QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 _).symm
     have hex' : IsPSL 3 2 n (ModO2 (oTwoUpper H)) ∨ IsSL3 (2 ^ n) (ModO2 (oTwoUpper H)) ∨
         IsPSp4 2 n (ModO2 (oTwoUpper H)) := by
       rcases hex with h | h | h
@@ -57,7 +57,7 @@ theorem K_le_sup_of_sylow (st : Setting1427 T M H K1) (hK : oTwoUpper H ∈ cCom
   have hSylT1K : IsSylowTwoOf (T1 ⊓ oTwoUpper H) (oTwoUpper H) :=
     A4.isSylowTwoOf_inf_normal hT1 hKMc hMcN
   have hUeq : T ⊓ oTwoUpper H = T1 ⊓ oTwoUpper H :=
-    eq_of_isSylowTwoOf_of_le hSylTK hSylT1K (le_inf hUle inf_le_right)
+    S146zT.isSylowTwoOf_eq_of_le hSylTK hSylT1K (le_inf hUle inf_le_right)
   set N : Subgroup G := mcOf T ⊓ Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G)
     with hN
   have hTN' : T ≤ N := le_inf hTMc.1 fun t ht =>

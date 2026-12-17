@@ -10,6 +10,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3WAEDict
 public import CFSG.ClassicalInvolution.Q3.Q3WMain
 public import CFSG.ClassicalInvolution.RouteD.TWZLinkAux
 public import CFSG.ClassicalInvolution.RouteD.TWZPair
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -43,11 +44,6 @@ theorem sqTrichotomyC_of_on {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {M : Lie
 
 
 section Aux
-
-theorem mul_self_eq_one_of_orderOf_eq_two3 {M : Type} [Group M] {g : M} (h : orderOf g = 2) :
-    g * g = 1 := by
-  rw [← pow_two]
-  exact orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq h)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {x : G} {ι : Type}
 
@@ -132,7 +128,7 @@ theorem linked_of_model3 (hR : RouteD3Setup K z) (hT : IsTwinAt (conjClass3 K) K
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
   have hz2 : z * z = 1 := hR.cls.isCentralInvolution.sq
   have hKz : K ≤ Subgroup.centralizer ({z} : Set G) :=
-    CFSG.ClassicalInvolution.isSubnormal_le hR.cls.subnormal
+    Open.IsSubnormal.le hR.cls.subnormal
   have hKiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ K → Commutes K N :=
     fun N hN hNK => hT.comm_K N hN hNK
   have hTiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ T → Commutes T N :=
@@ -171,7 +167,7 @@ theorem linked_of_model3 (hR : RouteD3Setup K z) (hT : IsTwinAt (conjClass3 K) K
   have hsqt : locMk (conjClass3 K) e.u ⟨t, hty⟩ * locMk (conjClass3 K) e.u ⟨t, hty⟩ = 1 := by
     rw [← map_mul]
     have : (⟨t, hty⟩ : ↥(locLayer (conjClass3 K) e.u)) * ⟨t, hty⟩ = 1 :=
-      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two3 hJt.orderOf_eq_two)
+      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hJt.orderOf_eq_two)
     rw [this, map_one]
   have hnt : locMk (conjClass3 K) e.u ⟨t, hty⟩ ≠ 1 := locMk_involution_ne_one3 hJu hJt
   obtain ⟨hxJ2, hxJ1⟩ := involution_lift3 D i hnc hRJ.2.1 hxJR hsqt hnt hxJ
@@ -179,7 +175,7 @@ theorem linked_of_model3 (hR : RouteD3Setup K z) (hT : IsTwinAt (conjClass3 K) K
   have hw2 : locMk (conjClass3 K) e.u ⟨w, hwY⟩ * locMk (conjClass3 K) e.u ⟨w, hwY⟩ = 1 := by
     rw [← map_mul]
     have : (⟨w, hwY⟩ : ↥(locLayer (conjClass3 K) e.u)) * ⟨w, hwY⟩ = 1 :=
-      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two3 hw.orderOf_eq_two)
+      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hw.orderOf_eq_two)
     rw [this, map_one]
   have hw1 : locMk (conjClass3 K) e.u ⟨w, hwY⟩ ≠ 1 := locMk_involution_ne_one3 hK₂u hw
   obtain ⟨hx₂2, hx₂1⟩ := involution_lift3 D i hnc hR₂.2.1 hx₂R hw2 hw1 hx₂
@@ -197,8 +193,8 @@ theorem linked_of_model3 (hR : RouteD3Setup K z) (hT : IsTwinAt (conjClass3 K) K
   have hccN : e.a * e.a ∈ Subgroup.normalizer (locLayer (conjClass3 K) e.u : Set G) :=
     Subgroup.mul_mem _ hcN hcN
   have hzu : z * e.u = e.u * z :=
-    (e.u_comm_z (CFSG.ClassicalInvolution.isSubnormal_le hR.cls.subnormal)
-      (CFSG.ClassicalInvolution.isSubnormal_le clsT.subnormal)).symm
+    (e.u_comm_z (Open.IsSubnormal.le hR.cls.subnormal)
+      (Open.IsSubnormal.le clsT.subnormal)).symm
   have hzN : z ∈ Subgroup.normalizer (locLayer (conjClass3 K) e.u : Set G) :=
     centralizer_le_normalizer_centralizingLayer hΩ.conjInvariant e.u
       (Subgroup.mem_centralizer_singleton_iff.mpr hzu)

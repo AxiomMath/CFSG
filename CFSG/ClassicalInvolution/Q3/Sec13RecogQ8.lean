@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Generic.Frame
 public import CFSG.ClassicalInvolution.Q3.AE.Bar
 import CFSG.ClassicalInvolution.Q3.TL3T48
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -68,12 +70,12 @@ theorem eq_or_eq_of_le_sup_of_q8 {A B X : Subgroup G} {z w : G} (hA : IsUniqueIn
       have h1 := (Subgroup.card_le_of_le hle).trans_eq (Nat.card_zpowers w)
       have h2 := Nat.le_of_dvd two_pos (orderOf_dvd_of_pow_eq_one hw2)
       omega
-    obtain ⟨a, ha, b, hb, rfl⟩ := ModelFacts.Orth15.InnerL4.mem_sup_of_comm hAB (hX hx)
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hAB (hX hx)
     have hz := (hsq a ha b hb).resolve_left hx1
     exact ((hw.unique z (hz ▸ X.mul_mem hx hx) hA.sq).resolve_left hA.ne_one).symm
   have hmem : ∀ g ∈ X, g ∈ A ∨ g ∈ B := by
     intro g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := ModelFacts.Orth15.InnerL4.mem_sup_of_comm hAB (hX hg)
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hAB (hX hg)
     rcases hsqA a ha with h1 | h1
     · rcases hA.unique a ha h1 with rfl | rfl
       · exact Or.inr (by rwa [one_mul])
@@ -94,8 +96,8 @@ theorem eq_or_eq_of_le_sup_of_q8 {A B X : Subgroup G} {z w : G} (hA : IsUniqueIn
     · exact absurd (h1.symm.trans hA.sq) hA.ne_one
   have hle : X ≤ A ∨ X ≤ B := by
     by_contra! hcon
-    obtain ⟨x, hx, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.1
-    obtain ⟨y, hy, hyB⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.2
+    obtain ⟨x, hx, hxA⟩ := not_le_iff_exists_mem_notMem.mp hcon.1
+    obtain ⟨y, hy, hyB⟩ := not_le_iff_exists_mem_notMem.mp hcon.2
     have hxB := (hmem x hx).resolve_left hxA
     have hyA := (hmem y hy).resolve_right hyB
     rcases hmem (x * y) (X.mul_mem hx hy) with h | h

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S2114Borel
 import CFSG.LocalAnalysis.UniquenessCase.Lie.BorelSU
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214d
 import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -101,7 +102,7 @@ theorem uc22s2114r3u_not_dvd_out_bound {m f r : ℕ} (hm : m = 6 ∨ m = 7) (hr 
     · have h7 : r = 7 := by
         rcases Nat.Prime.eq_one_or_self_of_dvd Nat.prime_seven r hrm with h | h <;> omega
       subst h7
-      have := uc22pwliu_two_pow_mod_seven f
+      have := two_pow_mod_seven f
       omega
 
 theorem uc22s2114r3u_inner {X : Type} [Group X] [Finite X] {m f r : ℕ} (hm : m = 6 ∨ m = 7)

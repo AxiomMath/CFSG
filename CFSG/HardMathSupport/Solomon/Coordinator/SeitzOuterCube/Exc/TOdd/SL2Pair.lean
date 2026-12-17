@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.SubfieldMaximalSL2
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.Hilbert90
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.FieldTheory.Fixed
 
 public section
 
@@ -31,17 +34,6 @@ theorem scalar_of_commute_u2_l2 (M : Matrix (Fin 2) (Fin 2) K)
   refine ⟨M 0 0, ?_⟩
   ext i j
   fin_cases i <;> fin_cases j <;> simp [h1, h3, h4]
-
-theorem cube_apply_of_orderOf_eq_three {τ : K ≃+* K} (hτ : orderOf τ = 3) (x : K) :
-    τ (τ (τ x)) = x := by
-  have h1 : τ ^ 3 = 1 := by rw [← hτ]; exact pow_orderOf_eq_one τ
-  have := congrArg (fun f : K ≃+* K => f x) h1
-  simpa [pow_succ, RingAut.mul_apply] using this
-
-theorem mulAut_cube_apply {G : Type*} [Group G] (θ : MulAut G) (h : θ ^ 3 = 1) (A : G) :
-    θ (θ (θ A)) = A := by
-  have := congrArg (fun f : MulAut G => f A) h
-  simpa [pow_succ, MulAut.mul_apply] using this
 
 theorem lang_conj_shape {R : Type*} [Ring R] (φ : R →+* R) (N Ni B Bi : R) (hN' : Ni * N = 1)
     (hB : B * Bi = 1) (h : N * φ B = B) (A : R) :
@@ -107,7 +99,7 @@ theorem finrank_fixedField_eq_three [Finite K] {τ : K ≃+* K} (hτ : orderOf �
     ext x
     rw [hFτ]
     constructor
-    · exact CFSG.HardMathSupport.Foote.ModuleExclusions.mem_fixedPoints_subfield_of_apply_eq τ x
+    · exact mem_fixedPoints_subfield_of_apply_eq τ x
     · intro hx
       exact hx ⟨τ, Subgroup.mem_zpowers τ⟩
   subst hFeq
@@ -207,7 +199,7 @@ theorem exists_sl2_lang_conj (τ : K ≃+* K) (hτ : orderOf τ = 3)
   have hφ3 : ∀ M, φ (φ (φ M)) = M := by
     intro M
     ext i j
-    simp [hφ, RingHom.mapMatrix_apply, Matrix.map_apply, cube_apply_of_orderOf_eq_three hτ]
+    simp [hφ, RingHom.mapMatrix_apply, Matrix.map_apply, ringAut_apply_three hτ]
   have hθ' : ∀ A : SpecialLinearGroup (Fin 2) K,
       (θ A : Matrix (Fin 2) (Fin 2) K) = N * φ A * Ni := hθN
   set c : Matrix (Fin 2) (Fin 2) K := N * φ N * φ (φ N) with hc
@@ -223,7 +215,7 @@ theorem exists_sl2_lang_conj (τ : K ≃+* K) (hτ : orderOf τ = 3)
       c * (A : Matrix (Fin 2) (Fin 2) K) = (A : Matrix (Fin 2) (Fin 2) K) * c := by
     intro A
     have h1 := congrArg (fun X : SpecialLinearGroup (Fin 2) K => (X : Matrix (Fin 2) (Fin 2) K))
-      (mulAut_cube_apply θ hθ A)
+      (alpha_three_apply θ hθ A)
     simp only [hθ', map_mul, hφ3, Matrix.mul_assoc] at h1
     have key : c * (A : Matrix (Fin 2) (Fin 2) K) * ci = A := by
       calc c * (A : Matrix (Fin 2) (Fin 2) K) * ci

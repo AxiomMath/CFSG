@@ -1,8 +1,10 @@
 module
 
-public import CFSG.ClassicalInvolution.Q3.TL4WylB3
 import CFSG.ClassicalInvolution.Q3.Q3CLWylB
 public import CFSG.ClassicalInvolution.Q3.TL4WylA
+import CFSG.ClassicalInvolution.Q3.Q3CLFrame274
+public import CFSG.ClassicalInvolution.Asc77.AscT8YB2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -22,10 +24,6 @@ open CFSG.StronglyEmbedded.UniqueCoset
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
-theorem fixesUniqueCoset_zt (hs : Std8Core Ω K J S R T W z t) (hμ : MuIsoWylD4 Ω W)
-    (hne : dComp Ω K ≠ dstarComp Ω K) : FixesUniqueCoset (z * t) (T8.H274 Ω K z) :=
-  Q3CL.Wyl.fixesUniqueCoset_zt hs hμ hne
-
 end Wyl
 
 section Cit3
@@ -44,12 +42,12 @@ theorem TightStd8R.h274_eq_top_of_wylD4 (hB : TightBenderEndR)
   have hz := hs.hz
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz.sq) hz.ne_one
   have h1 : ∃! c : Y ⧸ T8.H274 (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) z,
-      z • c = c := Wyl.fixesUniqueCoset_z hs.toStd8Core hμ hne
+      z • c = c := Q3CL.Wyl.fixesUniqueCoset_z hs.toStd8Core hμ hne
   have h2' : ∀ g : Y, g⁻¹ * z * g ≠ z → z * (g⁻¹ * z * g) = g⁻¹ * z * g * z →
       ∃! c : Y ⧸ T8.H274 (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) z,
         (z * (g⁻¹ * z * g)) • c = c := by
     intro g hne' hcomm
-    rcases isConj_or_mem_omegaNbr_gen hs.hyp hs.mem (hs.large.datum.aEmpty _ hs.mem)
+    rcases Q3CL.Frame.T8.isConj_or_mem_omegaNbr hs.hyp hs.mem (hs.large.datum.aEmpty _ hs.mem)
       hs.noTwins hz hne' hcomm with hconj | hnbr
     · exact existsUnique_fixed_of_isConj hconj h1
     · have hb : IsUniqueInvolution (conjSub g⁻¹ (tightCore Rd)) (g⁻¹ * z * g) := by
@@ -57,9 +55,9 @@ theorem TightStd8R.h274_eq_top_of_wylD4 (hB : TightBenderEndR)
         rwa [inv_inv] at this
       obtain ⟨g', S', R', T', hstd⟩ :=
         TightLargeHypR.exists_std8_of_wset hs.large hnbr hb hs.hW.1
-      exact Wyl.fixesUniqueCoset_zt hstd.toStd8Core (muIsoWylD4_conjSub hs.hyp hμ g') hne
+      exact Q3CL.Wyl.fixesUniqueCoset_zt hstd.toStd8Core (muIsoWylD4_conjSub hs.hyp hμ g') hne
   obtain ⟨hFs, hFnab, hFc⟩ := TightLargeHypR.isSimpleGroup_genFittingFStar hs.large
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hTnab : ∃ x ∈ genFittingFStar Y, ∃ y ∈ genFittingFStar Y, x * y ≠ y * x := by
     obtain ⟨a, b, hab⟩ := hFnab
     exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩

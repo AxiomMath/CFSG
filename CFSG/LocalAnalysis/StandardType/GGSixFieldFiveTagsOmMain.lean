@@ -166,7 +166,7 @@ theorem fieldFive_om (hQ : (polarBilin Q).Nondegenerate) (hK : Nat.card K = 2)
     have hS' := hSinf.comap (spinAction Q) hinj (by rw [hrange]; exact inf_le_right)
     rw [comap_spinAction_centralizer hinj hrange (conjOf ψ D)] at hS'
     have hJG : IsComponentOf J ((Subgroup.centralizer (conjOf ψ D : Set (spinGroup Q))).map ψ) := by
-      have h1 := CFSG.LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hL.2.1
+      have h1 := IsSubnormal.inf hL.2.1
         (Subgroup.centralizer (D : Set G))
       have h2 : ψ.range ⊓ Subgroup.centralizer {x} ⊓ Subgroup.centralizer (D : Set G) =
           ψ.range ⊓ Subgroup.centralizer (D : Set G) := by
@@ -175,7 +175,7 @@ theorem fieldFive_om (hQ : (polarBilin Q).Nondegenerate) (hK : Nat.card K = 2)
       rw [h2, range_inf_centralizer_eq_conjOf hψ hDs] at h1
       exact isComponentOf_of_isSubnormal_of_isComponentOf hJ h1
     obtain ⟨c, hJc⟩ := LayerPDiv.exists_eq_map_of_isComponentOf_sub ψ hker le_rfl
-      (by rw [Subgroup.subgroupOf_self]; infer_instance) (ggCommutator_self_le _) hS' hJG
+      (by rw [Subgroup.subgroupOf_self]; infer_instance) (Subgroup.commutator_le_self _) hS' hJG
     obtain ⟨T, hTA, hT1, hTfix⟩ := hST c
     obtain ⟨t, htD, rfl⟩ := hTA
     obtain ⟨y, hyD, hyt⟩ := mem_conjOf.mp htD

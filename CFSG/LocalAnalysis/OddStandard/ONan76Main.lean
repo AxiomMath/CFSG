@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ONan76Star
 public import CFSG.Open.FusionDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,7 +37,7 @@ theorem false_of_cent (hn : 3 ≤ n) (hPs : IsSylowOf 2 hF.P ⊤) {a j k : G} (h
     (hao : a ^ 2 ^ (n - 1) ≠ 1) (hjP : j ∈ hF.P) (hja : j * a = a * j) (hjV : j ∉ hF.V)
     (hj2 : j * j = 1) (hka : k * a = a * k) (hkj : k * j * k⁻¹ ∈ hF.V) : False := by
   obtain ⟨x, hxV, hext, hxC⟩ := hF.exists_extremal hn hPs ha
-  have hxV' := conj_inv_mem_of_conj_mem hxV
+  have hxV' := conj_mem_inv hxV
   have hjx := hxC j (mem_inf.2 ⟨hjP, mem_centralizer_singleton_iff.2 hja⟩)
   refine hF.false_of_extremal hn (hxV a ha) ?_ hext hjx ?_ ?_ (k := x * k * x⁻¹) ?_ ?_
   · rw [conj_pow]
@@ -79,7 +82,7 @@ theorem conj_mem_W (hn : 3 ≤ n) (hPs : IsSylowOf 2 hF.P ⊤) {w g : G}
     intro u hu huj hgu
     by_contra huo
     obtain ⟨m, hmV, hmu⟩ := hF.exists_normalizer_conj hn hPs hu hgu
-    have hmV' := conj_inv_mem_of_conj_mem hmV
+    have hmV' := conj_mem_inv hmV
     refine hF.false_of_cent hn hPs hu huo hgw huj.symm hjV hj2 (k := m⁻¹ * g') ?_ ?_
     · calc m⁻¹ * g' * u = m⁻¹ * (g' * u * g'⁻¹) * g' := by group
         _ = m⁻¹ * (m * u * m⁻¹) * g' := by rw [hmu]
@@ -179,7 +182,7 @@ theorem conj_mem_W (hn : 3 ≤ n) (hPs : IsSylowOf 2 hF.P ⊤) {w g : G}
       have hw'Y : w' ∈ Y := mem_inf.2 ⟨hw'W, mem_centralizer_singleton_iff.2 hx₁w.symm⟩
       have hw'H : w' ∉ H.map (MulAut.conj g').toMonoidHom := by
         intro h
-        rw [mem_map_conj, hw', show g'⁻¹ * (g' * j * g'⁻¹) * g' = j by group] at h
+        rw [mem_map_conj_iff', hw', show g'⁻¹ * (g' * j * g'⁻¹) * g' = j by group] at h
         exact hjV ((hF.mem_W_iff hn1).1 (mem_inf.1 h).1).1
       have hH'4 : Nat.card (H.map (MulAut.conj g').toMonoidHom) = 4 := by
         rw [card_map_of_injective (MulAut.conj g').injective, hH4]
@@ -246,7 +249,7 @@ theorem stronglyClosed_of_alperinFrame {G : Type*} [Group G] [Finite G] (P : Syl
       {w | w ∈ Subgroup.closure ({v₁, v₂, v₃} : Set G) ∧ w * w = 1} (P : Subgroup G) := by
   have hPs : IsSylowOf 2 hF.P ⊤ := by
     rw [AlperinFrame.P, hP]
-    exact isSylowOf_top P
+    exact GH74.AS16.E2.isSylowOf_top P
   have hn1 : 1 ≤ n := by omega
   intro a ha g hga
   rw [← hP] at hga

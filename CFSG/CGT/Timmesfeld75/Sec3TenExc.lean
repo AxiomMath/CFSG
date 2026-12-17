@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec3TenCaseB8
 public import CFSG.CGT.Timmesfeld75.Sec3TenExcPart
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -79,19 +80,19 @@ theorem conj_le_cfgM [Finite G] {n : ℕ} (hn : Odd n) (hn3 : 3 < n) (e : XQ ≃
   have hL'T' : L' ≤ T' := by
     rw [hL', hT']
     exact conjSubgroup_mono (normIn_le T₁ T)
-  have hL'ab : IsElemAbelian 2 L' := isElemAbelian_of_le (hT'k ▸ isElemAbelian_conjSubgroup hTab _)
+  have hL'ab : IsElemAbelian 2 L' := Quasithin.S153D.isElemAbelian_mono_152 (hT'k ▸ isElemAbelian_conjSubgroup hTab _)
     hL'T'
   have hcardT' : Nat.card T' = Nat.card L' * 2 := by
-    rw [hT', hL', card_conjSubgroup, card_conjSubgroup]
+    rw [hT', hL', RankThree.GF2n.Stroth80.natCard_conjSubgroup, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact h.card_T₁
   have hcardL' : Nat.card L' = 4 := by
-    rw [hL', card_conjSubgroup, hS.card_normIn_swap]
+    rw [hL', RankThree.GF2n.Stroth80.natCard_conjSubgroup, hS.card_normIn_swap]
     exact hL4
   have hMc : ∀ m ∈ cfgM T T₁, ∀ f ∈ L', m * f = f * m := fun m hm f hf =>
     h.comm_conj_normIn hm (hL' ▸ hf)
   have hL'ne : L' ≠ ⊥ := by
     rw [hL']
-    exact fun h0 => hS.cfg.ne₁ (conjSubgroup_eq_bot_iff.1 h0)
+    exact fun h0 => hS.cfg.ne₁ (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h0)
   obtain ⟨⟨f, hfL'⟩, hf1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hL'ne
   have hf1' : f ≠ 1 := fun h1 => hf1 (Subtype.ext h1)
   have hMN : ∀ m ∈ cfgM T T₁, m ∈ Subgroup.normalizer (T' : Set G) := fun m hm =>
@@ -210,7 +211,7 @@ theorem conj_le_sup [Finite G] {n : ℕ} (hn : Odd n) (hn3 : 3 < n) (e : XQ ≃*
   obtain ⟨x₀, hx₀X, hx₀⟩ := hS.conj
   have hL'M := h.conj_le_cfgM hn hn3 e hL4
   have hL'ne : conjSubgroup a (normIn T₁ T) ≠ ⊥ := fun h0 =>
-    hS.cfg.ne₁ (conjSubgroup_eq_bot_iff.1 h0)
+    hS.cfg.ne₁ (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h0)
   obtain ⟨⟨f, hfL'⟩, hf1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hL'ne
   have hf1' : f ≠ 1 := fun h1 => hf1 (Subtype.ext h1)
   obtain ⟨x, hxX, hfx⟩ := hpart f (hL'M hfL') hf1'
@@ -279,8 +280,8 @@ theorem sec3TenExceptional : Sec3TenExceptional := by
   have ht₀X : t₀ ∈ T ⊔ T₁ := (le_sup_left : T ≤ T ⊔ T₁) ht₀T
   have ht₁X : t₁ ∈ T ⊔ T₁ := (le_sup_right : T₁ ≤ T ⊔ T₁) ht₁T
   have hT₁ab := hS.cfg.wc₁.1
-  have ht₀2 : t₀ * t₀ = 1 := elemAbelian_mul_self hTab ht₀T
-  have ht₁2 : t₁ * t₁ = 1 := elemAbelian_mul_self hT₁ab ht₁T
+  have ht₀2 : t₀ * t₀ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ht₀T
+  have ht₁2 : t₁ * t₁ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT₁ab ht₁T
   have ht₀i : t₀⁻¹ = t₀ := inv_eq_of_mul_eq_one_right ht₀2
   have ht₁i : t₁⁻¹ = t₁ := inv_eq_of_mul_eq_one_right ht₁2
   have haa := hB.haa
@@ -357,11 +358,11 @@ theorem sec3TenExceptional : Sec3TenExceptional := by
     intro g
     show e (ρG (e.symm (e (ρG (e.symm g))))) = g
     rw [MulEquiv.symm_apply_apply, hρGρG, MulEquiv.apply_symm_apply]
-  obtain ⟨i₀, hi₀⟩ := dih_exists_sr_of_sq hn (by rw [← map_mul, hq₀, map_one])
+  obtain ⟨i₀, hi₀⟩ := exists_eq_sr hn (by rw [← map_mul, hq₀, map_one])
     (fun h1 => hq₀1 (e.injective (h1.trans (map_one e).symm)))
-  obtain ⟨i₁, hi₁⟩ := dih_exists_sr_of_sq hn (by rw [← map_mul, hq₁, map_one])
+  obtain ⟨i₁, hi₁⟩ := exists_eq_sr hn (by rw [← map_mul, hq₁, map_one])
     (fun h1 => hq₁1 (e.injective (h1.trans (map_one e).symm)))
-  obtain ⟨i₂, hi₂⟩ := dih_exists_sr_of_sq hn (by rw [← map_mul, hq₂, map_one])
+  obtain ⟨i₂, hi₂⟩ := exists_eq_sr hn (by rw [← map_mul, hq₂, map_one])
     (fun h1 => hq₂1 (e.injective (h1.trans (map_one e).symm)))
   have hLa : ∀ t ∈ T, ⁅t, a⁆ ∈ normIn T T₁ := fun t ht => by
     rcases hvals t ht with h0 | h0
@@ -390,8 +391,8 @@ theorem sec3TenExceptional : Sec3TenExceptional := by
     exact hi₂
   have hcardT₁ := hB.card_T₁
   have hVp : IsPGroup 2 ↥(T₁ ⊔ cfgM T T₁) :=
-    (isPGroup_two_of_isElemAbelian hS.cfg.wc₁.1).to_sup_of_normal_right'
-      (isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM)
+    (Quasithin.G92.isPGroup_two_of_elem hS.cfg.wc₁.1).to_sup_of_normal_right'
+      (Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM)
       (le_sup_right.trans hS.cfg.le_normalizer_cfgM)
   have ht₁L₁ : t₁ ∉ normIn T₁ T := fun hh => ht₁M (Cfg.normIn_le_cfgM_right T T₁ hh)
   rcases dih5_conj_dichotomy ρ hρρ hρ0 hρ1 with hcase | hcase

@@ -30,7 +30,7 @@ theorem twin_std_u_y' (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {R R' : Sub
       R = (blockEmb K p f 4 2 0 (by norm_num)).range.map (MulAut.conj g).toMonoidHom ∧
       R' = (blockEmb K p f 4 2 2 (by norm_num)).range.map (MulAut.conj g).toMonoidHom ∧
       x' = g * negTwoSU K p f * g⁻¹ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ : IsUnitaryInvolution (unitaryInvolution K p f) :=
     isUnitaryInvolution_unitaryInvolution hK
   obtain ⟨i, hi⟩ := hR
@@ -70,11 +70,11 @@ theorem twin_std_u_y' (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {R R' : Sub
       fin_cases a <;> fin_cases b <;> simp
     have hX' : suMat x' = suMat g * negBlock K 4 2 * suMat g⁻¹ := by
       rw [hx'x, hr1, neg_one_smul, hxi, hig, suMat_mul, suMat_mul, suMat_rootInvSU_four,
-        negBlock_four_two, ← hneg, Matrix.mul_neg, Matrix.neg_mul]
+        ModelFacts.Orth15.OuterL4.negBlock_four_two, ← hneg, Matrix.mul_neg, Matrix.neg_mul]
     refine ⟨g, hRg, ?_, ?_⟩
     · rw [hR'lr, ← hxi', hX', longRootGroupSU_conj, range_blockEmb_eq_longRootGroupSU h2]
     · apply suMat_injective
-      rw [hX', suMat_mul, suMat_mul, suMat_negTwoSU, negBlock_four_two]
+      rw [hX', suMat_mul, suMat_mul, suMat_negTwoSU, ModelFacts.Orth15.OuterL4.negBlock_four_two]
 
 end TwinStdU
 

@@ -242,8 +242,8 @@ theorem ggLieF4A2out_fixedGroup_alg
       componentRoots (jointChar a₁ a₂) i = componentRoots (jointChar a₁ a₂) i)
     (hout : ¬ twistInner (componentRoots (jointChar a₁ a₂) i) (fun u => ρ u)) :
     GGLieSU3Model ↥(rootSpan Tag.F4 Ω (componentRoots (jointChar a₁ a₂) i) ⊓ D.model) f := by
-  have ha : ∀ j, a₁ j ^ 3 = 1 := pow_eq_one_of_rootDiagUnit_pow (a := a₁) h.pow₁
-  have hd : ∀ j, a₂ j ^ 3 = 1 := pow_eq_one_of_rootDiagUnit_pow (a := a₂) h.pow₂
+  have ha : ∀ j, a₁ j ^ 3 = 1 := LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₁) h.pow₁
+  have hd : ∀ j, a₂ j ^ 3 = 1 := LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit (a := a₂) h.pow₂
   have hne : rootDiagUnit Tag.F4 a₁ ≠ 1 ∨ rootDiagUnit Tag.F4 a₂ ≠ 1 := by
     by_contra hc
     have hb₁ : rootDiagUnit Tag.F4 a₁ = 1 := by

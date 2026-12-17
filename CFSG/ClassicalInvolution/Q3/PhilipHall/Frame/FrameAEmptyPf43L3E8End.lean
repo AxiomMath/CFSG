@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8CaseC
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf51EndGame
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8CaseB
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -197,7 +198,7 @@ theorem prod_unique (cfg : L3E8Cfg K z J zJ H Q E S) (hU : UniqueCosetZ K z)
   obtain ⟨haM, ha2⟩ := cfg.prod_basic hne hc
   by_cases hmem : h⁻¹ * z * h ∈ firstFactor K
   · obtain ⟨l, hl, hla⟩ := cfg.prod_mem hmem hne hc
-    refine fixesUnique_of_only_base haM fun x hx => ?_
+    refine existsUnique_fixed haM fun x hx => ?_
     have h1 : (l * x)⁻¹ * z * (l * x) ∈ sigmaNorm K := by
       have e : (l * x)⁻¹ * z * (l * x) = x⁻¹ * (l⁻¹ * z * l) * x := by group
       rw [e, hla]
@@ -205,7 +206,7 @@ theorem prod_unique (cfg : L3E8Cfg K z J zJ H Q E S) (hU : UniqueCosetZ K z)
     have h2 := hU _ h1
     simpa using (sigmaNorm K).mul_mem ((sigmaNorm K).inv_mem (cfg.ht_le_sigmaNorm hl)) h2
   · have ha : z * (h⁻¹ * z * h) ∈ L3E8ProdP K z := ⟨h, hne, hc, hmem, rfl⟩
-    refine fixesUnique_of_only_base haM fun x hx => ?_
+    refine existsUnique_fixed haM fun x hx => ?_
     exact cfg.unique_of_S ha2 (fun g hg hb => cfg.prod_no_conj hU hC ha hg hb) hx
 
 end L3E8Cfg

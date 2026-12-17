@@ -49,11 +49,9 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate123
 public import CFSG.Certificates.Kernel.Spor.ONKSound
-public import CFSG.Foundations
 public import CFSG.LieType.Multipliers.U62Sylow
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Suz
 public import CFSG.Sporadic.Schreier.TitsOther
 
 public section

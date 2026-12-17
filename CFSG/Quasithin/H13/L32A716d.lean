@@ -74,7 +74,7 @@ theorem conj_cases : ∀ l ∈ L, Quasithin.conjSub l (fsuU T V) = fsuU T V ∨
   rw [mul_one, Quasithin.conjSub_one] at h1
   have hl'N : l' ∈ L ⊓ Subgroup.normalizer (fsuV1 T V : Set G) := by
     rw [← inf_normalizer_fsuU E.setting_hz hF h13322 hMod]
-    exact ⟨hl', conjSub_eq_self_iff.mp h1⟩
+    exact ⟨hl', ASVolI.burnsideF437_conjSub_eq_iff.mp h1⟩
   refine ⟨l', E.inf_normalizer_v1_le hl'N, ?_⟩
   rw [← h2, Quasithin.conjSub_mul, hl₀U]
 
@@ -106,9 +106,9 @@ theorem v1_le_e : fsuV1 T V ≤ ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ := by
   have hTE : T ≤ Subgroup.normalizer
       ((⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ : Subgroup G) : Set G) := by
     intro t ht
-    rw [← conjSub_eq_self_iff, Quasithin.conjSub, Subgroup.map_commutator]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, Quasithin.conjSub, Subgroup.map_commutator]
     change ⁅Quasithin.conjSub t (fsuU T V), Quasithin.conjSub t (pCoreOf 2 (L ⊔ T))⁆ = _
-    rw [conjSub_eq_self_iff.mpr (hTU ht), conjSub_eq_self_iff.mpr (hTQ ht)]
+    rw [ASVolI.burnsideF437_conjSub_eq_iff.mpr (hTU ht), ASVolI.burnsideF437_conjSub_eq_iff.mpr (hTQ ht)]
   have hTV : T ≤ Subgroup.normalizer (V : Set G) := by
     obtain ⟨-, -, hLTV, -⟩ := hMod G T L V E.S.hyp.hyp E.S.hyp.fsu
     exact le_sup_right.trans hLTV
@@ -180,9 +180,9 @@ theorem fpf_mod_v : ∀ u ∈ fsuU T V, (∀ l ∈ l1 T L V, l * u * l⁻¹ * u�
     intro w hw
     obtain ⟨-, -, hLTV, -⟩ := hMod G T L V E.S.hyp.hyp E.S.hyp.fsu
     refine rhoH_mem_Wsub hh l₀ hVU ?_ hw
-    exact conjSub_eq_self_iff.mpr (le_sup_left.trans hLTV ((oTwoUpper_le _).trans inf_le_left hl₀L))
+    exact ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_sup_left.trans hLTV ((oTwoUpper_le _).trans inf_le_left hl₀L))
   have hcls : φ (clsU hh huU) = clsU hh h1 := rhoH_clsU hh l₀ huU
-  have horb := HeisMod.orbit_prod hφ3 hfpf (clsU hh huU)
+  have horb := LocalAnalysis.UniquenessCase.PartTwo.s16h_e3_CycTwo_mul_z_mul hφ3 hfpf (clsU hh huU)
   have hW2 := umod_sq hh
   have hinv : ∀ w : UMod hh, w⁻¹ = w := fun w => inv_eq_of_mul_eq_one_left (hW2 w)
   have hkey : φ (clsU hh h1 * (clsU hh huU)⁻¹) = clsU hh huU := by

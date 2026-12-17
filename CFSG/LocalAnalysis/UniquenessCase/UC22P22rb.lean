@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22r
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22ra
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,8 +17,8 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem uc22p22r_isSylowOf_conj {q : ℕ} [Fact q.Prime] {P Y : Subgroup G} (h : IsSylowOf q P Y) (g : G) :
     IsSylowOf q (uniqueFourConj g P) (uniqueFourConj g Y) :=
-  CFSG.ABGLocalTools.isSylowOf_of_card (uc22p22r_conj_mono h.le g)
-    (by rw [uc22p22r_card_conj, uc22p22r_card_conj]; exact h.card_eq)
+  CFSG.ABGLocalTools.isSylowOf_of_card (UC6.uniqueFourConj_mono h.le g)
+    (by rw [UC6.card_uniqueFourConj, UC6.card_uniqueFourConj]; exact h.card_eq)
 
 theorem uc22p22r_exists_sylow_normalized {q : ℕ} [Fact q.Prime] {P Y E : Subgroup G}
     (hP : IsSylowOf q P Y) (hE : IsPGroup q ↥E) (hEY : E ≤ normalizer (Y : Set G)) :
@@ -59,32 +60,6 @@ theorem uc22p22r_exists_pCore_conj {M P : Subgroup G} {y : G} (hy : y ∈ barPre
     rw [hk]
     simp
   rw [hy', ← uc22p22r_conj_conj, uc22p22r_conj_self_of_mem P hmP]
-
-omit [Finite G] in
-theorem uc22p22r_le_normalizer_centralizer {M V : Subgroup G} (h : M ≤ normalizer (V : Set G)) :
-    M ≤ normalizer ((centralizer (V : Set G) : Subgroup G) : Set G) := by
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro v hv
-    have hv' : m⁻¹ * v * m ∈ V := by
-      have := (Subgroup.mem_normalizer_iff.1 (h (M.inv_mem hm)) v).1 hv
-      simpa using this
-    have h1 := hx _ hv'
-    calc v * (m * x * m⁻¹) = m * ((m⁻¹ * v * m) * x) * m⁻¹ := by group
-      _ = m * (x * (m⁻¹ * v * m)) * m⁻¹ := by rw [h1]
-      _ = (m * x * m⁻¹) * v := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro v hv
-    have hv' : m * v * m⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 (h hm) v).1 hv
-    have h1 := hx _ hv'
-    calc v * x = m⁻¹ * ((m * v * m⁻¹) * (m * x * m⁻¹)) * m := by group
-      _ = m⁻¹ * ((m * x * m⁻¹) * (m * v * m⁻¹)) * m := by rw [h1]
-      _ = x * v := by group
 
 theorem uc22p22r_commute_of_le_normalizer {q : ℕ} [hq : Fact q.Prime] {A B : Subgroup G}
     (hA : Nat.card ↥A = q) (hB : Nat.card ↥B = q) (hne : B ≠ A) (hAB : A ≤ normalizer (B : Set G)) :
@@ -151,17 +126,17 @@ theorem uc22p22r_sylow_cent {q : ℕ} [Fact q.Prime] {M P V : Subgroup G}
   obtain ⟨y, hyY, -, hS'y⟩ := uc22p22r_exists_sylow_normalized hPsyl hS'syl.isPGroup
     (hS'syl.le.trans (inf_le_left.trans Subgroup.le_normalizer))
   have hS'P := hS'y S' le_rfl (hS'syl.le.trans inf_le_left)
-  have hyM : y ∈ M := uc22p21c_barPreimage_le M _ hyY
+  have hyM : y ∈ M := PartTwo.s13_barPreimage_le M _ hyY
   have hS'A : S' ≤ uniqueFourConj y A := by
     intro x hx
     rw [uc22p22f_mem_conj]
     have h1 : y * x * y⁻¹ ∈ P := (uc22p22f_mem_conj P y x).1 (hS'P hx)
     have h2 : x ∈ centralizer (V : Set G) := (hS'syl.le hx).2
     have h3 : y * x * y⁻¹ ∈ centralizer (V : Set G) :=
-      (Subgroup.mem_normalizer_iff.1 (uc22p22r_le_normalizer_centralizer hMV hyM) x).1 h2
+      (Subgroup.mem_normalizer_iff.1 (le_normalizer_centralizer_of_le_normalizer hMV hyM) x).1 h2
     exact ⟨h1, h3⟩
   have hcard : Nat.card ↥S' ≤ Nat.card ↥A :=
-    (Subgroup.card_le_of_le hS'A).trans (uc22p22r_card_conj A y).le
+    (Subgroup.card_le_of_le hS'A).trans (UC6.card_uniqueFourConj A y).le
   have hAeq : A = S' := Subgroup.eq_of_le_of_card_ge hAS' hcard
   rw [hAeq]
   exact hS'syl
@@ -199,10 +174,10 @@ theorem uc22p22r_sym2210_holds (D : Data G) (Ch : Choice2011 G) :
   have hPY₀ : P ≤ Y₀ := hPsyl.le
   have hMY₀ : D.M ≤ normalizer (Y₀ : Set G) := uc22p22f_normalizer_barPreimage D.M _
   have hMC : D.M ≤ normalizer ((centralizer (c.V : Set G) : Subgroup G) : Set G) :=
-    uc22p22r_le_normalizer_centralizer c.hVM
+    le_normalizer_centralizer_of_le_normalizer c.hVM
   have hMK' : D.M ≤ normalizer (K' : Set G) := fun m hm =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hMY₀ hm, hMC hm⟩
-  have hK'M : K' ≤ D.M := inf_le_left.trans (uc22p21c_barPreimage_le _ _)
+  have hK'M : K' ≤ D.M := inf_le_left.trans (PartTwo.s13_barPreimage_le _ _)
   have hK'z : K' ≤ centralizer ({z} : Set G) :=
     inf_le_right.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hzV))
   have hAsyl : IsSylowOf q A K' := uc22p22r_sylow_cent hPsyl c.hVM hAcard
@@ -248,18 +223,18 @@ theorem uc22p22r_sym2210_holds (D : Data G) (Ch : Choice2011 G) :
     intro y
     rw [← uc22p22f_mem_conj, h]
   have hcomm : ∀ a ∈ A, ∀ b ∈ uniqueFourConj g A, a * b = b * a :=
-    uc22p22r_commute_of_le_normalizer hAcard ((uc22p22r_card_conj A g).trans hAcard) hne hAw
+    uc22p22r_commute_of_le_normalizer hAcard ((UC6.card_uniqueFourConj A g).trans hAcard) hne hAw
   have hAgM : uniqueFourConj g A ≤ D.M := by
     intro b hb
     apply hNA
     have : b ∈ centralizer (A : Set G) := Subgroup.mem_centralizer_iff.2 fun a ha => hcomm a ha b hb
     exact Subgroup.centralizer_le_normalizer _ this
   have hE₁q : IsPGroup q ↥(A ⊔ uniqueFourConj g A) :=
-    hAq.to_sup_of_normal_right' (uc22p22r_isPGroup_conj hAq g) hAw
+    hAq.to_sup_of_normal_right' (UC6.isPGroup_uniqueFourConj hAq g) hAw
   have hE₁M : A ⊔ uniqueFourConj g A ≤ D.M := sup_le hAM hAgM
   obtain ⟨y₁, hy₁, hE₁N, hE₁F⟩ := uc22p22r_exists_sylow_normalized hPsyl hE₁q (hE₁M.trans hMY₀)
   obtain ⟨k₁, hk₁, hk₁eq⟩ := uc22p22r_exists_pCore_conj hy₁
-  have hE₁Mg : A ⊔ uniqueFourConj g A ≤ uniqueFourConj g D.M := sup_le hAMg (uc22p22r_conj_mono hAM g)
+  have hE₁Mg : A ⊔ uniqueFourConj g A ≤ uniqueFourConj g D.M := sup_le hAMg (UC6.uniqueFourConj_mono hAM g)
   obtain ⟨y₂', hy₂', hE₂N, hE₂F⟩ := uc22p22r_exists_sylow_normalized (uc22p22r_isSylowOf_conj hPsyl g) hE₁q
     (hE₁Mg.trans (uc22p22r_conj_le_normalizer hMY₀ g))
   obtain ⟨y₂, hy₂def⟩ : ∃ y₂ : G, y₂ = g * y₂' * g⁻¹ := ⟨_, rfl⟩
@@ -274,7 +249,7 @@ theorem uc22p22r_sym2210_holds (D : Data G) (Ch : Choice2011 G) :
     exact le_sup_right.trans hE₁N
   · have h1 : uniqueFourConj g A ≤ uniqueFourConj g (uniqueFourConj k₂ P) := by
       rw [← hconj2]
-      exact hE₂F _ le_sup_right (uc22p22r_conj_mono (hAP.trans hPY₀) g)
+      exact hE₂F _ le_sup_right (UC6.uniqueFourConj_mono (hAP.trans hPY₀) g)
     intro a ha
     have hb : g⁻¹ * a * g ∈ uniqueFourConj g A := by
       rw [uc22p22f_mem_conj, show g * (g⁻¹ * a * g) * g⁻¹ = a by group]

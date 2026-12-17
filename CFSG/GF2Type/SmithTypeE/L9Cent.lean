@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S14C12TSp
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

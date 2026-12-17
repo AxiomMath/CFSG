@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoThreeA6Dec
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
 import CFSG.LocalAnalysis.AGLEmbedding.SurvivorBarM
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -61,7 +62,7 @@ theorem D1PhaseThree.dec_of_threeASix (h : D1PhaseThree 3 P M H R)
     have hgP : (g : G) ∈ (P : Subgroup G) := Subgroup.mem_subgroupOf.mp hg
     have hg3 : IsPGroup 3 (Subgroup.zpowers (g : G)) :=
       P.isPGroup.to_le ((Subgroup.zpowers_le).mpr hgP)
-    exact mem_normalizer_barM g.2 (D1PhaseThree.mem_normalizer_of_threeASix h hThree hcyc
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM g.2 (D1PhaseThree.mem_normalizer_of_threeASix h hThree hcyc
       hzM hz3 hCz hin hrk hL hZ hA6 g.2 hg3)
   have hPb3 : IsPGroup 3 (barM M (P : Subgroup G)) := (P.isPGroup.comap_subtype (K := M)).map _
   have hPbin : ∀ x ∈ barM M (P : Subgroup G),
@@ -224,6 +225,6 @@ theorem D1PhaseThree.false_of_threeASix_out (h : D1PhaseThree 3 P M H R)
     rw [card_barM_of_isPGroup hp hp2 (hEP.trans hPM) hE3, hEc]
     exact Nat.pow_le_pow_right (by norm_num) hP4
   exact false_of_elemAbelian_of_dec hPb3 hPbN hdec hb hc hZw hwbA hwbC hwo' hD27 hDnab
-    (barM_mono hEP) (isElemAbelian_barM hEe) h81
+    (barM_mono hEP) (isElemAbelian_barM_of_isElemAbelian hEe) h81
 
 end CFSG.AGLEmbedding

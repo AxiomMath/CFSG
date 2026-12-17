@@ -31,6 +31,9 @@ import CFSG.RankThree.PartTwo.Sec11.Item118
 import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -41,23 +44,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_one_of_mem_inSubgroup_theta {L : Subgroup G} {x : G}
-    (hx : x ∈ inSubgroup (aschbacherSolvableCore 3) L) {k : ℕ} (hk : x ^ (3 ^ k) = 1) :
-    x = 1 := by
-  obtain ⟨t, ht, rfl⟩ := hx
-  have h1 : orderOf (⟨t, ht⟩ : aschbacherSolvableCore 3 L) ∣ 3 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa using hk
-  have h2 := orderOf_dvd_natCard (⟨t, ht⟩ : aschbacherSolvableCore 3 L)
-  have hcop : Nat.Coprime (3 ^ k) (Nat.card (aschbacherSolvableCore 3 L)) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-      (KFacts.not_three_dvd_card_aschbacherSolvableCore L))
-  have h3 := orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-  have : t = 1 := congrArg Subtype.val h3
-  simp [this]
-
 theorem rho_eq_one_of_mem_centralizer {L : Subgroup G} {c : G}
     (hc : c ∈ Subgroup.centralizer (L : Set G)) (hcN : c ∈ Subgroup.normalizer (L : Set G)) :
     rho L ⟨c, hcN⟩ = 1 := by
@@ -67,37 +53,8 @@ theorem rho_eq_one_of_mem_centralizer {L : Subgroup G} {c : G}
     change ((L.normalizerMonoidHom ⟨c, hcN⟩ x : L) : L ⧸ aschbacherSolvableCore 3 L) = (x : L ⧸ _)
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe, ← Subgroup.mem_centralizer_iff.mp hc x x.2,
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, ← Subgroup.mem_centralizer_iff.mp hc x x.2,
       mul_inv_cancel_right]
-
-theorem card_sup_zpowers_eq_nine {c z : G} (hc : orderOf c = 3) (hz3 : z ^ 3 = 1)
-    (hzc : z ∉ Subgroup.zpowers c) (hcz : c * z = z * c) :
-    Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers z : Subgroup G) = 9 := by
-  have hz1 : z ≠ 1 := fun h => hzc (h ▸ Subgroup.one_mem _)
-  have hz : orderOf z = 3 := orderOf_eq_prime hz3 hz1
-  have hinf : Subgroup.zpowers z ⊓ Subgroup.zpowers c = ⊥ := by
-    have hdvd : Nat.card (Subgroup.zpowers z ⊓ Subgroup.zpowers c : Subgroup G) ∣ 3 := by
-      have := Subgroup.card_dvd_of_le (inf_le_left : Subgroup.zpowers z ⊓ Subgroup.zpowers c ≤
-        Subgroup.zpowers z)
-      rwa [Nat.card_zpowers, hz] at this
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
-    · exact Subgroup.eq_bot_of_card_eq _ h1
-    · exfalso
-      have heq : Subgroup.zpowers z ⊓ Subgroup.zpowers c = Subgroup.zpowers z :=
-        Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h3, Nat.card_zpowers, hz])
-      have hzm : z ∈ Subgroup.zpowers z ⊓ Subgroup.zpowers c := by
-        rw [heq]
-        exact Subgroup.mem_zpowers z
-      exact hzc hzm.2
-  have hle : Subgroup.zpowers z ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    rw [Subgroup.zpowers_le]
-    refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr ?_)
-    intro h hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    exact (Commute.zpow_left (show Commute c z from hcz) k).eq
-  have h := Sec6.card_sup_mul_card_inf hle
-  rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hz, hc, sup_comm] at h
-  omega
 
 theorem exists_e9_le {K : Subgroup G} (hK : CFSG.Assembly.IsElemAbelian 3 K) {c : G}
     (hc : orderOf c = 3) (hcK : c ∈ K) (h9 : 9 ≤ Nat.card K) :
@@ -114,7 +71,7 @@ theorem exists_e9_le {K : Subgroup G} (hK : CFSG.Assembly.IsElemAbelian 3 K) {c 
     sup_le (Subgroup.zpowers_le.mpr hcK) (Subgroup.zpowers_le.mpr hzK),
     Subgroup.mem_sup_left (Subgroup.mem_zpowers c),
     hK.mono (sup_le (Subgroup.zpowers_le.mpr hcK) (Subgroup.zpowers_le.mpr hzK)),
-    card_sup_zpowers_eq_nine hc hz3 hzc hcz⟩
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.InnerFusion.card_sup_zpowers_eq_nine hc hz3 hzc hcz⟩
 
 theorem step138PZero_of (hcore : Step13PZeroCore) (hcube : Step138NoCubeRootC) :
     Step138PZero := by
@@ -137,7 +94,7 @@ theorem step138PZero_of (hcore : Step13PZeroCore) (hcube : Step138NoCubeRootC) :
   obtain ⟨p, e, _, he, hiso⟩ := hL3'
   have h9 := Sec13.not_modNine_of_isTypeCOn h hcE hE3 hEN hC hPGL he hiso
   have hq2 : 2 < p ^ e := by
-    obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he hiso
+    obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
     exact Item138Proof.two_lt_of_mulEquiv hLq hK hq ψ
   have hcCL : c ∈ Subgroup.centralizer (L : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun l hl =>
@@ -174,7 +131,7 @@ theorem step138PZero_of (hcore : Step13PZeroCore) (hcube : Step138NoCubeRootC) :
     have hle : Subgroup.zpowers c ⊔ (F ⊓ L) ≤ F :=
       sup_le (Subgroup.zpowers_le.mpr hcF) inf_le_left
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    have := Sec6.card_sup_mul_card_inf hcFL
+    have := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcFL
     rw [hFLc, Subgroup.card_bot, mul_one, Nat.card_zpowers, hc, hFL9] at this
     rw [hF27, this]
   have hFcL : F ≤ Subgroup.zpowers c ⊔ L := hFeq ▸ sup_le_sup_left inf_le_right _
@@ -199,7 +156,7 @@ theorem step138PZero_of (hcore : Step13PZeroCore) (hcube : Step138NoCubeRootC) :
       have hLy := Sec11.map_conj_mem_thetaComponentsAt hc3 hL hyc
       by_contra hyL
       have hne : L.map (MulAut.conj y).toMonoidHom ≠ L := fun heq =>
-        hyL (Sec13.map_conj_eq_iff_mem_normalizer.mp heq)
+        hyL (dcm_map_conj_eq_iff.mp heq)
       have hle := Sec14.BalTools.le_thetaQuotCentralizer_of_ne_in hLy hL hne
       have hbot : F ⊓ L = ⊥ := by
         rw [eq_bot_iff]
@@ -218,7 +175,7 @@ theorem step138PZero_of (hcore : Step13PZeroCore) (hcube : Step138NoCubeRootC) :
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact (Commute.zpow_right (show Commute a y from hyFc a ha) k).eq
     have hF''e : CFSG.Assembly.IsElemAbelian 3 F'' :=
-      CFSG.Open.IsElemAbelian.sup_of_commute hF3 (CFSG.Open.isElemAbelian_zpowers hy3) hyF''
+      CFSG.Open.IsElemAbelian.sup_of_commute hF3 (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hyF''
     have hF''N : F'' ≤ Subgroup.normalizer (L : Set G) :=
       sup_le hFN (Subgroup.zpowers_le.mpr hyN)
     have hy1 : y ≠ 1 := fun h1 => hyF (h1 ▸ F.one_mem)
@@ -243,7 +200,7 @@ theorem step138PZero_of (hcore : Step13PZeroCore) (hcube : Step138NoCubeRootC) :
       intro f hf
       exact hyFc f hf
     have hF''81 : Nat.card F'' = 81 := by
-      have := Sec6.card_sup_mul_card_inf hyNF
+      have := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hyNF
       rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hyo, hF27, sup_comm] at this
       rw [hF''def]
       omega
@@ -291,11 +248,11 @@ theorem step138PZero_of (hcore : Step13PZeroCore) (hcube : Step138NoCubeRootC) :
     have h3Lg : 3 ∣ Nat.card (L.map (MulAut.conj g).toMonoidHom) := by
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact h3L
-    exact Sec13.map_conj_eq_iff_mem_normalizer.mp
+    exact dcm_map_conj_eq_iff.mp
       (eq_of_mem_thetaComponentsAt_of_maximal hc hL hZ hFcL hF3 hFmax hLg h3Lg)
   refine ⟨hPN, ?_⟩
   have hPc : P ≤ Subgroup.centralizer ({c} : Set G) :=
-    Sec11.le_centralizer_of_le_normalizer_zpowers hc hP3 hPH
+    Sec12.le_centralizer_of_isPGroup hc hP3 hPH
   have hFP : F ≤ P := le_sup_right.trans hEFP
   have hP3elt : ∀ w ∈ P, ∃ k : ℕ, w ^ (3 ^ k) = 1 := fun w hw => by
     obtain ⟨k, hk⟩ := hP3 ⟨w, hw⟩
@@ -342,7 +299,7 @@ theorem step138PZero_of (hcore : Step13PZeroCore) (hcube : Step138NoCubeRootC) :
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         exact (Commute.zpow_right (show Commute a w from hcentF w hw a ha) k).eq
       have hFw := CFSG.Open.IsElemAbelian.sup_of_commute hF3
-        (CFSG.Open.isElemAbelian_zpowers hw3) hcomm
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hw3) hcomm
       have hle := hFmax _ hFw le_sup_left
       have heq : F ⊔ Subgroup.zpowers w = F :=
         (Subgroup.eq_of_le_of_card_ge le_sup_left hle).symm

@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGTwFrame
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Delta
 public import CFSG.LocalAnalysis.StandardType.GGTwE6D4E0Data
 public import CFSG.LocalAnalysis.StandardType.GGTwE6D4RootFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -102,9 +103,9 @@ private theorem ggTP_a3_E0_data_cent
       rw [hS]
       exact ⟨hμ, hμα, hμβ⟩
     have hnα : iform (τ := Tag.E6) (-μ) α = 0 := by
-      rw [iform_neg_left (τ := Tag.E6) μ α, hμα, neg_zero]
+      rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst (τ := Tag.E6) μ α, hμα, neg_zero]
     have hnβ : iform (τ := Tag.E6) (-μ) β = 0 := by
-      rw [iform_neg_left (τ := Tag.E6) μ β, hμβ, neg_zero]
+      rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst (τ := Tag.E6) μ β, hμβ, neg_zero]
     have hnμS : -μ ∈ famKernel {zetaVec ζ hζ (kgExpVec α), zetaVec ζ hζ (kgExpVec β)} := by
       rw [hS]
       exact ⟨IsRoot.neg hμ, hnα, hnβ⟩
@@ -113,79 +114,6 @@ private theorem ggTP_a3_E0_data_cent
     have hmemΓ : rootSL2 Tag.E6 L μ WSL ∈ D.Γ :=
       rootSL2_WSL_mem_Γ_raw hn hK hσ Fr hFr v hv g0 hg0C hg0 hμ
     exact ⟨hmemU, hΓfix hmemΓ⟩
-
-private theorem ggTP_map_conj_eq {M N : Type} [Group M] [Group N] (φ : M →* N) (x y : M) :
-    φ (MulAut.conj x y) = MulAut.conj (φ x) (φ y) := by
-  rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
-
-private theorem ggTP_mulEquiv_conj_apply {M N : Type} [Group M] [Group N] (e : M ≃* N) (x y : M) :
-    e (MulAut.conj x y) = MulAut.conj (e x) (e y) := by
-  rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
-
-private theorem ggTP_conjAut_apply
-    {n : ℕ} {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
-    {R : Type} [Group R] {Θ : R ≃* ↥(twistedE6RootGroup K σ)}
-    {Fr : AlgebraicClosure K →+* AlgebraicClosure K} {ζ : (AlgebraicClosure K)ˣ}
-    {hζ : ζ ^ 3 = 1} {L' : Type} [Group L'] {ψ : L' →* R}
-    {A : Subgroup (MulAut L')} {v : WeylGroup TwistTag.E6.tag}
-    {g : ModGL TwistTag.E6.tag (AlgebraicClosure K)} {κ : A →* Multiplicative (Fin 6 → ZMod 3)}
-    {t : (Fin 6 → ZMod 3) → ModGL TwistTag.E6.tag K}
-    (hF : KGTwFrame n σ Θ Fr ζ hζ ψ A v g κ t) {l₀ : L'}
-    {j : ↥(twistedE6RootGroup K σ)} (hl₀ : Θ (ψ l₀) = j) (a' : A) (l : L') :
-    ((Θ (ψ ((MulAut.conj l₀ * (a' : MulAut L') * (MulAut.conj l₀)⁻¹) l)) :
-        ↥(twistedE6RootGroup K σ)) : ModGL TwistTag.E6.tag K) =
-      (((j : ModGL TwistTag.E6.tag K) * t (Multiplicative.toAdd (κ a')) *
-          (j : ModGL TwistTag.E6.tag K)⁻¹) *
-        ((Θ (ψ l) : ↥(twistedE6RootGroup K σ)) : ModGL TwistTag.E6.tag K) *
-        ((j : ModGL TwistTag.E6.tag K) * t (Multiplicative.toAdd (κ a')) *
-          (j : ModGL TwistTag.E6.tag K)⁻¹)⁻¹) := by
-  have harg : (MulAut.conj l₀ * (a' : MulAut L') * (MulAut.conj l₀)⁻¹) l =
-      MulAut.conj l₀ ((a' : MulAut L') ((MulAut.conj l₀)⁻¹ l)) := by
-    rw [MulAut.mul_apply, MulAut.mul_apply]
-  have hinv : (MulAut.conj l₀)⁻¹ = MulAut.conj l₀⁻¹ := by
-    ext y
-    rw [MulAut.conj_inv_apply, MulAut.conj_apply, inv_inv]
-  have hw : ((Θ (ψ ((MulAut.conj l₀)⁻¹ l)) : ↥(twistedE6RootGroup K σ)) :
-        ModGL TwistTag.E6.tag K) =
-      (j : ModGL TwistTag.E6.tag K)⁻¹ *
-        ((Θ (ψ l) : ↥(twistedE6RootGroup K σ)) : ModGL TwistTag.E6.tag K) *
-        (j : ModGL TwistTag.E6.tag K) := by
-    rw [hinv, MulAut.conj_apply]
-    simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, hl₀]
-    group
-  rw [harg, ggTP_map_conj_eq ψ, ggTP_mulEquiv_conj_apply Θ]
-  simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, hl₀]
-  rw [hF.conj a' ((MulAut.conj l₀)⁻¹ l), hw]
-  group
-
-private theorem ggTP_conj_mem_normalizer {L' : Type} [Group L'] {A : Subgroup (MulAut L')} [Finite A]
-    (m : L') (h : ∀ a : A, ∃ b : A,
-      MulAut.conj m * (a : MulAut L') * (MulAut.conj m)⁻¹ = (b : MulAut L')) :
-    MulAut.conj m ∈ Subgroup.normalizer (A : Set (MulAut L')) := by
-  let c : MulAut L' := MulAut.conj m
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro v
-  constructor
-  · intro hv
-    obtain ⟨b, hb⟩ := h ⟨v, hv⟩
-    rw [hb]
-    exact b.2
-  · intro hv
-    have hmaple : A.map (MulAut.conj c).toMonoidHom ≤ A := by
-      rintro _ ⟨w, hw, rfl⟩
-      obtain ⟨b, hb⟩ := h ⟨w, hw⟩
-      rw [show (MulAut.conj c).toMonoidHom w = c * w * c⁻¹ from MulAut.conj_apply c w, hb]
-      exact b.2
-    have hcard : Nat.card (A.map (MulAut.conj c).toMonoidHom) = Nat.card A :=
-      Subgroup.card_map_of_injective (MulAut.conj c).injective
-    have hEq : A.map (MulAut.conj c).toMonoidHom = A :=
-      Subgroup.eq_of_le_of_card_ge hmaple (le_of_eq hcard.symm)
-    have hmem : (MulAut.conj c).toMonoidHom v ∈ A.map (MulAut.conj c).toMonoidHom := by
-      rw [hEq]
-      exact hv
-    obtain ⟨u, hu, huv⟩ := Subgroup.mem_map.1 hmem
-    have huv' : u = v := (MulAut.conj c).injective huv
-    rwa [← huv']
 
 theorem ggTPReflIn_TwE6
     {n : ℕ} (hn : 1 ≤ n) (h3 : 3 ∣ 2 ^ n + 1) {K : Type} [Field K]
@@ -396,7 +324,7 @@ theorem ggTPReflIn_TwE6
     refine mulAut_eq_of_comp_eq ψ hker hperf (fun z => ?_)
     apply ε.symm.injective
     apply Subtype.ext
-    have h1 := ggTP_conjAut_apply hF hl₀ a z
+    have h1 := KGL.tw_conjAut_apply hF hl₀ a z
     have h2 := hF.conj b' z
     have hkey : t (Multiplicative.toAdd (κ b')) =
         (c0sub : ModGL TwistTag.E6.tag K) * t (Multiplicative.toAdd (κ a)) *
@@ -405,7 +333,7 @@ theorem ggTPReflIn_TwE6
       exact (ht_conj (Multiplicative.toAdd (κ a))).symm
     rw [h1, h2, hkey]
   have hnorm : MulAut.conj l ∈ Subgroup.normalizer (A : Set (MulAut L')) :=
-    ggTP_conj_mem_normalizer l (fun a => by obtain ⟨b', hb', -⟩ := hact a; exact ⟨b', hb'⟩)
+    kgFrame_conj_mem_normalizer l (fun a => by obtain ⟨b', hb', -⟩ := hact a; exact ⟨b', hb'⟩)
   refine ⟨l, ?_, hnorm, ?_⟩
   · rw [hJeq]
     exact hlE'

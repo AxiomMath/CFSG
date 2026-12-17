@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVU48Model
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVTorus
 public import CFSG.RankThree.PartOne.SEITZ2.SUnBlocks
 import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public noncomputable section
 
@@ -74,7 +75,7 @@ theorem commute_Dstd : ∀ x ∈ Dstd, ∀ y ∈ Dstd, x * y = y * x := by
 theorem pow_three_Dstd : ∀ x ∈ Dstd, x ^ 3 = 1 := by
   rintro _ ⟨a, rfl⟩
   rw [← map_pow]
-  have : a ^ 3 = 1 := funext fun i => CFSG.RankThree.PartTwo.Census.rootsOfUnity_pow_eq_one (a i)
+  have : a ^ 3 = 1 := funext fun i => rootsOfUnity_pow_eq_one (a i)
   rw [this, map_one]
 
 theorem isElemAbelian_Dstd : CFSG.Assembly.IsElemAbelian 3 Dstd :=

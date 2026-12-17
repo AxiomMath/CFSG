@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.F429.Defs
 public import CFSG.Milestones.ASVolI.F429.aC4Gen
 public import CFSG.Milestones.ASVolI.F429.aC7U5
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsU5Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,8 +56,8 @@ theorem burnsideF429a_key_of_model_family {E : Type} [Group E] {Gp M₁ M₂ : S
   set φ : C →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
   have hφx : ∀ x : C, φ x = ((Ψ x : ↥Gp) : E) := fun x => rfl
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF429_inf_eq_map Ψ hB
-  have hGM : Gp ⊓ M = P.map φ := burnsideF429_inf_eq_map Ψ hM
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF4m_inf_eq_map Ψ hB
+  have hGM : Gp ⊓ M = P.map φ := burnsideF4m_inf_eq_map Ψ hM
   have hL : oPPrime 2 (Gp ⊓ M) = (oPPrime 2 P).map φ := by
     rw [hGM, burnsideF4gU4Inv_oPPrime_map hφ]
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = U.map φ := by
@@ -400,7 +401,7 @@ theorem burnsideF429a_U5_setup5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : S
   obtain ⟨Ψ, e1, e2⟩ := burnsideF429a_U5_equiv marking
   refine ⟨marking.field, inferInstance, burnsideF429a_U5_fieldData marking, Ψ, ?_, h1.trans e1,
     h2.trans e2⟩
-  rw [burnsideF429a_subgroupOf_inf, h1, h2, e1, e2, Subgroup.map_inf_eq _ _ _ Ψ.injective]
+  rw [inf_subgroupOf', h1, h2, e1, e2, Subgroup.map_inf_eq _ _ _ Ψ.injective]
 
 theorem burnsideF429a_key1_U5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : HypF_4_4 .U5 2 f Gp M₁ M₂) :
@@ -435,7 +436,7 @@ theorem burnsideF429a_c5_U5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgr
   have hSG : ChF.IsSylowOf 2 (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) Gp := by
     set φ : hypPSU hK 2 1 →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
     have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
-    have hGB : Gp ⊓ (M₁ ⊓ M₂) = (u5PtP hK ⊓ u5LnP hK).map φ := burnsideF429_inf_eq_map Ψ hB
+    have hGB : Gp ⊓ (M₁ ⊓ M₂) = (u5PtP hK ⊓ u5LnP hK).map φ := burnsideF4m_inf_eq_map Ψ hB
     have htop : (⊤ : Subgroup (hypPSU hK 2 1)).map φ = Gp := by
       ext x
       constructor

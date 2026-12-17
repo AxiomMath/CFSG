@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddGap7FL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,21 +11,6 @@ open CFSG.Quasithin.F53Mod Equiv
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem comm_mul_left_eq (a a' b : G) : ⁅a * a', b⁆ = a * ⁅a', b⁆ * a⁻¹ * ⁅a, b⁆ := by
-  simp only [commutatorElement_def]; group
-
-theorem comm_mul_right_eq (a b b' : G) : ⁅a, b * b'⁆ = ⁅a, b⁆ * (b * ⁅a, b'⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]; group
-
-theorem conj_comm_eq (k a b : G) : k * ⁅a, b⁆ * k⁻¹ = ⁅k * a * k⁻¹, k * b * k⁻¹⁆ := by
-  simp only [commutatorElement_def]; group
-
-theorem comm_inv_left_eq (a b : G) : ⁅a⁻¹, b⁆ = a⁻¹ * ⁅a, b⁆⁻¹ * a := by
-  simp only [commutatorElement_def]; group
-
-theorem comm_inv_right_eq (a b : G) : ⁅a, b⁻¹⁆ = b⁻¹ * ⁅a, b⁆⁻¹ * b := by
-  simp only [commutatorElement_def]; group
 
 theorem comm_mul_left_central {a b z : G} (ha : z * a = a * z) (hb : z * b = b * z) :
     ⁅z * a, b⁆ = ⁅a, b⁆ := by
@@ -62,7 +48,7 @@ theorem comm_prod_right (e : W →* G) (f : X → G) (c : X → X → W)
   | [] => by simp
   | h' :: t => by
     simp only [List.map_cons, List.prod_cons]
-    rw [comm_mul_right_eq, comm_prod_right e f c hc hcen a t, map_mul, hc, hcen h',
+    rw [cmE_mul_right, comm_prod_right e f c hc hcen a t, map_mul, hc, hcen h',
       mul_inv_cancel_right]
 
 theorem comm_prod_left (e : W →* G) (f : X → G) (c : X → X → W)
@@ -71,7 +57,7 @@ theorem comm_prod_left (e : W →* G) (f : X → G) (c : X → X → W)
   | [] => by simp
   | h :: t => by
     simp only [List.map_cons, List.prod_cons]
-    rw [comm_mul_left_eq, comm_prod_left e f c hc hcen b t, hcen h, mul_inv_cancel_right, ← hc,
+    rw [commutatorElement_mul_left', comm_prod_left e f c hc hcen b t, hcen h, mul_inv_cancel_right, ← hc,
       ← map_mul, mul_comm (c h b)]
 
 theorem sq_prod_eq_qList (e : orth.W →* G) (f : Perm (Fin 5) → G)

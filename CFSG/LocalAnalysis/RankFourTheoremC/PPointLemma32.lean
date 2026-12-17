@@ -138,10 +138,6 @@ theorem exists_central_of_not_mem_zpowers [Fact p.Prime] (hp2 : p ≠ 2)
     rw [← hcy, hcj, map_zpow]
     exact zpow_mem_zpowers _ j
 
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {C E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.subgroupOf C) := CFSG.Open.IsElemAbelian.subgroupOf hE C
-
 theorem commutator_le_primeCore [Fact p.Prime] (hp2 : p ≠ 2) (h243 : GL83ComponentPCoreTrivial)
     (h244 : GL83NongenerationList) (hsig : GL83SignalizerAut) (hS : D1Global G)
     (hFC : FullCoreLocality G) (hloc : D1Local p P M) (h : IsPPoint p P M x)
@@ -175,7 +171,7 @@ theorem commutator_le_primeCore [Fact p.Prime] (hp2 : p ≠ 2) (h243 : GL83Compo
     exact (mem_normalizer_iff.mp (hEF ha)) (g : G)
   have hEb3 : p ^ 3 ≤ Nat.card ((E.subgroupOf C).map ρ) := by rw [hEbcard]; exact hE3
   have key := hRK.commute_of_coprime hp2 hsig hzc hzp hi ⟨e⟩ hio hEbR
-    (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p (isElemAbelian_subgroupOf hE) ρ)
+    (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p (RankThreeUC.S15.L34Config.toAConfig_aux_elemAbelian hE) ρ)
     hEb3 hFb hEbFb
   refine Subgroup.commutator_le.mpr fun f hf a ha => ?_
   have hfC : f ∈ C := hFC' hf

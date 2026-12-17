@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Schreier.J1Outer
 public import CFSG.Walter.J1Props.Hyp
 public import CFSG.Walter.Models
 public import CFSG.Walter.J1.Local
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -44,7 +45,7 @@ theorem hypothesisOne_native :
   have := hsimple
   refine hypothesisOne_of_inner_of_forall_pow_four ?_
     (CFSG.Sporadic.Schreier.at_j1_schreier).2.1 forall_pow_four_native
-  apply center_eq_bot_of_isSimpleGroup
+  apply ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime
   rw [CFSG.Sporadic.J1.card_J1]
   norm_num
 

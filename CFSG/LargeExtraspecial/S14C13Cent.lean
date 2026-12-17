@@ -38,7 +38,7 @@ theorem Ct_le_Rbar (hCE : CentralExtInput.{0}) {t : S.O} {c : Config} (hSt : Sta
   intro x hx
   have haQ := hSt.hyp4.conj_mem
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ hSt.mem
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   obtain ⟨-, -, -, -, -, -, h6⟩ := case_of_occurs hocc
   have hr0 := exists_mem_Rbar_apply_eq hCE hSt h6 hx
   rcases hr0 with ⟨r, hr, hra⟩

@@ -12,8 +12,6 @@ namespace CFSG.QuasithinUnique.SQTK
 
 open TauCeti
 
-private theorem presentation_eq : SporadicName.Co2.presentation = Sporadic.co2Presentation := rfl
-
 /-- The group presented by the ATLAS presentation of `Co2` is simple: it is isomorphic to the
 native group `Blueprint.NativeSporadic.Co2`, whose simplicity is
 `CFSG.Sporadic.Co2.isSimpleGroup_Co2`. This is a global instance (rather than a local hypothesis
@@ -28,8 +26,8 @@ theorem nonempty_mulEquiv_carrier_Co2 :
   have : Nontrivial CFSG.Sporadic.Bridge.Co2.JD :=
     nontrivial_of_two_le_natCard (by norm_num) CFSG.Sporadic.Bridge.Co2.le_card_J
   obtain ⟨e⟩ := nonempty_mulEquiv_of_relators_two SporadicName.Co2.presentation
-    (by rw [presentation_eq]; exact CFSG.Sporadic.Bridge.Co2.generatorCount_eq)
-    (by rw [presentation_eq]; exact CFSG.Sporadic.Bridge.Co2.relators_eval)
+    (by rw [SporadicName.presentation_Co2]; exact TauCeti.Sporadic.co2Presentation_generatorCount)
+    (by rw [SporadicName.presentation_Co2]; exact Certificates.certificate9203)
     (CFSG.Sporadic.SmallF2.closure_ab CFSG.Sporadic.Co2.Native.co2Data)
   exact ⟨e.trans CFSG.Sporadic.Bridge.Co2.nativeEquiv.symm⟩
 

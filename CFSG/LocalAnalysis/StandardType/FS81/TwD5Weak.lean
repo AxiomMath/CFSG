@@ -269,7 +269,7 @@ theorem matrix_eq_one_of_fixes_hyperplane {M : GL (Fin 6) (ZMod 3)} {ε : ZMod 3
   have hZle : Z ≤ wE6 ε := by
     intro a ha
     exact Subgroup.zpowers_le.mpr hMmem ha
-  have hZel : IsElemAbelian 3 Z := isElemAbelian_zpowers hM3
+  have hZel : IsElemAbelian 3 Z := LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hM3
   have hZne : Z ≠ ⊥ := by
     intro hbot
     apply hM1

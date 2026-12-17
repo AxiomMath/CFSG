@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.SporSch.MatInj
 public import CFSG.Certificates.Kernel.SporSch.Co2MSound
 public import CFSG.Certificates.Kernel.Co2InvS.Enum
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Basic
 
 set_option exponentiation.threshold 600
 
@@ -50,10 +52,6 @@ section
 
 variable {R GM : ℕ → ℕ} {ng N : ℕ} {gens : Array (Array ℕ)}
 
-theorem blt_lt' {a b : ℕ} (h : Nat.blt a b = true) : a < b := by rwa [Nat.blt_eq] at h
-
-theorem lt_blt' {a b : ℕ} (h : a < b) : Nat.blt a b = true := by rwa [Nat.blt_eq]
-
 theorem rec_spec {k : ℕ} (h : recK R GM PV ng N k = true) :
     (∀ j < ng, tR R k j < N ∧ eM R (tR R k j) = mmK (eM R k) (GM j)) ∧ k < mR R ng k ∧
       optIs (rRow (tR R) ng k (mR R ng k)) (nextR R ng N k) = true ∧
@@ -76,7 +74,7 @@ theorem rec_spec {k : ℕ} (h : recK R GM PV ng N k = true) :
     obtain ⟨a, b⟩ := (bAnd_iff _ _).1 h4
     obtain ⟨b, c⟩ := (bAnd_iff _ _).1 b
     exact ⟨blt_lt' a, blt_lt' b, Nat.eq_of_beq_eq_true c⟩
-  · have hb : Nat.blt (Nat.succ k) N = true := lt_blt' hk
+  · have hb : Nat.blt (Nat.succ k) N = true := blt_t hk
     rw [hb] at h6
     exact blt_lt' h6
 
@@ -145,7 +143,7 @@ theorem leftEnum_facts (hg : GensRep V gens GM ng) {cap : ℕ} (hcap : N ≤ cap
     have hs : ∀ i < N, sR R ng i < N := fun i hi => (rec_spec (hR.ok i hi)).2.2.2.2.1
     have hlt : ∀ i, i + 1 < N → codeK PV (eM R (sR R ng i)) < codeK PV (eM R (sR R ng (i + 1))) :=
       fun i hi => (rec_spec (hR.ok i (by omega))).2.2.2.2.2 hi
-    have hinj := CFSG.KC.Co2InvS.sorted_inj (f := fun k => codeK PV (eM R k)) hs hlt
+    have hinj := sorted_inj (f := fun k => codeK PV (eM R k)) hs hlt
     intro a ha b hb e
     obtain ⟨Ma, hMa⟩ := hrepL a ha
     obtain ⟨Mb, hMb⟩ := hrepL b hb
@@ -183,7 +181,7 @@ theorem leftEnum_facts (hg : GensRep V gens GM ng) {cap : ℕ} (hcap : N ≤ cap
     have eM2 : M (k + 1) = nextR R ng N k := by
       unfold nextR
       by_cases h : k + 1 < N
-      · rw [lt_blt' h]
+      · rw [blt_t h]
         simp [M, h]
       · have hb : Nat.blt (Nat.succ k) N = false := by
           rw [Bool.eq_false_iff]
@@ -227,7 +225,7 @@ theorem conjOK_of (hg : GensRep V gens GM ng) {cap : ℕ} (hcap : N ≤ cap)
   have r3 := rep_compA hV.good r1 r2
   rw [hV.size] at r1 r2 r3
   rw [r3.1, LL_get R hp, Nat.eq_of_beq_eq_true h2, mmK_eq, mmK_eq]
-  exact eqA_refl _ _
+  exact KC.B0SuzK.eqA_self _ _
 
 theorem centerIdx_eq (hg : GensRep V gens GM ng) {cap : ℕ} (hcap : N ≤ cap) :
     centerIdx gens N (leftEnum gens cap) = (List.range N).filter (centK R GM ng) := by
@@ -270,10 +268,35 @@ omit hV hR in
 theorem eqA_entry {k : ℕ} (hk : k < N) {t : Array ℕ} {Z Z' : ℕ} (ht : Rep 22 V t Z Z')
     (h : eM R k = Z) : eqA 2300 (LL V R N)[k]! t = true := by
   rw [LL_get R hk, ht.1, h]
-  exact eqA_refl _ _
+  exact KC.B0SuzK.eqA_self _ _
 
 end
 
 end CFSG.KS.Co2LE
 
 end
+
+namespace CertificateChecks.KernelCo1B.Tri2045
+open CFSG.Sporadic.Co1Schreier
+open CFSG.KS
+open CFSG.KS.Raw
+set_option maxRecDepth 400000
+
+public theorem rows_getD {N : Nat} {M : Nat → Nat} {j : Nat} (hj : j < N) :
+    ((List.range N).map fun i => unpack 24 24 (M i)).getD j CFSG.Sporadic.Co1Schreier.Native.one =
+      unpack 24 24 (M j) := by
+  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj]
+  rfl
+
+end CertificateChecks.KernelCo1B.Tri2045
+
+namespace CFSG.KS.SporSch.M24
+open CFSG.Sporadic.Co1Schreier.Native
+open CFSG.KS.Raw
+
+public theorem getD_range_unpack {F : Nat → Nat} {N i : Nat} (hi : i < N) :
+    ((List.range N).map fun k => unpack 24 24 (F k)).getD i (one ()) = unpack 24 24 (F i) := by
+  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hi]
+  rfl
+
+end CFSG.KS.SporSch.M24

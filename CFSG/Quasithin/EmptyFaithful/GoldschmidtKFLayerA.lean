@@ -99,7 +99,7 @@ theorem isSolvable_mulAut_of_isElemAbelian {X : Type} [Group X] [Finite X] (Q : 
     { toIsMulCommutative := hQ.1
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun z =>
         Subtype.ext (by simpa using hQ.2 z z.2) }
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hQ)
+  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hQ)
   have hn2 : n ≤ 2 := by
     by_contra hlt
     have : 3 ^ 3 ≤ 3 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)

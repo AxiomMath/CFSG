@@ -147,8 +147,8 @@ theorem torusUnitary_mem_idSpecialBlock (x : gramSU h (idGram K n))
     simp
   · have : ((toLinU h n T : LinearMap.GeneralLinearGroup K (Fin n → K)) :
         Module.End K (Fin n → K)) = Matrix.toLin' (torusMat h b₁ b₂ c) :=
-      LinearMap.ext fun v => by rw [hgapply, Matrix.toLin'_apply]
-    rw [this, LinearMap.det_toLin']
+      LinearMap.ext fun v => by rw [hgapply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [this, Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact det_torusMat h hb c.ne_zero
 
 end Torus

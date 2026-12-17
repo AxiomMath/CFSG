@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Toolbox
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Three
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -20,7 +24,7 @@ theorem commutator_le_inn : commutator (MulAut A6) ≤ Inn := by
   have hN : (Inn).Normal :=
     { conj_mem := by
         rintro _ ⟨s, rfl⟩ x
-        exact ⟨x s, (mul_conj_mul_inv x s).symm⟩ }
+        exact ⟨x s, (Fischer.mul_conj_mul_inv x s).symm⟩ }
   have hcard : Nat.card (MulAut A6 ⧸ Inn) = 2 ^ 2 := by
     rw [← Subgroup.index, CFSG.QuasithinUnique.Setup.X3Aut.index_inner_alt6]
     norm_num
@@ -28,17 +32,11 @@ theorem commutator_le_inn : commutator (MulAut A6) ≤ Inn := by
     IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) hcard
   exact Subgroup.Normal.quotient_commutative_iff_commutator_le.1 this
 
-theorem mem_commutator_map {H K : Type*} [Group H] [Group K] (f : H →* K) {x : H}
-    (hx : x ∈ commutator H) : f x ∈ commutator K := by
-  have h : f x ∈ (commutator H).map f := ⟨x, hx, rfl⟩
-  rw [commutator_def, Subgroup.map_commutator] at h
-  exact Subgroup.commutator_mono le_top le_top h
-
 theorem inn_le_commutator (g : A6) : (MulAut.conj g : MulAut A6) ∈ commutator (MulAut A6) := by
   have hg : g ∈ commutator A6 := by
     rw [commutator_alternatingGroup_eq_top (by simp)]
     exact mem_top g
-  exact mem_commutator_map (MulAut.conj : A6 →* MulAut A6) hg
+  exact map_mem_commutator (MulAut.conj : A6 →* MulAut A6) hg
 
 theorem exists_third {G : Type*} [Group G] (Abar : Subgroup G) (e : ↥Abar ≃* MulAut A6) {y : G}
     (hy3 : orderOf y = 3) (hyJ : y ∈ derivedIn Abar) :
@@ -49,7 +47,7 @@ theorem exists_third {G : Type*} [Group G] (Abar : Subgroup G) (e : ↥Abar ≃*
     obtain ⟨x, hx, hxy⟩ := hyJ
     have : x = y' := Subtype.ext hxy
     rwa [← this]
-  have hα : e y' ∈ commutator (MulAut A6) := mem_commutator_map e.toMonoidHom hy'c
+  have hα : e y' ∈ commutator (MulAut A6) := map_mem_commutator e.toMonoidHom hy'c
   obtain ⟨g, hg⟩ := commutator_le_inn hα
   have hord' : orderOf y' = 3 := by rw [← hy3]; exact Subgroup.orderOf_mk y hyA
   have hordα : orderOf (e y') = 3 := by rw [MulEquiv.orderOf_eq, hord']
@@ -74,7 +72,7 @@ theorem exists_third {G : Type*} [Group G] (Abar : Subgroup G) (e : ↥Abar ≃*
   have hw'g : w' * g = g * w' := mem_centralizer_singleton_iff.1 hw'c
   set w : ↥Abar := e.symm (MulAut.conj w') with hw
   have hwc : w ∈ commutator ↥Abar :=
-    mem_commutator_map e.symm.toMonoidHom (inn_le_commutator w')
+    map_mem_commutator e.symm.toMonoidHom (inn_le_commutator w')
   refine ⟨(w : G), ⟨w, hwc, rfl⟩, ?_, ?_, ?_⟩
   · have : w * y' = y' * w := by
       apply e.injective

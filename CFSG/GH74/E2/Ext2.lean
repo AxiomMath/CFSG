@@ -42,6 +42,8 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Bool
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -184,20 +186,6 @@ theorem index_range_inl : (inl : M →* Ext2 M d).range.index = 2 := by
 end Ext2
 
 section Recognition
-
-private theorem mul_inv_mem_of_index_two {P : Type*} [Group P] {M : Subgroup P}
-    (hM : M.index = 2) {p n : P} (hp : p ∉ M) (hn : n ∉ M) : p * n⁻¹ ∈ M := by
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff.1 hM
-  have h1 : p * a ∈ M := by
-    rcases ha p with ⟨h, -⟩ | ⟨h, h'⟩
-    · exact h
-    · exact absurd h hp
-  have h2 : n * a ∈ M := by
-    rcases ha n with ⟨h, -⟩ | ⟨h, h'⟩
-    · exact h
-    · exact absurd h hn
-  have := M.mul_mem h1 (M.inv_mem h2)
-  simpa [mul_assoc] using this
 
 theorem ext2_of_index_two {P : Type*} [Group P] (M : Subgroup P) (hM : M.index = 2) {n : P}
     (hn : n ∉ M) :

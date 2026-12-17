@@ -78,8 +78,6 @@ theorem fixAcc_add (F : Nat → Nat) (P0 k : Nat) :
       strictN (fixRest F P0 (Fi24FixP.fixAcc F P0 k) k m) (fun a => Fi24FixP.fixStep F P0 (Nat.add k m) a)
     rw [fixAcc_add F P0 k m]
 
-theorem strictN_fix (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 noncomputable abbrev fixP0 (w : List Nat) : Nat := wkC NW NT w (Fi24FixP.idPl19 (nat_lit 0))
 
 noncomputable def fixPA (w : List Nat) (A : Nat) : Bool :=
@@ -97,7 +95,7 @@ theorem fixK_of3 {w : List Nat} {n A B : Nat} (h1 : fixPA w A = true) (h2 : fixP
   unfold fixPA at h1
   unfold fixPB at h2
   unfold fixPC at h3
-  rw [strictN_fix] at h1 h2 h3
+  rw [KS.Ord.strictN_eqO] at h1 h2 h3
   have e13 : Fi24FixP.fixAcc (wkC NW NT w) (fixP0 w) (nat_lit 13) = B := by
     rw [fixAcc_add _ _ (nat_lit 7) (nat_lit 6), Nat.eq_of_beq_eq_true h1]
     exact Nat.eq_of_beq_eq_true h2
@@ -106,7 +104,7 @@ theorem fixK_of3 {w : List Nat} {n A B : Nat} (h1 : fixPA w A = true) (h2 : fixP
     rw [fixAcc_add _ _ (nat_lit 13) (nat_lit 6), e13]
   change Nat.beq (popcount (strictN (fixP0 w) fun P0 => Fi24FixP.fixAcc (wkC NW NT w) P0 (nat_lit 19))
     (nat_lit 524288)) n = true
-  rw [strictN_fix, e19]
+  rw [KS.Ord.strictN_eqO, e19]
   exact h3
 
 theorem fU_a : fixPA uW accD.n0 = true := by quickRfl

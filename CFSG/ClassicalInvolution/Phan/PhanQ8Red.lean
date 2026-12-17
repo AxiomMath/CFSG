@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpin
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -30,7 +31,7 @@ variable {p e : ℕ} [Fact p.Prime]
 
 theorem apexPentagon_of_pairPent (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     (H : PairPent M.ε) : ApexPentagon (G := ptGraph M.S) := by
-  have h2 := two_ne_zero_gf hp2 e
+  have h2 := two_ne_zero_galoisField_td4 hp2 e
   have hodd := (CFSG.ClassicalInvolution.ModelFacts.card_galoisField_facts hp2 hq).1
   intro a c d hcd
   obtain ⟨ga, rfl⟩ := QuotientGroup.mk_surjective a

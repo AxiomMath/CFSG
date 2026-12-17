@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterL4Mat
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Frame
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -26,31 +27,17 @@ variable {F : Type} [Field F]
   ⟨!![1, 0, t, 0; 0, 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1],
     by simp [Matrix.det_succ_row_zero, Fin.sum_univ_succ]⟩
 
-theorem blockMat_four_zero (A : Matrix (Fin 2) (Fin 2) F) :
-    CFSG.ClassicalInvolution.Phan.blockMat 4 0 A =
-      !![A 0 0, A 0 1, 0, 0; A 1 0, A 1 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1] := by
-  ext a b
-  rw [CFSG.ClassicalInvolution.Phan.blockMat_apply]
-  fin_cases a <;> fin_cases b <;> simp
-
-theorem blockMat_four_two (A : Matrix (Fin 2) (Fin 2) F) :
-    CFSG.ClassicalInvolution.Phan.blockMat 4 2 A =
-      !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, A 0 0, A 0 1; 0, 0, A 1 0, A 1 1] := by
-  ext a b
-  rw [CFSG.ClassicalInvolution.Phan.blockMat_apply]
-  fin_cases a <;> fin_cases b <;> simp
-
 theorem u01_mem (t : F) : u01 t ∈ (blockSL F 4 2 0 (by norm_num)).range := by
   let A : SL(2, F) := ⟨!![1, t; 0, 1], by simp⟩
   refine ⟨A, Subtype.ext ?_⟩
-  rw [coe_blockSL, blockMat_four_zero]
+  rw [coe_blockSL, L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [u01, E01, A]
 
 theorem u10_mem (t : F) : u10 t ∈ (blockSL F 4 2 0 (by norm_num)).range := by
   let A : SL(2, F) := ⟨!![1, 0; t, 1], by simp⟩
   refine ⟨A, Subtype.ext ?_⟩
-  rw [coe_blockSL, blockMat_four_zero]
+  rw [coe_blockSL, L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [u10, E10, A]
 
@@ -249,14 +236,6 @@ theorem trace_E23 (t : F) : (E23 t).trace = 4 := by
 theorem trace_E32 (t : F) : (E32 t).trace = 4 := by
   simp [E32, Matrix.trace, Fin.sum_univ_four]; norm_num
 
-theorem four_ne_zero (h2 : (2 : F) ≠ 0) : (4 : F) ≠ 0 := by
-  have : (4 : F) = 2 * 2 := by norm_num
-  rw [this]
-  exact mul_ne_zero h2 h2
-
-theorem det_ne_zero (A : GL (Fin 4) F) : (A : Matrix (Fin 4) (Fin 4) F).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det _).mp A.isUnit).ne_zero
-
 theorem aut_fix_blocks_zero (h2 : (2 : F) ≠ 0) (A : GL (Fin 4) F) (σ : F ≃+* F)
     (hfix : ∀ r ∈ (blockSL F 4 2 0 (by norm_num)).range,
       (conjAut 4 F A * fieldAut 4 F σ) (proj 4 F r) = proj 4 F r)
@@ -264,8 +243,8 @@ theorem aut_fix_blocks_zero (h2 : (2 : F) ≠ 0) (A : GL (Fin 4) F) (σ : F ≃+
       (conjAut 4 F A * fieldAut 4 F σ) (proj 4 F r) = proj 4 F r) :
     σ = RingEquiv.refl F ∧ ∃ a b : F, a ≠ 0 ∧ b ≠ 0 ∧
       (A : Matrix (Fin 4) (Fin 4) F) = !![a, 0, 0, 0; 0, a, 0, 0; 0, 0, b, 0; 0, 0, 0, b] := by
-  have h4 := four_ne_zero h2
-  refine diag_of_rel_zero σ (A : Matrix (Fin 4) (Fin 4) F) (det_ne_zero A) ?_ ?_ ?_ ?_ <;>
+  have h4 := four_ne_zero_of h2
+  refine diag_of_rel_zero σ (A : Matrix (Fin 4) (Fin 4) F) (ComponentClassification.GSThmB.Catalog7L4.det_ne_zero_GL A) ?_ ?_ ?_ ?_ <;>
     intro t
   · have := exact_rel_zero h4 A σ (hfix _ (u01_mem t)) (trace_E01 t)
       (by rw [show ((u01 t : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) = E01 t from rfl, map_E01,
@@ -292,8 +271,8 @@ theorem aut_fix_blocks_one (h2 : (2 : F) ≠ 0) (A : GL (Fin 4) F) (σ : F ≃+*
     σ = RingEquiv.refl F ∧ ∃ m n : F, m ≠ 0 ∧ n ≠ 0 ∧
       (A : Matrix (Fin 4) (Fin 4) F) =
         !![0, m, 0, 0; -m, 0, 0, 0; 0, 0, 0, n; 0, 0, -n, 0] := by
-  have h4 := four_ne_zero h2
-  refine antidiag_of_rel_one σ (A : Matrix (Fin 4) (Fin 4) F) (det_ne_zero A) ?_ ?_ ?_ ?_ <;>
+  have h4 := four_ne_zero_of h2
+  refine antidiag_of_rel_one σ (A : Matrix (Fin 4) (Fin 4) F) (ComponentClassification.GSThmB.Catalog7L4.det_ne_zero_GL A) ?_ ?_ ?_ ?_ <;>
     intro t
   · have := exact_rel_one h4 A σ (hfix _ (u01_mem t)) (trace_E01 t)
       (by rw [coe_inv_transpose_u01, map_E10, trace_E10])
@@ -381,7 +360,7 @@ theorem sq_of_diag (h2 : (2 : F) ≠ 0) (A : GL (Fin 4) F) (a b : F) (ha : a ≠
     conjAut 4 F A * conjAut 4 F A = 1 ∨
       conjAut 4 F A * conjAut 4 F A =
         MulAut.conj (proj 4 F (rootInv F (show 2 ≤ 4 by norm_num))) := by
-  have h4' := four_ne_zero h2
+  have h4' := four_ne_zero_of h2
   have hD : conjAut 4 F A * conjAut 4 F A = conjAut 4 F (A * A) := (map_mul _ _ _).symm
   rw [hD] at h4 ⊢
   have hDD : conjAut 4 F (A * A * (A * A)) = 1 := by rw [map_mul]; exact h4
@@ -529,12 +508,6 @@ theorem aut_fix_blocks [Finite F] (h2 : (2 : F) ≠ 0) (α : MulAut (projectiveS
     rw [h1, mul_one]
     left
     exact sq_of_antidiag A m n hm hn hM
-
-theorem negBlock_four_two :
-    negBlock F 4 2 = !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, -1, 0; 0, 0, 0, -1] := by
-  rw [negBlock_eq_diagonal]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 theorem twin_std (h2 : (2 : F) ≠ 0) {R R' : Subgroup SL(4, F)}
     (hR : R ∈ longRootSet (K := F) (show 2 ≤ 4 by norm_num))

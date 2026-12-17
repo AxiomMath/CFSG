@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.B1Transvection
 public import CFSG.Quasithin.Background.B4L3Coord
 public import CFSG.Quasithin.Background.RealizesFaithful
 public import CFSG.RankThree.PartOne.S15K.CommonEigen
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 

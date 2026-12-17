@@ -35,7 +35,7 @@ theorem shape_K_le (hS : AE6Shape K M L L₂ L₃ V) (k : Fin 3) : K ≤ V k := 
 theorem shape_le_of_mem (hS : AE6Shape K M L L₂ L₃ V) {k : Fin 3} {J : Subgroup Y}
     (hJ : J ∈ ae6ConjIn (V k) K) : J ≤ V k := by
   obtain ⟨g, hg, rfl⟩ := hJ
-  exact conjSub_le_of_mem hg (shape_K_le hS k)
+  exact A6h1.conjSub_le_of_mem hg (shape_K_le hS k)
 
 theorem shape_mem_M (hS : AE6Shape K M L L₂ L₃ V) {x : Y} : x ∈ M ↔ ∀ i : Fin 3, x ∈ V i := by
   obtain ⟨-, h01, h02, -, hM, -⟩ := hS

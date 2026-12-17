@@ -73,3 +73,17 @@ theorem yamadaD₇_le_yamadaC₇ (d : G2Data L K) (t : G) : yamadaD₇ d t ≤ y
 end Defs
 
 end CFSG.LocalAnalysis.EvenBN.G2
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.Setup.Q52
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G} {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.G2.Setup.inf_normalizer_U_le_normalizer_yamadaC₇ (h : Setup G L f t) (d : G2Data L K) :
+    L ⊓ normalizer (d.U : Set G) ≤ normalizer (yamadaC₇ d t : Set G) := fun _n hn =>
+  LieType.BorelTits.le_normalizer_pCoreOf 2 _ (h.inf_normalizer_U_le_normalizer_yamadaC₁ d hn)
+
+end CFSG.LocalAnalysis.EvenBN.G2.Setup.Q52

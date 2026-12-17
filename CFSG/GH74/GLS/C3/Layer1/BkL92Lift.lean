@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkL92Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -40,12 +42,12 @@ theorem exists_fixed_mem_coset {K Q : Subgroup G} (hQ2 : IsPGroup 2 ↥Q)
         simp [mul_assoc]) }
   have hcard : ¬ 2 ∣ Nat.card ↥S := by
     let e : ↥(pPrimeCoreOf 2 K) ≃ ↥S :=
-      { toFun := fun o => ⟨k * o, K.mul_mem hk (TwoThin.pPrimeCoreOf_le K o.2), by simp⟩
+      { toFun := fun o => ⟨k * o, K.mul_mem hk (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K o.2), by simp⟩
         invFun := fun x => ⟨k⁻¹ * x, x.2.2⟩
         left_inv := fun o => Subtype.ext (by simp)
         right_inv := fun x => Subtype.ext (by simp) }
     rw [← Nat.card_congr e]
-    exact fun hd => (Nat.not_even_iff_odd.2 (TwoThin.card_pPrimeCoreOf_odd K))
+    exact fun hd => (Nat.not_even_iff_odd.2 (Stage2.Signalizer.L52Two.odd_card_O K))
       (even_iff_two_dvd.2 hd)
   obtain ⟨⟨x, hxK, hxO⟩, hfix⟩ := hQ2.nonempty_fixed_point_of_prime_not_dvd_card ↥S hcard
   refine ⟨x, hxK, fun q hq => ?_, hxO⟩
@@ -101,7 +103,7 @@ theorem exists_mem_gammaIn_of_fixed {L M V : Subgroup G}
   obtain ⟨c, hcL, hcv, hcO⟩ := exists_comm_mem_coset_of_fixed hv2
     (fun k hk => hLn v (hVM hvV) k hk) hl hfix
   have hcN : c ∈ normalizer ((zpowers v : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_commute fun r hr => ?_
+    refine normalizer_of_commute fun r hr => ?_
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hr
     have : Commute c v := hcv
     exact (this.zpow_right j).eq

@@ -71,8 +71,8 @@ theorem orderOK_of {n w : Nat} {PS : Nat → Nat} {kS oa pb e oab : Nat} (hk : 2
   simp only [bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   have hc01 := canonK_pcomp hc0 hc1
-  have e0 : (SA n w kS PS)[0]! = unpack n w (PS 0) := ofFn_get (by omega)
-  have e1 : (SA n w kS PS)[1]! = unpack n w (PS 1) := ofFn_get (by omega)
+  have e0 : (SA n w kS PS)[0]! = unpack n w (PS 0) := Fi24C.ofFn1_get (by omega)
+  have e1 : (SA n w kS PS)[1]! = unpack n w (PS 1) := Fi24C.ofFn1_get (by omega)
   unfold fo22OrderOK
   rw [e0, e1, ← idK_sound hidA, compA_unpack hc0 hc1, powA_unpack hcid hidA hc0,
     powA_unpack hcid hidA hc1, powA_unpack hcid hidA hc1, powA_unpack hcid hidA hc01,

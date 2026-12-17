@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.S7Model
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainLift
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.FS81.N7MainRecOut
 import CFSG.LocalAnalysis.StandardType.FS81.S7ModelCent
 import CFSG.LocalAnalysis.StandardType.FS81.RootD6ModelDefs
@@ -18,6 +17,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -80,7 +80,7 @@ theorem b₀_mul_inv_b₁_mem_map_perpLevi {G : Type} [Group G] [Finite G] {b₀
     b₀ * (B.b 1)⁻¹ ∈ (Dθ).map ι := by
   have hEab : IsElemAbelian 3 E := h.std.2.1.2.1.2.1
   have hEY : E ≤ Y := h.torus_le
-  have hK2 : Nat.card GF₂ = 2 := natCard_galoisField_two_one
+  have hK2 : Nat.card GF₂ = 2 := card_galoisField_two_one
   have h0E : b₀ ∈ E := by
     rw [← h.adapted.2.1]; exact h.adapted.1 ▸ B.b_mem_span 0
   have h1E : B.b 1 ∈ E := h.adapted.1 ▸ B.b_mem_span 1
@@ -100,7 +100,7 @@ theorem b₀_mul_inv_b₁_mem_map_perpLevi {G : Type} [Group G] [Finite G] {b₀
   have hkey : Subgroup.centralizer ({b₀ * B.b 1} : Set G) ⊓ Y =
       (Subgroup.centralizer ({sθ} : Set (adjointGroup .E8 GF₂))).map ι := by
     rw [← hβ, ← hrange]
-    exact centralizer_singleton_inf_range_eq_map ι hι sθ
+    exact map_cent_single ι hι sθ
   have hℓMap : b₀ * (B.b 1)⁻¹ ∈
       (Subgroup.centralizer ({sθ} : Set (adjointGroup .E8 GF₂))).map ι := by
     rw [← hkey]; exact hℓCY

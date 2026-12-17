@@ -102,7 +102,7 @@ theorem exists_conj_not_mem {P A : Subgroup G} {c d : G} (hcA : c ∈ A)
       Subgroup.normalizer ((Subgroup.closure {c, d} : Subgroup G) : Set G)) :
     ∃ h ∈ Subgroup.normalizer (P : Set G),
       h * c * h⁻¹ ∈ A ∧ h * c * h⁻¹ ∉ Subgroup.closure ({c, d} : Set G) := by
-  rw [IsConcreteLE.not_le_iff_exists] at hN
+  rw [not_le_iff_exists_mem_notMem] at hN
   obtain ⟨h, hhP, hhcd⟩ := hN
   refine ⟨h, hhP, (Subgroup.mem_normalizer_iff.mp (hNA hhP) c).mp hcA, fun hmem => hhcd ?_⟩
   refine Subgroup.mem_normalizer_fintype fun z hz => ?_
@@ -118,12 +118,6 @@ theorem exists_conj_not_mem {P A : Subgroup G} {c d : G} (hcA : c ∈ A)
     · exact Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp))
         ((Subgroup.mem_normalizer_iff.mp (hNd hhP) w).mp (Subgroup.mem_zpowers w))
   exact hle hz
-
-theorem normalizer_le_normalizer_thetaQuotCentralizer (Y : Subgroup G) :
-    Subgroup.normalizer (Y : Set G) ≤
-      Subgroup.normalizer ((Sec4.thetaQuotCentralizer Y : Subgroup G) : Set G) :=
-  fun _ hn => Subgroup.mem_normalizer_fintype fun _ hz =>
-    Sec6.conj_mem_thetaQuotCentralizer hz hn
 
 end Generic
 
@@ -143,7 +137,7 @@ theorem V0_le (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s r g)
       Subgroup.closure ({s, a, x ^ 3} : Set G) ≤ Subgroup.centralizer ({a} : Set G) ∧
       Subgroup.closure ({s, a, x ^ 3} : Set G) ≤ Subgroup.normalizer (Y : Set G) := by
   obtain ⟨-, hxR, hsR⟩ := Item1116Proof.mem_R h
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   have hRL := (Item1116Proof.le_centralizer_and_normalizer h45 h).2
   have hYC := Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt_Y
   have hx3Y : x ^ 3 ∈ Y := Item1119Proof.x_cube_mem_Y h45 h
@@ -173,7 +167,7 @@ theorem mem_V0_of_mem_sup (h45 : Sec4.Item4_5) (h118 : Item118)
   set V0 := Subgroup.closure ({s, a, x ^ 3} : Set G) with hV0
   obtain ⟨hV0R, hV0a, hV0Y⟩ := V0_le h45 h hsa
   have hle : V0 ≤ Subgroup.normalizer ((Sec4.thetaQuotCentralizer Y : Subgroup G) : Set G) :=
-    hV0Y.trans (normalizer_le_normalizer_thetaQuotCentralizer Y)
+    hV0Y.trans (Sec13.RonanStep131b.s1gen_normalizer_le_quot Y)
   have hw' : w ∈ ((V0 ⊔ Sec4.thetaQuotCentralizer Y : Subgroup G) : Set G) := hw
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle] at hw'
   obtain ⟨v, hv, z, hz, rfl⟩ := Set.mem_mul.mp hw'

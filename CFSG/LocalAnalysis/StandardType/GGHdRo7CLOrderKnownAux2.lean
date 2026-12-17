@@ -148,7 +148,7 @@ theorem hdRo7CLOKnownAux_assembly
       exact hJlab
   have hJlab' : GGHasLabel ⟨.C, labJ.rank, 1⟩
       (↥(J.subgroupOf L) ⧸ Subgroup.center ↥(J.subgroupOf L)) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJ_le_L)
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJ_le_L)
       (Subgroup.map_center_eq _)).symm hJlab_C
   have hKGuse := hKGinst ↥L ψ hψ_surj hψ_ker hcomm (hdRo7CLOKnownAux_e hH hd) he1 hep hφe
     (J.subgroupOf L) labJ.rank 1 hcomp hk3 hJlab'

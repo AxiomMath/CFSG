@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.SporSch.J4SNChar
 public import CFSG.Certificates.Kernel.SporSch.J4SColsSound
 public import CFSG.Sporadic.Schreier.J4SNCharData
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -40,7 +41,7 @@ private theorem j4n_quad_eq {E : Nat → Nat} (hE : ∀ e < 1024, elementColumns
     quadAt c c' v = quadK (E c) (E c') v := by
   have e1 := hE c hc
   have e2 := hE c' hc'
-  simp only [quadAt, quadK, e1, e2, app_eq, CFSG.KS.Raw.Orb.strictB_eq]
+  simp only [quadAt, quadK, e1, e2, app_eq', CFSG.KS.Raw.Orb.strictB_eq]
   rw [Bool.eq_iff_iff]
   simp [Nat.beq_eq]
 
@@ -173,24 +174,15 @@ theorem coverK_sound {E : Nat → Nat} (hE : ∀ e < 1024, elementColumns[e]! = 
     rw [hall] at h1
     exact absurd h1 (by decide)
 
-private theorem j4n_foldr_range {f : Nat → Nat → Nat} {g : Nat → Nat}
-    (hf : ∀ i s, f i s = s + g i) : ∀ n s : Nat,
-    (List.range n).foldr f s = s + ∑ i ∈ Finset.range n, g i
-  | 0, s => by simp
-  | n + 1, s => by
-    rw [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil,
-      j4n_foldr_range hf n (f n s), hf, Finset.sum_range_succ]
-    omega
-
 theorem fix2_sound {P Q n : Nat} (h : Nat.beq (fix2CntK P Q) n = true) :
     ((Finset.range 2048).filter fun a =>
       app11 (unpack11 P) a = a ∧ app11 (unpack11 Q) a = a).card = n := by
   rw [← Nat.eq_of_beq_eq_true h, fix2CntK, CFSG.KS.Raw.Orb.foldN_eq,
     j4n_foldr_range (g := fun a => if appK P a = a ∧ appK Q a = a then 1 else 0), Nat.zero_add,
     Finset.card_filter]
-  · simp only [app_eq]
+  · simp only [app_eq']
   · intro i s
-    rw [CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.bAnd_eq]
+    rw [KC.SlpM.chk_nIf, CFSG.KS.Raw.Orb.bAnd_eq]
     by_cases e1 : appK P i = i <;> by_cases e2 : appK Q i = i <;> simp [e1, e2, Nat.beq_eq]
 
 end CFSG.KS.SporSch.C11

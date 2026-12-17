@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S132
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S133
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -84,7 +86,7 @@ theorem isSylowTwoOf_centralizer_F4
   have hBeq : baum T = baum (T ⊓ Subgroup.centralizer ({v} : Set G)) :=
     baum_eq_of_le hBTv inf_le_left
 
-  obtain ⟨P, hP, hTvP⟩ := A4.exists_isSylowTwoOf_ge
+  obtain ⟨P, hP, hTvP⟩ := Loc442Q.exists_sylowTwo_ge
     (inf_le_right : T ⊓ Subgroup.centralizer ({v} : Set G) ≤ Subgroup.centralizer ({v} : Set G))
     (S.isPGroup_T.to_le inf_le_left)
   suffices hPT : P ≤ T ⊓ Subgroup.centralizer ({v} : Set G) by
@@ -92,7 +94,7 @@ theorem isSylowTwoOf_centralizer_F4
     exact hP
   by_contra hPT
   obtain ⟨x, hxP, hxTv, hxN⟩ :=
-    exists_mem_normalizer_not_mem hP.2.1 (lt_of_le_of_ne hTvP fun h => hPT h.ge)
+    exists_mem_normalizer_of_lt hP.2.1 (lt_of_le_of_ne hTvP fun h => hPT h.ge)
 
   have hxB : x ∈ Subgroup.normalizer (baum T : Set G) := by
     rw [hBeq]
@@ -276,9 +278,9 @@ theorem isSing_of_conj_F4
       _ = S.z * t := by rw [this]
   have hS2 := isSylowTwoOf_map_conj (isSylowTwoOf_of_le S.h13.sylow hTz)
     ((l' : G) * g * (l : G)⁻¹)
-  rw [map_conj_centralizer_singleton, hhz] at hS2
-  have hcard := card_eq_of_isSylowTwoOf hS1 hS2
-  rw [card_map_conj] at hcard
+  rw [map_centralizer_singleton_conj, hhz] at hS2
+  have hcard := AGLEmbeddingD2.Tits.MsidePrelim.card_eq_of_isSylowTwoOf hS1 hS2
+  rw [F53.card_map_conj] at hcard
 
   have hTeq : T ⊓ Subgroup.centralizer ({(l' : G) * w * (l' : G)⁻¹} : Set G) = T :=
     Subgroup.eq_of_le_of_card_ge inf_le_left hcard.ge

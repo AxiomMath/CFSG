@@ -176,3 +176,29 @@ theorem card_fixedPointSubgroup_subtype {B X : Type*} [Group B] [Group X]
       right_inv := fun x => rfl }
 
 end CFSG.GroupTheory
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37
+
+public theorem isSolvable_normalizer_sylow {X : Type*} [Group X] [Finite X] (P : Sylow 2 X) :
+    Group.IsSolvable (Subgroup.normalizer ((P : Subgroup X) : Set X)) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set N := Subgroup.normalizer ((P : Subgroup X) : Set X)
+  set P' := (P : Subgroup X).subgroupOf N
+  have : P'.Normal := Subgroup.normal_in_normalizer
+  have h2 : IsPGroup 2 P' := fun g => by
+    obtain ⟨k, hk⟩ := P.isPGroup ⟨((g : N) : X), g.2⟩
+    refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
+    simpa using congrArg Subtype.val hk
+  have : Group.IsNilpotent P' := h2.isNilpotent
+  have hodd : Odd (Nat.card (N ⧸ P')) := by
+    rw [← Subgroup.index]
+    have h := Subgroup.relIndex_dvd_index_of_le
+      (Subgroup.le_normalizer : (P : Subgroup X) ≤ Subgroup.normalizer ((P : Subgroup X) : Set X))
+    exact Odd.of_dvd_nat (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (Sylow.not_dvd_index P))) h
+  have : Group.IsSolvable (N ⧸ P') := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
+  exact Group.isSolvable_of_ker_le_range P'.subtype (QuotientGroup.mk' P')
+    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
+
+end CFSG.ProperTwoGeneratedCore.Lemma37

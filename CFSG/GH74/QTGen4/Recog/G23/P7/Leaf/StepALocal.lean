@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.G23.HSL
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,67 +21,10 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem stepA_decomp {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let Q : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [hc a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h2 := congrArg (fun y : G => y⁻¹) (hc a ha b hb)
-        simp only [mul_inv_rev] at h2
-        rw [mul_inv_rev]
-        exact h2.symm }
-  have hle : A ⊔ B ≤ Q :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩) (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
-  exact hle hx
-
-theorem stepA_card_sup (A B : Subgroup G) (hB : B ≤ Subgroup.normalizer (A : Set G))
-    (hAB : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hset : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left A B hB
-  let f : A × B → ↥(A ⊔ B) := fun p => ⟨p.1 * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ h
-      have h' : (a : G) * b = a' * b' := congrArg (fun x : ↥(A ⊔ B) => (x : G)) h
-      have key : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-        calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * ((a : G) * b) * (b : G)⁻¹ := by group
-          _ = (a' : G)⁻¹ * ((a' : G) * b') * (b : G)⁻¹ := by rw [h']
-          _ = b' * (b : G)⁻¹ := by group
-      have hmA : (a' : G)⁻¹ * a ∈ A := A.mul_mem (A.inv_mem a'.2) a.2
-      have hmB : (a' : G)⁻¹ * a ∈ B := by
-        rw [key]; exact B.mul_mem b'.2 (B.inv_mem b.2)
-      have h1 : (a' : G)⁻¹ * a = 1 := by
-        have : (a' : G)⁻¹ * a ∈ A ⊓ B := ⟨hmA, hmB⟩
-        rw [hAB, Subgroup.mem_bot] at this
-        exact this
-      have h2 : (b' : G) * (b : G)⁻¹ = 1 := by rw [← key, h1]
-      have hav : (a : G) = a' := (inv_mul_eq_one.mp h1).symm
-      have hbv : (b : G) = b' := (mul_inv_eq_one.mp h2).symm
-      exact Prod.ext (Subtype.ext hav) (Subtype.ext hbv)
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ (A : Set G) * (B : Set G) := by rw [← hset]; exact hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  calc Nat.card ↥(A ⊔ B) = Nat.card (A × B) := (Nat.card_congr (Equiv.ofBijective f hf)).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod _ _
-
-theorem stepA_eq_one_of_sq_cube {x : G} (h2 : x ^ 2 = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h3, h2, inv_one, mul_one]
-
 theorem stepA_mem_of_sup {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hAB : A ⊓ B = ⊥) (hA3 : ∀ a ∈ A, a ^ 3 = 1) {u : G} (hu : u ∈ A ⊔ B) (hu2 : u * u = 1) :
     u ∈ B := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := stepA_decomp hc hu
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hc hu
   have hcomm : a * b * (a * b) = a * a * (b * b) := by
     calc a * b * (a * b) = a * (b * a) * b := by group
       _ = a * (a * b) * b := by rw [← hc a ha b hb]
@@ -94,20 +41,6 @@ theorem stepA_mem_of_sup {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * 
   have ha1 : a = 1 := stepA_eq_one_of_sq_cube (by rw [pow_two]; exact haa) (hA3 a ha)
   rw [ha1, one_mul]
   exact hb
-
-theorem stepA_mem_zpowers_cases {z b : G} (hz : z * z = 1) (hz1 : z ≠ 1)
-    (hb : b ∈ Subgroup.zpowers z) : b = 1 ∨ b = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have hz2 : z ^ 2 = 1 := by rw [pow_two]; exact hz
-  have hord : orderOf z = 2 := orderOf_eq_prime hz2 hz1
-  have hmod : z ^ (k % 2) = z ^ k := by simpa [hord] using zpow_mod_orderOf z k
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero] at hmod
-    exact hmod.symm
-  · right
-    rw [h, zpow_one] at hmod
-    exact hmod.symm
 
 theorem stepA_inf_zpowers {P : Subgroup G} {z : G} (hP3 : ∀ x ∈ P, x ^ 3 = 1) (hz : z * z = 1)
     (hz1 : z ≠ 1) : P ⊓ Subgroup.zpowers z = ⊥ := by
@@ -126,23 +59,6 @@ theorem stepA_conj_zpowers {y g : G} (h : g * y * g⁻¹ = y⁻¹) {x : G}
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [← conj_zpow, h, inv_zpow]
   exact Subgroup.inv_mem _ (Subgroup.zpow_mem_zpowers y k)
-
-theorem stepA_mem_normalizer {y g : G} (h : g * y * g⁻¹ = y⁻¹) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact stepA_conj_zpowers h
-  · intro hx
-    have hy : g⁻¹ * y⁻¹ * g = y := by rw [← h]; group
-    have h' : g⁻¹ * y * g⁻¹⁻¹ = y⁻¹ := by
-      rw [inv_inv]
-      calc g⁻¹ * y * g = (g⁻¹ * y⁻¹ * g)⁻¹ := by group
-        _ = y⁻¹ := by rw [hy]
-    have := stepA_conj_zpowers h' hx
-    have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rw [e] at this
-    exact this
 
 def StepAGood (H : Subgroup G) (z y : G) : Prop :=
   (∀ g : G, g * y = y * g → g ∈ H) ∧

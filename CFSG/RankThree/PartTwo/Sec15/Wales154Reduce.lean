@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item155w3ProofE81
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,17 +35,10 @@ theorem actQ_mem_innQ {Y : Subgroup G} {y : G} (hy : y ∈ Y) :
     (Sec17.Proof17Res6.actQ_of_mem (Y₀ := Y) ⟨y, hy⟩).symm⟩
 
 omit [Finite G] in
-theorem mul_conj_mul_inv_eq {Q : Type*} [Group Q] (σ : MulAut Q) (g : Q) :
-    σ * MulAut.conj g * σ⁻¹ = MulAut.conj (σ g) := by
-  ext y
-  change σ (g * σ.symm y * g⁻¹) = σ g * y * (σ g)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
-omit [Finite G] in
 theorem innQ_normal (Y : Subgroup G) : (innQ Y).Normal := by
   refine ⟨fun τ hτ σ => ?_⟩
   obtain ⟨g, rfl⟩ := hτ
-  exact ⟨σ g, (mul_conj_mul_inv_eq σ g).symm⟩
+  exact ⟨σ g, (Fischer.mul_conj_mul_inv σ g).symm⟩
 
 omit [Finite G] in
 theorem commutator_le_pCoreOf_of_barR_eq_bot {Y R : Subgroup G}

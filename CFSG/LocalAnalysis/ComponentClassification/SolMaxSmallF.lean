@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallE
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33C
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,7 +21,7 @@ theorem IsPermAction.apply_eq_of_mem_oddCore (hρ : IsPermAction θ ρ) [Finite 
     (hYN : Y ≤ normalizer (M : Set X))
     (hYO : Y ≤ (pPrimeCore 2 (centralizer ({a} : Set X))).map
       (centralizer ({a} : Set X)).subtype) {y : X} (hy : y ∈ Y) :
-    ∀ v ∈ (ρ ⟨a, ha⟩).support, ρ ⟨y, hYN hy⟩ v = v := by
+    ∀ v ∈ (ρ ⟨a, ha⟩).supportFinset, ρ ⟨y, hYN hy⟩ v = v := by
   classical
   set σ := ρ ⟨a, ha⟩ with hσdef
   set Ca : Subgroup X := centralizer ({a} : Set X) with hCadef
@@ -33,7 +35,7 @@ theorem IsPermAction.apply_eq_of_mem_oddCore (hρ : IsPermAction θ ρ) [Finite 
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hOaCa : Oa ≤ Ca := map_subtype_le _
   have hOanorm : ∀ g ∈ Ca, ∀ z ∈ Oa, g * z * g⁻¹ ∈ Oa := fun g hg z hz =>
-    (mem_normalizer_iff.mp (Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca) hg) z).mp hz
+    (mem_normalizer_iff.mp (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca) hg) z).mp hz
   set π : ↥M →* alternatingGroup (Fin r) :=
     θ.toMonoidHom.comp (QuotientGroup.mk' (pPrimeCore 2 ↥M)) with hπdef
   have hπ : ∀ x : ↥M, π x = θ (x : ↥M ⧸ pPrimeCore 2 ↥M) := fun _ => rfl
@@ -96,7 +98,7 @@ theorem IsPermAction.apply_eq_of_mem_oddCore (hρ : IsPermAction θ ρ) [Finite 
     apply Subtype.ext
     exact mem_centralizer_singleton_iff.mp hyCa
   have hcommN : ∀ b : alternatingGroup (Fin r), (b : Perm (Fin r)) * σ = σ * b →
-      ∀ w ∈ σ.support, (ρy * (b : Perm (Fin r)) * ρy⁻¹ * (b : Perm (Fin r))⁻¹) w = w := by
+      ∀ w ∈ σ.supportFinset, (ρy * (b : Perm (Fin r)) * ρy⁻¹ * (b : Perm (Fin r))⁻¹) w = w := by
     intro b hb w hw
     obtain ⟨xb, hxbCa, hxbθ⟩ := hρ.exists_lift ha ha2 hb
     set z : ↥M := M.normalizerMonoidHom ⟨y, hyN⟩ xb * xb⁻¹ with hzdef
@@ -117,7 +119,7 @@ theorem IsPermAction.apply_eq_of_mem_oddCore (hρ : IsPermAction θ ρ) [Finite 
       rw [hzdef, map_mul, map_inv, hπ, hπ, Subgroup.coe_mul, Subgroup.coe_inv, h1, hxbθ]
     rw [mem_fixAlt] at hπzN
     rw [← hπz]
-    exact Perm.notMem_support.mp fun h => Finset.mem_compl.mp (hπzN h) hw
+    exact Perm.notMem_supportFinset_iff.mp fun h => Finset.mem_compl.mp (hπzN h) hw
   have hσσ : ∀ v, σ (σ v) = v := fun v => by rw [← Perm.mul_apply, hσ2, Perm.one_apply]
   have hρyinv : ∀ v, σ v = v → σ (ρy⁻¹ v) = ρy⁻¹ v := by
     intro v hv
@@ -154,9 +156,9 @@ theorem IsPermAction.apply_eq_of_mem_oddCore (hρ : IsPermAction θ ρ) [Finite 
       rw [hb₀, Perm.mul_apply, swap_apply_of_ne_of_ne huz huσz, swap_apply_of_ne_of_ne hux huσx]
     have hn1 : ∀ w, (ρy * b₀ * ρy⁻¹ * b₀⁻¹) w = w := by
       intro w
-      by_cases hw : w ∈ σ.support
+      by_cases hw : w ∈ σ.supportFinset
       · exact hcommN ⟨b₀, hbA⟩ hbσ w hw
-      · have hσw : σ w = w := Perm.notMem_support.mp hw
+      · have hσw : σ w = w := Perm.notMem_supportFinset_iff.mp hw
         have hb₀iw : b₀⁻¹ w = w := by
           rw [Perm.inv_eq_iff_eq]
           exact (hb₀w w hσw).symm
@@ -168,13 +170,13 @@ theorem IsPermAction.apply_eq_of_mem_oddCore (hρ : IsPermAction θ ρ) [Finite 
   exact fun v hv => apply_eq_of_odd_commute_pairs hσ2 hyc hyodd hpairs hv
 
 theorem apply_eq_of_mem_cak_of_image [Finite X] {Je : Subgroup X}
-    (hJeN : Je ≤ normalizer (M : Set X)) {τ : Perm (Fin r)} (hτ4 : 4 ≤ r - τ.support.card)
+    (hJeN : Je ≤ normalizer (M : Set X)) {τ : Perm (Fin r)} (hτ4 : 4 ≤ r - τ.supportFinset.card)
     (ψ : ↥Je ⧸ pPrimeCore 2 ↥Je ≃* fixAlt τ)
     (hψ : ∀ x : ↥Je, (((ψ (x : ↥Je ⧸ pPrimeCore 2 ↥Je) : fixAlt τ) :
       alternatingGroup (Fin r)) : Perm (Fin r)) = ρ ⟨x, hJeN x.2⟩)
     {c : X} (hcN : c ∈ normalizer (M : Set X))
     (hcK : c ∈ UnbalancedLayer.coreActionKernel Je) :
-    ∀ v ∉ τ.support, ρ ⟨c, hcN⟩ v = v := by
+    ∀ v ∉ τ.supportFinset, ρ ⟨c, hcN⟩ v = v := by
   classical
   set g := ρ ⟨c, hcN⟩ with hgdef
   have hρO : ∀ o : ↥Je, o ∈ pPrimeCore 2 ↥Je → ρ ⟨o, hJeN o.2⟩ = 1 := by

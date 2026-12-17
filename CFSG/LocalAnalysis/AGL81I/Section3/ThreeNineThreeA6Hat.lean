@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineThreeFamilies
 import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineOrders
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3SL4
 import CFSG.RankThree.PartTwo.Sec14.Item148HJRes2ProofInner
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -126,12 +127,12 @@ theorem false_of_threeNineHyp_A6Hat (h : ThreeNineHyp K E D X₁ 3 d)
   have : K.Normal := h.normal
   have hperf : Group.IsPerfect ↥K := h.quasisimple.1
   have hcardK : Nat.card ↥K = 1080 :=
-    CFSG.RankThree.PartTwo.Sec14.HJRes2.card_of_isTripleCover_six hK
+    RankThree.PartTwo.Sec14.Res7DescFix.card_eq_of_isTripleCover_a6 hK
   obtain ⟨hZ3, ⟨eZ⟩⟩ := hK
   have hodd : CFSG.ComponentClassification.HarrisLit.T1.P58b3.OddAutInner ↥K := by
     refine CFSG.ComponentClassification.HarrisLit.T1.P58b3.oddAutInner_of_card_outer_dvd hperf
       (m := 2) ?_
-    rw [CFSG.Sporadic.SteinbergBI.card_outer_eq_of_mulEquiv eZ]
+    rw [RankThree.PartOne.card_outer_eq_of_mulEquiv eZ]
     exact CFSG.AGLEmbedding.card_outer_alternatingGroup_six_dvd_four
   have hinn : ∀ x ∈ D, ∃ k ∈ K, ∀ c ∈ K, x * c * x⁻¹ = k * c * k⁻¹ := by
     intro x hxD

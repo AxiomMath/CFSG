@@ -69,7 +69,7 @@ theorem ggQ2TableBI1FailOn_twE6
   have hsimple_mem : ∀ i, simple i ∈ ggAutomizer L Bs := fun i => (e _).2
   have hci : ∀ i, cor i ≠ 0 := by
     intro i h0
-    apply zmod_two_ne_zero (p := 3) (by norm_num)
+    apply two_ne_zero_of_ne_two (p := 3) (by norm_num)
     rw [← hα i, h0, map_zero]
   let xV : V := ιV (Additive.ofMul (⟨x, hxBs⟩ : ↥Bs))
   have hxV0 : xV ≠ 0 := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGF4MissedFrame
 import CFSG.LocalAnalysis.StandardType.GGF4QGeFourOrb
 import CFSG.LocalAnalysis.StandardType.GGF4OrigRep
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -151,7 +152,7 @@ theorem ggF4QGeFourS2Third_at (hLB : GGLBalanceInput) (hB3 : GGK0ExcB3)
   have haR : ∀ k, R.IsRefl (a k) := fun k => (F4Rep.isRefl_iff hRs0).2 (ha k)
   have hbR : ∀ k, R.IsRefl (b k) := fun k => (F4Rep.isRefl_iff hRs0).2 (hb k)
   have hF4W : GGIsWeylMatrix CoxeterMatrix.F₄ :=
-    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
+    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))))
   have key : ∀ i' j' : Fin 4, CoxeterMatrix.F₄ i' j' = 3 →
       ((e (w * CoxeterMatrix.F₄.simple i' * w⁻¹) : ↥(ggAutomizer L Bs ⊔ ggAutomizer K Bs)) :
         MulAut ↥Bs) ∈ ggAutomizer L Bs →

@@ -5,6 +5,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -14,12 +15,6 @@ open Matrix Module
 open scoped MatrixGroups
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
-
-private lemma s9r_sq {R : Type*} [Ring R] (h2 : ∀ y : R, y + y = 0) {x : R}
-    (hx : x * x = 1) : (x - 1) * (x - 1) = 0 := by
-  have e : (x - 1) * (x - 1) = x * x - (x + x) + 1 := by noncomm_ring
-  rw [e, hx, h2 x, sub_zero]
-  exact h2 1
 
 omit [Finite W] in
 private lemma s9r_add_self (A : Subalgebra (ZMod 2) (Module.End (ZMod 2) W))
@@ -83,8 +78,7 @@ private lemma s9r_rank_one {d : ℕ} {E : Type} [Field E] (N : Matrix (Fin d) (F
       by_contra hc
       exact h ⟨i, j, hc⟩)
   have hpos : 0 < N.rank := by
-    unfold Matrix.rank
-    rw [Module.finrank_pos_iff_exists_ne_zero]
+    rw [← Matrix.finrank_range_mulVecLin, Module.finrank_pos_iff_exists_ne_zero]
     refine ⟨⟨N.mulVec (Pi.single j 1), LinearMap.mem_range_self N.mulVecLin (Pi.single j 1)⟩,
       fun h0 => hij ?_⟩
     have h1 : N.mulVec (Pi.single j 1) = 0 := congrArg Subtype.val h0
@@ -184,7 +178,7 @@ theorem s9r_transv_phi (A : Subalgebra (ZMod 2) (Module.End (ZMod 2) W))
     refine (hΘ _).mpr ⟨v, ?_⟩
     rw [LinearMap.sub_apply, one_apply_eq_self, hxw]
   have hF0 : x - 1 ≠ 0 := fun h => hxne (sub_eq_zero.mp h)
-  have hsq : (x - 1) * (x - 1) = 0 := s9r_sq (s9r_add_self A) hxx
+  have hsq : (x - 1) * (x - 1) = 0 := sub_one_mul_sub_one (s9r_add_self A) hxx
   have hΨsq : s9rPsi σ ε (x - 1) * s9rPsi σ ε (x - 1) = 0 := by
     rw [← map_mul, hsq, map_zero]
   have hΨne : s9rPsi σ ε (x - 1) ≠ 0 := fun h =>

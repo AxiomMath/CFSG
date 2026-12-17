@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.A4V
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -45,17 +48,11 @@ structure CoreHyp (R Rp H K Q LH V : Subgroup G) (F : Type) [Field F] [Fintype F
   VS : VStruct K Q V F α
 
 omit [Finite G] in
-private theorem coreA_conj_eq {V : Subgroup G} {g v : G}
-    (hg : g ∈ Subgroup.centralizer (V : Set G)) (hv : v ∈ V) : g * v * g⁻¹ = v := by
-  have h1 : v * g = g * v := Subgroup.mem_centralizer_iff.mp hg v hv
-  rw [← h1, mul_inv_cancel_right]
-
-omit [Finite G] in
 private theorem coreA_conj_E {V : Subgroup G} {g x y : G}
     (hg : g ∈ Subgroup.centralizer (V : Set G)) (hxy : x * y⁻¹ ∈ V) :
     (g * x * g⁻¹) * (g * y * g⁻¹)⁻¹ ∈ V := by
   have e : (g * x * g⁻¹) * (g * y * g⁻¹)⁻¹ = g * (x * y⁻¹) * g⁻¹ := by group
-  rw [e, coreA_conj_eq hg hxy]
+  rw [e, conj_self_eq_of_centralizes hg hxy]
   exact hxy
 
 omit [Finite G] in
@@ -73,50 +70,13 @@ private theorem coreA_conj_omega_inv {R : Subgroup G} {g x : G}
   rwa [inv_inv] at this
 
 omit [Finite G] in
-private theorem coreA_normalizer_centralizer {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (X : Set G), ∀ c ∈ Subgroup.centralizer (X : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (X : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ X := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
-      simpa using this
-    have h1 := hc _ hx'
-    calc x * (g * c * g⁻¹) = g * ((g⁻¹ * x * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * x := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    exact key g hg c hc
-  · intro hc
-    have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hc
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
-private theorem mem_sup_coreA {W N : Subgroup G} (hWN : W ≤ Subgroup.normalizer (N : Set G))
-    {x : G} (hx : x ∈ W ⊔ N) : ∃ w ∈ W, ∃ n ∈ N, w * n = x := by
-  have hle : W ⊔ N ≤ Subgroup.normalizer (N : Set G) := sup_le hWN Subgroup.le_normalizer
-  have hNn : (N.subgroupOf (W ⊔ N)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr hle
-  have hx' : (⟨x, hx⟩ : ↥(W ⊔ N)) ∈ W.subgroupOf (W ⊔ N) ⊔ N.subgroupOf (W ⊔ N) := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-    exact Subgroup.mem_top _
-  obtain ⟨w, hw, n, hn, hwn⟩ := Subgroup.mem_sup_of_normal_right.mp hx'
-  exact ⟨w, hw, n, hn, congrArg Subtype.val hwn⟩
-
-omit [Finite G] in
 private theorem map_subgroupOf_sup_eq_top_coreA {W N : Subgroup G}
     (hWN : W ≤ Subgroup.normalizer (N : Set G)) [(N.subgroupOf (W ⊔ N)).Normal] :
     (W.subgroupOf (W ⊔ N)).map (QuotientGroup.mk' (N.subgroupOf (W ⊔ N))) = ⊤ := by
   rw [eq_top_iff]
   rintro y -
   obtain ⟨u, rfl⟩ := QuotientGroup.mk'_surjective _ y
-  obtain ⟨w, hw, n, hn, hwn⟩ := mem_sup_coreA hWN u.2
+  obtain ⟨w, hw, n, hn, hwn⟩ := mem_sup_prod hWN u.2
   refine ⟨⟨w, le_sup_left (a := W) hw⟩, hw, ?_⟩
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf]
   have : (((⟨w, le_sup_left (a := W) hw⟩ : ↥(W ⊔ N))⁻¹ * u : ↥(W ⊔ N)) : G) = n := by
@@ -202,7 +162,7 @@ omit [Finite G] in
 theorem omega_comm_R {a r : G} (ha : a ∈ omegaOneCenterOf R) (hr : r ∈ R) : a * r = r * a :=
   (Subgroup.mem_centralizer_iff.mp
     (CFSG.Quasithin.A4.centerOf_le_centralizer R
-      (CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf R ha)) r hr).symm
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le R ha)) r hr).symm
 
 omit [Finite G] in
 theorem inR2_mul (h : CoreHyp R Rp H K Q LH V F α β) {s s' : G} (hs : InR2 R Rp V s)
@@ -215,7 +175,7 @@ theorem inR2_mul (h : CoreHyp R Rp H K Q LH V F α β) {s s' : G} (hs : InR2 R R
   have e : ⁅ω, s * s'⁆ = ⁅ω, s⁆ * (s * ⁅ω, s'⁆ * s⁻¹) := by
     simp only [commutatorElement_def]; group
   rw [e]
-  exact V.mul_mem (hsV ω hω) (by rw [coreA_conj_eq hc (hsV' ω hω)]; exact hsV' ω hω)
+  exact V.mul_mem (hsV ω hω) (by rw [conj_self_eq_of_centralizes hc (hsV' ω hω)]; exact hsV' ω hω)
 
 omit [Finite G] in
 theorem inR2_inv (h : CoreHyp R Rp H K Q LH V F α β) {s : G} (hs : InR2 R Rp V s) :
@@ -226,7 +186,7 @@ theorem inR2_inv (h : CoreHyp R Rp H K Q LH V F α β) {s : G} (hs : InR2 R Rp V
   have hc : s⁻¹ ∈ Subgroup.centralizer (V : Set G) := h.VRp (Rp.inv_mem hsR)
   have e : ⁅ω, s⁻¹⁆ = s⁻¹ * ⁅ω, s⁆⁻¹ * s⁻¹⁻¹ := by
     simp only [commutatorElement_def]; group
-  rw [e, coreA_conj_eq hc (V.inv_mem (hsV ω hω))]
+  rw [e, conj_self_eq_of_centralizes hc (V.inv_mem (hsV ω hω))]
   exact V.inv_mem (hsV ω hω)
 
 omit [Finite G] in
@@ -276,7 +236,7 @@ theorem exists_inR2_not_mem (h : CoreHyp R Rp H K Q LH V F α β)
   by_contra hcon
   have hcon' : ∀ s, InR2 R Rp V s → s ∈ R := fun s hs =>
     Classical.byContradiction fun hsR => hcon ⟨s, hs, hsR⟩
-  obtain ⟨s₀, hs₀Rp, hs₀N, hs₀R⟩ := CFSG.Quasithin.A4.exists_mem_normalizer_not_mem h.Rp2 hRlt
+  obtain ⟨s₀, hs₀Rp, hs₀N, hs₀R⟩ := exists_mem_normalizer_ssub_twoGroup h.Rp2 hRlt
   apply hs₀R
   have hP : LH.map (MulAut.conj s₀).toMonoidHom ≤ R ⊔ LH := by
     rintro y ⟨k, hk, rfl⟩
@@ -315,7 +275,7 @@ theorem exists_inR2_not_mem (h : CoreHyp R Rp H K Q LH V F α β)
       exact hk
   have hs₀C : s₀ ∈ Subgroup.normalizer ((Subgroup.centralizer (LH : Set G) : Subgroup G) :
       Set G) :=
-    coreA_normalizer_centralizer hs₀LH
+    mem_normalizer_centralizer_of_mem_normalizer hs₀LH
   have hs₀Ω : s₀ ∈ Subgroup.normalizer (omegaOneCenterOf R : Set G) :=
     CFSG.Quasithin.A4.normalizer_le_normalizer_omegaOneCenterOf R hs₀N
   have hEqZ : omegaOneCenterOf R ⊓ Subgroup.centralizer (K : Set G) =

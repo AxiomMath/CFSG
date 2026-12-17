@@ -16,14 +16,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem eq_one_of_two_pow_of_odd {x : G} {k b : ℕ} (hb : Odd b) (hk : x ^ 2 ^ k = 1)
-    (hodd : x ^ b = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ b := orderOf_dvd_of_pow_eq_one hodd
-  have hcop : Nat.Coprime (2 ^ k) b := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hb)
-  have : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
-  exact orderOf_eq_one_iff.mp this
-
 theorem pResidual2_le {M : Subgroup G} [Finite G] : pResidualOf 2 M ≤ M := by
   rw [pResidualOf_eq_opResidual]
   exact opResidual_le 2 M

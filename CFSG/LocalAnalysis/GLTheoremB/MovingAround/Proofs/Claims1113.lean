@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims11x
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,39 +33,6 @@ theorem layer_le_of (hO : GLAPPrimeCore 3 Y = ⊥) {H : Subgroup Y}
     CFSG.ComponentClassification.Layer.subgroup.eq_sSup]
   exact sSup_le fun c hc => h c hc
 
-theorem comm_of_ne {c c' : Subgroup Y} (hc : IsComponentOf c (⊤ : Subgroup Y))
-    (hc' : IsComponentOf c' (⊤ : Subgroup Y)) (hne : c ≠ c') {u v : Y} (hu : u ∈ c)
-    (hv : v ∈ c') : u * v = v * u := by
-  have h := Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-    (CFSG.ComponentClassification.LocalComponents.commute_of_ne c c' hc hc' hne)
-  exact (Subgroup.mem_centralizer_iff.mp (h hu) v hv).symm
-
-omit [Finite Y] in
-theorem isComp_conj {c : Subgroup Y} (hc : IsComponentOf c (⊤ : Subgroup Y)) (g : Y) :
-    IsComponentOf (GLBConj g c) (⊤ : Subgroup Y) :=
-  (CFSG.ComponentClassification.LocalComponents.equiv_iff (MulAut.conj g⁻¹) c).mpr hc
-
-theorem three_dvd_card (hO : GLAPPrimeCore 3 Y = ⊥) {c : Subgroup Y}
-    (hc : IsComponentOf c (⊤ : Subgroup Y)) : 3 ∣ Nat.card c := by
-  by_contra h3
-  have hcop : Nat.Coprime 3 (Nat.card c) := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3
-  have htop : GLAPPrimeCore 3 ↥c = ⊤ := by
-    apply top_unique
-    exact le_sSup (s := {N : Subgroup ↥c | N.Normal ∧ Nat.Coprime 3 (Nat.card N)})
-      ⟨inferInstance, by rwa [Subgroup.card_top]⟩
-  have hle : GLAPPrimeCoreOf 3 c ≤ GLAPPrimeCoreOf 3 (⊤ : Subgroup Y) :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.glaPPrimeCoreOf_le_of_isSubnormal 3 hc.2.1
-  rw [CFSG.HardMathSupport.Solomon.LocalBalance.l28b_gLAPPrimeCoreOf_top_eq_bot hO] at hle
-  have hcb : c ≤ ⊥ := by
-    have hc' : GLAPPrimeCoreOf 3 c = c := by
-      unfold GLAPPrimeCoreOf
-      rw [htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    rw [← hc']
-    exact hle
-  have : Nontrivial ↥c := CFSG.ComponentClassification.Quasisimple.nontrivial hc.2.2
-  obtain ⟨w, hw⟩ := exists_ne (1 : ↥c)
-  exact hw (Subtype.ext (Subgroup.mem_bot.1 (hcb w.2)))
-
 theorem eq_one_of_forall_comp (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y = ⊥) {g : Y}
     (hg : ∀ c : Subgroup Y, IsComponentOf c (⊤ : Subgroup Y) → ∀ u ∈ c, g * u = u * g) :
     g = 1 := by
@@ -75,7 +48,7 @@ theorem eq_one_of_central (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y =
   by_cases h : c' = c
   · subst h
     exact hcen v hv
-  · exact comm_of_ne hc hc' (fun e => h e.symm) hu hv
+  · exact RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc' (fun e => h e.symm) hu hv
 
 theorem layer_le_normalizer (hO : GLAPPrimeCore 3 Y = ⊥) {c : Subgroup Y}
     (hc : IsComponentOf c (⊤ : Subgroup Y)) :
@@ -87,27 +60,6 @@ theorem layer_le_normalizer (hO : GLAPPrimeCore 3 Y = ⊥) {c : Subgroup Y}
   · exact (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
       (CFSG.ComponentClassification.LocalComponents.commute_of_ne c' c hc' hc h)).trans
       (Subgroup.centralizer_le_normalizer _)
-
-omit [Finite Y] in
-theorem mem_normalizer_centralizer {c : Subgroup Y} {g : Y}
-    (hg : g ∈ Subgroup.normalizer (c : Set Y)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (c : Set Y) : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro n
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hn k hk
-    have hk' : g⁻¹ * k * g ∈ c := (hg (g⁻¹ * k * g)).2 (by simpa [mul_assoc] using hk)
-    have h1 := hn _ hk'
-    calc k * (g * n * g⁻¹) = g * ((g⁻¹ * k * g) * n) * g⁻¹ := by group
-      _ = g * (n * (g⁻¹ * k * g)) * g⁻¹ := by rw [h1]
-      _ = g * n * g⁻¹ * k := by group
-  · intro hn k hk
-    have hk' : g * k * g⁻¹ ∈ c := (hg k).1 hk
-    have h1 := hn _ hk'
-    calc k * n = g⁻¹ * ((g * k * g⁻¹) * (g * n * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * n * g⁻¹) * (g * k * g⁻¹)) * g := by rw [h1]
-      _ = n * k := by group
 
 theorem not_isPSolvable_of_simple {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     (hnc : ∃ a b : S, a * b ≠ b * a) (h3 : 3 ∣ Nat.card S) : ¬ IsPSolvable 3 S := by
@@ -151,7 +103,7 @@ theorem not_isPSolvable_comp (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 
     obtain ⟨w, hw⟩ := exists_ne (1 : ↥c)
     have : w ∈ (⊥ : Subgroup ↥c) := by rw [← hbot, hperf]; exact Subgroup.mem_top w
     exact hw (Subgroup.mem_bot.1 this)
-  exact not_isPSolvable_of_simple hsimple hnc (three_dvd_card hO hc)
+  exact not_isPSolvable_of_simple hsimple hnc (Claims1110k.three_dvd_card_of_component hO hc)
 
 theorem mem_normalizer_comp (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y = ⊥) {x : Y}
     (hx3 : x ^ 3 = 1) (hsolv : IsPSolvable 3 ↥(Subgroup.centralizer ({x} : Set Y)))
@@ -181,9 +133,9 @@ theorem mem_normalizer_comp (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y
       map_one' := by simp
       map_mul' := by
         intro u v
-        have hba1 := comm_of_ne hc hc₁ h01 v.2 (m1 u u.2)
-        have hba2 := comm_of_ne hc hc₂ h02 v.2 (m2 u u.2)
-        have hb1a2 := comm_of_ne hc₁ hc₂ h12 (m1 v v.2) (m2 u u.2)
+        have hba1 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc₁ h01 v.2 (m1 u u.2)
+        have hba2 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc₂ h02 v.2 (m2 u u.2)
+        have hb1a2 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc₁ hc₂ h12 (m1 v v.2) (m2 u u.2)
         simp only [Subgroup.coe_mul]
         have e1 : x⁻¹ * ((u : Y) * v) * x = (x⁻¹ * u * x) * (x⁻¹ * v * x) := by group
         have e2 : x * ((u : Y) * v) * x⁻¹ = (x * u * x⁻¹) * (x * v * x⁻¹) := by group
@@ -208,8 +160,8 @@ theorem mem_normalizer_comp (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y
       rw [← mul_inv_rev, eq_inv_iff_mul_eq_one, ← mul_assoc, hu]
     apply Subtype.ext
     refine eq_one_of_central hO hO3 hc u.2 fun v hv => ?_
-    have h1 := comm_of_ne hc hc₁ h01 hv (Subgroup.inv_mem _ (m1 u u.2))
-    have h2 := comm_of_ne hc hc₂ h02 hv (Subgroup.inv_mem _ (m2 u u.2))
+    have h1 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc₁ h01 hv (Subgroup.inv_mem _ (m1 u u.2))
+    have h2 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc₂ h02 hv (Subgroup.inv_mem _ (m2 u u.2))
     rw [hu']
     calc (x * ↑u * x⁻¹)⁻¹ * (x⁻¹ * ↑u * x)⁻¹ * v
         = (x * ↑u * x⁻¹)⁻¹ * ((x⁻¹ * ↑u * x)⁻¹ * v) := mul_assoc _ _ _
@@ -220,8 +172,8 @@ theorem mem_normalizer_comp (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y
   have hrange : φ.range ≤ Subgroup.centralizer ({x} : Set Y) := by
     rintro _ ⟨u, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, hφ]
-    have ha2u := comm_of_ne hc hc₂ h02 u.2 (m2 u u.2)
-    have ha1a2 := comm_of_ne hc₁ hc₂ h12 (m1 u u.2) (m2 u u.2)
+    have ha2u := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc₂ h02 u.2 (m2 u u.2)
+    have ha1a2 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc₁ hc₂ h12 (m1 u u.2) (m2 u u.2)
     have hconj : x * (x * u * x⁻¹) * x⁻¹ = x⁻¹ * u * x := by
       calc x * (x * u * x⁻¹) * x⁻¹ = (x * x) * u * (x * x)⁻¹ := by group
         _ = x⁻¹ * u * x := by rw [hxx, inv_inv]
@@ -259,8 +211,8 @@ theorem exists_decomp (hO : GLAPPrimeCore 3 Y = ⊥) {c : Subgroup Y}
     · exact le_sup_of_le_right (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
         (CFSG.ComponentClassification.LocalComponents.commute_of_ne c' c hc' hc h))
   have hN : c ≤ Subgroup.normalizer ((Subgroup.centralizer (c : Set Y) : Subgroup Y) : Set Y) :=
-    fun u hu => mem_normalizer_centralizer (Subgroup.le_normalizer hu)
-  exact Inputs1114.exists_mul_of_mem_sup hN (hle hz)
+    fun u hu => mem_normalizer_centralizer_of_mem_normalizer (Subgroup.le_normalizer hu)
+  exact mem_sup_prod hN (hle hz)
 
 theorem decomp_unique (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y = ⊥) {c : Subgroup Y}
     (hc : IsComponentOf c (⊤ : Subgroup Y)) {u u' n n' : Y} (hu : u ∈ c) (hu' : u' ∈ c)
@@ -292,19 +244,6 @@ theorem mem_normalizer_of_le_conj {N : Subgroup Y} {g : Y} (h1 : N ≤ GLBConj g
   refine le_antisymm ?_ h1
   have h3 := gLBConj_mono g h2
   rwa [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one] at h3
-
-omit [Finite Y] in
-theorem mem_normalizer_orbit {R c₀ : Subgroup Y} {g : Y} (hgR : g ∈ R) :
-    g ∈ Subgroup.normalizer ((⨆ r ∈ R, GLBConj r c₀ : Subgroup Y) : Set Y) := by
-  have key : ∀ s ∈ R, (⨆ r ∈ R, GLBConj r c₀) ≤ GLBConj s (⨆ r ∈ R, GLBConj r c₀) := by
-    intro s hs
-    refine iSup₂_le fun r hr => ?_
-    have e : GLBConj r c₀ = GLBConj s (GLBConj (r * s⁻¹) c₀) := by
-      rw [gLBConj_gLBConj, inv_mul_cancel_right]
-    rw [e]
-    exact gLBConj_mono s (le_iSup₂ (f := fun r (_ : r ∈ R) => GLBConj r c₀) (r * s⁻¹)
-      (R.mul_mem hr (R.inv_mem hs)))
-  exact mem_normalizer_of_le_conj (key g hgR) (key g⁻¹ (R.inv_mem hgR))
 
 theorem comp_le_or_centralizes {R c₀ c : Subgroup Y} (hc₀ : IsComponentOf c₀ (⊤ : Subgroup Y))
     (hc : IsComponentOf c (⊤ : Subgroup Y)) :
@@ -420,8 +359,8 @@ theorem exists_central_mem_orbit (hO : GLAPPrimeCore 3 Y = ⊥) {R c₀ : Subgro
   have hc₀N : c₀ ≤ N := by
     have h1 := le_iSup₂ (f := fun r (_ : r ∈ R) => GLBConj r c₀) 1 R.one_mem
     rwa [gLBConj_one] at h1
-  have h3N : 3 ∣ Nat.card N := (three_dvd_card hO hc₀).trans (Subgroup.card_dvd_of_le hc₀N)
-  have hRH : R ≤ Subgroup.normalizer (N : Set Y) := fun g hg => mem_normalizer_orbit hg
+  have h3N : 3 ∣ Nat.card N := (Claims1110k.three_dvd_card_of_component hO hc₀).trans (Subgroup.card_dvd_of_le hc₀N)
+  have hRH : R ≤ Subgroup.normalizer (N : Set Y) := fun g hg => Inputs2311.mem_normalizer_kstar hg
   have hRsyl : IsSylowIn 3 (Subgroup.normalizer (N : Set Y)) R :=
     ⟨hRH, hR.2.1, fun R' _ hR' hRR' => hR.2.2 R' le_top hR' hRR'⟩
   exact exists_central_mem hRsyl Subgroup.le_normalizer le_rfl h3N
@@ -492,13 +431,13 @@ theorem central_comm_all {c : Subgroup Y} (hc : IsComponentOf c (⊤ : Subgroup 
   by_cases h : c' = c
   · subst h
     exact hcen v hv
-  · exact comm_of_ne hc hc' (fun e => h e.symm) hu hv
+  · exact RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc' (fun e => h e.symm) hu hv
 
 theorem pPrimeCore_comp (hO : GLAPPrimeCore 3 Y = ⊥) {c : Subgroup Y}
     (hc : IsComponentOf c (⊤ : Subgroup Y)) : CFSG.pPrimeCore 3 ↥c = ⊥ := by
   have hle : GLAPPrimeCoreOf 3 c ≤ GLAPPrimeCoreOf 3 (⊤ : Subgroup Y) :=
     CFSG.HardMathSupport.Solomon.LocalBalance.glaPPrimeCoreOf_le_of_isSubnormal 3 hc.2.1
-  rw [CFSG.HardMathSupport.Solomon.LocalBalance.l28b_gLAPPrimeCoreOf_top_eq_bot hO] at hle
+  rw [HardMathSupport.Timmesfeld.ComponentBalance.glaPPrimeCoreOf_top_eq_bot_of_eq_bot hO] at hle
   have h1 : GLAPPrimeCoreOf 3 c = ⊥ := le_bot_iff.1 hle
   unfold GLAPPrimeCoreOf at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ c.subtype_injective).1 h1
@@ -510,17 +449,6 @@ theorem three_dvd_card_quot (hO : GLAPPrimeCore 3 Y = ⊥) {c : Subgroup Y}
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian ↥c hc.2.2⟩
   exact CFSG.ComponentClassification.CatalogueBPrimeJoin.prime_dvd_card_center_quotient_of_corefree_quasisimple
     3 hq (pPrimeCore_comp hO hc)
-
-theorem isPSolvable_of_surjective {A B : Type} [Group A] [Group B] [Finite A] (f : A →* B)
-    (hf : Function.Surjective f) (h : IsPSolvable 3 A) : IsPSolvable 3 B := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h1 : IsPSolvable 3 ↥(⊤ : Subgroup A) :=
-    CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
-      Subgroup.topEquiv.symm h
-  have h2 := CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_map f h1
-  rw [Subgroup.map_top_of_surjective f hf] at h2
-  exact CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
-    Subgroup.topEquiv h2
 
 theorem not_isPSolvable_quot (hO : GLAPPrimeCore 3 Y = ⊥) {c : Subgroup Y}
     (hc : IsComponentOf c (⊤ : Subgroup Y)) : ¬ IsPSolvable 3 (↥c ⧸ Subgroup.center ↥c) :=
@@ -555,9 +483,9 @@ theorem mem_normalizer_comp' (hO : GLAPPrimeCore 3 Y = ⊥) {x : Y} (hx3 : x ^ 3
       map_one' := by simp
       map_mul' := by
         intro u v
-        have hba1 := comm_of_ne hc hc₁ h01 v.2 (m1 u u.2)
-        have hba2 := comm_of_ne hc hc₂ h02 v.2 (m2 u u.2)
-        have hb1a2 := comm_of_ne hc₁ hc₂ h12 (m1 v v.2) (m2 u u.2)
+        have hba1 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc₁ h01 v.2 (m1 u u.2)
+        have hba2 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc₂ h02 v.2 (m2 u u.2)
+        have hb1a2 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc₁ hc₂ h12 (m1 v v.2) (m2 u u.2)
         simp only [Subgroup.coe_mul]
         have e1 : x⁻¹ * ((u : Y) * v) * x = (x⁻¹ * u * x) * (x⁻¹ * v * x) := by group
         have e2 : x * ((u : Y) * v) * x⁻¹ = (x * u * x⁻¹) * (x * v * x⁻¹) := by group
@@ -582,8 +510,8 @@ theorem mem_normalizer_comp' (hO : GLAPPrimeCore 3 Y = ⊥) {x : Y} (hx3 : x ^ 3
     rw [Subgroup.mem_center_iff]
     intro v
     apply Subtype.ext
-    have h1 := comm_of_ne hc hc₁ h01 v.2 (Subgroup.inv_mem _ (m1 u u.2))
-    have h2 := comm_of_ne hc hc₂ h02 v.2 (Subgroup.inv_mem _ (m2 u u.2))
+    have h1 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc₁ h01 v.2 (Subgroup.inv_mem _ (m1 u u.2))
+    have h2 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc₂ h02 v.2 (Subgroup.inv_mem _ (m2 u u.2))
     simp only [Subgroup.coe_mul]
     rw [hu']
     calc (v : Y) * ((x * ↑u * x⁻¹)⁻¹ * (x⁻¹ * ↑u * x)⁻¹)
@@ -595,8 +523,8 @@ theorem mem_normalizer_comp' (hO : GLAPPrimeCore 3 Y = ⊥) {x : Y} (hx3 : x ^ 3
   have hrange : φ.range ≤ Subgroup.centralizer ({x} : Set Y) := by
     rintro _ ⟨u, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, hφ]
-    have ha2u := comm_of_ne hc hc₂ h02 u.2 (m2 u u.2)
-    have ha1a2 := comm_of_ne hc₁ hc₂ h12 (m1 u u.2) (m2 u u.2)
+    have ha2u := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc₂ h02 u.2 (m2 u u.2)
+    have ha1a2 := RankFourTheoremC.PEmpty.P64Asm.component_commute hc₁ hc₂ h12 (m1 u u.2) (m2 u u.2)
     have hconj : x * (x * u * x⁻¹) * x⁻¹ = x⁻¹ * u * x := by
       calc x * (x * u * x⁻¹) * x⁻¹ = (x * x) * u * (x * x)⁻¹ := by group
         _ = x⁻¹ * u * x := by rw [hxx, inv_inv]
@@ -629,7 +557,7 @@ theorem mem_normalizer_comp' (hO : GLAPPrimeCore 3 Y = ⊥) {x : Y} (hx3 : x ^ 3
       (MonoidHom.id ↥c) hle) :=
     QuotientGroup.map_surjective_of_surjective (N := φ.ker) (Subgroup.center ↥c) (MonoidHom.id ↥c)
       QuotientGroup.mk_surjective hle
-  exact not_isPSolvable_quot hO hc (isPSolvable_of_surjective _ hsurj h2)
+  exact not_isPSolvable_quot hO hc (Inputs295f.kys_isPSolvable_of_surjective _ hsurj h2)
 
 theorem exists_sylow_normalized {c : Subgroup Y} {x : Y}
     (hxc : x ∈ Subgroup.normalizer (c : Set Y)) (hx3 : x ^ 3 = 1) :
@@ -641,7 +569,7 @@ theorem exists_sylow_normalized {c : Subgroup Y} {x : Y}
     obtain h1 | h3 := (Nat.dvd_prime Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one hx3)
     · exact ⟨0, by rw [h1, pow_zero]⟩
     · exact ⟨1, by rw [h3, pow_one]⟩
-  obtain ⟨R, hR, hxR⟩ := Lemma1112b.exists_isSylowIn_ge (Subgroup.zpowers_le.2 hxc) hp
+  obtain ⟨R, hR, hxR⟩ := Lemma135.sylow_above3 (Subgroup.zpowers_le.2 hxc) hp
   have hxR' : x ∈ R := hxR (Subgroup.mem_zpowers x)
   refine ⟨R, hR, hxR', isSylowIn_inf hR Subgroup.le_normalizer le_rfl, ?_⟩
   rw [Subgroup.mem_normalizer_iff]
@@ -691,29 +619,6 @@ structure CentralData (Y : Type) [Group Y] [Finite Y] (V : Subgroup Y) (x : Y) :
     Nat.card F < 81
   htr : ∀ z ∈ V, z ≠ 1 → ∀ w ∈ V, w ≠ 1 → ∃ n : Y, n⁻¹ * z * n = w
 
-theorem mem_zpowers_of_ne_one {x b : Y} (hx3 : x ^ 3 = 1) (hb : b ∈ Subgroup.zpowers x)
-    (hb1 : b ≠ 1) : x ∈ Subgroup.zpowers b := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hle : Subgroup.zpowers b ≤ Subgroup.zpowers x := Subgroup.zpowers_le.2 hb
-  have hx : Nat.card (Subgroup.zpowers x) ∣ 3 := by
-    rw [Nat.card_zpowers]
-    exact orderOf_dvd_of_pow_eq_one hx3
-  have hb3 : Nat.card (Subgroup.zpowers b) ∣ 3 := (Subgroup.card_dvd_of_le hle).trans hx
-  have hbne : Nat.card (Subgroup.zpowers b) ≠ 1 := by
-    rw [Nat.card_zpowers]
-    intro h1
-    exact hb1 (orderOf_eq_one_iff.1 h1)
-  have hb3' : Nat.card (Subgroup.zpowers b) = 3 :=
-    ((Nat.dvd_prime Nat.prime_three).1 hb3).resolve_left hbne
-  have hx3' : Nat.card (Subgroup.zpowers x) = 3 := by
-    have := Subgroup.card_le_of_le hle
-    have h2 := Nat.le_of_dvd (by norm_num) hx
-    omega
-  have heq : Subgroup.zpowers b = Subgroup.zpowers x :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hb3', hx3'])
-  rw [heq]
-  exact Subgroup.mem_zpowers x
-
 namespace CentralData
 
 variable {V : Subgroup Y} {x : Y}
@@ -737,9 +642,9 @@ theorem mem_sup (D : CentralData Y V x) {u : Y} (hu3 : u ^ 3 = 1) (hux : x * u =
     by_contra hb1
     exact D.hxnV ((Subgroup.zpowers_le.2 hbV) (mem_zpowers_of_ne_one D.hx3 hbx hb1))
   have hWel : IsElemAbelian 3 (V ⊔ Subgroup.zpowers x) :=
-    isElemAbelian_sup_of_commute D.hVel (CFSG.Open.isElemAbelian_zpowers D.hx3) hVx
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer D.hVel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one D.hx3) hVx
   have hWcard : Nat.card (V ⊔ Subgroup.zpowers x : Subgroup Y) = 27 := by
-    rw [CFSG.HardMathSupport.Solomon.LocalBalance.card_sup_eq_mul_of_commute
+    rw [card_sup_of_comm
       (fun v hv b hb => (Subgroup.mem_centralizer_iff.1 (hVx hv) b hb).symm) hdisj, D.hV9, hxc]
   have hWu : V ⊔ Subgroup.zpowers x ≤ Subgroup.centralizer ((Subgroup.zpowers u : Subgroup Y) : Set Y) := by
     refine sup_le ?_ ?_
@@ -755,7 +660,7 @@ theorem mem_sup (D : CentralData Y V x) {u : Y} (hu3 : u ^ 3 = 1) (hux : x * u =
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb'
       exact ((show Commute u x from hux.symm).zpow_zpow j k).eq
   have hEel : IsElemAbelian 3 (V ⊔ Subgroup.zpowers x ⊔ Subgroup.zpowers u) :=
-    isElemAbelian_sup_of_commute hWel (CFSG.Open.isElemAbelian_zpowers hu3) hWu
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hWel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu3) hWu
   have hEC : V ⊔ Subgroup.zpowers x ⊔ Subgroup.zpowers u ≤ Subgroup.centralizer ({x} : Set Y) := by
     refine sup_le (sup_le ?_ ?_) ?_
     · intro v hv
@@ -766,7 +671,7 @@ theorem mem_sup (D : CentralData Y V x) {u : Y} (hu3 : u ^ 3 = 1) (hux : x * u =
   have hdvd : 27 ∣ Nat.card (V ⊔ Subgroup.zpowers x ⊔ Subgroup.zpowers u : Subgroup Y) := by
     rw [← hWcard]
     exact Subgroup.card_dvd_of_le le_sup_left
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (Lemma118T.isPGroup_of_isElemAbelian hEel)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel)
   have hk3 : k = 3 := by
     rw [hk] at hdvd hlt
     have h1 : 3 ≤ k := by
@@ -789,7 +694,7 @@ theorem mem_sup (D : CentralData Y V x) {u : Y} (hu3 : u ^ 3 = 1) (hux : x * u =
   have huW : u ∈ V ⊔ Subgroup.zpowers x := by
     rw [heq]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers u)
-  obtain ⟨v, hv, b, hb, hvb⟩ := exists_mul_of_mem_sup hVx huW
+  obtain ⟨v, hv, b, hb, hvb⟩ := exists_mul_of_mem_sup_of_le_centralizer' hVx huW
   exact ⟨v, hv, b, hb, hvb⟩
 
 omit [Finite Y] in
@@ -798,31 +703,6 @@ theorem centralizes_of_mem_zpowers {c' : Subgroup Y} {w : Y} (hw : ∀ u ∈ c',
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
   intro u hu
   exact ((show Commute w u from hw u hu).zpow_left k).eq
-
-omit [Finite Y] in
-theorem eq_one_or_self_or_inv {ζ w : Y} (hζ3 : ζ ^ 3 = 1) (hw : w ∈ Subgroup.zpowers ζ) :
-    w = 1 ∨ w = ζ ∨ w = ζ⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  have hk : ζ ^ k = ζ ^ (k % 3) := by
-    by_cases hζ1 : ζ = 1
-    · subst hζ1
-      simp
-    · have hord : ((orderOf ζ : ℕ) : ℤ) = 3 := by rw [orderOf_eq_prime hζ3 hζ1]; norm_num
-      rw [← zpow_mod_orderOf ζ k, hord]
-  rw [hk]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  interval_cases (k % 3)
-  · left
-    simp
-  · right; left
-    simp
-  · right; right
-    rw [eq_inv_iff_mul_eq_one]
-    calc ζ ^ (2 : ℤ) * ζ = ζ ^ 3 := by
-          rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ]
-          norm_cast
-      _ = 1 := hζ3
 
 theorem comm_of_center (IU : InputU43) (D : CentralData Y V x) {c : Subgroup Y}
     (hc : IsComponentOf c (⊤ : Subgroup Y)) {ζ : Y} (hζ : ζ ∈ centerOf c) (hζ3 : ζ ^ 3 = 1) :
@@ -1152,13 +1032,13 @@ theorem false_of_two (IU : InputU43) (D : CentralData Y V x) {c₁ c₂ : Subgro
   obtain ⟨F₁, hF₁c, hF₁el, hF₁card, hxF₁⟩ := D.exists_E6 IU hc₁ hV1
   obtain ⟨F₂, hF₂c, hF₂el, hF₂card, hxF₂⟩ := D.exists_E6 IU hc₂ hV2
   have hcomm : ∀ a ∈ F₁, ∀ b ∈ F₂, a * b = b * a := fun a ha b hb =>
-    comm_of_ne hc₁ hc₂ hne (hF₁c ha) (hF₂c hb)
+    RankFourTheoremC.PEmpty.P64Asm.component_commute hc₁ hc₂ hne (hF₁c ha) (hF₂c hb)
   obtain ⟨h1, -, -, -⟩ := IU Y c₁ hc₁.2.2 (D.hK.subgroup c₁) ⟨V, D.le_centerOf hc₁ hV1, D.hVel, D.hV9⟩
   have hinf : Nat.card (F₁ ⊓ F₂ : Subgroup Y) ≤ 9 := by
-    refine h1 _ ?_ (isElemAbelian_mono hF₁el inf_le_left)
+    refine h1 _ ?_ (RankFourTheoremC.crossRank_isElemAbelian_of_le hF₁el inf_le_left)
     intro u hu
     obtain ⟨hu1, hu2⟩ := Subgroup.mem_inf.1 hu
-    exact mem_centerOf_iff.2 ⟨hF₁c hu1, fun k hk => (comm_of_ne hc₁ hc₂ hne hk (hF₂c hu2)).symm⟩
+    exact mem_centerOf_iff.2 ⟨hF₁c hu1, fun k hk => (RankFourTheoremC.PEmpty.P64Asm.component_commute hc₁ hc₂ hne hk (hF₂c hu2)).symm⟩
   have hsup := card_mul_le_card_sup_mul_inf hcomm
   rw [hF₁card, hF₂card] at hsup
   have hE : 3 ^ 10 ≤ Nat.card (F₁ ⊔ F₂ : Subgroup Y) := by
@@ -1170,7 +1050,7 @@ theorem false_of_two (IU : InputU43) (D : CentralData Y V x) {c₁ c₂ : Subgro
     omega
   have hF₁F₂ : F₁ ≤ Subgroup.centralizer (F₂ : Set Y) := fun a ha =>
     Subgroup.mem_centralizer_iff.2 fun b hb => (hcomm a ha b hb).symm
-  have hEel : IsElemAbelian 3 (F₁ ⊔ F₂) := isElemAbelian_sup_of_commute hF₁el hF₂el hF₁F₂
+  have hEel : IsElemAbelian 3 (F₁ ⊔ F₂) := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hF₁el hF₂el hF₁F₂
   have hxE : x ∈ Subgroup.normalizer ((F₁ ⊔ F₂ : Subgroup Y) : Set Y) := by
     rw [mem_normalizer_iff_gLBConj_eq]
     have e1 := mem_normalizer_iff_gLBConj_eq.1 hxF₁
@@ -1179,9 +1059,9 @@ theorem false_of_two (IU : InputU43) (D : CentralData Y V x) {c₁ c₂ : Subgro
     rw [Subgroup.map_sup, e1, e2]
   have hfix := card_le_cube_fixed hEel hxE D.hx3
   have hCel : IsElemAbelian 3 ((F₁ ⊔ F₂) ⊓ Subgroup.centralizer ({x} : Set Y)) :=
-    isElemAbelian_mono hEel inf_le_left
+    RankFourTheoremC.crossRank_isElemAbelian_of_le hEel inf_le_left
   have hlt := D.hrk _ inf_le_right hCel
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (Lemma118T.isPGroup_of_isElemAbelian hCel)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hCel)
   rw [hk] at hfix hlt
   have hk4 : 4 ≤ k := by
     by_contra h
@@ -1280,11 +1160,11 @@ theorem simple_core (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y = ⊥)
           rw [e]
           exact c'.mul_mem (h2 ▸ hzwc'') (c'.inv_mem hwc')
         exact hz1 (eq_one_of_central hO hO3 hc hzc fun v hv =>
-          comm_of_ne hc' hc (Ne.symm hcc') hzc' hv)
+          RankFourTheoremC.PEmpty.P64Asm.component_commute hc' hc (Ne.symm hcc') hzc' hv)
       · apply hzw1
         refine eq_one_of_central hO hO3 hc'' hzwc'' fun v hv => ?_
-        have h1' := comm_of_ne hc hc'' (fun e => h1 e.symm) hzc hv
-        have h2' := comm_of_ne hc' hc'' (fun e => h2 e.symm) hwc' hv
+        have h1' := RankFourTheoremC.PEmpty.P64Asm.component_commute hc hc'' (fun e => h1 e.symm) hzc hv
+        have h2' := RankFourTheoremC.PEmpty.P64Asm.component_commute hc' hc'' (fun e => h2 e.symm) hwc' hv
         calc z * w * v = z * (w * v) := mul_assoc _ _ _
           _ = z * (v * w) := by rw [h2']
           _ = (z * v) * w := (mul_assoc _ _ _).symm
@@ -1292,7 +1172,7 @@ theorem simple_core (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y = ⊥)
           _ = v * (z * w) := mul_assoc _ _ _
     obtain ⟨c', hc', hVc'⟩ := hVc
     obtain ⟨cs, hcs, hne⟩ := hsingle c' hc'
-    exact lemZ cs hcs fun z hz u hu => comm_of_ne hc' hcs (Ne.symm hne) (hVc' hz) hu
+    exact lemZ cs hcs fun z hz u hu => RankFourTheoremC.PEmpty.P64Asm.component_commute hc' hcs (Ne.symm hne) (hVc' hz) hu
   by_cases hcase2 : ∃ z ∈ V, z ≠ 1 ∧ ∃ c : Subgroup Y, IsComponentOf c (⊤ : Subgroup Y) ∧
       ∀ u ∈ c, z * u = u * z
   · obtain ⟨z, hzV, hz1, c, hc, hzc⟩ := hcase2
@@ -1358,9 +1238,9 @@ theorem simple_core (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y = ⊥)
   obtain ⟨c₁, hc₁⟩ := hex
   set C₁ : Subgroup Y := Subgroup.centralizer (c₁ : Set Y) with hC₁
   have hxN : x ∈ Subgroup.normalizer (c₁ : Set Y) := mem_normalizer_comp hO hO3 hx3 hsolv hc₁
-  have hxC : x ∈ Subgroup.normalizer (C₁ : Set Y) := mem_normalizer_centralizer hxN
+  have hxC : x ∈ Subgroup.normalizer (C₁ : Set Y) := mem_normalizer_centralizer_of_mem_normalizer hxN
   have hVN : V ≤ Subgroup.normalizer (C₁ : Set Y) := fun v hv =>
-    mem_normalizer_centralizer (layer_le_normalizer hO hc₁ (hVL hv))
+    mem_normalizer_centralizer_of_mem_normalizer (layer_le_normalizer hO hc₁ (hVL hv))
   have hVC : ∀ z ∈ V, z ∈ C₁ → z = 1 := by
     intro z hzV hzC
     by_contra hz1
@@ -1369,7 +1249,7 @@ theorem simple_core (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y = ⊥)
   have hdec : ∀ z ∈ V, ∃ u ∈ c₁, ∃ n ∈ C₁, u * n = z := fun z hz => exists_decomp hO hc₁ (hVL hz)
   set P : Subgroup Y := (V ⊔ C₁) ⊓ c₁ with hP
   have hPmem : ∀ u ∈ P, u ∈ c₁ ∧ ∃ z ∈ V, ∃ n ∈ C₁, z * n = u := fun u hu =>
-    ⟨(Subgroup.mem_inf.1 hu).2, Inputs1114.exists_mul_of_mem_sup hVN (Subgroup.mem_inf.1 hu).1⟩
+    ⟨(Subgroup.mem_inf.1 hu).2, mem_sup_prod hVN (Subgroup.mem_inf.1 hu).1⟩
   have hcn : ∀ u ∈ c₁, ∀ n ∈ C₁, u * n = n * u := fun u hu n hn =>
     Subgroup.mem_centralizer_iff.1 hn u hu
   have hcomm : ∀ u ∈ P, ∀ w ∈ V, u * w = w * u := by
@@ -1463,8 +1343,8 @@ theorem simple_core (hO : GLAPPrimeCore 3 Y = ⊥) (hO3 : CFSG.pCore 3 Y = ⊥)
     exact hcase1 z hzV hz1 c₁ hc₁ (Subgroup.mem_inf.1 hzP).2
   have hVP : V ≤ Subgroup.centralizer (P : Set Y) := fun v hv =>
     Subgroup.mem_centralizer_iff.2 fun u hu => hcomm u hu v hv
-  have hEel := isElemAbelian_sup_of_commute hVel hPel hVP
-  have hEcard := CFSG.HardMathSupport.Solomon.LocalBalance.card_sup_eq_mul_of_commute
+  have hEel := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hVel hPel hVP
+  have hEcard := card_sup_of_comm
     (fun v hv u hu => (hcomm u hu v hv).symm) hdisj
   have hEle : V ⊔ P ≤ Subgroup.centralizer ({x} : Set Y) :=
     sup_le (fun v hv => Subgroup.mem_centralizer_singleton_iff.2 (hxV v hv).symm) hPx
@@ -1477,16 +1357,6 @@ end Simple
 section Bridge
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {H S : Subgroup G} (hS : IsElemAbelian p S) :
-    IsElemAbelian p (S.subgroupOf H) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-  · have ha : ((a : ↥H) : G) ∈ S := Subgroup.mem_subgroupOf.1 a.2
-    have hb : ((b : ↥H) : G) ∈ S := Subgroup.mem_subgroupOf.1 b.2
-    exact hS.comm ha hb
-  · have hx' : ((x : ↥H) : G) ∈ S := Subgroup.mem_subgroupOf.1 hx
-    simpa using hS.2 _ hx'
 
 theorem exists_tilde_data (h1111 : Lemma1111Statement) (h1112 : Lemma1112Statement)
     (h119 : Lemma119Statement) (h104ii : Lemma104_iiStatement)
@@ -1524,10 +1394,10 @@ theorem exists_tilde_data (h1111 : Lemma1111Statement) (h1112 : Lemma1112Stateme
   have hMne : M ≠ ⊤ := isTwoLocal_ne_top h.standing h.pre.1.1
   have hKM : CFSG.Open.IsKGroup ↥M := isKGroup_of_isKProper h.standing.kProper hMne
   have hKY : CFSG.Open.IsKGroup (↥M ⧸ GLAPPrimeCore 3 ↥M) := hKM.quotient (GLAPPrimeCore 3 ↥M)
-  have hA0el : IsElemAbelian 3 (E ⊓ A) := isElemAbelian_mono hAel inf_le_right
+  have hA0el : IsElemAbelian 3 (E ⊓ A) := RankFourTheoremC.crossRank_isElemAbelian_of_le hAel inf_le_right
   set A0 : Subgroup ↥M := (E ⊓ A).subgroupOf M with hA0
-  have hA0el' : IsElemAbelian 3 A0 := isElemAbelian_subgroupOf hA0el
-  have hA0p : IsPGroup 3 ↥A0 := Lemma118T.isPGroup_of_isElemAbelian hA0el'
+  have hA0el' : IsElemAbelian 3 A0 := RankThreeUC.S15.L34Config.toAConfig_aux_elemAbelian hA0el
+  have hA0p : IsPGroup 3 ↥A0 := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA0el'
   set V : Subgroup (↥M ⧸ GLAPPrimeCore 3 ↥M) := A0.map π with hV
   have hVel : IsElemAbelian 3 V := CFSG.SectionRank.isElemAbelian_map hA0el' π
   have hV9 : Nat.card V = 9 := by
@@ -1535,7 +1405,7 @@ theorem exists_tilde_data (h1111 : Lemma1111Statement) (h1112 : Lemma1112Stateme
     have h2 : Nat.card A0 = Nat.card (E ⊓ A : Subgroup G) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right.trans hAM)).toEquiv
     have h3 : Nat.card (E ⊓ A : Subgroup G) = 9 := by
-      rw [Lemma1114.card_eq_pow_of_pRank hA0el, (h119 h).1]
+      rw [Claims126.card_eq_three_pow_pRank hA0el, (h119 h).1]
       norm_num
     rw [← h1, h2, h3]
   have hVL : V ≤ GLAPLayer 3 (⊤ : Subgroup (↥M ⧸ GLAPPrimeCore 3 ↥M)) := by
@@ -1555,7 +1425,7 @@ theorem exists_tilde_data (h1111 : Lemma1111Statement) (h1112 : Lemma1112Stateme
   have hxnV : π a' ∉ V := by
     rintro ⟨e, he, hea⟩
     have hAp : IsPGroup 3 ↥(A.subgroupOf M) :=
-      Lemma118T.isPGroup_of_isElemAbelian (isElemAbelian_subgroupOf hAel)
+      RankThreeTheoremC.isPGroup_of_openIsElemAbelian (RankThreeUC.S15.L34Config.toAConfig_aux_elemAbelian hAel)
     have he' : (e : G) ∈ E ⊓ A := Subgroup.mem_subgroupOf.1 he
     have heq := hinj3 hAp e (Subgroup.mem_subgroupOf.2 (Subgroup.mem_inf.1 he').2) a'
       (Subgroup.mem_subgroupOf.2 ha) hea
@@ -1594,7 +1464,7 @@ theorem exists_tilde_data (h1111 : Lemma1111Statement) (h1112 : Lemma1112Stateme
         Nat.card F < 81 := by
     intro F hFC hFel
     obtain ⟨T, hTC, -, hTm, hinj⟩ := Claims11x.exists_lift_centralizer haM ha3 hFC
-      (Lemma118T.isPGroup_of_isElemAbelian hFel)
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFel)
     rw [← hTm] at hFel
     obtain ⟨hTel, hTcard⟩ := Claims11x.isElemAbelian_of_injOn π hinj hFel
     have hTG : T.map M.subtype ≤ Cg a := by
@@ -1602,7 +1472,7 @@ theorem exists_tilde_data (h1111 : Lemma1111Statement) (h1112 : Lemma1112Stateme
       have h1 : y * a' = a' * y := Subgroup.mem_centralizer_singleton_iff.1 (hTC hy)
       exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val h1)
     have hTGel : IsElemAbelian 3 (T.map M.subtype) := CFSG.SectionRank.isElemAbelian_map hTel _
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (Lemma118T.isPGroup_of_isElemAbelian hTGel)
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hTGel)
     have hk3 := CFSG.SectionRank.le_pRank (p := 3) (by norm_num) hTG hTGel hk
     rw [hCa] at hk3
     have hcardF : Nat.card F = 3 ^ k := by
@@ -1623,7 +1493,7 @@ theorem exists_tilde_data (h1111 : Lemma1111Statement) (h1112 : Lemma1112Stateme
     refine ⟨π ⟨n, hnM⟩, ?_⟩
     have heq : (⟨n, hnM⟩ : ↥M)⁻¹ * e * ⟨n, hnM⟩ = f := Subtype.ext (by simpa using hne)
     rw [← map_inv, ← map_mul, ← map_mul, heq]
-  obtain ⟨R, hR, hAR⟩ := Lemma1112b.exists_isSylowIn_ge hAM (Lemma118T.isPGroup_of_isElemAbelian hAel)
+  obtain ⟨R, hR, hAR⟩ := Lemma135.sylow_above3 hAM (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel)
   have hR' := Claims11x.isSylowIn_top_subgroupOf hR
   set R' : Subgroup ↥M := R.subgroupOf M with hR'def
   have hR'3 : IsPGroup 3 ↥R' := hR'.2.1
@@ -1727,7 +1597,7 @@ theorem input29_5_of' (h : Input29_5') : Claims11x.Input29_5 := by
   have hxDn : x ∈ Subgroup.normalizer (D : Set X) :=
     Subgroup.centralizer_le_normalizer (D : Set X)
       (Subgroup.mem_centralizer_iff.2 fun d hd => (hxD d hd).symm)
-  have hxCD := mem_normalizer_centralizer hxDn
+  have hxCD := mem_normalizer_centralizer_of_mem_normalizer hxDn
   have hxC : x ∈ Subgroup.normalizer (C : Set X) := by
     rw [Subgroup.mem_normalizer_iff]
     intro w
@@ -1736,7 +1606,7 @@ theorem input29_5_of' (h : Input29_5') : Claims11x.Input29_5 := by
     exact and_congr h1 h2
   obtain ⟨R, hR, hxR, hS, -⟩ := exists_sylow_normalized hxC hx3
   obtain ⟨c, hcC, hc⟩ := Claims11x.exists_conj_le_of_isSylowIn hS hE₀C
-    (Lemma118T.isPGroup_of_isElemAbelian hE₀el)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE₀el)
   have hcD : ∀ d ∈ D, c * d = d * c := fun d hd =>
     (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hcC).2 d hd).symm
   have hER : GLBConj c E₀ ≤ R := by

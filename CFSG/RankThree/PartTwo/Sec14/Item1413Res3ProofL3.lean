@@ -25,24 +25,6 @@ namespace Proof1413Res3
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem eq_one_of_mem_of_odd {H : Type*} [Group H] {P K : Subgroup H} (hP : IsPGroup 2 P)
-    (hK : ¬ 2 ∣ Nat.card K) {x : H} (hxP : x ∈ P) (hxK : x ∈ K) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have h1 : orderOf x ∣ 2 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h2 : orderOf x ∣ Nat.card K := by
-    rw [show orderOf x = orderOf (⟨x, hxK⟩ : K) from Subgroup.orderOf_coe ⟨x, hxK⟩]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card K) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hK)
-  have h3 : orderOf x ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
-
 theorem isHyperplane_of_mem {A B L : Subgroup G} {c y : G} (h27 : Nat.card A = 27)
     (hc : orderOf c = 3) (hcL : c ∉ L) (hBA : B ≤ A) (hne : B ≠ A) (hcB : c ∈ B) (hyB : y ∈ B)
     (hyL : y ∈ L) (hy1 : y ≠ 1) : IsHyperplane A B := by

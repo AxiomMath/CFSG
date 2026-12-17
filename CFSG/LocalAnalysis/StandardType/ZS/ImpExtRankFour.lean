@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.ImpExtRankThree
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
 import CFSG.LocalAnalysis.StandardType.ZS.RootMatrix
 import CFSG.LocalAnalysis.StandardType.ZS.ReflFrame
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelBasic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -73,15 +74,9 @@ private lemma toMatrix_RW {e : Module.Basis (Fin 4) (ZMod p) U}
   change e.coord r ((Module.reflection (hφ i)) (e c)) = Mzp (p := p) i r c
   rw [Module.reflection_apply, map_sub, map_smul]
   rw [show e.coord r (e c) = (if r = c then (1 : ZMod p) else 0) by
-    rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
-    by_cases h : r = c
-    · simp [h]
-    · simp [h, show ¬ c = r from fun hc => h hc.symm]]
+    rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]]
   rw [show e.coord r (e i) = (if r = i then (1 : ZMod p) else 0) by
-    rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
-    by_cases h : r = i
-    · simp [h]
-    · simp [h, show ¬ i = r from fun hi => h hi.symm]]
+    rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]]
   rw [hK i c, smul_eq_mul]
   rw [show Mzp (p := p) i r c =
       (if r = c then (1 : ZMod p) else 0) -
@@ -126,7 +121,7 @@ private lemma psiVec_uVec {e : Module.Basis (Fin 4) (ZMod p) U} :
 private lemma uVec_ne_zero {e : Module.Basis (Fin 4) (ZMod p) U} : uVec e ≠ 0 := by
   intro h
   have h1 := congrArg (fun x => e.repr x 0) h
-  simp only [uVec, map_add, Module.Basis.repr_self, Finsupp.add_apply, Finsupp.single_eq_same] at h1
+  simp only [uVec, map_add, Module.Basis.repr_self, add_apply, Finsupp.single_eq_same] at h1
   norm_num at h1
 
 private lemma psiVec_ne_zero (hp : p ≠ 2) {e : Module.Basis (Fin 4) (ZMod p) U} :
@@ -142,7 +137,7 @@ private lemma psiVec_ne_zero (hp : p ≠ 2) {e : Module.Basis (Fin 4) (ZMod p) U
 
 private lemma repr_uVec {e : Module.Basis (Fin 4) (ZMod p) U} (i : Fin 4) :
     e.repr (uVec e) i = ((![1, 2, 1, 1] i : ℤ) : ZMod p) := by
-  simp only [uVec, map_add, Module.Basis.repr_self, Finsupp.add_apply]
+  simp only [uVec, map_add, Module.Basis.repr_self, add_apply]
   fin_cases i <;> simp
 
 private lemma psiVec_e {e : Module.Basis (Fin 4) (ZMod p) U} (j : Fin 4) :
@@ -180,32 +175,6 @@ private theorem isTransvection_wordW (hp : p ≠ 2) {e : Module.Basis (Fin 4) (Z
   change (wordW hφ : U →ₗ[ZMod p] U) v = v + psiVec e v • uVec e
   rw [heq, LinearMap.add_apply, LinearMap.smulRight_apply]
   rfl
-
-private lemma movedSpace_reflection_eq_span (hp : p ≠ 2) {v : U}
-    {φ : Module.Dual (ZMod p) U} (hφ : φ v = 2) :
-    HardMathSupport.Kantor79.movedSpace (Module.reflection hφ) =
-      Submodule.span (ZMod p) {v} := by
-  have h2 : (2 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 2 hp
-  unfold HardMathSupport.Kantor79.movedSpace
-  apply le_antisymm
-  · rintro _ ⟨x, rfl⟩
-    change Module.reflection hφ x - x ∈ Submodule.span (ZMod p) {v}
-    have hx : Module.reflection hφ x - x = -(φ x • v) := by
-      rw [Module.reflection_apply]; abel
-    rw [hx]
-    exact Submodule.neg_mem _ (Submodule.smul_mem _ (φ x)
-      (Submodule.subset_span (Set.mem_singleton v)))
-  · rw [Submodule.span_singleton_le_iff_mem]
-    have hmem : -v ∈ LinearMap.range
-        ((Module.reflection hφ : U →ₗ[ZMod p] U) - LinearMap.id) := by
-      refine ⟨(2 : ZMod p)⁻¹ • v, ?_⟩
-      have hφv : φ ((2 : ZMod p)⁻¹ • v) = 1 := by
-        rw [map_smul, hφ, smul_eq_mul, inv_mul_cancel₀ h2]
-      change Module.reflection hφ ((2 : ZMod p)⁻¹ • v) - (2 : ZMod p)⁻¹ • v = -v
-      rw [show Module.reflection hφ ((2 : ZMod p)⁻¹ • v) - (2 : ZMod p)⁻¹ • v =
-          -(φ ((2 : ZMod p)⁻¹ • v) • v) by rw [Module.reflection_apply]; abel]
-      rw [hφv, one_smul]
-    simpa using Submodule.neg_mem _ hmem
 
 private lemma span_range_eq_iSup_span {v : Fin 4 → U} :
     Submodule.span (ZMod p) (Set.range v) =
@@ -863,31 +832,7 @@ namespace FourRefl
 
 variable [Module.Finite (ZMod p) U] {a b c d : U ≃ₗ[ZMod p] U} {A : Subgroup (U ≃ₗ[ZMod p] U)}
 
-omit [Module.Finite (ZMod p) U] in
-private lemma finrank_movedSpace_of_isRefl {t : U ≃ₗ[ZMod p] U} (ht : IsRefl p t) :
-    Module.finrank (ZMod p) (HardMathSupport.Kantor79.movedSpace t) = 1 := ht.2
-
-private lemma finrank_sup_four_sub_three {M0 M1 M2 M3 : Submodule (ZMod p) U}
-    (h0 : Module.finrank (ZMod p) ↥M0 = 1) (h1 : Module.finrank (ZMod p) ↥M1 = 1)
-    (h2 : Module.finrank (ZMod p) ↥M2 = 1) (h3 : Module.finrank (ZMod p) ↥M3 = 1)
-    (htop : Module.finrank (ZMod p) ↥(M0 ⊔ M1 ⊔ M2 ⊔ M3) = 4) :
-    Module.finrank (ZMod p) ↥(M0 ⊔ M2 ⊔ M3) = 3 := by
-  set S : Submodule (ZMod p) U := M0 ⊔ M2 ⊔ M3 with hS
-  have htop' : S ⊔ M1 = M0 ⊔ M1 ⊔ M2 ⊔ M3 := by rw [hS]; ac_rfl
-  have h02 : Module.finrank (ZMod p) ↥(M0 ⊔ M2) ≤ 2 := by
-    have h := Submodule.finrank_add_le_finrank_add_finrank M0 M2
-    omega
-  have hSle : Module.finrank (ZMod p) ↥S ≤ 3 := by
-    have h := Submodule.finrank_add_le_finrank_add_finrank (M0 ⊔ M2) M3
-    rw [hS]
-    omega
-  have hmod := Submodule.finrank_sup_add_finrank_inf_eq S M1
-  rw [htop', htop] at hmod
-  have : Module.finrank (ZMod p) ↥(S ⊓ M1) = 0 ∧
-      Module.finrank (ZMod p) ↥S + Module.finrank (ZMod p) ↥M1 = 4 := by omega
-  omega
-
-private lemma commutatorSpace_closure_four {a b c d : U ≃ₗ[ZMod p] U} :
+public lemma commutatorSpace_closure_four {a b c d : U ≃ₗ[ZMod p] U} :
     HardMathSupport.Kantor79.commutatorSpace
         (Subgroup.closure ({a, b, c, d} : Set (U ≃ₗ[ZMod p] U))) =
       HardMathSupport.Kantor79.movedSpace a ⊔ HardMathSupport.Kantor79.movedSpace b ⊔
@@ -925,7 +870,7 @@ private lemma commutatorSpace_closure_four {a b c d : U ≃ₗ[ZMod p] U} :
     · simpa using le_iSup (fun i : Fin 4 => HardMathSupport.Kantor79.movedSpace
         (![a,b,c,d] i)) 3
 
-private lemma commutatorSpace_closure_three {a b c : U ≃ₗ[ZMod p] U} :
+public lemma commutatorSpace_closure_three {a b c : U ≃ₗ[ZMod p] U} :
     HardMathSupport.Kantor79.commutatorSpace
         (Subgroup.closure ({a, b, c} : Set (U ≃ₗ[ZMod p] U))) =
       HardMathSupport.Kantor79.movedSpace a ⊔ HardMathSupport.Kantor79.movedSpace b ⊔

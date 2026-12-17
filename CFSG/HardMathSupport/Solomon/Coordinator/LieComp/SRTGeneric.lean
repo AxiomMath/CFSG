@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrderSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorDataCongr
 import CFSG.HardMathSupport.Dickson.SuzukiReeB.Helpers
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Fi22
 
 public section
 
@@ -21,7 +23,7 @@ theorem LieFactorData.of_simple {q : ℕ} {N : Type} [Group N] [Finite N] [IsSim
   have hq := b3Lie_isQuasisimple_of_simple hnc
   let eZ : N ⧸ Subgroup.center N ≃* N :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hq.1, isChevSimple_congr eZ.symm h, fun _ => ?_⟩
+  refine ⟨hq.1, LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' eZ.symm h, fun _ => ?_⟩
   rw [hZ, Subgroup.card_bot]
   norm_num
 
@@ -36,47 +38,10 @@ theorem isEmpty_quot_alternating_six_of_equiv_cat (hb : LieOrderBridge) {N : Typ
   have : Finite (N ⧸ Subgroup.center N) := inferInstance
   exact isEmpty_mulEquiv_alternating_six hb idx ⟨eZ.trans e⟩
 
-private theorem nontrivial_of_open_quasisimple {K : Type*} [Group K]
-    (h : CFSG.Open.IsQuasisimple K) : Nontrivial K := by
-  have : IsSimpleGroup (K ⧸ Subgroup.center K) := h.2
-  exact (QuotientGroup.mk_surjective (s := Subgroup.center K)).nontrivial
-
-theorem false_of_open_quasisimple_of_isSolvable {K : Type*} [Group K]
-    (h : CFSG.Open.IsQuasisimple K) (hs : Group.IsSolvable K) : False := by
-  have := nontrivial_of_open_quasisimple h
-  have : Group.IsPerfect K := ⟨h.1⟩
-  exact Group.IsPerfect.not_isSolvable K hs
-
-private theorem normal_of_commutator_le' {G : Type*} [Group G] {H : Subgroup G}
-    (h : commutator G ≤ H) : H.Normal :=
-  ⟨fun n hn g => by
-    have h1 : ⁅g, n⁆ ∈ H :=
-      h (Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top n))
-    have h2 : g * n * g⁻¹ = ⁅g, n⁆ * n := by simp [commutatorElement_def]
-    rw [h2]
-    exact H.mul_mem h1 hn⟩
-
-private theorem quotient_comm_of_commutator_le {G : Type*} [Group G] {H : Subgroup G} [H.Normal]
-    (h : commutator G ≤ H) : ∀ x y : G ⧸ H, x * y = y * x := by
-  intro x y
-  induction x using QuotientGroup.induction_on with | H x => ?_
-  induction y using QuotientGroup.induction_on with | H y => ?_
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-  have h1 : (x * y)⁻¹ * (y * x) = ⁅y⁻¹, x⁻¹⁆ := by simp [commutatorElement_def, mul_assoc]
-  rw [h1]
-  exact h (Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _))
-
-theorem not_isComponentOf_of_isSolvable {S : Type} [Group S] {C K : Subgroup S}
-    (hC : Group.IsSolvable ↥C) (hK : IsComponentOf K C) : False := by
-  have : Group.IsSolvable ↥K :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hK.1)
-      (Subgroup.inclusion_injective hK.1)
-  exact false_of_open_quasisimple_of_isSolvable hK.2.2 inferInstance
-
 theorem lieCompsExport_of_isSolvable (q : ℕ) {S : Type} [Group S] (β : MulAut S)
     (h : Group.IsSolvable ↥(fixSubgroup β)) : LieCompsExport q β := by
   refine ⟨CFSG.HardMathSupport.Dickson.SuzukiReeB.perfectInLayer_of_isSolvable β h, fun K hK => ?_⟩
-  exact (not_isComponentOf_of_isSolvable h hK).elim
+  exact (LocalAnalysis.GLTheoremA.HSubT.not_isComponentOf_of_solvable h hK).elim
 
 theorem SRT.isSolvable_fixSubgroup_of_congr {S G : Type} [Group S] [Group G] (e : S ≃* G)
     (β : MulAut S) (h : Group.IsSolvable ↥(fixSubgroup (MulAut.congr e β))) :
@@ -119,18 +84,13 @@ structure SRTOut (q : ℕ) {S : Type} [Group S] (β : MulAut S) : Prop where
   comps : LieCompsExport q β
   full : LieOrderBridge → LieCompExport q β
 
-private theorem congr_self_eq' {P : Type} [Group P] (ϕ x : MulAut P) :
-    MulAut.congr (ϕ : P ≃* P) x = ϕ * x * ϕ⁻¹ := by
-  ext y
-  rfl
-
 theorem SRTOut.of_congr {q : ℕ} {S G : Type} [Group S] [Group G] (e : S ≃* G) {β : MulAut S}
     (h : SRTOut q (MulAut.congr e β)) : SRTOut q β :=
   ⟨LieCompsExport.of_congr e h.comps, fun hb => LieCompExport.of_congr e (h.full hb)⟩
 
 theorem SRTOut.of_conj {q : ℕ} {G : Type} [Group G] (δ : MulAut G) {β : MulAut G}
     (h : SRTOut q (δ * β * δ⁻¹)) : SRTOut q β :=
-  SRTOut.of_congr (δ : G ≃* G) (by rw [congr_self_eq']; exact h)
+  SRTOut.of_congr (δ : G ≃* G) (by rw [congr_self_eq]; exact h)
 
 theorem SRTOut.conj {q : ℕ} {G : Type} [Group G] (γ : MulAut G) {β : MulAut G}
     (h : SRTOut q β) : SRTOut q (γ * β * γ⁻¹) :=
@@ -154,15 +114,15 @@ theorem srtOut_of_derived {q : ℕ} {S : Type} [Group S] [Finite S] (β : MulAut
     (hq : CFSG.Open.IsQuasisimple ↥N) (hX : LieFactorData q ↥N)
     (hA6 : LieOrderBridge → IsEmpty ((↥N ⧸ Subgroup.center ↥N) ≃* alternatingGroup (Fin 6))) :
     SRTOut q β :=
-  haveI : (N.subgroupOf (fixSubgroup β)).Normal := normal_of_commutator_le' hCN
+  haveI : (N.subgroupOf (fixSubgroup β)).Normal := CFSG.normal_of_commutator_le hCN
   srtOut_of_normal β hNC
-    (Group.isSolvable_of_comm (quotient_comm_of_commutator_le hCN)) hq hX hA6
+    (Group.isSolvable_of_comm (excRee_quotient_comm_of_commutator_le hCN)) hq hX hA6
 
 theorem srtOut_of_isSolvable (q : ℕ) {S : Type} [Group S] (β : MulAut S)
     (h : Group.IsSolvable ↥(fixSubgroup β)) : SRTOut q β :=
   ⟨lieCompsExport_of_isSolvable q β h, fun _ =>
     ⟨(lieCompsExport_of_isSolvable q β h).layer, (lieCompsExport_of_isSolvable q β h).comps,
-      fun ⟨_K, hK, _⟩ => (not_isComponentOf_of_isSolvable h hK).elim⟩⟩
+      fun ⟨_K, hK, _⟩ => (LocalAnalysis.GLTheoremA.HSubT.not_isComponentOf_of_solvable h hK).elim⟩⟩
 
 theorem srtOut_of_fixed_equiv_simple {q : ℕ} {S : Type} [Group S] [Finite S] (β : MulAut S)
     {X : Type} [Group X] [IsSimpleGroup X] (hnc : ∃ x y : X, x * y ≠ y * x)

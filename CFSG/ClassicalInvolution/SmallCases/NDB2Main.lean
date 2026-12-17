@@ -49,6 +49,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -63,15 +64,6 @@ local notation "𝒞" => Generic.CoreAssembly.conjClass
 namespace Vertex
 
 variable {G : Type} [Group G]
-
-theorem not_subset_center [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y * x) {c : G}
-    (hc : c ≠ 1) : ¬ ({c} : Set G) ⊆ Subgroup.center G := by
-  intro h
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with hZ | hZ
-  · exact hc (Subgroup.mem_bot.mp (hZ ▸ h rfl))
-  · obtain ⟨x, y, hxy⟩ := hnab
-    have hx : x ∈ Subgroup.center G := hZ ▸ Subgroup.mem_top x
-    exact hxy (Subgroup.mem_center_iff.mp hx y).symm
 
 theorem axis_swap {z₁ z₂ t₁ t₂ t₃ : G} (c₁₂ : t₁ * t₂ = t₂ * t₁) :
     TypeCSetup.axis z₂ z₁ t₂ t₁ t₃ = TypeCSetup.axis z₁ z₂ t₁ t₂ t₃ := by
@@ -114,9 +106,9 @@ theorem axisHyp51ClassicalCore : AxisHyp51ClassicalCore p f := by
   have hΩ : HypOmegaMod p f (𝒞 K) :=
     Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f) G hS.nonabelian
       hS.odd hS.five K z hS.member hS.below
-  have hz₁c := isCentralInvolution_of_isClassicalMember hA.cls₁
-  have hz₂c := isCentralInvolution_of_isClassicalMember hA.cls₂
-  have hz₃c := isCentralInvolution_of_isClassicalMember hA.cls₃
+  have hz₁c := IsClassicalMember.isCentralInvolution hA.cls₁
+  have hz₂c := IsClassicalMember.isCentralInvolution hA.cls₂
+  have hz₃c := IsClassicalMember.isCentralInvolution hA.cls₃
   have hct : Commute t₁ t₂ := hA.ct₁₂
   have hcomm12 : z₁ * z₂ = z₂ * z₁ := by
     rw [← hA.sq₁, ← hA.sq₂]
@@ -124,12 +116,12 @@ theorem axisHyp51ClassicalCore : AxisHyp51ClassicalCore p f := by
   rcases TypeCSetup.mem_closure_pair hz₁c.sq hz₂c.sq hcomm12 hc with rfl | rfl | rfl | rfl
   · exact absurd rfl hc1
   · exact hyp51At_axis_vertex hΩ hS.odd hS.five hS.below
-      (Vertex.not_subset_center hS.nonabelian hc1) hA.mem₁ hA.cls₁ (hpsp K₁ hA.mem₁ c hA.cls₁)
+      (not_subset_center_of_ne_one hS.nonabelian hc1) hA.mem₁ hA.cls₁ (hpsp K₁ hA.mem₁ c hA.cls₁)
       ⟨hA.mem₂, hA.tq₂₁⟩ hA.cls₂ ⟨hA.mem₃, hA.tq₃₁⟩ hA.cls₃ hA.prod hA.ht₁ hA.ht₂ hA.ht₃
       hA.sq₁ hA.sq₂ hA.sq₃ hA.ct₁₂ hA.ct₁₃ hA.ct₂₃ hA.elem hA.card
   · have hsw := Vertex.axis_swap (z₁ := z₁) (z₂ := c) (t₃ := t₃) hA.ct₁₂
     have h := hyp51At_axis_vertex hΩ hS.odd hS.five hS.below
-      (Vertex.not_subset_center hS.nonabelian hc1) hA.mem₂ hA.cls₂ (hpsp K₂ hA.mem₂ c hA.cls₂)
+      (not_subset_center_of_ne_one hS.nonabelian hc1) hA.mem₂ hA.cls₂ (hpsp K₂ hA.mem₂ c hA.cls₂)
       ⟨hA.mem₁, hA.tq₁₂⟩ hA.cls₁ ⟨hA.mem₃, hA.tq₃₂⟩ hA.cls₃ (hcomm12.symm.trans hA.prod) hA.ht₂
       hA.ht₁ hA.ht₃ hA.sq₂ hA.sq₁ hA.sq₃ hA.ct₁₂.symm hA.ct₂₃ hA.ct₁₃ (hsw ▸ hA.elem)
       (hsw ▸ hA.card)
@@ -139,7 +131,7 @@ theorem axisHyp51ClassicalCore : AxisHyp51ClassicalCore p f := by
     have h31 : z₃ * z₁ = z₂ := by
       rw [← hA.prod, mul_assoc, ← hcomm12, ← mul_assoc, hz₁c.sq, one_mul]
     have h := hyp51At_axis_vertex hΩ hS.odd hS.five hS.below
-      (Vertex.not_subset_center hS.nonabelian hz₃1) hA.mem₃ hA.cls₃ (hpsp K₃ hA.mem₃ z₃ hA.cls₃)
+      (not_subset_center_of_ne_one hS.nonabelian hz₃1) hA.mem₃ hA.cls₃ (hpsp K₃ hA.mem₃ z₃ hA.cls₃)
       ⟨hA.mem₁, hA.tq₁₃⟩ hA.cls₁ ⟨hA.mem₂, hA.tq₂₃⟩ hA.cls₂ h31 hA.ht₃ hA.ht₁ hA.ht₂ hA.sq₃
       hA.sq₁ hA.sq₂ hA.ct₁₃.symm hA.ct₂₃.symm hA.ct₁₂ (hro ▸ hA.elem) (hro ▸ hA.card)
     rw [hro] at h

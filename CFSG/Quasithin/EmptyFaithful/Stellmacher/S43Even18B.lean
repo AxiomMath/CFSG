@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43EvenDefs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -36,7 +40,7 @@ theorem Zv_le_Estar (hA : F53Amalgam H M S) (hWs : Wn α ≤ stab α) (hZW : Zv 
 
 theorem stab_le_normalizer_Estar (hA : F53Amalgam H M S) (hWs : Wn α ≤ stab α) :
     stab α ≤ Subgroup.normalizer (Estar α : Set G) := by
-  refine Sit43.le_normalizer_of_conj_mem fun g hg y hy => ?_
+  refine CFSG.le_normalizer_of_conj fun g hg y hy => ?_
   obtain ⟨hyW, hy'⟩ := (mem_Estar_iff hA hWs).mp hy
   refine (mem_Estar_iff hA hWs).mpr ⟨(Subgroup.mem_normalizer_iff.mp
     (stab_le_normalizer_Wn α hg) y).mp hyW, fun a ha => ?_⟩
@@ -138,7 +142,7 @@ theorem relIndex_fixSecIn_Qst_le (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (h
     (hβ : β ∈ nbrs α) {N : Subgroup G} (hN : IsOrthSec (stab α) (Zv α) N) (hZN : Zv α ≤ N)
     (hNs : N ≤ stab α) : (Zv α).relIndex (fixSecIn (Qst β) (Zv α) N) ≤ 4 := by
   obtain ⟨hn, Ψ, β', hΨs, hkΨ, hsd, hPS, hT⟩ := exists_normalized_orth hA h26 hs hβ hN
-  have hQs : Qst β ≤ stab α := inf_le_left.trans (Qv_le_stab_of_mem_nbrs hA (nbrs_symm hβ))
+  have hQs : Qst β ≤ stab α := inf_le_left.trans (Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hβ))
   have h1 := hsd.relIndex_fixSecIn hZN hQs
   have h2 := hsd.relIndex_eq
   rw [card_orth] at h2
@@ -146,7 +150,7 @@ theorem relIndex_fixSecIn_Qst_le (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (h
     fun w hw σ hσ => hw σ (hT hσ)
   have h3 : (fixW orth S5That).index = 4 := by
     have h := Subgroup.card_mul_index (fixW orth S5That)
-    rw [card_fixW_orth_S5That, card_orth] at h
+    rw [CFSG.Quasithin.F53Push.card_fixW_That, card_orth] at h
     omega
   have h4 : 4 ≤ (fixSecIn (Qst β) (Zv α) N).relIndex N := by
     rw [h1, ← h3]
@@ -177,7 +181,7 @@ theorem proj_eq (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   have hVEn : Vn β ≤ Subgroup.normalizer (Estar α : Set G) := (hVW.trans hWs).trans hEn
   have hNEn : N ≤ Subgroup.normalizer (Estar α : Set G) := hNs.trans hEn
   have hNZ : N ≤ Subgroup.normalizer (Zv α : Set G) := hNs.trans (stab_le_normalizer_Zv hA α)
-  have hQs : Qst β ≤ stab α := inf_le_left.trans (Qv_le_stab_of_mem_nbrs hA (nbrs_symm hβ))
+  have hQs : Qst β ≤ stab α := inf_le_left.trans (Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hβ))
   have hle : (Vn β ⊔ Estar α) ⊓ N ≤ fixSecIn (Qst β) (Zv α) N := by
     intro y hy
     refine (mem_fixSecIn_iff hNZ).mpr ⟨hy.2, fun q hq => ?_⟩
@@ -193,7 +197,7 @@ theorem proj_eq (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     rw [e1]
     exact (Zv α).mul_mem h1 h3
   set P := (Vn β ⊔ Estar α) ⊓ N with hP
-  have hZP : Zv α ≤ P := le_inf ((Sit43.Zv_le_Vn hβ).trans le_sup_left) hZN
+  have hZP : Zv α ≤ P := le_inf ((F53B3.O2.Zv_mu_le_Vn hβ).trans le_sup_left) hZN
   have hPE : Estar α ⊓ P = Zv α := by
     apply le_antisymm
     · rw [← hinf]
@@ -214,8 +218,8 @@ theorem proj_eq (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
       ((le_sup_left : P ≤ P ⊔ Estar α) hnP)
   have hPn : P ≤ Subgroup.normalizer (Estar α : Set G) := inf_le_right.trans hNEn
   have h4 : (Zv α).relIndex P = 4 := by
-    rw [← hPE, Subgroup.inf_relIndex_right, ← relIndex_sup_eq_of_le_normalizer hPn, hPsup,
-      relIndex_sup_eq_of_le_normalizer hVEn, ← Subgroup.inf_relIndex_right, inf_comm, hVE]
+    rw [← hPE, Subgroup.inf_relIndex_right, ← relIndex_sup_right_of_le_normalizer hPn, hPsup,
+      relIndex_sup_right_of_le_normalizer hVEn, ← Subgroup.inf_relIndex_right, inf_comm, hVE]
     exact hs.relIndex_Zv_Vn hs.vα hβ hD4
   have hfix := relIndex_fixSecIn_Qst_le hA h26 hs hβ hN hZN hNs
   have hFN : fixSecIn (Qst β) (Zv α) N ≤ N := fun y hy => ((mem_fixSecIn_iff hNZ).mp hy).1

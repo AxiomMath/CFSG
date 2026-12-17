@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87ReeCent
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvRee
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieReeCover
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,25 +13,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 open Subgroup CFSG CFSG.Blueprint CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.Local
 open scoped commutatorElement
-
-theorem reeTitsModel_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G') {f : ℕ}
-    (h : ReeTitsModel G .twistedG2 3 f) : ReeTitsModel G' .twistedG2 3 f := by
-  have h' := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e (t := .twistedG2) (n := 0) (p := 3)
-    (f := f) (Or.inr (Or.inr (Or.inl ⟨rfl, by simp [reeTitsTags], h⟩)))
-  rcases h' with ⟨hh, -⟩ | ⟨-, hh, -⟩ | ⟨-, -, hR⟩ | ⟨-, hh, -⟩
-  · exact absurd hh (by decide)
-  · exact absurd hh (by decide)
-  · exact hR
-  · exact absurd hh (by decide)
-
-theorem reeTitsModel_of_FRee {Y : Type} [Group Y] (h : FRee Y) : ∃ f : ℕ, ReeTitsModel Y .twistedG2 3 f := by
-  obtain ⟨f, -, hlie⟩ := h
-  refine ⟨f, ?_⟩
-  rcases hlie with ⟨hh, -⟩ | ⟨-, hh, -⟩ | ⟨-, -, hR⟩ | ⟨-, hh, -⟩
-  · exact absurd hh (by decide)
-  · exact absurd hh (by decide)
-  · exact hR
-  · exact absurd hh (by decide)
 
 theorem cell87_FRee :
     Cell87 FRee := by
@@ -49,14 +31,14 @@ theorem cell87_FRee :
   have hKc : K.Characteristic := LocalCores.layer_characteristic
   have hKn : K.Normal := inferInstance
   obtain ⟨hgen, hq, hcen, -⟩ := hyp
-  obtain ⟨f, hR⟩ := reeTitsModel_of_FRee hF
+  obtain ⟨f, hR⟩ := Ivk8.kn_ree_model hF
   have hKq : CFSG.Open.IsQuasisimple ↥K := ⟨hq.1.commutator_eq_top, hq.2.1⟩
   have hZ2 : IsPGroup 2 ↥(center ↥K) := by rw [hcen]; exact CFSG.pCore_isPGroup
   have hZ : center ↥K = ⊥ :=
     CFSG.ComponentClassification.RankTwoOddLie.smallReeTwoMultiplierTrivial ↥K hKq hZ2 ⟨f, hR⟩
   let eq0 : (↥K ⧸ center ↥K) ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have hR' : ReeTitsModel ↥K .twistedG2 3 f := reeTitsModel_of_mulEquiv eq0 hR
+  have hR' : ReeTitsModel ↥K .twistedG2 3 f := Ivk8.ree812_model_of_mulEquiv eq0 hR
   have hsimple : IsSimpleGroup ↥K := (eq0.isSimpleGroup_congr).1 hq.2.1
   have hnonab : ∃ a b : ↥K, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hq.2.2
@@ -102,7 +84,7 @@ theorem cell87_FRee :
     exact h2.symm
   have hDn : (K ⊔ centralizer ((K : Subgroup (Sec H₀ H₁)) : Set (Sec H₀ H₁))).Normal := by
     have : (centralizer ((K : Subgroup (Sec H₀ H₁)) : Set (Sec H₀ H₁))).Normal :=
-      normal_centralizer_of_normal K
+      HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal K
     exact Subgroup.sup_normal _ _
   have hzbD : zb ∈ K ⊔ centralizer ((K : Subgroup (Sec H₀ H₁)) : Set (Sec H₀ H₁)) := by
     rw [hzbgc]

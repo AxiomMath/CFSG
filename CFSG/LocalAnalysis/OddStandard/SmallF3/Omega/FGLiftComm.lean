@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Sim
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -10,44 +11,6 @@ open scoped commutatorElement
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem fg_pi_comm (t : OGroup Q) : piOrth Q * t = t * piOrth Q :=
-  (Subgroup.mem_center_iff.mp piOrth_mem_center t).symm
-
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem fg_toProj_eq_or {a b : OGroup Q} (h : toProj Q a = toProj Q b) :
-    a = b ∨ a = piOrth Q * b := by
-  have hmem : a / b ∈ piGroup Q := by
-    refine (QuotientGroup.eq_iff_div_mem (N := piGroup Q)).mp ?_
-    change toProj Q a = toProj Q b
-    exact h
-  rcases mem_piGroup_iff.mp hmem with h1 | h1
-  · left
-    rw [div_eq_mul_inv] at h1
-    exact mul_inv_eq_one.mp h1
-  · right
-    rw [div_eq_mul_inv] at h1
-    rw [← h1]
-    group
-
-private theorem fg_comm_central_left {G : Type*} [Group G] {z : G}
-    (hz : ∀ g : G, z * g = g * z) (x y : G) : ⁅z * x, y⁆ = ⁅x, y⁆ := by
-  have h := hz (x * y * x⁻¹)
-  calc ⁅z * x, y⁆ = (z * (x * y * x⁻¹)) * z⁻¹ * y⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = ((x * y * x⁻¹) * z) * z⁻¹ * y⁻¹ := by rw [h]
-    _ = ⁅x, y⁆ := by simp only [commutatorElement_def]; group
-
-private theorem fg_comm_central_right {G : Type*} [Group G] {z : G}
-    (hz : ∀ g : G, z * g = g * z) (x y : G) : ⁅x, z * y⁆ = ⁅x, y⁆ := by
-  have h := hz (x * y * x⁻¹ * y⁻¹)
-  calc ⁅x, z * y⁆ = (x * z) * y * x⁻¹ * y⁻¹ * z⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = (z * x) * y * x⁻¹ * y⁻¹ * z⁻¹ := by rw [hz x]
-    _ = (z * (x * y * x⁻¹ * y⁻¹)) * z⁻¹ := by group
-    _ = ((x * y * x⁻¹ * y⁻¹) * z) * z⁻¹ := by rw [h]
-    _ = ⁅x, y⁆ := by simp only [commutatorElement_def]; group
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem fg_projSimActO_eq_of_perfect (P : Subgroup (OGroup Q)) (hperf : Group.IsPerfect ↥P)

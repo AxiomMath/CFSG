@@ -144,9 +144,9 @@ theorem exists_pinned_retwist
     exists_frobTwist_restriction (p := 2) hTconn he Q₀ hQ₀T
   obtain ⟨z, hzT, hz⟩ := hlangT h⁻¹ (inv_mem hhT)
   let zA : adjointGroup τ L :=
-    ⟨z, CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup' hzT⟩
+    ⟨z, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hzT⟩
   have hcommT : ∀ u ∈ torusGroup τ L, ∀ v ∈ torusGroup τ L, u * v = v * u :=
-    fun u hu v hv => CFSG.StandardType.LayerExc.commute_of_mem_torusGroup hu hv
+    fun u hu v hv => RankThree.Chevalley.commute_of_mem_torusGroup hu hv
   have hF₀_eval : ∀ y : adjointGroup τ L,
       (F₀ y : ModGL τ L) = h * frobTwistGL τ L 2 e Q₀ (y : ModGL τ L) * h⁻¹ := by
     intro y

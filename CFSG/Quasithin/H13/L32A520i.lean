@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A520h
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -269,7 +270,7 @@ theorem D_le_c0 : dT T L V H Y ≤ c0 H Y := fun _ hd => C.c1_inf_le_c0 hd.2 (C.
 
 theorem D_sylow_c1 : fusionIsSylowIn 2 (dT T L V H Y) (c1 T L V H Y) :=
   fusionIsSylowIn_inf_of_le_normalizer' (fusionIsSylowIn_of_isSylowTwoOf
-    (isSylowTwoOf_of_quasithinIsSylowTwo C.S.hyp.fsu.sylow C.TH)) (c1_le_H T L V H Y) C.H_le_N_c1
+    (isSylowTwoOf_of_isSylowTwo C.S.hyp.fsu.sylow C.TH)) (c1_le_H T L V H Y) C.H_le_N_c1
 
 theorem D_sylow_c0 : fusionIsSylowIn 2 (dT T L V H Y) (c0 H Y) :=
   ⟨C.D_le_c0, C.D_sylow_c1.2.1, fun P hP hPp hDP =>

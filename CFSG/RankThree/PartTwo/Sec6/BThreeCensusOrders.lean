@@ -19,6 +19,8 @@ import CFSG.Sporadic.He.Simple
 import CFSG.Sporadic.ON.Simple
 import CFSG.Models.PGLOrders
 import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -161,12 +163,6 @@ theorem threePrimeB3_tits
   refine threePrimeB3_of_dvd (M := 17971200) (B := 5) ?_ (by norm_num) (by norm_num) (by decide)
   rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Schreier.Tits.card_titsD]
 
-theorem card_SL_galoisField (n p e : ℕ) [Fact p.Prime] [NeZero n] (he : e ≠ 0) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin n) (GaloisField p e)) =
-      (∏ i : Fin n, ((p ^ e) ^ n - (p ^ e) ^ (i : ℕ))) / (p ^ e - 1) := by
-  have : Fintype (GaloisField p e) := Fintype.ofFinite _
-  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, GaloisField.card p e he]
-
 theorem card_projSU_five_four_dvd : Nat.card (projSU 5 2 2) ∣ 4 ^ 10 * 254840625 := by
   have hSU := CFSG.RankThree.PartTwo.Census.card_statedSU_five_four
     (CFSG.RankThree.PartTwo.Sec4.unitaryFieldData_galoisField 2 2 (by norm_num))
@@ -174,9 +170,6 @@ theorem card_projSU_five_four_dvd : Nat.card (projSU 5 2 2) ∣ 4 ^ 10 * 2548406
     Nat.finite_of_card_ne_zero (by rw [hSU]; norm_num)
   rw [← hSU]
   exact CFSG.RankThree.PartTwo.Sec4.card_projSU_dvd 5 2 2
-
-theorem card_projSp_three_two : Nat.card (projSp 3 (GaloisField 2 1)) = 1451520 :=
-  CFSG.PGLModel.card_projSp_three_two
 
 theorem threePrimeB3_seven [Finite X]
     (hX : Nonempty (X ≃* projSL 5 (GaloisField 2 1)) ∨
@@ -191,19 +184,11 @@ theorem threePrimeB3_seven [Finite X]
     decide
   · refine threePrimeB3_of_dvd (M := 1451520) (B := 5) ?_ (by norm_num) (by norm_num)
       (by decide)
-    rw [Nat.card_congr e.toEquiv, card_projSp_three_two]
+    rw [Nat.card_congr e.toEquiv, PGLModel.card_projSp_three_two]
   · refine threePrimeB3_of_dvd (M := 4 ^ 10 * 254840625) (B := 11) ?_ (by norm_num)
       (by norm_num) (by decide)
     rw [Nat.card_congr e.toEquiv]
     exact card_projSU_five_four_dvd
-
-theorem card_projSU_four_three : Nat.card (projSU 4 3 1) = 3265920 :=
-  CFSG.PGLModel.card_projSU_four_three
-
-theorem card_projSU_three_three_dvd {e : ℕ} (he : 1 ≤ e) :
-    Nat.card (projSU 3 3 e) ∣ (3 ^ e) ^ 3 * (((3 ^ e) ^ 2 - 1) * ((3 ^ e) ^ 3 + 1)) := by
-  rw [← CFSG.RankThree.PartTwo.KFacts.KS14.card_projSU_three_mul_gcd 3 e he]
-  exact Dvd.intro _ rfl
 
 theorem dvd_two_of_mul_suzukiOrder_dvd_L39 (a : ℕ) (ha : 1 ≤ a) (n : ℕ)
     (hn : n * suzukiOrder a ∣ 42456960) (h3 : ¬ 3 ∣ n) : n ∣ 2 := by
@@ -265,7 +250,7 @@ theorem threePrimeB3_eight
     · exact CFSG.RankThree.PartTwo.Sec4.Item426.not_five_dvd_card_of_G2_three hG h
   · refine threePrimeB3_of_dvd (M := 6 * 3265920) (B := 5) ?_ (by norm_num) (by norm_num)
       (by decide)
-    rw [card_eq_card_center_mul, Nat.card_congr f.toEquiv, card_projSU_four_three]
+    rw [card_eq_card_center_mul, Nat.card_congr f.toEquiv, PGLModel.card_projSU_four_three]
     refine Nat.mul_dvd_mul_right ?_ _
     have h0 : 0 < Nat.card (Subgroup.center X) := Nat.card_pos
     interval_cases (Nat.card (Subgroup.center X)) <;> norm_num

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KP2Alternating10
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -9,38 +13,12 @@ namespace CFSG.RankThree.PartTwo.KFacts.K412
 open Equiv Subgroup CFSG.RankThree.PartTwo.KFacts.KP2
 open scoped Pointwise
 
-theorem exists_conj_le_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {E : Subgroup G} (hE : IsPGroup p E) (P : Sylow p G) :
-    ∃ g : G, E.map (MulAut.conj g).toMonoidHom ≤ P := by
-  obtain ⟨Q, hQ⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q P
-  refine ⟨g, ?_⟩
-  rintro _ ⟨y, hy, rfl⟩
-  have h1 : MulAut.conj g • y ∈ MulAut.conj g • (Q : Subgroup G) :=
-    Subgroup.smul_mem_pointwise_smul y (MulAut.conj g) (Q : Subgroup G) (hQ hy)
-  rw [← Sylow.coe_subgroup_smul, hg] at h1
-  exact h1
-
 theorem map_conj_comm {G : Type*} [Group G] {E : Subgroup G} (g : G)
     (hab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) :
     ∀ x ∈ E.map (MulAut.conj g).toMonoidHom, ∀ y ∈ E.map (MulAut.conj g).toMonoidHom,
       x * y = y * x := by
   rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
   rw [← map_mul, ← map_mul, hab x hx y hy]
-
-theorem card_map_conj {G : Type*} [Group G] (E : Subgroup G) (g : G) :
-    Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem card_perm_seven : Nat.card (Perm (Fin 7)) = 5040 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem not_three_dvd_index_of_card_nine {E : Subgroup (Perm (Fin 7))} (h9 : Nat.card E = 9) :
-    ¬ 3 ∣ E.index := by
-  have h := E.card_mul_index
-  rw [h9, card_perm_seven] at h
-  omega
 
 theorem exists_conj_eq_eNine {E : Subgroup (Perm (Fin 7))} (h9 : Nat.card E = 9) :
     ∃ g : Perm (Fin 7), E.map (MulAut.conj g).toMonoidHom = eNine := by

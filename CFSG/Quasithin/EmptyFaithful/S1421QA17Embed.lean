@@ -28,10 +28,6 @@ private theorem QM_comm_or_central : ∀ p : QM, p ≠ 1 →
     p = QM.z ∨ ∃ q : QM, q * p * q⁻¹ * p⁻¹ = QM.z := by
   decide +kernel
 
-private theorem card_QM' : Nat.card QM = 32 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
 theorem _root_.CFSG.Quasithin.IsQ8D8.nonempty_mulEquiv_QM (h : IsQ8D8 P) :
     Nonempty (P ≃* QM) := by
   have hfin : Finite P := Nat.finite_of_card_ne_zero (by rw [h.1]; norm_num)
@@ -71,7 +67,7 @@ theorem _root_.CFSG.Quasithin.IsQ8D8.nonempty_mulEquiv_QM (h : IsQ8D8 P) :
       rw [hq, hχz] at this
       exact hφne this
   have hbij : Function.Bijective hrel.liftHom :=
-    (Nat.bijective_iff_injective_and_card _).mpr ⟨hinj, by rw [card_QM', h.1]⟩
+    (Nat.bijective_iff_injective_and_card _).mpr ⟨hinj, by rw [card_QM, h.1]⟩
   exact ⟨(MulEquiv.ofBijective hrel.liftHom hbij).symm⟩
 
 end Model
@@ -79,9 +75,6 @@ end Model
 section Action
 
 variable {G : Type} [Group G]
-
-private theorem linePerm_conj' (p : QM) : linePerm (MulAut.conj p) = 1 :=
-  Equiv.ext fun j => (linePerm_eq (conj_x p j)).trans (Perm.one_apply j).symm
 
 theorem exists_hom_perm5 {H Q : Subgroup G} (hQH : Q ≤ H)
     (hQn : H ≤ Subgroup.normalizer (Q : Set G)) (hQ : IsQ8D8 ↥Q)
@@ -132,7 +125,7 @@ theorem exists_hom_perm5 {H Q : Subgroup G} (hQH : Q ≤ H)
       rw [hρq]
       simp [MulAut.congr_apply, MulAut.conj_apply]
     show linePerm ((MulAut.congr χ).toMonoidHom (ρ g)) = 1
-    rw [this, linePerm_conj']
+    rw [this, J2Cz.linePerm_conj]
 
 theorem card_eq_mul_card_range {H Q : Subgroup G} (hQH : Q ≤ H) (hQ : IsQ8D8 ↥Q)
     {θ : ↥H →* Equiv.Perm (Fin 5)} (hker : θ.ker = Q.subgroupOf H) :

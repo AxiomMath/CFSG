@@ -230,3 +230,63 @@ public structure Hyp12 {G : Type u} [Group G] [Finite G] (c : Hyp11 G) where
     ∀ u : ↥c.H0, (u : G) ∈ c.U → lam u = 1}
 
 end CFSG.BenderGlauberman
+
+end
+
+namespace CFSG.BenderGlauberman
+open CFSG
+open scoped BigOperators
+open scoped commutatorElement
+open scoped Pointwise
+open GorensteinWalter
+open Theory.Character
+universe u
+variable {G : Type u} [Group G] [Fintype G] (c : Hyp11 G)
+
+/-- `U ≤ H`: the odd core of `H` lies in `H`. -/
+public lemma _root_.CFSG.BenderGlauberman.U_le_H_s4 (c : Hyp11 G) : (c.U : Subgroup G) ≤ c.H := by
+  intro u hu
+  have huU : u ∈ (pPrimeCore 2 c.H).map c.H.subtype := by
+    simpa [Hyp11.U, oddCoreOf] using hu
+  exact _root_.IsMemLE.le_iff_mem_imp_mem.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
+
+end CFSG.BenderGlauberman
+
+namespace CFSG.BenderGlauberman
+open CFSG
+universe u
+variable {G : Type u} [Group G] [Fintype G]
+
+/-- `K ≤ K₁`. -/
+public theorem K_le_K1 (c : Hyp11 G) [Hyp11KData c] : c.K ≤ c.K1 := by
+  change c.K1 ⊓ c.K2 ≤ c.K1
+  exact inf_le_left
+
+end CFSG.BenderGlauberman
+
+namespace CFSG.BenderGlauberman
+open CFSG
+universe u
+variable {G : Type u} [Group G] [Fintype G]
+
+/-- `K ≤ K₂`. -/
+public theorem K_le_K2 (c : Hyp11 G) [Hyp11KData c] : c.K ≤ c.K2 := by
+  change c.K1 ⊓ c.K2 ≤ c.K2
+  exact inf_le_right
+
+end CFSG.BenderGlauberman
+
+namespace CFSG.BenderGlauberman
+open CFSG
+open scoped BigOperators
+open scoped commutatorElement
+open scoped Pointwise
+universe u
+variable {G : Type u} [Group G] [Finite G] (c : Hyp11 G)
+
+/-- `O(H) ≤ H`. -/
+public lemma U_le_H (c : Hyp11 G) : c.U ≤ c.H := by
+  intro x hx
+  simpa [Hyp11.U] using (Subgroup.map_subtype_le (pPrimeCore 2 c.H) hx)
+
+end CFSG.BenderGlauberman

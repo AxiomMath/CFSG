@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -43,16 +45,6 @@ noncomputable def mulEquivProdSup {A B : Subgroup G} (hAB : B ≤ centralizer (A
     exact ⟨A.subtype_injective, B.subtype_injective, by simpa only [range_subtype] using hd⟩
   (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr (by
     rw [MonoidHom.noncommCoprod_range, range_subtype, range_subtype]))
-
-theorem map_center_eq_inf_centralizer (L : Subgroup G) :
-    (center L).map L.subtype = L ⊓ centralizer (L : Set G) := by
-  apply le_antisymm
-  · rintro _ ⟨z, hz, rfl⟩
-    exact ⟨z.2, mem_centralizer_iff.2 fun l hl =>
-      congrArg Subtype.val (mem_center_iff.1 hz ⟨l, hl⟩)⟩
-  · rintro x ⟨hxL, hxC⟩
-    exact ⟨⟨x, hxL⟩, mem_center_iff.2 fun l =>
-      Subtype.ext (mem_centralizer_iff.1 hxC l l.2), rfl⟩
 
 theorem mem_sup_centralizer_iff {L : Subgroup G} {g : G} :
     g ∈ L ⊔ centralizer (L : Set G) ↔ ∃ l ∈ L, ∀ x ∈ L, g * x * g⁻¹ = l * x * l⁻¹ := by
@@ -97,7 +89,7 @@ theorem centralizer_singleton_eq_sup_inf {L : Subgroup G} {t : G}
 theorem disjoint_of_le_centralizer_of_center_eq_bot {L R : Subgroup G}
     (hR : R ≤ centralizer (L : Set G)) (hZ : center L = ⊥) : Disjoint L R := by
   have h1 : L ⊓ centralizer (L : Set G) = ⊥ := by
-    rw [← map_center_eq_inf_centralizer, hZ, Subgroup.map_bot]
+    rw [← center_map_subtype_eq_inf_centralizer, hZ, Subgroup.map_bot]
   exact disjoint_iff.2 (eq_bot_iff.2 ((inf_le_inf_left L hR).trans h1.le))
 
 theorem normalizerMonoidHom_eq_conj_iff {L : Subgroup G} {g : G}
@@ -116,13 +108,6 @@ theorem normalizer_le_sup_centralizer_of_mulAut_inner {L : Subgroup G}
   intro g hg
   obtain ⟨l, hl⟩ := hinner (L.normalizerMonoidHom ⟨g, hg⟩)
   exact mem_sup_centralizer_iff.2 ⟨l, l.2, (normalizerMonoidHom_eq_conj_iff hg l).1 hl⟩
-
-theorem normal_range_conj (Y : Type*) [Group Y] : ((MulAut.conj : Y →* MulAut Y).range).Normal := by
-  constructor
-  rintro _ ⟨y, rfl⟩ β
-  refine ⟨β y, ?_⟩
-  ext x
-  simp [MulAut.conj_apply]
 
 theorem mulAut_inner_of_inner_centerQuotient {L : Type*} [Group L] (hL : commutator L = ⊤)
     (hinner : ∀ α : MulAut (L ⧸ center L), ∃ q, α = MulAut.conj q) (α : MulAut L) :
@@ -202,3 +187,45 @@ theorem exists_map_center_eq_zpowers {L : Subgroup G} (hZ : Nat.card (center L) 
 end Commuting
 
 end CFSG.EvenSporadicStandard
+
+end
+
+namespace CFSG.EvenSporadicStandard.M23Std
+open Subgroup
+
+public theorem natCard_sup_eq_mul {Y : Type*} [Group Y] {H₁ H₂ : Subgroup Y}
+    (hcomm : H₂ ≤ centralizer (H₁ : Set Y)) (hdisj : Disjoint H₁ H₂) :
+    Nat.card ↥(H₁ ⊔ H₂) = Nat.card H₁ * Nat.card H₂ := by
+  rw [← Nat.card_prod]
+  exact (Nat.card_congr (mulEquivProdSup hcomm hdisj).toEquiv).symm
+
+end CFSG.EvenSporadicStandard.M23Std
+
+namespace CFSG.EvenSporadicStandard.HSStd
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.EvenSporadicStandard.ThStd.isPGroup_sup_of_commute {A B : Subgroup G} (hA : IsPGroup 2 A) (hB : IsPGroup 2 B)
+    (hAB : B ≤ centralizer (A : Set G)) : IsPGroup 2 (A ⊔ B : Subgroup G) := by
+  rw [IsPGroup.iff_orderOf]
+  rintro ⟨x, hx⟩
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hAB hx
+  obtain ⟨i, hi⟩ := (IsPGroup.iff_orderOf.mp hA) ⟨a, ha⟩
+  obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.mp hB) ⟨b, hb⟩
+  rw [Subgroup.orderOf_mk] at hi hj
+  have hcomm : Commute a b := (mem_centralizer_iff.mp (hAB hb) a ha)
+  have hdvd := hcomm.orderOf_mul_dvd_lcm
+  rw [hi, hj] at hdvd
+  have hl : Nat.lcm (2 ^ i) (2 ^ j) = 2 ^ (max i j : ℕ) := by
+    rcases le_total i j with hij | hij
+    · rw [max_eq_right hij]; exact Nat.lcm_eq_right (pow_dvd_pow 2 hij)
+    · rw [max_eq_left hij]; exact Nat.lcm_eq_left (pow_dvd_pow 2 hij)
+  rw [hl] at hdvd
+  obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
+  refine ⟨k, ?_⟩
+  rw [Subgroup.orderOf_mk]
+  exact hk'
+
+end CFSG.EvenSporadicStandard.HSStd

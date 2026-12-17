@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S12Fuse
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -92,7 +93,7 @@ theorem s12_isReducible12_of_finrank_lt {H : Subgroup S.O}
   refine ⟨S.commSub12 H, ?_, ?_, ?_⟩
   · intro hb
     apply hx1
-    refine Subtype.ext (OrthoF2.eq_one_of_forall_apply_eq fun v => ?_)
+    refine Subtype.ext (eq_one_of_forall_apply_eq fun v => ?_)
     have := commSpace_le_commSub12 hxH (sub_mem_commSpace _ v)
     rw [hb] at this
     exact sub_eq_zero.mp ((Submodule.mem_bot _).mp this)

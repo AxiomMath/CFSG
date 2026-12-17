@@ -1,12 +1,12 @@
 module
 
 public import CFSG.Monster.Existence.TwoPoint.CoPairDefs
-public import CFSG.Monster.Existence.TwoPoint.CoPairCertW2
 public import CFSG.Monster.Existence.TwoPoint.CoPairKOrbit
 public import CFSG.Monster.Existence.TwoPoint.CoPairKEquiv
-public import CFSG.Monster.Existence.TwoPoint.CoPairCertU62
 public import CFSG.Fischer.T46Simple
 public import CFSG.Fischer.Classification.Recognition.PSU6
+public import Certificates.Certificate6043
+public import Certificates.Certificate6045
 
 public noncomputable section
 
@@ -21,14 +21,14 @@ open CFSG.Monster CFSG.Monster.SpinLattice CFSG.Monster.VisCert CFSG.Monster.Vis
 
 theorem natCard_coPair_u62 :
     Nat.card ↥(Kstab v0 ⊓ Kstab coW2) = 9196830720 := by
-  obtain ⟨D, hD⟩ := orbW2K_eq_true
+  obtain ⟨D, hD⟩ := Certificates.certificate6045
   have h := natCard_inf_of_orbit (ncard_orbit_of_orbOK hD)
   rw [show dec seedW2 = coW2 from coW2_eq_dec.symm] at h
   omega
 
 theorem coPair_u62_equiv :
     Nonempty (↥(Kstab v0 ⊓ Kstab coW2) ≃* CFSG.Fischer.T46) := by
-  obtain ⟨D, hok, hSA, hSB⟩ := u62K_eq_true
+  obtain ⟨D, hok, hSA, hSB⟩ := Certificates.certificate6043
   have hτ : ∀ (g : Equiv.Perm (Fin 693)) (T : CFSG.Sporadic.Th.Native.Table),
       CFSG.Sporadic.Th.Rep 693 T g → ∀ i : Fin 693,
         (g i : ℕ) = CFSG.Sporadic.Th.Native.ap T i :=

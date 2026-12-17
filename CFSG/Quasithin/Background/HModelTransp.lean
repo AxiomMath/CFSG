@@ -11,10 +11,6 @@ open CFSG.Open
 
 variable {V W : Type*} [CommGroup V] [CommGroup W]
 
-theorem isElemAbelian_map_hom {G G' : Type*} [Group G] [Group G'] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) (f : G →* G') : IsElemAbelian p (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
 theorem map_le_normalizer_congrHom (e : V ≃* W) {H X : Subgroup (MulAut V)}
     (hXN : X ≤ Subgroup.normalizer (H : Set (MulAut V))) :
     X.map (congrHom e) ≤ Subgroup.normalizer ((H.map (congrHom e) : Subgroup (MulAut W)) :
@@ -69,10 +65,5 @@ theorem map_congrHom_symm_map (e : V ≃* W) (A : Subgroup (MulAut V)) :
   convert Subgroup.map_id A
   ext x v
   simp
-
-theorem isPSL_of_mulEquiv' {X Y : Type} [Group X] [Group Y] {n p f : ℕ} (e : X ≃* Y)
-    (h : IsPSL n p f Y) : IsPSL n p f X := by
-  obtain ⟨hadm, K, _, _, hK, ⟨e'⟩⟩ := h
-  exact ⟨hadm, K, inferInstance, inferInstance, hK, ⟨e.trans e'⟩⟩
 
 end CFSG.Quasithin.H.ZTrans

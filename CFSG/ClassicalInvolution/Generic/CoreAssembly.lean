@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Generic.CoreAssemblyRows
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -49,7 +50,7 @@ theorem coreStep_generic (hb3 : BootTriple p f) (hb : BootNoTriple p f)
     · exact hb G hnab hp2 hq K z hz hBelow hconn hdata hT
   have S : RouteDSetup p f K z := mk_routeDSetup hp2 hq hz hBelow hconn hex hp1
   rcases exists_shape_or_multi S.ih (mem_conjClass_self K) hz
-    (singleton_not_subset_center hnab hz.ne_one) with ⟨a, t, n, hs⟩ | hm
+    (not_subset_center_of_ne_one hnab hz.ne_one) with ⟨a, t, n, hs⟩ | hm
   · exact hshape a t n G hnab K z S hs
   · exact hmulti G hnab K z S hm
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Perm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.MemQz
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

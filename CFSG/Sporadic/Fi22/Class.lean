@@ -49,7 +49,7 @@ theorem actionChecks_parts :
   refine ⟨h1, h2, h3, h4, h5, h6, fun r hr => ?_, h8, h9, h10, h11, fun p hp => ?_⟩
   · obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hr
     exact h7 i hi
-  · have := (allIn_eq_true.1 h12) p (Nat.zero_le _) hp
+  · have := (KS.PK.mth_allIn_iff.1 h12) p (Nat.zero_le _) hp
     simpa only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, or_assoc]
       using this
 
@@ -234,3 +234,15 @@ theorem rep_beta : Rep 3510 orb.beta b := by
   exact (idx_eq_iff hi hlt).2 (conj_b_conjPt hi')
 
 end CFSG.Sporadic.Fi22
+
+end
+
+namespace CFSG.Sporadic.Bridge.Fi22
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Fi22 (a b J orb rep_alpha rep_beta a_inv actionChecks_parts)
+
+public theorem rep_alpha_inv : Rep 3510 orb.alpha a⁻¹ := by
+  rw [a_inv]
+  exact rep_alpha
+
+end CFSG.Sporadic.Bridge.Fi22

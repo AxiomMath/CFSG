@@ -24,7 +24,7 @@ theorem exists_suzukiModel_of_mem_thetaComponentsIn {G : Type} [Group G] [Finite
   have hKX : K ≤ X := le_of_mem_thetaComponentsIn hK
   have h3K : ¬ 3 ∣ Nat.card K := fun h3 => hX3 (h3.trans (Subgroup.card_dvd_of_le hKX))
   have hs := Steps166.isSimpleGroup_thetaQuot_of_not_three_dvd hK h3K
-  have hq := Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423 hK
+  have hq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hnab : ∃ a b : ↥K ⧸ aschbacherSolvableCore 3 ↥K, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hq.2.2
     obtain ⟨a', rfl⟩ := QuotientGroup.mk'_surjective _ a

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGRCAbsIrred
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleDefs
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -80,12 +81,13 @@ theorem ggRS7_pair_symm (A : Subgroup (V ≃ₗ[ZMod 3] V))
   exact hA g hmem ⟨hfr, hsq⟩
 
 theorem ggRS7_indepD {hD : Fin 6 → V} {aD : Fin 6 → Module.Dual (ZMod 3) V}
-    (pairD : ∀ i j, aD i (hD j) = (CartanMatrix.D 6 i j : ZMod 3)) :
+    (pairD : ∀ i j, aD i (hD j) = ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3)) :
     LinearIndependent (ZMod 3) hD := by
   rw [Fintype.linearIndependent_iff]
   intro c hc
   have key : ∀ c : Fin 6 → ZMod 3,
-      (∀ i, ∑ j, c j * (CartanMatrix.D 6 i j : ZMod 3) = 0) → ∀ j, c j = 0 := by
+      (∀ i, ∑ j, c j * ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3) = 0) →
+        ∀ j, c j = 0 := by
     decide +kernel
   exact key c (fun i => by
     have h := congrArg (aD i) hc
@@ -123,20 +125,12 @@ theorem ggRS7_cross_ne {hE : Fin 6 → V} {aD aE : Fin 6 → Module.Dual (ZMod 3
       _ = 0 := by rw [h01, h10, mul_zero]
   exact (by decide : (2 : ZMod 3) * 2 ≠ 0) hcon
 
-private lemma lr6rs_reflTransGen_symm {α : Type*} {r : α → α → Prop}
-    (hsymm : ∀ a b, r a b → r b a) :
-    ∀ {a b}, Relation.ReflTransGen r a b → Relation.ReflTransGen r b a := by
-  intro a b h
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact Relation.ReflTransGen.head (hsymm _ _ hbc) ih
-
 theorem ggRS7_connected (A : Subgroup (V ≃ₗ[ZMod 3] V))
     (hA : ∀ g ∈ A, ¬ (Module.finrank (ZMod 3) (ggLinMove g) = 1 ∧ ∀ v, g (g v - v) = g v - v))
     {hD hE : Fin 6 → V} {aD aE : Fin 6 → Module.Dual (ZMod 3) V}
     (rD rE : Fin 6 → V ≃ₗ[ZMod 3] V) (x : V)
     (rDA : ∀ i, rD i ∈ A) (rEA : ∀ i, rE i ∈ A)
-    (pairD : ∀ i j, aD i (hD j) = (CartanMatrix.D 6 i j : ZMod 3))
+    (pairD : ∀ i j, aD i (hD j) = ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3))
     (pairE : ∀ i j, aE i (hE j) = (CartanMatrix.E 6 i j : ZMod 3))
     (hrD : ∀ i v, rD i v = v - aD i v • hD i) (hrE : ∀ i v, rE i v = v - aE i v • hE i)
     (fixD : ∀ v, (∀ i, aD i v = 0) → v ∈ Submodule.span (ZMod 3) {x}) :
@@ -147,8 +141,9 @@ theorem ggRS7_connected (A : Subgroup (V ≃ₗ[ZMod 3] V))
   let R := fun a b : Fin 6 ⊕ Fin 6 =>
     Sum.elim aD aE a (Sum.elim hD hE b) ≠ 0 ∧
       Sum.elim aD aE b (Sum.elim hD hE a) ≠ 0
-  have hdd : ∀ i j, (CartanMatrix.D 6 i j : ZMod 3) ≠ 0 →
-      (CartanMatrix.D 6 j i : ZMod 3) ≠ 0 → R (Sum.inl i) (Sum.inl j) := by
+  have hdd : ∀ i j, ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3) ≠ 0 →
+      ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev j i : ZMod 3) ≠ 0 →
+        R (Sum.inl i) (Sum.inl j) := by
     intro i j hij hji
     dsimp only [R]
     simp only [Sum.elim_inl]
@@ -194,7 +189,7 @@ theorem ggRS7_connected (A : Subgroup (V ≃ₗ[ZMod 3] V))
   have hji : aE j (hD i) ≠ 0 := by
     intro hzero
     have hb : aD i (hD i) = 2 := by
-      rw [pairD i i, CartanMatrix.D_diag]
+      rw [pairD i i, Matrix.submatrix_apply, CartanMatrix.D_diag]
       norm_num
     have ha : aE j (hE j) = 2 := by
       rw [pairE j j, CartanMatrix.E_diag]
@@ -207,7 +202,7 @@ theorem ggRS7_connected (A : Subgroup (V ≃ₗ[ZMod 3] V))
     exact ⟨hi, hji⟩
   have rev : ∀ {a b : Fin 6 ⊕ Fin 6}, Relation.ReflTransGen R a b →
       Relation.ReflTransGen R b a :=
-    lr6rs_reflTransGen_symm (r := R) (fun _ _ h => ⟨h.2, h.1⟩)
+    reflTransGen_symm (r := R) (fun _ _ h => ⟨h.2, h.1⟩)
   have base : Relation.ReflTransGen R (Sum.inl 0) (Sum.inr 0) :=
     (dconn i).trans ((Relation.ReflTransGen.single hcross).trans (rev (econn j)))
   have toBase : ∀ a, Relation.ReflTransGen R a (Sum.inl 0) := by
@@ -225,7 +220,7 @@ theorem ggRS7_connected (A : Subgroup (V ≃ₗ[ZMod 3] V))
 
 theorem ggRS7_fixA {hD hE : Fin 6 → V} {aD aE : Fin 6 → Module.Dual (ZMod 3) V}
     (rD rE : Fin 6 → V ≃ₗ[ZMod 3] V) (x : V)
-    (pairD : ∀ i j, aD i (hD j) = (CartanMatrix.D 6 i j : ZMod 3))
+    (pairD : ∀ i j, aD i (hD j) = ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3))
     (hrD : ∀ i v, rD i v = v - aD i v • hD i) (hrE : ∀ i v, rE i v = v - aE i v • hE i)
     (fixD : ∀ v, (∀ i, aD i v = 0) → v ∈ Submodule.span (ZMod 3) {x})
     (moves : ∃ i, rE i x ≠ x) :
@@ -243,7 +238,7 @@ theorem ggRS7_fixA {hD hE : Fin 6 → V} {aD aE : Fin 6 → Module.Dual (ZMod 3)
     have hhD : hD i ≠ 0 := by
       intro h0
       have hpi := pairD i i
-      rw [h0, map_zero, CartanMatrix.D_diag] at hpi
+      rw [h0, map_zero, Matrix.submatrix_apply, CartanMatrix.D_diag] at hpi
       exact (by decide : (0 : ZMod 3) ≠ 2) hpi
     exact (smul_eq_zero.mp hzero).resolve_right hhD
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (fixD v haDv)
@@ -261,7 +256,7 @@ theorem ggRS7_fixA {hD hE : Fin 6 → V} {aD aE : Fin 6 → Module.Dual (ZMod 3)
 
 theorem ggRS7_w0 {hD : Fin 6 → V} {aD : Fin 6 → Module.Dual (ZMod 3) V}
     (rD : Fin 6 → V ≃ₗ[ZMod 3] V)
-    (pairD : ∀ i j, aD i (hD j) = (CartanMatrix.D 6 i j : ZMod 3))
+    (pairD : ∀ i j, aD i (hD j) = ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3))
     (hrD : ∀ i v, rD i v = v - aD i v • hD i) :
     ∀ j, ((rD 0 * rD 1 * rD 2 * rD 3 * rD 4 * rD 5) ^ 5) (hD j) = - hD j := by
   let T6 : (Fin 6 → ZMod 3) →ₗ[ZMod 3] V :=
@@ -273,15 +268,17 @@ theorem ggRS7_w0 {hD : Fin 6 → V} {aD : Fin 6 → Module.Dual (ZMod 3) V}
         intro a c
         simp [Finset.smul_sum, smul_smul] }
   let E : Fin 6 → Matrix (Fin 6) (Fin 6) (ZMod 3) := fun i =>
-    Matrix.of fun k j => if k = i then (CartanMatrix.D 6 i j : ZMod 3) else 0
+    Matrix.of fun k j => if k = i then
+        ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3) else 0
   let Rm : Fin 6 → Matrix (Fin 6) (Fin 6) (ZMod 3) := fun i => 1 - E i
   have hEvec : ∀ i c k, ((E i).mulVec c) k =
-      if k = i then ∑ j, (CartanMatrix.D 6 i j : ZMod 3) * c j else 0 := by
+      if k = i then ∑ j, ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3) * c j
+      else 0 := by
     intro i c k
     simp only [E, Matrix.mulVec, Matrix.of_apply]
     by_cases hk : k = i <;> simp [hk, dotProduct]
   have hT6E : ∀ i c, T6 ((E i).mulVec c) =
-      (∑ j, (CartanMatrix.D 6 i j : ZMod 3) * c j) • hD i := by
+      (∑ j, ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3) * c j) • hD i := by
     intro i c
     change (∑ k, ((E i).mulVec c) k • hD k) = _
     rw [Finset.sum_eq_single i
@@ -294,19 +291,21 @@ theorem ggRS7_w0 {hD : Fin 6 → V} {aD : Fin 6 → Module.Dual (ZMod 3) V}
   have hT6 : ∀ i c, rD i (T6 c) = T6 ((Rm i).mulVec c) := by
     intro i c
     have hL : rD i (T6 c) =
-        T6 c - (∑ j, (CartanMatrix.D 6 i j : ZMod 3) * c j) • hD i := by
+        T6 c - (∑ j, ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3) * c j) • hD i := by
       change rD i (∑ j, c j • hD j) =
-        (∑ j, c j • hD j) - (∑ j, (CartanMatrix.D 6 i j : ZMod 3) * c j) • hD i
+        (∑ j, c j • hD j) -
+            (∑ j, ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3) * c j) • hD i
       rw [map_sum]
       have hterm : ∀ j, rD i (c j • hD j) =
-          c j • hD j - (c j * (CartanMatrix.D 6 i j : ZMod 3)) • hD i := by
+          c j • hD j -
+            (c j * ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3)) • hD i := by
         intro j
         rw [map_smul, hrD i (hD j), pairD i j]
         module
       rw [Finset.sum_congr rfl (fun j _ => hterm j), Finset.sum_sub_distrib,
         ← Finset.sum_smul]
-      have hscalar : ∑ j, c j * (CartanMatrix.D 6 i j : ZMod 3) =
-          ∑ j, (CartanMatrix.D 6 i j : ZMod 3) * c j :=
+      have hscalar : ∑ j, c j * ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3) =
+          ∑ j, ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3) * c j :=
         Finset.sum_congr rfl (fun j _ => by rw [mul_comm])
       rw [hscalar]
     rw [hRmvec i c, map_sub, hT6E i c]
@@ -348,7 +347,7 @@ theorem ggRS7_w0 {hD : Fin 6 → V} {aD : Fin 6 → Module.Dual (ZMod 3) V}
 theorem ggRS7_span_top (hdim : Module.finrank (ZMod 3) V = 7)
     {hD hE : Fin 6 → V} {aD aE : Fin 6 → Module.Dual (ZMod 3) V}
     (rD rE : Fin 6 → V ≃ₗ[ZMod 3] V) (x : V)
-    (pairD : ∀ i j, aD i (hD j) = (CartanMatrix.D 6 i j : ZMod 3))
+    (pairD : ∀ i j, aD i (hD j) = ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3))
     (_pairE : ∀ i j, aE i (hE j) = ((CartanMatrix.E 6) i j : ZMod 3))
     (hrD : ∀ i v, rD i v = v - aD i v • hD i) (hrE : ∀ i v, rE i v = v - aE i v • hE i)
     (_hx : x ≠ 0) (_hxD : ∀ i, aD i x = 0)
@@ -547,7 +546,7 @@ theorem ggRootSpan7_holds
     (hdim : Module.finrank (ZMod 3) V = 7)
     (hD hE : Fin 6 → V) (aD aE : Fin 6 → Module.Dual (ZMod 3) V)
     (rD rE : Fin 6 → V ≃ₗ[ZMod 3] V) (x : V)
-    (pairD : ∀ i j, aD i (hD j) = (CartanMatrix.D 6 i j : ZMod 3))
+    (pairD : ∀ i j, aD i (hD j) = ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3))
     (pairE : ∀ i j, aE i (hE j) = (CartanMatrix.E 6 i j : ZMod 3))
     (hrD : ∀ i v, rD i v = v - aD i v • hD i) (hrE : ∀ i v, rE i v = v - aE i v • hE i)
     (hx : x ≠ 0) (hxD : ∀ i, aD i x = 0)
@@ -567,7 +566,7 @@ theorem ggRootSpan7_holds
     · exact hrE i w
   · rintro (i | i)
     · change aD i (hD i) = 2
-      rw [pairD i i, CartanMatrix.D_diag]
+      rw [pairD i i, Matrix.submatrix_apply, CartanMatrix.D_diag]
       norm_num
     · change aE i (hE i) = 2
       rw [pairE i i, CartanMatrix.E_diag]

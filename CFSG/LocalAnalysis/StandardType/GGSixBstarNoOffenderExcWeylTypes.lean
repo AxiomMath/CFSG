@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcWeyl
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeE8
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylowE8Five
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Basic
+import CFSG.Monster.B.Classical.E6AdjointLie
 
 public section
 
@@ -18,10 +19,6 @@ local instance noOffExcFactThree : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 local instance noOffExcFactFive : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
 
 local instance noOffExcFactSeven : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-
-theorem cartan_symm_E6 : ∀ i j : Fin Tag.E6.rank, Tag.E6.cartan i j = Tag.E6.cartan j i := by
-  have h : ∀ i j : Fin 6, decide (Tag.cartanE 6 i j = Tag.cartanE 6 j i) = true := by decide
-  exact fun i j => of_decide_eq_true (h i j)
 
 theorem card_fix_eq_filter {τ : Tag} {p : ℕ} [NeZero p] (ω : List (Fin τ.rank)) :
     Nat.card {x : Fin τ.rank → ZMod p //
@@ -150,13 +147,13 @@ theorem ggWeylNoOffender_E6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p �
     refine ggWeylNoOffender_of_sylow Nat.prime_five
       (S := Subgroup.zpowers ((coxeterSystem .E6).wordProd TableBExc.wordE6Five)) ?_
       (sLevel_cyclic Nat.prime_five TableBExc.orderOf_wordE6Five (k := 4) ?_ (by decide))
-    · rw [index_eq_of_card (by rw [Nat.card_zpowers, TableBExc.orderOf_wordE6Five]) card_weyl_E6
+    · rw [index_eq_of_card (by rw [Nat.card_zpowers, TableBExc.orderOf_wordE6Five]) HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
         (show 5 * 10368 = 51840 by norm_num) (by norm_num)]
       norm_num
-    · rw [card_fix_torusAct_eq cartan_symm_E6]
+    · rw [card_fix_torusAct_eq LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm]
       exact TableBExc.card_fix_wordE6Five
   · refine ggWeylNoOffender_of_not_dvd hp fun h => ?_
-    rw [card_weyl_E6] at h
+    rw [HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6] at h
     rcases prime_eq_of_dvd_smooth hp (a := 7) (b := 4) (c := 1) (d := 0) (by norm_num; exact h)
       with rfl | rfl | rfl | rfl
     · exact hp2 rfl

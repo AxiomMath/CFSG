@@ -12,6 +12,16 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import Batteries.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Certificates.Kernel.KDense.SepSpread
+import CFSG.Shared.Certificates.Kernel.KStep.Laws
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_13
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -24,29 +34,6 @@ open CFSG.KC.MonsterConv.Perm
 namespace MonoAux
 
 open CFSG.KC.Benes (nxor nland nlor nshl nshr nmul nadd nsub ndiv)
-
-theorem xorSum_congr {f g : ℕ → Bool} : ∀ {n}, (∀ i < n, f i = g i) → xorSum f n = xorSum g n
-  | 0, _ => rfl
-  | n + 1, h => by
-    simp only [xorSum]
-    rw [xorSum_congr (fun i hi => h i (by omega)), h n (by omega)]
-
-theorem xorSum_succ (f : ℕ → Bool) : ∀ k, xorSum f (k + 1) = (f 0 ^^ xorSum (fun i => f (i + 1)) k)
-  | 0 => by simp [xorSum]
-  | k + 1 => by rw [xorSum, xorSum_succ f k, xorSum, Bool.xor_assoc]
-
-theorem xorSum_xor (f g : ℕ → Bool) : ∀ n,
-    xorSum (fun i => f i ^^ g i) n = (xorSum f n ^^ xorSum g n)
-  | 0 => rfl
-  | n + 1 => by
-    simp only [xorSum]
-    rw [xorSum_xor f g n]
-    have h4 : ∀ a b c d : Bool, ((a ^^ b) ^^ (c ^^ d)) = ((a ^^ c) ^^ (b ^^ d)) := by decide
-    exact h4 _ _ _ _
-
-theorem xorSum_false : ∀ n, xorSum (fun _ => false) n = false
-  | 0 => rfl
-  | n + 1 => by simp [xorSum, xorSum_false n]
 
 theorem xorSum_single (g : ℕ → Bool) (c0 : ℕ) : ∀ n,
     xorSum (fun c => decide (c = c0) && g c) n = (decide (c0 < n) && g c0)
@@ -78,46 +65,6 @@ theorem xorSum_guard (g : ℕ → Bool) (N : ℕ) : ∀ n,
       rfl
     · rw [show min (n + 1) N = min n N by omega, decide_eq_false h, Bool.false_and, Bool.xor_false]
 
-theorem parN_xorSum : ∀ k a, parN k a = xorSum a.testBit k
-  | 0, _ => rfl
-  | k + 1, a => by
-    have ih := parN_xorSum k (a / 2)
-    have hf : (fun i => a.testBit (i + 1)) = (a / 2).testBit := funext fun i => Nat.testBit_succ a i
-    unfold parN at ih ⊢
-    rw [xorSum_succ, hf, ← ih, popcN, Nat.testBit_zero]
-    rcases Nat.mod_two_eq_zero_or_one a with h | h <;>
-      rcases Nat.mod_two_eq_zero_or_one (popcN k (a / 2)) with h' | h' <;>
-      simp [Nat.add_mod, h, h']
-
-theorem bitN_eq_toNat (x i : ℕ) : bitN x i = (x.testBit i).toNat := by
-  rw [Nat.toNat_testBit]
-  change (x >>> i) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-
-theorem selB_toNat' (b : Bool) (m : ℕ) : selB b.toNat m = if b then m else 0 := by
-  cases b
-  · exact Nat.zero_mul m
-  · exact Nat.one_mul m
-
-theorem testBit_selB_toNat (b : Bool) (m p : ℕ) : (selB b.toNat m).testBit p = (b && m.testBit p) := by
-  rw [selB_toNat']
-  cases b <;> simp
-
-theorem testBit_selB_bitN (x i m p : ℕ) :
-    (selB (bitN x i) m).testBit p = (x.testBit i && m.testBit p) := by
-  rw [bitN_eq_toNat, testBit_selB_toNat]
-
-theorem selB_toNat_lt {b : Bool} {m S : ℕ} (hm : m < 2 ^ S) : selB b.toNat m < 2 ^ S := by
-  rw [selB_toNat']
-  cases b
-  · exact Nat.two_pow_pos S
-  · exact hm
-
-theorem blt_toNat (i j : ℕ) : Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.blt i j) = (decide (i < j)).toNat := by
-  have h : Nat.blt i j = decide (i < j) := Bool.eq_iff_iff.mpr (by simp [Nat.blt_eq])
-  rw [h]
-  cases decide (i < j) <;> rfl
-
 theorem testBit_xorLoop (g : ℕ → ℕ) (p : ℕ) : ∀ n,
     (Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.xor acc (g i)) n).testBit p =
       xorSum (fun i => (g i).testBit p) n
@@ -129,61 +76,17 @@ theorem testBit_xorLoop (g : ℕ → ℕ) (p : ℕ) : ∀ n,
     rw [Nat.testBit_xor, testBit_xorLoop g p n]
     rfl
 
-theorem xorLoop_lt (g : ℕ → ℕ) {S : ℕ} (hg : ∀ i, g i < 2 ^ S) : ∀ n,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.xor acc (g i)) n < 2 ^ S
-  | 0 => Nat.two_pow_pos S
-  | n + 1 => Nat.xor_lt_two_pow (xorLoop_lt g hg n) (hg n)
-
-theorem testBit_orLoop' (g : ℕ → ℕ) (t : ℕ) : ∀ n,
-    (Nat.rec (motive := fun _ => ℕ) 0 (fun k acc => Nat.lor acc (g k)) n).testBit t =
-      decide (∃ k < n, (g k).testBit t = true) := by
-  intro n
-  rw [Bool.eq_iff_iff, decide_eq_true_iff]
-  exact Trace6091.testBit_orLoop g t n
-
-theorem testBit_ones (W q : ℕ) : (ones W).testBit q = decide (q < W) := by
-  rw [Benes.ones_eq, Nat.testBit_two_pow_sub_one]
-
-theorem ones_lt (W : ℕ) : ones W < 2 ^ W := by
-  rw [Benes.ones_eq]
-  exact Nat.sub_lt (Nat.two_pow_pos W) Nat.one_pos
-
-theorem testBit_plane' {S b x p : ℕ} (hp : p < S) :
-    (plane S b x).testBit p = x.testBit (b * S + p) := by
-  change ((x >>> (b * S)) &&& ones S).testBit p = _
-  rw [Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones, decide_eq_true hp, Bool.and_true]
-
-theorem plane_lt' (S b x : ℕ) : plane S b x < 2 ^ S := by
-  change (x >>> (b * S)) &&& ones S < 2 ^ S
-  rw [Benes.ones_eq]
-  exact Benes.land_ones_lt _ _
-
-theorem SX_eq : SX = 2 ^ 17 := rfl
-
-theorem SA_eq : SA = 2 ^ 10 := rfl
-
 theorem SH_eq : SH = 2 ^ 16 := rfl
-
-theorem idPlane_SX {b : ℕ} (hb : b < 17) (p : ℕ) :
-    (idPlane SX b).testBit p = (decide (p < SX) && p.testBit b) :=
-  Benes.idPlane_testBit (k := 17) hb p
-
-theorem idPlane_SA {b : ℕ} (hb : b < 10) (p : ℕ) :
-    (idPlane SA b).testBit p = (decide (p < SA) && p.testBit b) :=
-  Benes.idPlane_testBit (k := 10) hb p
 
 theorem idPlane_lt' {k b : ℕ} (hb : b < k) : idPlane (2 ^ k) b < 2 ^ 2 ^ k :=
   Nat.lt_pow_two_of_testBit _ fun i hi => by
     rw [Benes.idPlane_testBit hb, decide_eq_false (by omega), Bool.false_and]
 
-theorem testBit_mod32 (p : ℕ) {b : ℕ} (hb : b < 5) : p.testBit b = (p % 32).testBit b := by
-  rw [(by rfl : (32 : ℕ) = 2 ^ 5), Nat.testBit_mod_two_pow, decide_eq_true hb, Bool.true_and]
-
-theorem bits34 : ∀ x < 32, (x.testBit 3 && x.testBit 4) = decide (24 ≤ x) := by decide
-
+set_option shiftLeft.threshold 131072 in
+set_option maxRecDepth 1000000 in
 theorem testBit_valW (p : ℕ) : valW.testBit p = decide (p < SX ∧ p % 32 < 24) := by
   change (ones SX ^^^ (idPlane SX 3 &&& idPlane SX 4)).testBit p = _
-  rw [Nat.testBit_xor, Nat.testBit_and, testBit_ones, idPlane_SX (by decide), idPlane_SX (by decide),
+  rw [Nat.testBit_xor, Nat.testBit_and, InitAux.testBit_ones', idPlane_SX (by decide), idPlane_SX (by decide),
     testBit_mod32 p (b := 3) (by decide), testBit_mod32 p (b := 4) (by decide)]
   by_cases hp : p < SX
   · rw [decide_eq_true hp, Bool.true_and, Bool.true_and, bits34 _ (Nat.mod_lt _ (by decide))]
@@ -200,7 +103,7 @@ theorem valW_lt : valW < 2 ^ SX :=
 theorem testBit_valA (p : ℕ) : valA.testBit p = decide (p < SA ∧ p % 32 < 24 ∧ p / 32 < 24) := by
   change ((ones SA ^^^ (idPlane SA 3 &&& idPlane SA 4)) &&&
     (ones SA ^^^ (idPlane SA 8 &&& idPlane SA 9))).testBit p = _
-  rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_xor, Nat.testBit_and, testBit_ones,
+  rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_xor, Nat.testBit_and, InitAux.testBit_ones',
     idPlane_SA (by decide), idPlane_SA (by decide), idPlane_SA (by decide), idPlane_SA (by decide),
     testBit_mod32 p (b := 3) (by decide), testBit_mod32 p (b := 4) (by decide)]
   by_cases hp : p < SA
@@ -235,15 +138,6 @@ theorem testBit_shl_plane {S x c b p : ℕ} (hx : x < 2 ^ S) (hp : p < S) :
     rw [Nat.succ_mul] at h1
     rw [decide_eq_false (by omega), decide_eq_false (by omega)]
     simp
-
-theorem shl_plane_lt {S x c n : ℕ} (hx : x < 2 ^ S) (hc : c < n) :
-    Nat.shiftLeft x (c * S) < 2 ^ (n * S) := by
-  change x <<< (c * S) < _
-  rw [Nat.shiftLeft_eq]
-  have h1 : (c + 1) * S ≤ n * S := Nat.mul_le_mul_right S hc
-  calc x * 2 ^ (c * S) < 2 ^ S * 2 ^ (c * S) := Nat.mul_lt_mul_of_pos_right hx (Nat.two_pow_pos _)
-    _ = 2 ^ ((c + 1) * S) := by rw [← Nat.pow_add, Nat.succ_mul, Nat.add_comm]
-    _ ≤ 2 ^ (n * S) := Nat.pow_le_pow_right (by decide) h1
 
 theorem testBit_planeLoop {S n : ℕ} (h sh : ℕ → ℕ) (hsh : ∀ k, sh k = k * S)
     (hh : ∀ k < n, h k < 2 ^ S) {b p : ℕ} (hb : b < n) (hp : p < S) :
@@ -330,19 +224,6 @@ theorem testBit_packN (f : ℕ → Bool) (k : ℕ) : ∀ n, (packN f n).testBit 
     · simp
     · simp [show ¬ k < n + 1 by omega, show ¬ k < n by omega, show n ≠ k by omega]
 
-theorem packN_lt (f : ℕ → Bool) (n : ℕ) : packN f n < 2 ^ n :=
-  Nat.lt_pow_two_of_testBit _ fun i hi => by rw [testBit_packN, decide_eq_false (by omega)]; rfl
-
-theorem combN_xor (m : ℕ → ℕ) (n x y : ℕ) : combN m n (x ^^^ y) = combN m n x ^^^ combN m n y :=
-  Nat.eq_of_testBit_eq fun k => by
-    rw [Nat.testBit_xor, testBit_combN, testBit_combN, testBit_combN, ← xorSum_xor]
-    exact xorSum_congr fun i _ => by rw [Nat.testBit_xor, Bool.and_xor_distrib_right]
-
-theorem combN_zero (m : ℕ → ℕ) (n : ℕ) : combN m n 0 = 0 :=
-  Nat.eq_of_testBit_eq fun k => by
-    rw [testBit_combN, Nat.zero_testBit]
-    exact (xorSum_congr fun i _ => by simp).trans (xorSum_false n)
-
 theorem combN_congr {m m' : ℕ → ℕ} (a : ℕ) : ∀ {n}, (∀ i < n, m i = m' i) → combN m n a = combN m' n a
   | 0, _ => rfl
   | n + 1, h => by
@@ -376,15 +257,6 @@ theorem combN_two_pow (m : ℕ → ℕ) (i : ℕ) : ∀ n, combN m n (2 ^ i) = i
     · simp
     · simp [show ¬ i < n + 1 by omega, show ¬ i < n by omega, show i ≠ n by omega]
 
-theorem parN_xor (k x y b : ℕ) : parN k ((x ^^^ y) &&& b) = (parN k (x &&& b) ^^ parN k (y &&& b)) := by
-  rw [parN_xorSum, parN_xorSum, parN_xorSum, ← xorSum_xor]
-  exact xorSum_congr fun i _ => by
-    rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_and, Bool.and_xor_distrib_right]
-
-theorem parN_zero (k b : ℕ) : parN k (0 &&& b) = false := by
-  rw [parN_xorSum, Nat.zero_and]
-  exact (xorSum_congr fun i _ => by simp).trans (xorSum_false k)
-
 theorem packPar_xor (u : ℕ → ℕ) (x y : ℕ) :
     packN (fun k => parN 24 ((x ^^^ y) &&& u k)) 12 =
       packN (fun k => parN 24 (x &&& u k)) 12 ^^^ packN (fun k => parN 24 (y &&& u k)) 12 :=
@@ -397,26 +269,11 @@ theorem packPar_zero (u : ℕ → ℕ) : packN (fun k => parN 24 (0 &&& u k)) 12
     rw [testBit_packN, parN_zero]
     simp
 
-theorem dualN_xor (x y : ℕ) : dualN (x ^^^ y) = dualN x ^^^ dualN y := packPar_xor bmaskN x y
-
 theorem dualN_zero : dualN 0 = 0 := packPar_zero bmaskN
 
 theorem coeffN_xor (x y : ℕ) : coeffN (x ^^^ y) = coeffN x ^^^ coeffN y := packPar_xor umaskN x y
 
 theorem coeffN_zero : coeffN 0 = 0 := packPar_zero umaskN
-
-theorem permWordN_xor (p : Array ℕ) (x y : ℕ) :
-    permWordN p (x ^^^ y) = permWordN p x ^^^ permWordN p y := combN_xor _ _ _ _
-
-theorem permWordN_zero (p : Array ℕ) : permWordN p 0 = 0 := combN_zero _ _
-
-theorem coeffN_lt (w : ℕ) : coeffN w < 4096 := packN_lt _ 12
-
-theorem dualN_lt (w : ℕ) : dualN w < 4096 := packN_lt _ 12
-
-theorem permCN_lt (p : Array ℕ) (a : ℕ) : permCN p a < 4096 := coeffN_lt _
-
-theorem permDN_lt (p : Array ℕ) (d : ℕ) : permDN p d < 4096 := dualN_lt _
 
 theorem permCN_lin (p : Array ℕ) (a : ℕ) : permCN p a = combN (fun i => permCN p (2 ^ i)) 12 a := by
   have hL : ∀ x y, coeffN (permWordN p (x ^^^ y)) = coeffN (permWordN p x) ^^^ coeffN (permWordN p y) :=
@@ -429,7 +286,7 @@ theorem permCN_lin (p : Array ℕ) (a : ℕ) : permCN p a = combN (fun i => perm
 
 theorem permDN_lin (p : Array ℕ) (d : ℕ) : permDN p d = combN (fun i => permDN p (2 ^ i)) 12 d := by
   have hL : ∀ x y, dualN (permWordN p (x ^^^ y)) = dualN (permWordN p x) ^^^ dualN (permWordN p y) :=
-    fun x y => by rw [permWordN_xor, dualN_xor]
+    fun x y => by rw [permWordN_xor, kn_dualN_xor]
   have h0 : dualN (permWordN p 0) = 0 := by rw [permWordN_zero, dualN_zero]
   have e := combN_map (L := fun x => dualN (permWordN p x)) hL h0 umaskN d 12
   refine e.trans (combN_congr d fun i hi => ?_)
@@ -444,7 +301,7 @@ theorem thetaRec_bit (x k : ℕ) : ∀ N, (thetaRec N x).testBit k = xorSum (fun
     simp only [thetaRec, xorSum]
     rw [← thetaRec_bit x k N]
     have e : dualN (combN bmaskN N x &&& bmaskN N) = combN (fun m => dualN (bmaskN m &&& bmaskN N)) N x := by
-      rw [combN_and, combN_map dualN_xor dualN_zero]
+      rw [combN_and, combN_map kn_dualN_xor dualN_zero]
     split_ifs with h
     · rw [Nat.testBit_xor, Nat.testBit_xor, e, testBit_combN, h, Bool.true_and, Bool.xor_assoc]
     · rw [Bool.not_eq_true] at h
@@ -455,17 +312,11 @@ theorem thetaRec_lt (x : ℕ) : ∀ N, thetaRec N x < 4096
   | N + 1 => by
     simp only [thetaRec]
     split_ifs
-    · exact Nat.xor_lt_two_pow (n := 12) (Nat.xor_lt_two_pow (thetaRec_lt x N) (packN_lt _ 12))
+    · exact Nat.xor_lt_two_pow (n := 12) (Nat.xor_lt_two_pow (thetaRec_lt x N) (CFSG.KC.KStep.kn_packN_lt _ 12))
         (dualN_lt _)
     · exact thetaRec_lt x N
 
 theorem thetaN_lt (x : ℕ) : thetaN x < 4096 := thetaRec_lt x 12
-
-theorem thetaN_zero : thetaN 0 = 0 :=
-  Nat.eq_of_testBit_eq fun k => by
-    unfold thetaN
-    rw [thetaRec_bit, Nat.zero_testBit]
-    exact (xorSum_congr fun i _ => by simp).trans (xorSum_false 12)
 
 theorem testBit_basisImg {f : ℕ → ℕ} (hf : ∀ i < 12, f (2 ^ i) < 2 ^ 12) {i k : ℕ} (hi : i < 12)
     (hk : k < 12) : (basisImg f).testBit (12 * i + k) = (f (2 ^ i)).testBit k := by
@@ -480,7 +331,7 @@ theorem testBit_basisImg {f : ℕ → ℕ} (hf : ∀ i < 12, f (2 ^ i) < 2 ^ 12)
 theorem plinRow_lt (S MI X k : ℕ) : Nat.rec (motive := fun _ => ℕ) 0 (fun i acc2 => Nat.xor acc2
     (selB (bitN MI (Nat.add (Nat.mul 12 i) k)) (plane S i X))) 12 < 2 ^ S :=
   xorLoop_lt (fun i => selB (bitN MI (Nat.add (Nat.mul 12 i) k)) (plane S i X))
-    (fun i => by rw [bitN_eq_toNat]; exact selB_toNat_lt (plane_lt' S i X)) 12
+    (fun i => by rw [CFSG.KC.Trace6091.bitN_eq]; exact selB_toNat_lt (plane_lt' S i X)) 12
 
 theorem holds_plin {S X p x : ℕ} {f : ℕ → ℕ} (hp : p < S) (hf : ∀ i < 12, f (2 ^ i) < 2 ^ 12)
     (hX : Holds 12 S X p x) :
@@ -492,8 +343,8 @@ theorem holds_plin {S X p x : ℕ} {f : ℕ → ℕ} (hp : p < S) (hf : ∀ i < 
   refine (testBit_xorLoop (fun i => selB (bitN (basisImg f) (Nat.add (Nat.mul 12 i) k)) (plane S i X))
     p 12).trans ?_
   rw [testBit_combN]
-  exact xorSum_congr fun i hi => by
-    rw [testBit_selB_bitN, testBit_plane' hp, hX i hi]
+  exact CFSG.KC.KStep.kn_xorSum_congr fun i hi => by
+    rw [RhoAux.testBit_selB_bitN, testBit_plane' hp, hX i hi]
     change ((basisImg f).testBit (12 * i + k) && _) = _
     rw [testBit_basisImg hf hi hk, Bool.and_comm]
 
@@ -510,8 +361,8 @@ theorem testBit_constP {S c m k p : ℕ} (hm : m < 2 ^ S) (hk : k < 12) (hp : p 
     (constP S c m).testBit (k * S + p) = (c.testBit k && m.testBit p) := by
   unfold constP
   refine (testBit_planeLoop (n := 12) (fun k => selB (bitN c k) m) (fun k => Nat.mul k S) (fun _ => rfl)
-    (fun k _ => by rw [bitN_eq_toNat]; exact selB_toNat_lt hm) hk hp).trans ?_
-  rw [testBit_selB_bitN]
+    (fun k _ => by rw [CFSG.KC.Trace6091.bitN_eq]; exact selB_toNat_lt hm) hk hp).trans ?_
+  rw [RhoAux.testBit_selB_bitN]
 
 @[expose] noncomputable def thetaInner (S X n : ℕ) : ℕ :=
   Nat.rec (motive := fun _ => ℕ) 0 (fun m acc2 => Nat.xor acc2
@@ -524,11 +375,11 @@ theorem holds_thetaPl {S X p x : ℕ} (hp : p < S) (hX : Holds 12 S X p x) :
   refine (testBit_xorLoop (fun n => Nat.land (repP S 12 (plane S n X))
     (Nat.xor (constP S (packBetaT n) (ones S)) (thetaInner S X n))) (k * S + p) 12).trans ?_
   rw [thetaRec_bit]
-  refine xorSum_congr fun n hn => ?_
+  refine CFSG.KC.KStep.kn_xorSum_congr fun n hn => ?_
   change ((repP S 12 (plane S n X)) &&& (constP S (packBetaT n) (ones S) ^^^
     thetaInner S X n)).testBit (k * S + p) = _
   rw [Nat.testBit_and, Nat.testBit_xor, testBit_repP (plane_lt' S n X) hk hp, testBit_plane' hp,
-    hX n hn, testBit_constP (ones_lt S) hk hp, testBit_ones, decide_eq_true hp, Bool.and_true]
+    hX n hn, testBit_constP (ones_lt S) hk hp, InitAux.testBit_ones', decide_eq_true hp, Bool.and_true]
   have h1 : (packBetaT n).testBit k = (packN (betaN n) 12).testBit k := by
     rw [Trace6091.packBetaT_eq n hn, ← CFSG.Monster.B.Rep4371.native_packN,
       ← CFSG.Monster.B.Rep4371.native_betaN]
@@ -538,8 +389,8 @@ theorem holds_thetaPl {S X p x : ℕ} (hp : p < S) (hX : Holds 12 S X p x) :
   unfold thetaInner
   rw [testBit_xorLoop (fun m => selB (Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.blt m n))
       (constP S (dualT (Nat.land (bmT m) (bmT n))) (plane S m X)))]
-  refine congrArg _ (congrArg _ (xorSum_congr fun m hm => ?_))
-  rw [blt_toNat, testBit_selB_toNat, testBit_constP (plane_lt' S m X) hk hp, testBit_plane' hp, hX m hm,
+  refine congrArg _ (congrArg _ (CFSG.KC.KStep.kn_xorSum_congr fun m hm => ?_))
+  rw [Trace6091.blt_toNat, testBit_selB_toNat, testBit_constP (plane_lt' S m X) hk hp, testBit_plane' hp, hX m hm,
     Trace6091.dualT_eq, Benes.nland, Trace6091.bmT_eq m hm, Trace6091.bmT_eq n hn,
     ← CFSG.Monster.B.Rep4371.native_dualN, ← CFSG.Monster.B.Rep4371.native_bmaskN]
   cases x.testBit m <;> cases decide (m < n) <;> simp
@@ -561,33 +412,16 @@ theorem testBit_quadPl {S BT X p x : ℕ} (hp : p < S) (hX : Holds 12 S X p x) :
       decide (i < j) && x.testBit i && x.testBit j && BT.testBit (12 * i + j)) 12) 12 := by
   unfold quadPl
   refine (testBit_xorLoop (fun i => Nat.land (plane S i X) (quadInner S BT X i)) p 12).trans ?_
-  refine xorSum_congr fun i hi => ?_
+  refine CFSG.KC.KStep.kn_xorSum_congr fun i hi => ?_
   change (plane S i X &&& quadInner S BT X i).testBit p = _
   unfold quadInner
   rw [Nat.testBit_and, testBit_plane' hp, hX i hi, testBit_xorLoop (fun j => selB (Nat.land
     (Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.blt i j)) (bitN BT (Nat.add (Nat.mul 12 i) j)))
       (plane S j X)), and_xorSum]
-  refine xorSum_congr fun j hj => ?_
-  rw [blt_toNat, bitN_eq_toNat, Benes.nland, ← Trace6091.toNat_and, testBit_selB_toNat,
+  refine CFSG.KC.KStep.kn_xorSum_congr fun j hj => ?_
+  rw [Trace6091.blt_toNat, CFSG.KC.Trace6091.bitN_eq, Benes.nland, ← Trace6091.toNat_and, testBit_selB_toNat,
     testBit_plane' hp, hX j hj]
   cases decide (i < j) <;> cases x.testBit i <;> cases x.testBit j <;> simp
-
-theorem quadPl_lt (S BT X : ℕ) : quadPl S BT X < 2 ^ S := by
-  unfold quadPl
-  refine xorLoop_lt (fun i => Nat.land (plane S i X) (quadInner S BT X i)) (fun i => ?_) 12
-  exact Nat.lt_of_le_of_lt Nat.and_le_left (plane_lt' S i X)
-
-theorem testBit_mux {S m x y p : ℕ} (hp : p < S) :
-    (mux S m x y).testBit p = if m.testBit p then x.testBit p else y.testBit p := by
-  change ((m &&& x) ||| ((ones S ^^^ m) &&& y)).testBit p = _
-  rw [Nat.testBit_or, Nat.testBit_and, Nat.testBit_and, Nat.testBit_xor, testBit_ones,
-    decide_eq_true hp]
-  cases m.testBit p <;> simp
-
-theorem mux_lt {S m x y : ℕ} (hm : m < 2 ^ S) : mux S m x y < 2 ^ S := by
-  change (m &&& x) ||| ((ones S ^^^ m) &&& y) < _
-  exact Nat.or_lt_two_pow (Nat.lt_of_le_of_lt Nat.and_le_left hm)
-    (Nat.lt_of_le_of_lt Nat.and_le_left (Nat.xor_lt_two_pow (ones_lt S) hm))
 
 theorem testBit_muxLoop {S n m : ℕ} (hm : m < 2 ^ S) (sel idp : ℕ → ℕ) {b p : ℕ} (hb : b < n)
     (hp : p < S) :
@@ -613,20 +447,20 @@ theorem testBit_eq5 {K o v p : ℕ} (hoK : o + 5 ≤ K) (hv : v < 32) (hp : p < 
     | zero =>
       intro _
       change (ones (2 ^ K)).testBit p = _
-      rw [testBit_ones, decide_eq_true hp]
+      rw [InitAux.testBit_ones', decide_eq_true hp]
       simp
     | succ n ih =>
       intro hn
       change (Nat.rec (motive := fun _ => ℕ) (ones (2 ^ K)) (fun t acc => Nat.land acc
         (Bool.rec (motive := fun _ => ℕ) (clr (2 ^ K) (Nat.add o t)) (idPlane (2 ^ K) (Nat.add o t))
           (Nat.beq (bitN v t) 1))) n &&& _).testBit p = _
-      rw [Nat.testBit_and, ih (by omega), bitN_eq_toNat]
+      rw [Nat.testBit_and, ih (by omega), CFSG.KC.Trace6091.bitN_eq]
       have hb : o + n < K := by omega
       have e : (Bool.rec (motive := fun _ => ℕ) (clr (2 ^ K) (Nat.add o n)) (idPlane (2 ^ K) (Nat.add o n))
           (Nat.beq (v.testBit n).toNat 1)).testBit p = (p.testBit (o + n) == v.testBit n) := by
         cases hv' : v.testBit n
         · change (ones (2 ^ K) ^^^ idPlane (2 ^ K) (o + n)).testBit p = _
-          rw [Nat.testBit_xor, testBit_ones, Benes.idPlane_testBit hb, decide_eq_true hp]
+          rw [Nat.testBit_xor, InitAux.testBit_ones', Benes.idPlane_testBit hb, decide_eq_true hp]
           cases p.testBit (o + n) <;> rfl
         · change (idPlane (2 ^ K) (o + n)).testBit p = _
           rw [Benes.idPlane_testBit hb, decide_eq_true hp]
@@ -658,16 +492,6 @@ theorem testBit_eq5 {K o v p : ℕ} (hoK : o + 5 ≤ K) (hv : v < 32) (hp : p < 
     rw [← h, (by rfl : (32 : ℕ) = 2 ^ 5), Nat.testBit_mod_two_pow, Nat.testBit_shiftRight,
       decide_eq_true ht, Bool.true_and]
 
-theorem andLoop_le (z : ℕ) (g : ℕ → ℕ) : ∀ n,
-    Nat.rec (motive := fun _ => ℕ) z (fun t acc => Nat.land acc (g t)) n ≤ z
-  | 0 => le_rfl
-  | n + 1 => Nat.le_trans Nat.and_le_left (andLoop_le z g n)
-
-theorem eq5_lt (S o v : ℕ) : eq5 S o v < 2 ^ S := by
-  unfold eq5
-  exact Nat.lt_of_le_of_lt (andLoop_le (ones S) (fun t => Bool.rec (motive := fun _ => ℕ)
-    (clr S (Nat.add o t)) (idPlane S (Nat.add o t)) (Nat.beq (bitN v t) 1)) 5) (ones_lt _)
-
 theorem testBit_lookP {K o P p b : ℕ} (hoK : o + 5 ≤ K) (hp : p < 2 ^ K) (hb : b < 5) :
     (lookP (2 ^ K) o P).testBit (b * 2 ^ K + p) =
       (decide ((p >>> o) % 32 < 24) && (pe P ((p >>> o) % 32)).testBit b) := by
@@ -675,12 +499,12 @@ theorem testBit_lookP {K o P p b : ℕ} (hoK : o + 5 ≤ K) (hp : p < 2 ^ K) (hb
   refine (testBit_xorLoop (fun c => Nat.rec (motive := fun _ => ℕ) 0 (fun b acc2 => Nat.lor acc2
       (Nat.shiftLeft (selB (bitN (pe P c) b) (eq5 (2 ^ K) o c)) (Nat.mul b (2 ^ K)))) 5)
     (b * 2 ^ K + p) 24).trans ?_
-  rw [xorSum_congr (g := fun c => decide (c = (p >>> o) % 32) && (pe P c).testBit b) fun c hc => ?_]
+  rw [CFSG.KC.KStep.kn_xorSum_congr (g := fun c => decide (c = (p >>> o) % 32) && (pe P c).testBit b) fun c hc => ?_]
   · exact xorSum_single _ _ 24
   · rw [testBit_planeLoop (n := 5) (fun b => selB (bitN (pe P c) b) (eq5 (2 ^ K) o c))
       (fun b => Nat.mul b (2 ^ K))
-      (fun _ => rfl) (fun b _ => by rw [bitN_eq_toNat]; exact selB_toNat_lt (eq5_lt _ _ _)) hb hp]
-    rw [testBit_selB_bitN, testBit_eq5 hoK (by omega) hp, Bool.and_comm]
+      (fun _ => rfl) (fun b _ => by rw [CFSG.KC.Trace6091.bitN_eq]; exact selB_toNat_lt (eq5_lt _ _ _)) hb hp]
+    rw [RhoAux.testBit_selB_bitN, testBit_eq5 hoK (by omega) hp, Bool.and_comm]
     by_cases h : (p >>> o) % 32 = c
     · simp [h]
     · simp [h, Ne.symm h]
@@ -694,40 +518,6 @@ theorem testBit_idP {k b p : ℕ} (hb : b < k) (hp : p < 2 ^ k) :
     (fun b hb => by rw [Nat.shiftLeft_eq', Nat.one_shiftLeft]; exact idPlane_lt' hb) hb hp).trans ?_
   rw [Nat.shiftLeft_eq', Nat.one_shiftLeft, Benes.idPlane_testBit hb, decide_eq_true hp, Bool.true_and]
 
-theorem inj_of_surj {n : ℕ} {f : ℕ → ℕ} (hf : ∀ i < n, f i < n) (hs : ∀ j < n, ∃ i < n, f i = j) :
-    ∀ i < n, ∀ i' < n, f i = f i' → i = i' := by
-  intro i hi i' hi' e
-  have := Finset.injOn_of_surjOn_of_card_le f (s := Finset.range n) (t := Finset.range n)
-    (fun x hx => by simpa using hf x (by simpa using hx))
-    (fun y hy => by
-      obtain ⟨x, hx, rfl⟩ := hs y (by simpa using hy)
-      exact ⟨x, by simpa using hx, rfl⟩) le_rfl
-  exact this (by simpa using hi) (by simpa using hi') e
-
-theorem surj_of_inj {n : ℕ} {f : ℕ → ℕ} (hf : ∀ i < n, f i < n)
-    (hi : ∀ i < n, ∀ i' < n, f i = f i' → i = i') : ∀ j < n, ∃ i < n, f i = j := by
-  intro j hj
-  have := Finset.surjOn_of_injOn_of_card_le f (s := Finset.range n) (t := Finset.range n)
-    (fun x hx => by simpa using hf x (by simpa using hx))
-    (fun x hx y hy e => hi x (by simpa using hx) y (by simpa using hy) e) le_rfl
-    (by simpa using hj : j ∈ (Finset.range n : Set ℕ))
-  obtain ⟨x, hx, e⟩ := this
-  exact ⟨x, by simpa using hx, e⟩
-
-theorem arrList_eq (arr : Array ℕ) : arrList arr = arr.toList := by
-  cases arr
-  rfl
-
-theorem listPack_cons (x : ℕ) (l : List ℕ) :
-    listPack (x :: l) = (x + ((listPack l).1 <<< 5), (listPack l).2.1 + 1,
-      andB (Nat.blt x 24) (listPack l).2.2) := rfl
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem pe_eq (P i : ℕ) : pe P i = (P >>> (5 * i)) % 32 := by
-  change (P >>> (5 * i)) &&& 31 = _
-  rw [(by rfl : (31 : ℕ) = 2 ^ 5 - 1), Nat.and_two_pow_sub_one_eq_mod]
-
 theorem listPack_spec : ∀ l : List ℕ, (listPack l).2.1 = l.length ∧
     ((listPack l).2.2 = true → (∀ i < l.length, l[i]! < 24) ∧
       ∀ i < l.length, pe (listPack l).1 i = l[i]!)
@@ -737,7 +527,7 @@ theorem listPack_spec : ∀ l : List ℕ, (listPack l).2.1 = l.length ∧
     obtain ⟨ih1, ih2⟩ := listPack_spec l
     rw [listPack_cons]
     refine ⟨by simp [ih1], fun h => ?_⟩
-    rw [andB_eq, Bool.and_eq_true, Nat.blt_eq] at h
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.blt_eq] at h
     obtain ⟨ih3, ih4⟩ := ih2 h.2
     have hx := h.1
     have key : ∀ i, (x + ((listPack l).1 <<< 5)) >>> (5 * (i + 1)) = (listPack l).1 >>> (5 * i) := by
@@ -756,22 +546,6 @@ theorem listPack_spec : ∀ l : List ℕ, (listPack l).2.1 = l.length ∧
         simp
       · rw [pe_eq, key, ← pe_eq, ih4 i (by simpa using hi)]
         simp
-
-theorem permInv_get {arr : Array ℕ} (hs : ∀ j < 24, ∃ i < 24, arr[i]! = j) {j : ℕ} (hj : j < 24) :
-    (Native.permInv arr)[j]! < 24 ∧ arr[(Native.permInv arr)[j]!]! = j := by
-  unfold Native.permInv
-  rw [getElem!_pos (Array.ofFn _) j (by simpa using hj), Array.getElem_ofFn]
-  dsimp only
-  cases hf : (List.range 24).find? (fun k => arr[k]! == j) with
-  | none =>
-    obtain ⟨i, hi, e⟩ := hs j hj
-    rw [List.find?_eq_none] at hf
-    exact absurd (by simpa using e) (hf i (List.mem_range.2 hi))
-  | some k =>
-    have h1 := List.find?_some hf
-    have h2 := List.mem_of_find?_eq_some hf
-    simp only [Option.getD_some]
-    exact ⟨List.mem_range.1 h2, by simpa using h1⟩
 
 structure ArrOK (arr : Array ℕ) (P : ℕ) : Prop where
   pe : ∀ i < 24, pe P i = arr[i]!
@@ -838,7 +612,7 @@ theorem recAll_andB (f : ℕ → Bool) : ∀ n,
   | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | n + 1, h, i, hi => by
     change andB (f n) (Nat.rec (motive := fun _ => Bool) true (fun i ih => andB (f i) ih) n) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
     rcases Nat.lt_or_ge i n with hl | hl
     · exact recAll_andB f n h.2 i hl
     · rw [show i = n by omega]
@@ -868,7 +642,7 @@ theorem permValidT_sound {arr : Array ℕ} (hsz : arr.size = 24) (h : permValidT
   change andB (Nat.beq n 24) (andB ok (andB (Nat.beq (Nat.rec (motive := fun _ => ℕ) 0
     (fun i acc => Nat.lor acc (Nat.shiftLeft 1 (pe P i))) 24) 16777215)
     (andB (codeOK P) (codeOK (invP P))))) = true at h
-  simp only [andB_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨-, hok', hbij, hc1, hc2⟩ := h
   obtain ⟨hlt, hpe⟩ := hok hok'
   rw [hlen] at hlt hpe
@@ -891,20 +665,6 @@ theorem permValidT_sound {arr : Array ℕ} (hsz : arr.size = 24) (h : permValidT
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq, decide_eq_true_eq]
   exact ⟨⟨⟨⟨⟨hsz, hlt⟩, fun j hj => hA.inv_lt hj⟩, fun j hj => hA.arr_inv hj⟩,
     fun i hi => hA.inv_arr hi⟩, fun i hi => ⟨hc1' i hi, hc2' i hi⟩⟩
-
-theorem bit_lt {m S p : ℕ} (hm : m < 2 ^ S) (h : m.testBit p = true) : p < S := by
-  by_contra hc
-  rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hm (Nat.pow_le_pow_right (by norm_num) (by omega)))] at h
-  exact absurd h (by decide)
-
-theorem lt_of_bits {x n : ℕ} (h : ∀ i, x.testBit i = true → i < n) : x < 2 ^ n :=
-  Nat.lt_pow_two_of_testBit _ fun i hi => by
-    cases hx : x.testBit i
-    · rfl
-    · exact absurd (h i hx) (by omega)
-
-theorem bit_hi {x n i : ℕ} (hx : x < 2 ^ n) (hi : n ≤ i) : x.testBit i = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num) hi))
 
 theorem add_pow_xor {x c : ℕ} (h : x.testBit c = false) : x + 2 ^ c = x ^^^ 2 ^ c := by
   have hr : x % 2 ^ (c + 1) < 2 ^ c := by
@@ -947,12 +707,6 @@ theorem testBit_idPlane {K b p : ℕ} (hb : b < K) :
     (idPlane (2 ^ K) b).testBit p = (decide (p < 2 ^ K) && p.testBit b) :=
   Benes.idPlane_testBit hb p
 
-theorem testBit_clrN {K b p : ℕ} (hb : b < K) :
-    (clrN (2 ^ K) b).testBit p = (decide (p < 2 ^ K) && !p.testBit b) := by
-  unfold clrN
-  rw [nxor, Nat.testBit_xor, testBit_ones, testBit_idPlane hb]
-  cases decide (p < 2 ^ K) <;> cases p.testBit b <;> rfl
-
 theorem validIn_xor {K d e m : ℕ} (he : e < 2 ^ K)
     (h : ∀ p, m.testBit p = true → p < 2 ^ K ∧ p + d = p ^^^ e ∧ m.testBit (p ^^^ e) = false) :
     Benes.ValidIn (2 ^ K) d m := fun p hp => by
@@ -984,7 +738,7 @@ theorem validIn_bx {K a b : ℕ} (hab : a < b) (hb : b < K) :
   rw [hd]
   refine validIn_xor (e := 2 ^ a ^^^ 2 ^ b)
     (Nat.xor_lt_two_pow (pow_lt_pow (by omega)) (pow_lt_pow hb)) fun p hp => ?_
-  rw [nland, Nat.testBit_and, testBit_idPlane (b := a) (by omega), testBit_clrN hb] at hp
+  rw [nland, Nat.testBit_and, testBit_idPlane (b := a) (by omega), LawAux.testBit_clrN hb] at hp
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at hp
   obtain ⟨⟨hp1, ha⟩, -, hbb⟩ := hp
   refine ⟨hp1, ?_, ?_⟩
@@ -1008,10 +762,10 @@ theorem validIn_flip {K c : ℕ} (hc : c < K) :
   have hd : Nat.shiftLeft 1 c = 2 ^ c := by simp only [nshl, Nat.one_shiftLeft]
   rw [hd]
   refine validIn_xor (e := 2 ^ c) (pow_lt_pow hc) fun p hp => ?_
-  rw [testBit_clrN hc] at hp
+  rw [LawAux.testBit_clrN hc] at hp
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at hp
   refine ⟨hp.1, add_pow_xor hp.2, ?_⟩
-  rw [testBit_clrN hc, Nat.testBit_xor, hp.2, Nat.testBit_two_pow, decide_eq_true rfl]
+  rw [LawAux.testBit_clrN hc, Nat.testBit_xor, hp.2, Nat.testBit_two_pow, decide_eq_true rfl]
   simp
 
 theorem validIn_flip2 {K c1 c2 : ℕ} (h12 : c1 ≠ c2) (h1 : c1 < K) (h2 : c2 < K) :
@@ -1022,7 +776,7 @@ theorem validIn_flip2 {K c1 c2 : ℕ} (h12 : c1 ≠ c2) (h1 : c1 < K) (h2 : c2 <
   rw [hd]
   refine validIn_xor (e := 2 ^ c1 ^^^ 2 ^ c2)
     (Nat.xor_lt_two_pow (pow_lt_pow h1) (pow_lt_pow h2)) fun p hp => ?_
-  rw [nland, Nat.testBit_and, testBit_clrN h1, testBit_clrN h2] at hp
+  rw [nland, Nat.testBit_and, LawAux.testBit_clrN h1, LawAux.testBit_clrN h2] at hp
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at hp
   obtain ⟨⟨hp1, ha⟩, -, hb⟩ := hp
   refine ⟨hp1, ?_, ?_⟩
@@ -1031,7 +785,7 @@ theorem validIn_flip2 {K c1 c2 : ℕ} (h12 : c1 ≠ c2) (h1 : c1 < K) (h2 : c2 <
       rfl
     rw [← Nat.xor_assoc, ← add_pow_xor hb', ← add_pow_xor ha]
     omega
-  · rw [nland, Nat.testBit_and, testBit_clrN h1, ← Nat.xor_assoc, Nat.testBit_xor, Nat.testBit_xor,
+  · rw [nland, Nat.testBit_and, LawAux.testBit_clrN h1, ← Nat.xor_assoc, Nat.testBit_xor, Nat.testBit_xor,
       ha, Nat.testBit_two_pow, Nat.testBit_two_pow, decide_eq_true rfl,
       decide_eq_false (Ne.symm h12)]
     simp
@@ -1117,8 +871,6 @@ theorem Gat.union {S T : ℕ} {f g : ℕ → ℕ → ℕ} {π1 π2 : ℕ → ℕ
     rcases hd x hx with h | h <;> cases h1 : Z1 x <;> cases h2 : Z2 x <;> simp_all
   bd np X hX := Nat.or_lt_two_pow (hf.bd np X hX) (hg.bd np X hX)
 
-theorem PG.gat {S : ℕ} {f : ℕ → ℕ → ℕ} {π : ℕ → ℕ} (h : PG S f π) : Gat S S f π (fun _ => false) := h.g
-
 theorem PG.comp {S : ℕ} {f g : ℕ → ℕ → ℕ} {π1 π2 : ℕ → ℕ} (hg : PG S g π1) (hf : PG S f π2) :
     PG S (fun np X => f np (g np X)) (fun x => π1 (π2 x)) where
   g := (Gat.comp hg.g hf.g).congr (fun _ _ => rfl) (fun _ _ => rfl)
@@ -1133,9 +885,6 @@ theorem pg_id (S : ℕ) : PG S (fun _ X => X) id where
   g := ⟨fun _ hx => hx, fun _ _ _ _ _ _ => rfl, fun _ _ hX => hX⟩
   inj _ _ _ _ h := h
 
-theorem repN_rep {S m : ℕ} (hm : m < 2 ^ S) (n : ℕ) : Benes.Rep S n (repN S n m) m :=
-  Benes.rep_repP (fun _ hp => bit_lt hm hp) n
-
 theorem rep_bit {S n M m b x : ℕ} (hR : Benes.Rep S n M m) (hb : b < n) (hx : x < S) :
     M.testBit (b * S + x) = m.testBit x := by
   have h1 : S * b + x < S * n := by
@@ -1149,11 +898,11 @@ theorem pg_dsw {S d m : ℕ} (hv : Benes.ValidIn S d m) :
   g := {
     lt := fun x hx => Benes.swp_lt hv hx
     bit := fun np X b x hb hx => by
-      have hR := repN_rep (Benes.lt_of_validIn hv) np
+      have hR := CFSG.KC.KStep.LawAux.repN_Rep (Benes.lt_of_validIn hv) np
       rw [Benes.testBit_dsw (Benes.rep_disj hR hv), Nat.mul_comm b S, Benes.swp_rep hR hv hb hx]
       rfl
     bd := fun np X hX => by
-      have hR := repN_rep (Benes.lt_of_validIn hv) np
+      have hR := CFSG.KC.KStep.LawAux.repN_Rep (Benes.lt_of_validIn hv) np
       refine Nat.lt_pow_two_of_testBit _ fun q hq => ?_
       rw [Benes.testBit_dsw (Benes.rep_disj hR hv),
         Benes.swp_rep_hi hR hv (by rw [Nat.mul_comm]; exact hq)]
@@ -1166,7 +915,7 @@ theorem gat_mask {S m : ℕ} (hm : m < 2 ^ S) :
     Gat S S (fun np X => X &&& repN S np m) id (fun x => !m.testBit x) where
   lt _ hx := hx
   bit np X b x hb hx := by
-    rw [Nat.testBit_and, rep_bit (repN_rep hm np) hb hx, id, Bool.not_not, Bool.and_comm]
+    rw [Nat.testBit_and, rep_bit (CFSG.KC.KStep.LawAux.repN_Rep hm np) hb hx, id, Bool.not_not, Bool.and_comm]
   bd np X hX := Nat.lt_of_le_of_lt Nat.and_le_left hX
 
 def preIt (g : ℕ → ℕ → ℕ) : ℕ → ℕ → ℕ
@@ -1208,7 +957,7 @@ theorem rec_pre1 (G : ℕ → ℕ → ℕ) : ∀ j y, Nat.rec (motive := fun _ =
   | j + 1, y => by
     change _ = preIt G j (G j y)
     rw [← rec_pre1 G j (G j y)]
-    exact Benes.strictN_eq _ _
+    exact KS.Ord.strictN_eqO _ _
 
 theorem rec_post (G : ℕ → ℕ → ℕ) : ∀ j y, Nat.rec (motive := fun _ => ℕ → ℕ) (fun z => z)
     (fun s ih z => CFSG.KC.Loop.strictN (ih z) (fun w => G s w)) j y = postIt G j y
@@ -1216,11 +965,11 @@ theorem rec_post (G : ℕ → ℕ → ℕ) : ∀ j y, Nat.rec (motive := fun _ =
   | j + 1, y => by
     change _ = G j (postIt G j y)
     rw [← rec_post G j y]
-    exact Benes.strictN_eq _ _
+    exact KS.Ord.strictN_eqO _ _
 
 theorem pg_strict {S : ℕ} {f : ℕ → ℕ → ℕ} {π : ℕ → ℕ} (h : PG S f π) :
     PG S (fun np X => CFSG.KC.Loop.strictN (f np X) (fun z => z)) π :=
-  h.congrF fun _ _ => Benes.strictN_eq _ _
+  h.congrF fun _ _ => KS.Ord.strictN_eqO _ _
 
 theorem pg_netRepN {S K k : ℕ} (hS : S = 2 ^ K) (hk : k ≤ K) {N : ℕ} (hN : netOK k N = true)
     (R : ℕ) : ∃ π, PG S (fun np X => netRepN S np k (repLow S k) R N X) π := by
@@ -1351,22 +1100,17 @@ theorem pg_op07 (M : ℕ) : ∃ π, PG SH (fun np X => op07 np M X) π := by
       rw [← rec_pre0]
       rfl⟩
 
-theorem beq_t {a b : ℕ} (h : a = b) : Nat.beq a b = true := by rw [Nat.beq_eq]; exact h
-
-theorem beq_f {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  rw [Bool.eq_false_iff, ne_eq, Nat.beq_eq]; exact h
-
 theorem pg_opT {u v : ℕ} (huv : u < v) (hv : v < 8) (M : ℕ) :
     ∃ π, PG SH (fun np X => opT np u v M X) π := by
   by_cases h7 : v = 7 <;> by_cases h0 : u = 0
   · obtain ⟨π, h⟩ := pg_op07 M
     exact ⟨π, h.congrF fun np X => by unfold opT; rw [beq_t h7, beq_t h0]⟩
   · obtain ⟨π, h⟩ := pg_opJ7 (u := u) (by omega) (by omega) M
-    exact ⟨π, h.congrF fun np X => by unfold opT; rw [beq_t h7, beq_f h0]⟩
+    exact ⟨π, h.congrF fun np X => by unfold opT; rw [beq_t h7, nbeqF h0]⟩
   · obtain ⟨π, h⟩ := pg_op0K (v := v) (by omega) (by omega) M
-    exact ⟨π, h.congrF fun np X => by unfold opT; rw [beq_f h7, beq_t h0]⟩
+    exact ⟨π, h.congrF fun np X => by unfold opT; rw [nbeqF h7, beq_t h0]⟩
   · obtain ⟨π, h⟩ := pg_opJK (u := u) (v := v) (by omega) huv (by omega) M
-    exact ⟨π, h.congrF fun np X => by unfold opT; rw [beq_f h7, beq_f h0]⟩
+    exact ⟨π, h.congrF fun np X => by unfold opT; rw [nbeqF h7, nbeqF h0]⟩
 
 theorem slotUV_ok : ∀ s < 20, Nat.div (slotUV s) 8 < Nat.mod (slotUV s) 8 := by decide +kernel
 
@@ -1442,7 +1186,7 @@ theorem gat_compactN {o : ℕ} (ho : o + SA ≤ SX) :
       (by omega) hx np (b' := b)
     refine this.trans ?_
     rw [decide_eq_true hb, decide_eq_true (Nat.zero_le x), Nat.sub_zero, nland, nshr,
-      Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones, decide_eq_true hx]
+      Nat.testBit_and, Nat.testBit_shiftRight, InitAux.testBit_ones', decide_eq_true hx]
     simp only [nadd, nmul, Bool.true_and, Bool.and_true, Bool.not_false]
     congr 1
     ring
@@ -1464,7 +1208,7 @@ theorem gat_expandN {o : ℕ} (ho : o + SA ≤ SX) :
       (off := fun b => Nat.add o (Nat.mul b SX)) (c := o) (L := SA) (W := SX) hF
       (fun b => by simp) ho hx np (b' := b)
     refine this.trans ?_
-    rw [decide_eq_true hb, nland, nshr, Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones]
+    rw [decide_eq_true hb, nland, nshr, Nat.testBit_and, Nat.testBit_shiftRight, InitAux.testBit_ones']
     simp only [nmul, Bool.true_and]
     by_cases h1 : o ≤ x
     · by_cases h2 : x < o + SA
@@ -1493,7 +1237,7 @@ theorem gat_compactH {o : ℕ} (ho : o + SH ≤ SX) :
       (by omega) hx np (b' := b)
     refine this.trans ?_
     rw [decide_eq_true hb, decide_eq_true (Nat.zero_le x), Nat.sub_zero, nland, nshr,
-      Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones, decide_eq_true hx]
+      Nat.testBit_and, Nat.testBit_shiftRight, InitAux.testBit_ones', decide_eq_true hx]
     simp only [nadd, nmul, Bool.true_and, Bool.and_true, Bool.not_false]
     congr 1
     ring
@@ -1515,7 +1259,7 @@ theorem gat_expandH {o : ℕ} (ho : o + SH ≤ SX) :
       (off := fun b => Nat.add o (Nat.mul b SX)) (c := o) (L := SH) (W := SX) hF
       (fun b => by simp) ho hx np (b' := b)
     refine this.trans ?_
-    rw [decide_eq_true hb, nland, nshr, Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones]
+    rw [decide_eq_true hb, nland, nshr, Nat.testBit_and, Nat.testBit_shiftRight, InitAux.testBit_ones']
     simp only [nmul, Bool.true_and]
     by_cases h1 : o ≤ x
     · by_cases h2 : x < o + SH
@@ -1536,7 +1280,7 @@ theorem gat_expandH {o : ℕ} (ho : o + SH ≤ SX) :
 theorem testBit_pairBlocks (q : ℕ) :
     pairBlocks.testBit q = (decide (114688 ≤ q) && decide (q < 116736)) := by
   unfold pairBlocks
-  rw [nshl, Nat.testBit_shiftLeft, testBit_ones]
+  rw [nshl, Nat.testBit_shiftLeft, InitAux.testBit_ones']
   by_cases h : 114688 ≤ q
   · rw [decide_eq_true (by omega : q ≥ 114688), Bool.true_and, Bool.true_and]
     by_cases h2 : q < 116736
@@ -1560,9 +1304,9 @@ theorem gat_clearPB :
       have : (b + 1) * SX ≤ np * SX := Nat.mul_le_mul_right _ hb
       rw [Nat.succ_mul] at this
       omega
-    rw [nland, nxor, Nat.testBit_and, Nat.testBit_xor, rep_bit (repN_rep pairBlocks_lt np) hb hx]
+    rw [nland, nxor, Nat.testBit_and, Nat.testBit_xor, rep_bit (CFSG.KC.KStep.LawAux.repN_Rep pairBlocks_lt np) hb hx]
     unfold mN
-    rw [testBit_ones, nmul, decide_eq_true h1, id]
+    rw [InitAux.testBit_ones', nmul, decide_eq_true h1, id]
     cases pairBlocks.testBit x <;> cases X.testBit (b * SX + x) <;> rfl
   bd np X hX := Nat.lt_of_le_of_lt Nat.and_le_left hX
 
@@ -1574,6 +1318,8 @@ theorem pg_cn5 {S K : ℕ} (hS : S = 2 ^ K) (hK : 5 ≤ K) {E : MonoE} (hE : mon
   obtain ⟨h1, -⟩ := Benes.andB_true h1
   exact pg_netRepN hS hK h1 R
 
+set_option shiftLeft.threshold 131072 in
+set_option maxRecDepth 1000000 in
 theorem nets_ok {E : MonoE} (hE : monoNetsOK E = true) :
     netOK 5 E.cn = true ∧ netOK 11 E.on = true ∧ netOK 10 E.qn = true ∧ netOK 12 E.wn = true ∧
       E.psw < 2 ^ SA ∧ E.sgX < 2 ^ SX ∧ E.sgW < 2 ^ SX ∧ E.sgA < 2 ^ SA := by
@@ -1611,8 +1357,8 @@ theorem pg_amapN {E : MonoE} (hE : monoNetsOK E = true) :
 
 theorem pg_monoW {E : MonoE} (hE : monoNetsOK E = true) :
     ∃ π, PG SX (fun np X => monoW np E X) π := by
-  obtain ⟨π1, h1⟩ := pg_netRepN SX_eq (by norm_num) (nets_ok hE).1 (ones SX)
-  obtain ⟨π2, h2⟩ := pg_netHiN (k := 12) (L := 5) SX_eq (by norm_num) E.wn
+  obtain ⟨π1, h1⟩ := pg_netRepN PermAux.SX_eq (by norm_num) (nets_ok hE).1 (ones SX)
+  obtain ⟨π2, h2⟩ := pg_netHiN (k := 12) (L := 5) PermAux.SX_eq (by norm_num) E.wn
   exact ⟨_, (PG.comp h1 h2).congrF fun _ _ => rfl⟩
 
 theorem gat_monoOdd {E : MonoE} (hE : monoNetsOK E = true) :
@@ -1673,7 +1419,7 @@ theorem gat_half {E : MonoE} (hE : monoNetsOK E = true) {o1 o2 o : ℕ} (h1 : o1
   have M1 := Gat.comp G1 (gat_mask hlt)
   have M2 := Gat.comp G2 (gat_mask hm)
   have U := Gat.union M1 M2 fun x hx => by
-    rw [nxor, Nat.testBit_xor, testBit_ones, decide_eq_true hx]
+    rw [nxor, Nat.testBit_xor, InitAux.testBit_ones', decide_eq_true hx]
     cases m.testBit x <;> simp
   have W := Gat.comp (Gat.comp U (gat_mask upA_lt)) (gat_expandN ho)
   refine ⟨_, _, W.congrF fun _ _ => rfl, fun x _ h => ?_⟩
@@ -1720,7 +1466,7 @@ theorem gat_moveX {E : MonoE} (hE : monoNetsOK E = true) (hP : monoPadOK E = tru
     have h3 := congrArg (fun y => y.testBit x) h0
     simp only [nland, Nat.testBit_and, hb, Bool.and_true, Nat.zero_testBit] at h3
     have h4 := G1.bit 1 (ones SX) 0 x (by decide) hx
-    rw [Nat.zero_mul, Nat.zero_add, Nat.zero_add, h3, testBit_ones, decide_eq_true (G1.lt x hx),
+    rw [Nat.zero_mul, Nat.zero_add, Nat.zero_add, h3, InitAux.testBit_ones', decide_eq_true (G1.lt x hx),
       Bool.and_true] at h4
     cases h5 : Z1 x
     · rw [h5] at h4
@@ -1758,7 +1504,7 @@ theorem holds_pv (S K p : ℕ) : Holds 12 S K p (pv S K p) := fun b hb => by
   unfold pv
   rw [testBit_packN, decide_eq_true hb, Bool.true_and]
 
-theorem pv_lt (S K p : ℕ) : pv S K p < 4096 := packN_lt _ 12
+theorem pv_lt (S K p : ℕ) : pv S K p < 4096 := CFSG.KC.KStep.kn_packN_lt _ 12
 
 theorem eq12 {x y : ℕ} (hx : x < 4096) (hy : y < 4096) (h : ∀ b < 12, x.testBit b = y.testBit b) :
     x = y :=
@@ -1794,17 +1540,6 @@ theorem K24_bit {F : Fix} (hK : KeyBind F) {x b : ℕ} (hx : x < SX) :
 
 variable {M : ℕ} {h : ZMod M}
 
-theorem sgnI_mul (b : Bool) (x : ZMod M) : ((sgnI b : ℤ) : ZMod M) * x = if b then -x else x := by
-  cases b <;> simp [sgnI]
-
-theorem two_hN' {np : ℕ} (hnp : 1 ≤ np) : 2 * hN np = 1 := by
-  unfold hN
-  rw [← pow_succ', Nat.sub_add_cancel hnp]
-  have h0 : ((2 ^ np - 1 : ℕ) : ZMod (2 ^ np - 1)) = 0 := ZMod.natCast_self _
-  rw [Nat.cast_sub Nat.one_le_two_pow] at h0
-  push_cast at h0
-  exact sub_eq_zero.mp h0
-
 theorem resN_eq (n : ℕ) (w : Native.DVec) (k : ℕ) : resN n w k = resM (hN n) w k := rfl
 
 theorem moveX_sound {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix} (hK : KeyBind F)
@@ -1830,7 +1565,7 @@ theorem moveX_sound {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix} (
   obtain ⟨π, Z, G⟩ := gat_moveX hNets hPad
   have hO := opsN_law hn hlg
   have hsgl := (nets_ok hNets).2.2.2.2.2.1
-  have h2 := two_hN' (np := n) (by omega)
+  have h2 := PermAux.two_hN (np := n) (by omega)
   have eneg : negMN SX n E.sgX X = (opsN n lg).neg SX E.sgX X := rfl
   have hneg : ∀ p < SX, resPN n SX (negMN SX n E.sgX X) p =
       if E.sgX.testBit p then -resPN n SX X p else resPN n SX X p := fun p hp => by
@@ -1946,7 +1681,7 @@ theorem labels_pi {S k : ℕ} (hS : S = 2 ^ k) {f : ℕ → ℕ → ℕ} {π : �
   have hc : f k LL &&& repN S k Mk = idP k &&& repN S k Mk := by
     unfold eqOn at hchk
     rwa [Nat.beq_eq] at hchk
-  have hR := repN_rep hM k
+  have hR := CFSG.KC.KStep.LawAux.repN_Rep hM k
   have hsrc : ∀ x < S, Mk.testBit x = true → Holds k S LL (π x) x := by
     intro x hx hm b hb
     have := congrArg (fun y => y.testBit (b * S + x)) hc
@@ -1979,13 +1714,6 @@ theorem labels_pi {S k : ℕ} (hS : S = 2 ^ k) {f : ℕ → ℕ → ℕ} {π : �
     have := hP.inj _ hy _ hx this
     rw [← this, hmy] at hm
     exact absurd hm (by decide)
-
-theorem monoRows_get (rm : Bool → ℕ → Bool × Bool × ℕ) {r : ℕ} (hr : r < 4096) :
-    (Native.monoRows rm)[r]! = [(Native.rowIdx (rm (Native.rowEta r) (Native.rowC r)).2.1
-      (rm (Native.rowEta r) (Native.rowC r)).2.2, sgnI (rm (Native.rowEta r) (Native.rowC r)).1)] := by
-  unfold Native.monoRows
-  rw [getElem!_pos _ r (by simp; omega)]
-  simp
 
 structure MonoG (g : Native.GD) (col : ℕ → ℕ) (cs : ℕ → Bool) : Prop where
   lt : ∀ c < 24, col c < 24
@@ -2096,7 +1824,7 @@ theorem moveW_sound {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {E : MonoE}
       monoW n E (negMN SX n E.sgW W) < 2 ^ (n * SX) := by
   have hO := opsN_law hn hlg
   have hsgl := (nets_ok hNets).2.2.2.2.2.2.1
-  have h2 := two_hN' (np := n) (by omega)
+  have h2 := PermAux.two_hN (np := n) (by omega)
   have hSX : SX = 131072 := rfl
   have eneg : negMN SX n E.sgW W = (opsN n lg).neg SX E.sgW W := rfl
   have hneg : ∀ p < SX, resPN n SX (negMN SX n E.sgW W) p =
@@ -2129,7 +1857,7 @@ theorem moveA_sound {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {E : MonoE}
       amapN n E.cn (negMN SA n E.sgA A) < 2 ^ (n * SA) := by
   have hO := opsN_law hn hlg
   have hsgl := (nets_ok hNets).2.2.2.2.2.2.2
-  have h2 := two_hN' (np := n) (by omega)
+  have h2 := PermAux.two_hN (np := n) (by omega)
   have eneg : negMN SA n E.sgA A = (opsN n lg).neg SA E.sgA A := rfl
   have hneg : ∀ p < SA, resPN n SA (negMN SA n E.sgA A) p =
       if E.sgA.testBit p then -resPN n SA A p else resPN n SA A p := fun p hp => by
@@ -2154,7 +1882,7 @@ theorem permDT_nat {arr : Array ℕ} {P : ℕ} (hA : ArrOK arr P) (d : ℕ) : pe
 
 theorem holds_permC {arr : Array ℕ} {P : ℕ} (hA : ArrOK arr P) {S X p x : ℕ} (hp : p < S)
     (hX : Holds 12 S X p x) : Holds 12 S (plin S (basisImg (permCT P)) X) p (permCN arr x) := by
-  have := holds_plin (f := permCT P) hp (fun i _ => by rw [permCT_nat hA]; exact permCN_lt _ _) hX
+  have := holds_plin (f := permCT P) hp (fun i _ => by rw [permCT_nat hA]; exact CFSG.KC.KStep.kn_permCN_lt _ _) hX
   rwa [combN_congr x (m' := fun i => permCN arr (2 ^ i)) (fun i _ => permCT_nat hA _),
     ← permCN_lin] at this
 
@@ -2167,17 +1895,12 @@ theorem holds_permD {arr : Array ℕ} {P : ℕ} (hA : ArrOK arr P) {S X p x : �
 @[expose] noncomputable def imgP (arr : Array ℕ) (a d : ℕ) : ℕ × ℕ :=
   (permCN arr a, thetaN (permCN arr a) ^^^ permDN arr (thetaN a ^^^ d))
 
-theorem permDN_zero' (arr : Array ℕ) : permDN arr 0 = 0 := by
-  have := kn_permDN_xor arr 0 0
-  simp only [Nat.xor_self] at this
-  exact this
-
 theorem imgP_lt (arr : Array ℕ) (a d : ℕ) : (imgP arr a d).1 < 4096 ∧ (imgP arr a d).2 < 4096 :=
-  ⟨permCN_lt _ _, Nat.xor_lt_two_pow (n := 12) (thetaN_lt _) (permDN_lt _ _)⟩
+  ⟨CFSG.KC.KStep.kn_permCN_lt _ _, Nat.xor_lt_two_pow (n := 12) (thetaN_lt _) (permDN_lt _ _)⟩
 
 theorem imgP_zero (arr : Array ℕ) : imgP arr 0 0 = (0, 0) := by
   unfold imgP
-  rw [kn_permCN_zero, thetaN_zero, Nat.xor_zero, permDN_zero', Nat.xor_zero]
+  rw [kn_permCN_zero, CFSG.KC.KStep.kn_thetaN_zero, Nat.xor_zero, permDN_zero', Nat.xor_zero]
 
 theorem monoPermXOK_eq (F : Fix) (P : ℕ) (E : MonoE) : monoPermXOK F P E =
     andB (Nat.beq (monoMoveX 24 E (Nat.lor (plin SX (basisImg (permCT P)) F.keyA)
@@ -2205,7 +1928,7 @@ theorem quad_kappa {arr : Array ℕ} {P : ℕ} (hA : ArrOK arr P) {S X p x : ℕ
     (hX : Holds 12 S X p x) : (quadPl S (betaTabT P) X).testBit p = kappaN arr x := by
   rw [testBit_quadPl hp hX]
   unfold kappaN
-  exact xorSum_congr fun i hi => xorSum_congr fun j hj => by
+  exact CFSG.KC.KStep.kn_xorSum_congr fun i hi => CFSG.KC.KStep.kn_xorSum_congr fun j hj => by
     rw [Trace6091.testBit_betaTabT hA.pe hi hj, ← CFSG.Monster.B.Rep4371.native_betaPN]
 
 theorem xT_perm (hG : KeysGood) {arr : Array ℕ} (hv : Native.permValid arr = true) {p : ℕ}
@@ -2226,7 +1949,7 @@ theorem perm_parts {F : Fix} {arr : Array ℕ} (hsz : arr.size = 24) {E : MonoE}
       monoPermWOK (listPack (arrList arr)).1 E = true ∧
       monoPermAOK (listPack (arrList arr)).1 E = true := by
   unfold monoEntOK at hE
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at hE
+  rw [Fi24G2eS.andB_eqE, Fi24G2eS.andB_eqE, Bool.and_eq_true, Bool.and_eq_true] at hE
   obtain ⟨⟨hNets, hPad⟩, hE2⟩ := hE
   have hlen : (arrList arr).length = 24 := by rw [arrList_eq, Array.length_toList, hsz]
   have hPOK : monoPermOK F (arrList arr) E = true := by
@@ -2236,17 +1959,14 @@ theorem perm_parts {F : Fix} {arr : Array ℕ} (hsz : arr.size = 24) {E : MonoE}
     match l, hE2, hlen with
     | _ :: _ :: _, hE2, _ => exact hE2
   unfold monoPermOK at hPOK
-  rw [andB_eq, Bool.and_eq_true] at hPOK
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hPOK
   obtain ⟨hV, hR⟩ := hPOK
   obtain ⟨hA, hv⟩ := permValidT_sound hsz hV
   generalize listPack (arrList arr) = LP at hR hA ⊢
   obtain ⟨P, rest⟩ := LP
   change andB (monoPermXOK F P E) (andB (monoPermWOK P E) (monoPermAOK P E)) = true at hR
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at hR
+  rw [Fi24G2eS.andB_eqE, Fi24G2eS.andB_eqE, Bool.and_eq_true, Bool.and_eq_true] at hR
   exact ⟨hNets, hPad, hv, hA, hR.1, hR.2.1, hR.2.2⟩
-
-theorem testBit_63 (k : ℕ) : (63 : ℕ).testBit k = decide (k < 6) := by
-  rw [show (63 : ℕ) = 2 ^ 6 - 1 from rfl, Nat.testBit_two_pow_sub_one]
 
 theorem testBit_pi0N (x k : ℕ) :
     (pi0N x).testBit k = (x.testBit k ^^ (decide (k < 6) && x.testBit 0)) := by
@@ -2281,7 +2001,7 @@ theorem testBit_rowIdx (η : Bool) (c m : ℕ) :
   split_ifs with hm
   · rw [Nat.testBit_mod_two_pow, decide_eq_true hm, Bool.true_and,
       show (2 : ℕ) = 2 ^ 1 from rfl, Nat.testBit_div_two_pow]
-  · rw [Trace6091.testBit_toNat]
+  · rw [testBit_toNat2]
     by_cases h11 : m = 11
     · subst h11
       simp
@@ -2300,20 +2020,21 @@ theorem testBit_rowC (r b : ℕ) :
   rw [e, Nat.testBit_shiftLeft, show (2048 : ℕ) = 2 ^ 11 from rfl, Nat.testBit_mod_two_pow]
   simp only [ge_iff_le, Bool.and_assoc]
 
-theorem idPlaneSX_lt {b : ℕ} (hb : b < 17) : idPlane SX b < 2 ^ SX :=
-  lt_of_bits fun i hi => by
-    rw [idPlane_SX hb, Bool.and_eq_true, decide_eq_true_iff] at hi
-    exact hi.1
-
+set_option maxRecDepth 1000000 in
 theorem holds_rowCode {p : ℕ} (hp : p < SX) : Holds 12 SX rowCodeP p (Native.rowC (p / 32)) := by
   intro b hb
   unfold rowCodeP
-  refine (testBit_orLoop' (fun k => Nat.shiftLeft (idPlane SX (Nat.add k 5)) (Nat.mul (Nat.add k 1) SX))
-    _ 11).trans ?_
+  have h0 : ∀ (g : ℕ → ℕ) (n t : ℕ),
+      (Nat.rec (motive := fun _ => ℕ) (nat_lit 0) (fun k acc => Nat.lor acc (g k)) n).testBit t =
+        decide (∃ k < n, (g k).testBit t = true) := fun g n t => testBit_orLoop' g t n
+  refine (h0 (fun k => Nat.shiftLeft (idPlane SX (Nat.add k (nat_lit 5)))
+    (Nat.mul (Nat.add k (nat_lit 1)) SX)) (nat_lit 11) _).trans ?_
   rw [testBit_rowC]
-  have hr : ∀ k < 11, (Nat.shiftLeft (idPlane SX (Nat.add k 5)) (Nat.mul (Nat.add k 1) SX)).testBit
+  have hr : ∀ k < 11, (Nat.shiftLeft (idPlane SX (Nat.add k (nat_lit 5)))
+      (Nat.mul (Nat.add k (nat_lit 1)) SX)).testBit
       (b * SX + p) = (decide (k + 1 = b) && p.testBit (k + 5)) := by
     intro k hk
+    change (Nat.shiftLeft (idPlane SX (k + 5)) ((k + 1) * SX)).testBit (b * SX + p) = _
     have := testBit_shl_plane (S := SX) (x := idPlane SX (k + 5)) (c := k + 1) (b := b)
       (idPlaneSX_lt (by omega)) hp
     refine this.trans ?_
@@ -2426,7 +2147,7 @@ theorem etaP_bit {arr : Array ℕ} {P : ℕ} (hA : ArrOK arr P) {p : ℕ} (hp : 
     (etaP P).testBit p = (Native.rowEta (p / 32) ^^ kappaN arr 63) := by
   unfold etaP
   rw [nxor, Nat.testBit_xor, idPlane_SX (by norm_num), decide_eq_true hp, Bool.true_and, kappa63 hA,
-    testBit_selB_toNat, testBit_ones, decide_eq_true hp, Bool.and_true, rowEta_bit hp]
+    testBit_selB_toNat, InitAux.testBit_ones', decide_eq_true hp, Bool.and_true, rowEta_bit hp]
 
 theorem lowP_bit {arr : Array ℕ} {P : ℕ} (hA : ArrOK arr P) {p k : ℕ} (hp : p < SX) (hk1 : 1 ≤ k)
     (hk : k < 12) :
@@ -2441,11 +2162,11 @@ theorem lowP_bit {arr : Array ℕ} {P : ℕ} (hA : ArrOK arr P) {p k : ℕ} (hp 
     · exact Nat.xor_lt_two_pow (plane_lt' _ _ _) (plane_lt' _ _ _)
   · rw [testBit_pi0N]
     by_cases h6 : k < 6
-    · rw [ListAux.blt_t (by omega : 0 < k), ListAux.blt_t h6]
+    · rw [blt_t (by omega : 0 < k), blt_t h6]
       change (Nat.xor (plane SX k (pcP P)) (plane SX 0 (pcP P))).testBit p = _
       rw [nxor, Nat.testBit_xor, testBit_plane' hp, testBit_plane' hp, hpc k hk, hpc 0 (by norm_num),
         decide_eq_true h6, Bool.true_and]
-    · rw [ListAux.blt_t (by omega : 0 < k), ListAux.blt_f (by omega : 6 ≤ k)]
+    · rw [blt_t (by omega : 0 < k), blt_f (by omega : 6 ≤ k)]
       change (plane SX k (pcP P)).testBit p = _
       rw [testBit_plane' hp, hpc k hk, decide_eq_false h6, Bool.false_and, Bool.xor_false]
 
@@ -2460,18 +2181,18 @@ theorem perm_labW {arr : Array ℕ} {P : ℕ} (hA : ArrOK arr P) :
   rw [hpw, ite_eq_left rfl, testBit_32mul _ (by omega)]
   unfold selWP
   by_cases h5 : b < 5
-  · rw [ListAux.blt_t h5, ite_eq_left h5]
+  · rw [blt_t h5, ite_eq_left h5]
     change (plane SX b (lookP SX 0 P)).testBit p = _
     rw [testBit_plane' hp]
     refine (testBit_lookP (K := 17) (o := 0) (P := P) (p := p) (b := b) (by norm_num) hp h5).trans ?_
     rw [Nat.shiftRight_zero, decide_eq_true hm, Bool.true_and, hA.pe _ hm]
-  · rw [ListAux.blt_f (by omega : 5 ≤ b), ite_eq_right h5, rowNewOf_eq, testBit_rowIdx, ePermT_2, ePermT_1,
+  · rw [blt_f (by omega : 5 ≤ b), ite_eq_right h5, rowNewOf_eq, testBit_rowIdx, ePermT_2, ePermT_1,
       pi0N_rowC, pi0N_pi0N, kn_kappaT_eq]
     by_cases h16 : b < 16
-    · rw [ListAux.blt_t h16, ite_eq_left (by omega : b - 5 < 11)]
+    · rw [blt_t h16, ite_eq_left (by omega : b - 5 < 11)]
       change (plane SX (b - 4) (lowPP P)).testBit p = _
       rw [testBit_plane' hp, lowP_bit hA hp (by omega) (by omega), show b - 5 + 1 = b - 4 by omega]
-    · rw [ListAux.blt_f (by omega : 16 ≤ b), ite_eq_right (by omega : ¬ b - 5 < 11),
+    · rw [blt_f (by omega : 16 ≤ b), ite_eq_right (by omega : ¬ b - 5 < 11),
         decide_eq_true (by omega : b - 5 = 11), Bool.true_and]
       exact etaP_bit hA hp
 
@@ -2497,11 +2218,11 @@ theorem perm_W {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {arr : Array ℕ
   have hrlt : ∀ r < 4096, rowNewOf (Native.ePermT arr (Native.betaTab arr)) r < 4096 :=
     fun r _ => rowIdx_lt _ _
   have hlab := perm_labW hA
-  rw [monoPermWOK_eq, andB_eq, Bool.and_eq_true, Nat.beq_eq] at hW
+  rw [monoPermWOK_eq, Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq] at hW
   obtain ⟨hchk, hsgc⟩ := hW
   have hvb : ∀ p, valW.testBit p = true ↔ p < SX ∧ p % 32 < 24 := fun p => by
     rw [testBit_valW, decide_eq_true_iff]
-  obtain ⟨part1, part2⟩ := labels_pi (k := 17) SX_eq hP valW_lt
+  obtain ⟨part1, part2⟩ := labels_pi (k := 17) PermAux.SX_eq hP valW_lt
     (fun p => 32 * rowNewOf (Native.ePermT arr (Native.betaTab arr)) (p / 32) + arr[p % 32]!) hchk
     (fun p hp hm => hlab p hp ((hvb p).1 hm).2)
     (fun p hp hm b hb => by
@@ -2590,12 +2311,12 @@ theorem perm_labA {arr : Array ℕ} {P : ℕ} (hA : ArrOK arr P) :
   rw [hpw, ite_eq_left rfl, testBit_32mul _ (by omega)]
   unfold selAP
   by_cases h5 : b < 5
-  · rw [ListAux.blt_t h5, ite_eq_left h5]
+  · rw [blt_t h5, ite_eq_left h5]
     change (plane SA b (lookP SA 0 P)).testBit p = _
     rw [testBit_plane' hp]
     refine (testBit_lookP (K := 10) (o := 0) (P := P) (p := p) (b := b) (by norm_num) hp h5).trans ?_
     rw [Nat.shiftRight_zero, decide_eq_true hm, Bool.true_and, hA.pe _ hm]
-  · rw [ListAux.blt_f (by omega : 5 ≤ b), ite_eq_right h5]
+  · rw [blt_f (by omega : 5 ≤ b), ite_eq_right h5]
     change (plane SA (b - 5) (lookP SA 5 P)).testBit p = _
     rw [testBit_plane' hp]
     have hs : (p >>> 5) % 32 = p / 32 := by
@@ -2617,7 +2338,7 @@ theorem perm_A {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {arr : Array ℕ
       amapN n E.cn (negMN SA n E.sgA A) < 2 ^ (n * SA) := by
   obtain ⟨π, hP⟩ := pg_amapN hNets
   have hSA : SA = 1024 := rfl
-  rw [monoPermAOK_eq, andB_eq, Bool.and_eq_true, Nat.beq_eq] at hAA
+  rw [monoPermAOK_eq, Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq] at hAA
   obtain ⟨hs0, hchk⟩ := hAA
   have hvb : ∀ p, valA.testBit p = true ↔ p < SA ∧ p % 32 < 24 ∧ p / 32 < 24 := fun p => by
     rw [testBit_valA, decide_eq_true_iff]
@@ -2674,30 +2395,17 @@ theorem holds_congr {n S X p x y : ℕ} (h : Holds n S X p x) (e : x = y) : Hold
 theorem testBit_xorSel' {S K m p : ℕ} (hp : p < S) :
     (xorSel S K m).testBit p = xorSum (fun i => m.testBit i && K.testBit (i * S + p)) 12 := by
   refine (testBit_xorLoop (fun i => selB (bitN m i) (plane S i K)) p 12).trans ?_
-  exact xorSum_congr fun i _ => by rw [testBit_selB_bitN, testBit_plane' hp]
-
-theorem pairN_xs (a d : ℕ) : pairN a d = xorSum (fun i => a.testBit i && d.testBit i) 12 := by
-  unfold pairN
-  rw [parN_xorSum]
-  exact xorSum_congr fun i _ => Nat.testBit_and a d i
-
-theorem pairN_comm' (a d : ℕ) : pairN a d = pairN d a := by
-  unfold pairN
-  rw [Nat.and_comm]
-
-theorem pairN_zero_r' (a : ℕ) : pairN a 0 = false := kn_pairN_zero_r a
-
-theorem pairN_zero_l' (a : ℕ) : pairN 0 a = false := kn_pairN_zero_l a
+  exact CFSG.KC.KStep.kn_xorSum_congr fun i _ => by rw [RhoAux.testBit_selB_bitN, testBit_plane' hp]
 
 theorem parSel_holds {S K p x : ℕ} (hp : p < S) (hK : Holds 12 S K p x) (m : ℕ) :
     (parSel S m K).testBit p = pairN m x := by
   unfold parSel
   rw [testBit_xorSel' hp, pairN_xs]
-  exact xorSum_congr fun i hi => by rw [hK i hi]
+  exact CFSG.KC.KStep.kn_xorSum_congr fun i hi => by rw [hK i hi]
 
 theorem parSel_lt (S m K : ℕ) : parSel S m K < 2 ^ S :=
   xorLoop_lt (fun i => selB (bitN m i) (plane S i K))
-    (fun i => by rw [bitN_eq_toNat]; exact selB_toNat_lt (plane_lt' S i K)) 12
+    (fun i => by rw [CFSG.KC.Trace6091.bitN_eq]; exact selB_toNat_lt (plane_lt' S i K)) 12
 
 theorem repP_lt {S m : ℕ} (hm : m < 2 ^ S) (n : ℕ) : repP S n m < 2 ^ (n * S) :=
   planeLoop_lt (fun _ => m) (fun k => Nat.mul k S) (fun _ => rfl) (fun _ _ => hm)
@@ -2718,7 +2426,7 @@ theorem holds_constP {S c m p : ℕ} (hm : m < 2 ^ S) (hp : p < S) :
 
 theorem constP_lt (S c m : ℕ) (hm : m < 2 ^ S) : constP S c m < 2 ^ (12 * S) :=
   planeLoop_lt (n := 12) (fun k => selB (bitN c k) m) (fun k => Nat.mul k S) (fun _ => rfl)
-    (fun k _ => by rw [bitN_eq_toNat]; exact selB_toNat_lt hm)
+    (fun k _ => by rw [CFSG.KC.Trace6091.bitN_eq]; exact selB_toNat_lt hm)
 
 theorem wordN_two_pow {i : ℕ} (hi : i < 12) : wordN (2 ^ i) = bmaskN i := by
   unfold wordN
@@ -2727,7 +2435,7 @@ theorem wordN_two_pow {i : ℕ} (hi : i < 12) : wordN (2 ^ i) = bmaskN i := by
 theorem acodeN_lin (a b : ℕ) : acodeN a b = combN (fun i => acodeN a (2 ^ i)) 12 b := by
   unfold acodeN
   have e1 : wordN b = combN bmaskN 12 b := rfl
-  rw [e1, Nat.and_comm, combN_and, combN_map dualN_xor dualN_zero]
+  rw [e1, Nat.and_comm, combN_and, combN_map kn_dualN_xor dualN_zero]
   refine combN_congr b fun i hi => ?_
   rw [wordN_two_pow hi, Nat.and_comm]
 
@@ -2750,7 +2458,7 @@ theorem testBit_parP {S X Y p x y : ℕ} (hp : p < S) (hX : Holds 12 S X p x) (h
   unfold parP
   refine (testBit_xorLoop (fun k => Nat.land (plane S k X) (plane S k Y)) p 12).trans ?_
   rw [pairN_xs]
-  exact xorSum_congr fun k hk => by
+  exact CFSG.KC.KStep.kn_xorSum_congr fun k hk => by
     rw [Benes.nland, Nat.testBit_and, testBit_plane' hp, testBit_plane' hp, hX k hk, hY k hk]
 
 @[expose] noncomputable def daS (a d : ℕ) : ℕ :=
@@ -2804,7 +2512,7 @@ theorem sign_bits {F : Fix} (a : ℕ) {p : ℕ} (hp : p < SX) :
   · refine holds_congr (holds_xor (holds_xor hA (holds_repP6 (parSel_lt _ _ _) hp)) hDd1) ?_
     rw [parSel_holds hp hA, thetaT_nat]
     unfold thetaBit
-    rw [pairN_comm']
+    rw [RhoAux.pairN_comm]
   · refine holds_congr (holds_xor hD (holds_constP (c := thetaT a) hOl hp)) ?_
     rw [hO, thetaT_nat, Nat.xor_comm]
 
@@ -2813,41 +2521,38 @@ theorem imgS_lt (a b d : ℕ) : (imgS a b d).1 < 4096 ∧ (imgS a b d).2 < 4096 
 
 theorem acodeN_zero (a : ℕ) : acodeN a 0 = 0 := by
   unfold acodeN
-  rw [show wordN 0 = 0 from combN_zero _ _, Nat.and_zero, dualN_zero]
+  rw [show wordN 0 = 0 from CFSG.KC.KStep.kn_combN_zero _ _, Nat.and_zero, dualN_zero]
 
 theorem imgS_zero (a : ℕ) : imgS a 0 0 = (0, 0) := by
   unfold imgS daS thetaBit
-  simp [pairN_zero_r', pairN_zero_l', acodeN_zero]
+  simp [kn_pairN_zero_r, kn_pairN_zero_l, acodeN_zero]
 
 theorem mod4096 {x : ℕ} (h : x < 4096) : x % 4096 = x := Nat.mod_eq_of_lt h
-
-theorem lt4096_xor {x y : ℕ} (hx : x < 4096) (hy : y < 4096) : x ^^^ y < 4096 :=
-  Nat.xor_lt_two_pow (n := 12) hx hy
 
 theorem ite63_lt (c : Prop) [Decidable c] : (if c then 63 else 0) < 4096 := by split_ifs <;> decide
 
 theorem daS_lt {a : ℕ} (ha : a < 4096) (d : ℕ) : daS a d < 4096 := by
   unfold daS
-  refine lt4096_xor ?_ (ite63_lt _)
+  refine xor_lt_4096 ?_ (ite63_lt _)
   split_ifs
   · exact ha
   · decide
 
 theorem conjDN_zero (a : ℕ) : conjDN a 0 = (false, 0, 0) := by
-  simp [conjDN, pairN_zero_r']
+  simp [conjDN, kn_pairN_zero_r]
 
 theorem conjTN_zero (a : ℕ) : conjTN a 0 = (false, 0, 0) := by
-  simp [conjTN, thetaBit, pairN_zero_r', pairN_zero_l', thetaN_zero, acodeN_zero]
+  simp [conjTN, thetaBit, kn_pairN_zero_r, kn_pairN_zero_l, CFSG.KC.KStep.kn_thetaN_zero, acodeN_zero]
 
 theorem tabT_sign (a : ℕ) {b : ℕ} (hb : b < 4096) : (Native.tabT (conjYN a))[b]! = conjTN a b := by
   unfold Native.tabT
   rw [kn_map_range_get _ hb]
-  simp [conjYN, Pauli.mul, Pauli.s, Pauli.a, Pauli.d, conjDN_zero, pairN_zero_r', pairN_zero_l']
+  simp [conjYN, Pauli.mul, Pauli.s, Pauli.a, Pauli.d, conjDN_zero, kn_pairN_zero_r, kn_pairN_zero_l]
 
 theorem tabD_sign (a : ℕ) {d : ℕ} (hd : d < 4096) : (Native.tabD (conjYN a))[d]! = conjDN a d := by
   unfold Native.tabD
   rw [kn_map_range_get _ hd]
-  simp [conjYN, Pauli.mul, Pauli.s, Pauli.a, Pauli.d, conjTN_zero, pairN_zero_r']
+  simp [conjYN, Pauli.mul, Pauli.s, Pauli.a, Pauli.d, conjTN_zero, kn_pairN_zero_r]
 
 theorem xT_sign (hG : KeysGood) {a : ℕ} (ha : a < 4096) {p : ℕ} (hp : p < 98280) :
     Native.GD.xT (Native.mkCtx ()) (Native.GD.ofGen (Native.mkCtx ()) (.sign a)) p =
@@ -2861,12 +2566,12 @@ theorem xT_sign (hG : KeysGood) {a : ℕ} (ha : a < 4096) {p : ℕ} (hp : p < 98
   rw [Nat.mod_eq_of_lt hb.1, Nat.mod_eq_of_lt hb.2, tabT_sign a hb.1, tabD_sign a hb.2]
   have h1 : ((keyQ p).1 ^^^ (if thetaBit a (keyQ p).1 then 63 else 0) ^^^ daS a (keyQ p).2) % 4096 =
       (keyQ p).1 ^^^ (if thetaBit a (keyQ p).1 then 63 else 0) ^^^ daS a (keyQ p).2 :=
-    mod4096 (lt4096_xor (lt4096_xor hb.1 (ite63_lt _)) (daS_lt ha _))
+    mod4096 (xor_lt_4096 (xor_lt_4096 hb.1 (ite63_lt _)) (daS_lt ha _))
   have h2 : (acodeN a (keyQ p).1 ^^^ ((if pairN 63 (keyQ p).2 then thetaN a else 0) ^^^ (keyQ p).2)) % 4096 =
       acodeN a (keyQ p).1 ^^^ ((if pairN 63 (keyQ p).2 then thetaN a else 0) ^^^ (keyQ p).2) :=
-    mod4096 (lt4096_xor (dualN_lt _) (lt4096_xor (by split_ifs; exact thetaN_lt _; decide) hb.2))
+    mod4096 (xor_lt_4096 (dualN_lt _) (xor_lt_4096 (by split_ifs; exact thetaN_lt _; decide) hb.2))
   simp only [imgS, sgS, h1, h2]
-  simp only [Pauli.mul, Pauli.s, Pauli.a, Pauli.d, conjTN, conjDN, daS, pairN_zero_r',
+  simp only [Pauli.mul, Pauli.s, Pauli.a, Pauli.d, conjTN, conjDN, daS, kn_pairN_zero_r,
     Nat.zero_xor, Bool.false_xor, Bool.xor_false]
 
 theorem mod2_toNat (x : ℕ) : x % 2 = (x.testBit 0).toNat := by
@@ -2929,12 +2634,7 @@ theorem parN_combN_and (m : ℕ → ℕ) (c y : ℕ) : ∀ n,
 theorem word_even (a : ℕ) {i : ℕ} (hi : i < 12) : parN 24 (wordN a &&& bmaskN i) = false := by
   unfold wordN
   rw [parN_combN_and]
-  exact (xorSum_congr fun j hj => by rw [bmask_even i hi j hj, Bool.and_false]).trans (xorSum_false 12)
-
-theorem and3 (x y z : ℕ) : x &&& (y &&& z) = y &&& (x &&& z) :=
-  Nat.eq_of_testBit_eq fun k => by
-    simp only [Nat.testBit_and]
-    cases x.testBit k <;> cases y.testBit k <;> rfl
+  exact (CFSG.KC.KStep.kn_xorSum_congr fun j hj => by rw [bmask_even i hi j hj, Bool.and_false]).trans (kn_xorSum_false 12)
 
 theorem half_weight (a c : ℕ) : ∀ n ≤ 12,
     parN 24 (wordN a &&& combN bmaskN n c) = false ∧
@@ -2954,7 +2654,7 @@ theorem half_weight (a c : ℕ) : ∀ n ≤ 12,
       rw [xorSum]
       have hlast : xorSum (fun j => decide (n < j) && c.testBit n && c.testBit j &&
           parN 24 (wordN a &&& (bmaskN n &&& bmaskN j))) (n + 1) = false := by
-        refine (xorSum_congr fun j hj => ?_).trans (xorSum_false (n + 1))
+        refine (CFSG.KC.KStep.kn_xorSum_congr fun j hj => ?_).trans (kn_xorSum_false (n + 1))
         rw [decide_eq_false (by omega)]
         simp
       rw [hlast, Bool.xor_false]
@@ -2965,9 +2665,9 @@ theorem half_weight (a c : ℕ) : ∀ n ≤ 12,
             (decide (i < n) && c.testBit i && c.testBit n && parN 24 (wordN a &&& (bmaskN i &&& bmaskN n)))) := by
         funext i
         rw [xorSum]
-      rw [this, xorSum_xor]
+      rw [this, CFSG.KC.KStep.kn_xorSum_xor]
       refine congrArg (Bool.xor _) ?_
-      exact xorSum_congr fun i hi => by rw [decide_eq_true hi, Bool.true_and]
+      exact CFSG.KC.KStep.kn_xorSum_congr fun i hi => by rw [decide_eq_true hi, Bool.true_and]
     rw [hstep 0]
     have ec : combN bmaskN (n + 1) c = combN bmaskN n c ^^^ (if c.testBit n then bmaskN n else 0) := rfl
     have ex : xorSum (fun i => c.testBit i && decide (popcN 24 (wordN a &&& bmaskN i) / 2 % 2 = 1))
@@ -2979,7 +2679,7 @@ theorem half_weight (a c : ℕ) : ∀ n ≤ 12,
         Bool.and_false, Bool.xor_false]
       refine ⟨ih1, ?_⟩
       rw [ih2]
-      simp only [xorSum_false, Bool.xor_false]
+      simp only [kn_xorSum_false, Bool.xor_false]
     · simp only [ite_true]
       obtain ⟨h1, h2⟩ := popc_half_xor ih1 (word_even a (i := n) (by omega))
       refine ⟨h1, ?_⟩
@@ -2990,8 +2690,8 @@ theorem half_weight (a c : ℕ) : ∀ n ≤ 12,
             combN bmaskN n c &&& (wordN a &&& bmaskN n) := by
           rw [Nat.and_comm (wordN a), Nat.and_assoc, ← Nat.and_assoc (wordN a), Nat.and_self]
         rw [e, parN_combN_and]
-        refine xorSum_congr fun i _ => ?_
-        rw [Bool.and_true, and3]
+        refine CFSG.KC.KStep.kn_xorSum_congr fun i _ => ?_
+        rw [Bool.and_true, Nat.and_left_comm]
       rw [hX]
       have b4 : ∀ S H D C : Bool, (((S ^^ H) ^^ D) ^^ C) = ((S ^^ C) ^^ (H ^^ (true && D))) := by decide
       exact b4 _ _ _ _
@@ -2999,7 +2699,7 @@ theorem half_weight (a c : ℕ) : ∀ n ≤ 12,
 theorem testBit_toNat_shl (b : Bool) (k q : ℕ) :
     (Nat.shiftLeft b.toNat k).testBit q = (b && decide (q = k)) := by
   change (b.toNat <<< k).testBit q = _
-  rw [Nat.testBit_shiftLeft, Trace6091.testBit_toNat]
+  rw [Nat.testBit_shiftLeft, testBit_toNat2]
   by_cases h : q = k
   · subst h
     simp
@@ -3009,9 +2709,6 @@ theorem testBit_toNat_shl (b : Bool) (k q : ℕ) :
 
 theorem bmT_nat {i : ℕ} (hi : i < 12) : bmT i = bmaskN i := by
   rw [Trace6091.bmT_eq i hi, ← CFSG.Monster.B.Rep4371.native_bmaskN]
-
-theorem wordT_nat (a : ℕ) : wordT a = wordN a := by
-  rw [Trace6091.wordT_eq, ← CFSG.Monster.B.Rep4371.native_wordN]
 
 theorem testBit_triTab (a : ℕ) {i j : ℕ} (hi : i < 12) (hj : j < 12) :
     (triTab a).testBit (12 * i + j) = parN 24 (wordN a &&& (bmaskN i &&& bmaskN j)) := by
@@ -3040,13 +2737,13 @@ theorem testBit_triTab (a : ℕ) {i j : ℕ} (hi : i < 12) (hj : j < 12) :
     have e1 : i' = i := by simp only [nadd, nmul] at h2; omega
     have e2 : j' = j := by simp only [nadd, nmul] at h2; omega
     subst e1 e2
-    rw [parN_xorSum, ← h1, Benes.nland, Benes.nland, wordT_nat, bmT_nat hi, bmT_nat hj]
+    rw [CFSG.KC.KStep.kn_parN_eq, ← h1, Benes.nland, Benes.nland, SepAux.wordT_eqN, bmT_nat hi, bmT_nat hj]
   · intro h
     refine ⟨i, hi, ?_⟩
     rw [hin]
     refine ⟨j, hj, ?_⟩
     rw [hp, testBit_toNat_shl, decide_eq_true (by simp only [nadd, nmul]), Bool.and_true,
-      Benes.nland, Benes.nland, wordT_nat, bmT_nat hi, bmT_nat hj, ← parN_xorSum]
+      Benes.nland, Benes.nland, SepAux.wordT_eqN, bmT_nat hi, bmT_nat hj, ← CFSG.KC.KStep.kn_parN_eq]
     exact h
 
 theorem testBit_halfTab (a : ℕ) {i : ℕ} (hi : i < 12) :
@@ -3068,35 +2765,16 @@ theorem testBit_halfTab (a : ℕ) {i : ℕ} (hi : i < 12) :
     obtain ⟨h1, h2⟩ := h
     rw [decide_eq_true_iff] at h2
     subst h2
-    rw [wordT_nat, bmT_nat hi] at h1
+    rw [SepAux.wordT_eqN, bmT_nat hi] at h1
     exact decide_eq_true h1
   · intro h
     refine ⟨i, hi, ?_⟩
-    rw [hv, testBit_toNat_shl, decide_eq_true rfl, Bool.and_true, wordT_nat, bmT_nat hi]
+    rw [hv, testBit_toNat_shl, decide_eq_true rfl, Bool.and_true, SepAux.wordT_eqN, bmT_nat hi]
     exact h
 
 theorem kN_eq (a c : ℕ) : kN a c = decide (popcN 24 (wordN a &&& wordN c) / 2 % 2 = 1) := by
   unfold kN
   cases h : popcN 24 (wordN a &&& wordN c) / 2 % 2 == 1 <;> simp_all
-
-theorem ble_t {a b : ℕ} (h : a ≤ b) : Nat.ble a b = true := by rw [Nat.ble_eq]; exact h
-
-theorem ble_f {a b : ℕ} (h : b < a) : Nat.ble a b = false := by
-  rw [Bool.eq_false_iff, ne_eq, Nat.ble_eq]; omega
-
-theorem pi0N_xor_even' {m a : ℕ} (h : m.testBit 0 = false) : pi0N (m ^^^ a) = m ^^^ pi0N a := by
-  unfold pi0N
-  rw [Nat.testBit_xor, h, Bool.false_xor, Nat.xor_assoc]
-
-theorem div_two_xor' (m a : ℕ) : (2 * m ^^^ a) / 2 = m ^^^ a / 2 := by
-  have := Nat.shiftRight_xor_distrib (a := 2 * m) (b := a) (i := 1)
-  simp only [Nat.shiftRight_eq_div_pow, Nat.pow_one] at this
-  rw [this, Nat.mul_div_cancel_left _ (by decide)]
-
-theorem pi0N_lt' {a : ℕ} (ha : a < 4096) : pi0N a < 4096 := by
-  unfold pi0N
-  have : (if a.testBit 0 = true then 63 else 0) < 2 ^ 12 := by split_ifs <;> decide
-  exact Nat.xor_lt_two_pow (n := 12) ha this
 
 theorem rowNew_sign {a r : ℕ} (ha : a < 4096) (hr : r < 4096) :
     rowNewOf (eYN a) r = if 2048 ≤ r then r else r ^^^ (pi0N a / 2) := by
@@ -3113,11 +2791,11 @@ theorem rowNew_sign {a r : ℕ} (ha : a < 4096) (hr : r < 4096) :
   · rw [decide_eq_false h, ite_eq_right (by decide), ite_eq_right h, pi0N_rowC]
     unfold Native.rowIdx shiftN
     simp only [Bool.false_eq_true, ite_false, Nat.zero_add]
-    rw [pi0N_pi0N, pi0N_xor_even' (rowC_even r)]
+    rw [pi0N_pi0N, RhoAux.pi0N_xor_even (rowC_even r)]
     unfold Native.rowC
     rw [div_two_xor', Nat.mod_eq_of_lt (b := 2048) (by omega : r < 2048)]
     have h1 : r < 2 ^ 11 := by simp only [Nat.reducePow]; omega
-    have h2 : pi0N a / 2 < 2 ^ 11 := by have := pi0N_lt' ha; simp only [Nat.reducePow]; omega
+    have h2 : pi0N a / 2 < 2 ^ 11 := by have := PermAux.pi0N_lt ha; simp only [Nat.reducePow]; omega
     exact Nat.mod_eq_of_lt (by simpa using Nat.xor_lt_two_pow h1 h2)
 
 theorem testBit_rowNewS {a r : ℕ} (ha : a < 4096) (hr : r < 4096) (k : ℕ) :
@@ -3132,7 +2810,7 @@ theorem testBit_rowNewS {a r : ℕ} (ha : a < 4096) (hr : r < 4096) (k : ℕ) :
 theorem tS_eq (a : ℕ) : Nat.shiftRight (Nat.xor a (selB (Nat.land a 1) 63)) 1 = pi0N a / 2 := by
   have e : Nat.land a 1 = (a.testBit 0).toNat := by
     rw [Benes.nland, Nat.and_one_is_mod, mod2_toNat]
-  rw [e, selB_toNat', Benes.nshr, Nat.shiftRight_eq_div_pow, Nat.pow_one]
+  rw [e, CFSG.KC.Trace6091.selB_toNat, Benes.nshr, Nat.shiftRight_eq_div_pow, Nat.pow_one]
   rfl
 
 @[expose] noncomputable def selWS (a b : ℕ) : ℕ :=
@@ -3150,6 +2828,8 @@ theorem tS_eq (a : ℕ) : Nat.shiftRight (Nat.xor a (selB (Nat.land a 1) 63)) 1 
     (Nat.xor (quadPl SX (triTab a) rowCodeP) (parSel SX (halfTab a) rowCodeP))
     (parSel SX a (thetaPl SX rowCodeP)))
 
+set_option shiftLeft.threshold 131072 in
+set_option maxRecDepth 1000000 in
 theorem monoSignWOK_eq (a : ℕ) (E : MonoE) : monoSignWOK a E =
     andB (eqOn SX 17 valW (monoW 17 E (LWS a)) (idP 17)) (Nat.beq E.sgW (Nat.land valW (sgWS a))) := rfl
 
@@ -3167,25 +2847,25 @@ theorem sign_labW {a : ℕ} (ha : a < 4096) :
     conv_lhs => rw [hpe]
     exact testBit_32mul _ (by omega) b
   by_cases h5 : b < 5
-  · rw [ListAux.blt_t (by omega : b < 16), ble_f h5]
+  · rw [blt_t (by omega : b < 16), J3Tk.nLEf' h5]
     change (idPlane SX b).testBit p = _
     rw [idPlane_SX hb, decide_eq_true hp, Bool.true_and, hpb, ite_eq_left h5, ite_eq_left h5]
   · rw [ite_eq_right h5, testBit_rowNewS ha hr]
     have h16 : p.testBit 16 = decide (2048 ≤ p / 32) := rowEta_bit hp
     by_cases hb16 : b < 16
-    · rw [ble_t (by omega : 5 ≤ b), ListAux.blt_t hb16]
+    · rw [ble_true (by omega : 5 ≤ b), blt_t hb16]
       change (Nat.xor (idPlane SX b) (selB (bitN (Nat.shiftRight (Nat.xor a (selB (Nat.land a 1) 63)) 1)
         (Nat.sub b 5)) (Nat.xor (ones SX) (idPlane SX 16)))).testBit p = _
-      rw [nxor, Nat.testBit_xor, idPlane_SX hb, decide_eq_true hp, Bool.true_and, testBit_selB_bitN,
-        tS_eq, nxor, Nat.testBit_xor, testBit_ones, decide_eq_true hp, idPlane_SX (by norm_num),
+      rw [nxor, Nat.testBit_xor, idPlane_SX hb, decide_eq_true hp, Bool.true_and, RhoAux.testBit_selB_bitN,
+        tS_eq, nxor, Nat.testBit_xor, InitAux.testBit_ones', decide_eq_true hp, idPlane_SX (by norm_num),
         decide_eq_true hp, Bool.true_and, h16, hpb, ite_eq_right h5]
       cases decide (2048 ≤ p / 32) <;> cases (pi0N a / 2).testBit (Nat.sub b 5) <;> rfl
-    · rw [ble_t (by omega : 5 ≤ b), ListAux.blt_f (by omega : 16 ≤ b)]
+    · rw [ble_true (by omega : 5 ≤ b), blt_f (by omega : 16 ≤ b)]
       change (idPlane SX b).testBit p = _
       have hb' : b = 16 := by omega
       subst hb'
       have ht : (pi0N a / 2).testBit (16 - 5) = false := by
-        have := pi0N_lt' ha
+        have := PermAux.pi0N_lt ha
         exact bit_hi (n := 11) (by simp only [Nat.reducePow]; omega) (by norm_num)
       rw [idPlane_SX hb, decide_eq_true hp, Bool.true_and, ht, Bool.and_false, Bool.xor_false, hpb,
         ite_eq_right h5]
@@ -3206,23 +2886,23 @@ theorem wordN_lt (a : ℕ) : wordN a < 2 ^ 24 :=
     unfold wordN at hk
     rw [testBit_combN] at hk
     by_contra hc
-    rw [xorSum_congr (g := fun _ => false) (fun i hi => by
+    rw [CFSG.KC.KStep.kn_xorSum_congr (g := fun _ => false) (fun i hi => by
       rw [bit_hi (bmask_lt i hi) (by omega), Bool.and_false])] at hk
-    rw [xorSum_false] at hk
+    rw [kn_xorSum_false] at hk
     exact absurd hk (by decide)
 
 theorem sign_sgW {a : ℕ} {p : ℕ} (hp : p < SX) :
     (sgWS a).testBit p = ((wordN a).testBit (p % 32) ^^
       (eYN a (Native.rowEta (p / 32)) (Native.rowC (p / 32))).1) := by
   have hwl : wordT a < 2 ^ 32 := by
-    rw [wordT_nat]
+    rw [SepAux.wordT_eqN]
     have h1 := wordN_lt a
     have h2 : (2 : ℕ) ^ 24 ≤ 2 ^ 32 := Nat.pow_le_pow_right (by decide) (by decide)
     exact lt_of_lt_of_le h1 h2
   have hcm : (colMask SX (wordT a)).testBit p = (wordN a).testBit (p % 32) := by
     have := testBit_colMask (K := 17) (m := wordT a) (p := p) (by norm_num) hwl
-    rw [← SX_eq, decide_eq_true hp, Bool.true_and] at this
-    rw [this, wordT_nat]
+    rw [← PermAux.SX_eq, decide_eq_true hp, Bool.true_and] at this
+    rw [this, SepAux.wordT_eqN]
   have hrc := holds_rowCode hp
   unfold sgWS
   rw [nxor, Nat.testBit_xor, hcm, testBit_mux hp, idPlane_SX (by norm_num), decide_eq_true hp,
@@ -3241,11 +2921,11 @@ theorem sign_sgW {a : ℕ} {p : ℕ} (hp : p < SX) :
         (Native.rowC (p / 32)).testBit j && (triTab a).testBit (12 * i + j)) 12) 12 =
         xorSum (fun i => xorSum (fun j => decide (i < j) && (Native.rowC (p / 32)).testBit i &&
         (Native.rowC (p / 32)).testBit j && parN 24 (wordN a &&& (bmaskN i &&& bmaskN j))) 12) 12 :=
-      xorSum_congr fun i hi => xorSum_congr fun j hj => by rw [testBit_triTab a hi hj]
+      CFSG.KC.KStep.kn_xorSum_congr fun i hi => CFSG.KC.KStep.kn_xorSum_congr fun j hj => by rw [testBit_triTab a hi hj]
     have hH : xorSum (fun i => (halfTab a).testBit i && (Native.rowC (p / 32)).testBit i) 12 =
         xorSum (fun i => (Native.rowC (p / 32)).testBit i &&
           decide (popcN 24 (wordN a &&& bmaskN i) / 2 % 2 = 1)) 12 :=
-      xorSum_congr fun i hi => by rw [testBit_halfTab a hi, Bool.and_comm]
+      CFSG.KC.KStep.kn_xorSum_congr fun i hi => by rw [testBit_halfTab a hi, Bool.and_comm]
     rw [hQ, hH]
 
 theorem signG_get {a j c : ℕ} (hj : j < 24) (hc : c < 24) :
@@ -3282,11 +2962,11 @@ theorem sign_W {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {a : ℕ} (ha : 
   obtain ⟨π, hP⟩ := pg_monoW hNets
   have hSX : SX = 131072 := rfl
   have hrlt : ∀ r < 4096, rowNewOf (eYN a) r < 4096 := fun r _ => rowIdx_lt _ _
-  rw [monoSignWOK_eq, andB_eq, Bool.and_eq_true, Nat.beq_eq] at hW
+  rw [monoSignWOK_eq, Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq] at hW
   obtain ⟨hchk, hsgc⟩ := hW
   have hvb : ∀ p, valW.testBit p = true ↔ p < SX ∧ p % 32 < 24 := fun p => by
     rw [testBit_valW, decide_eq_true_iff]
-  obtain ⟨part1, part2⟩ := labels_pi (k := 17) SX_eq hP valW_lt
+  obtain ⟨part1, part2⟩ := labels_pi (k := 17) PermAux.SX_eq hP valW_lt
     (fun p => 32 * rowNewOf (eYN a) (p / 32) + p % 32) hchk
     (fun p hp hm => sign_labW ha p hp ((hvb p).1 hm).2)
     (fun p hp hm b hb => by
@@ -3421,7 +3101,7 @@ theorem sign_A {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {a : ℕ} {E : M
       amapN n E.cn (negMN SA n E.sgA A) < 2 ^ (n * SA) := by
   obtain ⟨π, hP⟩ := pg_amapN hNets
   have hSA : SA = 1024 := rfl
-  rw [monoSignAOK_eq, andB_eq, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at hAA
+  rw [monoSignAOK_eq, Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at hAA
   obtain ⟨hid, hsgc⟩ := hAA
   have hπid : ∀ x < SA, π x = x := by
     intro x hx
@@ -3440,7 +3120,7 @@ theorem sign_A {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {a : ℕ} {E : M
   have hpad : ∀ x < SA, (24 ≤ x % 32 ∨ 24 ≤ x / 32) → (24 ≤ π x % 32 ∨ 24 ≤ π x / 32) :=
     fun x hx h => by rw [hπid x hx]; exact h
   have hwl : wordT a < 2 ^ 32 := by
-    rw [wordT_nat]
+    rw [SepAux.wordT_eqN]
     have h1 := wordN_lt a
     have h2 : (2 : ℕ) ^ 24 ≤ 2 ^ 32 := Nat.pow_le_pow_right (by decide) (by decide)
     exact lt_of_lt_of_le h1 h2
@@ -3454,8 +3134,8 @@ theorem sign_A {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {a : ℕ} {E : M
       Bool.true_and, nxor, Nat.testBit_xor, hcm, decide_eq_true (by omega), Bool.true_and,
       show (32 * i + j) % 32 = j by omega, Benes.nmul, Benes.ones_eq]
     unfold rowLoopS
-    simp only [bitN_eq_toNat]
-    rw [hrow, decide_eq_true hi, Bool.true_and, wordT_nat, Bool.xor_comm]
+    simp only [CFSG.KC.Trace6091.bitN_eq]
+    rw [hrow, decide_eq_true hi, Bool.true_and, SepAux.wordT_eqN, Bool.xor_comm]
   have hl0 : (Native.GD.ofGen (Native.mkCtx ()) (.sign a)).latS = 0 := by simp only [Native.GD.ofGen]
   exact moveA_sound hn hlg hNets hP hl0 (monoG_sign a) hπ hpad hsg hA1 hA2 hA3
 
@@ -3463,10 +3143,10 @@ theorem sign_parts {F : Fix} {a : ℕ} {E : MonoE} (hE : monoEntOK F [a] E = tru
     monoNetsOK E = true ∧ monoPadOK E = true ∧ a < 4096 ∧ monoSignXOK F a E = true ∧
       monoSignWOK a E = true ∧ monoSignAOK a E = true := by
   change andB (andB (monoNetsOK E) (monoPadOK E)) (monoSignOK F a E) = true at hE
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at hE
+  rw [Fi24G2eS.andB_eqE, Fi24G2eS.andB_eqE, Bool.and_eq_true, Bool.and_eq_true] at hE
   obtain ⟨⟨hN, hP⟩, hS⟩ := hE
   unfold monoSignOK at hS
-  rw [andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq] at hS
+  rw [Fi24G2eS.andB_eqE, Fi24G2eS.andB_eqE, Fi24G2eS.andB_eqE, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq] at hS
   exact ⟨hN, hP, hS.1, hS.2.1, hS.2.2.1, hS.2.2.2⟩
 
 theorem sign_L_lt (F : Fix) (hK : KeyBind F) (a : ℕ) : Nat.xor (T1S F a) (Dd1S F a) < 2 ^ (12 * SX) := by
@@ -3506,7 +3186,7 @@ theorem sign_hsg {F : Fix} (hK : KeyBind F) (hG : KeysGood) {a : ℕ} {E : MonoE
     Nat.testBit_xor, testBit_parP hxq h4 h5]
   unfold T0S Dd0S
   rw [parSel_holds hxq (holds_thetaPl hxq (holds_pv SX F.keyA _)), nland, Nat.testBit_and, nxor,
-    Nat.testBit_xor, testBit_ones, decide_eq_true hxq, hO, hPd, ka, kd]
+    Nat.testBit_xor, InitAux.testBit_ones', decide_eq_true hxq, hO, hPd, ka, kd]
   unfold sgS thetaBit
   cases pairN 63 (keyQ q).2 <;> rfl
 
@@ -3521,7 +3201,7 @@ theorem monoPerm_sound {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix
   obtain ⟨hNets, hPad, hv, hA, hX, hW, hAA⟩ := perm_parts hsz hE
   obtain ⟨tX1, tX2, tX3, tA1, tA2, tA3, tW1, tW2, tW3⟩ := ht
   rw [monoPermXOK_eq] at hX
-  rw [andB_eq, Bool.and_eq_true] at hX
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hX
   obtain ⟨hchk, hsg⟩ := hX
   rw [Nat.beq_eq] at hchk hsg
   obtain ⟨x1, x2, x3⟩ := moveX_sound hn hlg hK hG hNets hPad (imgP arr) (imgP_lt arr) (imgP_zero arr)
@@ -3539,7 +3219,7 @@ theorem monoSign_sound {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix
     RepN n (Native.applyGen (Native.mkCtx ()) (.sign a) v) (f, monoStepN n E t.2.1 t.2.2.1 t.2.2.2) := by
   obtain ⟨hNets, hPad, ha, hX, hW, hAA⟩ := sign_parts hE
   obtain ⟨tX1, tX2, tX3, tA1, tA2, tA3, tW1, tW2, tW3⟩ := ht
-  rw [monoSignXOK_eq, andB_eq, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at hX
+  rw [monoSignXOK_eq, Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at hX
   obtain ⟨hchk, hsgc⟩ := hX
   obtain ⟨x1, x2, x3⟩ := moveX_sound hn hlg hK hG hNets hPad (imgS a) (imgS_lt a) (imgS_zero a)
     (sign_hL hK a) hchk (sgS a) (fun q hq => sign_hsg hK hG hsgc hq)

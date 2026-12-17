@@ -150,3 +150,51 @@ abbrev LargeEvenStandardType := @CFSG.Assembly.LargeEvenStandardType
 end Canonical
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+variable {G : Type} [Group G]
+
+public theorem ggLe_layer {K X : Subgroup G} (hK : IsComponentOf K X) : K ≤ LargeEvenLayer X :=
+  le_sSup hK
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+variable {G : Type} [Group G]
+
+public theorem ggLayer_le (X : Subgroup G) : LargeEvenLayer X ≤ X :=
+  sSup_le fun _ hK => hK.1
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.GGDichotomy
+open CFSG
+open CFSG.Assembly
+open Subgroup
+
+public theorem rawDatum_elim_const {lab : LargeEvenLabel} {Q : Prop}
+    (h : LargeEvenRawDatum lab (fun (R : Type) [Group R] _ _ => Q)) : Q := by
+  obtain ⟨t, l, n⟩ := lab
+  cases t
+  all_goals dsimp only [LargeEvenRawDatum] at h
+  all_goals try split_ifs at h
+  all_goals first
+    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h; exact hq)
+    | (obtain ⟨K, i1, i2, hK, hq⟩ := h; exact hq)
+
+end CFSG.StandardType.GGDichotomy
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggTUClA_lambda2_twA {k n : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
+    (hk2 : k = 2 → 2 ≤ n) : LargeEvenInLambda2 ⟨.twA, k, n⟩ := by
+  unfold LargeEvenInLambda2
+  exact ⟨hn, hk, hk2⟩
+
+end CFSG.StandardType

@@ -25,12 +25,6 @@ theorem wordElt_eq {u v : List ℕ} (hu : ∀ l ∈ u, l < 26) (hv : ∀ l ∈ v
   have := (CFSG.KS.Fi24PumpK.eqB_iff _ _).1 h b hb
   rwa [CFSG.KS.Fi24PumpK.apF_eq_foldr _ hu, CFSG.KS.Fi24PumpK.apF_eq_foldr _ hv] at this
 
-theorem wordElt_zero : wordElt [0] = CFSG.Sporadic.Fi24.a := by
-  simp [wordElt, CFSG.Perm.pairG, CFSG.Sporadic.Fi24.gs_zero]
-
-theorem wordElt_two : wordElt [2] = CFSG.Sporadic.Fi24.b := by
-  simp [wordElt, CFSG.Perm.pairG, CFSG.Sporadic.Fi24.gs_one]
-
 theorem generating_of_ctlOK {r g x y h : List ℕ} (hc : ctlOK (eqB (letN NW)) r g x y h = true) :
     ∀ z, IsConj (wordElt r) z → SporKRestGenerating 3 z := by
   obtain ⟨hr, hg, hx, hy, hh, h3, hrg, hb, hxy, hxh, ha⟩ := ctlOK_spec hc
@@ -91,7 +85,7 @@ theorem sporKRestCover_three_J :
     rwa [nthW_R] at this
   refine sporKRest_cover_of_classes Nat.prime_three (List.ofFn fun i : Fin 5 => fi24Rep3 i) ?_ ?_
   · intro s hs
-    obtain ⟨i, hi⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Sylow.fi24ThreeClasses_holds
+    obtain ⟨i, hi⟩ := Certificates.certificate13693
       s hs
     exact ⟨fi24Rep3 i, List.mem_ofFn.2 ⟨i, rfl⟩, hi.symm⟩
   · intro r hr

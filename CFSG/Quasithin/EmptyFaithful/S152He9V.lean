@@ -18,7 +18,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem normalizer_le_of_YT {Y T M D : Subgroup G} (hU : IsUniqueM (Y ⊔ T) M) (hD2 : IsPGroup 2 D)
     (hD1 : D ≠ ⊥) (hY : Y ≤ Subgroup.normalizer (D : Set G))
     (hT : T ≤ Subgroup.normalizer (D : Set G)) : Subgroup.normalizer (D : Set G) ≤ M := by
-  obtain ⟨M'', hM'', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M'', hM'', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (L := Subgroup.normalizer (D : Set G)) ⟨D, hD1, hD2, rfl⟩
   have hEq : M'' = M := hU.2 M'' ⟨hM'', (sup_le hY hT).trans hle⟩
   exact hEq ▸ hle

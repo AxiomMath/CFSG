@@ -3,7 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinFour
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinCk
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
-public import Certificates.Certificate55103
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
+import Certificates.Kernel.SporSch.Mathieu.M23FourFacts
+public import Certificates.Data.GH74.BTFinCkM23
+public meta import Certificates.Data.GH74.BTFinCkM23
 
 public section
 
@@ -17,7 +21,7 @@ namespace FinM23
 
 noncomputable def conjEquiv {G : Type} [Group G] [Finite G] (hc : center G = ⊥)
     (h : Nat.card (MulAut G) ≤ Nat.card G) : G ≃* MulAut G :=
-  MulEquiv.ofBijective MulAut.conj ⟨conj_injective_of_center' hc, fun α => by
+  MulEquiv.ofBijective MulAut.conj ⟨conj_inj_of_center_bot hc, fun α => by
     have hα : α ∈ inner G := by
       rw [inner_eq_top_of_card_le hc h]
       exact mem_top α
@@ -28,7 +32,7 @@ noncomputable def conjEquiv {G : Type} [Group G] [Finite G] (hc : center G = ⊥
 theorem noFourPerfIn_m23 : NoFourPerfIn NativeSporadic.M23 := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m23_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m23_rep_data1
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
   have hB : m23PermB ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
@@ -62,7 +66,7 @@ theorem noFourPerfIn_m23 : NoFourPerfIn NativeSporadic.M23 := by
     rw [hK]
     set G := m23CentWords1.map (evalCodes [m23PermA, m23PermB]) with hG
     refine FinCk.centFourOK_spec hn (gens := G.map toTable) (gg := fun l => G[l]!)
-      (fun l hl => ⟨?_, ?_⟩) (rep_toTable hn _) hKc1 Certificates.certificate55103
+      (fun l hl => ⟨?_, ?_⟩) (rep_toTable hn _) hKc1 CertificateChecks.KernelSporSch.M23FourK.fourCk
     · have hl' : l < G.length := by simpa using hl
       rw [getElem!_pos (G.map toTable) l hl, List.getElem_map, getElem!_pos G l hl']
       exact rep_toTable hn _
@@ -78,7 +82,7 @@ theorem finCellB_m23
   obtain ⟨e⟩ := hY
   have eA : MulAut Y ≃* ↥NativeSporadic.M23 :=
     (MulAut.congr (e : Y ≃* NativeSporadic.M23)).trans
-      (FinM23.conjEquiv m23_center_eq_bot' m23_mulAut_card).symm
+      (FinM23.conjEquiv ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot m23_mulAut_card).symm
   exact finCellB_of (NoFourPerf.of_equiv eA (NoFourPerf.of_in FinM23.noFourPerfIn_m23))
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT

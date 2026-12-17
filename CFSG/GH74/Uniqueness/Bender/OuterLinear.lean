@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearTwoEven
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearTwoAutomorphism
 public import CFSG.GH74.Uniqueness.Bender.Models
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,18 +24,6 @@ theorem translation_one_mul_self [CharP F 2] :
   | some y =>
     simp only [Equiv.Perm.mul_apply, translation_some, Equiv.Perm.one_apply, Option.some.injEq]
     rw [add_assoc, CharTwo.add_self_eq_zero, add_zero]
-
-theorem inversion_mul_self' : inversion F * inversion F = 1 := by
-  refine Equiv.ext fun x => ?_
-  cases x with
-  | none => simp
-  | some y =>
-    by_cases hy : y = 0
-    · subst hy
-      simp
-    · have hy' : -y⁻¹ ≠ 0 := neg_ne_zero.mpr (inv_ne_zero hy)
-      simp [Equiv.Perm.mul_apply, inversion_nonzero F y hy, inversion_nonzero F _ hy', inv_neg,
-        inv_inv]
 
 theorem fieldExtension_comm_translation_one (σ : F ≃+* F) :
     fieldExtension F σ * translation F 1 = translation F 1 * fieldExtension F σ := by
@@ -78,10 +67,6 @@ theorem conj_mul_conj_mul_inv_of_comm {h s x : G} (hsx : s * x = x * s) :
     (h * s * h⁻¹) * (h * x * h⁻¹) * (h * s * h⁻¹)⁻¹ = h * x * h⁻¹ := by
   calc (h * s * h⁻¹) * (h * x * h⁻¹) * (h * s * h⁻¹)⁻¹ = h * (s * x * s⁻¹) * h⁻¹ := by group
     _ = h * x * h⁻¹ := by rw [mul_inv_eq_iff_eq_mul.mpr hsx]
-
-theorem conj_mul_self_eq_one {h x : G} (hx : x * x = 1) : (h * x * h⁻¹) * (h * x * h⁻¹) = 1 := by
-  calc (h * x * h⁻¹) * (h * x * h⁻¹) = h * (x * x) * h⁻¹ := by group
-    _ = 1 := by rw [hx]; group
 
 theorem conj_mul_ne_conj_mul {h x y : G} (hxy : x * y ≠ y * x) :
     (h * x * h⁻¹) * (h * y * h⁻¹) ≠ (h * y * h⁻¹) * (h * x * h⁻¹) := by
@@ -160,7 +145,7 @@ theorem exists_fixed_noncommuting_involutions_coordinateG {F : Type} [Field F] [
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hh₀ hι) (Subgroup.inv_mem _ hh₀)
   refine ⟨⟨_, hg₁⟩, ⟨_, hg₂⟩, ?_, ?_, ?_, ?_, ?_⟩
   · exact Subtype.ext (conj_mul_self_eq_one (translation_one_mul_self))
-  · exact Subtype.ext (conj_mul_self_eq_one (inversion_mul_self'))
+  · exact Subtype.ext (conj_mul_self_eq_one (AGLEmbedding.LieOut.inversion_mul_inversion))
   · apply Subtype.ext
     rw [hα_apply, hah₀]
     exact conj_mul_conj_mul_inv_of_comm (fieldExtension_comm_translation_one σ)

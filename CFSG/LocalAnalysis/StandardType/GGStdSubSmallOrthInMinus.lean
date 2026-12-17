@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthInPlus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -21,7 +22,7 @@ variable {K : Type} [Field K] {m : ℕ}
   blockInl.comp (dgHom K m)
 
 theorem dgHomM_apply (u : Fin m → Kˣ) :
-    dgHomM K m u = TauCeti.diagGL (Sum.elim (pairedUnits u) 1) := blockInl_diagGL _
+    dgHomM K m u = Matrix.GeneralLinearGroup.diagonal (Sum.elim (pairedUnits u) 1) := blockInl_diagGL _
 
 theorem dgHomM_injective : Function.Injective (dgHomM K m) :=
   blockInl_injective.comp dgHom_injective
@@ -113,7 +114,7 @@ theorem minus_dichotomy {p : ℕ} (hp : p.Prime) {Ω A D : Subgroup (GL (LargeEv
     have : α = 1 := funext hall
     rw [this, map_one]
   obtain ⟨i₀, hi₀⟩ := hex
-  have ha : dgHomM K m α = TauCeti.diagGL (Sum.elim (pairedUnits α) 1) := dgHomM_apply α
+  have ha : dgHomM K m α = Matrix.GeneralLinearGroup.diagonal (Sum.elim (pairedUnits α) 1) := dgHomM_apply α
   set δ : LargeEvenMinusIdx m → Kˣ := Sum.elim (pairedUnits α) 1 with hδ
   set C : Subgroup (GL (LargeEvenMinusIdx m) K) := Ω ⊓ Subgroup.centralizer {dgHomM K m α}
     with hC
@@ -126,7 +127,7 @@ theorem minus_dichotomy {p : ℕ} (hp : p.Prime) {Ω A D : Subgroup (GL (LargeEv
   have hBn : ∀ c ∈ C, ∀ b ∈ fixStar Ω δ, c * b * c⁻¹ ∈ fixStar Ω δ := fun c hc b hb =>
     fixStar_normal hc.1 (by rw [← ha]; exact Subgroup.mem_centralizer_singleton_iff.mp hc.2) hb
   have hi₀p := hα i₀
-  rcases commute_or_le hDC hBC hDn hBn hE.D_qs with hle | hcomm
+  rcases StdSubRestThree.le_or_commute_of_quasisimple hDC hBC hDn hBn hE.D_qs with hle | hcomm
   ·
     left
     refine ⟨i₀, hi₀, fun j hj => ?_⟩
@@ -232,13 +233,13 @@ theorem blockInl_mem_orth {b c : K} {g : GL (Fin m ⊕ Fin m) K}
 
 theorem embHom_minusSplit_diag {k : ℕ} (u : Fin (k + 1) → Kˣ) (hu : u (Fin.last k) = 1) :
     embHom (minusSplit k)
-        (TauCeti.diagGL (Sum.elim (pairedUnits fun j => u (Fin.castSucc j)) 1)) =
-      TauCeti.diagGL (Sum.elim (pairedUnits u) 1) := by
+        (Matrix.GeneralLinearGroup.diagonal (Sum.elim (pairedUnits fun j => u (Fin.castSucc j)) 1)) =
+      Matrix.GeneralLinearGroup.diagonal (Sum.elim (pairedUnits u) 1) := by
   apply Units.ext
   apply (Matrix.reindex (minusSplit k) (minusSplit k)).injective
   have h1 : (1 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) K) = Matrix.diagonal (fun _ => 1) :=
     Matrix.diagonal_one.symm
-  rw [reindex_embHom, TauCeti.diagGL_coe, TauCeti.diagGL_coe, Matrix.reindex_apply,
+  rw [reindex_embHom, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.reindex_apply,
     Matrix.submatrix_diagonal_equiv, h1, Matrix.fromBlocks_diagonal]
   congr 1
   funext z
@@ -396,11 +397,11 @@ theorem conj_mem_range_leviSLM {ν : Kˣ} (hν : ν * ν ≠ 1) (hν1 : ν ≠ 1
   rw [e, mul_inv_cancel_right]
 
 theorem leviHom_diagGL (w : Fin m → Kˣ) :
-    leviHom K m (TauCeti.diagGL w) = dgHom K m w := by
+    leviHom K m (Matrix.GeneralLinearGroup.diagonal w) = dgHom K m w := by
   apply Units.ext
-  rw [coe_leviHom, coe_dgHom, TauCeti.diagGL_coe]
+  rw [coe_leviHom, coe_dgHom, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
-  rw [← map_inv, TauCeti.diagGL_coe, Matrix.diagonal_transpose]
+  rw [← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_transpose]
   rfl
 
 theorem minus_card_two [Finite K] {p : ℕ} (hp : p.Prime) {m : ℕ} (hm : 3 ≤ m) {ν : Kˣ}
@@ -485,7 +486,7 @@ theorem minus_beta_eq [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p �
   have hYn : ∀ c ∈ C, ∀ y ∈ Y, c * y * c⁻¹ ∈ Y := fun c hc y hy =>
     conj_mem_range_leviSLM hν2 hν1 (Subgroup.mem_centralizer_singleton_iff.mp hc.2)
       (omega_le_orth _ hc.1) hy
-  rcases commute_or_le hDC hYC hDn hYn hE.D_qs with hle | hcomm
+  rcases StdSubRestThree.le_or_commute_of_quasisimple hDC hYC hDn hYn hE.D_qs with hle | hcomm
   · exact StdSubRestThree.eq_of_le_of_quasisimple hle
       (fun b hb d hd => hE.D_norm b (hYΩ hb) (hYc b hb) d hd) hYq hE.D_qs
   · exfalso
@@ -508,7 +509,7 @@ theorem xRoot_conj {i j : Fin m} (hij : i ≠ j) (w : Fin m → Kˣ) (c : Multip
     dgHomM K m w * xRoot hij c * (dgHomM K m w)⁻¹ =
       xRoot hij (Multiplicative.ofAdd (((w i : Kˣ) : K) * Multiplicative.toAdd c *
         (((w j)⁻¹ : Kˣ) : K))) := by
-  have e : dgHomM K m w = blockInl (leviHom K m (TauCeti.diagGL w)) := by
+  have e : dgHomM K m w = blockInl (leviHom K m (Matrix.GeneralLinearGroup.diagonal w)) := by
     change blockInl (dgHom K m w) = _
     rw [leviHom_diagGL]
   rw [e, ← map_inv]
@@ -628,7 +629,7 @@ theorem minus_alpha_three [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 :
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h3)
   set Ω := LargeEvenOmega (LargeEvenQMinus (k + 1) b c) with hΩ
   set a := dgHomM K (k + 1) (Pi.mulSingle (Fin.last k) ζ) with ha
-  have ha' : a = TauCeti.diagGL (Sum.elim (pairedUnits (Pi.mulSingle (Fin.last k) ζ)) 1) :=
+  have ha' : a = Matrix.GeneralLinearGroup.diagonal (Sum.elim (pairedUnits (Pi.mulSingle (Fin.last k) ζ)) 1) :=
     dgHomM_apply _
   set e := minusSplit k with he
   have hQ := largeEvenQMinus_split (K := K) k b c
@@ -741,11 +742,11 @@ theorem minus_alpha_three [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 :
     have hlast : u (Fin.last k) = 1 := by
       rw [hu0, hw₀, Pi.mulSingle_eq_of_ne (Ne.symm hi₀l)]
     have h1 := embHom_minusSplit_diag u hlast
-    have h2 : t = TauCeti.diagGL (Sum.elim (pairedUnits u) 1) := by
+    have h2 : t = Matrix.GeneralLinearGroup.diagonal (Sum.elim (pairedUnits u) 1) := by
       rw [ht, ← hu0]
       exact dgHomM_apply _
     rw [h2, ← h1]
-    refine ⟨TauCeti.diagGL (Sum.elim (pairedUnits fun j => u (Fin.castSucc j)) 1), ?_, rfl⟩
+    refine ⟨Matrix.GeneralLinearGroup.diagonal (Sum.elim (pairedUnits fun j => u (Fin.castSucc j)) 1), ?_, rfl⟩
     rw [← blockInl_diagGL]
     exact blockInl_mem_omegaMinus b c (spTorusGL_mem_omegaPlus (K := K) (m := k) hζp
       (hp.odd_of_ne_two hp2) (fun j => f' (Fin.castSucc j)))
@@ -915,7 +916,7 @@ theorem minusSplitInput_holds : MinusSplitInput := by
     · exact h0
   have : CharP K 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hn hK
-  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one' hn hpn
+  have hp2 : p ≠ 2 := CFSG.ne_two_of_dvd_two_pow_sub_one hn hpn
   have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hpn
   set e := projMkEquiv (scalars_subgroupOf_omegaMinus_eq_bot (K := K) (m := m) b c) with he
   set f : OrthRest.RMinus K m b c →* GL (LargeEvenMinusIdx m) K :=

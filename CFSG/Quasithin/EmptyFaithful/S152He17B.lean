@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He11C
 public import CFSG.Quasithin.EmptyFaithful.S152He16C
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -113,13 +114,6 @@ theorem card_modO2Image_Y {H Y : Subgroup G} (hYH : Y ≤ H) (hY5 : (pCoreOf 2 Y
   obtain ⟨e, -, he⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdd
   exact ⟨e, by rw [hd, he]⟩
 
-omit [Finite G] in
-theorem modO2Image_le_normalizer {H S Y : Subgroup G} (hSY : S ≤ Subgroup.normalizer (Y : Set G)) :
-    modO2Image H S ≤ Subgroup.normalizer (modO2Image H Y : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-  intro u hu
-  obtain ⟨x, hxH, hxS, rfl⟩ := mem_modO2Image_iff.mp hu
-  exact mk_mem_normalizer_modO2Image hxH (hSY hxS)
-
 theorem false_of_chi0 {T Mc M H K₁ K₂ : Subgroup G} {π : ↥H →* W5}
     (c : Ctx15204 T Mc M H K₁ K₂ π) {Lc : Subgroup G} (tail : Tail15204 c Lc)
     (hYL : yOf152 T Mc M ≤ Lc) (hχ : IsChi0Block (g0Of T Mc M K₁) Lc) : False := by
@@ -145,7 +139,7 @@ theorem false_of_chi0 {T Mc M H K₁ K₂ : Subgroup G} {π : ↥H →* W5}
   have hsyl := isSylowTwoOf_modO2Image_inf (S := sOf T K₁) (L := K₁) tail.sylow tail.normal
   have hSN : modO2Image (g0Of T Mc M K₁) (sOf T K₁) ≤
       Subgroup.normalizer (modO2Image (g0Of T Mc M K₁) (yOf152 T Mc M) : Set _) :=
-    modO2Image_le_normalizer c.S_le_normalizer_Y
+    H13.L1293.modO2Image_le_normalizer c.S_le_normalizer_Y
   obtain ⟨a, ha⟩ := card_modO2Image_Y hYG c.y.relIndex_five
   refine false_of_simple_sixty hcard (Y := (modO2Image (g0Of T Mc M K₁) (yOf152 T Mc M)).subgroupOf L')
     (U := (modO2Image (g0Of T Mc M K₁) (sOf T K₁) ⊓ L').subgroupOf L')

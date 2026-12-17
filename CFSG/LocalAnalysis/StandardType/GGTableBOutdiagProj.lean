@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,7 +31,7 @@ theorem normalizerMonoidHom_scalar_eq (H : Subgroup (GL ι K))
 @[expose] noncomputable def projConj (H : Subgroup (GL ι K)) :
     Subgroup.normalizer (H : Set (GL ι K)) →* MulAut (LargeEvenProj H) where
   toFun A := QuotientGroup.congr _ _ (H.normalizerMonoidHom A)
-    (map_eq_self_of_forall_eq _ (normalizerMonoidHom_scalar_eq H A))
+    (map_eq_of_forall_eq _ (normalizerMonoidHom_scalar_eq H A))
   map_one' := by
     ext x
     induction x using QuotientGroup.induction_on

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3RCoreStepPieces
 public import CFSG.ClassicalInvolution.SmallCases.SectionalFourBranch
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -41,15 +42,15 @@ theorem citSectionalFour3_of_gh74 (hGH : GH74SectionalModels)
     ⟨p, f, hp, hf, hm, h⟩ | h | ⟨n, h8, h11, ⟨e⟩⟩ | h
   · left
     rcases h with h | h
-    · exact oddLieType_of_lieModel h hp hp2 (by decide)
-    · exact oddLieType_of_lieModel h hp hp2 (by decide)
-  · exact Or.inl (oddLieType_of_lieModel h hp hp2 (by decide))
-  · exact Or.inl (oddLieType_of_lieModel h Nat.prime_three (by norm_num) (by decide))
-  · exact Or.inl (oddLieType_of_lieModel h hp hp2 (by decide))
-  · exact Or.inl (oddLieType_of_lieModel h hp hp2 (by decide))
-  · exact Or.inl (oddLieType_of_lieModel h hp (ne_two_of_pow_mod_four hf (Or.inl hm))
+    · exact OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide)
+    · exact OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide)
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide))
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h Nat.prime_three (by norm_num) (by decide))
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide))
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide))
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp (ne_two_of_pow_mod_four hf (Or.inl hm))
       (by decide))
-  · exact Or.inl (oddLieType_of_lieModel h hp (ne_two_of_pow_mod_four hf (Or.inr hm))
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp (ne_two_of_pow_mod_four hf (Or.inr hm))
       (by decide))
   · exact (hTwo F h K z hK).elim
   · exact (NoWeakClassical3.of_mulEquiv e (hAlt n h8 h11) K z hK).elim

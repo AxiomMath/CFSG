@@ -14,21 +14,6 @@ namespace CFSG.OddTranspositions.PartThree.EightOne
 
 open CFSG.Timmesfeld.Bridge CFSG.Timmesfeld.Bridge.Asc72 CFSG.GH74.Uniqueness.Bender
 
-theorem not_mem_of_isBenderGroup_quotient {X : Type} [Group X] [Finite X] {D : Set X}
-    (hS : Setup X D) {E : Subgroup X} [E.Normal]
-    (hB : CFSG.BenderSuzuki.IsBenderGroup (X ⧸ E)) {u : X} (hu : u ∈ D) : u ∉ E := by
-  intro huE
-  have hDsub : D ⊆ E := by
-    rcases hS.subset_or_disjoint E with h | h
-    · exact h
-    · exact absurd huE (h u hu)
-  have hEtop : E = ⊤ := hS.eq_top_of_subset E hDsub
-  have : Nontrivial (X ⧸ E) := (IsBenderGroup.isSimpleGroup hB).toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (X ⧸ E)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective E a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective E b
-  exact hab (QuotientGroup.eq.mpr (hEtop ▸ Subgroup.mem_top (x⁻¹ * y)))
-
 theorem orderOf_mk'_eq_two {X : Type} [Group X] {E : Subgroup X} [E.Normal] {g : X}
     (hg : g * g = 1) (hgE : g ∉ E) : orderOf (QuotientGroup.mk' E g) = 2 := by
   refine orderOf_eq_prime ?_ ?_

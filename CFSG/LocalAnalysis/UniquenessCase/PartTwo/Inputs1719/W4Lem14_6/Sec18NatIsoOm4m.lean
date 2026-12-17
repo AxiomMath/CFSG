@@ -135,8 +135,8 @@ private theorem exists_natAct_intertwine_omegaFourMinus {K : Type} [Field K] [Fi
         apply LinearMap.ext
         intro v
         rw [LinearEquiv.coe_toLinearMap, CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply,
-          Matrix.toLin'_apply]]
-    exact (LinearMap.toMatrix'_toLin' _).symm
+          Matrix.toLin'_apply', Matrix.mulVecLin_apply]]
+    exact (Matrix.toMatrix'_mulVecLin _).symm
   let mapσ : ↥(hermFourSpace D.σ) ≃+ ↥(hermFourSpace D.σ) :=
     { toFun := hermFourMap D σ
       invFun := hermFourMap D σ.symm

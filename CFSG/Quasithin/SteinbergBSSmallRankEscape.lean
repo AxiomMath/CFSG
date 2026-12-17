@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.SteinbergBSConjugateOrbits
 public import CFSG.Quasithin.SteinbergBSResidualCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,27 +21,10 @@ theorem conj_mem_iSup_conjugate {X : Subgroup G} {P : G → Prop} {n : G}
     refine iSup₂_le fun s hs y hy => ?_
     show n * y * n⁻¹ ∈ (⨆ (s : G) (_ : P s), conjugate X s : Subgroup G)
     refine le_iSup₂ (f := fun s (_ : P s) => conjugate X s) (s * n⁻¹) (hP s hs) ?_
-    rw [mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     rw [show s * n⁻¹ * (n * y * n⁻¹) * (s * n⁻¹)⁻¹ = s * y * s⁻¹ by group]
-    exact mem_conjugate_iff.1 hy
+    exact GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
   exact hle hx
-
-theorem mem_normalizer_of_conj_mem {X : Subgroup G} {n : G} (h1 : ∀ x ∈ X, n * x * n⁻¹ ∈ X)
-    (h2 : ∀ x ∈ X, n⁻¹ * x * n⁻¹⁻¹ ∈ X) : n ∈ normalizer (X : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  rwa [show n⁻¹ * (n * x * n⁻¹) * n⁻¹⁻¹ = x by group] at this
-
-theorem le_pRank_of_card {p : ℕ} (hp : 1 < p) {X : Type*} [Group X] [Finite X]
-    {E : Subgroup X} (hE : IsElementaryAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ pRank p X := by
-  refine le_csSup ⟨Nat.card X, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card X := Subgroup.card_le_card_group B
 
 theorem ti_conjugate_commutation_excludes_small_rank_minimal_sylow_escape [Finite G]
     (T : Sylow 2 G) {V : Subgroup G} [IsElementaryAbelian 2 V] {d : ℕ} (hVd : Nat.card V = 2 ^ d)
@@ -64,7 +49,7 @@ theorem ti_conjugate_commutation_excludes_small_rank_minimal_sylow_escape [Finit
     le_normalizer.trans (normalizer_le_normalizer_map_characteristic H (pCore 2 H))
   have hWconj : ∀ n : G, (∀ g, conjugate V g ≤ T → conjugate V (g * n⁻¹) ≤ T) →
       (∀ g, conjugate V g ≤ T → conjugate V (g * n⁻¹⁻¹) ≤ T) → n ∈ normalizer (W : Set G) :=
-    fun n h1 h2 => mem_normalizer_of_conj_mem
+    fun n h1 h2 => F134.LieOdd.mem_normalizer_of_conj
       (fun x hx => conj_mem_iSup_conjugate (P := fun g => conjugate V g ≤ T) h1 hx)
       (fun x hx => conj_mem_iSup_conjugate (P := fun g => conjugate V g ≤ T) h2 hx)
   have hWR : ¬ W ≤ R := by
@@ -75,12 +60,12 @@ theorem ti_conjugate_commutation_excludes_small_rank_minimal_sylow_escape [Finit
       hWR (le_iSup₂ (f := fun g (_ : conjugate V g ≤ T) => conjugate V g) g hg hy)
     refine hWM (hWconj h (fun g hg x hx => hRT ?_) (fun g hg x hx => hRT ?_))
     · have hxg : h⁻¹ * x * h ∈ conjugate V g := by
-        rw [mem_conjugate_iff] at hx ⊢
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx ⊢
         simpa [mul_assoc] using hx
       have h2 := (mem_normalizer_iff.mp (hHR hh) (h⁻¹ * x * h)).mp (hmem g hg _ hxg)
       simpa [mul_assoc] using h2
     · have hxg : h * x * h⁻¹ ∈ conjugate V g := by
-        rw [mem_conjugate_iff] at hx ⊢
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx ⊢
         simpa [mul_assoc] using hx
       have h2 := (mem_normalizer_iff.mp (hHR (inv_mem hh)) (h * x * h⁻¹)).mp (hmem g hg _ hxg)
       simpa [mul_assoc] using h2
@@ -115,7 +100,7 @@ theorem ti_conjugate_commutation_excludes_small_rank_minimal_sylow_escape [Finit
         Nat.card (((conjugate V g).subgroupOf H).map (QuotientGroup.mk' (pCore 2 H))) = 2 ^ d := by
       rw [hEmap, ← Nat.card_congr (MonoidHom.ofInjective hfi).toEquiv,
         Nat.card_congr (subgroupOfEquivOfLe hAH).toEquiv, hAcard]
-    have := le_pRank_of_card (by norm_num) hE hEcard
+    have := RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (by norm_num) hE hEcard
     omega
   obtain ⟨a, haAR, ha1⟩ : ∃ a ∈ conjugate V g ⊓ R, a ≠ 1 := by
     obtain ⟨⟨a, ha⟩, ha1⟩ := (ne_bot_iff_exists_ne_one).1 hAR
@@ -124,9 +109,9 @@ theorem ti_conjugate_commutation_excludes_small_rank_minimal_sylow_escape [Finit
     intro h hh
     have hb : h⁻¹ * a * h ∈ conjugate V (g * h) ⊓ normalizer (V : Set G) := by
       refine mem_inf.2 ⟨?_, hTV (hRT ?_)⟩
-      · rw [mem_conjugate_iff,
+      · rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv,
           show g * h * (h⁻¹ * a * h) * (g * h)⁻¹ = g * a * g⁻¹ by group]
-        exact mem_conjugate_iff.1 (mem_inf.1 haAR).1
+        exact GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (mem_inf.1 haAR).1
       · have := (mem_normalizer_iff.mp (hHR (inv_mem hh)) a).mp (mem_inf.1 haAR).2
         simpa using this
     have hne : conjugate V (g * h) ⊓ normalizer (V : Set G) ≠ ⊥ := by
@@ -140,10 +125,10 @@ theorem ti_conjugate_commutation_excludes_small_rank_minimal_sylow_escape [Finit
   set N := ⨆ (h : G) (_ : h ∈ H), conjugate (conjugate V g) h with hNdef
   have hNC : N ≤ centralizer (V : Set G) := iSup₂_le hAhC
   have hNH : N ≤ H := iSup₂_le fun h hh x hx => by
-    have h1 := hAH (mem_conjugate_iff.1 hx)
+    have h1 := hAH (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hx)
     have h2 := mul_mem (mul_mem (inv_mem hh) h1) hh
     simpa [mul_assoc] using h2
-  have hHN : H ≤ normalizer (N : Set G) := fun n hn => mem_normalizer_of_conj_mem
+  have hHN : H ≤ normalizer (N : Set G) := fun n hn => F134.LieOdd.mem_normalizer_of_conj
     (fun x hx => conj_mem_iSup_conjugate (P := fun s => s ∈ H)
       (fun s hs => mul_mem hs (inv_mem hn)) hx)
     (fun x hx => conj_mem_iSup_conjugate (P := fun s => s ∈ H)
@@ -151,7 +136,7 @@ theorem ti_conjugate_commutation_excludes_small_rank_minimal_sylow_escape [Finit
   have hAN : conjugate V g ≤ N := by
     refine le_trans ?_ (le_iSup₂ (f := fun h (_ : h ∈ H) => conjugate (conjugate V g) h) 1
       (one_mem H))
-    rw [conjugate_one]
+    rw [ComponentClassification.LiteratureLocal.conjugate_one']
   have hNn : (N.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hNH).2 hHN
   set T' : Sylow 2 H := T.subtype hTH with hT'
   have hT'mem : ∀ {x : G} (hx : x ∈ H), (⟨x, hx⟩ : H) ∈ (T' : Subgroup H) ↔ x ∈ T :=

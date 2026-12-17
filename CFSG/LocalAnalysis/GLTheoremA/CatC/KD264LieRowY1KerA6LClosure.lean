@@ -3,14 +3,11 @@ module
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.KA6L
-
-theorem pow_eq_pow_mod {G : Type} [Group G] {x : G} (hx : x ^ 3 = 1) (n : ℕ) :
-    x ^ n = x ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hx, one_pow, one_mul]
 
 theorem exps_eq_of_eq {G : Type} [Group G] {g t : G} (hg3 : g ^ 3 = 1)
     (ht3 : t ^ 3 = 1) (hg1 : g ≠ 1) (hnot : ∀ k : ℕ, t ≠ g ^ k) {a b c d : ℕ}
@@ -39,11 +36,11 @@ theorem exps_eq_of_eq {G : Type} [Group G] {g t : G} (hg3 : g ^ 3 = 1)
     rcases hmod with h1 | h1
     · apply hnot (2 * a + c)
       have : t ^ (b + 2 * d) = t := by
-        rw [pow_eq_pow_mod ht3 (b + 2 * d), h1, pow_one]
+        rw [y_pow_eq ht3 (b + 2 * d), h1, pow_one]
       rw [← this, hN]
     · apply hnot (2 * (2 * a + c))
       have ht2 : t ^ 2 = g ^ (2 * a + c) := by
-        rw [← hN, pow_eq_pow_mod ht3 (b + 2 * d), h1]
+        rw [← hN, y_pow_eq ht3 (b + 2 * d), h1]
       calc t = t ^ 4 := by
             rw [show t ^ 4 = t ^ 3 * t from pow_succ t 3, ht3, one_mul]
         _ = (t ^ 2) ^ 2 := by rw [← pow_mul]
@@ -58,9 +55,9 @@ theorem exps_eq_of_eq {G : Type} [Group G] {g t : G} (hg3 : g ^ 3 = 1)
   rw [← pow_add] at e1
   have hm : (a + 2 * c) % 3 = 1 ∨ (a + 2 * c) % 3 = 2 := by omega
   rcases hm with h6 | h6
-  · rw [pow_eq_pow_mod hg3, h6, pow_one] at e1
+  · rw [y_pow_eq hg3, h6, pow_one] at e1
     exact hg1 e1
-  · rw [pow_eq_pow_mod hg3, h6] at e1
+  · rw [y_pow_eq hg3, h6] at e1
     apply hg1
     calc g = g ^ 4 := by rw [show g ^ 4 = g ^ 3 * g from pow_succ g 3, hg3, one_mul]
       _ = (g ^ 2) ^ 2 := by rw [← pow_mul]
@@ -78,7 +75,7 @@ theorem normal_form_mul {G : Type} [Group G] {g t : G} (hgt : g * t = t * g) (hg
       _ = g ^ (a + c) * t ^ (b + d) := by
           rw [pow_add, pow_add]
           simp only [mul_assoc]
-  rw [h1, pow_eq_pow_mod hg3 (a + c), pow_eq_pow_mod ht3 (b + d)]
+  rw [h1, y_pow_eq hg3 (a + c), y_pow_eq ht3 (b + d)]
 
 theorem card_closure_pair {G : Type} [Group G] (g t : G) (hgt : g * t = t * g) (hg3 : g ^ 3 = 1)
     (ht3 : t ^ 3 = 1) (hg1 : g ≠ 1) (hnot : ∀ k : ℕ, t ≠ g ^ k) :
@@ -109,7 +106,7 @@ theorem card_closure_pair {G : Type} [Group G] (g t : G) (hgt : g * t = t * g) (
           rw [normal_form_mul hgt hg3 ht3, show ((p.1 : ℕ) + 2 * (p.1 : ℕ)) % 3 = 0 by omega,
             show ((p.2 : ℕ) + 2 * (p.2 : ℕ)) % 3 = 0 by omega]
           simp
-        rw [hinv, pow_eq_pow_mod hg3 (2 * (p.1 : ℕ)), pow_eq_pow_mod ht3 (2 * (p.2 : ℕ))] }
+        rw [hinv, y_pow_eq hg3 (2 * (p.1 : ℕ)), y_pow_eq ht3 (2 * (p.2 : ℕ))] }
   have hS : Subgroup.closure ({g, t} : Set G) = S := by
     apply le_antisymm
     · rw [Subgroup.closure_le]

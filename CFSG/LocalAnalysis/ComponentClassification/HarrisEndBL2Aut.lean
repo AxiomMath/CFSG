@@ -91,7 +91,7 @@ theorem exists_sylowAutData (hKG : AutPSL2SylowInput) (hc : L2Ctx hs W) :
     ⟨_, ⟨_, mem_top _, rfl⟩, hs.isFieldAutPSL2_conjOn hc.h412 hc.lie hc.out⟩
   have hPK : (barOf M W).map (conjOn E) ≤ K := map_mono le_top
   have hSyl : IsSylowOf 2 ((barOf M W).map (conjOn E)) K :=
-    HarrisLit.isSylowOf_map (conjOn E) (isSylowOf_barOf hc.sylow)
+    LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (conjOn E) (isSylowOf_barOf hc.sylow)
   exact (hKG ↥E p (2 * (f / 2)) hs.prime_p hs.p_ne_two ⟨f / 2, by ring⟩ hs.sixteen_dvd hc.lie K
     hInn hfield _ hPK hSyl.exists_sylow_eq_subgroupOf).1
 

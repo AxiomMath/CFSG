@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Mono
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.OddQuot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Prelim
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -103,27 +105,6 @@ variable {H : Type} [Group H] [Finite H] {N : Subgroup H} {IsK : GroupClass}
 omit [Finite H] in
 theorem Reached.refl {K₁ : Subgroup H} (hR : R (↥K₁ ⧸ center ↥K₁)) : Reached R K₁ K₁ :=
   ⟨hR, le_rfl, fun _ => ⟨MonoidHom.id _, Function.surjective_id, by simp⟩⟩
-
-omit [Finite H] in
-theorem chain_inL {M : Subgroup H} {m : ℕ} {L T : ℕ → Subgroup H} {s : ℕ → H}
-    (hch : Sol78Chain23 H M m L T s) (hT : ∀ i, 1 ≤ i → i ≤ m → T i ≠ ⊥) {i : ℕ}
-    (hi : 1 ≤ i) (him : i ≤ m) : InL (L i) :=
-  ⟨T i, hT i hi him, (hch.comp i him).1, (hch.comp i him).2⟩
-
-omit [Finite H] in
-theorem card_ker_dvd_center {P Q : Subgroup H} (hPQ : P ≤ Q) {P' : Type*} [Group P']
-    (π : ↥P →* P') (hπc : ∀ x ∈ π.ker, ((x : ↥P) : H) ∈ centralizer (Q : Set H)) :
-    Nat.card π.ker ∣ Nat.card (center ↥Q) := by
-  let κ : ↥π.ker →* ↥(center ↥Q) := MonoidHom.mk' (fun x =>
-    ⟨⟨((x : ↥P) : H), hPQ x.1.2⟩, by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      exact Subtype.ext (mem_centralizer_iff.1 (hπc x x.2) g g.2)⟩) (fun x y => rfl)
-  have hκ : Function.Injective κ := fun x y h => by
-    apply Subtype.ext
-    apply Subtype.ext
-    exact congrArg (fun z : ↥(center ↥Q) => ((z : ↥Q) : H)) h
-  exact Subgroup.card_dvd_of_injective κ hκ
 
 theorem even_center_of_klike {K₁ : Subgroup H} (hK₁q : CFSG.IsQuasisimple ↥K₁)
     (hK₁ : KLike IsK K₁) (hKeven : KEven IsK) : Even (Nat.card ↥(center ↥K₁)) := by

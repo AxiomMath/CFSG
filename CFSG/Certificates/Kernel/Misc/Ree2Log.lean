@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Misc.Ree2Pack
+import CFSG.Init.Prelude
 
 public section
 
@@ -33,18 +34,18 @@ theorem phi_q1 : phi q1 γ q1 = 0 := phi_ge le_rfl
 theorem mulL_eq (a b : ℕ) :
     mulL q1 a b = if a = q1 then q1 else if b = q1 then q1 else (a + b) % q1 := by
   unfold mulL
-  simp only [nIf_eq, nbeq, decide_eq_true_eq]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq]
   rfl
 
 theorem addL_eq (a b : ℕ) : addL q1 ZT a b = if a = q1 then b else if b = q1 then a else
     if zech ZT ((b + q1 - a) % q1) = q1 then q1 else (a + zech ZT ((b + q1 - a) % q1)) % q1 := by
   unfold addL
-  simp only [nIf_eq, nbeq, sN, decide_eq_true_eq]
+  simp only [nIf_eq, cen_beq, sN, decide_eq_true_eq]
   rfl
 
 theorem negL_eq (a : ℕ) : negL q1 hf a = if a = q1 then q1 else (a + hf) % q1 := by
   unfold negL
-  simp only [nIf_eq, nbeq, decide_eq_true_eq]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq]
   rfl
 
 theorem invL_eq (a : ℕ) : invL q1 a = (q1 - a) % q1 := rfl
@@ -52,13 +53,13 @@ theorem invL_eq (a : ℕ) : invL q1 a = (q1 - a) % q1 := rfl
 theorem powL_eq (a n : ℕ) :
     powL q1 a n = if n = 0 then 0 else if a = q1 then q1 else a * n % q1 := by
   unfold powL
-  simp only [nIf_eq, nbeq, decide_eq_true_eq]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq]
   rfl
 
 theorem resL_eq (v : ℕ) :
     resL q1 hf v = if v % 3 = 0 then q1 else if v % 3 = 1 then 0 else hf := by
   unfold resL
-  simp only [nIf_eq, nbeq, sN, decide_eq_true_eq]
+  simp only [nIf_eq, cen_beq, sN, decide_eq_true_eq]
   rfl
 
 namespace LogEnv

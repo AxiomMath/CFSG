@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NMDiagSU
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 

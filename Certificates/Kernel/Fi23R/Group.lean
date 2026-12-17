@@ -37,11 +37,7 @@ instance (c : ℕ) : Decidable (okL c) :=
 theorem actsAs_congr {p : Pt} {f g : ℕ → ℕ} (h : ActsAs p f) (hfg : ∀ x < 31671, f x = g x) :
     ActsAs p g := fun x hx => by rw [h x hx, hfg x hx]
 
-theorem phiX_mem' (h : PG) : phiX h ∈ Xc := by
-  rw [← range_phiX]
-  exact ⟨h, rfl⟩
-
-theorem cT_mem (k : ℕ) : cT k ∈ Xc := phiX_mem' _
+theorem cT_mem (k : ℕ) : cT k ∈ Xc := KernelFi23M.phiX_mem _
 
 theorem lp_39 : lp 39 = aP := by unfold lp; simp
 theorem lp_40 : lp 40 = bP := by unfold lp; simp
@@ -55,10 +51,10 @@ theorem lp_big {c : ℕ} (hc : 128 ≤ c) : lp c = cT (c - 128) := by
 theorem lp_mem (c : ℕ) : lp c ∈ Xc := by
   unfold lp
   split_ifs
-  · exact phiX_mem' _
-  · exact phiX_mem' _
-  · exact Subgroup.inv_mem _ (phiX_mem' _)
-  · exact phiX_mem' _
+  · exact KernelFi23M.phiX_mem _
+  · exact KernelFi23M.phiX_mem _
+  · exact Subgroup.inv_mem _ (KernelFi23M.phiX_mem _)
+  · exact KernelFi23M.phiX_mem _
   · exact cT_mem _
 
 theorem wp_nil : wp [] = 1 := rfl
@@ -386,7 +382,7 @@ theorem RW.isIdT_false {T : Table} {w : List ℕ} (h : RW T w) (hm : wa G w 2 �
   unfold isIdT
   cases e : allIn 0 31671 fun i => CFSG.Sporadic.Th.Native.ap T i == i
   · rfl
-  · have := (allIn_eq_true.1 e) 2 (Nat.zero_le _) (by norm_num)
+  · have := (CFSG.KS.PK.mth_allIn_iff.1 e) 2 (Nat.zero_le _) (by norm_num)
     rw [beq_iff_eq, h.ap (by norm_num)] at this
     exact absurd this hm
 

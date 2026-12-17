@@ -79,8 +79,8 @@ theorem not_slNat_of_form (hc : Ctx M Q Z B) {t : G} (hsl : SLNat hc t) {K : Typ
     (hne : ∃ x y : ι → K, F x y ≠ 0) : False := by
   obtain ⟨K', fK', finK', hK', m', hm', hnat'⟩ := hsl
   have hq2 : 2 ≤ Nat.card Z := by have := hc.hyp.q4; omega
-  have c1 := card_of_naturalRep hnat sec39_Z_le_Vt hK
-  have c2 := card_of_naturalRep hnat' sec39_Z_le_Vt hK'
+  have c1 := card_of_naturalRep hnat aux_Z_le_Vt hK
+  have c2 := card_of_naturalRep hnat' aux_Z_le_Vt hK'
   rw [c1] at c2
   have c3 := Nat.eq_of_mul_eq_mul_left (by omega) c2
   simp only [Fintype.card_fin] at c3

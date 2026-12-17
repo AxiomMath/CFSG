@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenEleven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Sp4TwoNatHolds
 public import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 public import CFSG.Quasithin.Background.E3AParamCard
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -65,7 +69,7 @@ theorem gap_18_11_W_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
   obtain ⟨⟨r, hr, hr7, hrdvd, hXr, hrankE⟩, hpX, hn3, hcong', hpn, hZ, hOut⟩ :=
     sp4_rootLine_setup D h h1742 hSp
   have hr2 : r ≠ 2 := by omega
-  have hWsq : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hWsq : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hSpData : Sp4TwoNatData (barSub ⊥ V hV (conjClosure D.M L)) n := by
     obtain ⟨-, K, hKf, hKfin, π, hKcard, hsum⟩ :=
       sp4Data_of_df D h hm3 h6b h7b h8 h9 h10 hSp
@@ -143,9 +147,9 @@ theorem gap_18_11_W_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
     exact Subgroup.mem_subgroupOf.mp hq1
   let U0 : Subgroup G := V ⊓ CFSG.Quasithin.centerOf D.T
   have hVT : V ≤ D.T := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22na_le_T_of_inCalV D
-    (hyp123_inCalV h.hyp125.1)
+    (inCalV_of_hyp123 h.hyp125.1)
   have hTV : D.T ≤ Subgroup.normalizer (V : Set G) := D.sylowM.le.trans hMnorm
-  have hU0ne : U0 ≠ ⊥ := uc22p22na_inf_center_ne_bot D.sylowM.isPGroup hVT hTV hVne
+  have hU0ne : U0 ≠ ⊥ := inf_center_ne_bot' D.sylowM.isPGroup hVT hTV hVne
   have hU0T : U0 ≤ Subgroup.centralizer (D.T : Set G) := by
     intro u hu
     exact Subgroup.mem_centralizer_iff.mpr fun t ht =>
@@ -284,8 +288,8 @@ theorem gap_18_11_W_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
   have hCM' : ∀ m ∈ D.M, ∀ y ∈ Cc, m * y * m⁻¹ ∈ Cc := by
     intro m hm y hy
     obtain ⟨hyM, hyc⟩ :=
-      (mem_centOverO2_iff (X := D.M) (L := conjClosure D.M L)).1 hy
-    refine (mem_centOverO2_iff (X := D.M) (L := conjClosure D.M L)).2 ⟨?_, ?_⟩
+      (UC410.mem_centOverO2_iff_uc410 (X := D.M) (L := conjClosure D.M L)).1 hy
+    refine (UC410.mem_centOverO2_iff_uc410 (X := D.M) (L := conjClosure D.M L)).2 ⟨?_, ?_⟩
     · exact D.M.mul_mem (D.M.mul_mem hm hyM) (D.M.inv_mem hm)
     · intro l hl
       have hmlX : m⁻¹ * l * m ∈ conjClosure D.M L := by
@@ -315,7 +319,7 @@ theorem gap_18_11_W_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
     obtain ⟨t, ht, p, hp, rfl⟩ := hx'
     have hpX : p ∈ conjClosure D.M L := hP2X hp
     have ho : y * p * y⁻¹ * p⁻¹ ∈ pCoreOf 2 (conjClosure D.M L) :=
-      ((mem_centOverO2_iff (X := D.M) (L := conjClosure D.M L)).1 hy.2).2 p hpX
+      ((UC410.mem_centOverO2_iff_uc410 (X := D.M) (L := conjClosure D.M L)).1 hy.2).2 p hpX
     have hpyT : p * y * p⁻¹ ∈ D.T := by
       have h1 : p * y * p⁻¹ = (y * p * y⁻¹ * p⁻¹)⁻¹ * y := by group
       rw [h1]
@@ -433,7 +437,7 @@ theorem gap_18_11_W_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
   have hDnormR' : D.T ⊓ conjClosure D.M L ≤ Subgroup.normalizer (R' : Set G) :=
     (inf_le_left.trans le_sup_left).trans hX2R'
   have hidx1 : R'.relIndex D.T = R'.relIndex (D.T ⊓ conjClosure D.M L) := by
-    have h := CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer (D := R')
+    have h := relIndex_sup_of_le_normalizer_ctl (D := R')
       (T := D.T ⊓ conjClosure D.M L) hDnormR'
     rwa [hsupT] at h
   let Dm : Subgroup G := D.T ⊓ conjClosure D.M L
@@ -493,7 +497,7 @@ theorem gap_18_11_W_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
     refine CFSG.Quasithin.E3.aParam_le_of_card_le (CFSG.Quasithin.autI hUel X2)
       (n := n) fun A hAX hsq => ?_
     have hA2grp : IsPGroup 2 ↥A :=
-      CFSG.Quasithin.isPGroup_two_of_forall fun a ha =>
+      RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun a ha =>
         ⟨1, by simpa using hsq (a : MulAut (CFSG.Quasithin.IntMod U hUel)) ha⟩
     obtain ⟨S, hSylS, hAS⟩ := CFSG.LargeExtraspecial.S5.exists_isSylowTwoIn_ge hAX hA2grp
     have hcardS : Nat.card ↥S = Nat.card ↥(CFSG.Quasithin.autI hUel D.T) := by

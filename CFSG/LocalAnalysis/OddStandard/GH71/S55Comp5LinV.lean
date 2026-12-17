@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3LAlg
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -43,7 +44,7 @@ theorem projStabilizer_le_normalizer [Finite K] (W : Submodule K (Fin n → K)) 
         Set (projectiveSL n K)) := by
   have : Fintype K := Fintype.ofFinite K
   rintro _ ⟨g, hg, rfl⟩
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   rintro _ ⟨h, hh, rfl⟩
   exact ⟨g * h * g⁻¹, conj_mem_elat hg hh, by simp only [map_mul, map_inv]⟩
 

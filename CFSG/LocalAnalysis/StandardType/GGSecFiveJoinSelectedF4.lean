@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJConfigFacts
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinLeviCount
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneMarking
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 
@@ -305,7 +306,7 @@ theorem f4_native_component_selected {n f p : ℕ} (hf : 1 ≤ f)
   have : CharP Ω 2 := charP_of_injective_algebraMap (algebraMap K Ω).injective 2
   let : Algebra (ZMod 2) Ω := ZMod.algebra Ω 2
   let : Algebra.IsAlgebraic (ZMod 2) Ω :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite K 2
+    OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
   let Fr := iterateFrobenius Ω 2 f
   have hcard : Nat.card K = 2 ^ f := GaloisField.card 2 f (by omega)
   have hFr : ∀ c, Fr c = c ^ Nat.card K := by
@@ -332,7 +333,7 @@ theorem f4_native_component_selected {n f p : ℕ} (hf : 1 ≤ f)
     · exact hp2 he.symm
   have haDiag : rootDiagUnit .F4 a ≠ 1 := by
     intro h
-    exact ha1 (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective
+    exact ha1 (HardMathSupport.C14W1.rootDiagUnit_injective'
       (h.trans rootDiagUnit_one.symm))
   obtain ⟨v, J, hJ, hshape, hr3, h18⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.f4_rank_ge_three_component_is_levi_odd_of_coord

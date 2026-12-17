@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -45,21 +47,6 @@ theorem aeval_mapQ {T : Module.End K M} {P : Submodule K M} (hP : P ≤ P.comap 
       Submodule.mapQ_apply, mul_apply_eq_comp, Module.algebraMap_end_apply]
     rw [← Submodule.mapQ_pow P hP n, Submodule.mapQ_apply, Submodule.Quotient.mk_smul]
 
-theorem aeval_restrict_apply {T : Module.End K M} {Z : Submodule K M} (hZ : ∀ x ∈ Z, T x ∈ Z)
-    (p : K[X]) (z : ↥Z) : ((aeval (T.restrict hZ) p z : ↥Z) : M) = aeval T p (z : M) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-    simp only [map_add, LinearMap.add_apply, Submodule.coe_add, hp, hq]
-  | monomial n a =>
-    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply,
-      Submodule.coe_smul]
-    congr 1
-    induction n generalizing z with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
-      rfl
-
 variable [FiniteDimensional K M]
 
 theorem finrank_inf_ker_aeval_eq {T : Module.End K M} {f h : K[X]} (hcop : IsCoprime f h)
@@ -77,7 +64,7 @@ theorem finrank_inf_ker_aeval_eq {T : Module.End K M} {f h : K[X]} (hcop : IsCop
   set K₁ : Submodule K ↥Z₁ := LinearMap.ker (aeval T₁ f) with hK₁
   have hK₁mem : ∀ z : ↥Z₁, z ∈ K₁ ↔ aeval T f (z : M) = 0 := by
     intro z
-    rw [hK₁, LinearMap.mem_ker, ← aeval_restrict_apply h₁ f z]
+    rw [hK₁, LinearMap.mem_ker, ← StandardType.OrdPNS.coe_aeval_restrict_apply h₁ f z]
     constructor
     · intro h; rw [h]; rfl
     · intro h; exact Subtype.ext h
@@ -124,7 +111,7 @@ theorem finrank_inf_ker_aeval_eq {T : Module.End K M} {f h : K[X]} (hcop : IsCop
       rw [this, map_mul, mul_apply_eq_comp]
       have h0 : aeval T₁ (f * h) = 0 := by
         ext w
-        rw [aeval_restrict_apply h₁, hfh]
+        rw [StandardType.OrdPNS.coe_aeval_restrict_apply h₁, hfh]
         rfl
       rw [h0, LinearMap.zero_apply, map_zero]
     refine ⟨⟨_, hz₁⟩, ?_⟩

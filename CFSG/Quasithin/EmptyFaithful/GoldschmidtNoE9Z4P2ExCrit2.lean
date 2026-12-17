@@ -23,15 +23,6 @@ theorem card_map_subgroupOf {V : Subgroup X} (hV : V ≤ L) (e : ↥L ≃* L') :
   rw [Subgroup.card_map_of_injective e.injective,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hV).toEquiv]
 
-theorem isSylowTwoOf_map {G G' : Type} [Group G] [Group G'] {V : Subgroup G}
-    (hV : IsSylowTwoOf V ⊤) (e : G ≃* G') : IsSylowTwoOf (V.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hV.2.1.map e.toMonoidHom, ?_⟩
-  have h2 : ¬ 2 ∣ V.relIndex ⊤ := hV.2.2
-  rw [Subgroup.relIndex_top_right] at h2
-  have key : (V.map e.toMonoidHom).index = V.index := Subgroup.index_map_equiv V e
-  show ¬ 2 ∣ (V.map e.toMonoidHom).relIndex ⊤
-  rwa [Subgroup.relIndex_top_right, key]
-
 end Transport
 
 end E9P2.ExCrit

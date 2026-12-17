@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79aSec2Central
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -93,7 +94,7 @@ theorem x1Of_sup_P_eq_H {d : G} (hdV : d ∈ V) (hdW : d ∉ wOf V H) :
     H_le_normalizer_wOf V H (hKH hk)
   have hWK : wOf V H ≤ inSubgroup (pCore 2) (X₁ ⊔ P) :=
     Tim78.le_inSubgroup_pCore (MinCex.wOf_le_x1Of d |>.trans le_sup_left) hKnorm
-      (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian)
+      (Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian)
   have hO : inSubgroup (pCore 2) (X₁ ⊔ P) ≠ ⊥ := by
     intro hbot
     apply hc.V_inf_wOf_ne_bot
@@ -108,7 +109,7 @@ theorem x1Of_sup_P_eq_H {d : G} (hdV : d ∈ V) (hdW : d ∉ wOf V H) :
     (inSubgroup_pCore_two (X₁ ⊔ P)).1.to_le inf_le_left
   have hTn : X₁ ≤ Subgroup.normalizer
       ((inSubgroup (pCore 2) (X₁ ⊔ P) ⊓ X₁ : Subgroup G) : Set G) := fun k hk =>
-    mem_normalizer_inf ((inSubgroup_pCore_two (X₁ ⊔ P)).2.2 (Subgroup.mem_sup_left hk))
+    ABGLocalTools.mem_normalizer_inf ((inSubgroup_pCore_two (X₁ ⊔ P)).2.2 (Subgroup.mem_sup_left hk))
       (Subgroup.le_normalizer hk)
   have hTO : inSubgroup (pCore 2) (X₁ ⊔ P) ⊓ X₁ ≤ inSubgroup (pCore 2) X₁ :=
     Tim78.le_inSubgroup_pCore inf_le_right hTn hT2
@@ -123,7 +124,7 @@ theorem x1Of_sup_P_eq_H {d : G} (hdV : d ∈ V) (hdW : d ∉ wOf V H) :
   exact hdW this.2
 
 theorem xOf_sup_P_eq_H : xOf V H ⊔ P = H := by
-  obtain ⟨d, hdV, hdW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨d, hdV, hdW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   refine le_antisymm (sup_le (xOf_le_H hc.V_le_H) hc.PleH) ?_
   calc H = x1Of V H d ⊔ P := (hc.x1Of_sup_P_eq_H hdV hdW).symm
     _ ≤ xOf V H ⊔ P := sup_le_sup_right (MinCex.x1Of_le_xOf hdV) P
@@ -131,7 +132,7 @@ theorem xOf_sup_P_eq_H : xOf V H ⊔ P = H := by
 theorem exists_conj_xOf {h : G} (hh : h ∈ H) :
     ∃ x ∈ xOf V H, conjSubgroup h V = conjSubgroup x V := by
   have hh' : h ∈ xOf V H ⊔ P := by rw [hc.xOf_sup_P_eq_H]; exact hh
-  obtain ⟨x, hx, p, hp, rfl⟩ := exists_mul_of_mem_sup
+  obtain ⟨x, hx, p, hp, rfl⟩ := exists_mul_of_sup
     (fun p hp => H_le_normalizer_xOf V H (hc.PleH hp)) hh'
   refine ⟨x, hx, ?_⟩
   have hpN : p ∈ Subgroup.normalizer (V : Set G) :=
@@ -147,7 +148,7 @@ theorem dbarOf_not_mem_pCoreOf :
   have hker : IsPGroup 2 (piBar V H).ker := by
     have e : (piBar V H).ker = (wOf V H).subgroupOf H := QuotientGroup.ker_mk' _
     rw [e]
-    exact (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian).of_equiv
+    exact (Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian).of_equiv
       (Subgroup.subgroupOfEquivOfLe (wOf_le_H V H)).symm
   have hT'2 : IsPGroup 2 ((pCoreOf 2 Xb).comap (piBar V H)) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Xb).comap_of_ker_isPGroup (piBar V H) hker

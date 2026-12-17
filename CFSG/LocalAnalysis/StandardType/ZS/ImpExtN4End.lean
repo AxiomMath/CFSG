@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.StandardType.ZS.ImpExtN4
 public import CFSG.LocalAnalysis.StandardType.ZS.ImpExtF4Refl
 import CFSG.LocalAnalysis.StandardType.ZS.ExcMatricesRefl
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtEta
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -12,11 +18,6 @@ public section
 namespace CFSG.StandardType.ZS
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-
-private theorem zs4f_isUnit_det_of_mul_self {n : ℕ} {K : Type} [Field K]
-    (M : Matrix (Fin n) (Fin n) K) (h : M * M = 1) : IsUnit M.det :=
-  isUnit_iff_exists.mpr ⟨M.det, by rw [← Matrix.det_mul, h, Matrix.det_one],
-    by rw [← Matrix.det_mul, h, Matrix.det_one]⟩
 
 section ZS4fCert
 variable {K : Type} [Field K]
@@ -542,16 +543,13 @@ private theorem zs4f_halfFormMat_sq_33 (h2 : (2 : K) ≠ 0) (α : K) :
   ring
 end ZS4fCert
 
-private lemma zs4f_two_ne_zero (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 :=
-  ZMod.prime_ne_zero p 2 hp
-
 private theorem zs4f_halfOnes_conj (hp : p ≠ 2) :
     halfOnesMat 4 * halfFormMat (1 : ZMod p) * halfOnesMat 4 = diagSignMat 3 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_four, halfOnesMat, halfFormMat, diagSignMat,
       Matrix.one_apply] <;>
-    field_simp [zs4f_two_ne_zero hp] <;> ring
+    field_simp [two_ne_zero_of_ne_two hp] <;> ring
 
 private theorem zs4f_four_lt_p (hp : p ≠ 2) {t : ZMod p} (ht : t ^ 2 = -1) : 4 < p := by
   have hsq : IsSquare (-1 : ZMod p) := ⟨t, by rw [← pow_two, ht]⟩
@@ -572,7 +570,7 @@ private theorem zs4f_alpha_ne_zero (hp : p ≠ 2) (hp4 : 4 < p) {α : ZMod p}
   have h33 : (halfFormMat α * halfFormMat α) 3 3 = 1 := by
     have := congrArg (fun M : Matrix (Fin 4) (Fin 4) (ZMod p) => M 3 3) h
     simpa using this
-  have h4 := zs4f_halfFormMat_sq_33 (K := ZMod p) (zs4f_two_ne_zero hp) α
+  have h4 := zs4f_halfFormMat_sq_33 (K := ZMod p) (two_ne_zero_of_ne_two hp) α
   rw [h33, one_mul] at h4
   intro hα
   have hlin : 3 * (α⁻¹ * α) = 3 * 1 := by linear_combination -h4
@@ -647,14 +645,12 @@ private lemma zs4f_beta_cases (hp : p ≠ 2) (hp4 : 4 < p) (hmod : p % 4 = 1) {S
     · apply zs4f_three_ne_zero hp4
       have h41 : (4 : ZMod p) = 1 := by rw [← hb1, h1]
       linear_combination h41
-    · apply zs4f_two_ne_zero hp
+    · apply two_ne_zero_of_ne_two hp
       have h42 : (4 : ZMod p) = 2 := by rw [← hb1, h1]
       linear_combination h42
   · exact Or.inr (zs4f_beta_two hp4 hmod h1 h2 (by rw [hrel, h2]; ring))
 
 private lemma zs4f_five_no_root : ∀ β : ZMod 5, β ^ 2 + β + 1 ≠ 0 := by decide
-
-private lemma zs4f_five_five : (5 : ZMod 5) = 0 := by decide
 
 private lemma zs4f_t_inv {t : ZMod p} (ht : t ^ 2 = -1) : t⁻¹ = -t := by
   have h : t * (-t) = 1 := by
@@ -667,36 +663,6 @@ private lemma zs4f_t_ne_zero {t : ZMod p} (ht : t ^ 2 = -1) : t ≠ 0 := by
   intro h
   rw [h, pow_two, mul_zero] at ht
   exact zero_ne_one (show (0 : ZMod p) = 1 from (neg_eq_zero.mp ht.symm).symm)
-
-private lemma zs4f_coord_sum_apply {m : ℕ} (f : Module.Basis (Fin m) (ZMod p) U)
-    (κ : Fin m → ZMod p) (i : Fin m) :
-    (∑ j, κ j • f.coord j) (f i) = κ i := by
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
-    Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro j _ hij
-    rw [ite_eq_right (fun h : i = j => hij h.symm), mul_zero]
-  · intro hi; simp at hi
-
-private lemma zs4f_repr_sum_smul {m : ℕ} (f : Module.Basis (Fin m) (ZMod p) U)
-    (ρ : Fin m → ZMod p) (i : Fin m) :
-    f.repr (∑ j, ρ j • f j) i = ρ i := by
-  have h1 : f.repr (∑ j, ρ j • f j) = ∑ j, Finsupp.single j (ρ j) := by
-    simp [map_sum, map_smul, Module.Basis.repr_self, Finsupp.smul_single]
-  rw [h1, Finsupp.finsetSum_apply]
-  simp only [Finsupp.single_apply]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro j _ hij; rw [ite_eq_right hij]
-  · intro hi; simp at hi
-
-private theorem zs4f_eq_of_toMatrix_eq {f : Module.Basis (Fin 4) (ZMod p) U}
-    {g g' : U ≃ₗ[ZMod p] U}
-    (h : LinearMap.toMatrix f f g.toLinearMap = LinearMap.toMatrix f f g'.toLinearMap) :
-    g = g' :=
-  LinearEquiv.ext (fun v => congrArg (fun m : U →ₗ[ZMod p] U => m v)
-    ((LinearMap.toMatrix f f).injective h))
 
 theorem toMatrix_conj_halfFormMat_one (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) U)
     {d x : U ≃ₗ[ZMod p] U} (hd : LinearMap.toMatrix f f d.toLinearMap = halfOnesMat 4)
@@ -715,11 +681,11 @@ theorem mem_weylN4_of_toMatrix_pij (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMo
     (hg : LinearMap.toMatrix f f g.toLinearMap = pijMat 2 3 1) :
     g ∈ basisClosure f (weylN4Mats t) := by
   have hdet1 : IsUnit (pijMat 0 1 1 : Matrix (Fin 4) (Fin 4) (ZMod p)).det :=
-    zs4f_isUnit_det_of_mul_self _ (by
+    isUnit_det_of_mul_self _ (by
       ext i j; fin_cases i <;> fin_cases j <;>
         simp [Matrix.mul_apply, Fin.sum_univ_four, pijMat])
   have hdet2 : IsUnit (pijMat 1 2 1 : Matrix (Fin 4) (Fin 4) (ZMod p)).det :=
-    zs4f_isUnit_det_of_mul_self _ (by
+    isUnit_det_of_mul_self _ (by
       ext i j; fin_cases i <;> fin_cases j <;>
         simp [Matrix.mul_apply, Fin.sum_univ_four, pijMat])
   have ht0 : t ≠ 0 := by
@@ -728,14 +694,14 @@ theorem mem_weylN4_of_toMatrix_pij (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMo
     rw [h, pow_two, mul_zero] at hh
     exact zero_ne_one (show (0 : ZMod p) = 1 from (neg_eq_zero.mp hh.symm).symm)
   have hdet3 : IsUnit (pijMat 0 1 t : Matrix (Fin 4) (Fin 4) (ZMod p)).det :=
-    zs4f_isUnit_det_of_mul_self _ (by
+    isUnit_det_of_mul_self _ (by
       ext i j; fin_cases i <;> fin_cases j <;>
         simp [Matrix.mul_apply, Fin.sum_univ_four, pijMat, ht0])
   have hdet4 : IsUnit (halfOnesMat 4 : Matrix (Fin 4) (Fin 4) (ZMod p)).det :=
-    zs4f_isUnit_det_of_mul_self _ (by
+    isUnit_det_of_mul_self _ (by
       ext i j; fin_cases i <;> fin_cases j <;>
         simp [Matrix.mul_apply, Fin.sum_univ_four, halfOnesMat, Matrix.one_apply] <;>
-        field_simp [zs4f_two_ne_zero hp] <;> ring)
+        field_simp [two_ne_zero_of_ne_two hp] <;> ring)
   obtain ⟨A, hAcl, hA⟩ := exists_mem_basisClosure_toMatrix_eq f (S := weylN4Mats t)
     (M := pijMat 0 1 1) (by simp [weylN4Mats]) hdet1
   obtain ⟨B, hBcl, hB⟩ := exists_mem_basisClosure_toMatrix_eq f (S := weylN4Mats t)
@@ -752,7 +718,7 @@ theorem mem_weylN4_of_toMatrix_pij (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMo
       (B * A * C * A * C * B * D * C * A * C * B * A * D * C * A * C * B).toLinearMap =
       pijMat 2 3 1 := by
     simp only [LinearEquiv.coe_toLinearMap_mul, LinearMap.toMatrix_mul, hA, hB, hC, hD]
-    exact pi34_wordK (zs4f_two_ne_zero hp) ht
+    exact pi34_wordK (two_ne_zero_of_ne_two hp) ht
   have hWlin : (B * A * C * A * C * B * D * C * A * C * B * A * D * C * A * C * B).toLinearMap
       = g.toLinearMap :=
     (LinearMap.toMatrix f f).injective (hWmat.trans hg.symm)
@@ -764,7 +730,7 @@ private theorem zs4f_pi34_mem (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) 
     {t : ZMod p} (ht : t ^ 2 = -1) :
     ∃ P ∈ basisClosure f (weylN4Mats t), LinearMap.toMatrix f f P.toLinearMap = pijMat 2 3 1 := by
   have hdet : IsUnit (pijMat 2 3 1 : Matrix (Fin 4) (Fin 4) (ZMod p)).det :=
-    zs4f_isUnit_det_of_mul_self _ (by
+    isUnit_det_of_mul_self _ (by
       ext i j; fin_cases i <;> fin_cases j <;>
         simp [Matrix.mul_apply, Fin.sum_univ_four, pijMat])
   refine ⟨LinearEquiv.ofIsUnitDet (v := f) (v' := f) (f := Matrix.toLin f f (pijMat 2 3 1))
@@ -784,7 +750,7 @@ theorem mem_weylEN4_of_toMatrix_diagSign (hp : p ≠ 2) (f : Module.Basis (Fin 4
     exact Set.mem_insert_of_mem (diagSignMat 3) hx
   have hPEN : P ∈ basisClosure f (weylEN4Mats t) := Subgroup.closure_mono hsub hPcl
   have hdet3 : IsUnit (diagSignMat 3 : Matrix (Fin 4) (Fin 4) (ZMod p)).det :=
-    zs4f_isUnit_det_of_mul_self _ zs4f_diagSign_three_sq
+    isUnit_det_of_mul_self _ zs4f_diagSign_three_sq
   obtain ⟨D, hDcl, hD⟩ := exists_mem_basisClosure_toMatrix_eq f (S := weylEN4Mats t)
     (M := diagSignMat 3) (by simp [weylEN4Mats]) hdet3
   have hPDmat : LinearMap.toMatrix f f (P * D * P).toLinearMap = diagSignMat 2 := by
@@ -843,7 +809,7 @@ private theorem zs4f_halfOnes_mulVec (v : Fin 4 → ZMod p) (k : Fin 4) :
 
 private theorem zs4f_good_of_all (hp : p ≠ 2) {v : Fin 4 → ZMod p}
     (hv : ∀ k, 2 * v k ≠ ∑ j, v j) : zs4fGood (Matrix.mulVec (halfOnesMat 4) v) := by
-  have h2 : (2 : ZMod p) * 2⁻¹ = 1 := mul_inv_cancel₀ (zs4f_two_ne_zero hp)
+  have h2 : (2 : ZMod p) * 2⁻¹ = 1 := mul_inv_cancel₀ (two_ne_zero_of_ne_two hp)
   have hne : ∀ k, Matrix.mulVec (halfOnesMat 4) v k ≠ 0 := fun k hk => hv k (by
     rw [zs4f_halfOnes_mulVec] at hk
     linear_combination 2 * hk + (∑ j, v j) * h2)
@@ -857,7 +823,7 @@ private theorem zs4f_good_of_three_supp (hp : p ≠ 2) {v : Fin 4 → ZMod p} (h
     fun k => by rw [zs4f_halfOnes_mulVec, Fin.sum_univ_four, h3, add_zero]
   generalize hm : (2 : ZMod p)⁻¹ * (v 0 + v 1 + v 2) = m at hc
   have h2m : 2 * m = v 0 + v 1 + v 2 := by
-    rw [← hm, ← mul_assoc, mul_inv_cancel₀ (zs4f_two_ne_zero hp), one_mul]
+    rw [← hm, ← mul_assoc, mul_inv_cancel₀ (two_ne_zero_of_ne_two hp), one_mul]
   have e3 : Matrix.mulVec (halfOnesMat 4) v 3 ≠ 0 := by
     rw [hc, h3]; intro e; exact hs (by linear_combination -h2m - 2 * e)
   by_cases e0 : v 0 - m = 0
@@ -881,7 +847,7 @@ private theorem zs4f_rescale_sum (hp : p ≠ 2) {t : ZMod p} (ht : t ^ 2 = -1)
   obtain ⟨e1, e2, e3⟩ := hcon
   rw [zs4f_t_inv ht] at e1 e2 e3
   exact h1 ((mul_eq_zero.mp (by linear_combination e2 - e3 - e1 + hs :
-    (2 : ZMod p) * v 1 = 0)).resolve_left (zs4f_two_ne_zero hp))
+    (2 : ZMod p) * v 1 = 0)).resolve_left (two_ne_zero_of_ne_two hp))
 
 private theorem zs4f_good_pair (hp : p ≠ 2) {v : Fin 4 → ZMod p} {i j : Fin 4} (hij : i ≠ j)
     (hv : ∀ k, k ≠ i → k ≠ j → v k = 0) (hsq : v i ^ 2 ≠ v j ^ 2) :
@@ -916,7 +882,7 @@ private theorem zs4f_good_pair_or (hp : p ≠ 2) {u : Fin 4 → ZMod p} {i j : F
     intro h
     have hj : u j = 0 := (pow_eq_zero_iff two_ne_zero).mp <|
       (mul_eq_zero.mp (by linear_combination -h : (2 : ZMod p) * u j ^ 2 = 0)).resolve_left
-        (zs4f_two_ne_zero hp)
+        (two_ne_zero_of_ne_two hp)
     have hi : u i = 0 := (pow_eq_zero_iff two_ne_zero).mp (by simp [hq, hj])
     refine hu0 (funext fun k => ?_)
     by_cases hki : k = i
@@ -1032,10 +998,10 @@ theorem weylN4_le (h : NFourData f t a b c d G)
   simp only [Set.mem_ofPred_eq] at hg
   simp only [weylN4Mats, Set.mem_insert_iff, Set.mem_singleton_iff] at hg
   rcases hg with h1 | h2 | h3 | h4
-  · rw [zs4f_eq_of_toMatrix_eq (h1.trans h.toMatrix_a.symm)]; exact h.a_mem
-  · rw [zs4f_eq_of_toMatrix_eq (h2.trans h.toMatrix_b.symm)]; exact h.b_mem
-  · rw [zs4f_eq_of_toMatrix_eq (h3.trans h.toMatrix_c.symm)]; exact h.c_mem
-  · rw [zs4f_eq_of_toMatrix_eq (h4.trans hd.symm)]; exact h.d_mem
+  · rw [linEq_of_toMatrix_eq_test (h1.trans h.toMatrix_a.symm)]; exact h.a_mem
+  · rw [linEq_of_toMatrix_eq_test (h2.trans h.toMatrix_b.symm)]; exact h.b_mem
+  · rw [linEq_of_toMatrix_eq_test (h3.trans h.toMatrix_c.symm)]; exact h.c_mem
+  · rw [linEq_of_toMatrix_eq_test (h4.trans hd.symm)]; exact h.d_mem
 
 private theorem zs4f_mul_of_etaOK {s r : ZMod p} (h : EtaOK 4 s r) :
     s * r = 0 ∨ s * r = 1 ∨ s * r = 2 := by
@@ -1075,7 +1041,7 @@ private theorem zs4f_alpha_of_beta (hp : p ≠ 2) (hp4 : 4 < p) (hmod : p % 4 = 
       have hα0 : α ≠ 0 := hα
       have h := hS
       field_simp [hα0] at h
-      have h5 : (5 : ZMod 5) = 0 := zs4f_five_five
+      have h5 : (5 : ZMod 5) = 0 := five_eq_zero
       linear_combination h - α * h5
     exact zs4f_five_no_root α h'
 
@@ -1086,7 +1052,7 @@ private theorem zs4f_eta_xd (hp : p ≠ 2) (h : NFourData f t a b c d G)
     (10 - 3 * (α + α⁻¹)) / 4 = 0 ∨ (10 - 3 * (α + α⁻¹)) / 4 = 1
       ∨ (10 - 3 * (α + α⁻¹)) / 4 = 2 := by
   have hp4 : 4 < p := zs4f_four_lt_p hp h.sq_t
-  have h2 : (2 : ZMod p) ≠ 0 := zs4f_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   let hρx : Fin 4 → ZMod p := fun i => if i = 3 then -α⁻¹ else 1
   let hκx : Fin 4 → ZMod p := fun i => if i = 3 then -((2 : ZMod p)⁻¹ * α) else (2 : ZMod p)⁻¹
   let hρd : Fin 4 → ZMod p := fun _ => 1
@@ -1104,7 +1070,7 @@ private theorem zs4f_eta_xd (hp : p ≠ 2) (h : NFourData f t a b c d G)
   have hEta1 : EtaOK 4 (∑ i, hκd i * hρx i) (∑ i, hκx i * hρd i) := by
     have := etaOK_of_toMatrix h.dmax (by norm_num) hp4 hp f h.d_mem hxG (Ne.symm hxd)
       hdr hdrefl hxshape (by simpa only [hρx, hκx] using zs4f_sum_x h2 hα)
-    simpa only [zs4f_coord_sum_apply, zs4f_repr_sum_smul] using this
+    simpa only [sum_smul_coord_apply, repr_sum_smul] using this
   have hb1 : (∑ i, hκd i * hρx i) * (∑ i, hκx i * hρd i)
       = (10 - 3 * (α + α⁻¹)) / 4 := by
     simp only [hκd, hρx, hκx, hρd]
@@ -1120,7 +1086,7 @@ private theorem zs4f_eta_xcdc (hp : p ≠ 2) (h : NFourData f t a b c d G)
     (hxα : LinearMap.toMatrix f f x.toLinearMap = halfFormMat α) (hxcdc : x ≠ c * d * c) :
     (2 - (α + α⁻¹)) / 4 = 0 ∨ (2 - (α + α⁻¹)) / 4 = 1 ∨ (2 - (α + α⁻¹)) / 4 = 2 := by
   have hp4 : 4 < p := zs4f_four_lt_p hp h.sq_t
-  have h2 : (2 : ZMod p) ≠ 0 := zs4f_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have ht0 : t ≠ 0 := zs4f_t_ne_zero h.sq_t
   let hρx : Fin 4 → ZMod p := fun i => if i = 3 then -α⁻¹ else 1
   let hκx : Fin 4 → ZMod p := fun i => if i = 3 then -((2 : ZMod p)⁻¹ * α) else (2 : ZMod p)⁻¹
@@ -1144,7 +1110,7 @@ private theorem zs4f_eta_xcdc (hp : p ≠ 2) (h : NFourData f t a b c d G)
   have hEta2 : EtaOK 4 (∑ i, hκx i * hρc i) (∑ i, hκc i * hρx i) := by
     have := etaOK_of_toMatrix h.dmax (by norm_num) hp4 hp f hxG hcdcG hxcdc hxr hxrefl
       hcdcshape (by simpa only [hρc, hκc] using zs4f_sum_cdc h2 ht0)
-    simpa only [zs4f_coord_sum_apply, zs4f_repr_sum_smul] using this
+    simpa only [sum_smul_coord_apply, repr_sum_smul] using this
   have hb2 : (∑ i, hκx i * hρc i) * (∑ i, hκc i * hρx i)
       = (2 - (α + α⁻¹)) / 4 := by
     simp only [hκx, hρc, hκc, hρx]
@@ -1160,7 +1126,7 @@ theorem alpha_cases (hp : p ≠ 2) (h : NFourData f t a b c d G)
     (hxG : x ∈ G) (hx : IsRefl p x) {α : ZMod p}
     (hxα : LinearMap.toMatrix f f x.toLinearMap = halfFormMat α) : α = 1 ∨ α = -1 := by
   have hp4 : 4 < p := zs4f_four_lt_p hp h.sq_t
-  have h2 : (2 : ZMod p) ≠ 0 := zs4f_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hα : α ≠ 0 := by
     have hsq : halfFormMat α * halfFormMat α = 1 := by
       have h1 := congrArg (fun e : U ≃ₗ[ZMod p] U => LinearMap.toMatrix f f e.toLinearMap) hx.1
@@ -1182,7 +1148,7 @@ theorem mem_weylEN4_of_commute_ab (hp : p ≠ 2) (h : NFourData f t a b c d G)
     (hxc : orderOf (x * c) = 3) :
     x ∈ basisClosure f (weylEN4Mats t) ∧ (x ∉ basisClosure f (weylN4Mats t) →
       ∃ D ∈ G, LinearMap.toMatrix f f D.toLinearMap = diagSignMat 3) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zs4f_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   obtain ⟨α, _hαne, hxα⟩ := toMatrix_of_commute_pij hp f h.sq_t h.toMatrix_a h.toMatrix_b
     h.toMatrix_c hx hxa hxb hxc
   have hdcl : d ∈ basisClosure f (weylEN4Mats t) :=
@@ -1204,7 +1170,7 @@ theorem mem_weylEN4_of_commute_ab (hp : p ≠ 2) (h : NFourData f t a b c d G)
     exact ⟨hxW, fun _ => ⟨d * x * d,
       Subgroup.mul_mem _ (Subgroup.mul_mem _ h.d_mem hxG) h.d_mem, hconj⟩⟩
   · have hxd : x = d := by
-      apply zs4f_eq_of_toMatrix_eq
+      apply linEq_of_toMatrix_eq_test
       rw [hxα, hαneg, halfFormMat_neg_one h2, hd]
     have hdN : d ∈ basisClosure f (weylN4Mats t) :=
       Subgroup.subset_closure (by simp [weylN4Mats, hd])
@@ -1218,13 +1184,6 @@ private def zs4fDiag {K : Type} [Field K] (t : K) : Matrix (Fin 4) (Fin 4) K :=
 section ZS4fSwap
 
 variable {K : Type} [Field K]
-
-private lemma zs4f_t_invK {t : K} (ht : t ^ 2 = -1) : t⁻¹ = -t := by
-  have h : t * (-t) = 1 := by
-    calc t * (-t) = -(t * t) := mul_neg t t
-      _ = -(-1) := by rw [← pow_two, ht]
-      _ = 1 := neg_neg 1
-  exact inv_eq_of_mul_eq_one_right h
 
 private theorem zs4fDiag_mul_inv {t : K} (ht0 : t ≠ 0) : zs4fDiag t * zs4fDiag t⁻¹ = 1 := by
   ext i j
@@ -1245,7 +1204,7 @@ private theorem zs4f_swap_word {t : K} (ht : t ^ 2 = -1) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [pijMat, zs4fDiag, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal,
-      Matrix.smul_apply, zs4f_t_invK ht]
+      Matrix.smul_apply, inv_eq_neg_of_sq_eq_neg_one ht]
   ring_nf
   linear_combination ht
 
@@ -1256,7 +1215,7 @@ private theorem zs4f_swap_word_inv {t : K} (ht : t ^ 2 = -1) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [pijMat, zs4fDiag, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal,
-      Matrix.smul_apply, zs4f_t_invK ht]
+      Matrix.smul_apply, inv_eq_neg_of_sq_eq_neg_one ht]
   ring_nf
   linear_combination ht
 
@@ -1341,7 +1300,7 @@ private lemma zs4f_repr_of_halfOnes {y : U ≃ₗ[ZMod p] U}
 
 private lemma zs4f_halfOnes_entry_ne_zero (hp : p ≠ 2) (k l : Fin 4) :
     (halfOnesMat 4 : Matrix (Fin 4) (Fin 4) (ZMod p)) k l ≠ 0 := by
-  have h2 : (2 : ZMod p) ≠ 0 := zs4f_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have h2inv : (2 : ZMod p)⁻¹ ≠ 0 := inv_ne_zero h2
   have h2inv1 : (2 : ZMod p)⁻¹ ≠ 1 := by
     intro h
@@ -1374,16 +1333,16 @@ private theorem zs4f_not_monomial_of_halfOnes (hp : p ≠ 2) {y : U ≃ₗ[ZMod 
   have hx' : y.toLinearMap (f 0) = x • f j := hx
   have key := congrArg (fun v => f.repr v) hx'
   rw [map_smul, Module.Basis.repr_self] at key
-  have h2 : (2 : ZMod p) ≠ 0 := zs4f_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   let k : Fin 4 := if j = 0 then 1 else 0
   have hkj : k ≠ j := by
     dsimp only [k]; split_ifs with hj
     · exact fun h => by simp [hj] at h
     · exact fun h => hj h.symm
   have hkey := congrArg (fun (g : Fin 4 →₀ ZMod p) => g k) key
-  rw [Finsupp.smul_apply, smul_eq_mul] at hkey
+  rw [smul_apply, smul_eq_mul] at hkey
   have hsing : (Finsupp.single j (1 : ZMod p)) k = 0 := by
-    rw [Finsupp.single_apply, ite_eq_right (show j ≠ k from fun h => hkj h.symm)]
+    rw [Finsupp.single_apply, ite_eq_right hkj]
   rw [hsing, mul_zero] at hkey
   rw [zs4f_repr_of_halfOnes hy 0 k] at hkey
   exact zs4f_halfOnes_entry_ne_zero hp k 0 hkey
@@ -1405,10 +1364,10 @@ private theorem zs4f_not_le_of_halfOnes (hp : p ≠ 2) {y : U ≃ₗ[ZMod p] U}
     have := hker (hle hmem)
     simpa [Module.Basis.coord_apply] using this
   have hcoord : f.repr (y.toLinearMap (f 0) - f 0) 3 = -((2 : ZMod p)⁻¹) := by
-    rw [map_sub, Finsupp.sub_apply, zs4f_repr_of_halfOnes hy 0 3, Module.Basis.repr_self]
+    rw [map_sub, sub_apply, zs4f_repr_of_halfOnes hy 0 3, Module.Basis.repr_self]
     simp [halfOnesMat, Matrix.sub_apply, Matrix.of_apply]
   rw [hcoord] at hzero
-  exact (neg_ne_zero.mpr (inv_ne_zero (zs4f_two_ne_zero hp))) hzero
+  exact (neg_ne_zero.mpr (inv_ne_zero (two_ne_zero_of_ne_two hp))) hzero
 
 private theorem zs4f_swap_conj_mem (hp : p ≠ 2) (h : NFourData f t a b c d G) :
     a * c * b * a * c * d * c * a * b * c * a ∈ G ∧
@@ -1503,14 +1462,14 @@ private theorem zs4f_swap_le_N4 (hp : p ≠ 2) (h : NFourData f t a b c d G)
   simp only [Set.mem_ofPred_eq] at hg
   simp only [weylN4Mats, Set.mem_insert_iff, Set.mem_singleton_iff] at hg
   rcases hg with h1 | h2 | h3 | h4
-  · have hgc : g = c := zs4f_eq_of_toMatrix_eq (h1.trans hc.symm)
+  · have hgc : g = c := linEq_of_toMatrix_eq_test (h1.trans hc.symm)
     rw [hgc]; exact hcW
-  · have hgb : g = b := zs4f_eq_of_toMatrix_eq (h2.trans hb.symm)
+  · have hgb : g = b := linEq_of_toMatrix_eq_test (h2.trans hb.symm)
     rw [hgb]; exact hbW
-  · have hga : g = a := zs4f_eq_of_toMatrix_eq (h3.trans ha.symm)
+  · have hga : g = a := linEq_of_toMatrix_eq_test (h3.trans ha.symm)
     rw [hga]; exact haW
   · have hgd : g = a * c * b * a * c * d * c * a * b * c * a :=
-      zs4f_eq_of_toMatrix_eq (h4.trans hd'mat.symm)
+      linEq_of_toMatrix_eq_test (h4.trans hd'mat.symm)
     rw [hgd]; exact hd'W
 
 private theorem zs4f_swap_le_EN4 (hp : p ≠ 2) (h : NFourData f t a b c d G)
@@ -1519,7 +1478,7 @@ private theorem zs4f_swap_le_EN4 (hp : p ≠ 2) (h : NFourData f t a b c d G)
     basisClosure (f.unitsSMul ![u, 1, 1, -u]) (weylEN4Mats t⁻¹) ≤
       basisClosure f (weylEN4Mats t) := by
   have hdet3 : IsUnit (diagSignMat 3 : Matrix (Fin 4) (Fin 4) (ZMod p)).det :=
-    zs4f_isUnit_det_of_mul_self _ zs4f_diagSign_three_sq
+    isUnit_det_of_mul_self _ zs4f_diagSign_three_sq
   have hN := zs4f_swap_le_N4 hp h hd u hu
   rw [basisClosure, Subgroup.closure_le]
   intro g hg
@@ -1535,7 +1494,7 @@ private theorem zs4f_swap_le_EN4 (hp : p ≠ 2) (h : NFourData f t a b c d G)
     have hh' : LinearMap.toMatrix (f.unitsSMul ![u, 1, 1, -u]) (f.unitsSMul ![u, 1, 1, -u])
         hh.toLinearMap = diagSignMat 3 := by
       rw [zs4f_toMatrix_unitsSMul_diag f _ hdiag, hhmat]
-    have hgh : g = hh := zs4f_eq_of_toMatrix_eq (h1.trans hh'.symm)
+    have hgh : g = hh := linEq_of_toMatrix_eq_test (h1.trans hh'.symm)
     rw [hgh]; exact hhcl
   · have hN4EN : basisClosure f (weylN4Mats t) ≤ basisClosure f (weylEN4Mats t) :=
       Subgroup.closure_mono (by
@@ -1551,7 +1510,7 @@ theorem mem_weylEN4_of_commute_bc (hp : p ≠ 2) (h : NFourData f t a b c d G)
     x ∈ basisClosure f (weylEN4Mats t) ∧ (x ∉ basisClosure f (weylN4Mats t) →
       ∃ D ∈ G, LinearMap.toMatrix f f D.toLinearMap = diagSignMat 3) := by
   have hdet3 : IsUnit (diagSignMat 3 : Matrix (Fin 4) (Fin 4) (ZMod p)).det :=
-    zs4f_isUnit_det_of_mul_self _ zs4f_diagSign_three_sq
+    isUnit_det_of_mul_self _ zs4f_diagSign_three_sq
   let u : (ZMod p)ˣ := Units.mk0 t (zs4f_t_ne_zero h.sq_t)
   have hu : (u : ZMod p) = t := rfl
   obtain ⟨hNF', hd'mat⟩ := swap_ac hp h hd u hu
@@ -1572,18 +1531,8 @@ theorem mem_weylEN4_of_commute_bc (hp : p ≠ 2) (h : NFourData f t a b c d G)
   have hh' : LinearMap.toMatrix (f.unitsSMul ![u, 1, 1, -u]) (f.unitsSMul ![u, 1, 1, -u])
       hh.toLinearMap = diagSignMat 3 := by
     rw [zs4f_toMatrix_unitsSMul_diag f _ hdiag, hhmat]
-  have hDh : D = hh := zs4f_eq_of_toMatrix_eq (hDmat.trans hh'.symm)
+  have hDh : D = hh := linEq_of_toMatrix_eq_test (hDmat.trans hh'.symm)
   exact ⟨D, hDG, by rw [hDh, hhmat]⟩
-
-omit [Module.Finite (ZMod p) U] in
-private lemma zs4f_movedSpace_conj {g x : U ≃ₗ[ZMod p] U} {w : U}
-    (hw : w ∈ HardMathSupport.Kantor79.movedSpace x) :
-    g w ∈ HardMathSupport.Kantor79.movedSpace (g * x * g⁻¹) := by
-  obtain ⟨v, hv⟩ := hw
-  refine ⟨g v, ?_⟩
-  rw [← hv]
-  simp only [LinearMap.sub_apply, map_sub]
-  simp
 
 omit [Module.Finite (ZMod p) U] in
 private lemma zs4f_not_le_of_coord {y : U ≃ₗ[ZMod p] U} {w : U}
@@ -1612,7 +1561,7 @@ private theorem zs4f_smul_ne_sub {w : U}
   have hsupp : (f.repr (c • w)).support ⊆ ({i, j} : Finset (Fin 4)) := by
     rw [heq]
     intro k hk
-    simp only [Finsupp.mem_support_iff, Finsupp.sub_apply, Finsupp.smul_apply,
+    simp only [Finsupp.mem_support_iff, sub_apply, smul_apply,
       Finsupp.single_apply] at hk ⊢
     by_cases hki : k = i
     · simp [hki]
@@ -1620,9 +1569,7 @@ private theorem zs4f_smul_ne_sub {w : U}
       · simp [hkj]
       · exfalso
         apply hk
-        have h1 : j ≠ k := fun h => hkj h.symm
-        have h2 : i ≠ k := fun h => hki h.symm
-        simp [h1, h2]
+        simp [hkj, hki]
   rw [map_smul, Finsupp.support_smul_eq hcne] at hsupp
   have hsuppeq : (f.repr w).support =
       Finset.univ.filter (fun i : Fin 4 => f.repr w i ≠ 0) := by
@@ -1641,7 +1588,7 @@ private theorem zs4f_false_of_fix_basis {y : U ≃ₗ[ZMod p] U} (hy : IsRefl p 
     intro v
     have hφv : (y : U →ₗ[ZMod p] U) v - v = 0 := by
       have := congrArg (fun L : Module.End (ZMod p) U => L v) hlin
-      simpa [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] using this
+      simpa [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap] using this
     exact sub_eq_zero.mp hφv
   have hfin : Module.finrank (ZMod p) (HardMathSupport.Kantor79.movedSpace y) = 0 := by
     rw [hy1, HardMathSupport.Kantor79.movedSpace]
@@ -1671,7 +1618,7 @@ private theorem zs4f_not_monomial_of_three {y : U ≃ₗ[ZMod p] U} {w : U}
     rw [← hspan]; exact ⟨f i, rfl⟩
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
   have hφi : φ (f i) = y (f i) - f i := by
-    rw [hφ]; simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
+    rw [hφ]; simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap]
   by_cases hcne : c = 0
   · rw [hcne, zero_smul, hφi] at hc
     exact sub_eq_zero.mp hc.symm
@@ -1723,7 +1670,7 @@ private theorem zs4f_exists_good (hp : p ≠ 2) (h : NFourData f t a b c d G)
   have hca := mul_mem hcW haW
   have hbcab := mul_mem (mul_mem hbW hca) hbW
   rcases zs4f_alg hp h.sq_t (u := ⇑(f.repr w)) (fun h0 =>
-      hw0 (f.repr.map_eq_zero_iff.mp (Finsupp.coe_eq_zero.mp h0))) with h0 | h0 | h0 | h0 | h0
+      hw0 (f.repr.map_eq_zero_iff.mp (FunLike.coe_zero_iff.mp h0))) with h0 | h0 | h0 | h0 | h0
   · exact ⟨1, one_mem _, by simpa using h0⟩
   · exact ⟨d, hdW, by rwa [zs4f_repr_apply hd]⟩
   · exact key _ hca _ h1 h0
@@ -1736,7 +1683,7 @@ private theorem zs4f_nFourData_conj (h : NFourData f t a b c d G)
     (hgood : zs4fGood ⇑(f.repr (g w))) : NFourData f t a b c (g * x * g⁻¹) G := by
   have hy : IsRefl p (g * x * g⁻¹) := IsRefl.conj hx g
   have hgw : g w ∈ HardMathSupport.Kantor79.movedSpace (g * x * g⁻¹) :=
-    zs4f_movedSpace_conj hw
+    apply_mem_movedSpace_conj hw
   exact { sq_t := h.sq_t, toMatrix_a := h.toMatrix_a, toMatrix_b := h.toMatrix_b,
           toMatrix_c := h.toMatrix_c, a_mem := h.a_mem, b_mem := h.b_mem, c_mem := h.c_mem,
           d_mem := G.mul_mem (G.mul_mem hgG hxG) (G.inv_mem hgG), isRefl_d := hy,

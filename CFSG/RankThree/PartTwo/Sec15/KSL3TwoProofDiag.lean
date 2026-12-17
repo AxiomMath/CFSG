@@ -49,6 +49,7 @@ import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -174,12 +175,6 @@ theorem exists_conj_diag {p : ℕ} (hp0 : (p : L) ≠ 0) {ζ : L} (hζ : IsPrimi
   exact ⟨Sec4.colMat v, Sec4.isUnit_colMat hv, α, β, Sec4.mul_colMat_eq hα,
     Sec4.mul_colMat_eq hβ⟩
 
-theorem mul_apply_self_of_isDiag {A B : Matrix (Fin 3) (Fin 3) L} (hA : A.IsDiag)
-    (i : Fin 3) : (A * B) i i = A i i * B i i := by
-  conv_lhs => rw [← hA.diagonal_diag]
-  rw [Matrix.diagonal_mul]
-  rfl
-
 theorem exists_ne_diag_of_not_isCyclic {H : Subgroup (GL (Fin 3) L)} [Finite H]
     (hH : ¬ IsCyclic H) (hdiag : ∀ u ∈ H, (u : Matrix (Fin 3) (Fin 3) L).IsDiag)
     (hdet : ∀ u ∈ H, (u : Matrix (Fin 3) (Fin 3) L).det = 1) {i j : Fin 3} (hij : i ≠ j) :
@@ -191,7 +186,7 @@ theorem exists_ne_diag_of_not_isCyclic {H : Subgroup (GL (Fin 3) L)} [Finite H]
       map_one' := by simp
       map_mul' := fun u v => by
         simp only [Subgroup.coe_mul, Units.val_mul]
-        exact mul_apply_self_of_isDiag (hdiag u u.2) i }
+        exact mul_diag_apply (hdiag u u.2) i }
   have hinj : Function.Injective χ := by
     rw [injective_iff_map_eq_one]
     intro u hu
@@ -229,14 +224,6 @@ theorem isDiag_of_commute {H : Subgroup (GL (Fin 3) L)}
       ((u : GL (Fin 3) L) : Matrix (Fin 3) (Fin 3) L) j j) * M i j = 0 := by
     linear_combination h
   exact (mul_eq_zero.mp h').resolve_left (sub_ne_zero.mpr hne)
-
-theorem commute_of_isDiag {A B : Matrix (Fin 3) (Fin 3) L} (hA : A.IsDiag) (hB : B.IsDiag) :
-    A * B = B * A := by
-  rw [← hA.diagonal_diag, ← hB.diagonal_diag, Matrix.diagonal_mul_diagonal,
-    Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext k
-  exact mul_comm _ _
 
 @[expose] def IsMonomialWith (G : Matrix (Fin 3) (Fin 3) L) (σ : Fin 3 → Fin 3) : Prop :=
   ∀ i j, G j i ≠ 0 ↔ j = σ i

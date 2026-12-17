@@ -19,8 +19,6 @@ theorem k30c1 : chunk45 unit23230 1 = true := by quickRfl
 
 theorem k30d : allN 9 (fun i => canonK 42 6 (mask 6) (42 * 6) (L34D2.P i)) = true := by quickRfl
 
-theorem k30c : allN 72 (fun i => canonK 42 6 (mask 6) (42 * 6) (L34C4.P i)) = true := by quickRfl
-
 end CertificateChecks.KernelLC.L34T3
 
 end

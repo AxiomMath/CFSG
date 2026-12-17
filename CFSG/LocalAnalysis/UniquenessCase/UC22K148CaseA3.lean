@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K148Vocab
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148CaseA1
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148CaseA2
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathSolvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,16 +27,16 @@ theorem exists_Q [Finite G] [Finite V] (hρ : Function.Injective ρ) (hO : CFSG.
     exact le_top
   obtain ⟨b, hbA, hQ3, hQV, hQF, hAQ, hinv⟩ :=
     exists_Q_of_moving hρ CFSG.fittingSubgroup_nilpotent
-      (CFSG.QuasithinUnique.Setup.Wreath.odd_card_fittingSubgroup hO)
+      (CGT.PushingUpLit.ThmOne.odd_card_fittingSubgroup_of_pCore_two_eq_bot hO)
       (isElementaryAbelian_of_mem_calP hA) hAF hFA (isBestOffenderOn_of_mem_calP hρ hA)
   refine ⟨_, b, hbA, hQ3, hQV, ?_, hAQ, hinv⟩
-  exact CFSG.ABGLocalTools.le_pCore_of_isPGroup_of_le_fitting
+  exact Quasithin.Ch1Sec3.le_pCore_of_le_fittingSubgroup
     (IsPGroup.of_card (n := 1) (by rw [hQ3, pow_one])) hQF
 
 private theorem le_normalizer_iSup_conj {Q D : Subgroup G} :
     D ≤ Subgroup.normalizer
       (((⨆ d ∈ D, Q.map (MulAut.conj d).toMonoidHom : Subgroup G)) : Set G) := by
-  refine le_normalizer_of_conj_mem fun e he y hy => ?_
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun e he y hy => ?_
   have hle : (⨆ d ∈ D, Q.map (MulAut.conj d).toMonoidHom : Subgroup G) ≤
       (⨆ d ∈ D, Q.map (MulAut.conj d).toMonoidHom : Subgroup G).comap
         (MulAut.conj e).toMonoidHom := by
@@ -78,7 +79,7 @@ theorem normalizes_Q [Finite G] [Finite V] (hρ : Function.Injective ρ) {S Q : 
     rw [Subgroup.normalizer_eq_top]
     exact le_top
   obtain ⟨e, heD, hXe⟩ := eq_conj_of_rank_two hρ hS hQS hDS hQ3 hQV hXY hX3 hXV
-  refine le_normalizer_of_conj_mem fun x hx q hq => ?_
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun x hx q hq => ?_
   have h1 : x * (e * q * e⁻¹) * x⁻¹ ∈ Q.map (MulAut.conj e).toMonoidHom := by
     rw [← hXe]
     refine (Subgroup.mem_normalizer_iff.1 (hDX hx) _).1 ?_

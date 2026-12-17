@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.AltSix
 public import Certificates.Certificate23340
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -24,14 +25,6 @@ theorem pow_45_eq_one_of_odd {v : Perm (Fin 6)} (hv : Odd (orderOf v)) : v ^ 45 
     (Nat.Coprime.pow_left 4 (Nat.coprime_two_left.mpr hv)).symm
   exact hcop.dvd_of_dvd_mul_right h720
 
-theorem conj_injective_six :
-    Function.Injective (MulAut.conj : alternatingGroup (Fin 6) →*
-      MulAut (alternatingGroup (Fin 6))) := by
-  intro u v h
-  apply Subtype.ext
-  apply CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup 6 (by norm_num)
-  rw [MulAut.conjNormal_val, MulAut.conjNormal_val, h]
-
 theorem eq_bot_of_commute_conjNormal {σ : Perm (Fin 6)}
     (hσ : σ * σ = 1) (R : Subgroup (MulAut (alternatingGroup (Fin 6))))
     (hodd : ∀ ψ ∈ R, Odd (orderOf ψ))
@@ -52,7 +45,7 @@ theorem eq_bot_of_commute_conjNormal {σ : Perm (Fin 6)}
     rw [map_mul, map_mul, MulAut.conjNormal_val]
     exact hcomm _ hψ
   have huodd : Odd (orderOf (u : Perm (Fin 6))) := by
-    rw [Subgroup.orderOf_coe, ← orderOf_injective _ conj_injective_six u]
+    rw [Subgroup.orderOf_coe, ← orderOf_injective _ CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.inner_conjugation_injective u]
     exact hodd _ hψ
   obtain ⟨c, hc, hcσ, hne45⟩ := Certificates.certificate23340 σ u hσ
     (mem_alternatingGroup.mp u.2) hu1 huσ (pow_45_eq_one_of_odd huodd)
@@ -64,7 +57,7 @@ theorem eq_bot_of_commute_conjNormal {σ : Perm (Fin 6)}
     simp only [map_mul, map_inv, mul_assoc]
   rw [heq] at hmem
   have hodd' := hodd _ hmem
-  rw [orderOf_injective _ conj_injective_six, ← Subgroup.orderOf_coe] at hodd'
+  rw [orderOf_injective _ CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.inner_conjugation_injective, ← Subgroup.orderOf_coe] at hodd'
   apply hne45
   have h45 := pow_45_eq_one_of_odd hodd'
   simpa [hc'] using h45

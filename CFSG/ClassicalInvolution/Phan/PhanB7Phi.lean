@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanB6Agree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

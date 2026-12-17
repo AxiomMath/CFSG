@@ -7,6 +7,9 @@ public import CFSG.GH74.GLS.Stage4.T2F1LocConjQ
 public import CFSG.GH74.GLS.Stage4.T2F1Red
 public import CFSG.GH74.GLS.Stage4.T2P52Done
 public import CFSG.GH74.GLS.Stage4.T2Bad3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -33,13 +36,6 @@ theorem eq_one_of_central_odd {X : Type} [Group X] [Finite X] (hbot : pPrimeCore
   have hle : Z ≤ pPrimeCore 2 X := le_sSup ⟨hZn, hcop⟩
   rw [hbot] at hle
   exact Subgroup.mem_bot.1 (hle (Subgroup.mem_zpowers x))
-
-theorem sylow_equiv {G : Type} [Group G] [Finite G] (S₁ S₂ : Sylow 2 G) :
-    Nonempty (↥(S₁ : Subgroup G) ≃* ↥(S₂ : Subgroup G)) := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S₁ S₂
-  have h : MulAut.conj g • (S₁ : Subgroup G) = (S₂ : Subgroup G) := by
-    rw [← hg, Sylow.coe_subgroup_smul]
-  exact ⟨(Subgroup.equivSMul (MulAut.conj g) (S₁ : Subgroup G)).trans (MulEquiv.subgroupCongr h)⟩
 
 
 theorem f_eq_one_of_trivial {G : Type} [Group G] [Finite G] {N : T2N3 G} {u : G}
@@ -90,7 +86,7 @@ theorem mem_F_of_centralizes {G : Type} [Group G] [Finite G] {N : T2N3 G} {u : G
     have h := pow_orderOf_eq_one N.z
     rw [hLoc.z_ord, sq] at h
     exact h
-  rcases mem_zpowers_sq_cases hzz ha with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz ha with h | h
   · rw [h, one_mul]; exact hb
   · exfalso
     have hzb : N.z * b = b * N.z := hcomm N.z (Subgroup.mem_zpowers _) b hb

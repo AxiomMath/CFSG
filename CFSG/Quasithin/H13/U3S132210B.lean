@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.U3S132210A
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -22,9 +24,9 @@ theorem s134_NLTV2_max (S : A6.Setting134 G T L V) (H : Subgroup G)
   by_cases hHM : H ≤ M
   · exact Or.inl (le_antisymm hHM hMH)
   right
-  obtain ⟨h, hhH, hhM⟩ := IsConcreteLE.not_le_iff_exists.1 hHM
+  obtain ⟨h, hhH, hhM⟩ := not_le_iff_exists_mem_notMem.1 hHM
   obtain ⟨l, hl, t, ht, rfl⟩ := s134_mul_decomp S (hHX hhH)
-  have htM : t ∈ M := ⟨mem_sup_right ht, s134_T_le_normalizer_V2 S ht⟩
+  have htM : t ∈ M := ⟨Subgroup.mem_sup_right ht, s134_T_le_normalizer_V2 S ht⟩
   have hlH : l ∈ H := by
     have := H.mul_mem hhH (H.inv_mem (hMH htM))
     rwa [mul_inv_cancel_right] at this
@@ -33,25 +35,25 @@ theorem s134_NLTV2_max (S : A6.Setting134 G T L V) (H : Subgroup G)
   have hs1 : Perm.sign (S.frame.ρ lN) = 1 :=
     Perm.mem_alternatingGroup.1 ((S.frame.image_L _).1 ⟨lN, hl, rfl⟩)
   have hsC : S.frame.ρ lN ∉ A6.P2sub ⊓ alternatingGroup (Fin 6) := fun hmem =>
-    hlM ⟨mem_sup_left hl, (s134_mem_NV2_iff S lN).2 (mem_inf.1 hmem).1⟩
+    hlM ⟨Subgroup.mem_sup_left hl, (s134_mem_NV2_iff S lN).2 (mem_inf.1 hmem).1⟩
   set Y : Subgroup (Perm (Fin 6)) :=
     ((H ⊓ L).subgroupOf (normalizer (V : Set G))).map S.frame.ρ with hY
   have hCY : A6.P2sub ⊓ alternatingGroup (Fin 6) ≤ Y := by
     intro σ hσ
     obtain ⟨g, hgL, hg⟩ := (S.frame.image_L σ).2 (mem_inf.1 hσ).2
-    have hgM : (g : G) ∈ M := ⟨mem_sup_left hgL,
+    have hgM : (g : G) ∈ M := ⟨Subgroup.mem_sup_left hgL,
       (s134_mem_NV2_iff S g).2 (by rw [hg]; exact (mem_inf.1 hσ).1)⟩
     exact ⟨g, mem_subgroupOf.2 ⟨hMH hgM, hgL⟩, hg⟩
   have hsY : S.frame.ρ lN ∈ Y := ⟨lN, mem_subgroupOf.2 ⟨hlH, hl⟩, rfl⟩
   have hA := alt6_le_of_overgroup24 A6.card_P2A6 inf_le_right hCY hsY hs1 hsC
   refine le_antisymm hHX (sup_le (fun l' hl' => ?_) fun t' ht' =>
-    hMH ⟨mem_sup_right ht', s134_T_le_normalizer_V2 S ht'⟩)
+    hMH ⟨Subgroup.mem_sup_right ht', s134_T_le_normalizer_V2 S ht'⟩)
   set l'N : ↥(normalizer (V : Set G)) := ⟨l', S.frame.L_le hl'⟩ with hl'N
   obtain ⟨g, hg, hgρ⟩ := hA ((S.frame.image_L _).1 ⟨l'N, hl', rfl⟩)
   have hgHL := mem_subgroupOf.1 hg
   have hk : S.frame.ρ (g⁻¹ * l'N) = 1 := by rw [map_mul, map_inv, hgρ, inv_mul_cancel]
   have hkM : ((g⁻¹ * l'N : ↥(normalizer (V : Set G))) : G) ∈ M := by
-    refine ⟨mem_sup_left ?_, (s134_mem_NV2_iff S _).2 (by rw [hk]; decide)⟩
+    refine ⟨Subgroup.mem_sup_left ?_, (s134_mem_NV2_iff S _).2 (by rw [hk]; decide)⟩
     simpa [hl'N] using L.mul_mem (L.inv_mem hgHL.2) hl'
   have := H.mul_mem hgHL.1 (hMH hkM)
   simpa [hl'N] using this
@@ -61,7 +63,7 @@ theorem s134_NLTV2_lt (S : A6.Setting134 G T L V) :
   refine lt_of_le_of_ne inf_le_left fun h => ?_
   obtain ⟨g, hgL, hg⟩ := (S.frame.image_L (swap 0 2 * swap 1 4)).2
     (Perm.mem_alternatingGroup.2 (by decide))
-  have hgN : (g : G) ∈ normalizer (v2Of S : Set G) := (h.symm.le (mem_sup_left hgL)).2
+  have hgN : (g : G) ∈ normalizer (v2Of S : Set G) := (h.symm.le (Subgroup.mem_sup_left hgL)).2
   have := (s134_mem_NV2_iff S g).1 hgN
   rw [hg] at this
   revert this
@@ -88,7 +90,7 @@ theorem s134_L2T_eq_NLTV2 (S : A6.Setting134 G T L V) :
       have := (normalizer (v2Of S : Set G)).mul_mem hxN
         ((normalizer (v2Of S : Set G)).inv_mem (s134_T_le_normalizer_V2 S ht))
       rwa [mul_inv_cancel_right] at this
-    exact mul_mem (s134_NLV2_le_L2T S ⟨hl, hlN⟩) (mem_sup_right ht)
+    exact mul_mem (s134_NLV2_le_L2T S ⟨hl, hlN⟩) (Subgroup.mem_sup_right ht)
 
 theorem s134_pCoreOf_L2T (S : A6.Setting134 G T L V)
     (he : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6))) :
@@ -110,9 +112,9 @@ theorem s134_pCoreOf_L2T (S : A6.Setting134 G T L V)
       exact s134_mem_T_of_inD6 S he (hLT2 hx.1) hxN (inD6_of_inE8 _ hE)
     have hXn : l2Of S ⊔ T ≤ normalizer
         (((l2Of S ⊔ T) ⊓ centralizer (v2Of S : Set G) : Subgroup G) : Set G) := fun y hy =>
-      inf_normalizer_le_normalizer_inf ⟨le_normalizer hy, mem_normalizer_centralizer_of (hN2 hy)⟩
+      inf_normalizer_le_normalizer_inf ⟨le_normalizer hy, mem_normalizer_centralizer_of_mem_normalizer (hN2 hy)⟩
     have hX := le_pCoreOf_of_le_normalizer 2 inf_le_left hXn (S.h13.sylow.1.to_le hXT)
-    exact fun x hx => hX ⟨mem_sup_right hx.1, hx.2⟩
+    exact fun x hx => hX ⟨Subgroup.mem_sup_right hx.1, hx.2⟩
 
 theorem s134_lemma13_2_2_ten (hC137 : C137StatementFiveZ)
     (S : A6.Setting134 G T L V)
@@ -130,11 +132,11 @@ theorem s134_lemma13_2_2_ten (hC137 : C137StatementFiveZ)
     have hJQ : thompsonJ T ≤ pCoreOf 2 (L ⊔ T) := by
       rw [← hQ]
       exact iSup₂_le fun A hA => le_inf hA.1 (hJV A hA)
-    have hJeq := B6.thompsonJ_eq_of_le hJQ (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+    have hJeq := GammaExtra.thompsonJ_eq_of_le hJQ (F53Push.pCoreOf_le_of_sylow hTsyl)
     have hJB : thompsonJ (baum T) = thompsonJ T :=
-      B6.thompsonJ_eq_of_le (B6.thompsonJ_le_baum _) inf_le_left
-    refine ⟨thompsonJ T, B6.thompsonJ_le_baum _, ?_, ?_, ?_⟩
-    · exact S1414.thompsonJ_ne_bot S.h13.sylow.1 fun h =>
+      GammaExtra.thompsonJ_eq_of_le (C5.thompsonJ_le_baum' _) inf_le_left
+    refine ⟨thompsonJ T, C5.thompsonJ_le_baum' _, ?_, ?_, ?_⟩
+    · exact thompsonJ_ne_bot' S.h13.sylow.1 fun h =>
         S.irr.2.1 (le_bot_iff.1 (h ▸ S.V_le_T))
     · rw [← hJB]
       exact S1414.characteristic_thompsonJ _
@@ -174,7 +176,7 @@ theorem s134_lemma13_2_2_ten (hC137 : C137StatementFiveZ)
   · exact absurd h4 (s134_card_autOn_ne S)
   · exfalso
     have hAN : A ≤ normalizer (V : Set G) := hA.1.trans S.frame.T_le
-    rw [card_autOn_eq_relIndex hAN] at hA2
+    rw [AutOn.card_autOn_eq_relIndex hAN] at hA2
     by_cases hAC : A ≤ centralizer (V : Set G)
     · rw [inf_eq_left.2 hAC, relIndex_self] at hA2
       omega

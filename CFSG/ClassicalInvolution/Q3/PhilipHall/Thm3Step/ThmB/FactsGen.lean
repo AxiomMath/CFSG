@@ -47,7 +47,7 @@ theorem inv_mem_of_mem_aStar (hΦ : TypeRHyp Φ) (hO : classicalInvolutionOddCor
     rcases hLN.2 with ⟨zL, zN, hv⟩ | ⟨zN, zL, hv⟩ | ⟨⟨-, w', hw'L, hw'N⟩, -⟩
     · rw [hw.eq hv.hzJ]
       exact inv_mem_of_aViol hΦ hO hQn hLΦ hv (ih zL hv.hzK)
-    · have hvs := aviol_symm_of_hypOmegaGen hΦ.hyp hLN.1 hv
+    · have hvs := S5.aViol_symm hΦ.hyp hLN.1 hv
       rw [hw.eq hvs.hzJ]
       exact inv_mem_of_aViol hΦ hO hQn hLΦ hvs (ih zL hvs.hzK)
     · rw [hw.eq hw'N]
@@ -76,7 +76,7 @@ theorem omegaOfSet_subset_of_aViol_of_isPGroup (hΦ : HypOmegaGen Φ) {M J : Sub
   have hLΦ : L ∈ Φ := hLset.1
   have hLM : L ∈ omegaNbr Φ M := hLset.2 M hMT
   obtain ⟨-, -, R, hR, hRL, hRN⟩ := hLM
-  have hRs : IsSylow2In R L := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΦ hLΦ hR hRL
+  have hRs : IsSylow2In R L := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΦ hLΦ hR hRL
   have h8 : 8 ≤ Nat.card R := Sec6Gen.eight_le_of_mem_RSet hΦ hR
   have hRc : ∀ N ∈ twinSet Φ M, Commutes N R := by
     intro N hN
@@ -85,7 +85,7 @@ theorem omegaOfSet_subset_of_aViol_of_isPGroup (hΦ : HypOmegaGen Φ) {M J : Sub
     have hLN : L ≠ N := (hLset.2 N hN).2.1
     have hRNN : R ≤ Subgroup.normalizer (N : Set Y) :=
       Sec6Gen.le_normalizer_of_le_centralizer hΦ hNΦ hLΦ (Ne.symm hLN) hzN hRL hRs.2.1
-        (by omega) (Sec6Gen.le_centralizer_of_le_normalizer' hv.hzK hRN)
+        (by omega) (T3.le_centralizer_of_le_normalizer' hv.hzK hRN)
     have hN2 := h2 N hN
     have hNR : N ≠ R := by
       intro e
@@ -130,9 +130,9 @@ theorem aStar_subset_vStar_of_inv_mem (hΦ : TypeRHyp Φ) (hO : classicalInvolut
     rcases hLN.2 with ⟨zL, zN, hv⟩ | ⟨zN, zL, hv⟩ | ⟨htw, -⟩
     · exact Set.Subset.antisymm (omegaOfSet_subset_of_aViol_of_isPGroup hΦ.hyp hLΦ hv (h2 L hKL))
         (omegaOfSet_subset_of_aViol_of_isPGroup hΦ.hyp hLN.1
-          (aviol_symm_of_hypOmegaGen hΦ.hyp hLΦ hv) (h2 N hNA))
+          (S5.aViol_symm hΦ.hyp hLΦ hv) (h2 N hNA))
     · exact Set.Subset.antisymm (omegaOfSet_subset_of_aViol_of_isPGroup hΦ.hyp hLΦ
-          (aviol_symm_of_hypOmegaGen hΦ.hyp hLN.1 hv) (h2 L hKL))
+          (S5.aViol_symm hΦ.hyp hLN.1 hv) (h2 L hKL))
         (omegaOfSet_subset_of_aViol_of_isPGroup hΦ.hyp hLN.1 hv (h2 N hNA))
     · obtain ⟨w, hw⟩ := Sec6Gen.exists_uniqueInvolution hΦ.hyp hLΦ
       rw [twinSet_eq_of_mem_twinSet hw htw]

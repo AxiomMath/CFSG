@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SocleConfig
 import CFSG.LocalAnalysis.AGLEmbedding.ReeArith
 import CFSG.LinearAlgebra.SL2MinimalFaithfulZsigmondy
 import CFSG.LocalAnalysis.ComponentClassification.BMCaseGeneric
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -102,7 +104,7 @@ theorem ree_elim_self (hKR8 : KFactReeOrder) (hKR9 : KFactReeOuterSolvable)
     · exact htop
   have hL₀nab : ∃ x y : L₀, x * y ≠ y * x := nonabelian_of_card_ree (by omega) hcardL₀
   have hZ : Subgroup.center L₀ = ⊥ :=
-    CFSG.ComponentClassification.BMCase.center_eq_bot_of_isSimpleGroup hL₀nab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hL₀nab
   have hinjc : Function.Injective (MulAut.conj : L₀ →* MulAut L₀) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro x hx

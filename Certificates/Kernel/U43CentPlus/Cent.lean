@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.U43CentPlus.Sound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -26,13 +27,13 @@ theorem kTM_spec {i j : ℕ} (hi : i < 3) (hj : j < 3) :
     TM (Nat.add (Nat.mul 3 i) j) < 128 ∧ baseEq bs (fun q => GT (Nat.succ i) (GT (Nat.succ j) q))
       (GC (TM (Nat.add (Nat.mul 3 i) j))) = true := by
   have h := allN_spec (allN_spec kTM i hi) j hj
-  rw [CFSG.KS.U43Mod.strictB_eq, bAnd_iff, blt_iff] at h
+  rw [CFSG.KC.C690.gcSB, bAnd_iff, CFSG.blt_eq_true] at h
   exact h
 
 theorem kL_spec {c : ℕ} (hc : c < 128) : LT c < 128 := by
   have h := kL
   rw [Bool.and_eq_true] at h
-  exact blt_iff.1 (allN_spec h.1 c hc)
+  exact CFSG.blt_eq_true.1 (allN_spec h.1 c hc)
 
 theorem kL_inc : incK 128 (fun c => bKey (GC (LT c))) = true := by
   have h := kL

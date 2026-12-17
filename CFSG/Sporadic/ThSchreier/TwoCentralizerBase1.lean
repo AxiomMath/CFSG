@@ -3,9 +3,7 @@ module
 
 public import CFSG.Sporadic.ThSchreier.TwoCentralizerBase
 
-public import CFSG.Sporadic.ThSchreier.OrbitCheck819Base
 public import CFSG.Sporadic.Th.Max3.PacketBase1
-public meta import CFSG.Sporadic.ThSchreier.OrbitCheck819Base
 public meta import CFSG.Sporadic.Th.Max3.PacketBase1
 public import CFSG.Sporadic.ThSchreier.TwoCentralizerInputs
 public import CFSG.Sporadic.ThSchreier.LocalOrbitInputs
@@ -21,6 +19,7 @@ public import CFSG.Sporadic.Th.Max3.CoreBase1
 public import CFSG.Sporadic.Th.Max3.PacketInputs
 public import CFSG.Sporadic.Th.Max3.Data
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -123,7 +122,7 @@ theorem foldl_twoStep_mem (ws : List (List ℤ)) {K : Subgroup J} :
     · exact h u hu
     · rw [List.mem_singleton] at hu
       rw [hu]
-      exact wordG_mem K (tupleLetters_mem h) w
+      exact Quasithin.KGC31.wordG_mem_of K (tupleLetters_mem h) w
 
 theorem twoList_mem_twoH4 : ∀ u ∈ twoList, u ∈ twoH4 := by
   refine foldl_twoStep_mem strongWords twoU4 fun u hu => ?_
@@ -132,10 +131,10 @@ theorem twoList_mem_twoH4 : ∀ u ∈ twoList, u ∈ twoH4 := by
     exact Subgroup.subset_closure (by simp)
 
 theorem twoC1_mem : twoC1 ∈ localH :=
-  wordG_mem _ (pairLetters_mem _ localX_mem_H localY_mem_H) _
+  Quasithin.KGC31.wordG_mem_of _ (pairLetters_mem _ localX_mem_H localY_mem_H) _
 
 theorem twoK_mem : twoK ∈ localH :=
-  wordG_mem _ (pairLetters_mem _ localX_mem_H localY_mem_H) _
+  Quasithin.KGC31.wordG_mem_of _ (pairLetters_mem _ localX_mem_H localY_mem_H) _
 
 theorem EP_217 : EP 217 = zP * qP 2 * qP 3 * qP 5 * qP 6 := by
   have hb : Packet.bits 217 = ![1, 0, 0, 1, 1, 0, 1, 1, 0] := by decide

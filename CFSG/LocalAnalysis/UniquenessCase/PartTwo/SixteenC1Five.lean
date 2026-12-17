@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefsB
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,17 +18,6 @@ theorem s16c1_isSL2Prime_of_equiv {X X' : Type} [Group X] [Group X'] {p : ℕ}
     (h : IsSL2Prime X p) (e : X ≃* X') : IsSL2Prime X' p := by
   obtain ⟨K, hK, hKf, hc, ⟨f⟩⟩ := h
   exact ⟨K, hK, hKf, hc, ⟨e.symm.trans f⟩⟩
-
-private theorem s16c1_transvection_pow {F : Type*} [Field F] {i j : Fin 2} (hij : i ≠ j) (b : F)
-    (n : ℕ) :
-    (SpecialLinearGroup.transvection hij b) ^ n =
-      SpecialLinearGroup.transvection hij (n • b) := by
-  induction n with
-  | zero => simp [SpecialLinearGroup.transvection_coeff_zero]
-  | succ n ih =>
-      rw [pow_succ, ih, ← SpecialLinearGroup.transvection_add]
-      congr 1
-      rw [succ_nsmul]
 
 theorem s16c1_sl2five_facts {X : Type} [Group X] (h : IsSL2Prime X 5) :
     Nat.card X = 120 ∧ ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = ⊤ ∧
@@ -87,7 +78,7 @@ theorem s16c1_sl2five_facts {X : Type} [Group X] (h : IsSL2Prime X 5) :
       ⟨!![0, 1; -1, 0], by rw [Matrix.det_fin_two_of]; norm_num⟩
     have hu'5 : u' ^ 5 = 1 := by
       change (SpecialLinearGroup.transvection hij (1 : K)) ^ 5 = 1
-      rw [s16c1_transvection_pow,
+      rw [transvection_pow_eq,
         show (5 : ℕ) • (1 : K) = 0 by rw [nsmul_eq_mul, mul_one]; exact h5,
         SpecialLinearGroup.transvection_coeff_zero]
     have hu'1 : u' ≠ 1 := by
@@ -557,7 +548,7 @@ theorem s16c1_exists_fixed_noncentral {Y : Type} [Group Y] [Finite Y] {N S : Sub
   let Z : Subgroup Y := (Subgroup.center ↥N).map N.subtype
   have hZn : Z.Normal := by
     change (Subgroup.map N.subtype (Subgroup.center ↥N)).Normal
-    rw [← CFSG.GroupTheory.inf_centralizer_eq_map_center (H := Y) N]
+    rw [← inf_centralizer_self_eq (X := Y) N]
     infer_instance
   have hZcard : Nat.card Z = 5 := by
     rw [Subgroup.card_map_of_injective N.subtype_injective, IsExtraspecial.center_order_p 5 ↥N]
@@ -776,7 +767,7 @@ theorem s16c1_exists_fixed_noncentral {Y : Type} [Group Y] [Finite Y] {N S : Sub
   · push Not at hker
     have hker_eq : δ.ker = Z.subgroupOf L := le_antisymm hker hZker
     have hker_card : Nat.card δ.ker = 5 := by
-      rw [hker_eq, natCard_subgroupOf_eq Z L hZL, hZcard]
+      rw [hker_eq, rankThree_card_subgroupOf_eq Z L hZL, hZcard]
     have hLcard25 : Nat.card L = 25 := by
       have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup δ.ker
       rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange δ).toEquiv, hker_card] at hcard
@@ -808,7 +799,7 @@ theorem s16c1_exists_fixed_noncentral {Y : Type} [Group Y] [Finite Y] {N S : Sub
     have : (L.subgroupOf N).Normal := hLnorm
     have hNLcard : Nat.card (↥N ⧸ L.subgroupOf N) = 5 := by
       have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (L.subgroupOf N)
-      rw [natCard_subgroupOf_eq L N hLleN, hN.2.1, hLcard25] at hcard
+      rw [rankThree_card_subgroupOf_eq L N hLleN, hN.2.1, hLcard25] at hcard
       have h : Nat.card (↥N ⧸ L.subgroupOf N) * 25 = 5 * 25 := by rw [← hcard]; norm_num
       exact Nat.eq_of_mul_eq_mul_right (by norm_num) h
     have huL : ∀ x ∈ L, u * x * u⁻¹ ∈ L := by
@@ -913,7 +904,7 @@ theorem s16c1_exists_elemAbelian_five_cube {Y : Type} [Group Y] [Finite Y] {N S 
   have hbZ' : b ∉ Z := hbZ
   have hZn : Z.Normal := by
     change (Subgroup.map N.subtype (Subgroup.center ↥N)).Normal
-    rw [← CFSG.GroupTheory.inf_centralizer_eq_map_center (H := Y) N]
+    rw [← inf_centralizer_self_eq (X := Y) N]
     infer_instance
   have hZcard : Nat.card Z = 5 := by
     rw [Subgroup.card_map_of_injective N.subtype_injective, IsExtraspecial.center_order_p 5 ↥N]
@@ -951,7 +942,7 @@ theorem s16c1_exists_elemAbelian_five_cube {Y : Type} [Group Y] [Finite Y] {N S 
     rw [← hnz]
     exact (hc.zpow_right k).eq
   have hEel : IsElemAbelian 5 (Z ⊔ Subgroup.zpowers b : Subgroup Y) :=
-    IsElemAbelian.sup_of_commute hZel (isElemAbelian_zpowers hb5) hcommZb
+    IsElemAbelian.sup_of_commute hZel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb5) hcommZb
   have hZb : Z ⊓ Subgroup.zpowers b = ⊥ := by
     have hdvd : Nat.card ↥(Z ⊓ Subgroup.zpowers b) ∣ 5 := by
       rw [← hZcard]
@@ -1017,7 +1008,7 @@ theorem s16c1_exists_elemAbelian_five_cube {Y : Type} [Group Y] [Finite Y] {N S 
     exact huN (hEleN (hxEu hu_x))
   have hsupel : IsElemAbelian 5
       ((Z ⊔ Subgroup.zpowers b : Subgroup Y) ⊔ Subgroup.zpowers u) :=
-    IsElemAbelian.sup_of_commute hEel (isElemAbelian_zpowers hu5) hcommE'
+    IsElemAbelian.sup_of_commute hEel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu5) hcommE'
   have hsupcard : Nat.card (((Z ⊔ Subgroup.zpowers b : Subgroup Y) ⊔
       Subgroup.zpowers u) : Subgroup Y) = 5 ^ 3 := by
     obtain ⟨hcard, -⟩ :=

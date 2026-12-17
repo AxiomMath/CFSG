@@ -1,9 +1,9 @@
 module
 
-public import CFSG.Sporadic.B
 public import CFSG.Sporadic.Co2
 public import CFSG.Sporadic.HN
 public import Certificates.Certificate16014
+public import CFSG.Monster.B.Final.Simple
 
 public section
 
@@ -30,7 +30,7 @@ structure TwoARemaining : Prop where
 theorem TwoARemaining.toFacts
     (R : TwoARemaining) :
     TwoAFacts where
-  b_simple := CFSG.Sporadic.B.fam_b_simplicity
+  b_simple := CFSG.Monster.B.isSimpleGroup_B
   b_card := R.b_card
   co2_simple := CFSG.Sporadic.Co2.isSimpleGroup_Co2
   co2_card := CFSG.Sporadic.Co2.card_Co2.trans (by exact Certificates.certificate16014.1)

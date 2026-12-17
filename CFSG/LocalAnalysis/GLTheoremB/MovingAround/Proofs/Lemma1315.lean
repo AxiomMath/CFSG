@@ -13,22 +13,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance (barOf)
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_centerOf_iff' {R : Subgroup G} {z : G} :
-    z ∈ centerOf R ↔ z ∈ R ∧ ∀ r ∈ R, r * z = z * r := by
-  unfold centerOf
-  constructor
-  · intro hz
-    obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.1 hz
-    refine ⟨t.2, fun r hr => ?_⟩
-    have h := Subgroup.mem_center_iff.1 ht ⟨r, hr⟩
-    exact congrArg Subtype.val h
-  · rintro ⟨hzR, hc⟩
-    refine Subgroup.mem_map.2 ⟨⟨z, hzR⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    rintro ⟨g, hg⟩
-    exact Subtype.ext (hc g hg)
-
-omit [Finite G] in
 theorem conj_mem_omegaOne {p : ℕ} {R : Subgroup G} {y : G}
     (hy : y ∈ Subgroup.normalizer (R : Set G)) {n : G} (hn : n ∈ omegaOne p (centerOf R)) :
     y * n * y⁻¹ ∈ omegaOne p (centerOf R) := by
@@ -36,8 +20,8 @@ theorem conj_mem_omegaOne {p : ℕ} {R : Subgroup G} {y : G}
   have hS : ∀ s ∈ {x : G | x ∈ centerOf R ∧ x ^ p = 1},
       MulAut.conj y s ∈ {x : G | x ∈ centerOf R ∧ x ^ p = 1} := by
     rintro s ⟨hs, hsp⟩
-    rw [mem_centerOf_iff'] at hs
-    refine ⟨mem_centerOf_iff'.2 ⟨(hy' s).1 hs.1, fun r hr => ?_⟩, ?_⟩
+    rw [Claims135.mem_centerOf_iff] at hs
+    refine ⟨Claims135.mem_centerOf_iff.2 ⟨(hy' s).1 hs.1, fun r hr => ?_⟩, ?_⟩
     ·
       have hh : y⁻¹ * r * y ∈ R := (hy' _).2 (by simpa [mul_assoc] using hr)
       have hcomm : (y⁻¹ * r * y) * s = s * (y⁻¹ * r * y) := hs.2 _ hh
@@ -104,7 +88,7 @@ theorem sylow_of_central_rank_two {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d
   have hgrow : R.subgroupOf R' <
       Subgroup.normalizer ((R.subgroupOf R' : Subgroup ↥R') : Set ↥R') :=
     Group.normalizerCondition_of_isNilpotent (G := ↥R') (R.subgroupOf R') (lt_top_iff_ne_top.2 hKne)
-  obtain ⟨-, x, hxN, hxK⟩ := IsConcreteLE.lt_iff_le_and_exists.1 hgrow
+  obtain ⟨-, x, hxN, hxK⟩ := lt_iff_le_and_exists_mem_notMem.1 hgrow
   have hxiff : ∀ k : ↥R', k ∈ R.subgroupOf R' ↔ x * k * x⁻¹ ∈ R.subgroupOf R' := fun k =>
     Subgroup.mem_set_normalizer_iff.1 hxN k
   set g : G := (x : G) with hg

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.ImpExtRankThree
 import CFSG.LocalAnalysis.StandardType.ZS.ImpExtJ34
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
 import CFSG.LocalAnalysis.StandardType.ZS.RootMatrix
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -303,7 +304,7 @@ theorem finrank_commutatorSpace_le_two_of_mem_span {va vb vc : U}
         rw [hx]; abel
       rw [h2]; exact Submodule.neg_mem _ h1
   exact (Submodule.finrank_mono hle).trans
-    (HardMathSupport.Kantor79.finrank_span_pair_le_two va vc)
+    (finrank_span_pair_le va vc)
 
 omit [Module.Finite (ZMod p) U] in
 theorem orderOf_cacb_ne_two_of_444 (hp : p ≠ 2) {va vb vc : U}

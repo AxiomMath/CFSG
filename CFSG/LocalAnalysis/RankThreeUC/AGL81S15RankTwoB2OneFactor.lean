@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoB2ChiefSp4
+import CFSG.Mathlib.Basic.Countable.Defs
+import CFSG.Mathlib.Data.Fin.Tuple.Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Subrepresentation
 
 public section
 
@@ -8,50 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 open CFSG.Open CFSG.RankThree.FFModules CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF Module
 open CFSG.Quasithin.B42Sp4 (spM)
-
-private theorem exists_covBy_of_lt_of_le {α : Type*} [PartialOrder α] [Finite α] {x y : α}
-    (h : x < y) : ∃ z : α, x ⋖ z ∧ z ≤ y := by
-  have hfin : (Set.Ioc x y).Finite := Set.toFinite _
-  obtain ⟨z, hz, hmin⟩ := Set.Finite.exists_minimal hfin ⟨y, h, le_rfl⟩
-  rw [Set.mem_Ioc] at hz
-  refine ⟨z, ⟨hz.1, ?_⟩, hz.2⟩
-  intro c hxc hcz
-  have hcy : c ≤ y := le_of_lt (lt_of_lt_of_le hcz hz.2)
-  have hcs : c ∈ Set.Ioc x y := ⟨hxc, hcy⟩
-  exact not_le_of_gt hcz (hmin hcs (le_of_lt hcz))
-
-private theorem covBy_cons {n : ℕ} {α : Type*} [LT α] {x : α} {Ws : Fin (n + 1) → α}
-    (hxz : x ⋖ Ws 0) (hcov : ∀ i : Fin n, Ws i.castSucc ⋖ Ws i.succ) :
-    ∀ i : Fin (n + 1), (Fin.cons (α := fun _ => α) x Ws) i.castSucc ⋖
-      (Fin.cons (α := fun _ => α) x Ws) i.succ := by
-  intro i
-  induction i using Fin.cases with
-  | zero =>
-    simp only [Fin.castSucc_zero, Fin.cons_zero, Fin.cons_succ]
-    exact hxz
-  | succ j =>
-    simp only [Fin.castSucc_succ, Fin.cons_succ]
-    exact hcov j
-
-private theorem exists_chain_to_top {K V : Type*} [Group K] [AddCommGroup V]
-    [Module (ZMod 2) V] [Finite V] (ρ : Representation (ZMod 2) K V)
-    (x : Subrepresentation ρ) :
-    ∃ (r : ℕ) (Ws : Fin (r + 1) → Subrepresentation ρ),
-      Ws 0 = x ∧ Ws (Fin.last r) = ⊤ ∧ ∀ i : Fin r, Ws i.castSucc ⋖ Ws i.succ := by
-  have : Finite (Subrepresentation ρ) :=
-    Finite.of_injective (Subrepresentation.toSubmodule (ρ := ρ))
-      Subrepresentation.toSubmodule_injective
-  induction x using WellFoundedGT.induction with
-  | ind x ih =>
-    by_cases hx : x = ⊤
-    · subst hx
-      exact ⟨0, fun _ => ⊤, rfl, rfl, fun i => i.elim0⟩
-    · have hlt : x < ⊤ := lt_of_le_of_ne le_top hx
-      obtain ⟨z, hxz, -⟩ := exists_covBy_of_lt_of_le (y := ⊤) hlt
-      obtain ⟨r, Ws, hW0, hWl, hWs⟩ := ih z hxz.1
-      exact ⟨r + 1, Fin.cons x Ws, by rw [Fin.cons_zero],
-        by rw [show Fin.last (r + 1) = (Fin.last r).succ from rfl, Fin.cons_succ, hWl],
-        covBy_cons (by rw [hW0]; exact hxz) hWs⟩
 
 private theorem exists_chain_through {K V : Type*} [Group K] [AddCommGroup V]
     [Module (ZMod 2) V] [Finite V] (ρ : Representation (ZMod 2) K V)
@@ -75,7 +34,7 @@ private theorem exists_chain_through {K V : Type*} [Group K] [AddCommGroup V]
       obtain ⟨r, Ws, a, h0, hl, hcov, ha⟩ := ih z hxz.1 hzS
       exact ⟨r + 1, Fin.cons x Ws, a.succ, by rw [Fin.cons_zero],
         by rw [show Fin.last (r + 1) = (Fin.last r).succ from rfl, Fin.cons_succ, hl],
-        covBy_cons (by rw [h0]; exact hxz) hcov, by rw [Fin.cons_succ, ha]⟩
+        g2of_covBy_cons (by rw [h0]; exact hxz) hcov, by rw [Fin.cons_succ, ha]⟩
 
 private theorem exists_isCompositionSeries_through {K : Type} [Group K] {V : Type} [AddCommGroup V]
     [Module (ZMod 2) V] [Finite V] (ρ : Representation (ZMod 2) K V)
@@ -84,144 +43,6 @@ private theorem exists_isCompositionSeries_through {K : Type} [Group K] {V : Typ
       IsCompositionSeries r Vs ∧ Vs a = S := by
   obtain ⟨r, Ws, a, h0, hl, hcov, ha⟩ := exists_chain_through ρ S ⊥ bot_le
   exact ⟨r, Ws, a, ⟨h0, hl, hcov⟩, ha⟩
-
-private theorem sum_factorCodim_lt_le {K : Type} [Group K] {V : Type} [AddCommGroup V]
-    [Module (ZMod 2) V] [Finite V] {ρ : Representation (ZMod 2) K V} {r : ℕ}
-    (Vs : Fin (r + 1) → Subrepresentation ρ) (hmono : ∀ i : Fin r, Vs i.castSucc ≤ Vs i.succ)
-    (h0 : Vs 0 = ⊥) (a : Fin (r + 1)) (A : Subgroup K) :
-    ∑ i ∈ Finset.univ.filter (fun i : Fin r => i.val < a.val), factorCodim Vs A i ≤
-      finrank (ZMod 2) (Vs a).toSubmodule -
-        finrank (ZMod 2) ↥((Vs a).toSubmodule ⊓ fixSub ρ A) := by
-  let c : Fin (r + 1) → ℕ := fun j =>
-    finrank (ZMod 2) (Vs j).toSubmodule - finrank (ZMod 2) ↥((Vs j).toSubmodule ⊓ fixSub ρ A)
-  have hstep : ∀ i : Fin r, c i.castSucc + factorCodim Vs A i ≤ c i.succ := by
-    intro i
-    have hle := hmono i
-    have e1 := finrank_factor_add hle
-    have e2 := finrank_inf_fixSub_le A hle
-    have e3 : finrank (ZMod 2) ↥((Vs i.castSucc).toSubmodule ⊓ fixSub ρ A) ≤
-        finrank (ZMod 2) (Vs i.castSucc).toSubmodule := Submodule.finrank_mono inf_le_left
-    have e4 : finrank (ZMod 2) ↥((Vs i.succ).toSubmodule ⊓ fixSub ρ A) ≤
-        finrank (ZMod 2) (Vs i.succ).toSubmodule := Submodule.finrank_mono inf_le_left
-    have e5 : finrank (ZMod 2) ↥(fixSub (factorRep (Vs i.castSucc) (Vs i.succ)) A) ≤
-        finrank (ZMod 2) ((Vs i.succ).toSubmodule ⧸ factorSub (Vs i.castSucc) (Vs i.succ)) :=
-      Submodule.finrank_le _
-    unfold factorCodim
-    simp only [c]
-    omega
-  have hc0 : c 0 = 0 := by
-    have hb : (Vs 0).toSubmodule = ⊥ := by rw [h0]; rfl
-    have key : ∀ S : Submodule (ZMod 2) V, S = ⊥ →
-        finrank (ZMod 2) ↥S - finrank (ZMod 2) ↥(S ⊓ fixSub ρ A) = 0 := by
-      rintro S rfl
-      simp
-    exact key _ hb
-  have key : ∀ m (hm : m ≤ r),
-      ∑ i ∈ Finset.univ.filter (fun i : Fin r => i.val < m), factorCodim Vs A i + c 0 ≤
-        c ⟨m, Nat.lt_succ_of_le hm⟩ := by
-    intro m
-    induction m with
-    | zero =>
-      intro hm
-      have hempty : Finset.univ.filter (fun i : Fin r => i.val < 0) = ∅ := by
-        ext i; simp
-      rw [hempty, Finset.sum_empty, zero_add]
-      have h0eq : (⟨0, Nat.lt_succ_of_le hm⟩ : Fin (r + 1)) = 0 := Fin.ext rfl
-      rw [h0eq, hc0]
-    | succ m ih =>
-      intro hm
-      have hmr : m < r := Nat.lt_of_succ_le hm
-      have ih' := ih (Nat.le_of_succ_le hm)
-      have hfilter : Finset.univ.filter (fun i : Fin r => i.val < m + 1) =
-          insert ⟨m, hmr⟩ (Finset.univ.filter (fun i : Fin r => i.val < m)) := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
-        constructor
-        · intro hi
-          rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
-          · exact Or.inr h
-          · exact Or.inl (Fin.ext h)
-        · rintro (h | h)
-          · rw [h]; exact Nat.lt_succ_self m
-          · exact Nat.lt_succ_of_lt h
-      have hnot : ⟨m, hmr⟩ ∉ Finset.univ.filter (fun i : Fin r => i.val < m) := by simp
-      rw [hfilter, Finset.sum_insert hnot]
-      have hcast : Fin.castSucc (⟨m, hmr⟩ : Fin r) =
-          (⟨m, Nat.lt_succ_of_le (Nat.le_of_succ_le hm)⟩ : Fin (r + 1)) := Fin.ext rfl
-      have hsucc : Fin.succ (⟨m, hmr⟩ : Fin r) =
-          (⟨m + 1, Nat.lt_succ_of_le hm⟩ : Fin (r + 1)) := Fin.ext rfl
-      have hs := hstep ⟨m, hmr⟩
-      rw [hcast, hsucc] at hs
-      rw [show factorCodim Vs A ⟨m, hmr⟩ +
-            (∑ i ∈ Finset.univ.filter (fun i : Fin r => i.val < m), factorCodim Vs A i) + c 0 =
-          (∑ i ∈ Finset.univ.filter (fun i : Fin r => i.val < m), factorCodim Vs A i) + c 0 +
-            factorCodim Vs A ⟨m, hmr⟩ from by ring]
-      exact le_trans (Nat.add_le_add_right ih' _) hs
-  have hfin := key a.val (Nat.lt_succ_iff.mp a.isLt)
-  rw [hc0, add_zero] at hfin
-  have haeq : (⟨a.val, Nat.lt_succ_of_le (Nat.lt_succ_iff.mp a.isLt)⟩ : Fin (r + 1)) = a :=
-    Fin.ext rfl
-  rw [haeq] at hfin
-  exact hfin
-
-private theorem covBy_comp_of_factor_surj {K L : Type*} [Group K] [Group L] {V : Type*}
-    [AddCommGroup V] [Module (ZMod 2) V] {ρK : Representation (ZMod 2) K V}
-    {ρL : Representation (ZMod 2) L V} (α : L →* K) (hα : ∀ l : L, ρK (α l) = ρL l)
-    {r : ℕ} {Ws : Fin (r + 1) → Subrepresentation ρK} {Vs : Fin (r + 1) → Subrepresentation ρL}
-    {i : Fin r} (h : Ws i.castSucc ⋖ Ws i.succ)
-    (hsurj : ∀ k : K, ∃ l : L, factorRep (Ws i.castSucc) (Ws i.succ) k =
-      factorRep (Ws i.castSucc) (Ws i.succ) (α l))
-    (hVs : ∀ j, (Vs j).toSubmodule = (Ws j).toSubmodule) :
-    Vs i.castSucc ⋖ Vs i.succ := by
-  refine ⟨?_, ?_⟩
-  · change (Vs i.castSucc).toSubmodule < (Vs i.succ).toSubmodule
-    rw [hVs i.castSucc, hVs i.succ]
-    exact h.1
-  · intro c hc1 hc2
-    let cK : Subrepresentation ρK :=
-      { toSubmodule := c.toSubmodule
-        apply_mem_toSubmodule := fun k x hx => by
-          have hxsucc : x ∈ (Ws i.succ).toSubmodule := by
-            have hle : c.toSubmodule ≤ (Vs i.succ).toSubmodule := hc2.le
-            rw [hVs i.succ] at hle
-            exact hle hx
-          obtain ⟨l, hkl⟩ := hsurj k
-          have hdiff : ρK k x - ρK (α l) x ∈ (Ws i.castSucc).toSubmodule := by
-            have hcong := LinearMap.congr_fun hkl
-              (Submodule.Quotient.mk (⟨x, hxsucc⟩ : ↥(Ws i.succ).toSubmodule))
-            rw [factorRep_mk, factorRep_mk] at hcong
-            have hmem := (Submodule.Quotient.eq
-              (factorSub (Ws i.castSucc) (Ws i.succ))).mp hcong
-            have hvalk : (((Ws i.succ).toRepresentation k) ⟨x, hxsucc⟩ : V) = ρK k x :=
-              congrArg Subtype.val ((Subrepresentation.toRepresentation_apply_mk
-                (hv := hxsucc)
-                (hw := (Ws i.succ).apply_mem_toSubmodule k hxsucc)).mpr rfl)
-            have hvall : (((Ws i.succ).toRepresentation (α l)) ⟨x, hxsucc⟩ : V) =
-                ρK (α l) x :=
-              congrArg Subtype.val ((Subrepresentation.toRepresentation_apply_mk
-                (hv := hxsucc)
-                (hw := (Ws i.succ).apply_mem_toSubmodule (α l) hxsucc)).mpr rfl)
-            have hsub := Submodule.mem_comap.mp hmem
-            simp only [map_sub, Submodule.subtype_apply] at hsub
-            rw [hvalk, hvall] at hsub
-            exact hsub
-          have hleft : ρK (α l) x ∈ c.toSubmodule := by
-            rw [hα l]
-            exact c.apply_mem_toSubmodule l hx
-          have hle_ic : (Ws i.castSucc).toSubmodule ≤ c.toSubmodule := by
-            rw [← hVs i.castSucc]
-            exact hc1.le
-          rw [← sub_add_cancel (ρK k x) (ρK (α l) x)]
-          exact c.toSubmodule.add_mem (hle_ic hdiff) hleft }
-    have hc1' : Ws i.castSucc < cK := by
-      change (Ws i.castSucc).toSubmodule < c.toSubmodule
-      rw [← hVs i.castSucc]
-      exact hc1
-    have hc2' : cK < Ws i.succ := by
-      change c.toSubmodule < (Ws i.succ).toSubmodule
-      rw [← hVs i.succ]
-      exact hc2
-    exact (h.2 hc1') hc2'
 
 theorem exists_series_natural_factor_sp4 {G : Type} [Group G]
     [Finite G] {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]

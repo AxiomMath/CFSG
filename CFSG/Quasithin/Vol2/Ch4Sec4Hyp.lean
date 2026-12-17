@@ -49,18 +49,6 @@ structure Hyp4_4_1 (G : Type) [Group G] [Finite G] (T M L B Tp VB : Subgroup G) 
 structure Hyp4_4_1Orbit (G : Type) [Group G] [Finite G] (T M L B Tp VB : Subgroup G) : Prop
     extends Hyp4_4_1TwoOrbit G T M L B Tp, Hyp4_4_1Three G T L B VB
 
-theorem conjugate_eq_self_of_mem {G : Type} [Group G] {L : Subgroup G} {l : G} (hl : l ∈ L) :
-    CFSG.conjugate L l = L :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer (L.inv_mem hl))
-
-theorem conjugate_mul {G : Type} [Group G] (L : Subgroup G) (g h : G) :
-    CFSG.conjugate L (g * h) = CFSG.conjugate (CFSG.conjugate L g) h := by
-  unfold CFSG.conjugate
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 theorem orbit_of_mul_eq {G : Type} [Group G] {L T Tp : Subgroup G}
     (h : (L : Set G) * (T : Set G) = (L : Set G) * (Tp : Set G)) :
     ∀ t ∈ T, ∃ s ∈ Tp, CFSG.conjugate L t = CFSG.conjugate L s := by
@@ -68,7 +56,7 @@ theorem orbit_of_mul_eq {G : Type} [Group G] {L T Tp : Subgroup G}
   have h0 : t ∈ (L : Set G) * (T : Set G) := ⟨1, L.one_mem, t, ht, one_mul t⟩
   have h1 : t ∈ (L : Set G) * (Tp : Set G) := h ▸ h0
   obtain ⟨l, hl, s, hs, rfl⟩ := h1
-  exact ⟨s, hs, by rw [conjugate_mul, conjugate_eq_self_of_mem hl]⟩
+  exact ⟨s, hs, by rw [GH74.GLS.C3.Layer1.Back.conjugate_mul', conjugate_eq_self_of_mem hl]⟩
 
 theorem Hyp4_4_1Two.toOrbit {G : Type} [Group G] [Finite G] {T M L B Tp : Subgroup G}
     (h : Hyp4_4_1Two G T M L B Tp) : Hyp4_4_1TwoOrbit G T M L B Tp :=

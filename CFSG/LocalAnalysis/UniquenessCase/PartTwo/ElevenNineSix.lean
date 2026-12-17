@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ub
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineBasic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenNineFour
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem no_critical (D : Data G) (hSig : UC6S846.SigmaStd D) (h61 : UC6.R6_1 D)
         exact absurd h (Set.notMem_empty _)
     have hYX : barPreimage D.M D₁ ≤ F11.CTilde D.M V₀ V :=
       uc22p22u_barPreimage_le hO hD₁N
-    have hYM : barPreimage D.M D₁ ≤ D.M := uc22p21c_barPreimage_le D.M D₁
+    have hYM : barPreimage D.M D₁ ≤ D.M := s13_barPreimage_le D.M D₁
     have hYn := uc22p22u_barPreimage_normalizes (D := D₁)
     obtain ⟨P, hPsyl, hPbar, hPK⟩ := uc22p22u_exists_lift hr hr2 hD₁p
     have hPY : P ≤ barPreimage D.M D₁ := (CFSG.ABGLocalTools.isSylowOf_iff.1 hPsyl).1
@@ -64,7 +65,7 @@ theorem no_critical (D : Data G) (hSig : UC6S846.SigmaStd D) (h61 : UC6.R6_1 D)
           rw [hcard]
           intro hd
           rcases (Nat.Prime.dvd_mul hp₁pr).1 hd with h | h
-          · obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (uc22p21c_isPGroup_pCoreOf D.M)
+          · obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (Quasithin.H13.I1277.pcore_isPGroup D.M)
             rw [hk] at h
             exact hp₁2 ((Nat.prime_dvd_prime_iff_eq hp₁pr Nat.prime_two).1
               (hp₁pr.dvd_of_dvd_pow h))
@@ -102,7 +103,7 @@ theorem c116_of_hyp11 (D : Data G) (hSig : UC6S846.SigmaStd D) (h61 : UC6.R6_1 D
     (hyp11_ctilde D hV).1
   have hNn : (barImage D.M (F11.CTilde D.M V₀ V)).Normal := uc22p22u_barImage_normal hn
   have hQ2 : CFSG.pCore 2 (Bar2 D.M) = ⊥ :=
-    CFSG.RankThree.PartTwo.Sec11.pCore_quotient_pCore ↥D.M 2
+    CGT.PushingUpLit.ThmOne.pCore_quotient_by_pCore_eq_bot ↥D.M 2
   have hcyc : IsCyclic ↥(CFSG.fittingSubgroup ↥(barImage D.M (F11.CTilde D.M V₀ V))) :=
     uc22p22u_fitting_isCyclic _ hQ2 fun r hr hr2 D₁ hD₁n hD₁N hD₁p hnc hexp hcl =>
       haveI := hD₁n
@@ -113,7 +114,7 @@ theorem c116_of_hyp11 (D : Data G) (hSig : UC6S846.SigmaStd D) (h61 : UC6.R6_1 D
   have : IsCyclic ↥((CFSG.fittingSubgroup ↥(barImage D.M (F11.CTilde D.M V₀ V))).map
       (barImage D.M (F11.CTilde D.M V₀ V)).subtype) :=
     (uc22p22u_isCyclic_map_iff _ (Subgroup.subtype_injective _) _).2 hcyc
-  exact uc22p21c_commutator_le_centralizer_of_cyclic _
+  exact commutator_le_centralizer_of_isCyclic _
 
 end ElevenNine
 

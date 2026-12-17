@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsGF2
 import CFSG.GroupTheory.SylowIntersectionControl.GomiFact34Holds
 import CFSG.Quasithin.Background.B69Cent
 import CFSG.Quasithin.Background.B2FactorizationSum
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -98,7 +99,7 @@ theorem gomiCSP_le_normalizer_of_not_le (hW : ∀ w : W, w ^ 2 = 1)
       ⟨hLY, (CFSG.isComponent_iff_open (L.subgroupOf Y)).mp hcomp⟩
   let L' : Subgroup (MulAut W) := CFSG.Quasithin.A1b.conjSub s L
   have hL' : CFSG.Open.IsComponentOf L' Y :=
-    CFSG.Quasithin.B113.isComponentOf_conj hCo hsY
+    CGT.Foote82.BranchAAux.isComponentOf_conj hCo hsY
   have hne : L' ≠ L := by
     intro heq
     exact hsn (CFSG.Quasithin.A1b.conjSub_eq_iff_mem_normalizer.mp heq)

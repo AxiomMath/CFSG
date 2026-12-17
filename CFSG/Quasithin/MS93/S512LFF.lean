@@ -43,7 +43,7 @@ theorem exists_coord_ff (h14 : MS14AS) (hSQ : SQTKQuot)
   · rcases hsp with ⟨n, hn2, F', iF, fF, hcard, π, hπ⟩ | ⟨π, hπ⟩
     ·
       have hc := S38E.card_lstar_of_sp4Nat hρ h hn2 ⟨F', iF, fF, hcard, π, hπ⟩
-      have hnk : n = k := S36E.eq_of_ordBC_two_eq (by omega) (by omega) (hc.symm.trans hBC)
+      have hnk : n = k := RankThree.PartOne.S12K.ordBC_two_inj (by omega) (by omega) (hc.symm.trans hBC)
       subst hnk
       have : Fintype F' := Fintype.ofFinite F'
       obtain ⟨φK, θ, hθ⟩ := S36E.coord_of_natSp4 hπ

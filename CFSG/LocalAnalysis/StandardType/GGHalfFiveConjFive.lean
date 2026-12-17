@@ -28,25 +28,6 @@ theorem eq_of_pComponents_of_common_derived {G : Type} [Group G] [Finite G] {p :
   exact (Fact.out : Nat.Prime p).not_dvd_one
     (hcop.gcd_eq_one ▸ Nat.dvd_gcd (dvd_refl p) hdvd)
 
-private theorem one_add_one_f2 : (1 : F2) + 1 = 0 := by
-  linear_combination gf2_two
-
-private theorem transvection_self_mul_f2 {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
-    SpecialLinearGroup.transvection hij (1 : F2) *
-      SpecialLinearGroup.transvection hij 1 = 1 := by
-  rw [← SpecialLinearGroup.transvection_add, one_add_one_f2]
-  exact SpecialLinearGroup.transvection_coeff_zero hij
-
-private theorem omegaBlock_eq_transvections (n : ℕ) (k : Fin n) :
-    omegaBlock n k =
-      SpecialLinearGroup.transvection (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 *
-      SpecialLinearGroup.transvection
-        ((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne).symm 1 := by
-  rw [omegaBlock, ← slPerm_swap_castSucc_succ gf2_two k,
-    slPerm_swap_eq_transvections gf2_two
-      (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne,
-    mul_assoc, transvection_self_mul_f2, mul_one]
-
 private theorem transvection_commutator_eq_omegaBlock_sq (n : ℕ) (k : Fin n) :
     SpecialLinearGroup.transvection
         (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne (1 : F2) *
@@ -62,9 +43,9 @@ private theorem transvection_commutator_eq_omegaBlock_sq (n : ℕ) (k : Fin n) :
   set t' : SpecialLinearGroup (Fin (n + 1)) F2 :=
     SpecialLinearGroup.transvection
       ((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne).symm 1
-  have hxy : omegaBlock n k = t * t' := omegaBlock_eq_transvections n k
-  have ht : t * t = 1 := transvection_self_mul_f2 _
-  have ht' : t' * t' = 1 := transvection_self_mul_f2 _
+  have hxy : omegaBlock n k = t * t' := GGHalf.omegaBlock_eq_xy n k
+  have ht : t * t = 1 := GGHalf.transvection_self_mul _
+  have ht' : t' * t' = 1 := GGHalf.transvection_self_mul _
   have hinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have hinv' : (t')⁻¹ = t' := inv_eq_of_mul_eq_one_right ht'
   rw [hinv, hinv']

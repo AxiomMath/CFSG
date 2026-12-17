@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710Defs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710SetupA
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L76A
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L76B
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem not_three_dvd_card_of_isPGroup_two' {T : Subgroup G} (hT : IsPGroup 2 T) :
-    ¬ 3 ∣ Nat.card T := by
-  obtain ⟨k, hk⟩ := hT.exists_card_eq
-  rw [hk]
-  intro h3
-  exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 
 theorem glaPPrimeCoreOf_le_normalizer_component {N I : Subgroup G} (hI : GLAPComponent 3 N I) :
     GLAPPrimeCoreOf 3 N ≤ Subgroup.normalizer (I : Set G) := by
@@ -78,7 +72,7 @@ theorem setup710_exists (hS : GLStanding G 4 3) {B M₀ : Subgroup G} (hB : IsBO
   have hBN : B ≤ N := hBM2.trans le_sup_right
   have hKN : K ≤ N := le_sup_left
   have hT2 : IsPGroup 2 T := hT.1
-  have hT3 : ¬ 3 ∣ Nat.card T := not_three_dvd_card_of_isPGroup_two' hT2
+  have hT3 : ¬ 3 ∣ Nat.card T := RankThree.PartTwo.Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hT2
   have hTN : T ≤ N := (le_gammaOneThree_of_normalized hS hB hT.2.1 hT3).trans le_sup_right
   have hT1 : T ≠ ⊥ := by
     obtain ⟨U, hU1, hU2, hBU⟩ := hB.1.2.2
@@ -86,7 +80,7 @@ theorem setup710_exists (hS : GLStanding G 4 3) {B M₀ : Subgroup G} (hB : IsBO
     exact hU1 (by rw [hT.2.2 U hU2 hBU (h ▸ bot_le), h])
   obtain ⟨⟨x0, hx0B, hx01, hx0K⟩, -, -⟩ := id hK
   have hKK : GLAPComponent 3 K K := glaPComponent_of_le Nat.prime_three hx0K le_rfl hx0K.1
-  have hlayer : GLAPLayer 3 K = K := le_antisymm (glaPLayer_le 3 K) (le_sSup hKK)
+  have hlayer : GLAPLayer 3 K = K := le_antisymm (Proving.lbUp_layer_le_self 3 K) (le_sSup hKK)
   have hcomp : IsComponentOf (barX 3 N K) ⊤ := by
     have := h75 K hK N hNtop hBN (le_sup_of_le_left (le_inf hKN le_rfl))
     rwa [inf_eq_left.2 hKN, hlayer] at this
@@ -117,7 +111,7 @@ theorem setup710_exists (hS : GLStanding G 4 3) {B M₀ : Subgroup G} (hB : IsBO
     rw [this]
     exact Subgroup.mul_mem_sup hk hoI
   have hlthree : IsLThreeFour (↥I ⧸ GLAPPrimeCore 3 ↥I) :=
-    IsLThreeFour.of_mulEquiv
+    I28_8.isLThreeFour_of_equiv
       (((quotEquivBarX Nat.prime_three hIN hI.2.1).trans (MulEquiv.subgroupCongr hbar)).symm)
       hL34K
   have hgen3 := closure_three_eq_of_component hI hlthree
@@ -129,7 +123,7 @@ theorem setup710_exists (hS : GLStanding G 4 3) {B M₀ : Subgroup G} (hB : IsBO
     inf_centralizer_eq_bot_of_isMaxBInvariantTwo hS.charTwo hB3 hT hT1
   have hBI9 : Nat.card ↥(B ⊓ I) = 9 := by
     refine le_antisymm (card_le_nine_of_isLThreeFour hlthree inf_le_right
-      (isPGroup_of_isElemAbelian' (isElemAbelian_mono hB3 inf_le_left))) ?_
+      (isPGroup_of_isElemAbelian' (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB3 inf_le_left))) ?_
     have h1 := Subgroup.card_le_of_le (inf_le_inf_left B hKI : B ⊓ K ≤ B ⊓ I)
     have h2 := hf.fK.2.2
     rw [show (3 : ℕ) ^ 2 = 9 by norm_num] at h2

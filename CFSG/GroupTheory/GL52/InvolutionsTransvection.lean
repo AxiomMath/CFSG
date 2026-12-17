@@ -2,6 +2,10 @@ module
 
 public import CFSG.GroupTheory.GL52.InvolutionsConj
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public noncomputable section
 
@@ -9,11 +13,6 @@ namespace CFSG.GroupTheory.GL52
 
 open Matrix
 open scoped Pointwise
-
-theorem inv_add_self_fin {n : ℕ} (v : Fin n → ZMod 2) : v + v = 0 := by
-  ext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  exact CharTwo.add_self_eq_zero _
 
 @[expose] def invEM (a : Fin 4 → ZMod 2) : M5 :=
   !![1, a 0, a 1, a 2, a 3; 0, 1, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 1, 0; 0, 0, 0, 0, 1]
@@ -320,41 +319,6 @@ theorem inv_centralizer_le_normalizer_E :
     have := inv_conj_mem_E (inv_t0_fix_e0 (inv_mem hh)) (by rw [inv_inv]; exact inv_t0_fix_e0 hh)
       hx
     rwa [show h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x by group] at this
-
-theorem inv_card_sup {G : Type*} [Group G] {E A : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (E : Set G)) (hinf : E ⊓ A = ⊥) :
-    Nat.card (E ⊔ A : Subgroup G) = Nat.card E * Nat.card A := by
-  have hmul : ((E ⊔ A : Subgroup G) : Set G) = (E : Set G) * (A : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left E A hA
-  let f : E × A → (E ⊔ A : Subgroup G) := fun x =>
-    ⟨(x.1 : G) * x.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left x.1.2)
-      (Subgroup.mem_sup_right x.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨⟨e, he⟩, ⟨a, ha⟩⟩ ⟨⟨e', he'⟩, ⟨a', ha'⟩⟩ h
-      have h' : e * a = e' * a' := congrArg Subtype.val h
-      have hm : e'⁻¹ * e ∈ E ⊓ A := by
-        refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem he') he, ?_⟩
-        have : e'⁻¹ * e = a' * a⁻¹ := by
-          calc e'⁻¹ * e = e'⁻¹ * (e * a) * a⁻¹ := by group
-            _ = e'⁻¹ * (e' * a') * a⁻¹ := by rw [h']
-            _ = a' * a⁻¹ := by group
-        rw [this]
-        exact mul_mem ha' (inv_mem ha)
-      rw [hinf, Subgroup.mem_bot] at hm
-      have hee : e = e' := by
-        calc e = e' * (e'⁻¹ * e) := by group
-          _ = e' := by rw [hm, mul_one]
-      subst hee
-      have haa : a = a' := mul_left_cancel h'
-      subst haa
-      rfl
-    · rintro ⟨g, hg⟩
-      have hg' : g ∈ ((E ⊔ A : Subgroup G) : Set G) := hg
-      rw [hmul] at hg'
-      obtain ⟨e, he, a, ha, rfl⟩ := hg'
-      exact ⟨(⟨e, he⟩, ⟨a, ha⟩), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
 
 theorem inv_card_centralizer_t0 : Nat.card (Subgroup.centralizer {invT0}) = 2 ^ 10 * 3 * 7 := by
   rw [← inv_A_sup_E, sup_comm,

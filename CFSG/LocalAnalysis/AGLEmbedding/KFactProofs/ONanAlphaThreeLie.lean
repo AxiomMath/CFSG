@@ -11,6 +11,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaKFacts3Out
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAlphaFiveUni
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.CaseThreeSporAlt
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -80,7 +83,7 @@ theorem kFactAlphaLieThreeW2_of
     (hG23 : KFactProofs.ThreeWeak.WeakGenG23) (hCin : KFactChevTwoInnerGen)
     (hRes : AlphaThreeLieResidual) : KFactAlphaLieThreeW2 := by
   intro K _ _ hK d ⟨e⟩ hZ hZp hZc T
-  have hq' : CFSG.IsQuasisimple K := KFactProofs.CoverFive.isQuasisimple_of_open hK
+  have hq' : CFSG.IsQuasisimple K := Quasithin.E2.isQuasisimple_of_open hK
   have h3 : 3 ∣ Nat.card (Subgroup.center K) :=
     KFactProofs.CoverFive.dvd_card_center_of_isPGroup Nat.prime_three hZ hZp
   have hperf : commutator K = ⊤ := hK.1
@@ -106,7 +109,7 @@ theorem kFactAlphaLieThreeW2_of
     · subst hr2
       exact ha (Or.inl ⟨q, rfl, hq⟩)
     · apply hcs
-      obtain ⟨-, F, _, _, hF, ⟨e'⟩⟩ := (lieModel_typeA r q hv).2.resolve_right
+      obtain ⟨-, F, _, _, hF, ⟨e'⟩⟩ := (HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA r q hv).2.resolve_right
         (fun h => absurd h.1 (Nat.succ_ne_zero r))
       refine glbCore_eq_top_of_statedSL hperf Nat.prime_three (by norm_num) (by omega) ?_
         (e.trans e') h3 T
@@ -163,14 +166,6 @@ theorem kFactAlphaLieThreeW_of_W2 (h : KFactAlphaLieThreeW2) : KFactAlphaLieThre
   rcases h K hK d he hZ hZp hZc T with ha | hc
   · exact Or.inr (Or.inl ha)
   · exact Or.inr (Or.inr (Or.inr (Or.inl hc)))
-
-theorem coverWeakGen_of_normalizerGen {L : Type} [Group L] (hL : LiftableNormalizerGen L) :
-    @CoverWeakGen L _ 3 ⟨Nat.prime_three⟩ := by
-  intro K _ _ π hπ hker _ _ hZp _ T
-  have e : K ⧸ Subgroup.center K ≃* L :=
-    (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-      (QuotientGroup.quotientKerEquivOfSurjective π hπ)
-  exact weakCore_eq_top_of_normalizerGen hL e hZp T
 
 theorem alphaThreeLieResidual_of_normalizerGen
     (h : ∀ d : ValidLieTypeIndex, IsAlphaThreeResIndex d.1 →

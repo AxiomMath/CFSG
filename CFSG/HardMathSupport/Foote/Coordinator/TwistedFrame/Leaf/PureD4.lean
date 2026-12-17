@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.Basic
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.Coords
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.PureD4AuxPure
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Opposite
 
 public noncomputable section
 
@@ -20,10 +21,10 @@ theorem twPure_D4 (K : Type) [Field K] [Finite K] (hK : TwClass.e8Twelve.minQ �
   intro g hg hC
   have hcomm := TwBasicAux.frame_commute TwClass.e8Twelve D
   have hU₁ : Uθ TwClass.e8Twelve.tag K ≤ TwClass.e8Twelve.X₁ D :=
-    TwBasicAux.rootSubgroup_le_frame D (TwBasicAux.highRoot_mem_S₁ _)
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.highRoot_mem_S₁ _)
       (Pθ_le_normalizer_Uθ _ D.L (parabolicLevi_le_parabolicSubgroup _ D.g_mem))
   have hV₁ : Heis.Uneg TwClass.e8Twelve.tag K ≤ TwClass.e8Twelve.X₁ D :=
-    TwBasicAux.rootSubgroup_le_frame D (TwBasicAux.neg_highRoot_mem_S₁ _)
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.neg_highRoot_mem_S₁ _)
       (Lθ_le_normalizer_Uneg _ D.L D.g_mem)
   have hco := twCoords TwClass.e8Twelve K hK D
   have hZ : ∀ d ∈ (TwClass.e8Twelve.X₁ D ⊔ TwClass.e8Twelve.X₂ D) ⊓ Qθ Tag.E8 K,

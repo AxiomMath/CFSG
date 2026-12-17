@@ -18,6 +18,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Asc1930
 public import CFSG.LocalAnalysis.WeakClosure81.FiveFive
 public import CFSG.RankThree.PartOne.CTP.StdSub
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaSetup
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -25,12 +26,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.PSLOuter
 
 open Subgroup Matrix CFSG.Open CFSG.LieType.Seitz CFSG.LieType.SeitzGeneration
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-private lemma matrix_scalar_eq_smul_one {K : Type*} [Semiring K] {m : Type*}
-    [Fintype m] [DecidableEq m] (a : K) :
-    Matrix.scalar m a = a • (1 : Matrix m m K) := by
-  ext i j
-  by_cases h : i = j <;> simp [Matrix.scalar_apply, h]
 
 private lemma map_nonsing_inv {K : Type*} [Field K] {n : ℕ} (σ : K ≃+* K)
     {M : Matrix (Fin n) (Fin n) K} (hM : IsUnit M.det) :

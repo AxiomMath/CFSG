@@ -6,24 +6,14 @@ public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersRee
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersMonster
 public import CFSG.LocalAnalysis.ComponentInitial.LinearModelOuterTwoPart
 import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLieFast
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
 namespace CFSG.EvenSmallLie.CatalogOrders
 
 open CFSG.Assembly.LowTwoRank CFSG.Open CFSG.Blueprint
-
-theorem mem_of_prime_dvd_prod_pow {p : ℕ} (hp : p.Prime) :
-    ∀ l : List (ℕ × ℕ), (∀ x ∈ l, x.1.Prime) → p ∣ (l.map fun x => x.1 ^ x.2).prod →
-      p ∈ l.map Prod.fst
-  | [], _, h => absurd (Nat.dvd_one.mp h) hp.one_lt.ne'
-  | (q, e) :: l, hl, h => by
-    rw [List.map_cons, List.prod_cons] at h
-    rw [List.map_cons, List.mem_cons]
-    rcases (Nat.Prime.dvd_mul hp).1 h with h1 | h1
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (hl _ (by simp))).1
-        (hp.dvd_of_dvd_pow h1))
-    · exact Or.inr (mem_of_prime_dvd_prod_pow hp l (fun x hx => hl x (by simp [hx])) h1)
 
 theorem le_twelve_of_factorial_div_two_dvd {n N : ℕ} (hn : 2 ≤ n) (h13 : ¬ 13 ∣ N)
     (h : n.factorial / 2 ∣ N) : n ≤ 12 := by
@@ -36,11 +26,6 @@ theorem le_twelve_of_factorial_div_two_dvd {n N : ℕ} (hn : 2 ≤ n) (h13 : ¬ 
   have h13' : 13 ∣ n.factorial / 2 :=
     ((Nat.Prime.dvd_mul (by norm_num : Nat.Prime 13)).1 h13f).resolve_left (by norm_num)
   exact h13 (h13'.trans h)
-
-theorem mem_of_prime_dvd {p N : ℕ} (l : List (ℕ × ℕ)) (hl : ∀ x ∈ l, x.1.Prime)
-    (hN : (l.map fun x => x.1 ^ x.2).prod = N) (hp : p.Prime) (h : p ∣ N) :
-    p ∈ l.map Prod.fst :=
-  mem_of_prime_dvd_prod_pow hp l hl (hN ▸ h)
 
 theorem catalog_order_cases
     {T : Type} [Group T] (hT : Catalog T)
@@ -121,14 +106,6 @@ theorem catalog_order_cases
     · obtain ⟨e⟩ := hM
       have : Nontrivial T := ⟨⟨a * b, b * a, hab⟩⟩
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (twentyfive_dvd_card_of_mulEquiv_M e)))))
-
-theorem card_mulAut_le (T : Type) [Group T] [Finite T] :
-    Nat.card (MulAut T) ≤
-      Nat.card T * Nat.card (ComponentClassification.OuterAutomorphisms.Outer T) := by
-  have h := (ComponentClassification.OuterAutomorphisms.inner T).card_mul_index
-  rw [Subgroup.index_eq_card] at h
-  rw [← h]
-  exact Nat.mul_le_mul_right _ (Nat.le_of_dvd Nat.card_pos (Subgroup.card_range_dvd _))
 
 theorem c1_not_two_pow_seven_dvd
     {T : Type} [Group T] (hT : Catalog T)
@@ -232,7 +209,7 @@ theorem c2_card_mulAut_le
     obtain ⟨⟨rfl, rfl⟩, hq⟩ := h
     have hout := (LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound T 2 p f
       (hPSL rfl)).2.2.2.1 rfl
-    refine (card_mulAut_le T).trans ?_
+    refine (OddStandard.SmallF3.Omega.ff_natCard_mulAut_le T).trans ?_
     rcases prime_pow_eq_sixteen_or_seventeen hp hf hq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · have hO : Nat.card (ComponentClassification.OuterAutomorphisms.Outer T) ≤ 4 :=
         Nat.le_of_dvd (by norm_num) (by simpa using hout)
@@ -278,13 +255,6 @@ theorem c3_false
     exact key _ hs hdvd h187
   · exact absurd (h25.trans hdvd) (by norm_num)
 
-theorem catalog_of_kProper_of_surjective {G : Type} [Group G]
-    (hK : CFSG.Assembly.KProper Catalog G) (K : Subgroup G) (hKtop : K ≠ ⊤) (S : Type) [Group S]
-    [IsSimpleGroup S] (hnonab : ∃ a b : S, a * b ≠ b * a) (φ : K →* S)
-    (hφ : Function.Surjective φ) : Catalog S :=
-  CFSG.KCore.KProperNonab.catalogue_of_surjective CFSG.SectionRank.catalog_isoInvariant hK K hKtop
-    hnonab φ hφ
-
 theorem catalog_of_kProper_of_le_quotient {G : Type} [Group G]
     (hK : CFSG.Assembly.KProper Catalog G) {Y : Subgroup G} (hY : Y ≠ ⊤) {X : Type} [Group X]
     (φ : Y →* X) (hφ : Function.Surjective φ) (T : Subgroup X) [IsSimpleGroup T]
@@ -300,6 +270,6 @@ theorem catalog_of_kProper_of_le_quotient {G : Type} [Group G]
     rintro ⟨x, hx⟩
     obtain ⟨y, rfl⟩ := hφ x
     exact ⟨⟨y, y, hx, rfl⟩, rfl⟩
-  exact catalog_of_kProper_of_surjective hK K hKtop T hnonab ψ hψ
+  exact EvenSporadicStandard.Induction.Hyp.catalog_of_kProper_of_surjective hK K hKtop T hnonab ψ hψ
 
 end CFSG.EvenSmallLie.CatalogOrders

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.Setup
 public import CFSG.GH74.GLS.LU.Local.FiveModel
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,18 +22,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.GH74.GLS
       ∃ (z : G) (S : Sylow 2 G) (K₁ K₂ : Subgroup G) (t u : G),
         LUComps G (p ^ f) z K₁ K₂ ∧ LUSyl G z S K₁ K₂ t u ∧ LUEps G (p ^ f) (-1) z K₁ u)
 
-theorem prime_pow_eq_five {p f : ℕ} (hp : p.Prime) (h : p ^ f = 5) : p = 5 ∧ f = 1 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hdvd : p ∣ 5 := by
-    rw [← h]
-    exact dvd_pow_self p hf
-  have hp5 : p = 5 := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp hdvd
-  subst hp5
-  exact ⟨rfl, Nat.pow_right_injective (le_refl 2 |>.trans (by norm_num))
-    (show 5 ^ f = 5 ^ 1 by simpa using h)⟩
-
 theorem fiveExtra_of_compat {G : Type} [Group G] {Gs : Type} [Group Gs] (hF : FiveModelFusion)
     {z : G} {S : Sylow 2 G} {z' : Gs} {S' : Sylow 2 Gs} (I : CompatIso G z S z' S')
     (hz : (center ↥(S : Subgroup G)).map (S : Subgroup G).subtype = zpowers z)
@@ -40,7 +30,7 @@ theorem fiveExtra_of_compat {G : Type} [Group G] {Gs : Type} [Group Gs] (hF : Fi
     FiveExtra G z S := by
   refine ⟨?_, Gs, inferInstance, S', z', hL, hz', hz'2, ⟨I⟩⟩
   intro x hxS hx2
-  have hzS : z ∈ (S : Subgroup G) := (mem_of_center_eq hz).1
+  have hzS : z ∈ (S : Subgroup G) := (comm_of_center hz).1
   have hxX : x ∈ layerTimesSylow z (S : Subgroup G) := S_le_X z _ hxS
   have hzX : z ∈ layerTimesSylow z (S : Subgroup G) := z_mem_X hz
   have hψz := I.psi_z hz hz' hz'2

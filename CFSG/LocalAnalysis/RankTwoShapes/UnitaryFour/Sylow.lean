@@ -108,7 +108,7 @@ theorem nonempty_sylow_equiv_unitaryFourW {H : Type} [Group H]
   let eW : unitaryFourW K hK ≃* ι.range := MonoidHom.ofInjective hι
   have hfact : (62400 : ℕ).factorization 2 = 6 := by
     rw [show (62400 : ℕ) = 2 ^ 6 * 975 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 975 by norm_num)]
     simp

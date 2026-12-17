@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S14612GB1
 public import CFSG.Quasithin.EmptyFaithful.S14612GB0a
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P1Pl
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P1Cen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,14 +39,14 @@ theorem e9z4_rank (h35 : Lemma1435) (h5 : Stage1461Five) (S : Setting146 G T M)
   have hNY : H ≤ Subgroup.normalizer
       ((uK T M H ⊔ quasithinOmegaOneCenter T : Subgroup G) : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_sup _ _
-      ⟨mem_normalizer_commutator_P14 (hHU hg) (Subgroup.le_normalizer hg), hHZ hg⟩
+      ⟨mem_normalizer_commutator_of_mem (hHU hg) (Subgroup.le_normalizer hg), hHZ hg⟩
   have hNE : H ≤ Subgroup.normalizer (((uK T M H ⊔ quasithinOmegaOneCenter T) ⊓
       Subgroup.centralizer (pCoreOf 2 H : Set G) : Subgroup G) : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conjSub_eq' ?_
+    refine mem_normalizer_of_conjSub_eq152 ?_
     rw [conjSub_inf, ← conjSub_centralizer,
-      conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hg),
-      conjSub_eq_of_mem_normalizer (hNY hg)]
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hg),
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hNY hg)]
   have hE : (uK T M H ⊔ quasithinOmegaOneCenter T) ⊓
       Subgroup.centralizer (pCoreOf 2 H : Set G) = quasithinOmegaOneCenter T := by
     rcases shape_irreducible hcls h35 S hred hshape _ (le_inf le_sup_right hZC) inf_le_left hNE
@@ -67,7 +68,7 @@ theorem e9z4_rank (h35 : Lemma1435) (h5 : Stage1461Five) (S : Setting146 G T M)
     rw [inf_eq_left.mpr le_sup_right, S.card_Z, hcard] at h2
     omega
   have hUp : IsPGroup 2 ↥(conjClosure (VZ T M) H) :=
-    isPGroup_of_isElemAbelian (S.lemma_14_5_15_two hH)
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (S.lemma_14_5_15_two hH)
   have hne : (Subgroup.centralizer (pCoreOf 2 H : Set G)).relIndex (conjClosure (VZ T M) H) ≠ 0 :=
     (Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card _ _) Nat.card_pos).ne'
   have hle := Subgroup.relIndex_le_of_le_right hYU hne

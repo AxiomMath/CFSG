@@ -14,6 +14,11 @@ import CFSG.Quasithin.SteinbergCCRankOneSplitting
 import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3AutImage
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB7NPMatch
 import CFSG.Goldschmidt75.B1Steps
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -23,20 +28,6 @@ open CFSG Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_of_isKleinFour {B : Subgroup G} (hB : IsKleinFour ↥B) : IsPGroup 2 B :=
-  CFSG.Goldschmidt75.isPGroup_of_isKleinFour hB
-
-omit [Finite G] in
-theorem orderOf_eq_two_of_isKleinFour {B : Subgroup G} (hB : IsKleinFour ↥B) {b : G}
-    (hb : b ∈ B) (hb1 : b ≠ 1) : orderOf b = 2 :=
-  CFSG.Goldschmidt75.orderOf_eq_two_of_isKleinFour hB hb hb1
-
-omit [Finite G] in
-theorem exists_ne_one_of_isKleinFour {B : Subgroup G} (hB : IsKleinFour ↥B) : ∃ b ∈ B, b ≠ 1 := by
-  obtain ⟨b, hb, hb1, -⟩ := CFSG.Goldschmidt75.exists_mem_ne_of_isKleinFour hB 1
-  exact ⟨b, hb, hb1⟩
 
 theorem fixedShadow_le_fixedShadowAt (K : Subgroup G) {U : Subgroup G} {b : G} (hb : b ∈ U) :
     fixedShadow K U ≤ fixedShadowAt K b := by
@@ -68,7 +59,7 @@ theorem exists_isKleinFour_mem_of_orderOf_eq_two {K : Subgroup G}
   obtain ⟨V, hVK, hV⟩ := hK
   have hp2 : 2 ≤ CFSG.Open.pRank 2 K :=
     CFSG.SectionRank.le_pRank (p := 2) (H := K) (E := V) (by norm_num) hVK
-      (CFSG.ComponentClassification.Sol76.Sig.isElemAbelian_of_isKleinFour hV)
+      (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hV)
       (k := 2) (by rw [hV.card_four]; norm_num)
   exact CFSG.ComponentClassification.Sol76.Sig.exists_isKleinFour_mem hp2 hbK hb
 
@@ -97,10 +88,6 @@ theorem exists_isKleinFour_of_footeFamilyType {L : Subgroup G} (hL : FooteLit.Fo
 omit [Finite G] in
 private theorem oddCoreIn_eq_map (K : Subgroup G) :
     FooteLit.oddCoreIn K = (pPrimeCore 2 ↥K).map K.subtype := rfl
-
-private theorem odd_card_pPrimeCore (K : Subgroup G) : Odd (Nat.card (pPrimeCore 2 ↥K)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥K))
 
 omit [Finite G] in
 private theorem le_oddCoreIn (K : Subgroup G) : FooteLit.oddCoreIn K ≤ K := by
@@ -141,7 +128,7 @@ theorem exists_isKleinFour_le_of_sup_oddCoreIn {T : Type} [Group T] {K X : Subgr
     intro h2
     have hdvd : 2 ∣ Nat.card (pPrimeCore 2 ↥K) :=
       h2.trans (Subgroup.card_dvd_of_le inf_le_right)
-    exact (odd_card_pPrimeCore K).not_two_dvd_nat hdvd
+    exact (GH74.Uniqueness.SU.SU7.Bar.odd_pPrimeCore K).not_two_dvd_nat hdvd
   have hpXK : 2 ≤ CFSG.pRank 2 ↥(X.subgroupOf K) := by
     rw [← CFSG.Quasithin.SteinbergCC.pRank_quotient_eq_of_sup_eq_top (p := 2) Nat.prime_two
       hKsup hI]
@@ -151,7 +138,7 @@ theorem exists_isKleinFour_le_of_sup_oddCoreIn {T : Type} [Group T] {K X : Subgr
     exact hpXK
   obtain ⟨W, hW⟩ := CFSG.ComponentClassification.Sol76.exists_isKleinFour_of_two_le_pRank hpX
   exact ⟨W.map X.subtype, Subgroup.map_subtype_le W,
-    CFSG.Quasithin.Fan86.Sigma3.isKleinFour_of_mulEquiv
+    isKleinFour_of_mulEquiv
       (W.equivMapOfInjective X.subtype X.subtype_injective) hW⟩
 
 theorem mem_centralizer_of_mem_coreActionKernel {K P : Subgroup G} {β : G} (hPK : P ≤ K)
@@ -223,14 +210,14 @@ theorem le_of_forall_isKleinFour_le {K X : Subgroup G} (hK : CFSG.IsQuasisimple 
     exact iSup_le fun V => hX V V.2.1 V.2.2
   have hWnorm : K ≤ normalizer (W : Set G) := by
     intro k hk
-    refine CFSG.ComponentClassification.AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [hWdef, Subgroup.map_iSup (MulAut.conj k).toMonoidHom]
     refine iSup_le fun V => ?_
     have hVK : (V : Subgroup G).map (MulAut.conj k).toMonoidHom ≤ K := by
       rintro x ⟨v, hv, rfl⟩
       simpa [MulAut.conj_apply] using K.mul_mem (K.mul_mem hk (V.2.1 hv)) (K.inv_mem hk)
     have hV4 : IsKleinFour ↥((V : Subgroup G).map (MulAut.conj k).toMonoidHom) :=
-      CFSG.Quasithin.Fan86.Sigma3.isKleinFour_of_mulEquiv
+      isKleinFour_of_mulEquiv
         ((V : Subgroup G).equivMapOfInjective (MulAut.conj k).toMonoidHom
           (MulAut.conj k).injective) V.2.2
     exact le_iSup (fun W : {W : Subgroup G // W ≤ K ∧ IsKleinFour ↥W} => (W : Subgroup G))
@@ -278,7 +265,7 @@ theorem le_of_forall_isKleinFour_le {K X : Subgroup G} (hK : CFSG.IsQuasisimple 
       exact hV4.card_four
     have hdvd : 4 ∣ Nat.card (pPrimeCore 2 ↥K) :=
       hcardV ▸ Subgroup.card_dvd_of_le hVleO
-    exact (odd_card_pPrimeCore K).not_two_dvd_nat (dvd_trans (by norm_num : 2 ∣ 4) hdvd)
+    exact (GH74.Uniqueness.SU.SU7.Bar.odd_pPrimeCore K).not_two_dvd_nat (dvd_trans (by norm_num : 2 ∣ 4) hdvd)
 
 omit [Finite G] in
 private theorem sup_oddCoreIn_eq_of_le_normalizer_of_isSimpleGroup {C J : Subgroup G}
@@ -344,7 +331,7 @@ theorem eq_and_le_centralizer_oddCoreIn {b : G} {J P V : Subgroup G}
   have hJnormCentOb :
       J ≤ normalizer (centralizer (FooteLit.oddCoreIn (centralizer ({b} : Set G)) : Set G) :
         Set G) :=
-    hJnormOb.trans (CFSG.Goldschmidt75.normalizer_le_normalizer_centralizer
+    hJnormOb.trans (normalizer_le_normalizer_CE
       (FooteLit.oddCoreIn (centralizer ({b} : Set G))))
   have hJN : J ≤ normalizer ((J ⊓ centralizer
       (FooteLit.oddCoreIn (centralizer ({b} : Set G)) : Set G) : Subgroup G) : Set G) := by
@@ -397,7 +384,7 @@ theorem eq_and_le_centralizer_oddCoreIn {b : G} {J P V : Subgroup G}
     subgroupOf_sup_eq_top_of_sup_oddCoreIn_eq hPJle hPJ
   have : Group.IsPerfect ↥J := hperfect
   have hPtop : P.subgroupOf J = ⊤ :=
-    CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect hOZ hsup
+    GSThmB.SpMult.eq_top_of_sup_center hOZ hsup
   have hJP : J ≤ P := by
     intro x hx
     have hx' : (⟨x, hx⟩ : ↥J) ∈ P.subgroupOf J := by

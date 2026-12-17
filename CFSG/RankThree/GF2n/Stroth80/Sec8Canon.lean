@@ -21,7 +21,7 @@ theorem sec8Canon_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement) 
   have hgVeq : conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
     sec8_conjSubgroup_eq_of_mem_normalizer hgV
   have hVh : conjSubgroup h (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hhR)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hhR)
   have hconjV : ∀ g' ∈ M, conjSubgroup g' (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t →
       conjSubgroup g' (Sec8V1 M Q Z B t r) =
         Vone Q (conjSubgroup g' B) (conjSubgroup (g' * r) B) (Vt M (LB M Q B) B Z t) := by
@@ -36,6 +36,6 @@ theorem sec8Canon_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement) 
         (hc.conj_of_mem (M.mul_mem hhM hrM)) hp₂]
   have hfix : conjSubgroup h (Sec8V1 M Q Z B t r) = Sec8V1 M Q Z B t r :=
     (sec8InvStatement_holds G M Q Z B hc n t hs r hr h hhR).1
-  exact conjSubgroup_eq_self_iff.mp (hEq.trans hfix)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hEq.trans hfix)
 
 end CFSG.RankThree.GF2n.Stroth80

@@ -7,6 +7,10 @@ public import Certificates.Kernel.J4Pent.Misc
 public import Certificates.Kernel.J4Pent.Bnd
 public import Certificates.Kernel.J4Q.Dec2K
 public import CFSG.Certificates.Kernel.J4PentSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Prelude
 
 public section
 
@@ -17,16 +21,12 @@ namespace CertificateChecks.KernelJ4Pent
 open CFSG.KC.J4Pent CFSG.KD.J4Pent CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KC.Loop
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CertificateChecks.KernelJ4Q CFSG.Sporadic.J4.QT2
 
-theorem rm_eq : rm = 2 ^ 112 - 1 := by decide
-
-theorem nsub (a b : Nat) : Nat.sub a b = a - b := rfl
-
 theorem ONES_eq : ONES = 2 ^ NL - 1 := by
   unfold ONES
-  rw [nshl, Nat.one_shiftLeft, nsub]
+  rw [CFSG.r_shl, Nat.one_shiftLeft, CFSG.r_sub]
 
 theorem ones4_eq : Nat.sub (Nat.shiftLeft 1 (Nat.mul 4 NL)) 1 = 2 ^ (4 * NL) - 1 := by
-  rw [nshl, Nat.one_shiftLeft, nmul, nsub]
+  rw [CFSG.r_shl, Nat.one_shiftLeft, CFSG.r_mul, CFSG.r_sub]
 
 theorem ones_bit {l : Nat} (hl : l < NL) : ONES.testBit l = true := by
   rw [ONES_eq, Nat.testBit_two_pow_sub_one]
@@ -36,15 +36,15 @@ theorem wf_parts : (R.length = 112 ∧ ∀ x ∈ R, x < 2 ^ NL) ∧
     (∀ Y ∈ Z, Y.length = 112 ∧ ∀ x ∈ Y, x < 2 ^ NL) ∧ Z.length = 4 ∧
     (∀ s ∈ WS, Disj s) := by
   have h := wf_ok
-  simp only [bAnd_eq, Bool.and_eq_true, allB_eq, List.all_eq_true, lenK_eq, Nat.beq_eq] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, allB_eq, List.all_eq_true, lenK_eq, Nat.beq_eq] at h
   obtain ⟨h1, h2, h3, h4, -⟩ := h
-  rw [allLt_iff, nshl, Nat.one_shiftLeft] at h1
+  rw [allLt_iff, CFSG.r_shl, Nat.one_shiftLeft] at h1
   refine ⟨h1, fun Y hY => ?_, h3, fun s hs => ?_⟩
   · have := h2 Y hY
-    rwa [allLt_iff, nshl, Nat.one_shiftLeft] at this
+    rwa [allLt_iff, CFSG.r_shl, Nat.one_shiftLeft] at this
   · have := h4 s hs
     unfold stepWf at this
-    simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, nland] at this
+    simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq, CFSG.raw_land] at this
     exact ⟨this.2.1, this.2.2.1, this.2.2.2⟩
 
 theorem isTr_enc {X : Array V2} (hX : WfA X) :
@@ -55,7 +55,7 @@ theorem isTr_enc {X : Array V2} (hX : WfA X) :
   have wX : ∀ i (h : i < X.size), X[i].wf = true := Array.all_eq_true.mp hX.2
   have wT : ∀ i (h : i < (transposeRows X).size), (transposeRows X)[i].wf = true :=
     Array.all_eq_true.mp hT.2
-  rw [rowJ_eq wT hj, rowJ_eq wX hi, ← testBit_v2N _ (by omega), ← testBit_v2N _ (by omega)]
+  rw [rowJ_eq wT hj, rowJ_eq wX hi, ← CFSG.KC.J4Q.testBit_V2 _ (by omega), ← CFSG.KC.J4Q.testBit_V2 _ (by omega)]
   have e := congrFun (congrFun (CFSG.Sporadic.J4.rowsMatrix_transposeRows X) ⟨j, hj⟩) ⟨i, hi⟩
   rw [Matrix.transpose_apply, CFSG.Sporadic.J4.rowsMatrix_apply,
     CFSG.Sporadic.J4.rowsMatrix_apply, CFSG.Sporadic.J4.Native.V2.toVec_apply,
@@ -87,7 +87,7 @@ theorem isTr_F : IsTr (trJ t0 t1 t2 t3 t4 t5 t6 (getN one XG 0)) (getN one XG 0)
 theorem laneV_drop96 (l : Nat) : laneV RT l = laneV R l >>> 96 := by
   apply Nat.eq_of_testBit_eq
   intro j
-  rw [testBit_laneV, RT, dropK_eq, getD_drop, Nat.testBit_shiftRight, testBit_laneV]
+  rw [testBit_laneV, RT, dropK_eq, CFSG.getD_drop, Nat.testBit_shiftRight, testBit_laneV]
 
 theorem vecJ_lt (x m : Nat) : vecJ (2 ^ 112 - 1) x m < 2 ^ 112 := by
   apply Nat.lt_pow_two_of_testBit
@@ -117,7 +117,7 @@ theorem canon_lane {t : Nat} (ht0 : 0 < t) (ht : t < 6720) {l : Nat} (hl : l < N
     | zero => omega
     | succ n => rfl
   unfold canonF at hc
-  rw [bIf_eq, hz] at hc
+  rw [CFSG.KS.ON.bIfE, hz] at hc
   simp only [Bool.false_eq_true, ite_false] at hc
   obtain ⟨h1, h2⟩ := canonAt_spec hc
   have hlen : RT.length = (appW NL ONES (trJ t0 t1 t2 t3 t4 t5 t6 (CFSG.KD.X0O.MSF t)) TSR
@@ -128,11 +128,11 @@ theorem canon_lane {t : Nat} (ht0 : 0 < t) (ht : t < 6720) {l : Nat} (hl : l < N
   have b1 := congrArg (fun x => x.testBit l) h1
   have b2 := congrArg (fun x => x.testBit l) h2
   simp only [Nat.testBit_or, c1, c2, ones_bit hl] at b1 b2
-  rw [nlor, Nat.testBit_or, testBit_maskOf, testBit_maskOf] at b2
+  rw [CFSG.raw_lor, Nat.testBit_or, testBit_maskOf, testBit_maskOf] at b2
   have ht' := ties_ok t ht
   unfold tieF at ht'
-  simp only [bAnd_eq, Bool.and_eq_true, allB_eq, List.all_eq_true, Nat.beq_eq] at ht'
-  rw [rm_eq]
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, allB_eq, List.all_eq_true, Nat.beq_eq] at ht'
+  rw [KernelJ4NP7850.rm_eq7850]
   set x := laneV R l
   set v := vecJ (2 ^ 112 - 1) x (CFSG.KD.X0O.MSF t)
   have hfirst : l ∈ (tiesAt t).1 → v = x := fun h => ht'.1 l h
@@ -187,7 +187,7 @@ theorem getD_bcF (ones v : Nat) : ∀ n j0 i, (bcF ones v n j0).getD i 0 =
       (bcF ones v n (j0 + 1))).getD i 0 = _
     cases i with
     | zero =>
-      rw [List.getD_cons_zero, nIf_eq, nland, nshr, and_one_bit]
+      rw [List.getD_cons_zero, CFSG.nIf_eq, CFSG.raw_land, Nat.shiftRight_eq, CFSG.KC.CTIBq.Aux.shr_and_one]
       cases v.testBit j0 <;> simp
     | succ i =>
       rw [List.getD_cons_succ, getD_bcF ones v n (j0 + 1) i, show j0 + 1 + i = j0 + (i + 1) by omega]
@@ -223,22 +223,13 @@ theorem walk_lane {k : Nat} (hk : k < 5) {l : Nat} (hl : l < NL) :
   rw [hw, laneV_startK] at h
   exact h.symm
 
-theorem getN_eq_getD (d : Nat) : ∀ (l : List Nat) (i : Nat), getN d l i = l.getD i d
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: t, i + 1 => getN_eq_getD d t i
-
-theorem getD_map_lt (f : Nat → Nat) {L : List Nat} {i : Nat} (h : i < L.length) :
-    (L.map f).getD i 0 = f (L.getD i 0) := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem h]
-
 @[expose] noncomputable def Mf (j : Nat) : Nat := getN one Us j
 
 theorem isTr_U {j : Nat} (hj : j < 11) : IsTr (UT.getD j 0) (Mf j) := by
   have hj' : j < Us.length := by rw [Us_length]; exact hj
   have e : UT.getD j 0 = trJ t0 t1 t2 t3 t4 t5 t6 (Mf j) := by
     change (mapS (trJ t0 t1 t2 t3 t4 t5 t6) Us).getD j 0 = _
-    rw [mapS_eq, getD_map_lt _ hj', Mf, getN_eq_getD, List.getD_eq_getElem _ _ hj',
+    rw [mapS_eq, CFSG.getD_map_lt _ hj', Mf, KernelJ4Q.getN_eq_getD, List.getD_eq_getElem _ _ hj',
       List.getD_eq_getElem _ _ hj']
   rw [e]
   exact isTr_get (uTab_enc j hj')
@@ -278,8 +269,8 @@ theorem laneV_Z4 {l : Nat} (hl : l < NL) {k : Nat} (hk : k < 4) :
       (by simp only [List.length_zipWith, List.length_map, p0.1, p1.1, p2.1, p3.1]),
     getD_zipWith0 (by rfl) _ _ (by simp only [List.length_map, p0.1, p1.1]),
     getD_zipWith0 (by rfl) _ _ (by simp only [List.length_map, p2.1, p3.1]),
-    getD_map0 (by rfl), getD_map0 (by rfl), getD_map0 (by rfl)]
-  simp only [nlor, nshl, nmul, Nat.testBit_or]
+    CFSG.getD_map0 (by rfl), CFSG.getD_map0 (by rfl), CFSG.getD_map0 (by rfl)]
+  simp only [CFSG.raw_lor, CFSG.r_shl, CFSG.r_mul, Nat.testBit_or]
   rw [show l + k * NL = k * NL + l by omega, tb_blk0 (p0.2 j) hl, tb_blk1 (p1.2 j) hl,
     tb_blk (p2.2 j) hl, tb_blk (p3.2 j) hl]
   interval_cases k <;> simp
@@ -306,15 +297,15 @@ theorem etest_lane {l : Nat} (hl : l < NL) {a b : Nat} (ha : a < 32) (hb : b < 6
   have he := e_ok
   rw [Nat.beq_eq] at he
   have hb := congrArg (fun x => x.testBit l) he
-  simp only [nland, nxor, Nat.testBit_and, Nat.testBit_xor, hf, ones_bit hl, Nat.zero_testBit,
+  simp only [CFSG.raw_land, CFSG.raw_xor, Nat.testBit_and, Nat.testBit_xor, hf, ones_bit hl, Nat.zero_testBit,
     testBit_maskOf, Bool.true_and] at hb
   simpa using hb
 
 theorem des_lane {l : Nat} (h : l ∈ DL) : l = LF ∨ ∃ j < 30, (WD.getD j (0, 0)).1 = l := by
   have hd := des_ok
-  simp only [bAnd_eq, Bool.and_eq_true, allB_eq, List.all_eq_true, Nat.beq_eq, lenK_eq] at hd
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, allB_eq, List.all_eq_true, Nat.beq_eq, lenK_eq] at hd
   have h1 := hd.2.1 l h
-  rw [bIf_eq] at h1
+  rw [CFSG.KS.ON.bIfE] at h1
   by_cases hl : l = LF
   · exact Or.inl hl
   · right
@@ -332,14 +323,14 @@ theorem des_lane {l : Nat} (h : l ∈ DL) : l = LF ∨ ∃ j < 30, (WD.getD j (0
 
 theorem lf_fix : vecJ (2 ^ 112 - 1) (laneV R LF) (getN one XG 0) = laneV R LF := by
   have hd := des_ok
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hd
-  rw [← rm_eq]
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hd
+  rw [← KernelJ4NP7850.rm_eq7850]
   exact hd.2.2.1
 
 theorem bnd_parts : (∀ p ∈ FXL, p.1 < NL ∧ p.2 < 6720) ∧ (∀ p ∈ WD, p.2 < 6720) ∧
     ∀ j < 30, D4.getD j 0 = v2N (CFSG.QuasithinUnique.A5.d4Reps[j]!) := by
   have h := bnd_ok
-  simp only [bAnd_eq, Bool.and_eq_true, allB_eq, List.all_eq_true, Nat.blt_eq, Nat.beq_eq,
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, allB_eq, List.all_eq_true, Nat.blt_eq, Nat.beq_eq,
     List.mem_range, nthL_eq] at h
   exact ⟨h.1, h.2.1, h.2.2⟩
 
@@ -349,13 +340,13 @@ theorem wit_lane {j : Nat} (hj : j < 30) :
   have h := wit_ok j hj
   unfold witF at h
   rw [Nat.beq_eq, nthL_eq, nthL_eq] at h
-  rw [← rm_eq]
+  rw [← KernelJ4NP7850.rm_eq7850]
   exact h
 
 theorem wd_lt {j : Nat} (hj : j < 30) : (WD.getD j (0, 0)).2 < 6720 := by
   have hl : WD.length = 30 := by
     have hd := des_ok
-    simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, lenK_eq] at hd
+    simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq, lenK_eq] at hd
     exact hd.2.2.2.1
   rw [List.getD_eq_getElem _ _ (by rw [hl]; exact hj)]
   exact bnd_parts.2.1 _ (List.getElem_mem _)

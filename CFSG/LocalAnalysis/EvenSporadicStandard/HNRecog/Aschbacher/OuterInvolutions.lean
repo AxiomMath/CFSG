@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.FixedSpace
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.CenterCentral
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -13,13 +16,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup CFSG.RankThree.Literature.FSmith
 
 variable {C : Type} [Group C] [Finite C] {Q : Subgroup C} [Q.Normal]
-
-private lemma neg_eq_self_of_zmod_two {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (v : V) :
-    -v = v := by
-  have h : (2 : ZMod 2) • v = 0 := by
-    rw [show (2 : ZMod 2) = 0 from by decide, zero_smul]
-  rw [two_smul] at h
-  exact neg_eq_of_add_eq_zero_right h
 
 theorem AschbacherHyp.exists_conj_of_sq_mem_centerOf (hC : AschbacherHyp C Q) {τ₁ τ₂ : C}
     (h₁ : τ₁ ∉ commutator C) (h₂ : τ₂ ∉ commutator C) (h₁2 : τ₁ ^ 2 ∈ centerOf Q)
@@ -196,7 +192,7 @@ theorem AschbacherHyp.exists_conj_of_sq_mem_centerOf (hC : AschbacherHyp C Q) {�
     rw [hρinv] at h1
     rw [map_inv, ofMul_inv] at h1
     rw [hyQ] at h1
-    rw [neg_eq_self_of_zmod_two y] at h1
+    rw [neg_eq_self' y] at h1
     rw [add_comm] at h1
     have hy' : Additive.ofMul (Group.Abelianization.of xQ) = y + conjLinEquiv hQn τ y := hy
     exact h1.trans hy'.symm

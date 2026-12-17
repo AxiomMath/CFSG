@@ -7,15 +7,14 @@ public import CFSG.LocalAnalysis.StandardType.GGTypeANbrLabels
 public import CFSG.LocalAnalysis.StandardType.GGAssemblyThreeHypSix
 public import CFSG.RankThree.PartTwo.KFacts.KS12SLCenter
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsExcBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.StandardType.GGHalf Matrix
-
-private theorem tpa24_inLambda2_a51 : LargeEvenInLambda2 (⟨.A, 5, 1⟩ : LargeEvenLabel) := by
-  simp [LargeEvenInLambda2]
 
 private theorem tpa24_center_sl6_eq_bot :
     Subgroup.center (SpecialLinearGroup (Fin 6) F2) = ⊥ := by
@@ -36,54 +35,6 @@ private theorem tpa24_center_sl6_eq_bot :
     apply Subtype.ext
     rw [← hcz, h1]
     simp
-
-private theorem tpa24_conj_injective {G : Type*} [Group G]
-    (hZ : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_bot]
-  have hxc : x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h := congrArg (fun f : MulAut G => f y) hx
-    rw [MulAut.one_apply, MulAut.conj_apply] at h
-    have h' : x * y = y * x := by
-      have := congrArg (fun t => t * x) h
-      simpa [mul_assoc] using this
-    exact h'.symm
-  rw [hZ, Subgroup.mem_bot] at hxc
-  exact hxc
-
-private theorem tpa24_centerQuotAut_conj {X : Type} [Group X] (g : X) :
-    centerQuotAut X (MulAut.conj g : MulAut X) =
-      MulAut.conj (QuotientGroup.mk g : X ⧸ Subgroup.center X) := by
-  ext q
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-  simp [centerQuotAut_mk, MulAut.conj_apply]
-
-private theorem tpa24_ggInducedAut_conj {X : Type} [Group X] {R : Type} [Group R]
-    (θ : X ⧸ Subgroup.center X ≃* R) (g : X) :
-    ggInducedAut θ (MulAut.conj g : MulAut X) =
-      MulAut.conj (θ (g : X ⧸ Subgroup.center X)) := by
-  change MulAut.congr θ (centerQuotAut X (MulAut.conj g)) =
-    MulAut.conj (θ (g : X ⧸ Subgroup.center X))
-  rw [tpa24_centerQuotAut_conj, mulAut_congr_conj]
-
-private theorem tpa24_mem_A_inner {X : Type} [Group X] {R : Type} [Group R]
-    (hperf : commutator X = ⊤) (θ : X ⧸ Subgroup.center X ≃* R) {I : Set (MulAut R)}
-    (hI : I ⊆ LargeEvenInnSet R) {A : Subgroup (MulAut X)} (hind : GGInducedInn A θ I) :
-    A ≤ (MulAut.conj : X →* MulAut X).range := by
-  rintro a ha
-  have h1 : ggInducedAut θ a ∈ I := hind a ha
-  obtain ⟨r, hr⟩ := hI h1
-  obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (θ.symm r)
-  refine ⟨g, ?_⟩
-  apply ggInducedAut_injective_of_perfect hperf θ
-  have hgr : θ (g : X ⧸ Subgroup.center X) = r := by
-    rw [show (g : X ⧸ Subgroup.center X) = θ.symm r from hg, MulEquiv.apply_symm_apply]
-  rw [tpa24_ggInducedAut_conj, hgr]
-  exact hr
 
 private theorem tpa24_eq_A51_of_ggLabelIso {lab : LargeEvenLabel}
     (hiso : GGLabelIso lab ⟨.A, 5, 1⟩) : lab = ⟨.A, 5, 1⟩ := by
@@ -111,7 +62,7 @@ theorem ggI1PairRankOn_A24 :
       obtain ⟨θ, -⟩ := hθ
       exact ⟨θ⟩) hraw
   have hiso := ggLabelRigidInput_holds lab ⟨.A, 5, 1⟩ (L ⧸ Subgroup.center L)
-    hΛlab tpa24_inLambda2_a51 hhas_lab hhasL
+    hΛlab tpa8r_inLambda2_a51 hhas_lab hhasL
   have hlab : lab = ⟨.A, 5, 1⟩ := tpa24_eq_A51_of_ggLabelIso hiso
   subst hlab
   dsimp only [LargeEvenRawDatum, LargeEvenRecipeLinear] at hraw
@@ -126,13 +77,13 @@ theorem ggI1PairRankOn_A24 :
       LargeEvenInnSet (LargeEvenProj (LargeEvenSLGroup (Fin 6) K)) :=
     matConjImage_gl_subset_inn (K := K) (d := 6) (by rw [hcardu]; exact Nat.coprime_one_left 6)
   have hEinner : E ≤ (MulAut.conj : L →* MulAut L).range :=
-    tpa24_mem_A_inner hperf θ hI hind
+    tpbc_mem_inn_of_subset_inn hperf θ hI hind
   have hhasTop : GGHasLabel ⟨.A, 5, 1⟩
       ((⊤ : Subgroup L) ⧸ Subgroup.center (⊤ : Subgroup L)) :=
     ggHasLabel_quotCenter_of_mulEquiv (Subgroup.topEquiv (G := L)).symm hhasL
   have hmodTop : CFSG.Open.StatedClassicalModel
       ((⊤ : Subgroup L) ⧸ Subgroup.center (⊤ : Subgroup L)) .PSL 6 2 1 :=
-    statedClassicalModel_of_hasLabel_typeA tpa24_inLambda2_a51 hhasTop
+    statedClassicalModel_of_hasLabel_typeA tpa8r_inLambda2_a51 hhasTop
   have hperfTop : commutator ↥(⊤ : Subgroup L) = ⊤ := by
     have : Group.IsPerfect L := ⟨hperf⟩
     have : Group.IsPerfect ↥(⊤ : Subgroup L) :=
@@ -143,8 +94,8 @@ theorem ggI1PairRankOn_A24 :
   let ψ : L ≃* SpecialLinearGroup (Fin 6) F2 :=
     (MulEquiv.ofBijective φ ⟨hφinj, MonoidHom.range_eq_top.mp hφrange⟩).symm
   have hZL : Subgroup.center L = ⊥ :=
-    CFSG.RankThree.PartTwo.KFacts.center_eq_bot_of_mulEquiv ψ tpa24_center_sl6_eq_bot
-  have hconj_inj : Function.Injective (MulAut.conj : L →* MulAut L) := tpa24_conj_injective hZL
+    GorensteinWalter.center_eq_bot_of_mulEquiv ψ tpa24_center_sl6_eq_bot
+  have hconj_inj : Function.Injective (MulAut.conj : L →* MulAut L) := conj_injective_of_center_bot hZL
   intro e he
   obtain ⟨g, hg⟩ := hEinner he
   obtain ⟨y₀, hy₀⟩ := hEinner hyE
@@ -184,7 +135,7 @@ theorem ggI1PairRankOn_A24 :
         (Subgroup.centralizer ({y₀} : Set L)).map ψ.toMonoidHom
       rw [TagsExc.centralizer_singleton_eq_comap ψ y₀, Subgroup.map_comap_eq_self hle]
     rw [hcentψ]
-    exact isComponentOf_map_of_injective ψ.toMonoidHom ψ.injective hJcomp0
+    exact E6ThreeModel.isComponentOf_map_of_injective ψ.toMonoidHom ψ.injective hJcomp0
   have hMcent : ∀ j ∈ J.map ψ.toMonoidHom, (ψ g) * j = j * (ψ g) := by
     intro j hj
     obtain ⟨j₀, hj₀, rfl⟩ := Subgroup.mem_map.mp hj

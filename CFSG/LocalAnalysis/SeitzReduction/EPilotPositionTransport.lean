@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -25,7 +27,7 @@ theorem le_of_le_sup_of_forall_normal_isPGroup {p : ℕ} {Q₁ M₁ Q₂ : Subgr
     refine ⟨fun n hn m => ?_⟩
     rw [mem_subgroupOf] at hn ⊢
     have hm : (m : G) ∈ normalizer ((Q₁ ⊔ Q₂ : Subgroup G) : Set G) :=
-      F4Pilot.mem_normalizer_sup (hM₁N m.2) (hQ₂N (mem_sup_right m.2))
+      mem_normalizer_sup' (hM₁N m.2) (hQ₂N (Subgroup.mem_sup_right m.2))
     have := (mem_normalizer_iff.1 hm n).1 hn
     simpa using this
   have hbot := hM₁ _ hnorm hNp.comap_subtype
@@ -34,7 +36,7 @@ theorem le_of_le_sup_of_forall_normal_isPGroup {p : ℕ} {Q₁ M₁ Q₂ : Subgr
   rw [coe_mul_of_right_le_normalizer_left Q₁ M₁ hM₁N] at hx'
   obtain ⟨q, hq, m, hm, rfl⟩ := hx'
   have hmN : m ∈ Q₁ ⊔ Q₂ := by
-    have : q⁻¹ * (q * m) ∈ Q₁ ⊔ Q₂ := mul_mem (mem_sup_left (inv_mem hq)) (mem_sup_right hx)
+    have : q⁻¹ * (q * m) ∈ Q₁ ⊔ Q₂ := mul_mem (Subgroup.mem_sup_left (inv_mem hq)) (Subgroup.mem_sup_right hx)
     simpa using this
   have hm1 : (⟨m, hm⟩ : M₁) ∈ (Q₁ ⊔ Q₂).subgroupOf M₁ := mem_subgroupOf.2 hmN
   rw [hbot, mem_bot] at hm1
@@ -145,7 +147,7 @@ theorem map_mulEquivOfComplements {J : Subgroup G} (hJ : J ≤ M) :
     have e : ((ι j : M') : G) = j * ((((ι j : M') : G))⁻¹ * j)⁻¹ := by group
     simp only [MulEquiv.coe_toMonoidHom, coe_subtype]
     rw [e]
-    exact mul_mem (mem_sup_left hjJ) (mem_sup_right (inv_mem h))
+    exact mul_mem (Subgroup.mem_sup_left hjJ) (Subgroup.mem_sup_right (inv_mem h))
   · rintro x ⟨hxJQ, hxM'⟩
     have hJN : J ≤ normalizer (Q : Set G) := hJ.trans hMN
     have hx : x ∈ ((Q ⊔ J : Subgroup G) : Set G) := by
@@ -179,10 +181,10 @@ theorem sup_map_mulEquivOfComplements {X : Subgroup G} (hX : X ≤ M) :
       have e : ((ι ⟨x, hX hx⟩ : M') : G) = x * ((((ι ⟨x, hX hx⟩ : M') : G))⁻¹ * x)⁻¹ := by
         group
       rw [e]
-      exact mul_mem (mem_sup_left hx) (mem_sup_right (inv_mem h))
+      exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (inv_mem h))
     have e : x = ((ι ⟨x, hX hx⟩ : M') : G) * ((((ι ⟨x, hX hx⟩ : M') : G))⁻¹ * x) := by group
     rw [e]
-    exact mul_mem (mem_sup_right hιx) (mem_sup_left h)
+    exact mul_mem (Subgroup.mem_sup_right hιx) (Subgroup.mem_sup_left h)
 
 end Complements
 

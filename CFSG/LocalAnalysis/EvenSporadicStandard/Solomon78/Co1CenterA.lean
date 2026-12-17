@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.CenterAt
 public import CFSG.Sporadic.Co1Block.TwoACent
 public import CFSG.Sporadic.Co1Block.Classes
+import Certificates.Kernel.Co1B.C2044
 
 public section
 
@@ -12,8 +13,8 @@ open CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Block
 
 theorem twoA_cent_eq :
     ∀ g ∈ GA ⊓ Subgroup.centralizer {aG}, (∀ q ∈ twoAQ, g * q = q * g) → g = 1 ∨ g = aG := by
-  obtain ⟨b, hb⟩ := exists_roots qRep_twoA twoA_q_check
-  have hT := card_mul_card_towerStab_brayE_le rep_iotaA twoA_cent_check twoA_q_check
+  obtain ⟨b, hb⟩ := exists_roots qRep_twoA CertificateChecks.KernelCo1B.C2044.twoA_q_check
+  have hT := card_mul_card_towerStab_brayE_le rep_iotaA CertificateChecks.KernelCo1B.C2044.twoA_cent_check CertificateChecks.KernelCo1B.C2044.twoA_q_check
     (fun i hi => (hb i hi).2)
   have hE : brayE aG twoAD1 twoABray = GA ⊓ Subgroup.centralizer {aG} := twoAE_eq
   rw [twoA_tower_prod, hE, card_cent_aG] at hT

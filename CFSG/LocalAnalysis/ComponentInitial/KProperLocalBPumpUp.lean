@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.KProperSolvableOddQuotientLayer
 public import CFSG.LocalAnalysis.ComponentInitial.ThreeFactorConfiguration
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotAlternating
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

@@ -12,6 +12,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalCentralizerBlocks
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicFixed
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -26,23 +28,6 @@ open Polynomial
 
 open CFSG.RankThree.Classical CFSG.RankThree.PartOne.KCPrimary
   CFSG.RankThree.PartOne.KCOrthogonal
-private theorem spSupported_singleton_eq_bot_of_not_mem {r : ℕ} {K : Type} [Field K]
-    {x : StatedSp r K} (hsq : Squarefree (minpoly K (spEnd x))) {h : K[X]}
-    (hh : h ∉ primaryFactors (spEnd x)) : spSupported x {h} = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_bot]
-  apply spLin_injective
-  apply Units.ext
-  rw [map_one]
-  change spEnd g = 1
-  refine ext_primaryComponent hsq (f := spEnd g) (g := 1) ?_
-  intro k hk v hv
-  rw [one_apply_eq_self]
-  exact (mem_spSupported.mp hg).2 k hk (by
-    rw [Set.mem_singleton_iff]
-    intro hkh
-    exact hh (hkh ▸ hk)) v hv
 
 private noncomputable def glMapEquivOfAlgEquiv {K : Type} [Field K] {R S : Type}
     [Ring R] [Ring S] [Algebra K R] [Algebra K S] (e : R ≃ₐ[K] S) (r : ℕ) :
@@ -69,21 +54,6 @@ private noncomputable def adjoinRootAlgEquivOfNatDegreeOne {K : Type} [Field K] 
   exact LinearMap.range_eq_top.mp hrange
 
 
-private theorem reciprocalPolynomial_X_add_C_aux {K : Type} [Field K] {c : K} (hc : c ≠ 0) :
-    reciprocalPolynomial (Polynomial.X + Polynomial.C c : K[X]) =
-      Polynomial.X + Polynomial.C c⁻¹ := by
-  have h0 : (Polynomial.X + Polynomial.C c : K[X]).coeff 0 = c := by simp
-  have hX : (Polynomial.X : K[X]).reverse = 1 := by
-    have := Polynomial.reverse_mul_X (1 : K[X])
-    rw [one_mul] at this
-    rw [this, show (1 : K[X]) = Polynomial.C 1 from Polynomial.C_1.symm, Polynomial.reverse_C]
-  have h1 : (Polynomial.X + Polynomial.C c : K[X]).reverse = 1 + Polynomial.C c * Polynomial.X := by
-    rw [Polynomial.reverse_add_C, hX, Polynomial.natDegree_X, pow_one]
-  unfold reciprocalPolynomial
-  rw [h0, h1, mul_add, ← mul_assoc, ← Polynomial.C_mul, inv_mul_cancel₀ hc, Polynomial.C_1,
-    one_mul, mul_one]
-  ring
-
 private theorem dvd_cyclotomic_three_of_mem {K V : Type} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {y : Module.End K V} (hy : y ^ 3 = 1)
     {h : K[X]} (hh : h ∈ primaryFactors y) (hne : h ≠ Polynomial.X - 1) :
@@ -98,9 +68,9 @@ private theorem dvd_cyclotomic_three_of_mem {K V : Type} [Field K] [AddCommGroup
   rw [hfac] at hdvd
   rcases hirr.prime.dvd_or_dvd hdvd with h1 | h2
   · exact absurd (eq_of_monic_of_associated hmon
-      CFSG.RankThree.PartOne.KCOrthogonal.monic_X_sub_one
+      monic_X_sub_one
       (hirr.associated_of_dvd
-        CFSG.RankThree.PartOne.KCOrthogonal.irreducible_X_sub_one h1)) hne
+        irreducible_X_sub_one h1)) hne
   · exact h2
 
 private theorem eq_or_eq_reciprocal_of_pow_three {K V : Type} [Field K] [AddCommGroup V]
@@ -141,12 +111,12 @@ private theorem eq_or_eq_reciprocal_of_pow_three {K V : Type} [Field K] [AddComm
     simpa [Polynomial.mul_coeff_zero] using this
   have ha0 : a.coeff 0 ≠ 0 := fun h => by simp [h] at h00
   have hb0 : b.coeff 0 = (a.coeff 0)⁻¹ := eq_inv_of_mul_eq_one_right h00
-  conv_rhs => rw [hform_a, reciprocalPolynomial_X_add_C_aux ha0]
+  conv_rhs => rw [hform_a, HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_X_add_C ha0]
   rw [hform_b, hb0]
 
 private theorem reciprocalPolynomial_X_sub_one_aux {K : Type} [Field K] :
     reciprocalPolynomial (Polynomial.X - 1 : K[X]) = Polynomial.X - 1 := by
-  have h := reciprocalPolynomial_X_add_C_aux (K := K) (c := -1) (by norm_num)
+  have h := HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_X_add_C (K := K) (c := -1) (by norm_num)
   simpa [sub_eq_add_neg] using h
 
 private theorem exists_nontrivial_primaryFactor {K V : Type} [Field K] [AddCommGroup V]
@@ -167,7 +137,7 @@ private theorem exists_nontrivial_primaryFactor {K V : Type} [Field K] [AddCommG
     rw [h1] at hpos
     simp at hpos
   have hnonempty : (primaryFactors y).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hempty
     have hprod := prod_primaryFactors (x := y) hsq
     rw [hempty, Finset.prod_empty] at hprod
@@ -277,7 +247,7 @@ theorem k1419ClsSympCent {K : Type} [Field K] [Finite K] {n m : ℕ} (hK : Nat.c
           show ({X - 1, reciprocalPolynomial (X - 1)} : Set K[X]) = {X - 1}
           rw [reciprocalPolynomial_X_sub_one_aux]
           exact Set.pair_eq_singleton _⟩⟩
-        · rw [show A₁ = ⊥ from spSupported_singleton_eq_bot_of_not_mem hsq h1]
+        · rw [show A₁ = ⊥ from StandardType.SCFourCover.spSupported_eq_bot_kglSpF hsq h1]
           exact bot_le
       · exact le_iSup (fun O : reciprocalOrbits (spEnd x) => spSupported x (O : Set K[X]))
           ⟨O₂, hO₂mem⟩
@@ -297,7 +267,7 @@ theorem k1419ClsSympCent {K : Type} [Field K] [Finite K] {n m : ℕ} (hK : Nat.c
         exact hh₀1 (by simpa using this)
       intro a ha b hb
       exact (hblocks.directProduct.1 {X - 1} hO₁ O₂ hO₂mem hne a ha b hb).eq
-    · have hbot := spSupported_singleton_eq_bot_of_not_mem hsq h1
+    · have hbot := StandardType.SCFourCover.spSupported_eq_bot_kglSpF hsq h1
       intro a ha b hb
       rw [show A₁ = ⊥ from hbot, Subgroup.mem_bot] at ha
       rw [ha, one_mul, mul_one]
@@ -321,7 +291,7 @@ theorem k1419ClsSympCent {K : Type} [Field K] [Finite K] {n m : ℕ} (hK : Nat.c
         CFSG.RankThree.PartOne.KCSpIsotypic.exists_mulEquiv_sesqUnitaryGroup_statedSp
           hB hblocks.fixed_nondegenerate
       exact ⟨s, ⟨φ.trans e⟩⟩
-    · have hbot := spSupported_singleton_eq_bot_of_not_mem hsq h1
+    · have hbot := StandardType.SCFourCover.spSupported_eq_bot_kglSpF hsq h1
       refine ⟨0, ?_⟩
       rw [show A₁ = ⊥ from hbot]
       exact ⟨MulEquiv.ofBijective (1 : (⊥ : Subgroup (StatedSp m K)) →* StatedSp 0 K)

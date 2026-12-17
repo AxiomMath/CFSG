@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallL34Out
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma514
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bInputsB
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBTwoFactorImage
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -102,22 +105,6 @@ theorem commutatorElement_mem_oddCoreIn {K : Subgroup H} {k g : H} (hk : k ∈ K
 
 variable [Finite H]
 
-theorem odd_orderOf_of_mem_oddCoreIn {K : Subgroup H} {z : H}
-    (hz : z ∈ (pPrimeCore 2 K).map K.subtype) : Odd (orderOf z) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨y, hy, rfl⟩ := hz
-  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 K)) := pPrimeCore_coprime_card
-  have hodd : Odd (Nat.card (pPrimeCore 2 K)) :=
-    Nat.odd_iff.2 (by
-      rcases Nat.even_or_odd (Nat.card (pPrimeCore 2 K)) with he | ho
-      · exact absurd (Nat.Coprime.coprime_dvd_right (even_iff_two_dvd.1 he) hcop)
-          (by norm_num)
-      · exact Nat.odd_iff.1 ho)
-  have h1 : orderOf (y : H) = orderOf (⟨y, hy⟩ : pPrimeCore 2 K) :=
-    (Subgroup.orderOf_coe y).trans (Subgroup.orderOf_coe (⟨y, hy⟩ : pPrimeCore 2 K))
-  rw [subtype_apply, h1]
-  exact Odd.of_dvd_nat hodd (orderOf_dvd_natCard _)
-
 variable (h : Hyp52 H)
 
 theorem mem_fixedLayer_of_mem_D {z : H} (hzD : z ∈ h.D) (hzS : ∀ s ∈ h.S, s * z = z * s)
@@ -162,7 +149,7 @@ theorem mem_B_of_mem_coreActionKernel' (hKa : conjugate h.K h.a = h.K) {w : H} (
     exact Subgroup.card_le_of_le hQ
   have hXB : h.B = X := eq_of_le_of_card_ge le_sup_right hcard
   rw [hXB]
-  exact mem_sup_left (mem_zpowers w)
+  exact Subgroup.mem_sup_left (mem_zpowers w)
 
 omit [Finite H] in
 theorem oddBarConj_mk_eq_conj (K : Subgroup H) {k : H} (hk : k ∈ K)
@@ -178,11 +165,6 @@ theorem inducedHom_conj {Y : Type*} [Group Y] (y : Y) :
   obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective x
   rfl
 
-theorem congr_conj {Y Z : Type*} [Group Y] [Group Z] (e : Y ≃* Z) (y : Y) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem cfProp23L34 : CFProp23L34 := by
   intro H _ _ h hrow z hzD hzS hz2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -190,7 +172,7 @@ theorem cfProp23L34 : CFProp23L34 := by
   have hzJB := mem_fixedLayer_of_mem_D h hzD hzS hz2
   have hJBK := fixedLayer_le_K h hKa
   have hzK : z ∈ h.K := hJBK hzJB
-  have haN : h.a ∈ normalizer (h.K : Set H) := mem_normalizer_of_conjugate_eq hKa
+  have haN : h.a ∈ normalizer (h.K : Set H) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hKa
   have hKN : h.K ≤ normalizer (h.K : Set H) := le_normalizer
   have hza : z * h.a = h.a * z := h.comm_a (h.D_le_S hzD)
   have ha2 : h.a * h.a = 1 := by rw [← pow_two, ← h.orderOf_a, pow_orderOf_eq_one]
@@ -200,7 +182,7 @@ theorem cfProp23L34 : CFProp23L34 := by
   obtain ⟨eZ⟩ := nonempty_quotient_center_equiv_zStarBar h.K
   have hLie : Blueprint.LieModel ((OddBar h.K) ⧸ center (OddBar h.K)) .PSL 3 2 2 :=
     lieModel_of_mulEquiv_ne_zero eZ.symm (by norm_num) hL34
-  obtain ⟨ψ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hLie
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hLie
   obtain ⟨eR, heR, -⟩ := PSL3Four.full_automorphism_action
   set F : MulAut (OddBar h.K) →* PSL3Four.R :=
     eR.symm.toMonoidHom.comp ((MulAut.congr ψ).toMonoidHom.comp GH74.KGroups.inducedHom)
@@ -234,7 +216,7 @@ theorem cfProp23L34 : CFProp23L34 := by
       rw [hcon]
       simp only [hρ, hF, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
         MulEquiv.apply_symm_apply]
-      rw [oddBarConj_mk_eq_conj h.K hk, inducedHom_conj, congr_conj]
+      rw [oddBarConj_mk_eq_conj h.K hk, inducedHom_conj, congr_conj_eq]
     rw [h1]
   have hρKS : ∀ (k : H) (hk : k ∈ h.K),
       ((ρ ⟨k, hKN hk⟩ : PSL3Four.R) : Equiv.Perm (Fin 42)) ∈ PSL3Four.S := fun k hk => by
@@ -281,15 +263,15 @@ theorem cfProp23L34 : CFProp23L34 := by
       have hV : layerIn (normalizer (h.B : Set H)) = h.K := h.V_eq_K hKa
       rw [hV] at hcomm
       have hzc : z ∈ ⁅h.K, zpowers h.a⁆ := by rw [hcomm]; exact hzK
-      exact hzodd (odd_orderOf_of_mem_oddCoreIn (hle hzc))
+      exact hzodd (SolMax.odd_orderOf_of_mem_oddCoreIn (hle hzc))
     ·
       have hJBN : GSLit.fixedLayer h.J h.B ≤ normalizer (h.K : Set H) := hJBK.trans hKN
       set φ : ↥(GSLit.fixedLayer h.J h.B) →* Equiv.Perm (Fin 42) :=
         PSL3Four.R.subtype.comp (ρ.comp (Subgroup.inclusion hJBN)) with hφ
       have hperfJ : Group.IsPerfect ↥(GSLit.fixedLayer h.J h.B) :=
-        UnbalancedGS.isPerfect_of_commutator_eq (fixedLayer_commutator_eq _ _)
+        isPerfect_of_comm_eq (fixedLayer_commutator_eq _ _)
       have hX : ⁅φ.range, φ.range⁆ = φ.range :=
-        UnbalancedGS.commutator_range_eq_of_perfect hperfJ φ
+        commutator_range_eq_of_perfect hperfJ φ
       have hXle : φ.range ≤ centralizer {(r : Equiv.Perm (Fin 42))} ⊓ PSL3Four.S := by
         rintro _ ⟨j, rfl⟩
         have hjK : (j : H) ∈ h.K := hJBK j.2
@@ -318,7 +300,7 @@ theorem cfProp23L34 : CFProp23L34 := by
         intro j₁ hj₁ j₂ hj₂
         exact commutatorElement_mem_oddCoreIn (hJBK hj₁) (hJBC j₂ hj₂)
       rw [fixedLayer_commutator_eq] at hle
-      exact hzodd (odd_orderOf_of_mem_oddCoreIn (hle hzJB))
+      exact hzodd (SolMax.odd_orderOf_of_mem_oddCoreIn (hle hzJB))
   have hr1 : (r : Equiv.Perm (Fin 42)) ≠ 1 := fun h1 => hrS (h1 ▸ one_mem _)
   have hrz1 : (r : Equiv.Perm (Fin 42)) * zr ≠ 1 := by
     intro h1

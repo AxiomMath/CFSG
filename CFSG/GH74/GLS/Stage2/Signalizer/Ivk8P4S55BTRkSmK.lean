@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTRkSm
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L2Card
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

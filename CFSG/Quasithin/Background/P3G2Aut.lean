@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5aAut
 public import CFSG.Quasithin.Background.G2UCodes
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -38,7 +39,7 @@ theorem card_mulAut_psu : Nat.card (MulAut (PSUThree card_F9)) = 12096 := by
     have hp := IsSimpleGroup.prime_card (α := PSUThree hK)
     rw [hcardP] at hp
     exact absurd hp (by norm_num)
-  have hZ : Subgroup.center (PSUThree hK) = ⊥ := center_eq_bot_of_simple_of_noncomm hsimple hnc
+  have hZ : Subgroup.center (PSUThree hK) = ⊥ := sd_center_eq_bot_of_simple hsimple hnc
   have hconj : Function.Injective (MulAut.conj : PSUThree hK →* MulAut (PSUThree hK)) := by
     rw [injective_iff_map_eq_one]
     intro g hg

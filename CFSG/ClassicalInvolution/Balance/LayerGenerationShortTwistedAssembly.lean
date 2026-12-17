@@ -24,7 +24,7 @@ theorem map_le_centralizerLayer_of_le_iSup_components {ψ : K →* X}
       Q.map (ψ.comp (MulAut.conj g).toMonoidHom) ≤ centralizerLayer f := by
     intro Q hQ
     have hQ' : IsComponentOf Q (fixedGroup (MulAut.conj s)) := by
-      rwa [fixedGroup_conj_eq_centralizer]
+      rwa [StrongBalance.Sp.fixedGroup_conj_eq]
     have h := isComponentOf_map_centralizer hker g f (MulAut.conj s)
       (fun y => by rw [MulAut.conj_apply]; exact hf y) hQ'
     rw [range_comp_conj] at h

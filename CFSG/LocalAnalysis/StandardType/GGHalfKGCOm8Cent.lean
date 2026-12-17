@@ -10,7 +10,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -19,7 +18,6 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1914E
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 public import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8166
 
 public section

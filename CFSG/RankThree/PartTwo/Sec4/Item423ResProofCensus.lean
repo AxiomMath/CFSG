@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item423StepsProof
 public import CFSG.RankThree.PartTwo.Sec4.Item424ProofCensus
 import CFSG.RankThree.ThinCatalog.FiveModels
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -90,7 +91,7 @@ theorem census423_of_cyclic_sylow (hX : ∀ Q : Sylow 3 X, IsCyclic Q) : Census4
   intro D hD hD9
   exfalso
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨Q, hDQ⟩ := (Sec5.isPGroup_of_isElemAbelian hD.prop).exists_le_sylow
+  obtain ⟨Q, hDQ⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hD.prop).exists_le_sylow
   have := hX Q
   have hDc : IsCyclic D := by
     have hc : IsCyclic (D.subgroupOf Q) := inferInstance
@@ -226,7 +227,7 @@ theorem k423Inner46Six_of (hR : K423Inner46SixRest) :
   · exact hR X (Or.inr ⟨f, Or.inl hf⟩) hq hZ hSL
   · exact hR X (Or.inr ⟨f, Or.inr (Or.inl hf)⟩) hq hZ hSL
   · refine census423_of_not_nine_dvd fun h9 => ?_
-    exact ThinCatalog.not_three_dvd_card_of_suzukiModel hf ((show 3 ∣ 9 by norm_num).trans h9)
+    exact KFacts.KP7.three_not_dvd_card hf ((show 3 ∣ 9 by norm_num).trans h9)
   · exact hR X (Or.inr ⟨f, Or.inr (Or.inr (Or.inl hf))⟩) hq hZ hSL
   · exact hR X (Or.inr ⟨f, Or.inr (Or.inr (Or.inr hf))⟩) hq hZ hSL
   · exact census423_of_cyclic_sylow (isCyclic_sylow_of_isSLThreeEpsAt (by norm_num) hX

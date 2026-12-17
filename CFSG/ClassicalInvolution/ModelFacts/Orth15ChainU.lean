@@ -50,23 +50,16 @@ variable (K p f) in
 
 theorem suMat_xSU : suMat (xSU K p f) = !![0, 0, 1; 0, -1, 0; 1, 0, 0] := rfl
 
-omit [Finite K] [Fact p.Prime] [CharP K p] in
-theorem blockMat_three (A : Matrix (Fin 2) (Fin 2) K) :
-    blockMat 3 0 A = !![A 0 0, A 0 1, 0; A 1 0, A 1 1, 0; 0, 0, 1] := by
-  ext a b
-  rw [blockMat_apply]
-  fin_cases a <;> fin_cases b <;> simp
-
 theorem suMat_rootInvSU_three :
     suMat (rootInvSU K p f (show 2 ≤ 3 by norm_num)) = !![-1, 0, 0; 0, -1, 0; 0, 0, 1] := by
-  rw [rootInvSU, suMat_blockEmb, suMat_negOneSU, blockMat_three]
+  rw [rootInvSU, suMat_blockEmb, suMat_negOneSU, ChainL.blockMat_three]
   ext a b
   fin_cases a <;> fin_cases b <;> simp
 
 theorem suMat_blockEmb_jSU :
     suMat (blockEmb K p f 3 2 0 (by norm_num) (jSU K p f)) =
       !![0, 1, 0; -1, 0, 0; 0, 0, 1] := by
-  rw [suMat_blockEmb, suMat_jSU, blockMat_three]
+  rw [suMat_blockEmb, suMat_jSU, ChainL.blockMat_three]
   ext a b
   fin_cases a <;> fin_cases b <;> simp
 
@@ -74,7 +67,7 @@ theorem suMat_blockEmb_dSU {t : K} (ht : unitaryInvolution K p f t * t = 1)
     (ht' : unitaryInvolution K p f (unitaryInvolution K p f t) = t) :
     suMat (blockEmb K p f 3 2 0 (by norm_num) (dSU K p f ht ht')) =
       !![t, 0, 0; 0, unitaryInvolution K p f t, 0; 0, 0, 1] := by
-  rw [suMat_blockEmb, suMat_dSU, blockMat_three]
+  rw [suMat_blockEmb, suMat_dSU, ChainL.blockMat_three]
   ext a b
   fin_cases a <;> fin_cases b <;> simp
 
@@ -133,7 +126,7 @@ theorem su3_fixing (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2)
     (hfix : ∀ r ∈ rootSU2 K p f (show 2 ≤ 3 by norm_num), α r = r) :
     (∀ s, α s = s) ∨ (∀ s, α s = rootInvSU K p f (show 2 ≤ 3 by norm_num) * s *
       (rootInvSU K p f (show 2 ≤ 3 by norm_num))⁻¹) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσσ : ∀ c, unitaryInvolution K p f (unitaryInvolution K p f c) = c :=
     unitaryInvolution_involutive hK
   obtain ⟨t, ht, hts⟩ : ∃ t : K, unitaryInvolution K p f t * t = 1 ∧

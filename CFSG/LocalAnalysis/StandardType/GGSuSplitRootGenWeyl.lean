@@ -136,7 +136,7 @@ theorem lineWeyl_mem_lineBlock (h : UnitaryFieldData 2 n K) (m : Fin r) :
   intro a b hab
   have hW : (((lineWeyl h ε m : hypSU h r ε) : GL (HypIndex r ε) K) :
       Matrix (HypIndex r ε) (HypIndex r ε) K) = weylMat h 1 (swapSet {m}) :=
-    coe_weylElt h (one_mem_traceZero h) one_ne_zero (swapSet_mem_hypWeyl {m})
+    coe_weylElt h (one_mem_traceZero h) one_ne_zero (UnitarySixFieldTwo.swapSet_mem_hypWeyl {m})
   rw [hW, weylMat, UnitarySixFieldTwo.weylCoeff_one, signedPerm_apply, Matrix.one_apply]
   rcases hab with ha | hb
   · by_cases hbT : b ∈ lineCoords (ε := ε) m
@@ -232,7 +232,7 @@ theorem lineWeyl_conj (h : UnitaryFieldData 2 n K) (hp : p.Prime) {ζ : K} (hζ 
   have : NeZero p := ⟨hp.ne_zero⟩
   have hW : (((lineWeyl h ε m : hypSU h r ε) : GL (HypIndex r ε) K) :
       Matrix (HypIndex r ε) (HypIndex r ε) K) = weylMat h 1 (swapSet {m}) :=
-    coe_weylElt h (one_mem_traceZero h) one_ne_zero (swapSet_mem_hypWeyl {m})
+    coe_weylElt h (one_mem_traceZero h) one_ne_zero (UnitarySixFieldTwo.swapSet_mem_hypWeyl {m})
   apply Subtype.ext
   apply Units.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]

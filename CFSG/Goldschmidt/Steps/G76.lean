@@ -21,8 +21,6 @@ import CFSG.Walter.Bender1970.S2.Layer
 import CFSG.Walter.Bender1970.S2.Subnormal
 import CFSG.Walter.Bender1970.S38.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -86,39 +84,26 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgrou
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
-import CFSG.Walter.Bender1970.S1
-import CFSG.Walter.Bender1970.S2
-import CFSG.Walter.Bender1970.S3
-import CFSG.Walter.Bender1970.S38
-import CFSG.Walter.PSL2Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Walter.Bender1970.S1.ZJ
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Walter.Bender1970.S38.NotCyclic
+import CFSG.Walter.Bender1970.S38.PSL2Odd
+import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Walter.Bender1970.S3.Basic
 
 public section
 
 namespace CFSG.Goldschmidt
 
 open CFSG.Open G76
-
-private theorem eq_one_or_eq_of_card_eq_two {G : Type} [Group G] [Finite G] {X : Subgroup G}
-    (hX : Nat.card X = 2) {a : G} (ha : a ∈ X) (ha1 : a ≠ 1) {c : G} (hc : c ∈ X) :
-    c = 1 ∨ c = a := by
-  classical
-  by_contra h
-  push Not at h
-  obtain ⟨hc1, hca⟩ := h
-  have : Fintype X := Fintype.ofFinite _
-  have h3 : 3 ≤ Nat.card X := by
-    rw [Nat.card_eq_fintype_card]
-    let s : Finset X := {1, ⟨a, ha⟩, ⟨c, hc⟩}
-    have hs : s.card = 3 := by
-      rw [Finset.card_insert_of_notMem, Finset.card_pair]
-      · intro h
-        exact hca (congrArg Subtype.val h).symm
-      · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨fun h => ha1 (congrArg Subtype.val h).symm,
-          fun h => hc1 (congrArg Subtype.val h).symm⟩
-    rw [← hs]
-    exact Finset.card_le_univ s
-  omega
 
 theorem G76_of'
     (h31 : S_G31) (h64 : S_G64) (h74 : S_G74) (h75 : S_G75) : S_G76 := by
@@ -149,7 +134,7 @@ theorem G76_of'
   set Q := normalClosureIn H A with hQdef
   have hQH : Q ≤ H := G73.normalClosureIn_le H A
   have hHQ : H ≤ Subgroup.normalizer (Q : Set G) := G73.le_normalizer_normalClosureIn H A
-  have hAQ : A ≤ Q := (le_inf le_rfl hAH).trans (G73.inf_le_normalClosureIn H A)
+  have hAQ : A ≤ Q := (le_inf le_rfl hAH).trans (G55.inf_le_normalClosureIn H A)
   have hKH' := G73.isComponentOf_of_normalClosureIn hK
   have hKH : K ≤ H := hKH'.1
   have huniq : ∀ L : Subgroup G, GorensteinWalter.IsComponentOf L Q → L = K := by
@@ -191,7 +176,7 @@ theorem G76_of'
     CFSG.Walter.generalizedFittingSubgroupOf_inf_centralizer_le H
       ⟨(h64 G S A hG a haA ha1' H hH).1, haE⟩
   have hza : IsPGroup 2 (Subgroup.zpowers a) :=
-    G76.isPGroup_zpowers_of_pow_eq_one (e := 1) (by rw [pow_one]; exact hG.elem.2 a haA)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one]; exact hG.elem.2 a haA)
   have ha2 : a ∈ GorensteinWalter.qCoreOf H 2 :=
     CFSG.Walter.le_qCoreOf_of_le_fittingSubgroupOf Nat.prime_two
       (Subgroup.zpowers_le.mpr haF) hza (Subgroup.mem_zpowers a)
@@ -200,7 +185,7 @@ theorem G76_of'
     have : Group.IsNilpotent (GorensteinWalter.qCoreOf H 2) := hp.isNilpotent
     have h := CFSG.Walter.isComponentOf_commutator_eq_bot_of_isSolvable hKH' inferInstance
       (GorensteinWalter.qCoreOf_le H 2)
-      (GorensteinWalter.le_normalizer_of_isNormalIn (GorensteinWalter.qCoreOf_normal_in H 2))
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (GorensteinWalter.qCoreOf_normal_in H 2))
     exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h)
   have hHa : H ≤ Subgroup.centralizer ({a} : Set G) := by
     intro h hh
@@ -209,7 +194,7 @@ theorem G76_of'
       simpa using this
     have hR : IsPGroup 2 (A ⊔ GorensteinWalter.qCoreOf H 2 : Subgroup G) :=
       (G73.isPGroup hG).to_sup_of_normal_right' (GorensteinWalter.qCoreOf_isPGroup H 2)
-        (hAH.trans (GorensteinWalter.le_normalizer_of_isNormalIn
+        (hAH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local
           (GorensteinWalter.qCoreOf_normal_in H 2)))
     obtain ⟨T, hRT, hTcl⟩ := stronglyClosed_of_le_pGroup S hG.closed hR le_sup_left
     have hA' : h⁻¹ * a * h ∈ A := hTcl a haA h (hRT (Subgroup.mem_sup_right hO))
@@ -257,10 +242,10 @@ theorem G76_of'
     have hle : W.map (MulAut.conj m).toMonoidHom ≤ W := by
       rw [hWdef, Subgroup.map_iSup]
       refine iSup_le fun n => ?_
-      rw [CFSG.Walter.map_conj_map_conj]
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
       exact le_iSup (fun n : N => K.map (MulAut.conj (n : G)).toMonoidHom)
         ⟨m * n, N.mul_mem hm n.2⟩
-    exact CFSG.Walter.mem_normalizer_of_conj_mem' fun x hx => hle ⟨x, hx, rfl⟩
+    exact mem_normalizer_of_forall_conj_mem fun x hx => hle ⟨x, hx, rfl⟩
   have haN : a ∈ N := Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr
     fun x hx => congrArg Subtype.val (hG.elem.1.is_comm.comm ⟨x, hx⟩ ⟨a, haA⟩))
   have hHW : H ≤ Subgroup.normalizer (W : Set G) := by
@@ -275,7 +260,7 @@ theorem G76_of'
     have hWn : W.Normal := Subgroup.normalizer_eq_top_iff.mp hNWtop
     rcases hWn.eq_bot_or_eq_top with h0 | h0
     · exfalso
-      exact CFSG.Walter.ne_bot_of_isComponentOf hK (le_bot_iff.mp (h0 ▸ hKW))
+      exact Walter.Bender37.ne_bot_of_isComponentOf hK (le_bot_iff.mp (h0 ▸ hKW))
     · exact h0
   have hSA : (S : Subgroup G) ≤ Subgroup.centralizer (A : Set G) :=
     G76.le_centralizer_of_odd_index hG (by rw [hidx]; decide)
@@ -318,7 +303,7 @@ theorem G76_of'
           (Subgroup.zpowers ((n : G)⁻¹ * s * n)) := by
         intro s hs
         obtain ⟨e, he⟩ := S.isPGroup ⟨s, hs⟩
-        apply G76.isPGroup_zpowers_of_pow_eq_one (e := e)
+        apply GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := e)
         have hs2 : s ^ 2 ^ e = 1 := by
           have := congrArg Subtype.val he
           simpa using this

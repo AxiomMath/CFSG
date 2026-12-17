@@ -44,15 +44,6 @@ theorem eq_of_eqNL : ∀ {l m : List Nat}, eqNL l m = true → l = m
       change eqNL l m = true at h
       rw [Nat.eq_of_beq_eq_true hb, eq_of_eqNL h]
 
-theorem forceB_eq (y : Nat) (k : Nat → Bool) : forceB y k = k y := by
-  cases y <;> rfl
-
-theorem forceL_eq : ∀ (xs : List Nat) (k : List Nat → Bool), forceL xs k = k xs
-  | [], _ => rfl
-  | x :: xs, k => by
-    change forceB x (fun x' => forceL xs fun l => k (x' :: l)) = k (x :: xs)
-    rw [forceB_eq, forceL_eq]
-
 theorem runN_eq (O : Ops Nat V) : ∀ (prog : List Op) (R : List Nat) (k : List Nat → Bool),
     runN O prog R k = k (runL O prog R)
   | [], _, _ => rfl
@@ -61,15 +52,12 @@ theorem runN_eq (O : Ops Nat V) : ∀ (prog : List Op) (R : List Nat) (k : List 
     cases op with
     | mul i j t =>
       change forceB _ (fun a => forceL (R.set t a) _) = _
-      rw [forceB_eq, forceL_eq, runN_eq O prog]
+      rw [forceB_eq, CertificateChecks.KernelCensus.W4Ly.lyForceL_eq, runN_eq O prog]
       rfl
     | pow e i t =>
       change forceB _ (fun a => forceL (R.set t a) _) = _
-      rw [forceB_eq, forceL_eq, runN_eq O prog]
+      rw [forceB_eq, CertificateChecks.KernelCensus.W4Ly.lyForceL_eq, runN_eq O prog]
       rfl
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem fullK_of {A B : Nat} {P : Nat → Nat} {N : Nat} {J : J3Cert} {Lv Ev : Nat}
     {Rv : List Nat} (hL : lanesP P N = Lv) (hE : onesL N = Ev)
@@ -77,7 +65,7 @@ theorem fullK_of {A B : Nat} {P : Nat → Nat} {N : Nat} {J : J3Cert} {Lv Ev : N
     (hc : certN (opsF2K 80) Rv J.mcert = true) (hx : extraK J (P 0) Lv Ev Rv = true) :
     fullK A B P N J = true := by
   unfold fullK regsN
-  rw [strictB_eq, strictB_eq, runN_eq, hL, hE, hR, hc, hx]
+  rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, runN_eq, hL, hE, hR, hc, hx]
   rfl
 
 theorem extraK_of {J : J3Cert} {root L E : Nat} {R : List Nat}

@@ -3,6 +3,10 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7TwoLow
 public import CFSG.LieType.SeitzGeneration.ExcHigh.SpinFrameEven
 public import CFSG.LieType.SeitzGeneration.ExcHigh.SpinSingularEven
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public noncomputable section
 
@@ -33,7 +37,7 @@ theorem e7_conj_into_frame_five_even (hev : Even (Nat.card K)) (hpq : 5 ∣ Nat.
   have hp5p : (5 : ℕ).Prime := Nat.prime_five
   have hord := orderOf_eq_two_of_dvd_add_one hp5p (by norm_num) hpq
   have hpK : ¬ 5 ∣ Nat.card K := not_dvd_card_of_dvd_add_one hp5p hpq
-  have hpq1 := not_dvd_pred_of_dvd_add_one hp5p (by norm_num) hpq
+  have hpq1 := not_dvd_card_sub_one hp5p (by norm_num) hpq
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨m, hℓ, hm⟩ := FiniteField.card K (ringChar K)
   have hchar2 : ringChar K = 2 := by
@@ -90,7 +94,7 @@ theorem e7_conj_into_frame_five_even (hev : Even (Nat.card K)) (hpq : 5 ∣ Nat.
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv
   have hcardE' : Nat.card E' = 5 ^ 2 := by
-    rw [← card_map_eq_of_disjoint_ker ψ' hdisE', hmapE', hcardE1]
+    rw [← card_map_of_disjoint_ker ψ' hdisE', hmapE', hcardE1]
   have hlift : ∀ ε ∈ E, ∃ e ∈ E', ψ e = ε := by
     intro ε hε
     have : (⟨ε, hE_le hε⟩ : ψ.range) ∈ E1 := hε
@@ -141,7 +145,7 @@ theorem e7_conj_into_frame_five_even (hev : Even (Nat.card K)) (hpq : 5 ∣ Nat.
     obtain ⟨⟨a, s⟩, he, rfl⟩ := hlift ε hε
     have hs : s ∈ E₂ := ⟨(a, s), he, rfl⟩
     have hψe : ψ (a, s) = ρ a * Ψ s := rfl
-    rw [hψe, map_conj_mul, ← map_conj_map Ψ s U, hUn s hs]
+    rw [hψe, map_conj_mul_eq, ← k330c_map_conj_map Ψ s U, hUn s hs]
     exact map_conj_eq_of_commute _ _ (by
       rintro _ ⟨u, -, rfl⟩
       exact hcomm a u)

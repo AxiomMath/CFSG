@@ -93,7 +93,7 @@ theorem Sec4FSetup.d_swap (h : Sec4FSetup t L S z A B φ) (hT : Sec4FTwo A P x)
       rw [inv_inv] at h1
       rwa [show x⁻¹ * (x * e * x⁻¹) * x = e by group] at h1
     have hne : CFSG.conjugate A x ≠ A :=
-      fun hAx => hT.xM (mem_normalizer_of_conjugate_eq hAx)
+      fun hAx => hT.xM (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hAx)
     have he : sec4FD t φ x c ∈ CFSG.conjugate A x := by
       have hx : x * sec4FD t φ x c * x⁻¹ = sec4MPt t φ c := by rw [sec4FD]; group
       rw [mem_conjugate_iff, hx]

@@ -38,8 +38,8 @@ private theorem hmbS3_chart_e_x [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : F
     (hmbS3_chart hct hext Lx Ly Lz hx hy hz hxy hxz hyz hmxy hmxz hmyz hR).e
         ⟨x, Set.mem_insert_of_mem z (Set.mem_insert_of_mem y (Set.mem_singleton x))⟩ =
       Sum.inl (Sum.inl (0 : Fin 1)) := by
-  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbS3_range_e_one hx
-  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbS3_range_e_one hz
+  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbSP_range_e_one hx
+  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbSP_range_e_one hz
   let hyx : y ∉ ({x} : Set (Fin D.rank)) := fun h => hxy h.symm
   let hzJ₁ : z ∉ (insert y ({x} : Set (Fin D.rank))) := by
     intro h
@@ -87,7 +87,7 @@ private theorem hmbS3_chart_e_x [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : F
   rw [hmbSP_chart, ChamberIso.trans_e_apply]
   change ((prodChart (stdBuilding hct hext) hyx hcomm_xy ((g : K) : K ⧸ borel D H)).trans
       ((slChart hct hext Lx hJx g).prodCongr
-        (slChart hct hext Ly (hmbS3_range_e_one hy) g))).e
+        (slChart hct hext Ly (hmbSP_range_e_one hy) g))).e
       ⟨x, Set.mem_insert_of_mem y (Set.mem_singleton x)⟩ = Sum.inl (0 : Fin 1)
   rw [ChamberIso.trans_e_apply]
   have hinner : (prodChart (stdBuilding hct hext) hyx hcomm_xy ((g : K) : K ⧸ borel D H)).e
@@ -115,8 +115,8 @@ private theorem hmbS3_chart_e_y [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : F
     (hmbS3_chart hct hext Lx Ly Lz hx hy hz hxy hxz hyz hmxy hmxz hmyz hR).e
         ⟨y, Set.mem_insert_of_mem z (Set.mem_insert y {x})⟩ =
       Sum.inl (Sum.inr (0 : Fin 1)) := by
-  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbS3_range_e_one hx
-  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbS3_range_e_one hz
+  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbSP_range_e_one hx
+  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbSP_range_e_one hz
   let hyx : y ∉ ({x} : Set (Fin D.rank)) := fun h => hxy h.symm
   let hzJ₁ : z ∉ (insert y ({x} : Set (Fin D.rank))) := by
     intro h
@@ -161,7 +161,7 @@ private theorem hmbS3_chart_e_y [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : F
   rw [hmbSP_chart, ChamberIso.trans_e_apply]
   change ((prodChart (stdBuilding hct hext) hyx hcomm_xy ((g : K) : K ⧸ borel D H)).trans
       ((slChart hct hext Lx hJx g).prodCongr
-        (slChart hct hext Ly (hmbS3_range_e_one hy) g))).e
+        (slChart hct hext Ly (hmbSP_range_e_one hy) g))).e
       ⟨y, Set.mem_insert y {x}⟩ = Sum.inr (0 : Fin 1)
   rw [ChamberIso.trans_e_apply]
   have hinner : (prodChart (stdBuilding hct hext) hyx hcomm_xy ((g : K) : K ⧸ borel D H)).e
@@ -169,12 +169,12 @@ private theorem hmbS3_chart_e_y [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : F
     prodChart_e_self (hB := stdBuilding hct hext) (hz := hyx) (hcomm := hcomm_xy)
       (c := ((g : K) : K ⧸ borel D H))
   rw [hinner]
-  change Sum.inr ((slChart hct hext Ly (hmbS3_range_e_one hy) g).e ⟨y, rfl⟩) =
+  change Sum.inr ((slChart hct hext Ly (hmbSP_range_e_one hy) g).e ⟨y, rfl⟩) =
     Sum.inr (0 : Fin 1)
   congr 1
   rw [show (⟨y, rfl⟩ : ↥({y} : Set (Fin D.rank))) =
       ⟨Ly.e 0, by rw [hy]; exact Set.mem_singleton y⟩ from Subtype.ext hy.symm]
-  exact slChart_e_apply hct hext Ly (hmbS3_range_e_one hy) g 0
+  exact slChart_e_apply hct hext Ly (hmbSP_range_e_one hy) g 0
     (by rw [hy]; exact Set.mem_singleton y)
 
 private theorem hmbS3_chart_e_z [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : Fin D.rank}
@@ -188,8 +188,8 @@ private theorem hmbS3_chart_e_z [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : F
       residue (cs) (stdδ hct) (insert z (insert y {x})) ((g : K) : K ⧸ borel D H)) :
     (hmbS3_chart hct hext Lx Ly Lz hx hy hz hxy hxz hyz hmxy hmxz hmyz hR).e
         ⟨z, Set.mem_insert z (insert y {x})⟩ = Sum.inr (0 : Fin 1) := by
-  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbS3_range_e_one hx
-  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbS3_range_e_one hz
+  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbSP_range_e_one hx
+  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbSP_range_e_one hz
   let hyx : y ∉ ({x} : Set (Fin D.rank)) := fun h => hxy h.symm
   let hzJ₁ : z ∉ (insert y ({x} : Set (Fin D.rank))) := by
     intro h

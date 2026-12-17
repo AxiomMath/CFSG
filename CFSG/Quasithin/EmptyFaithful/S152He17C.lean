@@ -171,9 +171,9 @@ theorem false_of_partition {T Mc M H K₁ K₂ : Subgroup G} {π : ↥H →* W5}
       MulAction.stabilizer (Equiv.Perm (Fin 7)) P ⊓ alternatingGroup (Fin 7)) : False := by
   have hyM : y ∈ (M ⊓ g0Of T Mc M K₁) ⊓ Lc := Y_le_inf c hYL hyY
   have ha1 : conjAct V ⟨y, hyN⟩ ∈ autOn ((M ⊓ g0Of T Mc M K₁) ⊓ Lc) V :=
-    mem_autOn_iff_exists.mpr ⟨y, hyN, hyM, rfl⟩
+    FLc.mem_autOn_iff.mpr ⟨y, hyN, hyM, rfl⟩
   have ha2 : conjAct V ⟨y, hyN⟩ ∈ autOn (Lc ⊔ rOf T Mc M K₁) V :=
-    mem_autOn_iff_exists.mpr ⟨y, hyN, Subgroup.mem_sup_left (hYL hyY), rfl⟩
+    FLc.mem_autOn_iff.mpr ⟨y, hyN, Subgroup.mem_sup_left (hYL hyY), rfl⟩
   have hmem : (⟨conjAct V ⟨y, hyN⟩, ha2⟩ : ↥(autOn (Lc ⊔ rOf T Mc M K₁) V)) ∈
       (autOn ((M ⊓ g0Of T Mc M K₁) ⊓ Lc) V).subgroupOf (autOn (Lc ⊔ rOf T Mc M K₁) V) := ha1
   have he : e ⟨conjAct V ⟨y, hyN⟩, ha2⟩ ∈
@@ -225,7 +225,7 @@ theorem input15204BranchBQuasi_of_rest2
   have hRN : rOf T Mc M K₁ ≤ Subgroup.normalizer (Lc : Set G) := tail.hyp.radical.1.trans hNG
   obtain ⟨-, -, h3⟩ := hC27 G (g0Of T Mc M K₁) (rOf T Mc M K₁) (M ⊓ g0Of T Mc M K₁) Lc _
     tail.hyp tail.comp (isQuasisimple_quot tail.comp hq)
-    (CFSG.Quasithin.CT.CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
+    (CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
   have hrest := h G T Mc M H K₁ K₂ π c Lc tail hYL hnot hq
   rcases h3 with ⟨hblk, ha⟩ | hb | hc3 | hd | he | hf | hg | hh
   · rcases ha with ⟨hlin, -⟩ | ⟨hA5, -⟩ | ⟨hA7, -, e, P, hP, hmap⟩ | ⟨hA7, -, e, P, hP, hmap⟩

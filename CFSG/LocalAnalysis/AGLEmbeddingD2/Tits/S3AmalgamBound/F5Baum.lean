@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Pair
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -12,22 +13,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open CFSG.AGLEmbeddingD2.Tits.Msid
 section Abstract
 
 variable {W : Type*} [CommGroup W]
-
-theorem map_commV_conjAut (g : MulAut W) (L : Subgroup (MulAut W)) :
-    (commV L).map g.toMonoidHom = commV (B1.conjAut g L) := by
-  unfold commV
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext w
-  constructor
-  · rintro ⟨_, ⟨x, hx, v, rfl⟩, rfl⟩
-    refine ⟨g * x * g⁻¹, ?_, g v, ?_⟩
-    · rw [B1.mem_conjAut]; simpa [mul_assoc] using hx
-    · simp [mul_assoc]
-  · rintro ⟨y, hy, v, rfl⟩
-    rw [B1.mem_conjAut] at hy
-    refine ⟨_, ⟨g⁻¹ * y * g, hy, g⁻¹ v, rfl⟩, ?_⟩
-    simp [mul_assoc]
 
 theorem exists_mem_eq_on_commV {L : Subgroup (MulAut W)} (hnat : ActsAsNaturalL2 L (commV L))
     {s : MulAut W} (hs : (commV L).map s.toMonoidHom = commV L) :
@@ -48,7 +33,7 @@ theorem exists_mem_eq_on_commV {L : Subgroup (MulAut W)} (hnat : ActsAsNaturalL2
   let ψ : MulAut (Multiplicative (Fin 2 → ZMod 2)) := (φ.symm.trans ρ).trans φ
   obtain ⟨g, hg⟩ := B1.slHom_surjective ψ
   refine ⟨(e.symm g : L), (e.symm g).2, fun u hu => ?_⟩
-  have hu' : ((e.symm g : L) : MulAut W) u ∈ commV L := commV_invariant_of_mem (e.symm g).2 hu
+  have hu' : ((e.symm g : L) : MulAut W) u ∈ commV L := Quasithin.commV_apply_mem_of_mem (e.symm g).2 hu
   have h1 := hact (e.symm g) ⟨u, hu⟩ hu'
   rw [MulEquiv.apply_symm_apply] at h1
   have h2 : Multiplicative.ofAdd ((g : Matrix (Fin 2) (Fin 2) (ZMod 2)).mulVec
@@ -84,7 +69,7 @@ theorem mem_iSup_of_acts {I : Finset (Subgroup (MulAut W))} (hI : S3Family I) {s
         rcases Finset.mem_insert.1 hL with rfl | hLJ
         · show y (ℓ u) = s u
           rw [← hℓs u hu]
-          exact hy2 L hL₀I hL₀ _ (commV_invariant_of_mem hℓ hu)
+          exact hy2 L hL₀I hL₀ _ (Quasithin.commV_apply_mem_of_mem hℓ hu)
         · have hne : L ≠ L₀ := fun h => hL₀ (h ▸ hLJ)
           have hLI : L ∈ I := hJI (Finset.mem_insert_of_mem hLJ)
           show y (ℓ u) = s u
@@ -152,41 +137,9 @@ theorem exists_ne_one_fixed [Finite W] {P : Subgroup (MulAut W)} (hP : IsPGroup 
 
 end Abstract
 
-theorem isElemAbelian_closure {G : Type*} [Group G] {p : ℕ} {s : Set G}
-    (hc : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) (hp : ∀ a ∈ s, a ^ p = 1) :
-    IsElemAbelian p (Subgroup.closure s) := CFSG.Open.IsElemAbelian.closure_of_commute hc hp
-
 section GroupLevel
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_omegaOneCenter_of_centralizes {T V : Subgroup G} (hV : IsElemAbelian 2 V) (hVT : V ≤ T)
-    {v : G} (hv : v ∈ V) (hcent : ∀ j ∈ thompsonJ T, j * v = v * j) :
-    v ∈ omegaOneCenterOf (thompsonJ T) := by
-  obtain ⟨A, hA⟩ := exists_isMaxElemAbelian T
-  have hAJ : A ≤ thompsonJ T := B6.le_thompsonJ hA
-  have hv2 : v ^ 2 = 1 := hV.2 v hv
-  set B : Subgroup G := Subgroup.closure ((A : Set G) ∪ {v}) with hB
-  have hBel : IsElemAbelian 2 B := by
-    refine isElemAbelian_closure ?_ ?_
-    · rintro a (ha | rfl) b (hb | rfl)
-      · exact congrArg Subtype.val (hA.2.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-      · exact hcent a (hAJ ha)
-      · exact (hcent b (hAJ hb)).symm
-      · rfl
-    · rintro a (ha | rfl)
-      · exact hA.2.1.2 a ha
-      · exact hv2
-  have hBT : B ≤ T := (Subgroup.closure_le T).2 (by
-    rintro a (ha | rfl)
-    · exact hA.1 ha
-    · exact hVT hv)
-  have hAB : A ≤ B := fun a ha => Subgroup.subset_closure (Or.inl ha)
-  have hBA : Nat.card B ≤ Nat.card A := hA.2.2 B hBT hBel
-  have hAeq : A = B := Subgroup.eq_of_le_of_card_ge hAB hBA
-  have hvA : v ∈ A := hAeq ▸ Subgroup.subset_closure (Or.inr rfl)
-  refine Subgroup.subset_closure ⟨⟨hAJ hvA, ?_⟩, hv2⟩
-  exact Subgroup.mem_centralizer_iff.2 fun j hj => hcent j hj
 
 theorem S3Family.mem_commV_of_mem_iSup {W : Type*} [CommGroup W]
     {I : Finset (Subgroup (MulAut W))} (hI : S3Family I) {L : Subgroup (MulAut W)} (hL : L ∈ I)
@@ -204,7 +157,7 @@ theorem S3Family.mem_commV_of_mem_iSup {W : Type*} [CommGroup W]
     refine iSup₂_le fun L' hL' ℓ hℓ u hu => ?_
     by_cases h : L' = L
     · subst h
-      exact ⟨commV_invariant_of_mem hℓ hu, commV_invariant_of_mem (L'.inv_mem hℓ) hu⟩
+      exact ⟨Quasithin.commV_apply_mem_of_mem hℓ hu, Quasithin.commV_apply_mem_of_mem (L'.inv_mem hℓ) hu⟩
     · refine ⟨?_, ?_⟩
       · rw [hI.fixes_commV hL hL' (Ne.symm h) hℓ hu]; exact hu
       · rw [hI.fixes_commV hL hL' (Ne.symm h) (L'.inv_mem hℓ) hu]; exact hu
@@ -280,7 +233,7 @@ theorem ffBaumStar : FFBaumStar := by
   have hF : CharTwo M := hc.glob.charTwo M hc.esc.maxTwoLocal_M.1
   obtain ⟨hle, -, -⟩ := conjClosure_isTwoReducedIn_of_charTwo hT hF (le_refl _)
   have hVT : conjClosure (quasithinOmegaOneCenter T) M ≤ T :=
-    hle.trans (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT))
+    hle.trans (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT))
   exact autI_baum_le_autI_thompsonJ hMN hT hVT hfam hJM
     (thompsonJ_le_thompsonJ_of_isSylowTwoOf hT) hperm
 

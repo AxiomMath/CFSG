@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Item812Res11ProofBMemY
 import CFSG.RankThree.PartTwo.Sec8.Item812Res5ProofSp62
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62
 import CFSG.RankThree.PartTwo.Sec8.Item812Res5ProofWreath
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -77,7 +78,7 @@ theorem kF812E27PerfCent_holds : KF812E27PerfCent := by
       (alternatingGroup (Fin 9)).subtype_injective.comp e.injective
     refine mem_zpowers_of_map f hf ?_ hSE hS9 huE hvE huS hvS hP₁ hP₂ hSH₁ hSH₂ hH₁ hH₂
     intro S' H₁' H₂' u' v' _ hS'9 hu'E hv'E hu'S hv'S hP₁' hP₂' hS'H₁ hS'H₂ hH₁' hH₂'
-    exact mem_zpowers_of_perm9 (Item812Res5.isElemAbelian_map_hom f hE)
+    exact mem_zpowers_of_perm9 (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map f hE)
       (by rw [Subgroup.card_map_of_injective hf, hE27]) hS'9 hu'E hv'E hu'S hv'S hP₁' hP₂' hS'H₁
       hS'H₂ hH₁' hH₂'
   · set e' : M ≃* CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two.H6 :=
@@ -85,7 +86,7 @@ theorem kF812E27PerfCent_holds : KF812E27PerfCent := by
     refine mem_zpowers_of_map e'.toMonoidHom e'.injective ?_ hSE hS9 huE hvE huS hvS hP₁ hP₂ hSH₁
       hSH₂ hH₁ hH₂
     intro S' H₁' H₂' u' v' hS'E hS'9 hu'E hv'E hu'S hv'S hP₁' hP₂' hS'H₁ hS'H₂ hH₁' hH₂'
-    exact mem_zpowers_of_H6 (Item812Res5.isElemAbelian_map_hom e'.toMonoidHom hE)
+    exact mem_zpowers_of_H6 (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map e'.toMonoidHom hE)
       (by rw [Subgroup.card_map_of_injective e'.injective, hE27]) hS'E hS'9 hu'E hv'E hu'S hv'S
       hP₁' hP₂' hS'H₁ hS'H₂ hH₁' hH₂'
 

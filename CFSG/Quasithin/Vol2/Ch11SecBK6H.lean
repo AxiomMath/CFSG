@@ -49,7 +49,7 @@ theorem r2Gen_sp4 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSp4 L V n) {A : S
       V ⊓ Subgroup.centralizer (B : Set G) := by
   obtain ⟨_, K, _, _, _, hK, π, f, hf, g, -, -, hV₂⟩ := K7.exists_coord_flag24 hfl hk
   have hZ : ∀ h ∈ autOn L V, ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V, h z = z :=
-    fun h hh z hz => SecA.autOn_fixes_cV h hh z hz
+    fun h hh z hz => K7.fix_of_autOn h hh z hz
   choose x y z hxyz using fun a : ↥A => K7.exists_qSp_of_mem_r2 hfl hK hf hV₂ (hAR a.2)
   have huniq : ∀ a b c a' b' c' : K,
       ((π (g * qSp a b c * g⁻¹) : ↥(autOn L V)) : MulAut ↥V) =

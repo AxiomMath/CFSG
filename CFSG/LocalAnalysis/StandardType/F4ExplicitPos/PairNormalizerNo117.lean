@@ -34,7 +34,7 @@ theorem f4_borelGroup_le_normalizer_Uθ :
       subst hβ
       exact absurd hr (not_isRoot_nsmul_add_nsmul_highRoot hα.2 ha hb))
   refine sup_le ?_ ?_
-  · exact CFSG.StandardType.RootCentExc.torusGroup_le_normalizer_rootSubgroup
+  · exact QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup
       (isRoot_highRoot Tag.F4)
   · have hnorm := (Subgroup.normal_subgroupOf_iff_le_normalizer hmain.1).1 hmain.2
     rwa [show rootSpan Tag.F4 K {highRoot Tag.F4} =
@@ -88,7 +88,7 @@ theorem f4_Pθ_le_normalizer_Uθ :
     Pθ Tag.F4 K ≤ Subgroup.normalizer (Uθ Tag.F4 K : Set (ModGL Tag.F4 K)) := by
   refine sup_le (f4_borelGroup_le_normalizer_Uθ (K := K)) ((Subgroup.closure_le _).2 ?_)
   rintro _ ⟨j, hj, rfl⟩
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [map_conj_weylElt_rootSubgroup K j (isRoot_highRoot Tag.F4),
     reflect_highRoot_of_ne Tag.F4 j hj]
 

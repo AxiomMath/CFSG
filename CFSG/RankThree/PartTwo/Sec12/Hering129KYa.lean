@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvShape
 public import CFSG.RankThree.PartTwo.Sec12.Hering129HLift
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,25 +14,6 @@ open CFSG.RankThree.LocalRank
 namespace Hering129KYa
 
 open scoped MatrixGroups
-
-theorem center_eq_one_of_pow_three {K : Type} [Field K] {z : SL(2, K)}
-    (hz : z ∈ Subgroup.center SL(2, K)) (h3 : z ^ 3 = 1) : z = 1 := by
-  obtain ⟨r, hr2, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz
-  rw [Fintype.card_fin] at hr2
-  have hm : (Matrix.scalar (Fin 2) r) ^ 3 = 1 := by
-    rw [hrz, ← Matrix.SpecialLinearGroup.coe_pow, h3, Matrix.SpecialLinearGroup.coe_one]
-  rw [← map_pow] at hm
-  have hr3 : r ^ 3 = 1 := by
-    have h1 : Matrix.scalar (Fin 2) (r ^ 3) = Matrix.scalar (Fin 2) (1 : K) := by
-      rw [map_one]
-      exact hm
-    exact Matrix.scalar_inj.mp h1
-  have hr1 : r = 1 := by
-    rw [pow_succ, hr2, one_mul] at hr3
-    exact hr3
-  apply Subtype.ext
-  rw [← hrz, hr1, map_one]
-  rfl
 
 theorem projSL_two_eq_range (K : Type) [Field K] :
     CFSG.PGLModel.projSL 2 K = (Matrix.SpecialLinearGroup.toPGL :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbLinThreeAut
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -155,7 +156,7 @@ theorem exists_aut_plane_to_point :
       (projStabilizer W).map (dualAut 3 K).toMonoidHom = projStabilizer (dotOrth W) :=
     htrans.2.2.2.2.2.2.2.2.1
   refine ⟨conjAut 3 K wGL * dualAut 3 K, ?_⟩
-  rw [map_toMonoidHom_mul', h9, h7, map_dotOrth_flagSpace_two]
+  rw [map_mulAut_mul, h9, h7, map_dotOrth_flagSpace_two]
 
 end Duality
 

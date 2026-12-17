@@ -71,7 +71,6 @@ public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofL3
 public import CFSG.RankThree.PartTwo.Sec8.Item86ResProofTwo
 public import CFSG.RankThree.PartTwo.Sec8.Steps
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeNormalExtension
 public import Certificates.Certificate100
@@ -90,6 +89,9 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -110,7 +112,7 @@ theorem card_le_nine_of_cyclicSylow_outThreeCyclic {Y : Type} [Group Y] [Finite 
     have hk : ∀ β ∈ B, ∃ k < 3, τ ^ k * β ∈ (MulAut.conj : Y →* MulAut Y).range := fun β hβ =>
       hO τ β (congrArg Subtype.val (hB.1.is_comm.comm ⟨τ, hτB⟩ ⟨β, hβ⟩)) (hB.2 τ hτB)
         (hB.2 β hβ) hτ
-    have hle3 := KFacts.card_le_three_mul_card_inf_of_forall_pow_mul_mem hτB hk
+    have hle3 := card_le_three_mul_card_inf_of_pow_mul_mem hτB hk
     have hD := Sec8.Item82Proof.card_inf_inner_le_three hS
       (fun α hα => hB.2 α (Subgroup.mem_inf.mp hα).1) inf_le_right
     omega
@@ -189,7 +191,7 @@ theorem seitz27_projSp_prime {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) {X : Type} [
   have hZY : Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ :=
     CFSG.LieType.SeitzGeneration.center_statedProj_statedSp_eq_bot (by norm_num)
   have hZP : Subgroup.center (CFSG.PGLModel.projSp 2 F) = ⊥ :=
-    KFacts.KS14.center_eq_bot_of_mulEquiv eP hZY
+    GorensteinWalter.center_eq_bot_of_mulEquiv eP hZY
   have hsY : IsSimpleGroup (StatedProj (StatedSp 2 F)) :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp F 2 (by norm_num)
       (Or.inl (Or.inr h4))
@@ -202,7 +204,7 @@ theorem seitz27_projSp_prime {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) {X : Type} [
     fun B hB => by simpa using Sec4.Res4Three.card_le_nine_of_pRank_le_two hR B hB
   have hinj : Function.Injective (QuotientGroup.mk' (Subgroup.center (CFSG.PGLModel.projSp 2 F))) := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hZP]
-  have hRP : RankLE2 3 (CFSG.PGLModel.projSp 2 F) := RankLE2.of_injective _ hinj hRQ
+  have hRP : RankLE2 3 (CFSG.PGLModel.projSp 2 F) := HardMathSupport.Curtis.Coordinator.SeitzOuter.rankLE2_of_injective _ hinj hRQ
   have hRY : RankLE2 3 (StatedProj (StatedSp 2 F)) := RankLE2.of_mulEquiv eP hRP
   exact seitz27_of_mulEquiv (e.trans eP)
     (seitz27_of_allInner hZY (psp4_prime_order_three_inner hp3 hF) (hinner_of_rankLE2 hRY))

@@ -101,7 +101,7 @@ theorem scalar_gram (c : K) :
 theorem scalarSim_mem (c : Kˣ) :
     SemidirectProduct.inl (GeneralLinearGroup.scalar (HypIndex r ε) c) ∈
       semilinearSimilitudes h r ε :=
-  ⟨h.norm c, norm_ne_zero_of_ne_zero h c.ne_zero, h.mem_fixedField.mp (h.norm_mem_fixedField c),
+  ⟨h.norm c, LieType.SeitzGeneration.singerU_norm_ne_zero h c.ne_zero, h.mem_fixedField.mp (h.norm_mem_fixedField c),
     by rw [SemidirectProduct.left_inl, GeneralLinearGroup.coe_scalar]; exact scalar_gram h c⟩
 
 variable (hr : 1 ≤ r) (hε : ε ≤ 1)
@@ -200,3 +200,21 @@ theorem odd_unitary_automorphism_semilinear_representation (h : UnitaryFieldData
     rw [h1, scalar_apply, smul_one_eq_diagonal]
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.NearModels.UnitaryAut
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] {r : ℕ} {ε : ℕ}
+
+public theorem toLin_mem_sesqUnitaryGroup_iff_mem_hypUnitary (h : UnitaryFieldData p f K)
+    (g : GL (HypIndex r ε) K) :
+    Matrix.GeneralLinearGroup.toLin g ∈ sesqUnitaryGroup (hypForm h r ε) ↔
+      g ∈ hypUnitary h r ε := by
+  rw [mem_sesqUnitaryGroup, mem_hypUnitary, ← gramForm_isometry_iff]
+  simp only [Matrix.GeneralLinearGroup.coe_toLin, Matrix.mulVecLin_apply]
+
+end CFSG.SignalizerFunctorTheorem.NearModels.UnitaryAut

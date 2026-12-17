@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.A2ModSLd
 public import CFSG.Blueprint.Catalog
 public import CFSG.LieType.Universal.SpecialLinearExtras
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -12,19 +14,13 @@ open Matrix CFSG.Assembly.LowTwoRank
 
 variable {n : ℕ}
 
-theorem eq_zero_or_eq_one_of_card_two {F : Type*} [Field F] [Finite F] (hF : Nat.card F = 2)
-    (x : F) : x = 0 ∨ x = 1 := by
-  rcases zmodTwo_eq_zero_or_one (ringEquivZModTwo F hF x) with h | h
-  · exact .inl ((map_eq_zero_iff _ (ringEquivZModTwo F hF).injective).mp h)
-  · exact .inr ((ringEquivZModTwo F hF).injective (h.trans (map_one _).symm))
-
 theorem sl_center_eq_bot_of_card_two {F : Type*} [Field F] [Finite F] (hF : Nat.card F = 2) :
     Subgroup.center (Matrix.SpecialLinearGroup (Fin n) F) = ⊥ := by
   refine (Subgroup.eq_bot_iff_forall _).2 fun A hA => ?_
   obtain ⟨r, hr, hA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact Subsingleton.elim _ _
-  rcases eq_zero_or_eq_one_of_card_two hF r with rfl | rfl
+  rcases eq_zero_or_eq_one_of_natCard_two hF r with rfl | rfl
   · rw [Fintype.card_fin, zero_pow hn.ne'] at hr
     exact absurd hr zero_ne_one
   · exact Subtype.ext (by rw [← hA, map_one, Matrix.SpecialLinearGroup.coe_one])
@@ -69,10 +65,6 @@ theorem statedClassicalModel_of_mulEquiv {X : Type} [Group X] {m : ℕ} (hm : 3 
   ⟨statedLieAdmissible_PSL_two_one hm, ZMod 2, inferInstance, inferInstance,
     by rw [Nat.card_zmod, pow_one],
     ⟨e.trans (statedProjSLEquiv m (ZMod 2) (Nat.card_zmod 2)).symm⟩⟩
-
-theorem lieModel_of_mulEquiv {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m)
-    (e : X ≃* Matrix.SpecialLinearGroup (Fin m) (ZMod 2)) : CFSG.Blueprint.LieModel X .PSL m 2 1 :=
-  .inl ⟨by decide, statedClassicalModel_of_mulEquiv hm e⟩
 
 theorem modelsLieModel_of_mulEquiv {X : Type} [Group X] {m : ℕ} (hm : 3 ≤ m)
     (e : X ≃* Matrix.SpecialLinearGroup (Fin m) (ZMod 2)) : CFSG.Models.LieModel X .PSL m 2 1 :=

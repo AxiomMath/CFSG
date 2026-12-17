@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.Co1FiveK.Glue
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -12,16 +14,6 @@ open CFSG.KC.Enum CFSG.KS.Raw CFSG.KS.SporSch.M24 CFSG.KC.Co1FiveK Timmesfeld.Co
   CFSG.Sporadic.Co1Schreier.Native
 open CFSG.KC.Co1B (mulWK)
 open CFSG.KC.Co1F2 (getL)
-
-theorem bIf_split {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true → t = true) ∧ (c = false → e = true) := by
-  cases c
-  · exact ⟨fun h' => absurd h' (by simp), fun _ => h⟩
-  · exact ⟨fun _ => h, fun h' => absurd h' (by simp)⟩
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := by simpa using h
-
-theorem blt_of_lt {a b : Nat} (h : a < b) : Nat.blt a b = true := by simpa using h
 
 theorem AT_eq {k : Nat} (hk : k < 125) : a0Row rs k = unpack 24 24 (AT k) := by
   rewrite [a0Row_rs, AT_a0K hk]
@@ -48,18 +40,18 @@ theorem fusOK_true : fusOK rs = true := by
       exact pts_qTree hi'
     rewrite [hq]
     have h := MatL.allN_iff.1 kFus i (qN ▸ hi')
-    rewrite [MatL.strictB_eq] at h
+    rewrite [CFSG.KC.C690.gcSB] at h
     generalize getL 0 FW.W i = c at h
-    obtain ⟨hlo, hhi⟩ := bIf_split h
+    obtain ⟨hlo, hhi⟩ := CFSG.KC.Co2R3.Snd.bif_true h
     by_cases hc : c < 125
     · left
-      rewrite [Nat.eq_of_beq_eq_true (hlo (blt_of_lt hc))]
+      rewrite [Nat.eq_of_beq_eq_true (hlo (CFSG.blt_t hc))]
       exact mem_a0 hc
     · right
-      have h2 := hhi (Bool.eq_false_iff.2 fun h' => hc (lt_of_blt h'))
-      rewrite [MatL.strictB_eq, MatL.strictB_eq] at h2
+      have h2 := hhi (Bool.eq_false_iff.2 fun h' => hc (CFSG.KS.Co2LE.blt_lt' h'))
+      rewrite [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at h2
       obtain ⟨hy, he⟩ := MatS.bAnd_split h2
-      have hy' : (c - 125) / 20 < QT.N := qN ▸ lt_of_blt hy
+      have hy' : (c - 125) / 20 < QT.N := qN ▸ CFSG.KS.Co2LE.blt_lt' hy
       have hj : (c - 125) % 20 < 20 := Nat.mod_lt _ (by norm_num)
       rewrite [List.mem_flatMap]
       refine ⟨(c - 125) % 20, List.mem_range.2 hj, ?_⟩
@@ -70,7 +62,7 @@ theorem fusOK_true : fusOK rs = true := by
       rewrite [idxR_get hj, rowAt_rs (by omega), pow_unpack, mul_unpackW, mul_unpackW, ← he']
       rfl
   · have hC := MatL.allN_iff.1 kConj j hj
-    rewrite [MatL.strictB_eq] at hC
+    rewrite [CFSG.KC.C690.gcSB] at hC
     obtain ⟨hk, he⟩ := MatS.bAnd_split hC
     obtain ⟨hm, hi⟩ := inv_rs (k := idxC.getD j 0) (by rewrite [idxC_get hj]; omega)
     refine ⟨by rewrite [hm]; exact beq_self_eq_true _, ?_⟩
@@ -79,7 +71,7 @@ theorem fusOK_true : fusOK rs = true := by
     have e : mulWK (mulWK (D.M (93 + j)) (D.M (73 + j))) (D.MI (93 + j)) = AT (getL 0 FW.C j) :=
       Nat.eq_of_beq_eq_true he
     rewrite [e]
-    exact mem_a0 (lt_of_blt hk)
+    exact mem_a0 (CFSG.KS.Co2LE.blt_lt' hk)
 
 theorem plane_gens (τ : Nat) :
     [a0Row rs (repA.getD τ 0), a0Row rs (repB.getD τ 0)].toArray = gensArr 2 (PG τ) := by
@@ -106,10 +98,10 @@ theorem planeOK_true : planeOK rs = true := by
     rewrite [List.mem_range] at hp
     obtain ⟨hn, hc⟩ := MatS.bAnd_split (MatL.allN_iff.1 kPl p hp)
     unfold conjP at hc
-    rewrite [MatL.strictB_eq] at hc
+    rewrite [CFSG.KC.C690.gcSB] at hc
     obtain ⟨hlt, hc⟩ := MatS.bAnd_split hc
     obtain ⟨hα, hβ⟩ := MatS.bAnd_split hc
-    have hpc : idxPC.getD p 0 < 137 := lt_of_blt hlt
+    have hpc : idxPC.getD p 0 < 137 := CFSG.KS.Co2LE.blt_lt' hlt
     obtain ⟨hm, hi⟩ := inv_rs hpc
     dsimp only
     simp only [Bool.and_eq_true]
@@ -133,15 +125,6 @@ theorem planeOK_true : planeOK rs = true := by
     · exact plane_tree hN.1.1 kPT0
     · exact plane_tree hN.1.2 kPT1
     · exact plane_tree hN.2 kPT2
-
-theorem globalOK_eq_true :
-    globalOK CFSG.Sporadic.Co1.Native.co1Data.rowsA CFSG.Sporadic.Co1.Native.co1Data.rowsB = true := by
-  unfold globalOK
-  dsimp only
-  rewrite [gDag_eq]
-  dsimp only
-  rewrite [qOK_true, a0OK_true, fusOK_true, planeOK_true]
-  rfl
 
 end CertificateChecks.KernelCo1FiveK
 

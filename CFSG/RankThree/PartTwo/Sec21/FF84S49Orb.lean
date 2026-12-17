@@ -23,7 +23,7 @@ attribute [local instance] Classical.propDecidable
 
 omit [Finite G] in
 theorem conj_mem_cen_iff (g x z : G) : g * z * g⁻¹ ∈ Cen (g * x * g⁻¹) ↔ z ∈ Cen x := by
-  rw [cen_conjBy, mem_conjBy_iff]
+  rw [S3.Cen_conjBy, StandardType.GGFF.mem_conjBy]
   have e : g⁻¹ * (g * z * g⁻¹) * g = z := by group
   rw [e]
 
@@ -41,7 +41,7 @@ omit [Finite G] in
 theorem op2_cen_of_reach {S : Subgroup G} {g x s : G} (hg : g ∈ Nor S) (hgx : g * x * g⁻¹ = s)
     (hs : Op 2 (Cen s) = S) : Op 2 (Cen x) = S := by
   have h1 : Op 2 (Cen s) = conjBy g (Op 2 (Cen x)) := by
-    rw [← hgx, cen_conjBy, op2_conjBy]
+    rw [← hgx, S3.Cen_conjBy, op2_conjBy]
   rw [hs] at h1
   have h2 : conjBy g S = S := mem_nor_iff_conjBy.1 hg
   apply conjBy_inj (y := g)
@@ -261,8 +261,8 @@ theorem S49_S6 (hA : A8Model L) (hodd : A_cent_A5_odd_stmt) {s₀ : G}
     have := le_nor_op2 (Cen s₀)
     rwa [hS] at this
   have hHN : H ≤ Nor (H ⊓ Op 2 (Nor U)) := fun g hg =>
-    nor_inf (Subgroup.le_normalizer hg) (hCenN (hHc hg))
-  exact normal_two_of_S6 e inf_le_left hHN ((op2_isPGroup _).to_le inf_le_right)
+    FF79.nor_inf (Subgroup.le_normalizer hg) (hCenN (hHc hg))
+  exact normal_two_of_S6 e inf_le_left hHN ((S3.S36_op2_isPGroup _).to_le inf_le_right)
 
 theorem S49_orbits (hA : A8Model L) (hP : A_PiStar_stmt)
     (hT : A_transv_stmt) (hodd : A_cent_A5_odd_stmt) :

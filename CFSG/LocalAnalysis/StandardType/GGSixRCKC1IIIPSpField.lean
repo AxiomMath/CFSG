@@ -75,7 +75,7 @@ theorem field_eq_one_of_row_III_of_native_PSp
         apply le_antisymm ?_ bot_le
         have hbot : Subgroup.center (ggU .PSp n f).K = ⊥ := by
           change Subgroup.center (StatedSp n (GaloisField 2 f)) = ⊥
-          exact CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot n
+          exact LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n
         exact hφk.trans hbot.le
       have hNoA6' : IsEmpty (↥J' ≃* alternatingGroup (Fin 6)) := by
         refine ⟨fun η => ?_⟩
@@ -157,7 +157,7 @@ theorem field_eq_one_of_row_III_of_native_PSp
       rw [← hsum]
       exact hJe
     obtain ⟨k, ι, -, -, -, hcent, hιrange, -⟩ :=
-      exists_blockModel_dualPair_PSp_explicit n f S hSp hS he hpair hdeg1 hJe'
+      ClassicalPosition.bmDPS_dualPair_PSp_explicit_aux n f S hSp hS he hpair hdeg1 hJe'
     let ιA : (ggU .PSL (k + 1) f).K →* (ggU .PSp n f).K := ι
     let ν : (ggU .PSL (k + 1) f).K →* X := φ.comp ιA
     have hνr : ν.range = J'.map φ := by

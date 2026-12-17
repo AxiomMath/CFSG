@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item134ONProof
 public import CFSG.RankThree.PartTwo.Sec10.Step1012ClaimKProofTriple
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR1Gen
 public import CFSG.HardMathSupport.Solomon.Coordinator.ON25Local
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -49,7 +50,7 @@ theorem gfr1_quasi_of_cases {X : Type} [Group X] (h : IsHatON X ∨ IsHatSix X) 
       have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .ONan) :=
         CFSG.Sporadic.ON.isSimpleGroup_ON
       exact ⟨hperf, (iso.trans b'.symm).isSimpleGroup⟩
-    · have := on25_alt6_simple
+    · have := isSimpleGroup_alt6
       exact ⟨hperf, iso.isSimpleGroup⟩
   · rw [← hcard]
     exact Subgroup.card_subgroup_dvd_card _
@@ -60,7 +61,7 @@ theorem gfr1_centralizer_decomp {Y : Type} [Group Y] [Finite Y] (hY : IsHatON Y)
     ∃ K : Subgroup Y, Subgroup.centralizer ({g} : Set Y) = Subgroup.zpowers g ⊔ K ∧
       Subgroup.center Y ≤ K ∧ (IsHatON ↥K ∨ IsHatSix ↥K) := by
   by_cases hgc : g ∈ Subgroup.center Y
-  · refine ⟨⊤, ?_, le_top, Or.inl (gfr1_isHatON_of_equiv Subgroup.topEquiv.symm hY)⟩
+  · refine ⟨⊤, ?_, le_top, Or.inl (LocalBalance.isHatON_of_mulEquiv Subgroup.topEquiv.symm hY)⟩
     rw [sup_top_eq]
     refine top_unique fun x _ => ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -100,7 +101,7 @@ theorem gapFinalLayerON_holds : GapFinalLayerON := by
   have hg3 : g ^ 3 = 1 := by
     have h1 : MulAut.conj (g ^ 3) = 1 := by rw [map_pow, ← hαg, hα]
     have h2 : g ^ 3 ∈ Subgroup.center Y :=
-      CFSG.RankThree.PartTwo.Sec10.Step1012ClaimKProof.conj_eq_one_iff.1 h1
+      ii4_conj_eq_one_iff_mem_center.1 h1
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have h3 : (g ^ 3) ^ 3 = 1 := by
       have h := pow_card_eq_one' (G := Subgroup.center Y) (x := ⟨g ^ 3, h2⟩)
@@ -127,7 +128,7 @@ theorem gapFinalLayerON_holds : GapFinalLayerON := by
   rw [huniq J hJ]
   refine ⟨hZK, ?_⟩
   rcases hKtype with h | h
-  · exact Or.inl (gfr1_isHatON_of_equiv (gfr1_barOf_equiv hq hZp h3).symm h)
+  · exact Or.inl (LocalBalance.isHatON_of_mulEquiv (gfr1_barOf_equiv hq hZp h3).symm h)
   · exact Or.inr (gfr1_isHatSix_of_equiv (gfr1_barOf_equiv hq hZp h3).symm h)
 
 end

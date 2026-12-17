@@ -38,9 +38,6 @@ theorem uSub_eq {x : SL2 F} (hx : x ∈ uSub F) : ∃ c, x = sl2U c := by
   obtain ⟨h00, h11, h10⟩ := hx
   fin_cases i <;> fin_cases j <;> simp [h00, h11, h10]
 
-theorem sl2U_mem_uSub (c : F) : sl2U c ∈ uSub F := by
-  simp [uSub]
-
 end SL2Aux
 
 theorem sl2_cross_dim :

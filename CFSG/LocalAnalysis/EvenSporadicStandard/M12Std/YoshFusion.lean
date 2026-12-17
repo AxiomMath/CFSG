@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshLemma5
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,7 +59,7 @@ theorem conjugatesTo_sound (hsz : (nGens α k).size = 9)
   obtain ⟨T, hT, he⟩ := Array.any_eq_true'.1 h
   obtain ⟨hrep, -⟩ := (nEnum_spec hnC).rep_mem hT
   have hc := rep_conjT (by norm_num) hrep h1
-  exact ⟨tablePerm 16 T, mem_NG_of_mem_nEnum hsz hnC hT, (tblEq_iff_eq hc h2).1 he⟩
+  exact ⟨tablePerm 16 T, mem_NG_of_mem_nEnum hsz hnC hT, (KS.Tbl.tblEq_iff_eq hc h2).1 he⟩
 
 theorem commutator_fst (p q : Multiplicative (ZMod 2) × G12) :
     (⁅p, q⁆ : Multiplicative (ZMod 2) × G12).1 = 1 := by
@@ -159,7 +163,7 @@ theorem sigma_rel (hα : α < 2) (hsig : sigmaQCheck α = true)
     List.mem_map.2 ⟨j, List.mem_finRange j, rfl⟩
   unfold sigmaQCheck wordsTrivial at hsig
   have h1 := qTrivial hα hα (gen4 e₀ d) hrel (List.all_eq_true.1 hsig _ hmem)
-  rw [lift_mk_append, lift_mk_append, lift_mk_append, lift_mk_invW, lift_mk_single_inv,
+  rw [ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_mk_single_inv,
     lift_mk_single, lift_gen4_substW_toQ hα _ h7a, lift_gen4_substW_toQ hα _ h7b] at h1
   have h2 := lift_comp_substW (MonoidHom.id G) (jgenW α) (gen5 e₀ d α α) (sgenW α j)
   simp only [MonoidHom.id_apply] at h2
@@ -275,7 +279,7 @@ theorem isSqN_sound (D : FusionData α k) {w : List (Fin 9 × Bool)}
   obtain ⟨hrep, -⟩ := (nEnum_spec D.hnC).rep_mem hT
   have hc := hrep.compT hrep
   exact ⟨tablePerm 16 T, mem_NG_of_mem_nEnum D.hsz D.hnC hT,
-    (tblEq_iff_eq hc (rep_nT D.hsz D.hnC w)).1 he⟩
+    (KS.Tbl.tblEq_iff_eq hc (rep_nT D.hsz D.hnC w)).1 he⟩
 
 theorem isCommN_sound (D : FusionData α k) {w : List (Fin 9 × Bool)}
     (h : isCommN α k (nT α k w) = true) :
@@ -293,7 +297,7 @@ theorem isCommN_sound (D : FusionData α k) {w : List (Fin 9 × Bool)}
   refine ⟨tablePerm 16 A, mem_NG_of_mem_nEnum D.hsz D.hnC hAL, tablePerm 16 B,
     mem_NG_of_mem_nEnum D.hsz D.hnC hBL, ((commTT_iff hw hrepA).1 hAc).symm,
     ((commTT_iff hw hrepB).1 hBc).symm, ?_⟩
-  exact (tblEq_iff_eq (rep_commutatorT (by norm_num) hrepA hrepB) hw).1 he
+  exact (KS.Tbl.tblEq_iff_eq (rep_commutatorT (by norm_num) hrepA hrepB) hw).1 he
 
 theorem witness_not_isConj (D : FusionData α k) (E : NEmb e₀ d α k) (he2 : orderOf e = 2)
     {w : List (Fin 9 × Bool)} (h : witnessOK α k (nT α k w) = true) :
@@ -344,12 +348,6 @@ theorem badReps_not_isConj (D : FusionData α k) (E : NEmb e₀ d α k) (he2 : o
   have h2 := chainRun_sound D E c.2 _ _ hrun
   exact h1 (hconj.trans h2.symm)
 
-theorem orderOf_isConj {x y : G} (h : IsConj x y) : orderOf y = orderOf x := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  rw [← hc]
-  have := (MulAut.conj c).orderOf_eq x
-  simpa [MulAut.conj_apply] using this
-
 theorem mem_classTabs (D : FusionData α k) {w : List (Fin 9 × Bool)} {T : Table}
     (hT : T ∈ classTabs α k (nT α k w)) :
     ∃ m : Equiv.Perm (Fin 16), m ∈ NG α k ∧ Rep 16 T (m * wp α k w * m⁻¹) := by
@@ -366,7 +364,7 @@ theorem classTabs_conj (D : FusionData α k) (E : NEmb e₀ d α k) {w : List (F
   obtain ⟨m, hm, hrep⟩ := mem_classTabs D hT
   have hmem : m * wp α k w * m⁻¹ ∈ NG α k :=
     (NG α k).mul_mem ((NG α k).mul_mem hm (wp_mem α k w)) ((NG α k).inv_mem hm)
-  have hseq : m * wp α k w * m⁻¹ = s := rep_unique hrep hs
+  have hseq : m * wp α k w * m⁻¹ = s := TwoFi22.DS81.RouteP.Model.rep_unique hrep hs
   subst hseq
   refine ⟨hmem, ?_⟩
   have h1 := E.isConj_of_conj hm (wp_mem α k w) hmem rfl

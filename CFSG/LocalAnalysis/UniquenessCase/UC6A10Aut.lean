@@ -76,7 +76,7 @@ theorem perm_commute_S₀ (σ : Perm (Fin 10))
     exact absurd hcτ.eq hne
 
 theorem aut_fix_S₀ (α : MulAut A10) (hα : ∀ e ∈ S₀, α e = e) : ∃ e ∈ S₀, α = MulAut.conj e := by
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation (n := 10) (Or.inr (by norm_num)) α
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (n := 10) (Or.inr (by norm_num)) α
   have hcomm : ∀ e ∈ S₀, σ * (e : Perm (Fin 10)) = (e : Perm (Fin 10)) * σ := by
     intro e he
     have h1 := hσ e

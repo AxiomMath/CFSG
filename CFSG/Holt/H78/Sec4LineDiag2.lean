@@ -8,6 +8,7 @@ public import CFSG.Holt.H78.Sec4CCL
 public import CFSG.Holt.H78.KernelSylow
 public import CFSG.Holt.H78.Sec4KnownKV
 public import CFSG.Holt.H78.Sec4U34
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -39,17 +40,17 @@ theorem mem_map_kleinFour_iff {Y : Type*} [Fintype Y] [DecidableEq Y] (hY : Nat.
           rfl
         show (g : Perm Y) * g = 1
         rw [← pow_two, ← h2, pow_orderOf_eq_one]
-      · have hs : (g : Perm Y).support.card = 4 := by
+      · have hs : (g : Perm Y).supportFinset.card = 4 := by
           rw [← sum_cycleType, hct]
           rfl
-        have hsupp : (g : Perm Y).support = Finset.univ :=
+        have hsupp : (g : Perm Y).supportFinset = Finset.univ :=
           Finset.eq_univ_of_card _ (by rw [hs, hcard])
-        exact (mem_support.mp (hsupp ▸ Finset.mem_univ y)) hy
+        exact (mem_supportFinset_iff.mp (hsupp ▸ Finset.mem_univ y)) hy
   · rintro (rfl | ⟨h2, hf⟩)
     · exact ⟨1, Subgroup.one_mem _, rfl⟩
     · have hc := two_mul_card_cycleType_of_forall_apply_ne h2 hf
       have hct : σ.cycleType = {2, 2} := by
-        rw [CFSG.OddStandard.AltStdSec.cycleType_eq_replicate_of_mul_self h2,
+        rw [cycleType_eq_replicate_of_mul_self h2,
           show Multiset.card σ.cycleType = 2 by omega]
         rfl
       have hsign : σ ∈ alternatingGroup Y := by

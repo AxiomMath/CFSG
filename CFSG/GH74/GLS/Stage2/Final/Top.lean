@@ -20,8 +20,4 @@ theorem s_stage4_Std_of_stage12
     (hmain : Stage2Main) : S_stage4_Std :=
   s_stage4_Std_of_main hIV3 hIV3A7 h91 h144 h145 hmain (s_stage4_G2_Std_of_stage1 h1 hmain)
 
-theorem s_stage2Four_Std_of_stage12 (hno : S_noTwoAnNineTen) (hcl : ClassicalData) (h1 : Stage1OutFour)
-    (hmain : Stage2Main) : S_stage2Four_Std :=
-  s_stage2Four_Std_of_stage1 hno hcl h1 hmain
-
 end CFSG.GH74.GLS.Stage2.Final

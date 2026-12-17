@@ -115,7 +115,7 @@ theorem Data.mem_Lam₁_of_theta_mem (k : ↥K₀) (hk : Data.theta h hf k ∈ d
       obtain ⟨l, hl⟩ := Data.exists_theta_eq h hKU hf hx3
       refine ⟨l, ?_, hl⟩
       show (l : G) ∈ Data.Lam₁ h hKU hf
-      exact mem_sup_left ((Data.mem_U₁ h hf).2 ⟨l.2, by rw [hl]; exact hx⟩)
+      exact Subgroup.mem_sup_left ((Data.mem_U₁ h hf).2 ⟨l.2, by rw [hl]; exact hx⟩)
     · rintro _ ⟨y, hy, rfl⟩
       have hy3 : y ∈ d.K₃ := Data.K₂_le_K₃ (d.pull_mono X₂sub_le_K₂sub hy)
       obtain ⟨l, hl⟩ := Data.exists_theta_eq h hKU hf hy3
@@ -123,7 +123,7 @@ theorem Data.mem_Lam₁_of_theta_mem (k : ↥K₀) (hk : Data.theta h hf k ∈ d
       refine ⟨Data.w₁ h hKU hf * l * (Data.w₁ h hKU hf)⁻¹, ?_, ?_⟩
       · show ((Data.w₁ h hKU hf : ↥K₀) : G) * (l : G) * ((Data.w₁ h hKU hf : ↥K₀) : G)⁻¹ ∈
           Data.Lam₁ h hKU hf
-        exact mem_sup_right ⟨l, hlU, rfl⟩
+        exact Subgroup.mem_sup_right ⟨l, hlU, rfl⟩
       · rw [Data.theta_conj_w₁ h hKU hf, hl]
         rfl
   obtain ⟨l, hl, hlk⟩ := hsub hk

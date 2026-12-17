@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HL34Action
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHAut2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -137,7 +138,7 @@ theorem swapHom_ne_one_of_good {D : Type} [Group D] [Finite D] (E : Subgroup D) 
     Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [hTcard, ← hXcard] at *; omega)
   have hJE : J ≤ E := by
     intro j hj
-    have h1 : j ∈ zpowers x ⊔ J := mem_sup_right hj
+    have h1 : j ∈ zpowers x ⊔ J := Subgroup.mem_sup_right hj
     rw [← hC, ← hXT] at h1
     exact h1.1
   exact not_injective_perm_five_to_A5A5
@@ -158,7 +159,7 @@ theorem false_of_good_triple_A5A5 {D : Type} [Group D] [Finite D] {a b : D}
       (mem_top g) n hn⟩
   have h1 := swapHom_ne_one_of_good _ e ha ea
   have h2 := swapHom_ne_one_of_good _ e hb eb
-  have h3 := swapHom_ne_one_of_good _ e (orderOf_mul_eq_two ha hb hab hcomm) eab
+  have h3 := swapHom_ne_one_of_good _ e (GroupTheory.InvolutionHexagon.orderOf_mul_eq_two ha hb hab hcomm) eab
   apply h3
   rw [map_mul, map_mul]
   have hall : ∀ g k : Multiplicative (ZMod 2), g ≠ 1 → k ≠ 1 → g * k = 1 := by decide

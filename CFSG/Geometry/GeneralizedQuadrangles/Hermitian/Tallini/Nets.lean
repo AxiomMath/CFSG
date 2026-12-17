@@ -91,7 +91,7 @@ theorem inter_inter_eq_empty (hP : IsGeneralizedPolygon Γ 4) (hT : IsThick Γ)
       rw [Set.inter_comm]
       exact inter_ptPerp_eq_singleton_of_isNonabsPlane hP hT hX' hwX'
     by_contra hne
-    obtain ⟨z, hz1, hz2⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨z, hz1, hz2⟩ := Set.ne_empty_iff_nonempty.mp hne
     have hzw : z = w := by
       have hmem : z ∈ ptPerp Γ c {w} ∩ X' := ⟨hz1.1, hz1.2⟩
       rwa [hInter] at hmem
@@ -136,7 +136,7 @@ theorem inter_inter_eq_empty (hP : IsGeneralizedPolygon Γ 4) (hT : IsThick Γ)
         rw [Set.inter_comm]
         exact inter_ptPerp_eq_singleton_of_isNonabsPlane hP hT hX' hw'X'
       by_contra hne
-      obtain ⟨z, hz1, hz2⟩ := Set.nonempty_iff_ne_empty.mpr hne
+      obtain ⟨z, hz1, hz2⟩ := Set.ne_empty_iff_nonempty.mp hne
       have hzw : z = w' := by
         have hmem : z ∈ ptPerp Γ c {w'} ∩ X' := ⟨hz2, hz1.2⟩
         rwa [hInter] at hmem
@@ -163,7 +163,7 @@ theorem inter_inter_eq_empty (hP : IsGeneralizedPolygon Γ 4) (hT : IsThick Γ)
         · rw [hu, Set.ncard_singleton] at h; omega
         · exact hline
       by_contra hne'
-      obtain ⟨z, hz⟩ := Set.nonempty_iff_ne_empty.mpr hne'
+      obtain ⟨z, hz⟩ := Set.ne_empty_iff_nonempty.mp hne'
       have hzR : z ∈ X ∩ X'' := ⟨hz.1.1, hz.2⟩
       have hzX' : z ∈ X' := hz.1.2
       by_cases hsub : X ∩ X'' ⊆ X'

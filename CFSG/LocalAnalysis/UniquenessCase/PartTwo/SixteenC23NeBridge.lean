@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenInfra
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Quasithin.Background.D2Basic
 
 public section
 
@@ -58,45 +60,6 @@ private theorem c23ne_le_preTil {V Y : Subgroup G} (hV : IsElemAbelian 2 V) (hYV
     (QuotientGroup.eq_one_iff (N := modNull Y V hV) _).2 hy
   rw [h1]
   exact E.one_mem
-
-private theorem c23ne_zpow_succ_apply {W : Type*} [Group W] (τ : MulAut W) (k : ℤ) (u : W) :
-    (τ ^ (k + 1)) u = τ ((τ ^ k) u) := by
-  rw [Int.add_comm k 1, zpow_one_add, MulAut.mul_apply]
-
-private theorem c23ne_zpow_pred_apply {W : Type*} [Group W] (τ : MulAut W) (k : ℤ) (u : W) :
-    (τ ^ (k - 1)) u = τ⁻¹ ((τ ^ k) u) := by
-  have h : k - 1 = (-1 : ℤ) + k := by ring
-  rw [h, zpow_add, zpow_neg_one, MulAut.mul_apply]
-
-private theorem c23ne_zpow_mul_inv_mem {W : Type*} [CommGroup W] (τ : MulAut W)
-    (C' : Subgroup W) (hB1 : ∀ u : W, τ u * u⁻¹ ∈ C')
-    (hB2 : ∀ u : W, τ⁻¹ u * u⁻¹ ∈ C') (k : ℤ) (u : W) :
-    (τ ^ k) u * u⁻¹ ∈ C' := by
-  induction k using Int.induction_on with
-  | zero =>
-      have h : (τ ^ (0 : ℤ)) u * u⁻¹ = 1 := by simp
-      rw [h]
-      exact C'.one_mem
-  | succ i ih =>
-      rw [c23ne_zpow_succ_apply]
-      rw [show τ ((τ ^ (i : ℤ)) u) * u⁻¹ =
-          (τ ((τ ^ (i : ℤ)) u) * ((τ ^ (i : ℤ)) u)⁻¹) *
-            (((τ ^ (i : ℤ)) u) * u⁻¹) from by group]
-      exact C'.mul_mem (hB1 _) ih
-  | pred i ih =>
-      rw [c23ne_zpow_pred_apply]
-      rw [show τ⁻¹ ((τ ^ (-(i : ℤ))) u) * u⁻¹ =
-          (τ⁻¹ ((τ ^ (-(i : ℤ))) u) * ((τ ^ (-(i : ℤ))) u)⁻¹) *
-            (((τ ^ (-(i : ℤ))) u) * u⁻¹) from by group]
-      exact C'.mul_mem (hB2 _) ih
-
-private theorem c23ne_commSub_zpowers_le {W : Type*} [CommGroup W] (τ : MulAut W)
-    (C' : Subgroup W) (hB1 : ∀ u : W, τ u * u⁻¹ ∈ C') (hB2 : ∀ u : W, τ⁻¹ u * u⁻¹ ∈ C') :
-    commSub ⊤ (Subgroup.zpowers τ) ≤ C' := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro c ⟨x, hx, u, -, rfl⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  exact c23ne_zpow_mul_inv_mem τ C' hB1 hB2 k u
 
 omit [Finite G] in
 private theorem c23ne_imgTil_commElt {V Y : Subgroup G} (hV : IsElemAbelian 2 V) {t : G}
@@ -158,7 +121,7 @@ private theorem c23ne_imgTil_commElt {V Y : Subgroup G} (hV : IsElemAbelian 2 V)
       intro u
       have h := (imgTil Y V hV (commElt V t)).inv_mem (hB2 (τ u))
       rwa [MulAut.inv_apply_self, mul_inv_rev, inv_inv] at h
-    exact c23ne_commSub_zpowers_le τ _ hB1 hB2
+    exact c23a_commSub_zpowers_le τ _ hB1 hB2
 
 private theorem c23ne_mSub_commElt {V Y : Subgroup G} (hV : IsElemAbelian 2 V) {t : G}
     (hts : t ∈ stabTil Y V) :

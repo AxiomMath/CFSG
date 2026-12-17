@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Open
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSecTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -21,21 +26,16 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 section Transport
 
-theorem congr_conj {Y Y' : Type} [Group Y] [Group Y'] (ψ : Y ≃* Y') (y : Y) :
-    MulAut.congr ψ (MulAut.conj y) = MulAut.conj (ψ y) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem map_innSub {Y Y' : Type} [Group Y] [Group Y'] (ψ : Y ≃* Y') :
     (innSub Y).map (MulAut.congr ψ).toMonoidHom = innSub Y' := by
   ext σ
   constructor
   · rintro ⟨τ, ⟨y, rfl⟩, rfl⟩
-    exact ⟨ψ y, (congr_conj ψ y).symm⟩
+    exact ⟨ψ y, (congr_conj' ψ y).symm⟩
   · rintro ⟨y', rfl⟩
     refine ⟨MulAut.conj (ψ.symm y'), ⟨ψ.symm y', rfl⟩, ?_⟩
     show MulAut.congr ψ (MulAut.conj (ψ.symm y')) = MulAut.conj y'
-    rw [congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj', MulEquiv.apply_symm_apply]
 
 theorem autCfg_map {Y Y' : Type} [Group Y] [Group Y'] (ψ : Y ≃* Y') {α : MulAut Y} {p : ℕ}
     {X : Subgroup (MulAut Y)} (h0 : AutCfg Y α p X) :
@@ -48,21 +48,21 @@ theorem autCfg_map {Y Y' : Type} [Group Y] [Group Y'] (ψ : Y ≃* Y') {α : Mul
   ne_bot := fun hb => h0.ne_bot
     ((Subgroup.map_eq_bot_iff_of_injective X (MulAut.congr ψ).injective).1 hb)
   alpha_norm := by
-    rw [← Transport.map_normalizer]
+    rw [← normalizer_map_eq_of_equiv]
     exact Subgroup.mem_map_of_mem _ h0.alpha_norm
   cent_norm := by
     intro k' hk'
     have hk : MulAut.conj k' = MulAut.congr ψ (MulAut.conj (ψ.symm k')) := by
-      rw [congr_conj, MulEquiv.apply_symm_apply]
+      rw [congr_conj', MulEquiv.apply_symm_apply]
     rw [hk] at hk' ⊢
     have hcomm : α * MulAut.conj (ψ.symm k') = MulAut.conj (ψ.symm k') * α := by
       apply (MulAut.congr ψ).injective
       rw [map_mul, map_mul]
       exact hk'
-    rw [← Transport.map_normalizer]
+    rw [← normalizer_map_eq_of_equiv]
     exact Subgroup.mem_map_of_mem _ (h0.cent_norm _ hcomm)
   comm := by
-    rw [← Transport.map_zpowers, ← Transport.map_commutator, h0.comm]
+    rw [← map_zpowers_mulEquiv, ← Transport.map_commutator, h0.comm]
 
 theorem l34AutOn_of_mulEquiv {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Finite Y']
     (ψ : Y ≃* Y') (h : L34AutOn Y') : L34AutOn Y := by
@@ -76,12 +76,12 @@ theorem l34AutOn_of_mulEquiv {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Fini
     rw [Transport.map_sup, hin]
   have hJ : (innSub Y ⊓ centralizer ({α} : Set (MulAut Y))).map Φ.toMonoidHom =
       innSub Y' ⊓ centralizer ({Φ α} : Set (MulAut Y')) := by
-    rw [Transport.map_inf, hin, Transport.map_centralizer_singleton]
+    rw [map_equiv_inf, hin, map_centralizer_singleton_eq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← Subgroup.card_map_of_injective hinj]
     exact c1
   · apply (Subgroup.map_eq_bot_iff_of_injective _ hinj).1
-    rw [Transport.map_inf, hin]
+    rw [map_equiv_inf, hin]
     exact c2
   · intro hmem
     apply c3
@@ -90,13 +90,13 @@ theorem l34AutOn_of_mulEquiv {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Fini
     exact this
   · exact Transport.isPGL3Four_of_mulEquiv (Transport.subEquiv Φ hsup).symm c4
   · apply Subgroup.map_injective hinj
-    rw [Transport.map_inf, Transport.map_inf, hin, Transport.map_centralizer_singleton,
-      Transport.map_centralizer]
+    rw [map_equiv_inf, map_equiv_inf, hin, map_centralizer_singleton_eq,
+      map_centralizer_of_equiv]
     exact c5
-  · exact Transport.isL2_of_mulEquiv (Transport.subEquiv Φ hJ).symm c6
+  · exact P27.QId.isL2_of_mulEquiv (Transport.subEquiv Φ hJ).symm c6
   · apply Subgroup.map_injective hinj
-    rw [Transport.map_inf, Transport.map_sup, Transport.map_sup, Transport.map_sup,
-      Transport.map_zpowers, hin, Transport.map_centralizer, hJ]
+    rw [map_equiv_inf, Transport.map_sup, Transport.map_sup, Transport.map_sup,
+      map_zpowers_mulEquiv, hin, map_centralizer_of_equiv, hJ]
     exact c7
 
 end Transport
@@ -104,7 +104,7 @@ end Transport
 theorem l34Aut_of_model
     (h : L34AutOn ↥CFSG.ComponentClassification.PSL3Four.S) : L34Aut := by
   intro Y _ _ hY
-  obtain ⟨ψ⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hY
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hY
   exact l34AutOn_of_mulEquiv ψ h
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

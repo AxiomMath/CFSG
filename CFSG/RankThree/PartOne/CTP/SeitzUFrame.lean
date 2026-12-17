@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzUToral
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -13,27 +14,18 @@ section Roots
 
 variable {F : Type*} [Field F] {n : ℕ}
 
-theorem single_comm_diag_of_eq (d : Fin n → F) (i j : Fin n) (c : F) (h : d i = d j) :
-    Matrix.single i j c * Matrix.diagonal d = Matrix.diagonal d * Matrix.single i j c := by
-  ext a b
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-  by_cases hab : i = a ∧ j = b
-  · obtain ⟨rfl, rfl⟩ := hab
-    simp [h, mul_comm]
-  · simp [hab]
-
 theorem rootMatrix_comm_diag_of_eq (σ : F ≃+* F) (d : Fin n → F) (i j : Fin n) (c : F)
     (h : d i = d j) (h' : d (Fin.rev j) = d (Fin.rev i)) :
     rootMatrix σ i j c * Matrix.diagonal d = Matrix.diagonal d * rootMatrix σ i j c := by
   rw [rootMatrix, Matrix.sub_mul, Matrix.add_mul, Matrix.mul_sub, Matrix.mul_add,
-    Matrix.one_mul, Matrix.mul_one, single_comm_diag_of_eq d i j c h,
-    single_comm_diag_of_eq d (Fin.rev j) (Fin.rev i) (σ c) h']
+    Matrix.one_mul, Matrix.mul_one, single_comm_diag d i j c h,
+    single_comm_diag d (Fin.rev j) (Fin.rev i) (σ c) h']
 
 theorem longRootMatrix_comm_diag_of_eq (d : Fin n → F) (i : Fin n) (c : F)
     (h : d i = d (Fin.rev i)) :
     longRootMatrix i c * Matrix.diagonal d = Matrix.diagonal d * longRootMatrix i c := by
   rw [longRootMatrix, Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
-    single_comm_diag_of_eq d i (Fin.rev i) c h]
+    single_comm_diag d i (Fin.rev i) c h]
 
 theorem heisenbergMatrix_comm_diag_of_eq (σ : F ≃+* F) (d : Fin n → F) (i k : Fin n) (a b : F)
     (h1 : d i = d k) (h2 : d k = d (Fin.rev i)) :
@@ -41,8 +33,8 @@ theorem heisenbergMatrix_comm_diag_of_eq (σ : F ≃+* F) (d : Fin n → F) (i k
       Matrix.diagonal d * heisenbergMatrix σ i k a b := by
   have h3 : d i = d (Fin.rev i) := h1.trans h2
   simp only [heisenbergMatrix, Matrix.add_mul, Matrix.mul_add, Matrix.sub_mul, Matrix.mul_sub,
-    Matrix.one_mul, Matrix.mul_one, single_comm_diag_of_eq d i k a h1,
-    single_comm_diag_of_eq d k (Fin.rev i) (σ a) h2, single_comm_diag_of_eq d i (Fin.rev i) b h3]
+    Matrix.one_mul, Matrix.mul_one, single_comm_diag d i k a h1,
+    single_comm_diag d k (Fin.rev i) (σ a) h2, single_comm_diag d i (Fin.rev i) b h3]
 
 end Roots
 

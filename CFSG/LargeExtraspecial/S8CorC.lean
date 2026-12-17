@@ -17,7 +17,7 @@ variable {X : Type*} [Group X]
 theorem normal_of_sup_zpowers [Finite X] {U K : Subgroup X} (hU : U.Normal) (hKU : K ≤ U)
     (hKn : (K.subgroupOf U).Normal) (hKodd : Odd (Nat.card K)) {t : X} (htt : t * t = 1)
     (ht1 : t ≠ 1) (hUK : U = K ⊔ zpowers t) : K.Normal := by
-  have htU : t ∈ U := hUK ▸ mem_sup_right (mem_zpowers t)
+  have htU : t ∈ U := hUK ▸ Subgroup.mem_sup_right (mem_zpowers t)
   have htK : ∀ k ∈ K, t * k * t⁻¹ ∈ K := fun k hk => by
     have := hKn.conj_mem ⟨k, hKU hk⟩ (mem_subgroupOf.mpr hk) ⟨t, htU⟩
     rwa [mem_subgroupOf] at this
@@ -96,7 +96,7 @@ theorem commutator_sup_center_eq_top {G : Type*} [Group G] [Finite G]
       inv_mul_cancel]
   have e : x = y * (y⁻¹ * x) := by group
   rw [e]
-  exact mul_mem (mem_sup_left hy) (mem_sup_right hz)
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hz)
 
 theorem commutator_eq_top_normalClosure [Finite X] {t : X} (htt : t * t = 1)
     (hZodd : ∀ z ∈ center ↥(normalClosure ({t} : Set X)), Odd (orderOf z))
@@ -165,7 +165,7 @@ theorem normalClosure_eq_layer {t : X} (ht1 : t ≠ 1)
     rw [mem_subgroupOf] at hn ⊢
     exact hUn.conj_mem _ hn _
   have hle : U ≤ timmesfeldLayer X := le_sSup hcomp
-  rcases S5.commute_or_eq_of_normalized hE hle fun a _ n hn => hUn.conj_mem n hn a with h | h
+  rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq hE hle fun a _ n hn => hUn.conj_mem n hn a with h | h
   · exfalso
     have hab : commutator ↥U = ⊥ := by
       rw [_root_.commutator_def, commutator_eq_bot_iff_le_centralizer]
@@ -208,7 +208,7 @@ theorem commutator_commutator_centralizer_eq_bot [Finite X]
     ⁅⁅centralizer (timmesfeldLayer X : Set X), centralizer (timmesfeldLayer X : Set X)⁆,
       ⁅centralizer (timmesfeldLayer X : Set X), centralizer (timmesfeldLayer X : Set X)⁆⁆ =
       ⊥ := by
-  have : (timmesfeldOddCore X).Normal := S5.timmesfeldOddCore_normal X
+  have : (timmesfeldOddCore X).Normal := GF2Type.Smith1979.W4O83.normal_timmesfeldOddCore X
   set C := centralizer (timmesfeldLayer X : Set X) with hC
   have h1 : ⁅C, C⁆ ≤ centralizer (timmesfeldFStar X : Set X) := by
     rw [Subgroup.commutator_le]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SixTwelveAbsDefs
 public import CFSG.RankThree.GF2n.QuotPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,17 +14,6 @@ open scoped commutatorElement
 
 variable {X : Type} [Group X]
 
-private theorem b612_trace_ne_bot {Y C : Subgroup X} (hCY : C ≤ Y) (hne : C ≠ ⊥) :
-    C.subgroupOf Y ≠ ⊥ := by
-  intro hbot
-  obtain ⟨a, ha⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  apply ha
-  apply Subtype.ext
-  have hmemA : (⟨(a : X), hCY a.2⟩ : ↥Y) ∈ C.subgroupOf Y :=
-    Subgroup.mem_subgroupOf.2 a.2
-  rw [hbot] at hmemA
-  simpa using congrArg Subtype.val (Subgroup.mem_bot.1 hmemA)
-
 namespace Abs612
 
 variable {T T₁ Z E : Subgroup X}
@@ -31,7 +21,7 @@ variable {T T₁ Z E : Subgroup X}
 theorem conjSubgroup_ne_of_mem (h : Abs612 T T₁ Z E) {s : X} (hs : s ∈ T₁) (hs1 : s ≠ 1) :
     conjSubgroup s T ≠ T := by
   intro heq
-  exact hs1 (h.inf_normalizer s hs (CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.1 heq))
+  exact hs1 (h.inf_normalizer s hs (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.1 heq))
 
 theorem quotPair_sub (h : Abs612 T T₁ Z E) {s : X} (hs : s ∈ T₁) (hs1 : s ≠ 1) :
     QuotPair (T.subgroupOf (T ⊔ conjSubgroup s T))
@@ -51,12 +41,12 @@ theorem quotPair_sub (h : Abs612 T T₁ Z E) {s : X} (hs : s ∈ T₁) (hs1 : s 
     intro hbot
     have h1 : Nat.card (conjSubgroup s T) = 1 := by rw [hbot, Subgroup.card_bot]
     have hcardT : Nat.card T = 1 := by
-      rw [← CFSG.RankThree.GF2n.card_conjSubgroup s T]; exact h1
+      rw [← RankThree.GF2n.Stroth80.natCard_conjSubgroup s T]; exact h1
     exact (by omega : ¬ (4 ≤ (1 : ℕ))) (by simpa [hcardT] using h.four_le)
   refine { elem := h.elem.subgroupOf Y
            elem₁ := (h.elem_conj s).subgroupOf Y
-           ne_bot := b612_trace_ne_bot hTY h.ne_bot
-           ne_bot₁ := b612_trace_ne_bot hTsY hne₁
+           ne_bot := map_subgroupOf_ne_bot_Tor4 hTY h.ne_bot
+           ne_bot₁ := map_subgroupOf_ne_bot_Tor4 hTsY hne₁
            ne := ?_
            sup := ?_
            closed := ?_ }

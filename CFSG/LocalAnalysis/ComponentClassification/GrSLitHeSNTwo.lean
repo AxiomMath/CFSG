@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNHolt
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,7 +25,7 @@ theorem exists_mem_normalizer_sq {T T₁ : Subgroup X} (hT2 : IsPGroup 2 T) (hT�
     have h1 : (⟨x, hx⟩ : ↥T) ∈ T₁.subgroupOf T := h ▸ mem_top _
     exact h1
   obtain ⟨t₀, ht₀N, ht₀H⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hH)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hH)
   obtain ⟨n, hn⟩ := (IsPGroup.iff_orderOf.mp hT2) t₀
   have hex : ∃ j : ℕ, t₀ ^ (2 ^ (j + 1)) ∈ T₁.subgroupOf T := ⟨n, by
     rw [pow_succ, pow_mul, ← hn, pow_orderOf_eq_one, one_pow]
@@ -59,11 +62,11 @@ theorem inf_conjugate_ne_bot {T : Subgroup X} (hTsyl : IsSylowTwoIn T (normalize
   have hJM : J ≤ M := iSup₂_le fun g hg => conjugate_le_of_mem h.le_normalizer hg
   have hMJ : M ≤ normalizer (J : Set X) := by
     intro g hg
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [Subgroup.map_le_iff_le_comap]
     refine iSup₂_le fun g' hg' x hx => ?_
     have hmem : g * x * g⁻¹ ∈ conjugate K (g' * g⁻¹) := by
-      rw [mem_conjugate_iff] at hx ⊢
+      rw [SolAltLit.mem_conjugate_iff_conj] at hx ⊢
       rwa [show g' * g⁻¹ * (g * x * g⁻¹) * (g' * g⁻¹)⁻¹ = g' * x * g'⁻¹ by group]
     simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     exact (le_iSup₂_of_le (f := fun (g : X) (_ : g ∈ M) => conjugate K g) (g' * g⁻¹)
@@ -84,7 +87,7 @@ theorem inf_conjugate_ne_bot {T : Subgroup X} (hTsyl : IsSylowTwoIn T (normalize
   rw [inf_assoc, inf_of_le_right hK₃J] at hR'
   intro hbot
   have hev : 2 ∣ Nat.card ↥(conjugate K m) :=
-    even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp (GrS4.not_odd_card_of_isPComponent
+    even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp (HeDB.not_odd_card
       (conjugate_le_of_mem h.le_normalizer hm)
       (isPComponent_conjugate_subgroupOf hm h.isPComponent_K)))
   apply R'.ne_bot_of_dvd_card hev
@@ -115,13 +118,13 @@ theorem eq_or_eq_of_mem
   have hT₂2 : IsPGroup 2 T₂ := hT2.to_le hT₂T
   have hRT₂ : R ≤ T₂ := inf_le_left.trans inf_le_left
   have hcK : ∀ {g x : X}, g ∈ normalizer (K : Set X) → x ∈ coreActionKernel K →
-      g * x * g⁻¹ ∈ coreActionKernel K := fun hg hx => HeDiag.conj_mem_coreActionKernel_of_mem hg hx
+      g * x * g⁻¹ ∈ coreActionKernel K := fun hg hx => FooteLit.conj_mem_coreActionKernel hg hx
   have hT₂n : T₂ ≤ normalizer (R : Set X) := by
     refine sup_le (fun g hg => ?_) (zpowers_le.mpr ?_)
-    · refine mem_normalizer_of_map_conj_le ?_
+    · refine mem_normalizer_of_map_le ?_
       rintro _ ⟨x, hx, rfl⟩
       obtain ⟨⟨hxT₂, hxK⟩, hxKt⟩ := And.intro (mem_inf.mp (mem_inf.mp hx).1) (mem_inf.mp hx).2
-      have hgT₂ : g ∈ T₂ := mem_sup_left hg
+      have hgT₂ : g ∈ T₂ := Subgroup.mem_sup_left hg
       refine mem_inf.mpr ⟨mem_inf.mpr ⟨mul_mem (mul_mem hgT₂ hxT₂) (inv_mem hgT₂),
         hcK (mem_inf.mp hg).2 hxK⟩, FooteLit.mem_coreActionKernel_conjugate_iff.mpr ?_⟩
       have h1 := FooteLit.mem_coreActionKernel_conjugate_iff.mp hxKt
@@ -129,10 +132,10 @@ theorem eq_or_eq_of_mem
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rwa [show t * g * t⁻¹ * (t * x * t⁻¹) * (t * g * t⁻¹)⁻¹ = t * (g * x * g⁻¹) * t⁻¹ by
         group] at h2
-    · refine mem_normalizer_of_map_conj_le ?_
+    · refine mem_normalizer_of_map_le ?_
       rintro _ ⟨x, hx, rfl⟩
       obtain ⟨⟨hxT₂, hxK⟩, hxKt⟩ := And.intro (mem_inf.mp (mem_inf.mp hx).1) (mem_inf.mp hx).2
-      have htT₂ : t ∈ T₂ := mem_sup_right (mem_zpowers t)
+      have htT₂ : t ∈ T₂ := Subgroup.mem_sup_right (mem_zpowers t)
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       refine mem_inf.mpr ⟨mem_inf.mpr ⟨mul_mem (mul_mem htT₂ hxT₂) (inv_mem htT₂),
         FooteLit.mem_coreActionKernel_conjugate_iff.mp hxKt⟩,
@@ -148,16 +151,16 @@ theorem eq_or_eq_of_mem
     have hxN : x ∈ normalizer (K : Set X) :=
       (GrS5.commutator_le_of_ne h.le_normalizer hK₃M h.isPComponent_K hK₃c
         (Ne.symm hne1)).2 hxK₃
-    exact mem_inf.mpr ⟨mem_inf.mpr ⟨mem_sup_left (mem_inf.mpr ⟨hxT, hxN⟩),
+    exact mem_inf.mpr ⟨mem_inf.mpr ⟨Subgroup.mem_sup_left (mem_inf.mpr ⟨hxT, hxN⟩),
       le_coreActionKernel_of_ne h.le_normalizer hK₃M h.isPComponent_K hK₃c (Ne.symm hne1) hxK₃⟩,
       le_coreActionKernel_of_ne (conjugate_le_of_mem h.le_normalizer htM) hK₃M hKtc hK₃c
         (Ne.symm hne2) hxK₃⟩
   have hRne : R ≠ ⊥ := fun hb => h.inf_conjugate_ne_bot hTsyl hm (eq_bot_iff.mpr (hb ▸ hle))
-  obtain ⟨s, hsR, hs2, hsc⟩ := exists_central_involution hT₂2 hRT₂ hT₂n hRne
+  obtain ⟨s, hsR, hs2, hsc⟩ := exists_involution_center hT₂2 hRT₂ hT₂n hRne
   have haT₂ : a ∈ T₂ :=
-    mem_sup_left (mem_inf.mpr ⟨haT, (mem_coreActionKernel.mp (h.mem_kernel hMax)).1⟩)
+    Subgroup.mem_sup_left (mem_inf.mpr ⟨haT, (mem_coreActionKernel.mp (h.mem_kernel hMax)).1⟩)
   exact htK (h.mem_normalizer_of_commute hMax hS hHN h64 hMult hs2 (hsc a haT₂)
-    (mem_inf.mp (mem_inf.mp hsR).1).2 htM (hsc t (mem_sup_right (mem_zpowers t))))
+    (mem_inf.mp (mem_inf.mp hsR).1).2 htM (hsc t (Subgroup.mem_sup_right (mem_zpowers t))))
 
 end Setting
 

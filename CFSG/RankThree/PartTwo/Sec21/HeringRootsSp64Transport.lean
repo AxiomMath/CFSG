@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item233RootsL44
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,9 +79,9 @@ theorem congr_normalizer_aux {I A : Subgroup G} (hAI : A ≤ I) (Φ : I ≃* K)
   obtain ⟨c, rfl⟩ := (restrA hAI Φ hΦA).surjective a'
   have hxy : (⟨((A.normalizerMonoidHom n c : A) : G), hAI (A.normalizerMonoidHom n c).2⟩ : I) =
       (⟨(n : G), hn⟩ : I) * ⟨(c : G), hAI c.2⟩ * (⟨(n : G), hn⟩ : I)⁻¹ :=
-    Subtype.ext (normalizerMonoidHom_coe_apply_G n c)
+    Subtype.ext (normalizerMonoidHom_val n c)
   rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulEquiv.trans_apply,
-    normalizerMonoidHom_coe_apply_G, coe_restrA hAI Φ hΦA, coe_restrA hAI Φ hΦA, hxy, map_mul,
+    normalizerMonoidHom_val, coe_restrA hAI Φ hΦA, coe_restrA hAI Φ hΦA, hxy, map_mul,
     map_mul, map_inv]
 
 theorem starOf_map_restrA {I A : Subgroup G} (hAI : A ≤ I) (Φ : I ≃* K)
@@ -133,7 +134,7 @@ theorem root_of_model [Finite G] {I A : Subgroup G} (hAI : A ≤ I) (Φ : I ≃*
     ∃ φ ∈ D, ∀ P : Subgroup G, P ≤ I →
       P ≤ Subgroup.centralizer (fixedInG A φ : Set G) → Group.IsPerfect P →
         P ≤ X.map (I ⊓ Subgroup.centralizer (B : Set G)).subtype := by
-  obtain ⟨b, -, hb1, rfl⟩ := exists_gen_of_card_three hB3
+  obtain ⟨b, -, hb1, rfl⟩ := AGLEmbeddingD2.exists_eq_zpowers_of_card_three hB3
   have hbA : b ∈ A := hBA (Subgroup.mem_zpowers b)
   have hbI : b ∈ I := hAI hbA
   have ha1 : (⟨b, hbA⟩ : A) ≠ 1 := fun h => hb1 (congrArg Subtype.val h)

@@ -25,13 +25,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-private theorem three_le_of_dvd_two_pow_add_one {n : ℕ} (hn : 2 ≤ n)
-    (h3 : 3 ∣ 2 ^ n + 1) : 3 ≤ n := by
-  by_contra h
-  have hn2 : n = 2 := by omega
-  rw [hn2] at h3
-  norm_num at h3
-
 private theorem ker_pow_three_and_odd_twE6Three
     {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 3 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 2) {L' : Type} [Group L'] [Finite L']
@@ -66,43 +59,6 @@ theorem t_add_twE6Three
   refine baseChangeGL_injective (f := ι) ?_
   rw [map_mul, ht, ht, ht, ExcFrames.zetaVec_add (τ := TwistTag.E6.tag), rootDiagUnit_mul]
   group
-
-theorem card_fix_excRefl_mul_three_twE6Three
-    {L' : Type} [Group L'] {A : Subgroup (MulAut L')}
-    {κ : A →* Multiplicative (Fin Tag.E6.rank → ZMod 3)} (hκ : Function.Injective κ)
-    {V : Set (Fin Tag.E6.rank → ZMod 3)}
-    (hVmem : ∀ x, Multiplicative.ofAdd x ∈ κ.range ↔ x ∈ V)
-    (hV : V = Set.univ ∨ V = (NoOffRest.hypE6 : Set (Fin Tag.E6.rank → ZMod 3)))
-    {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) :
-    Nat.card {a : A // ExcSplitRootGen.excRefl (p := 3) γ (Multiplicative.toAdd (κ a)) =
-      Multiplicative.toAdd (κ a)} * 3 = Nat.card A := by
-  let e : A ≃ ↥V :=
-    Equiv.ofBijective
-      (fun a : A => (⟨Multiplicative.toAdd (κ a),
-        (hVmem (Multiplicative.toAdd (κ a))).1
-          (MonoidHom.mem_range.mpr ⟨a, by rw [ofAdd_toAdd]⟩)⟩ : ↥V))
-      ⟨fun a a' h => hκ (by
-          simpa only [ofAdd_toAdd] using
-            congrArg Multiplicative.ofAdd (Subtype.ext_iff.mp h)),
-        fun b => by
-          obtain ⟨a, ha⟩ := (hVmem b.1).2 b.2
-          exact ⟨a, Subtype.ext (by
-            simpa only [toAdd_ofAdd] using congrArg Multiplicative.toAdd ha)⟩⟩
-  have hcardA : Nat.card A = Nat.card V := Nat.card_congr e
-  have hcardFix1 : Nat.card {a : A // ExcSplitRootGen.excRefl (p := 3) γ
-        (Multiplicative.toAdd (κ a)) = Multiplicative.toAdd (κ a)} =
-      Nat.card {x : ↥V // ExcSplitRootGen.excRefl (p := 3) γ
-        (x : Fin Tag.E6.rank → ZMod 3) = (x : Fin Tag.E6.rank → ZMod 3)} :=
-    Nat.card_congr (Equiv.subtypeEquiv e (fun a => Iff.rfl))
-  have hcardFix2 : Nat.card {x : ↥V // ExcSplitRootGen.excRefl (p := 3) γ
-        (x : Fin Tag.E6.rank → ZMod 3) = (x : Fin Tag.E6.rank → ZMod 3)} =
-      Nat.card {x : Fin Tag.E6.rank → ZMod 3 // x ∈ V ∧
-        ExcSplitRootGen.excRefl (p := 3) γ x = x} :=
-    Nat.card_congr
-      (Equiv.subtypeSubtypeEquivSubtypeInter (fun x => x ∈ V)
-        (fun x => ExcSplitRootGen.excRefl (p := 3) γ x = x))
-  rw [hcardFix1, hcardFix2, hcardA]
-  exact TwE6ThreeRootGen.card_fix_excRefl_mul_three (V := V) hV hγ
 
 theorem image_fix_eq_twE6Three
     {L' : Type} [Group L'] {A : Subgroup (MulAut L')}
@@ -200,24 +156,6 @@ theorem exists_zeta_frobenius_twE6Three
     hζp.eq_orderOf.symm, ?_⟩
   intro c
   exact iterateFrobenius_def (R := AlgebraicClosure K) (p := 2) (n := n) (x := c)
-
-theorem coordSet_eq_univ_or_hypE6_twE6Three
-    {L' : Type} [Group L'] {A : Subgroup (MulAut L')}
-    {κ : A →* Multiplicative (Fin Tag.E6.rank → ZMod 3)}
-    (hκrange : κ.range = ⊤ ∨
-      ∀ x, Multiplicative.ofAdd x ∈ κ.range ↔ x ∈ NoOffRest.hypE6) :
-    ({x : Fin Tag.E6.rank → ZMod 3 | Multiplicative.ofAdd x ∈ κ.range} = Set.univ ∨
-      {x : Fin Tag.E6.rank → ZMod 3 | Multiplicative.ofAdd x ∈ κ.range} =
-        (NoOffRest.hypE6 : Set (Fin Tag.E6.rank → ZMod 3))) := by
-  rcases hκrange with h | h
-  · left
-    ext x
-    change Multiplicative.ofAdd x ∈ κ.range ↔ True
-    rw [h]
-    exact ⟨fun _ => trivial, fun _ => Subgroup.mem_top _⟩
-  · right
-    ext x
-    exact h x
 
 private theorem iSup_ggKGTwJ_ne_twE6Three
     (hGen : PhiTwoTwE6GenInput) {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n : ℕ}
@@ -319,7 +257,7 @@ theorem ggTorusRootGenAvoidKG_twE6Three_of_lss92
   let V : Set (Fin Tag.E6.rank → ZMod 3) := {x | Multiplicative.ofAdd x ∈ κ.range}
   have hVmem : ∀ x, Multiplicative.ofAdd x ∈ κ.range ↔ x ∈ V := fun _ => Iff.rfl
   have hV : V = Set.univ ∨ V = (NoOffRest.hypE6 : Set (Fin Tag.E6.rank → ZMod 3)) :=
-    coordSet_eq_univ_or_hypE6_twE6Three hκrange
+    TwE6ThreeRootGen.coordSet_eq_univ_or_hypE6 hκrange
   have hkerdata : ∀ z ∈ ψ.ker, z ^ 3 = 1 ∧ Odd (orderOf z) :=
     ker_pow_three_and_odd_twE6Three (K := K) (n := n) hn3 hK hψ hker hperf ε
   let ι := {γ : Fin Tag.E6.rank → ℤ // IsRoot Tag.E6 γ}
@@ -347,7 +285,7 @@ theorem ggTorusRootGenAvoidKG_twE6Three_of_lss92
   · intro i a
     exact ExcSplitRootGen.excRefl_excRefl i.2 (Multiplicative.toAdd (κ a))
   · intro i
-    exact card_fix_excRefl_mul_three_twE6Three (κ := κ) hκinj hVmem hV i.2
+    exact TwE6ThreeRootGen.card_fix_excRefl_toAdd_mul_three (κ := κ) hκinj hVmem hV i.2
   · intro i a
     exact exists_t_pow_three_twE6Three (κ := κ) hH a
   · intro i
@@ -423,7 +361,7 @@ theorem ggTorusRootSL2_twE6Three {K : Type} [Field K] [Finite K] {n : ℕ}
   let V : Set (Fin Tag.E6.rank → ZMod 3) := {x | Multiplicative.ofAdd x ∈ κ.range}
   have hVmem : ∀ x, Multiplicative.ofAdd x ∈ κ.range ↔ x ∈ V := fun _ => Iff.rfl
   have hV : V = Set.univ ∨ V = (NoOffRest.hypE6 : Set (Fin Tag.E6.rank → ZMod 3)) :=
-    coordSet_eq_univ_or_hypE6_twE6Three hκrange
+    coordSet_eq_univ_or_hypE6 hκrange
   have hkerdata : ∀ z ∈ ψ.ker, z ^ 3 = 1 ∧ Odd (orderOf z) :=
     ker_pow_three_and_odd_twE6Three (K := K) (n := n) hn3 hK hψ hker hperf ε
   let ι := {γ : Fin Tag.E6.rank → ℤ // IsRoot Tag.E6 γ}
@@ -452,7 +390,7 @@ theorem ggTorusRootSL2_twE6Three {K : Type} [Field K] [Finite K] {n : ℕ}
   · intro i a
     exact ExcSplitRootGen.excRefl_excRefl i.2 (Multiplicative.toAdd (κ a))
   · intro i
-    exact card_fix_excRefl_mul_three_twE6Three hκinj hVmem hV i.2
+    exact card_fix_excRefl_toAdd_mul_three hκinj hVmem hV i.2
   · intro i a
     exact exists_t_pow_three_twE6Three hH a
   · intro i
@@ -566,7 +504,7 @@ theorem rootSL2_of_quasisimple_jgeom
     exact (show Odd 3 by decide).of_dvd_nat ((Subgroup.orderOf_dvd_natCard ψ.ker hz).trans hdiv)
   obtain ⟨hR, hnc⟩ := TwE6Dvd.isSimpleGroup_recipeR hn hK
   have hchev : CFSG.Yardstones.Md0ec50421ce4.IsChevSimple 2 (TwE6Delta.RecipeR K n) :=
-    CFSG.LocalAnalysis.GLTheoremA.T263.DX.isChevSimple_of_equiv ε
+    LocalAnalysis.GLTheoremA.T263.t263_isChevSimple_congr ε
       (TwE6ThreeRootGen.isChevSimple_twistedE6RootGroup hn hK σ hσ)
   exact rootSL2_of_two_pow_of_induced_component hψ hker hperf
     (TwE6Delta.center_recipeR_eq_bot hn hK) hodd hR hnc hchev Nat.prime_three (by decide) hA

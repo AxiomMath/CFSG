@@ -25,7 +25,7 @@ theorem exists_frame_ext (he : e * e = 1) (F : IsFrame e q) {z : Fin m → K}
   have hNz₁ : invN e z₁ = invN e z := by rw [hz₁, invN_add, hw0, add_zero]
   have hqz₁ : ∀ i, herm frob (q i) z₁ = 0 := fun i => by
     rw [hz₁, herm_add_right, hw, F.herm_q_sum, add_self_K]
-  obtain ⟨c, hc⟩ := exists_add_frob_eq
+  obtain ⟨c, hc⟩ := AS35K.exists_add_frob_eq
     ((frob_eq_self_iff _).1 (herm_self_fixed frob frob_frob z₁))
   have hz₁N : herm frob z₁ (invN e z) = 1 := by
     rw [hz₁, herm_add_left, hz, hw, herm_sum_left']
@@ -68,7 +68,7 @@ theorem invN_eq_sum_of_frame (he : e * e = 1) (F : IsFrame e q)
     rw [herm_invN_left he]
     have hb : b = P b + ∑ l, herm frob (q l) (invN e b) • q l := by
       rw [hPdef]
-      simp only [add_assoc, vec_add_self, add_zero]
+      simp only [add_assoc, Fischer.Classification.O2Mod.vadd_self, add_zero]
     rw [hb, invN_add, herm_add_right, hPP, zero_add, invN_sum, herm_sum_right']
     refine Finset.sum_eq_zero fun l _ => ?_
     rw [invN_smul, herm_smul_right, hHc (q l) (P x), hP, map_zero, mul_zero]
@@ -76,7 +76,7 @@ theorem invN_eq_sum_of_frame (he : e * e = 1) (F : IsFrame e q)
   rw [hPdef, invN_add, invN_sum] at h1
   simp only [invN_smul] at h1
   have h2 := congrArg (· + ∑ l, herm frob (q l) (invN e x) • invN e (q l)) h1
-  simp only [add_assoc, vec_add_self, add_zero, zero_add] at h2
+  simp only [add_assoc, Fischer.Classification.O2Mod.vadd_self, add_zero, zero_add] at h2
   rw [h2]
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [herm_invN_left he]

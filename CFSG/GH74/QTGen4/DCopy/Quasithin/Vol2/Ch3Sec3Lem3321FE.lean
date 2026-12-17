@@ -5,6 +5,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3321FC
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FE
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FB
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FEFix
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 namespace CFSG.Quasithin.H13.L3321
@@ -45,7 +47,7 @@ theorem comm_pCoreOf_le_of_inner_ext_F4 (h7 : Stmt3_3_7) (h14 : Stmt3_3_14_F4)
       rw [hye]
       intro h1
       have := congrArg (fun g : SL4 => (g : Matrix (Fin 4) (Fin 4) (ZMod 2)) 1 2) h1
-      simp [SpecialLinearGroup.transvection_coe] at this
+      simp at this
     rcases j with _ | _ | _ | _ | _ | _ | j
     · exact hj.elim
     · exact (hD.not_case12 (liftCore_le α _) (hD.le_normalizer_Y {1}) hα₂ hD.card_Q_ge_one
@@ -54,7 +56,7 @@ theorem comm_pCoreOf_le_of_inner_ext_F4 (h7 : Stmt3_3_7) (h14 : Stmt3_3_14_F4)
         (by omega) (Or.inr rfl) hj).elim
     · exact comm_pCoreOf_le_of hD.surj hD.ker hLperf hLV (liftCore_le α _) hY1
         ((hD.comm_le_of_case3 (liftCore_le α _) (hD.le_normalizer_Y {1}) hα₂ hD.card_Q_ge_one
-          hV64 hj).trans (Ch1Sec3.commutator_le_left_of_le_normalizer
+          hV64 hj).trans (comm_le_of_le_normalizer
             ((liftCore_le α _).trans hLV)))
     · exact (not_case4Corr_ext hD h hαv hU' D₀ hfix_wedge_one he'
         (hD.le_normalizer_Y {1}) hj).elim
@@ -70,7 +72,7 @@ theorem comm_pCoreOf_le_of_inner_ext_F4 (h7 : Stmt3_3_7) (h14 : Stmt3_3_14_F4)
       rw [hye]
       intro h1
       have := congrArg (fun g : SL4 => (g : Matrix (Fin 4) (Fin 4) (ZMod 2)) 0 1) h1
-      simp [SpecialLinearGroup.transvection_coe] at this
+      simp at this
     rcases j with _ | _ | _ | _ | _ | _ | j
     · exact hj.elim
     · exact (hD.not_case12 (liftCore_le α _) (hD.le_normalizer_Y {3}) hα₂ hD.card_Q_ge_three
@@ -79,7 +81,7 @@ theorem comm_pCoreOf_le_of_inner_ext_F4 (h7 : Stmt3_3_7) (h14 : Stmt3_3_14_F4)
         (by omega) (Or.inr rfl) hj).elim
     · exact comm_pCoreOf_le_of hD.surj hD.ker hLperf hLV (liftCore_le α _) hY1
         ((hD.comm_le_of_case3 (liftCore_le α _) (hD.le_normalizer_Y {3}) hα₂ hD.card_Q_ge_three
-          hV64 hj).trans (Ch1Sec3.commutator_le_left_of_le_normalizer
+          hV64 hj).trans (comm_le_of_le_normalizer
             ((liftCore_le α _).trans hLV)))
     · exact (not_case4Corr_ext hD h hαv hU' D₀ hfix_wedge_three he'
         (hD.le_normalizer_Y {3}) hj).elim

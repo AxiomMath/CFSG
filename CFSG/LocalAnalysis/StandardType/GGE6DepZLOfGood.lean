@@ -54,7 +54,7 @@ theorem zlProp_of_good (hAL : GGAbelianLift) (D : FrameData R) (hD : D.Good)
   intro L' _ _ ψ A hTB _
   obtain ⟨hψ, hker, hperf, hA, hAI, h5, -, hsc⟩ := hTB
   have : Finite R := Finite.of_surjective ψ hψ
-  have hZ : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hD.center
+  have hZ : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hD.center
   let ρ : MulAut L' →* MulAut R := BstarDesc.descAut hψ hZ
   have hρ : ∀ a l, ρ a (ψ l) = ψ (a l) := fun a l => BstarDesc.descAut_apply hψ hZ a l
   have hρinj : Function.Injective ρ := BstarDesc.descAut_injective hψ hZ hperf

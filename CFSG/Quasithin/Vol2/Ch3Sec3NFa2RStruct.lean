@@ -161,8 +161,8 @@ theorem A2Cfg.R_le_liftU2_mul_Q (h9 : Stmt3_3_9) (hGA : GriessAllModelsStatement
   have hTC : T ≤ Subgroup.normalizer (L3316.liftPre α L3321.P2 : Set G) := by
     have h1 : T ≤ Subgroup.normalizer
         ((L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) : Subgroup G) : Set G) :=
-      CFSG.Quasithin.F7.le_normalizer_inf c.TL
-        ((CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T).trans
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf c.TL
+        ((A5.T_le_centralizer_omegaOneCenter T).trans
           Subgroup.le_normalizer)
     rw [hCZ] at h1
     exact h1
@@ -185,7 +185,7 @@ theorem A2Cfg.R_le_liftU2_mul_Q (h9 : Stmt3_3_9) (hGA : GriessAllModelsStatement
     have hp : IsPGroup 2 (pCoreOf 2 (L ⊔ T) ⊓ L : Subgroup G) :=
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T)).to_le inf_le_left
     have hn : L ≤ Subgroup.normalizer ((pCoreOf 2 (L ⊔ T) ⊓ L : Subgroup G) : Set G) :=
-      CFSG.Quasithin.F7.le_normalizer_inf hLQ Subgroup.le_normalizer
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hLQ Subgroup.le_normalizer
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hn hp
   obtain ⟨K₁, hK₁def⟩ : ∃ K : Subgroup ↥(L3316.liftPre α U2),
       K = (α.comp (Subgroup.inclusion hP1L)).ker := ⟨_, rfl⟩

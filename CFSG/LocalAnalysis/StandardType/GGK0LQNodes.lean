@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGK0LQDefs
 public import CFSG.LocalAnalysis.StandardType.GGK0LQExt
 public import CFSG.LocalAnalysis.StandardType.GGKacCompsSpec
+import CFSG.Mathlib.Algebra.WithConv
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -14,20 +16,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
 
 variable {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2]
   {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
-
-private lemma lk0xlqnodes_diagOf_marks_length (T : GGKacType) :
-    (k0DiagOf T).marks.length = (absTag T).rank + 1 := by
-  cases T <;> rfl
-
-omit [CharP Omega 2] in
-private lemma lk0xlqnodes_marks_length (A : K0LangMark Omega lab p R I phi) :
-    A.row.diagram.marks.length = A.tau.rank + 1 := by
-  rw [← A.tau_eq]
-  exact lk0xlqnodes_diagOf_marks_length A.row.T
-
-private lemma lk0xlqnodes_mark_zero (T : GGKacType) :
-    (k0DiagOf T).marks.getD 0 0 = 1 := by
-  cases T <;> rfl
 
 private lemma lk0xlqnodes_insertBy_length {α : Type} (le : α → α → Bool) (a : α) (l : List α) :
     (k0InsertBy le a l).length = l.length + 1 := by
@@ -46,27 +34,6 @@ private lemma lk0xlqnodes_sortNat_length (l : List ℕ) :
       rw [k0SortNat, k0SortBy, lk0xlqnodes_insertBy_length, ih]
       rfl
 
-private lemma lk0xlqnodes_pairwise_lt_nodup {l : List ℕ} (h : l.Pairwise (· < ·)) :
-    l.Nodup := by
-  induction l with
-  | nil => exact List.nodup_nil
-  | cons a as ih =>
-      rw [List.pairwise_cons] at h
-      obtain ⟨hhd, htl⟩ := h
-      exact List.nodup_cons.mpr ⟨fun ha => Nat.lt_irrefl a (hhd a ha), ih htl⟩
-
-private lemma lk0xlqnodes_pi_eq_sum_single (n : ℕ) (v : Fin n → ℤ) :
-    v = ∑ i : Fin n, v i • (Pi.single i 1 : Fin n → ℤ) := by
-  funext k
-  rw [Finset.sum_apply]
-  simp only [Pi.smul_apply, Pi.single_apply, smul_eq_mul]
-  rw [Finset.sum_eq_single k]
-  · simp
-  · intro b _ hbk
-    simp [Ne.symm hbk]
-  · intro hk
-    exact absurd (Finset.mem_univ k) hk
-
 omit [CharP Omega 2] in
 private lemma lk0xlqnodes_nodeMap_weighted_zero (A : K0LangMark Omega lab p R I phi) :
     (∑ i : Fin A.row.diagram.marks.length,
@@ -78,7 +45,7 @@ private lemma lk0xlqnodes_nodeMap_weighted_zero (A : K0LangMark Omega lab p R I 
     rw [A.nodeMap_ker]
     exact Submodule.subset_span (Set.mem_singleton mv)
   have hdecomp : mv = ∑ i, mv i • (Pi.single i 1 : Fin A.row.diagram.marks.length → ℤ) :=
-    lk0xlqnodes_pi_eq_sum_single _ mv
+    k0_pi_eq_sum_single _ mv
   have hmap : A.nodeMap
       (∑ i, mv i • (Pi.single i 1 : Fin A.row.diagram.marks.length → ℤ)) =
       ∑ i, mv i • A.nodeMap (Pi.single i 1) := by
@@ -86,48 +53,6 @@ private lemma lk0xlqnodes_nodeMap_weighted_zero (A : K0LangMark Omega lab p R I 
     exact Finset.sum_congr rfl fun i _ => map_smul _ _ _
   rw [← hmap, ← hdecomp]
   exact LinearMap.mem_ker.1 hmem
-
-private lemma lk0xlqnodes_go_head (img : List ℕ → List ℕ) (c : List ℕ) :
-    ∀ (f : ℕ) (cur : List ℕ) (acc : List (List ℕ)), acc ≠ [] → acc.headD [] = c →
-      (k0CompOrbit.go img c f cur acc).headD [] = c := by
-  intro f
-  induction f with
-  | zero => intro cur acc _ h; exact h
-  | succ f ih =>
-      intro cur acc hne h
-      simp only [k0CompOrbit.go]
-      split
-      · exact h
-      · refine ih (img cur) (acc ++ [cur]) ?_ ?_
-        · cases acc with
-          | nil => exact absurd rfl hne
-          | cons a as => simp
-        · cases acc with
-          | nil => exact absurd rfl hne
-          | cons a as =>
-              simp only [List.headD_cons] at h ⊢
-              exact h
-
-private lemma lk0xlqnodes_compOrbit_head (img : List ℕ → List ℕ) (fuel : ℕ) (c : List ℕ) :
-    (k0CompOrbit img fuel c).headD [] = c := by
-  unfold k0CompOrbit
-  exact lk0xlqnodes_go_head img c fuel (img c) [c] (by simp) rfl
-
-private lemma lk0xlqnodes_head_mem_comps (img : List ℕ → List ℕ) (fuel : ℕ) :
-    ∀ (cs seen : List (List ℕ)) (orb : List (List ℕ)),
-      orb ∈ k0CompOrbits img fuel cs seen → orb.headD [] ∈ cs := by
-  intro cs
-  induction cs with
-  | nil => intro seen orb h; simp [k0CompOrbits] at h
-  | cons c rest ih =>
-      intro seen orb h
-      simp only [k0CompOrbits] at h
-      split at h
-      · exact List.mem_cons_of_mem _ (ih seen orb h)
-      · simp only [List.mem_cons] at h
-        rcases h with rfl | h
-        · rw [lk0xlqnodes_compOrbit_head]; exact List.mem_cons_self ..
-        · exact List.mem_cons_of_mem _ (ih (seen ++ k0CompOrbit img fuel c) orb h)
 
 omit [CharP Omega 2] in
 private lemma lk0xlqnodes_orbit_mem (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
@@ -146,7 +71,7 @@ theorem lq_nodes_mem_comps (A : K0LangMark Omega lab p R I phi) (P : K0Positions
     (P.orbitNodes j).headD [] ∈
       k0Comps (k0DiagOf A.row.T) ((List.range (k0DiagOf A.row.T).marks.length).filter
         (fun i => decide (A.row.s.getD i 0 = 0))) :=
-  lk0xlqnodes_head_mem_comps _ _ _ _ _ (lk0xlqnodes_orbit_mem A P j)
+  ggKacShCompOrbits_head _ _ _ _ _ (lk0xlqnodes_orbit_mem A P j)
 
 private lemma lk0xlqnodes_eqvGen_restrict {D : K0Diag} {zero l : List ℕ} {i : ℕ}
     (hC : ∀ a, Relation.EqvGen (fun a b => a ∈ zero ∧ b ∈ zero ∧ 0 < D.adj a b) i a → a ∈ l) :
@@ -229,8 +154,8 @@ theorem lq_nodes_basic (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
     simpa only [lqNodes] using lq_nodes_mem_comps A P j
   have hspec := k0Comps_spec (k0DiagOf A.row.T) hzero_nd
   obtain ⟨hne, hpair, hsub⟩ := hspec.1 (lqNodes A P j) hmem
-  have hlen := lk0xlqnodes_marks_length A
-  refine ⟨hne, lk0xlqnodes_pairwise_lt_nodup hpair, ?_⟩
+  have hlen := GGK0MarkedKacIface1587.k0LangMark_marks_length A
+  refine ⟨hne, nodup_of_pairwise_lt hpair, ?_⟩
   intro x hx
   have hxz : x ∈ (List.range (k0DiagOf A.row.T).marks.length).filter
       (fun i => decide (A.row.s.getD i 0 = 0)) := hsub x hx
@@ -245,7 +170,7 @@ theorem lq_nodeMap_eq (A : K0LangMark Omega lab p R I phi)
   obtain ⟨n, hn⟩ := x
   match n with
   | 0 =>
-      have hlen := lk0xlqnodes_marks_length A
+      have hlen := GGK0MarkedKacIface1587.k0LangMark_marks_length A
       have hxval : (⟨0, hn⟩ : Fin A.row.diagram.marks.length).val = 0 := rfl
       rw [hxval]
       have hzero : (⟨0, hn⟩ : Fin A.row.diagram.marks.length) =
@@ -271,7 +196,7 @@ theorem lq_nodeMap_eq (A : K0LangMark Omega lab p R I phi)
           A.nodeMap (Pi.single (Fin.cast hlen.symm (0 : Fin (A.tau.rank + 1))) 1) := by
         simp only [F, mv]
         have h0 : (Fin.cast hlen.symm (0 : Fin (A.tau.rank + 1))).val = 0 := rfl
-        rw [h0, lk0xlqnodes_mark_zero A.row.T]
+        rw [h0, GGK0MarkedKacIface1587.k0_marks_zero A.row.T]
         simp
       let th : Fin A.tau.rank → ℤ := fun j =>
         ((A.row.diagram.marks.getD (j.val + 1) 0 : ℕ) : ℤ)
@@ -284,7 +209,7 @@ theorem lq_nodeMap_eq (A : K0LangMark Omega lab p R I phi)
           have hval : (Fin.cast hlen.symm i.succ).val = i.val + 1 := rfl
           simp only [F, mv, hstd, hval, th]
         rw [Finset.sum_congr rfl fun i _ => hterm i]
-        exact (lk0xlqnodes_pi_eq_sum_single _ th).symm
+        exact (k0_pi_eq_sum_single _ th).symm
       have hmain : A.nodeMap (Pi.single (Fin.cast hlen.symm (0 : Fin (A.tau.rank + 1))) 1) +
           th = 0 := by
         rw [← hfirst, ← htail]
@@ -296,7 +221,7 @@ theorem lq_nodeMap_eq (A : K0LangMark Omega lab p R I phi)
       simp [lqExtRoot, Pi.neg_apply, th]
   | k + 1 =>
       have hk : k < A.tau.rank := by
-        have := lk0xlqnodes_marks_length A
+        have := GGK0MarkedKacIface1587.k0LangMark_marks_length A
         omega
       have hroot : lqExtRoot A.tau A.row.T (k + 1) = Pi.single ⟨k, hk⟩ 1 := by
         funext j
@@ -408,7 +333,7 @@ theorem lq_pair_adj (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
       (List.range (k0DiagOf A.row.T).marks.length).filter
         (fun i => decide (A.row.s.getD i 0 = 0))) (l := lqNodes A P j) (i := x) hC hRxy
       (Relation.EqvGen.refl x)
-  have hnd_l : (lqNodes A P j).Nodup := lk0xlqnodes_pairwise_lt_nodup hpair
+  have hnd_l : (lqNodes A P j).Nodup := nodup_of_pairwise_lt hpair
   have hy_reach : y ∈ k0Reach (k0DiagOf A.row.T) (lqNodes A P j) false x 0 :=
     ((k0Reach_spec (k0DiagOf A.row.T) hnd_l hx_mem).2 y).2 hR'
   rw [hxy_eq] at hy_reach
@@ -422,3 +347,141 @@ theorem lq_pair_adj (A : K0LangMark Omega lab p R I phi) (P : K0Positions A)
 end CFSG.StandardType.GGK0LQ
 
 end
+
+namespace CFSG.StandardType.GGK0LQ
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.StandardType.GGK0MarkedKacIface1587
+open CFSG.Blueprint.Chevalley
+variable {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2] {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
+
+omit [CharP Omega 2] in
+public theorem lqKindA_nodeSpan_relation (A : K0LangMark Omega lab p R I phi)
+    (P : K0Positions A) (j : Fin A.row.D.orbits.length)
+    {w : Fin A.row.diagram.marks.length}
+    (hspan : A.nodeMap (Pi.single w 1) ∈ Submodule.span ℤ
+      {v | ∃ i : Fin A.row.diagram.marks.length, i.val ∈ lqNodes A P j ∧
+        v = A.nodeMap (Pi.single i 1)}) :
+    w.val ∈ lqNodes A P j ∨
+      ((A.row.diagram.marks.getD w.val 0 : ℤ) = 1 ∧
+        ∀ x : Fin A.row.diagram.marks.length, x ≠ w → x.val ∈ lqNodes A P j) := by
+  classical
+  set c := lqNodes A P j with hc
+  by_cases hw : w.val ∈ c
+  · exact Or.inl hw
+  · right
+    have hxlt : ∀ x ∈ c, x < A.row.diagram.marks.length := by
+      intro x hx
+      have h := (lq_nodes_basic A P j).2.2 x (by simpa [hc] using hx)
+      have hlen := GGK0MarkedKacIface1587.k0LangMark_marks_length A
+      omega
+    let α : {x // x ∈ c} → (Fin A.tau.rank → ℤ) := fun x =>
+      A.nodeMap (Pi.single ⟨x.1, hxlt x.1 x.2⟩ 1)
+    have hset : {v | ∃ i : Fin A.row.diagram.marks.length, i.val ∈ c ∧
+        v = A.nodeMap (Pi.single i 1)} = Set.range α := by
+      ext v
+      constructor
+      · rintro ⟨i, hi, rfl⟩
+        exact ⟨⟨i.val, hi⟩, rfl⟩
+      · rintro ⟨x, rfl⟩
+        exact ⟨⟨x.1, hxlt x.1 x.2⟩, x.2, rfl⟩
+    have hspanα : A.nodeMap (Pi.single w 1) ∈ Submodule.span ℤ (Set.range α) := by
+      rw [← hset]
+      exact hspan
+    obtain ⟨f, hf⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).mp hspanα
+    let b : Fin A.row.diagram.marks.length → ℤ := fun i =>
+      (if h : i.val ∈ c then - f ⟨i.val, h⟩ else 0) + (if i = w then 1 else 0)
+    have hb0 : (fun i => (if h : i.val ∈ c then - f ⟨i.val, h⟩ else 0))
+        = ∑ x : {x // x ∈ c},
+            (- f x) • (Pi.single ⟨x.1, hxlt x.1 x.2⟩ 1 :
+              Fin A.row.diagram.marks.length → ℤ) := by
+      funext i
+      rw [Finset.sum_apply]
+      by_cases hi : i.val ∈ c
+      · rw [dite_eq_left hi]
+        have hsingle : ∀ x : {x // x ∈ c}, x ≠ ⟨i.val, hi⟩ →
+            ((- f x) • (Pi.single ⟨x.1, hxlt x.1 x.2⟩ 1 :
+              Fin A.row.diagram.marks.length → ℤ)) i = 0 := by
+          intro x hx
+          have hne : x.1 ≠ i.val := fun h => hx (Subtype.ext h)
+          rw [Pi.smul_apply, Pi.single_eq_of_ne]
+          · simp
+          · intro h; exact hne (congrArg Fin.val h).symm
+        rw [Finset.sum_eq_single (⟨i.val, hi⟩ : {x // x ∈ c}) (fun x _ hx => hsingle x hx)]
+        · rw [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul]; ring
+        · intro h; exact absurd (Finset.mem_univ _) h
+      · rw [dite_eq_right hi]
+        have hzero : ∀ x : {x // x ∈ c},
+            ((- f x) • (Pi.single ⟨x.1, hxlt x.1 x.2⟩ 1 :
+              Fin A.row.diagram.marks.length → ℤ)) i = 0 := by
+          intro x
+          rw [Pi.smul_apply, Pi.single_eq_of_ne]
+          · simp
+          · intro h; exact hi (h ▸ x.2)
+        rw [Finset.sum_eq_zero (fun x _ => hzero x)]
+    have hb : b = (fun i => (if h : i.val ∈ c then - f ⟨i.val, h⟩ else 0))
+        + (Pi.single w 1 : Fin A.row.diagram.marks.length → ℤ) := by
+      funext i
+      by_cases hi : i = w
+      · subst hi
+        simp [b, hw]
+      · simp [b, hi]
+    have hnode : A.nodeMap (fun i => (if h : i.val ∈ c then - f ⟨i.val, h⟩ else 0)) =
+        - A.nodeMap (Pi.single w 1) := by
+      rw [hb0, map_sum]
+      calc (∑ x : {x // x ∈ c}, A.nodeMap ((- f x) •
+            (Pi.single ⟨x.1, hxlt x.1 x.2⟩ 1 : Fin A.row.diagram.marks.length → ℤ)))
+          = ∑ x : {x // x ∈ c}, (- f x) • A.nodeMap (Pi.single ⟨x.1, hxlt x.1 x.2⟩ 1) := by
+              simp only [map_smul]
+        _ = ∑ x : {x // x ∈ c},
+              -(f x • A.nodeMap (Pi.single ⟨x.1, hxlt x.1 x.2⟩ 1)) := by
+              refine Finset.sum_congr rfl fun x _ => ?_
+              rw [neg_smul]
+        _ = -(∑ x : {x // x ∈ c}, f x •
+              A.nodeMap (Pi.single ⟨x.1, hxlt x.1 x.2⟩ 1)) := by
+              rw [Finset.sum_neg_distrib]
+        _ = -A.nodeMap (Pi.single w 1) := by rw [hf]
+    have hker : b ∈ A.nodeMap.ker := by
+      rw [LinearMap.mem_ker, hb, map_add, hnode]
+      abel
+    rw [A.nodeMap_ker, Submodule.mem_span_singleton] at hker
+    obtain ⟨k, hk⟩ := hker
+    have hbw : b w = 1 := by
+      simp [b, hw]
+    have hkw : k * (A.row.diagram.marks.getD w.val 0 : ℤ) = 1 := by
+      have h := congrFun hk w
+      rw [Pi.smul_apply, smul_eq_mul] at h
+      rw [h, hbw]
+    have hmwpos : 0 < (A.row.diagram.marks.getD w.val 0 : ℤ) := by
+      have := lk0xlqroots_marks_pos A.row.T w
+      exact_mod_cast this
+    have hmw1 : (A.row.diagram.marks.getD w.val 0 : ℤ) = 1 := by
+      have hdvd : (A.row.diagram.marks.getD w.val 0 : ℤ) ∣ 1 :=
+        ⟨k, by rw [mul_comm]; exact hkw.symm⟩
+      rcases Int.isUnit_iff.mp (isUnit_of_dvd_one hdvd) with h | h
+      · exact h
+      · omega
+    refine ⟨hmw1, fun x hxw => ?_⟩
+    by_contra hxc
+    have hbx : b x = 0 := by
+      simp [b, hxc, hxw]
+    have hx0 : k * (A.row.diagram.marks.getD x.val 0 : ℤ) = 0 := by
+      have h := congrFun hk x
+      rw [Pi.smul_apply, smul_eq_mul] at h
+      rw [h, hbx]
+    have hxpos : 0 < (A.row.diagram.marks.getD x.val 0 : ℤ) := by
+      have := lk0xlqroots_marks_pos A.row.T x
+      exact_mod_cast this
+    have hk0 : k = 0 := by
+      rcases Int.mul_eq_zero.mp hx0 with h | h
+      · exact h
+      · exact absurd h (ne_of_gt hxpos)
+    have hk1 : k = 1 := by
+      have h := hkw
+      rw [hmw1, mul_one] at h
+      exact h
+    rw [hk0] at hk1
+    omega
+
+end CFSG.StandardType.GGK0LQ

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S19FSL2
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2TorusGen
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2NC
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -149,7 +150,7 @@ theorem linAct_g2Chart [Finite K] (hK : Odd (Nat.card K)) (i : Fin Tag.G2.rank)
     {c : adjointGroup .G2 K} (hc : c * g2Chart K i (-1) = g2Chart K i (-1) * c) :
     LinAct (g2Chart K i) c := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' hK
   have hneg1 : (-1 : Kˣ) ≠ 1 := fun h => h2 (by
     have h' := congrArg Units.val h
     rw [Units.val_neg, Units.val_one] at h'
@@ -222,11 +223,11 @@ theorem fieldInvolution_fixes_nonabelian_g2 [Finite K] {r : ℕ} (hK : Nat.card 
     ∃ P : Subgroup ↥(adjointGroup .G2 K), IsPGroup 2 P ∧ P ≤ R ∧ (∀ x ∈ P, β x = x) ∧
       ∃ x ∈ P, ∃ y ∈ P, x * y ≠ y * x := by
   obtain ⟨i, g, rfl⟩ := exists_eq_conjSub_g2Chart hR
-  have hK2 : ringChar K ≠ 2 := fun hc => two_ne_zero_of_odd hodd (by
+  have hK2 : ringChar K ≠ 2 := fun hc => two_ne_zero_of_odd_card' hodd (by
     have h := ringChar.Nat.cast_ringChar (R := K)
     rw [hc] at h
     exact_mod_cast h)
-  have hδδ := frob_frob hK hδ
+  have hδδ := sigma_sigma_of_card hK hδ
   have hδid : δ.toRingHom.comp δ.toRingHom = RingHom.id K := RingHom.ext fun c => hδδ c
   have hβ2 : ∀ x, β (β x) = x := fun x => Subtype.ext (by
     rw [hβ, hβ, units_map_entrywiseHom_invol hδid])

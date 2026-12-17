@@ -1,13 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Sylow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
-
-theorem sq_sq_eq_of_pow_three {G : Type} [Group G] {y : G} (h : y ^ 3 = 1) : (y ^ 2) ^ 2 = y := by
-  rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_succ, h, one_mul]
 
 theorem listRow_of_cover {S : Type} [Group S] [Finite S] (R : Set S)
     (hR : ∀ c ∈ R, orderOf c = 3)
@@ -41,7 +39,7 @@ theorem listRow_of_cover {S : Type} [Group S] [Finite S] (R : Set S)
       rw [hy2]
       have hc2 : c ^ 2 ∈ Subgroup.zpowers c := Subgroup.pow_mem _ (Subgroup.mem_zpowers c) 2
       have hnot2 : (g * c * g⁻¹) ^ 2 ∉ Subgroup.zpowers c := fun hmem => hnot (by
-        rw [← sq_sq_eq_of_pow_three hy3]
+        rw [← pow_pow_eq_self hy3]
         exact Subgroup.pow_mem _ hmem 2)
       refine ⟨(show Commute (g * c * g⁻¹) c from hcomm).pow_pow 2 2, fun h => hnot2 (by rw [h]; exact hc2),
         fun h => hnot2 (by rw [h]; exact inv_mem hc2), fun h => hnot2 (by rw [h]; exact one_mem _)⟩

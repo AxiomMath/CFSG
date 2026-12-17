@@ -2,7 +2,7 @@ module
 
 public import CFSG.LieType.Multipliers.U62KernelInputs
 import Certificates.Kernel.Misc.Coset.C10017
-public import Certificates.Certificate1002
+public import Certificates.Data.CFSGNative.F4.T46Simple
 
 public section
 

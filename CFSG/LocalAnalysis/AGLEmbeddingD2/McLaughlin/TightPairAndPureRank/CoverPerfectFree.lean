@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.S11d.OutCentral
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GroupTheory.SteinbergCBFTSCN
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,12 +15,6 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank
 
 open CFSG.HallHigman CFSG.Open CFSG.GroupTheory.FT63ChII
 open scoped commutatorElement
-
-theorem isCyclic_map {G H : Type*} [Group G] [Group H] (f : G →* H) (K : Subgroup G)
-    [IsCyclic K] : IsCyclic (K.map f) := by
-  have h : IsCyclic (f.comp K.subtype).range :=
-    isCyclic_of_surjective (f.comp K.subtype).rangeRestrict (f.comp K.subtype).rangeRestrict_surjective
-  rwa [MonoidHom.range_comp, Subgroup.range_subtype] at h
 
 theorem false_of_perfect_pSolvable_cyclicSylow {V : Type*} [Group V] [Finite V]
     (hperf : ⁅(⊤ : Subgroup V), (⊤ : Subgroup V)⁆ = ⊤) (h3 : 3 ∣ Nat.card V)
@@ -46,7 +41,7 @@ theorem false_of_perfect_pSolvable_cyclicSylow {V : Type*} [Group V] [Finite V]
     have hcP₁ : IsCyclic (P₁ : Subgroup Vb) := by
       rw [hP₁c]
       have := hcyc P₀
-      exact isCyclic_map (QuotientGroup.mk' N) (P₀ : Subgroup V)
+      exact isCyclic_map_of_isCyclic (QuotientGroup.mk' N) (P₀ : Subgroup V)
     exact Subgroup.isCyclic_of_le (hQp.le_sylow_of_normal P₁)
   have hperfb : ⁅(⊤ : Subgroup Vb), (⊤ : Subgroup Vb)⁆ = ⊤ := by
     have h := congrArg (Subgroup.map (QuotientGroup.mk' N)) hperf
@@ -140,7 +135,7 @@ theorem false_of_lift_elemAbelian {X Y : Type*} [Group X] [Finite X] [Group Y] (
     isCyclic_of_surjective
       ((Subgroup.equivMapOfInjective (P : Subgroup ↥Et) Et.subtype Et.subtype_injective).symm.toMonoidHom)
       (Subgroup.equivMapOfInjective (P : Subgroup ↥Et) Et.subtype Et.subtype_injective).symm.surjective
-  have hmc : IsCyclic ((P : Subgroup ↥Et).map ψ') := isCyclic_map ψ' _
+  have hmc : IsCyclic ((P : Subgroup ↥Et).map ψ') := isCyclic_map_of_isCyclic ψ' _
   rw [← hP₁c, hP₁top] at hmc
   have : IsCyclic ↥E := isCyclic_of_surjective (⊤ : Subgroup ↥E).subtype
     (fun y => ⟨⟨y, Subgroup.mem_top y⟩, rfl⟩)

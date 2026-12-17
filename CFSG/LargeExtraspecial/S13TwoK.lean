@@ -18,15 +18,9 @@ universe u
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {K : Subgroup S.O}
 
-theorem Vt_le_Wt_of_mem_Nbar {s s' : S.O} (X' : Hyp10 S g s') (hs' : s' ∈ Nbar S g s) :
-    Vt S g s ≤ Wt S g s' := by
-  rw [← (commSpace_t_eq X'.H X'.C X'.ht X'.ht1 X'.hVQ).2]
-  intro v hv
-  exact mem_fixSpace.mpr (hs'.2 v hv)
-
 theorem mem_Nbar_symm {s s' : S.O} (X : Hyp10 S g s) (X' : Hyp10 S g s')
     (hs' : s' ∈ Nbar S g s) : s ∈ Nbar S g s' := by
-  have h1 := Vt_le_Wt_symm (Vt_le_Wt_of_mem_Nbar X' hs')
+  have h1 := Vt_le_Wt_symm (S10.Vt_le_Wt_of_mem_Nbar X' hs')
   rw [← (commSpace_t_eq X.H X.C X.ht X.ht1 X.hVQ).2] at h1
   exact ⟨Lbar_le_Rbar X'.ht X.ht, fun v hv => mem_fixSpace.mp (h1 hv)⟩
 

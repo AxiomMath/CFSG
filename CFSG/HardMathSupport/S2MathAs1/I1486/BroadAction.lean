@@ -156,7 +156,7 @@ theorem C3_innAutDerived_eq_inner_broad {f : ℕ} (_hf : 1 ≤ f) {Q : Type} [Gr
   let : Finite K := hKfinite
   obtain ⟨e⟩ := hQ
   let e' : Q ≃* StatedProj (StatedSp 3 K) := e
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hKcard
+  have : CharP K 2 := Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hSp : innAutDerived (StatedProj (StatedSp 3 K)) =
       CFSG.ComponentClassification.OuterAutomorphisms.inner (StatedProj (StatedSp 3 K)) :=
     CFSG.LocalAnalysis.GLTheoremA.KD264Lie.F8Sp.sp_innAutDerived_eq_inner (n := 3) (K := K)
@@ -166,7 +166,7 @@ theorem C3_innAutDerived_eq_inner_broad {f : ℕ} (_hf : 1 ≤ f) {Q : Type} [Gr
     have h1 : MulAut.congr e' α ∈ innAutDerived (StatedProj (StatedSp 3 K)) :=
       (mem_innAutDerived_congr e' (α := α)).2 hα
     rw [hSp] at h1
-    exact (congr_mem_inner_iff e' α).1 h1
+    exact (Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e' α).1 h1
   · exact CFSG.ComponentClassification.OuterAutomorphisms.inner_le_innAutDerived Q
 
 theorem f4_rational_C3_inner_action
@@ -195,7 +195,7 @@ theorem f4_rational_C3_inner_action
       (excHighRankCompAction_of_fixedPerfect excHighRankFixedPerfectAll_holds
         excHighRankCubeTransfer_holds)
   let R : Subgroup (ModGL Tag.F4 L) := rationalComponent S.ρ S.Γ (rootCharHom a) i
-  have : Finite ↥R := finite_rationalComponent S i
+  have : Finite ↥R := Dickson.Sec6.ssTw_finite_rationalComponent S i
   have : Finite (↥R ⧸ Subgroup.center ↥R) :=
     Finite.of_surjective (QuotientGroup.mk' (Subgroup.center ↥R))
       (QuotientGroup.mk'_surjective _)
@@ -205,7 +205,7 @@ theorem f4_rational_C3_inner_action
     rintro rfl
     exact S.hpq ((CharP.cast_eq_zero_iff L 2 S.D.q).mp S.hqpow.2)
   have hTp : rootDiagUnit Tag.F4 a ^ p = 1 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+    Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have h360 : Nat.card (↥R ⧸ Subgroup.center ↥R) ≠ 360 := by
     intro hcard
     have h7 : 7 ∣ Nat.card (↥R ⧸ Subgroup.center ↥R) :=
@@ -226,7 +226,7 @@ theorem f4_rational_C3_inner_action
   have heq : MulAut.conj x = subgroupStabRestrict R ⟨MulAut.conj y, hyStab⟩ :=
     CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective ↥R (by
       calc CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom ↥R (MulAut.conj x)
-          = MulAut.conj (QuotientGroup.mk' (Subgroup.center ↥R) x) := centerQuotient_conj x
+          = MulAut.conj (QuotientGroup.mk' (Subgroup.center ↥R) x) := ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj x
         _ = MulAut.conj q := by rw [hx]
         _ = CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom ↥R alpha := hq)
   refine ⟨(x : ModGL Tag.F4 L), x.2, fun z hz => ?_⟩

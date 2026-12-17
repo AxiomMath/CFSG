@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Inputs
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9_3.Main
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9_3.Component
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -58,12 +61,6 @@ section AltFacts
 
 variable {L : Type*} [Group L]
 
-theorem center_eq_bot_of_mulEquiv_alt {n : ℕ} (hn : 4 ≤ n) (e : L ≃* alternatingGroup (Fin n)) :
-    Subgroup.center L = ⊥ := by
-  have h1 : (Subgroup.center L).map (e : L →* alternatingGroup (Fin n)) = ⊥ := by
-    rw [Subgroup.map_center_eq e, alternatingGroup.center_eq_bot (by simpa using hn)]
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 h1
-
 theorem alt_facts {p k' : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk' : 1 ≤ k')
     (e : L ≃* alternatingGroup (Fin (k' * p + 2))) :
     IsSimpleGroup L ∧ (∃ a b : L, a * b ≠ b * a) ∧ p ∣ Nat.card L ∧ Subgroup.center L = ⊥ := by
@@ -99,13 +96,13 @@ theorem alt_facts {p k' : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk' : 1 ≤ k')
 theorem isPiGroup_of_equiv_alt [Finite L] {p k' : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk' : 1 ≤ k')
     (e : L ≃* alternatingGroup (Fin (k' * p + 2))) : IsPiGroup p L := by
   obtain ⟨hs, hnc, hdvd, hZ⟩ := alt_facts hp hp2 hk' e
-  refine ⟨isQuasisimple_of_simple_nonabelian hnc, ?_,
+  refine ⟨HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnc, ?_,
     Or.inl ⟨k', ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans
       QuotientGroup.quotientBot).trans e⟩⟩⟩
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p L) with h | h
   · exact h
   · exfalso
-    have hcop := coprime_card_glaPPrimeCore hp L
+    have hcop := ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore hp L
     rw [h, Subgroup.card_top] at hcop
     exact hp.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hcop hdvd)
 

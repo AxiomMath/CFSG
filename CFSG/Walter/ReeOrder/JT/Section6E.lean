@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section6D
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -76,13 +77,6 @@ theorem commutator_mem_of_fpf {P R : Subgroup X} (hRP : R ≤ P)
     Subgroup.mem_subgroupOf] at h1
   simpa [mul_assoc] using h1
 
-omit [Finite X] in
-theorem mem_normalizer_sup {A B : Subgroup X} {u : X}
-    (hA : u ∈ Subgroup.normalizer (A : Set X)) (hB : u ∈ Subgroup.normalizer (B : Set X)) :
-    u ∈ Subgroup.normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
 end General
 
 namespace BorelData
@@ -117,7 +111,7 @@ theorem t_mem_normalizer_R : h.t ∈ Subgroup.normalizer (b.R : Set G) :=
     (Subgroup.mem_centralizer_iff.mpr fun _ hx => (b.R_comm_t hx))
 
 theorem τ_mem_normalizer_R : b.τ ∈ Subgroup.normalizer (b.R : Set G) :=
-  mem_normalizer_of_conj_mem fun x hx => by rw [b.τ_inv x hx]; exact Subgroup.inv_mem _ hx
+  CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by rw [b.τ_inv x hx]; exact Subgroup.inv_mem _ hx
 
 theorem isPGroup_R : IsPGroup h.p b.R := IsPGroup.of_card (by rw [b.card_R, JTHyp.q_eq])
 
@@ -222,7 +216,7 @@ theorem commute_R
       · exact b.t_mem_normalizer_R
       · exact b.τ_mem_normalizer_R
       · exact Subgroup.mul_mem _ b.t_mem_normalizer_R b.τ_mem_normalizer_R
-    exact mem_normalizer_sup h1 h2
+    exact mem_normalizer_sup' h1 h2
   have hWt : W ⊓ Subgroup.centralizer ({h.t} : Set G) = b.R := by
     refine le_antisymm (fun x hx => ?_) (fun x hx => ⟨Subgroup.mem_sup_right hx,
       Subgroup.mem_centralizer_singleton_iff.mpr (b.R_comm_t hx)⟩)
@@ -312,7 +306,7 @@ theorem R_le_center
   have hcN : ∀ {g : G}, g ∈ Subgroup.normalizer (d.P : Set G) → g * x = x * g ∨ g * x * g⁻¹ = x⁻¹ →
       g ∈ Subgroup.normalizer (W : Set G) := by
     intro g hgP hgx
-    refine mem_normalizer_of_conj_mem fun z hz => Subgroup.mem_inf.mpr ⟨?_,
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => Subgroup.mem_inf.mpr ⟨?_,
       (Subgroup.mem_normalizer_iff.mp hgP z).mp hz.2⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hzx := Subgroup.mem_centralizer_singleton_iff.mp hz.1
@@ -391,7 +385,7 @@ theorem commute
     have hNRu : ∀ {a : G}, a ∈ Subgroup.normalizer (Ru : Set G) →
         g * a * g⁻¹ ∈ Subgroup.normalizer (b.R : Set G) := by
       intro a ha
-      refine mem_normalizer_of_conj_mem fun z hz => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
       have hz' : g⁻¹ * z * g ∈ Ru := hgR.mpr (by simpa [mul_assoc] using hz)
       have h1 := (Subgroup.mem_normalizer_iff.mp ha _).mp hz'
       have h2 := hgR.mp h1
@@ -400,7 +394,7 @@ theorem commute
     have hRP' : b.R ≤ P' := by
       intro z hz
       have hzN : z ∈ Subgroup.normalizer (Ru : Set G) := by
-        refine mem_normalizer_of_conj_mem fun a ha => ?_
+        refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun a ha => ?_
         rw [show z * a * z⁻¹ = a by
           rw [d.commute_R hp hq5 hp3 hu z hz a ha, mul_inv_cancel_right]]
         exact ha
@@ -414,7 +408,7 @@ theorem commute
     have hXmem : ∀ {a : G}, a ∈ X ↔ ∃ r ∈ b.R, ∃ v ∈ Ru, r * v = a := by
       intro a
       have hle : b.R ≤ Subgroup.normalizer (Ru : Set G) := fun r hr =>
-        mem_normalizer_of_conj_mem fun v hv => by
+        CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun v hv => by
           rw [d.commute_R hp hq5 hp3 hu r hr v hv, mul_inv_cancel_right]
           exact hv
       rw [← SetLike.mem_coe, hXdef, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle]
@@ -423,14 +417,14 @@ theorem commute
     have hXP' : X ≤ P' := sup_le hRP' hRuP'
     have hPX : ∀ a ∈ d.P, a ∈ Subgroup.normalizer (X : Set G) := by
       intro a ha
-      refine mem_normalizer_of_conj_mem fun z hz => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
       have hc := d.commutator_mem hp hq5 hp3 ha (hXP hz)
       have : a * z * a⁻¹ = (a * z * a⁻¹ * z⁻¹) * z := by group
       rw [this]
       exact X.mul_mem (Subgroup.mem_sup_left hc) hz
     have hP'X : ∀ a ∈ P', a ∈ Subgroup.normalizer (X : Set G) := by
       intro a ha
-      refine mem_normalizer_of_conj_mem fun z hz => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
       have hc : a * z * a⁻¹ * z⁻¹ ∈ Ru := by
         refine hgR.mpr ?_
         have := d.commutator_mem hp hq5 hp3 (hP'mem.mp ha) (hP'mem.mp (hXP' hz))
@@ -456,14 +450,14 @@ theorem commute
         · exact b.t_mem_normalizer_R
         · exact b.τ_mem_normalizer_R
         · exact Subgroup.mul_mem _ b.t_mem_normalizer_R b.τ_mem_normalizer_R
-      exact mem_normalizer_sup h2 (d.mem_normalizer_inf hv hu')
+      exact mem_normalizer_sup' h2 (d.mem_normalizer_inf hv hu')
     have hCX : b.C ≤ Subgroup.normalizer (X : Set G) := by
       intro c hc
       have hcR := b.C_le_normalizer hc
       have hcRu : c ∈ Subgroup.normalizer (Ru : Set G) :=
         BorelData.mem_normalizer_inf (d.C_le hc)
           (Subgroup.mem_centralizer_singleton_iff.mp (b.C_le_centralizer hu' hc))
-      exact mem_normalizer_sup hcR hcRu
+      exact mem_normalizer_sup' hcR hcRu
     have hXt : X ⊓ Subgroup.centralizer ({h.t} : Set G) = b.R := by
       refine le_antisymm (fun z hz => ?_) (fun z hz => ⟨Subgroup.mem_sup_left hz,
         Subgroup.mem_centralizer_singleton_iff.mpr (b.R_comm_t hz)⟩)
@@ -542,7 +536,7 @@ theorem commute
   have hZN : ∀ {g : G}, g ∈ Subgroup.normalizer (d.P : Set G) →
       g ∈ Subgroup.normalizer (Z : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conj_mem fun z hz => ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hz.1,
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hz.1,
       Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
     have hw' : g⁻¹ * w * g ∈ d.P := by
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) w).mp hw

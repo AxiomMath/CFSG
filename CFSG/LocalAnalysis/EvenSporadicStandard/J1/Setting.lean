@@ -45,7 +45,7 @@ theorem z_ne_one : H.z ≠ 1 := by
   exact absurd this (by decide)
 
 theorem comm_z {l : G} (hl : l ∈ H.L) : l * H.z = H.z * l := by
-  have h : l ∈ centralizer ({H.z} : Set G) := H.centralizer_eq ▸ mem_sup_left hl
+  have h : l ∈ centralizer ({H.z} : Set G) := H.centralizer_eq ▸ Subgroup.mem_sup_left hl
   exact mem_centralizer_singleton_iff.1 h
 
 theorem z_not_mem_L : H.z ∉ H.L := by
@@ -74,10 +74,10 @@ theorem mem_centralizer_iff {x : G} :
     · left; rw [h, mul_one]; exact hl
     · right; rw [h, mul_assoc, H.z_mul_self, mul_one]; exact hl
   · rintro (h | h)
-    · exact H.centralizer_eq ▸ mem_sup_left h
+    · exact H.centralizer_eq ▸ Subgroup.mem_sup_left h
     · have : x = (x * H.z) * H.z⁻¹ := by group
       rw [this, H.centralizer_eq]
-      exact mul_mem (mem_sup_left h) (inv_mem (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left h) (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))
 
 
 theorem E_comm {a b : G} (ha : a ∈ H.E) (hb : b ∈ H.E) : a * b = b * a := by
@@ -189,10 +189,10 @@ theorem exists_conj_le_V {P : Subgroup G} (hP : IsPGroup 2 P)
   have hz' : (MulAut.conj g).toMonoidHom H.z = H.z := by
     simpa [MulAut.conj_apply] using hzg
   rcases H.proj_val (x := y) with h | h
-  · refine ⟨e, mem_sup_left he, ?_⟩
+  · refine ⟨e, Subgroup.mem_sup_left he, ?_⟩
     rw [hconj]
     exact h.symm
-  · refine ⟨e * H.z, mul_mem (mem_sup_left he) (mem_sup_right (mem_zpowers _)), ?_⟩
+  · refine ⟨e * H.z, mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right (mem_zpowers _)), ?_⟩
     rw [map_mul, hz', hconj]
     exact h.symm
 
@@ -216,14 +216,14 @@ theorem mem_V_iff {x : G} : x ∈ H.V ↔ x ∈ H.E ∨ x * H.z ∈ H.E := by
         simp [← H.order_z]
       rw [this, mul_assoc, H.z_mul_self, mul_one]; exact he
   · rintro (h | h)
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have : x = (x * H.z) * H.z⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_left h) (inv_mem (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left h) (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem E_le_V : H.E ≤ H.V := le_sup_left
 
-theorem z_mem_V : H.z ∈ H.V := mem_sup_right (mem_zpowers _)
+theorem z_mem_V : H.z ∈ H.V := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem mem_V_iff' {x : G} : x ∈ H.V ↔ x ∈ H.E ∨ ∃ e ∈ H.E, x = e * H.z := by
   rw [H.mem_V_iff]

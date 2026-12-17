@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzCubeInner
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Product
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeBridgeBase
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -169,7 +174,7 @@ theorem fixA_regular : PolarNondegOn Q (fixA A) := by
 theorem fixA_aniso {v : V} (hv : v ∈ fixA A) (hQ : Q v = 0) : v = 0 := by
   have h := S.aniso (Submodule.span K {v}) (fun w hw => by
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
-      rw [map_smul_eq_sq, hQ, mul_zero]) (fun a ha w hw => by
+      rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hQ, mul_zero]) (fun a ha w hw => by
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
       rw [map_smul, hv a ha]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v))
@@ -187,7 +192,7 @@ theorem two_ne_zero_of_finrank_fixA (h1 : finrank K (fixA A) = 1) : (2 : K) ≠ 
   apply hv0
   refine Subtype.ext (S.fixA_regular v v.2 fun y hy => ?_)
   obtain ⟨c, hc⟩ := hv ⟨y, hy⟩
-  have hvv : polar Q (v : V) (v : V) = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hvv : polar Q (v : V) (v : V) = 0 := by rw [LBID4.polar_self_eq, h2, zero_mul]
   have hy' : y = c • (v : V) := (congrArg Subtype.val hc).symm
   rw [hy', polar_smul_right_eq, hvv, mul_zero]
 
@@ -212,7 +217,7 @@ theorem regular_of_minimal {W : Submodule K V} (hW0 : W ≠ ⊥) (hWV : Disjoint
           rw [QuadraticMap.map_add Q a b, ha.2, hb.2, hSS a ha.1 b hb.1]; simp⟩
         zero_mem' := ⟨W.zero_mem, QuadraticMap.map_zero Q⟩
         smul_mem' := fun c a ha => ⟨W.smul_mem c ha.1, by
-          rw [map_smul_eq_sq, ha.2, mul_zero]⟩ }
+          rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, ha.2, mul_zero]⟩ }
     have hW₀st : AStable A W₀ := fun a ha u hu =>
       ⟨hst a ha u hu.1, by rw [map_of_mem (mem_O a), hu.2]⟩
     rcases hmin W₀ (fun s hs => hs.1) hW₀st with h0 | hfull
@@ -223,7 +228,7 @@ theorem regular_of_minimal {W : Submodule K V} (hW0 : W ≠ ⊥) (hWV : Disjoint
         push Not at hcon
         exact hsV hcon
       have hasW := hst a ha s hsW
-      have hQ2 : (2 : K) * Q s = 0 := by rw [← polar_self_eq_two_mul]; exact hSS s hsW s hsW
+      have hQ2 : (2 : K) * Q s = 0 := by rw [← LBID4.polar_self_eq]; exact hSS s hsW s hsW
       have hd : (a : V ≃ₗ[K] V) s - s ∈ W₀ := by
         refine ⟨W.sub_mem hasW hsW, ?_⟩
         rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right,
@@ -910,7 +915,7 @@ theorem elementaryGroup_le_of_two_pieces (hQ : (polarBilin Q).Nondegenerate)
         have := Submodule.finrank_sup_add_finrank_inf_eq (P k) (P l)
         rw [hdisj.eq_bot, finrank_bot, add_zero, hdimP k, hdimP l] at this
         omega
-      exact ⟨P k ⊔ P l, le_sup_left, fun h => absurd hV0 h, manyTwo_orthSep_sup_left hkab hlab,
+      exact ⟨P k ⊔ P l, le_sup_left, fun h => absurd hV0 h, LieType.SeitzGeneration.manyBig_orthSep_sup_left hkab hlab,
         polarNondegOn_sup (hPreg k) (hPreg l) hkl,
         hEichPair k l (Ne.symm hlk), by omega, fun h => absurd h (by omega)⟩
     ·
@@ -921,7 +926,7 @@ theorem elementaryGroup_le_of_two_pieces (hQ : (polarBilin Q).Nondegenerate)
         rw [hdisj.eq_bot, finrank_bot, add_zero, hdimP k] at this
         omega
       refine ⟨V₀ ⊔ P k, le_sup_right, fun _ => le_sup_left,
-        manyTwo_orthSep_sup_left (manyTwo_orthSep_sup_right (hPV a) (hPV b)) hkab,
+        LieType.SeitzGeneration.manyBig_orthSep_sup_left (manyTwo_orthSep_sup_right (hPV a) (hPV b)) hkab,
         polarNondegOn_sup hV0reg (hPreg k) (hPV k), hEich0 k, by omega, fun h3 => ?_⟩
       exact hV0two (by omega)
   have hRoot : ∀ s ∈ P a ⊔ P b, s ≠ 0 → Q s = 0 → IsRootCenter Q H s := by
@@ -1058,28 +1063,13 @@ theorem sgn2_of_ne {x : K} (hx : x ≠ 0) : sgn2 x = -1 := by
   unfold sgn2
   exact ite_eq_right hx
 
-omit [Finite K] in
-theorem eq_one_of_ne_zero_of_card [Finite K] (hK2 : Nat.card K = 2) {x : K} (hx : x ≠ 0) :
-    x = 1 := by
-  classical
-  have := Fintype.ofFinite K
-  have hu : Fintype.card Kˣ = 1 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hK2]
-  have h1 : Units.mk0 x hx = 1 := Fintype.card_le_one_iff.mp hu.le _ _
-  simpa using congrArg Units.val h1
-
-theorem one_add_one_eq_zero_of_card (hK2 : Nat.card K = 2) : (1 : K) + 1 = 0 := by
-  by_contra h
-  have h1 := eq_one_of_ne_zero_of_card hK2 h
-  exact one_ne_zero (by linear_combination h1)
-
 theorem sgn2_add (hK2 : Nat.card K = 2) (x y : K) : sgn2 (x + y) = sgn2 x * sgn2 y := by
   rcases eq_or_ne x 0 with rfl | hx
   · rw [zero_add, sgn2_zero, one_mul]
   rcases eq_or_ne y 0 with rfl | hy
   · rw [add_zero, sgn2_zero, mul_one]
-  rw [eq_one_of_ne_zero_of_card hK2 hx, eq_one_of_ne_zero_of_card hK2 hy,
-    one_add_one_eq_zero_of_card hK2, sgn2_zero, sgn2_of_ne one_ne_zero]
+  rw [eq_one_of_ne_zero_of_card_two hK2 hx, eq_one_of_ne_zero_of_card_two hK2 hy,
+    EvenSmallLie.OmegaEight.one_add_one_eq_zero hK2, sgn2_zero, sgn2_of_ne one_ne_zero]
   norm_num
 
 theorem sgn2_sum (hK2 : Nat.card K = 2) {ι : Type*} (s : Finset ι) (f : ι → K) :
@@ -1221,7 +1211,7 @@ theorem chi_top (hK2 : Nat.card K = 2) :
   rw [hdisj.eq_bot, finrank_bot, add_zero, htop, finrank_top, hdP] at hfin
   rw [htop] at hχ
   rw [hχ, hχP]
-  have h2K : (2 : K) = 0 := by rw [← one_add_one_eq_two]; exact one_add_one_eq_zero_of_card hK2
+  have h2K : (2 : K) = 0 := by rw [← one_add_one_eq_two]; exact EvenSmallLie.OmegaEight.one_add_one_eq_zero hK2
   have hd0 := S.finrank_fixA_le_two
   rcases (show finrank K (fixA A) = 0 ∨ finrank K (fixA A) = 1 ∨ finrank K (fixA A) = 2 by
     omega) with h0 | h1 | h2
@@ -1446,7 +1436,7 @@ theorem exists_orth_model_dim {d : TauCeti.ValidLieTypeIndex} (hd : IsOrthogonal
   rcases hd with ⟨r, q, rfl, hr3, hq⟩ | ⟨r, q, rfl⟩ | ⟨r, q, rfl⟩
   · have hq' : p ≠ q.p := by simpa using hpd
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -1462,7 +1452,7 @@ theorem exists_orth_model_dim {d : TauCeti.ValidLieTypeIndex} (hd : IsOrthogonal
       exact hq ((Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).mp this)
     have hpK : (p : ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩)) ≠ 0 :=
       CFSG.LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp
-        (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+        (by rw [hcard]; exact pn_pow hp q.prime_p hq')
     have hreg := regular_quadOdd
       (K := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩)) h2 hr3
     obtain ⟨π, hπ⟩ := exists_orthCover (coe_quadOdd r _)
@@ -1479,14 +1469,14 @@ theorem exists_orth_model_dim {d : TauCeti.ValidLieTypeIndex} (hd : IsOrthogonal
     have hr4 : 4 ≤ r := ((TauCeti.LieTypeIndex.inStandardRange_iff _).1
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
       simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
     have hpK : (p : ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩)) ≠ 0 :=
       CFSG.LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp
-        (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+        (by rw [hcard]; exact pn_pow hp q.prime_p hq')
     have hreg := regular_quadPlus
       (K := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩)) (n := r) (by omega)
     obtain ⟨π, hπ⟩ := exists_orthCover (coe_quadPlus r _)
@@ -1506,14 +1496,14 @@ theorem exists_orth_model_dim {d : TauCeti.ValidLieTypeIndex} (hd : IsOrthogonal
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
       simp [TauCeti.ValidLieTypeIndex.characteristic, TauCeti.ValidLieTypeIndex.fieldExponent]
     have hpK : (p : ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩)) ≠ 0 :=
       CFSG.LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp
-        (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+        (by rw [hcard]; exact pn_pow hp q.prime_p hq')
     have hreg := regular_quadMinus (n := r) hr4 hirr
     obtain ⟨π, hπ⟩ := exists_orthCover (coe_quadMinus r _ b c)
       (commutator_orthogonalGroup_quadMinus hr4 hirr) hreg.1 e
@@ -1631,7 +1621,7 @@ theorem seitzGoodInnerOrthTwoF2_holds : SeitzGoodInnerOrthTwoF2 := by
       · obtain ⟨k, hk⟩ := hev
         exact Or.inl ⟨Or.inl hIT, ⟨k, hk⟩, by omega⟩
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -1640,7 +1630,7 @@ theorem seitzGoodInnerOrthTwoF2_holds : SeitzGoodInnerOrthTwoF2 := by
       rw [hcardK, hqp.1, hqp.2, pow_one]
     have hpK : (p : ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩)) ≠ 0 :=
       CFSG.LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp
-        (by rw [hcardK]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+        (by rw [hcardK]; exact pn_pow hp q.prime_p hq')
     have hreg := regular_quadPlus
       (K := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩)) (n := r) (by omega)
     obtain ⟨π, hπ⟩ := exists_orthCover (coe_quadPlus r _)
@@ -1677,7 +1667,7 @@ theorem seitzGoodInnerOrthTwoF2_holds : SeitzGoodInnerOrthTwoF2 := by
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -1686,7 +1676,7 @@ theorem seitzGoodInnerOrthTwoF2_holds : SeitzGoodInnerOrthTwoF2 := by
       rw [hcardK, hqp.1, hqp.2, pow_one]
     have hpK : (p : ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩)) ≠ 0 :=
       CFSG.LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp
-        (by rw [hcardK]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+        (by rw [hcardK]; exact pn_pow hp q.prime_p hq')
     have hreg := regular_quadMinus (n := r) hr4 hirr
     obtain ⟨π, hπ⟩ := exists_orthCover (coe_quadMinus r _ b c)
       (commutator_orthogonalGroup_quadMinus hr4 hirr) hreg.1 e

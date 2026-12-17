@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.E1Param
 public import CFSG.Quasithin.Background.E3Lower
 public import CFSG.Quasithin.Background.E3Bar
 public import CFSG.Quasithin.Vol2.Ch12Sec2StatementsPrime
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -109,7 +111,7 @@ theorem u3_escaping_local_generation_witness
       T ⊓ L ≤ normalizer (V₃ : Set G) → centralizer (V₃ : Set G) ≤ M := by
     intro V₃ hV₃V hV₃8 _
     have hidx : V₃.relIndex V = 8 := by
-      have h1 := card_mul_relIndex hV₃V
+      have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hV₃V
       rw [hV₃8, hV64] at h1
       omega
     exact (hcod G T L V z hH hU3 hF V₃ hV₃V hidx.le).trans hVM
@@ -205,7 +207,7 @@ theorem u3_escaping_local_generation_witness
       exact E3.isElemAbelian_conjSubgroup hVea g
     obtain ⟨hAK2, hcard⟩ := E3.card_le_of_isE hTsyl hAT hAea hK
     refine ⟨⟨g, hAg⟩, hAK2, hK.2.2.1, ?_, ?_⟩
-    · have h1 := card_mul_relIndex (inf_le_left : AK.1 ⊓ pCoreOf 2 AK.2 ≤ AK.1)
+    · have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (inf_le_left : AK.1 ⊓ pCoreOf 2 AK.2 ≤ AK.1)
       have hpos : 0 < Nat.card ↥(AK.1 ⊓ pCoreOf 2 AK.2) := Nat.card_pos
       have h2 : Nat.card ↥(AK.1 ⊓ pCoreOf 2 AK.2) * (AK.1 ⊓ pCoreOf 2 AK.2).relIndex AK.1 ≤
           Nat.card ↥(AK.1 ⊓ pCoreOf 2 AK.2) * 4 := by

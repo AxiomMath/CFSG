@@ -29,7 +29,7 @@ theorem Ctx.conj_bar_LB_le_bar_Rt [(Q.subgroupOf M).Normal] (_hc : Ctx M Q Z B) 
   intro z hz
   obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective z
   have hz' : (w : G) ∈ conjSubgroup (m : G) (LB M Q B) :=
-    (mk_mem_conj_bar_iff_sec4 hQL m w).mp hz
+    (mk_mem_conj_bar_iff hQL m w).mp hz
   have htm : (t : G) ∈ conjSubgroup (m : G) (LB M Q B) := by
     rw [mem_conjSubgroup]
     have h1 : QuotientGroup.mk' (Q.subgroupOf M) (m⁻¹ * t * m) =
@@ -49,7 +49,7 @@ theorem Ctx.conj_bar_LB_le_bar_Rt [(Q.subgroupOf M).Normal] (_hc : Ctx M Q Z B) 
     exact (LB M Q B).mul_mem ht (hQL (Subgroup.mem_subgroupOf.mp h2))
   have hle : conjSubgroup (m : G) (LB M Q B) ≤ Rt M (LB M Q B) (t : G) :=
     le_iSup₂_of_le (m : G) m.2 (le_iSup_of_le htm le_rfl)
-  exact (mk_mem_bar_iff_sec4 (hQL.trans hLRt) w).mpr (hle hz')
+  exact (mk_mem_bar_iff (hQL.trans hLRt) w).mpr (hle hz')
 
 omit [Finite G] in
 theorem Ctx.le_bar_Rt_of_normalClosure [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t : M}
@@ -86,7 +86,7 @@ theorem Ctx.normal_bar_Lgen [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) :
 omit [Finite G] in
 theorem Ctx.bar_LB_le_bar_Lgen [(Q.subgroupOf M).Normal] (_hc : Ctx M Q Z B) :
     bar M Q (LB M Q B) ≤ bar M Q (Lgen M (LB M Q B)) :=
-  Subgroup.map_mono fun _x hx => le_Lgen_self M (LB M Q B) hx
+  Subgroup.map_mono fun _x hx => Smith81.le_Lgen_aux M (LB M Q B) hx
 
 omit [Finite G] in
 theorem Ctx.bar_LB_le_normalizer_of_normal [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B)
@@ -120,10 +120,5 @@ theorem Ctx.le_bar_Rt_of_normal_centralizes [(Q.subgroupOf M).Normal] (h34 : Str
     exact hne ((Subgroup.subgroupOf_eq_bot.mp h).eq_bot_of_le inf_le_right)
   exact hc.le_bar_Rt_of_normalClosure ht inf_le_left inf_le_right
     (normalClosure_eq_top_of_quasisimple hYq hodd hS2 hS1) hcent
-
-omit [Finite G] in
-theorem Rt_le_Lgen' (M L : Subgroup G) (t : G) : Rt M L t ≤ Lgen M L := by
-  unfold Rt Lgen
-  exact iSup₂_mono fun m hm => iSup_le fun _ => le_rfl
 
 end CFSG.RankThree.GF2n.Stroth80

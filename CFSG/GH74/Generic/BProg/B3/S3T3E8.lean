@@ -10,6 +10,7 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.Generic.BProg.B3.S3Boot293
 public import CFSG.GH74.Generic.BProg.B3.S3BootObs52
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29A1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -33,26 +34,16 @@ theorem isPCompIn_inf_of_comp {y u : G} {J Λ : Subgroup G}
   have hXW : J ⊓ centralizer ({u} : Set G) ≤ W := inf_le_inf_right _ hJ.1
   refine isPCompIn_two_iff.mpr ⟨hΛ.1.trans hXW, ?_⟩
   have hJsub : (J.subgroupOf (centralizer ({y} : Set G))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (isPCompIn_two_iff.mp hJ).2.1
+    Open.IsSubnormal.mathlib (isPCompIn_two_iff.mp hJ).2.1
       Subgroup.IsSubnormal.top
   have hsub : ((J ⊓ centralizer ({u} : Set G)).subgroupOf W).IsSubnormal := by
-    have h1 := TwoThin.isSubnormal_inf_subgroupOf hJsub (inf_le_left : W ≤ _)
+    have h1 := isSubnormal_inf_subgroupOf hJsub (inf_le_left : W ≤ _)
     have h2 : (J ⊓ centralizer ({u} : Set G)).subgroupOf W = J.subgroupOf W := by
       ext a
       simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
       exact ⟨fun h => h.1, fun h => ⟨h, (Subgroup.mem_inf.mp a.2).2⟩⟩
     rwa [h2]
   exact TwoComponentTransport.extend_nested Λ _ W hΛ.1 hXW hsub (isPCompIn_two_iff.mp hΛ).2
-
-omit [Finite G] in
-theorem perfect_pLayerOf (H : Subgroup G) :
-    ⁅pLayerOf 2 H, pLayerOf 2 H⁆ = pLayerOf 2 H := by
-  refine le_antisymm (Subgroup.commutator_le.2 fun a ha b hb => ?_) (sSup_le fun L hL => ?_)
-  · rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-  calc L = ⁅L, L⁆ := (TwoThin.commutator_self_of_isTwoComponent hL.1
-        (isPCompIn_two_iff.mp hL).2).symm
-    _ ≤ ⁅pLayerOf 2 H, pLayerOf 2 H⁆ := Subgroup.commutator_mono (le_sSup hL) (le_sSup hL)
 
 omit [Finite G] in
 theorem comm_bar_pLayerOf {u : G} {H M : Subgroup G} (hHu : H ≤ centralizer ({u} : Set G))
@@ -73,14 +64,6 @@ theorem comm_bar_pLayerOf {u : G} {H M : Subgroup G} (hHu : H ≤ centralizer ({
   have : g' = g := Subtype.ext hgg'
   rw [← this]
   exact hg'
-
-theorem qShape3_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : QShape3 A) :
-    QShape3 B := by
-  obtain ⟨p, f, hp, hp2, hq, h⟩ := h
-  refine ⟨p, f, hp, hp2, hq, ?_⟩
-  rcases h with h | h
-  · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
-  · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
 
 end S3T3
 
@@ -112,13 +95,13 @@ theorem finalE8_proved (G : Type) [Group G] [Finite G] : FinalE8 G := by
     S3Sec29A1.exists_Ku hr4 hterm hKc hu2 hux huK hR hKcen
   have hMc : IsPCompIn 2 (centralizer ({u} : Set G)) M := hlt.2.1.2.2
   have h3M : QShape3 (↥M ⧸ pPrimeCore 2 ↥M) :=
-    S3T3.qShape3_of_equiv e.symm hB.shape.qShape3
+    B2.T4.T4ElimAssembly.qShape3_of_equiv e.symm hB.shape.qShape3
   have hyu : y ∈ centralizer ({u} : Set G) := hBu hyB
   have hyM : y ∈ M := hΛKM (hΛK.twoElt y (Subgroup.mem_inf.2 ⟨hyK, hyu⟩)
     ⟨1, by rw [pow_one, pow_two]; exact hBsq y hyB⟩)
   have hyN : y ∈ normalizer (M : Set G) := hKuN y hyu
   set Λ := pLayerOf 2 (J ⊓ centralizer ({u} : Set G)) with hΛdef
-  have hΛle : Λ ≤ J ⊓ centralizer ({u} : Set G) := TwoThin.pLayerOf_le 2 _
+  have hΛle : Λ ≤ J ⊓ centralizer ({u} : Set G) := Stage2.Local.P27.pLayerOf_le_P27 2 _
   have hΛJ : Λ ≤ J := hΛle.trans inf_le_left
   have hΛu : Λ ≤ centralizer ({u} : Set G) := hΛle.trans inf_le_right
   have hcomm : ⁅PumpCalc.bar u Λ, PumpCalc.bar u M⁆ = ⊥ := by
@@ -139,12 +122,12 @@ theorem finalE8_proved (G : Type) [Group G] [Finite G] : FinalE8 G := by
     exact eq_bot_iff.2 ((Subgroup.commutator_mono le_rfl hΛKbar).trans hcomm.le)
   have hxN : x ∈ normalizer (Λ : Set G) :=
     S3Ctx29Layer.mem_normalizer_pLayerOf_of_mem_normalizer
-      (TwoThin.mem_normalizer_inf (hBN hxB) (Subgroup.le_normalizer (hBu hxB)))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBN hxB) (Subgroup.le_normalizer (hBu hxB)))
   have hu1 : u ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hu2
     omega
-  obtain ⟨S, hSx, hSgen, hSel, hS8⟩ := S3T3.exists_E8 hJA7 hΛJ (S3T3.perfect_pLayerOf _) hJu
+  obtain ⟨S, hSx, hSgen, hSel, hS8⟩ := S3T3.exists_E8 hJA7 hΛJ (Stage2.Local.P27.pLayerOf_two_perfect_P27 _) hJu
     (hBsq u huB) hu1 (fun l hl => mem_centralizer_singleton_iff.1 (hΛu hl)) (hBsq x hxB) hxN
     (hBc u huB x hxB)
   have hgenK : zpowers u ⊔ zpowers x ⊔ (Λ ⊓ centralizer ({x} : Set G)) ≤ cSec K := by

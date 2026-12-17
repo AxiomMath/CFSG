@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigWG
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL39
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -42,7 +44,7 @@ theorem le_normalizer_wGroup_of_ne_of_mem (hq : QuasisimpleTwoPartInput)
     sup_le (hEK.trans (le_coreActionKernel_of_ne hK'' hK hK''K))
       (hVK'.trans (le_coreActionKernel_of_ne hK'' hK' hK''K'))
   have hcov := inf_centralizer_sup_oddCoreIn_eq hS2 hSQ
-  obtain ⟨v, hv, hv1⟩ := exists_mem_ne_one_of_isKleinFour hV
+  obtain ⟨v, hv, hv1⟩ := exists_ne_one_of_isKleinFour hV
   rw [← hcov]
   refine sup_le ?_ ?_
   ·
@@ -53,7 +55,7 @@ theorem le_normalizer_wGroup_of_ne_of_mem (hq : QuasisimpleTwoPartInput)
     exact le_normalizer_wGroup_of_mem_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hE hEB
       hEK hE hEB hv hv1 (Subgroup.centralizer_le_normalizer (E : Set G) hxE)
       (centralizer_le (Set.singleton_subset_iff.mpr hv) hxV)
-  · exact (oddCoreIn_le_of_isTwoComponentIn hK''.1).trans
+  · exact (FooteLit.oddCoreIn_le_of_isTwoComponentIn hK''.1).trans
       (oddCoreIn_le_normalizer_wGroup_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8 hE hEB
         hEK hBN)
 
@@ -77,8 +79,8 @@ theorem le_normalizer_wGroup_of_preconnected_of_mem (hq : QuasisimpleTwoPartInpu
   obtain ⟨-, -, hsup, -⟩ := cover_facts hK'q inf_le_left (inf_centralizer_sup_oddCoreIn_eq hE2 hEQ)
   have hWE : wGroup E V = wGroup B V :=
     wGroup_eq_of_le_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hE hEB hEK hE hEB
-  obtain ⟨v, hv, hv1⟩ := exists_mem_ne_one_of_isKleinFour hV
-  have hv2 : orderOf v = 2 := orderOf_eq_two_of_isKleinFour hV hv hv1
+  obtain ⟨v, hv, hv1⟩ := exists_ne_one_of_isKleinFour hV
+  have hv2 : orderOf v = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hv hv1
   have hvY : v ∈ Y := ⟨hVK' hv, fun e he =>
     ((mem_centralizer_iff.mp (hBV (hEB he))) v hv).symm⟩
   have hWv : wGroup E (zpowers v) = wGroup B V := by
@@ -110,7 +112,7 @@ theorem le_normalizer_wGroup_of_preconnected_of_mem (hq : QuasisimpleTwoPartInpu
         Subgroup.centralizer_le_normalizer (E : Set G) hxY.2
       have hxt : x ∈ normalizer ((zpowers t : Subgroup G) : Set G) := by
         refine Subgroup.centralizer_le_normalizer _ ?_
-        rw [centralizer_zpowers_eq, mem_centralizer_singleton_iff, ht]
+        rw [centralizer_zpowers', mem_centralizer_singleton_iff, ht]
         exact (Commute.self_pow x _).eq
       have h := le_normalizer_wGroup hxE hxt
       rwa [hWt t htY ht2] at h
@@ -164,7 +166,7 @@ theorem le_normalizer_wGroup_of_twoConnected_of_mem (hq : QuasisimpleTwoPartInpu
       rw [← hWE, map_wGroup, hVg]
       exact wGroup_eq_of_reflTransGen h32 hG hN hK hK' hne hV hVK' (hconn Eg hEg4 hEgX)
     exact mem_normalizer_iff_map_conj_eq.mpr key
-  · exact (oddCoreIn_le_of_isTwoComponentIn hK.1).trans
+  · exact (FooteLit.oddCoreIn_le_of_isTwoComponentIn hK.1).trans
       (oddCoreIn_le_normalizer_wGroup_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8 hE hEB
         hEK hBN)
 

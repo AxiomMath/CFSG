@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OuterModel
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUOddProof
 public import CFSG.RankThree.PartOne.SEITZ5.UPair
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,29 +15,6 @@ open Matrix CFSG.Open CFSG.LocalAnalysis.ComponentInitial
   CFSG.RankThree.Classical CFSG.LieType.Chevalley
 
 namespace OuterSUField
-
-theorem mem_zpowers_of_pow_eq_one {G : Type*} [Group G] [Finite G] [IsCyclic G] {p : ℕ}
-    (hp : p.Prime) {σ τ : G} (hσ : orderOf σ = p) (hτ : τ ^ p = 1) :
-    τ ∈ Subgroup.zpowers σ := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  set S : Finset G := Finset.univ.filter fun a => a ^ p = 1 with hS
-  have hcardS : S.card ≤ p := IsCyclic.card_pow_eq_one_le (α := G) hp.pos
-  set Z : Finset G := (Subgroup.zpowers σ : Set G).toFinset with hZ
-  have hZS : Z ⊆ S := by
-    intro a ha
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (by simpa [hZ] using ha)
-    simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, ← hσ,
-      pow_orderOf_eq_one, _root_.one_zpow]
-  have hZcard : Z.card = p := by
-    have h1 : Nat.card (Subgroup.zpowers σ) = p := by rw [Nat.card_zpowers, hσ]
-    rw [hZ, Set.toFinset_card, ← Nat.card_eq_fintype_card]
-    exact h1
-  have hZeq : Z = S := Finset.eq_of_subset_of_card_le hZS (by rw [hZcard]; exact hcardS)
-  have hτS : τ ∈ S := by simp [hS, hτ]
-  rw [← hZeq] at hτS
-  simpa [hZ] using hτS
 
 end OuterSUField
 
@@ -79,7 +57,7 @@ theorem planeGen_of_mem_fieldHom {ℓ f p n : ℕ} {K : Type}
   have hcyc : IsCyclic (K ≃+* K) :=
     isCyclic_ringEquiv_of_card h.prime (by have := h.one_le; omega) hKcard
   have hfinAut : Finite (K ≃+* K) := Finite.of_injective _ DFunLike.coe_injective
-  have hτ : ι x₀ ∈ Subgroup.zpowers σ := OuterSUField.mem_zpowers_of_pow_eq_one hp hσ hτp
+  have hτ : ι x₀ ∈ Subgroup.zpowers σ := mem_zpowers_of_pow_eq_one_of_isCyclic hp hσ hτp
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hτ
   set b := x₀ * (fσ ^ j)⁻¹ with hbdef
   have hbE : b ∈ E := E.mul_mem hx₀E (E.inv_mem (zpow_mem hfσ j))

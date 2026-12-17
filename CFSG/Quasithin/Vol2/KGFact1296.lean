@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.KGFact1296Cl
 public import CFSG.Quasithin.Vol2.KGFact1296A7
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma6One
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -80,7 +83,7 @@ theorem parabolicFact1296_holds : ParabolicFact1296 := by
     have hsurj : Function.Surjective (e.toMonoidHom : (↥K ⧸ CFSG.pCore 2 ↥K) → M) := e.surjective
     refine ⟨⟨T.mapSurjective hsurj, ?_⟩, ?_⟩
     · rw [Sylow.coe_mapSurjective hsurj T]
-      exact map_le_normalizer_map e hT
+      exact map_le_normalizer_map_of_le e hT
     · obtain ⟨e'⟩ := nonempty_modO2_map e (barOf K B)
       exact ⟨eB.trans e'⟩
   rcases hcases with ⟨⟨e3⟩, hcard3, ht⟩ | ⟨⟨e4⟩, hcard4⟩
@@ -92,17 +95,17 @@ theorem parabolicFact1296_holds : ParabolicFact1296 := by
       have hB' : Nonempty (ModO2 ((barOf K B).map e.toMonoidHom) ≃*
           Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := ⟨e'.symm.trans e3⟩
       obtain ⟨h1, h2⟩ := of_map e ⟨innClosed_A7 hB', parConclusion_A7 hB' 3⟩
-      exact reduction h (center_eq_bot_of_mulEquiv e
+      exact reduction h (GorensteinWalter.center_eq_bot_of_mulEquiv e
         (alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; norm_num))) h1 h2
     ·
       obtain ⟨⟨T', hT'⟩, ⟨e'⟩⟩ := key e
       obtain ⟨h1, h2⟩ := of_map e (of_SL (k := 3) (Or.inl rfl) T' hT' ⟨e'.symm.trans e3⟩ 3)
-      exact reduction h (center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot) h1 h2
+      exact reduction h (GorensteinWalter.center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot) h1 h2
     ·
       obtain ⟨φ, hφ⟩ := ht ⟨e⟩
       have hφ' : (barOf K B).map φ.toMonoidHom = Ct := hφ
       obtain ⟨h1, h2⟩ := of_map φ (by rw [hφ']; exact ⟨innClosed_Ct, parConclusion_Ct⟩)
-      exact reduction h (center_eq_bot_of_mulEquiv φ CFSG.Quasithin.SLnTwo.center_eq_bot) h1 h2
+      exact reduction h (GorensteinWalter.center_eq_bot_of_mulEquiv φ CFSG.Quasithin.SLnTwo.center_eq_bot) h1 h2
   · have h : Hyp1296 X K S B Q 4 :=
       ⟨hKX, hXN, hS, hKS, hBK, hSB, hinn, hcard4, hQlt, hQN, hD, hXQ⟩
     rcases hiso with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
@@ -113,10 +116,10 @@ theorem parabolicFact1296_holds : ParabolicFact1296 := by
       obtain ⟨-, ⟨e'⟩⟩ := key e
       have htop := eq_top_of_modO2_SL4 ⟨e'.symm.trans e4⟩
       obtain ⟨h1, h2⟩ := of_map e (by rw [htop]; exact of_top pCoreOf_top_SL4 4)
-      exact reduction h (center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot) h1 h2
+      exact reduction h (GorensteinWalter.center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot) h1 h2
     ·
       obtain ⟨⟨T', hT'⟩, ⟨e'⟩⟩ := key e
       obtain ⟨h1, h2⟩ := of_map e (of_SL (k := 4) (Or.inr rfl) T' hT' ⟨e'.symm.trans e4⟩ 4)
-      exact reduction h (center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot) h1 h2
+      exact reduction h (GorensteinWalter.center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot) h1 h2
 
 end CFSG.Quasithin.H13

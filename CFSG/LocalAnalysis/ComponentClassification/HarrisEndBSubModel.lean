@@ -1,8 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBJ2Cert
-public import Certificates.Certificate22401
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBIdx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Census.J2V.Facts
+public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBCertInputs2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -21,20 +24,20 @@ section Facts
 
 
 theorem vT_facts : ∀ i < 128, ∀ j < 128, vT i j < 128 ∧ vE (vT i j) = vE i * vE j :=
-  Certificates.certificate22401.1.1
+  CertificateChecks.KernelJ2V.facts22401.1.1
 
 theorem vI_facts : ∀ i < 128, vI i < 128 ∧ vE (vI i) = (vE i)⁻¹ :=
-  Certificates.certificate22401.1.2.1
+  CertificateChecks.KernelJ2V.facts22401.1.2.1
 
-theorem vE_zero : vE 0 = 1 := Certificates.certificate22401.1.2.2.1
+theorem vE_zero : vE 0 = 1 := CertificateChecks.KernelJ2V.facts22401.1.2.2.1
 
 theorem vE_inj : ∀ i < 128, ∀ j < 128, vE i = vE j → i = j :=
-  Certificates.certificate22401.1.2.2.2.2.1
+  CertificateChecks.KernelJ2V.facts22401.1.2.2.2.2.1
 
 theorem vCu_facts : ∀ k < 128, vCu k < 128 ∧ u0 * vE k * u0⁻¹ = vE (vCu k) :=
-  Certificates.certificate22401.1.2.2.2.2.2.2.1
+  CertificateChecks.KernelJ2V.facts22401.1.2.2.2.2.2.2.1
 
-theorem vUsq_lt : vUsq < 128 := Certificates.certificate22401.1.2.2.2.2.2.2.2.1
+theorem vUsq_lt : vUsq < 128 := CertificateChecks.KernelJ2V.facts22401.1.2.2.2.2.2.2.2.1
 
 theorem vIndex_facts :
     (∀ i < 128, vT i (vI i) = 0) ∧
@@ -50,7 +53,7 @@ theorem vIndex_facts :
         16 ≤ (List.range 128).countP (fun d => vAc v d == d) →
         ∃ w < 128, vAc v w = vT w 1 ∧ (vT w w = 0 ∨ vT w w = 1) ∧
           ∀ d < 128, vAc v d = d → ci vT vI w d = 0 ∨ ci vT vI w d = 1) := by
-  have h := Certificates.certificate22401.2
+  have h := CertificateChecks.KernelJ2V.facts22401.2
   simp only [subIndexCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     decide_eq_true_eq, Bool.or_eq_true, Bool.not_eq_true', List.contains_iff_mem,
     List.any_eq_true] at h
@@ -98,7 +101,7 @@ theorem vModel : IdxModel 128 vE vT vI 0 :=
     fun i hi => (vI_facts i hi).1, fun i hi => (vI_facts i hi).2, by norm_num, vE_zero,
     fun i hi j hj hij => vE_inj i hi j hj hij⟩
 
-theorem vE_one : vE 1 = permTwoA := Certificates.certificate22401.1.2.2.2.1
+theorem vE_one : vE 1 = permTwoA := CertificateChecks.KernelJ2V.facts22401.1.2.2.2.1
 
 theorem vTbls_eq {k : ℕ} (hk : k < 128) : vTbls[k]! = wordTbl 315 c2AGens vWords[k]! := by
   have hl : vWords.length = 128 := by decide +kernel
@@ -108,7 +111,7 @@ theorem vTbls_eq {k : ℕ} (hk : k < 128) : vTbls[k]! = wordTbl 315 c2AGens vWor
 
 theorem vE_mem {k : ℕ}
     (hk : k < 128) : vE k ∈ centralizerIn P permTwoA :=
-  Certificates.certificate22401.1.2.2.2.2.2.1 k hk
+  CertificateChecks.KernelJ2V.facts22401.1.2.2.2.2.2.1 k hk
 
 theorem u0_facts :
     u0 ∈ centralizerIn R permTwoA ∧ u0 ∉ P ∧
@@ -142,7 +145,7 @@ theorem u0_facts :
     rw [he]
     exact mul_mem (hmemT 0 (by norm_num)) (hmemT 2 (by norm_num))
   refine ⟨hu0, fun hP => ?_, fun k hk => (vCu_facts k hk).2,
-    Certificates.certificate22401.1.2.2.2.2.2.2.2.2⟩
+    CertificateChecks.KernelJ2V.facts22401.1.2.2.2.2.2.2.2.2⟩
   ·
     have hc2 : CFSG.Monster.B.Co2.permOfArr 315 crTStrong[2]! ∈ P := by
       have : CFSG.Monster.B.Co2.permOfArr 315 crTStrong[2]! =
@@ -210,7 +213,7 @@ theorem eq_of_centralizes_basis
     exact absurd this (by norm_num)
   by_cases h1 : r = 1
   · exact Or.inl h1
-  · exact Or.inr (eq_of_card_eq_two hcard hrC hzC h1 hz1)
+  · exact Or.inr (LieType.Multipliers.L34Upper.eq_of_card_two hcard hrC hzC h1 hz1)
 
 end Facts
 

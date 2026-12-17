@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1512E
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515A
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515C
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521PG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -32,18 +35,9 @@ theorem exists_centralizing_pGroup_aux_pow_mem {G : Type*} [Group G] (H : Subgro
 theorem exists_centralizing_pGroup_aux_conjAut {Y : Type} [Group Y] {K : Subgroup Y} {y : Y}
     (hy : y ∈ Subgroup.normalizer (K : Set Y)) :
     ∃ α : MulAut ↥K, ∀ k : ↥K, ((α k : ↥K) : Y) = y * (k : Y) * y⁻¹ := by
-  have hmap : K.map (MulAut.conj y).toMonoidHom = K := liftOf_conj_aux1 hy
+  have hmap : K.map (MulAut.conj y).toMonoidHom = K := map_conj_eq_of_mem_normalizer' hy
   exact ⟨((MulAut.conj y : Y ≃* Y).subgroupMap K).trans (MulEquiv.subgroupCongr hmap),
     fun k => rfl⟩
-
-theorem exists_centralizing_pGroup_aux_conjAut_pow {Y : Type} [Group Y] {K : Subgroup Y} {y : Y}
-    {α : MulAut ↥K} (hα : ∀ k : ↥K, ((α k : ↥K) : Y) = y * (k : Y) * y⁻¹) (n : ℕ) (k : ↥K) :
-    (((α ^ n) k : ↥K) : Y) = y ^ n * (k : Y) * (y ^ n)⁻¹ := by
-  induction n generalizing k with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, MulAut.mul_apply, ih, hα, pow_succ, mul_inv_rev]
-    group
 
 theorem exists_centralizing_pGroup_aux_out {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y}
     (hK : CFSG.Open.IsQuasisimple ↥K) (hS : IsOutTwoGroupList (↥K ⧸ Subgroup.center ↥K))
@@ -189,7 +183,7 @@ theorem exists_centralizing_pGroup_aux_normalizes {X : Type} [Group X] [Finite X
     have h2 : K.map (MulAut.conj (y ^ (d + 1))).toMonoidHom = K :=
       Subgroup.map_injective (MulAut.conj (y ^ i)).injective h1
     have hd : y ^ (d + 1) ∈ Subgroup.normalizer (K : Set X) :=
-      mem_normalizer_of_map_conj_eq_s15 h2
+      mem_normalizer_of_map_conj_eq' h2
     exact exists_centralizing_pGroup_aux_pow_mem (Subgroup.normalizer (K : Set X))
       (hcop (d + 1) (by omega) (by omega)) hd hym
   have hfin : S.Finite := Set.toFinite S
@@ -203,20 +197,6 @@ theorem exists_centralizing_pGroup_aux_normalizes {X : Type} [Group X] [Finite X
   rcases Nat.lt_or_gt_of_ne hij with h | h
   · exact hkey i j h hjN hfij
   · exact hkey j i h hiN hfij.symm
-
-theorem exists_centralizing_pGroup_aux_map_normalizer {X Z : Type} [Group X] [Group Z] (f : X →* Z)
-    {K : Subgroup X} {y : X} (hy : y ∈ Subgroup.normalizer (K : Set X)) :
-    f y ∈ Subgroup.normalizer ((K.map f : Subgroup Z) : Set Z) := by
-  have h : (K.map f).map (MulAut.conj (f y)).toMonoidHom = K.map f := by
-    have h1 : K.map (MulAut.conj y).toMonoidHom = K := liftOf_conj_aux1 hy
-    have h2 : (K.map f).map (MulAut.conj (f y)).toMonoidHom =
-        (K.map (MulAut.conj y).toMonoidHom).map f := by
-      rw [Subgroup.map_map, Subgroup.map_map]
-      congr 1
-      ext a
-      simp [MulAut.conj_apply]
-    rw [h2, h1]
-  exact mem_normalizer_of_map_conj_eq_s15 h
 
 theorem exists_centralizing_pGroup_aux_key {X : Type} [Group X] [Finite X] {L : Subgroup X}
     (hL : IsC2 L) {p m N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -246,7 +226,7 @@ theorem exists_centralizing_pGroup_aux_key {X : Type} [Group X] [Finite X] {L : 
   have hK'S : K' ∈ S := hLS x
   have hnorm : y ∈ Subgroup.normalizer (K' : Set X) :=
     exists_centralizing_pGroup_aux_normalizes S hS hstab hym hcop hK'S
-  have hnorm' := exists_centralizing_pGroup_aux_map_normalizer
+  have hnorm' := ka_map_mem_normalizer
     (QuotientGroup.mk' (CFSG.pCore 2 X)) hnorm
   have hpK : ¬ p ∣ Nat.card ↥(barO2 K') := fun h =>
     hpJ (h.trans ((Subgroup.card_map_dvd _ _).trans (Subgroup.card_dvd_of_le hK'S.2)))
@@ -336,7 +316,7 @@ theorem exists_centralizing_pGroup_aux_outList_lThree {S : Type} [Group S]
     (h : IsLThreeOfExp 1 S) : IsOutTwoGroupList (S ⧸ Subgroup.center S) := by
   obtain ⟨hs, hc⟩ := small1522_simple_center_aux3 (isLThreeTwo_iff_isLThreeOfExp_one.2 h)
   have := hs
-  have hZ : Subgroup.center S = ⊥ := small1522_simple_center_aux1 (by rw [hc]; norm_num)
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime (by rw [hc]; norm_num)
   have e : (S ⧸ Subgroup.center S) ≃* S :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   rcases h with ⟨-, d, q, hq, hd, ⟨e'⟩⟩ | ⟨h2, -⟩
@@ -389,7 +369,7 @@ theorem exists_centralizing_pGroup_aux_branch2 {X : Type} [Group X] [Finite X] {
     ∀ j ∈ Subgroup.normalClosure (L : Set X), y * j * y⁻¹ * j⁻¹ ∈ CFSG.pCore 2 X := by
   obtain ⟨hs, hc⟩ := small1522_simple_center_aux3 (isLThreeTwo_iff_isLThreeOfExp_one.2 hL3)
   have := hs
-  have hZ : Subgroup.center ↥(barO2 L) = ⊥ := small1522_simple_center_aux1 (by rw [hc]; norm_num)
+  have hZ : Subgroup.center ↥(barO2 L) = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime (by rw [hc]; norm_num)
   have hcenter : KFactsPair.centerIn (barO2 L) = ⊥ := by
     unfold KFactsPair.centerIn
     rw [hZ, Subgroup.map_bot]
@@ -487,7 +467,7 @@ theorem exists_E9_of_ne_aux_Y0_gen {T T₁ T₂ : Subgroup X} {Ls : Subgroup (X 
       intro z hz
       exact Subgroup.centralizer_le_normalizer (Ls : Set (X ⧸ gnC T))
         (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc hz)
-  exact mem_normalizer_of_map_conj_eq_s15 (liftOf_conj hl.gn hl.comp.1 hl.lift y (hY hy))
+  exact mem_normalizer_of_map_conj_eq' (liftOf_conj hl.gn hl.comp.1 hl.lift y (hY hy))
 
 theorem exists_E9_of_ne_aux_Y0 {T T₁ T₂ : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)} {L : Subgroup X}
     (hl : LiftCtx X T T₁ T₂ Ls L) : Y0 T T₁ T₂ ≤ Subgroup.normalizer (L : Set X) :=
@@ -643,7 +623,7 @@ theorem exists_E9_of_ne_gen {T T₁ T₂ : Subgroup X} {Ls : Subgroup (X ⧸ gnC
   set π : X →* X ⧸ CFSG.pCore 2 X := QuotientGroup.mk' (CFSG.pCore 2 X) with hπ
   obtain ⟨g, hgN, hgL⟩ := exists_E9_of_ne_aux_move_gen hl hne
   set L' : Subgroup X := L.map (MulAut.conj g).toMonoidHom with hL'
-  have hL'ne : L' ≠ L := fun h => hgL (mem_normalizer_of_map_conj_eq_s15 h)
+  have hL'ne : L' ≠ L := fun h => hgL (mem_normalizer_of_map_conj_eq' h)
   have hL'C : IsC2 L' := liftOf_conj_aux4 hl.lift.1 g
   have hL'J : L' ≤ J := by
     rintro _ ⟨a, ha, rfl⟩
@@ -776,7 +756,7 @@ theorem exponent_three_of_isAltSixCoverThree_aux_alt {k : ℕ} {σ : alternating
     have h3 : 3 ^ i ≤ 6 := by
       have := Multiset.le_sum_of_mem hn
       rw [Equiv.Perm.sum_cycleType] at this
-      exact this.trans (by simpa using Finset.card_le_univ (σ : Equiv.Perm (Fin 6)).support)
+      exact this.trans (by simpa using Finset.card_le_univ (σ : Equiv.Perm (Fin 6)).supportFinset)
     rcases i with _ | _ | i
     · omega
     · simp
@@ -913,7 +893,7 @@ theorem isCentralProdA6Z3_gnImg_aux_inj_gen {T T₁ T₂ : Subgroup X} {Ls : Sub
   set π : X →* X ⧸ CFSG.pCore 2 X := QuotientGroup.mk' (CFSG.pCore 2 X) with hπ
   set φb := barToStar T (pCore_le_gnC hl.gn) with hφb
   have hφπ : ∀ x : X, φb (π x) = toStar T x := fun x => rfl
-  obtain ⟨⟨s₀, hs₀⟩, hs₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 (liftOf_unique_aux2 hl.comp.1)
+  obtain ⟨⟨s₀, hs₀⟩, hs₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 (AGLEmbedding.ne_bot_of_component hl.comp.1)
   obtain ⟨l₀', hl₀', hl₀'s⟩ : ∃ l ∈ L, toStar T l ≠ 1 := by
     have hs₀' : s₀ ∈ L.map (toStar T) := by rw [hl.lift.2]; exact hs₀
     obtain ⟨l, hl, hls⟩ := hs₀'

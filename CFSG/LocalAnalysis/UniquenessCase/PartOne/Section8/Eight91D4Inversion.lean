@@ -16,20 +16,6 @@ open CFSG.LieType.Chevalley (graphFixedRootGroup orbitRankOneHom orbitRankOneHom
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 
-private lemma k891inv_is3D4_model {X : Type} [Group X] {n : ℕ} (hX : Is3D4 X n) :
-    1 ≤ n ∧ ∃ (K : Type) (_ : Field K) (_ : Finite K) (σ : K ≃+* K),
-      Nat.card K = (2 ^ n) ^ 3 ∧ (∀ c, σ c = c ^ 2 ^ n) ∧
-        Nonempty (X ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  have hadm := hX.admissible
-  rcases hX with ⟨ht, -⟩ | ⟨-, -, hM⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
-  · exact absurd ht (by decide)
-  · obtain ⟨K, _, _, σ, hcard, hσ, ⟨e⟩⟩ :=
-      CFSG.LieType.Chevalley.exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two
-        hadm.2.1 hM.2
-    exact ⟨hadm.2.1, K, inferInstance, inferInstance, σ, hcard, hσ, ⟨e⟩⟩
-  · exact absurd ht (by decide)
-  · exact absurd ht (by decide)
-
 theorem r891_exists_inv_of_central_sylow {X : Type} [Group X] [Finite X] {n : ℕ}
     (hX : Is3D4 X n) {P : Subgroup X} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P ⊤) {x : X}
     (hxc : ∀ p ∈ P, p * x = x * p) (hx3 : x ^ 3 = 1) :
@@ -37,7 +23,7 @@ theorem r891_exists_inv_of_central_sylow {X : Type} [Group X] [Finite X] {n : �
   by_cases hx1 : x = 1
   · exact ⟨1, by simp [hx1]⟩
   let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨hn1, K, hKfield, hKfin, σ, hcard, hσ, ⟨e⟩⟩ := k891inv_is3D4_model hX
+  obtain ⟨hn1, K, hKfield, hKfin, σ, hcard, hσ, ⟨e⟩⟩ := r891_is3D4_model hX
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (k := n * 3) (by omega) (by rw [hcard, pow_mul])
   let P' : Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := P.map e.toMonoidHom

@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotNeighbourStandard
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionTransport
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionPerfectOdd
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -20,7 +24,7 @@ theorem forall_normal_isPGroup_eq_bot_of_isQuasisimple_of_odd_center {M : Type*}
     [Finite M] (hM : CFSG.IsQuasisimple M) (hZ : Odd (Nat.card (center M))) (N : Subgroup M)
     (hN : N.Normal) (hNp : IsPGroup 2 N) : N = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hM N with hNZ | hNtop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hM N with hNZ | hNtop
   · obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hNp
     have hdvd : Nat.card N ∣ Nat.card (center M) := Subgroup.card_dvd_of_le hNZ
     rw [hk] at hdvd
@@ -131,16 +135,6 @@ section Setting
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private theorem range_subtype_comp_symm {C : Type*} [Group C] (e : L ≃* C) :
-    (L.subtype.comp e.symm.toMonoidHom).range = L := by
-  ext g
-  constructor
-  · rintro ⟨c, rfl⟩
-    exact (e.symm c).2
-  · intro hg
-    exact ⟨e ⟨g, hg⟩, by simp⟩
-
 private theorem map_perfectCore_centralizer_singleton_of_injective {A : Type*} [Group A] [Finite A]
     {f : A →* G} (hf : Function.Injective f) (a : A) :
     (perfectCore (centralizer ({a} : Set A))).map f =
@@ -189,7 +183,7 @@ theorem exists_le_centralizer_mulEquiv_of_seitzSetting (hset : SeitzSetting G L)
     exists_conj_eq_mul_stdTransvection h hset e hn ht hKt hij
   set φ : unitaryPSU h n →* G := L.subtype.comp e.symm.toMonoidHom with hφdef
   have hφ : Function.Injective φ := L.subtype_injective.comp e.symm.injective
-  have hφr : φ.range = L := range_subtype_comp_symm e
+  have hφr : φ.range = L := EPilot.range_subtype_comp_mulEquiv_symm e
   have hmap : ∀ H : Subgroup (unitaryPSU h n),
       (H.map e.symm.toMonoidHom).map L.subtype = H.map φ := fun H => by rw [Subgroup.map_map]
   rw [hmap] at hXJ ⊢
@@ -203,7 +197,7 @@ theorem exists_le_centralizer_mulEquiv_of_seitzSetting (hset : SeitzSetting G L)
     exact orderOf_eq_prime (by rw [sq]; exact hz2) (stdTransvection_ne_one h hij)
   refine ⟨g, y, ⟨_, stdTransvection_mem_blockSU h hij hi hj, hyφ⟩, hy2, hg, ?_⟩
   have hw' : y⁻¹ * t ∈ centralizer (CFSG.conjugate L g : Set G) :=
-    EPilot.inv_mul_mem_centralizer_of_conj_eq hact
+    StandardType.FF81.o2c_mem_centralizer_of_conj hact
   have hΛeq := EPilot.perfectCore_inf_centralizer_eq_of_inv_mul_mem hset.standardSetting hOut
     htC ht (Or.inr hg) hw'
   set e' : CFSG.conjugate L g ≃* unitaryPSU h n := (conjugateMulEquiv L g).symm.trans e
@@ -217,7 +211,7 @@ theorem exists_le_centralizer_mulEquiv_of_seitzSetting (hset : SeitzSetting G L)
       (MulAut.conj c'⁻¹).injective
   have hφ'r : φ'.range = CFSG.conjugate L g := by
     rw [hφ'def, MonoidHom.range_comp, MonoidHom.range_eq_top.2 (MulAut.conj c'⁻¹).surjective,
-      ← MonoidHom.range_eq_map, range_subtype_comp_symm]
+      ← MonoidHom.range_eq_map, EPilot.range_subtype_comp_mulEquiv_symm]
   have hconj : (MulAut.conj c'⁻¹) (stdTransvection h hij) = e' ⟨y, hyL'⟩ := by
     rw [← hc', MulAut.conj_apply, inv_inv]
     group
@@ -249,7 +243,7 @@ theorem not_normal_neighbour_unitaryRootTorus (hset : SeitzSetting G L)
     neighbour_data_unitaryRootTorus h e hn hab htC hX hDe
   obtain ⟨-, hsyl, -⟩ :=
     neighbour_standard_unitaryRootTorus_of_seitzSetting h hset e hn htC ht hab hX htX hDe
-  have hXodd : Odd (Nat.card X) := hXc ▸ odd_two_pow_add_one h.one_le
+  have hXodd : Odd (Nat.card X) := hXc ▸ odd_two_pow_add_one_of_pos h.one_le
   obtain ⟨-, y₁, hy₁D, hy₁, -, P, hP, hPD⟩ :=
     exists_le_centralizer_mulEquiv_of_seitzSetting h hset e hn htC ht hab hXodd hXJ
   rw [← hDe] at hy₁D hPD

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfFiveBElt
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylTorusCoord
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,26 +11,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear Matrix GGHalf
 
 namespace GGHalfCtx
-
-private theorem closure_eq_top_of_le_closure {G : Type*} [Group G] {Γ : Subgroup G} {X : Set G}
-    (hX : X ⊆ Γ) (h : Γ ≤ Subgroup.closure X) :
-    Subgroup.closure {s : ↥Γ | (s : G) ∈ X} = ⊤ := by
-  have hmap : (Subgroup.closure {s : ↥Γ | (s : G) ∈ X}).map Γ.subtype = Subgroup.closure X := by
-    rw [MonoidHom.map_closure]
-    congr 1
-    ext x
-    constructor
-    · rintro ⟨s, hs, rfl⟩
-      exact hs
-    · intro hx
-      exact ⟨⟨x, hX hx⟩, hx, rfl⟩
-  rw [eq_top_iff]
-  rintro γ -
-  have : (γ : G) ∈ (Subgroup.closure {s : ↥Γ | (s : G) ∈ X}).map Γ.subtype := by
-    rw [hmap]
-    exact h γ.2
-  obtain ⟨c, hc, hcγ⟩ := Subgroup.mem_map.mp this
-  exact (Subtype.ext hcγ : c = γ) ▸ hc
 
 private theorem zmod3_three_dvd_of_ofAdd_zpow_eq_one {a : ℤ}
     (h : (Multiplicative.ofAdd (1 : ZMod 3)) ^ a = 1) : (3 : ℤ) ∣ a := by

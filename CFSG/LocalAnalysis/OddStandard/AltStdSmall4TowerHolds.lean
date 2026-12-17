@@ -48,7 +48,7 @@ theorem sec4WreathFalseBig_of (hW : WrFalse) :
   intro G _ _ L Q n θ z c T _ hH hWS
   obtain ⟨X, hXN, -, hXC, hcov, hX⟩ := exists_wreath_compl c hH hWS
   have hcardH : Nat.card (Hbar T) = 56448 := (card_hbar_eq_of_compl hXN hXC hcov).trans hX
-  obtain ⟨cT, Ψ, hc, hΨ, hcase⟩ := exists_ident_card GL62.gl62OvergroupsEq_holds c hH
+  obtain ⟨cT, Ψ, hc, hΨ, hcase⟩ := exists_ident_card Certificates.certificate36405 c hH
   have hMW : (Hbar T).map Ψ.toMonoidHom = GL62.MW := by
     rcases hcase with ⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩ | ⟨-, h⟩ | ⟨-, h⟩
     · omega
@@ -61,7 +61,7 @@ theorem sec4WreathFalseBig_of (hW : WrFalse) :
 
 theorem sec4HbarNotSL_of (hS : SlFalse) : Sec4HbarNotSL := by
   intro G _ _ L Q n θ z c T hH
-  obtain ⟨cT, Ψ, hc, hΨ, hcase⟩ := exists_ident_card GL62.gl62OvergroupsEq_holds c hH
+  obtain ⟨cT, Ψ, hc, hΨ, hcase⟩ := exists_ident_card Certificates.certificate36405 c hH
   have key : (Hbar T).map Ψ.toMonoidHom = GL62.MS ∨ (Hbar T).map Ψ.toMonoidHom = GL62.MG →
       False := fun hX => by
     obtain ⟨ι, hι, hιz⟩ := exists_embedding_MS c hH hc hΨ hX

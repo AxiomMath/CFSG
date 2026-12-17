@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoInv2F4Xi
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4OctConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem map_conj_weylTwo_inv {k : ℤ} (hk : k ∈ octKeys) :
   obtain ⟨h1, h2⟩ := octSig₁_octSig₁ k hk
   have h := map_conj_weylTwo (K := K) (m := m) h2
   rw [h1] at h
-  exact conjSub_inv_of_eq h
+  exact map_conj_inv_eq h
 
 theorem map_conj_weylOne_inv {k : ℤ} (hk : k ∈ octKeys) :
     (largeReeBlockGroup K m (octBlock k)).map (MulAut.conj (weylOne K)⁻¹).toMonoidHom =
@@ -53,7 +54,7 @@ theorem map_conj_weylOne_inv {k : ℤ} (hk : k ∈ octKeys) :
   obtain ⟨h1, h2⟩ := octSig₂_octSig₂ k hk
   have h := map_conj_weylOne (K := K) (m := m) h2
   rw [h1] at h
-  exact conjSub_inv_of_eq h
+  exact map_conj_inv_eq h
 
 theorem octX_one :
     largeReeBlockGroup K m (octBlock 1) = F4.reeFixedOrbitUnipotent K m ⟨1, by decide⟩ := by
@@ -144,18 +145,5 @@ theorem zOne_ne_one : sylowH m K 0 1 ≠ 1 := by
   intro h
   rw [sylowH_zero_eq_centralZ] at h
   exact one_ne_zero (centralZ_injective (h.trans centralZ_zero.symm))
-
-theorem tOne_ne_one (hK : Nat.card K = 2 ^ (2 * m + 1)) : sylowL m K 1 ≠ 1 := by
-  intro h
-  have h1 : sylowVec m K (Pi.single 11 1) = sylowVec m K 0 := by
-    have e1 : sylowVec m K (Pi.single 11 1) = sylowL m K 1 := by
-      simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowH, sylowJ, sylowK, sylowX,
-        largeReeSigma_zero, pinnedX_zero]
-    have e0 : sylowVec m K 0 = 1 := by
-      simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowH, sylowJ, sylowK, sylowL,
-        sylowX, largeReeSigma_zero, pinnedX_zero]
-    rw [e1, e0, h]
-  have h2 := congrFun ((bijOn_sylowVec hK).injOn (Set.mem_univ _) (Set.mem_univ _) h1) 11
-  simp at h2
 
 end CFSG.Quasithin.F7Two

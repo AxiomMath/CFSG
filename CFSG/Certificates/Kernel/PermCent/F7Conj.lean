@@ -70,8 +70,8 @@ theorem numMoved_le {m : ℕ} (r : Perm (Fin m)) : numMoved r ≤ m := by
 
 theorem two_le_numMoved {m : ℕ} {r : Perm (Fin m)} (h : r ≠ 1) : 2 ≤ numMoved r := by
   rw [numMoved_eq_card_support]
-  have h0 : r.support.card ≠ 0 := fun h0 => h (card_support_eq_zero.1 h0)
-  have h1 := card_support_ne_one (f := r)
+  have h0 : r.supportFinset.card ≠ 0 := fun h0 => h (card_supportFinset_eq_zero.1 h0)
+  have h1 := card_supportFinset_ne_one (f := r)
   omega
 
 theorem sign_of_cycleType_two {m k : ℕ} {r : Perm (Fin m)}
@@ -97,7 +97,7 @@ theorem cycleType_of_even_inv {r : Perm (Fin 7)} (h2 : r ^ 2 = 1) (h1 : r ≠ 1)
   rw [hk, hk1]
 
 theorem numMoved_one {m : ℕ} : numMoved (1 : Perm (Fin m)) = 0 := by
-  rw [numMoved_eq_card_support, support_one, Finset.card_empty]
+  rw [numMoved_eq_card_support, supportFinset_one, Finset.card_empty]
 
 theorem cycleType_of_pow_three {m j : ℕ} {r : Perm (Fin m)} (h3 : r ^ 3 = 1)
     (hn : numMoved r = 3 * j) (hj : 0 < j) : r.cycleType = Multiset.replicate j 3 := by
@@ -122,7 +122,7 @@ theorem numMoved_sign_of_sq {m : ℕ} {r : Perm (Fin m)} (h2 : r ^ 2 = 1) :
     rw [sign_of_cycleType_two hk, pow_mul, h3]
 
 theorem eq_one_of_numMoved {m : ℕ} {r : Perm (Fin m)} (h : numMoved r = 0) : r = 1 :=
-  card_support_eq_zero.1 h
+  card_supportFinset_eq_zero.1 h
 
 @[expose] def w5 : Perm (Fin 7) := swap 2 3 * swap 3 4 * swap 4 5 * swap 5 6
 

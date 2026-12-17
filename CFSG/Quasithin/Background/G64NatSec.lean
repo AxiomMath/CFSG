@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G64Transvec
 public import CFSG.Quasithin.Background.G64SymSec
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,9 +17,6 @@ section Nat
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
   {Γ : Subgroup (Matrix.GeneralLinearGroup ι K)}
-
-theorem natAct_one_right (γ : ↥Γ) : natAct Γ γ 1 = 1 := by
-  simp [natAct]
 
 @[expose] noncomputable def natQuot (Γ : Subgroup (Matrix.GeneralLinearGroup ι K)) :
     Multiplicative (ι → K) →* (FFModel.nat Γ).Mod :=
@@ -47,7 +46,7 @@ theorem realizesVia_nat_of {H : Subgroup (MulAut V)} {U Z : Subgroup V} {π : �
   · intro (γ : ↥Γ) (m : Multiplicative (ι → K)) hm
     have hm' : m = 1 := Subgroup.mem_bot.1 hm
     show natAct Γ γ m ∈ (⊥ : Subgroup (Multiplicative (ι → K)))
-    rw [hm', natAct_one_right]
+    rw [hm', FFC.natAct_one_right]
     exact Subgroup.one_mem _
   · refine ⟨(natQuot Γ).comp f, natQuot_surjective.comp hfs, fun u => ?_, ?_⟩
     · rw [MonoidHom.comp_apply, ← hfk u]
@@ -94,26 +93,15 @@ theorem card_natMod {n : ℕ} {K : Type} [Field K] [Finite K]
     ⟨natQuot_injective, natQuot_surjective⟩).toEquiv, Nat.card_congr Multiplicative.toAdd,
     Nat.card_fun, Nat.card_eq_fintype_card (α := Fin n), Fintype.card_fin]
 
-theorem mem_statedSL_zmod {n : ℕ} (x : GL (Fin n) (ZMod 2)) : x ∈ StatedSL n (ZMod 2) :=
-  CFSG.Open.StatedAPI.mem_statedSL_zmod_two x
-
 @[expose] noncomputable def ringEquivZModTwo (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = 2) : K ≃+* ZMod 2 :=
   let _ : Fintype K := Fintype.ofFinite K
   FiniteField.ringEquivOfCardEq (by rw [ZMod.card, ← Nat.card_eq_fintype_card, hK])
 
-theorem det_map_symm {K : Type} [Field K] (e : K ≃+* ZMod 2) {n : ℕ} (g : GL (Fin n) (ZMod 2)) :
-    ((Matrix.GeneralLinearGroup.map e.symm.toRingHom g : GL (Fin n) K) :
-      Matrix (Fin n) (Fin n) K).det = 1 := by
-  have h1 : ((Matrix.GeneralLinearGroup.map e.symm.toRingHom g : GL (Fin n) K) :
-      Matrix (Fin n) (Fin n) K) =
-        e.symm.toRingHom.mapMatrix (g : Matrix (Fin n) (Fin n) (ZMod 2)) := rfl
-  rw [h1, ← RingHom.map_det, det_eq_one, map_one]
-
 @[expose] noncomputable def slOfZMod {K : Type} [Field K] (e : K ≃+* ZMod 2) (n : ℕ) :
     ↥(StatedSL n (ZMod 2)) →* ↥(StatedSL n K) where
   toFun g := ⟨Matrix.GeneralLinearGroup.map e.symm.toRingHom (g : GL (Fin n) (ZMod 2)),
-    Subgroup.subset_closure (det_map_symm e (g : GL (Fin n) (ZMod 2)))⟩
+    Subgroup.subset_closure (FFC.det_map_symm e (g : GL (Fin n) (ZMod 2)))⟩
   map_one' := by ext : 1; exact map_one _
   map_mul' g h := by ext : 1; exact map_mul _ _ _
 
@@ -127,7 +115,7 @@ theorem slOfZMod_surjective {K : Type} [Field K] (e : K ≃+* ZMod 2) (n : ℕ) 
     Function.Surjective (slOfZMod e n) := by
   intro g
   refine ⟨⟨Matrix.GeneralLinearGroup.map e.toRingHom (g : GL (Fin n) K),
-    mem_statedSL_zmod _⟩, ?_⟩
+    Open.StatedAPI.mem_statedSL_zmod_two _⟩, ?_⟩
   apply Subtype.ext
   apply Units.ext
   rw [slOfZMod_coe]
@@ -201,14 +189,7 @@ theorem BinaryNaturalSL.exists_zmod {H : Subgroup (MulAut V)} {U Z : Subgroup V}
 theorem natSL_injective {n : ℕ} {H : Subgroup (MulAut V)} {U Z : Subgroup V}
     {π : ↥(StatedSL n (ZMod 2)) →* ↥H}
     (h : (FFModel.nat (StatedSL n (ZMod 2))).RealizesVia H U Z π) : Function.Injective π :=
-  RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) h
-
-omit [CommGroup V] in
-theorem eq_one_or_eq_of_card_two {M : Type*} [Group M] {A : Subgroup M} (hA : Nat.card A = 2)
-    {w : M} (hw : w ∈ A) (hw1 : w ≠ 1) {x : M} (hx : x ∈ A) : x = 1 ∨ x = w := by
-  by_contra hcon
-  push Not at hcon
-  exact G6.false_of_card_two hA hw hx hw1 hcon.1 (Ne.symm hcon.2)
+  FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) h
 
 theorem card_commV_le_of_natSL [Finite V] {n : ℕ} (hn : 2 ≤ n)
     {H : Subgroup (MulAut V)} {U Z : Subgroup V} {π : ↥(StatedSL n (ZMod 2)) →* ↥H}
@@ -253,7 +234,7 @@ theorem card_commV_le_of_natSL [Finite V] {n : ℕ} (hn : 2 ≤ n)
         rw [h1, map_mul, map_inv, toAdd_mul, toAdd_inv, h2, hu]
         simp only [natAct, toAdd_ofAdd]
         abel
-      rcases eq_one_or_eq_of_card_two htr hw hw1 (G6.mem_commV_of_mem (Subgroup.mem_zpowers a) u)
+      rcases eq_one_or_eq_of_card_two htr hw hw1 (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers a) u)
         with h0 | h0
       · left
         rw [← hgc]
@@ -266,7 +247,7 @@ theorem card_commV_le_of_natSL [Finite V] {n : ℕ} (hn : 2 ≤ n)
         congr 2
         exact Subtype.ext h0
   obtain ⟨c, hc⟩ := exists_conj_closure_eq_top hn hxt
-  set c' : Fin n → ↥(StatedSL n (ZMod 2)) := fun i => ⟨c i, mem_statedSL_zmod _⟩ with hc'
+  set c' : Fin n → ↥(StatedSL n (ZMod 2)) := fun i => ⟨c i, Open.StatedAPI.mem_statedSL_zmod_two _⟩ with hc'
   have htop : Subgroup.closure (Set.range fun i => c' i * γ₀ * (c' i)⁻¹) = ⊤ := by
     have hmap : (Subgroup.closure (Set.range fun i => c' i * γ₀ * (c' i)⁻¹)).map
         (StatedSL n (ZMod 2)).subtype = ⊤ := by
@@ -310,11 +291,11 @@ theorem card_commV_le_of_natSL [Finite V] {n : ℕ} (hn : 2 ≤ n)
   have hbt : ∀ i, Nat.card (commV (Subgroup.zpowers (b i))) = 2 := fun i => by
     rw [hb, G6.card_commV_zpowers_conj, htr]
   have hle : commV H ≤ ⨆ i ∈ (Finset.univ : Finset (Fin n)), commV (Subgroup.zpowers (b i)) := by
-    refine (G6.commV_mono hHb).trans (G6.commV_closure_le ?_)
+    refine (H13.Mat.commV_mono_mat hHb).trans (FixVLat.commV_closure_le ?_)
     rintro _ ⟨i, rfl⟩ v
     exact (le_iSup₂ (f := fun i (_ : i ∈ (Finset.univ : Finset (Fin n))) =>
       commV (Subgroup.zpowers (b i))) i (Finset.mem_univ i))
-      (G6.mem_commV_of_mem (Subgroup.mem_zpowers _) v)
+      (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers _) v)
   calc Nat.card (commV H)
       ≤ Nat.card ↥(⨆ i ∈ (Finset.univ : Finset (Fin n)), commV (Subgroup.zpowers (b i))) :=
         Subgroup.card_le_of_le hle

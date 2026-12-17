@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtShultStatements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -9,10 +11,6 @@ namespace CFSG.Quasithin.Shult
 open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type*} [Group G]
-
-theorem smul_mk_eq_iff {M : Subgroup G} (v g : G) :
-    v • (QuotientGroup.mk g : G ⧸ M) = QuotientGroup.mk g ↔ g⁻¹ * v * g ∈ M := by
-  rw [MulAction.Quotient.smul_mk, eq_comm, QuotientGroup.eq, smul_eq_mul, ← mul_assoc]
 
 theorem existsUnique_fixed_iff {M : Subgroup G} {v : G} (hv : v ∈ M) :
     (∃! c : G ⧸ M, v • c = c) ↔ ∀ g : G, g⁻¹ * v * g ∈ M → g ∈ M := by
@@ -52,11 +50,6 @@ theorem ShultI85Hyp.normalizer_eq (h : ShultI85Hyp M V) :
     exact h.2.2.1 this
   · exact (Subgroup.normal_subgroupOf_iff_le_normalizer h.2.2.1).1 h.2.2.2.1
 
-theorem inv_mul_mul_mem_of_mem_normalizer {g a : G} (hg : g ∈ Subgroup.normalizer (V : Set G))
-    (ha : a ∈ V) : g⁻¹ * a * g ∈ V := by
-  have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (V : Set G)).inv_mem hg) a).mp ha
-  rwa [inv_inv] at this
-
 theorem ShultI85Hyp.not_normal (h : ShultI85Hyp M V) : ¬ V.Normal := by
   intro hN
   obtain ⟨⟨v, hv⟩, hv1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h.2.1
@@ -83,7 +76,7 @@ theorem ShultI85Hyp.isTI (h : ShultI85Hyp M V) : fusionIsTI V := by
   · rintro ⟨w, hw, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp hgM w).mp hw
   · intro hz
-    exact ⟨g⁻¹ * z * g, inv_mul_mul_mem_of_mem_normalizer hgM hz, by simp [MulAut.conj_apply,
+    exact ⟨g⁻¹ * z * g, inv_conj_mem_L hgM hz, by simp [MulAut.conj_apply,
       mul_assoc]⟩
 
 theorem ShultI85Hyp.stronglyClosed (h : ShultI85Hyp M V) {T : Subgroup G} (hTM : T ≤ M) :
@@ -94,7 +87,7 @@ theorem ShultI85Hyp.stronglyClosed (h : ShultI85Hyp M V) {T : Subgroup G} (hTM :
     simp
   · have hgM : g ∈ M := h.key a ha ha1 g (hTM hg)
     rw [← h.normalizer_eq] at hgM
-    exact inv_mul_mul_mem_of_mem_normalizer hgM ha
+    exact inv_conj_mem_L hgM ha
 
 variable [Finite G]
 

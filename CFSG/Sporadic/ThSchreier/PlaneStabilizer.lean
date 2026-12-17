@@ -30,6 +30,7 @@ public import CFSG.Certificates.SchreierStabilizerGenerators
 public import Certificates.Data.CFSGNative.Th.Certificate
 public import CFSG.Sporadic.Th.Max3.Data
 public import CFSG.Sporadic.Th.KernelPlanes
+import Certificates.Kernel.SporSch.Th.Orb2315
 
 public section
 
@@ -37,12 +38,9 @@ namespace CFSG.Sporadic.ThSchreier
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Th.Max3 Pointwise
 
-private theorem native_star_inUA : inUA starKey.u = true ∧ inUA starKey.v = true :=
-  Certificates.certificate2320
-
 theorem planeStar_subset_planeUA : planeStar ⊆ (planeUA : Set RowV) := by
   rw [planeStar_eq_rowPlane, rowPlane_subset_planeUA_iff]
-  exact native_star_inUA
+  exact Certificates.certificate2320
 
 theorem involT_smul_planeWSet : involT • planeWSet = planeWSet := by
   have h := a_smul_plane_of_subset planeStar_subset_planeUA
@@ -74,7 +72,7 @@ theorem orbit_parts :
       eqRows (conjRowsH 1 (orbRows i)) (orbRows (orbEdge i 1)) = true ∧
       eqRows (conjRowsH 2 (orbRows i)) (orbRows (orbEdge i 2)) = true) ∧
     (∀ i < 819, ∀ j < i, eqRows (orbRows i) (orbRows j) = false) := by
-  have h := orbit_facts
+  have h := CertificateChecks.KernelSporSch.ThOrb.facts
   unfold orbitChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range, Bool.or_eq_true,
     decide_eq_true_eq, Bool.not_eq_true'] at h

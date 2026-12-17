@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Fix11Native
-public import Certificates.Certificate12602
+public import CFSG.Sporadic.Schreier.J4SElevenBase
 
 public section
 
@@ -26,10 +26,5 @@ theorem rowsMatrix_pairRows (P : Array ℕ × Array ℕ) :
   | some n =>
     simp only [Option.map_some, Option.getD_some]
     rw [natV2, V2.toVec_ofFn, CFSG.Sporadic.SmallF2.toVecD_apply]
-
-theorem card_centralizer_qx :
-    ∃ h ∈ Hj, orderOf h = 11 ∧ Nat.card (Subgroup.centralizer ({qx} : Set J)) =
-      11 * Nat.card ↥(Subgroup.centralizer ({h} : Set J) ⊓ Hj) :=
-  Certificates.certificate12602
 
 end CFSG.AGLEmbeddingD2.Wilson.NormalizerAction

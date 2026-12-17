@@ -42,7 +42,7 @@ theorem card_psp4_mul {F : Type} [Field F] [Finite F] :
     rw [e]; norm_num
   · refine ⟨2, by norm_num, ?_⟩
     have h := CFSG.ClassicalInvolution.card_statedProj_statedSp_of_two_ne_zero (n := 2)
-      (CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp h2 hF) (by norm_num)
+      (two_ne_zero_of_card_eq hp h2 hF) (by norm_num)
     have e : (∏ j ∈ Finset.Icc 1 2, (Nat.card F ^ (2 * j) - 1)) =
         (Nat.card F ^ 2 - 1) * (Nat.card F ^ 4 - 1) := by
       have e : Finset.Icc 1 2 = {1, 2} := by decide

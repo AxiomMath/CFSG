@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.HS08HNorm
 public import Certificates.Certificate26882
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -52,7 +53,7 @@ theorem card_jSub_inner :
 theorem centralizer_jSub_le (α : MulAut (Carrier .M22)) (h : ∀ x ∈ jSub, α * x = x * α) :
     α ∈ jSub := by
   have hN : α ∈ Subgroup.normalizer (jSub : Set (MulAut (Carrier .M22))) := by
-    refine mem_normalizer_of_conj_mem jSub α fun x hx => ?_
+    refine mem_normalizer_of_conj_mem' jSub α fun x hx => ?_
     rw [h x hx, mul_inv_cancel_right]
     exact hx
   have hα : autTab α ∈ dTabs := (mem_normalizer_jSub_iff α).1 hN

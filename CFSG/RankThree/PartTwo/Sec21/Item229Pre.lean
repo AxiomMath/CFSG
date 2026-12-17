@@ -8,6 +8,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Item22Sec7
 import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
 import CFSG.Models.PGLSimple
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -21,11 +25,6 @@ open Matrix
 
 variable {G : Type} [Group G]
 
-
-theorem mem_of_mem_centralizer_of_orderOf_eq_three' {A : Subgroup G} (hA : A ∈ partTwoF G)
-    {x : G} (hx : x ∈ Subgroup.centralizer (A : Set G)) (hx3 : orderOf x = 3) : x ∈ A :=
-  Sec4.mem_of_maximal_of_commute ⟨hA.1, fun B hB hAB => (hA.2.1 B hB hAB).le⟩
-    (by rw [← hx3]; exact pow_orderOf_eq_one x) fun a ha => Subgroup.mem_centralizer_iff.mp hx a ha
 
 theorem exists_coord_image_dStar [Finite G] (h2131 : Item2131One) (h222 : Item222)
     {A E U L : Subgroup G} {c : G} (hpair : Sec21Pair G A E U c L) (hA27 : Nat.card A = 3 ^ 3) :
@@ -58,10 +57,10 @@ theorem exists_coord_image_dStar [Finite G] (h2131 : Item2131One) (h222 : Item22
       exact h1
     rcases hcase0 with ⟨-, n, -, -, -, -, ⟨e⟩⟩ | ⟨-, n, -, -, -, -, ⟨e⟩⟩ |
         ⟨-, n, -, -, -, -, ⟨e⟩⟩ | ⟨-, -, -, ⟨e⟩⟩ | ⟨h81, -⟩
-    · exact not_isMulCommutative_perm_three (isMulCommutative_of_mulEquiv e hab)
-    · exact not_isMulCommutative_dihedral_four (isMulCommutative_of_mulEquiv e hab)
-    · exact not_isMulCommutative_dihedral_four (isMulCommutative_of_mulEquiv e hab)
-    · exact not_isMulCommutative_dihedral_four (isMulCommutative_of_mulEquiv e hab)
+    · exact not_isMulCommutative_perm_three (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e hab)
+    · exact not_isMulCommutative_dihedral_four (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e hab)
+    · exact not_isMulCommutative_dihedral_four (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e hab)
+    · exact not_isMulCommutative_dihedral_four (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e hab)
     · rw [hA27] at h81
       norm_num at h81
   exact ⟨f, hWf, image_eq_swapRefl_or_eq_monoRefl hAc f hG₀m eG₀' hDm hDr hinv
@@ -81,12 +80,12 @@ theorem nonempty_kOf_mulEquiv_of_conj [Finite G] {A : Subgroup G} (hK : KOfWellD
   exact nonempty_kOf_conj_mulEquiv hK w hφ
 
 theorem mul_self_of_mem_dStar {A : Subgroup G} {φ : MulAut A} (hφ : φ ∈ dStar A) : φ * φ = 1 :=
-  Sec7.mul_self_eq_one_of_orderOf_eq_two hφ.1.1
+  mul_self_of_orderOf_eq_two hφ.1.1
 
 theorem nonempty_kOf_mulEquiv_of_orderOf_eq_three [Finite G] {A : Subgroup G}
     (hK : KOfWellDefined A) {φ ψ : MulAut A} (hφ : φ ∈ dStar A) (hψ : ψ ∈ dStar A)
     (h3 : orderOf (φ * ψ) = 3) : Nonempty (kOf A ψ ≃* kOf A φ) := by
-  have hc := Sec7.conj_eq_of_orderOf_mul_eq_three (mul_self_of_mem_dStar hφ)
+  have hc := conj_eq_of_cube (mul_self_of_mem_dStar hφ)
     (mul_self_of_mem_dStar hψ) (by rw [← h3]; exact pow_orderOf_eq_one _)
   exact nonempty_kOf_mulEquiv_of_conj hK hφ ((wStar A).mul_mem (dStar_subset_wStar A hφ)
     (dStar_subset_wStar A hψ)) hc
@@ -137,7 +136,7 @@ theorem not_dihedral_of_image_eq_swapRefl {A : Subgroup G}
   by_cases hcomm : ((Z : Set (MulAut A)) ∩ dStar A).Pairwise Commute
   · have hab := Subgroup.isMulCommutative_closure hcomm
     rw [← hZ] at hab
-    exact not_isMulCommutative_dihedral_four (isMulCommutative_of_mulEquiv e hab)
+    exact not_isMulCommutative_dihedral_four (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e hab)
   · simp only [Set.Pairwise, not_forall] at hcomm
     obtain ⟨x, hx, y, hy, -, hxy⟩ := hcomm
     rcases swapRefl_commute_or_cube (hsw x hx.2) (hsw y hy.2) with hc | h3
@@ -185,34 +184,11 @@ theorem exists_not_commute_of_mulEquiv_projSL {X : Type*} [Group X] {m : ℕ}
   rw [hz] at this
   norm_num at this
 
-theorem isPerfect_of_isSimpleGroup {X : Type*} [Group X] [IsSimpleGroup X]
-    (h : ∃ a b : X, a * b ≠ b * a) : Group.IsPerfect X := by
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with hb | ht
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have hle := (Subgroup.commutator_eq_bot_iff_le_centralizer).mp hb
-    exact hab (Subgroup.mem_centralizer_iff.mp (hle (Subgroup.mem_top a)) b
-      (Subgroup.mem_top b)).symm
-  · exact ht
-
 theorem isPerfect_of_mulEquiv_projSL {X : Type*} [Group X] {m : ℕ} (hm : 2 ≤ m)
     (e : X ≃* projSL 2 (GaloisField 2 m)) : Group.IsPerfect X := by
   have := isSimpleGroup_projSL_two hm
   have : IsSimpleGroup X := e.isSimpleGroup
-  exact isPerfect_of_isSimpleGroup (exists_not_commute_of_mulEquiv_projSL e)
-
-theorem isPerfect_sup {X Y : Subgroup G} (hX : Group.IsPerfect X) (hY : Group.IsPerfect Y) :
-    Group.IsPerfect (X ⊔ Y : Subgroup G) := by
-  rw [Subgroup.isPerfect_iff] at hX hY ⊢
-  refine le_antisymm (Subgroup.commutator_le.mpr fun a ha b hb => ?_) (sup_le ?_ ?_)
-  · rw [commutatorElement_def]
-    exact (X ⊔ Y).mul_mem ((X ⊔ Y).mul_mem ((X ⊔ Y).mul_mem ha hb) ((X ⊔ Y).inv_mem ha))
-      ((X ⊔ Y).inv_mem hb)
-  · calc X = ⁅X, X⁆ := hX.symm
-      _ ≤ ⁅X ⊔ Y, X ⊔ Y⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-  · calc Y = ⁅Y, Y⁆ := hY.symm
-      _ ≤ ⁅X ⊔ Y, X ⊔ Y⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
+  exact Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup (exists_not_commute_of_mulEquiv_projSL e)
 
 theorem not_lBar_SL3_of_simple [Finite G] {Y : Subgroup G} (hY : Group.IsPerfect Y)
     {S : Type} [Group S] [IsSimpleGroup S] (e : Y ≃* S) {n : ℕ} (hn : 0 < n) (he : Even n)
@@ -226,11 +202,6 @@ theorem not_lBar_SL3_of_simple [Finite G] {Y : Subgroup G} (hY : Group.IsPerfect
 theorem card_of_mulEquiv_dihedral {X : Type*} [Group X] (e : X ≃* DihedralGroup 4) :
     Nat.card X = 8 := by
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, DihedralGroup.card]
-
-theorem card_of_mulEquiv_perm_three {X : Type*} [Group X] (e : X ≃* Equiv.Perm (Fin 3)) :
-    Nat.card X = 6 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem exists_kOf_sup_SL3 [Finite G] (h222 : Item222) (h228 : Item228)
     (hL3 : Item228LThree) {A E U L : Subgroup G} {c : G} (hpair : Sec21Pair G A E U c L)
@@ -390,7 +361,7 @@ theorem coprime_card_center_six [Finite G] (h224 : Item224) {A E U L : Subgroup 
     have hzC : ((z : I) : G) ∈ Subgroup.centralizer (A : Set G) := hle ⟨z, z.2, rfl⟩
     have hz3 : orderOf ((z : I) : G) = 3 := by
       rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hz]
-    have hzA := mem_of_mem_centralizer_of_orderOf_eq_three' hpair.mem_S.1 hzC hz3
+    have hzA := mem_of_mem_centralizer_of_orderOf_eq_three hpair.mem_S.1 hzC hz3
     have h1 := hfix _ hzA fun x hx =>
       (congrArg Subtype.val ((Subgroup.mem_center_iff.mp z.2) ⟨x, hx⟩)).symm
     rw [h1, orderOf_one] at hz3
@@ -481,7 +452,7 @@ theorem exists_orderOf_mul_eq_four {X : Type*} [Group X] {Z : Subgroup X} {S : S
   by_cases hcomm : (S ∩ (Z : Set X)).Pairwise Commute
   · have hab := Subgroup.isMulCommutative_closure hcomm
     rw [← hZ] at hab
-    exact (not_isMulCommutative_dihedral_four (isMulCommutative_of_mulEquiv e hab)).elim
+    exact (not_isMulCommutative_dihedral_four (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e hab)).elim
   · simp only [Set.Pairwise, not_forall] at hcomm
     obtain ⟨x, hx, y, hy, -, hxy⟩ := hcomm
     refine ⟨x, hx, y, hy, ?_⟩

@@ -49,10 +49,10 @@ theorem exists_altSwapRep {T K M : Subgroup Γ} {n : ℕ} (hodd : Odd n) (h5 : 5
   have hJ2 : IsPGroup 2 ↥(thompsonJ T) := hT2.to_le hJT
   have hBT : baum T ≤ T := inf_le_left
   have hB2 : IsPGroup 2 ↥(baum T) := hT2.to_le hBT
-  have hJB : thompsonJ T ≤ baum T := B6.thompsonJ_le_baum T
+  have hJB : thompsonJ T ≤ baum T := C5.thompsonJ_le_baum' T
   have hQ : IsPGroup 2 ↥(autOn (thompsonJ T) M) := isPGroup_autOn hJ2 hJM
   have hQN : autOn (thompsonJ T) M ≤ Subgroup.normalizer (autOn K M : Set (MulAut ↥M)) :=
-    autOn_le_normalizer_autOn hJM hJK
+    H13.Ch9.autOn_le_normalizer hJM hJK
   let 𝒜 : Set (Subgroup (MulAut ↥M)) :=
     {B | ∃ A, IsMaxElemAbelian T A ∧ ¬ A ≤ Subgroup.centralizer (M : Set Γ) ∧ B = autOn A M}
   have hne : 𝒜.Nonempty := by
@@ -64,8 +64,8 @@ theorem exists_altSwapRep {T K M : Subgroup Γ} {n : ℕ} (hodd : Odd n) (h5 : 5
     have hAJ : A ≤ thompsonJ T := B6.le_thompsonJ hA
     have hAN : A ≤ Subgroup.normalizer (M : Set Γ) := hAJ.trans hJM
     refine ⟨autOn_le_autOn M hAJ, isElemAbelian2_autOn hMe hA.2.1 hAN,
-      autOn_ne_bot_of_not_le_centralizer hAN hAc, ?_⟩
-    rw [card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hMe hAN]
+      AutOn.autOn_ne_bot_of_not_le_centralizer hAN hAc, ?_⟩
+    rw [AutOn.card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hMe hAN]
     exact card_le_relIndex_mul_card_of_isMaxElemAbelian hA hMe hMT hAN
   obtain ⟨-, -, -, -, ⟨k, hk1, hk2, hswap, hcard, -⟩, hfixed⟩ :=
     alt_family hW2 hodd h5 D hQ hQN hne h𝒜
@@ -91,12 +91,12 @@ theorem exists_altSwapRep {T K M : Subgroup Γ} {n : ℕ} (hodd : Odd n) (h5 : 5
     have hxw : (w : Γ) * (x : Γ) = (x : Γ) * (w : Γ) :=
       Subgroup.mem_centralizer_iff.mp hxB.2 w hwΩ
     apply Subtype.ext
-    rw [conjAct_apply']
+    rw [AutOn.coe_conjAct_apply]
     calc (x : Γ) * (w : Γ) * (x : Γ)⁻¹ = ((w : Γ) * x) * (x : Γ)⁻¹ := by rw [hxw]
       _ = w := by group
   have hQB : IsPGroup 2 ↥(autOn (baum T) M) := isPGroup_autOn hB2 hBM
   have hQBN : autOn (baum T) M ≤ Subgroup.normalizer (autOn K M : Set (MulAut ↥M)) :=
-    autOn_le_normalizer_autOn hBM hBK
+    H13.Ch9.autOn_le_normalizer hBM hBK
   have hBJ : autOn (baum T) M ≤ ⨆ B ∈ 𝒜, B := hfixed _ hQB hQBN hfix
   have hJeq : autOn (thompsonJ T) M = autOn (baum T) M :=
     le_antisymm (autOn_le_autOn M hJB) (hJU ▸ hBJ)

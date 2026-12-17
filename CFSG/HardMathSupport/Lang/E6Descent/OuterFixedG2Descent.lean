@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedE6Adjoint
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -30,7 +32,7 @@ theorem card_entrywiseFixedGroup_G2 {M : Type} [Field M] [Finite M] (σ : M ≃+
     (Nat.card_congr (fixedFieldImageEquiv (τ := Tag.G2) σ).toEquiv).symm
   have h4 : Nat.card (adjointGroup Tag.G2 (fixSubfield σ)) = CFSG.Open.ordG2 q₀ := by
     rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hq₀]
-  obtain ⟨hd1, -⟩ := fixedFieldImage_index_dvd_card (τ := Tag.G2) σ
+  obtain ⟨hd1, -⟩ := LieType.Chevalley.fixedFieldImage_index_dvd_and_card_units (τ := Tag.G2) σ
   rw [det_cartan_G2_natAbs] at hd1
   have hidx : Jg.index = 1 := Nat.dvd_one.1 hd1
   rw [← h1, h2, h3, h4, hidx, mul_one]
@@ -59,7 +61,7 @@ theorem exists_conj_eq_entrywiseAdjointAut_of_form (τ : Tag)
   have he1 : 1 ≤ e := Nat.div_pos (Nat.le_of_dvd (by omega) hpf) hp.pos
   have hT : ∀ c, (φ ^ e) c = c ^ (ℓ ^ e) := by
     intro c
-    rw [ringEquiv_pow_apply]
+    rw [ringAut_pow_apply]
     have hit : ∀ n : ℕ, (⇑φ)^[n] c = c ^ (ℓ ^ n) := by
       intro n
       induction n with
@@ -95,7 +97,7 @@ theorem exists_conj_eq_entrywiseAdjointAut_of_form (τ : Tag)
     rwa [pow_one] at h2
   have hβ : α ^ j' = MulAut.conj (((List.range j').map fun i =>
       (entrywiseAdjointAut τ σ ^ i) x).prod) * entrywiseAdjointAut τ (φ ^ e) := by
-    rw [hασ, conj_mul_pow, ← entrywiseAdjointAut_pow, hj']
+    rw [hασ, conj_mul_pow_aut, ← entrywiseAdjointAut_pow, hj']
   have hβp : (MulAut.conj (((List.range j').map fun i =>
       (entrywiseAdjointAut τ σ ^ i) x).prod) * entrywiseAdjointAut τ (φ ^ e)) ^ p = 1 := by
     rw [← hβ, ← pow_mul, mul_comm, pow_mul, hαpow, one_pow]

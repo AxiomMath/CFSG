@@ -3,23 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RHQuot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75E8
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Subgroup CFSG.Open
-
-theorem exists_mul_of_mem_sup_comm' {G : Type} [Group G] {A B : Subgroup G}
-    (hAB : B ≤ centralizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hn : A ≤ normalizer (B : Set G) := fun a ha =>
-    centralizer_le_normalizer _ ((Subgroup.le_centralizer_iff.mp hAB) ha)
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right A B hn
-  have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [h] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
 
 theorem harada_contradiction (hH : Harada75E8) {G : Type} [Group G] [Finite G] {z σ ξ : G}
     (hz : z * z = 1) (hσ : σ * σ = 1) (hzσ : z * σ = σ * z)
@@ -137,7 +128,7 @@ theorem harada_contradiction (hH : Harada75E8) {G : Type} [Group G] [Finite G] {
     have hvz : (v : G) * z * (v : G)⁻¹ = z := by
       have h1 := hvA z hzA
       have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-      rcases mem_zpowers_sq_eq_one hu2 h1 with h | h
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hu2 h1 with h | h
       · rw [hzi] at h
         calc (v : G) * z * (v : G)⁻¹ = ((v : G) * z * (v : G)⁻¹ * z) * z⁻¹ := by group
           _ = z := by rw [h, hzi]; group
@@ -194,7 +185,7 @@ theorem harada_contradiction (hH : Harada75E8) {G : Type} [Group G] [Finite G] {
       have hval : ((((⟨a₀, hA₀V ha₀⟩ : ↥(centralizer ({u} : Set G)))⁻¹ * v : _) : G)) = b := by
         simp [hvab]
       rw [hval]
-      rcases mem_zpowers_sq_eq_one hu2 hb with h | h
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hu2 hb with h | h
       · exact Or.inl h
       · exact Or.inr h
     have hteq : (t : Vbar u) = ψ ⟨a₀, ha₀⟩ := by
@@ -278,7 +269,7 @@ theorem harada_contradiction (hH : Harada75E8) {G : Type} [Group G] [Finite G] {
     have hsplit : r = (k : G) * ((k⁻¹ * ⟨r, hr⟩ : ↥R) : G) := by
       simp
     rw [hsplit]
-    refine mul_mem (mem_sup_left hkG) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left hkG) (Subgroup.mem_sup_right ?_)
     rcases hΦker _ hΦ1 with h | h
     · rw [h]; exact one_mem _
     · rw [h]; exact mem_zpowers _

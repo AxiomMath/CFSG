@@ -18,6 +18,7 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.LocalAnalysis.UniquenessCase.UC22R8100BSp
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21r8100Sp
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4BC
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

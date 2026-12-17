@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerConf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerThreePart
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.NoAbelianNormal
 import CFSG.Mathlib.GroupTheory.PermCommute
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -82,19 +86,6 @@ theorem conjSub_zpowers (t a : G) : conjSub t (zpowers a) = zpowers (t * a * t�
 theorem conjSub_sup (t : G) (H K : Subgroup G) : conjSub t (H ⊔ K) = conjSub t H ⊔ conjSub t K :=
   Subgroup.map_sup _ _ _
 
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {a w : G} (ha : a * a = 1) (hw : w ∈ zpowers a) :
-    w = 1 ∨ w = a := by
-  obtain ⟨k, rfl⟩ := hw
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-  have e : a ^ k = a ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  show a ^ k = 1 ∨ a ^ k = a
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [e, h, zpow_zero]
-  · right
-    rw [e, h, zpow_one]
-
 theorem mem_sup_iff_of_cm {H K : Subgroup G} (h : Cm H K) {x : G} :
     x ∈ H ⊔ K ↔ ∃ a ∈ H, ∃ b ∈ K, x = a * b := by
   constructor
@@ -107,7 +98,7 @@ theorem mem_sup_iff_of_cm {H K : Subgroup G} (h : Cm H K) {x : G} :
     obtain ⟨⟨m, n⟩, rfl⟩ := this
     exact ⟨m, m.2, n, n.2, rfl⟩
   · rintro ⟨a, ha, b, hb, rfl⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
 
 theorem card_sup_of_cm {H K : Subgroup G} (h : Cm H K) (hd : H ⊓ K = ⊥) :
     Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
@@ -170,12 +161,6 @@ theorem alt6_T3 : ∀ x : alternatingGroup (Fin 6), orderOf x = 3 →
 section General2
 
 variable {G : Type*} [Group G]
-
-theorem conj_conj_of_sq {t : G} (ht : t * t = 1) (a : G) : t * (t * a * t⁻¹) * t⁻¹ = a := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  rw [hti]
-  calc t * (t * a * t) * t = (t * t) * a * (t * t) := by group
-    _ = a := by rw [ht]; group
 
 theorem comm_middle {a b b' e : G} (hea : e * a = a * e) (heb' : e * b' = b' * e)
     (h : e * (a * b * b') = (a * b * b') * e) : e * b = b * e := by
@@ -359,10 +344,10 @@ theorem cm_B_Bt : Cm c.Bsub c.Btsub := by
 theorem cm_AB_Bt : Cm (c.Asub ⊔ c.Bsub) c.Btsub := Cm.sup_left c.cm_A_Bt c.cm_B_Bt
 
 theorem Zc_le_AB : c.Zc ≤ c.Asub ⊔ c.Bsub := by
-  refine sup_le ?_ (zpowers_le.2 (mem_sup_right (mem_sup_right (mem_zpowers _))))
+  refine sup_le ?_ (zpowers_le.2 (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))))
   rw [c.X_eq]
   exact sup_le (le_sup_left.trans le_sup_left)
-    (zpowers_le.2 (mem_sup_right (mem_sup_left c.c₃_mem_K₁)))
+    (zpowers_le.2 (Subgroup.mem_sup_right (Subgroup.mem_sup_left c.c₃_mem_K₁)))
 
 theorem cm_X_X3t : Cm c.X3 c.X3t := by
   intro a ha
@@ -408,7 +393,7 @@ theorem u₁_not_mem_X3 : c.u₁ ∉ c.X3 := by
 
 theorem mem_X3_of_cube {z : G} (hz : z ∈ c.Zc) (h3 : z ^ 3 = 1) : z ∈ c.X3 := by
   obtain ⟨a, ha, w, hw, rfl⟩ := c.mem_Zc_iff.1 hz
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.u₁_sq hw with rfl | rfl
+  rcases mem_zpowers_involution c.u₁_sq hw with rfl | rfl
   · simpa using ha
   · exfalso
     have hc : Commute a c.u₁ := (c.cm_X_u₁.comm ha (mem_zpowers _) : a * c.u₁ = c.u₁ * a)
@@ -426,7 +411,7 @@ theorem card_Zc : Nat.card c.Zc = 18 := by
     rw [eq_bot_iff]
     rintro z ⟨hz1, hz2⟩
     rw [mem_bot]
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.u₁_sq hz2 with h | h
+    rcases mem_zpowers_involution c.u₁_sq hz2 with h | h
     · exact h
     · exact absurd (h ▸ hz1) c.u₁_not_mem_X3
   rw [card_sup_of_cm c.cm_X_u₁ hd, c.X_card, Nat.card_zpowers, c.u₁_ord]
@@ -435,8 +420,8 @@ theorem card_Zc : Nat.card c.Zc = 18 := by
 
 theorem B_cent {b : G} (hb : b ∈ c.Bsub) (h1 : b * c.c₃ = c.c₃ * b) (h2 : b * c.u₁ = c.u₁ * b) :
     ∃ i : Fin 3, ∃ j : Fin 2, b = c.c₃ ^ (i : ℕ) * c.u₁ ^ (j : ℕ) := by
-  let c3B : ↥c.Bsub := ⟨c.c₃, mem_sup_left c.c₃_mem_K₁⟩
-  let u1B : ↥c.Bsub := ⟨c.u₁, mem_sup_right (mem_zpowers _)⟩
+  let c3B : ↥c.Bsub := ⟨c.c₃, Subgroup.mem_sup_left c.c₃_mem_K₁⟩
+  let u1B : ↥c.Bsub := ⟨c.u₁, Subgroup.mem_sup_right (mem_zpowers _)⟩
   let bB : ↥c.Bsub := ⟨b, hb⟩
   have e1 : c.eB c3B * (c.eB c3B * c.eB c3B) = 1 := by
     rw [← map_mul, ← map_mul, ← map_one c.eB]
@@ -485,7 +470,7 @@ theorem cm_x_xt : Cm (zpowers c.x) (zpowers c.xt) := cm_zpowers_zpowers c.x_comm
 
 theorem Rc_le : c.Rc ≤ c.Zc ⊔ zpowers c.xt ⊔ c.Btsub := by
   rintro g ⟨hgJ, hgxt⟩
-  have hx : c.x ∈ c.Zc := mem_sup_left c.x_mem_X3
+  have hx : c.x ∈ c.Zc := Subgroup.mem_sup_left c.x_mem_X3
   have hgx : g ∈ centralizer ({c.x} : Set G) :=
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hgJ c.x hx).symm
   have hD : g ∈ centralizer ({c.x} : Set G) ⊓ centralizer ({t * c.x * t⁻¹} : Set G) :=
@@ -496,26 +481,26 @@ theorem Rc_le : c.Rc ≤ c.Zc ⊔ zpowers c.xt ⊔ c.Btsub := by
   have key : ∀ e ∈ c.Bsub, e ∈ c.Zc → e * (a * b * b') = (a * b * b') * e →
       e * b = b * e := fun e he _ h =>
     comm_middle (c.cm_A_B.comm ha he).symm (c.cm_B_Bt.comm he hb') h
-  have hc3 : c.c₃ * b = b * c.c₃ := key c.c₃ (mem_sup_left c.c₃_mem_K₁) (mem_sup_left c.c₃_mem_X3)
-    (mem_centralizer_iff.1 hgJ c.c₃ (mem_sup_left c.c₃_mem_X3))
-  have hu1 : c.u₁ * b = b * c.u₁ := key c.u₁ (mem_sup_right (mem_zpowers _))
-    (mem_sup_right (mem_zpowers _))
-    (mem_centralizer_iff.1 hgJ c.u₁ (mem_sup_right (mem_zpowers _)))
+  have hc3 : c.c₃ * b = b * c.c₃ := key c.c₃ (Subgroup.mem_sup_left c.c₃_mem_K₁) (Subgroup.mem_sup_left c.c₃_mem_X3)
+    (mem_centralizer_iff.1 hgJ c.c₃ (Subgroup.mem_sup_left c.c₃_mem_X3))
+  have hu1 : c.u₁ * b = b * c.u₁ := key c.u₁ (Subgroup.mem_sup_right (mem_zpowers _))
+    (Subgroup.mem_sup_right (mem_zpowers _))
+    (mem_centralizer_iff.1 hgJ c.u₁ (Subgroup.mem_sup_right (mem_zpowers _)))
   obtain ⟨i, j, hij⟩ := c.B_cent hb hc3.symm hu1.symm
   have hbZ : b ∈ c.Zc := by
     rw [hij]
-    exact mul_mem (mem_sup_left (pow_mem c.c₃_mem_X3 _))
-      (mem_sup_right (pow_mem (mem_zpowers _) _))
+    exact mul_mem (Subgroup.mem_sup_left (pow_mem c.c₃_mem_X3 _))
+      (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) _))
   obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_of_cm c.cm_x_xt).1 ha
-  have hpZ : p ∈ c.Zc := mem_sup_left (zpowers_le.2 c.x_mem_X3 hp)
-  have hqb : q * b = b * q := c.cm_A_B.comm (mem_sup_right hq) hb
+  have hpZ : p ∈ c.Zc := Subgroup.mem_sup_left (zpowers_le.2 c.x_mem_X3 hp)
+  have hqb : q * b = b * q := c.cm_A_B.comm (Subgroup.mem_sup_right hq) hb
   have e : p * q * b * b' = (p * b) * q * b' := by
     calc p * q * b * b' = p * (q * b) * b' := by group
       _ = p * (b * q) * b' := by rw [hqb]
       _ = (p * b) * q * b' := by group
   rw [e]
-  exact mul_mem (mul_mem (mem_sup_left (mem_sup_left (mul_mem hpZ hbZ)))
-    (mem_sup_left (mem_sup_right hq))) (mem_sup_right hb')
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mul_mem hpZ hbZ)))
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_right hq))) (Subgroup.mem_sup_right hb')
 
 theorem le_Rc : c.Zc ⊔ zpowers c.xt ⊔ c.Btsub ≤ c.Rc := by
   refine le_inf (sup_le (sup_le c.Zc_le_Jc (zpowers_le.2 c.xt_mem_J)) c.Bt_le_J) ?_
@@ -565,7 +550,7 @@ theorem Phi0_mem_sup (p : Multiplicative (ZMod 3) × Equiv.Perm (Fin 5)) :
     c.Phi0 p ∈ zpowers c.xt ⊔ c.Btsub := by
   obtain ⟨ζ, σ⟩ := p
   rw [Phi0_apply]
-  exact mul_mem (mem_sup_left (c.cE ζ).2) (mem_sup_right (c.eBt σ).2)
+  exact mul_mem (Subgroup.mem_sup_left (c.cE ζ).2) (Subgroup.mem_sup_right (c.eBt σ).2)
 
 theorem Phi0_mem_Zc {p : Multiplicative (ZMod 3) × Equiv.Perm (Fin 5)} (h : c.Phi0 p ∈ c.Zc) :
     p = 1 := by
@@ -577,7 +562,7 @@ theorem Phi0_mem_Zc {p : Multiplicative (ZMod 3) × Equiv.Perm (Fin 5)} (h : c.P
         (((c.cE ζ : ↥(zpowers c.xt)) : G))⁻¹ *
           (((c.cE ζ : ↥(zpowers c.xt)) : G) * (c.eBt σ : G)) := by group
     rw [e]
-    exact mul_mem (inv_mem (mem_sup_left (mem_sup_right hw))) (c.Zc_le_AB h)
+    exact mul_mem (inv_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right hw))) (c.Zc_le_AB h)
   have hσ : σ = 1 := by
     apply CFSG.perm_eq_one_of_forall_commute (by simp)
     intro g
@@ -699,7 +684,7 @@ theorem centralizer_xbar_eq (hρ : c.rho.range = ⊤) :
     congr 1
     have hR : c.Phi0 p ∈ c.Rc := by
       rw [c.Rc_eq]
-      exact mem_sup_right ⟨p, rfl⟩
+      exact Subgroup.mem_sup_right ⟨p, rfl⟩
     exact Subtype.ext (mem_centralizer_singleton_iff.1 hR.2).eq
 
 theorem centralizer_xbar_equiv (hρ : c.rho.range = ⊤) :

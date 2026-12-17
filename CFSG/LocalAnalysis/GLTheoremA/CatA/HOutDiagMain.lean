@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HOutDiagLab
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Defs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.InndiagInner
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -130,16 +131,16 @@ theorem I171OutDiagFact_holds : I171OutDiagFact := by
       obtain ⟨q, hv, hq, ⟨e'⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isU5two
         (⟨i, hi, ⟨e⟩⟩ : CFSG.Yardstones.Md0ec50421ce4.catalogIs (↥L ⧸ Subgroup.center ↥L)
           CFSG.LocalAnalysis.GLTheoremA.S9.isU5two)
-      obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two
+      obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two
         (s := 1) (by norm_num) (hq.trans (by norm_num))
-      have hm := CFSG.LocalAnalysis.GLTheoremA.lieModel_twistedA' 4 q hv e'
+      have hm := lieModel_twistedA_pp 4 q hv e'
       rw [h1, h2] at hm
       exact hod_lab_u5 (hm.toBlueprint (by decide)) hMX
     · right
       obtain ⟨q, hv, hq, ⟨e'⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isD4two
         (⟨i, hi, ⟨e⟩⟩ : CFSG.Yardstones.Md0ec50421ce4.catalogIs (↥L ⧸ Subgroup.center ↥L)
           CFSG.LocalAnalysis.GLTheoremA.S9.isD4two)
-      obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two
+      obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two
         (s := 1) (by norm_num) (hq.trans (by norm_num))
       have hm := CFSG.Models.lieModel_D 4 q hv e'
       rw [h1, h2] at hm

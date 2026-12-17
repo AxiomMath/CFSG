@@ -46,15 +46,15 @@ theorem img_centerIn (hX : X ≤ L) : F.img (centerIn X) = centerIn (F.img X) :=
   constructor
   · intro hp
     obtain ⟨l, hl, rfl⟩ := mem_img.1 hp
-    obtain ⟨hlX, hc⟩ := mem_centerIn_iff.1 hl
-    refine mem_centerIn_iff.2 ⟨mem_img.2 ⟨l, hlX, rfl⟩, fun q hq => ?_⟩
+    obtain ⟨hlX, hc⟩ := sec5_mem_centerIn_iff.1 hl
+    refine sec5_mem_centerIn_iff.2 ⟨mem_img.2 ⟨l, hlX, rfl⟩, fun q hq => ?_⟩
     obtain ⟨l', hl', rfl⟩ := mem_img.1 hq
     rw [← map_mul, ← map_mul]
     exact congrArg F.ψ (Subtype.ext (hc _ hl'))
   · intro hp
-    obtain ⟨hpX, hc⟩ := mem_centerIn_iff.1 hp
+    obtain ⟨hpX, hc⟩ := sec5_mem_centerIn_iff.1 hp
     obtain ⟨l, hl, rfl⟩ := mem_img.1 hpX
-    refine mem_img.2 ⟨l, mem_centerIn_iff.2 ⟨hl, fun y hy => ?_⟩, rfl⟩
+    refine mem_img.2 ⟨l, sec5_mem_centerIn_iff.2 ⟨hl, fun y hy => ?_⟩, rfl⟩
     have h := hc (F.ψ ⟨y, hX hy⟩) (mem_img.2 ⟨⟨y, hX hy⟩, hy, rfl⟩)
     rw [← map_mul, ← map_mul] at h
     exact congrArg Subtype.val (F.ψ_injective h)

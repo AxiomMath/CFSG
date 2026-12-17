@@ -114,11 +114,6 @@ theorem Reach.sameOrbit {gens : List Γ} {x₀ : Ω} {O : List Ω} {par lab : Li
   refine ⟨g' * g⁻¹, Q.mul_mem (hcl hg') (Q.inv_mem (hcl hg)), ?_⟩
   rw [mul_smul, inv_smul_smul]
 
-theorem card_orbit_mul_card_stabilizer (x : Ω) :
-    Nat.card (MulAction.orbit Γ x) * Nat.card (MulAction.stabilizer Γ x) = Nat.card Γ := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (MulAction.stabilizer Γ x),
-    Nat.card_congr (MulAction.orbitEquivQuotientStabilizer Γ x)]
-
 end Orbit
 
 end CFSG.QuasithinUnique.Vol2Native.L239

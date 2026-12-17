@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixE32Abel
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -63,9 +65,6 @@ private theorem omegaConj3 {g : Fin 5 → X} {ν : X} {c : Fin 5 → ZMod 2}
     ν ^ 3 * mono g v * (ν ^ 3)⁻¹ = mono g (omegaPsi c (omegaPsi c (omegaPsi c v))) := by
   rw [omegaConjPow3, hψ, hψ, hψ]
 
-private theorem omegaCommute {z y : X} (h : z * y * z⁻¹ = y) : Commute z y :=
-  mul_inv_eq_iff_eq_mul.mp h
-
 private theorem omegaPowConj {y a z : X} (hb : z * y * z⁻¹ = y * a) (hc : z * a * z⁻¹ = a)
     (j : ℕ) : z ^ j * y * (z ^ j)⁻¹ = y * a ^ j := by
   induction j with
@@ -109,7 +108,7 @@ theorem omega_fix [Finite X] {g : Fin 5 → X} (hg : IsE5 g) (hinj : Function.In
     have := hcube 0 1 0 0
     rw [show (![0, 1, 0, 0, 0] : Fin 5 → ZMod 2) = Pi.single 1 1 by decide,
       CFSG.ComponentClassification.SolMax.Sig36.E32.IsE5.mono_single] at this
-    exact omegaCommute this
+    exact commute_of_sg this
   have hne01 : g 0 ≠ g 1 := by
     intro h
     have h' : mono g (Pi.single 0 1) = mono g (Pi.single 1 1) := by

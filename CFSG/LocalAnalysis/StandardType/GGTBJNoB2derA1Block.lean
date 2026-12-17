@@ -185,7 +185,7 @@ theorem sympA6_map_spFixedFactor (hK : Nat.card K = 2) {x : StatedSp r K} (hx3 :
       rw [h1, sympA6_spBilin_spEnd]
       exact (LinearMap.BilinForm.mem_orthogonal_iff.mp hw') u hu
     have hcomm : s * x = x * s := by
-      refine eq_of_spEnd_eq' fun v => ?_
+      refine LocalAnalysis.GLTheoremA.T173O.eq_of_spEnd_eq_of_apply fun v => ?_
       obtain ⟨w, hw, u, hu, rfl⟩ : ∃ w ∈ W, ∃ u ∈ B.orthogonal W, w + u = v := by
         have : v ∈ W ⊔ B.orthogonal W := by rw [hcompl.sup_eq_top]; trivial
         exact Submodule.mem_sup.mp this

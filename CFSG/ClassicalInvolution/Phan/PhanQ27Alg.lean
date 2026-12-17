@@ -12,12 +12,6 @@ section Alg
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K] {ε : F} (D : KData F K ε)
 
-theorem Q8_add' {R : Type} [Field R] (x y : V8 R) : Q8 (x + y) = Q8 x + Q8 y + B8 x y := by
-  have h := Q8_lin (1 : R) 1 x y
-  rw [one_smul, one_smul] at h
-  rw [h]
-  ring
-
 theorem B8_zero_self {R : Type} [Field R] {x : V8 R} (hx : Q8 x = 0) : B8 x x = 0 := by
   rw [B8_self, hx, mul_zero]
 

@@ -7,6 +7,7 @@ import CFSG.Quasithin.Vol2.Ch12Sec6P31LieI
 import CFSG.GH74.GLS.SP.GenOrder
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.KInputs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -51,7 +52,7 @@ theorem oc_l34Row {N K Q T : Subgroup X} [K.Normal]
     obtain ⟨f⟩ := hT8
     rw [Nat.card_congr f.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hΓ : Nat.card ↥(N ⊓ K) = 2 ^ 3 * 3 ^ 2 := by
-    rw [hNK, ← hsup, CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot (hT.trans inf_le_right) hQT, hQ9,
+    rw [hNK, ← hsup, inv_card_sup (hT.trans inf_le_right) hQT, hQ9,
       hT8']
     norm_num
   refine ⟨?_, centralizerHasPElementOutside_of_pow_eq_one Nat.prime_three (k + 3) 2

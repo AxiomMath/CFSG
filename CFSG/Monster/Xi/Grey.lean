@@ -199,3 +199,44 @@ theorem grey_cocode_quadratic_data :
     gammaD_injective, range_gammaD, gammaG_greyEquiv, qGstar_gammaEquiv, fun _ => mem_Hstar⟩
 
 end CFSG.Monster.Xi
+
+end
+
+namespace CFSG.StandardType
+
+public theorem l05nTR_refl_mul_comm {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
+    [Module (ZMod p) V] {rc ra : V ≃ₗ[ZMod p] V} {hc ha : V}
+    {αc αa : Module.Dual (ZMod p) V} (hc' : ∀ v, rc v = v - αc v • hc)
+    (ha' : ∀ v, ra v = v - αa v • ha) (h0c : αc ha = 0) (h0a : αa hc = 0) :
+    rc * ra = ra * rc := by
+  have h1 : rc ha = ha := by rw [hc' ha, h0c, zero_smul, sub_zero]
+  have h2 : ra hc = hc := by rw [ha' hc, h0a, zero_smul, sub_zero]
+  ext v
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
+  have hl : rc (ra v) = v - αc v • hc - αa v • ha := by
+    calc rc (ra v) = rc (v - αa v • ha) := by rw [ha' v]
+      _ = rc v - rc (αa v • ha) := by rw [map_sub]
+      _ = rc v - αa v • rc ha := by rw [map_smul]
+      _ = rc v - αa v • ha := by rw [h1]
+      _ = (v - αc v • hc) - αa v • ha := by rw [hc' v]
+      _ = v - αc v • hc - αa v • ha := by abel
+  have hr : ra (rc v) = v - αc v • hc - αa v • ha := by
+    calc ra (rc v) = ra (v - αc v • hc) := by rw [hc' v]
+      _ = ra v - ra (αc v • hc) := by rw [map_sub]
+      _ = ra v - αc v • ra hc := by rw [map_smul]
+      _ = ra v - αc v • hc := by rw [h2]
+      _ = (v - αa v • ha) - αc v • hc := by rw [ha' v]
+      _ = v - αc v • hc - αa v • ha := by abel
+  rw [hl, hr]
+
+end CFSG.StandardType
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I269R
+
+public theorem pow_apply_of_fixed {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+    {g : V ≃ₗ[ZMod 2] V} {v : V} (h : g v = v) (n : ℕ) : (g ^ n) v = v := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, h]
+
+end CFSG.LocalAnalysis.GLTheoremA.I269R

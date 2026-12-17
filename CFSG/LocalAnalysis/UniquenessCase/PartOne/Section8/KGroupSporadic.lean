@@ -4,6 +4,21 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGroupFacts
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.List880Rank
 public import CFSG.HardMathSupport.Timmesfeld.SporadicRank.Assembly
 public import CFSG.Sporadic.Schreier.M23Base
+import Certificates.Kernel.LocalQT.SR.Co1
+import Certificates.Kernel.LocalQT.SR.Co2
+import Certificates.Kernel.LocalQT.SR.Co3
+import Certificates.Kernel.LocalQT.SR.Fi22
+import Certificates.Kernel.LocalQT.SR.Fi23
+import Certificates.Kernel.LocalQT.SR.HN
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import Certificates.Kernel.LocalQT.SR.J3
+import Certificates.Kernel.LocalQT.SR.Ly
+import Certificates.Kernel.LocalQT.SR.McL
+import Certificates.Kernel.LocalQT.SR.ON
+import Certificates.Kernel.LocalQT.SR.Suz
+import Certificates.Kernel.LocalQT.SR.Th
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
 
 public section
 
@@ -29,7 +44,7 @@ theorem kSporadicThreeRank_holds :
       rw [Nat.card_congr e.toEquiv]
       exact CFSG.Sporadic.Mathieu.card_M11
     have hup : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 2 := by
-      refine CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd Nat.prime_three ?_
+      refine RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_three ?_
       rw [hcardX]
       norm_num
     have hX : CFSG.Open.pRank 3 (⊤ : Subgroup X) = 2 := le_antisymm hup hlow
@@ -63,7 +78,7 @@ theorem kSporadicThreeRank_holds :
       rw [Nat.card_congr e.toEquiv]
       exact CFSG.Sporadic.Mathieu.card_M22
     have hup : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 2 := by
-      refine CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd Nat.prime_three ?_
+      refine RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_three ?_
       rw [hcardX]
       norm_num
     have hX : CFSG.Open.pRank 3 (⊤ : Subgroup X) = 2 := le_antisymm hup hlow
@@ -76,7 +91,7 @@ theorem kSporadicThreeRank_holds :
       rw [Nat.card_congr e.toEquiv]
       exact CFSG.Sporadic.Schreier.m23_card
     have hup : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 2 := by
-      refine CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd Nat.prime_three ?_
+      refine RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_three ?_
       rw [hcardX]
       norm_num
     have hX : CFSG.Open.pRank 3 (⊤ : Subgroup X) = 2 := le_antisymm hup hlow
@@ -108,7 +123,7 @@ theorem kSporadicThreeRank_holds :
       rw [Nat.card_congr e.toEquiv]
       exact CFSG.Sporadic.J1.card_J1
     have hup : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 1 := by
-      refine CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd Nat.prime_three ?_
+      refine RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_three ?_
       rw [hcardX]
       norm_num
     have hlow : 1 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
@@ -130,7 +145,7 @@ theorem kSporadicThreeRank_holds :
         Nat.prime_three (by rw [hcardC]; norm_num)
         ⟨by rw [hcardC]; norm_num, by rw [hcardC]; norm_num⟩
     obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ :=
-      CFSG.SectionRank.J2_sylow3_cubic_witness
+      CertificateChecks.KernelLocalQT.j2_sylow3
     have h2c : CFSG.pRank 3 (Carrier .J2) = 2 :=
       CFSG.RankThree.Asc83Table.ex27_pRank (L := Carrier .J2) hx hy hzx hzy hz hfac
     have h2o : CFSG.Open.pRank 3 (⊤ : Subgroup (Carrier .J2)) = 2 :=
@@ -140,7 +155,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp [hX]
   | J3 =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.J3_elementary_three_rank_three
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.j3_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -181,14 +196,14 @@ theorem kSporadicThreeRank_holds :
       rw [Nat.card_congr e.toEquiv]
       exact CFSG.Sporadic.HS.card_HS
     have hup : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 2 := by
-      refine CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd Nat.prime_three ?_
+      refine RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_three ?_
       rw [hcardX]
       norm_num
     have hX : CFSG.Open.pRank 3 (⊤ : Subgroup X) = 2 := le_antisymm hup hlow
     refine ⟨?_, ?_⟩ <;> simp [hX]
   | McL =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.McL_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.mcl_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -214,7 +229,7 @@ theorem kSporadicThreeRank_holds :
         Nat.prime_three (by rw [hcardC]; norm_num)
         ⟨by rw [hcardC]; norm_num, by rw [hcardC]; norm_num⟩
     obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ :=
-      CFSG.SectionRank.He_sylow3_cubic_witness
+      CertificateChecks.KernelLocalQT.he_sylow3
     have h2c : CFSG.pRank 3 (Carrier .He) = 2 :=
       CFSG.RankThree.Asc83Table.ex27_pRank (L := Carrier .He) hx hy hzx hzy hz hfac
     have h2o : CFSG.Open.pRank 3 (⊤ : Subgroup (Carrier .He)) = 2 :=
@@ -235,7 +250,7 @@ theorem kSporadicThreeRank_holds :
         Nat.prime_three (by rw [hcardC]; norm_num)
         ⟨by rw [hcardC]; norm_num, by rw [hcardC]; norm_num⟩
     obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ :=
-      CFSG.SectionRank.Ru_sylow3_cubic_witness
+      CertificateChecks.KernelLocalQT.ru_sylow3
     have h2c : CFSG.pRank 3 (Carrier .Ru) = 2 :=
       CFSG.RankThree.Asc83Table.ex27_pRank (L := Carrier .Ru) hx hy hzx hzy hz hfac
     have h2o : CFSG.Open.pRank 3 (⊤ : Subgroup (Carrier .Ru)) = 2 :=
@@ -245,7 +260,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp [hX]
   | Suz =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.Suz_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.suz_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -260,7 +275,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp <;> omega
   | ONan =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.ON_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.on_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -275,7 +290,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp <;> omega
   | Co1 =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.Co1_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.co1_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -290,7 +305,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp <;> omega
   | Co2 =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.Co2_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.co2_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -305,7 +320,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp <;> omega
   | Co3 =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.Co3_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.co3_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -320,7 +335,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp <;> omega
   | Fi22 =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.Fi22_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.fi22_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -335,7 +350,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp <;> omega
   | Fi23 =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.Fi23_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.fi23_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -365,7 +380,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp <;> omega
   | HN =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.HN_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.hn_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -380,7 +395,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp <;> omega
   | Ly =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.Ly_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.ly_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -395,7 +410,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp <;> omega
   | Th =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.Th_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.th_elem
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=
@@ -410,7 +425,7 @@ theorem kSporadicThreeRank_holds :
     refine ⟨?_, ?_⟩ <;> simp <;> omega
   | B =>
     obtain ⟨e⟩ := h
-    obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.B_elementary_three_rank_four
+    obtain ⟨E, hE, hcard⟩ := CFSG.KC.BM.E35Group.elemAbelian_three_four_B
     have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
       CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
     have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=

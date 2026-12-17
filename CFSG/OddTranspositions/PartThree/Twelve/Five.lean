@@ -21,9 +21,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfPSU
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryAlgebra
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.Width
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -129,16 +129,16 @@ theorem ncard_rootBlock_of_isSymplecticTransvection {X : Type} [Group X] {E : Se
     exact ⟨fun hx => (isConj_comm.mp hs).trans hx, fun hx => (show IsConj d₀ s from hs).trans hx⟩
   have hconj : ∀ v, v ≠ 0 → ∃ y ∈ E, ψ y = spTransvection v c := by
     intro v hv
-    obtain ⟨g, hg⟩ := exists_spEnd_eq hu hv
+    obtain ⟨g, hg⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' hu hv
     obtain ⟨g', hg'⟩ := hψsurj g
     refine ⟨g' * s * g'⁻¹, (hEs _).mpr (isConj_iff.mpr ⟨g', rfl⟩), ?_⟩
-    rw [map_mul, map_mul, map_inv, hg', hψs, conj_spTransvection, hg]
+    rw [map_mul, map_mul, map_inv, hg', hψs, RankThree.PartOne.CTP.spTransvection_conj, hg]
   have hEtr : ∀ x ∈ E, ∃ v, v ≠ 0 ∧ ψ x = spTransvection v c := by
     intro x hx
     obtain ⟨g, rfl⟩ := isConj_iff.mp ((hEs x).mp hx)
     refine ⟨spEnd (ψ g) u, fun h0 => hu ?_, ?_⟩
-    · rw [← spEnd_spEnd_inv_apply (ψ g)⁻¹ u, inv_inv, h0, map_zero]
-    · rw [map_mul, map_mul, map_inv, hψs, conj_spTransvection]
+    · rw [← RankThree.PartOne.CTP.spEnd_spEnd_inv (ψ g)⁻¹ u, inv_inv, h0, map_zero]
+    · rw [map_mul, map_mul, map_inv, hψs, RankThree.PartOne.CTP.spTransvection_conj]
   have himg : ψ '' rootBlock E s = (fun c' => spTransvection u c') '' {c' : F | c' ≠ 0} := by
     ext t
     constructor
@@ -150,7 +150,7 @@ theorem ncard_rootBlock_of_isSymplecticTransvection {X : Type} [Group X] {E : Se
           rintro rfl
           exact hw (zero_smul _ _)
         exact ⟨a * a * c, mul_ne_zero (mul_ne_zero ha ha) hc,
-          by rw [hyw, spTransvection_smul_eq]⟩
+          by rw [hyw, RankThree.PartOne.CTP.spTransvection_smul]⟩
       · push Not at hprop
         exfalso
         obtain ⟨x, hxu, hxw⟩ := exists_spForm_eq_zero_ne_zero hu hprop
@@ -175,7 +175,7 @@ theorem ncard_rootBlock_of_isSymplecticTransvection {X : Type} [Group X] {E : Se
       · obtain ⟨v, -, hzv⟩ := hEtr z hz
         rw [hcomm, hcomm, hzv, hψy, hψs, commute_spTransvection_iff hc hc,
           commute_spTransvection_iff hc hc, map_smul, smul_eq_mul, mul_eq_zero, or_iff_right hr0]
-      · rw [hψy, spTransvection_smul_eq]
+      · rw [hψy, RankThree.PartOne.CTP.spTransvection_smul]
         congr 1
         rw [← hr]
         field_simp
@@ -394,13 +394,6 @@ theorem ncard_blockLine_eq_ncard_rootBlock_add_one_of_mem (hC : HypothesisC D)
   have hbH : b ∈ Halpha D hC.alpha := Subgroup.subset_closure ⟨β, hβ, hb⟩
   rw [ncard_blockLine_eq_ncard_rootBlock_add_one hC hMZ hs₀ hb1 hne hα hβ (b := ⟨b, hbH⟩) hb,
     ncard_rootBlock_eq_of_mem_imageClass hC hs₀ ⟨⟨b, hbH⟩, ⟨β, hβ, hb⟩, rfl⟩]
-
-theorem center_Hbar_eq_bot (hC : HypothesisC D) :
-    Subgroup.center (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) = ⊥ := by
-  have h1 := center_le_solvableRadical
-    (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha))
-  rw [solvableRadical_quotient_H hC] at h1
-  exact le_bot_iff.mp h1
 
 theorem twelveFive_of_isSymplecticTransvection (hC : HypothesisC D)
     (hMZ : CFSG.solvableRadical (Halpha D hC.alpha) ≤ Subgroup.center (Halpha D hC.alpha))

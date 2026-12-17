@@ -8,6 +8,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
 public import CFSG.RankThree.PartOne.LIT.KF127Trans
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -19,15 +20,6 @@ open CFSG.RankThree.Classical (IsTransvectionWith isCompl_span_pair_ker_inf_ker)
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
-
-theorem exists_dual_one_of_notMem {W : Submodule (ZMod p) V} {x : V} (hx : x ∉ W) :
-    ∃ f : Module.Dual (ZMod p) V, f x = 1 ∧ ∀ y ∈ W, f y = 0 := by
-  obtain ⟨ψ, hψx, hψ⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
-  refine ⟨(ψ x)⁻¹ • ψ, ?_, fun y hy => ?_⟩
-  · rw [LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hψx]
-  · have h : ψ y ∈ W.map ψ := Submodule.mem_map_of_mem hy
-    rw [hψ, Submodule.mem_bot] at h
-    rw [LinearMap.smul_apply, h, smul_zero]
 
 theorem notMem_sup_span_of_notMem_span {W L : Submodule (ZMod p) V} (hWL : Disjoint W L)
     {x y : V} (hx : x ∈ W) (hy : y ∈ W) (hxy : y ∉ Submodule.span (ZMod p) {x}) :
@@ -42,23 +34,6 @@ theorem notMem_sup_span_of_notMem_span {W L : Submodule (ZMod p) V} (hWL : Disjo
   have hl0 : l = 0 := Submodule.disjoint_def.mp hWL l hlW hl
   rw [hl0, zero_add] at hlz
   exact hxy (Submodule.mem_span_singleton.mpr ⟨s, hlz⟩)
-
-theorem finrank_span_pair_eq_two {v w : V} {f : Module.Dual (ZMod p) V} (hv : v ≠ 0)
-    (hfv : f v = 0) (hfw : f w ≠ 0) :
-    Module.finrank (ZMod p) (Submodule.span (ZMod p) {v, w}) = 2 := by
-  have hli : LinearIndependent (ZMod p) ![v, w] := by
-    refine LinearIndependent.pair_iff.mpr fun s t hst => ?_
-    have hf := congrArg f hst
-    rw [map_add, map_smul, map_smul, hfv, smul_eq_mul, smul_eq_mul, mul_zero, zero_add,
-      map_zero] at hf
-    have ht : t = 0 := (mul_eq_zero.mp hf).resolve_right hfw
-    rw [ht, zero_smul, add_zero] at hst
-    exact ⟨(smul_eq_zero.mp hst).resolve_right hv, ht⟩
-  have := finrank_span_eq_card hli
-  rw [Fintype.card_fin] at this
-  rw [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-    Set.union_singleton, Set.pair_comm] at this
-  exact this
 
 theorem eq_comb_of_vanish {a b : V} {φ g f : Module.Dual (ZMod p) V} (hφa : φ a = 0)
     (hgb : g b = 0) (hφb : φ b ≠ 0) (hga : g a ≠ 0)

@@ -155,7 +155,7 @@ theorem exists_root_conj (hloc : SectionSixLocalResults) (hC : Counterexample G 
     intro x ⟨hxX, hxH⟩
     have hxSU : x ∈ (d.S ⊔ U) ⊓ Hg := ⟨hcle hxX, hxH⟩
     have hUHg : U ≤ Hg := EndHyp.U_le_L.trans (conj_factor_le a d.g)
-    rw [sup_inf_eq_of_le EndHyp.U_le_normalizer_S hUHg] at hxSU
+    rw [LocalAnalysis.UniquenessCase.UC22.inf_sup_eq_sup_inf_of_le_normalizer EndHyp.U_le_normalizer_S hUHg] at hxSU
     have hxH4 : x ∈ (A ⊓ Hg) ⊔ U :=
       sup_le_sup_right (inf_le_inf_right Hg d.sylowS.le) U hxSU
     have : x ∈ rightConjugate U c ⊓ ((A ⊓ Hg) ⊔ U) := ⟨hxX, hxH4⟩

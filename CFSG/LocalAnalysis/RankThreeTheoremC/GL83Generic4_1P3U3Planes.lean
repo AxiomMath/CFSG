@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Plane
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3PlaneLines
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -137,7 +138,7 @@ theorem u3_false_of_second_point {P : Sylow 3 G} {x z : G} {J : Subgroup G}
       exact ((Commute.zpow_right (show Commute k z from hK₀z k hk) j).eq).symm
     have hEel : IsElemAbelian 3 (K₀ ⊔ zpowers z) :=
       CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hK₀el
-        (CFSG.AGLEmbedding.isElemAbelian_zpowers hzo) hKz
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzo) hKz
     have hTE : ∀ t ∈ T, t ∈ K₀ ⊔ zpowers z := fun t ht =>
       hΩ t ⟨hTP ht, mem_centralizer_singleton_iff.mpr (hzP t (hTP ht))⟩ (hexp t ht)
     exact hnc ⟨⟨fun a b => Subtype.ext (by
@@ -256,7 +257,7 @@ theorem u3_lemma42_of_planes (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : The
       _ = (t * (a' : G)) * c := (mul_assoc _ _ _).symm
       _ = ((a' : G) * t) * c := by rw [h1]
       _ = (a' : G) * (t * c) := mul_assoc _ _ _
-  obtain ⟨a, haA, c, hc, hu⟩ := u3l42_decomp (T := A) (Z := zpowers x) (fun a ha c hc => by
+  obtain ⟨a, haA, c, hc, hu⟩ := u3l42_decomp (B := A) (C := zpowers x) (fun a ha c hc => by
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hc
     exact (Commute.zpow_right (show Commute a x from hAx a ha) j).eq) huU
   have hu1 : u ≠ 1 := fun h => hux (h ▸ one_mem _)
@@ -304,13 +305,13 @@ theorem u3_lemma42_of_planes (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : The
       (mem_centralizer_singleton_iff.mp hnC)
     have hyD : u ∈ zpowers a ⊔ zpowers x := by
       rw [hu]
-      exact Subgroup.mul_mem _ (mem_sup_left (mem_zpowers a)) (mem_sup_right hc)
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (mem_zpowers a)) (Subgroup.mem_sup_right hc)
     have hyk : u ∉ zpowers a := fun h => by
       have hc' : c ∈ zpowers a := by
         rw [hu] at h
         simpa using Subgroup.mul_mem _ (Subgroup.inv_mem _ (mem_zpowers a)) h
       have hcx : zpowers c = zpowers x :=
-        p34_zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hc hc1
+        zpowers_eq_of_mem (orderOf_eq_prime hx3 hx1) hc hc1
       have hxc : x ∈ zpowers c := by
         rw [hcx]
         exact mem_zpowers x

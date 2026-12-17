@@ -20,20 +20,16 @@ section Quot
 
 variable {p : ℕ} {N : Subgroup G}
 
-theorem rankThreePrimeCore_eq_map_primeComplementCore (p : ℕ) (N : Subgroup G) :
-    rankThreePrimeCore p N = (primeComplementCore (G := N) p).map N.subtype :=
-  glbPrimeCore_eq_primeComplementCoreOf p N
-
 theorem mem_rankThreePrimeCore_of_mk_eq_one {g : G} (hg : g ∈ N)
     (h : QuotientGroup.mk' (primeComplementCore (G := N) p) ⟨g, hg⟩ = 1) :
     g ∈ rankThreePrimeCore p N := by
-  rw [rankThreePrimeCore_eq_map_primeComplementCore]
+  rw [stepA_primeCore_eq_map]
   exact ⟨⟨g, hg⟩, (QuotientGroup.eq_one_iff _).mp h, rfl⟩
 
 theorem le_rankThreePrimeCore_of_map_mk_eq_bot {W : Subgroup G} (hWN : W ≤ N)
     (h : (W.subgroupOf N).map (QuotientGroup.mk' (primeComplementCore (G := N) p)) = ⊥) :
     W ≤ rankThreePrimeCore p N := by
-  rw [rankThreePrimeCore_eq_map_primeComplementCore, ← Subgroup.map_subgroupOf_eq_of_le hWN]
+  rw [stepA_primeCore_eq_map, ← Subgroup.map_subgroupOf_eq_of_le hWN]
   refine Subgroup.map_mono ?_
   rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
 
@@ -396,7 +392,7 @@ theorem notSecExcl3_of_mulEquiv_section {X Q : Type} [Group X] [Group Q]
     NotSecExcl3 (K ⧸ center K) := by
   let φ := e.symm.subgroupMap K
   exact notSecExcl3_of_mulEquiv (QuotientGroup.congr _ _ φ (Subgroup.map_center_eq φ))
-    (hX H₀ N₀ _ (CFSG.ComponentClassification.Components.quasisimple_of_equiv φ.symm hK))
+    (hX H₀ N₀ _ (Open.IsQuasisimple.of_mulEquiv φ.symm hK))
 
 omit [Finite G] in
 theorem noExcludedSection3_quotient (hG : NoExcludedSection3 G) (N : Subgroup G)

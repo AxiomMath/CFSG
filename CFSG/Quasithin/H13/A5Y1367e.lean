@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5Y1367d
 public import CFSG.Quasithin.H13.A5Y1367c
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -56,14 +57,6 @@ theorem commutator_le_of_zpowers {M J : Subgroup (MulAut V)} {t : MulAut V}
   exact M.mul_mem (M.mul_mem (M.mul_mem hm₁ (hconj a hm₂)) (hconj b (M.inv_mem hm₁)))
     (M.inv_mem hm₂)
 
-omit [Finite V] in
-theorem mem_normalizer_sup {G₁ G₂ : Subgroup (MulAut V)} {t : MulAut V}
-    (ht₁ : t ∈ Subgroup.normalizer (G₁ : Set (MulAut V)))
-    (ht₂ : t ∈ Subgroup.normalizer (G₂ : Set (MulAut V))) :
-    t ∈ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup (MulAut V)) : Set (MulAut V)) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp ht₁, Subgroup.mem_normalizer_iff_map_conj_eq.mp ht₂]
-
 theorem b56List_of_qs_normal {J N : Subgroup (MulAut V)} (hNJ : N ≤ J)
     (hNn : ∀ x ∈ J, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hq : CFSG.IsQuasisimple ↥N)
     (h : B56Case1 J ∨ B56Case2 J ∨ B56Case3 J ∨ B56Case4 J ∨ B56Case5 J) :
@@ -108,7 +101,7 @@ theorem b56List_of_qs_normal {J N : Subgroup (MulAut V)} (hNJ : N ≤ J)
     have hNM : N ≤ G₁ ⊔ G₂ := by
       rw [← hp]
       exact (Subgroup.commutator_mono hNJ hNJ).trans
-        (commutator_le_of_zpowers hJt (mem_normalizer_sup ht₁ ht₂))
+        (commutator_le_of_zpowers hJt (Vol2.Ch10.SecA.Six.mem_normalizer_sup ht₁ ht₂))
     rcases le_or_le_of_qs_normal rfl hc hNM (fun x hx n hn => hNn x (hMJ hx) n hn) hq with
       h | h
     · have hs : IsSimpleGroup ↥G₁ :=
@@ -137,10 +130,10 @@ theorem b56List_of_qs_normal {J N : Subgroup (MulAut V)} (hNJ : N ≤ J)
     · exact hL3 e₁ hG₁J h
     · rcases hG₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, F, _, _, hF, π, hπ⟩
       · exact hL3 e₂ hG₂J h
-      · have hi := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+      · have hi := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
         let e₂ := MulEquiv.ofBijective π ⟨hi, hπ.1⟩
         exact list_of_le_factor (Or.inl ⟨n, F, inferInstance, inferInstance,
-          two_le_of_field hF, hF, ⟨e₂.symm⟩⟩) h (fun g hg n hn => hNn g (hG₂J hg) n hn) hq
+          one_le_of_card_field hF, hF, ⟨e₂.symm⟩⟩) h (fun g hg n hn => hNn g (hG₂J hg) n hn) hq
 
 end List
 

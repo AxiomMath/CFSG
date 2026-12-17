@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeMain
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage0Defs
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Shape
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -10,13 +12,10 @@ namespace CFSG.EvenSmallLie.OmegaEight.Stage0
 
 open Subgroup CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem finite_mulAut {L : Type*} [Group L] [Finite L] : Finite (MulAut L) :=
-  Finite.of_injective (fun α : MulAut L => (α : L → L)) DFunLike.coe_injective
-
 theorem involutionLifting_of_card_outer {L : Type*} [Group L] [Finite L] {m : ℕ}
     (hcard : Nat.card (Outer L) = 2 * m) (hm : Odd m) {β₀ : MulAut L} (hβ₀ : β₀ * β₀ = 1)
     (hβ₀I : β₀ ∉ inner L) : InvolutionLifting L := by
-  have := finite_mulAut (L := L)
+  have := finite_mulAut_82 (G := L)
   intro α hα hα2
   obtain ⟨γ, hγ⟩ := exists_conj_mem_of_card_quotient hcard hm (by rw [hβ₀]; exact one_mem _)
     hβ₀I hα hα2
@@ -142,16 +141,12 @@ theorem outer_involution_minus :
     have hmem : OmegaEightMinus.repPerm 0 ∈ OmegaEightMinus.omegaT := hval ▸ w.2
     exact absurd ((OmegaEightMinus.repPerm_mem_omegaT_iff h0).1 hmem) (by decide)
 
-theorem card_outer_minus {L : Type} [Group L]
-    (h : CFSG.Blueprint.LieModel L .POmegaMinus 4 2 1) : Nat.card (Outer L) = 2 :=
-  OmegaEightMinus.card_outer_of_lieModel_minus h
-
 theorem involutionLifting_minus {L : Type} [Group L] [Finite L]
     (h : CFSG.Blueprint.LieModel L .POmegaMinus 4 2 1) : InvolutionLifting L := by
   obtain ⟨e⟩ := OmegaEightMinus.nonempty_mulEquiv_omegaT h
   obtain ⟨x, hx, hxI⟩ := outer_involution_minus
   obtain ⟨β, hβ, hβI⟩ := exists_outer_involution_of_mulEquiv e hx hxI
-  exact involutionLifting_of_card_outer (m := 1) (by rw [card_outer_minus h]) (by decide) hβ hβI
+  exact involutionLifting_of_card_outer (m := 1) (by rw [OmegaEightMinus.card_outer_of_lieModel_minus h]) (by decide) hβ hβI
 
 theorem autEquiv_mem_inner_iff_minus (a : OmegaEightMinus.autT) :
     OmegaEightMinus.autEquiv a ∈ inner OmegaEightMinus.omegaT ↔

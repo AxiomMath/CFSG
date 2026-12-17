@@ -267,10 +267,10 @@ private theorem fixed_of_diagonal {L : Subgroup G}
     exact hD'
   obtain ⟨v, hv⟩ := TauCeti.mem_diagonalTorus_iff_exists_diagGL.mp hDdiag
   have hmat : (((e D' : ↥(CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 1 K 6)) :
-      GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = TauCeti.diagGL v := by
+      GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal v := by
     rw [hv]
   exact ht.fix_of_diagonal (e D') (by
-    rw [hmat, TauCeti.diagGL_coe])
+    rw [hmat, Matrix.GeneralLinearGroup.coe_diagonal_apply])
 
 omit [Finite K] in
 private theorem exists_lift_eq_Bs {Bs L : Subgroup G}
@@ -290,7 +290,7 @@ private theorem exists_lift_eq_Bs {Bs L : Subgroup G}
       (∀ a ∈ A, ∀ e ∈ E, a e = e) ∧ Nat.card E = 3 ^ 5 ∧
       E.map L.subtype = Bs := by
   have hA3 : IsPGroup 3 A :=
-    CFSG.StandardType.Line63.H5.isPGroup_three_of_isElemAbelian hAab
+    HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hAab
   obtain ⟨E, -, hEelem, hEmap, hEfix, hEcard⟩ :=
     USixTwo.exists_elemAbelian_lift_fixed (L' := L) (A := A) hA3
       (H := ⊤) (fun _ _ _ _ => Subgroup.mem_top _) hEbelem hEbH hEbfix
@@ -375,7 +375,7 @@ private theorem exists_permutation_matrices (hK : Nat.card K = 4)
       T = Subgroup.closure (Set.range g) ∧
       (∀ i, p i ∈ Subgroup.normalizer (T : Set _)) ∧
       (∀ i, p i * g i * (p i)⁻¹ = (g i)⁻¹) := by
-  obtain ⟨ω, hω⟩ := USixTwo.exists_root_omega hK
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
   let g : Fin 5 → ↥(CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 1 K 6) :=
     fun i => e (USixTwo.genT hK hω i)
   have hgenT : T = Subgroup.closure (Set.range g) := by
@@ -387,7 +387,7 @@ private theorem exists_permutation_matrices (hK : Nat.card K = 4)
     intro i
     have hPe : e (USixTwo.permGLSU hK (Equiv.swap 0 (Fin.succ i))⁻¹) = p i := by
       apply Subtype.ext
-      rw [he, USixTwo.coe_permGLSU, USixTwo.coe_permSU_eq_permutationGL]
+      rw [he, USixTwo.coe_permGLSU, FrameRoute.GlueSwap.permSU_coe]
     have hmem : p i ∈ (Subgroup.normalizer (USixTwo.torSU K : Set _)).map e.toMonoidHom :=
       Subgroup.mem_map.mpr ⟨USixTwo.permGLSU hK (Equiv.swap 0 (Fin.succ i))⁻¹,
         USixTwo.permGLSU_mem_normalizer_torSU hK _, hPe⟩

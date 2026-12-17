@@ -6,6 +6,10 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf42U3Mode
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205HComp
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205HU33
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinCentResModel
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_2
 
 public section
 
@@ -129,7 +133,7 @@ theorem hyp51_of_rows_block (hU : TL4.OuterFixedOddFree .PSU 3)
     have : W₀.Normal := hWn
     have hWp : IsPGroup 2 W₀ :=
       isPGroup_of_mem_WSet (by rw [hWeq]; exact Set.mem_singleton _)
-    have : Group.IsSolvable (DihedralGroup 6) := CFSG.Walter.isSolvable_dihedralGroup' 6
+    have : Group.IsSolvable (DihedralGroup 6) := isSolvable_dihedralGroup 6
     have : Group.IsSolvable (SecQuot P ⧸ W₀) :=
       Group.isSolvable_of_surjective (f := eW.symm.toMonoidHom) eW.symm.surjective
     have nomoved : ∀ L : Subgroup Z, CFSG.IsComponent L → (∃ y ∈ L, ζ * y ≠ y * ζ) → False := by

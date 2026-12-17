@@ -13,12 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {v : G}
   (hUe : IsElemAbelian 2 (conjClosure (Subgroup.zpowers v) H))
 
-theorem le_of_isUniqueMaxOver' {T X Y : Subgroup G} (hU : IsUniqueMaxOver H T X)
-    (hTY : T ≤ Y) (hYH : Y < H) : Y ≤ X := by
-  obtain ⟨N, hN, hYN⟩ := exists_isMaxSubgroupIn hYH
-  rw [← (isUniqueMaxOver_iff.mp hU).2.2 N hN (hTY.trans hYN)]
-  exact hYN
-
 theorem orderOf_pow_div_three {A B : Type*} [Group A] [Group B] [Finite A] (φ : A →* B) (y : A)
     (hy : orderOf (φ y) = 3) : orderOf (y ^ (orderOf y / 3)) = 3 := by
   have hdvd : 3 ∣ orderOf y := hy ▸ orderOf_map_dvd φ y

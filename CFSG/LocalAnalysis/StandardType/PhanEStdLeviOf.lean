@@ -182,7 +182,7 @@ private theorem q2nPE_sl2Lower_eq {l : SL(2, Fld) →* K} {x : Fld → K}
     have hl2' : ∀ c, (hD.sl2 i).choose (tv 1 0 c) = M.x (-Pi.single i 1) c :=
       fun c => ((hD.sl2 i).choose_spec.2 c).2
     rw [dite_eq_left he]
-    refine sl2_hom_ext (fun c => ?_) (fun c => ?_)
+    refine SectionRank.EvenCover.sl2_hom_ext (fun c => ?_) (fun c => ?_)
     · rw [MonoidHom.comp_apply]
       rw [show (WeakCT.blk Fld 0) (sl2Upper c) = tv 0 1 c by
         rw [← tv01_eq_sl2Upper, WeakCT.blk_zero_tv01]]
@@ -204,7 +204,7 @@ private theorem q2nPE_sl2Lower_eq {l : SL(2, Fld) →* K} {x : Fld → K}
     have hl2' : ∀ c, (hD.sl2 j).choose (tv 1 0 c) = M.x (-Pi.single j 1) c :=
       fun c => ((hD.sl2 j).choose_spec.2 c).2
     rw [dite_eq_left he]
-    refine sl2_hom_ext (fun c => ?_) (fun c => ?_)
+    refine SectionRank.EvenCover.sl2_hom_ext (fun c => ?_) (fun c => ?_)
     · rw [MonoidHom.comp_apply]
       rw [show (WeakCT.blk Fld 1) (sl2Upper c) = tv 1 2 c by
         rw [← tv01_eq_sl2Upper, WeakCT.blk_one_tv01]]

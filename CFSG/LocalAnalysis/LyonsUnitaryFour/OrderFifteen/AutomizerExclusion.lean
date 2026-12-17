@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.PrincipalGram
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.ProductCharacterFormula
 public import CFSG.LocalAnalysis.RankTwoShapes.Homocyclic.ExponentTwo
 public import CFSG.CharacterTheory.Blocks.NormTwo
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -55,12 +58,6 @@ theorem exists_isPPart_two_ne_one {G : Type*} [Group G] [Finite G] (g : G)
   exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp ((Nat.Prime.coprime_iff_not_dvd
     Nat.prime_two).mp hb))
 
-theorem mul_self_eq_one_of_isConj {G : Type*} [Group G] {x a : G} (hx : x * x = 1)
-    (h : IsConj x a) : a * a = 1 := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  calc c * x * c⁻¹ * (c * x * c⁻¹) = c * (x * x) * c⁻¹ := by group
-    _ = 1 := by rw [hx, mul_one, mul_inv_cancel]
-
 theorem norm_two_degree_zero_support {ι : Type*} (B : Finset ι) (c : ι → ℤ) (d : ι → ℕ)
     (hd : ∀ l ∈ B, 0 < d l) (hnorm : ∑ l ∈ B, c l ^ 2 = 2)
     (hdeg : ∑ l ∈ B, c l * (d l : ℤ) = 0) :
@@ -89,27 +86,6 @@ theorem norm_two_degree_zero_support {ι : Type*} (B : Finset ι) (c : ι → �
     exact hcl (hother ⟨l, hl⟩ (fun h => hne.1 (congrArg Subtype.val h))
       (fun h => hne.2 (congrArg Subtype.val h)))
 
-theorem isConj_of_odd_orderOf_mul {G : Type*} [Group G] {u w : G} (hu : u * u = 1)
-    (hw : w * w = 1) (hodd : Odd (orderOf (u * w))) : IsConj u w := by
-  obtain ⟨k, hk⟩ := hodd
-  set z := u * w with hz
-  have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_left hu
-  have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_left hw
-  have hinv : u * z * u⁻¹ = z⁻¹ := by
-    rw [hz, huinv, mul_inv_rev, hwinv, huinv, ← mul_assoc, hu, one_mul]
-  have hpow : ∀ j : ℕ, u * z ^ j = (z ^ j)⁻¹ * u := by
-    intro j
-    have h := congrArg (· ^ j) hinv
-    simp only [conj_pow, inv_pow] at h
-    calc u * z ^ j = (u * z ^ j * u⁻¹) * u := by group
-      _ = (z ^ j)⁻¹ * u := by rw [h]
-  have hzm : z ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one z
-  refine isConj_iff.mpr ⟨(z ^ (k + 1))⁻¹, ?_⟩
-  rw [inv_inv, mul_assoc, hpow (k + 1), ← mul_assoc, ← mul_inv_rev, ← pow_add]
-  have h2 : z ^ (k + 1 + (k + 1)) = z := by
-    rw [show k + 1 + (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, hzm, one_mul]
-  rw [h2, hz, mul_inv_rev, hwinv, huinv, mul_assoc, hu, mul_one]
-
 end Helpers
 
 section Restriction
@@ -117,15 +93,6 @@ section Restriction
 open scoped Classical
 
 variable {H : Type} [Group H] [Fintype H]
-
-theorem blocksInnerProduct_swap {G : Type} [Group G] [Fintype G] (f g : G → ℂ) :
-    BlocksInnerProduct g f = starRingEnd ℂ (BlocksInnerProduct f g) := by
-  unfold BlocksInnerProduct
-  rw [map_mul, map_inv₀, Complex.conj_natCast, map_sum]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [map_mul, Complex.conj_conj, mul_comm]
 
 theorem blocksInnerProduct_restrict_sylowConj {P : Subgroup H} (ξ : H → ℂ)
     (hξ : ∀ g h : H, ξ (h * g * h⁻¹) = ξ g) (n : Subgroup.normalizer (P : Set H)) (j : ℕ)
@@ -159,8 +126,8 @@ theorem restrict_constant_of_orthogonal (P : Sylow 2 H)
     have hsub : ∀ i : Fin 3, BlocksInnerProduct (lam i - lam 0) res = 0 →
         BlocksInnerProduct res (lam i) = a := by
       intro i hi
-      rw [blocksInnerProduct_sub_left, sub_eq_zero] at hi
-      rw [ha, blocksInnerProduct_swap, hi, ← blocksInnerProduct_swap]
+      rw [Semidihedral.Principal.GL2OddKernel.ip_sub_left, sub_eq_zero] at hi
+      rw [ha, PSL2Table.bip_conj_symm, hi, ← PSL2Table.bip_conj_symm]
     intro i
     fin_cases i
     · rfl
@@ -362,7 +329,7 @@ theorem simple_elementary_sixteen_order_five_automizer_impossible {H : Type} [Gr
   have hysq : y * y = 1 := by rw [← sq, ← hy2]; exact pow_orderOf_eq_one y
   obtain ⟨c, hvP, hv1⟩ := exists_conj_mem_sylow_ne_one P hx2
   set v := c * x * c⁻¹ with hv
-  have hvsq : v * v = 1 := mul_self_eq_one_of_isConj hxsq (isConj_iff.mpr ⟨c, rfl⟩)
+  have hvsq : v * v = 1 := mul_self_of_isConj hxsq (isConj_iff.mpr ⟨c, rfl⟩)
   obtain ⟨ξ, hξB, hξ1, hξ2, hξp, hξv⟩ :
       ∃ ξ ∈ B, z 1 ξ = 0 ∧ z 2 ξ = 0 ∧ ξ ≠ principal ∧ χ ξ v ≠ 0 := by
     by_contra hcon
@@ -447,8 +414,8 @@ theorem simple_elementary_sixteen_order_five_automizer_impossible {H : Type} [Gr
     apply heven
     intro hodd
     simp only [conjClassFinset, Finset.mem_filter, Finset.mem_univ, true_and] at ha hb
-    exact hxy (ha.trans ((isConj_of_odd_orderOf_mul (mul_self_eq_one_of_isConj hxsq ha)
-      (mul_self_eq_one_of_isConj hysq hb) hodd).trans hb.symm))
+    exact hxy (ha.trans ((isConj_of_odd_orderOf_mul (mul_self_of_isConj hxsq ha)
+      (mul_self_of_isConj hysq hb) hodd).trans hb.symm))
   rw [Finset.sum_congr rfl (fun a ha => Finset.sum_congr rfl (fun b hb => hterm a ha b hb)),
     character_conjClassFinset_sum, character_conjClassFinset_sum] at hprod
   simp only [Finset.sum_const, nsmul_eq_mul] at hprod
@@ -476,7 +443,7 @@ theorem simple_elementary_sixteen_order_five_automizer_impossible {H : Type} [Gr
       funext g
       change LinearMap.trace ℂ _ ((basis.representation ξ).representation g) = _
       rw [hall g, LinearMap.trace_one]
-    have h := blocksInnerProduct_basis basis ξ principal
+    have h := Wreathed.ConditionalFourier.blocksInnerProduct_basis_character basis ξ principal
     rw [ite_eq_right hξp, hconstχ, hprincipal] at h
     unfold BlocksInnerProduct at h
     simp only [Pi.one_apply, map_one, mul_one, Finset.sum_const, Finset.card_univ,

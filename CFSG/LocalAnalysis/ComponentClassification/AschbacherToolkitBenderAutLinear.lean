@@ -17,7 +17,7 @@ open scoped MatrixGroups
 theorem autControlAt_psl2 {f : ℕ} (hf : 2 ≤ f) [Finite PSL(2, GaloisField 2 f)]
     (T : Sylow 2 PSL(2, GaloisField 2 f)) :
     AutControlAt (T : Subgroup PSL(2, GaloisField 2 f)) := by
-  have hB := CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f hf
+  have hB := Open.bender_psl2_borel_full f hf
   obtain ⟨hSE, -, hZcard, hTcard⟩ := benderBorel_sylowCenter hB T
   have : IsSimpleGroup PSL(2, GaloisField 2 f) :=
     CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup
@@ -31,7 +31,7 @@ theorem autControlAt_psl2 {f : ℕ} (hf : 2 ≤ f) [Finite PSL(2, GaloisField 2 
 theorem centPairAt_psl2 {f : ℕ} (hf : 2 ≤ f) [Finite PSL(2, GaloisField 2 f)]
     (T : Sylow 2 PSL(2, GaloisField 2 f)) :
     CentPairAt (T : Subgroup PSL(2, GaloisField 2 f)) := by
-  have hB := CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f hf
+  have hB := Open.bender_psl2_borel_full f hf
   obtain ⟨-, -, hZcard, hTcard⟩ := benderBorel_sylowCenter hB T
   exact centPairAt_of_abelian (le_sylowCenter_of_card (by rw [hZcard, hTcard, pow_one]))
 

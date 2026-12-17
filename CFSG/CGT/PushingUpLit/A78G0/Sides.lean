@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78G0.Fusion
 public import CFSG.CGT.PushingUpLit.A78G0.Borel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -53,8 +55,8 @@ theorem M_le_normalizer_L : Subgroup.normalizer (V : Set G) ≤ Subgroup.normali
 
 theorem card_J : Nat.card ↥(V ⊔ W) = Nat.card V * 2 ^ e := by
   have hWV : W ≤ Subgroup.normalizer (V : Set G) := fun w hw =>
-    le_normalizer_of_conj' h.jst.conj_V ((le_sup_right : W ≤ V ⊔ W) hw)
-  have h1 : V.relIndex (W ⊔ V) = V.relIndex W := relIndex_sup_of_le_normalizer hWV
+    le_normalizer_of_conj h.jst.conj_V ((le_sup_right : W ≤ V ⊔ W) hw)
+  have h1 : V.relIndex (W ⊔ V) = V.relIndex W := Quasithin.H13.L32A.C.relIndex_sup_eq hWV
   rw [sup_comm] at h1
   have h2 : V.relIndex W = 2 ^ e := by
     rw [← Subgroup.inf_relIndex_right]

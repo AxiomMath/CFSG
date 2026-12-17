@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.SmallPSp45
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.SpOrbit83
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.SpOrbit83Check
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,10 +95,10 @@ theorem symM_zero8 : symM8 φ 0 = 0 := by
 
 @[expose] noncomputable def psi08 : Multiplicative X3 →* StatedSp 4 K where
   toFun x := lower (symM8 φ (Multiplicative.toAdd x)) (symM_transpose8 φ _)
-  map_one' := ext_mat (by
+  map_one' := RankThree.GF2n.Tim79a.tim79a_spMat_inj (by
     rw [toAdd_one, mat_lower, symM_zero8, fromBlocks_one]
     rfl)
-  map_mul' x y := ext_mat (by
+  map_mul' x y := RankThree.GF2n.Tim79a.tim79a_spMat_inj (by
     rw [toAdd_mul, map_mul, mat_lower, mat_lower, mat_lower, symM_add8, fromBlocks_multiply]
     simp [add_comm])
 
@@ -165,12 +167,6 @@ theorem pow_three_eq_one (x : Multiplicative X3) : x ^ 3 = 1 := by
   have : ((3 : ℕ) : ZMod 3) = 0 := by decide
   rw [this, zero_mul]
 
-theorem orderOf_two_zmod_three_eq_two : orderOf (2 : ZMod 3) = 2 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m
-  decide
-
 variable {W : Type} [CommGroup W] [Finite W]
 
 set_option maxHeartbeats 800000 in
@@ -189,7 +185,7 @@ theorem horb83 [CharP K 3] [Finite K] (hφ : Function.Injective φ)
   have hT : ∀ i, tEl8 φ hφ (Afam i * C) (hdet i) ∈
       Subgroup.normalizer ((psi8 φ).range : Set (StatedProj (StatedSp 4 K))) := by
     intro i
-    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     obtain ⟨x, rfl⟩ := hy
     rw [tEl_conj8]
     exact ⟨_, rfl⟩
@@ -216,7 +212,7 @@ theorem two_pow_le_card_of_psp83 (hW : ∀ w : W, w * w = 1) [CharP K 3] [Finite
   have key := two_pow_le_card_of_lift_orbit (p := 3) hW (by norm_num) θ.toMonoidHom θ.surjective
     (by rw [hker]; exact bot_le) (by rw [hker, Subgroup.card_bot]; norm_num) hUc hUp hU le_rfl
     (m := 29) (fun D₀ _ hrel => horb83 φ hφ D₀ hrel)
-  rw [orderOf_two_zmod_three_eq_two] at key
+  rw [orderOf_two_zmod_three] at key
   simpa using key
 
 end Group

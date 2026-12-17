@@ -170,14 +170,14 @@ theorem thetaHom_injective : Function.Injective (thetaHom L) := by
   rcases hl' with h1 | h1
   · exact Subtype.ext (by rw [hl, h1, one_smul, Matrix.SpecialLinearGroup.coe_one])
   · have hA' : A = HSL (-1) := by
-      rw [← neg_one_eq_HSL]
+      rw [← ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL]
       exact Subtype.ext (by rw [hl, h1, neg_smul, one_smul, Matrix.SpecialLinearGroup.coe_neg,
         Matrix.SpecialLinearGroup.coe_one])
     have h3 : thetaHom L (HSL (-1)) = 1 := by rw [← hA']; exact hA
     rw [thetaHom_HSL, ← rootDiagUnit_one] at h3
     have h4 := congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective h3) n2
     rw [Pi.mulSingle_eq_same, Pi.one_apply] at h4
-    rw [hA', h4, HSL_units_one]
+    rw [hA', h4, LieType.Chevalley.HSL_one]
 
 theorem twistHom_thetaHom (Fr : L →+* L)
     (hfix : twistHom TwistTag.D4 L Fr (thetaConj L) = thetaConj L) (A : SL2 L) :

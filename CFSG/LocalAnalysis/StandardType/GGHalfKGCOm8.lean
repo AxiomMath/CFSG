@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfKGCOm8Cent
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 

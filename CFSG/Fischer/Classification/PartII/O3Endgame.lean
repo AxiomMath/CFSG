@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Basic.WidthOne
 public import CFSG.Fischer.Classification.Skeleton
 public import CFSG.Fischer.Uniq.MuSets
 public import CFSG.Fischer.Uniq.Connected
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

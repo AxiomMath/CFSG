@@ -7,6 +7,9 @@ public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.Sporadic.Mathieu.M22
 public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -26,13 +29,6 @@ theorem center_trivial_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     obtain ⟨x', rfl⟩ := e.surjective y'
     rw [← map_mul, ← map_mul, hx x'])
   exact e.injective (by rw [h1, map_one])
-
-theorem center_trivial_of_center_eq_bot {Y : Type} [Group Y] (h : Subgroup.center Y = ⊥) :
-    ∀ y : Y, (∀ y' : Y, y * y' = y' * y) → y = 1 := by
-  intro y hy
-  have : y ∈ Subgroup.center Y := Subgroup.mem_center_iff.mpr fun g => (hy g).symm
-  rw [h] at this
-  exact Subgroup.mem_bot.mp this
 
 theorem psl2_17_equiv {X : Type} [Group X] (h : StatedClassicalModel X .PSL 2 17 1) :
     Nonempty (X ≃* PSL(2, GaloisField 17 1)) := by
@@ -182,13 +178,6 @@ theorem psl2p_aut_eq_one
   rw [this]
   simp
 
-theorem exists_noncomm_of_simple_card {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (hQ : ¬ (Nat.card Q).Prime) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let _ : CommGroup Q := { (inferInstance : Group Q) with mul_comm := fun a b => h a b }
-  exact hQ IsSimpleGroup.prime_card
-
 theorem two_pow_eight_dvd_cover
     {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (hcov : Nonempty ((↥K ⧸ CFSG.pCore 2 ↥K) ≃* CFSG.Blueprint.NativeSporadic.Carrier .M22) ∧
@@ -211,8 +200,8 @@ theorem two_pow_eight_dvd_cover
     · rw [h] at hmem
       exact Subgroup.mem_bot.mp hmem
     · exfalso
-      obtain ⟨a, b, hab⟩ := exists_noncomm_of_simple_card
-        (Q := CFSG.Blueprint.NativeSporadic.Carrier .M22)
+      obtain ⟨a, b, hab⟩ := nonab_of_simple_card
+        (K := CFSG.Blueprint.NativeSporadic.Carrier .M22)
         (by rw [show Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M22) = 443520 from
           CFSG.Sporadic.Mathieu.card_M22]; norm_num)
       have : a ∈ Subgroup.center (CFSG.Blueprint.NativeSporadic.Carrier .M22) := by

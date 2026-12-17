@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8AP
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD7Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem exists_centralizer_mul_mem_normalizer {R P : Subgroup X} {g : X}
   have hk' : k ∈ ((centralizer (R : Set X) : Set X) * (P : Set X)) := by
     rw [← coe_mul_of_right_le_normalizer_left _ _ hPN]; exact hk
   obtain ⟨c, hc, s, hs, rfl⟩ := hk'
-  refine ⟨c⁻¹, inv_mem hc, Sec7.mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge ?_ ?_)⟩
+  refine ⟨c⁻¹, inv_mem hc, mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge ?_ ?_)⟩
   · rintro _ ⟨x, hx, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     have h1 : g * x * g⁻¹ ∈ P.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
@@ -45,25 +46,6 @@ theorem conj_centralizer_mul {R : Subgroup X} {c g : X} (hc : c ∈ centralizer 
   have h := mem_centralizer_iff.mp hc _ (hgR τ hτ)
   calc (c * g) * τ * (c * g)⁻¹ = c * (g * τ * g⁻¹) * c⁻¹ := by group
     _ = g * τ * g⁻¹ := by rw [← h, mul_inv_cancel_right]
-
-theorem exists_odd_pow_two_elt (g : X) : ∃ m : ℕ, Odd m ∧ ∃ a : ℕ, (g ^ m) ^ 2 ^ a = 1 := by
-  obtain ⟨a, m, hm, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  refine ⟨m, hm, a, ?_⟩
-  rw [← pow_mul, mul_comm, ← hord, pow_orderOf_eq_one]
-
-omit [Finite X] in
-theorem commutator_eq_top [IsSimpleGroup X] (hX : ∃ a b : X, a * b ≠ b * a) :
-    commutator X = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hX
-    apply hab
-    have h1 : a * b * a⁻¹ * b⁻¹ ∈ commutator X :=
-      commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot] at h1
-    calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-      _ = b * a := by rw [h1, one_mul]
-  · exact h
 
 theorem false_of_transfer' [IsSimpleGroup X] (hX : ∃ a b : X, a * b ≠ b * a) {t : X}
     (ht : orderOf t = 2) {P Q : Subgroup X} (hP : IsPGroup 2 P)
@@ -115,7 +97,7 @@ theorem eq_of_conj {P T' : Subgroup X} (hT'P : T' ≤ P)
     have hnil : Group.IsNilpotent Q := hQ.isNilpotent
     have hlt : I < normalizer (I : Set Q) :=
       Group.normalizerCondition_of_isNilpotent I (lt_of_le_of_ne le_top hIne)
-    obtain ⟨x, hxN, hxI⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxN, hxI⟩ := exists_mem_notMem_of_lt hlt
     refine ⟨x, x.2, ?_, fun h => hxI h⟩
     have hxsub : x ∈ (normalizer (P : Set X)).subgroupOf Q := by
       rw [subgroupOf_normalizer_eq hPQ]
@@ -135,18 +117,10 @@ theorem eq_of_conj {P T' : Subgroup X} (hT'P : T' ≤ P)
     hQ.to_le (sup_le (hT'P.trans hPQ) (zpowers_le.mpr hcQ))
   have heq : T' = T' ⊔ zpowers c := Subgroup.eq_of_le_of_card_ge le_sup_left
     ((card_le_T A hQ' hle).trans hcard)
-  have hcT' : c ∈ T' := heq ▸ mem_sup_right (mem_zpowers c)
+  have hcT' : c ∈ T' := heq ▸ Subgroup.mem_sup_right (mem_zpowers c)
   apply hhP
   rw [show h = g * c by rw [hc]; group]
   exact mul_mem hgP (hT'P hcT')
-
-theorem central_H8 : ∀ (u : (ZMod 8)ˣ) (b : ZMod 8), ∀ b₁ ∈ [(2 : ZMod 8), 6],
-    ∀ e ∈ [(0 : ZMod 8), 2, 4, 6],
-    (aff8 u b * aff8 1 b₁ = aff8 1 b₁ * aff8 u b ∧ aff8 u b * aff8 (-1) e = aff8 (-1) e * aff8 u b ∧
-      aff8 u b * k8 = k8 * aff8 u b ∧ aff8 u b * d8 = d8 * aff8 u b) →
-    aff8 u b = 1 ∨ aff8 u b = z8 := by decide
-
-theorem even_mem : ∀ e : ZMod 8, dbit8 e = 0 → e ∈ [(0 : ZMod 8), 2, 4, 6] := by decide
 
 variable {C : A.CaseKD} (S : KDBase A C)
 
@@ -156,8 +130,8 @@ theorem sq_of_central {g : X} (hg : g ∈ A.T) (hc : ∀ h ∈ A.T, g * h = h * 
   obtain ⟨e, he, hy⟩ := (isRefl_y S).ψX
   have hψ : ∀ h ∈ A.T, L2K.ψX A g * L2K.ψX A h = L2K.ψX A h * L2K.ψX A g := fun h hh => by
     rw [← L2K.ψX_mul hg hh, ← L2K.ψX_mul hh hg, hc h hh]
-  have h1 := hψ _ (x_mem_T S)
-  have h2 := hψ _ (y_mem_T S)
+  have h1 := hψ _ (KD46.x_mem_T S)
+  have h2 := hψ _ (KD46.y_mem_T S)
   have h3 := hψ _ C.k_mem
   have h4 := hψ _ C.d_mem
   rw [hx] at h1

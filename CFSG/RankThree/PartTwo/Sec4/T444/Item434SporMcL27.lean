@@ -1,10 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenArr
-public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenJ2HSMcLCheck
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporProof
 public import CFSG.RankThree.PartTwo.KFacts.K426McL
 public import CFSG.Sporadic.SmallOddCore.McLAut
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.Item434.McLFacts
+public import Certificates.Certificate8099
 
 public section
 
@@ -19,41 +22,9 @@ open Item434Kit Item434Alt Item434Spor
 
 namespace Item434SporGen
 
-theorem isElemAbelian_closure_of_comm {Y : Type*} [Group Y] {S : Set Y}
-    (hc : ∀ x ∈ S, ∀ y ∈ S, Commute x y) (h3 : ∀ x ∈ S, x ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.closure S) := by
-  have hcomm : IsMulCommutative (Subgroup.closure S) :=
-    Subgroup.isMulCommutative_closure fun x hx y hy _ => hc x hx y hy
-  refine ⟨hcomm, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact h3 x hx
-  | one => exact one_pow 3
-  | mul x y hx hy ihx ihy =>
-    have hxy : Commute x y := by
-      have := hcomm.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
-      exact congrArg Subtype.val this
-    rw [hxy.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
-
 section Ctx
 
 variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G} {X : Type*} [Group X]
-
-theorem false_of_e81 (h : Ctx434Core G A M Q) (hZ : Subgroup.center (layer G) = ⊥)
-    (e : layer G ⧸ Subgroup.center (layer G) ≃* X) (hcen : Subgroup.center X = ⊥)
-    {P : Subgroup X} (hP : P.map (MulAut.conj : X →* MulAut X) = A.map (quotConj e))
-    {B E : Subgroup X} (hBP : B ≤ P) (hB9 : 9 ≤ Nat.card B)
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) (hE81 : 81 ≤ Nat.card E)
-    (hBE : ∀ b ∈ B, ∀ d ∈ E, b * d = d * b) : False := by
-  set F := B.map (MulAut.conj : X →* MulAut X) with hF
-  have hFA : F ≤ A.map (quotConj e) := hP ▸ Subgroup.map_mono hBP
-  have hF9 : 9 ≤ Nat.card F := by
-    rw [hF, Subgroup.card_map_of_injective (conj_injective_of_center_eq_bot hcen)]
-    exact hB9
-  refine false_of_fixed h hZ e inf_le_left (hF9.trans (card_le_card_inf_comap e hFA)) hE hE81 ?_
-  intro a ha d hd
-  obtain ⟨β, hβ, hβa⟩ := ha.2
-  rw [← hβa, MulAut.conj_apply, hBE β hβ d hd, mul_inv_cancel_right]
 
 end Ctx
 
@@ -79,7 +50,7 @@ theorem mcl_d_spec :
       (∀ k < 4, eqA 275 (powN 275 (mclArr k) 3) (idA 275) = true) ∧
       (∀ k < 4, ∀ l < 4, commN 275 (mclArr k) (mclArr l) = true) ∧
       ∀ u < 81, ∀ v < 81, u = v ∨ eqA 275 (mclDProd u) (mclDProd v) = false := by
-  have h := mcl_d_check
+  have h := CertificateChecks.KernelItem434.mcl_d
   simp only [mclDCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨fun k hk => allLt_spec h1 hk, fun k hk => allLt_spec h2 hk,
@@ -118,7 +89,7 @@ theorem prodM_mem (u : ℕ) : prodM u ∈ mclD := by
     (Subgroup.pow_mem _ (h 1) _)) (Subgroup.pow_mem _ (h 2) _)) (Subgroup.pow_mem _ (h 3) _)
 
 theorem isElemAbelian_mclD : CFSG.Assembly.IsElemAbelian 3 mclD := by
-  refine isElemAbelian_closure_of_comm ?_ ?_
+  refine Item434SporE81.isElemAbelian_closure_of_comm ?_ ?_
   · rintro _ ⟨k, rfl⟩ _ ⟨l, rfl⟩
     apply Subtype.ext
     exact mul_comm_of_commN (rep_dM k) (rep_dM l) (mcl_d_spec.2.2.1 k k.2 l l.2)
@@ -158,7 +129,7 @@ theorem card_mclQ :
 theorem mcl_z_spec :
     eqA 275 (mclArr 0) (idA 275) = false ∧
       ∀ k < mcl3QGens.size, commN 275 (mclArr 0) mcl3QGens[k]! = true := by
-  have h := mcl_z_check
+  have h := CertificateChecks.KernelItem434.mcl_z
   simp only [mclZCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1, fun k hk => allLt_spec h.2 hk⟩
 
@@ -203,7 +174,7 @@ theorem exists_conj_mem_mclD {s : mclP} (hs : s ∈ mclQ)
       exact Subgroup.one_mem _
     · rw [one_mul, inv_one, mul_one]
       exact zM_mem_mclD
-  have hline := allLt_spec mcl_line_check hj
+  have hline := allLt_spec CertificateChecks.KernelItem434.mcl_line hj
   have hrepj : Monster.B.Co2.Rep 275 mcl3Lines[j]! (permOfArr 275 mcl3Lines[j]!) :=
     rep_of_validA (KFacts.K426.mcl3Lines_valid hj)
   rcases Bool.or_eq_true_iff.mp hline with hD | hQ
@@ -223,7 +194,7 @@ theorem exists_conj_mem_mclD {s : mclP} (hs : s ∈ mclQ)
     obtain ⟨hrq, hrqi⟩ := rep_of_mclSift hqs
     obtain ⟨qM, hqM⟩ : ∃ qM : mclP, (qM : Equiv.Perm (Fin 275)) = permOfArr 275 qa :=
       ⟨⟨_, mem_mclP_of_mclSift hqs⟩, rfl⟩
-    have hconj := allLt_spec mcl_conj_check hi24
+    have hconj := allLt_spec CertificateChecks.KernelItem434.mcl_conj hi24
     simp only [Bool.and_eq_true] at hconj
     obtain ⟨⟨⟨hhs, hrv⟩, hhr⟩, hhz⟩ := hconj
     obtain ⟨hrh, hrhi⟩ := rep_of_mclSift hhs
@@ -303,7 +274,7 @@ theorem exists_e81_of_e27_le_mclQ {P : Subgroup mclP}
   ·
     set E := Subgroup.closure ((P : Set mclP) ∪ {zM}) with hE
     have hEe : CFSG.Assembly.IsElemAbelian 3 E := by
-      refine isElemAbelian_closure_of_comm ?_ ?_
+      refine Item434SporE81.isElemAbelian_closure_of_comm ?_ ?_
       · rintro x (hx | rfl) y (hy | rfl)
         · exact hPab x hx y hy
         · exact commute_zM (hPQ hx)
@@ -381,19 +352,19 @@ theorem item434Spor_McL_27 :
   have : IsSimpleGroup (layer G ⧸ Subgroup.center (layer G)) := hc.isQuasisimple.2.1
   have : IsSimpleGroup mclP := e.symm.isSimpleGroup
   have hcen : Subgroup.center mclP = ⊥ :=
-    center_eq_bot_of_simple (by rw [CFSG.Sporadic.Schreier.card_mclP]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [CFSG.Sporadic.Schreier.card_mclP]; norm_num)
   have hout : ¬ 3 ∣ Nat.card (Outer mclP) :=
     not_three_dvd_card_outer_of_le_two CFSG.Sporadic.SmallOddCore.mcl_outer_card_le
-  have h27' : Nat.card (A.map (quotConj e)) = 27 := by rw [card_map_quotConj hc e]; exact h27
+  have h27' : Nat.card (A.map (quotConj e)) = 27 := by rw [Item434Cover.card_map_quotConj_eq hc e]; exact h27
   set P := (A.map (quotConj e)).comap (MulAut.conj : mclP →* MulAut mclP) with hPdef
   have hPmap : P.map MulAut.conj = A.map (quotConj e) := map_comap_conj_eq hc e hout
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hP27 : Nat.card P = 27 := by
     rw [← Subgroup.card_map_of_injective hinj, hPmap, h27']
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    isElemAbelian_of_map_injective hinj (hPmap ▸ isElemAbelian_map_quotConj hc e)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hPmap ▸ isElemAbelian_map_quotConj hc e)
   obtain ⟨B, E, hBP, hB9, hEe, hE81, hBE⟩ := Item434SporGen.exists_e81_of_e27 hPe hP27
-  exact (Item434SporGen.false_of_e81 hc hZ e hcen hPmap hBP hB9 hEe hE81 hBE).elim
+  exact (Item434SporE81.false_of_e81 hc hZ e hcen hPmap hBP hB9 hEe hE81 hBE).elim
 
 end Families
 

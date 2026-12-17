@@ -78,7 +78,7 @@ theorem f431_of_card_le {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m f : ℕ}
     rw [map_mul, map_mul]
     exact h
   obtain ⟨eD⟩ := nonempty_mulEquiv_of_normal_range hnab' ν hνi hνn hνc
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (eD.trans eG.symm) hD
+  exact LieModel.of_mulEquiv (eD.trans eG.symm) hD
 
 theorem f431_nonL3_of_inputs {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m f : ℕ}
     (hRec : F431Recognition t m f) (hOut : F431Out t m f) (hLoc : F431Local t m f)

@@ -149,18 +149,14 @@ theorem s15_T7_actTil_mem_centSub_iff (V₀ V U : Subgroup G) (hV : IsElemAbelia
 
 theorem s15_T7_wSub_sup_v1Sub_le {D : Data G} {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L) :
     wSub V₀ V h.isElemAbelian L ⊔ v1Sub D.M V₀ V h.isElemAbelian L ≤ V :=
-  sup_le (preTil_le V₀ V h.isElemAbelian _) (s15_Infra_v1Sub_le h.hyp125 h.isElemAbelian)
+  sup_le (preTil_le V₀ V h.isElemAbelian _) (s15_LP_v1Sub_le h.hyp125 h.isElemAbelian)
 
 theorem s15_T7_imgTil_wSub_sup_v1Sub {D : Data G} {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L) :
     imgTil (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian
       (wSub V₀ V h.isElemAbelian L ⊔ v1Sub D.M V₀ V h.isElemAbelian L) =
       wStar D.M V₀ V h.isElemAbelian L :=
-  s15_Infra_imgTil_sup_left h.isElemAbelian (preTil_le V₀ V h.isElemAbelian _)
-    (s15_Infra_v1Sub_le h.hyp125 h.isElemAbelian)
-
-theorem s15_T7_le_stabTil_v1Sub {D : Data G} {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L) :
-    D.M ≤ stabTil (v1Sub D.M V₀ V h.isElemAbelian L) V :=
-  le_stabTil h.hyp125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h.hyp125 _)
+  WeakClosure81.imgTil_sup_V₀ h.isElemAbelian (preTil_le V₀ V h.isElemAbelian _)
+    (s15_LP_v1Sub_le h.hyp125 h.isElemAbelian)
 
 theorem s15_T7_barSub_le_stabSub_wStar (D : Data G) {V₀ V L : Subgroup G}
     (h : Hyp151 D V₀ V L) {F : Subgroup G} (hFM : F ≤ D.M)
@@ -169,7 +165,7 @@ theorem s15_T7_barSub_le_stabSub_wStar (D : Data G) {V₀ V L : Subgroup G}
     barSub (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian F ≤
       stabSub (wStar D.M V₀ V h.isElemAbelian L) := by
   have := s15_LP_barSub_le_stabSub_imgTil (V₀ := v1Sub D.M V₀ V h.isElemAbelian L) (V := V)
-    h.isElemAbelian (hFM.trans (s15_T7_le_stabTil_v1Sub h)) hFN
+    h.isElemAbelian (hFM.trans (s15_Three_M_le_stabTil_star h)) hFN
   rwa [s15_T7_imgTil_wSub_sup_v1Sub h] at this
 
 theorem s15_T7_rk_autSub_eq (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
@@ -181,7 +177,7 @@ theorem s15_T7_rk_autSub_eq (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V
     rk ↥(autSub (barSub (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian F)
       (wStar D.M V₀ V h.isElemAbelian L)) = E3.mQuot F C := by
   have hV := h.isElemAbelian
-  have hFs : F ≤ stabTil (v1Sub D.M V₀ V hV L) V := hFM.trans (s15_T7_le_stabTil_v1Sub h)
+  have hFs : F ≤ stabTil (v1Sub D.M V₀ V hV L) V := hFM.trans (s15_Three_M_le_stabTil_star h)
   have hE := s15_T7_wSub_sup_v1Sub_le h
   have himg := s15_T7_imgTil_wSub_sup_v1Sub h
   have hcent : ∀ g : stabTil (v1Sub D.M V₀ V hV L) V,
@@ -191,7 +187,7 @@ theorem s15_T7_rk_autSub_eq (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V
     rw [← himg]
     exact s15_T7_actTil_mem_centSub_iff _ V _ hV hE g
   rw [s15_LP_rk_autSub_eq_mQuot (s15_T7_barSub_le_stabSub_wStar D h hFM hFN),
-    s15_LP_mQuot_barSub_preBarSub hV hFs
+    WeakClosure81.mQuot_barSub_preBarSub_gen hV hFs
       (inf_le_left : _ ≤ barSub (v1Sub D.M V₀ V hV L) V hV F)]
   congr 1
   ext x
@@ -210,7 +206,7 @@ theorem s15_T7_imgTil_le_wStar {D : Data G} {V₀ V L : Subgroup G} (h : Hyp151 
     imgTil (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian K ≤
       wStar D.M V₀ V h.isElemAbelian L := by
   rw [← s15_T7_imgTil_wSub_sup_v1Sub h]
-  exact s15_LP_imgTil_mono h.isElemAbelian hKE
+  exact c8_imgTil_mono h.isElemAbelian hKE
 
 theorem s15_T7_mQuot_imgTil_axis {D : Data G} {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
     {K : Subgroup G}
@@ -237,7 +233,7 @@ theorem s15_T7_barSub_le_normalizer_lStar (D : Data G) {V₀ V L : Subgroup G}
     barSub (v1Sub D.M V₀ V h.isElemAbelian L) V h.isElemAbelian F ≤
       normalizer ((lStar D.M V₀ V h.isElemAbelian L : Subgroup _) : Set _) := by
   have hV := h.isElemAbelian
-  have hMs₁ := s15_T7_le_stabTil_v1Sub h
+  have hMs₁ := s15_Three_M_le_stabTil_star h
   have hMs₀ : D.M ≤ stabTil V₀ V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
   intro φ hφ
@@ -254,23 +250,6 @@ theorem s15_T7_barSub_le_normalizer_lStar (D : Data G) {V₀ V L : Subgroup G}
       hMs₀ hMs₁ h.le hLM hconj.ge)
   rw [s15_Infra_barSub_conjSubgroup _ V hV g.2 L] at hbar
   exact inv_mem_iff.1 (Subgroup.mem_normalizer_iff_map_conj_eq.2 hbar)
-
-theorem s15_T7_autSub_le_normalizer {V : Type} [CommGroup V] {E A : Subgroup (MulAut V)}
-    {U : Subgroup V} (hAN : A ≤ normalizer (E : Set (MulAut V))) :
-    autSub A U ≤ normalizer ((autSub E U : Subgroup (MulAut U)) : Set (MulAut U)) := by
-  have key : ∀ x ∈ autSub A U, ∀ y ∈ autSub E U, x * y * x⁻¹ ∈ autSub E U := by
-    intro x hx y hy
-    obtain ⟨g, hgA, rfl⟩ := mem_autSub.1 hx
-    obtain ⟨e, heE, rfl⟩ := mem_autSub.1 hy
-    refine mem_autSub.2 ⟨g * e * g⁻¹, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.1 (hAN hgA) e).1 heE
-    · rw [map_mul, map_mul, map_inv]
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key x hx y, fun hy => ?_⟩
-  have := key x⁻¹ (inv_mem hx) _ hy
-  simpa [mul_assoc] using this
 
 @[expose] def s15T7Group (D : Data G) (V₀ V L : Subgroup G) (hV : IsElemAbelian 2 V)
     (Q : Subgroup (MulAut (vStar D.M V₀ V hV L))) : Prop :=
@@ -395,7 +374,7 @@ theorem s15_T7_wStar_eq_commSub (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151
   unfold wStar wSub wTil lStar
   rw [s15_T7_imgTil_preTil_eq_map V₀ _ V h.isElemAbelian (s15_Infra_le_v1Sub _ V₀ V _ L),
     s15_T7_kappa_map_commSub h.isElemAbelian (s15_Infra_le_v1Sub _ V₀ V _ L) hMs₀
-      (s15_T7_le_stabTil_v1Sub h) h.le]
+      (s15_Three_M_le_stabTil_star h) h.le]
 
 omit [Finite G] in
 theorem s15_T7_isElemAbelian_barSub (p : ℕ) {M V₀ V₁ V X : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -443,5 +422,69 @@ theorem s15_T7_lStar_le_stabSub (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151
     exact ⟨h.le hg, hMs₀ (h.le hg), Subgroup.le_normalizer (actTil_mem_barSub V₀ V _ hg _)⟩
   rw [← inf_normalizer_wSub_sup_v1Sub_eq_nBar D h h.isElemAbelian] at hLn
   exact s15_T7_barSub_le_stabSub_wStar D h h.le fun g hg => (hLn hg).2
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s16e_twoLf_kappa_ker (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
+    (hV : IsElemAbelian 2 V) (w : Vtil V₀ V hV)
+    (hw : s15T7Kappa V₀ (v1Sub D.M V₀ V hV L) V hV (s15_Infra_le_v1Sub D.M V₀ V hV L) w = 1) :
+    w ∈ fixV (barSub V₀ V hV L) := by
+  obtain ⟨x, rfl⟩ := mkTil_surjective V₀ V hV w
+  have hx : x.val ∈ v1Sub D.M V₀ V hV L := by
+    have h1 : mkTil (v1Sub D.M V₀ V hV L) V hV x = 1 := hw
+    exact (QuotientGroup.eq_one_iff (N := modNull (v1Sub D.M V₀ V hV L) V hV) x).1 h1
+  have hmem : mkTil V₀ V hV x ∈ imgTil V₀ V hV (v1Sub D.M V₀ V hV L) :=
+    (mem_imgTil V₀ V hV _ _).2 ⟨x, hx, rfl⟩
+  have hfix := s15_Core_imgTil_v1Sub_le_fixV h (m := (1 : G)) D.M.one_mem
+  simpa only [conjSubgroup_one] using hfix hmem
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s16e_twoLf_kappa_BA {V₀ V₁ V L : Subgroup G} (hV : IsElemAbelian 2 V)
+    (h01 : V₀ ≤ V₁)
+    (hL₀ : L ≤ stabTil V₀ V) :
+    ∀ b ∈ barSub V₁ V hV L, ∃ a ∈ barSub V₀ V hV L, ∀ w : Vtil V₀ V hV,
+      s15T7Kappa V₀ V₁ V hV h01 (a w) = b (s15T7Kappa V₀ V₁ V hV h01 w) := by
+  intro b hb
+  obtain ⟨g, hgL, rfl⟩ := (mem_barSub V₁ V hV L b).1 hb
+  have hg0 : (g : G) ∈ stabTil V₀ V := hL₀ hgL
+  exact ⟨actTil V₀ V hV ⟨g, hg0⟩, actTil_mem_barSub V₀ V hV hgL hg0,
+    fun w => s15_T7_kappa_act V₀ V₁ V hV h01 hg0 g.2 w⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s16e_twoLf_kappa_AB {V₀ V₁ V L : Subgroup G} (hV : IsElemAbelian 2 V)
+    (h01 : V₀ ≤ V₁)
+    (hL₁ : L ≤ stabTil V₁ V) :
+    ∀ a ∈ barSub V₀ V hV L, ∃ b ∈ barSub V₁ V hV L, ∀ w : Vtil V₀ V hV,
+      s15T7Kappa V₀ V₁ V hV h01 (a w) = b (s15T7Kappa V₀ V₁ V hV h01 w) := by
+  intro a ha
+  obtain ⟨g, hgL, rfl⟩ := (mem_barSub V₀ V hV L a).1 ha
+  have hg1 : (g : G) ∈ stabTil V₁ V := hL₁ hgL
+  exact ⟨actTil V₁ V hV ⟨g, hg1⟩, actTil_mem_barSub V₁ V hV hgL hg1,
+    fun w => s15_T7_kappa_act V₀ V₁ V hV h01 g.2 hg1 w⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -83,7 +83,7 @@ theorem noL34OuterAt3_pslTwo (hO : LieOrderFormulasInput) : NoL34OuterAtThree Fa
       obtain ⟨hq, hz⟩ := Solomon.Coordinator.l2fld_isQuasisimple_psl2 (F := F₀) (by omega)
       have : IsSimpleGroup (StatedProj (StatedSL 2 F₀)) :=
         isSimpleGroup_of_quasisimple_of_center_bot_lin hq hz
-      exact noL34Layer_of_fixed_equiv _ ψ0 inferInstance (exists_noncomm_of_center_bot hz)
+      exact noL34Layer_of_fixed_equiv _ ψ0 inferInstance (exists_ne_comm_of_center_eq_bot hz)
         (not_isLThreeFour_of_lieModel_odd hO hp2 hmodel)
     · obtain rfl : j = 1 := by omega
       have hle : Nat.card F₀ ≤ 3 := by rw [hj]; norm_num

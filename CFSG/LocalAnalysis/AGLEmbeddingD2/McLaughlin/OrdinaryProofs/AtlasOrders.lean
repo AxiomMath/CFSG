@@ -2,27 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRAssemble
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs
 
 open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
-
-theorem primePower_card_seven {q : TauCeti.PrimePower} (hq : q.card = 7) :
-    q.p = 7 ∧ q.exponent = 1 := by
-  have hdvd : q.p ∣ 7 := by
-    rw [← hq, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p (Nat.ne_of_gt q.exponent_pos)
-  have h7 : q.p = 7 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 7)).mp hdvd with h | h
-    · exact absurd h q.prime_p.ne_one
-    · exact h
-  have hpow : q.p ^ q.exponent = 7 := by
-    rw [← TauCeti.PrimePower.card_def]
-    exact hq
-  rw [h7] at hpow
-  exact ⟨h7, ((by norm_num : Nat.Prime 7).pow_eq_iff.mp hpow).2⟩
 
 theorem l32Atlas_proved : CFSG.AGLEmbeddingD2.McLaughlin.L32Atlas := by
   unfold CFSG.AGLEmbeddingD2.McLaughlin.L32Atlas

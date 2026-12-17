@@ -52,7 +52,7 @@ theorem commAll_eq {gens : Array (Array Nat)} {G : Nat → Nat} {k x : Nat} (hs 
     commutesAll 1755 (unpack 1755 11 x) gens = TitsHelp.commK G k x := by
   unfold commutesAll TitsHelp.commK
   rw [hs]
-  exact allLt_eq_allN fun i hi => by rw [hg i hi, eq22_sound hx (hc i hi)]
+  exact KernelU6.Sec3.allLt_congrN fun i hi => by rw [hg i hi, eq22_sound hx (hc i hi)]
 
 theorem commAll5_eq {gens : Array (Array Nat)} {G : Nat → Nat} {k t0 t1 t2 t3 t4 : Nat}
     (hs : gens.size = k) (hg : ∀ i < k, gens[i]! = unpack 1755 11 (G i)) (hc : ∀ i < k, C (G i))
@@ -61,7 +61,7 @@ theorem commAll5_eq {gens : Array (Array Nat)} {G : Nat → Nat} {k t0 t1 t2 t3 
       commAllPts 1755 11 (mask 11) G k t0 t1 t2 t3 t4 := by
   unfold commutesAll commAllPts
   rw [hs]
-  exact allLt_eq_allN fun i hi => by rw [hg i hi, commPts_sound h0 h1 h2 h3 h4 (hc i hi)]
+  exact KernelU6.Sec3.allLt_congrN fun i hi => by rw [hg i hi, commPts_sound h0 h1 h2 h3 h4 (hc i hi)]
 
 theorem comm_eq {A : Array (Array Nat)} {PS : Nat → Nat} {kS nb BP k x : Nat} {base : Array Nat}
     (hb : Binds 1755 11 PS kS nb BP A base) (hk : k ≤ kS)
@@ -107,7 +107,7 @@ theorem commBase_eq {A : Array (Array Nat)} {PS : Nat → Nat} {kS nb BP k x : N
   have hs : A.size = kS := hb.2.2.2.1
   unfold commutesAll
   rw [ext_size (by omega)]
-  refine allLt_eq_allN fun i hi => ?_
+  refine KernelU6.Sec3.allLt_congrN fun i hi => ?_
   rw [ext_get (by omega) hi, hb.2.2.2.2.1 i (by omega), hf i hi]
 
 theorem canTr5 {kS BP : Nat} {PS PSI LR TR TRI : Nat → Nat} {S : Array (Array Nat)}
@@ -125,9 +125,9 @@ theorem canTr5 {kS BP : Nat} {PS PSI LR TR TRI : Nat → Nat} {S : Array (Array 
 theorem bIf_or3 (a b c : Bool) : bIf(a, bIf(b, true, c), true) = (!a || b || c) := by
   cases a <;> cases b <;> rfl
 
-theorem ndSc : (baseArr 1755 titsSBase).toList.Nodup := by decide
-theorem ndHc : (baseArr 1755 titsHBase).toList.Nodup := by decide
-theorem ndNc : (baseArr 1755 titsNBase).toList.Nodup := by decide
+public theorem ndSc : (baseArr 1755 titsSBase).toList.Nodup := by decide
+public theorem ndHc : (baseArr 1755 titsHBase).toList.Nodup := by decide
+public theorem ndNc : (baseArr 1755 titsNBase).toList.Nodup := by decide
 
 theorem siftSS : allN 3 (fun j => siftK 1755 11 (mask 11) (1755 * 11) (pidn 1755 11) TitsS.LR
     TitsS.TRI TitsS.BP 5 0 (TitsS.S j)) = true := by quickRfl

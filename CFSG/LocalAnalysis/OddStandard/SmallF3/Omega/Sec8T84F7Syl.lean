@@ -13,7 +13,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem sec8t84_card_le_of_sylow {H S W : Subgroup G} (hS : IsSylow2Of S H) (hW : W ≤ H)
     (hW2 : IsPGroup 2 W) : Nat.card W ≤ Nat.card S := by
-  obtain ⟨Q, hQ, hWQ⟩ := exists_isSylow2Of_ge hW2 hW
+  obtain ⟨Q, hQ, hWQ⟩ := sec68_exists_sylow_ge hW2 hW
   obtain ⟨a, ha, hiff⟩ := IsSylow2Of.exists_conj_mem hS hQ
   have hmap : Q.map (MulAut.conj a⁻¹).toMonoidHom = S := by
     ext x
@@ -74,36 +74,6 @@ theorem sec8t84_normalizing_le {H T W : Subgroup G} (hT : IsSylow2Of T H) (hW : 
   have heq : (T ⊔ W : Subgroup G) = T :=
     IsSylow2Of.eq_of_le hT hsupH hsup2 le_sup_left
   exact heq ▸ le_sup_right
-
-omit [Finite G] in
-theorem sec8t84_normalizer_map (E : Subgroup G) (u : G) :
-    normalizer ((E.map (MulAut.conj u).toMonoidHom : Subgroup G) : Set G) =
-      (normalizer (E : Set G)).map (MulAut.conj u).toMonoidHom := by
-  exact (Subgroup.map_equiv_normalizer_eq E (MulAut.conj u)).symm
-
-omit [Finite G] in
-theorem sec8t84_centralizer_map (B : Subgroup G) (u : G) :
-    centralizer ((B.map (MulAut.conj u).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (B : Set G)).map (MulAut.conj u).toMonoidHom := by
-  ext x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx
-    rw [Subgroup.mem_map]
-    refine ⟨u⁻¹ * x * u, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    apply (MulAut.conj u).injective
-    have h := hx (u * b * u⁻¹) ⟨b, hb, by simp [MulAut.conj_apply]⟩
-    simpa [map_mul, MulAut.conj_apply, mul_assoc] using h
-  · intro hx
-    rw [Subgroup.mem_map] at hx
-    obtain ⟨c, hc, rfl⟩ := hx
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro y hy
-    obtain ⟨b, hb, rfl⟩ := hy
-    have h := congrArg (fun z => MulAut.conj u z) (hc b hb)
-    simpa [map_mul] using h
 
 omit [Finite G] in
 theorem sec8t84_isSylow2Of_map {H K : Subgroup G} (hK : IsSylow2Of K H) (u : G) :

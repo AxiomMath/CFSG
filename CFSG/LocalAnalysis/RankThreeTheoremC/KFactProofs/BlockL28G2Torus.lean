@@ -48,7 +48,7 @@ theorem gtwo_sq_eq_one_of_torusHom_eq_one
   rw [h2, one_apply_eq_self] at h1
   have h4 := congrArg (fun x : RootModule .G2 F =>
     x (Sum.inr ⟨Pi.single i 1, isRoot_single .G2 i⟩)) h1
-  simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h4
+  simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h4
   exact Units.ext (by simpa using h4.symm)
 
 theorem gtwo_eq_one_of_torusHom_eq_one

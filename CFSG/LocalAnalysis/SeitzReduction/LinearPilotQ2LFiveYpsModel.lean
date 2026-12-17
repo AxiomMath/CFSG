@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
+public import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -12,26 +13,12 @@ section MulClosed
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem inv_mem_of_mulClosed {S : Set G} (h1 : (1 : G) ∈ S)
-    (hmul : ∀ a ∈ S, ∀ b ∈ S, a * b ∈ S) {x : G} (hx : x ∈ S) : x⁻¹ ∈ S := by
-  have hpow : ∀ n : ℕ, x ^ n ∈ S := fun n => by
-    induction n with
-    | zero => simpa using h1
-    | succ n ih =>
-      rw [pow_succ]
-      exact hmul _ ih _ hx
-  obtain ⟨n, hn⟩ := (mem_powers_iff_mem_zpowers (x := x) (y := x⁻¹)).2
-    (Subgroup.inv_mem _ (Subgroup.mem_zpowers x))
-  change x ^ n = x⁻¹ at hn
-  rw [← hn]
-  exact hpow n
-
 @[expose] def uFiveSubgroupOfMulClosed (S : Set G) (h1 : (1 : G) ∈ S)
     (hmul : ∀ a ∈ S, ∀ b ∈ S, a * b ∈ S) : Subgroup G where
   carrier := S
   one_mem' := h1
   mul_mem' := fun {a b} ha hb => hmul a ha b hb
-  inv_mem' := fun {_} hx => inv_mem_of_mulClosed h1 hmul hx
+  inv_mem' := fun {_} hx => inv_mem_of_mul_closed h1 hmul hx
 
 end MulClosed
 

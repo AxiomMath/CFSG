@@ -91,7 +91,7 @@ private theorem omfoi_finrank_commSpace_model {n : ℕ} (hirrQ : ∀ s : K, s ^ 
     congr 1
     apply Set.EqOn.image_eq
     rintro _ ⟨x, rfl⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, mul_apply_eq_comp, hfix x,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, hfix x,
       one_apply_eq_self]
   have hlow : 2 * k ≤ finrank K (commSpace (T * r)) := by
     have h1 := omqnf_finrank_map_hyp hT hσ

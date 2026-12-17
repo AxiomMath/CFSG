@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2SwapMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -73,7 +75,7 @@ theorem omegaMinusTwoTen_swap {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hr : OmegaRowAt t (modelToG e (anisoTorus (K := K) (by norm_num) b c))
       (modelToG e (anisoPerp (K := K) (by norm_num) b c)) .swap) : False := by
   obtain rfl : b = 1 := eq_one_of_ne_zero_of_card_two hK2 (coeff_ne_zero_of_irreducible' hirr)
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨Ψ, hinj, hrange⟩ := exists_swapParam_anisoTorus hset hKc le_rfl hirr e htC ht hN hr
   exact false_of_swapTriangleFrame hset
@@ -84,7 +86,7 @@ theorem omegaMinusTwoTen_swap {G : Type} [Group G] [Finite G] {L : Subgroup G}
 theorem omegaMinusTwoTenInput_of_inputs (hHR8 : OmegaMinusTwoTenHR8Input)
     (hfield : OmegaMinusTwoTenFieldInput) : OmegaMinusTwoTenInput := by
   intro G _ _ L hset K _ _ _ b c hirr hK2 e t ht hKt hnn
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hN := hHR8 G L hset K b c hirr hK2 e t ht hKt hnn
   obtain ⟨-, htX, -⟩ := neighbour_data_anisoTorus (by norm_num) hirr e htC rfl rfl
   obtain ⟨r, hr⟩ := exists_omegaRowAt_of_neighbourOvergroupOmega htX (hN htX)
@@ -179,7 +181,7 @@ theorem omegaPlusTwoTen_swap (hframe : OmegaPlusTwoTenFrameInput) {G : Type} [Gr
       (modelToG (e.trans (plusAnisoProjEquiv 3 hirr).symm) (plusAnisoPerp (K := K) 3 b c)) .swap) :
     False := by
   obtain rfl : b = 1 := eq_one_of_ne_zero_of_card_two hK2 (coeff_ne_zero_of_irreducible' hirr)
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨Ψ, hinj, hrange⟩ :=
     exists_swapParam_plusAnisoTorus hset hKc le_rfl hirr e htC ht hN hr
@@ -192,7 +194,7 @@ theorem omegaPlusTwoTenInput_of_inputs (hHR8 : OmegaPlusTwoTenHR8Input)
     (hfield : OmegaPlusTwoTenFieldInput) (hframe : OmegaPlusTwoTenFrameInput) :
     OmegaPlusTwoTenInput := by
   intro G _ _ L hset K _ _ _ b c hirr hK2 e t ht hKt hnn
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hN := hHR8 G L hset K b c hirr hK2 e t ht hKt hnn
   obtain ⟨-, htX, -⟩ := neighbour_data_plusAnisoTorus le_rfl hirr
     (e.trans (plusAnisoProjEquiv 3 hirr).symm) htC rfl rfl

@@ -64,7 +64,7 @@ variable [Finite G] {T L I : Subgroup G} {n : ℕ}
 
 theorem pCoreOf_kOf_le_T (h : Hyp11 G T L I n) {V₁ : Subgroup G} (hV₁ : IsVi T L I n 1 V₁) :
     pCoreOf 2 (KOf L V₁ V₁) ≤ T :=
-  le_of_normal_of_sylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow le_sup_right)
+  HardMathSupport.Cooperstein.Proving.le_of_isPGroup_normal_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow le_sup_right)
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans le_sup_left)
     (fun _ hr x hx => (Subgroup.mem_normalizer_iff.mp
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
@@ -133,7 +133,7 @@ theorem le_normalizer_of_oTwoPrime_le (h1110 : Stmt11_1_0)
   have hQM : pCoreOf 2 K ≤ M :=
     (SecD.pCoreOf_le_oTwoPrime K 2).trans (hall 2 Nat.prime_two)
   have h1 : ((m⁻¹ * (⟨k, hk⟩ * (Subgroup.inclusion hLK l)⁻¹) : ↥K) : G) ∈ M :=
-    hQM ((mem_pCoreOf_iff_mem_pCore _).mpr hQ)
+    hQM ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hQ)
   have h2 : (m : G) ∈ M := hmM
   have h3 : ((l : ↥(LOf L V₁)) : G) ∈ M := hL₁M l.2
   have e : k = (m : G) * ((m⁻¹ * (⟨k, hk⟩ * (Subgroup.inclusion hLK l)⁻¹) : ↥K) : G) *
@@ -198,7 +198,7 @@ theorem exists_h1Choice (hShape : FactCase1Shape)
         rintro _ ⟨y, hy, rfl⟩
         rw [SetLike.mem_coe, Subgroup.mem_comap, hbot, Subgroup.mem_bot, QuotientGroup.mk'_apply,
           QuotientGroup.eq_one_iff] at hy
-        exact h.normal (hQT ((mem_pCoreOf_iff_mem_pCore y).mpr hy))
+        exact h.normal (hQT ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 y).mpr hy))
       have hdvd : p ∣ Nat.card ↥(CFSG.fittingSubgroup (↥K ⧸ CFSG.pCore 2 ↥K)) := by
         have hle : CFSG.pCore p (↥K ⧸ CFSG.pCore 2 ↥K) ≤
             CFSG.fittingSubgroup (↥K ⧸ CFSG.pCore 2 ↥K) :=

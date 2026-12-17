@@ -8,6 +8,10 @@ import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotFieldNormalizePSL
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamLift
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -49,8 +53,8 @@ theorem perfectCore_neighbourCore_high_inf_centralizer {t : G} {f : ℕ} (hw : F
     (hf : 2 ≤ f) (e : L ≃* adjointGroup .E6 K) :
     perfectCore (neighbourCore e .high ⊓ centralizer ({t} : Set G)) =
       modelToG e ((E6Neighbour.high.levi K).map (adjointGroup .E6 K).subtype) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hq : 4 ≤ Nat.card K := by
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num
@@ -109,9 +113,9 @@ theorem exists_surjective_neighbourCore_high_of_rootFieldKind {t : G} {f : ℕ}
     (K₂ : Type) [Field K₂] [Finite K₂] (hK₂ : Nat.card K₂ = 2 ^ (2 * f)) :
     ∃ p : neighbourCore e .high →* a5Levi K₂, Function.Surjective p ∧
       p.ker ≤ center (neighbourCore e .high) ∧ Odd (Nat.card p.ker) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
-  have : CharP K₂ 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
+  have : CharP K₂ 2 := charTwo_of_natCard_eq_two_pow hK₂
   have hq : 4 ≤ Nat.card K := by
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num
@@ -150,7 +154,7 @@ theorem exists_surjective_neighbourCore_high_of_rootFieldKind {t : G} {f : ℕ}
     hw.orderOf_eq hw.inf_eq hf hw.card_eq e (centralizer_highTorusLine_eq (Or.inl rfl) hq)
     highTorusLine_subgroupOf_le_centralizer_perpLevi highTorusLine_subgroupOf_le_centralizer_self
     hTodd (X := X) rfl htX (D := D) rfl
-  obtain ⟨F, _, _, hF, ⟨eF⟩⟩ := LinearPilot.exists_projectiveSL_equiv_of_lieModel_PSL hmodel
+  obtain ⟨F, _, _, hF, ⟨eF⟩⟩ := LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hmodel
   have hOut : Group.IsSolvable (Outer Kb) :=
     LinearPilot.isSolvable_outer_of_mulEquiv (by norm_num) eF
   have hcore := LinearPilot.perfectCore_top_eq_of_isComponent

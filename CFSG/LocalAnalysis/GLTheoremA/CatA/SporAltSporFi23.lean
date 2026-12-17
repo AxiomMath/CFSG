@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23ThreeA
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23ThreeC
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SporAltSporRowsA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -57,9 +59,9 @@ theorem shapeRkAt_t3_zero' (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrd
       Subgroup.centralizer ({t3 0} : Set J) := by
     rw [Subgroup.closure_le]
     rintro g (⟨i, rfl⟩ | hg)
-    · exact cen_iff' (hzc i)
+    · exact mem_centralizer_singleton_of_comm (hzc i)
     · rw [Set.mem_singleton_iff.1 hg]
-      exact cen_iff' rfl
+      exact mem_centralizer_singleton_of_comm rfl
   have hcard : Nat.card ↥(Subgroup.closure (Set.range s ∪ {t3 0})) ≤ 3 * 4585351680 := by
     have h1 := Subgroup.card_le_of_le hcl'
     rw [hcardC] at h1
@@ -93,7 +95,7 @@ theorem shapeRkAt_t3_zero' (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrd
       · rw [Set.mem_singleton_iff.1 hg]
         refine Subgroup.mem_normalizer_iff.2 fun h => ?_
         have hcomm : ∀ l ∈ L, t3 0 * l * (t3 0)⁻¹ = l := fun l hl => by
-          have h1 := cen_iff (hLC hl)
+          have h1 := comm_of_mem_centralizer (hLC hl)
           calc t3 0 * l * (t3 0)⁻¹ = (l * t3 0) * (t3 0)⁻¹ := by rw [h1]
             _ = l := by group
         constructor
@@ -164,7 +166,7 @@ theorem srow_Fi23_three
   have hc : Nat.card J = 4089470473293004800 := CFSG.Sporadic.Fi23.card_J
   have hpr : ¬ (Nat.card J).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : J, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple J _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card J _ hfin hs hpr
   have b : J ≃* (TauCeti.CFSGIndex.sporadic .Fi23).Group := e.symm.trans (hbr .Fi23).some
   exact @srow_of_centShape .Fi23 3 J _ hfin hs hOut b hnc Nat.prime_three (by norm_num)
     STypeThree (@CentShape.of_centShapeRk 3 STypeThree (fun _ _ => True) J _ (centShapeRk_J23_level hb))

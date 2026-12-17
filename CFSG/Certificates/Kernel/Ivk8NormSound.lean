@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Ivk8Norm
 public import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -171,30 +172,6 @@ theorem commOK_spec {r : VP n} {S : List (VP n)} (h : commOK r S = true) :
   rw [← pkp_mulV, ← pkp_mulV]
   exact eq_of_not_difV (List.all_eq_true.1 h s hs)
 
-theorem conj_eq_or_of_mem_normalizer {G : Type*} [Group G] {x h : G} (hx : orderOf x = 3)
-    (hh : h ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G)) :
-    h * x * h⁻¹ = x ∨ h * x * h⁻¹ = x⁻¹ := by
-  have hmem : h * x * h⁻¹ ∈ Subgroup.zpowers x :=
-    (Subgroup.mem_normalizer_iff.1 hh x).1 (Subgroup.mem_zpowers x)
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
-  have e : h * x * h⁻¹ = x ^ (k % 3) := by
-    rw [← hk, ← zpow_mod_orderOf, hx]
-    norm_num
-  have hk3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk3 with h0 | h1 | h2
-  · exfalso
-    rw [h0, zpow_zero] at e
-    have hx1 : x = 1 := conj_eq_one_iff.1 e
-    rw [hx1, orderOf_one] at hx
-    omega
-  · left
-    rw [e, h1, zpow_one]
-  · right
-    have hx3 : x ^ 3 = 1 := by
-      rw [← hx]
-      exact pow_orderOf_eq_one x
-    rw [e, h2, eq_inv_iff_mul_eq_one, zpow_two, ← pow_three', hx3]
-
 theorem moves_of_movesV {h x : VP n} (hm : movesV h x = true) :
     pkp h * pkp x * (pkp h)⁻¹ ≠ pkp x ∧ pkp h * pkp x * (pkp h)⁻¹ ≠ (pkp x)⁻¹ := by
   simp only [movesV, neV, Bool.and_eq_true] at hm
@@ -226,12 +203,12 @@ theorem chk_spec {A B : VP n} {cs K : List (VP n)} (h : chk A B cs K = true) :
     rcases h1 with hm | hm
     · have hm' := moves_of_movesV hm
       rw [pkp_conjV] at hm'
-      rcases conj_eq_or_of_mem_normalizer hx hA with e | e
+      rcases conj_eq_or_eq_inv hx hA with e | e
       · exact hm'.1 e
       · exact hm'.2 e
     · have hm' := moves_of_movesV hm
       rw [pkp_conjV] at hm'
-      rcases conj_eq_or_of_mem_normalizer hx hB with e | e
+      rcases conj_eq_or_eq_inv hx hB with e | e
       · exact hm'.1 e
       · exact hm'.2 e
 

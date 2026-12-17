@@ -118,7 +118,7 @@ theorem sixteen_le_relIndex {H L N : Subgroup G} (hq : IsL2Quot 2 (oTwoQuot ↥H
     interval_cases d <;> interval_cases e <;> norm_num at hdvd
   have hρU : ∀ u : ↥H, u ∈ CFSG.Open.pCore 2 ↥H → ρ u = 1 := by
     intro u hu
-    have hu' : (u : G) ∈ U := (F1.mem_pCore_iff_coe u).1 hu
+    have hu' : (u : G) ∈ U := (A38c8.mem_pCore_iff_coe' u).1 hu
     ext q
     induction q using QuotientGroup.induction_on with
     | H y =>

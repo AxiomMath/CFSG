@@ -87,7 +87,7 @@ theorem J₁_psolv (h : FF84Sec4 b L B K b₁ b₂) (hA : A8Model L)
     IsPSolvable 3 ↥J₁ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hb₂ : IsPGroup 3 (Subgroup.zpowers b₂) :=
-    isPGroup_zpowers (p := 3) (k := 1) (by simpa using pow3_of_mem h (mem_b₂ h))
+    LocalAnalysis.RankThreeTheoremC.RankOneCent.OutFacts.isPGroup_zpowers (p := 3) (n := 1) (by simpa using pow3_of_mem h (mem_b₂ h))
   have hlift := J₁_cen_lift hb₂ hJ₁ hJ₂ hn₁ hn₂ hP₂J₂ hJO
   set O' := pPrimeCore 3 ↥D₀ with hO'
   have : O'.Normal := CFSG.pPrimeCore_normal
@@ -109,7 +109,7 @@ theorem J₁_psolv (h : FF84Sec4 b L B K b₁ b₂) (hA : A8Model L)
     exact pSolv3_of_injective g hg (pSolv3_G1 h hA)
   have hker : IsPSolvable 3 ↥f.ker := by
     rw [hf, QuotientGroup.ker_mk']
-    exact pSolv3_of_coprime (CFSG.pPrimeCore_coprime_card (p := 3))
+    exact LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.isPSolvable_of_coprime_three (CFSG.pPrimeCore_coprime_card (p := 3))
   have hsub : (J₁.subgroupOf D₀).map f ≤ C'.map f := by
     rintro _ ⟨x', hx', rfl⟩
     obtain ⟨o, ho, hc⟩ := hlift (x' : G) hx'

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.OmegaMinusLine
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.MBound
 public import CFSG.Quasithin.Background.E3MParamAttained
 public import CFSG.Quasithin.Background.IrredInvolutionRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -302,7 +305,7 @@ private theorem centralizerToEndRing_ne_zero {S : Subgroup (MulAut U)} {F : Type
     (c : ↥(Subgroup.centralizer (S : Set (MulAut U)))) :
     centralizerToEndRing hU φ c ≠ 0 := by
   intro h0
-  obtain ⟨x0, -, hx0⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+  obtain ⟨x0, -, hx0⟩ := _root_.exists_mem_notMem_of_lt hirr.1
   have hx1 : x0 ≠ 1 := by simpa using hx0
   have h1 : B45Mat.M22.autRep hU (c : MulAut U) (F2Vec.ofV (V := U) hU x0) = 0 := by
     rw [← centralizerToEndRing_coe hU φ c]
@@ -366,7 +369,7 @@ private theorem card_centralizer_dvd_three {S : Subgroup (MulAut U)} {F : Type} 
   have hle := card_centralizer_le_endRing hU hirr φ
   rw [hEnd] at hle
   have : Nontrivial U := by
-    obtain ⟨x, -, hx1⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨x, -, hx1⟩ := _root_.exists_mem_notMem_of_lt hirr.1
     exact ⟨x, 1, fun h => hx1 (by simpa using h)⟩
   obtain ⟨k, hk⟩ := CFSG.QuasithinUnique.Setup.X5.centralizer_odd
     (fun u => by simpa [sq] using hU u) S (fun J hJ => hirr.2.2.2 J hJ bot_le le_top)
@@ -612,7 +615,7 @@ private theorem outer_linear_conclusion {U : Type} [CommGroup U] [Finite U]
     CFSG.QuasithinUnique.Setup.SL2Modules.outer_data (n := n) (by omega) hFnat ρ Fact.out hρUinj
       (Subgroup.zpowers aU) hAN hAL
   have ha' : a' = aU := by
-    rcases UC22.K147L2Fac.eq_one_or_eq_of_mem_zpowers haU2 ha'A with h | h
+    rcases mem_zpowers_involution haU2 ha'A with h | h
     · exact absurd (h ▸ Subgroup.one_mem _) ha'L
     · exact h
   rw [ha'] at hxconj
@@ -682,7 +685,7 @@ private theorem outer_linear_conclusion {U : Type} [CommGroup U] [Finite U]
     UC22.K147L2Fac.natCard_fixed_eq a
   have hWcard : Nat.card (F2Vec U hU) = 2 ^ w := UC22.K147L2Fac.natCard_eq_two_pow
   have hwJ : w = d * 2 ^ J.card := by
-    apply UC22.K147L2Fac.finrank_eq_of_natCard
+    apply H13.C1294.finrank_of_natCard
     rw [CFSG.QuasithinUnique.Setup.SL2Modules.natCard_eq_pow_finrank (ρ := ρ), hdim, hDcard,
       ← pow_mul]
   obtain ⟨hJs, m', hm', hCa'⟩ :=
@@ -721,7 +724,7 @@ private theorem outer_linear_conclusion {U : Type} [CommGroup U] [Finite U]
     have hEnd : Nat.card (CFSG.QuasithinUnique.Setup.SL2Modules.EndRing ρ) = 2 := by
       rw [hDcard, hd1']; norm_num
     have hbot : Subgroup.centralizer (S : Set (MulAut U)) = ⊥ :=
-      eq_bot_centralizer_of_card_endRing_two hU hirr φ (by simpa [hρdef] using hEnd)
+      eq_bot_centralizer_of_card_endRing_two hU hirr φ (by rwa [hρdef] at hEnd)
     have hrk : rk U = 16 := by
       have h2 := finrank_f2Vec_eq_rk hU
       omega

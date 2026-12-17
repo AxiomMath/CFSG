@@ -21,20 +21,6 @@ theorem orderOf_order4El : orderOf order4El = 4 := by
   have h2 : order4El ^ 2 ^ (1 + 1) = 1 := by decide +kernel
   simpa using orderOf_eq_prime_pow h1 h2
 
-theorem center_J_eq_bot :
-    Subgroup.center (J lySeed) = ⊥ := by
-  have hs : IsSimpleGroup (J lySeed) := isSimpleGroup_J
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center (J lySeed)) with h | h
-  · exact h
-  · exfalso
-    apply conj_lyz_ne_one
-    have hz : (lyz lySeed) ∈ Subgroup.center (J lySeed) := by rw [h]; exact Subgroup.mem_top _
-    refine MulEquiv.ext fun g => ?_
-    rw [MulAut.conj_apply, MulAut.one_apply]
-    have := Subgroup.mem_center_iff.1 hz g
-    calc (lyz lySeed) * g * (lyz lySeed)⁻¹ = g * (lyz lySeed) * (lyz lySeed)⁻¹ := by rw [this]
-      _ = g := by group
-
 theorem lyC_perfect_order4 :
     ⁅(lyC lySeed), (lyC lySeed)⁆ = (lyC lySeed) ∧ ∃ c ∈ (lyC lySeed), 4 ∣ orderOf c := by
   refine ⟨Subgroup.isPerfect_iff.1 inferInstance, ?_⟩
@@ -147,7 +133,7 @@ theorem exists_perfect_fixed_of_fixes_z
           simp only [MulAut.conj_apply, MulAut.one_apply] at this
           calc g * (t * t) = ((t * t) * g * (t * t)⁻¹) * (t * t) := by rw [this]
             _ = (t * t) * g := by group
-        rw [center_J_eq_bot] at hcenter
+        rw [LocalAnalysis.GLTheoremA.H301B.LyA11.center_lyJ_eq_bot] at hcenter
         exact Subgroup.mem_bot.1 hcenter
       have ht1 : t ≠ 1 := fun h => hβ1 (by rw [hβt, h, map_one])
       have ht2 : orderOf t = 2 := by

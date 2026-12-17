@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -74,17 +75,6 @@ private lemma wcgapka_commutator_div {G : Type*} [Group G] {S : Subgroup G}
   rw [commutatorElement_def] at h ⊢
   rw [h]
   group
-
-private lemma wcgapka_two_pow_dvd_168_le_eight {n : ℕ} (h : 2 ^ n ∣ 168) : 2 ^ n ≤ 8 := by
-  have hcop : Nat.Coprime (2 ^ n) 21 := by
-    rcases Nat.eq_zero_or_pos n with hn0 | hnpos
-    · subst hn0; norm_num
-    · exact (Nat.coprime_pow_left_iff hnpos 2 21).mpr (by norm_num)
-  have hdvd : 2 ^ n ∣ 8 := by
-    have h' : 2 ^ n ∣ 8 * 21 := by
-      rwa [show (8 * 21 : ℕ) = 168 by norm_num]
-    exact (Nat.Coprime.dvd_mul_right hcop).mp h'
-  exact Nat.le_of_dvd (by norm_num) hdvd
 
 theorem sylow_le_of_orderFive_aux {B : Type} [Group B] [Finite B] {S N : Subgroup B}
     (hS : S.Normal) (hN : N.Normal) (hidx : N.index ∣ 168) {d : B} (hd : d ^ 5 = 1)
@@ -274,7 +264,7 @@ theorem center_le_of_irred_aux {B : Type} [Group B] [Finite B] {S N : Subgroup B
   have hpow2 : M.relIndex S = 2 ^ n := (rfl : M.relIndex S = (M.subgroupOf S).index).trans hn
   have hle8 : M.relIndex S ≤ 8 := by
     rw [hpow2]
-    exact wcgapka_two_pow_dvd_168_le_eight (hpow2 ▸ hMrel)
+    exact two_pow_le_eight (hpow2 ▸ hMrel)
   have hcard : Nat.card S ≤ 8 * Nat.card M := by
     have h := Subgroup.relIndex_mul_card (H := M) (K := S)
     rw [inf_eq_left.mpr hMleS] at h

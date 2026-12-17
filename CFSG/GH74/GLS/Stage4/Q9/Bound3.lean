@@ -57,7 +57,7 @@ theorem factorization_add_le_of_normalizing [Finite G] (p : ℕ) (O Q : Subgroup
   have hO : Nat.card O ≠ 0 := Nat.card_pos.ne'
   have hQ : Nat.card Q ≠ 0 := Nat.card_pos.ne'
   have hG : Nat.card G ≠ 0 := Nat.card_pos.ne'
-  rw [← Finsupp.add_apply, ← Nat.factorization_mul hO hQ]
+  rw [← add_apply, ← Nat.factorization_mul hO hQ]
   exact (Nat.factorization_le_iff_dvd (mul_ne_zero hO hQ) hG).mpr
     (card_mul_card_dvd_of_normalizing O Q hQO hdisj) p
 

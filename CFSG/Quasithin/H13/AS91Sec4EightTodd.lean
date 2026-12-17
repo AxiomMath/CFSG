@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.AS91Sec4EightSimple
 public import CFSG.Quasithin.Background.SmithB45MatIrr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.CocodeIdentCode
 public import CFSG.Quasithin.H13.AS91Sec4EightM24
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,16 +18,6 @@ open Subgroup Module CFSG.Open CFSG.LargeExtraspecial CFSG.Quasithin CFSG.Quasit
 open CFSG.GF2Type.Smith1979.GammaU CFSG.GF2Type.Smith1979.GammaU.StepA
 open CFSG.GF2Type.Smith1979.GammaU.Viol CFSG.GF2Type.Smith1979.GammaU.Enum
 open CFSG.GF2Type.Smith1979.IdxFour
-
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {X : Type*} [Group X] {a b : X} (ha : a * a = 1)
-    (hb : b ∈ zpowers a) : b = 1 ∨ b = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, hk, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, hk, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
 
 namespace Data41
 
@@ -49,7 +41,7 @@ theorem eq_one_or_zE_of_fix_T {x : ↥D.E} (hx : ∀ t ∈ D.T, t * (x : G) * t�
     calc (g : G) * x = ((g : G) * x * (g : G)⁻¹) * g := by group
       _ = x * g := by rw [h1]
   rw [D.center_T] at hxZ
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (D.E_sq hHat hOut hTw D.z_mem_E) hxZ with h1 | h1
+  rcases mem_zpowers_involution (D.E_sq hHat hOut hTw D.z_mem_E) hxZ with h1 | h1
   · exact Or.inl (Subtype.ext h1)
   · exact Or.inr (Subtype.ext h1)
 

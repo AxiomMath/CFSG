@@ -18,6 +18,8 @@ import Mathlib.GroupTheory.Abelianization.Defs
 import Mathlib.GroupTheory.Index
 import Mathlib.Algebra.CharP.CharAndCard
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -319,40 +321,6 @@ private theorem eq_one_of_central_of_not_prime4 {Y : Type*} [Group Y] [Finite Y]
   rw [Nat.card_zpowers, hc] at hcard
   exact hY (hcard ▸ Fact.out)
 
-private theorem add_add_eq_zero_of_fpf4 {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    {z : V ≃ₗ[F] V} (hz : z ^ 3 = 1) (hfix : ∀ v, z v = v → v = 0) (v : V) :
-    z (z v) + z v + v = 0 := by
-  have hz3 : z (z (z v)) = v := by
-    have h := LinearEquiv.congr_fun hz v
-    simpa [pow_succ, mul_apply_eq_comp] using h
-  apply hfix
-  rw [map_add, map_add, hz3]
-  abel
-
-private theorem eq_one_of_chain4 {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    (hF : (2 : F) = 0)
-    {g : V ≃ₗ[F] V} (hg : g ^ 3 = 1) {U₁ U₂ : Submodule F V} (h₁ : ∀ v ∈ U₁, g v = v)
-    (h₂ : ∀ v ∈ U₂, g v - v ∈ U₁) (h₃ : ∀ v, g v - v ∈ U₂) : g = 1 := by
-  have h2 : ∀ x : V, x + x = 0 := fun x => by rw [← two_smul F x, hF, zero_smul]
-  have hneg : ∀ x : V, -x = x := fun x => by rw [neg_eq_iff_add_eq_zero, h2]
-  have hg3 : ∀ v, g (g (g v)) = v := fun v => by
-    have h := LinearEquiv.congr_fun hg v
-    simpa [pow_succ, mul_apply_eq_comp] using h
-  have hfix2 : ∀ a, g (g a) = a → g a = a := fun a ha => by
-    have := hg3 a
-    rw [ha] at this
-    exact this
-  have hstep : ∀ a, g (g a - a) = g a - a → g a = a := fun a ha => by
-    apply hfix2
-    rw [map_sub] at ha
-    have : g (g a) = g a + (g a - a) := by rw [← ha]; abel
-    rw [this, ← add_sub_assoc, h2, zero_sub, hneg]
-  refine LinearEquiv.ext fun v => ?_
-  have ha := h₃ v
-  have hb := h₂ _ ha
-  have hc := h₁ _ hb
-  exact hstep v (hstep _ hc)
-
 private theorem sub_mem_of_simple_section4 {F V : Type*} [Field F] [Finite F] [AddCommGroup V]
     [Module F V] [FiniteDimensional F V] (hF : Nat.card F = 4) {Y : Type*} [Group Y] [Finite Y]
     [IsSimpleGroup Y] (hY : 3 ^ 4 ∣ Nat.card Y) (α : Y →* (V ≃ₗ[F] V)) {z : V ≃ₗ[F] V}
@@ -424,7 +392,7 @@ private theorem sub_mem_of_simple_section4 {F V : Type*} [Field F] [Finite F] [A
             (u : Module.End F (U' ⧸ U.comap U'.subtype)) (Submodule.Quotient.mk ⟨x, hx⟩)) h1
         exact (sectionRep_mk_eq_mk_iff H.subtype _ _ ⟨z, hzH⟩ ⟨x, hx⟩).1 h'
       have h2' := hfixb (z w) (hzU' w hw)
-      have h0 := add_add_eq_zero_of_fpf4 hz hfix w
+      have h0 := add_add_eq_zero_of_fpf hz hfix w
       have e1 : z w + z w = 0 := by rw [← two_smul F (z w), h2F, zero_smul]
       have key : w = (z (z w) + z w + w) - (z (z w) - z w) - (z w + z w) := by abel
       rw [key, h0, e1]
@@ -842,8 +810,8 @@ private theorem det_smul_add_one_sub {F V : Type*} [Field F] [AddCommGroup V] [M
       LinearMap.prodMap (c • LinearMap.id) LinearMap.id := by
     refine LinearMap.ext fun p => ?_
     obtain ⟨a, b⟩ := p
-    rw [LinearEquiv.symm_symm, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-      LinearEquiv.coe_coe, LinearEquiv.symm_apply_eq, Submodule.coe_prodEquivOfIsCompl',
+    rw [LinearEquiv.symm_symm, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_eq, Submodule.coe_prodEquivOfIsCompl',
       LinearMap.prodMap_apply, Submodule.coe_prodEquivOfIsCompl']
     have ha : e a = a := heR a a.2
     have hb : e b = 0 := LinearMap.mem_ker.1 b.2
@@ -1120,7 +1088,7 @@ private theorem false_of_unitary_blocks {F V : Type*} [Field F] [Fintype F]
           simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.smul_apply,
             LinearMap.sub_apply, one_apply_eq_self]
           rw [hRv]
-        rw [hrhs, LinearEquiv.coe_coe]
+        rw [hrhs, LinearEquiv.coe_toLinearMap]
         conv_lhs => rw [hsplit]
         rw [map_add, map_add, hwU _ ⟨v, rfl⟩, hwL, hβK₀ w _ (hsubK v), hE']
         abel
@@ -1355,16 +1323,6 @@ private theorem not_comm_of_isSimpleGroup {G : Type*} [Group G] [IsSimpleGroup G
   let : CommGroup G := { ‹Group G› with mul_comm := hc }
   exact hp IsSimpleGroup.prime_card
 
-private theorem commutatorElement_mul_central {G : Type*} [Group G] {a b s t : G}
-    (hs : ∀ g, s * g = g * s) (ht : ∀ g, t * g = g * t) : ⁅a * s, b * t⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def, _root_.mul_inv_rev]
-  calc a * s * (b * t) * (s⁻¹ * a⁻¹) * (t⁻¹ * b⁻¹)
-      = a * (s * b) * t * s⁻¹ * a⁻¹ * t⁻¹ * b⁻¹ := by group
-    _ = a * b * (s * t * s⁻¹) * a⁻¹ * t⁻¹ * b⁻¹ := by rw [hs b]; group
-    _ = a * b * t * a⁻¹ * t⁻¹ * b⁻¹ := by rw [show s * t * s⁻¹ = t by rw [hs t]; group]
-    _ = a * b * (t * a⁻¹) * t⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [ht a⁻¹]; group
-
 private theorem pow_three_of_mem_statedScalars {n : ℕ} {s : GL (Fin n) F4}
     (hs : s ∈ StatedScalars (Fin n) F4) : s ^ 3 = 1 := by
   obtain ⟨c, rfl⟩ := hs
@@ -1446,7 +1404,7 @@ private theorem false_of_matrix_config {n : ℕ} (hn : n ≤ 7) {z : GL (Fin n) 
           ⁅z * (a : GL (Fin n) F4) * z⁻¹, z * (b : GL (Fin n) F4) * z⁻¹⁆ := by
         simp only [commutatorElement_def]
         group
-      rw [hsa, htb, commutatorElement_mul_central (mul_comm_of_mem_statedScalars hs)
+      rw [hsa, htb, commutatorElement_mul_central_central (mul_comm_of_mem_statedScalars hs)
         (mul_comm_of_mem_statedScalars ht)] at hconj
       have hcoe : ((⁅a, b⁆ : M) : GL (Fin n) F4) = ⁅(a : GL (Fin n) F4), (b : GL (Fin n) F4)⁆ := by
         simp [commutatorElement_def]
@@ -1471,7 +1429,7 @@ private theorem false_of_matrix_config {n : ℕ} (hn : n ≤ 7) {z : GL (Fin n) 
     refine Subgroup.commutator_le.2 fun a ha b hb => ?_
     obtain ⟨a', ha', s, hs, rfl⟩ := hlift a ha
     obtain ⟨b', hb', t, ht, rfl⟩ := hlift b hb
-    rw [commutatorElement_mul_central (hZc s hs) (hZc t ht)]
+    rw [commutatorElement_mul_central_central (hZc s hs) (hZc t ht)]
     exact Subgroup.commutator_mem_commutator ha' hb'
   have hG'card : Nat.card W ∣ Nat.card G' := by
     rw [← hπG']
@@ -1634,7 +1592,7 @@ private theorem false_of_matrix_config {n : ℕ} (hn : n ≤ 7) {z : GL (Fin n) 
             (t : GL (Fin n) F4) * φ y₂ * (t : GL (Fin n) F4)⁻¹⁆ := by
         simp only [commutatorElement_def]
         group
-      rw [h₁, h₂, commutatorElement_mul_central (mul_comm_of_mem_statedScalars hs₁)
+      rw [h₁, h₂, commutatorElement_mul_central_central (mul_comm_of_mem_statedScalars hs₁)
         (mul_comm_of_mem_statedScalars hs₂)] at hconj
       calc ⁅φ y₁, φ y₂⁆ * (t : GL (Fin n) F4) =
             (t : GL (Fin n) F4) * ⁅φ y₁, φ y₂⁆ * (t : GL (Fin n) F4)⁻¹ * t := by rw [hconj]

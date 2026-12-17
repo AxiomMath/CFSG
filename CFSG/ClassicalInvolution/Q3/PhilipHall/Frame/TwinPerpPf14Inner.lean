@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinFrameTgtU
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf10Pair
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3PfBase
 public import CFSG.ClassicalInvolution.Q3.TL4D4NCCor
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -48,7 +49,7 @@ theorem card_sec_lt [CoreLike G] (hc1 : c ≠ 1) :
     Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)
   have h2 : Nat.card ↥(coreHull Ω c) ≤ Nat.card ↥(Subgroup.centralizer ({c} : Set G)) :=
     Subgroup.card_le_card_group _
-  have h3 := TwinEdge.card_centralizer_lt_of_center CoreLike.center_eq_bot hc1
+  have h3 := card_centralizer_lt_of_center CoreLike.center_eq_bot hc1
   omega
 
 theorem liftPair_tf (hΩ : HypOmegaGen Ω) (hc2' : IsPGroup 2 (Subgroup.zpowers c))
@@ -167,7 +168,7 @@ theorem liftPair_tf (hΩ : HypOmegaGen Ω) (hc2' : IsPGroup 2 (Subgroup.zpowers 
       (fun hP => secAut_fix_secImg hΩ hc2' hP hxc hxJ')
   have hH : IsSubnormal (coreHull (Ω) c) ⊤ := by
     have := normal_coreHull hΩ hc2'
-    exact isSubnormal_of_normal_subgroupOf le_top inferInstance
+    exact Quasithin.A3.subnormal_of_normal le_top inferInstance
   obtain ⟨M₁, hM₁, hM₁a, hM₁b, hM₁c⟩ :=
     exists_sectionMember_of_lift3 hH (t := ⟨t, htC⟩) htH hsq' hL₁
   obtain ⟨M₂, hM₂, hM₂a, hM₂b, hM₂c⟩ :=

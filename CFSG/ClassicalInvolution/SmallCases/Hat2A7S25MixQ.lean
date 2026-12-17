@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7U5
 public import CFSG.ClassicalInvolution.Asc77.AscT7U6
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -83,7 +85,7 @@ theorem aux_mul (i j r : ℤ) (hi : i % 8 = r) : ∃ w : ℤ, i * j = r * j + 8 
 
 theorem exists_inner_of_mem_sup {m : G} (hm : m ∈ R ⊔ (V ⊓ Subgroup.centralizer (R : Set G))) :
     ∃ r ∈ R, ∀ w ∈ R, (r⁻¹ * m) * w = w * (r⁻¹ * m) := by
-  obtain ⟨ρ, hρ, c, hc, rfl⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute
+  obtain ⟨ρ, hρ, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun a (ha : a ∈ R) b (hb : b ∈ V ⊓ Subgroup.centralizer (R : Set G)) =>
       Subgroup.mem_centralizer_iff.mp hb.2 a ha) hm
   refine ⟨ρ, hρ, fun w hw => ?_⟩
@@ -119,7 +121,7 @@ theorem mix_of_card_ge_four (hR : IsQuatSub R) (hz : IsUniqueInvolution R z)
   have hi8 : i % 8 = 1 ∨ i % 8 = 3 ∨ i % 8 = 5 ∨ i % 8 = 7 := by
     obtain ⟨t, rfl⟩ := hi
     omega
-  have hxi : ∀ e : ℤ, a * x ^ e * a⁻¹ = x ^ (i * e) := fun e => T7F2.Out.conj_zpow_a hax e
+  have hxi : ∀ e : ℤ, a * x ^ e * a⁻¹ = x ^ (i * e) := fun e => conj_zpow_a hax e
   have hconj_xa : ∀ e : ℤ, a * (y * x ^ e) * a⁻¹ = y * x ^ (j + i * e) := by
     intro e
     calc a * (y * x ^ e) * a⁻¹ = (a * y * a⁻¹) * (a * x ^ e * a⁻¹) := by group

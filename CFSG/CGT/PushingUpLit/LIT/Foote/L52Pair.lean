@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.Foote.TightAux
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L51
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Transport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -25,7 +28,7 @@ theorem commutator_eq_bot_of_action (h3 : Theorem3Statement) {A B T : Subgroup G
   have hTN : T ≤ Subgroup.normalizer (A : Set G) := hT.le.trans inf_le_right
   have hTB : T ≤ B := hT.le.trans inf_le_left
   have hTA : T ⊓ A = ⊥ :=
-    two_subgroup_of_odd_eq_bot (T ⊓ A) (A ⊓ B) hTpg.to_inf_left hodd
+    two_in_odd_eq_bot (T ⊓ A) (A ⊓ B) hTpg.to_inf_left hodd
       (le_inf inf_le_right (inf_le_left.trans hTB))
   have hF : Frame A T := ⟨hTN, hTA, hTpg⟩
   obtain ⟨S, hS⟩ := hF.exists_sylowFrame
@@ -65,7 +68,7 @@ theorem commutator_eq_bot_of_action (h3 : Theorem3Statement) {A B T : Subgroup G
     have hxTA : x ∈ T ⊔ A := by
       rw [sup_comm]
       exact hS.sylow.le hxS
-    obtain ⟨t, ht, a, ha, hta⟩ := exists_mul_of_mem_sup hTN hxTA
+    obtain ⟨t, ht, a, ha, hta⟩ := mem_sup_prod hTN hxTA
     have haX : a ∈ X := by
       have : a = t⁻¹ * x := by rw [← hta]; group
       rw [this]
@@ -92,7 +95,7 @@ theorem commutator_eq_bot_of_pair (h3 : Theorem3Statement) {A B TA TB : Subgroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : ⁅TB, A⁆ = ⊥ :=
     commutator_eq_bot_of_action h3 hA hBt hodd hTB hTB1 fun Q hQ hQA hQN =>
-      (card_le_of_isSylowOf hTA (le_inf hQA hQN) hQ).trans hle
+      (ComponentClassification.Asc76.Sec5.card_le_of_isSylowOf hTA (le_inf hQA hQN) hQ).trans hle
   have hTBC : TB ≤ Subgroup.centralizer (A : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 h1
   have hAN : A ≤ Subgroup.normalizer (B : Set G) := fun a ha =>
@@ -101,15 +104,15 @@ theorem commutator_eq_bot_of_pair (h3 : Theorem3Statement) {A B TA TB : Subgroup
   have hTA' : IsSylowOf 2 TA A := by
     have := hTA
     rwa [inf_eq_left.2 hAN] at this
-  have hTA1 : TA ≠ ⊥ := ne_bot_of_isSylowOf_even hTA' hAt.1
+  have hTA1 : TA ≠ ⊥ := ComponentClassification.Asc76.Sec4.ne_bot_of_even hTA' hAt.1
   have hTBle : Nat.card TB ≤ Nat.card TA := by
     obtain ⟨PB, hPB⟩ := exists_isSylowOf 2 B
-    have h1' := card_le_of_isSylowOf hPB (hTB.le.trans inf_le_left) hTB.isPGroup
+    have h1' := ComponentClassification.Asc76.Sec5.card_le_of_isSylowOf hPB (hTB.le.trans inf_le_left) hTB.isPGroup
     rw [hPB.card_eq, ← hcard, ← hTA'.card_eq] at h1'
     exact h1'
   have h4 : ⁅TA, B⁆ = ⊥ :=
     commutator_eq_bot_of_action h3 hBq hAt (by rwa [inf_comm]) hTA hTA1 fun Q hQ hQB hQN =>
-      (card_le_of_isSylowOf hTB (le_inf hQB hQN) hQ).trans hTBle
+      (ComponentClassification.Asc76.Sec5.card_le_of_isSylowOf hTB (le_inf hQB hQN) hQ).trans hTBle
   exact commutator_eq_bot_of_sylow hA.perfect hTA' hAN h4
 
 theorem commutator_conj_eq_bot (h3 : Theorem3Statement) {J : Subgroup G} (hJ : QBlock J)
@@ -124,7 +127,7 @@ theorem commutator_conj_eq_bot (h3 : Theorem3Statement) {J : Subgroup G} (hJ : Q
   obtain ⟨TA, hTA⟩ := exists_isSylowOf 2
     (J ⊓ Subgroup.normalizer ((rightConjugate J g : Subgroup G) : Set G))
   obtain ⟨TB, hTB⟩ := exists_isSylowOf 2 (rightConjugate J g ⊓ Subgroup.normalizer (J : Set G))
-  have hTB1 : TB ≠ ⊥ := ne_bot_of_isSylowOf_even hTB heven
+  have hTB1 : TB ≠ ⊥ := ComponentClassification.Asc76.Sec4.ne_bot_of_even hTB heven
   rcases le_or_gt (Nat.card TA) (Nat.card TB) with hle | hlt
   · exact commutator_eq_bot_of_pair h3 hJ hBq hJt hBt hodd hcard hTA hTB hTB1 hle
   · have hTA1 : TA ≠ ⊥ := by

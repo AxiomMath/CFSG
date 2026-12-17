@@ -89,7 +89,7 @@ theorem fzFus_core {X : Type} (cl : Cls → X) (T Z A B : X)
     at t1 t2 t3 t4 t5 t6 t7 t8
   clear rows hRZ trans
   unfold FzfRow at *
-  grind (splits := 400)
+  grind (branches := 100000)
 
 theorem fzFus_step4 {X : Type} (cl : Cls → X) (T Z A B : X) (hA : A = T) (hB : B = T)
     (hRZ : ∀ c ∈ rzList, cl c ≠ Z)

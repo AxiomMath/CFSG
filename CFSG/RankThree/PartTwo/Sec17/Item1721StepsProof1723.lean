@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.Item1723Proof
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
 public import CFSG.RankThree.PartTwo.Sec17.Item1725Proof
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,7 +39,7 @@ theorem rank3II_17_23N_of (h : Sec17W G A c L Y₀ Y₁ S p P w Q) (h166 : Item1
       {Y | Y ∈ scriptY1Star A (lB A) ∧ ¬ Y ≤ Subgroup.normalizer (Y₀ : Set G)}.ncard = 3 := by
   have hwA : w ∈ Subgroup.normalizer (A : Set G) := (Subgroup.mem_inf.mp h.w_mem).1
   have hy1 : yI Y₁ w 1 = Y₁ := by
-    rw [yI, Nat.sub_self, pow_zero, map_conj_one]
+    rw [yI, Nat.sub_self, pow_zero, LieType.Steinberg.map_conj_one]
   have hy2 : yI Y₁ w 2 = Y₁.map (MulAut.conj w).toMonoidHom := by
     rw [yI, show 2 - 1 = 1 from rfl, pow_one]
   have hy3 : yI Y₁ w 3 = Y₁.map (MulAut.conj (w ^ 2)).toMonoidHom := by
@@ -54,7 +55,7 @@ theorem rank3II_17_23N_of (h : Sec17W G A c L Y₀ Y₁ S p P w Q) (h166 : Item1
       rw [hi, hy1, hy2, hy3]
       interval_cases i
       · left
-        rw [pow_zero, map_conj_one]
+        rw [pow_zero, LieType.Steinberg.map_conj_one]
       · right; left
         rw [pow_one]
       · right; right

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4YECore
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -22,7 +25,7 @@ theorem sup_Bo_le_inner {E : Subgroup H} (hEK : E ≤ K) :
     ext k
     rfl
   · have hsN : s ∈ Subgroup.normalizer (K : Set H) :=
-      mem_normalizer_of_centralizes fun k hk => Bo_cent hs k hk
+      normalizer_of_commute fun k hk => Bo_cent hs k hk
     refine ⟨⟨s, hsN⟩, Subgroup.mem_comap.2 ?_, rfl⟩
     have : conjHom K ⟨s, hsN⟩ = 1 := by
       ext k
@@ -53,9 +56,9 @@ theorem big_sup3 (hKc : ∀ k ∈ K, (∀ y ∈ K, y * k = k * y) → k = 1) (hB
     exact Subgroup.one_mem _
   have hord : orderOf c = 3 := orderOf_eq_prime hc3 hc1
   have hZel : IsElemAbelian 3 (Subgroup.zpowers c) :=
-    isElemAbelian_mono hB (Subgroup.zpowers_le.2 hcB)
+    GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB (Subgroup.zpowers_le.2 hcB)
   have hcBo : ∀ s ∈ Bo K B, c * s = s * c := fun s hs =>
-    isElemAbelian_commute hB hcB (Subgroup.mem_inf.1 hs).1
+    RankThreeUC.S15.tiPair_comm hB hcB (Subgroup.mem_inf.1 hs).1
   have hcP₀ : ∀ y ∈ P₀, c * y = y * c := by
     intro y hy
     have hcent : P₀ ≤ Subgroup.centralizer ({c} : Set H) := by
@@ -78,8 +81,8 @@ theorem big_sup3 (hKc : ∀ k ∈ K, (∀ y ∈ K, y * k = k * y) → k = 1) (hB
   refine ⟨hel, ?_⟩
   have hZnorm : Subgroup.zpowers c ≤ Subgroup.normalizer (P₀ : Set H) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_centralizes fun y hy => hcP₀ y hy
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hZnorm
+    exact normalizer_of_commute fun y hy => hcP₀ y hy
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZnorm
   have hcP : c ∉ P₀ := by
     intro hc
     obtain ⟨x, hx, hxc⟩ := sup_Bo_le_inner (B := B) hEK hc

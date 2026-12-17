@@ -40,7 +40,7 @@ theorem oddLieType_of_chainB4_3_pair {G : Type} [Group G] [Finite G] [IsSimpleGr
     (by norm_num)
   have hn3 : 3 ≤ 4 := by norm_num
   have hadm : StatedLieAdmissible .POmegaOdd 4 3 1 := ⟨hp, le_rfl, by norm_num, by norm_num⟩
-  have hadmP : StatedLieAdmissible .PSp 2 3 1 := Q3Z.statedLieAdmissible_psp2
+  have hadmP : StatedLieAdmissible .PSp 2 3 1 := Q3Z.admissible_psp_two_three
   have hfundM : CFSG.ClassicalInvolution.ModelFacts.IsFundTag .POmegaOdd := trivial
   have hscT : FundamentalSingleClass .POmegaOdd (oddDatum 4 F) :=
     CFSG.ClassicalInvolution.ModelFacts.fundamentalSingleClass .POmegaOdd 4 3 1 hp hfundM hadm

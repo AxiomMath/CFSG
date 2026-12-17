@@ -94,7 +94,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -107,14 +106,12 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -126,10 +123,10 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 public import CFSG.Sporadic.J4.QT2LocProof
 public import Certificates.Certificate3953
-public import Certificates.Certificate5022
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+public import Certificates.Data.CFSGNative.Filter.TitsElem
 
 public section
 
@@ -156,7 +153,7 @@ theorem class1_normalizer_R
       ((γ r : ↥Sh1) : Perm (Fin 16)) ∈ RsubP1)
     (Ψ : c.ModelIso hS Sh1 tr1 yHat1) {b : G} (hb : b ∈ normalizer (S₁ : Set G)) :
     b ∈ normalizer ((c.lift Rm : Subgroup G) : Set G) := by
-  refine L5.mem_normalizer_of_conj_le fun r hr => ?_
+  refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
   have hrS : r ∈ S₁ := R_le_S1 hS hr
   have hbr : b * r * b⁻¹ ∈ S₁ := (mem_normalizer_iff.1 hb r).1 hrS
   obtain ⟨i, hi⟩ := (Ψ.mem_R hrS).1 hr
@@ -245,7 +242,7 @@ end Coord
 
 theorem exists_mul_mem_normalizer_of_sylow {M S₀ : Subgroup G} (hS : IsSylow2In S₀ M) {n : G}
     (hn : ∀ u ∈ M, n * u * n⁻¹ ∈ M) : ∃ u ∈ M, n * u ∈ normalizer (S₀ : Set G) := by
-  have hnN : n ∈ normalizer (M : Set G) := L5.mem_normalizer_of_conj_le hn
+  have hnN : n ∈ normalizer (M : Set G) := mem_normalizer_of_forall_conj_mem hn
   have hM : Hconj n M = M := by
     ext a
     rw [mem_Hconj]
@@ -572,7 +569,7 @@ theorem class0_false_of_sylow
     intro a ha b hb
     obtain ⟨haS, ha'⟩ := (hmemA a).1 ha
     obtain ⟨hbS, hb'⟩ := (hmemA b).1 hb
-    have hc := Glue.R1L_comm_chk
+    have hc := CertificateChecks.Batch5055.R1L_comm_chk_2
     simp only [List.all_eq_true, decide_eq_true_eq] at hc
     have h1 := hc _ ha' _ hb'
     have h2 : Ψ.ψ (⟨a, haS⟩ * ⟨b, hbS⟩) = Ψ.ψ (⟨b, hbS⟩ * ⟨a, haS⟩) := by
@@ -582,7 +579,7 @@ theorem class0_false_of_sylow
     exact h3
   have hab : IsMulCommutative A := ⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩
   have hAne : A ≠ ⊥ := by
-    have hc := Glue.R1L_ne_one_chk
+    have hc := CertificateChecks.Batch5055.R1L_ne_one_chk_3
     simp only [List.any_eq_true, decide_eq_true_eq] at hc
     obtain ⟨r, hr, hr1⟩ := hc
     have hrSh : r ∈ Sh0 := Glue.R1subP_le_Sh0 hr
@@ -607,7 +604,7 @@ theorem class0_false_of_sylow
       exact isConj_iff.2 ⟨g⁻¹, by simp [mul_assoc]⟩
     have haa : Ψ.ψ ⟨a, haS⟩ * Ψ.ψ ⟨a, haS⟩ = 1 := by
       apply Subtype.ext
-      have hsq := Glue.R1L_sq_chk
+      have hsq := CertificateChecks.Batch5055.R1L_sq_chk_4
       simp only [List.all_eq_true, decide_eq_true_eq] at hsq
       rw [Subgroup.coe_mul]
       exact hsq _ ha'
@@ -770,7 +767,7 @@ theorem class0_false_of_not_sylow
         exact h2
       rw [h1]
       exact hRtoR r' hr'0
-    have hsN : (s : G) ∈ c.N := mem_normalizer_of_conj_le fun r hr => by
+    have hsN : (s : G) ∈ c.N := mem_normalizer_of_forall_conj_mem fun r hr => by
       have := hconjR (idx16 (c.rco r))
       rwa [← exists_liftEl c hr] at this
     have hsS₁ : (s : G) ∈ S₁ := mem_of_sylow_normalizes hSylN hS₂p h12 s.2 hsN
@@ -800,7 +797,7 @@ theorem class0_false_of_not_sylow
     rcases hX.e16 ty B hBcard hBsq hBcomm with hRhat | hR1hat
     ·
       have hbN' : b ∈ c.N := by
-        refine mem_normalizer_of_conj_le fun r hr => ?_
+        refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
         obtain ⟨r₀, hr₀, hy⟩ := hRhat _ (hBy r hr)
         have h1 : ψ₂ ⟨b * r * b⁻¹, hbR r hr⟩ = ψ₂ (Subgroup.inclusion h12 (Ψ.ψ.symm r₀)) := by
           rw [hincl, MulEquiv.apply_symm_apply]
@@ -829,7 +826,7 @@ theorem class0_false_of_not_sylow
           rw [this]
           exact (Ψ.ψ.symm g).2)
       have hbb₀ : b₀⁻¹ * b ∈ c.N := by
-        refine mem_normalizer_of_conj_le fun r hr => ?_
+        refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
         obtain ⟨r₁, hr₁, hy⟩ := hR1hat _ (hBy r hr)
         obtain ⟨r₂, hr₂, hmv⟩ := hX.move ty (ψ₂ ⟨b₀, hb₀S₂⟩) hnotrange r₁ hr₁
         have h1 : ψ₂ ⟨b * r * b⁻¹, hbR r hr⟩ =

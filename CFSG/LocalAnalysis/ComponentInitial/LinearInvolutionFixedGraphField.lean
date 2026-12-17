@@ -96,7 +96,7 @@ theorem exists_fixed_perfect_even_fieldAut_dualAut {p e : ℕ} (hU : UnitaryFiel
     refine ⟨toLin_mem_sesqUnitaryGroup ?_, ?_⟩
     · rw [coe_blockGL_eq_diagBlock, diagBlock_map, diagBlock_transpose, diagBlock_mul, hQ1,
         Matrix.map_one _ (map_zero _) (map_one _), transpose_one, Matrix.one_mul, diagBlock_one]
-    · rw [GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply', LinearMap.det_toLin',
+    · rw [GeneralLinearGroup.coe_toLin, Matrix.det_mulVecLin,
         det_blockGL, hQc]
       exact QuaternionMatrices.det_quatI
   refine exists_fixed_perfect_even_of_hom ρ _ ?_ ⟨_, hQmem⟩ ?_ ?_

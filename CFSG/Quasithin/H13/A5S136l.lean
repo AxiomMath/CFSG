@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A5S136j
 public import CFSG.Quasithin.H13.A5S136h
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Remark31Fstar
 public import Certificates.Data.A5
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -257,7 +258,7 @@ theorem oddCoreIn_Gv (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one) :
     rw [e, map_mul, map_inv, S.psi_z, S.psi_v12]
     exact W4_E12_mem
   refine eq_bot_iff.mpr fun y hy => ?_
-  have hyGv : y ∈ Gv := oddCoreIn_le Gv hy
+  have hyGv : y ∈ Gv := E3.oddCoreIn_le Gv hy
   have hc1 : (S.z * S.v12⁻¹) * y = y * (S.z * S.v12⁻¹) :=
     (Subgroup.mem_centralizer_iff.mp (hWC hzv) y hy).symm
   have hc2 : S.v12 * y = y * S.v12 := (Subgroup.mem_centralizer_singleton_iff.mp hyGv).symm
@@ -290,7 +291,7 @@ theorem exists_component_Gv (h1222 : Stmt12_2_2)
     ∃ K : Subgroup G, IsComponentIn K (Subgroup.centralizer ({S.v12} : Set G)) := by
   by_contra hE
   push Not at hE
-  exact hF (DoubleA3.charTwo_of_no_component hE (S.oddCoreIn_Gv h1222 h517))
+  exact hF (Sec1216Gen.charTwo_of_no_component hE (S.oddCoreIn_Gv h1222 h517))
 
 end Setting
 

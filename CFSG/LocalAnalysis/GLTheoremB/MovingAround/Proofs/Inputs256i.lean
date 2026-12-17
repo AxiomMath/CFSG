@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256e2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating_2
 
 public section
 
@@ -41,7 +43,7 @@ theorem isChevSubOrCoprime_map {q p : ℕ} (e : S ≃* T) (β : MulAut S) {J : S
   rcases hJ with hJ | ⟨hsn, hcop⟩
   · exact Or.inl (Inputs256e.isChevSub_map e β hJ)
   · refine Or.inr ⟨?_, ?_⟩
-    · rw [Inputs256e.fixSubgroup_congr]
+    · rw [HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr]
       exact hsn.map (e : S →* T)
     · rw [Subgroup.card_map_of_injective e.injective]
       exact hcop
@@ -121,7 +123,7 @@ theorem qGenCoprime_of_centralQuotient {q p : ℕ} (π : X →* T) (hπ : Functi
         (IsSubnormal.step hNC hNn (IsSubnormal.refl _))
     rcases hF i with ⟨hFq, hFchev⟩ | hFcop
     · obtain ⟨hq, ⟨e⟩⟩ := Inputs256e.centralImage_facts π hker hFq
-      exact Or.inl ⟨hsn, hq, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr e hFchev⟩
+      exact Or.inl ⟨hsn, hq, GLTheoremA.I141F.isChevSimple_congr' e hFchev⟩
     · exact Or.inr ⟨hsn, Nat.Coprime.coprime_dvd_left (Subgroup.card_map_dvd (F i) π) hFcop⟩
   have hle : (⨆ i, F i).map π ≤ ⨆ (J : Subgroup T) (_ : IsChevSubOrCoprime q p β J), J := by
     rw [Subgroup.map_iSup]
@@ -317,7 +319,7 @@ theorem oPrimeResidualOf_le_of_qGenCoprime {p q : ℕ} (hp : p.Prime) (hq : q.Pr
         (_ : (IsSubnormal L (fixSubgroup α) ∧ CFSG.Open.IsQuasisimple L ∧
           IsChevSimple q (L ⧸ Subgroup.center L)) ∨
           (IsSubnormal L (fixSubgroup α) ∧ Nat.Coprime p (Nat.card L))) => L) L
-        (Or.inl ⟨hLsn, hLq, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr e.symm hJchev⟩)
+        (Or.inl ⟨hLsn, hLq, GLTheoremA.I141F.isChevSimple_congr' e.symm hJchev⟩)
         le_rfl)
     · obtain ⟨L, hLsn, hLmap, hLpow⟩ := exists_coprime_lift π hπs hkerπ.le α β hπβ hJsn
         (by rw [hkerπ]; exact hcopZp _ hJcop)
@@ -344,12 +346,12 @@ theorem oPrimeResidualOf_le_of_qGenCoprime {p q : ℕ} (hp : p.Prime) (hq : q.Pr
           (L.map F) ⟨?_, ?_⟩ le_rfl)
         · exact CFSG.LocalAnalysis.GLTheoremA.S10.glaPComponent_of_quasisimple hp hsn hq' hpL
         · obtain ⟨e'⟩ := Inputs256e.nonempty_pSimple_equiv hp hq' hpL
-          exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr (e₂.trans e') hLchev
+          exact GLTheoremA.I141F.isChevSimple_congr' (e₂.trans e') hLchev
       · exact le_sup_of_le_left
-          (Inputs256e.le_glaPPrimeCoreOf_of_isSubnormal' hp hsn
+          (Prop95Parts.Input18.le_glaPPrimeCoreOf_of_coprime hp hsn
             (Inputs256e.coprime_card_of_perfect hq'.1 hp hpL))
     · have hsn : IsSubnormal (L.map F) C := by rw [← hFC]; exact hLsn.map F
-      refine le_sup_of_le_left (Inputs256e.le_glaPPrimeCoreOf_of_isSubnormal' hp hsn ?_)
+      refine le_sup_of_le_left (Prop95Parts.Input18.le_glaPPrimeCoreOf_of_coprime hp hsn ?_)
       rw [Subgroup.card_map_of_injective hFinj]
       exact hLcop
   have hMR : M.map F ≤ R := by
@@ -462,8 +464,8 @@ theorem barX_le_iSup_glaPComponent_of_gen {p q : ℕ} (hp : p.Prime) {a : G} {K 
     have hcomp := CFSG.LocalAnalysis.GLTheoremA.S10.glaPComponent_of_quasisimple hp hsn hq' hpL
     obtain ⟨e'⟩ := Inputs256e.nonempty_pSimple_equiv hp hq' hpL
     have hchev : IsChevSimple q (barOf p (L.map F) ⧸ Subgroup.center (barOf p (L.map F))) :=
-      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr (e₂.trans e')
-        (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr e.symm hJchev)
+      GLTheoremA.I141F.isChevSimple_congr' (e₂.trans e')
+        (GLTheoremA.I141F.isChevSimple_congr' e.symm hJchev)
     have hLR : L.map F ≤ R₂ := by
       rw [hR₂]
       refine le_iSup_of_le z (le_iSup_of_le hz (le_iSup_of_le hz1 ?_))
@@ -513,8 +515,8 @@ theorem false_of_ambiguousChev_three
     · omega
     · omega
     · omega
-    · have h := (Inputs256e.sq_dvd_card_mulAut hp hK e hA0el hA0r hN hF).trans InputsSeitz.card_mulAut_alt6_dvd
-      exact Inputs256e.not_sq_dvd_1440 hp hp2 hp3 h
+    · have h := (Inputs256e.sq_dvd_card_mulAut hp hK e hA0el hA0r hN hF).trans RankThreeUC.AGL81C.NineSixKFact.card_mulAut_alt_six_dvd
+      exact not_sq_dvd_1440 hp hp2 hp3 h
     · omega
   | lie d =>
     obtain ⟨d1, hv⟩ := d
@@ -538,7 +540,7 @@ theorem false_of_ambiguousChev_three
           exact h3
         rw [CFSG.GH74.GLS.IVK.Proofs2.ivk93m12_card_aut_psl2, hAutF, hF8] at h
         norm_num at h
-        exact Inputs256e.not_sq_dvd_1512 hp hp2 hp3 h
+        exact not_sq_dvd_1512 hp hp2 hp3 h
       · simp [CFSG.Yardstones.Md0ec50421ce4.ambiguousChev] at hi
     | twistedA k Q =>
       rcases k with _ | _ | _ | _ | k

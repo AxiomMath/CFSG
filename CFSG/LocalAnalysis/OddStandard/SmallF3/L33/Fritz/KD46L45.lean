@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD46T1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD46Count
+import CFSG.Mathlib.Data.Fintype.Prod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -9,15 +11,6 @@ namespace CFSG.OddStandard.SmallF3.L33.KD.KD46
 open CFSG.ComponentClassification.HSFLit
 
 open CFSG Subgroup Equiv SD SDKD
-
-theorem four_dvd_filter : ∀ P : Fin 2 → Fin 2 → Bool,
-    4 ∣ ((Finset.univ : Finset (Fin 2 × Fin 2 × Fin 2 × Fin 2)).filter
-      fun v => P v.2.2.1 v.2.2.2).card := by decide
-
-theorem word_E_ψ_inj : ∀ e : ZMod 8, dbit8 e = 0 → ∀ a b l a' b' l' : Fin 2,
-    z8 ^ (a : ℕ) * aff8 (-1) e ^ (b : ℕ) * k8 ^ (l : ℕ) =
-      z8 ^ (a' : ℕ) * aff8 (-1) e ^ (b' : ℕ) * k8 ^ (l' : ℕ) → a = a' ∧ b = b' ∧ l = l' := by
-  decide
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L}
   {C : A.CaseKD} (S : KDBase A C)
@@ -48,7 +41,7 @@ theorem wy_injective : Function.Injective (wy S) := by
       ψX_pow (y_mem_T S), ψX_pow A.t_mem_T, ψX_pow (k_mem_T S), ψ_z, hψy, ψX_t, ψ_k, one_pow,
       mul_one]
   rw [hw, hw] at hψ
-  obtain ⟨rfl, rfl, rfl⟩ := word_E_ψ_inj e he a b l a' b' l' hψ
+  obtain ⟨rfl, rfl, rfl⟩ := KD46.word_E_ψ_inj e he a b l a' b' l' hψ
   have h' : t ^ (c : ℕ) = t ^ (c' : ℕ) := by
     simp only [wy] at h
     exact mul_left_cancel (mul_right_cancel h)
@@ -56,8 +49,8 @@ theorem wy_injective : Function.Injective (wy S) := by
     rcases Fin.exists_fin_two.mp ⟨c, rfl⟩ with rfl | rfl <;>
       rcases Fin.exists_fin_two.mp ⟨c', rfl⟩ with rfl | rfl
     · rfl
-    · exact absurd (by simpa using h') (t_ne_one' (A := A)).symm
-    · exact absurd (by simpa using h') (t_ne_one' (A := A))
+    · exact absurd (by simpa using h') (SD.t_ne_one (A := A)).symm
+    · exact absurd (by simpa using h') (SD.t_ne_one (A := A))
     · rfl
   rw [hc]
 
@@ -160,7 +153,7 @@ theorem conjTo_mul_z_iff (htz : ConjTo t (t * S.z)) {b : X} (hb : b ∈ S.B) :
   constructor
   · intro h
     have := key (mul_mem (mem_B_z S) hb) h
-    rwa [← mul_assoc, ← pow_two, z_sq S, one_mul] at this
+    rwa [← mul_assoc, ← pow_two, KD7.z_sq S, one_mul] at this
   · exact key hb
 
 theorem two_mul_card_T_le (htz : ConjTo t (t * S.z)) :
@@ -227,7 +220,7 @@ theorem two_dvd_index (hnot : ¬ SectRank4 X) : 2 ∣ (centralizer ({t} : Set X)
   have hX : Nat.card X = Nat.card H * H.index := (H.card_mul_index).symm
   have hidx0 : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hv : (Nat.card X).factorization 2 = (Nat.card H).factorization 2 := by
-    rw [hX, Nat.factorization_mul Nat.card_pos.ne' hidx0, Finsupp.add_apply,
+    rw [hX, Nat.factorization_mul Nat.card_pos.ne' hidx0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd h2, add_zero]
   have hT : Nat.card A.T = 2 ^ (Nat.card X).factorization 2 := by
     rw [hv]; exact card_T_eq_two_pow (A := A)
@@ -241,7 +234,7 @@ theorem four_dvd_index [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
   by_contra h4
   set H := centralizer ({t} : Set X) with hH
   have h2 : 2 ∣ H.index := two_dvd_index (A := A) hnot
-  have hmod := (card_Om_modEq_index hnab (t_sq' (A := A))).symm.trans (card_Om_modEq S)
+  have hmod := (card_Om_modEq_index hnab (SD.t_sq (A := A))).symm.trans (card_Om_modEq S)
   have htz : ConjTo t (t * S.z) := by
     by_contra hn
     simp only [hn, ↓reduceIte, add_zero] at hmod
@@ -264,7 +257,7 @@ theorem four_dvd_index [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
     omega
   have hX2 : 2 ^ (Nat.card X).factorization 2 = 2 * Nat.card A.T := by
     rw [show Nat.card X = Nat.card H * H.index from (H.card_mul_index).symm,
-      Nat.factorization_mul Nat.card_pos.ne' hidx0, Finsupp.add_apply, hvidx, pow_add, pow_one,
+      Nat.factorization_mul Nat.card_pos.ne' hidx0, add_apply, hvidx, pow_add, pow_one,
       card_T_eq_two_pow (A := A), mul_comm]
   obtain ⟨T₁, hT₁p, hTT₁, -, -, -, hlt, -⟩ := exists_T₁ S hnot
   have hT₁ : Nat.card T₁ = 2 * Nat.card A.T := by
@@ -331,7 +324,7 @@ theorem four_dvd_index [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
     refine ⟨r * e' * r⁻¹, hr', ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
-  have hEel : ElemAbelianTwo E := elem_map (elem_E S S.y_mem S.y_sq) g
+  have hEel : ElemAbelianTwo E := ElemAbelianTwo.map_conj (elem_E S S.y_mem S.y_sq) g
   have hE16 : Nat.card E = 16 := by
     rw [hE, card_map_of_injective (MulAut.conj g).injective, card_E₁]
   have hdT₁ : S.d ∈ T₁ := hTT₁ (d_mem_T S)
@@ -339,11 +332,11 @@ theorem four_dvd_index [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
     intro hle
     rcases eq_E_of_card S hle hEel hE16 with h | h
     · apply d_not_mem_TE S
-      refine mem_TE_of_mem_normalizer_E₁ S (d_mem_T S) (mem_normalizer_of_conj_mem fun e he => ?_)
+      refine mem_TE_of_mem_normalizer_E₁ S (d_mem_T S) (mem_normalizer_of_forall fun e he => ?_)
       rw [← h] at he ⊢
       exact hT₁E _ hdT₁ e he
     · apply d_not_mem_TE S
-      refine mem_TE_of_mem_normalizer_E₂ S (d_mem_T S) (mem_normalizer_of_conj_mem fun e he => ?_)
+      refine mem_TE_of_mem_normalizer_E₂ S (d_mem_T S) (mem_normalizer_of_forall fun e he => ?_)
       rw [← h] at he ⊢
       exact hT₁E _ hdT₁ e he
   have htE : t ∉ E := by

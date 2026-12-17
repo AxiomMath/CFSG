@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Lifted.Lem31c
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Closed2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Glue1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -62,7 +65,7 @@ theorem ii4_ord4_R_of_II4 (hII : II4_4_4_center) (hlift : II4_ord4_lift) : II4_o
   have hdec : ∀ u ∈ (S ⊓ K) ⊔ (S ⊓ cSec K), u * u = 1 → u ≠ 1 → u ≠ z →
       ∃ p ∈ S ⊓ K, ∃ q ∈ S ⊓ cSec K, u = p * q ∧ p * p = z ∧ q * q = z := by
     intro u hu hu2 hu1 huz
-    obtain ⟨p, hp, q, hq, rfl⟩ := M.mem_sup_of_commute (fun a ha b hb => h.comm_PQ ha hb) hu
+    obtain ⟨p, hp, q, hq, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb => h.comm_PQ ha hb) hu
     have hpq := h.comm_PQ hp hq
     have hsq : (p * p) * (q * q) = 1 := by
       calc (p * p) * (q * q) = (p * q) * (p * q) := by
@@ -113,7 +116,7 @@ theorem ii4_ord4_R_of_II4 (hII : II4_4_4_center) (hlift : II4_ord4_lift) : II4_o
     rcases hxcases with h1 | h1
     · rw [h1]; exact one_mem _
     · rw [h1]; exact hzP
-  have hpzc : p' * z = z * p' := M.centralizer_comm (h.K_le_C hp'.2)
+  have hpzc : p' * z = z * p' := commute_t_of_mem_C (h.K_le_C hp'.2)
   set p'' : G := p' * (q' * q⁻¹) with hp''
   have hp''P : p'' ∈ S ⊓ K := (S ⊓ K).mul_mem hp' hxP
   have hp''z : p'' * p'' = z := by
@@ -163,7 +166,7 @@ theorem ii4_ord4_R_of_II4 (hII : II4_4_4_center) (hlift : II4_ord4_lift) : II4_o
     rw [e]
     exact h2
   obtain ⟨g, -, hg⟩ := exists_conj_of_mul_mem_odd (O := pPrimeCoreOf 2 K)
-    (TwoThin.card_pPrimeCoreOf_odd K) hw₁2 hw'2 hw₁1 hw'1 hnormO hxO
+    (Stage2.Signalizer.L52Two.odd_card_O K) hw₁2 hw'2 hw₁1 hw'1 hnormO hxO
   refine isConj_iff.2 ⟨g * k, ?_⟩
   calc g * k * (p * q) * (g * k)⁻¹ = g * (k * (p * q) * k⁻¹) * g⁻¹ := by group
     _ = p' * q' := hg

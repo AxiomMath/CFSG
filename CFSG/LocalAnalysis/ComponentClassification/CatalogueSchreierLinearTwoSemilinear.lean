@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2Subgroups
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -13,27 +14,6 @@ open CFSG.GorensteinWalter
 open scoped commutatorElement
 
 universe u v
-
-theorem fieldAut_isCyclic (K : Type u) [Field K] [Finite K] :
-    IsCyclic (K ≃+* K) := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hpchar, n, hp, _hcard⟩ := FiniteField.card' K
-  let : Fact p.Prime := ⟨hp⟩
-  let : CharP K p := hpchar
-  let : Algebra (ZMod p) K := ZMod.algebra K p
-  let e : (K ≃+* K) ≃* (K ≃ₐ[ZMod p] K) := {
-    toFun := fun sigma =>
-      AlgEquiv.ofRingEquiv (f := sigma) (by
-        intro x
-        have h :
-            (sigma.toRingHom.comp (algebraMap (ZMod p) K) : ZMod p →+* K) =
-              algebraMap (ZMod p) K := RingHom.ext_zmod _ _
-        exact DFunLike.congr_fun h x)
-    invFun := fun sigma => sigma.toRingEquiv
-    left_inv := by intro sigma; ext x; rfl
-    right_inv := by intro sigma; ext x; rfl
-    map_mul' := by intro sigma tau; ext x; rfl }
-  exact e.isCyclic.mpr inferInstance
 
 theorem pglPSLRange_normal (K : Type u) [Field K] :
     (Matrix.ProjectiveSpecialLinearGroup.toPGL
@@ -154,3 +134,15 @@ theorem secondDerived_eq_bot_of_surjective
 end
 
 end CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K]
+
+public theorem commute_ringEquiv (a b : K ≃+* K) : a * b = b * a := by
+  have := isCyclic_ringAut (K := K)
+  exact (IsCyclic.commGroup (α := K ≃+* K)).mul_comm a b
+
+end CFSG.LocalAnalysis.GLTheoremA

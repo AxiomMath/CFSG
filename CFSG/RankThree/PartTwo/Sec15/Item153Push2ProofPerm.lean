@@ -116,7 +116,7 @@ theorem pow_four_of_isPGroup (hn : n < 8) {Q : Subgroup (Perm (Fin n))} (hQ : Is
     obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
       ((Equiv.Perm.dvd_of_mem_cycleType hm).trans hdvd)
     have hle : 2 ^ i ≤ n :=
-      (Equiv.Perm.le_card_support_of_mem_cycleType hm).trans
+      (Equiv.Perm.le_card_supportFinset_of_mem_cycleType hm).trans
         ((Finset.card_le_univ _).trans (by rw [Fintype.card_fin]))
     have hi : i ≤ 2 := by
       by_contra hlt

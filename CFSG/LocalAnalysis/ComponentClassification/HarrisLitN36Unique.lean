@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36Reduce
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5Suz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,28 +16,6 @@ open scoped commutatorElement Pointwise
 section Lift
 
 variable {A B : Type} [Group A] [Group B]
-
-theorem map_subtype_normal' {N : Subgroup A} [N.Normal] (M : Subgroup N) [hM : M.Characteristic] :
-    (M.map N.subtype).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  obtain ⟨k, hk, rfl⟩ := hx
-  have hfix := hM.fixed (MulAut.conjNormal (H := N) g⁻¹)
-  have hk' : (MulAut.conjNormal (H := N) g k) ∈ M := by
-    have he : (MulAut.conjNormal (H := N) g⁻¹).toMonoidHom (MulAut.conjNormal (H := N) g k) =
-        k := by
-      ext
-      simp
-    have h1 : (MulAut.conjNormal (H := N) g k) ∈
-        M.comap (MulAut.conjNormal (H := N) g⁻¹).toMonoidHom := by
-      rw [mem_comap, he]
-      exact hk
-    rwa [hfix] at h1
-  exact ⟨_, hk', by simp [MulAut.conjNormal_apply]⟩
-
-theorem commutatorElement_center_mul_left {c x y : A} (hc : c ∈ center A) :
-    ⁅c * x, y⁆ = ⁅x, y⁆ := by
-  have h := commutatorElement_center_mul (G := A) (x := x) (y := y) hc (one_mem _)
-  rwa [one_mul] at h
 
 theorem commutatorElement_mem_pPrimeCore [Finite A] (f : A →* B) (hf : Function.Surjective f)
     (hker : f.ker ≤ center A) (h2 : IsPGroup 2 f.ker) {x : A} (hx : f x ∈ pPrimeCore 2 B)
@@ -96,12 +77,12 @@ theorem commutatorElement_mem_pPrimeCore [Finite A] (f : A →* B) (hf : Functio
     rw [e]
     exact M.mul_mem (M.mul_mem hm' hm) (M.inv_mem hm')
   have hMO : M ≤ pPrimeCore 2 N := by
-    refine le_pPrimeCore_of_normal_coprime hMn ?_
+    refine LocalAnalysis.ComponentInitial.le_pPrimeCore hMn ?_
     rw [hMcard, hindex]
     exact pPrimeCore_coprime_card
-  have hON : ((pPrimeCore 2 N).map N.subtype).Normal := map_subtype_normal' _
+  have hON : ((pPrimeCore 2 N).map N.subtype).Normal := map_normal_of_characteristic _
   have hONA : (pPrimeCore 2 N).map N.subtype ≤ pPrimeCore 2 A := by
-    refine le_pPrimeCore_of_normal_coprime hON ?_
+    refine LocalAnalysis.ComponentInitial.le_pPrimeCore hON ?_
     rw [Subgroup.card_map_of_injective N.subtype_injective]
     exact pPrimeCore_coprime_card
   obtain ⟨s, hs, m, hm, hsm⟩ := hdecomp ⟨x, hx⟩
@@ -110,7 +91,7 @@ theorem commutatorElement_mem_pPrimeCore [Finite A] (f : A →* B) (hf : Functio
     simpa using h1.symm
   have hmO : (m : A) ∈ (pPrimeCore 2 N).map N.subtype := ⟨m, hMO hm, rfl⟩
   have hsZ : (s : A) ∈ center A := hker hs
-  rw [hx', commutatorElement_center_mul_left hsZ, commutatorElement_def]
+  rw [hx', commutatorElement_central_left hsZ, commutatorElement_def]
   apply hONA
   have hy : y * (m : A)⁻¹ * y⁻¹ ∈ (pPrimeCore 2 N).map N.subtype :=
     hON.conj_mem _ (inv_mem hmO) y
@@ -123,7 +104,7 @@ theorem isQuasisimple_quot_of_central_two [Finite A] (f : A →* B) (hf : Functi
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite B := Finite.of_surjective f hf
   have hOA : (pPrimeCore 2 A).map f ≤ pPrimeCore 2 B :=
-    le_pPrimeCore_of_normal_coprime ((pPrimeCore_normal (p := 2) (G := A)).map f hf)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore ((pPrimeCore_normal (p := 2) (G := A)).map f hf)
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd _ _) pPrimeCore_coprime_card)
   let h := QuotientGroup.map (pPrimeCore 2 A) (pPrimeCore 2 B) f (map_le_iff_le_comap.mp hOA)
   have hh : Function.Surjective h := by
@@ -156,12 +137,6 @@ end Lift
 
 variable {G : Type} [Group G]
 
-theorem commutator_self_le (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem eq_bar_of_isTwoComponentIn [Finite G] (hO : pPrimeCore 2 G = ⊥) {τ : MulAut G}
     {K : Subgroup G} (huniq : ∀ K' : Subgroup G, IsTwoComponentIn K' (fixedPoints τ) → K' = K)
     {J : Subgroup (G ⧸ center G)} (hJ : IsTwoComponentIn J (fixedPoints (quotAut τ))) :
@@ -183,7 +158,7 @@ theorem eq_bar_of_isTwoComponentIn [Finite G] (hO : pPrimeCore 2 G = ⊥) {τ : 
       obtain ⟨x, hx, rfl⟩ := hJD hj
       exact ⟨x, ⟨hx, hj⟩, rfl⟩
   set J₁ : Subgroup G := ⁅J₀, J₀⁆ with hJ₁
-  have hJ₁J₀ : J₁ ≤ J₀ := commutator_self_le J₀
+  have hJ₁J₀ : J₁ ≤ J₀ := sd_commutator_self_le J₀
   have hJ₁map : J₁.map π = J := by
     rw [hJ₁, map_commutator, hJ₀map, hJperf]
   have hJ₀le : J₀ ≤ J₁ ⊔ center G := by
@@ -196,7 +171,7 @@ theorem eq_bar_of_isTwoComponentIn [Finite G] (hO : pPrimeCore 2 G = ⊥) {τ : 
     have := mul_mem_sup hy hk
     rwa [mul_inv_cancel_left] at this
   have hJ₁perf : ⁅J₁, J₁⁆ = J₁ := by
-    apply le_antisymm (commutator_self_le J₁)
+    apply le_antisymm (sd_commutator_self_le J₁)
     rw [hJ₁]
     refine (commutator_mono hJ₀le hJ₀le).trans ?_
     rw [Subgroup.commutator_le]
@@ -257,7 +232,7 @@ theorem eq_bar_of_isTwoComponentIn [Finite G] (hO : pPrimeCore 2 G = ⊥) {τ : 
     exact Subtype.ext (mem_center_iff.mp ((hgker k).mp hk) w)
   have h2 : IsPGroup 2 g.ker := by
     intro k
-    obtain ⟨n, hn⟩ := center_isPGroup hO ⟨(k : ↥J₁), (hgker k).mp k.2⟩
+    obtain ⟨n, hn⟩ := OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO ⟨(k : ↥J₁), (hgker k).mp k.2⟩
     refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
     have := congrArg Subtype.val hn
     simpa using this

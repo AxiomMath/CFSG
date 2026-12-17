@@ -17,6 +17,7 @@ public import CFSG.GH74.GLS.Stage2.Local.P34S5A
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CoatomAbs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Abs
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -37,13 +38,10 @@ theorem hw : (23 : ℕ) < 2 ^ 5 := by norm_num
 
 theorem valid : ValidSchreier m23Certificate := chainK_valid chainQ (by decide) (by decide)
 
-theorem and_of_bAnd {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> simp_all
-
 theorem prep_word {wd : List ℤ} {P : ℕ} (h : bAnd(abOK wd, Nat.beq (abWordK 23 5 (mask 5)
     (pidn 23 5) (M23Q.S 0) (M23Q.SI 0) (M23Q.S 1) (M23Q.SI 1) wd) P) = true) :
     PRep 23 5 P (evalCodes [m23PermA, m23PermB] wd) :=
-  prep_of_imageList (img_word (and_of_bAnd h).1 (and_of_bAnd h).2)
+  prep_of_imageList (img_word (KC.Benes.andB_true h).1 (KC.Benes.andB_true h).2)
 
 abbrev u : Equiv.Perm (Fin 23) := m23InvReps.getD 0 1
 
@@ -60,7 +58,7 @@ theorem beq_mul {P Q R S : ℕ} {a b c d : Equiv.Perm (Fin 23)} (hP : PRep 23 5 
 theorem pow_eq_one {P : ℕ} {g : Equiv.Perm (Fin 23)} (hP : PRep 23 5 P g) {e : ℕ}
     (h : Nat.beq (powK 23 5 (mask 5) (pidn 23 5) P e) (pidn 23 5) = true) : g ^ e = 1 := by
   obtain ⟨p1, s1⟩ := prep_powK szOK' hP e
-  rw [beq_eq_decide (by norm_num) p1 (prep_pidn (by norm_num) (by norm_num)) s1
+  rw [CFSG.KS.SporSch.MOC.beq_prep (by norm_num) p1 (prep_pidn (by norm_num) (by norm_num)) s1
     (PF.pidn_shr (by norm_num) (by norm_num))] at h
   exact of_decide_eq_true h
 
@@ -176,9 +174,9 @@ theorem rowOK_of (r : Row) {OG : List ℕ} (hr : (r.prime, r.prime ^ r.pexp, OG)
   unfold rowOK
   simp only [Bool.and_eq_true, List.all_eq_true, bne_iff_ne, ne_eq, beq_iff_eq]
   refine ⟨⟨⟨⟨?_, hodd⟩, by rw [hord]; exact hcube⟩, fun g hg => ?_⟩, fun T hT => ?_⟩
-  · rw [tblEq_eq_iff (Rep.compT (hrep u) (hrep u)) (Rep.idT hn)]
+  · rw [Tbl.tblEq_iff_eq (Rep.compT (hrep u) (hrep u)) (Rep.idT hn)]
     have h := uSq
-    rw [beq_eq_decide (by norm_num) (prep_pcomp hn pU pU) (prep_pidn (by norm_num) (by norm_num))
+    rw [CFSG.KS.SporSch.MOC.beq_prep (by norm_num) (prep_pcomp hn pU pU) (prep_pidn (by norm_num) (by norm_num))
       (PF.pcomp_shr _ _ hn (by norm_num)) (PF.pidn_shr (by norm_num) (by norm_num))] at h
     exact of_decide_eq_true h
   · obtain ⟨i, hi, pg⟩ := mem_of_forall₂ hOG hg
@@ -186,7 +184,7 @@ theorem rowOK_of (r : Row) {OG : List ℕ} (hr : (r.prime, r.prime ^ r.pexp, OG)
     rw [commT_eq (hrep u) (hrep g), decide_eq_true_eq,
       powFixW_iff perm_faithful (List.Forall₂.cons (hrep g) List.Forall₂.nil)]
     exact ⟨beq_mul pU pg pg pU h1, by simpa using pow_eq_one pg h2⟩
-  · obtain ⟨x, hx, hTx⟩ := exists_of_mem_left_forall₂
+  · obtain ⟨x, hx, hTx⟩ := CFSG.exists_of_forall₂
       (forall₂_candAllT hn m23Certificate rfl (hrep u)) hT
     rw [List.mem_reverse, List.mem_filter, decide_eq_true_eq, mem_enumeration_iff _ valid] at hx
     obtain ⟨hxG, hsq⟩ := hx
@@ -251,7 +249,7 @@ theorem chainH : ChainK 23 5 hGens c3ChainWords (#v[3, 5] : Vector (Fin 23) 2)
   have hj3 : j < 3 := by simpa [hGens, c3Words] using hj
   rw [getD_map_eval]
   have h := allN_spec bH j hj3
-  exact img_word (and_of_bAnd h).1 (and_of_bAnd h).2
+  exact img_word (KC.Benes.andB_true h).1 (KC.Benes.andB_true h).2
 
 abbrev HQ : RawSchreierDatum 23 := certificate (by decide) hGens c3ChainWords #v[3, 5] (by decide)
 
@@ -285,7 +283,7 @@ theorem H_eq : HQ.originalSubgroup =
 theorem canon_ne {P Q : ℕ} {g h : Equiv.Perm (Fin 23)} (hP : PRep 23 5 P g) (hQ : PRep 23 5 Q h)
     (sP : P >>> (23 * 5) = 0) (sQ : Q >>> (23 * 5) = 0) (hne : (Nat.beq P Q).not = true) :
     g ≠ h := by
-  rw [beq_eq_decide (by norm_num) hP hQ sP sQ] at hne
+  rw [CFSG.KS.SporSch.MOC.beq_prep (by norm_num) hP hQ sP sQ] at hne
   simpa using hne
 
 theorem cf67 : Certificates.CF67.M23.m23CF67OK = true := by
@@ -307,15 +305,15 @@ theorem cf67 : Certificates.CF67.M23.m23CF67OK = true := by
     exact beq_mul pA0 pB0 pB0 pA0 f3
   · cases h : tblEq 23 (toTable a0) (idT 23)
     · rfl
-    · exact absurd ((tblEq_eq_iff (hrep a0) (Rep.idT hn)).1 h) (canon_ne pA0 pId sA sId f4)
+    · exact absurd ((Tbl.tblEq_iff_eq (hrep a0) (Rep.idT hn)).1 h) (canon_ne pA0 pId sA sId f4)
   · cases h : tblEq 23 (toTable b0) (Certificates.CF67.cf67PowT 23 (toTable a0) i)
     · rfl
     · obtain ⟨p1, s1⟩ := prep_powK szOK' pA0 i
-      exact absurd ((tblEq_eq_iff (hrep b0) (rep_powT hn (hrep a0) i)).1 h)
+      exact absurd ((Tbl.tblEq_iff_eq (hrep b0) (rep_powT hn (hrep a0) i)).1 h)
         (canon_ne pB0 p1 sB s1 (allN_spec f5 i hi))
   · rw [checksQ.2]
     decide
-  · obtain ⟨g, hg, hTg⟩ := exists_of_mem_left_forall₂
+  · obtain ⟨g, hg, hTg⟩ := CFSG.exists_of_forall₂
       (forall₂_commAllT hn m23Certificate rfl (hrep a0) (hrep b0)) hT
     rw [List.mem_reverse, List.mem_filter, decide_eq_true_eq, mem_enumeration_iff _ valid] at hg
     obtain ⟨hgG, hga, hgb⟩ := hg

@@ -25,8 +25,6 @@ public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimLieGeneric
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimThree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Omega8Assembly
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CommutatorFixed
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FixedPointsTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.OddTwoImages
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRKill3
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.AltBigVector
@@ -40,6 +38,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.S
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.TwoImageLowRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionComponent
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -53,25 +53,6 @@ open CFSG.Assembly CFSG.StandardType CFSG.Yardstones.Md0ec50421ce4
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Open CFSG.Adapters.RankTwoModelTransports
 open CFSG.ComponentClassification.PresentationLocal
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsUThreeThree)
-
-theorem solv_of_natCard {G : Type*} [Group G] [Finite G] {p q a b : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) : Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card, h])
-
-theorem nonab_of_simple {X : Type} [Group X] [Finite X] (hs : IsSimpleGroup X)
-    (hp : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have : IsMulCommutative X := ⟨⟨hc⟩⟩
-  exact hp (Group.is_simple_iff_prime_card.mp hs)
-
-theorem chevSimple_of_equiv {S T : Type} [Group S] [Group T] (e : S ≃* T) (h : IsChevSimple 2 T) :
-    IsChevSimple 2 S := by
-  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.trans f⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.trans f⟩⟩
 
 theorem chevSimple_alt {R : Type} [Group R] {n : ℕ} (hn : 5 ≤ n) (h : n = 5 ∨ n = 6 ∨ n = 8)
     (e : R ≃* alternatingGroup (Fin n)) : IsChevSimple 2 R := by
@@ -121,7 +102,7 @@ theorem solvable_A11 (D : Type) [Group D]
   have : Finite (LargeEvenSLGroup (Fin (1 + 1)) K) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hs : Group.IsSolvable (LargeEvenSLGroup (Fin (1 + 1)) K) :=
-    solv_of_natCard Nat.prime_two Nat.prime_three (by norm_num) hcard
+    SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) hcard
   have : Group.IsSolvable (LargeEvenProj (LargeEvenSLGroup (Fin (1 + 1)) K)) :=
     inferInstanceAs (Group.IsSolvable (_ ⧸ _))
   exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
@@ -140,7 +121,7 @@ theorem solvable_twA21 (D : Type) [Group D]
   have : Finite (LargeEvenSUGroup (Fin (2 + 1)) K (2 ^ 1)) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hs : Group.IsSolvable (LargeEvenSUGroup (Fin (2 + 1)) K (2 ^ 1)) :=
-    solv_of_natCard Nat.prime_two Nat.prime_three (by norm_num) hcard
+    SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) hcard
   have : Group.IsSolvable (LargeEvenProj (LargeEvenSUGroup (Fin (2 + 1)) K (2 ^ 1))) :=
     inferInstanceAs (Group.IsSolvable (_ ⧸ _))
   exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
@@ -155,7 +136,7 @@ theorem datumCore_sp21 {t : LargeEvenLieTag} (ht : t = .B ∨ t = .C) (D : Type)
   obtain ⟨eP⟩ := nonempty_largeEvenProj_equiv_of_card_two hK2 (LargeEvenSpGroup K 2)
   obtain ⟨eS⟩ := nonempty_largeEvenSpGroup_equiv_sympFour hK2
   let eD : D ≃* ↥sympFour := (e'.trans eP).trans eS
-  obtain ⟨eC⟩ := nonempty_commutator_equiv eD
+  obtain ⟨eC⟩ := nonempty_commutator_mulEquiv eD
   let eE : ↥(commutator D) ≃* alternatingGroup (Fin 6) := eC.trans commutatorEquivAlternating
   have hsimple : IsSimpleGroup ↥(commutator D) :=
     haveI : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
@@ -191,13 +172,13 @@ theorem solvable_twB2 (D : Type) [Group D]
   rw [ha] at hK e
   have hK' : Nat.card K = 2 ^ (2 * 0 + 1) := hK
   have hcard : Nat.card (LargeEvenSzGroup 0 K) = 2 ^ 2 * 5 ^ 1 := by
-    rw [largeEvenSzGroup_eq]
+    rw [Assembly.largeEvenSzGroup_eq_suzukiGroup]
     have := CFSG.LieType.Ree.suzuki_order (a := 0) (K := K) hK'
     rw [this]
     norm_num
   have : Finite (LargeEvenSzGroup 0 K) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hs : Group.IsSolvable (LargeEvenSzGroup 0 K) :=
-    solv_of_natCard Nat.prime_two (by norm_num : Nat.Prime 5) (by norm_num) hcard
+    SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two (by norm_num : Nat.Prime 5) (by norm_num) hcard
   have : Group.IsSolvable (LargeEvenCenterQuot (LargeEvenSzGroup 0 K)) :=
     inferInstanceAs (Group.IsSolvable (_ ⧸ _))
   exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
@@ -232,7 +213,7 @@ section G2
 
 theorem datumCore_adjointG2_two {K : Type} [Field K] [Finite K] (hK2 : Nat.card K = 2) :
     DatumCore ↥(adjointGroup .G2 K) := by
-  obtain ⟨eC⟩ := nonempty_commutator_subgroup_equiv (adjointGroup .G2 K)
+  obtain ⟨eC⟩ := commutator_subgroup_equiv (adjointGroup .G2 K)
   let eX : ↥(commutator ↥(adjointGroup .G2 K)) ≃* ↥⁅adjointGroup .G2 K, adjointGroup .G2 K⁆ :=
     eC.symm
   have hL := CFSG.Quasithin.EmptyFaithfulMultiple.g2TwoDerivedUnitaryTransport_holds K hK2

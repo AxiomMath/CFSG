@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K55Frob
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K55Sec
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K55Split
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.L32Core
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 
 public section
 
@@ -81,7 +83,7 @@ theorem exists_k55_setup [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W
     CFSG.elemPow_eq_one_of_isElementaryAbelian (A := A) b (hBA hb)
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := hBA.trans hAN
   have hLB : ⁅L, B⁆ = L := by
-    refine commutator_eq_of_ne_bot hq hBN fun hbot => ?_
+    refine QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hq hBN fun hbot => ?_
     obtain ⟨b, hb, hbc⟩ := Set.not_subset.mp hBU
     obtain ⟨k, hk, u, -, hne⟩ := hmove b hb hbc
     apply hne
@@ -240,7 +242,7 @@ theorem modEmb_of_secIso_bot [Finite W] (ρ : Representation (ZMod 2) G W) {L B 
       rw [secRep_mk, hq, hq]
   refine ⟨M.subtype ∘ₗ qe.toLinearMap ∘ₗ e.toLinearMap, ⟨?_, fun g v => ?_⟩, ?_⟩
   · exact M.injective_subtype.comp (qe.injective.comp e.injective)
-  · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Submodule.subtype_apply]
+  · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Submodule.subtype_apply]
     rw [he g v]
     exact hqe _ _
   · rw [LinearMap.range_comp, LinearMap.range_comp]

@@ -72,10 +72,6 @@ theorem string_D4 {α : Fin 4 → ℤ} (hα : α ∈ d4Roots) (i : Fin 4) (h1 : 
     · intro h
       exact hQ1.2 ⟨by omega, by omega⟩
 
-theorem rootVec_eq_zero_of_not_root {τ : Tag} {R : Type*} [CommRing R] {β : Fin τ.rank → ℤ}
-    (hβ : ¬ IsRoot τ β) : rootVec τ R β = 0 :=
-  dite_eq_right hβ
-
 theorem xOp_rootVec_of_string {τ : Tag} {R : Type*} [CommRing R] (i : Fin τ.rank) (c : R)
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (h1 : α ≠ Pi.single i 1) (h2 : α ≠ -Pi.single i 1)
     (hP : stringUp τ i α ≤ 1) (hPQ : stringUp τ i α = 1 → stringDown τ i α = 0) :
@@ -89,7 +85,7 @@ theorem xOp_rootVec_of_string {τ : Tag} {R : Type*} [CommRing R] (i : Fin τ.ra
   · have hn : ¬ IsRoot τ (α + Pi.single i 1) := fun h => by
       have := (hone.1 h).2
       omega
-    rw [rootVec_eq_zero_of_not_root hn, smul_zero, add_zero]
+    rw [Blueprint.Chevalley.rootVec_of_not_isRoot hn, smul_zero, add_zero]
     simp [h0]
   · rw [h0, Finset.sum_range_succ, Finset.sum_range_one]
     simp [hPQ h0]
@@ -114,7 +110,7 @@ theorem yOp_rootVec_of_string {τ : Tag} {R : Type*} [CommRing R] (i : Fin τ.ra
   · have hn : ¬ IsRoot τ (α - Pi.single i 1) := fun h => by
       have := hone.1 h
       omega
-    rw [rootVec_eq_zero_of_not_root hn, smul_zero, add_zero]
+    rw [Blueprint.Chevalley.rootVec_of_not_isRoot hn, smul_zero, add_zero]
     simp [h0]
   · rw [h0, Finset.sum_range_succ, Finset.sum_range_one]
     simp [hQP h0]

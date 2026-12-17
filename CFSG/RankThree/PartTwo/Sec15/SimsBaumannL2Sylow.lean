@@ -64,7 +64,7 @@ private theorem sbl2_eq_top_of_Qup_le {Y : Subgroup (SL2 F)} (hUY : Qup F ≤ Y)
     (hY : ¬ Y ≤ Bor F) : Y = ⊤ := by
   have hU : ∀ t : F, upperSL t ∈ Y := fun t => hUY (IVK.Proofs2.upperSL_mem_Qup t)
   have hL : ∀ t : F, lowerSL t ∈ Y := by
-    obtain ⟨y, hyY, hyB⟩ := IsConcreteLE.not_le_iff_exists.mp hY
+    obtain ⟨y, hyY, hyB⟩ := not_le_iff_exists_mem_notMem.mp hY
     revert hyY hyB
     refine Matrix.SpecialLinearGroup.fin_two_induction
       (fun y => y ∈ Y → y ∉ Bor F → ∀ z : F, lowerSL z ∈ Y) ?_ y
@@ -98,7 +98,7 @@ private theorem sbl2_sl2_dichotomy [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n
   by_cases hYn : Y ≤ Subgroup.normalizer (U : Set (SL2 F))
   · exact Or.inr hYn
   · left
-    obtain ⟨y, hyY, hyn⟩ := IsConcreteLE.not_le_iff_exists.mp hYn
+    obtain ⟨y, hyY, hyn⟩ := not_le_iff_exists_mem_notMem.mp hYn
     set Y₀ : Subgroup (SL2 F) := Y.comap (MulAut.conj g).toMonoidHom
     have hmem₀ : ∀ x, x ∈ Y₀ ↔ g * x * g⁻¹ ∈ Y := fun x => Iff.rfl
     have hQY₀ : Qup F ≤ Y₀ := by
@@ -273,38 +273,6 @@ private instance sbl2_normal_oResidual (Y : Type) [Group Y] : (oResidual 2 Y).No
     rwa [MulEquiv.orderOf_eq]
   exact key ⟨n, hn, rfl⟩
 
-private theorem sbl2_exists_pow_mem_oResidual {Y : Type} [Group Y] [Finite Y] (x : Y) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ oResidual 2 Y := by
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  refine ⟨k, Subgroup.subset_closure ?_⟩
-  show Nat.Coprime (orderOf (x ^ 2 ^ k)) 2
-  rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) ⟨m, hn⟩, hn,
-    Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm.coprime_two_right
-
-private theorem sbl2_normalizer_le_of_char {S C : Subgroup X} (hCS : C ≤ S)
-    (hC : (C.subgroupOf S).Characteristic) :
-    Subgroup.normalizer (S : Set X) ≤ Subgroup.normalizer (C : Set X) := by
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set X), ∀ c ∈ C, g * c * g⁻¹ ∈ C := by
-    intro g hg c hc
-    have hg' : g⁻¹ ∈ Subgroup.normalizer (S : Set X) := inv_mem hg
-    let φ : ↥S ≃* ↥S :=
-      { toFun := fun s => ⟨g * s * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg s).mp s.2⟩
-        invFun := fun s => ⟨g⁻¹ * s * g, by
-          have := (Subgroup.mem_normalizer_iff.mp hg' s).mp s.2
-          simpa using this⟩
-        left_inv := fun s => by ext; simp [mul_assoc]
-        right_inv := fun s => by ext; simp [mul_assoc]
-        map_mul' := fun a b => by ext; simp [mul_assoc] }
-    have hcS : (⟨c, hCS hc⟩ : ↥S) ∈ C.subgroupOf S := hc
-    exact Subgroup.characteristic_iff_le_comap.mp hC φ hcS
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hg x hx, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 private noncomputable def sbl2_equivSL {n : ℕ}
     (e : ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)) ≃*
       CFSG.Assembly.RankThreeEven.projSL 2 (GaloisField 2 n)) :
@@ -340,7 +308,7 @@ private theorem sbl2_odd_mem_of_isSubnormal {Q : Subgroup X} [Q.Normal] (hQ : Is
     have hxs : x ∈ H ⊔ (M ⊓ Q) := by
       rw [← hxq]
       exact Subgroup.mul_mem_sup hh ⟨hqM, hq⟩
-    obtain ⟨a, ha⟩ := Push153.exists_pow_two_mem_of_sup (hQ.to_le inf_le_right)
+    obtain ⟨a, ha⟩ := Sec3.Sims321.exists_pow_mem_of_sup (hQ.to_le inf_le_right)
       (inf_le_left.trans hMn) hxs
     have hcop : Nat.Coprime (2 ^ a) (orderOf x) := (Nat.Coprime.pow_left a hodd.symm)
     obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
@@ -358,7 +326,7 @@ private theorem sbl2_oResidual_quot :
       (oResidual 2 X).map (QuotientGroup.mk' (CFSG.pCore 2 X)) := by
   refine Push153.oResidual_eq_of_pow (Push153.map_oResidual_le _) fun y => ?_
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 X) y
-  obtain ⟨a, ha⟩ := sbl2_exists_pow_mem_oResidual x
+  obtain ⟨a, ha⟩ := sbkgrp_exists_pow_mem_oResidual x
   exact ⟨a, by rw [← map_pow]; exact ⟨_, ha, rfl⟩⟩
 
 private theorem sbl2_isSylow_image {S : Subgroup X} (hQS : CFSG.pCore 2 X ≤ S)
@@ -461,7 +429,7 @@ private theorem sbl2_cgsIn_ne {S : Subgroup X} {n : ℕ} (hn : 2 ≤ n)
         (le_top : S ⊔ oResidual 2 X ⊔ CFSG.pCore 2 X ≤ ⊤)
         (Subgroup.normalizer_eq_top_iff.mpr hnorm).ge hSyl
       have htop : (⊤ : Subgroup X) ≤ Subgroup.normalizer (C : Set X) :=
-        hfr.trans (sup_le hX₀N (inf_le_right.trans (sbl2_normalizer_le_of_char hCS hCc)))
+        hfr.trans (sup_le hX₀N (inf_le_right.trans (normalizer_le_normalizer_of_characteristic hCS hCc)))
       exact hno ⟨C, hC0, hCS, hCc, Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp htop)⟩
     · intro k hk
       exact h (Subgroup.mem_map_of_mem _ hk)
@@ -500,7 +468,7 @@ private theorem sbl2_eq_oResidual {S : Subgroup X} {n : ℕ} (hn : 2 ≤ n)
       intro g
       induction g using QuotientGroup.induction_on with
       | H y =>
-        obtain ⟨k, hk⟩ := sbl2_exists_pow_mem_oResidual (y : X)
+        obtain ⟨k, hk⟩ := sbkgrp_exists_pow_mem_oResidual (y : X)
         refine ⟨k, ?_⟩
         rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
         simpa using hk

@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.BrauerLinearThree.FourGLocal
 public import CFSG.CharacterTheory.BrauerLinearThree.FourGIndex
 public import CFSG.CharacterTheory.BrauerLinearThree.FourGBounds
 public import CFSG.CharacterTheory.Semidihedral.Principal.ActualLayerRotationCongruences
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_order_parameter
   have hpodd : Odd p := by
     rcases hp.eq_two_or_odd' with h | h
     · exfalso
-      have hqodd := odd_card_F h2
+      have hqodd := odd_card_of_two_ne_zero h2
       rw [hF, h] at hqodd
       exact (Nat.not_even_iff_odd.mpr hqodd) ((Nat.even_pow' (by omega)).mpr even_two)
     · exact h
@@ -44,11 +45,11 @@ theorem exists_order_parameter
   obtain ⟨hn4, S, e', he'r, he's⟩ := exists_semidihedral_sylow_of_G φ hZ hZodd h2 hJ hq
   obtain ⟨basis⟩ := CFSG.TwoRankLowerBound.Helpers.finiteIrreducibleCharacterBasis_exists (G := G)
   obtain ⟨principal, hprincipal⟩ :=
-    CFSG.Semidihedral.Principal.finiteIrreducibleCharacterBasis_exists_principal_label basis
+    Semidihedral.Principal.FiveKernel.exists_principal_label basis
   obtain ⟨localBasis⟩ := CFSG.TwoRankLowerBound.Helpers.finiteIrreducibleCharacterBasis_exists
     (G := Subgroup.centralizer ({J} : Set G))
   obtain ⟨localPrincipal, hlocalPrincipal⟩ :=
-    CFSG.Semidihedral.Principal.finiteIrreducibleCharacterBasis_exists_principal_label localBasis
+    Semidihedral.Principal.FiveKernel.exists_principal_label localBasis
   obtain ⟨⟨ideal, hmax, h2mem⟩, hchar⟩ :=
     CFSG.BlockBasics.residue_prime_existence 2 Nat.prime_two
   have : ideal.IsMaximal := hmax

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatActual
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellStruct1
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -124,7 +125,7 @@ theorem inf_centralizer_le_elemCenterIn (h : IsNatQuotSetting R M V ρ φ)
   have hxR : x ∈ R := h.V_le_R hx.1
   have hx2 : x ^ 2 = 1 := h.reduced.2.2.1.2 x hx.1
   have hxJ : ∀ j ∈ elemThompsonIn 2 R, j * x = x * j := fun j hj =>
-    mul_comm_of_commutator_eq_bot hcomm hj hx
+    RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hcomm hj hx
   exact mem_elemCenterIn_iff_centralizer.mpr ⟨hxR, hx2, hxJ⟩
 
 theorem inf_centralizer_le_elemBaumannIn (h : IsNatQuotSetting R M V ρ φ)

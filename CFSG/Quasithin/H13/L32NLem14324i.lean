@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLem14324h
 public import CFSG.Quasithin.Background.SzG11SConcl
 public import CFSG.Adapters.GeneralizedFitting
+import CFSG.Shared.Mathlib.Algebra.CharP.Reduced
 
 public section
 namespace CFSG.Quasithin.H13.L14324
@@ -34,7 +35,7 @@ theorem card_le_two_mul {X : Type*} [Group X] [Finite X] (K : Subgroup X)
 
 theorem exists_smul_sl {P : Matrix (Fin 2) (Fin 2) F4} (hP : IsUnit P.det) :
     ∃ (p : F4) (g : SL(2, F4)), p ≠ 0 ∧ P = p • (g : Matrix (Fin 2) (Fin 2) F4) := by
-  obtain ⟨p, hp⟩ := exists_sq_eq (K := F4) P.det
+  obtain ⟨p, hp⟩ := Timmesfeld.Transvection.RelBuild.exists_sq_eq (F := F4) P.det
   have hp0 : p ≠ 0 := by
     rintro rfl
     rw [zero_pow two_ne_zero] at hp

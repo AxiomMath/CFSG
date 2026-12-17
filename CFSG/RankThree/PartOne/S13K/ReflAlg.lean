@@ -12,6 +12,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,13 +34,6 @@ variable {p : ℕ} [Fact p.Prime]
 theorem reflMat_apply (α : Fin 3 → ZMod p) (i j : Fin 3) :
     reflMat α i j = (if i = j then 1 else 0) - ((2 : ZMod p) / (α ⬝ᵥ α)) * (α i * α j) := by
   simp [reflMat, Matrix.vecMulVec_apply, Matrix.one_apply]
-
-theorem two_ne_zero_of_five_le (hp5 : 5 ≤ p) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  have := (ZMod.natCast_eq_zero_iff 2 p).1 h'
-  have := Nat.le_of_dvd (by norm_num) this
-  omega
 
 theorem dot_root_ne_zero (hp5 : 5 ≤ p) {α : Fin 3 → ZMod p} (hα : IsRoot α) : α ⬝ᵥ α ≠ 0 := by
   have h2 := two_ne_zero_of_five_le (p := p) hp5

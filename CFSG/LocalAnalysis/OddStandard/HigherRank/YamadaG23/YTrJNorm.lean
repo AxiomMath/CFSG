@@ -11,21 +11,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private theorem isPGroup_zpowers_mul_conj {X : Subgroup G} (hX : IsPGroup 2 ↥X) {y : G}
-    (hy : y ∈ X) (x : G) : IsPGroup 2 ↥(zpowers (x * y * x⁻¹)) := by
-  have hle : zpowers y ≤ X := zpowers_le.mpr hy
-  have hy2 : IsPGroup 2 ↥(zpowers y) :=
-    hX.of_injective (Subgroup.inclusion hle) (Subgroup.inclusion_injective hle)
-  let f : G →* G := (MulAut.conj x).toMonoidHom
-  have hfy : f y = x * y * x⁻¹ := by
-    show (MulAut.conj x) y = x * y * x⁻¹
-    rw [MulAut.conj_apply]
-  have hmap := hy2.map f
-  have hz : (zpowers y).map f = zpowers (x * y * x⁻¹) := by
-    rw [MonoidHom.map_zpowers, hfy]
-  rwa [hz] at hmap
-
 private theorem eq_one_of_mem_zL_of_isPGroup_two (hZ : Odd (Nat.card ↥(center ↥L)))
     {X : Subgroup G} (hX : IsPGroup 2 ↥X) {c : G} (hc : c ∈ zL L) (hcX : c ∈ X) : c = 1 := by
   have hcard : Nat.card (zL L) = Nat.card ↥(center ↥L) := by
@@ -59,16 +44,6 @@ private theorem mul_conj_mem_of_actsAs [Group.IsPerfect ↥L] (hZ : Odd (Nat.car
     (Subgroup.mem_normalizer_iff.mp (mem_normalizer_of_actsAs L hxα) y).mp (hXL hy)
   have hz2 : IsPGroup 2 ↥(zpowers (x * y * x⁻¹)) := isPGroup_zpowers_mul_conj hX hy x
   exact (mem_jSub_iff_mem (L := L) hZ hXL hX hzL hz2 hzα).mp hγα
-
-omit [Finite G] in
-theorem zL_le_normIn {X : Subgroup G} (hX : X ≤ L) : zL L ≤ normIn L X := by
-  intro c hc
-  rw [normIn, Subgroup.mem_inf]
-  refine ⟨zL_le hc, ?_⟩
-  exact Subgroup.centralizer_le_normalizer (X : Set G) (by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact (Subgroup.mem_centralizer_iff.mp (mem_zL_iff.mp hc).2) y (hX hy))
 
 omit [Finite G] in
 theorem zL_le_centIn {X : Subgroup G} (hX : X ≤ L) : zL L ≤ centIn L X := by
@@ -234,7 +209,7 @@ theorem jSub_centEl [Group.IsPerfect ↥L] (hZ : Odd (Nat.card ↥(center ↥L))
   have hXL : (zpowers y : Subgroup G) ≤ L := zpowers_le.mpr hy
   have hjz : jSub L (zpowers y) = zpowers α := by
     rw [Subgroup.zpowers_eq_closure]
-    have h := jSub_closure_of_actsAs (L := L) ({y} : Set G)
+    have h := jSub_closure_of_actsAs' (L := L) ({y} : Set G)
       (fun z hz => by
         rw [Set.mem_singleton_iff] at hz
         subst hz

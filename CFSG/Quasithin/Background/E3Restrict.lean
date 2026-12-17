@@ -128,7 +128,7 @@ theorem forall_linear_of_mem_aSet {K : Type} [Field K] [Finite K] {κ : Type}
     exact hw0 (Subgroup.mem_bot.mp hmem)
   obtain ⟨w, -, hw1, hwfix⟩ :=
     CFSG.Quasithin.B1.exists_fixed_ne_one hW2
-      (isPGroup_of_isElemAbelian2 hA.2.2.1) (M := ⊤)
+      (IsElemAbelian2.isPGroup hA.2.2.1) (M := ⊤)
       (fun _ _ _ _ => Subgroup.mem_top _) htop
   have hw0 : Multiplicative.toAdd w ≠ 0 := by
     intro h0

@@ -4,32 +4,16 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSixThreeOneSympDefs
 public import CFSG.RankThree.SubgroupLists.SymplecticReducible
 public import Certificates.Certificate1022
 public import Certificates.Certificate7059
-public import Certificates.Certificate7023
 public import Certificates.Certificate1000
-public import Certificates.Certificate1001
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
 public import Certificates.Certificate1004
 public import Certificates.Certificate1005
 public import Certificates.Certificate1006
 public import Certificates.Certificate1007
-public import Certificates.Certificate1008
-public import Certificates.Certificate1009
 public import Certificates.Certificate1010
 public import Certificates.Certificate1011
-public import Certificates.Certificate1012
-public import Certificates.Certificate1013
-public import Certificates.Certificate1014
-public import Certificates.Certificate1015
-public import Certificates.Certificate1016
-public import Certificates.Certificate1017
-public import Certificates.Certificate1018
-public import Certificates.Certificate1019
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate44
@@ -105,7 +89,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeListed
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
@@ -124,10 +107,14 @@ import CFSG.RankThree.PartTwo.KFacts.K72FieldKind
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 import CFSG.RankThree.PartTwo.Sec6.Statements
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -332,25 +319,13 @@ theorem isExtNotation_of_perfect_of_central {X : Type} [Group X] [Finite X]
         (Subgroup.mem_center_iff.mp (hN hn₁) h₁).symm
       have hy : n₂ * h₂ = h₂ * n₂ :=
         (Subgroup.mem_center_iff.mp (hN hn₂) h₂).symm
-      rw [hx, hy, CFSG.GroupTheory.PerfectCover.commutatorElement_mul_mul_of_mem_center
+      rw [hx, hy, commutatorElement_mul_center
         (hN hn₁) (hN hn₂)]
       exact Subgroup.commutator_le_self H (Subgroup.commutator_mem_commutator hh₁ hh₂)
     rw [Group.IsPerfect.commutator_eq_top] at hle
     have hHtop : H = ⊤ := top_le_iff.mp hle
     apply hNne
     rw [← hinf, hHtop, inf_top_eq]
-
-private theorem card_sl_two_zmod_five : Nat.card (SL(2, ZMod 5)) = 120 := by
-  rw [Matrix.card_SL_field, Fin.prod_univ_two]
-  norm_num
-
-private theorem card_sl_two_nine : Nat.card (SL(2, GaloisField 3 2)) = 720 := by
-  let : Fintype (GaloisField 3 2) := Fintype.ofFinite _
-  have hK : Fintype.card (GaloisField 3 2) = 9 := by
-    rw [← Nat.card_eq_fintype_card, GaloisField.card 3 2 (by norm_num)]
-    norm_num
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, hK]
-  norm_num
 
 theorem isExtNotation_sl_two_nine :
     IsExtNotation (fun B _ => Nonempty (B ≃* alternatingGroup (Fin 6)))
@@ -673,7 +648,7 @@ private theorem sixThreeOneList_of_sl2_five {p : ℕ} [Fact p.Prime] {Y G : Type
     [Group G] (hp5 : 5 ≤ p) (eY : Y ≃* G) (hpdvdG : p ∣ Nat.card G)
     (hSL5 : Nonempty (G ≃* SL(2, ZMod 5))) : SixThreeOneList p Y := by
   have hcardG : Nat.card G = 120 := by
-    rw [← card_sl_two_zmod_five]
+    rw [← card_sl2_five]
     exact Nat.card_congr hSL5.some.toEquiv
   have hp120 : p ∣ 120 := by
     rw [← hcardG]
@@ -686,7 +661,7 @@ private theorem sixThreeOneList_of_sl2_nine {p : ℕ} [Fact p.Prime] {Y G : Type
     [Group G] (hp5 : 5 ≤ p) (eY : Y ≃* G) (hpdvdG : p ∣ Nat.card G)
     (hSL9 : Nonempty (G ≃* SL(2, GaloisField 3 2))) : SixThreeOneList p Y := by
   have hcardG : Nat.card G = 720 := by
-    rw [← card_sl_two_nine]
+    rw [← card_sl2_nine]
     exact Nat.card_congr hSL9.some.toEquiv
   have hp720 : p ∣ 720 := by
     rw [← hcardG]
@@ -753,7 +728,7 @@ theorem sixThreeOneList_or_isotropic_of_quasisimple {p : ℕ} [Fact p.Prime] (hp
   have hpdvdG : p ∣ Nat.card ↥G := by
     have hpdvdH : p ∣ Nat.card ↥H := dvd_card_of_oPPrimeHull_of_ne_bot hH hHne
     rwa [Nat.card_congr hHG.toEquiv] at hpdvdH
-  rcases mitchell_quasisimple_sp4_of mitchellPartThree_holds fischerSpClique fischerOrthClique
+  rcases mitchell_quasisimple_sp4_of CFSG.RankThree.SubgroupLists.mitchellPartThree_of_noFourPair fischerSpClique fischerOrthClique
     fischerSpCard fischerOrthCard fischerUnitaryCard fischerReflectionCard hp2 hGS hqG with
     hSp4 | hSLp2 | hSLp | hSL5 | hSL9 | hA7
   ·

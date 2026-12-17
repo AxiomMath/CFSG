@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.GL52.OrderThreeTwo
 public import CFSG.GroupTheory.GL52.OrderThreeFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public noncomputable section
 
@@ -31,7 +33,7 @@ theorem ord3_structure {τ : G52} (hτ : orderOf τ = 3) :
     have hinj : Function.Injective f := (MulAut.conj c).injective
     refine ⟨h2, ord3K2.map f, ?_, ?_, ?_⟩
     · have h := isInnerDirectProduct_map f hinj ord3_centralizer_T2
-      rwa [MonoidHom.map_zpowers, hf, ← centralizer_conj] at h
+      rwa [MonoidHom.map_zpowers, hf, ← Assembly.Dichotomy.centralizer_conj_eq] at h
     · obtain ⟨e⟩ := ord3_K2_equiv_PSL
       exact ⟨(Subgroup.equivMapOfInjective ord3K2 f hinj).symm.trans e⟩
     · obtain ⟨e⟩ := ord3_K2_equiv_GL
@@ -42,7 +44,7 @@ theorem ord3_structure {τ : G52} (hτ : orderOf τ = 3) :
     have hinj : Function.Injective f := (MulAut.conj c).injective
     refine ⟨h4, ord3K4.map f, ?_, ?_⟩
     · have h := isInnerDirectProduct_map f hinj ord3_centralizer_T4
-      rwa [MonoidHom.map_zpowers, hf, ← centralizer_conj] at h
+      rwa [MonoidHom.map_zpowers, hf, ← Assembly.Dichotomy.centralizer_conj_eq] at h
     · obtain ⟨e⟩ := ord3_K4_equiv_alternating
       exact ⟨(Subgroup.equivMapOfInjective ord3K4 f hinj).symm.trans e⟩
 

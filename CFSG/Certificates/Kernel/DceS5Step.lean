@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.DceS5Hom
 public import CFSG.Certificates.Kernel.DceTwWalk
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -12,9 +14,6 @@ open CFSG.KC.Loop CFSG.KC.LL.Ly7 CFSG.KC.LyA.DceS CFSG.Certificates.DceLoop
 open scoped Classical
 
 set_option exponentiation.threshold 400
-
-theorem land255_lt (x : ℕ) : Nat.land x 255 < 256 :=
-  Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
 
 theorem sD_mkSt {D : ℕ} (hD : D < 256) (p : ℕ) : sD (mkSt D p) = D := by
   change (D ||| p <<< 8) &&& 255 = D

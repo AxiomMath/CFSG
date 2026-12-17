@@ -53,10 +53,6 @@ theorem kS : sylG2K 22 8 RL (List.map (evalZK 22 GC) a2RGens) = true := by quick
 theorem kE : subOK 22 5 RL E5C = true := by quickRfl
 theorem kH : lenIs (heavyK 22 RL E5C 30) 4 = true := by quickRfl
 
-theorem hA : codeP ((m22a : _) : Equiv.Perm (Fin 22)) = 228952723507329932679484465855724 := by
-  decide +kernel
-theorem hB : codeP ((m22b : _) : Equiv.Perm (Fin 22)) = 81506110577382089737470578414133 := by
-  decide +kernel
 theorem kF : fgK 22 228952723507329932679484465855724 81506110577382089737470578414133
     (rlK 22 228952723507329932679484465855724 81506110577382089737470578414133 m22RGens
       m22RWords) m22FG = true := by quickRfl

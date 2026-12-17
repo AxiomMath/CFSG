@@ -14,11 +14,6 @@ variable {Γ : Type*} [Group Γ] {L' : Subgroup Γ} {G : Type*} [Group G] {L : S
   {V' V : Type*} [CommGroup V'] [CommGroup V] {ρ' : Γ →* MulAut V'} {ρ : G →* MulAut V}
   (τ : Trans L' L ρ' ρ)
 
-private lemma congr_apply_mulAut (β : V' ≃* V) (a : MulAut V') (v : V') :
-    (MulAut.congr β a) (β v) = β (a v) := by
-  rw [MulAut.congr_apply]
-  simp
-
 private lemma map_map_congr (β : V' ≃* V) (a : MulAut V') (P : Subgroup V') :
     (P.map β.toMonoidHom).map (MulAut.congr β a).toMonoidHom =
       (P.map a.toMonoidHom).map β.toMonoidHom := by
@@ -29,46 +24,7 @@ private lemma map_map_congr (β : V' ≃* V) (a : MulAut V') (P : Subgroup V') :
     simp
   rw [h, ← Subgroup.map_map]
 
-private lemma fixV_map_congr (β : V' ≃* V) (Y : Subgroup (MulAut V')) :
-    fixV (Y.map (MulAut.congr β).toMonoidHom) = (fixV Y).map β.toMonoidHom := by
-  ext v
-  rw [mem_fixV, Subgroup.mem_map]
-  constructor
-  · intro h
-    refine ⟨β.symm v, ?_, β.apply_symm_apply v⟩
-    rw [mem_fixV]
-    intro y hy
-    apply β.injective
-    have h1 : (MulAut.congr β y) v = v := h (MulAut.congr β y) (Subgroup.mem_map_of_mem _ hy)
-    rw [MulAut.congr_apply] at h1
-    simpa using h1
-  · rintro ⟨w, hw, rfl⟩
-    rw [mem_fixV] at hw
-    intro x hx
-    rw [Subgroup.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    change (MulAut.congr β y) (β w) = β w
-    simp [MulAut.congr_apply, hw y hy]
-
-private lemma commV_map_congr (β : V' ≃* V) (Y : Subgroup (MulAut V')) :
-    commV (Y.map (MulAut.congr β).toMonoidHom) = (commV Y).map β.toMonoidHom := by
-  rw [commV, commV, MonoidHom.map_closure]
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨a', ha', u, rfl⟩
-    rw [Subgroup.mem_map] at ha'
-    obtain ⟨a, ha, rfl⟩ := ha'
-    refine ⟨a (β.symm u) * (β.symm u)⁻¹, ⟨a, ha, β.symm u, rfl⟩, ?_⟩
-    change β (a (β.symm u) * (β.symm u)⁻¹) = (MulAut.congr β a) u * u⁻¹
-    rw [map_mul, map_inv, MulEquiv.apply_symm_apply, ← congr_apply_mulAut,
-      MulEquiv.apply_symm_apply]
-  · rintro ⟨w, ⟨a, ha, v, rfl⟩, rfl⟩
-    refine ⟨MulAut.congr β a, ⟨a, ha, rfl⟩, β v, ?_⟩
-    change (MulAut.congr β a) (β v) * (β v)⁻¹ = β (a v * v⁻¹)
-    rw [congr_apply_mulAut, map_mul, map_inv]
-
-private lemma rho_phi (g : ↥L') :
+public lemma rho_phi (g : ↥L') :
     ρ (τ.φ g : G) = MulAut.congr τ.β (ρ' (g : Γ)) := by
   ext v
   have h := τ.compat g (τ.β.symm v)
@@ -137,12 +93,12 @@ theorem map_toG_rho {X : Subgroup Γ} (hX : X ≤ L') :
 
 theorem fixV_toG {X : Subgroup Γ} (hX : X ≤ L') :
     fixV ((τ.toG X).map ρ) = τ.toV (fixV (X.map ρ')) := by
-  rw [map_toG_rho τ hX, fixV_map_congr τ.β]
+  rw [map_toG_rho τ hX, fixV_map_congr_equiv τ.β]
   rfl
 
 theorem commV_toG {X : Subgroup Γ} (hX : X ≤ L') :
     commV ((τ.toG X).map ρ) = τ.toV (commV (X.map ρ')) := by
-  rw [map_toG_rho τ hX, commV_map_congr τ.β]
+  rw [map_toG_rho τ hX, commV_map_congr_equiv τ.β]
   rfl
 
 theorem ptStab_toG {X : Subgroup Γ} (_hX : X ≤ L') (P : Subgroup V') :

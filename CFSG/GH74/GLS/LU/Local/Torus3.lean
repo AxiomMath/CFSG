@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.Torus2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -9,39 +13,10 @@ open scoped Pointwise MatrixGroups
 
 namespace CFSG.GH74.GLS.LU.Local
 
-theorem zpowers_cross_comm {A : Type*} [Group A] {y₀ y₂ : A} (h : y₀ * y₂ = y₂ * y₀) :
-    ∀ a ∈ zpowers y₀, ∀ b ∈ zpowers y₂, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
-  exact (Commute.zpow_zpow (show Commute y₀ y₂ from h) i j).eq
-
-theorem sup_zpowers_comm {A : Type*} [Group A] {y₀ y₂ : A} (h : y₀ * y₂ = y₂ * y₀) :
-    ∀ x ∈ zpowers y₀ ⊔ zpowers y₂, ∀ x' ∈ zpowers y₀ ⊔ zpowers y₂, x * x' = x' * x := by
-  have hc : Commute y₀ y₂ := h
-  intro x hx x' hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (zpowers_cross_comm h) hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_commute (zpowers_cross_comm h) hx'
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
-  obtain ⟨i', rfl⟩ := mem_zpowers_iff.mp ha'
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
-  obtain ⟨j', rfl⟩ := mem_zpowers_iff.mp hb'
-  have e1 : y₀ ^ i * y₀ ^ i' = y₀ ^ i' * y₀ ^ i := (Commute.zpow_zpow_self y₀ i i').eq
-  have e2 : y₂ ^ j * y₂ ^ j' = y₂ ^ j' * y₂ ^ j := (Commute.zpow_zpow_self y₂ j j').eq
-  have e3 : y₀ ^ i * y₂ ^ j' = y₂ ^ j' * y₀ ^ i := (hc.zpow_zpow i j').eq
-  have e4 : y₀ ^ i' * y₂ ^ j = y₂ ^ j * y₀ ^ i' := (hc.zpow_zpow i' j).eq
-  calc y₀ ^ i * y₂ ^ j * (y₀ ^ i' * y₂ ^ j') = y₀ ^ i * (y₂ ^ j * y₀ ^ i') * y₂ ^ j' := by group
-    _ = y₀ ^ i * (y₀ ^ i' * y₂ ^ j) * y₂ ^ j' := by rw [← e4]
-    _ = (y₀ ^ i * y₀ ^ i') * (y₂ ^ j * y₂ ^ j') := by group
-    _ = (y₀ ^ i' * y₀ ^ i) * (y₂ ^ j' * y₂ ^ j) := by rw [e1, e2]
-    _ = y₀ ^ i' * (y₀ ^ i * y₂ ^ j') * y₂ ^ j := by group
-    _ = y₀ ^ i' * (y₂ ^ j' * y₀ ^ i) * y₂ ^ j := by rw [e3]
-    _ = y₀ ^ i' * y₂ ^ j' * (y₀ ^ i * y₂ ^ j) := by group
-
 theorem sup_zpowers_pow_eq_one {A : Type*} [Group A] {y₀ y₂ : A} {r : ℕ} (h : y₀ * y₂ = y₂ * y₀)
     (h₀ : y₀ ^ r = 1) (h₂ : y₂ ^ r = 1) : ∀ x ∈ zpowers y₀ ⊔ zpowers y₂, x ^ r = 1 := by
   intro x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (zpowers_cross_comm h) hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (zpowers_cross_comm h) hx
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
   have hc : Commute (y₀ ^ i) (y₂ ^ j) := Commute.zpow_zpow (show Commute y₀ y₂ from h) i j
@@ -71,7 +46,7 @@ theorem conj_z_not_mem_zpowers (hs : LUSyl G z S K₁ K₂ t u) {h₀ : G}
     (hh₀ : h₀⁻¹ * z * h₀ = u) : (h₀ * z * h₀⁻¹) ∉ zpowers z := by
   intro hmem
   have hz2 : z * z = 1 := hs.z_sq
-  rcases eq_one_or_eq_of_mem_zpowers hz2 hmem with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hmem with h | h
   · apply hs.z_ne_one
     calc z = h₀⁻¹ * (h₀ * z * h₀⁻¹) * h₀ := by group
       _ = 1 := by rw [h]; group
@@ -101,7 +76,7 @@ theorem A0_not_cent_L
     ⟨r, hr, IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one])⟩
   have hYA : (zpowers a₀ : Subgroup G) ≤ A0 z := (Subgroup.zpowers_le).mpr ha₀
   have hCY : Cz z ≤ normalizer ((zpowers a₀ : Subgroup G) : Set G) := fun c hc' =>
-    normalizer_le_of_cyclic hYA (mem_normalizer_pPrimeCoreOf hc')
+    normalizer_le_of_cyclic hYA (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hc')
   have hmax := hmax_of_6A X.isSimple X.nonab X.hp X.hp2 X.hq X.h6A hYne hYr hCY
   have hLC : ∀ l ∈ cj K₁ h₀, l * z = z * l := by
     intro l hl
@@ -195,7 +170,7 @@ theorem exists_x
     have h' : y₀ * y₂ * y₀⁻¹ = y₂ := by simpa [MulAut.conj_apply] using hfix
     calc y₀ * y₂ = (y₀ * y₂ * y₀⁻¹) * y₀ := by group
       _ = y₂ * y₀ := by rw [h']
-  have hXab := sup_zpowers_comm hy₀₂
+  have hXab := comm_sup_zpowers hy₀₂
   have hXexp := sup_zpowers_pow_eq_one hy₀₂ hy₀r hy₂r
   have hXcard : Nat.card ↥(zpowers y₀ ⊔ zpowers y₂) ≤ r :=
     sl2_elem_abelian_card_le hrp hr2 hrF _ hXab hXexp

@@ -73,7 +73,7 @@ theorem action_data {L S Y : Subgroup G} (hS2 : IsPGroup 2 S) (hSyl : IsSylowTwo
   refine ⟨ρ, ((S ⊓ L).subgroupOf L).map (QuotientGroup.mk' Q),
     (hS2.to_le inf_le_left).comap_subtype (K := N), hY5.comap_subtype (K := N),
     mul_comm_subgroupOf hXN hYN (mul_comm_inf_of_le hSY hYN), ?_, ?_, ?_⟩
-  · rw [isSylowTwoOf_top_iff]
+  · rw [X1512.sylow_top_iff]
     refine ⟨(hSyl.2.1.comap_subtype (K := L)).map _, fun h2 => hSyl.2.2 (h2.trans ?_)⟩
     exact Subgroup.index_map_dvd _ (QuotientGroup.mk'_surjective Q)
   · rintro _ ⟨l, hl, rfl⟩

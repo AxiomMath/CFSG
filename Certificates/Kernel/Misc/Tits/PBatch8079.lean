@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Misc.Tits.PVConds8079
 public import Certificates.Kernel.Misc.Tits.PiSift8079
 public import Certificates.Kernel.Misc.Tits.PiWalk8079
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -114,15 +115,15 @@ theorem piHyp_of
       rw [getElem!_pos titsJWords k hk']
       exact List.getElem_mem _
     have r : Rep 1755 (conjPi (wordArr 1755 titsDerivedArrs titsJWords[k]!)) (piP * sJ k * piP⁻¹) :=
-      rep_compA (rep_compA pi_rep (rep_wordArr_titsT (jWords_letters _ hw))) (rep_invCandJ pi_rep)
+      rep_compA (rep_compA pi_rep (rep_wordArr_titsT (jWords_letters _ hw))) (CFSG.KS.Raw.rep_invCand pi_rep)
     exact mem_titsJ_of_sift r (List.all_eq_true.1 hJ _ hw)
   sq := mem_titsJ_of_sift (rep_compA pi_rep pi_rep) hS
   conjH k hk := by
     have r : Rep 1755 (compA 1755 (compA 1755 (compA 1755 jGenArrs[k]! titsPiArr) jGenInvArrs[k]!)
         piInv) (hGen k * piP * (hGen k)⁻¹ * piP⁻¹) := by
       rw [genInv_get hk]
-      exact rep_compA (rep_compA (rep_compA (hGenArr hk).2 pi_rep) (rep_invCandJ (hGenArr hk).2))
-        (rep_invCandJ pi_rep)
+      exact rep_compA (rep_compA (rep_compA (hGenArr hk).2 pi_rep) (CFSG.KS.Raw.rep_invCand (hGenArr hk).2))
+        (CFSG.KS.Raw.rep_invCand pi_rep)
     exact mem_titsJ_of_sift r (allLt_spec hT hk)
 
 theorem hπ : PiHyp := piHyp_of bJ bSq bT
@@ -155,9 +156,9 @@ theorem bW : all5 1755 titsSLevels (fun a => !(commutesAll 1755 (compA 1755 a ti
     unfold eqA at e
     refine allN_of_forall fun x hx => ?_
     have hb := beq_iff_eq.1 (allLt_spec e hx)
-    rw [compA_get hx, unpack_getT (P := TitsS.S j) hx, compA_get (rg x hx),
-      unpack_getT (P := TitsPS.Pi) (rg x hx), (ka _ (rp _ (rg x hx))).1, compA_get hx,
-      compA_get hx, unpack_getT (P := TitsPS.Pi) hx, (ka _ (rp _ hx)).1,
+    rw [OddCore.compA_get hx, unpack_getT (P := TitsS.S j) hx, OddCore.compA_get (rg x hx),
+      unpack_getT (P := TitsPS.Pi) (rg x hx), (ka _ (rp _ (rg x hx))).1, OddCore.compA_get hx,
+      OddCore.compA_get hx, unpack_getT (P := TitsPS.Pi) hx, (ka _ (rp _ hx)).1,
       unpack_getT (P := TitsS.S j) (ka _ (rp _ hx)).2] at hb
     rw [Nat.beq_eq]
     exact hb
@@ -168,7 +169,7 @@ theorem bW : all5 1755 titsSLevels (fun a => !(commutesAll 1755 (compA 1755 a ti
 theorem bZ : eqA 1755 (compA 1755 (compA 1755 titsPiArr jZArr) piInv) jZArr = true := by
   have rz : Rep 1755 jZArr titsZ := titsZ_rep
   have r : Rep 1755 (compA 1755 (compA 1755 titsPiArr jZArr) piInv) (piP * titsZ * piP⁻¹) :=
-    rep_compA (rep_compA pi_rep rz) (rep_invCandJ pi_rep)
+    rep_compA (rep_compA pi_rep rz) (CFSG.KS.Raw.rep_invCand pi_rep)
   refine (eqA_iff r rz).2 ?_
   rw [← (z_pi hπ).eq, mul_inv_cancel_right]
 
@@ -206,7 +207,7 @@ theorem batch2 :
       (titsSArrs.extract 0 3))) = true ∧
     eqA 1755 (compA 1755 (compA 1755 titsPiArr jZArr) piInv) jZArr = true ∧
     (allLt 512 fun i => !(titsJBase.all fun p => (jPel[i]!)[titsPiArr[p]!]! == p)) = true :=
-  ⟨isInvA_invCand pi_rep, bS, bH, bN, bJ, bK, bSq, bT, bW, bZ, bFix⟩
+  ⟨KC.Misc.RuInv.P.isInvA_invCand pi_rep, bS, bH, bN, bJ, bK, bSq, bT, bW, bZ, bFix⟩
 
 end CertificateChecks.KernelMisc.TitsJT.PV.B2
 

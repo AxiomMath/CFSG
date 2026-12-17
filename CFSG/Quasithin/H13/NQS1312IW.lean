@@ -55,7 +55,7 @@ theorem le_normalizer_of_c27_lineW
     obtain ⟨⟨n, α, hn5, hn8, -, hαb, t, htQ, htV, hautR, hord, σ, hσ, hσα⟩, hMK⟩ := h
     obtain ⟨S, hS, -, -, hSL, -, hidx⟩ := exists_sylow_lineH h1332 hH hF hΦN
     have hSK : IsSylowTwoOf (S ⊓ K) K :=
-      S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hK) hS
+      L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hS
     have hSM : S ⊓ K ≤ (lineH Φ ⊓ normalizer (L : Set G)) ⊓ K := fun x hx =>
       Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hS.1 (Subgroup.mem_inf.1 hx).1,
         hSL (Subgroup.mem_inf.1 hx).1⟩, (Subgroup.mem_inf.1 hx).2⟩

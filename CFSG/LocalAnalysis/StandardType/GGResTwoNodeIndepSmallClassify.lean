@@ -311,11 +311,11 @@ theorem linWeyl_of_smallDim_p5_p7 {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGr
         {diagMap p f (pairUnit p i₀ i₁ ζ)}) ?_
       intro a ha
       rcases ha with ⟨σ, rfl⟩ | ha
-      · exact ⟨σ, fun _ => 1, fun _ => one_ne_zero, fun i => by simp [permMap_apply_basis]⟩
+      · exact ⟨σ, fun _ => 1, fun _ => one_ne_zero, fun i => by simp [HdRo7C.hdRo7CGenAux_permMap_apply]⟩
       · rw [Set.mem_singleton_iff] at ha
         subst ha
         exact ⟨1, fun i => ((pairUnit p i₀ i₁ ζ i : (ZMod p)ˣ) : ZMod p),
-          fun i => Units.ne_zero _, fun i => by simp [diagMap_apply_basis]⟩
+          fun i => Units.ne_zero _, fun i => by simp [wMon_diagMap_apply]⟩
   ·
     refine linWeyl_of_monomial_basis (p := p) f ?_ hp4 hirr hgen hPm1 ?_
     · have h1 := Module.finrank_eq_card_basis f
@@ -330,13 +330,13 @@ theorem linWeyl_of_smallDim_p5_p7 {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGr
           diagMap p f (pairUnit p i₀ i₁ ζ)}) ?_
       intro a ha
       rcases ha with ⟨σ, rfl⟩ | ha
-      · exact ⟨σ, fun _ => 1, fun _ => one_ne_zero, fun i => by simp [permMap_apply_basis]⟩
+      · exact ⟨σ, fun _ => 1, fun _ => one_ne_zero, fun i => by simp [HdRo7C.hdRo7CGenAux_permMap_apply]⟩
       · rw [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
         rcases ha with rfl | rfl
         · exact ⟨1, fun i => ((if i = i₀ then -1 else 1 : (ZMod p)ˣ) : ZMod p),
-            fun i => Units.ne_zero _, fun i => by simp [diagMap_apply_basis]⟩
+            fun i => Units.ne_zero _, fun i => by simp [wMon_diagMap_apply]⟩
         · exact ⟨1, fun i => ((pairUnit p i₀ i₁ ζ i : (ZMod p)ˣ) : ZMod p),
-            fun i => Units.ne_zero _, fun i => by simp [diagMap_apply_basis]⟩
+            fun i => Units.ne_zero _, fun i => by simp [wMon_diagMap_apply]⟩
   ·
     rcases hp with rfl | rfl
     · have hdeg5 : k.deg = 5 := by omega

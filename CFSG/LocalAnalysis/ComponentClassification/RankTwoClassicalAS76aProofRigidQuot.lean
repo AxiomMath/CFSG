@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidGen
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalModelFactsLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +63,7 @@ theorem map_perfectCore_centralizer_eq_of_quot (hθ : Function.Surjective θ)
 theorem perfectCore_inf_centralizer_eq_map (x : ↥A) :
     perfectCore (A ⊓ centralizer ({(x : G)} : Set G)) =
       (perfectCore (centralizer ({x} : Set ↥A))).map A.subtype := by
-  rw [CFSG.Quasithin.map_perfectCore, map_subtype_centralizer]
+  rw [CFSG.Quasithin.map_perfectCore, map_subtype_centralizer_eq]
 
 theorem factorization_two_card_eq_of_quot (hθ : Function.Surjective θ)
     (hker : θ.ker = center ↥A) (hodd : Odd (Nat.card (center ↥A))) :
@@ -73,7 +74,7 @@ theorem factorization_two_card_eq_of_quot (hθ : Function.Surjective θ)
   have hZ : (Nat.card (center ↥A)).factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd
       (by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.mpr hodd)
-  rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hZ,
+  rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hZ,
     add_zero]
 
 omit [Finite G] [Finite P] in

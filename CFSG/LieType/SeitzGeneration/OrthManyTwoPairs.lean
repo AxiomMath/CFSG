@@ -4,6 +4,9 @@ public import CFSG.LieType.SeitzGeneration.OrthManyTwoTools
 public import CFSG.LieType.SeitzGeneration.OrthManyPieces
 public import CFSG.LieType.SeitzGeneration.OrthRelRoot
 public import CFSG.LieType.SeitzGeneration.OrthManyGlue
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

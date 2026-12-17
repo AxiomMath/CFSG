@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.Orth28Sim
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -42,7 +46,7 @@ theorem cTensor_injective {c : Fin 2 → K} (hc : c ≠ 0) :
 
 theorem mem_uPerp {qU : QuadraticForm K (ι → K)} {u w : ι → K} :
     w ∈ uPerp qU u ↔ QuadraticMap.polar qU w u = 0 := by
-  simp [uPerp, QuadraticMap.polarBilin_apply_apply]
+  simp [uPerp, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_comm qU u w]
 
 @[expose] def uRange (qU : QuadraticForm K (ι → K)) (o : (ι → K) ≃ₗ[K] (ι → K)) (u : ι → K) :
     Submodule K (ι → K) :=
@@ -53,12 +57,6 @@ end Tensor
 section CharTwo
 
 variable {K : Type} [Field K] [CharP K 2] {ι : Type} [Fintype ι] [DecidableEq ι]
-
-theorem eq_one_of_sq_eq_one {a : K} (h : a ^ 2 = 1) : a = 1 := by
-  have h' : a ^ 2 = 1 ^ 2 := by rw [h, one_pow]
-  rcases sq_eq_sq_iff_eq_or_eq_neg.mp h' with h1 | h1
-  · exact h1
-  · rwa [CharTwo.neg_eq] at h1
 
 theorem orthG_sub_mem_span {g : Matrix (Fin 2) (Fin 2) K} (hgg : g * g = 1) {c : Fin 2 → K}
     (hc : c ≠ 0) (hgc : g *ᵥ c = c) (m : Fin 2 → K) : ∃ a : K, g *ᵥ m - m = a • c := by
@@ -188,7 +186,7 @@ theorem orthTensor_fix_pure {g : Matrix (Fin 2) (Fin 2) K} (hgg : g * g = 1)
       rw [h3, one_mul] at this
       rw [pow_two]
       exact this
-    exact eq_one_of_sq_eq_one h4
+    exact CFSG.eq_one_of_sq_eq_one h4
   refine ⟨?_, ?_⟩
   · rw [hgcμ, hμ1, inv_one, one_smul]
   · rw [hμ, hμ1, one_smul]
@@ -461,13 +459,13 @@ theorem card_Wgrp_eq {B A : Subgroup G} (hc : SmithOrthCfg M Q Z B) (C : OrthCtx
     have h3 := Submodule.add_mem_sup h1 h2
     have e : w - o w - a • u =
         -(((o : (C.ι → C.K) →ₗ[C.K] (C.ι → C.K)) - 1) w) + (-a) • u := by
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
       module
     rw [e]
     exact h3
   have hWle : Wgrp Q Z A y ≤ P' := by
     refine sup_le (Subgroup.commutator_le.mpr fun s hs t ht => ?_) (sup_le ?_ ?_)
-    · rcases mem_zpowers_of_mul_self_eq_one hy2 ht with rfl | rfl
+    · rcases zpowers_cases hy2 ht with rfl | rfl
       · simp only [commutatorElement_one_right]
         exact P'.one_mem
       · have hsQ : s ∈ Q := hs.1
@@ -517,7 +515,7 @@ theorem card_Wgrp_eq {B A : Subgroup G} (hc : SmithOrthCfg M Q Z B) (C : OrthCtx
     have hx'' : C.φ (C.M₀.π (⁅v, y⁆ * a'')) = C.φ (C.M₀.π x) := by
       rw [C.M₀.π_mul _ hcvQ _ ha''Q, map_add, hπcv, ha''π, map_smul, hpa', ← hrx]
       simp only [cTensor_apply, map_neg, Prod.mk_add_mk, Prod.smul_mk, smul_add,
-        LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, add_smul]
+        LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, add_smul]
       refine Prod.ext ?_ ?_ <;> dsimp only <;> module
     have hπ : C.M₀.π (⁅v, y⁆ * a'') = C.M₀.π x := C.φ.injective hx''
     have hZx : (⁅v, y⁆ * a'')⁻¹ * x ∈ Z :=
@@ -576,7 +574,7 @@ theorem orthDT_of_sim (h52 : Smith52ActStatement)
   by_cases hgZ : conjSubgroup g Z = Z
   ·
     have hgM : g ∈ M := by
-      have := conjSubgroup_eq_self_iff.mp hgZ
+      have := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hgZ
       rwa [H.normalizer_Z.1] at this
     have hmem := (Subgroup.mem_normalizer_iff.mp
       (Lgen_normalizes M (LB M Q B) (M.inv_mem hgM)) x).mp hxL
@@ -651,9 +649,9 @@ theorem orthDT_of_sim (h52 : Smith52ActStatement)
   have hYZ : Y ≠ Z := by
     intro h
     apply hgZ
-    have h1 : g⁻¹ ∈ Subgroup.normalizer (Z : Set G) := conjSubgroup_eq_self_iff.mp h
+    have h1 : g⁻¹ ∈ Subgroup.normalizer (Z : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h
     have h2 : g ∈ Subgroup.normalizer (Z : Set G) := by simpa using Subgroup.inv_mem _ h1
-    exact conjSubgroup_eq_self_iff.mpr h2
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr h2
   have hcY : Ctx M Q Z Y := ⟨H, ⟨g⁻¹, rfl⟩, hYQ, hYZ⟩
   have hx'Y : ∀ a ∈ Y, x' * a * x'⁻¹ = a := by
     intro a ha
@@ -671,7 +669,7 @@ theorem orthDT_of_sim (h52 : Smith52ActStatement)
   obtain ⟨u₂, hu₂0, hqu₂, hou₂, hcard₂⟩ :=
     card_Wgrp_eq hc C h52 hcY hx'M hx'2 hx'Y hgg₂ hact₂
   have hcard : Nat.card ↥(Wgrp Q Z (conjSubgroup g Z) x) = Nat.card ↥(Wgrp Q Z Y x') := by
-    rw [← card_conjSubgroup g⁻¹, conjSubgroup_Wgrp H g x]
+    rw [← Stroth80.natCard_conjSubgroup g⁻¹, conjSubgroup_Wgrp H g x]
   have hq2 : 2 ≤ Nat.card ↥Z := by have := H.q4; omega
   have hexp : Module.finrank C.K (uRange C.qU o₁ u₁) = Module.finrank C.K (uRange C.qU o₂ u₂) := by
     have h := hcard₁.symm.trans (hcard.trans hcard₂)

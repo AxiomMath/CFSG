@@ -10,15 +10,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open Finset
 open CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar
 
-private theorem w135c2_labelStar_ne_of_natural {n : ℕ} (hn : 3 ≤ n) (j : Fin n)
-    (hj : (j : ℕ) = 1 ∨ (j : ℕ) + 1 = n) : labelStar j ≠ j := by
-  have hj0 : (j : ℕ) ≠ 0 := by omega
-  intro h
-  have h1 := congrArg Fin.val h
-  rw [labelStar_eq_of_ne_zero hj0] at h1
-  simp only at h1
-  rcases hj with h | h <;> omega
-
 private theorem w135c2_two_mul_of_labelStar_eq {n : ℕ} {j : Fin n} (hj0 : (j : ℕ) ≠ 0)
     (h : labelStar j = j) : 2 * (j : ℕ) = n := by
   have h1 := congrArg Fin.val h
@@ -77,7 +68,7 @@ theorem w135c2_psu_outer_single {n f s u : ℕ} (hn : 3 ≤ n) (hn4 : n ≠ 4)
   ·
     have hScard1 : (ε r₀).card = 1 := by
       have hpos : 0 < (ε r₀).card :=
-        Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hr₀)
+        Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hr₀)
       omega
     obtain ⟨j, hSj⟩ := Finset.card_eq_one.mp hScard1
     have hj0 : (j : ℕ) ≠ 0 := by
@@ -90,7 +81,7 @@ theorem w135c2_psu_outer_single {n f s u : ℕ} (hn : 3 ≤ n) (hn4 : n ≠ 4)
       rw [hSj, movedOrbit_singleton hn2 hj1]
     by_cases hnat : (j : ℕ) = 1 ∨ (j : ℕ) + 1 = n
     ·
-      have hlsne : labelStar j ≠ j := w135c2_labelStar_ne_of_natural hn j hnat
+      have hlsne : labelStar j ≠ j := c2suar_labelStar_ne_of_natural hn j hnat
       have hnsd : ∃ r, (ε r).image labelStar ≠ ε r := by
         refine ⟨r₀, ?_⟩
         rw [hSj, Finset.image_singleton]

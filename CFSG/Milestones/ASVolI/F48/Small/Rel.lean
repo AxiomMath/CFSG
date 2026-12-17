@@ -336,11 +336,6 @@ theorem burnsideF48s_range_iota12 {E : Type} [Group E] {M₁ M₂ : Subgroup E} 
     apply Subtype.ext
     exact (burnsideF48s_iota12_coe β d).trans hd
 
-theorem burnsideF48s_pCoreOf_le {E : Type} [Group E] (p : ℕ) (H : Subgroup E) : pCoreOf p H ≤ H := by
-  unfold pCoreOf
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
-
 section
 
 
@@ -360,7 +355,7 @@ theorem burnsideF48s_rel (h45 : F_4_5) (h46 : F_4_6) {κ : GLKind} {p f : ℕ} {
   have hιrange : ι.range = stv β β.xv ⊓ stv β β.lv := burnsideF48s_range_iota12 hβ
   have hKG : KG ≤ ι.range := hιrange ▸ hcompl.2.1
   set S₀ : Subgroup E := pCoreOf p (Gp ⊓ (M₁ ⊓ M₂)) with hS₀
-  have hS₀le : S₀ ≤ M₁ ⊓ M₂ := (burnsideF48s_pCoreOf_le p _).trans inf_le_right
+  have hS₀le : S₀ ≤ M₁ ⊓ M₂ := (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le p _).trans inf_le_right
   have hSp : Sp p Gp β = (S₀.subgroupOf (M₁ ⊓ M₂)).map ι :=
     Subgroup.map_map _ _ _
   set K : Subgroup E := (KG.comap ι).map (M₁ ⊓ M₂).subtype with hK

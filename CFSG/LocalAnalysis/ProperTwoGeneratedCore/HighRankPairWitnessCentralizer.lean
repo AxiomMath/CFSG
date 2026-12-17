@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.HighRankPairWitnessPoint
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFixedPointModelHull
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -56,7 +57,7 @@ theorem high_rank_pair_point_data {H : Subgroup G} {z₀ : G}
   have hst : Commute s t := (hyt.mul_left hft).mul_left (Commute.refl t)
   have hrH : r ∈ H := pairPointStabilizer_le_point H beta hrB
   have hz₀H : z₀ ∈ H := h₀.local_datum.distinguished_mem
-  have htLr : t ∈ Lr := mem_localHull htD hrt.symm
+  have htLr : t ∈ Lr := ShultStronglyClosedTI.mem_localInvolutionPointHull htD hrt.symm
   have hescH : ¬ Subgroup.centralizer ({r} : Set G) ≤ H := fun hle =>
     htH (hle (Subgroup.mem_centralizer_singleton_iff.mpr hrt.symm.eq))
   have hyL : ∀ x ∈ Lr, y * x = x * y := by
@@ -81,7 +82,7 @@ theorem high_rank_pair_point_data {H : Subgroup G} {z₀ : G}
       exact Ls.one_mem
     have hgord : orderOf g = 2 := orderOf_eq_prime (by rw [pow_two]; exact hgg) hg1
     have hgD := involution_mem_pointClass_of_mem_localHull h₀.local_datum hr hrz hescH hg.1 hgord
-    exact mem_localHull hgD (Subgroup.mem_centralizer_singleton_iff.mp hg.2)
+    exact ShultStronglyClosedTI.mem_localInvolutionPointHull hgD (Subgroup.mem_centralizer_singleton_iff.mp hg.2)
   have htM : t ∈ Lr ⊓ Subgroup.centralizer ({s} : Set G) :=
     ⟨htLr, Subgroup.mem_centralizer_singleton_iff.mpr hst.eq.symm⟩
   have hcardM := card_inf_centralizer_of_equiv ψ htM htord
@@ -121,7 +122,7 @@ theorem high_rank_pair_point_data {H : Subgroup G} {z₀ : G}
     · intro hle
       have hz₀γ : rightCosetTranslate H γ z₀ = γ := (mem_rightCosetStabilizer_iff H γ z₀).mp
         (hle (Subgroup.mem_centralizer_singleton_iff.mpr hrz.eq.symm))
-      have hγα := class_fixed_point_unique h₀.local_datum (distinguished_mem_pointClass z₀)
+      have hγα := PairInvolutionFixedField.class_fixed_unique h₀.local_datum (distinguished_mem_pointClass z₀)
         hz₀γ hαz
       rw [hγα] at hγ
       exact hbeta (ht.2.symm.trans hγ)
@@ -144,7 +145,7 @@ theorem high_rank_pair_point_data {H : Subgroup G} {z₀ : G}
     · rintro ⟨⟨⟨hgD, hgγ⟩, hgr⟩, hgs⟩
       have hgt : Commute g t := hull_class_commute hγt hcomm hR1 hrγ hr hrt hescr
         ⟨⟨by rw [hclass]; exact hgD, hgγ⟩, hgr⟩
-      refine ⟨⟨⟨mem_localHull hgD (Subgroup.mem_centralizer_singleton_iff.mp hgr), hgs⟩,
+      refine ⟨⟨⟨ShultStronglyClosedTI.mem_localInvolutionPointHull hgD (Subgroup.mem_centralizer_singleton_iff.mp hgr), hgs⟩,
         Subgroup.mem_centralizer_singleton_iff.mpr hgt.eq⟩, ?_⟩
       intro hg1
       have := order_two_of_mem_pointClass h₀.local_datum.distinguished_order hgD

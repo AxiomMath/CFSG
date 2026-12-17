@@ -44,31 +44,6 @@ theorem twinTriple_liftFam (hΩ : HypOmegaGen Φ) (h2 : ∀ J ∈ Φ, IsPGroup 2
   · exact (hex.mem_omegaNbr_liftFam_iff hΩ h2 hl hMK hK hKM hMJ hJΦ hJM).mpr hJK
   · exact (hex.mem_omegaNbr_liftFam_iff hΩ h2 hl hMK' hK'Φ hK'M hMJ hJΦ hJM).mpr hJK'
 
-theorem dstarConnected_of_liftFam (hΩ : HypOmegaGen Φ) (h2 : ∀ J ∈ Φ, IsPGroup 2 J)
-    (hl : HasLifts Φ) (hex : ExactSylow Φ) (hc : T3.DStarConnected (liftFam Φ)) :
-    T3.DStarConnected Φ := by
-  intro K₁ hK₁ K₂ hK₂
-  obtain ⟨L₁, u₁, hL₁⟩ := hl K₁ hK₁
-  obtain ⟨L₂, u₂, hL₂⟩ := hl K₂ hK₂
-  have hM₁ := satU_mem_liftFam hK₁ hL₁
-  have hM₂ := satU_mem_liftFam hK₂ hL₂
-  have key : ∀ M ∈ dstarComp (liftFam Φ) (satU (.sl2 3 1) L₁ u₁),
-      M ∈ liftFam Φ ∧ ∃ J ∈ Φ, J ≤ M ∧ J ∈ dstarComp Φ K₁ := by
-    intro M hM
-    induction hM with
-    | refl => exact ⟨hM₁, K₁, hK₁, hL₁.le_sat, Relation.ReflTransGen.refl⟩
-    | tail _ hbc ih =>
-      rename_i b c
-      obtain ⟨hb, J, hJ, hJb, hJc⟩ := ih
-      obtain ⟨J', hJ', hJ'c⟩ := exists_core_of_mem_liftFam hbc.1
-      refine ⟨hbc.1, J', hJ', hJ'c, hJc.tail ⟨hJ', ?_⟩⟩
-      rcases hbc.2 with h | h
-      · exact Or.inl ((hex.mem_omegaStarNbr_liftFam_iff hΩ h2 hl hb hJ hJb hbc.1 hJ' hJ'c).mp h)
-      · exact Or.inr ((hex.mem_omegaStarNbr_liftFam_iff hΩ h2 hl hbc.1 hJ' hJ'c hb hJ hJb).mp h)
-  obtain ⟨-, J, hJ, hJM, hJd⟩ := key _ (hc _ hM₁ _ hM₂)
-  have : J = K₂ := hex.core_unique hΩ h2 hM₂ hJ hK₂ hJM hL₂.le_sat
-  rwa [this] at hJd
-
 theorem dstarConnected_of_lifts {n : ℕ} (hcit : CIT3Below n) (hlt : Nat.card X < n)
     (hΩ : HypOmegaGen Φ) (h2 : ∀ J ∈ Φ, IsPGroup 2 J) (hl : HasLifts Φ) (hex : ExactSylow Φ)
     (hO : classicalInvolutionOddCore X = ⊥) (hgen : omegaGen Φ = ⊤)

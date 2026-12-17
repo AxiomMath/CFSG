@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOrth
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2Diagonal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -53,7 +56,7 @@ theorem le_centralizer_of_subdirect {A B R U : Subgroup G}
   obtain ⟨b₀, hb₀, hab₀⟩ := h1 a₀ ha₀
   have hc : a₀ * b₀ ∈ centralizer (U : Set G) := hRU hab₀
   have hxc : x * (a₀ * b₀) * x⁻¹ ∈ centralizer (U : Set G) :=
-    CFSG.EvenSmallLie.conj_mem_centralizer_of_mem_normalizer hxU hc
+    conj_mem_centralizer_of_mem_normalizer hxU hc
   have hxb : x * b₀ = b₀ * x := hAB x hxA b₀ hb₀
   have hmem := (centralizer (U : Set G)).mul_mem hxc ((centralizer (U : Set G)).inv_mem hc)
   have he : x * (a₀ * b₀) * x⁻¹ * (a₀ * b₀)⁻¹ = x * a₀ * x⁻¹ * a₀⁻¹ := by
@@ -119,7 +122,7 @@ theorem range_le_centralizer_of_fieldTwist (hq : 4 ≤ Nat.card K) (ι : K →+*
       φ (upperUnit 1) ∈ S → S ≤ centralizer (R : Set G)) :
     φ.range ≤ centralizer (R : Set G) := by
   have : CharP F 2 := charP_of_injective_ringHom ι.injective 2
-  have := LinearPilot.isSimpleGroup_specialLinearGroup_two (K := K) hq
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := K) hq
   have := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hq
   have hσι : ∀ c : K, σ.toRingHom (ι c) = ι c := fun c => (hfix (ι c)).2 ⟨c, rfl⟩
   obtain ⟨ω, hω⟩ := LinearPilot.exists_trace_one_of_involution hσ1 hσσ
@@ -156,7 +159,7 @@ theorem range_le_centralizer_of_fieldTwist (hq : 4 ≤ Nat.card K) (ι : K →+*
   have hzS : z ∈ j.range := ⟨upperUnit 1, by
     rw [hj, LinearPilot.map_upperUnit, map_one, LinearPilot.upperUnit_mul_comm,
       mul_inv_cancel_right]⟩
-  have hS := hORTH j.range (LinearPilot.commutator_range_eq_self_of_isPerfect j)
+  have hS := hORTH j.range (range_perfect j)
     (LinearPilot.eq_bot_or_eq_top_of_normal_range j) hSt (hjφ.trans hφY) hzS
   rw [MonoidHom.range_eq_map, ← LinearPilot.sup_twistedSubfield_eq_top_of_trace_one ι hq hFK hσι hω,
     Subgroup.map_sup]
@@ -208,7 +211,7 @@ theorem range_le_centralizer_of_swapTwist {Y : Type*} [Group Y] [IsSimpleGroup Y
     rintro _ ⟨y, rfl⟩
     exact ⟨_, rfl⟩
   have hzS : ψ (u, u) ∈ j.range := ⟨u, by rw [hj, mul_inv_cancel_right]⟩
-  have hS := hORTH j.range (LinearPilot.commutator_range_eq_self_of_isPerfect j)
+  have hS := hORTH j.range (range_perfect j)
     (LinearPilot.eq_bot_or_eq_top_of_normal_range j) hSt (hjψ.trans hψT) hzS
   set H := (centralizer (R : Set G)).comap ψ with hH
   have hΔ : ∀ y : Y, (y, y) ∈ H := hψR

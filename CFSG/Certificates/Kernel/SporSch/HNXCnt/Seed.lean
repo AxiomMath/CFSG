@@ -10,6 +10,11 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -23,35 +28,24 @@ open CFSG.KC.Enum CFSG.KC.LL CFSG.KS.SporSch
   (cs.filter fun c => !CFSG.Sporadic.He.Native.wsChar c).map fun c =>
     if '0' ≤ c && c ≤ '9' then c.toNat - '0'.toNat else 0
 
-theorem seed_bIf (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem seed_bAnd (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> cases b <;> rfl
-
 theorem seed_lane_zero (k : Nat) : seed_lane 0 k = 0 := by
   simp [seed_lane]
-
-theorem seed_testBit (X b w r : Nat) :
-    (X / 2 ^ b % 2 ^ w).testBit r = (decide (r < w) && X.testBit (r + b)) := by
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
 
 theorem seed_lane_or_shl {a v j k : Nat} (hv : v < 2 ^ 13) :
     seed_lane (a ||| v <<< (13 * j)) k = if k = j then seed_lane a k ||| v else seed_lane a k := by
   unfold seed_lane
   apply Nat.eq_of_testBit_eq
   intro r
-  rw [seed_testBit, Nat.testBit_lor, Nat.testBit_shiftLeft]
+  rw [testBit_ent, Nat.testBit_lor, Nat.testBit_shiftLeft]
   by_cases hkj : k = j
   · subst hkj
-    rw [ite_eq_left rfl, Nat.testBit_lor, seed_testBit]
+    rw [ite_eq_left rfl, Nat.testBit_lor, testBit_ent]
     by_cases hr : r < 13
     · simp [hr]
     · have hv' : v.testBit r = false := Nat.testBit_eq_false_of_lt
         (Nat.lt_of_lt_of_le hv (Nat.pow_le_pow_right (by norm_num) (by omega)))
       simp [hr, hv']
-  · rw [ite_eq_right hkj, seed_testBit]
+  · rw [ite_eq_right hkj, testBit_ent]
     by_cases hr : r < 13
     · have hz : (decide (r + 13 * k ≥ 13 * j) && v.testBit (r + 13 * k - 13 * j)) = false := by
         by_cases hge : r + 13 * k ≥ 13 * j
@@ -69,7 +63,7 @@ theorem seed_ent13_eq (W r c : Nat) (hc : c < 133) :
   unfold ent13 seed_lane
   apply Nat.eq_of_testBit_eq
   intro t
-  rw [seed_testBit, seed_testBit, seed_testBit]
+  rw [testBit_ent, testBit_ent, testBit_ent]
   by_cases ht : t < 13
   · have h2 : t + 13 * c < 1729 := by omega
     simp only [ht, h2, decide_true, Bool.true_and]
@@ -85,25 +79,15 @@ theorem seed_char_eq (c : Char) (n : Nat) (d : Char) (hd : d.toNat = n) :
   · have h' : c.toNat ≠ d.toNat := fun e => h (Char.toNat_inj.1 e)
     simp [h, h']
 
-theorem seed_beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem seed_ble_false {a b : Nat} (h : ¬ a ≤ b) : Nat.ble a b = false := by
-  cases e : Nat.ble a b
-  · rfl
-  · exact absurd (Nat.le_of_ble_eq_true e) h
-
 theorem seed_ws (c : Char) : wsKX c.toNat = CFSG.Sporadic.He.Native.wsChar c := by
   unfold wsKX CFSG.Sporadic.He.Native.wsChar
   rw [seed_char_eq c 32 ' ' rfl, seed_char_eq c 9 '\t' rfl, seed_char_eq c 10 '\n' rfl,
-    seed_char_eq c 13 '\r' rfl, seed_bIf, seed_bAnd]
+    seed_char_eq c 13 '\r' rfl, ON.bIfE, KC.C690.gcBA]
   generalize c.toNat = n
   apply Bool.eq_iff_iff.2
   by_cases h32 : n = 32
   · subst h32; decide
-  · rw [seed_beq_false h32, ite_eq_right (by simp)]
+  · rw [nbeqF h32, ite_eq_right (by simp)]
     simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.ble_eq, beq_iff_eq]
     omega
 
@@ -122,16 +106,16 @@ theorem seed_dig (c : Char) :
   rw [e0]
   by_cases a : 48 ≤ c.toNat <;> by_cases b : c.toNat ≤ 57
   · have hb : (Nat.ble 48 c.toNat && Nat.ble c.toNat 57) = true := by simp [a, b]
-    rw [← seed_bAnd] at hb
+    rw [← KC.C690.gcBA] at hb
     rw [hb]
     simp [h1.2 a, h2.2 b]
     rfl
   all_goals
     have hb : (Nat.ble 48 c.toNat && Nat.ble c.toNat 57) = false := by
       first
-        | rw [seed_ble_false a, Bool.false_and]
-        | rw [seed_ble_false b, Bool.and_false]
-    rw [← seed_bAnd] at hb
+        | rw [ble_ne a, Bool.false_and]
+        | rw [ble_ne b, Bool.and_false]
+    rw [← KC.C690.gcBA] at hb
     rw [hb]
     simp [h1, h2, a, b]
 
@@ -140,7 +124,7 @@ theorem seed_cons0 (W : Nat) (ch : Char) (cs : List Char) (i j acc : Nat) :
       if ch.toNat = 10 then seedRun W cs 1 i j acc else seedRun W cs 0 i j acc := by
   have e : seedRun W (ch :: cs) 0 i j acc = strictB ch.toNat (fun c =>
       bIf(Nat.beq c 10, seedRun W cs 1 i j acc, seedRun W cs 0 i j acc)) := rfl
-  rw [e, strictB_eq, seed_bIf]
+  rw [e, KC.C690.gcSB, ON.bIfE]
   simp only [Nat.beq_eq]
 
 theorem seed_cons1 (W : Nat) (ch : Char) (cs : List Char) (i j acc : Nat) :
@@ -160,7 +144,7 @@ theorem seed_cons1 (W : Nat) (ch : Char) (cs : List Char) (i j acc : Nat) :
               strictB (Nat.succ i) (fun i' => seedRun W cs 1 i' 0 0)),
             strictB (Nat.succ j) (fun j' => seedRun W cs 1 i j' a)))))) := rfl
   rw [e]
-  simp only [strictB_eq, seed_bIf, Nat.beq_eq, Nat.succ_eq_add_one]
+  simp only [KC.C690.gcSB, ON.bIfE, Nat.beq_eq, Nat.succ_eq_add_one]
   rfl
 
 theorem seed_ph0 (W : Nat) : ∀ (cs : List Char) (i j acc : Nat),
@@ -208,8 +192,8 @@ theorem seed_run1 {W : Nat} : ∀ (cs : List Char) (i j acc : Nat),
   | nil =>
     intro i j acc h hi
     have e : seedRun W [] 1 i j acc = (Nat.beq 1 1 && Nat.beq i 133) := by
-      rw [← seed_bAnd]; rfl
-    rw [e, seed_beq_false (by omega : i ≠ 133), Bool.and_false] at h
+      rw [← KC.C690.gcBA]; rfl
+    rw [e, nbeqF (by omega : i ≠ 133), Bool.and_false] at h
     exact absurd h Bool.false_ne_true
   | cons ch cs ih =>
     intro i j acc h hi hj hacc r hir hr c hc
@@ -273,10 +257,6 @@ theorem seed_run1 {W : Nat} : ∀ (cs : List Char) (i j acc : Nat),
             omega
           rw [e2, List.getD_cons_succ]
 
-theorem seed_get_ofFn {α : Type} [Inhabited α] {n : Nat} (f : Fin n → α) {i : Nat} (hi : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 theorem seedRK_rows {W : Nat} {cs : List Char} (h : seedRK W cs = true) :
     ∀ i < 133, ∀ j < 133,
       ((CFSG.Sporadic.He.Native.rowsOf 5 133 (String.ofList cs))[i]!)[j]! = ent13 W i j := by
@@ -291,7 +271,7 @@ theorem seedRK_rows {W : Nat} {cs : List Char} (h : seedRK W cs = true) :
     rw [String.toList_ofList]
     rfl
   unfold CFSG.Sporadic.He.Native.rowsOf
-  rw [hdec, seed_get_ofFn _ hi, seed_get_ofFn _ hj, hrun, List.getElem?_toArray,
+  rw [hdec, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj, hrun, List.getElem?_toArray,
     List.getD_eq_getElem?_getD, Nat.mul_comm i 133]
 
 end CFSG.KS.SporSch.HNXP

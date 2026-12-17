@@ -46,7 +46,7 @@ theorem borelL_le_normalizer_thompsonJ_ch615 (c : Cx615B G T M L V H n) :
     have h2 := hBC hd
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 h2 ⊢
     rw [hR, Subgroup.map_sup, h1, h2]
-  rw [← B6.thompsonJ_eq_of_le hJR hRT]
+  rw [← GammaExtra.thompsonJ_eq_of_le hJR hRT]
   exact mem_normalizer_thompsonJ_of_mem_normalizer hdR
 
 theorem eq_one_of_centralizes_Z_ch615 (c : Cx615B G T M L V H n) {D : Subgroup G}

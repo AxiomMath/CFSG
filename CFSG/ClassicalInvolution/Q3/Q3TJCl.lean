@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TJExc
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticModelOuterTwoPart
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,30 +13,13 @@ open CFSG.ComponentClassification
 
 variable {X : Type} [Group X]
 
-theorem exists_eq_conj_of_card_outer_dvd {G : Type*} [Group G] {k : ℕ}
-    (h : Nat.card (OuterAutomorphisms.Outer G) ∣ 2 ^ k) (α : MulAut G)
-    (hodd : Odd (orderOf α)) : ∃ g : G, α = MulAut.conj g := by
-  set a : OuterAutomorphisms.Outer G := (α : MulAut G ⧸ OuterAutomorphisms.inner G) with ha
-  have h1 : orderOf a ∣ 2 ^ k := (orderOf_dvd_natCard a).trans h
-  have h2 : orderOf a ∣ orderOf α := orderOf_dvd_of_pow_eq_one (by
-    rw [ha, ← QuotientGroup.mk_pow, pow_orderOf_eq_one, QuotientGroup.mk_one])
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have hodd' : Odd (orderOf a) := hodd.of_dvd_nat h2
-  have hj0 : j = 0 := by
-    by_contra hj0
-    rw [hj] at hodd'
-    exact (Nat.not_even_iff_odd.mpr hodd') (Nat.even_pow.mpr ⟨even_two, hj0⟩)
-  rw [hj0, pow_zero, orderOf_eq_one_iff] at hj
-  obtain ⟨g, hg⟩ := (QuotientGroup.eq_one_iff α).mp hj
-  exact ⟨g, hg.symm⟩
-
 theorem nonempty_mulEquiv_of_ker_eq_center {K C : Type*} [Group K] [Group C] (f : K →* X)
     (hf : Function.Surjective f) (hfk : f.ker ≤ Subgroup.center K)
     (hZX : Subgroup.center X = ⊥) (π : K →* C) (hπ : Function.Surjective π)
     (hπk : π.ker = Subgroup.center K) : Nonempty (X ≃* C) := by
   have hk : f.ker = π.ker := by
     rw [hπk]
-    exact le_antisymm hfk (ModelFacts.ChevAut.center_le_ker_of_surjective hf hZX)
+    exact le_antisymm hfk (SeitzReduction.E7Pilot.center_le_ker_of_surjective_of_center_eq_bot hf hZX)
   exact ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm.trans
     ((QuotientGroup.quotientMulEquivOfEq hk).trans
       (QuotientGroup.quotientKerEquivOfSurjective π hπ))⟩
@@ -59,7 +43,7 @@ theorem exists_eq_conj_PSL {n : ℕ} (hadm : CFSG.Assembly.LowTwoRank.StatedLieA
     (QuotientGroup.ker_mk' _)
   have hT : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL (m + 1) 3 1 :=
     ⟨hadm, GaloisField 3 1, inferInstance, inferInstance,
-      by rw [natCard_galoisField_three, pow_one],
+      by rw [Q3Z.natCard_galoisField_three, pow_one],
       ⟨e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj (m + 1)
         (GaloisField 3 1))⟩⟩
   have hout := (linear_model_outer_two_part_bound X (m + 1) 3 1 hT).2.2.2.2 hn
@@ -84,7 +68,7 @@ theorem exists_eq_conj_PSp {n : ℕ} (hadm : CFSG.Assembly.LowTwoRank.StatedLieA
     ((QuotientGroup.ker_mk' _).trans (LieType.Universal.Symplectic.center_eq n _).symm)
   have hT : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSp n 3 1 :=
     ⟨hadm, GaloisField 3 1, inferInstance, inferInstance,
-      by rw [natCard_galoisField_three, pow_one], ⟨e⟩⟩
+      by rw [Q3Z.natCard_galoisField_three, pow_one], ⟨e⟩⟩
   have hout := (symplectic_model_outer_two_part_bound X n 3 1 hT).2.1
   exact exists_eq_conj_of_card_outer_dvd (k := 2) (hout.trans (by norm_num)) α hodd
 
@@ -116,6 +100,6 @@ theorem exists_eq_conj_G2 (hZ : Subgroup.center X = ⊥)
     (MonoidHom.id ↥(adjointGroup Tag.G2 (GaloisField 3 1))) Function.surjective_id
     (ker_id_le_center _) center_adjointGroup_eq_bot
   exact exists_eq_conj_of_mulEquiv e
-    (fun β hβ => mem_inner_of_odd_adjoint_G2 _ natCard_galoisField_three β hβ) α hodd
+    (fun β hβ => mem_inner_of_odd_adjoint_G2 _ Q3Z.natCard_galoisField_three β hβ) α hodd
 
 end CFSG.ClassicalInvolution.Q3.Q3T

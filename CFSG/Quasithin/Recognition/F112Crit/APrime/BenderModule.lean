@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.F112Crit.APrime.NoSmallOffender
 public import CFSG.Quasithin.Recognition.F112Crit.APrime.Offenders
 public import CFSG.GroupTheory.Commutator.ThreeSubgroupsModNormal
 public import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
 
 public section
 
@@ -13,19 +14,6 @@ namespace CFSG.Quasithin.F112Crit.APrime
 open CFSG.Open CFSG.Quasithin
 
 variable {G : Type} [Group G]
-
-private theorem exists_odd_pow_isTwoElement [Finite G] (h : G) :
-    ∃ e : ℕ, Odd e ∧ ∃ k : ℕ, (h ^ e) ^ 2 ^ k = 1 := by
-  obtain ⟨k, e, he, hk⟩ :=
-    Nat.exists_eq_two_pow_mul_odd (Nat.pos_iff_ne_zero.mp (orderOf_pos h))
-  have hepos : 0 < e := by
-    obtain ⟨t, ht⟩ := he
-    omega
-  refine ⟨e, he, k, ?_⟩
-  have hord : orderOf (h ^ e) = 2 ^ k := by
-    rw [orderOf_pow, hk, Nat.gcd_mul_left_left, Nat.mul_div_left _ hepos]
-  rw [← hord]
-  exact pow_orderOf_eq_one _
 
 private theorem autOnK_central_quotient [Finite G] {H K V : Subgroup G}
     (hB : BenderVertex H K) (hHV : H ≤ Subgroup.normalizer (V : Set G))
@@ -78,7 +66,7 @@ private theorem autOnK_central_quotient [Finite G] {H K V : Subgroup G}
   have hφs : Function.Surjective φ :=
     QuotientGroup.lift_surjective_of_surjective _ ψ hψs hcore_le
   have hLne : autOn K V ≠ ⊥ :=
-    autOn_ne_bot_of_not_le_centralizer hKN hKV
+    AutOn.autOn_ne_bot_of_not_le_centralizer hKN hKV
   have hφker_ne : φ.ker ≠ ⊤ := by
     intro htop
     apply hLne
@@ -131,7 +119,7 @@ private theorem autOn_inf_centralizer_eq_one_of_two_pow [Finite G] {H K V : Subg
   let n' : Subgroup.normalizer (V : Set G) := ⟨n, hnN⟩
   have hnσ' : conjAct V n' = σ := hnσ
   subst σ
-  obtain ⟨e, he, k, hk⟩ := exists_odd_pow_isTwoElement n
+  obtain ⟨e, he, k, hk⟩ := exists_odd_pow_two_elt n
   let x : G := n ^ e
   have hxH : x ∈ H := H.pow_mem hnH e
   have hxN : x ∈ Subgroup.normalizer (V : Set G) := hHV hxH
@@ -332,7 +320,7 @@ theorem BenderVertex.starBound_of_core
   have hPN : P ≤ Subgroup.normalizer (V : Set G) := hPH.trans hHV
   have hinf := inf_centralizer_eq_inf_pCoreOf hB hHV hQV hcore hPH hP
   have hA_ne : autOn P V ≠ ⊥ := by
-    apply autOn_ne_bot_of_not_le_centralizer hPN
+    apply AutOn.autOn_ne_bot_of_not_le_centralizer hPN
     intro hPC
     apply hPQ
     have hPeq : P ⊓ Subgroup.centralizer (V : Set G) = P := inf_eq_left.mpr hPC
@@ -343,7 +331,7 @@ theorem BenderVertex.starBound_of_core
   have hlt := BenderVertex.two_mul_card_lt_index_fixV_of_core
     hB hV hHV hQV hKV hcore (autOn P V) (AutOn.autOn_mono hPH) hA_ne hAe
   have hcardA : Nat.card ↥(autOn P V) = (P ⊓ pCoreOf 2 H).relIndex P := by
-    rw [card_autOn_eq_relIndex hPN, hinf]
+    rw [AutOn.card_autOn_eq_relIndex hPN, hinf]
   have hidx : (fixV (autOn P V)).index =
       (V ⊓ Subgroup.centralizer (P : Set G)).relIndex V := by
     have hfix : fixV (autOn P V) = (Subgroup.centralizer (P : Set G)).subgroupOf V :=

@@ -46,12 +46,6 @@ end CharTwo
 
 section NegOne
 
-theorem wordProd_smul' {τ : Tag} (l : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd l • v = l.foldr (reflect τ) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 @[expose] def d4NegOneWord : List (Fin TwistTag.D4.tag.rank) :=
   ([2, 0, 1, 3, 2, 0, 1, 3, 2, 0, 1, 3] : List (Fin 4))
 
@@ -60,7 +54,7 @@ theorem wordProd_smul' {τ : Tag} (l : List (Fin τ.rank)) (v : Fin τ.rank → 
 
 theorem d4NegOne_smul_single (i : Fin TwistTag.D4.tag.rank) :
     d4NegOne • (Pi.single i 1 : Fin TwistTag.D4.tag.rank → ℤ) = -Pi.single i 1 := by
-  rw [d4NegOne, wordProd_smul']
+  rw [d4NegOne, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert i
   decide +kernel
 

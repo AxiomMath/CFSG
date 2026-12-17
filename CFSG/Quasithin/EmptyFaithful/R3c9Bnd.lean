@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalBender
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.C25RankOne
 public import CFSG.Quasithin.EmptyFaithful.SBc2SzLift
 public import CFSG.Quasithin.Background.GoldschmidtS146RPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -119,8 +120,8 @@ theorem bender_center_card_le {L Q E : Subgroup G}
       Subgroup.normalizer ((E.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
     intro l hl
     rw [hT] at hl
-    have h1 : (l : G) ∈ Subgroup.normalizer (Q : Set G) := (SBc2.mem_normalizer_subgroupOf_iff hQL l).mp hl
-    exact (SBc2.mem_normalizer_subgroupOf_iff hEL l).mpr (hN ⟨l.2, h1⟩)
+    have h1 : (l : G) ∈ Subgroup.normalizer (Q : Set G) := (kg7One_mem_normalizer_iff hQL l).mp hl
+    exact (kg7One_mem_normalizer_iff hEL l).mpr (hN ⟨l.2, h1⟩)
   have hle := bender_center_le hB T hET hE1' hN'
   have hcard : Nat.card (sylowCenter (T : Subgroup ↥L)) ≤ Nat.card (E.subgroupOf L) :=
     Subgroup.card_le_of_le hle

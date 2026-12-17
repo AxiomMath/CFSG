@@ -3,6 +3,11 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.LinearCover
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -166,7 +171,7 @@ theorem su6_data (hK : Nat.card K = (2 ^ n) ^ 2) (h3 : 3 ∣ 2 ^ n + 1) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hq : 1 ≤ 2 ^ n := Nat.one_le_two_pow
   obtain ⟨ζ, hζr⟩ : ∃ ζ : Kˣ, orderOf ζ = 3 :=
-    exists_zeta (K := K) (r := 3) (by rw [hK, sq_sub_one_eq hq]; exact Dvd.dvd.mul_right h3 _)
+    StandardType.TableBSymp.exists_orderOf_eq_of_dvd (K := K) (p := 3) (by rw [hK, sq_sub_one_eq_3a hq]; exact Dvd.dvd.mul_right h3 _)
   have hζ : ζ ^ 3 = 1 := by rw [← hζr]; exact pow_orderOf_eq_one ζ
   have hζu : ζ ^ (2 ^ n + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hζr ▸ h3)
   let ψ : Multiplicative (Fin 3 → ZMod 3) →* ↥(StatedSU 6 (2 ^ n) K) :=
@@ -178,8 +183,8 @@ theorem su6_data (hK : Nat.card K = (2 ^ n) ^ 2) (h3 : 3 ∣ 2 ^ n + 1) :
     intro a b hab
     exact torusWit_injective hζ hζr (vE (ZMod 3)) (vE_inj (ZMod 3)) (by simpa [hψc] using congrArg Subtype.val hab)
   refine ⟨ψ.range, ⟨swapGL K 4 5, swapGL_mem_SU (by positivity) (by decide)⟩,
-    isElemAbelian_range ψ (fun a => multiplicative_zmod_pow_eq_one a), ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [card_range_eq_of_injective ψ hψinj, card_multiplicative_zmod]
+    isElemAbelian_range ψ (fun a => pow_eq_one_zmod a), ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [card_range_of_injective' ψ hψinj, card_multiplicative_zmod]
     norm_num
   · rw [eq_bot_iff]
     rintro x ⟨⟨u, rfl⟩, hxD⟩
@@ -189,7 +194,7 @@ theorem su6_data (hK : Nat.card K = (2 ^ n) ^ 2) (h3 : 3 ∣ 2 ^ n + 1) :
     rw [hu, map_one]
     exact Subgroup.one_mem _
   · refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => scalar_pow_three hK h3 hx⟩
-    exact (Subgroup.mem_center_iff.1 (scalars_le_center _ a.2) b).symm
+    exact (Subgroup.mem_center_iff.1 (LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center _ a.2) b).symm
   · exact Subtype.ext (swapGL_mul_self 4 5)
   · intro h
     exact swapGL_not_scalar (K := K) (i := (4 : Fin 6)) (j := 5) (by decide)
@@ -225,7 +230,7 @@ theorem exists_hom_su6 (hGA : GriessAllModelsStatement) (h3 : 3 ∣ 2 ^ f + 1)
   have hHperf : Group.IsPerfect ↥(StatedSU 6 (2 ^ f) K) :=
     isPerfect_linUni Nat.prime_two (by norm_num) hHK
   have hDc : (StatedScalars (Fin 6) K).subgroupOf (StatedSU 6 (2 ^ f) K) ≤
-      Subgroup.center ↥(StatedSU 6 (2 ^ f) K) := scalars_le_center _
+      Subgroup.center ↥(StatedSU 6 (2 ^ f) K) := LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center _
   let α : ↥(StatedSU 6 (2 ^ f) K) →* StatedProj (StatedSU 6 (2 ^ f) K) :=
     QuotientGroup.mk' ((StatedScalars (Fin 6) K).subgroupOf (StatedSU 6 (2 ^ f) K))
   have hα : Function.Surjective α := QuotientGroup.mk'_surjective _
@@ -234,7 +239,7 @@ theorem exists_hom_su6 (hGA : GriessAllModelsStatement) (h3 : 3 ∣ 2 ^ f + 1)
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSU 6 2 f :=
     ⟨Nat.prime_two, hf1, by norm_num, by simp⟩
   have hmm : CFSG.Models.LieModel (StatedProj (StatedSU 6 (2 ^ f) K)) .PSU 6 2 f :=
-    lieModel_of_classical ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
+    Quasithin.B69K.OddCovers.lieModel_of_stated ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨hfin, hcard⟩ := finite_and_card_hopf hGA hmm
   have := hfin
   have hdvd24 : Nat.card (hopfMultiplier (StatedProj (StatedSU 6 (2 ^ f) K))) ∣ 24 := by
@@ -284,7 +289,7 @@ theorem exists_Ebar_s_of_cover (hGA : GriessAllModelsStatement) (h3 : 3 ∣ 2 ^ 
   obtain ⟨φ, hφs, hβφ⟩ := exists_hom_su6 hGA h3 hK hL β hβ hβc hβp
   obtain ⟨E', s₀, hE', hE'c, hE'D, hD, hs2, hsD, hsc⟩ := su6_data hK h3
   set D := (StatedScalars (Fin 6) K).subgroupOf (StatedSU 6 (2 ^ f) K) with hDdef
-  have hDcen : D ≤ Subgroup.center (StatedSU 6 (2 ^ f) K) := scalars_le_center _
+  have hDcen : D ≤ Subgroup.center (StatedSU 6 (2 ^ f) K) := LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center _
   have hE : IsElemAbelian 3 (E' ⊔ D) :=
     hE'.sup_of_commute hD (fun a _ b hb => (Subgroup.mem_center_iff.1 (hDcen hb) a))
   refine cover_assembly (QuotientGroup.mk' D) β φ hφs hβφ (QuotientGroup.ker_mk' D) hE'c hE'D hE hs2

@@ -51,6 +51,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -81,7 +82,7 @@ theorem eq_one_of_centralizes_layers (hnab : ∃ x y : G, x * y ≠ y * x)
     (hsz : ∀ y ∈ centralizingLayer (𝒞 K) {z}, s * y = y * s)
     (hst : ∀ y ∈ centralizingLayer (𝒞 K) {t}, s * y = y * s) : s = 1 := by
   classical
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   have hKiso : ∀ N ∈ centralizingMembers (𝒞 K) {z}, N ≠ K → Commutes K N :=
     fun N hN hNK => hT.comm_K N hN hNK

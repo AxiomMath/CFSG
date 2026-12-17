@@ -88,21 +88,6 @@ theorem coe_yV : ((yV K : adjointGroup .F4 K) : ModGL .F4 K) = f4x K 28 1 * f4x 
     pinnedX .F4 K (orbitCertRoot .F4 28) 1 * pinnedX .F4 K (orbitCertRoot .F4 32) 1
   rw [orbitCertRoot_32_31_28.1, orbitCertRoot_32_31_28.2.2]
 
-theorem mem_C3Levi_yRep (κ : TwoCentral) : yRep K κ ∈ C3Levi K := by
-  obtain ⟨h32, h31, -⟩ := orbitCertRoot_mem_C3Set
-  have e32 : f4x K 32 1 ∈ rootSpan .F4 K C3Set := pinnedX_mem_rootSpan h32 1
-  have e31 : f4x K 31 1 ∈ rootSpan .F4 K C3Set := pinnedX_mem_rootSpan h31 1
-  rw [C3Levi_eq_subgroupOf_rootSpan_C3Set, Subgroup.mem_subgroupOf]
-  cases κ
-  · rw [coe_yRep_t]; exact e32
-  · rw [coe_yRep_u]; exact e31
-  · rw [coe_yRep_tu]; exact mul_mem e32 e31
-
-theorem mem_C3Levi_yV : yV K ∈ C3Levi K := by
-  obtain ⟨h32, -, h28⟩ := orbitCertRoot_mem_C3Set
-  rw [C3Levi_eq_subgroupOf_rootSpan_C3Set, Subgroup.mem_subgroupOf, coe_yV]
-  exact mul_mem (pinnedX_mem_rootSpan h28 1) (pinnedX_mem_rootSpan h32 1)
-
 end Coe
 
 section Weyl

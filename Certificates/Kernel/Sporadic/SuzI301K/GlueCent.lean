@@ -100,7 +100,7 @@ theorem md_get (W y : Nat) : (linTab (col W))[y]! = f7 (tab7 W) y := by
   rw [linTab_get', f7_tab7]
 
 theorem unpack7_get (t y : Nat) : (unpack 64 7 t)[y]! = if y < 64 then f7 t y else 0 := by
-  rw [unpack_getElem!, pg7_eq]
+  rw [WordF.getElem!_unpack, pg7_eq]
 
 theorem tabs_get {k : Nat} (hk : k < SuzB0M.N) :
     (Array.ofFn (n := SuzB0M.N) fun j => unpack 64 7 (SuzB0M.T j.val))[k]! = unpack 64 7 (SuzB0M.T k) := by
@@ -126,7 +126,7 @@ theorem notIn_facts : (!(matEnum.tabs.any (· == mat64 (sTau ())))) = true := by
   rw [mat64_cw_T, B0Suz.mat_tabs]
   have k := kNotIn
   unfold notInK at k
-  rw [strictB_eq', strictB_eq'] at k
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at k
   cases hb : (Array.ofFn (n := SuzB0M.N) fun j => unpack 64 7 (SuzB0M.T j.val)).any
       (· == linTab (col (nthN CW 3)))
   · rfl
@@ -138,8 +138,6 @@ theorem notIn_facts : (!(matEnum.tabs.any (· == mat64 (sTau ())))) = true := by
     rw [unpack_ne_lin e2] at e
     exact absurd e (by decide)
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem cxK_spec {T : Nat → Nat} {MD : Nat} : ∀ (L : List Nat) (k n : Nat), cxK T MD L k n = true →
     k + L.length = n ∧ ∀ i < L.length, cx1 T MD (k + i) (nthN L i) = true
   | [], k, n, h => by
@@ -148,7 +146,7 @@ theorem cxK_spec {T : Nat → Nat} {MD : Nat} : ∀ (L : List Nat) (k n : Nat), 
   | x :: L, k, n, h => by
     change bAnd(cx1 T MD k x, strictB (Nat.succ k) fun k' => cxK T MD L k' n) = true at h
     obtain ⟨h1, h2⟩ := band h
-    rw [strictB_eq'] at h2
+    rw [CFSG.KS.PF.strictB_eqP] at h2
     obtain ⟨e, ih⟩ := cxK_spec L (k + 1) n h2
     refine ⟨by simp only [List.length_cons]; omega, fun i hi => ?_⟩
     cases i with
@@ -185,7 +183,7 @@ theorem p12_iter {t : Nat} (hl : ∀ y < 64, pg 7 (mask 7) t y < 64) {x : Nat} (
       refine ⟨?_, b2⟩
       rw [b1, a1, ← Function.iterate_add_apply]
   unfold p12
-  rw [strictN_eq', strictN_eq', pg_pm7 _ _ hx, pg_pm7 _ _ hx]
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP, pg_pm7 _ _ hx, pg_pm7 _ _ hx]
   obtain ⟨a1, a2⟩ := h4 x hx
   obtain ⟨b1, b2⟩ := h4 _ a2
   obtain ⟨c1, -⟩ := h4 _ b2
@@ -197,7 +195,7 @@ theorem cx1_cent {T : Nat → Nat} {W k x : Nat} (h : cx1 T (tab7 W) k x = true)
       ((∀ y < 64, (unpack 64 7 (T k))[y]! < 64) ∧
         ∀ y < 64, (fun z => (unpack 64 7 (T k))[z]!)^[12] y = y) := by
   unfold cx1 at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   cases hx : Nat.blt x 64
   · rw [hx] at h
     obtain ⟨hp, h⟩ := band h
@@ -205,7 +203,7 @@ theorem cx1_cent {T : Nat → Nat} {W k x : Nat} (h : cx1 T (tab7 W) k x = true)
     have hP := CFSG.KC.Misc.ArrEnum.pp_of_permB (n := 64) (w := 7) (by decide) hp
     have hl : ∀ y < 64, pg 7 (mask 7) (T k) y < 64 := hP.2.1
     have hu : ∀ y < 64, (unpack 64 7 (T k))[y]! = pg 7 (mask 7) (T k) y := fun y hy => by
-      rw [unpack_getElem!, ite_eq_left hy]
+      rw [WordF.getElem!_unpack, ite_eq_left hy]
     right
     refine ⟨fun y hy => by rw [hu y hy]; exact hl y hy, fun y hy => ?_⟩
     rw [iter_congr hu hl 12 y hy, ← p12_iter hl hy, Nat.eq_of_beq_eq_true h12]
@@ -229,7 +227,7 @@ theorem cx1_cent {T : Nat → Nat} {W k x : Nat} (h : cx1 T (tab7 W) k x = true)
 theorem centK_spec {T : Nat → Nat} {NM md : Nat} {CX : List Nat} (k : centK T NM md CX = true) :
     CFSG.KC.Misc.ArrEnum.permB 64 7 (tab7 md) = true ∧ cxK T (tab7 md) CX 0 NM = true := by
   unfold centK at k
-  rw [strictB_eq'] at k
+  rw [CFSG.KS.PF.strictB_eqP] at k
   exact band k
 
 theorem cent_facts : allBelow matEnum.tabs.size (fun k => !(comm64 matEnum.tabs[k]! (mat64 (sD ()))) ||
@@ -255,7 +253,7 @@ theorem form_facts : allBelow 64 (fun v => v == 0 || (mat64 (sD ()))[v]! != v ||
       (gammaBit v w + gammaBit w v) % 2 == 1) = true := by
   rw [mat64_cw_D]
   obtain ⟨k1, -⟩ := formK_spec kForm
-  refine allBelow_true fun v hv => ?_
+  refine CFSG.KD.LQT.TA.allBelow_of fun v hv => ?_
   by_cases hv0 : v = 0
   · simp [hv0]
   by_cases hf : (linTab (col (nthN CW 0)))[v]! = v
@@ -303,7 +301,7 @@ theorem count_eq (W : Nat) : ∀ n ≤ 64,
   | n + 1, h => by
     rw [List.range_succ, List.filter_append, List.length_append, count_eq W n (by omega)]
     change _ = strictN _ fun a => Nat.add a (nIf(Nat.beq (appW W n) n, 1, 0))
-    rw [strictN_eq']
+    rw [CFSG.KS.PF.strictN_eqP]
     have hg : ((linTab (col W))[n]! == n) = Nat.beq (appW W n) n := by
       rw [linTab_get', ite_eq_left (by omega : n < 64)]
       cases hb : Nat.beq (appW W n) n

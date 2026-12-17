@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicSylowComplement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -15,7 +16,7 @@ open scoped Classical Pointwise
   toFun g := let coord := coordinateEquiv m g; (coord.2.1, coord.2.2)
   invFun coord := ⟨element m (if coord.2 = 0 then coord.1 else coord.1 + (c - d)) coord.1 coord.2,
     Subgroup.mem_centralizer_singleton_iff.mpr (by
-      rcases swap_exponent_cases coord.2 with h | h
+      rcases zmod2_cases coord.2 with h | h
       · rw [h, ite_eq_left rfl]
         exact (base_commutes_swap_iff m coord.1 coord.1 c d).mpr rfl
       · rw [h, ite_eq_right one_ne_zero]
@@ -34,7 +35,7 @@ open scoped Classical Pointwise
       (coordinateEquiv m (g : Wreath m)).2.2 = (g : Wreath m)
     rw [← heq, show coordinateEquiv m (element m a b e) = (a, b, e) from
       (coordinateEquiv m).apply_symm_apply (a, b, e)]
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · have hab := (base_commutes_swap_iff m a b c d).mp hcomm
       simpa only [ite_true] using congrArg (fun a => element m a b 0) hab.symm
     · have hab := (swap_commutes_swap_iff m a b c d).mp hcomm

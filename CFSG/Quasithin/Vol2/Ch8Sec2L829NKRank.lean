@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKDefs
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS4L2
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -63,18 +66,6 @@ theorem nk_exists_elemAb_sq_of_two_le_pRank {p : ℕ} [hp : Fact p.Prime] {X : T
 end Existence
 
 section Commuting
-
-theorem nk_eq_of_dvd_add_sub {p a c : ℕ} (ha : a < p) (hc : c < p) (h : p ∣ a + (p - c)) :
-    a = c := by
-  obtain ⟨k, hk⟩ := h
-  rcases Nat.lt_trichotomy k 1 with h0 | h1 | h2
-  · have hk0 : k = 0 := by omega
-    rw [hk0, Nat.mul_zero] at hk
-    omega
-  · rw [h1, Nat.mul_one] at hk
-    omega
-  · have h2' : p * 2 ≤ p * k := Nat.mul_le_mul (le_refl p) (by omega)
-    omega
 
 theorem nk_exists_elemAb_sq_of_commuting {p : ℕ} [hp : Fact p.Prime] {Q : Type} [Group Q]
     [Finite Q] (x y : Q) (hx : orderOf x = p) (hy : orderOf y = p) (hxy : x * y = y * x)
@@ -148,8 +139,8 @@ theorem nk_exists_elemAb_sq_of_commuting {p : ℕ} [hp : Fact p.Prime] {Q : Type
     · rintro ⟨a, b⟩ ⟨c, d⟩ h
       have h' : x ^ (a : ℕ) * y ^ (b : ℕ) = x ^ (c : ℕ) * y ^ (d : ℕ) := congrArg Subtype.val h
       obtain ⟨h1, h2⟩ := hkey _ _ _ _ (by omega) (by omega) h'
-      have hac : (a : ℕ) = (c : ℕ) := nk_eq_of_dvd_add_sub a.2 c.2 h1
-      have hbd : (b : ℕ) = (d : ℕ) := nk_eq_of_dvd_add_sub b.2 d.2 h2
+      have hac : (a : ℕ) = (c : ℕ) := eq_of_dvd_add_sub a.2 c.2 h1
+      have hbd : (b : ℕ) = (d : ℕ) := eq_of_dvd_add_sub b.2 d.2 h2
       rw [Fin.ext_iff.mpr hac, Fin.ext_iff.mpr hbd]
     · rintro ⟨g, hg⟩
       obtain ⟨i, j, rfl⟩ := (hEmem _).mp hg
@@ -217,10 +208,6 @@ theorem nk_exists_elemAb_sq_of_two_kernel {p : ℕ} [hp : Fact p.Prime] (hp2 : p
 end TwoGroup
 
 section Cube
-
-theorem nk_commute_central_pow {A : Type} [Group A] {z : A} (hz : ∀ a : A, a * z = z * a)
-    (k : ℕ) (a : A) : a * z ^ k = z ^ k * a :=
-  (Commute.pow_right (show Commute a z from hz a) k).eq
 
 theorem nk_pow_mul_eq_of_central {A : Type} [Group A] {x y z : A} (hz : ∀ a : A, a * z = z * a)
     (hyx : y * x = z * (x * y)) (n : ℕ) :
@@ -510,7 +497,7 @@ theorem nk_exists_elemAb_sq_of_central_kernel {p : ℕ} [hp : Fact p.Prime] (hp2
       ih _ hlt (A ⧸ Subgroup.zpowers r) f' rfl hf'surj hcen' hP'
     let B : Subgroup A := F₁.comap (QuotientGroup.mk' (Subgroup.zpowers r))
     have hB : Nat.card B = p ^ 3 := by
-      rw [CFSG.Quasithin.H13.card_comap_mk', hF₁c, Nat.card_zpowers, hrp]
+      rw [card_comap_quot, hF₁c, Nat.card_zpowers, hrp]
       ring
     have hrB : r ∈ B := by
       have h1 : (QuotientGroup.mk' (Subgroup.zpowers r)) r = 1 :=
@@ -669,7 +656,7 @@ theorem nk_exists_elemAb_sq_of_quotient_meet {p : ℕ} [hp : Fact p.Prime] (hp2 
       (fun u => Subtype.ext (by simpa using hE.2 u.1 u.2))
   obtain ⟨F₀, hF₀, hF₀c⟩ := nk_exists_elemAb_sq_of_central_kernel hp2 ↥E hVtop hE9
     (Nat.card ↥S') ↥S' fS rfl hfSsurj hcenS hPker
-  refine ⟨F₀.map S'.subtype, ?_, isElemAbelian_map p S'.subtype hF₀, ?_⟩
+  refine ⟨F₀.map S'.subtype, ?_, Id2519.isElemAbelian_map_hom p S'.subtype hF₀, ?_⟩
   · intro x hx
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
     exact hS'K y.2
@@ -853,14 +840,14 @@ theorem nk_liftCase1 {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) : NKLiftCase1
       rw [map_pow, hE₀.2 _ hgE]
     exact (QuotientGroup.eq_one_iff _).mp h1
   have hcard_P : Nat.card P = p ^ 2 * Nat.card Y := by
-    rw [hPdef, CFSG.Quasithin.H13.card_comap_mk' Y E₀, hE₀9]
+    rw [hPdef, card_comap_quot Y E₀, hE₀9]
   obtain ⟨F, -, hF, hF9⟩ :=
     nk_exists_elemAb_sq_of_two_kernel hp2 P Y hJ2 hYP hcomm_P hcube_P hcard_P
   have hFH : F.map H.subtype ≤ H := by
     intro x hx
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
     exact y.2
-  have hF' : IsElemAbelian p (F.map H.subtype) := isElemAbelian_map p H.subtype hF
+  have hF' : IsElemAbelian p (F.map H.subtype) := Id2519.isElemAbelian_map_hom p H.subtype hF
   have hF'9 : Nat.card (F.map H.subtype) = p ^ 2 := by
     rw [Subgroup.card_map_of_injective H.subtype_injective, hF9]
   have h2 := nk_two_le_pRank_of_elemAb_sq hFH hF' hF'9
@@ -885,7 +872,7 @@ theorem nk_liftCase2 {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) : NKLiftCase2
     rw [← hxe]
     exact hx
   let E : Subgroup (E2.StarQuot M H) := E₀.map (E2.star M H K).subtype
-  have hE : IsElemAbelian p E := isElemAbelian_map p _ hE₀
+  have hE : IsElemAbelian p E := Id2519.isElemAbelian_map_hom p _ hE₀
   have hE9 : Nat.card E = p ^ 2 := by
     rw [Subgroup.card_map_of_injective (E2.star M H K).subtype_injective, hE₀9]
   have hEK : ∀ e ∈ E, ∃ k ∈ K', (k : E2.StarQuot M H) = e := by
@@ -901,7 +888,7 @@ theorem nk_liftCase2 {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) : NKLiftCase2
     intro x hx
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
     exact y.2
-  have hF' : IsElemAbelian p (F.map H.subtype) := isElemAbelian_map p H.subtype hF
+  have hF' : IsElemAbelian p (F.map H.subtype) := Id2519.isElemAbelian_map_hom p H.subtype hF
   have hF'9 : Nat.card (F.map H.subtype) = p ^ 2 := by
     rw [Subgroup.card_map_of_injective H.subtype_injective, hF9]
   have h2 := nk_two_le_pRank_of_elemAb_sq hFH hF' hF'9

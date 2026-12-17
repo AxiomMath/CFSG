@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35YSIrrX
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -64,8 +67,8 @@ theorem Xp_le [FiniteDimensional (ZMod 2) V] (h : LeviInv F Y) (hq : q.polarBili
     have hpol : polar q z z' = 0 := by rw [polar_comm]; exact hz'Y z hz
     have hsum : q (z + z') = 1 := by
       rw [QuadraticMap.map_add q, hpol, add_zero]
-      rcases Frame.zmod2_cases_YR (q z) with h0 | h1 <;>
-        rcases Frame.zmod2_cases_YR (q z') with h0' | h1'
+      rcases zmod2_cases (q z) with h0 | h1 <;>
+        rcases zmod2_cases (q z') with h0' | h1'
       · exact absurd (h0.trans h0'.symm) hne
       · rw [h0, h1', zero_add]
       · rw [h1, h0', add_zero]
@@ -83,7 +86,7 @@ theorem Xp_le [FiniteDimensional (ZMod 2) V] (h : LeviInv F Y) (hq : q.polarBili
       exact this
   have hqY : ∀ z ∈ Y, z ≠ 0 → q z = 1 := by
     intro z hz hz0
-    rcases Frame.zmod2_cases_YR (q z) with h0 | h1
+    rcases zmod2_cases (q z) with h0 | h1
     · exfalso
       have hall : ∀ x ∈ Y, q x = 0 := fun x hx => by
         by_cases hx0 : x = 0
@@ -98,11 +101,11 @@ theorem Xp_le [FiniteDimensional (ZMod 2) V] (h : LeviInv F Y) (hq : q.polarBili
   obtain ⟨y₂, hy₂, hy₀₂⟩ : ∃ y₂ ∈ Y, polar q y₀ y₂ = 1 := by
     by_contra hcon
     push Not at hcon
-    exact hy₀0 (hYnd y₀ hy₀ fun y' hy' => (Frame.zmod2_cases_YR _).resolve_right (hcon y' hy'))
+    exact hy₀0 (hYnd y₀ hy₀ fun y' hy' => (zmod2_cases _).resolve_right (hcon y' hy'))
   obtain ⟨w₁, hw₁K, hw₀₁⟩ : ∃ w₁ ∈ K, polar q w₀ w₁ = 1 := by
     by_contra hcon
     push Not at hcon
-    exact hw₀0 (hKnd w₀ hw₀K fun y' hy' => (Frame.zmod2_cases_YR _).resolve_right (hcon y' hy'))
+    exact hw₀0 (hKnd w₀ hw₀K fun y' hy' => (zmod2_cases _).resolve_right (hcon y' hy'))
   obtain ⟨hw₁X, hw₁Y⟩ := hmemK w₁ hw₁K
   have hy₂0 : y₂ ≠ 0 := fun e => by rw [e, polar_zero_right] at hy₀₂; exact zero_ne_one hy₀₂
   have hw₁0 : w₁ ≠ 0 := fun e => by rw [e, polar_zero_right] at hw₀₁; exact zero_ne_one hw₀₁
@@ -126,7 +129,7 @@ theorem Xp_le [FiniteDimensional (ZMod 2) V] (h : LeviInv F Y) (hq : q.polarBili
   have hpw : polar q y₀ w = 1 := by
     rw [hw, polar_add_right, hy₀₂, polar_comm, hw₁Y y₀ hy₀, add_zero]
   rw [siegel_apply hqu hqw huw, hpu, hpw, zero_smul, add_zero, one_smul, hu, ← add_assoc,
-    add_self_YR, zero_add] at hS
+    f2_add_self, zero_add] at hS
   exact hw₀0 (hYnd w₀ hS hw₀Y)
 
 end LeviInv

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A726g
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -10,39 +12,6 @@ namespace CFSG.Quasithin.H13.L32A
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_conjugate_726 {M : Subgroup G} {g y : G} :
-    y ∈ CFSG.conjugate M g ↔ g * y * g⁻¹ ∈ M := by
-  rw [CFSG.conjugate, Subgroup.mem_map_equiv]
-  simp
-
-omit [Finite G] in
-theorem conjugate_mul_726 (M : Subgroup G) (a b : G) :
-    CFSG.conjugate M (a * b) = CFSG.conjugate (CFSG.conjugate M a) b := by
-  ext y
-  rw [mem_conjugate_726, mem_conjugate_726, mem_conjugate_726,
-    show a * b * y * (a * b)⁻¹ = a * (b * y * b⁻¹) * a⁻¹ by group]
-
-omit [Finite G] in
-theorem conjugate_eq_self_iff_726 {M : Subgroup G} {g : G} :
-    CFSG.conjugate M g = M ↔ g ∈ Subgroup.normalizer (M : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, SetLike.ext_iff]
-  simp only [mem_conjugate_726]
-  exact ⟨fun h y => (h y).symm, fun h y => (h y).symm⟩
-
-omit [Finite G] in
-theorem conjugate_injective_726 {A B : Subgroup G} {g : G}
-    (h : CFSG.conjugate A g = CFSG.conjugate B g) : A = B := by
-  ext y
-  have h1 := SetLike.ext_iff.mp h (g⁻¹ * y * g)
-  rwa [mem_conjugate_726, mem_conjugate_726,
-    show g * (g⁻¹ * y * g) * g⁻¹ = y by group] at h1
-
-omit [Finite G] in
-theorem conjugate_sup_726 (A B : Subgroup G) (g : G) :
-    CFSG.conjugate (A ⊔ B) g = CFSG.conjugate A g ⊔ CFSG.conjugate B g :=
-  Subgroup.map_sup A B _
 
 theorem mul_mem_normalizer_iff_726 {G0 M : Subgroup G}
     (hcard : Nat.card {K : Subgroup G // ∃ h ∈ G0, K = CFSG.conjugate M h} ≤ 2) {a b : G}
@@ -63,14 +32,14 @@ theorem mul_mem_normalizer_iff_726 {G0 M : Subgroup G}
   ·
     refine iff_of_true ?_ (iff_of_false haN hbN)
     by_contra habN
-    have h1 : CFSG.conjugate M b ≠ M := fun h => hbN (conjugate_eq_self_iff_726.mp h)
-    have h2 : CFSG.conjugate M (a * b) ≠ M := fun h => habN (conjugate_eq_self_iff_726.mp h)
+    have h1 : CFSG.conjugate M b ≠ M := fun h => hbN (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp h)
+    have h2 : CFSG.conjugate M (a * b) ≠ M := fun h => habN (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp h)
     have h3 : CFSG.conjugate M b ≠ CFSG.conjugate M (a * b) := by
       intro h
-      rw [conjugate_mul_726] at h
-      exact haN (conjugate_eq_self_iff_726.mp (conjugate_injective_726 h).symm)
+      rw [GH74.GLS.C3.Layer1.Back.conjugate_mul'] at h
+      exact haN (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp (ASVolI.burnsideI25b_conjugate_inj h).symm)
     let f : Fin 3 → {K : Subgroup G // ∃ h ∈ G0, K = CFSG.conjugate M h} :=
-      ![⟨M, 1, G0.one_mem, (conjugate_eq_self_iff_726.mpr (Subgroup.one_mem _)).symm⟩,
+      ![⟨M, 1, G0.one_mem, (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr (Subgroup.one_mem _)).symm⟩,
         ⟨CFSG.conjugate M b, b, hb, rfl⟩, ⟨CFSG.conjugate M (a * b), a * b, G0.mul_mem ha hb, rfl⟩]
     have h1' := h1.symm
     have h2' := h2.symm
@@ -111,7 +80,7 @@ theorem conjugate_sup_eq_726 {G0 M : Subgroup G}
     (hcard : Nat.card {K : Subgroup G // ∃ h ∈ G0, K = CFSG.conjugate M h} ≤ 2) {g : G}
     (hg : g ∈ G0) (hgN : g ∉ Subgroup.normalizer (M : Set G)) {h : G} (hh : h ∈ G0) :
     CFSG.conjugate (CFSG.conjugate M g ⊔ M) h = CFSG.conjugate M g ⊔ M := by
-  rw [conjugate_sup_726, ← conjugate_mul_726]
+  rw [OddStandard.SmallF3.Omega.sec5b_conjugate_sup, ← GH74.GLS.C3.Layer1.Back.conjugate_mul']
   by_cases hhN : h ∈ Subgroup.normalizer (M : Set G)
   ·
     have hx : g * h * g⁻¹ ∈ Subgroup.normalizer (M : Set G) := by
@@ -119,18 +88,18 @@ theorem conjugate_sup_eq_726 {G0 M : Subgroup G}
         mul_mem_normalizer_iff_726 hcard hg hh, Subgroup.inv_mem_iff]
       tauto
     have h1 : CFSG.conjugate M (g * h) = CFSG.conjugate M g := by
-      rw [show g * h = g * h * g⁻¹ * g by group, conjugate_mul_726 M (g * h * g⁻¹) g,
-        conjugate_eq_self_iff_726.mpr hx]
-    rw [h1, conjugate_eq_self_iff_726.mpr hhN]
+      rw [show g * h = g * h * g⁻¹ * g by group, GH74.GLS.C3.Layer1.Back.conjugate_mul' M (g * h * g⁻¹) g,
+        OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr hx]
+    rw [h1, OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr hhN]
   ·
     have hx : h * g⁻¹ ∈ Subgroup.normalizer (M : Set G) := by
       rw [mul_mem_normalizer_iff_726 hcard hh (G0.inv_mem hg), Subgroup.inv_mem_iff]
       tauto
     have h1 : CFSG.conjugate M h = CFSG.conjugate M g := by
-      rw [show h = h * g⁻¹ * g by group, conjugate_mul_726 M (h * g⁻¹) g,
-        conjugate_eq_self_iff_726.mpr hx]
+      rw [show h = h * g⁻¹ * g by group, GH74.GLS.C3.Layer1.Back.conjugate_mul' M (h * g⁻¹) g,
+        OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr hx]
     have h2 : CFSG.conjugate M (g * h) = M := by
-      rw [conjugate_eq_self_iff_726, mul_mem_normalizer_iff_726 hcard hg hh]
+      rw [OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff, mul_mem_normalizer_iff_726 hcard hg hh]
       tauto
     rw [h1, h2, sup_comm]
 
@@ -154,29 +123,11 @@ theorem exists_normal_of_not_three_dvd_726 {G0 M : Subgroup G}
   have hcardM' : Nat.card (CFSG.conjugate M g) = Nat.card M :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   refine ⟨CFSG.conjugate M g ⊔ M, le_sup_right, sup_le hM'G0 hMG0, fun h hh => ?_, fun h3' => ?_⟩
-  · exact conjugate_eq_self_iff_726.mp (conjugate_sup_eq_726 hcard hg hgN hh)
-  · have e := card_sup_mul_726 hM'N
+  · exact OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp (conjugate_sup_eq_726 hcard hg hgN hh)
+  · have e := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hM'N
     rw [hcardM'] at e
     have h3'' : 3 ∣ Nat.card M * Nat.card M := e ▸ h3'.mul_right _
     exact h3 (((Nat.Prime.dvd_mul Nat.prime_three).mp h3'').elim id id)
-
-theorem not_mem_pCoreOf_726 {X : Subgroup G} {x : G} (hx3 : orderOf x = 3) :
-    x ∉ pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hx
-  obtain ⟨n, hn⟩ := (pCoreOf_isPGroup 2 X) ⟨x, hx⟩
-  have h1 : x ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  have h2 : 3 ∣ 2 ^ n := hx3 ▸ orderOf_dvd_of_pow_eq_one h1
-  exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2) (by norm_num)
-
-theorem exists_mem_cComp_726 {X : Subgroup G} (hX : ¬ Group.IsSolvable ↥X) :
-    ∃ M : Subgroup G, M ∈ cComp X := by
-  have hne : perfectCore X ≠ ⊥ := fun h => hX ((isSolvable_iff_perfectCore_eq_bot X).mpr h)
-  obtain ⟨M, hM⟩ := (Set.toFinite
-    {K : Subgroup G | K ≠ ⊥ ∧ perfectCore K = K ∧ IsSubnormal K X}).exists_minimal
-    ⟨perfectCore X, hne, perfectCore_eq_self_of_perfect (perfectCore_perfect X),
-      A3.subnormal_perfectCore (IsSubnormal.refl X)⟩
-  exact ⟨M, mem_cComp_iff_minimal.mpr hM⟩
 
 theorem eq_of_mem_cComp_726 {G0 : Subgroup G} (hodd : OddCoreModTwoTrivial G0)
     {M M' : Subgroup G} (hM : M ∈ cComp G0) (hM' : M' ∈ cComp G0) {x : G} (hx3 : orderOf x = 3)
@@ -191,7 +142,7 @@ theorem eq_of_mem_cComp_726 {G0 : Subgroup G} (hodd : OddCoreModTwoTrivial G0)
       exact inf_le_left)
     have h1 := le_solvRad_of_subnormal_lt hA hsub hlt
     rw [solvRad_eq_pCoreOf_of_mem_cComp hodd hA] at h1
-    exact not_mem_pCoreOf_726 hx3 (h1 ⟨hxB, hxA⟩)
+    exact SBc.orderOf_three_not_mem_pCore hx3 (h1 ⟨hxB, hxA⟩)
   exact le_antisymm (key hM hM' hxM hxM') (key hM' hM hxM' hxM)
 
 section Ctx
@@ -221,10 +172,10 @@ theorem card_conj_le_two_726 (h121 : Id2519.Prop121Three) (hc : Ctx726 G T L V H
   · have : Subsingleton {K : Subgroup G // ∃ h ∈ G0, K = CFSG.conjugate M h} := ⟨fun a b => by
       obtain ⟨_, h, hh, rfl⟩ := a
       obtain ⟨_, h', hh', rfl⟩ := b
-      rw [Subtype.mk.injEq, conjugate_eq_self_iff_726.mpr (hN hh),
-        conjugate_eq_self_iff_726.mpr (hN hh')]⟩
+      rw [Subtype.mk.injEq, OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr (hN hh),
+        OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr (hN hh')]⟩
     rw [Nat.card_of_subsingleton (⟨M, 1, Subgroup.one_mem _,
-      (conjugate_eq_self_iff_726.mpr (Subgroup.one_mem _)).symm⟩ :
+      (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr (Subgroup.one_mem _)).symm⟩ :
         {K : Subgroup G // ∃ h ∈ G0, K = CFSG.conjugate M h})]
     norm_num
   · omega
@@ -302,7 +253,7 @@ theorem exists_cComp_726 (hC129 : ASC129Statement G) (h121 : Id2519.Prop121Three
   refine ⟨L₀, hL₀, hmem hL₀, fun h hh => ?_⟩
   have hc' : CFSG.conjugate L₀ h ∈ cComp G0 :=
     C2Nine.conjByElt_mem_cComp hL₀ (Subgroup.le_normalizer (G0.inv_mem hh))
-  exact conjugate_eq_self_iff_726.mp
+  exact OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp
     (eq_of_mem_cComp_726 hodd hc' hL₀ hX.x_order (hmem hc') (hmem hL₀))
 
 end Ctx

@@ -14,28 +14,6 @@ open CFSG.SeitzReduction.UnitaryPilot (modelToG)
 
 variable {K : Type} [Field K] {N ε : ℕ}
 
-theorem permSp_mul (π ρ : Equiv.Perm (Fin N)) :
-    permSp K (π * ρ) = permSp K π * permSp K ρ := by
-  apply mat_injective
-  rw [map_mul, mat_permSp, mat_permSp, mat_permSp]
-  ext a b
-  rw [spIncl_apply, Matrix.mul_apply, Finset.sum_eq_single (Sum.map ρ ρ b)]
-  · rw [spIncl_apply, spIncl_apply, ite_eq_left rfl, mul_one]
-    rcases b with j | j <;> rfl
-  · intro c _ hc
-    rw [spIncl_apply (σ := (ρ : Fin N → Fin N)) c b, ite_eq_right hc, mul_zero]
-  · simp
-
-theorem permSp_one : permSp K (1 : Equiv.Perm (Fin N)) = 1 := by
-  apply mat_injective
-  rw [mat_permSp, map_one]
-  ext a b
-  rw [spIncl_apply, Matrix.one_apply]
-  rcases b with j | j <;> rfl
-
-theorem permSp_inv (π : Equiv.Perm (Fin N)) : permSp K π⁻¹ = (permSp K π)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← permSp_mul, inv_mul_cancel, permSp_one]
-
 theorem blockComplProj_mul_q2Embed_permSp (hK : Nat.card K = 2) (ρ : Equiv.Perm (Fin N))
     (l : Fin N) :
     LinearPilot.blockComplProj (planeCoordsQ2 ε ({ρ l} : Finset (Fin N)))ᶜ *

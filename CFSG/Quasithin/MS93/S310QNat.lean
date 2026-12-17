@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.MS93.S310Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -81,8 +82,8 @@ theorem commutator_ne_one (hs : Setup A Lt V Bk a βv) (hcomm : ⁅⁅V, Lt⁆, 
   have hn := hs.le_normalizer_comm (inv_mem l.2)
   set x' := ((l⁻¹ : ↥A) : Γ) * x * ((l⁻¹ : ↥A) : Γ)⁻¹ with hx'def
   set u' := ((l⁻¹ : ↥A) : Γ) * u * ((l⁻¹ : ↥A) : Γ)⁻¹ with hu'def
-  have hx' : x' ∈ ⁅V, Lt⁆ := Setup.conj_mem hn hx
-  have hu' : u' ∈ ⁅V, Lt⁆ := Setup.conj_mem hn hu
+  have hx' : x' ∈ ⁅V, Lt⁆ := conj_mem_of_mem_normalizer' hn hx
+  have hu' : u' ∈ ⁅V, Lt⁆ := conj_mem_of_mem_normalizer' hn hu
   have hx'e : βv x' = e₁ F := by
     rw [hx'def, hs.equiv _ x (hs.comm_le hx), ← hl, map_inv, mat_inv_mulVec]
   have hu'c : βv u' (.inr 0) ≠ 0 := by

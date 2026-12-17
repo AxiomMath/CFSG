@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Action
+import CFSG.Mathlib.Algebra.Module.Torsion.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -8,15 +12,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG
 open scoped commutatorElement
-
-theorem hom_eq_one_of_perfect_of_comm {Γ A : Type*} [Group Γ] [Group A] [Group.IsPerfect Γ]
-    (hA : ∀ a b : A, a * b = b * a) (f : Γ →* A) (g : Γ) : f g = 1 := by
-  have hle : commutator Γ ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hA _ _
-  exact hle Group.IsPerfect.mem_commutator
 
 theorem linear_of_perfect {K : Type} {E Γ : Type*} [Field K] [Finite K] [AddCommGroup E]
     [Module K E] [Nontrivial E] [Group Γ] [Group.IsPerfect Γ] (ρ : Γ →* Equiv.Perm E)

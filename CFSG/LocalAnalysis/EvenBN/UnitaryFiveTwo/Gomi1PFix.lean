@@ -126,7 +126,7 @@ theorem center_eqLocus_fieldSp {Fr : K ≃+* K} :
     apply subfieldSpHom_injective (r := 2) (descentField Fr)
     rw [map_mul, map_mul]
     exact (hc _ ⟨b₀, rfl⟩).symm
-  rw [center_statedSp_two_eq_bot, Subgroup.mem_bot] at hz
+  rw [RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2, Subgroup.mem_bot] at hz
   rw [hz, map_one]
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P

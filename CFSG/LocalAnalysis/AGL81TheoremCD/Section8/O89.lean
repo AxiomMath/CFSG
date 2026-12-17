@@ -30,7 +30,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreLocalIntersecti
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreLocality
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122AProved
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111Config
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F9FiveStruct
@@ -77,6 +76,8 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate5007
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -133,17 +134,17 @@ private theorem not_dvd_card_inf_map_conj {G : Type} [Group G] [Finite G]
       Nat.prime_three (le_of_eq hrank) hAX hBX hcard hBcard
   have hAyM : A.map (MulAut.conj y).toMonoidHom ≤ M := hAy ▸ hBM
   have hyM : y ∈ M :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.false_of_A8_L5_aux.mem_of_map_conj_le hM hA hAyM
+    UniquenessCase.PartOne.Section9.mem_of_map_conj_le_of_mem_uniqueSet hM hA hAyM
   have hBinvM : B.map (MulAut.conj (g : G)⁻¹).toMonoidHom ≤ M := by
     rintro z ⟨bb, hbb, rfl⟩
     obtain ⟨m, hmM, hm_eq⟩ := Subgroup.mem_map.mp (hBMg hbb)
     rw [← hm_eq]
     simpa [MulAut.conj_apply, mul_assoc] using hmM
   have hAinvM : A.map (MulAut.conj ((g : G)⁻¹ * y)).toMonoidHom ≤ M := by
-    rw [← CFSG.ClassicalInvolution.Balance.map_map_conj, hAy]
+    rw [← Subgroup.map_conj_map_conj, hAy]
     exact hBinvM
   have hginv_y_M : (g : G)⁻¹ * y ∈ M :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.false_of_A8_L5_aux.mem_of_map_conj_le hM hA hAinvM
+    UniquenessCase.PartOne.Section9.mem_of_map_conj_le_of_mem_uniqueSet hM hA hAinvM
   have hgM : (g : G) ∈ M := by
     have h1 : y⁻¹ * (g : G) ∈ M := by
       simpa using M.inv_mem hginv_y_M
@@ -259,10 +260,10 @@ private theorem exists_conj_eq_of_mem_normalizer {G : Type} [Group G] [Finite G]
       S.map (MulAut.conj (m : G)).toMonoidHom := by
     have h1 : (S.map (MulAut.conj (m : G)).toMonoidHom).map
         (MulAut.conj (x : G)).toMonoidHom = S := by
-      rw [CFSG.ClassicalInvolution.Balance.map_map_conj, hSconj_xm]
+      rw [Subgroup.map_conj_map_conj, hSconj_xm]
     have h2 := congrArg (fun T : Subgroup G =>
       T.map (MulAut.conj (x : G)⁻¹).toMonoidHom) h1
-    rw [CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320.map_conj_inv_cancel] at h2
+    rw [conj_conj_inv] at h2
     exact h2.symm
   obtain ⟨y, hy, hSm_eq_Sy⟩ := exists_conj_eq_of_sylow hSyl hSM (hXnorm hmG.1) hmG.2
   exact ⟨(x : G), y, (m : G), hxG, hy, hmG, hh_eq, hx_inv_eq.trans hSm_eq_Sy⟩
@@ -279,9 +280,9 @@ private theorem normalizer_inf_le_of_eq_sup {G : Type} [Group G] [Finite G]
   obtain ⟨x, y, m, hxG, hy, hmG, hh_eq, hx_inv_eq⟩ :=
     exists_conj_eq_of_mem_normalizer hH hXnorm hSyl hSM hh
   have hSxy : S.map (MulAut.conj (x * y)).toMonoidHom = S := by
-    rw [← CFSG.ClassicalInvolution.Balance.map_map_conj, ← hx_inv_eq]
+    rw [← Subgroup.map_conj_map_conj, ← hx_inv_eq]
     simpa using
-      CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320.map_conj_inv_cancel S x⁻¹
+      conj_conj_inv S x⁻¹
   have hxyN : x * y ∈ Subgroup.normalizer (S : Set G) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr hSxy
   have hxyX : x * y ∈ X := X.mul_mem hxG hy.1
@@ -359,7 +360,7 @@ private theorem exists_sylow_of_normalClosure {G : Type} [Group G] [Finite G]
   have hgX : g ∈ Subgroup.normalizer (X : Set G) := hXnorm hgH
   have hSinfX : S ⊓ X = SX := by rw [← hTeqS, hTeq]
   have hginf : g ∈ Subgroup.normalizer ((S ⊓ X : Subgroup G) : Set G) :=
-    CFSG.GH74.Uniqueness.mem_normalizer_inf_of_mem_normalizer hgN hgX
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf hgN hgX
   rw [hSinfX] at hginf
   exact hNH ⟨hginf, hgH⟩
 
@@ -489,7 +490,7 @@ theorem o89At_of_kFact76MaxRankThree
     exact ⟨S, hS, hS.le.trans hHM, inf_le_right.trans hHM⟩
   · have : IsSimpleGroup G := hC.simple
     have hHne : H ≠ ⊤ :=
-      CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hC.nonab H h.twoLocal
+      RankThreeEvenClassification.Helpers.twoLocal_ne_top hC.nonab H h.twoLocal
     obtain ⟨SX, hSXsyl, hSXM, hSXnorm⟩ :=
       exists_sylow_norm_le_of_k89Sp hK89 hC hXH hHne hXM hM hAu hAX hAc hXrank hLle hLX hLq
     have hNHXM : Subgroup.normalizer (SX : Set G) ⊓ H ≤ M :=

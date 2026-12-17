@@ -278,7 +278,7 @@ theorem conj_rootSpan_le {E : ModGL Tag.E6 L} {S S' : Set (Fin Tag.E6.rank → �
     obtain ⟨μ, hμ⟩ := hE α hα
     show E * pinnedX Tag.E6 L α c * E⁻¹ ∈ rootSpan Tag.E6 L S'
     rw [hμ c]
-    exact rootSubgroup_le_rootSpan (hST α hα) (mem_rootSubgroup.2 ⟨_, rfl⟩)
+    exact HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (hST α hα) (mem_rootSubgroup.2 ⟨_, rfl⟩)
   exact hle hg
 
 end Conj

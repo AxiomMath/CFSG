@@ -15,10 +15,10 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Perm
 
 @[expose] def T5' : Finset (Fin 10) := {0, 1, 2, 3, 4}
 
-theorem t₀_support : (t₀ : Perm (Fin 10)).support = {0, 1, 2} := by decide +kernel
+theorem t₀_support : (t₀ : Perm (Fin 10)).supportFinset = {0, 1, 2} := by decide +kernel
 
 theorem t₀_isThreeCycle : (t₀ : Perm (Fin 10)).IsThreeCycle :=
-  _root_.card_support_eq_three_iff.1 (by rw [t₀_support]; rfl)
+  _root_.card_supportFinset_eq_three_iff.1 (by rw [t₀_support]; rfl)
 
 theorem a₁_mem_T5' : a₁ ∈ altA T5' := mem_altA.2 (by decide +kernel)
 
@@ -39,7 +39,7 @@ theorem commute_t₀_of_fix {σ : A10} (hσ : ∀ i : Fin 10, (i : ℕ) < 5 → 
   apply commute_of_disjoint_support
   rw [t₀_support, Finset.disjoint_right]
   intro x hx hσx
-  apply Equiv.Perm.mem_support.1 hσx
+  apply Equiv.Perm.mem_supportFinset_iff.1 hσx
   apply hσ
   have h012 : ∀ y : Fin 10, y ∈ ({0, 1, 2} : Finset (Fin 10)) → (y : ℕ) < 5 := by decide
   exact h012 x hx

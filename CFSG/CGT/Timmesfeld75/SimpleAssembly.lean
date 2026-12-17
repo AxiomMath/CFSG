@@ -18,13 +18,6 @@ theorem transitive_of_step57 (h57 : Step57) {T T₁ : Subgroup G} (hyp : StepHyp
   obtain ⟨h, hh, hxy⟩ := h57 G T T₁ hyp x hx hx1 y hy hy1
   exact ⟨h, hSub_le_normalizer inf_le_right hh, hxy⟩
 
-theorem isBenderGroup_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.BenderSuzuki.IsBenderGroup B) : CFSG.BenderSuzuki.IsBenderGroup A := by
-  rcases h with ⟨n, hn, e'⟩ | ⟨n, hn, e'⟩ | ⟨n, hn, e'⟩
-  · exact CFSG.BenderSuzuki.IsBenderGroup.isPSL2 n hn (e.trans e')
-  · exact CFSG.BenderSuzuki.IsBenderGroup.isSuzuki n hn (e.trans e')
-  · exact CFSG.BenderSuzuki.IsBenderGroup.isPSU3 n hn (e.trans e')
-
 theorem exponents_of_step511 {c l n m : ℕ} (hc : 4 < c) (hl : 1 < l) (hdiv : c / l = 2 ^ m)
     (hcard : c = (2 ^ m) ^ n) : 1 ≤ m ∧ 2 ≤ n ∧ ¬ (n = 2 ∧ m = 1) := by
   have hm : 1 ≤ m := by
@@ -91,7 +84,7 @@ theorem simpleCase_of_strongWC (hAsc : AschbacherNoPolarInput) (hBL : BenderList
   have heven : Even (Nat.card G) := even_iff_two_dvd.2 (hord ▸ orderOf_dvd_natCard t)
   rcases lemma25_top hAsc hS (normalClosure_eq_top_of_simple hTbot) with hZ | hB
   · exact absurd hZ (not_zStarCase_of_simple G hna heven)
-  · have hc : Subgroup.center G = ⊥ := center_eq_bot_of_simple_nonabelian G hna
+  · have hc : Subgroup.center G = ⊥ := RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_eq_bot_of_simple_nonabelian G hna
     have hBender : CFSG.BenderSuzuki.IsBenderGroup G :=
       isBenderGroup_of_mulEquiv
         (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)) hB

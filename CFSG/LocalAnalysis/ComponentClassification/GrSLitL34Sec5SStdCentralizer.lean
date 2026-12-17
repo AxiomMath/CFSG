@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.OddStandard.GlueL34
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicONan
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoFoundationFinal
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5Asc25Main
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -114,10 +115,10 @@ theorem card_sylow_centralizer_eq_two_of_onan
   have hS : OddStandard.StandardSetting G J :=
     ⟨inferInstance, hnonab, hK, CFSG.IsStandardSubgroup.standardComponentIsStandard hst⟩
   have h7 : 7 ∣ Nat.card G := by
-    have hdvd := OddStandard.GlueL34.card_quotient_center_dvd J
+    have hdvd := fstd_cq_dvd_card J
     obtain ⟨e⟩ := hF
     have hcard : Nat.card (↥J ⧸ center ↥J) = 460815505920 :=
-      (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.ON.card_ON
+      (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.ON.card_ON_eq
     rw [hcard] at hdvd
     exact (by norm_num : 7 ∣ 460815505920).trans hdvd
   rcases StandardRecognition.standard_centralizer_rank_split hstd S with

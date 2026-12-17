@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Wales1411WPoint
 import CFSG.RankThree.PartTwo.Sec14.Item1413Res5ProofPGL
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,27 +56,6 @@ theorem le_pbY_img {X Z : Subgroup G} (hXK : X ≤ Y ⊔ A) (hXZ : X ≤ Z) :
     X ≤ pbY (img148 A Y X) Z := fun x hx =>
   mem_pbY.mpr ⟨hXK hx, ⟨⟨x, hXK hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩, hXZ hx⟩
 
-omit [Finite G] in
-theorem img_map_conj {X : Subgroup G} (hX : X ≤ Y ⊔ A) {n : G} (hn : n ∈ Y ⊔ A) :
-    img148 A Y (X.map (MulAut.conj n).toMonoidHom) =
-      (img148 A Y X).map
-        (MulAut.conj (QuotientGroup.mk' (ker148 A Y) ⟨n, hn⟩)).toMonoidHom := by
-  ext z
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    obtain ⟨x, hx, hxk⟩ := Subgroup.mem_subgroupOf.mp hk
-    refine ⟨QuotientGroup.mk' (ker148 A Y) ⟨x, hX hx⟩,
-      ⟨⟨x, hX hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [← map_inv, ← map_mul, ← map_mul]
-    congr 1
-    apply Subtype.ext
-    simpa using hxk
-  · rintro ⟨_, ⟨k, hk, rfl⟩, rfl⟩
-    refine ⟨⟨n, hn⟩ * k * ⟨n, hn⟩⁻¹, Subgroup.mem_subgroupOf.mpr
-      ⟨(k : G), Subgroup.mem_subgroupOf.mp hk, by simp⟩, ?_⟩
-    simp [map_mul, map_inv]
-
 theorem img_le_normalizer_img {U V : Subgroup G} (hUV : U ≤ Subgroup.normalizer (V : Set G)) :
     img148 A Y U ≤ Subgroup.normalizer (img148 A Y V : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
   have h1 : U.subgroupOf (Y ⊔ A) ≤
@@ -89,11 +70,6 @@ omit [Finite G] in
 theorem isPGroup_img {p : ℕ} {X : Subgroup G} (hX : IsPGroup p X) :
     IsPGroup p (img148 A Y X) :=
   hX.comap_subtype.map _
-
-omit [Finite G] in
-theorem img_sup {S T : Subgroup G} (hS : S ≤ Y ⊔ A) (hT : T ≤ Y ⊔ A) :
-    img148 A Y (S ⊔ T) = img148 A Y S ⊔ img148 A Y T := by
-  rw [img148, img148, img148, Subgroup.subgroupOf_sup hS hT, Subgroup.map_sup]
 
 omit [(ker148 A Y).Normal] in
 theorem eq_one_of_mem_ker {k : ↥(Y ⊔ A)} (hk : k ∈ ker148 A Y) {m : ℕ} (hkm : k ^ 3 ^ m = 1) :
@@ -163,7 +139,7 @@ theorem maximal_img (hA3 : IsPGroup 3 A) (hAY : A ≤ Subgroup.normalizer (Y : S
   obtain ⟨S', hS'syl, hSS', hAS'⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
     Nat.prime_three Nat.prime_two hA3 hUh3 hAUh hSUh hS2 hAS
   have hS'Y : S' ≤ Y := hS'syl.1.trans inf_le_right
-  have hS'3 : ¬ 3 ∣ Nat.card S' := not_three_dvd_card_of_isPGroup hS'syl.2.1
+  have hS'3 : ¬ 3 ∣ Nat.card S' := not_three_dvd_of_isPGroup_two hS'syl.2.1
   have hS'q : S' ∈ scriptQ A (lB A) := hQY S' hS'Y hAS' hS'3
   have hS'S : S' = S := le_antisymm (hS.2 ⟨⟨hS'q, hS'Y⟩,
     (isPiSubgroup_piOf_iff Nat.prime_two S').mpr hS'syl.2.1⟩ hSS') hSS'
@@ -246,8 +222,8 @@ theorem exists_lift (hA3 : IsPGroup 3 A) (hAY : A ≤ Subgroup.normalizer (Y : S
     rw [this]
     exact heA
   have himgAy : img148 A Y Ay = img148 A Y A := by
-    rw [hAy, img_map_conj hAKA k.2]
-    exact Sec13.map_conj_eq_of_mem_normalizer hñA
+    rw [hAy, Ronan148B.img148_map_conj hAKA k.2]
+    exact map_conj_eq_of_mem_normalizer' hñA
   have hmaxAy : ∀ R : Subgroup G, Ay ≤ R → R ≤ P → IsPGroup 3 R → R = Ay := by
     intro R hAR hRP hR3
     refine le_antisymm (fun r hr => ?_) hAR
@@ -303,10 +279,10 @@ theorem isConjIn_of_img_conj (hA : Late.IsE27 A) (hbot : ∃ B, IsHyperplane A B
   obtain ⟨n, hn, hnK, a₁, ha₁, a₂, ha₂, hna⟩ := exists_lift hA3 hAY hñ
   set Sn := S.map (MulAut.conj n).toMonoidHom with hSn
   have himg : img148 A Y Sn = img148 A Y T := by
-    rw [hSn, img_map_conj (hSY.trans hYKA) hnK, hna, ← Late.map_conj_map_conj,
+    rw [hSn, Ronan148B.img148_map_conj (hSY.trans hYKA) hnK, hna, ← Late.map_conj_map_conj,
       ← Late.map_conj_map_conj,
-      Sec13.map_conj_eq_of_mem_normalizer (img_le_normalizer_img hAS ha₂), ← hñT,
-      Sec13.map_conj_eq_of_mem_normalizer (img_le_normalizer_img hAT ha₁)]
+      map_conj_eq_of_mem_normalizer' (img_le_normalizer_img hAS ha₂), ← hñT,
+      map_conj_eq_of_mem_normalizer' (img_le_normalizer_img hAT ha₁)]
   have hnY : n ∈ Y := (Subgroup.mem_inf.mp hn).2
   have hSnY : Sn ≤ Y := by
     rintro _ ⟨s, hs, rfl⟩

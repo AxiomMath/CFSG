@@ -50,7 +50,6 @@ import CFSG.Adapters.TauCetiExceptional.ReeBridge
 import CFSG.StronglyEmbedded.Catalog.Suzuki
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructureTransport
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
-public import CFSG.Foundations
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
@@ -67,6 +66,7 @@ import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 import CFSG.StronglyEmbedded.ParityCriterion
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -86,18 +86,6 @@ theorem nonempty_candidate_equiv_of_card
   let _ : Algebra K L := φ.toRingHom.toAlgebra
   exact ReeF4.nonempty_candidate_equiv hZ hS hSS hK
 
-theorem reeF4_candidate_equiv_of_card
-    (d : ReeF4LieIndex) {K : Type} [Field K] [Finite K] [CharP K 2]
-    (hK : Nat.card K = 2 ^ (2 * d.toSuzukiReeIndex.halfExponent + 1)) :
-    Nonempty (FixedPointCandidate d.steinberg ≃*
-      FixedPointCandidate (ReeF4.reeF K d.toSuzukiReeIndex.halfExponent)) := by
-  have hSS : ∀ g, d.steinberg (d.steinberg g) = F4ShortRoot.PrimeField.frobenius
-      (2 * d.toSuzukiReeIndex.halfExponent + 1) d.1.Closure g := fun g => by
-    rw [d.steinberg_steinberg, ReeF4LieIndex.frobenius_def,
-      d.toSuzukiReeIndex.fieldExponent_eq_two_mul_halfExponent_add_one]
-  exact nonempty_candidate_equiv_of_card (ReeF4.zerosInAdjoint_reeF4 d)
-    (ReeF4.isReeSteinberg_reeF4 d) hSS hK
-
 theorem tits_candidate_equiv_of_card
     (d : TitsLieIndex) {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2) :
     Nonempty (FixedPointCandidate d.steinberg ≃* FixedPointCandidate (ReeF4.reeF K 0)) := by
@@ -106,11 +94,6 @@ theorem tits_candidate_equiv_of_card
     rw [d.steinberg_steinberg, TitsLieIndex.frobenius_def]
   exact nonempty_candidate_equiv_of_card (ReeF4.zerosInAdjoint_tits d)
     (ReeF4.isReeSteinberg_tits d) hSS hK
-
-theorem charP_two_of_card_eq_two_pow {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
 
 theorem chevalleyExceptionalModel_inCatalog
     {G : Type} [Group G] {t : StatedLieTag} {p f : ℕ} (ht : t ∈ chevalleyExceptionalTags)
@@ -177,14 +160,14 @@ theorem reeTitsModel_inCatalog
       refine (LieTypeIndex.valid_iff _).2 ⟨?_, ?_⟩
       · simpa [LieTypeIndex.inStandardRange_iff] using ha
       · simp [LieTypeIndex.isDuplicateRepresentative_iff]
-    have := charP_two_of_card_eq_two_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hhalf : (ReeF4LieIndex.of a hv).toSuzukiReeIndex.halfExponent = a :=
       SuzukiReeIndex.halfExponent_reeF4 a hv
     have hcard : Nat.card K =
         2 ^ (2 * (ReeF4LieIndex.of a hv).toSuzukiReeIndex.halfExponent + 1) := by
       rw [hhalf, ← hfa]
       exact hK
-    obtain ⟨e₁⟩ := reeF4_candidate_equiv_of_card (ReeF4LieIndex.of a hv) hcard
+    obtain ⟨e₁⟩ := RankThree.PartOne.KF132.nonempty_candidate_equiv_reeF4_of_card (ReeF4LieIndex.of a hv) hcard
     rw [hhalf] at e₁
     have e₂ : G ≃* ValidLieTypeIndex.Group ⟨.reeF4 a, hv⟩ :=
       (e.trans (ReeF4.nativeModelEquiv a)).trans e₁.symm
@@ -193,7 +176,7 @@ theorem reeTitsModel_inCatalog
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hm
     have ha : a = 0 := by omega
     subst ha
-    have := charP_two_of_card_eq_two_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨e₁⟩ := tits_candidate_equiv_of_card TitsLieIndex.of hK
     have hv : LieTypeIndex.tits.Valid := by simp
     have e₂ : G ≃* ValidLieTypeIndex.Group ⟨.tits, hv⟩ :=

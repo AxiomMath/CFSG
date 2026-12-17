@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KFCL.SpPeel
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -105,7 +107,7 @@ theorem suppGroup_coords_union_le_Jjoin {S : Subgroup (StatedSp 3 K)} (hST : S �
     suppGroup (coords i ∪ coords j) ≤ Jjoin p S := by
   rw [← shortBlock_sup_longBlock_eq_suppGroup hij, sup_le_iff]
   constructor
-  · obtain ⟨π, h0, h1⟩ := exists_perm_pair' (show (0 : Fin 3) ≠ 1 by decide) hij
+  · obtain ⟨π, h0, h1⟩ := exists_perm_two (show (0 : Fin 3) ≠ 1 by decide) hij
     have hτ := sumCongr_mem_Hp π
     have e0 : (Equiv.sumCongr π π) (Sum.inl 0) = Sum.inl i := by simp [h0]
     have e1 : (Equiv.sumCongr π π) (Sum.inl 1) = Sum.inl j := by simp [h1]

@@ -16,6 +16,12 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobLemma39N
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSTransport
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -46,10 +52,10 @@ theorem cqEq_isKFi23 : CqEq IsKFi23 := by
 theorem isSporadic_cq_of_isKFi23 {K : Subgroup H} (hKq : CFSG.IsQuasisimple ↥K)
     (hK : IsKFi23 (↥K ⧸ CFSG.oddCore ↥K)) : IsSporadic (↥K ⧸ center ↥K) .Fi23 := by
   have : Group.IsPerfect ↥K := hKq.1
-  obtain ⟨e⟩ := cqEquiv_of_central_cover (QuotientGroup.mk' (CFSG.oddCore ↥K))
+  obtain ⟨e⟩ := cqEquiv_of_cover (QuotientGroup.mk' (CFSG.oddCore ↥K))
     (QuotientGroup.mk'_surjective _) (by
       rw [QuotientGroup.ker_mk']
-      exact oddCore_le_center_of_isQuasisimple hKq)
+      exact Hyp.oddCore_le_center hKq)
   obtain ⟨-, -, ⟨f⟩⟩ := hK
   exact ⟨e.trans f⟩
 
@@ -96,21 +102,9 @@ theorem typeL_facts (lit : Sol78Lit) (hH : Balance.UHered H)
   have hmax := hyp.type_max M hM hLS
   have hrank0 : 3 ≤ CFSG.pRank 2 ↥M := (hyp.quasi_L ↥M hLS).2.2
   have hstd : StdBare M := lit.thm22 H hH hkp N hN hyp.index_le_two M hmax.1 hrank0
-  exact ⟨solStd_of_inL_stdBare hM hstd, hmax.2, fun y =>
+  exact ⟨InL.solStd hM hstd, hmax.2, fun y =>
     (hyp.quasi_L _ (hyp.isL_inv _ _ (Subgroup.equivMapOfInjective M
       (MulAut.conj y).toMonoidHom (MulAut.conj y).injective) hLS)).2.2⟩
-
-theorem commutatorElement_mul_central {G : Type*} [Group G] {k₁ k₂ z₁ z₂ : G}
-    (h₁ : ∀ g : G, g * z₁ = z₁ * g) (h₂ : ∀ g : G, g * z₂ = z₂ * g) :
-    ⁅k₁ * z₁, k₂ * z₂⁆ = ⁅k₁, k₂⁆ := by
-  have cj₁ : ∀ g : G, z₁ * g * z₁⁻¹ = g := fun g => by rw [← h₁ g]; group
-  have cj₂ : ∀ g : G, z₂ * g * z₂⁻¹ = g := fun g => by rw [← h₂ g]; group
-  calc ⁅k₁ * z₁, k₂ * z₂⁆
-      = k₁ * (z₁ * (k₂ * z₂) * z₁⁻¹) * k₁⁻¹ * (z₂⁻¹ * k₂⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = k₁ * (k₂ * z₂) * k₁⁻¹ * (z₂⁻¹ * k₂⁻¹) := by rw [cj₁]
-    _ = k₁ * k₂ * (z₂ * k₁⁻¹ * z₂⁻¹) * k₂⁻¹ := by group
-    _ = ⁅k₁, k₂⁆ := by rw [cj₂]; simp only [commutatorElement_def]
 
 end Layers
 
@@ -145,7 +139,7 @@ theorem eq_of_equiv_of_outer (hF : Fi24OuterFixed) {L K K' : Subgroup H} {u : H}
     obtain ⟨k₂, z₂, hk₂, hz₂, h₂⟩ := hmem b hb
     have hc : (⁅(⟨a, hK'L ha⟩ : ↥L), (⟨b, hK'L hb⟩ : ↥L)⁆ : ↥L) = ⁅k₁, k₂⁆ := by
       rw [h₁, h₂]
-      exact commutatorElement_mul_central (Subgroup.mem_center_iff.1 hz₁)
+      exact CFSG.commutator_mul_central (Subgroup.mem_center_iff.1 hz₁)
         (Subgroup.mem_center_iff.1 hz₂)
     have hab : ⁅a, b⁆ = ((⁅k₁, k₂⁆ : ↥L) : H) := by
       rw [← hc]
@@ -153,7 +147,7 @@ theorem eq_of_equiv_of_outer (hF : Fi24OuterFixed) {L K K' : Subgroup H} {u : H}
     rw [hab]
     simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
     exact K.mul_mem (K.mul_mem (K.mul_mem hk₁ hk₂) (K.inv_mem hk₁)) (K.inv_mem hk₂)
-  have hperf : ⁅K', K'⁆ = K' := Cover.commutator_eq_self_of_isPerfect hK'q.1
+  have hperf : ⁅K', K'⁆ = K' := commutator_eq_self_of_perfect hK'q.1
   exact Subgroup.eq_of_le_of_card_ge (hperf ▸ hcomm) (Nat.card_congr e.toEquiv).ge
 
 end Unique
@@ -192,7 +186,7 @@ theorem outer_dichotomy (lit : Sol78Lit) (hH : Balance.UHered H) (hpin : FiV3Pin
     obtain ⟨M, hM, hKM, hMK, -⟩ := hex
     have hv1 : v ≠ 1 := fun h => by rw [h, orderOf_one] at hv2; omega
     have hinLM : InL M := ⟨zpowers v, fun hb => hv1 (Subgroup.mem_bot.1 (hb ▸ mem_zpowers v)),
-      isPGroup_zpowers_of_orderOf_two hv2, by rw [centralizer_zpowers_eq]; exact hM⟩
+      isPGroup_zpowers_of_two hv2, by rw [centralizer_zpowers']; exact hM⟩
     have hKcomp : IsCompIn K (centralizer ({v} : Set H) ⊓ centralizer ({t} : Set H)) :=
       isCompIn_of_normal (fun k hk => ⟨mem_centralizer_singleton_iff.2 (hKv k hk),
         mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htL k (hKL hk))⟩) hKq hKn
@@ -202,12 +196,12 @@ theorem outer_dichotomy (lit : Sol78Lit) (hH : Balance.UHered H) (hpin : FiV3Pin
     obtain ⟨s'', hs'', hqq, hoo, hsp⟩ := hMLS
     obtain rfl : s'' = .Fi24Prime := List.mem_singleton.1 hs''
     have hMzp : IsCompIn M (centralizer ((zpowers v : Subgroup H) : Set H)) := by
-      rw [centralizer_zpowers_eq]; exact hM
+      rw [centralizer_zpowers']; exact hM
     have htv : t ∈ centralizer ({v} : Set H) := mem_centralizer_singleton_iff.2 hvt.symm
     have hnorm : centralizer ({v} : Set H) ≤ normalizer (M : Set H) :=
-      le_normalizer_of_cyclic_centralizer hMzp (by rw [centralizer_zpowers_eq]) hrank hcyc
+      le_normalizer_of_cyclic_centralizer hMzp (by rw [centralizer_zpowers']) hrank hcyc
     have hconj : CFSG.conjugate M t = M :=
-      Solomon78.mem_normalizer_iff_map_conj_eq.1 (Subgroup.inv_mem _ (hnorm htv))
+      sz32b_mem_normalizer_iff_map.1 (Subgroup.inv_mem _ (hnorm htv))
     have hKM' : K ≤ M := by
       rw [hconj, sup_idem] at hKM
       exact hKM
@@ -224,11 +218,11 @@ theorem fiVariantThree_of_nm (pf : FiPinned) (h : FiVariantThreeNM) : FiVariantT
   refine h lit H ih N hN hidx hkp hN22 hN23 hN24 hnb hL0 ⟨P, hPinL, hPcq, fun hmax => ?_⟩
   have hPq : CFSG.IsQuasisimple ↥P := hPinL.isQuasisimple
   have hstd : StdBare P := fiStdBare_of_maximal (lit.thm22 H ih.uHered) hkp hN hidx hmax
-    (inL_ne_of_fStarSimple' hN hPinL) (pf.rank23 ↥P hPq hPcq)
+    (Hyp.inL_ne_of_fStarSimple hN hPinL) (pf.rank23 ↥P hPq hPcq)
   have hodd : Odd (Nat.card ↥(center ↥P)) := by
     rw [pf.mult23 ↥P hPq hPcq, Subgroup.card_bot]
     exact odd_one
-  exact hnostd ⟨P, solStd_of_inL_stdBare hPinL hstd, hPq, hodd, hPcq⟩
+  exact hnostd ⟨P, InL.solStd hPinL hstd, hPq, hodd, hPcq⟩
 
 @[expose] def FiCoexistMax : Prop :=
   Sol78Lit → ∀ (H : Type) [Group H] [Finite H], BelowSec (Sol78PredS fiTypes) H →

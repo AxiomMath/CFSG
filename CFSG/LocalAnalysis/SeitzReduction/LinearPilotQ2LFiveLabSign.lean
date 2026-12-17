@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveLabModel
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveLabLift
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,7 +83,7 @@ theorem lift_le_of_unique {t : G} {R A W : Subgroup G}
     (hU : ∀ E : Subgroup G, E ≤ seitzRadX R t → (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) →
       Nat.card E = Nat.card R * Nat.card R → E = W) : A ≤ W := by
   have hRc : ∀ v ∈ R, ∀ w ∈ R, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hR2 hv hw
+    comm_of_sq hR2 hv hw
   set δ := linearSwapDiag hA with hδ
   have hinj := linearSwapDiag_injective hA hAA
   have hδapp : ∀ a : A, (δ a : G) = a * (t * a * t⁻¹) := fun a => rfl
@@ -175,7 +177,7 @@ theorem lift_le_of_unique {t : G} {R A W : Subgroup G}
       · rintro _ ⟨v, hv, rfl⟩
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [← mem_centralizer_iff.1 hxR v hv, mul_inv_cancel_right]
-        exact mem_sup_left hv
+        exact Subgroup.mem_sup_left hv
       · rw [zpowers_le]
         simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hxt
     have heq : (R ⊔ zpowers t).map (MulAut.conj x).toMonoidHom = R ⊔ zpowers t := by
@@ -196,13 +198,13 @@ theorem lift_le_of_unique {t : G} {R A W : Subgroup G}
     (conj_mul_comm_of_mem hA ha ha).symm
   have hAN : A ≤ normalizer ((R ⊔ zpowers t : Subgroup G) : Set G) := by
     intro a ha
-    refine hnorm a (mem_sup_left ha) ?_ (hAR' ha)
+    refine hnorm a (Subgroup.mem_sup_left ha) ?_ (hAR' ha)
     rw [conj_t_eq_of_diag (hA2 a ha) (hAc' a ha) rfl]
-    exact mul_mem (inv_mem (mem_sup_left (hAR a ha))) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (inv_mem (Subgroup.mem_sup_left (hAR a ha))) (Subgroup.mem_sup_right (mem_zpowers t))
   have hBN : B ≤ normalizer ((R ⊔ zpowers t : Subgroup G) : Set G) := by
     intro x hx
     obtain ⟨a, ha, rfl⟩ := hconjB x hx
-    refine hnorm _ (mem_sup_right hx) ?_ (hBR hx)
+    refine hnorm _ (Subgroup.mem_sup_right hx) ?_ (hBR hx)
     have h1 := conj_t_eq_of_diag (hA2 a ha) (hAc' a ha) rfl
     have hv := hRt _ (hAR a ha)
     have h2 : t * a * t⁻¹ * t * (t * a * t⁻¹)⁻¹ = (a * (t * a * t⁻¹))⁻¹ * t := by
@@ -215,7 +217,7 @@ theorem lift_le_of_unique {t : G} {R A W : Subgroup G}
           rw [hv]
         _ = (a * (t * a * t⁻¹))⁻¹ * t := by group
     rw [h2]
-    exact mul_mem (inv_mem (mem_sup_left (hAR a ha))) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (inv_mem (Subgroup.mem_sup_left (hAR a ha))) (Subgroup.mem_sup_right (mem_zpowers t))
   have hEX : A ⊔ B ≤ seitzRadX R t := fun x hx =>
     mem_seitzRadX.2 ⟨(sup_le hAR' hBR) hx, (sup_le hAN hBN) hx⟩
   have hE := hU (A ⊔ B) hEX hEab (by rw [hcardE, hcardB, hcardA])
@@ -236,8 +238,8 @@ theorem linTv_mem_pointParabolic (e : L ≃* LinearFlag.projectiveSL n K) {c i j
     (hij : i ≠ j) (hjc : j ≠ c) : linTv e hij ∈ pointParabolic e c := by
   by_cases hic : i = c
   · subst hic
-    exact mem_sup_left (linTv_mem_pointRadical e hij)
-  · exact mem_sup_right (linTv_mem e hij hic hjc)
+    exact Subgroup.mem_sup_left (linTv_mem_pointRadical e hij)
+  · exact Subgroup.mem_sup_right (linTv_mem e hij hic hjc)
 
 theorem linTv_mem_pointParabolic_dual (e : L ≃* LinearFlag.projectiveSL n K) {c i j : Fin n}
     (hij : i ≠ j) (hic : i ≠ c) :
@@ -325,7 +327,7 @@ theorem lift_eq_or_of_radical (hset : SeitzSetting G L) (hn : 4 ≤ n) (hK : Nat
     rw [(hα₀ v hv).2]
     exact hv
   have hW₁c : ∀ v ∈ W₁, ∀ w ∈ W₁, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW2 hv hw
+    comm_of_sq hW2 hv hw
   have haR : ∀ v ∈ R, liftIn t X₁ v * liftIn t X₀ v ∈ R := by
     intro v hv
     have hβ2 := liftIn_mul_self hA₁ hAA₁ (hR2 v hv) (hR₁ v hv)
@@ -459,7 +461,7 @@ theorem lift_eq_or_of_radical (hset : SeitzSetting G L) (hn : 4 ≤ n) (hK : Nat
       (liftIn t X₁ z * liftIn t X₀ z = z →
         liftIn t X₁ (linTv f hb'₁) * liftIn t X₀ (linTv f hb'₁) = linTv f hb'₁) := by
     intro b' hb'₀ hb'₁
-    obtain ⟨b, hb⟩ := exists_not_mem_of_card_lt_fin ({c₀, c₁, b'} : Finset (Fin n))
+    obtain ⟨b, hb⟩ := exists_notMem_of_card_lt ({c₀, c₁, b'} : Finset (Fin n))
       ((Finset.card_le_three).trans_lt (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb
     obtain ⟨hb₀, hb₁', hbb'⟩ := hb

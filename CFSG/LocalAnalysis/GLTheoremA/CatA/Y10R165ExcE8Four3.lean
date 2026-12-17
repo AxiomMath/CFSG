@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcE8Four2
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZRootTorus
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -33,18 +34,6 @@ theorem d8Simple_norm (j : Fin 8) :
 section CharTwo
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem exists_sq_eq_unit (t : Kˣ) : ∃ s : Kˣ, s * s = t := by
-  have hchar : ringChar K = 2 := ringChar.eq K 2
-  obtain ⟨b, hb⟩ := FiniteField.isSquare_of_char_two hchar (t : K)
-  have hb0 : b ≠ 0 := by
-    rintro rfl
-    have h0 : (t : K) = (0 : K) * 0 := hb
-    rw [mul_zero] at h0
-    exact Units.ne_zero t h0
-  refine ⟨Units.mk0 b hb0, ?_⟩
-  apply Units.ext
-  simpa [Units.val_mk0] using hb.symm
 
 end CharTwo
 
@@ -136,7 +125,7 @@ theorem rootTorusSL2_mem_d8Target {K : Type} [Field K] (j : Fin 8) (c : Kˣ) :
 theorem torusElt_mem_d8Target {K : Type} [Field K] [Finite K] [CharP K 2]
     (i : Fin 8) (t : Kˣ) :
     torusElt Tag.E8 K i t ∈ d8Target K := by
-  obtain ⟨s, hs⟩ := exists_sq_eq_unit (K := K) t
+  obtain ⟨s, hs⟩ := exists_sq_eq_unit (F := K) t
   rw [← hs, torusElt_eq_prod_rootTorus i s]
   refine Subgroup.list_prod_mem _ fun x hx => ?_
   obtain ⟨j, -, rfl⟩ := List.mem_map.1 hx

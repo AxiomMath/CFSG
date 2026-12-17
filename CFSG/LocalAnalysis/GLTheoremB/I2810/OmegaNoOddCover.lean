@@ -8,6 +8,7 @@ import CFSG.Alternating.Multipliers.Main
 import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryNorm
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -16,25 +17,10 @@ open CFSG.Open CFSG.RankThree.PerfectCover CFSG.Blueprint.Multiplier
 
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.OmegaCentre
 
-theorem statedScalars_zmod_two (ι : Type) [Fintype ι] [DecidableEq ι] :
-    StatedScalars ι (ZMod 2) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨u, rfl⟩ := MonoidHom.mem_range.1 hx
-  have hu : u = 1 := by
-    apply Units.ext
-    have h0 : (u : ZMod 2) ≠ 0 := u.ne_zero
-    revert h0
-    generalize (u : ZMod 2) = a
-    revert a
-    decide
-  rw [hu, map_one]
-  exact Subgroup.one_mem _
-
 noncomputable def statedProjMulEquiv {ι : Type} [Fintype ι] [DecidableEq ι]
     (H : Subgroup (GL ι (ZMod 2))) : H ≃* StatedProj H :=
   QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq
-    (by rw [statedScalars_zmod_two, Subgroup.bot_subgroupOf]))
+    (by rw [StatedAPI.statedScalars_zmod_two_eq_bot, Subgroup.bot_subgroupOf]))
 
 theorem card_dvd_card_hopfMultiplier {G X : Type} [Group G] [Group X] (hG : Group.IsPerfect G)
     (Z : Subgroup G) [Z.Normal] (hZ : Z ≤ Subgroup.center G) (e : G ⧸ Z ≃* X) :
@@ -120,7 +106,7 @@ theorem omegaNoOddCover_holds
       · exact hdvd.trans (card_hopfMultiplier_dvd_four_of_model (t := .POmegaMinus) (n := n + 1)
           (lieModel_minus (by omega) e) (genericOrders_POmegaMinus_two (by omega)))
   have h1 : Nat.card Z = 1 :=
-    eq_one_of_odd_of_dvd_two_pow (k := 2) hodd (by simpa using h4)
+    Quasithin.SBc15.L3.odd_dvd_two_pow (k := 2) hodd (by simpa using h4)
   exact Subgroup.eq_bot_of_card_eq Z h1
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.OmegaCentre

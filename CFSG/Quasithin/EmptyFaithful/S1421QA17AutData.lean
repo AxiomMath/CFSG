@@ -54,14 +54,6 @@ theorem card_centralizer_outer_involution
   · rw [hrc, ← Nat.card_congr (centralizerInConjEquiv R (P_le_R hc) permU).toEquiv]
     exact Kernel.centralizerIn_R_permU.2.1
 
-theorem twoPart_eq_pow_of_card_odd {G : Type*} [Group G] {H : Subgroup G} {n m : ℕ}
-    (hm : ¬ 2 ∣ m) (hc : Nat.card H = 2 ^ n * m) : twoPart H = 2 ^ n := by
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero 2)
-  unfold twoPart
-  rw [hc, Nat.factorization_mul (pow_ne_zero n two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
-
 theorem index_P_subgroupOf_R :
     (P.subgroupOf R).index = 2 := by
   have h := (P.subgroupOf R).card_mul_index
@@ -75,7 +67,7 @@ theorem isSylowTwoOf_TX :
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe TX_le_R).toEquiv]
     exact card_TX
   refine isSylowTwoOf_of_card_eq le_top (IsPGroup.of_card (n := 8) (by rw [hc]; norm_num)) ?_
-  rw [hc, twoPart_eq_pow_of_card_odd (n := 8) (m := 4725) (by norm_num)
+  rw [hc, H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 8) (m := 4725) (by norm_num)
     (by rw [Subgroup.card_top, card_R]; norm_num)]
   norm_num
 

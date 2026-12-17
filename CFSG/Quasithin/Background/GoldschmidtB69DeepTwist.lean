@@ -38,16 +38,16 @@ theorem exists_twist_member_sp4 {V : Type} [CommGroup V] [Finite V] {L : Subgrou
           e₂ (B5.secHom L hLW hLU l s) =
             matAut ((tauSp (r l) : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) (e₂ s) := by
   classical
-  have htN : t ∈ Subgroup.normalizer (L : Set (MulAut V)) := mem_normalizer_of_forall_mem ht ht'
+  have htN : t ∈ Subgroup.normalizer (L : Set (MulAut V)) := r5e_mem_normalizer_of_conj ht ht'
   set W₂ : Subgroup V := W₁.map (t⁻¹ : MulAut V).toMonoidHom with hW₂
   have hW₂irr : W₂ ∈ IrrPlus L (⊤ : Subgroup V) :=
     irrPlus_map (g := t⁻¹) (fun x hx => by rw [inv_inv]; exact ht' x hx)
       (fun x hx => by rw [inv_inv]; exact ht x hx) hW₁
   have hmemW₂ : ∀ w, w ∈ W₂ ↔ t w ∈ W₁ := fun w => by
     rw [hW₂, mem_map_aut_iff, inv_inv]
-  have hLW₁ : L ≤ stabSub W₁ := B1.le_stabSub_of_invariant (mem_irrPlus_top_iff.1 hW₁).1
-  have hLW₂ : L ≤ stabSub W₂ := B1.le_stabSub_of_invariant (mem_irrPlus_top_iff.1 hW₂irr).1
-  have hLU : L ≤ stabSub (fixV L) := B1.le_stabSub_of_invariant (isInv_fixV L)
+  have hLW₁ : L ≤ stabSub W₁ := le_stabSub_of_forall (mem_irrPlus_top_iff.1 hW₁).1
+  have hLW₂ : L ≤ stabSub W₂ := le_stabSub_of_forall (mem_irrPlus_top_iff.1 hW₂irr).1
+  have hLU : L ≤ stabSub (fixV L) := le_stabSub_of_forall (isInv_fixV L)
   let eT : ↥W₂ ≃* ↥W₁ :=
     { toFun := fun w => ⟨t (w : V), (hmemW₂ w).1 w.2⟩
       invFun := fun w => ⟨t⁻¹ (w : V), (hmemW₂ _).2 (by simp)⟩
@@ -56,7 +56,7 @@ theorem exists_twist_member_sp4 {V : Type} [CommGroup V] [Finite V] {L : Subgrou
       map_mul' := fun a b => by ext; simp }
   have hfixt : ∀ w ∈ fixV L, t w ∈ fixV L := fun w hw => mem_fixV_of_conj ht' hw
   have hfixt' : ∀ w ∈ fixV L, t⁻¹ w ∈ fixV L := fun w hw =>
-    mem_fixV_of_conj (t := t⁻¹) (fun x hx => by rw [inv_inv]; exact ht x hx) hw
+    mem_fixV_of_conj (g := t⁻¹) (fun x hx => by rw [inv_inv]; exact ht x hx) hw
   have hmapC : ((fixV L).subgroupOf W₂).map eT.toMonoidHom = (fixV L).subgroupOf W₁ := by
     ext y
     constructor

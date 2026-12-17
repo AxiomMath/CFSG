@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.FrattiniAut
 public import CFSG.HardMathSupport.Solomon.Coordinator.TwoRankThreeCount
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,10 +22,6 @@ theorem tr3_commutator_mem {C : Subgroup P}
     (hcomm : ⁅(⊤ : Subgroup P), C⁆ ≤ C ⊓ centralizer (C : Set P)) (x : P) {c : P} (hc : c ∈ C) :
     ⁅x, c⁆ ∈ C ⊓ centralizer (C : Set P) :=
   hcomm (commutator_mem_commutator (mem_top x) hc)
-
-theorem tr3_center_comm {C : Subgroup P} {x y : P} (hx : x ∈ C ⊓ centralizer (C : Set P))
-    (hy : y ∈ C ⊓ centralizer (C : Set P)) : x * y = y * x :=
-  mem_centralizer_iff.1 hy.2 x hx.1
 
 theorem tr3_center_comm_left {C : Subgroup P} {z c : P} (hz : z ∈ C ⊓ centralizer (C : Set P))
     (hc : c ∈ C) : c * z = z * c :=
@@ -42,13 +41,13 @@ theorem tr3_mem_center_iff {C : Subgroup P} {x : C} :
 @[expose] def tr3Omega (C : Subgroup P) : Subgroup P where
   carrier := {z | z ∈ C ⊓ centralizer (C : Set P) ∧ z ^ 2 = 1}
   mul_mem' {x y} hx hy := ⟨mul_mem hx.1 hy.1, by
-    rw [(Commute.mul_pow (tr3_center_comm hx.1 hy.1) 2), hx.2, hy.2, one_mul]⟩
+    rw [(Commute.mul_pow (center_comm hx.1 hy.1) 2), hx.2, hy.2, one_mul]⟩
   one_mem' := ⟨one_mem _, one_pow 2⟩
   inv_mem' {x} hx := ⟨inv_mem hx.1, by rw [inv_pow, hx.2, inv_one]⟩
 
 theorem tr3_omega_characteristic (C : Subgroup P) [C.Characteristic] :
     (tr3Omega C).Characteristic := by
-  have : (centralizer (C : Set P)).Characteristic := characteristic_centralizer C
+  have : (centralizer (C : Set P)).Characteristic := centralizer_characteristic C
   have hZ : (C ⊓ centralizer (C : Set P)).Characteristic := characteristic_inf _ _
   refine characteristic_of_forall_mem fun φ z hz => ⟨char_apply_mem hZ φ hz.1, ?_⟩
   rw [← map_pow, hz.2, map_one]
@@ -56,7 +55,7 @@ theorem tr3_omega_characteristic (C : Subgroup P) [C.Characteristic] :
 theorem tr3_fix_center (hP : IsPGroup 2 P) {C : Subgroup P} [C.Characteristic] {p : ℕ}
     (hp : Odd p) (α : MulAut P) (hα : α ^ p = 1) (hfix : ∀ z ∈ tr3Omega C, α z = z) :
     ∀ z ∈ C ⊓ centralizer (C : Set P), α z = z := by
-  have : (centralizer (C : Set P)).Characteristic := characteristic_centralizer C
+  have : (centralizer (C : Set P)).Characteristic := centralizer_characteristic C
   have hZ : (C ⊓ centralizer (C : Set P)).Characteristic := characteristic_inf _ _
   intro z hz
   obtain ⟨n, hn⟩ := hP z
@@ -70,10 +69,10 @@ theorem tr3_fix_center (hP : IsPGroup 2 P) {C : Subgroup P} [C.Characteristic] {
     have hαz : α z ∈ C ⊓ centralizer (C : Set P) := char_apply_mem hZ α hz
     have htZ : z⁻¹ * α z ∈ C ⊓ centralizer (C : Set P) := mul_mem (inv_mem hz) hαz
     have ht2 : (z⁻¹ * α z) ^ 2 = 1 := by
-      rw [(Commute.mul_pow (tr3_center_comm (inv_mem hz) hαz) 2), ← map_pow, hz2, inv_pow,
+      rw [(Commute.mul_pow (center_comm (inv_mem hz) hαz) 2), ← map_pow, hz2, inv_pow,
         inv_mul_cancel]
     have htfix : α (z⁻¹ * α z) = z⁻¹ * α z := hfix _ ⟨htZ, ht2⟩
-    have hpow := mulAut_pow_apply_of_fixed_displacement α z htfix p
+    have hpow := pow_apply_eq_mul_pow α z htfix p
     rw [hα, MulAut.one_apply] at hpow
     have htp : (z⁻¹ * α z) ^ p = 1 := left_eq_mul.mp hpow
     obtain ⟨m, rfl⟩ := hp
@@ -83,7 +82,7 @@ theorem tr3_fix_center (hP : IsPGroup 2 P) {C : Subgroup P} [C.Characteristic] {
 theorem tr3_fix_of_disp_mem (hP : IsPGroup 2 P) {C : Subgroup P} {p : ℕ} (hp : Odd p)
     (α : MulAut P) (hα : α ^ p = 1) (hZfix : ∀ z ∈ C ⊓ centralizer (C : Set P), α z = z) {x : P}
     (hx : x⁻¹ * α x ∈ C ⊓ centralizer (C : Set P)) : α x = x := by
-  have hpow := mulAut_pow_apply_of_fixed_displacement α x (hZfix _ hx) p
+  have hpow := pow_apply_eq_mul_pow α x (hZfix _ hx) p
   rw [hα, MulAut.one_apply] at hpow
   have hyp : (x⁻¹ * α x) ^ p = 1 := left_eq_mul.mp hpow
   obtain ⟨n, hn⟩ := hP (x⁻¹ * α x)
@@ -119,7 +118,7 @@ theorem tr3_eq_one_of_fix (hP : IsPGroup 2 P) {C : Subgroup P} [C.Characteristic
     (hcent : centralizer (C : Set P) = C ⊓ centralizer (C : Set P)) {p : ℕ} (hp : Odd p)
     (α : MulAut P) (hα : α ^ p = 1) (hfix : ∀ c ∈ C, α c = c) : α = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (centralizer (C : Set P)).Characteristic := characteristic_centralizer C
+  have : (centralizer (C : Set P)).Characteristic := centralizer_characteristic C
   have : (C ⊓ centralizer (C : Set P)).Characteristic := characteristic_inf _ _
   refine coprime_automorphism_trivial_normal_factors (C ⊓ centralizer (C : Set P)) α hp.pos hα
     ?_ (fun n hn => hfix n hn.1) ?_
@@ -149,7 +148,7 @@ theorem tr3_key (hP : IsPGroup 2 P) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨⟨C, hC⟩, -⟩ := thompson_critical_subgroup hP
   obtain ⟨hCchar, hCΦ, hCcomm, hCcent⟩ := hC
   by_cases hZ8 : 8 ≤ Nat.card (tr3Omega C)
-  · exact ⟨tr3Omega C, fun x hx y hy => tr3_center_comm hx.1 hy.1, fun x hx => hx.2, hZ8⟩
+  · exact ⟨tr3Omega C, fun x hx y hy => center_comm hx.1 hy.1, fun x hx => hx.2, hZ8⟩
   push Not at hZ8
   have hZ4 : Nat.card (tr3Omega C) ≤ 4 := by
     obtain ⟨k, hk⟩ := (hP.to_subgroup (tr3Omega C)).exists_card_eq

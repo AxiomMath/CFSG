@@ -146,7 +146,7 @@ theorem false_of_L2 [Finite G] (hH : Hyp ε t TH E₁ S)
       cases ε <;> simp only [tInv, tCode, ite_true, reduceCtorEq, ite_false] at h2 ⊢ <;>
         rcases hrL with rfl | rfl | rfl | rfl <;> simp_all)
   have hB := like_conj_T₂ htT₁ hH.t_sq hT₂p hTHT₁ hH.TH_le hH.TH_max hT₁₂ hab hyN
-    (mem_sup_right (mem_zpowers y)) hyT
+    (Subgroup.mem_sup_right (mem_zpowers y)) hyT
   obtain ⟨gsK, LK, hKk⟩ := hKd
   unfold l2KOK at hKk
   rw [Bool.and_eq_true, beq_iff_eq] at hKk

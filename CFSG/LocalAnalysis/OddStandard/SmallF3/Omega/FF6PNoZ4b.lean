@@ -85,7 +85,7 @@ private theorem ffOutFF6PNoZ4b_act_mem (hQ : Q.Nondegenerate)
         _ = z ^ 2 * ffOmegaToSim hQ b := by group
     have hact : ffOmegaToSim hQ (ffSimOmegaAct hQ h2 z⁻¹ b) =
         ffOmegaToSim hQ (ffZ0s hQ fr * b) := by
-      rw [ff_omegaToSim_act]
+      rw [ffOutMono_omegaToSim_act]
       simp only [inv_inv]
       rw [hc, hv, map_mul (ffOmegaToSim hQ)]
     rw [ffOmegaToSim_injective hQ hact]
@@ -97,7 +97,7 @@ private theorem ffOutFF6PNoZ4b_act_mem (hQ : Q.Nondegenerate)
         _ = z⁻¹ * (z * ffOmegaToSim hQ b) := by rw [← hh]
         _ = ffOmegaToSim hQ b := by group
     have hact : ffOmegaToSim hQ (ffSimOmegaAct hQ h2 z⁻¹ b) = ffOmegaToSim hQ b := by
-      rw [ff_omegaToSim_act]
+      rw [ffOutMono_omegaToSim_act]
       simp only [inv_inv]
       rw [hc]
     rw [ffOmegaToSim_injective hQ hact]

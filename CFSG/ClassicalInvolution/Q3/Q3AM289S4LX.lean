@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3AM289S4LK
 public import CFSG.ClassicalInvolution.ModelFacts.TG3Common
 public import CFSG.ClassicalInvolution.ModelFacts.TG3OrthCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,7 +13,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3AM.S4L
 
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.ClassicalInvolution.Models.OrthogonalPairs
   CFSG.ClassicalInvolution.Generic
-open CFSG.ClassicalInvolution.ModelFacts.TG3 (injOn_of_natCard_map3 natCard_sl2_three)
 open scoped MatrixGroups commutatorElement
 
 @[expose] def FrameAt {X : Type} [Group X] (Φ : Set (Subgroup X)) (zb a : X) : Prop :=
@@ -106,8 +106,8 @@ theorem injOn_member [Finite K] (ψ : K →* X) {R : Subgroup K} (e : R ≃* SL(
     (h24 : Nat.card (R.map ψ) = 24) : ∀ r ∈ R, ∀ s ∈ R, ψ r = ψ s → r = s := by
   have hRcard : Nat.card R = Nat.card (R.map ψ) := by
     rw [h24, Nat.card_congr e.toEquiv]
-    exact natCard_sl2_three
-  exact injOn_of_natCard_map3 ψ hRcard
+    exact Q3Z.card_sl2_three
+  exact injOn_of_natCard_map ψ hRcard
 
 theorem member_map_mem (ψ : K →* X) {𝓕 : Set (Subgroup K)} {Φ : Set (Subgroup X)}
     (hΦ : ConjInvariant Φ) (hsingle : ∀ R ∈ 𝓕, ∀ R' ∈ 𝓕, ∃ g : K, R' = conjSub g R)
@@ -160,7 +160,7 @@ theorem psi_z₀_eq [Finite K] (ψ : K →* X) (hψk : ψ.ker ≤ Subgroup.cente
     (hsl2 : ∀ R ∈ 𝓕, Nonempty (R ≃* SL(2, 𝔽₃))) {Φ : Set (Subgroup X)} {zb : X}
     (hzbc : zb ∈ Subgroup.center X) (hΦF : ∀ L ∈ Φ, ∃ R ∈ 𝓕, L = R.map ψ)
     (hcard : ∀ L ∈ Φ, Nat.card L = 24) (hP : PairAt Φ zb) : ψ z₀ = zb := by
-  have hodd := CFSG.ClassicalInvolution.ModelFacts.TG3.odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨hzb1, A, hA, A', hA', a, a', hUa, hUa', -, hzb⟩ := hP
   obtain ⟨R, hR, rfl⟩ := hΦF A hA
   obtain ⟨R', hR', rfl⟩ := hΦF A' hA'
@@ -222,7 +222,7 @@ theorem exists_frameAt_of_cover [Finite K] (ψ : K →* X) (hψs : Function.Surj
     (hmeets : ∃ R ∈ 𝓕, R.map ψ ∈ Φ) (hcard : ∀ L ∈ Φ, Nat.card L = 24)
     (hzb : ∃ f ∈ Subgroup.center K, ψ f = zb) (hP : PairAt Φ zb) :
     ∃ A₀ ∈ Φ, ∃ a₀ : X, IsUniqueInvolution A₀ a₀ ∧ FrameAt Φ zb a₀ := by
-  have hodd := CFSG.ClassicalInvolution.ModelFacts.TG3.odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hzbc : zb ∈ Subgroup.center X := by
     obtain ⟨f, hf, rfl⟩ := hzb
     rw [Subgroup.mem_center_iff]

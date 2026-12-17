@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S12ARS
 public import CFSG.LargeExtraspecial.S12TriInput
 public import CFSG.LargeExtraspecial.S12Seven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

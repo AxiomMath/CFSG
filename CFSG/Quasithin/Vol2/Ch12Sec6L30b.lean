@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.Quasithin.Vol2.Ch12Sec6Final
 public import CFSG.Quasithin.Vol2.Ch12Sec6L23a
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -50,23 +52,6 @@ theorem isCyclic_of_mulAut_of_not_sq_dvd {X : Type*} [Group X] [Finite X] {p : �
     infer_instance
   · rw [pow_one] at hk
     exact isCyclic_of_prime_card hk
-
-theorem not_sq_dvd_20160 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ^ 2 ∣ 20160 := by
-  intro hp2
-  have hpd : p ∣ 2 ^ 6 * (3 ^ 2 * (5 * 7)) :=
-    (by norm_num : (20160 : ℕ) = 2 ^ 6 * (3 ^ 2 * (5 * 7))) ▸
-      (dvd_pow_self p two_ne_zero).trans hp2
-  have hp57 : p = 5 ∨ p = 7 := by
-    rcases (Nat.Prime.dvd_mul hp).mp hpd with h1 | h1
-    · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)
-      omega
-    rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-    · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow h2)
-      omega
-    rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h3)
-    · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h3)
-  rcases hp57 with rfl | rfl <;> norm_num at hp2
 
 theorem isCyclic_mulAut_of_alt8 {Q : Type*} [Group Q] [Finite Q] (hQ : CFSG.IsQuasisimple Q)
     (φ : Q →* ↥(alternatingGroup (Fin 8))) (hφ : Function.Surjective φ) {p : ℕ}
@@ -134,7 +119,7 @@ theorem exists_prime_fitting (h36 : Vol2Native.A36CoreForSQTKCat) (hloc : LocalS
   have hcore := Vol2Native.lemma_1_2_1_four_core hloc h36 hH hK
   have hFe : Nat.card (CFSG.fittingSubgroup (↥K ⧸ CFSG.pCore 2 ↥K)) =
       Nat.card (CFSG.fittingSubgroup ↥(modO2Image H K)) := by
-    rw [← CFSG.Walter.map_fittingSubgroup_of_mulEquiv' e,
+    rw [← GorensteinWalter.map_fittingSubgroup_of_mulEquiv e,
       Subgroup.card_map_of_injective e.injective]
   rw [hFe]
   rcases hcore.1 with hc | ⟨p₀, hp₀, hp₀3, -, hel, -⟩ | ⟨-, -, h5, h4⟩
@@ -177,7 +162,7 @@ theorem mem_cComp_normalizer {T L : Subgroup G} (hL : quasithinIsLocal T L) :
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hLN).2 le_rfl), ?_⟩
   intro J hJL hJ1 hJp hJN
   exact hc.2.2.2 J hJL hJ1 hJp
-    (A3.subnormal_trans (A3.subnormal_of_le_of_le hJN hJL.le hLN) hc.2.2.1)
+    (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_le_of_le hJN hJL.le hLN) hc.2.2.1)
 
 omit [IsMulCommutative ↥V] in
 theorem isCyclic_mulAut_L (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) :
@@ -214,7 +199,7 @@ theorem isQuasisimple_of_mem_cComp (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hloc : LocalSQTK G := (qtkeCore_of_cat hyp.nonabelian hyp.qtke).1
   obtain ⟨⟨hLTH, hO2⟩, -, -⟩ := hH₁
   have hTH : T ≤ H₁ := le_sup_right.trans hLTH
-  have hTs : IsSylowTwoOf T H₁ := isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH
+  have hTs : IsSylowTwoOf T H₁ := isSylowTwoOf_of_isSylowTwo hyp.sylow hTH
   obtain ⟨p, hp, hp5, hpF⟩ := exists_prime_fitting h36 hloc hO2 hK hnq
   have : Fact p.Prime := ⟨hp⟩
   have hp2 : p ≠ 2 := by omega
@@ -238,7 +223,7 @@ theorem isQuasisimple_of_mem_cComp (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     have := hyp.sylow.1.isNilpotent
     infer_instance
   have hXTs : Group.IsSolvable ↥(Vol2.Ch11.xiP K p ⊔ T) :=
-    CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hXi.2.1 hXs hTs'
+    RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hXi.2.1 hXs hTs'
   have hXM : Vol2.Ch11.xiP K p ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
     h1229 G T L V F hH hZ _ ⟨le_sup_right, hXi.2.2.1⟩ (Or.inr hXTs)
   obtain ⟨⟨hMmax, -, huniq⟩, -, -⟩ := S126L23a.stmt331 h331 hH
@@ -251,7 +236,7 @@ theorem isQuasisimple_of_mem_cComp (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hNW : Subgroup.normalizer (Vol2.Ch11.xiP K p : Set G) ≤
       Subgroup.normalizer (pCoreOf 2 (Vol2.Ch11.xiP K p) : Set G) :=
     normalizer_le_normalizer_pCoreOf 2 _
-  obtain ⟨M', hM', hle⟩ := CFSG.Quasithin.exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨pCoreOf 2 (Vol2.Ch11.xiP K p), hO2X, pCoreOf_isPGroup 2 _, rfl⟩ : IsTwoLocal _)
   have hLT : L ⊔ T ≤ M' := (sup_le hLX hXi.2.1).trans (hNW.trans hle)
   have hKX : K ≤ Subgroup.normalizer (Vol2.Ch11.xiP K p : Set G) :=

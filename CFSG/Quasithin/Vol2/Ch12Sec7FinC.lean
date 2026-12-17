@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.E2TwoProofBar
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.EmptyFaithful.E22PTypeII
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_12
 
 public section
 
@@ -37,7 +38,7 @@ theorem isE_two {H T A H₁ : Subgroup G} (hH₁ : H₁ ≤ H) (hAT : A ≤ T) (
   set φ := QuotientGroup.mk' (CFSG.pCore 2 ↥H₁) with hφdef
   have hφ : Function.Surjective φ := QuotientGroup.mk'_surjective _
   set K := oTwoUpper (⊤ : Subgroup (↥H₁ ⧸ CFSG.pCore 2 ↥H₁)) with hKdef
-  have hKn : K.Normal := oTwoUpper_top_normal
+  have hKn : K.Normal := L34Br.oTwoUpper_top_normal'
   have hs : IsSimpleGroup ↥K := isSimpleGroup_of_isPSL hpsl
   have hnc := nonabelian_of_isPSL hpsl
   have hO := E2P.open_pCore_bar H₁
@@ -53,7 +54,7 @@ theorem isE_two {H T A H₁ : Subgroup G} (hH₁ : H₁ ≤ H) (hAT : A ≤ T) (
     intro x hx
     have hx' : (x : G) ∈ pCoreOf 2 H₁ := ⟨x, by exact hx, rfl⟩
     have hT₁' : QuasithinUnique.IsSylowTwoOf (T ⊓ H₁) H₁ := ⟨hT₁.le, hT₁.isPGroup, hT₁.2.2⟩
-    exact pCoreOf_two_le_of_isSylowTwoOf hT₁' hx'
+    exact F53Push.pCoreOf_le_of_sylow hT₁' hx'
   have hZ : E1.IsTwoClosed ((CFSG.Open.pCore 2 (↥H₁ ⧸ CFSG.pCore 2 ↥H₁)).comap φ) := by
     rw [hO, MonoidHom.comap_bot, hker]
     exact isTwoClosed_pCore H₁
@@ -81,7 +82,7 @@ theorem isE_two {H T A H₁ : Subgroup G} (hH₁ : H₁ ≤ H) (hAT : A ≤ T) (
     have hP2 : IsPGroup 2 ↥(φ.ker) := by
       rw [hker]
       exact CFSG.LieType.BorelTits.pCore_isPGroup (r := 2)
-    have h1 := E1.card_barRad_eq_of_surjective φ hφ (E1.isSolvable_of_isPGroup_two hP2) B
+    have h1 := E1.card_barRad_eq_of_surjective φ hφ (S126T2.isSolvable_of_isPGroup hP2) B
     rw [← h1]
     have hinj : Function.Injective
         (QuotientGroup.mk' (CFSG.solvableRadical (↥H₁ ⧸ CFSG.pCore 2 ↥H₁))) :=

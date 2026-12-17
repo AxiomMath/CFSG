@@ -47,6 +47,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -106,38 +107,6 @@ theorem exists_vecMulVec_of_sq_zero {K : Type*} [Field K] {N : Matrix (Fin 3) (F
   · rcases smul_eq_zero.1 h with h | h
     · exact h
     · exact absurd h hℓ0
-
-theorem eigen_of_commute_vecMulVec {K : Type*} [Field K] {A : Matrix (Fin 3) (Fin 3) K}
-    {c ℓ : Fin 3 → K} (hc0 : c ≠ 0) (hℓ0 : ℓ ≠ 0)
-    (h : A * vecMulVec c ℓ = vecMulVec c ℓ * A) :
-    ∃ β : K, A *ᵥ c = β • c ∧ ℓ ᵥ* A = β • ℓ := by
-  obtain ⟨i, hi⟩ : ∃ i, ℓ i ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    exact hℓ0 (funext hcon)
-  obtain ⟨k, hk⟩ : ∃ k, c k ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    exact hc0 (funext hcon)
-  have hentry : ∀ a b, (A *ᵥ c) a * ℓ b = c a * (ℓ ᵥ* A) b := by
-    intro a b
-    have := congrFun₂ h a b
-    rw [mul_vecMulVec, vecMulVec_mul] at this
-    simpa [vecMulVec_apply] using this
-  set β : K := (ℓ ᵥ* A) i * (ℓ i)⁻¹ with hβ
-  have hAc : A *ᵥ c = β • c := by
-    funext a
-    have := hentry a i
-    simp only [Pi.smul_apply, smul_eq_mul, hβ]
-    field_simp
-    linear_combination this
-  refine ⟨β, hAc, ?_⟩
-  funext b
-  have := hentry k b
-  rw [show (A *ᵥ c) k = β * c k by rw [hAc]; rfl] at this
-  simp only [Pi.smul_apply, smul_eq_mul]
-  apply mul_left_cancel₀ hk
-  linear_combination -this
 
 theorem exists_eigen_projection {K : Type*} [Field K] [CharP K 2] {A : Matrix (Fin 3) (Fin 3) K}
     {β : K} (hβ0 : β ≠ 0) (hA3 : A * A * A = (β ^ 3) • (1 : Matrix (Fin 3) (Fin 3) K)) :

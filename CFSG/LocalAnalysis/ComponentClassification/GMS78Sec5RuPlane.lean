@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuInv
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -48,14 +49,11 @@ theorem ppOf_equiv {r : Lin8} (hr : r ∈ glList) {t : Fin 8} {m : Nat} (hm : m 
 
 theorem bC_zero_left (n : Nat) : bC 0 n = 0 := by
   simp only [bC, Nat.zero_xor]
-  rw [show qC 0 = 0 from rfl, RuSimCode.fin8_xor_zero, RuSimCode.fin8_xor_self]
+  rw [show qC 0 = 0 from rfl, fin8_xor_zero, fin8_xor_self]
 
 theorem bC_zero_right (m : Nat) : bC m 0 = 0 := by
   simp only [bC, Nat.xor_zero]
-  rw [show qC 0 = 0 from rfl, RuSimCode.fin8_xor_self, RuSimCode.fin8_zero_xor]
-
-theorem maskApply_zero (cols : List Nat) : maskApply cols 0 = 0 := by
-  simp [maskApply, sel]
+  rw [show qC 0 = 0 from rfl, fin8_xor_self, fin8_zero_xor]
 
 end RuQCode
 
@@ -173,7 +171,7 @@ theorem card_plane (hf : f ∈ gmsA L T) (hf1 : f ≠ 1) : Nat.card X = 32 := by
       · intro h
         rw [h]
         exact Nat.xor_self _
-      · exact RuQCode.nat_eq_of_xor_eq_zero)
+      · exact Nat.eq_of_xor_eq_zero)
   rw [RuQCode.ppOf_length _ ht, hM.card_gmsA] at h
   exact h
 
@@ -188,7 +186,7 @@ theorem mem_normalizer_plane {g : G} (hg : g ∈ normalizer (R : Set G)) (hgf : 
     refine (hX _).mpr ⟨(mem_normalizer_iff.mp hg x).mp hxR, ?_⟩
     rw [hrR x hxR]
     rcases List.mem_cons.mp hxm with h | h
-    · rw [h, RuQCode.maskApply_zero]
+    · rw [h, RuN.maskApply_zero]
       exact List.mem_cons_self
     · refine List.mem_cons_of_mem _ ?_
       rw [← hrf]
@@ -214,7 +212,7 @@ theorem mem_normalizer_plane {g : G} (hg : g ∈ normalizer (R : Set G)) (hgf : 
     rw [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at h2
     rw [h2]
     rcases List.mem_cons.mp h1.2 with h | h
-    · rw [h, RuQCode.maskApply_zero]
+    · rw [h, RuN.maskApply_zero]
       exact List.mem_cons_self
     · refine List.mem_cons_of_mem _ ?_
       rw [← hrf']
@@ -223,3 +221,11 @@ theorem mem_normalizer_plane {g : G} (hg : g ∈ normalizer (R : Set G)) (hgf : 
 end Sec3.SzR.MaskCoords
 
 end CFSG.ComponentClassification.GMS78
+
+end
+
+namespace CFSG.ComponentClassification.GMS78.RuNR
+
+public theorem pp_one : (0 :: RuQCode.ppOf 1) = ([0, 1, 2, 3] : List ℕ) := rfl
+
+end CFSG.ComponentClassification.GMS78.RuNR

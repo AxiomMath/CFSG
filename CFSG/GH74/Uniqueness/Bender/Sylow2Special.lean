@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Bender.UnitaryOuterRoot
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,26 +43,6 @@ theorem commutator_le_of_sq_mem {P Z : Subgroup K}
   rw [Subgroup.commutator_le]
   exact fun x hx y hy => commutator_mem_of_sq_mem hZc hsq hx hy
 
-theorem commutator_conj_mem {P : Subgroup K} {d : K} (hd : ∀ x ∈ P, d * x * d⁻¹ ∈ P)
-    {w : K} (hw : w ∈ ⁅P, P⁆) : d * w * d⁻¹ ∈ ⁅P, P⁆ := by
-  rw [Subgroup.commutator_def] at hw ⊢
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    apply Subgroup.subset_closure
-    refine ⟨d * a * d⁻¹, hd a ha, d * b * d⁻¹, hd b hb, ?_⟩
-    simp only [commutatorElement_def]
-    group
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have := Subgroup.mul_mem _ hx hy
-    convert this using 1
-    group
-  | inv x _ hx =>
-    have := Subgroup.inv_mem _ hx
-    convert this using 1
-    group
-
 theorem commutator_eq_of_transitive {P Z : Subgroup K} (D : Subgroup K)
     (hZc : ∀ z ∈ Z, ∀ p ∈ P, z * p = p * z) (hsq : ∀ x ∈ P, x * x ∈ Z)
     (hnab : ∃ x ∈ P, ∃ y ∈ P, x * y ≠ y * x)
@@ -81,7 +62,7 @@ theorem commutator_eq_of_transitive {P Z : Subgroup K} (D : Subgroup K)
   · rw [h1]
     exact Subgroup.one_mem _
   obtain ⟨d, hd, rfl⟩ := htrans _ hzZ hz1 z' hz' h1
-  have := commutator_conj_mem (P := P) (d := d⁻¹) (fun x hx => by
+  have := commutator_conj_mem (A := P) (p := d⁻¹) (fun x hx => by
     simpa using hD d⁻¹ (D.inv_mem hd) x hx) hz
   simpa using this
 

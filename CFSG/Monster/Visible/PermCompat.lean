@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Visible.PermSpin
 public import CFSG.Monster.Visible.Pair
+import CFSG.Shared.Mathlib.GroupTheory.QuotientGroup.Defs_2
 
 public noncomputable section
 
@@ -98,17 +99,9 @@ theorem conjSp_XQ (p : AutPerm) (e : Parker) :
 theorem conjSp_DQ (p : AutPerm) (δ : Cocode) : conjSp p (DQ δ) = DQ (permD p δ) :=
   Subtype.ext (sU_conj_DU p δ)
 
-theorem mk_mul_of_mem {G : Type*} [Group G] {N : Subgroup G} [N.Normal] {z : G} (hz : z ∈ N)
-    (x : G) : (QuotientGroup.mk (z * x) : G ⧸ N) = QuotientGroup.mk x := by
-  rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff z).2 hz, one_mul]
-
-theorem zQ_mem_center : zQ ∈ center Q := by
-  rw [center_Q]
-  exact mem_zpowers zQ
-
 theorem mk_zQ_pow_mul (n : ℕ) (x : Q) :
     (QuotientGroup.mk (zQ ^ n * x) : Q ⧸ center Q) = QuotientGroup.mk x :=
-  mk_mul_of_mem (pow_mem zQ_mem_center n) x
+  GH74.GLS.SP.UnHeisSub.mk_mul_of_mem (pow_mem B.Short.zQ_mem_center n) x
 
 private def phiConj (p : AutPerm) : Q →* Multiplicative L2 :=
   (phi.toMonoidHom.comp (QuotientGroup.mk' (center Q))).comp (conjSp p).toMonoidHom

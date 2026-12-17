@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.AutFactsA6
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54AS
 import CFSG.GH74.Generic.BProg.B3.S3T5L3P
 import CFSG.Quasithin.Background.SmithC27RLieA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -78,7 +80,7 @@ theorem w183finG4A6_isMaxParabolicMod_P2 :
   refine ⟨bot_le, ?_, ?_, E2P.A6.U, bot_le, le_top, ?_, ?_, ?_⟩
   · refine lt_of_le_of_ne le_top fun htop => ?_
     have h24 := E2P.A6.card_P2
-    rw [htop, Subgroup.card_top, Even6.card_alt] at h24
+    rw [htop, Subgroup.card_top, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h24
     exact absurd h24 (by decide)
   · intro Y hPY _
     have hUY : E2P.A6.U ≤ Y :=
@@ -100,7 +102,7 @@ theorem w183finG4A6_isMaxParabolicMod_P2 :
     rw [show (2 : ℕ) ^ 3 = 8 by norm_num, hs8]
     exact Subgroup.mem_bot.mpr rfl
   · rw [Subgroup.relIndex_top_right, Subgroup.index_eq_card_div, E2P.A6.card_U,
-      Even6.card_alt]
+      CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
   · simpa using w183finG4A6_normalizer_U_le_P2
 
@@ -261,7 +263,7 @@ theorem w183finG4A6_acts_of_not_mem_autS6 {M : Type} [Group M]
     ActsOnDynkinMod ⊥ (innAutOf M) γ := by
   have hZ : ∀ z : M, (∀ x, z * x = x * z) → z = 1 := fun z hz => by
     have hz' : z ∈ Subgroup.center M := Subgroup.mem_center_iff.2 (fun g => (hz g).symm)
-    rw [w183finG4A6_center_eq_bot e, Subgroup.mem_bot] at hz'
+    rw [center_eq_bot_of_equiv_alt6 e, Subgroup.mem_bot] at hz'
     exact hz'
   have : (innAutOf M).Normal := innAutOf_normal M
   let eL : ↥(innAutOf M) ≃* alternatingGroup (Fin 6) :=

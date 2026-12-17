@@ -103,7 +103,7 @@ include hCl in
 theorem map_mem_gramSU_of_mem {g : GL (Fin n) h.fixedField}
     (hg : g ∈ matrixIsometryGroup (Cl : Matrix (Fin n) (Fin n) h.fixedField)) :
     GeneralLinearGroup.map h.fixedField.subtype g ∈ gramSU h (C : Matrix (Fin n) (Fin n) K) := by
-  have := UnitaryFieldTransfer.fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   refine ⟨UnitaryFieldTransfer.map_mem_primeFormUnitary h hCl hg, ?_⟩
   have hdet : (g : Matrix (Fin n) (Fin n) h.fixedField).det = 1 :=
     det_eq_one_of_mem ((Matrix.isUnit_iff_isUnit_det _).mp Cl.isUnit).ne_zero hg
@@ -148,7 +148,7 @@ theorem exists_fixed_four_group_of_inner {L : Type*} [Group L] [Finite L] [IsSim
     (hL : ∃ a b : L, a * b ≠ b * a) (g : L) (hα : MulAut.conj g ^ 2 = 1) :
     ∃ V : Subgroup L, V ≤ fixedSubgroup (MulAut.conj g) ∧ IsElementaryAbelian 2 V ∧
       Nat.card V = 4 := by
-  have hZ := center_eq_bot_of_isSimpleGroup hL
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hL
   have hg2 : g ^ 2 = 1 := by
     have hmem : g ^ 2 ∈ Subgroup.center L := by
       rw [Subgroup.mem_center_iff]
@@ -160,7 +160,7 @@ theorem exists_fixed_four_group_of_inner {L : Type*} [Group L] [Finite L] [IsSim
     rw [hZ, Subgroup.mem_bot] at hmem
     exact hmem
   have hrank : 2 ≤ CFSG.pRank 2 L := two_le_pRank_of_isQuasisimple_of_odd_center
-    (isQuasisimple_of_isSimpleGroup hL) (by rw [hZ, Subgroup.card_bot]; exact odd_one)
+    (RankThreeTheoremC.zja_isQuasisimple_of_simple hL) (by rw [hZ, Subgroup.card_bot]; exact odd_one)
   have hC := involution_centralizer_contains_four_group hrank hg2
   obtain ⟨A, hA, hAcard⟩ := exists_four_group_of_two_le_pRank hC
   have hA' : IsElementaryAbelian 2 A :=
@@ -216,7 +216,7 @@ theorem even_unitary_all_involution_fixed_four_group (L : Type) [Group L] [Finit
   obtain ⟨-, -, C₀, hC₀, hcase₀, -, -, -, -, ⟨θ, -, hθβ⟩, -⟩ :=
     even_unitary_antiunitary_involution_descent h hC hn hq' β hord hbar
   set φ := primeFormFieldFactor h hC hn hq' β with hφ
-  have := UnitaryFieldTransfer.fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := UnitaryFieldTransfer.fixedField_finite h
   obtain ⟨Cl, hCl, V₀, hV₀le, hV₀ab, hV₀card⟩ : ∃ Cl : GL (Fin n) h.fixedField,
       (Cl : Matrix (Fin n) (Fin n) h.fixedField).map h.fixedField.subtype = C₀ ∧

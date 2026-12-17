@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.AS91Sec8HPi
 public import CFSG.Quasithin.Background.HatM22Commutant
 public import CFSG.LinearAlgebra.InvariantQuadraticFormUnique
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,7 +59,7 @@ variable {G : Type} [Group G] [Finite G] {z : G}
 @[expose] noncomputable def ψLin (c : Loc41 G z) :
     c.S.Qt ≃ₗ[ZMod 2] (Fin 6 → FieldFour) :=
   c.ψ.toLinearEquiv fun a v => by
-    rcases CFSG.Quasithin.H13.J4.zmod2_cases a with rfl | rfl <;> simp
+    rcases zmod2_cases a with rfl | rfl <;> simp
 
 @[simp]
 theorem ψLin_apply (c : Loc41 G z) (v : c.S.Qt) : c.ψLin v = c.ψ v := rfl

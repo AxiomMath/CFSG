@@ -29,9 +29,9 @@ theorem sq_mem_S_of_pow_two_pow_eq_one
   have hv2 : v * v = 1 := by
     rcases hv with rfl | rfl | rfl | rfl
     · simp
-    · exact CFSG.ComponentClassification.HSFLit.AutL34.r₂_mul_self'
-    · exact CFSG.ComponentClassification.HSFLit.AutL34.r₃_mul_self'
-    · exact CFSG.ComponentClassification.HSFLit.AutL34.r₄_mul_self'
+    · exact GrSLit.L34Facts.r₂_mul_self
+    · exact GrSLit.L34Facts.r₃_mul_self
+    · exact GrSLit.L34Facts.r₄_mul_self
   have hvt : v * t * v⁻¹ ∈ CFSG.ComponentClassification.GrSLit.L34Facts.T0 :=
     (Subgroup.mem_set_normalizer_iff.1
       (CFSG.ComponentClassification.HSFLit.AutL34.TR_le_normalizer

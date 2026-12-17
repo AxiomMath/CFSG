@@ -36,7 +36,7 @@ theorem IsMask.eq {M M' : Nat} {S : Set (Fin n)} (h : IsMask M S) (h' : IsMask M
   rw [h q, h' q]
 
 theorem IsMask.lt {M : Nat} {S : Set (Fin n)} (h : IsMask M S) : M < 2 ^ n :=
-  lt_of_testBit_ge fun _ hq => h.testBit_ge hq
+  D4Q2K.ck_lt_of_bits fun _ hq => h.testBit_ge hq
 
 theorem mem_inv_smul {g : Perm (Fin n)} {S : Set (Fin n)} (a : Fin n) :
     a ∈ g⁻¹ • S ↔ g a ∈ S := by
@@ -48,7 +48,7 @@ theorem testBit_maskOf (q : Nat) : ∀ O : List Nat, (maskOf O).testBit q = deci
     simp
   | a :: O => by
     change (strictN (maskOf O) fun x => Nat.lor x (Nat.shiftLeft 1 a)).testBit q = _
-    rw [strictN_eq, nlor, nshl, Nat.one_shiftLeft, Nat.testBit_or, testBit_maskOf q O,
+    rw [KS.Ord.strictN_eqO, nlor, nshl, Nat.one_shiftLeft, Nat.testBit_or, testBit_maskOf q O,
       Nat.testBit_two_pow]
     by_cases h : q = a
     · subst h
@@ -134,16 +134,6 @@ theorem smul_eq_of_netsApply {Ns : List Nat} {g : Perm (Fin n)} (hn : n ≤ 2 ^ 
   rw [h, hg, ← Perm.mul_apply, mul_inv_cancel, Perm.one_apply] at hb
   rw [Set.mem_smul_set_iff_inv_smul_mem, Perm.smul_def, ← hM.mem, ← hM.mem, hb]
 
-theorem strictBN_eq (y : Nat) (k : Nat → Bool) : strictBN y k = k y := by
-  cases y <;> rfl
-
-theorem lineS_andB_true {a b : Bool} (h : CFSG.KC.andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b
-  · exact absurd h (by decide)
-  · exact absurd h (by decide)
-  · exact absurd h (by decide)
-  · exact ⟨rfl, rfl⟩
-
 theorem lineS_sound {P K Tc Td l X Xc Xd : Nat} (h : lineS P K Tc Td l X Xc Xd = true) :
     keyS P X = fldW 48 K l ∧ fldW 16 Tc l < nL ∧ fldW 16 Td l < nL ∧
       keyS P Xc = fldW 48 K (fldW 16 Tc l) ∧ keyS P Xd = fldW 48 K (fldW 16 Td l) := by
@@ -152,11 +142,11 @@ theorem lineS_sound {P K Tc Td l X Xc Xd : Nat} (h : lineS P K Tc Td l X Xc Xd =
         andB (andB (Nat.blt a nL) (Nat.blt b nL))
           (andB (Nat.beq (keyS P Xc) (fldW 48 K a)) (Nat.beq (keyS P Xd) (fldW 48 K b)))) =
       true := h
-  obtain ⟨h1, h2⟩ := lineS_andB_true h'
+  obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h'
   rw [strictBN_eq, strictBN_eq] at h2
-  obtain ⟨h3, h4⟩ := lineS_andB_true h2
-  obtain ⟨h5, h6⟩ := lineS_andB_true h3
-  obtain ⟨h7, h8⟩ := lineS_andB_true h4
+  obtain ⟨h3, h4⟩ := KS.Fi24FreeK.and_t h2
+  obtain ⟨h5, h6⟩ := KS.Fi24FreeK.and_t h3
+  obtain ⟨h7, h8⟩ := KS.Fi24FreeK.and_t h4
   exact ⟨Nat.eq_of_beq_eq_true h1, by simpa [Nat.blt_eq] using h5,
     by simpa [Nat.blt_eq] using h6, Nat.eq_of_beq_eq_true h7, Nat.eq_of_beq_eq_true h8⟩
 

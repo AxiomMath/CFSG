@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79Model
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Statements2
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 

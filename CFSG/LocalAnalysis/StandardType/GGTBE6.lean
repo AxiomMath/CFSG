@@ -19,6 +19,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBTorD
 public import CFSG.LocalAnalysis.StandardType.GGTBTorCHolds
 public import CFSG.LocalAnalysis.StandardType.GGTBTorRelA5Holds
 public import CFSG.LocalAnalysis.StandardType.GGTBTorRelDHolds
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public noncomputable section
 
@@ -37,12 +38,6 @@ private def unitsEquiv (K : Type) [Field K] [Finite K] :
   have hc : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K
   exact hc ▸ (zmodCyclicMulEquiv (inferInstance : IsCyclic Kˣ)).symm
 
-private theorem nm_pow_two (K : Type) [Field K] [CharP K 2] (i : Fin Tag.E6.rank) :
-    e6Data_valid.nm K i ^ 2 = 1 := by
-  rw [e6Data_valid.nm_sq K i]
-  have h1 : (-1 : Kˣ) = 1 := Units.ext (CharTwo.neg_eq (1 : K))
-  rw [h1, e6Data_valid.hm_one]
-
 private theorem weyl_eq_of_lift {K L : Type} [Field K] [Finite K] [CharP K 2]
     [Group L] (ψ : L →* adjointGroup .E6 K)
     (hker : ψ.ker ≤ Subgroup.center L) (hc : Nat.card ψ.ker ∣ 3)
@@ -56,8 +51,8 @@ private theorem weyl_eq_of_lift {K L : Type} [Field K] [Finite K] [CharP K 2]
   · rw [hφ, hn]
     apply Subtype.ext
     change weylElt .E6 K i 1 = (e6Isogeny K (e6Data_valid.nt K i 1) : ModGL .E6 K)
-    rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_nt_eq]
-  · rw [← map_pow, nm_pow_two, map_one]
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisTw.e6Isogeny_nt]
+  · rw [← map_pow, TBE6IndTwist.nm_sq, map_one]
 
 theorem ggTorusTorW_adjoint_E6_three {K : Type} [Field K] [Finite K] [CharP K 2]
     (h3 : 3 ∣ Nat.card K - 1) :
@@ -86,7 +81,7 @@ theorem ggTorusTorW_adjoint_E6_three {K : Type} [Field K] [Finite K] [CharP K 2]
   have hζ : ζ ^ 3 = 1 := by rw [← hζo]; exact pow_orderOf_eq_one ζ
   let D := eFrame K ζ hζ
   have hD : D.Good := eFrame_good hζo hζ
-  have hZ : ψ.ker = Subgroup.center L := BstarDesc.ker_eq_center hψ hker hD.center
+  have hZ : ψ.ker = Subgroup.center L := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hD.center
   let ρ := BstarDesc.descAut hψ hZ
   have hρ : ∀ a l, ρ a (ψ l) = ψ (a l) := BstarDesc.descAut_apply hψ hZ
   have hρi : Function.Injective ρ := BstarDesc.descAut_injective hψ hZ hperf

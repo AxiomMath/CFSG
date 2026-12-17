@@ -7,6 +7,9 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Defs
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Sections
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Prelim
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,13 +27,13 @@ theorem cycleType_two_two_of_five_dvd {m : ℕ} (hm : m = 9 ∨ m = 10 ∨ m = 1
   have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 (by omega)
   obtain ⟨hn5, -⟩ := numerics hm
   have hone : e a * e a = 1 ∧ e a ≠ 1 := by
-    refine ⟨by rw [← map_mul, orderOf_two_sq ha, map_one], fun h => ?_⟩
+    refine ⟨by rw [← map_mul, mul_self_of_orderOf_eq_two ha, map_one], fun h => ?_⟩
     have : a = 1 := e.injective (by rw [h, map_one])
     rw [this, orderOf_one] at ha
     omega
   obtain ⟨ha2, ha1⟩ := hone
   have hCa : Nat.card ↥(centralizer ({a} : Set X)) = Nat.card ↥(centralizer ({e a} : Set _)) :=
-    card_centralizer_equiv e a
+    card_centralizer_congr e a
   have hAa := card_centralizer_alt ha2 ha1
   rcases cycleType_involution hm11 ha2 ha1 with h | h
   · exact h
@@ -49,11 +52,11 @@ theorem involutions_conj_of_five_dvd {m : ℕ} (hm : m = 9 ∨ m = 10 ∨ m = 11
   have h2 := cycleType_two_two_of_five_dvd hm e hb h5b
   have hm0 : NeZero m := ⟨by omega⟩
   have hone : e a * e a = 1 ∧ e a ≠ 1 := by
-    refine ⟨by rw [← map_mul, orderOf_two_sq ha, map_one], fun h => ?_⟩
+    refine ⟨by rw [← map_mul, mul_self_of_orderOf_eq_two ha, map_one], fun h => ?_⟩
     have : a = 1 := e.injective (by rw [h, map_one])
     rw [this, orderOf_one] at ha
     omega
-  exact (isConj_equiv_iff' e).1 (isConj_of_cycleType_eq hone.1 hone.2 (h1.trans h2.symm))
+  exact (isConj_map_iff e).1 (isConj_of_cycleType_eq hone.1 hone.2 (h1.trans h2.symm))
 
 section Fusion
 
@@ -88,15 +91,6 @@ theorem normalizer_le_of_fusion {x : G} {Q M : Subgroup G} (hCx : centralizer ({
   have : n = m' * (m'⁻¹ * n * m) * m⁻¹ := by group
   rw [this]
   exact M.mul_mem (M.mul_mem hm'M hcM) (M.inv_mem hmM)
-
-omit [Finite G] in
-theorem imgM_comm' {M K : Subgroup G} {x : G} (hxM : x ∈ M) (hKx : K ≤ centralizer ({x} : Set G)) :
-    ∀ w ∈ imgM M K, w * barMk ↥M (⟨x, hxM⟩ : ↥M) = barMk ↥M (⟨x, hxM⟩ : ↥M) * w := by
-  intro w hw
-  obtain ⟨m, hm', rfl⟩ := mem_imgM_iff.1 hw
-  rw [← map_mul, ← map_mul]
-  congr 1
-  exact Subtype.ext (mem_centralizer_singleton_iff.1 (hKx hm'))
 
 omit [Finite G] in
 theorem five_dvd_centralizer_of_comm {n : ℕ} (hn' : n = 5 ∨ n = 6 ∨ n = 7) {M K : Subgroup G}
@@ -144,7 +138,7 @@ theorem fusion_Q_of_alt {x y : G} {K T S M L : Subgroup G}
     orderOf_barMk ((Subgroup.orderOf_mk x hxM).trans hx2)
   have hqb2 : orderOf (barMk ↥M (⟨q, hqM⟩ : ↥M)) = 2 :=
     orderOf_barMk ((Subgroup.orderOf_mk q hqM).trans hq2)
-  have h5x := five_dvd_centralizer_of_comm hn' (imgM_comm' hxM hstd.K_le_C) eK
+  have h5x := five_dvd_centralizer_of_comm hn' (AltCv.imgM_comm hxM hstd.K_le_C) eK
   have hqC : barMk ↥M (⟨q, hqM⟩ : ↥M) ∈ imgM M (CMbar M K) :=
     mem_imgM_iff.2 ⟨⟨q, hqM⟩, hQ.le hq, rfl⟩
   rw [imgM_cmbar_eq hKM] at hqC
@@ -183,7 +177,7 @@ theorem ivk73_alt_of_A7
   have hx2 : orderOf (⟨x, hxM⟩ : ↥M) = 2 := (Subgroup.orderOf_mk x hxM).trans hstd.orderOf_x
   have hxb2 : orderOf (barMk ↥M ⟨x, hxM⟩) = 2 := orderOf_barMk hx2
   have hxbc : ∀ k ∈ imgM M K, barMk ↥M ⟨x, hxM⟩ * k = k * barMk ↥M ⟨x, hxM⟩ := fun k hk =>
-    (imgM_comm' hxM hstd.K_le_C k hk).symm
+    (AltCv.imgM_comm hxM hstd.K_le_C k hk).symm
   have hKcomp := hterm _ hxb2 hxbc
   have hKq : IsQuasisimple ↥(imgM M K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKcomp.1)

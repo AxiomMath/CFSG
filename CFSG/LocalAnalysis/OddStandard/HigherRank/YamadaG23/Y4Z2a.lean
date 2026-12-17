@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4T2
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y31Q
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,12 +44,12 @@ theorem y4_cenT2_eq (c : Ctx4 s e) : cen s.T₂ = s.fr.Z := by
   · rw [SFrame.Z]; exact Subgroup.one_mem _
   · rw [SFrame.Z]; exact Subgroup.mem_zpowers _
   · have ht : ⁅x₁, s.t⁆ * s.t = s.t := by
-      rw [← y4_conj_t]; exact hconj
+      rw [← conj_eq_commutator_mul]; exact hconj
     exact absurd (mul_right_cancel (show ⁅x₁, s.t⁆ * s.t = 1 * s.t by rw [ht, one_mul])) hψ1
   · have hL : x₁ * (s.fr.z * s.t) * x₁⁻¹ = s.fr.z * (⁅x₁, s.t⁆ * s.t) := by
       calc x₁ * (s.fr.z * s.t) * x₁⁻¹
           = (x₁ * s.fr.z * x₁⁻¹) * (x₁ * s.t * x₁⁻¹) := by group
-        _ = s.fr.z * (⁅x₁, s.t⁆ * s.t) := by rw [hzconj, y4_conj_t]
+        _ = s.fr.z * (⁅x₁, s.t⁆ * s.t) := by rw [hzconj, conj_eq_commutator_mul]
     have h2 : s.fr.z * (⁅x₁, s.t⁆ * s.t) = s.fr.z * s.t := by rw [← hL]; exact hconj
     have ht : ⁅x₁, s.t⁆ * s.t = s.t := mul_left_cancel h2
     exact absurd (mul_right_cancel (show ⁅x₁, s.t⁆ * s.t = 1 * s.t by rw [ht, one_mul])) hψ1
@@ -85,11 +87,11 @@ theorem y4_Z2_le_T1 (c : Ctx4 s e) : zSeries 2 s.T₂ ≤ e.T₁ := by
     rcases (s3_mem_zt_iff s c.hA).mp hu with rfl | rfl | rfl | rfl
     · simp
     · rw [hzconj]; exact hz_zt
-    · rw [y4_conj_t]; exact Subgroup.mul_mem _ hψzt ht_zt
+    · rw [conj_eq_commutator_mul]; exact Subgroup.mul_mem _ hψzt ht_zt
     · have hL : x * (s.fr.z * s.t) * x⁻¹ = s.fr.z * (⁅x, s.t⁆ * s.t) := by
         calc x * (s.fr.z * s.t) * x⁻¹
             = (x * s.fr.z * x⁻¹) * (x * s.t * x⁻¹) := by group
-          _ = s.fr.z * (⁅x, s.t⁆ * s.t) := by rw [hzconj, y4_conj_t]
+          _ = s.fr.z * (⁅x, s.t⁆ * s.t) := by rw [hzconj, conj_eq_commutator_mul]
       rw [hL]
       exact Subgroup.mul_mem _ hz_zt (Subgroup.mul_mem _ hψzt ht_zt)
   have hxQ : x ∈ normIn s.T₂ (zt s) := Subgroup.mem_inf.mpr ⟨hxT2, hnorm⟩

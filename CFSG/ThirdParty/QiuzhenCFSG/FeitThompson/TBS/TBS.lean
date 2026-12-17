@@ -1,6 +1,11 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Gorenstein.Chapter8_2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 namespace CFSG
 end CFSG
@@ -665,43 +670,6 @@ public theorem CFSG.thompson_bender_subtype_le_centralizer_of_action_range_le_fi
       congrArg Subtype.val hfix_x
   simpa [mul_assoc] using congrArg (fun t : G => t * k) hconj
 
-/--
-If `D` is characteristic in `H`, then every element normalizing `H` also
-normalizes the image of `D` in the ambient group.
--/
-public theorem CFSG.thompson_bender_normalizer_le_normalizer_map_subtype_of_characteristic
-    {G : Type u} [Group G]
-    (H : Subgroup G) (D : Subgroup H) (hDchar : D.Characteristic) :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer ((D.map H.subtype : Subgroup G) : Set G) := by
-  classical
-  let : D.Characteristic := hDchar
-  have hconj_mem :
-      ∀ {g : G}, g ∈ Subgroup.normalizer (H : Set G) →
-        ∀ {x : G}, x ∈ D.map H.subtype → g * x * g⁻¹ ∈ D.map H.subtype := by
-    intro g hg x hx
-    rcases Subgroup.mem_map.mp hx with ⟨xH, hxD, rfl⟩
-    let gH : Subgroup.normalizer (H : Set G) := ⟨g, hg⟩
-    have hfix :
-        D.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom = D :=
-      hDchar.fixed (Subgroup.normalizerMonoidHom H gH)
-    have hxComap :
-        xH ∈ D.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom := by
-      rw [hfix]
-      exact hxD
-    exact ⟨(Subgroup.normalizerMonoidHom H gH) xH, hxComap, by
-      simp [gH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe]⟩
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact hconj_mem hg
-  · intro hx
-    have hginv : g⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normalizer (H : Set G)).inv_mem hg
-    have hx' := hconj_mem hginv hx
-    simpa [mul_assoc] using hx'
-
 /-- A characteristic subgroup of `O_p(G)`, viewed in `G`, is normal. -/
 public theorem CFSG.thompson_bender_pCore_characteristic_subgroup_map_normal
     {G : Type u} [Group G] {p : ℕ} {D : Subgroup (pCore p G)}
@@ -717,8 +685,8 @@ public theorem CFSG.thompson_bender_pCore_characteristic_subgroup_map_normal
             Subgroup.normalizer ((pCore p G : Subgroup G) : Set G) from
           Subgroup.le_normalizer_of_normal (H := pCore p G)) hg
     exact
-      thompson_bender_normalizer_le_normalizer_map_subtype_of_characteristic
-        (G := G) (H := pCore p G) (D := D) hDchar hnormP
+      CFSG.normalizer_le_normalizer_characteristic_map
+        (G := G) (overgroup := pCore p G) (internalGroup := D) hDchar hnormP
   have hnorm_top :
       Subgroup.normalizer ((D.map (pCore p G).subtype : Subgroup G) : Set G) = ⊤ :=
     le_antisymm le_top htop_le
@@ -2148,7 +2116,7 @@ public theorem CFSG.thompson_bender_fixedPointSubgroup_inf_commutatorAction_eq_b
     fixedPointSubgroup A P ⊓ commutatorAction (A := A) (G := P) = ⊥ := by
   have hcompl :
       IsCompl (fixedPointSubgroup A P) (commutatorAction (A := A) (G := P)) :=
-    proposition_1_6_d (G := P) (A := A) hsolv hcoprime hcomm
+    CFSG.isCompl_fixedPointSubgroup_commutatorAction_of_solvable_coprime_of_isMulCommutative (G := P) (A := A) hsolv hcoprime hcomm
   exact (disjoint_iff).1 hcompl.disjoint
 
 /-- The induced action on an invariant subgroup, packaged for local use. -/
@@ -2225,94 +2193,22 @@ public instance {r : ℕ} {G : Type u} [Inv G] : Inv (TBSBaer r G) where
 @[simp] public theorem coe_inv {r : ℕ} {G : Type u} [Inv G] (x : TBSBaer r G) :
     ((x⁻¹ : TBSBaer r G) : G) = ((x : G)⁻¹ : G) := rfl
 
-public theorem commutator_mem_center_of_commutator_le_center
-    {G : Type u} [Group G]
-    (hcomm : _root_.commutator G ≤ Subgroup.center G) (x y : G) :
-    ⁅x, y⁆ ∈ Subgroup.center G := by
-  exact hcomm <|
-    Subgroup.commutator_mem_commutator (H₁ := (⊤ : Subgroup G)) (H₂ := (⊤ : Subgroup G))
-      (show x ∈ (⊤ : Subgroup G) by trivial) (show y ∈ (⊤ : Subgroup G) by trivial)
-
-public theorem swap_mul_commutator_of_mem_center {G : Type u} [Group G] {x y : G}
-    (hcomm : ⁅y, x⁆ ∈ Subgroup.center G) :
-    y * x = x * y * ⁅y, x⁆ := by
-  have hx : x * ⁅y, x⁆ = ⁅y, x⁆ * x := (Subgroup.mem_center_iff.mp hcomm) x
-  have hy : y * ⁅y, x⁆ = ⁅y, x⁆ * y := (Subgroup.mem_center_iff.mp hcomm) y
-  calc
-    y * x = ⁅y, x⁆ * x * y := by
-      simp [commutatorElement_def, mul_assoc]
-    _ = x * ⁅y, x⁆ * y := by
-      rw [← hx, mul_assoc]
-    _ = x * (⁅y, x⁆ * y) := by
-      simp [mul_assoc]
-    _ = x * (y * ⁅y, x⁆) := by
-      rw [← hy]
-    _ = x * y * ⁅y, x⁆ := by
-      simp [mul_assoc]
-
-public theorem commutator_mul_right_of_commutator_le_center
-    {G : Type u} [Group G]
-    (hcomm : _root_.commutator G ≤ Subgroup.center G) (x y z : G) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
-  have hzcent : ⁅x, z⁆ ∈ Subgroup.center G :=
-    commutator_mem_center_of_commutator_le_center hcomm x z
-  have hzy : y * ⁅x, z⁆ = ⁅x, z⁆ * y :=
-    (Subgroup.mem_center_iff.mp hzcent y)
-  calc
-    ⁅x, y * z⁆ = ⁅x, y⁆ * y * ⁅x, z⁆ * y⁻¹ := by
-      rw [commutator_mul_right]
-    _ = ⁅x, y⁆ * (y * ⁅x, z⁆) * y⁻¹ := by simp [mul_assoc]
-    _ = ⁅x, y⁆ * (⁅x, z⁆ * y) * y⁻¹ := by rw [hzy]
-    _ = ⁅x, y⁆ * ⁅x, z⁆ := by simp [mul_assoc]
-
-public theorem commutator_mul_left_of_commutator_le_center
-    {G : Type u} [Group G]
-    (hcomm : _root_.commutator G ≤ Subgroup.center G) (x y z : G) :
-    ⁅x * y, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ := by
-  have hycent : ⁅y, z⁆ ∈ Subgroup.center G :=
-    commutator_mem_center_of_commutator_le_center hcomm y z
-  have hxcent : ⁅x, z⁆ ∈ Subgroup.center G :=
-    commutator_mem_center_of_commutator_le_center hcomm x z
-  have hxy : x * ⁅y, z⁆ = ⁅y, z⁆ * x :=
-    (Subgroup.mem_center_iff.mp hycent x)
-  have hyx : ⁅y, z⁆ * ⁅x, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ :=
-    (Subgroup.mem_center_iff.mp hycent ⁅x, z⁆).symm
-  calc
-    ⁅x * y, z⁆ = x * ⁅y, z⁆ * x⁻¹ * ⁅x, z⁆ := by
-      rw [commutator_mul_left]
-    _ = ⁅y, z⁆ * ⁅x, z⁆ := by
-      rw [hxy]
-      simp [mul_assoc]
-    _ = ⁅x, z⁆ * ⁅y, z⁆ := hyx
-
-public theorem commutator_eq_one_of_right_mem_center
-    {G : Type u} [Group G] {x z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅x, z⁆ = 1 := by
-  exact commutatorElement_eq_one_iff_mul_comm.mpr
-    ((Subgroup.mem_center_iff.mp hz x))
-
-public theorem commutator_eq_one_of_left_mem_center
-    {G : Type u} [Group G] {z x : G} (hz : z ∈ Subgroup.center G) :
-    ⁅z, x⁆ = 1 := by
-  exact commutatorElement_eq_one_iff_mul_comm.mpr
-    ((Subgroup.mem_center_iff.mp hz x).symm)
-
 public theorem commutator_right_baer_factor
     {G : Type u} [Group G] {r : ℕ}
     (hcomm : _root_.commutator G ≤ Subgroup.center G) (x y z : G) :
     ⁅z, x * y * ⁅y, x⁆ ^ r⁆ = ⁅z, x⁆ * ⁅z, y⁆ := by
   let c : G := ⁅y, x⁆
   have hc : c ∈ Subgroup.center G :=
-    commutator_mem_center_of_commutator_le_center hcomm y x
+    central_of_class hcomm y x
   have hcpow : c ^ r ∈ Subgroup.center G := (Subgroup.center G).pow_mem hc r
   calc
     ⁅z, x * y * c ^ r⁆ = ⁅z, x * y⁆ * ⁅z, c ^ r⁆ := by
-      rw [commutator_mul_right_of_commutator_le_center hcomm]
+      rw [commutatorElement_mul_right_of_commutator_le_center_local hcomm]
     _ = ⁅z, x * y⁆ := by
       rw [commutator_eq_one_of_right_mem_center hcpow]
       simp
     _ = ⁅z, x⁆ * ⁅z, y⁆ := by
-      rw [commutator_mul_right_of_commutator_le_center hcomm]
+      rw [commutatorElement_mul_right_of_commutator_le_center_local hcomm]
 
 public theorem commutator_left_baer_factor
     {G : Type u} [Group G] {r : ℕ}
@@ -2320,27 +2216,16 @@ public theorem commutator_left_baer_factor
     ⁅y * z * ⁅z, y⁆ ^ r, x⁆ = ⁅y, x⁆ * ⁅z, x⁆ := by
   let c : G := ⁅z, y⁆
   have hc : c ∈ Subgroup.center G :=
-    commutator_mem_center_of_commutator_le_center hcomm z y
+    central_of_class hcomm z y
   have hcpow : c ^ r ∈ Subgroup.center G := (Subgroup.center G).pow_mem hc r
   calc
     ⁅y * z * c ^ r, x⁆ = ⁅y * z, x⁆ * ⁅c ^ r, x⁆ := by
-      rw [commutator_mul_left_of_commutator_le_center hcomm]
+      rw [commutatorElement_mul_left_of_commutator_le_center_local hcomm]
     _ = ⁅y * z, x⁆ := by
       rw [commutator_eq_one_of_left_mem_center hcpow]
       simp
     _ = ⁅y, x⁆ * ⁅z, x⁆ := by
-      rw [commutator_mul_left_of_commutator_le_center hcomm]
-
-public theorem center_three_mul_rotate {G : Type u} [Group G] {a b c : G}
-    (ha : a ∈ Subgroup.center G) (hb : b ∈ Subgroup.center G)
-    (hc : c ∈ Subgroup.center G) :
-    a * (b * c) = c * (a * b) := by
-  let aZ : Subgroup.center G := ⟨a, ha⟩
-  let bZ : Subgroup.center G := ⟨b, hb⟩
-  let cZ : Subgroup.center G := ⟨c, hc⟩
-  have h : aZ * (bZ * cZ) = cZ * (aZ * bZ) := by
-    simp [mul_assoc, mul_comm]
-  exact congrArg Subtype.val h
+      rw [commutatorElement_mul_left_of_commutator_le_center_local hcomm]
 
 public theorem mul_assoc_of_commutator_le_center
     {G : Type u} [Group G] {r : ℕ}
@@ -2356,23 +2241,23 @@ public theorem mul_assoc_of_commutator_le_center
   let ccb : G := ⁅c, b⁆
   have hcba : cba ^ r ∈ Subgroup.center G :=
     (Subgroup.center G).pow_mem
-      (commutator_mem_center_of_commutator_le_center hcomm b a) r
+      (central_of_class hcomm b a) r
   have hcca : cca ^ r ∈ Subgroup.center G :=
     (Subgroup.center G).pow_mem
-      (commutator_mem_center_of_commutator_le_center hcomm c a) r
+      (central_of_class hcomm c a) r
   have hccb : ccb ^ r ∈ Subgroup.center G :=
     (Subgroup.center G).pow_mem
-      (commutator_mem_center_of_commutator_le_center hcomm c b) r
+      (central_of_class hcomm c b) r
   have hpow_zxzy :
       (cca * ccb) ^ r = cca ^ r * ccb ^ r := by
     exact (show Commute cca ccb from
       Subgroup.mem_center_iff.mp
-        (commutator_mem_center_of_commutator_le_center hcomm c a) ccb |>.symm).mul_pow r
+        (central_of_class hcomm c a) ccb |>.symm).mul_pow r
   have hpow_yxzx :
       (cba * cca) ^ r = cba ^ r * cca ^ r := by
     exact (show Commute cba cca from
       Subgroup.mem_center_iff.mp
-        (commutator_mem_center_of_commutator_le_center hcomm b a) cca |>.symm).mul_pow r
+        (central_of_class hcomm b a) cca |>.symm).mul_pow r
   have hleft :
       (((x * y) * z : TBSBaer r G) : G) =
         a * b * c * (cba ^ r * (cca ^ r * ccb ^ r)) := by
@@ -2451,12 +2336,6 @@ public def equiv {G : Type u} {r : ℕ} : TBSBaer r G ≃ G where
 public instance finite {G : Type u} [Finite G] {r : ℕ} : Finite (TBSBaer r G) :=
   Finite.of_equiv G (equiv (G := G) (r := r)).symm
 
-public theorem smul_commutatorElement
-    {A G : Type u} [Group A] [Group G] [MulDistribMulAction A G]
-    (a : A) (x y : G) :
-    a • ⁅x, y⁆ = ⁅a • x, a • y⁆ := by
-  simp [commutatorElement_def]
-
 @[reducible]
 public def action {A G : Type u} [Group A] [Group G] [MulDistribMulAction A G]
     {r : ℕ} (hcomm : _root_.commutator G ≤ Subgroup.center G) :
@@ -2478,18 +2357,11 @@ public def action {A G : Type u} [Group A] [Group G] [MulDistribMulAction A G]
       change
         a • (x.val * y.val * ⁅y.val, x.val⁆ ^ r) =
           (a • x.val) * (a • y.val) * ⁅a • y.val, a • x.val⁆ ^ r
-      simp [smul_commutatorElement]
+      simp [Section11.theorem_11_7_smul_commutatorElement]
     smul_one a := by
       apply (ext_iff (G := G)).2
       change a • (1 : G) = 1
       simp }
-
-public theorem pow_two_mul_half_eq_self_of_pow_prime_eq_one
-    {G : Type u} [Group G] {p r : ℕ}
-    {c : G} (hc : c ^ p = 1) (hhalf : 2 * r = p + 1) :
-    c ^ (2 * r) = c := by
-  rw [hhalf, pow_succ, hc]
-  simp
 
 public theorem mul_comm
     {G : Type u} [Group G] {p r : ℕ}
@@ -2500,7 +2372,7 @@ public theorem mul_comm
   apply (ext_iff (G := G)).2
   let c : G := ⁅y.val, x.val⁆
   have hc_cent : c ∈ Subgroup.center G :=
-    commutator_mem_center_of_commutator_le_center hcomm y.val x.val
+    central_of_class hcomm y.val x.val
   have hc_pow : c ^ (2 * r) = c :=
     pow_two_mul_half_eq_self_of_pow_prime_eq_one (p := p) (r := r) (c := c) (hpow c) hhalf
   have hc_split : c = c ^ r * c ^ r := by
@@ -2520,7 +2392,7 @@ public theorem mul_comm
     _ = (x.val * y.val * c) * c⁻¹ ^ r := by simp [mul_assoc]
     _ = (y.val * x.val) * c⁻¹ ^ r := by
       rw [show y.val * x.val = x.val * y.val * c by
-        simpa [c] using (TBSBaer.swap_mul_commutator_of_mem_center
+        simpa [c] using (swap_mul_commutator_of_mem_center
           (x := x.val) (y := y.val) hc_cent)]
     _ = ((y * x : TBSBaer r G) : G) := by simp [hcomm_inv]
 

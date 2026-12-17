@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -18,7 +21,7 @@ variable {S : Subgroup G}
 theorem isElemAbelian_map_subtype {p : ℕ} {E : Subgroup S} :
     IsElemAbelian p (E.map S.subtype) ↔ IsElemAbelian p E := by
   unfold IsElemAbelian
-  rw [isMulCommutative_subgroup_iff, isMulCommutative_subgroup_iff]
+  rw [wsup_isMulCommutative_iff, wsup_isMulCommutative_iff]
   constructor
   · rintro ⟨hc, hp⟩
     refine ⟨fun x hx y hy => Subtype.ext ?_, fun x hx => Subtype.ext ?_⟩
@@ -30,9 +33,6 @@ theorem isElemAbelian_map_subtype {p : ℕ} {E : Subgroup S} :
       simpa using congrArg Subtype.val (hc x hx y hy)
     · rintro _ ⟨x, hx, rfl⟩
       simpa using congrArg Subtype.val (hp x hx)
-
-theorem card_map_subtype (E : Subgroup S) : Nat.card (E.map S.subtype) = Nat.card E :=
-  Nat.card_congr (E.equivMapOfInjective S.subtype S.subtype_injective).toEquiv.symm
 
 theorem isMaxElemAbelian_top_iff {A : Subgroup S} :
     IsMaxElemAbelian (⊤ : Subgroup S) A ↔ IsMaxElemAbelian S (A.map S.subtype) := by
@@ -90,11 +90,6 @@ theorem omegaOneCenterOf_eq_map_top (S : Subgroup G) :
     exact congrArg Subtype.val ((Subgroup.mem_centralizer_iff.mp hz) ⟨g, hg⟩ trivial)
 
 end Subtype
-
-theorem map_top_mulEquiv {H : Type*} [Group H] (φ : H ≃* H) :
-    (⊤ : Subgroup H).map φ.toMonoidHom = ⊤ := by
-  rw [← MonoidHom.range_eq_map]
-  exact MonoidHom.range_eq_top.mpr φ.surjective
 
 theorem characteristic_thompsonJ (S : Subgroup G) :
     ((thompsonJ S).subgroupOf S).Characteristic := by
@@ -188,3 +183,45 @@ theorem pRank_pos (hS : IsPGroup 2 S) (hS1 : S ≠ ⊥) : 0 < pRank 2 S := by
 end Nontrivial
 
 end CFSG.QuasithinUnique.Setup
+
+end
+
+namespace CFSG.AGLEmbedding
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G}
+
+omit [Finite G] in
+public theorem L34FF.le_normalizer_omegaOneCenterOf_pCoreOf_two (H : Subgroup G) :
+    H ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 H) : Set G) := by
+  have : ((omegaOneCenterOf (pCoreOf 2 H)).subgroupOf (pCoreOf 2 H)).Characteristic :=
+    Setup.characteristic_omegaOneCenterOf _
+  have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+    ((omegaOneCenterOf (pCoreOf 2 H)).subgroupOf (pCoreOf 2 H))
+  rw [Subgroup.map_subgroupOf_eq_of_le (Setup.omegaOneCenterOf_le _)] at h
+  exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H).trans h
+
+end CFSG.AGLEmbedding
+
+namespace CFSG.RankThree.PartTwo.Sec15.SimsBaumann
+open CFSG
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem sbomz_sq_eq_one {R : Subgroup X} {z : X}
+    (hz : z ∈ CFSG.Quasithin.omegaOneCenterOf R) : z ^ 2 = 1 := by
+  have hcomm : ∀ a ∈ CFSG.Quasithin.omegaOneCenterOf R, ∀ b ∈ CFSG.Quasithin.omegaOneCenterOf R,
+      a * b = b * a := fun a ha b hb =>
+    (Subgroup.mem_centralizer_iff.mp (Quasithin.H13.U3.GC137.omegaOneCenterOf_le_gc R ha).2 b
+      (CFSG.QuasithinUnique.Setup.omegaOneCenterOf_le R hb)).symm
+  unfold CFSG.Quasithin.omegaOneCenterOf CFSG.Quasithin.omegaOneOf at hz
+  induction hz using Subgroup.closure_induction with
+  | mem x hx => exact hx.2
+  | one => simp
+  | mul x y hx hy ihx ihy =>
+    have hxy : Commute x y := hcomm x hx y hy
+    rw [hxy.mul_pow, ihx, ihy, one_mul]
+  | inv x _ ihx => rw [inv_pow, ihx, inv_one]
+
+end CFSG.RankThree.PartTwo.Sec15.SimsBaumann

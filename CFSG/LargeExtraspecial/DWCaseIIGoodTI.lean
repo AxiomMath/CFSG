@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DWTransConj
 public import CFSG.LargeExtraspecial.DWTransFaith
 public import CFSG.GroupTheory.CommutantOfInvolution
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -149,7 +150,7 @@ theorem commute_and_mul_self_of_mem_QG_inf_centralizer
   have hBcomm : ∀ a ∈ conjSub A h, ∀ b ∈ conjSub A h, a * b = b * a :=
     fun a ha b hb => comm_of_mem (A := conjSub A h) ha hb
   have hB2 : ∀ b ∈ conjSub A h, b * b = 1 :=
-    fun b hb => mul_self_of_mem (A := conjSub A h) hb
+    fun b hb => QuasithinUnique.Setup.X7Sec.sq_of_mem (A := conjSub A h) hb
   have hτB : ∀ b ∈ conjSub A h, S.z * b * S.z⁻¹ ∈ conjSub A h := by
     intro b hb
     have hzM : S.z ∈ (S.conjBy h).M := by

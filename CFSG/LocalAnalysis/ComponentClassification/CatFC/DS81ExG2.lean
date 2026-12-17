@@ -61,12 +61,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -92,12 +89,6 @@ set_option linter.unusedSectionVars false
 
 variable {K : Type} [Field K]
 
-theorem isRoot_g2c_ex : IsRoot .G2 g2c :=
-  (g2_root_certificate.1 g2c).2 (by decide)
-
-theorem isRoot_g2v_ex : IsRoot .G2 g2v :=
-  (g2_root_certificate.1 g2v).2 (by decide)
-
 theorem g2_exists_order_eightynine_commute [Finite K] [CharP K 2] {ε : Kˣ} (hε : orderOf ε = 89) :
     ∀ y ∈ ([⟨pinnedX .G2 K g2c 1, pinnedX_mem_adjointGroup g2c 1⟩,
         ⟨pinnedX .G2 K g2v 1, pinnedX_mem_adjointGroup g2v 1⟩] : List (adjointGroup .G2 K)),
@@ -108,7 +99,7 @@ theorem g2_exists_order_eightynine_commute [Finite K] [CharP K 2] {ε : Kˣ} (h�
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
   rcases hy with rfl | rfl
   · have hcomm := commute_rootDiagUnit_framePt (K := K) (τ := .G2) [g2c]
-      (fun β hβ => by rw [List.mem_singleton.1 hβ]; exact isRoot_g2c_ex)
+      (fun β hβ => by rw [List.mem_singleton.1 hβ]; exact CFSG.ComponentClassification.UnbalancedCatalog.isRoot_g2c)
       (![3, -2] : Fin Tag.G2.rank → ℤ) (by decide) ε
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at hcomm
     refine ⟨⟨rootDiagUnit .G2 fun i => ε ^ (![3, -2] : Fin Tag.G2.rank → ℤ) i,
@@ -118,7 +109,7 @@ theorem g2_exists_order_eightynine_commute [Finite K] [CharP K 2] {ε : Kˣ} (h�
         ⟨0, by decide⟩ (by decide)
     · exact Subtype.ext hcomm.eq
   · have hcomm := commute_rootDiagUnit_framePt (K := K) (τ := .G2) [g2v]
-      (fun β hβ => by rw [List.mem_singleton.1 hβ]; exact isRoot_g2v_ex)
+      (fun β hβ => by rw [List.mem_singleton.1 hβ]; exact CFSG.ComponentClassification.UnbalancedCatalog.isRoot_g2v)
       (![2, -1] : Fin Tag.G2.rank → ℤ) (by decide) ε
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at hcomm
     refine ⟨⟨rootDiagUnit .G2 fun i => ε ^ (![2, -1] : Fin Tag.G2.rank → ℤ) i,

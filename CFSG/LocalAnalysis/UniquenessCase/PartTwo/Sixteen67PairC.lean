@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67PairB
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,143 +20,6 @@ namespace Cfg1667
 variable {M V W₁ W₂ : Subgroup G} {g : G}
 
 omit [Finite G] in
-private theorem exists_mul_of_mem_sup {W₁ W₂ : Subgroup G}
-    (hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a) {v : G}
-    (hv : v ∈ W₁ ⊔ W₂) : ∃ w₁ ∈ W₁, ∃ w₂ ∈ W₂, w₁ * w₂ = v := by
-  rw [Subgroup.sup_eq_closure] at hv
-  refine Subgroup.closure_induction (p := fun v _ => ∃ w₁ ∈ W₁, ∃ w₂ ∈ W₂, w₁ * w₂ = v)
-    ?_ ?_ ?_ ?_ hv
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, W₂.one_mem, by simp⟩
-    · exact ⟨1, W₁.one_mem, x, hx, by simp⟩
-  · exact ⟨1, W₁.one_mem, 1, W₂.one_mem, by simp⟩
-  · rintro x y hx hy ⟨a₁, ha₁, a₂, ha₂, rfl⟩ ⟨b₁, hb₁, b₂, hb₂, rfl⟩
-    exact ⟨a₁ * b₁, W₁.mul_mem ha₁ hb₁, a₂ * b₂, W₂.mul_mem ha₂ hb₂, by
-      calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-        _ = a₁ * (a₂ * b₁) * b₂ := by rw [hcomm b₁ hb₁ a₂ ha₂]
-        _ = a₁ * a₂ * (b₁ * b₂) := by group⟩
-  · rintro x hx ⟨a₁, ha₁, a₂, ha₂, rfl⟩
-    exact ⟨a₁⁻¹, W₁.inv_mem ha₁, a₂⁻¹, W₂.inv_mem ha₂,
-      by rw [← mul_inv_rev a₂ a₁, hcomm a₁ ha₁ a₂ ha₂]⟩
-
-omit [Finite G] in
-private theorem mul_eq_mul_iff {W₁ W₂ : Subgroup G} (hinf : W₁ ⊓ W₂ = ⊥)
-    {a₁ a₂ b₁ b₂ : G} (ha₁ : a₁ ∈ W₁) (ha₂ : a₂ ∈ W₂) (hb₁ : b₁ ∈ W₁) (hb₂ : b₂ ∈ W₂) :
-    a₁ * a₂ = b₁ * b₂ ↔ a₁ = b₁ ∧ a₂ = b₂ := by
-  constructor
-  · intro h
-    have hmem : b₁⁻¹ * a₁ = b₂ * a₂⁻¹ := by
-      calc b₁⁻¹ * a₁ = b₁⁻¹ * (a₁ * a₂) * a₂⁻¹ := by group
-        _ = b₁⁻¹ * (b₁ * b₂) * a₂⁻¹ := by rw [h]
-        _ = b₂ * a₂⁻¹ := by group
-    have h1 : b₁⁻¹ * a₁ ∈ W₁ := W₁.mul_mem (W₁.inv_mem hb₁) ha₁
-    have h2 : b₂ * a₂⁻¹ ∈ W₂ := W₂.mul_mem hb₂ (W₂.inv_mem ha₂)
-    have hbot : b₁⁻¹ * a₁ = 1 := by
-      have : b₁⁻¹ * a₁ ∈ W₁ ⊓ W₂ := ⟨h1, by rw [hmem]; exact h2⟩
-      rw [hinf] at this
-      exact Subgroup.mem_bot.mp this
-    have ha₁eq : a₁ = b₁ := by
-      have h' : b₁ * (b₁⁻¹ * a₁) = b₁ * 1 := congrArg (fun t => b₁ * t) hbot
-      calc a₁ = b₁ * (b₁⁻¹ * a₁) := by group
-        _ = b₁ * 1 := h'
-        _ = b₁ := by rw [mul_one]
-    have h2' : a₁ * a₂ = a₁ * b₂ := by rw [h, ha₁eq]
-    exact ⟨ha₁eq, mul_left_cancel h2'⟩
-  · rintro ⟨rfl, rfl⟩
-    rfl
-
-omit [Finite G] in
-private theorem card_sup_of_commute_of_inf_eq_bot (L R : Subgroup G)
-    (hcomm : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) (hinf : L ⊓ R = ⊥) :
-    Nat.card (L ⊔ R : Subgroup G) = Nat.card L * Nat.card R := by
-  let f : ↥L × ↥R → ↥(L ⊔ R) := fun p =>
-    ⟨(p.1 : G) * (p.2 : G),
-      mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    refine ⟨?_, ?_⟩
-    · rintro ⟨x₁, y₁⟩ ⟨x₂, y₂⟩ h
-      have hG : (x₁ : G) * (y₁ : G) = (x₂ : G) * (y₂ : G) := congrArg Subtype.val h
-      have huniq := (mul_eq_mul_iff hinf x₁.2 y₁.2 x₂.2 y₂.2).mp hG
-      exact Prod.ext (Subtype.ext huniq.1) (Subtype.ext huniq.2)
-    · intro z
-      obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_mem_sup hcomm z.2
-      exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), Subtype.ext hxy⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
-
-private theorem card_inf_centralizer_zpowers_eq_two {W : Subgroup G} {t : G}
-    (hcard : Nat.card W = 4) (ht2 : t ^ 2 = 1) (htN : t ∈ Subgroup.normalizer (W : Set G))
-    (htC : t ∉ Subgroup.centralizer (W : Set G)) :
-    Nat.card (W ⊓ Subgroup.centralizer (Subgroup.zpowers t : Set G) : Subgroup G) = 2 := by
-  set F : Subgroup G := W ⊓ Subgroup.centralizer (Subgroup.zpowers t : Set G) with hF
-  have hFW : F ≤ W := inf_le_left
-  have hW2 : IsPGroup 2 ↥W := IsPGroup.of_card (n := 2) (by rw [hcard]; norm_num)
-  have hWne : W ≠ ⊥ := by
-    intro h; rw [h] at hcard; simp at hcard
-  have hS2 : IsPGroup 2 ↥(Subgroup.zpowers t) := by
-    apply IsPGroup.of_card_dvd_pow (n := 1)
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_dvd_of_pow_eq_one ht2
-  have hSN : Subgroup.zpowers t ≤ Subgroup.normalizer (W : Set G) :=
-    Subgroup.zpowers_le.mpr htN
-  obtain ⟨x, hxW, hx1, hxcent⟩ :=
-    CFSG.AGLEmbeddingD2.McLaughlin.exists_ne_one_centralized_of_isPGroup_two hS2 hSN hW2 hWne
-  have hFne : F ≠ ⊥ := by
-    intro hbot
-    have hxF : x ∈ F := by
-      refine ⟨hxW, Subgroup.mem_centralizer_iff.mpr ?_⟩
-      exact hxcent
-    rw [hbot] at hxF
-    exact hx1 (Subgroup.mem_bot.mp hxF)
-  have hFWne : F ≠ W := by
-    intro hEq
-    have htcent : t ∈ Subgroup.centralizer (W : Set G) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro w hw
-      have hwF : w ∈ F := hEq ▸ hw
-      exact (Subgroup.mem_centralizer_iff.mp hwF.2 t (Subgroup.mem_zpowers t)).symm
-    exact htC htcent
-  have hdvd : Nat.card F ∣ 4 := by
-    have h := Subgroup.relIndex_mul_card F W
-    rw [inf_eq_left.mpr hFW, hcard] at h
-    exact ⟨F.relIndex W, by rw [← h, mul_comm]⟩
-  have hle : Nat.card F ≤ 4 := Nat.le_of_dvd (by norm_num) hdvd
-  have hne1 : Nat.card F ≠ 1 := by
-    intro h1
-    exact hFne (Subgroup.eq_bot_of_card_le (H := F) (by omega))
-  have hne4 : Nat.card F ≠ 4 := by
-    intro h4
-    exact hFWne (Subgroup.eq_of_le_of_card_ge hFW (by rw [hcard, h4]))
-  have hpos : 0 < Nat.card F := Nat.card_pos
-  interval_cases Nat.card F
-  · exact absurd rfl hne1
-  · rfl
-  · exact absurd hdvd (by norm_num)
-  · exact absurd rfl hne4
-
-omit [Finite G] in
-private theorem mem_centralizer_sup {W₁ W₂ V : Subgroup G} (hsup : W₁ ⊔ W₂ = V) {a : G}
-    (h₁ : a ∈ Subgroup.centralizer (W₁ : Set G)) (h₂ : a ∈ Subgroup.centralizer (W₂ : Set G)) :
-    a ∈ Subgroup.centralizer (V : Set G) := by
-  have h1 : W₁ ≤ Subgroup.centralizer ({a} : Set G) := by
-    intro y hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subgroup.mem_centralizer_iff.mp h₁ y hy
-  have h2 : W₂ ≤ Subgroup.centralizer ({a} : Set G) := by
-    intro y hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subgroup.mem_centralizer_iff.mp h₂ y hy
-  have hV : V ≤ Subgroup.centralizer ({a} : Set G) := hsup ▸ sup_le h1 h2
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hv' := hV hv
-  rwa [Subgroup.mem_centralizer_singleton_iff] at hv'
-
-omit [Finite G] in
-private theorem centralizer_zpowers_eq_centralizer_singleton (t : G) :
-    Subgroup.centralizer (Subgroup.zpowers t : Set G) = Subgroup.centralizer ({t} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite G] in
 private theorem mem_centralizer_of_conj {A B : Subgroup G} {b s : G} (hsb : s * b = b * s)
     (hswap : conjSubgroup A s = B) (hcent : b ∈ Subgroup.centralizer (A : Set G)) :
     b ∈ Subgroup.centralizer (B : Set G) := by
@@ -162,12 +28,6 @@ private theorem mem_centralizer_of_conj {A B : Subgroup G} {b s : G} (hsb : s * 
     rw [mem_conjSubgroup_iff, hsbs]
     exact hcent
   rwa [E3.conjSubgroup_centralizer, hswap] at hmem
-
-omit [Finite G] in
-private theorem card_subgroupOf_of_le {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H := by
-  rw [← Subgroup.card_subtype K (H.subgroupOf K), Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.mpr h]
 
 omit [Finite G] in
 private theorem commutator_mul_of_mem_B (h : Cfg1667 M V W₁ W₂) {b : G}
@@ -248,7 +108,7 @@ theorem card_centralizer_of_mem_B (h : Cfg1667 M V W₁ W₂) (hg : InCalO 1 M �
       exact hbV (mem_centralizer_sup h.sup_eq (mem_centralizer_of_conj hsb hs₂ hbc) hbc)
     have hcard₁ := card_inf_centralizer_zpowers_eq_two (W := W₁) h.card₁ hb2pow hbN₁ hbC₁
     have hcard₂ := card_inf_centralizer_zpowers_eq_two (W := W₂) h.card₂ hb2pow hbN₂ hbC₂
-    rw [centralizer_zpowers_eq_centralizer_singleton b] at hcard₁ hcard₂
+    rw [GLTheoremA.S3.centralizer_zpowers b] at hcard₁ hcard₂
     have hW₁V : W₁ ≤ V := by rw [← h.sup_eq]; exact le_sup_left
     have hW₂V : W₂ ≤ V := by rw [← h.sup_eq]; exact le_sup_right
     have hsup : (W₁ ⊓ centralizer ({b} : Set G)) ⊔ (W₂ ⊓ centralizer ({b} : Set G)) =
@@ -258,7 +118,7 @@ theorem card_centralizer_of_mem_B (h : Cfg1667 M V W₁ W₂) (hg : InCalO 1 M �
           (le_inf (inf_le_left.trans hW₂V) inf_le_right)
       · intro x hx
         obtain ⟨hxV, hxC⟩ := Subgroup.mem_inf.mp hx
-        obtain ⟨w₁, hw₁, w₂, hw₂, hw₁w₂⟩ := exists_mul_of_mem_sup (W₁ := W₁) (W₂ := W₂) (v := x)
+        obtain ⟨w₁, hw₁, w₂, hw₂, hw₁w₂⟩ := exists_mul_of_mem_sup' (H := W₁) (K := W₂) (x := x)
           (fun a ha c hc => IsElemAbelian.comm h.elemAbelian (hW₁V ha) (hW₂V hc))
           (by rw [h.sup_eq]; exact hxV)
         have hxfix : b * x * b⁻¹ = x := by
@@ -327,7 +187,7 @@ theorem mem_of_commutator_mem (h : Cfg1667 M V W₁ W₂) (hg : InCalO 1 M ⊥ V
       have hw' : ⁅(w : G), b⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr hcent
       rwa [commutatorElement_def] at hw'
   have hcardker : Nat.card f.ker = 4 := by
-    rw [hker, card_subgroupOf_of_le inf_le_left]
+    rw [hker, s16c4v1_shp_card_subgroupOf inf_le_left]
     exact hcardC
   have hrange_le : f.range ≤
       (V ⊓ conjSubgroup M g ⊓ (conjSubgroup V g ⊓ M)).subgroupOf V := by
@@ -343,7 +203,7 @@ theorem mem_of_commutator_mem (h : Cfg1667 M V W₁ W₂) (hg : InCalO 1 M ⊥ V
   have hUle : V ⊓ conjSubgroup M g ⊓ (conjSubgroup V g ⊓ M) ≤ V :=
     inf_le_left.trans inf_le_left
   have hUcard : Nat.card ((V ⊓ conjSubgroup M g ⊓ (conjSubgroup V g ⊓ M)).subgroupOf V) = 2 := by
-    rw [card_subgroupOf_of_le hUle, card_U_inf_B h hg]
+    rw [s16c4v1_shp_card_subgroupOf hUle, card_U_inf_B h hg]
   rw [hUcard] at hle
   exact absurd hle (by norm_num)
 

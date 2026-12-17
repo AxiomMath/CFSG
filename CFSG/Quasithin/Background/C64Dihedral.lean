@@ -41,6 +41,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -472,44 +474,6 @@ section Tower
 
 variable [Finite G]
 
-theorem normalizes_of_conj_mem {S : Subgroup G} {g : G} (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) :
-    g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : S.map (MulAut.conj g).toMonoidHom ≤ S := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-theorem exists_mem_normalizer_not_mem {H K : Subgroup G} (hK : IsPGroup 2 K) (hHK : H < K) :
-    ∃ g ∈ K, g ∈ Subgroup.normalizer (H : Set G) ∧ g ∉ H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent K := hK.isNilpotent
-  set W := H.subgroupOf K with hWdef
-  have hW : W ≠ ⊤ := by
-    intro h
-    apply hHK.not_ge
-    intro x hx
-    have : (⟨x, hx⟩ : K) ∈ W := by rw [h]; trivial
-    exact this
-  have hlt : W < Subgroup.normalizer (W : Set K) := by
-    apply lt_of_le_of_ne Subgroup.le_normalizer
-    intro heq
-    exact hW (normalizerCondition_iff_only_full_group_self_normalizing.mp
-      Group.normalizerCondition_of_isNilpotent W heq.symm)
-  obtain ⟨⟨g, hgK⟩, hgN, hgW⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨g, hgK, ?_, hgW⟩
-  rw [Subgroup.mem_normalizer_iff] at hgN ⊢
-  intro h
-  constructor
-  · intro hh
-    exact (hgN ⟨h, hHK.le hh⟩).1 hh
-  · intro hh
-    have hhK : h ∈ K := by
-      have := K.mul_mem (K.mul_mem (K.inv_mem hgK) (hHK.le hh)) hgK
-      simpa [mul_assoc] using this
-    exact (hgN ⟨h, hhK⟩).2 hh
-
 omit [Finite G] in
 theorem mem_sup_zpowers {E : Subgroup G} {x : G} (hx2 : x * x = 1)
     (hxE : ∀ e ∈ E, x * e = e * x) {y : G} (hy : y ∈ E ⊔ Subgroup.zpowers x) :
@@ -619,7 +583,7 @@ theorem frattini {n e : G} (hnS : n ∈ Sig)
   set g := (s * t) ^ i * n with hg
   have hgS : g ∈ Sig := Sig.mul_mem (T.PS hρP) hnS
   have hgQ : g ∈ Subgroup.normalizer ((E ⊔ Subgroup.zpowers s : Subgroup G) : Set G) := by
-    apply normalizes_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     have hle : E ⊔ Subgroup.zpowers s ≤
         (E ⊔ Subgroup.zpowers s).comap (MulAut.conj g).toMonoidHom := by
       refine sup_le (fun x hx => ?_) (Subgroup.zpowers_le.2 ?_)
@@ -909,7 +873,7 @@ theorem normalizes_of_caseII
   have htP : t ∈ P := Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
   have ks := key s hsP d.s2 d.s_not_mem (fun e he => d.sE e he)
   have kt := key t htP d.t2 d.t_not_mem (fun e he => d.tE e he)
-  apply normalizes_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   have hle : P ≤ P.comap (MulAut.conj g).toMonoidHom := by
     refine sup_le (fun e he => ks e (Subgroup.mem_sup_left he)) ?_
     rw [Subgroup.closure_le]
@@ -952,7 +916,7 @@ theorem le_centralizer_of_tower {Sig E R : Subgroup G} {s u : G} (hS : IsPGroup 
       by_contra hne
       have hlt : Sig ⊓ Subgroup.normalizer (P : Set G) < Sig :=
         lt_of_le_of_ne inf_le_left fun h => hne (h ▸ inf_le_right)
-      obtain ⟨g, hgS, hgN, hgNP⟩ := exists_mem_normalizer_not_mem hS hlt
+      obtain ⟨g, hgS, hgN, hgNP⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hS hlt
       exact hgNP ⟨hgS, T.normalizes_of_caseII d (fun y hyS hyN hyP hy2 hyE =>
         absurd hyE (by
           obtain ⟨x, hx, hxy⟩ := hI y hyS hyN hyP hy2

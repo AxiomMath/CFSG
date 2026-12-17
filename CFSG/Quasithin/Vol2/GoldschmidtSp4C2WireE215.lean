@@ -15,6 +15,7 @@ public import CFSG.Quasithin.Vol2.Ch3E213MP6BK
 public import CFSG.Quasithin.Vol2.Ch3E213MOLA10
 public import CFSG.Quasithin.Vol2.Ch3E213MOLB10
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE22NoNProved
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -23,9 +24,9 @@ namespace CFSG.Quasithin.Ch3E213M.Sp4C2
 theorem e215Member_holds
     : Ch3n.E215Member :=
   Ch3E215M.e215Member_of_packages e22StatementNoN_proved
-      (Ch3E215M.pkgL2Paired215 C129Native.a38ForSQTKCat_proved)
-      (Ch3E215M.pkgSzPaired215 C129Native.a38ForSQTKCat_proved)
-      (Ch3E215M.pkgOddPaired215 C129Native.a38ForSQTKCat_proved) Ch3E215M.pkgBenderSingle215
+      (Ch3E215M.pkgL2Paired215 H13.A7.a38ForSQTKCat_holds)
+      (Ch3E215M.pkgSzPaired215 H13.A7.a38ForSQTKCat_holds)
+      (Ch3E215M.pkgOddPaired215 H13.A7.a38ForSQTKCat_holds) Ch3E215M.pkgBenderSingle215
       Ch3E215M.pkgL3215
       (pkgSp4215_of irrStatement_holds factSp4TransvW_holds Ch3E215M.Sp4.sp4MemberE215_holds
           (pkgSp4C2215 factSp4TransvW_holds factSp4CTwo_holds Ch3E215M.Sp4.sp4MemberE215_holds))

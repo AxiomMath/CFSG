@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.LinLayer
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofNineNotNormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.EvenBN.U5.CaseBBasic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -75,7 +78,7 @@ theorem lin_E_inf_M₂ (hl : d.LinCtx) (hE2 : IsPGroup 2 d.E)
         have := congrArg Subtype.val hm
         simpa using this
       exact ⟨m, by rw [← map_pow, hy1, map_one]⟩
-    exact s39c_not_isPGroup_of_simple (lin_layer_nonabelian hl) hΛ2
+    exact Quasithin.H13.NQRigid.not_isPGroup_two_of_simple (lin_layer_nonabelian hl) hΛ2
 
 theorem lin_card_S_ge (hl : d.LinCtx) (k : d.Know92) {S : Subgroup G}
     (hS : IsSylowOf 2 S d.L₂) : (2 ^ f) ^ 20 ≤ Nat.card S := by
@@ -85,7 +88,7 @@ theorem lin_card_S_ge (hl : d.LinCtx) (k : d.Know92) {S : Subgroup G}
     ((hL ▸ le_sup_right : d.M₂ ≤ d.L₂)).trans d.L₂_le_normalizer_E
   have hE2 : IsPGroup 2 d.E := hl.hyp.isPGroup_E hl.gms
   have hEM := lin_E_inf_M₂ hl hE2 hME
-  have h1 := Common.card_sup_mul_card_inf_eq hME
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hME
   rw [← hL, hEM, Subgroup.card_bot, mul_one, hl.hyp.card_E hl.gms] at h1
   have h2 : (2 ^ f) ^ 20 ∣ Nat.card d.L₂ := by
     rw [h1, show (2 ^ f) ^ 20 = (2 ^ f) ^ 14 * (2 ^ f) ^ 6 by ring]
@@ -105,7 +108,7 @@ theorem lin_sec39_notNormal (hl : d.LinCtx) (k : d.Know92) (he : d.Sec39e)
   obtain ⟨kf, _, _, hkf, ⟨e0⟩⟩ := hi.field
   have hrank : ∀ P : Subgroup (Bar d.D), P ≤ centralizer ((bar d.D d.N₁ : Subgroup (Bar d.D)) :
       Set (Bar d.D)) → IsPGroup 2 P → Nat.card P ≤ 2 := hi.rank
-  obtain ⟨S, hS, hPS⟩ := s39c_exists_sylow_L₂ hl.toCaseHyp
+  obtain ⟨S, hS, hPS⟩ := sec312_exists_S hl.toCaseHyp
   obtain ⟨hSED, -, hDchar⟩ := k.s9_1 S hS hPS
   have hDS : d.D ≤ S := hSED ▸ le_sup_right
   have hSN : S ≤ normalizer (d.D : Set G) :=

@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.KF.R9Rad
 public import CFSG.RankThree.PartOne.KF.R7Levi
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
 public import CFSG.LieType.Universal.Unitary.Clause0
+public import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -243,12 +247,12 @@ theorem isQuasisimple_perfectResidual_centralizer_b9 (h : UnitaryFieldData 2 f K
     IsQuasisimple ↥(inSubgroup perfectResidual
       (Subgroup.centralizer ({b9 hb} : Set ↥(unitarySU 2 f K 4)))) := by
   rw [perfectResidual_centralizer_b9 h hf hne hb]
-  exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+  exact LocalCores.isQuasisimple_of_mulEquiv
     (MonoidHom.ofInjective (blk93_injective h)) (isQuasisimple_unitarySU_three h hf).1
 
 theorem not_dvd_card_center_range_blk93 (h : UnitaryFieldData 2 f K) (hf : 2 ≤ f) {p : ℕ}
     (h5 : 5 ≤ p) : ¬ p ∣ Nat.card (Subgroup.center ↥((blk93 h).range)) := by
-  rw [← card_center_mulEquiv (MonoidHom.ofInjective (blk93_injective h))]
+  rw [← card_center_congr (MonoidHom.ofInjective (blk93_injective h))]
   intro hd
   have h3 := hd.trans (card_center_unitarySU_three_dvd h hf)
   have := Nat.le_of_dvd (by norm_num) h3
@@ -509,12 +513,8 @@ section Radical
 
 variable [CharP K 2] {p : ℕ}
 
-theorem h01_9 : (0 : Fin 4) ≠ 1 := by decide
-theorem h02_9 : (0 : Fin 4) ≠ 2 := by decide
-theorem h12_9 : (1 : Fin 4) ≠ 2 := by decide
-
 @[expose] def U9 (K : Type) [Field K] [CharP K 2] (f : ℕ) : Subgroup ↥(unitarySU 2 f K 4) :=
-  (radH (0 : Fin 4) 1 2 h01_9 h02_9 h12_9 : Subgroup (GL (Fin 4) K)).subgroupOf
+  (radH (0 : Fin 4) 1 2 fin4_zero_ne_one zsna_zero_ne_two zsna_one_ne_two : Subgroup (GL (Fin 4) K)).subgroupOf
     (unitarySU 2 f K 4)
 
 theorem mem_U9_iff {g : ↥(unitarySU 2 f K 4)} :
@@ -556,7 +556,7 @@ theorem U9_le_range (h : UnitaryFieldData 2 f K) : U9 K f ≤ (blk93 h).range :=
 
 theorem isPGroup_U9 : IsPGroup 2 ↥(U9 K f) := by
   rintro ⟨g, hg⟩
-  have h4 : (g : GL (Fin 4) K) ^ 4 = 1 := radH_pow_four (0 : Fin 4) 1 2 h01_9 h02_9 h12_9 hg
+  have h4 : (g : GL (Fin 4) K) ^ 4 = 1 := radH_pow_four (0 : Fin 4) 1 2 fin4_zero_ne_one zsna_zero_ne_two zsna_one_ne_two hg
   have h4' : g ^ 4 = 1 := Subtype.ext (by simpa using h4)
   exact ⟨2, Subtype.ext (by simpa using h4')⟩
 
@@ -564,34 +564,34 @@ theorem U9_conj_mem {t u : ↥(unitarySU 2 f K 4)} (ht : t ∈ T9 p K f) (hu : u
     t * u * t⁻¹ ∈ U9 K f := by
   obtain ⟨d, -, -, hd01, hd⟩ := mem_T9_iff.1 ht
   show ((t * u * t⁻¹ : ↥(unitarySU 2 f K 4)) : GL (Fin 4) K) ∈
-    radH (0 : Fin 4) 1 2 h01_9 h02_9 h12_9
+    radH (0 : Fin 4) 1 2 fin4_zero_ne_one zsna_zero_ne_two zsna_one_ne_two
   have : ((t * u * t⁻¹ : ↥(unitarySU 2 f K 4)) : GL (Fin 4) K) =
       diagU d * (u : GL (Fin 4) K) * (diagU d)⁻¹ := by
     rw [hd]
     rfl
   rw [this]
-  exact diagU_conj_mem_radH h01_9 h02_9 h12_9 d hd01 hu
+  exact diagU_conj_mem_radH fin4_zero_ne_one zsna_zero_ne_two zsna_one_ne_two d hd01 hu
 
 theorem T9_le_normalizer_U9 :
     T9 p K f ≤ Subgroup.normalizer (U9 K f : Set ↥(unitarySU 2 f K 4)) := by
   intro t ht
-  exact mem_normalizer_of_conj_mem (fun x hx => U9_conj_mem ht hx)
+  exact mem_normalizer_of_both (fun x hx => U9_conj_mem ht hx)
     (fun x hx => by simpa using U9_conj_mem ((T9 p K f).inv_mem ht) hx)
 
 theorem exists_noncomm_U9 (h : UnitaryFieldData 2 f K) (hpq : p ∣ 2 ^ f + 1) {ζ : Kˣ}
     (hζp : ζ ^ p = 1) (hζ3 : ζ ^ 3 ≠ 1) :
     ∃ u ∈ U9 K f, ∃ t ∈ T9 p K f, u * t ≠ t * u := by
   obtain ⟨α, hα⟩ := exists_trace_one h
-  have hmem : mkRad h01_9 h02_9 h12_9 α 1 1 ∈ unitarySU 2 f K 4 :=
-    mkRad_mem_unitarySU h h01_9 h02_9 h12_9 (by rw [map_one, one_mul]; exact hα)
+  have hmem : mkRad fin4_zero_ne_one zsna_zero_ne_two zsna_one_ne_two α 1 1 ∈ unitarySU 2 f K 4 :=
+    mkRad_mem_unitarySU h fin4_zero_ne_one zsna_zero_ne_two zsna_one_ne_two (by rw [map_one, one_mul]; exact hα)
       (map_one h.bar).symm
-  refine ⟨⟨_, hmem⟩, mkRad_mem h01_9 h02_9 h12_9 α 1 1,
+  refine ⟨⟨_, hmem⟩, mkRad_mem fin4_zero_ne_one zsna_zero_ne_two zsna_one_ne_two α 1 1,
     rho9 h hpq ⟨ζ, (mem_rootsOfUnity p _).2 hζp⟩,
     rho9_mem_T9 h hpq ⟨ζ, (mem_rootsOfUnity p _).2 hζp⟩, ?_⟩
   intro heq
   have h1 := congrArg (fun g : ↥(unitarySU 2 f K 4) => (g : GL (Fin 4) K)) heq
   simp only [Subgroup.coe_mul, coe_rho9] at h1
-  refine diagU_conj_mkRad_ne h01_9 h02_9 h12_9 (dvec9a ζ) rfl ?_ α ?_
+  refine diagU_conj_mkRad_ne fin4_zero_ne_one zsna_zero_ne_two zsna_one_ne_two (dvec9a ζ) rfl ?_ α ?_
   · intro h3
     apply hζ3
     have h3' : ζ = ζ⁻¹ * ζ⁻¹ := h3

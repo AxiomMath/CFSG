@@ -74,7 +74,7 @@ theorem constraint_of_commuting (S : AltSetting H n hsN) [Finite Y] {Lb : Subgro
     rw [hmcard] at hrL
     exact ((Nat.Prime.dvd_mul hr).1 hrL).resolve_left hrm
   have hdvd := card_image_dvd_centralizer S hc
-  rw [S3SL2Perm.card_centralizer_involution hσ₁ hσ₁1] at hdvd
+  rw [ComponentClassification.CatFactsL4U4.Idx.card_centralizer_inv hσ₁ hσ₁1] at hdvd
   have := S3SL2Perm.prime_dvd_cases hr hr5 (hrR.trans hdvd)
   omega
 

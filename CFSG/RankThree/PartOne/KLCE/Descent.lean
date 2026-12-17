@@ -22,17 +22,6 @@ theorem iterate_lang {G : Type*} [Group G] (Φ : G →* G) {g₀ n₀ : G} (hn :
     rw [Function.iterate_succ_apply', ih, map_mul, hg, map_pow, hn]
     group
 
-theorem iterate_F0 {G : Type*} [Group G] (Φ : G →* G) {n₀ : G} (hn : Φ n₀ = n₀) (j : ℕ)
-    (u : G) : (fun v => n₀ * Φ v * n₀⁻¹)^[j] u = n₀ ^ j * (⇑Φ)^[j] u * (n₀ ^ j)⁻¹ := by
-  induction j generalizing u with
-  | zero => simp
-  | succ j ih =>
-    rw [Function.iterate_succ_apply, Function.iterate_succ_apply, ih, iterate_map_mul,
-      iterate_map_mul, iterate_map_inv]
-    have h1 : (⇑Φ)^[j] n₀ = n₀ := Function.iterate_fixed hn j
-    rw [h1]
-    group
-
 end Generic
 
 section Basic

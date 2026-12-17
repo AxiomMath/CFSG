@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35LPair
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -178,7 +180,7 @@ theorem le_zpowers {t : X} (ht : t ∈ D) {U : Subgroup X} (hUM : U ≤ Mb)
   have htt : t * t = 1 := h.inv t ht
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hUcomm : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_mul_self (hU2 a ha) (hU2 b hb) (hU2 _ (U.mul_mem ha hb))
+    comm_of_sq_eq_one (hU2 a ha) (hU2 b hb) (hU2 _ (U.mul_mem ha hb))
   have hcent : ∀ x ∈ U, (∀ a ∈ D, x * a = a * x) → x = 1 := fun x hx hxD =>
     h.eq_one_of_centralizes ht hUM hU2 hUn hx hxD
   have hcenter : ∀ x : closure D, x ∈ center (closure D) → ∀ a ∈ D, (x : X) * a = a * x := by
@@ -257,7 +259,7 @@ theorem le_zpowers {t : X} (ht : t ∈ D) {U : Subgroup X} (hUM : U ≤ Mb)
       calc t * u * a = t * (u * a * u⁻¹) * u := by group
         _ = t * (t * a * t) * u := by rw [h2]
         _ = a * (t * u) := by rw [← mul_assoc, ← mul_assoc, htt, one_mul, mul_assoc]
-    rw [show u = t⁻¹ by rw [eq_inv_iff_mul_eq_one, mul_comm_of_mul_self (hU2 u huU) htt
+    rw [show u = t⁻¹ by rw [eq_inv_iff_mul_eq_one, comm_of_sq_eq_one (hU2 u huU) htt
       (by rw [show u * t * (u * t) = (u * t) * (u * t) from rfl]; exact hU2 _ (U.mul_mem huU htU)),
       htu]]
     exact inv_mem (mem_zpowers t)

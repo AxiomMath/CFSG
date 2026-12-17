@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGLargeRowCard
 import CFSG.LocalAnalysis.StandardType.GGPZWeylB
 import CFSG.LocalAnalysis.StandardType.GGSecFiveReflMaxBasic
 import CFSG.LocalAnalysis.StandardType.GGSpJoinNbrModel
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -26,7 +27,7 @@ theorem GGSecFiveRouteCfg.card_eq_of_typeF4
           Nat.card ((CoxeterMatrix.F₄).reindex σ).Group := (Nat.card_congr e.toEquiv).symm
       _ = Nat.card (CoxeterMatrix.F₄).Group :=
           Nat.card_congr ((CoxeterMatrix.F₄).reindexGroupEquiv σ).toEquiv
-      _ = 1152 := l04fFRC_ord_card_coxeterF4
+      _ = 1152 := OrthF3.ct_oj_card_coxeterF4
   refine ⟨hcard, ?_⟩
   have hW : GGWeylOfType p CoxeterMatrix.F₄ (ggAutomizerJoin L Bs 𝒦) :=
     GGWeylOfType.of_reindex (M := CoxeterMatrix.F₄) (e := σ) ⟨e, hP.2⟩
@@ -79,7 +80,7 @@ theorem GGSecFiveRouteCfg.ggAInf_eq_of_weylInf_F4
             Nat.card ((CoxeterMatrix.F₄).reindex σ).Group := (Nat.card_congr f.toEquiv).symm
         _ = Nat.card (CoxeterMatrix.F₄).Group :=
             Nat.card_congr ((CoxeterMatrix.F₄).reindexGroupEquiv σ).toEquiv
-        _ = 1152 := l04fFRC_ord_card_coxeterF4
+        _ = 1152 := OrthF3.ct_oj_card_coxeterF4
     have hcardK : Nat.card (ggAutomizerJoin L Bs 𝒦) = 1152 :=
       (hR.card_eq_of_typeF4 hTBF hWI e hP hM).1
     refine (Subgroup.eq_of_le_of_card_ge (GGNbrSet.automizerJoin_le_ggAInf hR.2.2.2.1) ?_).symm

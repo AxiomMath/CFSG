@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3MTU5
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabTD4
 public import CFSG.ClassicalInvolution.Uniform.U3Thm7
 public import CFSG.ClassicalInvolution.Q3.Q3MTG2Chart
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -61,7 +63,7 @@ theorem edge_node_three (i : Fin (Tag.rank .G2))
       fun h => h2K (congrArg Subtype.val h)
     have hrk := ModelFacts.rankOne_long_eq_range hσ
     rw [hrk] at hRJ hmax hRN ⊢
-    exact eq_of_sylow_le_normalizer_of_chart3 (odd_natCard_of_two_ne_zero_td4 h2F)
+    exact eq_of_sylow_le_normalizer_of_chart3 (odd_card_of_two_ne_zero h2F)
       (slLong_injective hσ)
       (fun x hx => linAct_of_centralizes_long hσ hK1 h2F hC₀ hgF hx)
       (fun Ψ hΨ hc => chart_neg_one_eq_td4 hσ hσ3 hK27 hC₀ hgF hΨ hc) g₀ g hRJ hR2 hmax hRN
@@ -69,7 +71,7 @@ theorem edge_node_three (i : Fin (Tag.rank .G2))
     have h4 : 4 ≤ Nat.card (GaloisField 3 (3 * 1)) := by rw [hK27]; norm_num
     have hrk := ModelFacts.rankOne_short_eq_range hσ
     rw [hrk] at hRJ hmax hRN ⊢
-    exact edge_of_chart hp2 he (odd_natCard_of_two_ne_zero_td4 h2K) h4 (slShort_injective hσ) hrk
+    exact edge_of_chart hp2 he (odd_card_of_two_ne_zero h2K) h4 (slShort_injective hσ) hrk
       (fun x hx => linAct_of_centralizes_short hσ hK1 h2K hC₀ hgF hx) g₀ g hRJ hR2 hmax hRN
 
 end Core

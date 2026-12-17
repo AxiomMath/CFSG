@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MShE6Defs
 import CFSG.LocalAnalysis.StandardType.GGTwE6FieldLiftTwist
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
+import CFSG.Mathlib.Tactic.CancelDenoms.Core
 
 public section
 
@@ -62,7 +63,7 @@ theorem baseChangeGL_pow_eq_conj {L : Type} [Field L] [CharP L 2] {τ : Tag} (f 
     have e : f ^ (k + 1) = (f ^ k).comp f := pow_succ f k
     rw [e, ← baseChangeGL_baseChangeGL, h, map_mul, map_mul, map_inv, baseChangeGL_canonicalRep,
       baseChangeGL_pow_eq_conj f v h k, pow_succ,
-      CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo]
+      StandardType.KG87B.canonicalRep_mul_two]
     group
 
 end Descent
@@ -104,7 +105,7 @@ theorem exists_frob_conj_of_shape (S : LangSetup Tag.E6 L p₀) (hS : E6ShapeSet
   rcases hcase with ⟨hΦ, -⟩ | ⟨hΦ, -⟩
   · refine ⟨Fr, S.D.q, w, hq1, hFr, fun y hy => ?_⟩
     have h := ((S.D.mem_model).1 hy).2
-    rw [hΦ, hn, CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self] at h
+    rw [hΦ, hn, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL] at h
     have e : baseChangeGL Fr y = (canonicalRep (coxeterSystem Tag.E6) L w)⁻¹ *
         (canonicalRep (coxeterSystem Tag.E6) L w * baseChangeGL Fr y *
           (canonicalRep (coxeterSystem Tag.E6) L w)⁻¹) * canonicalRep (coxeterSystem Tag.E6) L w := by
@@ -130,10 +131,10 @@ theorem exists_frob_conj_of_shape (S : LangSetup Tag.E6 L p₀) (hS : E6ShapeSet
     have hΦΦ : S.D.Φ (S.D.Φ y) = baseChangeGL (Fr.comp Fr) y := by
       rw [hΦ]
       exact (CFSG.StandardType.TwE6FieldCore.twistHom_twistHom_eq_entrywise Fr Fr y).trans
-        (CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self (Fr.comp Fr) y)
+        (HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL (Fr.comp Fr) y)
     have h4 : canonicalRep (coxeterSystem Tag.E6) L (w * δ) =
         canonicalRep (coxeterSystem Tag.E6) L w * canonicalRep (coxeterSystem Tag.E6) L δ :=
-      CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo _ _
+      StandardType.KG87B.canonicalRep_mul_two _ _
     rw [← hΦΦ, h1, map_mul, map_mul, map_inv, hΦn, h1, h4]
     group
 
@@ -160,7 +161,7 @@ theorem exists_finite_model_descent (S : LangSetup Tag.E6 L p₀) (hS : E6ShapeS
     have h2 := congrArg
       (fun g : ModGL Tag.E6 L => (g : Module.End L (RootModule Tag.E6 L)) (Finsupp.single b 1) a) h1
     simp only [baseChangeGL_apply_single, Finsupp.mapRange_apply] at h2
-    rw [CFSG.StandardType.TwE6FieldCore.ringHom_pow_apply_eq_pow hf] at h2
+    rw [pow_apply_eq_pow hf] at h2
     exact halg (Nat.one_lt_pow hm.ne' hQ) h2
   have hdesc : ∀ y ∈ S.D.model,
       ∃ y₀ ∈ adjointGroup Tag.E6 L₀, baseChangeGL (algebraMap L₀ L) y₀ = y := by

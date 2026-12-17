@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.GraphFixedF4Canonical
 public import CFSG.LieType.Chevalley.GraphFixedHighestRoot
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -38,10 +40,6 @@ theorem center_eq_bot_of_mulEquiv {H : Type*} [Group H] {M : Type*} [Group M] (e
   rw [hZ, Subgroup.mem_bot] at hz'
   rw [Subgroup.mem_bot]
   exact e.injective (hz'.trans (map_one e).symm)
-
-theorem mulAut_mul_conj {M : Type*} [Group M] (φ : MulAut M) (x : M) :
-    φ * MulAut.conj x = MulAut.conj (φ x) * φ := by
-  rw [← mulAut_mul_conj_mul_inv, inv_mul_cancel_right]
 
 theorem secondGraphFixedSubgroup_of (hcan : CanonicalGraphFixedSubgroup C J P) (htJ : t ∈ J)
     (ht1 : t ≠ 1) (ht2 : t * t = 1)
@@ -81,7 +79,7 @@ theorem secondGraphFixedSubgroup_of (hcan : CanonicalGraphFixedSubgroup C J P) (
     have hxJ : (x : G) ∈ J := ((hfixξ x).1 (by rw [h]; rfl)).1
     exact hx ((hfix x).2 hxJ)
   have hξ2 : ξ ^ 2 = 1 := by
-    rw [pow_two, hξ, mul_assoc, ← mul_assoc η, mulAut_mul_conj, hηt, mul_assoc, hη2',
+    rw [pow_two, hξ, mul_assoc, ← mul_assoc η, aut_mul_conj, hηt, mul_assoc, hη2',
       mul_one, ← map_mul, ht2C, map_one]
   have hZJ := center_eq_bot_of_mulEquiv e hZ
   have hnc : ∀ φ : MulAut C, φ * η * φ⁻¹ ≠ ξ := by

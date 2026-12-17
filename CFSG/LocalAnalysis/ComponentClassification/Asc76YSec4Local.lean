@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4Commute
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,16 +15,6 @@ open Subgroup CFSG.ABGLocalTools CFSG.ComponentClassification.AschbacherTightEmb
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-omit [Finite G] in
-theorem le_oddCoreIn_of_le_normalizer {N X : Subgroup G} (hNX : N ≤ X)
-    (hXN : X ≤ normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreIn X := by
-  have hn : (N.subgroupOf X).Normal := (normal_subgroupOf_iff_le_normalizer hNX).mpr hXN
-  have hodd' : Odd (Nat.card (N.subgroupOf X)) := by
-    rwa [Nat.card_congr (subgroupOfEquivOfLe hNX).toEquiv]
-  have hle := CFSG.ComponentClassification.Asc76.L26.le_oddCore hn hodd'
-  intro n hn'
-  exact ⟨⟨n, hNX hn'⟩, hle hn', rfl⟩
-
 theorem oddCoreIn_normalizer_le_centralizer {W : Subgroup G} (hW : IsPGroup 2 W) :
     oddCoreIn (normalizer (W : Set G)) ≤ centralizer (W : Set G) := by
   intro o ho
@@ -28,7 +22,7 @@ theorem oddCoreIn_normalizer_le_centralizer {W : Subgroup G} (hW : IsPGroup 2 W)
   intro w hw
   have hinf : oddCoreIn (normalizer (W : Set G)) ⊓ W = ⊥ := oddCoreIn_inf_eq_bot hW
   exact (CFSG.ComponentClassification.Asc76.L26.commute_of_inf_eq_bot hinf ho hw
-    (oddCoreIn_le _ ho)
+    (Asc76X.oddCoreIn_le _ ho)
     (le_normalizer_oddCoreIn (normalizer (W : Set G)) (le_normalizer hw))).symm
 
 omit [Finite G] in
@@ -59,7 +53,7 @@ theorem oddCoreIn_inf_normalizer_le (hΩ : Assumption41 Ω) {K R U W : Subgroup 
     omega
   have hXU : X ≤ normalizer (U : Set G) := by
     intro x hx
-    apply CFSG.ComponentClassification.Asc76.L26.mem_normalizer_of_commute
+    apply mem_normalizer_of_commute_all
     intro u hu
     exact (CFSG.ComponentClassification.Asc76.L26.commute_of_inf_eq_bot
       (oddCoreIn_inf_eq_bot hW) (mem_inf.mp hx).1 (hUW hu) (mem_inf.mp hx).2
@@ -74,7 +68,7 @@ theorem oddCoreIn_inf_normalizer_le (hΩ : Assumption41 Ω) {K R U W : Subgroup 
   have hXodd : Odd (Nat.card X) :=
     (odd_card_oddCoreIn K).of_dvd_nat (card_dvd_of_le inf_le_left)
   have h1 : X ≤ oddCoreIn (normalizer (W : Set G) ⊓ normalizer (U : Set G)) :=
-    le_oddCoreIn_of_le_normalizer (le_inf inf_le_right hXU) hYX hXodd
+    AS81.Sec3SHat.le_oddCoreIn_of_odd (le_inf inf_le_right hXU) hYX hXodd
   exact h1.trans (CFSG.ComponentClassification.Asc76.L26.lemma29_subgroup
     (hUW.trans le_normalizer) hU2 (subgroupOf_le_comap_pCore hW hUW))
 
@@ -92,7 +86,7 @@ theorem exists_oddCore_normalizes {K R W A : Subgroup G} (hR : IsSylowOf 2 R K)
     inf_le_normalizer_inf (mem_inf.mpr ⟨hAK ha, le_normalizer (hAW ha)⟩)
   have hRM : IsSylowOf 2 R M := hR.of_le (le_inf hR.le hRW) inf_le_left
   obtain ⟨R₁, hR₁, hAR₁⟩ := exists_isSylowOf_normalized hA hAM
-  obtain ⟨c, hcM, hc⟩ := CFSG.ComponentClassification.Asc76.L26.IsSylowOf.exists_conj_mem hRM hR₁
+  obtain ⟨c, hcM, hc⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hRM hR₁
   obtain ⟨o, ho, r₀, hr₀, rfl⟩ := hnil c (mem_inf.mp hcM).1
   have hoW : o ∈ normalizer (W : Set G) := by
     have : o = o * r₀ * r₀⁻¹ := by group
@@ -129,7 +123,7 @@ theorem conj_eq_mul_of_not_sylow (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω)
     rw [h, card_bot] at this
     omega
   have hA : IsPGroup 2 (zpowers t) :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact htt)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact htt)
   have htK : t ∈ normalizer (K : Set G) :=
     centralizer_two_subgroup_le K U (Assumption41.tightlyEmbedded hΩ hK) hU2
       (hU.le.trans hR.le) hUbot (mem_centralizer_iff.mpr htU)
@@ -207,9 +201,9 @@ theorem conj_eq_mul_of_not_sylow (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω)
         rw [this]
         exact mul_mem (hCJ hyC) (hCJ (hUC _ hyw))
     have hR₁K : IsSylowOf 2 R₁ K := by
-      have h2 := isSylowOf_rightConjugate hR o⁻¹
+      have h2 := AschbacherTheorem3.FourEight.isSylowOf_rightConjugate' hR o⁻¹
       rwa [(rightConjugate_eq_self_iff K o⁻¹).mpr
-        (le_normalizer (inv_mem (oddCoreIn_le K (mem_inf.mp ho).1)))] at h2
+        (le_normalizer (inv_mem (Asc76X.oddCoreIn_le K (mem_inf.mp ho).1)))] at h2
     obtain ⟨-, hJK⟩ := le_normalizer_of_sylow h22 hΩ hJ hK (Ne.symm hKJ) hR₁K hR₁J
     exact hnot (hT.le.trans hJK)
   ·
@@ -222,18 +216,6 @@ theorem conj_eq_mul_of_not_sylow (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω)
       _ = o⁻¹ * ((t * z) * o) := by rw [hyt]; group
       _ = t * z := by rw [← hoz]; group
 
-omit [Finite G] in
-theorem conj_mem_centralizer {W : Subgroup G} {g c : G} (hg : g ∈ normalizer (W : Set G))
-    (hc : c ∈ centralizer (W : Set G)) : g * c * g⁻¹ ∈ centralizer (W : Set G) := by
-  rw [mem_centralizer_iff] at hc ⊢
-  intro w hw
-  have hw' : g⁻¹ * w * g⁻¹⁻¹ ∈ W := (mem_normalizer_iff.mp (inv_mem hg) w).mp hw
-  have h1 := hc _ hw'
-  simp only [inv_inv] at h1
-  calc w * (g * c * g⁻¹) = g * ((g⁻¹ * w * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * w * g)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * w := by group
-
 theorem commutator_mem_centralizer (hΩ : Assumption41 Ω) {K J R U W : Subgroup G} (hK : K ∈ Ω)
     (hJ : J ∈ Ω) (hKJ : K ≠ J) (hR : IsSylowOf 2 R K) (hU : IsDihedralRot U R)
     (hW2 : IsPGroup 2 W) (hUW : U ≤ W) (hJK : J ≤ normalizer (K : Set G))
@@ -245,7 +227,7 @@ theorem commutator_mem_centralizer (hΩ : Assumption41 Ω) {K J R U W : Subgroup
   have hKJn : K ≤ normalizer ((K ⊓ J : Subgroup G) : Set G) := fun k hk =>
     inf_le_normalizer_inf (mem_inf.mpr ⟨le_normalizer hk, hKJ' hk⟩)
   have hO : r * s * r⁻¹ * s⁻¹ ∈ oddCoreIn K :=
-    le_oddCoreIn_of_le_normalizer inf_le_left hKJn (hΩ.inter K hK J hJ hKJ) hc
+    AS81.Sec3SHat.le_oddCoreIn_of_odd inf_le_left hKJn (hΩ.inter K hK J hJ hKJ) hc
   have hN : r * s * r⁻¹ * s⁻¹ ∈ normalizer (W : Set G) :=
     mul_mem (mul_mem (mul_mem hrW hsW) (inv_mem hrW)) (inv_mem hsW)
   exact oddCoreIn_normalizer_le_centralizer hW2
@@ -281,7 +263,7 @@ theorem pow_three_mem_centralizer (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω)
   have hKeq : K = AschbacherTightEmbedding.rightConjugate J g := by
     by_contra hne
     have h2 : IsPGroup 2 (zpowers z) :=
-      isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact hzz)
+      GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hzz)
     have h3 := Assumption41.inf_eq_bot hΩ hK (hΩ.conj_mem J hJ g) hne h2
       ((zpowers_le).mpr (hU.le.trans hR.le hzU)) ((zpowers_le).mpr hzJ)
     rw [inf_idem, zpowers_eq_bot] at h3
@@ -343,7 +325,7 @@ theorem pow_three_mem_centralizer (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω)
     group
   have h6 : (r * s) ^ 3 = r * (s * r) ^ 3 * r⁻¹ := by rw [pow_three, pow_three]; group
   rw [h6, ← h5]
-  exact conj_mem_centralizer (hRW hrR) h4
+  exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hRW hrR) h4
 
 omit [Finite G] in
 theorem not_mem_centralizer {R U W : Subgroup G} (hU : IsDihedralRot U R) (hUW : U ≤ W) {r : G}
@@ -417,7 +399,7 @@ theorem pow_mem_centralizer_of_normal (h22 : Asc76Lemma22) (hΩ : Assumption41 �
   obtain ⟨c₂, hc₂, s, hsT, hsV, rfl⟩ :=
     (mem_centralizer_or hΩ hJ hT hV hnilJ (hN J) hW2 hWab hVW hj).resolve_left hjC
   have hc : c₁ * (r * c₂ * r⁻¹) ∈ centralizer (W : Set G) :=
-    mul_mem hc₁ (conj_mem_centralizer (hN R hrR) hc₂)
+    mul_mem hc₁ (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hN R hrR) hc₂)
   have heq : c₁ * r * (c₂ * s) = c₁ * (r * c₂ * r⁻¹) * (r * s) := by group
   rw [heq, pow_mul_mem_iff hc, pow_mul_mem_iff hc]
   have hrr : r * r = 1 := hU.mul_self r hrR hrU
@@ -432,7 +414,7 @@ theorem pow_mem_centralizer_of_normal (h22 : Asc76Lemma22) (hΩ : Assumption41 �
         mem_centralizer_iff.mpr fun b hb =>
           hWab b hb _ (hUW (hU.mul_mem_of_not_mem hrR hr' hrU hr'U))
       have h1 : r * s = (r * c * r⁻¹) * (r * r') := by rw [hseq]; group
-      rw [h1, pow_mul_mem_iff (conj_mem_centralizer (hN R hrR) hc')]
+      rw [h1, pow_mul_mem_iff (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hN R hrR) hc')]
       exact pow_mem hrr' 2
   by_cases hA : T ≤ normalizer (K : Set G)
   · left

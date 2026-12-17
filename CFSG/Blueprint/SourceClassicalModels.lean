@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public noncomputable section
 
@@ -30,10 +32,6 @@ instance sourceScalars_normal : (sourceScalars K V).Normal :=
   (LinearMap.det.comp (Units.coeHom (Module.End K V))).ker
 
 variable {K V}
-
-theorem coe_apply_inv_apply (g : LinearMap.GeneralLinearGroup K V) (x : V) :
-    (g : Module.End K V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_apply_eq_self]
 
 @[expose] def sourceIsometry (F : V → V → K) : Subgroup (LinearMap.GeneralLinearGroup K V) where
   carrier := {g | ∀ x y, F ((g : Module.End K V) x) ((g : Module.End K V) y) = F x y}

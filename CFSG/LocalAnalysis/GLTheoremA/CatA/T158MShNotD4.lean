@@ -17,7 +17,7 @@ open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 theorem not_d4_of_linUni_two (hc : Ctx) {S : Type} [Group S] [Finite S]
     (h : catalogIs S (onLie fun i => ∃ n q, q.p = 2 ∧ (i = .A n q ∨ i = .twistedA n q))) :
     ¬ catalogIs S isD4any ∧ ¬ catalogIs S (onLie fun | .trialityD4 _ => True | _ => False) := by
-  obtain ⟨d, hv, hd, ⟨eS⟩⟩ := K144I.exists_lieIndex_of_catalogIs_onLie h
+  obtain ⟨d, hv, hd, ⟨eS⟩⟩ := CatB.exists_lieIndex h
   obtain ⟨n, q, hq2, hcase⟩ := hd
   have hchev : IsChevSimple 2 S := by
     refine Or.inl ⟨TauCeti.CFSGIndex.lie ⟨d, hv⟩, ?_, ⟨eS⟩⟩
@@ -28,7 +28,7 @@ theorem not_d4_of_linUni_two (hc : Ctx) {S : Type} [Group S] [Finite S]
   constructor
   · rintro hD4
     obtain ⟨iD, hiD, ⟨eD⟩⟩ := hD4
-    obtain ⟨qD, hvD, hqD2, rfl⟩ := T1428NonInn.t1428NonInn_exists_D4 hiD
+    obtain ⟨qD, hvD, hqD2, rfl⟩ := T263.t263_exists_D4 hiD
     have hqDexp : 1 ≤ qD.exponent := qD.exponent_pos
     have hcardD : Nat.card S = ordD 4 (2 ^ qD.exponent) := by
       rw [hc.bridge ⟨.D 4 qD, hvD⟩ S ⟨eD⟩]
@@ -47,7 +47,7 @@ theorem not_d4_of_linUni_two (hc : Ctx) {S : Type} [Group S] [Finite S]
     · have hcardU : Nat.card S = ordTwistedA n (2 ^ q.exponent) := by
         rw [hc.bridge ⟨.twistedA n q, hv⟩ S ⟨eS⟩]
         simp only [lieOrderFormula, TauCeti.PrimePower.card_def, hq2]
-        rw [← T1428.ordTwistedA_eq_orderTwistedA]
+        rw [← S265.ordTwistedA_eq]
         exact Nat.one_le_two_pow
       have hn : 2 ≤ n := by
         have := (TauCeti.LieTypeIndex.valid_iff _).1 hv
@@ -56,7 +56,7 @@ theorem not_d4_of_linUni_two (hc : Ctx) {S : Type} [Group S] [Finite S]
       exact (ordD_ne_ordTwistedA (n := 4) (f := qD.exponent) (u := n) (g := q.exponent)
         (by norm_num) hqDexp hn hqexp) (hcardD.symm.trans hcardU)
   · intro hT
-    obtain ⟨dT, hvT, hdT, ⟨eT⟩⟩ := K144I.exists_lieIndex_of_catalogIs_onLie hT
+    obtain ⟨dT, hvT, hdT, ⟨eT⟩⟩ := CatB.exists_lieIndex hT
     obtain ⟨qT, rfl⟩ : ∃ qT, dT = .trialityD4 qT := by
       cases dT with
       | trialityD4 qT => exact ⟨qT, rfl⟩
@@ -80,7 +80,7 @@ theorem not_d4_of_linUni_two (hc : Ctx) {S : Type} [Group S] [Finite S]
     · have hcardU : Nat.card S = ordTwistedA n (2 ^ q.exponent) := by
         rw [hc.bridge ⟨.twistedA n q, hv⟩ S ⟨eS⟩]
         simp only [lieOrderFormula, TauCeti.PrimePower.card_def, hq2]
-        rw [← T1428.ordTwistedA_eq_orderTwistedA]
+        rw [← S265.ordTwistedA_eq]
         exact Nat.one_le_two_pow
       have hn : 2 ≤ n := by
         have := (TauCeti.LieTypeIndex.valid_iff _).1 hv

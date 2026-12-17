@@ -63,7 +63,7 @@ theorem cls_bbar_val (hB : Bridge) (i : Fin 24) (k : Fin 306936) :
 
 theorem bbar_comm_lt (hB : Bridge) (i j : Fin 24) (h : i.val < j.val) :
     cls (bbarPt i) * cls (bbarPt j) = cls (bbarPt j) * cls (bbarPt i) := by
-  rw [comm_iff]
+  rw [CertificateChecks.KernelFi24G2g.cls_comm_iff]
   apply Fin.ext
   have hj : (bbarPt j).val = nthO 0 pts j.val := (pts_eq j.val j.isLt).symm
   rw [cls_bbar_val hB, hj, oct_facts.2.1 i.val i.isLt j.val j.isLt h]

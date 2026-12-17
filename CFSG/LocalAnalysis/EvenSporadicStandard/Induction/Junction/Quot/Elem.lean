@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Quot.Sub
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Transfer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -44,14 +46,14 @@ theorem lf_sup_conj {Z : Subgroup (CQ M)} (hZp : ⁅Z, Z⁆ = Z) (hZM : Z ≤ M.
     rintro _ ⟨x, hx, rfl⟩
     exact hMq.conj_mem x (hZM hx) _
   have hZp' : ⁅Z.map (MulAut.conj (cq M g)).toMonoidHom, Z.map (MulAut.conj (cq M g)).toMonoidHom⁆ =
-      Z.map (MulAut.conj (cq M g)).toMonoidHom := commutator_map_of_perfect _ hZp
+      Z.map (MulAut.conj (cq M g)).toMonoidHom := map_perfect _ hZp
   have hSp : ⁅Z ⊔ Z.map (MulAut.conj (cq M g)).toMonoidHom,
       Z ⊔ Z.map (MulAut.conj (cq M g)).toMonoidHom⁆ =
-      Z ⊔ Z.map (MulAut.conj (cq M g)).toMonoidHom := commutator_sup_of_perfect hZp hZp'
+      Z ⊔ Z.map (MulAut.conj (cq M g)).toMonoidHom := perfect_sup hZp hZp'
   have hSM : Z ⊔ Z.map (MulAut.conj (cq M g)).toMonoidHom ≤ M.map (cq M) := sup_le hZM hcM
   refine eq_of_map_eq_cq M (sup_le (lf_le M Z) (map_conj_le_of_normal M (lf_le M Z) g))
-    (lf_le M _) (commutator_sup_of_perfect (commutator_lf M hZp hZM)
-      (commutator_map_of_perfect _ (commutator_lf M hZp hZM))) (commutator_lf M hSp hSM) ?_
+    (lf_le M _) (perfect_sup (commutator_lf M hZp hZM)
+      (map_perfect _ (commutator_lf M hZp hZM))) (commutator_lf M hSp hSM) ?_
   rw [Subgroup.map_sup, map_lf M hZp hZM, ← Hyp.map_map_conj, map_lf M hZp hZM,
     map_lf M hSp hSM]
 
@@ -65,7 +67,7 @@ theorem lf_le_lf_sup_conj {Lp Li : Subgroup (CQ M)} (hLp : ⁅Lp, Lp⁆ = Lp) (h
     exact hMq.conj_mem x (hLiM hx) _
   rw [lf_sup_conj M hLi hLiM s]
   refine le_lf M (lf_le M Lp) (commutator_lf M hLp hLpM)
-    (commutator_sup_of_perfect hLi (commutator_map_of_perfect _ hLi)) (sup_le hLiM hcM) ?_
+    (perfect_sup hLi (map_perfect _ hLi)) (sup_le hLiM hcM) ?_
   rw [map_lf M hLp hLpM]
   exact h
 

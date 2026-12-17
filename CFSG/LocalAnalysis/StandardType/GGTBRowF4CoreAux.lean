@@ -14,14 +14,14 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Ran
 
 theorem ggF4Row_coxeterLift : CoxeterMatrix.F₄.IsLiftable (fun i => simple .F4 i) :=
   fun i j => by
-    rw [FrameRoute.coxeterF4_eq]
+    rw [pnx_hmat_F4]
     exact (CFSG.LieType.Chevalley.coxeterSystem .F4).simple_mul_simple_pow i j
 
 theorem ggF4Row_coxeterLift_symm :
     (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .F4)).IsLiftable
       (fun i => CoxeterMatrix.F₄.simple i) :=
   fun i j => by
-    rw [← FrameRoute.coxeterF4_eq]
+    rw [← pnx_hmat_F4]
     exact CoxeterMatrix.F₄.toCoxeterSystem.simple_mul_simple_pow i j
 
 noncomputable def ggF4Row_coxeterHom : CoxeterMatrix.F₄.Group →* WeylGroup .F4 :=
@@ -122,11 +122,6 @@ theorem ggTorusCoordFrame_post {p : ℕ} {R R' : Type} [Group R] [Group R'] {k :
   refine ⟨s, fun i => ?_, e₀.trans (MulEquiv.subgroupCongr hind).symm, fun i => ?_⟩
   · rw [hinv]; exact hs i
   · rw [MulEquiv.trans_apply, MulEquiv.subgroupCongr_symm_apply, he₀ i]
-
-theorem ggMulAut_congr_apply {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (f : MulAut G) (x : H) : MulAut.congr e f x = e (f (e.symm x)) := by
-  rw [MulAut.congr_apply]
-  simp only [MulEquiv.trans_apply]
 
 end CFSG.StandardType
 

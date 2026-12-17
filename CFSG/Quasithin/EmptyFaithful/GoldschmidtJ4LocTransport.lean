@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocMain
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocTransBase
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT
 
 section Facts
-
-theorem isSylowTwoOf_P0 :
-    IsSylowTwoOf P0 ⊤ := by
-  have hF : J4Facts := j4Facts
-  have hM := hF.mat
-  let P0s : Sylow 2 J := Sylow.ofCard P0 (by rw [card_P0 hM hF, card_J_factorization hF])
-  have h := K1.isSylowTwoOf_top_iff.2 ⟨P0s.isPGroup, P0s.not_dvd_index⟩
-  rwa [Sylow.coe_ofCard] at h
 
 theorem z0L_closed : 0 ∈ z0L ∧ ∀ x ∈ z0L, ∀ y ∈ z0L, x ^^^ y ∈ z0L := by
   refine ⟨by simp [z0L], ?_⟩
@@ -56,7 +49,7 @@ theorem Eg_ne_bot (hF : J4Facts) : Eg uJ 11 ≠ ⊥ := by
 theorem Eg_ne_top (hF : J4Facts) : Eg uJ 11 ≠ ⊤ := by
   intro h
   have h1 := card_Eg_uJ hF.mat
-  rw [h, Subgroup.card_top, card_J hF] at h1
+  rw [h, Subgroup.card_top, J4Facts.cardJ hF] at h1
   norm_num at h1
 
 theorem le_Eg_ne_top (hF : J4Facts) {N : Subgroup J} (h : N ≤ Eg uJ 11) : N ≠ ⊤ := fun hN =>
@@ -66,14 +59,14 @@ theorem isPGroup_of_le_Eg (hF : J4Facts) {N : Subgroup J} (h : N ≤ Eg uJ 11) :
   (isPGroup_Eg (elem_uJ hF.mat)).to_le h
 
 theorem Hj_isTwoLocalSub (hF : J4Facts) : ModH.IsTwoLocalSub Hj := by
-  have := isSimpleGroup_J hF
+  have := J4Facts.simple hF
   have h := isTwoLocalSub_normalizer (isPGroup_Eg (elem_uJ hF.mat)) (Eg_ne_bot hF) (Eg_ne_top hF)
   rwa [normalizer_Eg_eq_Hj hF] at h
 
 theorem centralizer_z0_isTwoLocalSub (hF : J4Facts) :
     ModH.IsTwoLocalSub (Subgroup.centralizer ({z0} : Set J)) := by
   have hM := hF.mat
-  have := isSimpleGroup_J hF
+  have := J4Facts.simple hF
   have hle : maskSub z0L ≤ Eg uJ 11 := maskSub_le_Eg z0L
   have hne : maskSub z0L ≠ ⊥ := by
     intro h
@@ -128,8 +121,8 @@ theorem centralizer_z0_isTwoLocalSub (hF : J4Facts) :
 theorem V0_isTwoLocalSub (hF : J4Facts) :
     ModH.IsTwoLocalSub (Subgroup.normalizer (V0 : Set J)) := by
   have hM := hF.mat
-  have := isSimpleGroup_J hF
-  have hle : V0 ≤ Eg uJ 11 := fun x hx => V0_le_Eg hM hx
+  have := J4Facts.simple hF
+  have hle : V0 ≤ Eg uJ 11 := fun x hx => J4Rad.V0_le_Eg' hM hx
   have hne : V0 ≠ ⊥ := by
     intro h
     have h1 : eta uJ 11 422 ∈ V0 := Subgroup.subset_closure (by simp)

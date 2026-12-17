@@ -9,7 +9,6 @@ public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.Monster.B.Geometry.CoxeterWords
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.A1Action
 public import CFSG.RankThree.PartOne.KE.A1Levi
 public import CFSG.RankThree.PartOne.KE.A2Shape

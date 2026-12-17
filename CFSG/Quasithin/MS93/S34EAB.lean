@@ -24,7 +24,7 @@ theorem conj_ofT (h : PUHyp M T L) (φ : MulAut ↥T) (t : ↥T) :
 
 theorem ofT_mem_imM_iff (h : PUHyp M T L) {K : Subgroup G} (t : ↥T) :
     puAmalgam.ofT h.le t ∈ imM h.le K ↔ (t : G) ∈ K := by
-  rw [← puAmalgam.ofA_inclusion, S33.ofA_mem_imM_iff]
+  rw [← puAmalgam.ofA_inclusion, S512N.ofA_mem_imM_iff]
   rfl
 
 theorem mem_centralizer_of_ofT (h : PUHyp M T L) {K : Subgroup G} (hK : K ≤ M) (t : ↥T)
@@ -33,7 +33,7 @@ theorem mem_centralizer_of_ofT (h : PUHyp M T L) {K : Subgroup G} (hK : K ≤ M)
     (t : G) ∈ Subgroup.centralizer (K : Set G) := by
   rw [Subgroup.mem_centralizer_iff]
   intro k hk
-  have hk' : (puAmalgam h.le).ofA ⟨k, hK hk⟩ ∈ imM h.le K := (S33.ofA_mem_imM_iff h.le _).2 hk
+  have hk' : (puAmalgam h.le).ofA ⟨k, hK hk⟩ ∈ imM h.le K := (S512N.ofA_mem_imM_iff h.le _).2 hk
   have h1 := Subgroup.mem_centralizer_iff.mp ht _ hk'
   rw [← puAmalgam.ofA_inclusion, ← map_mul, ← map_mul] at h1
   exact congrArg Subtype.val ((puAmalgam h.le).ofA_injective h1)

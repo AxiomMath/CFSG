@@ -82,8 +82,8 @@ theorem comm_Y_t_surj (hz : Ctx4Z t L S x₁ x₂ lam rho tau) :
       Subtype.ext (hz.Q_comm x.1 (hz.Y_le_Q x.2) y.1 (hz.Y_le_Q y.2))
   obtain ⟨V', v₁, v₂, hV'⟩ := hz.data_V
   obtain ⟨_, _, _, _, hY, _, hv1V, hv2V, _, _, _, ht1, ht2, _, _⟩ := hV'
-  have hv1Y : v₁ ∈ ctxYq t tau x₁ x₂ rho := by rw [hY]; exact mem_sup_right hv1V
-  have hv2Y : v₂ ∈ ctxYq t tau x₁ x₂ rho := by rw [hY]; exact mem_sup_right hv2V
+  have hv1Y : v₁ ∈ ctxYq t tau x₁ x₂ rho := by rw [hY]; exact Subgroup.mem_sup_right hv1V
+  have hv2Y : v₂ ∈ ctxYq t tau x₁ x₂ rho := by rw [hY]; exact Subgroup.mem_sup_right hv2V
   have hyY : x₁ ^ 2 ∈ ctxYq t tau x₁ x₂ rho := hz.V_le_Y (subset_closure (by simp))
   have hx2sqY : x₂ ^ 2 ∈ ctxYq t tau x₁ x₂ rho := by
     refine hz.V_le_Y ?_

@@ -17,21 +17,19 @@ open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.A5.Kc3SporLine
 open CFSG.QuasithinUnique.A5.Kc3SporPerm
 open CertificateChecks.KernelVec.Ru (AT BT)
 
-theorem n_eq : (CFSG.Sporadic.Ru.Native.ruData ()).n = 4060 := rfl
-
 theorem ta_eq : ruTa = ((List.range 4060).map (lk AT 32)).toArray := by
   unfold ruTa
-  rw [n_eq]
+  rw [LQT.C4143.n_eq]
   congr 1
   exact List.map_congr_left fun i hi =>
-    (CertificateChecks.KernelSporSch.RuSig.tables_proved i (List.mem_range.1 hi)).1
+    (CertificateChecks.KernelSporSch.RuSig.tables i (List.mem_range.1 hi)).1
 
 theorem tb_eq : ruTb = ((List.range 4060).map (lk BT 32)).toArray := by
   unfold ruTb
-  rw [n_eq]
+  rw [LQT.C4143.n_eq]
   congr 1
   exact List.map_congr_left fun i hi =>
-    (CertificateChecks.KernelSporSch.RuSig.tables_proved i (List.mem_range.1 hi)).2
+    (CertificateChecks.KernelSporSch.RuSig.tables i (List.mem_range.1 hi)).2
 
 theorem rep_ta : Rep 4060 12 (TF 0) ruTa := by
   rw [ta_eq]

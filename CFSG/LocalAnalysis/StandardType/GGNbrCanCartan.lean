@@ -37,7 +37,7 @@ theorem ggIntCartan_rank_eq_three {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
         simp
     have hsum := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
     have hr : Matrix.rank A = 3 := by
-      change Module.finrank (ZMod p) A.mulVecLin.range = 3
+      rw [← Matrix.finrank_range_mulVecLin]
       rw [hker] at hsum
       simpa using hsum
     have heq : C.submatrix e e = C0 := Matrix.ext hC0
@@ -72,8 +72,9 @@ theorem ggIntCartan_rank_eq_card_of_typeD4 {p : ℕ} [Fact p.Prime] (hp2 : p ≠
   classical
   subst hM
   have hD : GGIntCartan ((ggCoxeterMatrixD 4).reindex e)
-      (Matrix.reindex e e (CartanMatrix.D 4)) := (ggIntCartan_D 4).reindex e
-  have hEq : C = Matrix.reindex e e (CartanMatrix.D 4) := by
+      (Matrix.reindex e e ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev)) :=
+    (ggIntCartan_D 4).reindex e
+  have hEq : C = Matrix.reindex e e ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) := by
     rcases hC.eq_or_eq_transpose hD ((ggAtMostOneMultipleEdge_D 4).reindex e) with h|h
     · exact h
     · rw [h]
@@ -96,11 +97,12 @@ theorem ggIntCartan_rank_eq_card_of_typeD4 {p : ℕ} [Fact p.Prime] (hp2 : p ≠
         simp
     have hsum := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
     rw [hk] at hsum
-    change Module.finrank (ZMod p) A.mulVecLin.range = 4
+    rw [← Matrix.finrank_range_mulVecLin A]
     simpa using hsum
   rw [hecard]
-  change Matrix.rank ((CartanMatrix.D 4).submatrix e.symm e.symm |>.map (Int.castRingHom (ZMod p))) = 4
-  rw [← Matrix.submatrix_map,Matrix.rank_submatrix]
+  change Matrix.rank (((CartanMatrix.D 4).submatrix Fin.revPerm Fin.revPerm).submatrix
+    e.symm e.symm |>.map (Int.castRingHom (ZMod p))) = 4
+  rw [← Matrix.submatrix_map, Matrix.rank_submatrix, ← Matrix.submatrix_map, Matrix.rank_submatrix]
   exact hr
 
 theorem ggCard_inf_of_cartan_rank {G : Type} [Group G] [Finite G] {p : ℕ}
@@ -204,7 +206,7 @@ theorem ggNbr_stabilizer_le_normalizer_of_card_inf {G : Type} [Group G] [Finite 
       Subgroup.normalizer (K : Set G) := by
     intro g hg
     apply ggNbr_mem_normalizer_of_card_inf hH hcard hg.1
-    apply CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers_of_mem
     have hgy : g * y = y * g := Subgroup.mem_centralizer_singleton_iff.mp hg.2
     have he : g * y * g⁻¹ = y := by rw [hgy]; group
     rw [he]

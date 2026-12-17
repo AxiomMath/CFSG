@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Triality.TwoCoreAux
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -75,10 +76,6 @@ theorem pow_two_eq_one_of_isPGroup {N : Subgroup (Equiv.Perm (Fin 3))} (hN : IsP
   rw [hk']
   exact Nat.pow_dvd_pow 2 hk1 |>.trans (by norm_num)
 
-theorem perm_three_key : ∀ g : Equiv.Perm (Fin 3), g ^ 2 = 1 →
-    (∀ c : Equiv.Perm (Fin 3), (g * (c * g * c⁻¹)) ^ 2 = 1) → g = 1 := by
-  decide +kernel
-
 theorem pCore_perm_three : CFSG.pCore 2 (Equiv.Perm (Fin 3)) = ⊥ := by
   rw [eq_bot_iff]
   intro g hg
@@ -91,10 +88,10 @@ theorem pCore_perm_three : CFSG.pCore 2 (Equiv.Perm (Fin 3)) = ⊥ := by
 theorem pCore_prod_eq_bot {G H : Type*} [Group G] [Group H] {p : ℕ}
     (hG : CFSG.pCore p G = ⊥) (hH : CFSG.pCore p H = ⊥) : CFSG.pCore p (G × H) = ⊥ := by
   have h1 : (CFSG.pCore p (G × H)).map (MonoidHom.fst G H) = ⊥ :=
-    eq_bot_iff.2 ((le_pCore_of_normal (Subgroup.Normal.map CFSG.pCore_normal _
+    eq_bot_iff.2 ((Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (Subgroup.Normal.map CFSG.pCore_normal _
       Prod.fst_surjective) (CFSG.pCore_isPGroup.map _)).trans hG.le)
   have h2 : (CFSG.pCore p (G × H)).map (MonoidHom.snd G H) = ⊥ :=
-    eq_bot_iff.2 ((le_pCore_of_normal (Subgroup.Normal.map CFSG.pCore_normal _
+    eq_bot_iff.2 ((Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (Subgroup.Normal.map CFSG.pCore_normal _
       Prod.snd_surjective) (CFSG.pCore_isPGroup.map _)).trans hH.le)
   rw [eq_bot_iff]
   intro x hx

@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3E8BShape
 public import CFSG.ClassicalInvolution.Q3.Q3NGStar
 public import CFSG.ClassicalInvolution.Q3.Q3EXOrthLarge
 public import CFSG.ClassicalInvolution.Q3.Q3TCP1
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem shape_of_visible_f4 (X : XCtx3 t n Ω x) (hRow : F4Row3) (hft : IsFundTa
     refine (le_centralizer_iff_map3 X.ψ X.ker_le X.ker_cop (X.hpc.pow3 R₀ hR₀) k).mpr ?_
     rw [← hKR₀, hk]
     exact (le_centralizer_iff_locImg3 X.hΩ X.hex X.hP1 X.hO3 hKx ⟨z, hzY⟩).mp
-      (isSubnormal_le hz.subnormal)
+      (Open.IsSubnormal.le hz.subnormal)
   have hkc : ∀ r ∈ R₀, r * k = k * r := fun r hr =>
     Subgroup.mem_centralizer_singleton_iff.mp (hcent hr)
   obtain ⟨e, he, heK⟩ := X.exists_visible_equiv hz hKx hR₀ hKR₀ hk hvis
@@ -58,7 +59,7 @@ theorem shape_of_visible_f4 (X : XCtx3 t n Ω x) (hRow : F4Row3) (hft : IsFundTa
     exact h1.symm.trans (hφP _ _)
   · intro R hR
     have hKv : K ∈ centralizingMembers Ω {x, z} :=
-      NonClassical.mem_centralizingMembers_pair.mpr ⟨hKx, isSubnormal_le hz.subnormal⟩
+      NonClassical.mem_centralizingMembers_pair.mpr ⟨hKx, Open.IsSubnormal.le hz.subnormal⟩
     have h1 : e ⟨K, hKv⟩ = R := Subtype.ext ((heK hKv).trans hR.symm)
     have h2 : e.symm R = ⟨K, hKv⟩ := by
       rw [← h1]
@@ -72,25 +73,6 @@ end Shape
 section Partner
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-
-theorem locElt_central_of_eq {x y : G} (hy : y ∈ locLayer Ω x) (hyx : y = x) :
-    ∀ v : locQuot Ω x, v * locElt Ω x y hy = locElt Ω x y hy * v := by
-  intro v
-  obtain ⟨v', rfl⟩ := QuotientGroup.mk'_surjective _ v
-  unfold locElt
-  rw [← map_mul, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  have := Subgroup.mem_centralizer_singleton_iff.mp
-    (centralizingLayer_le_centralizer Ω {x} v'.2)
-  show (v' : G) * y = y * v'
-  rw [hyx]
-  exact this
-
-theorem map_commutator_of_central {A B : Type*} [Group A] [Group B] (ψ : A →* B) {e : A}
-    (he : ∀ v, v * ψ e = ψ e * v) (y : A) : ψ (e * y * e⁻¹ * y⁻¹) = 1 := by
-  rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← he (ψ y)]
-  simp
 
 theorem exists_partner_of_xctx (hpart : F4PartnerFact3) {x : G}
     (X : XCtx3 .POmegaOdd 4 Ω x)

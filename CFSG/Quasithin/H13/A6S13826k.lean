@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13826j
 public import CFSG.Quasithin.H13.A6S13825o
 public import CFSG.Quasithin.H13.A6S13826f
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -162,7 +163,7 @@ theorem relIndex_max
     have hUγel := hF.isElemAbelian_Uγ (g := g)
     refine hsU.natural_of_le_sq hmax hαs hαk hcK hc3 hc1 hcc (hF.Uγ_le_H s)
       (hd.not_Uγ_le s hDγ) (A6Gen.comm_mem_of_elem hUγel _) (A6Gen.sq_mem_of_elem hUγel _) ?_
-    refine (Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero' _ _)).trans hq.2.2.2.2
+    refine (Subgroup.relIndex_le_of_le_left ?_ (Stroth.s1_relIndex_ne_zero _ _)).trans hq.2.2.2.2
     intro x hx
     exact ⟨hx.1, hHW (hd.UH_le_H hx.1), fun u hu => hV1W (hx.2.2 u hu)⟩
 

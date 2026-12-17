@@ -54,13 +54,6 @@ theorem psi_neg : psiRows [tid] [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 10]] = false
 
 theorem psi_val_neg : psiValOK [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] = false := by decide +kernel
 
-theorem T3_eq : CFSG.RankThree.PartTwo.Toolkit.perms3.map CFSG.RankThree.PartTwo.Toolkit.ptab = T3L := by
-  decide +kernel
-
-theorem T4e_eq : (CFSG.RankThree.PartTwo.Toolkit.perms4.filter fun σ => decide (Equiv.Perm.sign σ = 1)).map
-    CFSG.RankThree.PartTwo.Toolkit.ptab = T4eL := by
-  decide +kernel
-
 end CertificateChecks.KernelM12Loc
 
 end

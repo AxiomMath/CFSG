@@ -15,26 +15,14 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
 
-private theorem zs_isIsom_mul {Q : QuadraticForm (ZMod p) U} {g h : U ≃ₗ[ZMod p] U}
-    (hg : IsIsom p Q g) (hh : IsIsom p Q h) : IsIsom p Q (g * h) := by
-  intro v
-  rw [mul_apply_eq_comp, hg, hh]
-
-private theorem zs_isIsom_inv {Q : QuadraticForm (ZMod p) U} {g : U ≃ₗ[ZMod p] U}
-    (hg : IsIsom p Q g) : IsIsom p Q g⁻¹ := by
-  intro v
-  have h := hg (g⁻¹ v)
-  rw [show g (g⁻¹ v) = v by simp] at h
-  exact h.symm
-
 theorem ggOrthType_of_orth {Q : QuadraticForm (ZMod p) U}
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {A : Subgroup (U ≃ₗ[ZMod p] U)}
     (hA : ∀ g, g ∈ A ↔ IsIsom p Q g) : GGOrthType A := by
   refine ⟨Q, hQ, fun g hg => (hA g).mp hg, ?_⟩
   intro g h hg hh
   rw [hA]
-  exact zs_isIsom_mul (zs_isIsom_mul (zs_isIsom_mul hg hh) (zs_isIsom_inv hg))
-    (zs_isIsom_inv hh)
+  exact isIsom_mul (isIsom_mul (isIsom_mul hg hh) (isIsom_inv hg))
+    (isIsom_inv hh)
 
 theorem ggOrthType_of_orthClass [Module.Finite (ZMod p) U] (hp : p ≠ 2)
     (h5 : 5 ≤ Module.finrank (ZMod p) U) {Q : QuadraticForm (ZMod p) U}

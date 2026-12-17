@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
 public import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeConfig
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -43,7 +45,7 @@ theorem isSylowTwoOf_of_forall_normalizer_le {T M : Subgroup G} (hTM : T ≤ M) 
     exact Sylow.not_dvd_index Q
   rcases eq_or_lt_of_le hTQ with heq | hlt
   · rwa [heq]
-  · obtain ⟨x, hxQ, hxT, hxN⟩ := exists_mem_normalizer_not_mem_of_lt_of_isPGroup hQ2 hlt
+  · obtain ⟨x, hxQ, hxT, hxN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hQ2 hlt
     exact absurd (h _ (inf_le_left.trans hQM) (hQ2.to_le inf_le_left)
       (le_inf hTQ Subgroup.le_normalizer) inf_le_right ⟨hxQ, hxN⟩) hxT
 
@@ -52,7 +54,7 @@ theorem le_normalizer_omegaOneCenterOf_of_le_normalizer {T U : Subgroup G}
     (hU : U ≤ Subgroup.normalizer (T : Set G)) :
     U ≤ Subgroup.normalizer (omegaOneCenterOf T : Set G) := by
   have := QuasithinUnique.Setup.characteristic_omegaOneCenterOf T
-  have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
     ((omegaOneCenterOf T).subgroupOf T)
   rw [Subgroup.map_subgroupOf_eq_of_le (QuasithinUnique.Setup.omegaOneCenterOf_le T)] at h
   exact hU.trans h

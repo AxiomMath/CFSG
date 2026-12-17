@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKOmegaPlusSix
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusTop2
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusTop2
+import CFSG.Shared.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_4
 
 public section
 
@@ -20,36 +25,10 @@ open scoped commutatorElement
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16h_nontrivial_of_isQuasisimple {X : Type} [Group X]
-    (h : CFSG.Open.IsQuasisimple X) : Nontrivial X := by
-  have : Nontrivial (X ⧸ Subgroup.center X) := h.2.toNontrivial
-  exact (QuotientGroup.mk'_surjective (Subgroup.center X)).nontrivial
-
-private theorem s16h_not_isMulCommutative_of_isQuasisimple {X : Type} [Group X]
-    (hX : CFSG.Open.IsQuasisimple X) : ¬ IsMulCommutative X := by
-  intro h
-  have := h
-  have hc : Subgroup.center X = ⊤ := Subgroup.center_eq_top
-  have : Subsingleton (X ⧸ Subgroup.center X) := by
-    rw [hc]
-    exact QuotientGroup.subsingleton_quotient_top
-  obtain ⟨a, b, hab⟩ := hX.2.exists_pair_ne
-  exact hab (Subsingleton.elim a b)
-
-private theorem s16h_isSolvable_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    [Group.IsSolvable H] : Group.IsSolvable G :=
-  Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
-
 private theorem s16h_false_of_two_le_pRank [Finite W] {A L : Subgroup (MulAut W)}
     {t : MulAut W} (hc : s16h_H5Cfg A L t) (h2 : 2 ≤ CFSG.Open.pRank 3 L) : False := by
   have h1 := hc.thin 3 Nat.prime_three (by norm_num)
   omega
-
-private theorem s16h_pRank_eq_top_of_mulEquiv {W : Type} [CommGroup W] [Finite W]
-    {L : Subgroup (MulAut W)} {X : Type} [Group X] [Finite X] (e : ↥L ≃* X) :
-    CFSG.Open.pRank 3 L = CFSG.Open.pRank 3 (⊤ : Subgroup X) :=
-  (CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 3) L).trans
-    (CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) e)
 
 private def s16h_diag2 {K : Type} [Field K] (A : GL (Fin 1 ⊕ Fin 1) K) : Prop :=
   (A : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) K) (Sum.inl 0) (Sum.inr 0) = 0 ∧
@@ -224,66 +203,20 @@ private theorem s16h_false_of_isOmegaPlus_le_one {X : Type} [Group X]
     (e : X ≃* StatedProj (StatedOmega (StatedQuadPlus m K))) : False := by
   have : IsMulCommutative (StatedProj (StatedOmega (StatedQuadPlus m K))) :=
     s16h_isMulCommutative_statedProj_quadPlus_le_one hm
-  refine s16h_not_isMulCommutative_of_isQuasisimple hq ?_
+  refine GLTheoremA.S265F3.not_comm_of_quasisimple hq ?_
   exact IsMulCommutative.of_comm fun x y => e.injective (by
     rw [map_mul, map_mul]
     exact mul_comm' (e x) (e y))
 
-private theorem s16h_not_isSolvable_of_isQuasisimple {Q : Type} [Group Q]
-    (hq : CFSG.Open.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  intro hs
-  have := hs
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hq.2.toNontrivial
-  have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  have h := Group.IsSolvable.commutator_lt_top_of_nontrivial Q
-  rw [hq.1] at h
-  exact lt_irrefl _ h
-
-private theorem s16h_card_GL_fin_le_six {K : Type} [Field K] [Fintype K]
-    (hK : Fintype.card K = 2) {d : ℕ} (hd : d ≤ 2) : Nat.card (GL (Fin d) K) < 60 := by
-  rw [Matrix.card_GL_field]
-  interval_cases d <;> simp_all
-
-private theorem s16h_card_GL_le_six {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    [Fintype K] (hK : Fintype.card K = 2) (hι : Fintype.card ι ≤ 2) :
-    Nat.card (GL ι K) < 60 := by
-  classical
-  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
-  have h := Nat.card_congr (Units.mapEquiv (Matrix.reindexRingEquiv K e).toMulEquiv).toEquiv
-  rw [h]
-  exact s16h_card_GL_fin_le_six hK hι
-
-private theorem s16h_isSolvable_GL_of_card_le_two {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (hι : Fintype.card ι ≤ 2) :
-    Group.IsSolvable (GL ι K) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  exact CFSG.GroupTheory.groups_order_below_sixty_solvable (s16h_card_GL_le_six hK' hι)
-
 private theorem s16h_isSolvable_subgroup_GL {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (hι : Fintype.card ι ≤ 2)
     (H : Subgroup (GL ι K)) : Group.IsSolvable ↥H :=
-  haveI := s16h_isSolvable_GL_of_card_le_two hK hι
+  haveI := s16k_isSolvable_GL_of_card_le_two hK hι
   Group.isSolvable_of_isSolvable_injective (f := H.subtype) H.subtype_injective
-
-private theorem s16h_isSolvable_statedProj {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (hι : Fintype.card ι ≤ 2)
-    (H : Subgroup (GL ι K)) : Group.IsSolvable (StatedProj H) :=
-  haveI := s16h_isSolvable_subgroup_GL hK hι H
-  Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective ((StatedScalars ι K).subgroupOf H))
-
-private theorem s16h_isSolvable_orthGroup_quadPlus_two {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) : Group.IsSolvable ↥(orthGroup (StatedQuadPlus 2 K)) := by
-  have hcard : Nat.card ↥(orthGroup (StatedQuadPlus 2 K)) = 2 ^ 3 * 3 ^ 2 := by
-    rw [card_orthGroup_quadPlus_two, hK]
-    norm_num
-  have : Fintype ↥(orthGroup (StatedQuadPlus 2 K)) := Fintype.ofFinite _
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, hcard])
 
 private theorem s16h_isSolvable_statedOmega_quadPlus_two {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) : Group.IsSolvable ↥(StatedOmega (StatedQuadPlus 2 K)) :=
-  haveI := s16h_isSolvable_orthGroup_quadPlus_two hK
+  haveI := s16k_isSolvable_orthGroup_quadPlus_two hK
   Group.isSolvable_of_isSolvable_injective
     (f := Subgroup.inclusion (statedOmega_le_orthGroup (StatedQuadPlus 2 K)))
     (Subgroup.inclusion_injective _)
@@ -323,7 +256,7 @@ theorem s16h_H5_isOmegaPlus_class [Finite W] {A L : Subgroup (MulAut W)} {t : Mu
         have : Group.IsSolvable (StatedProj (StatedOmega (StatedQuadPlus (n / 2) K))) := by
           rw [hm_eq]
           exact s16h_isSolvable_statedProj_statedOmega_quadPlus_two hK2
-        have : Group.IsSolvable ↥L := s16h_isSolvable_of_mulEquiv e
+        have : Group.IsSolvable ↥L := isSolvable_of_mulEquiv_lifted e
         exact (Group.IsPerfect.not_isSolvable ↥L) inferInstance
       · rcases Nat.lt_or_ge (n / 2) 4 with hm4 | hm4
         · have hm_eq3 : n / 2 = 3 := by omega

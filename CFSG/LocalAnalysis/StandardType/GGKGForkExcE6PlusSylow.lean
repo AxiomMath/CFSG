@@ -17,15 +17,6 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.StandardType.TwE6CorootCore CFSG.StandardType.TableBExcTwoFusion
   CFSG.RankThree.PartOne.KE
 
-private theorem ggKGE6d_torus_commute
-    {L : Type} [Field L] (n : ModGL .E6 L) (Φ : ModGL .E6 L →* ModGL .E6 L)
-    {h h' : ModGL .E6 L} (hh : h ∈ twistedTorusOf n Φ) (hh' : h' ∈ twistedTorusOf n Φ) :
-    Commute h h' := by
-  have h1 : h ∈ torusGroup .E6 L := (mem_twistedTorusOf.1 hh).1
-  have h2 : h' ∈ torusGroup .E6 L := (mem_twistedTorusOf.1 hh').1
-  exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup h1)
-    (torusGroup_le_diagonalGroup h2)
-
 theorem exists_langConjugator
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpq : p ∣ Nat.card K + 1)
@@ -74,7 +65,7 @@ theorem exists_langConjugator
     rw [show Φ (frameProd (AlgebraicClosure K) corootFrame g₀) =
         baseChangeGL Fr
           (frameProd (AlgebraicClosure K) corootFrame g₀ : ModGL .E6 (AlgebraicClosure K)) by
-      simpa [Φ] using units_map_entrywiseHom_eq_baseChangeGL (τ := .E6) Fr
+      simpa [Φ] using HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL (τ := .E6) Fr
         (frameProd (AlgebraicClosure K) corootFrame g₀ : ModGL .E6 (AlgebraicClosure K))]
     rw [hbase, hmap, frameProd_mul, Subgroup.coe_mul]
   have hp2 : p ≠ 2 := by
@@ -163,7 +154,7 @@ theorem exists_langConjugator
             (x : ModGL .E6 K) * g0') *
           (g0'⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
             (e : ModGL .E6 K) * g0') :=
-        (ggKGE6d_torus_commute nF Φ heT hxT).eq
+        (ExcE6Split.ggKGSz_torus_commute nF Φ heT hxT).eq
       have hcommB : baseChangeGL (algebraMap K (AlgebraicClosure K)) (e : ModGL .E6 K) *
           baseChangeGL (algebraMap K (AlgebraicClosure K)) (x : ModGL .E6 K) =
           baseChangeGL (algebraMap K (AlgebraicClosure K)) (x : ModGL .E6 K) *

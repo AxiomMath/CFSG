@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartThree.Twelve.Nine
 import CFSG.OddTranspositions.PartThree.Twelve.Seven
 import CFSG.GF2Type.Smith1979.W4AsSurvNine
 import Mathlib.Algebra.Order.Group.Action.End
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public section
 
@@ -100,7 +101,7 @@ theorem twelveNine [Finite G] (hS : Asc72.Setup G D) (hL : IsHypLineSpace D)
   have hE_dvd : ∀ w ∈ D, ¬ Commute w u → Nat.card E ∣ (X w).ncard := by
     intro w hw hwu
     let : MulAction E D := MulAction.compHom D (Subgroup.subtype E)
-    refine CFSG.GF2Type.Smith1979.W4As.Surv.card_dvd_ncard_of_free (G := E) (S := X w)
+    refine card_dvd_ncard_of_free (G := E) (S := X w)
       (Set.toFinite (X w)) ?_ ?_
     · intro g a ha
       have hgE : ∀ v : D, Commute (v : G) u → (↑g : A) v = v :=

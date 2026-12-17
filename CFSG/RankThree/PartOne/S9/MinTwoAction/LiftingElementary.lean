@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.LiftingElementaryMain
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.LiftingSelectedBase
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -89,7 +90,7 @@ theorem fixed_map_eq_ra (hAR : A ≤ Subgroup.normalizer (R : Set G))
 theorem le_normalizer_inf_centralizer {X Y L : Subgroup G}
     (hX : L ≤ Subgroup.normalizer (X : Set G)) (hY : L ≤ Subgroup.normalizer (Y : Set G)) :
     L ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer (Y : Set G) : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun c hc x hx => ?_
+  refine le_normalizer_of_forall_conj fun c hc x hx => ?_
   refine ⟨(Subgroup.mem_normalizer_iff.mp (hX hc) x).mp hx.1,
     Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
   have hy' : c⁻¹ * y * c ∈ Y := by
@@ -99,15 +100,6 @@ theorem le_normalizer_inf_centralizer {X Y L : Subgroup G}
   calc y * (c * x * c⁻¹) = c * ((c⁻¹ * y * c) * x) * c⁻¹ := by group
     _ = c * (x * (c⁻¹ * y * c)) * c⁻¹ := by rw [h1]
     _ = (c * x * c⁻¹) * y := by group
-
-theorem le_normalizer_commutator {H₁ H₂ L : Subgroup G}
-    (h₁ : L ≤ Subgroup.normalizer (H₁ : Set G)) (h₂ : L ≤ Subgroup.normalizer (H₂ : Set G)) :
-    L ≤ Subgroup.normalizer ((⁅H₁, H₂⁆ : Subgroup G) : Set G) := by
-  apply Subgroup.le_normalizer_closure_iff.mpr
-  rintro g hg _ ⟨g₁, hg₁, g₂, hg₂, rfl⟩
-  rw [conjugate_commutatorElement]
-  exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.mp (h₁ hg) g₁).mp hg₁)
-    ((Subgroup.mem_normalizer_iff.mp (h₂ hg) g₂).mp hg₂)
 
 end Action
 
@@ -170,7 +162,7 @@ theorem elementarySmallActionWholeGroupLifting_of
     intro U hU
     have hYR : U.map R.subtype ≤ R := Subgroup.map_subtype_le U
     have hAY : A ≤ Subgroup.normalizer ((U.map R.subtype : Subgroup G) : Set G) := by
-      refine le_normalizer_of_conj_mem fun c hc y hy => ?_
+      refine le_normalizer_of_forall_conj fun c hc y hy => ?_
       obtain ⟨u, hu, rfl⟩ := hy
       exact ⟨conjHom hAR ⟨c, hc⟩ u, hU ⟨c, hc⟩ u hu, conjHom_apply_coe hAR ⟨c, hc⟩ u⟩
     rcases hirrAR _ hYR hAY with h | h
@@ -220,7 +212,7 @@ theorem elementarySmallActionWholeGroupLifting_of
     hirr hDq hDexp' hDcl' hfaith hrank'
   have hDRle : ⁅D, R⁆ ≤ D := Subgroup.le_normalizer_iff_commutator_le_left.mp hRD'
   have hDR : ⁅D, R⁆ = D := by
-    have hAcomm := Lifting36.le_normalizer_commutator hAD hAR
+    have hAcomm := le_normalizer_commutator_of_le_normalizer₂ hAD hAR
     have hY : ∀ γ : ↥R ⋊[conjHom hAR] ↥A, ∀ y ∈ (⁅D, R⁆).subgroupOf D,
         γ • y ∈ (⁅D, R⁆).subgroupOf D := by
       refine Lifting36.invariant_of_inl_inr _ ?_ ?_

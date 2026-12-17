@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Holt.H78.Sec4FinalB
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -77,7 +80,7 @@ theorem not_Z_le_Dsub (hS : Sec4Setting G Ω) (hcov : SETwoCoverConj) :
     have h1 := congrArg Subtype.val h
     simp only [QuotientGroup.eq] at h1
     have h2 : (z₁ : G)⁻¹ * z₂ ∈ C.Z := mul_mem (inv_mem z₁.2) z₂.2
-    have h3 : (z₁ : G)⁻¹ * z₂ = 1 := eq_one_of_mem_oddCoreOf (Subgroup.mem_inf.mp h1).2
+    have h3 : (z₁ : G)⁻¹ * z₂ = 1 := FinalC.eq_one_of_mem_oddCoreOf (Subgroup.mem_inf.mp h1).2
       (k := 1) (by rw [pow_one, pow_two]; exact C.mul_self_eq_one_of_mem_Z hS h2)
     exact Subtype.ext (inv_mul_eq_one.mp h3)
   have hrange : π.range = C.Dv.M C.i := by
@@ -104,7 +107,7 @@ theorem not_Z_le_Dsub (hS : Sec4Setting G Ω) (hcov : SETwoCoverConj) :
     refine eq_top_iff.mpr fun e _ => ?_
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective e
     obtain ⟨d, hd, z, hz, ho⟩ := C.exists_decomp hS l.2
-    obtain ⟨d', hd', o', ho', hzd⟩ := exists_mul_of_mem_sup hKO (hall z hz)
+    obtain ⟨d', hd', o', ho', hzd⟩ := exists_mul_of_mem_sup_of_normalizes hKO (hall z hz)
     have hdd : d * d' ∈ ⁅L, L⁆ := mul_mem hd hd'
     have hoo : o' * (z⁻¹ * (d⁻¹ * l)) ∈ O := mul_mem ho' ho
     have hl : (l : G) = d * d' * (o' * (z⁻¹ * (d⁻¹ * l))) := by
@@ -139,7 +142,7 @@ theorem not_Z_le_Dsub (hS : Sec4Setting G Ω) (hcov : SETwoCoverConj) :
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at hg
   set w : G := (g : G) * C.x * (g : G)⁻¹ with hw
   set o : G := w⁻¹ * (C.x * z₀) with ho
-  have hoQ : Odd (orderOf o) := odd_orderOf_of_mem_oddCoreOf (Subgroup.mem_inf.mp hg).2
+  have hoQ : Odd (orderOf o) := FinalC.odd_orderOf_of_mem_oddCoreOf (Subgroup.mem_inf.mp hg).2
   have hww : w * w = 1 := by
     rw [hw, show (g : G) * C.x * (g : G)⁻¹ * ((g : G) * C.x * (g : G)⁻¹) =
       (g : G) * (C.x * C.x) * (g : G)⁻¹ by group, C.x_mul_self hS, mul_one, mul_inv_cancel]
@@ -286,7 +289,7 @@ theorem IsSplitting.exists_conj (hMc : C.IsSplitting hS Mc) {zx : G} (hzx : zx �
     calc w * w = n * C.x * n⁻¹ * (c * (n * C.x * n⁻¹)) * c := by rw [hw]; group
       _ = n * (C.x * C.x) * n⁻¹ * (c * c) := by rw [h1]; group
       _ = 1 := by rw [C.x_mul_self hS, C.mul_self_eq_one_of_mem_Z hS hcZ]; group
-  obtain ⟨p, hp⟩ := exists_conj_eq_of_odd_mul_inv hr2 hww (odd_orderOf_of_mem_oddCoreOf hQ')
+  obtain ⟨p, hp⟩ := exists_conj_eq_of_odd_mul_inv hr2 hww (FinalC.odd_orderOf_of_mem_oddCoreOf hQ')
   refine ⟨p⁻¹ * n, ?_⟩
   have h1 : n * c = c * n := (hZY c hcZ n hnY).symm
   calc p⁻¹ * n * (C.x * c) * (p⁻¹ * n)⁻¹ = p⁻¹ * (n * C.x * (n⁻¹ * (n * c)) * n⁻¹) * p := by
@@ -362,7 +365,7 @@ theorem IsSplitting.eq_one_of_piM_eq_one (hMc : C.IsSplitting hS Mc) {U : Subgro
     (mem_fixingSubgroup_iff G).mpr ((C.piM_eq_one_iff hS _).mp h1)
   have huQ := hMc.mem_fixCore u (Subgroup.mem_inf.mp (hU.1 hu)).1 huP
   obtain ⟨k, hk⟩ := hU.2.1 ⟨u, hu⟩
-  exact eq_one_of_mem_oddCoreOf huQ (k := k) (by simpa using congrArg Subtype.val hk)
+  exact FinalC.eq_one_of_mem_oddCoreOf huQ (k := k) (by simpa using congrArg Subtype.val hk)
 
 theorem IsSplitting.piM_mem_seRadical (hMc : C.IsSplitting hS Mc) {U : Subgroup G}
     (hU : fusionIsSylowIn 2 U (Mc ⊓ stabilizer G (C.γ : Ω))) {u : G} (hu : u ∈ U) :
@@ -502,7 +505,7 @@ theorem IsSplitting.exists_conj_x_eq (hMc : C.IsSplitting hS Mc) (hxM : C.x ∈ 
     intro h1
     have hcQ := hMc.mem_fixCore c hc ((mem_fixingSubgroup_iff G).mpr
       ((C.piM_eq_one_iff hS _).mp h1))
-    have := odd_orderOf_of_mem_oddCoreOf (mul_mem hcQ hq)
+    have := FinalC.odd_orderOf_of_mem_oddCoreOf (mul_mem hcQ hq)
     rw [hcq] at this
     exact Nat.not_odd_iff_even.mpr even_two this
   have hco : orderOf (C.piM hS ⟨c, hcv⟩) = 2 := orderOf_eq_prime (by rw [pow_two]; exact hc2) hc1
@@ -531,7 +534,7 @@ theorem IsSplitting.exists_conj_x_eq (hMc : C.IsSplitting hS Mc) (hxM : C.x ∈ 
       rw [h2, show c * q * (q⁻¹ * (c⁻¹ * w)) * (c * q)⁻¹ = c * (c⁻¹ * w * q⁻¹) * c⁻¹ by group]
       exact conj_mem_fixCore hcΦ (mul_mem hcw (inv_mem hq))
     rw [show (c * q) * ((c * q)⁻¹ * w) * (c * q)⁻¹ = w * (c * q)⁻¹ by group] at h1
-    exact odd_orderOf_of_mem_oddCoreOf h1
+    exact FinalC.odd_orderOf_of_mem_oddCoreOf h1
   obtain ⟨p, hp⟩ := exists_conj_eq_of_odd_mul_inv hcq2 hww hodd
   refine ⟨p⁻¹ * n, ?_⟩
   calc p⁻¹ * n * C.x * (p⁻¹ * n)⁻¹ = p⁻¹ * w * p := by rw [hw]; group
@@ -580,7 +583,7 @@ theorem x_mem_of_splitting (hS : Sec4Setting G Ω) (Mc : Subgroup G)
   have hxK : C.x ∈ Mc ⊓ stabilizer G (C.γ : Ω) :=
     Subgroup.mem_inf.mpr ⟨hxM, (C.x_smul hS).2.2⟩
   have hx2 : IsPGroup 2 (Subgroup.zpowers C.x) :=
-    isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, pow_two]; exact C.x_mul_self hS)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact C.x_mul_self hS)
   obtain ⟨U, hxU, hU⟩ := exists_fusionIsSylowIn_ge hx2 (Subgroup.zpowers_le.mpr hxK)
   have hxU' : C.x ∈ U := hxU (Subgroup.mem_zpowers _)
   have hUK := hU.1

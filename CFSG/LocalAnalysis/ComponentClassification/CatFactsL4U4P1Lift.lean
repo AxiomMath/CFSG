@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Step7c
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,10 +42,10 @@ theorem exists_component_of_fixed {Q : Subgroup G} {x : G} (hx : x ∈ normalize
   classical
   have hML : Blueprint.LieModel ↥M .PSL 2 3 2 := Or.inl ⟨by decide,
     LocalAnalysis.ComponentInitial.statedClassicalModel_psl_two_nine_of_alternating_six _ hMA⟩
-  have : IsSimpleGroup ↥M := isSimpleGroup_of_lieModel_psl2 hML
+  have : IsSimpleGroup ↥M := Blueprint.LieModel.isSimpleGroup_psl_two hML
   have hMnab := nonabelian_of_lieModel_psl2 hML
-  have hMq : IsQuasisimple ↥M := LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hMnab
-  have hMZ : center ↥M = ⊥ := FooteLit.center_eq_bot_of_isSimpleGroup hMnab
+  have hMq : IsQuasisimple ↥M := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hMnab
+  have hMZ : center ↥M = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hMnab
   have hMp : ⁅M, M⁆ = M := Subgroup.isPerfect_iff.mp hMq.1
   have hM2 : 2 ∣ Nat.card ↥M := even_iff_two_dvd.mp (even_card_of_lieModel_psl2 (by norm_num) hML)
   have : Finite P := Finite.of_surjective _ (C3.piQ_surjective e)
@@ -74,10 +76,10 @@ theorem exists_component_of_fixed {Q : Subgroup G} {x : G} (hx : x ∈ normalize
     CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hCD h1
   have hRM : R ≤ M.comap (C3.piQ e) ⊓ C3.CQ Q x := le_inf hRle hRC
   have h3 : (R.subgroupOf (C3.CQ Q x)).IsSubnormal := by
-    refine CFSG.GroupTheory.isSubnormal_subgroupOf_trans hRM inf_le_right ?_ ?_
+    refine fj_isSubnormal_subgroupOf_trans hRM inf_le_right ?_ ?_
     · apply Subgroup.Normal.isSubnormal
       rw [normal_subgroupOf_iff_le_normalizer hRM]
-      exact inf_le_left.trans (L219.le_normalizer_commutator _ _)
+      exact inf_le_left.trans (Subgroup.normalizer_commutator_ge_right _ _)
     · rwa [inf_subgroupOf_right]
   let g : ↥R →* ↥M := ((C3.piQ e).comp R.subtype).codRestrict M (fun r => hRle r.2)
   have hg : Function.Surjective g := by
@@ -119,7 +121,7 @@ theorem exists_component_of_fixed {Q : Subgroup G} {x : G} (hx : x ∈ normalize
   have eRJ : ↥R ≃* ↥J := R.equivMapOfInjective _ Q.subtype_injective
   have hJq : IsQuasisimple ↥J := LocalCores.isQuasisimple_of_mulEquiv eRJ hRq
   have hJs : (J.subgroupOf (Q ⊓ centralizer {x})).IsSubnormal := C3.isSubnormal_map_subtype h3
-  refine ⟨J, hJC, ?_, Q81.isOfType_of_mulEquiv eRJ hRt⟩
+  refine ⟨J, hJC, ?_, L415.isOfType_of_mulEquiv eRJ hRt⟩
   refine LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2
     ⟨LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hJC).symm hJq, hJs⟩ fun hle => ?_
   have h2J : 2 ∣ Nat.card ↥(J.subgroupOf (Q ⊓ centralizer {x})) := by

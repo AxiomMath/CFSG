@@ -12,6 +12,7 @@ import Certificates.Kernel.J3Coset.ChecksFor0
 import Certificates.Kernel.J3Coset.ChecksFor1
 import Certificates.Kernel.J3Coset.ChecksRec
 import Certificates.Kernel.Sporadic.ON.Gen
+import CFSG.Init.Core
 
 public section
 
@@ -47,15 +48,13 @@ theorem slice_all {f : Nat → Bool} (h : ∀ s < 80, slice f s = true) : ∀ y 
     omega
   rwa [e] at h1
 
-theorem beq_iff' {a b : Nat} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
-
 theorem perm_facts : ∀ y < nn, tb 0 y < nn ∧ tb 0 (tb 0 y) = y ∧ tb 2 y < nn ∧ tb 3 y < nn ∧
     tb 3 (tb 2 y) = y ∧ tb 2 (tb 3 y) = y ∧ tb 8 y < nn ∧ tb 9 y < nn ∧ tb 9 (tb 8 y) = y ∧
     tb 8 (tb 9 y) = y := by
   intro y hy
   have h := slice_all (fun s hs => permAll s hs) y hy
   unfold permPt at h
-  simp only [bAnd_iff, Nat.blt_eq, beq_iff'] at h
+  simp only [bAnd_iff, Nat.blt_eq, CFSG.beq_eq_true] at h
   exact h
 
 theorem rel_facts : ∀ y < nn, ∀ r ∈ rels, wv tb r y = y := fun y hy =>
@@ -65,14 +64,14 @@ theorem k_facts : ∀ y < nn, tb 4 y = wv tb wK1 y ∧ tb 5 y = wv tb wK2 y := b
   intro y hy
   have h := slice_all (fun s hs => kAll s hs) y hy
   unfold kPt at h
-  simp only [bAnd_iff, beq_iff'] at h
+  simp only [bAnd_iff, CFSG.beq_eq_true] at h
   exact h
 
 theorem p_facts : ∀ y < nn, tb 6 y = wv tb wP1 y ∧ tb 7 y = wv tb wP2 y := by
   intro y hy
   have h := slice_all (fun s hs => pAll s hs) y hy
   unfold pPt at h
-  simp only [bAnd_iff, beq_iff'] at h
+  simp only [bAnd_iff, CFSG.beq_eq_true] at h
   exact h
 
 theorem s_facts : ∀ y < nn, tb 8 (tb 0 y) = wv tb phiA (tb 8 y) ∧
@@ -80,7 +79,7 @@ theorem s_facts : ∀ y < nn, tb 8 (tb 0 y) = wv tb phiA (tb 8 y) ∧
   intro y hy
   have h := slice_all (fun s hs => sAll s hs) y hy
   unfold sPt at h
-  simp only [bAnd_iff, beq_iff'] at h
+  simp only [bAnd_iff, CFSG.beq_eq_true] at h
   exact h
 
 theorem forest_facts {f : ℕ} (hf : f < 40) : ∀ p < nn,

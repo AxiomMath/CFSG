@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.P3OrthoOm4
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusFive
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,21 +11,9 @@ namespace CFSG.RankThree.GF2n.Stroth80
 open CFSG.Quasithin.G11.P3Ortho.Om4
 open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
 
-theorem rho'_apply {K : Type} [Field K]
-    (z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K)
-    (X : Matrix (Fin 2) (Fin 2) K) :
-    rho' K z X = (z.1 : Matrix (Fin 2) (Fin 2) K) * X *
-      ((z.2⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) := by
-  have h1 : rho' K z X = (specialRho z).val X := rfl
-  rw [h1, specialRho_apply]
-
 theorem specialLinearGroup_transpose_one {K : Type} [Field K] :
     (1 : Matrix.SpecialLinearGroup (Fin 2) K).transpose = 1 :=
   Subtype.ext (by simp)
-
-theorem specialLinearGroup_transpose_transpose {K : Type} [Field K]
-    (A : Matrix.SpecialLinearGroup (Fin 2) K) : A.transpose.transpose = A :=
-  Subtype.ext (Matrix.transpose_transpose _)
 
 theorem tau_conj_rho' {K : Type} [Field K] (A B : Matrix.SpecialLinearGroup (Fin 2) K) :
     (tau (K := K)).val * rho' K (A, B) * ((tau (K := K)).val)⁻¹ =
@@ -34,7 +23,7 @@ theorem tau_conj_rho' {K : Type} [Field K] (A B : Matrix.SpecialLinearGroup (Fin
   rw [hinv]
   apply LinearEquiv.ext
   intro X
-  simp only [mul_apply_eq_comp, tau_apply, rho'_apply, inv_inv,
+  simp only [mul_apply_eq_comp, tau_apply, Quasithin.G11.P5.rho'_apply, inv_inv,
     Matrix.SpecialLinearGroup.coe_transpose, Matrix.transpose_mul, Matrix.transpose_transpose,
     Matrix.mul_assoc]
 
@@ -62,12 +51,12 @@ theorem tau_invariant_normal_eq {K : Type} [Field K] [Finite K] [CharP K 2]
     apply hA₀
     have h1 : A₀.transpose = 1 := inv_eq_one.mp h
     have h2 := congrArg Matrix.SpecialLinearGroup.transpose h1
-    rwa [specialLinearGroup_transpose_transpose, specialLinearGroup_transpose_one] at h2
+    rwa [sl_transpose_transpose, specialLinearGroup_transpose_one] at h2
   have hA₀i : (A₀⁻¹).transpose ≠ 1 := by
     intro h
     apply hA₀
     have h2 := congrArg Matrix.SpecialLinearGroup.transpose h
-    rw [specialLinearGroup_transpose_transpose, specialLinearGroup_transpose_one] at h2
+    rw [sl_transpose_transpose, specialLinearGroup_transpose_one] at h2
     exact inv_eq_one.mp h2
   rcases CFSG.LocalAnalysis.EvenBN.Common.normal_sl2_prod_eq h4 hNn with h | h | h | h
   · left

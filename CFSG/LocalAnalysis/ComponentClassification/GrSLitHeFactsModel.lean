@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeLayerModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixTwoBCent
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectFixedCentralQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeTransport
+import CFSG.Sporadic.Schreier.PairHeClassesBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -49,8 +53,8 @@ theorem mem_center_trS_iff {X' : Type} [Group X'] {L' : Subgroup X'} (φ : ↥L 
     {A : Subgroup X} (hA : A ≤ L) (x : ↥L) :
     (φ x : X') ∈ (center ↥(HeT.trS φ A)).map (HeT.trS φ A).subtype ↔
       (x : X) ∈ (center ↥A).map A.subtype := by
-  rw [LocalAnalysis.ComponentInitial.mem_map_center_iff,
-    LocalAnalysis.ComponentInitial.mem_map_center_iff]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype,
+    Quasithin.SteinbergBQ.mem_map_center_subtype]
   constructor
   · rintro ⟨hx, hc⟩
     refine ⟨HeT.mem_of_mem_trS φ hx, fun e he => ?_⟩
@@ -70,7 +74,7 @@ theorem orderOf_of_mem_conjClass
     {p : Equiv.Perm (Fin 8330)}
     (hp : p ∈ conjClass heP (heGenPerm 0)) : orderOf p = 2 := by
   obtain ⟨c, -, rfl⟩ := hp
-  rw [orderOf_conj_eq, orderOf_heA0]
+  rw [Monster.GMS.orderOf_conj_aux, Sporadic.Schreier.orderOf_heGenPerm_zero]
 
 
 @[expose] noncomputable def toP (e : ↥L ≃* Blueprint.NativeSporadic.He) : ↥L ≃* ↥heP :=
@@ -132,7 +136,7 @@ theorem heldTwoALayerFact : HeldTwoALayerFact := by
   let ι : ↥(gsFixedLayer L u) ≃* ↥(gsFixedLayer heP (heGenPerm 0)) :=
     (HeT.trEquiv φ ((gsFixedLayer_le_inf L u).trans inf_le_left)).trans
       (MulEquiv.subgroupCongr hK)
-  refine ⟨?_, LieType.CurtisTits.lieModel_of_mulEquiv (Sol78.centerQuotCongr ι).symm ht⟩
+  refine ⟨?_, Blueprint.LieModel.of_mulEquiv (Sol78.centerQuotCongr ι).symm ht⟩
   have : Group.IsPerfect ↥(gsFixedLayer heP (heGenPerm 0)) := isPerfect_iff.mpr hp
   exact isPerfect_iff.mp (Group.IsPerfect.ofSurjective (f := ι.symm.toMonoidHom)
     ι.symm.surjective)

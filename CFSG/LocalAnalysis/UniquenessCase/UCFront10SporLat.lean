@@ -16,6 +16,7 @@ public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.LocalAnalysis.RankThreeUC.Asc1930
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import Certificates.Kernel.RuDc.Facts
 
 public section
 
@@ -43,7 +44,7 @@ theorem k105SporAt_J2 :
   have e : CFSG.Blueprint.NativeSporadic.Carrier .J2 ≃* ↥CFSG.Sporadic.J2.J :=
     CFSG.Sporadic.J2.nativeEquiv
   have hS : Nat.card ↥CFSG.Quasithin.A312J2.j2CtxA.S = 2 ^ 7 :=
-    CFSG.Quasithin.H13.NQCat.T513P.card_of_isSylowTwoOf_top CFSG.Quasithin.A312J2.j2A_sylow
+    Quasithin.ModH.card_eq_pow_of_isSylowTwoOf_top CFSG.Quasithin.A312J2.j2A_sylow
       (m := 4725) (by rw [CFSG.Sporadic.J2.card_J]; norm_num) (by decide)
   exact k105SporAt_of_list (s := .J2) CFSG.Quasithin.A312J2.j2A_sylow
     (CFSG.Quasithin.E2P.SporB.lat_all _ CFSG.Quasithin.A312J2.j2A_hL)
@@ -55,7 +56,7 @@ open CFSG.Sporadic.HS.Native (hsData) in
 theorem k105SporAt_HS :
     K105SporAt .HS := by
   have e : CFSG.Blueprint.NativeSporadic.Carrier .HS ≃* ↥(J hsData) :=
-    seedEquiv hs_facts.toBaseFacts
+    seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts
   exact k105SporAt_of_list (s := .HS) (hs_S_sylow hsLat_of_cert) (L := #[1, 15, 21, 3, 3])
     (hs_complete hsLat_of_cert)
     (fun j hj => by rw [hs_card_S hsLat_of_cert]; exact hs_member_card hsLat_of_cert j hj)
@@ -70,16 +71,16 @@ theorem k105SporAt_He :
   exact k105SporAt_of_list (s := .He) (he_S_sylow hHe)
     (L := #[1, 3, 9, 135, 135, 9, 3, 21, 3, 9, 3]) (he_complete hHe)
     (fun j hj => by rw [he_card_S hHe]; exact he_member_card hHe j hj) (by decide)
-    (N := 3935925) (by rw [he_card, he_card_S hHe]; ring) (by norm_num) e
+    (N := 3935925) (by rw [KD.HeDc.he_card, he_card_S hHe]; ring) (by norm_num) e
 
 open CFSG.QuasithinUnique.Ch1.SporLat.Ru in
 open CFSG.Sporadic.Ru.Native (ruData) in
 theorem k105SporAt_Ru :
     K105SporAt .Ru := by
   have e : CFSG.Blueprint.NativeSporadic.Carrier .Ru ≃* ↥(J ruData) :=
-    seedEquiv ru_facts.toBaseFacts
+    seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts
   exact k105SporAt_of_list (s := .Ru) ru_S_sylow (L := #[1, 15, 21, 3, 3]) ru_complete
     (fun j hj => by rw [ru_card_S]; exact ru_member_card j hj) (by decide) (N := 8906625)
-    (by norm_num [ru_card, ru_card_S]) (by norm_num) e
+    (by norm_num [RuK.ru_card, ru_card_S]) (by norm_num) e
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.F10

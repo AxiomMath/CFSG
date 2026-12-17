@@ -21,6 +21,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4Mdl117GCoc
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117GSpan
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Gen
 public import CFSG.ClassicalInvolution.Q3.TL4ModelFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,32 +33,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTi
 open CFSG.ClassicalInvolution.Q3.TC.Thin hiding centMembers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem e16f_exists_mul_of_mem_sup {K K' : Subgroup G}
-    (hc : ∀ x ∈ K, ∀ y ∈ K', x * y = y * x) {x : G} (hx : x ∈ K ⊔ K') :
-    ∃ k ∈ K, ∃ k' ∈ K', k * k' = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, K'.one_mem, mul_one y⟩
-    · exact ⟨1, K.one_mem, y, hy, one_mul y⟩
-  | one => exact ⟨1, K.one_mem, 1, K'.one_mem, one_mul 1⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨k₁, hk₁, k₁', hk₁', rfl⟩ := hx
-    obtain ⟨k₂, hk₂, k₂', hk₂', rfl⟩ := hy
-    refine ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, k₁' * k₂', K'.mul_mem hk₁' hk₂', ?_⟩
-    calc k₁ * k₂ * (k₁' * k₂') = k₁ * (k₂ * k₁') * k₂' := by group
-      _ = k₁ * (k₁' * k₂) * k₂' := by rw [hc k₂ hk₂ k₁' hk₁']
-      _ = k₁ * k₁' * (k₂ * k₂') := by group
-  | inv x _ hx =>
-    obtain ⟨k, hk, k', hk', rfl⟩ := hx
-    refine ⟨k⁻¹, K.inv_mem hk, k'⁻¹, K'.inv_mem hk', ?_⟩
-    have hcomm : k⁻¹ * k'⁻¹ = k'⁻¹ * k⁻¹ := by
-      have h := congrArg (fun t : G => t⁻¹) (hc k hk k' hk').symm
-      simpa only [mul_inv_rev] using h
-    rw [hcomm, mul_inv_rev]
 
 omit [Finite G] in
 private theorem e16f_conjSub_le_centralizer {n a : G} {A : Subgroup G} (hn : n * a = a * n)
@@ -78,124 +54,6 @@ private theorem e16f_conjSub_le_centralizer {n a : G} {A : Subgroup G} (hn : n *
     _ = (n * a) * (n⁻¹ * m * n) * n⁻¹ := by group
     _ = (a * n) * (n⁻¹ * m * n) * n⁻¹ := by rw [hn]
     _ = a * m := by group
-
-omit [Finite G] in
-private theorem e16f_comm_of_isUniqueInvolution {K : Subgroup G} {z τ : G}
-    (hz : IsUniqueInvolution K z) (hτ : τ ∈ K) : τ * z = z * τ := by
-  have hw : τ * z * τ⁻¹ ∈ K := K.mul_mem (K.mul_mem hτ hz.mem) (K.inv_mem hτ)
-  have hsq : τ * z * τ⁻¹ * (τ * z * τ⁻¹) = 1 := by
-    calc τ * z * τ⁻¹ * (τ * z * τ⁻¹) = τ * (z * z) * τ⁻¹ := by group
-      _ = 1 := by rw [hz.sq]; group
-  rcases hz.unique _ hw hsq with h1 | h1
-  · have hz1 : z = 1 := by
-      calc z = τ⁻¹ * (τ * z * τ⁻¹) * τ := by group
-        _ = 1 := by rw [h1]; group
-    exact absurd hz1 hz.ne_one
-  · calc τ * z = τ * z * τ⁻¹ * τ := by group
-      _ = z * τ := by rw [h1]
-
-omit [Finite G] in
-private theorem e16f_odd_eq_sq_pow {y : G} (hy : Odd (orderOf y)) :
-    y = (y * y) ^ ((orderOf y + 1) / 2) := by
-  obtain ⟨k, hk⟩ : ∃ k, (orderOf y + 1) / 2 = k := ⟨_, rfl⟩
-  rw [hk]
-  have h2 : orderOf y + 1 = 2 * k := by
-    obtain ⟨m, hm⟩ := hy
-    omega
-  calc y = y ^ (orderOf y + 1) := by rw [pow_succ, pow_orderOf_eq_one, one_mul]
-    _ = (y * y) ^ k := by rw [h2, pow_mul, pow_two]
-
-omit [Finite G] in
-private theorem e16f_commute_of_sq {y x : G} (hy : Odd (orderOf y)) (h : y * y * x = x * (y * y)) :
-    y * x = x * y := by
-  have hc : Commute (y * y) x := h
-  have hc' : Commute ((y * y) ^ ((orderOf y + 1) / 2)) x := hc.pow_left _
-  rw [← e16f_odd_eq_sq_pow hy] at hc'
-  exact hc'
-
-omit [Finite G] in
-private theorem e16f_odd_comm_cyclic {U : Subgroup G} (hcyc : IsCyclic U) (h4 : Nat.card U = 4)
-    {y : G} (hy : Odd (orderOf y)) (hyU : ∀ u ∈ U, y * u * y⁻¹ ∈ U) :
-    ∀ u ∈ U, y * u = u * y := by
-  obtain ⟨g, hg⟩ := hcyc.exists_generator
-  have hgU : (g : G) ∈ U := g.2
-  have hgorder : orderOf (g : G) = 4 := by
-    rw [orderOf_submonoid, orderOf_eq_card_of_forall_mem_zpowers hg, h4]
-  have hgen : ∀ u ∈ U, ∃ k : ℤ, (g : G) ^ k = u := by
-    intro u hu
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨u, hu⟩)
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-  have hg4 : (g : G) ^ 4 = 1 := by rw [← hgorder]; exact pow_orderOf_eq_one _
-  obtain ⟨k, hk⟩ := hgen _ (hyU _ hgU)
-  have hk4 : y * (g : G) * y⁻¹ = (g : G) ^ (k % 4) := by
-    have e4 := zpow_mod_orderOf (g : G) k
-    rw [hgorder] at e4
-    norm_num at e4
-    rw [e4, hk]
-  have hcomm : y * (g : G) = (g : G) * y := by
-    have hr : k % 4 = 0 ∨ k % 4 = 1 ∨ k % 4 = 2 ∨ k % 4 = 3 := by omega
-    rcases hr with h0 | h1 | h2 | h3
-    · exfalso
-      rw [h0, zpow_zero] at hk4
-      have : (g : G) = 1 := by
-        calc (g : G) = y⁻¹ * (y * (g : G) * y⁻¹) * y := by group
-          _ = 1 := by rw [hk4]; group
-      rw [this, orderOf_one] at hgorder
-      norm_num at hgorder
-    · rw [h1, zpow_one] at hk4
-      calc y * (g : G) = (y * (g : G) * y⁻¹) * y := by group
-        _ = (g : G) * y := by rw [hk4]
-    · exfalso
-      rw [h2, zpow_ofNat] at hk4
-      have e : y * (g : G) ^ 2 * y⁻¹ = (y * (g : G) * y⁻¹) ^ 2 := by
-        rw [pow_two, pow_two]; group
-      have h4' : ((g : G) ^ 2) ^ 2 = 1 := by
-        calc ((g : G) ^ 2) ^ 2 = (g : G) ^ 4 := by rw [← pow_mul]
-          _ = 1 := hg4
-      have hsq : (g : G) ^ 2 = 1 := by
-        have h5 : y * (g : G) ^ 2 * y⁻¹ = 1 := by rw [e, hk4, h4']
-        calc (g : G) ^ 2 = y⁻¹ * (y * (g : G) ^ 2 * y⁻¹) * y := by group
-          _ = 1 := by rw [h5]; group
-      have hd := orderOf_dvd_of_pow_eq_one hsq
-      rw [hgorder] at hd
-      norm_num at hd
-    · rw [h3, zpow_ofNat] at hk4
-      have hyg : y * (g : G) = (g : G) ^ 3 * y := by
-        calc y * (g : G) = (y * (g : G) * y⁻¹) * y := by group
-          _ = (g : G) ^ 3 * y := by rw [hk4]
-      have hyg3 : y * (g : G) ^ 3 = (g : G) ^ 9 * y := by
-        calc y * (g : G) ^ 3 = (y * (g : G)) * (g : G) ^ 2 := by group
-          _ = ((g : G) ^ 3 * y) * (g : G) ^ 2 := by rw [hyg]
-          _ = (g : G) ^ 3 * (y * (g : G)) * (g : G) := by rw [pow_two]; group
-          _ = (g : G) ^ 3 * ((g : G) ^ 3 * y) * (g : G) := by rw [hyg]
-          _ = (g : G) ^ 6 * (y * (g : G)) := by group
-          _ = (g : G) ^ 6 * ((g : G) ^ 3 * y) := by rw [hyg]
-          _ = (g : G) ^ 9 * y := by group
-      have h9 : (g : G) ^ 9 = (g : G) := by
-        calc (g : G) ^ 9 = ((g : G) ^ 4) ^ 2 * (g : G) := by group
-          _ = (g : G) := by rw [hg4, one_pow, one_mul]
-      have hyy : y * y * (g : G) = (g : G) * (y * y) := by
-        calc y * y * (g : G) = y * (y * (g : G)) := by group
-          _ = y * ((g : G) ^ 3 * y) := by rw [hyg]
-          _ = (y * (g : G) ^ 3) * y := by group
-          _ = ((g : G) ^ 9 * y) * y := by rw [hyg3]
-          _ = (g : G) ^ 9 * (y * y) := by group
-          _ = (g : G) * (y * y) := by rw [h9]
-      have hyc := e16f_commute_of_sq hy hyy
-      have hfix : y * (g : G) * y⁻¹ = (g : G) := by
-        rw [hyc]; group
-      rw [hfix] at hk4
-      exfalso
-      have hsq : (g : G) ^ 2 = 1 := by
-        calc (g : G) ^ 2 = (g : G) ^ 3 * (g : G)⁻¹ := by group
-          _ = (g : G) * (g : G)⁻¹ := by rw [← hk4]
-          _ = 1 := by group
-      have hd := orderOf_dvd_of_pow_eq_one hsq
-      rw [hgorder] at hd
-      norm_num at hd
-  intro u hu
-  obtain ⟨j, rfl⟩ := hgen u hu
-  exact (Commute.zpow_right (show Commute y (g : G) from hcomm) j).eq
 
 private theorem e16f_card_fixed_mod_three {J : Subgroup G} (hJ : Nat.card J = 8) {y : G}
     (hy3 : y ^ 3 = 1) (hyJ : ∀ j ∈ J, y * j * y⁻¹ ∈ J) :
@@ -245,28 +103,6 @@ private theorem e16f_card_fixed_mod_three {J : Subgroup G} (hJ : Nat.card J = 8)
   rw [hcardJ] at key
   unfold Nat.ModEq at key
   omega
-
-omit [Finite G] in
-private theorem e16f_mem_normalizer_of_le_centralizer {R : Subgroup G} {w : G}
-    (h : R ≤ Subgroup.centralizer ({w} : Set G)) : w ∈ Subgroup.normalizer (R : Set G) := by
-  refine mem_normalizer_iff_conjSub_eq.mpr ?_
-  ext x
-  rw [mem_conjSub_iff]
-  constructor
-  · intro hx
-    have hc := Subgroup.mem_centralizer_singleton_iff.mp (h hx)
-    have e1 : w⁻¹ * x * w = x := by
-      apply mul_right_cancel (b := w)
-      calc w⁻¹ * x * w * w = w * (w⁻¹ * x * w) := hc
-        _ = x * w := by group
-    rw [e1] at hx
-    exact hx
-  · intro hx
-    have hc := Subgroup.mem_centralizer_singleton_iff.mp (h hx)
-    have e2 : w⁻¹ * x * w = x := by
-      rw [mul_assoc, hc, ← mul_assoc, inv_mul_cancel, one_mul]
-    rw [e2]
-    exact hx
 
 private theorem e16f_klein {V : Type*} [CommGroup V] {a b : V} (ha : a * a = 1) (hb : b * b = 1) :
     ∀ p ∈ ({a, b, a * b} : Set V), ∀ q ∈ ({a, b, a * b} : Set V),
@@ -458,7 +294,7 @@ theorem not_mem_centMembers_u (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) (_h9
     TC.Thin.twin_comm hΩ h.thmD.two hs.mem hs.mem_twin.1 hs.ne hs.isInv hs.mem_twin.2
   have hq : IsQuatSub K :=
     Sec6Gen.isQuatSub_of_mem_RSet hΩ (TC.mem_RSet_of_isPGroup hs.mem (h.thmD.two K hs.mem))
-  obtain ⟨k, hk, k', hk', hkk'⟩ := e16f_exists_mul_of_mem_sup hcomm hd.hu
+  obtain ⟨k, hk, k', hk', hkk'⟩ := exists_mul_of_mem_sup' hcomm hd.hu
   have hkc : ∀ y ∈ K, k * y = y * k := by
     intro y hy
     have h1 : y * (k * k') = k * k' * y := by
@@ -616,7 +452,7 @@ theorem centMembers_ne_pair_of_tight (c : Sit16 Ω K K' W z u e g) (h : EndHyp �
         exact hJtw ⟨hJm, z, hs.isInv, htz ▸ hJt⟩
       have hτt := conj_involution_eq_mul h hJm hstarK hJn' hJt hs.isInv hτK hτN
       have hτC : τ ∈ Subgroup.centralizer ({z} : Set G) :=
-        Subgroup.mem_centralizer_singleton_iff.mpr (e16f_comm_of_isUniqueInvolution hs.isInv hτK)
+        Subgroup.mem_centralizer_singleton_iff.mpr (e15i_central hs.isInv hτK)
       have hx3 : x = z * (u * e) := h1
       exact hyt τ hτC (hx3.trans (hτt.trans hzt_comm).symm)
 
@@ -809,7 +645,7 @@ theorem false_of_aeIdent_of_tight (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω) 
       rw [conjSub_mul, conjSub_mul, hyinvK, hwK, hyK]
   have hodd : Odd (orderOf (y : G)) :=
     Odd.of_dvd_nat (by decide) (orderOf_dvd_of_pow_eq_one hy3G)
-  have hycU := e16f_odd_comm_cyclic hcycU hU4 hodd hyU
+  have hycU := EndHyp.e15c_odd_comm_cyclic hcycU hU4 hodd hyU
   have hJ8 : Nat.card (conjSub g K) = 8 := by rw [h.thmD.card _ hJm]; norm_num
   have hUF : conjSub g K ⊓ Subgroup.normalizer ((K : Subgroup G) : Set G) ≤
       conjSub g K ⊓ Subgroup.centralizer ({(y : G)} : Set G) := fun w hw =>
@@ -936,12 +772,12 @@ theorem gridData_of_tight [hh : Fact (EndHyp Ω)] [h9 : Fact (Perp9 Ω)]
   have hcomm : ∀ x ∈ K, ∀ y ∈ K', x * y = y * x :=
     TC.Thin.twin_comm hΩ h.thmD.two hs.mem hs.mem_twin.1 hs.ne hs.isInv hs.mem_twin.2
   have hK'N : K' ≤ Subgroup.normalizer ((K : Subgroup G) : Set G) := fun k' hk' =>
-    e16f_mem_normalizer_of_le_centralizer (fun k hk =>
+    u1cb1_c_mem (fun k hk =>
       Subgroup.mem_centralizer_singleton_iff.mpr (hcomm k hk k' hk'))
   have hu_N : u ∈ Subgroup.normalizer ((K : Subgroup G) : Set G) :=
     (sup_le Subgroup.le_normalizer hK'N) hd.hu
   have hUEN : u * e ∈ Subgroup.normalizer ((K : Subgroup G) : Set G) :=
-    Subgroup.mul_mem _ hu_N (e16f_mem_normalizer_of_le_centralizer hKe)
+    Subgroup.mul_mem _ hu_N (u1cb1_c_mem hKe)
   have hmemZ : ∀ a : G, a ∈ zSet Ω → a ∈ zGroup Ω := fun a ha => by
     obtain ⟨L, hL, hu⟩ := ha
     exact Subgroup.subset_closure ⟨L, hL, hu⟩
@@ -1055,7 +891,7 @@ theorem gridData_of_tight [hh : Fact (EndHyp Ω)] [h9 : Fact (Perp9 Ω)]
     have hRe : R ≤ Subgroup.centralizer ({e} : Set G) := c.dSet_le_centralizer R hR
     have hRN : ee.1 ∈ Subgroup.normalizer (R : Set G) := by
       rw [hee]
-      exact e16f_mem_normalizer_of_le_centralizer hRe
+      exact u1cb1_c_mem hRe
     exact (hbf.spec R (h.mem_dSet_iff.mp hR).1 q hRu ee).mpr hRN
   have hzt_comm : u * e * z = z * (u * e) := hDab _ hUED z hzD
   have hzz_sq : z * (z * (u * e)) = u * e := by rw [← mul_assoc, hs.isInv.sq, one_mul]
@@ -1139,7 +975,7 @@ theorem gridData_of_tight [hh : Fact (EndHyp Ω)] [h9 : Fact (Perp9 Ω)]
       bf q aq = 0 → bf ee aq = 0 := by
     intro q aq v hqq' hR hv hqa
     obtain ⟨R, hRc, hRu⟩ := hR
-    have hRN : v ∈ Subgroup.normalizer (R : Set G) := e16f_mem_normalizer_of_le_centralizer hRc.2
+    have hRN : v ∈ Subgroup.normalizer (R : Set G) := u1cb1_c_mem hRc.2
     have h1 : bf (ee * q) aq = 0 :=
       (hbf.spec R hRc.1 aq hRu (ee * q)).mpr (by rw [hv]; exact hRN)
     have h2 : ee = ee * q * q := by rw [mul_assoc, hqq', mul_one]
@@ -1403,7 +1239,7 @@ theorem exists_member_centralizer_not_normalizer (c : Sit16 Ω K K' W z u e g) (
   have hUED : u * e ∈ zGroup Ω := (zGroup Ω).mul_mem huD heD
   obtain ⟨x, hG⟩ := c.gridData_of_tight h13 hbf hcon ⟨z, hzD⟩ ⟨u * e, hUED⟩ ⟨e, heD⟩
     rfl rfl rfl
-  exact Polar.false_of_gridData (IsEndForm.sympForm hbf) hPS (EndHyp.closure_zPoints Ω) h64 hG
+  exact Polar.false_of_gridData (IsEndForm.sympForm hbf) hPS (e15f_closure_zPoints Ω) h64 hG
 
 end Sit16
 

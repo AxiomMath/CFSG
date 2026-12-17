@@ -80,7 +80,7 @@ theorem card_inf_fixV_twist_sq_le (hK : Nat.card K = (2 ^ n) ^ 2) (A : GL (Fin 3
   set C := U ⊓ fixV (Subgroup.zpowers (rhoT hK A * fldAut σ)) with hC
   have hfix : ∀ X : HMod n K, X ∈ C →
       tw n (A : Matrix (Fin 3) (Fin 3) K) ((mat X).map σ) = mat X := fun X hX => by
-    have h := congrArg mat (mem_fixV_zpowers_iff.mp hX.2)
+    have h := congrArg mat (mem_fixV_zpowers_iff_apply.mp hX.2)
     rwa [MulAut.mul_apply, mat_rhoT, mat_fldAut] at h
   let G : ↥C × ↥C → ↥U := fun p =>
     ⟨(p.1 : HMod n K) * smulH hc (p.2 : HMod n K), U.mul_mem p.1.2.1 (hU _ p.2.2.1)⟩
@@ -121,10 +121,6 @@ theorem card_inf_fixV_twist_sq_le (hK : Nat.card K = (2 ^ n) ^ 2) (A : GL (Fin 3
   rw [Nat.card_prod] at hle
   rw [sq]
   exact hle
-
-theorem fixV_sup_eq {W : Type*} [CommGroup W] (X Y : Subgroup (MulAut W)) :
-    fixV (X ⊔ Y) = fixV X ⊓ fixV Y :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq X Y
 
 theorem smulH_mem_blkW {c : K} (hc : bar n c = c) {X : HMod n K} (hX : X ∈ blkW n K) :
     smulH hc X ∈ blkW n K := by
@@ -176,7 +172,7 @@ theorem card_blkW_fixV (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {x : MulAu
     have hent : ∀ X ∈ blkW n K ⊓ fixV (Subgroup.zpowers (rhoT hK A)), ∀ i j : Fin 3,
         (M * mat X * (conjM n M)ᵀ) i j = mat X i j := by
       intro X hX i j
-      have h := congrArg mat (mem_fixV_zpowers_iff.mp hX.2)
+      have h := congrArg mat (mem_fixV_zpowers_iff_apply.mp hX.2)
       rw [mat_rhoT] at h
       exact congrFun (congrFun h i) j
     by_cases hsc : M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = M 0 0
@@ -196,14 +192,14 @@ theorem card_blkW_fixV (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {x : MulAu
       · right; left
         rw [← hcardB]
         have heq : blkW n K ⊓ fixV (Subgroup.zpowers (rhoT hK A)) = blkW n K := by
-          refine inf_eq_left.mpr fun X hX => mem_fixV_zpowers_iff.mpr (mat_injective ?_)
+          refine inf_eq_left.mpr fun X hX => mem_fixV_zpowers_iff_apply.mpr (mat_injective ?_)
           rw [hmul X hX, hN, one_smul]
         rw [heq]
       · left
         have hbot : blkW n K ⊓ fixV (Subgroup.zpowers (rhoT hK A)) = ⊥ := by
           refine (Subgroup.eq_bot_iff_forall _).2 fun X hX => ?_
           have h1 := hmul X hX.1
-          rw [mem_fixV_zpowers_iff.mp hX.2] at h1
+          rw [mem_fixV_zpowers_iff_apply.mp hX.2] at h1
           apply mat_injective
           rw [mat_one]
           have h2 : (M 0 0 * bar n (M 0 0) - 1) • mat X = 0 := by
@@ -318,7 +314,7 @@ theorem card_fixV_sup_ne (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
       rfl
     have hcardeq : Nat.card ↥(fixV (A ⊔ Subgroup.zpowers x)) =
         Nat.card ↥(blkW n K ⊓ fixV (Subgroup.zpowers x')) := by
-      rw [← card_fixV_map_conj (rho hK g), ← hcdef, hmap, fixV_sup_eq, fixV_rhoQ2 hn hK]
+      rw [← card_fixV_map_conj (rho hK g), ← hcdef, hmap, RankThree.S4Free.Stell.fixV_sup_eq_inf, fixV_rhoQ2 hn hK]
     rw [hcardeq]
     have hq4 : 2 ^ (3 * n) < 2 ^ (4 * n) := Nat.pow_lt_pow_right (by norm_num) (by omega)
     have hq2 : 2 ^ (2 * n) < 2 ^ (3 * n) := Nat.pow_lt_pow_right (by norm_num) (by omega)

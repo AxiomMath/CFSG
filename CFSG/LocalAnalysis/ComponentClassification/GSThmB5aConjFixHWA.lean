@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aConjFix
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bBasicHW
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,24 +51,6 @@ theorem V_le_layerIn_centralizer : h.V ≤ layerIn (centralizer (h.B : Set H)) :
   rw [LBalance.Asm.lBalancePLayer_eq_map, LBalance.Asm.lBalancePLayer_eq_map] at h1
   exact h1
 
-theorem V_le_centralizer : h.V ≤ centralizer (h.B : Set H) :=
-  (V_le_layerIn_centralizer h).trans (map_subtype_le _)
-
-theorem a_not_mem_B : h.a ∉ h.B := by
-  intro haB
-  have hcomm : ⁅h.V, zpowers h.a⁆ = ⊥ := by
-    rw [commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_eq]
-    exact (V_le_centralizer h).trans (centralizer_le (Set.singleton_subset_iff.mpr haB))
-  rw [h.commutator_eq] at hcomm
-  exact fixedLayer_ne_bot h (le_bot_iff.mp (hcomm ▸ fixedLayer_le_V h))
-
-theorem conj_mem_P {s y : H} (hs : s ∈ h.S) (hy : y ∈ h.P) : s * y * s⁻¹ ∈ h.P := by
-  obtain ⟨hyS, hyC⟩ := mem_inf.mp hy
-  have hsJ : s⁻¹ ∈ normalizer (h.J : Set H) := (mem_inf.mp (h.S_le (inv_mem hs))).2
-  have h1 := conj_mem_coreActionKernel hsJ hyC
-  rw [inv_inv] at h1
-  exact mem_inf.mpr ⟨mul_mem (mul_mem hs hyS) (inv_mem hs), h1⟩
-
 end B5aHW
 
 namespace Hyp52W
@@ -78,7 +61,7 @@ theorem wbarImage_conjugate (X : Subgroup H) {y : H} (hy : y ∈ h.W) :
     wbarImage h.B (conjugate X y) = conjugate (wbarImage h.B X) (wbarMk h.B ⟨y, hy⟩) := by
   unfold wbarImage
   rw [show (conjugate X y).subgroupOf h.W = conjugate (X.subgroupOf h.W) ⟨y, hy⟩ from
-    (conjugate_subgroupOf_eq _ h.W ⟨y, hy⟩).symm, map_conjugate]
+    (conjugate_subgroupOf_eq _ h.W ⟨y, hy⟩).symm, Quasithin.H13.NQRigid.map_conjugate_hom]
 
 theorem wbarImage_commutator_eq_bot_of_layer (hBC : ProperSectionB.KGroupBConclusion ↥h.W)
     {E : Subgroup H} (hBE : h.B ≤ E) (hEW : E ≤ h.W) (hE2 : IsPGroup 2 E) {X Y : Subgroup H}
@@ -92,7 +75,7 @@ theorem wbarImage_commutator_eq_bot_of_layer (hBC : ProperSectionB.KGroupBConclu
     (centralizer_le (SetLike.coe_subset_coe.mpr hBE)).trans (centralizer_le_normalizer _)
   have hHcNWE : Hc ≤ NWE := le_inf hHcW (centralizer_le_normalizer _)
   have hNWEn : NWE ≤ normalizer (Hc : Set H) := fun y hy =>
-    B5a.mem_normalizer_centralizer (mem_inf.mp hy).2
+    mem_normalizer_centralizer_of_mem (mem_inf.mp hy).2
   have hlay : layerIn Hc ≤ layerIn NWE := by
     have : (Hc.subgroupOf NWE).Normal := (normal_subgroupOf_iff_le_normalizer hHcNWE).mpr hNWEn
     have h1 := LBalance.pLayer_relative_normal_mono 2 Hc NWE hHcNWE
@@ -109,7 +92,7 @@ theorem wbarImage_commutator_eq_bot_of_layer (hBC : ProperSectionB.KGroupBConclu
       exact mem_bot.mpr (congrArg Subtype.val this)
     have hE'2 : IsPGroup 2 (E.subgroupOf h.W) := hE2.comap_subtype
     have h1 := (hBC.2.2 (E.subgroupOf h.W) hE' hE'2).1
-    rw [← subgroupOf_normalizer_eq hEW, B5a.assembly_oddCore_eq, B5a.assembly_oddCore_eq] at h1
+    rw [← subgroupOf_normalizer_eq hEW, Assembly.Dichotomy.oddCore_eq_pPrimeCore, Assembly.Dichotomy.oddCore_eq_pPrimeCore] at h1
     have h2 := map_mono (f := h.W.subtype) h1
     rw [map_commutator, UnbalancedCorr.map_pLayer_subgroupOf_eq, B5a.map_oddCoreIn_subgroupOf]
       at h2
@@ -193,7 +176,7 @@ theorem conj_fix_one (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
       have : (⟨y, hy⟩ : Y₁) ∈ h.B.subgroupOf Y₁ := htop ▸ mem_top _
       exact this
     obtain ⟨y, hyN, hyB⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hsub)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hsub)
     rw [← subgroupOf_normalizer_eq hBY] at hyN
     refine lt_of_le_of_ne (le_inf hBY le_normalizer) fun heq => hyB ?_
     have : (y : H) ∈ E := mem_inf.mpr ⟨y.2, hyN⟩
@@ -218,7 +201,7 @@ theorem conj_fix_one (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
     change GSLit.fixedLayer (conjugate h.J e) (conjugate E e) = _
     rw [conjugate_eq_of_mem_normalizer heJ, conjugate_eq_of_mem_normalizer heNE]
   have heJE : e ∈ normalizer (GSLit.fixedLayer h.J E : Set H) :=
-    mem_normalizer_of_conjugate_eq hJEe
+    LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hJEe
   have hLe : conjugate L e = L := by
     obtain ⟨hLeN, hLec⟩ := OddQuot.isPComponent_conjugate_subgroupOf heNE hLN hLc
     have hsup' : GSLit.fixedLayer h.J E ⊔ oddCoreIn (conjugate L e) = conjugate L e := by
@@ -227,7 +210,7 @@ theorem conj_fix_one (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
         (oddCoreIn L).map (MulAut.conj e⁻¹).toMonoidHom = L.map (MulAut.conj e⁻¹).toMonoidHom
       rw [← Subgroup.map_sup, hsup]
     exact GSLit.eq_of_isPComponent_cover hLeN hLec hLN hLc hsup' hsup
-  have heLN : e ∈ normalizer (L : Set H) := mem_normalizer_of_conjugate_eq hLe
+  have heLN : e ∈ normalizer (L : Set H) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hLe
   have hJEL : GSLit.fixedLayer h.J E ≤ L := hsup ▸ le_sup_left
   obtain ⟨hJEsup, hJEcore⟩ := GSLit.fixedLayer_sup_pPrimeCore hJq hEC hE2
   have heL : e ∉ coreActionKernel L := by
@@ -375,7 +358,7 @@ theorem conj_fix_one (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
     rw [hk] at h1' h2' ⊢
     rw [Subgroup.map_sup]
     rw [commutator_eq_bot_iff_le_centralizer] at h1' h2' ⊢
-    exact B5a.le_centralizer_sup h1' h2'
+    exact ClassicalInvolution.Q3.TL4.le_centralizer_sup h1' h2'
   have hJEHc : GSLit.fixedLayer h.J E ≤ Hc := hJEL.trans hLHc
   have hDO : ⁅GSLit.fixedLayer h.J E, ME⁆ ≤ oddCoreIn Hc := by
     have h1 : ⁅(GSLit.fixedLayer h.J E).subgroupOf Hc, T⁆ ≤ pPrimeCore 2 ↥Hc :=
@@ -454,7 +437,7 @@ theorem conj_fix_one (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
     unfold wbarImage
     rw [show (conjugate (GSLit.fixedLayer h.J h.B) g).subgroupOf h.W =
         conjugate ((GSLit.fixedLayer h.J h.B).subgroupOf h.W) ⟨g, hgW⟩ from
-      (conjugate_subgroupOf_eq _ h.W ⟨g, hgW⟩).symm, map_conjugate]
+      (conjugate_subgroupOf_eq _ h.W ⟨g, hgW⟩).symm, Quasithin.H13.NQRigid.map_conjugate_hom]
   have hMq' : IsQuasisimple (wbarImage h.B (GSLit.fixedLayer M h.B)) := by
     rw [hMBimg]
     exact (LocalAnalysis.ComponentInitial.isQuasisimple_congr

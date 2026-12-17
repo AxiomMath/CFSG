@@ -12,6 +12,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FittingOddCo
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -62,7 +65,7 @@ private theorem commutator_le_pPrimeCore_of_Lemma27Hypothesis
   have hF_le_M : fittingSubgroupOf M ≤ M :=
     (fittingSubgroupOf_isNormalIn M).1
   have hAnorm : IsNormalIn A M := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := M) (F := fittingSubgroupOf M)
       (K := piCore πᶜ (↥(fittingSubgroupOf M)))
       (piCore_characteristic πᶜ)
@@ -110,10 +113,10 @@ private theorem quotient_two_of_central_involution_of_isDGroup
       ⟨_hS, K, hKprime, L, hLnormal, hLindex, hLmodel⟩
   · simpa [Q] using htwo
   · have hecenter : e7.some tb ∈ Subgroup.center (alternatingGroup (Fin 7)) :=
-      preambleCenter_mem_map e7.some htbcenter
+      mem_center_map e7.some htbcenter
     have heone : e7.some tb = 1 := by
       have hempty : e7.some tb ∈ (⊥ : Subgroup (alternatingGroup (Fin 7))) := by
-        simpa [preambleCenter_eq_bot_A7] using hecenter
+        simpa [center_alt7] using hecenter
       exact Subgroup.mem_bot.mp hempty
     exfalso
     apply htbne
@@ -128,7 +131,7 @@ private theorem quotient_two_of_central_involution_of_isDGroup
       exact (Subgroup.mem_center_iff.mp htbcenter) (y : Q)
     rcases hLmodel with hpsl | hpgl
     · have hmodelc : hpsl.some tbL ∈ Subgroup.center (PSL2 K) :=
-        preambleCenter_mem_map hpsl.some htLc
+        mem_center_map hpsl.some htLc
       have hmodelone : hpsl.some tbL = 1 := by
         have hmempty : hpsl.some tbL ∈ (⊥ : Subgroup (PSL2 K)) := by
           simpa [psl2_center_eq_bot] using hmodelc
@@ -138,7 +141,7 @@ private theorem quotient_two_of_central_involution_of_isDGroup
       have htbLeone : tbL = 1 := hpsl.some.injective (by simpa using hmodelone)
       simpa [tbL] using congrArg (fun z : ↥L => (z : Q)) htbLeone
     · have hmodelc : hpgl.some tbL ∈ Subgroup.center (PGL2 K) :=
-        preambleCenter_mem_map hpgl.some htLc
+        mem_center_map hpgl.some htLc
       have hmodelone : hpgl.some tbL = 1 := by
         have hmempty : hpgl.some tbL ∈ (⊥ : Subgroup (PGL2 K)) := by
           simpa [pgl2_center_eq_bot] using hmodelc

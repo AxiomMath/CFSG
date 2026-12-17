@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCenter
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -83,7 +85,7 @@ theorem eq_one_of_conj {t₁ t₂ p₁ p₂ r₁ r₂ x : G} (ht₁ : t₁ ∈ T
         _ = p₁ * x := by rw [h1]
     rw [he₁, ← mul_assoc, hxp, mul_assoc, hxr hr₁, mul_assoc]
   have hKt : TightlyEmbedded (rightConjugate (Subgroup.centralizer (A : Set G)) g) :=
-    tightlyEmbedded_rightConjugate' (tightlyEmbedded_centralizer_of_standard hc.hyp.standard) g
+    StandardSubgroupAPI.tightlyEmbedded_rightConjugate (standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard) g
   have hxN := mem_normalizer_of_commute_of_tightlyEmbedded hKt (hc.sylowT.le ht₁) ht₁1
     ((hc.elemT h32).2 _ ht₁) hxt₁
   have hconj : x * t₂ * x⁻¹ = t₁ * r₁⁻¹ * t₂ := by

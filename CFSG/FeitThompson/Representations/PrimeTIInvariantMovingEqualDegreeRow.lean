@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.PrimeComplementIrreducibleCases
 import CFSG.FeitThompson.Representations.CentralFrobeniusFamilyDescription
 import CFSG.FeitThompson.Representations.CentralLayerDegreeSquareDivisor
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 

@@ -23,7 +23,7 @@ theorem enumParK_spec (getE : ℕ → ℕ) (gs : List ℕ) : ∀ (E : List ℕ) 
     have h' : andK (orK (Nat.beq s 0) (andK (Nat.blt p.1 s)
         (andK (Nat.blt p.2 gs.length) (Nat.beq x (mulF (getE p.1) (gs.getD p.2 0))))))
         (enumParK getE gs E P (s + 1)) = true := h
-    simp only [andK_eq, orK_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.blt_eq] at h'
+    simp only [gcAK, orK_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.blt_eq] at h'
     obtain ⟨hl, hr⟩ := enumParK_spec getE gs E P (s + 1) h'.2
     refine ⟨by simp [hl], fun i hi hp => ?_⟩
     cases i with
@@ -45,7 +45,7 @@ theorem enumClG_spec (ix : ℕ → ℕ) (n x : ℕ) :
   | [], _, g, hg => absurd hg (by simp)
   | g' :: gs, h, g, hg => by
     have h' : andK (Nat.blt (ix (mulF x g')) n) (enumClG ix n x gs) = true := h
-    rw [andK_eq, Bool.and_eq_true, Nat.blt_eq] at h'
+    rw [gcAK, Bool.and_eq_true, Nat.blt_eq] at h'
     rcases List.mem_cons.1 hg with rfl | hg
     · exact h'.1
     · exact enumClG_spec ix n x gs h'.2 g hg
@@ -55,7 +55,7 @@ theorem enumClK_spec (ix : ℕ → ℕ) (n : ℕ) (gs : List ℕ) :
   | [], _, x, hx => absurd hx (by simp)
   | y :: E, h, x, hx => by
     have h' : andK (enumClG ix n y gs) (enumClK ix n gs E) = true := h
-    rw [andK_eq, Bool.and_eq_true] at h'
+    rw [gcAK, Bool.and_eq_true] at h'
     rcases List.mem_cons.1 hx with rfl | hx
     · exact enumClG_spec ix n x gs h'.1
     · exact enumClK_spec ix n gs E h'.2 x hx
@@ -75,7 +75,7 @@ theorem enumInvK_spec (E : List ℕ) :
   | [], _, g, hg => absurd hg (by simp)
   | g' :: gs, h, g, hg => by
     have h' : andK (enumInvG g' E) (enumInvK gs E) = true := h
-    rw [andK_eq, Bool.and_eq_true] at h'
+    rw [gcAK, Bool.and_eq_true] at h'
     rcases List.mem_cons.1 hg with rfl | hg
     · exact enumInvG_spec g E h'.1
     · exact enumInvK_spec E gs h'.2 g hg

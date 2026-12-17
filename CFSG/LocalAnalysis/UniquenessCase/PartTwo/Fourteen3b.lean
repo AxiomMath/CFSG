@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen3a
 public import CFSG.GroupTheory.PerfectLeOfPGroupQuotient
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -41,7 +43,7 @@ theorem acts_trivially_mul_left (h : Hyp141 D L₁ L₂ X) {a w : G} (ha : a ∈
       ∀ l ∈ L₁, w * l * w⁻¹ * l⁻¹ ∈ pCoreOf 2 L₁ := by
   set Q := pCoreOf 2 L₁ with hQ
   have haQ : a ∈ normalizer (Q : Set G) :=
-    (UC6S846.normalizer_le_normalizer_pCoreOf L₁) (le_normalizer_left h ha)
+    (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L₁) (le_normalizer_left h ha)
   have hd_mem : ∀ l ∈ L₁, a * l * a⁻¹ * l⁻¹ ∈ Q := by
     intro l hl
     have hcomm : a * l * a⁻¹ * l⁻¹ ∈ ⁅L₂, L₁⁆ :=
@@ -92,12 +94,12 @@ theorem exists_mul_mem_centOverO2 (h : Hyp141 D L₁ L₂ X) {P : Subgroup G} (h
   refine ⟨a₁ * a₂, X.mul_mem (Subgroup.mem_inf.1 ha₁).1 (Subgroup.mem_inf.1 ha₂).1, ?_⟩
   have hx : (a₁ * a₂)⁻¹ * p = a₂⁻¹ * (a₁⁻¹ * p) := by group
   rw [hx]
-  exact (mem_centOverO2_iff (X := P) (L := L₁ ⊔ L₂)).2 ⟨hwP, hwtriv⟩
+  exact (Inputs1719.UC410.mem_centOverO2_iff_uc410 (X := P) (L := L₁ ⊔ L₂)).2 ⟨hwP, hwtriv⟩
 
 theorem centOverO2_le_centralizer (h : Hyp141 D L₁ L₂ X) {P : Subgroup G} (hP : IsPGroup 3 P)
     (hXP : X ≤ P) : F08.CentOverO2 P (L₁ ⊔ L₂) ≤ centralizer (X : Set G) := by
   intro y hy
-  obtain ⟨hyP, hy'⟩ := (mem_centOverO2_iff (X := P) (L := L₁ ⊔ L₂)).1 hy
+  obtain ⟨hyP, hy'⟩ := (Inputs1719.UC410.mem_centOverO2_iff_uc410 (X := P) (L := L₁ ⊔ L₂)).1 hy
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
   have hxL : x ∈ L₁ ⊔ L₂ := h.sylow.le hx
@@ -115,7 +117,7 @@ theorem eq_one_of_acts_trivially {L K : Subgroup G} (hL : IsL3 (Bar2 L) 1)
     (hx : ∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ pCoreOf 2 L) : x = 1 := by
   let Q : Subgroup ↥L := CFSG.pCore 2 ↥L
   let x' : ↥L := ⟨x, hxL⟩
-  have hsimple := isSimpleGroup_of_isL3 hL
+  have hsimple := s168e3_isSimpleGroup_of_isL3 hL
   have hx'center : (QuotientGroup.mk x' : Bar2 L) ∈ Subgroup.center (Bar2 L) := by
     rw [Subgroup.mem_center_iff]
     intro ybar
@@ -161,7 +163,7 @@ theorem disjoint_centOverO2 (h : Hyp141 D L₁ L₂ X) {P : Subgroup G} (_hP : I
     (_hXP : X ≤ P) : Disjoint X (F08.CentOverO2 P (L₁ ⊔ L₂)) := by
   rw [Subgroup.disjoint_def]
   intro x hx hxY
-  obtain ⟨-, hxc⟩ := (mem_centOverO2_iff (X := P) (L := L₁ ⊔ L₂)).1 hxY
+  obtain ⟨-, hxc⟩ := (Inputs1719.UC410.mem_centOverO2_iff_uc410 (X := P) (L := L₁ ⊔ L₂)).1 hxY
   have hxL : x ∈ L₁ ⊔ L₂ := h.sylow.le hx
   have hw₁ : x ∈ normalizer (L₁ : Set G) :=
     (sup_le Subgroup.le_normalizer (le_normalizer_left h)) hxL
@@ -210,11 +212,11 @@ theorem opp_three_eq_self_of_isL3 {M L : Subgroup G} (hL : L ∈ calC M) (hs : I
     exact (Subgroup.closure_le L).mpr fun _ hx => hx.1
   have hnorm : L ≤ normalizer (J : Set G) := by
     intro m hm
-    rw [UC6S846.mem_normalizer_iff_map_conj]
+    rw [sz32b_mem_normalizer_iff_map]
     have h := CFSG.RankThree.PartOne.Equivariance.pElementSubgroup_conjBy 3 m L
     have hL' : CFSG.RankThree.PartOne.conjBy m L = L := by
       unfold CFSG.RankThree.PartOne.conjBy
-      exact UC6S846.mem_normalizer_iff_map_conj.mp (Subgroup.le_normalizer hm)
+      exact sz32b_mem_normalizer_iff_map.mp (Subgroup.le_normalizer hm)
     rw [hL'] at h
     simpa [J, Opp, CFSG.RankThree.PartOne.conjBy] using h.symm
   let N : Subgroup ↥L := J.subgroupOf L
@@ -223,7 +225,7 @@ theorem opp_three_eq_self_of_isL3 {M L : Subgroup G} (hL : L ∈ calC M) (hs : I
   let Q : Subgroup ↥L := CFSG.pCore 2 ↥L
   have hQ : IsPGroup 2 Q := CFSG.pCore_isPGroup
   let π : ↥L →* Bar2 L := QuotientGroup.mk' Q
-  have hsimple : IsSimpleGroup (Bar2 L) := isSimpleGroup_of_isL3 hs
+  have hsimple : IsSimpleGroup (Bar2 L) := s168e3_isSimpleGroup_of_isL3 hs
   have hperf : ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ = ⊤ :=
     Subgroup.map_injective L.subtype_injective (by
       rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype, hL.2.1])

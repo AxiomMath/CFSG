@@ -110,7 +110,7 @@ theorem exists_four_eigenspace_of_component_A3
   let : Finite E := hEfinite
   let : CharP E 2 := hEchar
   have hperfSL : commutator (Matrix.SpecialLinearGroup (Fin m) E) = ⊤ :=
-    (isPerfect_specialLinearGroup m E h1 h2).commutator_eq_top
+    (TablePThreeKG.uniNCComp_isPerfectSL m E h1 h2).commutator_eq_top
   obtain ⟨e1⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.center_quot_equiv_of_surjective
       hperfSL f hf hker
@@ -305,7 +305,7 @@ theorem largeEvenLabelAll_A5_notDvdSCJ (n : ℕ) (hn : 1 ≤ n) (hp : 3 ∣ 2 ^ 
     ψ hk hJperf
   have hlabelR : GGHasLabel (⟨.A, 3, n⟩ : LargeEvenLabel)
       ((J'.map ψ) ⧸ Subgroup.center (J'.map ψ)) :=
-    ggHasLabel_of_mulEquiv eJ hlabel
+    ggTP_hasLabel_of_mulEquiv eJ hlabel
   obtain ⟨lam, hlam, hdim⟩ :=
     exists_four_eigenspace_of_component_A3 (K := K) (n := n) hn hKcard hp
       (d := M) (δ := φ) hgraph hd3 hJ_R hlabelR
@@ -313,7 +313,7 @@ theorem largeEvenLabelAll_A5_notDvdSCJ (n : ℕ) (hn : 1 ≤ n) (hp : 3 ∣ 2 ^ 
       Matrix.toLin' (M : Matrix (Fin 6) (Fin 6) K) := by
     apply LinearMap.ext
     intro v
-    rw [Matrix.mulVecLin_apply, Matrix.toLin'_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hgl : (glA M : Module.End K (Fin 6 → K)) =
       (M : Matrix (Fin 6) (Fin 6) K).mulVecLin := by
     apply LinearMap.ext

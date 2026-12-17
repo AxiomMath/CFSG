@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2Sec
 public import CFSG.Quasithin.Background.C1PackS15212A
 public import CFSG.Quasithin.Background.C1PackS15348
 public import CFSG.Quasithin.EmptyFaithful.S146zXAPq
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem isXi_oTwoUpper (h35 : Lemma1435) (S : Setting146 G T M) (hred : IsRedCE 
   have hpK : pCoreOf 2 (oTwoUpper H) = oTwoUpper H ⊓ pCoreOf 2 H :=
     S152Y.pCoreOf_eq_inf_of_normalizer hKH (le_normalizer_oTwoUpper H)
   have hsup : oTwoUpper H ⊔ T = H := C1Pack12.oTwoUpper_sup_eq_of_sylow hsyl
-  refine ⟨(C1Pack153.oTwoUpper_idem' H).symm, hTH.trans (le_normalizer_oTwoUpper H), ?_, 3,
+  refine ⟨(S15221.oTwoUpper_idem_eq H).symm, hTH.trans (le_normalizer_oTwoUpper H), ?_, 3,
     hred.prime, hred.odd, ?_, Or.inl hrel, ?_⟩
   · rw [hsup]
     exact hH.1.2
@@ -62,7 +63,7 @@ theorem isXi_oTwoUpper (h35 : Lemma1435) (S : Setting146 G T M) (hred : IsRedCE 
       exact Y.mul_mem (hO2K hc) hy
     have hHY : H ≤ Subgroup.normalizer (Y : Set G) := by
       rw [hred.eq]
-      exact sup_le (S146zX.le_normalizer_of_forall_conj hconj) hYT
+      exact sup_le (le_normalizer_of_forall_conj hconj) hYT
     have hYQsub : Y ⊔ pCoreOf 2 H ≤ PQ := sup_le (hY2.trans hKPQ) hred.lt.le
     have hHYQ : H ≤ Subgroup.normalizer ((Y ⊔ pCoreOf 2 H : Subgroup G) : Set G) := fun x hx =>
       Subgroup.inf_normalizer_le_normalizer_sup Y (pCoreOf 2 H) ⟨hHY hx, hQH hx⟩
@@ -78,7 +79,7 @@ theorem isXi_oTwoUpper (h35 : Lemma1435) (S : Setting146 G T M) (hred : IsRedCE 
       have hkPQ : k ∈ pCoreOf 2 H ⊔ Y := by
         rw [sup_comm, hN]
         exact hKPQ hk
-      obtain ⟨q, hq, a, ha, rfl⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer
+      obtain ⟨q, hq, a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
         (hY2.trans (hKH.trans hQH))).mp hkPQ
       have hqK : q ∈ oTwoUpper H := by
         have := (oTwoUpper H).mul_mem hk ((oTwoUpper H).inv_mem (hY2 ha))

@@ -20,7 +20,7 @@ theorem exists_conj_le_normalizer {K : Type} [Group K] {p : ℕ} [Fact p.Prime]
   have : Group.IsNilpotent S := hS.isNilpotent
   have hNtop : (Subgroup.normalizer (T : Set K)).subgroupOf S = ⊤ := by
     by_contra hNne
-    obtain ⟨g, hgN, hgnot⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨g, hgN, hgnot⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent _ (lt_top_iff_ne_top.mpr hNne))
     apply hgnot
     rw [Subgroup.mem_subgroupOf, ← rightConjugate_eq_self_iff]

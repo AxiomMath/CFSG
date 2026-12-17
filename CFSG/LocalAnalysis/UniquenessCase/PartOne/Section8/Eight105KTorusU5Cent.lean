@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
 public import CFSG.RankThree.PartOne.KF.R56Final
 import CFSG.GroupTheory.ConjTransport
 public import CFSG.RankThree.PartOne.KF.R6Levi
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,16 +40,6 @@ private theorem mul_diagU_comm {n : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
   · subst hij
     exact mul_comm _ _
   · rw [h i j hij, zero_mul, mul_zero]
-
-private theorem unitaryInvolution_cube {ζ : Kˣ} (h3 : ζ ^ 3 = 1) :
-    unitaryInvolution K 2 2 (ζ : K) = ζ := by
-  rw [unitaryInvolution_apply]
-  have h22 : (2 : ℕ) ^ 2 = 4 := rfl
-  rw [h22]
-  have h3' : (ζ : K) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, h3, Units.val_one]
-  have h41 : (4 : ℕ) = 3 + 1 := rfl
-  rw [h41, pow_succ, h3', one_mul]
 
 private theorem unitaryInvolution_five {ν : Kˣ} (h5 : ν ^ 5 = 1) :
     unitaryInvolution K 2 2 (ν : K) = (ν⁻¹ : K) ∧
@@ -94,7 +85,7 @@ private theorem inSubgroup_perfectResidual_centralizer_suQ_eq (hK : Nat.card K =
   have hq : IsCentralPQuot 3 (suQ 5 hK) :=
     CFSG.RankThree.PartOne.isCentralPQuot_suQ Nat.prime_three (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) hK
-  rw [top_inf_eq, CFSG.GroupTheory.centralizer_zpowers_eq, ← hq.map_centralizer hx3,
+  rw [top_inf_eq, ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq, ← hq.map_centralizer hx3,
     ← map_inSubgroup_perfectResidual (suQ 5 hK)
       (Subgroup.centralizer ({x} : Set ↥(SU (unitaryInvolution K 2 2) 5)))]
 
@@ -276,7 +267,7 @@ private theorem suQ_mem_kOf4 (hK : Nat.card K = (2 ^ 2) ^ 2)
   let P : Type := StatedProj (StatedSU 5 (2 ^ 2) K)
   have hmapzp : (Subgroup.zpowers (suQ 5 hK x₃)).map
       (MulAut.conj (suQ 5 hK w₀)).toMonoidHom = Subgroup.zpowers (suQ 5 hK x₄) := by
-    rw [CFSG.GroupTheory.map_conj_zpowers]
+    rw [map_conj_zpowers]
     have h : suQ 5 hK w₀ * suQ 5 hK x₃ * (suQ 5 hK w₀)⁻¹ = suQ 5 hK x₄ := by
       rw [← map_mul, ← map_inv, ← map_mul, hwx]
     rw [h]
@@ -344,7 +335,7 @@ theorem u5_exists_centP (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ} (h1 : ζ ≠ 
   have hσσ : ∀ c, unitaryInvolution K 2 2 (unitaryInvolution K 2 2 c) = c :=
     unitaryInvolution_involutive (p := 2) (f := 2) hK
   obtain ⟨ν, d, hν5, hνne, hd5, hd_diag, hdrange⟩ := exists_diag_five hK hσσ
-  have hζσ : unitaryInvolution K 2 2 (ζ : K) = ζ := unitaryInvolution_cube h3
+  have hζσ : unitaryInvolution K 2 2 (ζ : K) = ζ := RankThree.PartTwo.Sec21.Hering214.sigma_eq_self h3
   obtain ⟨hζ2, hζne⟩ := zeta_facts h1 h3
   have hK4 : 4 ≤ Nat.card K := by rw [hK]; norm_num
   have hx3cube : x₃ ^ 3 = 1 := by

@@ -12,32 +12,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem isQuasisimple_of_inFStar [Finite G] {Y : Subgroup G} (hY : InFStar Y) :
-    IsQuasisimple Y := by
-  unfold InFStar IsFStarGroup IsFGroup at hY
-  rcases hY with h | h
-  · exact h.1
-  · exact h.1
-
-private theorem inF_of_inFStar_of_ctrQ_gt [Finite G] {Y : Subgroup G} (hY : InFStar Y)
-    (hgt : 265680 < ctrQ Y) : InF Y := by
-  have hq : IsQuasisimple Y := isQuasisimple_of_inFStar hY
-  rcases ctrQ_cases_of_inFStar hY with
-    ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ |
-      ⟨_, hc⟩ | ⟨_, hc⟩ | ⟨_, hc⟩ | ⟨_, hc⟩
-  · exact ⟨hq, Or.inl (Or.inl h)⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inl h))⟩
-  · rcases h with h | h
-    · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inl h)))⟩
-    · exact ⟨hq, Or.inr h⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inl h))))⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))⟩
-  · rw [hc] at hgt; exact absurd hgt (by norm_num)
-  · rw [hc] at hgt; exact absurd hgt (by norm_num)
-  · rw [hc] at hgt; exact absurd hgt (by norm_num)
-  · rw [hc] at hgt; exact absurd hgt (by norm_num)
-
 theorem asc82Lemma41_of (h38 : Asc82Lemma38) (h311 : Asc82Lemma311) : Asc82Lemma41 := by
   intro G _ _ t L h
   have hLq : ctrQ L = 4585351680 := ctrQ_of_omega7 h.component.isQuasisimple h.omega7

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.GoldschmidtM22CaseBIface
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN5e
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBAct
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBSign
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -82,7 +83,7 @@ theorem D_comm_Q {p q : G} (hp : p ∈ D) (hq : q ∈ Subgroup.centralizer (V : 
   obtain ⟨v, hv, e, he, rfl⟩ := c.hk.centralizer_eq_mul q hq
   have hpe : p * e = e * p :=
     Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp he).1 p hp
-  have h1 : p * v * p⁻¹ ∈ V := conj_mem (c.T_le_N (c.D_le_T hp)) hv
+  have h1 : p * v * p⁻¹ ∈ V := conj_mem_of_mem_normalizer' (c.T_le_N (c.D_le_T hp)) hv
   have : p * (v * e) * p⁻¹ * (v * e)⁻¹ = (p * v * p⁻¹) * v⁻¹ := by
     calc p * (v * e) * p⁻¹ * (v * e)⁻¹ = (p * v * p⁻¹) * (p * e * p⁻¹) * e⁻¹ * v⁻¹ := by group
       _ = (p * v * p⁻¹) * v⁻¹ := by rw [hpe]; group

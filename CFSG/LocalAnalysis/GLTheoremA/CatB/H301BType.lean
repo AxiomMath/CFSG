@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.ReducedNotConstrained
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BKernel
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420SuzRowU43
 import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU5Cat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -51,7 +52,7 @@ private theorem exists_surj_img {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a : G}
   set π : ↥H →* PQuot p H := QuotientGroup.mk' (GLAPPrimeCore p ↥H) with hπ
   set C : Subgroup ↥H := (centModSubgroup p J).subgroupOf H with hC
   have hCn : C.Normal := ⟨fun n hn g => Subgroup.mem_subgroupOf.2 (by
-    simpa using L62.conj_mem_centModSubgroup (hHN g.2) (Subgroup.mem_subgroupOf.1 hn))⟩
+    simpa using P55.conj_mem_centModSubgroup (hHN g.2) (Subgroup.mem_subgroupOf.1 hn))⟩
   have hCp : IsPGroup p (C.map π) := by
     rintro ⟨_, d, hd, rfl⟩
     obtain ⟨k, hk⟩ := exists_pow_mem_core_of_centMod hp hp2 ha hJ hrk1 (hH d.2)

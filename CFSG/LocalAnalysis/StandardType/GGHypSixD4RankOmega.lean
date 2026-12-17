@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.S11d.LieCentralizerBlock
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerOrth
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -144,23 +146,13 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem mulAut_mul_conj (β : MulAut G) (γ : G) :
-    β * MulAut.conj γ = MulAut.conj (β γ) * β := by
-  refine MulEquiv.ext fun x => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem conj_mul_sq (β : MulAut G) (γ : G) :
-    (MulAut.conj γ * β) ^ 2 = MulAut.conj (γ * β γ) * β ^ 2 := by
-  rw [sq, sq, mul_assoc, ← mul_assoc β, mulAut_mul_conj, map_mul]
-  group
-
 theorem conj_mul_cube (β : MulAut G) (γ : G) :
     ∃ γ' : G, (MulAut.conj γ * β) ^ 3 = MulAut.conj γ' * β ^ 3 := by
   refine ⟨γ * β γ * (β ^ 2) γ, ?_⟩
   calc (MulAut.conj γ * β) ^ 3 = (MulAut.conj γ * β) ^ 2 * (MulAut.conj γ * β) := pow_succ _ 2
-    _ = MulAut.conj (γ * β γ) * (β ^ 2 * MulAut.conj γ) * β := by rw [conj_mul_sq]; group
+    _ = MulAut.conj (γ * β γ) * (β ^ 2 * MulAut.conj γ) * β := by rw [LocalAnalysis.SymplecticFourStandard.FieldInvolution.conj_mul_sq]; group
     _ = MulAut.conj (γ * β γ) * (MulAut.conj ((β ^ 2) γ) * β ^ 2) * β := by
-        rw [mulAut_mul_conj]
+        rw [aut_mul_conj]
     _ = MulAut.conj (γ * β γ * (β ^ 2) γ) * β ^ 3 := by
         rw [map_mul (MulAut.conj) (γ * β γ), pow_succ β 2]; group
 
@@ -179,18 +171,6 @@ theorem beta_cube {t r f : G} (h1 : t * f = f * t) (h2 : r * f = f * r)
     _ = f ^ 2 * t * (r * f) := by rw [hsq, mul_assoc]
     _ = t * (f ^ 2 * r) * f := by rw [hf2t]; group
     _ = t * (r * f ^ 3) := by rw [hf2r]; group
-
-theorem conj_pow_inv {t r : G} (hr : r * r = 1) (h3 : r * t * r = t⁻¹) (j : ℕ) :
-    r * t ^ j * r = (t ^ j)⁻¹ := by
-  induction j with
-  | zero => rw [pow_zero, mul_one, hr, inv_one]
-  | succ j ih =>
-    calc r * t ^ (j + 1) * r = (r * t ^ j * r) * (r * t * r) := by
-          rw [pow_succ]
-          calc r * (t ^ j * t) * r = r * t ^ j * 1 * t * r := by group
-            _ = r * t ^ j * (r * r) * t * r := by rw [hr]
-            _ = r * t ^ j * r * (r * t * r) := by group
-      _ = (t ^ (j + 1))⁻¹ := by rw [ih, h3, pow_succ, mul_inv_rev]; group
 
 end Group
 
@@ -232,7 +212,7 @@ theorem exists_conj_theta_pow_fieldAutP (α : MulAut (Om8 K)) (hα3 : α ^ 3 = 1
     have h1 : t * f = f * t := ((Commute.pow_left (theta_fieldAutP σ : Commute theta f)
       (k % 3))).eq
     have h2 : r * f = f * r := AutOm.plusRefl_mul_fieldAutP one_le_four σ
-    have h3 : r * t * r = t⁻¹ := conj_pow_inv hr plusRefl_theta_plusRefl (k % 3)
+    have h3 : r * t * r = t⁻¹ := dihedral_t_pow hr plusRefl_theta_plusRefl (k % 3)
     obtain ⟨γ', hγ'⟩ := conj_mul_cube (t * (r * f)) γ
     rw [← hα, hα3, beta_cube h1 h2 h3] at hγ'
     have hmem : t * (r * f ^ 3) ∈ inner (Om8 K) := by
@@ -283,7 +263,7 @@ theorem card_le_nine_of_classInput (hcls : GGD4TrialityClassInput) (α : MulAut 
     intro e he
     have h2 : (MulAut.conj γ * (theta ^ k * φ)) ^ 2 =
         MulAut.conj (γ * (theta ^ k * φ : MulAut (Om8 K)) γ) * (theta ^ (k + k) * (φ * φ)) := by
-      rw [conj_mul_sq, sq (theta ^ k * φ), mul_assoc, ← mul_assoc φ,
+      rw [LocalAnalysis.SymplecticFourStandard.FieldInvolution.conj_mul_sq, sq (theta ^ k * φ), mul_assoc, ← mul_assoc φ,
         ← (Commute.pow_left (theta_fieldAutP σ : Commute theta φ) k).eq, mul_assoc,
         ← mul_assoc (theta ^ k), ← pow_add]
     have hα2 : ((MulAut.conj γ * (theta ^ k * φ) : MulAut (Om8 K)) ^ 2) e = e := by

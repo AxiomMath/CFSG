@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yb
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2CentralTwoSplit
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23Six5Aut2
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -50,7 +51,7 @@ theorem s168e3_exists_elemAbelian_nine_of_two_conjugates
   have hτA : τ ∈ A := actTil_mem_barSub V₀ V hV hxM hxs
   have hcompHx : IsComponentOf Hx A := by
     rw [hHxmap]
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hcomp (A.inv_mem hτA)
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hcomp (A.inv_mem hτA)
   have hcenterH : Subgroup.center ↥H = ⊥ :=
     omegaMinusFourEight_center_eq_bot hrow.2
   obtain ⟨a, haH, haord, hafix⟩ := omegaMinusFourEight_lBar_point_fixer c hrow w
@@ -112,7 +113,7 @@ theorem s168e3_sup_conj_le_barSub_centralizer
   have hτA : τ ∈ A := actTil_mem_barSub V₀ V hV hxM (c.m_le_stabTil hxM)
   have hcompHx : IsComponentOf Hx A := by
     rw [hHxmap]
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hcomp (A.inv_mem hτA)
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hcomp (A.inv_mem hτA)
   have h4 : Nat.card V₀ ≤ 4 := c23_card_v0_le_four D c.setting.hyp16
   have hH : H ≤ barSub V₀ V hV (D.M ⊓ centralizer (V₀ : Set G)) :=
     s16c11_le_barSub_centralizer_of_perfect D hV c.setting.hyp151.hyp125 h4
@@ -142,7 +143,7 @@ theorem s168e3_isL2_bar2_of_isL2_barSub
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
   have : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) F) :=
-    (P22y.isSimpleGroup_sl2 (F := F) h4).toNontrivial
+    (isSimpleGroup_SL_two_of_charTwo (K := F) h4).toNontrivial
   have hker_ne_top : π.ker ≠ ⊤ := by
     intro htop
     obtain ⟨y, hy⟩ := exists_ne (1 : Matrix.SpecialLinearGroup (Fin 2) F)

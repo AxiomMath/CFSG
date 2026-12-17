@@ -84,7 +84,7 @@ theorem range_posOrbitEnum :
 
 theorem posRootSet_perm :
     ∀ α ∈ posRootSet, permLattice TwistTag.E6.perm α ∈ posRootSet :=
-  fun _ hα => ⟨hα.1.permLattice TwistTag.E6.cartan_perm, by rw [height_permLattice]; exact hα.2⟩
+  fun _ hα => ⟨hα.1.permLattice TwistTag.E6.cartan_perm, by rw [ToralSign.height_permLattice]; exact hα.2⟩
 
 theorem posRootSet_closed : ∀ α ∈ posRootSet, ∀ β ∈ posRootSet, ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
     IsRoot TwistTag.E6.tag (a • α + b • β) → a • α + b • β ∈ posRootSet := by

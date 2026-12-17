@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreExcOut
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.Multipliers.U62Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogSchreierCases
@@ -20,26 +19,18 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Co1.Module.Involutions
-public import CFSG.Sporadic.Co1.Module.TwoBCertBase
 public import CFSG.Sporadic.HeldB.OuterFixed
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
-public import Certificates.Certificate3085Base
-public import Certificates.Certificate8026Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 

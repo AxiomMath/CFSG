@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Main
 public import CFSG.Quasithin.Recognition.F4Main
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,23 +14,13 @@ section Setting
 
 variable {D : Type} [Group D]
 
-theorem finite_mulAut_of_finite [Finite D] : Finite (MulAut D) :=
-  Finite.of_injective (fun φ : MulAut D => (φ : D → D)) fun _ _ h => MulEquiv.ext (congrFun h)
-
-theorem innRange_normal : ((MulAut.conj : D →* MulAut D).range).Normal := by
-  refine ⟨fun x hx φ => ?_⟩
-  obtain ⟨d, rfl⟩ := hx
-  refine ⟨φ d, ?_⟩
-  ext y
-  simp [MulAut.conj_apply]
-
 @[expose] noncomputable def LieAmalgamExt.ι0 (A : LieAmalgamExt D) :
     (RankTwoAmalgam.ofSubgroups A.N1 A.N2).Completion ↥A.K :=
   RankTwoAmalgam.inclusionCompletion A.N1 A.N2 A.K rfl
 
 @[expose] noncomputable def LieAmalgamExt.setting (A : LieAmalgamExt D) (hfin : Finite D) (pm : ℕ)
     (hpm : 3 ≤ pm) : LieSetting.{0, 0} :=
-  haveI : Finite (MulAut D) := finite_mulAut_of_finite
+  haveI : Finite (MulAut D) := ggIE_finite_mulAut
   { α := RankTwoAmalgam.ofSubgroups A.N1 A.N2
     Yb := ↥A.K
     grp := inferInstance
@@ -38,7 +29,7 @@ theorem innRange_normal : ((MulAut.conj : D →* MulAut D).range).Normal := by
     hι := RankTwoAmalgam.inclusionCompletion_isFaithful A.N1 A.N2 A.K rfl
     N := ((MulAut.conj : D →* MulAut D).range).comap
       (A.K.subtype.comp (A.ι0.φ1.range ⊔ A.ι0.φ2.range).subtype)
-    hN := (innRange_normal (D := D)).comap _
+    hN := (conj_range_normal (D := D)).comap _
     p := 2
     hp := Nat.prime_two
     m := pm

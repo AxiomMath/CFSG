@@ -16,11 +16,6 @@ open CFSG.LocalAnalysis.GLTheoremA.K1419 (PQ I1419UpSporFact I1419SporIndex)
   ∀ (X : Type) [Group X] [Finite X], CFSG.Open.IsQuasisimple X → GLAPPrimeCore 3 X = ⊥ →
     catalogIs (X ⧸ Subgroup.center X) l3u3Index → IsL3Kind 2 X
 
-theorem catalogIs_of_mulEquiv' {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {Q : TauCeti.CFSGIndex → Prop} (h : catalogIs X Q) : catalogIs Y Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
 theorem glaPPrimeCore_barOf_eq_bot {G : Type} [Group G] [Finite G] (J : Subgroup G) :
     GLAPPrimeCore 3 (barOf 3 J) = ⊥ :=
   CFSG.pPrimeCore_quotient_eq_bot (G := ↥J) Nat.prime_three
@@ -41,7 +36,7 @@ theorem spor_of_facts (hSpor : ∀ s : TauCeti.SporadicName, SporL3Down s) (hCov
     apply hnot
     have hq : CFSG.Open.IsQuasisimple (barOf 3 J') := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ'
     have hcat' : catalogIs (barOf 3 J' ⧸ Subgroup.center (barOf 3 J')) l3u3Index :=
-      catalogIs_of_mulEquiv' eJ hcat
+      ys03_catalogIs_of_mulEquiv eJ hcat
     exact hCover (barOf 3 J') hq (glaPPrimeCore_barOf_eq_bot J') hcat'
 
 end CFSG.LocalAnalysis.GLTheoremA.H1419

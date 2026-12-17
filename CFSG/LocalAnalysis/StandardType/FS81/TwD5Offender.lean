@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Mat
 public import Certificates.Certificate709610
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -258,15 +259,6 @@ theorem LAt_one_eq_g1 : LAt 1 = g1 := by decide +kernel
 
 theorem LAt_two_eq_g2 : LAt 2 = g2 := by decide +kernel
 
-theorem submonoid_inv_mem {G : Type*} [Group G] [Finite G] (M : Submonoid G) {x : G}
-    (hx : x ∈ M) : x⁻¹ ∈ M := by
-  have hpos : 0 < orderOf x := orderOf_pos x
-  have h1 : x * x ^ (orderOf x - 1) = 1 := by
-    rw [← pow_succ', Nat.sub_add_cancel hpos, pow_orderOf_eq_one]
-  have h2 : x⁻¹ = x ^ (orderOf x - 1) := (eq_inv_of_mul_eq_one_right h1).symm
-  rw [h2]
-  exact Submonoid.pow_mem M hx _
-
 def M : Submonoid (GL (Fin 6) (ZMod 3)) := Submonoid.closure {g1u, g2u}
 
 theorem M_mul_mem_L (hc : check () = true) :
@@ -481,9 +473,6 @@ theorem exists_conj_le_P (hc : check () = true) (hdvd : Nat.card (wE6 1) ∣ 518
   have h2 := congrArg (fun z : ↥(wE6 1) => (z : GL (Fin 6) (ZMod 3))) hconj
   exact h2
 
-theorem check_true : check () = true :=
-  Certificates.certificate709610
-
 theorem mulVec_zero_of_mem_wE6 {ε : ZMod 3} {g : GL (Fin 6) (ZMod 3)}
     (hg : g ∈ wE6 ε) {v : Vec6} (hv : v 0 = 0) : ((g : Mat6) *ᵥ v) 0 = 0 := by
   obtain ⟨h0, hj⟩ := wE6_row_zero ε hg
@@ -619,7 +608,7 @@ theorem conj_dGL_mem_evenFix0 {A : GL (Fin 6) (ZMod 3)}
 theorem exists_LAt_ordAt_of_mem_P
     {x : GL (Fin 6) (ZMod 3)} (hx : x ∈ P) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) :
     ∃ i : Fin 81, LAt i = (x : Mat6) ∧ ordAt i = true := by
-  have hc : check () = true := check_true
+  have hc : check () = true := Certificates.certificate709610
   obtain ⟨i, hi⟩ := exists_LAt_of_mem (P_mat_mem_L hc x hx)
   refine ⟨i, hi, ?_⟩
   rw [check_ordOK hc i]
@@ -687,7 +676,7 @@ theorem exists_second_index
     ∃ (bv : GL (Fin 6) (ZMod 3)) (_ : bv ∈ B) (j : Fin 81), LAt j = (bv : Mat6) ∧
       ordAt j = true ∧ commAt i j = true ∧ j ≠ i ∧ LAt j ≠ LAt i * LAt i := by
   classical
-  have hc : check () = true := check_true
+  have hc : check () = true := Certificates.certificate709610
   have hzB : Subgroup.zpowers av ≤ B := Subgroup.zpowers_le.mpr hav
   have hzne : Subgroup.zpowers av ≠ B := by
     intro h
@@ -756,7 +745,7 @@ theorem exists_third_index
     ∃ l : Fin 81, LAt l = (cv : Mat6) ∧ ordAt l = true ∧ commAt i l = true ∧
       commAt j l = true ∧ ∀ p q : Fin 3, LAt l ≠ LAt i ^ p.val * LAt j ^ q.val := by
   classical
-  have hc : check () = true := check_true
+  have hc : check () = true := Certificates.certificate709610
   have hcv3 : cv ^ 3 = 1 := hel.2 cv hcvB
   have hcv1 : cv ≠ 1 := by
     intro h
@@ -789,7 +778,7 @@ theorem card_fixed_mul_card_lt_of_card_eq_three
     {B : Subgroup (GL (Fin 6) (ZMod 3))} (hB : B ≤ P) (hel : CFSG.Open.IsElemAbelian 3 B)
     (hne : B ≠ ⊥) (hcard : Nat.card B = 3) :
     Nat.card {v : Vec6 // v 0 = 0 ∧ ∀ a ∈ B, (a : Mat6) *ᵥ v = v} * Nat.card B < 3 ^ 5 := by
-  have hc : check () = true := check_true
+  have hc : check () = true := Certificates.certificate709610
   obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
   let av : GL (Fin 6) (ZMod 3) := a
   have hav : av ∈ B := a.2
@@ -808,7 +797,7 @@ theorem card_fixed_mul_card_lt_of_card_eq_nine
     (hne : B ≠ ⊥) (hcard : Nat.card B = 9) :
     Nat.card {v : Vec6 // v 0 = 0 ∧ ∀ a ∈ B, (a : Mat6) *ᵥ v = v} * Nat.card B < 3 ^ 5 := by
   classical
-  have hc : check () = true := check_true
+  have hc : check () = true := Certificates.certificate709610
   obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
   let av : GL (Fin 6) (ZMod 3) := a
   have hav : av ∈ B := a.2
@@ -833,7 +822,7 @@ theorem card_fixed_mul_card_lt_of_card_eq_27
     (hne : B ≠ ⊥) (hcard : Nat.card B = 27) :
     Nat.card {v : Vec6 // v 0 = 0 ∧ ∀ a ∈ B, (a : Mat6) *ᵥ v = v} * Nat.card B < 3 ^ 5 := by
   classical
-  have hc : check () = true := check_true
+  have hc : check () = true := Certificates.certificate709610
   obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
   let av : GL (Fin 6) (ZMod 3) := a
   have hav : av ∈ B := a.2
@@ -860,7 +849,7 @@ theorem card_fixed_mul_card_lt_of_le_P
     {B : Subgroup (GL (Fin 6) (ZMod 3))} (hB : B ≤ P) (hel : CFSG.Open.IsElemAbelian 3 B)
     (hne : B ≠ ⊥) :
     Nat.card {v : Vec6 // v 0 = 0 ∧ ∀ a ∈ B, (a : Mat6) *ᵥ v = v} * Nat.card B < 3 ^ 5 := by
-  have hc : check () = true := check_true
+  have hc : check () = true := Certificates.certificate709610
   have hdvd : Nat.card B ∣ 81 := by
     have h := Subgroup.card_dvd_of_le hB
     rwa [P_card hc] at h
@@ -951,7 +940,7 @@ theorem wE6_one_noOffender
     Nat.card {v : Fin 6 → ZMod 3 // v 0 = 0 ∧
       ∀ a ∈ A, (a : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v = v} * Nat.card A < 3 ^ 5 := by
   classical
-  have hc : check () = true := check_true
+  have hc : check () = true := Certificates.certificate709610
   obtain ⟨u, hu, hAu⟩ := exists_conj_le_P hc hdvd hA hel
   have hB : A.map (MulAut.conj u⁻¹ : GL (Fin 6) (ZMod 3) →* GL (Fin 6) (ZMod 3)) ≤ P := by
     intro x hx

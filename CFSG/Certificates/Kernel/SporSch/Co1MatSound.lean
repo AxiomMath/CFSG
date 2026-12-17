@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.Co1MatLemmas
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -12,18 +15,11 @@ theorem mulEqK_sound {X Y Z : Nat} (h : mulEqK X Y Z = true) :
     mul (unpack 24 24 X) (unpack 24 24 Y) = unpack 24 24 Z := by
   rw [← Nat.eq_of_beq_eq_true h, MatL.unpack_mulK]
 
-theorem invOKK_sound {X Y : Nat} (h : invOKK X Y = true) :
-    mul (unpack 24 24 X) (unpack 24 24 Y) = one () ∧ inv (unpack 24 24 X) = unpack 24 24 Y :=
-  MatL.invOK_of h
-
 namespace MatS
 
 theorem bAnd_split {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
     a = true ∧ b = true := by
   cases a <;> simp_all
-
-theorem shiftRight_one_div (c : Nat) : Nat.shiftRight c 1 = c / 2 :=
-  (Nat.shiftRight_eq_div_pow c 1).trans (by norm_num)
 
 theorem posK_spec {w : List Nat} (h : posK w = true) : ∀ j ∈ w, j = 1 ∨ j = 2 := by
   induction w with
@@ -34,7 +30,7 @@ theorem posK_spec {w : List Nat} (h : posK w = true) : ∀ j ∈ w, j = 1 ∨ j 
     have eo : ∀ c d : Bool, Bool.rec (motive := fun _ => Bool) d true c = (c || d) := by
       intro c d
       cases c <;> rfl
-    rw [e, MatL.bAnd_eq, eo] at h
+    rw [e, KC.C690.gcBA, eo] at h
     simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq] at h
     intro j' hj'
     rcases List.mem_cons.1 hj' with rfl | hj'
@@ -47,7 +43,7 @@ theorem wordPK_eq (A B : Nat) (w : List Nat) :
   generalize idM = a
   induction w generalizing a with
   | nil => rfl
-  | cons j w ih => exact (MatL.strictN_eq _ _).trans (ih _)
+  | cons j w ih => exact (QMdlK.strictN_q _ _).trans (ih _)
 
 end MatS
 
@@ -66,7 +62,7 @@ theorem wordEqK_sound {A B R : Nat} {w : List Nat} (h : wordEqK A B w R = true) 
     rw [List.foldl_cons, List.foldl_cons]
     have hj : letter [unpack 24 24 A, unpack 24 24 B] is (Int.ofNat j) =
         unpack 24 24 (nIf(Nat.beq j (nat_lit 1), A, B)) := by
-      rcases hpos j (by simp) with rfl | rfl <;> simp [letter, MatL.nIf_eq]
+      rcases hpos j (by simp) with rfl | rfl <;> simp [letter, nIf_eq]
     rw [hj, ← MatL.unpack_mulK]
     exact ih (fun j' hj' => hpos j' (List.mem_cons_of_mem j hj')) _
 
@@ -80,7 +76,7 @@ theorem lettersK_spec {k : Nat} {w : List Nat} (h : lettersK k w = true) :
     have e : lettersK k (c :: w) = bAnd(Nat.ble (nat_lit 2) c,
         bAnd(Nat.blt (Nat.sub (Nat.shiftRight c (nat_lit 1)) (nat_lit 1)) k, lettersK k w)) := rfl
     rw [e] at h
-    simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, shiftRight_one_div,
+    simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, KC.SlpM.chk_shr,
       Nat.sub_eq] at h
     intro c' hc'
     rcases List.mem_cons.1 hc' with rfl | hc'
@@ -91,7 +87,7 @@ theorem letterK_parity (M MI : Nat → Nat) (c : Nat) :
     letterK M MI c = if c % 2 = 0 then M (c / 2 - 1) else MI (c / 2 - 1) := by
   have h1 : Nat.land c 1 = c % 2 := Nat.and_one_is_mod c
   unfold letterK
-  rw [MatL.nIf_eq, h1, shiftRight_one_div]
+  rw [nIf_eq, h1, KC.SlpM.chk_shr]
   simp only [Nat.beq_eq, Nat.sub_eq]
 
 theorem letterS_eq {M MI : Nat → Nat} {k c : Nat} (h2 : 2 ≤ c) (hk : c / 2 - 1 < k) :
@@ -112,7 +108,7 @@ theorem wordSK_eq (M MI : Nat → Nat) (w : List Nat) :
   generalize idM = a
   induction w generalizing a with
   | nil => rfl
-  | cons c w ih => exact (MatL.strictN_eq _ _).trans (ih _)
+  | cons c w ih => exact (QMdlK.strictN_q _ _).trans (ih _)
 
 theorem wordS_unpack {M MI : Nat → Nat} {k : Nat} (w : List Nat) (a : Nat)
     (hl : ∀ c ∈ w, 2 ≤ c ∧ c / 2 - 1 < k) :
@@ -155,3 +151,16 @@ theorem dagK_sound {M MI : Nat → Nat} {nb N : Nat} {ws : List (List Nat)} {bas
 end CFSG.KS.SporSch.M24
 
 end
+
+namespace CertificateChecks.KernelSporSch.Co1Rigid
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.SporSch.M24
+open CFSG.Sporadic.Co1Schreier
+open CFSG.Sporadic.Co1Schreier.Native
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.KS.SporSch.M24.mul_unpackK (X Y : Nat) : mul (unpack 24 24 X) (unpack 24 24 Y) = unpack 24 24 (mulK X Y) :=
+  mulEqK_sound (Nat.beq_refl _)
+
+end CertificateChecks.KernelSporSch.Co1Rigid

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.LinearAutBlock
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -88,15 +89,6 @@ theorem exists_conj_upT (h2 : (2 : F) ≠ 0) (u : SL(2, F))
       ext i j
       fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
     rw [Matrix.adjugate_fin_two_of, hu', hprod, e1, e2, e3]
-
-theorem isSquare_mul_of_not [Finite F] {x y : F} (hx : x ≠ 0) (hy : y ≠ 0)
-    (hx' : ¬ IsSquare x) (hy' : ¬ IsSquare y) : IsSquare (x * y) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have h1 := quadraticChar_neg_one_iff_not_isSquare.mpr hx'
-  have h2 := quadraticChar_neg_one_iff_not_isSquare.mpr hy'
-  rw [← quadraticChar_one_iff_isSquare (mul_ne_zero hx hy), map_mul, h1, h2]
-  norm_num
 
 theorem conj_of_sq {u v g h : SL(2, F)} {t t' : F} (ht : t ≠ 0) (ht' : t' ≠ 0)
     (hu : g * u * g⁻¹ = upT t) (hv : h * v * h⁻¹ = upT t') (hsq : IsSquare (t' / t)) :

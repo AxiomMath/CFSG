@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UnA
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UnField
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87MultMilestone
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Models.Blueprint
 
 public section
 
@@ -74,7 +76,7 @@ theorem cf67CoreFull_Un {n : ℕ} (hn : n = 4 ∨ n = 5) (hplus : UnLeafPlus n)
     (hminus : UnLeafMinus n) {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp2 : p ≠ 2)
     (hLie : LieModel Y .PSU n p f) : CF67CoreFull Y := by
   intro hs hnab r V Z h2 h3
-  have hcen : Subgroup.center Y = ⊥ := un_center_eq_bot_of_simple hs hnab
+  have hcen : Subgroup.center Y = ⊥ := center_eq_bot_of_simple' hs hnab
   by_cases hrp : r = p
   · subst hrp
     exact un_caseA_of_lieModel hn hp2 hLie hcen h2 h3
@@ -111,7 +113,7 @@ theorem U5_cover_odd (hGA : CFSG.Open.GriessAllModelsStatement)
     (hLie : LieModel (J ⧸ center J) .PSU 5 p f) {r : ℕ} (hr : r.Prime)
     (hd : r ∣ Nat.card (center J)) : r = 5 ∧ 5 ∣ p ^ f + 1 := by
   have hM : Models.LieModel (J ⧸ center J) .PSU 5 p f :=
-    CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hLie
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hLie
   have hgen : genericOrders .PSU 5 p f = (Nat.gcd 5 (p ^ f + 1), 1) := by
     unfold genericOrders; rfl
   have hex : exceptionalOrders .PSU 5 p f = (1, 1) := by
@@ -137,7 +139,7 @@ theorem U4_cover_odd (hGA : CFSG.Open.GriessAllModelsStatement)
     (hLie : LieModel (J ⧸ center J) .PSU 4 p f) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (hd : r ∣ Nat.card (center J)) : r = 3 ∧ p = 3 ∧ f = 1 := by
   have hM : Models.LieModel (J ⧸ center J) .PSU 4 p f :=
-    CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hLie
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hLie
   have hgen : genericOrders .PSU 4 p f = (Nat.gcd 4 (p ^ f + 1), 1) := by
     unfold genericOrders; rfl
   by_cases h31 : p = 3 ∧ f = 1

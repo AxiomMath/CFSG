@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3Partition
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3D4Gen
 public import CFSG.Foundations.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,31 +17,12 @@ open CFSG.QuasithinUnique.Setup.Offender Equiv Subgroup
 
 variable {U : Type} [AddCommGroup U] [Module (ZMod 2) U] [Finite U] {H : Type} [Group H]
 
-theorem map_alternatingGroup_permCongr {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
-    [DecidableEq β] (f : α ≃ β) :
-    (alternatingGroup α).map (f.permCongrHom : Perm α ≃* Perm β).toMonoidHom =
-      alternatingGroup β := by
-  ext σ
-  constructor
-  · rintro ⟨τ, hτ, rfl⟩
-    rw [SetLike.mem_coe, Perm.mem_alternatingGroup] at hτ
-    rw [Perm.mem_alternatingGroup]
-    simpa [Equiv.permCongrHom_coe, Perm.sign_permCongr] using hτ
-  · intro hσ
-    refine ⟨f.permCongr.symm σ, ?_, f.permCongr.apply_symm_apply σ⟩
-    rw [SetLike.mem_coe, Perm.mem_alternatingGroup]
-    rw [Perm.mem_alternatingGroup] at hσ
-    have := Perm.sign_permCongr f (f.permCongr.symm σ)
-    rw [Equiv.apply_symm_apply] at this
-    rw [← this]
-    exact hσ
-
 omit [Finite U] in
 theorem OrderThree.pow_three {T : U ≃ₗ[ZMod 2] U} (hT : OrderThree T) : T ^ 3 = 1 := by
   refine LinearEquiv.ext fun m => ?_
   show T (T (T m)) = m
   rw [hT.sq, hT.sq]
-  have := OrderThree.add_self (T m)
+  have := f2_add_self (T m)
   calc T m + (m + T m) = m + (T m + T m) := by abel
     _ = m := by rw [this, add_zero]
 

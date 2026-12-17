@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNCore
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNIrred
 public import CFSG.LocalAnalysis.WeakClosure81.NineOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +41,7 @@ theorem exists_three_of_irr {Kb Yb : Subgroup X} {p : ℕ}
 omit [Finite G] [Finite X] in
 theorem T_le_normalizer_inf_centralizer {Z : Subgroup G} (hTZ : T ≤ normalizer (Z : Set G)) :
     T ≤ normalizer ((N ⊓ centralizer (Z : Set G) : Subgroup G) : Set G) := fun _ ht =>
-  mem_normalizer_inf (Subgroup.le_normalizer (c.TN ht)) (mem_normalizer_centralizer (hTZ ht))
+  seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (c.TN ht)) (CFSG.mem_normalizer_centralizer_of_mem (hTZ ht))
 
 @[expose] def centQ (V N : Subgroup G) : Subgroup G :=
   N ⊓ ⨅ (g' : G) (_ : conjSubgroup V g' ≤ pCoreOf 2 N ∧ conjSubgroup V g' ≠ V),
@@ -52,7 +55,7 @@ theorem mem_centQ {x : G} : x ∈ centQ V N ↔ x ∈ N ∧ ∀ g' : G, conjSubg
 
 omit [Finite G] [Finite X] in
 theorem T_le_normalizer_centQ : T ≤ normalizer (centQ V N : Set G) := by
-  apply NFW.le_normalizer_of_conj_mem
+  apply le_normalizer_of_forall_conj
   intro t ht x hx
   have htN : t ∈ N := c.TN ht
   rw [mem_centQ] at hx ⊢
@@ -101,9 +104,9 @@ theorem commutator_cClos_ne_bot {h u : G} (w : Witness V T (conjSubgroup V h) u)
     set Z := pCoreOf 2 N ⊓ centralizer (E3.wClos V 1 T : Set G) with hZ
     have hZS : Z ≤ E3.cClos V 1 (K ⊓ T) := fun z hz =>
       mem_inf.mpr ⟨⟨pCoreOf_le_liftSub c.ker Kb hz.1, c.Q_le_T hz.1⟩, centralizer_le hW1S hz.2⟩
-    have hTZ : T ≤ normalizer (Z : Set G) := fun t ht => mem_normalizer_inf
+    have hTZ : T ≤ normalizer (Z : Set G) := fun t ht => seven_twelve_root_mem_normalizer_inf
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 N (c.TN ht))
-      (mem_normalizer_centralizer
+      (CFSG.mem_normalizer_centralizer_of_mem
         ((Subgroup.le_normalizer.trans (E3.normalizer_le_normalizer_wClos T)) ht))
     obtain ⟨x, hxD, hx3⟩ := exists_three_of_irr h3 hY hYb
       (c.T_le_normalizer_inf_centralizer hTZ)

@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSmall
 public import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -22,7 +25,7 @@ theorem pow_three_eq_one_of_mem_normOneScalars (hK : UnitaryFieldData 2 1 K)
     z ^ 3 = 1 := by
   obtain ⟨c, -, -, hc⟩ := hz
   have hc3 : c ^ 3 = 1 := Units.ext (by
-    simpa using pow_three_eq_one_of_card_eq_four (by rw [hK.card]; norm_num) c.ne_zero)
+    simpa using CFSG.pow_three_eq_one_of_card_four (by rw [hK.card]; norm_num) c.ne_zero)
   apply Subtype.ext
   rw [Subgroup.coe_pow, hc, ← map_pow, hc3, map_one, Subgroup.coe_one]
 
@@ -144,7 +147,7 @@ theorem threeAutFixedTwoThree_primeFormP_two (hK : UnitaryFieldData 2 1 K) (hn :
   have : IsSimpleGroup (primeFormP hK (idGram K n)) := e.isSimpleGroup
   have : Group.IsPerfect (primeFormP hK (idGram K n)) :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  refine threeAutFixedTwoThree_of_fixed_prime center_eq_bot_of_simple_of_perfect ?_
+  refine threeAutFixedTwoThree_of_fixed_prime center_eq_bot_of_isSimpleGroup_of_isPerfect ?_
   intro α hα3 hfree y hαy p hp hp5 hyp
   by_contra hy1
   obtain ⟨A, rfl⟩ := exists_primeFormConjHom_eq hK hn hα3
@@ -227,7 +230,7 @@ theorem threeAutFixedTwoThree_lie_twistedA_two (d : TauCeti.ValidLieTypeIndex)
   obtain ⟨r, q, hq, hd⟩ := hd
   simp only at hd
   subst hd
-  obtain ⟨hp2, hf⟩ := ParabHub.primePower_eq_of_card_eq Nat.prime_two hq
+  obtain ⟨hp2, hf⟩ := primePower_eq_of_card Nat.prime_two hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv (MulEquiv.refl _)
   rw [hp2, hf] at h
   exact threeAutFixedTwoThree_of_model_psu_two h

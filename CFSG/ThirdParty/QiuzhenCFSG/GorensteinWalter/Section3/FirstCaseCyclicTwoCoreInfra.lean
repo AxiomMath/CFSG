@@ -1327,56 +1327,6 @@ private theorem firstCase_cyclic_componentLayer_image_a7_of_layer_a7
   let eBar : E ⧸ OE ≃* Ebar := MulEquiv.ofBijective φ ⟨hφ_inj, hφ_surj⟩
   exact ⟨eBar.symm.trans hA7.some⟩
 
-/-- Odd `PSL₂(K)` is never isomorphic to `A₇`. -/
-private theorem psl2_ne_a7
-    {K : Type u} [Field K] [Finite K]
-    (hK : IsOddPrimePower (Nat.card K))
-    (e : Nonempty (PSL2 K ≃* alternatingGroup (Fin 7))) : False := by
-  classical
-  rcases e with ⟨e⟩
-  let q : ℕ := Nat.card K
-  have hqpos : 0 < q := Nat.card_pos
-  have hKodd : Odd q := by
-    dsimp [q]
-    rcases hK with ⟨p, n, _hp, hpodd, _hn, hcard⟩
-    rw [hcard]
-    exact hpodd.pow
-  have hdvd2 : 2 ∣ q * (q ^ 2 - 1) := by
-    have hEven : Even (q ^ 2 - 1) := Nat.Odd.sub_odd hKodd.pow odd_one
-    exact dvd_mul_of_dvd_right hEven.two_dvd _
-  have hcardPSL : Nat.card (PSL2 K) = q * (q ^ 2 - 1) / 2 :=
-    by simpa [q] using psl2_card_formula K hK
-  have hcardA : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-    rw [nat_card_alternatingGroup]
-    norm_num
-  have hEq : q * (q ^ 2 - 1) / 2 = 2520 := by
-    rw [← hcardPSL]
-    rw [Nat.card_congr e.toEquiv, hcardA]
-  have hEq' : q * (q ^ 2 - 1) = 2 * 2520 := by
-    rw [← Nat.div_eq_iff_eq_mul_right (by norm_num) hdvd2]
-    exact hEq
-  have hEq'' : q * (q ^ 2 - 1) = 5040 := by
-    norm_num at hEq'
-    exact hEq'
-  have hqle : q ≤ 17 := by
-    by_contra hnot
-    have hge : 18 ≤ q := by omega
-    have hqsq_pos : 0 < q ^ 2 := pow_pos hqpos 2
-    have h1 : 1 ≤ q ^ 2 := Nat.succ_le_of_lt hqsq_pos
-    have hz : (q : ℤ) * ((q : ℤ) ^ 2 - 1) = 5040 := by
-      have hsq : (q : ℤ) ^ 2 = (q ^ 2 : ℕ) := by norm_num
-      rw [hsq]
-      have hcast : ((q ^ 2 : ℕ) : ℤ) - 1 = ((q ^ 2 - 1 : ℕ) : ℤ) :=
-        (Int.ofNat_sub h1).symm
-      rw [hcast]
-      exact_mod_cast hEq''
-    have hprod : (18 : ℤ) * (18 ^ 2 - 1) ≤
-        (q : ℤ) * ((q : ℤ) ^ 2 - 1) := by
-      nlinarith [sq_nonneg (q : ℤ)]
-    norm_num at hprod
-    omega
-  interval_cases q <;> norm_num at hEq''
-
 /-- In the A₇ layer model, the whole maximal overgroup `M` has `A₇`
 quotient by its odd core. -/
 public theorem firstCase_cyclic_m_quotient_a7_of_layer_a7
@@ -1878,16 +1828,6 @@ public theorem firstCase_cyclic_oriented_prime_eq_three_of_aSeven_layer
       exact False.elim (hA7contra h57)
     · have h57 : od.p = 5 ∨ od.p = 7 := Or.inr h7
       exact False.elim (hA7contra h57)
-
-/-- In the cyclic subcase, the selected odd `p`-core `P = O_p(U)`
-centralizes the Klein-four subgroup `V₁`. -/
-public theorem firstCase_cyclic_P_le_centralizer_V1
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G)
-    (od : FirstCaseOrientedPrimeData c)
-    (fd : FirstCaseFourData c od.d) :
-    qCoreOf od.d.bg.U od.p ≤ Subgroup.centralizer (fd.V1 : Set G) :=
-  firstCase_P_le_centralizer_V1 c od fd
 
 /-- The source Sylow `P₂` lies inside `B = C_U(S)`. -/
 public theorem firstCase_cyclic_P2_le_B

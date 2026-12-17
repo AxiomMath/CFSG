@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5Y13K
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5Y13W0
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem exists_D₂_surj (h : Hyp d) (hB : HypB d) (hV : ∀ v ∈ d.V₁, v * v
     (ha : a ∈ d.A₂) : ∃ x ∈ d.D₂, (x * (d.t * x * d.t⁻¹))⁻¹ * a ∈ d.D₁ := by
   obtain ⟨c, hc, hca⟩ := h.C₂_conj a ha
   have ht' : d.t⁻¹ = d.t := h.t_inv
-  rw [h.C₂_eq_D₂_t hB, mem_sup_zpowers_of_normalizer h.t_mem_normalizer_D₂
+  rw [h.C₂_eq_D₂_t hB, mem_sup_zpowers_of_sq_mem h.t_mem_normalizer_D₂
     (by rw [h.t_sq]; exact one_mem _)] at hc
   rcases hc with hc | hc
   · refine ⟨c, hc, ?_⟩

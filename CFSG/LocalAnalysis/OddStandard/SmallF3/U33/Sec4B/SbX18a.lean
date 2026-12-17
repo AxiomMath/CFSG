@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbF18b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbU18c
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Fix
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Exp
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbConcl2
 
 public section
 
@@ -15,36 +16,11 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
 
-private lemma mem_normalizer_of_normalIn {G : Type} [Group G] {H Y : Subgroup G} {g : G}
-    (hN : NormalIn Y H) (hg : g ∈ H) : g ∈ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hN.2 g hg h hh, fun hh => ?_⟩
-  have hinv : g⁻¹ ∈ H := H.inv_mem hg
-  have hconj := hN.2 g⁻¹ hinv (g * h * g⁻¹) hh
-  have heq : g⁻¹ * (g * h * g⁻¹) * (g⁻¹)⁻¹ = h := by group
-  rwa [heq] at hconj
-
-private lemma conj_mem_centralizer {G : Type} [Group G] {H Y : Subgroup G} {g k : G}
-    (hN : NormalIn Y H) (hg : g ∈ H) (hk : k ∈ centralizer (Y : Set G)) :
-    g * k * g⁻¹ ∈ centralizer (Y : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hk ⊢
-  intro y hy
-  have hgN := mem_normalizer_of_normalIn hN hg
-  have hginv : g⁻¹ ∈ Subgroup.normalizer (Y : Set G) :=
-    (Subgroup.normalizer (Y : Set G)).inv_mem hgN
-  have hgy : g⁻¹ * y * g ∈ Y := by
-    have h := (Subgroup.mem_normalizer_iff.mp hginv y).mp hy
-    simpa using h
-  exact (calc (g * k * g⁻¹) * y = g * (k * (g⁻¹ * y * g)) * g⁻¹ := by group
-    _ = g * ((g⁻¹ * y * g) * k) * g⁻¹ := by rw [← hk (g⁻¹ * y * g) hgy]
-    _ = y * (g * k * g⁻¹) := by group).symm
-
 theorem l18_exit_D (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) {ℰ : Subgroup G}
     (hℰ : IsPGroup 2 ℰ) (h𝒮ℰ : 𝒮 ≤ ℰ) :
     ℰ ⊓ centralizer ((ctxYq t tau x₁ x₂ rho : Subgroup G) : Set G) =
       ctxCY t tau x₁ x₂ rho := by
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   refine le_antisymm ?_ ?_
   · by_contra hle
     have hE0D : ctxCY t tau x₁ x₂ rho ≤
@@ -64,7 +40,7 @@ theorem l18_exit_D (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) {ℰ : Subg
         t * n * t⁻¹ ∈ ℰ ⊓ centralizer ((ctxYq t tau x₁ x₂ rho : Subgroup G) : Set G) := by
       intro n hn
       exact ⟨ℰ.mul_mem (ℰ.mul_mem htd hn.1) (ℰ.inv_mem htd),
-        conj_mem_centralizer (l18_Y_normal_all hc ℰ hℰ h𝒮ℰ) htd hn.2⟩
+        conj_mem_centralizer' (l18_Y_normal_all hc ℰ hℰ h𝒮ℰ) htd hn.2⟩
     have htE : ∀ e ∈ ctxCY t tau x₁ x₂ rho, t * e * t⁻¹ ∈ ctxCY t tau x₁ x₂ rho :=
       fun e he => (l18_C_normalized hc.toCtx13 e he).1
     obtain ⟨n, hnD, hnE0, he⟩ := exists_fixed_coset hD2 hlt ht2 htN htE
@@ -119,7 +95,7 @@ theorem l18_exit_normal (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) {ℰ :
   refine ⟨inf_le_left, ?_⟩
   intro g hg k hk
   exact ⟨ℰ.mul_mem (ℰ.mul_mem hg hk.1) (ℰ.inv_mem hg),
-    conj_mem_centralizer (l18_Y_normal_all hc ℰ hℰ h𝒮ℰ) hg hk.2⟩
+    conj_mem_centralizer' (l18_Y_normal_all hc ℰ hℰ h𝒮ℰ) hg hk.2⟩
 
 theorem l18_exit_hexp (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) {ℰ : Subgroup G}
     (hℰ : IsPGroup 2 ℰ) (h𝒮ℰ : 𝒮 ≤ ℰ) :
@@ -133,8 +109,8 @@ theorem l18_exit_hexp (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) {ℰ : S
   have hk' : x ^ (2 ^ k) = 1 := by
     have hval := congrArg (Subtype.val) hk
     simpa using hval
-  have h4 := pow_four_centralizes (l17_Y_elem hc.toCtx13) (l17_card_Y hc.toCtx13)
-    (mem_normalizer_of_normalIn (l18_Y_normal_all hc ℰ hℰ h𝒮ℰ) hx) ⟨k, hk'⟩
+  have h4 := pow_four_centralizes (Yq_elemAbelian hc.toCtx13) (l17_card_Y hc.toCtx13)
+    (mem_normalizer_of_normalIn' (l18_Y_normal_all hc ℰ hℰ h𝒮ℰ) hx) ⟨k, hk'⟩
   intro y hy
   have hy' := h4 y hy
   calc y * x ^ 4 = (x ^ 4 * y * (x ^ 4)⁻¹) * x ^ 4 := by rw [hy']
@@ -146,7 +122,7 @@ theorem l18_exit_hC (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) {ℰ : Sub
       x ∈ ctxCY t tau x₁ x₂ rho ∨ t⁻¹ * x ∈ ctxCY t tau x₁ x₂ rho ∨
         lam⁻¹ * x ∈ ctxCY t tau x₁ x₂ rho ∨ (t * lam)⁻¹ * x ∈ ctxCY t tau x₁ x₂ rho := by
   intro x hx he
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   let e : G := x * t * x⁻¹ * t⁻¹
   let e' : G := t * e * t⁻¹

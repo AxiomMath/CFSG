@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.One
 public import CFSG.Milestones.ASVolI.A3Spor.Out
+import CFSG.Shared.Walter.J1Props.Aut
 
 public section
 
@@ -12,7 +13,7 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 theorem eq_top_of_J1
     {G : Type} [Group G] {S : Subgroup G} [S.Normal] (hcent : centralizer (S : Set G) = ⊥)
     (e : ↥S ≃* Carrier .J1) : S = ⊤ := by
-  have hall := CFSG.ASVolI.burnsideA315s_allInner_J1 e
+  have hall := Quasithin.H13.exists_eq_conj_of_j1 e
   rw [eq_top_iff]
   intro g _
   obtain ⟨l, hl⟩ := hall (MulAut.conjNormal (H := S) g)

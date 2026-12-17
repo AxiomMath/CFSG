@@ -66,7 +66,7 @@ theorem ggTBJTwE6Levi_of_innerDiag (hRig : GGLabelRigidInput)
         fun R _ I _ => GGTorusLift p 5 R ∧ GGTBJTwE6LeviAt p R I) := by
     intro lab hlab he
     subst he
-    refine nbrC_labelAll_guard ?_
+    refine tm_labelAll_guard ?_
     have h1 := largeEvenLabelAll_torusLift_twE6Add_holds hp hlab ⟨rfl, hpq⟩
     have h2 : LargeEvenLabelAll (⟨.twE6, 0, n⟩ : LargeEvenLabel)
         fun R _ I _ => GGTBJTwE6LeviAt p R I :=

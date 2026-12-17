@@ -186,7 +186,7 @@ theorem exists_offender_of_le (hVT : gnV T ≤ T)
           Subgroup.commutator_mem_commutator hl ha
         rw [hb, Subgroup.mem_bot] at this
         exact commutatorElement_eq_one_iff_mul_comm.1 this
-      · exact absurd (CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.commutator_eq_of_ne_bot hQ
+      · exact absurd (Setup.Layer.comm_eq_of_quasisimple hQ
           (hnorm A hA) hb) (hno A hA)
     have hJle : gnImg T (thompsonJ T) ≤ Subgroup.centralizer (L : Set (X ⧸ gnC T)) := by
       unfold gnImg thompsonJ

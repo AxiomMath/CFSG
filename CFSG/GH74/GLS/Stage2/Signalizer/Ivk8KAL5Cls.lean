@@ -64,7 +64,7 @@ theorem kaAll_pl5 (h4 : KAL5B4) (h3 : KAL5B3) (h3' : KAL5B3Three) (hO : KAL5GOrt
       have hker : LinearMap.ker (toLin' ((-B' : GL (Fin 5) F).val) - 1) =
           LinearMap.ker (toLin' B'.val + 1) := by
         ext v
-        simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
+        simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
           one_apply_eq_self, Units.val_neg, neg_mulVec]
         rw [← neg_add', neg_eq_zero]
       rw [← hcB]
@@ -77,7 +77,7 @@ theorem kaAll_pl5 (h4 : KAL5B4) (h3 : KAL5B3) (h3' : KAL5B3Three) (hO : KAL5GOrt
           Submodule.eq_top_of_finrank_eq (by rw [hd5, hspace])
         have h0 : toLin' B'.val - 1 = 0 := LinearMap.ker_eq_top.1 htop
         have h1' : toLin' B'.val = toLin' (1 : Matrix (Fin 5) (Fin 5) F) := by
-          rw [Matrix.toLin'_one]
+          rw [Matrix.toLin'_apply' (1 : Matrix (Fin 5) (Fin 5) F), Matrix.mulVecLin_one]
           exact sub_eq_zero.1 h0
         have hB1 : B' = 1 := Units.ext (Matrix.toLin'.injective h1')
         rw [hB1, map_one]
@@ -88,7 +88,7 @@ theorem kaAll_pl5 (h4 : KAL5B4) (h3 : KAL5B3) (h3' : KAL5B3Three) (hO : KAL5GOrt
           Submodule.eq_top_of_finrank_eq (by rw [hd0, hspace])
         have h0 : toLin' B'.val + 1 = 0 := LinearMap.ker_eq_top.1 htop
         have h1' : toLin' B'.val = toLin' (-1 : Matrix (Fin 5) (Fin 5) F) := by
-          rw [map_neg, Matrix.toLin'_one]
+          rw [map_neg, Matrix.toLin'_apply' (1 : Matrix (Fin 5) (Fin 5) F), Matrix.mulVecLin_one]
           exact eq_neg_of_add_eq_zero_left h0
         have hB1 : B' = -1 := by
           apply Units.ext

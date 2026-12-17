@@ -4,9 +4,10 @@ public import CFSG.Dihedral.OriginalCosetModel
 public import CFSG.Dihedral.OriginalCosetSetup
 public import CFSG.Dihedral.OriginalCharacterKernelBounds
 public import CFSG.Dihedral.FourgroupActionTransport
-public import CFSG.Dihedral.GorensteinWalter.ASevenRotationThreeCycle
 public import CFSG.Dihedral.GorensteinWalter.ASevenFourgroupFullActionInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CyclicOrderThreeAutomorphism
+public import Certificates.Certificate111
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -43,7 +44,7 @@ theorem r_inverts_R_of_aligned_aSeven_model (hR : d.R ≠ ⊥)
       intro h
       have hdiv := orderOf_dvd_of_pow_eq_one h
       norm_num [d.order_r, hn] at hdiv
-    apply aSeven_order_four_not_centralizes_a7a (e d.r)
+    apply CertificateChecks.Batch111.aSeven_order_four_not_centralizes_a7a (e d.r)
       (by simpa only [map_pow, map_one] using congrArg e hr4) _ hcomm
     intro h
     apply hr2

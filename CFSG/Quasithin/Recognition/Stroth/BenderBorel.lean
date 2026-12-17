@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.SBc5BlockAux
 public import CFSG.GH74.Uniqueness.Bender.Sylow2SpecialSuzuki
 public import CFSG.Quasithin.Background.GoldschmidtRankOneUnitary
 public import CFSG.Quasithin.Recognition.Stroth.SliceSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -63,7 +65,7 @@ private theorem invariant_sup_rootCenter_eq_or
   set Z : Subgroup K := rootCenter Q
   set T : Subgroup K := (Q : Subgroup K)
   have hZY : Z ≤ Subgroup.normalizer (Y : Set K) :=
-    le_normalizer_of_commute (fun a ha b hb =>
+    le_normalizer_of_elementwise_commute (fun a ha b hb =>
       ((mem_rootCenter_iff.mp hb).2 a (hYQ ha)))
   have hZW : Z ≤ Y ⊔ Z := le_sup_right
   have hWT : Y ⊔ Z ≤ T := sup_le hYQ (by simpa [Z, T] using rootCenter_le (Q : Subgroup K))
@@ -104,7 +106,7 @@ private theorem eq_top_of_sup_rootCenter_eq_top
   set Z : Subgroup K := rootCenter Q
   set T : Subgroup K := (Q : Subgroup K)
   have hZY : Z ≤ Subgroup.normalizer (Y : Set K) :=
-    le_normalizer_of_commute (fun a ha b hb =>
+    le_normalizer_of_elementwise_commute (fun a ha b hb =>
       ((mem_rootCenter_iff.mp hb).2 a (hYQ ha)))
   have hcomm : ⁅T, T⁆ = Z := (BenderType.lemma_3_5_a hB hi Q).1
   have hTY : T ≤ Subgroup.normalizer (Y : Set K) := by
@@ -377,38 +379,6 @@ private theorem trichotomy_of_cover
         have h3 : y = t := hinj y (hYT hy) t ht hyt
         rwa [h3] at hy
 
-omit [Finite G] in
-private theorem normalizer_subgroupOf_eq {L T : Subgroup G} (hTL : T ≤ L) :
-    Subgroup.normalizer ((T.subgroupOf L : Subgroup ↥L) : Set ↥L) =
-      (L ⊓ Subgroup.normalizer (T : Set G)).subgroupOf L := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff,
-    Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hx
-    refine ⟨x.2, ?_⟩
-    intro t
-    constructor
-    · intro ht
-      have h1 : (⟨t, hTL ht⟩ : ↥L) ∈ T.subgroupOf L := Subgroup.mem_subgroupOf.mpr ht
-      exact Subgroup.mem_subgroupOf.mp ((hx ⟨t, hTL ht⟩).mp h1)
-    · intro ht
-      have htL : t ∈ L := by
-        have h1 : x * t * x⁻¹ ∈ L := hTL ht
-        have h2 : x⁻¹ * (x * t * x⁻¹) * x ∈ L :=
-          L.mul_mem (L.mul_mem (L.inv_mem x.2) h1) x.2
-        have h2' : x⁻¹ * (x * t * x⁻¹) * x = t := by
-          change (x : G)⁻¹ * ((x : G) * t * (x : G)⁻¹) * (x : G) = t
-          group
-        rwa [h2'] at h2
-      have h1 : (⟨t, htL⟩ : ↥L) ∈ T.subgroupOf L := by
-        refine (hx ⟨t, htL⟩).mpr ?_
-        exact Subgroup.mem_subgroupOf.mpr ht
-      exact Subgroup.mem_subgroupOf.mp h1
-  · rintro ⟨-, hxN⟩ t
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact hxN t
-
 theorem vertex_trichotomy_sz {L T X : Subgroup G} {a : ℕ}
     (ha : 1 ≤ a)
     (e : oTwoQuot ↥L ≃* CFSG.Open.Sz a)
@@ -453,8 +423,8 @@ theorem vertex_trichotomy_sz {L T X : Subgroup G} {a : ℕ}
     exact hker_le_T1
   have hHmap : (Subgroup.normalizer (T1 : Set K1)).map π =
       Subgroup.normalizer ((T1.map π : Subgroup (oTwoQuot K1)) : Set (oTwoQuot K1)) :=
-    CFSG.Quasithin.SBc5.map_normalizer_eq_of_ker_le π
-      (QuotientGroup.mk'_surjective _) (P := T1) hker
+    normalizer_map_of_ker_le π
+      (QuotientGroup.mk'_surjective _) (S := T1) hker
   have hN_eq : Subgroup.normalizer (T1 : Set K1) =
       (L ⊓ Subgroup.normalizer (T : Set G)).subgroupOf L :=
     normalizer_subgroupOf_eq hT.1
@@ -620,8 +590,8 @@ theorem vertex_trichotomy_psu {L T X : Subgroup G} {n : ℕ}
     exact hker_le_T1
   have hHmap : (Subgroup.normalizer (T1 : Set K1)).map π =
       Subgroup.normalizer ((T1.map π : Subgroup (oTwoQuot K1)) : Set (oTwoQuot K1)) :=
-    CFSG.Quasithin.SBc5.map_normalizer_eq_of_ker_le π
-      (QuotientGroup.mk'_surjective _) (P := T1) hker
+    normalizer_map_of_ker_le π
+      (QuotientGroup.mk'_surjective _) (S := T1) hker
   have hN_eq : Subgroup.normalizer (T1 : Set K1) =
       (L ⊓ Subgroup.normalizer (T : Set G)).subgroupOf L :=
     normalizer_subgroupOf_eq hT.1
@@ -822,8 +792,8 @@ theorem vertex_trichotomy_su {L T X : Subgroup G} {n : ℕ}
     exact hker_le_T1
   have hHmap : (Subgroup.normalizer (T1 : Set K1)).map π =
       Subgroup.normalizer ((T1.map π : Subgroup (oTwoQuot K1)) : Set (oTwoQuot K1)) :=
-    CFSG.Quasithin.SBc5.map_normalizer_eq_of_ker_le π
-      (QuotientGroup.mk'_surjective _) (P := T1) hker
+    normalizer_map_of_ker_le π
+      (QuotientGroup.mk'_surjective _) (S := T1) hker
   have hHmap2 : (Subgroup.normalizer ((T1.map π : Subgroup (oTwoQuot K1)) :
         Set (oTwoQuot K1))).map ψ =
       Subgroup.normalizer (((T1.map π).map ψ :

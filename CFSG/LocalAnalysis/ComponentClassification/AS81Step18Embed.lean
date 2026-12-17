@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Classes
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Holt
 public import CFSG.GroupTheory.ThompsonIndexTwo
 public import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,20 +33,6 @@ theorem centralizer_conj_le_normalizer {L : Subgroup G} {x l : G}
   have h2 := (normalizer (L : Set G)).mul_mem ((normalizer (L : Set G)).mul_mem hl (hx h1))
     ((normalizer (L : Set G)).inv_mem hl)
   rwa [show l * (l⁻¹ * c * l) * l⁻¹ = c by group] at h2
-
-omit [Finite G] in
-theorem mem_normalizer_rightConjugate_iff {L : Subgroup G} {k x : G} :
-    x ∈ normalizer (rightConjugate L k : Set G) ↔ k * x * k⁻¹ ∈ normalizer (L : Set G) := by
-  rw [mem_normalizer_iff, mem_normalizer_iff]
-  constructor
-  · intro h w
-    have h1 := h (k⁻¹ * w * k)
-    rw [mem_rightConjugate_iff, mem_rightConjugate_iff] at h1
-    rwa [show k * (k⁻¹ * w * k) * k⁻¹ = w by group,
-      show k * (x * (k⁻¹ * w * k) * x⁻¹) * k⁻¹ = k * x * k⁻¹ * w * (k * x * k⁻¹)⁻¹ by group] at h1
-  · intro h y
-    rw [mem_rightConjugate_iff, mem_rightConjugate_iff, h (k * y * k⁻¹),
-      show k * x * k⁻¹ * (k * y * k⁻¹) * (k * x * k⁻¹)⁻¹ = k * (x * y * x⁻¹) * k⁻¹ by group]
 
 section Action
 
@@ -115,9 +106,9 @@ theorem rightConjugate_eq_of_centralizer_le {T : Subgroup Ω} (hD : FusionModel 
     fun g hg => rightConjugate_eq_of_fusionModel hD hφ hφT hZ3 hCL hz hzL hS hSz hg
   set N' := normalizer (rightConjugate L c : Set G) with hN'
   have hSc : rightConjugate S c ≤ N' :=
-    rightConjugate_le_normalizer_rightConjugate (hSz.trans hzL) c
+    AschbacherTheorem3.rightConjugate_le_normalizer (hSz.trans hzL) c
   have hScG : IsSylowOf 2 (rightConjugate S c) ⊤ := by
-    have h := AschbacherTheorem3.isSylowOf_rightConjugate hS c
+    have h := RankTwoSporadic.J2End.isSylowOf_conj hS c
     rwa [rightConjugate_top] at h
   have hNodd : ¬ 2 ∣ N'.relIndex ⊤ := by
     have h1 := hScG
@@ -130,7 +121,7 @@ theorem rightConjugate_eq_of_centralizer_le {T : Subgroup Ω} (hD : FusionModel 
   obtain ⟨a, haN, hay⟩ := AS76b.exists_conj_mem_of_isSylowOf hQ hc (n := 1)
     (by rw [pow_one, ← hy, pow_orderOf_eq_one])
   have hPN : IsSylowOf 2 (rightConjugate Q a) N' := by
-    have h := AschbacherTheorem3.isSylowOf_rightConjugate hQ a
+    have h := RankTwoSporadic.J2End.isSylowOf_conj hQ a
     rwa [(rightConjugate_eq_self_iff N' a).mpr (le_normalizer haN)] at h
   have hyP : y ∈ rightConjugate Q a := (mem_rightConjugate_iff _ _ _).mpr hay
   have hPG : IsSylowOf 2 (rightConjugate Q a) ⊤ := by
@@ -151,14 +142,14 @@ theorem rightConjugate_eq_of_centralizer_le {T : Subgroup Ω} (hD : FusionModel 
       _ = k * (k⁻¹ * y * k * z) * k⁻¹ := by rw [h1]
       _ = y * (k * z * k⁻¹) := by group
   have hkN : k ∈ normalizer (L : Set G) :=
-    (rightConjugate_eq_self_iff L k).mp (hfus k (mem_normalizer_rightConjugate_iff.mpr (hyN hz'y)))
+    (rightConjugate_eq_self_iff L k).mp (hfus k (Asc76.Sec5.mem_normalizer_rightConjugate.mpr (hyN hz'y)))
   have h3 : rightConjugate (rightConjugate L c) k = L := by
     have h4 : z ∈ normalizer (rightConjugate (rightConjugate L c) k : Set G) :=
-      mem_normalizer_rightConjugate_iff.mpr (hPN.le hz'P)
+      Asc76.Sec5.mem_normalizer_rightConjugate.mpr (hPN.le hz'P)
     rw [rightConjugate_mul] at h4 ⊢
     exact hfus _ h4
   calc rightConjugate L c = rightConjugate (rightConjugate (rightConjugate L c) k) k⁻¹ :=
-        (rightConjugate_rightConjugate_inv_cancel _ _).symm
+        (Asc76.L26.rightConjugate_inv _ _).symm
     _ = rightConjugate L k⁻¹ := by rw [h3]
     _ = L := (rightConjugate_eq_self_iff L k⁻¹).mpr (inv_mem hkN)
 
@@ -258,7 +249,7 @@ theorem mem_of_mem_normalizer {H : Subgroup G} (hHs : IsSimpleGroup ↥H)
           rw [MulAut.conj_apply, inv_inv], MulEquiv.orderOf_eq, hx2]
       have hyL : y ∈ L := mem_of_actionHom_mem hφ hCL hyN (sq2 hy2) hyM
       have hyc : y ∈ normalizer (rightConjugate L k : Set G) := by
-        rw [mem_normalizer_rightConjugate_iff, hy, show (k : G) * ((k : G)⁻¹ * x * k) * (k : G)⁻¹ =
+        rw [Asc76.Sec5.mem_normalizer_rightConjugate, hy, show (k : G) * ((k : G)⁻¹ * x * k) * (k : G)⁻¹ =
           x by group]
         exact hxN
       have hkN := (rightConjugate_eq_self_iff L k).mp (hinv y hyL hy2 k hyc)
@@ -311,7 +302,7 @@ theorem fusionStronglyEmbedded_normalizer {H : Subgroup G}
       have e : ((y : ↥H) : G) = (h : G)⁻¹ * (n : G) * h := by
         rw [← hny]
         simp
-      rw [mem_normalizer_rightConjugate_iff, e,
+      rw [Asc76.Sec5.mem_normalizer_rightConjugate, e,
         show (h : G) * ((h : G)⁻¹ * n * h) * (h : G)⁻¹ = n by group]
       exact hn
     exact hh ((rightConjugate_eq_self_iff L h).mp (hinv _ hyL hyo h hyc))
@@ -334,7 +325,7 @@ theorem false_of_frame18 {A R : Subgroup G} {g : G}
   have hB := hF.base
   have hstd := hB.hyp.standard
   have hq : Open.IsQuasisimple ↥A := hstd.1
-  have hK := AS76b.tightlyEmbedded_centralizer hstd
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hRK : R ≤ centralizer (A : Set G) := hF.sylowR.le
   have hAH : A ≤ CFSG.generalizedFitting G := hHA ▸ subset_normalClosure
@@ -373,7 +364,7 @@ theorem false_of_frame18 {A R : Subgroup G} {g : G}
   have hnab : ∃ x y : ↥(CFSG.generalizedFitting G), x * y ≠ y * x :=
     ⟨⟨a, hAH ha⟩, ⟨b, hAH hb⟩, fun h => hab (congrArg Subtype.val h)⟩
   have hZH : center ↥(CFSG.generalizedFitting G) = ⊥ :=
-    RankThree.PartTwo.Sec21.center_eq_bot_of_simple hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   set NH : Subgroup ↥(CFSG.generalizedFitting G) :=
     (normalizer (L : Set G)).subgroupOf (CFSG.generalizedFitting G) with hNHdef
   have hNH : NH ≠ ⊤ := by
@@ -424,7 +415,7 @@ theorem false_of_frame18 {A R : Subgroup G} {g : G}
   have hinj : Function.Injective ((inclusion hAH).codRestrict NH hf₀) := fun x y hxy =>
     inclusion_injective hAH (congrArg Subtype.val hxy)
   have : Group.IsSolvable ↥A := Group.isSolvable_of_isSolvable_injective hinj
-  exact not_isSolvable_of_isQuasisimple hq this
+  exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hq this
 
 end Action
 

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIUClLin
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClSp
 import CFSG.LinearAlgebra.SL2MinimalFaithfulZsigmondy
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -25,14 +30,6 @@ theorem card_mul_le_of_isL4U4Mod4 {X : Type} [Group X] {p f : ℕ} (hp2 : p ≠ 
       le_rfl, card_mul_of_lieModel_psl_four hp2 hX⟩
   · exact ⟨_, _, Nat.gcd_pos_of_pos_left _ (by norm_num), Nat.gcd_le_left _ (by norm_num),
       by omega, card_mul_of_lieModel_psu_four hp2 hX⟩
-
-theorem pow_six_sub_one (q : ℕ) : q ^ 6 - 1 = (q ^ 3 - 1) * (q ^ 3 + 1) := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  · have h1 : 1 ≤ q ^ 3 := Nat.one_le_pow _ _ hq
-    have h6 : 1 ≤ q ^ 6 := Nat.one_le_pow _ _ hq
-    zify [h1, h6]
-    ring
 
 theorem exists_prime_dvd_not_dvd_psp4_sq {X : Type} [Group X] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hX : IsL4U4Mod4 X p f) :
@@ -105,7 +102,7 @@ theorem exists_prime_dvd_not_dvd_psp4_sq {X : Type} [Group X] {p f : ℕ} (hp : 
     have h3 := hprim 3 (by norm_num) (by norm_num)
     rw [pow_one] at h1
     have hℓ3 : ℓ ∣ q ^ 3 + 1 := by
-      rw [pow_six_sub_one] at hℓ6
+      rw [sixth_sub_one] at hℓ6
       rcases (Nat.Prime.dvd_mul hℓ).1 hℓ6 with h | h
       · exact absurd h h3
       · exact h
@@ -138,7 +135,7 @@ theorem false_of_barData6_statedSp_two {K : Type} [Field K] [Finite K] {p f f₀
     (Nat.le_self_pow (by omega) p)
   have hqq : p ^ f < p ^ f₀ := by
     by_contra hge
-    have hle := QPUCl.psp4_order_le (not_lt.mp hge)
+    have hle := ordSp4_mono (not_lt.mp hge)
     have hq27 : 27 ≤ (p ^ f) ^ 3 :=
       calc 27 = 3 ^ 3 := by norm_num
         _ ≤ (p ^ f) ^ 3 := Nat.pow_le_pow_left (by omega) 3
@@ -156,7 +153,7 @@ theorem false_of_barData6_statedSp_two {K : Type} [Field K] [Finite K] {p f f₀
   obtain ⟨g', rfl⟩ := QuotientGroup.mk_surjective t
   set A : gsp 2 K := ⟨(g' : GL (Fin 2 ⊕ Fin 2) K), statedSp_le_gsp g'.2⟩ with hAdef
   have hα : ∀ x, conjAut 2 K A x = (g' : StatedProj (StatedSp 2 K)) * x *
-      (g' : StatedProj (StatedSp 2 K))⁻¹ := QPUCl.conjAut_statedSp_apply g'
+      (g' : StatedProj (StatedSp 2 K))⁻¹ := HarrisLit.T1.P51e.Sp.conjAut_statedSp_apply g'
   have hcent : centralizer ({(g' : StatedProj (StatedSp 2 K))} : Set _) =
       fixOf (conjAut 2 K A) := by
     ext x
@@ -185,13 +182,13 @@ theorem false_of_barData6_statedSp_two {K : Type} [Field K] [Finite K] {p f f₀
   have hJc' : IsPComponent 2 (J.subgroupOf (fixOf (conjAut 2 K A))) := by
     rw [← hcent]
     exact h.hJc
-  have hJs : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := QPUCl.lieModel_psl_two_isSimpleGroup h.hJm
+  have hJs : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := LieModel.isSimpleGroup_psl_two h.hJm
   have : Group.IsPerfect ↥J := QPUCl.isPerfect_of_isPComponent hJX hJc'
   have : Group.IsPerfect (↥J ⧸ pPrimeCore 2 ↥J) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (pPrimeCore 2 ↥J))
       (QuotientGroup.mk'_surjective _)
-  have hZJ : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥ := QPUCl.center_eq_bot_of_simple_perfect'
-  have hJ2 := QPUCl.card_mul_two_of_lieModel_psl_two hp hp2 h.hJm
+  have hZJ : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
+  have hJ2 := CF23I.Sp4.card_mul_two_of_lieModel hp hp2 h.hJm
   have hsimple : IsSimpleGroup ↥J →
       Nat.card ↥J * 2 = p ^ (2 * f) * ((p ^ (2 * f)) ^ 2 - 1) := fun hs => by
     have hO : pPrimeCore 2 ↥J = ⊥ := by
@@ -241,7 +238,7 @@ theorem false_of_barData6_statedSp_two {K : Type} [Field K] [Finite K] {p f f₀
     exact absurd hcop (by decide)
   ·
     rw [GorensteinWalter.sl2_card_formula K, hK, hsimple hs] at hJcard
-    have he := QPUCl.eq_of_mul_sq_sub_one_eq hq2 (by omega) hJcard
+    have he := eq_of_mul_sq_sub_one_eq hq2 (by omega) hJcard
     obtain ⟨ℓ, hℓ, hℓL, hℓP⟩ := exists_prime_dvd_not_dvd_psp4_sq hp hp2 h.hLm
     have hdvdP : ℓ ∣ Nat.card (StatedProj (StatedSp 2 K)) :=
       hℓL.trans ((Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_subgroup_dvd_card L))
@@ -255,7 +252,7 @@ theorem false_of_barData6_statedSp_two {K : Type} [Field K] [Finite K] {p f f₀
     exact Dvd.dvd.mul_right hdvdP 2
   ·
     rw [hsimple hs] at hJcard
-    have he := QPUCl.eq_of_mul_sq_sub_one_eq hq2 (Nat.one_le_pow _ _ (by omega)) hJcard
+    have he := eq_of_mul_sq_sub_one_eq hq2 (Nat.one_le_pow _ _ (by omega)) hJcard
     have hlt : (p ^ f) ^ 2 < (p ^ f₀) ^ 2 := Nat.pow_lt_pow_left hqq (by norm_num)
     rw [← pow_mul, mul_comm] at hlt
     omega
@@ -288,7 +285,7 @@ theorem false_of_barConfig6_psp {P : Type} [Group P] [Finite P] {n p f f₀ : �
       FixedTwoComponentsQuasisimple.of_mulEquiv e.symm hFT
     obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (e t)
     obtain ⟨hA, J', hJ'c, hJ'z, hJ'm⟩ := exists_component_of_J hQ hZ hd'.ht2 hd'.ht1 hd'.hJt
-      hd'.hJc hd'.hJm _ (fun x => by rw [QPUCl.conjAut_statedSp_apply g x, hg])
+      hd'.hJc hd'.hJm _ (fun x => by rw [HarrisLit.T1.P51e.Sp.conjAut_statedSp_apply g x, hg])
     rcases CatLeafProof.X10Sp.inner_psp_component_cases hp hp2 hK hadm hn3 _ hA hJ'c with
       ⟨z, hz, hzc, hzz, hz1⟩ | hcm | ⟨-, hcm⟩ | hcm
     · exact hz1 (hJ'z z hz hzc hzz)

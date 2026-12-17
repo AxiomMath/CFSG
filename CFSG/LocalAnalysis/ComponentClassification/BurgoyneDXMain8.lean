@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOFormEven
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBDInputs
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXTri
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOShape
 
 public noncomputable section
 
@@ -91,7 +92,7 @@ theorem burgoynePropBPlusFourInput_holds :
       exact h
     obtain ⟨g₀, hg₀⟩ := exists_kappa_of_mem_family (p := p) hx
     refine ⟨transPair 1 1 hS₁ g₀, ?_⟩
-    rw [picR, socleAction_trans', socleAction_trans', socleAction_subSocleEquiv, hg₀,
+    rw [picR, O.socleAction_trans, O.socleAction_trans, socleAction_subSocleEquiv, hg₀,
       oTransport_kappa]
   have hsurj : OSurjX (picR (subSocleEquiv hsimple hnab θ hle) 1 1 hS₁) (⟨_, htX'⟩ : X') :=
     fun x _ => hkap x
@@ -120,12 +121,12 @@ theorem burgoynePropBPlusFourInput_holds :
     · exact propB_of_twin8 K hq hsimple hnab hH hp2 hK hKc θ hα hαc hle htX' hYX' 1 1 hS₁ hT
     ·
       have hg' : socleAction (picR θ 1 1 hS₁) ((rhoZ K).rangeRestrict t) = oκ _ g := by
-        rw [← hg, picR, picR, socleAction_trans', socleAction_trans', socleAction_trans',
-          socleAction_trans', socleAction_subSocleEquiv]
+        rw [← hg, picR, picR, O.socleAction_trans, O.socleAction_trans, O.socleAction_trans,
+          O.socleAction_trans, socleAction_subSocleEquiv]
       exact (exc_false K hq hsimple hnab ht hs2 hst hQs hQc hp₁ e hcZ hcQ hc2
         (hnorm t (subset_closure (Set.mem_insert _ _))) hp2 hf hKc θ hα hαs hαc hnegQ hsemis hR
         hker hS₁ hg' hσ hpc).elim
-  · exact (hY1' (le_bot_iff.mp ((field_odd_core_bot hK (by norm_num) hadm.1 hf hKc hR hker
+  · exact (hY1' (le_bot_iff.mp ((C.field_oddCentralizerCore_eq_bot hK (by norm_num) hadm.1 hf hKc hR hker
       hsimple' hnab' (picR (subSocleEquiv hsimple hnab θ hle) 1 1 hS₁) hsurj ht' hσ hg) ▸
         hY2'))).elim
 

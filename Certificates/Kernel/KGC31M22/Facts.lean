@@ -24,7 +24,6 @@ public import CFSG.Quasithin.Vol2.KGFactC31M22Data
 public import CFSG.Sporadic.Schreier.ImagePairs
 import Mathlib.Tactic.Group
 public import Certificates.Kernel.J4Count.FixCE
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.HeModelKSound
 public import CFSG.Certificates.Kernel.HexaKSound
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
@@ -38,7 +37,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -51,7 +49,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -60,7 +57,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -73,8 +69,9 @@ public import CFSG.Quasithin.Vol2.KGFactC31A7
 public import CFSG.Quasithin.Vol2.KGFactC31E8
 public import CFSG.Quasithin.Vol2.KGFactC31Ident
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -88,13 +85,11 @@ open CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.Native CFSG.Quasithin.KGC31.M22
 open CertificateChecks.KernelSporSch CFSG.KS.SporSch.MOC CFSG.KS.SporSch.ClsSpec
 open CFSG.Monster.B.Mathieu CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Blueprint
 
-theorem hsz : szOK 22 5 = true := M22OC.szOK'
-
 theorem ppG (l : Int) : PP 22 5 (G l) := by
   unfold G
   split
-  · exact CFSG.KC.HeGlueK.PP_of_permOK2 hsz M22OC.pA
-  · exact CFSG.KC.HeGlueK.PP_of_permOK2 hsz M22OC.pB
+  · exact CFSG.KC.HeGlueK.PP_of_permOK2 CertificateChecks.KernelSporSch.M22OC.szOK' M22OC.pA
+  · exact CFSG.KC.HeGlueK.PP_of_permOK2 CertificateChecks.KernelSporSch.M22OC.szOK' M22OC.pB
 
 theorem gensT_eq (l : Int) : gensT l = tabP 22 5 (G l) := by
   unfold gensT G
@@ -103,9 +98,9 @@ theorem gensT_eq (l : Int) : gensT l = tabP 22 5 (G l) := by
   · exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img M22OC.imgB
 
 theorem wordT_eq (wd : List Int) : wordT 22 gensT wd = tabP 22 5 (pw wd) :=
-  wordT_tabP hsz gensT_eq ppG wd
+  wordT_tabP CertificateChecks.KernelSporSch.M22OC.szOK' gensT_eq ppG wd
 
-theorem ppw' (wd : List Int) : PP 22 5 (pw wd) := PP_pword hsz ppG wd
+theorem ppw' (wd : List Int) : PP 22 5 (pw wd) := PP_pword CertificateChecks.KernelSporSch.M22OC.szOK' ppG wd
 
 theorem ppL (ws : List (List Int)) : ∀ b ∈ ws.map pw, PP 22 5 b := by
   intro b hb
@@ -115,10 +110,6 @@ theorem ppL (ws : List (List Int)) : ∀ b ∈ ws.map pw, PP 22 5 b := by
 theorem mapW (ws : List (List Int)) : ws.map (wordT 22 gensT) = (ws.map pw).map (tabP 22 5) := by
   rw [List.map_map]
   exact List.map_congr_left fun wd _ => wordT_eq wd
-
-theorem beq_nat (x y : Nat) : (x == y) = Nat.beq x y := by
-  rw [Bool.eq_iff_iff, beq_iff_eq]
-  exact ⟨fun h => h ▸ Nat.beq_refl x, Nat.eq_of_beq_eq_true⟩
 
 #kc_forall_chunks invAll (fun k => invBlkG k = true) 2 CertificateChecks.KernelKGC31M22.invBlkG 1
 
@@ -136,7 +127,7 @@ theorem inv_facts {j : Nat} (hj : j < D.c) :
   have h := invOne_all j hj
   simp only [invOneG, Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
-  exact ⟨PP_of_permOK hsz h1, h2, h3, h4⟩
+  exact ⟨PP_of_permOK CertificateChecks.KernelSporSch.M22OC.szOK' h1, h2, h3, h4⟩
 
 theorem ppR0 : PP 22 5 M22OC.R0 := by
   obtain ⟨hd, -, -⟩ := M22OC.clsOK2 0 (by decide)
@@ -151,7 +142,7 @@ theorem prepD : CFSG.KS.Raw.Orb.PRep 22 5 D.R m22Rep1 := by
 
 theorem mem_invs : ∀ t ∈ orderTables m22Certificate 2, ∃ k < D.c, t = tabP 22 5 (D.ST k) := by
   intro T hT
-  obtain ⟨g, hg, hTg⟩ := exists_of_forall₂
+  obtain ⟨g, hg, hTg⟩ := CFSG.forall₂_mem_left
     (forall₂_orderTables hn22 m22Certificate (m := 2) (by norm_num)) T hT
   rw [List.mem_reverse, List.mem_filter, decide_eq_true_eq, mem_enumeration_iff _ validM22] at hg
   obtain ⟨d, hd, c, hc, hgc⟩ :=
@@ -168,7 +159,7 @@ theorem mem_invs : ∀ t ∈ orderTables m22Certificate 2, ∃ k < D.c, t = tabP
   have hs : T.size = 22 := filterProducts_size _ (idT 22) [] (by simp [idT])
     (fun _ h => absurd h List.not_mem_nil) T hT
   rw [CFSG.KS.Tbl.toTable_ext hn22 hs hTg]
-  exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (CFSG.KC.KGC31P.imageList_of_prep pk)
+  exact CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (SporSch.MOC.imageList_of_prep pk)
 
 theorem hI : ∀ t ∈ orderTables m22Certificate 2, ∃ u, PP 22 5 u ∧ t = tabP 22 5 u := by
   intro t ht
@@ -215,21 +206,21 @@ theorem ord11 : ordTest 22 11 x11T = true := by
   rw [x11T, wordT_eq, ordTest_tabP (ppw' w11)]; exact kOrd11
 
 theorem orb5 : orbCheck 22 5 (orderTables m22Certificate 2) (powTabs 22 x5T 5) cands5 = true := by
-  rw [x5T, wordT_eq, cands5_eq, orbCheck_powTabs hsz (ppw' w5) (by norm_num) kOrd5 ppC5 hI,
+  rw [x5T, wordT_eq, cands5_eq, orbCheck_powTabs CertificateChecks.KernelSporSch.M22OC.szOK' (ppw' w5) (by norm_num) kOrd5 ppC5 hI,
     orbCheck, List.all_cons, List.all_nil, Bool.and_true, invOK_tabP (ppw' w5), Bool.true_and,
     List.all_eq_true]
   intro t ht
   obtain ⟨j, hj, rfl⟩ := mem_invs t ht
-  rw [orbOne_tabP hsz (ppw' w5) (inv_facts hj).1 ppC5]
+  rw [orbOne_tabP CertificateChecks.KernelSporSch.M22OC.szOK' (ppw' w5) (inv_facts hj).1 ppC5]
   exact (inv_facts hj).2.1
 
 theorem orb7 : orbCheck 22 7 (orderTables m22Certificate 2) (powTabs 22 x7T 7) cands7 = true := by
-  rw [x7T, wordT_eq, cands7_eq, orbCheck_powTabs hsz (ppw' w7) (by norm_num) kOrd7 ppC7 hI,
+  rw [x7T, wordT_eq, cands7_eq, orbCheck_powTabs CertificateChecks.KernelSporSch.M22OC.szOK' (ppw' w7) (by norm_num) kOrd7 ppC7 hI,
     orbCheck, List.all_cons, List.all_nil, Bool.and_true, invOK_tabP (ppw' w7), Bool.true_and,
     List.all_eq_true]
   intro t ht
   obtain ⟨j, hj, rfl⟩ := mem_invs t ht
-  rw [orbOne_tabP hsz (ppw' w7) (inv_facts hj).1 ppC7]
+  rw [orbOne_tabP CertificateChecks.KernelSporSch.M22OC.szOK' (ppw' w7) (inv_facts hj).1 ppC7]
   exact (inv_facts hj).2.2.1
 
 theorem act11 : actCheck 22 11 (orderTables m22Certificate 2) (powTabs 22 x11T 11) = true := by
@@ -253,7 +244,7 @@ theorem kEbP : pebasis 22 5 hexP = true ∧ pebasis 22 5 duadP = true ∧ pebasi
 theorem ebW (ws : List (List ℤ)) :
     ebasisOK 22 (ws.map (wordT 22 gensT)) = pebasis 22 5 (ws.map pw) := by
   rw [mapW]
-  exact ebasisOK_tabP hsz (ppL ws)
+  exact ebasisOK_tabP CertificateChecks.KernelSporSch.M22OC.szOK' (ppL ws)
 
 theorem eb : ebasisOK 22 hexT = true ∧ ebasisOK 22 duadT = true ∧ ebasisOK 22 e8T = true :=
   ⟨(ebW hexW).trans kEbP.1, (ebW duadW).trans kEbP.2.1, (ebW e8W).trans kEbP.2.2⟩
@@ -277,10 +268,6 @@ theorem ppN (r : List ℕ) : PP 22 5 (pwN r) := ppw' _
 theorem rep_pwN (r : List ℕ) : Rep 22 (tabP 22 5 (pwN r)) (evN r) := rep_pw _
 
 theorem rep_pinvN (r : List ℕ) : Rep 22 (tabP 22 5 (pinv 22 5 (pwN r))) (evN r)⁻¹ := rep_pinv _
-
-theorem rep_eq {T : Table} {g h : Equiv.Perm (Fin 22)} (hg : Rep 22 T g) (hh : Rep 22 T h) :
-    g = h :=
-  Equiv.ext fun i => Fin.ext ((rep_apply hg i).symm.trans (rep_apply hh i))
 
 @[expose] noncomputable def bv (ws : List (List ℤ)) : Fin ws.length → Equiv.Perm (Fin 22) :=
   fun i => ev (ws.get i)
@@ -355,15 +342,15 @@ theorem nodup_Lz (ζ : Equiv.Perm (Fin 22)) : (Lz ζ).Nodup :=
 theorem ppTR : ∀ L ∈ trPL 22 5 M22C1.LR M22C1.TR 3, ∀ t ∈ L, PP 22 5 t := fun L hL t ht => by
   have h := kTR
   rw [Bool.and_eq_true] at h
-  exact PP_of_permOK hsz (List.all_eq_true.1 (List.all_eq_true.1 h.1 L hL) t ht)
+  exact PP_of_permOK CertificateChecks.KernelSporSch.M22OC.szOK' (List.all_eq_true.1 (List.all_eq_true.1 h.1 L hL) t ht)
 
 theorem ppTRDU : ∀ L ∈ trPL 22 5 CDU.LR CDU.TR 3, ∀ t ∈ L, PP 22 5 t := fun L hL t ht => by
   have h := kTR
   rw [Bool.and_eq_true] at h
-  exact PP_of_permOK hsz (List.all_eq_true.1 (List.all_eq_true.1 h.2 L hL) t ht)
+  exact PP_of_permOK CertificateChecks.KernelSporSch.M22OC.szOK' (List.all_eq_true.1 (List.all_eq_true.1 h.2 L hL) t ht)
 
 theorem ppCB : ∀ c ∈ CB, PP 22 5 c :=
-  PP_pfilterProducts hsz _ ppTR _ [] (PP.id hsz) (fun _ h => absurd h List.not_mem_nil)
+  PP_pfilterProducts CertificateChecks.KernelSporSch.M22OC.szOK' _ ppTR _ [] (PP.id CertificateChecks.KernelSporSch.M22OC.szOK') (fun _ h => absurd h List.not_mem_nil)
 
 theorem ppCent (r : List ℕ) : ∀ c ∈ cent (pwN r), PP 22 5 c := by
   intro c hc
@@ -374,9 +361,9 @@ theorem allQ1 : allTables m22CentQ1 = CB.map (tabP 22 5) := by
   have hL : levelTables m22CentQ1 =
       (trPL 22 5 M22C1.LR M22C1.TR 3).map (List.map (tabP 22 5)) :=
     levelTables_eq M22OC.chainC1 (by decide) (by decide)
-  rw [allTables, hL, idT_tabP hsz]
+  rw [allTables, hL, idT_tabP CertificateChecks.KernelSporSch.M22OC.szOK']
   have := filterProducts_tabP (f := allTrue) (fk := fun _ => true) (fun _ _ => rfl) _ ppTR
-    (pidn 22 5) [] (PP.id hsz)
+    (pidn 22 5) [] (PP.id CertificateChecks.KernelSporSch.M22OC.szOK')
   rwa [List.map_nil] at this
 
 theorem forall₂_cent (r : List ℕ) :
@@ -439,7 +426,7 @@ theorem comm_count (ws : List (List ℤ)) (hw : 0 < ws.length) (r0 : List ℕ)
       ∀ i, g * bv ws i = bv ws i * g) := fun T g hT => by
     unfold commAll
     exact CFSG.Quasithin.KGC31.all_iff_of_forall₂ (forall₂_bv ws) fun b x hb =>
-      tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hb hT)
+      Tbl.tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hb hT)
   rw [← card_m22_eq (P := fun g => ∀ i, g * bv ws i = bv ws i * g) hfP]
   have e : Nat.card {x : G₀ // ∀ i, (x : Equiv.Perm (Fin 22)) * bv ws i = bv ws i * x} =
       Nat.card {c : NativeSporadic.M22 // (c : Equiv.Perm (Fin 22)) * ev (ws.headD []) =
@@ -478,7 +465,7 @@ theorem norm_count (ws : List (List ℤ)) (hw : 0 < ws.length) (hE : EBasis (bv 
     exact List.forall₂_same.2 fun r _ => rep_elt _
   have hok' : cosetOK 22 (wordT 22 gensT (ws.headD [])) (ws.map (wordT 22 gensT))
       (rsW.map (wordT 22 gensT)) = true := by
-    rw [wordT_eq, mapW, mapW, cosetOK_tabP hsz (ppw' _) (ppL ws) (ppL rsW), List.map_map]
+    rw [wordT_eq, mapW, mapW, cosetOK_tabP CertificateChecks.KernelSporSch.M22OC.szOK' (ppw' _) (ppL ws) (ppL rsW), List.map_map]
     exact hok
   have hb : Rep 22 (wordT 22 gensT (ws.headD [])) u := rep_elt _
   have hu0 : u = bv ws ⟨0, hw⟩ := (bv_zero hw).symm
@@ -498,7 +485,7 @@ theorem norm_count (ws : List (List ℤ)) (hw : 0 < ws.length) (hE : EBasis (bv 
       simpa using this
     have hri := Rep.inv_of_invOK hr h1.1
     have hlen : (ws.map (wordT 22 gensT)).length = ws.length := List.length_map _
-    exact (tblEq_iff_eq (rep_conjTab hr hri hb)
+    exact (Tbl.tblEq_iff_eq (rep_conjTab hr hri hb)
       (rep_maskProd hn22 (bv ws) _ (forall₂_bv ws) (m + 1))).mp h1.2
   have hlen2 : (rsN.map evN).length + 1 = 2 ^ ws.length := by
     have hok2 := hok'
@@ -537,7 +524,7 @@ theorem norm_count (ws : List (List ℤ)) (hw : 0 < ws.length) (hE : EBasis (bv 
   simp only [Function.comp_apply]
   refine card_cent_eq (P := fun c => evN r * c ∈ eNorm hE) hz fun c g hc hg => ?_
   have hpc := (ppN r).pc hc
-  rw [← normAll_tabP hsz (ppL ws) hpc, ← mapW, ← compT_tabP' (ppN r) hc]
+  rw [← normAll_tabP CertificateChecks.KernelSporSch.M22OC.szOK' (ppL ws) hpc, ← mapW, ← compT_tabP' (ppN r) hc]
   exact normAll_eq ws hE (Rep.compT (rep_pwN r) hg)
 
 theorem cosP (_i : Nat) (U : List Nat) (r0 : List ℕ) (rs : List (List ℕ)) (cC cN : Nat)
@@ -649,11 +636,11 @@ theorem duadL : levelTables duadChain = (trPL 22 5 CDU.LR CDU.TR 3).map (List.ma
 
 theorem duadIn : (duadT.all fun b =>
     countProducts 22 (tblEq 22 b) (levelTables duadChain) (idT 22) == 1) = true := by
-  rw [duadT, mapW, List.all_map, duadL, idT_tabP hsz, ← kDuad]
+  rw [duadT, mapW, List.all_map, duadL, idT_tabP CertificateChecks.KernelSporSch.M22OC.szOK', ← kDuad]
   refine all_congr' fun b hb => ?_
   simp only [Function.comp_apply]
   rw [countProducts_tabP (f := tblEq 22 (tabP 22 5 b)) (fk := Nat.beq b)
-    (fun X hX => tblEq_tabP (ppL duadW b hb) hX) _ ppTRDU _ (PP.id hsz), beq_nat]
+    (fun X hX => tblEq_tabP (ppL duadW b hb) hX) _ ppTRDU _ (PP.id CertificateChecks.KernelSporSch.M22OC.szOK'), CFSG.KC.NatBuckets.beqN]
 
 theorem mzW (ws : List (List Int)) (gs : List (List Int)) (ms : List (List Nat)) :
     ((gs.map fun w => tab (wordG gensG w)).zip ms).all
@@ -662,7 +649,7 @@ theorem mzW (ws : List (List Int)) (gs : List (List Int)) (ms : List (List Nat))
   rw [mapW, List.zip_map_left, List.zip_map_left, List.all_map, List.all_map]
   refine all_congr' fun p _ => ?_
   simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, id]
-  rw [toTable_tab, masksOK_tabP hsz (ppL ws) (ppw' _)]
+  rw [toTable_tab, masksOK_tabP CertificateChecks.KernelSporSch.M22OC.szOK' (ppL ws) (ppw' _)]
 
 theorem kMasksP : ((hexGenW.map pw).zip hexMasks).all (fun p => pmasksOK 22 5 hexP p.1 p.2) =
       true ∧

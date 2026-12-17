@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LHessPair
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LHessMats
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,34 +21,10 @@ section Normalizer
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup X} {g : X}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← h]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have hzy' : z = y := (MulAut.conj g).injective (hzy.trans (MulAut.conj_apply g y).symm)
-    rwa [← hzy']
-
-omit [Finite X] in
 theorem map_conj_sup_zpowers (g a b : X) :
     (Subgroup.zpowers a ⊔ Subgroup.zpowers b).map (MulAut.conj g).toMonoidHom =
       Subgroup.zpowers (g * a * g⁻¹) ⊔ Subgroup.zpowers (g * b * g⁻¹) := by
-  rw [Subgroup.map_sup, map_conj_zpowers, map_conj_zpowers]
-
-omit [Finite X] in
-theorem isPGroup_two_zpowers {t : X} (ht : t * t = 1) : IsPGroup 2 (Subgroup.zpowers t) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  refine ⟨1, Subtype.ext ?_⟩
-  change (t ^ k) ^ 2 ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, sq, ht,
-    _root_.one_zpow]
+  rw [Subgroup.map_sup, spw_zpowers_conj, spw_zpowers_conj]
 
 end Normalizer
 
@@ -161,16 +140,16 @@ theorem hessPair_of_hessPhiMemClosure (hF : HessPhiMemClosure) {X : Type} [Group
   have ht2W : t 2 ∈ W := hF3 ▸ W.mul_mem (Subgroup.mem_sup_left (Subgroup.mem_zpowers _))
     (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
   have hW2 : IsPGroup 2 W := by
-    refine IsPGroup.to_sup_of_normal_right' (isPGroup_two_zpowers (hF4 0))
-      (isPGroup_two_zpowers (hF4 1)) (Subgroup.zpowers_le.mpr ?_)
-    refine mem_normalizer_of_map_conj_eq ?_
-    rw [map_conj_zpowers]
+    refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_mul_self (hF4 0))
+      (isPGroup_zpowers_of_mul_self (hF4 1)) (Subgroup.zpowers_le.mpr ?_)
+    refine mem_normalizer_of_map_conj_eq_self ?_
+    rw [spw_zpowers_conj]
     congr 1
     rw [hF3, ← hF3', mul_assoc, mul_inv_cancel, mul_one]
   have hEW : E ≤ Subgroup.normalizer (W : Set X) := by
     rw [hE]
-    refine sup_le (Subgroup.zpowers_le.mpr (mem_normalizer_of_map_conj_eq ?_))
-      (Subgroup.zpowers_le.mpr (mem_normalizer_of_map_conj_eq ?_))
+    refine sup_le (Subgroup.zpowers_le.mpr (mem_normalizer_of_map_conj_eq_self ?_))
+      (Subgroup.zpowers_le.mpr (mem_normalizer_of_map_conj_eq_self ?_))
     · rw [hW, map_conj_sup_zpowers]
       have h0 : d * t 0 * d⁻¹ = t 0 := by rw [← hF1, mul_assoc, mul_inv_cancel, mul_one]
       have h1 : d * t 1 * d⁻¹ = t 1 := by rw [← hF1, mul_assoc, mul_inv_cancel, mul_one]
@@ -225,7 +204,7 @@ theorem hessPair_of_hessPhiMemClosure (hF : HessPhiMemClosure) {X : Type} [Group
     rw [hyφ] at hy
     exact hy
   have hn₀N : n₀ ∈ Subgroup.normalizer (E : Set X) := by
-    refine mem_normalizer_of_map_conj_eq ?_
+    refine mem_normalizer_of_map_conj_eq_self ?_
     rw [hE, map_conj_sup_zpowers, hF6a, hF6b, Subgroup.zpowers_inv, sup_comm]
   have hbase : HessPair E d c :=
     ⟨n₀, Subgroup.mem_inf.mpr ⟨hn₀cl, hn₀N⟩, by rw [hF6a, Subgroup.zpowers_inv]⟩

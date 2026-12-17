@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3MOdd
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -12,17 +15,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ComponentClassification
 section Commuting
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let μ : A × B →* G :=
-    MonoidHom.noncommCoprod A.subtype B.subtype fun x y => hcomm x x.2 y y.2
-  have hrange : μ.range = A ⊔ B := by
-    refine (MonoidHom.noncommCoprod_range A.subtype B.subtype _).trans ?_
-    rw [Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange] at hx
-  obtain ⟨⟨a, b⟩, rfl⟩ := hx
-  exact ⟨a, a.2, b, b.2, rfl⟩
 
 theorem commute_of_three_element {T D : Subgroup G} (hcomm : ∀ t ∈ T, ∀ d ∈ D, t * d = d * t)
     (h2 : ∀ x ∈ T ⊓ D, ∃ j : ℕ, x ^ (2 ^ j) = 1) {t₀ d₀ t d : G} (ht₀ : t₀ ∈ T) (hd₀ : d₀ ∈ D)
@@ -80,7 +72,7 @@ theorem commute_of_three_element {T D : Subgroup G} (hcomm : ∀ t ∈ T, ∀ d 
     rw [h2'] at h1
     exact mul_left_cancel (a := t ^ (3 ^ k)) (by rw [← h1, mul_one])
   obtain ⟨j, hj⟩ := h2 w ⟨hwT, hwD⟩
-  have hw1 : w = 1 := eq_one_of_pow_two_pow_of_pow_three_pow hj hw3
+  have hw1 : w = 1 := Quasithin.He9.WrH.eq_one_of_pow_two_three hj hw3
   have htt₀ : t * t₀ = t₀ * t := by
     rw [hw1, mul_one] at hconj
     calc t * t₀ = t₀ * (t₀⁻¹ * t * t₀) := by group
@@ -115,7 +107,7 @@ theorem radical_le_centralizer {T : Subgroup X} (hT : IsComponentOf T ⊤) :
   have : Group.IsSolvable (CFSG.solvableRadical X) :=
     CFSG.SignalizerFunctorTheorem.Nonsolvable.isSolvable_solvableRadical
   have hsub : IsSubnormal (CFSG.solvableRadical X) ⊤ :=
-    isSubnormal_of_normal_subgroupOf le_top inferInstance
+    Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hcomm := Layer.commutes_with_solvable_subnormal (CFSG.solvableRadical X) hsub
   have hle : Layer.subgroup X ≤
       Subgroup.centralizer ((CFSG.solvableRadical X : Subgroup X) : Set X) :=
@@ -152,7 +144,7 @@ theorem central_two_group (hO : classicalInvolutionOddCore X = ⊥) {N T D : Sub
   intro x hx
   have hxc : ∀ n ∈ N, n * x = x * n := by
     intro n hn
-    obtain ⟨t, ht, d, hd, rfl⟩ := exists_mul_of_mem_sup hcomm (hND hn)
+    obtain ⟨t, ht, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hND hn)
     have h1 : t * x = x * t := hcomm t ht x hx.2
     have h2 : x * d = d * x := hcomm x hx.1 d hd
     calc t * d * x = t * (d * x) := by group
@@ -179,9 +171,9 @@ theorem central_two_group (hO : classicalInvolutionOddCore X = ⊥) {N T D : Sub
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     exact ((hyc n hn).zpow_right k).symm.eq
   have hsubN : IsSubnormal (Subgroup.zpowers y) N :=
-    isSubnormal_of_normal_subgroupOf hS
+    Quasithin.A3.subnormal_of_normal hS
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hS).mpr hcentS)
-  have hsub : IsSubnormal (Subgroup.zpowers y) ⊤ := isSubnormal_trans hsubN hN
+  have hsub : IsSubnormal (Subgroup.zpowers y) ⊤ := IsSubnormal.trans hsubN hN
   have hodd : Odd (Nat.card (Subgroup.zpowers y)) := by
     rw [Nat.card_zpowers, hyord]
     exact hm

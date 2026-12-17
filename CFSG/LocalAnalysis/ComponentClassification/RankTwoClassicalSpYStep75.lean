@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSpYTric
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSpYDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidGen
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidDefs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -82,7 +83,7 @@ theorem not_le_normalizer_zpowers (hO2 : SymplecticOddCentralizerO2) {D : Classi
     rw [show g * y * g⁻¹ = MulAut.conj g y from rfl, MulEquiv.orderOf_eq]
   have hNN := noNormalTwo_rightConjugate
     (hO2 G A D hfam hA hch.oddCenter hch.four_le _ hgy (hord ▸ hyo)) g
-  rw [rightConjugate_inf, rightConjugate_centralizer_singleton,
+  rw [AschbacherTheorem3.rightConjugate_inf, rightConjugate_centralizer_singleton,
     show g⁻¹ * (g * y * g⁻¹) * g = y by group, ← centralizer_closure, ← zpowers_eq_closure] at hNN
   exact hc.not_le_normalizer_of_noNormalTwo h32 h4 h34 (zpowers_le.mpr hyA) hTy hNN
 
@@ -116,7 +117,7 @@ theorem levi75_core
     obtain ⟨p', hp'A, hρ'⟩ := hc.exists_aPart h32 h4 h34 ht
     have hp' := hJ.aPart_le t ht p' hp'A hρ'
     rw [show t = p' * (t⁻¹ * p')⁻¹ by group]
-    exact mul_mem (mem_sup_right (hαL hp')) (mem_sup_left (inv_mem hρ'))
+    exact mul_mem (Subgroup.mem_sup_right (hαL hp')) (Subgroup.mem_sup_left (inv_mem hρ'))
   have hTL : T ⊓ layerCentralizer A Y = ⊥ := by
     rw [eq_bot_iff, ← hch.inf_eq_bot]
     exact inf_le_inf_left T (hLA.trans inf_le_left)

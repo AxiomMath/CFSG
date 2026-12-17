@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153MTwoA
 import CFSG.Quasithin.H13.NQRigidWMGroups
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -17,106 +22,9 @@ section Generic
 
 variable {Ω : Type} [Group Ω]
 
-private theorem ff_eq_of_normal_of_isQuasisimple {K E : Subgroup Ω} (hKE : K ≤ E)
-    (hn : ∀ x ∈ E, ∀ k ∈ K, x * k * x⁻¹ ∈ K) (hK : CFSG.IsQuasisimple ↥K)
-    (hE : CFSG.IsQuasisimple ↥E) : K = E := by
-  have hnorm : (K.subgroupOf E).Normal := by
-    refine ⟨fun k hk g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hk ⊢
-    exact hn g g.2 k hk
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
-    (B1Red.isQuasisimple_to_open hE) (K.subgroupOf E) with hc | htop
-  · exfalso
-    refine InternalSec.not_commute_of_isQuasisimple hK fun a ha b hb => ?_
-    have h1 : (⟨a, hKE ha⟩ : ↥E) ∈ Subgroup.center ↥E := hc ha
-    have h2 := Subgroup.mem_center_iff.mp h1 ⟨b, hKE hb⟩
-    exact (congrArg Subtype.val h2).symm
-  · refine le_antisymm hKE (fun e he => ?_)
-    have : (⟨e, he⟩ : ↥E) ∈ K.subgroupOf E := by rw [htop]; trivial
-    exact this
-
-private theorem ff_eq_or_eq_of_normal [Finite Ω] {J L₁ L₂ K : Subgroup Ω}
-    (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a)
-    (hq₁ : CFSG.IsQuasisimple ↥L₁) (hq₂ : CFSG.IsQuasisimple ↥L₂)
-    (hL₁J : L₁ ≤ J) (hL₂J : L₂ ≤ J) (h2 : ∀ x ∈ J, ∃ e : ℕ, x ^ 2 ^ e ∈ L₁ ⊔ L₂)
-    (hKJ : K ≤ J) (hKn : ∀ x ∈ J, ∀ k ∈ K, x * k * x⁻¹ ∈ K) (hK : CFSG.IsQuasisimple ↥K) :
-    K = L₁ ∨ K = L₂ := by
-  have hKL : K ≤ L₁ ⊔ L₂ :=
-    (B1Red.perfect_le_oTwoUpper' hKJ hK.1).trans (oTwoUpper_le_of_pow_mem h2)
-  have hLJ : L₁ ⊔ L₂ ≤ J := sup_le hL₁J hL₂J
-  rcases InternalSec.le_or_le_of_sup_eq rfl hcomm hKL
-    (fun x hx k hk => hKn x (hLJ hx) k hk) hK with h | h
-  · exact Or.inl
-      (ff_eq_of_normal_of_isQuasisimple h (fun x hx k hk => hKn x (hL₁J hx) k hk) hK hq₁)
-  · exact Or.inr
-      (ff_eq_of_normal_of_isQuasisimple h (fun x hx k hk => hKn x (hL₂J hx) k hk) hK hq₂)
-
-private theorem ff_le_of_perfect_of_isSolvable {A B P : Subgroup Ω}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hPAB : P ≤ A ⊔ B) (hP : Group.IsPerfect ↥P)
-    (hB : Group.IsSolvable ↥B) : P ≤ A := by
-  set H := A ⊔ B with hH
-  have hBH : B ≤ H := le_sup_right
-  set N : Subgroup ↥H := A.subgroupOf H with hN
-  have hNn : N.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    rw [hN, Subgroup.mem_subgroupOf] at hn ⊢
-    exact InternalSec.conj_mem_of_mem_sup_of_commute hc g g.2 n hn
-  have hsurj : Function.Surjective ((QuotientGroup.mk' N).comp (Subgroup.inclusion hBH)) := by
-    intro q
-    obtain ⟨⟨h, hh⟩, rfl⟩ := QuotientGroup.mk'_surjective N q
-    obtain ⟨a, ha, b, hb, rfl⟩ :=
-      (B19Aux.mem_sup_iff_of_le_normalizer (InternalSec.le_normalizer_of_commute hc)).1 hh
-    refine ⟨⟨b, hb⟩, ?_⟩
-    show QuotientGroup.mk' N ⟨b, hBH hb⟩ = QuotientGroup.mk' N ⟨a * b, hh⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, hN,
-      Subgroup.mem_subgroupOf]
-    show (b⁻¹ * (a * b) : Ω) ∈ A
-    rw [hc a ha b hb, inv_mul_cancel_left]
-    exact ha
-  have : Group.IsSolvable (↥H ⧸ N) := Group.isSolvable_of_surjective hsurj
-  have hPH : P ≤ H := hPAB
-  let φ : ↥P →* ↥H ⧸ N := (QuotientGroup.mk' N).comp (Subgroup.inclusion hPH)
-  have hr : φ.range = ⊥ := by
-    by_contra hne
-    have : Nontrivial ↥φ.range := (Subgroup.nontrivial_iff_ne_bot _).2 hne
-    have : Group.IsPerfect ↥φ.range :=
-      Group.IsPerfect.ofSurjective (f := φ.rangeRestrict) φ.rangeRestrict_surjective
-    exact Group.IsPerfect.not_isSolvable ↥φ.range inferInstance
-  intro p hp
-  have h1 : φ ⟨p, hp⟩ ∈ φ.range := ⟨_, rfl⟩
-  rw [hr, Subgroup.mem_bot] at h1
-  have h2 : (⟨p, hPH hp⟩ : ↥H) ∈ N := (QuotientGroup.eq_one_iff _).1 h1
-  exact h2
-
-private theorem ff_isSolvable_of_card_six {H : Type*} [Group H] (h : Nat.card H = 6) :
-    Group.IsSolvable H := by
-  have hfin : Finite H := Nat.finite_of_card_ne_zero (by omega)
-  have h3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 (by rw [h]; norm_num : 3 ∣ Nat.card H)
-  set P := Subgroup.zpowers x with hP
-  have hPc : Nat.card ↥P = 3 := by rw [hP, Nat.card_zpowers, hx]
-  have hidx : P.index = 2 := by
-    have := P.card_mul_index
-    rw [hPc, h] at this
-    omega
-  have hPn : P.Normal := Subgroup.normal_of_index_eq_two hidx
-  have hPcyc : IsCyclic ↥P := isCyclic_of_prime_card hPc
-  have hQc : Nat.card (H ⧸ P) = 2 := by rw [← Subgroup.index_eq_card]; exact hidx
-  have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQcyc : IsCyclic (H ⧸ P) := isCyclic_of_prime_card hQc
-  exact Group.isSolvable_of_subgroup_quotient P
-
 end Generic
 
 section Orders
-
-private theorem ff_card_statedSL_two {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
-private theorem ff_card_statedSL_three {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 3 F) = Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three F
 
 end Orders
 
@@ -124,37 +32,12 @@ section Factors
 
 variable {Ω : Type} [Group Ω]
 
-private theorem ff_charP_two {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-
-private theorem ff_isQuasisimple_of_simple {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (hp : ¬ (Nat.card Q).Prime) : CFSG.IsQuasisimple Q := by
-  have hnc : ∃ a b : Q, a * b ≠ b * a := by
-    by_contra h
-    push Not at h
-    let _ : CommGroup Q := { ‹Group Q› with mul_comm := h }
-    exact hp IsSimpleGroup.prime_card
-  have hperf : Group.IsPerfect Q := by
-    rw [Group.isPerfect_def]
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      have h1 : ⁅a, b⁆ ∈ commutator Q :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact hab h1
-    · exact h
-  exact B1Red.isQuasisimple_of_open (CFSG.ComponentClassification.Quasisimple.simple_of_perfect Q)
-
 private theorem ff_fac_of_simple [Finite Ω] {G : Subgroup Ω} (hs : IsSimpleGroup ↥G)
     (hp : ¬ (Nat.card ↥G).Prime) :
     ∃ K : Subgroup Ω, K ≤ G ∧ (∀ g ∈ G, ∀ k ∈ K, g * k * g⁻¹ ∈ K) ∧ CFSG.IsQuasisimple ↥K ∧
       (K = G ∨ Nonempty (↥G ≃* Equiv.Perm (Fin 5))) :=
   ⟨G, le_rfl, fun _ hg _ hk => G.mul_mem (G.mul_mem hg hk) (G.inv_mem hg),
-    ff_isQuasisimple_of_simple hp, Or.inl rfl⟩
+    R3c23.twoG_isQuasisimple_of_simple hp, Or.inl rfl⟩
 
 private theorem ff_fac_of_perm_five {G : Subgroup Ω} (e : ↥G ≃* Equiv.Perm (Fin 5)) :
     ∃ K : Subgroup Ω, K ≤ G ∧ (∀ g ∈ G, ∀ k ∈ K, g * k * g⁻¹ ∈ K) ∧ CFSG.IsQuasisimple ↥K ∧
@@ -167,7 +50,7 @@ private theorem ff_fac_of_perm_five {G : Subgroup Ω} (e : ↥G ≃* Equiv.Perm 
   have hA5 : CFSG.IsQuasisimple ↥(alternatingGroup (Fin 5)) := by
     have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
       alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)
-    exact ff_isQuasisimple_of_simple (by rw [hcard]; norm_num)
+    exact R3c23.twoG_isQuasisimple_of_simple (by rw [hcard]; norm_num)
   have e' := (alternatingGroup (Fin 5)).equivMapOfInjective f hfinj
   refine ⟨(alternatingGroup (Fin 5)).map f, ?_, ?_, ?_, Or.inr ⟨e⟩⟩
   · rintro _ ⟨σ, -, rfl⟩
@@ -177,8 +60,8 @@ private theorem ff_fac_of_perm_five {G : Subgroup Ω} (e : ↥G ≃* Equiv.Perm 
     refine ⟨e ⟨g, hg⟩ * a * (e ⟨g, hg⟩)⁻¹, Subgroup.Normal.conj_mem a ha _, ?_⟩
     rw [map_mul, map_mul, map_inv, hg']
   · exact B1Red.isQuasisimple_of_open
-      (CFSG.ComponentClassification.Components.quasisimple_of_equiv e'.symm
-        (B1Red.isQuasisimple_to_open hA5))
+      (Open.IsQuasisimple.of_mulEquiv e'.symm
+        (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hA5))
 
 private theorem ff_fac_of_factorList [Finite Ω] {G : Subgroup Ω} (h : B56FactorList ↥G) :
     (∃ K : Subgroup Ω, K ≤ G ∧ (∀ g ∈ G, ∀ k ∈ K, g * k * g⁻¹ ∈ K) ∧ CFSG.IsQuasisimple ↥K ∧
@@ -186,20 +69,20 @@ private theorem ff_fac_of_factorList [Finite Ω] {G : Subgroup Ω} (h : B56Facto
       (Group.IsSolvable ↥G ∧ 3 ∣ Nat.card ↥G) := by
   rcases h with ⟨n, F, _, _, hn, hF, ⟨e⟩⟩ | he | ⟨m, F, _, _, hm, hmodd, hF, ⟨e⟩⟩
   · have hcard : Nat.card ↥G = Nat.card F * (Nat.card F ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, ff_card_statedSL_two]
+      rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL]
     by_cases hn1 : n = 1
     · subst hn1
       right
       have h6 : Nat.card ↥G = 6 := by rw [hcard, hF]; norm_num
-      exact ⟨ff_isSolvable_of_card_six h6, by rw [h6]; norm_num⟩
+      exact ⟨sw_isSolvable_of_card_six h6, by rw [h6]; norm_num⟩
     · left
-      have : CharP F 2 := ff_charP_two hF
+      have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       have h4 : 4 ≤ Nat.card F := by
         rw [hF]
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
       have hs : IsSimpleGroup ↥(StatedSL 2 F) :=
-        CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+        Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
       have : IsSimpleGroup ↥G := e.isSimpleGroup
       refine ff_fac_of_simple this ?_
       rw [hcard]
@@ -212,7 +95,7 @@ private theorem ff_fac_of_factorList [Finite Ω] {G : Subgroup Ω} (h : B56Facto
   · left
     have hcard : Nat.card ↥G =
         Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) := by
-      rw [Nat.card_congr e.toEquiv, ff_card_statedSL_three]
+      rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d]
     have hs : IsSimpleGroup ↥(StatedSL 3 F) :=
       CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_three_odd hF hmodd
     have : IsSimpleGroup ↥G := e.isSimpleGroup
@@ -302,7 +185,7 @@ private theorem CompData.false_of_case1 (P : CompData J L₁ L₂)
       CFSG.Open.IsSubnormal.step hAL hA
         (CFSG.Open.IsSubnormal.step hLJ hLJn (CFSG.Open.IsSubnormal.refl J))
     have hc : CFSG.Open.IsComponentOf A J :=
-      ⟨hAL.trans hLJ, hsub, B1Red.isQuasisimple_to_open hAq⟩
+      ⟨hAL.trans hLJ, hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hAq⟩
     exact (le_sSup (show A ∈ {K | CFSG.Open.IsComponentOf K J} from hc)).trans le_sup_right
   have hL₁F : L₁ ≤ F := hcomp le_sup_left hL₁n P.q₁
   have hL₂F : L₂ ≤ F := hcomp le_sup_right hL₂n P.q₂
@@ -311,9 +194,9 @@ private theorem CompData.false_of_case1 (P : CompData J L₁ L₂)
     ⟨fun n hn g => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       exact P.norm g (hFJ g.2) n hn⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
-    (B1Red.isQuasisimple_to_open hF) ((L₁ ⊔ L₂).subgroupOf F) with hcen | htop
-  · refine InternalSec.not_commute_of_isQuasisimple P.q₁ fun a ha b hb => ?_
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hF) ((L₁ ⊔ L₂).subgroupOf F) with hcen | htop
+  · refine not_commute_of_isQuasisimple1527d P.q₁ fun a ha b hb => ?_
     have h1 : (⟨a, hL₁F ha⟩ : ↥F) ∈ Subgroup.center ↥F :=
       hcen (show (⟨a, hL₁F ha⟩ : ↥F) ∈ (L₁ ⊔ L₂).subgroupOf F from Subgroup.mem_sup_left ha)
     have h2 := Subgroup.mem_center_iff.mp h1 ⟨b, hL₁F hb⟩
@@ -321,18 +204,18 @@ private theorem CompData.false_of_case1 (P : CompData J L₁ L₂)
   · have hFL : F ≤ L₁ ⊔ L₂ := fun x hx => by
       have : (⟨x, hx⟩ : ↥F) ∈ (L₁ ⊔ L₂).subgroupOf F := htop ▸ Subgroup.mem_top _
       exact this
-    have h1 : L₁ = F := ff_eq_of_normal_of_isQuasisimple hL₁F
+    have h1 : L₁ = F := R3c23.twoG_eq_of_normal_of_isQuasisimple hL₁F
       (fun x hx k hk => hL₁n x (hFL hx) k hk) P.q₁ hF
-    have h2 : L₂ = F := ff_eq_of_normal_of_isQuasisimple hL₂F
+    have h2 : L₂ = F := R3c23.twoG_eq_of_normal_of_isQuasisimple hL₂F
       (fun x hx k hk => hL₂n x (hFL hx) k hk) P.q₂ hF
     have h12 : L₁ = L₂ := h1.trans h2.symm
-    exact InternalSec.not_commute_of_isQuasisimple P.q₁ fun a ha b hb =>
+    exact not_commute_of_isQuasisimple1527d P.q₁ fun a ha b hb =>
       P.comm a ha b (h12 ▸ hb)
 
 private theorem CompData.false_of_case4 (P : CompData J L₁ L₂) (h4 : B56Case4 J) : False := by
   obtain ⟨G₁, G₂, t, hJt, -, hcomm, ⟨e₁⟩, hc₂, -, -, -, -, -, ht₁, ht₂, -, -⟩ := h4
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have htN := InternalSec.mem_normalizer_sup ht₁ ht₂
+  have htN := mem_normalizer_sup_of_mem ht₁ ht₂
   have hsol : Group.IsSolvable ↥G₂ := by
     have := isCyclic_of_prime_card hc₂
     infer_instance
@@ -340,7 +223,7 @@ private theorem CompData.false_of_case4 (P : CompData J L₁ L₂) (h4 : B56Case
     intro L hLJ hL
     have h1 : L ≤ ⁅J, J⁆ := InternalSec.le_commutator_of_perfect hLJ hL.1
     rw [hJt] at h1
-    exact ff_le_of_perfect_of_isSolvable hcomm (h1.trans
+    exact R3c23.twoG_le_of_perfect_of_isSolvable hcomm (h1.trans
       (InternalSec.commutator_le_of_zpowers htN)) hL.1 hsol
   have hLG : L₁ ⊔ L₂ ≤ G₁ := sup_le (hle P.le₁ P.q₁) (hle P.le₂ P.q₂)
   have h1 := card_mul_le_card_sup P.inf
@@ -358,24 +241,15 @@ private theorem CompData.false_of_case5 (P : CompData J L₁ L₂) (h5 : B56Case
     CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_three_odd (m := 1) (by simp) odd_one
   have hs' : IsSimpleGroup ↥G₁ := e₁.isSimpleGroup
   have hcard : Nat.card ↥G₁ = 168 := by
-    rw [Nat.card_congr e₁.toEquiv, ff_card_statedSL_three, Nat.card_zmod]
+    rw [Nat.card_congr e₁.toEquiv, card_statedSL_three1527d, Nat.card_zmod]
     norm_num
-  have hq : CFSG.IsQuasisimple ↥G₁ := ff_isQuasisimple_of_simple (by rw [hcard]; norm_num)
+  have hq : CFSG.IsQuasisimple ↥G₁ := R3c23.twoG_isQuasisimple_of_simple (by rw [hcard]; norm_num)
   have hG₁J : G₁ ≤ J := by rw [← hsup]; exact le_sup_left
   have hn₁ : ∀ x ∈ J, ∀ g ∈ G₁, x * g * x⁻¹ ∈ G₁ := fun x hx g hg =>
     InternalSec.conj_mem_of_mem_sup_of_commute hc x (by rw [hsup]; exact hx) g hg
-  rcases ff_eq_or_eq_of_normal P.comm P.q₁ P.q₂ P.le₁ P.le₂ P.two hG₁J hn₁ hq with h | h
+  rcases S153M.twoA_eq_or_eq_of_normal P.comm P.q₁ P.q₂ P.le₁ P.le₂ P.two hG₁J hn₁ hq with h | h
   · exact P.ne₁ (by rw [← h, hcard])
   · exact P.ne₂ (by rw [← h, hcard])
-
-omit [Finite V] in
-private theorem ne_bot_of_isQuasisimple {L : Subgroup (MulAut V)} (hL : CFSG.IsQuasisimple ↥L) :
-    L ≠ ⊥ := by
-  intro hbot
-  have : Nontrivial ↥L :=
-    CFSG.ComponentClassification.Quasisimple.nontrivial (B1Red.isQuasisimple_to_open hL)
-  have : Subsingleton ↥L := by rw [hbot]; infer_instance
-  exact not_subsingleton ↥L ‹_›
 
 private theorem CompData.case3 (P : CompData J L₁ L₂) (h3 : B56Case3 J) :
     ∃ (G₁ G₂ : Subgroup (MulAut V)) (W₁ W₂ : Subgroup V), L₁ ≤ G₁ ∧ L₂ ≤ G₂ ∧
@@ -399,8 +273,8 @@ private theorem CompData.case3 (P : CompData J L₁ L₂) (h3 : B56Case3 J) :
         intro x hx k hk
         have hx' : x ∈ A ⊔ B := by rw [hsupAB]; exact hx
         obtain ⟨a, ha, b, hb, rfl⟩ :=
-          (B19Aux.mem_sup_iff_of_le_normalizer
-            (InternalSec.le_normalizer_of_commute hcAB)).1 hx'
+          (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+            (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcAB)).1 hx'
         have hbk : b * k = k * b := (hcAB k (hKA hk) b hb).symm
         have e : a * b * k * (a * b)⁻¹ = a * k * a⁻¹ := by
           calc a * b * k * (a * b)⁻¹ = a * (b * k) * b⁻¹ * a⁻¹ := by group
@@ -408,7 +282,7 @@ private theorem CompData.case3 (P : CompData J L₁ L₂) (h3 : B56Case3 J) :
             _ = a * k * a⁻¹ := by group
         rw [e]
         exact hKn a ha k hk
-      rcases ff_eq_or_eq_of_normal P.comm P.q₁ P.q₂ P.le₁ P.le₂ P.two (hKA.trans hAJ) hKJn
+      rcases S153M.twoA_eq_or_eq_of_normal P.comm P.q₁ P.q₂ P.le₁ P.le₂ P.two (hKA.trans hAJ) hKJn
         hKq with h | h
       · subst h
         exact Or.inl ⟨hKA, hKn⟩
@@ -417,9 +291,9 @@ private theorem CompData.case3 (P : CompData J L₁ L₂) (h3 : B56Case3 J) :
     · exfalso
       have hJBA : J = B ⊔ A := by rw [← hsupAB, sup_comm]
       have hL₁B : L₁ ≤ B :=
-        ff_le_of_perfect_of_isSolvable hcBA (hJBA ▸ P.le₁) P.q₁.1 hsol
+        R3c23.twoG_le_of_perfect_of_isSolvable hcBA (hJBA ▸ P.le₁) P.q₁.1 hsol
       have hL₂B : L₂ ≤ B :=
-        ff_le_of_perfect_of_isSolvable hcBA (hJBA ▸ P.le₂) P.q₂.1 hsol
+        R3c23.twoG_le_of_perfect_of_isSolvable hcBA (hJBA ▸ P.le₂) P.q₂.1 hsol
       have hLB : L₁ ⊔ L₂ ≤ B := sup_le hL₁B hL₂B
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3dvd
@@ -434,14 +308,14 @@ private theorem CompData.case3 (P : CompData J L₁ L₂) (h3 : B56Case3 J) :
   have hG₂ := key ((sup_comm _ _).trans hsup) ((inf_comm _ _).trans hinf) hc' hf₂
   rcases hG₁ with ⟨h1, n1⟩ | ⟨h1, n1⟩ <;> rcases hG₂ with ⟨h2, n2⟩ | ⟨h2, n2⟩
   · exfalso
-    exact ne_bot_of_isQuasisimple P.q₁ (le_bot_iff.mp (hinf ▸ le_inf h1 h2))
+    exact C116Three.case3_ne_bot_of_qs P.q₁ (le_bot_iff.mp (hinf ▸ le_inf h1 h2))
   · exact ⟨G₁, G₂, W₁, W₂, h1, h2, n1, n2, hsup, hinf, hc, hf₁, hf₂, hW₁, hW₂, hI₁, hI₂, hWsup,
       hWinf, hp₁, hp₂⟩
   · exact ⟨G₂, G₁, W₂, W₁, h2, h1, n2, n1, (sup_comm _ _).trans hsup, (inf_comm _ _).trans hinf,
       hc', hf₂, hf₁, hW₂, hW₁, hI₂, hI₁, (sup_comm _ _).trans hWsup, (inf_comm _ _).trans hWinf,
       hp₂, hp₁⟩
   · exfalso
-    exact ne_bot_of_isQuasisimple P.q₂ (le_bot_iff.mp (hinf ▸ le_inf h1 h2))
+    exact C116Three.case3_ne_bot_of_qs P.q₂ (le_bot_iff.mp (hinf ▸ le_inf h1 h2))
 
 end Cases
 
@@ -480,14 +354,6 @@ theorem twoB56Gen_of_ffModule (h56 : AsB56) (hV : ∀ v : V, v ^ 2 = 1)
   · exact P.case3 h3
   · exact (P.false_of_case4 h4).elim
   · exact (P.false_of_case5 h5).elim
-
-omit [Finite V] in
-theorem commV_le_of_b56Piece {G : Subgroup (MulAut V)} {W C : Subgroup V}
-    (h : B56Piece G W C) : commV G ≤ W := by
-  rcases h with ⟨hW, -⟩ | ⟨hW, -⟩ | ⟨-, hc, -⟩
-  · exact hW ▸ le_sup_left
-  · exact hW ▸ le_sup_left
-  · exact hc
 
 omit [Finite V] in
 theorem le_fixV_of_perfect {J G₂ L₂ : Subgroup (MulAut V)} {W₁ W₂ : Subgroup V}
@@ -532,8 +398,8 @@ theorem TwoB56Gen.commV_le_fixV {X L₁ L₂ : Subgroup (MulAut V)} (h : TwoB56G
     (hperf : Group.IsPerfect ↥L₂) : commV L₁ ≤ fixV L₂ := by
   obtain ⟨G₁, G₂, W₁, W₂, hL₁, hL₂, -, -, hsup, -, -, -, -, -, -, hI₁, -, -, hinf, hp₁, hp₂⟩ := h
   have hG₂J : G₂ ≤ ffJ X := hsup ▸ le_sup_right
-  exact (commV_mono hL₁).trans ((commV_le_of_b56Piece hp₁).trans
-    (le_fixV_of_perfect hperf hL₂ hG₂J hI₁ (commV_le_of_b56Piece hp₂) hinf.le))
+  exact (Mat.commV_mono_mat hL₁).trans ((InternalSec.commV_le_of_b56Piece hp₁).trans
+    (le_fixV_of_perfect hperf hL₂ hG₂J hI₁ (InternalSec.commV_le_of_b56Piece hp₂) hinf.le))
 
 end Main
 

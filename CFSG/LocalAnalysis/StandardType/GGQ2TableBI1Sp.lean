@@ -27,7 +27,7 @@ theorem ggSp_recipe_frameW {m n p : ℕ} (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1) 
         ∀ (L' : Type) [Group L'] [Finite L'] (ψ : L' →* R) (A : Subgroup (MulAut L')),
           GGTorusTBGroup p r R I L' ψ A → Nat.card ↥A = p ^ m := by
   obtain ⟨K, _, _, hK, hQ⟩ := hQ
-  have : CharP K 2 := LayerCC.charP_two_of_natCard hK
+  have : CharP K 2 := charP_two_of_card hK
   have : NeZero m := ⟨by omega⟩
   have hpq' : p ∣ Nat.card K + 1 := by rw [hK]; exact hpq
   have hp2 : p ≠ 2 := SpNS.ne_two_of_dvd_card_add_one hpq'
@@ -98,7 +98,7 @@ theorem ggQ2TableBI1FailOn_sp : GGQ2TableBI1FailOn GGQ2TBSpLabel := by
     · subst ht
       exact ggQ2_spLabelAll (t := .C) (Or.inr rfl) (by omega)
   exact ⟨Fin l, inferInstance, inferInstance, CoxeterMatrix.B l, CartanMatrix.B l, hW,
-    CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_B l (by omega), ggIntCartan_B l,
+    TypeBDatum.tbT_isWeyl_B l (by omega), ggIntCartan_B l,
     SecFiveRootRefl.entries_B l, SecFiveRootRefl.cartanTree_B l (by omega),
     by rw [CartanMatrix.B_det (by omega)]; decide,
     hAll.mono fun _ _ _ _ ⟨hcp, r, hl, hf, hc⟩ => ⟨hcp, r, r, Nat.le_succ r, hl, hf, hc⟩⟩

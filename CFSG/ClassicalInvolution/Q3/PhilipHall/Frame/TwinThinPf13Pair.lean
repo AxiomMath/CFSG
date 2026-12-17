@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf13Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -33,19 +34,6 @@ theorem closure_comm_closure (S0 T0 : Set G) (h : ∀ s ∈ S0, ∀ t ∈ T0, s 
     intro t ht
     exact Subgroup.mem_centralizer_singleton_iff.mpr (step1 t ht b hb)
   exact Subgroup.mem_centralizer_singleton_iff.mp (hle ha)
-
-theorem conj_closure {U : Set G} {x : G} (h : ∀ s ∈ U, x * s * x⁻¹ ∈ Subgroup.closure U) :
-    ∀ d ∈ Subgroup.closure U, x * d * x⁻¹ ∈ Subgroup.closure U := by
-  intro d hd
-  induction hd using Subgroup.closure_induction with
-  | mem t ht => exact h t ht
-  | one => simp
-  | mul a b ha hb iha ihb =>
-    have := (Subgroup.closure U).mul_mem iha ihb
-    simpa [mul_assoc] using this
-  | inv a ha iha =>
-    have := (Subgroup.closure U).inv_mem iha
-    simpa [mul_assoc] using this
 
 theorem gens_conj {U : Set G} {Pm : Set (Subgroup G)}
     (h : ∀ M ∈ Pm, ∀ y ∈ M, ∀ s ∈ U, y * s * y⁻¹ ∈ Subgroup.closure U) :

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528Blocks
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem528
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem528BAlt
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree_2
 
 public section
 
@@ -162,14 +165,14 @@ theorem stmt5_2_8_blocks_of_F4
 
   have hdvd6 : Nat.card ↥(modO2Image H' Kh) ∣ 20158709760 := by
     rcases hQcard with hQ | hQ
-    · exact (hLdvd 4 hQ).trans (by rw [card_GL4_two]; decide)
-    · exact (hLdvd 6 hQ).trans (by rw [card_GL6_two])
+    · exact (hLdvd 4 hQ).trans (by rw [card_GL_four_two]; decide)
+    · exact (hLdvd 6 hQ).trans (by rw [card_GL_six])
   rcases hL7 with hA | hHt | hX
   rotate_left
   ·
     exfalso
     rcases hQcard with hQ | hQ
-    · exact false_of_hat7_dvd_gl4 ((hLdvd 4 hQ).trans (by rw [card_GL4_two])) hHt
+    · exact false_of_hat7_dvd_gl4 ((hLdvd 4 hQ).trans (by rw [card_GL_four_two])) hHt
     · exact hHat φ.range (IsHat.of_mulEquiv eLφ hHt) ↥(Q.subgroupOf Kh) hN2
         (by rw [hNcard, hQ]) φ.range.subtype φ.range.subtype_injective
   · exact (false_of_dvd_gl6 hdvd6 hX).elim
@@ -239,7 +242,7 @@ theorem stmt5_2_8_blocks_of_F4
       rw [hQ4] at this
       norm_num at this
   have hpKh : CFSG.pCore 2 ↥Kh = Q.subgroupOf Kh := pCore_eq_subgroupOf hQKh
-  refine ⟨⟨fun N _ hN => eq_top_of_isPGroup_quotient hKh.1.2.1.2.1 N hN, hCh, ?_, ?_, ?_⟩,
+  refine ⟨⟨fun N _ hN => noTwoQuotient_of_perfect hKh.1.2.1.2.1 N hN, hCh, ?_, ?_, ?_⟩,
     ⟨αKh, hαKhs, hαKhk.trans hpKh.symm⟩, ?_⟩
   · rw [hUKh, show blockQ Kh = Q from hQKh]
     refine ⟨le_inf le_rfl fun a ha => Subgroup.mem_centralizer_iff.mpr fun b hb =>

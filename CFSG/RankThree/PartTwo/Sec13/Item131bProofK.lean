@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec15.HypR
 public import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 public import CFSG.RankThree.PartTwo.Sec13.Item131aAlpha
 public import CFSG.RankThree.PartTwo.Sec13.Item131bProofDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,14 +22,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 section General
 
 variable {H : Type} [Group H]
-
-theorem le_normalizer_sup {T X Y : Subgroup H} (hX : T ≤ Subgroup.normalizer (X : Set H))
-    (hY : T ≤ Subgroup.normalizer (Y : Set H)) :
-    T ≤ Subgroup.normalizer ((X ⊔ Y : Subgroup H) : Set H) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at *
-  rw [Subgroup.map_sup, Subgroup.mem_normalizer_iff_map_conj_eq.mp (hX ht),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hY ht)]
 
 theorem mem_of_mk_mem_of_theta_le_normalizer [Finite H] {X : Subgroup H}
     (hX : aschbacherSolvableCore 3 H ≤ Subgroup.normalizer (X : Set H)) {x : H} {k : ℕ}
@@ -125,14 +118,14 @@ theorem coe_mem_lBar_of_heis
   have hq : IsQuasisimple (Sec12.lBar c K) :=
     LocalCores.isQuasisimple_of_mulEquiv η (Sec6.isQuasisimple_of_mem_thetaComponentsAt hK)
   have htc : Sec4.IsTripleCover (Sec12.lBar c K) (alternatingGroup (Fin 6)) :=
-    isTripleCover_of_mulEquiv η hK6
+    KFacts.KS14.isTripleCover_congr η hK6
   obtain ⟨κ, hκ⟩ := KFacts.ks12OutInner _ hq (Or.inl htc) σ ⟨1, by rw [pow_one]; exact hσ3⟩
   have hconj : ∀ y : Sec12.lBar c K,
       ((u : lBarA c L A) : HBar c) * (y : HBar c) * ((u : lBarA c L A) : HBar c)⁻¹ =
         (κ : HBar c) * y * (κ : HBar c)⁻¹ := by
     intro y
     have h := congrArg (fun f : MulAut (Sec12.lBar c K) => ((f y : Sec12.lBar c K) : HBar c)) hκ
-    simp only [hσ, Sec4.normalizerMonoidHom_apply_coe, MulAut.conj_apply,
+    simp only [hσ, CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.conj_apply,
       Subgroup.coe_mul, Subgroup.coe_inv] at h
     exact h
   have hZ3 : ∀ z ∈ Subgroup.center (Sec12.lBar c K), z ^ 3 = 1 := by
@@ -261,7 +254,7 @@ theorem coe_mem_lBar_of_heis
   have hE₂K : E₂ ≤ Sec12.lBar c K :=
     sup_le (Subgroup.zpowers_le.mpr hXK) (Subgroup.zpowers_le.mpr hCK)
   have hE₂e : CFSG.Assembly.IsElemAbelian 3 E₂ :=
-    Sec15.isElemAbelian_sup_zpowers (isElemAbelian_zpowers hX3) hcb3 fun e he => by
+    LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hX3) hcb3 fun e he => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
       exact (hXC.zpow_left k).eq
   have hE₂9 : Nat.card E₂ = 9 := by
@@ -271,7 +264,7 @@ theorem coe_mem_lBar_of_heis
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       rw [((hXC.zpow_left k).symm).eq, mul_inv_cancel_right]
       exact Subgroup.zpow_mem_zpowers X k
-    have h := Sec6.card_sup_mul_card_inf hN
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
     have hbot : Subgroup.zpowers C ⊓ Subgroup.zpowers X = ⊥ := by
       rw [inf_comm]
       exact Sec12.inf_zpowers_eq_bot_of_not_mem hCo hCX
@@ -283,14 +276,14 @@ theorem coe_mem_lBar_of_heis
   have hdo : orderOf d = 3 := orderOf_eq_prime hd3 hd1
   set E₃ := E₂ ⊔ Subgroup.zpowers d with hE₃
   have hE₃e : CFSG.Assembly.IsElemAbelian 3 E₃ :=
-    Sec15.isElemAbelian_sup_zpowers hE₂e hd3 fun e he => (hdK e (hE₂K he)).symm
+    LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE₂e hd3 fun e he => (hdK e (hE₂K he)).symm
   have hE₃27 : Nat.card E₃ = 27 := by
     have hN : Subgroup.zpowers d ≤ Subgroup.normalizer (E₂ : Set (HBar c)) := by
       rw [Subgroup.zpowers_le]
       refine Subgroup.mem_normalizer_fintype fun y hy => ?_
       rw [hdK y (hE₂K hy), mul_inv_cancel_right]
       exact hy
-    have h := Sec6.card_sup_mul_card_inf hN
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
     have hbot : Subgroup.zpowers d ⊓ E₂ = ⊥ := by
       rw [inf_comm]
       exact Sec12.inf_zpowers_eq_bot_of_not_mem hdo hdE₂
@@ -321,7 +314,7 @@ theorem coe_mem_lBar_of_heis
   obtain ⟨S, hSM, hSe, hScard, hSmap⟩ := exists_elemAbelian_map_eq hE₃e hE₃M
   have hEe : CFSG.Assembly.IsElemAbelian 3
       (S.map (Subgroup.normalizer (Subgroup.zpowers c : Set G)).subtype) :=
-    isElemAbelian_map hSe _
+    Quasithin.H.ZTrans.isElemAbelian_map_hom hSe _
   have hE27 : Nat.card (S.map (Subgroup.normalizer (Subgroup.zpowers c : Set G)).subtype) = 27 := by
     rw [Subgroup.card_map_of_injective Subtype.coe_injective, hScard, hE₃27]
   have hLAKN : L ⊔ A ⊔ K ≤ Subgroup.normalizer (L : Set G) :=
@@ -379,7 +372,7 @@ theorem step131bHeisK
       exact Subgroup.mem_sup_left (hUK u hu)
     · rintro _ ⟨v, hv, rfl⟩
       exact Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.mp hv)
-  have hθN := le_normalizer_sup (theta_le_normalizer_lBar hK) (theta_le_normalizer_lBar hL)
+  have hθN := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (theta_le_normalizer_lBar hK) (theta_le_normalizer_lBar hL)
   have ha3 : a' ^ 3 ^ 1 = 1 := Subtype.ext (by simpa using hD.isElemAbelian.2 a ha)
   have h := mem_of_mk_mem_of_theta_le_normalizer hθN ha3 hmem
   have h' : (a : G) ∈ (K.subgroupOf (Subgroup.normalizer (Subgroup.zpowers c : Set G)) ⊔

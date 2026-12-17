@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Unit
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofTypeAC
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalCaseDSetup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalOddCenter
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -90,21 +91,6 @@ theorem ClassicalModel.odd_card_center_of_not_excTwo {G : Type} [Group G] [Finit
       ⟨⟨Nat.prime_two, hm, hn⟩, K, inferInstance, inferInstance, hK, b, c, hbc, ⟨e⟩⟩
       (by simp)
 
-private theorem eq_zero_or_eq_one_of_card_eq_two {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) (a : K) : a = 0 ∨ a = 1 := by
-  classical
-  rcases eq_or_ne a 0 with h0 | h0
-  · exact Or.inl h0
-  rcases eq_or_ne a 1 with h1 | h1
-  · exact Or.inr h1
-  exfalso
-  have : Fintype K := Fintype.ofFinite K
-  have h3 : ({a, 0, 1} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [h0, h1]), Finset.card_pair zero_ne_one]
-  have h4 := Finset.card_le_univ ({a, 0, 1} : Finset K)
-  rw [h3, Fintype.card_eq_nat_card, hK] at h4
-  omega
-
 theorem exists_alphaHom_unitary {G : Type} [Group G] {A : Subgroup G} {n m : ℕ} {K : Type}
     [Field K] (hU : UnitaryFieldData 2 m K)
     {e : rankTwoQuot A ≃* StatedProj (StatedSU n (2 ^ m) K)} (hZ : Odd (Nat.card (center ↥A)))
@@ -171,7 +157,7 @@ theorem ClassicalModel.card_alpha_le_two {G : Type} [Group G] {A : Subgroup G}
     Nat.pow_right_injective (le_refl 2) (by simpa using h)
   cases D with
   | linear n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hxM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     have hMsq : M ^ 2 = 1 := by have h := pow_orderOf_eq_one M; rwa [hM2] at h
     have hE := sub_one_mul_self hMsq
@@ -179,7 +165,7 @@ theorem ClassicalModel.card_alpha_le_two {G : Type} [Group G] {A : Subgroup G}
     show Nat.card (alphaGroup e x) ≤ 2
     rw [h, hK, hm1 m hq, pow_one]
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hxM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     have hMsq : M ^ 2 = 1 := by have h := pow_orderOf_eq_one M; rwa [hM2] at h
     have hE := sub_one_mul_self hMsq
@@ -187,13 +173,13 @@ theorem ClassicalModel.card_alpha_le_two {G : Type} [Group G] {A : Subgroup G}
     show Nat.card (alphaGroup e x) ≤ 2
     rw [h, hK, hm1 m hq, pow_one]
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hxM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     have hMsq : M ^ 2 = 1 := by have h := pow_orderOf_eq_one M; rwa [hM2] at h
     have hE := sub_one_mul_self hMsq
     have hK2 : Nat.card K = 2 := by rw [hK, hm1 m hq, pow_one]
     have h := card_alphaGroup hZ hxM hM2 hE (fun a => by
-      rcases eq_zero_or_eq_one_of_card_eq_two hK2 a with rfl | rfl
+      rcases eq_zero_or_one_of_card_two hK2 a with rfl | rfl
       · rw [unipGL_zero]
         exact one_mem _
       · rw [show unipGL _ hE 1 = M from Units.ext (by rw [coe_unipGL, one_smul,
@@ -202,13 +188,13 @@ theorem ClassicalModel.card_alpha_le_two {G : Type} [Group G] {A : Subgroup G}
     show Nat.card (alphaGroup e x) ≤ 2
     rw [h, hK2]
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hxM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     have hMsq : M ^ 2 = 1 := by have h := pow_orderOf_eq_one M; rwa [hM2] at h
     have hE := sub_one_mul_self hMsq
     have hK2 : Nat.card K = 2 := by rw [hK, hm1 m hq, pow_one]
     have h := card_alphaGroup hZ hxM hM2 hE (fun a => by
-      rcases eq_zero_or_eq_one_of_card_eq_two hK2 a with rfl | rfl
+      rcases eq_zero_or_one_of_card_two hK2 a with rfl | rfl
       · rw [unipGL_zero]
         exact one_mem _
       · rw [show unipGL _ hE 1 = M from Units.ext (by rw [coe_unipGL, one_smul,

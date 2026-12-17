@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGWeylCartan
 import CFSG.LieType.Steinberg.OfCartan
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -26,7 +27,7 @@ private theorem toLin'_ratMat_toRat (hC : TauCeti.IsFiniteType C)
     (t : (coxeterMatrix hC).Group) (v : ι → ℤ) :
     Matrix.toLin' (ratMat hC t) (toRat v) = toRat (weylAction hC t v) := by
   funext k
-  rw [ratMat, Matrix.toLin'_apply, toRat_apply, ggWeylMat,
+  rw [ratMat, Matrix.toLin'_apply', Matrix.mulVecLin_apply, toRat_apply, ggWeylMat,
     ← LinearMap.toMatrix'_mulVec (weylAction hC t) v]
   simp only [Matrix.mulVec, dotProduct, Matrix.map_apply, toRat_apply]
   push_cast
@@ -35,8 +36,8 @@ private theorem toLin'_ratMat_toRat (hC : TauCeti.IsFiniteType C)
 private theorem mem_negKer_iff (hC : TauCeti.IsFiniteType C) (t : (coxeterMatrix hC).Group)
     (y : ι → ℚ) :
     y ∈ negKer hC t ↔ Matrix.toLin' (ratMat hC t) y = -y := by
-  rw [negKer, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.add_mulVec, Matrix.one_mulVec,
-    Matrix.toLin'_apply]
+  rw [negKer, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.add_mulVec, Matrix.one_mulVec,
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   constructor
   · intro h; exact eq_neg_iff_add_eq_zero.mpr h
   · intro h; rw [h, neg_add_cancel]
@@ -51,46 +52,6 @@ private theorem exists_toRat_eq_smul (x : ι → ℚ) :
   rw [← Finset.mul_prod_erase Finset.univ (fun l => ((x l).den : ℚ)) (Finset.mem_univ k),
     ← Rat.mul_den_eq_num]
   ring
-
-private theorem exists_forall_ne_zero {V κ : Type*} [AddCommGroup V] [Module ℚ V] (P : V → Prop)
-    (h0 : P 0) (hP : ∀ x y (c : ℚ), P x → P y → P (x + c • y)) (f : κ → V → ℚ)
-    (hf : ∀ t x y (c : ℚ), f t (x + c • y) = f t x + c * f t y) (F : Finset κ)
-    (hF : ∀ t ∈ F, ∃ y, P y ∧ f t y ≠ 0) : ∃ x, P x ∧ ∀ t ∈ F, f t x ≠ 0 := by
-  classical
-  induction F using Finset.induction_on with
-  | empty => exact ⟨0, h0, by simp⟩
-  | insert t F ht ih =>
-    obtain ⟨x, hx, hxF⟩ := ih fun s hs => hF s (Finset.mem_insert_of_mem hs)
-    obtain ⟨y, hy, hty⟩ := hF t (Finset.mem_insert_self t F)
-    obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset
-      (insert (-(f t x) / f t y) (F.image fun s => -(f s x) / f s y))
-    refine ⟨x + c • y, hP x y c hx hy, fun s hs => ?_⟩
-    rw [hf]
-    have key : ∀ s, c ≠ -(f s x) / f s y → f s x ≠ 0 → f s x + c * f s y ≠ 0 := by
-      intro s hcs hsx h
-      by_cases hsy : f s y = 0
-      · rw [hsy, mul_zero, add_zero] at h
-        exact hsx h
-      · exact hcs (by field_simp; linarith)
-    rcases Finset.mem_insert.mp hs with rfl | hs
-    · intro h
-      apply hc
-      refine Finset.mem_insert.mpr (Or.inl ?_)
-      field_simp
-      linarith
-    · exact key s (fun h => hc (Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨s, hs, h.symm⟩)))
-        (hxF s hs)
-
-private theorem exists_dominant (hC : TauCeti.IsFiniteType C) (x : ι → ℤ) :
-    ∃ u : (coxeterMatrix hC).Group, ∀ k, 0 ≤ coroot C k (weylAction hC u x) := by
-  have := finite_group hC
-  obtain ⟨u, hu⟩ := Finite.exists_max fun u : (coxeterMatrix hC).Group => ∑ l, weylAction hC u x l
-  refine ⟨u, fun k => by_contra fun hk => ?_⟩
-  push Not at hk
-  have h := hu ((coxeterMatrix hC).toCoxeterSystem.simple k * u)
-  rw [weylAction_mul_apply, weylAction_simple, reflection_apply_coroot] at h
-  simp [Finset.sum_sub_distrib, Pi.single_apply] at h
-  linarith
 
 private theorem exists_neg_vector (hC : TauCeti.IsFiniteType C) (t : (coxeterMatrix hC).Group)
     (_ht : t * t = 1) (hdim : Module.finrank ℚ

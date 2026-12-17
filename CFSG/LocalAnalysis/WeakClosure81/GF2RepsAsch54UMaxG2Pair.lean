@@ -2,13 +2,17 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81.Asch80G2
 
 open Subgroup
-open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab (mem_sup_of_commute mem_zpowers_of_sq)
 
 variable {Y : Type} [Group Y]
 
@@ -40,58 +44,6 @@ theorem conj_mem_sqCent {E : Subgroup Y} {z t x : Y} (htE : t ∈ normalizer (E 
     exact sq_mem_sqCent ((mem_normalizer_iff.mp htE g).mp hg)
       ((hc.mul_left hgz).mul_left hc.inv_left)
   simpa [MulAut.conj_apply] using hle hx
-
-theorem mem_sup_zpowers {z u x : Y} (hz : z * z = 1) (hu : u * u = 1) (hc : z * u = u * z)
-    (hx : x ∈ zpowers z ⊔ zpowers u) : x = 1 ∨ x = z ∨ x = u ∨ x = z * u := by
-  have hcomm : ∀ c ∈ zpowers z, ∀ d ∈ zpowers u, c * d = d * c := by
-    intro c hc' d hd
-    rcases mem_zpowers_of_sq hz hc' with rfl | rfl <;>
-      rcases mem_zpowers_of_sq hu hd with rfl | rfl <;> simp [hc]
-  obtain ⟨c, hc', d, hd, rfl⟩ := mem_sup_of_commute hcomm hx
-  rcases mem_zpowers_of_sq hz hc' with rfl | rfl <;>
-    rcases mem_zpowers_of_sq hu hd with rfl | rfl <;> simp
-
-theorem exists_le_normalizer_of_odd_card [Finite Y] {T : Subgroup Y} (hT : IsPGroup 2 T)
-    {𝒮 : Set (Subgroup Y)}
-    (h𝒮 : ∀ t ∈ T, ∀ V ∈ 𝒮, V.map (MulAut.conj t).toMonoidHom ∈ 𝒮)
-    (hodd : Odd (Nat.card ↥𝒮)) : ∃ V ∈ 𝒮, T ≤ normalizer (V : Set Y) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let : MulAction ↥T ↥𝒮 :=
-    { smul := fun t V => ⟨V.1.map (MulAut.conj (t : Y)).toMonoidHom, h𝒮 t t.2 V.1 V.2⟩
-      one_smul := fun V => Subtype.ext <| by
-        change V.1.map (MulAut.conj ((1 : ↥T) : Y)).toMonoidHom = V.1
-        ext x
-        simp [Subgroup.mem_map]
-      mul_smul := fun t t' V => Subtype.ext <| by
-        change V.1.map (MulAut.conj ((t * t' : ↥T) : Y)).toMonoidHom =
-          (V.1.map (MulAut.conj (t' : Y)).toMonoidHom).map (MulAut.conj (t : Y)).toMonoidHom
-        rw [Subgroup.map_map]
-        congr 1
-        ext x
-        simp [mul_assoc] }
-  have h2 : ¬ 2 ∣ Nat.card ↥𝒮 := fun hd => (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hd)
-  obtain ⟨V, hV⟩ := hT.nonempty_fixed_point_of_prime_not_dvd_card ↥𝒮 h2
-  refine ⟨V.1, V.2, fun t ht => ?_⟩
-  have hmap : V.1.map (MulAut.conj t).toMonoidHom = V.1 := congrArg Subtype.val (hV ⟨t, ht⟩)
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← hmap]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← hmap] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by simpa [MulAut.conj_apply] using hyx
-    rwa [← this]
-
-private theorem g2Pair_card_eq_mul {α β : Type*} [Finite α] [Finite β] (f : α → β) (k : ℕ)
-    (h : ∀ b, Nat.card {a // f a = b} = k) : Nat.card α = k * Nat.card β := by
-  classical
-  have := Fintype.ofFinite β
-  rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma]
-  simp only [h]
-  rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, Nat.card_eq_fintype_card, mul_comm]
 
 structure SL2Pair (E : Subgroup Y) (z : Y) (J₁ J₂ : Subgroup Y) : Prop where
   z_sq : z * z = 1
@@ -125,7 +77,7 @@ theorem z_mem₂ : z ∈ J₂ := by
 theorem le_sqCent₁ : J₁ ≤ sqCent E z := by rw [h.sq_eq]; exact le_sup_left
 
 theorem mem_zpowers_iff {x : Y} : x ∈ zpowers z ↔ x = 1 ∨ x = z := by
-  refine ⟨mem_zpowers_of_sq h.z_sq, ?_⟩
+  refine ⟨zpowers_cases h.z_sq, ?_⟩
   rintro (rfl | rfl)
   · exact one_mem _
   · exact mem_zpowers _
@@ -137,7 +89,7 @@ theorem comm_z₂ {b : Y} (hb : b ∈ J₂) : z * b = b * z := h.comm z h.z_mem�
 theorem exists_mul {u : Y} (hu : u ∈ sqCent E z) (hu2 : u * u = 1) (huz : u ∉ zpowers z) :
     ∃ a ∈ J₁, ∃ b ∈ J₂, a * a = z ∧ b * b = z ∧ a * b = u := by
   rw [h.sq_eq] at hu
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute h.comm hu
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' h.comm hu
   have hab : a * b = b * a := h.comm a ha b hb
   have hsq : a * a * (b * b) = 1 := by
     calc a * a * (b * b) = a * (a * b) * b := by group
@@ -163,7 +115,7 @@ theorem exists_mul {u : Y} (hu : u ∈ sqCent E z) (hu2 : u * u = 1) (huz : u �
 theorem mul_mem_fours {a b : Y} (ha : a ∈ J₁) (hb : b ∈ J₂) (haa : a * a = z)
     (hbb : b * b = z) : a * b ∈ sqCent E z ∧ a * b * (a * b) = 1 ∧ a * b ∉ zpowers z := by
   have hab : a * b = b * a := h.comm a ha b hb
-  refine ⟨by rw [h.sq_eq]; exact mul_mem (mem_sup_left ha) (mem_sup_right hb), ?_, ?_⟩
+  refine ⟨by rw [h.sq_eq]; exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb), ?_, ?_⟩
   · calc a * b * (a * b) = a * (b * a) * b := by group
       _ = a * (a * b) * b := by rw [hab]
       _ = a * a * (b * b) := by group
@@ -195,7 +147,7 @@ theorem mem_sqCent_of_mem {u : Y} (hu : u ∈ sqCent E z) (hu2 : u * u = 1)
 
 theorem not_mem_zpowers {u : Y} (hu2 : u * u = 1) (huz : u ∉ zpowers z) : z ∉ zpowers u := by
   intro hz
-  rcases mem_zpowers_of_sq hu2 hz with h1 | h1
+  rcases zpowers_cases hu2 hz with h1 | h1
   · exact h.z_ne h1
   · exact huz (by rw [← h1]; exact mem_zpowers z)
 
@@ -255,8 +207,8 @@ theorem sup_eq_iff {a a' b b' : Y} (ha : a ∈ J₁) (ha' : a' ∈ J₁) (hb : b
   · intro heq
     have hmem : a' * b' ∈ zpowers z ⊔ zpowers (a * b) := by
       rw [← heq]
-      exact mem_sup_right (mem_zpowers _)
-    rcases mem_sup_zpowers h.z_sq hu2 hzu hmem with h1 | h1 | h1 | h1
+      exact Subgroup.mem_sup_right (mem_zpowers _)
+    rcases GH74.GLS.Stage2.Local.P27.mem_sup_zpowers_invol h.z_sq hu2 hzu hmem with h1 | h1 | h1 | h1
     · exact (huz' (by rw [h1]; exact one_mem _)).elim
     · exact (huz' (by rw [h1]; exact mem_zpowers z)).elim
     · exact h.factor ha ha' hb hb' (one_mem _) (by rw [h1, one_mul])
@@ -272,10 +224,10 @@ theorem sup_eq_iff {a a' b b' : Y} (ha : a ∈ J₁) (ha' : a' ∈ J₁) (hb : b
     apply le_antisymm
     · refine sup_le le_sup_left ?_
       rw [zpowers_le, key]
-      exact mul_mem (mem_sup_left hxy) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hxy) (Subgroup.mem_sup_right (mem_zpowers _))
     · refine sup_le le_sup_left ?_
       rw [zpowers_le, show a * b = (a' * a⁻¹ * (b' * b⁻¹))⁻¹ * (a' * b') by rw [key]; group]
-      exact mul_mem (mem_sup_left (inv_mem hxy)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (inv_mem hxy)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem mul_left₁ {x a : Y} (hx : x ∈ zpowers z) (ha : a ∈ J₁) (haa : a * a = z) :
     x * a ∈ J₁ ∧ x * a * (x * a) = z := by
@@ -339,7 +291,7 @@ theorem odd_card_fours [Finite Y] : Odd (Nat.card ↥(fours E z)) := by
         right_inv := fun xy => by
           apply Prod.ext <;> apply Subtype.ext <;> simp }
     rw [Nat.card_congr e, Nat.card_prod, hz2]
-  have hcard := g2Pair_card_eq_mul Φ 4 hfib
+  have hcard := card_eq_mul_of_card_fiber Φ 4 hfib
   rw [Nat.card_prod] at hcard
   have h1 := h.card₁
   have h2 := h.card₂
@@ -375,7 +327,7 @@ theorem exists_le_normalizer [Finite Y] {T : Subgroup Y} (hT : IsPGroup 2 T)
     · rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers,
         MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.conj_apply, htz']
   obtain ⟨V, ⟨u, hu, hu2, huz, rfl⟩, hTV⟩ :=
-    exists_le_normalizer_of_odd_card hT hinv h.odd_card_fours
+    exists_le_normalizer_of_odd hT hinv h.odd_card_fours
   exact ⟨u, hu, hu2, huz, hTV⟩
 
 end SL2Pair

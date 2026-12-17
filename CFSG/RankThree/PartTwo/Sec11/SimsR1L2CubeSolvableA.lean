@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec11.LSSolvableProofHeis
 import CFSG.CharacterTheory.Semidihedral.OddProjectiveCoverKernel
 import CFSG.Models.PGLSimple
 public import CFSG.RankThree.PartTwo.Sec11.LSSolvableProofKlein
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -219,7 +220,7 @@ theorem index_lt_eq_top_L2 (hp : p.Prime) (hp5 : 5 ≤ p) (hF : Nat.card F = p ^
   have hρ : ∃ x, QuotientGroup.mk' J x ≠ 1 := ⟨x, by
     rw [QuotientGroup.mk'_apply, Ne, QuotientGroup.eq_one_iff]; exact hx⟩
   have hJN : (QuotientGroup.mk' J).ker ≤ N :=
-    LSSolvableProof.ker_le_of_perfect hN hsimple _ hρ
+    ker_le_of_perfect hN hsimple _ hρ
   rw [QuotientGroup.ker_mk'] at hJN
   have hdvd := Subgroup.index_dvd_of_le hJN
   have hpos : 0 < J.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveEx
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddD4Component
 public import CFSG.LocalAnalysis.SeitzReduction.FoursGroupExceptionalBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExTwoPartE
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -45,13 +48,13 @@ theorem exists_lieModel_PSL_of_isComponent_trialityD4_inner {J : Type} [Group J]
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβi : β ∈ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∈ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαi
   obtain ⟨c, hc⟩ := hβi
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
     odd_triality_exact_automorphism_normal_form hp hp2 hf K hK3 σ hσ
   have hc2 : c ^ 2 = 1 :=
-    mulAut_conj_injective_of_center_eq_bot hZ (by rw [map_pow, hc, hβ2, map_one])
+    conj_injective_of_center_bot hZ (by rw [map_pow, hc, hβ2, map_one])
   have hc1 : c ≠ 1 := by
     rintro rfl
     have hα1 : α = 1 := (MulAut.congr e).injective (by rw [map_one, ← hβdef, ← hc, map_one])
@@ -137,7 +140,7 @@ theorem exists_lieModel_PSL_of_isComponent_trialityD4_inner {J : Type} [Group J]
   have : Finite X₀ := Finite.of_equiv _ Φ.toEquiv
   set L' := L.map Θ.toMonoidHom with hL'def
   have hL' : IsComponent L' := LocalCores.isComponent_map_mulEquiv Θ hL
-  have hL'2 : IsPComponent 2 L' := CatLeafProof.isPComponent_two_of_isComponent hL'
+  have hL'2 : IsPComponent 2 L' := GH74.E2.isPComponent_two_of_component hL'
   have hof : (L'.map X₀.subtype).subgroupOf X₀ = L' :=
     Subgroup.comap_map_eq_self_of_injective X₀.subtype_injective L'
   obtain ⟨F₂, _, _, d, hd, hF₂, f₀, hf₀⟩ := exists_SL2_surjective_of_d4_involution_component p
@@ -164,13 +167,13 @@ theorem exists_lieModel_PSL_of_isComponent_trialityD4_inner {J : Type} [Group J]
   have hr : (L.subtype.comp f₁).range = L := by
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 hf₁, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
-  obtain ⟨E⟩ := nonempty_centerQuotient_equiv_range hS (L.subtype.comp f₁)
-    (by rw [hr]; exact CatLeafProof.ne_bot_of_isQuasisimple hL.1)
+  obtain ⟨E⟩ := HarrisLit.T1.P51e.Orth.nonempty_centerQuotient_range hS (L.subtype.comp f₁)
+    (by rw [hr]; exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hL.1)
   let eM : L ≃* (L.subtype.comp f₁).range := MulEquiv.subgroupCongr hr.symm
   have hadmP : StatedLieAdmissible .PSL 2 p (f * d) :=
     ⟨hp, hd1, le_rfl, fun h => hF₂2 (hF₂'.trans (Prod.mk.inj h).2),
       fun h => hF₂3 (hF₂'.trans (Prod.mk.inj h).2)⟩
-  exact ⟨d, hd, LieType.CurtisTits.lieModel_of_mulEquiv
+  exact ⟨d, hd, LieModel.of_mulEquiv
     ((QuotientGroup.congr _ _ eM (Subgroup.map_center_eq eM)).trans E.symm).symm
     (Or.inl ⟨by decide, ⟨hadmP, F₂, inferInstance, inferInstance, hF₂',
       ⟨projectiveSpecialLinearGroupEquivStatedProj 2 F₂⟩⟩⟩)⟩
@@ -179,7 +182,7 @@ theorem card_outer_trialityD4_five {J : Type} [Group J] [Finite J] (hJ : IsSimpl
     (hna : ∃ a b : J, a * b ≠ b * a) (hm : LieModel J .trialityD4 0 5 1) :
     Nat.card (ComponentClassification.OuterAutomorphisms.Outer J) = 3 := by
   have htw : TwistedChevalleyModel J .D4 (5 ^ 1) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 (by norm_num) le_rfl htw
   obtain ⟨-, -, ⟨Θ, -, hsurj, hker, -⟩, -, hcardAut, -, hZ, -⟩ :=
@@ -193,7 +196,7 @@ theorem card_outer_trialityD4_five {J : Type} [Group J] [Finite J] (hJ : IsSimpl
         (show ComponentClassification.OuterAutomorphisms.inner _ = Θ.ker from hker.symm)).trans
         (QuotientGroup.quotientKerEquivOfSurjective Θ hsurj)
     rw [Nat.card_congr e1.toEquiv, hcardAut]
-  have hZJ : center J = ⊥ := center_eq_bot_of_simple_nonabelian hJ hna
+  have hZJ : center J = ⊥ := sd_center_eq_bot_of_simple hJ hna
   have h1 := card_mulAut_of_center_eq_bot hZJ
   have h2 := card_mulAut_of_center_eq_bot hZ
   have h3 : Nat.card (MulAut J) =
@@ -206,13 +209,13 @@ theorem card_outer_trialityD4_five {J : Type} [Group J] [Finite J] (hJ : IsSimpl
 
 theorem autTwoBound_two_of_trialityD4_five {J : Type} [Group J] [Finite J] (hJ : IsSimpleGroup J)
     (hna : ∃ a b : J, a * b ≠ b * a) (hm : LieModel J .trialityD4 0 5 1) : AutTwoBound J 2 := by
-  have hadm := SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hm
+  have hadm := LieModel.admissible hm
   have hcard := SeitzReduction.CrossChar.card_mul_lieOrderDivisor_of_ne_Tits hadm hm (by decide)
   simp only [lieOrderNumerator, lieOrderDivisor, mul_one] at hcard
   have hc : Nat.card J = 2 ^ 6 * (244140625 * 391251 * 1953 * 3) := by
     rw [hcard]
     norm_num
-  exact autTwoBound_of_card (center_eq_bot_of_simple_nonabelian hJ hna) (by decide) hc.dvd
+  exact autTwoBound_of_card (sd_center_eq_bot_of_simple hJ hna) (by decide) hc.dvd
     (card_outer_trialityD4_five hJ hna hm).le (by norm_num)
 
 end FiveEx
@@ -222,14 +225,14 @@ theorem eq_one_and_inner_of_catSL2Hyp_trialityD4 {J : Type} [Group J] [Finite J]
     f = 1 ∧ τ ∈ (MulAut.conj : J →* MulAut J).range := by
   obtain rfl := FiveEx.eq_zero_of_lieModel_exc (by decide) hJm
   have hA := fiveA5Group_of_catSL2Hyp hτ
-  have hadm := SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hJm
+  have hadm := LieModel.admissible hJm
   by_cases hi : τ ∈ (MulAut.conj : J →* MulAut J).range
   · refine ⟨?_, hi⟩
     obtain ⟨⟨D, hD, hDm⟩, -⟩ := hA
     obtain ⟨d, -, hDd⟩ := FiveEx.exists_lieModel_PSL_of_isComponent_trialityD4_inner
       (by norm_num) (by norm_num) hadm hJm τ hτ.1 hi D hD
     obtain ⟨-, -, h5⟩ := eq_five_of_lieModel_PSL_two_two hDm (by norm_num)
-      (SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hDd) hDd
+      (LieModel.admissible hDd) hDd
     exact Nat.eq_one_of_mul_eq_one_right (eq_one_of_five_pow_eq_five h5)
   · exact absurd ((pow_dvd_pow 2 (by norm_num : 5 ≤ 6)).trans
       (two_pow_six_dvd_card_fixed_trialityD4_outer (by norm_num) (by norm_num) hJm τ hτ.1 hi))

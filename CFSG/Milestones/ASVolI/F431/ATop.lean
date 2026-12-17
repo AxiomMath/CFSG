@@ -5,6 +5,9 @@ public import CFSG.Sporadic.Schreier.TitsAutD
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Milestones.ASVolI.F4Conjugacy
 public import CFSG.Milestones.ASVolI.F4Native
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GH74.KGroups.U33
+import CFSG.Shared.Quasithin.Recognition.CertU33DcPG
 
 public section
 
@@ -13,9 +16,6 @@ namespace CFSG.ASVolI
 open CFSG.Open CFSG.ASVolI.ChF
 
 section TopGeneral
-
-theorem burnsideF4m_finite_mulAut (H : Type) [Group H] [Finite H] : Finite (MulAut H) :=
-  Finite.of_injective (fun f : MulAut H => (f : H → H)) fun _ _ h => MulEquiv.ext (congrFun h)
 
 theorem burnsideF4m_eq_top_of_derived {E : Type} [Group E] [Finite E] {Gp : Subgroup E}
     [hGn : Gp.Normal] (hc : Subgroup.centralizer (Gp : Set E) = ⊥)
@@ -56,7 +56,7 @@ theorem burnsideF4m_eq_top_of_derived {E : Type} [Group E] [Finite E] {Gp : Subg
         _ = e * g := by group
     rw [hc, Subgroup.mem_bot] at heC
     exact heC
-  have := burnsideF4m_finite_mulAut ↥⁅Gp, Gp⁆
+  have := quotFiniteMulAut ↥⁅Gp, Gp⁆
   have hle : Nat.card E ≤ Nat.card (MulAut ↥⁅Gp, Gp⁆) := Nat.card_le_card_of_injective _ hinj
   exact Subgroup.eq_top_of_card_eq Gp
     (le_antisymm (Subgroup.card_le_card_group Gp) (hle.trans haut))
@@ -129,43 +129,18 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Quasithin
 set_option linter.unusedSectionVars false
 
 
-theorem burnsideF4m_u33_equiv_QP :
-    Nonempty (U33G ≃* ↥CFSG.GH74.KGroups.U33.QP.originalSubgroup) := by
-  obtain ⟨e3⟩ := CFSG.Quasithin.u33Pres_mulEquiv_perm
-  have hsz : CFSG.Quasithin.u33Gens.size = 5 := CFSG.Quasithin.u33Chain_check.1
-  have hset : {g | ∃ k < CFSG.Quasithin.u33Gens.size,
-      CFSG.Monster.B.Co2.permOfArr 28 CFSG.Quasithin.u33Gens[k]! = g} =
-      Set.range CFSG.Quasithin.u33Img := by
-    ext g
-    constructor
-    · rintro ⟨k, hk, rfl⟩
-      rw [hsz] at hk
-      exact ⟨⟨k, hk⟩, (CFSG.Quasithin.permOfArr_u33Gens ⟨k, hk⟩).symm⟩
-    · rintro ⟨k, rfl⟩
-      exact ⟨k, by rw [hsz]; exact k.2, CFSG.Quasithin.permOfArr_u33Gens k⟩
-  rw [hset, CFSG.GH74.KGroups.U33.J_eq] at e3
-  exact ⟨e3⟩
-
-theorem burnsideF4m_g2_commutator {K : Type} [Field K] (h2 : (2 : K) = 0)
-    (hk2 : ∀ c : K, c = 0 ∨ c = 1) : commutator (G2Group K) = (g2HomC h2).range := by
-  apply Subgroup.map_injective (adjointGroup Tag.G2 K).subtype_injective
-  have hcomp : (adjointGroup Tag.G2 K).subtype.comp (g2HomC h2) = g2Hom h2 :=
-    MonoidHom.ext fun _ => rfl
-  rw [map_commutator_eq, Subgroup.range_subtype, g2_derived_eq_range h2 hk2, MonoidHom.map_range,
-    hcomp]
-
 theorem burnsideF4m_g2_centralizer {K : Type} [Field K] (h2 : (2 : K) = 0)
     (hk2 : ∀ c : K, c = 0 ∨ c = 1) (g : G2Group K)
     (hg : ∀ n ∈ commutator (G2Group K), g * n = n * g) : g = 1 := by
-  rw [burnsideF4m_g2_commutator h2 hk2] at hg
-  exact burnsideF4m_indexTwo_centralizer (g2IndexTwoData h2 hk2) burnsideF4h_g2_center_u33 g
+  rw [Quasithin.g2_commutator_eq_range h2 hk2] at hg
+  exact burnsideF4m_indexTwo_centralizer (g2IndexTwoData h2 hk2) LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinG2_center_u33G g
     fun x => hg _ ⟨x, rfl⟩
 
 theorem burnsideF4m_g2_card_mulAut {K : Type} [Field K] (h2 : (2 : K) = 0)
     (hk2 : ∀ c : K, c = 0 ∨ c = 1) :
     Nat.card (MulAut ↥(commutator (G2Group K))) ≤ Nat.card (G2Group K) := by
   have e1 : ↥(commutator (G2Group K)) ≃* U33G :=
-    (MulEquiv.subgroupCongr (burnsideF4m_g2_commutator h2 hk2)).trans
+    (MulEquiv.subgroupCongr (Quasithin.g2_commutator_eq_range h2 hk2)).trans
       (MonoidHom.ofInjective (g2HomC_injective h2)).symm
   obtain ⟨e3⟩ := burnsideF4m_u33_equiv_QP
   rw [CFSG.GH74.KGroups.U33.card_mulAut (e1.trans e3)]
@@ -199,29 +174,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Sporadic.Schreier.Tits CFSG.Li
 set_option linter.unusedSectionVars false
 
 
-theorem burnsideF4m_titsA_commutator : commutator ↥titsA = titsD.subgroupOf titsA := by
-  apply Subgroup.map_injective titsA.subtype_injective
-  rw [map_commutator_eq, Subgroup.range_subtype, titsA_commutator,
-    Subgroup.map_subgroupOf_eq_of_le titsD_le_titsA]
-
-theorem burnsideF4m_titsA_centralizer (g : ↥titsA)
-    (hg : ∀ n ∈ commutator ↥titsA, g * n = n * g) : g = 1 := by
-  rw [burnsideF4m_titsA_commutator] at hg
-  apply titsConj_injective
-  rw [map_one]
-  refine MulEquiv.ext fun d => Subtype.ext ?_
-  rw [coe_titsConj_apply, MulAut.one_apply]
-  have h := congrArg Subtype.val (hg ⟨d, titsD_le_titsA d.2⟩ d.2)
-  simp only [Subgroup.coe_mul] at h
-  rw [h, mul_inv_cancel_right]
-
-theorem burnsideF4m_titsA_card_mulAut :
-    Nat.card (MulAut ↥(commutator ↥titsA)) ≤ Nat.card ↥titsA := by
-  have e1 : ↥(commutator ↥titsA) ≃* ↥titsD :=
-    (MulEquiv.subgroupCongr burnsideF4m_titsA_commutator).trans
-      (Subgroup.subgroupOfEquivOfLe titsD_le_titsA)
-  rw [Nat.card_congr (MulAut.congr e1).toEquiv, ← Nat.card_congr titsConjEquiv.toEquiv]
-
 theorem burnsideF4m_top_of_F4two {E : Type} [Group E] [Finite E] {Gp : Subgroup E} [Gp.Normal]
     (hc : Subgroup.centralizer (Gp : Set E) = ⊥) (hmodel : IsGenLie ↥Gp .F4tw 2 1) : Gp = ⊤ := by
   obtain ⟨-, -, ⟨-, K, fK, finK, hK, ⟨e⟩⟩ | ⟨h3, -⟩⟩ := hmodel
@@ -231,7 +183,7 @@ theorem burnsideF4m_top_of_F4two {E : Type} [Group E] [Finite E] {Gp : Subgroup 
       exact charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, hK, pow_one])
     have : CharP K F4.prime := (inferInstance : CharP K 2)
     have : Fact (Nat.card K = 2) := ⟨hK⟩
-    have hR : ExceptionalRoots.reeGroup K 0 = F4.reeGamma K 0 := burnsideF4gF4_reeGroup_eq
+    have hR : ExceptionalRoots.reeGroup K 0 = F4.reeGamma K 0 := burnsideF4h_ree_reeGroup_eq
     let ψ1 : ↥(ExceptionalRoots.reeGroup K 0) ≃* ↥(F4.reeGamma K 0) := MulEquiv.subgroupCongr hR
     let ψ2 : ↥(reeFixed F4 K 0) ≃* ↥titsA := titsIso
     let ψ3 : ↥(reeFixed F4 K 0) ≃* ↥(F4.reeGamma K 0) := reeFixedEquivReeGamma K 0

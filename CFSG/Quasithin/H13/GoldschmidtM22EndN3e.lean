@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN3d
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN3c
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,18 +13,6 @@ namespace CFSG.Quasithin.H13.GM22
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.E3 CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
-
-omit [Finite G] in
-theorem card_inf_centralizer_eq_card_center (D : Subgroup G) :
-    Nat.card ↥(D ⊓ Subgroup.centralizer (D : Set G)) = Nat.card (Subgroup.center ↥D) :=
-  Nat.card_congr
-    { toFun := fun z => ⟨⟨(z : G), (Subgroup.mem_inf.mp z.2).1⟩, Subgroup.mem_center_iff.mpr
-        fun y => Subtype.ext (by
-          simpa using Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp z.2).2 y y.2)⟩
-      invFun := fun z => ⟨(z.1 : G), Subgroup.mem_inf.mpr ⟨z.1.2, Subgroup.mem_centralizer_iff.mpr
-        fun y hy => congrArg Subtype.val (Subgroup.mem_center_iff.mp z.2 ⟨y, hy⟩)⟩⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
 
 structure KData (T L V : Subgroup G) (g : G) (D : Subgroup G) : Prop where
   g_mem : g ∈ HH T
@@ -52,8 +43,8 @@ theorem kData (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h621 : Stmt6_2_1)
     ∃ (g : G) (D : Subgroup G), KData T L V g D := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨a, g, haV, haC, hg⟩ := P.exists_pair h hZ h6210
-  have hτ2 : (P.ψ a).support.card = 2 :=
-    Equiv.Perm.card_support_eq_two.mpr (P.swap_norm a haV haC).1
+  have hτ2 : (P.ψ a).supportFinset.card = 2 :=
+    Equiv.Perm.card_supportFinset_eq_two.mpr (P.swap_norm a haV haC).1
   have hg' : P.ψ g * P.ψ a ≠ P.ψ a * P.ψ g := fun hc => hg hc
   have hc2 := P.case2 h hZ h621 h626 h6210 h6211 a g haV haC hg
   have hK := P.KK_eq_sup a g haV haC hg
@@ -81,7 +72,7 @@ theorem kData (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h621 : Stmt6_2_1)
     have hyY : y ∈ Y := CFSG.LieType.BorelTits.pCoreOf_le 2 Y hy
     set y' : ↥Y := ⟨y, hyY⟩ with hy'
     have h1 : φ y' = 1 := by
-      refine perm3_normal_two _ fun κ => ?_
+      refine s3_key _ fun κ => ?_
       obtain ⟨x, rfl⟩ := hφs κ
       have hxy : (x : G) * y * (x : G)⁻¹ ∈ pCoreOf 2 Y := by
         have := Subgroup.mem_normalizer_iff.mp
@@ -94,7 +85,7 @@ theorem kData (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h621 : Stmt6_2_1)
         simpa using congrArg Subtype.val hk
       have := congrArg φ hk'
       simp only [map_pow, map_mul, map_inv, map_one] at this
-      exact perm3_sq_of_pow_two_pow _ k this
+      exact perm3_sq_of_twoPow _ k this
     have h2 : y' ∈ φ.ker := h1
     rw [hφk, Subgroup.mem_subgroupOf] at h2
     exact h2
@@ -132,7 +123,7 @@ theorem kData (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h621 : Stmt6_2_1)
     intro z hz
     set z' : ↥Y := ⟨z, hZY hz⟩ with hz'
     have h1 : φ z' = 1 := by
-      refine perm3_center_trivial _ fun t => ?_
+      refine perm_fin_three_central_eq_one _ fun t => ?_
       obtain ⟨x, rfl⟩ := hφs t
       rw [← map_mul, ← map_mul]
       congr 1
@@ -146,7 +137,7 @@ theorem kData (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h621 : Stmt6_2_1)
     exact Z_central T (hDH hd) hz
   have hcenter : D ⊓ Subgroup.centralizer (D : Set G) = quasithinOmegaOneCenter T := by
     refine (Subgroup.eq_of_le_of_card_ge (le_inf hZD hZC) (le_of_eq ?_)).symm
-    rw [card_inf_centralizer_eq_card_center, CFSG.IsExtraspecial.center_order_p 2 ↥D, hZ]
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer, CFSG.IsExtraspecial.center_order_p 2 ↥D, hZ]
   have hHeq : ∀ x ∈ HH T, ∃ k ∈ Y, ∃ c ∈ CHU T L V, x = k * c := by
     intro x hx
     have key : ∀ k : ↥(HH T), (k : G) ∈ Y → P.ψ k = P.ψ ⟨x, hx⟩ →

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34StrothHyp
 public import CFSG.RankThree.GF2n.Tim79a34GammaSteps
 public import CFSG.RankThree.GF2n.Tim79a34C8Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -51,7 +53,7 @@ theorem kp_central_of_series {X N : Subgroup G} (hX2 : IsPGroup 2 X) (_hNX : N �
     rw [Subgroup.mem_bot]
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_inv, hsmul, Subgroup.coe_one]
-    have hcm : (a : G) * (m : G) = (m : G) * (a : G) := sh_zpow_comm (hN _ hm) a.2
+    have hcm : (a : G) * (m : G) = (m : G) * (a : G) := vc_comm_zpow (hN _ hm) a.2
     rw [hcm]
     group
   have hNQ_triv : ∀ a : ↥(Subgroup.zpowers k), ∀ x : ↥X,
@@ -252,7 +254,7 @@ theorem tim79a34_mem_Q_iff {G : Type} [Group G] [Finite G] {M V Q P H : Subgroup
   have hAmem : aG ∈ V ⊓ wOf V H := Subgroup.mem_inf.mpr ⟨haV, haW⟩
   have hAc : ∀ m ∈ M, ∀ x ∈ V ⊓ wOf V H, m * x * m⁻¹ = x := by
     intro m hm x hx
-    rcases l12_two_elt hA2 hAmem haG1 x hx with rfl | rfl
+    rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hA2 hAmem haG1 x hx with rfl | rfl
     · group
     · have hmc : m ∈ Subgroup.centralizer ({aG} : Set G) := by
         rw [hcentM]

@@ -104,7 +104,7 @@ theorem normalSourceWholeActionOdd_holds :
       intro g
       obtain ⟨k', rfl⟩ := QuotientGroup.mk_surjective g
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
-        mem_pCore_iff_mem_pCoreOf]
+        szN4_mem_pCore_iff]
       have h1 : k * (k' : G)⁻¹ * k⁻¹ * k' ∈ pCoreOf 2 K := by
         have := hc _ (K.inv_mem k'.2)
         rwa [inv_inv] at this
@@ -115,7 +115,7 @@ theorem normalSourceWholeActionOdd_holds :
       have hkinv : k⁻¹ ∈ normalizer (pCoreOf 2 K : Set G) :=
         CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K (K.inv_mem hk)
       exact (mem_normalizer_iff.mp hkinv _).mp (inv_mem h1)
-    rw [hZ, mem_bot, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at hmem
+    rw [hZ, mem_bot, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at hmem
     exact hmem
   have h3dvd : 3 ∣ Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) := by
     rw [hKcard]
@@ -124,11 +124,11 @@ theorem normalSourceWholeActionOdd_holds :
   obtain ⟨⟨k₀, hk₀⟩, rfl⟩ := QuotientGroup.mk_surjective x
   have hk₀3 : k₀ ^ 3 ∈ pCoreOf 2 K := by
     have h1 := pow_orderOf_eq_one (QuotientGroup.mk (⟨k₀, hk₀⟩ : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K)
-    rw [hx, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at h1
+    rw [hx, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h1
     exact h1
   have hk₀Q : k₀ ∉ pCoreOf 2 K := by
     intro h1
-    rw [← mem_pCore_iff_mem_pCoreOf (b := ⟨k₀, hk₀⟩), ← QuotientGroup.eq_one_iff] at h1
+    rw [← szN4_mem_pCore_iff (z := ⟨k₀, hk₀⟩), ← QuotientGroup.eq_one_iff] at h1
     rw [h1, orderOf_one] at hx
     omega
   have hH3 : CFSG.pRank 3 ↥H ≤ 2 := by
@@ -158,7 +158,7 @@ theorem normalSourceWholeActionOdd_holds :
   have hqY : (pCoreOf 2 Y).relIndex Y = 3 := by
     have e : (pCoreOf 2 Y).subgroupOf Y = CFSG.pCore 2 ↥Y := by
       ext y
-      rw [mem_subgroupOf, mem_pCore_iff_mem_pCoreOf]
+      rw [mem_subgroupOf, szN4_mem_pCore_iff]
     rw [Subgroup.relIndex, e]
     exact hQ3
   have hdvd : (centralizer (W : Set G)).relIndex Y ∣ 3 := by

@@ -4,6 +4,12 @@ public import CFSG.Quasithin.H13.U3L15Gen
 public import CFSG.Quasithin.Background.B4L3Coord
 public import CFSG.Quasithin.H13.U3FrameProducer
 public import CFSG.Quasithin.H13.L32NModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -48,9 +54,9 @@ theorem u3Stmt13_3_15_of_L32 (h1332 : Stmt13_3_2) (h13314 : A6.Stmt13_3_14)
   obtain ⟨-, ⟨hTL, -⟩, ⟨-, hVall⟩, -⟩ := h1332 G T L hH L hH.faithful
   obtain ⟨-, hTV, -, -, -⟩ := hVall V hV
   obtain ⟨hVR, hV1, hLV, -, hVlt, -, -⟩ := id hV
-  obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hL3
+  obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hL3
   have hsSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    HSType.isSimpleGroup_SL_three_two
+    ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := (MulEquiv.isSimpleGroup_congr e).2 hsSL
   have hna : ∃ a b : ↥L ⧸ CFSG.pCore 2 ↥L, a * b ≠ b * a := by
     have hna0 : ∃ a b : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), a * b ≠ b * a := by
@@ -58,7 +64,7 @@ theorem u3Stmt13_3_15_of_L32 (h1332 : Stmt13_3_2) (h13314 : A6.Stmt13_3_14)
     obtain ⟨a, b, hab⟩ := hna0
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     simpa using congrArg e h
-  have hcen := center_eq_bot_of_isSimpleGroup hna
+  have hcen := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hVf := fun v (hv : v ∈ V) => mem_reducedAggregate' (hVR hv)
   have hVC : V ≤ centralizer (pCoreOf 2 (L ⊔ T) : Set G) :=
     fun v hv => mem_centralizer_iff.2 fun k hk => (hVf v hv).2.1 k hk
@@ -139,7 +145,7 @@ theorem u3Stmt13_3_15_of_L32 (h1332 : Stmt13_3_2) (h13314 : A6.Stmt13_3_14)
   have hlL' : l ∈ L := mem_subgroupOf.1 hlL
   have hconj : ∀ v (hv : v ∈ V), l * v * l⁻¹ = (D.rho γ ⟨v, hv⟩ : G) := by
     intro v hv
-    rw [← hle, A1b.conjAct_coe]
+    rw [← hle, AutOn.coe_conjAct_apply]
   have hlV2 : l ∈ normalizer (V₂ : Set G) := by
     refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
     have hx := hγW _ ((hmemW _).2 ⟨v, hv, rfl⟩)

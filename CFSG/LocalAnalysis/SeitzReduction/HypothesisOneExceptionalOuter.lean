@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneExceptionalBasic
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizerF4
 public import CFSG.LieType.Chevalley.EvenF4OuterInvolutionsCanonical
 public import CFSG.LieType.Ree.LargeReeExceptionalFullCentralizer
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -171,7 +172,7 @@ theorem even_F4_outer_involution_abelianNormalCardLeTwo
     obtain ⟨φ₀, hφ₀, -⟩ :=
       CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
         Nat.prime_two hf hK
-    have hσ : ∀ c, (φ₀ ^ e) c = c ^ 2 ^ e := ringAut_pow_apply_of_frobenius hφ₀ e
+    have hσ : ∀ c, (φ₀ ^ e) c = c ^ 2 ^ e := pow_apply_eq_pow_of_frobenius hφ₀ e
     have hK' : Nat.card K = 2 ^ (2 * e) := by rw [hK, hf2]
     obtain ⟨-, -, -, -, hJC, -, ⟨-, hJsimple, -, -⟩, ⟨ι, -⟩, -, -, hNδ, hNnorm, hcent⟩ :=
       even_F4_canonical_field_full_centralizer he1 K hK' (φ₀ ^ e) hσ

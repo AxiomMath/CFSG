@@ -8,6 +8,8 @@ public import CFSG.GH74.GLS.C3.Layer1.BackConj
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma14h
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -89,44 +91,6 @@ theorem not_isSolvable_fixed_outer (hF : L2Field F) (hF9 : Nat.card F ≠ 9) (e 
   exact not_isSolvable_pgl2 hF₀ this
 
 
-omit [Finite K] in
-theorem centralizer_four_inf_innDiagSub'
-    (hF : L2Field F) (e : K ≃* L2 F) (U : Subgroup (MulAut K)) (hUD : U ≤ innDiagSub e)
-    (h4 : IsFourSubgroup U) :
-    centralizer (U : Set (MulAut K)) ⊓ innDiagSub e = U := by
-  have hodd := isOddPrimePower_of_L2Field hF
-  obtain ⟨hcomm, -⟩ := isFourSubgroup_props h4
-  let ι : ↥(innDiagSub e) ≃* PGL2 F := innDiagEquiv e
-  let V : Subgroup (PGL2 F) := (U.subgroupOf (innDiagSub e)).map ι.toMonoidHom
-  let ψ : ↥V ≃* ↥U :=
-    (Subgroup.equivMapOfInjective (U.subgroupOf (innDiagSub e)) ι.toMonoidHom ι.injective).symm.trans
-      (Subgroup.subgroupOfEquivOfLe hUD)
-  have hV : IsKleinFour V :=
-    { card_four := (Nat.card_congr ψ.toEquiv).trans h4.2
-      exponent_two := (Monoid.exponent_eq_of_mulEquiv ψ).trans (exponent_of_isFourSubgroup h4) }
-  have hcent := pgl2_kleinFour_centralizer_eq_self F hodd V hV
-  ext g
-  constructor
-  · rintro ⟨hgC, hgD⟩
-    have hmem : ι ⟨g, hgD⟩ ∈ Subgroup.centralizer (V : Set (PGL2 F)) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro v hv
-      obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hv
-      rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul]
-      congr 1
-      apply Subtype.ext
-      exact Subgroup.mem_centralizer_iff.mp hgC (u : MulAut K) hu
-    rw [hcent] at hmem
-    obtain ⟨u, hu, hue⟩ := Subgroup.mem_map.mp hmem
-    have : u = ⟨g, hgD⟩ := ι.injective hue
-    have hu' : (u : MulAut K) ∈ U := hu
-    rw [this] at hu'
-    exact hu'
-  · intro hgU
-    refine ⟨Subgroup.mem_centralizer_iff.mpr ?_, hUD hgU⟩
-    intro y hy
-    exact hcomm y hy g hgU
-
 
 theorem dihedral_not_comm {k : ℕ} [NeZero k] (hk : 3 ≤ k) :
     ¬ ∀ a b : DihedralGroup k, a * b = b * a := by
@@ -155,7 +119,7 @@ theorem autZ_L2
     have hε1 : ε ≠ 1 := fun h => hout (h ▸ one_mem _)
     have hε2 : ε ^ 2 = 1 := by rw [sq]; exact hEsq ε hε
     exact not_isSolvable_fixed_outer hF hF9 e ε hε2 hout (hsolv ε hε hε1)
-  have hcent := centralizer_four_inf_innDiagSub' hF e Eb hEinn ⟨hEel, hE4⟩
+  have hcent := centralizer_four_innDiagSub hF e Eb hEinn ⟨hEel, hE4⟩
   have hcyc := Proofs2.isCyclic_ringAut_of_L2 hF e
   let ψ : ↥Pb →* (F ≃+* F) := (fieldProj e).comp Pb.subtype
   have hker : ψ.ker ≤ center ↥Pb := by
@@ -443,27 +407,6 @@ section U2Aux
 
 variable {F K : Type} [Field F] [Finite F] [Group K]
 
-theorem eq_of_orderOf_two_cyclic {G : Type*} [Group G] [Finite G] [IsCyclic G] {x y : G}
-    (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  have h2 : 2 ∣ Fintype.card G := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hx ▸ orderOf_dvd_natCard x
-  have hcard := IsCyclic.card_orderOf_eq_totient h2
-  have hone : (Finset.univ.filter fun a : G => orderOf a = 2).card = 1 := by
-    rw [hcard]
-    decide
-  obtain ⟨z, hz⟩ := Finset.card_eq_one.1 hone
-  have hxz : x ∈ ({z} : Finset G) := by
-    rw [← hz]
-    simp [hx]
-  have hyz : y ∈ ({z} : Finset G) := by
-    rw [← hz]
-    simp [hy]
-  rw [Finset.mem_singleton] at hxz hyz
-  rw [hxz, hyz]
-
 theorem closure_aut_comm_normal (σ : MulAut K) :
     (Subgroup.closure {x : K | ∃ c : K, x = σ c * c⁻¹}).Normal := by
   refine ⟨fun x hx d => ?_⟩
@@ -544,31 +487,6 @@ theorem exists_involution_fixed_outer (e : K ≃* L2 F) (y : MulAut K) (hy : y ^
 end U2Main
 
 
-theorem isSolvable_dihedral' (z : ℕ) [NeZero z] : Group.IsSolvable (DihedralGroup z) := by
-  classical
-  let R : Subgroup (DihedralGroup z) := Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup z)
-  have hRnormal : R.Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases g with i | i
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-      simp [DihedralGroup.r_mul_r]
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨-k, ?_⟩
-      simp [DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr, DihedralGroup.inv_sr]
-  have : IsCyclic R := Subgroup.isCyclic_zpowers _
-  let : CommGroup R := IsCyclic.commGroup
-  have hRcard : Nat.card R = z := by rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one]
-  have hQcard : Nat.card (DihedralGroup z ⧸ R) = 2 := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup R
-    rw [DihedralGroup.nat_card, hRcard] at h
-    have hz : 0 < z := Nat.pos_of_ne_zero (NeZero.ne z)
-    exact (Nat.eq_of_mul_eq_mul_right hz h).symm
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (DihedralGroup z ⧸ R) := isCyclic_of_prime_card hQcard
-  let : CommGroup (DihedralGroup z ⧸ R) := IsCyclic.commGroup
-  exact Group.isSolvable_of_ker_le_range R.subtype (QuotientGroup.mk' R)
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
-
 
 section U2Final
 
@@ -620,7 +538,7 @@ theorem autU_L2 (hF : L2Field F)
       have hord : orderOf ε = 2 := orderOf_eq_prime hε2 hε1
       obtain ⟨k, hk2, ⟨φ⟩⟩ := exists_dihedral_fixed hF e ε hεD hord
       have : NeZero k := ⟨by omega⟩
-      have := isSolvable_dihedral' k
+      have := isSolvable_dihedralGroup k
       exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
     ·
       obtain ⟨a, haε, hord⟩ := exists_conj_fieldAut e ε hε2 hεD
@@ -721,7 +639,7 @@ theorem autU_L2 (hF : L2Field F)
         · exact Or.inl ht1
         · right
           have hto : orderOf t = 2 := orderOf_eq_prime (by rw [sq]; exact ht2) ht1
-          exact eq_of_orderOf_two_cyclic hto hord
+          exact eq_of_orderOf_two_of_isCyclic hto hord
       obtain ⟨A, hAD, hA2, hA1, hAf, hσ₁A⟩ : ∃ A : MulAut K, A ∈ innDiagSub e ∧ A * A = 1 ∧ A ≠ 1 ∧
           A * f = f * A ∧ (σ₁ = A ∨ σ₁ = A * f) := by
         rcases hts' with ht1 | hts1

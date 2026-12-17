@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSNormA
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -65,7 +66,7 @@ theorem TypeA.normA {A₁ A₂ : Subgroup E} (h : TypeA A₁ A₂) : Nonempty (N
     have : Finite Q₂ := Nat.finite_of_card_ne_zero (by rw [V₂.card_Q]; norm_num)
     apply Subgroup.eq_of_le_of_card_ge (H := Q₁) (K := Q₂) hle
     rw [V₁.card_Q, V₂.card_Q]
-  obtain ⟨y, hyQ₁, hyQ₂⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨y, hyQ₁, hyQ₂⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hy₁ : y ∈ A₁ := V₁.le hyQ₁
   have hy₂ : y ∈ A₂ := hQ₁A₂ hyQ₁
   have hout : ∃ (y : E) (h₁ : y ∈ A₁) (h₂ : y ∈ A₂), ψ₁ ⟨y, h₁⟩ ∈ V4 ∧ ψ₂ ⟨y, h₂⟩ ∉ V4 :=
@@ -134,7 +135,7 @@ theorem card_pCore_mul_six (h : IsGoldschmidtTriple A₁ A₂) :
     Nat.card (CFSG.Open.pCore 2 ↥A₁) * 6 = Nat.card ↥A₁ := by
   obtain ⟨e⟩ := h.quotient₁
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.Open.pCore 2 ↥A₁)
-  rw [Nat.card_congr e.toEquiv, gold_card_perm_fin_three] at h1
+  rw [Nat.card_congr e.toEquiv, card_perm_three] at h1
   rw [h1]; ring
 
 theorem pCore_le_inf (h : IsGoldschmidtTriple A₁ A₂) :

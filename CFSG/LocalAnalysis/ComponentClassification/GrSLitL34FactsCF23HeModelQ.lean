@@ -51,24 +51,6 @@ theorem ker_hjQ_le_center : hjQ.ker ≤ center ↥hjJ := by
   obtain ⟨c', rfl⟩ := hjL_surjective e'
   rw [← map_mul, ← map_mul, hc c']
 
-theorem center_S_eq_bot : center ↥PSL3Four.S = ⊥ := by
-  have hS := hj_isSimpleGroup_S
-  have : Group.IsPerfect Cover := Group.isPerfect_def.2 commutator_cover
-  have hsurj : Function.Surjective (sigma.codRestrict PSL3Four.S sigma_mem_S) := by
-    intro s
-    have hs : (s : Equiv.Perm (Fin 42)) ∈ sigma.range := by
-      rw [range_sigma]
-      exact s.2
-    obtain ⟨c, hc⟩ := hs
-    exact ⟨c, Subtype.ext hc⟩
-  have : Group.IsPerfect ↥PSL3Four.S := Group.IsPerfect.ofSurjective hsurj
-  have : Nontrivial ↥PSL3Four.S := by
-    rw [← Finite.one_lt_card_iff_nontrivial, PSL3Four.card_S]
-    norm_num
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥PSL3Four.S) with hbot | htop
-  · exact hbot
-  · exact absurd (Subgroup.center_eq_top_iff.mp htop) (Group.IsPerfect.not_isMulCommutative _)
-
 theorem center_le_ker_hjQ : center ↥hjJ ≤ hjQ.ker := by
   intro z hz
   rw [MonoidHom.mem_ker]
@@ -79,7 +61,7 @@ theorem center_le_ker_hjQ : center ↥hjJ ≤ hjQ.ker := by
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
     rw [← he, ← map_mul, ← map_mul, (mem_center_iff.1 hz e)]
-  rw [center_S_eq_bot, mem_bot] at h1
+  rw [EvenSporadicStandard.L34Q8.center_S_eq_bot, mem_bot] at h1
   exact congrArg Subtype.val h1
 
 theorem ker_hjQ : hjQ.ker = center ↥hjJ := le_antisymm ker_hjQ_le_center center_le_ker_hjQ

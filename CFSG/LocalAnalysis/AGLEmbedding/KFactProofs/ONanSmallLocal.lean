@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallNoTwoGen
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallOut
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallKFacts
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -133,12 +134,6 @@ section Consequences
 
 variable {K : Type} [Group K] [Finite K] {p : ℕ}
 
-omit [Finite K] in
-theorem coe_smul_sylow_eq_map (T : Sylow p K) (g : K) :
-    ((g • T : Sylow p K) : Subgroup K) = (T : Subgroup K).map (MulAut.conj g).toMonoidHom := by
-  rw [Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
-  rfl
-
 theorem SporCore.of_sylow (hp : p.Prime) {T₀ : Sylow p K} (D : SporCore p K T₀)
     (T : Sylow p K) : SporCore p K T := by
   have : Fact p.Prime := ⟨hp⟩
@@ -146,7 +141,7 @@ theorem SporCore.of_sylow (hp : p.Prime) {T₀ : Sylow p K} (D : SporCore p K T�
   refine SporCore.of_equiv (MulAut.conj g⁻¹) (T' := T₀) ?_ D
   have h1 : (T : Subgroup K) = (T₀ : Subgroup K).map (MulAut.conj g).toMonoidHom := by
     rw [← hg]
-    exact coe_smul_sylow_eq_map T₀ g
+    exact coe_sylow_smul_eq_map T₀ g
   rw [h1, Subgroup.map_map]
   conv_rhs => rw [← Subgroup.map_id (T₀ : Subgroup K)]
   congr 1

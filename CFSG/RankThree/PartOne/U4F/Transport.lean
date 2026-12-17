@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF.R56Final
 public import CFSG.RankThree.PartOne.KF.U4Model
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.RankThree.PartOne.U4F
 open Matrix CFSG CFSG.LieType.Universal.Unitary CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KFU
   CFSG.Assembly.LowTwoRank
 open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_involutive)
-
-theorem charP_two_of_card {L : Type} [Field L] [Finite L] {m : ℕ} (h : Nat.card L = 2 ^ m) :
-    CharP L 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite L
-  exact charP_of_card_eq_prime_pow (p := 2) (f := m) (by rwa [← Nat.card_eq_fintype_card])
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
 
@@ -49,7 +44,7 @@ theorem exists_su_equiv {G : Type} [Group G] {U : Subgroup G} (hf : 1 ≤ f)
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2), Nat.card K = (2 ^ f) ^ 2 ∧
       Nonempty (↥U ≃* ↥(SU (unitaryInvolution K 2 f) 4)) := by
   obtain ⟨-, K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
-  have hchar : CharP K 2 := charP_two_of_card (m := 2 * f) (by rw [hK, ← pow_mul, mul_comm])
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * f) (by rw [hK, ← pow_mul, mul_comm])
   refine ⟨K, hKf, hKfin, hchar, hK, ⟨?_⟩⟩
   exact e.trans (MulEquiv.ofBijective (suQ 4 hK) ⟨suQ_injective hf hK, suQ_surjective hK⟩).symm
 
@@ -64,7 +59,7 @@ theorem exists_equiv_SL2_of_model {X : Type} [Group X] {a : ℕ}
     have : a = 1 := by omega
     subst this
     exact h22 rfl
-  have hchar : CharP L 2 := charP_two_of_card hcard
+  have hchar : CharP L 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   obtain ⟨e'⟩ := nonempty_SL2_mulEquiv_statedProj (F := L)
   exact ⟨L, hL, hLfin, hcard, ha2, ⟨e.trans e'.symm⟩⟩
 

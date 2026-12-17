@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch9H11Norm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -107,16 +109,11 @@ theorem card_kClosed {Y : Subgroup (VM K)} (hY : KClosed Y) :
   rw [Module.finrank_matrix, Module.finrank_self] at h1
   simpa using h1
 
-theorem card_lt_of_lt {G : Type*} [Group G] [Finite G] {Y Z : Subgroup G} (h : Y < Z) :
-    Nat.card Y < Nat.card Z := by
-  refine lt_of_le_of_ne (Subgroup.card_le_of_le h.le) fun hc => h.ne ?_
-  exact Subgroup.eq_of_le_of_card_ge h.le hc.ge
-
 theorem card_mul_le_of_lt {Y Z : Subgroup (VM K)} (hY : KClosed Y) (hZ : KClosed Z)
     (hYZ : Y < Z) : Nat.card K * Nat.card Y ≤ Nat.card Z := by
   obtain ⟨a, -, ha⟩ := card_kClosed hY
   obtain ⟨b, -, hb⟩ := card_kClosed hZ
-  have hlt := card_lt_of_lt hYZ
+  have hlt := SignalizerFunctor.Helpers.subgroup_card_strict_mono hYZ
   rw [ha, hb] at hlt
   rw [ha, hb]
   have hq : 1 < Nat.card K := Finite.one_lt_card
@@ -211,11 +208,6 @@ theorem card_eq_two_mul {M : Type*} [Group M] {H G : Subgroup M} (hHG : H ≤ G)
   have h := (H.subgroupOf G).card_mul_index
   rw [hidx, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHG).toEquiv] at h
   rw [← h, mul_comm]
-
-theorem rk_eq_of_card {W : Type*} [Group W] {r : ℕ} (h : Nat.card W = 2 ^ r) : rk W = r := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold rk
-  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rkIdx_eq_of_card {G : Type*} [Group G] {H : Subgroup G} {k m : ℕ}
     (hH : Nat.card H = 2 ^ k) (hG : Nat.card G = 2 ^ m) : rkIdx H = m - k := by

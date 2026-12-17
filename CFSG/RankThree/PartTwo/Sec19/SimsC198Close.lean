@@ -51,12 +51,9 @@ public import Certificates.Certificate120
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
-public import Certificates.Certificate3002
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate8036
-public import Certificates.Certificate8096
 import CFSG.RankThree.PartTwo.Sec19.SimsC198AutCrit
 import CFSG.RankThree.PartTwo.Sec19.SimsC198Crit
 import CFSG.RankThree.PartTwo.Sec19.SimsC198Iso
@@ -93,7 +90,6 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCentralSylowMaxi
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAContainedSource
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 import CFSG.RankThree.PartOne.BRANCH.RankRee
@@ -126,7 +122,18 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeSylowDefs
+public import Certificates.Data.Item434OmegaMinus
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Tactic.Group_2
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item47Bridges
 
 public section
 
@@ -137,18 +144,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 section Quasisimple
 
 variable {S : Type} [Group S] [Finite S]
-
-private theorem commutator_mul_commute {G : Type*} [Group G] {a b z w : G}
-    (hzb : z * b = b * z) (hzw : z * w = w * z) (hwa : w * a⁻¹ = a⁻¹ * w) :
-    a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzb]
-    _ = a * b * (z * w * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * w * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzw, mul_inv_cancel_right]
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [hwa]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem AutDatum.fixIn_eq_of_isQuasisimple {c : S} {L : Subgroup S} {𝒟 : Subgroup (MulAut S)}
     (h : AutDatum S c L 𝒟) (hL : IsQuasisimple L) : fixIn 𝒟 L = L := by
@@ -236,7 +231,7 @@ theorem noLocalDatum_of_L52 (e : S ≃* projSL 5 (GaloisField 2 1)) : NoLocalDat
   refine noLocalDatum_of_not_dvd fun h27 => ?_
   rw [Nat.card_congr e.toEquiv,
     ← Nat.card_congr (slEquivProjSL (by norm_num : 1 ≤ 5)).toEquiv,
-    CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.L52.card_SL5] at h27
+    card_SL_five_two] at h27
   norm_num at h27
 
 theorem noAutDatum_of_L44 [IsSimpleGroup S] (e : S ≃* projSL 4 (GaloisField 2 2)) :
@@ -244,7 +239,7 @@ theorem noAutDatum_of_L44 [IsSimpleGroup S] (e : S ≃* projSL 4 (GaloisField 2 
   have : Finite (projSL 4 (GaloisField 2 2)) := Finite.of_equiv S e.toEquiv
   have := e.symm.isSimpleGroup
   exact NoAutDatum.of_mulEquiv e
-    (noAutDatum_of_out_sylow l44_not_three_dvd_outer l44_not_dvd_243 l44_sylow_center)
+    (noAutDatum_of_out_sylow Sec4.RonanK432.not_three_dvd_card_outer_projSL4 l44_not_dvd_243 l44_sylow_center)
 
 theorem noAutDatum_of_L62 [IsSimpleGroup S] (e : S ≃* projSL 6 (GaloisField 2 1)) :
     NoAutDatum S := by
@@ -306,7 +301,7 @@ theorem noAutDatum_of_G2 [IsSimpleGroup S] {K : Type} [Field K] [Finite K] (hK2 
   intro c L 𝒟 h
   by_cases hinn : 𝒟 ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner (adjointGroup .G2 K)
   · obtain ⟨E, hE, hE27⟩ := h.exists_elemAbelian_27 hinn
-    obtain ⟨n, -, hn⟩ := G2.exists_card_eq_two_pow hK2
+    obtain ⟨n, -, hn⟩ := KFacts.exists_card_eq_two_pow hK2
     have h3 : ¬ 3 ∣ Nat.card K := fun h3 => by
       rw [hn] at h3
       have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
@@ -334,16 +329,6 @@ section ReeCase
 open CFSG.LieType.Ree
 
 variable {S : Type} [Group S] [Finite S]
-
-private theorem unitary_order_strictMono {x y : ℕ} (hx : 2 ≤ x) (hxy : x < y) :
-    x ^ 3 * (x ^ 2 - 1) * (x ^ 3 + 1) < y ^ 3 * (y ^ 2 - 1) * (y ^ 3 + 1) := by
-  have h1 : x ^ 3 < y ^ 3 := Nat.pow_lt_pow_left hxy (by norm_num)
-  have h2 : x ^ 2 - 1 ≤ y ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hxy.le 2) 1
-  have h2pos : 0 < x ^ 2 - 1 := by
-    have : 4 ≤ x ^ 2 := by nlinarith
-    omega
-  have h3 : x ^ 3 + 1 < y ^ 3 + 1 := by omega
-  exact mul_lt_mul'' (mul_lt_mul h1 h2 h2pos (Nat.zero_le _)) h3 (Nat.zero_le _) (Nat.zero_le _)
 
 theorem noAutDatum_of_reeGamma [IsSimpleGroup S] {a : ℕ} {K : Type} [Field K] [Finite K]
     [CharP K ReeTag.F4.prime] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
@@ -404,20 +389,13 @@ theorem noAutDatum_of_reeGamma [IsSimpleGroup S] {a : ℕ} {K : Type} [Field K] 
     have h2 : 2 ≤ 2 ^ (2 * b + 1) := by
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ (2 * b + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    exact absurd hcard (ne_of_gt (unitary_order_strictMono h2 hlt))
+    exact absurd hcard (ne_of_gt (su3Poly_lt h2 hlt))
 
 end ReeCase
 
 section Tits
 
 variable {S : Type} [Group S] [Finite S]
-
-private theorem card_M22' : Nat.card CFSG.Blueprint.NativeSporadic.M22 = 443520 := by
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
-  have h1 := CFSG.Sporadic.Bridge.M22.tauCeti_finite_card_le.2
-  have h2 := CFSG.Sporadic.Bridge.M22.le_card_native
-  have h3 := Nat.card_congr e.toEquiv
-  omega
 
 private theorem no_type198_dvd_tits (N : ℕ) (hN : IsType198Card N) (hd : N ∣ 17971200) :
     False := by
@@ -450,7 +428,7 @@ private theorem no_type198_dvd_tits (N : ℕ) (hN : IsType198Card N) (hd : N ∣
     · omega
     · norm_num at hd
   · norm_num at hd
-  · rw [card_M22'] at hd
+  · rw [Sporadic.Mathieu.card_M22] at hd
     norm_num at hd
 
 section Certs

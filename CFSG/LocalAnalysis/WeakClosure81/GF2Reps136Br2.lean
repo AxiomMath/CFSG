@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136BridgeA7
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Defs
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136IrrCorr
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 

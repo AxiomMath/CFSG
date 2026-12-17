@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NLift
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -74,7 +76,7 @@ theorem component_psu_fixed (hScal : UniScalar) {K : Type} [Field K] [Finite K] 
     refine ⟨(c : K)⁻¹, ?_⟩
     have hM := congrArg (fun X : GL (Fin d) K => (X : Matrix (Fin d) (Fin d) K)) hGL
     simp only [Units.val_mul] at hM
-    rw [hM, ← map_inv, CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl, Units.val_inv_eq_inv_val,
+    rw [hM, ← map_inv, val_scalar_gl, Units.val_inv_eq_inv_val,
       Matrix.mul_smul, Matrix.mul_one]
   obtain ⟨c0, hc0⟩ := hScal K Q d τ hτ hτQ hK hd hdQ (A ^ p) hconjB
   have hodd : Odd (orderOf A) :=
@@ -87,7 +89,7 @@ theorem component_psu_fixed (hScal : UniScalar) {K : Type} [Field K] [Finite K] 
     fun k => (hu k (cA k) rfl).symm
   have hJle : J ≤ (fixSubgroup cA).map (LargeEvenProjMk (StatedSU d Q K)) :=
     le_map_fixSubgroup_of_perfect _ hker cA u hαβ QuotientGroup.mk_surjective hJ.1
-      (CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hJ.2.2.1)
+      (commutator_self_eq_of_commutator_eq_top hJ.2.2.1)
   have hJc : CFSG.Open.IsComponentOf J ((fixSubgroup cA).map (LargeEvenProjMk (StatedSU d Q K))) :=
     CFSG.LocalAnalysis.GLTheoremA.I142N.isComponentOf_of_le hJ hJle
       (map_fixSubgroup_le _ hker cA u hαβ)

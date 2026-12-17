@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Sec13PerpA
 public import CFSG.ClassicalInvolution.Q3.TL4AECover
 import CFSG.ClassicalInvolution.Q3.TL3T35
 import CFSG.ClassicalInvolution.Q3.TL3T38
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.ClassicalInvolution.Q3.TL3T10
 
 public section
 
@@ -15,50 +17,9 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-omit [Finite G] in
-private theorem pc_mem_RSet (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) {R : Subgroup G} (hR : R ∈ Ω) :
-    R ∈ RSet Ω :=
-  mem_RSet_iff.mpr ⟨R, hR, le_rfl, h2 R hR, fun _R' hR'R _ hle => le_antisymm hR'R hle⟩
-
-private theorem pc_commutes_of_two_group (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J)
-    {T : Subgroup G} (hT : IsPGroup 2 ↥T) {R R' : Subgroup G} (hR : R ∈ Ω) (hR' : R' ∈ Ω)
-    (hRT : R ≤ T) (hR'T : R' ≤ T) (hne : R ≠ R') : Commutes R R' := by
-  obtain ⟨S, hS⟩ := hT.exists_le_sylow
-  exact Q3CP.l67Gen G Ω hΩ S R (pc_mem_RSet h2 hR) R' (pc_mem_RSet h2 hR')
-    (hRT.trans hS) (hR'T.trans hS) hne
-
 section AELayer
 
 variable {P : Set (Subgroup G)} (I : AEIdent P 5)
-
-private theorem pc_not_disjoint {α β : Finset (Fin 5)} (hα : α.card = 4) (hβ : β.card = 4) :
-    ¬ Disjoint α β := by
-  intro hd
-  have h1 := Finset.card_union_of_disjoint hd
-  have h2 := Finset.card_le_univ (α ∪ β)
-  simp only [Fintype.card_fin] at h2
-  omega
-
-omit [Finite G] in
-private theorem pc_same_set {L L' : Subgroup G} (hL : L ∈ P) (hL' : L' ∈ P)
-    {α β : Finset (Fin 5)} {hα : α.card = 4} {hβ : β.card = 4} {b c : Bool}
-    (hlab : (L.subgroupOf (pSpan P)).map I.φ = AE.memBar α hα b)
-    (hlab' : (L'.subgroupOf (pSpan P)).map I.φ = AE.memBar β hβ c)
-    (hc : Commutes L L') : α = β := by
-  by_contra hne
-  apply pc_not_disjoint hα hβ
-  refine AE.disjoint_of_zBar_comm (h := hα) (h' := hβ) hne (c := c) fun y hy => ?_
-  have hz : AE.zBar α hα ∈ (L.subgroupOf (pSpan P)).map I.φ := by
-    rw [hlab]
-    exact AE.zBar_mem_memBar α hα b
-  have hy' : y ∈ (L'.subgroupOf (pSpan P)).map I.φ := by
-    rw [hlab']
-    exact hy
-  obtain ⟨l, hl, hlz⟩ := I.exists_of_mem_map hL hz
-  obtain ⟨l', hl', hly⟩ := I.exists_of_mem_map hL' hy'
-  rw [← hlz, ← hly, ← map_mul, ← map_mul]
-  congr 1
-  exact Subtype.ext (hc l hl l' hl')
 
 private theorem pc_label_inj (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J)
     (hPΩ : ∀ L ∈ P, L ∈ Ω) (hk : IsPGroup 2 ↥I.φ.ker) :
@@ -93,12 +54,6 @@ private theorem pc_label_inj (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup
   rw [← hlx, ← hl'x, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (hc l hl l' hl')
-
-private theorem pc_memBar_ne (α : Finset (Fin 5)) (hα : α.card = 4) (b : Bool) :
-    AE.memBar α hα b ≠ AE.memBar α hα (!b) := by
-  cases b
-  · exact fun h => AE.memBar_true_ne_false (by norm_num) α hα h.symm
-  · exact AE.memBar_true_ne_false (by norm_num) α hα
 
 private theorem pc_twin_comm (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J)
     (hPΩ : ∀ L ∈ P, L ∈ Ω) (hk : IsPGroup 2 ↥I.φ.ker)
@@ -226,41 +181,6 @@ private theorem pc_normalizer_conj (n : G) {A B : Subgroup G}
   rw [key]
   exact hbN (n⁻¹ * m * n)
 
-omit [Finite G] in
-private theorem pc_conj_fix {M : Subgroup G} {x : G} (hc : ∀ a ∈ M, a * x = x * a) :
-    conjSub x M = M := by
-  ext m
-  rw [mem_conjSub_iff]
-  constructor
-  · intro hm
-    have hcm := hc _ hm
-    have h3 : x⁻¹ * m * x = m := by
-      calc x⁻¹ * m * x = (x⁻¹ * m * x * x) * x⁻¹ := by group
-        _ = (x * (x⁻¹ * m * x)) * x⁻¹ := by rw [hcm]
-        _ = m := by group
-    rw [h3] at hm
-    exact hm
-  · intro hm
-    have hmx := hc m hm
-    have h3 : x⁻¹ * m * x = m := by
-      calc x⁻¹ * m * x = x⁻¹ * (m * x) := by group
-        _ = x⁻¹ * (x * m) := by rw [hmx]
-        _ = m := by group
-    rw [h3]
-    exact hm
-
-private theorem pc_omegaNbr_of_comm (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) (hΩ : HypOmegaGen Ω)
-    {M X : Subgroup G} (hX : X ∈ Ω) (hne : X ≠ M) (hc : Commutes M X) :
-    X ∈ omegaNbr Ω M := by
-  refine (TC.mem_omegaNbr_iff hΩ h2).mpr ⟨hX, hne, ?_⟩
-  intro x hx
-  rw [mem_normalizer_iff_conjSub_eq]
-  exact pc_conj_fix (fun a ha => hc a ha x hx)
-
-private theorem pc_comm_of_omegaNbr (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) (hΩ : HypOmegaGen Ω)
-    {M X : Subgroup G} (hM : M ∈ Ω) (hX : X ∈ omegaNbr Ω M) : Commutes M X :=
-  TC.Thin.comm_of_mem_omegaNbr hΩ h2 hM hX
-
 private theorem pc_omegaNbr_conj (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) (hΩ : HypOmegaGen Ω) (n : G)
     {M X : Subgroup G} (hX : X ∈ omegaNbr Ω M) : conjSub n X ∈ omegaNbr Ω (conjSub n M) := by
   obtain ⟨hXΩ, hne, hle⟩ := (TC.mem_omegaNbr_iff hΩ h2).mp hX
@@ -350,16 +270,6 @@ private theorem pc_kperp_dset_image (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) (hΩ : 
     exact ⟨conjSub n⁻¹ Y, ⟨hK', hD'⟩, conjSub_conjSub_inv n Y⟩
 
 omit [Finite G] in
-private theorem pc_dComp_subset {M X : Subgroup G} (hM : M ∈ Ω) (hX : X ∈ dComp Ω M) :
-    X ∈ Ω := by
-  have hX' : Relation.ReflTransGen (fun M N : Subgroup G => N ∈ Ω ∧ Disconnected.dAdj Ω M N)
-      M X := hX
-  clear hX
-  induction hX' with
-  | refl => exact hM
-  | @tail _ Z _ hstep _ => exact hstep.1
-
-omit [Finite G] in
 private theorem pc_dComp_of_omegaNbr {M X : Subgroup G} (hX : X ∈ omegaNbr Ω M) (hXΩ : X ∈ Ω) :
     X ∈ dComp Ω M :=
   (Relation.ReflTransGen.single ⟨hXΩ, Or.inl hX⟩ :
@@ -403,7 +313,7 @@ private theorem pc_P₂_mem_dComp (T : TCSetup Ω P₁ P₂ K g) {N : Subgroup G
 
 omit [Finite G] in
 private theorem pc_P₁_Ω (T : TCSetup Ω P₁ P₂ K g) {L : Subgroup G} (hL : L ∈ P₁) : L ∈ Ω :=
-  pc_dComp_subset T.hKΩ (pc_P₁_mem_dComp T hL)
+  T7A.mem_of_mem_dComp T.hKΩ (pc_P₁_mem_dComp T hL)
 
 private theorem pc_comm_mem (T : TCSetup Ω P₁ P₂ K g) {L X : Subgroup G} (hL : L ∈ P₁)
     (hX : X ∈ Ω) (hc : Commutes L X) : X ∈ P₁ ∪ P₂ := by
@@ -542,10 +452,6 @@ private theorem pc_mtrans (h : EndHyp Ω) {W : Subgroup G} (hW : W ∈ WSet Ω) 
   obtain ⟨m, hm, hmAB⟩ :=
     Q3CL.Thompson.Ctx.exists_conj_of_rep c h.cls (h.not_dbarConnected hW) ρ σ
   exact ⟨m, hm, hmAB⟩
-
-omit [Finite G] in
-private theorem pc_comm_symm {A B : Subgroup G} (h : Commutes A B) : Commutes B A :=
-  fun x hx y hy => (h y hy x hx).symm
 
 section Classes
 
@@ -719,9 +625,9 @@ private theorem pc_P₁_stable (T : TCSetup Ω P₁ P₂ K g) {x : G} (hx : x �
       have hc' : ∀ a ∈ M, a * y⁻¹ = y⁻¹ * a := fun a ha => T.hcomm M hM L hL a ha y⁻¹
         (inv_mem hy)
       refine ⟨?_, ?_⟩
-      · rw [pc_conj_fix hc]
+      · rw [Asc77.conjSub_eq_of_forall_commute hc]
         exact hM
-      · rw [pc_conj_fix hc']
+      · rw [Asc77.conjSub_eq_of_forall_commute hc']
         exact hM
   exact (hle hx M hM).1
 

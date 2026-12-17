@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.J1.Sylow
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -155,8 +156,8 @@ theorem eq_bot_of_four_group {G : Type*} [Group G] [Finite G] {K : Subgroup G} [
   have hN : ∀ v : G, v ∈ Subgroup.normalizer (K : Set G) := fun v => by
     rw [Subgroup.normalizer_eq_top]
     exact Subgroup.mem_top v
-  have i₁ := J1.inv_of_inf_centralizer_eq_bot h₁ (hN v₁) hf₁
-  have i₂ := J1.inv_of_inf_centralizer_eq_bot h₂ (hN v₂) hf₂
+  have i₁ := inv_of_inf_centralizer_eq_bot h₁ (hN v₁) hf₁
+  have i₂ := inv_of_inf_centralizer_eq_bot h₂ (hN v₂) hf₂
   rw [eq_bot_iff]
   intro k hk
   rw [← hf₃]

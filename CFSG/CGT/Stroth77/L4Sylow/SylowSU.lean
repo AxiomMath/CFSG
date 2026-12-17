@@ -38,7 +38,7 @@ theorem factorization_ordSU_four {q : ℕ} (hq : q % 4 = 3) :
         (q ^ 6 * (2 * t + 1) ^ 2 * (16 * t ^ 2 + 20 * t + 7) * (8 * t ^ 2 + 12 * t + 5))) := by
     rw [key, hqu]
     ring
-  rw [hform, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hodd.pos.ne', Finsupp.add_apply,
+  rw [hform, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hodd.pos.ne', add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
 

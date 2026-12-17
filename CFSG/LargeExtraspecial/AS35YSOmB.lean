@@ -178,7 +178,7 @@ theorem omega_bounds_W_YS (hS : S.SixHyp) (hst : S.Asc512Standing)
           ∀ w ∈ fixW_YS S, ∀ w' ∈ fixW_YS S, polar S.q w w' = 0)) := by
   have : Module.Finite (ZMod 2) S.Qt := Module.Finite.of_finite
   have : Finite (V0_YS S) := Module.finite_of_finite (ZMod 2)
-  have : Finite (V0_YS S ≃ₗ[ZMod 2] V0_YS S) := finite_linearEquiv_YR
+  have : Finite (V0_YS S ≃ₗ[ZMod 2] V0_YS S) := O62.finite_linearEquiv
   have htD : S.ρ ⟨_, htM⟩ ∈ S.DbarAsc := ⟨_, ht, htM, rfl⟩
   have htL : S.ρ ⟨_, htM⟩ ∈ S.LbarAsc := subset_closure htD
   have hPcard := (S14.asc512PbarStmt G S hS g ht htM).2.2.1

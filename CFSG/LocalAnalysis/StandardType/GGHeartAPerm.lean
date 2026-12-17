@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGWAutCommon
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112AModel
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofLinPerm
 public import CFSG.Permutation.SymmetricCoxeter
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoLin_2
 
 public section
 
@@ -61,11 +63,6 @@ private lemma ggHAP_refl_comm {H : Type} [AddCommGroup H] [Module (ZMod 3) H]
   simp only [mul_apply_eq_comp, Module.reflection_apply, map_sub, map_smul,
     hfy, hgx]
   module
-
-private lemma ggHAP_isLinRefl_of_isReflLin {H : Type} [AddCommGroup H] [Module (ZMod 3) H]
-    {t : H ≃ₗ[ZMod 3] H} (h : IsReflLin t) : IsLinRefl t := by
-  obtain ⟨c, φ, hφ, rfl⟩ := h
-  exact ⟨c, φ, hφ, fun v => by rw [Module.reflection_apply]⟩
 
 theorem ggHA_perm {H : Type} [AddCommGroup H] [Module (ZMod 3) H] {r : ℕ} (hr : 4 ≤ r)
     (h : Fin r → H) (α : Fin r → Module.Dual (ZMod 3) H)

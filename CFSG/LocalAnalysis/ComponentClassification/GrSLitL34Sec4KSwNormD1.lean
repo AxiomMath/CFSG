@@ -22,6 +22,12 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitLocalBalanceHe
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitReach39
 import CFSG.LocalAnalysis.ComponentClassification.SolAltLitBasic
 import CFSG.LocalAnalysis.ComponentClassification.UGSChainRankTwoMaximality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -52,7 +58,7 @@ theorem le_of_commutator_mem_of_cover {L H : Subgroup G} (hLH : L ≤ H)
     exact hY g hg j hj)) hOY
   have hCN : C ≤ normalizer (P : Set G) := by
     intro h hh
-    refine FooteLit.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [hP, Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rw [MonoidHom.map_closure, closure_le]
@@ -63,19 +69,19 @@ theorem le_of_commutator_mem_of_cover {L H : Subgroup G} (hLH : L ≤ H)
       have e : h * (g⁻¹ * j * g * j⁻¹) * h⁻¹ = ((g * h⁻¹)⁻¹ * j * (g * h⁻¹) * j⁻¹) *
           (h⁻¹⁻¹ * j * h⁻¹ * j⁻¹)⁻¹ := by group
       rw [e]
-      exact mem_sup_left (mul_mem (subset_closure ⟨_, h1, j, hj, rfl⟩)
+      exact Subgroup.mem_sup_left (mul_mem (subset_closure ⟨_, h1, j, hj, rfl⟩)
         (inv_mem (subset_closure ⟨_, h2, j, hj, rfl⟩)))
     · rintro _ ⟨y, hy, rfl⟩
-      exact mem_sup_right ((mem_normalizer_iff.mp (hON (hCL hh)) y).mp hy)
+      exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hON (hCL hh)) y).mp hy)
   have hON' : oddIn L ≤ normalizer (P : Set G) := by
     intro o ho
-    refine FooteLit.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨x, hx, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     have h1 : o * (x * o⁻¹ * x⁻¹) ∈ oddIn L :=
       mul_mem ho ((mem_normalizer_iff.mp (hON (hPL hx)) _).mp (inv_mem ho))
     rw [show o * x * o⁻¹ = (o * (x * o⁻¹ * x⁻¹)) * x by group]
-    exact mul_mem (mem_sup_right h1) hx
+    exact mul_mem (Subgroup.mem_sup_right h1) hx
   have hLN : L ≤ normalizer (P : Set G) := hcov.trans (sup_le hCN hON')
   rcases Single.eq_or_commutator_le_oddIn hLH hL hPL hLN le_sup_right with h | h
   · exact h ▸ hPY
@@ -83,13 +89,13 @@ theorem le_of_commutator_mem_of_cover {L H : Subgroup G} (hLH : L ≤ H)
     apply hJ
     intro j hj
     refine Single.mem_coreActionKernel_of_comm hLH hL (hJL hj) fun g hg k hk => ?_
-    obtain ⟨c, hc, o, ho, rfl⟩ := Single.exists_mul_of_mem_sup (hCL.trans hON) (hcov hg)
+    obtain ⟨c, hc, o, ho, rfl⟩ := mem_sup_decomp (hCL.trans hON) (hcov hg)
     have hjo : j * o * j⁻¹ ∈ oddIn L := GrS4.conj_mem_oddIn_of_mem_normalizer (hJL hj) ho
     have hmem : (c * o)⁻¹ * (j * (c * o) * j⁻¹) ∈ P := by
       rw [show (c * o)⁻¹ * (j * (c * o) * j⁻¹) = o⁻¹ * (c⁻¹ * j * c * j⁻¹) * (j * o * j⁻¹) by
         group]
-      exact mul_mem (mul_mem (mem_sup_right (inv_mem ho))
-        (mem_sup_left (subset_closure ⟨c, hc, j, hj, rfl⟩))) (mem_sup_right hjo)
+      exact mul_mem (mul_mem (Subgroup.mem_sup_right (inv_mem ho))
+        (Subgroup.mem_sup_left (subset_closure ⟨c, hc, j, hj, rfl⟩))) (Subgroup.mem_sup_right hjo)
     exact h (commutator_mem_commutator hk hmem)
 
 theorem mem_coreActionKernel_of_sup {J K K' M : Subgroup G} {s : G} (hJM : J ≤ M)
@@ -184,8 +190,8 @@ theorem false_of_diag_kernel (hMax : MaximalTwoComponentInput)
     refine Single.not_le_coreActionKernel_of_diagonal hJa hJc hJM hKM hK'M hJNK hJNK' hOK hOK'
       hJKK haa (Or.inl ?_)
     refine GSThmB.CorC.le_of_perfect_of_le_sup_odd (fun o ho => ?_)
-      (UnbalancedCorr.odd_card_map_pPrimeCore J) (commutator_eq_of_isPComponent hJa hJc) ?_
-    · refine GrS4.mem_normalizer_of_map_le_self ?_
+      (UnbalancedGS.odd_card_map_pPrimeCore_two J) (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc) ?_
+    · refine mem_normalizer_of_map_le ?_
       rintro _ ⟨y, hy, rfl⟩
       exact UnbalancedLayer.conj_mem_coreActionKernel (hJNK (map_subtype_le _ ho)) hy
     · calc J = F ⊔ oddIn J := hJF.symm
@@ -202,13 +208,13 @@ theorem false_of_diag_kernel (hMax : MaximalTwoComponentInput)
       rw [inv_inv] at h1
       exact mul_mem h1 (inv_mem (hFL hf))
   have hKA : K ≤ A ⊔ oddIn K := Single.le_of_commutator_mem hKM hKc hsP hsK hFK hFnot
-    (fun g hg f hf => mem_sup_left (mem_inf.mpr ⟨hcomL (hCN (mem_centralizer_singleton_iff.mpr
+    (fun g hg f hf => Subgroup.mem_sup_left (mem_inf.mpr ⟨hcomL (hCN (mem_centralizer_singleton_iff.mpr
       (mem_centralizer_iff.mp hg.2 s (mem_zpowers s)).symm)) hf, hcomK hg.1 hf⟩)) le_sup_right
   set P : Subgroup G := A ⊔ oddIn L with hP
   have hLP : L ≤ normalizer (P : Set G) := by
     calc L = F ⊔ oddIn L := hFsup.symm
-      _ ≤ normalizer (P : Set G) := sup_le (fun f hf => Single.mem_normalizer_sup
-          (Single.mem_normalizer_inf (le_normalizer (hFL hf)) (hFK hf))
+      _ ≤ normalizer (P : Set G) := sup_le (fun f hf => mem_normalizer_sup_of_mem
+          (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hFL hf)) (hFK hf))
           (GrS4.self_le_normalizer_oddIn L (hFL hf))) (le_sup_right.trans le_normalizer)
   rcases Single.eq_or_commutator_le_oddIn hLs hLc (sup_le inf_le_left (map_subtype_le _)) hLP
     le_sup_right with hPL | hPL
@@ -216,7 +222,7 @@ theorem false_of_diag_kernel (hMax : MaximalTwoComponentInput)
     have haL : a ∈ normalizer (L : Set G) := hCN (mem_centralizer_singleton_iff.mpr has)
     have hLa : conjugate L a = L := conjugate_eq_of_mem_normalizer haL
     have hOa : conjugate (oddIn L) a = oddIn L := conjugate_eq_of_mem_normalizer
-      (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 L) haL)
+      (normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 L) haL)
     have hAaL : conjugate A a ≤ L := by
       rw [← hLa]
       exact map_mono inf_le_left
@@ -229,22 +235,22 @@ theorem false_of_diag_kernel (hMax : MaximalTwoComponentInput)
     have hcomm : ⁅A, conjugate A a⁆ ≤ oddIn K :=
       (commutator_mono inf_le_right (map_mono inf_le_right)).trans
         ((GrS5.commutator_le_inf_oddIn hKM hK'M hKc hK'c hne).trans inf_le_left)
-    exact not_odd_card_commutator_of_perfect (commutator_eq_of_isPComponent hLs hLc)
-      (GrS4.not_odd_card_of_isPComponent hLs hLc) inf_le_left hAaL hPL hAasup
-      ((UnbalancedCorr.odd_card_map_pPrimeCore K).of_dvd_nat (card_dvd_of_le hcomm))
+    exact not_odd_card_commutator_of_perfect (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLs hLc)
+      (HeDB.not_odd_card hLs hLc) inf_le_left hAaL hPL hAasup
+      ((UnbalancedGS.odd_card_map_pPrimeCore_two K).of_dvd_nat (card_dvd_of_le hcomm))
   ·
     have hKO : K ≤ (oddIn L ⊓ K) ⊔ oddIn K := by
       refine le_of_commutator_mem_of_cover hKM hKc inf_le_right hKA hFK hFnot
-        (fun g hg f hf => mem_sup_left (mem_inf.mpr ⟨?_, hcomK hg.2 hf⟩)) le_sup_right
-      have h1 : ⁅g⁻¹, f⁆ ∈ ⁅P, L⁆ := commutator_mem_commutator (mem_sup_left (inv_mem hg))
+        (fun g hg f hf => Subgroup.mem_sup_left (mem_inf.mpr ⟨?_, hcomK hg.2 hf⟩)) le_sup_right
+      have h1 : ⁅g⁻¹, f⁆ ∈ ⁅P, L⁆ := commutator_mem_commutator (Subgroup.mem_sup_left (inv_mem hg))
         (hFL hf)
       rw [Subgroup.commutator_comm] at h1
       have h2 := hPL h1
       rwa [commutatorElement_def, inv_inv] at h2
     have hodd : Odd (Nat.card ↥((oddIn L ⊓ K) ⊔ oddIn K)) :=
-      Single.odd_card_sup ((UnbalancedCorr.odd_card_map_pPrimeCore L).of_dvd_nat
-        (card_dvd_of_le inf_le_left)) (UnbalancedCorr.odd_card_map_pPrimeCore K)
+      Single.odd_card_sup ((UnbalancedGS.odd_card_map_pPrimeCore_two L).of_dvd_nat
+        (card_dvd_of_le inf_le_left)) (UnbalancedGS.odd_card_map_pPrimeCore_two K)
         (inf_le_right.trans (GrS4.self_le_normalizer_oddIn K))
-    exact GrS4.not_odd_card_of_isPComponent hKM hKc (hodd.of_dvd_nat (card_dvd_of_le hKO))
+    exact HeDB.not_odd_card hKM hKc (hodd.of_dvd_nat (card_dvd_of_le hKO))
 
 end CFSG.ComponentClassification.GrSLit.KSw

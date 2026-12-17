@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofTools
 import CFSG.RankThree.PartTwo.Sec18.Item186a
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem map_sup_pCoreOf_eq {K X : Subgroup G} (hXK : X ≤ K) :
     rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
     intro x hx
     rw [Subgroup.mem_subgroupOf] at hx
-    exact (Sec18.mem_pCore_iff_mem_pCoreOf _).mpr hx
+    exact (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mpr hx
   rw [this, sup_bot_eq]
 
 end Res6
@@ -66,7 +68,7 @@ theorem step2051Index_of (hK : KFactL3ParabolicOrbit) (hN : Step2051IndexN) : St
   have hb := hN G A M L N c T hT ⟨n, hn, ⟨e⟩, hpar⟩
   have hMNY : M ⊓ N ≤ Y := by
     intro x hx
-    refine ⟨hx.1, Res6.mem_normalizer_sup (Sec20.mem_normalizer_inf_of_mem (hMK hx.1)
+    refine ⟨hx.1, mem_normalizer_sup_of_mem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMK hx.1)
       (Subgroup.le_normalizer hx.2))
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K (hMK hx.1))⟩
   have hmul := Subgroup.relIndex_mul_relIndex (M ⊓ N) Y M hMNY inf_le_left

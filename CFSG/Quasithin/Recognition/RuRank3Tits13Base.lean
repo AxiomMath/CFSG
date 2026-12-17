@@ -19,10 +19,8 @@ public import CFSG.Sporadic.Schreier.TitsAbelCheckInputs
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
 public meta import CFSG.Sporadic.Schreier.TitsEnum
-public meta import CFSG.Sporadic.Schreier.TitsCentralCheck
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public import CFSG.Sporadic.Schreier.TitsActionCheckInputs
 public import CFSG.Sporadic.Schreier.TitsCentralCheckInputs
@@ -89,10 +87,10 @@ theorem prime_dvd_card_fixedPoints_of_commute {α : Type*} [Fintype α] [Decidab
     rw [pow_one]
     ext a
     simp [σ', Equiv.Perm.subtypePerm_pow, hσ]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ'
-  have hempty : σ'.supportᶜ = ∅ := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ'
+  have hempty : σ'.supportFinsetᶜ = ∅ := by
     ext a
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.notMem_empty,
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.notMem_empty,
       iff_false]
     intro h
     exact hfree a (congrArg Subtype.val h)
@@ -223,7 +221,7 @@ theorem mem_titsA_of_inTitsA {a : Array ℕ}
   rw [← titsQA_original]
   exact (siftA_iff_mem_ofArrays (n := 1755) (hn := by norm_num) (hk := by
       rw [titsAmbientArrs_size]; norm_num) (hb := by decide) (chunks := 4)
-    titsChains_check.2.2.2.2.2.1 (by norm_num) titsChains_check.2.2.2.2.2.2.2.2.1 hg).1 h
+    Certificates.certificate2264.2.2.2.2.2.1 (by norm_num) Certificates.certificate2264.2.2.2.2.2.2.2.2.1 hg).1 h
 
 noncomputable def titsP3Chain : RawSchreierDatum 1755 :=
   RawSchreierDatum.ofArrays 1755 (by norm_num) titsP3Gens 3 (by simp [titsP3Gens])

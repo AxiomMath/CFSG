@@ -111,7 +111,7 @@ theorem IsMon.pr_eq {n : Gp K} {σ : Fin e7Data.d → Fin e7Data.d}
     pr (σ a) (ρ γ) = pr a γ := by
   have hγ' := h.isRoot γ hγ
   have hn1 := h.pr_neg_one_iff hγ a
-  have hn2 := h.pr_neg_one_iff (isRoot_neg hγ) a
+  have hn2 := h.pr_neg_one_iff (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ) a
   rw [h.neg γ hγ, pr_neg, pr_neg] at hn2
   rcases pr_mem hγ a with hx | hx | hx
   · have hy : pr (σ a) (ρ γ) = -1 := hn1.2 hx
@@ -174,13 +174,6 @@ theorem IsMon.nearW_iff {n : Gp K} {σ : Fin e7Data.d → Fin e7Data.d}
     rw [hs1] at hs2
     rw [hs2]
     exact E7Model.wt_shift (h.isRoot γ hγ) hpb
-
-private theorem mon_reflect_neg (i : Fin (Tag.rank .E7)) (u : Fin (Tag.rank .E7) → ℤ) :
-    reflect .E7 i (-u) = -reflect .E7 i u := by
-  funext j
-  simp only [reflect, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul, mul_neg,
-    Finset.sum_neg_distrib]
-  ring
 
 theorem IsMon.nm (i : Fin (Tag.rank .E7)) :
     IsMon (e7Data_valid.nm K i) (e7Data_valid.sRefl i) (reflect .E7 i) := by

@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public noncomputable section
 
@@ -220,13 +222,6 @@ end Invariance
 section Decomposition
 
 variable [Finite k] [FiniteDimensional k S] {X D : Subgroup (Module.End k S)ˣ}
-
-omit [FiniteDimensional k S] in
-theorem finite_endUnits [FiniteDimensional k S] : Finite (Module.End k S)ˣ := by
-  have : Finite S := Module.finite_of_finite k
-  have : Finite (Module.End k S) :=
-    Finite.of_injective _ (DFunLike.coe_injective (F := Module.End k S))
-  exact Finite.of_injective _ Units.val_injective
 
 theorem exists_isotypic_equiv (hXD : ∀ x ∈ X, ∀ d ∈ D, x * d = d * x)
     (hirr : ∀ W : Submodule k S,

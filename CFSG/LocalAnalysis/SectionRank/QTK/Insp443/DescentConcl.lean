@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec4L443E16Shape
 public import CFSG.Quasithin.Background.E3Transport
 public import CFSG.GroupTheory.QuasiDihedralFusion.OddKernel
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifySylow
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -152,7 +153,7 @@ theorem conclKLeft_of_map {K K' : Type} [Group K] [Group K'] [Finite K] (π : K 
             rwa [← haut]
           have h'' := CFSG.Quasithin.H.LU.realizes_map
             (FFModel.extSq (ZMod 2) 4) eV.symm h'
-          rw [Subgroup.map_map, CFSG.Quasithin.SimsD1.TransMod.congr_symm_comp_congr,
+          rw [Subgroup.map_map, congr_symm_comp_congr,
             Subgroup.map_id] at h''
           exact h''
       ·
@@ -287,7 +288,7 @@ theorem conclKLeft_of_map {K K' : Type} [Group K] [Group K'] [Finite K] (π : K 
           rwa [← haut]
         have h'' := CFSG.Quasithin.H.LU.realizes_map
           (FFModel.twistTensor m (CFSG.Assembly.LowTwoRank.StatedSL 2 K₀)) eV.symm h'
-        rw [Subgroup.map_map, CFSG.Quasithin.SimsD1.TransMod.congr_symm_comp_congr,
+        rw [Subgroup.map_map, congr_symm_comp_congr,
           Subgroup.map_id] at h''
         exact h''
     ·
@@ -305,7 +306,7 @@ theorem conclKLeft_of_map {K K' : Type} [Group K] [Group K'] [Finite K] (π : K 
             ((autOn L V).map (MulAut.congr eV).toMonoidHom) ⊤ ⊥ := by
           rwa [← haut]
         have h'' := CFSG.Quasithin.H.LU.realizes_map fanoCoreModel eV.symm h'
-        rw [Subgroup.map_map, CFSG.Quasithin.SimsD1.TransMod.congr_symm_comp_congr,
+        rw [Subgroup.map_map, congr_symm_comp_congr,
           Subgroup.map_id] at h''
         exact h''
 
@@ -325,11 +326,11 @@ theorem conclK_of_map {K K' : Type} [Group K] [Group K'] [Finite K] (π : K →*
     have hinj : Function.Injective π := by
       rw [← MonoidHom.ker_eq_bot_iff]
       exact hkerbot
-    exact CFSG.Quasithin.IsSporadic.of_mulEquiv
+    exact Quasithin.isSporadic_congr
       (MulEquiv.ofBijective π ⟨hinj, hπ⟩).symm hJ.1
   · rcases hJ.2 with hM24 | hPSL5
     · left
-      exact CFSG.Quasithin.IsSporadic.of_mulEquiv ψ.symm hM24
+      exact Quasithin.isSporadic_congr ψ.symm hM24
     · right
       exact E443.lieModel_of_mulEquiv' ψ hPSL5
 

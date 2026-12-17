@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -72,22 +74,6 @@ private theorem lred12_mem_normalizer_of_pow_eq_one {P : Subgroup G} {j : G} {m 
   have hja : j ^ (m - 1) = j⁻¹ := eq_inv_of_mul_eq_one_left haj
   rw [hja] at h1
   simpa [mul_assoc] using h1
-
-private theorem lred12_mem_normalizer_of_finite {P : Subgroup G} [Finite P] {j : G}
-    (hjP : ∀ y ∈ P, j * y * j⁻¹ ∈ P) : j ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨hjP y, fun hy => ?_⟩
-  let f : P → P := fun x => ⟨j * x * j⁻¹, hjP x x.2⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    have h := congrArg Subtype.val hab
-    simp only [f] at h
-    exact Subtype.ext (by simpa using h)
-  obtain ⟨x, hx⟩ := (Finite.injective_iff_surjective.mp hf) ⟨j * y * j⁻¹, hy⟩
-  have h : j * (x : G) * j⁻¹ = j * y * j⁻¹ := congrArg Subtype.val hx
-  have hxy : (x : G) = y := by simpa using h
-  rw [← hxy]; exact x.2
 
 theorem commutator_mem_sup_zpowers_of_mem_normalizer {P : Subgroup G} {j : G}
     (hj : j ∈ Subgroup.normalizer (P : Set G)) :
@@ -133,7 +119,7 @@ theorem isPGroup_three_sup_zpowers {P : Subgroup G} (hP : IsPGroup 3 P) {j : G}
 theorem commutator_mem_of_sup_zpowers {P : Subgroup G} {j : G} [Finite ↥P]
     (hjP : ∀ y ∈ P, j * y * j⁻¹ ∈ P) :
     ∀ x ∈ P ⊔ Subgroup.zpowers j, ∀ y ∈ P ⊔ Subgroup.zpowers j, ⁅x, y⁆ ∈ P :=
-  commutator_mem_sup_zpowers_of_mem_normalizer (lred12_mem_normalizer_of_finite hjP)
+  commutator_mem_sup_zpowers_of_mem_normalizer (StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hjP)
 
 theorem exists_central_comm_eigen [Finite G] {L : Subgroup G} (hL : IsPGroup 3 L) {b : G}
     (hb2 : b ^ 2 = 1) (hbL : ∀ y ∈ L, b * y * b⁻¹ ∈ L)

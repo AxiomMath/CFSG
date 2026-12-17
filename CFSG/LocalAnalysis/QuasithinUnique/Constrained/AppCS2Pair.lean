@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Swap
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2C56
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,55 +15,11 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {T M H S L : Subgroup G}
 
 omit [Finite G] in
-theorem blockU_L₂ (L : Subgroup G) (t : G) : blockU (conjR L t) = blockU2 L t := blockU_conjR L t
-
-omit [Finite G] in
-theorem comm_sup_left {A₁ A₂ B : Subgroup G} (h1 : ∀ a ∈ A₁, ∀ b ∈ B, a * b = b * a)
-    (h2 : ∀ a ∈ A₂, ∀ b ∈ B, a * b = b * a) : ∀ a ∈ A₁ ⊔ A₂, ∀ b ∈ B, a * b = b * a := by
-  have : A₁ ⊔ A₂ ≤ centralizer (B : Set G) :=
-    sup_le (fun a ha => Subgroup.mem_centralizer_iff.2 fun b hb => (h1 a ha b hb).symm)
-      (fun a ha => Subgroup.mem_centralizer_iff.2 fun b hb => (h2 a ha b hb).symm)
-  intro a ha b hb
-  exact (Subgroup.mem_centralizer_iff.1 (this ha) b hb).symm
-
-omit [Finite G] in
-theorem comm_sup_sup {A₁ A₂ B₁ B₂ : Subgroup G} (h11 : ∀ a ∈ A₁, ∀ b ∈ B₁, a * b = b * a)
-    (h12 : ∀ a ∈ A₁, ∀ b ∈ B₂, a * b = b * a) (h21 : ∀ a ∈ A₂, ∀ b ∈ B₁, a * b = b * a)
-    (h22 : ∀ a ∈ A₂, ∀ b ∈ B₂, a * b = b * a) :
-    ∀ a ∈ A₁ ⊔ A₂, ∀ b ∈ B₁ ⊔ B₂, a * b = b * a := by
-  have h1 : ∀ b ∈ B₁ ⊔ B₂, ∀ a ∈ A₁, b * a = a * b := by
-    have := comm_sup_left (A₁ := B₁) (A₂ := B₂) (B := A₁) (fun b hb a ha => (h11 a ha b hb).symm)
-      (fun b hb a ha => (h12 a ha b hb).symm)
-    exact this
-  have h2 : ∀ b ∈ B₁ ⊔ B₂, ∀ a ∈ A₂, b * a = a * b := by
-    have := comm_sup_left (A₁ := B₁) (A₂ := B₂) (B := A₂) (fun b hb a ha => (h21 a ha b hb).symm)
-      (fun b hb a ha => (h22 a ha b hb).symm)
-    exact this
-  have := comm_sup_left (A₁ := A₁) (A₂ := A₂) (B := B₁ ⊔ B₂)
-    (fun a ha b hb => (h1 b hb a ha).symm) (fun a ha b hb => (h2 b hb a ha).symm)
-  exact this
-
-omit [Finite G] in
-theorem centralizer_sup_inf (A B : Subgroup G) :
-    centralizer ((A ⊔ B : Subgroup G) : Set G) = centralizer (A : Set G) ⊓ centralizer (B : Set G) := by
-  ext x
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact ⟨fun a ha => h a (Subgroup.mem_sup_left ha), fun a ha => h a (Subgroup.mem_sup_right ha)⟩
-  · rintro ⟨h1, h2⟩ a ha
-    exact comm_sup_left (A₁ := A) (A₂ := B) (B := Subgroup.zpowers x)
-      (fun a ha b hb => by
-        obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-        exact (Commute.zpow_right (show Commute a x from h1 a ha) k).eq)
-      (fun a ha b hb => by
-        obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-        exact (Commute.zpow_right (show Commute a x from h2 a ha) k).eq)
-      a ha x (Subgroup.mem_zpowers x)
+theorem blockU_L₂ (L : Subgroup G) (t : G) : blockU (conjR L t) = blockU2 L t := YG.DoubleA3.blockU_conjR L t
 
 omit [Finite G] in
 theorem conjR_comm_aux {A B : Subgroup G} (g : G) :
-    conjR ⁅A, B⁆ g = ⁅conjR A g, conjR B g⁆ := C5.conjSubgroup_commutator A B g
+    conjR ⁅A, B⁆ g = ⁅conjR A g, conjR B g⁆ := E3.conjSubgroup_commutator A B g
 
 structure Two (T M H S L : Subgroup G) (t x : G) where
   C : Cfg2 T M H S L t
@@ -102,7 +59,7 @@ theorem conjR_V₁_cases {g : G} (hg : g ∈ S) :
       conjR (conjR (blockU L) x) g = conjR (blockU2 L t) x := by
   have hxg : x * g * x⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 X.hx g).1 hg
   have e : conjR (conjR (blockU L) x) g = conjR (conjR (blockU L) (x * g * x⁻¹)) x := by
-    rw [Dbl.conjR_conjR, Dbl.conjR_conjR]
+    rw [DoubleA3.conjR_conjR_eq, DoubleA3.conjR_conjR_eq]
     congr 1
     group
   rw [e]
@@ -115,7 +72,7 @@ theorem conjR_V₂_cases {g : G} (hg : g ∈ S) :
       conjR (conjR (blockU2 L t) x) g = conjR (blockU2 L t) x := by
   have hxg : x * g * x⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 X.hx g).1 hg
   have e : conjR (conjR (blockU2 L t) x) g = conjR (conjR (blockU2 L t) (x * g * x⁻¹)) x := by
-    rw [Dbl.conjR_conjR, Dbl.conjR_conjR]
+    rw [DoubleA3.conjR_conjR_eq, DoubleA3.conjR_conjR_eq]
     congr 1
     group
   rw [e]

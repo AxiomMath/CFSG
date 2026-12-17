@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A7Nat1238Ke
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -172,7 +173,7 @@ theorem vec_five_six_of_mem {x : V} (hx : (x : G) ∈ ⁅V, Kv hyp e⁆) :
     have h6' : (natLam h.L_le h.Lact ⟨k, hkL⟩ : Perm (Fin 7))⁻¹ 6 = 6 := by
       rw [Perm.inv_eq_iff_eq]; exact h6.symm
     simp only [Pi.add_apply, permAct7_apply, h5', h6']
-    exact ⟨zmod_two_add_self _, zmod_two_add_self _⟩
+    exact ⟨two_add_self _, two_add_self _⟩
   obtain ⟨hxV, h5, h6⟩ := hle hx
   exact ⟨h5, h6⟩
 
@@ -196,7 +197,7 @@ theorem mem_of_pairs {S : Subgroup G}
   have hd : ∀ a : Fin 4, ∃ d : V, (d : G) ∈ S ∧
       vec ψ d = vec ψ x (pairIdx a) • vecPair (pairIdx a) := by
     intro a
-    rcases zmodTwo_eq_zero_or_one (vec ψ x (pairIdx a)) with h0 | h1
+    rcases zmod2_cases (vec ψ x (pairIdx a)) with h0 | h1
     · exact ⟨1, S.one_mem, by rw [vec_one, h0, zero_smul]⟩
     · exact ⟨c a, hcS a, by rw [hc a, h1, one_smul]⟩
   choose d hdS hd using hd

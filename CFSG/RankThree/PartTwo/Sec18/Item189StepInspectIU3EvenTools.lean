@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectIL3EvenTools
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.LieType.Universal.Unitary.Roots.Levels
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,24 +18,6 @@ open scoped Pointwise
 section Group
 
 variable {Y : Type*} [Group Y]
-
-theorem mem_normalizer_zpowers_of_conj_mem189 {a g : Y} (h1 : g * a * g⁻¹ ∈ Subgroup.zpowers a)
-    (h2 : g⁻¹ * a * g ∈ Subgroup.zpowers a) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers a : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ h1 m
-  · intro hz
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hz
-    have he : z = (g⁻¹ * a * g⁻¹⁻¹) ^ m := by
-      rw [conj_zpow, hm]
-      group
-    rw [he, inv_inv]
-    exact Subgroup.zpow_mem _ h2 m
 
 variable [Finite Y]
 
@@ -123,7 +106,7 @@ theorem exists_conj_mem_torus189 (h : BorelQuotient D n H π M) (T : Sylow 2 Y) 
   have hb' : b ∈ posUnipotent D ⊔ ⨆ i, H i := by rwa [CFSG.LieType.Steinberg.borel, sup_comm] at hb
   have hTn := CFSG.ClassicalInvolution.WeakCT.torus_le_normalizer_posUnipotent h.ct
   obtain ⟨u, hu, t, ht, rfl⟩ :=
-    (CFSG.ClassicalInvolution.ModelFacts.OddCover.mem_sup_iff_of_normalizes
+    (mem_sup_iff_of_normalizes
       (Q := posUnipotent D) (A := ⨆ i, H i)
       fun a ha q hq => (Subgroup.mem_normalizer_iff.1 (hTn ha) q).1 hq).1 hb'
   have hsT : π' u ∈ (T : Subgroup Y) := by
@@ -179,7 +162,7 @@ theorem normalizer_le_of_conj_mem_torus189 (h : BorelQuotient D n H π M) (T : S
   refine sup_le ?_ (hT ▸ hTJ)
   rintro _ ⟨t', ht', rfl⟩
   have hc : π t' * π t = π t * π t' := by
-    rw [← map_mul, ← map_mul, (CFSG.ClassicalInvolution.WeakCT.commute_of_mem_torus h.extras ht'
+    rw [← map_mul, ← map_mul, (GH74.GLS.SP.commute_of_mem_iSup h.extras ht'
       ht).eq]
   have hy : y = k⁻¹ * π t * k := by rw [← hkt]; group
   have hcy : (k⁻¹ * π t' * k) * y = y * (k⁻¹ * π t' * k) := by

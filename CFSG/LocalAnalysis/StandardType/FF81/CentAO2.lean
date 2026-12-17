@@ -224,40 +224,6 @@ private theorem caO2_commutatorSubgroup_isPGroup {H T Z : Subgroup G}
     _ = ((h : G) * (h : G)) ^ 2 ^ k := by rw [pow_two]
     _ = 1 := hk'
 
-omit [Finite G] in
-private theorem caO2_le_pCoreOf {H N : Subgroup G} (hNH : N ≤ H)
-    (hNn : ∀ g ∈ H, ∀ n ∈ N, g * n * g⁻¹ ∈ N) (hN2 : IsPGroup 2 N) :
-    N ≤ pCoreOf 2 H := by
-  have hnormal : (N.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff hNH).mpr fun n g hn hg => hNn g hg n hn
-  have h2 : IsPGroup 2 (N.subgroupOf H) :=
-    hN2.of_equiv (Subgroup.subgroupOfEquivOfLe hNH).symm
-  intro n hn
-  rw [pCoreOf]
-  refine Subgroup.mem_map.mpr ⟨⟨n, hNH hn⟩, ?_, rfl⟩
-  rw [CFSG.pCore_eq_iSup]
-  exact Subgroup.mem_iSup_of_mem (N.subgroupOf H)
-    (Subgroup.mem_iSup_of_mem hnormal
-      (Subgroup.mem_iSup_of_mem h2 (Subgroup.mem_subgroupOf.mpr hn)))
-
-omit [Finite G] in
-private theorem caO2_pCoreOf_le (p : ℕ) (H : Subgroup G) : pCoreOf p H ≤ H := by
-  rw [pCoreOf]
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
-private theorem caO2_pCoreOf_isPGroup (p : ℕ) (H : Subgroup G) :
-    IsPGroup p (pCoreOf p H) := by
-  rw [pCoreOf]
-  exact (CFSG.pCore_isPGroup (p := p) (G := ↥H)).map H.subtype
-
-omit [Finite G] in
-private theorem caO2_pCoreOf_normal {p : ℕ} {H : Subgroup G} {g x : G} (hg : g ∈ H)
-    (hx : x ∈ pCoreOf p H) : g * x * g⁻¹ ∈ pCoreOf p H := by
-  rw [pCoreOf] at hx ⊢
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, CFSG.pCore_normal.conj_mem y hy ⟨g, hg⟩, rfl⟩
-
 theorem pCoreOf_centralizer_eq (hchar : IsCharTwoType G) (hS : CentASetting m Y L R b t φ) :
     pCoreOf 2 (Subgroup.centralizer ({t} : Set G)) = liftSub φ (uSub 1 m) := by
   let H : Subgroup G := Subgroup.centralizer ({t} : Set G)
@@ -268,10 +234,10 @@ theorem pCoreOf_centralizer_eq (hchar : IsCharTwoType G) (hS : CentASetting m Y 
   have htpow : t ^ 2 = 1 := by rw [pow_two]; exact htsq
   have ht_ne : t ≠ 1 := caO2_t_ne_one hS
   have hH2 : IsTwoLocal H := isTwoLocal_centralizer_of_mul_self ht_ne htsq
-  have hT2 : IsPGroup 2 T := caO2_pCoreOf_isPGroup 2 H
-  have hTH : T ≤ H := caO2_pCoreOf_le 2 H
+  have hT2 : IsPGroup 2 T := ASVolI.burnsideI25b_pCoreOf_isPGroup 2 H
+  have hTH : T ≤ H := LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 H
   have hTn : ∀ g ∈ H, ∀ x ∈ T, g * x * g⁻¹ ∈ T :=
-    fun g hg x hx => caO2_pCoreOf_normal hg hx
+    fun g hg x hx => ASVolI.burnsideF48_pCoreOf_conj hg hx
   have hZ_eq : liftSub φ (zSub 1 m) = Z := caO2_liftSub_zSub hS
   have hZcomm : ∀ g ∈ H, ∀ z ∈ Z, g * z = z * g := by
     intro g hg z hz
@@ -308,7 +274,7 @@ theorem pCoreOf_centralizer_eq (hchar : IsCharTwoType G) (hS : CentASetting m Y 
   have hU'2 : IsPGroup 2 U' :=
     caO2_commutatorSubgroup_isPGroup hcharT hT2 hZ2 hZcomm
   have hU'T : U' ≤ T := by
-    have h := caO2_le_pCoreOf (H := H) (N := U') (fun x hx => hx.1) hU'normal hU'2
+    have h := OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two (C := H) (N := U') (fun x hx => hx.1) hU'normal hU'2
     simpa [T] using h
   have hUT : U ≤ T := by
     intro u hu
@@ -326,7 +292,7 @@ theorem conj_mem_liftSub_uSub (hchar : IsCharTwoType G) (hS : CentASetting m Y L
   have huT : u ∈ pCoreOf 2 (Subgroup.centralizer ({t} : Set G)) := by
     rw [hTU]
     exact hu
-  have hmem := caO2_pCoreOf_normal hh huT
+  have hmem := ASVolI.burnsideF48_pCoreOf_conj hh huT
   rwa [hTU] at hmem
 
 theorem mem_liftSub_uSub_of_commutator (hchar : IsCharTwoType G)
@@ -341,9 +307,9 @@ theorem mem_liftSub_uSub_of_commutator (hchar : IsCharTwoType G)
   have htpow : t ^ 2 = 1 := by rw [pow_two]; exact htsq
   have ht_ne : t ≠ 1 := caO2_t_ne_one hS
   have hH2 : IsTwoLocal H := isTwoLocal_centralizer_of_mul_self ht_ne htsq
-  have hT2 : IsPGroup 2 T := caO2_pCoreOf_isPGroup 2 H
+  have hT2 : IsPGroup 2 T := ASVolI.burnsideI25b_pCoreOf_isPGroup 2 H
   have hTn : ∀ g ∈ H, ∀ x ∈ T, g * x * g⁻¹ ∈ T :=
-    fun g hg x hx => caO2_pCoreOf_normal hg hx
+    fun g hg x hx => ASVolI.burnsideF48_pCoreOf_conj hg hx
   have hZcomm : ∀ g ∈ H, ∀ z ∈ Z, g * z = z * g := by
     intro g hg z hz
     dsimp [H] at hg
@@ -363,7 +329,7 @@ theorem mem_liftSub_uSub_of_commutator (hchar : IsCharTwoType G)
     simpa [T, U, H] using pCoreOf_centralizer_eq hchar hS
   let U' : Subgroup G := caO2_commutatorSubgroup H T Z hZcomm
   have hU'T : U' ≤ T := by
-    have h := caO2_le_pCoreOf (H := H) (N := U') (fun x hx => hx.1)
+    have h := OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two (C := H) (N := U') (fun x hx => hx.1)
       (caO2_commutatorSubgroup_normal hTn hZcomm)
       (caO2_commutatorSubgroup_isPGroup hcharT hT2 hZ2 hZcomm)
     simpa [T] using h

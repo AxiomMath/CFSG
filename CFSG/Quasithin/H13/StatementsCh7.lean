@@ -395,3 +395,57 @@ theorem stmt7_0_1_of_chain (hmod : StmtFSUModule) (hshape : Stmt7_0_1_shapeC)
   · exact h731 _ n h
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecA
+open CFSG.Quasithin.H13
+variable {G : Type} [Group G]
+
+public theorem fsuL0_le_sup (T L : Subgroup G) : fsuL0 T L ≤ L ⊔ T :=
+  conjClosure_le fun _ ht _ hl =>
+    (L ⊔ T).mul_mem ((L ⊔ T).mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left hl))
+      ((L ⊔ T).inv_mem (Subgroup.mem_sup_right ht))
+
+end CFSG.Quasithin.Vol2.Ch10.SecA
+
+namespace CFSG.Quasithin.Vol2.Ch11.OE3
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem I_le_V (T I : Subgroup G) : I ≤ fsuV T I := le_conjClosure I T
+
+end CFSG.Quasithin.Vol2.Ch11.OE3
+
+namespace CFSG.Quasithin.Vol2.Ch10.A312C
+open CFSG.Quasithin
+open CFSG.Blueprint
+variable {Y : Type} [Group Y]
+
+end CFSG.Quasithin.Vol2.Ch10.A312C
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecS
+open CFSG.Quasithin.H13
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem fsuL0_eq_self_of_le_normalizer {T L : Subgroup G}
+    (hTL : T ≤ Subgroup.normalizer (L : Set G)) : fsuL0 T L = L :=
+  le_antisymm (conjClosure_le fun _ ht l hl => (Subgroup.mem_normalizer_iff.1 (hTL ht) l).1 hl)
+    (le_conjClosure L T)
+
+end CFSG.Quasithin.Vol2.Ch11.SecS
+
+namespace CFSG.Quasithin.H13
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.Vol2.Ch10Reselect.not_le_normalizer_of_lt (hlt : L < fsuL0 T L) : ¬ T ≤ Subgroup.normalizer (L : Set G) :=
+  fun h => hlt.ne (Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer h).symm
+
+end CFSG.Quasithin.H13

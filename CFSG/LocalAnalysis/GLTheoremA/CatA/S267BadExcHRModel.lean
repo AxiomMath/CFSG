@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenA
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264Co13Gen
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3UniAut
 public import CFSG.LocalAnalysis.GLTheoremA.Pump
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -119,7 +120,7 @@ theorem zetaPow_injective [NeZero p] {ζ : Kˣ} (hζ : orderOf ζ = p) :
 theorem rootDiagUnit_zetaPow_mem (hp : p.Prime) (hdet : ¬ (p : ℤ) ∣ τ.cartan.det) {ζ : Kˣ}
     (hζ : ζ ^ p = 1) (x : Fin τ.rank → ZMod p) :
     rootDiagUnit τ (zetaPow ζ x) ∈ adjointGroup τ K :=
-  CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+  RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (rootDiagUnit_mem_torusGroup_of_pow_eq_one hp hdet (zetaPow_pow_eq_one hζ _))
 
 @[expose] noncomputable def hrTorusHom [NeZero p] (hp : p.Prime) (hdet : ¬ (p : ℤ) ∣ τ.cartan.det)
@@ -213,57 +214,20 @@ theorem card_multiplicative_prod [NeZero p] :
     Nat.card (Multiplicative (ZMod p × ZMod p)) = p ^ 2 := by
   rw [Nat.card_congr Multiplicative.toAdd, Nat.card_prod, Nat.card_zmod, sq]
 
-theorem card_range_of_injective' {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) : Nat.card f.range = Nat.card G := by
-  rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hf, Subgroup.card_top]
-
 end Coord
-
-theorem rootChar_mul (a b : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-theorem rootChar_single (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    rootChar a (Pi.single i 1) = a i := by
-  unfold rootChar
-  rw [Finset.prod_eq_single i (fun m _ hm => by rw [Pi.single_eq_of_ne hm, zpow_zero])
-    (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same, zpow_one]
 
 section Witness
 
-
-theorem cartan_self_eq_two (τ : Tag) (i : Fin τ.rank) : τ.cartan i i = 2 := by
-  cases τ <;> revert i <;> decide
-
-theorem rootDiagUnit_pow_hr (b : Fin τ.rank → Kˣ) (n : ℕ) :
-    rootDiagUnit τ b ^ n = rootDiagUnit τ (b ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-  | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, ← pow_succ]
-
-theorem torusElt_mem_rootSpan_hr {S : Set (Fin τ.rank → ℤ)} {i : Fin τ.rank}
-    (h1 : (Pi.single i 1 : Fin τ.rank → ℤ) ∈ S) (h2 : (-Pi.single i 1 : Fin τ.rank → ℤ) ∈ S)
-    (t : Kˣ) : torusElt τ K i t ∈ rootSpan τ K S := by
-  have hx : ∀ c, xUnit τ K i c ∈ rootSpan τ K S := fun c => by
-    rw [← pinnedX_single]
-    exact pinnedX_mem_rootSpan h1 c
-  have hy : ∀ c, yUnit τ K i c ∈ rootSpan τ K S := fun c => by
-    rw [← pinnedX_neg_single]
-    exact pinnedX_mem_rootSpan h2 c
-  have hw : ∀ s : Kˣ, weylElt τ K i s ∈ rootSpan τ K S := fun s => by
-    rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul]
-    exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
-  exact mul_mem (hw t) (hw (-1))
 
 theorem dvd_card_rootSpan {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ζ : Kˣ} (hζ : orderOf ζ = p)
     {S : Set (Fin τ.rank → ℤ)} {i : Fin τ.rank} (h1 : (Pi.single i 1 : Fin τ.rank → ℤ) ∈ S)
     (h2 : (-Pi.single i 1 : Fin τ.rank → ℤ) ∈ S) : p ∣ Nat.card (rootSpan τ K S) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hmem := torusElt_mem_rootSpan_hr (K := K) h1 h2 ζ
+  have hmem := HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan (K := K) h1 h2 ζ
   have hζp : ζ ^ p = 1 := hζ ▸ pow_orderOf_eq_one ζ
   have hord : orderOf (torusElt τ K i ζ) = p := by
     refine orderOf_eq_prime ?_ ?_
-    · rw [torusElt_eq_rootDiagUnit, rootDiagUnit_pow_hr, ← rootDiagUnit_one (τ := τ) (K := K)]
+    · rw [torusElt_eq_rootDiagUnit, LieType.Chevalley.rootDiagUnit_pow, ← rootDiagUnit_one (τ := τ) (K := K)]
       congr 1
       funext j
       rw [Pi.pow_apply, Pi.one_apply, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
@@ -271,7 +235,7 @@ theorem dvd_card_rootSpan {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ζ : Kˣ} (h
     · intro h1'
       rw [torusElt_eq_rootDiagUnit, ← rootDiagUnit_one (τ := τ) (K := K)] at h1'
       have h3 := congrFun (rootDiagUnit_injective h1') i
-      rw [Pi.one_apply, cartan_self_eq_two] at h3
+      rw [Pi.one_apply, CFSG.Blueprint.Chevalley.Tag.cartan_self] at h3
       have h4 : orderOf ζ ∣ 2 := orderOf_dvd_of_pow_eq_one (by exact_mod_cast h3)
       rw [hζ] at h4
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h4)
@@ -344,7 +308,7 @@ theorem modelAGen_hr_gen [Finite K] {p : ℕ} (hK2 : ringChar K ≠ 2) (hp : p.P
   have hdζ₁A₁₂ : dζ₁ ∈ A₁₂ := ⟨_, rfl⟩
   have hd₃A₁₂ : d₃ ∈ A₁₂ := ⟨_, rfl⟩
   have htmem : rootDiagUnit τ (Pi.mulSingle j₀ (-1 : Kˣ)) ∈ adjointGroup τ K :=
-    CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+    RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (rootDiagUnit_mulSingle_mem_torusGroup hn _)
   set t : ↥(adjointGroup τ K) := ⟨_, htmem⟩ with ht
   have hker₃perp : S₂ ⊆ perpRoots τ := fun γ hγ => ⟨(hS₂ γ hγ).1, (hS₂ γ hγ).2.1⟩
@@ -367,7 +331,7 @@ theorem modelAGen_hr_gen [Finite K] {p : ℕ} (hK2 : ringChar K ≠ 2) (hp : p.P
       exact (Subgroup.mem_normalizer_iff.1 (toralCentralizer_mulSingle_le_normalizer hζ1 hζ2 hk
         (mem_toralCentralizer_of_commute hg hgc)) l).1 hl
   have hJX : CFSG.Open.IsQuasisimple ↥J :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (rootSpan_le_adjointGroup K _)).symm hJq
   have hpJX : p ∣ Nat.card ↥J := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (rootSpan_le_adjointGroup K _)).toEquiv]
@@ -396,7 +360,7 @@ theorem modelAGen_hr_gen [Finite K] {p : ℕ} (hK2 : ringChar K ≠ 2) (hp : p.P
         funext i
         rw [Pi.smul_apply, nsmul_eq_mul, Pi.zero_apply, ZMod.natCast_self, zero_mul]
       rw [this, map_one]
-  · rw [hA, card_range_of_injective' hEinj, card_multiplicative_fun]
+  · rw [hA, card_range_eq_of_injective hEinj, card_multiplicative_fun]
   · rintro _ ⟨s, rfl⟩
     exact ⟨Multiplicative.ofAdd ((Multiplicative.toAdd s, 0) : ZMod p × ZMod p), by
       rw [MonoidHom.comp_apply, MonoidHom.comp_apply, pairHom_singleHom]⟩
@@ -404,10 +368,10 @@ theorem modelAGen_hr_gen [Finite K] {p : ℕ} (hK2 : ringChar K ≠ 2) (hp : p.P
     exact ⟨_, rfl⟩
   · have hinj : Function.Injective (E.comp (singleHom (p := p) j₀)) := by
       rw [MonoidHom.coe_comp]; exact hEinj.comp (singleHom_injective j₀)
-    rw [hA₁, card_range_of_injective' hinj, card_multiplicative_zmod]
+    rw [hA₁, card_range_eq_of_injective hinj, card_multiplicative_zmod]
   · have hinj : Function.Injective (E.comp (pairHom (p := p) j₀ k')) := by
       rw [MonoidHom.coe_comp]; exact hEinj.comp (pairHom_injective hk'.symm)
-    rw [hA₁₂, card_range_of_injective' hinj, card_multiplicative_prod]
+    rw [hA₁₂, card_range_eq_of_injective hinj, card_multiplicative_prod]
   ·
     rintro _ ⟨x, rfl⟩ hx
     obtain ⟨-, hcomm⟩ := hx
@@ -432,7 +396,7 @@ theorem modelAGen_hr_gen [Finite K] {p : ℕ} (hK2 : ringChar K ≠ 2) (hp : p.P
       rw [coe_hrTorusHom, ← pinnedX_single, rootDiagUnit_conj_pinnedX _ (IsRoot.basis i),
         mul_one] at h
       have h' := pinnedX_injective (R := K) (τ := τ) (Pi.single i 1) h
-      rw [rootChar_single, zetaPow] at h'
+      rw [RankThree.PartOne.KE.CTTorus.rootChar_single, zetaPow] at h'
       have h'' : ζ ^ (Multiplicative.toAdd x i).val = 1 := Units.ext h'
       have hdvd := orderOf_dvd_of_pow_eq_one h''
       rw [hζ] at hdvd
@@ -457,7 +421,7 @@ theorem modelAGen_hr_gen [Finite K] {p : ℕ} (hK2 : ringChar K ≠ 2) (hp : p.P
             (Pi.mulSingle j₀ (ζ ^ (Multiplicative.toAdd s).1.val) *
               Pi.mulSingle k' (ζ ^ (Multiplicative.toAdd s).2.val)) := fun γ hγ => by
           obtain ⟨hr, h0, h1⟩ := hS₂ γ hγ
-          exact ⟨hr, by rw [rootChar_mul, rootChar_mulSingle, rootChar_mulSingle, h0, h1,
+          exact ⟨hr, by rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, h0, h1,
             zpow_zero, zpow_zero, mul_one]⟩
         have hc := Subgroup.mem_centralizer_singleton_iff.1
           (rootSpan_le_centralizer _ hsub hl)
@@ -491,7 +455,7 @@ theorem modelAGen_hr_gen [Finite K] {p : ℕ} (hK2 : ringChar K ≠ 2) (hp : p.P
   ·
     apply Subtype.ext
     change rootDiagUnit τ (Pi.mulSingle j₀ (-1 : Kˣ)) ^ 2 = 1
-    rw [rootDiagUnit_pow_hr, ← rootDiagUnit_one (τ := τ) (K := K)]
+    rw [LieType.Chevalley.rootDiagUnit_pow, ← rootDiagUnit_one (τ := τ) (K := K)]
     congr 1
     rw [← Pi.mulSingle_pow, neg_one_sq, Pi.mulSingle_one]
   ·
@@ -526,9 +490,9 @@ theorem modelAGen_hr [Finite K] {p : ℕ} (hK2 : ringChar K ≠ 2) (hp : p.Prime
     fun γ hγ => ⟨hγ.1, hker γ hγ⟩
   have he₂ : (Pi.single i₂ 1 : Fin τ.rank → ℤ) ∈ S₂ ∧ (-Pi.single i₂ 1 : Fin τ.rank → ℤ) ∈ S₂ := by
     refine ⟨⟨IsRoot.basis i₂, ?_⟩, ⟨IsRoot.neg (IsRoot.basis i₂), ?_⟩⟩
-    · rw [rootChar_mul, rootChar_mulSingle, rootChar_mulSingle, Pi.single_eq_of_ne' hi₂ 1,
+    · rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, Pi.single_eq_of_ne' hi₂ 1,
         Pi.single_eq_of_ne' hi₂' 1, zpow_zero, mul_one]
-    · rw [rootChar_mul, rootChar_mulSingle, rootChar_mulSingle, Pi.neg_apply, Pi.neg_apply,
+    · rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, Pi.neg_apply, Pi.neg_apply,
         Pi.single_eq_of_ne' hi₂ 1, Pi.single_eq_of_ne' hi₂' 1, neg_zero, zpow_zero, mul_one]
   refine modelAGen_hr_gen hK2 hp hp2 hdet hζ hk hn hJq hk' S₂ hS₂ he₂ ?_ hJ₂q
   · rintro g ⟨h1, h2⟩

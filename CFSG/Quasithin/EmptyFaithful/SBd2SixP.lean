@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153H32
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,27 +24,18 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem mem_conjBy_iff {t x : G} {X : Subgroup G} : x ∈ conjBy153 t X ↔ t⁻¹ * x * t ∈ X := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    show t⁻¹ * (t * y * t⁻¹) * t ∈ X
-    rwa [show t⁻¹ * (t * y * t⁻¹) * t = y by group]
-  · intro hy
-    exact ⟨t⁻¹ * x * t, hy, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem mem_centralizer_conjBy_iff {t x : G} {X : Subgroup G} :
     x ∈ Subgroup.centralizer (conjBy153 t X : Set G) ↔
       t⁻¹ * x * t ∈ Subgroup.centralizer (X : Set G) := by
   rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
   constructor
   · intro h u hu
-    have h1 := h (t * u * t⁻¹) (mem_conjBy_iff.mpr (by rw [show t⁻¹ * (t * u * t⁻¹) * t = u by group]; exact hu))
+    have h1 := h (t * u * t⁻¹) (gci_mem_conjBy153.mpr (by rw [show t⁻¹ * (t * u * t⁻¹) * t = u by group]; exact hu))
     have e : u * (t⁻¹ * x * t) = t⁻¹ * ((t * u * t⁻¹) * x) * t := by group
     have e' : t⁻¹ * x * t * u = t⁻¹ * (x * (t * u * t⁻¹)) * t := by group
     rw [e, h1, ← e']
   · intro h u hu
-    have hu' := mem_conjBy_iff.mp hu
+    have hu' := gci_mem_conjBy153.mp hu
     have h1 := h _ hu'
     have e : u * x = t * ((t⁻¹ * u * t) * (t⁻¹ * x * t)) * t⁻¹ := by group
     have e' : x * u = t * ((t⁻¹ * x * t) * (t⁻¹ * u * t)) * t⁻¹ := by group
@@ -79,7 +71,7 @@ theorem input32SixP_of_irreducible (h113 : StageLemma14113) (hirr : XSIrreducibl
     hX ▸ (((Subgroup.closure_le _).mpr fun x hx => hx.1 : oPrimeResidualOf 3 K ≤ K).trans hKL)
   have hXSI : X153 T M V₁ ⊔ Sgp153 T V₁ ≤ I := sup_le (hXL.trans hLI) hSI
   have hTXS : T ≤ Subgroup.normalizer ((X153 T M V₁ ⊔ Sgp153 T V₁ : Subgroup G) : Set G) :=
-    fun g hg => S153H.mem_normalizer_sup (hTX hg) (hTS hg)
+    fun g hg => b5_mem_normalizer_sup (hTX hg) (hTS hg)
   have hSt : ∀ x : G, t'⁻¹ * x * t' ∈ Sgp153 T V₁ ↔ x ∈ Sgp153 T V₁ := fun x => by
     have := Subgroup.mem_normalizer_iff.mp (hTS (T.inv_mem ht')) x
     rw [inv_inv] at this
@@ -92,11 +84,11 @@ theorem input32SixP_of_irreducible (h113 : StageLemma14113) (hirr : XSIrreducibl
     ext x
     constructor
     · rintro ⟨hxS, hxC⟩
-      refine mem_conjBy_iff.mpr ?_
+      refine gci_mem_conjBy153.mpr ?_
       rw [hPIC]
       exact ⟨(hSt x).mpr hxS, mem_centralizer_conjBy_iff.mp hxC⟩
     · intro hx
-      have h2 := mem_conjBy_iff.mp hx
+      have h2 := gci_mem_conjBy153.mp hx
       rw [hPIC] at h2
       exact ⟨(hSt x).mp h2.1, mem_centralizer_conjBy_iff.mpr h2.2⟩
   rw [hF2, ← hPIC]
@@ -123,7 +115,7 @@ theorem input32SixP_of_irreducible (h113 : StageLemma14113) (hirr : XSIrreducibl
       pCoreOf 2 (X153 T M V₁ ⊔ Sgp153 T V₁) := sup_le hPIle hPItle
   have hDN : X153 T M V₁ ⊔ Sgp153 T V₁ ≤
       Subgroup.normalizer ((pCoreOf 2 I ⊔ conjBy153 t' (pCoreOf 2 I) : Subgroup G) : Set G) :=
-    fun g hg => S153H.mem_normalizer_sup (hIN (hXSI hg)) (hNPIt g hg)
+    fun g hg => b5_mem_normalizer_sup (hIN (hXSI hg)) (hNPIt g hg)
   rcases hirr G T Mc M V₁ V₂ Yp I L t c hpre h1 h4' _ le_sup_left hDle hDN with hD | hD
   ·
     exfalso

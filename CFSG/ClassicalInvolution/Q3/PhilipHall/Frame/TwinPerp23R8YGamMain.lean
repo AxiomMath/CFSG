@@ -116,7 +116,7 @@ theorem p23E8YGam_proved : P23E8YGam n := by
     · exact Subgroup.mem_centralizer_singleton_iff.mpr hut.symm
     · exact Subgroup.mem_centralizer_singleton_iff.mpr hu_ue.symm
   have hnL : Subgroup.centralizer ({u} : Set Y) ≤ Subgroup.normalizer (L : Set Y) :=
-    fun c hcc => mem_normalizer_iff_conjSub_eq.mpr (conjSub_rLayer_eq hΩ hcc)
+    fun c hcc => mem_normalizer_iff_conjSub_eq.mpr (TwinMu.Pf3.conjSub_rLayer hΩ hcc)
   set V : Subgroup Y := L ⊓ oddCoreOf (Subgroup.centralizer ({u} : Set Y)) with hV
   have hVodd : ¬ 2 ∣ Nat.card V := by
     intro h2
@@ -131,7 +131,7 @@ theorem p23E8YGam_proved : P23E8YGam n := by
         oddCoreOf (Subgroup.centralizer ({u} : Set Y)) :=
       mem_normalizer_iff_conjSub_eq.mp (Sec7.le_normalizer_oddCoreOf _ haC)
     refine mem_normalizer_iff_conjSub_eq.mpr ?_
-    rw [hV, Sec13.L94T.conjSub_inf_eq, h1, h2]
+    rw [hV, T3CII.late_conjSub_infE, h1, h2]
   have hpower : ∀ member : A₀, member ^ 2 = 1 := fun member => by
     refine Subtype.ext ?_
     have := hA₀E.2 member.1 member.2

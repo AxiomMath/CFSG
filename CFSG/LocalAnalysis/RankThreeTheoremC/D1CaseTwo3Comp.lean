@@ -64,7 +64,7 @@ theorem D1CaseTwoDataU.exists_normalCyclic_of_comp (hOut : KFactOutCyclic) (hS :
   have hiso : IsCaseTwoGroup p L :=
     hd.cfg.red.isCaseTwoGroup_of_not_le3 hd.cfg.catalog hOut hS hd.cyclic hd.rank hL hLX
   obtain ⟨TL, hTL⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   set D : Subgroup (H ⧸ primeComplementCore (G := H) p) := (Rbar : Subgroup _) ⊓ L with hD
   have hDcard : p ^ 2 ≤ Nat.card D := by

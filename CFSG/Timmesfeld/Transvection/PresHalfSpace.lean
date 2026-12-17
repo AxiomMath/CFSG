@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.RankTwo.Positive
 public import CFSG.Timmesfeld.RankTwo.GradedPresentation
 public import CFSG.LieType.Steinberg.PartBHalfSpace
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -21,14 +22,6 @@ theorem wordAct_add (Φ : Steinberg.RootSystem ι) (w : List ι) (u v : ι → �
   induction w with
   | nil => rfl
   | cons i w ih => rw [wordAct_cons, wordAct_cons, wordAct_cons, ih, map_add]
-
-omit [DecidableEq ι] in
-theorem ht_add (u v : ι → ℤ) : ht (u + v) = ht u + ht v := by
-  simp [ht, Finset.sum_add_distrib]
-
-omit [DecidableEq ι] in
-theorem ht_nsmul (c : ℕ) (u : ι → ℤ) : ht (c • u) = c * ht u := by
-  simp [ht, Finset.mul_sum]
 
 variable {K : Type*} [Group K] {G : Type*} [Group G]
 
@@ -64,7 +57,7 @@ theorem extendsToHom_halfSpace (f : (ι → ℤ) →+ ℤ) :
     Int.toNat_of_nonneg (le_of_lt (hpos γ.1 γ.2).2)
   have hcomb : ∀ (a b : ℕ) (γ δ : ι → ℤ), ht (wordAct Φ.refl w (a • γ + b • δ)) =
       a * ht (wordAct Φ.refl w γ) + b * ht (wordAct Φ.refl w δ) := fun a b γ δ => by
-    rw [wordAct_add, wordAct_nsmul, wordAct_nsmul, ht_add, ht_nsmul, ht_nsmul]
+    rw [wordAct_add, wordAct_nsmul, wordAct_nsmul, Steinberg.ht_add, Steinberg.ht_nsmul, Steinberg.ht_nsmul]
   let F : S → Type _ := fun γ => Additive (X γ.1)
   let _ : ∀ γ : S, Fintype (F γ) := fun γ => Fintype.ofFinite _
   let x : (Σ γ : S, F γ) → K := fun g => ((Additive.toMul g.2 : X g.1.1) : K)
@@ -187,7 +180,7 @@ theorem extendsToHom_halfSpace (f : (ι → ℤ) →+ ℤ) :
         congr 1
         exact Subtype.ext (habel α.1 α.2.1 _ (Additive.toMul s).2 _ (Additive.toMul t).2)
   obtain ⟨L, hLnd, hLmem, hLsort⟩ :=
-    exists_sorted_list (S := (Set.univ : Set S)) Set.finite_univ (fun γ => (ht' γ : ℤ))
+    exists_nodup_sorted (S := (Set.univ : Set S)) Set.finite_univ (fun γ => (ht' γ : ℤ))
   have hinj : Function.Injective fun c : (∀ γ, F γ) => (L.map fun γ => x ⟨γ, c γ⟩).prod := by
     intro c c' hcc
     set N := (w.map n).prod
@@ -395,11 +388,6 @@ end Conj
 section Transfer
 
 variable {X : (ι → ℤ) → Subgroup K}
-
-theorem conj_commutator {H : Type*} [Group H] (g x y : H) :
-    g * ⁅x, y⁆ * g⁻¹ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 theorem conj_commutator_mul {H : Type*} [Group H] (g x y z : H) :
     g * (⁅x, y⁆ * z) * g⁻¹ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ * (g * z * g⁻¹) := by

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2L163
 public import CFSG.GH74.GLS.C3.Layer1.BkP89J2Layer
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Final19A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -12,16 +15,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.Th2
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem one_le_pRank_of_ne_bot {R : Subgroup G} (hR2 : IsPGroup 2 ↥R) (hR1 : R ≠ ⊥) :
-    1 ≤ pRank 2 ↥R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases hR2.card_eq_or_dvd with h1 | h2
-  · exact absurd (Subgroup.card_eq_one.1 h1) hR1
-  · obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥R) 2 h2
-    have hyG : orderOf (y : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hy
-    have hz : zpowers (y : G) ≤ R := Subgroup.zpowers_le.2 y.2
-    exact (C3.Layer1.U1a.one_le_pRank_zpowers hyG).trans (C3.Layer1.Back.pRank_mono' hz)
 
 omit [Finite G] in
 theorem conj_mem_normalizer_cj {R : Subgroup G} {n : G} (hn : n ∈ normalizer (R : Set G)) (g : G) :
@@ -42,7 +35,7 @@ theorem normalizer_le_of_le_cmbar {K M Q R : Subgroup G} (hQ : IsSylowOf 2 Q (CM
   have h1 : cj g R ≠ ⊥ := by
     intro h
     exact hR1 ((Subgroup.map_eq_bot_iff_of_injective R (MulAut.conj g).injective).1 h)
-  have hrank : 1 ≤ pRank 2 ↥(cj g R) := one_le_pRank_of_ne_bot h2 h1
+  have hrank : 1 ≤ pRank 2 ↥(cj g R) := C3.Layer1.Bk.one_le_pRank_of_ne_bot h2 h1
   have hN : normalizer ((cj g R : Subgroup G) : Set G) ≤ gammaK 2 Q 1 := by
     unfold gammaK
     exact le_iSup₂_of_le (cj g R) hgR (le_iSup_of_le hrank le_rfl)
@@ -59,7 +52,7 @@ theorem normalizer_le_of_le_L {K L M Q R : Subgroup G} (hLM : IsPCompIn 2 M L)
     (hRL : R ≤ L) (hR2 : IsPGroup 2 ↥R) (hR1 : R ≠ ⊥) : normalizer (R : Set G) ≤ M := by
   have hL' : IsPCompIn 2 M (cj m L) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hLM m
-    rwa [C3.Layer1.Thm1.map_conj_eq_self_of_mem hm] at this
+    rwa [ggRCS_map_conj_eq_of_mem hm] at this
   have hle : cj m L ≤ Stage1.Thm2.Recip.cSec L :=
     Stage1.Thm2.Recip.le_cSec_of_ne hL' hLM hne
   have hRL' : cj m R ≤ cj m L := Subgroup.map_mono hRL
@@ -82,19 +75,6 @@ theorem normalizer_le_of_le_L {K L M Q R : Subgroup G} (hLM : IsPCompIn 2 M L)
   have e : n = m⁻¹ * (m * n * m⁻¹) * m := by group
   rw [e]
   exact M.mul_mem (M.mul_mem (M.inv_mem hm) hmn) hm
-
-omit [Finite G] in
-theorem isSubnormal_subgroupOf_trans' {E Y X : Subgroup G} (hEY : E ≤ Y) (hYX : Y ≤ X)
-    (hE : (E.subgroupOf Y).IsSubnormal) (hY : (Y.subgroupOf X).IsSubnormal) :
-    (E.subgroupOf X).IsSubnormal := by
-  let ι : ↥(Y.subgroupOf X) →* ↥Y := (Subgroup.subgroupOfEquivOfLe hYX).toMonoidHom
-  have hcomap : (E.subgroupOf Y).comap ι = (E.subgroupOf X).subgroupOf (Y.subgroupOf X) := by
-    ext g
-    exact Iff.rfl
-  have h1 : ((E.subgroupOf X).subgroupOf (Y.subgroupOf X)).IsSubnormal := by
-    rw [← hcomap]
-    exact hE.comap ι
-  exact Subgroup.IsSubnormal.trans (fun x hx => hEY hx) h1 hY
 
 theorem eq_and_quasisimple_of_central {K L M : Subgroup G} (hKM : K ≤ M) (hL : IsMinSubnormalIn K M L)
     (hLcomp : IsPCompIn 2 M L) (hLeq : L = pPrimeCoreOf 2 L ⊔ K)
@@ -162,7 +142,7 @@ theorem terminal_of_preuniq {K L M : Subgroup G} {x : G}
       (Subgroup.subgroupOfEquivOfLe hIL2.2.1).symm hqK, ?_⟩
     obtain ⟨K', -, hsubK, -⟩ := hIL2.2.2
     exact hsubK
-  have hdvd : 2 ∣ Nat.card ↥K := C3.Layer1.Bk.B810.two_dvd_card_of_quasisimple hqK
+  have hdvd : 2 ∣ Nat.card ↥K := SectionRank.QTK.CentreFact.two_dvd_card_of_quasisimple_layer hqK
   have hterm : ∀ t : G, orderOf t = 2 → t ∈ centralizer (K : Set G) →
       IsCompIn (centralizer ({t} : Set G)) K := fun t ht htK =>
     isCompIn_centralizer_of_preuniq hsub hpre hNL hqK ht htK

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicTwoResidualMap
 public import CFSG.LocalAnalysis.LargeEvenClassification.NormObstruction
 public import CFSG.LocalAnalysis.LargeEvenClassification.RankOneComparable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

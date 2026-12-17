@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieV
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOutAbs
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieCtr
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieLev
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -96,7 +97,7 @@ theorem pCoreOf_Ssd_Ln (hf : 2 ≤ f) (F : Subgroup (K ≃+* K)) :
     have := orderOf_cj_z1X h
     rw [hm, orderOf_one] at this
     exact absurd this (by norm_num)
-  obtain ⟨z, hzV, hz1, hzR⟩ := exists_fixed_ne_one hRp (vee_isPGroup h) hVne
+  obtain ⟨z, hzV, hz1, hzR⟩ := exists_centralized_ne_one hRp (vee_isPGroup h) hVne
     (fun n hn x hx => (Subgroup.mem_normalizer_iff.mp (hVn (hRH hn)) x).mp hx)
   have hB1 : vee_B h (V ⊓ Subgroup.centralizer (R : Set (MulAut (Xg h)))) ≤ miyamotoA1 h := by
     intro x hx

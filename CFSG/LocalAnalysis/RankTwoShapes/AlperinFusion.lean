@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.X.ConjugationFamily
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,17 +29,9 @@ inductive AlperinDecomposition (p : ℕ) (S P : Subgroup G) : G → Prop
       P.map (MulAut.conj c⁻¹).toMonoidHom ≤ Q → n ∈ (Subgroup.normalizer (Q : Set G)) →
       AlperinDecomposition p S P (c * n)
 
-private theorem mem_map_conj_inv_iff {H : Subgroup G} {g y : G} :
-    y ∈ H.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * y * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro hy
-    exact ⟨g * y * g⁻¹, hy, by simp [mul_assoc]⟩
-
 private theorem conj_mem_map_conj_inv {H : Subgroup G} {x : G} (g : G) (hx : x ∈ H) :
     g⁻¹ * x * g ∈ H.map (MulAut.conj g⁻¹).toMonoidHom :=
-  mem_map_conj_inv_iff.mpr (by simpa [mul_assoc] using hx)
+  mem_conjMap.mpr (by simpa [mul_assoc] using hx)
 
 private theorem map_conj_inv_eq_of_pointwise {P : Subgroup G} {a b : G}
     (hab : ∀ x ∈ P, a⁻¹ * x * a = b⁻¹ * x * b) :
@@ -56,12 +52,12 @@ theorem map_le {P : Subgroup G} {c : G} (h : AlperinDecomposition p S P c) (hP :
   induction h with
   | one =>
       intro y hy
-      exact hP (by simpa using mem_map_conj_inv_iff.mp hy)
+      exact hP (by simpa using mem_conjMap.mp hy)
   | @step c n Q _ hQ hPQ hn _ =>
       intro y hy
-      rw [mem_map_conj_inv_iff] at hy
+      rw [mem_conjMap] at hy
       have hny : n * y * n⁻¹ ∈ Q :=
-        hPQ (mem_map_conj_inv_iff.mpr (by simpa [mul_assoc] using hy))
+        hPQ (mem_conjMap.mpr (by simpa [mul_assoc] using hy))
       exact hQ.1 ((Subgroup.mem_normalizer_iff.mp hn y).mpr hny)
 
 theorem mono {A B : Subgroup G} {c : G} (h : AlperinDecomposition p S A c) (hBA : B ≤ A) :
@@ -79,8 +75,8 @@ theorem trans {A : Subgroup G} {c d : G} (hc : AlperinDecomposition p S A c)
       have hle : A.map (MulAut.conj (c * d)⁻¹).toMonoidHom ≤ Q := by
         intro y hy
         apply hAQ
-        rw [mem_map_conj_inv_iff, mem_map_conj_inv_iff]
-        rw [mem_map_conj_inv_iff] at hy
+        rw [mem_conjMap, mem_conjMap]
+        rw [mem_conjMap] at hy
         simpa [mul_assoc] using hy
       simpa [mul_assoc] using AlperinDecomposition.step ih hQ hle hn
 
@@ -152,44 +148,8 @@ private theorem Factored.trans {p : ℕ} {S A : Subgroup G} {g h : G} (hg : Fact
 private theorem Factored.of_isAlperinSubgroup {p : ℕ} {S Q A : Subgroup G} {n : G}
     (hQ : IsAlperinSubgroup p S Q) (hAQ : A ≤ Q) (hn : n ∈ (Subgroup.normalizer (Q : Set G))) :
     Factored p S A n :=
-  ⟨1 * n, .step .one hQ (fun y hy => hAQ (by simpa using mem_map_conj_inv_iff.mp hy)) hn,
+  ⟨1 * n, .step .one hQ (fun y hy => hAQ (by simpa using mem_conjMap.mp hy)) hn,
     fun x _ => by rw [one_mul]⟩
-
-private theorem normalizer_le_normalizer_centralizer (U : Subgroup G) :
-    (Subgroup.normalizer (U : Set G)) ≤ Subgroup.normalizer ((Subgroup.centralizer (U : Set G) : Subgroup G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc u hu
-    have hcomm := hc _ ((Subgroup.mem_normalizer_iff''.mp hn u).mp hu)
-    calc u * (n * c * n⁻¹) = n * ((n⁻¹ * u * n) * c) * n⁻¹ := by group
-      _ = n * (c * (n⁻¹ * u * n)) * n⁻¹ := by rw [hcomm]
-      _ = n * c * n⁻¹ * u := by group
-  · intro hc u hu
-    have hcomm := hc _ ((Subgroup.mem_normalizer_iff.mp hn u).mp hu)
-    calc u * c = n⁻¹ * ((n * u * n⁻¹) * (n * c * n⁻¹)) * n := by group
-      _ = n⁻¹ * ((n * c * n⁻¹) * (n * u * n⁻¹)) * n := by rw [hcomm]
-      _ = c * u := by group
-
-private theorem relIndex_dvd_relIndex_of_le_normalizer [Finite G] {T R N : Subgroup G}
-    (hTN : T ≤ N) (hRN : R ≤ N) (hNR : N ≤ (Subgroup.normalizer (R : Set G))) :
-    T.relIndex R ∣ T.relIndex N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer (hTN.trans hNR)
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer (hTN.trans hNR)
-  have hsecond : R.relIndex T = R.relIndex (T ⊔ R) :=
-    Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T R
-      (hTN.trans hNR)).toEquiv
-  have e1 := Subgroup.relIndex_mul_relIndex (R ⊓ T) T N inf_le_right hTN
-  have e2 := Subgroup.relIndex_mul_relIndex (R ⊓ T) R N inf_le_left hRN
-  have e3 := Subgroup.relIndex_mul_relIndex R (T ⊔ R) N le_sup_right (sup_le hTN hRN)
-  rw [Subgroup.inf_relIndex_right] at e1
-  rw [Subgroup.inf_relIndex_left] at e2
-  have hne : R.relIndex T ≠ 0 := Subgroup.index_ne_zero_of_finite
-  refine ⟨(T ⊔ R).relIndex N, Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hne) ?_⟩
-  rw [e1, ← e2, ← e3, hsecond]
-  ring
 
 private theorem coprime_index_of_huppertExtremal [Finite G] {p : ℕ} [Fact p.Prime]
     {S : Sylow p G} {U : Subgroup G} (hU : BenderSuzuki.External.HuppertExtremal S U) :
@@ -200,30 +160,13 @@ private theorem coprime_index_of_huppertExtremal [Finite G] {p : ℕ} [Fact p.Pr
   have hi0 : ((S : Subgroup G) ⊓ (Subgroup.normalizer (U : Set G))).relIndex (Subgroup.normalizer (U : Set G)) ≠ 0 :=
     Subgroup.index_ne_zero_of_finite
   have hfac := congrArg (fun n => n.factorization p) hmul
-  simp only [Nat.factorization_mul hi0 Nat.card_pos.ne', Finsupp.add_apply] at hfac
+  simp only [Nat.factorization_mul hi0 Nat.card_pos.ne', add_apply] at hfac
   have hext := hU.2
   rw [Nat.Prime.coprime_iff_not_dvd Fact.out]
   intro hdvd
   have hle := (Nat.Prime.dvd_iff_one_le_factorization Fact.out hi0).1 hdvd
   change 1 ≤ (((S : Subgroup G) ⊓ (Subgroup.normalizer (U : Set G))).relIndex (Subgroup.normalizer (U : Set G))).factorization p at hle
   omega
-
-private theorem exists_mem_conj_mem_of_coprime_relIndex [Finite G] {p : ℕ} [Fact p.Prime]
-    {R A B : Subgroup G} (hAp : IsPGroup p A) (hA : Nat.Coprime p (A.relIndex R))
-    (hBR : B ≤ R) (hBp : IsPGroup p B) :
-    ∃ r ∈ R, ∀ y ∈ B, r⁻¹ * y * r ∈ A := by
-  let SA : Sylow p R := (hAp.comap_subtype (K := R)).toSylow
-    ((Nat.Prime.coprime_iff_not_dvd Fact.out).1 hA)
-  obtain ⟨X, hX⟩ := (hBp.comap_subtype (K := R)).exists_le_sylow
-  obtain ⟨r, hr⟩ := MulAction.exists_smul_eq R X SA
-  refine ⟨((r⁻¹ : R) : G), (r⁻¹ : R).2, fun y hy => ?_⟩
-  have hmem : MulAut.conj r • (⟨y, hBR hy⟩ : R) ∈ ((r • X : Sylow p R) : Subgroup R) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _
-      (hX (show (⟨y, hBR hy⟩ : R) ∈ B.comap R.subtype from hy))
-  rw [hr] at hmem
-  have hA' : ((MulAut.conj r • (⟨y, hBR hy⟩ : R) : R) : G) ∈ A := hmem
-  simpa [MulAut.smul_def, MulAut.conj_apply] using hA'
 
 private theorem exists_extension_of_not_radical [Finite G] {p : ℕ} [Fact p.Prime]
     {S U R : Subgroup G} (hSp : IsPGroup p S) (hUS : U ≤ S)
@@ -264,19 +207,19 @@ private theorem exists_extension_of_not_radical [Finite G] {p : ℕ} [Fact p.Pri
     have hhR : h ∈ (Subgroup.normalizer (R : Set G)) := hNR hh
     have hDhR : (S ⊓ R).map (MulAut.conj h⁻¹).toMonoidHom ≤ R := by
       intro y hy
-      rw [mem_map_conj_inv_iff] at hy
+      rw [mem_conjMap] at hy
       simpa [mul_assoc] using (Subgroup.mem_normalizer_iff''.mp hhR _).mp hy.2
     obtain ⟨r, hrR, hr⟩ :=
       exists_mem_conj_mem_of_coprime_relIndex hDp hDcop hDhR (hDp.map _)
     have hDnC : S ⊓ R ≤ Subgroup.normalizer ((Subgroup.centralizer (U : Set G) : Subgroup G) : Set G) :=
-      inf_le_right.trans (hRN.trans (normalizer_le_normalizer_centralizer U))
+      inf_le_right.trans (hRN.trans (normalizer_le_centralizer_normalizer U))
     obtain ⟨c, hc, d, hd, rfl⟩ :
         r ∈ (Subgroup.centralizer (U : Set G) : Set G) * ((S ⊓ R : Subgroup G) : Set G) := by
       rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hDnC]
       exact hRCD hrR
     refine ⟨h * c, ?_, ?_⟩
     · intro y hy
-      rw [mem_map_conj_inv_iff] at hy
+      rw [mem_conjMap] at hy
       have h1 := hr _ (conj_mem_map_conj_inv h hy)
       have h2 : d * ((c * d)⁻¹ * (h⁻¹ * (h * c * y * (h * c)⁻¹) * h) * (c * d)) * d⁻¹ ∈
           S ⊓ R :=
@@ -359,3 +302,22 @@ theorem exists_alperinSubgroup_moving [Finite G] {p : ℕ} [Fact p.Prime] (S : S
   exact hc.exists_moving_step (Subgroup.mem_zpowers x) hcx
 
 end CFSG.RankTwoShapes
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.Section5.InvariantPrimeComplement
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem card_mul_card_inf_of_supplement {D H M : Subgroup G} (hDM : D ≤ M) (hHM : H ≤ M)
+    (hsupp : ∀ x ∈ M, ∃ d ∈ D, ∃ c ∈ H, x = d * c) :
+    Nat.card M * Nat.card (D ⊓ H : Subgroup G) = Nat.card D * Nat.card H := by
+  have h1 := Subgroup.relIndex_mul_card (H := H) (K := M)
+  have h2 := Subgroup.relIndex_mul_card (H := H) (K := D)
+  rw [inf_eq_left.mpr hHM, ← relIndex_eq_of_supplement hDM hsupp] at h1
+  rw [inf_comm] at h2
+  rw [← h1, ← h2]
+  ring
+
+end CFSG.LocalAnalysis.RankThreeUC.Section5.InvariantPrimeComplement

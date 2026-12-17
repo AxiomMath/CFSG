@@ -19,9 +19,6 @@ namespace CFSG.KC.Misc.Hyp
 
 open CFSG.KC.Ord
 
-private theorem hypBits_letN_eq (y : Nat) (k : Nat → Nat) : letN y k = k y := by
-  cases y <;> rfl
-
 private def pbsum (W : Nat) (c : Nat → Nat) : Nat → Nat
   | 0 => 0
   | n + 1 => pbsum W c n + c n * 2 ^ (W * n)
@@ -277,7 +274,7 @@ private noncomputable def popStep (i acc : Nat) : Nat :=
 private theorem popStep_eq (i acc : Nat) :
     popStep i acc =
       (acc &&& pop1024.mask (2 ^ i)) + ((acc >>> 2 ^ i) &&& pop1024.mask (2 ^ i)) := by
-  simp only [popStep, hypBits_letN_eq]
+  simp only [popStep, KS.PK.letN_val]
   rfl
 
 private theorem pop1024_aux (C : Nat) (hC : C < 2 ^ 1024) :
@@ -381,7 +378,7 @@ private theorem bitStep_two_pow (j : Nat) {b pos : Nat} (hb : b ≤ 9)
     bitStep (2 ^ j) b pos = j - j % 2 ^ (9 - b) := by
   subst hpos
   unfold bitStep
-  rw [hypBits_letN_eq, hypBits_letN_eq]
+  rw [KS.PK.letN_val, KS.PK.letN_val]
   by_cases hq : j - j % 2 ^ (10 - b) + 2 ^ (9 - b) ≤ j
   · have hne : (2 ^ j >>> (j - j % 2 ^ (10 - b) + 2 ^ (9 - b))) ≠ 0 :=
       (pow_shiftRight_ne_zero j _).mpr hq

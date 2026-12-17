@@ -124,7 +124,7 @@ theorem commute_conj_of_generation {G : Type*} [Group G] (N B₁ : Subgroup G) (
       rcases hy with hy | hy
       · exact hB₁N hy
       · rw [hgen']
-        exact mem_sup_right hy
+        exact Subgroup.mem_sup_right hy
     have hS : B₁ ⊔ C' ≤ (Subgroup.centralizer ({t * y * t} : Set G)).comap
         (MulAut.conj u).toMonoidHom := by
       refine sup_le (fun x hx => ?_) (fun x hx => ?_)

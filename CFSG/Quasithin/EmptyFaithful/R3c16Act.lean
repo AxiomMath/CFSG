@@ -41,7 +41,7 @@ theorem comm_of_quot_comm {L V₂ Yp : Subgroup G} (hYN : Yp ≤ Subgroup.normal
     rw [← hker]
     exact h1
   have h3 : ((a₀ * v₀ * a₀⁻¹ * v₀⁻¹ : ↥L) : G) ∈ centerOf L :=
-    SBc2.mem_centerOf_iff_center.mpr h2
+    C35Pf.mem_centerOf_iff.mpr h2
   have h4 : ((a₀ * v₀ * a₀⁻¹ * v₀⁻¹ : ↥L) : G) ∈ V₂ := by
     have h5 : (a₀ : G) * v₀ * (a₀ : G)⁻¹ ∈ V₂ :=
       (Subgroup.mem_normalizer_iff.mp (hYN ha) (v₀ : G)).mp hv

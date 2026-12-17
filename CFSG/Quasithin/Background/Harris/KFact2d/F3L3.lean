@@ -15,8 +15,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.SzOneV2d
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,7 +57,7 @@ theorem g_blockzero {g : Matrix (Fin 3) (Fin 3) (ZMod p)} (hp2 : p ≠ 2)
     (h : g * ((zt p : SL(3, ZMod p)) : Matrix (Fin 3) (Fin 3) (ZMod p)) =
       ((zt p : SL(3, ZMod p)) : Matrix (Fin 3) (Fin 3) (ZMod p)) * g) :
     g 0 2 = 0 ∧ g 1 2 = 0 ∧ g 2 0 = 0 ∧ g 2 1 = 0 := by
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   rw [coe_zt] at h
   have e02 := congrFun (congrFun h 0) 2
   have e12 := congrFun (congrFun h 1) 2

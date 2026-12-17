@@ -120,7 +120,7 @@ private theorem zkg_neg_ne_one (hp : p ≠ 2) (hn : 3 ≤ Module.finrank (ZMod p
   rw [LinearEquiv.neg_apply] at hx
   have h3 : x + x = 0 := by simpa using (congrArg (fun y => x + y) hx).symm
   have h2 : (2 : ZMod p) • x = 0 := by rw [two_smul, h3]
-  exact absurd ((smul_eq_zero_iff_left hx0).mp h2) (wSlpmC_two_ne_zero hp)
+  exact absurd ((smul_eq_zero_iff_left hx0).mp h2) (two_ne_zero_of_ne_two hp)
 
 private theorem zkg_two_le_natCard_center (hp : p ≠ 2) (hn : 3 ≤ Module.finrank (ZMod p) U)
     (hneg : (LinearEquiv.neg (ZMod p) : U ≃ₗ[ZMod p] U) ∈ A) :

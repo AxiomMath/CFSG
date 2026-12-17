@@ -112,9 +112,6 @@ theorem gen_sep {n b c : ℕ} (hn : 7 ≤ n) (hbc : b < c) (hcn : c < n) {dg : �
     refine finish_arith hd'1 δ ε hε fun k => ?_
     exact key_arith hn hd'1 h2d' (hδ k) (hε k) (hq k)
 
-theorem getD_ofFn4 (v : Fin Tag.F4.rank → ℤ) (k : Fin Tag.F4.rank) : (List.ofFn v).getD k 0 = v k := by
-  simp [List.getD_eq_getElem?_getD]
-
 theorem vclassEq_false {M a dg : ℕ} {β β' γ γ' : List ℤ}
     (h : vclassEq M a dg β β' γ γ' = false) :
     ∃ k < 4, ¬ ((M : ℤ) ∣ (a : ℤ) * (β.getD k 0 - β'.getD k 0) -

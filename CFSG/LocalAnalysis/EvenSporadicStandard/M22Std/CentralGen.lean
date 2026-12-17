@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.CentralFinal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.XbarGen
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -15,7 +16,7 @@ theorem eq_one_of_mem_oddCore_centralizer_gen {A : Type} [Group A] [Finite A] [I
     (e : centralizer ({z} : Set X) ≃* Multiplicative (ZMod 2) × A)
     {c : X} (hc : c ∈ centralizer ({z} : Set X)) (hcO : c ∈ fusionOddCore X) : c = 1 := by
   classical
-  have hOodd : Odd (Nat.card (fusionOddCore X)) := natCard_fusionOddCore_odd X
+  have hOodd : Odd (Nat.card (fusionOddCore X)) := CGT.Timmesfeld75.odd_card_fusionOddCore X
   have hCbot : fusionOddCore (centralizer ({z} : Set X)) = ⊥ :=
     fusionOddCore_eq_bot_of_equiv e (fusionOddCore_prod_eq_bot_of_simple hAe)
   have hnormal : ((fusionOddCore X).comap (centralizer ({z} : Set X)).subtype).Normal :=

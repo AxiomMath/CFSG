@@ -145,7 +145,7 @@ theorem twE6RootTransport_of_pieces (hlongR : TwE6LongRootStmt) (hstdP : TwE6Std
     obtain ⟨hk, -⟩ := hα
     exact hk.1
   have hwA : w ∈ adjointGroup Tag.E6 GGL :=
-    sup_le (CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup)
+    sup_le (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup)
       (CFSG.LieType.Chevalley.rootSpan_le_adjointGroup GGL _) hw
   have hg0 : B.Δ.g0⁻¹ ∈ adjointGroup Tag.E6 GGL := inv_mem B.Δ.g0_mem
   have hq : B.Δ.q = 2 ^ f := by

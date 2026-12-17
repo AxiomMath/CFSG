@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4ConnDefs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -9,21 +10,6 @@ namespace CFSG.CGT.PushingUpLit.SolKNA.R4.RonanRes
 
 open CFSG CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Q3.TL4
-
-theorem expo_quat_pow_two_mul {n : ℕ} [NeZero n] (hn : 2 ∣ n) (x : QuaternionGroup n) :
-    x ^ (2 * n) = 1 := by
-  cases x with
-  | a i =>
-    have h : orderOf (QuaternionGroup.a i : QuaternionGroup n) ∣ 2 * n := by
-      rw [QuaternionGroup.orderOf_a]
-      exact Nat.div_dvd_of_dvd (Nat.gcd_dvd_left _ _)
-    exact orderOf_dvd_iff_pow_eq_one.1 h
-  | xa i =>
-    have h : orderOf (QuaternionGroup.xa i : QuaternionGroup n) ∣ 2 * n := by
-      rw [QuaternionGroup.orderOf_xa]
-      obtain ⟨k, hk⟩ := hn
-      exact ⟨k, by omega⟩
-    exact orderOf_dvd_iff_pow_eq_one.1 h
 
 theorem two_elt_pow_eq_one_of_mem {r : ℕ} (hr : 3 ≤ r) {X : Type} [Group X] [Finite X]
     {Φ : Set (Subgroup X)} (hΦ : TypeRFam r Φ) {A : Subgroup X} (hA : A ∈ Φ) {c : X} (hc : c ∈ A)
@@ -41,7 +27,7 @@ theorem two_elt_pow_eq_one_of_mem {r : ℕ} (hr : 3 ≤ r) {X : Type} [Group X] 
   have h1 : (⟨c, hcP⟩ : ↥((S : Subgroup A).map A.subtype)) ^ (2 * 2 ^ (r - 2)) = 1 := by
     apply e.injective
     rw [map_pow, map_one]
-    exact expo_quat_pow_two_mul hn _
+    exact quat_pow_eq_one hn _
   have h2 : c ^ (2 * 2 ^ (r - 2)) = 1 := by
     simpa using congrArg Subtype.val h1
   have h3 : 2 * 2 ^ (r - 2) = 2 ^ (r - 1) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PipeNative
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBase
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -13,17 +14,6 @@ section Tables
 
 variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
 
-theorem eq_of_tab_eq [FaithfulSMul Γ (Fin n)] {x y : Γ} (h : tab n x = tab n y) : x = y := by
-  have hact : ∀ p, act n x p = act n y p := fun p => by simp only [act, h]
-  have h1 : x⁻¹ * y = 1 := by
-    apply base_of_faithful (n := n)
-    intro b hb
-    have hb' : b < n := List.mem_range.mp hb
-    rw [act_mul _ _ hb', ← hact b, ← act_mul _ _ hb', inv_mul_cancel, act_one hb']
-  exact inv_mul_eq_one.mp h1
-
-theorem tab_length (g : Γ) : (tab n g).length = n := by simp [tab]
-
 theorem getD_toList_eq (ta : Array ℕ) (l : List ℕ) (h : l = ta.toList) (p : ℕ) :
     l.getD p 0 = ta.getD p 0 := by
   subst h
@@ -33,9 +23,9 @@ theorem tab_inv_of_inv (a : Γ) (ta tai : Array ℕ) (hta : tab n a = ta.toList)
     (hsz : tai.size = n) (hinv : ∀ q < n, tai.getD (ta.getD q 0) 0 = q) :
     tab n a⁻¹ = tai.toList := by
   apply List.ext_getElem
-  · simp [tab_length, hsz]
+  · simp [KC.ConjCount.tab_length, hsz]
   · intro q h1 h2
-    have hq : q < n := by simpa [tab_length] using h1
+    have hq : q < n := by simpa [KC.ConjCount.tab_length] using h1
     have e1 : (tab n a⁻¹)[q] = act n a⁻¹ q := by
       simp [act, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h1]
     have hlt : act n a⁻¹ q < n := act_lt _ hq
@@ -72,12 +62,6 @@ theorem treeR_succ {N i : ℕ} (hv : treeValid N par gen) (hi : i < N) (hi0 : 0 
   conv_lhs => rw [treeR]
   rw [dite_eq_left_of_eq_true (eq_true ⟨hi0, this⟩)]
 
-theorem tab_one : tab n (1 : Γ) = List.range n := by
-  apply List.ext_getElem
-  · simp [tab_length]
-  · intro i h1 h2
-    simp [tab]
-
 theorem tab_gen (a b : Γ) (ta tb : Array ℕ) (hta : tab n a = ta.toList) (htb : tab n b = tb.toList)
     (c : ℕ) : tab n (if c = 0 then a else b) = (if c = 0 then ta else tb).toList := by
   split_ifs <;> assumption
@@ -96,7 +80,7 @@ theorem treeTabs_spec {N : ℕ} {a b : Γ} {ta tb par gen : Array ℕ} (hta : ta
     intro i hi
     have : i = 0 := by omega
     subst this
-    simp [treeR_zero, tab_one]
+    simp [treeR_zero, Quasithin.A312M24.tab_one_L]
   | succ m ih =>
     intro hm
     obtain ⟨hsz, hent⟩ := ih (by omega)
@@ -126,10 +110,10 @@ theorem treeTabs_spec {N : ℕ} {a b : Γ} {ta tb par gen : Array ℕ} (hta : ta
     refine ⟨by simp [hsz], ?_⟩
     intro i hi
     rcases Nat.lt_succ_iff_lt_or_eq.1 (Nat.lt_succ_of_le hi) with hlt | rfl
-    · rw [getElem!_push_lt' _ _ (by omega)]
+    · rw [arr_getElem!_push_lt _ _ (by omega)]
       exact hent i (by omega)
     · rw [show m + 1 = acc.size by omega]
-      rw [getElem!_push_self']
+      rw [KS.PK.push_getElem!_eq]
 
 theorem treeInvTabs_spec {N : ℕ} {a b : Γ} {tai tbi par gen : Array ℕ}
     (htai : tab n a⁻¹ = tai.toList) (htbi : tab n b⁻¹ = tbi.toList) (hv : treeValid N par gen) :
@@ -145,7 +129,7 @@ theorem treeInvTabs_spec {N : ℕ} {a b : Γ} {tai tbi par gen : Array ℕ}
     intro i hi
     have : i = 0 := by omega
     subst this
-    simp [treeR_zero, tab_one]
+    simp [treeR_zero, Quasithin.A312M24.tab_one_L]
   | succ m ih =>
     intro hm
     obtain ⟨hsz, hent⟩ := ih (by omega)
@@ -180,10 +164,10 @@ theorem treeInvTabs_spec {N : ℕ} {a b : Γ} {tai tbi par gen : Array ℕ}
     refine ⟨by simp [hsz], ?_⟩
     intro i hi
     rcases Nat.lt_succ_iff_lt_or_eq.1 (Nat.lt_succ_of_le hi) with hlt | rfl
-    · rw [getElem!_push_lt' _ _ (by omega)]
+    · rw [arr_getElem!_push_lt _ _ (by omega)]
       exact hent i (by omega)
     · rw [show m + 1 = acc.size by omega]
-      rw [getElem!_push_self']
+      rw [KS.PK.push_getElem!_eq]
 
 end Tables
 

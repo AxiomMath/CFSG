@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.PhanDn.Solid
 import all CFSG.ClassicalInvolution.Phan.PhanDn.FlipSpace
 import all CFSG.ClassicalInvolution.Phan.PhanDn.Perp
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -13,19 +14,6 @@ open CFSG.ClassicalGroups.Unitary
 open CFSG.ClassicalInvolution.Phan
 
 variable {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
-
-private theorem two_eq_zero_of_card_eq_four (hK : Nat.card K = 4) : (2 : K) = 0 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 4 := by rw [Fintype.card_eq_nat_card, hK]
-  have h4 : (4 : K) = 0 := by
-    have h := FiniteField.cast_card_eq_zero (K := K)
-    rw [hcard] at h
-    simpa using h
-  have h22 : (2 : K) * 2 = 0 := by
-    rw [← h4]
-    norm_num
-  exact mul_self_eq_zero.mp h22
 
 private theorem eq_zero_or_one_of_fixed (hσ : IsUnitaryInvolution σ) (hK : Nat.card K = 4)
     {x : K} (hx : σ x = x) : x = 0 ∨ x = 1 := by
@@ -56,7 +44,7 @@ private theorem exists_omega (hσ : IsUnitaryInvolution σ) (hK : Nat.card K = 4
     ∃ ω : K, σ ω = ω ^ 2 ∧ ω ^ 2 + ω + 1 = 0 := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
   have : Fintype K := Fintype.ofFinite K
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card_eq_four hK
+  have h2 : (2 : K) = 0 := two_eq_zero_of_natCard hK
   have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
   obtain ⟨ω, hω⟩ := hσ.exists_ne
   have hω0 : ω ≠ 0 := fun h => hω (by rw [h, map_zero])
@@ -120,7 +108,7 @@ private theorem exists_fixed_decomp (hσ : IsUnitaryInvolution σ) (hK : Nat.car
     {U : Submodule K (Fin n ⊕ Fin n → K)} (hU : dFlipSub σ U = U)
     {v : Fin n ⊕ Fin n → K} (hv : v ∈ U) :
     ∃ s ∈ U, ∃ t ∈ U, dFlip σ s = s ∧ dFlip σ t = t ∧ v = s + ω • t := by
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card_eq_four hK
+  have h2 : (2 : K) = 0 := two_eq_zero_of_natCard hK
   have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
   have hsum : ω ^ 2 + ω = 1 := by
     have h : ω ^ 2 + ω = -1 := by linear_combination hω
@@ -243,7 +231,7 @@ private theorem le_qPerp_of_forall_quadPlus_add_ne_one (hσ : IsUnitaryInvolutio
     (hcon : ∀ t ∈ U, dFlip σ t = t → polar (quadPlus n K) x t = 0 →
       quadPlus n K (y + t) ≠ 1) :
     U ⊓ qPerp n K (K ∙ x) ≤ qPerp n K (U ⊓ qPerp n K (K ∙ x)) := by
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card_eq_four hK
+  have h2 : (2 : K) = 0 := two_eq_zero_of_natCard hK
   have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
   have hxmem : x ∈ (K ∙ x : Submodule K (Fin n ⊕ Fin n → K)) :=
     Submodule.mem_span_singleton_self x
@@ -334,7 +322,7 @@ private theorem exists_fixed_polar_eq_zero_quadPlus_eq_one (hσ : IsUnitaryInvol
     {x : Fin n ⊕ Fin n → K} (hxU : x ∈ U) (hxfix : dFlip σ x = x)
     (hxq : quadPlus n K x = 1) {y : Fin n ⊕ Fin n → K} (hyfix : dFlip σ y = y) :
     ∃ t ∈ U, dFlip σ t = t ∧ polar (quadPlus n K) x t = 0 ∧ quadPlus n K (y + t) = 1 := by
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card_eq_four hK
+  have h2 : (2 : K) = 0 := two_eq_zero_of_natCard hK
   have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
   have hx0 : x ≠ 0 := by
     rintro rfl
@@ -368,7 +356,7 @@ theorem exists_isFlipflopPt_le_of_card_eq_four (hσ : IsUnitaryInvolution σ)
   obtain ⟨y₀, hy₀U, hy₀fix, hxy₀⟩ := exists_fixed_polar_eq_one hσ hK hU hxfix hxperp
   obtain ⟨t, htU, htfix, hxt, hyt⟩ :=
     exists_fixed_polar_eq_zero_quadPlus_eq_one hσ hK hU hrad hxU hxfix hxq hy₀fix
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card_eq_four hK
+  have h2 : (2 : K) = 0 := two_eq_zero_of_natCard hK
   have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
   have hyU : y₀ + t ∈ U := U.add_mem hy₀U htU
   have hxy : polar (quadPlus n K) x (y₀ + t) = 1 := by

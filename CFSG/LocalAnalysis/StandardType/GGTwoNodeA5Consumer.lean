@@ -176,34 +176,10 @@ theorem ggTwoNodeIndepAtK_a5 (hAll : LR6A5All) (hOrbK : GGResCentBoundNbrInput)
     exact hOrbK G p B Bs x L D J y K hH hy
   exact ggJoin_weyl_a5 hAll hp3 hH.2.2.2.1 hy hA hstab hLrefl hmove e hφ hrefl hAK F
 
-private lemma a5C_row_facts {p : ℕ} {J X : LargeEvenLabel} (h : ggRowTwoNode p J X)
-    (htag : X.tag = .A ∨ X.tag = .twA) :
-    J.rank + 2 = X.rank ∧ p ∣ X.rank + 1 ∧ (J.tag = .A ∨ J.tag = .twA) := by
-  rcases h with ⟨hJ, -, hd, hX⟩ | ⟨hJ, -, hd, hX⟩ | ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩
-  · subst hX
-    exact ⟨rfl, by simpa using hd, Or.inl hJ⟩
-  · subst hX
-    exact ⟨rfl, by simpa using hd, Or.inr hJ⟩
-  · exfalso
-    have hE : X.tag = .E6 := by rw [hX]
-    rcases htag with h | h <;> rw [hE] at h <;> exact absurd h (by decide)
-  · exfalso
-    have hE : X.tag = .twE6 := by rw [hX]
-    rcases htag with h | h <;> rw [hE] at h <;> exact absurd h (by decide)
-
-private lemma a5C_lambda2_rank_lower {lab : LargeEvenLabel} (h : LargeEvenInLambda2 lab)
-    (htag : lab.tag = .A ∨ lab.tag = .twA) : 1 ≤ lab.rank := by
-  rcases h with ⟨-, h⟩
-  rcases htag with hA | hA
-  · rw [hA] at h
-    exact h.1
-  · rw [hA] at h
-    omega
-
 private lemma a5C_rank_five {J X : LargeEvenLabel} (hJΛ : LargeEvenInLambda2 J) (h : ggRowTwoNode 3 J X)
     (htag : X.tag = .A ∨ X.tag = .twA) (hsmall : X.rank < (if 3 = 3 then 8 else 9)) : X.rank = 5 := by
   obtain ⟨hrank, hpN, hJtag⟩ := a5C_row_facts h htag
-  have hJrank : 1 ≤ J.rank := a5C_lambda2_rank_lower hJΛ hJtag
+  have hJrank : 1 ≤ J.rank := l05nPlB1_rank_A hJΛ hJtag
   have hlt : X.rank < 8 := by simpa using hsmall
   obtain ⟨k, hk⟩ := hpN
   omega

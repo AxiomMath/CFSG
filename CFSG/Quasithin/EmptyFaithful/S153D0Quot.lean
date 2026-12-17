@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.EmptyFaithful.S153Cases
 public import CFSG.Quasithin.EmptyFaithful.S153DGen2
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -161,7 +162,7 @@ theorem struct_of_le (h113 : StageLemma14113) (h : Hyp153 G T Mc M) {X : Subgrou
     obtain ⟨e⟩ := he
     exact ⟨φ.trans e⟩
   · right
-    exact A36B.isPOnePlusTwo_of_mulEquiv φ.symm hp
+    exact isPOnePlusTwo_of_mulEquiv φ.symm hp
 
 end Hyp153
 

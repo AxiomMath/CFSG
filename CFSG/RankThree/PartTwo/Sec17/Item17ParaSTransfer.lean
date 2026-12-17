@@ -7,6 +7,12 @@ import CFSG.Quasithin.Background.A318PC7
 import CFSG.RankThree.PartTwo.Sec13.Item136Transfer
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaTools
 public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Basic
 
 public section
 
@@ -39,17 +45,6 @@ theorem mem_thetaQuotCentralizer_iff {g : G} :
     induction y using QuotientGroup.induction_on with
     | H x => exact h x
 
-theorem mem_thetaQuotCentralizer_of_commute {g : G} (hg : ∀ x ∈ L, g * x = x * g) :
-    g ∈ Sec4.thetaQuotCentralizer L := by
-  have hgN : g ∈ Subgroup.normalizer (L : Set G) :=
-    Subgroup.mem_normalizer_fintype fun x hx => by
-      rw [hg x hx, mul_inv_cancel_right]
-      exact hx
-  refine mem_thetaQuotCentralizer_iff.mpr ⟨hgN, fun x => ?_⟩
-  congr 1
-  apply Subtype.ext
-  rw [Subgroup.normalizerMonoidHom_apply_apply_coe, hg x x.2, mul_inv_cancel_right]
-
 theorem exists_inv_mul_mem_thetaQuotCentralizer_of_sylow
     (h415 : Sec4.Item4_15)
     (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
@@ -60,7 +55,7 @@ theorem exists_inv_mul_mem_thetaQuotCentralizer_of_sylow
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ := by
     obtain ⟨φJ⟩ := hJ
-    exact center_eq_bot_of_mulEquiv φJ (KFacts.KS14.center_nativeJ2_eq_bot h415)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φJ (KFacts.KS14.center_nativeJ2_eq_bot h415)
   obtain ⟨S', rfl⟩ := hS
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) with hπ
   set ρ' : Subgroup.normalizer (L : Set G) := ⟨ρ, hρL⟩ with hρ'
@@ -143,13 +138,13 @@ theorem commutator_mem_of_hj
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ := by
     obtain ⟨φJ⟩ := hJ
-    exact center_eq_bot_of_mulEquiv φJ (KFacts.KS14.center_nativeJ2_eq_bot h415)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φJ (KFacts.KS14.center_nativeJ2_eq_bot h415)
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) with hπ
   set Y := T ⊓ Sec4.thetaQuotCentralizer L with hYdef
   have hcA : c ∈ A := hAeq ▸ (le_sup_left : Subgroup.zpowers c ≤ _) (Subgroup.mem_zpowers c)
   have hcL : ∀ x ∈ L, c * x = x * c := fun x hx =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hLc hx)).symm
-  have hcY : c ∈ Y := ⟨hAT hcA, mem_thetaQuotCentralizer_of_commute hcL⟩
+  have hcY : c ∈ Y := ⟨hAT hcA, Ronan138S.mem_thetaQuotCentralizer_of_commute hcL⟩
   set S' := (T ⊓ L).subgroupOf L with hS'
   have hS'3 : IsPGroup 3 S' := (hT3.to_le inf_le_left).comap_of_injective L.subtype
     L.subtype_injective
@@ -214,13 +209,13 @@ theorem commutator_mem_of_hj
     rw [← hr3]
     exact pow_orderOf_eq_one r
   have hYcomm : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a := fun a ha b hb =>
-    Sec13.mul_comm_of_isCyclic (P := Y) ha hb
+    Sec13.mul_comm_of_isCyclic (W := Y) ha hb
   have hdecomp : ∀ t ∈ T, ∃ s ∈ T ⊓ L, s⁻¹ * t ∈ Y := by
     intro t ht
     obtain ⟨k, hk⟩ := hT3 ⟨t, ht⟩
     have htk : t ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have htS : t ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-      le_normalizer_inf (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer ht))
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer ht))
         (Subgroup.zpowers_le.mpr (hTL ht)) (Subgroup.mem_zpowers t)
     obtain ⟨s, hs, hsY⟩ :=
       exists_inv_mul_mem_thetaQuotCentralizer_of_sylow h415 hJ hS (hTL ht) htS htk
@@ -269,7 +264,7 @@ theorem exists_conj_eq_inv_of_weaklyClosed (hsimple : IsSimpleGroup G)
     omega
   have hCN : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun x hx =>
-    Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer hx
+    mem_normalizer_zpowers_uc6b hx
   have hNC : ∀ g ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G), g * c * g⁻¹ = c := by
     intro g hg
     have hmem : g * c * g⁻¹ ∈ Subgroup.zpowers c :=

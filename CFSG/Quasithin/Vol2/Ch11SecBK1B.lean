@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKA2
 public import CFSG.Quasithin.Vol2.Ch11SecAKA8
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,7 +17,7 @@ theorem factParSp4_holds : FactParSp4 := by
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have hK4 := CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four
-    (KGNat.four_le_card hn hK)
+    (four_le_card hn hK)
   have hpt := KGNat.factPointSp4_holds K n hn hK W hW H (fixV H) π hπ P hP U hU
   have ha : ∀ h ∈ perfectCore (H ⊓ Ch11.SecA.stabW U), ∀ u ∈ U, h u = u :=
     KGNat.fix_of_perfect (perfectCore_perfect _)

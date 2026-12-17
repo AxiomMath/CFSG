@@ -28,7 +28,7 @@ theorem exists_le_of_le_sSup {G : Type*} [Group G] [Finite G]
       intro himages
       exact hnotLe (le_of_coprime_kernel_map_le p q (QuotientGroup.mk'_surjective core)
         hcoprime L N hL (hsubnormal N hN) himages)
-    have himageSubnormal := Components.chain_of_mathlib_subnormal
+    have himageSubnormal := Open.IsSubnormal.of_mathlib
       ((hsubnormal N hN).map (QuotientGroup.mk'_surjective core))
     have hcommutes := (LocalComponents.subnormal_contains_or_commutes image (N.map q)
       himageComponent himageSubnormal).resolve_left hnotImageLe
@@ -97,7 +97,7 @@ theorem p_component_quasisimplicity_subnormal_join {X : Type*} [Group X] [Finite
     (by rw [hjoin]; exact le_top)
   have hrestricted := pComponent_restrict_overgroup p hL hcontained
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hcontained).symm
+    (Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hcontained).symm
       (CatalogueBAlternating.quasisimple_iff_native.mp
         (hquasisimple i (L.subgroupOf (N i)) hrestricted)))
 

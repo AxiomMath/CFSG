@@ -1,28 +1,13 @@
 module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.R2No
-
-theorem mem_normalizer_of_inv_conj_le {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hinj : Function.Injective (MulAut.conj g⁻¹).toMonoidHom := (MulAut.conj g⁻¹).injective
-  have hle : H.map (MulAut.conj g⁻¹).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    show g⁻¹ * x * g⁻¹⁻¹ ∈ H
-    rw [inv_inv]
-    exact h x hx
-  have hcard : Nat.card H ≤ Nat.card (H.map (MulAut.conj g⁻¹).toMonoidHom) :=
-    (Subgroup.card_map_of_injective hinj).ge
-  have heq : H.map (MulAut.conj g⁻¹).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle hcard
-  have hg : g⁻¹ ∈ Subgroup.normalizer (H : Set G) := by
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    exact heq
-  have hg' := inv_mem hg
-  rwa [inv_inv] at hg'
 
 theorem exists_mem_normalizer_of_isSylowOf {G : Type*} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {K R : Subgroup G} (hR : CFSG.ABGLocalTools.IsSylowOf p R K) {m : G}
@@ -42,7 +27,7 @@ theorem exists_mem_normalizer_of_isSylowOf {G : Type*} [Group G] [Finite G] {p :
   obtain ⟨P₁, hP₁⟩ := hR.exists_sylow_eq_subgroupOf
   obtain ⟨P₂, hP₂⟩ := hR₂S.exists_sylow_eq_subgroupOf
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq K P₁ P₂
-  refine ⟨(c : G), c.2, mem_normalizer_of_inv_conj_le fun y hy => ?_⟩
+  refine ⟨(c : G), c.2, StandardType.mem_normalizer_of_forall_conj_mem fun y hy => ?_⟩
   have h1 : (⟨y, hRK hy⟩ : K) ∈ (P₁ : Subgroup K) := by
     rw [hP₁, Subgroup.mem_subgroupOf]
     exact hy
@@ -57,29 +42,6 @@ theorem exists_mem_normalizer_of_isSylowOf {G : Type*} [Group G] [Finite G] {p :
     group
   rw [e]
   exact hz
-
-theorem exists_conj_mem_of_isSylowOf {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {W R : Subgroup G} (hR : CFSG.ABGLocalTools.IsSylowOf p R W) {w : G} (hw : w ∈ W)
-    (hw3 : ∃ k : ℕ, w ^ p ^ k = 1) : ∃ g ∈ W, g * w * g⁻¹ ∈ R := by
-  obtain ⟨k, hk⟩ := hw3
-  obtain ⟨Q, hQ⟩ := hR
-  obtain ⟨x, hxw⟩ : ∃ x : W, (x : G) = w := ⟨⟨w, hw⟩, rfl⟩
-  have hxk : x ^ p ^ k = 1 := Subtype.ext (by simpa [hxw] using hk)
-  have hpp : p.Prime := Fact.out
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow hpp).mp (orderOf_dvd_of_pow_eq_one hxk)
-  have hP : IsPGroup p (Subgroup.zpowers x) :=
-    IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers]; exact hm)
-  obtain ⟨Q', hQ'⟩ := hP.exists_le_sylow
-  have hxQ' : x ∈ (Q' : Subgroup W) := hQ' (Subgroup.mem_zpowers x)
-  have hex : ∃ g : W, g • Q' = Q := MulAction.IsPretransitive.exists_smul_eq Q' Q
-  obtain ⟨g, hg⟩ := hex
-  have hmem : MulAut.conj g • x ∈ (Q : Subgroup W) := by
-    rw [← hg, Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul x (MulAut.conj g) (Q' : Subgroup W) hxQ'
-  have hmem' : g * x * g⁻¹ ∈ (Q : Subgroup W) := hmem
-  refine ⟨(g : G), g.2, ?_⟩
-  rw [← hQ, Subgroup.mem_map]
-  exact ⟨g * x * g⁻¹, hmem', by simp [hxw]⟩
 
 theorem conj_mem_closure_pow_three {G : Type*} [Group G] {R : Subgroup G} {g : G} (hg : g ∈ R)
     {x : G} (hx : x ∈ Subgroup.closure {y : G | y ∈ R ∧ y ^ 3 = 1}) :
@@ -113,11 +75,6 @@ theorem le_normalizer_closure_pow_three {G : Type*} [Group G] {R : Subgroup G} :
     rw [e] at h'
     exact h'
 
-theorem conj_inv_eq_of_conj_eq {G : Type*} [Group G] {w b : G} (h : w * b * w⁻¹ = b) :
-    w⁻¹ * b * w = b := by
-  calc w⁻¹ * b * w = w⁻¹ * (w * b * w⁻¹) * w := by rw [h]
-    _ = b := by group
-
 @[expose] def K0 {G : Type*} [Group G] (A B : Subgroup G) : Subgroup G where
   carrier := {w | w ∈ Subgroup.normalizer (A : Set G) ∧ (∀ b ∈ B, w * b * w⁻¹ = b) ∧
     ∀ t ∈ A, t⁻¹ * (w⁻¹ * t * w) ∈ B}
@@ -132,7 +89,7 @@ theorem conj_inv_eq_of_conj_eq {G : Type*} [Group G] {w b : G} (h : w * b * w⁻
       have h1 : t⁻¹ * (w1⁻¹ * t * w1) ∈ B := hB1 t ht
       have h2 : t⁻¹ * (w2⁻¹ * t * w2) ∈ B := hB2 t ht
       have h3 : w2⁻¹ * (t⁻¹ * (w1⁻¹ * t * w1)) * w2 = t⁻¹ * (w1⁻¹ * t * w1) :=
-        conj_inv_eq_of_conj_eq (hC2 _ h1)
+        conj_inv_of_cent (hC2 _ h1)
       have h4 : (t⁻¹ * (w2⁻¹ * t * w2)) * (w2⁻¹ * (t⁻¹ * (w1⁻¹ * t * w1)) * w2) ∈ B := by
         rw [h3]
         exact mul_mem h2 h1
@@ -152,7 +109,7 @@ theorem conj_inv_eq_of_conj_eq {G : Type*} [Group G] {w b : G} (h : w * b * w⁻
     refine ⟨inv_mem hN, ?_, ?_⟩
     · intro b hb
       rw [inv_inv]
-      exact conj_inv_eq_of_conj_eq (hC b hb)
+      exact conj_inv_of_cent (hC b hb)
     · intro t ht
       have ht' : w * t * w⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hN t).mp ht
       have h1 : (w * t * w⁻¹)⁻¹ * (w⁻¹ * (w * t * w⁻¹) * w) ∈ B := hB _ ht'

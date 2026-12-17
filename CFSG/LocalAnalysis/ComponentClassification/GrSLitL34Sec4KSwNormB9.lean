@@ -4,15 +4,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4KSwNormB8
 import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Fusion
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4KSwNormB7
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
@@ -50,14 +47,14 @@ theorem false_of_sq_witness
   have hT2 := GrS4.isPGroup_of_isSylowTwoIn hTsyl
   have hTM := hTsyl.1
   have htM := hTM htT
-  have hKt : conjugate K t ≠ K := fun e => htK (mem_normalizer_of_conjugate_eq e)
+  have hKt : conjugate K t ≠ K := fun e => htK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   have hKtK : conjugate K t ≤ coreActionKernel K :=
     HeSN.le_coreActionKernel_of_ne hKM (conjugate_le_of_mem hKM htM) hKc
       (isPComponent_conjugate_subgroupOf htM hKc) (Ne.symm hKt)
   have hKKt : K ≤ coreActionKernel (conjugate K t) :=
     HeSN.le_coreActionKernel_of_ne (conjugate_le_of_mem hKM htM) hKM
       (isPComponent_conjugate_subgroupOf htM hKc) hKc hKt
-  have hKper : ⁅K, K⁆ = K := commutator_eq_of_isPComponent hKM hKc
+  have hKper : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKM hKc
   obtain ⟨F, hFT, hF, w, hwT, hww, hwF, hwn⟩ := hwit
   have hfus : ∀ c : G, IsExtremalIn T (c⁻¹ * (v * v) * c) →
       c⁻¹ * (v * v) * c ∉ withKernel K := by
@@ -76,26 +73,26 @@ theorem false_of_sq_witness
   have hy1 : y ≠ 1 := fun h => hvv (by
     rw [show v * v = g * y * g⁻¹ by rw [hy]; group, h]
     group)
-  obtain ⟨m, hm, hma | hmb⟩ := hE3 y (mem_sup_left hyKK) hy2 hy1
+  obtain ⟨m, hm, hma | hmb⟩ := hE3 y (Subgroup.mem_sup_left hyKK) hy2 hy1
   ·
     have e : (g * m)⁻¹ * (v * v) * (g * m) = a := by
       rw [← hma, hy]
       group
-    exact hfus (g * m) (by rw [e]; exact haext) (by rw [e]; exact mem_sup_right haK)
+    exact hfus (g * m) (by rw [e]; exact haext) (by rw [e]; exact Subgroup.mem_sup_right haK)
   ·
-    obtain ⟨z₀, hz₀, hz₀2, hz₀c⟩ := GrS4.exists_center_involution_of_normal
+    obtain ⟨z₀, hz₀, hz₀2, hz₀c⟩ := exists_involution_center
       (hT2.to_le inf_le_left : IsPGroup 2 ↥(T ⊓ conjugate K t)) le_rfl le_normalizer
       (inf_conjugate_ne_bot hKM hKc hTsyl htM)
     have hz₀T := (mem_inf.mp hz₀).1
     have hz₀Kt := (mem_inf.mp hz₀).2
     set z₁ : G := t * z₀ * t⁻¹ with hz₁
-    have hz₁K : z₁ ∈ K := mem_conjugate_iff.mp hz₀Kt
+    have hz₁K : z₁ ∈ K := SolAltLit.mem_conjugate_iff_conj.mp hz₀Kt
     have hz₁T : z₁ ∈ T := mul_mem (mul_mem htT hz₀T) (inv_mem htT)
     have hz₁c : ∀ e ∈ T ⊓ K, e * z₁ = z₁ * e := by
       intro e he
       have h1 : t⁻¹ * e * t ∈ T ⊓ conjugate K t := mem_inf.mpr
         ⟨mul_mem (mul_mem (inv_mem htT) (mem_inf.mp he).1) htT, by
-          rw [mem_conjugate_iff, show t * (t⁻¹ * e * t) * t⁻¹ = e by group]
+          rw [SolAltLit.mem_conjugate_iff_conj, show t * (t⁻¹ * e * t) * t⁻¹ = e by group]
           exact (mem_inf.mp he).2⟩
       have h2 := hz₀c _ h1
       calc e * z₁ = t * (t⁻¹ * e * t * z₀) * t⁻¹ := by rw [hz₁]; group
@@ -129,8 +126,8 @@ theorem false_of_sq_witness
     have hy₀1 : y₀ ≠ 1 := fun h => by
       have h1 : z₀ = z₁⁻¹ := eq_inv_of_mul_eq_one_left h
       exact hz₀1 (hodd1 z₀ hz₀T (h1 ▸ inv_mem hz₁K) (hKtK hz₀Kt))
-    have hy₀KK : y₀ ∈ K ⊔ conjugate K t := mul_mem (mem_sup_right hz₀Kt) (mem_sup_left hz₁K)
-    obtain ⟨m₀, hm₀, hm₀a | hm₀b⟩ := hE3 y₀ (mem_sup_left hy₀KK) hy₀2 hy₀1
+    have hy₀KK : y₀ ∈ K ⊔ conjugate K t := mul_mem (Subgroup.mem_sup_right hz₀Kt) (Subgroup.mem_sup_left hz₁K)
+    obtain ⟨m₀, hm₀, hm₀a | hm₀b⟩ := hE3 y₀ (Subgroup.mem_sup_left hy₀KK) hy₀2 hy₀1
     ·
       exfalso
       have h1 : y₀ ∈ coreActionKernel (conjugate K m₀⁻¹) := by
@@ -160,7 +157,7 @@ theorem false_of_sq_witness
         rwa [show z⁻¹ * a * (t⁻¹ * a * t) * (z'⁻¹ * a * (t⁻¹ * a * t))⁻¹ = z⁻¹ * z' by group]
           at h1
       have hdodd : Odd (orderOf (z⁻¹ * z')) :=
-        (UnbalancedCorr.odd_card_map_pPrimeCore M).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hd)
+        (UnbalancedGS.odd_card_map_pPrimeCore_two M).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hd)
       obtain ⟨k, hk⟩ := CatFactsL4U4.exists_conj_of_mul_odd hzz hz'z' hdodd
       set d : G := (z⁻¹ * z') ^ k with hd'
       set c : G := g * m * d⁻¹ * m₀⁻¹ with hc

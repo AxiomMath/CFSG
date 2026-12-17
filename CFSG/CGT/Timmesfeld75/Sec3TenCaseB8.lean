@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec3TenCaseB7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,26 +13,6 @@ open CFSG.Open
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] {T T₁ : Subgroup G}
-
-theorem mem_normalizer_of_commute {K : Subgroup G} {e : G} (h : ∀ y ∈ K, e * y = y * e) :
-    e ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [mul_inv_eq_iff_eq_mul.2 (h x hx)]
-    exact hx
-  · intro hx
-    have h1 := h _ hx
-    have : x = e * x * e⁻¹ := by
-      have h2 : e⁻¹ * (e * x * e⁻¹) * e = e * x * e⁻¹ := by
-        calc e⁻¹ * (e * x * e⁻¹) * e = e⁻¹ * ((e * x * e⁻¹) * e) := by group
-          _ = e⁻¹ * (e * (e * x * e⁻¹)) := by rw [← h1]
-          _ = e * x * e⁻¹ := by group
-      calc x = e⁻¹ * (e * x * e⁻¹) * e := by group
-        _ = e * x * e⁻¹ := h2
-    rw [this]
-    exact hx
 
 theorem Sec3.false_of_caseB [Finite G] [IsSimpleGroup G] (h214 : Lemma214)
     (hInv : InvolutionClassInput) (hSz : Section3SzInput) (hExc : Sec3TenExceptional)
@@ -52,12 +35,12 @@ theorem Sec3.false_of_caseB [Finite G] [IsSimpleGroup G] (h214 : Lemma214)
     Subgroup.normalizer (T : Set G) ⊓ Subgroup.normalizer (normIn T T₁ : Set G)
   have hL₁N : normIn T₁ T ≤ Nsub := by
     intro e he
-    refine ⟨(mem_normIn.1 he).2, mem_normalizer_of_commute fun l hl => ?_⟩
+    refine ⟨(mem_normIn.1 he).2, normalizer_of_commute fun l hl => ?_⟩
     exact (hS.cfg.comm_L_L₁ hl he).symm
   have haA : Subgroup.zpowers a ≤ Nsub := Subgroup.zpowers_le.2 ⟨haN, haNL⟩
   obtain ⟨k, hkN, S, hS2, hSN, hAS, hBS⟩ := exists_two_group_conj_le
     (isPGroup_two_zpowers_of_mul_self haa)
-    (isPGroup_two_of_isElemAbelian (isElemAbelian_of_le hS.cfg.wc₁.1 (normIn_le T₁ T)))
+    (Quasithin.G92.isPGroup_two_of_elem (Quasithin.S153D.isElemAbelian_mono_152 hS.cfg.wc₁.1 (normIn_le T₁ T)))
     haA hL₁N
   have hkT : k ∈ Subgroup.normalizer (T : Set G) := (hkN : k ∈ Nsub).1
   have hkL : k ∈ Subgroup.normalizer (normIn T T₁ : Set G) := (hkN : k ∈ Nsub).2
@@ -66,7 +49,7 @@ theorem Sec3.false_of_caseB [Finite G] [IsSimpleGroup G] (h214 : Lemma214)
   have hS' := hS.conj_of_mem_normalizer hkT
   have hD' := hD.conj_of_mem_normalizer hkT
   have hL' : normIn T (conjSubgroup k T₁) = normIn T T₁ := by
-    rw [normIn_conj_left_of_mem_normalizer hkT T₁, hLk]
+    rw [normIn_conjSubgroup_of_mem_normalizer hkT T₁, hLk]
   have hL₁' : normIn (conjSubgroup k T₁) T = conjSubgroup k (normIn T₁ T) :=
     normIn_conj_right_of_mem_normalizer hkT T₁
   have hg' : g * k⁻¹ ∈ Subgroup.normalizer (T : Set G) :=

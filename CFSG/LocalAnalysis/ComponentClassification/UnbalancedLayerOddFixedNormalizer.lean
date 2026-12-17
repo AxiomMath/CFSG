@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOrbitLocation
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,41 +14,19 @@ open CFSG CFSG.LocalCores Subgroup
 
 variable {H : Type*} [Group H]
 
-theorem inv_mul_mul_pow (g u : H) (n : ℕ) : (g⁻¹ * u * g) ^ n = g⁻¹ * u ^ n * g := by
-  have h := conj_pow (a := g⁻¹) (b := u) (i := n)
-  rwa [inv_inv] at h
-
-theorem eq_one_of_mem_of_pow_two_pow {D : Subgroup H} (hD : Odd (Nat.card D)) {x : H}
-    (hx : x ∈ D) {a : ℕ} (h : x ^ 2 ^ a = 1) : x = 1 :=
-  orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes (hD.coprime_two_right.pow_right a)
-    (D.orderOf_dvd_natCard hx) (orderOf_dvd_of_pow_eq_one h))
-
-theorem conj_mem_of_normal_subgroupOf {D C : Subgroup H} (hDC : D ≤ C)
-    (hDn : (D.subgroupOf C).Normal) {c x : H} (hc : c ∈ C) (hx : x ∈ D) : c * x * c⁻¹ ∈ D :=
-  mem_subgroupOf.mp (hDn.conj_mem ⟨x, hDC hx⟩ (mem_subgroupOf.mpr hx) ⟨c, hc⟩)
-
-theorem conjugate_sup (A B : Subgroup H) (g : H) :
-    conjugate (A ⊔ B) g = conjugate A g ⊔ conjugate B g := by
-  unfold conjugate
-  exact map_sup A B _
-
-theorem conjugate_injective {A B : Subgroup H} {g : H} (h : conjugate A g = conjugate B g) :
-    A = B := by
-  rw [← conjugate_conjugate_inv A g, h, conjugate_conjugate_inv]
-
 theorem conjugate_conjugate_comm (X : Subgroup H) {d t : H} (h : d * t = t * d) :
     conjugate (conjugate X t) d = conjugate (conjugate X d) t := by
-  rw [conjugate_conjugate, conjugate_conjugate, h]
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h]
 
 theorem conjugate_conjugate_self_of_mul_self {X : Subgroup H} {t : H} (ht : t * t = 1) :
     conjugate (conjugate X t) t = X := by
-  rw [conjugate_conjugate, ht, conjugate_one]
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ht, LiteratureLocal.conjugate_one']
 
 theorem conjugate_mul_mem_pair {X : Subgroup H} {t g h : H} (ht : t * t = 1)
     (hht : h * t = t * h) (hg : conjugate X g = X ∨ conjugate X g = conjugate X t)
     (hh : conjugate X h = X ∨ conjugate X h = conjugate X t) :
     conjugate X (g * h) = X ∨ conjugate X (g * h) = conjugate X t := by
-  rw [← conjugate_conjugate]
+  rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
   rcases hg with hg | hg <;> rw [hg]
   · exact hh
   · rw [conjugate_conjugate_comm X hht]
@@ -83,7 +65,7 @@ theorem pair_le_centralizer_pair {X Y : Subgroup H} (hX : IsComponent X) (hY : I
       · exact h1 h.symm
       · exact h2 (by rw [h, conjugate_conjugate_self_of_mul_self ht])
       · exact h2 h.symm
-      · exact h1 (conjugate_injective h).symm)
+      · exact h1 (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective h).symm)
   rwa [sSup_pair, sSup_pair] at h
 
 theorem exists_two_power_lift {K : Type*} [Group K] [Finite K] {N : Subgroup K} [N.Normal]
@@ -144,7 +126,7 @@ theorem exists_two_element_witness {K : Subgroup H} (hK : IsComponent K)
     have hcen : k⁻¹ * φ k ∈ center K := by
       rw [← QuotientGroup.ker_mk' (center K), MonoidHom.mem_ker, map_mul, map_inv,
         ← PerfectAutomorphisms.onCenterQuotient_apply_mk, hkv, hαv, inv_mul_cancel]
-    refine ⟨k, mem_sup_left k.2, ⟨a, ?_⟩, ⟨k', hk', hkk'⟩, ⟨k⁻¹ * φ k, hcen, ?_⟩⟩
+    refine ⟨k, Subgroup.mem_sup_left k.2, ⟨a, ?_⟩, ⟨k', hk', hkk'⟩, ⟨k⁻¹ * φ k, hcen, ?_⟩⟩
     · have h := congrArg Subtype.val hka
       simpa only [Subgroup.coe_pow, OneMemClass.coe_one] using h
     · change ((k⁻¹ * φ k : K) : H) = _
@@ -158,7 +140,7 @@ theorem exists_two_element_witness {K : Subgroup H} (hK : IsComponent K)
       exact hne hv
     obtain ⟨k₀, hk₀, hkk₀⟩ := exists_not_commute_of_mk_ne_one hk1
     have hcomm := (distinct_components_commute (isComponent_conjugate hK t) hK).resolve_left heq
-    have hk' : t⁻¹ * (k : H) * t ∈ conjugate K t := conj_mem_conjugate k.2 t
+    have hk' : t⁻¹ * (k : H) * t ∈ conjugate K t := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc k.2 t
     have hk'c : t⁻¹ * (k : H) * t ∈ centralizer (K : Set H) :=
       commutator_eq_bot_iff_le_centralizer.mp hcomm hk'
     have hkk' : Commute (k : H) (t⁻¹ * k * t) := mem_centralizer_iff.mp hk'c k k.2
@@ -167,7 +149,7 @@ theorem exists_two_element_witness {K : Subgroup H} (hK : IsComponent K)
       simpa only [Subgroup.coe_pow, OneMemClass.coe_one] using h
     refine ⟨(k : H) * (t⁻¹ * k * t), mul_mem_sup k.2 hk', ⟨a, ?_⟩,
       ⟨k₀, hk₀, fun h => hkk₀ ?_⟩, ?_⟩
-    · rw [hkk'.mul_pow, inv_mul_mul_pow, hka', mul_one, inv_mul_cancel, one_mul]
+    · rw [hkk'.mul_pow, Wreathed.BrauerWong.inv_conj_pow, hka', mul_one, inv_mul_cancel, one_mul]
     · have hk₀' : Commute k₀ (t⁻¹ * (k : H) * t) := mem_centralizer_iff.mp hk'c k₀ hk₀
       calc (k : H) * k₀ = (k : H) * (k₀ * (t⁻¹ * k * t)) * (t⁻¹ * k * t)⁻¹ := by group
         _ = (k : H) * ((t⁻¹ * k * t) * k₀) * (t⁻¹ * k * t)⁻¹ := by rw [hk₀'.eq]
@@ -206,7 +188,7 @@ theorem odd_fixed_centralizer_normalizes_even_layer_components {t : H} (ht : ord
         conjugate X ((d * d) ^ n) = conjugate X t := by
       intro n
       induction n with
-      | zero => exact Or.inl (by rw [pow_zero, conjugate_one])
+      | zero => exact Or.inl (by rw [pow_zero, LiteratureLocal.conjugate_one'])
       | succ n ih =>
         rw [pow_succ]
         exact conjugate_mul_mem_pair htt hdd ih h2
@@ -231,39 +213,39 @@ theorem odd_fixed_centralizer_normalizes_even_layer_components {t : H} (ht : ord
     have hne3 : conjugate (conjugate X d) d ≠ X := by
       intro h
       apply hne1
-      have h' := hodd X d hd (Or.inl (by rw [← conjugate_conjugate, h]))
+      have h' := hodd X d hd (Or.inl (by rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h]))
       exact h'.resolve_right hne2
     have hne4 : conjugate (conjugate X d) d ≠ conjugate X t := by
       intro h
       apply hne1
-      have h' := hodd X d hd (Or.inr (by rw [← conjugate_conjugate, h]))
+      have h' := hodd X d hd (Or.inr (by rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h]))
       exact h'.resolve_right hne2
     have hne5 : conjugate (conjugate X d) d ≠ conjugate X d := fun h =>
-      hne1 (conjugate_injective h)
+      hne1 (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective h)
     have hne6 : conjugate (conjugate X d) d ≠ conjugate (conjugate X d) t := fun h =>
-      hne2 (conjugate_injective (h.trans (conjugate_conjugate_comm X (hdt d hd)).symm))
+      hne2 (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective (h.trans (conjugate_conjugate_comm X (hdt d hd)).symm))
     have hc01 := pair_le_centralizer_pair hX hX₁ htt hne1 hne2
     have hc02 := pair_le_centralizer_pair hX hX₂ htt hne3 hne4
     have hc12 := pair_le_centralizer_pair hX₁ hX₂ htt hne5 hne6
     have hu₁ : d⁻¹ * u * d ∈ conjugate X d ⊔ conjugate (conjugate X d) t := by
-      rw [← conjugate_conjugate_comm X (hdt d hd), ← conjugate_sup]
-      exact conj_mem_conjugate huX d
+      rw [← conjugate_conjugate_comm X (hdt d hd), ← SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate]
+      exact LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc huX d
     have hu₂ : d⁻¹ * (d⁻¹ * u * d) * d ∈
         conjugate (conjugate X d) d ⊔ conjugate (conjugate (conjugate X d) d) t := by
-      rw [← conjugate_conjugate_comm (conjugate X d) (hdt d hd), ← conjugate_sup]
-      exact conj_mem_conjugate hu₁ d
+      rw [← conjugate_conjugate_comm (conjugate X d) (hdt d hd), ← SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate]
+      exact LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hu₁ d
     set u₁ := d⁻¹ * u * d with hu₁def
     set u₂ := d⁻¹ * u₁ * d with hu₂def
     have hcu₁ : Commute u u₁ := (mem_centralizer_iff.mp (hc01 huX) u₁ hu₁).symm
     have hcu₂ : Commute u u₂ := (mem_centralizer_iff.mp (hc02 huX) u₂ hu₂).symm
     have hc₁₂ : Commute u₁ u₂ := (mem_centralizer_iff.mp (hc12 hu₁) u₂ hu₂).symm
-    have hk₀X : k₀ ∈ X ⊔ conjugate X t := mem_sup_left hk₀
+    have hk₀X : k₀ ∈ X ⊔ conjugate X t := Subgroup.mem_sup_left hk₀
     have hk₁ : Commute k₀ u₁ := (mem_centralizer_iff.mp (hc01 hk₀X) u₁ hu₁).symm
     have hk₂ : Commute k₀ u₂ := (mem_centralizer_iff.mp (hc02 hk₀X) u₂ hu₂).symm
     have hu₁a : u₁ ^ 2 ^ a = 1 := by
-      rw [hu₁def, inv_mul_mul_pow, hua, mul_one, inv_mul_cancel]
+      rw [hu₁def, Wreathed.BrauerWong.inv_conj_pow, hua, mul_one, inv_mul_cancel]
     have hu₂a : u₂ ^ 2 ^ a = 1 := by
-      rw [hu₂def, inv_mul_mul_pow, hu₁a, mul_one, inv_mul_cancel]
+      rw [hu₂def, Wreathed.BrauerWong.inv_conj_pow, hu₁a, mul_one, inv_mul_cancel]
     have hEsup : ∀ Y : Subgroup H, IsComponent Y → Y ⊔ conjugate Y t ≤ layer H := fun Y hY =>
       sup_le (component_le_layer hY) (component_le_layer (isComponent_conjugate hY t))
     have hwE : u⁻¹ * u₁ ∈ layer H :=
@@ -299,7 +281,7 @@ theorem odd_fixed_centralizer_normalizes_even_layer_components {t : H} (ht : ord
       rw [hy.mul_pow, (hc₁₂.inv_left.mul_left hc₁₂.inv_left).mul_pow,
         (Commute.refl u₁⁻¹).mul_pow, inv_pow, hua, hu₁a, hu₂a]
       simp
-    have hone := eq_one_of_mem_of_pow_two_pow hDodd hxD hxa
+    have hone := eq_one_of_mem_odd hDodd hxD hxa
     apply hk₀u
     have hky : Commute k₀ (u₁⁻¹ * u₁⁻¹ * u₂) :=
       (hk₁.inv_right.mul_right hk₁.inv_right).mul_right hk₂
@@ -310,18 +292,18 @@ theorem odd_fixed_centralizer_normalizes_even_layer_components {t : H} (ht : ord
     rcases hpair K hK d hd with h | h
     · exact h
     · have h2 : conjugate K (d * d) = K := by
-        rw [← conjugate_conjugate, h, conjugate_conjugate_comm K (hdt d hd), h,
+        rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h, conjugate_conjugate_comm K (hdt d hd), h,
           conjugate_conjugate_self_of_mul_self htt]
       have hpow : ∀ n : ℕ, conjugate K ((d * d) ^ n) = K := by
         intro n
         induction n with
-        | zero => rw [pow_zero, conjugate_one]
-        | succ n ih => rw [pow_succ, ← conjugate_conjugate, ih, h2]
+        | zero => rw [pow_zero, LiteratureLocal.conjugate_one']
+        | succ n ih => rw [pow_succ, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ih, h2]
       obtain ⟨n, hn⟩ := exists_pow_mul_self_eq (hDodd.of_dvd_nat (D.orderOf_dvd_natCard hd))
       rw [← hn]
       exact hpow n
   rw [mem_normalizer_iff]
   intro h
-  rw [← mem_conjugate_iff, hKd]
+  rw [← SolAltLit.mem_conjugate_iff_conj, hKd]
 
 end CFSG.ComponentClassification.UnbalancedLayer

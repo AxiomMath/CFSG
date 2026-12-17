@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofProj
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofU4Syl
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4Blocks
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -106,13 +107,6 @@ theorem mem_SUid_iff_conj {n : ℕ} {W : GL (Fin n) F}
       _ = (conjTr σ Wi * conjTr σ Wm) * (Wm * Wi) := by noncomm_ring
       _ = 1 := by rw [h2, h1, Matrix.one_mul]
 
-theorem mem_centralizer_zpowers_of_commute {G : Type*} [Group G] {g t : G} (h : g * t = t * g) :
-    g ∈ Subgroup.centralizer (Subgroup.zpowers t : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  exact Commute.zpow_left (h.symm : Commute t g) k
-
 theorem isCentData_long {t : GL (Fin 4) F} {α β γ : F}
     (ht : (t : Matrix (Fin 4) (Fin 4) F) = diagonal ![α, β, β, γ]) (hαβ : α ≠ β) (hαγ : α ≠ γ)
     (hβγ : β ≠ γ) : IsCentData (SU σ 4) t (iotaL σ) := by
@@ -121,7 +115,7 @@ theorem isCentData_long {t : GL (Fin 4) F} {α β γ : F}
     rw [Subgroup.mem_centralizer_iff] at this
     exact (this t (Subgroup.mem_zpowers t)).symm
   · obtain ⟨M, hM⟩ := commutator_mem_longSL σ ht hαβ hαγ hβγ
-      ⟨hg, mem_centralizer_zpowers_of_commute hgt⟩ ⟨hh, mem_centralizer_zpowers_of_commute hht⟩
+      ⟨hg, mem_centralizer_zpowers_of_mul_comm hgt⟩ ⟨hh, mem_centralizer_zpowers_of_mul_comm hht⟩
     exact ⟨M, by rw [hM, commutatorElement_def]⟩
 
 theorem ker_mk_iotaL : (ProjGenLinGroup.mk.comp (iotaL σ)).ker = ⊥ := by
@@ -180,7 +174,7 @@ theorem iotaSo_mem_SU (hσ : ∀ c, σ (σ c) = c) (B : SpecialLinearGroup (Fin 
     linear_combination (σ ((B : Matrix (Fin 2) (Fin 2) F) 0 0) *
       σ ((B : Matrix (Fin 2) (Fin 2) F) 1 1) - σ ((B : Matrix (Fin 2) (Fin 2) F) 0 1) *
       σ ((B : Matrix (Fin 2) (Fin 2) F) 1 0)) * hdet + hs
-  · rw [coe_iotaSo, antidiag_four]
+  · rw [coe_iotaSo, CGT.PushingUpLit.A78.antidiag_four]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [blkSo, conjTr, Matrix.mul_apply, Fin.sum_univ_four, hσ] <;>
@@ -199,7 +193,7 @@ theorem exists_iotaSo_eq {k : GL (Fin 4) F} (hk : k ∈ SU σ 4)
   set m := (k : Matrix (Fin 4) (Fin 4) F) with hm
   have hs : σ (m 0 0) * σ (m 1 1) - σ (m 0 1) * σ (m 1 0) = 1 := by
     rw [← map_mul, ← map_mul, ← map_sub, hdet, map_one]
-  rw [antidiag_four] at hiso
+  rw [CGT.PushingUpLit.A78.antidiag_four] at hiso
   have e02 := congrFun (congrFun hiso 0) 2
   have e03 := congrFun (congrFun hiso 0) 3
   have e12 := congrFun (congrFun hiso 1) 2
@@ -231,8 +225,8 @@ theorem isCentData_shortOdd (hσ : ∀ c, σ (σ c) = c) {t : GL (Fin 4) F} {α 
     rw [mul_diagonal, diagonal_mul]
     fin_cases i <;> fin_cases j <;> simp [blkSo, mul_comm]
   · set C := SU σ 4 ⊓ Subgroup.centralizer (Subgroup.zpowers t : Set (GL (Fin 4) F))
-    have hgC : g ∈ C := ⟨hg, mem_centralizer_zpowers_of_commute hgt⟩
-    have hhC : h ∈ C := ⟨hh, mem_centralizer_zpowers_of_commute hht⟩
+    have hgC : g ∈ C := ⟨hg, mem_centralizer_zpowers_of_mul_comm hgt⟩
+    have hhC : h ∈ C := ⟨hh, mem_centralizer_zpowers_of_mul_comm hht⟩
     let χ : C →* F :=
       { toFun := fun x => ((x : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) 0 0 *
           ((x : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) 1 1 -

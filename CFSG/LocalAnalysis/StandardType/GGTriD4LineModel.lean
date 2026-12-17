@@ -42,6 +42,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Homology.EulerCharacteristic
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public section
 
@@ -316,18 +318,6 @@ theorem triD4LineMk_mem_center_iff (k K : Type) [Field k] [Field K] [Algebra k K
       triD4LineMk_mul k K _ _ _ _ h h' (by rw [map_mul, map_mul, h, h'])]
     simp only [Matrix.GeneralLinearGroup.scalar_commute, mul_comm c' c]
 
-private theorem exists_algebraMap_of_pow_three_aux (k K : Type) [Field k] [Field K] [Algebra k K]
-    [Finite K] (h3 : 3 ∣ Nat.card k - 1) (c : K) (hc : c ^ 3 = 1) :
-    ∃ a : k, algebraMap k K a = c := by
-  have : Finite k := Finite.of_injective _ (algebraMap k K).injective
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' (G := kˣ) 3 (by rwa [Nat.card_units])
-  have hprim : IsPrimitiveRoot (ω : k) 3 :=
-    IsPrimitiveRoot.coe_units_iff.mpr (hω ▸ IsPrimitiveRoot.orderOf ω)
-  obtain ⟨i, -, hi⟩ :=
-    (hprim.map_of_injective (algebraMap k K).injective).eq_pow_of_pow_eq_one hc
-  exact ⟨(ω : k) ^ i, by rw [map_pow, hi]⟩
-
 theorem triD4Line_eq_mk_of_mem_center (k K : Type) [Field k] [Field K] [Algebra k K]
     [Finite K] (h3 : 3 ∣ Nat.card k - 1)
     {z : TriD4LineX k K} (hz : z ∈ Subgroup.center (TriD4LineX k K)) (hz3 : orderOf z = 3) :
@@ -353,7 +343,7 @@ theorem triD4Line_eq_mk_of_mem_center (k K : Type) [Field k] [Field K] [Algebra 
   set m : Kˣ := Units.map (algebraMap k K).toMonoidHom μ with hm
   have hcube : (c * m⁻¹) ^ 3 = 1 := by
     rw [mul_pow, hνc, ← hμν, map_pow, inv_pow, mul_inv_cancel]
-  obtain ⟨a, ha⟩ := exists_algebraMap_of_pow_three_aux k K h3 ((c * m⁻¹ : Kˣ) : K)
+  obtain ⟨a, ha⟩ := triD4Line_exists_algebraMap_of_pow_three k K h3 ((c * m⁻¹ : Kˣ) : K)
     (by rw [← Units.val_pow_eq_pow_val, hcube, Units.val_one])
   have ha0 : a ≠ 0 := by
     rintro rfl
@@ -383,16 +373,6 @@ theorem triD4Line_eq_mk_of_mem_center (k K : Type) [Field k] [Field K] [Algebra 
   rw [h1, orderOf_one] at hz3
   exact absurd hz3 (by norm_num)
 
-private theorem triD4Line_pow_bijective (k K : Type) [Field k] [Field K] [Algebra k K] [Finite K]
-    (hdeg : Module.finrank k K = 3) (σ : K ≃ₐ[k] K) (hσ : orderOf σ = 3) :
-    Function.Bijective (fun i : Fin 3 => σ ^ (i : ℕ)) := by
-  have : Finite k := Finite.of_injective _ (algebraMap k K).injective
-  have : FiniteDimensional k K := Module.Finite.of_finite
-  rw [Fintype.bijective_iff_injective_and_card]
-  refine ⟨fun i j hij => Fin.ext (pow_injOn_Iio_orderOf (by rw [Set.mem_Iio, hσ]; exact i.isLt)
-    (by rw [Set.mem_Iio, hσ]; exact j.isLt) hij), ?_⟩
-  rw [Fintype.card_fin, ← Nat.card_eq_fintype_card, IsGalois.card_aut_eq_finrank, hdeg]
-
 theorem triD4Line_algebraMap_norm (k K : Type) [Field k] [Field K] [Algebra k K] [Finite K]
     (hdeg : Module.finrank k K = 3) (σ : K ≃ₐ[k] K) (hσ : orderOf σ = 3) (c : K) :
     algebraMap k K (Algebra.norm k c) = c * σ c * (σ ^ 2) c := by
@@ -417,14 +397,26 @@ theorem triD4Line_exists_algebraMap_of_sigma_eq (k K : Type) [Field k] [Field K]
   obtain ⟨i, rfl⟩ := (triD4Line_pow_bijective k K hdeg σ hσ).2 τ
   exact key i
 
-theorem triD4Line_exists_algebraMap_of_pow_three (k K : Type) [Field k] [Field K] [Algebra k K]
-    [Finite K] (h3 : 3 ∣ Nat.card k - 1) (c : K) (hc : c ^ 3 = 1) :
-    ∃ a : k, algebraMap k K a = c := by
-  exact exists_algebraMap_of_pow_three_aux k K h3 c hc
-
 instance triD4LineX_finite (k K : Type) [Field k] [Field K] [Algebra k K] [Finite K] :
     Finite (TriD4LineX k K) := by
   have : Finite k := Finite.of_injective _ (algebraMap k K).injective
   infer_instance
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open Matrix.GeneralLinearGroup
+
+public lemma _root_.CFSG.StandardType.triD4LineMk_eq_of_eq (k K : Type) [Field k] [Field K] [Algebra k K]
+    {g g' : GL (Fin 3) k} {c c' : Kˣ} (hg : g = g') (hc : c = c')
+    (h : det g = Units.map (Algebra.norm k (S := K)) c)
+    (h' : det g' = Units.map (Algebra.norm k (S := K)) c') :
+    triD4LineMk k K g c h = triD4LineMk k K g' c' h' := by
+  subst hg
+  subst hc
+  rfl
 
 end CFSG.StandardType

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Notation
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -248,49 +249,6 @@ theorem commutator_le_sup_of_le_sup {A N S U : Subgroup G}
     ((N ⊔ ⁅S, A⁆).mul_mem (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right hcomm))
     (Subgroup.mem_sup_left hnorm)
 
-omit [Finite G] in
-theorem le_normalizer_commutator {A S : Subgroup G}
-    (hAS : A ≤ Subgroup.normalizer (S : Set G)) :
-    A ≤ Subgroup.normalizer ((⁅S, A⁆ : Subgroup G) : Set G) := by
-  have hconj : ∀ b ∈ A, ∀ c ∈ ⁅S, A⁆, b * c * b⁻¹ ∈ ⁅S, A⁆ := by
-    intro b hb
-    have hle : ⁅S, A⁆ ≤ Subgroup.comap (MulEquiv.toMonoidHom (MulAut.conj b)) ⁅S, A⁆ := by
-      rw [Subgroup.commutator_le]
-      intro s hs a' ha'
-      show b * ⁅s, a'⁆ * b⁻¹ ∈ ⁅S, A⁆
-      have e : b * ⁅s, a'⁆ * b⁻¹ = ⁅b * s * b⁻¹, b * a' * b⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator
-        ((Subgroup.mem_normalizer_iff.mp (hAS hb) s).mp hs)
-        (A.mul_mem (A.mul_mem hb ha') (A.inv_mem hb))
-    intro c hc
-    exact hle hc
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact hconj a ha h hh
-  · intro hh
-    have h' := hconj a⁻¹ (A.inv_mem ha) (a * h * a⁻¹) hh
-    have e : a⁻¹ * (a * h * a⁻¹) * a⁻¹⁻¹ = h := by group
-    rw [e] at h'
-    exact h'
-
-omit [Finite G] in
-theorem commutator_le_self {A S : Subgroup G}
-    (hAS : A ≤ Subgroup.normalizer (S : Set G)) : ⁅S, A⁆ ≤ S := by
-  rw [Subgroup.commutator_le]
-  intro s hs a ha
-  have hn : a * s⁻¹ * a⁻¹ ∈ S :=
-    (Subgroup.mem_normalizer_iff.mp (hAS ha) s⁻¹).mp (S.inv_mem hs)
-  have key : ⁅s, a⁆ = s * (a * s⁻¹ * a⁻¹) := by
-    simp only [commutatorElement_def, mul_assoc]
-  rw [key]
-  exact S.mul_mem hs hn
-
 
 omit [Finite G] in
 theorem le_normalizer_sup_of_normal_image {Y X : Subgroup G} (hXY : X ≤ Y)
@@ -400,7 +358,7 @@ theorem key_core {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
       · exact sup_le le_sup_right (hX₀X.trans le_sup_left)
       · exact not_three_dvd_card_sup (hX₀Y.trans hYN) hN3 hX₀3
       · refine sup_le ?_ ?_
-        · exact Sec14.le_normalizer_sup (hXY.trans hYN) (le_normalizer_pPrimeCoreOf 3 X)
+        · exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hXY.trans hYN) (le_normalizer_pPrimeCoreOf 3 X)
         · exact le_sup_left.trans Subgroup.le_normalizer
     exact le_sup_right.trans hM
   have hXNF : X ≤ N ⊔ F := by
@@ -412,11 +370,11 @@ theorem key_core {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
   have hUc : U ≤ N ⊔ ⁅S, A⁆ := by
     calc U = ⁅U, A⁆ := hUA.symm
       _ ≤ N ⊔ ⁅S, A⁆ := commutator_le_sup_of_le_sup hAN hUNS ((hSF.trans hFY).trans hYN)
-  have hU'p : IsPGroup p (⁅S, A⁆ : Subgroup G) := hSp.to_le (commutator_le_self hAS)
+  have hU'p : IsPGroup p (⁅S, A⁆ : Subgroup G) := hSp.to_le (burnsideC121_commutator_le hAS)
   have hAU' : A ≤ Subgroup.normalizer ((⁅S, A⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hAS
+    burnsideB610_le_normalizer_commutator hAS
   have hU'N₁ : ⁅S, A⁆ ≤ N₁ := hEnv _ hU'p hSK hAU'
-  have hU'F : ⁅S, A⁆ ≤ F := (commutator_le_self hAS).trans hSF
+  have hU'F : ⁅S, A⁆ ≤ F := (burnsideC121_commutator_le hAS).trans hSF
   have hFN₁3 : ¬ 3 ∣ Nat.card (F ⊓ N₁ : Subgroup G) := fun h =>
     hN₁3 (h.trans (Subgroup.card_dvd_of_le inf_le_right))
   have hM : N ⊔ (F ⊓ N₁) ≤ N := by
@@ -424,8 +382,8 @@ theorem key_core {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
     · exact sup_le le_sup_right ((inf_le_left.trans hFX).trans le_sup_left)
     · exact not_three_dvd_card_sup ((inf_le_left.trans hFY).trans hYN) hN3 hFN₁3
     · have hFM : F ≤ Subgroup.normalizer ((N ⊔ (F ⊓ N₁) : Subgroup G) : Set G) :=
-        Sec14.le_normalizer_sup (hFY.trans hYN)
-          (Late.le_normalizer_inf (Subgroup.le_normalizer) hFN₁)
+        Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hFY.trans hYN)
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.le_normalizer) hFN₁)
       have hX₀M : pPrimeCoreOf 3 X ≤ Subgroup.normalizer ((N ⊔ (F ⊓ N₁) : Subgroup G) : Set G) :=
         (hX₀N.trans le_sup_left).trans Subgroup.le_normalizer
       refine sup_le ?_ (le_sup_left.trans Subgroup.le_normalizer)

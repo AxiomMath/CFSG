@@ -26,7 +26,7 @@ theorem IsCover3.of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
     Subgroup.map_center_eq e
   let eq : X ⧸ Subgroup.center X ≃* X' ⧸ Subgroup.center X' :=
     QuotientGroup.congr (Subgroup.center X) (Subgroup.center X') e hcen
-  refine ⟨CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm hq, ?_, ?_⟩
+  refine ⟨Open.IsQuasisimple.of_mulEquiv e.symm hq, ?_, ?_⟩
   · have h1 : Nat.card ↥(Subgroup.center X) =
         Nat.card ↥((Subgroup.center X).map e.toMonoidHom) :=
       Nat.card_congr (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).toEquiv

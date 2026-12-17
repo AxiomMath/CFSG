@@ -100,7 +100,7 @@ private theorem finrank_range_eq (h34 : Stroth34Statement) (h311a : Stroth311aSt
     rw [← hUt, pow_add, pow_one]
     exact hcard
   have hVcard := M₀.card_eq (hc.Vt_le_Q t)
-    (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
+    (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
   have hpow : Nat.card ↥(imgSub M₀ (Vt M (LB M Q B) B Z t)
       (fun c _ he => hc.smul_mem_img_Vt hM t c he)) = Nat.card K ^ Module.finrank K
         (imgSub M₀ (Vt M (LB M Q B) B Z t) (fun c _ he => hc.smul_mem_img_Vt hM t c he)) :=
@@ -176,7 +176,7 @@ private theorem eq_one_of_sub_mem_img_Vt (h34 : Stroth34Statement)
       (fun x hx => hφπ ⟨y, hyH0⟩ x hx) (M₀.π u)).mp (M₀.pi_mem_img hu huQ)
     obtain ⟨e, he⟩ := LinearMap.mem_range.mp hr
     have he' : φ ⟨y, hyH0⟩ e - e = M₀.π u := by simpa using he
-    exact (M₀.mem_img_iff sec39_Z_le_Vt huQ).mp (he' ▸ hy e)
+    exact (M₀.mem_img_iff aux_Z_le_Vt huQ).mp (he' ▸ hy e)
   have h1 := Subgroup.card_le_of_le hle
   rw [hU, SLMNat.card_Vt hm] at h1
   have hq : 1 < Nat.card Z := by have := hc.hyp.q4; omega
@@ -200,7 +200,7 @@ private theorem isElemAbelian_map_ker (h34 : Stroth34Statement)
   have hDH0 : QB Y ⊓ M ≤ H0 M Z := Lx_le_H0 hs (smith_1_12 hs)
   let ρ : ↥(QB Y ⊓ M) →* (M₀.E ≃ₗ[K] M₀.E) := φ.comp (Subgroup.inclusion hDH0)
   have hρB : ∀ d e f, M₀.B (ρ d e) (ρ d f) = M₀.B e f := fun d e f =>
-    quadModel_B_iso M₀ (ρ d) (hφQf _) e f
+    LinFour.B_eq_of_Qf_eq M₀ (ρ d) (hφQf _) e f
   have hρV : ∀ d : ↥(QB Y ⊓ M), ∀ v ∈ imgSub M₀ (Vt M (LB M Q B) B Z t)
       (fun c _ he => hc.smul_mem_img_Vt hM t c he), ρ d v = v := fun d v hv =>
     Good103.actionHom_fixes_img_Vt hc ht hs hDH0 le_rfl hφπ d.2 (mem_imgSub.mp hv)
@@ -250,7 +250,7 @@ theorem Good103.card_QB_inf_M_le_of_noFuse (h34 : Stroth34Statement)
   let tH : ↥(H0 M Z) := ⟨t, hc.LB_le_H0 ht.1.mem_LB⟩
   have hτπ : ∀ x ∈ Q, M₀.π (t * x * t⁻¹) = φ tH (M₀.π x) := fun x hx => hφπ tH x hx
   have hτB : ∀ e f, M₀.B (φ tH e) (φ tH f) = M₀.B e f := fun e f =>
-    quadModel_B_iso M₀ (φ tH) (hφQf tH) e f
+    LinFour.B_eq_of_Qf_eq M₀ (φ tH) (hφQf tH) e f
   obtain ⟨c, hc0⟩ := exists_hom_sub_mem_of_flag M₀.B M₀.Qf M₀.nondeg M₀.Qf_add
     (img_Vt_le_range h34 H ht hm hM (φ tH) hτπ) (Qf_eq_zero_of_mem_range h34 H ht hm hM (φ tH) hτπ)
     (finrank_range_eq h34 h311a hspread H ht hm hM (φ tH) hτπ) ρ (fun d e => hφQf _ e)
@@ -264,7 +264,7 @@ theorem Good103.card_QB_inf_M_le_of_noFuse (h34 : Stroth34Statement)
   have hD₀Q : c.ker.map (QB Y ⊓ M).subtype ≤ conjSubgroup g Q :=
     (Subgroup.map_subtype_le _).trans (inf_le_left.trans hQBY.le)
   have hb := (StrothHyp.conj hc.hyp g).card_le_of_isElemAbelian (H.width.conjG g) hD₀Q hab
-  rw [card_conjSubgroup, Subgroup.card_map_of_injective (QB Y ⊓ M).subtype_injective] at hb
+  rw [natCard_conjSubgroup, Subgroup.card_map_of_injective (QB Y ⊓ M).subtype_injective] at hb
   have hidx := Subgroup.card_mul_index c.ker
   rw [Subgroup.index_ker] at hidx
   have hr : Nat.card ↥c.range ≤ Nat.card Z := by

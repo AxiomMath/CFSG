@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146xB2Cmp
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdOrders
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -11,23 +16,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1
 
 section Arith
-
-theorem eq_exp_of_two_pow_mul_odd_eq {s a u v : ℕ} (hu : Odd u) (hv : Odd v) (h : 2 ^ s * u = 2 ^ a * v) :
-    s = a := by
-  have key : ∀ {s a u v : ℕ}, Odd v → 2 ^ s * u = 2 ^ a * v → ¬ a < s := by
-    intro s a u v hv h hlt
-    obtain ⟨d, rfl⟩ : ∃ d, s = a + d + 1 := ⟨s - a - 1, by omega⟩
-    have h2 : v = 2 ^ (d + 1) * u := by
-      have : 2 ^ a * v = 2 ^ a * (2 ^ (d + 1) * u) := by
-        rw [← h]
-        ring
-      exact Nat.eq_of_mul_eq_mul_left (by positivity) this
-    have hev : Even (2 ^ (d + 1)) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-    have : Even v := by
-      rw [h2]
-      exact hev.mul_right u
-    exact (Nat.not_even_iff_odd.mpr hv) this
-  exact le_antisymm (not_lt.mp (key hv h)) (not_lt.mp (key hu h.symm))
 
 theorem exists_two_pow_shape_of_fermatMersenne {p : ℕ} (hp : IsFermatOrMersennePrime p) (hp7 : 7 < p) :
     ∃ b o : ℕ, 3 ≤ b ∧ Odd o ∧ Odd p ∧
@@ -96,24 +84,6 @@ theorem card_of_isPSL_two_even {N : Type} [Group N] {n : ℕ} (hn : 1 ≤ n) (h 
   have : (2 ^ n) ^ 2 = 4 ^ n := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
   simp [this]
 
-theorem not_three_dvd_card_of_isSz_model {N : Type} [Group N] {n : ℕ}
-    (h : IsSz n N) : ¬ 3 ∣ Nat.card N := by
-  obtain ⟨-, a, -, K, _, _, hf, hK, ⟨e⟩⟩ := h
-  have hK' : Nat.card K = 2 ^ (2 * a + 1) := by rw [hK, hf]
-  rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK']
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have hq1 : 1 ≤ q := by omega
-  intro hd
-  have hmod : (q ^ 2 * (q - 1) * (q ^ 2 + 1)) % 3 = 2 := by
-    have h1 : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
-    have h2 : (q - 1) % 3 = 1 := by omega
-    have h3 : (q ^ 2 + 1) % 3 = 2 := by omega
-    rw [Nat.mul_mod, Nat.mul_mod (q ^ 2), h1, h2, h3]
-  omega
-
 end Orders
 
 section Excl
@@ -125,10 +95,10 @@ theorem three_dvd_card_of_shape
       IsAlt 6 N ∨ IsPSL 3 3 1 N) : 3 ∣ Nat.card N := by
   rcases hshape with ⟨p, hp, hp7, hpsl⟩ | h32 | hA6 | h33
   · exact three_dvd_card_of_isPSL_two hp.1 (by omega) hpsl
-  · rw [CFSG.QuasithinUnique.Id2519.card_of_psl_three_two h32]; norm_num
+  · rw [StatedAPI.card_of_statedClassicalModel_psl_three_two h32]; norm_num
   · obtain ⟨e⟩ := hA6
-    rw [Nat.card_congr e.toEquiv, CFSG.QuasithinUnique.Id2519.card_alternatingGroup_six]; norm_num
-  · rw [CFSG.QuasithinUnique.Id2519.card_of_psl_three h33]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num
+  · rw [CGT.PushingUpLit.SolK.card_of_psl_three h33]
     decide
 
 theorem false_of_bender_of_shape {n : ℕ} (hn : 2 ≤ n)
@@ -190,7 +160,7 @@ theorem false_of_bender_of_shape {n : ℕ} (hn : 2 ≤ n)
           rw [pow_succ]; omega
         have h2' : 1 ≤ 4 ^ n := Nat.one_le_pow _ _ (by norm_num)
         rw [Nat.odd_iff]; omega
-      have hn' : n = b + 1 := eq_exp_of_two_pow_mul_odd_eq hodd4 (hpodd.mul ho) h1
+      have hn' : n = b + 1 := eq_of_pow_mul_odd hodd4 (hpodd.mul ho) h1
       subst hn'
       have h2 : 4 ^ (b + 1) - 1 = p * o := by
         have h3 : 2 ^ (b + 1) * (4 ^ (b + 1) - 1) = 2 ^ (b + 1) * (p * o) := h1
@@ -210,17 +180,17 @@ theorem false_of_bender_of_shape {n : ℕ} (hn : 2 ≤ n)
         have hpm : p = 2 * m + 1 := by omega
         rw [hpm, hom, hm] at h2'
         nlinarith
-    · rw [CFSG.QuasithinUnique.Id2519.card_of_psl_three_two h32] at hc
+    · rw [StatedAPI.card_of_statedClassicalModel_psl_three_two h32] at hc
       exact hne 168 (by norm_num) (by norm_num) (by norm_num) (by norm_num) hc.symm
     · obtain ⟨e⟩ := hA6
-      rw [Nat.card_congr e.toEquiv, CFSG.QuasithinUnique.Id2519.card_alternatingGroup_six] at hc
+      rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hc
       exact hne 360 (by norm_num) (by norm_num) (by norm_num) (by norm_num) hc.symm
-    · rw [CFSG.QuasithinUnique.Id2519.card_of_psl_three h33] at hc
+    · rw [CGT.PushingUpLit.SolK.card_of_psl_three h33] at hc
       have h5616 : ((3 ^ 1) ^ (3 * (3 - 1) / 2) * ∏ index ∈ Finset.Icc 2 3, ((3 ^ 1) ^ index - 1)) /
           Nat.gcd 3 (3 ^ 1 - 1) = 5616 := by decide
       rw [h5616] at hc
       exact hne 5616 (by norm_num) (by norm_num) (by norm_num) (by norm_num) hc.symm
-  · exact not_three_dvd_card_of_isSz_model hSz (three_dvd_card_of_shape hshape)
+  · exact H13.A6.SzCase.not_three_dvd_of_isSz hSz (three_dvd_card_of_shape hshape)
 
 end Excl
 

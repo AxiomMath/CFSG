@@ -99,11 +99,6 @@ theorem card_autIH_dvd [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))]
   rw [e]
   exact Subgroup.card_map_dvd _ _
 
-omit [Finite G] in
-theorem le_of_tildeOf_le {X Y : Subgroup G} (hXN : X ≤ Subgroup.normalizer (V₁ : Set G))
-    (hV₁Y : V₁ ≤ Y) (hle : tildeOf V₁ X ≤ tildeOf V₁ Y) : X ≤ Y := fun x hx =>
-  (secMk_mem_secImg_iff hV₁Y).1 (hle (secMk_mem_secImg (x := ⟨x, hXN hx⟩) hx))
-
 theorem tildeOf_conjClosure_ne_bot (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ conjClosure Vp H)
     (hI : IsIrrPlusTilde V₁ (conjClosure K T) I) : tildeOf V₁ (conjClosure I H) ≠ ⊥ := by
   intro h0
@@ -178,7 +173,7 @@ theorem comm_comm_swap (h918 : HypF918 T V L V₁ Vp H K) (h2 : Case2 T L H K) {
     (hle : ⁅⁅IH, conjSub t⁻¹ K⁆, K⁆ ≤ V₁) : ⁅⁅IH, K⁆, conjSub t⁻¹ K⁆ ≤ V₁ := by
   have h := h918.toHypF98.toHypF91
   have htH : t ∈ H := h918.T_le_H ht
-  have e1 : IH.map (MulAut.conj t).toMonoidHom = IH := A38.map_conj_eq_iff.2 (hIH htH)
+  have e1 : IH.map (MulAut.conj t).toMonoidHom = IH := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.2 (hIH htH)
   have e2 : (conjSub t⁻¹ K).map (MulAut.conj t).toMonoidHom = K := by
     show (K.map (MulAut.conj t⁻¹).toMonoidHom).map (MulAut.conj t).toMonoidHom = K
     rw [Subgroup.map_map]
@@ -187,7 +182,7 @@ theorem comm_comm_swap (h918 : HypF918 T V L V₁ Vp H K) (h2 : Case2 T L H K) {
     simp [MulAut.conj_apply, mul_assoc]
   have e3 : K.map (MulAut.conj t).toMonoidHom = conjSub t⁻¹ K :=
     conjSub_eq_conjSub_inv h918 h2 ht htK
-  have e4 : V₁.map (MulAut.conj t).toMonoidHom = V₁ := A38.map_conj_eq_iff.2 (h.T_normalizes_V₁ ht)
+  have e4 : V₁.map (MulAut.conj t).toMonoidHom = V₁ := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.2 (h.T_normalizes_V₁ ht)
   have key : (⁅⁅IH, conjSub t⁻¹ K⁆, K⁆).map (MulAut.conj t).toMonoidHom =
       ⁅⁅IH, K⁆, conjSub t⁻¹ K⁆ := by
     rw [Subgroup.map_commutator, Subgroup.map_commutator, e1, e2, e3]

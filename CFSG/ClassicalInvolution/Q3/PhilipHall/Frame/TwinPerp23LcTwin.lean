@@ -38,39 +38,15 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_of_commutes {K K' : Subgroup G} (h : ∀ k ∈ K, ∀ k' ∈ K', k * k' = k' * k) {x : G}
-    (hx : x ∈ K ⊔ K') : ∃ k ∈ K, ∃ k' ∈ K', x = k * k' := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, K'.one_mem, by simp⟩
-    · exact ⟨1, K.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, K.one_mem, 1, K'.one_mem, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨k₁, hk₁, k₁', hk₁', rfl⟩ := hx
-    obtain ⟨k₂, hk₂, k₂', hk₂', rfl⟩ := hy
-    refine ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, k₁' * k₂', K'.mul_mem hk₁' hk₂', ?_⟩
-    have h1 : k₁' * k₂ = k₂ * k₁' := (h k₂ hk₂ k₁' hk₁').symm
-    calc k₁ * k₁' * (k₂ * k₂') = k₁ * (k₁' * k₂) * k₂' := by group
-      _ = k₁ * (k₂ * k₁') * k₂' := by rw [h1]
-      _ = k₁ * k₂ * (k₁' * k₂') := by group
-  | inv x _ hx =>
-    obtain ⟨k, hk, k', hk', rfl⟩ := hx
-    refine ⟨k⁻¹, K.inv_mem hk, k'⁻¹, K'.inv_mem hk', ?_⟩
-    have h1 : k * k' = k' * k := h k hk k' hk'
-    calc (k * k')⁻¹ = (k' * k)⁻¹ := by rw [h1]
-      _ = k⁻¹ * k'⁻¹ := by group
-
-private theorem q8_central_sq : ∀ g : QuaternionGroup 2, (∀ h, g * h = h * g) → g * g = 1 := by
-  decide
 
 theorem center_sq_of_q8 {K : Subgroup G} (hK : Nonempty (↥K ≃* QuaternionGroup 2)) {k : G}
     (hk : k ∈ K) (hc : ∀ j ∈ K, k * j = j * k) : k * k = 1 := by
@@ -80,7 +56,7 @@ theorem center_sq_of_q8 {K : Subgroup G} (hK : Nonempty (↥K ≃* QuaternionGro
     apply e.symm.injective
     rw [map_mul, map_mul, e.symm_apply_apply]
     exact Subtype.ext (hc _ (e.symm h).2)
-  have h2 := q8_central_sq _ h1
+  have h2 := q8_center_sq _ h1
   have h3 : e (⟨k, hk⟩ * ⟨k, hk⟩) = e 1 := by rw [map_mul, h2, map_one]
   have h4 := e.injective h3
   exact congrArg Subtype.val h4
@@ -91,7 +67,7 @@ theorem center_sup_twins {K K' : Subgroup G} {t : G}
     (ht2 : t * t = 1) (hcomm : ∀ k ∈ K, ∀ k' ∈ K', k * k' = k' * k) :
     ∀ x ∈ K ⊔ K', (∀ y ∈ K ⊔ K', x * y = y * x) → x = 1 ∨ x = t := by
   intro x hx hxc
-  obtain ⟨k, hk, k', hk', rfl⟩ := mem_sup_of_commutes hcomm hx
+  obtain ⟨k, hk, k', hk', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
   have hkc : ∀ j ∈ K, k * j = j * k := by
     intro j hj
     have h1 := hxc j (Subgroup.mem_sup_left hj)

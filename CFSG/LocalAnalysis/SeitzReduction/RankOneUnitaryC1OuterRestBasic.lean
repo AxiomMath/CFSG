@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterDataHigh
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -74,7 +76,7 @@ theorem outerRestPt_mul
   have hσm := hc.outerRest_comm_t_mem h hS2 hk hm
   have hnV := (hc.normalizer_szR_le h hS2 hk hn).2.1
   have hc1 : n * (m * t * m⁻¹ * t⁻¹) * n⁻¹ ∈ V := (mem_normalizer_iff.mp hnV _).mp hσm
-  rw [outerRestPt_def, outerRestPt_def, outerRestPt_def, SzC1.comm_t_mul,
+  rw [outerRestPt_def, outerRestPt_def, outerRestPt_def, comm_t_mul,
     (Commute.mul_pow (hc.comm _ hc1 _ hσn) _), conj_pow]
 
 theorem outerRestPt_mul_of_conj
@@ -118,7 +120,7 @@ theorem mem_outerRestStab_iff
   constructor
   · intro hn
     rw [outerRestStab, sup_comm] at hn
-    obtain ⟨a, ha, b, hb, rfl⟩ := ncyc_exists_mul_of_mem_sup hCV hn
+    obtain ⟨a, ha, b, hb, rfl⟩ := gmh_exists_mul_of_mem_sup hCV hn
     obtain ⟨haY, hat⟩ := mem_inf.mp ha
     refine ⟨mul_mem haY (hVY hb), ?_⟩
     rw [hc.outerRestPt_mul h hS2 hk haY (hVY hb), hc.outerRestPt_of_mem hb,
@@ -145,10 +147,10 @@ theorem outerRestStab_le
 theorem szR_le_outerRestStab (h : U3Start G L f t T) :
     szR (szT₁ L T) V t ≤ outerRestStab L T V t := by
   have htC := h.mem_centralizer_szT₁
-  refine sup_le (sup_le (fun y hy => mem_sup_right (mem_inf.mpr ⟨Subgroup.le_normalizer
+  refine sup_le (sup_le (fun y hy => Subgroup.mem_sup_right (mem_inf.mpr ⟨Subgroup.le_normalizer
     (le_szR_left _ _ _ hy), mem_centralizer_singleton_iff.mpr
       (mem_centralizer_iff.mp htC y hy)⟩)) le_sup_left) (zpowers_le.mpr
-    (mem_sup_right (mem_inf.mpr ⟨Subgroup.le_normalizer (mem_szR_right _ _ _),
+    (Subgroup.mem_sup_right (mem_inf.mpr ⟨Subgroup.le_normalizer (mem_szR_right _ _ _),
       mem_centralizer_singleton_iff.mpr rfl⟩)))
 
 theorem outerRestPt_eq_iff

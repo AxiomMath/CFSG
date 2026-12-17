@@ -15,6 +15,8 @@ public import CFSG.LocalAnalysis.StandardType.GGPGLTorality
 public import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
 public import CFSG.RankThree.PartOne.S15K.CommonEigen
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearNative
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -25,15 +27,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator
 open Polynomial CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 open CFSG.RankThree.PartOne.KCPrimary CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 open CFSG.RankThree.CALinearPrimary
-
-theorem raLin_ggInducedAut_trans {X : Type} [Group X] {R R' : Type} [Group R]
-    [Group R'] (θ : X ⧸ Subgroup.center X ≃* R) (e : R ≃* R') (a : MulAut X) :
-    ggInducedAut (θ.trans e) a = MulAut.congr e (ggInducedAut θ a) := by
-  show MulAut.congr (θ.trans e) (centerQuotAut X a) =
-    MulAut.congr e (MulAut.congr θ (centerQuotAut X a))
-  rw [MulAut.congr_apply, MulAut.congr_apply, MulAut.congr_apply]
-  ext x
-  rfl
 
 theorem raLin_model {p : ℕ} (_hp : p.Prime) {X : Type} [Group X] [Finite X]
     {A : Subgroup (MulAut X)} {σ : MulAut X} {J : Subgroup X}
@@ -74,7 +67,7 @@ theorem raLin_model {p : ℕ} (_hp : p.Prime) {X : Type} [Group X] [Finite X]
     obtain ⟨B, hB⟩ := hmem'
     refine ⟨B, fun l => ?_⟩
     have h1 := ggInducedAut_apply (θ.trans e) a l
-    rw [raLin_ggInducedAut_trans θ e a, ← hB] at h1
+    rw [tptd_ggInducedAut_trans θ e a, ← hB] at h1
     exact h1
   · have hσA : σ ∈ A := hloc.2.1
     have hmem : ggInducedAut θ σ ∈
@@ -86,7 +79,7 @@ theorem raLin_model {p : ℕ} (_hp : p.Prime) {X : Type} [Group X] [Finite X]
     have hg : MulAut.congr e (ggInducedAut θ σ) = conjAut (r + 1) K g :=
       (Classical.choose_spec hmem').symm
     have hconj : conjAut (r + 1) K g = ggInducedAut (θ.trans e) σ := by
-      rw [raLin_ggInducedAut_trans θ e σ, hg]
+      rw [tptd_ggInducedAut_trans θ e σ, hg]
     have hσpow : σ ^ p = 1 := hloc.1.2 σ hσA
     have hgpow : conjAut (r + 1) K (g ^ p) = 1 := by
       rw [map_pow, hconj, ← map_pow, hσpow, map_one]
@@ -315,7 +308,7 @@ theorem raLin_components_ne {D : GL (Fin N) K}
     have hz : (slGL N K (y⁻¹ * (x : Matrix.SpecialLinearGroup (Fin N) K)) :
         Module.End K (Fin N → K)) (v : Fin N → K) = (c : K) • (v : Fin N → K) := by
       rw [coe_slGL, hcmat]
-      simp [Matrix.toLin'_apply]
+      simp [Matrix.toLin'_apply']
     have hyv : (slGL N K y : Module.End K (Fin N → K)) (v : Fin N → K) = v :=
       (mem_linearSpecialBlock.mp (Subgroup.mem_comap.mp hymem)).2.1 f hf hjf.symm v v.2
     rw [hxeq, map_mul]
@@ -681,15 +674,6 @@ theorem raLin_arith {p n : ℕ} {K : Type} [Field K] [Finite K]
   rw [hKcard]
   exact hpq2
 
-theorem raLin_two_le_n {p n : ℕ} (hp : p.Prime) (hn1 : 1 ≤ n)
-    (hpq : p ∣ 2 ^ n - 1) : 2 ≤ n := by
-  by_contra h
-  have hn1' : n = 1 := by omega
-  rw [hn1', pow_one] at hpq
-  have hle := Nat.le_of_dvd (by norm_num) hpq
-  have hp2 : 2 ≤ p := hp.two_le
-  omega
-
 theorem raLin_conjAut_ne_one {p : ℕ} {X : Type} [Group X] [Finite X]
     {A : Subgroup (MulAut X)} {σ : MulAut X} {J : Subgroup X}
     (hloc : GGTPNLocalCore p A σ J) {N : ℕ} {K : Type} [Field K]
@@ -919,7 +903,7 @@ theorem split_or_fieldType_of_ggKacRA_linear {p : ℕ} (hp : p.Prime) {X : Type}
   let N : ℕ := labX.rank + 1
   rcases hRA with ⟨-, hpN, hpq2⟩ | ⟨htw, -⟩
   · obtain ⟨hp2, hpk, hn1, hpq⟩ := raLin_arith (K := K) hp hKcard hpq2
-    have hn2 := raLin_two_le_n hp hn1 hpq2
+    have hn2 := two_le_of_dvd_two_pow_sub_one hp hn1 hpq2
     have : Fact p.Prime := ⟨hp⟩
     have hJcomp : IsComponentOf J (ggAutFixedSubgroup σ) := hloc.2.2.2.1
     have hσbar : ggInducedAut θ σ = conjAut N K g := by

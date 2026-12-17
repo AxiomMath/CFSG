@@ -6,6 +6,7 @@ public import CFSG.Dihedral.GorensteinWalter
 public import CFSG.CharacterTheory.Semidihedral.ProjectiveSL2Cover
 public import CFSG.CharacterTheory.Semidihedral.SemilinearLayerModel
 public import CFSG.CharacterTheory.Semidihedral.FixedFieldData
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -245,7 +246,7 @@ theorem exists_compatible_actual_layer_sl2
     (MonoidHom.ker_comp_of_injective _ _ theta.injective).trans hker
   have equaternion : centralizerLiftedLayerSylow hnonab n hn S e hfour ≃*
       QuaternionGroup (2 ^ ((n + 1) - 2)) := by
-    rw [show n + 1 - 2 = n - 1 by omega, ← wreathed_two_pow_div_two n (by omega)]
+    rw [show n + 1 - 2 = n - 1 by omega, ← half_two_pow_eq n (by omega)]
     exact (centralizerLiftedLayerQuaternionEquiv hnonab n hn S e hfour).symm
   obtain ⟨etaLift, hprojective, hinvolution⟩ :=
     quaternion_central_double_cover_native F hF c hc hcenter pi hpi hpiker

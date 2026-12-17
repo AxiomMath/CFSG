@@ -90,7 +90,7 @@ theorem perp_of_xu_mem_Lam [CharP K 2] {δ : Fin (Tag.rank .E7) → ℤ} (hδ : 
       have := eq_neg_of_add_eq_zero_left h0
       rwa [neg_neg] at this)
     obtain ⟨σ, hσ, hc⟩ :=
-      (e7Data_valid.commutator_xm K hδ (isRoot_neg isRoot_theta) hne).1 hr
+      (e7Data_valid.commutator_xm K hδ (GF2Type.SmithTypeE.E8.F.isRoot_neg isRoot_theta) hne).1 hr
     have h1 : e7Data_valid.xm K (δ + -theta) (σ * b * 1) = e7Data_valid.xm K (δ + -theta) 0 := by
       rw [e7Data_valid.xm_zero, ← hc b 1]
       exact hcomM

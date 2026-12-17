@@ -1,23 +1,13 @@
 module
 
 public import CFSG.CGT.Stroth77.Extension22FourProof
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG
 
 open scoped commutatorElement
-
-theorem isMulCommutative_of_forall_mul_self {G : Type*} [Group G]
-    (h : ∀ x : G, x * x = 1) : IsMulCommutative G := by
-  refine ⟨⟨fun x y => ?_⟩⟩
-  have hx : x⁻¹ = x := inv_eq_of_mul_eq_one_right (h x)
-  have hy : y⁻¹ = y := inv_eq_of_mul_eq_one_right (h y)
-  have hxy : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right (h (x * y))
-  calc
-    x * y = (x * y)⁻¹ := hxy.symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hx, hy]
 
 def commutatorFiberLeft {G : Type*} [Group G] (N : Subgroup G) [hN : N.Normal] (a : G) :
     Subgroup G where
@@ -126,7 +116,7 @@ theorem isMulCommutative_of_relIndex_four_of_not_cyclic
     rcases cyclic_or_sq_eq_one hcardQ with hcyc | h
     · exact absurd hcyc hncyc'
     · exact h
-  have hcommQ : IsMulCommutative (C ⧸ Bc) := isMulCommutative_of_forall_mul_self hexpQ
+  have hcommQ : IsMulCommutative (C ⧸ Bc) := abelian_of_forall_mul_self_eq_one hexpQ
   have hcomm_le_Bc : _root_.commutator C ≤ Bc :=
     Subgroup.Normal.quotient_commutative_iff_commutator_le.mp hcommQ
   have hsqBc : ∀ x : C, x * x ∈ Bc := by

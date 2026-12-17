@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInputs
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Common
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,27 +14,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 section Transfer
 
 variable {S : Type} [Group S]
-
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have hx := congrArg (fun φ : MulAut S => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hx
-    exact (mul_inv_eq_iff_eq_mul.mp hx).symm
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
-theorem conj_eq_one_of_mem_center {g : S} (hg : g ∈ Subgroup.center S) :
-    (MulAut.conj : S →* MulAut S) g = 1 := by
-  ext x
-  have h1 := Subgroup.mem_center_iff.mp hg x
-  simp only [MulAut.conj_apply, MulAut.one_apply]
-  rw [← h1]
-  group
 
 theorem exists_comap_of_le_inner [Finite S] [IsSimpleGroup S] {A : Subgroup (MulAut S)}
     (hA : A ≤ inner S) (hE : IsElemAbelian 3 A) (hc : Nat.card A = 27) :
@@ -55,7 +35,7 @@ theorem exists_comap_of_le_inner [Finite S] [IsSimpleGroup S] {A : Subgroup (Mul
         exact conj_eq_one_of_mem_center hg
       rw [hA1, Subgroup.card_bot] at hc
       norm_num at hc
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hA' : A ≤ (MulAut.conj : S →* MulAut S).range := hA
   have hmap : Subgroup.map (MulAut.conj : S →* MulAut S) (A.comap MulAut.conj) = A := by
     rw [Subgroup.map_comap_eq, inf_eq_right.mpr hA']
@@ -100,7 +80,7 @@ theorem isGood_three_of_quasisimple [Finite S] {F : Subgroup (MulAut S)} {H C : 
   rw [← hC]
   intro hbot
   have hcomp : GLAPComponent 3 C H :=
-    CFSG.LocalAnalysis.GLTheoremA.S12.glaPComponent_of_quasisimple' Nat.prime_three hsub hq hdvd
+    S10.glaPComponent_of_quasisimple Nat.prime_three hsub hq hdvd
   have hle : H ≤ GLAPLayer 3 C := le_sSup hcomp
   rw [hbot, le_bot_iff] at hle
   subst hle

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152Stmts2
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.EmptyFaithful.S152Stmts
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -27,7 +28,7 @@ variable [Finite G]
 theorem normalizer_V154_eq {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) :
     Subgroup.normalizer (V154 T Mc M : Set G) = M := by
   have hVe : IsElemAbelian 2 (V154 T Mc M) :=
-    isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ h hM.1.1)
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (V154_le_VZ T Mc M) (isElemAbelian_VZ h hM.1.1)
   have hVp : IsPGroup 2 (V154 T Mc M) := fun x => ⟨1, Subtype.ext (by simpa using hVe.2 x x.2)⟩
   have hloc : IsTwoLocal (Subgroup.normalizer (V154 T Mc M : Set G)) :=
     ⟨V154 T Mc M, V154_ne_bot h, hVp, rfl⟩

@@ -85,7 +85,7 @@ theorem exists_extremal_rep {u : G}
       g⁻¹ * u * g = D.toG (SE.invRep j) ∧
       ∀ c ∈ (D.S : Subgroup G) ⊓ centralizer ({u} : Set G),
         g⁻¹ * c * g ∈ (D.S : Subgroup G) ⊓ centralizer ({D.toG (SE.invRep j)} : Set G) := by
-  obtain ⟨g, hvS, hvext, hlt, hC⟩ := exists_extremal_conj_lt (isSylowOf_top D.S) hu hne
+  obtain ⟨g, hvS, hvext, hlt, hC⟩ := exists_extremal_conj_lt (CGT.Higman76.isSylowOf_coe_sylow D.S) hu hne
   set v := g⁻¹ * u * g with hv
   have hv2 : v * v = 1 := by
     rw [hv, show g⁻¹ * u * g * (g⁻¹ * u * g) = g⁻¹ * (u * u) * g by group, hu2]; group
@@ -96,7 +96,7 @@ theorem exists_extremal_rep {u : G}
   have hcard := D.card_inf_centralizer_conj hcS v
   rw [hc, D.card_centralizer_invRep_G] at hcard
   refine ⟨j, g * c, ?_, by rw [hcard]; exact hlt, by rw [← hc, hv]; group, ?_⟩
-  · refine isSylowOf_of_card_le (isSylowOf_top D.S) (D.toG_mem _) fun k hk => ?_
+  · refine isSylowOf_of_card_le (CGT.Higman76.isSylowOf_coe_sylow D.S) (D.toG_mem _) fun k hk => ?_
     rw [D.card_centralizer_invRep_G, hcard]
     exact D.card_le_of_extremal hvext (show (c * k)⁻¹ * v * (c * k) = _ by
       rw [show (c * k)⁻¹ * v * (c * k) = k⁻¹ * (c⁻¹ * v * c) * k by group, hc])

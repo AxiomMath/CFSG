@@ -291,28 +291,10 @@ theorem split_torus_card [Finite F] (h2 : (2 : F) ≠ 0)
     Nat.card_congr (splitNormEquiv F a h2 b
       (by simpa only [pow_two] using hb.symm)).toEquiv, Nat.card_units]
 
-theorem odd_prime_power_card [Finite F] (hodd : Odd (Nat.card F)) :
-    CFSG.GorensteinWalter.IsOddPrimePower (Nat.card F) := by
-  let : Fintype F := Fintype.ofFinite F
-  obtain ⟨p, hpF, n, hp, hcard⟩ := FiniteField.card' F
-  have hcard' : Nat.card F = p ^ (n : ℕ) := by
-    simpa only [Nat.card_eq_fintype_card] using hcard
-  have hpodd : Odd p := by
-    apply hp.odd_of_ne_two
-    intro he
-    have hc : ringChar F = 2 := by
-      let : CharP F p := hpF
-      simpa only [he] using ringChar.eq F p
-    have heven := FiniteField.even_card_of_char_two hc
-    have ho := Nat.odd_iff.mp hodd
-    rw [Nat.card_eq_fintype_card] at ho
-    omega
-  exact ⟨p, n, hp, hpodd, n.property, hcard'⟩
-
 theorem neg_coefficient_square_iff [Finite F] (hodd : Odd (Nat.card F))
     (ha : ¬IsSquare a) : IsSquare (-(a : F)) ↔ Nat.card F % 4 = 3 := by
   let : Fintype F := Fintype.ofFinite F
-  have hF := odd_prime_power_card F hodd
+  have hF := ComponentClassification.CatalogueSchreierLinearTwo.oddPrimePower_of_odd_card F hodd
   constructor
   · intro hs
     by_contra hq
@@ -1312,3 +1294,60 @@ end OriginalCoefficient
 end
 
 end CFSG.Semidihedral.MatrixTorus
+
+end
+
+namespace CFSG.Semidihedral.AllPrime
+
+public theorem inr_conj_originalSlInH (F : Type) [Field F] (A : Subgroup (F ≃+* F)) (b : Fˣ)
+    (hfix : ∀ σ : A, (σ : F ≃+* F) (b : F) = b) (q : A) (X : MatrixCoverData.SL F) :
+    (SemidirectProduct.inr q : MatrixTorus.OriginalH F b A hfix) *
+        MatrixTorus.originalSlInH F b A hfix X * (SemidirectProduct.inr q)⁻¹ =
+      MatrixTorus.originalSlInH F b A hfix
+        (Matrix.SpecialLinearGroup.map (q : F ≃+* F).toRingHom X) := by
+  change (SemidirectProduct.inr q : MatrixTorus.OriginalH F b A hfix) *
+      SemidirectProduct.inl (MatrixCoverData.inclusion F b X) * (SemidirectProduct.inr q)⁻¹ =
+    SemidirectProduct.inl (MatrixCoverData.inclusion F b
+      (Matrix.SpecialLinearGroup.map (q : F ≃+* F).toRingHom X))
+  rw [← map_inv, ← SemidirectProduct.inl_aut]
+  rfl
+
+end CFSG.Semidihedral.AllPrime
+
+namespace CFSG.Semidihedral.ActualFourGroupAlignment
+open CFSG.Semidihedral
+variable (F : Type*) [Field F] (a : Fˣ) (A : Subgroup (F ≃+* F)) (hfix : ∀ sigma : A, (sigma : F ≃+* F) (a : F) = a)
+
+public theorem originalU_square : (MatrixTorus.originalU F a A hfix) ^ 2 = 1 := by
+  change (SemidirectProduct.inl (MatrixCoverData.u F a) :
+    MatrixTorus.OriginalH F a A hfix) ^ 2 = 1
+  rw [← map_pow, MatrixCoverData.u_square, map_one]
+
+end CFSG.Semidihedral.ActualFourGroupAlignment
+
+namespace CFSG.Semidihedral.ActualFourGroupAlignment
+open CFSG.Semidihedral
+variable (F : Type*) [Field F] (a : Fˣ) (A : Subgroup (F ≃+* F)) (hfix : ∀ sigma : A, (sigma : F ≃+* F) (a : F) = a)
+
+public theorem originalU_ne_one : MatrixTorus.originalU F a A hfix ≠ 1 := by
+  intro h
+  have he := congrArg (fun g : MatrixTorus.OriginalH F a A hfix => g.left.right) h
+  change (Multiplicative.ofAdd (1 : ZMod 2) : MatrixCoverData.C2) = 1 at he
+  have h10 : (1 : ZMod 2) = 0 := congrArg Multiplicative.toAdd he
+  exact one_ne_zero h10
+
+end CFSG.Semidihedral.ActualFourGroupAlignment
+
+namespace CFSG.Semidihedral.ActualFourGroupAlignment
+open CFSG.Semidihedral
+variable (F : Type*) [Field F] (a : Fˣ) (A : Subgroup (F ≃+* F)) (hfix : ∀ sigma : A, (sigma : F ≃+* F) (a : F) = a)
+
+public theorem originalU_ne_originalZ :
+    MatrixTorus.originalU F a A hfix ≠ MatrixTorus.originalZ F a A hfix := by
+  intro h
+  have he := congrArg (fun g : MatrixTorus.OriginalH F a A hfix => g.left.right) h
+  change (Multiplicative.ofAdd (1 : ZMod 2) : MatrixCoverData.C2) = 1 at he
+  have h10 : (1 : ZMod 2) = 0 := congrArg Multiplicative.toAdd he
+  exact one_ne_zero h10
+
+end CFSG.Semidihedral.ActualFourGroupAlignment

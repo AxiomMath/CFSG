@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7T
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7K1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Count
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -22,7 +24,7 @@ theorem s7td_odd_of_mem_O [Finite G] {H : Subgroup G} {g : G} (hg : g ∈ Open.f
   obtain ⟨h, hh, rfl⟩ := hg
   have e : orderOf (H.subtype h) = orderOf h := Subgroup.orderOf_coe h
   rw [e]
-  exact Odd.of_dvd_nat (natCard_fusionOddCore_odd' _) (Subgroup.orderOf_dvd_natCard _ hh)
+  exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore _) (Subgroup.orderOf_dvd_natCard _ hh)
 
 theorem s7td_conj_mem_O {H : Subgroup G} {x o : G} (hx : x ∈ H) (ho : o ∈ Open.fusionOddCoreOf H) :
     x * o * x⁻¹ ∈ Open.fusionOddCoreOf H := by
@@ -147,7 +149,7 @@ theorem PA5.s7_hB (hb : PAB G L t E W z) (a : PA5 L t E z) (c k : ↥a.s7_N₁)
       have hf0 : ((f : ↥a.s7_N₁) : G) ∈ a.F₀ := hf
       have hO : ((f : ↥a.s7_N₁) : G) ∈ Open.fusionOddCoreOf (Cen a.y) :=
         hker f (MonoidHom.mem_ker.2 hρf)
-      have h1 := eq_one_of_pGroup_two_odd (a.s7_F₀_isPGroup hb) hf0 (s7td_odd_of_mem_O hO)
+      have h1 := Quasithin.F53Push.eq_one_of_odd_of_mem (a.s7_F₀_isPGroup hb) hf0 (s7td_odd_of_mem_O hO)
       exact Subtype.ext (Subtype.ext h1)
     have key := card_range_mul_card_le κ' ρ FB hFκ hFρ
     rw [hrange, hFBcard] at key

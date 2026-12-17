@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitaryS
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabL34
 public import CFSG.Quasithin.Background.E6EighteenB
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,7 +27,7 @@ variable {S : Type*} [Group S]
 theorem map_fix_eq_inner_inf_centralizer (hZ : Subgroup.center S = ⊥) (α : MulAut S) :
     (Id2519.fixSubgroup α).map (MulAut.conj : S →* MulAut S) =
       inner S ⊓ Subgroup.centralizer ({α} : Set (MulAut S)) := by
-  have hι := Id2519.conj_injective_of_center_bot hZ
+  have hι := conj_injective_of_center_bot hZ
   have hconj : ∀ y : S, α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := fun y => by
     ext x
     simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
@@ -54,7 +57,7 @@ theorem exists_socle_of_fix (hZ : Subgroup.center S = ⊥) {α : MulAut S}
     ∃ L : Subgroup (MulAut S), L ≤ inner S ∧
       CFSG.Assembly.IsComponentOf L (Subgroup.centralizer ({α} : Set (MulAut S))) ∧
       Nonempty (↥L ≃* ↥B) := by
-  have hι := Id2519.conj_injective_of_center_bot hZ
+  have hι := conj_injective_of_center_bot hZ
   have hNeq := map_fix_eq_inner_inf_centralizer hZ α
   have hLN : (B.map (Id2519.fixSubgroup α).subtype).map (MulAut.conj : S →* MulAut S) ≤
       (Id2519.fixSubgroup α).map (MulAut.conj : S →* MulAut S) :=
@@ -108,7 +111,7 @@ theorem selector_data {X : Type} [Group X] [Finite X] [IsSimpleGroup X] {a b : X
     (hab : a * b ≠ b * a) {α : MulAut X} (hα : α * α = 1) (hne : α ≠ 1) :
     Subgroup.center X = ⊥ ∧ Finite (MulAut X) ∧ orderOf α = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨Id2519.center_eq_bot_of_simple_nonab ⟨a, b, hab⟩, ?_, ?_⟩
+  refine ⟨GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ⟨a, b, hab⟩, ?_, ?_⟩
   · exact Finite.of_injective (fun β : MulAut X => (β : X → X)) fun _ _ h =>
       MulEquiv.ext (congrFun h)
   · exact orderOf_eq_prime (by rw [pow_two]; exact hα) hne

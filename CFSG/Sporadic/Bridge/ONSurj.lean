@@ -7,14 +7,14 @@ import all CFSG.Sporadic.Bridge.ONSurjBase1
 
 public import CFSG.Sporadic.ON.Simple
 public import CFSG.Sporadic.Bridge.Common
-public import CFSG.Sporadic.Presentation.ONan
 public import Certificates.Data.CFSGNative.Bridge.ONGPL
 public meta import Certificates.Data.CFSGNative.Bridge.ONGPL
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Sporadic.Presentation.ONanInputs
-public import Certificates.Certificate9217
 public import Certificates.Data.CFSGNative.ON.Certificate
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.Bounds.ONBridge
+import Certificates.Kernel.Sporadic.ONC.GroupBase
 
 public section
 
@@ -70,9 +70,9 @@ theorem eq_of_tupleEq
     apply sep
     intro t ht
     simp only [tupleEq, Bool.and_eq_true, beq_iff_eq, apT_size] at e
-    have := (allIn_eq_true.1 e.2) t (Nat.zero_le _) ht
+    have := (KS.PK.mth_allIn_iff.1 e.2) t (Nat.zero_le _) ht
     simp only [beq_iff_eq] at this
-    rw [apT_get _ _ ht, apT_get _ _ ht, hX _ (chainQ_lt ht), hY _ (chainQ_lt ht)] at this
+    rw [apT_get _ _ ht, apT_get _ _ ht, hX _ (CertificateChecks.KernelSpor.ONC.chainQ_lt0 ht), hY _ (CertificateChecks.KernelSpor.ONC.chainQ_lt0 ht)] at this
     rw [idx_mul, this, idx_inv_idx]
   rw [inv_mul_eq_one] at this
   exact this.symm
@@ -101,8 +101,8 @@ theorem toJ_presLetter
     toJ (presLetter z) = imgG z := by
   unfold presLetter imgG toJ
   split_ifs with h
-  · exact presHom_presGen _ _ _ (by rw [generatorCount_eq]; omega)
-  · rw [map_inv, presHom_presGen _ _ _ (by rw [generatorCount_eq]; omega)]
+  · exact presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.onanPresentation_generatorCount]; omega)
+  · rw [map_inv, presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.onanPresentation_generatorCount]; omega)]
 
 theorem wordG_imgG_mem
     {w : List ℤ} (hw : ∀ z ∈ w, z.natAbs ≤ 7) :
@@ -152,7 +152,7 @@ theorem nonempty_mulEquiv_of_card_le
 
 theorem nonempty_mulEquiv :
     Nonempty (Blueprint.NativeSporadic.ON ≃* SporadicName.ONan.Group) :=
-  nonempty_mulEquiv_of_card_le Presentation.ONan.finite_card_le.1
-    Presentation.ONan.finite_card_le.2
+  nonempty_mulEquiv_of_card_le CertificateChecks.KernelBounds.onan.1
+    CertificateChecks.KernelBounds.onan.2
 
 end CFSG.Sporadic.Bridge.ON

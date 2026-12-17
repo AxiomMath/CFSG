@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4RowLieA
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4OutAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Lattice
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -21,38 +22,17 @@ theorem D7_le_alternating : D7 ≤ alternatingGroup (Fin 7) := by
   intro g hg
   exact Equiv.Perm.mem_alternatingGroup.mpr (dGens_sign g hg)
 
-theorem card_alternating_seven : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 section Lattice
 
 
-theorem card_lat_a7 {i : ℕ} (hi : i < 12) :
-    Nat.card (Z i) = [8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520].getD i 0 := by
-  have hG : latGens.getD i [] ∈ latGens := by
-    rw [List.getD_eq_getElem _ _ (by simpa [latGens] using hi)]
-    exact List.getElem_mem _
-  rw [Z, card_closure_of_closedH rawIsEnc7 _ depth (List.all_eq_true.mp closed_lat _ hG)]
-  have hi' : i < latGens.length := by simpa [latGens] using hi
-  have h2 : (latGens.map (fun G => (elts G).size)).getD i 0 = (elts (latGens.getD i [])).size := by
-    rw [List.getD_eq_getElem _ _ (by simpa using hi'), List.getD_eq_getElem _ _ hi',
-      List.getElem_map]
-  show (elts (latGens.getD i [])).size = _
-  rw [← h2, sizes_lat]
-
-theorem card_D7_a7 : Nat.card D7 = 8 := by
-  have := card_lat_a7 (i := 0) (by norm_num)
-  simpa [Z, D7, latGens] using this
-
 theorem card_D7_subgroupOf : Nat.card (D7.subgroupOf (alternatingGroup (Fin 7))) = 8 :=
-  (Nat.card_congr (Subgroup.subgroupOfEquivOfLe D7_le_alternating).toEquiv).trans card_D7_a7
+  (Nat.card_congr (Subgroup.subgroupOfEquivOfLe D7_le_alternating).toEquiv).trans Vol2Native.A312L.Seven.card_D7
 
 theorem isSylowTwoOf_D7 : IsSylowTwoOf (D7.subgroupOf (alternatingGroup (Fin 7))) ⊤ := by
   have hmul := Subgroup.card_mul_index (D7.subgroupOf (alternatingGroup (Fin 7)))
-  rw [card_D7_subgroupOf, card_alternating_seven] at hmul
+  rw [card_D7_subgroupOf, card_alt7] at hmul
   have hi : (D7.subgroupOf (alternatingGroup (Fin 7))).index = 315 := by omega
-  rw [isSylowTwoOf_top_iff, hi]
+  rw [X1512.sylow_top_iff, hi]
   exact ⟨IsPGroup.of_card (n := 3) (by rw [card_D7_subgroupOf]; norm_num), by norm_num⟩
 
 theorem card_overgroup_a7 (U : Subgroup ↥(alternatingGroup (Fin 7)))

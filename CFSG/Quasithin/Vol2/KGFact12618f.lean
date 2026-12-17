@@ -7,6 +7,9 @@ public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.Background.B5FinS8Core
 public import CFSG.RankThree.SubgroupLists.LinearThreeFamily
 public import CFSG.Quasithin.Vol2.KGFact12618
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,19 +20,10 @@ open scoped commutatorElement
 
 section Arith
 
-theorem two_pow_odd_mod_five {n : ℕ} (hn : Odd n) : 2 ^ n % 5 = 2 ∨ 2 ^ n % 5 = 3 := by
-  obtain ⟨m, rfl⟩ := hn
-  induction m with
-  | zero => left; rfl
-  | succ m ih =>
-    have h : 2 ^ (2 * (m + 1) + 1) = 2 ^ (2 * m + 1) * 4 := by ring
-    rw [h, Nat.mul_mod]
-    rcases ih with h1 | h1 <;> rw [h1] <;> norm_num
-
 theorem not_five_dvd_of_odd {n : ℕ} (hn : Odd n) :
     ¬ 5 ∣ (2 ^ n) ^ 3 ∧ ¬ 5 ∣ (2 ^ n) ^ 6 ∧ ¬ 5 ∣ (2 ^ n) ^ 2 - 1 ∧ ¬ 5 ∣ (2 ^ n) ^ 3 - 1 ∧
       ¬ 5 ∣ (2 ^ n) ^ 6 - 1 := by
-  have hq := two_pow_odd_mod_five hn
+  have hq := CFSG.two_pow_odd_mod_five hn
   have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
   have p2 : (2 ^ n) ^ 2 % 5 = 4 := by
     rw [Nat.pow_mod]
@@ -50,42 +44,6 @@ end Arith
 section Matrices
 
 variable {F : Type} [Field F]
-
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {g : GL (Fin n) F} (hg : g ∈ StatedSL n F) :
-    (g : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
-
-theorem sq_eq_one_of_pow_four_sl2 (h2 : (2 : F) = 0) (x : ↥(StatedSL 2 F)) (hx : x ^ 4 = 1) :
-    x ^ 2 = 1 := by
-  set m : Matrix (Fin 2) (Fin 2) F := ((x : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) with hmdef
-  have hdet : m.det = 1 := det_eq_one_of_mem_statedSL x.2
-  have hm4 : m ^ 4 = 1 := by
-    have := congrArg (fun A : ↥(StatedSL 2 F) => ((A : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F))
-      hx
-    simpa only [Subgroup.coe_pow, Units.val_pow_eq_pow_val, OneMemClass.coe_one,
-      Units.val_one] using this
-  set t := m 0 0 + m 1 1
-  have hdet' : m 0 0 * m 1 1 - m 0 1 * m 1 0 = 1 := by rw [← Matrix.det_fin_two]; exact hdet
-  have htr : (m ^ 4).trace = (1 : Matrix (Fin 2) (Fin 2) F).trace := by rw [hm4]
-  simp only [Matrix.trace_fin_two, pow_succ, pow_zero, Matrix.one_mul, Matrix.mul_apply,
-    Fin.sum_univ_two, Matrix.one_apply_eq] at htr
-  have ht4 : t ^ 4 = 0 := by
-    linear_combination htr + (2 * t ^ 2 * (m 0 0 * m 1 1 - m 0 1 * m 1 0) -
-      (m 0 0 * m 1 1 - m 0 1 * m 1 0) ^ 2 + 1) * h2
-  have ht : t = 0 := pow_eq_zero_iff (by norm_num) |>.mp ht4
-  have hm2 : m ^ 2 = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [sq, Matrix.mul_apply, Fin.sum_univ_two] <;>
-      first
-        | linear_combination (m 0 1) * ht
-        | linear_combination (m 1 0) * ht
-        | linear_combination (m 0 0) * ht - hdet' - h2
-        | linear_combination (m 1 1) * ht - hdet' - h2
-  apply Subtype.ext
-  apply Units.ext
-  rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val]
-  exact hm2
 
 end Matrices
 
@@ -223,11 +181,11 @@ theorem false_of_sl52 (hL52 : FactKv12618L52) {Y K T T₀ B : Subgroup Γ}
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKY).2 hYK
   have hTK := RankOneRecog.isSylowTwoOf_inf_of_subnormal hT hKY hKn.isSubnormal
   have hK : Nat.card ↥K = 2 ^ 10 * 9765 := by
-    rw [Nat.card_congr eK.toEquiv, card_statedSL_five_zmod1527d]
+    rw [Nat.card_congr eK.toEquiv, Open.StatedAPI.card_statedSL_five_zmod_two]
     norm_num
   have hTK10 := card_inf_eq_of_sylow hTK (by decide) hK
   have hidx : T₀.relIndex (T ⊓ K) ≤ 4 :=
-    (Subgroup.relIndex_le_of_le_right inf_le_left (relIndex_ne_zero_of_finite T₀ T)).trans hT₀4
+    (Subgroup.relIndex_le_of_le_right inf_le_left (Stroth.s1_relIndex_ne_zero T₀ T)).trans hT₀4
   have hc := Subgroup.relIndex_mul_card T₀ (T ⊓ K)
   rw [hTK10, ← hT₂] at hc
   have hcard : 2 ^ 8 ≤ Nat.card ↥T₁ := by
@@ -238,7 +196,7 @@ theorem false_of_sl52 (hL52 : FactKv12618L52) {Y K T T₀ B : Subgroup Γ}
     rw [hT₁, hB', ← Subgroup.map_equiv_normalizer_eq]
     apply Subgroup.map_mono
     intro t ht
-    exact KG12614.mem_normalizer_subgroupOf (hT₀N (Subgroup.mem_subgroupOf.1 ht).1)
+    exact aor_mem_normalizer_subgroupOf_of_mem (hT₀N (Subgroup.mem_subgroupOf.1 ht).1)
   exact hL52 B' T₁ hperf hiso hcomm hp2 hcard hnorm
 
 theorem factKv12618_of (hLie : FactKv12618LieFam) (hL52 : FactKv12618L52) : FactKv12618 := by
@@ -281,7 +239,7 @@ theorem factKv12618_of (hLie : FactKv12618LieFam) (hL52 : FactKv12618L52) : Fact
   rcases hlist with ⟨n, F, _, _, hF, ⟨eK⟩⟩ | ⟨n, F, _, _, hF, ⟨eK⟩⟩ | ⟨n, F, _, _, hF, ⟨eK⟩⟩ |
     ⟨n, F, _, _, hF, ⟨eK⟩⟩ | hA6 | hA7 | hHat | ⟨F, _, _, hF, ⟨eK⟩⟩ | hL4 | hL5
   ·
-    have := FFC.charP_two_of_card_pow hF
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
     exact (false_of_sq_of_pow_four hBK.le (pow_four_of_mulEquiv eK
       (sq_eq_one_of_pow_four_sl2 h2)) φ hφs).elim

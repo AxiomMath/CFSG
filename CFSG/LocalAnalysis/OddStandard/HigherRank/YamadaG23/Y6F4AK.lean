@@ -93,23 +93,6 @@ theorem y6f4a_cData_of_gData {g t : G} {P M : Subgroup G} (hd : Y6GData g t P M)
   · intro h
     exact hd.g_not_mem_M h
 
-theorem y6f4a_centralizer_ne_top [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) {g : G}
-    (hg : g ≠ 1) : centralizer ({g} : Set G) ≠ ⊤ := by
-  intro htop
-  have hct : Subgroup.center G ≠ ⊤ := by
-    intro hc
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab ((isMulCommutative_iff.mp (Subgroup.center_eq_top_iff.mp hc)) a b)
-  have hcb : Subgroup.center G = ⊥ :=
-    (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G)).resolve_right hct
-  have hgmem : g ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have hx : x ∈ centralizer ({g} : Set G) := by rw [htop]; exact Subgroup.mem_top x
-    exact Subgroup.mem_centralizer_singleton_iff.mp hx
-  rw [hcb] at hgmem
-  exact hg (Subgroup.mem_bot.mp hgmem)
-
 theorem y6f4a_isKGroupCat_Y [Finite G] (hK : CFSG.Assembly.KProper Catalog G) {g : G}
     (hne : centralizer ({g} : Set G) ≠ ⊤) :
     CFSG.SectionRank.IsKGroupCat (↥(centralizer ({g} : Set G)) ⧸ zpowers (y6f4aG g)) := by
@@ -120,8 +103,8 @@ theorem y6f4a_oddCore_Y [Finite G] {g : G} (hg : orderOf g = 2)
     (hbal : CFSG.Open.standardComponentOddCore ↥(centralizer ({g} : Set G)) = ⊥) :
     CFSG.Open.standardComponentOddCore
       (↥(centralizer ({g} : Set G)) ⧸ zpowers (y6f4aG g)) = ⊥ := by
-  rw [CFSG.LocalAnalysis.EvenBN.GMSK.standardComponentOddCore_eq_pPrimeCore] at hbal
-  rw [CFSG.LocalAnalysis.EvenBN.GMSK.standardComponentOddCore_eq_pPrimeCore]
+  rw [EvenSporadicStandard.TwoB.standardComponentOddCore_eq_pPrimeCore] at hbal
+  rw [EvenSporadicStandard.TwoB.standardComponentOddCore_eq_pPrimeCore]
   refine CFSG.GH74.GLS.Stage1.Thm6.Sec14.Rn.pPrimeCore_quot_eq_bot ?_ ?_ ?_ hbal
   · have hzord : orderOf (y6f4aG g : ↥(centralizer ({g} : Set G))) = 2 := by
       rw [← Subgroup.orderOf_coe (y6f4aG g)]

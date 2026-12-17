@@ -15,11 +15,6 @@ open scoped Pointwise commutatorElement
 open CFSG.ComponentClassification.CatalogueBFixedCentralQuotient
   (p_components_solvable_quotient_invariance)
 
-theorem WSL_eq_uSL_vSL_uSL {F : Type*} [Field F] : (WSL : SL2 F) = uSL 1 * vSL (-1) * uSL 1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, coe_vSL, coe_WSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply,
-      Fin.sum_univ_two]
-
 namespace OrthogonalSemilinearFixedRootDatum
 
 variable
@@ -559,7 +554,7 @@ theorem isQuasisimple_of_isPComponent
   · have hqN : CFSG.IsQuasisimple N := (isQuasisimple_congr D.orbitGroupEquiv).2 hq
     have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_nontrivial hL'
     have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect hL'
-    rcases quasisimple_subnormal_subgroups hqN hL'.choose_spec.2.1 with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hqN hL'.choose_spec.2.1 with h | h
     · have hNL : N ≤ L := (Subgroup.subgroupOf_eq_top).1 h
       have hLN' : L = N := le_antisymm hLN hNL
       subst hLN'

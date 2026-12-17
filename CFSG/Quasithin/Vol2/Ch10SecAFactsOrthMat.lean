@@ -21,9 +21,6 @@ theorem frobPow_mul [CharP F 2] (a : ℕ) (X Y : Matrix (Fin 2) (Fin 2) F) :
   simp only [frobPow_apply, Matrix.mul_apply, Fin.sum_univ_two]
   rw [add_pow_char_pow, mul_pow, mul_pow]
 
-theorem frobPow_transpose (a : ℕ) (X : Matrix (Fin 2) (Fin 2) F) :
-    frobPow a Xᵀ = (frobPow a X)ᵀ := rfl
-
 theorem frobPow_frobPow {a : ℕ} (hσ : ∀ x : F, (x ^ 2 ^ a) ^ 2 ^ a = x)
     (X : Matrix (Fin 2) (Fin 2) F) : frobPow a (frobPow a X) = X := by
   ext i j
@@ -32,7 +29,7 @@ theorem frobPow_frobPow {a : ℕ} (hσ : ∀ x : F, (x ^ 2 ^ a) ^ 2 ^ a = x)
 theorem herm_conj [CharP F 2] {a : ℕ} (hσ : ∀ x : F, (x ^ 2 ^ a) ^ 2 ^ a = x)
     {X : Matrix (Fin 2) (Fin 2) F} (hX : (frobPow a X)ᵀ = X) (g : Matrix (Fin 2) (Fin 2) F) :
     (frobPow a (g * X * (frobPow a g)ᵀ))ᵀ = g * X * (frobPow a g)ᵀ := by
-  rw [frobPow_mul, frobPow_mul, frobPow_transpose, frobPow_frobPow hσ, Matrix.transpose_mul,
+  rw [frobPow_mul, frobPow_mul, H13.Herm.frobPow_transpose, frobPow_frobPow hσ, Matrix.transpose_mul,
     Matrix.transpose_mul, Matrix.transpose_transpose, hX, Matrix.mul_assoc]
 
 theorem exists_add_frobPow_ne_zero [Finite F] [CharP F 2] {a : ℕ} (ha : 1 ≤ a)

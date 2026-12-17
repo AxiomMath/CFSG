@@ -33,7 +33,7 @@ theorem s828_lu_centralizes_B {T L I _H : Subgroup G} {h : G} {k : ℕ}
     (hrow : Case8_2 T L I) :
     ∀ w ∈ pCoreOf 2 (ch82LU L (ch82U (fsuV T I) h)), ∀ b ∈ ch82B (fsuV T I) h,
       ⁅w, b⁆ ∈ ch82U (fsuV T I) h := by
-  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := B6.isPGroup_of_isElemAbelian hAe
+  have hAp : IsPGroup 2 ↥(ch82A (fsuV T I) h) := G92.isPGroup_two_of_elem hAe
   have hLUN : ch82LU L (ch82U (fsuV T I) h) ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     (perfectCore_le _).trans (inf_le_left.trans hLN)
   have hX : autOn (ch82A (fsuV T I) h) (fsuV T I) ≤

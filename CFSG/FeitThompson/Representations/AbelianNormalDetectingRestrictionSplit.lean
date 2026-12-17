@@ -11,6 +11,8 @@ import CFSG.FeitThompson.Representations.RegularCharacterDegreeSquareSum
 import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -20,13 +22,6 @@ set_option maxSynthPendingDepth 3
 namespace CFSG.FeitThompson
 
 open scoped ComplexConjugate
-
-theorem Irr.apply_one_eq_one_of_isMulCommutative {A : Type*} [Group A] [IsMulCommutative A]
-    {θ : A → ℂ} (hθ : θ ∈ Irr A) : θ 1 = 1 := by
-  obtain ⟨V, hirr, rfl⟩ := mem_Irr.1 hθ
-  have hi : Representation.IsIrreducible V.ρ := hirr
-  rw [FDRep.char_one, Representation.IsIrreducible.finrank_eq_one_of_isMulCommutative V.ρ]
-  norm_num
 
 theorem sum_irrFinset_apply_eq_zero {A : Type*} [Group A] [IsMulCommutative A] [Finite A]
     {x : A} (hx : x ≠ 1) : ∑ θ ∈ irrFinset A, θ x = 0 := by

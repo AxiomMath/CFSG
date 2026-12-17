@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecS12YG
 public import CFSG.Quasithin.Vol2.Ch11SecS12W
 public import CFSG.Quasithin.Vol2.Ch11SecS12Y
 public import CFSG.Quasithin.Vol2.Ch11SecS12M
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -65,7 +66,7 @@ theorem exists_weyl_K' (hC : SecS.CartanFacts) (hN : SecA.NatFacts)
     exact Subgroup.commutator_mono (Subgroup.map_mono le_top) (Subgroup.map_mono le_top)
   exact exists_weyl_aux hC hN hG2 h1102 h hF rfl (alphaPGL e) (alphaPGL_surjective e)
     (alphaPGL_eq_one_iff e) hperf hne hneR hS hKR
-    ((pCoreOf_two_le_of_isSylowTwoOf hSY).trans inf_le_right) hx₁ hx₁1
+    ((F53Push.pCoreOf_le_of_sylow hSY).trans inf_le_right) hx₁ hx₁1
 
 theorem exists_noncomm_cU (hC : SecS.CartanFacts) (hN : SecA.NatFacts)
     (hG2 : SecA.FactG2DerivedOrder) (hFb : SecA.Facts12b) (h1102 : Stmt11_0_2)
@@ -119,7 +120,7 @@ theorem exists_noncomm_cU (hC : SecS.CartanFacts) (hN : SecA.NatFacts)
     intro h1
     have h2 : (⟨b, NatData3'.lOf_le hb.2⟩ : ↥L) ∈ D.θ.ker := h1
     rw [D.ker_eq, Subgroup.mem_subgroupOf] at h2
-    exact hb1 (eq_one_of_odd hXodd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T)) hb.1 h2)
+    exact hb1 (CFSG.eq_one_of_mem_of_odd_of_isPGroup hXodd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T)) hb.1 h2)
   obtain ⟨v, hvV, hv1, hdv⟩ := exists_fixed_of_mul D hV₁V haL hb.2 hc3 hac hb3 hθb
   rw [hab] at hdv
   have hdvc : Commute (w * x₁ * w⁻¹) v := by

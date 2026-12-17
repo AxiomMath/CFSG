@@ -59,6 +59,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreU
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.J4.QTOutChar
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -68,21 +69,6 @@ open CFSG CFSG.Open CFSG.RankThree.PerfectCover CFSG.Blueprint
 open CFSG.LieType.Steinberg.CentralExt
 
 variable {L X : Type} [Group L] [Group X] [Finite L]
-
-omit [Finite L] in
-theorem natCard_center_dvd (hL : CFSG.IsQuasisimple L) (e : L ⧸ Subgroup.center L ≃* X) :
-    Nat.card ↥(Subgroup.center L) ∣ Nat.card (griessHopfMultiplier X) := by
-  let q := centralQuotientMap e
-  have hq : Function.Surjective q := centralQuotientMap_surjective e
-  have hk : q.ker = Subgroup.center L := centralQuotientMap_ker e
-  let : Group.IsPerfect L := hL.1
-  let ψ : griessHopfMultiplier X →* q.ker :=
-    (hopfMultiplierToKer q hq hk.le).comp (hopfMultiplierEquivGriess X).toMonoidHom
-  have hψ : Function.Surjective ψ :=
-    (hopfMultiplierToKer_surjective q hq hk.le).comp (hopfMultiplierEquivGriess X).surjective
-  have h := Subgroup.card_dvd_of_surjective hψ
-  rw [hk] at h
-  exact h
 
 theorem center_eq_bot_of_odd (hL : CFSG.IsQuasisimple L) (e : L ⧸ Subgroup.center L ≃* X)
     (h2 : IsPGroup 2 ↥(Subgroup.center L)) (hodd : Odd (Nat.card (griessHopfMultiplier X))) :
@@ -95,9 +81,6 @@ theorem center_eq_bot_of_odd (hL : CFSG.IsQuasisimple L) (e : L ⧸ Subgroup.cen
     exact (Nat.not_even_iff_odd.mpr (hodd.of_dvd_nat h)) (Nat.even_pow.mpr ⟨even_two, hne⟩)
   rw [hk0, pow_zero] at hk
   exact Subgroup.eq_bot_of_card_eq _ hk
-
-theorem natCard_multiplicative_zmod (m : ℕ) : Nat.card (Multiplicative (ZMod m)) = m := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
 
 theorem odd_natCard_hopf_psl3 {p f : ℕ} (h : LieModel X .PSL 3 p f) (hp2 : p ≠ 2) :
     Odd (Nat.card (griessHopfMultiplier X)) := by
@@ -118,7 +101,7 @@ theorem odd_natCard_hopf_psl3 {p f : ℕ} (h : LieModel X .PSL 3 p f) (hp2 : p �
     e₀.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm
   have hcard : Nat.card (griessHopfMultiplier X) = Nat.gcd 3 (Fintype.card F - 1) := by
     rw [Nat.card_congr ((griessHopfMultiplierCongr e).trans eM).toEquiv,
-      natCard_multiplicative_zmod]
+      card_multiplicative_zmod]
   rw [hcard]
   exact Odd.of_dvd_nat (by decide : Odd 3) (Nat.gcd_dvd_left 3 _)
 
@@ -137,7 +120,7 @@ theorem odd_natCard_hopf_psu3
   obtain ⟨-, ⟨eM⟩⟩ := SUOdd.psu_odd_hopfMultiplier hF hf le_rfl (by decide) hq
   have hcard : Nat.card (griessHopfMultiplier X) = Nat.gcd 3 (p ^ f + 1) := by
     rw [Nat.card_congr ((griessHopfMultiplierCongr e₀).trans eM).toEquiv,
-      natCard_multiplicative_zmod]
+      card_multiplicative_zmod]
   rw [hcard]
   exact Odd.of_dvd_nat (by decide : Odd 3) (Nat.gcd_dvd_left 3 _)
 
@@ -148,7 +131,7 @@ theorem natCard_sylow_two_of_card {M : Type} [Group M] [Finite M]
   rcases hM with h | h <;> rw [h]
   · rw [Nat.Prime.factorization_self Nat.prime_two, pow_one]
   · have e : (6 : ℕ) = 2 * 3 := by norm_num
-    rw [e, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [e, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3), add_zero, pow_one]
 
@@ -171,7 +154,7 @@ theorem natCard_hopf_psl2 {F : Type} [Field F] [Fintype F] (hodd : Odd (Fintype.
       Nat.card_congr Multiplicative.toAdd, Nat.card_prod, Nat.card_zmod, Nat.card_zmod]
   · left
     obtain ⟨-, ⟨eM⟩⟩ := SL2Closed.psl_two_hopfMultiplier (k := F) h5 h9
-    rw [Nat.card_congr eM.toEquiv, natCard_multiplicative_zmod]
+    rw [Nat.card_congr eM.toEquiv, card_multiplicative_zmod]
     obtain ⟨m, hm⟩ := hodd
     have e1 : Fintype.card F - 1 = 2 * m := by omega
     rw [e1, Nat.gcd_mul_right_right]
@@ -219,7 +202,7 @@ theorem center_eq_bot_of_psl2 (hL : CFSG.IsQuasisimple L) (e : L ⧸ Subgroup.ce
     have hSyl : ∀ S : Sylow 2 (griessHopfMultiplier X), Nat.card S = 2 :=
       natCard_sylow_two_of_card hM
     have hL' : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) F) :=
-      CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le
+      LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2
         (by rw [← Fintype.card_eq_nat_card]; omega)
     have hc' := CFSG.LieType.SteinbergBR.card_center_SL2_eq_two hchar
     obtain ⟨φ⟩ := (hopf_central_cover_consequences X).2 hSyl L
@@ -227,7 +210,7 @@ theorem center_eq_bot_of_psl2 (hL : CFSG.IsQuasisimple L) (e : L ⧸ Subgroup.ce
     have hx1 : x ≠ 1 := fun h1 => hxc (h1 ▸ Subgroup.one_mem _)
     have hφx : φ x ^ 2 = 1 := by rw [sq, ← map_mul, hx, map_one]
     have hφx1 : φ x ≠ 1 := fun h1 => hx1 (φ.injective (h1.trans (map_one φ).symm))
-    have hneg := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq (Ring.two_ne_zero hchar) (φ x)
+    have hneg := SL2_coe_eq_neg_one_of_sq (Ring.two_ne_zero hchar) (φ x)
       hφx hφx1
     apply hxc
     rw [Subgroup.mem_center_iff]

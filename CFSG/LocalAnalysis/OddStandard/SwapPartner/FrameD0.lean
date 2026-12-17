@@ -69,25 +69,17 @@ theorem cD₀_conj_swap : cD₀ * swap 0 1 * cD₀⁻¹ = τ₀ := by
 theorem cD₁_conj_τ₀ : cD₁ * τ₀ * cD₁⁻¹ = swap 2 3 := by
   decide
 
-private theorem liftS8_apply_castLE (ρ : Perm (Fin 8)) (j : Fin 8) :
+public theorem liftS8_apply_castLE (ρ : Perm (Fin 8)) (j : Fin 8) :
     liftS8 ρ (Fin.castLE (by norm_num : 8 ≤ 10) j) =
       Fin.castLE (by norm_num : 8 ≤ 10) (ρ j) := by
   show ρ.viaEmbedding (Fin.castLEEmb (by norm_num : 8 ≤ 10))
       (Fin.castLE (by norm_num : 8 ≤ 10) j) = Fin.castLE (by norm_num : 8 ≤ 10) (ρ j)
   exact Equiv.Perm.viaEmbedding_apply ρ (Fin.castLEEmb (by norm_num : 8 ≤ 10)) j
 
-private theorem liftS8_apply_castLE_self {ρ : Perm (Fin 8)} {j : Fin 8} (hj : ρ j = j) :
+public theorem liftS8_apply_castLE_self {ρ : Perm (Fin 8)} {j : Fin 8} (hj : ρ j = j) :
     liftS8 ρ (Fin.castLE (by norm_num : 8 ≤ 10) j) =
       Fin.castLE (by norm_num : 8 ≤ 10) j := by
   rw [liftS8_apply_castLE, hj]
-
-private theorem liftS8_apply_zero {ρ : Perm (Fin 8)} (h0 : ρ 0 = 0) :
-    liftS8 ρ (0 : Fin 10) = 0 :=
-  liftS8_apply_castLE_self (ρ := ρ) (j := (0 : Fin 8)) h0
-
-private theorem liftS8_apply_one {ρ : Perm (Fin 8)} (h1 : ρ 1 = 1) :
-    liftS8 ρ (1 : Fin 10) = 1 :=
-  liftS8_apply_castLE_self (ρ := ρ) (j := (1 : Fin 8)) h1
 
 private theorem liftS8_apply_two {ρ : Perm (Fin 8)} (h2 : ρ 2 = 2) :
     liftS8 ρ (2 : Fin 10) = 2 :=
@@ -104,8 +96,8 @@ theorem frameConj_cD₀_liftS8_of_fixed (ι : Perm (Fin 10) →* G) {ρ : Perm (
   have hdisj : Equiv.Perm.Disjoint cD₀ (liftS8 ρ) := by
     intro x
     fin_cases x
-    · exact Or.inr (liftS8_apply_zero h0)
-    · exact Or.inr (liftS8_apply_one h1)
+    · exact Or.inr (UFrame.u_liftS8_apply_zero h0)
+    · exact Or.inr (UFrame.u_liftS8_apply_one h1)
     · exact Or.inl (by decide)
     · exact Or.inl (by decide)
     · exact Or.inl (by decide)

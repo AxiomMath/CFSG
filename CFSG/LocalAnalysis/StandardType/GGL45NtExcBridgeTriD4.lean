@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGL45NtExcBridgeTwE6
 public import CFSG.LieType.Chevalley.TrialityFullAmbientFixedGroup
 public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestTriDiag
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -59,7 +60,7 @@ theorem field_of_order_D4
   have hpn : p ∣ n :=
     Nat.Coprime.dvd_of_dvd_mul_left ((Nat.coprime_primes hp Nat.prime_three).2 hp3) hp3n
   refine ⟨hpn, j, hpj, fun c => ?_⟩
-  rw [← ha, frob_pow_apply σ₀ hσ₀, haj, Nat.mul_div_assoc 3 hpn]
+  rw [← ha, l937z_sua_frob_pow σ₀ hσ₀, haj, Nat.mul_div_assoc 3 hpn]
 
 theorem mul_mod_three
 
@@ -202,11 +203,11 @@ theorem bridge_triD4_model
       obtain ⟨x, rfl⟩ := hI hφ'
       refine ⟨ψ (E x), ?_⟩
       show (MulAut.congr E).symm (MulAut.conj (ψ.symm (ψ (E x)))) = MulAut.conj x
-      rw [ψ.symm_apply_apply, ← C14ExcBridgeTwE6.congr_conj, MulEquiv.symm_apply_apply]
+      rw [ψ.symm_apply_apply, ← congr_conj_eq, MulEquiv.symm_apply_apply]
     · rintro ⟨g, rfl⟩
       refine Subgroup.subset_closure (Or.inl ⟨E.symm (ψ.symm g), ?_⟩)
       show MulAut.conj (E.symm (ψ.symm g)) = (MulAut.congr E).symm (MulAut.conj (ψ.symm g))
-      rw [MulEquiv.eq_symm_apply, C14ExcBridgeTwE6.congr_conj, MulEquiv.apply_symm_apply]
+      rw [MulEquiv.eq_symm_apply, congr_conj_eq, MulEquiv.apply_symm_apply]
   · intro g r
     change baseChangeGL ι
       ((E ((MulAut.congr E).symm (MulAut.conj (ψ.symm g)) r) : C₀) : ModGL TwistTag.D4.tag K) = _

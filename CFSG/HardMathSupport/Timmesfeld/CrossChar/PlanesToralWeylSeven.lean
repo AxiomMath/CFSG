@@ -22,13 +22,6 @@ private theorem pow_mul_smul_of_fix7 {x : Fin τ.rank → ℤ} {d : ℕ} (h : w 
   | e + 1 => by rw [Nat.mul_succ, pow_add, mul_smul, h, pow_mul_smul_of_fix7 h e]
 
 omit [CommGroup M] in
-private theorem iform_self_nonneg7 (v : Fin τ.rank → ℤ) : 0 ≤ iform v v := by
-  by_cases h : v = 0
-  · rw [h]
-    simp [iform]
-  · exact (iform_self_pos h).le
-
-omit [CommGroup M] in
 private theorem iform_pow_add_smul7 (x : Fin τ.rank → ℤ) (i d : ℕ) :
     iform (w ^ i • x) (w ^ (i + d) • x) = iform x (w ^ d • x) := by
   rw [pow_add, mul_smul, iform_smul]
@@ -114,21 +107,21 @@ theorem orbit_cases_seven (hSL : ∀ γ, IsRoot τ γ → iform γ γ = 2) (hP :
   have nb1 : ¬ (iform α (w ^ 1 • α) = -1 ∧ iform α (w ^ 2 • α) = -1 ∧
       iform α (w ^ 3 • α) = 1) := by
     rintro ⟨h1, h2, h3⟩
-    have := iform_self_nonneg7 (w ^ 0 • α + w ^ 1 • α + w ^ 2 • α - w ^ 4 • α - w ^ 5 • α)
+    have := SeitzReduction.EPilot.iform_self_nonneg (w ^ 0 • α + w ^ 1 • α + w ^ 2 • α - w ^ 4 • α - w ^ 5 • α)
     simp (disch := decide) only [iform_add_left, iform_add_right, iform_sub_left, iform_sub_right,
       G, Nat.reduceAdd, Nat.reduceSub, Nat.reduceMod, g0, g4, g5, g6, h1, h2, h3] at this
     norm_num at this
   have nb2 : ¬ (iform α (w ^ 1 • α) = -1 ∧ iform α (w ^ 2 • α) = 1 ∧
       iform α (w ^ 3 • α) = -1) := by
     rintro ⟨h1, h2, h3⟩
-    have := iform_self_nonneg7 (w ^ 0 • α + w ^ 1 • α - w ^ 2 • α + w ^ 4 • α - w ^ 6 • α)
+    have := SeitzReduction.EPilot.iform_self_nonneg (w ^ 0 • α + w ^ 1 • α - w ^ 2 • α + w ^ 4 • α - w ^ 6 • α)
     simp (disch := decide) only [iform_add_left, iform_add_right, iform_sub_left, iform_sub_right,
       G, Nat.reduceAdd, Nat.reduceSub, Nat.reduceMod, g0, g4, g5, g6, h1, h2, h3] at this
     norm_num at this
   have nb3 : ¬ (iform α (w ^ 1 • α) = 1 ∧ iform α (w ^ 2 • α) = -1 ∧
       iform α (w ^ 3 • α) = -1) := by
     rintro ⟨h1, h2, h3⟩
-    have := iform_self_nonneg7 (w ^ 0 • α + w ^ 3 • α - w ^ 4 • α + w ^ 5 • α - w ^ 6 • α)
+    have := SeitzReduction.EPilot.iform_self_nonneg (w ^ 0 • α + w ^ 3 • α - w ^ 4 • α + w ^ 5 • α - w ^ 6 • α)
     simp (disch := decide) only [iform_add_left, iform_add_right, iform_sub_left, iform_sub_right,
       G, Nat.reduceAdd, Nat.reduceSub, Nat.reduceMod, g0, g4, g5, g6, h1, h2, h3] at this
     norm_num at this

@@ -29,11 +29,7 @@ theorem s3_b₂_mem_S : s.fr.b₂ ∈ s.fr.S := subset_closure (by simp)
 
 theorem s3_h₀_mem_S : s.fr.h₀ ∈ s.fr.S := subset_closure (by simp)
 
-theorem s3_z_mem_S : s.fr.z ∈ s.fr.S := pow_mem (s3_b₁_mem_S s) 2
-
 theorem s3_a₁_mem_A : s.fr.a₁ ∈ s.fr.A := subset_closure (by simp)
-
-theorem s3_b₁_mem_A : s.fr.b₁ ∈ s.fr.A := subset_closure (by simp)
 
 theorem s3_a₂_mem_A : s.fr.a₂ ∈ s.fr.A := subset_closure (by simp)
 
@@ -47,16 +43,13 @@ theorem s3_B_le_S : s.fr.B ≤ s.fr.S := inf_le_left
 
 theorem s3_cenB_le_B : cen s.fr.B ≤ s.fr.B := inf_le_left
 
-theorem s3_J0B_le_B : thompsonSubgroup s.fr.B ≤ s.fr.B :=
-  CFSG.ambientMaxCardThompson_le _
-
 theorem s3_E_le_A : s.fr.E ≤ s.fr.A := by
   rw [SFrame.E, closure_le]
   intro x hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with rfl | rfl | rfl
-  · exact mul_mem (s3_b₁_mem_A s) (s3_b₂_mem_A s)
-  · exact mul_mem (mul_mem (s3_a₁_mem_A s) (s3_b₁_mem_A s)) (s3_a₂_mem_A s)
+  · exact mul_mem (b₁_mem_A s) (s3_b₂_mem_A s)
+  · exact mul_mem (mul_mem (s3_a₁_mem_A s) (b₁_mem_A s)) (s3_a₂_mem_A s)
   · exact s3_z_mem_A s
 
 theorem s3_F_le_A : s.fr.F ≤ s.fr.A := by
@@ -65,7 +58,7 @@ theorem s3_F_le_A : s.fr.F ≤ s.fr.A := by
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with rfl | rfl | rfl
   · exact mul_mem (s3_a₁_mem_A s) (s3_a₂_mem_A s)
-  · exact mul_mem (s3_b₁_mem_A s) (s3_b₂_mem_A s)
+  · exact mul_mem (b₁_mem_A s) (s3_b₂_mem_A s)
   · exact s3_z_mem_A s
 
 theorem s3_K1_le_A : closure {s.fr.a₁, s.fr.b₁} ≤ s.fr.A := by
@@ -74,7 +67,7 @@ theorem s3_K1_le_A : closure {s.fr.a₁, s.fr.b₁} ≤ s.fr.A := by
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with rfl | rfl
   · exact s3_a₁_mem_A s
-  · exact s3_b₁_mem_A s
+  · exact b₁_mem_A s
 
 theorem s3_K2_le_A : closure {s.fr.a₂, s.fr.b₂} ≤ s.fr.A := by
   rw [closure_le]
@@ -94,5 +87,52 @@ theorem s3_Z_le_F : s.fr.Z ≤ s.fr.F := by
 
 theorem s3_a₁b₁b₂_mem_S : s.fr.a₁ * s.fr.b₁ * s.fr.b₂ ∈ s.fr.S :=
   mul_mem (mul_mem (s3_a₁_mem_S s) (s3_b₁_mem_S s)) (s3_b₂_mem_S s)
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+
+public lemma sframe_E_le_A {Γ : Type} [Group Γ] (fr : SFrame Γ) : fr.E ≤ fr.A := by
+  rw [SFrame.E, Subgroup.closure_le]
+  intro x hx
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+  rcases hx with rfl | rfl | rfl
+  · exact Subgroup.mul_mem fr.A (Subgroup.subset_closure (by simp))
+      (Subgroup.subset_closure (by simp))
+  · exact Subgroup.mul_mem fr.A
+      (Subgroup.mul_mem fr.A (Subgroup.subset_closure (by simp))
+        (Subgroup.subset_closure (by simp)))
+      (Subgroup.subset_closure (by simp))
+  · exact Subgroup.pow_mem fr.A (Subgroup.subset_closure (by simp)) 2
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y56_E_le_L (s : Setting3 G L) : s.fr.E ≤ L :=
+  (s3_E_le_A s).trans (s3_A_le_L s)
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y54_F_le_L (s : Setting3 G L) : s.fr.F ≤ L :=
+  (s3_F_le_A s).trans (s3_A_le_L s)
 
 end CFSG.OddStandard.HigherRank.YamadaG23

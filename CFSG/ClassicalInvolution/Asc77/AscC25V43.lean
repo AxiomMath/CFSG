@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25V35
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -103,13 +104,6 @@ end Abstract
 section GLRel
 
 variable {F : Type} [Field F]
-
-theorem scalar_injective_two {F : Type} [Field F] :
-    Function.Injective (Matrix.GeneralLinearGroup.scalar (Fin 2) : Fˣ →* GL (Fin 2) F) := by
-  intro u v h
-  have h6 := congrArg (fun x : GL (Fin 2) F => x.val 0 0) h
-  apply Units.ext
-  simpa using h6
 
 theorem scalar_relation_GL (σ ψ : F ≃+* F) (hσσ : ∀ x, σ (σ x) = x)
     (hψσ : ∀ x, ψ (σ x) = σ (ψ x)) {b g : GL (Fin 2) F} {μ u : Fˣ}

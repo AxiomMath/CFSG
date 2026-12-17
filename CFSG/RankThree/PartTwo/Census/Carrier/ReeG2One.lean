@@ -120,38 +120,6 @@ theorem not_isCharTwoType_reeGamma (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ (2 * a 
       (hC g).2 ⟨g.2, congrArg Subtype.val hg⟩
     exact (Subgroup.mem_normalizer_iff.mp (hCn hgC) j).mp hj
 
-theorem nonempty_derivedCentralQuotient_reeGamma (ha : 1 ≤ a)
-    (hK : Nat.card K = 3 ^ (2 * a + 1)) :
-    Nonempty (CFSG.Blueprint.DerivedCentralQuotient (ReeTag.G2.reeGamma K a) ≃*
-      ReeTag.G2.reeGamma K a) := by
-  have hcomm := (ReeTag.ree_generic_fixed_group_perfect .G2 a ha K hK).2.1
-  have hD : ⁅ReeTag.G2.reeGamma K a, ReeTag.G2.reeGamma K a⁆ = ReeTag.G2.reeGamma K a := by
-    rw [← Subgroup.map_subtype_commutator, hcomm, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype]
-  let e₁ : ↥⁅ReeTag.G2.reeGamma K a, ReeTag.G2.reeGamma K a⁆ ≃* ReeTag.G2.reeGamma K a :=
-    MulEquiv.subgroupCongr hD
-  have hZ : Subgroup.center ↥⁅ReeTag.G2.reeGamma K a, ReeTag.G2.reeGamma K a⁆ = ⊥ := by
-    rw [eq_bot_iff]
-    intro z hz
-    have hz' : e₁ z ∈ Subgroup.center (ReeTag.G2.reeGamma K a) :=
-      Subgroup.mem_center_iff.2 fun g => by
-        obtain ⟨y, rfl⟩ := e₁.surjective g
-        rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz y]
-    rw [ReeTag.center_reeGamma_G2_eq_bot hK, Subgroup.mem_bot] at hz'
-    exact Subgroup.mem_bot.2 (e₁.injective (hz'.trans (map_one e₁).symm))
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans e₁)⟩
-
-theorem nonempty_derivedCentralQuotient_equiv_reeGamma (ha : 1 ≤ a)
-    (hK : Nat.card K = 3 ^ (2 * a + 1)) :
-    Nonempty (CFSG.Blueprint.DerivedCentralQuotient (reeFixedGroup .G2 K reeG2Perm
-        fun i => if i ∈ reeG2Long then 3 ^ a else 3 ^ (a + 1)) ≃* ReeTag.G2.reeGamma K a) := by
-  have hH := ReeTag.reeGamma_eq_reeFixedGroup (t := .G2) (K := K) (a := a)
-  show Nonempty (CFSG.Blueprint.DerivedCentralQuotient (reeFixedGroup ReeTag.G2.tag K
-      ReeTag.G2.perm fun i => if i ∈ ReeTag.G2.longSet then ReeTag.G2.prime ^ a
-        else ReeTag.G2.prime ^ (a + 1)) ≃* ReeTag.G2.reeGamma K a)
-  rw [← hH]
-  exact nonempty_derivedCentralQuotient_reeGamma ha hK
-
 end Ree
 
 end Carrier
@@ -163,7 +131,7 @@ theorem not_isCharTwoType_derivedCentralQuotient_reeG2 (a : ℕ) (ha : 1 ≤ a) 
     ¬ IsCharTwoType (CFSG.Blueprint.DerivedCentralQuotient (reeFixedGroup .G2 K reeG2Perm
         fun i => if i ∈ reeG2Long then 3 ^ a else 3 ^ (a + 1))) := by
   have : CharP K ReeTag.G2.prime := ‹CharP K 3›
-  obtain ⟨e⟩ := Carrier.nonempty_derivedCentralQuotient_equiv_reeGamma ha hK
+  obtain ⟨e⟩ := AGLEmbedding.ReeModel.nonempty_derivedCentralQuotient_equiv_reeGamma ha hK
   exact fun h => Carrier.not_isCharTwoType_reeGamma ha hK (isCharTwoType_of_mulEquiv e h)
 
 theorem excluded433_reeG2_of_bridge (hB : CFSG.TauCetiBridge.ReeG2Bridge) (a : ℕ) (ha : 1 ≤ a)

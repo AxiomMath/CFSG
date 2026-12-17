@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairPhaseThree
 import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 import CFSG.LocalAnalysis.AGLEmbedding.TwoLocalPairBlockRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

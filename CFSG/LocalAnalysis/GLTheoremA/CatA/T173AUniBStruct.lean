@@ -11,17 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 open CFSG.Open CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.T173
 open scoped MatrixGroups
 
-private theorem eq_one_of_mulAut_conj_eq_one {Q : Type*} [Group Q]
-    (hZ : Subgroup.center Q = ⊥) {σ : Q} (h : MulAut.conj σ = 1) : σ = 1 := by
-  have hmem : σ ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg := congrArg (fun f : MulAut Q => f g) h
-    rw [MulAut.conj_apply, MulAut.one_apply] at hg
-    calc g * σ = (σ * g * σ⁻¹) * σ := by rw [hg]
-      _ = σ * g := by group
-  simpa [hZ] using hmem
-
 theorem uni_B_structure {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : Subgroup Ω}
     {x : Ω} (hcfg : Cfg173 p S B N D K x) {n d : ℕ} {F : Type} [Field F] [Finite F]
     {θ : ↥S ⧸ Subgroup.center ↥S ≃* UniPSU n d F} (hM : UniMarking p S B n d F θ)
@@ -71,7 +60,7 @@ theorem uni_B_structure {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K 
     intro σ hσ
     have hσr : MulAut.conj σ ∈ Φ.range := Subgroup.mem_comap.mp hσ
     obtain ⟨b, hb⟩ := MonoidHom.mem_range.mp hσr
-    apply eq_one_of_mulAut_conj_eq_one hZQ
+    apply eq_one_of_conj_eq_one hZQ
     rw [show MulAut.conj (σ ^ p) = (MulAut.conj σ) ^ p from map_pow _ _ _, ← hb,
       ← map_pow Φ, hBpow b, map_one]
   have hSigComm' : ∀ σ τ : ↥Sig, σ * τ = τ * σ := by
@@ -88,7 +77,7 @@ theorem uni_B_structure {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K 
       group
     have hprod : (σ : ↥S ⧸ Subgroup.center ↥S) * τ *
         (σ : ↥S ⧸ Subgroup.center ↥S)⁻¹ * (τ : ↥S ⧸ Subgroup.center ↥S)⁻¹ = 1 :=
-      eq_one_of_mulAut_conj_eq_one hZQ hconj
+      eq_one_of_conj_eq_one hZQ hconj
     have h1 : (σ : ↥S ⧸ Subgroup.center ↥S) * τ *
         ((τ : ↥S ⧸ Subgroup.center ↥S) * (σ : ↥S ⧸ Subgroup.center ↥S))⁻¹ = 1 := by
       rw [mul_inv_rev]
@@ -153,7 +142,7 @@ theorem uni_B_structure {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K 
       have hceq : (S.normalizerMonoidHom ⟨(b : Ω) * (s b : Ω)⁻¹, hcN⟩) l =
           (S.normalizerMonoidHom ⟨(b : Ω), hBN b.2⟩) ((s b)⁻¹ * l * (s b)) := by
         apply Subtype.ext
-        rw [CFSG.StandardType.normalizerMonoidHom_coe, CFSG.StandardType.normalizerMonoidHom_coe]
+        rw [nmh_coe, nmh_coe]
         show ((b : Ω) * (s b : Ω)⁻¹) * (l : Ω) * ((b : Ω) * (s b : Ω)⁻¹)⁻¹ =
           (b : Ω) * ((s b : Ω)⁻¹ * (l : Ω) * (s b : Ω)) * (b : Ω)⁻¹
         group
@@ -194,7 +183,7 @@ theorem uni_B_structure {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K 
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hf
       exact Commute.zpow_right (hcomm_all ⟨a, ha⟩) m
     have hEea : IsElemAbelian p (B ⊔ Subgroup.zpowers (s b : Ω)) :=
-      IsElemAbelian.sup_of_commute hcfg.elem (isElemAbelian_zpowers hs_pow) hcommB
+      IsElemAbelian.sup_of_commute hcfg.elem (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hs_pow) hcommB
     have hsN : (s b : Ω) ∈ Subgroup.normalizer (T : Set Ω) := by
       have hcT : (b : Ω) * (s b : Ω)⁻¹ ∈ Subgroup.centralizer (T : Set Ω) :=
         (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hTS)) (hcC b)

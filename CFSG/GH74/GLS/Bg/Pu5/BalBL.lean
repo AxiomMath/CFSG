@@ -146,9 +146,9 @@ theorem bar_unique_involution (h44 : II4_44) (hG : IsKProperSimple G) {b : G} {R
     (hR : IsRigidRankOneComp b R) :
     (∀ u v : ↥(bar b R), orderOf u = 2 → orderOf v = 2 → u = v) ∧
       Nat.card (center ↥(bar b R)) = 2 := by
-  have hQ := h44 G hG b (rr_ord hR) R (rr_pcomp hR) hR.2
-  obtain ⟨e1⟩ := TwoThin.hat_equiv_subgroupOf (rr_pcomp hR).1
-  obtain ⟨e2⟩ := TwoThin.hat_equiv_map (subnormal_of_isPCompIn (rr_pcomp hR))
+  have hQ := h44 G hG b (rr_ord hR) R (IVK.Lifted.rigid_isPCompIn hR) hR.2
+  obtain ⟨e1⟩ := TwoThin.hat_equiv_subgroupOf (IVK.Lifted.rigid_isPCompIn hR).1
+  obtain ⟨e2⟩ := TwoThin.hat_equiv_map (subnormal_of_isPCompIn (IVK.Lifted.rigid_isPCompIn hR))
   let e := e1.trans e2
   refine ⟨fun u v hu hv => ?_, ?_⟩
   · have h1 : orderOf (e.symm u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
@@ -175,7 +175,7 @@ theorem bl_of (h44 : II4_44) : BLS := by
   set Y : Subgroup G := centralizer ({b} : Set G) with hY
   have hyb : y ∈ Y := (Subgroup.mem_inf.mp (hΛ.1 hyΛ)).2
   have hyL : y ∈ pLayerOf 2 Y := le_pLayerOf_of_isPCompIn_inf ha hba hΛ hyΛ
-  have hRc : IsPCompIn 2 Y R := rr_pcomp hR
+  have hRc : IsPCompIn 2 Y R := IVK.Lifted.rigid_isPCompIn hR
   refine mem_cSec_of_bar_comm hRc hyL hyb ?_
   have hso : orderOf (⟨a, hba⟩ : ↥Y) = 2 := TwoThin.orderOf_mk_centralizer hba ha
   have hs2 : orderOf (TwoThin.barMk ↥Y ⟨a, hba⟩) = 2 := TwoThin.orderOf_barMk hso

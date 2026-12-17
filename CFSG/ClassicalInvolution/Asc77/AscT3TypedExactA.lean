@@ -121,3 +121,31 @@ theorem aStar_subset_compMembers (hi : D.tag i = .G2 ∨ D.tag i = .trialityD4) 
 end Component
 
 end CFSG.ClassicalInvolution.Asc77.T3Typed
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Asc77.T3
+open CFSG.ClassicalInvolution.Asc77.T3Typed
+set_option linter.unusedSectionVars false
+variable {T : Type} [Group T]
+
+public theorem l3fac_mem_conjStab {Ω : Set (Subgroup T)} (hΩ : ConjInvariant Ω) {K L : Subgroup T}
+    (hK : K ∈ Ω) (hL : L ∈ aStar Ω K) {g : T} (hgL : conjSub g L ∈ aStar Ω K) :
+    g ∈ conjStab (aStar Ω K) := by
+  have hKg : conjSub g K ∈ aStar Ω K := hgL.trans (aStar_conj hΩ (mem_aStar_symm hK hL).2 g)
+  have hKg' : K ∈ aStar Ω (conjSub g K) := (mem_aStar_symm hK hKg).2
+  rw [mem_conjStab_iff]
+  intro M
+  constructor
+  · intro hM
+    have h1 : conjSub g M ∈ aStar Ω (conjSub g K) := hKg'.trans hM
+    have h2 := aStar_conj hΩ h1 g⁻¹
+    rwa [conjSub_inv_conjSub, conjSub_inv_conjSub] at h2
+  · intro hM
+    exact hKg.trans (aStar_conj hΩ hM g)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

@@ -27,16 +27,6 @@ theorem nbrs_smul (g : ↥G₀) (δ : CosetGeom G₀ G₁ G₂) :
   · rintro ⟨ε', hε', rfl⟩
     simpa using hε'
 
-theorem charTwo_conjSub (g : G) {H : Subgroup G} (h : CharTwo H) :
-    CharTwo (conjSub g H) := by
-  unfold CharTwo at h ⊢
-  rw [pCoreOf_conjSub, conjSub_centralizer, ← conjSub_inf]
-  exact conjSub_mono g h
-
-theorem relIndex_conjSub (g : G) (A B : Subgroup G) :
-    (conjSub g A).relIndex (conjSub g B) = A.relIndex B :=
-  Subgroup.relIndex_map_map_of_injective A B (MulAut.conj g).injective
-
 theorem exists_pow_two_eq_one_conj {t : G} (g : G)
     (h : ∃ k : ℕ, t ^ 2 ^ k = 1) : ∃ k : ℕ, (g * t * g⁻¹) ^ 2 ^ k = 1 := by
   obtain ⟨k, hk⟩ := h
@@ -75,7 +65,7 @@ theorem S3Point.smul {δ : CosetGeom G₀ G₁ G₂} (h : S3Point G₀ G₁ G₂
     have hmain := h.relIndex_le_two (g⁻¹ • ε) hε' (conjSub (g : G)⁻¹ P) hPle'
       (F7.isPGroup_conjSub hP)
     rw [stab_smul, pCoreOf_conjSub, ← conjSub_inv_conjSub (g := (g : G)) P, ← conjSub_inf,
-      relIndex_conjSub]
+      S152Fin.relIndex_conjSub]
     exact hmain
   exists_two_elt := by
     intro ε hε

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3G2Shape
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -84,7 +85,7 @@ theorem mem_map_iff {H : Subgroup ↥(Subgroup.centralizer ({⟨t, htN⟩} : Set
     have hb' : a ∈ Sh.I₂ := (mem_map_iff htN).mp hb
     have : a ∈ Sh.I₁ ⊓ Sh.I₂ := ⟨ha, hb'⟩
     rw [Sh.inter] at this
-    rcases mem_zpowers_of_sq Sh.z_sq this with rfl | rfl
+    rcases zpowers_cases Sh.z_sq this with rfl | rfl
     · exact Or.inl (map_one _)
     · exact Or.inr hz
   eA_t := by

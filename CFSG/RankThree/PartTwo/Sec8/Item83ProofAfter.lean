@@ -18,10 +18,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_of_le {p : ℕ} {A B : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian p A)
-    (hBA : B ≤ A) : CFSG.Assembly.IsElemAbelian p B := CFSG.Open.IsElemAbelian.mono hA hBA
-
 theorem card_closure_triple {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A) {c a d : G}
     (hc : c ∈ A) (ha : a ∈ A) (hd : d ∈ A)
     (hca : Nat.card (Subgroup.closure ({c, a} : Set G)) = 9)
@@ -160,7 +156,7 @@ theorem mem_partTwoF_of_card (h611 : Sec6.Item6_11_1) (hG : PartTwoStanding G)
   have hA₁p : IsPGroup 3 A₁ := fun g => ⟨1, Subtype.ext (by simpa using hmax.prop.2 g g.2)⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hA₁p
   have hk4 : k ≤ CFSG.Open.pRank 3 A₁ :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three A₁)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three A₁)
       ⟨A₁, le_rfl, hmax.prop, hk⟩
   have hcard : Nat.card A₁ ≤ 81 := by
     rw [hk]
@@ -230,7 +226,7 @@ theorem item83After_of_distinct (h611 : Sec6.Item6_11_1) (hKB : KF83KBarTwo) (hI
     · exact hd.d_mem
   have hE27 := card_closure_triple hA₀e hd.c_mem hd.a_mem hd.d_mem hca9
     (hInd G A c L a A₀ d n h hA hd)
-  have hEe := isElemAbelian_of_le hA₀e hEA₀
+  have hEe := LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA₀e hEA₀
   obtain ⟨X, hX1, hX2, hXK, hXa⟩ := hKB G A c L a A₀ d n h hA hd
   have hKL : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {d}) ≤ L :=
     (Subgroup.map_subtype_le _).trans inf_le_left

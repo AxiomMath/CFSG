@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.St84.SetupArc
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4Loc2
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -182,7 +183,7 @@ theorem pCoreOf_eq_inf_edgeSylow (i : ℤ) {A : Subgroup G} (hKA : X.K ≤ A)
   have hO2_le_S : pCoreOf 2 A ≤ X.edgeSylow i := by
     refine le_of_normal_isSylowTwoOf (S := X.edgeSylow i)
       (H := X.Gi i ⊓ X.Gi (i + 1)) (X.isSylowTwoOf_edgeSylow i) ?_ ?_
-      (pCoreOf_isPGroup' A)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup A)
     · exact Subgroup.normal_subgroupOf_of_le_normalizer
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi i ⊓ X.Gi (i + 1)))
     · exact (CFSG.LieType.BorelTits.pCoreOf_le 2 A).trans hA
@@ -257,7 +258,7 @@ theorem relIndex_arcStab_succ (m r : ℤ) (hmr : m < r) (htr : X.RightTransAt m 
       = (X.Gi (r + 1)).relIndex (X.arcStab m r) := by
         rw [hEq, Subgroup.inf_relIndex_left]
     _ = (MulAction.orbit ↥(X.arcStab m r) (X.vert (r + 1))).ncard :=
-        FanTree.relIndex_stabilizer_eq_ncard_orbit (X.arcStab m r) (X.vert (r + 1))
+        relIndex_stab_eq_ncard (X.arcStab m r) (X.vert (r + 1))
     _ = (Γ.neighborSet (X.vert r) \ {X.vert (r - 1)}).ncard := by rw [horbit]
     _ = 2 ^ X.n r := ncard_neighborSet_diff X.hyp hleft_adj
 
@@ -304,7 +305,7 @@ theorem relIndex_arcStab_pred (m r : ℤ) (hmr : m < r) (htr : X.LeftTransAt m r
       = (X.Gi (m - 1)).relIndex (X.arcStab m r) := by
         rw [hEq, Subgroup.inf_relIndex_left]
     _ = (MulAction.orbit ↥(X.arcStab m r) (X.vert (m - 1))).ncard :=
-        FanTree.relIndex_stabilizer_eq_ncard_orbit (X.arcStab m r) (X.vert (m - 1))
+        relIndex_stab_eq_ncard (X.arcStab m r) (X.vert (m - 1))
     _ = (Γ.neighborSet (X.vert m) \ {X.vert (m + 1)}).ncard := by rw [horbit]
     _ = 2 ^ X.n m := ncard_neighborSet_diff X.hyp (X.adj m)
 
@@ -410,7 +411,7 @@ theorem rightTransAt_two (hc : CharTwoStab (V := V) (G := G)) (m : ℤ) :
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi (m + 1)))
   have hQ1_le_P : X.Q (m + 1) ≤ pCoreOf 2 (X.arcStab m (m + 2)) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQ1_le hnorm
-      (pCoreOf_isPGroup' (X.Gi (m + 1)))
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (m + 1)))
   have hQ12 : X.Q (m + 1) ≤ X.Q (m + 2) := hQ1_le_P.trans hPleQ
   have hS_eq : X.edgeSylow (m + 1) = X.Q (m + 2) := by
     have hsup := X.sup_Q_eq_edgeSylow hc (m + 1)

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbApi
 import CFSG.CGT.PushingUpLit.CGT6.EmbAltCAp
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEndCfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 open CFSG CFSG.RankThree.PartOne CFSG.Quasithin CFSG.CGT.PushingUp CFSG.Open Equiv
 
 variable {V : Type} [CommGroup V] [Finite V] {Y X : Subgroup (MulAut V)} {t : MulAut V} {m : ℕ}
-
-private theorem cbg_inv_conj_mem {g : MulAut V} (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) :
-    ∀ y ∈ X, g⁻¹ * y * g ∈ X := by
-  let φ : ↥X → ↥X := fun x => ⟨g * x * g⁻¹, hg x x.2⟩
-  have hφ : Function.Injective φ := by
-    intro x y hxy
-    have h : g * (x : MulAut V) * g⁻¹ = g * (y : MulAut V) * g⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (by simpa using h)
-  intro y hy
-  obtain ⟨x, hx⟩ := Finite.surjective_of_injective hφ ⟨y, hy⟩
-  have h : g * (x : MulAut V) * g⁻¹ = y := congrArg Subtype.val hx
-  have h' : g⁻¹ * y * g = x := by rw [← h]; group
-  rw [h']
-  exact x.2
 
 omit [Finite V] in
 private theorem cbg_even_case {k : ℕ} (θ : ↥X ≃* alternatingGroup (Fin k)) {n : MulAut V}
@@ -64,7 +51,7 @@ theorem normalizer_decomp (hm : 7 ≤ m) {n : MulAut V} (hn : ∀ x ∈ X, n * x
   by_cases hev : σ ∈ alternatingGroup (Fin (m + 2))
   · obtain ⟨x, hx, q, hq, rfl⟩ := cbg_even_case D.θ hn hσ hev
     exact ⟨x, q, 0, hx, hq, by norm_num, by simp⟩
-  · have hti : ∀ y ∈ X, t⁻¹ * y * t ∈ X := cbg_inv_conj_mem D.hn
+  · have hti : ∀ y ∈ X, t⁻¹ * y * t ∈ X := cbo_inv_conj_mem D.hn
     have hn' : ∀ x ∈ X, (n * t⁻¹) * x * (n * t⁻¹)⁻¹ ∈ X := by
       intro x hx
       have e : (n * t⁻¹) * x * (n * t⁻¹)⁻¹ = n * (t⁻¹ * x * t) * n⁻¹ := by group

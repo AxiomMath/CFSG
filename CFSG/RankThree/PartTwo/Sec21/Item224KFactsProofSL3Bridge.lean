@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofSL3
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldCore
 public import CFSG.RankThree.PartTwo.Sec21.Implications
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -41,7 +43,7 @@ theorem autElliptic_of_inndiag_mulEquiv {X : Type*} [Group X] {K : Type} [Field 
     rw [hA, MulEquiv.apply_symm_apply, slConjugation_matrix]
   · rw [← map_pow, hx3, map_one]
   · intro h
-    exact hxZ ((mem_center_iff_of_mulEquiv e x).mp h)
+    exact hxZ ((mem_center_iff_equiv e x).mp h)
   · exact (fixed_map_congr_iff e E x).mpr hxE
   · rintro _ ⟨t, ht, rfl⟩
     rw [Subgroup.mem_centralizer_iff]

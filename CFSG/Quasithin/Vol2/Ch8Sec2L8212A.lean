@@ -5,6 +5,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.E3Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,61 +18,6 @@ section L8212A
 
 variable {G : Type} [Group G]
 
-theorem centralizer_eq_normalizer_zpowers_82 {z : G} (hz : orderOf z = 2) :
-    Subgroup.centralizer ({z} : Set G) =
-      Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-  have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-  have hmem : ∀ x : G, x ∈ Subgroup.zpowers z ↔ x = 1 ∨ x = z := by
-    intro x
-    constructor
-    · intro hx
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      have hk : z ^ k = z ^ (k % 2) := by
-        have := zpow_mod_orderOf z k
-        rw [hz] at this
-        exact_mod_cast this.symm
-      rcases Int.emod_two_eq_zero_or_one k with h | h
-      · left
-        rw [hk, h, zpow_zero]
-      · right
-        rw [hk, h, zpow_one]
-    · rintro (h | h) <;> rw [h]
-      · exact Subgroup.one_mem _
-      · exact Subgroup.mem_zpowers z
-  have hz1 : z ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hz
-    norm_num at hz
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hg x
-    rw [hmem, hmem]
-    constructor
-    · rintro (h | h) <;> rw [h]
-      · left
-        group
-      · right
-        rw [hg, mul_inv_cancel_right]
-    · rintro (h | h)
-      · left
-        have := congrArg (fun y => g⁻¹ * y * g) h
-        simpa [mul_assoc] using this
-      · right
-        have h1 : g * x * g⁻¹ = g * z * g⁻¹ := by rw [h, hg, mul_inv_cancel_right]
-        have := congrArg (fun y => g⁻¹ * y * g) h1
-        simpa [mul_assoc] using this
-  · intro hg
-    have h1 := ((hg z).mp (Subgroup.mem_zpowers z))
-    rw [hmem] at h1
-    rcases h1 with h | h
-    · exfalso
-      apply hz1
-      have := congrArg (fun y => g⁻¹ * y * g) h
-      simpa [mul_assoc] using this
-    · calc g * z = g * z * g⁻¹ * g := by group
-        _ = z * g := by rw [h]
-
 theorem charTwo_centralizer_82 {T : Subgroup G}
     (hEven : CFSG.Assembly.Quasithin.quasithinEvenCharacteristic G)
     (hT : quasithinIsSylowTwo T) {z : G} (hz : orderOf z = 2)
@@ -80,7 +26,7 @@ theorem charTwo_centralizer_82 {T : Subgroup G}
         Subgroup.centralizer (pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) : Set G) ≤
       pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine hEven _ ⟨Subgroup.zpowers z, ?_, ?_, centralizer_eq_normalizer_zpowers_82 hz⟩ ?_
+  refine hEven _ ⟨Subgroup.zpowers z, ?_, ?_, centralizer_eq_normalizer_zpowers hz⟩ ?_
   · intro h
     have h1 : z ∈ (⊥ : Subgroup G) := h ▸ Subgroup.mem_zpowers z
     rw [Subgroup.mem_bot] at h1

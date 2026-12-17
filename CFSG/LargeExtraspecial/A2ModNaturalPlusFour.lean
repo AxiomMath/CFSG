@@ -27,7 +27,7 @@ theorem exists_natural_pOmegaPlus_four [Finite X] (hD : RootClass X D) (hA : A2A
       (∀ v ∈ commSpaceOf ρ ⊤, StatedQuadPlus 4 (ZMod 2) (π v) = Q v) := by
   have hdim := AS35YU.dim_le_eight_of_pomega4_YU hD hA (Or.inl hL)
   have := (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaPlus X 4 2 1
-    (Ord.statedClassicalModel_of_lieModel (by decide) hL)).2
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL)).2
   exact Natural.exists_natural_plus hA.nondegenerate hA.map_apply hA.injective hD.2.2.2
     hD.commutator_eq_top le_rfl (Ord.card_of_lieModel_POmegaPlus hL).2
     (AS35YT.spOrd_pred_lt_card_of_lieModel_POmega (Or.inl hL)) hdim

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.M24KFact
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census424Rest.McL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,13 +45,13 @@ theorem m24_dichotomy {X : Type} [Group X] [Finite X] (e : X ≃* NativeSporadic
         = Nat.card ↥((centralizer ({c} : Set X)).map e.toMonoidHom) :=
           (Subgroup.card_map_of_injective e.injective).symm
       _ = Nat.card ↥(centralizer ({e c} : Set NativeSporadic.M24)) := by
-          rw [Proving.centralizer_map_mulEquiv_wilson e c]
+          rw [map_centralizer_singleton_eq e c]
       _ = Nat.card ↥((centralizer ({e c} : Set NativeSporadic.M24)).map
             NativeSporadic.M24.subtype) :=
           (Subgroup.card_map_of_injective NativeSporadic.M24.subtype_injective).symm
       _ = Nat.card ↥(NativeSporadic.M24 ⊓
             centralizer ({((e c : NativeSporadic.M24) : Perm (Fin 24))} : Set (Perm (Fin 24)))) := by
-          rw [CFSG.Sporadic.SmallOddCore.map_subtype_centralizer]
+          rw [map_subtype_centralizer]
       _ = Nat.card ↥(centralizer ({((e c : NativeSporadic.M24) : Perm (Fin 24))} :
             Set (Perm (Fin 24))) ⊓ NativeSporadic.M24) := by rw [inf_comm]
       _ = Nat.card ↥(centralizer ({tp 24 m24Row3B.rep} : Set (Perm (Fin 24))) ⊓

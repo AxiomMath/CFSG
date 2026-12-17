@@ -24,31 +24,11 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
 variable {Ω : Type} [Group Ω] [Finite Ω] {J : Subgroup Ω} {n : ℕ}
 
-private theorem centralizer_eq_fixSubgroup_conj {G : Type*} [Group G] (x : G) :
-    Subgroup.centralizer ({x} : Set G) = fixSubgroup (MulAut.conj x) := by
-  ext y
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
 private theorem layer_centralizer_iff_of_congr {G H : Type*} [Group G] [Group H] [Finite G]
     [Finite H] {e : G ≃* H} {α : MulAut G} {s : H} (h : MulAut.congr e α = MulAut.conj s) :
     GLAPLayer 3 (Subgroup.centralizer ({s} : Set H)) = ⊥ ↔ GLAPLayer 3 (fixSubgroup α) = ⊥ := by
-  rw [centralizer_eq_fixSubgroup_conj, ← h, CFSG.glaPLayer_fixSubgroup_congr Nat.prime_three e α]
+  rw [centralizer_singleton_eq_fixSubgroup_conj, ← h, CFSG.glaPLayer_fixSubgroup_congr Nat.prime_three e α]
   exact Subgroup.map_eq_bot_iff_of_injective _ e.injective
-
-private theorem conjSp_injective (n : ℕ) :
-    Function.Injective (MulAut.conj : StatedSp n (ZMod 2) →* MulAut (StatedSp n (ZMod 2))) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center (StatedSp n (ZMod 2)) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have hy := congrArg (fun α : MulAut (StatedSp n (ZMod 2)) => α y) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hy
-    exact (mul_inv_eq_iff_eq_mul.1 hy).symm
-  rwa [CFSG.LieType.Universal.Symplectic.center_eq,
-    CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot, Subgroup.mem_bot] at hc
 
 private noncomputable def conjSpEquiv (hn : 3 ≤ n) :
     StatedSp n (ZMod 2) ≃* MulAut (StatedSp n (ZMod 2)) :=

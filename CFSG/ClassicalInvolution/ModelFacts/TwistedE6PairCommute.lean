@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.TwistedE6PairRank1
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -20,39 +21,21 @@ theorem toralCentralizer_le_toralRootGroup_of_sign_E6 {F : Type} [Field F] (hF :
       ← (sign_character_Weyl_stabilizer_quotients .E6 _).2.2.1 (Or.inr (Or.inr (Or.inl rfl)))]
     exact (mem_rootCharStabilizer_iff hF ha).1 hw
 
-theorem even_of_neg_one_zpow_eq_one_E6 {F : Type} [Field F] (hF : ringChar F ≠ 2) {n : ℤ}
-    (h : (-1 : Fˣ) ^ n = 1) : Even n := by
-  rcases Int.even_or_odd n with he | ho
-  · exact he
-  · exfalso
-    rw [ho.neg_one_zpow] at h
-    exact Ring.neg_one_ne_one_of_char_ne_two hF (by simpa using congrArg Units.val h)
-
-theorem neg_one_ne_one_units_E6 {F : Type} [Field F] (hF : ringChar F ≠ 2) : (-1 : Fˣ) ≠ 1 :=
-  fun h => Ring.neg_one_ne_one_of_char_ne_two hF (by simpa using congrArg Units.val h)
-
-theorem thetaDiag_neg_one_sign_E6 {F : Type} [Field F] (δ : Fin (Tag.rank .E6) → ℤ)
-    (i : Fin (Tag.rank .E6)) :
-    thetaDiag δ (-1 : Fˣ) i = 1 ∨ thetaDiag δ (-1 : Fˣ) i = -1 := by
-  rcases Int.even_or_odd (iform δ (Pi.single i 1)) with h | h
-  · exact Or.inl h.neg_one_zpow
-  · exact Or.inr h.neg_one_zpow
-
 end Sign
 
 section Roots
 
 theorem eq_or_iform_eq_zero_of_even_E6 {σ : Fin (Tag.rank .E6) → ℤ} (hσ : IsRoot .E6 σ)
     (he : Even (iform thetaE6 σ)) : σ = thetaE6 ∨ σ = -thetaE6 ∨ iform thetaE6 σ = 0 := by
-  have hb := abs_iform_le_two_E6 isRoot_thetaE6 hσ
+  have hb := Levi.abs_iform_le_two_E6 isRoot_thetaE6 hσ
   rw [abs_le] at hb
   obtain ⟨m, hm⟩ := he
   have key : ∀ u : Fin (Tag.rank .E6) → ℤ, iform u u = 0 → u = 0 := fun u hu => by
     by_contra h
     have := iform_self_pos h
     omega
-  have hθ := iform_self_isRoot_E6 isRoot_thetaE6
-  have hσ2 := iform_self_isRoot_E6 hσ
+  have hθ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self isRoot_thetaE6
+  have hσ2 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hσ
   by_cases h2 : iform thetaE6 σ = 2
   · left
     have : iform (σ - thetaE6) (σ - thetaE6) = 0 := by
@@ -102,7 +85,7 @@ theorem toralRootGroup_le_leviMulRank1 (hF : ringChar F ≠ 2) :
   refine iSup₂_le fun σ hσ => ?_
   obtain ⟨hσr, hσ1⟩ := hσ
   have hev : Even (iform thetaE6 σ) := by
-    refine even_of_neg_one_zpow_eq_one_E6 hF ?_
+    refine even_of_neg_one_zpow_eq_one hF ?_
     rw [← rootChar_thetaDiag]
     exact hσ1
   have hL := (exceptional_Lang_root_rank_one_torus_transport .E6 F isRoot_thetaE6).1
@@ -139,7 +122,7 @@ theorem mem_parabolicLevi_of_commute_rootSL2_E6 (hF : ringChar F ≠ 2) {c : Mod
     refine ⟨hcG, ?_⟩
     rw [hdθ, mul_inv_eq_iff_eq_mul]
     exact hcw.symm
-  have hM := toralCentralizer_le_toralRootGroup_of_sign_E6 hF (thetaDiag_neg_one_sign_E6 thetaE6)
+  have hM := toralCentralizer_le_toralRootGroup_of_sign_E6 hF (Levi.thetaDiag_neg_one_sign_E6 thetaE6)
     hcT
   obtain ⟨n, hn, A, rfl⟩ := toralRootGroup_le_leviMulRank1 hF hM
   obtain ⟨l, hu', hv'⟩ := exists_levi_conj_rootSL2_thetaE6 (inv_mem hn)

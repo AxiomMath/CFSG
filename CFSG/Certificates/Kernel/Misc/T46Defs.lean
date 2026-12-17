@@ -91,3 +91,19 @@ open CFSG.F4.Native CFSG.Sporadic.Th.Native CFSG.Perm.Native CFSG.Sporadic.Fi22.
 end CFSG.KC.Misc.T46
 
 end
+
+namespace CFSG.KC.Misc.Lines
+open CFSG.F4.Native
+open CFSG.Sporadic.Th.Native
+open CFSG.KC.Misc.T46
+set_option exponentiation.threshold 1000
+
+public theorem ap_tvTableG (U : Array Nat) (v : Nat) {i : Nat} (hi : i < 693) :
+    ap (tvTableG U v) i = (UInt32.ofNat ((uPosG U)[normC (tvC v U[i]!)]!)).toNat := by
+  have h1 : (tvTableG U v)[i]! = UInt32.ofNat ((uPosG U)[normC (tvC v U[i]!)]!) := by
+    unfold tvTableG
+    rw [getElem!_pos _ _ (by simpa using hi), Array.getElem_ofFn]
+  unfold ap
+  rw [h1]
+
+end CFSG.KC.Misc.Lines

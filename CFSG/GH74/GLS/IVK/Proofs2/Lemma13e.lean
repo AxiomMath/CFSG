@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.NoOuter
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma118
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,18 +20,6 @@ open CFSG.Glauberman.Dickson CFSG.Glauberman.Dickson.MaxUp CFSG.Glauberman.Dicks
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime]
 
-theorem dihedral_r_sr_not_comm {k : ℕ} (hk : 3 ≤ k) :
-    DihedralGroup.r (1 : ZMod k) * DihedralGroup.sr 0 ≠ DihedralGroup.sr 0 * DihedralGroup.r 1 := by
-  have : NeZero k := ⟨by omega⟩
-  rw [DihedralGroup.r_mul_sr, DihedralGroup.sr_mul_r]
-  intro h
-  have h1 : ((0 : ZMod k) - 1) = 0 + 1 := DihedralGroup.sr.inj h
-  have h2 : (2 : ZMod k) = 0 := by linear_combination -h1
-  have h3 : ((2 : ℕ) : ZMod k) = 0 := by exact_mod_cast h2
-  have h4 := (ZMod.natCast_eq_zero_iff 2 k).mp h3
-  have := Nat.le_of_dvd (by norm_num) h4
-  omega
-
 theorem exists_not_comm_of_dihedral {G : Type*} [Group G] {D : Subgroup G} {k : ℕ}
     (φ : D ≃* DihedralGroup k) (hk : 3 ≤ k) :
     ∃ a b : D, (a : G) * b ≠ b * a := by
@@ -36,19 +27,7 @@ theorem exists_not_comm_of_dihedral {G : Type*} [Group G] {D : Subgroup G} {k : 
   have h' : φ.symm (DihedralGroup.r 1) * φ.symm (DihedralGroup.sr 0) =
       φ.symm (DihedralGroup.sr 0) * φ.symm (DihedralGroup.r 1) := Subtype.ext h
   rw [← map_mul, ← map_mul] at h'
-  exact dihedral_r_sr_not_comm hk (φ.symm.injective h')
-
-private theorem exists_r_of_two_lt_orderOf {n : ℕ} {g : DihedralGroup n} (h : 2 < orderOf g) :
-    ∃ i, g = DihedralGroup.r i := by
-  rcases g with i | i
-  · exact ⟨i, rfl⟩
-  · rw [DihedralGroup.orderOf_sr] at h
-    omega
-
-theorem sr_zero_mul_r_one_mul_inv {k : ℕ} :
-    DihedralGroup.sr (0 : ZMod k) * DihedralGroup.r 1 * (DihedralGroup.sr 0)⁻¹ =
-      (DihedralGroup.r 1)⁻¹ := by
-  simp [DihedralGroup.inv_sr, DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr, DihedralGroup.inv_r]
+  exact dihedral_not_commute hk (φ.symm.injective h')
 
 theorem dihedral_overgroup
     (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) {k : ℕ} (hk3 : 3 ≤ k)
@@ -57,7 +36,7 @@ theorem dihedral_overgroup
     M = D ∨ M = ⊤ ∨ (Nonempty (M ≃* alternatingGroup (Fin 4)) ∧ k = 3) ∨
       (Nonempty (M ≃* Equiv.Perm (Fin 4)) ∧ k = 3) ∨
       (Nonempty (M ≃* alternatingGroup (Fin 5)) ∧ k = 5) := by
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hF
   have hpodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp2
   have hp3 : 3 ≤ p := by
     have := (Fact.out : p.Prime).two_le
@@ -189,7 +168,7 @@ theorem dihedral_overgroup
       rcases hq with hq | hq
       · right; left
         apply Subgroup.eq_top_of_card_eq
-        rw [Nat.card_congr e.toEquiv, card_alternatingFive', psl2_card_formula F hodd, hF, hq]
+        rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five, psl2_card_formula F hodd, hF, hq]
         norm_num
       · exfalso
         rcases h5 with h | h
@@ -303,7 +282,7 @@ theorem fixed_dihedral_data (hF : L2Field F) (e : K ≃* L2 F) {x : MulAut K} (h
       ⟨(Nat.card F - ε).toNat, Int.toNat_of_nonneg (by omega)⟩
     obtain ⟨k, hkd, hk2, ⟨ψ⟩⟩ := (ivk_1_3a F hF K e ε hε1 hε d hd u hu2).2.1
     refine ⟨k, hk2, ?_, fun h => absurd ⟨u, rfl⟩ h,
-      ⟨(MulEquiv.subgroupCongr (Lemma118.fixedSubgroup_conj u)).trans ψ⟩⟩
+      ⟨(MulEquiv.subgroupCongr (Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer u)).trans ψ⟩⟩
     rcases hε1 with rfl | rfl
     · right
       omega

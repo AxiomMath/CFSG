@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.SylowFiveTwo
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec18.Transport
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -45,11 +47,11 @@ end Certified
 theorem card_le_of_le_M {A M : Subgroup G} (h : Sec18Std G A M) {E : Subgroup G} (hE : E ≤ M)
     (hEa : IsElemAbelian 3 E) : Nat.card E ≤ 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (Sec5.isPGroup_of_isElemAbelian hEa)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEa)
   have h1 : k ≤ CFSG.Assembly.pRank 3 M :=
-    Sec5.le_pRank_of_elemAbelian Nat.prime_three hE hEa hk
+    HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_three hE hEa hk
   have h2 : CFSG.Open.pRank 3 M ≤ 3 :=
-    (pRank_le_localRank_of_isTwoLocal Nat.prime_three h.mem_scriptM.1.1).trans
+    (PartOne.Sec12Two.pRank_le_localRank_of_isTwoLocal Nat.prime_three h.mem_scriptM.1.1).trans
       h.toTheoremFourHyp.localRank_three.le
   have hk3 : k ≤ 3 := h1.trans h2
   rw [hk]
@@ -60,11 +62,11 @@ theorem card_le_sq_of_le_M {A M : Subgroup G} (h : Sec18Std G A M) {p : ℕ} (hp
     (hp3 : 3 < p) {E : Subgroup G} (hE : E ≤ M) (hEa : IsElemAbelian p E) :
     Nat.card E ≤ p ^ 2 := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (Sec5.isPGroup_of_isElemAbelian hEa)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEa)
   have h1 : k ≤ CFSG.Assembly.pRank p M :=
-    Sec5.le_pRank_of_elemAbelian hp hE hEa hk
+    HardMathSupport.Solomon.Proving.le_pRank_of hp hE hEa hk
   have h2 : CFSG.Open.pRank p M ≤ 2 := by
-    refine (pRank_le_localRank_of_isTwoLocal hp h.mem_scriptM.1.1).trans ?_
+    refine (PartOne.Sec12Two.pRank_le_localRank_of_isTwoLocal hp h.mem_scriptM.1.1).trans ?_
     have := h.toTheoremFourHyp.localRank_lt p hp hp3
     omega
   have hk2 : k ≤ 2 := h1.trans h2

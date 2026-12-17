@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Generic.CoreAssemblyRows
 public import CFSG.ClassicalInvolution.SmallCases.DisconnectedStatements
 public import CFSG.ClassicalInvolution.SmallCases.DisconnectedA2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,13 +36,6 @@ theorem exists_involution_mem_zpowers {t : G} (ht1 : t ≠ 1)
     omega
   rw [this, Nat.mul_div_cancel _ (by positivity)]
 
-theorem centralizer_singleton_le_of_mem_zpowers {t s : G} (hs : s ∈ Subgroup.zpowers t) :
-    Subgroup.centralizer ({t} : Set G) ≤ Subgroup.centralizer ({s} : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-  exact (Commute.zpow_right (show Commute x t from hx) n).eq
-
 @[expose] def ControlCInv (J : Subgroup G) : Prop :=
   ∀ t : G, orderOf t = 2 → ∀ A ∈ conjugateSet J, ∀ B ∈ conjugateSet J,
     A ≤ Subgroup.centralizer ({t} : Set G) → B ≤ Subgroup.centralizer ({t} : Set G) →
@@ -52,10 +47,10 @@ theorem controlC_iff_controlCInv (J : Subgroup G) : ControlC J ↔ ControlCInv J
     have ht1 : t ≠ 1 := by
       rintro rfl
       simp at ht
-    exact h t ht1 (isPGroup_two_zpowers_of_orderOf_two ht) A hA B hB hAt hBt
+    exact h t ht1 (isPGroup_zpowers_of_two ht) A hA B hB hAt hBt
   · intro h t ht1 ht A hA B hB hAt hBt
     obtain ⟨s, hs, hs2⟩ := exists_involution_mem_zpowers ht1 ht
-    have hle := centralizer_singleton_le_of_mem_zpowers hs
+    have hle := cen_le_of_mem_zpowers hs
     exact h s hs2 A hA B hB (hAt.trans hle) (hBt.trans hle)
 
 theorem exists_involution_of_not_controlC {J : Subgroup G} (h : ¬ ControlC J) :

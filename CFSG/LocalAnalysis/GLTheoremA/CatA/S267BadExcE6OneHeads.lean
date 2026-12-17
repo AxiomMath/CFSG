@@ -19,6 +19,10 @@ import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -161,16 +165,16 @@ theorem card_le_three_mul_card_inf_hatAut {K : Type} [Field K] [Finite K]
     {A : Subgroup (MulAut (adjointGroup .E6 K))} (hA : IsElemAbelian 3 A) :
     Nat.card A ≤ 3 * Nat.card ↥(A ⊓ (hatAut .E6 K).range) := by
   have : Finite ↥(adjointGroup .E6 K) := generated_group_finite .E6 K
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   obtain ⟨Θ, hΘ⟩ := exists_hom_ringAut_E6_three K
-  have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Θ A
+  have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Θ A
   have h1 : Nat.card (A.map Θ) ≤ 3 := by
     have : Finite ↥(A.map Θ) := Finite.of_surjective
       (fun x : ↥A => (⟨Θ x, Subgroup.mem_map_of_mem Θ x.2⟩ : ↥(A.map Θ)))
       (fun y => by
         obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.1 y.2
         exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩)
-    refine CFSG.LocalAnalysis.RankFourTheoremC.card_le_of_isCyclic_of_pow_eq_one (by norm_num)
+    refine card_le_of_isCyclic (by norm_num)
       fun y => ?_
     obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.1 y.2
     apply Subtype.ext
@@ -222,7 +226,7 @@ theorem diagHom_hypIncl_mem (ζ : Kˣ) (hζ : ζ ^ 3 = 1)
   obtain ⟨y, hy⟩ := zetaVec_eq_cartanChar_of_mem_hyp ζ hζ (Multiplicative.toAdd x).2
   change rootDiagUnit .E6 (zetaVec ζ hζ (Multiplicative.toAdd x).1) ∈ adjointGroup .E6 K
   rw [hy]
-  exact CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+  exact RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (rootDiagUnit_cartanChar_mem_torusGroup _)
 
 @[expose] noncomputable def hypTorusHom (ζ : Kˣ) (hζ : ζ ^ 3 = 1) :
@@ -244,7 +248,7 @@ theorem hypTorusHom_injective {ζ : Kˣ} (hζo : orderOf ζ = 3) (hζ : ζ ^ 3 =
 
 theorem card_range_hypTorusHom {ζ : Kˣ} (hζo : orderOf ζ = 3) (hζ : ζ ^ 3 = 1) :
     Nat.card (hypTorusHom (K := K) ζ hζ).range = 3 ^ 5 := by
-  rw [card_range_of_injective' (hypTorusHom_injective hζo hζ),
+  rw [card_range_eq_of_injective (hypTorusHom_injective hζo hζ),
     Nat.card_congr (Multiplicative.toAdd : Multiplicative CFSG.StandardType.NoOffRest.hypE6 ≃ _)]
   exact CFSG.StandardType.NoOffRest.card_hypE6
 
@@ -267,7 +271,7 @@ theorem entrywiseAdjointAut_hypTorusHom {σ : K ≃+* K} {ζ : Kˣ} (hζ : ζ ^ 
 
 theorem rootDiagUnit_neg_one_mem :
     rootDiagUnit .E6 (Pi.mulSingle (highNode .E6) (-1 : Kˣ)) ∈ adjointGroup .E6 K :=
-  CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+  RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (rootDiagUnit_mulSingle_mem_torusGroup (sum_highRoot_mul_cartan (Or.inl rfl)) _)
 
 @[expose] noncomputable def thetaInv (K : Type) [Field K] : ↥(adjointGroup .E6 K) :=
@@ -285,7 +289,7 @@ theorem thetaInv_ne_one (hK2 : ringChar K ≠ 2) : thetaInv K ≠ 1 := by
 theorem thetaInv_sq : thetaInv K ^ 2 = 1 := by
   apply Subtype.ext
   change rootDiagUnit .E6 (Pi.mulSingle (highNode .E6) (-1 : Kˣ)) ^ 2 = 1
-  rw [rootDiagUnit_pow_hr, ← rootDiagUnit_one (τ := .E6) (K := K)]
+  rw [LieType.Chevalley.rootDiagUnit_pow, ← rootDiagUnit_one (τ := .E6) (K := K)]
   congr 1
   rw [← Pi.mulSingle_pow, neg_one_sq, Pi.mulSingle_one]
 
@@ -321,22 +325,6 @@ section Count
 
 variable {K : Type} [Field K]
 
-theorem three_dvd_of_pow_mem {G : Type*} [Group G] {I : Subgroup G} {s : G} (hs3 : s ^ 3 = 1)
-    (hsI : s ∉ I) {k : ℕ} (hk : s ^ k ∈ I) : 3 ∣ k := by
-  rw [pow_eq_pow_mod k hs3] at hk
-  have h3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases h3 with h | h | h
-  · exact Nat.dvd_of_mod_eq_zero h
-  · rw [h, pow_one] at hk
-    exact absurd hk hsI
-  · rw [h] at hk
-    exfalso
-    apply hsI
-    have e : s = (s ^ 2) ^ 2 := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_succ, hs3, one_mul]
-    rw [e]
-    exact pow_mem hk 2
-
 theorem card_le_pow_five_of_not_le {G : Type*} [Group G] [Finite G] {A : Subgroup G}
     (hA : IsElemAbelian 3 A) (h : ¬ 3 ^ 6 ≤ Nat.card A) : Nat.card A ≤ 3 ^ 5 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -349,7 +337,7 @@ theorem card_le_pow_five_of_not_le {G : Type*} [Group G] [Finite G] {A : Subgrou
 theorem card_eq_card_map_mul_three {Ω : Type} [Group Ω] {S B : Subgroup Ω} {X : Type} [Group X]
     {Γ : Ω →* MulAut X} (hΓker : Γ.ker = centModSubgroup 3 S)
     (hBC : Nat.card ↥(B ⊓ centModSubgroup 3 S) = 3) : Nat.card B = Nat.card (B.map Γ) * 3 := by
-  have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Γ B
+  have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Γ B
   rw [hΓker, hBC] at h
   exact h.symm
 

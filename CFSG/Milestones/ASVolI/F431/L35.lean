@@ -46,7 +46,7 @@ theorem burnsideF4m_isConj_Gp_of_two (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) (hL3 :
       (ctr (pCoreOf 2 ((Gp ⊓ M₁).subgroupOf Gp ⊓ (Gp ⊓ M₂).subgroupOf Gp))).map
         Gp.subtype := by
     rw [burnsideF4j_inf_inf_eq_map, burnsideF4j_pCoreOf_map _ Gp.subtype_injective,
-      burnsideF4j_ctr_map _ Gp.subtype_injective]
+      burnsideF4jb_ctr_map _ Gp.subtype_injective]
   obtain ⟨e, he⟩ := isConj_iff.mp hij
   have hj1 : j ≠ 1 := by
     rintro rfl

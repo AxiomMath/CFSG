@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S14114
 public import CFSG.Quasithin.EmptyFaithful.S14118
 public import CFSG.Quasithin.Background.A4Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,31 +66,6 @@ theorem exists_ne_one_mem_omegaOneCenter_of_normalized {T U : Subgroup G} (hT : 
   intro y hy
   exact (Commute.pow_right (show Commute y (w : G) from hwc y hy) _).eq
 
-theorem centralizer_singleton_le_mc_of_mem_omegaOneCenter {T Mc : Subgroup G}
-    (h : quasithinQTFE14Cat G T Mc) {z : G} (hz : z ∈ quasithinOmegaOneCenter T) (hz1 : z ≠ 1) :
-    Subgroup.centralizer ({z} : Set G) ≤ Mc := by
-  have hzT : z ∈ T := (quasithinOmegaOneCenter_le_center T hz).1
-  set P : Subgroup G := Subgroup.zpowers z with hP
-  have hPp : IsPGroup 2 P := h.sylow.1.to_le (Subgroup.zpowers_le.mpr hzT)
-  have hP1 : P ≠ ⊥ := fun hb => hz1 ((Subgroup.zpowers_eq_bot).mp hb)
-  have hCN : Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (P : Set G) := by
-    have : Subgroup.centralizer ({z} : Set G) = Subgroup.centralizer (P : Set G) := by
-      rw [hP, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    rw [this]
-    exact Subgroup.centralizer_le_normalizer _
-  obtain ⟨M'', hM'', hNM''⟩ :=
-    exists_maxTwoLocal_ge (L := Subgroup.normalizer (P : Set G)) ⟨P, hP1, hPp, rfl⟩
-  have hCZ : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤ M'' :=
-    le_trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hz)) (hCN.trans hNM'')
-  rw [← h.mc_unique M'' hM'' hCZ]
-  exact hCN.trans hNM''
-
-omit [Finite G] in
-theorem mem_autOn_iff_exists {X V : Subgroup G} {a : MulAut V} :
-    a ∈ autOn X V ↔ ∃ (x : G) (hx : x ∈ Subgroup.normalizer (V : Set G)), x ∈ X ∧
-      conjAct V ⟨x, hx⟩ = a :=
-  CFSG.Quasithin.AutOn.mem_autOn_iff_exists
-
 omit [Finite G] in
 theorem conjAct_conj {V : Subgroup G} {g r : G} (hg : g ∈ Subgroup.normalizer (V : Set G))
     (hr : r ∈ Subgroup.normalizer (V : Set G)) (hgr : g * r * g⁻¹ ∈ Subgroup.normalizer (V : Set G)) :
@@ -134,7 +110,7 @@ theorem centralizer_le (h : quasithinQTFE14Cat G T Mc) (hyp : Hyp14117 T Mc M M�
       (hyp.V_le h) hyp.ne_bot (hyp.inM.2.trans hyp.le_normalizer)
     have hC : Subgroup.centralizer (V : Set G) ≤ Subgroup.centralizer ({z} : Set G) :=
       Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hzV)
-    exact fun x hx => ⟨hx.1, hM₁ ▸ centralizer_singleton_le_mc_of_mem_omegaOneCenter h hzZ hz1
+    exact fun x hx => ⟨hx.1, hM₁ ▸ S14110.centralizer_singleton_le_mc h hzZ hz1
       (hC hx.2)⟩
 
 theorem centralizer_le_normalizer (h : quasithinQTFE14Cat G T Mc) (hyp : Hyp14117 T Mc M M₁ V) :
@@ -171,7 +147,7 @@ omit [Finite G] in
 theorem le_normalizer_inf_centralizer (hyp : Hyp14117 T Mc M M₁ V) :
     M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
   fun _ hg => Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer hg, normalizer_le_normalizer_centralizer V (hyp.le_normalizer hg)⟩
+    ⟨Subgroup.le_normalizer hg, normalizer_le_centralizer_normalizer V (hyp.le_normalizer hg)⟩
 
 theorem inf_centralizer_eq (h : quasithinQTFE14Cat G T Mc) (hyp : Hyp14117 T Mc M M₁ V) :
     pCoreOf 2 (M₁ ⊓ M) ⊓ Subgroup.centralizer (V : Set G) = pCoreOf 2 M := by
@@ -182,7 +158,7 @@ theorem inf_centralizer_eq (h : quasithinQTFE14Cat G T Mc) (hyp : Hyp14117 T Mc 
       ((pCoreOf 2 (M₁ ⊓ M) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
     intro c hc
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hyp.centralizer_le_normalizer h hc, normalizer_le_normalizer_centralizer V
+      ⟨hyp.centralizer_le_normalizer h hc, normalizer_le_centralizer_normalizer V
         (hyp.le_normalizer hc.1)⟩
   have h1 : pCoreOf 2 (M₁ ⊓ M) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 C :=
     le_pCoreOf_of_le_normalizer 2 (fun x hx => ⟨hRM hx.1, hx.2⟩) hCn
@@ -244,10 +220,10 @@ theorem autOn_inf_normalizer_eq (h : quasithinQTFE14Cat G T Mc) (hyp : Hyp14117 
     have hrV : r ∈ Subgroup.normalizer (V : Set G) := hMV (hRM hr)
     have hgrM : g * r * g⁻¹ ∈ M := M.mul_mem (M.mul_mem hg (hRM hr)) (M.inv_mem hg)
     have hgrV : g * r * g⁻¹ ∈ Subgroup.normalizer (V : Set G) := hMV hgrM
-    have hr' : conjAct V ⟨r, hrV⟩ ∈ autOn R V := mem_autOn_iff_exists.mpr ⟨r, hrV, hr, rfl⟩
+    have hr' : conjAct V ⟨r, hrV⟩ ∈ autOn R V := FLc.mem_autOn_iff.mpr ⟨r, hrV, hr, rfl⟩
     have h1 := (Subgroup.mem_normalizer_iff.mp hn _).mp hr'
     rw [← conjAct_conj (hMV hg) hrV hgrV] at h1
-    obtain ⟨r', hr'V, hr'R, hr'eq⟩ := mem_autOn_iff_exists.mp h1
+    obtain ⟨r', hr'V, hr'R, hr'eq⟩ := FLc.mem_autOn_iff.mp h1
     have hc : r'⁻¹ * (g * r * g⁻¹) ∈ Subgroup.centralizer (V : Set G) := by
       have hinv : r'⁻¹ ∈ Subgroup.normalizer (V : Set G) := Subgroup.inv_mem _ hr'V
       have hprodV : r'⁻¹ * (g * r * g⁻¹) ∈ Subgroup.normalizer (V : Set G) :=
@@ -267,7 +243,7 @@ theorem autOn_inf_normalizer_eq (h : quasithinQTFE14Cat G T Mc) (hyp : Hyp14117 
   ext a
   constructor
   · rintro ⟨haM, haN⟩
-    obtain ⟨g, hgV, hgM, rfl⟩ := mem_autOn_iff_exists.mp haM
+    obtain ⟨g, hgV, hgM, rfl⟩ := FLc.mem_autOn_iff.mp haM
     have hgN : g ∈ Subgroup.normalizer ((C ⊔ R : Subgroup G) : Set G) := by
       have fwd : ∀ (g' : G) (hg' : g' ∈ M), conjAct V ⟨g', hMV hg'⟩ ∈
           Subgroup.normalizer (autOn R V : Set (MulAut V)) →
@@ -293,18 +269,18 @@ theorem autOn_inf_normalizer_eq (h : quasithinQTFE14Cat G T Mc) (hyp : Hyp14117 
     have hgNR : g ∈ Subgroup.normalizer (R : Set G) := by
       have := normalizer_le_normalizer_pCoreOf 2 (C ⊔ R) hgN
       rwa [← hJ] at this
-    exact mem_autOn_iff_exists.mpr ⟨g, hgV, ⟨hgM, hgNR⟩, rfl⟩
+    exact FLc.mem_autOn_iff.mpr ⟨g, hgV, ⟨hgM, hgNR⟩, rfl⟩
   · intro ha
-    obtain ⟨g, hgV, ⟨hgM, hgN⟩, rfl⟩ := mem_autOn_iff_exists.mp ha
+    obtain ⟨g, hgV, ⟨hgM, hgN⟩, rfl⟩ := FLc.mem_autOn_iff.mp ha
     have fwd : ∀ (g' : G) (hg' : g' ∈ M ⊓ Subgroup.normalizer (R : Set G))
         (hg'V : g' ∈ Subgroup.normalizer (V : Set G)) (b : MulAut V), b ∈ autOn R V →
           conjAct V ⟨g', hg'V⟩ * b * (conjAct V ⟨g', hg'V⟩)⁻¹ ∈ autOn R V := by
       intro g' hg' hg'V b hb
-      obtain ⟨r, hrV, hr, rfl⟩ := mem_autOn_iff_exists.mp hb
+      obtain ⟨r, hrV, hr, rfl⟩ := FLc.mem_autOn_iff.mp hb
       have hgr : g' * r * g'⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp hg'.2 r).mp hr
       have hgrV : g' * r * g'⁻¹ ∈ Subgroup.normalizer (V : Set G) := hMV (hRM hgr)
       rw [← conjAct_conj hg'V hrV hgrV]
-      exact mem_autOn_iff_exists.mpr ⟨_, hgrV, hgr, rfl⟩
+      exact FLc.mem_autOn_iff.mpr ⟨_, hgrV, hgr, rfl⟩
     refine ⟨A4.autOn_mono inf_le_left ha, Subgroup.mem_normalizer_iff.mpr fun b => ?_⟩
     refine ⟨fwd g ⟨hgM, hgN⟩ hgV b, fun hb => ?_⟩
     have hinvmem : g⁻¹ ∈ M ⊓ Subgroup.normalizer (R : Set G) :=
@@ -327,7 +303,7 @@ theorem lemma_14_1_17_one {T Mc M M₁ V : Subgroup G} (h113 : StageLemma14113)
   have hRC : pCoreOf 2 (M₁ ⊓ M) ≤ Subgroup.centralizer (V : Set G) := by
     intro r hr
     have hmem : conjAct V ⟨r, hRV hr⟩ ∈ autOn (pCoreOf 2 (M₁ ⊓ M)) V :=
-      mem_autOn_iff_exists.mpr ⟨r, hRV hr, hr, rfl⟩
+      FLc.mem_autOn_iff.mpr ⟨r, hRV hr, hr, rfl⟩
     rw [hbot, Subgroup.mem_bot] at hmem
     exact A4.conjAct_eq_one_iff.mp hmem
   have h1 : pCoreOf 2 (M₁ ⊓ M) ≤ pCoreOf 2 M := by
@@ -344,3 +320,18 @@ theorem lemma_14_1_17_five {T Mc M M₁ V : Subgroup G} (h : quasithinQTFE14Cat 
   ⟨hyp.pCoreOf_eq_pCoreOf_sup h, hyp.autOn_inf_normalizer_eq h⟩
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.C1Pack5
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_centralizer_of_autOn_eq_bot {X V : Subgroup G} (hX : X ≤ Subgroup.normalizer (V : Set G))
+    (h : autOn X V = ⊥) : X ≤ Subgroup.centralizer (V : Set G) := fun x hx => by
+  have hmem : conjAct V ⟨x, hX hx⟩ ∈ autOn X V := FLc.mem_autOn_iff.mpr ⟨x, hX hx, hx, rfl⟩
+  rw [h, Subgroup.mem_bot] at hmem
+  exact A4.conjAct_eq_one_iff.mp hmem
+
+end CFSG.Quasithin.C1Pack5

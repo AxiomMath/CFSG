@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcSRBridge
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRE1Comp
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7CoreRows
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public noncomputable section
 
@@ -30,7 +32,7 @@ theorem outerCoreAt_twisted_three {p f : ℕ} [Fact p.Prime] {K : Type} [Field K
   classical
   have hp : p.Prime := Fact.out
   have : CharP K p := finite_field_prime_power_characteristic hp hf hK
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K L
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K L
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   have hodd : Odd (Nat.card K) := by
     rw [hK]
@@ -74,7 +76,7 @@ theorem outerCoreAt_twisted_three {p f : ℕ} [Fact p.Prime] {K : Type} [Field K
     exact (Subgroup.mem_inf.1 hy).1
   have hC'Ψ : C' ≤ Ψ.range := hCY.trans hYΨ
   have hMG : torusGroup .E7 L ⊔ rootSpan .E7 L (kernelRoots (signMaskChar .E7 r.mask)) ≤
-      adjointGroup .E7 L := sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)
+      adjointGroup .E7 L := sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _)
   have huG : u ∈ adjointGroup .E7 L := hMG hu
   have hmap : (fixedSubgroup (MulAut.conj g * rootDiagAut .E7 K a)).map Ψ = N := by
     rw [hN, hΨ, ← Subgroup.map_map, map_fixedSubgroup_eq_twCent L hp2 hK g a]
@@ -94,9 +96,9 @@ theorem outerCoreAt_twisted_three {p f : ℕ} [Fact p.Prime] {K : Type} [Field K
       have he' : y * h' * y⁻¹ = y * h * y⁻¹ := he
       rwa [← mul_left_cancel (mul_right_cancel he')]
   have hC'q : GorensteinWalter.IsQuasisimple C' :=
-    HarrisLit.L33.SR.E1.gw_isQuasisimple_of_mulEquiv
+    Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv
       (D.orbitGroup.equivMapOfInjective _ (MulAut.conj u).injective)
-      (HarrisLit.L33.SR.E1.gw_isQuasisimple_of_isQuasisimple hqs)
+      (Quasithin.SBc3.gwQuasisimple hqs)
   obtain ⟨hX, -⟩ := HarrisLit.L33.SR.E1.isComponentOf_oddFixed_of_map
     (MulAut.conj g * rootDiagAut .E7 K a) Ψ hΨinj hmap hCY hC'n.isSubnormal hC'q
   have hdiag : ∀ x : adjointGroup .E7 K, (∀ y ∈ C'.comap Ψ, x * y * x⁻¹ = y) →

@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81NXKernelCover
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4NXAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -27,7 +33,7 @@ theorem normalizer_le_normalizer_oddCoreIn_of_frame (h4 : AS76b.Asc75Theorem4)
   have hOodd : Odd (Nat.card O) := AS76b.odd_card_oddCoreIn _
   have hEO : E ≤ normalizer (O : Set G) := fun e he =>
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun o ho =>
-      (mem_centralizer_iff.mp (AS76b.oddCoreIn_le _ ho) e (hEA he)).symm)
+      (mem_centralizer_iff.mp (Asc76X.oddCoreIn_le _ ho) e (hEA he)).symm)
   obtain ⟨X₀, hOX₀, hX₀⟩ := Finite.exists_le_maximal
     (p := fun Y : Subgroup G => Odd (Nat.card Y) ∧ E ≤ normalizer (Y : Set G)) ⟨hOodd, hEO⟩
   have hX₀ne : X₀ ≠ ⊥ := fun h => hO1 (le_bot_iff.mp (h ▸ hOX₀))
@@ -85,7 +91,7 @@ theorem le_of_normal_of_ne_one {N M C K L : Subgroup G} {Ω : Type} [Fintype Ω]
       rw [e1, map_mul, map_inv, ← hρL, ← hρL, hml, inv_mul_cancel]
     have e2 : l = (m : G) * ((m : G)⁻¹ * l) := by group
     rw [e2, sup_comm]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.mp hm)) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mp hm)) (Subgroup.mem_sup_right hk)
   have hKC : ⁅K, K⁆ ≤ C := by
     have hCKn : (C.subgroupOf K).Normal := ⟨fun c hc k => by
       rw [mem_subgroupOf] at hc ⊢
@@ -121,7 +127,7 @@ theorem le_of_normal_of_ne_one {N M C K L : Subgroup G} {Ω : Type} [Fintype Ω]
       exact ⟨h1, h2⟩
   have hLL : ⁅L, L⁆ ≤ M := by
     have h1 : ⁅L, L⁆ ≤ ⁅K ⊔ (M ⊓ L), K ⊔ (M ⊓ L)⁆ := commutator_mono hLsup hLsup
-    refine (h1.trans (commutator_sup_le hKn)).trans (sup_le (hKC.trans hCM) inf_le_left)
+    refine (h1.trans (Quasithin.H13.commutator_sup_sup_le hKn)).trans (sup_le (hKC.trans hCM) inf_le_left)
   rw [← hperf]
   exact sup_le hLL hCM
 
@@ -136,7 +142,7 @@ theorem oUpper_inf_eq_bot_of_planeData
   obtain ⟨O, hO⟩ : ∃ O, AS76b.oddCoreIn (centralizer (A : Set G)) = O := ⟨_, rfl⟩
   rw [hO]
   have hOodd : Odd (Nat.card O) := by rw [← hO]; exact AS76b.odd_card_oddCoreIn _
-  have hOA : O ≤ centralizer (A : Set G) := by rw [← hO]; exact AS76b.oddCoreIn_le _
+  have hOA : O ≤ centralizer (A : Set G) := by rw [← hO]; exact Asc76X.oddCoreIn_le _
   have hXO : ∀ {X : Subgroup G}, X ≤ A → X ≤ centralizer (O : Set G) := fun hXA x hx =>
     mem_centralizer_iff.mpr fun o ho => (mem_centralizer_iff.mp (hOA ho) x (hXA hx)).symm
   have hOC : ∀ {X : Subgroup G}, X ≤ A → O ≤ centralizer (X : Set G) := fun hXA o ho =>
@@ -167,12 +173,12 @@ theorem oUpper_inf_eq_bot_of_planeData
     intro X hNX n hn m hm
     have hle : normalizer (X : Set G) ≤ normalizer (((normalizer (X : Set G) ⊓
         centralizer (O : Set G)) ⊔ centralizer (X : Set G) : Subgroup G) : Set G) :=
-      le_normalizer_sup
-        (le_normalizer_of_conj_mem fun n hn x hx => mem_inf.mpr
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5
+        (le_normalizer_of_conj fun n hn x hx => mem_inf.mpr
           ⟨(normalizer (X : Set G)).mul_mem ((normalizer (X : Set G)).mul_mem hn hx.1)
             ((normalizer (X : Set G)).inv_mem hn),
-            conj_mem_centralizer_of_mem_normalizer (hNX hn) hx.2⟩)
-        (le_normalizer_of_conj_mem fun n hn c hc => conj_mem_centralizer hn hc)
+            EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hNX hn) hx.2⟩)
+        (le_normalizer_of_conj fun n hn c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc)
     exact (mem_normalizer_iff.mp (hle hn) m).mp hm
   have hFout : ∃ f ∈ F, f ∉ E ⊓ F := by
     by_contra hcon
@@ -194,18 +200,18 @@ theorem oUpper_inf_eq_bot_of_planeData
     (pointsAction_mem_alternatingGroup (M := A ⊓ normalizer (E : Set G)) inf_le_right hD.radical
       ⟨hD.F_le_A hfF, hfNE⟩)
   have hLE := le_of_normal_of_ne_one h6E (pointsAction R E) (hMconj hNE) le_sup_right
-    (fun n hn c hc => conj_mem_centralizer hn hc) hKiff ptsKer_le_normalizer hK3E
+    (fun n hn c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc) hKiff ptsKer_le_normalizer hK3E
     (fun n => hevenE n n.2) hLEN haltE hperfE (x := f)
-    (mem_sup_left ⟨hfNE, hXO hD.F_le_A hfF⟩) hfLE (hD.pointsAction_ne_one hfF hfEF)
+    (Subgroup.mem_sup_left ⟨hfNE, hXO hD.F_le_A hfF⟩) hfLE (hD.pointsAction_ne_one hfF hfEF)
   obtain ⟨e, heE, heFE⟩ := hEout
   have heNF : e ∈ normalizer (F : Set G) := hD'.F_le_normalizer heE
   have heLF : e ∈ LF := (hevenF e heNF).mpr
     (pointsAction_mem_alternatingGroup (M := A ⊓ normalizer (F : Set G)) inf_le_right hD'.radical
       ⟨hD'.F_le_A heE, heNF⟩)
   have hLF := le_of_normal_of_ne_one h6F (pointsAction R F) (hMconj hNF) le_sup_right
-    (fun n hn c hc => conj_mem_centralizer hn hc) hKiff ptsKer_le_normalizer hK3F
+    (fun n hn c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc) hKiff ptsKer_le_normalizer hK3F
     (fun n => hevenF n n.2) hLFN haltF hperfF (x := e)
-    (mem_sup_left ⟨heNF, hXO hD'.F_le_A heE⟩) heLF (hD'.pointsAction_ne_one heE heFE)
+    (Subgroup.mem_sup_left ⟨heNF, hXO hD'.F_le_A heE⟩) heLF (hD'.pointsAction_ne_one heE heFE)
   obtain ⟨t, htE, htF, htev, hsign⟩ := hD.exists_odd hD'
   have htLE : t ∈ LE := (hevenE t htE).mpr (Equiv.Perm.mem_alternatingGroup.mpr htev)
   have hEDE : E ≤ normalizer (E : Set G) ⊓ centralizer (O : Set G) := fun x hx =>
@@ -231,9 +237,9 @@ theorem oUpper_inf_eq_bot_of_planeData
     rw [e1, map_mul, map_inv, pointsAction_eq_one_of_mem_centralizer (c := ⟨o, hoNF⟩) hoCF,
       inv_one, mul_one, hsign]
   have hFO : F ≤ centralizer (O : Set G) := hXO hD.F_le_A
-  have hT2 : IsPGroup 2 F := isPGroup_two_of_isElemAbelian hD.frame.elemF
+  have hT2 : IsPGroup 2 F := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hD.frame.elemF
   have hcentF := (centralizes_of_relIndex_three centralizer_le_ptsKer ptsKer_le_normalizer
-    (fun n hn c hc => conj_mem_centralizer hn hc) (fun n hn k hk => conj_mem_ptsKer hn hk)
+    (fun n hn c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc) (fun n hn k hk => conj_mem_ptsKer hn hk)
     hK3F hLFN hperfF).2
   have hCK : F ⊔ O ≤ ptsKer R F := hCF ▸ centralizer_le_ptsKer
   rw [hCF] at hcentF hK3F hperfF hLF

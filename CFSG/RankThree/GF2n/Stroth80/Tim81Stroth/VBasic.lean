@@ -39,7 +39,7 @@ theorem card_bar_Z0 [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} {t : 
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hc.Rt_le_M t hr)) y).mp hy
   have hQZ0 : Q ≤ Z0 := IsCentrePre.Q_le hZ0 hQR hnorm
   have hZ0M : Z0 ≤ M := (IsCentrePre.le hZ0).trans (hc.Rt_le_M t)
-  have hcard := bar_card_mul_card_of_le (M := M) (S := Z0) hQZ0 hZ0M
+  have hcard := Tim37.card_bar_mul_card_of_le (M := M) (S := Z0) hQZ0 hZ0M
   have hZ0card := hZc G M Q Z B hc n t hs Z0 hZ0
   rw [hZ0card, Nat.mul_comm (Nat.card Q) (Nat.card Z)] at hcard
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos hcard

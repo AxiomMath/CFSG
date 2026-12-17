@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.Fi22No65
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23FiveSylow
 public import Certificates.Certificate17220
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -141,7 +142,7 @@ theorem noOrder65_J23 : NoOrder 65 ↥CFSG.Sporadic.Fi23.J := by
       5 ^ (Nat.card (⊤ : Subgroup CFSG.Sporadic.Fi23.J)).factorization 5 := by
     rw [hQ, Subgroup.card_top, card_J,
       show (4089470473293004800 : ℕ) = 5 ^ 2 * 163578818931720192 by norm_num,
-      factorization_pow_mul Nat.prime_five 2 _ (by norm_num)]
+      factorization_pow_mul' Nat.prime_five 2 _ (by norm_num)]
   have h17 : fi23ThirteenOK orb = true := Certificates.certificate17220
   unfold fi23ThirteenOK at h17
   simp only [List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq, bne_iff_ne,
@@ -153,12 +154,12 @@ theorem noOrder65_J23 : NoOrder 65 ↥CFSG.Sporadic.Fi23.J := by
   have hy : orderOf (g ^ 5) = 13 := by
     rw [orderOf_pow' _ (by norm_num), hg', Nat.gcd_eq_right (dvd_mul_right 5 13)]
   have hsy : Commute (g ^ 13) (g ^ 5) := Commute.pow_pow_self g 13 5
-  obtain ⟨m, -, hmQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top _) hs
+  obtain ⟨m, -, hmQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top _) hs
   obtain ⟨a, ha, b, hb, hw⟩ := exists_pow_mul_pow_of_mem (by norm_num) hcomm h5e h5f hmQ
   set w : CFSG.Sporadic.Fi23.J := m⁻¹ * g ^ 13 * m with hwdef
   set y' : CFSG.Sporadic.Fi23.J := m⁻¹ * g ^ 5 * m with hy'def
-  have hwo : orderOf w = 5 := by rw [hwdef, orderOf_inv_mul_mul, hs]
-  have hy'o : orderOf y' = 13 := by rw [hy'def, orderOf_inv_mul_mul, hy]
+  have hwo : orderOf w = 5 := by rw [hwdef, Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
+  have hy'o : orderOf y' = 13 := by rw [hy'def, Semidihedral.Principal.FivePowerColumn.orderOf_conj, hy]
   have hwy : w * y' = y' * w := by
     calc w * y' = m⁻¹ * (g ^ 13 * g ^ 5) * m := by rw [hwdef, hy'def]; group
       _ = m⁻¹ * (g ^ 5 * g ^ 13) * m := by rw [hsy.eq]
@@ -185,8 +186,8 @@ theorem noOrder65_J23 : NoOrder 65 ↥CFSG.Sporadic.Fi23.J := by
   obtain ⟨n, hn'⟩ := isConj_iff.1 ((isConj_d_iff (conjPt i.val)).2 ⟨i, rfl⟩)
   obtain ⟨s₁, hs₁⟩ : ∃ s₁ : CFSG.Sporadic.Fi23.J, s₁ = n⁻¹ * w * n := ⟨_, rfl⟩
   obtain ⟨y₁, hy₁⟩ : ∃ y₁ : CFSG.Sporadic.Fi23.J, y₁ = n⁻¹ * y' * n := ⟨_, rfl⟩
-  have hs₁o : orderOf s₁ = 5 := by rw [hs₁, orderOf_inv_mul_mul, hwo]
-  have hy₁o : orderOf y₁ = 13 := by rw [hy₁, orderOf_inv_mul_mul, hy'o]
+  have hs₁o : orderOf s₁ = 5 := by rw [hs₁, Semidihedral.Principal.FivePowerColumn.orderOf_conj, hwo]
+  have hy₁o : orderOf y₁ = 13 := by rw [hy₁, Semidihedral.Principal.FivePowerColumn.orderOf_conj, hy'o]
   have hs₁y₁ : s₁ * y₁ = y₁ * s₁ := by
     calc s₁ * y₁ = n⁻¹ * (w * y') * n := by rw [hs₁, hy₁]; group
       _ = n⁻¹ * (y' * w) * n := by rw [hwy]

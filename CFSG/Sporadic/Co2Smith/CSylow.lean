@@ -28,7 +28,7 @@ theorem eq_of_le_two {x : G} {U P : Subgroup G} (hUH : U ≤ centralizer ({z} : 
     exact this
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hnil : Group.IsNilpotent P := hP.isNilpotent
-  obtain ⟨⟨y, hyP⟩, hyN, hyU⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨⟨y, hyP⟩, hyN, hyU⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (U.subgroupOf P) hlt)
   have hyU' : y ∉ U := hyU
   have hnorm : ∀ v ∈ U, y * v * y⁻¹ ∈ U := by

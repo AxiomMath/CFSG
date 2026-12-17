@@ -18,18 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 
 section Image
 
-theorem uc22p22r_pCoreOf_le_of_isSubnormal {K L : Subgroup G} (h : CFSG.Open.IsSubnormal K L) :
-    CFSG.Open.pCoreOf 2 K ≤ CFSG.Open.pCoreOf 2 L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  induction h with
-  | refl A => exact le_rfl
-  | @step A M B hAM hn _ ih =>
-    refine le_trans ?_ ih
-    refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 A).trans hAM) ?_ (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 A)
-    exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hAM).mp hn).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 A)
-
 theorem uc22p22r_ker_inclusion_pCore {K L : Subgroup G} (h : CFSG.Open.IsSubnormal K L) :
     ((QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion h.le)).ker = CFSG.pCore 2 ↥K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -41,7 +29,7 @@ theorem uc22p22r_ker_inclusion_pCore {K L : Subgroup G} (h : CFSG.Open.IsSubnorm
   · exact CFSG.LieType.BorelTits.le_pCore 2 inferInstance
       (CFSG.pCore_isPGroup.comap_of_injective _ (Subgroup.inclusion_injective h.le))
   · intro x hx
-    obtain ⟨y, hy, hyx⟩ := uc22p22r_pCoreOf_le_of_isSubnormal h ⟨x, hx, rfl⟩
+    obtain ⟨y, hy, hyx⟩ := Quasithin.H13.A5.pCoreOf_two_le_of_subnormal h ⟨x, hx, rfl⟩
     have : y = Subgroup.inclusion h.le x := Subtype.ext hyx
     show Subgroup.inclusion h.le x ∈ CFSG.pCore 2 ↥L
     rw [← this]
@@ -150,12 +138,6 @@ end Components
 
 section Transport
 
-theorem uc22p22r_lieModel_quot_center_congr {P W : Type} [Group P] [Group W] (e : P ≃* W)
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m n : ℕ} (h : LieModel (W ⧸ Subgroup.center W) t m 2 n) :
-    LieModel (P ⧸ Subgroup.center P) t m 2 n :=
-  CFSG.Blueprint.LieModel.of_mulEquiv
-    (QuotientGroup.congr (Subgroup.center W) (Subgroup.center P) e.symm (Subgroup.map_center_eq e.symm)) h
-
 theorem uc22p22r_ne_bot_of_equiv {X P : Type} [Group X] [Group P] {K' : Subgroup X} (e : P ≃* ↥K')
     (hP : CFSG.Open.IsQuasisimple P) : K' ≠ ⊥ := by
   have : Nontrivial P := CFSG.ComponentClassification.Quasisimple.nontrivial hP
@@ -170,7 +152,7 @@ theorem uc22p22r_lieModel_of_quasisimple {X P : Type} [Group X] [Group P] {K' : 
   have htop : K' = ⊤ :=
     (CFSG.ComponentClassification.Quasisimple.perfect_subnormal_eq_bot_or_eq_top hX K' hsub).resolve_left
       (uc22p22r_ne_bot_of_equiv e hP)
-  exact uc22p22r_lieModel_quot_center_congr (e.trans ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv)) h
+  exact StandardType.shapeAct_lieModel_centerQuot_transport (e.trans ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv)) h
 
 theorem uc22p22r_lieModel_of_suCentralSquare {X P : Type} [Group X] [Finite X] [Group P] {K' : Subgroup X}
     (e : P ≃* ↥K') (hP : CFSG.Open.IsQuasisimple P) (hsub : CFSG.Open.IsSubnormal K' ⊤)
@@ -186,10 +168,10 @@ theorem uc22p22r_lieModel_of_suCentralSquare {X P : Type} [Group X] [Finite X] [
   have hc₂ : CFSG.Open.IsComponentOf K₂ ⊤ :=
     ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib (Subgroup.Normal.isSubnormal ‹_›), hK₂.1⟩
   rcases uc22p22r_component_le_or_le hsup hK' with hle | hle
-  · exact uc22p22r_lieModel_quot_center_congr
+  · exact StandardType.shapeAct_lieModel_centerQuot_transport
       (e.trans (MulEquiv.subgroupCongr
         (CFSG.ComponentClassification.LocalComponents.eq_of_le K' K₁ hK' hc₁ hle))) hK₁.2
-  · exact uc22p22r_lieModel_quot_center_congr
+  · exact StandardType.shapeAct_lieModel_centerQuot_transport
       (e.trans (MulEquiv.subgroupCongr
         (CFSG.ComponentClassification.LocalComponents.eq_of_le K' K₂ hK' hc₂ hle))) hK₂.2
 

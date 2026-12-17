@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -57,30 +58,6 @@ theorem tri77_conj_mem_closure {S : Set G} {P : Subgroup G} (g : G)
     have e : g * r⁻¹ * g⁻¹ = (g * r * g⁻¹)⁻¹ := by group
     rw [e]
     exact P.inv_mem hr
-
-theorem tri77_normalizer_involution {P : Subgroup G} {g : G} (hg : g * g = 1)
-    (h : ∀ r ∈ P, g * r * g⁻¹ ∈ P) : g ∈ Subgroup.normalizer (P : Set G) := by
-  have hinv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  refine ⟨h r, fun hr => ?_⟩
-  have h' := h _ hr
-  have e : g * (g * r * g⁻¹) * g⁻¹ = r := by
-    rw [hinv, show g * (g * r * g) * g = (g * g) * r * (g * g) by group, hg, one_mul, mul_one]
-  rwa [e] at h'
-
-theorem tri77_normalizer_cube {P : Subgroup G} {g : G} (hg : g * g * g = 1)
-    (h : ∀ r ∈ P, g * r * g⁻¹ ∈ P) : g ∈ Subgroup.normalizer (P : Set G) := by
-  have hinv : g⁻¹ = g * g := (eq_inv_of_mul_eq_one_left hg).symm
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  refine ⟨h r, fun hr => ?_⟩
-  have h' := h _ (h _ hr)
-  have e : g * (g * (g * r * g⁻¹) * g⁻¹) * g⁻¹ = r := by
-    rw [hinv, show g * (g * (g * r * (g * g)) * (g * g)) * (g * g) =
-      (g * g * g) * r * (g * g * g) * (g * g * g) by group, hg]
-    simp
-  rwa [e] at h'
 
 theorem tri77_eq_top_of_gens {S : Set G} {P : Subgroup ↥(Subgroup.closure S)}
     (h : ∀ t : ↥(Subgroup.closure S), (t : G) ∈ S → t ∈ P) : P = ⊤ := by
@@ -142,9 +119,9 @@ theorem tri77_pair_three {x y : G} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hxy : (x *
     · rw [d1]; exact T.inv_mem hyxy
     · rw [d2]; exact T.mul_mem hyxy (T.inv_mem hs1)
   have hxN : x ∈ Subgroup.normalizer (T : Set G) :=
-    tri77_normalizer_cube hx3 (tri77_conj_mem_closure x hxgen)
+    mem_normalizer_of_cube hx3 (tri77_conj_mem_closure x hxgen)
   have hyN : y ∈ Subgroup.normalizer (T : Set G) :=
-    tri77_normalizer_cube hy3 (tri77_conj_mem_closure y hygen)
+    mem_normalizer_of_cube hy3 (tri77_conj_mem_closure y hygen)
   have hRN : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.normalizer (T : Set G) :=
     (Subgroup.closure_le _).mpr (Set.insert_subset_iff.mpr ⟨hxN, Set.singleton_subset_iff.mpr hyN⟩)
   have hTR : T ≤ Subgroup.closure ({x, y} : Set G) := by
@@ -244,9 +221,9 @@ theorem tri77_pair_two {x y : G} (hx : x ^ 3 = 1) (hy : y ^ 2 = 1) (hxy : (x * y
           _ = x * y * x⁻¹ := by rw [hy2, mul_one]
       rw [e]; exact hu
   have hxN : x ∈ Subgroup.normalizer (V : Set G) :=
-    tri77_normalizer_cube hx3 (tri77_conj_mem_closure x hxgen)
+    mem_normalizer_of_cube hx3 (tri77_conj_mem_closure x hxgen)
   have hyN : y ∈ Subgroup.normalizer (V : Set G) :=
-    tri77_normalizer_involution hy2 (tri77_conj_mem_closure y hygen)
+    mem_normalizer_of_involution hy2 (tri77_conj_mem_closure y hygen)
   have hRN : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.normalizer (V : Set G) :=
     (Subgroup.closure_le _).mpr (Set.insert_subset_iff.mpr ⟨hxN, Set.singleton_subset_iff.mpr hyN⟩)
   have hVR : V ≤ Subgroup.closure ({x, y} : Set G) := by
@@ -347,9 +324,9 @@ theorem isSolvable_closure_of_triangle {a b c : G} (ha : a * a = 1) (hb : b * b 
     rw [Subgroup.closure_le]
     intro g hg
     rcases hg with h | h | h <;> rw [h]
-    · exact tri77_normalizer_involution ha (tri77_conj_mem_closure _ hcA)
-    · exact tri77_normalizer_involution hb (tri77_conj_mem_closure _ hbB)
-    · exact tri77_normalizer_involution hc (tri77_conj_mem_closure _ hcC)
+    · exact mem_normalizer_of_involution ha (tri77_conj_mem_closure _ hcA)
+    · exact mem_normalizer_of_involution hb (tri77_conj_mem_closure _ hbB)
+    · exact mem_normalizer_of_involution hc (tri77_conj_mem_closure _ hcC)
   have hRnorm : ((Subgroup.closure ({a * b, b * c} : Set G)).subgroupOf
       (Subgroup.closure ({a, b, c} : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hRW).mpr hWN

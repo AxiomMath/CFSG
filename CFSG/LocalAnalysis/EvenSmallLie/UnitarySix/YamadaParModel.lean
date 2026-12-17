@@ -187,7 +187,7 @@ theorem toMat_wordBits (w : List (Fin 3)) : toMat 8 8 (wordBits w) = (w.map genM
 
 theorem prod_eq_one_of_mem_h1Rels {w : List (Fin 3)} (hw : w ∈ h1Rels) :
     (w.map genMat).prod = 1 := by
-  have h := relCheck_eq_true
+  have h := CertificateChecks.Batch3191.relCheck_eq_true_0
   rw [relCheck, List.all_eq_true] at h
   rw [← toMat_wordBits, toMat_eq_one_of_bIsId (h w hw)]
 
@@ -246,7 +246,7 @@ theorem wordCheck_spec :
       ∀ j < 2, toMat 8 8 (wordBits (nuWord j)) = toMat 8 8 (nuBits j) ∧
         toMat 8 8 (wordBits (nuInvWord j)) = toMat 8 8 (nuInvBits j) ∧
         toMat 8 8 (nuBits j) * toMat 8 8 (nuInvBits j) = 1 := by
-  have h := wordCheck_eq_true
+  have h := CertificateChecks.Batch3194.wordCheck_eq_true_0
   simp only [wordCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   refine ⟨fun m hm => by rw [h.1 m hm], fun j hj => ⟨by rw [(h.2 j hj).1.1], by rw [(h.2 j hj).1.2],
     by rw [← toMat_bmul, toMat_eq_one_of_bIsId (h.2 j hj).2]⟩⟩
@@ -287,7 +287,7 @@ theorem embedCheck_spec :
     (∀ a b : Fin 8, toMat 16 16 tBits16 * embedM (Matrix.single a b 1) * toMat 16 16 tBits16 =
         embedM (tM * Matrix.single a b 1 * tM)) ∧
     ∀ j < 2, tM * n0M j = n0M j * tM ∧ tM * n1M j = n1M j * tM := by
-  have h := embedCheck_eq_true
+  have h := CertificateChecks.Batch3194.embedCheck_eq_true_1
   simp only [embedCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨fun m hm => ?_, fun a b j hj => ?_, fun a b => ?_, fun j hj => ?_⟩

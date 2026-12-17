@@ -40,27 +40,27 @@ theorem isCyclic_of_le_graphFixedParabolic_singleton {t : TwistTag} {K : Type} [
     refine (closure_le _).2 ?_
     rintro _ ⟨c, rfl⟩
     rw [SetLike.mem_coe, pinnedX_single]
-    exact mem_sup_right (subset_closure ⟨i, hA_a i hi, c, Or.inl rfl⟩)
+    exact Subgroup.mem_sup_right (subset_closure ⟨i, hA_a i hi, c, Or.inl rfl⟩)
   have hE'M : rootSpan t.tag K E' ≤ parabolicLevi t.tag K (t.orbitUnion {a}) := by
     refine iSup₂_le fun α hα => ?_
     obtain ⟨i, hi, rfl⟩ := hα
     refine (closure_le _).2 ?_
     rintro _ ⟨c, rfl⟩
     rw [SetLike.mem_coe, pinnedX_neg_single]
-    exact mem_sup_right (subset_closure ⟨i, hA_a i hi, c, Or.inr rfl⟩)
+    exact Subgroup.mem_sup_right (subset_closure ⟨i, hA_a i hi, c, Or.inr rfl⟩)
   have hV : graphFixedParabolicLeviUnipotent t K σ.toRingHom {a} ≤
       (orbitRankOneHom t K σ.toRingHom a).range := by
     intro v hv
     obtain ⟨hvS, hvΓ⟩ := mem_inf.1 hv
     rw [hrange]
-    exact mem_sup_left ⟨rootSpan_mono (fun α hα => mem_simpleOrbitRoots_of_mem_parabolicPosRoots
+    exact Subgroup.mem_sup_left ⟨rootSpan_mono (fun α hα => mem_simpleOrbitRoots_of_mem_parabolicPosRoots
       hα) hvS, hvΓ⟩
   have hn : ∀ b ∈ ({a} : Set (Fin t.foldedTag.rank)),
       canonicalRep (coxeterSystem t.tag) K (t.orbitReflection b) ∈
         (orbitRankOneHom t K σ.toRingHom a).range := by
     rintro b rfl
     rw [hrange, canonicalRep_orbitReflection_eq_orbitN t σ.toRingHom b, orbitN, coe_mul, coe_mul]
-    exact mul_mem (mul_mem (mem_sup_left (hX _)) (mem_sup_right (hY _))) (mem_sup_left (hX _))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (hX _)) (Subgroup.mem_sup_right (hY _))) (Subgroup.mem_sup_left (hX _))
   have hRX : (orbitRankOneHom t K σ.toRingHom a).range ≤
       graphFixedParabolic t K σ.toRingHom {a} := by
     rw [hrange]
@@ -100,10 +100,10 @@ theorem isCyclic_of_le_graphFixedParabolic_singleton {t : TwistTag} {K : Type} [
     · have hb' : b ∈ (graphFixedRootBorel t K σ.toRingHom : Set (ModGL t.tag K)) := hb
       rw [hB] at hb'
       obtain ⟨q, hq, _, ⟨h, hh, v, hv, rfl⟩, rfl⟩ := hb'
-      exact mul_mem (mem_sup_left (mem_sup_left hq))
-        (mul_mem (mem_sup_right hh) (mem_sup_left (mem_sup_right (hV hv))))
+      exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hq))
+        (mul_mem (Subgroup.mem_sup_right hh) (Subgroup.mem_sup_left (Subgroup.mem_sup_right (hV hv))))
     · rintro _ ⟨b, hb, rfl⟩
-      exact mem_sup_left (mem_sup_right (hn b hb))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (hn b hb))
   · refine eq_bot_iff.2 fun g hg => ?_
     rw [← hQM]
     exact ⟨hg.1, hRM hg.2⟩

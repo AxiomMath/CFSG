@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.KappaThmC
 import CFSG.LocalAnalysis.EvenBN.Tits.S56N2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

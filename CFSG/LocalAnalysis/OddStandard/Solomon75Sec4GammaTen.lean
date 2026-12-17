@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4GammaSmall
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4GammaPairs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4Order
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -184,8 +186,8 @@ theorem exists_sylow_gamma_eq_top_ten
   have ha'2 : a' * a' = 1 := by decide
   have ha'1 : a' ≠ 1 := by decide
   have ha's : sign a' = 1 := by decide
-  have ha'8 : 8 ∣ a'.support.card := by
-    have : a'.support.card = 8 := by decide
+  have ha'8 : 8 ∣ a'.supportFinset.card := by
+    have : a'.supportFinset.card = 8 := by decide
     rw [this]
   have hE : ((pairSub a' ha'2).comap C.ρ : Subgroup K) ≤ (S : Subgroup K) :=
     (Subgroup.comap_mono (pairSub_le_of_mem ha'2 ha'R)).trans hWS

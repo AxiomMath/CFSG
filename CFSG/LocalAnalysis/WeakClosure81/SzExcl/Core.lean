@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSevenCMin
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveMod
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -121,10 +124,10 @@ private theorem sup_commutator_inf_centralizer_eq (h : Hyp73 V H E J)
   have hprops := inf_centralizer_properties h hc hA.toSevenSevenModule
     (B := A ⊓ Subgroup.centralizer ((V₁ ⊔ V₂ ⊔ V₃ : Subgroup G) : Set G)) rfl
   refine Subgroup.eq_of_le_of_card_ge (sup_le le_sup_right hprops.1) ?_
-  rw [card_sup_eq_mul_card_of_commute
+  rw [CFSG.card_sup_eq_mul
       (fun p hp q hq => hAab p (hA₂leA hp) q (hBleA hq))
       (by rw [inf_comm]; exact hprops.2.2.1),
-    card_sup_eq_mul_card_of_commute
+    CFSG.card_sup_eq_mul
       (fun p hp q hq => hAab p (hA₁leA hp) q (hA₂leA hq))
       (commutator_inf_commutator_eq_bot h hc hA.toSevenSevenModule).1,
     hprops.2.2.2.2.2]
@@ -194,7 +197,7 @@ private theorem mem_normalizer_commutator_one (h : Hyp73 V H E J)
         _ = v * g := by group)
   have hgV₁ : g ∈ Subgroup.normalizer (V₁ : Set G) :=
     centralizer_le_normalizer_of_isTI (isTI_of_mem_omegaSet hc.mem₁ h.ti) hv hv1 hgcent
-  have h := le_normalizer_commutator_of_le_of_le (P := Subgroup.zpowers g)
+  have h := le_normalizer_commutator_of_le_of_le (X := Subgroup.zpowers g)
     (A := A) (B := V₁) (Subgroup.zpowers_le.mpr (hA.normalizes hgX))
     (Subgroup.zpowers_le.mpr hgV₁)
   exact h (Subgroup.mem_zpowers g)
@@ -213,7 +216,7 @@ private theorem conj_conj_eq_of_mem_commutator (h : Hyp73 V H E J)
   obtain ⟨b, hbB, heq⟩ := exists_conj_conj_eq h hc hA hv hgX hgJ haA
   have hcab : ⁅a⁻¹, v⁻¹⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm]
-    exact (isElemAbelian_of_mem_omegaSet h.elemAbelian hc.mem₁).comm
+    exact (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hc.mem₁).comm
       (V₁.inv_mem haV₁) (V₁.inv_mem hv)
   have hb_eq : b = a⁻¹ * (g⁻¹ * (g⁻¹ * a * g) * g) := by rw [heq, hcab, mul_one]; group
   have ha₁g : g⁻¹ * a * g ∈ ⁅A, V₁⁆ := (Subgroup.mem_normalizer_iff''.mp hgA₁ a).mp ha
@@ -245,7 +248,7 @@ private theorem exists_ne_one_mem_commutator_conj_fixed (h : Hyp73 V H E J)
   have hA₁leA : ⁅A, V₁⁆ ≤ A := hA₁eq.le.trans inf_le_left
   have hgA₁ := mem_normalizer_commutator_one h hc hA hv hvI hgX hgv
   have hA₁ne : ⁅A, V₁⁆ ≠ ⊥ := commutator_ne_bot_of_sevenSevenMinimal h hc hA
-  obtain ⟨y₀, hy₀A₁, hy₀bot⟩ := _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hA₁ne)
+  obtain ⟨y₀, hy₀A₁, hy₀bot⟩ := _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hA₁ne)
   obtain ⟨a₀, ha₀A₁, ha₀bot, ha₀fix⟩ :=
     exists_mem_not_mem_inv_mul_conj_mem (A := ⁅A, V₁⁆) (C := ⊥) (g := g)
       (fun a ha b hb => hAab a (hA₁leA ha) b (hA₁leA hb))
@@ -481,7 +484,7 @@ theorem false_of_mul_self_mem (h : Hyp73 V H E J) (hc : SevenSevenCfg V H E V₁
   have hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => hAea.comm ha hb
   have hsq : ∀ a ∈ A, a * a = 1 := fun a ha => by simpa [pow_two] using hAea.2 a ha
   have hClt := inf_centralizer_lt h hc hA
-  obtain ⟨y, hyA, hyC⟩ := _root_.IsConcreteLE.exists_of_lt hClt
+  obtain ⟨y, hyA, hyC⟩ := _root_.exists_mem_notMem_of_lt hClt
   obtain ⟨x, hxA, hxC, hxd⟩ :=
     exists_mem_not_mem_inv_mul_conj_mem (A := A) (C := A ⊓ Subgroup.centralizer (V₁ : Set G))
       (g := g) hAab hsq

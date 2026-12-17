@@ -10,6 +10,13 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.II1Hering31Finite
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.II1Hering31Abelian
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection9.corollary_9_2
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -151,28 +158,6 @@ public theorem ii1Hering31Conjugation_quotient_of_odd_kernel
     simpa [q, gq, rightConjugateElem] using congrArg q hag
   · rw [← hb0q, ← hd0q]
     simpa [q, gq, rightConjugateElem] using congrArg q hbg
-
-private theorem exists_two_distinct_nontrivial_of_card_four
-    {A : Type*} [Group A] [Finite A] (hcard : Nat.card A = 4) :
-    ∃ a b : A, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  classical
-  let : Fintype A := Fintype.ofFinite A
-  have hcardF : Fintype.card A = 4 := by
-    simpa [Nat.card_eq_fintype_card] using hcard
-  have htwo_lt : 2 < Fintype.card A := by omega
-  rcases Fintype.two_lt_card_iff.mp htwo_lt with
-    ⟨a, b, c, hab, hac, hbc⟩
-  by_cases ha : a = 1
-  · by_cases hb : b = 1
-    · exact False.elim (hab (ha.trans hb.symm))
-    · by_cases hc : c = 1
-      · exact False.elim (hac (ha.trans hc.symm))
-      · exact ⟨b, c, hb, hc, hbc⟩
-  · by_cases hb : b = 1
-    · by_cases hc : c = 1
-      · exact False.elim (hbc (hb.trans hc.symm))
-      · exact ⟨a, c, ha, hc, hac⟩
-    · exact ⟨a, b, ha, hb, hab⟩
 
 /-- Two distinct nonidentity elements of an exponent-two group of cardinality
 four generate the whole group. -/
@@ -338,7 +323,7 @@ public theorem ii1Hering31_involutions_commute
   obtain ⟨E, hEcard, hEsq⟩ :=
     TwoRankAtLeastTwo.exists_subgroup hrank
   obtain ⟨a, b, ha, hb, hab⟩ :=
-    exists_two_distinct_nontrivial_of_card_four hEcard
+    exists_two_ne_one_of_card_eq_four hEcard
   have haInv : IsInvolution (a : X) := by
     refine ⟨?_, ?_⟩
     · intro haOne
@@ -812,7 +797,7 @@ public theorem ii1Hering31_four_centralizer
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hCtwo
   obtain ⟨a, b, ha, hb, hab⟩ :=
-    exists_two_distinct_nontrivial_of_card_four hVcard
+    exists_two_ne_one_of_card_eq_four hVcard
   let : MulAction X (II1Hering31Involutions X) :=
     ii1Hering31ConjugationAction X
   obtain ⟨pair, hpair⟩ :=
@@ -827,7 +812,7 @@ public theorem ii1Hering31_four_centralizer
     intro n hn
     exact hDtwo (IsPGroup.of_card hn)
   obtain ⟨q, hq, hqD, hq2⟩ :=
-    External.hkt_exists_prime_dvd_ne_of_not_prime_power
+    hkt_exists_prime_dvd_ne_of_not_prime_power
       Nat.card_pos.ne' hDnotPow
   let : Fact (Nat.Prime q) := ⟨hq⟩
   let S : Sylow q D := default
@@ -873,7 +858,7 @@ public theorem ii1Hering31_four_centralizer
       (involutionsInSet (⊤ : Subgroup (H ⧸ PH))) :=
     ii1Hering31Conjugation_quotient_of_odd_kernel PH hPHodd htwoNorm
   have hquotCard : Nat.card (H ⧸ PH) < Nat.card X := by
-    exact (natCard_quotient_lt_natCard_of_ne_bot PH hPHne).trans_le
+    exact (normal_quotient_card_strict PH hPHne).trans_le
       (Nat.card_le_card_of_injective H.subtype H.subtype_injective)
   have hPD : P ≤ D := by
     rintro x ⟨s, hs, rfl⟩
@@ -1444,7 +1429,7 @@ public theorem ii1Hering31_odd_rotation
       apply IsPGroup.of_card (p := 2) (G := A) (n := n)
       simpa [A, Nat.card_zpowers] using haorder
     have hT2 : IsPGroup 2 T := by
-      simpa [T] using isPGroup_two_zpowers_of_isInvolution ht
+      simpa [T] using isPGroup_zpowers_of_involution ht
     have htNormA : t ∈ Subgroup.normalizer (A : Set G) := by
       have hforward : ∀ z : G, z ∈ A → t * z * t⁻¹ ∈ A := by
         intro z hz
@@ -1496,7 +1481,7 @@ public theorem ii1Hering31_odd_rotation
           ((show A ≤ A ⊔ T from le_sup_left) haA)
     exact hnotTwo (hsup2.to_le hclosure)
   obtain ⟨q, hq, hqa, hq2⟩ :=
-    External.hkt_exists_prime_dvd_ne_of_not_prime_power
+    hkt_exists_prime_dvd_ne_of_not_prime_power
       (orderOf_pos a).ne' hnotPow
   let r : G := a ^ (orderOf a / q)
   have hrorder : orderOf r = q :=
@@ -2061,32 +2046,6 @@ private theorem ii1Hering31_normal_nontrivial_fixedPointSubgroup_eq_bot
   intro x
   exact hpFix x
 
-private theorem ii1Hering31_conjNormal_ker_eq_centralizer
-    {G : Type*} [Group G] {H : Subgroup G} [H.Normal] :
-    (MulAut.conjNormal (H := H)).ker = Subgroup.centralizer (H : Set G) := by
-  let phi : G →* MulAut H := MulAut.conjNormal (H := H)
-  ext x
-  rw [Subgroup.mem_centralizer_iff, MonoidHom.mem_ker]
-  constructor
-  · intro hx h hh
-    have hxApply : phi x ⟨h, hh⟩ = ⟨h, hh⟩ := by
-      change (MulAut.conjNormal (H := H) x) ⟨h, hh⟩ = ⟨h, hh⟩
-      rw [hx]
-      rfl
-    have hconj : x * h * x⁻¹ = h := by
-      simpa [phi, MulAut.conjNormal_apply, MulAut.conj_apply] using
-        congrArg Subtype.val hxApply
-    have heq := congrArg (fun y : G => y * x) hconj
-    simpa [mul_assoc] using heq.symm
-  · intro hx
-    ext h
-    have hcomm : (h : G) * x = x * h := hx h h.2
-    have hconj : x * (h : G) * x⁻¹ = h := by
-      calc
-        x * (h : G) * x⁻¹ = ((h : G) * x) * x⁻¹ := by rw [hcomm]
-        _ = h := by simp [mul_assoc]
-    simpa [phi, MulAut.conjNormal_apply, MulAut.conj_apply] using hconj
-
 /-- The elementary abelian involution subgroup in Hering's minimal
 counterexample cannot have cardinality four. -/
 public theorem ii1Hering31_four_card_ne
@@ -2182,7 +2141,7 @@ public theorem ii1Hering31_four_card_ne
   have hpsiKer : psi.ker = pCore 2 X := by
     rw [show psi.ker = phi.ker by
       exact MonoidHom.ker_rangeRestrict phi]
-    rw [ii1Hering31_conjNormal_ker_eq_centralizer]
+    rw [External.conjNormal_ker_eq_centralizer]
     exact ii1Hering31_centralizer_involutionSubgroup_eq_twoCore
       hsmall htwo hrank hcomm
   let K : Subgroup B := psiB.ker
@@ -2893,65 +2852,6 @@ public theorem ii1Hering31_involution_subgroup_card
 
 /-! ## Hering's Lemma 3.5: recognition of the faithful quotient -/
 
-/-- The automorphism group of an elementary abelian group of order eight has
-order `168`. -/
-private theorem ii1Hering31_mulAut_card_eq_168
-    {N : Type*} [Group N] [Finite N]
-    [IsElementaryAbelian 2 N]
-    (hcard : Nat.card N = 8) :
-    Nat.card (MulAut N) = 168 := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let : IsMulCommutative N :=
-    (inferInstance : IsElementaryAbelian 2 N).toIsMulCommutative
-  let : CommGroup N := IsMulCommutative.instCommGroup
-  let Q := Additive N
-  let : AddCommGroup Q := Additive.addCommGroup
-  let : Module (ZMod 2) Q := inferInstance
-  let : Finite Q := inferInstance
-  let : Module.Finite (ZMod 2) Q := Module.Finite.of_finite
-  let eAdd : MulAut N ≃* Multiplicative (AddAut Q) :=
-    (AddAutAdditive N).toMultiplicative.symm
-  let eAddLin : Multiplicative (AddAut Q) ≃* (Q ≃ₗ[ZMod 2] Q) :=
-    { toFun := fun a =>
-        (a : AddAut Q).toLinearEquiv (fun c x => by
-          change (a : AddAut Q) (c • x) = c • (a : AddAut Q) x
-          exact ZMod.map_smul (a : AddAut Q).toAddMonoidHom c x)
-      invFun := fun a => Multiplicative.ofAdd a.toAddEquiv
-      left_inv := by
-        intro a
-        apply Multiplicative.toAdd.injective
-        ext x
-        rfl
-      right_inv := by
-        intro a
-        ext x
-        rfl
-      map_mul' := by
-        intro a b
-        ext x
-        rfl }
-  let eLin : Multiplicative (AddAut Q) ≃*
-      LinearMap.GeneralLinearGroup (ZMod 2) Q :=
-    eAddLin.trans
-      (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) Q).symm
-  let n := Module.finrank (ZMod 2) Q
-  let basis : Module.Basis (Fin n) (ZMod 2) Q :=
-    Module.finBasis (ZMod 2) Q
-  let eMatrix : MulAut N ≃* GL (Fin n) (ZMod 2) :=
-    (eAdd.trans eLin).trans (Matrix.GeneralLinearGroup.toLin' basis).symm
-  have hcardQ : Nat.card Q = 2 ^ n := by
-    simpa [Q, n, ZMod.card] using
-      (Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Q))
-  have hn : n = 3 := by
-    have hpow : 2 ^ n = 8 := hcardQ.symm.trans (by
-      simpa [Q] using
-        (Nat.card_congr (Additive.ofMul (α := N))).symm.trans hcard)
-    apply Nat.pow_right_injective (by norm_num : 2 ≤ 2)
-    norm_num [Nat.choose]
-    exact hpow
-  rw [Nat.card_congr eMatrix.toEquiv, hn, Matrix.card_GL_field]
-  norm_num [Fin.prod_univ_succ]
-
 /-- The automorphism group of an elementary abelian group of order eight is
 `GL(3,2)`. -/
 private theorem ii1Hering31_mulAut_equiv_GL3
@@ -3553,7 +3453,7 @@ public theorem ii1Hering31_twoCore_quotient
   have hRangeTop : A = ⊤ :=
     ii1Hering31_range_eq_top A hNcard htwoA hfixed
   have hker : phi.ker = pCore 2 X := by
-    rw [ii1Hering31_conjNormal_ker_eq_centralizer]
+    rw [External.conjNormal_ker_eq_centralizer]
     exact ii1Hering31_centralizer_involutionSubgroup_eq_twoCore
       hsmall htwo hrank hcomm
   let eQuot : X ⧸ pCore 2 X ≃* X ⧸ phi.ker :=
@@ -3684,109 +3584,6 @@ private theorem ii1Hering31CenterActions_square
 
 /-! ## Coprime lifts of the order-seven actor -/
 
-/-- Schur--Zassenhaus supplies a section of a surjective homomorphism when its
-kernel is a `p`-group and the target has order prime to `p`. -/
-private theorem ii1Hering31_exists_rightInverse_of_surjective_isPGroup_ker
-    {E Q : Type u} [Group E] [Group Q] [Finite E] [Finite Q]
-    {p : ℕ} [Fact p.Prime]
-    (phi : E →* Q) (hphi : Function.Surjective phi)
-    (hker : IsPGroup p phi.ker) (hcop : Nat.Coprime p (Nat.card Q)) :
-    ∃ sigma : Q →* E, Function.RightInverse sigma phi := by
-  classical
-  have : phi.ker.Normal := inferInstance
-  have hkerCard : Nat.Coprime (Nat.card phi.ker) phi.ker.index := by
-    rcases (IsPGroup.iff_card (p := p) (G := phi.ker)).1 hker with
-      ⟨n, hcard⟩
-    have hindex : phi.ker.index = Nat.card Q := by
-      rw [Subgroup.index_ker]
-      calc
-        Nat.card phi.range = Nat.card (⊤ : Subgroup Q) := by
-          rw [phi.range_eq_top_of_surjective hphi]
-        _ = Nat.card Q := Subgroup.card_top
-    rw [hcard, hindex]
-    exact hcop.pow_left n
-  rcases Subgroup.exists_right_complement'_of_coprime
-      (N := phi.ker) hkerCard with
-    ⟨K, hcomp⟩
-  have hcomp' : K.IsComplement' phi.ker := hcomp.symm
-  let e : E ⧸ phi.ker ≃* K := hcomp'.QuotientMulEquiv
-  let qIso : E ⧸ phi.ker ≃* Q :=
-    QuotientGroup.quotientKerEquivOfSurjective phi hphi
-  let sigma : Q →* E :=
-    K.subtype.comp (e.toMonoidHom.comp qIso.symm.toMonoidHom)
-  refine ⟨sigma, ?_⟩
-  intro q
-  rcases hphi q with ⟨x, rfl⟩
-  dsimp [sigma, qIso, e]
-  have hq :
-      QuotientGroup.mk' phi.ker
-          (hcomp'.QuotientMulEquiv
-            ((QuotientGroup.quotientKerEquivOfSurjective phi hphi).symm
-              (phi x)) : E) =
-        (QuotientGroup.quotientKerEquivOfSurjective phi hphi).symm
-          (phi x) :=
-    Subgroup.IsComplement.quotientGroupMk_leftQuotientEquiv hcomp' _
-  have hq' :
-      (QuotientGroup.quotientKerEquivOfSurjective phi hphi)
-          (QuotientGroup.mk' phi.ker
-            (hcomp'.QuotientMulEquiv
-              ((QuotientGroup.quotientKerEquivOfSurjective phi hphi).symm
-                (phi x)) : E)) =
-        phi x := by
-    rw [hq, MulEquiv.apply_symm_apply]
-  simpa [QuotientGroup.quotientKerEquivOfSurjective] using hq'
-
-/-- A coprime group action in the target of a surjective map with `p`-group
-kernel lifts to a genuine homomorphism into the source. -/
-private theorem ii1Hering31_exists_lift_of_surjective_isPGroup_ker_of_coprime
-    {E Q K : Type u} [Group E] [Group Q] [Group K]
-    [Finite E] [Finite Q] [Finite K]
-    {p : ℕ} [Fact p.Prime]
-    (phi : E →* Q) (hphi : Function.Surjective phi)
-    (hker : IsPGroup p phi.ker) (hcop : Nat.Coprime p (Nat.card K))
-    (rho : K →* Q) :
-    ∃ lift : K →* E, phi.comp lift = rho := by
-  classical
-  let P : Subgroup E := rho.range.comap phi
-  let phiP : P →* rho.range :=
-    { toFun := fun x => ⟨phi x, x.2⟩
-      map_one' := by
-        ext
-        exact map_one phi
-      map_mul' := by
-        intro x y
-        ext
-        exact map_mul phi (x : E) (y : E) }
-  have hphiP : Function.Surjective phiP := by
-    rintro ⟨q, hq⟩
-    rcases hphi q with ⟨x, hx⟩
-    refine ⟨⟨x, ?_⟩, ?_⟩
-    · change phi x ∈ rho.range
-      simpa [hx] using hq
-    · ext
-      exact hx
-  have hkerP : IsPGroup p phiP.ker := by
-    intro x
-    have hxker : (x : P) ∈ phiP.ker := x.2
-    have hxphi : (x : E) ∈ phi.ker := by
-      change phi ((x : P) : E) = 1
-      exact congrArg Subtype.val (MonoidHom.mem_ker.mp hxker)
-    rcases hker ⟨(x : E), hxphi⟩ with ⟨n, hn⟩
-    refine ⟨n, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa using congrArg Subtype.val hn
-  have hcopRange : Nat.Coprime p (Nat.card rho.range) :=
-    Nat.Coprime.of_dvd_right (Subgroup.card_range_dvd rho) hcop
-  rcases ii1Hering31_exists_rightInverse_of_surjective_isPGroup_ker
-      (p := p) phiP hphiP hkerP hcopRange with
-    ⟨sigma, hsigma⟩
-  let lift : K →* E := P.subtype.comp (sigma.comp rho.rangeRestrict)
-  refine ⟨lift, ?_⟩
-  ext k
-  change phi (lift k) = rho k
-  exact congrArg Subtype.val (hsigma (rho.rangeRestrict k))
-
 /-- The order-seven subgroup of the full action on the involution subgroup
 lifts coherently and acts faithfully and regularly on the involutions of the
 ambient two-core. -/
@@ -3834,7 +3631,7 @@ private theorem ii1Hering31_twoCore_actor
   have hphiSurj : Function.Surjective phi :=
     ii1Hering31_conjNormal_surjective hsmall htwo hrank hcomm
   have hkerEq : phi.ker = Q := by
-    rw [ii1Hering31_conjNormal_ker_eq_centralizer]
+    rw [External.conjNormal_ker_eq_centralizer]
     exact ii1Hering31_centralizer_involutionSubgroup_eq_twoCore
       hsmall htwo hrank hcomm
   have hkerTwo : IsPGroup 2 phi.ker := by
@@ -3844,7 +3641,7 @@ private theorem ii1Hering31_twoCore_actor
     rw [hKcard]
     norm_num
   obtain ⟨lift, hlift⟩ :=
-    ii1Hering31_exists_lift_of_surjective_isPGroup_ker_of_coprime
+    Wielandt.exists_lift_of_surjective_isPGroup_ker_of_coprime
       phi hphiSurj hkerTwo hcop rho
   let psi : K →* MulAut Q := (MulAut.conjNormal (H := Q)).comp lift
   let : MulDistribMulAction K Q :=
@@ -3962,7 +3759,7 @@ public theorem ii1Hering31_twoCore_commutative_or_suzuki
     obtain ⟨E, hEcard, hEsq⟩ :=
       TwoRankAtLeastTwo.exists_subgroup hrank
     obtain ⟨a, b, ha, hb, hab⟩ :=
-      exists_two_distinct_nontrivial_of_card_four hEcard
+      exists_two_ne_one_of_card_eq_four hEcard
     have hEleN : E ≤ N :=
       ii1Hering31_rankTwo_le_involutionSubgroup hcomm E hEsq
     have hNleQ : N ≤ Q :=
@@ -4055,7 +3852,7 @@ private noncomputable def ii1Hering31_abelianExtensionData
       _ = transport beta := congrArg transport hx
       _ = alpha := hbeta
   have hphiKer : phi.ker = Q := by
-    rw [ii1Hering31_conjNormal_ker_eq_centralizer]
+    rw [External.conjNormal_ker_eq_centralizer]
     exact ii1Hering31_centralizer_involutionSubgroup_eq_twoCore
       hsmall htwo hrank hcomm
   have hactionKer : action.ker = Q := by
@@ -4289,7 +4086,7 @@ private theorem ii1Hering31_abelian_twoCore_frattini_quotient_card
     ii1Hering31_involution_subgroup_card hsmall htwo hrank hcomm
   calc
     Nat.card (Q ⧸ frattini Q) = Nat.card (omega₁ (G := Q) (p := 2)) :=
-      (section9_c92_omega1_card_eq_card_quotient_frattini_of_commutative
+      (omega₁_card_eq_card_quotient_frattini_of_commutative_local
         (p := 2) Q).symm
     _ = Nat.card (N.subgroupOf Q) := by rw [hOmega]
     _ = Nat.card N :=
@@ -4742,7 +4539,7 @@ private theorem ii1Hering31_typeA_forbidden_center_aut
       _hperiod, htheta, _haddLeft, _haddRight, hdiag, _hmem,
       _hone, hsurj, _hinj, hmul, hcenterCardN, _hKQ, _hKZ,
       hpairQ, hpairZ⟩ :=
-    PFAppendixIII.higmanTheorem_order_center_sq_typeA
+    External.Higman.theorem1_order_center_sq_typeA_coordinates
       hP hKcyclic hKfaithful hKregular hcard
   have hnThree : n = 3 := by
     apply Nat.pow_right_injective (by norm_num : 2 ≤ 2)

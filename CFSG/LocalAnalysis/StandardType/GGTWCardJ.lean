@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTWDFalse
 public import CFSG.LocalAnalysis.StandardType.GGTWDCells36Orb
 public import CFSG.LocalAnalysis.StandardType.GGTWLowStmt
 public import CFSG.LocalAnalysis.StandardType.GGTWCoreDefs
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabel
 
 public section
 
@@ -14,58 +17,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nCJ_intCartan_three {ι : Type} {M : CoxeterMatrix ι} {C : Matrix ι ι ℤ}
-    (hC : GGIntCartan M C) {a b : ι} (hab : a ≠ b) (hm : M a b = 3) :
-    C a b = -1 ∧ C b a = -1 := by
-  rcases hC.2 a b hab with ⟨h2, -⟩ | ⟨-, h1, h2⟩ | ⟨h4, -, -, -⟩ | ⟨h6, -, -, -⟩
-  · exact absurd h2 (by omega)
-  · exact ⟨h1, h2⟩
-  · exact absurd h4 (by omega)
-  · exact absurd h6 (by omega)
-
-private theorem l05nCJ_intCartan_two {ι : Type} {M : CoxeterMatrix ι} {C : Matrix ι ι ℤ}
-    (hC : GGIntCartan M C) {a b : ι} (hab : a ≠ b) (hm : M a b = 2) :
-    C a b = 0 ∧ C b a = 0 := by
-  rcases hC.2 a b hab with ⟨-, h1, h2⟩ | ⟨h3, -, -⟩ | ⟨h4, -, -, -⟩ | ⟨h6, -, -, -⟩
-  · exact ⟨h1, h2⟩
-  · exact absurd h3 (by omega)
-  · exact absurd h4 (by omega)
-  · exact absurd h6 (by omega)
-
-private theorem l05nCJ_coxeterA_entry (m : ℕ) (i j : Fin m) :
-    (CoxeterMatrix.A m) i j =
-      if i = j then 1 else if (j : ℕ) + 1 = i ∨ (i : ℕ) + 1 = j then 3 else 2 :=
-  rfl
-
-private theorem l05nCJ_cartanA_entry (m : ℕ) (i j : Fin m) :
-    CartanMatrix.A m i j =
-      if i = j then 2 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then -1 else 0 :=
-  rfl
-
-private theorem l05nCJ_cartan_of_reindex {m : ℕ} {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ} (eA : Fin m ≃ Λ)
-    (hCL : GGIntCartan ML CL) (hML : ML = (CoxeterMatrix.A m).reindex eA) :
-    ∀ i j : Fin m, CL (eA i) (eA j) = CartanMatrix.A m i j := by
-  intro i j
-  by_cases hij : i = j
-  · subst hij
-    rw [hCL.1, l05nCJ_cartanA_entry]
-    simp
-  · have hentryM : ML (eA i) (eA j) = (CoxeterMatrix.A m) i j := by
-      rw [hML, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-    have hne : eA i ≠ eA j := fun h => hij (eA.injective h)
-    by_cases h3 : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i
-    · have hM3 : ML (eA i) (eA j) = 3 := by
-        rw [hentryM, l05nCJ_coxeterA_entry, ite_eq_right hij]
-        rw [ite_eq_left (h3.elim (fun h => Or.inr h) (fun h => Or.inl h))]
-      have hthree := l05nCJ_intCartan_three hCL hne hM3
-      rw [hthree.1, l05nCJ_cartanA_entry, ite_eq_right hij, ite_eq_left h3]
-    · have hM2 : ML (eA i) (eA j) = 2 := by
-        rw [hentryM, l05nCJ_coxeterA_entry, ite_eq_right hij]
-        rw [ite_eq_right (fun h => h3 (h.elim (fun h => Or.inr h) (fun h => Or.inl h)))]
-      have htwo := l05nCJ_intCartan_two hCL hne hM2
-      rw [htwo.1, l05nCJ_cartanA_entry, ite_eq_right hij, ite_eq_right h3]
 
 private def l05nCJ_Padj (N : ℕ) (hN : 5 ≤ N) :
     Fin (N - 3) ≃ {i : Fin (N - 1) // ggTWInJ N GGTWPos.adj i.val} where
@@ -120,7 +71,7 @@ private theorem l05nCJ_bulk {G : Type} [Group G] [Finite G] {p N : ℕ} [Fact p.
         show a.1 * b.1 = b.1 * a.1
         exact congrArg Subtype.val (hcomm ⟨a.1, a.2.1⟩ ⟨b.1, b.2.1⟩)) }
   have hp2 : p ≠ 2 := by omega
-  have hneg2 : (-2 : ZMod p) ≠ 0 := neg_ne_zero.mpr (zmod_two_ne_zero hp2)
+  have hneg2 : (-2 : ZMod p) ≠ 0 := neg_ne_zero.mpr (two_ne_zero_of_ne_two hp2)
   have hdet : ((CartanMatrix.A (N - 3)).map (fun x : ℤ => (x : ZMod p))).det ≠ 0 := by
     rw [← Int.cast_det, CartanMatrix.A_det]
     intro hz
@@ -133,7 +84,7 @@ private theorem l05nCJ_bulk {G : Type} [Group G] [Finite G] {p N : ℕ} [Fact p.
     exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp
       (Int.natCast_dvd_natCast.1 h2))
   have hLI : LinearIndependent (ZMod p) (fun a : Fin (N - 3) => hJ (eS a)) := by
-    apply linearIndependent_of_det_ne_zero
+    apply alg_linearIndependent_of_det_ne_zero
       (h := fun a : Fin (N - 3) => hJ (eS a))
       (α := fun a : Fin (N - 3) => αJ (eS a))
     have hmat : (Matrix.of fun a b : Fin (N - 3) => αJ (eS a) (hJ (eS b))) =
@@ -258,7 +209,7 @@ private theorem l05nCJ_datum {G : Type} [Group G] [Finite G] {p N k : ℕ} [Fact
   have : DecidableEq Λ := hΛD
   have hN5 : 5 ≤ N := by rcases hN with h | h | h | h | h <;> omega
   have hcartan : ∀ i j : Fin (N - 1), CL (e i) (e j) = CartanMatrix.A (N - 1) i j :=
-    l05nCJ_cartan_of_reindex (m := N - 1) e hCL hML
+    ggIndep_cartan_of_reindex (m := N - 1) e hCL hML
   cases pos with
   | adj =>
       let eS : Fin (N - 3) ≃ {j : Λ // j ≠ b₁ ∧ j ≠ b₂} :=
@@ -299,7 +250,7 @@ theorem ggTW_inf_J_ge {G : Type} [Group G] [Finite G] {p N k : ℕ} [Fact p.Prim
   have hcomm : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hBsB.2.1.1.is_comm.comm (⟨a, ha⟩ : ↥Bs) (⟨b, hb⟩ : ↥Bs))
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hInn
+    ggInnerDiagOn_le_normalizer hInn
   have hNJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hcomm hBsB.1 hDJ.1 hBsL
   have hcomm' : ∀ a b : ↥Bs, a * b = b * a := fun a b =>

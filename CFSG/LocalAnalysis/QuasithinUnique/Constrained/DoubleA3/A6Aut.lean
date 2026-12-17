@@ -2,16 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsS6
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSixCount
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.QuasithinUnique.DoubleA3
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts Equiv
-
-theorem card_alt6' : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 @[expose] def tMulC : List Nat := [0, 4, 8, 5, 6, 1, 7, 2, 3, 9]
 
@@ -20,10 +17,6 @@ theorem card_alt6' : Nat.card (alternatingGroup (Fin 6)) = 360 := by
 theorem tMul_code : code A6Models.tMul = tMulC := by decide +kernel
 
 theorem tMulInv_code : code A6Models.tMul⁻¹ = tMulInvC := by decide +kernel
-
-theorem tMul_mem : A6Models.tMul ∈ A6Models.autA6 := by
-  unfold A6Models.autA6
-  exact Subgroup.subset_closure (by simp)
 
 theorem swap_class_check : Core.autL.all (fun a =>
     Core.cmul a a != Core.cid || a == Core.cid || (Core.cpslList a).length % 12 != 0 ||
@@ -75,7 +68,7 @@ theorem exists_psl_equiv : ∃ ψ : ↥A6Models.psl29 ≃* alternatingGroup (Fin
   let ψ₁ : ↥A6Models.psl29 →* alternatingGroup (Fin 6) := ψ.codRestrict _ hev
   have hψ₁inj : Function.Injective ψ₁ := fun a b h => hinj (congrArg Subtype.val h)
   have hbij : Function.Bijective ψ₁ :=
-    hψ₁inj.bijective_of_nat_card_le (by rw [card_psl29, card_alt6'])
+    hψ₁inj.bijective_of_nat_card_le (by rw [card_psl29, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
   exact ⟨MulEquiv.ofBijective ψ₁ hbij, fun x hx => hconj x hx⟩
 
 @[expose] def conjAut (a : ↥A6Models.autA6) : MulAut ↥A6Models.psl29 where
@@ -252,3 +245,14 @@ theorem exists_iso_swap {K : Type*} [Group K] (e₀ : K ≃* alternatingGroup (F
   exact ⟨φ.trans ψ, iso_swap_of_model ψ hψ α φ hφ⟩
 
 end CFSG.QuasithinUnique.DoubleA3
+
+end
+
+namespace CFSG.Quasithin.H13.A6
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.DoubleA3
+
+public theorem conjAut_one' : DoubleA3.conjAut (1 : ↥A6Models.autA6) = 1 :=
+  MulEquiv.ext fun x => Subtype.ext (by simp [DoubleA3.conjAut_apply])
+
+end CFSG.Quasithin.H13.A6

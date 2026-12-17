@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31FrameSound
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PermKit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,16 +22,12 @@ variable {n : ℕ}
 
 @[expose] def vmask3 (v : Fin 3 → ZMod 2) : ℕ := (v 0).val + 2 * (v 1).val + 4 * (v 2).val
 
-theorem ind_xor (a b : Bool) :
-    (if xor a b then (1 : ZMod 2) else 0) = (if a then 1 else 0) + (if b then 1 else 0) := by
-  cases a <;> cases b <;> decide
-
 theorem ind_bsum : ∀ (rows : List ℕ) (m p : ℕ),
     (if bsum rows m p then (1 : ZMod 2) else 0) =
       ∑ i ∈ Finset.range rows.length, mbit m i * rowBit rows i p
   | [], m, p => by simp [bsum]
   | r :: rs, m, p => by
-    rw [bsum, ind_xor, ind_bsum rs (m / 2) p, List.length_cons, Finset.sum_range_succ', add_comm]
+    rw [bsum, Quasithin.D35Chk.ite_xor_zmod, ind_bsum rs (m / 2) p, List.length_cons, Finset.sum_range_succ', add_comm]
     congr 1
     · refine Finset.sum_congr rfl fun i _ => ?_
       simp only [mbit, rowBit, List.getD_cons_succ, pow_succ, Nat.div_div_eq_div_mul]
@@ -112,17 +110,17 @@ theorem fano_entry_of_ok (hn : n < 2 ^ 32) {H : Subgroup (Perm (Fin n))} {k : �
     intro b c h hb'
     simpa [hb'] using h
   unfold fanoEqOK at hok
-  rw [allIn_eq_true] at hok
+  rw [KS.PK.mth_allIn_iff] at hok
   have h0 := hb (hok d0 (Nat.zero_le _) (by rw [length_spanTabs, hal]; exact hd0)) hc0
-  rw [allIn_eq_true] at h0
+  rw [KS.PK.mth_allIn_iff] at h0
   have h1 := hb (h0 d1 (Nat.zero_le _) (by rw [length_spanTabs, hal]; exact hd1)) hc1
-  rw [allIn_eq_true] at h1
+  rw [KS.PK.mth_allIn_iff] at h1
   have h2 := hb (h1 d2 (Nat.zero_le _) (by rw [length_spanTabs, hal]; exact hd2)) hc2
-  rw [allIn_eq_true] at h2
+  rw [KS.PK.mth_allIn_iff] at h2
   have h3 := h2 j (Nat.zero_le _) (by rw [hwl]; exact j.2)
-  rw [allIn_eq_true] at h3
+  rw [KS.PK.mth_allIn_iff] at h3
   have h4 := hb (h3 m (Nat.zero_le _) (by rw [length_spanTabs, hwl]; exact hm)) hcm
-  rw [allIn_eq_true] at h4
+  rw [KS.PK.mth_allIn_iff] at h4
   have h5 := h4 q hq1 hq8
   rw [beq_iff_eq] at h5
   have hM : eMat ha ⟨g, hgA⟩ = Matrix.of fun r s => maskVec 3 (![d0, d1, d2] s) r := by
@@ -150,7 +148,7 @@ theorem eq_or_eq_of_irrOK (hn : n < 2 ^ 32) {H : Subgroup (Perm (Fin n))} {k l :
   by_cases hle : V ≤ eSub hu
   · exact Or.inl (le_antisymm hle hUV)
   right
-  obtain ⟨v, hvV, hvU⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨v, hvV, hvU⟩ := not_le_iff_exists_mem_notMem.mp hle
   refine le_antisymm hVW ?_
   obtain ⟨c, hc⟩ := (mem_eSub_iff hw v).mp (hVW hvV)
   obtain ⟨mask, hmask, rfl⟩ := exists_maskVec c
@@ -169,7 +167,7 @@ theorem eq_or_eq_of_irrOK (hn : n < 2 ^ 32) {H : Subgroup (Perm (Fin n))} {k l :
     rw [Bool.not_eq_false] at hne
     obtain ⟨c', hc'⟩ := (mem_spanTabs_iff hn hus (f := fun U => tblEq n U (maskProd n ws mask))
       (P := fun g => g = (v : Perm (Fin n)))
-      (fun U g hU => tblEq_iff_eq hU hT)).mp hne
+      (fun U g hU => KS.Tbl.tblEq_iff_eq hU hT)).mp hne
     apply hvU
     have h2 : H.subtype (eElt u c') = v := by
       rw [map_eElt]
@@ -189,7 +187,7 @@ theorem eq_or_eq_of_irrOK (hn : n < 2 ^ 32) {H : Subgroup (Perm (Fin n))} {k l :
     rw [List.getD_eq_getElem _ _ (by rw [hwl]; exact i.2)]
     exact List.getElem_mem _)
   obtain ⟨c', hc'⟩ := (mem_spanTabs_iff hn hL' (f := fun U => tblEq n U (ws.getD i #[]))
-    (P := fun g => g = (w i : Perm (Fin n))) (fun U g hU => tblEq_iff_eq hU hwi)).mp h2
+    (P := fun g => g = (w i : Perm (Fin n))) (fun U g hU => KS.Tbl.tblEq_iff_eq hU hwi)).mp h2
   have hmem : eElt gl.get c' ∈ V.map H.subtype := by
     refine eElt_mem_of_forall _ c' _ fun j => ?_
     have hj : gl.get j ∈ (List.ofFn fun i => (u i : Perm (Fin n))) ++

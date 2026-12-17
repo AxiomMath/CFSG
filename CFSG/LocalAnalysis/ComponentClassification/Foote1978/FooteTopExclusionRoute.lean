@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSTopExclusion
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47L216KernelFour
-public import CFSG.LocalAnalysis.ComponentClassification.Foote1978.FooteInputDischarges
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitMaximalU
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5WMNFoote
 public import CFSG.LocalAnalysis.ComponentClassification.CTUFooteConjugate
@@ -83,16 +82,9 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate18000
@@ -136,7 +128,7 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.GroupTheory.PCore.FixedSubgroupCore
 import CFSG.HardMathSupport.Timmesfeld.Proving.MapGLAPPrimeCore
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCore
 import CFSG.Sporadic.Recognition.McLASTransport
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityUnitary
@@ -319,7 +311,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
 import CFSG.LocalAnalysis.ComponentClassification.FooteLitCor48
 import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm32Tools
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
-import CFSG.LocalAnalysis.ComponentClassification.GSThmB58NFc
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bInputsB
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
@@ -387,8 +378,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5AscMain
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieAllHolds
 public import CFSG.RankThree.PartOne.SPOR.Final
 import CFSG.CGT.Timmesfeld75.GoldschmidtMilestone
-import Certificates.Certificate1
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate5
@@ -480,7 +469,9 @@ import Mathlib.GroupTheory.GroupAction.Jordan
 import Mathlib.GroupTheory.GroupAction.Pointwise
 import Mathlib.GroupTheory.GroupAction.SubMulAction.Combination
 import Mathlib.GroupTheory.Perm.Cycle.Type
-import Mathlib.GroupTheory.Perm.Support
+import Mathlib.GroupTheory.Perm.Support.Basic
+import Mathlib.GroupTheory.Perm.Support.Disjoint
+import Mathlib.GroupTheory.Perm.Support.Finset.Basic
 import Mathlib.Tactic.IntervalCases
 import CFSG.Permutation.FiveTransitive.LargePrimeCyclePrimitive
 import CFSG.LocalAnalysis.SteinbergBXGMSNormalRootPartition
@@ -668,7 +659,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatSporadicFourProved
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixRevCommBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWHom
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallestAut
@@ -680,7 +670,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineLFourRank
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatAssembly
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 public import CFSG.Models.Transport
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.Open.StandardDefs
 public import CFSG.Quasithin.Background.B1More13
 public import CFSG.Quasithin.Background.C129NativeMain
@@ -693,10 +682,7 @@ public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import CFSG.RankThree.PartOne.KF4.EvenDescent
 public import CFSG.RankThree.PartTwo.Sec21.Item233
 public import CFSG.RankThree.PartTwo.Sec21.Item233Pieces
-public import CFSG.Sporadic.ThSchreier.NodeSchreierCase
 public import CFSG.Yardstones.M78dbc7db00f7.Definitions
-public import Certificates.Certificate36500
-public import Certificates.Certificate36501
 public import Certificates.Data.CFSGNative.SCATWreath
 import CFSG.CGT.PushingUp.BenderBridge
 import CFSG.CGT.PushingUp.BlockOrder
@@ -736,6 +722,9 @@ import CFSG.Quasithin.Vol2.Ch6Defs
 import CFSG.Quasithin.Vol2.Ch6Vocab
 import CFSG.RankThree.GF2n.Tim79Defs
 import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniNormalizerTwoCore
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
+public import Certificates.Data.GH74.LyGen45
+public import Certificates.Data.GH74.McLGen45
 
 public section
 

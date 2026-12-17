@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UGSChainEqualOrderCompo
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainRankDominant
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrReplacementInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrMaximalTriple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,7 +58,7 @@ theorem globally_first_maximal_rank_two_unbalancing_maximality_of_schreier {G : 
       · exact hb₀H
       · exact hyH
     obtain ⟨S, hSH, hSsyl, hES⟩ :=
-      exists_sylow_two_le hEH (isPGroup_closure_pair hb₀b₀ hyy hU₀.2.2.1)
+      exists_sylow_two_le hEH (isPGroup_two_closure_pair hb₀b₀ hyy hU₀.2.2.1)
     have hb₀S : b₀ ∈ S := hES (mem_closure_of_mem (Set.mem_insert b₀ {y}))
     have hyS : y ∈ S := hES (mem_closure_of_mem (Set.mem_insert_of_mem b₀ (Set.mem_singleton y)))
     let X := {p : G × Subgroup G // p.1 ∈ S ∧ GSCorr a J p.1 p.2 ∧
@@ -94,7 +95,7 @@ theorem globally_first_maximal_rank_two_unbalancing_maximality_of_schreier {G : 
   refine ⟨hU, fun b L _ _ hC => ⟨fun y hy hUL => hcl1 b L hC y hy hUL, ?_⟩⟩
   intro S hSH hSsyl hbS hbZ
   have hxN : x ∈ normalizer (J : Set G) := by
-    have h := le_normalizer_commutator (zpowers x) J
+    have h := Subgroup.normalizer_commutator_ge_left (zpowers x) J
     rw [commutator_comm, hJx] at h
     exact h (mem_zpowers x)
   have hxH : x ∈ centralizer ({a} : Set G) ⊓ normalizer (J : Set G) :=
@@ -102,7 +103,7 @@ theorem globally_first_maximal_rank_two_unbalancing_maximality_of_schreier {G : 
   have hx2 : IsPGroup 2 (zpowers x) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hxo, pow_one])
   obtain ⟨h, hh, hxS⟩ := exists_conjugate_le_of_sylow hSsyl (zpowers_le.mpr hxH) hx2
-  have hxhS : h⁻¹ * x * h ∈ S := hxS (conj_mem_conjugate (mem_zpowers x) h)
+  have hxhS : h⁻¹ * x * h ∈ S := hxS (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (mem_zpowers x) h)
   have hU' := gsUnbalancingTriple_conj hU (mem_inf.mp hh).1 (mem_inf.mp hh).2
   have hUL := unbalancing_triple_correspondence_transfer hU' hC (hbZ _ hxhS).symm
   have hiso := hcl1 b L hC _ (hSH hxhS) hUL

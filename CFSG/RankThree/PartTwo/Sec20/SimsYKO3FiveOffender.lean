@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.SimsYKO3FiveFac
 public import CFSG.RankThree.PartTwo.Sec20.SimsYKO3FiveAut
 import CFSG.RankThree.PartTwo.Sec20.SimsYKO3FiveCount
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -12,28 +13,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open CFSG.Assembly.RankThreeEven (projSL)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_normalizer_sup' {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-omit [Finite G] in
-private theorem conj_mem_centralizer {V : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) {c : G}
-    (hc : c ∈ Subgroup.centralizer (V : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) v).mp hv
-    rwa [inv_inv] at this
-  have key := hc _ hv'
-  calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * v := by group
 
 private def trivOn (R W Q : Subgroup G) (hRQ : R ≤ Subgroup.normalizer (Q : Set G)) :
     Subgroup G where
@@ -88,35 +67,10 @@ private theorem le_normalizer_trivOn {R W Q : Subgroup G}
     rwa [show g * (n * (g⁻¹ * w * g⁻¹⁻¹) * n⁻¹ * (g⁻¹ * w * g⁻¹⁻¹)⁻¹) * g⁻¹ =
       g * n * g⁻¹ * w * (g * n * g⁻¹)⁻¹ * w⁻¹ by group] at h1
   refine sup_le (fun g hg => ?_) (fun g hg => ?_)
-  · exact Sec7.mem_normalizer_of_conj_mem (fun n hn => hW g hg n hn)
+  · exact OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (fun n hn => hW g hg n hn)
       (fun n hn => by simpa using hW g⁻¹ (W.inv_mem hg) n hn)
-  · exact Sec7.mem_normalizer_of_conj_mem (fun n hn => hR g hg n hn)
+  · exact OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (fun n hn => hR g hg n hn)
       (fun n hn => by simpa using hR g⁻¹ (R.inv_mem hg) n hn)
-
-omit [Finite G] in
-private theorem exists_pow_mem_of_mem_sup {W R : Subgroup G}
-    (hRW : R ≤ Subgroup.normalizer (W : Set G)) (hR2 : IsPGroup 2 R) {h : G}
-    (hh : h ∈ W ⊔ R) : ∃ n : ℕ, h ^ (2 ^ n) ∈ W := by
-  have hh' : h ∈ ((W ⊔ R : Subgroup G) : Set G) := hh
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left W R hRW] at hh'
-  obtain ⟨w, hw, r, hr, rfl⟩ := hh'
-  obtain ⟨n, hn⟩ := hR2 ⟨r, hr⟩
-  have hrn : r ^ (2 ^ n) = 1 := by
-    have := congrArg Subtype.val hn
-    simpa using this
-  have key : ∀ m : ℕ, (w * r) ^ m * (r ^ m)⁻¹ ∈ W := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      have hc : r ^ m * w * (r ^ m)⁻¹ ∈ W :=
-        (Subgroup.mem_normalizer_iff.mp (hRW (pow_mem hr m)) w).mp hw
-      have := W.mul_mem ih hc
-      rwa [show (w * r) ^ m * (r ^ m)⁻¹ * (r ^ m * w * (r ^ m)⁻¹) =
-        (w * r) ^ (m + 1) * (r ^ (m + 1))⁻¹ by rw [pow_succ, pow_succ]; group] at this
-  refine ⟨n, ?_⟩
-  have := key (2 ^ n)
-  rwa [hrn, inv_one, mul_one] at this
 
 private theorem exists_closure_pair_eq_top {E : Type*} [Group E] [Finite E]
     (hE5 : ∀ a : E, a ^ 5 = 1) (hE25 : Nat.card E = 25) :
@@ -185,7 +139,7 @@ theorem jOneOf_le_centralizer_of_E25 {E : Type*} [Group E] [Finite E]
     reducedClosure_spec (R := H) (S := R) (H := U) hHyp.le hR2 hHyp.syl hUR hUn hUc
   have hVR : V ≤ R := hVU.trans hUR
   have hKV : K ≤ Subgroup.normalizer (V : Set G) := fun k hk =>
-    mem_normalizer_reducedClosure (mem_normalizer_sup' (hKW hk) (hKR hk)) (hKR hk)
+    mem_normalizer_reducedClosure (mem_normalizer_sup_of_mem (hKW hk) (hKR hk)) (hKR hk)
   have hCRD : trivOn R W Q hRQ ≤ Subgroup.centralizer (V : Set G) := by
     refine hVred _ (fun x hx => hRH (mem_trivOn.mp hx).1)
       (le_normalizer_trivOn hRQ hWQ hRW hQR) (fun x hx => ?_)
@@ -250,7 +204,7 @@ theorem jOneOf_le_centralizer_of_E25 {E : Type*} [Group E] [Finite E]
   refine iSup₂_le fun A hA => ?_
   obtain ⟨hAR, hAab, hAcard⟩ := hA
   by_contra hAC
-  obtain ⟨e, heA, heC⟩ := IsConcreteLE.not_le_iff_exists.mp hAC
+  obtain ⟨e, heA, heC⟩ := not_le_iff_exists_mem_notMem.mp hAC
   have heR : e ∈ R := hAR heA
   have he2 : e * e = 1 := hAab.mul_self_eq_one heA
   have hθe : ∀ v, θ ⟨e, hRN heR⟩ v = v⁻¹ := by
@@ -317,7 +271,7 @@ theorem jOneOf_le_centralizer_of_E25 {E : Type*} [Group E] [Finite E]
       have hy' := Subgroup.mem_subgroupOf.mp hy
       have hky : (k : G) * y * (k : G)⁻¹ ∈ W :=
         (Subgroup.mem_normalizer_iff.mp (hKW k.2) _).mp y.2
-      refine ⟨⟨_, hky⟩, Subgroup.mem_subgroupOf.mpr ⟨hky, conj_mem_centralizer (hKV k.2) hy'.2⟩,
+      refine ⟨⟨_, hky⟩, Subgroup.mem_subgroupOf.mpr ⟨hky, HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (hKV k.2) hy'.2⟩,
         ?_⟩
       exact (hπθ (Subgroup.inclusion hKN k) y hky).symm
     rcases eq_bot_or_eq_top_of_invariant hEc hE5 hE25 κ hθK X hXinv with hXb | hXt
@@ -333,7 +287,7 @@ theorem jOneOf_le_centralizer_of_E25 {E : Type*} [Group E] [Finite E]
         exact ⟨y, Subgroup.mem_subgroupOf.mp hy, rfl⟩
       have hHC : H ≤ Subgroup.centralizer (V : Set G) := by
         refine hVred H le_rfl Subgroup.le_normalizer fun h hh => ?_
-        obtain ⟨n, hn⟩ := exists_pow_mem_of_mem_sup hRW hR2 hh
+        obtain ⟨n, hn⟩ := pow_two_mem_of_sup hRW hR2 hh
         exact ⟨n, (hWC hn).2⟩
       exact heC (hHC (hRH heR))
   obtain ⟨v₁, v₂, hv⟩ := exists_closure_pair_eq_top hE5 hE25

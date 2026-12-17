@@ -22,15 +22,11 @@ public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -98,7 +94,6 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -123,6 +118,11 @@ import CFSG.Quasithin.Vol2.Ch11SecSSetup
 import CFSG.RankThree.PartOne.K159.AutCore
 import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 import CFSG.RankThree.PartTwo.Sec4.Item47Witness
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -232,7 +232,7 @@ theorem le_centralizer_of_prod
   have hcenter : ∀ L : Subgroup Y, Nonempty (L ≃* A) → Subgroup.center L = ⊥ := by
     intro L ⟨f⟩
     have : IsSimpleGroup L := f.isSimpleGroup
-    refine center_bot_of_simple_nonab ?_
+    refine GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ?_
     obtain ⟨a, b, hab⟩ := hnab
     exact ⟨f.symm a, f.symm b, fun h => hab (by simpa using congrArg f h)⟩
   have hconj : ∀ (B : Subgroup K), B.Normal → Nat.card B = Nat.card A → ∀ g : Y,
@@ -270,7 +270,7 @@ theorem le_centralizer_of_prod
   have hel : ∀ (B : Subgroup K), B.Normal → Nonempty (B ≃* A) →
       ∃ t : K, t ∈ (T : Subgroup K) ∧ t ∈ B ∧ orderOf t = p := by
     intro B hB hBA
-    obtain ⟨R, hR⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_sylow_inf_normal T B
+    obtain ⟨R, hR⟩ := exists_sylow_inf_normal T B
     have hBc : IsCaseTwoGroup p B := by
       obtain ⟨f⟩ := hBA
       obtain ⟨d, hd, ⟨g⟩⟩ := hA

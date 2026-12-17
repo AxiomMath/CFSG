@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8.Orbit
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 namespace CFSG
 end CFSG
@@ -85,7 +86,7 @@ public theorem theorem_9_8_MF_normal_HC_of_case_a_sec9
       MF ⊔ C ≤ M :=
     (theorem_9_8_HC_le_ambientDerived_of_case_a_sec9
       M MF U W1 W2 H0 C p q a hcase).trans
-      (section12_ambientDerivedSubgroup_le (E := M))
+      (section15_ambientDerived_le (M := M))
   rcases case_9_7_a_hypothesis_9_2_sec9 hcase with h92
   rcases h92.mf.1 with ⟨hMFleM, hMFnormalM, _hMFnil, _hMFhall⟩
   have hM_le_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
@@ -149,7 +150,7 @@ public theorem theorem_9_8_HC_normal_ambientDerived_subgroupOf_sec9
     exact sup_le hMFleD (hC_le_U_card.trans hUleD)
   have hDleM : D ≤ M := by
     dsimp [D]
-    exact section12_ambientDerivedSubgroup_le (E := M)
+    exact section15_ambientDerived_le (M := M)
   have hM_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMFleM).1 hMFnormalM
   have hD_norm_MF : D ≤ Subgroup.normalizer (MF : Set G) :=
@@ -226,7 +227,7 @@ public theorem theorem_9_8_H0Uprime_normal_ambientDerived_subgroupOf_sec9
   rcases hcompD with ⟨_hMFleD', hUleD, hD_eq, _hMFUdisj⟩
   have hDleM : D ≤ M := by
     dsimp [D]
-    exact section12_ambientDerivedSubgroup_le (E := M)
+    exact section15_ambientDerived_le (M := M)
   have hH0MF : H0 ≤ MF := case_9_7_a_H0_le_MF_sec9 hcase
   have hUprimeU : Uprime ≤ U := by
     rw [hUprimeEq, Subgroup.map_subtype_commutator]
@@ -304,11 +305,11 @@ public theorem theorem_9_8_HC_normal_M_of_case_a_sec9
     dsimp [HC]
     exact (theorem_9_8_HC_le_ambientDerived_of_case_a_sec9
       M MF U W1 W2 H0 C p q a hcase).trans
-      (section12_ambientDerivedSubgroup_le (E := M))
+      (section15_ambientDerived_le (M := M))
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer hHC_le_M).2 ?_
   have hDleM : D ≤ M := by
     dsimp [D]
-    exact section12_ambientDerivedSubgroup_le (E := M)
+    exact section15_ambientDerived_le (M := M)
   have hM_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMFleM).1 hMFnormalM
   have hD_norm_MF : D ≤ Subgroup.normalizer (MF : Set G) :=
@@ -570,7 +571,7 @@ public theorem theorem_9_8_H0Cprime_normal_HC_of_case_a_sec9
       _hW2cyc, _hcentralizer, _hhat, _hprimeCentralizer, _hW2der⟩
   rcases hcompD with ⟨_hMFleD', hUleD, _hD_eq, _hMFUdisj⟩
   have hDleM : ambientDerivedSubgroup M ≤ M :=
-    section12_ambientDerivedSubgroup_le (E := M)
+    section15_ambientDerived_le (M := M)
   have hH0_le_M : H0 ≤ M :=
     (case_9_7_a_H0_le_MF_sec9 hcase).trans
       (case_9_7_a_MF_le_M_sec9 hcase)
@@ -731,7 +732,7 @@ public theorem irreducible_degree_nat_le_induced_linear_index_of_inner_sec9
   have hIndInnerRep :
       Section1.scalarProduct L indρψ.character ρθ.character ≠ 0 := by
     simpa [indρψ, hθeq, hψeq,
-      Section1.inducedCF_eq_representation_character K ρψ] using hIndInner
+      Section1.inducedCF_eq_representation_character_pf15 K ρψ] using hIndInner
   have hfinrank_ne :
       (Module.finrank ℂ (Representation.IntertwiningMap ρθ indρψ) : ℂ) ≠ 0 := by
     simpa [Section1.scalarProduct_representation_char_eq_finrank ρθ indρψ]
@@ -765,7 +766,7 @@ public theorem irreducible_degree_nat_le_induced_linear_index_of_inner_sec9
     have hdeg_ind_rep :
         Section1.degree (Section1.inducedCF K ψ) =
           (Module.finrank ℂ (Representation.IndV K.subtype ρψ) : ℂ) := by
-      rw [hψeq, Section1.inducedCF_eq_representation_character K ρψ,
+      rw [hψeq, Section1.inducedCF_eq_representation_character_pf15 K ρψ,
         Section1.degree_representation_character]
     have hcast :
         (Module.finrank ℂ (Representation.IndV K.subtype ρψ) : ℂ) =
@@ -804,7 +805,7 @@ public theorem theorem_9_8_case_a_underlying_constituent_degree_le_barU_of_H0Cpr
   let HC : Subgroup G := MF ⊔ C
   let K : Subgroup Dm := (HC.subgroupOf M).subgroupOf Dm
   let A : Subgroup Dm := ((H0 ⊔ Cprime).subgroupOf M).subgroupOf Dm
-  rcases exists_irreducible_constituent_of_subgroupRestriction_sec9 K hθirr with
+  rcases Section4Scratch.exists_irreducible_constituent_of_subgroupRestriction_pf45 K hθirr with
     ⟨ψ, hψirr, hψinner⟩
   have hψkerA : Section1.subgroupInKernel' ψ (A.subgroupOf K) :=
     subgroupInKernel'_constituent_of_subgroupRestriction_kernel_sec9
@@ -914,7 +915,7 @@ public theorem theorem_9_8_H0C_subgroupOf_HC_relIndex_eq_p_pow_q_sec9
     dsimp [HC]
     exact (theorem_9_8_HC_le_ambientDerived_of_case_a_sec9
       M MF U W1 W2 H0 C p q a hcase).trans
-      (section12_ambientDerivedSubgroup_le (E := M))
+      (section15_ambientDerived_le (M := M))
   have hH0CnormalHC : (H0C.subgroupOf HC).Normal := by
     dsimp [H0C, HC]
     exact theorem_9_8_H0C_normal_HC_of_case_a_sec9

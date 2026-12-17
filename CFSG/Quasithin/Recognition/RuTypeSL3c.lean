@@ -122,3 +122,15 @@ theorem g1_B2 : ∀ F ∈ fixC0List, ∀ Y ∈ st1List,
   decide +kernel
 
 end CFSG.Quasithin.RuType.SL3
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_cubic_conj : ∀ A : Matrix (Fin 3) (Fin 3) (ZMod 2), A * A * A + A + 1 = 0 →
+    ∃ g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), stAct g A ∈ SL3.fixC0List := by
+  decide +kernel
+
+end CFSG.ASVolI

@@ -19,22 +19,10 @@ theorem signalizerFixedSubgroup_congr (e : X ≃* Y) (f : MulAut X) :
   change e (f (e.symm y)) = y ↔ f (e.symm y) = e.symm y
   exact e.eq_symm_apply.symm
 
-theorem orderOf_congr (e : X ≃* Y) (f : MulAut X) : orderOf (MulAut.congr e f) = orderOf f :=
-  orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective f
-
-theorem congr_symm_congr (e : X ≃* Y) (f : MulAut X) :
-    MulAut.congr e.symm (MulAut.congr e f) = f := by
-  ext x
-  simp
-
-theorem fittingSubgroup_map_equiv (e : X ≃* Y) :
-    (CFSG.fittingSubgroup X).map e.toMonoidHom = CFSG.fittingSubgroup Y :=
-  CFSG.WholeGroup.fittingSubgroup_map_mulEquiv e
-
 theorem fittingSubgroupOf_map_equiv (e : X ≃* Y) (H : Subgroup X) :
     CFSG.fittingSubgroupOf (H.map e.toMonoidHom) =
       (CFSG.fittingSubgroupOf H).map e.toMonoidHom := by
-  have h1 := fittingSubgroup_map_equiv (Subgroup.equivMapOfInjective H e.toMonoidHom e.injective)
+  have h1 := WholeGroup.fittingSubgroup_map_mulEquiv (Subgroup.equivMapOfInjective H e.toMonoidHom e.injective)
   have h2 : (H.map e.toMonoidHom).subtype.comp
       (Subgroup.equivMapOfInjective H e.toMonoidHom e.injective).toMonoidHom =
       e.toMonoidHom.comp H.subtype := by
@@ -42,22 +30,6 @@ theorem fittingSubgroupOf_map_equiv (e : X ≃* Y) (H : Subgroup X) :
     rfl
   unfold CFSG.fittingSubgroupOf
   rw [← h1, Subgroup.map_map, h2, ← Subgroup.map_map]
-
-theorem centralizer_map_equiv (e : X ≃* Y) (H : Subgroup X) :
-    Subgroup.centralizer ((H.map e.toMonoidHom : Subgroup Y) : Set Y) =
-      (Subgroup.centralizer (H : Set X)).map e.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    have := h (e x) (Subgroup.mem_map_of_mem e.toMonoidHom hx)
-    apply e.injective
-    simpa using this
-  · intro h z hz
-    have hz' : e.symm z ∈ H := by simpa using Subgroup.mem_map_equiv.mp hz
-    have := h (e.symm z) hz'
-    apply e.symm.injective
-    simpa using this
 
 theorem isPGroup_of_map_equiv {p : ℕ} (e : X ≃* Y) {H : Subgroup X}
     (h : IsPGroup p (H.map e.toMonoidHom)) : IsPGroup p H :=
@@ -74,16 +46,6 @@ theorem isMulCommutative_of_map_equiv (e : X ≃* Y) {H : Subgroup X}
   have := Subgroup.comap_injective_isMulCommutative (H := H.map e.toMonoidHom)
     (f := e.toMonoidHom) e.injective
   rwa [Subgroup.comap_map_eq_self_of_injective e.injective] at this
-
-theorem normal_subgroupOf_map_equiv (e : X ≃* Y) {N C : Subgroup X} (hNC : N ≤ C)
-    (h : (N.subgroupOf C).Normal) :
-    ((N.map e.toMonoidHom).subgroupOf (C.map e.toMonoidHom)).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (Subgroup.map_mono hNC)]
-  rw [Subgroup.normal_subgroupOf_iff hNC] at h
-  intro a k ha hk
-  rw [Subgroup.mem_map_equiv] at ha hk ⊢
-  have := h (e.symm a) (e.symm k) ha hk
-  simpa using this
 
 theorem fixedFitting_congr (e : X ≃* Y) (f : MulAut X) :
     fixedFitting (MulAut.congr e f) = (fixedFitting f).map e.toMonoidHom := by

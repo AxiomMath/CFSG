@@ -427,3 +427,62 @@ theorem ncard_orbits_six :
 end TwoPower
 
 end CFSG.Wreathed.ConditionalGeneralBase
+
+end
+
+namespace CFSG.Wreathed.FlatComplete
+open scoped BigOperators
+open CFSG.Wreathed.ConditionalGeneralBase
+
+public theorem c_orbit_eq {m : ℕ} {β : Type*} (c : ZMod m → ZMod m → β)
+    (hsymm : ∀ i j, c i j = c j i ∧ c i j = c j (-i - j)) {I J : ZMod m × ZMod m}
+    (hJ : J ∈ MulAction.orbit (dualGroup m) I) : c J.1 J.2 = c I.1 I.2 := by
+  obtain ⟨i, j⟩ := I
+  rw [mem_orbit_dualGroup_iff, mem_dualSix_iff] at hJ
+  have hrot2 : c (-i - j) i = c i j := by
+    have h := (hsymm j (-i - j)).2
+    rw [show -j - (-i - j) = i by ring] at h
+    rw [← h, ← (hsymm i j).2]
+  rcases hJ with rfl | rfl | rfl | rfl | rfl | rfl
+  · rfl
+  · exact (hsymm i j).1.symm
+  · exact (hsymm i j).2.symm
+  · exact hrot2
+  · exact ((hsymm i (-i - j)).1.trans hrot2)
+  · exact ((hsymm (-i - j) j).1.trans (hsymm i j).2.symm)
+
+end CFSG.Wreathed.FlatComplete
+
+namespace CFSG.Wreathed.FlatComplete
+open scoped BigOperators
+open CFSG.Wreathed.ConditionalGeneralBase
+
+public theorem card_reps {n : ℕ} (V : Finset (ZMod (2 ^ n) × ZMod (2 ^ n)))
+    (hV6 : ∀ I ∈ V, (MulAction.orbit (dualGroup (2 ^ n)) I).ncard = 6)
+    (hVrep : ∀ I, (MulAction.orbit (dualGroup (2 ^ n)) I).ncard = 6 →
+      ∃! J, J ∈ V ∧ J ∈ MulAction.orbit (dualGroup (2 ^ n)) I) :
+    V.card = (2 ^ n - 1) * (2 ^ n - 2) / 6 := by
+  rw [← ncard_orbits_six (n := n), ← Set.ncard_coe_finset]
+  have himage : (fun I : ZMod (2 ^ n) × ZMod (2 ^ n) => MulAction.orbit (dualGroup (2 ^ n)) I) ''
+      (V : Set (ZMod (2 ^ n) × ZMod (2 ^ n))) =
+      (fun I : ZMod (2 ^ n) × ZMod (2 ^ n) => MulAction.orbit (dualGroup (2 ^ n)) I) ''
+        {I | (MulAction.orbit (dualGroup (2 ^ n)) I).ncard = 6} := by
+    ext O
+    constructor
+    · rintro ⟨I, hI, rfl⟩
+      exact ⟨I, hV6 I hI, rfl⟩
+    · rintro ⟨I, hI, rfl⟩
+      obtain ⟨J, ⟨hJV, hJ⟩, -⟩ := hVrep I hI
+      exact ⟨J, hJV, MulAction.orbit_eq_iff.mpr hJ⟩
+  rw [← himage]
+  symm
+  apply Set.InjOn.ncard_image
+  intro I hI J hJ hIJ
+  have hJI : J ∈ MulAction.orbit (dualGroup (2 ^ n)) I := by
+    have h : MulAction.orbit (dualGroup (2 ^ n)) I = MulAction.orbit (dualGroup (2 ^ n)) J := hIJ
+    rw [h]
+    exact MulAction.mem_orbit_self _
+  obtain ⟨K₀, -, hK₀⟩ := hVrep I (hV6 I hI)
+  exact (hK₀ I ⟨hI, MulAction.mem_orbit_self _⟩).trans (hK₀ J ⟨hJ, hJI⟩).symm
+
+end CFSG.Wreathed.FlatComplete

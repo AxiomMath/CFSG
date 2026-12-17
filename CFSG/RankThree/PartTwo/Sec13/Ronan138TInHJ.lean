@@ -6,34 +6,14 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 import CFSG.LocalAnalysis.ComponentClassification.J2CoverAut
 public import CFSG.RankThree.PartTwo.Sec13.Ronan138SKSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.Ronan138T
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
-
-theorem mem_range_conj_of_pow_three_pow_j2
-    {X : Type} [Group X]
-    (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) {σ : MulAut X} {k : ℕ}
-    (hσ : σ ^ 3 ^ k = 1) : σ ∈ (MulAut.conj : X →* MulAut X).range := by
-  obtain ⟨e⟩ := hX
-  obtain ⟨f⟩ :=
-    CFSG.ComponentClassification.J2Cover.ctuc_j2_full_automorphism_permutation_model.2.2.2.2.2
-  set φ : CFSG.ComponentClassification.OuterAutomorphisms.Outer X ≃* Multiplicative (ZMod 2) :=
-    (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).trans f with hφ
-  have hsq : ∀ y : Multiplicative (ZMod 2), y ^ 2 = 1 := by decide
-  have h1 : φ (σ : CFSG.ComponentClassification.OuterAutomorphisms.Outer X) = 1 := by
-    have h3 : φ (σ : CFSG.ComponentClassification.OuterAutomorphisms.Outer X) ^ 3 ^ k = 1 := by
-      rw [← map_pow, ← QuotientGroup.mk_pow, hσ, QuotientGroup.mk_one, map_one]
-    obtain ⟨m, hm⟩ : Odd (3 ^ k) := Odd.pow (by decide)
-    rw [hm, pow_succ, pow_mul, hsq, one_pow, one_mul] at h3
-    exact h3
-  have h2 : (σ : CFSG.ComponentClassification.OuterAutomorphisms.Outer X) = 1 :=
-    φ.injective (h1.trans (map_one φ).symm)
-  have h4 : σ ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner X :=
-    (QuotientGroup.eq_one_iff σ).mp h2
-  exact h4
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -49,7 +29,7 @@ theorem false_of_hj_torus
   obtain ⟨-, -, ⟨hJ2p, hJ2z⟩⟩ := hspor
   obtain ⟨φK⟩ := nonempty_thetaQuot_equiv hD hJ2p φ
   have hZK : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-    center_eq_bot_of_mulEquiv φK hJ2z
+    GorensteinWalter.center_eq_bot_of_mulEquiv φK hJ2z
   have heK : e ∉ K := not_mem_of_center_inf_commutator hD φ (by rw [hJ2z, bot_inf_eq])
   have hEK9 : Nat.card (E ⊓ K : Subgroup G) = 9 := card_inf_eq_nine hD hJ2p φ
   have heE : e ∈ E := hD.mem_A
@@ -73,7 +53,7 @@ theorem false_of_hj_torus
     have : (⟨n, hnN⟩ : Subgroup.normalizer (K : Set G)) ^ 3 ^ k = 1 :=
       Subtype.ext (by simpa using hk)
     rw [this, map_one, map_one]
-  obtain ⟨kb, hkb⟩ := mem_range_conj_of_pow_three_pow_j2 ⟨φK⟩ hσk
+  obtain ⟨kb, hkb⟩ := Sec17.j2_mem_range_conj_of_pow_eq_one ⟨φK⟩ hσk
   have hkbk : kb ^ 3 ^ k = 1 := by
     have h1 : MulAut.conj (kb ^ 3 ^ k) = 1 := by rw [map_pow, hkb, hσk]
     have hmem : kb ^ 3 ^ k ∈ Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) := by

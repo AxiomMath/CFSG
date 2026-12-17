@@ -4,6 +4,10 @@ public import Certificates.Kernel.OmegaEight.Quat125IdentB
 public import CFSG.ClassicalInvolution.Q3.Q3TLTO8
 import CFSG.Certificates.Kernel.PackSetSound
 public import Certificates.Kernel.OmegaEight.Quat125Glue
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.OmegaEight.SA3009
+import CFSG.Shared.LocalAnalysis.EvenSmallLie.OmegaEight.NativeClasses
 
 public section
 
@@ -49,9 +53,9 @@ theorem q125_list_gen {j : Nat} (hj : j < 4) {g : Equiv.Perm (Fin 360)} (hg : g 
     (hK' : ∀ x, x ∈ K' ↔ x ∈ (lists.getD j []).map saElt) (hK'Ω : K' ≤ omegaT) :
     K' = conjSub g q125K0 := by
   have h := kLists125
-  simp only [q125bAnd] at h
+  simp only [CFSG.band_true] at h
   have h' := CFSG.KC.Pack.allN_spec h.2.2.1 j hj
-  obtain ⟨hl, ha⟩ := q125bAnd.1 h'
+  obtain ⟨hl, ha⟩ := CFSG.band_true.1 h'
   have hl' : (lists.getD j []).length = 8 := Nat.eq_of_beq_eq_true hl
   have hgK : conjSub g q125K0 ≤ omegaT := fun x hx => by
     rw [mem_conjSub_iff] at hx
@@ -62,8 +66,8 @@ theorem q125_list_gen {j : Nat} (hj : j < 4) {g : Equiv.Perm (Fin 360)} (hg : g 
     intro e he
     have hb := CFSG.KC.Pack.allN_spec ha e he
     beta_reduce at hb
-    rw [q125sB] at hb
-    obtain ⟨h8, hacts⟩ := q125bAnd.1 hb
+    rw [CFSG.KS.PF.strictB_eqP] at hb
+    obtain ⟨h8, hacts⟩ := CFSG.band_true.1 hb
     have hP : (q125PL.getD j []).getD e 0 ∈ q125PL.getD j [] := by
       rw [List.getD_eq_getElem (q125PL.getD j []) 0 (by rw [hlen]; exact he)]
       exact List.getElem_mem _
@@ -71,7 +75,7 @@ theorem q125_list_gen {j : Nat} (hj : j < 4) {g : Equiv.Perm (Fin 360)} (hg : g 
       rw [List.getD_eq_getElem (lists.getD j []) 0 (by rw [hl']; exact he)]
       exact List.getElem_mem _
     have hx : saElt ((lists.getD j []).getD e 0) ∈ K' := (hK' _).2 (List.mem_map_of_mem hA)
-    exact q125_eqΩ (hK'Ω hx) (hgK (hmem _ hP)) (q125_acts_elt (q125blt.1 h8))
+    exact eqΩ (hK'Ω hx) (hgK (hmem _ hP)) (q125_acts_elt (CFSG.blt_eq_true.1 h8))
       (q125_acts_pk (hPP _ hP) hacts)
   refine le_antisymm (fun x hx => ?_) ?_
   · obtain ⟨a, haL, rfl⟩ := List.mem_map.1 ((hK' x).1 hx)
@@ -119,7 +123,7 @@ theorem q125_list_K0 {j : Nat} (hj : j < 4) {K' : Subgroup (Equiv.Perm (Fin 360)
     refine ⟨?_, q125_mem_K0 (List.any_eq_true.2 ⟨P, hP, Nat.beq_refl P⟩)⟩
     simp only [e4L, e4Q, List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact CFSG.KC.BfsPin.PP.id E4C.ch550106sz
+    · exact CFSG.KC.BfsPin.PP.id CFSG.KD.D42.hn360
     · exact hpx
     · exact hpu
     · exact hpu.mul hpx
@@ -165,11 +169,11 @@ theorem q125_list_K0 {j : Nat} (hj : j < 4) {K' : Subgroup (Equiv.Perm (Fin 360)
 
 theorem q125_gen_comm {i : Nat} (hi : i = 8 ∨ i = 9) : gen i * mainPerm 0 = mainPerm 0 * gen i := by
   have hC := kStrC
-  simp only [q125bAnd] at hC
+  simp only [CFSG.band_true] at hC
   have hc : cn (AP.S i) = true := CFSG.KC.Pack.allN_spec hC.1 i (by omega)
   have hm := (main_ok (i := 0) (by norm_num)).2.1
   have hl := kLink125
-  simp only [q125bAnd] at hl
+  simp only [CFSG.band_true] at hl
   have e : pc (AP.S i) (mainK 0) = pc (mainK 0) (AP.S i) := by
     rcases hi with rfl | rfl
     · exact Nat.eq_of_beq_eq_true hl.1
@@ -177,9 +181,9 @@ theorem q125_gen_comm {i : Nat} (hi : i = 8 ∨ i = 9) : gen i * mainPerm 0 = ma
   have rg : Rep 360 (unpack 360 9 (AP.S i)) (gen i) := by
     rw [← gen_get (by omega : i < 10)]
     exact rep_gen (by omega)
-  have r1 := q125_rep_pc hc hm rg (q125_rep_main (t := 0) (by norm_num))
+  have r1 := rep_pc hc hm rg (rep_main (t := 0) (by norm_num))
   rw [e] at r1
-  exact r1.unique (q125_rep_pc hm hc (q125_rep_main (t := 0) (by norm_num)) rg)
+  exact r1.unique (rep_pc hm hc (rep_main (t := 0) (by norm_num)) rg)
 
 theorem q125_omega_mul {a : Equiv.Perm (Fin 360)} (ha : a ∈ autT) :
     ∃ ω ∈ omegaT, ∃ c ∈ autT, c * mainPerm 0 = mainPerm 0 * c ∧ a = ω * c := by

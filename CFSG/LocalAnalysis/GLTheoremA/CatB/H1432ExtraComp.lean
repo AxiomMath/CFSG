@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3B.ExpVariant
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -25,9 +28,9 @@ theorem normalizes_of_dich [Finite G] (w : G) (Q L : Subgroup G) (S : Finset (Su
   classical
   let act : L → S → S := fun g J => ⟨J.1.map (MulAut.conj (g : G)).toMonoidHom, hS g g.2 J J.2⟩
   have hact_mul : ∀ a b : L, ∀ J : S, act (a * b) J = act a (act b J) := fun a b J =>
-    Subtype.ext (by simp only [act, Subgroup.coe_mul]; exact (map_conj_map_conj J.1 b a).symm)
+    Subtype.ext (by simp only [act, Subgroup.coe_mul]; exact (Subgroup.map_conj_map_conj J.1 b a).symm)
   have hact_one : ∀ J : S, act 1 J = J := fun J =>
-    Subtype.ext (by simp only [act, OneMemClass.coe_one]; exact map_conj_one J.1)
+    Subtype.ext (by simp only [act, OneMemClass.coe_one]; exact map_conj_one' J.1)
   let φ : L →* Equiv.Perm S :=
     { toFun := fun g =>
         { toFun := act g
@@ -145,7 +148,7 @@ theorem false_of_large_component [Finite G] (w : G) (X Q L : Subgroup G) (n m : 
     rw [Subgroup.mem_normalizer_iff.1 h2 x, Subgroup.mem_normalizer_iff.1 h1 x]
   rcases hdich (J ⊓ Q) inf_le_right hNn with hJQ | hJQ
   ·
-    have hcard := card_sup_mul_card_inf_of_le_normalizer (A := J) (B := Q) hQN
+    have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := J) (B := Q) hQN
     have hG0 : Nat.card G ≠ 0 := Nat.card_pos.ne'
     have hsup : (Nat.card ↥(J ⊔ Q)).factorization 3 ≤ (Nat.card G).factorization 3 :=
       factorization_le_of_dvd 3 hG0 (Subgroup.card_subgroup_dvd_card _)
@@ -161,7 +164,7 @@ theorem false_of_large_component [Finite G] (w : G) (X Q L : Subgroup G) (n m : 
     have hI0 : Nat.card ↥(J ⊓ Q) ≠ 0 := Nat.card_pos.ne'
     have e1 := congrArg (fun k => k.factorization 3) hcard
     simp only [Nat.factorization_mul hS0 hI0, Nat.factorization_mul hJ0 hQ0,
-      Finsupp.add_apply] at e1
+      add_apply] at e1
     omega
   ·
     have hwJ : w ∈ J := (hJQ ▸ inf_le_left : Q ≤ J) hwQ

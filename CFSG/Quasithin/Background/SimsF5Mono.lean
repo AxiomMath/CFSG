@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Background.SimsF5Form
 public import CFSG.Quasithin.Background.SimsF5Klein
 public import Certificates.Data.A5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import CFSG.Shared.Mathlib.Data.Fin.SuccPred
 
 public section
 
@@ -16,24 +21,18 @@ noncomputable section
 open Matrix CFSG.Open
 open scoped Pointwise
 
-theorem mono_xvec_apply (i k : Fin 6) : xvec i k = if k = i then 1 else 0 := by
-  simp [xvec, Pi.single_apply]
-
 theorem mono_xvec_ne_zero (i : Fin 6) : xvec i ≠ 0 := by
   intro h
   have := congrFun h i
-  simp [mono_xvec_apply] at this
+  simp [xvec_apply] at this
 
 theorem mono_xvec_inj {i j : Fin 6} (h : xvec i = xvec j) : i = j := by
   by_contra hij
   have := congrFun h i
-  simp [mono_xvec_apply, hij] at this
+  simp [xvec_apply, hij] at this
 
 theorem mono_qV_xvec (i : Fin 6) : qV (xvec i) = if i = 5 then -1 else 1 := by
   fin_cases i <;> decide
-
-theorem mono_qV_smul (c : ZMod 3) (v : V6) : qV (c • v) = c ^ 2 * qV v := by
-  simp only [qV, Pi.smul_apply, smul_eq_mul]; ring
 
 theorem mono_bil_xvec :
     ∀ i j : Fin 6, bil (xvec i) (xvec j) = if i = j then 2 * qV (xvec i) else 0 := by
@@ -62,18 +61,13 @@ theorem mono_eJ_val (J : Finset (Fin 6)) :
 theorem mono_eJd_apply (J : Finset (Fin 6)) (i : Fin 6) :
     eJd J i = if i ∈ J then -1 else 1 := rfl
 
-theorem mono_eJ_mulVec (J : Finset (Fin 6)) (x : V6) :
-    ((eJ J : GL6) : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ x = fun k => eJd J k * x k := by
-  funext k
-  rw [mono_eJ_val, Matrix.mulVec_diagonal]
-
 theorem mono_eJ_mulVec_xvec (J : Finset (Fin 6)) (i : Fin 6) :
     ((eJ J : GL6) : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ xvec i = eJd J i • xvec i := by
-  rw [mono_eJ_mulVec]
+  rw [eJ_mulVec]
   funext k
   by_cases hk : k = i
-  · subst hk; simp [mono_xvec_apply]
-  · simp [mono_xvec_apply, hk]
+  · subst hk; simp [xvec_apply]
+  · simp [xvec_apply, hk]
 
 theorem mono_eJd_symmDiff (J K : Finset (Fin 6)) (i : Fin 6) :
     eJd (symmDiff J K) i = eJd J i * eJd K i := by
@@ -87,15 +81,6 @@ theorem mono_eJ_mul (J K : Finset (Fin 6)) : eJ J * eJ K = eJ (symmDiff J K) := 
   congr 1
   funext i
   rw [mono_eJd_symmDiff]
-
-theorem mono_eJ_empty : eJ ∅ = 1 := by
-  apply Units.ext
-  show Matrix.diagonal (eJd ∅) = 1
-  rw [← Matrix.diagonal_one]
-  congr 1
-
-theorem mono_eJ_mul_self (J : Finset (Fin 6)) : eJ J * eJ J = 1 := by
-  rw [mono_eJ_mul, symmDiff_self, Finset.bot_eq_empty, mono_eJ_empty]
 
 theorem mono_eJ_comm (J K : Finset (Fin 6)) : eJ J * eJ K = eJ K * eJ J := by
   rw [mono_eJ_mul, mono_eJ_mul, symmDiff_comm]
@@ -118,7 +103,7 @@ theorem mono_reflOf_reflX (a : Fin 6) : reflOf (monoReflX a) = eJ {a} := by
   apply Units.ext
   apply mat_eq_of_mulVec_eq
   intro x
-  rw [mono_eJ_mulVec]
+  rw [eJ_mulVec]
   show (refl6 (xvec a) (qV_xvec_ne_zero a) : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ x = _
   rw [refl6_xvec_mulVec]
   funext k
@@ -164,7 +149,7 @@ theorem mono_eJ_mem_MDot_iff (J : Finset (Fin 6)) :
   one_mem' := ⟨∅, mono_eJ_empty.symm⟩
   inv_mem' := by
     rintro _ ⟨J, rfl⟩
-    exact ⟨J, inv_eq_of_mul_eq_one_right (mono_eJ_mul_self J)⟩
+    exact ⟨J, inv_eq_of_mul_eq_one_right (eJ_mul_self J)⟩
 
 theorem mono_Qset_eq :
     {g : GL6 | ∃ J : Finset (Fin 6), J ⊆ Iset ∧ Even J.card ∧ g = eJ J} =
@@ -238,7 +223,7 @@ theorem isEn_Q2Dot : IsEn 4 ↥Q2Dot := by
     apply Subtype.ext
     show (a : GL6) * a = 1
     rw [hJ]
-    exact mono_eJ_mul_self J
+    exact eJ_mul_self J
   · rw [mono_card_Q2Dot]
     norm_num
 
@@ -246,9 +231,6 @@ theorem mono_smul_spn (g : GL6) (v : V6) : g • spn {v} = spn {g • v} := by
   unfold spn
   rw [Units.smul_def, Submodule.smul_span, Set.smul_set_singleton]
   rfl
-
-theorem mono_smul_xvec (g : GL6) (v : V6) :
-    g • v = (g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v := rfl
 
 theorem mono_mem_stabilizer_Lambda {g : GL6} (τ : Equiv.Perm (Fin 6))
     (h : ∀ i, ∃ c : ZMod 3, c ≠ 0 ∧
@@ -312,7 +294,7 @@ theorem mono_eq_eJ_of_diag {g : GL6} (hg : g ∈ OVq)
   have hc1 : ∀ i, c i = 1 ∨ c i = -1 := by
     intro i
     have h1 := qV_mulVec_of_mem_OVq hg (xvec i)
-    rw [hc i, mono_qV_smul] at h1
+    rw [hc i, qV_smul] at h1
     have hq := qV_xvec_ne_zero i
     have h2 : c i ^ 2 = 1 := mul_right_cancel₀ hq (h1.trans (one_mul _).symm)
     have key : ∀ a : ZMod 3, a ^ 2 = 1 → a = 1 ∨ a = -1 := by decide
@@ -364,7 +346,7 @@ theorem mono_M2Dot_structure {g : GL6} (hg : g ∈ M2Dot) :
   have hq : ∀ i, qV (xvec (τ i)) = qV (xvec i) := by
     intro i
     have h1 := qV_mulVec_of_mem_OVq hOV (xvec i)
-    rw [hτ i, mono_qV_smul] at h1
+    rw [hτ i, qV_smul] at h1
     have hc2 : c i ^ 2 = 1 := by
       have key : ∀ a : ZMod 3, a ≠ 0 → a ^ 2 = 1 := by decide
       exact key _ (hc i)
@@ -404,8 +386,6 @@ theorem mono_ext_ne_five (σ : Equiv.Perm (Fin 5)) {i : Fin 6} (hi : i ≠ 5) :
     monoExt σ i ≠ 5 := by
   intro h
   exact hi ((monoExt σ).injective (h.trans (mono_ext_five σ).symm))
-
-theorem mono_castSucc_ne_five (a : Fin 5) : Fin.castSucc a ≠ 5 := Fin.castSucc_ne_last a
 
 @[expose] def monoSgn (σ : Equiv.Perm (Fin 5)) : ZMod 3 :=
   (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ZMod 3)
@@ -453,18 +433,14 @@ theorem mono_scal_five (σ : Equiv.Perm (Fin 5)) : monoScal σ 5 = monoSgn σ :=
 @[expose] def monoMat (σ : Equiv.Perm (Fin 5)) : Matrix (Fin 6) (Fin 6) (ZMod 3) :=
   Matrix.of fun k i => if monoExt σ i = k then monoScal σ i else 0
 
-theorem mono_mat_ext {A B : Matrix (Fin 6) (Fin 6) (ZMod 3)}
-    (h : ∀ i, A *ᵥ xvec i = B *ᵥ xvec i) : A = B :=
-  Matrix.ext_of_mulVec_single h
-
 theorem mono_mat_mulVec_xvec (σ : Equiv.Perm (Fin 5)) (i : Fin 6) :
     monoMat σ *ᵥ xvec i = monoScal σ i • xvec (monoExt σ i) := by
   rw [show xvec i = Pi.single i 1 from rfl, Matrix.mulVec_single_one]
   funext k
   by_cases h : monoExt σ i = k
   · subst h
-    simp [monoMat, mono_xvec_apply]
-  · simp [monoMat, mono_xvec_apply, h, Ne.symm h]
+    simp [monoMat, xvec_apply]
+  · simp [monoMat, xvec_apply, h, Ne.symm h]
 
 theorem mono_mat_one : monoMat 1 = 1 := by
   apply mono_mat_ext
@@ -528,7 +504,7 @@ theorem mono_qV_sub_xvec {a b : Fin 6} (hab : a ≠ b) (ha : a ≠ 5) (hb : b �
 theorem mono_bil_xvec_right (x : V6) {j : Fin 6} (hj : j ≠ 5) : bil x (xvec j) = 2 * x j := by
   rw [bil_coord]
   fin_cases j
-  all_goals first | (exfalso; exact hj rfl) | (simp [mono_xvec_apply])
+  all_goals first | (exfalso; exact hj rfl) | (simp [xvec_apply])
 
 @[expose] def monoSwapRefl (a b : Fin 6) (hab : a ≠ b) (ha : a ≠ 5) (hb : b ≠ 5) : GL6 :=
   refl6 (xvec a - xvec b) (by rw [mono_qV_sub_xvec hab ha hb]; decide)
@@ -541,7 +517,7 @@ theorem mono_swapRefl_mulVec {a b : Fin 6} (hab : a ≠ b) (ha : a ≠ 5) (hb : 
   rw [refl6_mulVec, hq, inv_neg, inv_one, bil_sub_right, mono_bil_xvec_right x ha,
     mono_bil_xvec_right x hb]
   funext k
-  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mono_xvec_apply]
+  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, xvec_apply]
   by_cases hka : k = a
   · subst hka
     rw [Equiv.swap_apply_left, ite_eq_left rfl, ite_eq_right hab]
@@ -565,7 +541,7 @@ theorem mono_swapRefl_mulVec_xvec {a b : Fin 6} (hab : a ≠ b) (ha : a ≠ 5) (
       xvec (Equiv.swap a b i) := by
   rw [mono_swapRefl_mulVec]
   funext k
-  simp only [mono_xvec_apply, Equiv.swap_apply_eq_iff]
+  simp only [xvec_apply, Equiv.swap_apply_eq_iff]
 
 theorem mono_refl_xvec (a : Fin 6) : refl6 (xvec a) (qV_xvec_ne_zero a) = eJ {a} :=
   mono_reflOf_reflX a
@@ -632,7 +608,7 @@ theorem s5Hom_range_inf : s5Hom.range ⊓ Q2Dot = ⊥ := by
     by_cases hc : Fin.castSucc a = Fin.castSucc (σ a)
     · exact (Fin.castSucc_injective _ hc).symm
     · exfalso
-      simp [mono_xvec_apply, hc] at h1
+      simp [xvec_apply, hc] at h1
       exact mono_eJd_ne_zero J _ h1
   rw [hσ, map_one]
   exact Subgroup.one_mem _
@@ -774,7 +750,7 @@ theorem mono_spn_xvec_eq_iff {i j : Fin 6} : spn {xvec i} = spn {xvec j} ↔ i =
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 hmem
     by_contra hij
     have h1 := congrFun ha i
-    simp [mono_xvec_apply, hij] at h1
+    simp [xvec_apply, hij] at h1
   · rintro rfl
     rfl
 
@@ -843,7 +819,7 @@ theorem mono_comm_iff {g : GL6} {τ : Fin 6 → Fin 6} {c : Fin 6 → ZMod 3} (h
     have h1 := congrArg (fun m : GL6 => (m : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ xvec i) h
     simp only [key, key'] at h1
     have h2 := congrFun h1 (τ i)
-    rw [Pi.smul_apply, Pi.smul_apply, mono_xvec_apply, ite_eq_left rfl, smul_eq_mul, smul_eq_mul,
+    rw [Pi.smul_apply, Pi.smul_apply, xvec_apply, ite_eq_left rfl, smul_eq_mul, smul_eq_mul,
       mul_one, mul_one, mul_comm (eJd _ i)] at h2
     exact mul_left_cancel₀ (hc i) h2
   · intro h
@@ -989,21 +965,6 @@ theorem mono_s5Hom_mem_QA_iff (A : Subgroup (Equiv.Perm (Fin 5))) (σ : Equiv.Pe
   · intro h
     exact Subgroup.mem_sup_right ⟨σ, h, rfl⟩
 
-theorem mono_conj_mem_sup {G : Type*} [Group G] {X Y : Subgroup G} {g : G}
-    (hX : ∀ x ∈ X, g * x * g⁻¹ ∈ X ⊔ Y) (hY : ∀ y ∈ Y, g * y * g⁻¹ ∈ X ⊔ Y) :
-    ∀ s ∈ X ⊔ Y, g * s * g⁻¹ ∈ X ⊔ Y := by
-  have h : X ⊔ Y ≤ (X ⊔ Y).comap (MulAut.conj g).toMonoidHom := sup_le hX hY
-  exact fun s hs => h hs
-
-theorem mono_mem_normalizer_of_conj {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h1 : ∀ s ∈ H, g * s * g⁻¹ ∈ H) (h2 : ∀ s ∈ H, g⁻¹ * s * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  refine ⟨h1 s, fun hs => ?_⟩
-  have := h2 _ hs
-  simpa [mul_assoc] using this
-
 theorem mono_conj_QA {σ : Equiv.Perm (Fin 5)} (hσ : σ 4 = 4) :
     ∀ s ∈ monoQA monoKlein4, s5Hom σ * s * (s5Hom σ)⁻¹ ∈ monoQA monoKlein4 := by
   apply mono_conj_mem_sup
@@ -1021,7 +982,7 @@ theorem mono_S4_le_normalizer :
   have hσ4' : σ⁻¹ 4 = 4 := by
     rw [Equiv.Perm.inv_eq_iff_eq]
     exact hσ4.symm
-  refine mono_mem_normalizer_of_conj (mono_conj_QA hσ4) ?_
+  refine mem_normalizer_of_both (mono_conj_QA hσ4) ?_
   intro s hs
   have := mono_conj_QA hσ4' s hs
   rwa [map_inv, inv_inv] at this
@@ -1064,12 +1025,6 @@ theorem mono_mem_of_normal_odd_index {G : Type*} [Group G] {N R : Subgroup G} (_
       exact absurd h2 hodd
   rw [orderOf_eq_one_iff, hq, QuotientGroup.eq_one_iff] at h4
   exact Subgroup.mem_subgroupOf.1 h4
-
-theorem mono_pCoreOf_conj {G : Type*} [Group G] (H : Subgroup G) {n r : G} (hn : n ∈ H)
-    (hr : r ∈ pCoreOf 2 H) : n * r * n⁻¹ ∈ pCoreOf 2 H := by
-  obtain ⟨o', ho', rfl⟩ := hr
-  exact ⟨⟨n, hn⟩ * o' * ⟨n, hn⟩⁻¹,
-    (CFSG.LieType.BorelTits.pCore_normal (G := ↥H) 2).conj_mem o' ho' _, rfl⟩
 
 theorem mono_SDot_le : SDot ≤ monoQA monoKlein4 := by
   have hSR : monoQA monoKlein4 ≤ SDot := mono_SDot'_le
@@ -1165,22 +1120,6 @@ theorem mono_SDot_le_M12 : SDot ≤ M1Dot ⊓ M2Dot := by
 theorem TDot_le_M12 : TDot ≤ M1Dot ⊓ M2Dot :=
   sup_le mono_SDot_le_M12 (Subgroup.zpowers_le.2 fDot_mem_M12Dot)
 
-theorem mono_mem_zpowers_involution {G : Type*} [Group G] {f : G} (hf : f * f = 1) {x : G}
-    (hx : x ∈ Subgroup.zpowers f) : x = 1 ∨ x = f := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have hinv : f⁻¹ = f := inv_eq_of_mul_eq_one_right hf
-  refine Int.induction_on k (Or.inl (zpow_zero f)) (fun i ih => ?_) (fun i ih => ?_)
-  · rcases ih with h | h
-    · right
-      rw [_root_.zpow_add_one, h, one_mul]
-    · left
-      rw [_root_.zpow_add_one, h, hf]
-  · rcases ih with h | h
-    · right
-      rw [_root_.zpow_sub_one, h, one_mul, hinv]
-    · left
-      rw [_root_.zpow_sub_one, h, hinv, hf]
-
 theorem mono_fDot_mul_self : fDot * fDot = 1 := by
   rw [fDot_eq_s5Hom, ← map_mul, Equiv.swap_mul_self, map_one]
 
@@ -1200,7 +1139,7 @@ theorem mono_fDot_mem_normalizer : fDot ∈ Subgroup.normalizer (SDot : Set GL6)
   have hN : fDot ∈ M2Dot ⊓ MulAction.stabilizer GL6 (spn {x5}) := by
     rw [← M1Dot_inf_M2Dot]
     exact fDot_mem_M12Dot
-  refine mono_mem_normalizer_of_conj (fun s hs => mono_pCoreOf_conj _ hN hs) (fun s hs => ?_)
+  refine mem_normalizer_of_both (fun s hs => mono_pCoreOf_conj _ hN hs) (fun s hs => ?_)
   have := mono_pCoreOf_conj _ (Subgroup.inv_mem _ hN) hs
   rw [inv_inv] at this
   exact this
@@ -1209,7 +1148,7 @@ theorem card_TDot : Nat.card ↥TDot = 128 := by
   have hinf : SDot ⊓ Subgroup.zpowers fDot = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxS, hxz⟩
-    rcases mono_mem_zpowers_involution mono_fDot_mul_self hxz with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases mono_fDot_mul_self hxz with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hxS mono_fDot_not_mem_SDot
   have hnorm : Subgroup.zpowers fDot ≤ Subgroup.normalizer (SDot : Set GL6) :=

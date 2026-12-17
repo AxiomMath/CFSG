@@ -40,6 +40,7 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 namespace CFSG.FeitThompson
 
@@ -269,7 +270,7 @@ theorem nonabelian_fitting_overlap_maximal_plane_of_isFittingOverlapSetup
   have hLea : IsElementaryAbelian p L := IsElementaryAbelian.of_natCard_eq_prime hpp hLcard
   have hAea : IsElementaryAbelian p
       (L ⊔ subgroupCenterTorsionBy (pCoreIn p (hallCoreIn M)) p) := by
-    refine isElementaryAbelian_iff.2 ⟨_root_.CFSG.FeitThompson.Proofs.isMulCommutative_sup
+    refine isElementaryAbelian_iff.2 ⟨s716C_isMulCommutative_sup
       hLea.isMulCommutative hZ₀ea.isMulCommutative (fun x hx y hy => (hcomm x hx y hy).eq), ?_⟩
     intro a ha
     have ha' : a ∈ ((L : Set G) *

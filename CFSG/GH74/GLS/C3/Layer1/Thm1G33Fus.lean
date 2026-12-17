@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33RFA7
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33Br
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -74,7 +75,7 @@ theorem rf_lift {X : Type} [Group X] [Finite X] {A : Type} [Group A] [Finite A] 
     have := hE₁
     exact IsElementaryAbelian.map φ
   have hE8 : 8 ≤ Nat.card ↥(E₁.map φ) := by
-    have h := card_eq_card_map_mul_card_inf_ker φ E₁
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker φ E₁
     by_contra hlt
     push Not at hlt
     have : Nat.card ↥(E₁.map φ) * Nat.card ↥(E₁ ⊓ φ.ker) ≤ 7 * 2 :=
@@ -131,7 +132,7 @@ theorem Env33.card_fixed_ge (E : Env33 x y K T V W f z) :
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set X : Subgroup G := K ⊓ centralizer ({f} : Set G) with hX
-  have hIX : layerI K f ≤ X := TwoThin.pLayerOf_le 2 _
+  have hIX : layerI K f ≤ X := Stage2.Local.P27.pLayerOf_le_P27 2 _
   set cm := centMap E.hKN E.hfC with hcm
   let ρI : ↥(layerI K f) →* ↥(fixedSubgroup (kBar K) (Back.actHom E.hKN ⟨f, E.hfC⟩)) :=
     cm.comp (Subgroup.inclusion hIX)
@@ -143,7 +144,7 @@ theorem Env33.card_fixed_ge (E : Env33 x y K T V W f z) :
     rw [Subgroup.card_map_of_injective (Subgroup.inclusion_injective hIX)] at h2
     exact Odd.of_dvd_nat (centMap_ker_odd E.hKN E.hfC) h2
   have hkerle : ρI.ker ≤ pPrimeCore 2 ↥(layerI K f) :=
-    GroupTheory.le_pPrimeCore_of_normal (MonoidHom.normal_ker ρI) (Nat.coprime_two_left.2 hkerodd)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore (MonoidHom.normal_ker ρI) (Nat.coprime_two_left.2 hkerodd)
   have hI : Nat.card ↥(layerI K f) = Nat.card ↥ρI.range * Nat.card ↥ρI.ker := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ρI.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange ρI).toEquiv]
@@ -170,7 +171,7 @@ theorem Env33.card_fixed_ge (E : Env33 x y K T V W f z) :
     rw [Thm1L34.card_kBar_of_hasL2Model hIm]
     obtain ⟨k, hk⟩ := hrodd
     have hk2 : 2 ≤ k := by omega
-    rw [hk, PumpClass.ordA_one_odd]
+    rw [hk, ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
     have h : 2 * 2 * (2 + 1) * (2 * 2 + 1) ≤ 2 * k * (k + 1) * (2 * k + 1) := by gcongr
     omega
   omega
@@ -199,7 +200,7 @@ theorem Env33.conj_fw_f (E : Env33 x y K T V W f z) (hG : C3Hyp G) (hRF : AutLev
       Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hPC, inf_eq_left.2 hKC]
     exact h
   have hSyl : IsSylowOf 2 (((T ⊓ K).subgroupOf C).map φ) (innAut (kBar K)) := by
-    have := isSylowOf_map_hom φ hSylK
+    have := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map φ hSylK
     rwa [hφ, map_actHom_K hKC E.hKN] at this
   have hE₁T' : E₁.subgroupOf C ≤ T.subgroupOf C := fun a ha =>
     Subgroup.mem_subgroupOf.2 (hE₁T (Subgroup.mem_subgroupOf.1 ha))
@@ -217,7 +218,7 @@ theorem Env33.conj_fw_f (E : Env33 x y K T V W f z) (hG : C3Hyp G) (hRF : AutLev
     have hle : E₁ ⊓ CMK C K ≤ C := inf_le_left.trans hE₁C
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
     obtain ⟨hab, hsq⟩ := Back.forall_of_isElementaryAbelian hE₁
-    exact E.hQ2 _ inf_le_right (Back.isElementaryAbelian_of_forall
+    exact E.hQ2 _ inf_le_right (Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
       (fun u hu v hv => hab u hu.1 v hv.1) (fun u hu => hsq u hu.1))
   have hfCT : (⟨f, hfC⟩ : ↥C) ∈ T.subgroupOf C := E.cfg.mem.1
   have hf2' : orderOf (⟨f, hfC⟩ : ↥C) = 2 := by

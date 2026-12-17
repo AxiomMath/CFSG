@@ -3,6 +3,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A3Model
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42Kernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -22,7 +24,7 @@ theorem isAltType_three {L : Subgroup G} (hL : IsShort2 L)
   have hpc : ∀ l : ↥L, (l : G) ∈ Subgroup.centralizer (blockU L : Set G) ↔
       l ∈ CFSG.pCore 2 ↥L := by
     intro l
-    rw [← mem_blockQ_iff]
+    rw [← Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff]
     constructor
     · intro h
       exact C1.inf_centralizer_blockU_le hL ⟨l.2, h⟩
@@ -39,7 +41,7 @@ theorem isAltType_three {L : Subgroup G} (hL : IsShort2 L)
     exact h3
   have hV2 : ∀ v : IntMod (blockU L) hV, v ^ 2 = 1 := fun v => IntMod.sq_eq_one v
   have hS : ∀ s : Sec (intSub hV (blockU L)) (intSub hV (blockZ L)), s ^ 2 = 1 :=
-    Bridge.sec_sq_eq_one hV2 _ _
+    CGT.PushingUpLit.BHS.sec_sq_eq_one' hV2 _ _
   have hinj : Function.Injective (Bridge.secRestrict (autI_le_stab hV L)) := by
     have : Fact (Nat.card ↥(autI hV L)).Prime := ⟨by rw [hcardL]; exact Nat.prime_three⟩
     rcases Subgroup.eq_bot_or_eq_top_of_prime_card (Bridge.secRestrict (autI_le_stab hV L)).ker with
@@ -72,7 +74,7 @@ theorem isAltType_three {L : Subgroup G} (hL : IsShort2 L)
     exact (Nat.card_congr (Equiv.ofBijective _
       ⟨hinj, Bridge.secRestrict_surjective (autI_le_stab hV L)⟩)).symm
   have hnt : Nontrivial (Sec (intSub hV (blockU L)) (intSub hV (blockZ L))) := by
-    obtain ⟨u, huU, huZ⟩ := IsConcreteLE.exists_of_lt hL.2.2.2.2.1
+    obtain ⟨u, huU, huZ⟩ := exists_mem_notMem_of_lt hL.2.2.2.2.1
     exact ⟨⟨T.qHom ⟨u, huU⟩, 1, fun h => huZ ((T.qHom_eq_one_iff _).1 h)⟩⟩
   have hirr : ∀ J : Subgroup (Sec (intSub hV (blockU L)) (intSub hV (blockZ L))),
       (∀ γ ∈ autSec (autI hV L) (intSub hV (blockU L)) (intSub hV (blockZ L)),
@@ -92,7 +94,7 @@ theorem isAltType_three {L : Subgroup G} (hL : IsShort2 L)
       obtain ⟨u, -, rfl⟩ := (hmemW g).1 hg
       exact u.2
     have hLW : L ≤ Subgroup.normalizer (W : Set G) := by
-      refine le_normalizer_of_forall_conj fun l hl w hw => ?_
+      refine le_normalizer_of_conj fun l hl w hw => ?_
       obtain ⟨u, huJ, rfl⟩ := (hmemW w).1 hw
       have hmem : l * u * l⁻¹ ∈ blockU L :=
         (Subgroup.mem_normalizer_iff.1 (C1.le_normalizer_blockU L hl) u).1 u.2

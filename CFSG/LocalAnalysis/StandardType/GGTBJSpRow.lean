@@ -54,7 +54,7 @@ theorem ggTBJTorusNoncomm_rowR3 (hRig : GGLabelRigidInput) :
     ggInnerDiagOnLabel_reflSp_of_rowR3 hRig hHyp hL
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => GGReflSpLabel p lab)
-    (fun lab hlab hs => nbrC_labelAll_guard (ggSpRow_labelAll_adjoint hp hp2 hlab hs))
+    (fun lab hlab hs => tm_labelAll_guard (ggSpRow_labelAll_adjoint hp hp2 hlab hs))
     (fun _ _ _ _ _ _ hP => hP.1) hLF
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r, hr1, hlift, K, _, _, _, e, hpq, hIinn⟩ :=
     largeEvenRawDatum_exists hraw

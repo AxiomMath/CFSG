@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarHN
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarAlt
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,7 +49,7 @@ theorem altSub_fiveCompl_le : altSub fiveSuppᶜ ≤ fixSub fiveSupp := by
 theorem nineSet_subset : nineSet ⊆ fiveSuppᶜ := by decide
 
 theorem mem_nineSet_iff (i : Fin 16) :
-    i ∈ nineSet ↔ i ∉ fiveCyc.support ∧ i ∉ (OverData.tau 13).support := by
+    i ∈ nineSet ↔ i ∉ fiveCyc.supportFinset ∧ i ∉ (OverData.tau 13).supportFinset := by
   revert i; decide
 
 abbrev threeCyc : Perm (Fin 16) := OverData.tau 13 * swap 13 14 * (OverData.tau 13)⁻¹ * (swap 13 14)⁻¹
@@ -155,7 +160,7 @@ theorem fiveB_le_cent : fiveB O ≤ centralizer ({fiveT O} : Set (fiveC O)) := b
   change O.φ σ * z = z * O.φ σ
   have h : O.φ σ * O.φ (OverData.tau 13) = O.φ (OverData.tau 13) * O.φ σ := by
     rw [← map_mul, ← map_mul]
-    refine congrArg O.φ (swap_comm_of_fixed ?_ ?_).symm
+    refine congrArg O.φ (swap_mul_comm_of_fix ?_ ?_).symm
     · exact (mem_altSub.1 σ.2).2 _ (by decide)
     · exact (mem_altSub.1 σ.2).2 _ (by decide)
   rwa [O.φ_tau] at h
@@ -258,14 +263,14 @@ theorem cent_fiveB_inf_le :
       apply Subtype.ext
       rw [hffk, ← hx, hrs, hs1, mul_one]
     rw [hc']
-    exact mem_sup_right hk
+    exact Subgroup.mem_sup_right hk
   ·
     have hc' : c = ff ^ k * fiveT O := by
       apply Subtype.ext
       rw [Subgroup.coe_mul, hffk, ← hx, hrs, hs1, map_mul, O.φ_tau]
       rfl
     rw [hc']
-    exact mul_mem (mem_sup_right hk) (mem_sup_left (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_right hk) (Subgroup.mem_sup_left (mem_zpowers _))
 
 theorem exactShape_five :
     ExactShape (QuotientGroup.mk (fiveT O) : fiveC O ⧸ CFSG.oddCore (fiveC O))
@@ -341,7 +346,7 @@ theorem not_wreath_five :
   · apply closure_eq_top_of_simple
     · intro a x hx
       change Odd (orderOf (a * x * a⁻¹))
-      rw [orderOf_conj']
+      rw [Monster.GMS.orderOf_conj_aux]
       exact hx
     · set c : ↥(altSub fiveSuppᶜ) := ⟨threeCyc, threeCyc_mem⟩ with hc
       have hcL : ψ c ∈ L := MonoidHom.mem_range.2 ⟨c, rfl⟩

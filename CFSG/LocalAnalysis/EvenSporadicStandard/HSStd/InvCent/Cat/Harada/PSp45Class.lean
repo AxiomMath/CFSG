@@ -3,17 +3,18 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.PSp45Embed
 public import Certificates.Certificate27232
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.Step1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HSStd.InvCent.Harada
 
 open Subgroup CFSG.EvenSporadicStandard.TwoHS
-
-theorem natCard_mem_list_of_nodup {α : Type*} [DecidableEq α] (l : List α) (hnd : l.Nodup) :
-    Nat.card {a // a ∈ l} = l.length := by
-  rw [Nat.card_congr (Equiv.subtypeEquivRight (fun a => (List.mem_toFinset (l := l)).symm)),
-    Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup hnd]
 
 theorem card_centralizer_tau1_ge :
     960 ≤ Nat.card ↥(centralizer ({mkPG pgTau1 pgTau1_so} : Set PGSp45)) := by
@@ -30,12 +31,12 @@ theorem card_centralizer_tau1_ge :
       z.1.1.1) hAB
     simpa [f] using this
   have h1 := Nat.card_le_card_of_injective f hinj
-  rwa [natCard_mem_list_of_nodup _ hco.ndC, hco.lenC] at h1
+  rwa [nat_card_mem_list _ hco.ndC, hco.lenC] at h1
 
 theorem card_centralizer_ge_of_conj_tau1 {y g : PGSp45}
     (hg : g * y * g⁻¹ = mkPG pgTau1 pgTau1_so) :
     960 ≤ Nat.card ↥(centralizer ({y} : Set PGSp45)) := by
-  rw [← card_centralizer_map (MulAut.conj g) y]
+  rw [← card_centralizer_equiv (MulAut.conj g) y]
   have : (MulAut.conj g) y = mkPG pgTau1 pgTau1_so := by simpa [MulAut.conj_apply] using hg
   rw [this]
   exact card_centralizer_tau1_ge
@@ -90,7 +91,7 @@ theorem exists_conj_tau1 {u : G} (hu : orderOf u = 2)
     rw [card_pgP0, h.card, factorization_two_card_pgsp45]
     norm_num
   have hy2 : ψ u * ψ u = 1 := by
-    rw [← map_mul, mul_self_eq_one_of_orderOf_eq_two hu, map_one]
+    rw [← map_mul, mul_self_of_orderOf_eq_two hu, map_one]
   have hy1 : ψ u ≠ 1 := by
     intro h1
     have : u = 1 := h.inj (h1.trans (map_one ψ).symm)
@@ -108,7 +109,7 @@ theorem exists_conj_tau1 {u : G} (hu : orderOf u = 2)
   have hpow : ∀ (A : SoMat5) (hA : IsSO5 A) (n : ℕ),
       (g⁻¹ * mkPG A hA * g) ^ n = 1 ↔ A ^ n = 1 := by
     intro A hA n
-    rw [conj_inv_pow, show g⁻¹ * mkPG A hA ^ n * g = g⁻¹ * mkPG A hA ^ n * (g⁻¹)⁻¹ by
+    rw [Wreathed.BrauerWong.inv_conj_pow, show g⁻¹ * mkPG A hA ^ n * g = g⁻¹ * mkPG A hA ^ n * (g⁻¹)⁻¹ by
         rw [inv_inv], conj_eq_one_iff, pg_eq_one_iff, pg_pow_val, mkPG_val]
   refine ⟨g, ?_⟩
   fin_cases i

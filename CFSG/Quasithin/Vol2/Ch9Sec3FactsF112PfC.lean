@@ -172,14 +172,6 @@ theorem genComm_Q3 (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) (hK4 : ∃ s : Finset 
   rw [hc0 r hr h0, Subgroup.coe_one]
   exact Subgroup.one_mem _
 
-theorem injOn_proj_Q3 (j : Fin 2) :
-    Set.InjOn (proj 3 K) (perfectCore (Q3 K j) : Set (SpecialLinearGroup (Fin 3) K)) := by
-  intro x hx y hy hxy
-  have hz : x⁻¹ * y ∈ (proj 3 K).ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]
-  have h1 := blk3_scalars j ⟨x⁻¹ * y, mul_mem (inv_mem hx) hy⟩ ((ker_proj 3 K).le hz)
-  exact inv_mul_eq_one.mp (congrArg Subtype.val h1)
-
 theorem hasModelFacts_l3 (f : ℕ) (hf : 2 ≤ f) : HasModelFacts (IsLieOverTwo .PSL 3 f) := by
   intro Y _ hY
   have hX : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSL 3 2 f := by

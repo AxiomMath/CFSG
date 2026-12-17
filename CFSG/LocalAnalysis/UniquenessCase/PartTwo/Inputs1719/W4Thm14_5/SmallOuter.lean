@@ -45,7 +45,7 @@ theorem exists_involution_pow_mul_conj {G : Type} [Group G] [Finite G] {L : Subg
     obtain ⟨x₀, hx₀, hne⟩ := htc
     have hzle : zpowers t ≤ normalizer (L : Set G) := (zpowers_le).mpr htN
     have hcoe := coe_mul_of_right_le_normalizer_left L (zpowers t) hzle
-    have htH : t ∈ L ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+    have htH : t ∈ L ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
     have : Fintype ↥(L ⊔ zpowers t) := Fintype.ofFinite _
     let τ : ↥(L ⊔ zpowers t) := ⟨t, htH⟩
     have hτ1 : τ ≠ 1 := by
@@ -101,7 +101,7 @@ theorem exists_involution_pow_mul_conj {G : Type} [Group G] [Finite G] {L : Subg
       refine ⟨fun x hx g => ?_⟩
       rw [hNL, mem_subgroupOf] at hx ⊢
       obtain ⟨n, hn, hnx⟩ := hx
-      have hgH : (g : G) ∈ L ⊔ zpowers t := mem_sup_left g.2
+      have hgH : (g : G) ∈ L ⊔ zpowers t := Subgroup.mem_sup_left g.2
       refine ⟨⟨g, hgH⟩ * n * ⟨g, hgH⟩⁻¹, hNn.conj_mem n hn _, ?_⟩
       simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hnx ⊢
       rw [hnx]
@@ -121,7 +121,7 @@ theorem exists_involution_pow_mul_conj {G : Type} [Group G] [Finite G] {L : Subg
       exact mul_mem hx₀ h1
     have hcN : (⟨_, hc⟩ : ↥L) ∈ NL := by
       rw [hNL, mem_subgroupOf]
-      have hx₀H : x₀ ∈ L ⊔ zpowers t := mem_sup_left hx₀
+      have hx₀H : x₀ ∈ L ⊔ zpowers t := Subgroup.mem_sup_left hx₀
       exact ⟨_, hN ⟨x₀, hx₀H⟩, rfl⟩
     rw [hbot, mem_bot] at hcN
     have h1 : x₀ * t * x₀⁻¹ * t⁻¹ = 1 := congrArg Subtype.val hcN

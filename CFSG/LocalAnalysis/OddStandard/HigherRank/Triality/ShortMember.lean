@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4OddCore
 public import CFSG.ClassicalInvolution.RouteD.G2D4TD4Edge
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -41,14 +42,14 @@ theorem isClassicalMember_slB {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (h5 : 5
     IsClassicalMember p f (slB σ hσ).range (slLong σ hσ (-1)) := by
   have hK1 := neg_one_ne_one_galoisField_td4 hp2 f
   have hτ2 : slLong σ hσ (-1) * slLong σ hσ (-1) = 1 := by
-    rw [← map_mul, neg_one_mul_neg_one_SL2, map_one]
+    rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
   have hz2 : orderOf (slLong σ hσ (-1)) = 2 :=
     orderOf_eq_prime (by rw [sq]; exact hτ2) (slLong_neg_one_ne_one hσ hK1)
   have hzB : slLong σ hσ (-1) ∈ (slB σ hσ).range := ⟨-1, slB_neg_one hσ⟩
   have hLC : (slB σ hσ).range ≤ centralizer ({slLong σ hσ (-1)} : Set (twistedGroup σ)) := by
     rintro _ ⟨C, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← slB_neg_one hσ, ← map_mul, ← map_mul,
-      ← neg_one_mul_comm_SL2]
+      ← neg_one_comm]
   have hconj : ∀ c ∈ centralizer ({slLong σ hσ (-1)} : Set (twistedGroup σ)),
       ∀ C : SL(2, GaloisField p f), ∃ C', c * slB σ hσ C * c⁻¹ = slB σ hσ C' := fun c hc C =>
     SProd_conj_slB hσ (mem_SProd_of_centralizes hσ hK1 hC₀ hgF

@@ -4,10 +4,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsWeakClosure
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8Norm
 public import CFSG.LocalAnalysis.WeakClosure81.SixNine
 public import CFSG.LocalAnalysis.WeakClosure81.SixSix
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E3Cent
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -22,10 +22,10 @@ theorem exists_gammaSet_mono {V X : Subgroup G} (hV : IsElemAbelian 2 V) {j n : 
     ∃ I' ∈ E3.gammaSet V n X, I' ≤ I := by
   obtain ⟨hIX, h, hIh, hmI⟩ := hI
   have hVh : IsElemAbelian 2 (conjSubgroup V h) := E3.isElemAbelian_conjSubgroup hV h
-  have hIel : IsElemAbelian 2 I := B2F.isElemAbelian_mono hIh hVh
+  have hIel : IsElemAbelian 2 I := Fan86.Sigma3.elem_mono hIh hVh
   have hrk : rk ↥(conjSubgroup V h) = rk ↥V := by
     unfold rk
-    rw [E3.card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153]
   have hrkI : rk ↥(conjSubgroup V h) = E3.mQuot (conjSubgroup V h) I + rk ↥I :=
     c8_rk_eq_mQuot_add hIh
   have hc : n - j ≤ rk ↥I := by omega
@@ -39,7 +39,7 @@ theorem inCalO2_mono_index {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) {j n
   obtain ⟨⟨⟨hO1, hO2, hO3⟩, ⟨hD1, hD2, hD3⟩⟩, hT1, hT2, hnp⟩ := h
   have hrk : rk ↥(conjSubgroup V g) = rk ↥V := by
     unfold rk
-    rw [E3.card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153]
   refine ⟨⟨⟨hO1, hO2.trans hjn, hO3⟩, ⟨hD1, hD2.trans hjn, hD3⟩⟩, ?_, ?_, hnp⟩
   · obtain ⟨I, hI, hne⟩ := hT1
     obtain ⟨I', hI', hI'I⟩ := exists_gammaSet_mono hV hjn hn hI

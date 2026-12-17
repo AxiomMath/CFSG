@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.GraphTwistedOuterTwoPart
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -12,12 +13,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.Assembly.LowTwoRank (StatedLieTag)
 open CFSG.LieType.Ree (ReeTag)
-
-theorem card_outer_eq_of_ker_eq_inner {C Q : Type*} [Group C] [Group Q] (Θ : MulAut C →* Q)
-    (hs : Function.Surjective Θ) (hker : Θ.ker = inner C) :
-    Nat.card (Outer C) = Nat.card Q :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective Θ hs)).toEquiv
 
 variable {K : Type} [Field K] [Finite K]
 
@@ -134,7 +129,7 @@ theorem ordinary_exceptional_model_outer_two_part_bound
       rcases eq_or_ne p 3 with rfl | hp3
       · have : CharP K ReeTag.G2.prime := finite_field_prime_power_characteristic hp hf hK
         obtain ⟨-, -, ⟨Θ, -, hs, hker⟩, -⟩ := G2_three_exact_automorphism_normal_form hf K hK
-        have h := card_outer_eq_of_ker_eq_inner Θ hs hker
+        have h := RankThree.PartOne.CTP.card_outer_eq_of_hom Θ hs hker
         rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod] at h
         exact h ▸ hof _ (Or.inr rfl)
       · rcases eq_or_ne p 2 with rfl | hp2
@@ -146,24 +141,24 @@ theorem ordinary_exceptional_model_outer_two_part_bound
           obtain ⟨-, Θ, -, hs, hker, -⟩ :=
             CFSG.ComponentClassification.UnbalancedCatalog.even_G2_exact_automorphism_normal_form
               hf2' K hK
-          rw [card_outer_eq_of_ker_eq_inner Θ hs hker,
+          rw [RankThree.PartOne.CTP.card_outer_eq_of_hom Θ hs hker,
             (card_ringAut_and_isCyclic Nat.prime_two K hK).1]
           exact hof _ (Or.inl rfl)
         · obtain ⟨-, Θ, -, hs, hker, -⟩ := odd_F4_and_nonexceptional_G2_automorphism_normal_form
             hp hp2 hf K hK .G2 (Or.inr ⟨rfl, hp3⟩)
-          rw [card_outer_eq_of_ker_eq_inner Θ hs hker, (card_ringAut_and_isCyclic hp K hK).1]
+          rw [RankThree.PartOne.CTP.card_outer_eq_of_hom Θ hs hker, (card_ringAut_and_isCyclic hp K hK).1]
           exact hof _ (Or.inl rfl)
     ·
       refine hmodel .F4 hm (by decide) fun K _ _ hK => ?_
       rcases eq_or_ne p 2 with rfl | hp2
       · have : CharP K ReeTag.F4.prime := finite_field_prime_power_characteristic hp hf hK
         obtain ⟨-, -, ⟨Θ, -, hs, hker⟩, -⟩ := even_F4_exact_automorphism_normal_form hf K hK
-        have h := card_outer_eq_of_ker_eq_inner Θ hs hker
+        have h := RankThree.PartOne.CTP.card_outer_eq_of_hom Θ hs hker
         rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod] at h
         exact h ▸ hof _ (Or.inr rfl)
       · obtain ⟨-, Θ, -, hs, hker, -⟩ := odd_F4_and_nonexceptional_G2_automorphism_normal_form
           hp hp2 hf K hK .F4 (Or.inl rfl)
-        rw [card_outer_eq_of_ker_eq_inner Θ hs hker, (card_ringAut_and_isCyclic hp K hK).1]
+        rw [RankThree.PartOne.CTP.card_outer_eq_of_hom Θ hs hker, (card_ringAut_and_isCyclic hp K hK).1]
         exact hof _ (Or.inl rfl)
     ·
       exact hmodel .E6 hm (by decide) fun K _ _ hK =>

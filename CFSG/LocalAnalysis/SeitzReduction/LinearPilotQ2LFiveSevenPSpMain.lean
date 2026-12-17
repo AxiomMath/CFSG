@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSevenPSpSkew
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSevenSp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -47,10 +50,10 @@ theorem false_of_component_SL_two_fortyNine {C E : Type} [Group C] [Field E] [Fi
   have hSL := CatalogueBGeneralLinear.specialLinear_quasisimple 2 E le_rfl
     (Or.inr (by rw [hE]; norm_num)) (Or.inr (by rw [hE]; norm_num))
   have hq := LocalCores.isQuasisimple_of_mulEquiv Φ.symm hSL
-  obtain rfl := OddClassSelector.eq_top_of_isComponent_of_quasisimple hq hN
-  have hNm' := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  obtain rfl := OddSelector.eq_top_of_isComponent_quasisimple hq hN
+  have hNm' := lieModel_quotient_center_congr
     ((Subgroup.topEquiv : (⊤ : Subgroup C) ≃* C).trans Φ) hNm
-  have h168 := card_of_lieModel_PSL_three_two hNm'
+  have h168 := LieModel.card_psl_three_two hNm'
   have hSLc := CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two E
   have hZ : Nat.card (center (SpecialLinearGroup (Fin 2) E)) ≤ 2 := by
     rw [Nat.card_congr Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity.toEquiv]
@@ -67,8 +70,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Sym
   CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ComponentClassification.CatalogueBSymplecticB in
-open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self
-  form_similitude) in
+open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self) in
 theorem psp47_conjAut {K : Type} [Field K] [Finite K] (hK : Nat.card K = 7) (A : gsp 2 K)
     (hA : orderOf (conjAut 2 K A) = 2) (h : SevenL3Group (fixedSubgroup (conjAut 2 K A))) :
     conjAut 2 K A ∉ (MulAut.conj : StatedProj (StatedSp 2 K) →* _).range ∧
@@ -124,15 +126,15 @@ theorem psp47_conjAut {K : Type} [Field K] [Finite K] (hK : Nat.card K = 7) (A :
     exact hL
   obtain ⟨-, hQ, -, -, -, -, ⟨eQR⟩⟩ := hlift R hR
   have hQ' := (isComponentOf_iff_isComponent_subgroupOf hQ.1).1 hQ
-  have hRm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hRm := lieModel_quotient_center_congr
     (L.equivMapOfInjective (fixedSubgroup (conjAut 2 K A)).subtype (subtype_injective _)) hLm
-  have hQm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hQm := lieModel_quotient_center_congr
     (Subgroup.subgroupOfEquivOfLe hQ.1).symm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eQR.symm hRm)
+    (LieModel.of_mulEquiv eQR.symm hRm)
   let Φ := (MulEquiv.subgroupCongr
     (show fixedSubgroup (conjSp 2 K A) = spCent 2 K A from rfl)).trans (spCentEquiv A)
   have hN := LocalCores.isComponent_map_mulEquiv Φ hQ'
-  have hNm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hNm := lieModel_quotient_center_congr
     (Subgroup.equivMapOfInjective _ Φ.toMonoidHom Φ.injective) hQm
   have hAμ : ∀ v w, pairedSympForm K 2 (((linA A : LinearMap.GeneralLinearGroup K
       (Fin 2 ⊕ Fin 2 → K)) : Module.End K (Fin 2 ⊕ Fin 2 → K)) v)
@@ -140,7 +142,7 @@ theorem psp47_conjAut {K : Type} [Field K] [Finite K] (hK : Nat.card K = 7) (A :
         Module.End K (Fin 2 ⊕ Fin 2 → K)) w) =
         (multiplierUnit A : K) * pairedSympForm K 2 v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude (multiplierUnit_spec A)]
+    rw [linA_apply, linA_apply, LocalAnalysis.ComponentInitial.SymplecticHigher.pairedSympForm_mulVec_of_formJ (multiplierUnit_spec A)]
   obtain ⟨hε, hsplit, hnonsplit⟩ := odd_symplectic_scalar_square_centralizer_structure hp
     (by norm_num) le_rfl hK1 (r := 2) (A := linA A) (by norm_num) finrank_standard
     pairedSympForm_isAlt
@@ -189,7 +191,7 @@ theorem psp47_conjAut {K : Type} [Field K] [Finite K] (hK : Nat.card K = 7) (A :
         (Fin 2 ⊕ Fin 2 → K)) : Module.End K (Fin 2 ⊕ Fin 2 → K)))) := by
       rw [hE]
       decide
-    have := finite_of_odd_card hEodd
+    have := card_odd_finite hEodd
     have : Module.Finite (scalarSquareField ((linA A : LinearMap.GeneralLinearGroup K
         (Fin 2 ⊕ Fin 2 → K)) : Module.End K (Fin 2 ⊕ Fin 2 → K))) (Fin 2 ⊕ Fin 2 → K) :=
       CatalogueBOrthogonalScalarSquareField.evaluationModule_finite _
@@ -271,6 +273,6 @@ theorem lFiveSevenPSp47Input_holds : LFiveSevenPSp47Input := by
   · apply not_thirtyTwo_dvd_of_twoFree hD hDm hfree
     rw [Nat.card_congr (CatLeafProof.fixedSubgroupCongrEquiv e τ).toEquiv, hAσ]
     exact h32
-  · exact hout (hAσ ▸ SevenList.mulAut_congr_mem_range_conj e hinn)
+  · exact hout (hAσ ▸ mem_range_conj_congr e hinn)
 
 end CFSG.SeitzReduction.LinearPilot

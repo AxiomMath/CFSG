@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_9
 
 public section
 
@@ -11,18 +14,11 @@ open CFSG CFSG.RankThree.PartTwo.Sec21 Subgroup
 variable {H : Type} [Group H] [Finite H]
 
 omit [Finite H] in
-theorem commute_of_mem_closure_comm {s : Set H} (hc : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x)
-    {g h : H} (hg : g ∈ closure s) (hh : h ∈ closure s) : g * h = h * g := by
-  have : IsMulCommutative (closure s) :=
-    isMulCommutative_closure (fun x hx y hy _ => hc x hx y hy)
-  exact congrArg Subtype.val (mul_comm' (⟨g, hg⟩ : closure s) ⟨h, hh⟩)
-
-omit [Finite H] in
 theorem pow_three_of_mem_closure_comm {s : Set H} (hc : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x)
     (h3 : ∀ x ∈ s, x ^ 3 = 1) {g : H} (hg : g ∈ closure s) : g ^ 3 = 1 := by
   refine closure_induction (p := fun g _ => g ^ 3 = 1) (fun x hx => h3 x hx) (one_pow 3)
     (fun x y hx hy h1 h2 => ?_) (fun x hx h1 => by rw [inv_pow, h1, inv_one]) hg
-  have hcm : Commute x y := commute_of_mem_closure_comm hc hx hy
+  have hcm : Commute x y := commute_of_mem_closure_of_pairwise hc hx hy
   rw [hcm.mul_pow, h1, h2, one_mul]
 
 omit [Finite H] in
@@ -46,7 +42,7 @@ theorem exists_isElemAb_of_card_le {s : Set H} (hc : ∀ x ∈ s, ∀ y ∈ s, x
   · have hT : ∀ x ∈ T'.map (closure s).subtype, ∀ y ∈ T'.map (closure s).subtype,
         x * y = y * x := by
       rintro _ ⟨x, -, rfl⟩ _ ⟨y, -, rfl⟩
-      exact commute_of_mem_closure_comm hc x.2 y.2
+      exact commute_of_mem_closure_of_pairwise hc x.2 y.2
     have hc3 : ∀ x ∈ T'.map (closure s).subtype, x ^ 3 = 1 := by
       rintro _ ⟨x, -, rfl⟩
       exact pow_three_of_mem_closure_comm hc h3 x.2
@@ -55,25 +51,6 @@ theorem exists_isElemAb_of_card_le {s : Set H} (hc : ∀ x ∈ s, ∀ y ∈ s, x
         exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
           Subtype.ext (hc3 x x.2) }
   · rw [Subgroup.card_map_of_injective (closure s).subtype_injective, hT']
-
-theorem three_mul_card_le {X Y : Subgroup H} (hY : IsPGroup 3 Y) (hXY : X < Y) :
-    3 * Nat.card X ≤ Nat.card Y := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hX : IsPGroup 3 X := hY.to_le hXY.le
-  obtain ⟨a, ha⟩ := hX.exists_card_eq
-  obtain ⟨b, hb⟩ := hY.exists_card_eq
-  have hne : Nat.card X ≠ Nat.card Y := fun h =>
-    hXY.ne (Subgroup.eq_of_le_of_card_ge hXY.le h.ge)
-  have hlt : a < b := by
-    have hle : a ≤ b := by
-      have := Subgroup.card_le_of_le hXY.le
-      rw [ha, hb] at this
-      exact (Nat.pow_le_pow_iff_right (by norm_num)).1 this
-    rcases hle.lt_or_eq with h | h
-    · exact h
-    · exact absurd (by rw [ha, hb, h]) hne
-  rw [ha, hb, ← pow_succ']
-  exact Nat.pow_le_pow_right (by norm_num) hlt
 
 theorem nine_le_card_closure_pair {x y : H} (hxy : x * y = y * x) (hx : orderOf x = 3)
     (hy3 : y ^ 3 = 1) (hy : y ∉ zpowers x) : 9 ≤ Nat.card (closure ({x, y} : Set H)) := by

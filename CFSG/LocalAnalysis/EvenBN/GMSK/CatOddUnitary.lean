@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFOddUnitaryFixedRootSelector
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatOddLinear
+import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LocalComponents
 
 public noncomputable section
 
@@ -53,7 +55,7 @@ theorem exists_fixed_root_lift_two {U : Type*} [Group U] [Finite U] (Z : Subgrou
       apply hι
       rw [hιβ]
       exact hz
-  have hX₁ := SymmetricLocal.isComponentOf_map_of_injective ι hι hX
+  have hX₁ := StandardType.E6ThreeModel.isComponentOf_map_of_injective ι hι hX
   rw [hmap] at hX₁
   have hX₂ : CFSG.Assembly.IsComponentOf (X.map ι) (fixedSubgroup β') :=
     OddClassSelector.isComponentOf_of_normal_le hX₁ inf_le_right (by
@@ -121,7 +123,7 @@ theorem orth_branch_two {U : Type*} [Group U] {Z C : Subgroup U} {M : Type*} [Co
   have hY₁ := (isComponentOf_iff_isComponent_subgroupOf hY.1).mp hY
   let eY : Y.subgroupOf C ≃* Y := Subgroup.subgroupOfEquivOfLe hY.1
   obtain ⟨-, hn₁, ⟨eQ₁⟩⟩ := nonempty_quotient_map eY.symm A eQ
-  have hBc := isComponent_map_of_isComponent Ψ hY₁
+  have hBc := LocalCores.isComponent_map_mulEquiv Ψ hY₁
   let ιB := (Y.subgroupOf C).equivMapOfInjective Ψ.toMonoidHom Ψ.injective
   obtain ⟨-, hn₂, ⟨eQ₂⟩⟩ := nonempty_quotient_map ιB (A.map eY.symm.toMonoidHom) eQ₁
   have hA₂ : ∀ a ∈ (A.map eY.symm.toMonoidHom).map ιB.toMonoidHom, ∃ c : k, ∀ w,
@@ -158,7 +160,7 @@ theorem orth_branch_two {U : Type*} [Group U] {Z C : Subgroup U} {M : Type*} [Co
   · rintro _ ⟨x, -, rfl⟩
     exact (Ψ.symm x).2
   · rintro _ ⟨x, hx, rfl⟩
-    exact map_eq_one_of_perfect Ψ δ hTperf ⟨x, hx⟩
+    exact CFSG.LocalAnalysis.SymplecticFourStandard.OddUnitaryRoot.map_eq_one_of_perfect Ψ δ hTperf ⟨x, hx⟩
   · rintro _ ⟨x, hx, rfl⟩
     exact hcomm ⟨x, hx⟩
 
@@ -201,7 +203,7 @@ theorem anti_case_two [FiniteDimensional E V] (h : UnitaryFieldData p f E) (hp :
     have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact UnitaryHigher.two_ne_zero_of_odd h hp h1
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp h1
     have hQ : (CatalogueBOrthogonalDescent.originalQuadratic B').polarBilin.Nondegenerate := by
       rw [CatalogueBOrthogonalDescent.originalQuadratic_polarBilin B' hsym h2]
       exact hnd
@@ -324,7 +326,7 @@ theorem hyperbolic_core_two (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hr : 1 
         _ = g := by rw [← h1, mul_inv_cancel_right]
     obtain ⟨Y, hY, ⟨Ak, _, hAZ, ⟨eQ⟩⟩, -⟩ := exists_fixed_root_lift_two _ hZc _ hφZ hφφ β ι hι
       he (by rw [hιr]; exact (projSpecial_normal h _).subgroupOf _) hcfg
-    rw [CatalogueBUnitaryB.fixedSubgroup_conj] at hY
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hY
     exact inner_case_false h hp (by rw [hdim]; omega) (hypForm_isSymm h)
       (hypForm_separatingLeft h) hT hY Ak hAZ hn2 hK eQ
   ·
@@ -405,7 +407,7 @@ theorem odd_unitary_fixed_root_rankOne_selector
         Function.Bijective (LinearMap.liftBaseChange E (conjFixed h τ₀).subtype) ∧
         ∃ Bf : LinearMap.BilinForm h.fixedField (conjFixed h τ₀),
           (∀ v w, (Bf v w : E) = hypForm h 1 1 v w) ∧ Bf.IsSymm ∧ Bf.Nondegenerate ∧
-          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* LinearMap.BilinForm.isometryGroup Bf,
+          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* LinearMap.isometryGroup Bf,
             ∀ g w, (((Φ g : conjFixed h τ₀ ≃ₗ[h.fixedField] conjFixed h τ₀) w : conjFixed h τ₀) :
               HypIndex 1 1 → E) = ((g : LinearMap.GeneralLinearGroup E (HypIndex 1 1 → E)) :
                 (HypIndex 1 1 → E) →ₗ[E] HypIndex 1 1 → E) w := by
@@ -492,6 +494,6 @@ theorem fixedRootSelector_oddUnitary :
 theorem fixedRootSelector_oddUnitary_lieModel :
     FixedRootSelector fun D _ => ∃ d p f : ℕ, p ≠ 2 ∧ LieModel D .PSU d p f :=
   fixedRootSelector_oddUnitary.mono fun _ _ _ _ ⟨d, p, f, hp, h⟩ =>
-    ⟨d, p, f, hp, statedClassicalModel_of_lieModel (by decide) h⟩
+    ⟨d, p, f, hp, HarrisLit.T1.F3FG.lieModel_classical (by decide) h⟩
 
 end CFSG.LocalAnalysis.EvenBN.GMSK

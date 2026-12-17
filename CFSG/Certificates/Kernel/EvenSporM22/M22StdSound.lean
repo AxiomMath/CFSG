@@ -19,15 +19,6 @@ open CFSG.Monster.B.Co2.Native (eqA compA idA allLt isInvA invCand)
 open CFSG.Sporadic.Mathieu (m22gA m22gB)
 open CFSG.EvenSporadicStandard.M22Std
 
-theorem getK_eq {α : Type} (l : List α) (i : ℕ) (d : α) :
-    CFSG.KC.LQT.Syl.getK l i d = l.getD i d := Perm.sgetK_eq l i d
-
-theorem memL_iff (c : ℕ) : ∀ l : List ℕ, CFSG.KC.LQT.S.memL c l = true ↔ c ∈ l
-  | [] => by simp [CFSG.KC.LQT.S.memL]
-  | x :: l => by
-    change CFSG.KC.Ord.orB (Nat.beq c x) (CFSG.KC.LQT.S.memL c l) = true ↔ _
-    rw [CFSG.KC.LQT.P.orB_iff, Nat.beq_eq, memL_iff c l, List.mem_cons]
-
 theorem iffB_iff (a b : Bool) : iffB a b = true ↔ (a = true ↔ b = true) := by
   cases a <;> cases b <;> decide
 
@@ -36,12 +27,8 @@ theorem xorK_eq (F : List ℕ) : ∀ ks : List ℕ,
   | [] => rfl
   | k :: ks => by
     change Nat.xor (CFSG.KC.LQT.Syl.getK F k 0) (xorK F ks) = _
-    rw [getK_eq, xorK_eq F ks, List.foldr_cons]
+    rw [Parse.getK_getD, xorK_eq F ks, List.foldr_cons]
     rfl
-
-theorem allBs_cons (b : Bool) (l : List Bool) :
-    CFSG.KC.LQT.S.allBs (b :: l) = (b && CFSG.KC.LQT.S.allBs l) :=
-  CFSG.KC.LQT.BW.Pf.allBs_cons b l
 
 structure Parsed (cs : List Char) (D : CD) : Prop where
   pd : parseData (String.ofList cs) = Eqns.ofCD D
@@ -61,7 +48,7 @@ noncomputable abbrev elD (D : CD) (v : ℕ) : Equiv.Perm (Fin 22) :=
 theorem codeE (hA : P.code m22gA = cA) (hB : P.code m22gB = cB) (hxw : D.xw.length = 3)
     (hwl : D.words.length = D.nV) {v : ℕ} (hv : v < D.nV) :
     CFSG.KC.LQT.Syl.getK (eltsOf cA cB D) v 0 = P.code (elD D v) := by
-  rw [getK_eq]
+  rw [Parse.getK_getD]
   exact Perm.codes_E (d := Eqns.ofCD D) hA hB hxw rfl rfl rfl rfl hwl v hv
 
 theorem codeX (hA : P.code m22gA = cA) (hB : P.code m22gB = cB) (hxw : D.xw.length = 3)
@@ -97,18 +84,18 @@ theorem contains_iff {v : ℕ} {l : List ℕ} : l.contains v = true ↔ v ∈ l 
 theorem memE (hA : P.code m22gA = cA) (hB : P.code m22gB = cB) (hxw : D.xw.length = 3)
     (hwl : D.words.length = D.nV) (G : Equiv.Perm (Fin 22)) :
     CFSG.KC.LQT.S.memL (P.code G) (eltsOf cA cB D) = true ↔ ∃ v < D.nV, elD D v = G := by
-  rw [memL_iff, List.mem_iff_getElem]
+  rw [Eqns.memL_iff, List.mem_iff_getElem]
   have hlen : (eltsOf cA cB D).length = D.nV := by rw [eltsOf, List.length_map, hwl]
   constructor
   · rintro ⟨v, hv, he⟩
     rw [hlen] at hv
     refine ⟨v, hv, P.code_inj (by omega) ?_⟩
-    rw [← codeE hA hB hxw hwl hv, getK_eq, List.getD_eq_getElem?_getD,
+    rw [← codeE hA hB hxw hwl hv, Parse.getK_getD, List.getD_eq_getElem?_getD,
       List.getElem?_eq_getElem (by omega), Option.getD_some, he]
   · rintro ⟨v, hv, he⟩
     refine ⟨v, by omega, ?_⟩
     have := codeE hA hB hxw hwl hv
-    rw [getK_eq, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega),
+    rw [Parse.getK_getD, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega),
       Option.getD_some] at this
     rw [this, he]
 
@@ -134,7 +121,7 @@ theorem invWK_map (W : List ℕ) : (invWK W).map (fun l => (fo l.1, l.2)) = invW
 theorem word_lt (hw : ∀ w ∈ D.words, ∀ l ∈ w, l < 3) (k : ℕ) :
     ∀ l ∈ CFSG.KC.LQT.Syl.getK D.words k [], l < 3 := by
   intro l hl
-  rw [getK_eq, List.getD_eq_getElem?_getD] at hl
+  rw [Parse.getK_getD, List.getD_eq_getElem?_getD] at hl
   cases h : D.words[k]? with
   | none => simp [h] at hl
   | some w =>
@@ -152,7 +139,7 @@ theorem sqWK_lt (hw : ∀ w ∈ D.words, ∀ l ∈ w, l < 3) (v₁ v₂ : ℕ) :
 theorem sqWK_map (v₁ v₂ : ℕ) :
     (sqWK D v₁ v₂).map (fun l => (fo l.1, l.2)) = sqWalk (Eqns.ofCD D) v₁ v₂ := by
   simp only [sqWK, sqWalk, List.append_eq, List.map_append, posK_map, invWK_map,
-    Eqns.tab_word_ofCD, getK_eq]
+    Eqns.tab_word_ofCD, Parse.getK_getD]
 
 theorem walk_sq (hw : ∀ w ∈ D.words, ∀ l ∈ w, l < 3) (v₁ v₂ : ℕ) :
     walkK D 0 (sqWK D v₁ v₂) =
@@ -177,7 +164,7 @@ theorem hint_sound (hw : ∀ w ∈ D.words, ∀ l ∈ w, l < 3) {ks : List ℕ} 
   have hget : ∀ k ∈ ks, (formsOf D).getD k 0 = (forms0 (Eqns.ofCD D)).getD k 0 := by
     intro k hk
     have := hks k hk
-    rw [Nat.blt_eq, Perm.slenK_eq, Perm.slenK_eq, Nat.sub_eq] at this
+    rw [Nat.blt_eq, Eqns.lenK_eq, Eqns.lenK_eq, Nat.sub_eq] at this
     rw [hF, forms_split, List.getD_append _ _ _ _ (by omega)]
   have hx' : ks.foldr (fun k acc => (forms0 (Eqns.ofCD D)).getD k 0 ^^^ acc) 0 = t := by
     rw [← hx]
@@ -192,7 +179,7 @@ theorem hint_sound (hw : ∀ w ∈ D.words, ∀ l ∈ w, l < 3) {ks : List ℕ} 
   refine Ge.reduceF_gePivots_xor (fun f hf0 => ?_) (by omega) ks
   have hmem : f ∈ formsOf D := by rw [hF, forms_split]; exact List.mem_append_left _ hf0
   have := hf f hmem
-  rw [Nat.blt_eq, Perm.slenK_eq] at this
+  rw [Nat.blt_eq, Eqns.lenK_eq] at this
   have hM : (Eqns.ofCD D).M = 3 * D.nV + 32 * D.blocks.length := by
     simp [CovData.M, Eqns.ofCD]
   rw [hM]
@@ -224,8 +211,8 @@ theorem sqHK_sound {cA cB : ℕ} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
     change sqD cA cB H v₁ v₂ D = true at h
     obtain ⟨hpd, hxw, hwl, hw3⟩ := parsed hp
     rw [hpd]
-    rw [sqD, CFSG.KC.LQT.P.letB_eq] at h
-    simp only [allBs_cons, CFSG.KC.LQT.BW.Pf.allBs_nil, Bool.and_true, Bool.and_eq_true] at h
+    rw [sqD, Misc.E6Std.letB_eq'] at h
+    simp only [BW.Pf.allBs_cons, CFSG.KC.LQT.BW.Pf.allBs_nil, Bool.and_true, Bool.and_eq_true] at h
     obtain ⟨hend, hf, hh, hv, hsq, hne⟩ := h
     rw [walk_sq hw3] at hend hh
     rw [Nat.blt_eq] at hv
@@ -253,8 +240,8 @@ theorem twHK_sound {cA cB : ℕ} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
     change CFSG.KC.LQT.P.letB _ _ = true at h
     obtain ⟨hpd, hxw, hwl, hw3⟩ := parsed hp
     rw [hpd]
-    rw [CFSG.KC.LQT.P.letB_eq, twD] at h
-    simp only [allBs_cons, CFSG.KC.LQT.BW.Pf.allBs_nil, Bool.and_true, Bool.and_eq_true] at h
+    rw [Misc.E6Std.letB_eq', twD] at h
+    simp only [BW.Pf.allBs_cons, CFSG.KC.LQT.BW.Pf.allBs_nil, Bool.and_true, Bool.and_eq_true] at h
     obtain ⟨hinv, hcen, hroot, hf, -, hwalk, h79, hzz, hz1, hzc⟩ := h
     rw [Nat.blt_eq] at h79
     have hx : ∀ i, Rep 22 ((Eqns.ofCD D).xa i) ((Eqns.ofCD D).x i) := fun i => (Eqns.ofCD D).xa_rep i
@@ -280,7 +267,7 @@ theorem twHK_sound {cA cB : ℕ} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
       rw [allLt_iff]
       intro v hv
       have := (Perm.allLtK_iff _ _).1 hcen v hv
-      rw [CFSG.KC.LQT.P.letB_eq, hE hv, CFSG.KC.LQT.P.orB_iff, CFSG.KC.LQT.P.orB_iff,
+      rw [Misc.E6Std.letB_eq', hE hv, CFSG.KC.LQT.P.orB_iff, CFSG.KC.LQT.P.orB_iff,
         CFSG.KC.LQT.P.notB_iff, Perm.allLtK_iff, beq1, beqc] at this
       have hr := rep_elD (D := D) hv
       rw [Bool.or_eq_true, Bool.or_eq_true, Bool.not_eq_true', eqA_iff hr rep_idA, eqA_iff hr hz]
@@ -303,7 +290,7 @@ theorem twHK_sound {cA cB : ℕ} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
       rw [allLt_iff]
       intro v hv
       have := (Perm.allLtK_iff _ _).1 hroot v hv
-      rw [CFSG.KC.LQT.P.letB_eq, hE hv, mulc, iffB_iff, beqc, memL_iff] at this
+      rw [Misc.E6Std.letB_eq', hE hv, mulc, iffB_iff, beqc, Eqns.memL_iff] at this
       have hr := rep_elD (D := D) hv
       rw [beq_iff_eq, Bool.eq_iff_iff, eqA_iff (rep_compA hr hr) hz, contains_iff]
       exact this
@@ -313,11 +300,11 @@ theorem twHK_sound {cA cB : ℕ} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
       intro v hv
       have hv' : v ∈ aVK := hv
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hv'
-      have hj' : j < (CFSG.KC.LQT.Syl.lenK aVK) := by rw [Perm.slenK_eq]; exact hj
+      have hj' : j < (CFSG.KC.LQT.Syl.lenK aVK) := by rw [Eqns.lenK_eq]; exact hj
       have := (Perm.allLtK_iff _ _).1 hwalk j hj'
-      rw [twWalkD, getK_eq aVK j 0, List.getD_eq_getElem?_getD,
+      rw [twWalkD, Parse.getK_getD aVK j 0, List.getD_eq_getElem?_getD,
         List.getElem?_eq_getElem hj, Option.getD_some] at this
-      simp only [allBs_cons, CFSG.KC.LQT.BW.Pf.allBs_nil, Bool.and_true, Bool.and_eq_true,
+      simp only [BW.Pf.allBs_cons, CFSG.KC.LQT.BW.Pf.allBs_nil, Bool.and_true, Bool.and_eq_true,
         Nat.blt_eq] at this
       obtain ⟨hvn, hend, hh⟩ := this
       rw [walk_sq hw3] at hend hh
@@ -334,7 +321,7 @@ theorem twHK_sound {cA cB : ℕ} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
       · rw [allLt_iff]
         intro v hv
         have := (Perm.allLtK_iff _ _).1 hzc v hv
-        rw [CFSG.KC.LQT.P.letB_eq, hE hv, mulc, mulc, beqc] at this
+        rw [Misc.E6Std.letB_eq', hE hv, mulc, mulc, beqc] at this
         have hr := rep_elD (D := D) hv
         exact (eqA_iff (rep_compA hz hr) (rep_compA hr hz)).2 this
 
@@ -347,7 +334,7 @@ theorem core_iff {cA cB : ℕ} (hA : P.code m22gA = cA) (hB : P.code m22gB = cB)
   have hh : Rep 22 (wordArrP i22hWord) i22hP := rep_i22h
   have hhi := Perm.rep_invCand hh
   unfold i22isCore coreK i22cj
-  rw [allBs_cons, allBs_cons, allBs_cons, CFSG.KC.LQT.BW.Pf.allBs_nil, Bool.and_true,
+  rw [BW.Pf.allBs_cons, BW.Pf.allBs_cons, BW.Pf.allBs_cons, CFSG.KC.LQT.BW.Pf.allBs_nil, Bool.and_true,
     Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     inS_iff hg, inS_iff (rep_compA (rep_compA hhi hg) hh), inS_iff (rep_compA (rep_compA hh hg) hhi),
     cjc, cjc, memE hA hB hxw hwl, memE hA hB hxw hwl, memE hA hB hxw hwl, and_assoc]
@@ -364,8 +351,8 @@ theorem i22K_sound {cA cB : ℕ} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
     rw [hp] at h
     change CFSG.KC.LQT.P.letB _ _ = true at h
     obtain ⟨hpd, hxw, hwl, hw3⟩ := parsed hp
-    rw [CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq, i22D] at h
-    simp only [allBs_cons, CFSG.KC.LQT.BW.Pf.allBs_nil, Bool.and_true, Bool.and_eq_true] at h
+    rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', i22D] at h
+    simp only [BW.Pf.allBs_cons, CFSG.KC.LQT.BW.Pf.allBs_nil, Bool.and_true, Bool.and_eq_true] at h
     obtain ⟨hn, hcomm, hcube, hne, haV, hroots, hcore, hacomm, hnorm⟩ := h
     have hn' : D.nV = 128 := Nat.beq_eq.mp hn
     have h79 : 79 < D.nV := by omega
@@ -384,9 +371,9 @@ theorem i22K_sound {cA cB : ℕ} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
     unfold i22Check
     rw [hcs, hpd]
     simp only [Bool.and_eq_true, beq_iff_eq]
-    refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hn', Perm.isInvA_of_rep hh hhi⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, by decide⟩, ?_⟩,
-      Perm.isInvA_of_rep (hr h79) (Perm.rep_invCand (hr h79))⟩, ?_⟩,
-      allLt_iff.2 fun i _ => Perm.isInvA_of_rep (hx _) (Perm.rep_invCand (hx _))⟩, ?_⟩
+    refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hn', KS.Raw.isInvA_of_rep hh hhi⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, by decide⟩, ?_⟩,
+      KS.Raw.isInvA_of_rep (hr h79) (Perm.rep_invCand (hr h79))⟩, ?_⟩,
+      allLt_iff.2 fun i _ => KS.Raw.isInvA_of_rep (hx _) (Perm.rep_invCand (hx _))⟩, ?_⟩
     · rw [beqc] at hcomm
       exact (eqA_iff (rep_compA hh hz) (rep_compA hz hh)).2 hcomm
     · rw [beq1] at hcube
@@ -406,7 +393,7 @@ theorem i22K_sound {cA cB : ℕ} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
       have hvn := hrV' v hv
       have := (CFSG.KC.LQT.P.allL_iff _ _).1 hroots v hv
       rw [hE hvn, cjc, CFSG.KC.LQT.P.orB_iff, CFSG.KC.LQT.P.notB_iff, memE hA hB hxw hwl,
-        memL_iff] at this
+        Eqns.memL_iff] at this
       rw [Bool.or_eq_true, Bool.not_eq_true']
       rcases this with hni | hm
       · left
@@ -425,7 +412,7 @@ theorem i22K_sound {cA cB : ℕ} (hA : P.code m22gA = cA) (hB : P.code m22gB = c
     · rw [allLt_iff]
       intro v hv
       have := (Perm.allLtK_iff _ _).1 hnorm v hv
-      rw [CFSG.KC.LQT.P.letB_eq, hE hv, CFSG.KC.LQT.P.orB_iff, CFSG.KC.LQT.P.notB_iff,
+      rw [Misc.E6Std.letB_eq', hE hv, CFSG.KC.LQT.P.orB_iff, CFSG.KC.LQT.P.notB_iff,
         Perm.allLtK_iff] at this
       rw [Bool.or_eq_true, Bool.not_eq_true']
       rcases this with hnc | hall

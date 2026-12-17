@@ -11,13 +11,6 @@ namespace CFSG.StandardType.SCFourCover
 
 open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Open TableB
 
-private theorem ordA_one_le_twDTwo (x : ℕ) : ordA 1 x ≤ x ^ 3 := by
-  show x ^ 1 * (∏ i ∈ Finset.Icc 2 2, (x ^ i - 1)) / Nat.gcd 2 (x - 1) ≤ x ^ 3
-  rw [Finset.Icc_self, Finset.prod_singleton, pow_one]
-  calc x * (x ^ 2 - 1) / Nat.gcd 2 (x - 1) ≤ x * (x ^ 2 - 1) := Nat.div_le_self _ _
-    _ ≤ x * x ^ 2 := Nat.mul_le_mul_left _ (Nat.sub_le _ _)
-    _ = x ^ 3 := by ring
-
 private theorem ordA_one_pos_twDTwo {g : ℕ} (hg : 1 ≤ g) : 0 < ordA 1 ((2 ^ g) ^ 2) := by
   show 0 < ((2 ^ g) ^ 2) ^ 1 * (∏ i ∈ Finset.Icc 2 2, (((2 ^ g) ^ 2) ^ i - 1)) /
     Nat.gcd 2 ((2 ^ g) ^ 2 - 1)
@@ -31,7 +24,7 @@ private theorem ordA_one_pos_twDTwo {g : ℕ} (hg : 1 ≤ g) : 0 < ordA 1 ((2 ^ 
 
 private theorem ordA_one_le_pow_six_twDTwo {g m : ℕ} (h : g ≤ m) :
     ordA 1 ((2 ^ g) ^ 2) ≤ (2 ^ m) ^ 6 :=
-  calc ordA 1 ((2 ^ g) ^ 2) ≤ ((2 ^ g) ^ 2) ^ 3 := ordA_one_le_twDTwo _
+  calc ordA 1 ((2 ^ g) ^ 2) ≤ ((2 ^ g) ^ 2) ^ 3 := ComponentClassification.CatFactsL4U4.Inner82.ordA_one_le _
     _ = (2 ^ g) ^ 6 := by ring
     _ ≤ (2 ^ m) ^ 6 := Nat.pow_le_pow_left (Nat.pow_le_pow_right (by norm_num) h) 6
 

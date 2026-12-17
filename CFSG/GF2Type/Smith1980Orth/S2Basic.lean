@@ -87,7 +87,7 @@ theorem conj_mem_Obar_of_mem_M1 {x y : S.O} (hx : x ∈ M1) (hy : y ∈ D.Obar) 
 theorem Cbar_le_Mbar : D.Cbar ≤ S.Mbar := inf_le_left
 
 theorem comm_of_mem_Cbar {c : S.O} (hc : c ∈ D.Cbar) : c * D.t = D.t * c :=
-  (mem_centralizer_iff.mp hc.2 D.t (mem_sup_right (mem_zpowers D.t))).symm
+  (mem_centralizer_iff.mp hc.2 D.t (Subgroup.mem_sup_right (mem_zpowers D.t))).symm
 
 theorem Cbar_le_M1 : D.Cbar ≤ M1 := fun c hc => D.rel.cent_le c hc.1 (D.comm_of_mem_Cbar hc)
 

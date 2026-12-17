@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S9.Defs
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,15 +15,10 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_le_normalizer_zpowers (c : G) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  rw [SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
-  exact Subgroup.centralizer_le_normalizer _
-
 theorem centralizer_normal_in_normalizer_zpowers (c : G) :
     ((Subgroup.centralizer ({c} : Set G)).subgroupOf
       (Subgroup.normalizer (Subgroup.zpowers c : Set G))).Normal := by
-  rw [SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+  rw [centralizer_singleton_eq_centralizer_zpowers]
   infer_instance
 
 theorem thetaCoreOf_normalizer_le_centralizer [Finite G] {p : ℕ} (hp : p.Prime) {c : G}
@@ -72,8 +69,8 @@ theorem inSubgroup_theta_normalizer_zpowers_eq [Finite G] {p : ℕ} (hp : p.Prim
     CFSG.RankThree.LocalRank.inSubgroup_aschbacherSolvableCore_eq_thetaCoreOf hp]
   apply le_antisymm
   · exact (le_inf (thetaCoreOf_normalizer_le_centralizer hp hc) le_rfl).trans
-      (intersection_thetaCoreOf_le p hp _ _ (centralizer_le_normalizer_zpowers c))
-  · exact thetaCoreOf_mono_of_normal p hp _ _ (centralizer_le_normalizer_zpowers c)
+      (intersection_thetaCoreOf_le p hp _ _ (ggSix_centralizer_le_normalizer_zpowers c))
+  · exact thetaCoreOf_mono_of_normal p hp _ _ (ggSix_centralizer_le_normalizer_zpowers c)
       (centralizer_normal_in_normalizer_zpowers c)
 
 theorem exists_sylow_map_eq {p : ℕ} (hp : p.Prime) {K T : Subgroup G} (h : IsSylowOf p T K) :

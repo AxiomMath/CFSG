@@ -25,10 +25,10 @@ theorem exists_transpose_mul_mul_eq {K : Type*} [Field K] {m : ℕ}
   set e' : (Fin m → K) ≃ₗ[K] (Fin m → K) := e.toLinearEquiv with he'
   set R : GL (Fin m) K :=
     Matrix.GeneralLinearGroup.toLin.symm (LinearMap.GeneralLinearGroup.ofLinearEquiv e') with hRdef
-  have hR : Matrix.toLin' (R : Matrix (Fin m) (Fin m) K) =
+  have hR : (R : Matrix (Fin m) (Fin m) K).mulVecLin =
       (e' : (Fin m → K) →ₗ[K] (Fin m → K)) := by
     refine LinearMap.ext fun x => ?_
-    calc Matrix.toLin' (R : Matrix (Fin m) (Fin m) K) x =
+    calc (R : Matrix (Fin m) (Fin m) K).mulVecLin x =
           (Matrix.GeneralLinearGroup.toLin R : (Fin m → K) → Fin m → K) x := rfl
       _ = e' x := by
           rw [hRdef, MulEquiv.apply_symm_apply]

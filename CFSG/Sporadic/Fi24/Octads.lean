@@ -1,7 +1,7 @@
 module
 
-public import Certificates.Certificate7023
 public import Certificates.Certificate7059
+import Certificates.Kernel.Fi24.OctFacts
 
 public section
 
@@ -12,10 +12,6 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native Native CFSG.Perm CFSG.Perm.Native 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 attribute [local instance] rAction
-
-theorem octad_facts :
-    OctadFacts :=
-  Certificates.certificate7059
 
 theorem bbarData_inj : ∀ i < 24, ∀ j < 24, bbarData[i]! = bbarData[j]! → i = j := by decide
 
@@ -35,49 +31,26 @@ theorem bbar_sq (i : Fin 24) :
 
 theorem bbar_comm
     (i j : Fin 24) :
-    bbar i * bbar j = bbar j * bbar i := octad_facts.comm i j
+    bbar i * bbar j = bbar j * bbar i := Certificates.certificate7059.comm i j
 
 theorem bbar_pair
     (i j k l : Fin 24)
     (hij : i ≠ j) (hkl : k ≠ l) (hik : i ≠ k) (hil : i ≠ l)
     (hjk : j ≠ k) (hjl : j ≠ l) : bbar i * bbar j ≠ bbar k * bbar l :=
-  octad_facts.pair i j k l hij hkl hik hil hjk hjl
+  Certificates.certificate7059.pair i j k l hij hkl hik hil hjk hjl
 
 theorem prod_octO0 :
     (octO0.map (bbar ∘ toFin24)).prod = 1 :=
-  eq_one_of_smul_eq octad_facts.prod
+  eq_one_of_smul_eq Certificates.certificate7059.prod
 
 @[expose] noncomputable def normElt
     (l : Fin 2) : R :=
-  (octad_facts.norm l).choose
+  (Certificates.certificate7059.norm l).choose
 
 theorem realizes_normElt
     (l : Fin 2) :
     Realizes bbar (normElt l) (permE l) :=
-  (octad_facts.norm l).choose_spec
-
-theorem octad_comb : (∀ k, (octF k).card = 8) ∧
-    (∀ k k', k ≠ k' → (octF k ∩ octF k').card ≤ 4) ∧
-    (∀ k : Fin 759, k.val ≠ 0 →
-      (octParF k).val < k.val ∧ octF k = (octF (octParF k)).image (permF (octLabF k))) ∧
-    octF 0 = (Finset.univ.filter fun i => permF 0 i = i) ∧
-    octF 0 = (octO0.map toFin24).toFinset :=
-  Certificates.certificate7023
-
-theorem octF_card : ∀ k, (octF k).card = 8 := octad_comb.1
-
-theorem octF_inter :
-    ∀ k k', k ≠ k' → (octF k ∩ octF k').card ≤ 4 := octad_comb.2.1
-
-theorem octF_tree : ∀ k : Fin 759, k.val ≠ 0 →
-    (octParF k).val < k.val ∧ octF k = (octF (octParF k)).image (permF (octLabF k)) :=
-  octad_comb.2.2.1
-
-theorem octF_zero_fix :
-    octF 0 = Finset.univ.filter fun i => permF 0 i = i := octad_comb.2.2.2.1
-
-theorem octF_zero_eq :
-    octF 0 = (octO0.map toFin24).toFinset := octad_comb.2.2.2.2
+  (Certificates.certificate7059.norm l).choose_spec
 
 theorem octO0_nodup : (octO0.map toFin24).Nodup := by decide
 
@@ -86,8 +59,8 @@ theorem permF_zero_invol : ∀ i, permF 0 (permF 0 i) = i := by decide
 theorem octF_injective : Function.Injective octF := by
   intro k k' h
   by_contra hne
-  have := octF_inter k k' hne
-  rw [h, Finset.inter_self, octF_card] at this
+  have := CertificateChecks.KernelFi24.Oct.octF_inter k k' hne
+  rw [h, Finset.inter_self, CertificateChecks.KernelFi24.Oct.octF_card] at this
   omega
 
 theorem card_octads : octads.card = 759 := by
@@ -96,14 +69,14 @@ theorem card_octads : octads.card = 759 := by
 theorem card_of_mem_octads {O : Finset (Fin 24)} (hO : O ∈ octads) :
     O.card = 8 := by
   obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hO
-  exact octF_card k
+  exact CertificateChecks.KernelFi24.Oct.octF_card k
 
 theorem inter_of_mem_octads {O O' : Finset (Fin 24)}
     (hO : O ∈ octads) (hO' : O' ∈ octads)
     (hne : O ≠ O') : (O ∩ O').card ≤ 4 := by
   obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hO
   obtain ⟨k', -, rfl⟩ := Finset.mem_image.1 hO'
-  exact octF_inter k k' fun h => hne (h ▸ rfl)
+  exact CertificateChecks.KernelFi24.Oct.octF_inter k k' fun h => hne (h ▸ rfl)
 
 theorem steiner_octads :
     ∀ Y : Finset (Fin 24), Y.card = 5 → ∃! O, O ∈ octads ∧ Y ⊆ O :=
@@ -123,7 +96,7 @@ theorem htrans_octads :
     ∃ r τ, Realizes bbar r τ ∧ O = (octF 0).map (Equiv.toEmbedding τ) := by
   have h := @exists_realizes_of_tree R inferInstance (Fin 24) bbar 758 2 octF octParF octLabF
     permE normElt realizes_normElt fun k hk => by
-      obtain ⟨h1, h2⟩ := octF_tree k hk
+      obtain ⟨h1, h2⟩ := CertificateChecks.KernelFi24.Oct.octF_tree k hk
       exact ⟨h1, h2.trans (image_permF _ _)⟩
   intro O hO
   obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hO
@@ -135,12 +108,12 @@ theorem permE_zero_mul_self : permE 0 * permE 0 = 1 := by
 
 theorem fix_permE_zero :
     (Finset.univ.filter fun i => permE 0 i = i) = octF 0 := by
-  rw [octF_zero_fix]
+  rw [CertificateChecks.KernelFi24.Oct.octF_root_fix]
   rfl
 
 theorem famProd_octF_zero :
     @famProd R inferInstance (Fin 24) inferInstance inferInstance bbar bbar_comm (octF 0) = 1 := by
-  rw [octF_zero_eq, @famProd_toFinset R inferInstance (Fin 24) inferInstance inferInstance bbar
+  rw [CertificateChecks.KernelFi24.Oct.octF_root, @famProd_toFinset R inferInstance (Fin 24) inferInstance inferInstance bbar
     bbar_comm _ octO0_nodup, List.map_map]
   exact prod_octO0
 

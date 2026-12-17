@@ -2,6 +2,7 @@ module
 
 import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.Walter.Bender1970.S4.Solvable
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -106,9 +107,9 @@ theorem le_of_oddCoreOf_le {M H : Subgroup G} (hMA : IsAStar M)
   set E' := (componentLayerOf M).subgroupOf M with hE'
   have hF : CFSG.fittingSubgroupOf (⊤ : Subgroup (M ⧸ Q)) ≤ (T' : Subgroup M).map π := by
     have hn : (CFSG.fittingSubgroupOf (⊤ : Subgroup (M ⧸ Q))).Normal :=
-      normal_of_isNormalIn_top' (fittingSubgroupOf_isNormalIn ⊤)
+      normal_of_isNormalIn_top (fittingSubgroupOf_isNormalIn ⊤)
     have hp : IsPGroup 2 (CFSG.fittingSubgroupOf (⊤ : Subgroup (M ⧸ Q))) :=
-      CFSG.isPGroup_of_nilpotent_normal _ hn (CFSG.fittingSubgroupOf_isNilpotent _)
+      CFSG.isPGroup_of_nilpotent_normal _ hn (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _)
         (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
     have h := hp.le_sylow_of_normal (T'.mapSurjective hπs)
     rwa [Sylow.coe_mapSurjective] at h

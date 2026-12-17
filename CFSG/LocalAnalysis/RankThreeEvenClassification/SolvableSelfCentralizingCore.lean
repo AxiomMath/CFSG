@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedProduct
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SolvableMinimalNormal
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.PrimeComplementQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +61,7 @@ theorem solvable_trivial_primeComplementCore_self_centralizing {G : Type u} [Gro
   have hcentralizerNormal : centralizer.Normal := by
     apply Subgroup.normalizer_eq_top_iff.mp
     apply top_le_iff.mp
-    apply normalizes_centralizer_of_normalizes
+    apply normalizer_normalizes_centralizer
     have : (pCore prime G).Normal := pCore_normal G prime
     rw [Subgroup.normalizer_eq_top]
   have : centralizer.Normal := hcentralizerNormal
@@ -124,7 +125,7 @@ theorem solvable_trivial_primeComplementCore_self_centralizing {G : Type u} [Gro
   let : CommGroup minimal := IsMulCommutative.instCommGroup
   have hnilpotent : Group.IsNilpotent preimage := nilpotent_of_central_kernel restriction hsurjective hcentral inferInstance
   have hpgroup := normal_nilpotent_isPGroup_of_trivial_primeComplementCore prime hprime hcore preimage hnilpotent
-  have hpreimageCore : preimage ≤ pCore prime G := le_pCore_of_normal prime preimage inferInstance hpgroup
+  have hpreimageCore : preimage ≤ pCore prime G := RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCore prime preimage inferInstance hpgroup
   have hpreimageKernel : preimage ≤ kernel := le_inf hpreimageCore hpreimageCentralizer
   have hminimalBot : minimal = ⊥ := by
     apply bot_unique

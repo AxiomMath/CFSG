@@ -17,23 +17,6 @@ open CFSG.KC.MonsterConv.Perm (stageShift idPlane idP repU dswValid)
 
 private theorem omS_OW : OW = 2 ^ 19 := by decide
 
-private theorem omS_evalWord_congr {G : Type*} [Group G] {g g' : ℕ → G} {w : List ℕ}
-    (h : ∀ c ∈ w, g c = g' c) : evalWord g w = evalWord g' w := by
-  induction w with
-  | nil => rfl
-  | cons c w ih =>
-    rw [evalWord_cons, evalWord_cons, h c (by simp), ih (fun c' hc' => h c' (by simp [hc']))]
-
-private theorem omS_lift_wordFG {G : Type*} [Group G] {n : ℕ} (f : Fin n → G) (w : List ℕ) :
-    FreeGroup.lift f (wordFG n w) = evalWord (fun c => if h : c < n then f ⟨c, h⟩ else 1) w := by
-  induction w with
-  | nil => simp [wordFG, evalWord]
-  | cons c w ih =>
-    simp only [wordFG, List.map_cons, List.prod_cons, map_mul] at ih ⊢
-    rw [ih, evalWord_cons]
-    congr 1
-    by_cases hc : c < n <;> simp [hc]
-
 private theorem omS_lt_of_mem_yRels {w : List ℕ} (hw : w ∈ yRels 4 3 2) : ∀ c ∈ w, c < 10 := by
   intro c hc
   simp only [yRels, List.mem_append, List.mem_map, List.mem_range, List.mem_flatMap,
@@ -102,7 +85,7 @@ private theorem omS_netRec (MS : ℕ → ℕ) (c x : ℕ) : ∀ n,
   | 0 => rfl
   | n + 1 => by
     rw [iterF_snoc, Nat.zero_add, ← omS_netRec MS c x n]
-    exact omS_sN _ _
+    exact B4A.sN_eq _ _
 
 private theorem omS_netRecP (MS : ℕ → ℕ) (c x : ℕ) : ∀ n,
     Nat.rec (motive := fun _ => ℕ) x (fun t acc => sN acc (fun a => CFSG.KC.MonsterConv.Perm.dsw
@@ -113,7 +96,7 @@ private theorem omS_netRecP (MS : ℕ → ℕ) (c x : ℕ) : ∀ n,
   | 0 => rfl
   | n + 1 => by
     rw [iterF_snoc, Nat.zero_add, ← omS_netRecP MS c x n]
-    exact omS_sN _ _
+    exact B4A.sN_eq _ _
 
 private theorem omS_testBit_netApp19 (hm : masksOK19 MS = true) {c : ℕ} (hc : c < 10)
     (x q : ℕ) : (netApp19 MS c x).testBit q = x.testBit (omS_pi MS c q) := by
@@ -165,7 +148,7 @@ private theorem omS_acts_wordOn19 (hm : masksOK19 MS = true) : ∀ w : List ℕ,
     have h2 := omS_acts_wordOn19 hm w (fun c' hc' => h c' (List.mem_cons_of_mem _ hc'))
     have h3 := h1.comp h2
     refine ⟨h3.1, fun X u hu r hr => ?_⟩
-    have e : wordOn19 MS (c :: w) X = wordOn19 MS w (netAppP MS c X) := omS_sN _ _
+    have e : wordOn19 MS (c :: w) X = wordOn19 MS w (netAppP MS c X) := B4A.sN_eq _ _
     rw [e]
     exact h3.2 X u hu r hr
 
@@ -225,7 +208,7 @@ private theorem omS_testBit_wordPl19 (hm : masksOK19 MS = true) :
     ∀ w : List ℕ, (∀ c ∈ w, c < 10) → ∀ X q, (wordPl19 MS w X).testBit q = X.testBit (omS_wpi (omS_pi MS) w q)
   | [], _, _, _ => rfl
   | c :: w, h, X, q => by
-    have e : wordPl19 MS (c :: w) X = wordPl19 MS w (netApp19 MS c X) := omS_sN _ _
+    have e : wordPl19 MS (c :: w) X = wordPl19 MS w (netApp19 MS c X) := B4A.sN_eq _ _
     rw [e, omS_testBit_wordPl19 hm w (fun c' hc' => h c' (List.mem_cons_of_mem _ hc')),
       omS_testBit_netApp19 hm (h c List.mem_cons_self)]
     rfl
@@ -273,7 +256,11 @@ private theorem omS_testBit_omAll (q : ℕ) : omAll.testBit q = decide (q < 4128
   have h : ∀ n, (Nat.sub (Nat.shiftLeft 1 n) 1).testBit q = decide (q < n) := by
     intro n
     rw [Benes.nsub, Benes.nshl, Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one]
-  exact h 412896
+  have hON : ON = 412896 := rfl
+  have e : omAll = Nat.sub (Nat.shiftLeft (nat_lit 1) ON) (nat_lit 1) := by
+    delta omAll CFSG.KC.B4A.ones
+    with_reducible rfl
+  rw [e, h ON, hON]
 
 private theorem omS_closed {R : ℕ} (hm : masksOK19 MS = true) (horb : omOrbitOK MS R = true)
     {c : ℕ} (hc : c < 10) {q : ℕ} (h : omS_pi MS c q < 412896) : q < 412896 := by
@@ -336,17 +323,11 @@ private theorem omS_hom {N : ℕ} {σ : ℕ → Equiv.Perm (Fin N)}
     ∃ ρ : YGroup 4 3 2 →* Equiv.Perm (Fin N), ∀ c < 10, ρ (yGen 4 3 2 c) = σ c := by
   refine ⟨PresentedGroup.toGroup (f := fun c : Fin (ngen 4 3 2) => σ c) ?_, fun c hc => ?_⟩
   · rintro x ⟨w, hw, rfl⟩
-    rw [omS_lift_wordFG, omS_evalWord_congr (g' := σ)]
+    rw [YGroups.lift_wordFG, omS_evalWord_congr (gen' := σ)]
     · exact hrels w hw
     · intro c hc
       simp [show c < ngen 4 3 2 from omS_lt_of_mem_yRels hw c hc]
   · rw [yGen_of_lt (show c < ngen 4 3 2 from hc), PresentedGroup.toGroup.of]
-
-private theorem omS_map_evalWord {G H : Type*} [Group G] [Group H] (f : G →* H) (g : ℕ → G)
-    (w : List ℕ) : f (evalWord g w) = evalWord (fun c => f (g c)) w := by
-  induction w with
-  | nil => simp
-  | cons c w ih => rw [evalWord_cons, map_mul, ih, evalWord_cons]
 
 private theorem omS_idPlane_testBit {b : ℕ} (hb : b < 19) (p : ℕ) :
     (idPlane OW b).testBit p = (decide (p < 2 ^ 19) && p.testBit b) := by
@@ -370,7 +351,9 @@ private theorem omS_col {CB : ℕ → ℕ} (hm : masksOK19 MS = true)
       decide_eq_true hlt, decide_eq_true (show j < 20 by omega), Bool.true_and, Bool.true_and]
   · by_cases hj20 : j < 20
     · obtain rfl : j = 19 := by omega
-      obtain ⟨-, h2⟩ := andB_true (hnc c hc 0 (by omega))
+      obtain ⟨b, hb0, hb⟩ : ∃ b : ℕ, b = 0 ∧ b < 19 := ⟨0, rfl, by omega⟩
+      obtain ⟨-, h2⟩ := andB_true (hnc c hc b hb)
+      subst hb0
       rw [Nat.eq_of_beq_eq_true h2, Nat.zero_testBit, Bool.and_false, Nat.testBit_lt_two_pow hlt]
     · rw [decide_eq_false hj20, Bool.false_and,
         Nat.testBit_lt_two_pow (lt_two_pow_mono hlt (by omega))]
@@ -411,7 +394,7 @@ private theorem omS_orbit {R : ℕ} (hm : masksOK19 MS = true)
       intro q hq
       have e : Nat.rec (motive := fun _ => ℕ) 1 (fun _ X => sN (omStep MS X) (fun Y => Y)) (n + 1) =
           omStep MS (Nat.rec (motive := fun _ => ℕ) 1
-            (fun _ X => sN (omStep MS X) (fun Y => Y)) n) := omS_sN _ _
+            (fun _ X => sN (omStep MS X) (fun Y => Y)) n) := B4A.sN_eq _ _
       rw [e, omS_testBit_omStep] at hq
       rcases hq with hq | ⟨c, hc, hq⟩
       · exact ih q hq
@@ -460,7 +443,7 @@ theorem om_sound_aux {MS CB : ℕ → ℕ} {R : ℕ} (hm : masksOK19 MS = true)
         yRels 4 3 2 ++ [(List.replicate 9 [0, 5, 6, 7, 8, 9, 1]).flatten] :=
       List.mem_append_right _ (List.mem_singleton_self _)
     rw [MonoidHom.mem_ker, omS_map_evalWord,
-      omS_evalWord_congr (g' := σ) fun c hc => hgen c (omS_letters hF c hc)]
+      omS_evalWord_congr (gen' := σ) fun c hc => hgen c (omS_letters hF c hc)]
     exact hrels _ hF
   · ext y
     simp only [Set.mem_ofPred_eq, Set.mem_image]

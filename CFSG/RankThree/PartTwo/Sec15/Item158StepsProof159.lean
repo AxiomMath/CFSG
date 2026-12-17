@@ -96,18 +96,6 @@ theorem isW159_conj {A L : Subgroup G}
       _ = x⁻¹ * (x * w * x⁻¹ * (x * a * x⁻¹)) * x := by rw [hcomm]
       _ = w * a := by group
 
-omit [Finite G] in
-theorem mem_normalizer_map_conj {S : Subgroup G} {w : G}
-    (hw : w ∈ Subgroup.normalizer (S : Set G)) (x : G) :
-    x * w * x⁻¹ ∈
-      Subgroup.normalizer ((S.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) := by
-  have hS : S.map (MulAut.conj w).toMonoidHom = S := Subgroup.mem_normalizer_iff_map_conj_eq.mp hw
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
-  change (S.map (MulAut.conj x).toMonoidHom).map (MulAut.conj (x * w * x⁻¹)).toMonoidHom =
-    S.map (MulAut.conj x).toMonoidHom
-  rw [Late.map_conj_map_conj, show x * w * x⁻¹ * x = x * w by group, ← Late.map_conj_map_conj,
-    hS]
-
 theorem delta_mem_scriptY3 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     (h149 : Item149 A (lB A)) {Y : Subgroup G} (hY : Y ∈ scriptY0Star A (lB A))
     (hM1 : CFSG.maximalTwoLocalsContaining ((Y ⊔ A : Subgroup G) : Set G) =

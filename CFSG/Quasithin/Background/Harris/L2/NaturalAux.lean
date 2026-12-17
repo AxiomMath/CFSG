@@ -99,7 +99,7 @@ theorem selfDual_of_natural {F : Type} [Field F] [Finite F] [Algebra (ZMod 2) F]
       have h := hψ ⟨k, hk⟩ (j : V)
       show ψ (j' : V) = _
       rw [← hj]; exact h
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
     rw [hki, hkj, traceDetForm_mulVec]
 
 theorem natCard_endCommutant_eq {F : Type} [Field F] (L : Subgroup (GLV V))

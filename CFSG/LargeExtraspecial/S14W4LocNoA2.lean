@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.S14W4LocAct
 public import CFSG.LargeExtraspecial.S14W4LocWeak
 public import CFSG.LargeExtraspecial.O62Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,27 +25,6 @@ open Subgroup Module CFSG.LargeExtraspecial.S4 CFSG.RankThree.OrthogonalInvoluti
     (∀ h ∈ H, E.map (MulAut.conj h).toMonoidHom ≤ normalizer (E : Set (V ≃ₗ[ZMod 2] V)) →
       E.map (MulAut.conj h).toMonoidHom = E) →
     O62.IsPlus q ∧ E ≤ omegaGroup q hq
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G] {L : Subgroup G} {a : G}
-    (h : ∀ ℓ ∈ L, a * ℓ * a⁻¹ ∈ L) : a ∈ normalizer (L : Set G) := by
-  have hle : L.map (MulAut.conj a).toMonoidHom ≤ L := by
-    rintro _ ⟨ℓ, hℓ, rfl⟩
-    exact h ℓ hℓ
-  have heq : L.map (MulAut.conj a).toMonoidHom = L :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (Subgroup.card_map_of_injective (MulAut.conj a).injective).ge
-  refine mem_normalizer_iff.mpr fun z => ⟨fun hz => h z hz, fun hz => ?_⟩
-  obtain ⟨w, hw, hwz⟩ := Subgroup.mem_map.mp (heq.ge hz)
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hwz
-  have : w = z := by simpa using hwz
-  exact this ▸ hw
-
-theorem map_conj_map {K V : Type*} [Group K] [Group V] (f : K →* V) (L : Subgroup K) (x : K) :
-    (L.map (MulAut.conj x).toMonoidHom).map f = (L.map f).map (MulAut.conj (f x)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext ℓ
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
 
 theorem mem_map_conj_subgroupOf {G : Type*} [Group G] {K L : Subgroup G} (hLK : L ≤ K) (x z : K) :
     z ∈ (L.subgroupOf K).map (MulAut.conj x).toMonoidHom ↔
@@ -71,7 +53,7 @@ theorem weaklyClosed_Lbar {g₀ : X} (C : Cons311 T g₀) (x : T.Mbar)
     have haM : a ∈ T.Mbar := by
       obtain ⟨ℓ₀, hℓ₀, rfl⟩ := Subgroup.mem_map.mp ha
       exact mul_mem (mul_mem x.2 (hLM hℓ₀)) (inv_mem x.2)
-    refine mem_normalizer_of_conj_mem fun ℓ hℓ => ?_
+    refine mem_normalizer_of_forall fun ℓ hℓ => ?_
     have h1 := hx ⟨a, haM⟩ ((mem_map_conj_subgroupOf hLM x ⟨a, haM⟩).mpr ha) ⟨ℓ, hLM hℓ⟩
       (Subgroup.mem_subgroupOf.mpr hℓ)
     exact Subgroup.mem_subgroupOf.mp h1
@@ -102,14 +84,14 @@ theorem isPlus_of_cons311 (hM8 : WeaklyClosedE8Stmt) (A : Act T R π)
   refine (hM8 hV hq (H := f.range) (E := Lb.map f) ?_ ?_ (map_le_range f Lb) ?_ ?_ ?_ ?_).1
   · intro x hx
     obtain ⟨r, -, rfl⟩ := Subgroup.mem_map.mp (hR.ge hx)
-    exact ⟨⟨T.ρ r, ρ_mem_Mbar r⟩, πbar_ρ A.Q_le_ker r⟩
+    exact ⟨⟨T.ρ r, GLR.Config.ρ_mem_Mbar r⟩, πbar_ρ A.Q_le_ker r⟩
   · rw [MonoidHom.range_eq_map]
     exact map_πbar_le A.Q_le_ker hO ⊤
   · rw [card_map_πbar A hcard hL Lb hLb2, hcardLb]
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (Lbar_comm T haQ (Subgroup.mem_subgroupOf.mp ha)
+    exact Subtype.ext (Setting.Lbar_comm T haQ (Subgroup.mem_subgroupOf.mp ha)
       (Subgroup.mem_subgroupOf.mp hb))
   · rintro _ ⟨a, ha, rfl⟩
     rw [← map_pow]
@@ -118,8 +100,8 @@ theorem isPlus_of_cons311 (hM8 : WeaklyClosedE8Stmt) (A : Act T R π)
       exact mul_self_of_mem_Lbar T haQ (Subgroup.mem_subgroupOf.mp ha))
     rw [h2, map_one]
   · rintro _ ⟨x, rfl⟩ hle
-    rw [← map_conj_map]
+    rw [← Timmesfeld.RankOne.map_map_conj]
     refine map_conj_eq_of_weaklyClosed f hf hLb2 (weaklyClosed_Lbar C) x fun a ha => ?_
-    exact hle (by rw [← map_conj_map]; exact Subgroup.mem_map_of_mem f ha)
+    exact hle (by rw [← Timmesfeld.RankOne.map_map_conj]; exact Subgroup.mem_map_of_mem f ha)
 
 end CFSG.LargeExtraspecial.S14.W4Loc

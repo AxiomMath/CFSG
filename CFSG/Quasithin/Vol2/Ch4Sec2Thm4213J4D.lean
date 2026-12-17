@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4C
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 namespace NoJ4
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem conjClosure_LH {T M L I H K : Subgroup G} (c : Conf4212 G T M L I H K) :
-    conjClosure (perfectCore (L ⊓ H)) (H ⊓ M) = perfectCore (L ⊓ H) := by
-  refine le_antisymm (conjClosure_le fun h hh z hz => ?_) (le_conjClosure _ _)
-  exact (Subgroup.mem_normalizer_iff.mp (c.LH_normal hh) z).mp hz
 
 theorem v_eq (hBlk : J4BlockFacts) {T M L I H K : Subgroup G} (c : Conf4212 G T M L I H K)
     (h6 : C48Case6 H (pCoreOf 2 I) (H ⊓ M) (perfectCore (L ⊓ H)) ⁅reducedAggregate (L ⊔ T), L⁆
@@ -42,29 +38,6 @@ theorem v_eq (hBlk : J4BlockFacts) {T M L I H K : Subgroup G} (c : Conf4212 G T 
   rcases (blockFacts_of_case6 hBlk c h6).2.2.1 V hVE hEn with hb | he
   · exact absurd hb h.V_ne
   · exact he
-
-theorem pCoreOf_LH_le {T M L I H K : Subgroup G} (c : Conf4212 G T M L I H K) :
-    pCoreOf 2 (perfectCore (L ⊓ H)) ≤ pCoreOf 2 I := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set LH := perfectCore (L ⊓ H) with hLH
-  set E := pCoreOf 2 LH with hE
-  have hsyl := c.hypC28.sylow
-  rw [conjClosure_LH c] at hsyl
-  have hLHM : LH ≤ H ⊓ M := (perfectCore_le (L ⊓ H)).trans
-    (le_inf inf_le_right (inf_le_left.trans c.hyp421.L_le))
-  have hEC : E ≤ centralizerSection (H ⊓ M) LH E := by
-    intro e he
-    have heLH : e ∈ LH := pCoreOf_le 2 LH he
-    refine ⟨hLHM heLH, Subgroup.le_normalizer heLH, le_normalizer_pCoreOf 2 LH heLH, ?_⟩
-    intro x hx
-    have h1 : x * e * x⁻¹ ∈ E :=
-      (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 LH hx) e).mp he
-    exact E.mul_mem h1 (E.inv_mem he)
-  have hEn : centralizerSection (H ⊓ M) LH E ≤ Subgroup.normalizer (E : Set G) :=
-    fun m hm => hm.2.2.1
-  have h1 : E ≤ pCoreOf 2 (centralizerSection (H ⊓ M) LH E) :=
-    le_pCoreOf_of_le_normalizer 2 hEC hEn (pCoreOf_isPGroup 2 LH)
-  exact h1.trans (CFSG.QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf hsyl)
 
 theorem LH_le {T M L Mm I H K : Subgroup G} (hy : Hyp4_2_3 G T M L Mm I) (hIH : InM I H)
     (c : Conf4212 G T M L I H K) : perfectCore (L ⊓ H) ≤ I := by
@@ -104,7 +77,7 @@ theorem LH_le {T M L Mm I H K : Subgroup G} (hy : Hyp4_2_3 G T M L Mm I) (hIH : 
   have hIn : I ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     (c.I_le.trans c.normal).trans (normalizer_le_normalizer_pCoreOf 2 L)
   intro l hl
-  obtain ⟨i, hi, o, ho, hio⟩ := (mem_sup_of_le_normalizer hIn).mp (hLI (hLHL hl))
+  obtain ⟨i, hi, o, ho, hio⟩ := (mem_sup_iff_mul_of_le_normalizer hIn).mp (hLI (hLHL hl))
   have hoe : o = i⁻¹ * l := by rw [← hio]; group
   have hoH : o ∈ H := by
     rw [hoe]
@@ -188,7 +161,7 @@ theorem R_eq
   set R := pCoreOf 2 I with hR
   have hK := h6.1
   have hEK : E ≤ K := (pCoreOf_le 2 LH).trans c.LH_le
-  have hER : E ≤ R := pCoreOf_LH_le c
+  have hER : E ≤ R := CentK.pCoreOf_LH_le_R c
   have hLHI : LH ≤ I := LH_le hy hIH c
   have hKC := inf_centralizer_eq_bot hK
   refine ⟨le_antisymm (fun ρ hρ => ?_) (sup_le hER inf_le_left), ?_⟩

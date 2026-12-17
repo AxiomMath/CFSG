@@ -5,6 +5,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomorphism
 import CFSG.HardMathSupport.Solomon.Coordinator.I10_20Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ADefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AUniDefs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,7 +58,7 @@ theorem b_structure_of_inner {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N
   choose s hs using fun b : ↥B => hinn b b.2
   have hnormalize : ∀ b : ↥B, MulAut.conjNormal (b : Ω)⁻¹ = MulAut.conj (s b) := by
     intro b
-    refine CFSG.GorensteinWalter.perfect_central_automorphism_eq ⟨hcfg.qs.1⟩ _ _ ?_
+    refine perfect_central_automorphism_eq ⟨hcfg.qs.1⟩ _ _ ?_
     intro l
     obtain ⟨z, hz, hz_eq⟩ := hs b l
     have hval : (MulAut.conjNormal (b : Ω)⁻¹) l * ((MulAut.conj (s b)) l)⁻¹ = z := by
@@ -210,7 +212,7 @@ theorem b_structure_of_inner {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N
       exact hcfg.elem.2 ((a : ↥B) : Ω) (a : ↥B).2
   have hrange_p : IsPGroup p φ.range := by
     rw [MonoidHom.range_eq_map]
-    exact (isPGroup_of_isElemAbelian htop_ea).map φ
+    exact (RankThreeTheoremC.isPGroup_of_openIsElemAbelian htop_ea).map φ
   have hrange_ea : IsElemAbelian p φ.range := by
     rw [MonoidHom.range_eq_map]
     exact IsElemAbelian.map htop_ea φ
@@ -220,7 +222,7 @@ theorem b_structure_of_inner {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N
   have hEtcyc : IsCyclic (Et.map C.subtype : Subgroup Ω) := by
     refine hcfg.cyc _ (fun g hg => ?_) (hEtp.map C.subtype)
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hg
-    exact centMod_of_mem_centralizer a.2
+    exact Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer a.2
   have hEtyc : IsCyclic Et :=
     isCyclic_of_surjective
       (Subgroup.equivMapOfInjective Et C.subtype C.subtype_injective).symm.toMonoidHom

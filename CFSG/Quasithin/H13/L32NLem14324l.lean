@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32NLem14324j
 public import CFSG.Quasithin.H13.L32NLem14324k
 public import CFSG.Quasithin.H13.L32NLem14323b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -14,23 +16,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 
 namespace L14324
-
-theorem inv_mul_mem_of_card {G : Type} [Group G] [Finite G] {K H : Subgroup G} (hKH : K ≤ H)
-    (hcard : Nat.card H = 2 * Nat.card K) {x z : G} (hx : x ∈ H) (hz : z ∈ H) (hxK : x ∉ K)
-    (hzK : z ∉ K) : x⁻¹ * z ∈ K := by
-  have hpos : 0 < Nat.card K := Nat.card_pos
-  have hidx : (K.subgroupOf H).index = 2 := by
-    have h1 := (K.subgroupOf H).card_mul_index
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv, hcard] at h1
-    have h2 : Nat.card K * (K.subgroupOf H).index = Nat.card K * 2 := by rw [h1]; ring
-    exact Nat.eq_of_mul_eq_mul_left hpos h2
-  have h := (Subgroup.mul_mem_iff_of_index_two hidx (a := (⟨x, hx⟩ : ↥H)⁻¹) (b := ⟨z, hz⟩))
-  have hx' : (⟨x, hx⟩ : ↥H)⁻¹ ∉ K.subgroupOf H := fun hm => hxK (by
-    have := K.inv_mem (Subgroup.mem_subgroupOf.mp hm)
-    simpa using this)
-  have hz' : (⟨z, hz⟩ : ↥H) ∉ K.subgroupOf H := fun hm => hzK (Subgroup.mem_subgroupOf.mp hm)
-  have := h.mpr (iff_of_false hx' hz')
-  exact Subgroup.mem_subgroupOf.mp this
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -49,9 +34,9 @@ theorem false_of_concl8S8
   obtain ⟨-, hV8, hLTV, hV1, -⟩ := hV G T L V h.hyp h.fsu
   have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
   have hlt12 : fsuV1 T V < V₂ := lt_of_le_of_ne hV₂.2 fun he => by rw [he] at hV1; omega
-  obtain ⟨a, haV₂, ha1⟩ := IsConcreteLE.exists_of_lt hlt12
+  obtain ⟨a, haV₂, ha1⟩ := exists_mem_notMem_of_lt hlt12
   have hlt2 : V₂ < V := lt_of_le_of_ne hV₂.1.1 fun he => by rw [he] at hV₂4; omega
-  obtain ⟨c, hcV, hc2⟩ := IsConcreteLE.exists_of_lt hlt2
+  obtain ⟨c, hcV, hc2⟩ := exists_mem_notMem_of_lt hlt2
   have haV : a ∈ V := hV₂.1.1 haV₂
   obtain ⟨l, -, -, hlH, hla⟩ : ∃ l ∈ L, l ^ 3 = 1 ∧ l ∈ l32nH T V ∧ l * a * l⁻¹ = c := by
     obtain ⟨_, S⟩ := L14332.exists_setting h1332 h1334 h1222 h hV₂
@@ -118,7 +103,7 @@ theorem false_of_concl8S8
     rw [D.ρ_π ⟨y, hyN⟩ a (hVU haV)]
     have h1 : y * a * y⁻¹ ∈ V₂ := (hconj (hTV₂ hy) a).mpr haV₂
     have h2 : y * a * y⁻¹ ∉ fsuV1 T V := fun hm => ha1 ((hconj (hTV₁ hy) a).mp hm)
-    have h3 := inv_mul_mem_of_card hV1V2 hcard12 h1 haV₂ h2 ha1
+    have h3 := OddStandard.Harada75.inv_mul_mem_of_card hV1V2 hcard12 h1 haV₂ h2 ha1
     exact (D.π_eq_iff _ (hVU (hV₂.1.1 h1)) _ (hVU haV)).mpr (hV1Z _ h3)
   have hTc : ∀ t ∈ D.img T, t (D.π c) = D.π c ∨ t (D.π c) = D.π c + D.π a := by
     intro t ht
@@ -126,20 +111,20 @@ theorem false_of_concl8S8
     rw [D.ρ_π ⟨y, hyN⟩ c (hVU hcV)]
     have h1 : y * c * y⁻¹ ∈ V := (hconj (hTV hy) c).mpr hcV
     have h2 : y * c * y⁻¹ ∉ V₂ := fun hm => hc2 ((hconj (hTV₂ hy) c).mp hm)
-    have h3 := inv_mul_mem_of_card hV₂.1.1 hcard2 hcV h1 hc2 h2
+    have h3 := OddStandard.Harada75.inv_mul_mem_of_card hV₂.1.1 hcard2 hcV h1 hc2 h2
     have e : y * c * y⁻¹ = c * (c⁻¹ * (y * c * y⁻¹)) := by group
     rw [e, hπmul _ hcV _ (hV₂.1.1 h3)]
     by_cases hq : c⁻¹ * (y * c * y⁻¹) ∈ fsuV1 T V
     · left
       rw [(L128A.HatU.π_eq_zero_iff D (hVU (hV₂.1.1 h3))).mpr (hV1Z _ hq), add_zero]
     · right
-      have h4 := inv_mul_mem_of_card hV1V2 hcard12 haV₂ h3 ha1 hq
+      have h4 := OddStandard.Harada75.inv_mul_mem_of_card hV1V2 hcard12 haV₂ h3 ha1 hq
       rw [← (D.π_eq_iff _ (hVU haV) _ (hVU (hV₂.1.1 h3))).mpr (hV1Z _ h4)]
   have hΓcard : Nat.card (D.img (l32nH T V)) = 40320 := by
     obtain ⟨φ⟩ := h8.2.1
     rw [Nat.card_congr φ.toEquiv, Nat.card_perm, Nat.card_fin]
     decide
-  have hTΓ : D.img T ≤ D.img (l32nH T V) := L14323.img_mono D hTH
+  have hTΓ : D.img T ≤ D.img (l32nH T V) := L1294.img_mono D hTH
   have hTcard : Nat.card (D.img T) = 128 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hT2 : IsPGroup 2 ↥(D.img T) :=

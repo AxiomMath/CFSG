@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ControlCore
 public import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.Foundations.QuasisimpleMulEquiv
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -13,35 +15,7 @@ section Comp
 @[expose] def NoNormalTwo (Γ : Type*) [Group Γ] : Prop :=
   ∀ N : Subgroup Γ, N.Normal → IsPGroup 2 ↥N → N = ⊥
 
-theorem map_center_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    exact (Subgroup.centerCongr e ⟨y, hy⟩).2
-  · intro x hx
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    exact ((Subgroup.centerCongr e).symm ⟨x, hx⟩).2
-
-theorem isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.IsQuasisimple A) : CFSG.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
-
 variable {Γ : Type*} [Group Γ]
-
-theorem isComponent_map_conj {L : Subgroup Γ} (hL : CFSG.IsComponent L) (g : Γ) :
-    CFSG.IsComponent (L.map (MulAut.conj g).toMonoidHom) :=
-  ⟨isQuasisimple_of_mulEquiv (L.equivMapOfInjective _ (MulAut.conj g).injective) hL.1,
-    hL.2.map (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).surjective⟩
-
-theorem nontrivial_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    Nontrivial Q := by
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := h.2.1
-  exact (QuotientGroup.mk_surjective (s := Subgroup.center Q)).nontrivial
-
-theorem isComponent_toGW {L : Subgroup Γ} (hL : CFSG.IsComponent L) :
-    CFSG.GorensteinWalter.IsComponentOf L ⊤ :=
-  ⟨le_top, hL.2.subgroupOf, nontrivial_of_isQuasisimple hL.1, Group.isPerfect_def.mp hL.1.1,
-    hL.1.2.1⟩
 
 variable [Finite Γ]
 
@@ -123,18 +97,9 @@ theorem eq_one_of_central_two (hO : NoNormalTwo Γ) {L : Subgroup Γ} (hL : CFSG
   rw [hbot] at hz1
   exact hz1
 
-theorem even_card_of_isComponent {L : Subgroup Γ} (hL : CFSG.IsComponent L) :
-    Even (Nat.card ↥L) := by
-  have := nontrivial_of_isQuasisimple hL.1
-  by_contra hodd
-  rw [Nat.not_even_iff_odd] at hodd
-  have hsolv := CFSG.Milestones.odd_order_solvable hodd
-  have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial (G := ↥L)
-  exact hlt.ne (Group.isPerfect_def.mp hL.1.1)
-
 theorem false_of_two_central (hO : NoNormalTwo Γ) {L : Subgroup Γ} (hL : CFSG.IsComponent L)
     (h2 : ∀ l ∈ L, (∃ k : ℕ, l ^ 2 ^ k = 1) → ∀ m ∈ L, m * l = l * m) : False := by
-  have hev := even_iff_two_dvd.mp (even_card_of_isComponent hL)
+  have hev := even_iff_two_dvd.mp (ComponentClassification.Asc75T4.even_card_of_isComponent hL)
   have : Fintype ↥L := Fintype.ofFinite _
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card 2 (by rwa [Nat.card_eq_fintype_card] at hev)

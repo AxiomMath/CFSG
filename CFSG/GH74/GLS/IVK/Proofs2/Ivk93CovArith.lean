@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93CovCfg
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TypeOne
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,9 +18,9 @@ theorem ivk93cov_sl2_ne_factorial {Q n : ℕ} (hn8 : 8 ≤ n) (hn11 : n ≤ 11) 
       n.factorial < (Q₀ + 1) * ((Q₀ + 1) ^ 2 - 1) → False := by
     intro Q₀ h1 h2
     rcases le_or_gt Q Q₀ with hq | hq
-    · have := sl2_card_mono hq
+    · have := mul_sq_sub_one_mono hq
       omega
-    · have := sl2_card_mono (show Q₀ + 1 ≤ Q by omega)
+    · have := mul_sq_sub_one_mono (show Q₀ + 1 ≤ Q by omega)
       omega
   interval_cases n
   · exact key 34 (by decide) (by decide)

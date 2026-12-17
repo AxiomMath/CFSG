@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzModel
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzSign
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAsmGlue
+import Certificates.Kernel.GMS78.W104
+import CFSG.Shared.Sporadic.Bridge.Common
 
 public section
 
@@ -64,7 +66,7 @@ end Words
 
 theorem czJ_eval :
     ∀ v ∈ czJRelRels, wordProd pi7Img v = 1 :=
-  fun v hv => (cz_jrel v hv).2
+  fun v hv => (CertificateChecks.KernelGMS78.W.czJRel_hold v hv).2
 
 section Relations
 
@@ -72,7 +74,7 @@ section Relations
 theorem czJ_eq_one {v : List (ℕ × Bool)} (hv : v ∈ czJRelRels) : wordProd pi7L v = 1 := by
   refine pi7ToJ_bijective.1 ?_
   rw [map_one, map_wordProd, wordProd_congr (y := pi7Img) fun l hl =>
-    pi7ToJ_pi7L ((cz_jrel v hv).1 l hl)]
+    pi7ToJ_pi7L ((CertificateChecks.KernelGMS78.W.czJRel_hold v hv).1 l hl)]
   exact czJ_eval v hv
 
 theorem czJRelCodes_eval {r : List ℕ} (hr : r ∈ czJRelCodes) : Sign.evalC czImg r = 1 := by
@@ -120,7 +122,7 @@ theorem czZ0_eq : czImg 0 ^ 2 = RuAsm.ruZ0 := by
     invNatWord (RuAsm.ruZ0Word.map fun l => (l.1.val, l.2))) (by
       unfold czJRelRels
       exact List.mem_append_right _ (List.mem_singleton.2 rfl))
-  rw [wordProd_append, wordProd_invNatWord, wordProd_substWord, wordProd_natWord,
+  rw [HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, wordProd_invNatWord, wordProd_substWord, wordProd_natWord,
     mul_inv_eq_one] at h
   have e : (fun i : Fin 7 => pi7L i.val) = fun i => (PresentedGroup.of i : Pi7) :=
     funext fun i => pi7L_of_lt i.2

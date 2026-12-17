@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lSpinIso
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lRowOmegaE
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lSpinBlock
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -134,7 +136,7 @@ theorem a2l_exists_sl2_elementary_plus {F : Type} [Field F] [Fintype F]
         φ (a2lNegOne E) ∈ center ↥(elementaryGroup (quadPlus 4 F)) := by
   have := Fintype.ofFinite (GaloisField 3 2)
   have hF9 : Fintype.card (GaloisField 3 2) = 9 := by
-    rw [← Nat.card_eq_fintype_card, CFSG.RankThree.PartTwo.Census.card_galoisField_three_two]
+    rw [← Nat.card_eq_fintype_card, card_galoisField_three_two]
   refine ⟨GaloisField 3 2, inferInstance, inferInstance,
     (a2lNineLevi hF3).codRestrict _ (a2lNineLevi_mem_elementary hF3), hF9, ?_, ?_⟩
   · intro a b h

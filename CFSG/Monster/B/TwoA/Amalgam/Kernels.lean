@@ -30,7 +30,7 @@ theorem E3_le_A8 :
 theorem Lgrp_le_Jhat :
     Lgrp ≤ Jhat := by
   rw [← centralizer_xhat]
-  exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 xhat_mem_A8_e0)
+  exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 Sp8.xhat_mem_A8)
 
 theorem Lgrp_le_Ntwo :
     Lgrp ≤ Ntwo :=

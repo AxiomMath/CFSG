@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.N143.SectionGroup
 public import CFSG.RankThree.PartOne.N143.Statements
 import CFSG.RankThree.PartOne.N143.CaseB1Theta
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,11 +37,6 @@ open scoped commutatorElement
     ∀ p : ℕ, p.Prime → 7 ≤ p → ∀ E : Subgroup X, CFSG.IsElementaryAbelian p E →
       Nat.card E = p ^ 3 → (Nat.card (torusWeyl E)).factorization 3 ≤ 1
 
-theorem evenLieType_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.Blueprint.EvenLieType X) : CFSG.Blueprint.EvenLieType Y := by
-  obtain ⟨t, n, f, hadm, hm⟩ := h
-  exact ⟨t, n, f, hadm, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩
-
 theorem not_dvd_card_ker_theta {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) :
     ¬ p ∣ Nat.card (QuotientGroup.mk' (aschbacherSolvableCore p X)).ker := by
   rw [QuotientGroup.ker_mk']
@@ -57,14 +55,14 @@ theorem simple_of_quasisimple_center_bot {Q : Type} [Group Q] (hq : CFSG.IsQuasi
 theorem item613_of_simple (hB : ThetaQuotientBookkeeping) (hS : Item613Simple) : Item613 := by
   intro _hSchreier H _ _ hK he p hp hp7 L hL E hE hcard hEL hex
   obtain ⟨S, hS1, hS2, hSL, hSθ, hEN, hSE⟩ := hex
-  have hLK : CFSG.IsKGroup ↥L := isKGroup_subgroup hK L
+  have hLK : CFSG.IsKGroup ↥L := IsKGroup.subgroup hK L
   have hLe : CFSG.Assembly.evenRank ↥L ≤ 3 :=
     (CFSG.RankThree.PartOne.Sec9A.evenRank_subgroup_le L).trans he
   have hq : CFSG.IsQuasisimple (↥L ⧸ aschbacherSolvableCore p ↥L) := hL.2.2
   obtain ⟨hZ, hQe⟩ := hB ↥L hLK hLe hL.1 p hp hp7 hq
   obtain ⟨⟨eZ⟩, hsimple, hnonab⟩ := simple_of_quasisimple_center_bot hq hZ
   have hQK : CFSG.IsKGroup (↥L ⧸ aschbacherSolvableCore p ↥L) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hLK _
+    IsKGroup.quotient hLK _
   have : Fact p.Prime := ⟨hp⟩
   have hEL' : IsElementaryAbelian p (E.subgroupOf L) := by
     have := hE
@@ -73,22 +71,22 @@ theorem item613_of_simple (hB : ThetaQuotientBookkeeping) (hS : Item613Simple) :
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv
   obtain ⟨hEa, hEc, hS2q, hSbot, hNq, hCq⟩ := section_data
     (QuotientGroup.mk' (aschbacherSolvableCore p ↥L)) hp (not_dvd_card_ker_theta hp)
-    hEL' (isPGroup_subgroupOf hSL hS2) (normalizer_subgroupOf_of_le hEN)
-    ((commutator_subgroupOf hSL hEL).trans (by rw [hSE]))
+    hEL' (LieType.Ree.isPGroup_subgroupOf hSL hS2) (normalizer_subgroupOf_of_le hEN)
+    ((rcs_commutator_subgroupOf hSL hEL).trans (by rw [hSE]))
     (by rw [QuotientGroup.ker_mk']; exact hSθ)
   have hEcard : p ^ 2 ≤ Nat.card ((E.subgroupOf L).map
       (QuotientGroup.mk' (aschbacherSolvableCore p ↥L))) := by
     rw [hEc, hcardE]
     exact hcard
   have h := hS _ hsimple hnonab hQK hQe p hp hp7 _ hEa hEcard ⟨_, hSbot, hS2q, hNq, hCq⟩
-  exact evenLieType_of_mulEquiv eZ.symm h
+  exact ComponentClassification.CatFC.evenLieType_transport eZ.symm h
 
 theorem kf64w_of_simple (hB : ThetaQuotientBookkeeping) (hS : KF64WSimple) : KF64W := by
   intro H _ _ hK he hperf p hp hp7 hq hEven E hE hcard _hex
   obtain ⟨hZ, hQe⟩ := hB H hK he hperf p hp hp7 hq
   obtain ⟨⟨eZ⟩, hsimple, hnonab⟩ := simple_of_quasisimple_center_bot hq hZ
   have hQK : CFSG.IsKGroup (H ⧸ aschbacherSolvableCore p H) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hK _
+    IsKGroup.quotient hK _
   have : Fact p.Prime := ⟨hp⟩
   have hEp : IsPGroup p E := by
     have := hE
@@ -100,7 +98,7 @@ theorem kf64w_of_simple (hB : ThetaQuotientBookkeeping) (hS : KF64WSimple) : KF6
     exact IsElementaryAbelian.map _
   have hEc : Nat.card (E.map (QuotientGroup.mk' (aschbacherSolvableCore p H))) = p ^ 3 := by
     rw [card_map_of_disjoint_ker _ hdis, hcard]
-  have h1 := hS _ hsimple hnonab hQK hQe (evenLieType_of_mulEquiv eZ hEven) p hp hp7 _ hEa hEc
+  have h1 := hS _ hsimple hnonab hQK hQe (ComponentClassification.CatFC.evenLieType_transport eZ hEven) p hp hp7 _ hEa hEc
   exact (torusWeyl_factorization_le _ hdis 3).trans h1
 
 end CFSG.RankThree.PartOne.N143

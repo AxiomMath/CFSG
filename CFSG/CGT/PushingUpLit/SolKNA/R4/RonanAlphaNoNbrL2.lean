@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanResS26FieldAut
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanResS26L2Arith
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanResS26L2Setup
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanResS26PGLCalc
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 

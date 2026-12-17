@@ -37,7 +37,7 @@ theorem le_centralizer_of_sup_pCoreOf_eq {K Q E U : Subgroup G} (hE : IsBTBlock 
     (hX : IsShortGroup ↥E) (hU2 : IsPGroup 2 U) (hUN : U ≤ Subgroup.normalizer (E : Set G))
     (hsup : E ⊓ Subgroup.centralizer (U : Set G) ⊔ pCoreOf 2 E = E) :
     E ≤ Subgroup.centralizer (U : Set G) := by
-  have hW : oTwoIn E = pCoreOf 2 E := Glue.oTwoIn_eq_pCoreOf' E
+  have hW : oTwoIn E = pCoreOf 2 E := BHS6.oTwoIn_eq_pCoreOf E
   have hab : ∀ x ∈ oTwoIn E, ∀ y ∈ oTwoIn E, x * y = y * x := by
     rw [hW]; exact hE.elemAbelian.1
   have hperf : ⁅oTwoIn E, E⁆ = oTwoIn E := by
@@ -45,7 +45,7 @@ theorem le_centralizer_of_sup_pCoreOf_eq {K Q E U : Subgroup G} (hE : IsBTBlock 
   set D : Subgroup G := E ⊓ Subgroup.centralizer (U : Set G) with hDdef
   have hsup' : D ⊔ pCoreOf 2 E = E := by rw [hDdef]; exact hsup
   have hDN : D ≤ Subgroup.normalizer (oTwoIn E : Set G) := fun x hx =>
-    CFSG.CGT.PushingUpLit.normalizer_le_normalizer_oTwoIn E (Subgroup.le_normalizer hx.1)
+    ThreeFromEight.normalizer_le_normalizer_oTwoIn E (Subgroup.le_normalizer hx.1)
   have hmem : ∀ e ∈ E, ∃ d ∈ D, ∃ r ∈ oTwoIn E, d * r = e := by
     intro e he
     have he' : e ∈ (D : Set G) * (oTwoIn E : Set G) := by

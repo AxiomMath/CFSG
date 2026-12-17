@@ -169,17 +169,6 @@ theorem mem_mrange_of_mem_e6SylL {A : List ℕ} (hA : A ∈ e6SylL ()) :
   obtain ⟨ω, -, rfl⟩ := hB
   exact ⟨_, e6WeylMat_wordProd ω⟩
 
-theorem card_weylGroup_E6' :
-    Nat.card (WeylGroup Tag.E6) = 51840 := by
-  have : Fintype (WeylGroup Tag.E6) := Fintype.ofFinite _
-  exact CFSG.RankThree.Chevalley.E6_weyl_length_polynomial.2
-
-theorem factorization_51840 : (51840 : ℕ).factorization 3 = 4 := by
-  have h : (51840 : ℕ) = 3 ^ 4 * 640 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.prime_three.factorization_pow, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem card_le_729 (X : Set (Fin 6 → ZMod 3)) : Nat.card X ≤ 3 ^ 6 := by
   calc Nat.card X ≤ Nat.card (Set.univ : Set (Fin 6 → ZMod 3)) :=
         Nat.card_mono (Set.toFinite _) (Set.subset_univ _)

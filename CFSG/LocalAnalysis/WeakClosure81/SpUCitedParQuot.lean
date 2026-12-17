@@ -12,16 +12,6 @@ open CFSG.Quasithin Subgroup
 
 variable {G Q : Type} [Group G] [Group Q]
 
-private lemma spUCitedParQuot_conjSubgroup_map (π : G →* Q) (K : Subgroup G) (g : G) :
-    (conjSubgroup K g).map π = conjSubgroup (K.map π) (π g) := by
-  have hhom : (MulAut.conj ((π g)⁻¹)).toMonoidHom.comp π
-      = π.comp (MulAut.conj (g⁻¹)).toMonoidHom := by
-    ext y
-    simp
-  unfold conjSubgroup
-  simp only [Subgroup.map_map]
-  rw [hhom]
-
 theorem spUCited_rootParabolic_map [Finite G] (π : G →* Q) (hπ : Function.Surjective π)
     (hker : π.ker ≤ Subgroup.center G) (hodd : ¬ 2 ∣ Nat.card π.ker)
     {R Sy X₂ Pα : Subgroup G} {e : ℕ} (hR : IsPGroup 2 R) (hPα : π.ker ≤ Pα)

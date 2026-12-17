@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.QuasithinUnique CFSG.ABGLocalTools
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem map_conj_eq_self_of_mem {D : Subgroup G} {k : G} (hk : k ∈ D) :
-    D.map (MulAut.conj k).toMonoidHom = D := by
-  refine le_antisymm ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact D.mul_mem (D.mul_mem hk hx) (D.inv_mem hk)
-  · intro x hx
-    refine ⟨k⁻¹ * x * k, D.mul_mem (D.mul_mem (D.inv_mem hk) hx) hk, ?_⟩
-    change k * (k⁻¹ * x * k) * k⁻¹ = x
-    group
 
 theorem exists_conj_le_of_odd_index [Finite G] {D K R : Subgroup G} (hKD : K ≤ D)
     (hodd : ¬ 2 ∣ K.relIndex D) (hR : IsSylowTwoOf R D) :
@@ -45,7 +36,7 @@ theorem hasTwoGen_of_odd_index [Finite G] {D X Y R : Subgroup G} (hXD : X < D) (
     ∃ X' Y' : Subgroup G, R ≤ X' ∧ R ≤ Y' ∧ X' < D ∧ Y' < D ∧ X' ⊔ Y' = D := by
   have hXYD : X ⊓ Y ≤ D := inf_le_left.trans hXD.le
   obtain ⟨k, hk, hRk⟩ := exists_conj_le_of_odd_index hXYD hodd hR
-  have hD := map_conj_eq_self_of_mem hk
+  have hD := map_conj_self_of_mem hk
   have hinj : Function.Injective (MulAut.conj k).toMonoidHom := (MulAut.conj k).injective
   have hmem : ∀ Z : Subgroup G, (∀ x ∈ R, k⁻¹ * x * k ∈ Z) → R ≤ Z.map (MulAut.conj k).toMonoidHom := by
     intro Z hZ x hx

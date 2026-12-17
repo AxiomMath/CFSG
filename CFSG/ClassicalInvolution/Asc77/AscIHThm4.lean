@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscIHD4
 public import CFSG.ClassicalInvolution.Asc77.AscIHExact
 public import CFSG.ClassicalInvolution.Asc77.AscIHTwin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -44,10 +45,10 @@ theorem thm4Below_of_citBelow {n : ℕ} (hn : CITBelowU p f n) : Thm4Below p f n
       rw [hD4'] at h
       exact absurd h.1 (by decide)
     have hcardR : Nat.card R = Nat.card SL(2, GaloisField p f) := by
-      rw [← natCard_map_of_injOn (D.hom i) (D.injOn_fund i hne hR), ← hKR]
+      rw [← card_map_of_ker (D.hom i) (D.injOn_fund i hne hR), ← hKR]
       exact natCard_member hΩ hK
     have hcardS : Nat.card S = Nat.card SL(2, GaloisField p f) := by
-      rw [← natCard_map_of_injOn (D.hom i) (D.injOn_fund i hne hS), ← hJS]
+      rw [← card_map_of_ker (D.hom i) (D.injOn_fund i hne hS), ← hJS]
       exact natCard_member hΩ hJ
     exact d4OrdersDiffer p (D.tag i) (D.rank i) (D.exp i) hD4' (D.admissible i) R hR S hS hconj
       (hcardR.trans hcardS.symm)

@@ -145,3 +145,98 @@ theorem mem_stabilizer_iff_apply {n : ℕ} {g : Equiv.Perm (Fin n)} {b : Fin n} 
   rw [MulAction.mem_stabilizer_iff, Equiv.Perm.smul_def]
 
 end CFSG.Sporadic.Bridge
+
+end
+
+namespace CFSG.Timmesfeld.Moufang.P3
+
+public theorem wordProd_cons_true {M : Type*} [Group M] (x : ℕ → M) (k : ℕ) (v : List (ℕ × Bool)) :
+    CFSG.Sporadic.Bridge.wordProd x ((k, true) :: v) = x k * CFSG.Sporadic.Bridge.wordProd x v := by
+  simp [CFSG.Sporadic.Bridge.wordProd]
+
+end CFSG.Timmesfeld.Moufang.P3
+
+namespace CFSG.Quasithin
+open CFSG.Sporadic.Bridge
+
+public theorem wordProd_mem_pred {G : Type*} [Group G] {K : Subgroup G} {x : ℕ → G} {P : ℕ → Prop}
+    (hx : ∀ i, P i → x i ∈ K) {w : List (ℕ × Bool)} (hw : ∀ l ∈ w, P l.1) :
+    wordProd x w ∈ K := by
+  induction w with
+  | nil => exact K.one_mem
+  | cons l w ih =>
+    simp only [wordProd, List.map_cons, List.prod_cons] at ih ⊢
+    refine K.mul_mem ?_ (ih fun l' hl' => hw l' (List.mem_cons_of_mem _ hl'))
+    split
+    · exact hx _ (hw l List.mem_cons_self)
+    · exact K.inv_mem (hx _ (hw l List.mem_cons_self))
+
+end CFSG.Quasithin
+
+namespace CFSG.ComponentClassification.GMS78.RuCz
+open CFSG.Sporadic.Bridge
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append {G : Type*} [Group G] (x : ℕ → G) (v w : List (ℕ × Bool)) :
+    wordProd x (v ++ w) = wordProd x v * wordProd x w := by
+  simp only [wordProd, List.map_append, List.prod_append]
+
+end CFSG.ComponentClassification.GMS78.RuCz
+
+namespace CFSG.Sporadic.Bridge.B
+
+public theorem wordProd_flatten_replicate {G : Type*} [Group G] (g : ℕ → G) (base : List (ℕ × Bool))
+    (k : ℕ) : wordProd g (List.replicate k base).flatten = wordProd g base ^ k := by
+  induction k with
+  | zero => simp [wordProd]
+  | succ k ih =>
+    rw [List.replicate_succ, List.flatten_cons]
+    simp only [wordProd, List.map_append, List.prod_append] at ih ⊢
+    rw [ih, pow_succ']
+
+end CFSG.Sporadic.Bridge.B
+
+namespace CFSG.Quasithin.M12Amal
+open CFSG.Sporadic.Bridge
+
+public theorem wordProd_congr {G : Type*} [Group G] {x y : ℕ → G} (w : List (ℕ × Bool))
+    (h : ∀ l ∈ w, x l.1 = y l.1) : wordProd x w = wordProd y w := by
+  induction w with
+  | nil => rfl
+  | cons l w ih =>
+    simp only [wordProd, List.map_cons, List.prod_cons] at ih ⊢
+    rw [h l (by simp), ih (fun l' hl' => h l' (by simp [hl']))]
+
+end CFSG.Quasithin.M12Amal
+
+namespace CFSG.ComponentClassification.GMS78.RuCz
+open CFSG.Sporadic.Bridge
+
+public theorem wordProd_congr {G : Type*} [Group G] {x y : ℕ → G} {w : List (ℕ × Bool)}
+    (h : ∀ l ∈ w, x l.1 = y l.1) : wordProd x w = wordProd y w := by
+  induction w with
+  | nil => rfl
+  | cons l w ih =>
+    simp only [wordProd, List.map_cons, List.prod_cons] at ih ⊢
+    rw [ih fun l' hl' => h l' (List.mem_cons_of_mem _ hl'), h l List.mem_cons_self]
+
+end CFSG.ComponentClassification.GMS78.RuCz
+
+namespace CFSG.ComponentClassification.GMS78.RuPi7
+open CFSG.Sporadic.Bridge
+
+public theorem lift_mk_eq_wordProd {G : Type*} [Group G] {m : ℕ} (x : ℕ → G) (w : List (Fin m × Bool)) :
+    FreeGroup.lift (fun i : Fin m => x i.val) (FreeGroup.mk w) =
+      wordProd x (w.map fun l => (l.1.val, l.2)) := by
+  induction w with
+  | nil => rfl
+  | cons l w ih =>
+    rw [show FreeGroup.mk (l :: w) = FreeGroup.mk [l] * FreeGroup.mk w from rfl, map_mul, ih]
+    obtain ⟨i, s⟩ := l
+    cases s
+    · rw [show FreeGroup.mk [(i, false)] = (FreeGroup.of i)⁻¹ from rfl, map_inv,
+        FreeGroup.lift_apply_of]
+      simp [wordProd]
+    · rw [show FreeGroup.mk [(i, true)] = FreeGroup.of i from rfl, FreeGroup.lift_apply_of]
+      simp [wordProd]
+
+end CFSG.ComponentClassification.GMS78.RuPi7

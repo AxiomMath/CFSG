@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPBorel
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPFit
 import CFSG.Adapters.LieModelOrders
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPShape
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,10 +16,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
   (IsL2 IsSz IsL3 IsU3 IsSp4 IsU4 IsU5 IsOmega8m Is3D4 IsAlt IsSL3 Bar2 OInf Opp)
 
 variable {Q : Type} [Group Q] [Finite Q] {T A B R L₀ : Subgroup Q}
-
-private theorem wc819pq_card_isL2 {X : Type} [Group X] (h : IsL2 X 2) : Nat.card X = 60 := by
-  rw [CFSG.Blueprint.LieModel.card_eq_lieOrd (by norm_num) h]
-  decide
 
 theorem Cfg813.inf_ne_bot (hF0 : OddSchurMultiplierFact) (hF1 : InvolutionCentralizerFact)
     (hF2 : FourGroupInnerFact) (h : Cfg813 T A B R L₀) {J : Subgroup Q}
@@ -42,19 +40,6 @@ theorem Cfg813.inf_ne_bot (hF0 : OddSchurMultiplierFact) (hF1 : InvolutionCentra
   exact hSne₁ ((Subgroup.map_eq_bot_iff_of_injective (T ⊓ J₁)
     (f := (MulAut.conj t⁻¹).toMonoidHom) (MulAut.conj t⁻¹).injective).mp hbot)
 
-
-private theorem wc819pq_eq_of_isSylowIn_ge {H P K : Subgroup Q} (hP : IsSylowIn 2 P H)
-    (hKH : K ≤ H) (hK : IsPGroup 2 K) (hPK : P ≤ K) : K = P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine (Subgroup.eq_of_le_of_card_ge hPK ?_).symm
-  rw [hP.card_eq]
-  obtain ⟨j, hj⟩ := hK.exists_card_eq
-  rw [hj]
-  refine Nat.pow_le_pow_right (by norm_num) ?_
-  have hdvd : 2 ^ j ∣ Nat.card H := by
-    rw [← hj]
-    exact Subgroup.card_dvd_of_le hKH
-  exact (Nat.prime_two.pow_dvd_iff_le_factorization (Nat.card_pos (α := ↥H)).ne').mp hdvd
 
 omit [Finite Q] in
 private theorem wc819pq_exists_mul_sup_of_commute {A C : Subgroup Q}
@@ -165,7 +150,7 @@ private theorem wc819pq_sup_components_inf_le (hF0 : OddSchurMultiplierFact)
         (Subgroup.le_normalizer : (T ⊓ a.1) ≤
           Subgroup.normalizer ((T ⊓ a.1 : Subgroup Q) : Set Q))
     have hsup_eq : K ⊔ (T ⊓ a.1) = T ⊓ a.1 :=
-      wc819pq_eq_of_isSylowIn_ge hS_H0 hKleH0 hK2 le_sup_right
+      wc813pbor_eq_of_isSylowIn_ge hS_H0 hKleH0 hK2 le_sup_right
     have hK_le : K ≤ T ⊓ a.1 := by
       rw [← hsup_eq]
       exact le_sup_left
@@ -223,13 +208,6 @@ theorem Cfg813.inf_layer_inf_B_le_iSup (hF0 : OddSchurMultiplierFact)
 private def wc819pq_oddSet (P : Subgroup Q) : Set (Subgroup Q) :=
   {Q' | ⊥ ≤ Q' ∧ Q' ≤ P ∧ (Q'.subgroupOf P).Normal ∧ Odd (Q'.relIndex P)}
 
-omit [Finite Q] in
-private theorem wc819pq_relIndex_sup_eq {T D : Subgroup Q}
-    (hT : T ≤ Subgroup.normalizer (D : Set Q)) : D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
-
 private theorem wc819pq_not_two_dvd_relIndex_inf {T H D : Subgroup Q} [Finite T]
     (hTH : T ≤ H) (hDH : D ≤ H) (hT : ¬ 2 ∣ T.relIndex H)
     (hTD : T ≤ Subgroup.normalizer (D : Set Q)) :
@@ -239,7 +217,7 @@ private theorem wc819pq_not_two_dvd_relIndex_inf {T H D : Subgroup Q} [Finite T]
   have h2 : (T ⊓ D).relIndex D * D.relIndex (T ⊔ D) = (T ⊓ D).relIndex (T ⊔ D) :=
     Subgroup.relIndex_mul_relIndex (H := T ⊓ D) (K := D) (L := T ⊔ D) inf_le_right le_sup_right
   have h3 : D.relIndex (T ⊔ D) = (T ⊓ D).relIndex T :=
-    (wc819pq_relIndex_sup_eq hTD).trans (Subgroup.inf_relIndex_left T D).symm
+    (relIndex_sup_right_of_le_normalizer hTD).trans (Subgroup.inf_relIndex_left T D).symm
   have h4 : 0 < (T ⊓ D).relIndex T :=
     Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := ((T ⊓ D).subgroupOf T)))
   have h5 : (T ⊓ D).relIndex D = T.relIndex (T ⊔ D) := by
@@ -499,12 +477,12 @@ theorem Cfg813.inf_layer_inf_B_le_normalizer (hF0 : OddSchurMultiplierFact)
           simpa using this
         exact mul_inv_eq_one.mp h2
       have hLcard : Nat.card ↥L = 60 := by
-        have hXcard : Nat.card X = 60 := wc819pq_card_isL2 hXL2
+        have hXcard : Nat.card X = 60 := wcgapsl_card_of_isL2 hXL2
         have e : ↥L ≃* X := MulEquiv.ofBijective φ ⟨hφinj, hφsurj⟩
         rw [← hXcard]
         exact Nat.card_congr e.toEquiv
       obtain ⟨Y, hYgrp, ψ, hψsurj, hψker, hYL2⟩ := hc
-      have hYcard : Nat.card Y = 60 := wc819pq_card_isL2 hYL2
+      have hYcard : Nat.card Y = 60 := wcgapsl_card_of_isL2 hYL2
       have hKY : Nat.card Y ≤ Nat.card ↥K := Nat.card_le_card_of_surjective ψ hψsurj
       have hKcard : Nat.card ↥K = 60 := by
         refine le_antisymm ?_ ?_

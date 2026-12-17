@@ -43,13 +43,13 @@ theorem PartnerPatternMinus.of_conj {m : ℕ} {Ω : Set (Subgroup G)} (hΩ : Con
       ∃ W, LinearBlockStandardPair (GaloisField p f) W β (conjSub y (j a))) :
     PartnerPatternMinus p f m Ω K β t :=
   ⟨fun a => conjSub y (j a), fun a => commutes_conjSub_of_mem_normalizer hy (hjK a),
-    fun a => le_antisymm (commutator_self_le _) (conjSub_perfect (hjperf a).ge y),
+    fun a => le_antisymm (Subgroup.commutator_le_self _) (conjSub_perfect (hjperf a).ge y),
     fun a ha => hΩ y _ (hjΩ a ha), hfix,
     fun a b hab u hu v hv => (Commutes.conjSub (fun x hx y' hy' => hjc a b hab x hx y' hy') y) u hu
       v hv,
     fun a b hab hb => by
       obtain ⟨W, hW⟩ := hjp a b hab hb
-      exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW y⟩,
+      exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW y⟩,
     fun a b ha hb => by
       obtain ⟨W, hW⟩ := hjtw a b ha hb
       exact ⟨_, twistedB2BlockPair_map _ hW (MulAut.conj y).toMonoidHom (MulAut.conj y).injective⟩,

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23AutH
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Zeta
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23MX
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

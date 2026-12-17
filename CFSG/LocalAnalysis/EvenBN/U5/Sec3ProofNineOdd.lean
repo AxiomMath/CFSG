@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedPartsB
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -55,7 +56,7 @@ theorem sec39_odd (_hp : d.CaseHyp) (_k : d.Know92) (_he : d.Sec39e)
   set Y := centralizerSection (d.D ⊔ d.M₁) d.D with hY
   have hDY : d.D ≤ Y := by
     intro y hy
-    refine ⟨le_normalizer (mem_sup_left hy), le_normalizer hy, fun x hx => ?_⟩
+    refine ⟨le_normalizer (Subgroup.mem_sup_left hy), le_normalizer hy, fun x hx => ?_⟩
     have hxN := hXN hx
     have h1 : x⁻¹ * y * x ∈ d.D := by
       have := (mem_normalizer_iff.1 (inv_mem hxN) y).1 hy
@@ -67,7 +68,7 @@ theorem sec39_odd (_hp : d.CaseHyp) (_k : d.Know92) (_he : d.Sec39e)
     intro y hy
     obtain ⟨-, hyN, hyx⟩ := hy
     have hc := S3e3.proj_mem_centralizer_of_mem_section (X := d.M₁) hMN hyN
-      (fun x hx => hyx x (mem_sup_right hx))
+      (fun x hx => hyx x (Subgroup.mem_sup_right hx))
     rw [hl.centralizer_eq] at hc
     exact mem_lift_of_proj_mem (x := ⟨y, hyN⟩) hc
   have hmul : d.D.relIndex Y * Y.relIndex (lift (OD d)) = d.D.relIndex (lift (OD d)) :=

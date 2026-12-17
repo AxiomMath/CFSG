@@ -2,6 +2,8 @@ module
 
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -155,11 +157,6 @@ theorem sub_smul_one_mulVec_of_eigen {T : Matrix (Fin 2) (Fin 2) K} {μ : K} {v 
     (T - a • (1 : Matrix (Fin 2) (Fin 2) K)) *ᵥ v = (μ - a) • v := by
   rw [sub_mulVec, smul_mulVec, one_mulVec, h, sub_smul]
 
-theorem eq_one_of_pow_char_pow_eq_one {p : ℕ} [Fact p.Prime] [CharP K p] {x : K} {k : ℕ}
-    (h : x ^ p ^ k = 1) : x = 1 := by
-  have : (x - 1) ^ p ^ k = 0 := by rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (pow_ne_zero k (Fact.out : p.Prime).ne_zero) |>.mp this)
-
 theorem exists_smul_eq_of_eigen {T : Matrix (Fin 2) (Fin 2) K} {a : K}
     (hT : T ≠ a • (1 : Matrix (Fin 2) (Fin 2) K)) {v u : Fin 2 → K} (hv0 : v ≠ 0)
     (hv : T *ᵥ v = a • v) (hu : T *ᵥ u = a • u) : ∃ c : K, u = c • v :=
@@ -282,19 +279,6 @@ theorem mk_eq_one_iff_exists_scalar {g : GL (Fin 2) K} :
   rw [ProjGenLinGroup.mk_eq_one, GeneralLinearGroup.center_eq_range_scalar]
   exact ⟨fun ⟨u, hu⟩ => ⟨u, hu.symm⟩, fun ⟨u, hu⟩ => ⟨u, hu.symm⟩⟩
 
-theorem ne_smul_one_of_mk_ne_one {g : GL (Fin 2) K} (hg : ProjGenLinGroup.mk g ≠ 1) (c : K) :
-    (g : Matrix (Fin 2) (Fin 2) K) ≠ c • 1 := by
-  intro hc
-  apply hg
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    have := g.isUnit.ne_zero
-    rw [hc, zero_smul] at this
-    exact this rfl
-  refine mk_eq_one_iff_exists_scalar.mpr ⟨Units.mk0 c hc0, Units.ext ?_⟩
-  rw [hc]
-  simp [GeneralLinearGroup.scalar, Matrix.smul_one_eq_diagonal, Matrix.scalar_apply]
-
 theorem exists_mk_eq_and_pow_eq_one [IsAlgClosed K] {h : PGL(Fin 2, K)} {n : ℕ} (hn : 0 < n)
     (hh : h ^ n = 1) : ∃ T : GL (Fin 2) K, ProjGenLinGroup.mk T = h ∧ T ^ n = 1 := by
   obtain ⟨g, rfl⟩ := ProjGenLinGroup.mk_surjective h
@@ -335,7 +319,7 @@ theorem projective_coprime_prime_fixed_points [IsAlgClosed K] {p r : ℕ} (hp : 
   have hTr : (T : Matrix (Fin 2) (Fin 2) K) ^ r = 1 := by
     rw [← Units.val_pow_eq_pow_val, hT, Units.val_one]
   obtain ⟨v, w, hv0, hw0, hdet, hfix⟩ :=
-    exists_eigen_pair_of_pow_eq_one hrK hTr (ne_smul_one_of_mk_ne_one hne)
+    exists_eigen_pair_of_pow_eq_one hrK hTr (nonscalar_of_ne_one hne)
   refine ⟨Projectivization.mk K v hv0, Projectivization.mk K w hw0,
     (mk_ne_mk_iff_pairDet_ne_zero hv0 hw0).mpr hdet, fun z => ?_⟩
   induction z using Projectivization.ind with
@@ -351,7 +335,7 @@ theorem projective_p_element_fixed_point [IsAlgClosed K] {p : ℕ} (hp : p.Prime
   have hTk : (T : Matrix (Fin 2) (Fin 2) K) ^ p ^ k = 1 := by
     rw [← Units.val_pow_eq_pow_val, hT, Units.val_one]
   have hT1 : (T : Matrix (Fin 2) (Fin 2) K) ≠ 1 := by
-    simpa using ne_smul_one_of_mk_ne_one hne 1
+    simpa using nonscalar_of_ne_one hne 1
   obtain ⟨hTp, v, hv0, hfix⟩ := exists_unique_eigenline_of_pow_char_pow_eq_one hTk hT1
   refine ⟨orderOf_eq_prime ?_ hne, Projectivization.mk K v hv0, ?_, fun z hz => ?_⟩
   · rw [← map_pow]

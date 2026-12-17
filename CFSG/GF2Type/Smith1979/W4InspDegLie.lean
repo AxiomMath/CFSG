@@ -4,6 +4,7 @@ public import CFSG.GF2Type.Smith1979.W4InspDefs
 public import CFSG.GF2Type.Smith1979.W4InspOrd
 public import CFSG.LargeExtraspecial.S12InspFamESp
 public import CFSG.LargeExtraspecial.S12I4MMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -63,7 +64,7 @@ theorem fuseCert_of_sp_four (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g
     have hfix := (mem_fixSub12.mp ((hmemN n).mp hn)) _ haW
     have hnN := (mem_normalizer_Lbar_iff_fix haQ hne (by omega) hnM).mpr hfix
     rw [hLdef]
-    exact s12_mem_normalizer_comap ψ hnN
+    exact mem_normalizer_comap ψ hnN
   have hcommL : ∀ {x y : S.O}, x ∈ S.Lbar g → y ∈ S.Lbar g → x * y = y * x := fun hx hy =>
     congrArg Subtype.val ((S.isElementaryAbelian_Lbar haQ).is_comm.comm ⟨_, hx⟩ ⟨_, hy⟩)
   have hLC : L ≤ centralizer {T} := fun ℓ hℓ => by

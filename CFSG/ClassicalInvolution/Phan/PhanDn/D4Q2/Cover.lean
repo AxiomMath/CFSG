@@ -17,14 +17,10 @@ open CFSG.Sporadic.SuzRecog.ElimCert
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {σ : K ≃+* K}
 
-theorem compGraph_connected_triangulable (hσ : IsUnitaryInvolution σ) (hK : Nat.card K = 4) :
-    (compGraph σ).Connected ∧ CFSG.Monster.B.Recog.Triangulable (compGraph σ) :=
-  Certificates.certificate709441 hσ hK
-
 theorem flagGraph_three_connected_triangulable (hσ : IsUnitaryInvolution σ)
     (hK : Nat.card K = 4) :
     (flagGraph σ 3).Connected ∧ CFSG.Monster.B.Recog.Triangulable (flagGraph σ 3) :=
-  flagGraph_three_of_compGraph hσ hK (compGraph_connected_triangulable hσ hK).1
-    (compGraph_connected_triangulable hσ hK).2
+  flagGraph_three_of_compGraph hσ hK (Certificates.certificate709441 hσ hK).1
+    (Certificates.certificate709441 hσ hK).2
 
 end CFSG.ClassicalInvolution.PhanDn.D4Q2

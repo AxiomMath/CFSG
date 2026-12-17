@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.List93Facts
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointExoticRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallTits
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.ExcTits
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -49,7 +50,7 @@ theorem tits_holds : ∀ (S : Type) [Group S] [Finite S], catalogIs S titsIdx �
       CFSG.HardMathSupport.Timmesfeld.Tables.Census.reeTitsModel_tits_of_equiv e
     obtain ⟨eT⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv S 2 1 hR
     have hZ : Subgroup.center S = ⊥ :=
-      CFSG.StandardType.TableBExcSmallRest.center_eq_bot_of_mulEquiv eT
+      GorensteinWalter.center_eq_bot_of_mulEquiv eT
         CFSG.Sporadic.Schreier.Tits.titsD_center
     refine ⟨fun E hE => ?_, fun E hE => ?_⟩
     · exact CFSG.StandardType.TableBExcSmallRest.card_lt_of_subset_inn (p := 3) (k := 3) hZ

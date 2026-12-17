@@ -4,6 +4,7 @@ public import CFSG.CGT.Timmesfeld75.OddCenter
 public import CFSG.Foundations.SteinbergCADefinitionNodes
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.BarSubBar2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeBasics
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -151,7 +152,7 @@ theorem isComponentOf_barSub {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     simp
   have hKstab : K ≤ stabTil ⊥ A := hKN.trans (le_inf hAN hNbot)
   have hsubK : IsSubnormal K c.N :=
-    A3.subnormal_trans hK.1 (Ctx23L.N_facts c h208 h1930).2.2.1
+    GLTheoremA.I142N.isSubnormal_trans' hK.1 (Ctx23L.N_facts c h208 h1930).2.2.1
   refine ⟨barSub_mono ⊥ A hA hKN, ?_, ?_⟩
   · exact TwelveTwentyThree.isSubnormal_barSub (V₀ := ⊥) hA hsubK
   · exact TwelveTwentyThree.isQuasisimple_barSub (V₀ := ⊥) hA hKstab hK.2.2
@@ -276,7 +277,7 @@ theorem isSL3_barSub {A K : Subgroup G} (hA : IsElemAbelian 2 A)
     CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hqC hnt
   refine ⟨(CFSG.Foundations.SteinbergCA.quasisimple_iff ↥(barSub ⊥ A hA K)).2.2.1.mp
     (CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hqC (φ := q) hq hnt), ?_⟩
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hqC hq hker) h.2
 
 omit [Finite G] in
@@ -297,7 +298,7 @@ theorem isSU3_barSub {A K : Subgroup G} (hA : IsElemAbelian 2 A)
     CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hqC hnt
   refine ⟨(CFSG.Foundations.SteinbergCA.quasisimple_iff ↥(barSub ⊥ A hA K)).2.2.1.mp
     (CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hqC (φ := q) hq hnt), ?_⟩
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hqC hq hker) h.2
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

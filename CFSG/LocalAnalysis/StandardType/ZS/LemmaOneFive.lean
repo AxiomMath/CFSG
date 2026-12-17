@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.LemmaOneTwo
 import CFSG.LocalAnalysis.StandardType.ZS.LemmaOneFour
 import CFSG.LocalAnalysis.StandardType.ZS.LemmaOneFiveLift
 import CFSG.LocalAnalysis.StandardType.ZS.LemmaOneFiveConj
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -83,31 +84,6 @@ theorem conj_mem_kerSection {F : Subgroup (U ≃ₗ[ZMod p] U)} {f t : U ≃ₗ[
     rw [map_sub]; simp]
   exact h2
 
-private theorem reflGen_closure_insert {H : Subgroup (U ≃ₗ[ZMod p] U)}
-    {a : U ≃ₗ[ZMod p] U} (hH : ReflGen p H) (ha : IsRefl p a) :
-    ReflGen p (Subgroup.closure (insert a (H : Set (U ≃ₗ[ZMod p] U)))) := by
-  unfold ReflGen
-  set F := Subgroup.closure (insert a (H : Set (U ≃ₗ[ZMod p] U))) with hFdef
-  have hmem : a ∈ F := by
-    rw [hFdef]
-    exact Subgroup.subset_closure (Set.mem_insert a _)
-  have hHmem : H ≤ F := by
-    intro h hh
-    rw [hFdef]
-    exact Subgroup.subset_closure (Set.mem_insert_of_mem a hh)
-  have hS : H ≤ Subgroup.closure {t : U ≃ₗ[ZMod p] U | t ∈ F ∧ IsRefl p t} := by
-    rw [hH]
-    refine (Subgroup.closure_le _).mpr ?_
-    rintro t ⟨htH, htr⟩
-    exact Subgroup.subset_closure ⟨hHmem htH, htr⟩
-  refine le_antisymm ?_ ((Subgroup.closure_le _).mpr fun _ hx => hx.1)
-  rw [hFdef]
-  refine (Subgroup.closure_le _).mpr ?_
-  intro x hx
-  rcases Set.mem_insert_iff.mp hx with rfl | hx
-  · exact Subgroup.subset_closure ⟨hmem, ha⟩
-  · exact hS hx
-
 private theorem commutatorSpace_closure_insert [Module.Finite (ZMod p) U]
     {H : Subgroup (U ≃ₗ[ZMod p] U)} (a : U ≃ₗ[ZMod p] U) :
     HardMathSupport.Kantor79.commutatorSpace
@@ -164,7 +140,7 @@ private theorem not_movedSpace_le_of_maximal (hp : p ≠ 2) [Module.Finite (ZMod
     rw [hsup, sup_eq_left.mpr hmov]
   have hFgen : ReflGen p F := by
     rw [hF]
-    exact reflGen_closure_insert hH ha
+    exact ImpExtStd.zsnc_reflGen_closure_insert hH ha
   have hFisR : IsRGroup p F := ⟨hFgen, hFt⟩
   have hirr : IrredOnSection F ⊥ (HardMathSupport.Kantor79.commutatorSpace F) := by
     intro X _ hXVF hXinv
@@ -235,12 +211,6 @@ private theorem finrank_commutatorSpace_eq_succ [Module.Finite (ZMod p) U] {l : 
     (HardMathSupport.Kantor79.commutatorSpace H) (HardMathSupport.Kantor79.movedSpace a)
   rw [hinf, finrank_bot, add_zero, hHs.2.1, hline] at hsum
   exact hsum
-
-private theorem le_of_eq_closure_insert {F H : Subgroup (U ≃ₗ[ZMod p] U)}
-    {a : U ≃ₗ[ZMod p] U} (hF : F = Subgroup.closure (insert a (H : Set (U ≃ₗ[ZMod p] U)))) :
-    H ≤ F := by
-  rw [hF]
-  exact fun h hh => Subgroup.subset_closure (Set.mem_insert_of_mem a hh)
 
 private theorem mem_of_eq_closure_insert {F H : Subgroup (U ≃ₗ[ZMod p] U)}
     {a : U ≃ₗ[ZMod p] U} (hF : F = Subgroup.closure (insert a (H : Set (U ≃ₗ[ZMod p] U)))) :
@@ -493,7 +463,7 @@ private theorem isDegenerate_of_not_irredOnSection (hp : p ≠ 2) [Module.Finite
     IsDegenerate F H := by
   have hHF : H ≤ F := le_of_eq_closure_insert hF
   have haF : a ∈ F := mem_of_eq_closure_insert hF
-  have hFgen : ReflGen p F := by rw [hF]; exact reflGen_closure_insert hH ha
+  have hFgen : ReflGen p F := by rw [hF]; exact ImpExtStd.zsnc_reflGen_closure_insert hH ha
   have hW := degenerate_inf_finrank hp hF hFt ha hH hHs haC hnot hdim hirr
   obtain ⟨F₁, hF₁F, hF₁gen, hF₁l, hlift⟩ :=
     exists_reflGen_lift hp htab hFgen hHF hHs hd hdim hW
@@ -515,7 +485,7 @@ theorem splitSupport_succ_or_degenerate (hp : p ≠ 2) [Module.Finite (ZMod p) U
     Module.finrank (ZMod p) (HardMathSupport.Kantor79.commutatorSpace F) = l + 1 ∧
       (SplitSupport F (l + 1) ∨ IsDegenerate F H) := by
   have hHF : H ≤ F := le_of_eq_closure_insert hF
-  have hFgen : ReflGen p F := by rw [hF]; exact reflGen_closure_insert hH ha
+  have hFgen : ReflGen p F := by rw [hF]; exact ImpExtStd.zsnc_reflGen_closure_insert hH ha
   have hnot : ¬ HardMathSupport.Kantor79.movedSpace a ≤
       HardMathSupport.Kantor79.commutatorSpace H :=
     not_movedSpace_le_of_maximal hp htab hF hFt ha hH hHs hmax hd haH

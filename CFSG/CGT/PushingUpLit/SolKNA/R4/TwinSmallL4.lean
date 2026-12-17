@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallBlock
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallMain
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L4
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -20,17 +22,17 @@ theorem twin_false_l4Ne3 {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgro
     {S : Sylow 2 R} {t : Y} (h : PerpHypR r n Y R S t)
     (hF : SmallL4Ne3 ↥(genFittingFStar Y)) : False := by
   have := h.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+    ClassicalInvolution.centralizer_genFittingFStar_eq_bot h.core.nonab
   obtain ⟨p, f, hp, hp2, hf, h8, h3, hm⟩ := hF
-  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psl hm
+  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   let := Fintype.ofFinite K
   let e : ↥(genFittingFStar Y) ≃* projectiveSL 4 K := e₀.trans
     ((Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 K).symm.trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 4 K))
   obtain ⟨hodd, h5⟩ := Q5L5U5.five_le hp hp2 hf h3
-  have hfo : Odd f := Q5L4.odd_of_pow_mod_eight_ne_one (hp.odd_of_ne_two hp2) h8
+  have hfo : Odd f := odd_of_pow_mod_eight_ne_one (hp.odd_of_ne_two hp2) h8
   have hKodd : Odd (Nat.card K) := hK ▸ hodd
   have hchar : ringChar K ≠ 2 := by
     rw [Ne, FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card]
@@ -59,7 +61,7 @@ theorem twin_false_l4Ne3 {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgro
     have hu : e' ⟨t, htN⟩ = proj 4 K k₀ := by
       rw [show e' ⟨t, htN⟩ = MulAut.conj (proj 4 K c) (e ⟨t, htN⟩) from rfl, ← hg, hc]
     obtain ⟨hs, hpf⟩ := Q5L4.J₀_eq_L h4K
-    exact twin_false_of_simple h e' htN hu Q5L4.J₀_le_centralizer
+    exact twin_false_of_simple h e' htN hu PSpL.J₀_le_centralizer
       (fun M hM hMp => le_J₀ hM hMp) (Q5L4.noQ8Fix_Nc h4K hp hK)
 
 theorem twinLeafR_l4Ne3 {r n : ℕ} : TwinLeafR r n SmallL4Ne3 :=

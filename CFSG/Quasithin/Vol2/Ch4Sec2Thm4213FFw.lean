@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213FFn
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213FFc
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Irr
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Q
 open CFSG.Blueprint CFSG.Quasithin.A4 CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem two_eq_zero_of_card {F : Type} [Field F] [Fintype F] {n : ℕ}
-    (hF : Fintype.card F = 2 ^ n) : (2 : F) = 0 := by
-  have h := FiniteField.cast_card_eq_zero F
-  rw [hF, Nat.cast_pow, Nat.cast_ofNat] at h
-  exact pow_eq_zero_iff'.mp h |>.1
 
 namespace Conf4212
 
@@ -34,7 +29,7 @@ theorem LHR_le : perfectCore (L ⊓ H) ⊔ pCoreOf 2 I ≤ L ⊔ T :=
 theorem autOn_LHR_le :
     autOn (perfectCore (L ⊓ H) ⊔ pCoreOf 2 I) ⁅reducedAggregate (L ⊔ T), L⁆ ≤
       autOn (L ⊔ T) ⁅reducedAggregate (L ⊔ T), L⁆ :=
-  T4213N.autOn_le_of_acts c.sup_le_normalizer_V fun a ha => ⟨a, c.LHR_le ha, fun _ _ => rfl⟩
+  Vol2.Ch10.SecC.autOn_le_of_acts c.sup_le_normalizer_V fun a ha => ⟨a, c.LHR_le ha, fun _ _ => rfl⟩
 
 open scoped IsMulCommutative in
 theorem ff_of_autOn_LHR

@@ -41,7 +41,7 @@ theorem false_of_symmetricNatural_F4 (h1222 : Stmt12_2_2_F4)
   have hNJ : S.plus K ≤ J := hNG₁.trans hG₁J
 
   have hπi : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.symDn_faithful le_rfl) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful le_rfl) hπ
   set φ : Equiv.Perm (Fin 5) →* MulAut ↥(S.WK K) := G₁.subtype.comp π with hφdef
   have hφi : Function.Injective φ := G₁.subtype_injective.comp hπi
   have hNφ : S.plus K ≤ φ.range := by
@@ -51,7 +51,7 @@ theorem false_of_symmetricNatural_F4 (h1222 : Stmt12_2_2_F4)
     show ((π σ : ↥G₁) : MulAut ↥(S.WK K)) = n
     rw [hσ]
   have h60 : Nat.card ↥(S.plus K) = 60 := by
-    rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow (n := 2) (by rw [hF4]; norm_num)]
+    rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two (n := 2) (by rw [hF4]; norm_num)]
     norm_num
   have hA := comap_eq_alternatingGroup hφi hNφ hp h60
   have hAm : ∀ σ, φ σ ∈ S.plus K ↔ σ ∈ alternatingGroup (Fin 5) := fun σ => by
@@ -86,19 +86,19 @@ theorem false_of_symmetricNatural_F4 (h1222 : Stmt12_2_2_F4)
     intro hfix
     apply S.not_le_centralizer_z_of_inYz hK hT
     intro k hk
-    have h1 := hfix _ (Setup.mem_autOn_iff.2 ⟨⟨k, hKW hk⟩, hk, rfl⟩)
+    have h1 := hfix _ (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hKW hk⟩, hk, rfl⟩)
     have h2 : k * S.z * k⁻¹ = S.z := by
       have := congrArg Subtype.val h1
-      rwa [InternalSec.coe_conjAct_apply] at this
+      rwa [Ch4.G2Ru.conjAct_apply_coe] at this
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc k * S.z = k * S.z * k⁻¹ * k := by group
       _ = S.z * k := by rw [h2]
   have hvN : vW ∈ fixV (S.plus K) := by
     rw [mem_fixV]
     intro g hg
-    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 hg
+    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hg
     apply Subtype.ext
-    rw [InternalSec.coe_conjAct_apply]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     have hkv := Subgroup.mem_centralizer_singleton_iff.mp (hK.1 hk)
     show k * S.v12 * k⁻¹ = S.v12
     rw [hkv, mul_inv_cancel_right]
@@ -115,7 +115,7 @@ theorem false_of_symmetricNatural_F4 (h1222 : Stmt12_2_2_F4)
       obtain ⟨σ, rfl⟩ := hNφ hn
       exact ⟨⟨σ, (hAm σ).mp hn⟩, rfl⟩
   have hTvHK : IsSylowTwoOf (autOn S.Tv (S.WK K)) (autOn (S.HK K) (S.WK K)) :=
-    Setup.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK_F4 h1222 h517 hK.1) hHKW
+    AutOn.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK_F4 h1222 h517 hK.1) hHKW
   have hNHK : S.plus K ≤ autOn (S.HK K) (S.WK K) := A4.autOn_mono hKHK
   have hQ : IsSylowTwoOf (autOn S.Tv (S.WK K) ⊓ S.plus K) (S.plus K) :=
     A4.isSylowTwoOf_inf_normal hTvHK hNHK hNH
@@ -136,11 +136,11 @@ theorem false_of_symmetricNatural_F4 (h1222 : Stmt12_2_2_F4)
   have hxD : ∀ σ ∈ D, pact (σ : Equiv.Perm (Fin 5)) (Ψ zW) = Ψ zW := by
     intro σ hσ
     have hσT : φA σ ∈ autOn S.Tv (S.WK K) := hσ.1
-    obtain ⟨⟨t, htN⟩, ht, hte⟩ := Setup.mem_autOn_iff.1 hσT
+    obtain ⟨⟨t, htN⟩, ht, hte⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hσT
     have h1 : φA σ zW = zW := by
       rw [← hte]
       exact Subtype.ext (by
-        rw [InternalSec.coe_conjAct_apply]
+        rw [Ch4.G2Ru.conjAct_apply_coe]
         exact S.conj_z_of_mem_T (Subgroup.mem_inf.mp ht).1)
     rw [← hΨe' (σ : Equiv.Perm (Fin 5)) zW]
     exact congrArg Ψ h1
@@ -151,12 +151,12 @@ theorem false_of_symmetricNatural_F4 (h1222 : Stmt12_2_2_F4)
   have hyW : (l : G) ∈ Subgroup.normalizer ((S.WK K : Subgroup G) : Set G) := hHKW hyHK
   set yp : MulAut ↥(S.WK K) := conjAct (S.WK K) ⟨(l : G), hyW⟩ with hypdef
   have hypN : yp ∈ Subgroup.normalizer (S.plus K : Set (MulAut ↥(S.WK K))) :=
-    hNH (Setup.mem_autOn_iff.2 ⟨⟨(l : G), hyW⟩, hyHK, rfl⟩)
+    hNH (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨(l : G), hyW⟩, hyHK, rfl⟩)
   have hypN' : yp⁻¹ ∈ Subgroup.normalizer (S.plus K : Set (MulAut ↥(S.WK K))) :=
     Subgroup.inv_mem _ hypN
   obtain ⟨s, hs⟩ := exists_perm_of_normalizes_quot Ψ hΨs (fun σ => φ σ) hΨe' yp
-    (fun m hm => (hker _).mpr (mem_fixV_of_mem_normalizer hypN ((hker m).mp hm)))
-    (fun m hm => (hker _).mpr (mem_fixV_of_mem_normalizer hypN' ((hker m).mp hm)))
+    (fun m hm => (hker _).mpr (RonanF918.apply_mem_fixV_of_mem_normalizer hypN ((hker m).mp hm)))
+    (fun m hm => (hker _).mpr (RonanF918.apply_mem_fixV_of_mem_normalizer hypN' ((hker m).mp hm)))
     (fun σ hσ => by
       have h1 : yp * φ σ * yp⁻¹ ∈ S.plus K :=
         (Subgroup.mem_normalizer_iff.mp hypN _).mp ((hAm σ).mpr hσ)
@@ -177,10 +177,10 @@ theorem false_of_symmetricNatural_F4 (h1222 : Stmt12_2_2_F4)
     have hlV := l.2
     set zV : ↥V := ⟨S.z, S.z_mem_V⟩ with hzVdef
     have hc1 : ((conjAct V l zV : ↥V) : G) = (l : G) * S.z * (l : G)⁻¹ :=
-      InternalSec.coe_conjAct_apply l zV
+      Ch4.G2Ru.conjAct_apply_coe l zV
     have hc2 : ((conjAct V l (conjAct V l zV) : ↥V) : G) =
         (l : G) * ((l : G) * S.z * (l : G)⁻¹) * (l : G)⁻¹ := by
-      rw [InternalSec.coe_conjAct_apply, hc1]
+      rw [Ch4.G2Ru.conjAct_apply_coe, hc1]
     have hψ : S.frame.ψ (zV * conjAct V l zV * conjAct V l (conjAct V l zV)) =
         S.frame.ψ ⟨S.v12, S.v12_mem_V⟩ := by
       rw [map_mul, map_mul, S.frame.equiv, S.frame.equiv, S.frame.equiv, S.psi_z, S.psi_v12,
@@ -195,8 +195,8 @@ theorem false_of_symmetricNatural_F4 (h1222 : Stmt12_2_2_F4)
     rw [hc1, hc2] at hV
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
-    rw [hypdef, InternalSec.coe_conjAct_apply, InternalSec.coe_conjAct_apply,
-      InternalSec.coe_conjAct_apply]
+    rw [hypdef, Ch4.G2Ru.conjAct_apply_coe, Ch4.G2Ru.conjAct_apply_coe,
+      Ch4.G2Ru.conjAct_apply_coe]
     exact hV
 
   have hΨprod : Ψ zW * pact s (Ψ zW) * pact s (pact s (Ψ zW)) = 1 := by

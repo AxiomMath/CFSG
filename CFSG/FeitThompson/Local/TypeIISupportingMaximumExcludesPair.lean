@@ -11,6 +11,12 @@ import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
 import CFSG.FeitThompson.Local.FreeActionKernelGrowthProperInvariant
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -29,15 +35,6 @@ open CFSG.FeitThompson.Prep05 (IsMinimalSimpleOdd hallCoreOf
 universe u
 
 variable {G : Type*} [Group G]
-
-theorem natCard_subgroupOf_eq {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card ↥(H.subgroupOf K) = Nat.card ↥H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
-theorem le_of_subgroupOf_le_subgroupOf {A B L : Subgroup G} (hA : A ≤ L)
-    (h : A.subgroupOf L ≤ B.subgroupOf L) : A ≤ B := by
-  intro x hx
-  exact h (show (⟨x, hA hx⟩ : ↥L) ∈ A.subgroupOf L from hx)
 
 theorem mem_conjSubgroup_iff {Y : Subgroup G} {g x : G} :
     x ∈ conjSubgroup Y g ↔ g * x * g⁻¹ ∈ Y := by
@@ -62,11 +59,6 @@ theorem conjSubgroup_eq_self_of_mem {L : Subgroup G} {g : G} (hg : g ∈ L) :
   rw [← hx]
   exact mul_mem (mul_mem (inv_mem hg) h) hg
 
-theorem natCard_conjSubgroup (Y : Subgroup G) (g : G) :
-    Nat.card ↥(conjSubgroup Y g) = Nat.card ↥Y := by
-  rw [conjSubgroup_eq]
-  exact Subgroup.card_map_of_injective fun _ _ h => (MulAut.conj g⁻¹).injective h
-
 theorem conjSubgroup_mono {A B : Subgroup G} (h : A ≤ B) (g : G) :
     conjSubgroup A g ≤ conjSubgroup B g := fun _ hx =>
   mem_conjSubgroup_iff.2 (h (mem_conjSubgroup_iff.1 hx))
@@ -89,12 +81,6 @@ theorem map_conj_conjSubgroup (Y : Subgroup G) (a g : G) :
   congr 1
   ext x
   simp [MulAut.conj_apply, mul_assoc]
-
-theorem mem_normalizer_of_map_conj_eq {A : Subgroup G} {a : G}
-    (h : A.map (MulAut.conj a : G →* G) = A) : a ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff_conj_image_eq]
-  have hh := congrArg (fun S : Subgroup G => (S : Set G)) h
-  simpa [Subgroup.coe_map] using hh
 
 theorem commute_of_normal_of_disjoint {L U W₁ Q : Subgroup G} (hUL : U ≤ L) (hQL : Q ≤ L)
     (hQnormal : (Q.subgroupOf L).Normal) (hW₁Q : W₁ ≤ Q)
@@ -133,24 +119,24 @@ theorem relIndex_conjSubgroup {A B : Subgroup G} (hAB : A ≤ B) (g : G) :
   calc Nat.card ↥A * (conjSubgroup A g).relIndex (conjSubgroup B g)
       = Nat.card ↥(conjSubgroup A g) * (conjSubgroup A g).relIndex (conjSubgroup B g) := by
         rw [natCard_conjSubgroup]
-    _ = Nat.card ↥(conjSubgroup B g) := natCard_mul_relIndex (conjSubgroup_mono hAB g)
+    _ = Nat.card ↥(conjSubgroup B g) := ComponentClassification.AutL2Facts.card_mul_relIndex (conjSubgroup_mono hAB g)
     _ = Nat.card ↥B := natCard_conjSubgroup B g
-    _ = Nat.card ↥A * A.relIndex B := (natCard_mul_relIndex hAB).symm
+    _ = Nat.card ↥A * A.relIndex B := (ComponentClassification.AutL2Facts.card_mul_relIndex hAB).symm
 
 omit [Finite G] in
 theorem isHallSubgroup_subgroupOf {A B : Subgroup G} (hAB : A ≤ B)
     (h : (Nat.card ↥A).Coprime (A.relIndex B)) :
     IsHallSubgroup ((Nat.card ↥A).primeFactors : Set ℕ) (A.subgroupOf B) := by
   have hc : (Nat.card ↥(A.subgroupOf B)).Coprime (A.subgroupOf B).index := by
-    rw [natCard_subgroupOf_eq hAB]; exact h
+    rw [natCard_subgroupOf hAB]; exact h
   have hH := isHallSubgroup_primeFactors_natCard hc
-  rwa [natCard_subgroupOf_eq hAB] at hH
+  rwa [natCard_subgroupOf hAB] at hH
 
 theorem coprime_natCard_relIndex_hallCoreIn (T : Subgroup G) :
     (Nat.card ↥(hallCoreIn T)).Coprime ((hallCoreIn T).relIndex T) := by
   have h := coprime_natCard_index_hallCore (X := ↥T)
   rw [← subgroupOf_hallCoreIn_eq T] at h
-  rw [← natCard_subgroupOf_eq (hallCoreIn_le T)]
+  rw [← natCard_subgroupOf (hallCoreIn_le T)]
   exact h
 
 theorem coprime_natCard_natCard_W₁ {M U W₁ W₂ : Subgroup G}
@@ -168,7 +154,7 @@ theorem coprime_natCard_relIndex_of_semidirect {M U W₁ W₂ P : Subgroup G}
   have hUM : U ≤ M := hsdU.left_le.trans hsdM.right_le
   have hidx : U.relIndex M = Nat.card ↥P * Nat.card ↥W₁ := by
     refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := ↥U)) ?_
-    rw [natCard_mul_relIndex hUM, hsdM.natCard_eq_mul, hsdU.natCard_eq_mul]
+    rw [ComponentClassification.AutL2Facts.card_mul_relIndex hUM, hsdM.natCard_eq_mul, hsdU.natCard_eq_mul]
     ring
   rw [hidx]
   exact Nat.Coprime.mul_right
@@ -196,7 +182,7 @@ theorem ne_conjSubgroup_left {M U W₁ W₂ L P : Subgroup G}
     rw [hUgcard, hUgIdx]; exact hUHall
   have hUidxL : U.relIndex L = (conjSubgroup U g).relIndex L := by
     refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := ↥U)) ?_
-    rw [natCard_mul_relIndex hUL, ← hUgcard, natCard_mul_relIndex hUgL]
+    rw [ComponentClassification.AutL2Facts.card_mul_relIndex hUL, ← hUgcard, ComponentClassification.AutL2Facts.card_mul_relIndex hUgL]
   have hUHallL : (Nat.card ↥U).Coprime (U.relIndex L) := by
     rw [hUidxL, ← hUgcard]; exact hUgHall
   have h1 : IsHallSubgroup ((Nat.card ↥U).primeFactors : Set ℕ)
@@ -209,7 +195,7 @@ theorem ne_conjSubgroup_left {M U W₁ W₂ L P : Subgroup G}
   have hconj : (conjSubgroup U g).map (MulAut.conj (c : G) : G →* G) = U :=
     map_conj_eq_of_map_conj_subgroupOf hUgL hUL hc'
   rw [map_conj_conjSubgroup] at hconj
-  have hmem : (c : G) * g⁻¹ ∈ normalizer (U : Set G) := mem_normalizer_of_map_conj_eq hconj
+  have hmem : (c : G) * g⁻¹ ∈ normalizer (U : Set G) := mem_normalizer_of_map_conj_eq_self_k hconj
   have hgL : g ∈ L := by
     have hcgL : (c : G) * g⁻¹ ∈ L := hNU hmem
     have hinv : g⁻¹ ∈ L := by simpa using mul_mem (inv_mem c.2) hcgL
@@ -241,10 +227,10 @@ theorem le_conjSubgroup_hallCoreIn {T L W₁ : Subgroup G} {g : G} (hLT : L = co
     rw [hQcard, Nat.primeFactors_pow _ hp]
   rw [hπ] at hQhp
   have hW₁pi : IsPiSubgroup (q.primeFactors : Set ℕ) (W₁.subgroupOf L) := by
-    rw [isPiSubgroup_iff, natCard_subgroupOf_eq hW₁L, hq]
+    rw [isPiSubgroup_iff, natCard_subgroupOf hW₁L, hq]
     exact fun r hr => hr
   have : (Q.subgroupOf L).Normal := hQnormal
-  exact le_of_subgroupOf_le_subgroupOf hW₁L (hQhp.isHallPiSubgroup.le_of_isPiSubgroup hW₁pi)
+  exact LocalCores.le_of_subgroupOf_le hW₁L (hQhp.isHallPiSubgroup.le_of_isPiSubgroup hW₁pi)
 
 theorem ne_conjSubgroup_right {T U W₁ L : Subgroup G}
     {p q : ℕ} (hp : p ≠ 0) (hq : Nat.card ↥W₁ = q)

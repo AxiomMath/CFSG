@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6M591R
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -55,19 +58,10 @@ theorem mem_U_iff {c : G} (hc : c ∈ m.K) :
     c ∈ m.U ↔ (⟨c, hc⟩ : ↥m.K) ∈ CFSG.pPrimeCore m.r ↥m.K :=
   Subgroup.mem_map_iff_mem m.K.subtype_injective (x := ⟨c, hc⟩)
 
-theorem center_eq_bot_of_simple_uc6 {X : Type*} [Group X] [IsSimpleGroup X]
-    (hn : ∃ a b : X, a * b ≠ b * a) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hn
-    have ha : a ∈ center X := by rw [h]; exact mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
 theorem mem_U_of_mem_KerKbar (h629 : m.C629) {c : G} (hcK : c ∈ m.K) (hcM : c ∈ m.M)
     (hc : (⟨c, hcM⟩ : ↥m.M) ∈ m.KerKbar) : c ∈ m.U := by
   have := h629.1
-  have hcen := center_eq_bot_of_simple_uc6 h629.2
+  have hcen := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h629.2
   rw [m.mem_U_iff hcK]
   have hmem : (QuotientGroup.mk ⟨c, hcK⟩ : m.Kbar) ∈ Subgroup.center m.Kbar := by
     rw [Subgroup.mem_center_iff]
@@ -208,7 +202,7 @@ theorem exists_gE_conj {l : G} (hlM : l ∈ m.M) (hlE : l ∈ normalizer (m.EL :
 
 theorem mem_normalizer_W1 {l : G} (hlM : l ∈ m.M) (hlE : l ∈ normalizer (m.EL : Set G)) :
     l ∈ normalizer (m.W1 : Set G) := by
-  refine mem_normalizer_of_forward_uc6 ?_
+  refine mem_normalizer_of_forall ?_
   rintro _ ⟨e, he, rfl⟩
   obtain ⟨e', he'1, he'2⟩ := m.exists_gE_conj hlM hlE e
   refine ⟨e', ?_, he'1⟩
@@ -219,7 +213,7 @@ theorem mem_normalizer_W1 {l : G} (hlM : l ∈ m.M) (hlE : l ∈ normalizer (m.E
 
 theorem mem_normalizer_W2 (hNK : m.NK.Normal) {l : G} (hlM : l ∈ m.M)
     (hlE : l ∈ normalizer (m.EL : Set G)) : l ∈ normalizer (m.W2 : Set G) := by
-  refine mem_normalizer_of_forward_uc6 ?_
+  refine mem_normalizer_of_forall ?_
   rintro _ ⟨e, he, rfl⟩
   obtain ⟨e', he'1, he'2⟩ := m.exists_gE_conj hlM hlE e
   refine ⟨e', ?_, he'1⟩

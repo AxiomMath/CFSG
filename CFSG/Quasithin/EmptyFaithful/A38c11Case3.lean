@@ -60,7 +60,7 @@ theorem input14622Case3_of_direct
     calc h * z * h⁻¹ = z * h * h⁻¹ := by rw [hcomm]
       _ = z := by group
   have hUab : ∀ a ∈ conjClosure (VZ T M) (mcOf T), ∀ b ∈ conjClosure (VZ T M) (mcOf T), a * b = b * a :=
-    fun a ha b hb => isElemAbelian_comm (S.lemma_14_5_15_two hHTM) ha hb
+    fun a ha b hb => StandardType.a8nr_comm_of_mem (S.lemma_14_5_15_two hHTM) ha hb
   have hUH : conjClosure (VZ T M) (mcOf T) ≤ mcOf T :=
     (S.lemma_14_5_14 (S.isHz_iff.mpr hHTM)).2.toHypF91.conjClosure_Vp_le_pCoreOf.trans
       (pCoreOf_le 2 _)

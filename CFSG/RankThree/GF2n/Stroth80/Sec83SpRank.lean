@@ -48,7 +48,7 @@ theorem card_range_sub_one_of_mem_LspGL {m : ℕ} {K : Type} [Field K] [Finite K
       ∃ x : Fin m ⊕ Fin m → K, N *ᵥ x = y := by
     intro y
     rw [hR, LinearMap.mem_range]
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hR_ne : R ≠ ⊥ := by
     intro h
     rw [hR, LinearMap.range_eq_bot] at h
@@ -102,7 +102,7 @@ theorem card_range_sub_one_of_mem_LspGL {m : ℕ} {K : Type} [Field K] [Finite K
       intro r hr
       apply hN0
       refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-      simp only [Matrix.toLin'_apply, Matrix.zero_mulVec]
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.zero_mulVec]
       rw [hN2 x, hr, map_smul, smul_eq_mul]
       have e : spForm m K x u • (r • u) + (r * spForm m K x u) • u =
           (2 * (r * spForm m K x u)) • u := by

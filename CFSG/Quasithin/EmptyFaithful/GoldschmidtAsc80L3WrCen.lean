@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80L3WrCom
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80L3Par
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,7 +47,7 @@ theorem mem_diagT_of_commute_xO (hp2 : p ≠ 2) {i : (ZMod p)ˣ} (hi : (i : ZMod
   simp only [Matrix.SpecialLinearGroup.coe_mul] at hm
   rw [← hr, coe_xO, val_inv_eq_neg hi] at hm
   obtain ⟨h01, h02, h10, h12, h20, h21⟩ :=
-    offdiag_zero_of_scalar_commute (two_ne_zero_zmod hp2) hi hr3' hm
+    offdiag_zero_of_scalar_commute (two_ne_zero_of_ne_two hp2) hi hr3' hm
   exact ⟨h01, h02, h10, h12, h20, h21⟩
 
 @[expose] def w13 (p : ℕ) [Fact p.Prime] : SL(3, ZMod p) :=

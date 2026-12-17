@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.SporSch.SpanK
 public import CFSG.Sporadic.Co2Schreier.QCheckInputs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -9,17 +11,7 @@ namespace CFSG.KS.SpanK
 
 open CFSG.Sporadic.Co2Schreier CFSG.Sporadic.SmallF2.Native
 
-theorem bitK_eq (S a : ℕ) : bitK S a = S.testBit a := CFSG.RankThree.Native.F2.beq_bit S a
-
-theorem foldl_range_eq_rec {α : Type} (f : α → ℕ → α) (init : α) :
-    ∀ n, (List.range n).foldl f init = Nat.rec (motive := fun _ => α) init (fun k acc => f acc k) n
-  | 0 => rfl
-  | n + 1 => by
-    rw [List.range_succ, List.foldl_append, foldl_range_eq_rec f init n]
-    rfl
-
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Enum.strictN y k = k y := by
-  cases y <;> rfl
+theorem bitK_eq (S a : ℕ) : bitK S a = S.testBit a := beq_bit S a
 
 theorem insLoop (S x : ℕ) : ∀ n,
     Nat.rec (motive := fun _ => ℕ) S (fun a acc => CFSG.KC.Enum.strictN acc fun acc =>
@@ -31,7 +23,7 @@ theorem insLoop (S x : ℕ) : ∀ n,
     change CFSG.KC.Enum.strictN _ (fun acc =>
         bif bitK S n then Nat.lor acc (Nat.shiftLeft (nat_lit 1) (Nat.xor n x)) else acc) =
       (if S.testBit n = true then _ ||| 1 <<< (n ^^^ x) else _)
-    rw [strictN_eq, insLoop S x n, bitK_eq]
+    rw [CFSG.KS.PF.strictN_eqP, insLoop S x n, bitK_eq]
     cases S.testBit n <;> rfl
 
 theorem insK_eq (S x : ℕ) : insK S x = spanIns S x := by
@@ -58,7 +50,7 @@ theorem stepK_eq {T0 T1 : Array ℕ} {f0 f1 : ℕ → ℕ} (h0 : ∀ a < 256, f0
       change CFSG.KC.Enum.strictN _ (fun acc =>
           bif bitK S n then insK (insK acc (f0 n)) (f1 n) else acc) =
         (if S.testBit n = true then spanIns (spanIns _ (vecMulN 8 T0 n)) (vecMulN 8 T1 n) else _)
-      rw [strictN_eq, ih (by omega), bitK_eq, insK_eq, insK_eq,
+      rw [CFSG.KS.PF.strictN_eqP, ih (by omega), bitK_eq, insK_eq, insK_eq,
         h0 n (by omega), h1 n (by omega)]
       cases S.testBit n <;> rfl
   unfold stepK spanStep
@@ -71,7 +63,7 @@ theorem iterK_eq {T0 T1 : Array ℕ} {f0 f1 : ℕ → ℕ} (h0 : ∀ a < 256, f0
   | n + 1, S => by
     change CFSG.KC.Enum.strictN (stepK f0 f1 S) (iterK f0 f1 n) =
       spanIter T0 T1 n (spanStep T0 T1 S)
-    rw [strictN_eq, stepK_eq h0 h1, iterK_eq h0 h1 n]
+    rw [CFSG.KS.PF.strictN_eqP, stepK_eq h0 h1, iterK_eq h0 h1 n]
 
 end CFSG.KS.SpanK
 

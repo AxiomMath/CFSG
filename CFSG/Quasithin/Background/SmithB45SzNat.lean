@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.SmithB45SzMain
 public import CFSG.Quasithin.Background.G64NatSec
 public import CFSG.Quasithin.Background.SmithB42L2Sl2
 public import CFSG.Quasithin.Background.SmithB42Sp4Ident
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -44,19 +46,19 @@ theorem index_fixV_zpowers_eq (θ : V ≃* Multiplicative M) (t : MulAut V) :
         left_inv := fun v => by simp
         right_inv := fun w => by simp }
     · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
-        LinearEquiv.coe_coe, CFSG.Quasithin.B42L2.toAdd_binPsi]
-      rw [mem_fixV_zpowers_iff.mp v.2]
+        LinearEquiv.coe_toLinearMap, CFSG.Quasithin.B42L2.toAdd_binPsi]
+      rw [mem_fixV_zpowers_iff_apply.mp v.2]
     · have hw := w.2
       rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
-        LinearEquiv.coe_coe] at hw
-      refine mem_fixV_zpowers_iff.mpr ?_
+        LinearEquiv.coe_toLinearMap] at hw
+      refine mem_fixV_zpowers_iff_apply.mpr ?_
       apply θ.injective
       apply Multiplicative.toAdd.injective
       rw [← CFSG.Quasithin.B42L2.toAdd_binPsi, MulEquiv.apply_symm_apply, toAdd_ofAdd]
       exact hw
   have hV := (fixV (Subgroup.zpowers t)).card_mul_index
-  rw [natCard_eq θ, hfix, natCard_eq_two_pow_finrank' M,
-    natCard_eq_two_pow_finrank' (LinearMap.ker _)] at hV
+  rw [natCard_eq θ, hfix, HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base M,
+    HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base (LinearMap.ker _)] at hV
   have hrn := LinearMap.finrank_range_add_finrank_ker ((binPsi θ t).toLinearMap - 1)
   have h2 : 2 ^ Module.finrank (ZMod 2) (LinearMap.ker ((binPsi θ t).toLinearMap - 1)) *
       (fixV (Subgroup.zpowers t)).index =
@@ -228,7 +230,7 @@ theorem sz_coords_of_four
   have hi₀ : i₀ < 2 * (2 * a + 1) :=
     Finset.mem_range.mp (szOmega_subset (hA (Finset.mem_singleton_self i₀)))
   have hfd : 2 * a + 1 ∣ d := B42Sp4.dvd_of_shiftSet_singleton hi₀ hshift
-  obtain ⟨ιK'⟩ := B42Sp4.exists_ringHom_of_dvd hK hDcard hfd
+  obtain ⟨ιK'⟩ := exists_ringHom_of_dvd hK hDcard hfd
   let _ : Algebra K (EndRing ρ) := ιK'.toAlgebra
   let b : Module.Basis (Fin 4) (EndRing ρ) M := Module.finBasisOfFinrankEq (EndRing ρ) M hdim
   obtain ⟨A', -, hA', ⟨Φ⟩, hdim'⟩ := sz_exists_label hK hnt b ιK' (RingHom.id (EndRing ρ))
@@ -266,7 +268,7 @@ theorem sz_exists_natural_of_four
     ∃ (c : ℕ) (φ : M ≃+ (Fin 4 → K)), ∀ g w,
       φ (π g w) = ((glMat (g : GL (Fin 4) K)).map (· ^ 2 ^ c)).mulVec (φ w) := by
   obtain ⟨c, ι, θ, hact⟩ := sz_coords_of_four hK π hnt hdim
-  obtain ⟨-, hirr⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (repOfG π)).mp Fact.out
+  obtain ⟨-, hirr⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (repOfG π)).mp Fact.out
   have hsurj := surjective_of_coords π (fun U hU => hirr U hU) ι 0
     (fun g => (glMat (g : GL (Fin 4) K)).map (· ^ 2 ^ c)) θ hact
   obtain ⟨φ, hφ⟩ := exists_coords_of_surjective π ι hsurj
@@ -337,7 +339,7 @@ theorem szNaturalOfSmallDisplacement_holds :
   classical
   intro a ha K _ _ hK W _ _ hW L hperf hirr ⟨α⟩ ⟨t, htL, ht2, ht1, hidx⟩
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := CFSG.QuasithinUnique.Setup.X7b.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hntW : Nontrivial W := by
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
@@ -365,7 +367,7 @@ theorem szNaturalOfSmallDisplacement_holds :
     have h1 : θ w = 1 := Multiplicative.toAdd.injective (by simpa using h)
     simpa using congrArg θ.symm h1
   have : Fact (repOfG π).IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (repOfG π)).mpr ⟨hntM, hirrM⟩⟩
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (repOfG π)).mpr ⟨hntM, hirrM⟩⟩
   set t₀ : ↥(suzukiGroup a K) := θL ⟨t, htL⟩ with ht₀
   have ht₀2 : t₀ * t₀ = 1 := by
     rw [ht₀, ← map_mul]

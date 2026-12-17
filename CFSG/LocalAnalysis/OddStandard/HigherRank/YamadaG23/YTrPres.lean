@@ -23,15 +23,6 @@ private lemma map_gens11' {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂]
   funext i
   fin_cases i <;> rfl
 
-private lemma map_Sσ' {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂]
-    (f : Γ₁ →* Γ₂) (gf : GFrame Γ₁) :
-    (gf.map f).Sσ = gf.Sσ.map f := by
-  change closure ({f gf.a₁, f gf.b₁, f gf.a₂, f gf.b₂, f gf.h₀, f gf.σ} : Set Γ₂) =
-    (closure ({gf.a₁, gf.b₁, gf.a₂, gf.b₂, gf.h₀, gf.σ} : Set Γ₁)).map f
-  rw [MonoidHom.map_closure]
-  congr 1
-  simp [Set.image_insert_eq, Set.image_singleton]
-
 private lemma toGroup_map_eq {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂]
     (f : Γ₁ →* Γ₂) (gf : GFrame Γ₁)
     (h : ∀ r ∈ Frame.rels11, FreeGroup.lift gf.gens11 r = 1)
@@ -57,7 +48,7 @@ theorem p11_map_iff (hf : Function.Injective f) (gf : GFrame Γ₁) :
     refine ⟨h, ?_, ?_⟩
     · rw [htg] at hinj'
       exact (hf.of_comp_iff (PresentedGroup.toGroup h)).mp hinj'
-    · rw [htg, MonoidHom.range_comp, map_Sσ' f gf] at hrange'
+    · rw [htg, MonoidHom.range_comp, GFrame.map_Sσ f gf] at hrange'
       exact Subgroup.map_injective hf hrange'
   · rintro ⟨h, hinj, hrange⟩
     have h' : ∀ r ∈ Frame.rels11, FreeGroup.lift (gf.map f).gens11 r = 1 := by
@@ -67,6 +58,6 @@ theorem p11_map_iff (hf : Function.Injective f) (gf : GFrame Γ₁) :
     refine ⟨h', ?_, ?_⟩
     · rw [htg]
       exact hf.comp hinj
-    · rw [htg, MonoidHom.range_comp, hrange, map_Sσ' f gf]
+    · rw [htg, MonoidHom.range_comp, hrange, GFrame.map_Sσ f gf]
 
 end CFSG.OddStandard.HigherRank.YamadaG23

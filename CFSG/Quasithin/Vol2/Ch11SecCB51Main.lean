@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecCB51Cases
 public import CFSG.Quasithin.Background.InternalSecB56B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -37,9 +39,9 @@ theorem ffModule_structure_of_b51Hyp (h51 : AsB51) (h1102 : Stmt11_0_2)
     exact ⟨hc, hd.imp_right fun hd => hd.imp_right Or.inl⟩
   · obtain ⟨hk, hC, hS⟩ := sumTwoNatural_of_case1ii h1102 hKF h hii hU
     have hUW : U ≤ W := by
-      rw [← hU, ← map_commV_autOn h.le_normW]
+      rw [← hU, ← NQRigid.commV_autOn_map h.le_normW]
       exact Subgroup.map_subtype_le _
-    exact ⟨isMulCommutative_of_le hUW, Or.inr (Or.inr (Or.inr ⟨hk, hC, hS⟩))⟩
+    exact ⟨isMulCommutative_of_le' hUW, Or.inr (Or.inr (Or.inr ⟨hk, hC, hS⟩))⟩
   · exact (not_case1iii h1102 hKF.2.2.2 h hiii).elim
   · exact (not_case1iv h1102 hKF.2.2.2 h hiv).elim
 
@@ -67,7 +69,7 @@ theorem fsuV_ne_bot (h1102 : Stmt11_0_2) (hG2 : SecA.FactG2DerivedOrder)
   rcases hk with ⟨F, _, _, hF, ⟨e⟩, -⟩ | ⟨F, _, _, hF, ⟨e⟩, -⟩ | ⟨F, _, _, hF, ⟨e⟩, -⟩
   · rw [Nat.card_congr e.toEquiv, card_SL3_eq_pow hF] at hc
     exact hlt _ (by omega) _ hc
-  · rw [Nat.card_congr e.toEquiv, card_Sp4_eq_pow hF] at hc
+  · rw [Nat.card_congr e.toEquiv, Ch10.SecA.card_Sp4_pow hF] at hc
     exact hlt _ (by omega) _ hc
   · rw [Nat.card_congr e.toEquiv, card_G2_eq_pow hG2 hn hF] at hc
     exact hlt _ (by omega) _ hc
@@ -88,7 +90,7 @@ theorem commutator_fsuV_eq' (hyp : Hyp11 G T L I n) :
     refine conjClosure_le fun t ht z hz => ?_
     have htL : t ∈ Subgroup.normalizer (L : Set G) := hyp.normal ht
     have h1 : (⁅I, L⁆).map (MulAut.conj t).toMonoidHom ≤ ⁅fsuV T I, L⁆ := by
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer htL]
+      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' htL]
       refine Subgroup.commutator_mono (Subgroup.map_le_iff_le_comap.mpr fun i hi => ?_) le_rfl
       show t * i * t⁻¹ ∈ fsuV T I
       exact mem_conjClosure ht hi
@@ -108,7 +110,7 @@ theorem commutator_VM_eq (hyp : Hyp11 G T L I n) : ⁅VM T L I, L⁆ = VM T L I 
     exact (VM T L I).mul_mem hv h1
   · refine conjClosure_le fun m hm z hz => ?_
     have h1 : (⁅fsuV T I, L⁆).map (MulAut.conj m).toMonoidHom ≤ ⁅VM T L I, L⁆ := by
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hm]
+      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' hm]
       refine Subgroup.commutator_mono (Subgroup.map_le_iff_le_comap.mpr fun i hi => ?_) le_rfl
       show m * i * m⁻¹ ∈ VM T L I
       exact mem_conjClosure hm hi
@@ -129,8 +131,8 @@ theorem b51Hyp_of_b56 [IsMulCommutative ↥W] (h56 : AsB56) (h1102 : Stmt11_0_2)
   have hWn : (W.subgroupOf Y).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.red.1).2 h.normW
   have hWO : W ≤ pCoreOf 2 Y :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 W Y h.red.1 hWn
-      (B6.isPGroup_of_isElemAbelian h.isElemAbelian)
+    RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 W Y h.red.1 hWn
+      (G92.isPGroup_two_of_elem h.isElemAbelian)
   have hSY : SQTKGroup ↥Y :=
     sqtkGroup_of_localSQTK hloc fun h0 => hW1 (le_bot_iff.mp (h0 ▸ hWO))
   obtain ⟨A, -, hA, hLA⟩ := h.exists_offender hJ
@@ -146,7 +148,7 @@ theorem eq_of_case1i [IsMulCommutative ↥W] (h1102 : Stmt11_0_2) (hG2 : SecA.Fa
   have hV1 := fsuV_ne_bot h1102 hG2 h.hyp
   have hirr := hi.1.2.2.2
   have hcomm : commV (autOn L W) = ⊤ := by
-    rw [commV_autOn hLW, hWL, Subgroup.subgroupOf_self]
+    rw [commV_autOn_eq1527d hLW, hWL, Subgroup.subgroupOf_self]
   rw [hcomm] at hirr
   set Vs : Subgroup ↥W := (fsuV T I).subgroupOf W with hVs
   set C : Subgroup ↥W := XMod.fixed ↥(autOn L W) (⊤ : Subgroup ↥W) with hC
@@ -155,9 +157,9 @@ theorem eq_of_case1i [IsMulCommutative ↥W] (h1102 : Stmt11_0_2) (hG2 : SecA.Fa
     have hle : Vs ⊔ C ≤ (Vs ⊔ C).comap (a : MulAut ↥W).toMonoidHom := by
       refine sup_le (fun y hy => ?_) (fun y hy => ?_)
       · apply Subgroup.mem_sup_left
-        obtain ⟨g, hgL, hg⟩ := Setup.mem_autOn_iff.1 a.2
+        obtain ⟨g, hgL, hg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 a.2
         show (a : MulAut ↥W) y ∈ Vs
-        rw [← hg, Subgroup.mem_subgroupOf, coe_conjAct_apply]
+        rw [← hg, Subgroup.mem_subgroupOf, Ch4.G2Ru.conjAct_apply_coe]
         exact (Subgroup.mem_normalizer_iff.mp (hLV hgL) y).mp hy
       · apply Subgroup.mem_sup_right
         show (a : MulAut ↥W) y ∈ C
@@ -169,7 +171,7 @@ theorem eq_of_case1i [IsMulCommutative ↥W] (h1102 : Stmt11_0_2) (hG2 : SecA.Fa
     intro x hx l hl
     have h2 : ((conjAct W ⟨l, hLW hl⟩ x : ↥W) : G) = x :=
       congrArg Subtype.val (hx.2 ⟨conjAct W ⟨l, hLW hl⟩, conjAct_mem_autOn hLW hl⟩)
-    rw [coe_conjAct_apply] at h2
+    rw [Ch4.G2Ru.conjAct_apply_coe] at h2
     change l * (x : G) * l⁻¹ = x at h2
     calc l * (x : G) = l * x * l⁻¹ * l := by group
       _ = x * l := by rw [h2]

@@ -1,31 +1,19 @@
 module
 
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
 namespace CFSG.StandardType.LinTvA
 
 variable {p d : ℕ}
-
-theorem exists_ne_four (hd : 5 ≤ d) (a b c e : Fin d) :
-    ∃ i, i ≠ a ∧ i ≠ b ∧ i ≠ c ∧ i ≠ e := by
-  classical
-  obtain ⟨i, -, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b, c, e} : Finset (Fin d))) (t := Finset.univ)
-    (by rw [Finset.card_univ, Fintype.card_fin]; exact Finset.card_le_four.trans_lt (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
-  exact ⟨i, hi.1, hi.2.1, hi.2.2.1, hi.2.2.2⟩
-
-theorem exists_ne_two (hd : 3 ≤ d) (a b : Fin d) : ∃ i, i ≠ a ∧ i ≠ b := by
-  classical
-  obtain ⟨i, -, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b} : Finset (Fin d))) (t := Finset.univ)
-    (by rw [Finset.card_univ, Fintype.card_fin]; exact Finset.card_le_two.trans_lt (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
-  exact ⟨i, hi.1, hi.2⟩
 
 @[expose] def pairVec (p : ℕ) {d : ℕ} (a b : Fin d) : Fin d → ZMod p :=
   fun k => (if k = a then 1 else 0) - (if k = b then 1 else 0)
@@ -65,8 +53,8 @@ theorem eq_one_of_pairVec (hd : 5 ≤ d) {c : ZMod p} {ρ : Equiv.Perm (Fin d)}
   have hρ : ∀ a, ρ a = a := by
     intro a
     by_contra hρa
-    obtain ⟨b₁, hb₁a, hb₁a'⟩ := exists_ne_two (by omega : 3 ≤ d) a a
-    obtain ⟨b₂, hb₂a, hb₂b⟩ := exists_ne_two (by omega : 3 ≤ d) a b₁
+    obtain ⟨b₁, hb₁a, hb₁a'⟩ := exists_ne_ne (by omega : 3 ≤ d) a a
+    obtain ⟨b₂, hb₂a, hb₂b⟩ := exists_ne_ne (by omega : 3 ≤ d) a b₁
     have hρb : ∀ b, b ≠ a → ρ a = b := by
       intro b hba
       by_contra hne
@@ -76,7 +64,7 @@ theorem eq_one_of_pairVec (hd : 5 ≤ d) {c : ZMod p} {ρ : Equiv.Perm (Fin d)}
     exact hb₂b (by rw [← hρb b₁ hb₁a, ← hρb b₂ hb₂a])
   have hρ1 : ρ = 1 := Equiv.ext fun a => by rw [hρ a]; rfl
   refine ⟨?_, hρ1⟩
-  obtain ⟨b, hba, -⟩ := exists_ne_two (by omega : 3 ≤ d) ⟨0, by omega⟩ ⟨0, by omega⟩
+  obtain ⟨b, hba, -⟩ := exists_ne_ne (by omega : 3 ≤ d) ⟨0, by omega⟩ ⟨0, by omega⟩
   have h3 := h1 ⟨0, by omega⟩ b (Ne.symm hba) ⟨0, by omega⟩
   rw [hρ, pairVec_left (Ne.symm hba), mul_one] at h3
   exact h3

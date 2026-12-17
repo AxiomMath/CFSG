@@ -39,55 +39,6 @@ private lemma l10lF2_compRank_pair_le (j : Fin Tag.F4.rank) :
     omega
   exact (l10lF2_compRank_le_ncard _ hfin).trans hcard
 
-private lemma l10lF2_compRank_parabolicRoots_of_two
-    {J : Set (Fin Tag.F4.rank)} {C : Finset (Option (Fin Tag.F4.rank))}
-    (hnone : none ∉ C) (hCJ : ∀ j, some j ∈ C ↔ j ∈ J) (hcard : C.card = 2) :
-    compRank (parabolicRoots Tag.F4 J) = 2 := by
-  have hroots := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootsOf_eq_parabolicRoots_narrow
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.kacF4
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.facts_F4 hnone hCJ
-  calc compRank (parabolicRoots Tag.F4 J)
-      = compRank (CFSG.HardMathSupport.Timmesfeld.CrossChar.kacF4.rootsOf
-          (C : Set (Option (Fin Tag.F4.rank)))) := by rw [← hroots]
-    _ = C.card := CFSG.HardMathSupport.Timmesfeld.LangTorus.compRank_rootsOf
-        CFSG.HardMathSupport.Timmesfeld.CrossChar.kacF4
-        CFSG.HardMathSupport.Timmesfeld.CrossChar.facts_F4 ⟨none, hnone⟩
-    _ = 2 := hcard
-
-private lemma l10lF2_compRank_f4LongSupport :
-    compRank (parabolicRoots Tag.F4 CFSG.RankThree.PartOne.KF4.f4LongSupport) = 2 := by
-  refine l10lF2_compRank_parabolicRoots_of_two
-    (C := ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank)))) ?_ ?_ ?_
-  · decide
-  · intro j
-    rw [CFSG.RankThree.PartOne.KF4.mem_f4LongSupport]
-    revert j
-    decide
-  · decide
-
-private lemma l10lF2_compRank_f4ShortSupport :
-    compRank (parabolicRoots Tag.F4 CFSG.RankThree.PartOne.KF4.f4ShortSupport) = 2 := by
-  refine l10lF2_compRank_parabolicRoots_of_two
-    (C := ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank)))) ?_ ?_ ?_
-  · decide
-  · intro j
-    rw [CFSG.RankThree.PartOne.KF4.mem_f4ShortSupport]
-    revert j
-    decide
-  · decide
-
-private lemma l10lF2_compRank_b2LeviRoots :
-    compRank CFSG.SeitzReduction.F4Pilot.b2LeviRoots = 2 := by
-  rw [CFSG.SeitzReduction.F4Pilot.b2LeviRoots]
-  refine l10lF2_compRank_parabolicRoots_of_two
-    (C := ({some 1, some 2} : Finset (Option (Fin Tag.F4.rank)))) ?_ ?_ ?_
-  · decide
-  · intro j
-    rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.mem_nodesTU]
-    revert j
-    decide
-  · decide
-
 private lemma l10lF2_false_of_levi_shape
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {D : LangDatum Tag.F4 L}
     {ρ : Equiv.Perm (Fin Tag.F4.rank → ℤ)} {a₁ a₂ : Fin Tag.F4.rank → Lˣ}
@@ -130,12 +81,12 @@ private lemma l10lF2_false_of_levi_shape
     (mem_rootsOfUnity 3 (weylTuple w⁻¹ a₁ j₀)).2 (by
       rw [weylTuple, inv_inv]
       exact CFSG.StandardType.TableCRes.rootChar_pow_eq_one_of_forall
-        (pow_eq_one_of_rootDiagUnit_pow h.pow₁) (w • Pi.single j₀ 1))
+        (LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit h.pow₁) (w • Pi.single j₀ 1))
   have hmem₂ : weylTuple w⁻¹ a₂ j₀ ∈ rootsOfUnity 3 L :=
     (mem_rootsOfUnity 3 (weylTuple w⁻¹ a₂ j₀)).2 (by
       rw [weylTuple, inv_inv]
       exact CFSG.StandardType.TableCRes.rootChar_pow_eq_one_of_forall
-        (pow_eq_one_of_rootDiagUnit_pow h.pow₂) (w • Pi.single j₀ 1))
+        (LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit h.pow₂) (w • Pi.single j₀ 1))
   let μ₁ : rootsOfUnity 3 L := ⟨weylTuple w⁻¹ a₁ j₀, hmem₁⟩
   let μ₂ : rootsOfUnity 3 L := ⟨weylTuple w⁻¹ a₂ j₀, hmem₂⟩
   have hb₁φ : weylTuple w⁻¹ a₁ = φ μ₁ := by
@@ -199,27 +150,27 @@ theorem ggLieF4Plane_not_rank_three
     rw [hbot, Subgroup.card_bot] at hc0
     norm_num at hc0
   obtain ⟨w, hshape⟩ := f4_joint_component_six_shape (p := 3) (by norm_num) (by norm_num)
-    a₁ a₂ (pow_eq_one_of_rootDiagUnit_pow h.pow₁) (pow_eq_one_of_rootDiagUnit_pow h.pow₂) hne i
+    a₁ a₂ (LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit h.pow₁) (LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit h.pow₂) hne i
   rcases hshape with hA1 | hlong | hshort | hb2 | hB3 | hC3
   · obtain ⟨j, hj⟩ := hA1
     rw [hj, compRank_image] at hr
     have := l10lF2_compRank_pair_le j
     omega
-  · rw [hlong, compRank_image, l10lF2_compRank_f4LongSupport] at hr
+  · rw [hlong, compRank_image, TableCRes.l10lH5_compRank_f4LongSupport] at hr
     omega
-  · rw [hshort, compRank_image, l10lF2_compRank_f4ShortSupport] at hr
+  · rw [hshort, compRank_image, TableCRes.l10lH5_compRank_f4ShortSupport] at hr
     omega
-  · rw [hb2, compRank_image, l10lF2_compRank_b2LeviRoots] at hr
+  · rw [hb2, compRank_image, TableCRes.l10lH5_compRank_b2LeviRoots] at hr
     omega
   · exact l10lF2_false_of_levi_shape h i w _ ⟨3, by decide⟩ (by
       intro j hj
-      rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.mem_f4LeviB3_narrow]
+      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviB3]
       have hlt : j.val < 4 := j.isLt
       have hne3 : j.val ≠ 3 := by intro hval; exact hj (Fin.ext hval)
       omega) hB3
   · exact l10lF2_false_of_levi_shape h i w _ ⟨0, by decide⟩ (by
       intro j hj
-      rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.mem_f4LeviC3_narrow]
+      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviC3]
       have hne0 : j.val ≠ 0 := by intro hval; exact hj (Fin.ext hval)
       omega) hC3
 

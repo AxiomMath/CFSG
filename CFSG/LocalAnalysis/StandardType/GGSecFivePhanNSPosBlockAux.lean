@@ -9,10 +9,10 @@ import CFSG.ClassicalGroups.Unitary.Finite
 public import CFSG.ClassicalInvolution.Balance.StrongPowSuBlocks
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieE6E7Triality
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -58,19 +58,11 @@ theorem ggNSPosPB_diag_comm_block {K : Type} [Field K] [Finite K] [CharP K 2] {f
     · subst hij; rw [Matrix.one_apply_eq, mul_one, one_mul]
     · rw [Matrix.one_apply_ne hij, mul_zero, zero_mul]
 
-private lemma ggNSPosPB1_permMatrix_apply {K : Type} [Field K] {n : ℕ} (τ : Equiv.Perm (Fin n))
-    (i j : Fin n) : (τ.permMatrix K) i j = if j = τ i then 1 else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-  by_cases h : j = τ i
-  · simp [h]
-  · have h' : τ i ≠ j := fun hh => h hh.symm
-    simp [h, h']
-
 private lemma ggNSPosPB1_perm_mul_apply {K : Type} [Field K] {n : ℕ}
     (G : Matrix (Fin n) (Fin n) K) (τ : Equiv.Perm (Fin n)) (i k : Fin n) :
     (τ.permMatrix K * G) i k = G (τ i) k := by
   rw [Matrix.mul_apply]
-  simp only [ggNSPosPB1_permMatrix_apply, ite_mul, one_mul, zero_mul]
+  simp only [qtwoDB12_permMatrix_apply, ite_mul, one_mul, zero_mul]
   rw [Finset.sum_ite_eq']
   simp
 
@@ -82,11 +74,11 @@ private lemma ggNSPosPB1_mul_perm_apply {K : Type} [Field K] {n : ℕ}
     intro l
     by_cases hl : l = τ⁻¹ k
     · subst hl
-      rw [ggNSPosPB1_permMatrix_apply, ite_eq_left (by simp), ite_eq_left rfl, mul_one]
+      rw [qtwoDB12_permMatrix_apply, ite_eq_left (by simp), ite_eq_left rfl, mul_one]
     · have hk : ¬ k = τ l := by
         intro hk
         exact hl (by rw [hk]; simp)
-      rw [ggNSPosPB1_permMatrix_apply, ite_eq_right hk, ite_eq_right hl, mul_zero]
+      rw [qtwoDB12_permMatrix_apply, ite_eq_right hk, ite_eq_right hl, mul_zero]
   simp only [h]
   rw [Finset.sum_ite_eq']
   simp
@@ -104,7 +96,7 @@ private lemma ggNSPosPB1_perm_conj_apply {K : Type} [Field K] {n : ℕ}
   simp only [h1]
   have h3 : ∀ k, G (τ i) k * (τ.permMatrix K) k j = (if k = τ j then G (τ i) k else 0) := by
     intro k
-    rw [ggNSPosPB1_permMatrix_apply]
+    rw [qtwoDB12_permMatrix_apply]
     by_cases hk : k = τ j
     · subst hk
       rw [ite_eq_left (by rw [hτk]), ite_eq_left rfl, mul_one]

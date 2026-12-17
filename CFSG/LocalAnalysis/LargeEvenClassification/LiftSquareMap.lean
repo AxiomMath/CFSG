@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.MaximalAbelian
 public import CFSG.LocalAnalysis.LargeEvenClassification.NormalPowers
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -81,7 +82,7 @@ theorem exists_conjugation_lift_square {Ambient : Type sourceUniverse} [Group Am
       congrArg (fun automorphism : Involutions => (automorphism : MulAut Normal)) helement
     have hnormalElement : (element : Ambient) ∈ Normal := by
       have hkernelEq : action.ker = Normal :=
-        (conjNormal_ker_eq_centralizer Normal).trans hselfCentralizing
+        (ker_conjNormal Normal).trans hselfCentralizing
       exact hkernelEq.le hactionZero
     have hsquarePower : (element : Ambient) ^ 2 ∈ Power :=
       (normalPowerSubgroup_mem Normal hcommutative 2 _).mpr ⟨⟨element, hnormalElement⟩, rfl⟩

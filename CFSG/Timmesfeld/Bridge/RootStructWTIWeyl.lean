@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2Defs
 public import CFSG.Timmesfeld.Bridge.RootStructThmB
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -64,7 +65,7 @@ theorem mem_rootGroup_of_mem_line_of_commute (hD : IsRootInvolutionSet D) (hc : 
     (ha : a ∈ D) (hd : d ∈ D) (had : Commute a d) {y' : G} (hy' : y' ∈ D) (hdy : Commute d y')
     (hay : ¬ Commute a y') {t : G} (ht : t ∈ rootGroup D a ⊔ rootGroup D d)
     (hty : Commute t y') : t ∈ rootGroup D d := by
-  obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_eq_of_mem_sup
+  obtain ⟨u, hu, v, hv, rfl⟩ := s16c1610_mem_sup_of_commute
     (fun u hu v hv => commute_of_mem_rootGroup_of_commute' hd hu hv had) ht
   have hvy : Commute v y' := commute_of_mem_rootGroup_of_commute hv hy' hdy
   have huy : Commute u y' := by
@@ -143,9 +144,9 @@ theorem opposite_of_not_mem_line [Finite G] (hclass : ∃ d₀ : G, D = {g | IsC
     rw [sup_comm] at hu ⊢
     exact this u hu
   have hya : ¬ Commute a y :=
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hy) hay
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hy) hay
   have hdb' : ¬ Commute d b :=
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hb) hdb
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hb) hdb
   have hyC : ∀ t ∈ rootGroup D a ⊔ rootGroup D d, Commute t y → t ∈ rootGroup D d :=
     fun t ht => mem_rootGroup_of_mem_line_of_commute hD hc ha hd had hy hdy hya ht
   have hbC : ∀ t ∈ rootGroup D a ⊔ rootGroup D d, Commute t b → t ∈ rootGroup D a := by
@@ -202,11 +203,11 @@ theorem map_conj_weyl_eq [Finite G] (hclass : ∃ d₀ : G, D = {g | IsConj d₀
   have hy2 := hD.mul_self_eq_one hy'D
   have hab' : Commute a b' := ((hb'.2 a ha).2 hab.symm).symm
   have hdb' : ¬ Commute d b' := fun h' =>
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hb) hdb
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hd) (hD.mul_self_eq_one hb) hdb
       ((hb'.2 d hd).1 h'.symm).symm
   have hdy' : Commute d y' := ((hy'.2 d hd).2 hdy.symm).symm
   have hya : ¬ Commute a y' := fun h' =>
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hy) hay
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hy) hay
       ((hy'.2 a ha).1 h'.symm).symm
   obtain ⟨μ, hμ⟩ : ∃ μ : G, μ = b' * y' * b' := ⟨_, rfl⟩
   rw [← hμ]

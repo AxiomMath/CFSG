@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Quasithin.Background.D2Thirteen
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PSubgroupInfNormalNilpotentLePCore
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -52,55 +53,6 @@ theorem exists_isComponentOf_not_le_centralizer {Q : Type} [Group Q] [Finite Q]
   exact hAne hAO
 
 variable {G : Type*} [Group G]
-
-theorem mem_cComp_of_isQuasisimple_of_isSubnormal {K X : Subgroup G}
-    (hq : CFSG.IsQuasisimple ↥K) (hK : IsSubnormal K X) : K ∈ cComp X := by
-  have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hq.1
-  refine ⟨?_, hperf, hK, ?_⟩
-  · intro hb
-    have := CFSG.LocalCores.isQuasisimple_nontrivial hq
-    exact (Subgroup.nontrivial_iff_ne_bot K).mp this hb
-  · intro K' hlt hne hperf' hsub
-    have hKX : K ≤ X := A3.subnormal_le hK
-    have hsubK : IsSubnormal K' K := A3.subnormal_of_le_of_le hsub hlt.le hKX
-    obtain ⟨P, hPK, hPn, hK'P⟩ := A3.subnormal_exists_normal_of_lt hsubK hlt
-    rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hPn with h1 | h1
-    · exact absurd (Subgroup.subgroupOf_eq_top.mp h1) (not_le_of_gt hPK)
-    · apply hne
-      rw [← hperf', Subgroup.commutator_eq_bot_iff_le_centralizer.mpr]
-      intro x hx
-      have hxP : x ∈ P := hK'P hx
-      have hxc := Subgroup.mem_center_iff.mp
-        (h1 (show (⟨x, hPK.le hxP⟩ : ↥K) ∈ P.subgroupOf K from hxP))
-      refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-      exact congrArg Subtype.val (hxc ⟨y, hlt.le hy⟩)
-
-theorem isQuasisimple_of_gw {Q : Type*} [Group Q] (h : CFSG.GorensteinWalter.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨hnt, hcomm, hs⟩ := h
-  refine ⟨Group.isPerfect_def.mpr hcomm, hs, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [← QuotientGroup.ker_mk' (Subgroup.center Q), _root_.commutator_def,
-      ← Subgroup.map_eq_bot_iff, Subgroup.map_commutator, eq_bot_iff]
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-      obtain ⟨a, -, b, -, rfl⟩ := hy
-      rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact hab a b
-    | one => exact Subgroup.one_mem _
-    | mul x y _ _ hx hy => exact Subgroup.mul_mem _ hx hy
-    | inv x _ hx => exact Subgroup.inv_mem _ hx
-  rw [hcomm] at hle
-  have htriv : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := by
-    intro q
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    rw [QuotientGroup.eq_one_iff]
-    exact hle trivial
-  obtain ⟨a, b, hne⟩ := hs.exists_pair_ne
-  exact hne ((htriv a).trans (htriv b).symm)
 
 section Offender
 
@@ -182,14 +134,14 @@ theorem exists_cComp_of_mem_QhatStar (hW : ∀ w : W, w ^ 2 = 1)
   have hEsub' : E.IsSubnormal :=
     Subgroup.IsSubnormal.trans le_top hEsub Subgroup.IsSubnormal.top
   have hLsubC : IsSubnormal Lc C := by
-    rw [CFSG.Quasithin.isSubnormal_iff_subgroupOf hLcC, hLcdef]
+    rw [IsSubnormal.iff_subgroupOf hLcC, hLcdef]
     show ((E.map C.subtype).comap C.subtype).IsSubnormal
     rw [Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
     exact hEsub'
   have hCsub : IsSubnormal C X :=
     A3.subnormal_of_normal hCX ((Subgroup.normal_subgroupOf_iff_le_normalizer hCX).mpr hXC)
   refine ⟨Lc, hLcC, mem_cComp_of_isQuasisimple_of_isSubnormal hLq
-    (A3.subnormal_trans hLsubC hCsub), hLq, fun hAL => hEA ?_⟩
+    (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hLsubC hCsub), hLq, fun hAL => hEA ?_⟩
   intro a ha
   rw [Subgroup.mem_centralizer_iff]
   intro e he

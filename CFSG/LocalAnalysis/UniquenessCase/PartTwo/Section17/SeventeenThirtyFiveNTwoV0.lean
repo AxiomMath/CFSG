@@ -52,7 +52,7 @@ theorem s17_rk_barSub_le_three
     exact hLbar_ne (le_bot_iff.1 (hbot ▸ hKY))
   have hbasic := TwelveSeventeen.isBasicModule D hx h61 h127 h1214 c.hyp125 hYne
   have hfix := s15_Kbar_fixV_eq_bot_of_ne_bot c.hyp125 h0 hKY hKn hLbar_ne
-  have hWsq := s15_Infra_vtil_sq_eq_one V₀ V c.hyp125.isElemAbelian
+  have hWsq := s15_LP_vtil_sq_eq_one V₀ V c.hyp125.isElemAbelian
   have hirr := isIrrOn_of_isSU3_two_of_mParam_le_six h128 hWsq hKY hKn hcomp hSU hO2 hbasic
     hfix hm6
   have hYN : Mbar D.M V₀ V c.hyp125.isElemAbelian ≤

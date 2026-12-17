@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.KGSchurMult2
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTarget
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitL34FUUniq
 public import CFSG.GroupTheory.SylowNormalizedByPGroup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,7 +51,7 @@ theorem exists_field_mirror_pump_in_normalizer
     exact pow_orderOf_eq_one v
   have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_left hv2
   have hvZ : v ∉ center G := by
-    rw [CatLeaf.center_eq_bot_of_simple hnab]
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab]
     simp only [mem_bot]
     exact hv1
   have hvC : v ∈ centralizer ({t} : Set G) :=
@@ -67,7 +69,7 @@ theorem exists_field_mirror_pump_in_normalizer
     hmax Q hreach
   obtain ⟨ePQ⟩ := hPQ
   have hQL : Blueprint.LieModel (Q ⧸ Open.fusionZStar Q) .PSL 3 2 m :=
-    LieType.CurtisTits.lieModel_of_mulEquiv ePQ hPL
+    Blueprint.LieModel.of_mulEquiv ePQ hPL
   have hQmirror : FooteLit.GSMirrorMaximal Q := by
     intro M hM
     obtain ⟨eM⟩ := hmax M (hreach.trans hM)
@@ -77,7 +79,7 @@ theorem exists_field_mirror_pump_in_normalizer
   have hQnorm : centralizer ({v} : Set G) ≤ normalizer (Q : Set G) := by
     intro h hh
     have hC : conjugate (centralizer ({v} : Set G)) h = centralizer ({v} : Set G) := by
-      rw [CFSG.ComponentClassification.TBLit.L34FU.conjugate_centralizer]
+      rw [ASVolI.burnsideJ410_conj_centralizer]
       have hv' : h⁻¹ * v * h = v := by
         rw [mem_centralizer_singleton_iff] at hh
         rw [mul_assoc, ← hh, inv_mul_cancel_left]
@@ -92,7 +94,7 @@ theorem exists_field_mirror_pump_in_normalizer
         (fun _ hn => mem_centralizer_singleton_iff.mp hn) hv
         ⟨⟨hQv, hQpc⟩, hQsol⟩ h3Q
         ⟨hQh, Sol76.conjugate_mem_solomonKStar hQsol h⟩
-    exact CFSG.ComponentClassification.TBLit.L34FU.mem_normalizer_of_conjugate_eq heq
+    exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' heq
   have htC : t ∈ centralizer ({v} : Set G) :=
     mem_centralizer_singleton_iff.mpr htv
   have htN : t ∈ normalizer (Q : Set G) := hQnorm htC

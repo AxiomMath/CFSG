@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherGoldschmidtFour
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -43,7 +44,7 @@ theorem eq_of_le_of_isPGroup {P : Subgroup H} (hP : IsPGroup 2 P) {a b : H}
   obtain ⟨T', hPT'⟩ := hP.exists_le_sylow
   obtain ⟨d, hd⟩ := MulAction.exists_smul_eq H T' T
   have hmem : ∀ y, y ∈ S ↔ d⁻¹ * y * d ∈ (T' : Subgroup H) := fun y => by
-    rw [← hT, ← hd, GoldschmidtFour.mem_smul_sylow_iff]
+    rw [← hT, ← hd, mem_sylow_smul_iff]
   have key : ∀ c : H, rightConjugate Q c ≤ P → rightConjugate Q d = rightConjugate Q c := by
     intro c hc
     have h1 : rightConjugate Q (c * d⁻¹) = Q := by

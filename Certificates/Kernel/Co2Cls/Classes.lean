@@ -12,6 +12,8 @@ public import CFSG.Certificates.Kernel.BSeed.Sound
 public import Certificates.Kernel.Co2Cls.Rec5
 public import Certificates.Kernel.Co2Cls.Rec6
 public import Certificates.Kernel.Co2Cls.RecS
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.Co2Syl.Words
 
 set_option exponentiation.threshold 600
 
@@ -67,7 +69,7 @@ theorem matGrp_le {ws : Array (List ℕ)} {n : ℕ} (hs : ws.size = n)
     have h := hw k (by omega)
     rwa [getElem!_pos ws k hk] at h
   change wordMat ws[k] ∈ _
-  rw [← MatP_wordK hw']
+  rw [← Co2J.MatP_wordK' hw']
   exact wordK_mem _ hw'
 
 theorem sylWords_lt : ∀ k < 5, ∀ l ∈ sylWords[k]!, l < 42 := by decide +kernel
@@ -93,7 +95,7 @@ theorem conj_at {CF : ℕ → ℕ} {X0 N R k : ℕ} (hok : ∀ k < N, recC CF GC
   unfold memK at hm
   rw [andK_eq, Bool.and_eq_true] at hm
   rw [← Nat.eq_of_beq_eq_true hm.2]
-  exact tree_conj hok k (blt_iff.1 hm.1)
+  exact tree_conj hok k (CFSG.blt_eq_true.1 hm.1)
 
 theorem wlt {x : ℕ} (h : Nat.blt x (Nat.shiftLeft 1 484) = true) : x < 2 ^ 484 := by
   rw [Nat.blt_eq] at h

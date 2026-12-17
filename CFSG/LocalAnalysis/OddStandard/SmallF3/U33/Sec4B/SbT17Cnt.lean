@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Data.Nat.Totient
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -33,51 +35,11 @@ private lemma conjMap_iterate_three (ρ : G) {P : Subgroup G}
     _ = 1 * (x : G) * 1 := by rw [hp3, hpi3]
     _ = (x : G) := by group
 
-private theorem card_fixed_modEq {α : Type*} [Finite α] (f : α → α) {p : ℕ} [Fact p.Prime]
-    (hf : f^[p] = id) : Nat.card α ≡ (Function.fixedPoints f).ncard [MOD p] := by
-  classical
-  have := Fintype.ofFinite α
-  have hE : (show Function.End α from f) ^ (p ^ 1) = 1 := by
-    rw [pow_one]
-    exact hf
-  have h := Equiv.Perm.card_fixedPoints_modEq hE
-  rw [Nat.card_eq_fintype_card, ← Nat.card_coe_set_eq, Nat.card_eq_fintype_card]
-  convert h using 2
-
-private theorem card_range_eq_index {H X : Type*} [Group H] (f : H → X) (K : Subgroup H)
-    (hK : ∀ a b, f a = f b ↔ a⁻¹ * b ∈ K) : Nat.card (Set.range f) = K.index := by
-  rw [Subgroup.index]
-  refine Nat.card_congr (Equiv.ofBijective (fun q : H ⧸ K => (⟨Quotient.liftOn' q f
-    (fun a b hab => (hK a b).mpr (QuotientGroup.leftRel_apply.mp hab)), by
-      induction q using QuotientGroup.induction_on with | H a => exact ⟨a, rfl⟩⟩ :
-      Set.range f)) ⟨fun q q' hqq => ?_, fun y => ?_⟩).symm
-  · induction q using QuotientGroup.induction_on with | H a => ?_
-    induction q' using QuotientGroup.induction_on with | H b => ?_
-    have e : f a = f b := congrArg Subtype.val hqq
-    exact QuotientGroup.eq.mpr ((hK a b).mp e)
-  · obtain ⟨_, a, rfl⟩ := y
-    exact ⟨QuotientGroup.mk a, rfl⟩
-
-private theorem card_conj_orbit {H P : Type*} [Group H] [Group P] (σ : H →* P) (F : P) :
-    Nat.card (Set.range fun c : H => σ c * F * (σ c)⁻¹) =
-      ((centralizer ({F} : Set P)).comap σ).index := by
-  refine card_range_eq_index _ _ fun a b => ?_
-  rw [mem_comap, mem_centralizer_singleton_iff, map_mul, map_inv]
-  constructor
-  · intro h
-    calc (σ a)⁻¹ * σ b * F = (σ a)⁻¹ * (σ b * F * (σ b)⁻¹) * σ b := by group
-      _ = (σ a)⁻¹ * (σ a * F * (σ a)⁻¹) * σ b := by rw [h]
-      _ = F * ((σ a)⁻¹ * σ b) := by group
-  · intro h
-    calc σ a * F * (σ a)⁻¹ = σ a * (F * ((σ a)⁻¹ * σ b)) * (σ b)⁻¹ := by group
-      _ = σ a * ((σ a)⁻¹ * σ b * F) * (σ b)⁻¹ := by rw [h]
-      _ = σ b * F * (σ b)⁻¹ := by group
-
 omit [Finite G] in
 private theorem card_le_mul_card_orbit {H : Subgroup G} (x : G) {n : ℕ}
     (hn : Nat.card (Set.range fun h : H => (h : G) * x * (h : G)⁻¹) ≤ n) :
     Nat.card H ≤ n * Nat.card (H ⊓ centralizer ({x} : Set G) : Subgroup G) := by
-  have h1 := card_conj_orbit H.subtype x
+  have h1 := S4A.card_conj_orbit H.subtype x
   have h2 := Subgroup.card_mul_index ((centralizer ({x} : Set G)).comap H.subtype)
   have h3 : Nat.card ((centralizer ({x} : Set G)).comap H.subtype) =
       Nat.card (H ⊓ centralizer ({x} : Set G) : Subgroup G) := by
@@ -99,7 +61,7 @@ theorem relIndex_mod_three {P Q : Subgroup G} (hQP : Q ≤ P) {ρ : G} (hρ : ρ
     (hfix : ∀ x ∈ P, ρ * x * ρ⁻¹ = x → x = 1) (hQ : Nat.card Q % 3 = 1) :
     Q.relIndex P % 3 = 1 := by
   have hiter := conjMap_iterate_three ρ hPρ hρ
-  have hmod := card_fixed_modEq (conjMap ρ hPρ) hiter
+  have hmod := GF2Type.Smith1979.Case2.card_fixed_modEq (conjMap ρ hPρ) hiter
   have hset : Function.fixedPoints (conjMap ρ hPρ) = ({1} : Set P) := by
     ext x
     rw [Function.mem_fixedPoints_iff, Set.mem_singleton_iff]

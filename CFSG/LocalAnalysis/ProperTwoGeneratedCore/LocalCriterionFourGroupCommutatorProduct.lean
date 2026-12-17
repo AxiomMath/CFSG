@@ -16,7 +16,7 @@ variable {I : Type v} [Group I]
   toFun := Quotient.map' (fun x : H => (x : I)) fun x y h => by
     rw [QuotientGroup.leftRel_apply] at h ⊢
     exact h
-  inj' := Quotient.ind₂' <| by
+  inj' := Quotient.ind₂ <| by
     intro x y h
     apply QuotientGroup.eq.mpr
     have h' : (QuotientGroup.mk (x : I) : I ⧸ K) = QuotientGroup.mk (y : I) := h
@@ -32,7 +32,7 @@ theorem subgroupCosetInclusion_range (K H : Subgroup I) :
   ext q
   constructor
   · rintro ⟨p, rfl⟩
-    induction p using Quotient.inductionOn'
+    induction p using Quotient.inductionOn
     case h x => exact ⟨x, x.property, rfl⟩
   · rintro ⟨x, hx, rfl⟩
     exact ⟨QuotientGroup.mk (⟨x, hx⟩ : H), rfl⟩
@@ -66,7 +66,7 @@ theorem relative_index_eq_of_product_cover [Finite I] (K E H : Subgroup I)
   let f := Subgroup.quotientSubgroupOfEmbeddingOfLE K hEH
   have hsurj : Function.Surjective f := by
     intro q
-    induction q using Quotient.inductionOn'
+    induction q using Quotient.inductionOn
     case h x =>
       obtain ⟨e, he, k, hk, hx⟩ := hcover x x.property
       refine ⟨QuotientGroup.mk (⟨e, he⟩ : E), ?_⟩

@@ -34,7 +34,7 @@ theorem sit (h : OneComp J M X P) : Sit ↥J := by
   have hKJ : CFSG.Open.IsKGroup ↥J := h.isKGroup.subgroup J
   have : IsSimpleGroup ↥J := h.simple
   have hcat : CFSG.Open.IsCatalogGroup ↥J :=
-    CFSG.KCore.KGroupNonab.catalogue_self CFSG.Open.isCatalogGroup_isoInvariant hKJ hnonab
+    CFSG.KCore.KGroupNonab.catalogue_self GLTheoremA.H248.isoInvariant_isCatalogGroup hKJ hnonab
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hrank : CFSG.Open.pRank 3 (⊤ : Subgroup ↥J) = 2 := by
     refine le_antisymm ?_ ?_

@@ -19,7 +19,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem eM_eq_three_of_evenRank {D : Data G} (hDE : DataExt D) (h5 : 5 ∈ D.sig)
     (he3 : CFSG.Open.evenRank G = 3) : eM D.M = 3 := by
   have hge : 3 ≤ eM D.M :=
-    (hDE.three_le 5 h5).trans (pRank_le_eM_of_odd_prime (M := D.M) Nat.prime_five (by norm_num))
+    (hDE.three_le 5 h5).trans (Inputs1719.UC410.pRank_le_eM (M := D.M) Nat.prime_five (by norm_num))
   have hle : eM D.M ≤ 3 := (eM_le_evenRank D).trans (le_of_eq he3)
   omega
 
@@ -122,15 +122,15 @@ theorem Hinf_oTwoEOf_le_Opp_five_of_layer_le {D : Data G} {X : Subgroup G} (hXM 
       Subgroup.map_subgroupOf_eq_of_le hHM, QuotientGroup.ker_mk']
     rfl
   have hKle : Hinf (oTwoEOf D.M) ≤ X ⊔ pCoreOf 2 D.M := by
-    calc Hinf (oTwoEOf D.M) ≤ oTwoEOf D.M := uc22p21c_Hinf_le _
+    calc Hinf (oTwoEOf D.M) ≤ oTwoEOf D.M := UC22.uc22s209_hinf_le _
       _ = barPreimage D.M (CFSG.layer (Bar2 D.M)) := rfl
       _ ≤ barPreimage D.M (barImage D.M X) :=
           Subgroup.map_mono (Subgroup.comap_mono hlayer)
       _ = X ⊔ pCoreOf 2 D.M := hpre hXM
   have hKX : Hinf (oTwoEOf D.M) ≤ X :=
     CFSG.Quasithin.Vol2.Ch11.SecF.le_of_le_sup_of_perfect
-      (uc22p21c_Hinf_perfect (oTwoEOf D.M)) (uc22p21c_isPGroup_pCoreOf D.M)
-      ((uc22p21c_pCoreOf_le D.M).trans hXN) hKle
+      (uc22p21c_Hinf_perfect (oTwoEOf D.M)) (Quasithin.H13.I1277.pcore_isPGroup D.M)
+      ((UC22.uc22p20b_pCoreOf_le D.M).trans hXN) hKle
   have hAtop : IsA5xA5 ↥(⊤ : Subgroup (Bar2 X)) :=
     hXA.elim fun e => ⟨(Subgroup.topEquiv (G := Bar2 X)).trans e⟩
   have hbarTop : barImage X (Opp 5 X) = ⊤ := by
@@ -148,8 +148,8 @@ theorem Hinf_oTwoEOf_le_Opp_five_of_layer_le {D : Data G} {X : Subgroup G} (hXM 
       rw [hpre (s13_Thirteen2_pElementSubgroup_le 5 X)] at hxpre'
       exact hxpre'
     exact CFSG.Quasithin.Vol2.Ch11.SecF.le_of_le_sup_of_perfect hXperf
-      (uc22p21c_isPGroup_pCoreOf X)
-      ((uc22p21c_pCoreOf_le X).trans
+      (Quasithin.H13.I1277.pcore_isPGroup X)
+      ((UC22.uc22p20b_pCoreOf_le X).trans
         (CFSG.LocalAnalysis.RankThreeUC.le_normalizer_pElementSubgroup 5 X)) hstep
   exact (hKX.trans hXopp).trans (s13_Thirteen2_pElementSubgroup_mono hXM)
 

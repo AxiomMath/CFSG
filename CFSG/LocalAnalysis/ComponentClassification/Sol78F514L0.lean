@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S9a
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514Pgl
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -85,7 +88,7 @@ theorem exists_normal_complement_L₀ :
   have hconj : ∀ c, (∀ l ∈ L₁, c * l * c⁻¹ ∈ L₁) → ∀ n ∈ N', c * n * c⁻¹ ∈ N' := by
     intro c hc' n hn
     refine hodd _ (hc' n (hN'L hn)) ?_
-    rw [orderOf_conj']
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact Odd.of_dvd_nat hN'odd (Subgroup.orderOf_dvd_natCard N' hn)
   refine ⟨N', hN'L, hN'odd, fun c hcZ n hn => hconj c (fun l hl => ?_) n hn, ?_⟩
   · obtain ⟨hcz, hct⟩ := mem_inf.mp hcZ
@@ -109,7 +112,7 @@ theorem exists_normal_complement_L₀ :
     have hdisj : Disjoint N' (S ⊓ L) := by
       rw [disjoint_iff, eq_bot_iff]
       intro x hx
-      exact mem_bot.mpr (eq_one_of_mem_isPGroup_of_mem_odd H.sec5.R_sylow.isPGroup hN'odd
+      exact mem_bot.mpr (eq_one_of_pgroup_of_odd H.sec5.R_sylow.isPGroup hN'odd
         (mem_inf.mp hx).2 (mem_inf.mp hx).1)
     have hcard := GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer N' (S ⊓ L) hRN
       hdisj

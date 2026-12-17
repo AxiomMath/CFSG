@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.F2Set24Block
 public import CFSG.Certificates.Kernel.F2Set24Sound
 public import CFSG.Certificates.Kernel.Co1PumpFixLemmas
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.KS.Co1PumpFix
 
 open CFSG.KC.Co1Pairs CFSG.KC.F2Set24 CFSG.KS.F2Set24 CFSG.Sporadic.Co1Schreier
 open CFSG.Sporadic.SmallF2 (toVecD)
-
-theorem entsK_sound {M J : ℕ} {F : List (ℕ × ℕ × ℕ)} (h : entsK M J F 0 = true) :
-    ∃ L : List ℕ, L.Nodup ∧ L.length = 2 ^ popK J ∧ (∀ x ∈ L, x < 2 ^ 24) ∧
-      (∀ v < 2 ^ 24, CFSG.KS.SporSch.M24.actK M v = v ↔ v ∈ L) ∧
-      ∀ mem : ℕ → Bool, cntK mem J F 0 0 0 = L.countP mem :=
-  entsK_fixed h
 
 @[expose] def grayWs (B : List ℕ) : List ℕ → ℕ → List ℕ
   | [], x => [x]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreHyp
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreWeight
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -12,17 +13,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem odd_card_fusionOddCore' (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have : Fact (Nat.Prime 2) := Nat.fact_prime_two
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 section Core
 
@@ -165,7 +155,7 @@ theorem seven_eight_barSub {V H E J L : Subgroup G} (h : Hyp78 V H E J L) {X : T
     rw [← card_barSub_eq_relIndex_of_isBarMap (K := kSub V H E) (N := kSub V H E ⊓ J)
       (A := N₀) hN₀K inf_le_left hφ']
     rw [hObar]
-    exact odd_card_fusionOddCore' X
+    exact OddCoreLiftSC.odd_card_fusionOddCore X
   have hseven : ⁅L, N₀⁆ ≤ J := seven_eight h hN₀K hN₀norm hJN₀ hN₀odd
   refine le_bot_iff.mp ?_
   rw [Subgroup.commutator_le]

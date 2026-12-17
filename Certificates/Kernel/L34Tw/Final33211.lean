@@ -18,8 +18,6 @@ open CertificateChecks.KernelLC.L34Cert CertificateChecks.KernelLC.L34Para
 open CFSG.KC.L34Tw CertificateChecks.KernelLC.L34TwD
 open CFSG.KLie.CT (andB orB notB)
 
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem orB_nt (b : Bool) : orB (notB true) b = b := rfl
 
 theorem cntN_succ (n : Nat) (f : Nat → Bool) :
@@ -79,8 +77,8 @@ theorem dec3 {n m k : Nat} (hn : n ≤ 64) (hm : m ≤ 64) :
 theorem tallyOK_spec {s Q J : Nat} (h : tallyOK s Q J = true) :
     Nat.land s 255 ≤ Q ∧ Nat.land (Nat.shiftRight s 8) 255 ≤ J ∧ Nat.shiftRight s 16 = 0 := by
   unfold tallyOK at h
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h3⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
 
 noncomputable def el (q : Nat) : Equiv.Perm (Fin 42) :=
@@ -95,7 +93,7 @@ theorem toList_get {i : Nat} (hi : i < 64) :
     (pts 42 6 64 L34PT.T).toList[i]'(by rw [Array.length_toList, size_pts]; exact hi) =
       unpack 42 6 (L34PT.T i) := by
   rw [Array.getElem_toList, ← getElem!_pos (pts 42 6 64 L34PT.T) i (by rw [size_pts]; exact hi),
-    pts_get' hi]
+    CFSG.KC.L34Inv.pts_get' hi]
 
 theorem el_inj {q q' : Nat} (hq : q < 64) (hq' : q' < 64) (e : el q = el q') : q = q' := by
   have h1 := (el_spec hq).2.2
@@ -168,18 +166,18 @@ theorem tallyC_eval (i : Bool) {t u : Equiv.Perm (Fin 42)} {tk uk : Nat} (ht : R
           (cosK L34PT.T r₄K (if i then 1 else 0) q))) := by
     funext q
     unfold tallyC
-    rw [sN]
+    rw [CFSG.KS.PF.strictN_eqP]
     cases andB (commK (cosK L34PT.T r₄K (if i then 1 else 0) q) tk)
       (commK (cosK L34PT.T r₄K (if i then 1 else 0) q) uk)
     · rfl
     · change strictN _ _ = _
-      rw [sN]
+      rw [CFSG.KS.PF.strictN_eqP]
   rw [he, sumN_tally]
   have hin : ∀ q < 64, andB (commK (cosK L34PT.T r₄K (if i then 1 else 0) q) tk)
       (commK (cosK L34PT.T r₄K (if i then 1 else 0) q) uk) = true ↔
         elc i q * t = t * elc i q ∧ elc i q * u = u * elc i q := fun q hq => by
     have hy := (elc_spec i hq).2
-    rw [andB_iff, hy.comm ht, hy.comm hu]
+    rw [CFSG.KC.SortTree.andB_true_iff, hy.comm ht, hy.comm hu]
   have e1 := card_cos i (X := cosC i t u) (P := fun y => y * t = t * y ∧ y * u = u * y)
       (fun y => Iff.rfl) hin
   have e2 := card_cos i (X := cosC₂ i t u)
@@ -229,10 +227,10 @@ theorem q_facts {v : Equiv.Perm (Fin 42)} (hv : v ∈ cosT true) (hvv : v * v = 
   obtain ⟨c, hc, hr⟩ := rpT_of hv
   have h0 := ch33211_q
   unfold qAllK at h0
-  have h := allN' h0 c hc
-  rw [sB] at h
-  rw [orB_iff, notB_iff, hr.inv2.2 hvv] at h
-  have hq := allN' (h.resolve_left (by decide)) (if i then 1 else 0) (by cases i <;> decide)
+  have h := CFSG.KS.allN_spec h0 c hc
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  rw [CFSG.Sporadic.Co1.Module.Odd.orB73, CFSG.KC.U45.notB45, hr.inv2.2 hvv] at h
+  have hq := CFSG.KS.allN_spec (h.resolve_left (by decide)) (if i then 1 else 0) (by cases i <;> decide)
   obtain ⟨q0, q1, i0, i1⟩ := data_vals
   have hQ : Q (if i then 1 else 0) = 8 := by cases i <;> assumption
   have hI : I (if i then 1 else 0) = 2 := by cases i <;> assumption
@@ -249,29 +247,29 @@ theorem p_facts {t u : Equiv.Perm (Fin 42)} (ht : t ∈ T0) (htt : t * t = 1) (h
   have hrt := (el_spec ha).2
   have h0 := ch33211_p
   unfold pAllK at h0
-  have h := allN' h0 b hb
-  rw [sB] at h
-  rw [orB_iff, notB_iff, hru.inv2.2 huu] at h
-  have h' := allN' (h.resolve_left (by decide)) a ha
-  rw [sB] at h'
+  have h := CFSG.KS.allN_spec h0 b hb
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  rw [CFSG.Sporadic.Co1.Module.Odd.orB73, CFSG.KC.U45.notB45, hru.inv2.2 huu] at h
+  have h' := CFSG.KS.allN_spec (h.resolve_left (by decide)) a ha
+  rw [CFSG.KS.PF.strictB_eqP] at h'
   have hne : Nat.beq (L34PT.T a) CFSG.KC.L34Tw.idK = false := by
     cases e : Nat.beq (L34PT.T a) CFSG.KC.L34Tw.idK
     · rfl
     · exact absurd ((hrt.beq_iff rp_id).1 e) ht1
   have hcond : andB (inv2K (L34PT.T a)) (andB (notB (Nat.beq (L34PT.T a) CFSG.KC.L34Tw.idK))
       (CFSG.KC.L34Tw.commK (L34PT.T a) (mulK (L34PT.T b) r₄K))) = true := by
-    rw [andB_iff, andB_iff, hrt.inv2.2 htt, (hrt.comm hru).2 htu, hne]
+    rw [CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff, hrt.inv2.2 htt, (hrt.comm hru).2 htu, hne]
     exact ⟨rfl, rfl, rfl⟩
   rw [hcond, orB_nt] at h'
   have hp := h'
   unfold pK at hp
-  rw [sB, sB] at hp
-  obtain ⟨hs0, hp⟩ := andB_iff.1 hp
-  obtain ⟨hs1, hp⟩ := andB_iff.1 hp
-  obtain ⟨hc, hi⟩ := andB_iff.1 hp
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hp
+  obtain ⟨hs0, hp⟩ := CFSG.KC.SortTree.andB_true_iff.1 hp
+  obtain ⟨hs1, hp⟩ := CFSG.KC.SortTree.andB_true_iff.1 hp
+  obtain ⟨hc, hi⟩ := CFSG.KC.SortTree.andB_true_iff.1 hp
   have hok : ∀ {x : Nat} {g : Equiv.Perm (Fin 42)}, Rp x g →
       (orB (Nat.beq x idK) (Nat.beq x (L34PT.T a)) = true ↔ g = 1 ∨ g = el a) :=
-    fun hx => by rw [orB_iff, hx.beq_iff rp_id, hx.beq_iff hrt]
+    fun hx => by rw [CFSG.Sporadic.Co1.Module.Odd.orB73, hx.beq_iff rp_id, hx.beq_iff hrt]
   obtain ⟨-, -, o0⟩ := tallyC_sum false hrt hru hok hs0
   obtain ⟨-, -, o1⟩ := tallyC_sum true hrt hru hok hs1
   obtain ⟨k0, e0, a0, b0, -⟩ := tallyC_eval false hrt hru hok
@@ -298,12 +296,12 @@ theorem cent_fact : ∃ z ∈ T0, z * z = 1 ∧ z ≠ 1 ∧ z * g₅ = g₅ * z 
   obtain ⟨hz, hr⟩ := el_spec hq
   have h := ch33211_cent
   unfold CFSG.KC.L34Tw.centK at h
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  obtain ⟨h4, h5⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h5⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   refine ⟨el (D 1), hz, hr.inv2.1 h1, fun e => ?_, (hr.comm rp₅).1 h3, (hr.comm rp₆).1 h4, ?_⟩
-  · rw [notB_iff, (hr.beq_iff rp_id).2 e] at h2
+  · rw [CFSG.KC.U45.notB45, (hr.beq_iff rp_id).2 e] at h2
     exact absurd h2 (by decide)
   · have hle : T0 ≤ Subgroup.centralizer {el (D 1)} := by
       unfold T0
@@ -311,7 +309,7 @@ theorem cent_fact : ∃ z ∈ T0, z * z = 1 ∧ z ≠ 1 ∧ z * g₅ = g₅ * z 
       rintro _ ⟨w, hw, rfl⟩
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hw
       have hi4 : i < 4 := hi
-      have := (hr.comm (rpG hi4)).1 (allN' h5 i hi4)
+      have := (hr.comm (rpG hi4)).1 (CFSG.KS.allN_spec h5 i hi4)
       rw [List.getD_eq_getElem _ _ hi] at this
       exact Subgroup.mem_centralizer_singleton_iff.2 this.symm
     intro x hx
@@ -327,10 +325,10 @@ theorem uni_fact : ∀ x ∈ T0, x * r₄ * (x * r₄) = 1 → ∃ c ∈ T0, x *
   have hr := (el_spec hq).2.mul rp₄
   have h0 := ch33211_uni
   unfold uniK at h0
-  have h := allN' h0 q hq
-  rw [sB, orB_iff, notB_iff, hr.inv2.2 hxx] at h
-  obtain ⟨hU, h⟩ := andB_iff.1 (h.resolve_left (by decide))
-  rw [sB] at h
+  have h := CFSG.KS.allN_spec h0 q hq
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.Sporadic.Co1.Module.Odd.orB73, CFSG.KC.U45.notB45, hr.inv2.2 hxx] at h
+  obtain ⟨hU, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 (h.resolve_left (by decide))
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨hc, rc⟩ := el_spec (Nat.le_of_ble_eq_true hU)
   exact ⟨_, hc, ((hr.mul rc).beq_iff (rc.mul rp₄)).1 h⟩
 
@@ -340,13 +338,13 @@ theorem big_fact : ∀ t ∈ T0, t * t = 1 → 16 ≤ Nat.card (cosC false t t) 
   have hrt := (el_spec ha).2
   have h0 := ch33211_big
   unfold bigK at h0
-  have h := allN' h0 a ha
-  rw [sB, orB_iff, notB_iff, hrt.inv2.2 htt] at h
+  have h := CFSG.KS.allN_spec h0 a ha
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.Sporadic.Co1.Module.Odd.orB73, CFSG.KC.U45.notB45, hrt.inv2.2 htt] at h
   have hb := Nat.le_of_ble_eq_true (h.resolve_left (by decide))
   rw [card_cos false (X := cosC false (el a) (el a))
     (P := fun y => y * el a = el a * y ∧ y * el a = el a * y) (fun y => Iff.rfl)
     (f := fun q => strictB (L34PT.T q) fun y => CFSG.KC.L34Tw.commK (L34PT.T a) y) (fun q hq => by
-      rw [sB, hrt.comm (el_spec hq).2]
+      rw [CFSG.KS.PF.strictB_eqP, hrt.comm (el_spec hq).2]
       exact ⟨fun e => ⟨e.symm, e.symm⟩, fun e => e.1.symm⟩)]
   exact hb
 

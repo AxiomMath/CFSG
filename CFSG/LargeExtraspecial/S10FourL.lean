@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S10FourK
 public import CFSG.LargeExtraspecial.S10FourG
 public import CFSG.LargeExtraspecial.S10FourJ
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -142,7 +143,7 @@ theorem StronglyClosedL.eq_zero_of_mem_inf_of_fix (hSC : StronglyClosedL S g t)
         simpa [apply_inv_apply_O] using this)
       exact (F.mem_orbit_iff hy0).mpr hQy
     · have hQy1 : qf (F.φ ⟨_, hyV⟩) = 1 :=
-        (CFSG.RankThree.Literature.FSmith.zmod2_cases _).resolve_left hQy
+        (zmod2_cases _).resolve_left hQy
       have hyvV : (((S.ρ m)⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (y + v) ∈ Vt S g t := by
         rw [map_add]
         exact add_mem hyV hv'V

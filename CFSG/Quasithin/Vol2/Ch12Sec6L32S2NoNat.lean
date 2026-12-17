@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L32S2Defs
 public import CFSG.Quasithin.Background.RonanD35SL
 public import CFSG.Quasithin.H13.A6S1385b
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,18 +23,12 @@ theorem autSub_top_eq_map' {W : Type} [CommGroup W] (X : Subgroup (MulAut W)) :
   · rintro ⟨g, hg, rfl⟩
     exact ⟨g, hg, by ext u; rfl⟩
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨⟨x, mem_stabSub_top x⟩, hx, by ext u; rfl⟩
+    exact ⟨⟨x, InternalSec.mem_stabSub_top x⟩, hx, by ext u; rfl⟩
 
 theorem isFFModule_of_autSub_top {W : Type} [CommGroup W] {X : Subgroup (MulAut W)}
     (h : IsFFModule (autSub X (⊤ : Subgroup W))) : IsFFModule X := by
   rw [autSub_top_eq_map'] at h
   exact (E3.isFFModule_map_congr_iff (Subgroup.topEquiv (G := W)).symm).1 h
-
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (h : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, h])
 
 theorem leafNoNat_holds : LeafNoNat := by
   intro hNo G _ _ T L V _ F H K c I hV₁I hIU hkerI hHI
@@ -67,7 +62,7 @@ theorem leafNoNat_holds : LeafNoNat := by
     rw [e]
     exact (pCoreOf 2 H).mul_mem hxQ hk'
   obtain ⟨K', _, _, hK', π, hπ⟩ := hnat
-  have : CharP K' 2 := charP_two_of_card hK'
+  have : CharP K' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   have hFF1 : IsFFModule (autSub (autIH F.V1 I H K) (⊤ : Subgroup ↥(tildeOf F.V1 (conjClosure I H)))) :=
     RonanD35.isFFModule_of_natSL hW (le_stabSub_top _)
       (fun g _ z hz => by rw [Subgroup.mem_bot] at hz; rw [hz, map_one]) le_rfl hπ

@@ -62,7 +62,7 @@ theorem ggDepA9_weyl_of_not_mem (hKS : GGReflClassOmegaSmall) (hOrbK : GGResCent
   have hjoinc := ggIndep_card_join_le (ggAutomizer L Bs ⊔ ggAutomizer K Bs) ⟨y, hy⟩
     (hOrbK G 3 B Bs x L D J y K hH hy)
   have hAKc : Nat.card ↥(ggAutomizer K Bs) ≤ Nat.factorial 9 :=
-    ggDepA_card_automizer_K (p := 3) (N := 9) (by norm_num) (by norm_num) hy ι hφ hAK e F
+    l05nOB2_card_Al (p := 3) (N := 9) (by norm_num) (by norm_num) hy ι hφ hAK e F
   have hsmall : 8 * Nat.card ↥(ggAutomizer L Bs ⊔ ggAutomizer K Bs) < 3 ^ (8 * (8 - 1) / 2) := by
     calc 8 * Nat.card ↥(ggAutomizer L Bs ⊔ ggAutomizer K Bs)
         ≤ 8 * (Nat.card ↥Bs * ((3 - 1) * 6 * Nat.card ↥(ggAutomizer K Bs))) :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelAut
 public import CFSG.Quasithin.H13.A6S13816f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -77,39 +79,6 @@ theorem diagGL20_inv (v : Fin 3 → Fˣ) : (diagGL20 v)⁻¹ = diagGL20 (F := F)
   rw [coe_diagGL20_inv, coe_diagGL20]
   rfl
 
-theorem comm_mem_unitriangular20 {b x : SpecialLinearGroup (Fin 3) F}
-    (hb : b ∈ upperTriangular 3 F) (hx : x ∈ upperTriangular 3 F) :
-    b * x * b⁻¹ * x⁻¹ ∈ unitriangular 3 F := by
-  have hb' := mem_upperTriangular_iff_isUpperTriangular.mp hb
-  have hx' := mem_upperTriangular_iff_isUpperTriangular.mp hx
-  have hbi := coe_inv_isUpperTriangular hb'
-  have hxi := coe_inv_isUpperTriangular hx'
-  have hm : b * x * b⁻¹ * x⁻¹ ∈ upperTriangular 3 F :=
-    (upperTriangular 3 F).mul_mem ((upperTriangular 3 F).mul_mem
-      ((upperTriangular 3 F).mul_mem hb hx) ((upperTriangular 3 F).inv_mem hb))
-      ((upperTriangular 3 F).inv_mem hx)
-  refine ⟨hm, fun i => ?_⟩
-  have h1 : ((b * x : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).IsUpperTriangular :=
-    mem_upperTriangular_iff_isUpperTriangular.mp ((upperTriangular 3 F).mul_mem hb hx)
-  have h2 : ((b * x * b⁻¹ : SpecialLinearGroup (Fin 3) F) :
-      Matrix (Fin 3) (Fin 3) F).IsUpperTriangular :=
-    mem_upperTriangular_iff_isUpperTriangular.mp
-      ((upperTriangular 3 F).mul_mem ((upperTriangular 3 F).mul_mem hb hx)
-        ((upperTriangular 3 F).inv_mem hb))
-  rw [Matrix.SpecialLinearGroup.coe_mul, mul_apply_self_of_isUpperTriangular h2 hxi,
-    Matrix.SpecialLinearGroup.coe_mul, mul_apply_self_of_isUpperTriangular h1 hbi,
-    Matrix.SpecialLinearGroup.coe_mul, mul_apply_self_of_isUpperTriangular hb' hx']
-  have e1 := coe_inv_apply_self_of_isUpperTriangular hb' i
-  have e2 := coe_inv_apply_self_of_isUpperTriangular hx' i
-  calc (b : Matrix (Fin 3) (Fin 3) F) i i * (x : Matrix (Fin 3) (Fin 3) F) i i *
-        ((b⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i *
-        ((x⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i =
-      ((b : Matrix (Fin 3) (Fin 3) F) i i *
-          ((b⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i) *
-        ((x : Matrix (Fin 3) (Fin 3) F) i i *
-          ((x⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i) := by ring
-    _ = 1 := by rw [e1, e2, one_mul]
-
 theorem eq_of_proj_diag_mem20 (w : Fin 3 → F) (hw : w 0 * w 1 * w 2 = 1)
     (h : proj 3 F (diagSL20 w hw) ∈ projUnitriangular 3 F) : w 0 = w 1 ∧ w 1 = w 2 := by
   obtain ⟨u, hu, he⟩ := h
@@ -124,41 +93,6 @@ theorem eq_of_proj_diag_mem20 (w : Fin 3 → F) (hw : w 0 * w 1 * w 2 = 1)
     rw [diagonal_apply_eq, scalar_apply, mul_diagonal, hu.2 i, one_mul] at e
     exact e
   exact ⟨(hd 0).trans (hd 1).symm, (hd 1).trans (hd 2).symm⟩
-
-theorem mem_normalizer_of_conj_le20 {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have hcard : Nat.card H ≤ Nat.card (H.map (MulAut.conj g).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have heq := Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hye⟩ := hx
-  have : y = x := by
-    have hye' : g * y * g⁻¹ = g * x * g⁻¹ := hye
-    simpa using hye'
-  exact this ▸ hy
-
-theorem pow_three_mem20 {G : Type*} [Group G] {N C : Subgroup G}
-    (hn : (C.subgroupOf N).Normal) (hidx : C.relIndex N ∣ 3) {s : G} (hs : s ∈ N) :
-    s ^ 3 ∈ C := by
-  have hcard : Nat.card (↥N ⧸ C.subgroupOf N) ∣ 3 := by
-    rw [← Subgroup.index_eq_card]
-    exact hidx
-  have hfin : Finite (↥N ⧸ C.subgroupOf N) := by
-    refine Nat.finite_of_card_ne_zero ?_
-    intro h0
-    rw [h0] at hcard
-    norm_num at hcard
-  have h1 : ((⟨s, hs⟩ : ↥N) : ↥N ⧸ C.subgroupOf N) ^ 3 = 1 := by
-    obtain ⟨m, hm⟩ := hcard
-    rw [hm, pow_mul, pow_card_eq_one', one_pow]
-  rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at h1
-  exact Subgroup.mem_subgroupOf.mp h1
 
 theorem exists_conjAut_eq20 [Finite F] [CharP F 2] (A : GL (Fin 3) F)
     (hA : ∀ x ∈ projUnitriangular 3 F, LinearFlag.conjAut 3 F A x ∈ projUnitriangular 3 F) :
@@ -195,7 +129,7 @@ theorem exists_conjAut_eq20 [Finite F] [CharP F 2] (A : GL (Fin 3) F)
       rfl
     rw [e]
     exact hA _ (conjAut_diagGL20_mem _ hx)
-  have hN := mem_normalizer_of_conj_le20 hTU
+  have hN := mem_normalizer_of_forall hTU
   rw [normalizer_projUnitriangular (K := F) (n := 3) 2] at hN
   obtain ⟨B, hB, hBT⟩ := hN
   have hz := proj_eq_proj_iff.mp hBT
@@ -217,7 +151,7 @@ theorem sigma_eq_one_of_fix_cubes20 [Finite F] {n : ℕ} (hn : 2 ≤ n) (hF : Na
     exact card_rootsOfUnity F 3
   have hunits : Nat.card Fˣ = 2 ^ n - 1 := by rw [Nat.card_units, hF]
   have hcard : Nat.card Fˣ = Nat.card φ.ker * Nat.card φ.range :=
-    L2Case.card_eq_ker_mul_range φ
+    card_eq_ker_mul_range φ
   have hy : ∀ y : φ.range, σ ((y : Fˣ) : F) = ((y : Fˣ) : F) := by
     rintro ⟨_, a, rfl⟩
     show σ ((φ a : Fˣ) : F) = ((φ a : Fˣ) : F)
@@ -255,7 +189,7 @@ theorem sigma_eq_one_of_fix_cubes20 [Finite F] {n : ℕ} (hn : 2 ≤ n) (hF : Na
 theorem exists_conj_of_conjAut_pow20 [Finite F] (A : GL (Fin 3) F) {k : ℕ}
     (h : LinearFlag.conjAut 3 F A ^ 2 ^ k = 1) :
     ∃ g : projectiveSL 3 F, LinearFlag.conjAut 3 F A = MulAut.conj g := by
-  rw [← map_pow, ProjectivePlane.conjAut_eq_one_iff (le_refl 3)] at h
+  rw [← map_pow, GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (le_refl 3)] at h
   obtain ⟨u, hu⟩ := h
   set d : Fˣ := Matrix.GeneralLinearGroup.det A with hd
   have hdu : d ^ 2 ^ k = u ^ 3 := by

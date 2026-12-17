@@ -46,7 +46,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152UGen
 public import CFSG.Quasithin.EmptyFaithful.S152Y15
 public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch1EightFourChar2
 public import CFSG.Quasithin.Vol2.Ch3Sec3InspF618Tools
@@ -59,6 +58,7 @@ public import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
+public import Certificates.Certificate7014
 
 public section
 
@@ -76,7 +76,7 @@ private theorem outerSubThree_fieldActor_triD4 {f : ℕ} (hf : 1 ≤ f) {K : Typ
     [Finite K] (hK : Nat.card K = (3 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (3 ^ f)) :
     OuterSubThree .trialityD4 0 f (fixSubgroup (fieldActor (t := TwistTag.D4) σ σ)) := by
   classical
-  have := CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have hk : Nat.card (fixSubfield σ) = 3 ^ f :=
     CFSG.RankThree.PartOne.KGD.card_fixSubfield_cube Nat.prime_three hf hK σ hσ
   have : Finite (fixSubfield σ) := Subtype.finite
@@ -99,7 +99,7 @@ theorem outerSubThree_triD4_graphFixed {f : ℕ} (hf : 1 ≤ f) {K : Type} [Fiel
     (hout : β ∉ inner ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :
     OuterSubThree .trialityD4 0 f (fixSubgroup β) := by
   classical
-  have := CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   exact three_of_classes_gen hf hK σ hσ (fun γ => OuterSubThree .trialityD4 0 f (fixSubgroup γ))
     (fun ε γ h => outerSubThree_of_conj ε γ h) (fun γ h => (outerSubThree_inv_iff γ).1 h)
     (outerSubThree_fieldActor_triD4 hf hK σ hσ)
@@ -125,7 +125,7 @@ theorem lieOuterThreeAt_triD4 :
   have hσ : ∀ c, σ c = c ^ (3 ^ f) := hσ₀
   have hK3 : Nat.card K = (3 ^ f) ^ 3 := hK
   let E : P ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom := e.symm
-  have := CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have : CharP K 3 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_three (by omega) (by rw [hK3, ← pow_mul, mul_comm] : Nat.card K = 3 ^ (3 * f))
   refine outerSubThree_congr E ?_

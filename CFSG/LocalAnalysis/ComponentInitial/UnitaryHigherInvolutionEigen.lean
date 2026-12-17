@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryHermitian
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -12,10 +13,6 @@ section Scalars
 
 variable (h : UnitaryFieldData p f E) (B : V →ₛₗ[h.bar] V →ₗ[E] E)
 
-theorem norm_mul_eq' (a b : E) : h.norm (a * b) = h.norm a * h.norm b := by
-  simp only [UnitaryFieldData.norm, map_mul]
-  ring
-
 theorem ne_zero_of_norm_eq_one {c : E} (hc : h.norm c = 1) : c ≠ 0 := fun h0 => by
   rw [h0, UnitaryFieldData.norm, zero_mul] at hc
   exact zero_ne_one hc
@@ -26,7 +23,7 @@ theorem ne_zero_of_norm_eq_one {c : E} (hc : h.norm c = 1) : c ≠ 0 := fun h0 =
   one_mem' := ⟨1, by rw [UnitaryFieldData.norm, map_one, one_mul], by rw [one_smul]; rfl⟩
   mul_mem' := by
     rintro g g' ⟨c, hc, hg⟩ ⟨c', hc', hg'⟩
-    refine ⟨c * c', by rw [norm_mul_eq', hc, hc', one_mul], ?_⟩
+    refine ⟨c * c', by rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, hc, hc', one_mul], ?_⟩
     change ((g : LinearMap.GeneralLinearGroup E V) : Module.End E V) *
       ((g' : LinearMap.GeneralLinearGroup E V) : Module.End E V) = _
     rw [hg, hg', smul_mul_smul_comm, one_mul]
@@ -73,24 +70,6 @@ theorem exists_sq_eq_of_norm_eq_one (h : UnitaryFieldData p f E) (hp : p ≠ 2) 
   rw [← hrd, UnitaryFieldData.bar_apply, hm]
   field_simp
   ring
-
-theorem isCompl_ker_sub_one_ker_add_one (h2 : (2 : E) ≠ 0) {T : Module.End E V}
-    (hT : T * T = 1) : IsCompl (LinearMap.ker (T - 1)) (LinearMap.ker (T + 1)) := by
-  have hTT : ∀ v, T (T v) = v := fun v => by
-    rw [← mul_apply_eq_comp, hT, one_apply_eq_self]
-  refine ⟨Submodule.disjoint_def.mpr fun v hv hv' => ?_,
-    Submodule.codisjoint_iff_exists_add_eq.mpr fun v => ?_⟩
-  · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
-    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, hv] at hv'
-    have h3 : (2 : E) • v = 0 := by rw [two_smul]; exact hv'
-    exact (smul_eq_zero.mp h3).resolve_left h2
-  · refine ⟨(2 : E)⁻¹ • (v + T v), (2 : E)⁻¹ • (v - T v), ?_, ?_, ?_⟩
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, hTT,
-        add_comm (T v), sub_self]
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub, hTT,
-        ← smul_add, sub_add_sub_cancel', sub_self, smul_zero]
-    · rw [← smul_add, add_add_sub_cancel, ← two_smul E v, smul_smul, inv_mul_cancel₀ h2,
-        one_smul]
 
 theorem apply_eq_of_mem_ker_sub_one {T : Module.End E V} {v : V}
     (hv : v ∈ LinearMap.ker (T - 1)) : T v = v := by
@@ -141,7 +120,7 @@ theorem involution_lift_sq (hp : p ≠ 2) [Nontrivial V] (hBl : B.SeparatingLeft
   · rw [hld]
     exact hAA
   · have h1 : h.norm l * h.norm l = 1 := by
-      rw [← norm_mul_eq', ← pow_two, hld, hd]
+      rw [← ClassicalGroups.UnitaryFlag.norm_mul_eq, ← pow_two, hld, hd]
     exact mul_self_eq_one_iff.mp h1
   · have hcN := norm_eq_one_of_scalar_mem hBl hc
     have h1 : (QuotientGroup.mk A : sesqProjUnitary h B) = 1 :=
@@ -154,13 +133,6 @@ end Lift
 section Eigen
 
 variable {h : UnitaryFieldData p f E} {B : V →ₛₗ[h.bar] V →ₗ[E] E}
-
-theorem two_ne_zero_of_odd (h : UnitaryFieldData p f E) (hp : p ≠ 2) : (2 : E) ≠ 0 := by
-  have := h.charP
-  intro h2
-  have h3 : ((2 : ℕ) : E) = 0 := by exact_mod_cast h2
-  rw [CharP.cast_eq_zero_iff E p] at h3
-  exact hp ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).mp h3)
 
 @[expose] def invSMulOp (l : E) (A : Module.End E V) : Module.End E V :=
   l⁻¹ • A
@@ -206,7 +178,7 @@ theorem sesq_eq_zero_of_eigen_neg_minus (h2 : (2 : E) ≠ 0) {T : Module.End E V
 theorem eigen_ne_bot (h2 : (2 : E) ≠ 0) {l : E} (hl0 : l ≠ 0) {A : Module.End E V}
     (hAA : A * A = (l ^ 2) • 1) (hA : ∀ c : E, A ≠ c • 1) :
     LinearMap.ker (invSMulOp l A - 1) ≠ ⊥ ∧ LinearMap.ker (invSMulOp l A + 1) ≠ ⊥ := by
-  have hc := isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA)
+  have hc := isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA)
   have hAT : ∀ v, A v = l • invSMulOp l A v := fun v => by
     rw [invSMulOp, LinearMap.smul_apply, smul_smul, mul_inv_cancel₀ hl0, one_smul]
   constructor
@@ -240,7 +212,7 @@ theorem commute_of_mapsTo_eigen (h2 : (2 : E) ≠ 0) {l : E} (hl0 : l ≠ 0) {A 
     (hp : ∀ v ∈ LinearMap.ker (invSMulOp l A - 1), g v ∈ LinearMap.ker (invSMulOp l A - 1))
     (hm : ∀ v ∈ LinearMap.ker (invSMulOp l A + 1), g v ∈ LinearMap.ker (invSMulOp l A + 1)) :
     g * A = A * g := by
-  have hc := isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA)
+  have hc := isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA)
   have hAT : A = l • invSMulOp l A := by
     rw [invSMulOp, smul_smul, mul_inv_cancel₀ hl0, one_smul]
   have hT : g * invSMulOp l A = invSMulOp l A * g := by
@@ -254,3 +226,13 @@ theorem commute_of_mapsTo_eigen (h2 : (2 : E) ≠ 0) {l : E} (hl0 : l ≠ 0) {A 
 end Eigen
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

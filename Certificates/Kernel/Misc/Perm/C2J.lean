@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.Misc.Perm.C2I
 public import CFSG.RankThree.Native.F2EnumPoint
 public import Certificates.Kernel.Misc.Perm.C2E
+import CFSG.Init.GetElem
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat_5
 
 public section
 
@@ -11,16 +13,6 @@ namespace CertificateChecks.KernelMisc.Co2K
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.RankThree.Native.F2
 open CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.Monster.B.Fischer (ArrCert)
-
-theorem get2_0 {α : Type} [Inhabited α] (a b : α) : #[a, b][0]! = a := rfl
-
-theorem get2_1 {α : Type} [Inhabited α] (a b : α) : #[a, b][1]! = b := rfl
-
-theorem get3_0 {α : Type} [Inhabited α] (a b c : α) : #[a, b, c][0]! = a := rfl
-
-theorem get3_1 {α : Type} [Inhabited α] (a b c : α) : #[a, b, c][1]! = b := rfl
-
-theorem get3_2 {α : Type} [Inhabited α] (a b c : α) : #[a, b, c][2]! = c := rfl
 
 theorem GD0 : GD 0 = DG0 := rfl
 
@@ -72,10 +64,10 @@ theorem ptQ_all : ∀ i < 125, ptAt 2 125 GQ PQ HQE.F HQR.F HQL.F i = true :=
   fun i hi => of_chunk (f := ptAt 2 125 GQ PQ HQE.F HQR.F HQL.F) ptsQ_0 (Nat.zero_le i) hi
 
 theorem ptC0_all : ∀ i < 3000, ptAt 2 3000 GC0 PC0 HC0E.F HC0R.F HC0L.F i = true :=
-  allN_of_chunks (c := 500) (n := 6) (f := ptAt 2 3000 GC0 PC0 HC0E.F HC0R.F HC0L.F) ptsC0_chunks
+  CFSG.KD.E27Orth.all_of_blocks (c := 500) (m := 6) (f := ptAt 2 3000 GC0 PC0 HC0E.F HC0R.F HC0L.F) ptsC0_chunks
 
 theorem ptC1_all : ∀ i < 600, ptAt 3 600 GC1 PC1 HC1E.F HC1R.F HC1L.F i = true :=
-  allN_of_chunks (c := 100) (n := 6) (f := ptAt 3 600 GC1 PC1 HC1E.F HC1R.F HC1L.F) ptsC1_chunks
+  CFSG.KD.E27Orth.all_of_blocks (c := 100) (m := 6) (f := ptAt 3 600 GC1 PC1 HC1E.F HC1R.F HC1L.F) ptsC1_chunks
 
 theorem ptD_all : ∀ i < 60, ptAt 2 60 GD PD HDE.F HDR.F HDL.F i = true :=
   fun i hi => of_chunk (f := ptAt 2 60 GD PD HDE.F HDR.F HDL.F) ptsD_0 (Nat.zero_le i) hi
@@ -87,9 +79,9 @@ theorem enumQ : enumOK 2300 co2FiveQGenArrs co2FiveKeyPts co2FiveQLit = true := 
     (fun j hj => of_chunk (f := keyAt 0 125 PQ) keysQ_0 (Nat.zero_le j) hj)
   · intro k hk
     interval_cases k
-    · rw [co2FiveQGenArrs, get2_0]
+    · rw [co2FiveQGenArrs, CFSG.arr2_get0]
       exact arr_eq (k := 4) (by norm_num)
-    · rw [co2FiveQGenArrs, get2_1]
+    · rw [co2FiveQGenArrs, CFSG.arr2_get1]
       exact arr_eq (k := 5) (by norm_num)
   · intro k hk
     interval_cases k
@@ -102,24 +94,24 @@ theorem enumC0 : enumOK 2300 co2FiveC0GenArrs co2FiveKeyPts co2FiveC0Lit = true 
     (by norm_num) rootC0 ptC0_all ?_
   · intro k hk
     interval_cases k
-    · rw [co2FiveC0GenArrs, get2_0]
+    · rw [co2FiveC0GenArrs, CFSG.arr2_get0]
       exact arr_eq (k := 2) (by norm_num)
-    · rw [co2FiveC0GenArrs, get2_1]
+    · rw [co2FiveC0GenArrs, CFSG.arr2_get1]
       exact arr_eq (k := 3) (by norm_num)
   · intro k hk
     interval_cases k
     · exact (amF (k := 2) (by norm_num)).1
     · exact (amF (k := 3) (by norm_num)).1
-  · exact allN_of_chunks (c := 500) (n := 6) (f := keyAt 1 3000 PC0) keysC0_chunks
+  · exact CFSG.KD.E27Orth.all_of_blocks (c := 500) (m := 6) (f := keyAt 1 3000 PC0) keysC0_chunks
 
 theorem C1gen : ∀ k < 3, co2FiveC1GenArrs[k]! = permOfMat 22 co2FiveV (GC1 k) := by
   intro k hk
   interval_cases k
-  · rw [co2FiveC1GenArrs, get3_0, co2FiveX1Arr]
+  · rw [co2FiveC1GenArrs, CFSG.get3_0, co2FiveX1Arr]
     exact arr_eq (k := 1) (by norm_num)
-  · rw [co2FiveC1GenArrs, get3_1]
+  · rw [co2FiveC1GenArrs, CFSG.get3_1]
     exact arr_eq (k := 6) (by norm_num)
-  · rw [co2FiveC1GenArrs, get3_2]
+  · rw [co2FiveC1GenArrs, CFSG.get3_2]
     exact arr_eq (k := 7) (by norm_num)
 
 theorem C1genI : ∀ k < 3, Inv 22 co2FiveV (GC1 k) (GC1I k) := by
@@ -133,7 +125,7 @@ theorem enumC1 : enumOK 2300 co2FiveC1GenArrs co2FiveKeyPts co2FiveC1Lit = true 
   obtain ⟨hN, hP, hE, hPL⟩ := litC1
   refine enum_of (ngen := 3) (GM := GC1) (GMI := GC1I) (cI := 2) (by rfl) C1gen C1genI hN hP hE
     hPL (by norm_num) rootC1 ptC1_all
-    (allN_of_chunks (c := 100) (n := 6) (f := keyAt 2 600 PC1) keysC1_chunks)
+    (CFSG.KD.E27Orth.all_of_blocks (c := 100) (m := 6) (f := keyAt 2 600 PC1) keysC1_chunks)
 
 theorem inv_DG0 : Inv 22 co2FiveV DG0 DGI0 := by
   have h6 := (amF (k := 6) (by norm_num)).1
@@ -147,9 +139,9 @@ theorem Dgen : ∀ k < 2, co2FiveDGenArrs[k]! = permOfMat 22 co2FiveV (GD k) := 
   · have h := commutatorA_permOfMat hd22 sys.nodup sys.lt (C1genI 1 (by norm_num))
       (C1genI 2 (by norm_num))
     rw [V_size, ← C1gen 1 (by norm_num), ← C1gen 2 (by norm_num)] at h
-    rw [co2FiveDGenArrs, get2_0, h, GD0, DG0, hmm, hmm, hmm]
+    rw [co2FiveDGenArrs, CFSG.arr2_get0, h, GD0, DG0, hmm, hmm, hmm]
     rfl
-  · rw [co2FiveDGenArrs, get2_1]
+  · rw [co2FiveDGenArrs, CFSG.arr2_get1]
     exact C1gen 2 (by norm_num)
 
 theorem DgenI : ∀ k < 2, Inv 22 co2FiveV (GD k) (GDI k) := by

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.A3E6.Frames
 public import CFSG.Certificates.Kernel.A3E6.GlueFrame
 public import CFSG.LieType.Chevalley.C2E6RootOperators
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -35,9 +37,6 @@ theorem andB_eq_true {a b : Bool} : Certificates.A3E6K.andB a b = true ↔ a = t
 
 theorem notB_eq_true {a : Bool} : Certificates.A3E6K.notB a = true ↔ a = false := by
   cases a <;> simp [Certificates.A3E6K.notB]
-
-theorem beq_true {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
 
 theorem allN_sound {n : ℕ} {f : ℕ → Bool} (h : allN n f = true) : ∀ k < n, f k = true := by
   induction n with
@@ -174,14 +173,14 @@ theorem fpos_sub_fneg (x y : ℕ) :
 theorem formZ_iff (x y : ℕ) :
     formZ x y = true ↔ iform (decodeVec (τ := Tag.E6) x) (decodeVec y) = 0 := by
   have h := fpos_sub_fneg x y
-  rw [formZ, beq_true]
+  rw [formZ, beq_eq_true]
   omega
 
 theorem formM_iff (x y : ℕ) :
     formM x y = true ↔ iform (decodeVec (τ := Tag.E6) x) (decodeVec y) = -1 := by
   have h := fpos_sub_fneg x y
   change Nat.beq (fpos x y + 1) (fneg x y) = true ↔ _
-  rw [beq_true]
+  rw [beq_eq_true]
   omega
 
 theorem rootsOK_aux {R : ℕ} : ∀ (C : List ℕ) (k : ℕ),
@@ -200,11 +199,9 @@ theorem rootsOK_aux {R : ℕ} : ∀ (C : List ℕ) (k : ℕ),
       have := rootsOK_aux C (k + 1) h2 i (by simpa using hi)
       simpa [Nat.add_assoc, Nat.add_comm 1 i] using this
 
-theorem length_roots : e6Certificate.roots.length = 72 := by decide
-
 theorem roots_sound {R : ℕ} (h : rootsOK R e6Certificate.roots = true) {k : ℕ} (hk : k < 72) :
     decodeVec (rc R k) = rt k := by
-  have := rootsOK_aux _ 0 h k (by rw [length_roots]; exact hk)
+  have := rootsOK_aux _ 0 h k (by rw [CFSG.LieType.Chevalley.C2E6Std.length_e6Certificate]; exact hk)
   rw [Nat.zero_add] at this
   rw [this]
   rfl
@@ -214,7 +211,7 @@ theorem masks_sound {R Z N : ℕ} (hR : rootsOK R e6Certificate.roots = true)
     (rel Z i k = true ↔ iform (rt i) (rt k) = 0) ∧
       (rel N i k = true ↔ iform (rt i) (rt k) = -1) := by
   obtain ⟨hz, hn⟩ := andB_eq_true.mp (h i hi)
-  rw [rel_eq _ _ _ hk, rel_eq _ _ _ hk, beq_true.mp hz, beq_true.mp hn, maskN_testBit,
+  rw [rel_eq _ _ _ hk, rel_eq _ _ _ hk, beq_eq_true.mp hz, beq_eq_true.mp hn, maskN_testBit,
     maskN_testBit]
   simp only [hk, decide_true, Bool.true_and]
   rw [formZ_iff, formM_iff, roots_sound hR hi, roots_sound hR hk]
@@ -267,10 +264,10 @@ theorem structOK_parts {R Z N P t : ℕ} {h : List ℕ} (hs : structOK R Z N P h
         (64 * sumN 6 (fun k => cd (fld (bP R h) 24 k) i) +
           8 * sumN 6 (fun k => aX (nth h 6) k j))) := by
   unfold structOK at hs
-  simp only [andB_eq_true, beq_true, letNB_eq] at hs
+  simp only [andB_eq_true, beq_eq_true, letNB_eq] at hs
   obtain ⟨h1, ⟨h2a, h2b, h2c, h2d⟩, ⟨h3, ⟨h4a, h4b, h4c⟩, h5a, h5b, h5c⟩, ⟨h6, h7⟩, h8, h9⟩ := hs
   exact ⟨fun k hk => by simpa [Nat.blt_eq] using allN_sound h1 k hk, ⟨h2a, h2b, h2c, h2d⟩, h3, ⟨h4a, h4b, h4c⟩, ⟨h5a, h5b, h5c⟩, h6, h7,
-    allN_sound h8, fun i hi j hj => beq_true.mp (allN_sound (allN_sound h9 i hi) j hj)⟩
+    allN_sound h8, fun i hi j hj => beq_eq_true.mp (allN_sound (allN_sound h9 i hi) j hj)⟩
 
 theorem codes_lt : ∀ i < 72, e6Certificate.roots.getD i 0 < 16 ^ 6 := by decide +kernel
 
@@ -363,7 +360,7 @@ theorem decode_BA {R : ℕ} (hR : rootsOK R e6Certificate.roots = true)
     smul_eq_mul]
   have hij : (i = j) ↔ (i.val = j.val) := Fin.ext_iff
   by_cases h : i = j
-  · have h' : Nat.beq i.val j.val = true := beq_true.mpr (hij.mp h)
+  · have h' : Nat.beq i.val j.val = true := beq_eq_true.mpr (hij.mp h)
     rw [h'] at hc
     rw [ite_eq_left h]
     simp only [Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two] at hc ⊢
@@ -378,7 +375,7 @@ theorem decode_BA {R : ℕ} (hR : rootsOK R e6Certificate.roots = true)
   · have h' : Nat.beq i.val j.val = false := by
       cases hb : Nat.beq i.val j.val
       · rfl
-      · exact absurd (hij.mpr (beq_true.mp hb)) h
+      · exact absurd (hij.mpr (beq_eq_true.mp hb)) h
     rw [h'] at hc
     rw [ite_eq_right h]
     simp only [Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two] at hc ⊢
@@ -438,7 +435,7 @@ theorem coverAt_parts {Z N P i : ℕ} {row : List (List ℕ)} (h : coverAt Z N P
         (fun e _ ih => Certificates.A3E6K.andB (Certificates.A3E6K.andB (Nat.beq (resM (tl e)) (row72 N (hd e) &&& row72 Z i))
           (inFrames P i (hd e) (tl e))) ih) row) = true := h
   obtain ⟨h1, h2⟩ := andB_eq_true.mp h'
-  refine ⟨beq_true.mp h1, ?_⟩
+  refine ⟨beq_eq_true.mp h1, ?_⟩
   clear h h' h1
   induction row with
   | nil => simp
@@ -446,7 +443,7 @@ theorem coverAt_parts {Z N P i : ℕ} {row : List (List ℕ)} (h : coverAt Z N P
     obtain ⟨ha, hb⟩ := andB_eq_true.mp (andB_eq_true.mp h2).1
     intro e' he'
     rcases List.mem_cons.mp he' with rfl | he'
-    · exact ⟨beq_true.mp ha, hb⟩
+    · exact ⟨beq_eq_true.mp ha, hb⟩
     · exact ih (andB_eq_true.mp h2).2 e' he'
 
 theorem frame_facts {R Z N P t : ℕ} (hR : rootsOK R e6Certificate.roots = true)
@@ -659,7 +656,7 @@ theorem tagsOK_aux {tw : Bool} {R Z Bp : ℕ} {h : List ℕ} : ∀ (tags : List 
     List.rec (motive := fun _ => ℕ → Bool) (fun d => Nat.beq d 16)
       (fun tg _ ih d => Certificates.A3E6K.andB (tagOK tw R Z h Bp d tg) (ih (Nat.succ d))) tags d = true →
     d + tags.length = 16 ∧ ∀ i < tags.length, tagOK tw R Z h Bp (d + i) (tags.getD i []) = true
-  | [], d, hd => ⟨by simpa using beq_true.mp hd, fun i hi => absurd hi (by simp)⟩
+  | [], d, hd => ⟨by simpa using beq_eq_true.mp hd, fun i hi => absurd hi (by simp)⟩
   | tg :: tags, d, hd => by
     have h' : Certificates.A3E6K.andB (tagOK tw R Z h Bp d tg) (List.rec (motive := fun _ => ℕ → Bool)
         (fun d => Nat.beq d 16) (fun tg _ ih d => Certificates.A3E6K.andB (tagOK tw R Z h Bp d tg) (ih (Nat.succ d)))
@@ -704,7 +701,7 @@ theorem sg_cast (e x : ℕ) : (sg e x : ZMod 24) = if e = 1 then -(x : ZMod 24) 
   · have hb : Nat.beq e 1 = false := by
       cases hb : Nat.beq e 1
       · rfl
-      · exact absurd (beq_true.mp hb) he
+      · exact absurd (beq_eq_true.mp hb) he
     unfold sg
     rw [hb, ite_eq_right he]
 
@@ -843,7 +840,7 @@ theorem tagOK_cases {tw : Bool} {R Z Bp d : ℕ} {h tg : List ℕ} (ht : tagOK t
     · cases b2
       · obtain ⟨-, h2⟩ := andB_eq_true.mp ht
         obtain ⟨h3, h4⟩ := andB_eq_true.mp h2
-        exact Or.inr (Or.inr (Or.inr ⟨notB_eq_true.mp h3, beq_true.mp h4⟩))
+        exact Or.inr (Or.inr (Or.inr ⟨notB_eq_true.mp h3, beq_eq_true.mp h4⟩))
       · obtain ⟨h1, h2⟩ := andB_eq_true.mp ht
         exact Or.inr (Or.inr (Or.inl ⟨h1, h2⟩))
     · exact Or.inr (Or.inl ht)
@@ -899,7 +896,7 @@ theorem tag1_false (hR : rootsOK R e6Certificate.roots = true)
   rw [notB_eq_true] at h
   have hall : allN 6 (fun i => Nat.beq (yAt (bP R (hdH f)) (dOf sw e₀ e₁ e₂)
       (uA (nth (hdH f) 6) fun j => fld rrP 4 j) i) (fld (rrT tw) 5 i)) = true := by
-    refine allN_of fun i hi => beq_true.mpr ?_
+    refine allN_of fun i hi => beq_eq_true.mpr ?_
     have hw : ∀ k : Fin 6, (uA (nth (hdH f) 6) (fun j => fld rrP 4 j) k : ZMod 24) =
         ((((decode f).A *ᵥ rr) k : ℤ) : ZMod 24) := by
       intro k
@@ -916,11 +913,6 @@ theorem pair_congr {x y : E6V} (h : ∀ i, (x i : ZMod 3) = (y i : ZMod 3))
     (c : Fin Tag.E6.rank → ZMod 3) : ggLiePair x c = ggLiePair y c := by
   unfold ggLiePair
   exact Finset.sum_congr rfl fun i _ => by rw [h i]
-
-theorem nadd (a b : ℕ) : Nat.add a b = a + b := rfl
-theorem nmul (a b : ℕ) : Nat.mul a b = a * b := rfl
-theorem ndiv (a b : ℕ) : Nat.div a b = a / b := rfl
-theorem nmod (a b : ℕ) : Nat.mod a b = a % b := rfl
 
 theorem colc0 (R : ℕ) (h : List ℕ) : colc R h 0 = rc R (nth h 0) := rfl
 theorem colc1 (R : ℕ) (h : List ℕ) : colc R h 1 = rc R (nth h 1) := rfl
@@ -964,8 +956,8 @@ theorem tag2_sound {N P t : ℕ}
       have e := zmod24_dvd (yAt_eq hR hlt hF hfix him L _ hw i)
       have hY := yAt_lt (bP R (hdH f)) (dOf sw e₀ e₁ e₂)
         (uA (nth (hdH f) 6) fun j => nth tg (1 + j)) i.val
-      have ha := beq_true.mp (allN_sound hall i.val i.isLt)
-      simp only [nadd, nmul, ndiv, nmod] at ha
+      have ha := beq_eq_true.mp (allN_sound hall i.val i.isLt)
+      simp only [CFSG.KC.Benes.nadd, CFSG.KC.Benes.nmul, CFSG.KC.Benes.ndiv, CFSG.nmod_eq] at ha
       set y := yAt (bP R (hdH f)) (dOf sw e₀ e₁ e₂)
         (uA (nth (hdH f) 6) fun j => nth tg (1 + j)) i.val with hy
       have Ay : ((y / 8 : ℕ) : ZMod 3) = (((z *ᵥ L) i : ℤ) : ZMod 3) := by

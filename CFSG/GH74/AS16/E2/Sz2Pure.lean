@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,28 +52,6 @@ structure TwoSzTable (K : Type) [Group K] (Q : Subgroup K) : Prop where
     (∀ x ∈ Q, ∀ a ∈ A, x * a * x⁻¹ * a⁻¹ ∈ center K) ∧
     (∀ s ∈ Q, s * s ∈ center K → s ∈ A) ∧
     (∀ b ∈ A, b ∉ center K → ∃ x ∈ Q, x * b * x⁻¹ ≠ b)
-
-theorem card_comap_surj {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) (B : Subgroup H) :
-    Nat.card (B.comap f) = Nat.card B * Nat.card f.ker := by
-  let g : B.comap f →* H := f.comp (B.comap f).subtype
-  have hrange : g.range = B := by
-    ext y
-    simp only [MonoidHom.mem_range, g, MonoidHom.comp_apply, Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact x.2
-    · intro hy
-      obtain ⟨k, rfl⟩ := hf y
-      exact ⟨⟨k, hy⟩, rfl⟩
-  have hker : Nat.card g.ker = Nat.card f.ker := by
-    refine Nat.card_congr ⟨fun x => ⟨x.1.1, x.2⟩, fun x => ⟨⟨x.1, ?_⟩, x.2⟩, fun x => rfl,
-      fun x => rfl⟩
-    rw [Subgroup.mem_comap, x.2]
-    exact B.one_mem
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv, hrange, hker] at h
-  exact h
 
 theorem twoSzTable_of_data {K : Type} [Group K] [Finite K] (Q : Subgroup K)
     (hQ : IsPGroup 2 Q) (hQi : ¬ 2 ∣ Q.index) (hZc : Nat.card (center K) = 2)

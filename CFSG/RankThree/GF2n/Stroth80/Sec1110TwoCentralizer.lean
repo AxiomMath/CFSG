@@ -19,7 +19,7 @@ variable {M Q Z B : Subgroup G} [(Q.subgroupOf M).Normal]
 theorem Ctx.card_bar_LB_ge (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) (hn : 1 ≤ n) :
     Nat.card Z ^ (n - 1) ≤ Nat.card (bar M Q (LB M Q B)) := by
   have hbar : Nat.card (bar M Q (LB M Q B)) * Nat.card Q = Nat.card (LB M Q B) :=
-    bar_card_mul_card_of_le (M := M) (S := LB M Q B) le_sup_left hc.LB_le_M
+    Tim37.card_bar_mul_card_of_le (M := M) (S := LB M Q B) le_sup_left hc.LB_le_M
   have hge : Nat.card Q * Nat.card Z ^ (n - 1) ≤ Nat.card (LB M Q B) :=
     hc.card_LB_ge hw hn
   have h2 : Nat.card Z ^ (n - 1) * Nat.card Q ≤

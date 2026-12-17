@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4CentFin
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +24,7 @@ theorem central_abs (hC : IsPGroup 2 C) (e : X ≃* S × C) (P : S → Prop) (hP
   have hφS : ∀ x, φS x = (e x).1 := fun x => rfl
   have hc : (e p).2 = 1 := by
     have h := congrArg (fun x => (e x).2) hp3
-    exact eq_one_of_pow_three_eq_one hC (by simpa [map_pow] using h)
+    exact eq_one_of_pow_three_of_isPGroup hC (by simpa [map_pow] using h)
   have hσ3 : (e p).1 ^ 3 = 1 := by
     have h := congrArg (fun x => (e x).1) hp3
     simpa [map_pow] using h

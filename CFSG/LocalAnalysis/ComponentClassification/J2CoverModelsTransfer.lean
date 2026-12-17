@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsCocycle
+import Certificates.Kernel.J2Cover.M22Out
+import Certificates.Kernel.J2Cover.M22Tr
 
 public section
 
@@ -108,7 +110,7 @@ theorem transferCheck_parts :
       ((eBit j && bitAt fRows (k + 1) d) ^^ cobBit (bMask j) (k + 1) d)) ∧
     (∀ k < 3, ∀ d < 128,
       (trBit fRows (k + 1) d ^^ cobBit muMask (k + 1) d) = bitAt fRows (k + 1) d) := by
-  have h := transferCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.trC
   simp only [transferCheck, Bool.and_eq_true, allLt_iff, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
@@ -212,7 +214,7 @@ theorem involCheck_parts :
         ((conjOf a).1 = 2 ∧ fixCountArr eltArrs[a]! = 15 ∧ bitAt fRows a a = true)) ∧
       eqA 315 (compA 315 (wordArr (conjOf a).2) eltArrs[a]!)
         (compA 315 eltArrs[(conjOf a).1]! (wordArr (conjOf a).2)) = true := by
-  have h := involCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.invC
   simp only [involCheck, Bool.and_eq_true, allLt_iff, beq_iff_eq, Bool.or_eq_true,
     bne_iff_ne, ne_eq, Bool.not_eq_true', and_assoc, or_assoc] at h
   obtain ⟨h1, h2, h3⟩ := h

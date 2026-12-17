@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.KS.Arith
 public import CFSG.RankThree.PartOne.KS.Lines
 public import CFSG.RankThree.Native.Co3FiveCentralizers
 public import CFSG.Sporadic.Co3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Sporadic.Co3
 
 public section
 
@@ -18,20 +20,11 @@ open scoped Pointwise
 
 @[expose] def Co3AllInner : Prop := ∀ α : MulAut co3P, ∃ g : co3P, α = MulAut.conj g
 
-theorem co3P_isSimpleGroup : IsSimpleGroup co3P := by
-  have h : IsSimpleGroup CFSG.Blueprint.NativeSporadic.Co3 :=
-    CFSG.Sporadic.Co3.fam_co3_simplicity.2.2
-  exact @MulEquiv.isSimpleGroup _ _ _ _ h co3PermEquiv.symm
-
 theorem co3P_nonabelian : ∃ a b : co3P, a * b ≠ b * a := by
   obtain ⟨-, -, -, -, -, hC0, -, -, ⟨g, hg, h, hh, hne⟩, -⟩ :=
     R3E_Co3_full_five_centralizer_structures
-  have hD : co3FiveD ≤ co3P := (commutator_self_le co3FiveC0).trans (hC0.le.trans inf_le_right)
+  have hD : co3FiveD ≤ co3P := (Subgroup.commutator_le_self co3FiveC0).trans (hC0.le.trans inf_le_right)
   exact ⟨⟨g, hD hg⟩, ⟨h, hD hh⟩, fun e => hne (congrArg Subtype.val e)⟩
-
-theorem co3P_center : center co3P = ⊥ :=
-  have := co3P_isSimpleGroup
-  center_eq_bot_of_simple co3P_nonabelian
 
 theorem co3_autModel (hAut : Co3AllInner) : AutModel co3P co3P where
   le := le_rfl
@@ -44,11 +37,11 @@ theorem co3_autModel (hAut : Co3AllInner) : AutModel co3P co3P where
       rw [Subgroup.mem_center_iff]
       intro g
       exact Subtype.ext (hc g g.2).symm
-    rw [co3P_center, Subgroup.mem_bot] at hmem
+    rw [ComponentClassification.RankTwoSporadic.Co3.co3P_center_eq_bot, Subgroup.mem_bot] at hmem
     exact congrArg Subtype.val hmem
 
 theorem card_mulAut_co3P (hAut : Co3AllInner) : Nat.card (MulAut co3P) = 495766656000 := by
-  rw [card_mulAut_eq_card_of_allInner co3P_center hAut, card_co3P]
+  rw [card_mulAut_eq_card_of_allInner ComponentClassification.RankTwoSporadic.Co3.co3P_center_eq_bot hAut, card_co3P]
 
 theorem co3_core_bot_zero :
     inSubgroup (aschbacherSolvableCore 5)
@@ -56,11 +49,11 @@ theorem co3_core_bot_zero :
   obtain ⟨-, -, -, -, -, hC0, -, hDs, hDnab, -, -, hDcard, -⟩ :=
     R3E_Co3_full_five_centralizer_structures
   have hC0P : co3FiveC0 ≤ co3P := hC0.le.trans inf_le_right
-  have hDle : co3FiveD ≤ co3FiveC0 := commutator_self_le co3FiveC0
+  have hDle : co3FiveD ≤ co3FiveC0 := Subgroup.commutator_le_self co3FiveC0
   have hDq : IsQuasisimple co3FiveD := by
     have := hDs
     obtain ⟨g, hg, h, hh, hne⟩ := hDnab
-    exact isQuasisimple_of_isSimpleGroup ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hne (congrArg Subtype.val e)⟩
+    exact LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ⟨⟨g, hg⟩, ⟨h, hh⟩, fun e => hne (congrArg Subtype.val e)⟩
   refine line_core_bot_of_normal_component Nat.prime_five (P := co3P) (R := co3P) le_rfl le_rfl
     (hDle.trans hC0P) hDq (hDle.trans (hC0.le.trans inf_le_left)) ?_ ?_
   · rw [inf_comm, ← hC0]

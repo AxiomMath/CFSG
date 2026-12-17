@@ -58,7 +58,7 @@ theorem fix₂ : ∀ v ∈ Vt S g t, (τ₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v :=
   T.h₂.fix_Vt H C ht ht1 hVQ T.data.transitive T.hR
 
 theorem le_Wt₁ : commSpace (τ₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) ≤ Wt S g t :=
-  commSpace_le_Wt_of_fix T.fix₁
+  S8.commSpace_le_Wt_of_fix T.fix₁
 
 theorem comm₁ {r : S.O} (hr : r ∈ Rbar S g t) {w : S.Qt} (hw : w ∈ Wt S g t) :
     (τ₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((r : S.Qt ≃ₗ[ZMod 2] S.Qt) w) -

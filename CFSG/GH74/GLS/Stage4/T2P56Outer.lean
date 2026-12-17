@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.TorusGeneral
 public import CFSG.GH74.GLS.Stage4.T2Ctx
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -160,7 +161,7 @@ theorem no_invol_outside_K
       rw [Subgroup.mul_mem_iff_of_index_two hidx]
       exact iff_of_false (by rwa [Subgroup.mem_subgroupOf]) (by rwa [Subgroup.mem_subgroupOf])
     exact this
-  obtain ⟨k₁, hk₁, k₂, hk₂, hkk⟩ := (mem_sup_iff_of_comm hSet.comm (x * t)).1 hxt
+  obtain ⟨k₁, hk₁, k₂, hk₂, hkk⟩ := (mem_sup_iff_of_comm' hSet.comm (x * t)).1 hxt
   have htt : t * t = 1 := hRem.sq
   have hxe : x = k₁ * k₂ * t := by
     rw [← hkk]

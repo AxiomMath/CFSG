@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3SCSShape
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2AtT
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -45,9 +46,9 @@ theorem XCtx.classical_of_range (C : XCtx p f Ω z) {N : Subgroup G} (hN : N ∈
   have hwY : w ∈ exactLayer Ω z :=
     exactCore_le_exactLayer hN (C.involution_mem_exactCore hN hw)
   obtain ⟨o, ho, hwo⟩ := C.exists_conj_of_oddQuotMk_eq hwY C.z_mem_exactLayer
-    (isCentralInvolution_of_isClassicalMember hw).sq C.hKz.sq heq
+    (IsClassicalMember.isCentralInvolution hw).sq C.hKz.sq heq
   rw [hwo]
-  exact conj_eq_of_mem_centralizer_singleton
+  exact t_conj_of_mem_C
     (exactLayer_le_centralizer Ω z (oddCoreIn_le _ ho))
 
 theorem XCtx.exists_central_lift (C : XCtx p f Ω z) {N : Subgroup G} {w : G}
@@ -61,7 +62,7 @@ theorem XCtx.exists_central_lift (C : XCtx p f Ω z) {N : Subgroup G} {w : G}
   have hwC := C.involution_mem_centralizer hN hw
   have hmem : oddQuotMk z ⟨w, hwC⟩ ∈ R.map (C.psi j) := hmod ▸ oddQuotMk_mem_modOdd hwE hwC
   obtain ⟨r, hrR, hr⟩ := hmem
-  have hcw := isCentralInvolution_of_isClassicalMember hw
+  have hcw := IsClassicalMember.isCentralInvolution hw
   have hcent : ∀ s ∈ R, C.psi j r * C.psi j s = C.psi j s * C.psi j r := by
     intro s hs
     have hsm : C.psi j s ∈ modOdd z (exactCore z N) := hmod ▸ ⟨s, hs, rfl⟩

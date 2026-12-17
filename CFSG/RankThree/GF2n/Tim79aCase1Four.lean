@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section163Gen
 public import CFSG.RankThree.GF2n.Tim79aSec23One
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -200,7 +201,7 @@ private theorem actPi_commute_of_central
     Commute (actPi V H h) (actPi V H v) := by
   have := normal_oddCoreX V H
   have hhX : (h : G) ∈ xOf V H ⊔ P := by rw [hc.xOf_sup_P_eq_H]; exact h.2
-  obtain ⟨x, hx, p, hp, hxp⟩ := exists_mul_of_mem_sup
+  obtain ⟨x, hx, p, hp, hxp⟩ := exists_mul_of_sup
     (fun _ hp => H_le_normalizer_xOf V H (hc.PleH hp)) hhX
   have hxH : x ∈ H := xOf_le_H hc.V_le_H hx
   have hpH : p ∈ H := hc.PleH hp
@@ -236,7 +237,7 @@ theorem act_eq_of_sq_central (hq : Nat.card (barOf V H V) = 2)
   by_contra hcon
   push Not at hcon
   obtain ⟨φ, hφ⟩ := hc.exists_actLift
-  obtain ⟨v₀, hv₀V, hv₀W⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨v₀, hv₀V, hv₀W⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   have hv₀H : v₀ ∈ H := hc.V_le_H hv₀V
   have htH : t ∈ H := hc.PleH ht
   obtain ⟨g₀, hg₀H, hg₀V⟩ := hEx

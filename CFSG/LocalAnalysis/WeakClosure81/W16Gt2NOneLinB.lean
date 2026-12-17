@@ -19,14 +19,8 @@ omit [Finite G] in
 private theorem mul_mul_mul_comm_of_mem {V : Subgroup G} (hV : IsElemAbelian 2 V) {a b c d : G}
     (_ha : a ∈ V) (hb : b ∈ V) (hc : c ∈ V) (_hd : d ∈ V) :
     (a * b) * (c * d) = (a * c) * (b * d) := by
-  rw [mul_assoc a b (c * d), ← mul_assoc b c d, B2F.isElemAbelian_comm hV hb hc,
+  rw [mul_assoc a b (c * d), ← mul_assoc b c d, RankThreeTheoremC.parity_comm hV hb hc,
     mul_assoc c b d, ← mul_assoc a c (b * d)]
-
-omit [Finite G] in
-private theorem inv_eq_self_of_mem {V : Subgroup G} (hV : IsElemAbelian 2 V) {x : G}
-    (hx : x ∈ V) : x⁻¹ = x := by
-  rw [inv_eq_iff_mul_eq_one]
-  simpa [pow_two] using hV.2 x hx
 
 omit [Finite G] in
 private theorem mul_inv_mul_mul_inv_of_mem {V : Subgroup G} (hV : IsElemAbelian 2 V) {a b c d : G}
@@ -35,7 +29,7 @@ private theorem mul_inv_mul_mul_inv_of_mem {V : Subgroup G} (hV : IsElemAbelian 
   have h1 : (a * c⁻¹) * (b * d⁻¹) = (a * b) * (c⁻¹ * d⁻¹) :=
     mul_mul_mul_comm_of_mem hV ha (V.inv_mem hc) hb (V.inv_mem hd)
   have h2 : c⁻¹ * d⁻¹ = (c * d)⁻¹ := by
-    rw [mul_inv_rev, B2F.isElemAbelian_comm hV (V.inv_mem hd) (V.inv_mem hc)]
+    rw [mul_inv_rev, RankThreeTheoremC.parity_comm hV (V.inv_mem hd) (V.inv_mem hc)]
   rw [h1, h2]
 
 omit [Finite G] in
@@ -49,7 +43,7 @@ private theorem exists_proj_of_isElemAbelian {A B Q V : Subgroup G} (hV : IsElem
       (∀ q ∈ Q, ∀ q' ∈ Q, π (q * q') = π q * π q') := by
   classical
   have hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x :=
-    fun x hx y hy => B2F.isElemAbelian_comm hV hx hy
+    fun x hx y hy => RankThreeTheoremC.parity_comm hV hx hy
   have hQV : Q ≤ V := by rw [← hQ]; exact sup_le hA hB
   have hexp : ∀ q ∈ Q, ∃ b ∈ B, q * b⁻¹ ∈ A := by
     intro q hq
@@ -114,7 +108,7 @@ private theorem exists_extend_of_isElemAbelian {Q T V : Subgroup G} (hV : IsElem
       (∀ q ∈ Q, Ψ q = φ q) := by
   classical
   have hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x :=
-    fun x hx y hy => B2F.isElemAbelian_comm hV hx hy
+    fun x hx y hy => RankThreeTheoremC.parity_comm hV hx hy
   obtain ⟨C, hCV, hCQ, hCsup⟩ :=
     CFSG.Quasithin.G11.G118.exists_complement_of_isElemTwo (E := V) (F := Q) hcomm
       (fun a ha => by have := hV.2 a ha; rwa [pow_two] at this) hQ
@@ -183,7 +177,7 @@ theorem exists_hom_of_complement (c : Cfg1620 M V₀ V U S R H g B) {U' : Subgro
   have hU'V : U' ≤ V := hle.trans (sup_le hU hV₀)
   have hQleV : U ⊔ V₀ ≤ V := sup_le hU hV₀
   have hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x :=
-    fun x hx y hy => B2F.isElemAbelian_comm hV hx hy
+    fun x hx y hy => RankThreeTheoremC.parity_comm hV hx hy
   obtain ⟨σ, σ_mem, σ_kill, σ_id, σ_proj, σ_mul⟩ :=
     exists_proj_of_isElemAbelian hV hU hV₀ rfl c.cex.inf_eq_bot
   obtain ⟨τ, τ_mem, τ_kill, τ_id, τ_proj, τ_mul⟩ :=
@@ -211,7 +205,7 @@ theorem exists_hom_of_complement (c : Cfg1620 M V₀ V U S R H g B) {U' : Subgro
   have Ψ₀_U : ∀ u ∈ U, u * Ψ₀ u ∈ U' := by
     intro u hu
     have huQ : u ∈ U ⊔ V₀ := Subgroup.mem_sup_left hu
-    have hτinv : (τ u)⁻¹ = τ u := inv_eq_self_of_mem hV (hV₀ (τ_mem u huQ))
+    have hτinv : (τ u)⁻¹ = τ u := OddStandard.SmallF3.Omega.local_u_inv hV (hV₀ (τ_mem u huQ))
     have h1 : Ψ₀ u = τ u := by
       dsimp only [Ψ₀]
       rw [ite_eq_left huQ, σ_kill u hu]
@@ -318,9 +312,9 @@ theorem exists_mem_cTilde_of_hom (c : Cfg1620 M V₀ V U S R H g B)
       have ha'V₀ : a' ∈ centralizer (V₀ : Set G) := (Subgroup.mem_inf.1 ha').2
       refine ⟨x * a', Subgroup.mul_mem _ hx ha', ?_⟩
       intro v hv
-      have hxv : x * v * x⁻¹ * v⁻¹ ∈ V₀ := (FourteenTwo.mem_cTilde_iff_comm.1 hxA).2.2 v hv
+      have hxv : x * v * x⁻¹ * v⁻¹ ∈ V₀ := (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hxA).2.2 v hv
       have ha'v : a' * v * a'⁻¹ * v⁻¹ ∈ V₀ :=
-        (FourteenTwo.mem_cTilde_iff_comm.1 ha'C).2.2 v hv
+        (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 ha'C).2.2 v hv
       have hrank : x * v * x⁻¹ * v⁻¹ = NOne.rankOneMap p.1 p.2 v := by
         by_cases hvQ : v ∈ p.1
         · have hmv : m * v * m⁻¹ ∈ U ⊔ V₀ := by
@@ -344,7 +338,7 @@ theorem exists_mem_cTilde_of_hom (c : Cfg1620 M V₀ V U S R H g B)
           _ = (a' * v * a'⁻¹ * v⁻¹) * (x * v * x⁻¹) * v⁻¹ := by rw [hxφ]
           _ = (a' * v * a'⁻¹ * v⁻¹) * (x * v * x⁻¹ * v⁻¹) := by group
           _ = (x * v * x⁻¹ * v⁻¹) * (a' * v * a'⁻¹ * v⁻¹) :=
-                (B2F.isElemAbelian_comm hV (hV₀ hxv) (hV₀ ha'v)).symm
+                (RankThreeTheoremC.parity_comm hV (hV₀ hxv) (hV₀ ha'v)).symm
       rw [List.map_cons, List.prod_cons, hcomb, hrank, hprod' v hv]
   obtain ⟨a, ha, haval⟩ := hind l hl_mem
   exact ⟨a, ha, fun v hv => by rw [haval v hv, hl_val v hv]⟩

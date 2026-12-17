@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoShape3Basic
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecPartTheta
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,22 +38,12 @@ theorem Shape.of_orderTwo {θ : L ≃* alternatingGroup (Fin n)} (O : OrderTwo G
     (hu2 : u ^ 2 = 1) : Shape G L Q n z u :=
   ⟨Base.of_orderTwo O, hu, huL, hu2⟩
 
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers (z : G) :
-    centralizer ({z} : Set G) ≤ normalizer (zpowers z : Set G) := by
-  intro s hs
-  refine Subgroup.centralizer_le_normalizer _ ?_
-  rw [mem_centralizer_iff]
-  intro x hx
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  exact ((Commute.zpow_right (show Commute s z from mem_centralizer_singleton_iff.1 hs) k).eq).symm
-
 section OddY
 
 theorem oddY_le (d : Cyc L Q z) :
     oddPart (centralizer (L : Set G) ⊓ centralizer ({z} : Set G)) ≤
       centralizer (L : Set G) ⊓ centralizer ({z} : Set G) :=
-  (oddPart_spec (cyc_le_inf_cent d) d.pgroup (cyc_odd_relIndex_inf d) d.cyclic).1
+  (oddPart_spec (cycJ_le_inf d) d.pgroup (cycJ_odd_relIndex d) d.cyclic).1
 
 theorem oddY_le_centralizer (d : Cyc L Q z) :
     oddPart (centralizer (L : Set G) ⊓ centralizer ({z} : Set G)) ≤ centralizer (L : Set G) :=
@@ -64,7 +55,7 @@ theorem oddY_le_centralizer_z (d : Cyc L Q z) :
 
 theorem odd_card_oddY (d : Cyc L Q z) :
     Odd (Nat.card (oddPart (centralizer (L : Set G) ⊓ centralizer ({z} : Set G)))) :=
-  (oddPart_spec (cyc_le_inf_cent d) d.pgroup (cyc_odd_relIndex_inf d) d.cyclic).2.2.1
+  (oddPart_spec (cycJ_le_inf d) d.pgroup (cycJ_odd_relIndex d) d.cyclic).2.2.1
 
 theorem odd_orderOf_of_mem_oddY (d : Cyc L Q z) {y : G}
     (hy : y ∈ oddPart (centralizer (L : Set G) ⊓ centralizer ({z} : Set G))) :
@@ -77,13 +68,13 @@ theorem odd_orderOf_of_mem_oddY (d : Cyc L Q z) {y : G}
 theorem oddY_inf_zpowers (d : Cyc L Q z) (hQ2 : Nat.card Q = 2) :
     oddPart (centralizer (L : Set G) ⊓ centralizer ({z} : Set G)) ⊓ zpowers z = ⊥ := by
   rw [← eq_zpowers_of_card_eq_two_of_cyc d hQ2]
-  exact (oddPart_spec (cyc_le_inf_cent d) d.pgroup (cyc_odd_relIndex_inf d) d.cyclic).2.2.2.1
+  exact (oddPart_spec (cycJ_le_inf d) d.pgroup (cycJ_odd_relIndex d) d.cyclic).2.2.2.1
 
 theorem exists_oddY_of_mem_inf (d : Cyc L Q z) (hQ2 : Nat.card Q = 2) {m : G}
     (hm : m ∈ centralizer (L : Set G) ⊓ centralizer ({z} : Set G)) :
     ∃ y ∈ oddPart (centralizer (L : Set G) ⊓ centralizer ({z} : Set G)), m = y ∨ m = y * z := by
   obtain ⟨y, hy, q, hq, rfl⟩ :=
-    (oddPart_spec (cyc_le_inf_cent d) d.pgroup (cyc_odd_relIndex_inf d) d.cyclic).2.2.2.2 m hm
+    (oddPart_spec (cycJ_le_inf d) d.pgroup (cycJ_odd_relIndex d) d.cyclic).2.2.2.2 m hm
   rcases eq_one_or_eq_of_card_eq_two d hQ2 hq with rfl | rfl
   · exact ⟨y, hy, Or.inl (mul_one y)⟩
   · exact ⟨y, hy, Or.inr rfl⟩
@@ -161,7 +152,7 @@ theorem comm_of_mem_corr_of_permOf_fix (B : Base G L Q n z) (θ : L ≃* alterna
   obtain ⟨hwL, hwT⟩ := mem_corr.1 hw
   have hxN : x ∈ normalizer (L : Set G) := cent_le_normalizer B.std B.cyc hx
   have hxw : x * w * x⁻¹ ∈ L := (mem_normalizer_iff.1 hxN w).1 hwL
-  have h1 := rho_conj_apply θ B.hn hxN ⟨w, hwL⟩ ⟨x * w * x⁻¹, hxw⟩ rfl
+  have h1 := AltStdSmall4.rho_conj_eq θ B.hn hxN ⟨w, hwL⟩ ⟨x * w * x⁻¹, hxw⟩ rfl
   have hfix : permOf B θ hx ∈ fixSub F := hF
   have h2 := comm_altSub_fixSub hwT hfix
   have h3 : (θ ⟨x * w * x⁻¹, hxw⟩ : alternatingGroup (Fin n)) = θ ⟨w, hwL⟩ := by
@@ -199,20 +190,6 @@ end Perm
 
 section Complement
 
-omit [Finite G] in
-theorem mem_or_mul_mem_of_mem_complement {u : G} (hu : u ∈ normalizer (L : Set G)) (hu2 : u ^ 2 = 1)
-    {c : G} (hc : c ∈ L ⊔ zpowers u) : c ∈ L ∨ c * u ∈ L := by
-  obtain ⟨l, hl, w, hw, rfl⟩ := (mem_sup_zpowers_iff_of_mem_normalizer hu).1 hc
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hw
-  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul]
-    simpa [hu2] using hl
-  · right
-    rw [zpow_add, zpow_mul, zpow_one]
-    have hu1 : u * u = 1 := by rw [← pow_two, hu2]
-    simpa [hu2, mul_assoc, hu1] using hl
-
 theorem Shape.mem_normalizer (T : Shape G L Q n z u) : u ∈ normalizer (L : Set G) :=
   cent_le_normalizer T.std T.cyc T.cent
 
@@ -235,7 +212,7 @@ theorem Shape.z_notMem (T : Shape G L Q n z u) : z ∉ L ⊔ zpowers u := by
   · apply T.outer
     have : u = z⁻¹ * (z * u) := by group
     rw [this]
-    exact mul_mem (mem_sup_right (inv_mem hzK)) (mem_sup_left h1)
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem hzK)) (Subgroup.mem_sup_left h1)
 
 theorem Shape.zpowers_inf (T : Shape G L Q n z u) : zpowers z ⊓ (L ⊔ zpowers u) = ⊥ := by
   rw [eq_bot_iff]
@@ -281,14 +258,14 @@ theorem rhoSwap_bijective (T : Shape G L Q n z u) (θ : L ≃* alternatingGroup 
       apply T.outer
       have : u = (s : G)⁻¹ * ((s : G) * u) := by group
       rw [this]
-      exact mul_mem (mem_sup_right (inv_mem hK)) (mem_sup_left h1)
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hK)) (Subgroup.mem_sup_left h1)
   · intro σ
     have hodd : sign (rho θ T.hn ⟨u, huN⟩) = -1 :=
       Shape3.sign_rho_eq_neg_one θ T.hn huN T.outer
     rcases Int.units_eq_one_or (sign σ) with hσ | hσ
     · have hmem : σ ∈ alternatingGroup (Fin n) := mem_alternatingGroup.2 hσ
       let l : L := θ.symm ⟨σ, hmem⟩
-      refine ⟨⟨l, mem_sup_left l.2⟩, ?_⟩
+      refine ⟨⟨l, Subgroup.mem_sup_left l.2⟩, ?_⟩
       rw [rhoSwap_apply, permOf_of_mem T.toBase θ _ l.2]
       simp [l]
     · have hmem : σ * (rho θ T.hn ⟨u, huN⟩)⁻¹ ∈ alternatingGroup (Fin n) := by
@@ -299,10 +276,10 @@ theorem rhoSwap_bijective (T : Shape G L Q n z u) (θ : L ≃* alternatingGroup 
       have hρl : rho θ T.hn ⟨l, hlN⟩ = σ * (rho θ T.hn ⟨u, huN⟩)⁻¹ := by
         rw [rho_of_mem θ T.hn l hlN]
         simp [l]
-      refine ⟨⟨(l : G) * u, mul_mem (mem_sup_left l.2) (mem_sup_right (mem_zpowers u))⟩, ?_⟩
+      refine ⟨⟨(l : G) * u, mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right (mem_zpowers u))⟩, ?_⟩
       show rho θ T.hn ⟨(l : G) * u, _⟩ = σ
-      have : (⟨(l : G) * u, T.le_normalizer (mul_mem (mem_sup_left l.2)
-          (mem_sup_right (mem_zpowers u)))⟩ : normalizer (L : Set G)) =
+      have : (⟨(l : G) * u, T.le_normalizer (mul_mem (Subgroup.mem_sup_left l.2)
+          (Subgroup.mem_sup_right (mem_zpowers u)))⟩ : normalizer (L : Set G)) =
           ⟨l, hlN⟩ * ⟨u, huN⟩ := rfl
       rw [this, map_mul, hρl, inv_mul_cancel_right]
 
@@ -420,11 +397,11 @@ theorem centralizer_eq_sup_oddY (T : Shape G L Q n z u) :
   · intro x hx
     obtain ⟨y, hy, h | h⟩ := exists_oddY_mul_swapIota T θ hx
     · rw [h]
-      exact mul_mem (mem_sup_left hy)
-        (mem_sup_right (mem_sup_right (swapIota T θ (permOf T.toBase θ hx)).2))
+      exact mul_mem (Subgroup.mem_sup_left hy)
+        (Subgroup.mem_sup_right (Subgroup.mem_sup_right (swapIota T θ (permOf T.toBase θ hx)).2))
     · rw [h]
-      exact mul_mem (mem_sup_left hy) (mem_sup_right (mul_mem (mem_sup_left (mem_zpowers z))
-        (mem_sup_right (swapIota T θ (permOf T.toBase θ hx)).2)))
+      exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (mul_mem (Subgroup.mem_sup_left (mem_zpowers z))
+        (Subgroup.mem_sup_right (swapIota T θ (permOf T.toBase θ hx)).2)))
   · exact sup_le (oddY_le_centralizer_z T.cyc) T.complement_le
 
 theorem oddY_inf_complement (T : Shape G L Q n z u) :
@@ -435,7 +412,7 @@ theorem oddY_inf_complement (T : Shape G L Q n z u) :
   intro w hw
   obtain ⟨hwY, hwH⟩ := Subgroup.mem_inf.1 hw
   have hSN : L ⊔ zpowers u ≤ normalizer (zpowers z : Set G) :=
-    T.le_centralizer.trans (centralizer_le_normalizer_zpowers z)
+    T.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers z)
   have hset := Subgroup.coe_mul_of_right_le_normalizer_left (zpowers z) (L ⊔ zpowers u) hSN
   have hw' : w ∈ (zpowers z : Set G) * ((L ⊔ zpowers u : Subgroup G) : Set G) := by
     rw [← hset]
@@ -464,7 +441,7 @@ theorem card_complement_eq (T : Shape G L Q n z u) :
     Nat.card (zpowers z ⊔ (L ⊔ zpowers u) : Subgroup G) = 2 * n.factorial := by
   obtain ⟨θ⟩ := T.iso
   rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer (zpowers z)
-      (L ⊔ zpowers u) (T.le_centralizer.trans (centralizer_le_normalizer_zpowers z))
+      (L ⊔ zpowers u) (T.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers z))
       (disjoint_iff.2 T.zpowers_inf),
     Nat.card_zpowers, T.cyc.order, Nat.card_congr (swapIota T θ).toEquiv.symm,
     Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
@@ -502,7 +479,7 @@ theorem mul_self_mem_sup_oddY (T : Shape G L Q n z u) {x : G}
     have hy' := oddJunk_conj_mem T.std T.cyc htC hy
     have : x * x = (y * (t * y * t⁻¹)) * (t * t) := by rw [hxt]; group
     rw [this]
-    exact mul_mem (mem_sup_right (mul_mem hy hy')) (mem_sup_left htt)
+    exact mul_mem (Subgroup.mem_sup_right (mul_mem hy hy')) (Subgroup.mem_sup_left htt)
   obtain ⟨y, hy, h | h⟩ := exists_oddY_mul_swapIota T θ hx
   · exact key _ hsC hss y hy h
   · refine key _ (mul_mem (mem_centralizer_singleton_iff.2 rfl) hsC) ?_ y hy h

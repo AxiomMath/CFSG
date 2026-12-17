@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorSuzukiDegreeArithmetic
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -17,13 +18,9 @@ local notation "SzG" => SuzukiMatrixGroup m
 local notation "Der" => {g : SzG // suzukiDerangement m g}
 local notation "Classes" => suzukiDerangementCentralizerClasses m
 
-theorem suzuki_field_card_ge_two : 2 ≤ q := by
-  have h := Nat.pow_le_pow_right (n := 2) (by norm_num) (i := 1) (j := 2 * m + 1) (by omega)
-  simpa only [pow_one] using h
-
 theorem suzuki_derangement_card_pos
     (hm : 0 < m) : 0 < Nat.card Der := by
-  have hq := suzuki_field_card_ge_two m
+  have hq := two_le_two_pow_odd m
   have hcount := suzuki_derangement_count m hm
   have hqp : 0 < q := by omega
   have hqm : 0 < q - 1 := by omega
@@ -32,7 +29,7 @@ theorem suzuki_derangement_card_pos
 
 theorem suzuki_derangement_less_than_half (hm : 0 < m) :
     2 * Nat.card Der < Nat.card SzG := by
-  have hq := suzuki_field_card_ge_two m
+  have hq := two_le_two_pow_odd m
   have hqd : (q - 1) + 1 = q := Nat.sub_add_cancel (by omega)
   have hlt : q * (q - 1) < q ^ 2 + 1 := by
     have hle : q - 1 ≤ q := Nat.sub_le _ _

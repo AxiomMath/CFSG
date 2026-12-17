@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AR8C
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AN4F
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +61,7 @@ theorem n4_conj_R_le (_h : L41GPh1 t L S x₁ x₂ lam rho) {g : G} (hg : g ∈ 
     refine Subgroup.commutator_mono ?_ ?_
     · intro y hy
       obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.mp hy
-      exact pCoreOf_two_conj_mem hg hq
+      exact Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a hg hq
     · intro y hy
       obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hy
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
@@ -76,10 +78,10 @@ theorem n4_normal_R (h : L41GPh7 t L S x₁ x₂ lam rho) :
   have hρN : rho ∈ l41N t x₁ x₂ := n4_rho_mem_N h.toL41GPh1
   have hlamN : lam ∈ l41N t x₁ x₂ :=
     n4_K_le_N h.toL41GPh1 (Subgroup.subset_closure (by simp))
-  refine ⟨hRO.trans (pCoreOf_two_le _), fun g hg k hk => ?_⟩
+  refine ⟨hRO.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _), fun g hg k hk => ?_⟩
   have hO : l41O2 t x₁ x₂ ≤ normalizer ((l41R t x₁ x₂ rho : Subgroup G) : Set G) := by
     intro o ho
-    refine mem_normalizer_of_conj_mem fun r hr => ?_
+    refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun r hr => ?_
     have hc := n4_O_comm h.toL41GPh6 ho (hRO hr)
     have e : o * r * o⁻¹ = (o * r * o⁻¹ * r⁻¹) * r := by group
     rw [e]
@@ -90,11 +92,11 @@ theorem n4_normal_R (h : L41GPh7 t L S x₁ x₂ lam rho) :
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl
-    · refine mem_normalizer_of_conj_mem (n4_conj_R_le h.toL41GPh1 hρN ?_)
+    · refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (n4_conj_R_le h.toL41GPh1 hρN ?_)
       have e : g * g * g⁻¹ = g := by group
       rw [e]
       exact Subgroup.mem_zpowers g
-    · refine mem_normalizer_of_conj_mem (n4_conj_R_le h.toL41GPh1 hlamN ?_)
+    · refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (n4_conj_R_le h.toL41GPh1 hlamN ?_)
       rw [h.lam_rho]
       exact Subgroup.inv_mem _ (Subgroup.mem_zpowers rho)
   have hN : l41N t x₁ x₂ ≤ normalizer ((l41R t x₁ x₂ rho : Subgroup G) : Set G) := by
@@ -110,7 +112,7 @@ theorem n4_cent_rho_R (h : L41GPh7 t L S x₁ x₂ lam rho) :
   have hmem : r ∈ l41O2 t x₁ x₂ ⊓ centralizer ({rho} : Set G) :=
     ⟨n4_R_le_O h.toL41GPh1 hrR, hrC⟩
   rw [h.nbar.cent_O2_rho] at hmem
-  rcases pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hmem with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hmem with h1 | h1
   · rw [h1]
     exact Subgroup.one_mem _
   · exfalso
@@ -125,14 +127,14 @@ theorem n4_cent_t_R (h : L41GPh7 t L S x₁ x₂ lam rho) :
     obtain ⟨hrR, hrt⟩ := Subgroup.mem_inf.mp hr
     have hrO : r ∈ l41O2 t x₁ x₂ := n4_R_le_O h.toL41GPh1 hrR
     have hrW : r ∈ ctxW t x₁ x₂ :=
-      n4_O2_cent_t h.toL41GPh3 hrO (n4_conj_eq_of_comm (mem_invCent_iff.mp hrt).symm)
+      n4_O2_cent_t h.toL41GPh3 hrO (comm_of_conj_eq_inv (mem_invCent_iff.mp hrt).symm)
     obtain ⟨p, hp, b, hb, rfl⟩ := (mem_sup_iff_of_commute (pt_comm_base h.toCtx0)).mp hrW
     have hbR : b ∈ l41R t x₁ x₂ rho := n4_base_le_R h.toL41GPh3 hb
     have hpR : p ∈ l41R t x₁ x₂ rho := by
       have := Subgroup.mul_mem _ hrR (Subgroup.inv_mem _ hbR)
       rwa [mul_inv_cancel_right] at this
     rw [hP] at hp
-    rcases pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hp with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hp with h1 | h1
     · rw [h1, one_mul]
       exact hb
     · exfalso
@@ -144,8 +146,8 @@ theorem n4_cent_t_R (h : L41GPh7 t L S x₁ x₂ lam rho) :
 theorem n4_N_decomp (h : L41GPh3 t L S x₁ x₂ lam rho) {n : G} (hn : n ∈ l41N t x₁ x₂) :
     ∃ o ∈ l41O2 t x₁ x₂, ∃ k ∈ closure ({rho, lam} : Set G), n = o * k := by
   have hK : closure ({rho, lam} : Set G) ≤ normalizer ((l41O2 t x₁ x₂ : Subgroup G) : Set G) :=
-    fun k hk => mem_normalizer_of_conj_mem fun q hq =>
-      pCoreOf_two_conj_mem (n4_K_le_N h.toL41GPh1 hk) hq
+    fun k hk => HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun q hq =>
+      Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a (n4_K_le_N h.toL41GPh1 hk) hq
   have hn' : n ∈ ((l41O2 t x₁ x₂ ⊔ closure ({rho, lam} : Set G) : Subgroup G) : Set G) := by
     rw [← n4_N_eq h]
     exact hn
@@ -157,11 +159,11 @@ theorem n4_orbit_t_R (h : L41GPh7 t L S x₁ x₂ lam rho) :
     conjIn (l41R t x₁ x₂ rho) t = t • (fourGrp x₁ x₂ : Set G) := by
   have hRO := n4_R_le_O h.toL41GPh1
   have hNR := n4_normal_R h
-  have htN : t ∈ l41N t x₁ x₂ := pCoreOf_two_le _ (n4_t_mem_O h.toL41GPh3)
+  have htN : t ∈ l41N t x₁ x₂ := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _ (n4_t_mem_O h.toL41GPh3)
   apply Set.Subset.antisymm
   · rintro u ⟨k, hk, rfl⟩
     have hmem : k * t * k⁻¹ ∈ conjIn (l41N t x₁ x₂) t :=
-      ⟨k, pCoreOf_two_le _ (hRO hk), rfl⟩
+      ⟨k, LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _ (hRO hk), rfl⟩
     rwa [h.normalizerFacts.orbit_t] at hmem
   · intro x hx
     rw [← h.normalizerFacts.orbit_t] at hx
@@ -170,7 +172,7 @@ theorem n4_orbit_t_R (h : L41GPh7 t L S x₁ x₂ lam rho) :
     have hzN : zpowers t ≤ normalizer ((l41R t x₁ x₂ rho : Subgroup G) : Set G) := by
       intro p hp
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
-      exact mem_normalizer_of_conj_mem fun r hr =>
+      exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun r hr =>
         hNR.2 _ (Subgroup.zpow_mem _ htN j) r hr
     have ho' : o ∈ ((l41R t x₁ x₂ rho ⊔ zpowers t : Subgroup G) : Set G) := by
       rw [← n4_O2_eq_R h]

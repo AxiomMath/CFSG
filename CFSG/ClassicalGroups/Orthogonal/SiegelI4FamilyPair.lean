@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Pair
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -44,7 +45,7 @@ theorem not_isLongRootElement_mul_of_disjoint [FiniteDimensional K V]
       LinearMap.BilinForm.orthogonal (polarBilin Qf) (movedSpace s ⊔ movedSpace s') := by
     ext x
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
     constructor
     · intro hx
       rw [hn] at hx

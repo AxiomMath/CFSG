@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB5EvL2
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,11 +21,6 @@ theorem five_dvd_four_pow_sub_one {n : ℕ} (hn : Even n) : 5 ∣ 4 ^ n - 1 := b
   exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).mp h1
 
 variable {Q : Type} [Group Q] [Finite Q] {F : Type} [Field F] [Finite F] {n : ℕ}
-
-theorem charP_two_of_card (hF : Nat.card F = 2 ^ n) : CharP F 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hF])
 
 omit [Finite Q] in
 theorem exists_unip_equiv (hF : Nat.card F = 2 ^ n)
@@ -67,7 +64,7 @@ theorem eq_one_of_conj_eq_of_mulEquiv (hF : Nat.card F = 2 ^ n)
     (e : Q ≃* Matrix.SpecialLinearGroup (Fin 2) F) (hS : IsSylowTwoOf S ⊤) {z : Q}
     (hz : z ∈ Subgroup.normalizer (S : Set Q)) (h3 : orderOf z = 3) {s : Q} (hs : s ∈ S)
     (hzs : z * s * z⁻¹ = s) : s = 1 := by
-  have := charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨ψ, hψ1, hψ2⟩ := exists_unip_equiv hF e hS
   obtain ⟨b, hb⟩ := hψ1 s hs
   have hzu := upper_of_mem_normalizer hψ1 hψ2 hz
@@ -86,7 +83,7 @@ theorem exists_pow_mul_of_pow_three (hF : Nat.card F = 2 ^ n)
     (hz : z ∈ Subgroup.normalizer (S : Set Q)) (h3 : orderOf z = 3)
     (hg : g ∈ Subgroup.normalizer (S : Set Q)) (hg3 : g ^ 3 = 1) :
     ∃ a : ℕ, ∃ s ∈ S, g = z ^ a * s := by
-  have := charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨ψ, hψ1, hψ2⟩ := exists_unip_equiv hF e hS
   have h3' : orderOf (ψ z) = 3 := by
     rw [show ψ z = ψ.toMonoidHom z from rfl, orderOf_injective _ ψ.injective]
@@ -111,7 +108,7 @@ theorem le_normalizer_of_not_five_dvd
 omit [Finite Q] in
 theorem center_eq_bot_of_mulEquiv (hF : Nat.card F = 2 ^ n)
     (e : Q ≃* Matrix.SpecialLinearGroup (Fin 2) F) : Subgroup.center Q = ⊥ := by
-  have := charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   rw [eq_bot_iff]
   intro z hz
   have hez : e z ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
@@ -119,7 +116,7 @@ theorem center_eq_bot_of_mulEquiv (hF : Nat.card F = 2 ^ n)
     intro y
     obtain ⟨x, rfl⟩ := e.surjective y
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz x]
-  rw [SecA.center_SL_two_eq_bot, Subgroup.mem_bot] at hez
+  rw [center_specialLinear_two_eq_bot, Subgroup.mem_bot] at hez
   rw [Subgroup.mem_bot]
   exact e.injective (by rw [hez, map_one])
 

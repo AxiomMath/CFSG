@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.VolIC129BorelMain
 public import CFSG.Quasithin.Background.C129NativeLight
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -17,7 +19,7 @@ theorem asc129Statement_of_join (hjoin : C129Native.JoinForm G)
   have hSQ : IsSQTKCat ↥H := ⟨isStronglyQuasithin_iff.mpr hsq.1, hsq.2⟩
   by_cases hT0 : T = ⊥
   ·
-    have hO : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    have hO : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hT
     rw [hT0, le_bot_iff] at hO
     refine ⟨0, Fin.elim0, Nat.zero_le _, fun i => i.elim0, fun h hh => ?_⟩
     have hmem : h ∈ H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) := by
@@ -47,6 +49,6 @@ theorem asc129Statement_of_minParabolicBlocks
   have h123 : L238.C123TwoCgsStatement (G := G) := L246.C123.c123_holds G
   have hB42 : L238.AltBlockStatementJCat (G := G) := L238.altBlockStatementJCat_holds
   exact asc129Statement_of_join (C129Native.joinForm_of_minParabolicBlocks hMB hB113 G)
-    (L246A7.c129A7_of_inputs hMB h127 h123 hB42 C129Native.a38ForSQTKCat_proved)
+    (L246A7.c129A7_of_inputs hMB h127 h123 hB42 A7.a38ForSQTKCat_holds)
 
 end CFSG.Quasithin.H13.VolI

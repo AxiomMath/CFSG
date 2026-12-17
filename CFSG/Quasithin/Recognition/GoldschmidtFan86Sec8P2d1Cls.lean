@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1S82Main
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P3F87Ind
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P3F87Y
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P2cBall
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

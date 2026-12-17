@@ -63,11 +63,6 @@ theorem compRank_eq_card {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent
       exact Submodule.subset_span ⟨β, simpleRoots_subset β.2, rfl⟩
   rw [compRank, hspan, finrank_span_eq_card (linearIndependent_toRat hΨ), Fintype.card_coe]
 
-theorem compRank_le (Ψ : Set (Fin τ.rank → ℤ)) : compRank Ψ ≤ τ.rank := by
-  rw [compRank]
-  calc _ ≤ Module.finrank ℚ (Fin τ.rank → ℚ) := Submodule.finrank_le _
-    _ = τ.rank := Module.finrank_fin_fun ℚ
-
 theorem corootPair_isometry {Ψ : Set (Fin τ.rank → ℤ)} {f : (Fin τ.rank → ℤ) → Fin τ.rank → ℤ}
     (hf : IsIsometry Ψ f) {β γ : Fin τ.rank → ℤ} (hβ : β ∈ Ψ) (hγ : γ ∈ Ψ) :
     corootPair (f β) (f γ) = corootPair β γ := by
@@ -103,7 +98,7 @@ theorem rootAutIsWeyl_of_cartan
   have hcard : (simpleRoots Ψ).card = t.rank := by
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hrank : compRank Ψ = t.rank := by rw [compRank_eq_card hΨ, hcard]
-  have hr8 : t.rank ≤ 8 := hrank ▸ (compRank_le Ψ).trans (rank_le_eight τ)
+  have hr8 : t.rank ≤ 8 := hrank ▸ (LangTorus.compRank_le_rank Ψ).trans (rank_le_eight τ)
   set π : simpleRoots Ψ → simpleRoots Ψ := fun β =>
     ⟨σ (w • (β : Fin τ.rank → ℤ)), hf'.apply_mem_simpleRoots hΨ hpos β.2⟩ with hπ
   have hπinj : Function.Injective π := by

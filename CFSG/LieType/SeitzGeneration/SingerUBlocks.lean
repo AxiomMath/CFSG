@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HeisTorusU85
 public import CFSG.LieType.SeitzGeneration.OutdiagHeisGen
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -203,10 +204,6 @@ private theorem singerU_companion_adj_mul (h : UnitaryFieldData ℓ f K) {p : �
 
 end Conj
 
-private theorem singerU_finRotate_add_one {p : ℕ} [NeZero p] (x : Fin p) :
-    finRotate p x = x + 1 :=
-  finRotate_apply x
-
 private theorem singerU_natCast_mul_ne {p : ℕ} [Fact p.Prime] [NeZero p] {m : ℕ} (hm0 : 0 < m)
     (hmp : m < p) {t : Fin p} (ht : t ≠ 0) : (m : Fin p) * t ≠ 0 := by
   intro e
@@ -322,11 +319,11 @@ theorem unitarySU_le_of_companion_blocks (h : UnitaryFieldData ℓ f K) (hq : 4 
       have hblk' : IsCoordBlockOn (a + (k : Fin p)) (a + (k : Fin p) + δ)
           ((g⁻¹ * y * g : GL (Fin p) K) : Matrix (Fin p) (Fin p) K) := by
         have e2 : (finRotate p).symm.symm (a + (k : Fin p)) = a + ((k + 1 : ℕ) : Fin p) := by
-          rw [Equiv.symm_symm, singerU_finRotate_add_one, Nat.cast_succ]
+          rw [Equiv.symm_symm, thmU_finRotate_eq_add_one, Nat.cast_succ]
           ring
         have e3 : (finRotate p).symm.symm (a + (k : Fin p) + δ) =
             a + ((k + 1 : ℕ) : Fin p) + δ := by
-          rw [Equiv.symm_symm, singerU_finRotate_add_one, Nat.cast_succ]
+          rw [Equiv.symm_symm, thmU_finRotate_eq_add_one, Nat.cast_succ]
           ring
         have hblk'' : IsCoordBlockOn ((finRotate p).symm.symm (a + (k : Fin p)))
             ((finRotate p).symm.symm (a + (k : Fin p) + δ))

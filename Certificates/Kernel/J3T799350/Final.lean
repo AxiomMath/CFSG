@@ -21,6 +21,7 @@ public import CFSG.RankThree.PartTwo.Sec4.StatementsComponents
 public import CFSG.StronglyEmbedded.ParityCriterion
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
 import CFSG.Monster.Code.Weights
+import CFSG.Shared.Certificates.Kernel.SporSch.PairJ3.Tab
 
 public section
 
@@ -113,7 +114,7 @@ theorem strong_rep : ∀ h < 5,
     CFSG.Monster.B.Co2.Rep 6156 (CFSG.KS.Raw.unpack 6156 13 (PJ3.SI h)) (j3StrongPerm h)⁻¹ := by
   intro h hh
   have e : j3StrongPerm h = permOfArr 6156 (CFSG.KS.Raw.unpack 6156 13 (PJ3.S h)) := by
-    rw [← PJ3Check.arr_eq h hh]; rfl
+    rw [← PJ3Cert.arr_eq h hh]; rfl
   rw [e]
   exact PJ3Check.rep_g h hh
 

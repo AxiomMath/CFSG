@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi23Setting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCoverAut
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -47,11 +49,6 @@ theorem card_autCentralizer_le_of_allInner {H : Type} [Group H] [Finite H] {L K 
     Subtype.ext (congrArg (fun z : center ↥K => ((z : ↥K) : H)) hab)
   apply Subtype.ext
   rw [hl α, hl β, h1]
-
-theorem card_center_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (center A) = Nat.card (center B) := by
-  have hZ : (center A).map e.toMonoidHom = center B := Subgroup.map_center_eq e
-  rw [← hZ, Subgroup.card_map_of_injective e.injective]
 
 theorem nonempty_inf_centralizer_mulEquiv {H Y : Type} [Group H] [Group Y] {L : Subgroup H}
     (ψ : ↥L ≃* Y) {u : H} (hu : u ∈ L) :

@@ -135,9 +135,9 @@ theorem KData.lem13718_F4 (hhat : ¬ IsHatA6 L)
     ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H)) with hKp
   have hV' : ∀ v : ↥(conjClosure S.V3 H), v ^ 2 = 1 := fun v =>
     Subtype.ext (by simpa using hab.2 v v.2)
-  have hVp := Bridge.sec_sq_eq_one hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
+  have hVp := CGT.PushingUpLit.BHS.sec_sq_eq_one' hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
     ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H))
-  have hVs := Bridge.sec_sq_eq_one hVp (commV Kp) (fixV Kp ⊓ commV Kp)
+  have hVs := CGT.PushingUpLit.BHS.sec_sq_eq_one' hVp (commV Kp) (fixV Kp ⊓ commV Kp)
 
   have hb51 := S.b51Hyp_J_F4 hNS h13315 h1356two hH hab hhat hNU hLem hK.1 hK.2.2.2.1 hK.2.2.2.2.1
     hK.2.2.2.2.2.1 hK.2.2.2.2.2.2.2.2.1
@@ -194,7 +194,7 @@ theorem KData.lem13718_F4 (hhat : ¬ IsHatA6 L)
         subst hn'
         have hlt := asB46ThirteenG2Two_holds _ hVs _ _ _ hb4 hB'off hg2
         have hle : Nat.card (commV B') ≤ 4 :=
-          (Subgroup.card_le_of_le (G6.commV_mono hB'B)).trans
+          (Subgroup.card_le_of_le (Mat.commV_mono_mat hB'B)).trans
             ((A6FifteenB.card_commV_autSec_le B _ _).trans hK.2.2.2.2.2.2.2.2.2.1)
         exact absurd hlt (not_lt.mpr hle)
     ·

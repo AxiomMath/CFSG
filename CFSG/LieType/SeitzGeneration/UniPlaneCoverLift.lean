@@ -88,6 +88,6 @@ theorem seitzHyperGamma_eq_top_of_uniPlaneGen {K C : Type*} [Group K] [Group C] 
       (mem_fixedPoints.1
         (CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.mem_fixedPoints_zpowers hfix))
         (quotientCenterAut' K g) hg'
-    simpa [QuasiHigh.quotAut_eq_quotientCenterAut'] using hfixall
+    simpa [QuasiHigh2.quotAut_eq_quotientCenterAut_model] using hfixall
 
 end CFSG.LieType.SeitzGeneration

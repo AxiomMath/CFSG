@@ -14,42 +14,6 @@ section PCore
 
 variable {H : Type*} [Group H]
 
-theorem card_comap_mk'_eq (J : Subgroup H) [J.Normal] (O : Subgroup (H ⧸ J)) :
-    Nat.card (O.comap (QuotientGroup.mk' J)) = Nat.card J * Nat.card O := by
-  set π := QuotientGroup.mk' J with hπ
-  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective J
-  have hJF : J ≤ O.comap π := fun x hx => by
-    have h1 : (x : H ⧸ J) = 1 := (QuotientGroup.eq_one_iff x).mpr hx
-    show (x : H ⧸ J) ∈ O
-    rw [h1]
-    exact one_mem _
-  have h := Subgroup.card_ker_mul_card_range (π.comp (O.comap π).subtype)
-  have hker : (π.comp (O.comap π).subtype).ker = J.subgroupOf (O.comap π) := by
-    ext x
-    simp [hπ, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-  have hrange : (π.comp (O.comap π).subtype).range = O := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype,
-      Subgroup.map_comap_eq_self_of_surjective hπs]
-  rw [hker, hrange, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJF).toEquiv] at h
-  exact h.symm
-
-theorem pCore_two_quotient_pCore_eq_bot [Finite H] :
-    CFSG.pCore 2 (H ⧸ CFSG.pCore 2 H) = ⊥ := by
-  set J := CFSG.pCore 2 H with hJ
-  set O := CFSG.pCore 2 (H ⧸ J) with hO
-  set π := QuotientGroup.mk' J with hπ
-  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective J
-  have hK : IsPGroup 2 (O.comap π) := by
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup : IsPGroup 2 J).exists_card_eq
-    obtain ⟨c, hc⟩ := (CFSG.pCore_isPGroup : IsPGroup 2 O).exists_card_eq
-    exact IsPGroup.of_card (n := a + c) (by rw [card_comap_mk'_eq, ha, hc, pow_add])
-  have hKn : (O.comap π).Normal := (inferInstance : O.Normal).comap π
-  have hKJ : O.comap π ≤ J := le_sSup ⟨hKn, hK⟩
-  rw [eq_bot_iff]
-  calc O = (O.comap π).map π := (Subgroup.map_comap_eq_self_of_surjective hπs O).symm
-    _ ≤ J.map π := Subgroup.map_mono hKJ
-    _ = ⊥ := QuotientGroup.map_mk'_self J
-
 theorem eq_bot_of_isPGroup_quotient_pCore [Finite H] {M : Subgroup (H ⧸ CFSG.pCore 2 H)}
     (hM : M.Normal) (h2 : IsPGroup 2 M) : M = ⊥ := by
   rw [eq_bot_iff, ← pCore_two_quotient_pCore_eq_bot]

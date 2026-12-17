@@ -21,6 +21,7 @@ namespace CertificateChecks.KernelYModel
 open CFSG.KC.YModel
 
 set_option maxRecDepth 100000
+set_option shiftLeft.threshold 1000000
 
 theorem s432C_card : Nat.card (CFSG.YGroups.arrClosure 31671 (linesA (fun _ => 31671) 32 CFSG.KD.YMS432C.LF 9)) =
     47377612800 := by

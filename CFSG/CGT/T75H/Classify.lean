@@ -24,9 +24,9 @@ theorem not_commute_even_involution {k : ℕ} (hk : k ≤ 7) {g σ : Perm (Fin k
   have hcomm : ∀ x, g (σ x) = σ (g x) := fun x => by
     have := congrArg (fun f : Perm (Fin k) => f x) hc.eq
     simpa using this
-  have hinv : ∀ x, g x ∈ σ.support ↔ x ∈ σ.support := by
+  have hinv : ∀ x, g x ∈ σ.supportFinset ↔ x ∈ σ.supportFinset := by
     intro x
-    simp only [Equiv.Perm.mem_support]
+    simp only [Equiv.Perm.mem_supportFinset_iff]
     constructor
     · intro hgx hx
       apply hgx
@@ -35,7 +35,7 @@ theorem not_commute_even_involution {k : ℕ} (hk : k ≤ 7) {g σ : Perm (Fin k
       apply hx
       apply g.injective
       rw [hcomm, hgx]
-  set g' : Perm σ.support := g.subtypePerm hinv with hg'
+  set g' : Perm σ.supportFinset := g.subtypePerm hinv with hg'
   have hgq : g ^ q = 1 := by rw [← hg]; exact pow_orderOf_eq_one g
   have hg'q : g' ^ q = 1 := by
     rw [hg', Equiv.Perm.subtypePerm_pow]
@@ -58,18 +58,18 @@ theorem not_commute_even_involution {k : ℕ} (hk : k ≤ 7) {g σ : Perm (Fin k
     rcases (Nat.dvd_prime hq).1 hdvd1 with h | h
     · exact h
     · exact absurd (h ▸ hdvd2) hq24
-  have hfix : ∀ x ∈ σ.support, g x = x := by
+  have hfix : ∀ x ∈ σ.supportFinset, g x = x := by
     intro x hx
     have h1 : g' = 1 := orderOf_eq_one_iff.1 hord1
-    have := congrArg (fun f : Perm σ.support => (f ⟨x, hx⟩ : Fin k)) h1
+    have := congrArg (fun f : Perm σ.supportFinset => (f ⟨x, hx⟩ : Fin k)) h1
     simpa [hg'] using this
-  have hdisj : Disjoint g.support σ.support := by
+  have hdisj : Disjoint g.supportFinset σ.supportFinset := by
     rw [Finset.disjoint_left]
     intro x hxg hxσ
-    exact (Equiv.Perm.mem_support.1 hxg) (hfix x hxσ)
-  have hcard : g.support.card + σ.support.card ≤ k := by
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hxg) (hfix x hxσ)
+  have hcard : g.supportFinset.card + σ.supportFinset.card ≤ k := by
     rw [← Finset.card_union_of_disjoint hdisj]
-    simpa using Finset.card_le_univ (g.support ∪ σ.support)
+    simpa using Finset.card_le_univ (g.supportFinset ∪ σ.supportFinset)
   have hg1 : g ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hg
@@ -86,7 +86,7 @@ theorem not_commute_even_involution {k : ℕ} (hk : k ≤ 7) {g σ : Perm (Fin k
     rcases (Nat.dvd_prime hq).1 hndvd with h | h
     · omega
     · exact h
-  have hnle : n ≤ g.support.card := by
+  have hnle : n ≤ g.supportFinset.card := by
     rw [← Equiv.Perm.sum_cycleType]
     exact Multiset.le_sum_of_mem hn
   omega
@@ -116,10 +116,6 @@ theorem not_commute_involution_alt {Y : Type} [Group Y] {k : ℕ} (hk : k ≤ 7)
     rw [map_mul, map_mul] at this
     exact congrArg Subtype.val this
   exact not_commute_even_involution hk hq hq5 h1 h2 h3 h4 h5
-
-theorem card_eq_168 {Y : Type} [Group Y] (h : StatedClassicalModel Y .PSL 3 2 1) :
-    Nat.card Y = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
 
 theorem not_commute_involution_L3two {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
     (hcard : Nat.card Y = 168) {g σ : Y} (hg : orderOf g = 7) (hσ : σ * σ = 1) (hσ1 : σ ≠ 1)
@@ -185,7 +181,7 @@ theorem false_of_borel_pair {Y : Type} [Group Y] [Finite Y] {T T₁ : Subgroup Y
     (g : Y) (hg : T₁ = conjSubgroup g T) (hne : T₁ ≠ T) {t : Y} (htT : t ∈ T) (ht1 : t ≠ 1)
     (htN : t ∈ Subgroup.normalizer (T₁ : Set Y)) : False := by
   classical
-  have htt : t * t = 1 := elemAbelian_mul_self hT.1 htT
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 htT
   have hu : g⁻¹ * t * g ∈ Subgroup.normalizer (T : Set Y) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -365,7 +361,7 @@ theorem eq_one_of_centralizes {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
     have := (Commute.pow_left (show Commute z σ from hzc σ hσT) (q ^ j)).eq
     exact this
   rcases classify_of_pair hT hstd hc4 g hg hne htT ht1 htN with hL | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
-  · have h168 := card_eq_168 hL
+  · have h168 := StatedAPI.card_of_statedClassicalModel_psl_three_two hL
     have hq7 : q = 7 := by
       have hdvd : q ∣ 168 := by
         rw [← h168, ← hz'q]

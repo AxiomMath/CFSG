@@ -22,7 +22,6 @@ public import CFSG.ClassicalInvolution.AschTight.S19QT68
 public import CFSG.ClassicalInvolution.AschTight.S19QTInv
 public import CFSG.ClassicalInvolution.AschTight.S19QTSign
 public import CFSG.ClassicalInvolution.Balance.CentralizedDeltaBasic
-public import CFSG.ClassicalInvolution.Balance.WeakFrame
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.LargeFrameExits
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.PairInfCenter
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711PfPerfect
@@ -86,7 +85,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7W21Res
 public import CFSG.ClassicalInvolution.Q3.Q3T8B01
 public import CFSG.ClassicalInvolution.Q3.Q3T8B10
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26Top
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.ClassicalInvolution.Q3.TL3S8Gold
 public import CFSG.ClassicalInvolution.Q3.TL3S8Sd
@@ -123,7 +121,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
@@ -135,6 +132,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2More
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import Certificates.Certificate55111
+public import CFSG.ClassicalInvolution.Balance.WeakFrame.Exact
 
 public section
 

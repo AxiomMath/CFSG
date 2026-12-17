@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.HypAAuxNonsolv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -413,7 +416,7 @@ theorem HypA15.D₁_le_sup [Finite G] {p : ℕ} {H A D D₁ D₂ N : Subgroup G}
     · exact Or.inr (le_antisymm hK'2 (hmin ⟨hK'1, hK'2.trans hM₁2, hK'.2, hK'D₂⟩ hK'2))
   have hM₁eq : M₁ = D₁ := h.a4_unique M₁ hchief
   have hD₁K : D₁ ≤ K := hM₁eq ▸ hM₁2
-  have hded := HypAAux.inf_sup_le_sup_inf (S := D₂) (U := D₁) (X := D ⊓ N) h.D₂_lt.le
+  have hded := Quasithin.ChiefCount.inf_sup_le (H := D₂) (K := D₁) (J := D ⊓ N) h.D₂_lt.le
     (h.D₂_le.trans hDN')
   exact (le_inf le_rfl hD₁K).trans
     (hded.trans (sup_le_sup_left (inf_le_inf_left D₁ inf_le_right) D₂))
@@ -443,10 +446,6 @@ theorem admits_sSup_ssSet (H A D D₂ : Subgroup G) :
 
 theorem sSup_ssSet_le (H A D D₂ : Subgroup G) : sSup (ssSet H A D D₂) ≤ H :=
   sSup_le fun _ hM => hM.1
-
-theorem mul_comm_of_mem_bot {x y : G} (h : x * y * x⁻¹ * y⁻¹ ∈ (⊥ : Subgroup G)) :
-    x * y = y * x :=
-  (commutatorElement_eq_one_iff_mul_comm (g₁ := x) (g₂ := y)).mp (Subgroup.mem_bot.mp h)
 
 namespace MinCex
 
@@ -706,7 +705,7 @@ theorem final [Finite G] (c : MinCex p H A D D₁ D₂) {N : Subgroup G} (hN : N
     hN.comm y hy n hn)
   have hHadm : Admits (D ⊔ A) H := sup_le (h.D_le.trans Subgroup.le_normalizer) h.a1_admits
   have hRadm : Admits (D ⊔ A) R := fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨hHadm hg, (hNDA.trans (HypAAux.normalizer_le_normalizer_centralizer N)) hg⟩
+    ⟨hHadm hg, (hNDA.trans (normalizer_le_centralizer_normalizer N)) hg⟩
   have hchief : IsChiefFactorOf (R ⊔ D ⊔ A) N ⊥ := by
     rw [hRG]
     exact ⟨⟨bot_le, fun g _ => hbot g⟩, ⟨hN.le.trans le_sup_left, hN.admits⟩,
@@ -777,7 +776,7 @@ theorem exists_max_ssSet_aux (n : ℕ) :
     · intro H' hH' hD hadm hne
       have hlt : Nat.card ↥(H' ⊔ A) < n := by
         rw [← hn]
-        exact HypAAux.card_lt_of_ne (sup_le_sup_right hH' A) hne
+        exact card_lt_of_ne (sup_le_sup_right hH' A) hne
       exact ih _ hlt rfl (h.restrict hH' hD hadm)
     · intro N hNH hN hN0 hND
       have hHn : H ≤ AChief.nrm N := le_sup_left.trans hN

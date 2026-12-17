@@ -107,32 +107,6 @@ theorem piJ_range_le_conj {J : Subgroup G} (hIJ : Ia c a ≤ Subgroup.normalizer
   have := outer_jtilde_solvable c (a := a) hJ h3a hSch
   exact range_le_conj_range_of_perfect _
 
-theorem conj_ker {H : Type} [Group H] :
-    (MulAut.conj : H →* MulAut H).ker = Subgroup.center H := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have h1 : (MulAut.conj g) x = (1 : MulAut H) x := by rw [h]
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    have h2 : g * x = x * g := by
-      calc g * x = g * x * g⁻¹ * g := by group
-        _ = x * g := by rw [h1]
-    exact h2.symm
-  · intro h
-    ext x
-    rw [MulAut.conj_apply, MulAut.one_apply]
-    have hx := h x
-    calc g * x * g⁻¹ = x * g * g⁻¹ := by rw [← hx]
-      _ = x := by group
-
-theorem card_conj_range {H : Type} [Group H] [Finite H] :
-    Nat.card (MulAut.conj : H →* MulAut H).range = Nat.card (H ⧸ Subgroup.center H) := by
-  let e : (H ⧸ Subgroup.center H) ≃* (MulAut.conj : H →* MulAut H).range :=
-    (QuotientGroup.quotientMulEquivOfEq (conj_ker (H := H)).symm).trans
-      (QuotientGroup.quotientKerEquivRange (MulAut.conj : H →* MulAut H))
-  exact (Nat.card_congr e.toEquiv).symm
-
 theorem ker_eq_bot_of_isTripleCover {T B : Type} [Group T] [Finite T] [Group B]
     (hperf : Group.IsPerfect T) (hT : IsTripleCover T ↥(alternatingGroup (Fin 6)))
     (f : T →* B) (hf : Function.Surjective f)

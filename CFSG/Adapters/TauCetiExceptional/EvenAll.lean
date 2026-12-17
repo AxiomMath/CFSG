@@ -68,3 +68,29 @@ theorem chevalleyBridgesAll
   trialityD4 := twistedBridgeAll_of chevalleyBridges.trialityD4 chevalleyBridgesEven.trialityD4
 
 end CFSG.TauCetiBridge.Even
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+
+public theorem td4_blueprint_model {S : Type} [Group S] {q : TauCeti.PrimePower}
+    (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid)
+    (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩) :
+    CFSG.Blueprint.LieModel S .trialityD4 0 q.p q.exponent := by
+  have : Fact q.p.Prime := ⟨q.prime_p⟩
+  have hto : 0 < (CFSG.Blueprint.Chevalley.TwistTag.D4).order := by decide
+  have hKc : Nat.card (GaloisField q.p (q.exponent * (CFSG.Blueprint.Chevalley.TwistTag.D4).order)) =
+      (q.p ^ q.exponent) ^ (CFSG.Blueprint.Chevalley.TwistTag.D4).order := by
+    rw [GaloisField.card _ _ (Nat.mul_ne_zero q.exponent_pos.ne' hto.ne'), pow_mul]
+  obtain ⟨b⟩ := CFSG.TauCetiBridge.Even.chevalleyBridgesAll.trialityD4 q hv
+    (GaloisField q.p (q.exponent * (CFSG.Blueprint.Chevalley.TwistTag.D4).order))
+    (by rw [hKc, TauCeti.PrimePower.card_def]) (iterateFrobenius _ q.p q.exponent)
+    (fun x => by rw [iterateFrobenius_def, TauCeti.PrimePower.card_def])
+  have hC : CFSG.Blueprint.ChevalleyExceptionalModel S .trialityD4 q.p q.exponent :=
+    ⟨⟨q.prime_p, q.exponent_pos, rfl⟩,
+      GaloisField q.p (q.exponent * (CFSG.Blueprint.Chevalley.TwistTag.D4).order), inferInstance,
+      inferInstance, hKc, iterateFrobenius _ q.p q.exponent,
+      fun x => by rw [iterateFrobenius_def], ⟨e.trans b.symm⟩⟩
+  exact Or.inr (Or.inl ⟨rfl, by simp [CFSG.Blueprint.chevalleyExceptionalTags], hC⟩)
+
+end CFSG.LocalAnalysis.GLTheoremA

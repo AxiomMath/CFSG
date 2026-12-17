@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsNineAdj
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -31,15 +33,6 @@ private theorem even_of_eq_two_pow {n m k : ℕ} (hn : 3 ≤ n) (hnk : n = 2 ^ k
   · exact even_two_mul n
   · rw [eq_two_pow_pred_of_eq_two_mul hnk hmn hk2]
     exact Nat.even_pow.mpr ⟨even_two, by omega⟩
-
-private theorem three_dvd_two_pow_sub_one_of_even {m : ℕ} (hm : Even m) :
-    3 ∣ 2 ^ m - 1 := by
-  obtain ⟨t, rfl⟩ := even_iff_exists_two_mul.mp hm
-  have hmod : (2 : ℕ) ^ (2 * t) ≡ 1 [MOD 3] := by
-    have h4 : (2 ^ 2 : ℕ) ≡ 1 [MOD 3] := by norm_num
-    have hpow : (2 ^ 2 : ℕ) ^ t ≡ 1 ^ t [MOD 3] := h4.pow t
-    simpa [pow_mul] using hpow
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).mp hmod.symm
 
 private theorem odd_dvd_of_dvd {n m s : ℕ} (hm : m = n ∨ m = 2 * n ∨ n = 2 * m)
     (hsn : s ∣ n) (hso : Odd s) : s ∣ m := by
@@ -286,9 +279,9 @@ theorem not_barImage_le_ker_or_of_generate (c : Ctx23L D Ch) (hV : IsElemAbelian
     ¬ barImage D.M Y₁ ≤ d.rep.ker ∨ ¬ barImage D.M Y₂ ≤ d.rep.ker := by
   classical
   have hKL : Hinf (D.M ⊓ c.L) ≤ c.L :=
-    (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right
+    (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right
   have hKM : Hinf (D.M ⊓ c.L) ≤ D.M :=
-    (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+    (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   by_contra hcon
   push Not at hcon
   obtain ⟨hle₁, hle₂⟩ := hcon

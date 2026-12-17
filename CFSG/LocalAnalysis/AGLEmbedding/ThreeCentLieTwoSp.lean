@@ -7,6 +7,9 @@ import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSmall
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -201,7 +204,7 @@ theorem threeAutFixedTwoThree_of_model_psp_two {X : Type} [Group X] {n : ℕ}
       (Or.inr (Or.inr ⟨hK2, hn3⟩))
   have h1 : Nat.card (Outer X) = 1 := Nat.dvd_one.mp (by simpa using hout hn3)
   refine ThreeAutFixedTwoThree.of_mulEquiv e (threeAutFixedTwoThree_of_inner_prime
-    center_eq_bot_of_simple_of_perfect ?_ ?_)
+    center_eq_bot_of_isSimpleGroup_of_isPerfect ?_ ?_)
   · rw [← Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv,
       h1]
     norm_num
@@ -222,7 +225,7 @@ theorem threeAutFixedTwoThree_lie_B_two (d : TauCeti.ValidLieTypeIndex)
   obtain ⟨r, q, hq, hd⟩ := hd
   simp only at hd
   subst hd
-  obtain ⟨hp2, hf⟩ := ParabHub.primePower_eq_of_card_eq Nat.prime_two hq
+  obtain ⟨hp2, hf⟩ := primePower_eq_of_card Nat.prime_two hq
   have hr := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hr3 : 3 ≤ r := by

@@ -48,6 +48,9 @@ public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Open.BenderStronglyEmbeddedMilestoneDefs
 
 public section
 
@@ -101,7 +104,7 @@ theorem excluded_projectiveSL {f n : ℕ} (hf : 1 ≤ f) (hn : 2 ≤ n) {k : Typ
         (dispRange_le_dispKer hs) (dispKer_ne_top hs1)
         fun u hu => hcQ _ ⟨u, hu, rfl⟩
   right; left
-  refine ⟨Q, hQC, hQp, fun c hc => mem_normalizer_of_conj_mem fun q hq => hnorm c hc q hq, ?_⟩
+  refine ⟨Q, hQC, hQp, fun c hc => StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun q hq => hnorm c hc q hq, ?_⟩
   rintro c ⟨hc, hcQ⟩
   exact hcen c hc fun q hq => ((mem_centralizer_iff.mp hcQ) q hq).symm
 
@@ -123,7 +126,7 @@ theorem excluded_of_suzukiModel {X : Type} [Group X] [Finite X] {f : ℕ}
     (CFSG.ShultStronglyClosedTI.glaSzEquivNative a ha hcard))
   have : Finite (Sz a) := Finite.of_equiv X e'.toEquiv
   refine Excluded.of_mulEquiv e' (Or.inl ?_)
-  exact isSolvable_centralizer_of_fusionBenderBorel (bender_suzuki_borel_full a ha)
+  exact CGT.PushingUpLit.STT.isSolvable_centralizer_of_borel (bender_suzuki_borel_full a ha)
     (by rw [MulEquiv.orderOf_eq, hx])
 
 theorem excluded_of_even_items : ∀ (Y : Type) [Group Y] [Finite Y], (LieModel Y .PSL 2 2 3 ∨

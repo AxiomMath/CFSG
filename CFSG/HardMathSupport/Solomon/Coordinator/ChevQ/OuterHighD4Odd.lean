@@ -8,6 +8,9 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4TorusCent
 public import CFSG.LieType.Steinberg.TwistedD4.Perfect
 public import CFSG.LieType.Steinberg.TwistedD4.Local
 public import CFSG.HardMathSupport.Seitz.Proving.OrderThreeSLConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -19,14 +22,6 @@ open scoped MatrixGroups
 section Conj
 
 variable {F : Type} [Field F]
-
-theorem gl_mul_inv (g : GL (Fin 3) F) :
-    (g : Matrix (Fin 3) (Fin 3) F) * ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-theorem gl_inv_mul (g : GL (Fin 3) F) :
-    ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * (g : Matrix (Fin 3) (Fin 3) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
 
 @[expose] def conjSL (g : GL (Fin 3) F) : SL(3, F) →* SL(3, F) where
   toFun h := ⟨(g : Matrix (Fin 3) (Fin 3) F) * (h : Matrix (Fin 3) (Fin 3) F) *
@@ -117,22 +112,6 @@ theorem conjSL_diagA_transvection (a : Fˣ) {i j : Fin 3} (hij : i ≠ j) (c : F
 
 end Conj
 
-theorem mul_comm_of_card_le_three {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 3)
-    (x y : G) : x * y = y * x := by
-  have hpos := Nat.card_pos (α := G)
-  have key : Nat.card G = 1 ∨ (Nat.card G).Prime := by
-    have h3 : Nat.card G = 1 ∨ Nat.card G = 2 ∨ Nat.card G = 3 := by omega
-    rcases h3 with h3 | h3 | h3
-    · exact Or.inl h3
-    · exact Or.inr (h3 ▸ Nat.prime_two)
-    · exact Or.inr (h3 ▸ Nat.prime_three)
-  rcases key with h1 | hp
-  · have : Subsingleton G := (Nat.card_eq_one_iff_unique.1 h1).1
-    exact Subsingleton.elim _ _
-  · have : Fact (Nat.card G).Prime := ⟨hp⟩
-    have : IsCyclic G := isCyclic_of_prime_card rfl
-    exact (IsCyclic.isMulCommutative (α := G)).is_comm.comm x y
-
 section Graph
 
 variable {F : Type} [Field F] {C : Type} [Group C]
@@ -197,7 +176,7 @@ theorem exists_frameHom [Finite F] {p f : ℕ}
     omega
   have hQcomm : ∀ x y : C, x * y * x⁻¹ * y⁻¹ ∈ Q := by
     intro x y
-    have hcomm := mul_comm_of_card_le_three (G := C ⧸ Q)
+    have hcomm := mul_comm_of_card_le_three (K := C ⧸ Q)
       (by rw [← Subgroup.index_eq_card]; exact hidx) (x : C ⧸ Q) (y : C ⧸ Q)
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
       QuotientGroup.mk_mul, QuotientGroup.mk_inv, QuotientGroup.mk_inv, hcomm]
@@ -375,17 +354,13 @@ theorem frameTuple_conj_xa (x : Kˣ) {k : ℕ} (hk : k < 24) (u : K) :
   rw [← rootChar_frameTuple]
   exact rootDiagUnit_conj_xPar_d4 _ (isRoot_d4Root hk) u
 
-theorem conj_triple {G : Type*} [Group G] (g A B C : G) :
-    g * (A * B * C) * g⁻¹ = (g * A * g⁻¹) * (g * B * g⁻¹) * (g * C * g⁻¹) := by
-  group
-
 variable {σ' : K →+* K} (hσ' : ∀ c, σ' (σ' (σ' c)) = c)
 
 theorem frameTuple_conj_fP1 (x : Kˣ) (hx : σ' (x : K) = x) (c : K) :
     rootDiagUnit d4 ![x, x, x⁻¹, x] * ((fP1 σ' hσ' c : adjointGroup d4 K) : ModGL d4 K) *
         (rootDiagUnit d4 ![x, x, x⁻¹, x])⁻¹ =
       ((fP1 σ' hσ' ((x : K) * c) : adjointGroup d4 K) : ModGL d4 K) := by
-  rw [fP1_eq, fP1_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_triple,
+  rw [fP1_eq, fP1_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_mul3,
     frameTuple_conj_xa x (by norm_num), frameTuple_conj_xa x (by norm_num),
     frameTuple_conj_xa x (by norm_num), Subgroup.coe_mul, Subgroup.coe_mul]
   have e0 : d4Root 0 0 + d4Root 0 1 + d4Root 0 3 - d4Root 0 2 = 1 := by decide
@@ -399,7 +374,7 @@ theorem frameTuple_conj_fM1 (x : Kˣ) (hx : σ' (x : K) = x) (c : K) :
     rootDiagUnit d4 ![x, x, x⁻¹, x] * ((fM1 σ' hσ' c : adjointGroup d4 K) : ModGL d4 K) *
         (rootDiagUnit d4 ![x, x, x⁻¹, x])⁻¹ =
       ((fM1 σ' hσ' (((x⁻¹ : Kˣ) : K) * c) : adjointGroup d4 K) : ModGL d4 K) := by
-  rw [fM1_eq, fM1_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_triple,
+  rw [fM1_eq, fM1_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_mul3,
     frameTuple_conj_xa x (by norm_num), frameTuple_conj_xa x (by norm_num),
     frameTuple_conj_xa x (by norm_num), Subgroup.coe_mul, Subgroup.coe_mul]
   have e0 : d4Root 4 0 + d4Root 4 1 + d4Root 4 3 - d4Root 4 2 = -1 := by decide
@@ -416,7 +391,7 @@ theorem frameTuple_conj_fP2 (μ : Kˣ) (x : Kˣ) (c : K) :
     rootDiagUnit d4 ![x, x, x⁻¹, x] * ((fP2 σ' hσ' μ c : adjointGroup d4 K) : ModGL d4 K) *
         (rootDiagUnit d4 ![x, x, x⁻¹, x])⁻¹ =
       ((fP2 σ' hσ' μ c : adjointGroup d4 K) : ModGL d4 K) := by
-  rw [fP2_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_triple,
+  rw [fP2_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_mul3,
     frameTuple_conj_xa x (by norm_num), frameTuple_conj_xa x (by norm_num),
     frameTuple_conj_xa x (by norm_num)]
   have e0 : d4Root 5 0 + d4Root 5 1 + d4Root 5 3 - d4Root 5 2 = 0 := by decide
@@ -428,7 +403,7 @@ theorem frameTuple_conj_fM2 (μ : Kˣ) (x : Kˣ) (c : K) :
     rootDiagUnit d4 ![x, x, x⁻¹, x] * ((fM2 σ' hσ' μ c : adjointGroup d4 K) : ModGL d4 K) *
         (rootDiagUnit d4 ![x, x, x⁻¹, x])⁻¹ =
       ((fM2 σ' hσ' μ c : adjointGroup d4 K) : ModGL d4 K) := by
-  rw [fM2_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_triple,
+  rw [fM2_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_mul3,
     frameTuple_conj_xa x (by norm_num), frameTuple_conj_xa x (by norm_num),
     frameTuple_conj_xa x (by norm_num)]
   have e0 : d4Root 11 0 + d4Root 11 1 + d4Root 11 3 - d4Root 11 2 = 0 := by decide
@@ -440,7 +415,7 @@ theorem frameTuple_conj_fP3 (μ : Kˣ) (x : Kˣ) (hx : σ' (x : K) = x) (c : K) 
     rootDiagUnit d4 ![x, x, x⁻¹, x] * ((fP3 σ' hσ' μ c : adjointGroup d4 K) : ModGL d4 K) *
         (rootDiagUnit d4 ![x, x, x⁻¹, x])⁻¹ =
       ((fP3 σ' hσ' μ ((x : K) * c) : adjointGroup d4 K) : ModGL d4 K) := by
-  rw [fP3_eq, fP3_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_triple,
+  rw [fP3_eq, fP3_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_mul3,
     frameTuple_conj_xa x (by norm_num), frameTuple_conj_xa x (by norm_num),
     frameTuple_conj_xa x (by norm_num), Subgroup.coe_mul, Subgroup.coe_mul]
   have e0 : d4Root 15 0 + d4Root 15 1 + d4Root 15 3 - d4Root 15 2 = 1 := by decide
@@ -459,7 +434,7 @@ theorem frameTuple_conj_fM3 (μ : Kˣ) (x : Kˣ) (hx : σ' (x : K) = x) (c : K) 
     rootDiagUnit d4 ![x, x, x⁻¹, x] * ((fM3 σ' hσ' μ c : adjointGroup d4 K) : ModGL d4 K) *
         (rootDiagUnit d4 ![x, x, x⁻¹, x])⁻¹ =
       ((fM3 σ' hσ' μ (((x⁻¹ : Kˣ) : K) * c) : adjointGroup d4 K) : ModGL d4 K) := by
-  rw [fM3_eq, fM3_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_triple,
+  rw [fM3_eq, fM3_eq, Subgroup.coe_mul, Subgroup.coe_mul, conj_mul3,
     frameTuple_conj_xa x (by norm_num), frameTuple_conj_xa x (by norm_num),
     frameTuple_conj_xa x (by norm_num), Subgroup.coe_mul, Subgroup.coe_mul]
   have e0 : d4Root 20 0 + d4Root 20 1 + d4Root 20 3 - d4Root 20 2 = -1 := by decide
@@ -732,11 +707,6 @@ theorem tTuple_conj_xa {L : Type} [Field L] (d μ : Lˣ) {k : ℕ} (hk : k < 24)
   rw [← rootChar_tTuple]
   exact rootDiagUnit_conj_xPar_d4 _ (isRoot_d4Root hk) u
 
-theorem xa_triple_congr {L : Type} [Field L] {i j k : ℕ} {a a' b b' c c' : L} (ha : a = a')
-    (hb : b = b') (hc : c = c') : xa i a * xa j b * xa k c = xa i a' * xa j b' * xa k c' := by
-  subst ha hb hc
-  rfl
-
 theorem conj_xa_triple {L : Type} [Field L] (T : ModGL d4 L) (i j k : ℕ) (a b c : L) :
     T * ((xa i a * xa j b * xa k c : adjointGroup d4 L) : ModGL d4 L) * T⁻¹ =
       (T * ((xa i a : adjointGroup d4 L) : ModGL d4 L) * T⁻¹) *
@@ -763,7 +733,7 @@ theorem tTuple_conj_P1 :
   have e0 : d4Root 0 1 + 2 * d4Root 0 3 = 0 ∧ d4Root 0 2 = 0 := by decide
   have e1 : d4Root 1 1 + 2 * d4Root 1 3 = 1 ∧ d4Root 1 2 = 0 := by decide
   have e3 : d4Root 3 1 + 2 * d4Root 3 3 = 2 ∧ d4Root 3 2 = 0 := by decide
-  refine xa_triple_congr ?_ ?_ ?_
+  refine LieComp.TriA2.triple_eq ?_ ?_ ?_
   · rw [e0.1, e0.2]; simp
   · rw [e1.1, e1.2, hσc]
     simp only [_root_.zpow_one, _root_.zpow_zero, mul_one]
@@ -786,7 +756,7 @@ theorem tTuple_conj_M1 :
   have e6 : d4Root 6 1 + 2 * d4Root 6 3 = -1 ∧ d4Root 6 2 = 0 := by decide
   have e10 : d4Root 10 1 + 2 * d4Root 10 3 = -2 ∧ d4Root 10 2 = 0 := by decide
   have hd0 : (d : L) ≠ 0 := Units.ne_zero d
-  refine xa_triple_congr ?_ ?_ ?_
+  refine LieComp.TriA2.triple_eq ?_ ?_ ?_
   · rw [e4.1, e4.2]; simp
   · rw [e6.1, e6.2]
     simp only [hσc, Units.val_inv_eq_inv_val, _root_.zpow_zero, mul_one,
@@ -808,7 +778,7 @@ theorem tTuple_conj_P2 :
   have e5 : d4Root 5 1 + 2 * d4Root 5 3 = 0 ∧ d4Root 5 2 = 1 := by decide
   have e7 : d4Root 7 1 + 2 * d4Root 7 3 = 1 ∧ d4Root 7 2 = 1 := by decide
   have e9 : d4Root 9 1 + 2 * d4Root 9 3 = 2 ∧ d4Root 9 2 = 1 := by decide
-  refine xa_triple_congr ?_ ?_ ?_
+  refine LieComp.TriA2.triple_eq ?_ ?_ ?_
   · rw [e5.1, e5.2]; simp
   · rw [e7.1, e7.2]
     simp only [map_mul, hσc, hσμ, Units.val_mul, _root_.zpow_one]
@@ -832,7 +802,7 @@ theorem tTuple_conj_M2 :
   have e16 : d4Root 16 1 + 2 * d4Root 16 3 = -2 ∧ d4Root 16 2 = -1 := by decide
   have hd0 : (d : L) ≠ 0 := Units.ne_zero d
   have hμ0 : (μ : L) ≠ 0 := Units.ne_zero μ
-  refine xa_triple_congr ?_ ?_ ?_
+  refine LieComp.TriA2.triple_eq ?_ ?_ ?_
   · rw [e11.1, e11.2]; simp
   · rw [e14.1, e14.2]
     simp only [map_mul, map_inv₀, hσc, hσμ, Units.val_mul, Units.val_inv_eq_inv_val,
@@ -859,7 +829,7 @@ theorem tTuple_conj_P3 :
   have e15 : d4Root 15 1 + 2 * d4Root 15 3 = 3 ∧ d4Root 15 2 = 1 := by decide
   have e13 : d4Root 13 1 + 2 * d4Root 13 3 = 2 ∧ d4Root 13 2 = 1 := by decide
   have e12 : d4Root 12 1 + 2 * d4Root 12 3 = 1 ∧ d4Root 12 2 = 1 := by decide
-  refine xa_triple_congr ?_ ?_ ?_
+  refine LieComp.TriA2.triple_eq ?_ ?_ ?_
   · rw [e15.1, e15.2]
     simp only [Units.val_mul, Units.val_pow_eq_pow_val, pow_one,
       zpow_ofNat]
@@ -886,7 +856,7 @@ theorem tTuple_conj_M3 :
   have e17 : d4Root 17 1 + 2 * d4Root 17 3 = -1 ∧ d4Root 17 2 = -1 := by decide
   have hd0 : (d : L) ≠ 0 := Units.ne_zero d
   have hμ0 : (μ : L) ≠ 0 := Units.ne_zero μ
-  refine xa_triple_congr ?_ ?_ ?_
+  refine LieComp.TriA2.triple_eq ?_ ?_ ?_
   · rw [e20.1, e20.2]
     simp only [Units.val_mul, Units.val_inv_eq_inv_val, Units.val_pow_eq_pow_val, pow_one,
       _root_.zpow_neg, zpow_ofNat]
@@ -1064,12 +1034,12 @@ theorem exists_gammaP_HSL_frameHom {K : Type} [Field K] [Finite K] {p f : ℕ}
   have hσι : ∀ w : ModGL Tag.D4 K,
       Units.map (entrywiseHom Fr.toRingHom) (ιG w) = ιG w := fun w => by
     show Units.map (entrywiseHom Fr.toRingHom) (baseChangeGL ι w) = baseChangeGL ι w
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hFrcomp]
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hFrcomp]
   have hιP : ιG (CFSG.HardMathSupport.Lang.D4Three.d4P K) = P :=
     baseChangeGL_diagramMap ι TwistTag.D4
   have hιH : ιG (rootDiagUnit Tag.D4 (fun j => t ^ Tag.D4.cartan ⟨2, by decide⟩ j)) = H := by
     show baseChangeGL ι (rootDiagUnit d4 (fun j => t ^ Tag.D4.cartan ⟨2, by decide⟩ j)) = H
-    rw [baseChangeGL_rootDiagUnit, hH, hHt]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hH, hHt]
     congr 1
     funext j
     rw [map_zpow]
@@ -1331,7 +1301,7 @@ theorem exists_gammaP_HSL_frameHom {K : Type} [Field K] [Finite K] {p f : ℕ}
   · rw [hGLD, hFD]
     set S : Fin d4.rank → Kˣ := ![a, a, a⁻¹, a] with hS
     show _ = T * baseChangeGL (τ := TwistTag.D4.tag) ι (rootDiagUnit d4 S) * T⁻¹
-    rw [baseChangeGL_rootDiagUnit, hT, rootDiagUnit_conj_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hT, rootDiagUnit_conj_rootDiagUnit]
     congr 1
     refine tuple_ext4 ?_ ?_ ?_ ?_ <;> exact Units.ext rfl
 
@@ -1415,19 +1385,9 @@ theorem isPGLPiThree_fixedSubgroup_gammaP_of_mod_three_eq_one {K : Type} [Field 
     Nat.card K % 3 = 2 → ∀ B : SL2 K, B ^ 3 = 1 → B ≠ 1 →
       IsPGLPiThree ↥(fixedSubgroup (gammaP K B)) (Nat.card K)
 
-theorem card_mod_three_ne_zero {K : Type} [Field K] [Finite K] (hK3 : ringChar K ≠ 3) :
-    Nat.card K % 3 ≠ 0 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, hp, hcard⟩ := FiniteField.card K (ringChar K)
-  intro h0
-  rw [Nat.card_eq_fintype_card, hcard] at h0
-  have h3 : 3 ∣ ringChar K := Nat.Prime.dvd_of_dvd_pow Nat.prime_three (Nat.dvd_of_mod_eq_zero h0)
-  exact hK3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 h3).symm
-
 theorem d4GraphA2FixIsoOdd_of_minus (h : D4GraphA2FixIsoMinus) : D4GraphA2FixIsoOdd := by
   intro K _ _ hK2 hK3 hK5 B hB3 hB1
-  have h0 := card_mod_three_ne_zero hK3
+  have h0 := LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.card_mod_three_ne_zero hK3
   have h12 : Nat.card K % 3 = 1 ∨ Nat.card K % 3 = 2 := by omega
   rcases h12 with h1 | h2
   · exact isPGLPiThree_fixedSubgroup_gammaP_of_mod_three_eq_one hK2 h1 hB3 hB1

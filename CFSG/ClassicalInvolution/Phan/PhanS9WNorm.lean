@@ -42,7 +42,7 @@ theorem exists_normalize [Finite F] (hodd : Odd (Nat.card F)) (h2 : (2 : K) ≠ 
   · intro h
     obtain ⟨h1, h3⟩ := theta_indep D h2 h
     exact hmne (by rw [h1, h3]; ring)
-  · rw [emb_add, emb_add, emb_smul, emb_smul, emb_smul, emb_smul, map_neg]
+  · rw [A0.emb_add, A0.emb_add, A0.emb_smul, A0.emb_smul, A0.emb_smul, A0.emb_smul, map_neg]
     linear_combination (norm := module) (algebraMap F K m₂) • theta_mul_self D •
       (emb (K := K) b')
   · rw [hQ1, ← hq]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.DisconnectedTorus
 public import CFSG.ClassicalInvolution.SmallCases.DisconnectedQuaternion
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,7 +36,7 @@ theorem centralizer_le_normalizer_of_edgeless {K : Subgroup G} {z : G} (hz : ord
     rw [hx'] at hzx
     exact hzx.symm
   exact eq_of_mem_deltaComp_of_edgeless hE
-    (hC z hz1 (isPGroup_two_zpowers_of_orderOf_two hz) K (self_mem_conjugateSet K)
+    (hC z hz1 (isPGroup_zpowers_of_two hz) K (self_mem_conjugateSet K)
       (conjSubgroup c K) (conjSubgroup_mem_conjugateSet c (self_mem_conjugateSet K)) hKC hKc)
 
 theorem uniqueInvolutionNormal_of_edgeless {K : Subgroup G} {z : G} (hz : orderOf z = 2)
@@ -53,12 +54,12 @@ theorem twoSubgroupsFourGenerated_of_edgeless {K : Subgroup G} {z : G} (hp2 : p 
     (hq : 5 ≤ p ^ f) (hz : IsClassicalMember p f K z) (hC : ControlC K) (hE : DeltaEdgeless K)
     (hCSM : CommutingSylowForcesCommuting K) (hE2 : CentralizerTwoRankOne K)
     (hE3 : NormalizerQuotientTwoGenerated K) : TwoSubgroupsFourGenerated G := by
-  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hz.subnormal
+  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hz.subnormal
   have hzo : orderOf (⟨z, hz.mem⟩ : K) = 2 := by
     rw [Subgroup.orderOf_mk]
     exact hz.orderOf_eq_two
   obtain ⟨Q, hzQ⟩ := IsPGroup.exists_le_sylow
-    (isPGroup_two_zpowers_of_orderOf_two hzo)
+    (isPGroup_zpowers_of_two hzo)
   have hQq := quaternion_sylow_of_isClassicalMember hp2 hq hz Q
   have hU := uniqueInvolutionNormal_of_edgeless hz.orderOf_eq_two hz.mem hKC hC hE Q hQq
   have hT : SingleMemberControl K := singleMemberControl_of_controlC hC hE

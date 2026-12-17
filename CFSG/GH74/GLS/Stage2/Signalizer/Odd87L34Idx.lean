@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.OddOrder.Isaacs.PermutationGroups.PCycleJordan
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Open
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAlternatingExclusion
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -75,9 +76,9 @@ theorem no_small_index_of_card_20160 {Y : Type} [Group Y] [Finite Y] [IsSimpleGr
     have hg : orderOf (u : Perm Ω) = p := (Subgroup.orderOf_coe u).trans hu
     have hc : (u : Perm Ω).IsCycle := Equiv.Perm.isCycle_of_prime_order
       (by rw [hg]; exact hp) (by
-        have hs' := Finset.card_le_univ (u : Perm Ω).support
+        have hs' := Finset.card_le_univ (u : Perm Ω).supportFinset
         rw [hg]; omega)
-    have hs : (u : Perm Ω).support.card = p := hc.orderOf.symm.trans hg
+    have hs : (u : Perm Ω).supportFinset.card = p := hc.orderOf.symm.trans hg
     exact CFSG.FiveTransitive.OddOrder.Isaacs.Ch08.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem
       hprimR hp (by rw [hΩ']; omega) hc hs u.property
   have hAle : alternatingGroup Ω ≤ R := by
@@ -103,15 +104,11 @@ theorem no_small_index_of_card_20160 {Y : Type} [Group Y] [Finite Y] [IsSimpleGr
   exact (hnA Ω hΩ8).false
     ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hAeq.symm))
 
-theorem isSimpleGroup_of_lieModel_l34 {Y : Type} [Group Y] (h : CFSG.Blueprint.LieModel Y .PSL 3 2 2) :
-    IsSimpleGroup Y :=
-  (CFSG.LieType.Simplicity.fam_PSL_simplicity _ _ _ _ (h.statedClassicalModel (by decide))).2
-
 theorem minIndexL34 : MinIndexL34 := by
   intro Y _ _ hY M hM
-  have hs := isSimpleGroup_of_lieModel_l34 hY
+  have hs := OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four hY
   obtain ⟨hcard, -, hnA⟩ := CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated Y
-    (CFSG.GH74.Generic.stated_of_lieModel_PSL hY)
+    (Generic.BProg.B2.T4.T4OutCore.stated_PSL hY)
   exact no_small_index_of_card_20160 hcard (fun Ω _ _ h5 => hnA Ω h5) M hM
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

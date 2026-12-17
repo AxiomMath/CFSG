@@ -35,7 +35,7 @@ theorem commutes_with_normal_two {G : Type*} [Group G] [Finite G]
   let : Group.IsNilpotent image := (htwo.map quotient).isNilpotent
   have himageCommutator : ⁅component.map quotient, image⁆ = ⊥ :=
     LocalComponents.commutes_with_solvable_subnormal _ _ hcomponent.2.1
-      (Components.chain_of_mathlib_subnormal
+      (IsSubnormal.of_mathlib
         (Subgroup.IsSubnormal.step image ⊤ le_top Subgroup.IsSubnormal.top inferInstance))
   have hmap : (⁅component, twoSubgroup⁆).map quotient = ⊥ := by
     rw [Subgroup.map_commutator]

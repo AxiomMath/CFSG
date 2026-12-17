@@ -9,12 +9,10 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.Fischer.Uniq.CompTau
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -104,16 +102,10 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -127,14 +119,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -143,6 +132,9 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
 
 @[expose] public section
 
@@ -170,22 +162,13 @@ theorem b2Words_letters : ∀ ω ∈ b2Words, ∀ i ∈ ω, i = 1 ∨ i = 2 := b
 
 section
 
-theorem mem_b2List_of_mem_b2LeviRoots_narrow
-    {γ : Fin (Tag.rank .F4) → ℤ}
-    (hγ : γ ∈ b2LeviRoots) : γ ∈ b2List := by
-  obtain ⟨hr, h0, h3⟩ := mem_b2LeviRoots.1 hγ
-  have hmem := mem_rootFinset.2 hr
-  have key : ∀ v ∈ rootFinset .F4, v (0 : Fin 4) = 0 → v (3 : Fin 4) = 0 → v ∈ b2List := by
-    decide +kernel
-  exact key γ hmem h0 h3
-
 theorem b2LeviRoots_pair_table :
     ∀ X ∈ b2LeviRoots, ∀ Y ∈ b2LeviRoots,
       Adjoint.iform X X = 4 → Adjoint.iform Y Y = 2 → Adjoint.iform X Y = -2 →
         ∃ ω ∈ b2Words, wordAct ω v0100 = X ∧ wordAct ω v0010 = Y := by
   intro X hX Y hY
-  exact b2Words_table X (mem_b2List_of_mem_b2LeviRoots_narrow hX) Y
-    (mem_b2List_of_mem_b2LeviRoots_narrow hY)
+  exact b2Words_table X (CFSG.SeitzReduction.F4Pilot.mem_b2List_of_mem_b2LeviRoots hX) Y
+    (CFSG.SeitzReduction.F4Pilot.mem_b2List_of_mem_b2LeviRoots hY)
 
 end
 

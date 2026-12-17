@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A7Nat1236Final
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7Nat1236Comp
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7NatMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem A7_centralizer_le_six_F4
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)) ?_
         (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, he2, pow_one]))
-      rw [normalizer_zpowers_eq_centralizer' he2]
+      rw [normalizer_zpowers_eq he2]
     intro hbot
     apply he1
     have := hle (mem_zpowers (e : G))
@@ -76,7 +78,7 @@ theorem A7_centralizer_le_six_F4
   obtain ⟨r, Lb, hLb, hprod⟩ := c2_5 hC129 hC23Y hQsyl hYchar
 
   have hLbM : ∀ i, Lb i ≤ normalizer (L : Set G) := fun i =>
-    (le_thetaOf_of_isChi0Block (hLb i)).trans ((theta_mono ((hLb i).1.2.1.trans hYH)).trans
+    (le_thetaOf_of_isChi0Block (hLb i)).trans ((S153D.thetaOf_mono ((hLb i).1.2.1.trans hYH)).trans
       (hθ.trans (hLeMe.trans hMeM)))
   have hYM : Y ≤ normalizer (L : Set G) := by
     intro x hx

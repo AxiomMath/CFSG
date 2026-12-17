@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Core
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Bar
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.GH74.GLS.Stage2.Final.Thm4 CFSG.GH74.GLS.Bg CFSG.GH74.GLS.Stage12 CFSG
 namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L203
 
 section LayerFacts
-
-theorem center_eq_bot_of_simple {X : Type} [Group X] [IsSimpleGroup X] (h : ∃ a b : X, a * b ≠ b * a) :
-    Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with hb | ht
-  · exact hb
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    apply hab
-    have : a ∈ Subgroup.center X := by rw [ht]; exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.1 this b).symm
 
 variable {Y : Type} [Group Y] [Finite Y]
 
@@ -72,7 +63,7 @@ theorem layerFacts
       intro g
       apply Subtype.ext
       exact (Subgroup.mem_centralizer_iff.1 hc1 g g.2)
-    rw [center_eq_bot_of_simple hSn, Subgroup.mem_bot] at hcen
+    rw [center_eq_bot_of_nonabelian hSn, Subgroup.mem_bot] at hcen
     exact (QuotientGroup.eq_one_iff c).1 (congrArg Subtype.val hcen)
   · intro y hy
     rw [← hmap] at hy
@@ -369,7 +360,7 @@ theorem mside {z : G} {k : Kind} {S M : Subgroup G} (h34 : Leaf_Prop34) (h : Fai
       have hnc : ¬ IsConj z v := by
         intro hzv
         exact hx₀.x_nonCentral (isCentralInvolution_of_isConj' hc17.ctx.central (hzv.trans hxv.symm))
-      have hvM : v ∈ M := hc17.cen_le (LC_le_Cen z hvL)
+      have hvM : v ∈ M := hc17.cen_le (Stage1.Main.lc_le_cen z hvL)
       have hvbar : (QuotientGroup.mk ⟨v, hvM⟩ : ↥M ⧸ pPrimeCore 2 ↥M) ∈
           generalizedFitting (↥M ⧸ pPrimeCore 2 ↥M) := by
         apply hLF

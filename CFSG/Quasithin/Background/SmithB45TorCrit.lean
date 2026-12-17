@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45Disp
 public import CFSG.Quasithin.Background.F9Tilde
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -46,7 +48,7 @@ theorem false_of_lineGenTop (L : Subgroup (MulAut V))
     (hLG : L ≤ G) (hA : Is2FStar G A) (hAL : A ≤ L)
     (hE : LineGenTop M ((A.subgroupOf L).map (modelProj L e)) (Nat.card V)) : False := by
   obtain ⟨hs, gs, hcomm, hgen, hlt⟩ := hE
-  have : Finite (MulAut V) := finite_mulAut
+  have : Finite (MulAut V) := finite_mulAut_z
   set π := modelProj L e with hπdef
   set E := (A.subgroupOf L).map π with hEdef
   have hπinj : Function.Injective π := by
@@ -203,7 +205,7 @@ theorem not_is2FStar_of_classTests (hV : ∀ v : V, v * v = 1) (L : Subgroup (Mu
     have hxL : x ∈ L := by
       refine mem_of_involution_inner L hodd (hAN hx) h2 ⟨e.symm ξ, (MulAut.congr e).injective ?_⟩
       rw [OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply, ← modelAct_apply, hξ]
-    refine ⟨hxL, conj_injective hZ ?_⟩
+    refine ⟨hxL, conj_injective_of_center_bot hZ ?_⟩
     rw [← hξ, modelProj_apply, ← modelAct_of_mem L e hxL]
   have hdisp : ∀ x ∈ A, (fixV (Subgroup.zpowers x)).index ≤ Nat.card F ^ 2 := fun x hx => by
     rw [hFcard]

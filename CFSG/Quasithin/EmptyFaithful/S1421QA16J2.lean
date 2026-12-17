@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S1421QA16Defs
 public import CFSG.Quasithin.EmptyFaithful.S1421QA16Cnt
 public import CFSG.Quasithin.EmptyFaithful.S1421QA16Perf
 public import CFSG.Quasithin.EmptyFaithful.S1421Q9D
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -22,13 +24,6 @@ theorem exists_mul_ne_of_isQ8D8 {P : Type*} [Group P] (h : IsQ8D8 P) :
   have h1 : eA.symm u * eA.symm v = eA.symm v * eA.symm u := Subtype.ext hc
   have h2 := congrArg eA h1
   simpa using h2
-
-theorem commutator_eq_top_of_commutator_eq {G : Type*} [Group G] {K : Subgroup G}
-    (h : ⁅K, K⁆ = K) : commutator ↥K = ⊤ := by
-  have htop : (⊤ : Subgroup ↥K).map K.subtype = K := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  apply Subgroup.map_injective K.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, htop, h]
 
 variable {G : Type} [Group G] [Finite G] {T M H K1 : Subgroup G}
 
@@ -65,11 +60,11 @@ theorem q16Irred_of_dvd_five (st : Setting1427 T M H K1) (h5 : 5 ∣ Nat.card (O
     intro h' hh'
     rw [Set.mem_singleton_iff] at hh'
     rw [hh']
-    exact (Subgroup.mem_centralizer_iff.mp (Q9.k1_le_mcOf st x.2) z hz).symm
+    exact (Subgroup.mem_centralizer_iff.mp (S1421.K1_le_mcOf st x.2) z hz).symm
   have hcen : pCoreOf 2 K1 ≤ Subgroup.centralizer {(x : G)} :=
     le_centralizer_of_ne_ne hQ.1 st.hyp.card_omegaOneCenter hZW hWQ hWZ hWQ' hxW hxQ hxG hZx
   have hperf : commutator ↥K1 = ⊤ :=
-    commutator_eq_top_of_commutator_eq (perfect_of_mem_cComp st.notation_.cComp_mem)
+    H13.Ch4.E443.F4411.commutator_eq_top_of_perfect (perfect_of_mem_cComp st.notation_.cComp_mem)
   have hnormal : (CFSG.Open.pCore 2 ↥K1).Normal := CFSG.LieType.BorelTits.pCore_normal 2
   have hxc : x ∈ Subgroup.centralizer ((CFSG.Open.pCore 2 ↥K1 : Subgroup ↥K1) : Set ↥K1) := by
     rw [Subgroup.mem_centralizer_iff]

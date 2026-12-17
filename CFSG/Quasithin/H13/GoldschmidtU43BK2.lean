@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43BK1
 public import CFSG.Quasithin.H13.GoldschmidtU43BP2
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,7 +74,7 @@ theorem exists_Msig [Finite G] (s : Swap z t w) (ha : Good z t a) {σ : G}
   obtain ⟨v3, hv3, i3, j3, hm'⟩ := (s.mem_Eg_iff ha _).1 hmE
   obtain ⟨e0, e1, rfl⟩ := (s.cm.mem_Vg_iff v3).1 hv3
   have hj3 : j3 = 1 := by
-    rcases zmod_two_cases j3 with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one j3 with rfl | rfl
     · exfalso
       have hA0 : σ * (w⁻¹ * a * w) * σ⁻¹ ∈ A0 s ha :=
         (s.mem_A0_iff ha _).2 ⟨zp z e0 * zp t e1, hv3, i3, by rw [hm', zp_zero, mul_one]⟩

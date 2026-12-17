@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -132,7 +133,7 @@ theorem exists_coord_equiv [Finite K] (hσ : σ ^ 2 = 1) (hne : σ ≠ 1) {n : �
       ∀ v, e (c • T v) = coordSigma σ n (e v) := by
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   obtain ⟨c, hc0, hc⟩ := exists_involutive_smul σ hσ hne T hT
-  obtain ⟨x₀, hx₀⟩ := CatalogueBUnitaryNorm.exists_not_fixed σ hne
+  obtain ⟨x₀, hx₀⟩ := spUFix_exists_apply_ne_of_ne_one σ hne
   let T' : (Fin n → K) →ₛₗ[(σ : K →+* K)] (Fin n → K) :=
     { toFun := fun v => c • T v
       map_add' := by intro v w; rw [map_add, smul_add]

@@ -167,7 +167,7 @@ theorem exists_visible_equiv' (c : UCtx p f 5 Ω K z) (nd : UNodes c) :
   have hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, le_centralizer_of_isClassicalMember c.hz⟩
   have hKvis : K ∈ centralizingMembers Ω {z * nd.w 0, z} := by
     rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]
-    exact ⟨hKz, le_centralizer_of_commutes (nd.commK 0 (by norm_num))
+    exact ⟨hKz, Q3.Q3W.le_centralizer_of_commutes3 (nd.commK 0 (by norm_num))
       (nd.isCl 0 (by norm_num)).mem⟩
   have hperf : ∀ ρ ∈ longRootSetU (K := GaloisField p (2 * f)) (p := p) (f := f) c.hn,
       ρ ≤ ⁅ρ, ρ⁆ := by
@@ -215,7 +215,7 @@ theorem exists_visible_equiv' (c : UCtx p f 5 Ω K z) (nd : UNodes c) :
     · exact iff_false_intro (not_commutes_self_of_isClassicalMember c.hz)
     · exact iff_true_intro (typeU_commutes_K_of_ne c.hp2 c.hq c.hm c.hΩ c.hex c.hK c.hz c.hP1 c.d
         (hLz ρ') (hLK ρ'))
-    · exact iff_true_intro (commutes_symm (typeU_commutes_K_of_ne c.hp2 c.hq c.hm c.hΩ c.hex c.hK
+    · exact iff_true_intro (Commutes.symm (typeU_commutes_K_of_ne c.hp2 c.hq c.hm c.hΩ c.hex c.hK
         c.hz c.hP1 c.d (hLz ρ) (hLK ρ)))
     · obtain ⟨i, hi⟩ := ρ.2.1
       exact c.commutes_iff_root (hLz ρ) (hLz ρ') hi (hLimg ρ) (hLimg ρ')

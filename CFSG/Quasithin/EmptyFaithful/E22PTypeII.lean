@@ -62,7 +62,7 @@ theorem eTwo_of_normal_simple {Q : Type*} [Group Q] [Finite Q]
         (Subgroup.Normal.subgroupOf
           (Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (le_normalizer_twoResidual ⊤))) _)
         (by rw [sup_comm]; exact (sup_twoResidual_eq hS).symm)
-        (isSolvable_of_isPGroup_two hS.isPGroup)
+        (H13.S126T2.isSolvable_of_isPGroup hS.isPGroup)
     exact le_antisymm (h1.trans (le_perfectCore_of_perfect le_top hLperf)) h3
   · set π := QuotientGroup.mk' (CFSG.solvableRadical Q) with hπ
     have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
@@ -182,7 +182,7 @@ theorem pCore_two_eq_bot_of_normal_simple {Q : Type*} [Group Q] [Finite Q]
 theorem pCoreOf_top_eq_bot_of_normal_simple {Q : Type*} [Group Q] [Finite Q]
     (L : Subgroup Q) [L.Normal] [IsSimpleGroup L] (hnc : ∃ a b : L, a * b ≠ b * a)
     (hC : Subgroup.centralizer (L : Set Q) = ⊥) : pCoreOf 2 (⊤ : Subgroup Q) = ⊥ := by
-  rw [pCoreOf_top_eq]
+  rw [B6.pCoreOf_top]
   exact pCore_two_eq_bot_of_normal_simple L hnc hC
 
 end E1

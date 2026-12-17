@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
 
 public section
 
@@ -14,16 +18,6 @@ open Matrix
 section Products
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_normal (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
 
 omit [Finite G] in
 theorem inf_subgroupOf {H K X : Subgroup G} :
@@ -239,7 +233,7 @@ theorem heis_of_type1 (hK : PiField π p f K) (hq : ModThree π (p ^ f))
       exact ⟨h', h⟩
     · rintro ⟨h', h⟩
       exact ⟨⟨Subgroup.mem_sup_right h', h⟩, h'⟩
-  have hcardAL := card_sup_mul_card_inf_of_normal A L
+  have hcardAL := card_sup_mul_card_inf_of_normal' A L
   rw [hALeq, Nat.card_zpowers, hc3, hA27'] at hcardAL
   have hcommUL : ∀ x ∈ U, ∀ y ∈ L, x * y = y * x := fun x hx y hy =>
     (Subgroup.mem_centralizer_iff.mp hx.2 y hy).symm

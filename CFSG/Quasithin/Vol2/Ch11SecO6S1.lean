@@ -22,9 +22,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructu
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A3Structure312Defs
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.C2Nine
@@ -34,7 +32,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD556C
 public import CFSG.Quasithin.Vol2.Ch11SecD556O
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts5
@@ -45,9 +42,12 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -71,8 +71,8 @@ theorem neg_one_mem_of_normal (hk : 4 ≤ Nat.card k) (h2 : (2 : k) ≠ 0) {N : 
       have h1 : QuotientGroup.mk' Z n ∈ N.map (QuotientGroup.mk' Z) :=
         Subgroup.mem_map_of_mem _ hn
       rwa [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    rcases ABGLocalTools.sl2_eq_one_or_neg_one_of_sq_eq_one h2
-        (SecG.SL2.sq_eq_one_of_mem_center hnZ) with h1 | h1
+    rcases specialLinear_two_eq_one_or_neg_one h2
+        (sq_eq_one_of_mem_center hnZ) with h1 | h1
     · exact absurd h1 hn1
     · exact h1 ▸ hn
   · have hperf : Group.IsPerfect SL(2, k) :=
@@ -114,32 +114,13 @@ theorem le_center_or_eq_top_of_normal (hk : 4 ≤ Nat.card k) {N : Subgroup SL(2
 omit [Finite k] in
 theorem mem_center_iff (h2 : (2 : k) ≠ 0) {z : SL(2, k)} :
     z ∈ Subgroup.center SL(2, k) ↔ z = 1 ∨ z = -1 := by
-  refine ⟨fun hz => ABGLocalTools.sl2_eq_one_or_neg_one_of_sq_eq_one h2
-    (SecG.SL2.sq_eq_one_of_mem_center hz), ?_⟩
+  refine ⟨fun hz => specialLinear_two_eq_one_or_neg_one h2
+    (sq_eq_one_of_mem_center hz), ?_⟩
   rintro (rfl | rfl)
   · exact Subgroup.one_mem _
   · rw [Subgroup.mem_center_iff]
     intro g
     rw [mul_neg_one, neg_one_mul]
-
-omit [Finite k] in
-theorem neg_one_ne_one (h2 : (2 : k) ≠ 0) : (-1 : SL(2, k)) ≠ 1 := by
-  intro h
-  have := congrArg (fun A : SL(2, k) => (A : Matrix (Fin 2) (Fin 2) k) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.neg_apply, Matrix.one_apply_eq] at this
-  exact h2 (by linear_combination -this)
-
-omit [Finite k] in
-theorem card_center (h2 : (2 : k) ≠ 0) : Nat.card (Subgroup.center SL(2, k)) = 2 := by
-  have hm : (-1 : SL(2, k)) ∈ Subgroup.center SL(2, k) := (mem_center_iff h2).mpr (Or.inr rfl)
-  rw [Nat.card_eq_two_iff]
-  refine ⟨1, ⟨-1, hm⟩, fun h => neg_one_ne_one h2 (congrArg Subtype.val h).symm, ?_⟩
-  ext ⟨z, hz⟩
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-  rcases (mem_center_iff h2).mp hz with rfl | rfl
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 omit [Finite k] in
 theorem exists_two_elt_neg_one {X : Type} [Group X] [Finite X] {ψ : X →* SL(2, k)}
@@ -239,7 +220,7 @@ theorem chi_spec (hp5 : 5 ≤ p) {φ : KBar K →* SL(2, ZMod p)}
       rw [← hφk, MonoidHom.mem_ker]
       exact congrArg Subtype.val (hf l)
     have hodd : Odd (Nat.card (l1Map hL).range) :=
-      (Quasithin.A312.odd_card_oddCore _).of_dvd_nat (Subgroup.card_dvd_of_le hO)
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _).of_dvd_nat (Subgroup.card_dvd_of_le hO)
     have h1 : (CFSG.pCore 2 ↥L₁).index ∣ Nat.card (l1Map hL).range := by
       rw [← Subgroup.index_ker]
       exact Subgroup.index_dvd_of_le (ker_l1Map_le hL)

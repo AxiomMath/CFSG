@@ -57,7 +57,7 @@ theorem false_of_frame_oneSided [Finite K'] {p : ℕ} [Fact p.Prime]
     (hzm : minusBlock (frameMat φ k (z : Matrix V₄ V₄ K)) = eps • 1)
     (hord : ∀ j, 1 ≤ j → j < 6 →
       plusBlock (frameMat φ k (z : Matrix V₄ V₄ K)) ^ j ≠ eps ^ j • 1) : False := by
-  have h2' : (2 : K') ≠ 0 := two_ne_zero_of_charP hp2
+  have h2' : (2 : K') ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   have hGS' := frameGroup_le φ hk hGS
   have hU0' := frameGroup_U0 φ k hU0
   have hg₀' : frameHom φ k g₀ = tStd := Units.ext (by rw [coe_frameHom, hg₀, coe_tStd])

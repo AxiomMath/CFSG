@@ -154,12 +154,6 @@ theorem exists_elementaryAbelian_and_fourth_power_action [Finite K] {ℓ : ℕ} 
   rw [h4, ← blockUnipotent_conj_torus h2]
   group
 
-theorem two_ne_zero_of_charP {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) [CharP K ℓ] : (2 : K) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K ℓ] at h'
-  exact hℓ2 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).mp h')
-
 theorem linear_unipotent_torus [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
     (hK : Nat.card K = ℓ ^ f) :
     ∃ U : Subgroup (StatedProj (StatedSL 4 K)), IsElementaryAbelian ℓ U ∧
@@ -168,7 +162,7 @@ theorem linear_unipotent_torus [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have := Fintype.ofFinite K
   have : CharP K ℓ := charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-  have h2 := two_ne_zero_of_charP (K := K) hℓ hℓ2
+  have h2 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP (F := K) hℓ hℓ2
   have hmem : ∀ A : GL (Fin 4) K, (A : Matrix (Fin 4) (Fin 4) K).det = 1 →
       1 * A * 1⁻¹ ∈ StatedSL 4 K := fun A hA => by
     rw [one_mul, inv_one, mul_one]
@@ -252,7 +246,7 @@ theorem unitary_unipotent_torus [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (h�
   have h : UnitaryFieldData ℓ f K := ⟨hℓ, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have : CharP K ℓ := h.charP
-  have h2 := two_ne_zero_of_charP (K := K) hℓ hℓ2
+  have h2 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP (F := K) hℓ hℓ2
   obtain ⟨u, hu⟩ := ClassicalGroups.UnitaryFlag.exists_bar_mul_eq_neg_one h
   obtain ⟨c, hc⟩ := ClassicalGroups.UnitaryFlag.exists_add_bar_eq_neg_one h
   set σ := h.bar with hσ

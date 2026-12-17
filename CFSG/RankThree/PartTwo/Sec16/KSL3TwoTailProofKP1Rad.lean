@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoTailProofKP1Two
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.RankThree.GroupTheory.SteinbergCEFixedResidual
+import CFSG.Shared.LieType.SteinbergBRParabolicTransport
 
 public section
 
@@ -145,7 +148,7 @@ theorem eq_bot_of_normalized_sl2 [Finite F] [CharP F 2] {Γ : Type*} [Group Γ]
     have e13 := hsmul g c1 c3 hc1 hc3
     have e24 := hsmul h c2 c4 hc2 hc4
     show φ ⁅g, h⁆ • v = v
-    rw [smul_vec_eq', commutatorElement_def, map_mul, map_mul, map_mul]
+    rw [smul_vec_eq, commutatorElement_def, map_mul, map_mul, map_mul]
     show ((φ g).val * (φ h).val * (φ g⁻¹).val * (φ h⁻¹).val) *ᵥ v = v
     rw [← mulVec_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, hc4, mulVec_smul, hc3, smul_smul,
       mulVec_smul, hc2, smul_smul, mulVec_smul, hc1, smul_smul,
@@ -153,7 +156,7 @@ theorem eq_bot_of_normalized_sl2 [Finite F] [CharP F 2] {Γ : Type*} [Group Γ]
   have hγv : (φ γ).val *ᵥ v = v := by
     have hγF : γ ∈ Fx := hcomm (hΓ ▸ Subgroup.mem_top γ)
     have h1 : φ γ • v = v := hγF
-    rwa [smul_vec_eq'] at h1
+    rwa [smul_vec_eq] at h1
   exact hγ (sq_eq_one_of_fix hv0 hγv)
 
 @[expose] noncomputable def blockB (F : Type) [Field F] :
@@ -177,7 +180,7 @@ theorem blockB_eq_one_iff (x : parB F) :
 theorem sq_eq_one_of_mem_radV [CharP F 2] {u : projectiveSL 3 F} (hu : u ∈ radV F) :
     u ^ 2 = 1 := by
   obtain ⟨u0, hu0, rfl⟩ := exists_radU_of_mem_radV hu
-  rw [← map_pow, sq, radU_mul_self hu0, map_one]
+  rw [← map_pow, sq, Quasithin.QP.radU_mul_self hu0, map_one]
 
 theorem blockB_sq_ne_one [CharP F 2] {x : parB F} (hx4 : (x : projectiveSL 3 F) ^ 4 ≠ 1) :
     blockB F x ^ 2 ≠ 1 := by
@@ -221,13 +224,6 @@ theorem commutator_parK_uVec {M : SpecialLinearGroup (Fin 3) F} (hM : M ∈ parK
   rw [← uVec_radCoord hmem, radCoord_mul hc (inv_mem (uVec_mem_radU w)),
     radCoord_conj hM (uVec_mem_radU w), radCoord_inv (uVec_mem_radU w), radCoord_uVec,
     Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_add_neg]
-
-theorem conj_mem_inSubgroup_perfectResidual' {H : Type*} [Group H] {X : Subgroup H} {g x : H}
-    (hg : g ∈ X) (hx : x ∈ inSubgroup perfectResidual X) :
-    g * x * g⁻¹ ∈ inSubgroup perfectResidual X := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  have : (perfectResidual X).Normal := inferInstance
-  exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, this.conj_mem y hy _, rfl⟩
 
 theorem radV_le_normalizer {R : Subgroup (projectiveSL 3 F)} (hRV : R ≤ radV F) :
     radV F ≤ Subgroup.normalizer (R : Set (projectiveSL 3 F)) := by
@@ -276,7 +272,7 @@ theorem radV_le_of_le [CharP F 2] {R : Subgroup (projectiveSL 3 F)} (hRV : R ≤
       map_inv, map_inv, hMx, ← hv]
     group
   rw [key]
-  exact mul_mem hx (conj_mem_inSubgroup_perfectResidual' hvN (inv_mem hx))
+  exact mul_mem hx (GroupTheory.conj_mem_inSubgroup_perfectResidual hvN (inv_mem hx))
 
 end ProofKS1624KP1
 

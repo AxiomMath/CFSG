@@ -28,7 +28,7 @@ theorem ord7Param_PSU {n f : ℕ} (h7 : ¬ 7 ∣ f) : Ord7Param .PSU n 2 f := by
   let : Finite K := hKfin
   have hKcard' : Nat.card K = 2 ^ (2 * f) := by
     rw [hKcard, ← pow_mul, Nat.mul_comm]
-  have : CharP K 2 := charP_of_natCard_eq (p := 2) (f := 2 * f) hKcard'
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 2 * f) hKcard'
   have hq : 2 < 2 ^ f ∨ 4 ≤ n := by
     by_cases hn3 : n = 3
     · left

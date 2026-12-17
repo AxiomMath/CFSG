@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Om4Quad
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -46,11 +47,6 @@ theorem sec7_exists_ne_zero_of_finrank_one {K V : Type} [Field K] [AddCommGroup 
     rintro rfl
     simp at hQ
   exact Submodule.exists_mem_ne_zero_of_ne_bot hne
-
-theorem sec7_map_add {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    (Q : QuadraticForm K V) (v w : V) : Q (v + w) = Q v + Q w + polar Q v w := by
-  simp only [polar]
-  abel
 
 theorem sec7_polar_ne_zero_of_ne {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
@@ -116,7 +112,7 @@ theorem sec7_singPts_line_ncard_le_two {K : Type} [Field K] [Finite K] [CharP K 
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hc'
   have hexp : quadMinus 2 K b c (c' 0 • u₁ + c' 1 • u₂) =
       c' 0 * c' 1 * polar (quadMinus 2 K b c) u₁ u₂ := by
-    rw [sec7_map_add, QuadraticMap.map_smul, QuadraticMap.map_smul,
+    rw [quad_add_eq_add_polar, QuadraticMap.map_smul, QuadraticMap.map_smul,
       QuadraticMap.polar_smul_left, QuadraticMap.polar_smul_right, hs₁ u₁ hu₁, hs₂ u₂ hu₂]
     simp only [smul_eq_mul]
     ring
@@ -281,7 +277,7 @@ theorem sec7_singPts_plane_ncard_le {K : Type} [Field K] [Finite K] [CharP K 2] 
         abel
       have hxP' : (x : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → K) ∈ P' := hx
       have hQx : quadMinus 2 K b c (u + c' • a) = c' * c' * quadMinus 2 K b c a := by
-        rw [sec7_map_add, hs u hu, QuadraticMap.map_smul, QuadraticMap.polar_smul_right,
+        rw [quad_add_eq_add_polar, hs u hu, QuadraticMap.map_smul, QuadraticMap.polar_smul_right,
           QuadraticMap.polar_comm (quadMinus 2 K b c) u a, hperp u hupl, smul_zero, add_zero,
           zero_add, smul_eq_mul]
       have hcc : c' * c' * quadMinus 2 K b c a = 0 := by
@@ -434,7 +430,7 @@ theorem sec7ov_A_ncard {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
           _ = (u' - w - κ' • u₀) + w + κ • u₀ := by rw [hEq']
           _ = u' + (κ - κ') • u₀ := by rw [sub_smul]; abel
       have hQu' : quadMinus 2 K b c u = κ - κ' := by
-        rw [h4, sec7_map_add (quadMinus 2 K b c) u' ((κ - κ') • u₀),
+        rw [h4, quad_add_eq_add_polar (quadMinus 2 K b c) u' ((κ - κ') • u₀),
           QuadraticMap.map_smul, hQu₀, smul_zero, add_zero, hu'2, zero_add,
           QuadraticMap.polar_smul_right, QuadraticMap.polar_comm (quadMinus 2 K b c) u' u₀,
           hu'1, smul_eq_mul, mul_one]
@@ -456,7 +452,7 @@ theorem sec7ov_A_ncard {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
       · rw [QuadraticMap.polar_add_right, QuadraticMap.polar_add_right,
           QuadraticMap.polar_smul_right, QuadraticMap.polar_self, hQu₀, hw, h1]
         simp
-      · rw [sec7_map_add (quadMinus 2 K b c) (w + t) (quadMinus 2 K b c (w + t) • u₀),
+      · rw [quad_add_eq_add_polar (quadMinus 2 K b c) (w + t) (quadMinus 2 K b c (w + t) • u₀),
           QuadraticMap.map_smul, hQu₀, QuadraticMap.polar_smul_right,
           QuadraticMap.polar_add_left, hwpol, h1', smul_zero, add_zero, add_zero, smul_eq_mul,
           mul_one]

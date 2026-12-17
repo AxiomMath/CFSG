@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515B
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515C
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515F
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,16 +18,11 @@ open KFactsSmall
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem commute_barO2_of_commute_star_aux_perfect {G : Type*} [Group G] {H : Subgroup G}
-    (h : commutator ↥H = ⊤) : H ≤ ⁅H, H⁆ := by
-  have h1 : ⁅H, H⁆ = H := Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr h)
-  exact h1.ge
-
 omit [Finite X] in
 theorem commute_barO2_of_commute_star_aux_conj {L : Subgroup X} (hL : IsC2 L) (x : X) :
     barO2 (L.map (MulAut.conj x).toMonoidHom) ≤
       ⁅barO2 (L.map (MulAut.conj x).toMonoidHom), barO2 (L.map (MulAut.conj x).toMonoidHom)⁆ :=
-  commute_barO2_of_commute_star_aux_perfect (liftOf_conj_aux4 hL x).component.2.2.1
+  le_commutator_of_commutator_eq_top (liftOf_conj_aux4 hL x).component.2.2.1
 
 omit [Finite X] in
 theorem commute_barO2_of_commute_star_aux_normalClosure {L : Subgroup X}
@@ -52,7 +48,7 @@ theorem commute_barO2_of_commute_star_aux_centralizes_gen {T T₁ T₂ : Subgrou
     (N : Subgroup X) [N.Normal] (hNC : N ≤ gnC T) :
     barO2 (Subgroup.normalClosure (L : Set X)) ≤
       Subgroup.centralizer (barO2 N : Set (X ⧸ CFSG.pCore 2 X)) := by
-  have hLne : Ls ≠ ⊥ := liftOf_unique_aux2 hl.comp.1
+  have hLne : Ls ≠ ⊥ := AGLEmbedding.ne_bot_of_component hl.comp.1
   refine commute_barO2_of_commute_star_aux_normalClosure (fun x => ?_)
   have hC' := liftOf_conj_aux4 hl.lift.1 x
   rcases isC2_barO2_le_or_commute hC' N with hle | hcomm
@@ -125,16 +121,6 @@ theorem commute_barO2_of_commute_star {T T₁ T₂ : Subgroup X} {Ls : Subgroup 
     (h : ⁅gnImg T (Subgroup.normalClosure (L : Set X)), gnImg T A⁆ = ⊥) :
     ⁅barO2 (Subgroup.normalClosure (L : Set X)), barO2 A⁆ = ⊥ :=
   commute_barO2_of_commute_star_gen hl.toGen h
-
-theorem pRank_centre_barO2_normalClosure_le_one_aux_rank {Y : Type} [Group Y] [Finite Y]
-    {H : Subgroup Y} {q : ℕ} (hq : q.Prime) (h : ¬ q ^ 2 ∣ Nat.card H) :
-    CFSG.Open.pRank q H ≤ 1 := by
-  by_contra hgt
-  have h2 : 2 ≤ CFSG.Open.pRank q H := by omega
-  obtain ⟨E, hEH, -, hcard⟩ := CFSG.SectionRank.exists_pRank hq.one_lt H
-  apply h
-  have h3 : q ^ 2 ∣ Nat.card E := by rw [hcard]; exact pow_dvd_pow q h2
-  exact h3.trans (Subgroup.card_dvd_of_le hEH)
 
 theorem pRank_centre_barO2_normalClosure_le_one_aux_card_gen (hT : LieOddRankTable)
     (hKSMAlt : KSMAlt) (hKSMOdd : KSMOdd) (hKSMU4 : KSMU4) (hKSML3 : KSML3)
@@ -441,7 +427,7 @@ theorem xlevel_1521_S1_aux_le_gen (hT : LieOddRankTable) (hKSMAlt : KSMAlt) (hKS
   have hAp : IsPGroup 3 A := IsPGroup.iff_card.2 ⟨2, by rw [hA.card_eq]; norm_num⟩
   have hbotA : A ⊓ CFSG.pCore 2 X = ⊥ :=
     CFSG.RankThree.PartTwo.Sec4.inf_eq_bot_of_isPGroup_of_not_dvd Nat.prime_three hAp
-      (pRank_barO2_eq_aux_notDvdCard Nat.prime_three (by norm_num))
+      (Quasithin.H13.NQTerm.not_dvd_card_pCore_two_of_ne Nat.prime_three (by norm_num))
   let f : ↥A →* ↥(barO2 (Subgroup.normalClosure (L : Set X))) :=
     ((QuotientGroup.mk' (CFSG.pCore 2 X)).comp A.subtype).codRestrict
       (barO2 (Subgroup.normalClosure (L : Set X))) (fun a => ⟨a, hAJ a.2, rfl⟩)

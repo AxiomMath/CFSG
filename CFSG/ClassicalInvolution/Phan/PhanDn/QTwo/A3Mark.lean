@@ -12,7 +12,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3DataU
 public import CFSG.RankThree.PartOne.CTP.StrongPClassification
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import Certificates.Certificate43
@@ -35,22 +34,22 @@ private noncomputable def toLinEquiv (t : Su K 2 1 4) :
     (Matrix.toLin' (((t : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)))
     (Matrix.toLin' (((t : GL (Fin 4) K)⁻¹ : GL (Fin 4) K) :
       Matrix (Fin 4) (Fin 4) K))
-    (by rw [← Matrix.toLin'_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      Matrix.mulVecLin_one])
 
 private theorem toLinEquiv_apply (t : Su K 2 1 4) (y : Fin 4 → K) :
     toLinEquiv t y = t • y := by
   change Matrix.toLin' (((t : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)) y = t • y
-  rw [Matrix.toLin'_apply, smul_def]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, smul_def]
 
 private theorem toLinEquiv_det (t : Su K 2 1 4) : LinearEquiv.det (toLinEquiv t) = 1 := by
   apply Units.ext
   rw [LinearEquiv.coe_det]
   change LinearMap.det (Matrix.toLin' (((t : GL (Fin 4) K) :
     Matrix (Fin 4) (Fin 4) K))) = 1
-  rw [LinearMap.det_toLin']
+  rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
   exact (mem_SUid.mp t.2).1
 
 private theorem toLinEquiv_pow_three (t : Su K 2 1 4) (h : t ^ 3 = 1) :

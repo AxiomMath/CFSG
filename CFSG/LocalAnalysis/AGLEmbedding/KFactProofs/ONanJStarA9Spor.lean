@@ -36,7 +36,7 @@ theorem three_spor_order_nine
   · exact absurd (by rw [hc J3.card_J3]; decide) h5
   · exact absurd (by rw [hc McL.card_McL]; decide) h5
   · exact absurd (by rw [hc Suz.card_Suz]; decide) h5
-  · exact ⟨rfl, hc ON.card_ON⟩
+  · exact ⟨rfl, hc CFSG.Sporadic.ON.card_ON_eq⟩
   · exact absurd (by rw [hc Co1.card_Co1]; decide) h5
   · exact absurd (by rw [hc Co2.card_Co2]; decide) h5
   · exact absurd (by rw [hc Co3.card_Co3]; decide) h5
@@ -44,8 +44,8 @@ theorem three_spor_order_nine
   · exact absurd (by rw [hc Fi23.card_Fi23]; decide) h5
   · exact absurd (by rw [hc Fi24.card_Fi24prime]; decide) h5
   · exact absurd (by rw [hc HN.card_HN]; decide) h5
-  · exact absurd (by rw [hc Ly.card_Ly]; decide) h5
-  · exact absurd (by rw [hc RankThree.PartOne.CTP.card_Th]; decide) h5
+  · exact absurd (by rw [hc CFSG.Sporadic.Ly.card_Ly']; decide) h5
+  · exact absurd (by rw [hc CFSG.Sporadic.Th.card_nativeTh_kernel]; decide) h5
   · exact absurd (by rw [hc Monster.Existence.card_nativeB]; decide) h5
   · exact absurd (by rw [hc hMc]; decide) h5
   · rw [hc Mathieu.card_M22] at hA

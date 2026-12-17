@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGL81TheoremCD.CStarGen
 public import CFSG.Yardstones.Mf4cdcdf2e013.Definitions
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
 
 public section
 

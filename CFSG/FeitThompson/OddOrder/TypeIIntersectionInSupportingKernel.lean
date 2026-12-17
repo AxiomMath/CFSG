@@ -11,6 +11,9 @@ import CFSG.FeitThompson.OddOrder.SharedSylowNormalizedByIntersection
 import CFSG.FeitThompson.OddOrder.WielandtComplementFixedPoints
 import CFSG.FeitThompson.OddOrder.FullExponentFreeRegularElement
 import CFSG.FeitThompson.Local.PrimeFreeFactorizationFixedSubgroupTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 open Subgroup Pointwise
 
@@ -23,27 +26,12 @@ set_option maxSynthPendingDepth 3
 
 variable {G : Type*} [Group G]
 
-theorem inf_subgroupOf_eq (X Y L : Subgroup G) :
-    (X ⊓ Y).subgroupOf L = X.subgroupOf L ⊓ Y.subgroupOf L := comap_inf _ _ _
-
-theorem centralizer_singleton_subgroupOf {L : Subgroup G} (y : ↥L) :
-    centralizer ({y} : Set ↥L) = (centralizer ({(y : G)} : Set G)).subgroupOf L := by
-  ext c
-  rw [mem_centralizer_singleton_iff, mem_subgroupOf, mem_centralizer_singleton_iff]
-  exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
-
 theorem inf_centralizer_singleton_subgroupOf_eq_bot_iff {X L : Subgroup G} (hXL : X ≤ L)
     (y : ↥L) :
     X.subgroupOf L ⊓ centralizer ({y} : Set ↥L) = ⊥ ↔
       X ⊓ centralizer ({(y : G)} : Set G) = ⊥ := by
-  rw [centralizer_singleton_subgroupOf, ← inf_subgroupOf_eq, subgroupOf_eq_bot, disjoint_iff,
+  rw [centralizer_subtype_eq, ← CFSG.inf_subgroupOf, subgroupOf_eq_bot, disjoint_iff,
     inf_eq_left.mpr (le_trans inf_le_left hXL)]
-
-theorem le_of_subgroupOf_le {X Y L : Subgroup G} (hXL : X ≤ L)
-    (h : X.subgroupOf L ≤ Y.subgroupOf L) : X ≤ Y := by
-  have h' : X ⊓ L ≤ Y ⊓ L := by
-    simpa [subgroupOf_map_subtype] using Subgroup.map_mono (f := L.subtype) h
-  exact le_trans (le_trans (le_inf le_rfl hXL) h') inf_le_left
 
 theorem forall_mem_subgroupOf_conjOnNormalized_apply_eq_self_iff {J K X : Subgroup G}
     (hJK : J ≤ normalizer (K : Set G)) (hXJ : X ≤ J) (v : ↥K) :
@@ -119,7 +107,7 @@ theorem le_of_inf_centralizer_ne_bot_of_mem_sylow [Group.IsSolvable ↥M]
   have hHallPi : IsHallPiSubgroup ((Nat.card H).primeFactors : Set ℕ) (H.subgroupOf L) :=
     (isHallSubgroup_subgroupOf_primeFactors hHL hHHall).isHallPiSubgroup
   have hnotPi : ¬ IsPiSubgroup ((Nat.card H).primeFactors : Set ℕ) ((M ⊓ L).subgroupOf L) :=
-    fun hpi => hDH (le_of_subgroupOf_le hDL (hHallPi.le_of_isPiSubgroup hpi))
+    fun hpi => hDH (LocalCores.le_of_subgroupOf_le hDL (hHallPi.le_of_isPiSubgroup hpi))
   rw [isPiSubgroup_iff, Nat.card_congr (subgroupOfEquivOfLe hDL).toEquiv] at hnotPi
   push Not at hnotPi
   obtain ⟨q, hqD, hqH⟩ := hnotPi

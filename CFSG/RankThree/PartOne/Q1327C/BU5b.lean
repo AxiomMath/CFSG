@@ -23,7 +23,7 @@ theorem false_of_u5_five {X A₀ F : Subgroup G} (h : Q1327.T123Base 5 X A₀ F)
   have h5 : 5 ∣ 2 ^ f + 1 := dvd_trans (by norm_num) h25
   obtain ⟨hadm, K, hKf, hKfin, hK, ⟨e⟩⟩ := hcl
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf1
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf1
   let π : ↥(SU5 f K) →* StatedProj (SU5 f K) := QuotientGroup.mk' (ZSU5 f K)
   let πY : ↥(SU5 f K) →* (↥X ⧸ Subgroup.center ↥X) := e.symm.toMonoidHom.comp π
   have hπY : Function.Surjective πY := e.symm.surjective.comp (QuotientGroup.mk'_surjective _)

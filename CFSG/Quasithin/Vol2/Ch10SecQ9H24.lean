@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H23
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H22
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem map_eq_top_of_sq {X : Subgroup (Matrix.SpecialLinearGroup (Fin (m + k)) 
     (hX : X ≤ stabStd m k) (f : ↥(stabStd m k) →* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2))
     (hf : ∀ x : ↥(stabStd m k), x.1 ∈ X → f x = 1 → x.1 * x.1 = 1)
     (hcard : Nat.card X = Nat.card (o2G X) * 168) : (X.subgroupOf (stabStd m k)).map f = ⊤ :=
-  Subgroup.eq_top_of_le_card _ (by rw [card_SL_three_two]; exact card_map_ge hX f hf hcard)
+  Subgroup.eq_top_of_le_card _ (by rw [E9P2.FinL3.card_sl3]; exact card_map_ge hX f hf hcard)
 
 theorem concl_of_E2 {X : Subgroup (Matrix.SpecialLinearGroup (Fin (2 + 3)) (ZMod 2))}
     (hX : X ≤ stabStd 2 3) (hperf : ⁅X, X⁆ = X) (hcard : Nat.card X = Nat.card (o2G X) * 168)

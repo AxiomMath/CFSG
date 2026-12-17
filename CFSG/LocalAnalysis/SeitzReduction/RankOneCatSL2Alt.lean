@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2Small
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarCat
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -40,7 +43,7 @@ theorem eq_two_of_ordA_one_eq_factorial_div_two {f k : ℕ} (hf : 2 ≤ f)
     omega
   have hf12 : f ≤ 12 := by
     by_contra h
-    have := LinearPilot.two_pow_lt_factorial_of_thirteen_le (show 13 ≤ f by omega)
+    have := ggTwo_pow_lt_factorial (show 13 ≤ f by omega)
     omega
   have hk16 : k < 16 := by
     by_contra h
@@ -57,7 +60,7 @@ theorem eq_two_of_alternating {J : Type} [Group J] [Finite J] {m : ℕ} (hm : 5 
     (e : J ≃* alternatingGroup (Fin m)) {τ : MulAut J} (hτ : orderOf τ = 2)
     {D : Subgroup (fixedSubgroup τ)} (hD : IsComponent D) {n : ℕ}
     (hDm : LieModel (D ⧸ center D) .PSL 2 2 n) : n = 2 := by
-  have hn : 2 ≤ n := two_le_of_lieModel_PSL_two_two hDm
+  have hn : 2 ≤ n := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hDm
   have hcardDZ := card_of_lieModel_PSL_two_two hDm
   have hσ2 : τ ^ 2 = 1 := by rw [← hτ]; exact pow_orderOf_eq_one τ
   have hσσ : ∀ y, τ (τ y) = y := fun y => by
@@ -75,7 +78,7 @@ theorem eq_two_of_alternating {J : Type} [Group J] [Finite J] {m : ℕ} (hm : 5 
     rw [hσ1, orderOf_one] at hτ
     exact absurd hτ (by norm_num)
   have hPC : ProperFixedComponent τ P :=
-    ⟨hσσ, hPF, hPsub ▸ LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD, hPne⟩
+    ⟨hσσ, hPF, hPsub ▸ GH74.E2.isPComponent_two_of_component hD, hPne⟩
   have hcardP : Nat.card P = Nat.card D :=
     card_map_of_injective (fixedSubgroup τ).subtype_injective
   have hdvdS : Nat.card (D ⧸ center D) ∣ Nat.card J :=
@@ -121,7 +124,7 @@ theorem card_le_of_isPGroup_mulAut_alternating {J : Type} [Group J] [Finite J]
     (hs : IsSimpleGroup J) (hna : ∃ a b : J, a * b ≠ b * a) {m : ℕ} (hm : 5 ≤ m) (hm11 : m ≤ 11)
     (e : J ≃* alternatingGroup (Fin m)) {P : Subgroup (MulAut J)} (hP : IsPGroup 2 P) :
     Nat.card P ≤ 2 ^ 8 := by
-  have hZ : center J = ⊥ := center_eq_bot_of_simple_nonabelian hs hna
+  have hZ : center J = ⊥ := sd_center_eq_bot_of_simple hs hna
   have hcard := card_mulAut_of_center_eq_bot hZ
   have : Finite (MulAut J) :=
     Finite.of_injective (fun β : MulAut J => (β : J → J)) DFunLike.coe_injective

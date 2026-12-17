@@ -10,13 +10,9 @@ namespace CFSG.Sporadic.Co2Jc
 open CFSG.Sporadic.Co2Smith CFSG.Certificates
 open Subgroup
 
-theorem LK_le_normalizer :
-    LK ≤ normalizer (Jc : Set K) :=
-  LK_le_N
-
 theorem normalizer_Jc_eq :
     normalizer (Jc : Set K) = Jc ⊔ LK := by
-  refine le_antisymm ?_ (sup_le Subgroup.le_normalizer LK_le_normalizer)
+  refine le_antisymm ?_ (sup_le Subgroup.le_normalizer CFSG.Sporadic.Co2Smith.LK_le_N)
   intro g hg
   obtain ⟨x, hxLK, hxpi⟩ := exists_LK_piK (σ := piK ⟨g, hg⟩) (piK_mem_njAut ⟨g, hg⟩)
   have hker : piK (x⁻¹ * ⟨g, hg⟩) = 1 := by

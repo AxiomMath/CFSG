@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2UniResC
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BU8Supp
 public import CFSG.ClassicalInvolution.Balance.StrongPowSuBlocks
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.BalanceLp
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -26,7 +27,7 @@ variable {K₀ : Type} [Field K₀]
 private theorem three_dvd_card_gramSU_four (h₀ : UnitaryFieldData 2 1 K₀) :
     3 ∣ Nat.card (gramSU h₀ (idGram K₀ 4)) := by
   have := h₀.finite
-  obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.CTP.exists_primitiveRoot_of_dvd (F := K₀)
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (K := K₀)
     Nat.prime_three (by rw [h₀.card]; norm_num)
   obtain ⟨u, hu⟩ : ∃ u : K₀ˣ, (u : K₀) = ζ := ⟨Units.mk0 ζ (hζ.ne_zero (by norm_num)), rfl⟩
   have hu3 : u ^ 3 = 1 :=

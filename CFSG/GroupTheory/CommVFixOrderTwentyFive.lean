@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.D2Z19
 public import CFSG.Quasithin.Background.HSecTransfer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_orderOf_five_fix_commV {W : Type*} [CommGroup W] [Finite W]
   have hrk7 : rk U ≤ 7 := by
     rw [hrkU]; exact hd
   have hcardU_pow : Nat.card U = 2 ^ rk U := card_eq_two_pow hW U
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b : U => mul_comm a b)
     (fun a : U => Subtype.ext (by simpa using hW (a : W))) hcardU_pow
   have hcardAut : Nat.card (MulAut ↥U) = Nat.card (GL (Fin (rk U)) (ZMod 2)) :=

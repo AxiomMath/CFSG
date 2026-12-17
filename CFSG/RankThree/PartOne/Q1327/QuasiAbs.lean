@@ -101,22 +101,6 @@ theorem inf_solvable_normal_eq_bot {X : Type} [Group X] {K W : Subgroup X}
     have hsolK : Group.IsSolvable ↥K := Group.isSolvable_of_isSolvable_injective hfinj
     exact Group.IsPerfect.not_isSolvable ↥K hsolK
 
-theorem le_theta_of_normal {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {J V₀ : Subgroup G} (hVJ : V₀ ≤ J) (hVn : ∀ x ∈ J, ∀ v ∈ V₀, x * v * x⁻¹ ∈ V₀)
-    (hVs : Group.IsSolvable ↥V₀) (hVp : ¬ p ∣ Nat.card ↥V₀) : V₀ ≤ inSubgroup (aschbacherSolvableCore p) J := by
-  have hn : (V₀.subgroupOf J).Normal := ⟨fun x hx g => by
-    have hxV : (x : G) ∈ V₀ := Subgroup.mem_subgroupOf.mp hx
-    exact Subgroup.mem_subgroupOf.mpr (hVn g g.2 x hxV)⟩
-  have hsol : Group.IsSolvable ↥(V₀.subgroupOf J) :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe hVJ).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hVJ).injective
-  have hcard : Nat.card ↥(V₀.subgroupOf J) = Nat.card ↥V₀ :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVJ).toEquiv
-  have hle := (solvable_prime_complement_core_characterization (H := ↥J) hp).2.2.2.1 _ hn hsol
-    (by rw [hcard]; exact hVp)
-  intro v hv
-  exact ⟨⟨v, hVJ hv⟩, hle (Subgroup.mem_subgroupOf.mpr hv), rfl⟩
-
 theorem center_quot_center_eq_bot {X : Type*} [Group X] (hperf : Group.IsPerfect X) :
     Subgroup.center (X ⧸ Subgroup.center X) = ⊥ := by
   set Z := Subgroup.center X with hZdef

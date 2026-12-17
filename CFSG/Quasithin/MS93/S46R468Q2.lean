@@ -60,7 +60,7 @@ theorem false_of_two (h463 : I463) (h464 : I464) (h465 : I465) (h466a : I466a)
     not_commutator_vv_ptQ_le h464 h465 h466a c hS hα hαβ hx hxμ hA
   have hZ := not_zm_le_bzero_of_not_s468Via c hα hbad
   have hZV : ZM (puAmalgam c.pu.le) α' ≤ Vv _ γ :=
-    (zm_le_vv_of_adj hβ'α' hα').trans (I466b.vv_le_vv_of_adj c.pu hγ hγβ')
+    (zm_le_vv_of_adj hβ'α' hα').trans (I467.vv_adj_le_vv c.pu hγ hγβ')
   have hZT : ZM (puAmalgam c.pu.le) α' ≤ Qv _ β := by
     refine (zm_le_qv_of_dist_le_three hb4 hα' ?_).trans (qv_le_qv _ c.pu.hyp20 hγ hγβ)
     have h1 := dist_triangle (puAmalgam c.pu.le) α' β' γ
@@ -69,7 +69,7 @@ theorem false_of_two (h463 : I463) (h464 : I464) (h465 : I465) (h466a : I466a)
     omega
   have hcrit' := ms22_iii _ c.pu.hyp20 c.pu.critDist_pos c.pu.centHyp hc
   have hne := ms22_ii _ c.pu.hyp20 c.pu.critDist_pos c.pu.centHyp hc
-  obtain ⟨z', hz'Z, hz'α⟩ := IsConcreteLE.not_le_iff_exists.mp hcrit'.2.2
+  obtain ⟨z', hz'Z, hz'α⟩ := not_le_iff_exists_mem_notMem.mp hcrit'.2.2
   have hz'γ := hZV hz'Z
   have hz'β := hZT hz'Z
   by_cases hV : Vv (puAmalgam c.pu.le) α ⊔ Qv _ γ = Qv _ β
@@ -91,7 +91,7 @@ theorem false_of_two (h463 : I463) (h464 : I464) (h465 : I465) (h466a : I466a)
       hV (le_antisymm hVT (Subgroup.relIndex_eq_one.mp h1))
     have ha1 : (Qv (puAmalgam c.pu.le) γ).relIndex (Vv _ α ⊔ Qv _ γ) ≠ 1 := fun h1 => hZ (by
       intro z hz
-      refine ⟨(zm_le_vv_of_adj hβγ hγ).trans (I466b.vv_le_vv_of_adj c.pu hα hαβ) hz,
+      refine ⟨(zm_le_vv_of_adj hβγ hγ).trans (I467.vv_adj_le_vv c.pu hα hαβ) hz,
         fun v hv => ?_⟩
       have hvγ : v ∈ Qv (puAmalgam c.pu.le) γ :=
         Subgroup.relIndex_eq_one.mp h1 (Subgroup.mem_sup_left hv)
@@ -120,8 +120,8 @@ theorem false_of_two (h463 : I463) (h464 : I464) (h465 : I465) (h466a : I466a)
     push Not at hn hn'
     obtain ⟨m, hαm, hdm, hm⟩ := hn
     obtain ⟨m', hαm', hdm', hm'⟩ := hn'
-    obtain ⟨y, hy, hyγ⟩ := IsConcreteLE.not_le_iff_exists.mp hm
-    obtain ⟨y', hy', hy'γ⟩ := IsConcreteLE.not_le_iff_exists.mp hm'
+    obtain ⟨y, hy, hyγ⟩ := not_le_iff_exists_mem_notMem.mp hm
+    obtain ⟨y', hy', hy'γ⟩ := not_le_iff_exists_mem_notMem.mp hm'
     exact false_of_two_active h464 h465 h466a c hq hα hαβ hγ hγβ hZ hidx hd hd' hdd' hαm hαm'
       hdm hdm' hy hyγ hy' hy'γ
   have key : ∀ {d₁ d₂ d₃}, IsPtOn (puAmalgam c.pu.le) α β d₁ →

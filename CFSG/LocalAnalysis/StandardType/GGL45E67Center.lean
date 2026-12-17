@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLineE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -90,7 +91,7 @@ theorem ggCenterPrime_twE6_of_coprime
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h3 h1)
   intro L' _ _ ψ hψ hker hperf hdvd
   have hnt := StdSubRestU.noTorsion_ker_of_section hq hsplit hp hp2 hnp hψ hker hperf
-  have hkc := TableBUR.ker_eq_center_of_surjective hψ hker
+  have hkc := ker_eq_center_of_surjective_of_center_eq_bot hψ hker
     (TwE6Delta.center_recipeR_eq_bot hn hK)
   have := Fact.mk hp
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p hdvd

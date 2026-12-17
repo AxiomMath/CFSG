@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.Item134ONProof
 import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 import CFSG.RankThree.PartTwo.KFacts.K412AlternatingSix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,31 +17,13 @@ open CFSG.RankThree.Native.ONTriple
 
 variable {X : Type} [Group X]
 
-theorem inf_zpowers_eq_bot_of_not_mem' [Finite X] {D : Subgroup X} {w : X}
-    (hw3 : orderOf w = 3) (hwD : w ∉ D) : D ⊓ zpowers w = ⊥ := by
-  have hcard : Nat.card (zpowers w) = 3 := by rw [Nat.card_zpowers, hw3]
-  have : Fact (Nat.card (zpowers w)).Prime := ⟨by rw [hcard]; exact Nat.prime_three⟩
-  rcases Subgroup.eq_bot_or_eq_top_of_prime_card (D.subgroupOf (zpowers w)) with h | h
-  · rw [eq_bot_iff]
-    intro y ⟨hyD, hyw⟩
-    have hy : (⟨y, hyw⟩ : zpowers w) ∈ D.subgroupOf (zpowers w) := hyD
-    rw [h] at hy
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val (Subgroup.mem_bot.mp hy))
-  · exfalso
-    have hd : (⟨w, mem_zpowers w⟩ : zpowers w) ∈ D.subgroupOf (zpowers w) := by rw [h]; trivial
-    exact hwD hd
-
-theorem orderOf_eq_three {w : X} (hw3 : w ^ 3 = 1) (hw1 : w ≠ 1) : orderOf w = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime hw3 hw1
-
 theorem card_sup_zpowers_three [Finite X] {W : Subgroup X} {v : X}
     (hWc : IsMulCommutative W) (hW3 : ∀ w ∈ W, w ^ 3 = 1) (hvW : v ∈ centralizer (W : Set X))
     (hv3 : v ^ 3 = 1) (hv1 : v ≠ 1) (hvn : v ∉ W) :
     Nat.card (W ⊔ zpowers v : Subgroup X) = Nat.card W * 3 ∧
       IsMulCommutative (W ⊔ zpowers v : Subgroup X) ∧ ∀ w ∈ W ⊔ zpowers v, w ^ 3 = 1 :=
-  CFSG.RankThree.card_sup_zpowers_of_disjoint hvW hWc hW3 (orderOf_eq_three hv3 hv1)
-    (inf_zpowers_eq_bot_of_not_mem' (orderOf_eq_three hv3 hv1) hvn)
+  CFSG.RankThree.card_sup_zpowers_of_disjoint hvW hWc hW3 (orderOf_eq_three_of_ne_one hv3 hv1)
+    (inf_zpowers_eq_bot_of_not_mem' (orderOf_eq_three_of_ne_one hv3 hv1) hvn)
 
 theorem mem_centralizer_sup_zpowers {W : Subgroup X} {x v : X}
     (hW : v ∈ centralizer (W : Set X)) (hx : x * v = v * x) :
@@ -117,22 +101,6 @@ theorem exists_E27_le_centralizer
     zpowers_le.mpr (mem_centralizer_singleton_iff.mpr (hb'C x hxb hZb))
   exact sup_le (sup_le h1 h2) h3
 
-omit [Group X] in
-theorem map_centralizer_singleton_equiv {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y) (b : X) :
-    (centralizer ({b} : Set X)).map ψ.toMonoidHom = centralizer ({ψ b} : Set Y) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff]
-    exact Commute.map hx ψ.toMonoidHom
-  · intro hy
-    refine ⟨ψ.symm y, ?_, MulEquiv.apply_symm_apply ψ y⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    rw [mem_centralizer_singleton_iff] at hy
-    apply ψ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-
 theorem exists_centralizer_eq
     (ψ : X ≃* GM) {b : X}
     (hb3 : b ^ 3 = 1) (hbz : b ∉ center X) :
@@ -168,7 +136,7 @@ theorem exists_centralizer_eq
     ext y
     simp
   have hinj := Subgroup.map_injective (f := ψ.toMonoidHom) ψ.injective
-  have hzKM : zG ∈ KM := ⟨zG, zG_mem_K0', by rw [conj_zG]⟩
+  have hzKM : zG ∈ KM := ⟨zG, CFSG.RankThree.Native.ONTriple.zG_mem_K0, by rw [conj_zG]⟩
   have hmem : ∀ k : ↥K, n⁻¹ * ψ k * n ∈ K0G := by
     intro k
     have hk : ψ k ∈ KM := by
@@ -196,7 +164,7 @@ theorem exists_centralizer_eq
     group
   refine ⟨K, ?_, ?_, ?_, actK.comp ι, ?_, ?_⟩
   · apply hinj
-    rw [map_centralizer_singleton_equiv, h1, Subgroup.map_sup, MonoidHom.map_zpowers, hmapK]
+    rw [map_centralizer_singleton_eq, h1, Subgroup.map_sup, MonoidHom.map_zpowers, hmapK]
     rfl
   · apply hinj
     rw [Subgroup.map_inf_eq _ _ _ ψ.injective, MonoidHom.map_zpowers, hmapK, Subgroup.map_bot]
@@ -379,7 +347,7 @@ theorem isPerfect_of_centralizer_eq
     fun w => ⟨1, Subtype.ext (by simpa using h813 _ w.2)⟩
   have hle := card_le_27_of_comm ψ hp3 fun u hu v hv =>
     congrArg Subtype.val (h81c.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
-  rw [h81, h27, h9, Nat.card_zpowers, orderOf_eq_three he₁3 he₁1] at hle
+  rw [h81, h27, h9, Nat.card_zpowers, orderOf_eq_three_of_ne_one he₁3 he₁1] at hle
   norm_num at hle
 
 end Model

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightTorus
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SmallIndexElementary
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,19 +17,11 @@ open scoped Pointwise
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem mem_normalizer_sup {E P : Subgroup X} {d : X}
-    (hdE : d ∈ Subgroup.normalizer (E : Set X)) (hdP : d ∈ Subgroup.normalizer (P : Set X)) :
-    d ∈ Subgroup.normalizer ((E ⊔ P : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hdE,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hdP]
-
-omit [Finite X] in
 theorem rightConjugate_le_sup {E P T : Subgroup X} {d : X} (hTM : T ≤ E ⊔ P)
     (hdE : d ∈ Subgroup.normalizer (E : Set X)) (hdP : d ∈ Subgroup.normalizer (P : Set X)) :
     rightConjugate T d ≤ E ⊔ P := by
   have h1 := rightConjugate_le_rightConjugate hTM d
-  rwa [(rightConjugate_eq_self_iff _ d).mpr (mem_normalizer_sup hdE hdP)] at h1
+  rwa [(rightConjugate_eq_self_iff _ d).mpr (mem_normalizer_sup_of_mem hdE hdP)] at h1
 
 theorem inf_eq_bot_of_torus {G T S Q H E P L D : Subgroup X} (h : SylowFrame G T S)
     (h43 : Hyp43 G T Q H) (hab : IsMulCommutative T) (hEPS : E ⊔ P ≤ S) (hTM : T ≤ E ⊔ P)

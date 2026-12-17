@@ -3,8 +3,9 @@ module
 
 
 public import CFSG.Monster.B.Fischer.Fi22CoverBase1
-public import CFSG.Monster.B.Fischer.Fi22CentralizerCheck
 public import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
+import Certificates.Kernel.Sporadic.Fi22.C3148
+public import CFSG.Monster.B.Fischer.Fi22CentralizerCheckInputs
 
 @[expose] public noncomputable section
 
@@ -29,7 +30,7 @@ theorem fi22OuterM_le_centralizer :
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
   exact (eq_of_eqA (rep_compA rep_fi22OuterZ (rep_fi22OuterMStrong (by omega)))
     (rep_compA (rep_fi22OuterMStrong (by omega)) rep_fi22OuterZ)
-    (fi22Centralizer_check.2.1 i hi3)).symm
+    (CertificateChecks.KernelSpor.Fi22C3148.facts.2.1 i hi3)).symm
 
 theorem fi22OuterM_subgroupOf_index :
     (fi22OuterM.subgroupOf fi22P).index = 3510 := by

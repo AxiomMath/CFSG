@@ -2,29 +2,14 @@ module
 
 public import Certificates.Data.Kernel.KDense.Twins
 public import CFSG.Monster.B.Rep4371.Model
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
 namespace CFSG.KC.Trace6091
 
 open CFSG.KC CFSG.KC.KDense CFSG.KC.MonsterConv.Perm CFSG.Monster.B
-
-theorem rec_succ (z : Nat) (s : Nat → Nat → Nat) (n : Nat) :
-    Nat.rec (motive := fun _ => Nat) z s (n + 1) = s n (Nat.rec (motive := fun _ => Nat) z s n) :=
-  rfl
-
-theorem bitN_eq (x i : Nat) : bitN x i = (x.testBit i).toNat := by
-  rw [Nat.toNat_testBit]
-  change (x >>> i) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-
-theorem selB_toNat (b : Bool) (m : Nat) : selB b.toNat m = if b then m else 0 := by
-  cases b
-  · exact Nat.zero_mul m
-  · exact Nat.one_mul m
-
-theorem toNat_xor (a b : Bool) : (a ^^ b).toNat = a.toNat ^^^ b.toNat := by
-  cases a <;> cases b <;> rfl
 
 theorem toNat_and (a b : Bool) : (a && b).toNat = a.toNat &&& b.toNat := by
   cases a <;> cases b <;> rfl
@@ -34,7 +19,7 @@ theorem combN_loop (m M : Nat → Nat) (a : Nat) : ∀ n, (∀ i < n, M i = m i)
       Model.combN m n a
   | 0, _ => rfl
   | n + 1, h => by
-    rw [rec_succ 0 (fun i acc => Nat.xor acc (selB (bitN a i) (M i))) n,
+    rw [lkg_rec 0 (fun i acc => Nat.xor acc (selB (bitN a i) (M i))) n,
       combN_loop m M a n (fun i hi => h i (by omega)), bitN_eq, selB_toNat, h n (by omega)]
     simp only [Model.combN]
     rfl
@@ -44,7 +29,7 @@ theorem packN_loop (g : Nat → Nat) (f : Nat → Bool) : ∀ n, (∀ k < n, g k
       Model.packN f n
   | 0, _ => rfl
   | n + 1, h => by
-    rw [rec_succ 0 (fun k acc => Nat.lor acc (Nat.shiftLeft (g k) k)) n,
+    rw [lkg_rec 0 (fun k acc => Nat.lor acc (Nat.shiftLeft (g k) k)) n,
       packN_loop g f n (fun k hk => h k (by omega)), h n (by omega)]
     simp only [Model.packN]
     cases f n <;> simp [Nat.one_shiftLeft]
@@ -54,7 +39,7 @@ theorem xorSum_loop (g : Nat → Nat) (f : Nat → Bool) : ∀ n, (∀ k < n, g 
       (Model.xorSum f n).toNat
   | 0, _ => rfl
   | n + 1, h => by
-    rw [rec_succ 0 (fun k acc => Nat.xor acc (g k)) n,
+    rw [lkg_rec 0 (fun k acc => Nat.xor acc (g k)) n,
       xorSum_loop g f n (fun k hk => h k (by omega)), h n (by omega)]
     simp only [Model.xorSum]
     rw [toNat_xor]
@@ -67,7 +52,7 @@ theorem testBit_orLoop (g : Nat → Nat) (t : Nat) : ∀ n,
     change Nat.testBit 0 t = true ↔ _
     simp
   | n + 1 => by
-    rw [rec_succ 0 (fun k acc => Nat.lor acc (g k)) n]
+    rw [lkg_rec 0 (fun k acc => Nat.lor acc (g k)) n]
     change Nat.testBit (_ ||| _) t = true ↔ _
     rw [Nat.testBit_or, Bool.or_eq_true, testBit_orLoop g t n]
     constructor
@@ -195,7 +180,7 @@ theorem thetaT_loop (a : Nat) : ∀ n ≤ 12,
       Model.thetaRec n a
   | 0, _ => rfl
   | n + 1, h => by
-    rw [rec_succ 0 (fun n acc => Nat.xor acc (selB (bitN a n)
+    rw [lkg_rec 0 (fun n acc => Nat.xor acc (selB (bitN a n)
         (Nat.xor (packBetaT n) (dualT (Nat.land (combT BMS 24 n a) (bmT n)))))) n,
       thetaT_loop a n (by omega), bitN_eq, selB_toNat, packBetaT_eq n (by omega), dualT_eq]
     change _ ^^^ (if _ then _ ^^^ Model.dualN (combT BMS 24 n a &&& bmT n) else 0) = _
@@ -231,11 +216,6 @@ theorem betaPT_eq (hP : ∀ i < 24, pe P i = p[i]!) {i j : Nat} (hi : i < 12) (h
   simp only [Nat.shiftLeft_eq', Nat.one_shiftLeft, Nat.xor_eq]
   rw [permCT_eq hP, permCT_eq hP, thetaT_eq, pairT_eq, betaT_eq i hi j hj, toNat_xor]
 
-theorem testBit_toNat (b : Bool) (m : Nat) : b.toNat.testBit m = (b && decide (m = 0)) := by
-  cases b
-  · simp
-  · cases m <;> simp [Nat.testBit_succ]
-
 theorem testBit_betaTabT (hP : ∀ i < 24, pe P i = p[i]!) {i j : Nat} (hi : i < 12) (hj : j < 12) :
     (betaTabT P).testBit (12 * i + j) = Model.betaPN p i j := by
   apply Bool.eq_iff_iff.mpr
@@ -250,7 +230,7 @@ theorem testBit_betaTabT (hP : ∀ i < 24, pe P i = p[i]!) {i j : Nat} (hi : i <
   constructor
   · rintro ⟨i', hi', h⟩
     obtain ⟨j', hj', h⟩ := (hin i').mp h
-    rw [Nat.shiftLeft_eq', Nat.testBit_shiftLeft, betaPT_eq hP hi' hj', testBit_toNat] at h
+    rw [Nat.shiftLeft_eq', Nat.testBit_shiftLeft, betaPT_eq hP hi' hj', testBit_toNat2] at h
     simp only [Nat.mul_eq, Nat.add_eq, Bool.and_eq_true, decide_eq_true_eq] at h
     obtain ⟨hge, hb, h0⟩ := h
     have hii : i' = i := by omega
@@ -259,7 +239,7 @@ theorem testBit_betaTabT (hP : ∀ i < 24, pe P i = p[i]!) {i j : Nat} (hi : i <
     exact hb
   · intro h
     refine ⟨i, hi, (hin i).mpr ⟨j, hj, ?_⟩⟩
-    rw [Nat.shiftLeft_eq', Nat.testBit_shiftLeft, betaPT_eq hP hi hj, testBit_toNat]
+    rw [Nat.shiftLeft_eq', Nat.testBit_shiftLeft, betaPT_eq hP hi hj, testBit_toNat2]
     simp [h]
 
 theorem blt_toNat (i j : Nat) :

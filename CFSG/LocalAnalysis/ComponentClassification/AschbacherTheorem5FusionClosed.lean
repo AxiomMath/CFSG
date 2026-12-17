@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5FusionBasic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
 
 public section
 
@@ -16,12 +18,6 @@ open SectionSix Involution
 
 variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {r : ℕ}
   {Abar : Fin r → Subgroup (D ⧸ aschbacherThm5OddCore D)}
-
-omit [Finite G] in
-theorem two_power_of_mem {X : Subgroup G} (hX : IsPGroup 2 X) {x : G} (hx : x ∈ X) :
-    ∃ k : ℕ, x ^ (2 ^ k) = 1 := by
-  obtain ⟨k, hk⟩ := hX ⟨x, hx⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem overlapClosure_le (hC : Counterexample G D r Abar) {i₀ i₁ : Fin r}
     {T₀ T₁ : Subgroup G} (hT₀ : T₀ ≤ aschbacherThm5Preimage D (Abar i₀))
@@ -60,7 +56,7 @@ theorem overlapClosure_le (hC : Counterexample G D r Abar) {i₀ i₁ : Fin r}
     have : g⁻¹ * (g * x * g⁻¹) * g = x := by group
     rw [this]
     exact cross_factor_centralizes D Abar hyp.hcomm b' b hb' _ (hYb hxY)
-  refine hyp.hi a' b' (g * x * g⁻¹) g (two_power_of_mem hX2 htX) ?_ hcent hcent'
+  refine hyp.hi a' b' (g * x * g⁻¹) g (Quasithin.St84.Setup.exists_pow_two_of_mem hX2 htX) ?_ hcent hcent'
   rw [hC.center, Subgroup.mem_bot]
   exact ht1
 
@@ -96,7 +92,7 @@ theorem normalizer_le (hC : Counterexample G D r Abar) {k : Fin r} {T : Subgroup
     have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (T : Set G)).inv_mem hn) w).mp
       hw
     simpa using this
-  refine hyp.hi k' k' w n (two_power_of_mem hT.isPGroup hw) ?_
+  refine hyp.hi k' k' w n (Quasithin.St84.Setup.exists_pow_two_of_mem hT.isPGroup hw) ?_
     (cross_factor_centralizes D Abar hyp.hcomm k' k hk' w (hT.le hw))
     (cross_factor_centralizes D Abar hyp.hcomm k' k hk' _ (hT.le hnw))
   rw [hC.center, Subgroup.mem_bot]

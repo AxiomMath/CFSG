@@ -100,7 +100,7 @@ theorem kf158FiveS_of_pair (hPair : PairEx) :
   obtain ⟨f, hf2, hAt, hPairs⟩ := hPair G p A c L E h15 hF hout
   have hne : t ≠ s := by
     rintro rfl
-    rw [RefFacts.mul_self_eq_one ht.1, orderOf_one] at hord
+    rw [S15K.ReflCtx.mul_self_eq_one_of ht.1, orderOf_one] at hord
     omega
   obtain ⟨-, hmodelt, hcentt, -, kt, hkt, hktK, hktt⟩ := hAt t ht
   obtain ⟨-, hmodels, hcents, -⟩ := hAt s hs

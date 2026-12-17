@@ -4,6 +4,8 @@ public import CFSG.Open.Catalog
 import CFSG.StronglyEmbedded.MatrixGroups.SzModel
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 import CFSG.Models.BenderSuzuki
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -18,13 +20,6 @@ private noncomputable def titsAut (a : ℕ) :
   RingEquiv.ofBijective (iterateFrobenius (GaloisField 2 (2 * a + 1)) 2 (a + 1))
     (Finite.injective_iff_bijective.mp
       (iterateFrobenius (GaloisField 2 (2 * a + 1)) 2 (a + 1)).injective)
-
-private theorem two_pow_odd_mod_three (a : ℕ) : 2 ^ (2 * a + 1) % 3 = 2 := by
-  induction a with
-  | zero => rfl
-  | succ k ih =>
-    rw [show 2 * (k + 1) + 1 = 2 * k + 1 + 2 by ring, pow_add, Nat.mul_mod, ih]
-    norm_num
 
 theorem not_three_dvd_card_sz {a : ℕ} (ha : 1 ≤ a) : ¬ 3 ∣ Nat.card (Sz a) := by
   have hcard := (CFSG.BenderSuzuki.External.huppert_blackburn_XI_3_3 a ha (titsAut a)

@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.Uniqueness.Section153
 public import CFSG.ThirdParty.QiuzhenCFSG.BaerSuzuki.FinalTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -61,7 +66,7 @@ theorem exists_central_C0 (F : Facts15 M n L D K J Mo V) {S : Subgroup X}
       rw [h1, orderOf_one] at hu2
       norm_num at hu2
     have huP : IsPGroup 2 (zpowers u) := isPGroup_zpowers_of_orderOf hu2
-    obtain ⟨Q, hQ, huQ⟩ := exists_isSylowOf_ge (zpowers_le.mpr (F.J_le_C0 huJ)) huP
+    obtain ⟨Q, hQ, huQ⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (zpowers_le.mpr (F.J_le_C0 huJ)) huP
     obtain ⟨k, hk, hkx⟩ := hP.exists_mem_conj hQ
     have h1 : k⁻¹ * u * k ∈ S ⊓ C0 := (hkx u).mp (huQ (mem_zpowers u))
     rw [← heq] at h1
@@ -80,47 +85,12 @@ theorem exists_central_C0 (F : Facts15 M n L D K J Mo V) {S : Subgroup X}
 
 end Facts15
 
-omit [Finite X] in
-theorem conj_mem_of_sup {A B C : Subgroup X} {d : X} (hA : ∀ x ∈ A, d * x * d⁻¹ ∈ C)
-    (hB : ∀ x ∈ B, d * x * d⁻¹ ∈ C) {x : X} (hx : x ∈ A ⊔ B) : d * x * d⁻¹ ∈ C := by
-  have hle : A ⊔ B ≤ C.comap (MulAut.conj d).toMonoidHom := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact hA a ha
-    · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact hB b hb
-  have := hle hx
-  rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup X} {g : X} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    g ∈ normalizer (H : Set X) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have hyx' : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-  have : y = x := by simpa using hyx'
-  rwa [← this]
-
 theorem mem_normalizer_zpowers_of_conj_inv {u y : X} (h : u * y * u⁻¹ = y⁻¹) :
     u ∈ normalizer (zpowers y : Set X) := by
-  refine mem_normalizer_of_conj_mem fun w hw => ?_
+  refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hw
   rw [← conj_zpow, h]
   exact zpow_mem (inv_mem (mem_zpowers y)) i
-
-omit [Finite X] in
-theorem isPGroup_zpowers_of_pow_two_pow {G : Type*} [Group G] {x : G} {k : ℕ}
-    (hx : x ^ 2 ^ k = 1) : IsPGroup 2 (zpowers x) := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hx
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hi])
 
 namespace Facts15
 
@@ -144,40 +114,40 @@ theorem dihedral_or_inverted (F : Facts15 M n L D K J Mo V) {a b : X}
   · left
     obtain ⟨k, hk⟩ := h2
     have hwk : w ^ 2 ^ k = 1 := by rw [← hk, pow_orderOf_eq_one]
-    have hwP : IsPGroup 2 (zpowers w) := isPGroup_zpowers_of_pow_two_pow hwk
+    have hwP : IsPGroup 2 (zpowers w) := GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hwk
     have haM : a ∈ M := F.cent_Mo_le ha
     have hwM : w ∈ M := F.cent_Mo_le hwC
     have hwN' : w ∈ normalizer (Mo : Set X) :=
-      mem_normalizer_of_conj_mem (H := Mo) fun x hx => F.Mo_normal w hwM x hx
+      mem_normalizer_of_forall_conj_mem (H := Mo) fun x hx => F.Mo_normal w hwM x hx
     have hwN : zpowers w ≤ normalizer (Mo : Set X) := zpowers_le.mpr hwN'
     have hG1 : IsPGroup 2 ↥(zpowers w ⊔ Mo) :=
       IsPGroup.to_sup_of_normal_right' hwP F.Mo_isPGroup hwN
     have hconjG : ∀ x ∈ zpowers w ⊔ Mo, a * x * a⁻¹ ∈ zpowers w ⊔ Mo := by
       intro x hx
-      refine conj_mem_of_sup (A := zpowers w) (B := Mo) (fun y hy => ?_)
-        (fun y hy => mem_sup_right (F.Mo_normal a haM y hy)) hx
+      refine conj_mem_of_sup (S := zpowers w) (T := Mo) (fun y hy => ?_)
+        (fun y hy => Subgroup.mem_sup_right (F.Mo_normal a haM y hy)) hx
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hy
       rw [← conj_zpow, hconj]
-      exact zpow_mem (mul_mem (mem_sup_right hmMo) (mem_sup_left (inv_mem (mem_zpowers w)))) i
+      exact zpow_mem (mul_mem (Subgroup.mem_sup_right hmMo) (Subgroup.mem_sup_left (inv_mem (mem_zpowers w)))) i
     have haN' : a ∈ normalizer ((zpowers w ⊔ Mo : Subgroup X) : Set X) :=
-      mem_normalizer_of_conj_mem (H := zpowers w ⊔ Mo) hconjG
+      mem_normalizer_of_forall_conj_mem (H := zpowers w ⊔ Mo) hconjG
     have haN : zpowers a ≤ normalizer ((zpowers w ⊔ Mo : Subgroup X) : Set X) :=
       zpowers_le.mpr haN'
     have ha4 : a ^ 2 ^ 2 = 1 := by
       rw [show (2 : ℕ) ^ 2 = 2 + 2 from rfl, pow_add, sq, F.Mo_sq _ ha2]
-    have haP : IsPGroup 2 (zpowers a) := isPGroup_zpowers_of_pow_two_pow ha4
+    have haP : IsPGroup 2 (zpowers a) := GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two ha4
     have hG2 : IsPGroup 2 ↥((zpowers w ⊔ Mo) ⊔ zpowers a) :=
       IsPGroup.to_sup_of_normal_left' hG1 haP haN
     refine hG2.to_le ((closure_le _).mpr ?_)
     intro x hx
     rcases hx with rfl | hx
-    · exact mem_sup_right (mem_zpowers x)
+    · exact Subgroup.mem_sup_right (mem_zpowers x)
     · rw [Set.mem_singleton_iff] at hx
       rw [hx]
       have e : b = a⁻¹ * w := by rw [hw]; group
       rw [e]
-      exact mul_mem (mem_sup_right (inv_mem (mem_zpowers a)))
-        (mem_sup_left (mem_sup_left (mem_zpowers w)))
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem (mem_zpowers a)))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers w)))
   · right
     have hw0 : orderOf w ≠ 0 := (orderOf_pos w).ne'
     obtain ⟨p, hp, hpdvd, hp2⟩ : ∃ p : ℕ, p.Prime ∧ p ∣ orderOf w ∧ p ≠ 2 := by
@@ -220,7 +190,7 @@ theorem exists_inverted (F : Facts15 M n L D K J Mo V) (hVMo : V = Mo) {u₀ : X
     rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
     change u₀ ^ 2 ^ 2 = 1
     rw [show (2 : ℕ) ^ 2 = 2 + 2 from rfl, pow_add, sq, F.Mo_sq _ hu₀2]
-  have hxP : IsPGroup 2 (zpowers x) := isPGroup_zpowers_of_pow_two_pow hx4
+  have hxP : IsPGroup 2 (zpowers x) := GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hx4
   have hall : ∀ g : ↥M, IsPGroup 2 (closure ({x, g * x * g⁻¹} : Set ↥M)) := by
     intro g
     have hb : (g : X) * u₀ * (g : X)⁻¹ ∈ centralizer (Mo : Set X) := F.C0_conj g.2 hu₀C
@@ -294,10 +264,10 @@ theorem lemma154 (F : Facts15 M n L D K J Mo V) :
       have h2 : (2 ^ (3 * n) : ℕ).factorization p = 0 :=
         Nat.factorization_eq_zero_of_not_dvd fun hd =>
           hy2 ((Nat.prime_dvd_prime_iff_eq hyp Nat.prime_two).mp (hyp.dvd_of_dvd_pow hd))
-      rw [Nat.factorization_mul (by positivity) Nat.card_pos.ne', Finsupp.add_apply, h2,
+      rw [Nat.factorization_mul (by positivity) Nat.card_pos.ne', add_apply, h2,
         zero_add] at h1
       exact h1
-  obtain ⟨Q, hQ, hyQ⟩ := exists_isSylowOf_ge (zpowers_le.mpr hyC)
+  obtain ⟨Q, hQ, hyQ⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (zpowers_le.mpr hyC)
     (isPGroup_zpowers_of_orderOf hp.symm)
   obtain ⟨c, hcC, hcx⟩ := hPJC.exists_mem_conj hQ
   have hcM : c ∈ M := F.cent_Mo_le hcC
@@ -354,14 +324,14 @@ theorem lemma154 (F : Facts15 M n L D K J Mo V) :
     rwa [e] at this
   set S₁ := conjugate S c with hS₁
   have hS₁M : S₁ ≤ M := fun s hs => by
-    have h1 := mem_conjugate_iff.mp hs
+    have h1 := Bender.mem_conjugate_iff_mul_inv.mp hs
     have h2 := M.mul_mem (M.mul_mem (inv_mem hcM) (hS.le h1)) hcM
     have e : c⁻¹ * (c * s * c⁻¹) * c = s := by group
     rwa [e] at h2
-  have hS₁card : Nat.card S₁ = Nat.card S := card_conjugate S c
+  have hS₁card : Nat.card S₁ = Nat.card S := GLS.Stage1.Thm3.Sec8.conjugate_card S c
   have hS₁j : ∀ s ∈ S₁, j⁻¹ * (s * j * s⁻¹) ∈ Mo := by
     intro s hs
-    have hs' : c * s * c⁻¹ ∈ S := mem_conjugate_iff.mp hs
+    have hs' : c * s * c⁻¹ ∈ S := Bender.mem_conjugate_iff_mul_inv.mp hs
     have h1 := hu₀c _ hs'
     have h2 : u₁⁻¹ * (s * u₁ * s⁻¹) ∈ Mo := by
       have := F.Mo_normal c⁻¹ (inv_mem hcM) _ h1
@@ -396,9 +366,9 @@ theorem lemma154 (F : Facts15 M n L D K J Mo V) :
       rw [hb] at this
       exact mem_bot.mp this
     have hgN : g ∈ normalizer (L : Set X) := F.NY_le (zpowers j) (zpowers_le.mpr hj) hjne
-      (mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.mp hgC))
+      (CGT.Hall82.Setting.normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.mp hgC))
     obtain ⟨m', hm', d, hd, rfl⟩ := F.NM_eq g (hS₁M hgS) hgN
-    exact mul_mem (mem_sup_left hm') (mem_sup_right hd)
+    exact mul_mem (Subgroup.mem_sup_left hm') (Subgroup.mem_sup_right hd)
   have hMoD : Nat.card ↥(Mo ⊔ D) = 2 ^ n * Nat.card D := by
     rw [card_sup_of_normal (fun d hd x hx => F.Mo_normal d (F.D_le hd) x hx) ?_, F.card_Mo]
     rw [eq_bot_iff]
@@ -407,7 +377,7 @@ theorem lemma154 (F : Facts15 M n L D K J Mo V) :
   set d2 := (Nat.card D).factorization 2 with hd2
   have hScard : Nat.card S = 2 ^ (3 * n + d2) := by
     rw [hS.card_eq, F.card_M, Nat.factorization_mul (by positivity) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+      add_apply, Nat.factorization_pow, smul_apply,
       Nat.prime_two.factorization_self, smul_eq_mul, mul_one]
   have hS₁P : IsPGroup 2 S₁ := IsPGroup.of_card (hS₁card.trans hScard)
   have hC : Nat.card ↥(centralizer ({j} : Set X) ⊓ S₁) ≤ 2 ^ (n + d2) := by
@@ -418,8 +388,8 @@ theorem lemma154 (F : Facts15 M n L D K J Mo V) :
     have hk' : k ≤ n + d2 := by
       have h1 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two
         (Nat.mul_pos (by positivity) Nat.card_pos).ne').mp hdvd
-      rw [Nat.factorization_mul (by positivity) Nat.card_pos.ne', Finsupp.add_apply,
-        Nat.factorization_pow, Finsupp.smul_apply, Nat.prime_two.factorization_self,
+      rw [Nat.factorization_mul (by positivity) Nat.card_pos.ne', add_apply,
+        Nat.factorization_pow, smul_apply, Nat.prime_two.factorization_self,
         smul_eq_mul, mul_one] at h1
       exact h1
     rw [hk]

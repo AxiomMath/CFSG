@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE186CentB
 public import CFSG.ClassicalInvolution.Asc77.AscE186QuotOdd
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,31 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Asc77
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G} {N : Subgroup G} [N.Normal]
 
-omit [Finite G] in
-theorem isPGroup_of_mem_RSet {G' : Type} [Group G'] {Ω' : Set (Subgroup G')} {R : Subgroup G'}
-    (hR : R ∈ RSet Ω') : IsPGroup 2 ↥R := by
-  obtain ⟨J, -, hJ⟩ := exists_isSylow2In_of_mem_RSet hR
-  exact hJ.2.1
-
-theorem exists_involution_of_ne_bot {A : Subgroup G} (hA : IsPGroup 2 ↥A) (hne : A ≠ ⊥) :
-    ∃ a ∈ A, a ≠ 1 ∧ a * a = 1 := by
-  have h2 : 2 ≤ Nat.card A := by
-    have := (Subgroup.one_lt_card_iff_ne_bot A).mpr hne
-    omega
-  have h2dvd : 2 ∣ Nat.card ↥A := by
-    rcases hA.card_eq_or_dvd with h | h
-    · omega
-    · exact h
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 h2dvd
-  have htG : orderOf (t : G) = 2 := by rw [Subgroup.orderOf_coe]; exact ht
-  have htsq : (t : G) * (t : G) = 1 := by
-    have := pow_orderOf_eq_one (t : G)
-    rwa [htG, pow_two] at this
-  refine ⟨t, t.2, ?_, htsq⟩
-  intro h
-  rw [h, orderOf_one] at htG
-  omega
-
 omit [N.Normal] in
 theorem inf_sup_central_eq_bot (hH : H ≠ ⊤) (hcent : E186Cent2 Ω K H)
     (hNc : N ≤ Subgroup.center G) (hN2 : IsPGroup 2 ↥N) {L J R₁ R₂ : Subgroup G}
@@ -44,7 +20,7 @@ theorem inf_sup_central_eq_bot (hH : H ≠ ⊤) (hcent : E186Cent2 Ω K H)
     (hR₂ : R₂ ∈ RSet Ω) (hR₂J : R₂ ≤ J) (hc : Commutes R₁ R₂ ∨ R₂ = R₁) :
     (R₁ ⊔ R₂) ⊓ N = ⊥ := by
   by_contra hne
-  obtain ⟨a, ha, ha1, ha2⟩ := exists_involution_of_ne_bot (hN2.to_inf_right) hne
+  obtain ⟨a, ha, ha1, ha2⟩ := exists_involution_of_isPGroup (hN2.to_inf_right) hne
   apply hH
   rw [eq_top_iff]
   intro g _
@@ -158,10 +134,10 @@ theorem exists_lift_sylow_pair (hN2 : IsPGroup 2 ↥N) (c : CentQuot p f Ω N) {
       rw [Subgroup.map_sup, hR₁map, hR₂map]
       have hb₁ : IsPGroup 2 ↥Rb₁ := by
         rw [← hR₁map]
-        exact (isPGroup_of_mem_RSet hR₁).map _
+        exact (Disconnected.AschTight.isPGroup_of_mem_rSet hR₁).map _
       have hb₂ : IsPGroup 2 ↥Rb₂ := by
         rw [← hR₂map]
-        exact (isPGroup_of_mem_RSet hR₂).map _
+        exact (Disconnected.AschTight.isPGroup_of_mem_rSet hR₂).map _
       exact hb₁.to_sup_of_normal_right' hb₂ fun x hx =>
         mem_normalizer_iff_conjSub_eq.mpr (conjSub_eq_of_mem_of_commutes hx hcomm)
     obtain ⟨S, hS⟩ := hR₁₂'.exists_le_sylow
@@ -173,7 +149,7 @@ theorem exists_lift_sylow_pair (hN2 : IsPGroup 2 ↥N) (c : CentQuot p f Ω N) {
       have hLJ : L.map (QuotientGroup.mk' N) ≠ J.map (QuotientGroup.mk' N) :=
         fun h => hne (c.eq_of_map_eq hL hJΩ h).symm
       have h2 := c.hyp'.card_le_two_of_le_inf (map_mem_quotFamily hL) (map_mem_quotFamily hJΩ) hLJ
-        (isPGroup_of_mem_RSet hRb₁) hRb₁L (heq ▸ hRb₂J)
+        (Disconnected.AschTight.isPGroup_of_mem_rSet hRb₁) hRb₁L (heq ▸ hRb₂J)
       have h8 := c.hyp'.eight_le_of_mem_RSet c.odd hRb₁
       omega
     subst hJL
@@ -238,7 +214,7 @@ theorem E186Cent2.quot_cent (hH : H ≠ ⊤) (hN2 : IsPGroup 2 ↥N)
   have hQ : IsQuatSub R₁ := c.hyp.isQuatSub_of_mem_RSet c.odd hR₁
   obtain ⟨u, huR₁, hu4, hub⟩ : ∃ u ∈ R₁, orderOf u = 4 ∧ u * b = b * u := by
     rcases hc with hcomm | rfl
-    · obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := exists_mul_of_mem_sup_of_commutes hcomm hb
+    · obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hcomm hb
       obtain ⟨u, huR₁, hu4, huy₁⟩ := exists_orderOf_four_commute_of_isQuatSub hQ hy₁
       refine ⟨u, huR₁, hu4, ?_⟩
       calc u * (y₁ * y₂) = (u * y₁) * y₂ := by group

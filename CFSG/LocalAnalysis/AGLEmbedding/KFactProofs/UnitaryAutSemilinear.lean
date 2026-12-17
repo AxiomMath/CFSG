@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAutCore
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLargeTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -10,20 +13,6 @@ namespace CFSG.AGLEmbedding.UnitaryModel
 open CFSG.BenderSuzuki.MatrixGroups CFSG.BenderSuzuki.External CFSG.UnitaryThreeRecognition.Model
 
 section Finite
-
-theorem inv_mem_of_forall_mem {G : Type*} [Group G] [Finite G] (H : Subgroup G) (γ : MulAut G)
-    (h : ∀ t ∈ H, γ t ∈ H) : ∀ t ∈ H, γ⁻¹ t ∈ H := by
-  have hmap : H.map γ.toMonoidHom = H := by
-    apply Subgroup.eq_of_le_of_card_ge
-    · rintro _ ⟨t, ht, rfl⟩
-      exact h t ht
-    · rw [Subgroup.card_map_of_injective (f := γ.toMonoidHom) γ.injective]
-  intro t ht
-  have : t ∈ H.map γ.toMonoidHom := by
-    rw [hmap]
-    exact ht
-  obtain ⟨s, hs, rfl⟩ := this
-  simpa using hs
 
 end Finite
 
@@ -51,7 +40,7 @@ theorem exists_mem_rootGroup_torus_stable (hq : 2 < p ^ f)
     rw [Subgroup.map_equiv_normalizer_eq, hmapR]
   have hαB : ∀ g, α g • pinf J hJ = pinf J hJ ↔ g • pinf J hJ = pinf J hJ := by
     intro g
-    have := mem_map_iff α (Subgroup.normalizer
+    have := mem_map_equiv_iff α (Subgroup.normalizer
       (rootGroup J hJ : Set (ProjectiveSpecialUnitaryMatrixGroup J))) g
     rw [hN, hBN] at this
     exact this
@@ -231,7 +220,7 @@ theorem exists_semilinear (hq : 2 < p ^ f) (γ : MulAut (ProjectiveSpecialUnitar
     congr 1
     apply Subtype.ext
     simp
-  have hγT' := inv_mem_of_forall_mem (torusGroup J hJ) γ hγT
+  have hγT' := inv_mapsTo_of_mapsTo (torusGroup J hJ) γ hγT
   have hf1 : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with rfl | h
     · simp at hq

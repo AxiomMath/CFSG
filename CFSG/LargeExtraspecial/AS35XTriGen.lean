@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35XGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -105,7 +106,7 @@ theorem false_of_triality {O : Type*} [Group O] [Finite O] {Mb L P : Subgroup O}
       rw [← hmapC] at hy
       obtain ⟨c, hc, rfl⟩ := hy
       have hc0 := (hmem c).mp hc
-      refine mem_normalizer_of_conj_mem fun k hk => ?_
+      refine mem_normalizer_of_forall fun k hk => ?_
       obtain ⟨k₀, hk₀, rfl⟩ := hk
       refine ⟨c * k₀ * c⁻¹, ⟨?_, ?_⟩, by rw [map_mul, map_mul, map_inv]⟩
       · exact hCP c hc0 k₀ hk₀.1
@@ -129,7 +130,7 @@ theorem false_of_triality {O : Type*} [Group O] [Finite O] {Mb L P : Subgroup O}
       _ = c * p := by rw [hw, one_mul]
   have hsol0 : Group.IsSolvable C₀ := by
     by_contra hns0
-    obtain ⟨r, hr, h5, hdvd⟩ := exists_prime_five_le_of_not_isSolvable hns0
+    obtain ⟨r, hr, h5, hdvd⟩ := StandardType.TwE6MaxEleven.exists_prime_ge_five_dvd_card_of_not_isSolvable' hns0
     have : Fact r.Prime := ⟨hr⟩
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' r hdvd
     have hxC := x.2

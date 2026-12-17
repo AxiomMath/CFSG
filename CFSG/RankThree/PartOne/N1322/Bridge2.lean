@@ -28,7 +28,7 @@ theorem X_irreducible (h12 : Sec12Hyp G p A c L E) (hF12 : Sec12Facts G p A c L 
     intro φ hφ x hx
     have := hU (LinAlg.coordGL f φ) (Subgroup.mem_map_of_mem _ hφ) x hx
     rwa [coordGL_mulVec_eq] at this
-  have hLle := torusImage_le_reflectionGroup hF12
+  have hLle := K1320.torusImage_le_reflectionGroup hF12
   have hUL : ∀ l ∈ (torusImage E L).map (LinAlg.coordHom f), ∀ x ∈ U, l x ∈ U := by
     intro l hl x hx
     obtain ⟨ψ, hψ, rfl⟩ := Subgroup.mem_map.mp hl

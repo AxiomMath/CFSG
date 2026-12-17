@@ -32,13 +32,6 @@ theorem permF : ∀ k < SF.ng,
   rw [numsF.1] at hk
   exact AI.1 kPermF k hk
 
-theorem keyInjF {N : ℕ} {T : ℕ → ℕ} {SK : List ℕ} (hK : keysSK 65 7 minusBase N T SK = true) :
-    ∀ i < N, ∀ j < N, keyA 65 minusBase (unpack 65 7 (T i)) =
-      keyA 65 minusBase (unpack 65 7 (T j)) → i = j := by
-  intro i hi j hj e
-  rw [keyA_unpack KernelMinusEnum.keysM, keyA_unpack KernelMinusEnum.keysM] at e
-  exact keysSK_spec hK i hi j hj e
-
 theorem pinF : (minusA5Enum ()).pts = Array.ofFn (n := SF.N) fun i => unpack 65 7 (SF.T i.val) :=
   enumBfs_pts_base (by rw [bindF.1, numsF.1])
     (fun k hk => bindF.2 k (by rw [numsF.1] at hk; exact hk)) SF.ok KernelMinusEnum.keysM kKF
@@ -59,7 +52,7 @@ theorem simpleF : minusA5Simple () = true := by
   unfold minusA5Simple
   refine conjSimpleOK_of_ctree (WT := WF) KernelMinusEnum.kSz KernelMinusEnum.keysM enumF pinF
     (fun i hi => AI.1 kPermTF i (by rw [hN] at hi; exact hi))
-    (Nat.eq_of_beq_eq_true kT0F) (keyInjF kKF) (fun k hk => ?_)
+    (Nat.eq_of_beq_eq_true kT0F) (KernelMinusFrame.keyInj kKF) (fun k hk => ?_)
   rw [hN] at hk ⊢
   have h := AI.1 kTreeF k hk
   rw [Bool.or_eq_true] at h
@@ -114,14 +107,10 @@ theorem commF : minusA5Commute () = true := by
   intro k hk
   rw [bindF.1] at hk
   have hc := canX (k := k + 2) (by omega)
-  have hg := KernelMinusEnum.gCM (k := 0) (by norm_num)
+  have hg := KernelMinusFrame.gC (k := 0) (by norm_num)
   rw [genX hk, KernelMinusEnum.rowM (by norm_num), compA_unpack hc hg, compA_unpack hg hc,
     eqA_unpack (canonK_pcomp hc hg) (canonK_pcomp hg hc)]
   exact AI.1 kComm k hk
-
-theorem localCheck : minusLocalCheck () = true := by
-  simp only [minusLocalCheck, validL, ordA, sqB, conjB, notMemB, commF, enumOKF, simpleF,
-    Bool.and_self]
 
 end CertificateChecks.KernelMinusA5
 

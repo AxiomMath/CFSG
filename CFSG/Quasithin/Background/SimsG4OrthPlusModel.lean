@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.P3OrthoOm4
 public import CFSG.Quasithin.Background.SimsG4OrthURefl
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,27 +27,16 @@ theorem adjugate_adjugate_two (X : Matrix (Fin 2) (Fin 2) K) : X.adjugate.adjuga
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
-theorem adjugate_coe (s : Matrix.SpecialLinearGroup (Fin 2) K) :
-    (s : Matrix (Fin 2) (Fin 2) K).adjugate = ((s⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
-      Matrix (Fin 2) (Fin 2) K) :=
-  (Matrix.SpecialLinearGroup.coe_inv s).symm
-
 theorem adjugate_coe_inv (s : Matrix.SpecialLinearGroup (Fin 2) K) :
     ((s⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).adjugate =
       (s : Matrix (Fin 2) (Fin 2) K) := by
   rw [← adjugate_coe, adjugate_adjugate_two]
 
-theorem trace_inv (s : Matrix.SpecialLinearGroup (Fin 2) K) :
-    ((s⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).trace =
-      (s : Matrix (Fin 2) (Fin 2) K).trace := by
-  rw [← adjugate_coe, Matrix.adjugate_fin_two, Matrix.trace_fin_two, Matrix.trace_fin_two]
-  simp [add_comm]
-
 theorem trace_inv_mul (a b : Matrix.SpecialLinearGroup (Fin 2) K) :
     ((a⁻¹ * b : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).trace =
       ((a * b⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).trace := by
   have h : a⁻¹ * b = (b⁻¹ * a)⁻¹ := by group
-  rw [h, trace_inv, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
+  rw [h, trace_inv_sl2, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.trace_mul_comm]
 
 variable [CharP K 2]
@@ -85,12 +76,6 @@ section Rho
 
 variable {K : Type} [Field K] {W : Type} [AddCommGroup W] [Module K W]
 
-theorem rho'_apply (z : Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K)
-    (X : Matrix (Fin 2) (Fin 2) K) :
-    rho' K z X = (z.1 : Matrix (Fin 2) (Fin 2) K) * X *
-      ((z.2⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) :=
-  specialRho_apply z X
-
 @[expose] noncomputable def rhoW (ψ : W ≃ₗ[K] Matrix (Fin 2) (Fin 2) K) :
     Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K →* (W ≃ₗ[K] W) :=
   (conjψ ψ).toMonoidHom.comp (rho' K)
@@ -102,7 +87,7 @@ theorem apply_rhoW
     ψ (rhoW ψ z w) = (z.1 : Matrix (Fin 2) (Fin 2) K) * ψ w *
       ((z.2⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) := by
   change ψ (ψ.symm (rho' K z (ψ w))) = _
-  rw [LinearEquiv.apply_symm_apply, rho'_apply]
+  rw [LinearEquiv.apply_symm_apply, G11.P5.rho'_apply]
 
 theorem rhoW_injective [CharP K 2] : Function.Injective (rhoW ψ) :=
   (conjψ ψ).injective.comp rho'_injective
@@ -232,10 +217,10 @@ theorem exists_detCoords {Q : QuadraticForm K W} (hdim : Module.finrank K W = 4)
   have hm : (φ r₀).det = 1 := by rw [← hφ, hr₀]
   set m : Matrix.SpecialLinearGroup (Fin 2) K := ⟨φ r₀, hm⟩
   refine ⟨φ.trans (rho' K (m⁻¹, 1)), fun w => ?_, ?_⟩
-  · rw [LinearEquiv.trans_apply, rho'_apply, Matrix.det_mul, Matrix.det_mul,
+  · rw [LinearEquiv.trans_apply, G11.P5.rho'_apply, Matrix.det_mul, Matrix.det_mul,
       Matrix.SpecialLinearGroup.det_coe, Matrix.SpecialLinearGroup.det_coe, one_mul, mul_one]
     exact hφ w
-  · rw [LinearEquiv.trans_apply, rho'_apply]
+  · rw [LinearEquiv.trans_apply, G11.P5.rho'_apply]
     change ((m⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) * m *
       (((1 : Matrix.SpecialLinearGroup (Fin 2) K)⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K) = 1

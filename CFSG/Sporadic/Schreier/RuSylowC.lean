@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Schreier.RuSylowB
 public import CFSG.Sporadic.Schreier.RuLocal
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.SporSch.Ru.S2258P
 
 public noncomputable section
 
@@ -12,7 +14,7 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 
 theorem card_ruRS :
     Nat.card ruRS = 2048 := by
-  rw [card_subgroupOf_of_le ruR_leS, card_ruR]
+  rw [natCard_subgroupOf ruR_leS, card_ruR]
 
 theorem card_ruQ :
     Nat.card RuQ = 8 := by
@@ -69,7 +71,7 @@ theorem ruChainS_center
       rcases hp with hp | hp
       · exact Or.inl ((eqA_iff ht rep_idA).1 hp)
       · exact Or.inr ((eqA_iff ht (rep_ruResF rep_ruZ ruZ_memC)).1 hp))
-    ruSylow_check.2.2.2.2.2 g hg
+    CertificateChecks.KernelSporSch.RuSy.facts.2.2.2.2.2 g hg
   exact key hc
 
 theorem center_ruS :
@@ -153,11 +155,11 @@ instance ruZS_normal :
 
 theorem card_zpowers_ruZ_S :
     Nat.card ((Subgroup.zpowers ruZ).subgroupOf ruS) = 2 := by
-  rw [card_subgroupOf_of_le ((Subgroup.zpowers_le).2 ruZ_memS), Nat.card_zpowers, orderOf_ruZ]
+  rw [natCard_subgroupOf ((Subgroup.zpowers_le).2 ruZ_memS), Nat.card_zpowers, orderOf_ruZ]
 
 theorem card_ruImYS :
     Nat.card ruImYS = 8192 := by
-  have h := card_ker_mul_card_range ruResYS
+  have h := Subgroup.card_ker_mul_card_range ruResYS
   rw [ruResYS_ker, card_zpowers_ruZ_S, card_ruS, ruResYS_range] at h
   exact Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2) (h.trans (by norm_num))
 
@@ -173,8 +175,8 @@ theorem card_ruImYR :
     intro x hx
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact (Subgroup.zpowers_le.2 ruZ_memR) hx
-  have h := card_ker_mul_card_range f
-  rw [hker, card_subgroupOf_of_le hle, card_zpowers_ruZ_S, card_ruRS, MonoidHom.range_comp,
+  have h := Subgroup.card_ker_mul_card_range f
+  rw [hker, natCard_subgroupOf hle, card_zpowers_ruZ_S, card_ruRS, MonoidHom.range_comp,
     Subgroup.range_subtype, ← ruImYR_eq] at h
   exact Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2) (h.trans (by norm_num))
 

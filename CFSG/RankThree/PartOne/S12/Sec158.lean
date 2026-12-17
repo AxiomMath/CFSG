@@ -5,6 +5,11 @@ import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.RankThree.PartOne.S12.Sec12A
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.Sec15FA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -94,67 +99,6 @@ theorem zeroLayer_conjBy {p : ℕ} (hp : p.Prime) {E : Subgroup G} {w : G}
       _ ≤ conjBy w (zeroLayer p E b) := Subgroup.map_mono h
   · exact key w hw b
 
-omit [Finite G] in
-theorem mem_centralizer_sup {S T : Subgroup G} {c : G} :
-    c ∈ Subgroup.centralizer ((S ⊔ T : Subgroup G) : Set G) ↔
-      c ∈ Subgroup.centralizer (S : Set G) ∧ c ∈ Subgroup.centralizer (T : Set G) := by
-  constructor
-  · intro h
-    exact ⟨Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_left) h,
-      Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_right) h⟩
-  · rintro ⟨hS, hT⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    rw [Subgroup.sup_eq_closure] at hx
-    refine Subgroup.closure_induction (p := fun x _ => x * c = c * x) ?_ ?_ ?_ ?_ hx
-    · rintro x (hx | hx)
-      · exact Subgroup.mem_centralizer_iff.1 hS x hx
-      · exact Subgroup.mem_centralizer_iff.1 hT x hx
-    · simp
-    · intro x y _ _ hx hy
-      calc x * y * c = x * (y * c) := by group
-        _ = x * (c * y) := by rw [hy]
-        _ = (x * c) * y := by group
-        _ = (c * x) * y := by rw [hx]
-        _ = c * (x * y) := by group
-    · intro x _ hx
-      have : c * x⁻¹ = x⁻¹ * c := by
-        calc c * x⁻¹ = x⁻¹ * (x * c) * x⁻¹ := by group
-          _ = x⁻¹ * (c * x) * x⁻¹ := by rw [hx]
-          _ = x⁻¹ * c := by group
-      exact this.symm
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {S : Subgroup G} {h : G}
-    (hh : h ∈ Subgroup.normalizer (S : Set G)) :
-    h ∈ Subgroup.normalizer ((Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) := by
-  have hone : ∀ {h : G}, h ∈ Subgroup.normalizer (S : Set G) →
-      ∀ c ∈ Subgroup.centralizer (S : Set G), h * c * h⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro h hh c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro s hs
-    have hs' : h⁻¹ * s * h ∈ S := by
-      have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (S : Set G)).inv_mem hh) s).1 hs
-      simpa [mul_assoc] using this
-    have := Subgroup.mem_centralizer_iff.1 hc _ hs'
-    calc s * (h * c * h⁻¹) = h * ((h⁻¹ * s * h) * c) * h⁻¹ := by group
-      _ = h * (c * (h⁻¹ * s * h)) * h⁻¹ := by rw [this]
-      _ = (h * c * h⁻¹) * s := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · exact hone hh c
-  · intro hc
-    have := hone ((Subgroup.normalizer (S : Set G)).inv_mem hh) _ hc
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {h : G} (hA : h ∈ Subgroup.normalizer (A : Set G))
-    (hB : h ∈ Subgroup.normalizer (B : Set G)) :
-    h ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
 theorem E_le_layer_mul_centralizer {p : ℕ} {E : Subgroup G} {b : G} (hbE : b ∈ E)
     (hEab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
     (h157 : ∀ Y ∈ thetaCompZeroE p E, ∀ e ∈ E,
@@ -200,7 +144,7 @@ theorem E_le_layer_mul_centralizer {p : ℕ} {E : Subgroup G} {b : G} (hbE : b �
       refine ⟨x₁ * x', ?_, x₁⁻¹ * y', ?_, ?_⟩
       · rw [Finset.sup_insert, sup_comm]
         exact Subgroup.mul_mem_sup hx₁ hx'
-      · rw [Finset.sup_insert, mem_centralizer_sup]
+      · rw [Finset.sup_insert, n1_mem_centralizer_sup]
         refine ⟨(Subgroup.centralizer (Y' : Set G)).mul_mem
           ((Subgroup.centralizer (Y' : Set G)).inv_mem hx₁Y') hy', ?_⟩
         have hc₂ : x₁⁻¹ * y' = x'⁻¹ * c₁ := by
@@ -253,7 +197,7 @@ theorem E_le_layer_mul_centralizer {p : ℕ} {E : Subgroup G} {b : G} (hbE : b �
       _ = (b * x⁻¹) * e := by rw [hxb']
       _ = b * (x⁻¹ * e) := by group
   rw [hec]
-  exact Subgroup.mul_mem_sup hx ((mem_centralizer_sup).2 ⟨hc, hcb⟩)
+  exact Subgroup.mul_mem_sup hx ((n1_mem_centralizer_sup).2 ⟨hc, hcb⟩)
 
 theorem centralizer_le_of_layer {p : ℕ} (hp : p.Prime) {E : Subgroup G}
     (hE : IsElementaryAbelian p ↥E)
@@ -269,7 +213,7 @@ theorem centralizer_le_of_layer {p : ℕ} (hp : p.Prime) {E : Subgroup G}
   have hhS : ∀ h ∈ Subgroup.centralizer ({b} : Set G),
       h ∈ Subgroup.normalizer ((X ⊔ Subgroup.zpowers b : Subgroup G) : Set G) := by
     intro h hh
-    refine mem_normalizer_sup (hXnorm hh) ?_
+    refine mem_normalizer_sup_of_mem (hXnorm hh) ?_
     have hh' : h ∈ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) := by
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
       exact hh
@@ -280,7 +224,7 @@ theorem centralizer_le_of_layer {p : ℕ} (hp : p.Prime) {E : Subgroup G}
   · refine sup_le hXb fun c hc => ?_
     exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 hbS) hc
   · intro h hh
-    exact mem_normalizer_sup (hXnorm hh) (mem_normalizer_centralizer (hhS h hh))
+    exact mem_normalizer_sup_of_mem (hXnorm hh) (mem_normalizer_centralizer_of_mem_normalizer (hhS h hh))
 
 theorem centralizer_le_of_good {p : ℕ} (hp : p.Prime) {E : Subgroup G}
     (hE : IsElementaryAbelian p ↥E)
@@ -291,7 +235,7 @@ theorem centralizer_le_of_good {p : ℕ} (hp : p.Prime) {E : Subgroup G}
     (hEX : E ≤ X ⊔ Subgroup.zpowers b) (hXN : X ≤ N)
     (hWN : Subgroup.normalizer (E : Set G) ≤ N) : Subgroup.centralizer ({b} : Set G) ≤ N := by
   have hbC : b ∈ Subgroup.centralizer ((X ⊔ Subgroup.zpowers b : Subgroup G) : Set G) := by
-    rw [mem_centralizer_sup]
+    rw [n1_mem_centralizer_sup]
     refine ⟨?_, ?_⟩
     · rw [Subgroup.mem_centralizer_iff]
       intro x hx
@@ -405,21 +349,21 @@ theorem layer_ge_of_KF158A (hS : SchreierFor InCatalog) (h82 : LocalThetaCompone
   have hyord : orderOf y = p := by
     rw [← Subgroup.orderOf_coe]
     exact orderOf_eq_prime (hApow x (hDA hxD)) hx1
-  obtain ⟨hJC, hJθ'⟩ := mem_image_map_subtype_iff_of_le.1 hJθ
+  obtain ⟨hJC, hJθ'⟩ := mem_image_map_subtype_iff.1 hJθ
   have hDC : (Subgroup.centralizer ({y} : Set ↥H)).map H.subtype =
       Subgroup.centralizer (D : Set G) := by
     ext g
     rw [← hMD]
     constructor
     · rintro ⟨hh, hhc, rfl⟩
-      rw [mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
+      rw [n1_mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
         Subgroup.centralizer_closure, Subgroup.centralizer_closure,
         Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
       refine ⟨Subgroup.mem_centralizer_singleton_iff.1 hh.2, ?_⟩
       have := Subgroup.mem_centralizer_singleton_iff.1 hhc
       exact congrArg Subtype.val this
     · intro hg
-      rw [mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
+      rw [n1_mem_centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
         Subgroup.centralizer_closure, Subgroup.centralizer_closure,
         Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff] at hg
       have hgH : g ∈ H := Subgroup.mem_centralizer_singleton_iff.2 hg.1
@@ -430,7 +374,7 @@ theorem layer_ge_of_KF158A (hS : SchreierFor InCatalog) (h82 : LocalThetaCompone
     mem_thetaComponentsAt_subgroupOf_of_centralizer hp y hDC hJC hJθ'
   have hsimple : IsSimpleGroup G := h.setup.1
   have hHK : CFSG.IsKGroup ↥H :=
-    h.setup.2.2.1 _ (EmbeddingFixedResidual.centralizer_ne_top_of_simple h.setup.2.1 hb1)
+    h.setup.2.2.1 _ (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple h.setup.2.1 hb1)
   have hHE : evenRank ↥H ≤ 3 := (Sec9A.evenRank_subgroup_le _).trans h.evenRank_eq.le
   obtain ⟨L', hL', hJL'⟩ := h82 hS ↥H hHK hHE p hp hp3 y hyord _ hJy
   have hIb : L'.map H.subtype ∈ thetaComponentsAt p b := ⟨L', hL', rfl⟩
@@ -490,7 +434,7 @@ theorem root_centralizer_le {p : ℕ} {E : Subgroup G} (hc : Ctx158 p E) {a : G}
     exact (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hdXa)).trans hCd
   · refine centralizer_le_N_of_layer hc haE ha1 ?_
     intro z hz
-    rw [mem_centralizer_sup] at hz
+    rw [n1_mem_centralizer_sup] at hz
     obtain ⟨hzX, -⟩ := hz
     have hzXa : z ∈ Subgroup.normalizer (zeroLayer p E a : Set G) :=
       Subgroup.centralizer_le_normalizer _ hzX
@@ -508,7 +452,7 @@ theorem root_centralizer_le {p : ℕ} {E : Subgroup G} (hc : Ctx158 p E) {a : G}
       rw [← zeroLayer_conjBy hc.prime hw a]
       exact centralizer_le_normalizer_zeroLayer hc.prime (hc.L0 _ hawE haw1) hzaw
     have hzI : z ∈ Subgroup.normalizer ((zeroLayer p E a ⊔ conjBy w (zeroLayer p E a) : Subgroup G) :
-        Set G) := mem_normalizer_sup hzXa hz2
+        Set G) := mem_normalizer_sup_of_mem hzXa hz2
     rw [hI] at hzI
     exact hzI
 
@@ -518,7 +462,7 @@ theorem hyperplane_centralizer_le {p : ℕ} {E : Subgroup G} (hc : Ctx158 p E) {
     Subgroup.centralizer ({b} : Set G) ≤ lieNormalizer p E := by
   refine centralizer_le_N_of_layer hc hbE hb1 ?_
   intro z hz
-  rw [mem_centralizer_sup] at hz
+  rw [n1_mem_centralizer_sup] at hz
   have haX : a ∈ zeroLayer p E b := hJX haJ
   exact hCa (Subgroup.centralizer_le (Set.singleton_subset_iff.2 haX) hz.1)
 

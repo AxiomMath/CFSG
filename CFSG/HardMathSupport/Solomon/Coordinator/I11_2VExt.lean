@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2VBarLayer
 public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2VSylow
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DInputs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -98,7 +99,7 @@ theorem i112v_ext_sylow (TM : Tables112More) {X L : Subgroup G} (hL : GLAPCompon
       rw [hRbar]
       exact ⟨w, hZR hw, rfl⟩
     refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-    rw [card_center_eq, card_center_eq, hZ3', i112v_card_center_eq_three hRcard hRna]
+    rw [card_inf_centralizer_eq_card_center, card_inf_centralizer_eq_card_center, hZ3', i112v_card_center_eq_three hRcard hRna]
 
 theorem input11_2Ext_of_tables (T : Tables112) (TL : TableL2) (TT : Tables112Types)
     (TM : Tables112More) : UniquenessMaximal.Input11_2Ext := by
@@ -125,7 +126,7 @@ theorem input11_2Ext_of_tables (T : Tables112) (TL : TableL2) (TT : Tables112Typ
       rcases hcZ with h3' | ⟨h9, -, hC, -⟩
       · exact Or.inl h3'
       · exact Or.inr ⟨h9, hC⟩
-    · exact i112v_ext_sylow TM hL (i116e_isQuasisimple hQcore hLbar) (isKGroup_of_le hQK _) hZ3'
+    · exact i112v_ext_sylow TM hL (i116e_isQuasisimple hQcore hLbar) (Open.IsKGroup.subgroup hQK _) hZ3'
         ht5 hRL hR3 hRmax
 
 end CFSG.HardMathSupport.Solomon.Coordinator

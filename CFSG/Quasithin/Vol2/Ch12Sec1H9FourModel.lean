@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.H9Four
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9Conj
+import CFSG.Shared.Certificates.Data.H9Four
 
 public section
 
@@ -217,9 +218,6 @@ theorem Elt.sem_mem {e : Elt} (he : e.valid = true) : e.sem ∈ modelM4 := ⟨e,
 theorem sub_le_modelM4 {gs : List Elt} (hv : ∀ g ∈ gs, g.valid = true) : sub gs ≤ modelM4 :=
   (Subgroup.closure_le _).mpr fun _ ⟨g, hg, h⟩ => h ▸ Elt.sem_mem (hv g hg)
 
-theorem elems_cons (g : Elt) (gs : List Elt) :
-    elems (g :: gs) = elems gs ++ (elems gs).map (Elt.mul g) := rfl
-
 theorem one_mem_elems (gs : List Elt) : Elt.one ∈ elems gs := by
   induction gs with
   | nil => simp [elems]
@@ -331,10 +329,6 @@ theorem card_sub {gs : List Elt} (hv : ∀ g ∈ gs, g.valid = true)
   rw [← SetLike.coe_sort_coe, h1, Nat.card_coe_set_eq, hinj.ncard_image]
   rw [show {e | e ∈ elems gs} = ((elems gs).toFinset : Set Elt) by ext; simp,
     Set.ncard_coe_finset, List.toFinset_card_of_nodup hnd]
-
-theorem pt_mul_self (w : Pt) : w * w = 1 := by
-  have h : ∀ a : ZMod 2, a + a = 0 := by decide
-  refine Prod.ext ?_ ?_ <;> funext i <;> exact h _
 
 theorem mem_fixV_sub {gs : List Elt} (hv : ∀ g ∈ gs, g.valid = true) (w : Pt) :
     w ∈ fixV (sub gs) ↔ ∀ g ∈ gs, g.act w = w := by
@@ -510,7 +504,7 @@ theorem spanList_eq_spanG (S : List Pt) : spanList S = spanG S := by
 theorem mem_spanList (S : List Pt) :
     (∀ w, w ∈ spanList S ↔ w ∈ Subgroup.closure {x | x ∈ S}) ∧ (spanList S).Nodup := by
   rw [spanList_eq_spanG]
-  exact mem_spanG pt_mul_self S
+  exact mem_spanG KC.H9Four.Masks.mul_self_pt S
 
 theorem card_closure_eq_spanList (S : List Pt) :
     Nat.card (Subgroup.closure {x | x ∈ S}) = (spanList S).length :=
@@ -567,7 +561,7 @@ theorem exists_rep_of {R : List (List Elt)} (hnil : [] ∈ R) (hgoodR : ∀ gs �
   | _ k ih =>
   by_cases hbot : A = ⊥
   · exact ⟨[], hnil, 1, modelM4.one_mem, by rw [hbot, sub_nil, H9Conj.conjAut_one]⟩
-  have hAp : IsPGroup 2 ↥A := isPGroup_of_isElemAbelian2 hA
+  have hAp : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA
   have hAc := card_eq_two_pow_of_isPGroup hAp
   have hr : 1 ≤ rk ↥A := by
     by_contra h0
@@ -595,7 +589,7 @@ theorem exists_rep_of {R : List (List Elt)} (hnil : [] ∈ R) (hgoodR : ∀ gs �
     rw [h] at hAB
     have : 0 < Nat.card A := Nat.card_pos
     omega
-  obtain ⟨x, hxA, hxB⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hBA hBneA)
+  obtain ⟨x, hxA, hxB⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hBA hBneA)
   set x' := m⁻¹ * x * m with hx'
   have hsubB : sub gs = conjAut (K.map A.subtype) m⁻¹ := by
     rw [hBm, conjAut_conj_inv']

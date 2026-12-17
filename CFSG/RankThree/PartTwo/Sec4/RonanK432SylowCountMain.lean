@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432SylowCount
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432SylowCountP27
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432SylowCenter
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.CharacterTheory.Wreathed.CentralSL2.SemilinearInvolutions
 
 public section
 
@@ -23,23 +25,6 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem orderOf_eq_orderOf_of_isConj {a b : G} (h : IsConj a b) : orderOf a = orderOf b := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  exact (MulEquiv.orderOf_eq (MulAut.conj c) a).symm
-
-theorem card_centralizer_eq_of_isConj [Finite G] {a b : G} (h : IsConj a b) :
-    Nat.card (Subgroup.centralizer ({a} : Set G)) =
-      Nat.card (Subgroup.centralizer ({b} : Set G)) := by
-  have h1 := ncard_conjugatesOf_mul_card_centralizer a
-  have h2 := ncard_conjugatesOf_mul_card_centralizer b
-  rw [h.conjugatesOf_eq] at h1
-  have hpos : 0 < (conjugatesOf b).ncard := by
-    rcases Nat.eq_zero_or_pos (conjugatesOf b).ncard with h0 | h0
-    · rw [h0, zero_mul] at h2
-      exact absurd h2.symm Nat.card_pos.ne'
-    · exact h0
-  exact Nat.eq_of_mul_eq_mul_left hpos (h1.trans h2.symm)
-
 end Generic
 
 namespace SylowThreeData
@@ -52,7 +37,7 @@ theorem isConj_of_central (hD : SylowThreeData G xA xB g' m) (P : Sylow 3 G) {u 
   · exact h
   · exfalso
     have hcu : Nat.card (Subgroup.centralizer ({u} : Set G)) = 9 * m :=
-      (card_centralizer_eq_of_isConj h).symm.trans hD.centB
+      (Wreathed.CentralSL2.card_centralizer_of_isConj h).symm.trans hD.centB
     have hle : (P : Subgroup G) ≤ Subgroup.centralizer ({u} : Set G) := fun q hq =>
       Subgroup.mem_centralizer_singleton_iff.2 (huc q hq)
     have h27 : 27 ∣ Nat.card (Subgroup.centralizer ({u} : Set G)) :=
@@ -73,10 +58,10 @@ theorem ncard_pow_three_eq (hD : SylowThreeData G xA xB g' m) (P : Sylow 3 G) :
   have hone : (1 : G) ∉ {y : G | y ∈ (P : Subgroup G) ∧ IsConj xA y} ∪
       {y : G | y ∈ conjugatesOf xB ∧ y ∈ (P : Subgroup G)} := by
     rintro (⟨-, hA⟩ | ⟨hB, -⟩)
-    · have := orderOf_eq_orderOf_of_isConj hA
+    · have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hA
       rw [hD.orderA, orderOf_one] at this
       omega
-    · have := orderOf_eq_orderOf_of_isConj (show IsConj xB 1 from hB)
+    · have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (show IsConj xB 1 from hB)
       rw [hD.orderB, orderOf_one] at this
       omega
   have hset : {y : G | y ∈ (P : Subgroup G) ∧ y ^ 3 = 1} =
@@ -95,11 +80,11 @@ theorem ncard_pow_three_eq (hD : SylowThreeData G xA xB g' m) (P : Sylow 3 G) :
     · rintro (rfl | ⟨hyP, h⟩ | ⟨h, hyP⟩)
       · exact ⟨(P : Subgroup G).one_mem, one_pow 3⟩
       · refine ⟨hyP, ?_⟩
-        rw [← hD.orderA, orderOf_eq_orderOf_of_isConj h]
+        rw [← hD.orderA, EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class h]
         exact pow_orderOf_eq_one y
       · refine ⟨hyP, ?_⟩
         have h3 : orderOf y = 3 := by
-          rw [← orderOf_eq_orderOf_of_isConj (show IsConj xB y from h), hD.orderB]
+          rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (show IsConj xB y from h), hD.orderB]
         rw [← h3]
         exact pow_orderOf_eq_one y
   rw [hset, Set.ncard_insert_of_notMem hone (Set.toFinite _),
@@ -120,7 +105,7 @@ theorem exists_noncentral (hD : SylowThreeData G xA xB g' m) (P : Sylow 3 G) :
     have hpos : 0 < Nat.card {y : G // y ∈ conjugatesOf xB ∧ y ∈ P} := by omega
     obtain ⟨⟨y, hyB, hyP⟩⟩ := (Nat.card_pos_iff.1 hpos).1
     have hyo : orderOf y = 3 := by
-      rw [← orderOf_eq_orderOf_of_isConj (show IsConj xB y from hyB), hD.orderB]
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (show IsConj xB y from hyB), hD.orderB]
     have hyc : ∀ q ∈ (P : Subgroup G), q * y = y * q := fun q hq =>
       congrArg Subtype.val (hab ⟨q, hq⟩ ⟨y, hyP⟩)
     exact hD.disj ((hD.isConj_of_central P hyo hyc).trans (show IsConj xB y from hyB).symm)
@@ -141,7 +126,7 @@ theorem exists_noncentral (hD : SylowThreeData G xA xB g' m) (P : Sylow 3 G) :
   have hA2 : {y : G | y ∈ (P : Subgroup G) ∧ IsConj xA y}.ncard ≤ 2 := by
     have hone : (1 : G) ∉ {y : G | y ∈ (P : Subgroup G) ∧ IsConj xA y} := by
       rintro ⟨-, hA⟩
-      have := orderOf_eq_orderOf_of_isConj hA
+      have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hA
       rw [hD.orderA, orderOf_one] at this
       omega
     have hsub : insert (1 : G) {y : G | y ∈ (P : Subgroup G) ∧ IsConj xA y} ⊆

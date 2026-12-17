@@ -15,13 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw
   Nat.beq gs.toArray.size g && allN g fun k =>
     Nat.beq gs.toArray[k]!.size n && bindListFromK gs.toArray[k]!.toList w (G k) 0
 
-theorem bindA_eq {A : Array Nat} {n w P : Nat}
-    (h : (Nat.beq A.size n && bindListFromK A.toList w P 0) = true) : A = unpack n w P := by
-  rw [Bool.and_eq_true] at h
-  have e := toArray_eq_of_bindListFromK h.2
-  rw [Array.toArray_toList, Array.length_toList, Nat.eq_of_beq_eq_true h.1] at e
-  exact e
-
 theorem bindL_get {gs : List (Array Nat)} {n w g : Nat} {G : Nat → Nat}
     (h : bindL gs n w g G = true) :
     gs.toArray.size = g ∧ ∀ k < g, gs.toArray[k]! = unpack n w (G k) := by

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.ChengHeldPropsK
 public import CFSG.Certificates.Kernel.ChengHeldS2Bind
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -16,8 +17,6 @@ open CFSG.KC.ChengHeldS2
 
 variable {n w : ℕ} {gens : Array Tab} {E : Enum} {p : ℕ → Equiv.Perm (Fin n)} {T PL G : ℕ → ℕ}
   {IXP IVP : ℕ}
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem bindW_parts (h : bindW n w T PL IXP IVP = true) {a : ℕ} (ha : a < n) :
     pg w (mask w) IXP a < n ∧ pg w (mask w) (T (pg w (mask w) IXP a)) 0 = a ∧
@@ -61,13 +60,13 @@ theorem bound_of (hd : RegData n gens E p) (hgs : gens.size = 7)
     unfold gW
     by_cases hj : j < 7
     · rw [ite_eq_left hj, getElem!_pos _ _ (by simpa [hgs] using hj), Array.getElem_map,
-        ← getElem!_pos gens j (by rw [hgs]; exact hj), (hG.2 j hj).1, unpack_get' hn]
+        ← getElem!_pos gens j (by rw [hgs]; exact hj), (hG.2 j hj).1, SporSch.unpack_getT hn]
     · rw [ite_eq_right hj, getElem!_neg _ _ (by simpa [hgs] using hj)]
       rfl
   · unfold oW
     by_cases hi : i < n
     · change (E.tabs.map fun t => t[0]!)[i]! = _
-      rw [ite_eq_left hi, hd.order_get hi, tabs_get hE hi, unpack_get' hn]
+      rw [ite_eq_left hi, hd.order_get hi, tabs_get hE hi, SporSch.unpack_getT hn]
     · rw [ite_eq_right hi, getElem!_neg _ _ (by rw [hT.size_order]; exact hi)]
       rfl
   · change (E.par.map fun q => (E.tabs[q]!)[0]!)[i]! = _
@@ -78,7 +77,7 @@ theorem bound_of (hd : RegData n gens E p) (hgs : gens.size = 7)
         subst hE
         rw [penumRec_eq, getElem!_pos _ _ (by simpa using hi), Array.getElem_ofFn]
       have hpl := (bindW_parts hb hi).2.2.2.2
-      rw [ite_eq_left hi, hp, tabs_get hE hpl, unpack_get' hn]
+      rw [ite_eq_left hi, hp, tabs_get hE hpl, SporSch.unpack_getT hn]
     · have hp : E.par[i]! = 0 := by
         subst hE
         rw [penumRec_eq, getElem!_neg _ _ (by simpa using hi)]
@@ -170,7 +169,7 @@ theorem isHom_of (hB : Bound M n w T PL G IXP IVP) {a : Array ℕ} {P : ℕ} (ha
   rw [beq_iff_eq, hB.m_eq, hB.m_eq, hP, hP, hP, mW_row hx hy,
     mW_row (ltW_spec hlt hx) (ltW_spec hlt hy)]
   have h1 := allN_spec hh x hx
-  rw [strictB_eq, strictB_eq] at h1
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h1
   exact Nat.eq_of_beq_eq_true (allN_spec h1 y hy)
 
 theorem isInvolAut_of (hB : Bound M n w T PL G IXP IVP) {a : Array ℕ} {P : ℕ} (ha : a.size = n)

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorus
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GroupTheory.PCore.SubgroupCore
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public noncomputable section
 
@@ -60,7 +61,7 @@ theorem exists_orthogonal_marking
     let : Field K := hField
     let : Finite K := hFinite
     have hK : Nat.card K = 2 := by simpa only [hn, pow_one] using hcard
-    let : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+    let : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
       (f := 1) (by simpa using hK)
     let Q := TableBOrth.qPlusForm K lab.rank
     let e := OrthTorus.rPlusEquiv K (show 1 ≤ lab.rank by omega)
@@ -104,7 +105,7 @@ theorem exists_orthogonal_marking
     let : Field K := hField
     let : Finite K := hFinite
     have hK : Nat.card K = 2 := by simpa only [hn, pow_one] using hcard
-    let : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+    let : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
       (f := 1) (by simpa using hK)
     let Q := TableBOrth.qMinusForm K (lab.rank - 1) b c
     let e := OrthTorus.rMinusEquiv K (lab.rank - 1) b c
@@ -218,7 +219,7 @@ theorem exists_orthogonal_full_image
   let : AddCommGroup V := hAdd
   let : Module K V := hMod
   let : FiniteDimensional K V := hFinDim
-  have hconj := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   let E := (ggBeta L θ hN).range.comap (MulAut.conj : ↥(orthDerived Q) →* MulAut _)
   have hmap : E.map (MulAut.conj : ↥(orthDerived Q) →* MulAut _) =
       (ggBeta L θ hN).range := Subgroup.map_comap_eq_self hinner
@@ -296,7 +297,7 @@ theorem card_automizer_eq_original_image
     Nat.card (ggAutomizer ((J.subgroupOf L).map (ggQuotHom θ)) E) =
       Nat.card (ggAutomizer ((J.subgroupOf L).map (MulAut.conj : L →* MulAut L))
         (ggGamma L hN).range) := by
-  have hf := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hf := conj_injective_of_center_bot hZ
   have hcard : Nat.card (ggAutomizer
       (((J.subgroupOf L).map (ggQuotHom θ)).map (MulAut.conj : R →* MulAut R))
       (ggBeta L θ hN).range) = Nat.card (ggAutomizer ((J.subgroupOf L).map (ggQuotHom θ)) E) := by

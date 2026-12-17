@@ -6,6 +6,8 @@ public import CFSG.Sporadic.Schreier.TitsCert
 import CFSG.Sporadic.Schreier.TitsOuter
 import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3InvolveCore
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem sylowSq_of_isTitsGroup {K : Type} [Group K] [Finite K] (hK : IsTitsGroup
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   intro T
   have h := card_of_isTitsGroup hK
-  exact card_sylow_eq_pow_of_card_eq (k := 2) (m := 718848) (by rw [h]; norm_num)
+  exact sylow_card_of (n := 2) (m := 718848) (by rw [h]; norm_num)
     (by norm_num) T
 
 end CFSG.AGLEmbedding.KFactProofs.SmallIdent

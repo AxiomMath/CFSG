@@ -95,8 +95,8 @@ private theorem isL34Type_and_center_dvd_of_mulEquiv {Y Z : Type*} [Group Y] [Gr
       CFSG.LocalAnalysis.GLTheoremB.IsSLThreeFour Z) ∧
       Nat.card (Subgroup.center Z) ∣ 3 := by
   refine ⟨hY.imp
-    (CFSG.HardMathSupport.Solomon.Coordinator.i271h_isLThreeFour_of_mulEquiv e)
-    (CFSG.HardMathSupport.Solomon.Coordinator.i271h_isSLThreeFour_of_mulEquiv e), ?_⟩
+    (HardMathSupport.Solomon.Coordinator.I28_8.isLThreeFour_of_equiv e)
+    (GLTheoremB.MovingAround.sec9_isSLThreeFour_of_mulEquiv e), ?_⟩
   rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
   exact hZ
 

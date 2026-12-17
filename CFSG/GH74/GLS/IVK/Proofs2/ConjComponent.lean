@@ -2,6 +2,10 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,25 +16,6 @@ open scoped commutatorElement
 namespace ConjComponent
 
 variable {H : Type*} [Group H]
-
-theorem exists_mul_of_mem_sup {A B : Subgroup H} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : H}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup H :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        have := hc a' ha' b hb
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← this]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, one_mem A, 1, one_mem B, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, hc a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  exact (sup_le (fun a ha => ⟨a, ha, 1, one_mem B, by simp⟩)
-    (fun b hb => ⟨1, one_mem A, b, hb, by simp⟩) : A ⊔ B ≤ S) hx
 
 theorem mem_zpowers_of_central {A : Subgroup H} {z : H} (hperf : ⁅A, A⁆ = A)
     (hn : ∀ N : Subgroup H, N ≤ A → (∀ x ∈ A, ∀ n ∈ N, x * n * x⁻¹ ∈ N) →
@@ -58,7 +43,7 @@ theorem mem_of_commute_sup {A B : Subgroup H} {z : H} (hc : ∀ a ∈ A, ∀ b �
     (hzA : Subgroup.zpowers z ≤ A)
     (hZ : ∀ b ∈ B, (∀ c ∈ B, b * c = c * b) → b ∈ Subgroup.zpowers z)
     {x : H} (hx : x ∈ A ⊔ B) (hxB : ∀ c ∈ B, x * c = c * x) : x ∈ A := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   have hbZ : b ∈ Subgroup.zpowers z := by
     refine hZ b hb fun c hcB => ?_
     have h1 := hxB c hcB
@@ -72,7 +57,7 @@ theorem mem_of_commute_sup {A B : Subgroup H} {z : H} (hc : ∀ a ∈ A, ∀ b �
 
 theorem conj_mem_of_mem_sup {A B : Subgroup H} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : H}
     (hx : x ∈ A ⊔ B) {y : H} (hy : y ∈ B) : x * y * x⁻¹ ∈ B := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   have h1 := hc a ha (b * y * b⁻¹) (mul_mem (mul_mem hb hy) (inv_mem hb))
   have : a * b * y * (a * b)⁻¹ = b * y * b⁻¹ :=
     calc a * b * y * (a * b)⁻¹ = (a * (b * y * b⁻¹)) * a⁻¹ := by group
@@ -80,24 +65,6 @@ theorem conj_mem_of_mem_sup {A B : Subgroup H} (hc : ∀ a ∈ A, ∀ b ∈ B, a
       _ = b * y * b⁻¹ := by group
   rw [this]
   exact mul_mem (mul_mem hb hy) (inv_mem hb)
-
-theorem commutatorElement_mul_left {u a y : H} (hua : Commute u a) (huy : Commute u y) :
-    ⁅u * a, y⁆ = ⁅a, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : Commute u (a * y * a⁻¹) := (hua.mul_right huy).mul_right hua.inv_right
-  calc u * a * y * (u * a)⁻¹ * y⁻¹ = (u * (a * y * a⁻¹)) * u⁻¹ * y⁻¹ := by group
-    _ = ((a * y * a⁻¹) * u) * u⁻¹ * y⁻¹ := by rw [h1.eq]
-    _ = a * y * a⁻¹ * y⁻¹ := by group
-
-theorem commutatorElement_mul_right {v a b : H} (hva : Commute v a) (hvb : Commute v b) :
-    ⁅a, v * b⁆ = ⁅a, b⁆ := by
-  rw [← commutatorElement_inv (v * b) a, commutatorElement_mul_left hvb hva,
-    commutatorElement_inv]
-
-theorem commutatorElement_mul_mul {u v a b : H} (hua : Commute u a) (hub : Commute u b)
-    (huv : Commute u v) (hva : Commute v a) (hvb : Commute v b) :
-    ⁅u * a, v * b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left hua (huv.mul_right hub), commutatorElement_mul_right hva hvb]
 
 theorem eq_or_eq_of_commute [Finite H] {K₁ K₂ : Subgroup H} {z : H}
     (hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) (hinter : K₁ ⊓ K₂ = Subgroup.zpowers z)
@@ -127,7 +94,7 @@ theorem eq_or_eq_of_commute [Finite H] {K₁ K₂ : Subgroup H} {z : H}
     intro w hw k hk
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     refine (Commute.zpow_left ?_ m).eq
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hk
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hk
     have h1 := hcomm a ha z (hzK₂ (Subgroup.mem_zpowers z))
     have h2 := hcomm z (hzK₁ (Subgroup.mem_zpowers z)) b hb
     show z * (a * b) = a * b * z
@@ -166,7 +133,7 @@ theorem eq_or_eq_of_commute [Finite H] {K₁ K₂ : Subgroup H} {z : H}
             have := map_commutatorElement (MulAut.conj n) c₁ c₂
             simp only [MulAut.conj_apply] at this
             rw [this, e₁, e₂]
-            exact commutatorElement_mul_mul (hzK _ hw₁ c₁ (Subgroup.mem_sup_right hc₁))
+            exact commutatorElement_central_mul (hzK _ hw₁ c₁ (Subgroup.mem_sup_right hc₁))
               (hzK _ hw₁ c₂ (Subgroup.mem_sup_right hc₂))
               (hzK _ hw₁ _ (Subgroup.mem_sup_right (hzK₂ hw₂)))
               (hzK _ hw₂ c₁ (Subgroup.mem_sup_right hc₁))

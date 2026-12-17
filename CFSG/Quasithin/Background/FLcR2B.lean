@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.FLcR2Grp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -52,7 +55,7 @@ theorem Ebk_normal {i : ℕ} (hi : 1 ≤ i) (hin : i + 1 < n) {P Q : Fin n} (hP 
     (hQ : Q.val = i) :
     parab (L ⊔ S) n W i ≤ Subgroup.normalizer ((D.Ebk hi hin hP hQ : Subgroup G) : Set G) := by
   have hne : P ≠ Q := fun h => by rw [h] at hP; omega
-  refine le_normalizer_of_conj_mem fun p hp e he => ?_
+  refine CFSG.le_normalizer_of_conj fun p hp e he => ?_
   obtain ⟨he₁, le, hde, hbe⟩ := he
   obtain ⟨lp, cp, hcp, hpl⟩ := D.decomp (mem_parab.1 hp).1
   have hdp : Dec L S UL p lp := ⟨cp, hcp, hpl⟩
@@ -69,7 +72,7 @@ theorem Ebk_normal {i : ℕ} (hi : 1 ≤ i) (hin : i + 1 < n) {P Q : Fin n} (hP 
 
 theorem Ebk_isPGroup {i : ℕ} (hi : 1 ≤ i) (hin : i + 1 < n) {P Q : Fin n} (hP : P.val + 1 = i)
     (hQ : Q.val = i) : IsPGroup 2 ↥(D.Ebk hi hin hP hQ) := by
-  refine isPGroup_two_of_forall fun x hx => ?_
+  refine isPGroup_of_forall_pow fun x hx => ?_
   obtain ⟨hx₁, l, hd, hb⟩ := hx
   exact D.two_elt_of_blk hi hin hP hQ hx₁ hd hb
 

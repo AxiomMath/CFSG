@@ -10,6 +10,9 @@ public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.RingTheory.Adjoin.Basic
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Factorization
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -69,16 +72,6 @@ theorem natDegree_le_finrank_of_aeval_eq_zero [FiniteDimensional F M] (N : Submo
     have := congrArg (fun q : F[X] => q.coeff i) h0
     simpa [hhdef, finsetSum_coeff, coeff_C_mul_X_pow, Fin.val_inj] using this
   simpa using hli.fintype_card_le_finrank
-
-theorem coe_aeval_restrict_apply {A : Module.End F M} {N : Submodule F M}
-    (hA : ∀ x ∈ N, A x ∈ N) (q : F[X]) (x : N) :
-    ((aeval (A.restrict hA) q x : N) : M) = aeval A q x := by
-  induction q using Polynomial.induction_on' with
-  | add q r hq hr => simp only [map_add, LinearMap.add_apply, Submodule.coe_add, hq, hr]
-  | monomial n a =>
-    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply,
-      Submodule.coe_smul]
-    rw [Module.End.pow_restrict n hA, LinearMap.coe_restrict_apply]
 
 theorem commute_aeval_of_commute {A B : Module.End F M} (h : Commute A B) (q : F[X]) :
     Commute A (aeval B q) := by
@@ -261,15 +254,6 @@ theorem isCompl_centralFixed_centralImage (hp2 : p ≠ 2) (hTp : ρ z ^ p = 1) :
   rw [sup_ker_aeval_eq_ker_aeval_mul_of_coprime _ hcop, mul_comm, map_mul, aeval_X_sub_one,
     aeval_cyclotomic_mul_sub_one, hTp, sub_self, LinearMap.ker_zero]
 
-theorem exists_pow_pow_eq_self {G : Type*} [Monoid G] {g : G} (hg : g ^ p = 1) {m : ℕ}
-    (hm : ¬ p ∣ m) : ∃ n : ℕ, (g ^ m) ^ n = g := by
-  have hcop : Nat.Coprime m p :=
-    Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hp.out).2 hm)
-  obtain ⟨n, -, hn⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hp.out.one_lt
-  refine ⟨n, ?_⟩
-  rw [← pow_mul, ← Nat.div_add_mod (m * n) p, hn, pow_add, pow_mul, hg, one_pow, one_mul,
-    pow_one]
-
 theorem sum_pow_apply_eq_zero (hp2 : p ≠ 2) (hTp : ρ z ^ p = 1) {u : Q} (hu : Commute u z)
     (hup : u ^ p = 1) (hzu : ∃ n : ℕ, u ^ n = z) {w : V} (hw : w ∈ centralImage ρ z) :
     ∑ i ∈ Finset.range p, (ρ u ^ i) w = 0 := by
@@ -342,7 +326,7 @@ theorem coe_centralImageOp_apply (w : centralImage ρ z) :
 theorem aeval_centralImageOp_cyclotomic (hp2 : p ≠ 2) (hTp : ρ z ^ p = 1) :
     aeval (centralImageOp ρ z) (cyclotomic p (ZMod 2)) = 0 := by
   refine LinearMap.ext fun w => Subtype.ext ?_
-  have h := coe_aeval_restrict_apply (mapsTo_centralImage (Commute.refl (ρ z)))
+  have h := StandardType.OrdPNS.coe_aeval_restrict_apply (mapsTo_centralImage (Commute.refl (ρ z)))
     (cyclotomic p (ZMod 2)) w
   have hw : (w : V) ∈ LinearMap.ker (aeval (ρ z) (cyclotomic p (ZMod 2))) := by
     rw [← centralImage_eq_ker_cyclotomic hp2 hTp]

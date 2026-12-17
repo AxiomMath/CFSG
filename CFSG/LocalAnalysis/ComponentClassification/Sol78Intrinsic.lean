@@ -23,25 +23,6 @@ noncomputable def generalizedFittingEquiv (hnonab : ∃ a b : X, a * b ≠ b * a
   (MulEquiv.subgroupCongr (SmallLocal.simple_generalized_fitting_self_local X hnonab).2.2.2.2).trans
     Subgroup.topEquiv
 
-omit [Finite X] [IsSimpleGroup X] in
-theorem open_isSubnormal_of_isPComponent' {C J : Subgroup X} (hJC : J ≤ C)
-    (hJ : IsPComponent 2 (J.subgroupOf C)) : Open.IsSubnormal J C := by
-  obtain ⟨-, -, hsub, -, -⟩ := hJ
-  have h := Components.chain_of_mathlib_subnormal hsub
-  have hmap : ∀ {H K : Subgroup C}, Open.IsSubnormal H K →
-      Open.IsSubnormal (H.map C.subtype) (K.map C.subtype) := by
-    intro H K hHK
-    induction hHK with
-    | refl H => exact .refl _
-    | @step H M K hHM hn _ ih =>
-      refine .step (map_mono hHM) ?_ ih
-      rw [normal_subgroupOf_iff (map_mono hHM)]
-      rintro _ _ ⟨h, hh, rfl⟩ ⟨m, hm, rfl⟩
-      exact ⟨m * h * m⁻¹, (normal_subgroupOf_iff hHM).mp hn h m hh hm, by simp⟩
-  have h' := hmap h
-  rwa [subgroupOf_map_subtype, inf_eq_left.mpr hJC, ← MonoidHom.range_eq_map,
-    range_subtype] at h'
-
 theorem sporadic_of_isDoublePair_of_mem (h2An : GSThmB.Solomon2AnInput)
     (hCI : GSLit.ClassicalInvolutionInput) (hS : SolAltLit.SchurAlternatingMultiplierInput)
     (hnonab : ∃ a b : X, a * b ≠ b * a) (hU : ¬ OutcomeLocal.UOutcome X) {x : X}
@@ -60,7 +41,7 @@ theorem sporadic_of_isDoublePair_of_mem (h2An : GSThmB.Solomon2AnInput)
       exact pRank_two_le_one_of_alternating_seven hZ2 e
     have hA : IsQuasisimple (L ⧸ CFSG.oddCore L) :=
       LocalCores.isQuasisimple_of_mulEquiv
-        (QuotientGroup.quotientMulEquivOfEq (oddCore_eq_pPrimeCore L)).symm hq
+        (QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two L)).symm hq
     obtain ⟨-, -, -, -, -, -, r, hr, hSJ, -⟩ :=
       UnbalancedGS.rank_one_quasisimple_odd_core_quotient_central_cover.{0, 0} hrank hA
     obtain ⟨S⟩ : Nonempty (Sylow 2 L) := inferInstance
@@ -74,7 +55,7 @@ theorem sporadic_of_isDoublePair_of_mem (h2An : GSThmB.Solomon2AnInput)
       obtain ⟨a, b, hab⟩ := hnonab
       exact ⟨eF.symm a, eF.symm b, fun h => hab (by simpa using congrArg eF h)⟩
     have hcore : Open.classicalInvolutionOddCore L = pPrimeCore 2 L :=
-      oddCore_eq_pPrimeCore L
+      BMCase.gmat_oddCore_eq_pPrimeCore_two L
     have hwit : Open.classicalInvolutionWitness L := by
       refine .inr ?_
       have key : ∀ (N : Subgroup L) [N.Normal], N = pPrimeCore 2 L →
@@ -84,7 +65,7 @@ theorem sporadic_of_isDoublePair_of_mem (h2An : GSThmB.Solomon2AnInput)
         subst hN
         exact ⟨⟨hq.1.commutator_eq_top, hq.2.1⟩, hZ2, ⟨e⟩⟩
       exact key _ hcore
-    have hout := (hCI X hFnonab x hx L hxL (open_isSubnormal_of_isPComponent' hLx hL) S
+    have hout := (hCI X hFnonab x hx L hxL (GSThmB.open_isSubnormal_of_isPComponent' hLx hL) S
       ⟨r, hr, ⟨eS⟩⟩).1 hwit
     rcases hout with h | h
     · exact absurd (Or.inl ((ClassicalInvolution.oddLieType_congr

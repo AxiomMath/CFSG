@@ -72,14 +72,14 @@ private theorem centralizer_pCore_le {G : Type} [Group G] {L : Subgroup G} [Fini
     Subgroup.centralizer ((CFSG.pCore 2 ↥L : Subgroup ↥L) : Set ↥L) ≤
       CFSG.pCore 2 ↥L := by
   intro x hx
-  rw [← CFSG.mem_openPCoreOf_iff]
+  rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
   have hmem : (x : G) ∈ L ⊓ Subgroup.centralizer (pCoreOf 2 L : Set G) := by
     refine Subgroup.mem_inf.mpr ⟨x.2, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro q hq
     have hqL : q ∈ L := CFSG.openPCoreOf_le 2 L hq
     have hqH : (⟨q, hqL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L :=
-      (CFSG.mem_openPCoreOf_iff _).mp hq
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp hq
     have hcxy := Subgroup.mem_centralizer_iff.mp hx ⟨q, hqL⟩ hqH
     simpa using congrArg Subtype.val hcxy
   exact hc hmem
@@ -107,7 +107,7 @@ private theorem card_centralizer_pCore_ge {G : Type} [Group G] {L T : Subgroup G
       ↥(CFSG.pCore 2 ↥L ⊓
         Subgroup.centralizer ((T.subgroupOf L : Subgroup ↥L) : Set ↥L)) := fun y =>
     ⟨⟨(y.1 : G), CFSG.openPCoreOf_le 2 L y.2.1⟩,
-      Subgroup.mem_inf.mpr ⟨(CFSG.mem_openPCoreOf_iff _).mp y.2.1,
+      Subgroup.mem_inf.mpr ⟨(RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp y.2.1,
         Subgroup.mem_centralizer_iff.mpr fun s hs => by
           exact Subtype.ext (Subgroup.mem_centralizer_iff.mp y.2.2 (s : G) hs)⟩⟩
   have hinj : Function.Injective f := by
@@ -301,11 +301,6 @@ private theorem sylow_image_sq_eq_one {H : Type} [Group H] [Finite H] {n : ℕ}
   exact CFSG.GH74.GLS.Stage1.Thm3.Sec6.G2Syl.sl2_sq_eq_one_of_char_two
     (CharP.cast_eq_zero (GaloisField 2 n) 2) (ψ t) hpow
 
-private theorem not_two_dvd_index_of_isSylowTwoOf_top {H : Type} [Group H] {S : Subgroup H}
-    (hS : IsSylowTwoOf S (⊤ : Subgroup H)) : ¬ 2 ∣ S.index := by
-  rw [← Subgroup.relIndex_top_right]
-  exact hS.2.2
-
 private theorem sylow_image_mul_index {H : Type} [Group H] [Finite H] {n : ℕ} (hn : 1 ≤ n)
     {S : Subgroup H} (hS : IsSylowTwoOf S (⊤ : Subgroup H))
     {ψ : H →* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)}
@@ -320,7 +315,7 @@ private theorem sylow_image_mul_index {H : Type} [Group H] [Finite H] {n : ℕ} 
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have := CFSG.pCore_normal (p := 2) (G := H)
     exact IsPGroup.le_sylow_of_normal CFSG.pCore_isPGroup
-      (hS.2.1.toSylow (not_two_dvd_index_of_isSylowTwoOf_top hS))
+      (hS.2.1.toSylow (H13.NQCore.index_odd_of_isSylowTwoOf_top hS))
   have hkeq : (ψ.comp S.subtype).ker = (CFSG.pCore 2 H).subgroupOf S := by
     ext x
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.mem_subgroupOf, ← hψker,
@@ -387,7 +382,7 @@ private theorem eq_pow_of_mul_odd_index {A m n : ℕ} (hm : ¬ 2 ∣ m) (hn : 1 
   rw [Nat.factorization_mul (by rw [hk]; positivity) hm0,
     Nat.factorization_mul (by positivity : 2 ^ n ≠ 0) hqne] at hfac
   have hfac2 := congrArg (fun f : ℕ →₀ ℕ => f 2) hfac
-  simp only [Finsupp.add_apply, hAfac, hmodd, Nat.Prime.factorization_pow Nat.prime_two,
+  simp only [add_apply, hAfac, hmodd, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same, hqodd, add_zero] at hfac2
   rw [hk, hfac2]
 
@@ -398,7 +393,7 @@ private theorem sylow_image_card {H : Type} [Group H] [Finite H] {n : ℕ} (hn :
     (hquot : IsL2Quot n (oTwoQuot H))
     (hQHcard : Nat.card ↥(CFSG.pCore 2 H) = 2 ^ (2 * n)) :
     Nat.card ↥(S.map ψ) = 2 ^ n := by
-  have hSidx : ¬ 2 ∣ S.index := not_two_dvd_index_of_isSylowTwoOf_top hS
+  have hSidx : ¬ 2 ∣ S.index := H13.NQCore.index_odd_of_isSylowTwoOf_top hS
   obtain ⟨k, hk⟩ := IsPGroup.exists_card_eq (p := 2) (G := ↥(S.map ψ)) (hS.2.1.map ψ)
   exact eq_pow_of_mul_odd_index hSidx hn ⟨k, hk⟩
     (sylow_image_mul_index hn hS hψ hψker hquot hQHcard)

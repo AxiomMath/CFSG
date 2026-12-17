@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsSU
 public import CFSG.ClassicalGroups.Unitary.Form
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -30,9 +31,6 @@ theorem radCol_one : radCol (1 : SU σ (k + 2)) = 0 := by
 private theorem fin_succ_castSucc_mid (i : Fin k) :
     (Fin.succ (Fin.castSucc i) : Fin (k + 2)) = mid i := rfl
 
-private theorem fin_succ_last_last :
-    (Fin.succ (Fin.last k) : Fin (k + 2)) = Fin.last (k + 1) := rfl
-
 private theorem row_zero_mem_suRad {x : SU σ (k + 2)} (hx : x ∈ suRad σ k) (b : Fin (k + 2)) :
     mat σ (k + 2) x 0 b = if b = 0 then 1 else 0 := by
   rw [row_zero_of_commute (commute_of_mem (mem_suRad.mp hx).1), (mem_suRad.mp hx).2.1]
@@ -55,7 +53,7 @@ private theorem radCol_mul_apply {x y : SU σ (k + 2)} (hx : x ∈ suRad σ k)
     (hy : y ∈ suRad σ k) (j : Fin k) :
     mat σ (k + 2) (x * y) (mid j) 0 = radCol x j + radCol y j := by
   rw [map_mul, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_castSucc]
-  simp only [fin_succ_castSucc_mid, fin_succ_last_last]
+  simp only [fin_succ_castSucc_mid, CFSG.fin_succ_last_last]
   rw [radCol_apply, radCol_apply]
   have hy0 : mat σ (k + 2) y 0 0 = 1 := by
     have h := row_zero_mem_suRad hy 0
@@ -88,12 +86,12 @@ theorem radCol_inv {x : SU σ (k + 2)} (hx : x ∈ suRad σ k) : radCol x⁻¹ =
   rw [mul_inv_cancel, radCol_one] at h
   exact (neg_eq_of_add_eq_zero_right h.symm).symm
 
-private theorem mat_last_mid_apply (_hσ : ∀ c, σ (σ c) = c) {x : SU σ (k + 2)}
+public theorem mat_last_mid_apply (_hσ : ∀ c, σ (σ c) = c) {x : SU σ (k + 2)}
     (hx : x ∈ suRad σ k) (j : Fin k) :
     mat σ (k + 2) x (Fin.last (k + 1)) (mid j) = σ (radCol x (Fin.rev j)) := by
   have hxx := sum_mat_mul_mat x 0 (mid j)
   rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc] at hxx
-  simp only [fin_succ_castSucc_mid, fin_succ_last_last] at hxx
+  simp only [fin_succ_castSucc_mid, CFSG.fin_succ_last_last] at hxx
   have h00 : mat σ (k + 2) x 0 0 = 1 := by
     have h := row_zero_mem_suRad hx 0
     rwa [ite_eq_left rfl] at h
@@ -124,18 +122,13 @@ private theorem mat_last_mid_apply (_hσ : ∀ c, σ (σ c) = c) {x : SU σ (k +
   have h := congrArg (fun z => z + σ (radCol x (Fin.rev j))) hxx
   simpa [add_assoc, CharTwo.add_self_eq_zero] using h
 
-theorem mat_last_mid_of_mem_suRad (hσ : ∀ c, σ (σ c) = c) {x : SU σ (k + 2)}
-    (hx : x ∈ suRad σ k) (j : Fin k) :
-    mat σ (k + 2) x (Fin.last (k + 1)) (mid j) = σ (radCol x (Fin.rev j)) :=
-  mat_last_mid_apply hσ hx j
-
 private theorem mat_mul_last_zero (hσ : ∀ c, σ (σ c) = c) {x y : SU σ (k + 2)}
     (hx : x ∈ suRad σ k) (hy : y ∈ suRad σ k) :
     mat σ (k + 2) (x * y) (Fin.last (k + 1)) 0 =
       mat σ (k + 2) x (Fin.last (k + 1)) 0 + mat σ (k + 2) y (Fin.last (k + 1)) 0 +
         aform σ (radCol x) (radCol y) := by
   rw [map_mul, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_castSucc]
-  simp only [fin_succ_castSucc_mid, fin_succ_last_last]
+  simp only [fin_succ_castSucc_mid, CFSG.fin_succ_last_last]
   have hy0 : mat σ (k + 2) y 0 0 = 1 := by
     have h := row_zero_mem_suRad hy 0
     rwa [ite_eq_left rfl] at h
@@ -146,7 +139,7 @@ private theorem mat_mul_last_zero (hσ : ∀ c, σ (σ c) = c) {x y : SU σ (k +
     have h1 : ∀ i : Fin k, mat σ (k + 2) x (Fin.last (k + 1)) (mid i) *
         mat σ (k + 2) y (mid i) 0 = σ (radCol x (Fin.rev i)) * radCol y i := by
       intro i
-      rw [mat_last_mid_of_mem_suRad hσ hx i, radCol_apply y i]
+      rw [mat_last_mid_apply hσ hx i, radCol_apply y i]
     rw [Finset.sum_congr rfl (fun i _ => h1 i), aform_apply]
     refine Fintype.sum_equiv Fin.revPerm _ _ (fun a => ?_)
     rw [Fin.revPerm_apply, Fin.rev_rev]
@@ -281,7 +274,7 @@ private theorem mat_apply_last_of_radCol_eq_zero (hσ : ∀ c, σ (σ c) = c) {x
   have hlast0 : (Fin.last (k + 1) : Fin (k + 2)) ≠ 0 := by simp
   by_cases hb : b ∈ Set.range (mid (m := k))
   · obtain ⟨j, rfl⟩ := hb
-    rw [mat_last_mid_of_mem_suRad hσ hx j, h0, Pi.zero_apply, map_zero]
+    rw [mat_last_mid_apply hσ hx j, h0, Pi.zero_apply, map_zero]
     change (0 : F) = (1 : Matrix (Fin (k + 2)) (Fin (k + 2)) F) (Fin.last (k + 1)) (mid j) +
       single (Fin.last (k + 1)) (0 : Fin (k + 2))
         (mat σ (k + 2) x (Fin.last (k + 1)) 0) (Fin.last (k + 1)) (mid j)
@@ -398,52 +391,13 @@ theorem exists_mat_eq_submatrix_mid {x : SU σ (k + 2)}
     Matrix.mul_nonsing_inv _ hBu, Matrix.nonsing_inv_mul _ hBu⟩, hdet,
     isometry_submatrix_mid x hrow⟩, rfl⟩
 
-omit [CharP F 2] in
-private theorem conjTr_antidiag (n : ℕ) :
-    conjTr σ (antidiag n : Matrix (Fin n) (Fin n) F) = antidiag n := by
-  ext i j
-  simp only [conjTr, transpose_apply, Matrix.map_apply, antidiag, of_apply]
-  by_cases h : i = Fin.rev j
-  · have h' : j = Fin.rev i := by rw [h, Fin.rev_rev]
-    rw [ite_eq_left h, ite_eq_left h', map_one]
-  · have h' : j ≠ Fin.rev i := fun hh => h (by rw [hh, Fin.rev_rev])
-    rw [ite_eq_right h, ite_eq_right h', map_zero]
-
-private theorem det_antidiag_eq_one (n : ℕ) :
-    (antidiag n : Matrix (Fin n) (Fin n) F).det = 1 := by
-  have h : (antidiag n : Matrix (Fin n) (Fin n) F).det *
-      (antidiag n : Matrix (Fin n) (Fin n) F).det = 1 := by
-    rw [← Matrix.det_mul, antidiag_mul_self, Matrix.det_one]
-  have h2 : (antidiag n : Matrix (Fin n) (Fin n) F).det ^ 2 = (1 : F) ^ 2 := by
-    rw [pow_two, h, one_pow]
-  exact CharTwo.sq_inj.1 h2
-
 private theorem exists_antidiag_mem_SU (n : ℕ) :
     ∃ J : SU σ n, mat σ n J = antidiag n := by
   refine ⟨⟨⟨antidiag n, antidiag n, antidiag_mul_self n, antidiag_mul_self n⟩, ?_⟩, rfl⟩
-  refine mem_SU.mpr ⟨det_antidiag_eq_one n, ?_⟩
-  rw [conjTr_antidiag]
+  refine mem_SU.mpr ⟨KGPSU.det_antidiag_eq_one n, ?_⟩
+  rw [GGOppRadSpU.conjTr_antidiag]
   change (antidiag n : Matrix (Fin n) (Fin n) F) * antidiag n * antidiag n = antidiag n
   rw [Matrix.mul_assoc, antidiag_mul_self, Matrix.mul_one]
-
-omit [CharP F 2] in
-private theorem antidiag_mul_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) F) (i j : Fin n) :
-    ((antidiag n : Matrix (Fin n) (Fin n) F) * A) i j = A (Fin.rev i) j := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.rev i)]
-  · simp [antidiag]
-  · intro b _ hb
-    simp [antidiag, hb]
-  · simp
-
-omit [CharP F 2] in
-private theorem mul_antidiag_apply {n : ℕ} (A : Matrix (Fin n) (Fin n) F) (i j : Fin n) :
-    (A * (antidiag n : Matrix (Fin n) (Fin n) F)) i j = A i (Fin.rev j) := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.rev j)]
-  · simp [antidiag]
-  · intro b _ hb
-    have h : j ≠ Fin.rev b := fun h => hb (by rw [h, Fin.rev_rev])
-    simp [antidiag, h]
-  · simp
 
 omit [CharP F 2] in
 private theorem eMat_rev_zero_rev {y : Fin (k + 2) → F} (hy : y (Fin.last (k + 1)) = 0)
@@ -524,7 +478,7 @@ theorem exists_mem_suRad_radCol_eq (hσ : IsUnitaryInvolution σ) (θ : Fin k �
   have hentry : ∀ i j, mat σ (k + 2) M i j =
       CFSG.LieType.Steinberg.CentralExt.SUOddFieldThree.eMat σ y c (Fin.rev i) (Fin.rev j) := by
     intro i j
-    rw [hME, mul_antidiag_apply, antidiag_mul_apply]
+    rw [hME, HardMathSupport.Cooperstein.Coordinator.LieInput.mul_antidiag_apply, HardMathSupport.Cooperstein.Coordinator.LieInput.antidiag_mul_apply]
   refine ⟨M, ?_, ?_⟩
   · refine mem_suRad.mpr ⟨?_, ?_, ?_⟩
     · rw [Subgroup.mem_centralizer_singleton_iff]

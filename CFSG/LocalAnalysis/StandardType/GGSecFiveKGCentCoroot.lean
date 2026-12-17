@@ -23,10 +23,10 @@ private theorem coroot_torusElt_mem_sup {K : Type*} [Group K] {D : UniversalRoot
     PsiDiag.torusElt x j s ∈ D.rootGroup (Pi.single j 1) ⊔ D.rootGroup (-Pi.single j 1) := by
   have h1 : ∀ c, x (Pi.single j 1) c ∈
       D.rootGroup (Pi.single j 1) ⊔ D.rootGroup (-Pi.single j 1) := fun c =>
-    Subgroup.mem_sup_left (((hE.param _ (single_mem_roots j)).1 _).mpr ⟨c, rfl⟩)
+    Subgroup.mem_sup_left (((hE.param _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j)).1 _).mpr ⟨c, rfl⟩)
   have h2 : ∀ c, x (-Pi.single j 1) c ∈
       D.rootGroup (Pi.single j 1) ⊔ D.rootGroup (-Pi.single j 1) := fun c =>
-    Subgroup.mem_sup_right (((hE.param _ (neg_single_mem_roots j)).1 _).mpr ⟨c, rfl⟩)
+    Subgroup.mem_sup_right (((hE.param _ (SeitzReduction.F4Pilot.neg_single_mem_roots j)).1 _).mpr ⟨c, rfl⟩)
   have hw : ∀ t : kˣ, weylElement x j t ∈
       D.rootGroup (Pi.single j 1) ⊔ D.rootGroup (-Pi.single j 1) := fun t =>
     mul_mem (mul_mem (h1 _) (h2 _)) (h1 _)
@@ -59,14 +59,14 @@ theorem ggKGCent_exists_coroot {K : Type*} [Group K] {D : UniversalRootDatum K}
       (MonoidHom.mk' (PsiDiag.torusElt x j) (ggRootKer_torusElt_mul hE j)), fun s => rfl⟩
   refine ⟨t, fun s => ?_, fun s => ?_, fun s γ hγ z hz => ?_⟩
   · rw [ht]
-    refine ggStdPos_conj_mem_ggTorus_of_actsAs ?_ hm
+    refine conj_mem_ggTorus_of_actsAs ?_ hm
     rw [RankOneXfer.torusElt_eq_map_sl2Diag j φ hu hl s]
     exact RankOneXfer.map_sl2Diag_mem_ggTorus hE j φ hu hl s
   · have hS : (D.rootGroup (Pi.single j 1) ⊔ D.rootGroup (-Pi.single j 1)).map
         (MulAut.conj m).toMonoidHom =
         D.rootGroup (weylAction D.isFiniteType w (Pi.single j 1)) ⊔
           D.rootGroup (-weylAction D.isFiniteType w (Pi.single j 1)) := by
-      rw [Subgroup.map_sup, hm _ (single_mem_roots j), hm _ (neg_single_mem_roots j), map_neg]
+      rw [Subgroup.map_sup, hm _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j), hm _ (SeitzReduction.F4Pilot.neg_single_mem_roots j), map_neg]
     rw [ht, ← hS]
     exact Subgroup.mem_map_of_mem (MulAut.conj m).toMonoidHom (coroot_torusElt_mem_sup hE j s)
   · obtain ⟨γ', hγ'def⟩ : ∃ γ', γ' = weylAction D.isFiniteType w⁻¹ γ := ⟨_, rfl⟩

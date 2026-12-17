@@ -81,7 +81,7 @@ theorem commutator_eq_of_isShort2 [Finite Γ] {P' S E : Subgroup Γ} (hmin : IsM
       rw [h, Subgroup.mem_bot] at h1
       have h2 : (⟨k, hkE⟩ : ↥E) ∈ α.ker := h1
       rw [hαk] at h2
-      exact (mem_pCore_iff_mem_pCoreOf (E := E) ⟨k, hkE⟩).1 h2
+      exact (Quasithin.szN4_mem_pCore_iff (H := E) ⟨k, hkE⟩).1 h2
     · exact h
   have hq : IsPGroup 2 (↥E ⧸ K') := by
     intro x

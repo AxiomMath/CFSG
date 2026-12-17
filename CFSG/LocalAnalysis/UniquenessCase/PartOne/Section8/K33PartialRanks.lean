@@ -34,7 +34,7 @@ theorem pRank_three_eq_two_of_isSpor_M11
   have hcardX : Nat.card X = 7920 := by
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.Mathieu.card_M11
-  refine CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd Nat.prime_three ?_
+  refine RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_three ?_
   rw [hcardX]
   norm_num
 

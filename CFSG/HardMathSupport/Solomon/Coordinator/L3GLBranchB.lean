@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3GLLift
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510ii
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -32,7 +33,7 @@ theorem l3gl_branchB_data (h191 : Lemma54Ns.Input19_1_2) {m : ℕ} (hS : GLStand
   have hbD : b ∈ Subgroup.centralizer (D : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
-    exact elemAbelian_comm hBel (hDB hd) hb
+    exact StandardType.a8nr_comm_of_mem hBel (hDB hd) hb
   obtain ⟨hnorm, hmain⟩ :=
     h191 G hS.nonabelian hS.kProper 3 Nat.prime_three D hDel hDne b hbD hb1 (hBel.2 b hb)
   have hXN : X ≤ Subgroup.normalizer (L : Set G) := hnorm L hcomp
@@ -56,7 +57,7 @@ theorem l3gl_branchB_data (h191 : Lemma54Ns.Input19_1_2) {m : ℕ} (hS : GLStand
     rw [hDt, Lemma54Ns.card_map_barAut_of_kerB_eq_bot hDN hker, hDcard]
     norm_num
   have hDtE : IsEkIn 3 2 ⊤ Dt :=
-    ⟨le_top, isElemAbelian_map (isElemAbelian_subgroupOf hDel) _, by rw [hDcard9]; norm_num⟩
+    ⟨le_top, SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hDel) _, by rw [hDcard9]; norm_num⟩
   have hinn : innerAut (barOf 3 L) ≤ Ht :=
     Lemma54Ns.innerAut_le_map (p := 3) (le_sup_right : L ≤ X ⊔ L)
   have hdelta : localDeltaIn 3 Ht Dt ≠ ⊥ := by
@@ -76,7 +77,7 @@ theorem l3gl_autBar_comm {B : Subgroup G} (hBel : IsElemAbelian 3 B) (L : Subgro
   rw [← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
-  exact elemAbelian_comm hBel (Subgroup.mem_subgroupOf.1 hx).1 (Subgroup.mem_subgroupOf.1 hy).1
+  exact StandardType.a8nr_comm_of_mem hBel (Subgroup.mem_subgroupOf.1 hx).1 (Subgroup.mem_subgroupOf.1 hy).1
 
 omit [Finite G] in
 theorem l3gl_conj_mem_autBar {B L : Subgroup G} {y : G} (hy : y ∈ L) (hyB : y ∈ B) :

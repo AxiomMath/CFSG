@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx17
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -97,7 +99,7 @@ theorem exists_a (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproci
     have := hs.four_le_V₁ hII hq
     rw [hk, hm0] at this
     norm_num at this
-  obtain ⟨x, hxV, hVx⟩ := Basic.exists_generator_of_cyclic hs.V₁_cyclic
+  obtain ⟨x, hxV, hVx⟩ := exists_eq_zpowers_of_isCyclic hs.V₁_cyclic
   have hxo : orderOf x = 2 ^ (m + 1) := by rw [← Nat.card_zpowers, ← hVx]; exact hk
   have hx2m : x ^ (2 ^ (m + 1)) = 1 := hxo ▸ pow_orderOf_eq_one x
   have hxsq : x ^ (2 ^ m) * x ^ (2 ^ m) = 1 := by
@@ -113,10 +115,10 @@ theorem exists_a (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproci
       have h3 := Nat.le_of_dvd (by positivity) h2
       have h4 : 2 ^ m < 2 ^ (m + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
       omega
-    exact Basic.cyc_inv_unique hs.V₁_cyclic h1 hzV hxsq hs.z_sq hne hs.z_ne
+    exact cyc_inv_unique hs.V₁_cyclic h1 hzV hxsq hs.z_sq hne hs.z_ne
   have hxA : x ∈ Aof S K₁ W₂ h := Subgroup.mem_sup_left hxV
   have hx'V : h⁻¹ * x * h ∈ conjugate (Vof S K₁ W₂) h := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
     rw [e]; exact hxV
   have hx'A : h⁻¹ * x * h ∈ Aof S K₁ W₂ h := Subgroup.mem_sup_right hx'V

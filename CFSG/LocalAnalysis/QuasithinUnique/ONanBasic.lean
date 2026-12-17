@@ -46,12 +46,6 @@ open Module
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem add_add_self (x y : V) : x + y + y = x := by
-  rw [add_assoc, ZModModule.add_self, add_zero]
-
-theorem add_self_add (x y : V) : x + (x + y) = y := by
-  rw [← add_assoc, ZModModule.add_self, zero_add]
-
 theorem add_eq_zero_iff_eq (x y : V) : x + y = 0 ↔ x = y := by
   rw [add_eq_zero_iff_eq_neg, ZModModule.neg_eq_self]
 
@@ -109,9 +103,6 @@ variable [Finite V]
 
 theorem natCard_submodule (W : Submodule (ZMod 2) V) :
     Nat.card W = 2 ^ finrank (ZMod 2) W := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
-
-theorem natCard_space : Nat.card V = 2 ^ finrank (ZMod 2) V := by
   rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
 
 theorem ncard_submodule (W : Submodule (ZMod 2) V) :

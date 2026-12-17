@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4Psl
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -80,17 +82,6 @@ theorem det_conj_GL (A : GL (Fin 4) K) (x : Matrix.SpecialLinearGroup (Fin 4) K)
 
 theorem conjPSL_piSL [Finite K] (A : GL (Fin 4) K) (x : Matrix.SpecialLinearGroup (Fin 4) K) :
     conjPSL A (piSL K x) = piSL K (conjSL A x) := rfl
-
-theorem card_map_eq_of_injOn {G H : Type} [Group G] [Group H] (f : G →* H) (P : Subgroup G)
-    (hf : ∀ x ∈ P, f x = 1 → x = 1) : Nat.card (P.map f) = Nat.card P := by
-  have hinj : Function.Injective (f.comp P.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hf x.1 x.2 hx)
-  have h1 : (f.comp P.subtype).range = P.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← h1]
-  exact Nat.card_congr (MonoidHom.ofInjective hinj).symm.toEquiv
 
 theorem pow_four_of_mem_center {x : Matrix.SpecialLinearGroup (Fin 4) K}
     (hx : x ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 4) K)) : x ^ 4 = 1 := by
@@ -217,7 +208,7 @@ theorem lift_of_elemAbelian [Finite K]
     apply Subgroup.eq_of_le_of_card_ge
     · rintro _ ⟨x, hx, rfl⟩
       exact hPmem x hx
-    · rw [card_map_eq_of_injOn (piSL K) P hinj, hcardP, hc]
+    · rw [card_map_injOn (piSL K) P hinj, hcardP, hc]
   exact ⟨P, hmapE, hcomm, hpow, hcardP⟩
 
 theorem kerConcl_PSL4 [Finite K] {ζ : K} (hζ : IsPrimitiveRoot ζ 3)

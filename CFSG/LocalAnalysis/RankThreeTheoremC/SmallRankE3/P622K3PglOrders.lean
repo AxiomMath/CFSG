@@ -115,7 +115,7 @@ theorem orderOf_pgl_two_le {F₀ : Type} [Field F₀] [Finite F₀] {p m : ℕ} 
       have h0 : ((Nat.card F₀ : ℕ) : F₀) = 0 := by
         have : Fintype F₀ := Fintype.ofFinite F₀
         rw [Nat.card_eq_fintype_card]
-        exact FiniteField.cast_card_eq_zero (K := F₀)
+        exact Nat.cast_card_eq_zero (R := F₀)
       rw [hcard, Nat.cast_pow] at h0
       have hp0 : (p : F₀) = 0 := (pow_eq_zero_iff hm).mp h0
       rw [hp2] at hp0

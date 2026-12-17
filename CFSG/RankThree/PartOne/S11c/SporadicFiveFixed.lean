@@ -41,7 +41,7 @@ theorem noFiveFixedPSU3_of_bad {A : Type} [Group A]
   obtain ⟨b, hb⟩ := hinner T eT β hβ5
   have hinj : Function.Injective (MulAut.conj : T →* MulAut T) := by
     have := hs
-    exact conj_injective_of_center_eq_bot (center_eq_bot_of_simple hnab)
+    exact LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab)
   have hbord : orderOf b = 5 := by
     have h1 := orderOf_injective (MulAut.conj : T →* MulAut T) hinj b
     rw [hb] at h1

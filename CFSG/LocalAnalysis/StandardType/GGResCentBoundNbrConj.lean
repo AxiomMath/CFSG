@@ -60,6 +60,8 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylE6TwoSeven
 public import CFSG.LocalAnalysis.StandardType.GGTWRowData
 public import CFSG.HardMathSupport.Kantor79.LongRootGroup
 public import CFSG.Foundations.FactPrime
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 namespace CFSG.StandardType
@@ -156,7 +158,7 @@ theorem card_inner_le_half_of_d4 {G : Type} [Group G] [Finite G]
       ggCoxeterD_center 4 (by norm_num)]
     norm_num
   have h := Subgroup.card_ker_mul_card_range (MulAut.conj : G →* MulAut G)
-  rwa [CFSG.GroupTheory.ker_conj_eq_center,hcenter] at h
+  rwa [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj,hcenter] at h
 
 theorem ggNbr_card_stabilizer_le_inner_mul_commutant {G : Type} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -290,7 +292,7 @@ theorem ggResCentBoundNbr_three_of_weylDatum {G : Type} [Group G] [Finite G]
       intro h0
       have h2 := hpair i i
       rw [h0,map_zero,hC.1] at h2
-      exact (zmod_two_ne_zero (p := 3) (by decide)) h2.symm
+      exact (two_ne_zero_of_ne_two (p := 3) (by decide)) h2.symm
     exact (smul_eq_zero.mp (sub_eq_self.mp hfV)).resolve_right hhi
   have hGy : ∀ g : Z, ggLin (p := 3) ι g.1 yV = yV := by
     intro g
@@ -377,7 +379,7 @@ private theorem ggResCentBoundNbr_of_weylDatum_small_commutant {G : Type} [Group
       intro h0
       have h2 := hpair i i
       rw [h0,map_zero,hC.1] at h2
-      exact (zmod_two_ne_zero (p := p) hp2) (by simpa using h2.symm)
+      exact (two_ne_zero_of_ne_two (p := p) hp2) (by simpa using h2.symm)
     exact (smul_eq_zero.mp (sub_eq_self.mp hfV)).resolve_right hhi
   have hGy : ∀ g : Z, ggLin (p := p) ι g.1 yV = yV := by
     intro g
@@ -560,7 +562,7 @@ theorem ggResCentBoundNbr_three_of_torData {G : Type} [Group G] [Finite G]
         intro hi
         have htwo : a i (h i) = (2 : ZMod 3) := h2 i
         rw [hi,map_zero] at htwo
-        exact (zmod_two_ne_zero (p := 3) (by decide)) htwo.symm
+        exact (two_ne_zero_of_ne_two (p := 3) (by decide)) htwo.symm
       exact (smul_eq_zero.mp (sub_eq_self.mp he)).resolve_right hhi
     apply (ggGamma_eq_one_iff K hN b).mp
     simpa only [ι.symm_apply_apply,toMul_ofMul] using hsep _ hz
@@ -906,7 +908,7 @@ theorem ggResCentBoundNbr_of_torData_nonsingular
         simp
     have hr := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
     rw [hk] at hr
-    change Module.finrank (ZMod p) A.mulVecLin.range = Fintype.card (Fin N)
+    rw [← Matrix.finrank_range_mulVecLin (A := A)]
     simpa using hr
   exact ggResCentBoundNbr_of_weylDatum_full_rank_fixed hp2 hH hy hM hC φ hrefl f hf hcl
     ι h a hpair hlin hfix (by simpa using h3) hfull
@@ -1645,7 +1647,7 @@ theorem card_range_ggGamma_le_pow_of_reflections
       intro i hi
       have h2 := hDiag i
       rw [hi,map_zero] at h2
-      exact (zmod_two_ne_zero hp2) h2.symm
+      exact (two_ne_zero_of_ne_two hp2) h2.symm
     have ha0 : ∀ i, a i v = 0 := by
       intro i
       have hφmem : φ i ∈ ggAutomizer K Bs := by
@@ -1700,7 +1702,7 @@ theorem noFixSC_linearNs_model {d p : ℕ} {K : Type} [Field K] [Finite K] [Char
       ((CharP.cast_eq_zero_iff K 2 p).mp h)).symm)
   set e := TypeA.recipeEquiv d K with he
   refine ggTorusNoFixSC_of_scWeylIrred hp
-    (center_eq_bot_of_mulEquiv_of_center_eq_bot e.symm (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot
+    (center_eq_bot_congr e.symm (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot'
       (by omega)))
     (fun φ hφ hφp => NbrInnerMore.ggOutdiagPrime_linear hp hpK (by omega) φ hφ hφp)
     (ggCenterPrime_of_mulEquiv e (ggCenterPrime_projectiveSL hp hpK hd))
@@ -1716,7 +1718,7 @@ theorem largeEvenLabelAll_noFixSC_linearNs {p : ℕ} (hp : p.Prime)
   have hn : 1 ≤ n := hlab.1
   intro Q hQ
   obtain ⟨K, _, _, hK, hQ'⟩ := hQ
-  have : CharP K 2 := NbrInnerMore.charP_two_of_card_pow hn hK
+  have : CharP K 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two hn hK
   exact ⟨K, inferInstance, inferInstance, hK, hQ',
     noFixSC_linearNs_model (d := l + 1) hp hp2 (by rwa [hK]) (by omega)⟩
 
@@ -1870,7 +1872,7 @@ theorem largeEvenLabelAll_noFixSC_twE6_sub
     rw [he] at h2
     exact absurd (Nat.le_of_dvd (by norm_num : 0 < 2) h2) (by norm_num)
   exact TwE6Delta.labelAll ht fun F _ _ hF =>
-    ⟨ggTorusLift_twE6Dvd hΛ.1 hF Nat.prime_three (by decide) hd,
+    ⟨ggTorusLift_twE6Dvd_holds hΛ.1 hF Nat.prime_three (by decide) hd,
       ggTorusNoFixSC_of_scWeylIrred Nat.prime_three (TwE6Delta.center_recipeR_eq_bot hΛ.1 hF)
         (fun φ hφ _ => TwE6Delta.recipeI_subset_inn_of_not_dvd hΛ.1 hF h3 hφ)
         (TwE6Delta.ggCenterPrime_three_twE6 hΛ.1 hF h3)
@@ -2154,7 +2156,7 @@ theorem GGNoTransvection.fixes_of_inverts_commutator
   have : Finite V := Finite.of_equiv (Additive Bs) ι.toEquiv
   have : Module.Finite (ZMod p) V := Module.Finite.of_finite
   let A := (ggAutomizer ⊤ Bs).map (ggLin (p := p) ι)
-  have hNTL : QTwoLin.TransvectionFree A := ggQ2P3P_transvectionFree ι hNT
+  have hNTL : QTwoLin.TransvectionFree A := ggWAutP_transvectionFree ι hNT
   have hgA : ggLin (p := p) ι g ∈ A := Subgroup.mem_map_of_mem (ggLin (p := p) ι) hg
   have hdisp (φ : MulAut Bs) (hφ : φ ∈ ggAutomizer K Bs) (b : Bs) :
       φ b * b⁻¹ ∈ ggBstarComm K Bs := by

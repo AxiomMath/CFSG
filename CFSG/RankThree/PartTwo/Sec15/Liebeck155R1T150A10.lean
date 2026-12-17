@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150Tau
 import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Alt
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1Cent162
 public import CFSG.RankThree.PartTwo.Sec4.Item47Kinds
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 open Equiv Equiv.Perm
 
@@ -25,7 +27,7 @@ private theorem fB_inj : Function.Injective fB := by
   decide
 
 private theorem t0_pow_three : t0 ^ 3 = 1 := by decide
-private theorem t0_isThreeCycle : t0.IsThreeCycle := card_support_eq_three_iff.mp (by decide)
+private theorem t0_isThreeCycle : t0.IsThreeCycle := card_supportFinset_eq_three_iff.mp (by decide)
 private theorem orderOf_t0 : orderOf t0 = 3 := orderOf_eq_prime t0_pow_three (by decide)
 private theorem b1_not_mem : b1 ∉ Subgroup.zpowers t0 := by
   rw [mem_zpowers_iff_mem_range_orderOf, orderOf_t0]
@@ -46,7 +48,7 @@ private theorem card_B0 : Nat.card B0 = 9 := by
   rfl
 
 private theorem B0_sign : ∀ x, sign (fB x) = 1 := by decide
-private theorem B0_disj : ∀ x, Disjoint (fB x).support t0.support := by decide
+private theorem B0_disj : ∀ x, Disjoint (fB x).supportFinset t0.supportFinset := by decide
 private theorem g0_fB : ∀ x, g0 * fB x * g0⁻¹ =
     t0 ^ (Multiplicative.toAdd x).1.val *
       fB (Multiplicative.ofAdd (0, 2 * (Multiplicative.toAdd x).2)) := by
@@ -93,10 +95,10 @@ private theorem g0_mem_normalizer : g0 ∈ Subgroup.normalizer
     exact hh'
 
 private def F0 : Subgroup (Perm (Fin 10)) :=
-  ((alternatingGroup.ofSubtype t0.supportᶜ).range).map (alternatingGroup (Fin 10)).subtype
+  ((alternatingGroup.ofSubtype t0.supportFinsetᶜ).range).map (alternatingGroup (Fin 10)).subtype
 
 private theorem mem_F0 {x : Perm (Fin 10)} :
-    x ∈ F0 ↔ x ∈ alternatingGroup (Fin 10) ∧ Disjoint x.support t0.support := by
+    x ∈ F0 ↔ x ∈ alternatingGroup (Fin 10) ∧ Disjoint x.supportFinset t0.supportFinset := by
   constructor
   · rintro ⟨y, hy, rfl⟩
     rw [SetLike.mem_coe, alternatingGroup.mem_range_ofSubtype_iff] at hy
@@ -106,7 +108,7 @@ private theorem mem_F0 {x : Perm (Fin 10)} :
     rw [SetLike.mem_coe, alternatingGroup.mem_range_ofSubtype_iff]
     exact Finset.subset_compl_iff_disjoint_right.mpr hd
 
-private instance : Nontrivial ↥(t0.supportᶜ : Finset (Fin 10)) :=
+private instance : Nontrivial ↥(t0.supportFinsetᶜ : Finset (Fin 10)) :=
   ⟨⟨⟨3, by decide⟩, ⟨4, by decide⟩, by decide⟩⟩
 
 private theorem card_F0 : Nat.card F0 = 2520 := by
@@ -122,7 +124,7 @@ private theorem B0_le_F0 : B0 ≤ F0 := by
 
 public theorem perm10_exists_move (s : Perm (Fin 10)) (hs : s.IsThreeCycle)
     (B : Subgroup (Perm (Fin 10))) (hBalt : B ≤ alternatingGroup (Fin 10))
-    (hBdisj : ∀ b ∈ B, Disjoint b.support s.support) (hB9 : Nat.card B = 9) :
+    (hBdisj : ∀ b ∈ B, Disjoint b.supportFinset s.supportFinset) (hB9 : Nat.card B = 9) :
     ∃ g ∈ alternatingGroup (Fin 10),
       g ∈ Subgroup.normalizer ((Subgroup.zpowers s ⊔ B : Subgroup (Perm (Fin 10))) : Set _) ∧
       g * s * g⁻¹ ∉ Subgroup.zpowers s := by
@@ -131,15 +133,15 @@ public theorem perm10_exists_move (s : Perm (Fin 10)) (hs : s.IsThreeCycle)
     have : IsConj s t0 := isConj_iff_cycleType_eq.mpr (hs.trans t0_isThreeCycle.symm)
     exact isConj_iff.mp this
   set B' := B.map (MulAut.conj π).toMonoidHom with hB'
-  have hsupp : t0.support = s.support.map π.toEmbedding := by
-    rw [← hπ, support_conj]
+  have hsupp : t0.supportFinset = s.supportFinset.map π.toEmbedding := by
+    rw [← hπ, supportFinset_conj]
   have hB'F : B' ≤ F0 := by
     rintro _ ⟨b, hb, rfl⟩
     refine mem_F0.mpr ⟨?_, ?_⟩
     · show π * b * π⁻¹ ∈ alternatingGroup (Fin 10)
       exact (alternatingGroup.normal (α := Fin 10)).conj_mem b (hBalt hb) π
-    · show Disjoint (π * b * π⁻¹).support t0.support
-      rw [support_conj, hsupp, Finset.disjoint_map]
+    · show Disjoint (π * b * π⁻¹).supportFinset t0.supportFinset
+      rw [supportFinset_conj, hsupp, Finset.disjoint_map]
       exact hBdisj b hb
   have hB'9 : Nat.card B' = 9 := by
     rw [hB', Subgroup.card_map_of_injective (MulAut.conj π).injective]
@@ -162,7 +164,7 @@ public theorem perm10_exists_move (s : Perm (Fin 10)) (hs : s.IsThreeCycle)
   obtain ⟨κ, hκ⟩ := MulAction.exists_smul_eq ↥F0 S₁ S₂
   have hκt : (κ : Perm (Fin 10)) * t0 * (κ : Perm (Fin 10))⁻¹ = t0 := by
     have hd := (mem_F0.mp κ.2).2
-    have hc : Commute (κ : Perm (Fin 10)) t0 := (disjoint_iff_disjoint_support.mpr hd).commute
+    have hc : Commute (κ : Perm (Fin 10)) t0 := (disjoint_iff_disjoint_supportFinset.mpr hd).commute
     rw [hc.eq, mul_assoc, mul_inv_cancel, mul_one]
   have hκB : B'.map (MulAut.conj (κ : Perm (Fin 10))).toMonoidHom = B0 := by
     symm
@@ -210,7 +212,7 @@ public theorem perm10_exists_move (s : Perm (Fin 10)) (hs : s.IsThreeCycle)
 
 public theorem alt10_exists_move (s : alternatingGroup (Fin 10))
     (hs : (s : Perm (Fin 10)).IsThreeCycle) (B : Subgroup (alternatingGroup (Fin 10)))
-    (hBdisj : ∀ b ∈ B, Disjoint (b : Perm (Fin 10)).support (s : Perm (Fin 10)).support)
+    (hBdisj : ∀ b ∈ B, Disjoint (b : Perm (Fin 10)).supportFinset (s : Perm (Fin 10)).supportFinset)
     (hB9 : Nat.card B = 9) :
     ∃ g : alternatingGroup (Fin 10),
       (∀ w ∈ Subgroup.zpowers s ⊔ B, g * w * g⁻¹ ∈ Subgroup.zpowers s ⊔ B) ∧
@@ -256,7 +258,7 @@ public theorem alt10_conj_threeCycle {σ : MulAut (alternatingGroup (Fin 10))} (
     (h1 : σ ≠ 1) {K : Subgroup (alternatingGroup (Fin 10))} (hK : K ≤ Sec4.autFix σ)
     [Group.IsPerfect K] (hKc : 9 ∣ Nat.card K) :
     ∃ s : alternatingGroup (Fin 10), MulAut.conj s = σ ∧ (s : Perm (Fin 10)).IsThreeCycle ∧
-      K ≤ (alternatingGroup.ofSubtype (s : Perm (Fin 10)).supportᶜ).range := by
+      K ≤ (alternatingGroup.ofSubtype (s : Perm (Fin 10)).supportFinsetᶜ).range := by
   obtain ⟨s, rfl⟩ := Sec4.cubeInner_of_not_three_dvd_card_outer
     (Sec4.RonanK429.not_three_dvd_outer_alternatingGroup (by norm_num : 5 ≤ 10)) σ h3
   have hs3 : s ^ 3 = 1 := by
@@ -280,10 +282,10 @@ public theorem alt10_conj_threeCycle {σ : MulAut (alternatingGroup (Fin 10))} (
     · rfl
   set k := Multiset.card τ.cycleType with hk
   have hrep : τ.cycleType = Multiset.replicate k 3 := Multiset.eq_replicate.mpr ⟨rfl, hmem⟩
-  have hsupp : τ.support.card = 3 * k := by
+  have hsupp : τ.supportFinset.card = 3 * k := by
     rw [← sum_cycleType, hrep, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   have hsum : 3 * k ≤ 10 := by
-    have := τ.support.card_le_univ
+    have := τ.supportFinset.card_le_univ
     rw [Fintype.card_fin] at this
     omega
   have hk1 : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr fun h0 =>
@@ -292,17 +294,17 @@ public theorem alt10_conj_threeCycle {σ : MulAut (alternatingGroup (Fin 10))} (
     ext x
     rw [CFSG.Quasithin.SteinbergCB.conjPerm_apply]
     rfl
-  have hKR : K ≤ (alternatingGroup.ofSubtype τ.supportᶜ).range := by
+  have hKR : K ≤ (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range := by
     rw [hconj] at hK
     exact Sec4.Ronan148R.le_range_ofSubtype_of_card_cycleType_le (by omega) hK
-  have hΩ : Fintype.card ↥(τ.supportᶜ) = 10 - 3 * k := by
+  have hΩ : Fintype.card ↥(τ.supportFinsetᶜ) = 10 - 3 * k := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hsupp]
-  have hdvd : Nat.card K ∣ Nat.card (alternatingGroup.ofSubtype τ.supportᶜ).range :=
+  have hdvd : Nat.card K ∣ Nat.card (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range :=
     Subgroup.card_dvd_of_le hKR
-  have hcardR : Nat.card (alternatingGroup.ofSubtype τ.supportᶜ).range =
-      Nat.card (alternatingGroup ↥(τ.supportᶜ)) :=
+  have hcardR : Nat.card (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range =
+      Nat.card (alternatingGroup ↥(τ.supportFinsetᶜ)) :=
     (Nat.card_congr (MonoidHom.ofInjective alternatingGroup.ofSubtype_injective).toEquiv).symm
-  have hdvd2 : Nat.card (alternatingGroup ↥(τ.supportᶜ)) ∣ (10 - 3 * k).factorial := by
+  have hdvd2 : Nat.card (alternatingGroup ↥(τ.supportFinsetᶜ)) ∣ (10 - 3 * k).factorial := by
     rw [← hΩ, ← Fintype.card_perm, ← Nat.card_eq_fintype_card]
     exact Subgroup.card_subgroup_dvd_card _
   have hk1' : k = 1 := by
@@ -473,24 +475,6 @@ section Abstract
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.LocalRank
 
-public theorem coe_mem_normalizer_of_subgroupOf {G : Type*} [Group G] {H A : Subgroup G}
-    (hAH : A ≤ H) {y : ↥H}
-    (hy : y ∈ Subgroup.normalizer ((A.subgroupOf H : Subgroup ↥H) : Set ↥H)) :
-    (y : G) ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    have := (Subgroup.mem_normalizer_iff.mp hy ⟨a, hAH ha⟩).mp (Subgroup.mem_subgroupOf.mpr ha)
-    exact Subgroup.mem_subgroupOf.mp this
-  · intro ha
-    have haH : a ∈ H := by
-      have h2 : a = (y : G)⁻¹ * ((y : G) * a * (y : G)⁻¹) * (y : G) := by group
-      rw [h2]
-      exact H.mul_mem (H.mul_mem (H.inv_mem y.2) (hAH ha)) y.2
-    have := (Subgroup.mem_normalizer_iff.mp hy ⟨a, haH⟩).mpr (Subgroup.mem_subgroupOf.mpr ha)
-    exact Subgroup.mem_subgroupOf.mp this
-
 variable {Y : Type} [Group Y] [Finite Y]
 
 public theorem exists_normalizer_moving_of_a10 {Λ : Subgroup Y} (hΛ : Λ ∈ thetaComponents 3 Y)
@@ -562,7 +546,7 @@ public theorem exists_normalizer_moving_of_a10 {Λ : Subgroup Y} (hΛ : Λ ∈ t
       Subgroup.mem_centralizer_singleton_iff.mp (hLc (Subgroup.mem_subgroupOf.mp hl))
     rw [hcNc, ← hlc, mul_inv_cancel_right]
   have hJp : Group.IsPerfect J := Group.IsPerfect.ofSurjective (f := φ) hφ
-  have hJc : Subgroup.center J = ⊥ := Pump.center_eq_bot_of_simple hJs hJp
+  have hJc : Subgroup.center J = ⊥ := center_eq_bot_of_simple_perfect' hJs hJp
   have hθΛY : aschbacherSolvableCore 3 ↥Λ = (aschbacherSolvableCore 3 Y).subgroupOf Λ :=
     aschbacherSolvableCore_eq_subgroupOf Nat.prime_three hΛ.2.1
   have hθsol : Group.IsSolvable (aschbacherSolvableCore 3 Y) :=
@@ -623,7 +607,7 @@ public theorem exists_normalizer_moving_of_a10 {Λ : Subgroup Y} (hΛ : Λ ∈ t
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hALΛ).toEquiv, hAL]
   obtain ⟨s, hsσ, hs3, hKs⟩ := alt10_conj_threeCycle hσ3 hσ1 hKfix
     (by rw [← hB9]; exact Subgroup.card_dvd_of_le hBK)
-  have hdisj : ∀ b ∈ B, Disjoint (b : Perm (Fin 10)).support (s : Perm (Fin 10)).support := by
+  have hdisj : ∀ b ∈ B, Disjoint (b : Perm (Fin 10)).supportFinset (s : Perm (Fin 10)).supportFinset := by
     intro b hb
     have h1 := hKs (hBK hb)
     rw [alternatingGroup.mem_range_ofSubtype_iff] at h1
@@ -635,8 +619,8 @@ public theorem exists_normalizer_moving_of_a10 {Λ : Subgroup Y} (hΛ : Λ ∈ t
     have hsB : s ∈ B := by
       rw [← hbs]
       exact Subgroup.mem_map_of_mem πe (Subgroup.mem_subgroupOf.mpr hb)
-    have h0 : (s : Perm (Fin 10)).support = ∅ := disjoint_self.mp (hdisj s hsB)
-    have h3 := hs3.card_support
+    have h0 : (s : Perm (Fin 10)).supportFinset = ∅ := disjoint_self.mp (hdisj s hsB)
+    have h3 := hs3.card_supportFinset
     rw [h0, Finset.card_empty] at h3
     exact absurd h3 (by norm_num)
   have hnormAL : ∀ x ∈ A,
@@ -738,7 +722,7 @@ public theorem exists_normalizer_moving_of_a10 {Λ : Subgroup Y} (hΛ : Λ ∈ t
         simp only [map_zpow, hsρ]
       rw [alt10_conj_injective (e1.symm.trans (hk.trans e2))]
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers s) k)
-  refine ⟨(y : Y), coe_mem_normalizer_of_subgroupOf hAN hyN, fun hmem => hyc ?_⟩
+  refine ⟨(y : Y), GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hAN hyN, fun hmem => hyc ?_⟩
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
   refine Subgroup.mem_zpowers_iff.mpr ⟨k, Subtype.ext ?_⟩
   rw [Subgroup.coe_zpow, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hcNc]
@@ -810,11 +794,11 @@ public theorem res1T150A10_of (h149 : Sec16.Item149S14) {Q : ∀ (X : Type) [Gro
     omega
   have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨y, hyN, hyc⟩ := A10.exists_normalizer_moving_of_a10 hΛ
-    (Pump.isElemAbelian_subgroupOf τ.std.isElemAbelian) hA27 hAΛ hcent hcA hc'Λ
+    (LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf τ.std.isElemAbelian) hA27 hAΛ hcent hcA hc'Λ
     (fun x hx => (Subgroup.mem_inf.mp (hLΛ hx)).1) (fun x hx => (Subgroup.mem_inf.mp (hLΛ hx)).2)
     hLperf inferInstance φ hφ hφ3 hAL e
   have hyNG : (y : G) ∈ Subgroup.normalizer (A : Set G) :=
-    A10.coe_mem_normalizer_of_subgroupOf hAY hyN
+    GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hAY hyN
   have hyc' : (y : G) * c * (y : G)⁻¹ ∈ Subgroup.zpowers c :=
     (Subgroup.mem_normalizer_iff.mp (τ.norm hyNG) c).mp (Subgroup.mem_zpowers c)
   apply hyc

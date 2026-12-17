@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Hyp
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.GL32Facts
 public import CFSG.Quasithin.MS93.ASC134Ord
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -14,32 +16,17 @@ open scoped Pointwise
 
 variable {A : Type} [Group A] [Finite A] {X K R P : Subgroup A}
 
-theorem fieldCard_sl3Order_ge {n : ℕ} (hn : 2 ≤ n) :
-    60480 ≤ (2 ^ n) ^ 3 * ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1) := by
-  have hq : 4 ≤ 2 ^ n :=
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have h3 : 64 ≤ (2 ^ n) ^ 3 :=
-    calc 64 = 4 ^ 3 := by norm_num
-      _ ≤ (2 ^ n) ^ 3 := Nat.pow_le_pow_left hq 3
-  have h2 : 16 ≤ (2 ^ n) ^ 2 :=
-    calc 16 = 4 ^ 2 := by norm_num
-      _ ≤ (2 ^ n) ^ 2 := Nat.pow_le_pow_left hq 2
-  calc 60480 = 64 * 15 * 63 := by norm_num
-    _ ≤ (2 ^ n) ^ 3 * ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1) :=
-      Nat.mul_le_mul (Nat.mul_le_mul h3 (by omega)) (by omega)
-
 omit [Finite A] in
 theorem CampbellHyp.card_field_eq_two (h : CampbellHyp X K R P) {F : Type} [Field F] [Fintype F]
     {n : ℕ} (hF : Fintype.card F = 2 ^ n) (α : ↥K →* ↥(StatedSL 3 F))
     (hα : CFSG.Quasithin.IsModO2Surj K α) : Fintype.card F = 2 := by
-  have h1 := CFSG.Quasithin.MS93.card_quot_of_isModO2Surj hα
+  have h1 := Quasithin.Vol2.Ch11.SecA.card_quot_of_modO2Surj hα
   rw [h.card_quot, CFSG.Quasithin.MS93.card_statedSL3_eq hF] at h1
-  have hn : 1 ≤ n := CFSG.Quasithin.MS93.one_le_of_card_eq_two_pow hF
+  have hn : 1 ≤ n := one_le_of_card_eq_two_pow hF
   rcases Nat.lt_or_ge n 2 with hn2 | hn2
   · obtain rfl : n = 1 := by omega
     simpa using hF
-  · have := fieldCard_sl3Order_ge hn2
+  · have := le_sl3Order hn2
     omega
 end
 

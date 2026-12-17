@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Fix
 public import CFSG.Quasithin.Vol2.Ch10SecAFactsTorus
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Vec
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_injective_of_case_four
   have hloc := hyp.fsu.maximal.1
   have htM := le_fsuM T L ht
   have hL0U : fsuL0 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I) (fsuL0_le_normalizer hloc)
+    A5.le_normalizer_commutator (fsuL0_le_normalizer_fsuVM T L I) (fsuL0_le_normalizer hloc)
   obtain ⟨v, hvU, hvC, hvS⟩ := exists_mem_centralizer_of_fsuCVM_eq_bot hyp hC0
   obtain ⟨w₁, hw₁U, hw₁C, hw₁S, w₂, hw₂U, hw₂C, hw₂S, hx⟩ :=
     exists_vectors h37 h38 h322 hyp ht htn hD hvU hvC hvS
@@ -56,22 +57,22 @@ theorem exists_injective_of_case_four
   have hA₁N : ψ₁.range ≤
       Subgroup.normalizer (autOn (T ⊓ L) (fsuUL T L I) : Set (MulAut ↥(fsuUL T L I))) := by
     rintro _ ⟨x, rfl⟩
-    exact conjAct_mem_normalizer_autOn (hYU x.2) (mem_normalizer_inf_of_mem (le_fsuL0 T L)
+    exact CGT.PushingUpLit.ThmOne.OmegaNorm.conjAct_normalizes_autOn (hYU x.2) (mem_normalizer_inf_of_mem (le_fsuL0 T L)
       (fsuL0_le_normalizer hloc) (hYX x x.2).1 (hYX x x.2).2)
   have hw₁P : ∀ p ∈ autOn (T ⊓ L) (fsuUL T L I), p ⟨w₁, hw₁U⟩ = ⟨w₁, hw₁U⟩ := by
     intro p hp
     obtain ⟨g, hgK, rfl⟩ := mem_autOn_iff'.mp hp
     apply Subtype.ext
-    rw [coe_conjAct_apply', Subgroup.mem_centralizer_iff.mp hw₁S g hgK, mul_inv_cancel_right]
+    rw [Ch4.G2Ru.conjAct_apply_coe, Subgroup.mem_centralizer_iff.mp hw₁S g hgK, mul_inv_cancel_right]
   have hw₁A : ∀ a ∈ ψ₁.range, a ⟨w₁, hw₁U⟩ = ⟨w₁, hw₁U⟩ := by
     rintro _ ⟨x, rfl⟩
     apply Subtype.ext
-    rw [hψ₁v, coe_conjAct_apply']
+    rw [hψ₁v, Ch4.G2Ru.conjAct_apply_coe]
     exact mul_inv_eq_one.mp (Subgroup.mem_bot.mp (hx x x.2).1)
   obtain ⟨f₁, hf₁⟩ := hFO ↥(fsuUL T L I) (autOn L (fsuUL T L I)) n hO _ hsyl ψ₁.range hA₁H
     hA₁N (Odd.of_dvd_nat hYodd (Subgroup.card_range_dvd ψ₁)) ⟨w₁, hw₁U⟩
     (fun h => hw₁C (Subgroup.mem_bot.mpr (congrArg Subtype.val h))) hw₁P hw₁A
-  have hv₂U : t * w₂ * t⁻¹ ∈ fsuUL T L I := mem_conjugate_iff.mp hw₂U
+  have hv₂U : t * w₂ * t⁻¹ ∈ fsuUL T L I := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hw₂U
   have hA₂H : ψ₂.range ≤ autOn L (fsuUL T L I) := by
     rintro _ ⟨x, rfl⟩
     exact conjAct_mem_autOn_of_mem_fsuL0 h37 h38 hyp (hcY x x.2) (hL0U (hcY x x.2))
@@ -80,13 +81,13 @@ theorem exists_injective_of_case_four
     rintro _ ⟨x, rfl⟩
     have hxLt := mem_normalizer_inf_of_mem (conjugate_le_fsuL0 ht)
       (fsuL0_le_normalizer_conjugate hloc htM) (hYX x x.2).1 (hYX x x.2).2
-    exact conjAct_mem_normalizer_autOn (hL0U (hcY x x.2)) (conj_mem_normalizer_inf ht hxLt)
+    exact CGT.PushingUpLit.ThmOne.OmegaNorm.conjAct_normalizes_autOn (hL0U (hcY x x.2)) (conj_mem_normalizer_inf ht hxLt)
   have hw₂P : ∀ p ∈ autOn (T ⊓ L) (fsuUL T L I),
       p ⟨t * w₂ * t⁻¹, hv₂U⟩ = ⟨t * w₂ * t⁻¹, hv₂U⟩ := by
     intro p hp
     obtain ⟨g, hgK, rfl⟩ := mem_autOn_iff'.mp hp
     apply Subtype.ext
-    rw [coe_conjAct_apply']
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     have h1 := Subgroup.mem_centralizer_iff.mp hw₂S _ ((mem_inf_iff_conj ht _).mp hgK)
     calc (g : G) * (t * w₂ * t⁻¹) * (g : G)⁻¹ =
         t * (t⁻¹ * g * t * w₂) * (t⁻¹ * g * t)⁻¹ * t⁻¹ := by group
@@ -95,7 +96,7 @@ theorem exists_injective_of_case_four
   have hw₂A : ∀ a ∈ ψ₂.range, a ⟨t * w₂ * t⁻¹, hv₂U⟩ = ⟨t * w₂ * t⁻¹, hv₂U⟩ := by
     rintro _ ⟨x, rfl⟩
     apply Subtype.ext
-    rw [hψ₂v, coe_conjAct_apply']
+    rw [hψ₂v, Ch4.G2Ru.conjAct_apply_coe]
     have h1 := mul_inv_eq_one.mp (Subgroup.mem_bot.mp (hx x x.2).2)
     calc t * (x : G) * t⁻¹ * (t * w₂ * t⁻¹) * (t * (x : G) * t⁻¹)⁻¹ =
         t * ((x : G) * w₂ * (x : G)⁻¹) * t⁻¹ := by group
@@ -119,12 +120,12 @@ theorem exists_injective_of_case_four
   have hU : ∀ u ∈ fsuUL T L I, (x : G) * u * (x : G)⁻¹ = u := by
     intro u hu
     have h5 := congrArg (fun f : MulAut ↥(fsuUL T L I) => ((f ⟨u, hu⟩ : ↥(fsuUL T L I)) : G)) e1
-    simp only [hψ₁v, coe_conjAct_apply', MulAut.one_apply] at h5
+    simp only [hψ₁v, Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply] at h5
     exact h5
   have hU' : ∀ u ∈ fsuUL T L I, t * (x : G) * t⁻¹ * u * (t * (x : G) * t⁻¹)⁻¹ = u := by
     intro u hu
     have h5 := congrArg (fun f : MulAut ↥(fsuUL T L I) => ((f ⟨u, hu⟩ : ↥(fsuUL T L I)) : G)) e2
-    simp only [hψ₂v, coe_conjAct_apply', MulAut.one_apply] at h5
+    simp only [hψ₂v, Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply] at h5
     exact h5
   have hxodd : Odd (orderOf (x : G)) :=
     Odd.of_dvd_nat hD.2.1 (Subgroup.orderOf_dvd_natCard _ x.2.1)

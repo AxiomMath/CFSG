@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -128,7 +130,7 @@ theorem sl2Fq_isSimple {n : ℕ} (hn : 2 ≤ n) :
     rw [GaloisField.card 2 n (by omega)]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have hcen := sl2_center_eq_bot (Fq n)
+  have hcen := center_sl_eq_bot (Fq n)
   have hinj : Function.Injective (QuotientGroup.mk'
       (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (Fq n)))) := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hcen]

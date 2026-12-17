@@ -35,7 +35,7 @@ theorem scCaseTwo_of_kdata (hMult : KDMultP5) (hFld : KDFieldP5) (h29 : KD29Inne
   have hcfg := hYD.cfg
   have hcat : CatalogSimpleSections (X ⧸ D) := hcfg.catalog
   have hcore : primeComplementCore (G := X ⧸ D) p = ⊥ := hcfg.core
-  have hLn : L.Normal := normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have hq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hcatQ : IsCatalogGroup (↥L ⧸ center ↥L) := hcat.isCatalogGroup_center_quotient hL
   have hZ : center ↥L = ⊥ := by
@@ -79,7 +79,7 @@ theorem scCaseTwo_of_kdata (hMult : KDMultP5) (hFld : KDFieldP5) (h29 : KD29Inne
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).1
       (CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hcfg.z_pow)
   have hBe : IsElemAbelian p (zpowers (x : X ⧸ D) ⊔ zpowers (z : X ⧸ D) : Subgroup (X ⧸ D)) :=
-    K62B.isElemAbelian_sup hXe hZe (fun a ha b hb =>
+    GLTheoremB.MovingAround.Inputs2711e.isElemAbelian_sup_of_forall_commute hXe hZe (fun a ha b hb =>
       hcfg.zpowers_central hb (zpowers_le.2 hcfg.x_mem ha))
   have hC29 : ∀ d ∈ (zpowers (x : X ⧸ D) ⊔ zpowers (z : X ⧸ D) : Subgroup (X ⧸ D)), d ≠ 1 →
       GLAPLayer p (centralizer ({d} : Set (X ⧸ D))) = ⊥ ∧

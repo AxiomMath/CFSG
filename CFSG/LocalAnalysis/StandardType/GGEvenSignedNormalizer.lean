@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthExcEven
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -9,10 +13,6 @@ namespace CFSG.StandardType.OrthExcEven
 open SpCoord Multiplicative
 
 variable {p k : ℕ}
-
-theorem pow_prime_eq_one (f : Fin k → Multiplicative (ZMod p)) : f ^ p = 1 := by
-  refine eq_of_toAdd_eq fun j => ?_
-  rw [toAdd_pow_apply, Pi.one_apply, toAdd_one, ZMod.natCast_self, zero_mul]
 
 theorem mem_of_sq_mem {G : Type*} [Group G] (hp : p.Prime) (hp2 : p ≠ 2)
     (hexp : ∀ x : G, x ^ p = 1) {P : Subgroup G} {x : G} (h : x ^ 2 ∈ P) : x ∈ P := by
@@ -334,7 +334,7 @@ theorem refl_pi_shape (hp : p.Prime) (hp2 : p ≠ 2)
   have hneg : (-1 : ZMod p) ≠ 0 :=
     fun h => coord_zero_ne_one hp (neg_eq_zero.mp h).symm
   have hneg2 : (-2 : ZMod p) ≠ 0 :=
-    fun h => coord_two_ne_zero hp hp2 (neg_eq_zero.mp h)
+    fun h => two_ne_zero_zmod hp hp2 (neg_eq_zero.mp h)
   have hzero : ∀ y : Fin k, cc (δ y) = 0 → π y = y ∧ ε y = 1 := by
     intro y hy0
     have h1 : π y = y := by
@@ -358,9 +358,9 @@ theorem refl_pi_shape (hp : p.Prime) (hp2 : p ≠ 2)
     rw [hcc (δ x) j, hcc (δ z) j]
     constructor
     · intro h
-      rw [(coord_mul_eq_zero hp h).resolve_left hx, mul_zero]
+      rw [(zmod_mul_eq_zero hp h).resolve_left hx, mul_zero]
     · intro h
-      rw [(coord_mul_eq_zero hp h).resolve_left hz, mul_zero]
+      rw [(zmod_mul_eq_zero hp h).resolve_left hz, mul_zero]
   have hsupp : ∀ {x z : Fin k}, π x ≠ x → π z ≠ z →
       (({x, π x} : Finset (Fin k)) = {z, π z}) := by
     intro x z hx hz
@@ -430,7 +430,7 @@ theorem refl_pi_shape (hp : p.Prime) (hp2 : p ≠ 2)
       rw [toAdd_mulSingle, ite_eq_left rfl, toAdd_mulSingle, ite_eq_left rfl] at h2
       have h3 : (ε (π x) - ε x) * ε x = 0 := by
         rw [sub_mul, h2, coord_sign_mul_self (hε x), sub_self]
-      exact sub_eq_zero.mp ((coord_mul_eq_zero hp h3).resolve_right
+      exact sub_eq_zero.mp ((zmod_mul_eq_zero hp h3).resolve_right
         (coord_sign_ne_zero hp (hε x)))
     ·
       intro z hzx hzy
@@ -732,29 +732,6 @@ theorem commute_reflAut_neg_iff (hp : p.Prime) {e f : Fin k} (hef : e ≠ f) {a 
   rw [commute_reflAut_iff hp hef hab s 1 hs (Or.inl rfl),
     commute_reflAut_iff hp hef hab s (-1) hs (Or.inr rfl)]
 
-theorem exists_ne_four (hk : 5 ≤ k) (c d c' d' : Fin k) :
-    ∃ y : Fin k, y ≠ c ∧ y ≠ d ∧ y ≠ c' ∧ y ≠ d' := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin k)) ⊆ {c, d, c', d'} := by
-    intro y _
-    have := h y
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    tauto
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  have h2 : ({c, d, c', d'} : Finset (Fin k)).card ≤ 4 := by
-    have h3 : ({c, d, c', d'} : Finset (Fin k)).card ≤
-        ({d, c', d'} : Finset (Fin k)).card + 1 := Finset.card_insert_le _ _
-    have h4 : ({d, c', d'} : Finset (Fin k)).card ≤ ({c', d'} : Finset (Fin k)).card + 1 :=
-      Finset.card_insert_le _ _
-    have h5 : ({c', d'} : Finset (Fin k)).card ≤ ({d'} : Finset (Fin k)).card + 1 :=
-      Finset.card_insert_le _ _
-    have h6 : ({d'} : Finset (Fin k)).card = 1 := Finset.card_singleton _
-    omega
-  omega
-
 theorem shape_of_refl (hp : p.Prime) (hp2 : p ≠ 2)
     {u : MulAut (Fin k → Multiplicative (ZMod p))} (hu : IsSignedPerm ⇑u) (hr : IsRefl u) :
     (∃ a : Fin k, u = sgnAut a) ∨
@@ -922,7 +899,7 @@ theorem exists_support (hp : p.Prime) (hp2 : p ≠ 2) (hk : 5 ≤ k)
     have hm := (coordSub ({c, d} : Finset (Fin k))).mul_mem hmem1 hmem2
     rw [mul_inv_mul_inv_mul_inv] at hm
     simpa using (coordSub ({c, d} : Finset (Fin k))).inv_mem hm
-  exact ⟨c, d, hcd, s, hs, hRcd, mem_of_sq_mem hp hp2 pow_prime_eq_one hprod⟩
+  exact ⟨c, d, hcd, s, hs, hRcd, mem_of_sq_mem hp hp2 pow_eq_one_of_fin hprod⟩
 
 theorem exists_mulSingle_of_two_pairs {f : Fin k → Multiplicative (ZMod p)}
     {c d c' d' : Fin k} (hcd : c ≠ d) (hc'd' : c' ≠ d')
@@ -1038,7 +1015,7 @@ theorem exists_isSignedPerm_pow_of_mulSingle (hp : p.Prime) (hk : 3 ≤ k)
         Equiv.swap_apply_left]
     rw [hjc, hjc, IsSignedPerm.apply_mulSingle hq] at h1
     have h2 := (mulSingle_ofAdd_eq_iff
-      (coord_mul_ne_zero hp (coord_sign_ne_zero hp (hε _)) (hc i)) h1).2
+      (RankThree.PartOne.KFR4.Signs.zmod_mul_ne_zero hp (coord_sign_ne_zero hp (hε _)) (hc i)) h1).2
     rcases hε (j i) with h | h <;> rw [h] at h2
     · exact Or.inl (by rw [← h2, one_mul])
     · exact Or.inr (by rw [← h2, neg_one_mul])

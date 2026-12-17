@@ -24,7 +24,7 @@ theorem false_of_comm (hCorB : S8.TimmesfeldCorBInput) (hFacts : S8.CorBListFact
   obtain ⟨d, hd, H, C, ht, ht1, hVQ, hΩ, hdim⟩ := hΩ
   have haQ := H.conj_mem
   have hNo : NoA2 S g := noA2_of (hSt.noA2 g H.conj_mem H.conj_ne)
-  have htN : t ∈ Nbar S g t := S6.self_mem_Nbar H ht
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self H ht
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ ht
   have htc : ∀ y ∈ Nbar S g t, y * t = t * y := fun y hy =>
     commute_of_mem_Rbar haQ (Nbar_le_Rbar hy)
@@ -59,7 +59,7 @@ theorem false_of_comm (hCorB : S8.TimmesfeldCorBInput) (hFacts : S8.CorBListFact
     · push Not at hc
       obtain ⟨n, hn, hnτ⟩ := hc
       have hcm := comm_mem_zpowers_of_extraspecial hext htN ht1 htc hn hτN
-      rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hcm with h | h
+      rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hcm with h | h
       · exact absurd (by calc n * τ = (n * τ * n⁻¹ * τ⁻¹) * τ * n := by group
           _ = τ * n := by rw [h, one_mul]) hnτ
       · refine ⟨n, Rbar_le_Mbar (Nbar_le_Rbar hn), ?_⟩
@@ -85,7 +85,7 @@ theorem comm_mem_of_conjCent (hirr : NQIrredStmt) (h6 : NQPlus6Stmt) [IsSimpleGr
     ∀ τ ∈ S8.conjCentM S t, ∀ n ∈ Nbar S g t, n * τ * n⁻¹ * τ⁻¹ ∈ zpowers t := by
   rintro τ ⟨hτM, hτt, x, hxM, hx⟩ n hn
   have haQ := hSt.hyp4.conj_mem
-  have htN : t ∈ Nbar S g t := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ hSt.mem
   have htc : ∀ y ∈ Nbar S g t, y * t = t * y := fun y hy =>
     commute_of_mem_Rbar haQ (Nbar_le_Rbar hy)

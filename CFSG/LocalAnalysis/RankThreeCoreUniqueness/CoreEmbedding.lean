@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -18,23 +20,6 @@ theorem aschProduct_eq_of_abelian (ambient generator : Subgroup G)
     (Subgroup.le_centralizer_iff_isMulCommutative.mpr hcommutative).trans
       (Subgroup.centralizer_le hinclusion)
   rw [inf_eq_left.mpr hcentralizer, sup_eq_right.mpr hinclusion]
-
-theorem sylow_conjugate_eq_map (prime : ℕ) (sylowGroup : Sylow prime G) (conjugator : G) :
-    ((conjugator • sylowGroup : Sylow prime G) : Subgroup G) =
-      (sylowGroup : Subgroup G).map (MulAut.conj conjugator).toMonoidHom := by
-  apply SetLike.coe_injective
-  change ((conjugator • sylowGroup : Sylow prime G) : Set G) = _
-  rw [Sylow.coe_smul, Subgroup.coe_map]
-  rfl
-
-theorem conjugate_map_mul (subgroup : Subgroup G) (outer inner : G) :
-    (subgroup.map (MulAut.conj inner).toMonoidHom).map (MulAut.conj outer).toMonoidHom =
-      subgroup.map (MulAut.conj (outer * inner)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext element
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev]
-  group
 
 variable [Finite G]
 
@@ -87,7 +72,7 @@ theorem abelian_sylow_transporter_mem_of_gamma_two_le (prime : ℕ) (hprime : pr
       (Subgroup.centralizer_le htransported)
   have hconjugateSylowCentralizer : ((transporter • sylowGroup : Sylow prime G) : Subgroup G) ≤
       centralizingGroup := by
-    rw [sylow_conjugate_eq_map]
+    rw [sylow_smul_subgroup_eq]
     have hcentralizing : (sylowGroup : Subgroup G) ≤ Subgroup.centralizer (generator : Set G) :=
       (Subgroup.le_centralizer_iff_isMulCommutative.mpr hcommutative).trans
         (Subgroup.centralizer_le hinclusion)
@@ -128,7 +113,7 @@ theorem pGroup_conjugate_into_sylow_within_overgroup (prime : ℕ) (hprime : pri
   have hinternalSource : internalSource ∈ internalSylow := hcontained hsource
   have hconjugateSource : (MulAut.conj conjugator) internalSource ∈
       ((conjugator • internalSylow : Sylow prime overgroup) : Subgroup overgroup) := by
-    rw [sylow_conjugate_eq_map]
+    rw [sylow_smul_subgroup_eq]
     exact Subgroup.mem_map_of_mem _ hinternalSource
   rw [hconjugator, Sylow.coe_subtype] at hconjugateSource
   exact hconjugateSource
@@ -315,12 +300,12 @@ theorem abelian_sylow_transporter_mem_of_gamma_two_le_overgroup
   have hadjusted : generator.map (MulAut.conj adjustedTransporter).toMonoidHom ≤
       (sylowGroup : Subgroup G) := by
     dsimp only [generator]
-    rw [conjugate_map_mul]
+    rw [szz_map_conj_mul]
     have hcancel : adjustedTransporter * (sourceAdjustment : G) =
         (targetAdjustment : G) * transporter := by
       dsimp only [adjustedTransporter]
       group
-    rw [hcancel, ← conjugate_map_mul]
+    rw [hcancel, ← szz_map_conj_mul]
     exact htarget
   have hmember := abelian_sylow_transporter_mem_of_gamma_two_le prime hprime sylowGroup
     hcommutative overgroup hcore generator hsource hgeneratorRank adjustedTransporter hadjusted

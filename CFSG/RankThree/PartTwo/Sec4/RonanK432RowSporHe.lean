@@ -46,7 +46,7 @@ theorem sylowThreeData_heP :
     · exact Or.inr (isConj_iff.2 ⟨⟨c, hc⟩, Subtype.ext hzc.symm⟩)
   disj := by
     intro h
-    have := card_centralizer_eq_of_isConj h
+    have := Wreathed.CentralSL2.card_centralizer_of_isConj h
     rw [card_centralizer_heClassA, card_centralizer_heClassB] at this
     omega
 

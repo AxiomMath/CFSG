@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3SmallAbs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -41,15 +42,15 @@ theorem f1_of_f2_klein {G : Type} [Group G] [Finite G] {I E : Subgroup G} {b : G
           _ = b * h * b⁻¹ := hc' _ hh
       rw [e1]
       exact hh
-  have hEI : IsElemAbelian 3 (E ⊓ I) := isElemAbelian_mono hE inf_le_left
+  have hEI : IsElemAbelian 3 (E ⊓ I) := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE inf_le_left
   have hbZ : Subgroup.zpowers b ≤ E := Subgroup.zpowers_le.2 hbE
   have hb1 : b ≠ 1 := fun h => hbI (h ▸ I.one_mem)
   have hb3 : b ^ 3 = 1 := hE.2 b hbE
   have hbord : orderOf b = 3 := orderOf_eq_prime hb3 hb1
   have hZcard : Nat.card (Subgroup.zpowers b) = 3 := by rw [Nat.card_zpowers, hbord]
   have hZN : Subgroup.zpowers b ≤ Subgroup.normalizer ((E ⊓ I : Subgroup G) : Set G) :=
-    le_normalizer_of_comm hE inf_le_left hbZ
-  have hprod := card_sup_mul_card_inf_of_le_normalizer (A := E ⊓ I) (B := Subgroup.zpowers b) hZN
+    ComponentClassification.Asc75Lemma31.le_normalizer_of_le hE inf_le_left hbZ
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := E ⊓ I) (B := Subgroup.zpowers b) hZN
   have hinter : Nat.card ↥((E ⊓ I) ⊓ Subgroup.zpowers b) = 1 := by
     have hdvd : Nat.card ↥((E ⊓ I) ⊓ Subgroup.zpowers b) ∣ 3 := by
       rw [← hZcard]
@@ -99,12 +100,12 @@ theorem f1_of_f2_klein {G : Type} [Group G] [Finite G] {I E : Subgroup G} {b : G
   have hUel : IsElemAbelian 2 U := isElemAbelian_two_of_le hUT
   have hUW : U ≤ W := fun x hx => (mem_centralInvol.1 (hUT hx)).1
   have hUI : U ≤ I := hUW.trans hWI
-  have hU2 : IsPGroup 2 U := isPGroup_of_isElemAbelian hUel
+  have hU2 : IsPGroup 2 U := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hUel
   have hcard := card_centralizer_ge_nine hE hEcard hUel hUne hUinv hUirr
   by_cases hEU : E ≤ Subgroup.centralizer (U : Set G)
   · have hF : U = ⊥ := hF2 U hU2 hUI (inf_le_left.trans hEU)
     exact hUne hF
-  · obtain ⟨g, hgE, hgU⟩ := IsConcreteLE.not_le_iff_exists.1 hEU
+  · obtain ⟨g, hgE, hgU⟩ := not_le_iff_exists_mem_notMem.1 hEU
     obtain ⟨u, huU, hu⟩ : ∃ u ∈ U, g * u * g⁻¹ ≠ u := by
       by_contra hcon
       push Not at hcon
@@ -117,8 +118,8 @@ theorem f1_of_f2_klein {G : Type} [Group G] [Finite G] {I E : Subgroup G} {b : G
     set C : Subgroup G := E ⊓ Subgroup.centralizer (U : Set G) with hCdef
     have hCE : C ≤ E := inf_le_left
     have hEI' : E ⊓ I ≤ E := inf_le_left
-    have hprod2 := card_sup_mul_card_inf_of_le_normalizer (A := C) (B := E ⊓ I)
-      (le_normalizer_of_comm hE hCE hEI')
+    have hprod2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := C) (B := E ⊓ I)
+      (ComponentClassification.Asc75Lemma31.le_normalizer_of_le hE hCE hEI')
     have hsupC : Nat.card ↥(C ⊔ (E ⊓ I)) ≤ 27 := by
       have h1 := Subgroup.card_le_of_le (sup_le hCE hEI')
       rw [hEcard] at h1
@@ -151,7 +152,7 @@ theorem f1_of_f2_klein {G : Type} [Group G] [Finite G] {I E : Subgroup G} {b : G
         inv_mul_cancel_left], hu2]
       simp
     have hcomm : u * (g * u * g⁻¹) = (g * u * g⁻¹) * u :=
-      isElemAbelian_commute hUel huU hu'U
+      RankThreeUC.S15.tiPair_comm hUel huU hu'U
     have hkC : k ∈ Subgroup.centralizer (U : Set G) := hkCI.1.2
     have hkE : k ∈ E := hkCI.2.1
     have hkI : k ∈ I := hkCI.2.2

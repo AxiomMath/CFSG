@@ -20,7 +20,7 @@ namespace Conf196
 variable {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {X : Subgroup G} {g : G} {K : Subgroup G}
 
 theorem isElemAbelian_E193 : IsElemAbelian 2 (E193 D V X (conjSubgroup V g) K) :=
-  CFSG.Quasithin.B2F.isElemAbelian_omegaOneCenterOf _
+  RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
 
 theorem J193_le_normalizer_E193 :
     J193 D X (conjSubgroup V g) K ≤ normalizer (E193 D V X (conjSubgroup V g) K : Set G) :=
@@ -139,7 +139,7 @@ theorem relIndex_centralizer_E193 (c : MinCex193 D V₀ V p X) (hc : Conf196 D V
     rw [Subgroup.relIndex_eq_one] at h
     apply hc.not_A_le_pCoreOf_J193 c
     intro x hx
-    exact inf_centralizer_le_pCoreOf J193_le_normalizer_E193
+    exact Vol2.Ch11.SecS.le_pCoreOf_of_centralizer J193_le_normalizer_E193
       (hc.isPGroup_inf_centralizer_E193 c h162) ⟨hc.A_le_J193 c hx, h hx⟩
   rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
   · exact absurd h hne1

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217ALe
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -22,21 +24,6 @@ theorem j217_not_inducesOuterTheta_of_hInn {G : Type} [Group G] [Finite G] {J : 
   obtain ⟨k, hk⟩ := hInn _ hσ3
   exact ⟨k, hk.symm⟩
 
-theorem j217_center_eq_bot_of_perfect_simple {X : Type} [Group X] [IsSimpleGroup X]
-    (hX : Group.IsPerfect X) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : X, a * b = b * a := fun a b =>
-      Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a
-    exact not_subsingleton X
-      (subsingleton_of_isPerfect_of_isSolvable hX (Group.isSolvable_of_comm hcomm))
-
-theorem j217_center_eq_bot_of_equiv_simple {X M : Type} [Group X] [Group M] [hM : IsSimpleGroup M]
-    (hX : Group.IsPerfect X) (e : X ≃* M) : Subgroup.center X = ⊥ := by
-  have : IsSimpleGroup X := @MulEquiv.isSimpleGroup _ _ _ _ hM e
-  exact j217_center_eq_bot_of_perfect_simple hX
-
 section Cases
 
 set_option maxRecDepth 20000 in
@@ -47,19 +34,11 @@ theorem j217_hInn_J3
   intro σ hσ
   have hs : IsSimpleGroup NativeSporadic.J3 := CFSG.Sporadic.J3.isSimpleGroup_J3
   have : IsSimpleGroup X := @MulEquiv.isSimpleGroup _ _ _ _ hs e
-  have hZ := j217_center_eq_bot_of_perfect_simple hX
+  have hZ := ggRCS_center_eq_bot_of_isSimpleGroup_of_isPerfect hX
   obtain ⟨e'⟩ : Nonempty (X ⧸ Subgroup.center X ≃* NativeSporadic.J3) :=
     ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩
   have h := CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.inner_of_pow_three_J3 hX e' σ hσ
   exact h
-
-theorem j217_sign_eq_one_of_pow_three {n : ℕ} {π : Equiv.Perm (Fin n)} (hπ : π ^ 3 = 1) :
-    Equiv.Perm.sign π = 1 := by
-  have h : Equiv.Perm.sign π ^ 3 = 1 := by rw [← map_pow, hπ, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign π) with h1 | h1
-  · exact h1
-  · rw [h1] at h
-    exact absurd h (by decide)
 
 theorem j217_hInn_A9 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 9)) :
     ∀ σ : MulAut X, σ ^ 3 = 1 → ∃ k : X, σ = MulAut.conj k := by

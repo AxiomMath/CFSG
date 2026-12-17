@@ -126,7 +126,7 @@ theorem isFFInt_hat_of_isFFModule [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClos
   let : CommGroup ↥(hat' V₁ Vp H K T I) := commGroupOfElemAbelian hel
   show @IsFFModule ↥(hat' V₁ Vp H K T I) (commGroupOfElemAbelian hel)
     (autOn (hat' V₁ Vp H K T (conjClosure K T ⊔ T)) (hat' V₁ Vp H K T I))
-  have h1 := B1Red.isFFModule_map_congr' (W' := ↥(hat' V₁ Vp H K T I)) (psiSec h hIU) hFF
+  have h1 := SimsD1.TransMod.isFFModule_map_congr (W' := ↥(hat' V₁ Vp H K T I)) (psiSec h hIU) hFF
   refine B1Red.isFFModule_mono ?_ h1
   rintro _ ⟨g', hg', rfl⟩
   obtain ⟨⟨g, hgst⟩, hgX, rfl⟩ := mem_autQuot.mp hg'
@@ -172,14 +172,14 @@ theorem isFFInt_hat_of_isFFModule [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClos
       refine ⟨x⁻¹ u', (hxinvst u').2 hu', ?_⟩
       rw [hactinv u', hu'e]
       group
-  rw [mem_autOn_iff]
+  rw [AutOn.mem_autOn_iff]
   refine ⟨⟨yb, hbN⟩, hybX, ?_⟩
   refine MulEquiv.ext fun z => ?_
   obtain ⟨q, rfl⟩ := (psiSec h hIU).surjective z
   induction q using QuotientGroup.induction_on with
   | H u =>
     apply Subtype.ext
-    rw [conjAct_apply_coe']
+    rw [AutOn.coe_conjAct_apply]
     have e1 : ((MulAut.congr (psiSec h hIU)).toMonoidHom
         (quotHom ((fixV (autIH V₁ I H (conjClosure K T))).subgroupOf
           (subM V₁ (conjClosure I H) I)) ⟨g, hgst⟩)) ((psiSec h hIU) (QuotientGroup.mk u)) =

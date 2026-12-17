@@ -46,10 +46,10 @@ theorem conjR_Z_le_conjR_U {k m : G}
 theorem conjR_R_eq_of_normalizes {h : G}
     (hN : thompsonJ S ≤ Subgroup.normalizer (conjR (thompsonJ S) h : Set G)) :
     conjR (thompsonJ S) h = thompsonJ S := by
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hp2R : IsPGroup 2 (thompsonJ S) := hcfg.sylowT.isPGroup.to_le hRT
   have hp2 : IsPGroup 2 (conjR (thompsonJ S) h) := (isPGroup_conjR_iff 2).2 hp2R
-  have hsup := isPGroup_sup_of_le_normalizer hN hp2R hp2
+  have hsup := H13.GM22.CaseA3.isPGroup_sup_two hN hp2R hp2
   obtain ⟨d, -, hd⟩ := exists_le_conjR_of_isSylowTwoOf hcfg.sylowT (le_top : _ ≤ ⊤) hsup
   have h1 : conjR (thompsonJ S) d⁻¹ ≤ T := by
     rw [conjR_le_iff, inv_inv]; exact le_sup_left.trans hd
@@ -72,7 +72,7 @@ theorem thompsonJ_eq_of_lt {x h : G} (hx : x ∈ T) (hxS : x ∉ S) {X V : Subgr
     (hVel : IsElemAbelian 2 V) (hVc : Nat.card V = Nat.card (blockU L)) :
     thompsonJ X = V := by
   obtain ⟨hRU, -⟩ := E.RUU hcfg hx hxS
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hXT : X ≤ conjR T h := hXP.trans (conjR_mono hRT h)
   have hVmax : IsMaxElemAbelian X V :=
     ⟨hVX, hVel, fun B _ hB => (E.card_le_card_U_of_isElemAbelian hcfg hx hxS hB).trans hVc.ge⟩
@@ -95,7 +95,7 @@ theorem thompsonJ_eq_of_lt {x h : G} (hx : x ∈ T) (hxS : x ∉ S) {X V : Subgr
     apply le_antisymm hXP
     rw [← conjR_sup, ← hRU] at hsup
     exact hsup
-  · exact CFSG.QuasithinUnique.GammaExtra.le_thompsonJ hVmax
+  · exact B6.le_thompsonJ hVmax
 
 end LQ6
 

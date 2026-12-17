@@ -18,25 +18,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank
       Nat.card {γ : ↥⁅quasithinG2 K, quasithinG2 K⁆ //
         ∀ m ∈ Wm, zornAct ⁅quasithinG2 K, quasithinG2 K⁆ γ m * m⁻¹ ∈ zornR K} ≤ 2
 
-theorem card_zornR (K : Type) [Field K] : Nat.card ↥(zornR K) = Nat.card K := by
-  have hbij : Function.Bijective (fun x : ↥(zornR K) => (Multiplicative.toAdd (x : Multiplicative (quasithinZorn K))).1) := by
-    constructor
-    · intro x y hxy
-      obtain ⟨cx, hcx⟩ := x.2
-      obtain ⟨cy, hcy⟩ := y.2
-      apply Subtype.ext
-      apply Multiplicative.toAdd.injective
-      have h1 : (Multiplicative.toAdd (x : Multiplicative (quasithinZorn K))).1 = cx := by
-        rw [show Multiplicative.toAdd (x : Multiplicative (quasithinZorn K)) = (cx, 0, 0, cx) from hcx]
-      have h2 : (Multiplicative.toAdd (y : Multiplicative (quasithinZorn K))).1 = cy := by
-        rw [show Multiplicative.toAdd (y : Multiplicative (quasithinZorn K)) = (cy, 0, 0, cy) from hcy]
-      have : cx = cy := by rw [← h1, ← h2]; exact hxy
-      rw [show Multiplicative.toAdd (x : Multiplicative (quasithinZorn K)) = (cx, 0, 0, cx) from hcx,
-        show Multiplicative.toAdd (y : Multiplicative (quasithinZorn K)) = (cy, 0, 0, cy) from hcy, this]
-    · intro c
-      exact ⟨⟨Multiplicative.ofAdd (c, 0, 0, c), ⟨c, rfl⟩⟩, rfl⟩
-  exact Nat.card_congr (Equiv.ofBijective _ hbij)
-
 variable {V : Type*} [CommGroup V]
 
 theorem g2_card_le (hres : G2FixBound) {L : Subgroup (MulAut V)} {U Z : Subgroup V}
@@ -45,14 +26,14 @@ theorem g2_card_le (hres : G2FixBound) {L : Subgroup (MulAut V)} {U Z : Subgroup
     Nat.card {x : ↥L // ∀ w ∈ W, ((x : ↥L) : MulAut V) w = w} ≤ 2 := by
   obtain ⟨K, hK, hKf, hKc, π, hπ⟩ := h
   have hK2 : Nat.card K = 2 := by simpa using hKc
-  have hcp : CharP K 2 := FFC.charP_two_of_card_pow hKc
+  have hcp : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKc
   have hle : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K :=
     Subgroup.commutator_le.mpr fun a ha b hb => by
       rw [commutatorElement_def]
       exact (quasithinG2 K).mul_mem ((quasithinG2 K).mul_mem ((quasithinG2 K).mul_mem ha hb)
         ((quasithinG2 K).inv_mem ha)) ((quasithinG2 K).inv_mem hb)
   have hbij : Function.Bijective π :=
-    ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ hle) hπ, hπ.1⟩
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ hle) hπ, hπ.1⟩
   obtain ⟨Wm₀, hWm₀, hker₀, hcardWm₀, hfix₀, -, -⟩ := exists_preimage hπ hWU hWZ
   let Wm : Subgroup (Multiplicative (quasithinZorn K)) := Wm₀
   have hWm : Wm ≤ zornO0 K := hWm₀
@@ -61,7 +42,7 @@ theorem g2_card_le (hres : G2FixBound) {L : Subgroup (MulAut V)} {U Z : Subgroup
     show Nat.card ↥Wm₀ = 32
     rw [hcardWm₀, hW]
     show 16 * Nat.card ↥(zornR K) = 32
-    rw [card_zornR, hK2]
+    rw [H13.card_zornR, hK2]
   have hfix : ∀ γ : ↥⁅quasithinG2 K, quasithinG2 K⁆, (∀ w ∈ W, ((π γ : ↥L) : MulAut V) w = w) →
       ∀ m ∈ Wm, zornAct ⁅quasithinG2 K, quasithinG2 K⁆ γ m * m⁻¹ ∈ zornR K :=
     fun γ hγ m hm => hfix₀ γ hγ m hm

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.SimsE210Six
 public import CFSG.Quasithin.Background.SimsE213MSp4
 import CFSG.Mathlib.GroupTheory.PermCommute
 public import CFSG.Quasithin.Background.RonanE211Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -20,23 +22,13 @@ section Dihedral
 
 variable {X : Type*} [Group X]
 
-theorem conj_eq_inv_of_mem_zpowers {a b z : X} (ha : a * a = 1) (hb : b * b = 1)
-    (hz : z ∈ Subgroup.zpowers (a * b)) : a * z * a⁻¹ = z⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h1 : MulAut.conj a (a * b) = (a * b)⁻¹ := by
-    rw [MulAut.conj_apply, mul_inv_rev, hai, hbi, ← mul_assoc, ha, one_mul]
-  calc a * (a * b) ^ k * a⁻¹ = MulAut.conj a ((a * b) ^ k) := rfl
-    _ = ((a * b) ^ k)⁻¹ := by rw [map_zpow, h1, inv_zpow]
-
 theorem mem_zpowers_or_of_mem_closure {a b x : X} (ha : a * a = 1) (hb : b * b = 1)
     (hx : x ∈ Subgroup.closure {a, b}) :
     x ∈ Subgroup.zpowers (a * b) ∨ x * a ∈ Subgroup.zpowers (a * b) := by
   set Z := Subgroup.zpowers (a * b)
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
   have hconj : ∀ z ∈ Z, a * z * a⁻¹ ∈ Z := fun z hz => by
-    rw [conj_eq_inv_of_mem_zpowers ha hb hz]
+    rw [conj_eq_inv_of_mem_zpowers_mul ha hb hz]
     exact inv_mem hz
   have hconj' : ∀ z ∈ Z, a⁻¹ * z * a ∈ Z := fun z hz => by
     simpa only [hai] using hconj z hz
@@ -78,7 +70,7 @@ theorem commutator_le_zpowers {a b : X} (ha : a * a = 1) (hb : b * b = 1)
   set Z := Subgroup.zpowers (a * b) with hZ
   have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
   have hconj : ∀ z ∈ Z, a * z * a⁻¹ ∈ Z := fun z hz => by
-    rw [conj_eq_inv_of_mem_zpowers ha hb hz]
+    rw [conj_eq_inv_of_mem_zpowers_mul ha hb hz]
     exact inv_mem hz
   have hcomm : ∀ z₁ ∈ Z, ∀ z₂ ∈ Z, z₁ * z₂ = z₂ * z₁ := by
     intro z₁ hz₁ z₂ hz₂
@@ -227,7 +219,7 @@ theorem two_of_six
     have : T₀.map ρ = (T₀.map ρ').map e.toMonoidHom := by
       rw [Subgroup.map_map]
     rw [this, hmap']
-    exact E2.isSylowTwoOf_map_mulEquiv e (SimsE210.Six.isSylowTwoOf_star_of hp.sylow)
+    exact AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e (SimsE210.Six.isSylowTwoOf_star_of hp.sylow)
   obtain ⟨-, hcomm0, Y₀, hYinf, hYsup⟩ := SimsE210.Six.six_structure hKG3
     RonanE211.oddCoverExact_perm_six Jb hJc ρ hρs hρk Vb T₀ hp.Vbar_sq hVJ le_sup_right hVT'
     hTV' hSyl hp.top_eq_Vbar_sup_conj.symm
@@ -240,7 +232,7 @@ theorem two_of_six
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz x]
   have hJiff := mem_kerIn_iff hp hZJ
   have hVcard : Nat.card Vb = Nat.card (E2.star (M ⊓ I) I V) := by
-    obtain ⟨eV⟩ := SimsE210.Six.nonempty_equiv_map_of_inf_ker ρ' Vb (by rw [hρ'k]; exact hVJ)
+    obtain ⟨eV⟩ := nonempty_equiv_map_of_inf_ker ρ' Vb (by rw [hρ'k]; exact hVJ)
     have hmV : Vb.map ρ' = E2.star (M ⊓ I) I V := by
       rw [hVb, Subgroup.map_map, hcomp]
       rfl

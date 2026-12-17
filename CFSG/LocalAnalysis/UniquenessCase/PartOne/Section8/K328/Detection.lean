@@ -170,7 +170,7 @@ private theorem k328rc_pos_map {K : Type} [Group K] [Finite K]
       exact ⟨c, hcX, this⟩
     · rintro ⟨x, hxX, rfl⟩
       exact ⟨⟨x, hXC hxX⟩, hxX, rfl⟩
-  refine ⟨?_, Subgroup.map_mono hZX, ?_, ?_, isQuasisimple_of_mulEquiv' eX hqs, ?_, ?_⟩
+  refine ⟨?_, Subgroup.map_mono hZX, ?_, ?_, GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eX hqs, ?_, ?_⟩
   · rw [← hZ]
     exact (Nat.card_congr eZ.toEquiv).symm
   · rintro _ ⟨x, hxX, rfl⟩
@@ -297,7 +297,7 @@ theorem k328_reduce_center {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQua
   have hsimp : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
   have hq' : CFSG.Open.IsQuasisimple (K ⧸ A) := ⟨hcomm', e.isSimpleGroup⟩
   have hK' : CFSG.Open.IsKGroup ((K ⧸ A) ⧸ Subgroup.center (K ⧸ A)) :=
-    CFSG.KCore.KGroupNonab.of_mulEquiv CFSG.Open.isCatalogGroup_isoInvariant hK e
+    CFSG.KCore.KGroupNonab.of_mulEquiv GLTheoremA.H248.isoInvariant_isCatalogGroup hK e
   have h3' : CFSG.Open.pRank 3 (⊤ : Subgroup (K ⧸ A)) ≤ 3 := by
     have hfact : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     rw [CFSG.SectionRank.pRank_quotient_eq (p := 3) A hAnotdvd]

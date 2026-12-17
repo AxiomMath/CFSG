@@ -8,6 +8,8 @@ public import CFSG.GH74.Orders.LieType
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -64,7 +66,7 @@ theorem cl1_of_gls3 (h : CatLeaf.GLS3OddLieAutComponentsInput) {S : Type} [Group
       LieModel.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hP.2.1) hKlie
     have : IsSimpleGroup ↥P :=
       (CFSG.LieType.Simplicity.fam_classical_converse ↥P
-        ⟨.PSL, 2, 2, 3, GH74.statedClassicalModel_of_lieModel (by norm_num) hPLie⟩).2.2
+        ⟨.PSL, 2, 2, 3, LieModel.statedClassicalModel_of_ne_zero (by norm_num) hPLie⟩).2.2
     have hnab' : ∃ x y : ↥(P.subgroupOf (fixedSubgroup σ)), x * y ≠ y * x := by
       obtain ⟨a, b, hab⟩ := hP.2.2.2.1.2.2
       obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
@@ -75,7 +77,7 @@ theorem cl1_of_gls3 (h : CatLeaf.GLS3OddLieAutComponentsInput) {S : Type} [Group
       obtain ⟨x, y, hxy⟩ := hnab'
       let e := Subgroup.subgroupOfEquivOfLe hP.2.1
       exact ⟨e x, e y, fun h => hxy (e.injective (by simpa [map_mul] using h))⟩
-    have hcenter : center ↥P = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+    have hcenter : center ↥P = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
     exact Or.inr (LieModel.quotient_center hcenter hPLie)
 
 end CFSG.OddStandard.SmallF3.HypA2

@@ -32,13 +32,10 @@ theorem formChecks_parts :
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   exact ⟨rowsWF_of_wfM h1, rowsWF_of_wfM h2, rowsWF_of_wfM h3, h4, h5, h6, h7, h8, h9, h10⟩
 
-theorem transpose_size (d : ℕ) (X : Array V) : (CFSG.F3.Native.transpose d X).size = d := by
-  unfold CFSG.F3.Native.transpose; simp
-
 theorem toMat_conj_form {X : Array V} (hX : RowsWF X) :
     toMat 64 (mul 64 (transpose 64 X) (mul 64 formF X)) = (toMat 64 X)ᵀ * mF * toMat 64 X := by
   obtain ⟨hF, -, -, hFs, -⟩ := formChecks_parts
-  rw [toMat_mul (transpose_size 64 X) (RowsWF.transpose 64 X) (RowsWF.mul _ 64 hF hX),
+  rw [toMat_mul (KS.ON.size_transpose' 64 X) (RowsWF.transpose 64 X) (RowsWF.mul _ 64 hF hX),
     toMat_transpose, toMat_mul hFs hF hX, mul_assoc]
 
 theorem A_form : mAᵀ * mF * mA = mF := by

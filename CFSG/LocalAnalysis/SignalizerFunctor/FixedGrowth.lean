@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryGeneration
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowContainment
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -181,27 +182,6 @@ theorem normalizer_subgroupOf_map (target bound : Subgroup GroupType)
     refine ⟨⟨element, member⟩, Subgroup.mem_normalizer_iff.mpr ?_, rfl⟩
     intro boundElement
     exact Subgroup.mem_normalizer_iff.mp normalizes boundElement.val
-
-theorem pgroup_normalizer_strict_growth [Finite GroupType]
-    (prime : ℕ) (prime_prime : prime.Prime)
-    (target bound : Subgroup GroupType) (target_pgroup : IsPGroup prime target)
-    (proper : bound < target) :
-    bound < target ⊓ Subgroup.normalizer (bound : Set GroupType) := by
-  let : Fact prime.Prime := ⟨prime_prime⟩
-  let _nilpotent : Group.IsNilpotent target := target_pgroup.isNilpotent
-  have internal_proper : bound.subgroupOf target < ⊤ := by
-    apply lt_top_iff_ne_top.mpr
-    intro equality
-    exact proper.not_ge (Subgroup.subgroupOf_eq_top.mp equality)
-  have growth := Group.normalizerCondition_of_isNilpotent
-    (bound.subgroupOf target) internal_proper
-  refine lt_iff_le_not_ge.mpr ⟨le_inf proper.le Subgroup.le_normalizer, ?_⟩
-  intro no_growth
-  apply growth.not_ge
-  intro element normalizes
-  have image_member := Subgroup.mem_map_of_mem target.subtype normalizes
-  rw [normalizer_subgroupOf_map target bound proper.le] at image_member
-  exact no_growth image_member
 
 theorem prime_coprime_pgroup_card [Finite GroupType]
     (prime groupPrime : ℕ) (prime_prime : prime.Prime)

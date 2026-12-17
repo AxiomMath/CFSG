@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cLift
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cIOdd
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Grp4cIDer
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic13
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.Bg.TwoGroups.Models
 
 public section
 
@@ -35,42 +38,6 @@ theorem exists_conj_le_of_isSylowOf {G : Type} [Group G] [Finite G] {Q M W : Sub
     exact ⟨s, hs, rfl⟩
   · have := congrArg Subtype.val hsw
     simpa [MulAut.smul_def, MulAut.conj_apply] using this
-
-theorem isSylowOf_map_conj {G : Type} [Group G] [Finite G] {P K : Subgroup G}
-    (h : IsSylowOf 2 P K) (m : G) :
-    IsSylowOf 2 (P.map (MulAut.conj m).toMonoidHom) (K.map (MulAut.conj m).toMonoidHom) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff] at h ⊢
-  obtain ⟨hle, hP, hdvd⟩ := h
-  have hinj : Function.Injective (MulAut.conj m).toMonoidHom := (MulAut.conj m).injective
-  refine ⟨Subgroup.map_mono hle, hP.map _, ?_⟩
-  rw [Subgroup.relIndex_map_map, (MonoidHom.ker_eq_bot_iff _).mpr hinj, sup_bot_eq, sup_bot_eq]
-  exact hdvd
-
-theorem centralizer_map_conj {G : Type} [Group G] (Q : Subgroup G) (m : G) :
-    centralizer ((Q.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (Q : Set G)).map (MulAut.conj m).toMonoidHom := by
-  ext g
-  constructor
-  · intro hg
-    refine Subgroup.mem_map.mpr ⟨m⁻¹ * g * m, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_iff]
-      intro q hq
-      have h1 := Subgroup.mem_centralizer_iff.mp hg (m * q * m⁻¹)
-        (Subgroup.mem_map.mpr ⟨q, hq, by simp [MulAut.conj_apply]⟩)
-      calc q * (m⁻¹ * g * m) = m⁻¹ * ((m * q * m⁻¹) * g) * m := by group
-        _ = m⁻¹ * (g * (m * q * m⁻¹)) * m := by rw [h1]
-        _ = (m⁻¹ * g * m) * q := by group
-    · show m * (m⁻¹ * g * m) * m⁻¹ = g
-      group
-  · rintro ⟨c, hc, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨q, hq, rfl⟩
-    have h1 := Subgroup.mem_centralizer_iff.mp hc q hq
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc m * q * m⁻¹ * (m * c * m⁻¹) = m * (q * c) * m⁻¹ := by group
-      _ = m * (c * q) * m⁻¹ := by rw [h1]
-      _ = m * c * m⁻¹ * (m * q * m⁻¹) := by group
 
 theorem isL34Two_map_conj {G : Type} [Group G] {Q : Subgroup G} (h : IsL34Two ↥Q) (m : G) :
     IsL34Two ↥(Q.map (MulAut.conj m).toMonoidHom) := by
@@ -217,7 +184,7 @@ theorem l34_of_lemma29b {G : Type} [Group G] [Finite G] {U W X : Subgroup G} {p 
   have hUQ₂ : U ≤ Q₂ := fun u hu =>
     Subgroup.mem_map.mpr ⟨u, hUQ hu, by simpa [MulAut.conj_apply] using hconj_U u hu⟩
   have hUQ₂c : U ≤ centralizer (Q₂ : Set G) := by
-    rw [hQ₂, centralizer_map_conj]
+    rw [hQ₂, centralizer_map_conj_eq]
     intro u hu
     exact Subgroup.mem_map.mpr ⟨u, hUQc hu, by simpa [MulAut.conj_apply] using hconj_U u hu⟩
   have hQ₂L34 : IsL34Two ↥Q₂ := isL34Two_map_conj hQL34 m
@@ -280,7 +247,7 @@ theorem l34_of_lemma29b {G : Type} [Group G] [Finite G] {U W X : Subgroup G} {p 
     exact (Subgroup.eq_of_le_of_card_ge hWQ (by rw [hj, hj6', hQ₂card]; norm_num))
   refine ⟨rfl, ?_, hrel, hZU, ?_⟩
   · rw [hWQeq]; exact hQ₂L34
-  · have h1 := isSylowOf_map_conj hUsyl m
+  · have h1 := ComponentClassification.FooteLit.isSylowOf_map_conj hUsyl m
     have hUmap : U.map (MulAut.conj m).toMonoidHom = U := by
       ext u
       constructor
@@ -288,7 +255,7 @@ theorem l34_of_lemma29b {G : Type} [Group G] [Finite G] {U W X : Subgroup G} {p 
         simpa [MulAut.conj_apply, hconj_U u' hu'] using hu'
       · intro hu
         exact Subgroup.mem_map.mpr ⟨u, hu, by simpa [MulAut.conj_apply] using hconj_U u hu⟩
-    rw [hUmap, ← centralizer_map_conj] at h1
+    rw [hUmap, ← centralizer_map_conj_eq] at h1
     rw [hWQeq]
     exact h1
 
@@ -336,7 +303,7 @@ theorem lemma29_mcl_ly {G : Type} [Group G] [Finite G] {z : G} {k : Kind}
     exact hbot
   · exfalso
     have hXO : ∀ x ∈ XG, x ∈ O2Of C := fun x hx =>
-      mem_O2Of_of_odd (hXC hx) (Nat.coprime_two_right.mpr (odd_orderOf_of_isPGroup hp hodd hXp hx))
+      Final.L26.mem_O2Of_of_odd (hXC hx) (Nat.coprime_two_right.mpr (odd_orderOf_of_isPGroup hp hodd hXp hx))
     have hWO : WG ≤ O2Of C := by
       rw [← hcomm, Subgroup.commutator_le]
       intro a ha b hb

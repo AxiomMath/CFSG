@@ -27,7 +27,7 @@ theorem kf1322Odd_of_lifts_pair (hS : SchreierFor InCatalog) (hRe : Sec13Reinst)
       calc (t * s) ^ 2 = t * (s * t) * s := by rw [pow_two]; group
         _ = t * (t * s) * s := by rw [← hcomm]
         _ = (t * t) * (s * s) := by group
-        _ = 1 := by rw [RefFacts.mul_self_eq_one ht.1, RefFacts.mul_self_eq_one hs.1, one_mul]
+        _ = 1 := by rw [S15K.ReflCtx.mul_self_eq_one_of ht.1, S15K.ReflCtx.mul_self_eq_one_of hs.1, one_mul]
     have hdvd := orderOf_dvd_of_pow_eq_one h2
     rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2'
     · exact h1

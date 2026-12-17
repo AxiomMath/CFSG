@@ -46,29 +46,29 @@ private theorem alternatingGroup_le_of_sylow_five_card_one_hundred_twenty_five
     rintro ⟨a, ha⟩
     let g : Equiv.Perm X :=
       (((eAR a : R) : P) : Equiv.Perm X)
-    have hgsupport : g.support.card = 5 := by
-      rw [show g.support.card =
+    have hgsupport : g.supportFinset.card = 5 := by
+      rw [show g.supportFinset.card =
           5 * fiveWeight
             ((a : A) : Degree20.FourFiveBase) by
         exact hsupport a,
         ha]
     have hgNe : g ≠ 1 := by
       intro hg
-      rw [hg, Equiv.Perm.support_one] at hgsupport
+      rw [hg, Equiv.Perm.supportFinset_one] at hgsupport
       norm_num at hgsupport
     exact hnotAlt
       (alternatingGroup_le_of_nontrivial_support_le_seven
         X P hcard h5
           ((eAR a : R) : P).prop hgNe (by
-            change g.support.card ≤ 7
+            change g.supportFinset.card ≤ 7
             omega))
   obtain ⟨a₀, ha₀Weight⟩ :=
     fourFive_subgroup_exists_weight_four
       A hAcard hnoWeightOne
   let r : R := eAR a₀
   let g : Equiv.Perm X := ((r : R) : P)
-  have hgSupport : g.support.card = 20 := by
-    rw [show g.support.card =
+  have hgSupport : g.supportFinset.card = 20 := by
+    rw [show g.supportFinset.card =
         5 * fiveWeight
           ((a₀ : A) : Degree20.FourFiveBase) by
       exact hsupport a₀,
@@ -211,11 +211,11 @@ private theorem alternatingGroup_le_of_sylow_five_card_one_hundred_twenty_five
         congrArg Subtype.val hconjR.symm
       have hsupportEq :
           ((((eAR (autA a) : R) : P) :
-              Equiv.Perm X).support.card) =
+              Equiv.Perm X).supportFinset.card) =
             ((((eAR a : R) : P) :
-              Equiv.Perm X).support.card) := by
+              Equiv.Perm X).supportFinset.card) := by
         rw [heARaut, hconjP]
-        exact Equiv.Perm.card_support_conj
+        exact Equiv.Perm.card_supportFinset_conj
       have hleft := hsupport (autA a)
       have hright := hsupport a
       omega
@@ -403,7 +403,7 @@ private theorem alternatingGroup_le_of_sylow_five_card_one_hundred_twenty_five
       ∀ q : Equiv.Perm F,
         q ∈ alternatingGroup F →
         ∃ c : N, ρ c = q ∧
-          ∀ x ∈ g.support,
+          ∀ x ∈ g.supportFinset,
             (((c : N) : P) : Equiv.Perm X) x = x := by
     intro q hq
     obtain ⟨c, hcFixed, hcAux⟩ :=
@@ -423,7 +423,7 @@ private theorem alternatingGroup_le_of_sylow_five_card_one_hundred_twenty_five
           rw [hfixedSet]
           exact hxs
         exact
-          Equiv.Perm.mem_support.mp hx
+          Equiv.Perm.mem_supportFinset_iff.mp hx
             (Function.mem_fixedPoints_iff.mp hxFixed)
       let y : Y := ⟨x, hxY⟩
       have happ :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIFusion2
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIFour
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

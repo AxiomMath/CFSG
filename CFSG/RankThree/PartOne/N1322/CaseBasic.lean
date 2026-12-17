@@ -14,15 +14,6 @@ open CFSG.RepresentationTheory
 
 variable {K : Type*} [Field K]
 
-theorem IsRefl.det_eq {g : GL (Fin 3) K} (hg : IsRefl g) :
-    (g : Matrix (Fin 3) (Fin 3) K).det = -1 := by
-  obtain ⟨r, φ, hr, hφ, hgm⟩ := hg
-  have h1 : (g : Matrix (Fin 3) (Fin 3) K) =
-      1 + Matrix.replicateCol Unit r * Matrix.replicateRow Unit (-φ) := by
-    rw [hgm, ← Matrix.vecMulVec_eq Unit, Matrix.vecMulVec_neg, sub_eq_add_neg]
-  rw [h1, Matrix.det_one_add_replicateCol_mul_replicateRow, neg_dotProduct, hφ]
-  ring
-
 theorem det_eq_one_of_perfect {H : Subgroup (GL (Fin 3) K)} [hperf : Group.IsPerfect H]
     {x : GL (Fin 3) K} (hx : x ∈ H) : (x : Matrix (Fin 3) (Fin 3) K).det = 1 := by
   let δ : H →* Kˣ := (Matrix.GeneralLinearGroup.det).comp H.subtype
@@ -103,13 +94,6 @@ theorem IsRefl.ne_neg_one (h4 : (4 : K) ≠ 0) {t : GL (Fin 3) K} (ht : IsRefl t
   simp at h1
   apply h4
   linear_combination -h1
-
-theorem central_of_scalar {z : GL (Fin 3) K} {c : K}
-    (hz : (z : Matrix (Fin 3) (Fin 3) K) = Matrix.scalar (Fin 3) c) (g : GL (Fin 3) K) :
-    g * z = z * g := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, hz]
-  exact ((Matrix.scalar_commute c (fun r' => Commute.all c r') _).symm).eq
 
 theorem scalar_commutant_of_noncomm {p : ℕ} [Fact p.Prime]
     {H : Subgroup (GL (Fin 3) (ZMod p))} (hirr : IsIrreducibleMatrixRep H.subtype)

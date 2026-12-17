@@ -5,6 +5,9 @@ public import CFSG.Quasithin.MS93.FFStatement
 public import CFSG.Quasithin.Background.B5Sec
 public import CFSG.Quasithin.Background.SmithB51SL3Coord
 public import CFSG.Quasithin.Background.A3Structure312Iso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Quasithin.Background.C2Blocks
 
 public section
 
@@ -30,12 +33,8 @@ theorem le_stabSub (h : MS15Hyp X K) : X ≤ stabSub (fixV K) := by
   have := h.fixV_inv (X.inv_mem hx) hv
   simpa using this
 
-omit [Finite V] in
-theorem le_stabSub_top (Y : Subgroup (MulAut V)) : Y ≤ stabSub (⊤ : Subgroup V) :=
-  fun _ _ _ => Iff.rfl
-
 theorem quasisimple_open (h : MS15Hyp X K) : CFSG.Open.IsQuasisimple ↥K :=
-  B1Red.isQuasisimple_to_open h.quasisimple
+  LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.quasisimple
 
 theorem not_le_centSec (h : MS15Hyp X K) : ¬ K ≤ centSec ⊤ (fixV K) := by
   intro hK
@@ -144,30 +143,6 @@ theorem xmodCommOf_top_eq (X : Subgroup (MulAut V)) :
 
 
 omit [Finite V] in
-theorem le_normalizer_of_conj' {H N : Subgroup (MulAut V)}
-    (hc : ∀ g ∈ H, ∀ x ∈ N, g * x * g⁻¹ ∈ N) : H ≤ Subgroup.normalizer (N : Set (MulAut V)) :=
-  fun g hg => Subgroup.mem_normalizer_iff.2 fun x => ⟨hc g hg x, fun hx => by
-    have h1 := hc g⁻¹ (H.inv_mem hg) _ hx
-    rwa [inv_inv, show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h1⟩
-
-theorem isRankTwoLie2Derived_of_mulEquiv {Y₁ Y₂ : Type} [Group Y₁] [Group Y₂] (e : Y₁ ≃* Y₂)
-    (h : IsRankTwoLie2Derived Y₁) : IsRankTwoLie2Derived Y₂ := by
-  rcases h with ⟨k, h⟩ | ⟨k, h⟩ | ⟨k, h⟩ | ⟨k, h⟩ | h | ⟨k, h⟩ | h | ⟨k, h⟩ | ⟨k, h⟩ | h
-  · exact Or.inl ⟨k, IsPSL.of_mulEquiv e h⟩
-  · exact Or.inr (Or.inl ⟨k, IsPSU.of_mulEquiv e h⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨k, IsPSU.of_mulEquiv e h⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨k, IsPSp4.of_mulEquiv e h⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (IsAlt.of_mulEquiv e h)))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨k, IsG2.of_mulEquiv e h⟩)))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (IsPSU.of_mulEquiv e h)))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨k, Is3D4.of_mulEquiv e h⟩)))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨k, Is2F4.of_mulEquiv e h⟩))))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (IsTits.of_mulEquiv e h)))))))))
-
-omit [Finite V] in
 theorem submoduleClosure_inv {W : Type} [CommGroup W] {Y : Subgroup (MulAut W)} {U : Subgroup W}
     {y : MulAut W} (hy : y ∈ Y) {w : W} (hw : w ∈ G6.submoduleClosure Y U) :
     y w ∈ G6.submoduleClosure Y U := by
@@ -210,24 +185,24 @@ theorem sec_sq (v : Sec (⊤ : Subgroup V) (fixV K)) : v ^ 2 = 1 := by
   rw [this, QuotientGroup.mk_one]
 
 theorem secHom_injective :
-    Function.Injective (B5.secHom X (le_stabSub_top X) h.le_stabSub) :=
+    Function.Injective (B5.secHom X (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' X) h.le_stabSub) :=
   (MonoidHom.ker_eq_bot_iff _).1 (B5.ker_secHom_eq_bot X _ _ (h.faithful hV))
 
 omit hV in
 theorem mem_autSec_iff {L : Subgroup (MulAut V)} (hLX : L ≤ X) {y : MulAut (Sec ⊤ (fixV K))} :
     y ∈ autSec L ⊤ (fixV K) ↔
-      ∃ x : ↥X, (x : MulAut V) ∈ L ∧ B5.secHom X (le_stabSub_top X) h.le_stabSub x = y := by
-  rw [← B5.map_secHom_eq_autSec X (le_stabSub_top X) h.le_stabSub hLX, Subgroup.mem_map]
+      ∃ x : ↥X, (x : MulAut V) ∈ L ∧ B5.secHom X (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' X) h.le_stabSub x = y := by
+  rw [← B5.map_secHom_eq_autSec X (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' X) h.le_stabSub hLX, Subgroup.mem_map]
   exact ⟨fun ⟨x, hx, hxy⟩ => ⟨x, hx, hxy⟩, fun ⟨x, hx, hxy⟩ => ⟨x, hx, hxy⟩⟩
 
 omit hV in
 theorem isIrrSec_quot :
     XMod.IsIrrSec ↥(autSec K ⊤ (fixV K)) (⊥ : Subgroup (Sec ⊤ (fixV K))) ⊤ :=
   B5.isIrrSec_autSec h.irr.1 (fun J hJ hCJ hJW => h.irr.2 J (fun a l hl => hJ a a.2 l hl) hCJ hJW)
-    (le_stabSub_top K) (h.le.trans h.le_stabSub)
+    (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' K) (h.le.trans h.le_stabSub)
 
 noncomputable def kEquiv : ↥K ≃* ↥(autSec K ⊤ (fixV K)) :=
-  B5.secEquiv K (le_stabSub_top K) (h.le.trans h.le_stabSub) (h.faithful_le hV h.le)
+  B5.secEquiv K (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' K) (h.le.trans h.le_stabSub) (h.faithful_le hV h.le)
 
 theorem fixV_quot_eq_bot : fixV (autSec K ⊤ (fixV K)) = ⊥ := by
   have hinv : XMod.IsInv ↥(autSec K ⊤ (fixV K)) (fixV (autSec K ⊤ (fixV K))) :=
@@ -251,7 +226,7 @@ theorem fixV_quot_eq_bot : fixV (autSec K ⊤ (fixV K)) = ⊥ := by
     exact (Subgroup.nontrivial_iff_ne_bot _).1 this hKbar
 
 theorem ffHyp : FFHyp (autSec X ⊤ (fixV K)) (autSec K ⊤ (fixV K)) := by
-  set σ := B5.secHom X (le_stabSub_top X) h.le_stabSub with hσ
+  set σ := B5.secHom X (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' X) h.le_stabSub with hσ
   have hσi := h.secHom_injective hV
   have hX : ∀ {y}, y ∈ autSec X ⊤ (fixV K) ↔ ∃ x : ↥X, σ x = y := fun {y} => by
     rw [h.mem_autSec_iff le_rfl]
@@ -260,8 +235,8 @@ theorem ffHyp : FFHyp (autSec X ⊤ (fixV K)) (autSec K ⊤ (fixV K)) := by
     fun {y} => h.mem_autSec_iff h.le
   have hKX : autSec K ⊤ (fixV K) ≤ autSec X ⊤ (fixV K) := autSec_mono h.le ⊤ (fixV K)
   have hfK := h.faithful_le hV h.le
-  refine ⟨hKX, ?_, B5.isQuasisimple_autSec (le_stabSub_top K) (h.le.trans h.le_stabSub) hfK
-    h.quasisimple, B5.sqtk_autSec (le_stabSub_top K) (h.le.trans h.le_stabSub) hfK h.sqtk, ?_,
+  refine ⟨hKX, ?_, B5.isQuasisimple_autSec (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' K) (h.le.trans h.le_stabSub) hfK
+    h.quasisimple, B5.sqtk_autSec (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' K) (h.le.trans h.le_stabSub) hfK h.sqtk, ?_,
     ?_, ?_, ?_, ?_, ?_⟩
   ·
     refine le_normalizer_of_conj' fun g hg z hz => ?_
@@ -270,7 +245,7 @@ theorem ffHyp : FFHyp (autSec X ⊤ (fixV K)) (autSec K ⊤ (fixV K)) := by
     refine hK.2 ⟨x * k * x⁻¹, h.conj_mem x.2 hk, ?_⟩
     rw [map_mul, map_mul, map_inv]
   ·
-    exact isRankTwoLie2Derived_of_mulEquiv
+    exact Vol2.Ch11.SecA.IsRankTwoLie2Derived.of_mulEquiv
       (QuotientGroup.congr _ _ (kEquiv hV h) (Subgroup.map_center_eq (kEquiv hV h))) h.rankTwo
   ·
     intro c hc hck e hce
@@ -293,7 +268,7 @@ theorem ffHyp : FFHyp (autSec X ⊤ (fixV K)) (autSec K ⊤ (fixV K)) := by
     exact ⟨e, hK.2 ⟨x ^ 2 ^ e, he, map_pow σ x _⟩⟩
   ·
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨T, hT, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : ⊥ ≤ autSec K ⊤ (fixV K))
+    obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : ⊥ ≤ autSec K ⊤ (fixV K))
       IsPGroup.of_bot
     refine ⟨T, hT, ?_⟩
     have hirr := h.isIrrSec_quot
@@ -314,7 +289,7 @@ theorem ffHyp : FFHyp (autSec X ⊤ (fixV K)) (autSec K ⊤ (fixV K)) := by
     exact fun v hv x hx => hv x (hKX hx)
   ·
     obtain ⟨A, hAX, hA1, hAe, hcard⟩ := h.ff
-    have hAW : A ≤ stabSub (⊤ : Subgroup V) := le_stabSub_top A
+    have hAW : A ≤ stabSub (⊤ : Subgroup V) := HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' A
     have hAC : A ≤ stabSub (fixV K) := hAX.trans h.le_stabSub
     have hfA := h.faithful_le hV hAX
     have hcA : Nat.card (autSec A ⊤ (fixV K)) = Nat.card A := by
@@ -355,7 +330,7 @@ theorem ffHyp : FFHyp (autSec X ⊤ (fixV K)) (autSec K ⊤ (fixV K)) := by
 theorem realizes_of_quot {L : Subgroup (MulAut V)} (hLX : L ≤ X) {D : FFModel}
     (hD : D.Realizes (autSec L ⊤ (fixV K)) ⊤ ⊥) : D.Realizes L ⊤ (fixV K) := by
   obtain ⟨π, hπ⟩ := hD
-  exact ⟨_, B5.realizesVia_of_autSec le_top (le_stabSub_top L) (hLX.trans h.le_stabSub)
+  exact ⟨_, B5.realizesVia_of_autSec le_top (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' L) (hLX.trans h.le_stabSub)
     (h.faithful_le hV hLX) hπ⟩
 
 theorem binaryNaturalSL_of_quot {L : Subgroup (MulAut V)} (hLX : L ≤ X) {d a : ℕ}

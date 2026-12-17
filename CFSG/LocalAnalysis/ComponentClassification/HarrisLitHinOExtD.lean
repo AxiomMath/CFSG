@@ -87,7 +87,7 @@ theorem exists_elemTwo_ext_plus {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
   obtain ⟨ψ, eD, -, heD, -⟩ := LocalAnalysis.ComponentInitial.orthogonal_split_four_derived
     (by omega) (by omega) _ hQEnd hE4 ⟨S, hS2, hSQ⟩
   exact exists_elemTwo_of_split_model Q g (by omega) hτ
-    (CatFactsSp4.two_ne_zero_of_odd_card hoddE) hoddE (by omega) (by omega) eO heO2 ψ eD heD
+    (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hoddE) hoddE (by omega) (by omega) eO heO2 ψ eD heD
 
 theorem exists_elemTwo_ext_minus (h2 : (2 : K) ≠ 0) {Q : QuadraticForm K (Fin d → K)}
     (hQ : (polarBilin Q).Nondegenerate) (hP : ThreePairs Q) (h8 : d = 8)

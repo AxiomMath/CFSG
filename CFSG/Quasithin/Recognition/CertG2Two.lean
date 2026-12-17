@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Recognition.CertG2TwoChk
 public import CFSG.Quasithin.Recognition.CertDerived
 public import CFSG.Quasithin.Recognition.CertU33Psu
 public import CFSG.Quasithin.Recognition.CertU33Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -330,7 +332,7 @@ theorem g2L_one_mem_normalizer
     (h2 : (2 : k) = 0) :
     (g2L 1 : ModGL Tag.G2 k) ∈ Subgroup.normalizer ((g2Hom h2).range : Set (ModGL Tag.G2 k)) := by
   rw [range_g2Hom]
-  refine mem_normalizer_of_involution (g2L_mul_self h2 (by norm_num)) ?_
+  refine mem_normalizer_closure_of_involution (g2L_mul_self h2 (by norm_num)) ?_
   rintro _ ⟨j, rfl⟩
   rw [← range_g2Hom h2]
   exact mem_range_g2Hom_of_eq h2 (g2L_one_conj h2 j.2)
@@ -346,21 +348,6 @@ theorem g2L_mem_normalizer
   · rw [g2L_three_eq h2]
     exact Subgroup.mul_mem _ (g2L_one_mem_normalizer h2)
       (Subgroup.le_normalizer (g2Img_mem_range h2 4))
-
-theorem commutator_mem_of_left {G : Type*} [Group G] {R : Subgroup G} {x y : G} (hx : x ∈ R)
-    (hy : y ∈ Subgroup.normalizer (R : Set G)) : ⁅x, y⁆ ∈ R := by
-  have h : y * x⁻¹ * y⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.1 hy x⁻¹).1 (R.inv_mem hx)
-  have e : ⁅x, y⁆ = x * (y * x⁻¹ * y⁻¹) := by
-    simp only [commutatorElement_def]; group
-  rw [e]
-  exact R.mul_mem hx h
-
-theorem commutator_mem_of_right {G : Type*} [Group G] {R : Subgroup G} {x y : G}
-    (hx : x ∈ Subgroup.normalizer (R : Set G)) (hy : y ∈ R) : ⁅x, y⁆ ∈ R := by
-  have h : x * y * x⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.1 hx y).1 hy
-  have e : ⁅x, y⁆ = (x * y * x⁻¹) * y⁻¹ := commutatorElement_def x y
-  rw [e]
-  exact R.mul_mem h (R.inv_mem hy)
 
 theorem commutator_eq_sq_of_involutions {G : Type*} [Group G] {x y : G} (hx : x * x = 1)
     (hy : y * y = 1) : ⁅x, y⁆ = (x * y) * (x * y) := by
@@ -388,9 +375,9 @@ theorem g2L_comm_mem_range
   · exact commutator_mem_of_left h0 (hN (by norm_num))
   · exact commutator_mem_of_left h0 (hN (by norm_num))
   · exact commutator_mem_of_left h0 (hN (by norm_num))
-  · exact commutator_mem_of_right (hN (by norm_num)) h0
+  · exact commutator_mem_of_mem_normalizer (hN (by norm_num)) h0
   · rw [commutatorElement_self]; exact Subgroup.one_mem _
-  · exact commutator_mem_of_right (hN (by norm_num)) h2'
+  · exact commutator_mem_of_mem_normalizer (hN (by norm_num)) h2'
   · rw [commutator_eq_sq_of_involutions (g2L_mul_self h2 (by norm_num))
       (g2L_mul_self h2 (by norm_num))]
     exact Subgroup.mul_mem _ hbd hbd
@@ -398,11 +385,11 @@ theorem g2L_comm_mem_range
   · exact commutator_mem_of_left h2' (hN (by norm_num))
   · exact commutator_mem_of_left h2' (hN (by norm_num))
   · exact commutator_mem_of_left h2' (hN (by norm_num))
-  · exact commutator_mem_of_right (hN (by norm_num)) h0
+  · exact commutator_mem_of_mem_normalizer (hN (by norm_num)) h0
   · rw [commutator_eq_sq_of_involutions (g2L_mul_self h2 (by norm_num))
       (g2L_mul_self h2 (by norm_num))]
     exact Subgroup.mul_mem _ hdb hdb
-  · exact commutator_mem_of_right (hN (by norm_num)) h2'
+  · exact commutator_mem_of_mem_normalizer (hN (by norm_num)) h2'
   · rw [commutatorElement_self]; exact Subgroup.one_mem _
 
 theorem g2_derived_eq_range

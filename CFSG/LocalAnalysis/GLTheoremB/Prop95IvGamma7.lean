@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDefs
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,70 +22,47 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-private theorem g7_pCoreOf_le (p : ℕ) (H : Subgroup G) : pCoreOf p H ≤ H :=
-  Subgroup.map_subtype_le _
-
-private theorem g7_isPGroup_pCoreOf (p : ℕ) (H : Subgroup G) : IsPGroup p (pCoreOf p H) :=
-  (CFSG.pCore_isPGroup (p := p) (G := H)).map H.subtype
-
 private theorem g7_conj_mem_pCoreOf (p : ℕ) (H : Subgroup G) {h y : G} (hh : h ∈ H)
     (hy : y ∈ pCoreOf p H) : h * y * h⁻¹ ∈ pCoreOf p H := by
   obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.1 hy
   have := (CFSG.pCore_normal (p := p) (G := H)).conj_mem y' hy' ⟨h, hh⟩
   exact Subgroup.mem_map.2 ⟨_, this, rfl⟩
 
-private theorem g7_le_pCoreOf {p : ℕ} {N H : Subgroup G} (hNH : N ≤ H)
-    (hH : H ≤ Subgroup.normalizer (N : Set G)) (hp : IsPGroup p N) : N ≤ pCoreOf p H := by
-  have hnorm : (N.subgroupOf H).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).2 hH
-  have hpg : IsPGroup p (N.subgroupOf H) := hp.comap_subtype
-  have : N.subgroupOf H ≤ CFSG.pCore p H := le_sSup ⟨hnorm, hpg⟩
-  calc N = (N.subgroupOf H).map H.subtype := (Subgroup.map_subgroupOf_eq_of_le hNH).symm
-    _ ≤ (CFSG.pCore p H).map H.subtype := Subgroup.map_mono this
-
-private theorem g7_le_normalizer_of_conj {N S : Subgroup G}
-    (h : ∀ n ∈ N, ∀ x ∈ S, n * x * n⁻¹ ∈ S) : N ≤ Subgroup.normalizer (S : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h n hn x hx, fun hx => ?_⟩
-  have := h n⁻¹ (N.inv_mem hn) _ hx
-  simpa [mul_assoc] using this
-
 private theorem g7_map_mem_pCoreOf (p : ℕ) (H : Subgroup G) (φ : G ≃* G)
     (hφ : ∀ h, h ∈ H ↔ φ h ∈ H) {y : G} (hy : y ∈ pCoreOf p H) : φ y ∈ pCoreOf p H := by
   have hle : (pCoreOf p H).map φ.toMonoidHom ≤ pCoreOf p H := by
-    refine g7_le_pCoreOf ?_ ?_ ?_
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' ?_ ?_ ?_
     · rintro _ ⟨y', hy', rfl⟩
-      exact (hφ y').1 (g7_pCoreOf_le p H hy')
-    · apply g7_le_normalizer_of_conj
+      exact (hφ y').1 (LieType.BorelTits.pCoreOf_le p H hy')
+    · apply le_normalizer_of_forall_conj
       rintro h hh _ ⟨y', hy', rfl⟩
       have hh' : φ.symm h ∈ H := by
         rw [hφ]; simpa using hh
       refine ⟨_, g7_conj_mem_pCoreOf p H hh' hy', ?_⟩
       simp
-    · exact (g7_isPGroup_pCoreOf p H).map _
+    · exact (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup p H).map _
   exact hle ⟨y, hy, rfl⟩
 
 private theorem g7_exists_pow_of_mem_pCoreOf (p : ℕ) (H : Subgroup G) {y : G}
     (hy : y ∈ pCoreOf p H) : ∃ j : ℕ, y ^ (p ^ j) = 1 := by
-  obtain ⟨j, hj⟩ := g7_isPGroup_pCoreOf p H ⟨y, hy⟩
+  obtain ⟨j, hj⟩ := RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup p H ⟨y, hy⟩
   exact ⟨j, by simpa using congrArg Subtype.val hj⟩
 
 private theorem g7_pCoreOf_subgroupOf (p : ℕ) {H K : Subgroup G} (hHK : H ≤ K) :
     (pCoreOf p H).subgroupOf K = pCoreOf p (H.subgroupOf K) := by
   apply le_antisymm
   · have h1 : (pCoreOf p H).subgroupOf K ≤ H.subgroupOf K := fun x hx =>
-      Subgroup.mem_subgroupOf.2 (g7_pCoreOf_le p H (Subgroup.mem_subgroupOf.1 hx))
-    refine g7_le_pCoreOf h1 ?_ (g7_isPGroup_pCoreOf p H).comap_subtype
-    apply g7_le_normalizer_of_conj
+      Subgroup.mem_subgroupOf.2 (LieType.BorelTits.pCoreOf_le p H (Subgroup.mem_subgroupOf.1 hx))
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' h1 ?_ (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup p H).comap_subtype
+    apply le_normalizer_of_forall_conj
     intro h hh x hx
     exact g7_conj_mem_pCoreOf p H (Subgroup.mem_subgroupOf.1 hh) (Subgroup.mem_subgroupOf.1 hx)
   · intro x hx
     have hN : (pCoreOf p (H.subgroupOf K)).map K.subtype ≤ pCoreOf p H := by
-      refine g7_le_pCoreOf ?_ ?_ ((g7_isPGroup_pCoreOf p (H.subgroupOf K)).map _)
+      refine GroupTheory.le_pCoreOf_of_le_normalizer' ?_ ?_ ((RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup p (H.subgroupOf K)).map _)
       · rintro _ ⟨y, hy, rfl⟩
-        exact Subgroup.mem_subgroupOf.1 (g7_pCoreOf_le p _ hy)
-      · apply g7_le_normalizer_of_conj
+        exact Subgroup.mem_subgroupOf.1 (LieType.BorelTits.pCoreOf_le p _ hy)
+      · apply le_normalizer_of_forall_conj
         rintro h hh _ ⟨y, hy, rfl⟩
         have hhK : h ∈ K := hHK hh
         refine ⟨⟨h, hhK⟩ * y * ⟨h, hhK⟩⁻¹, ?_, rfl⟩
@@ -124,7 +107,7 @@ private theorem g7_map_pCoreOf_eq_of_central {G B : Type*} [Group G] [Group B] (
   have hSle : (S : Subgroup Y) ≤ CFSG.pCore 2 Y := le_sSup ⟨hnorm, S.isPGroup⟩
   apply le_antisymm
   · rw [← hYT]
-    exact Subgroup.map_mono (g7_pCoreOf_le 2 Y)
+    exact Subgroup.map_mono (LieType.BorelTits.pCoreOf_le 2 Y)
   · rintro t ht
     have : (⟨t, ht⟩ : T) ∈ S.map f := hSf ▸ Subgroup.mem_top _
     obtain ⟨s, hs, hst⟩ := Subgroup.mem_map.1 this
@@ -169,26 +152,26 @@ private theorem g7_map_pCoreOf_fixed {G A : Type*} [Group G] [Finite G] [Group A
   have F4 : ∀ g, π g ∈ N → g ∈ Subgroup.normalizer (C : Set G) := by
     intro g hg
     have : N.comap π ≤ Subgroup.normalizer (C : Set G) :=
-      g7_le_normalizer_of_conj (fun n hn x hx => F3 n hn x hx)
+      le_normalizer_of_forall_conj (fun n hn x hx => F3 n hn x hx)
     exact this hg
   have hle1 : (pCoreOf 2 C).map π ≤ pCoreOf 2 N := by
-    refine g7_le_pCoreOf ?_ ?_ ((g7_isPGroup_pCoreOf 2 C).map π)
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' ?_ ?_ ((RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 C).map π)
     · rintro _ ⟨r, hr, rfl⟩
-      have hrC := g7_pCoreOf_le 2 C hr
+      have hrC := LieType.BorelTits.pCoreOf_le 2 C hr
       exact (F1 r).2 (by rw [(hC r).1 hrC])
-    · apply g7_le_normalizer_of_conj
+    · apply le_normalizer_of_forall_conj
       rintro n hn _ ⟨r, hr, rfl⟩
       obtain ⟨g, rfl⟩ := hπ n
       have hg : g ∈ Subgroup.normalizer (C : Set G) := F4 g hn
       refine ⟨g * r * g⁻¹, ?_, by simp⟩
       exact g7_map_mem_pCoreOf 2 C (MulAut.conj g) (fun h => Subgroup.mem_normalizer_iff.1 hg h) hr
   have hle2 : pCoreOf 2 N ≤ (pCoreOf 2 C).map π := by
-    have hTN : pCoreOf 2 N ≤ N := g7_pCoreOf_le 2 N
+    have hTN : pCoreOf 2 N ≤ N := LieType.BorelTits.pCoreOf_le 2 N
     have hcN : c ∈ N := by rw [hN]; exact Subgroup.mem_centralizer_singleton_iff.2 rfl
     let Y₀ : Subgroup G := (pCoreOf 2 N).comap π
     have hY₀T : Y₀.map π = pCoreOf 2 N := Subgroup.map_comap_eq_self_of_surjective hπ _
     have hP₀ : (pCoreOf 2 Y₀).map π = pCoreOf 2 N :=
-      g7_map_pCoreOf_eq_of_central π Y₀ (pCoreOf 2 N) (g7_isPGroup_pCoreOf 2 N) hY₀T
+      g7_map_pCoreOf_eq_of_central π Y₀ (pCoreOf 2 N) (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 N) hY₀T
         (fun y _ hy g _ => hker y hy g)
     have hY₀α : ∀ g, g ∈ Y₀ ↔ α g ∈ Y₀ := by
       intro g
@@ -204,17 +187,17 @@ private theorem g7_map_pCoreOf_fixed {G A : Type*} [Group G] [Finite G] [Group A
       fun y hy => g7_map_mem_pCoreOf 2 Y₀ α hY₀α hy
     have hP₀C : pCoreOf 2 Y₀ ≤ C := by
       intro y hy
-      have hyY : y ∈ Y₀ := g7_pCoreOf_le 2 Y₀ hy
+      have hyY : y ∈ Y₀ := LieType.BorelTits.pCoreOf_le 2 Y₀ hy
       have hπy : π y ∈ N := hTN hyY
       rw [hC]
       have hz := F2 y hπy
       have hzP : α y * y⁻¹ ∈ pCoreOf 2 Y₀ :=
         (pCoreOf 2 Y₀).mul_mem (hP₀α y hy) ((pCoreOf 2 Y₀).inv_mem hy)
-      obtain ⟨j, hj⟩ := g7_isPGroup_pCoreOf 2 Y₀ ⟨_, hzP⟩
+      obtain ⟨j, hj⟩ := RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 Y₀ ⟨_, hzP⟩
       have hj' : (α y * y⁻¹) ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
       exact mul_inv_eq_one.1 (hodd _ hz j hj')
     have hCP₀ : C ≤ Subgroup.normalizer (pCoreOf 2 Y₀ : Set G) := by
-      apply g7_le_normalizer_of_conj
+      apply le_normalizer_of_forall_conj
       intro g hg x hx
       have hπg : π g ∈ N := (F1 g).2 (by rw [(hC g).1 hg])
       refine g7_map_mem_pCoreOf 2 Y₀ (MulAut.conj g) ?_ hx
@@ -227,45 +210,10 @@ private theorem g7_map_pCoreOf_fixed {G A : Type*} [Group G] [Finite G] [Group A
         have := g7_conj_mem_pCoreOf 2 N (N.inv_mem hπg) hh
         simpa [mul_assoc] using this
     have hP₀R : pCoreOf 2 Y₀ ≤ pCoreOf 2 C :=
-      g7_le_pCoreOf hP₀C hCP₀ (g7_isPGroup_pCoreOf 2 Y₀)
+      GroupTheory.le_pCoreOf_of_le_normalizer' hP₀C hCP₀ (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 Y₀)
     calc pCoreOf 2 N = (pCoreOf 2 Y₀).map π := hP₀.symm
       _ ≤ (pCoreOf 2 C).map π := Subgroup.map_mono hP₀R
   exact le_antisymm hle1 hle2
-
-private theorem g7_mem_sup_of_commute {s t : Subgroup G}
-    (hst : ∀ y ∈ s, ∀ z ∈ t, y * z = z * y) {x : G} :
-    x ∈ s ⊔ t ↔ ∃ y ∈ s, ∃ z ∈ t, y * z = x := by
-  constructor
-  · intro hx
-    rw [Subgroup.sup_eq_closure] at hx
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-    · rintro x (hx | hx)
-      · exact ⟨x, hx, 1, t.one_mem, by simp⟩
-      · exact ⟨1, s.one_mem, x, hx, by simp⟩
-    · exact ⟨1, s.one_mem, 1, t.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-      refine ⟨y₁ * y₂, s.mul_mem hy₁ hy₂, z₁ * z₂, t.mul_mem hz₁ hz₂, ?_⟩
-      calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by group
-        _ = y₁ * (z₁ * y₂) * z₂ := by rw [hst y₂ hy₂ z₁ hz₁]
-        _ = y₁ * z₁ * (y₂ * z₂) := by group
-    · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-      refine ⟨y⁻¹, s.inv_mem hy, z⁻¹, t.inv_mem hz, ?_⟩
-      have : y * z = z * y := hst y hy z hz
-      calc y⁻¹ * z⁻¹ = (z * y)⁻¹ := by group
-        _ = (y * z)⁻¹ := by rw [this]
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact Subgroup.mul_mem_sup hy hz
-
-private theorem g7_pow_two_pow_of_le {a : G} {i k : ℕ} (h : a ^ (2 ^ i) = 1) (hik : i ≤ k) :
-    a ^ (2 ^ k) = 1 := by
-  rw [← orderOf_dvd_iff_pow_eq_one] at h ⊢
-  exact h.trans (pow_dvd_pow 2 hik)
-
-private theorem g7_comm_mul_central_left {z : G} (hz : ∀ g, g * z = z * g) (s g : G) :
-    ⁅s * z, g⁆ = ⁅s, g⁆ := by
-  have hzg : z * g * z⁻¹ = g := by rw [← hz g, mul_inv_cancel_right]
-  calc ⁅s * z, g⁆ = s * (z * g * z⁻¹) * s⁻¹ * g⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅s, g⁆ := by rw [hzg, commutatorElement_def]
 
 private theorem g7_comm_mul_central_right {z : G} (hz : ∀ g, g * z = z * g) (s g : G) :
     ⁅g, s * z⁆ = ⁅g, s⁆ := by
@@ -285,22 +233,6 @@ private theorem g7_commutator_mem {H : Subgroup G} {q a s : G}
       _ = (a * s) * (q * (a * s)⁻¹ * q⁻¹) := by group
   rw [this]
   exact h2
-
-private theorem g7_centralizer_le {c c₀ : G} (h : c₀ ∈ Subgroup.zpowers c) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.centralizer ({c₀} : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 h
-  exact (Commute.zpow_right (show Commute x c from hx) m).eq
-
-private theorem g7_not_isPGroup_alt7 : ¬ IsPGroup 2 ↥(alternatingGroup (Fin 7)) := by
-  intro h
-  have hcard : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-    rw [nat_card_alternatingGroup]; simp [Nat.factorial]
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 h
-  have h3 : 3 ∣ 2 ^ n := by rw [← hn, hcard]; norm_num
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  omega
 
 end Helpers
 
@@ -345,11 +277,11 @@ private theorem g7_imgA7_mono {K : Subgroup X}
 
 omit [Finite X] in
 private theorem g7_rootOf_le {K : Subgroup X} (d : X) : rootOf K d ≤ K :=
-  (g7_pCoreOf_le 2 _).trans inf_le_left
+  (LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left
 
 omit [Finite X] in
 private theorem g7_rootOf_pgroup {K : Subgroup X} (d : X) : IsPGroup 2 (rootOf K d) :=
-  g7_isPGroup_pCoreOf 2 _
+  RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _
 
 omit [Finite X] in
 private theorem g7_center_two_pow {K : Subgroup X} (hK3 : GLAPPrimeCore 3 ↥K = ⊥) {z : ↥K}
@@ -388,8 +320,8 @@ private theorem g7_two_elt_central {K : Subgroup X} (hK3 : GLAPPrimeCore 3 ↥K 
       _ = r' * ((r'⁻¹ * x') * r') := by rw [hzr]
       _ = x' * r' := by group
   have hcom : Commute r'⁻¹ x' := hrx.inv_left
-  have hrk : r' ^ (2 ^ max i j) = 1 := g7_pow_two_pow_of_le hr2 (le_max_left i j)
-  have hxk : x' ^ (2 ^ max i j) = 1 := g7_pow_two_pow_of_le hx2 (le_max_right i j)
+  have hrk : r' ^ (2 ^ max i j) = 1 := sec5pu_pow_two_pow hr2 (le_max_left i j)
+  have hxk : x' ^ (2 ^ max i j) = 1 := sec5pu_pow_two_pow hx2 (le_max_right i j)
   have h1 : (r'⁻¹ * x') ^ (2 ^ max i j) = 1 := by
     rw [hcom.mul_pow, inv_pow, hrk, inv_one, one_mul, hxk]
   have h2 := g7_center_two_pow hK3 hz' h1
@@ -402,7 +334,7 @@ private theorem g7_inf_le_root {K : Subgroup X} (hK3 : GLAPPrimeCore 3 ↥K = �
     (hYle : Y ≤ R ⊔ Subgroup.centralizer (K : Set X)) : Y ⊓ K ≤ R := by
   rintro x ⟨hxY, hxK⟩
   obtain ⟨r, hr, s, hs, hrs⟩ :=
-    (g7_mem_sup_of_commute (fun y hy z hz => Subgroup.mem_centralizer_iff.1 hz y (hRK hy))).1
+    (mem_sup_iff_of_comm (fun y hy z hz => Subgroup.mem_centralizer_iff.1 hz y (hRK hy))).1
       (hYle hxY)
   have hrK : r ∈ K := hRK hr
   have hsx : r⁻¹ * x = s := by rw [← hrs]; group
@@ -413,19 +345,6 @@ private theorem g7_inf_le_root {K : Subgroup X} (hK3 : GLAPPrimeCore 3 ↥K = �
   have := g7_two_elt_central hK3 hrK hxK (by rw [hsx]; exact hs) hi' hj'
   rw [← this]
   exact hr
-
-omit [Finite X] in
-private theorem g7_comm_of_mem {D : Subgroup X} (hD : IsElemAbelian 3 D) {d d' : X} (hd : d ∈ D)
-    (hd' : d' ∈ D) : d * d' = d' * d :=
-  congrArg Subtype.val (hD.1.is_comm.comm (⟨d, hd⟩ : D) ⟨d', hd'⟩)
-
-omit [Finite X] in
-private theorem g7_orderOf_eq_three {D : Subgroup X} (hD : IsElemAbelian 3 D) {d : X} (hdD : d ∈ D)
-    (hd1 : d ≠ 1) : orderOf d = 3 := by
-  have h3 : d ^ 3 = 1 := hD.2 d hdD
-  rcases (Nat.dvd_prime Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one h3) with h | h
-  · exact absurd (orderOf_eq_one_iff.1 h) hd1
-  · exact h
 
 omit [Finite X] in
 private theorem g7_conj_comm {K : Subgroup X}
@@ -575,7 +494,7 @@ theorem gamma7_local_ge (hA : A7Facts) (hM : AltSixSevenCentre)
   have hT := imgA7_rootOf hd.comp hK3 e hord hdN hc
   obtain ⟨t, htH, htC⟩ := Set.not_subset.1 hne
   obtain ⟨r, hr, s, hs, hrs⟩ :=
-    (g7_mem_sup_of_commute (fun y hy z hz =>
+    (mem_sup_iff_of_comm (fun y hy z hz =>
       Subgroup.mem_centralizer_iff.1 hz y (g7_rootOf_le d hy))).1 (hle htH)
   have hrK : r ∈ K := g7_rootOf_le d hr
   have hr1 : r ≠ 1 := by
@@ -664,7 +583,7 @@ theorem gamma7_local (hA : A7Facts) (hM : AltSixSevenCentre) (h1 : Input19_21_1)
 omit [Finite X] in
 private theorem g7_hf_pgroup {K D : Subgroup X} {Hf : X → Subgroup X} (hd : Gamma7Data K D Hf)
     {d : X} (hdD : d ∈ D) (hd1 : d ≠ 1) : IsPGroup 2 (Hf d) :=
-  (g7_isPGroup_pCoreOf 2 _).to_le (hd.fam.le_pCore d hdD hd1)
+  (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _).to_le (hd.fam.le_pCore d hdD hd1)
 
 omit [Finite X] in
 private theorem g7_inf_eq_bot {K D : Subgroup X} {Hf : X → Subgroup X} (hd : Gamma7Data K D Hf)
@@ -730,7 +649,7 @@ theorem gamma7_sigma0_cases (hA : A7Facts) (hM : AltSixSevenCentre) (h1 : Input1
       d₂ ≠ 1 ∧ ¬ Hf d₁ ≤ Subgroup.centralizer (K : Set X) ∧
       ¬ Hf d₂ ≤ Subgroup.centralizer (K : Set X) ∧ (c₁ : Equiv.Perm (Fin 7)).IsThreeCycle ∧
       (c₂ : Equiv.Perm (Fin 7)).IsThreeCycle ∧ ConjActsAs d₁ K e c₁ ∧ ConjActsAs d₂ K e c₂ ∧
-      Disjoint (c₁ : Equiv.Perm (Fin 7)).support (c₂ : Equiv.Perm (Fin 7)).support
+      Disjoint (c₁ : Equiv.Perm (Fin 7)).supportFinset (c₂ : Equiv.Perm (Fin 7)).supportFinset
   · refine Or.inr (Or.inr ?_)
     obtain ⟨d₁, d₂, c₁, c₂, hd₁D, hd₁1, hd₂D, hd₂1, hn₁, hn₂, h3₁, h3₂, hc₁, hc₂, hdisj⟩ := hdis
     have hN₁ := (gamma7_local_le h1 e hd hd₁D hd₁1 hn₁).1
@@ -761,7 +680,7 @@ theorem gamma7_sigma0_cases (hA : A7Facts) (hM : AltSixSevenCentre) (h1 : Input1
         · exact absurd ⟨d₀, d, c₀, c, hd₀D, hd₀1, hdD, hd1, hd₀C, hnd, hc₀3, hc3, hc₀, hc, h⟩ hdis
       have hcent : Subgroup.centralizer ({c} : Set ↥(alternatingGroup (Fin 7))) =
           Subgroup.centralizer ({c₀} : Set ↥(alternatingGroup (Fin 7))) :=
-        le_antisymm (g7_centralizer_le hz₁) (g7_centralizer_le hz₂)
+        le_antisymm (zjr_centralizer_le_of_mem_zpowers hz₁) (zjr_centralizer_le_of_mem_zpowers hz₂)
       have hT := imgA7_rootOf hd.comp hK3 e (g7_orderOf_eq_three hfam.elemAbelian hdD hd1) hN hc
       have hT₀ := imgA7_rootOf hd.comp hK3 e
         (g7_orderOf_eq_three hfam.elemAbelian hd₀D hd₀1) hN₀ hc₀
@@ -808,7 +727,7 @@ theorem gamma7_sigma (hA : A7Facts) (hM : AltSixSevenCentre) (h1 : Input19_21_1)
       inf_le_left.trans (le_iSup_of_le d (le_iSup_of_le hdD (le_iSup_of_le hd1 le_rfl)))
   have hσK : sigma0 K D Hf ≤ K :=
     iSup_le fun d => iSup_le fun hdD => iSup_le fun hd1 => inf_le_right
-  have hO2le : pCoreOf 2 (sigmaFam D Hf) ≤ sigmaFam D Hf := g7_pCoreOf_le 2 _
+  have hO2le : pCoreOf 2 (sigmaFam D Hf) ≤ sigmaFam D Hf := LieType.BorelTits.pCoreOf_le 2 _
   rcases gamma7_sigma0_cases hA hM h1 e hd with h0 | ⟨d, hdD, hd1, hσ, hroot⟩ | htop
   · exfalso
     apply hne
@@ -819,9 +738,9 @@ theorem gamma7_sigma (hA : A7Facts) (hM : AltSixSevenCentre) (h1 : Input19_21_1)
     have hcomm : ∀ y ∈ sigma0 K D Hf, ∀ z ∈ Subgroup.centralizer (K : Set X), y * z = z * y :=
       fun y hy z hz => Subgroup.mem_centralizer_iff.1 hz y (hσK hy)
     have hnorm : sigmaFam D Hf ≤ Subgroup.normalizer (sigma0 K D Hf : Set X) := by
-      apply g7_le_normalizer_of_conj
+      apply le_normalizer_of_forall_conj
       intro x hx y hy
-      obtain ⟨r, hr, s, hs, rfl⟩ := (g7_mem_sup_of_commute hcomm).1 (hSigle hx)
+      obtain ⟨r, hr, s, hs, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 (hSigle hx)
       have hsy : s * y = y * s := (hcomm y hy s hs).symm
       have : r * s * y * (r * s)⁻¹ = r * y * r⁻¹ := by
         calc r * s * y * (r * s)⁻¹ = r * (s * y) * s⁻¹ * r⁻¹ := by group
@@ -829,11 +748,11 @@ theorem gamma7_sigma (hA : A7Facts) (hM : AltSixSevenCentre) (h1 : Input19_21_1)
           _ = r * y * r⁻¹ := by group
       rw [this]
       exact (sigma0 K D Hf).mul_mem ((sigma0 K D Hf).mul_mem hr hy) ((sigma0 K D Hf).inv_mem hr)
-    have hRN : sigma0 K D Hf ≤ pCoreOf 2 (sigmaFam D Hf) := g7_le_pCoreOf hsigS hnorm hRp
+    have hRN : sigma0 K D Hf ≤ pCoreOf 2 (sigmaFam D Hf) := GroupTheory.le_pCoreOf_of_le_normalizer' hsigS hnorm hRp
     unfold Gamma7Concl
     refine ⟨hSigN, sigma0 K D Hf, hσK, by rw [hσ]; exact hroot, ?_, hO2le.trans hSigle⟩
     apply le_antisymm
-    · exact g7_inf_le_root hK3 hσK hRp (g7_isPGroup_pCoreOf 2 _) (hO2le.trans hSigle)
+    · exact g7_inf_le_root hK3 hσK hRp (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _) (hO2le.trans hSigle)
     · exact le_inf hRN hσK
   ·
     exfalso
@@ -852,7 +771,7 @@ theorem gamma7_sigma (hA : A7Facts) (hM : AltSixSevenCentre) (h1 : Input19_21_1)
       intro a _ b _
       obtain ⟨s₁, hs₁, z₁, hz₁, rfl⟩ := hsurj a
       obtain ⟨s₂, hs₂, z₂, hz₂, rfl⟩ := hsurj b
-      rw [g7_comm_mul_central_left hz₁, g7_comm_mul_central_right hz₂, commutatorElement_def]
+      rw [commElt_mul_central_left hz₁, g7_comm_mul_central_right hz₂, commutatorElement_def]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hs₁ hs₂)
         (Subgroup.inv_mem _ hs₁)) (Subgroup.inv_mem _ hs₂)
     have hKσ : K ≤ sigma0 K D Hf := by
@@ -884,7 +803,7 @@ theorem gamma7_sigma (hA : A7Facts) (hM : AltSixSevenCentre) (h1 : Input19_21_1)
         have := g7_center_two_pow hK3 hcen (j := j) (Subtype.ext (by simpa using hj))
         exact congrArg Subtype.val this
       · exfalso
-        apply g7_not_isPGroup_alt7
+        apply alt7_not_pgroup
         intro a
         obtain ⟨y, rfl⟩ := e.surjective a
         have hy : y ∈ ((pCoreOf 2 (sigmaFam D Hf) ⊓ K).subgroupOf K).map

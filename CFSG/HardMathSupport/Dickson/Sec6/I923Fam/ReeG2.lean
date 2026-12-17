@@ -59,14 +59,14 @@ theorem noL2Layer_reeGammaFieldAut_G2 (hO : ComponentClassification.CatLeaf.LieO
     ⟨⟨Nat.prime_three, by omega, rfl, rfl, ⟨b, rfl⟩, by omega⟩, b, rfl,
       (reeTitsRelationModel_iff ReeTag.G2 _ (2 * b + 1) b).2
         ⟨fixSubfield σ, inferInstance, inferInstance, inferInstance, hk,
-          ⟨(nonempty_derivedCentralQuotient_reeGamma_G2 hb hk).some.symm⟩⟩⟩
+          ⟨(AGLEmbedding.ReeModel.nonempty_derivedCentralQuotient_reeGamma hb hk).some.symm⟩⟩⟩
   obtain ⟨-, hsimp⟩ := CFSG.LieType.Simplicity.fam_2g2_simplicity (h := hrel)
   have hZ : Subgroup.center ↥(ReeTag.G2.reeGamma (fixSubfield σ) b) = ⊥ :=
     ReeTag.center_reeGamma_G2_eq_bot hk
   have hX : LieModel ↥(ReeTag.G2.reeGamma (fixSubfield σ) b) .twistedG2 0 3 (2 * b + 1) :=
     Or.inr (Or.inr (Or.inl ⟨rfl, by decide, hrel⟩))
   have : Nontrivial ↥(ReeTag.G2.reeGamma (fixSubfield σ) b) := hsimp.toNontrivial
-  exact noL2Layer_of_fixed_equiv _ eC hsimp (exists_noncomm_of_center_bot hZ) fun r hr =>
+  exact noL2Layer_of_fixed_equiv _ eC hsimp (exists_ne_comm_of_center_eq_bot hZ) fun r hr =>
     not_typeL2_of_lieModel hO hX.admissible hX (by decide) (by decide) hZ hr
 
 theorem noL2Layer_reeGamma_G2 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInput)
@@ -112,7 +112,7 @@ theorem noL2OuterAt_reeg2 (hO : ComponentClassification.CatLeaf.LieOrderFormulas
   obtain ⟨F, _, _, _, hF, ⟨e₁⟩⟩ := (reeTitsRelationModel_iff ReeTag.G2 P f a).1 hrel
   have ha : 1 ≤ a := by omega
   have hF' : Nat.card F = 3 ^ (2 * a + 1) := hfa ▸ hF
-  obtain ⟨e₂⟩ := nonempty_derivedCentralQuotient_reeGamma_G2 (K := F) ha hF'
+  obtain ⟨e₂⟩ := AGLEmbedding.ReeModel.nonempty_derivedCentralQuotient_reeGamma (K := F) ha hF'
   let e := e₁.trans e₂
   have : Finite ↥(ReeTag.G2.reeGamma F a) := Finite.of_equiv P e.toEquiv
   have hβ3 : MulAut.congr e ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]

@@ -37,22 +37,14 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 
 public section
 
 namespace CFSG.LargeExtraspecial.O62
 
 open Polynomial
-
-theorem irreducible_cyclotomic_nine : Irreducible (cyclotomic 9 (ZMod 2)) := by
-  have hpn : ¬ 2 ∣ 9 := by norm_num
-  refine ZMod.irreducible_of_dvd_cyclotomic_of_natDegree hpn dvd_rfl ?_
-  rw [natDegree_cyclotomic]
-  have h6 : orderOf (ZMod.unitOfCoprime 2 (by norm_num : Nat.Coprime 2 9)) = 6 := by
-    rw [orderOf_eq_iff (by norm_num)]
-    exact ⟨by decide, by decide⟩
-  rw [h6]
-  decide
 
 theorem matrix_pow_three_eq_one_of_pow_nine (A : Matrix (Fin 4) (Fin 4) (ZMod 2))
     (h : A ^ 9 = 1) : A ^ 3 = 1 := by

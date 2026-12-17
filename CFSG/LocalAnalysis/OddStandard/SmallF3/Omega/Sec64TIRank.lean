@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec64TI
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63Quot
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,21 +30,6 @@ private theorem relIndex_eq_card_of_quotEquivTo [Finite G] {R H : Subgroup G} {F
   have hmul : Nat.card ↥(R ⊓ H) * Nat.card F = Nat.card ↥(R ⊓ H) * H.relIndex R := by
     rw [← hcardφ, hlag]
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos hmul.symm
-
-private theorem eq_one_or_eq_of_sq_eq_one [Finite G] {U : Subgroup G} (hU : IsCyclic ↥U)
-    {y u : G} (hyU : y ∈ U) (hy : orderOf y = 2) (huU : u ∈ U) (hu : u ^ 2 = 1) :
-    u = 1 ∨ u = y := by
-  rcases eq_or_ne u 1 with h | h
-  · exact Or.inl h
-  · refine Or.inr (sec64_unique_inv hU huU hyU ?_ hy)
-    have hdvd : orderOf u ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr hu
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-    · exact absurd (orderOf_eq_one_iff.mp h1) h
-    · exact h2
-
-private theorem sq_conj (a y : G) : (a * y * a⁻¹) ^ 2 = a * y ^ 2 * a⁻¹ := by
-  simp only [pow_two]
-  group
 
 private theorem natCard_le_three_of_injective {α G : Type*} [Group G] {f : α → G}
     {a b c : G} (h : ∀ z, f z = a ∨ f z = b ∨ f z = c) (hf : Function.Injective f) :

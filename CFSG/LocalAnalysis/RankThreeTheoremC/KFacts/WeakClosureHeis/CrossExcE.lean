@@ -16,6 +16,10 @@ import CFSG.LieType.SeitzGeneration.ExcTorusRankE8
 import CFSG.LieType.SeitzGeneration.ExcPlaneF4Rest
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSylow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.FamilyTools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE6Six
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE7Four
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE8Twelve
 
 public section
 
@@ -23,48 +27,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
 
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Open
   CFSG.LieType.Chevalley CFSG.LieType.SeitzGeneration CFSG.HardMathSupport.Timmesfeld.CrossChar
-
-private theorem seven_le_of_dvd_orderOf {p q d : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (hpq : ¬ p ∣ q)
-    (hd : 3 ∣ d) (he : orderOf (q : ZMod p) = d) : 7 ≤ p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hq0 : (q : ZMod p) ≠ 0 := fun h => hpq ((ZMod.natCast_eq_zero_iff q p).1 h)
-  have h1 : d ∣ p - 1 := he ▸ ZMod.orderOf_dvd_card_sub_one hq0
-  have h2 : 3 ∣ p - 1 := hd.trans h1
-  omega
-
-private theorem orderOf_dvd_two_of_dvd_sq_sub_one {p n : ℕ} (hn : ¬ p ∣ n) (h : p ∣ n ^ 2 - 1) :
-    orderOf ((n : ℕ) : ZMod p) ∣ 2 := by
-  apply orderOf_dvd_of_pow_eq_one
-  have hn0 : n ≠ 0 := fun h0 => hn (h0 ▸ dvd_zero p)
-  have hn1 : 1 ≤ n ^ 2 := Nat.one_le_pow _ _ (Nat.pos_of_ne_zero hn0)
-  have h1 := (ZMod.natCast_eq_zero_iff (n ^ 2 - 1) p).2 h
-  rw [Nat.cast_sub hn1] at h1
-  push_cast at h1
-  exact sub_eq_zero.1 h1
-
-private theorem degCount_le_two_of {τ : Tag}
-    (hτ : τ = Tag.F4 ∨ τ = Tag.E6 ∨ τ = Tag.E7 ∨ τ = Tag.E8) {S : List ℕ}
-    (hS : ∀ e ≤ 30, e ∈ S ∨ degCount τ e ≤ 2) {e : ℕ} (he : e ∉ S) : degCount τ e ≤ 2 := by
-  by_cases h30 : e ≤ 30
-  · exact (hS e h30).resolve_left he
-  · have : ¬ 0 < degCount τ e := fun h => h30 (le_thirty_of_degCount_pos hτ h)
-    omega
-
-private theorem degCount_E6_eq_two {e : ℕ} (h : degCount Tag.E6 e = 2) : e = 4 ∨ e = 6 := by
-  have h30 := le_thirty_of_degCount_pos (τ := Tag.E6) (e := e) (by simp) (by omega)
-  have key : ∀ e ≤ 30, degCount Tag.E6 e = 2 → e = 4 ∨ e = 6 := by decide
-  exact key e h30 h
-
-private theorem degCount_E7_eq_two {e : ℕ} (h : degCount Tag.E7 e = 2) : e = 4 := by
-  have h30 := le_thirty_of_degCount_pos (τ := Tag.E7) (e := e) (by simp) (by omega)
-  have key : ∀ e ≤ 30, degCount Tag.E7 e = 2 → e = 4 := by decide
-  exact key e h30 h
-
-private theorem degCount_E8_eq_two {e : ℕ} (h : degCount Tag.E8 e = 2) :
-    e = 5 ∨ e = 8 ∨ e = 10 ∨ e = 12 := by
-  have h30 := le_thirty_of_degCount_pos (τ := Tag.E8) (e := e) (by simp) (by omega)
-  have key : ∀ e ≤ 30, degCount Tag.E8 e = 2 → e = 5 ∨ e = 8 ∨ e = 10 ∨ e = 12 := by decide
-  exact key e h30 h
 
 section Certified
 
@@ -88,34 +50,6 @@ private theorem sylow_comm_of_sylowTorus {G : Type} [Group G] {p m : ℕ} (h : S
   intro a b
   exact Subtype.ext (mul_comm_of_sylowTorus h S.isPGroup a.2 b.2)
 
-private theorem rankLE2_E6_of_degCount_eq_two (K : Type) [Field K] [Finite K] {p : ℕ}
-    (hp : p.Prime) (hcnt : degCount Tag.E6 (orderOf ((Nat.card K : ℕ) : ZMod p)) = 2) :
-    RankLE2 p ↥(adjointGroup Tag.E6 K) := by
-  obtain ⟨e, he⟩ : ∃ e, orderOf ((Nat.card K : ℕ) : ZMod p) = e := ⟨_, rfl⟩
-  rw [he] at hcnt
-  rcases degCount_E6_eq_two hcnt with rfl | rfl
-  · exact (sylowTorus_E6_four K hp he).rankLE2 hp le_rfl
-  · exact (sylowTorus_E6_six K hp he).rankLE2 hp le_rfl
-
-private theorem rankLE2_E7_of_degCount_eq_two (K : Type) [Field K] [Finite K] {p : ℕ}
-    (hp : p.Prime) (hcnt : degCount Tag.E7 (orderOf ((Nat.card K : ℕ) : ZMod p)) = 2) :
-    RankLE2 p ↥(adjointGroup Tag.E7 K) := by
-  obtain ⟨e, he⟩ : ∃ e, orderOf ((Nat.card K : ℕ) : ZMod p) = e := ⟨_, rfl⟩
-  rw [he] at hcnt
-  obtain rfl := degCount_E7_eq_two hcnt
-  exact (sylowTorus_E7_four K hp he).rankLE2 hp le_rfl
-
-private theorem rankLE2_E8_of_degCount_eq_two (K : Type) [Field K] [Finite K] {p : ℕ}
-    (hp : p.Prime) (hcnt : degCount Tag.E8 (orderOf ((Nat.card K : ℕ) : ZMod p)) = 2) :
-    RankLE2 p ↥(adjointGroup Tag.E8 K) := by
-  obtain ⟨e, he⟩ : ∃ e, orderOf ((Nat.card K : ℕ) : ZMod p) = e := ⟨_, rfl⟩
-  rw [he] at hcnt
-  rcases degCount_E8_eq_two hcnt with rfl | rfl | rfl | rfl
-  · exact (sylowTorus_E8_five K hp he).rankLE2 hp le_rfl
-  · exact (sylowTorus_E8_eight K hp he).rankLE2 hp le_rfl
-  · exact (sylowTorus_E8_ten K hp he).rankLE2 hp le_rfl
-  · exact (sylowTorus_E8_twelve K hp he).rankLE2 hp le_rfl
-
 private theorem rankLE2_of_degCount_le_two {τ : Tag}
     (hτ : τ = Tag.E6 ∨ τ = Tag.E7 ∨ τ = Tag.E8) (K : Type) [Field K] [Finite K] {p : ℕ}
     (hp : p.Prime) (hpK : ¬ p ∣ Nat.card K)
@@ -129,9 +63,9 @@ private theorem rankLE2_of_degCount_le_two {τ : Tag}
     · exact (rankLE1_E8 K hp hpK h1).rankLE2
   · have h2 : degCount τ (orderOf ((Nat.card K : ℕ) : ZMod p)) = 2 := by omega
     rcases hτ with rfl | rfl | rfl
-    · exact rankLE2_E6_of_degCount_eq_two K hp h2
-    · exact rankLE2_E7_of_degCount_eq_two K hp h2
-    · exact rankLE2_E8_of_degCount_eq_two K hp h2
+    · exact HardMathSupport.Timmesfeld.CrossChar.rankLE2_E6_of_degCount_eq_two K hp h2
+    · exact HardMathSupport.Timmesfeld.CrossChar.rankLE2_E7_of_degCount_eq_two K hp h2
+    · exact HardMathSupport.Timmesfeld.CrossChar.rankLE2_E8_of_degCount_eq_two K hp h2
 
 private theorem sdAdj_F4 (F : Type) [Field F] [Finite F] {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     (hpF : ¬ p ∣ Nat.card F) : SylowDichotomyAt ↥(adjointGroup Tag.F4 F) p := by
@@ -169,7 +103,7 @@ private theorem sdAdj_E6 (F : Type) [Field F] [Finite F] {p : ℕ} (hp : p.Prime
     exact SylowDichotomyAt.of_elemAbelian hp hE hc le_rfl
   by_cases h3 : e = 3
   · subst h3
-    have h7 := seven_le_of_dvd_orderOf hp h5 hpF (dvd_refl 3) he
+    have h7 := qsExc_seven_le_of_dvd_orderOf hp h5 hpF (dvd_refl 3) he
     obtain ⟨m, hm⟩ := exists_sylowTorus_E6 F hp h7 hpF (by rw [he]; decide)
     exact SylowDichotomyAt.of_sylow_comm (sylow_comm_of_sylowTorus hm)
   refine SylowDichotomyAt.of_card_elemAbelian_le hp ?_
@@ -192,13 +126,13 @@ private theorem sdAdj_E7 (F : Type) [Field F] [Finite F] {p : ℕ} (hp : p.Prime
     exact SylowDichotomyAt.of_elemAbelian hp hE hc (by norm_num)
   by_cases h3 : e = 3
   · subst h3
-    have h7 := seven_le_of_dvd_orderOf hp h5 hpF (dvd_refl 3) he
+    have h7 := qsExc_seven_le_of_dvd_orderOf hp h5 hpF (dvd_refl 3) he
     obtain ⟨m, hm⟩ := exists_sylowTorus_E7 F hp h7 hpF (by rw [he]; decide)
       (Or.inr (by rw [he]))
     exact SylowDichotomyAt.of_sylow_comm (sylow_comm_of_sylowTorus hm)
   by_cases h6 : e = 6
   · subst h6
-    have h7 := seven_le_of_dvd_orderOf hp h5 hpF (by norm_num) he
+    have h7 := qsExc_seven_le_of_dvd_orderOf hp h5 hpF (by norm_num) he
     obtain ⟨m, hm⟩ := exists_sylowTorus_E7 F hp h7 hpF (by rw [he]; decide)
       (Or.inr (by rw [he]; norm_num))
     exact SylowDichotomyAt.of_sylow_comm (sylow_comm_of_sylowTorus hm)

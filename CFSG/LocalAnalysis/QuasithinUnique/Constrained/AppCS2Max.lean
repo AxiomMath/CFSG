@@ -36,13 +36,13 @@ theorem baumD_inf_conj : baumD S L ⊓ conjR (baumD S L) x = ⊥ := by
   have hD := X.C.D
   rw [X.baumD_eq_blockD]
   have hCs : ∀ s ∈ S, conjR (blockD S L) s = blockD S L := fun s hs =>
-    C5.conjSubgroup_eq_self (S_le_normalizer_blockD hs)
+    C5.conjSubgroup_eq_self (AppD.GCfg.S_le_N_D hs)
   have hCxs : ∀ s ∈ S, conjR (conjR (blockD S L) x) s = conjR (blockD S L) x := by
     intro s hs
     have hxs : x * s * x⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 X.hx s).1 hs
-    rw [Dbl.conjR_conjR]
+    rw [DoubleA3.conjR_conjR_eq]
     have e : x * s = (x * s * x⁻¹) * x := by group
-    rw [e, ← Dbl.conjR_conjR, hCs _ hxs]
+    rw [e, ← DoubleA3.conjR_conjR_eq, hCs _ hxs]
   have hYs : ∀ s ∈ S, conjR (blockD S L ⊓ conjR (blockD S L) x) s =
       blockD S L ⊓ conjR (blockD S L) x := by
     intro s hs
@@ -55,7 +55,7 @@ theorem baumD_inf_conj : baumD S L ⊓ conjR (baumD S L) x = ⊥ := by
     rw [C5.conjSubgroup_inf]
     have h1 : conjSubgroup (conjR (blockD S L) x) x = blockD S L := by
       show conjR (conjR (blockD S L) x) x = blockD S L
-      rw [Dbl.conjR_conjR]
+      rw [DoubleA3.conjR_conjR_eq]
       exact hCs _ X.x_sq_mem
     rw [h1]
     exact inf_comm _ _
@@ -76,9 +76,9 @@ theorem baumD_inf_conj : baumD S L ⊓ conjR (baumD S L) x = ⊥ := by
 theorem pCoreOf_isMax : IsMaxElemAbelian S (pCoreOf 2 H) := by
   have hD := X.C.D
   refine ⟨hD.Q_le_S, X.pCoreOf_isElemAbelian, fun B' hB'S hB'e => ?_⟩
-  obtain ⟨A₀, hA₀⟩ := GammaExtra.exists_isMaxElemAbelian S
+  obtain ⟨A₀, hA₀⟩ := Quasithin.exists_isMaxElemAbelian S
   have h1 : Nat.card B' ≤ Nat.card A₀ := hA₀.2.2 B' hB'S hB'e
-  have hA₀J : A₀ ≤ thompsonJ S := GammaExtra.le_thompsonJ hA₀
+  have hA₀J : A₀ ≤ thompsonJ S := B6.le_thompsonJ hA₀
   obtain ⟨-, h2, h3, -⟩ := hD.aU_spec X.C.P.toPiData hA₀.2.1 (hA₀J.trans hD.thompsonJ_le_s2SI)
   exact h1.trans (h2.trans (Subgroup.card_le_of_le h3))
 
@@ -86,9 +86,9 @@ theorem thompsonJ_eq_baum : thompsonJ S = baum S := by
   have hD := X.C.D
   refine le_antisymm (C5.thompsonJ_le_baum' S) ?_
   rw [X.baum_eq, ← X.pCoreOf_eq]
-  refine sup_le (GammaExtra.le_thompsonJ X.pCoreOf_isMax) ?_
+  refine sup_le (B6.le_thompsonJ X.pCoreOf_isMax) ?_
   have hPx : conjR (pCoreOf 2 H) x ≤ thompsonJ S :=
-    GammaExtra.le_thompsonJ (C56.isMaxElemAbelian_conjSubgroup X.pCoreOf_isMax X.hx)
+    B6.le_thompsonJ (C56.isMaxElemAbelian_conjSubgroup X.pCoreOf_isMax X.hx)
   have hU0P : blockU0 S L ≤ pCoreOf 2 H := by rw [hD.blockU0_eq]; exact hD.U0_le_Q
   exact (C5.conjSubgroup_mono hU0P x).trans hPx
 

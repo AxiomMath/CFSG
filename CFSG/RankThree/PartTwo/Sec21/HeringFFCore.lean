@@ -6,6 +6,7 @@ public import CFSG.Adapters.ClassicalCatalogReverse
 public import CFSG.Adapters.ExceptionalCatalogReverse
 import CFSG.Models.PGLSimple
 import CFSG.ClassicalGroups.Symplectic.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -21,7 +22,7 @@ theorem ffNotWeaklyClosed_of_not_normalizer_le {A : Subgroup G} {a : G}
     (hW : ¬ Subgroup.normalizer (A : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G)) :
     FFNotWeaklyClosed a := by
-  rw [IsConcreteLE.not_le_iff_exists] at hW
+  rw [not_le_iff_exists_mem_notMem] at hW
   obtain ⟨w, hwA, hwa⟩ := hW
   have hzA : Subgroup.zpowers a ≤ A := Subgroup.zpowers_le.mpr haA
   refine ⟨w⁻¹, ?_, ?_⟩
@@ -45,17 +46,6 @@ theorem ffNotWeaklyClosed_of_not_normalizer_le {A : Subgroup G} {a : G}
       have : y = h := by simpa [MulAut.conj_apply] using hyh
       exact this ▸ hy
 
-theorem ff_exists_conj_le_sylow {H : Type} [Group H] [Finite H] (P : Sylow 3 H) {K : Subgroup H}
-    (hK : IsPGroup 3 K) :
-    ∃ g : H, K.map (MulAut.conj g).toMonoidHom ≤ (P : Subgroup H) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨Q, hQ⟩ := hK.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H Q P
-  refine ⟨g, ?_⟩
-  rintro _ ⟨x, hx, rfl⟩
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  exact ⟨x, hQ hx, rfl⟩
-
 theorem ff_thetaT_anti {X : Type} [Group X] {p : ℕ} {B B' : Subgroup X} (h : B ≤ B') :
     thetaT p B' ≤ thetaT p B := by
   intro x hx
@@ -72,7 +62,7 @@ theorem ffSylowHyperplaneOdd_of_mem_partTwoS [Finite G] {A : Subgroup G} (hA : A
   have hAC : A ≤ Subgroup.centralizer ({a} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hAcomm a haA x hx).symm
   have hAp : IsPGroup 3 A := fun g => ⟨1, Subtype.ext (by simpa using hAab.2 g g.2)⟩
-  obtain ⟨g, hg⟩ := ff_exists_conj_le_sylow P
+  obtain ⟨g, hg⟩ := exists_map_conj_le P
     (hAp.comap_subtype (K := Subgroup.centralizer ({a} : Set G)))
   set φ : MulAut G := MulAut.conj (g : G)⁻¹ with hφ
   set Bm : Subgroup G := ((P : Subgroup ↥(Subgroup.centralizer ({a} : Set G))).map
@@ -156,7 +146,7 @@ theorem ffSylowCommutatorOdd_of_isSylow [Finite G] {A : Subgroup G} (hA : A ∈ 
         (Subgroup.centralizer ({a} : Set G)).subtype⁆ ≤
       (⁅inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({y} : Set G)), A⁆).map
         φ.toMonoidHom := by
-    rw [Subgroup.map_commutator, map_inSubgroup_aschbacherSolvableCore, map_centralizer_singleton,
+    rw [Subgroup.map_commutator, map_inSubgroup_aschbacherSolvableCore, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv,
       ← hxy]
     exact Subgroup.commutator_mono le_rfl hBA
   rw [← Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective] at hodd
@@ -175,19 +165,12 @@ theorem ff_isSimpleGroup_lBar {X : Subgroup G} (h : IsL4L5Sp6 X) : IsSimpleGroup
       (Or.inr (Or.inr ⟨by simpa using hcard, le_rfl⟩))
     exact e.isSimpleGroup
 
-theorem ff_exists_noncomm_of_isQuasisimple {Q : Type} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    ∃ p q : Q, p * q ≠ q * p := by
-  obtain ⟨-, -, a, b, hab⟩ := h
-  obtain ⟨p, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨q, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨p, q, fun hpq => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hpq])⟩
-
 theorem ff_aschbacherSolvableCore_eq_center {X : Subgroup G} (hq : CFSG.IsQuasisimple X)
     (hX : IsL4L5Sp6 X) (hQ : CFSG.IsQuasisimple (lBar X)) :
     aschbacherSolvableCore 3 ↥X = Subgroup.center ↥X := by
   have := ff_isSimpleGroup_lBar hX
   have : IsSimpleGroup (↥X ⧸ Subgroup.center ↥X) := hq.2.1
-  obtain ⟨p₀, q₀, hpq₀⟩ := ff_exists_noncomm_of_isQuasisimple hQ
+  obtain ⟨p₀, q₀, hpq₀⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hQ
   apply le_antisymm
   ·
     have hN : ((aschbacherSolvableCore 3 ↥X).map (QuotientGroup.mk' (Subgroup.center ↥X))).Normal :=

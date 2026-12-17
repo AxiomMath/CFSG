@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Permutation.FiveTransitive.SetwiseSylowNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -109,11 +111,6 @@ theorem card_map_eq_of_inf_ker_eq_bot {M B : Type*} [Group M] [Finite M] [Group 
     Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
   rw [← MonoidHom.domRestrict_range]
   exact hcard.symm
-
-private theorem mulAut_smul_eq_map {B : Type*} [Group B] (a : MulAut B) (H : Subgroup B) :
-    a • H = H.map a.toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]
-  congr 1
 
 theorem exists_isElemAbelian_map_le_zpowers {M B : Type*} [Group M] [Finite M] [Group B]
     (φ : M →* B) {p : ℕ} (hp : p.Prime) {E : Subgroup M} (hE : IsElemAbelian p E)
@@ -337,10 +334,6 @@ theorem map_normalizer_sylow {M B : Type*} [Group M] [Finite M] [Group B] (φ : 
       rw [map_mul, hmφ, inv_mul_cancel_left]
     rw [← hb_eq]
     exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hkP) hnP
-
-private theorem not_isCyclic_map {A B : Type*} [Group A] [Group B] {S : Subgroup A} (f : A →* B)
-    (hf : Function.Injective f) (h : ¬ IsCyclic S) : ¬ IsCyclic (S.map f) :=
-  fun hc => h ((MulEquiv.isCyclic (S.equivMapOfInjective f hf)).2 hc)
 
 private theorem exists_isPGroup_noncyclic_of_surjective {C P : Type*} [Group C] [Finite C]
     [Group P] (g : C →* P) (hg : Function.Surjective g) {p : ℕ} [Fact p.Prime] {E : Subgroup P}

@@ -43,7 +43,7 @@ theorem s16t_a_case168_4_two (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h
     · have hY : ∀ i, Y i ≠ ⊥ := by
         intro i h0
         have h1 := hrk i
-        rw [h0, rk_bot, s16c1610_dParam_three] at h1
+        rw [h0, rk_bot, s16n9b_dParam_three] at h1
         omega
       exact s16t_a_case168_4_two_three_norm D hx h61 h127 h125 hpσ hrank hinj hind hcard hY hperm
         hEM hEel hEc hmv (hE hmv)

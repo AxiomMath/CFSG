@@ -11,6 +11,7 @@ import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GH74.GLS.Basic
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -21,10 +22,6 @@ open CFSG CFSG.Quasithin CFSG.RankThree.PartTwo
 section Thompson
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem thompsonJ_le_self (S : Subgroup G) : thompsonJ S ≤ S :=
-  iSup₂_le fun _ hA => hA.1
 
 theorem le_normalizer_thompsonJ_of_le {R S K : Subgroup G} (hJR : thompsonJ S ≤ R)
     (hRS : R ≤ S) (hK : K ≤ Subgroup.normalizer (R : Set G)) :
@@ -42,7 +39,7 @@ theorem exists_char_normal_of_thompsonJ_le {S : Subgroup X} (hS2 : IsPGroup 2 S)
     (hOS : CFSG.pCore 2 X ≤ S) (hJ : thompsonJ S ≤ CFSG.pCore 2 X) :
     ∃ C : Subgroup X, C ≠ ⊥ ∧ C ≤ S ∧ (C.subgroupOf S).Characteristic ∧ C.Normal := by
   refine ⟨thompsonJ S, CFSG.QuasithinUnique.Setup.thompsonJ_ne_bot hS2 hS1,
-    thompsonJ_le_self S, CFSG.QuasithinUnique.Setup.characteristic_thompsonJ S, ?_⟩
+    B6.thompsonJ_le S, CFSG.QuasithinUnique.Setup.characteristic_thompsonJ S, ?_⟩
   have hON : Subgroup.normalizer (CFSG.pCore 2 X : Set X) = ⊤ :=
     Subgroup.normalizer_eq_top_iff.mpr CFSG.pCore_normal
   have h := le_normalizer_thompsonJ_of_le (K := ⊤) hJ hOS hON.ge
@@ -58,7 +55,7 @@ theorem pCore_le_of_mem_maxInvariant {A S : Subgroup X}
   have hmem : S ⊔ CFSG.pCore 2 X ∈ invariantPiSubgroups ⊤ A (piOf 2) :=
     ⟨le_top, (isPiSubgroup_piOf_iff Nat.prime_two _).mpr
         (IsPGroup.to_sup_of_normal_right' hS2 hO2 (hON ▸ le_top)),
-      Sec14.le_normalizer_sup hS.prop.2.2 (hON ▸ le_top)⟩
+      H13.Ch4.CentK.le_normalizer_sup_centKU5 hS.prop.2.2 (hON ▸ le_top)⟩
   exact le_sup_right.trans (hS.2 hmem le_sup_left)
 
 theorem pCore_ne_bot_of_nontrivial [Nontrivial X] (hF : generalizedFitting X = CFSG.pCore 2 X) :
@@ -83,45 +80,17 @@ section CharTwo
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_pow_two_mem_of_sup {Y S : Subgroup G} (hS2 : IsPGroup 2 S)
-    (hSY : S ≤ Subgroup.normalizer (Y : Set G)) {x : G} (hx : x ∈ Y ⊔ S) :
-    ∃ a : ℕ, x ^ 2 ^ a ∈ Y := by
-  have hx' : x ∈ ((S ⊔ Y : Subgroup G) : Set G) := by rw [sup_comm]; exact hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right S Y hSY] at hx'
-  obtain ⟨s, hs, y, hy, rfl⟩ := hx'
-  obtain ⟨a, ha⟩ := hS2 ⟨s, hs⟩
-  have ha' : s ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-  have hm : ∀ m : ℕ, ∃ y' ∈ Y, (s * y) ^ m = s ^ m * y' := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, Y.one_mem, by simp⟩
-    | succ m ih =>
-      obtain ⟨y', hy', he⟩ := ih
-      have hyc : s⁻¹ * y' * s⁻¹⁻¹ ∈ Y :=
-        (Subgroup.mem_normalizer_iff.mp (hSY (S.inv_mem hs)) y').mp hy'
-      refine ⟨(s⁻¹ * y' * s⁻¹⁻¹) * y, Y.mul_mem hyc hy, ?_⟩
-      rw [pow_succ, he, pow_succ]
-      group
-  obtain ⟨y', hy', he⟩ := hm (2 ^ a)
-  exact ⟨a, by rw [he, ha', one_mul]; exact hy'⟩
-
-theorem charTwo_sup_of_isPGroup {Y S : Subgroup G} (hY : CFSG.QuasithinUnique.CharTwo Y)
-    (hS2 : IsPGroup 2 S) (hSY : S ≤ Subgroup.normalizer (Y : Set G)) :
-    CFSG.QuasithinUnique.CharTwo (Y ⊔ S) :=
-  CFSG.QuasithinUnique.CharTwo.sup_of_le_normalizer hY hS2 hSY
-
 theorem generalizedFitting_sup_eq {Y S : Subgroup G}
     (hY : generalizedFitting ↥Y = CFSG.pCore 2 ↥Y) (hS2 : IsPGroup 2 S)
     (hSY : S ≤ Subgroup.normalizer (Y : Set G)) :
     generalizedFitting ↥(Y ⊔ S) = CFSG.pCore 2 ↥(Y ⊔ S) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hYc : CFSG.QuasithinUnique.CharTwo Y :=
-    CFSG.Quasithin.SteinbergCF.charTwo_iff_isCharacteristicP.mpr
+    QuasithinUnique.charTwo_iff_isCharacteristicP.mpr
       ((isCharacteristicP_iff_generalizedFitting_eq_pCore ↥Y 2).mpr hY)
   exact (isCharacteristicP_iff_generalizedFitting_eq_pCore ↥(Y ⊔ S) 2).mp
-    (CFSG.Quasithin.SteinbergCF.charTwo_iff_isCharacteristicP.mp
-      (charTwo_sup_of_isPGroup hYc hS2 hSY))
+    (QuasithinUnique.charTwo_iff_isCharacteristicP.mp
+      (QuasithinUnique.CharTwo.sup_of_le_normalizer hYc hS2 hSY))
 
 end CharTwo
 
@@ -149,25 +118,6 @@ theorem map_oResidual_le {Q Q' : Type*} [Group Q] [Group Q'] [Finite Q] (f : Q �
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inf_pCoreOf_sup_eq {Y S : Subgroup G} (hSY : S ≤ Subgroup.normalizer (Y : Set G)) :
-    Y ⊓ CFSG.Open.pCoreOf 2 (Y ⊔ S) = CFSG.Open.pCoreOf 2 Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hXY : Y ⊔ S ≤ Subgroup.normalizer (Y : Set G) := sup_le Subgroup.le_normalizer hSY
-  apply le_antisymm
-  · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (CFSG.RankThree.PartTwo.Late.le_normalizer_inf Subgroup.le_normalizer
-        ((le_sup_left : Y ≤ Y ⊔ S).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)))
-      ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right)
-  · refine le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 Y) ?_
-    exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 Y).trans le_sup_left)
-      (hXY.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y))
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y)
-
-omit [Finite G] in
-theorem mem_pCore_iff_mem_pCoreOf {p : ℕ} {K : Subgroup G} (x : K) :
-    x ∈ CFSG.pCore p K ↔ (x : G) ∈ CFSG.Open.pCoreOf p K := (CFSG.mem_openPCoreOf_iff x).symm
-
 omit [Finite G] in
 theorem subgroupOf_le_oResidual {Y H : Subgroup G} (hYH : Y ≤ H)
     (hY3 : Y = oPrimeResidualOf 3 Y) : Y.subgroupOf H ≤ oResidual 2 ↥H := by
@@ -192,7 +142,7 @@ theorem oResidual_sup_eq {Y S : Subgroup G} (hS2 : IsPGroup 2 S)
     (hSY : S ≤ Subgroup.normalizer (Y : Set G)) (hY3 : Y = oPrimeResidualOf 3 Y) :
     oResidual 2 ↥(Y ⊔ S) = Y.subgroupOf (Y ⊔ S) := by
   refine oResidual_eq_of_pow (subgroupOf_le_oResidual le_sup_left hY3) fun y => ?_
-  obtain ⟨a, ha⟩ := exists_pow_two_mem_of_sup hS2 hSY y.2
+  obtain ⟨a, ha⟩ := Sec3.Sims321.exists_pow_mem_of_sup hS2 hSY y.2
   exact ⟨a, by rw [Subgroup.mem_subgroupOf, Subgroup.coe_pow]; exact ha⟩
 
 theorem nonempty_oResidual_quotient_equiv {Y S : Subgroup G} (hS2 : IsPGroup 2 S)
@@ -204,7 +154,7 @@ theorem nonempty_oResidual_quotient_equiv {Y S : Subgroup G} (hS2 : IsPGroup 2 S
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥H) with hπ
   have hJpow : ∀ y : ↥H, ∃ a : ℕ, y ^ 2 ^ a ∈ J := by
     intro y
-    obtain ⟨a, ha⟩ := exists_pow_two_mem_of_sup hS2 hSY y.2
+    obtain ⟨a, ha⟩ := Sec3.Sims321.exists_pow_mem_of_sup hS2 hSY y.2
     exact ⟨a, by rw [hJ, Subgroup.mem_subgroupOf, Subgroup.coe_pow]; exact ha⟩
   have hresQ : oResidual 2 (↥H ⧸ CFSG.pCore 2 ↥H) = J.map π := by
     refine oResidual_eq_of_pow ?_ ?_
@@ -221,25 +171,13 @@ theorem nonempty_oResidual_quotient_equiv {Y S : Subgroup G} (hS2 : IsPGroup 2 S
     ext k
     rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf, mem_pCore_iff_mem_pCoreOf,
-      ← inf_pCoreOf_sup_eq hSY]
+      ← Sec20.Res6.inf_pCoreOf_sup_eq hSY]
     exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩
   exact ⟨(MulEquiv.subgroupCongr (hresQ.trans hrange.symm)).trans
     ((QuotientGroup.quotientKerEquivRange φ).symm.trans
       (QuotientGroup.quotientMulEquivOfEq hker))⟩
 
 end Residual
-
-theorem isSubnormal_subgroupOf_trans {G : Type*} [Group G] {E Y X : Subgroup G} (hEY : E ≤ Y)
-    (hYX : Y ≤ X) (hE : (E.subgroupOf Y).IsSubnormal) (hY : (Y.subgroupOf X).IsSubnormal) :
-    (E.subgroupOf X).IsSubnormal := by
-  let ι : ↥(Y.subgroupOf X) →* ↥Y := (Subgroup.subgroupOfEquivOfLe hYX).toMonoidHom
-  have hcomap : (E.subgroupOf Y).comap ι = (E.subgroupOf X).subgroupOf (Y.subgroupOf X) := by
-    ext g
-    exact Iff.rfl
-  have h1 : ((E.subgroupOf X).subgroupOf (Y.subgroupOf X)).IsSubnormal := by
-    rw [← hcomap]
-    exact hE.comap ι
-  exact Subgroup.IsSubnormal.trans (fun x hx => hEY hx) h1 hY
 
 theorem isSubnormal_subgroupOf_normalizer {G : Type*} [Group G] {Y X : Subgroup G} (hYX : Y ≤ X)
     (hXY : X ≤ Subgroup.normalizer (Y : Set G)) :
@@ -248,6 +186,6 @@ theorem isSubnormal_subgroupOf_normalizer {G : Type*} [Group G] {Y X : Subgroup 
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hYX).mpr hXY).isSubnormal
   have h2 : (X.subgroupOf (Subgroup.normalizer (X : Set G))).IsSubnormal :=
     (Subgroup.normal_in_normalizer).isSubnormal
-  exact isSubnormal_subgroupOf_trans hYX Subgroup.le_normalizer h1 h2
+  exact fj_isSubnormal_subgroupOf_trans hYX Subgroup.le_normalizer h1 h2
 
 end CFSG.RankThree.PartTwo.Sec15.Push153

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4TorusLines
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102KTypesU4Lo
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -14,10 +15,9 @@ open CFSG.LieType.Universal.Unitary (SU)
 open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_involutive)
 open CFSG.RankThree.PartOne.KFU (D8Mod d8Tor diagU diagU_val permGL_conj_diagU
   permGL_mem_SU)
-open CFSG.RankThree.PartTwo.Sec21.U4Lines (torusD weyl₂ shortSL coe_iotaS blkS
-  coe_torusD perfectResidual_short perfectResidual_conj conj_weyl₂
-  nonempty_shortSL_mulEquiv_galois
-  entry_eq_zero_of_commute commute_of_mem_centralizer)
+open CFSG.RankThree.PartTwo.Sec21.U4Lines (torusD weyl₂ shortSL coe_iotaS blkS coe_torusD
+  perfectResidual_short perfectResidual_conj conj_weyl₂ nonempty_shortSL_mulEquiv_galois
+  commute_of_mem_centralizer)
 open scoped commutatorElement
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {b : ℕ}
@@ -34,9 +34,9 @@ private theorem diagonal_of_commute_two {g : Matrix (Fin 4) (Fin 4) F}
   · subst hij
     simp
   · rcases hsep i j hij with h | h
-    · rw [entry_eq_zero_of_commute h₁ h]
+    · rw [eq_zero_of_mul_diagonal_eq h₁ h]
       simp [hij]
-    · rw [entry_eq_zero_of_commute h₂ h]
+    · rw [eq_zero_of_mul_diagonal_eq h₂ h]
       simp [hij]
 
 omit [Finite F] [CharP F 2] in

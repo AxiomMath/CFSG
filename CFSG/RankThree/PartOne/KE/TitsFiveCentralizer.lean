@@ -1,7 +1,15 @@
 module
 
-public import CFSG.RankThree.PartOne.KE.TitsFiveCheck
 public import CFSG.Sporadic.Schreier.TitsInv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.SporSch.Tits.Central2263
+import Certificates.Kernel.SporSch.Tits.Five10050
+import Certificates.Kernel.Sporadic.Tits.Final2268
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public meta import CFSG.Sporadic.Schreier.TitsInvCheck
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -13,20 +21,20 @@ open CFSG CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2
 @[expose] def titsFive : Equiv.Perm (Fin 1755) := wordIn 13 titsT titsFiveWord
 
 theorem titsFive_rep : Rep 1755 titsFiveArr titsFive :=
-  rep_wordArr_titsT titsFive_check.1
+  rep_wordArr_titsT CertificateChecks.KernelSporSch.TitsFive.facts.1
 
 theorem titsFive_mem_titsH : titsFive ∈ titsH :=
-  mem_titsH_of_sift titsFive_rep titsFive_check.2.1
+  mem_titsH_of_sift titsFive_rep CertificateChecks.KernelSporSch.TitsFive.facts.2.1
 
 theorem titsFive_ne_one : titsFive ≠ 1 := by
   intro h
   have := (eqA_iff titsFive_rep rep_idA).2 h
-  rw [titsFive_check.2.2.1] at this
+  rw [CertificateChecks.KernelSporSch.TitsFive.facts.2.2.1] at this
   exact Bool.false_ne_true this
 
 theorem titsFive_pow_five : titsFive ^ 5 = 1 := by
   have h := eq_of_eqA (rep_compA (rep_compA (rep_compA (rep_compA titsFive_rep titsFive_rep)
-    titsFive_rep) titsFive_rep) titsFive_rep) rep_idA titsFive_check.2.2.2.1
+    titsFive_rep) titsFive_rep) titsFive_rep) rep_idA CertificateChecks.KernelSporSch.TitsFive.facts.2.2.2.1
   calc titsFive ^ 5 = titsFive * titsFive * titsFive * titsFive * titsFive := by
         simp [pow_succ]
     _ = 1 := h
@@ -37,7 +45,7 @@ theorem orderOf_titsFive : orderOf titsFive = 5 := by
 
 theorem titsCH5_facts {c : Array ℕ} (hc : c ∈ titsCH5) :
     isInvA 1755 c (invCand 1755 c) = true ∧ commA c titsFiveArr = true ∧ inH c = true := by
-  have := List.all_eq_true.1 titsFive_check.2.2.2.2.2.2.1 c hc
+  have := List.all_eq_true.1 CertificateChecks.KernelSporSch.TitsFive.facts.2.2.2.2.2.2.1 c hc
   simpa [Bool.and_eq_true, and_assoc] using this
 
 theorem titsCH5_eq :
@@ -50,8 +58,8 @@ theorem titsCH5_eq :
   · rintro ⟨hgH, hgC⟩
     have hgQ : g ∈ titsQH.originalSubgroup := by rw [titsQH_facts.2.2.1]; exact hgH
     obtain ⟨a, ha, hp⟩ := all5_spec titsH_chainArrays (by norm_num : 0 < 4)
-      titsLocalChains_check.1 (by show (finList 1755 titsHBase).length = 5; simp [finList,
-        titsCentral_check.2.1]) titsFive_check.2.2.2.2.1 hgQ
+      CertificateChecks.KernelSpor.Tits2268.chains.1 (by show (finList 1755 titsHBase).length = 5; simp [finList,
+        CertificateChecks.KernelSporSch.TitsCentral.facts.2.1]) CertificateChecks.KernelSporSch.TitsFive.facts.2.2.2.2.1 hgQ
     have hcomm := (commA_iff ha titsFive_rep).2 (Subgroup.mem_centralizer_singleton_iff.1 hgC)
     simp only [hcomm, Bool.not_true, Bool.false_or, anyEq, List.any_eq_true] at hp
     obtain ⟨c, hc, hac⟩ := hp
@@ -66,30 +74,12 @@ theorem card_titsCH5 :
     Nat.card (titsH ⊓ Subgroup.centralizer {titsFive} : Subgroup (Equiv.Perm (Fin 1755))) = 10 := by
   rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, titsCH5_eq,
     ncard_list_set (nodup_map_permOfArr (fun _ hc => (titsCH5_facts hc).1)
-      titsFive_check.2.2.2.2.2.2.2), List.length_map, titsFive_check.2.2.2.2.2.1]
-
-theorem tits_centralizer_singleton_eq_of_zpowers_eq {G : Type*} [Group G] {x y : G}
-    (h : Subgroup.zpowers x = Subgroup.zpowers y) :
-    Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({y} : Set G) := by
-  have key : ∀ {x y : G}, y ∈ Subgroup.zpowers x →
-      Subgroup.centralizer ({x} : Set G) ≤ Subgroup.centralizer ({y} : Set G) := by
-    intro x y hy z hz
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
-    exact Commute.zpow_right hz k
-  exact le_antisymm (key (h ▸ Subgroup.mem_zpowers y)) (key (h ▸ Subgroup.mem_zpowers x))
-
-theorem tits_card_centralizer_eq_of_isConj {G : Type*} [Group G] {x y : G} (h : IsConj x y) :
-    Nat.card (Subgroup.centralizer ({x} : Set G)) =
-      Nat.card (Subgroup.centralizer ({y} : Set G)) := by
-  obtain ⟨g, hg⟩ := isConj_iff.1 h
-  rw [← hg, ← map_conj_centralizer g x,
-    Subgroup.card_map_of_injective (MulAut.conj g).injective]
+      CertificateChecks.KernelSporSch.TitsFive.facts.2.2.2.2.2.2.2), List.length_map, CertificateChecks.KernelSporSch.TitsFive.facts.2.2.2.2.2.1]
 
 theorem card_centralizer_titsFive_H :
     Nat.card (Subgroup.centralizer ({(⟨titsFive, titsFive_mem_titsH⟩ : titsH)} :
       Set titsH)) = 10 := by
-  rw [← Subgroup.card_map_of_injective titsH.subtype_injective, map_subtype_centralizer]
+  rw [← Subgroup.card_map_of_injective titsH.subtype_injective, map_subtype_centralizer_eq]
   exact card_titsCH5
 
 theorem card_centralizer_titsH_of_orderOf_five {x : titsH} (hx : orderOf x = 5) :
@@ -116,8 +106,8 @@ theorem card_centralizer_titsH_of_orderOf_five {x : titsH} (hx : orderOf x = 5) 
   have hzy : Subgroup.zpowers (g * x * g⁻¹) = Subgroup.zpowers a := by
     apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hg)
     rw [Nat.card_zpowers, Nat.card_zpowers, hyo, ha]
-  rw [tits_card_centralizer_eq_of_isConj (isConj_iff.2 ⟨g, rfl⟩ : IsConj x (g * x * g⁻¹)),
-    tits_centralizer_singleton_eq_of_zpowers_eq hzy]
+  rw [natCard_centralizer_eq_of_isConj (isConj_iff.2 ⟨g, rfl⟩ : IsConj x (g * x * g⁻¹)),
+    centralizer_eq_of_zpowers_eq hzy]
   exact card_centralizer_titsFive_H
 
 theorem card_centralizer_inf_titsZD_of_orderOf_five {x : titsD} (hx : orderOf x = 5)
@@ -138,8 +128,8 @@ theorem card_centralizer_inf_titsZD_of_orderOf_five {x : titsD} (hx : orderOf x 
   have hmap : (Subgroup.centralizer ({x} : Set titsD) ⊓
       Subgroup.centralizer ({titsZD} : Set titsD)).map titsD.subtype =
       titsH ⊓ Subgroup.centralizer {(x : Equiv.Perm (Fin 1755))} := by
-    rw [Subgroup.map_inf _ _ _ titsD.subtype_injective, map_subtype_centralizer,
-      map_subtype_centralizer]
+    rw [Subgroup.map_inf _ _ _ titsD.subtype_injective, map_subtype_centralizer_eq,
+      map_subtype_centralizer_eq]
     ext g
     simp only [Subgroup.mem_inf]
     constructor
@@ -152,7 +142,7 @@ theorem card_centralizer_inf_titsZD_of_orderOf_five {x : titsD} (hx : orderOf x 
       rw [← titsD_centralizer_z] at hg
       exact ⟨⟨(Subgroup.mem_inf.1 hg).1, hgx⟩, Subgroup.mem_inf.1 hg⟩
   have h10 := card_centralizer_titsH_of_orderOf_five hxHo
-  rw [← Subgroup.card_map_of_injective titsH.subtype_injective, map_subtype_centralizer] at h10
+  rw [← Subgroup.card_map_of_injective titsH.subtype_injective, map_subtype_centralizer_eq] at h10
   rw [← Subgroup.card_map_of_injective titsD.subtype_injective, hmap]
   exact h10
 
@@ -176,13 +166,13 @@ theorem tits_card_centralizer_inf_of_order_five_two {a u : titsD} (ha : orderOf 
         Subgroup.centralizer ({titsZD} : Set titsD)).map (MulAut.conj g).toMonoidHom =
         Subgroup.centralizer ({a} : Set titsD) ⊓ Subgroup.centralizer ({u} : Set titsD) := by
       have e1 : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-      rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_centralizer,
-        map_conj_centralizer, hg, e1]
+      rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_cen,
+        map_conj_cen, hg, e1]
     rw [← hmap, Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact card_centralizer_inf_titsZD_of_orderOf_five ha'
       (Subgroup.mem_centralizer_singleton_iff.2 key)
   · exfalso
-    have hcard := tits_card_centralizer_eq_of_isConj ht
+    have hcard := natCard_centralizer_eq_of_isConj ht
     rw [titsD_centralizer_t.2.1] at hcard
     have hau' : a ∈ Subgroup.centralizer ({u} : Set titsD) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hau ⊢
@@ -275,27 +265,14 @@ theorem tits_odd_card_centralizer_of_card_twentyfive {E : Subgroup titsD} (hE : 
     have := Subgroup.card_dvd_of_le hEu
     rwa [hE] at this
   rcases titsD_involution_conj u hu with hz | ht
-  · rw [← tits_card_centralizer_eq_of_isConj hz, card_centralizer_titsZD] at h25
+  · rw [← natCard_centralizer_eq_of_isConj hz, card_centralizer_titsZD] at h25
     omega
-  · rw [← tits_card_centralizer_eq_of_isConj ht, titsD_centralizer_t.2.1] at h25
+  · rw [← natCard_centralizer_eq_of_isConj ht, titsD_centralizer_t.2.1] at h25
     omega
-
-theorem tits_map_centralizer_mulEquiv {G M : Type*} [Group G] [Group M] (e : G ≃* M) (S : Set G) :
-    (Subgroup.centralizer S).map e.toMonoidHom = Subgroup.centralizer (e '' S) := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨s, hs, rfl⟩
-    have := congrArg e (h s hs)
-    simpa using this
-  · intro h s hs
-    apply e.injective
-    have := h (e s) ⟨s, hs, rfl⟩
-    simpa using this
 
 theorem tits_card_centralizer_mulEquiv {G M : Type*} [Group G] [Group M] (e : G ≃* M) (S : Set G) :
     Nat.card (Subgroup.centralizer S) = Nat.card (Subgroup.centralizer (e '' S)) := by
-  rw [← tits_map_centralizer_mulEquiv, Subgroup.card_map_of_injective e.injective]
+  rw [← map_centralizer_set, Subgroup.card_map_of_injective e.injective]
 
 theorem tits_not_four_dvd_card_centralizer_of_mulEquiv {G : Type*} [Group G]
     (e : G ≃* titsD) {a : G} (ha : orderOf a = 5) :
@@ -329,3 +306,45 @@ theorem tits_five_centralizer_two_part_and_plane_centralizer_odd :
     fun _ _ hE => tits_odd_card_centralizer_of_card_twentyfive hE⟩
 
 end CFSG.RankThree.PartOne.KE
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.SuzukiReeB
+open CFSG.Sporadic.Schreier.Tits
+set_option linter.unusedSectionVars false
+
+public theorem not_thirteen_dvd_card_centralizer_involution {t : titsD} (ht : orderOf t = 2) :
+    ¬ 13 ∣ Nat.card (Subgroup.centralizer ({t} : Set titsD)) := by
+  rcases titsD_involution_conj t ht with h | h
+  · rw [← natCard_centralizer_eq_of_isConj h, card_centralizer_titsZD]
+    norm_num
+  · rw [← natCard_centralizer_eq_of_isConj h,
+      (titsD_centralizer_t).2.1]
+    norm_num
+
+end CFSG.HardMathSupport.Dickson.SuzukiReeB
+
+namespace CFSG.HardMathSupport.Dickson.SuzukiReeB
+open CFSG.Sporadic.Schreier.Tits
+set_option linter.unusedSectionVars false
+
+public theorem isSolvable_centralizer_of_orderOf_thirteen {x : titsD} (hx : orderOf x = 13) :
+    Group.IsSolvable ↥(Subgroup.centralizer ({x} : Set titsD)) := by
+  have hodd : Odd (Nat.card ↥(Subgroup.centralizer ({x} : Set titsD))) := by
+    rw [Nat.odd_iff]
+    by_contra hne
+    have h2 : 2 ∣ Nat.card ↥(Subgroup.centralizer ({x} : Set titsD)) := by omega
+    obtain ⟨c, hc⟩ :=
+      exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.centralizer ({x} : Set titsD))) 2 h2
+    have ht2 : orderOf (c : titsD) = 2 := by rw [Subgroup.orderOf_coe, hc]
+    have hct : (c : titsD) ∈ Subgroup.centralizer ({x} : Set titsD) := c.2
+    have hxt : x ∈ Subgroup.centralizer ({(c : titsD)} : Set titsD) := by
+      rw [Subgroup.mem_centralizer_singleton_iff] at hct ⊢
+      exact hct.symm
+    have h13 : 13 ∣ Nat.card ↥(Subgroup.centralizer ({(c : titsD)} : Set titsD)) := by
+      have := orderOf_dvd_natCard (⟨x, hxt⟩ : ↥(Subgroup.centralizer ({(c : titsD)} : Set titsD)))
+      rwa [Subgroup.orderOf_mk, hx] at this
+    exact not_thirteen_dvd_card_centralizer_involution ht2 h13
+  exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
+
+end CFSG.HardMathSupport.Dickson.SuzukiReeB

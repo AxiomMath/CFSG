@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecC37V5
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -90,7 +92,7 @@ theorem pCore_le_centralizer_A (i : Inp37) (hTVS : FactTransvPointSL3)
     rw [Subgroup.mem_bot]
     calc v = g * (g⁻¹ * v * g) * g⁻¹ := by group
       _ = 1 := by rw [this]; group
-  have hAT := SecB.inf_centralizer_ne_bot s.hyp.fsu.sylow.1 s.hAT hTN hA1
+  have hAT := inf_centralizer_ne_bot_of_le s.hyp.fsu.sylow.1 s.hAT hTN hA1
   have hAR : conjSubgroup (fsuV T I) g ⊓ Subgroup.centralizer (pCoreOf 2 (L ⊔ T) : Set G) ≠ ⊥ := by
     intro h
     apply hAT
@@ -113,7 +115,7 @@ theorem pCore_le_centralizer_A (i : Inp37) (hTVS : FactTransvPointSL3)
       simpa using this
     have hN : g⁻¹ * l * g ∈ Subgroup.normalizer ((conjSubgroup (fsuV T I) g ⊓
         Subgroup.centralizer (pCoreOf 2 (L ⊔ T) : Set G) : Subgroup G) : Set G) :=
-      F7.mem_normalizer_inf (hLA hgl) (le_normalizer_centralizer hLR hgl)
+      ABGLocalTools.mem_normalizer_inf (hLA hgl) (le_normalizer_centralizer_of_le hLR hgl)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     rw [hJ, hJ]

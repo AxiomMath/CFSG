@@ -74,6 +74,6 @@ theorem census_of_m23CheckW2
   obtain ⟨⟨⟨hch, hc⟩, hgen⟩, hsize⟩ := h
   exact yCensus17_top_of_checkW2 (k := 7) (m := 79695) m23PS_lt
     (fun a hv ha => (m23InXW_iff hch a _ (rep_of_validA hv)).1 ha) hc hgen hsize
-    (by rw [card_m23]; norm_num) (by decide)
+    (by rw [Sporadic.Schreier.m23_card]; norm_num) (by decide)
 
 end CFSG.ComponentClassification.RankTwoSporadic.M23

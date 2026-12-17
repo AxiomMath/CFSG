@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A43XB
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -41,7 +42,7 @@ variable {A B : Type} {C : Type} [Group A] [Group C] [Group B] (X : GoldAmalgam 
 theorem gab_le_normalizer_usup (α ρ : Vtx X) :
     Gab X α ρ ≤ Subgroup.normalizer (Usup X α ρ : Set X.Universal) := by
   rw [Usup]
-  refine le_normalizer_commutator ?_ inf_le_right
+  refine CFSG.le_normalizer_commutator_of ?_ inf_le_right
   exact inf_le_left.trans (stab_le_normalizer_of_smul _ (fun g δ => zv_smul _ g δ) α)
 
 end Gab
@@ -151,7 +152,7 @@ theorem not_critR_le_usup_of_gen {α α' ρ : Vtx 𝔛} (hs : Star 𝔛 α α') 
   rw [← hgen]
   refine sup_le (gab_le_normalizer_usup _ α ρ) ?_
   have hUZ : Usup 𝔛 α ρ ≤ ZM 𝔛 α := (c.usup_le_uloc hs.1.1 hαρ).trans (uloc_le_zm h c.full hs.1.1)
-  refine le_normalizer_of_map_conj_le fun z hz => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun z hz => ?_
   rintro _ ⟨u, hu, rfl⟩
   have e : (MulAut.conj z).toMonoidHom u = ⁅z, u⁆ * u := by simp [commutatorElement_def]
   rw [e]
@@ -185,7 +186,7 @@ theorem concl436 {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') : Concl436 h.le L �
     rw [tdist_comm, dist_geo_right _ (by omega), hd']
   obtain ⟨g, hg, hgε⟩ := exists_mem_stab_smul _ hεγ.symm hγζ
   have hgγ : g • geo 𝔛 α' α 2 = geo 𝔛 α' α 2 := (mem_stab _).mp hg
-  have hlM : IsMVtx 𝔛 (g • α') := (isMVtx_smul _ g α').mpr hα'M
+  have hlM : IsMVtx 𝔛 (g • α') := (PU.isMVtx_smul _ g α').mpr hα'M
   have hlζ : 𝔄 (geo 𝔛 α' α 3) (g • α') := by
     have := (adj_smul _ g _ _).mpr hα'ε.symm
     rwa [hgε] at this
@@ -263,7 +264,7 @@ theorem concl436 {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') : Concl436 h.le L �
   have hWc : Wnab h.le L α ρ ≤ Subgroup.centralizer (Vv 𝔛 α : Set 𝔘) := iSup₂_le fun μ' hμ' => by
     obtain ⟨hμ'M, hdμ'⟩ := hgenW μ' hμ'
     exact vv_comm_of_dist h hα hμ'M (by omega)
-  obtain ⟨x, hxW, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp hW
+  obtain ⟨x, hxW, hxQ⟩ := not_le_iff_exists_mem_notMem.mp hW
   have hR0Uη : critR0 𝔛 α α' ≤ Uloc h.le L (geo 𝔛 α' α 4) :=
     hR0η ▸ c.usup_le_uloc hηM hζη.symm
   have hR0le : critR0 𝔛 α α' ≤ Usup 𝔛 (geo 𝔛 α' α 4) (geo 𝔛 α' α 5) := fun r hr =>

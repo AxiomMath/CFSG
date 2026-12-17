@@ -152,25 +152,6 @@ private lemma conj_mem_pPrimeCore_map_subtype_of_normalizer
     exact hmap ▸ Subgroup.mem_map.mpr ⟨y, hy, rfl⟩
   exact Subgroup.mem_map.mpr ⟨e y, hyN, he_apply⟩
 
-/-- If `n` normalizes `P`, then `n` normalizes the centralizer of `P`. -/
-private lemma conj_mem_centralizer_of_normalizer {P : Subgroup G} {n x : G}
-    (hn : n ∈ Subgroup.normalizer (P : Set G))
-    (hx : x ∈ Subgroup.centralizer (P : Set G)) :
-    n * x * n⁻¹ ∈ Subgroup.centralizer (P : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro p hp
-  have hn' : n⁻¹ ∈ Subgroup.normalizer (P : Set G) :=
-    (Subgroup.normalizer (P : Set G)).inv_mem hn
-  have hp' : n⁻¹ * p * n ∈ P := by
-    simpa using (Subgroup.mem_normalizer_iff.mp hn' p).1 hp
-  have hx' : (n⁻¹ * p * n) * x = x * (n⁻¹ * p * n) :=
-    Subgroup.mem_centralizer_iff.mp hx (n⁻¹ * p * n) hp'
-  have hstep : p * (n * x * n⁻¹) = n * ((n⁻¹ * p * n) * x) * n⁻¹ := by group
-  have hstep2 : n * ((n⁻¹ * p * n) * x) * n⁻¹ = n * (x * (n⁻¹ * p * n)) * n⁻¹ := by
-    rw [hx']
-  have hstep3 : n * (x * (n⁻¹ * p * n)) * n⁻¹ = (n * x * n⁻¹) * p := by group
-  exact hstep.trans (hstep2.trans hstep3)
-
 /-- The intersection of a Sylow `p`-subgroup with a subgroup is a `p`-group. -/
 private lemma isPGroup_inf_sylow (p : ℕ) [Fact p.Prime] (S : Sylow p G) (H : Subgroup G) :
     IsPGroup p ((S : Subgroup G) ⊓ H : Subgroup G) := by
@@ -276,12 +257,12 @@ public theorem lemma5_2 (p : ℕ) [Fact p.Prime] {G : Type*} [Group G] [Finite G
     intro x
     constructor
     · intro hx
-      exact conj_mem_centralizer_of_normalizer (P := P) hn hx
+      exact conj_mem_centralizer_of_normalizer (S := P) hn hx
     · intro hx
       have hn' : n⁻¹ ∈ Subgroup.normalizer (P : Set G) :=
         (Subgroup.normalizer (P : Set G)).inv_mem hn
       have hx' : n⁻¹ * (n * x * n⁻¹) * n ∈ C := by
-        simpa [mul_assoc] using conj_mem_centralizer_of_normalizer (P := P) hn' hx
+        simpa [mul_assoc] using conj_mem_centralizer_of_normalizer (S := P) hn' hx
       simpa [mul_assoc] using hx'
   have hS_le_NC : (S : Subgroup G) ≤ Subgroup.normalizer (C : Set G) := by
     intro s hs
@@ -289,11 +270,11 @@ public theorem lemma5_2 (p : ℕ) [Fact p.Prime] {G : Type*} [Group G] [Finite G
     intro c
     constructor
     · intro hc
-      exact conj_mem_centralizer_of_normalizer (P := P) (hS_le_NP hs) hc
+      exact conj_mem_centralizer_of_normalizer (S := P) (hS_le_NP hs) hc
     · intro hc
       have hs' : s⁻¹ ∈ (S : Subgroup G) := (S : Subgroup G).inv_mem hs
       have hc' : s⁻¹ * (s * c * s⁻¹) * s ∈ C := by
-        simpa [mul_assoc] using conj_mem_centralizer_of_normalizer (P := P) (hS_le_NP hs') hc
+        simpa [mul_assoc] using conj_mem_centralizer_of_normalizer (S := P) (hS_le_NP hs') hc
       simpa [mul_assoc] using hc'
   let Psub : Subgroup (↥L) := (S : Subgroup G).subgroupOf L
   have hPsub_p : IsPGroup p Psub := by

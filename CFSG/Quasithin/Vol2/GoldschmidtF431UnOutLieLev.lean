@@ -100,7 +100,7 @@ theorem A1X_le_Ln : A1X h ≤ Ln h := Subgroup.le_normalizer
 theorem isSylowTwoOf_Psy : IsSylowTwoOf (Psy h) ⊤ := by
   have := finite_gramSU_miyamotoJ4 h
   obtain ⟨S, hS⟩ := exists_sylow_miyamotoP h
-  have h2 := isSylowTwoOf_top_of_sylow (show Sylow 2 (Xg h) from S)
+  have h2 := L32A.C.SkPf.isSylowTwoOf_sylow (show Sylow 2 (Xg h) from S)
   rwa [show ((show Sylow 2 (Xg h) from S) : Subgroup (Xg h)) = Psy h from hS] at h2
 
 end CFSG.Quasithin.H13.F431.Un.OL

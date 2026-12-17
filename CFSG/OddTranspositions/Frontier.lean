@@ -78,12 +78,9 @@ public import CFSG.Monster.B.TwoA.Base.FourNorm
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Open.StandardDefs
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
@@ -107,11 +104,12 @@ import CFSG.GroupTheory.PerfectLeOfPGroupQuotient
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldAut
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSquareProd
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5SH8Defs
-import CFSG.OddTranspositions.AlmostSimple
-import CFSG.OddTranspositions.Disconnected
 import CFSG.OddTranspositions.Reduction
 import CFSG.OddTranspositions.WidthTwoNoProduct
 import CFSG.OddTranspositions.WreathQuotient
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -155,9 +153,6 @@ theorem twelveSpBranch : TwelveSpBranch :=
   twelveSpBranch_of_theorem8_7 theorem8_7_holds
 
 end TwelveSpBranch
-
-theorem twelveEightU : TwelveEightU :=
-  twelveEightU_holds
 
 section TwelveF5Branch
 

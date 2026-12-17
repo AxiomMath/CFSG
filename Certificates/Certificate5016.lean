@@ -32,7 +32,7 @@ private theorem chi_surj_0 : ∀ v w : Multiplicative (ZMod 2), ∃ m : SD,
     Multiplicative.ofAdd (ZMod.castHom (by decide : 2 ∣ modulus 4) (ZMod 2) (Multiplicative.toAdd m.left)) = v ∧ m.right = w := by
   decide +kernel
 
-private theorem nf_spec_1 : ∀ a : SD, R0 ^ (nf a).1 * S0 ^ (nf a).2 = a := by
+public theorem nf_spec_1 : ∀ a : SD, R0 ^ (nf a).1 * S0 ^ (nf a).2 = a := by
   decide +kernel
 
 private theorem rel_2 : R0 ^ 8 = 1 ∧ R0 ^ 4 ≠ 1 ∧ S0 * S0 = 1 ∧ S0 ≠ 1 ∧ S0 * R0 * S0⁻¹ = R0 ^ 3 := by
@@ -55,7 +55,7 @@ private theorem chiL_map_mul_check_6 : ∀ x y : SD,
       Multiplicative.ofAdd (ZMod.castHom (by decide : 2 ∣ modulus 4) (ZMod 2) (Multiplicative.toAdd x.left)) * Multiplicative.ofAdd (ZMod.castHom (by decide : 2 ∣ modulus 4) (ZMod 2) (Multiplicative.toAdd y.left)) := by
   decide +kernel
 
-private theorem chiR_map_mul_check_7 : ∀ x y : SD, (x * y).right = x.right * y.right := by
+public theorem chiR_map_mul_check_7 : ∀ x y : SD, (x * y).right = x.right * y.right := by
   decide +kernel
 
 end CertificateChecks.Batch5016

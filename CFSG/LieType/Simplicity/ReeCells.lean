@@ -99,8 +99,8 @@ theorem exists_mem_orbitParabolicWords
         exact List.mem_cons_of_mem _ List.mem_cons_self
     obtain ⟨ω', hω', h⟩ := orbitParabolicWords_closed t i j hj' ω hω
     refine ⟨ω', hω', ext_single fun k => ?_⟩
-    rw [← CoxeterSystem.wordProd_cons, CFSG.LieType.Ree.wordProd_smul,
-      CFSG.LieType.Ree.wordProd_smul]
+    rw [← CoxeterSystem.wordProd_cons, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul',
+      HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact h k
   induction hw using Subgroup.closure_induction_left with
   | one => exact ⟨[], nil_mem_orbitParabolicWords t i, rfl⟩
@@ -122,14 +122,14 @@ theorem eq_one_or_eq_blockElt
   obtain ⟨ω, hω, rfl⟩ := exists_mem_orbitParabolicWords hw
   have hfix : ∀ k : Fin t.tag.rank, (ω.map t.perm).foldr (reflect t.tag) (Pi.single k 1) =
       ω.foldr (reflect t.tag) (Pi.single k 1) := fun k => by
-    rw [← CFSG.LieType.Ree.wordProd_smul, ← CFSG.LieType.Ree.wordProd_smul, ← weylPerm_wordProd,
+    rw [← HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', ← HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', ← weylPerm_wordProd,
       hδ]
   rcases orbitParabolicWords_fixed t i ω hω hfix with h | h
   · refine .inl (ext_single fun k => ?_)
-    rw [CFSG.LieType.Ree.wordProd_smul, one_smul]
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', one_smul]
     exact h k
   · refine .inr (ext_single fun k => ?_)
-    rw [CFSG.LieType.Ree.wordProd_smul, CFSG.LieType.Ree.wordProd_smul]
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact h k
 
 section RankOne

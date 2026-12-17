@@ -97,7 +97,7 @@ theorem l44_three_le_card_of_commute_pow_seven {L : Type*} [Field L] [CharP L 2]
     · simpa [hvec] using hw₂
   have hli : LinearIndependent L vec :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B) lam hlaminj vec fun i => by
-      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact ⟨hvecB i, hvec0 i⟩
   suffices h3 : 3 ≤ (Finset.univ.filter (fun k => y k = c)).card by
     obtain ⟨a, ha, b, hb, d, hd, hab, had, hbd⟩ :=

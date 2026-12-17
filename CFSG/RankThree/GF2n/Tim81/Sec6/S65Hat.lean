@@ -368,7 +368,7 @@ private theorem exists_fixed_point {S₁ : Sylow 2 ↥U}
     have htS : (t : G) ∈ sylowImage U S₁ :=
       Subgroup.mem_map.mpr ⟨t, hTS htT, rfl⟩
     have hnorm : conjSubgroup (t : G) (sylowImage U S₁) = sylowImage U S₁ :=
-      conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer htS)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer htS)
     refine ⟨?_, ?_⟩
     · change conjSubgroup (t : G) C ∈ omegaSet V
       obtain ⟨k, -, hk⟩ := Tim79a.mem_omegaOf.mp hC.1
@@ -498,7 +498,7 @@ private theorem preimage_centralizes_EU (hS : Sec6Hyp M V) (h64 : OmegaM M V)
     have hCV : Nat.card C = Nat.card V := by
       obtain ⟨k, -, hk⟩ := Tim79a.mem_omegaOf.mp hCmem.1
       rw [hk]
-      exact card_conjSubgroup k V
+      exact Stroth80.natCard_conjSubgroup k V
     omega
   obtain ⟨c, hcne⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hCne
   let cU : ↥U := ⟨(c : G), hCU c.2⟩

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153XLoc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Quasithin.EmptyFaithful.S153XLoc
 
 public section
 
@@ -32,24 +35,6 @@ theorem conj_mul_right {a b y : G} (ha : a ∈ K₁) (hb : b ∈ K₂) (hy : y �
     _ = b * y * b⁻¹ := by rw [h]; group
 
 end Comm
-
-theorem comm_mem_of_mem {U : Subgroup G} {x k : G} (hx : x ∈ U)
-    (hk : k ∈ Subgroup.normalizer (U : Set G)) : x * k * x⁻¹ * k⁻¹ ∈ U := by
-  have h : k * x⁻¹ * k⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hk x⁻¹).mp (inv_mem hx)
-  rw [show x * k * x⁻¹ * k⁻¹ = x * (k * x⁻¹ * k⁻¹) by group]
-  exact mul_mem hx h
-
-theorem comm_mem_of_mem' {U : Subgroup G} {k x : G} (hk : k ∈ Subgroup.normalizer (U : Set G))
-    (hx : x ∈ U) : k * x * k⁻¹ * x⁻¹ ∈ U :=
-  mul_mem ((Subgroup.mem_normalizer_iff.mp hk x).mp hx) (inv_mem hx)
-
-theorem comm_mem_self {K : Subgroup G} {b c : G} (hb : b ∈ K) (hc : c ∈ K) :
-    b * c * b⁻¹ * c⁻¹ ∈ K :=
-  K.mul_mem (K.mul_mem (K.mul_mem hb hc) (K.inv_mem hb)) (K.inv_mem hc)
-
-theorem esub_le_blockU {K Iz : Subgroup G}
-    (hN : K ≤ Subgroup.normalizer ((blockU K : Subgroup G) : Set G)) : Esub K Iz ≤ blockU K :=
-  Subgroup.commutator_le.mpr fun _ hu _ hk => comm_mem_of_mem hu (hN (Subgroup.mem_inf.mp hk).1)
 
 def commSub (Q E : Subgroup G) : Subgroup G where
   carrier := {k | k ∈ Subgroup.normalizer (E : Set G) ∧ ∀ q ∈ Q, q * k * q⁻¹ * k⁻¹ ∈ E}
@@ -187,7 +172,7 @@ theorem card_z0 (PG : PairGen I S Iz K₁ K₂ t z) (BF₁ : BlockFacts S Iz K�
   have hinf : Zsub S K₁ ⊓ Zsub S K₂ = ⊥ := by
     rw [eq_bot_iff, ← PG.U_inf]
     exact inf_le_inf inf_le_left inf_le_left
-  have h := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h := card_sup_mul_card_inf_of_comm hcomm
   rw [hinf, Subgroup.card_bot, mul_one, BF₁.card_Z, BF₂.card_Z, ← z0_eq_sup PG BF₁ BF₂] at h
   omega
 
@@ -295,12 +280,12 @@ theorem center_P_mod (PG : PairGen I S Iz K₁ K₂ t z) (BF₁ : BlockFacts S I
     have h := hc e (esub₁_le_Pp he)
     rw [conj_mul_left PG.comm hs₂K (esub₁_le PG he)] at h
     exact mul_inv_eq_one.mp (eq_one_of_mem_zpowers PG hz₁
-      (comm_mem_of_mem' (PG.K₁_N_U hs₁K) (esub_le_blockU PG.K₁_N_U he)) h)
+      (commK_mem (PG.K₁_N_U hs₁K) (esub_le_blockU PG.K₁_N_U he)) h)
   have hu₂ : s₂ ∈ blockU K₂ := BF₂.faith_E s₂ hs₂ fun e he => by
     have h := hc e (esub₂_le_Pp he)
     rw [conj_mul_right PG.comm hs₁K hs₂K (esub₂_le PG he)] at h
     exact mul_inv_eq_one.mp (eq_one_of_mem_zpowers PG hz₂
-      (comm_mem_of_mem' (PG.K₂_N_U hs₂K) (esub_le_blockU PG.K₂_N_U he)) h)
+      (commK_mem (PG.K₂_N_U hs₂K) (esub_le_blockU PG.K₂_N_U he)) h)
   refine mul_mem (PG.Z₁_le_z0 (BF₁.cent_B s₁ hu₁ fun b hb => ?_))
     (PG.Z₂_le_z0 (BF₂.cent_B s₂ hu₂ fun b hb => ?_))
   · have hpK := comm_mem_self (Subgroup.mem_inf.mp hb).2 (Subgroup.mem_inf.mp BF₁.mem).1

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46Tools
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGeneration
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,20 +17,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-theorem aschbacherThm5OddCore_eq (H : Type*) [Group H] :
-    Open.aschbacherThm5OddCore H = pPrimeCore 2 H := by
-  unfold Open.aschbacherThm5OddCore pPrimeCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
-omit [Finite G] in
-theorem aschbacherThm5Core_eq (D : Subgroup G) : Open.aschbacherThm5Core D = oddCoreIn D := by
-  unfold Open.aschbacherThm5Core
-  rw [aschbacherThm5OddCore_eq]
-  rfl
 
 @[expose] noncomputable def footeAbar (D M : Subgroup G) :
     Subgroup (D ⧸ Open.aschbacherThm5OddCore D) :=
@@ -48,7 +38,7 @@ noncomputable def footeAbarEquiv {D M : Subgroup G} (hMD : M ≤ D)
   have hker : φ.ker = pPrimeCore 2 M := by
     ext m
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, aschbacherThm5OddCore_eq, mem_pPrimeCore_iff_mem_oddCoreIn,
+      QuotientGroup.eq_one_iff, GH74.GLS.PU3.Thm5.oddCore_eq, mem_pPrimeCore_iff_mem_oddCoreIn,
       mem_pPrimeCore_iff_mem_oddCoreIn]
     constructor
     · intro hm
@@ -68,7 +58,7 @@ theorem open_isQuasisimple_footeAbar (h : FooteSec4 G L) {D M : Subgroup G} (hM 
   let e := footeAbarEquiv hMD hOD hDO
   have : IsSimpleGroup (footeAbar D M) := e.symm.isSimpleGroup
   obtain ⟨a, b, hab⟩ := hM.exists_mul_ne h
-  exact (open_isQuasisimple_of_isSimpleGroup
+  exact (SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup
     ⟨e a, e b, fun h1 => hab (e.injective (by rw [map_mul, map_mul, h1]))⟩).1
 
 structure Thm46Pair (L M₁ M₂ : Subgroup G) : Prop where
@@ -104,7 +94,7 @@ theorem oddCoreIn_le (hp : Thm46Pair L M₁ M₂) : oddCoreIn M₁ ≤ oddCoreIn
 
 theorem inf_oddCoreIn_le (_hp : Thm46Pair L M₁ M₂) :
     M₁ ⊓ oddCoreIn (M₁ ⊔ M₂) ≤ oddCoreIn M₁ := by
-  refine le_oddCoreIn inf_le_left (fun x hx => mem_normalizer_inf' (Subgroup.le_normalizer hx)
+  refine le_oddCoreIn inf_le_left (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx)
     (mem_normalizer_oddCoreIn (Subgroup.le_normalizer
       ((le_sup_left : M₁ ≤ M₁ ⊔ M₂) hx))))
     (Odd.of_dvd_nat (odd_card_oddCoreIn _) (card_dvd_of_le inf_le_right))
@@ -136,15 +126,15 @@ theorem map_conj_mem (h : FooteSec4 G L) (hp : Thm46Pair L M₁ M₂) {x : G}
     rw [inv_inv]
   have hM'F : IsFooteM L M' := hM'eq ▸ isFooteM_conjugate h hMF x⁻¹
   have hM'D : M' ≤ D := by
-    rw [← map_conj_eq_of_mem_normalizer hx]
+    rw [← map_conj_eq_self hx]
     exact map_mono hMD
   have hDM' : D ≤ normalizer (M' : Set G) := by
     intro d hd
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq_self
     have hd' : x⁻¹ * d * x ∈ D := by
       have h1 := (mem_normalizer_iff.mp (inv_mem hx) d).mp hd
       rwa [inv_inv] at h1
-    have h2 := map_conj_eq_of_mem_normalizer (hDM hd')
+    have h2 := map_conj_eq_self (hDM hd')
     rw [hM', Subgroup.map_map, show (MulAut.conj d).toMonoidHom.comp (MulAut.conj x).toMonoidHom =
       (MulAut.conj x).toMonoidHom.comp (MulAut.conj (x⁻¹ * d * x)).toMonoidHom by
         ext y; simp [MulAut.conj_apply]; group, ← Subgroup.map_map, h2]
@@ -169,15 +159,6 @@ theorem map_conj_mem (h : FooteSec4 G L) (hp : Thm46Pair L M₁ M₂) {x : G}
   apply hM'F.not_odd h
   exact Odd.of_dvd_nat (hp.odd h) (card_dvd_of_le (le_inf h1 h2))
 
-omit [Finite G] in
-theorem map_conj_mul (M : Subgroup G) (x y : G) :
-    M.map (MulAut.conj (x * y)).toMonoidHom =
-      (M.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext m
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem fix_or_swap (h : FooteSec4 G L) (hp : Thm46Pair L M₁ M₂) {x : G}
     (hx : x ∈ normalizer ((M₁ ⊔ M₂ : Subgroup G) : Set G)) :
     (M₁.map (MulAut.conj x).toMonoidHom = M₁ ∧ M₂.map (MulAut.conj x).toMonoidHom = M₂) ∨
@@ -198,12 +179,12 @@ theorem le_normalizer_of_perfect (h : FooteSec4 G L) (hp : Thm46Pair L M₁ M₂
   set D := M₁ ⊔ M₂ with hD
   have hP : ∀ {x : G}, x ∈ normalizer (M₁ : Set G) ↔
       M₁.map (MulAut.conj x).toMonoidHom = M₁ :=
-    ⟨fun hx => map_conj_eq_of_mem_normalizer hx, mem_normalizer_of_map_conj_eq⟩
+    ⟨fun hx => map_conj_eq_self hx, mem_normalizer_of_map_conj_eq_self⟩
   have hmul : ∀ x ∈ normalizer (D : Set G), ∀ y ∈ normalizer (D : Set G),
       (x * y ∈ normalizer (M₁ : Set G) ↔
         (x ∈ normalizer (M₁ : Set G) ↔ y ∈ normalizer (M₁ : Set G))) := by
     intro x hx y hy
-    rw [hP, hP, hP, map_conj_mul]
+    rw [hP, hP, hP, conj_map_mul]
     rcases hp.fix_or_swap h hx with ⟨hx1, hx2⟩ | ⟨hx1, hx2⟩ <;>
       rcases hp.fix_or_swap h hy with ⟨hy1, hy2⟩ | ⟨hy1, hy2⟩
     · rw [hy1, hx1]; simp
@@ -222,7 +203,7 @@ theorem le_normalizer_of_perfect (h : FooteSec4 G L) (hp : Thm46Pair L M₁ M₂
   have hY₁ : Y ≤ normalizer (M₁ : Set G) := hY ▸ hcomm
   refine le_inf hY₁ fun x hx => ?_
   rcases hp.fix_or_swap h (hYN hx) with ⟨-, hx2⟩ | ⟨hx1, -⟩
-  · exact mem_normalizer_of_map_conj_eq hx2
+  · exact mem_normalizer_of_map_conj_eq_self hx2
   · exact absurd ((hP.mp (hY₁ hx)).symm.trans hx1) hp.hne
 
 end Thm46Pair

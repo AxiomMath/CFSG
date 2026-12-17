@@ -13,6 +13,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -28,11 +30,6 @@ open scoped commutatorElement
 variable {F : Type} [Field F] [Finite F] {ℓ : ℕ}
 
 local notation "V" => (Fin ℓ ⊕ Fin ℓ → F)
-
-omit [Finite F] in
-private theorem commute_spEnd_of_mul_commute {g d : ↥(StatedSp ℓ F)} (h : g * d = d * g) :
-    Commute (spEnd g) (spEnd d) :=
-  show spEnd g * spEnd d = spEnd d * spEnd g by rw [← spEnd_mul, ← spEnd_mul, h]
 
 omit [Finite F] in
 private theorem eq_zero_of_mem_quad_of_fixed [CharP F 2] {d : ↥(StatedSp ℓ F)} (hd3 : d ^ 3 = 1)
@@ -125,8 +122,8 @@ private theorem spEnd_mem_quad_of_mem_A [CharP F 2]
     (hd : IsStdElt 3 A d) {a : ↥(StatedSp ℓ F)} (ha : a ∈ A)
     {v : V} (hv : v ∈ primaryComponent (spEnd d) (X ^ 2 + X + 1)) :
     spEnd a v ∈ primaryComponent (spEnd d) (X ^ 2 + X + 1) :=
-  apply_mem_primaryComponent (commute_spEnd_of_mul_commute
-    (isElemAbelian_commute hA.1 ha hd.1)) hv
+  apply_mem_primaryComponent (StandardType.SpNsCont.commute_spEnd
+    (RankThreeUC.S15.tiPair_comm hA.1 ha hd.1)) hv
 
 private theorem mem_fixed_of_fixes_quad [CharP F 2] (hF : Nat.card F = 2)
     {d : ↥(StatedSp ℓ F)} (hd3 : d ^ 3 = 1) {g : ↥(StatedSp ℓ F)} (hgd : g * d = d * g)
@@ -151,11 +148,11 @@ private theorem finrank_fixed_le_two [CharP F 2] (hF : Nat.card F = 2) (hℓ : 3
   have hcard : Nat.card A = 3 ^ (ℓ - 1) := by
     rw [hA.2.1, twoLocalRank_three_statedSp hF (by omega)]
   have hbound := card_le_card_mul_pow_restrict (ℓ := ℓ) hF
-    (fun g hg h hh => isElemAbelian_commute hA.1 hg hh)
+    (fun g hg h hh => RankThreeUC.S15.tiPair_comm hA.1 hg hh)
     (fun g hg => hA.1.2 g hg)
     (fun g hg v hv => spEnd_mem_quad_of_mem_A hA hd hg hv)
     (fun g hg hfix => by
-      have hgd : g * d = d * g := isElemAbelian_commute hA.1 hg hd.1
+      have hgd : g * d = d * g := RankThreeUC.S15.tiPair_comm hA.1 hg hd.1
       have hgF : g ∈ spSupported d {X - 1} := mem_fixed_of_fixes_quad hF hd.2.2.1 hgd hfix
       have hbot : g ∈ (⊥ : Subgroup ↥(StatedSp ℓ F)) := by
         rw [← inf_A_fixed_eq_bot hF hA hd hK hne]
@@ -191,7 +188,7 @@ private theorem exists_W_of_not_vanishes [CharP F 2]
   · intro w hw
     exact hWE d (Subgroup.mem_sup_right hd.1) w hw
   · intro g hg w hw
-    exact hWE g (Subgroup.mem_sup_left (le_closureIn_self (stdLayer d) _ hg)) w hw
+    exact hWE g (Subgroup.mem_sup_left (T173S.le_closureIn_self (stdLayer d) _ hg)) w hw
   · intro g hg w hw
     exact hWE g (Subgroup.mem_sup_right hg) w hw
 
@@ -290,7 +287,7 @@ private theorem exists_r_fixes_of_not_vanishes [CharP F 2] (hF : Nat.card F = 2)
       rw [hWspan] at hmem
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
       have hc0 : c = 1 := by
-        rcases CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hF c with
+        rcases eq_zero_or_one_of_card_two hF c with
           h | h
         · exfalso
           have hz : spEnd a r = 0 := by rw [← hc, h, zero_smul]
@@ -304,8 +301,8 @@ private theorem exists_r_fixes_of_not_vanishes [CharP F 2] (hF : Nat.card F = 2)
     have hb3 : a ^ 3 = 1 := hA.1.2 a ha
     have hbY : ∀ v ∈ primaryComponent (spEnd d) (X - 1),
         spEnd a v ∈ primaryComponent (spEnd d) (X - 1) := fun v hv =>
-      apply_mem_primaryComponent (commute_spEnd_of_mul_commute
-        (isElemAbelian_commute hA.1 ha hd.1)) hv
+      apply_mem_primaryComponent (StandardType.SpNsCont.commute_spEnd
+        (RankThreeUC.S15.tiPair_comm hA.1 ha hd.1)) hv
     have hbR : ∀ v ∈ Submodule.span F {r}, spEnd a v = v := by
       intro v hv
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hv
@@ -320,7 +317,7 @@ private theorem le_quad_of_eqOn_fixed [CharP F 2] (hF : Nat.card F = 2)
     A ≤ spSupported d {X ^ 2 + X + 1} := by
   intro a ha
   rw [mem_spSupported]
-  refine ⟨isElemAbelian_commute hA.1 ha hd.1, ?_⟩
+  refine ⟨RankThreeUC.S15.tiPair_comm hA.1 ha hd.1, ?_⟩
   intro k hk hkO v hv
   have hk1 : k = X - 1 := by
     refine eq_X_sub_one_of_mem_primaryFactors hF hd.2.2.1 hk ?_
@@ -370,7 +367,7 @@ private theorem exists_y_hyperbolic [CharP F 2] (hF : Nat.card F = 2)
     intro a ha
     have hO : Disjoint ({X - 1} : Set F[X]) {X ^ 2 + X + 1} := by
       rw [Set.disjoint_singleton_left, Set.mem_singleton_iff]
-      exact fun h => CFSG.HardMathSupport.Dickson.Bal207.X_sq_add_X_add_one_ne h.symm
+      exact fun h => phi_ne h.symm
     exact (commute_spSupported_of_disjoint hd.2.2.1 hO hyF (hAq ha)).symm
   · rw [hK]
     exact spSupported_fixed_le_centralizer_layer hd.2.2.1 hyF
@@ -426,8 +423,8 @@ private theorem exists_isotropic_eigenvector_of_not_le_layer [CharP F 2] (hF : N
       spEnd x u = spEnd (d ^ j) u ∧ x ^ 3 = 1 ∧ x * d = d * x := by
   obtain ⟨x, hxA, hxK⟩ := Set.not_subset.mp hnot
   have hx3 : x ^ 3 = 1 := hA.1.2 x hxA
-  have hxd : x * d = d * x := isElemAbelian_commute hA.1 hxA hd.1
-  obtain ⟨j, hj3, hjdim⟩ := exists_three_le_finrank_eigen hd.2.2.1 hx3 hxd h7
+  have hxd : x * d = d * x := RankThreeUC.S15.tiPair_comm hA.1 hxA hd.1
+  obtain ⟨j, hj3, hjdim⟩ := eigen_finrank_bound hd.2.2.1 hx3 hxd h7
   let E : Submodule F V := primaryComponent (spEnd d) (X ^ 2 + X + 1) ⊓
     LinearMap.ker (spEnd x - spEnd (d ^ j))
   have hE3 : 3 ≤ Module.finrank F E := hjdim

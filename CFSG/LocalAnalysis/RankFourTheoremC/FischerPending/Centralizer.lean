@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionCentre
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +45,7 @@ theorem ObstructionSetting.centralizer_not_le_of_mem_center (hS : ObstructionSet
   have hPsyl : CFSG.ABGLocalTools.IsSylowOf p (P : Subgroup G) (centralizer ({z} : Set G)) :=
     ⟨P.subtype hPC, by rw [Sylow.coe_subtype, map_subgroupOf_eq_of_le hPC]⟩
   have hNz : normalizer ((zpowers z : Subgroup G) : Set G) ≤ M :=
-    (le_sup_normalizer_of_isSylowOf (normalizer_zpowers_le_normalizer_centralizer z)
+    (le_sup_normalizer_of_isSylowOf (CFSG.normalizer_zpowers_le_normalizer_centralizer' z)
       hPsyl).trans (sup_le hCM (hS.normalizer_sylow_le hp hM))
   exact hDM (hND.trans hNz)
 
@@ -66,7 +69,7 @@ theorem ObstructionSetting.isMulCommutative_of_normalizer_le (hS : ObstructionSe
   have hzc := hext.center_le_centralizer hprime hodd hD hzZ
   have hzp := (hext.pow_eq_one_and_commutator_mem hprime hodd).1 z hzD
   exact hS.centralizer_not_le_of_mem_center hp hext hD hzZ hz1'
-    ((centralizer_singleton_le_normalizer_zpowers z).trans (hN z hzD hz1' hzc hzp))
+    ((ggCentralizer_le_normalizer_zpowers z).trans (hN z hzD hz1' hzc hzp))
 
 theorem ObstructionSetting.mem_of_mem_centralizer_of_isMulCommutative (hS : ObstructionSetting G)
     (hD1 : TheoremD1 G) {p : ℕ} (hp : p ∈ rankThreeSigmaA G) {P : Sylow p G} {M D : Subgroup G}
@@ -151,8 +154,8 @@ theorem ObstructionSetting.exists_mem_normalizer_not_mem_centralizer (hS : Obstr
   push Not at h
   set A : Subgroup G := (P : Subgroup G) ⊓ normalizer (D : Set G) with hA
   have hAP : A < P := lt_of_le_of_ne inf_le_left fun heq => hPD (by rw [← heq]; exact inf_le_right)
-  obtain ⟨m, hmN, hmA⟩ := IsConcreteLE.exists_of_lt
-    (pGroup_proper_subgroup_lt_internal_normalizer p hprime P A P.isPGroup hAP)
+  obtain ⟨m, hmN, hmA⟩ := exists_mem_notMem_of_lt
+    (pgroup_normalizer_strict_growth p hprime P A P.isPGroup hAP)
   apply hmA
   refine ⟨hmN.1, ?_⟩
   have hmD : ∀ d ∈ D, m * d * m⁻¹ ∈ D := by

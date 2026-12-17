@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUp.BlockOrder
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.EightTenI.AltTypeOdd
 public import CFSG.Adapters.RankThreeOutcomesReverse
 import CFSG.Adapters.ClassicalCatalogReverse
+import CFSG.Models.PGL
 
 public section
 
@@ -34,7 +35,7 @@ theorem inCatalog_of_mulEquiv_projSp_two {G : Type} [Group G]
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSp 2 2 k :=
     ⟨Nat.prime_two, by omega, by norm_num, two_pow_ne_two_of_two_le hk⟩
   exact CFSG.ClassicalModels.inCatalog_of_statedClassicalModel G .PSp 2 2 k
-    (CFSG.Assembly.RankThreeEven.statedClassicalModel_of_projSp hadm e)
+    (PGLModel.statedClassicalModel_of_mulEquiv_projSp hadm e)
 
 section Transport
 
@@ -43,7 +44,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem isShortGroup_of_isShort {L : Subgroup G} (hL : IsShort L) :
     CFSG.RankThree.PartOne.IsShortGroup ↥L := by
   obtain ⟨hres, hfit, hUQ, htype, hlt, hirr⟩ := hL
-  have hQ := CFSG.AGLEmbedding.NoXBlock.blockQ_eq_map L
+  have hQ := C56.blockQ_eq_map L
   have hU := CFSG.AGLEmbedding.NoXBlock.map_shortU_eq_blockU L
   have hC := CFSG.AGLEmbedding.NoXBlock.map_shortC_eq_blockZ L
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -157,7 +158,7 @@ theorem item316ScriptX_of_kforms
   have hS : IsShortGroup ↥L := isShortGroup_of_isShort hB.1
   have hX : InClassX ↥L := inClassX_of_isScriptXType hB.1 hS hT
   have hΩ : InOmega L := ⟨hX, M, hM, hB.2.1, hB.2.2⟩
-  obtain ⟨Y, hYΩ, hYmax⟩ := exists_maximal_inOmega hΩ
+  obtain ⟨Y, hYΩ, hYmax⟩ := AGLEmbedding.NoXBlock.exists_arrow_maximal hΩ
   obtain ⟨M', hM'⟩ := hOne G hK hchar Y hYΩ hYmax
   obtain ⟨hYX, N, hN, hYN, hYsub⟩ := hYΩ
   have hNmem : N ∈ CFSG.maximalTwoLocalsContaining (Y : Set G) := ⟨hN, fun y hy => hYN hy⟩

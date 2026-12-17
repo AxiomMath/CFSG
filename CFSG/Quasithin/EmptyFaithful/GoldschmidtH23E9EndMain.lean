@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Five2cD
 public import CFSG.Quasithin.EmptyFaithful.S151ZR
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9EndDef
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9EndAux
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

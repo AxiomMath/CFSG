@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L118F
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L118K1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L118K2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L118W
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -46,7 +47,7 @@ theorem sec11_118_S6 [Finite G] (hp : Asc82Pre11) (r : Asc82Res11a) (h116 : Asc8
       hctx.S_le (sec11_t_mem_S hp h10)⟩
   have hdz : d ∉ zpowers z := by
     intro hdz'
-    rcases sec11_eq_one_or_of_mem_zpowers hz2 hdz' with h1 | h1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hdz' with h1 | h1
     · exact hp.r10.l108 G t L S z K1 K2 h10 h (by rw [hs, h1, one_mul]; exact hQL hq)
     · exact hp.r10.l108 G t L S z K1 K2 h10 h
         (by rw [hs, h1]; exact hQL (Subgroup.mul_mem _ hzQ hq))
@@ -73,7 +74,7 @@ theorem sec11_118_S6 [Finite G] (hp : Asc82Pre11) (r : Asc82Res11a) (h116 : Asc8
     fun V hVT hzV hV hc => sec11_lemmaB hWT hzW hWel hJT hVT hzV hV hc
   have hCW : ∀ w ∈ secCTQ K1 K2 T ⊔ secQ K1 K2, w * t = t * w → w ∈ secW t K1 K2 := by
     intro w hw hwt
-    obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hCQ hw
+    obtain ⟨c, hc, y, hy, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCQ hw
     have hct : c * t = t * c := by
       have h1 : c * t * y = t * c * y := by
         calc c * t * y = c * (t * y) := by group

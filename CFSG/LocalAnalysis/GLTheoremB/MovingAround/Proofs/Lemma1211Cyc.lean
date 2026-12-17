@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1211
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

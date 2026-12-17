@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.KFacts.KS166J2A5V
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KF148Sig.J2
 import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 import CFSG.GroupTheory.PGroupFixedPointCongruence
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -96,7 +99,7 @@ theorem centralizer_eq
     rwa [card_sup_VJ_zpowers_z] at h
   have h36dvd : Nat.card (centralizer (K : Set GJ)) ∣ 36 := by
     have h := Subgroup.card_dvd_of_le hleCx
-    rwa [CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.KF148Sig.card_centralizer_xJ] at h
+    rwa [CertificateChecks.KernelJ2Sig.card_cx] at h
   have hcard : Nat.card (centralizer (K : Set GJ)) = 12 := by
     obtain ⟨a, ha⟩ := h12dvd
     obtain ⟨b, hb⟩ := h36dvd
@@ -115,7 +118,7 @@ theorem centralizer_eq
         rw [ha, show 12 * 3 = 36 by norm_num]
       have heq : centralizer (K : Set GJ) = centralizer ({xJ} : Set GJ) :=
         Subgroup.eq_of_le_of_card_ge hleCx (by
-          simp [h36, CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.KF148Sig.card_centralizer_xJ])
+          simp [h36, CertificateChecks.KernelJ2Sig.card_cx])
       have hxJC : xJ ∈ centralizer (K : Set GJ) := by
         rw [heq, Subgroup.mem_centralizer_iff]
         intro y hy
@@ -126,7 +129,7 @@ theorem centralizer_eq
         apply Subtype.ext
         show xJ * (y : GJ) = (y : GJ) * xJ
         exact ((Subgroup.mem_centralizer_iff.1 hxJC) (y : GJ) y.2).symm
-      have hxJ1 : (⟨xJ, hxK⟩ : ↥K) = 1 := eq_one_of_commute_alt5 φ hcomm
+      have hxJ1 : (⟨xJ, hxK⟩ : ↥K) = 1 := alt5_center_trivial φ hcomm
       exact xJ_ne_one (by simpa using congrArg (fun z : ↥K => (z : GJ)) hxJ1)
   have heq : VJ ⊔ zpowers zJ = centralizer (K : Set GJ) :=
     Subgroup.eq_of_le_of_card_ge hleCK (by simp [hcard, card_sup_VJ_zpowers_z])
@@ -221,7 +224,7 @@ theorem eq_bot_or_eq_VJ
   have hUCx : U ≤ centralizer ({xJ} : Set GJ) := hU.trans (centralizer_le_centralizer_x hxK)
   have hUV : U ≤ VJ := by
     intro u hu
-    exact mem_V_of_two (hUCx hu) (pow128 (two_of_mem hU2 hu))
+    exact mem_V_of_two (hUCx hu) (pow128 (exists_pow_two_pow_eq_one hU2 hu))
   have hX : IsPGroup 3 (zpowers zJ) :=
     IsPGroup.of_card (p := 3) (n := 1) (by rw [card_zpowers_z]; norm_num)
   have hXW : zpowers zJ ≤ normalizer (U : Set GJ) := zpowers_le.2 hzU

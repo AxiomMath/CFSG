@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FieldFactorOneTableColumns
 public import CFSG.CharacterTheory.Semidihedral.Principal.ColumnRigidity
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Shared.Mathlib.Tactic.NormNum.Eq
 
 public section
 
@@ -369,13 +371,13 @@ theorem Hyp.V_values (h : Hyp k B deg Θ E F U V)
   have hp1 : δ₁ * V c₁ = 1 := by omega
   have hq1 : δ₂ * V c₂ = -1 := by omega
   have hr1 : δ₄ * V c₄ = -1 := by omega
-  have hV₁ : V c₁ = δ₁ := by linear_combination δ₁ * hp1 - V c₁ * sign_mul_self A.s₁
-  have hV₂ : V c₂ = -δ₂ := by linear_combination δ₂ * hq1 - V c₂ * sign_mul_self A.s₂
-  have hV₄ : V c₄ = -δ₄ := by linear_combination δ₄ * hr1 - V c₄ * sign_mul_self A.s₄
+  have hV₁ : V c₁ = δ₁ := by linear_combination δ₁ * hp1 - V c₁ * mul_self_of_sign A.s₁
+  have hV₂ : V c₂ = -δ₂ := by linear_combination δ₂ * hq1 - V c₂ * mul_self_of_sign A.s₂
+  have hV₄ : V c₄ = -δ₄ := by linear_combination δ₄ * hr1 - V c₄ * mul_self_of_sign A.s₄
   have hVψδ : ∀ l ∈ Icc 1 (k - 1), V (ψ l) = δ := fun l hl => by
     have e := hVE l hl
-    rw [hVc₀, hV₁, sign_mul_self A.s₁] at e
-    linear_combination δ * e - V (ψ l) * sign_mul_self S.hδ
+    rw [hVc₀, hV₁, mul_self_of_sign A.s₁] at e
+    linear_combination δ * e - V (ψ l) * mul_self_of_sign S.hδ
   exact ⟨hV₁, hV₂, hV₄, hVψδ, hVν,
     hpm _ ((hmemD (ν 0)).mpr (Or.inr (Or.inr (Or.inr (Or.inr ⟨0, h0r, rfl⟩))))), hV0⟩
 

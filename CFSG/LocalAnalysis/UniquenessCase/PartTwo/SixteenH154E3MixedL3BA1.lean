@@ -81,7 +81,7 @@ theorem s16h_e3_l3_three_ne_bot_dim_le_three
         let := hKf
         let := hKfin
         exact ⟨FFModel.nat (StatedSL 3 K),
-          s16h_e3_l3_three_ne_bot_boundCover (by simpa using hKcard),
+          s16fh_cover_sl_three (by simpa using hKcard),
           hreal, s16fh_commSub_sup_nat (by norm_num) hreal⟩) hsum
   change padicValNat 2 (Nat.card ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
     fixV (lBar ⊥ V h.hyp151.isElemAbelian L))) ≤ 3

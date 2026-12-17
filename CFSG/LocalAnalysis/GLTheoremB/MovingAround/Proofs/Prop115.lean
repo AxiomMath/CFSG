@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop112
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Reduction
 public import CFSG.LargeExtraspecial.BridgeNat
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -51,8 +57,8 @@ open CFSG.HardMathSupport.Timmesfeld.Balance in
 theorem pCoreOf_two_map_inf_centralizer (φ : M ≃* M') (H : Subgroup M) (d : M) :
     CFSG.Open.pCoreOf 2 (H.map φ.toMonoidHom ⊓ Subgroup.centralizer ({φ d} : Set M')) =
       (CFSG.Open.pCoreOf 2 (H ⊓ Subgroup.centralizer ({d} : Set M))).map φ.toMonoidHom := by
-  have h := CFSG.LargeExtraspecial.Bridge.pCoreOf_map 2 φ (H ⊓ Subgroup.centralizer ({d} : Set M))
-  rw [Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective, map_centralizer_singleton_mulEquiv] at h
+  have h := HardMathSupport.Cooperstein.Transport.pCoreOf_map_mulEquiv 2 φ (H ⊓ Subgroup.centralizer ({d} : Set M))
+  rw [Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective, map_centralizer_singleton_eq] at h
   exact h
 
 open CFSG.HardMathSupport.Timmesfeld.Balance in
@@ -84,12 +90,12 @@ theorem isLocallyOTwoBalanced_map_congr (p k : ℕ) {K K' : Type*} [Group K] [Gr
   set φ := MulAut.congr θ with hφ
   have hD : IsEkIn p k A (D'.map φ.symm.toMonoidHom) := by
     have := isEkIn_map_mulEquiv p k φ.symm hD'
-    rwa [map_map_symm_mulEquiv] at this
+    rwa [map_symm_map_mulEquiv] at this
   have hH : innerAut K ≤ H'.map φ.symm.toMonoidHom := by
     rintro _ ⟨k, rfl⟩
     rw [Subgroup.mem_map_equiv]
     have h1 := hH' ⟨θ k, rfl⟩
-    have e : φ (MulAut.conj k) = MulAut.conj (θ k) := congr_conj_apply θ k
+    have e : φ (MulAut.conj k) = MulAut.conj (θ k) := congr_conj_eq θ k
     show φ (MulAut.conj k) ∈ H'
     rw [e]
     exact h1
@@ -99,7 +105,7 @@ theorem isLocallyOTwoBalanced_map_congr (p k : ℕ) {K K' : Type*} [Group K] [Gr
     exact mem_normalizer_map_symm φ (hDH' hd')
   have key := h _ hD _ hH hDH
   have := localDeltaTwoIn_map_mulEquiv φ (H'.map φ.symm.toMonoidHom) (D'.map φ.symm.toMonoidHom)
-  rw [key, map_symm_map_mulEquiv, map_symm_map_mulEquiv, Subgroup.map_bot] at this
+  rw [key, map_symm_map', map_symm_map', Subgroup.map_bot] at this
   exact this
 
 theorem isLocallyOTwoBalanced_mono (p k : ℕ) {K : Type*} [Group K] {A A' : Subgroup (MulAut K)}
@@ -361,19 +367,19 @@ theorem prop115_of_inputs (hI18 : Prop115.Input18_3Gen) (hI27 : Prop115.Input27_
   obtain ⟨hEsc, hAsc⟩ := lemma104_ii_holds h.toSec10Fails h.pair
   have hEel : CFSG.Open.IsElemAbelian p E := hEsc.2.1
   have hAel : CFSG.Open.IsElemAbelian p A := hAsc.2.1
-  have hEp : IsPGroup p E := isPGroup_of_isElemAbelian' hEel
-  have hAp : IsPGroup p A := isPGroup_of_isElemAbelian' hAel
+  have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel
+  have hAp : IsPGroup p A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel
   have hEAp4 : IsPGroup p ↥(E ⊔ A) := lemma104_i_holds h.toSec10Fails h.pair
   have heE : e ∈ E := (Subgroup.mem_inf.1 he).1
   have heA : e ∈ A := (Subgroup.mem_inf.1 he).2
   have hEC : E ≤ Cg e := fun x hx =>
     Subgroup.mem_centralizer_iff.2 fun g hg => by
       rw [Set.mem_singleton_iff.1 hg]
-      exact elemAbelian_comm hEel heE hx
+      exact StandardType.a8nr_comm_of_mem hEel heE hx
   have hAC : A ≤ Cg e := fun x hx =>
     Subgroup.mem_centralizer_iff.2 fun g hg => by
       rw [Set.mem_singleton_iff.1 hg]
-      exact elemAbelian_comm hAel heA hx
+      exact StandardType.a8nr_comm_of_mem hAel heA hx
   have hGz : Subgroup.center G = ⊥ := by
     rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center G) with h1 | h1
     · exact h1
@@ -404,7 +410,7 @@ theorem prop115_of_inputs (hI18 : Prop115.Input18_3Gen) (hI27 : Prop115.Input27_
   have hĒel : CFSG.Open.IsElemAbelian p (barX p (Cg e) E) := isElemAbelian_barX hEel
   have hĀel : CFSG.Open.IsElemAbelian p (barX p (Cg e) A) := isElemAbelian_barX hAel
   have hEAbar : barX p (Cg e) E ⊔ barX p (Cg e) A ≤ barX p (Cg e) (E ⊔ A) :=
-    sup_le (barX_mono le_sup_left) (barX_mono le_sup_right)
+    sup_le (Lemma129.barX_mono129 le_sup_left) (Lemma129.barX_mono129 le_sup_right)
   have hEAp' : IsPGroup p ↥(barX p (Cg e) E ⊔ barX p (Cg e) A) :=
     (isPGroup_barX_of_le (sup_le hEC hAC) hEAp4).to_le hEAbar
   have hEinfp : IsPGroup p ↥(E ⊓ A) := hEp.to_le inf_le_left
@@ -451,7 +457,7 @@ theorem prop115_of_inputs (hI18 : Prop115.Input18_3Gen) (hI27 : Prop115.Input27_
   have hord' : e ^ p = 1 := hAel.2 e heA
   have ha_ord : orderOf a = p := orderOf_eq_prime hord ha1
   have he_ord : orderOf e = p := orderOf_eq_prime hord' he1
-  have hcomm : a * e = e * a := elemAbelian_comm hAel ha heA
+  have hcomm : a * e = e * a := StandardType.a8nr_comm_of_mem hAel ha heA
   have hJ' : GLAPComponent p (Subgroup.centralizer ({a, e} : Set G)) J := by
     rw [Set.pair_comm]
     exact hJ
@@ -492,7 +498,7 @@ theorem prop115_of_inputs (hI18 : Prop115.Input18_3Gen) (hI27 : Prop115.Input27_
     (barX p (Cg e) K0) hKY hKhat (barX p (Cg e) E) (barX p (Cg e) A) hĒsc hĀsc hEneA hEAp' hEArank
     hlayer
   have ha_pg : IsPGroup p (Subgroup.zpowers a) :=
-    isPGroup_of_isElemAbelian' (isElemAbelian_zpowers_of_mem hAel ha)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (isElemAbelian_zpowers_of_mem hAel ha)
   rcases hdisj with hA1 | hdisj
   ·
     have hgM : ∀ g ∈ A, GLBConj g K0 ≤ M := by
@@ -504,14 +510,14 @@ theorem prop115_of_inputs (hI18 : Prop115.Input18_3Gen) (hI27 : Prop115.Input27_
           ⨆ g' ∈ barX p (Cg e) A, GLBConj g' (barX p (Cg e) K0) := by
         rw [barX_gLBConj_mem hgC hK0]
         exact le_iSup₂_of_le _ hmemA le_rfl
-      exact le_of_barX_le_glbCore hp 2 hEp hEC (gLBConj_le_of_mem hgC hK0) hnorm0 hO (hle.trans hA1)
+      exact le_of_barX_le_glbCore hp 2 hEp hEC (GLTheoremA.S11.y10xD_glbConj_le hgC hK0) hnorm0 hO (hle.trans hA1)
     exact hnot_J (hJle.trans (hK0st.trans (iSup₂_le hgM)))
   rcases hdisj with ⟨n, hn, hpn⟩ | hdisj
   ·
     obtain ⟨f⟩ := hn
     have hn' : IsAltType n (barOf p K0) := ⟨(barOfIso (p := p) hK0).trans f⟩
     rcases h116 h ha ha1 he he1 hK0C hn' hpn with hK0M | ⟨A1, hA1M, haA1⟩
-    · exact hnot_J (hJle.trans (hK0st.trans (iSup₂_le fun g hg => gLBConj_le_of_mem (hAM hg) hK0M)))
+    · exact hnot_J (hJle.trans (hK0st.trans (iSup₂_le fun g hg => GLTheoremA.S11.y10xD_glbConj_le (hAM hg) hK0M)))
     · exact hnot_D ⟨A1, hA1M, haA1⟩
   rcases hdisj with hc | hdisj
   ·

@@ -9,6 +9,9 @@ public import CFSG.Quasithin.Vol2.Ch7OrthFF
 public import CFSG.Quasithin.Vol2.Ch12Sec2Inputs
 public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.H13.StatementsL5C
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Quasithin.Background.B1MoreElevenF
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -20,35 +23,6 @@ open scoped IsMulCommutative
 namespace Prop329
 
 variable {G : Type} [Group G]
-
-theorem isFFModule_of_le {V : Type*} [CommGroup V] {X Y : Subgroup (MulAut V)} (hXY : X ≤ Y)
-    (h : IsFFModule X) : IsFFModule Y := by
-  obtain ⟨A, hAX, hA1, hAe, hcard⟩ := h
-  exact ⟨A, hAX.trans hXY, hA1, hAe, hcard⟩
-
-theorem isFFModule_of_offender {V : Type*} [CommGroup V] {X A : Subgroup (MulAut V)}
-    (hA : IsFFStarOffender X A) : IsFFModule X :=
-  CFSG.Quasithin.IsFFStarOffender.isFFModule hA
-
-theorem exists_fixed_ne_one [Finite G] {T W : Subgroup G} (hT : IsPGroup 2 T)
-    (hW : IsPGroup 2 W) (hW1 : W ≠ ⊥) (hTW : T ≤ Subgroup.normalizer (W : Set G)) :
-    ∃ w ∈ W, w ≠ 1 ∧ ∀ t ∈ T, t * w = w * t := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set S := W ⊔ T with hSdef
-  have hS : IsPGroup 2 S := IsPGroup.to_sup_of_normal_left' hW hT hTW
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hWS : W ≤ S := le_sup_left
-  have hN : (W.subgroupOf S).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hWS).mpr (sup_le Subgroup.le_normalizer hTW)
-  have hne : W.subgroupOf S ≠ ⊥ := by
-    intro h
-    apply hW1
-    rw [← Subgroup.map_subgroupOf_eq_of_le hWS, h, Subgroup.map_bot]
-  obtain ⟨s, hs1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨((s : S) : G), s.2.1, fun h1 => hs1 (Subtype.ext (Subtype.ext h1)), fun t ht => ?_⟩
-  have hc := congrArg Subtype.val (Subgroup.mem_center_iff.mp s.2.2 ⟨t, Subgroup.mem_sup_right ht⟩)
-  simpa using hc
 
 theorem inf_centralizer_eq_bot [Finite G] {L T V : Subgroup G} (hT : IsPGroup 2 T)
     (hV : IsPGroup 2 V) (hVLT : V ≤ L ⊔ T) (hTV : T ≤ Subgroup.normalizer (V : Set G))
@@ -83,7 +57,7 @@ theorem inf_centralizer_eq_bot [Finite G] {L T V : Subgroup G} (hT : IsPGroup 2 
       calc l * x = t⁻¹ * ((t * l * t⁻¹) * (t * x * t⁻¹)) * t := by group
         _ = t⁻¹ * ((t * x * t⁻¹) * (t * l * t⁻¹)) * t := by rw [h1]
         _ = x * l := by group
-  obtain ⟨w, hwW, hw1, hwT⟩ := exists_fixed_ne_one hT hW hne hTW
+  obtain ⟨w, hwW, hw1, hwT⟩ := exists_ne_one_mem_centralizer_of_normalizes hT hW hne hTW
   obtain ⟨hwV, hwC⟩ := Subgroup.mem_inf.mp hwW
   apply hw1
   have hle : L ⊔ T ≤ Subgroup.centralizer ({w} : Set G) := by
@@ -157,14 +131,14 @@ theorem stmt3_2_9C_of_rows
       sqtk := hsqtk
       irr := by rw [htop]; exact hIrr
       top := htop
-      two := Lem328.isPGroup_autOn hT2
+      two := autOn_isPGroup hT2
       norm := autOn_le_normalizer hLN hTN hTL }
-  have hsup : autOn (L ⊔ T) V₀ = autOn L V₀ ⊔ autOn T V₀ := autOn_sup hLN hTN
+  have hsup : autOn (L ⊔ T) V₀ = autOn L V₀ ⊔ autOn T V₀ := autOn_sup_eq_sup_autOn hLN hTN
   have hLTN : autOn (L ⊔ T) V₀ ≤ Subgroup.normalizer (autOn L V₀ : Set (MulAut ↥V₀)) := by
     rw [hsup]
     exact hsec.sup_le_normalizer
   have hnFF : ¬ IsFFModule (V := ↥V₀) (autOn (L ⊔ T) V₀) := fun h =>
-    hFF (Prop329.isFFModule_of_le hLTN h)
+    hFF (B1Red.isFFModule_mono hLTN h)
   obtain ⟨⟨hMmax, hTM⟩, ⟨-, huniq⟩, -⟩ := h323 G T L hfsu.simple hfsu.nonabelian hfsu.qtke
     hfsu.sylow hfsu.maximal hfsu.faithful hfsu.quasisimple
   rw [← hLT] at hMmax hTM huniq
@@ -179,7 +153,7 @@ theorem stmt3_2_9C_of_rows
   have h318 : Hyp318 T (Subgroup.normalizer (L : Set G)) L V₀ :=
     { inM := ⟨hMmax, hTM⟩
       nonempty := hHstar
-      perfect := (C2Nine.oTwoUpper_eq_of_perfect hfsu.faithful.1.2.1.2.1).symm
+      perfect := (A5.oTwoUpper_eq_of_perfect' hfsu.faithful.1.2.1.2.1).symm
       le_M := Subgroup.le_normalizer
       normal := le_rfl
       unique := ⟨⟨hMmax, sup_le Subgroup.le_normalizer hTM⟩, fun M' hM' => huniq M' hM'.1 hM'.2⟩
@@ -197,7 +171,7 @@ theorem stmt3_2_9C_of_rows
       rw [mem_fixV]
       intro a ha
       exact hv.2 ⟨a, ha⟩
-    rw [fixV_autOn hLN, Subgroup.mem_subgroupOf] at hv'
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLN, Subgroup.mem_subgroupOf] at hv'
     have h1 : (v : G) ∈ V₀ ⊓ Subgroup.centralizer (L : Set G) := ⟨v.2, hv'⟩
     rw [hcV] at h1
     exact Subgroup.mem_bot.mpr (Subtype.ext (Subgroup.mem_bot.mp h1))
@@ -215,7 +189,7 @@ theorem stmt3_2_9C_of_rows
       exact_mod_cast h
     exact key _ hV₀T.symm (h325 G T L V₀ hfsu hLT).1
   have hTI : IsTISetIn V₀ (Subgroup.normalizer (L : Set G)) := by
-    have h := isTISetUnder_of_stmt3_2_5 h325 hfsu hLT
+    have h := TI325.of_stmt3_2_5 h325 hfsu hLT
     rw [← hLT, ← hV₀T] at h
     exact ⟨hVLT.trans (sup_le Subgroup.le_normalizer hTM), h⟩
   have hdich : qOf (V := ↥V₀) (autOn (L ⊔ T) V₀) ≤ ((2 : ℚ) : WithTop ℚ) ∨
@@ -227,7 +201,7 @@ theorem stmt3_2_9C_of_rows
     · right
       exact_mod_cast h hTI
   rcases hB45 ↥V₀ hsec.sq _ _ hB4 hqhat with ⟨-, ⟨A, hA⟩, -⟩ | ⟨hq1, hrow⟩ | ⟨hq2, h2q, -⟩
-  · exact absurd (Prop329.isFFModule_of_offender hA) hnFF
+  · exact absurd (IsFFStarOffender.isFFModule hA) hnFF
   · have hTLN : autOn T V₀ ≤ Subgroup.normalizer (autOn L V₀ : Set (MulAut ↥V₀)) :=
       autOn_le_normalizer hLN hTN hTL
     rcases hrow with ⟨hA7r, -, -⟩ | ⟨m, hm1, hO, hqO, hqhO⟩ | ⟨m, hU, hqU, hqhU⟩ |

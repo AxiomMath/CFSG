@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CentralLift
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -10,32 +11,6 @@ namespace CFSG.EvenSporadicStandard.Induction.Hyp
 open Subgroup
 
 variable {X : Type*} [Group X]
-
-theorem card_comap_of_surjective {Q : Type*} [Group Q] (π : X →* Q)
-    (hπ : Function.Surjective π) (V : Subgroup Q) :
-    Nat.card (V.comap π) = Nat.card V * Nat.card π.ker := by
-  let ψ : ↥(V.comap π) →* ↥V :=
-    { toFun := fun d => ⟨π d, d.2⟩
-      map_one' := Subtype.ext (map_one π)
-      map_mul' := fun a b => Subtype.ext (map_mul π (a : X) (b : X)) }
-  have hker : ψ.ker = π.ker.subgroupOf (V.comap π) := by
-    ext d
-    simp [ψ, MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subtype.ext_iff]
-  have hrange : ψ.range = ⊤ := by
-    rw [eq_top_iff]
-    rintro ⟨v, hv⟩ -
-    obtain ⟨x, rfl⟩ := hπ v
-    exact ⟨⟨x, hv⟩, rfl⟩
-  have hle : π.ker ≤ V.comap π := fun z hz => by
-    show π z ∈ V
-    rw [MonoidHom.mem_ker.1 hz]
-    exact V.one_mem
-  have h1 := Subgroup.card_mul_index ψ.ker
-  rw [Subgroup.index_ker, hrange, hker] at h1
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
-    Nat.card_congr (Subgroup.topEquiv).toEquiv] at h1
-  rw [mul_comm]
-  exact h1.symm
 
 theorem exists_conj_of_cover (hperf : Group.IsPerfect X)
     (hinn : ∀ α : MulAut (X ⧸ center X), ∃ g : X ⧸ center X, α = MulAut.conj g)
@@ -139,7 +114,7 @@ theorem exists_elemAbelian_commuting_of_cover [Finite X] {Q : Type*} [Group Q] (
     calc Nat.card N = _ := h1.symm
       _ ≤ Nat.card E₁ * 2 := Nat.mul_le_mul_left _ hrange
       _ = _ := mul_comm _ _
-  have hNcard := card_comap_of_surjective π hπ V
+  have hNcard := LargeEvenClassification.Helpers.card_comap_of_surjective π hπ V
   have hkerE : π.ker ≤ E₁ := fun z hz => ⟨hkerN hz, by
     show z ∈ centralizer ({g} : Set X)
     rw [mem_centralizer_singleton_iff]
@@ -178,7 +153,7 @@ theorem exists_elemAbelian_commuting_of_cover [Finite X] {Q : Type*} [Group Q] (
     CentralLift.exists_elementaryAbelian_of_central_lift hE hn (n := 5) (t := 3)
       (by intro k hk; omega)
   refine ⟨A'.map E₁.subtype, ?_, ?_, k, hk, ?_⟩
-  · refine isElementaryAbelian_of_sq_eq_one _ ?_ ?_
+  · refine GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq _ ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       have := hA'.toIsMulCommutative.is_comm.comm (⟨a, ha⟩ : A') ⟨b, hb⟩
       exact congrArg (fun z : A' => ((z : ↥E₁) : X)) this

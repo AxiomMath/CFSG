@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Malle.Proving.CoverThreeModel
 import CFSG.RankThree.PartTwo.KFacts.K72OutL3
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
+import CFSG.RankThree.PartTwo.KFacts.AutPSUInner
+import CFSG.RankThree.PartTwo.Sec19.Step196KFact
 
 public section
 
@@ -120,7 +122,7 @@ theorem sup_sylow_normal_linear {Y : Type*} [Group Y] [Finite Y] {K : Subgroup Y
     (hC : Subgroup.centralizer (K : Set Y) ≤ (R : Subgroup Y)) :
     (K ⊔ (R : Subgroup Y)).Normal :=
   sup_sylow_normal_of_out e (linearAutGroup 3 F) commutator_mem_linearAutGroup
-    (fun _ hd => pow_three_mem_range_conj_of_mem_linearAutGroup hd) (modelAct_ker hK e).le R hC
+    (fun _ hd => RankThree.PartTwo.Sec19.Step196Proof.pow_three_mem_range_conj_of_mem_linearAutGroup hd) (modelAct_ker hK e).le R hC
 
 theorem sup_sylow_normal_unitary {Y : Type*} [Group Y] [Finite Y] {K : Subgroup Y} [K.Normal]
     (hK : Open.IsQuasisimple K) {ℓ f : ℕ} {F : Type} [Field F] (h : UnitaryFieldData ℓ f F)
@@ -128,6 +130,6 @@ theorem sup_sylow_normal_unitary {Y : Type*} [Group Y] [Finite Y] {K : Subgroup 
     (hC : Subgroup.centralizer (K : Set Y) ≤ (R : Subgroup Y)) :
     (K ⊔ (R : Subgroup Y)).Normal :=
   sup_sylow_normal_of_out e (psuConj h).range (commutator_mem_psuConj_range hq)
-    (fun _ hd => pow_three_mem_range_conj_of_mem_psuConj_range hd) (modelAct_ker hK e).le R hC
+    (fun _ hd => RankThree.PartTwo.KFacts.cube_mem_range_conj_of_mem_psuConj_range hd) (modelAct_ker hK e).le R hC
 
 end CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner

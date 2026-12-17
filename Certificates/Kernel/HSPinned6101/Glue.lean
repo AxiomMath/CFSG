@@ -147,14 +147,14 @@ theorem starsClosed_check :
     hinj hb (fun v hv => vmF_inv hBi hv) i hi j hj (by rw [hapB i hi, hapB j hj, e])
   unfold starsClosedOK
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  refine ⟨⟨⟨rfl, rfl⟩, rfl⟩, allIn_iff'.2 fun i _ hi => ?_⟩
+  refine ⟨⟨⟨rfl, rfl⟩, rfl⟩, CFSG.KS.PK.mth_allIn_iff.2 fun i _ hi => ?_⟩
   have hs := starAt_spec (allR_zero stars_ok i hi)
   obtain ⟨hvA, hvB⟩ := vtx_eq vab_ok hi
   obtain ⟨hlA, hlB⟩ := vtx_lt i hi
   have hsA := starAt_spec (allR_zero stars_ok _ hlA)
   have hsB := starAt_spec (allR_zero stars_ok _ hlB)
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  refine ⟨⟨hlA, hlB⟩, allIn_iff'.2 fun x _ hx => ?_⟩
+  refine ⟨⟨hlA, hlB⟩, CFSG.KS.PK.mth_allIn_iff.2 fun x _ hx => ?_⟩
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   rw [hapA x hx, hapB x hx]
   refine ⟨star_iff hs.2.1 (by rw [hsA.1, hs.1]) (stars_lt i hi) hiA

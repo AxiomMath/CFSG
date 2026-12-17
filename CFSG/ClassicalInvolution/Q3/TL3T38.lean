@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T27
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem isPGroup_pSpan_of_comm {p : ℕ} [Fact p.Prime] {S : Set (Subgroup G)}
       by_cases h : L' = L
       · rw [h]
         exact Subgroup.le_normalizer
-      · exact le_normalizer_of_comm (hc L' hL' L hL h)
+      · exact q_normalizes_of_comm (hc L' hL' L hL h)
     have hN : (L.subgroupOf T).Normal := (Subgroup.normal_subgroupOf_iff hLT).mpr
       fun l t hl ht => (Subgroup.mem_normalizer_iff.mp (hTN ht) l).mp hl
     have hpL : IsPGroup p ↥(L.subgroupOf T) :=

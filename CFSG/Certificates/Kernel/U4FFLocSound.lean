@@ -2,15 +2,13 @@ module
 
 public import Certificates.Data.Kernel.U4FFLoc
 public import CFSG.HardMathSupport.U4FF.ClassLocCheck
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
 namespace CFSG.KC.U4FFLoc
 
 open CFSG.HardMathSupport.U4FF Finset
-
-theorem getD_toList (A : Array ℕ) (j : ℕ) : A.getD j 0 = A.toList.getD j 0 := by
-  simp [Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD]
 
 theorem foldl_applyL (L : List ℕ) : ∀ (v acc : ℕ),
     (List.range L.length).foldl
@@ -27,7 +25,7 @@ theorem foldl_applyL (L : List ℕ) : ∀ (v acc : ℕ),
 
 theorem apply_eq (A : MCols) (v : ℕ) : MCols.apply A v = applyL A.toList v := by
   unfold MCols.apply
-  simp only [getD_toList, ← Array.length_toList]
+  simp only [getD_arr, ← Array.length_toList]
   rw [foldl_applyL, Nat.zero_xor]
 
 theorem toList_mul (A B : MCols) : (MCols.mul A B).toList = mulL A.toList B.toList := by

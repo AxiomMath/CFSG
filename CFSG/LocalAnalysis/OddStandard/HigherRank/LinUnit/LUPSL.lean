@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.LinUnit.LUGL
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.LinUnit.LULift
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem inner_psl_modelIn {n : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ}
       have hn2 : n = 2 := by omega
       have h3' : p ^ f ≠ 3 := fun h => hadm.2.2.2.2 (by rw [hn2, h])
       rw [hK]
-      exact OddInner.five_le_pow hp hp2 hf h3'
+      exact five_le_pow_of_ne_three hp hp2 hf h3'
     · exact Or.inl h3
   have hne : innerDiagonalAction n K A ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at hA

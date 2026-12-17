@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,26 +14,12 @@ open CFSG Subgroup Equiv
 
 variable {X : Type} [Group X]
 
-theorem card_eq_card_map_mul_card_inf_ker' {R G : Type*} [Group R] [Group G] (φ : R →* G)
-    (K : Subgroup R) :
-    Nat.card K = Nat.card (K.map φ) * Nat.card (K ⊓ φ.ker : Subgroup R) := by
-  let ψ : K →* G := φ.comp K.subtype
-  have hrange : ψ.range = K.map φ := by rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card ψ.ker = Nat.card (K ⊓ φ.ker : Subgroup R) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨((x : K) : R), x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y, y.2.1⟩, y.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, hrange, hker]
-
 variable {M : Subgroup X} {m : ℕ} {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin m)}
   {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin m)}
 
 theorem rho_eq_one_of_mem_oddCore (hρ : IsPermAction θ ρ) [Finite X] (hm : 9 ≤ m) {e₀ : X}
     (he₀N : e₀ ∈ normalizer (M : Set X)) (he₀2 : e₀ * e₀ = 1)
-    (he₀4 : (ρ ⟨e₀, he₀N⟩).support.card = 4)
+    (he₀4 : (ρ ⟨e₀, he₀N⟩).supportFinset.card = 4)
     (hON : (pPrimeCore 2 ↥(centralizer ({e₀} : Set X))).map
       (centralizer ({e₀} : Set X)).subtype ≤ normalizer (M : Set X)) {o : X}
     (ho : o ∈ (pPrimeCore 2 ↥(centralizer ({e₀} : Set X))).map
@@ -48,7 +38,7 @@ theorem rho_eq_one_of_mem_oddCore (hρ : IsPermAction θ ρ) [Finite X] (hm : 9 
   have hIA : ∀ p ∈ I, p ∈ alternatingGroup (Fin m) := by
     rintro _ ⟨z, hz, rfl⟩
     rw [Perm.mem_alternatingGroup]
-    refine sign_eq_one_of_odd_orderOf ?_
+    refine CGT.PushingUpLit.BHS.sign_eq_one_of_odd_orderOf ?_
     have h1 : Odd (orderOf z) := by
       have h2 := orderOf_dvd_natCard (⟨(z : X), hz⟩ : ↥O)
       have h3 : orderOf (⟨(z : X), hz⟩ : ↥O) = orderOf z := by
@@ -63,7 +53,7 @@ theorem rho_eq_one_of_mem_oddCore (hρ : IsPermAction θ ρ) [Finite X] (hm : 9 
       rw [← card_map_of_injective (alternatingGroup (Fin m)).subtype_injective]
       exact card_dvd_of_le (map_comap_le _ _)
     have h2 : Nat.card I ∣ Nat.card O := by
-      have h3 := card_eq_card_map_mul_card_inf_ker' ρ (O.subgroupOf (normalizer (M : Set X)))
+      have h3 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ (O.subgroupOf (normalizer (M : Set X)))
       rw [Nat.card_congr (subgroupOfEquivOfLe hON).toEquiv] at h3
       exact ⟨_, h3⟩
     exact hOodd.of_dvd_nat (h1.trans h2)
@@ -83,15 +73,15 @@ theorem rho_eq_one_of_mem_oddCore (hρ : IsPermAction θ ρ) [Finite X] (hm : 9 
     obtain ⟨z, hz, hzg⟩ := hg
     have hzO : (z : X) ∈ O := hz
     have hxzO : (x : X) * z * (x : X)⁻¹ ∈ O :=
-      (mem_normalizer_iff.mp (Sol78.le_normalizer_map_subtype _ hxC) z).mp hzO
+      (mem_normalizer_iff.mp (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype _ hxC) z).mp hzO
     show ((b * g * b⁻¹ : alternatingGroup (Fin m)) : Perm (Fin m)) ∈ I
     refine ⟨⟨_, hON hxzO⟩, hxzO, ?_⟩
     have h1 : (⟨(x : X) * z * (x : X)⁻¹, hON hxzO⟩ : ↥(normalizer (M : Set X))) =
         ⟨x, le_normalizer x.2⟩ * z * (⟨x, le_normalizer x.2⟩)⁻¹ := rfl
     rw [h1, map_mul, map_mul, map_inv, hρx, hzg]
     rfl
-  have hτc : τ.support.card ≤ m := by
-    have := Finset.card_le_univ τ.support
+  have hτc : τ.supportFinset.card ≤ m := by
+    have := Finset.card_le_univ τ.supportFinset
     rwa [Fintype.card_fin] at this
   have hQ := eq_bot_of_odd_of_commute hτ2 he₀4.le (by omega) hQodd hQc hQn
   have hmem : ρ ⟨o, hON ho⟩ ∈ I := ⟨⟨o, hON ho⟩, ho, rfl⟩
@@ -124,7 +114,7 @@ theorem mem_coreNOf_of_rho_eq_one (hρ : IsPermAction θ ρ) [Finite X] {H : Sub
       exact ⟨hwK, ⟨_, hw, rfl⟩⟩
   have hnorm : K ≤ normalizer (K₁ : Set X) := by
     intro k hk
-    refine mem_normalizer_of_map_conj_le' ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨w, hw, rfl⟩
     obtain ⟨hwK, hw1⟩ := (hmemK₁ w).mp hw
     rw [hmemK₁]
@@ -145,7 +135,7 @@ theorem mem_coreNOf_of_rho_eq_one (hρ : IsPermAction θ ρ) [Finite X] {H : Sub
   exact le_pPrimeCore_map inf_le_left hnorm hcop ((hmemK₁ z).mpr ⟨hzK, hz⟩)
 
 theorem rho_mem_fixAlt_of_mem_oddGen [Finite X] {e₀ : X} (he₀N : e₀ ∈ normalizer (M : Set X))
-    (he₀2 : e₀ * e₀ = 1) (he₀4 : (ρ ⟨e₀, he₀N⟩).support.card ≤ 4) {C : Subgroup X}
+    (he₀2 : e₀ * e₀ = 1) (he₀4 : (ρ ⟨e₀, he₀N⟩).supportFinset.card ≤ 4) {C : Subgroup X}
     (hCN : C ≤ normalizer (M : Set X)) (hCe : C ≤ centralizer ({e₀} : Set X)) {y : X}
     (hy : y ∈ oddGen C) :
     ∀ hyN : y ∈ normalizer (M : Set X),
@@ -167,13 +157,13 @@ theorem rho_mem_fixAlt_of_mem_oddGen [Finite X] {e₀ : X} (he₀N : e₀ ∈ no
       congr 1
       exact Subtype.ext (mem_centralizer_singleton_iff.mp (hCe hz.1))
     have hA : ρ ⟨z, hzN⟩ ∈ alternatingGroup (Fin m) :=
-      Perm.mem_alternatingGroup.mpr (sign_eq_one_of_odd_orderOf hodd)
+      Perm.mem_alternatingGroup.mpr (CGT.PushingUpLit.BHS.sign_eq_one_of_odd_orderOf hodd)
     refine ⟨⟨_, hA⟩, ?_, rfl⟩
     rw [SetLike.mem_coe, mem_fixAlt]
     intro w hw
     rw [Finset.mem_compl]
     intro hwτ
-    exact (Perm.mem_support.mp hw) (apply_eq_of_odd_commute hτ2 he₀4 hcomm hodd hwτ)
+    exact (Perm.mem_supportFinset_iff.mp hw) (apply_eq_of_odd_commute hτ2 he₀4 hcomm hodd hwτ)
   | one =>
     intro h
     have h1 : ρ ⟨1, h⟩ = 1 := map_one ρ

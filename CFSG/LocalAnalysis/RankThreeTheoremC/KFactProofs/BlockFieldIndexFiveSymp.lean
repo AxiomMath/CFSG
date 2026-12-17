@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexSy
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinData
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGroups
 import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -103,7 +104,7 @@ theorem blockOK_spFlagLeviBlockP (p : ℕ) [OddPrime p] (hI : ∀ i ∈ I, i ≤
     BlockOKP p (spFlagLeviCoord hI htI j).range (spFlagLeviBlock (K := K) hI t j) := by
   by_cases hj0 : (j : ℕ) = 0
   · have hq' : CFSG.Open.IsQuasisimple (commutator (StatedSp (r - t) K)) :=
-      isQuasisimple_of_mulEquiv (spFlagLeviBlockZeroEquiv hI t hj0) hq
+      GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (spFlagLeviBlockZeroEquiv hI t hj0) hq
     rw [spFlagLeviBlock_of_eq_zero hI hj0, spFlagLeviCoord_of_eq_zero hI htI hj0]
     refine symp_blockOK_monoP p ?_ (symp_blockOK_mapP p (spFlagResEmb t)
       (spFlagResEmb_injective t) (symp_blockOK_statedSpP p (r - t) hq'))
@@ -111,7 +112,7 @@ theorem blockOK_spFlagLeviBlockP (p : ℕ) [OddPrime p] (hI : ∀ i ∈ I, i ≤
     exact Subgroup.map_mono le_top
   by_cases hj : (j : ℕ) ∈ I
   · have hm := two_le_of_isQuasisimple_specialLinear
-      (isQuasisimple_of_mulEquiv (spFlagLeviBlockMemEquiv hI t hj0 hj) hq)
+      (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (spFlagLeviBlockMemEquiv hI t hj0 hj) hq)
     rw [spFlagLeviBlock_of_mem hI hj0 hj, spFlagLeviCoord_of_mem hI htI hj0 hj,
       MonoidHom.range_comp, MonoidHom.range_comp]
     exact symp_blockOK_monoP p (Subgroup.map_mono le_top)

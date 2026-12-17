@@ -19,7 +19,7 @@ section Wedge
 @[expose] noncomputable def t5Lin : (Fin 5 → ZMod 2) →ₗ[ZMod 2] (Fin 5 → ZMod 2) :=
   Matrix.toLin' t5
 
-theorem t5Lin_apply (u : Fin 5 → ZMod 2) : t5Lin u = t5 *ᵥ u := Matrix.toLin'_apply t5 u
+theorem t5Lin_apply (u : Fin 5 → ZMod 2) : t5Lin u = t5 *ᵥ u := Matrix.mulVecLin_apply t5 u
 
 @[expose] noncomputable def w5 (i : Fin 5) : ⋀[ZMod 2]^2 (Fin 5 → ZMod 2) :=
   exteriorPower.ιMulti (ZMod 2) 2 ![e5 i, e5 4]
@@ -91,7 +91,7 @@ variable {V : Type} [CommGroup V] [Finite V]
 omit [Finite V] in
 theorem ker_commHom (v : MulAut V) : (commHom v).ker = fixV (Subgroup.zpowers v) := by
   ext w
-  rw [MonoidHom.mem_ker, mem_fixV_zpowers_iff]
+  rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   show v w * w⁻¹ = 1 ↔ v w = w
   exact mul_inv_eq_one
 
@@ -101,7 +101,7 @@ theorem factL5TenRow1321 : FactL5TenRow1321 := by
   have hGL : G = L := hGJ.trans hJL
   have hvL : v ∈ L := hGL ▸ hc.mem
   have hinj : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (G64.extSq_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (G64.extSq_faithful (by norm_num)) hπ
   let eπ : ↥(StatedSL 5 (ZMod 2)) ≃* ↥L := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
   obtain ⟨E₀, hE₀⟩ := G64.RealizesVia.exists_secEquiv (D := FFModel.extSq (ZMod 2) 5) rfl hπ
   let E : V ≃* Multiplicative (⋀[ZMod 2]^2 (Fin 5 → ZMod 2)) := E₀.trans Subgroup.topEquiv

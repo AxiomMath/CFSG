@@ -42,8 +42,8 @@ theorem factorization_card_torusGroup {K : Type} [Field K] [Finite K] (p : ℕ) 
     exact Nat.card_pos.ne'
   have hk : Nat.card (zpowMatrix (G := Kˣ) τ.cartan).ker ≠ 0 := Nat.card_pos.ne'
   have := congrArg (fun n => n.factorization p) h
-  simp only [Nat.factorization_mul hH hk, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, smul_eq_mul] at this
+  simp only [Nat.factorization_mul hH hk, add_apply, Nat.factorization_pow,
+    smul_apply, smul_eq_mul] at this
   exact this
 
 theorem rank_adjointGroup_of_dvd_add_one {K K' : Type} [Field K] [Field K'] [Finite K]
@@ -78,7 +78,7 @@ theorem rank_adjointGroup_of_dvd_add_one {K K' : Type} [Field K] [Field K'] [Fin
   have hq2 : 1 < q ^ 2 := by nlinarith
   have hpq2 : p ∣ q ^ 2 - 1 := by rw [hsq]; exact Dvd.dvd.mul_right hpq _
   have hvsq : (q ^ 2 - 1).factorization p = (q + 1).factorization p := by
-    rw [hsq, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+    rw [hsq, Nat.factorization_mul (by omega) (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hpq1, add_zero]
   have hgs : ∀ x, 1 ≤ x → ∀ d ∈ ds, ∑ i ∈ Finset.range d, x ^ i ≠ 0 :=
     fun x hx d hd => geom_sum_ne_zero hx (hd0 d hd)
@@ -101,8 +101,8 @@ theorem rank_adjointGroup_of_dvd_add_one {K K' : Type} [Field K] [Field K'] [Fin
     rw [← hqdef, Nat.factorization_eq_zero_of_not_dvd hpq1, mul_zero] at hT
     rw [card_adjointGroup, finsum_eq_sum_of_fintype, hds q,
       Nat.factorization_mul (Nat.mul_ne_zero (hH0 K) (pow_ne_zero _ (by omega))) (hP0 q hq.le),
-      Nat.factorization_mul (hH0 K) (pow_ne_zero _ (by omega)), Finsupp.add_apply,
-      Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      Nat.factorization_mul (hH0 K) (pow_ne_zero _ (by omega)), add_apply,
+      add_apply, Nat.factorization_pow, smul_apply, smul_eq_mul,
       Nat.factorization_eq_zero_of_not_dvd hpq0, mul_zero, add_zero, hvP q hq.le]
     rw [List.map_congr_left (fun d hd => factorization_geom_sum_of_dvd_add_one hp hp2 hq hpq
       (hd0 d hd) (hde d hd)), list_sum_map_add_const, hlen]
@@ -118,8 +118,8 @@ theorem rank_adjointGroup_of_dvd_add_one {K K' : Type} [Field K] [Field K'] [Fin
     rw [card_adjointGroup, finsum_eq_sum_of_fintype, hds (Nat.card K'),
       Nat.factorization_mul (Nat.mul_ne_zero (hH0 K') (pow_ne_zero _ (by omega)))
         (hP0 _ hq'.le),
-      Nat.factorization_mul (hH0 K') (pow_ne_zero _ (by omega)), Finsupp.add_apply,
-      Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      Nat.factorization_mul (hH0 K') (pow_ne_zero _ (by omega)), add_apply,
+      add_apply, Nat.factorization_pow, smul_apply, smul_eq_mul,
       Nat.factorization_eq_zero_of_not_dvd hpq0', mul_zero, add_zero, hvP _ hq'.le, hT]
     congr 1
     refine congrArg List.sum (List.map_congr_left fun d hd => ?_)
@@ -182,7 +182,7 @@ theorem crossAtPrime_E7_five_of_dvd_add_one {q : TauCeti.PrimePower}
     fun x => by
     rw [show (@Finset.univ (WeylGroup Tag.E7) (inferInstance : Fintype (WeylGroup Tag.E7))) =
         @Finset.univ (WeylGroup Tag.E7)
-          CFSG.RankThree.Chevalley.instFintypeWeylGroupE7EWeylLengthPolynomials from
+          CFSG.Timmesfeld.ExceptionalOrders.instFintypeWeylGroupE7ExceptionalWeylData from
       congrArg (fun i : Fintype (WeylGroup Tag.E7) =>
         @Finset.univ (WeylGroup Tag.E7) i) (Subsingleton.elim _ _)]
     exact CFSG.RankThree.Chevalley.sum_length_E7_eq x
@@ -197,7 +197,7 @@ theorem crossAtPrime_E8_of_dvd_add_one {q : TauCeti.PrimePower}
     fun x => by
     rw [show (@Finset.univ (WeylGroup Tag.E8) (inferInstance : Fintype (WeylGroup Tag.E8))) =
         @Finset.univ (WeylGroup Tag.E8)
-          CFSG.RankThree.Chevalley.instFintypeWeylGroupE8EWeylLengthPolynomials from
+          CFSG.Timmesfeld.ExceptionalOrders.instFintypeWeylGroupE8ExceptionalWeylData from
       congrArg (fun i : Fintype (WeylGroup Tag.E8) =>
         @Finset.univ (WeylGroup Tag.E8) i) (Subsingleton.elim _ _)]
     exact CFSG.RankThree.Chevalley.sum_length_E8_eq x

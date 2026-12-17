@@ -60,7 +60,7 @@ theorem false_of_odd_commSpan (h81 : S_G81) (hset : GoldSetting G S A) (h4 : Nat
       Walter.map_conj_eq_iff_mem_normalizer.mpr (Subgroup.centralizer_le_normalizer _ hc)
     have hcO : (oddCoreOf (Subgroup.centralizer ({a} : Set G))).map (MulAut.conj c).toMonoidHom =
         oddCoreOf (Subgroup.centralizer ({a} : Set G)) :=
-      Walter.map_conj_eq_iff_mem_normalizer.mpr (le_normalizer_oddCoreOf _
+      Walter.map_conj_eq_iff_mem_normalizer.mpr (Completion.le_normalizer_oddCoreOf _
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha) hc))
     rw [Subgroup.map_commutator, hcA, hcO]
   have hNY : ∀ b ∈ A, b ≠ 1 → Subgroup.centralizer ({b} : Set G) ≤
@@ -71,7 +71,7 @@ theorem false_of_odd_commSpan (h81 : S_G81) (hset : GoldSetting G S A) (h4 : Nat
     refine sup_le ?_ hCY
     set O := oddCoreOf (Subgroup.centralizer ({b} : Set G)) with hO
     have hAO : A ≤ Subgroup.normalizer (O : Set G) := fun c hc =>
-      le_normalizer_oddCoreOf _ (Subgroup.mem_centralizer_singleton_iff.mpr (comm hset.elem hc hb))
+      Completion.le_normalizer_oddCoreOf _ (Subgroup.mem_centralizer_singleton_iff.mpr (comm hset.elem hc hb))
     have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2
       Nat.prime_two A O hA2 hAO (Nat.coprime_two_left.mpr (odd_card_oddCoreOf _))
     rw [← hfac]
@@ -82,7 +82,7 @@ theorem false_of_odd_commSpan (h81 : S_G81) (hset : GoldSetting G S A) (h4 : Nat
     by_contra hne
     exact false_of_centralizer_le hset hne hNY
   have hYO : Y ≤ oddCoreOf (⊤ : Subgroup G) :=
-    le_oddCoreOf le_top (top_le_iff.mpr htop) hodd
+    Completion.le_oddCoreOf le_top (top_le_iff.mpr htop) hodd
   rw [oddCoreOf_top_eq_bot hset, le_bot_iff] at hYO
   obtain ⟨a, ha, ha1⟩ := exists_mem_ne_one hset
   apply (facts81 h81 hset h4 ha ha1).2.2.1

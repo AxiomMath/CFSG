@@ -14,26 +14,13 @@ local instance e7PilotAlignToriNeZeroRank : NeZero Tag.E7.rank := ⟨by decide�
 
 variable {K : Type} [Field K]
 
-theorem symmetrizedCartan_E7 : Tag.symmetrizedCartan .E7 = Tag.cartan .E7 := by
-  decide +kernel
-
 theorem cartan_E7_transpose : (Tag.cartan .E7).transpose = Tag.cartan .E7 := by
   decide +kernel
-
-theorem cartan_E7_symm (i j : Fin (Tag.rank .E7)) : Tag.cartan .E7 i j = Tag.cartan .E7 j i := by
-  conv_lhs => rw [← cartan_E7_transpose]
-  rfl
 
 theorem iform_single_right_E7 (δ : Fin (Tag.rank .E7) → ℤ) (l : Fin (Tag.rank .E7)) :
     iform δ (Pi.single l 1) = ∑ j, δ j * Tag.cartan .E7 j l := by
   simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true, symmetrizedCartan_E7]
-
-theorem iform_single_single_E7 (i j : Fin (Tag.rank .E7)) :
-    iform (Pi.single i 1 : Fin (Tag.rank .E7) → ℤ) (Pi.single j 1) = Tag.cartan .E7 i j := by
-  rw [iform_single_right_E7, Finset.sum_eq_single i (fun k _ hk => by
-    rw [Pi.single_eq_of_ne hk, zero_mul]) (fun h => absurd (Finset.mem_univ i) h),
-    Pi.single_eq_same, one_mul]
+    Finset.mem_univ, ite_true, ClassicalInvolution.ModelFacts.e7_symmetrizedCartan]
 
 section Sum
 
@@ -46,21 +33,10 @@ theorem iform_reflect_single_E7 (i j : Fin (Tag.rank .E7)) (δ : Fin (Tag.rank .
       iform δ (Pi.single j 1) - iform δ (Pi.single i 1) * Tag.cartan .E7 i j := by
   have hc : ∑ k, Tag.cartan .E7 i k * δ k = iform δ (Pi.single i 1) := by
     rw [iform_single_right_E7]
-    exact Finset.sum_congr rfl fun k _ => by rw [cartan_E7_symm, mul_comm]
+    exact Finset.sum_congr rfl fun k _ => by rw [StandardType.TableBExc.Three.cartan_symm_E7, mul_comm]
   rw [reflect, sub_eq_add_neg, ← neg_smul, iform_add_left, iform_smul_left,
     iform_single_single_E7, hc]
   ring
-
-theorem abs_iform_le_two {δ γ : Fin (Tag.rank .E7) → ℤ} (hδ : IsRoot .E7 δ) (hγ : IsRoot .E7 γ) :
-    |iform δ γ| ≤ 2 := by
-  have h1 := EPilot.iform_self_nonneg (δ + γ)
-  have h2 := EPilot.iform_self_nonneg (δ - γ)
-  have hδδ := EPilot.iform_self_eq_two (Or.inr (Or.inl rfl)) hδ
-  have hγγ := EPilot.iform_self_eq_two (Or.inr (Or.inl rfl)) hγ
-  rw [iform_add_left, iform_add_right, iform_add_right, iform_comm γ δ] at h1
-  rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_comm γ δ] at h2
-  rw [abs_le]
-  constructor <;> linarith
 
 end Sum
 
@@ -87,7 +63,7 @@ theorem iform_fundWeight2 (v : Fin (Tag.rank .E7) → ℤ) (i : Fin (Tag.rank .E
     rw [Matrix.mul_apply, Matrix.smul_apply, Matrix.one_apply] at h
     simp only [Matrix.transpose_apply, smul_eq_mul, mul_ite, mul_one, mul_zero] at h
     exact h
-  rw [F4Pilot.iform_eq_sum_mul_iform_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   simp only [iform_single_right_E7, fundWeight2, Finset.mul_sum]
   rw [Finset.sum_comm]
   calc ∑ k, ∑ j, invCartan2 i j * (v k * Tag.cartan .E7 k j) =
@@ -101,7 +77,7 @@ theorem iform_fundWeight2 (v : Fin (Tag.rank .E7) → ℤ) (i : Fin (Tag.rank .E
 
 theorem dvd_two_mul_apply_of_forall_dvd_iform_single {m : ℤ} {v : Fin (Tag.rank .E7) → ℤ}
     (h : ∀ l, m ∣ iform v (Pi.single l 1)) (i : Fin (Tag.rank .E7)) : m ∣ 2 * v i := by
-  rw [← iform_fundWeight2 v i, F4Pilot.iform_eq_sum_mul_iform_single]
+  rw [← iform_fundWeight2 v i, HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   exact Finset.dvd_sum fun l _ => dvd_mul_of_dvd_right (h l) _
 
 section Adjoint
@@ -135,14 +111,9 @@ theorem rootDiagUnit_mem_torusGroup_of_isSquare {b : Fin (Tag.rank .E7) → Kˣ}
   rw [hbs]
   exact rootDiagUnit_mem_torusGroup_E7_of_sq s
 
-theorem torusGroup_le_adjointGroup_E7 : torusGroup .E7 K ≤ adjointGroup .E7 K := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨q, rfl⟩
-  exact torusElt_mem_adjointGroup q.1 q.2
-
 theorem rootDiagUnit_mem_adjointGroup_of_isSquare {b : Fin (Tag.rank .E7) → Kˣ}
     (hb : ∀ l, IsSquare (b l)) : rootDiagUnit .E7 b ∈ adjointGroup .E7 K :=
-  torusGroup_le_adjointGroup_E7 (rootDiagUnit_mem_torusGroup_of_isSquare hb)
+  ComponentClassification.RankTwoExceptional.E7Sec8.torusGroup_le_adjointGroup_e7 (rootDiagUnit_mem_torusGroup_of_isSquare hb)
 
 end Adjoint
 
@@ -165,7 +136,7 @@ theorem rootDiagUnit_mem_torusGroup_of_ringChar_eq_two [Finite K] (hK : ringChar
 
 theorem rootDiagUnit_mem_adjointGroup_of_ringChar_eq_two [Finite K] (hK : ringChar K = 2)
     (b : Fin (Tag.rank .E7) → Kˣ) : rootDiagUnit .E7 b ∈ adjointGroup .E7 K :=
-  torusGroup_le_adjointGroup_E7 (rootDiagUnit_mem_torusGroup_of_ringChar_eq_two hK b)
+  ComponentClassification.RankTwoExceptional.E7Sec8.torusGroup_le_adjointGroup_e7 (rootDiagUnit_mem_torusGroup_of_ringChar_eq_two hK b)
 
 end Adjoint
 
@@ -195,7 +166,7 @@ theorem leviTorus_le_torusGroup_of_isSquare (hK : ∀ x : Kˣ, IsSquare x)
 
 theorem leviTorus_le_adjointGroup_of_isSquare (hK : ∀ x : Kˣ, IsSquare x)
     (J : Finset (Fin (Tag.rank .E7))) : leviTorus K J ≤ adjointGroup .E7 K :=
-  (leviTorus_le_torusGroup_of_isSquare hK J).trans torusGroup_le_adjointGroup_E7
+  (leviTorus_le_torusGroup_of_isSquare hK J).trans ComponentClassification.RankTwoExceptional.E7Sec8.torusGroup_le_adjointGroup_e7
 
 theorem leviTorus_le_torusGroup_of_ringChar_eq_two [Finite K] (hK : ringChar K = 2)
     (J : Finset (Fin (Tag.rank .E7))) : leviTorus K J ≤ torusGroup .E7 K :=
@@ -212,7 +183,7 @@ end Adjoint
 
 theorem rootChar_corootTuple (δ : Fin (Tag.rank .E7) → ℤ) (c : Kˣ) (v : Fin (Tag.rank .E7) → ℤ) :
     rootChar (corootTuple δ c) v = c ^ iform δ v := by
-  rw [rootChar, F4Pilot.iform_eq_sum_mul_iform_single δ v, ← Finset.prod_zpow_eq_zpow_sum]
+  rw [rootChar, HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right δ v, ← Finset.prod_zpow_eq_zpow_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [corootTuple, ← zpow_mul, mul_comm]
 

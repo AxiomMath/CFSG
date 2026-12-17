@@ -65,10 +65,10 @@ theorem hyp12Lie_simple_of_uhered {G : Type} [Group G] [Finite G] [IsSimpleGroup
       obtain ⟨S⟩ : Nonempty (Sylow 2 ↥(centralizer (L : Set G))) := inferInstance
       exact ⟨inferInstance, hnonab, hkp, hstd, hbal, ⟨S, hcyc S⟩⟩
   refine ⟨fun hU62 => ?_, fun hE62 => ?_⟩
-  · have hc : Nat.card (↥L ⧸ center ↥L) = 9196830720 := card_psu_six_two hO hU62
+  · have hc : Nat.card (↥L ⧸ center ↥L) = 9196830720 := Thm54Reach.card_psu_six_two hO hU62
     exact c6 G L (hset (hcyc_of (Or.inl hU62) (by omega))) hZne hZ2 hU62
   · have hc : Nat.card (↥L ⧸ center ↥L) = 76532479683774853939200 :=
-      card_twistedE6_two hO hE62
+      Thm54Reach.card_twistedE6_two hO hE62
     have hcyc := hcyc_of (Or.inr hE62) (by omega)
     have : Group.IsPerfect ↥L := hq.1
     have hle : Nat.card ↥(center ↥L) ≤ 2 :=

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Vol2.Ch3E213MKer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -90,39 +93,6 @@ theorem card_le_sq_card_fixSub [Finite N] (hc : ∀ x y : N, x * y = y * x)
     _ ≤ Nat.card ↥(U ⊓ fixSub s) * Nat.card ↥(U ⊓ fixSub s) := Nat.mul_le_mul hker hrange
     _ = Nat.card ↥(U ⊓ fixSub s) ^ 2 := (sq _).symm
 
-theorem card_mul_card_le {H K U : Subgroup N} [Finite U] (hHU : H ≤ U) (hKU : K ≤ U)
-    (hHK : H ⊓ K = ⊥) : Nat.card H * Nat.card K ≤ Nat.card U := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun x : ↥H × ↥K => (⟨(x.1 : N) * x.2, U.mul_mem (hHU x.1.2) (hKU x.2.2)⟩ : U)) ?_
-  rintro ⟨h₁, k₁⟩ ⟨h₂, k₂⟩ heq
-  have heq' : (h₁ : N) * k₁ = h₂ * k₂ := congrArg Subtype.val heq
-  have hmem : (h₂ : N)⁻¹ * h₁ ∈ H ⊓ K := by
-    refine ⟨H.mul_mem (H.inv_mem h₂.2) h₁.2, ?_⟩
-    have e : (h₂ : N)⁻¹ * h₁ = k₂ * (k₁ : N)⁻¹ := by
-      rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← heq', mul_inv_cancel_right]
-    rw [e]
-    exact K.mul_mem k₂.2 (K.inv_mem k₁.2)
-  rw [hHK, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-  have hk : (k₁ : N) = k₂ := by
-    rw [hmem] at heq'
-    exact mul_left_cancel heq'
-  exact Prod.ext (Subtype.ext hmem.symm) (Subtype.ext hk)
-
-theorem pow_apply_mem {γ : MulAut N} {U : Subgroup N} (hU : ∀ u ∈ U, γ u ∈ U) (n : ℕ) :
-    ∀ u ∈ U, (γ ^ n) u ∈ U := by
-  induction n with
-  | zero => intro u hu; simpa using hu
-  | succ n ih =>
-    intro u hu
-    rw [pow_succ', MulAut.mul_apply]
-    exact hU _ (ih u hu)
-
-theorem pow_apply_eq {γ : MulAut N} {x : N} (hx : γ x = x) (n : ℕ) : (γ ^ n) x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ', MulAut.mul_apply, ih, hx]
-
 theorem dvd_card_sub_one [Finite N] {p a : ℕ} (hp : p.Prime) (ha : 1 ≤ a) {γ : MulAut N}
     (hγ : orderOf γ = p ^ a) {U : Subgroup N} (hU : ∀ u ∈ U, γ u ∈ U)
     (hfree : U ⊓ fixSub (γ ^ p ^ (a - 1)) = ⊥) : p ^ a ∣ Nat.card U - 1 := by
@@ -134,7 +104,7 @@ theorem dvd_card_sub_one [Finite N] {p a : ℕ} (hp : p.Prime) (ha : 1 ≤ a) {�
   have hK : ∀ k ∈ Subgroup.zpowers γ, ∀ u ∈ U, k u ∈ U := by
     intro k hk u hu
     obtain ⟨n, rfl⟩ := hfo.mem_powers_iff_mem_zpowers.2 hk
-    exact pow_apply_mem hU n u hu
+    exact ggL45L976_pow_mapsTo hU n u hu
   set K := Subgroup.zpowers γ with hKdef
   have : Finite K := Nat.finite_of_card_ne_zero (by
     rw [Nat.card_zpowers, hγ]
@@ -198,7 +168,7 @@ theorem two_pow_le_card_of_free [Finite N] (hc : ∀ x y : N, x * y = y * x)
       calc γ x = (τ * τ) (γ x) := by rw [hτ, MulAut.one_apply]
         _ = τ (τ (γ x)) := by rw [MulAut.mul_apply]
         _ = x := by rw [hx2, hx1]
-    have hx : x ∈ U ⊓ fixSub (γ ^ p ^ (a - 1)) := ⟨hxU, pow_apply_eq hγx _⟩
+    have hx : x ∈ U ⊓ fixSub (γ ^ p ^ (a - 1)) := ⟨hxU, F112Crit.autPow_apply_eq hγx _⟩
     rwa [hfree] at hx
   have h3 := card_mul_card_le (inf_le_left : U ⊓ fixSub τ ≤ U)
     (inf_le_left : U ⊓ fixSub (τ * γ) ≤ U) hF

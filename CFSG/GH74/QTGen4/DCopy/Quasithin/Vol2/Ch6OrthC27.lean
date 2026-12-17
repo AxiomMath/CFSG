@@ -24,14 +24,14 @@ theorem not_oTwoFstarIn_le_of_orth_ch6_F4
   intro hF
   set Q₁ := pCoreOf 2 M₁ with hQ₁def
   have hOX : Q₁ ≤ oTwoFstarIn M₁ := pCoreOf_le_oTwoFstarIn M₁
-  have hXHK : oTwoFstarIn M₁ ≤ M₁ ⊓ M := le_inf (oTwoFstarIn_le M₁) hF
+  have hXHK : oTwoFstarIn M₁ ≤ M₁ ⊓ M := le_inf (C2ThirteenStep.oTwoFstarIn_le M₁) hF
   have hA := a44Hyp_oTwoFstarIn M₁
   have h1 : pCoreOf 2 (M₁ ⊓ M) = Q₁ := a4_4_1 hOX hXHK hA
   have h2 : CKQ M (pCoreOf 2 (M₁ ⊓ M)) ≤ M₁ ⊓ M := a4_4_2 hOX hXHK hA hM₁
   rw [h1] at h2
   have hQ₁M : Q₁ ≤ M := hOX.trans hF
-  have hNQ : Subgroup.normalizer (Q₁ : Set G) = M₁ := eq_normalizer_pCoreOf_of_isMaxTwoLocal hM₁
-  have hQ₁ne : Q₁ ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal hM₁.1
+  have hNQ : Subgroup.normalizer (Q₁ : Set G) = M₁ := Ch4.normalizer_pCoreOf_eq_of_isMaxTwoLocal hM₁
+  have hQ₁ne : Q₁ ≠ ⊥ := NQCore.pCoreOf_ne_bot_of_isTwoLocal hM₁.1
   have hcc : conjClosure Q₁ (M ⊓ M₁) = Q₁ := by
     apply le_antisymm
     · exact conjClosure_le fun g hg z hz =>
@@ -40,7 +40,7 @@ theorem not_oTwoFstarIn_le_of_orth_ch6_F4
     · exact le_conjClosure _ _
   have hyp : HypC23 M Q₁ (M ⊓ M₁) :=
     { sqtk := sqtkGroup_of_pCoreOf_ne_bot h.qtke h.simple h.nonabelian
-        (pCoreOf_ne_bot_of_isTwoLocal h.maxTwoLocal.1)
+        (NQCore.pCoreOf_ne_bot_of_isTwoLocal h.maxTwoLocal.1)
       radical := ⟨hQ₁M, hQ₁ne, by rw [hNQ, inf_comm, h1]⟩
       le := inf_le_left
       cgs := by rw [inf_comm]; exact h2
@@ -66,7 +66,7 @@ theorem not_oTwoFstarIn_le_of_orth_ch6_F4
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact ((Subgroup.mem_centralizer_iff.mp (A4.omegaOneCenterOf_le_centerOf _ hw).2 x
+    exact ((Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hw).2 x
       (hOO hx))).symm
   rcases h3 with ⟨hchi, -⟩ | ⟨⟨k, α, -, -, -, hwith, -⟩, -⟩ | ⟨⟨-, hhat, -⟩, -⟩ |
       ⟨⟨-, ⟨α, hαs, hαk⟩, -⟩, -⟩ | ⟨⟨-, α, hwith6⟩ | ⟨-, F, _, _, hF4, α, hαs, hαk, -⟩, -⟩ |

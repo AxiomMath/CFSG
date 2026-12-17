@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Fischer.Classification.Recognition.PSU6
-public import CFSG.HardMathSupport.Lang.D4Three.StableSylow
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZQ6
@@ -14,7 +13,7 @@ public noncomputable section
 namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-  CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.Lang.D4Three
+  CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.RankThree.PartTwo.Census.Carrier.D4Even
 
 

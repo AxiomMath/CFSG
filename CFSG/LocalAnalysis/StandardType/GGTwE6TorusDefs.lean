@@ -5,7 +5,6 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeScLift
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwReduction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterE
@@ -23,13 +22,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -47,10 +44,11 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -72,12 +70,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
     (c : Fin Tag.E6.rank → Lˣ) : Fin Tag.E6.rank → Lˣ :=
   ω.foldr e6StarS (fun i => Units.map Fr.toMonoidHom (c (TwistTag.E6.perm i)))
 
-private theorem twE6StarS_mul {L : Type} [Field L] (j : Fin Tag.E6.rank)
-    (t t' : Fin Tag.E6.rank → Lˣ) :
-    e6StarS j (t * t') = e6StarS j t * e6StarS j t' := by
-  simp only [e6StarS, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib, Pi.mulSingle_mul]
-  rw [mul_mul_mul_comm]
-
 theorem twE6Fp_mul {L : Type} [Field L] (Fr : L →+* L) (ω : List (Fin Tag.E6.rank))
     (c c' : Fin Tag.E6.rank → Lˣ) :
     twE6Fp Fr ω (c * c') = twE6Fp Fr ω c * twE6Fp Fr ω c' := by
@@ -88,7 +80,7 @@ theorem twE6Fp_mul {L : Type} [Field L] (Fr : L →+* L) (ω : List (Fin Tag.E6.
     exact map_mul (Units.map Fr.toMonoidHom) _ _
   | cons j ω ih =>
     simp only [twE6Fp, List.foldr_cons] at ih ⊢
-    rw [ih, twE6StarS_mul]
+    rw [ih, HardMathSupport.Timmesfeld.CrossChar.e6StarS_mul]
 
 theorem twE6Fp_one {L : Type} [Field L] (Fr : L →+* L) (ω : List (Fin Tag.E6.rank)) :
     twE6Fp Fr ω 1 = 1 := by

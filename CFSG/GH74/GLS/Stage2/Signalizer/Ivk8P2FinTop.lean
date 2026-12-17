@@ -58,10 +58,10 @@ theorem prop18_13_of_cells (hcov : PSp4_oddCover) (kL3 : KAY FL3) (kU4 : KAY FU4
   have hKA : IVK_8_13_lift := ivk813_of_cells hMin hInv (cells813_of kL3 kU4) hKB
   have h184 : Lemma18_4ac := lemma18_4ac_of_KA h171 hL31 h183 hKA hKA2
   have h185 : Lemma18_5R := lemma18_5R_of h171 h184
-  have h186 : Lemma18_6 := lemma18_6_thm hMin hInv hKB h171 hL31 bender12_thm h183 h184 hKA
-  have h181 : Prop18_1 := prop18_1_thm' bender12_thm h171 hAB h178 h183 h184 h185 h186 h1123
+  have h186 : Lemma18_6 := lemma18_6_thm hMin hInv hKB h171 hL31 CFSG.GH74.GLS.Stage2.Bender.Thm1.BenderProof.bender12_thm h183 h184 hKA
+  have h181 : Prop18_1 := prop18_1_thm' CFSG.GH74.GLS.Stage2.Bender.Thm1.BenderProof.bender12_thm h171 hAB h178 h183 h184 h185 h186 h1123
   have h1812 : Prop18_12 := prop18_12_of hMin hInv h171 h181 hAB h1123 hL31 hKA hKB
-  exact P2S1.prop18_13_of h171 h178 h1812 bender13_thm
+  exact P2S1.prop18_13_of h171 h178 h1812 CFSG.GH74.GLS.Stage2.Bender.Thm1.BenderProof.bender13_thm
 
 theorem prop18_13_thm (hcov : PSp4_oddCover) : Prop18_13 :=
   prop18_13_of_cells hcov kay_L3 kay_U4

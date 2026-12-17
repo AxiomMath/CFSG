@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthDefs
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cMult
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -123,11 +125,11 @@ theorem ggStdSubTwoTorusInnerSmall_of_slTwoAut {p r : ℕ} (hp : p.Prime) (hp2 :
     rintro rfl
     exact ha1 (TypeA.mulAut_eq_of_forall ψ hker hperf fun l => (hab l).symm)
   set E := LargeEvenLayer (ggFix a) with hE
-  have hEq : CFSG.IsQuasisimple E := (TableBSymp.isQuasisimple_iff _).mp hEcomp.2.2
+  have hEq : CFSG.IsQuasisimple E := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hEcomp.2.2
   have hEperf : ⁅E, E⁆ = E := Subgroup.isPerfect_iff.1 hEq.1
   set D := E.map ψ with hD
   have hDq : CFSG.IsQuasisimple D :=
-    (TableBSymp.isQuasisimple_iff _).mp (SURepair.isQuasisimple_map_of_isQuasisimple hker hEq)
+    (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp (SURepair.isQuasisimple_map_of_isQuasisimple hker hEq)
   have hDfix : D ≤ ggFix ab := by
     rintro _ ⟨e, he, rfl⟩
     rw [mem_ggFix, hab, mem_ggFix.mp (hEcomp.1 he)]
@@ -178,8 +180,8 @@ theorem ggStdSubTwoTorusInnerSmall_of_slTwoAut {p r : ℕ} (hp : p.Prime) (hp2 :
       hker (by rw [MonoidHom.mem_ker, map_mul, map_inv, h₂, inv_mul_cancel])
     have hc : ⁅y₁, y₂⁆ = ⁅e₁, e₂⁆ := by
       rw [show y₁ = e₁ * (e₁⁻¹ * y₁) by group, show y₂ = e₂ * (e₂⁻¹ * y₂) by group,
-        CFSG.RankThree.PartOne.S15K.commutator_mul_central_left hz₁,
-        CFSG.RankThree.PartOne.S15K.commutator_mul_central_right hz₂]
+        commutatorElement_mul_center_left hz₁,
+        commutator_mul_central_right hz₂]
     rw [hc, ← hEperf]
     exact Subgroup.commutator_mem_commutator he₁ he₂
   have hfixA : ∀ a' ∈ A, a' t = t := by

@@ -7,6 +7,9 @@ public import Certificates.Kernel.U43Mod.Glue3962
 public import CFSG.Certificates.Kernel.U43Mod.OutSound
 public import CFSG.Certificates.Kernel.U43Mod.OutBridge
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Aut
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -23,13 +26,6 @@ open CFSG.KC.Enum CFSG.KC.U43Inv CFSG.KC.U43Out CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.
 
 theorem pg1023 (X q : ℕ) : pg 10 1023 X q = pg 10 (mask 10) X q := rfl
 
-theorem sbEq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := CFSG.KS.U43Mod.strictB_eq y k
-
-theorem blt_false {a b : ℕ} (h : ¬ a < b) : Nat.blt a b = false := by
-  rw [Bool.eq_false_iff]
-  intro e
-  exact h (blt_iff.1 e)
-
 theorem prep_d' (q : ℕ) (hq : q < 820) :
     pg 10 1023 (KernelU43Aut3962.DT 0) q = (dPerm ⟨q, hq⟩ : ℕ) ∧
       pg 10 1023 (KernelU43Aut3962.DTI 0) q = (dPerm⁻¹ ⟨q, hq⟩ : ℕ) :=
@@ -45,35 +41,35 @@ theorem prep_s' (q : ℕ) (hq : q < 820) :
 theorem LP8_eq (l q : ℕ) (hq : q < 820) : LP8 l q = (letP l ⟨q, hq⟩ : ℕ) := by
   unfold LP8
   by_cases h4 : l < 4
-  · rw [blt_iff.2 h4]
+  · rw [CFSG.blt_eq_true.2 h4]
     dsimp only
     rw [LP_eq l q hq]
     simp [letP, h4]
-  rw [blt_false h4]
+  rw [CFSG.blt_false h4]
   dsimp only
   by_cases e4 : l = 4
-  · rw [beq_iff.2 e4]
+  · rw [CFSG.beq_eq_true.2 e4]
     dsimp only
     subst e4
     rw [(prep_d' q hq).1]
     simp [letP]
-  rw [beq_false e4]
+  rw [CFSG.nbeqF e4]
   dsimp only
   by_cases e5 : l = 5
-  · rw [beq_iff.2 e5]
+  · rw [CFSG.beq_eq_true.2 e5]
     dsimp only
     subst e5
     rw [(prep_s' q hq).1]
     simp [letP]
-  rw [beq_false e5]
+  rw [CFSG.nbeqF e5]
   dsimp only
   by_cases e6 : l = 6
-  · rw [beq_iff.2 e6]
+  · rw [CFSG.beq_eq_true.2 e6]
     dsimp only
     subst e6
     rw [(prep_d' q hq).2]
     simp [letP]
-  rw [beq_false e6]
+  rw [CFSG.nbeqF e6]
   dsimp only
   rw [(prep_s' q hq).2]
   simp [letP, h4, e4, e5, e6]
@@ -113,16 +109,16 @@ theorem sRec_spec {i j : ℕ} (hi : i < 4) (hj : j < 2) :
     rw [Nat.and_one_is_mod]
     omega
   unfold sRec at h
-  rw [U43Mod.strictB_eq, U43Mod.strictB_eq, e1, e2, bAnd_iff] at h
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, e1, e2, bAnd_iff] at h
   refine ⟨h.1, fun hc => ?_⟩
   have h2 := h.2
-  rw [beq_false hc] at h2
+  rw [CFSG.nbeqF hc] at h2
   dsimp only at h2
-  exact beq_false_iff.1 (bNot_iff.1 h2)
+  exact CFSG.beqF_iff.1 (bNot_iff.1 h2)
 
 theorem coset_cover {g : Gp} (hg : g ∈ Nrm) :
     ∃ i < 4, ∃ j < 2, ∃ n ∈ Nsub, g = n * dsPerm i j := by
-  have hf := autFacts
+  have hf := KernelU43Aut3962.autFacts3962
   let N' := Nsub.subgroupOf Nrm
   let f : Fin 4 × Fin 2 → Nrm ⧸ N' := fun ij =>
     ((⟨dsPerm ij.1 ij.2, dsPerm_mem hf _ _⟩ : Nrm) : Nrm ⧸ N')
@@ -231,7 +227,7 @@ theorem TT_lo {j : ℕ} (hj : j < 3) (q : ℕ) (hq : q < 820) :
     change j <<< 1 = 2 * j
     rw [Nat.shiftLeft_eq]
     ring
-  rw [e, bAnd_iff, beq_iff, beq_iff] at h
+  rw [e, bAnd_iff, CFSG.beq_eq_true, CFSG.beq_eq_true] at h
   have hi : pIdx j < 1152 := pGenIdx_lt _ hj
   rw [tGensG_lo hj]
   refine ⟨h.1.trans (EH_eq hi q hq).1, ?_⟩
@@ -248,11 +244,11 @@ theorem cosI_mem (c : ℕ) : ∃ y ∈ Nrm, PRep 820 10 (cosI c) y := by
     | succ m ih =>
       rw [pow_succ']
       exact prep_pcomp KernelU43Aut3962.hn32 KernelU43Aut3962.prep_d.2 ih
-  have hd : dPerm⁻¹ ∈ Nrm := Nrm.inv_mem (dPerm_mem autFacts)
+  have hd : dPerm⁻¹ ∈ Nrm := Nrm.inv_mem (dPerm_mem KernelU43Aut3962.autFacts3962)
   unfold cosI
   cases Nat.beq (Nat.land c 1) 0
   · exact ⟨sPerm⁻¹ * dPerm⁻¹ ^ (Nat.shiftRight c 1),
-      Nrm.mul_mem (Nrm.inv_mem (sPerm_mem autFacts)) (Nrm.pow_mem hd _),
+      Nrm.mul_mem (Nrm.inv_mem (sPerm_mem KernelU43Aut3962.autFacts3962)) (Nrm.pow_mem hd _),
       prep_pcomp KernelU43Aut3962.hn32 KernelU43Aut3962.prep_s.2 (hdI _)⟩
   · exact ⟨1 * dPerm⁻¹ ^ (Nat.shiftRight c 1), Nrm.mul_mem Nrm.one_mem (Nrm.pow_mem hd _),
       prep_pcomp KernelU43Aut3962.hn32 (prep_pidn (by norm_num) (by norm_num)) (hdI _)⟩
@@ -272,11 +268,11 @@ theorem xgen {A B c : ℕ} {w : List ℕ} (hp : permOK 820 10 (mask 10) (820 * 1
   have hb' : bAnd(Nat.beq (pg 10 1023 A 0) (mwv LP8 w 0), bAnd(Nat.beq (pg 10 1023 A 1)
       (mwv LP8 w 1), bAnd(Nat.beq (pg 10 1023 A 9) (mwv LP8 w 9), bAnd(Nat.beq (pg 10 1023 A 84)
       (mwv LP8 w 84), true)))) = true := hb
-  simp only [bAnd_iff, beq_iff] at hb'
+  simp only [bAnd_iff, CFSG.beq_eq_true] at hb'
   obtain ⟨b0, b1, b9, b84, -⟩ := hb'
   have hpt : ∀ p (hp : p < 820), pg 10 1023 A p = (permOfArr 820 (unpack 820 10 A) ⟨p, hp⟩ : ℕ) :=
     fun p hp => hX ⟨p, hp⟩
-  have heq : permOfArr 820 (unpack 820 10 A) = wordP w := sep4 hXN (wordP_mem autFacts w)
+  have heq : permOfArr 820 (unpack 820 10 A) = wordP w := sep4 hXN (wordP_mem KernelU43Aut3962.autFacts3962 w)
     (by rw [← hpt 0 (by norm_num), b0, mwv8_eq w 0 (by norm_num)])
     (by rw [← hpt 1 (by norm_num), b1, mwv8_eq w 1 (by norm_num)])
     (by rw [← hpt 9 (by norm_num), b9, mwv8_eq w 9 (by norm_num)])
@@ -290,7 +286,7 @@ theorem TT_hi {e : ℕ} (he : e < 2) (q : ℕ) (hq : q < 820) :
   rw [tGensG_hi he, ← CFSG.KS.U43Aut3962.lSel_eq]
   have h := allN_spec kTX e he
   unfold xRec at h
-  rw [sbEq, bAnd_iff, bAnd_iff] at h
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_iff, bAnd_iff] at h
   interval_cases e
   · exact xgen h.1 h.2.1 h.2.2 q hq
   · exact xgen h.1 h.2.1 h.2.2 q hq
@@ -351,12 +347,12 @@ theorem tElt_mem (k : ℕ) : tElt k ∈ tSub := by
   · exact mul_mem hg hy
   · exact mul_mem hg (inv_mem hy)
 
-theorem tElt_Nrm (k : ℕ) : tElt k ∈ Nrm := tSub_le_Nrm autFacts (tElt_mem k)
+theorem tElt_Nrm (k : ℕ) : tElt k ∈ Nrm := tSub_le_Nrm KernelU43Aut3962.autFacts3962 (tElt_mem k)
 
 theorem sFP_Nrm {l : ℕ} (hl : l < 10) : sFP tGensG l ∈ Nrm := by
   have hj : l / 2 < tGensG.length := by rw [tGensG_len5]; omega
   have hy : tGensG.getD (l / 2) 1 ∈ Nrm := by
-    apply tSub_le_Nrm autFacts
+    apply tSub_le_Nrm KernelU43Aut3962.autFacts3962
     apply Subgroup.subset_closure
     rw [List.getD_eq_getElem _ _ hj]
     exact List.getElem_mem hj
@@ -366,13 +362,13 @@ theorem sFP_Nrm {l : ℕ} (hl : l < 10) : sFP tGensG l ∈ Nrm := by
   · exact Nrm.inv_mem hy
 
 theorem inv_fact : ∀ j < tGens.length, isInvA 820 tGens[j]! (invCand 820 tGens[j]!) = true :=
-  fun j hj => isInvA_invCand (rep_tGens autFacts j (by rw [← tGens_length]; exact hj))
+  fun j hj => CFSG.KC.Misc.RuInv.P.isInvA_invCand (rep_tGens KernelU43Aut3962.autFacts3962 j (by rw [← tGens_length]; exact hj))
 
 theorem rep_tTab' (k : ℕ) : Rep 820 (tTab k) (tElt k) := by
   have hnl : 0 < 2 * tGensG.length := by rw [tGensG_len5]; norm_num
   unfold tTab tElt
   rw [tGens_length]
-  exact rep_treeP rep_idA hnl (fun t g l hl h => rep_mulStepP tGens_length (rep_tGens autFacts)
+  exact rep_treeP rep_idA hnl (fun t g l hl h => rep_mulStepP tGens_length (rep_tGens KernelU43Aut3962.autFacts3962)
     (fun j hj => inv_fact j (by rw [tGens_length]; exact hj)) t g l hl h) tPar tLab fuel k
 
 theorem clos : ∀ k < 1024, ∀ l < 10,
@@ -386,7 +382,7 @@ theorem closed_fact : closedOK tTab tTbl 1024 (2 * tGens.length) (mulStep tGens)
   rw [e]
   refine closedOK_of (x := tElt) (sG := fun p l => p * sFP tGensG l) (fun k _ => rep_tTab' k)
     (fun k _ l hl => ?_) clos
-  have h := rep_mulStepP tGens_length (rep_tGens autFacts)
+  have h := rep_mulStepP tGens_length (rep_tGens KernelU43Aut3962.autFacts3962)
     (fun j hj => inv_fact j (by rw [tGens_length]; exact hj)) (tTab k) (tElt k) l
     (by rw [tGensG_len5]; exact hl) (rep_tTab' k)
   rwa [mulStepP_eq] at h
@@ -460,7 +456,7 @@ theorem five_lt_of_orb {u : Gp} {f : ℕ → ℕ} {q : ℕ} (hq : q < 820)
 theorem wit_ns {k : ℕ} (hk : k < 1024) {i q : ℕ} (h : witOK k i q = true) :
     ∃ w ∈ witWords, 5 < orderOf (tElt k * (psi (wordElt w) * tElt k * (psi (wordElt w))⁻¹)) := by
   unfold witOK at h
-  rw [bAnd_iff, blt_iff, bAnd_iff, blt_iff] at h
+  rw [bAnd_iff, CFSG.blt_eq_true, bAnd_iff, CFSG.blt_eq_true] at h
   obtain ⟨hi, hq, ho⟩ := h
   have hi3 : i < 3 := hi
   have hi' : i < witWords.length := by
@@ -509,25 +505,25 @@ theorem fRec_cases {k : ℕ} (hk : k < 1024) :
       Nat.shiftRight (FR k) (nat_lit 2) < 24 ∧ SK (Nat.shiftRight (FR k) (nat_lit 2)) = k) := by
   have h := allN_spec kF k hk
   unfold fRec at h
-  rw [sbEq, sbEq, sbEq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   generalize Nat.shiftRight (FR k) (nat_lit 2) = x at h ⊢
   generalize Nat.land (FR k) (nat_lit 3) = t at h ⊢
   cases h0 : Nat.beq t 0 <;> rw [h0] at h <;> dsimp only at h
-  · have t0 : t ≠ 0 := beq_false_iff.1 h0
+  · have t0 : t ≠ 0 := CFSG.beqF_iff.1 h0
     cases h1 : Nat.beq t 1 <;> rw [h1] at h <;> dsimp only at h
     · cases h2 : Nat.beq t 2 <;> rw [h2] at h <;> dsimp only at h
-      · simp only [bAnd_iff, blt_iff, beq_iff] at h
-        exact Or.inr (Or.inr (Or.inr ⟨t0, beq_false_iff.1 h2, h⟩))
-      · exact Or.inr (Or.inr (Or.inl ⟨beq_iff.1 h2, h⟩))
-    · simp only [bAnd_iff, blt_iff, bNot_iff, beq_false_iff] at h
-      exact Or.inr (Or.inl ⟨beq_iff.1 h1, h⟩)
-  · exact Or.inl ⟨beq_iff.1 h0, h⟩
+      · simp only [bAnd_iff, CFSG.blt_eq_true, CFSG.beq_eq_true] at h
+        exact Or.inr (Or.inr (Or.inr ⟨t0, CFSG.beqF_iff.1 h2, h⟩))
+      · exact Or.inr (Or.inr (Or.inl ⟨CFSG.beq_eq_true.1 h2, h⟩))
+    · simp only [bAnd_iff, CFSG.blt_eq_true, bNot_iff, CFSG.beqF_iff] at h
+      exact Or.inr (Or.inl ⟨CFSG.beq_eq_true.1 h1, h⟩)
+  · exact Or.inl ⟨CFSG.beq_eq_true.1 h0, h⟩
 
 theorem inner_mem {k j : ℕ} (hk : k < 1024) (h : innerOK k j = true) : tElt k ∈ Nsub := by
   unfold innerOK at h
-  rw [bAnd_iff, blt_iff, sbEq, sbEq] at h
+  rw [bAnd_iff, CFSG.blt_eq_true, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨hj, h⟩ := h
-  simp only [bAnd_iff, beq_iff] at h
+  simp only [bAnd_iff, CFSG.beq_eq_true] at h
   obtain ⟨e0, e1, e2, e3⟩ := h
   obtain ⟨⟨t0, t1, t9, t84⟩, -⟩ := tFacts k hk
   obtain ⟨⟨p0, p1, p9⟩, pw⟩ := pFacts j hj
@@ -545,23 +541,23 @@ theorem pRec_cases {k₁ k₂ d : ℕ} (h : pRec FR k₁ k₂ d = true) :
     (∃ x < 1024, (Nat.land (FR x) (nat_lit 3) = 0 ∨ Nat.land (FR x) (nat_lit 3) = 2) ∧
       prodKey k₁ k₂ (TR x) = true) := by
   unfold pRec at h
-  rw [sbEq, sbEq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   generalize Nat.shiftRight d (nat_lit 2) = x at h
   generalize Nat.land d (nat_lit 3) = t at h
   cases h0 : Nat.beq t 0 <;> rw [h0] at h <;> dsimp only at h
-  · rw [bAnd_iff, bAnd_iff, blt_iff, sbEq, bAnd_iff] at h
+  · rw [bAnd_iff, bAnd_iff, CFSG.blt_eq_true, CFSG.KS.PF.strictB_eqP, bAnd_iff] at h
     obtain ⟨-, hx, h1, h2⟩ := h
     refine Or.inr ⟨x, hx, ?_, h2⟩
     cases h3 : Nat.beq (Nat.land (FR x) (nat_lit 3)) 0 <;> rw [h3] at h1 <;> dsimp only at h1
-    · exact Or.inr (beq_iff.1 h1)
-    · exact Or.inl (beq_iff.1 h3)
-  · rw [bAnd_iff, blt_iff, bNot_iff, beq_false_iff] at h
+    · exact Or.inr (CFSG.beq_eq_true.1 h1)
+    · exact Or.inl (CFSG.beq_eq_true.1 h3)
+  · rw [bAnd_iff, CFSG.blt_eq_true, bNot_iff, CFSG.beqF_iff] at h
     exact Or.inl ⟨x, h.1, h.2⟩
 
 theorem prod_eq {k₁ k₂ m : ℕ} (h1 : k₁ < 1024) (h2 : k₂ < 1024) (hm : m < 1024)
     (h : prodKey k₁ k₂ (TR m) = true) : tElt m = tElt k₁ * tElt k₂ := by
   unfold prodKey at h
-  simp only [bAnd_iff, beq_iff] at h
+  simp only [bAnd_iff, CFSG.beq_eq_true] at h
   obtain ⟨e0, e1, e2, e3⟩ := h
   obtain ⟨⟨t0, t1, t9, t84⟩, -⟩ := tFacts m hm
   have hpt : ∀ q (hq : q < 820), ETi k₂ (ETi k₁ q) = ((tElt k₁ * tElt k₂)⁻¹ ⟨q, hq⟩ : ℕ) := by
@@ -628,7 +624,7 @@ theorem pos_fact : 0 < tGens.length := by
   norm_num
 
 theorem wit_fact : ∀ w ∈ witWords, isInvA 820 (wordTab w) (invCand 820 (wordTab w)) = true :=
-  fun w _ => isInvA_invCand (rep_wordTab w)
+  fun w _ => CFSG.KC.Misc.RuInv.P.isInvA_invCand (rep_wordTab w)
 
 theorem outFacts' : OutFacts :=
   ⟨pos_fact, inv_fact, dist_fact, closed_fact, wit_fact, pairs_fact⟩

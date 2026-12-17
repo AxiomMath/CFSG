@@ -4,6 +4,8 @@ public import CFSG.RankThree.Chevalley.SteinbergCAF4PairTorus
 public import CFSG.RankThree.Chevalley.SteinbergCFF4CyclotomicSixWeyl
 public import CFSG.RankThree.Chevalley.SteinbergCFF4CyclotomicSixIndex
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -110,7 +112,7 @@ theorem F4_cyclotomic_six_torus_and_surviving_A2_kernels
       exact ⟨huH, (hfixT u huH).2 hu⟩
   have hqK : ((q : ℕ) : K) = 0 := by
     rw [hq, Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
+    exact Nat.cast_card_eq_zero K
   have hdK : ((q ^ 2 - q + 1 : ℕ) : K) = 1 := by
     push_cast [Nat.cast_sub (le_sq_self q)]
     rw [hqK]
@@ -149,7 +151,7 @@ theorem F4_cyclotomic_six_torus_and_surviving_A2_kernels
     have hφrange : φ.range = (adjointGroup .F4 K).map (baseChangeGL (algebraMap K Ω)) := by
       rw [hφ, MonoidHom.range_comp, Subgroup.range_subtype]
     have hidx : ¬ p ∣ (T.comap φ).index := F4_not_dvd_index_phiSix K hp hp3 hpd _
-      (by rw [natCard_comap_of_le_range hφinj (hφrange ▸ hTle), hcardT])
+      (by rw [card_comap_eq_of_le_range hφinj (hφrange ▸ hTle), hcardT])
     obtain ⟨hSyl, hconj⟩ := exists_sylow_map_le_and_conj_of_not_dvd_index φ hidx
     refine ⟨hSyl, hconj, ⟨D.torus Ω q p, fun h => by rw [hT₀eq]; exact D.mem_torus_iff_of_dvd hpd,
       D.natCard_torus q p, ?_⟩, fun x hx hxp R hR => ?_⟩
@@ -193,7 +195,7 @@ theorem F4_cyclotomic_six_torus_and_surviving_A2_kernels
         canonicalRep (coxeterSystem .F4) Ω f4PhiSix ^ k := fun k => by
       induction k with
       | zero => rw [pow_zero, pow_zero, canonicalRep_one]
-      | succ k ih => rw [pow_succ f4PhiSix k, canonicalRep_mul_of_charTwo, ih, ← pow_succ]
+      | succ k ih => rw [pow_succ f4PhiSix k, StandardType.KG87B.canonicalRep_mul_two, ih, ← pow_succ]
     have hn6 : n ^ 6 = 1 := by
       rw [hn, ← hpow, ← orderOf_f4PhiSix, pow_orderOf_eq_one, canonicalRep_one]
     have hgK₆ : g ∈ (adjointGroup .F4 K₆).map (baseChangeGL (algebraMap K₆ Ω)) :=

@@ -16,14 +16,6 @@ section RankOne
 
 variable {k : Type} [Field k] (θ : k →+* k)
 
-theorem slRankOne_slLower (a : Fin (Tag.rank .E6)) (c : k) :
-    (slRankOne k a (slLower k c) : e6Data_valid.minGroup k) =
-      e6Data_valid.xm k (-Pi.single a 1) c :=
-  Subtype.ext (Units.ext (by
-    change e6Data_valid.blockOp k a (slLower k c : Matrix (Fin 2) (Fin 2) k) = _
-    rw [slLower_val, e6Data_valid.blockOp_lower]
-    rfl))
-
 abbrev fixedSubfield : Subfield k := RingHom.eqLocusField θ (RingHom.id k)
 
 @[expose] def slFixedNodeE (a : Fin (Tag.rank .E6)) :
@@ -37,7 +29,7 @@ theorem slFixedNodeE_upper (a : Fin (Tag.rank .E6)) (c : fixedSubfield θ) :
       slUpper k (c : k) :=
     Subtype.ext (by
       ext x y
-      fin_cases x <;> fin_cases y <;> simp [coe_sl2Upper, slUpper_val])
+      fin_cases x <;> fin_cases y <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, slUpper_val])
   change (slRankOne k a (Matrix.SpecialLinearGroup.map (fixedSubfield θ).subtype
     (sl2Upper c)) : e6Data_valid.minGroup k) = _
   rw [e, slRankOne_upper]
@@ -48,7 +40,7 @@ theorem slFixedNodeE_lower (a : Fin (Tag.rank .E6)) (c : fixedSubfield θ) :
       slLower k (c : k) :=
     Subtype.ext (by
       ext x y
-      fin_cases x <;> fin_cases y <;> simp [coe_sl2Lower, slLower_val])
+      fin_cases x <;> fin_cases y <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, slLower_val])
   change (slRankOne k a (Matrix.SpecialLinearGroup.map (fixedSubfield θ).subtype
     (sl2Lower c)) : e6Data_valid.minGroup k) = _
   rw [e, slRankOne_slLower]
@@ -69,10 +61,10 @@ theorem sigma_comp_slFixedNodeE {a : Fin (Tag.rank .E6)} (ha : rhoPerm a = a) :
   · exact absurd rfl hij
   · refine Or.inl (Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_)
     fin_cases x <;> fin_cases y <;>
-      simp [Matrix.SpecialLinearGroup.transvection_coe, coe_sl2Upper]
+      simp [Matrix.SpecialLinearGroup.transvection_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   · refine Or.inr (Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_)
     fin_cases x <;> fin_cases y <;>
-      simp [Matrix.SpecialLinearGroup.transvection_coe, coe_sl2Lower]
+      simp [Matrix.SpecialLinearGroup.transvection_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   · exact absurd rfl hij
 
 theorem slFixedNodeE_mem {a : Fin (Tag.rank .E6)} (ha : rhoPerm a = a)
@@ -217,7 +209,7 @@ theorem twistedE6_exists_section_of_coprime {k : Type} [Field k] [Finite k] {θ 
   refine (existsUnique_section_of_rankOne_lift (p := p)
     (twistedDatum_isCTGroupDatum θ hθ (iSup_twistedDatum_rootGroup θ hθ))
     (twistedDatum_steinbergExtras θ hθ)
-    (fun β hβ => HighestRoot.isPGroup_twistedE6_rootGroup θ
+    (fun β hβ => ClassicalInvolution.ModelFacts.isPGroup_twistedRootGroup_e6 θ
       (isRoot_of_mem_twistedDatum_roots θ hβ)) hπ hcen hC' fun i => ?_).exists
   match i with
   | ⟨0, _⟩ => exact hfix (a := nd 1) rfl rfl

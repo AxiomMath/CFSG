@@ -6,6 +6,8 @@ public import CFSG.LieType.Chevalley.EvenTrialityCanonicalFieldCentralizer
 public import CFSG.LieType.Chevalley.TrialityFullAmbientFixedGroup
 public import CFSG.LieType.Chevalley.TrialityCover
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -37,8 +39,8 @@ theorem trialityD4_not_hasKComponent
     hr σ₀.toRingHom hσ₀
   have hodd : Odd (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 6 - 1) * ((2 ^ m) ^ 8 + (2 ^ m) ^ 4 + 1)) := by
     refine Odd.mul (Odd.mul ?_ ?_) ?_
-    · exact CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hm (by norm_num)
-    · exact CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hm (by norm_num)
+    · exact odd_pow_sub_one_two_pow hm (by norm_num)
+    · exact odd_pow_sub_one_two_pow hm (by norm_num)
     · have h8 : Even ((2 ^ m) ^ 8) :=
         Nat.even_pow.mpr ⟨Nat.even_pow.mpr ⟨even_two, by omega⟩, by norm_num⟩
       have h4' : Even ((2 ^ m) ^ 4) :=
@@ -65,7 +67,7 @@ theorem trialityEven_core
   have h1 : HasKComponent ↥(fixSubgroup α) := by
     rw [hαdef]
     exact hasKComponent_fixSubgroup_of_intertwine e a _
-      (mulAut_congr_apply_self e a) h0
+      (mulAut_congr_apply_apply e a) h0
   by_cases hα1 : α = 1
   ·
     rw [hα1] at h1

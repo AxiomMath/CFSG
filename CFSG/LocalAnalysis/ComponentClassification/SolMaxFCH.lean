@@ -20,7 +20,7 @@ open CFSG Subgroup Equiv
       J ⊔ FooteLit.oddCoreIn M = M →
     ∀ (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)), IsPermAction θ ρ →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
           IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
           IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9))) →
@@ -43,9 +43,9 @@ open CFSG Subgroup Equiv
       s ∈ normalizer (Q : Set X) → s * s = 1 →
       centralizer ({a} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X) →
       (∀ y ∈ Q, y * s = s * y → y ≠ 1 → ∀ hy : g * y * g⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).support.card) →
+        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).supportFinset.card) →
     ∀ hsN : s ∈ normalizer (M : Set X), ρ ⟨s, hsN⟩ * ρ ⟨s, hsN⟩ = 1 → ρ ⟨s, hsN⟩ ≠ 1 →
-      5 ≤ (ρ ⟨s, hsN⟩).support.card → False
+      5 ≤ (ρ ⟨s, hsN⟩).supportFinset.card → False
 
 theorem signalizerNineFusionCountInvolInput_of_reduced (h33 : Sol78.BalanceLemmaInput)
     (h35 : SignalizerLemma35) (hT13 : Sol76T13.SolomonThm13Simple)
@@ -108,7 +108,7 @@ theorem signalizerNineFusionCountInvolInput_of_reduced (h33 : Sol78.BalanceLemma
     S₀.inf_conj_eq_bot_of_mem h33 h35 hT13 hML hSch hMH hMpc hHN θ hsup hρ hQ₀K hQ₀2 hQ₀card
       htQ₀ hQ₀S hS₁H hS₁2 hCQ₀ hyS hyQ hyx
   have hNoA9 : ∀ (x : X) (hx : x ∈ M), x * x = 1 →
-      (ρ ⟨x, le_normalizer hx⟩).support.card = 4 → ∀ K : Subgroup X,
+      (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 → ∀ K : Subgroup X,
       K ≤ centralizer ({x} : Set X) → IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
       IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9)) :=
     fun x hx hx2 hx4 K hKC hKpc => ⟨fun θK => S₀.false_of_isPComponent_centralizer_of_four h33 h35
@@ -169,7 +169,7 @@ theorem signalizerNineFusionCountInvolInput_of_reduced (h33 : Sol78.BalanceLemma
   have hCa₀ : centralizer ({c a} : Set X) ≤ H := hCQ₀ (c a) ha₀ (by rw [MulEquiv.orderOf_eq, hao])
   have hd4 : ∀ y ∈ Q₀, y * c s = c s * y → y ≠ 1 →
       ∀ hy : c g * y * (c g)⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨c g * y * (c g)⁻¹, hy⟩).support.card := fun y hy hys hy1 hyN =>
+        6 ≤ (ρ ⟨c g * y * (c g)⁻¹, hy⟩).supportFinset.card := fun y hy hys hy1 hyN =>
     S₀.six_le_card_support_of_commute h33 h35 hT13 hML hSch hMH hMpc hJM hHN hsup θ hρ hQ₀K hQ₀2
       hQ₀card htQ₀ hQ₀S hS₁H hS₁2 hCQ₀ hs₀S hs₀Q ha₀ hgs₀ hs₀2 hy hys hy1 hyN
   have hs₀N : c s ∈ normalizer (M : Set X) := hHN (hS₁H hs₀S)
@@ -190,9 +190,9 @@ theorem signalizerNineFusionCountInvolInput_of_reduced (h33 : Sol78.BalanceLemma
     calc ρ ⟨s, hsN⟩ = ρ ⟨h, hhN⟩ * ((ρ ⟨h, hhN⟩)⁻¹ * ρ ⟨s, hsN⟩ * ρ ⟨h, hhN⟩) *
         (ρ ⟨h, hhN⟩)⁻¹ := by group
       _ = 1 := by rw [h1]; group
-  have h5₀ : 5 ≤ (ρ ⟨c s, hs₀N⟩).support.card := by
+  have h5₀ : 5 ≤ (ρ ⟨c s, hs₀N⟩).supportFinset.card := by
     rw [hkey]
-    have h1 := Perm.card_support_conj (σ := (ρ ⟨h, hhN⟩)⁻¹) (τ := ρ ⟨s, hsN⟩)
+    have h1 := Perm.card_supportFinset_conj (σ := (ρ ⟨h, hhN⟩)⁻¹) (τ := ρ ⟨s, hsN⟩)
     rw [inv_inv] at h1
     rw [h1]
     exact h5

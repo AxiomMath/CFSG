@@ -12,10 +12,6 @@ open Subgroup
 
 section Arith
 
-theorem odd_dvd_of_dvd_two_pow_mul {n m : ℕ} (e : ℕ) (hn : Odd n) (h : n ∣ 2 ^ e * m) :
-    n ∣ m :=
-  Nat.Coprime.dvd_of_dvd_mul_left (Nat.Coprime.pow_right e hn.coprime_two_right) h
-
 end Arith
 
 section Counting
@@ -206,43 +202,6 @@ end Lifting
 section Normalizers
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_inf {g : G} {K L : Subgroup G} (hK : g ∈ normalizer (K : Set G))
-    (hL : g ∈ normalizer (L : Set G)) : g ∈ normalizer ((K ⊓ L : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hK hL ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hK x, hL x]
-
-theorem mem_normalizer_centralizer_of_commute {g z : G} (h : g * z = z * g) :
-    g ∈ normalizer ((centralizer ({z} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  simp only [Set.mem_singleton_iff, forall_eq]
-  have hz : g * z * g⁻¹ = z := by
-    rw [h]
-    group
-  have e1 : z * (g * x * g⁻¹) = g * (z * x) * g⁻¹ := by
-    calc z * (g * x * g⁻¹) = (g * z * g⁻¹) * (g * x * g⁻¹) := by rw [hz]
-      _ = g * (z * x) * g⁻¹ := by group
-  have e2 : g * x * g⁻¹ * z = g * (x * z) * g⁻¹ := by
-    calc g * x * g⁻¹ * z = (g * x * g⁻¹) * (g * z * g⁻¹) := by rw [hz]
-      _ = g * (x * z) * g⁻¹ := by group
-  constructor
-  · intro hx
-    rw [e1, e2, hx]
-  · intro hx
-    rw [e1, e2] at hx
-    exact mul_left_cancel (mul_right_cancel hx)
-
-theorem card_map_subtype_eq (F : Subgroup G) (K : Subgroup F) :
-    Nat.card (K.map F.subtype) = Nat.card K :=
-  Subgroup.card_map_of_injective F.subtype_injective
-
-theorem mem_normalizer_of_normal {F : Subgroup G} [F.Normal] (g : G) :
-    g ∈ normalizer (F : Set G) := by
-  rw [Subgroup.normalizer_eq_top]
-  exact Subgroup.mem_top g
 
 end Normalizers
 

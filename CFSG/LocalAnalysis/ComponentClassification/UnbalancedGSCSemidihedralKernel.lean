@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCCentralTwo
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSABasic
 public import CFSG.CharacterTheory.Semidihedral.CentralQuotients
 public import CFSG.GroupTheory.QuaternionCentralizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -33,9 +35,9 @@ theorem center_quotient_center_eq_bot [Group.IsPerfect A] : center (A ⧸ center
       change QuotientGroup.mk' _ w * QuotientGroup.mk' _ x = QuotientGroup.mk' _ x *
         QuotientGroup.mk' _ w at this
       rw [← this, mul_inv_cancel_right]
-  have h1 := CFSG.LocalAnalysis.ComponentInitial.perfect_central_quotient_automorphism_faithful
+  have h1 := PerfectAutomorphisms.centerQuotientHom_injective
     A (h.trans (map_one _).symm)
-  have hx : x ∈ center A := (conj_eq_one_iff_mem_center x).mp h1
+  have hx : x ∈ center A := (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center x).mp h1
   rw [mem_bot]
   exact (QuotientGroup.eq_one_iff x).mpr hx
 
@@ -138,7 +140,7 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
     (hPSD : Nonempty (P ≃* SemidihedralGroup n)) :
     P ⊓ L = D ∧
     (∃ S : Sylow 2 ↥(L ⊔ P), (S : Subgroup ↥(L ⊔ P)) = P.subgroupOf (L ⊔ P)) ∧
-    (⟨z, mem_sup_left hzL⟩ : ↥(L ⊔ P)) ∈ center ↥(L ⊔ P) ∧
+    (⟨z, Subgroup.mem_sup_left hzL⟩ : ↥(L ⊔ P)) ∈ center ↥(L ⊔ P) ∧
     ((O.map L.subtype).subgroupOf (L ⊔ P)).Normal ∧
     (∀ (h : ↥(L ⊔ P)) (l x : L), (x : X) = h * l * h⁻¹ →
       alphaH L O P h ((l : L ⧸ O) : CentralQuot L O) = ((x : L ⧸ O) : CentralQuot L O)) ∧
@@ -155,12 +157,12 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
     Nat.card ((P.subgroupOf (L ⊔ P)).map (alphaH L O P)) = 2 ^ (n - 1) ∧
     (∃ αbar : ↥(L ⊔ P) ⧸ (O.map L.subtype).subgroupOf (L ⊔ P) →* MulAut (CentralQuot L O),
       (∀ h : ↥(L ⊔ P), αbar h = alphaH L O P h) ∧
-      αbar.ker = zpowers ((⟨z, mem_sup_left hzL⟩ : ↥(L ⊔ P)) :
+      αbar.ker = zpowers ((⟨z, Subgroup.mem_sup_left hzL⟩ : ↥(L ⊔ P)) :
         ↥(L ⊔ P) ⧸ (O.map L.subtype).subgroupOf (L ⊔ P)) ∧
-      zpowers ((⟨z, mem_sup_left hzL⟩ : ↥(L ⊔ P)) :
+      zpowers ((⟨z, Subgroup.mem_sup_left hzL⟩ : ↥(L ⊔ P)) :
         ↥(L ⊔ P) ⧸ (O.map L.subtype).subgroupOf (L ⊔ P)) ≤
           center (↥(L ⊔ P) ⧸ (O.map L.subtype).subgroupOf (L ⊔ P)) ∧
-      Nat.card (zpowers ((⟨z, mem_sup_left hzL⟩ : ↥(L ⊔ P)) :
+      Nat.card (zpowers ((⟨z, Subgroup.mem_sup_left hzL⟩ : ↥(L ⊔ P)) :
         ↥(L ⊔ P) ⧸ (O.map L.subtype).subgroupOf (L ⊔ P))) = 2) ∧
     (∃ S : Sylow 2 (↥(L ⊔ P) ⧸ (O.map L.subtype).subgroupOf (L ⊔ P)),
       (S : Subgroup _) = (P.subgroupOf (L ⊔ P)).map
@@ -197,7 +199,7 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
     exact this.symm
   have hD0 : 0 < Nat.card D := Nat.card_pos
   have hHcard : Nat.card (L ⊔ P : Subgroup X) = 2 * Nat.card L := by
-    have := CFSG.ComponentClassification.UnbalancedGS.AHelpers.card_sup_mul_card_inf L P
+    have := LocalAnalysis.WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer L P
       hPN.out
     rw [inf_comm, hPL, hPcard] at this
     have h2 : Nat.card (L ⊔ P : Subgroup X) * Nat.card D = (2 * Nat.card L) * Nat.card D := by
@@ -249,9 +251,9 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
     rw [mem_centralizer_singleton_iff]
     exact congrArg Subtype.val (mem_center_iff.mp hzZ ⟨l, hl⟩)
   have hHz : L ⊔ P ≤ centralizer ({z} : Set X) := sup_le hLz hPz
-  have hzH : (⟨z, mem_sup_left hzL⟩ : ↥(L ⊔ P)) ∈ center ↥(L ⊔ P) :=
+  have hzH : (⟨z, Subgroup.mem_sup_left hzL⟩ : ↥(L ⊔ P)) ∈ center ↥(L ⊔ P) :=
     mem_center_iff.mpr fun h => Subtype.ext (mem_centralizer_singleton_iff.mp (hHz h.2))
-  have hαL : ∀ l : L, α ⟨l, mem_sup_left l.2⟩ =
+  have hαL : ∀ l : L, α ⟨l, Subgroup.mem_sup_left l.2⟩ =
       MulAut.conj ((l : L ⧸ O) : CentralQuot L O) := by
     intro l
     refine MulEquiv.ext fun t => ?_
@@ -265,10 +267,10 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
   have hmap : (O ⊔ zpowers (⟨z, hzL⟩ : L)).map L.subtype = O.map L.subtype ⊔ zpowers z := by
     rw [Subgroup.map_sup, MonoidHom.map_zpowers]
     rfl
-  have hkerL : ∀ l : L, α ⟨l, mem_sup_left l.2⟩ = 1 ↔
+  have hkerL : ∀ l : L, α ⟨l, Subgroup.mem_sup_left l.2⟩ = 1 ↔
       (l : X) ∈ O.map L.subtype ⊔ zpowers z := by
     intro l
-    rw [hαL, conj_eq_one_iff_mem_center, hTcenter, mem_bot, QuotientGroup.eq_one_iff, hZ,
+    rw [hαL, HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, hTcenter, mem_bot, QuotientGroup.eq_one_iff, hZ,
       mk_mem_zpowers_iff_of_center O l ⟨z, hzL⟩ hzZ, ← hmap]
     exact (mem_map_iff_mem L.subtype_injective).symm
   have hOXL : O.map L.subtype ⊔ zpowers z ≤ L := sup_le (map_subtype_le _) (zpowers_le.mpr hzL)
@@ -290,7 +292,7 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
       have h2 : D.relIndex (D ⊔ zpowers g) ≠ 1 := by
         rw [Ne, relIndex_eq_one]
         intro h
-        exact hgD (h (mem_sup_right (mem_zpowers g)))
+        exact hgD (h (Subgroup.mem_sup_right (mem_zpowers g)))
       have h3 : (D ⊔ zpowers g).relIndex P = 1 := by
         rcases (Nat.dvd_prime Nat.prime_two).mp ⟨_, h1.symm⟩ with h | h
         · exact absurd h h2
@@ -346,13 +348,13 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hP2
     rw [hk]
     exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hOodd)
-  have hαP : ∀ p : P, α ⟨p, mem_sup_right p.2⟩ = 1 ↔ (p : X) ∈ zpowers z := by
+  have hαP : ∀ p : P, α ⟨p, Subgroup.mem_sup_right p.2⟩ = 1 ↔ (p : X) ∈ zpowers z := by
     intro p
     constructor
     · intro h1
-      set g : normalizer (L : Set X) := ⟨p, hHN (mem_sup_right p.2)⟩ with hg
+      set g : normalizer (L : Set X) := ⟨p, hHN (Subgroup.mem_sup_right p.2)⟩ with hg
       have h2 : descendHom O (L.normalizerMonoidHom g) = 1 := by
-        apply CFSG.LocalAnalysis.ComponentInitial.perfect_central_quotient_automorphism_faithful
+        apply PerfectAutomorphisms.centerQuotientHom_injective
           (L ⧸ O)
         rw [map_one]
         exact h1
@@ -375,7 +377,7 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
     · intro hz
       obtain ⟨k, hk⟩ := hz
       have hpL : (p : X) ∈ L := hk ▸ zpow_mem hzL k
-      exact (hkerL ⟨p, hpL⟩).mpr (mem_sup_right ⟨k, hk⟩)
+      exact (hkerL ⟨p, hpL⟩).mpr (Subgroup.mem_sup_right ⟨k, hk⟩)
   have hkerP : (α.comp (inclusion (le_sup_right : P ≤ L ⊔ P))).ker =
       (zpowers z).subgroupOf P := by
     ext p
@@ -391,7 +393,7 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
     · rintro ⟨t, rfl⟩
       obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective t
       obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective w
-      exact ⟨⟨v, mem_sup_left v.2⟩, mem_subgroupOf.mpr v.2, hαL v⟩
+      exact ⟨⟨v, Subgroup.mem_sup_left v.2⟩, mem_subgroupOf.mpr v.2, hαL v⟩
   have hzO : (⟨z, hzL⟩ : L) ∉ O := by
     intro h
     have h1 : orderOf (⟨z, hzL⟩ : L) ∣ Nat.card O := Subgroup.orderOf_dvd_natCard O h
@@ -417,7 +419,7 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
       (MulAut.conj : CentralQuot L O →* MulAut (CentralQuot L O)) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro x hx
-    rw [MonoidHom.mem_ker, conj_eq_one_iff_mem_center, hTcenter] at hx
+    rw [MonoidHom.mem_ker, HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, hTcenter] at hx
     exact hx
   have hInncard : Nat.card (MulAut.conj : CentralQuot L O →* MulAut (CentralQuot L O)).range =
       Nat.card (CentralQuot L O) :=
@@ -494,7 +496,7 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
       apply disjoint_of_coprime_natCard
       rw [card_map_of_injective L.subtype_injective, Nat.card_zpowers, hz2]
       exact Nat.coprime_two_right.mpr hOodd
-    have := card_sup_mul_card_inf_of_commute _ _ hcomm
+    have := k3_card_sup_mul_card_inf _ _ hcomm
     rw [hinf, card_bot, mul_one, card_map_of_injective L.subtype_injective, Nat.card_zpowers,
       hz2] at this
     rw [this]
@@ -526,8 +528,8 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
     rw [hkerα, hON]
     intro h hh
     rw [mem_subgroupOf] at hh ⊢
-    exact mem_sup_left hh
-  set zH : ↥(L ⊔ P) := ⟨z, mem_sup_left hzL⟩ with hzHdef
+    exact Subgroup.mem_sup_left hh
+  set zH : ↥(L ⊔ P) := ⟨z, Subgroup.mem_sup_left hzL⟩ with hzHdef
   have hzON : zH ∉ ON := by
     intro h
     rw [hON, mem_subgroupOf] at h
@@ -556,7 +558,7 @@ theorem semidihedral_quaternion_odd_quotient_action_kernel {X : Type*} [Group X]
       (h : ↥(L ⊔ P) ⧸ ON) ∈ zpowers (zH : ↥(L ⊔ P) ⧸ ON) := by
     intro h
     rw [mk_mem_zpowers_iff_of_center ON h zH hzH,
-      subgroupOf_sup ((map_subtype_le _).trans le_sup_left) (zpowers_le.mpr (mem_sup_left hzL)),
+      subgroupOf_sup ((map_subtype_le _).trans le_sup_left) (zpowers_le.mpr (Subgroup.mem_sup_left hzL)),
       hzz]
   refine ⟨hPL, ⟨hPHp.toSylow (by rw [hPHidx]; exact hSidx), rfl⟩, hzH, inferInstance,
     alphaH_mk L O P, hkerα, hαLrange, hBidx, hCD, hkerP, ⟨hαPp.toSylow hαPBidx, rfl⟩, ?_, ?_,

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.B1MoreElevenA
 public import CFSG.Quasithin.Background.A3Structure36ABasic
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -38,11 +39,6 @@ theorem cjSub_cjSub_mul (s t : G) (K : Subgroup G) : cjSub s (cjSub t K) = cjSub
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem cjSub_mem_cComp_of_mem {H K : Subgroup G} (hK : K ∈ cComp H) {g : G} (hg : g ∈ H) :
-    cjSub g K ∈ cComp H :=
-  map_conj_mem_cComp hK hg
-
 theorem oTwoUpper_le_conjClosure {K T H : Subgroup G} (hT : IsPGroup 2 T) (hHK : H = K ⊔ T) :
     oTwoUpper H ≤ conjClosure K T := by
   refine oTwoUpper_le_of_pow_mem ?_
@@ -59,7 +55,7 @@ theorem oTwoUpper_le_conjClosure {K T H : Subgroup G} (hT : IsPGroup 2 T) (hHK :
 theorem conjClosure_le_normalizer {K T H : Subgroup G} (hK : K ∈ cComp H) (hTH : T ≤ H) :
     conjClosure K T ≤ Subgroup.normalizer (K : Set G) := by
   refine conjClosure_le fun h hh z hz => ?_
-  have h1 : cjSub h K ∈ cComp H := cjSub_mem_cComp_of_mem hK (hTH hh)
+  have h1 : cjSub h K ∈ cComp H := E2.cjSub_mem_cComp hK (hTH hh)
   refine le_normalizer_of_mem_cComp hK h1 ?_
   rw [mem_cjSub]
   have : h⁻¹ * (h * z * h⁻¹) * h = z := by group
@@ -101,6 +97,6 @@ theorem eq_sup_cjSub {K T H : Subgroup G} (hK : K ∈ cComp H) (hHK : H = K ⊔ 
       (Subgroup.mem_sup_right hs)
     have h3 : s⁻¹ * (s * k * s⁻¹) * s = k := by group
     rwa [h3] at h2
-  · exact sup_le (le_of_mem_cComp (cjSub_mem_cComp_of_mem hK (hTH hs))) hTH
+  · exact sup_le (le_of_mem_cComp (E2.cjSub_mem_cComp hK (hTH hs))) hTH
 
 end CFSG.Quasithin.F146Field.Case1

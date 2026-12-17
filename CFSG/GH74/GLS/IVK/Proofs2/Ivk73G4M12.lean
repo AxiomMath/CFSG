@@ -2,9 +2,12 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4FamOf
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvSym
-public import Certificates.Certificate5156
 public import Certificates.Certificate5150
 public import CFSG.GH74.Generic.S45.LEvSporM12Spec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.GH74.M12Q2F
+public import Certificates.Data.GH74IvkCentM12
+public meta import Certificates.Data.GH74IvkCentM12
 
 public section
 
@@ -38,7 +41,7 @@ theorem m12_cent_Ka :
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hC2A, hKa, -, -⟩ := Certificates.certificate5150
   obtain ⟨-, -, -, hKrep⟩ := m12_Ka_facts hC2A hKa
-  have h56 := Certificates.certificate5156
+  have h56 := CertificateChecks.KernelGH74.M12Q2.m12CentKa_ok
   simp only [Certificates.IvkCent.m12CentKaOK, Bool.and_eq_true] at h56
   obtain ⟨⟨hen, hinv⟩, hall⟩ := h56
   have hEC := m12_C2B_enums hen
@@ -51,7 +54,7 @@ theorem m12_cent_Ka :
     Subgroup.subset_closure ⟨m12KaB, List.mem_toArray.2 hKaB, rfl⟩
   have hmemA1 : tp 24 m12AT ∈ Subgroup.closure (tp 24 '' {x | x ∈ m12KaGens.toArray}) :=
     Subgroup.subset_closure ⟨m12AT, List.mem_toArray.2 hA1, rfl⟩
-  have hA1eq : tp 24 m12AT = m12A1 := rep_unique hrepA1 (rep_toTable hn _)
+  have hA1eq : tp 24 m12AT = m12A1 := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hrepA1 (rep_toTable hn _)
   have hxA1 : x ∈ autModel ⊓ Subgroup.centralizer ({m12A1} : Set (Equiv.Perm (Fin 24))) := by
     refine Subgroup.mem_inf.2 ⟨hxW, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff, ← hA1eq]
@@ -65,18 +68,11 @@ theorem m12_cent_Ka :
   have hZ : Rep 24 m12ZT (blockHom (permZ, permZ)) := rep_toTable hn _
   have hS : Rep 24 m12ST m12Sigma := rep_toTable hn _
   rcases h1 with ((h1 | h1) | h1) | h1
-  · exact Or.inl ((tblEq_iff_eq hTx (Rep.idT hn)).1 h1)
-  · exact Or.inr (Or.inl ((tblEq_iff_eq hTx hZ).1 h1))
-  · exact Or.inr (Or.inr (Or.inl ((tblEq_iff_eq hTx hS).1 h1)))
-  · exact Or.inr (Or.inr (Or.inr ((tblEq_iff_eq hTx (Rep.compT hS hZ)).1 h1)))
+  · exact Or.inl ((KS.Tbl.tblEq_iff_eq hTx (Rep.idT hn)).1 h1)
+  · exact Or.inr (Or.inl ((KS.Tbl.tblEq_iff_eq hTx hZ).1 h1))
+  · exact Or.inr (Or.inr (Or.inl ((KS.Tbl.tblEq_iff_eq hTx hS).1 h1)))
+  · exact Or.inr (Or.inr (Or.inr ((KS.Tbl.tblEq_iff_eq hTx (Rep.compT hS hZ)).1 h1)))
 
-
-theorem card_subgroup_le_of_forall_mem {G : Type*} [Group G] (S : Subgroup G) (F : Finset G)
-    (h : ∀ s ∈ S, s ∈ F) : Nat.card ↥S ≤ F.card := by
-  calc Nat.card ↥S ≤ Nat.card ↥(F : Set G) :=
-        Nat.card_le_card_of_injective (fun s : ↥S => (⟨s.1, h s.1 s.2⟩ : ↥(F : Set G)))
-          (fun a b hab => Subtype.ext (by simpa using congrArg Subtype.val hab))
-    _ = F.card := Nat.card_eq_finsetCard F
 
 theorem card_centralizerIn_of_outer {G : Type*} [Group G] [Finite G] {N H : Subgroup G}
     (hHN : H ≤ N) (hcard : Nat.card ↥N = 2 * Nat.card ↥H) {t v : G} (hv : v ∈ N) (hvH : v ∉ H)
@@ -154,7 +150,7 @@ theorem m12_model :
       have hcardt : Nat.card ↥(centralizerIn blockGroup t) = 192 := by
         rw [hδ, GHInv.card_centralizerIn_conj_of_norm (hnormW c hc) (hnormW' c hc)]
         exact hcentA
-      exact GHInv.NoU2Comp.of_solvable (GHInv.isSolvable_of_card_dvd_two_pow_mul_three_pow
+      exact GHInv.NoU2Comp.of_solvable (HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three
         (a := 6) (b := 1) (by rw [hcardt]; norm_num))
     · exact Or.inl ⟨c, hc, hδ⟩
     · exfalso
@@ -178,7 +174,7 @@ theorem ivk73_m12 :
   have hZD := m12_tZ_mem
   obtain ⟨hcardN, hKbar, hb1, hb2⟩ := h.of_model m12_model θ (b₁ := 4) (b₂ := 2)
     (fun S hSW hSc _ => by
-      refine (card_subgroup_le_of_forall_mem S
+      refine (card_le_of_forall_mem S
         {1, blockHom (permZ, permZ), m12Sigma, m12Sigma * blockHom (permZ, permZ)} ?_).trans
         Finset.card_le_four
       intro s hs
@@ -189,7 +185,7 @@ theorem ivk73_m12 :
       · exact Or.inr (Or.inr (Or.inl h1))
       · exact Or.inr (Or.inr (Or.inr h1)))
     (fun S hSP hSc => by
-      refine (card_subgroup_le_of_forall_mem S {1, blockHom (permZ, permZ)} ?_).trans
+      refine (card_le_of_forall_mem S {1, blockHom (permZ, permZ)} ?_).trans
         Finset.card_le_two
       intro s hs
       simp only [Finset.mem_insert, Finset.mem_singleton]

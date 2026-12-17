@@ -131,7 +131,7 @@ private theorem r90p2_le_centOverO2 {G : Type} [Group G] [Finite G] {J N R H K :
     (hcore : pCoreOf 2 (perfInter890 J N) = perfInter890 J N ⊓ pCoreOf 2 J) :
     R ≤ F08.CentOverO2 H (perfInter890 J N) := by
   intro r hr
-  rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff]
+  rw [PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410]
   refine ⟨hRH hr, fun k hk => ?_⟩
   have hrn : r ∈ normalizer (perfInter890 J N : Set G) := hXnorm (hRH hr)
   have hrk : r * k * r⁻¹ ∈ perfInter890 J N :=
@@ -188,7 +188,7 @@ theorem r890_lemma5b1Syl : Lemma5b1Syl_890 := by
     r90p2_le_centOverO2 hJ hRmax.2.2.1 hRJ hRmax.2.1 hRmax.1 hXnorm
       (r890_perfInter_le_left J N) hcoreKN
   exact r90p2_isSylow_of_maximal hRmax.2.1 hRC
-    (fun x hx => (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hx).1)
+    (fun x hx => (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1)
     hKNX hKKN hRmax.2.2.2
 
 open CFSG.LocalAnalysis.UniquenessCase.UC22 in
@@ -196,10 +196,10 @@ theorem r890_lemma41 : Lemma41_890 := by
   intro G _ _ D L P J Y n c hKJ _ R hR
   have hRJ : R ≤ Subgroup.normalizer (J : Set G) := hR.1.trans c.normal_J
   have hRC : R ≤ F08.CentOverO2 D.M J := fun r hr =>
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.2
+    PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.2
       ⟨hR.1 hr, fun j hj => r90p2_commutator_mem_pCoreOf hKJ hRJ hR.2.2.1 hR.2.1 r hr j hj⟩
   exact r90p2_isSylow_of_maximal hR.2.1 hRC
-    (fun x hx => (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hx).1)
+    (fun x hx => (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1)
     (CFSG.LocalAnalysis.GLTheoremA.I142N.isSubnormal_le c.memJ.1)
     (r890_perfInter_le_left _ _) hR.2.2.2
 
@@ -248,7 +248,7 @@ private theorem r90p5a_pCoreOf_le_centOverO2 {G : Type} [Group G] [Finite G] {M 
       Subgroup.inf_normalizer_le_normalizer_inf ⟨hJQ hj, Subgroup.le_normalizer hj⟩
   intro x hx
   have hxM : x ∈ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M hx
-  refine CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.2
+  refine PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.2
     ⟨hxM, fun j hj => hW ⟨?_, ?_⟩⟩
   · have h1 : j * x⁻¹ * j⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.1 (hJQ hj) x⁻¹).1 (Q.inv_mem hx)
     have h2 := Q.mul_mem hx h1
@@ -263,7 +263,7 @@ private theorem r90p5a_pCoreOf_le {G : Type} [Group G] [Finite G] {M J R : Subgr
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hCM : F08.CentOverO2 M J ≤ M := fun x hx =>
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.1 hx).1
+    (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.1 hx).1
   have hS := hR.inf_of_le_normalizer (r90p5a_pCoreOf_le_centOverO2 hJM hMJ)
     (hCM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
   have hEq := hS.eq_of_le inf_le_right le_rfl (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M)
@@ -276,10 +276,10 @@ theorem r890_puSetup : PUSetup_890 := by
   have hLM : L ≤ D.M := CFSG.LocalAnalysis.GLTheoremA.I142N.isSubnormal_le c.set880.mem.1
   have hJM : J ≤ D.M := CFSG.LocalAnalysis.GLTheoremA.I142N.isSubnormal_le c.memJ.1
   have hLC : L ≤ F08.CentOverO2 D.M J := fun l hl =>
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.2
+    PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.2
       ⟨hLM hl, fun j hj => (hLJ (Subgroup.commutator_mem_commutator hl hj)).2⟩
   have hCM : F08.CentOverO2 D.M J ≤ D.M := fun x hx =>
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.1 hx).1
+    (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.1 hx).1
   have hRC := hR.le
   have hLRM : L ⊔ R ≤ D.M := sup_le hLM (hRC.trans hCM)
   refine ⟨hR.of_le le_sup_right (sup_le hLC hRC), ?_, ?_⟩

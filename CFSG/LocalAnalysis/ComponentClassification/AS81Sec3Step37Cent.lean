@@ -1,6 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step37Syl
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map_3
 
 public section
 
@@ -35,19 +44,9 @@ variable {G : Type} [Group G]
 
 variable {A H : Type*} [Group A] [Group H]
 
-theorem map_eq_of_forall_mem_act (α : A →* MulAut H) (N : Subgroup H)
-    (hN : ∀ a : A, ∀ n ∈ N, α a n ∈ N) (a : A) : N.map ((α a : H ≃* H) : H →* H) = N := by
-  apply le_antisymm
-  · rintro _ ⟨n, hn, rfl⟩
-    exact hN a n hn
-  · intro n hn
-    refine ⟨α a⁻¹ n, hN a⁻¹ n hn, ?_⟩
-    change α a (α a⁻¹ n) = n
-    rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
-
 @[expose] noncomputable def quotientConjAction (α : A →* MulAut H) (N : Subgroup H) [N.Normal]
     (hN : ∀ a : A, ∀ n ∈ N, α a n ∈ N) : A →* MulAut (H ⧸ N) where
-  toFun a := QuotientGroup.congr N N (α a) (map_eq_of_forall_mem_act α N hN a)
+  toFun a := QuotientGroup.congr N N (α a) (Semidihedral.Principal.CoprimeFixedPoint.map_eq α N hN a)
   map_one' := by
     refine MulEquiv.ext fun q => ?_
     induction q using QuotientGroup.induction_on with
@@ -184,7 +183,7 @@ theorem le_pPrimeCore_sup_zpowers {H : Type*} [Group H] [Finite H] {z : H}
       orderOf_injective Y.subtype Y.subtype_injective y]
     exact (hMiff y).mp hy
   have hMO : M.map Y.subtype ≤ pPrimeCore 2 H := by
-    rw [← AS76b.assemblyOddCore_eq_pPrimeCore]
+    rw [← Assembly.Dichotomy.oddCore_eq_pPrimeCore]
     refine AS76b.le_assemblyOddCore hMn ?_
     rw [card_map_of_injective Y.subtype_injective, hMcard]
     exact hm
@@ -193,7 +192,7 @@ theorem le_pPrimeCore_sup_zpowers {H : Type*} [Group H] [Finite H] {z : H}
   change n * w = ⟨y, hy⟩ at hnw
   have hy' : y = (n : H) * (w : H) := (congrArg Subtype.val hnw).symm
   rw [hy']
-  refine mul_mem (mem_sup_right ?_) (mem_sup_left (hMO ⟨w, hw, rfl⟩))
+  refine mul_mem (Subgroup.mem_sup_right ?_) (Subgroup.mem_sup_left (hMO ⟨w, hw, rfl⟩))
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hn
   exact ⟨k, by simp [hz']⟩
 
@@ -203,18 +202,6 @@ section B0
 
 variable {G : Type} [Group G] [Finite G] {A A₁ R : Subgroup G} {g : G} {E F : Subgroup G}
   {x : G} {Zs P T Q B₀ : Subgroup G} {z y : G}
-
-theorem commutatorElement_mul_central_central {M : Type*} [Group M] {a b u v : M}
-    (hu : ∀ m : M, u * m = m * u) (hv : ∀ m : M, v * m = m * v) : ⁅a * u, b * v⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * u * (b * v) * (a * u)⁻¹ * (b * v)⁻¹ = a * (u * b) * v * u⁻¹ * a⁻¹ * v⁻¹ * b⁻¹ := by
-        group
-    _ = a * (b * u) * v * u⁻¹ * a⁻¹ * v⁻¹ * b⁻¹ := by rw [hu b]
-    _ = a * b * (u * v) * u⁻¹ * a⁻¹ * v⁻¹ * b⁻¹ := by group
-    _ = a * b * (v * u) * u⁻¹ * a⁻¹ * v⁻¹ * b⁻¹ := by rw [hu v]
-    _ = a * b * (v * a⁻¹) * v⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * v) * v⁻¹ * b⁻¹ := by rw [hv a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem perfect_B₀_and_T_le_of_hom
     (hS : Sec3Suz G A A₁ R g E F x Zs P T Q B₀ z y)
@@ -389,7 +376,7 @@ theorem oddCoreIn_le_centralizer_Q₀
   have hEP : E ≤ P := hSz.P_cE.symm.le.trans inf_le_left
   have hEO : E ≤ normalizer (O : Set G) := fun e he =>
     AS76b.normalizer_le_normalizer_oddCoreIn C
-      (mem_normalizer_centralizer (hSz.T_Q (hSz.P_le (hEP he))))
+      (mem_normalizer_centralizer_of_mem_normalizer (hSz.T_Q (hSz.P_le (hEP he))))
   obtain ⟨X, hOX, hX⟩ := Finite.exists_le_maximal
     (p := fun Y : Subgroup G => Odd (Nat.card Y) ∧ E ≤ normalizer (Y : Set G)) ⟨hOodd, hEO⟩
   obtain ⟨hXsyl, hXeq⟩ := h17 G A A₁ R g E F x hS X hX
@@ -438,7 +425,7 @@ theorem oddCoreIn_le_centralizer_Q₀
   have hwX : w ∈ ((X : Subgroup G) : Set G) := hOX hw
   rw [hXeq, coe_mul_of_left_le_normalizer_right _ _ (inf_le_right.trans hAN), Set.mem_mul] at hwX
   obtain ⟨a, ha, k, hk, hak⟩ := hwX
-  have hkA : k ∈ centralizer (A : Set G) := AS76b.oddCoreIn_le _ hk
+  have hkA : k ∈ centralizer (A : Set G) := Asc76X.oddCoreIn_le _ hk
   have hqA : q ∈ A := hDA (hQ₀D hq)
   have hcA : w * q * w⁻¹ * q⁻¹ ∈ A := by
     have hkq : k * q * k⁻¹ = q := by
@@ -462,17 +449,6 @@ section GW
 
 variable {H : Type} [Group H] [Finite H]
 
-omit [Finite H] in
-theorem mem_of_two_pow_eq_one_of_odd_index {L : Subgroup H} [L.Normal] (hL : Odd L.index)
-    {h : H} {n : ℕ} (hh : h ^ 2 ^ n = 1) : h ∈ L := by
-  have h1 : (QuotientGroup.mk' L h) ^ 2 ^ n = 1 := by rw [← map_pow, hh, map_one]
-  have h2 : orderOf (QuotientGroup.mk' L h) ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h1
-  have h3 : orderOf (QuotientGroup.mk' L h) ∣ Nat.card (H ⧸ L) := orderOf_dvd_natCard _
-  rw [← index_eq_card] at h3
-  have hcop : Nat.Coprime (2 ^ n) L.index := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hL)
-  have h4 := orderOf_eq_one_iff.mp (Nat.dvd_one.mp (hcop.gcd_eq_one ▸ Nat.dvd_gcd h2 h3))
-  rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h4
-
 theorem map_mem_of_perfect_action
     {S : Subgroup H} (hS4 : Nat.card S = 4) (hSexp : ∀ s ∈ S, s * s = 1) {j : ℕ} (hj : Odd j)
     (hH : Nat.card H = 4 * j) (hcore : pPrimeCore 2 H = ⊥) {B : Type} [Group B] [Finite B]
@@ -486,7 +462,7 @@ theorem map_mem_of_perfect_action
     omega
   have hfac : (Nat.card H).factorization 2 = 2 := by
     rw [hH, Nat.factorization_mul (by norm_num) (by rintro rfl; exact absurd hj (by decide)),
-      Finsupp.add_apply, show (4 : ℕ) = 2 ^ 2 by norm_num,
+      add_apply, show (4 : ℕ) = 2 ^ 2 by norm_num,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (Nat.not_even_iff_odd.mpr hj ∘ even_iff_two_dvd.mpr)]
   let P₀ : Sylow 2 H := Sylow.ofCard S (by rw [hS4, hfac]; norm_num)
@@ -549,7 +525,7 @@ theorem map_mem_of_perfect_action
       have hj2 : j = 2 * (u * L'.index) := by linarith
       rw [hj2] at hj
       exact (Nat.not_odd_iff_even.mpr (even_two_mul _)) hj
-    have hSL' : S ≤ L' := fun s hs => mem_of_two_pow_eq_one_of_odd_index hL'i (n := 2) (by
+    have hSL' : S ≤ L' := fun s hs => mem_of_two_pow_eq_one_of_odd_index hL'i (k := 2) (by
       have h1 : (⟨s, hs⟩ : ↥S) ^ Nat.card S = 1 := pow_card_eq_one'
       rw [hS4] at h1
       simpa using congrArg Subtype.val h1)
@@ -706,7 +682,7 @@ theorem step37_iv
       simp only [coe_mul, pow_two] at h2
       exact h2.symm
     rwa [hQ.center_Q₀, hSz.Q_center] at h
-  have hBC : B₀ ≤ normalizer (C : Set G) := fun b hb => mem_normalizer_centralizer (hBQ hb)
+  have hBC : B₀ ≤ normalizer (C : Set G) := fun b hb => mem_normalizer_centralizer_of_mem_normalizer (hBQ hb)
   have hBz : B₀ ≤ centralizer ({z} : Set G) := by
     rw [hSz.B₀_eq]
     exact (commutator_le_self _).trans inf_le_right
@@ -730,8 +706,8 @@ theorem step37_iv
     have hcop : Nat.Coprime 2 (Nat.card Oc) := Nat.coprime_two_left.mpr hOcodd
     exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp (hcop.gcd_eq_one ▸ Nat.dvd_gcd h2 h1))
   have hN₀card : Nat.card N₀ = 2 * Nat.card Oc := by
-    have h := card_sup_mul_card_inf (H := Oc) (R := zpowers z')
-      (fun w _ => Sec3.mem_normalizer_of_normal inferInstance w)
+    have h := card_sup_mul_card_inf_ch62 (A := Oc) (C := zpowers z')
+      (fun w _ => normalizer_of_normal inferInstance w)
     rw [hOcz, card_bot, mul_one, Nat.card_zpowers, hz'2] at h
     rw [h, mul_comm]
   have hN₀2 : ∀ n ∈ N₀, ∀ m : ℕ, n ^ 2 ^ m = 1 → n ∈ zpowers z' := by
@@ -762,7 +738,7 @@ theorem step37_iv
     obtain ⟨o, ho, w, hw, rfl⟩ := mem_sup_of_normal_right.mp hn
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
     rw [map_mul, map_zpow, hαz]
-    refine mul_mem (mem_sup_left ?_) (mem_sup_right (zpow_mem (mem_zpowers z') k))
+    refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers z') k))
     have h1 : Oc.map ((α b : ↥C ≃* ↥C) : ↥C →* ↥C) = Oc :=
       characteristic_iff_map_eq.mp inferInstance (α b)
     rw [← h1]
@@ -774,7 +750,7 @@ theorem step37_iv
   set St : Subgroup (↥C ⧸ N₀) := Q₀'.map (QuotientGroup.mk' N₀) with hStdef
   have hSt4 : Nat.card St = 4 := by
     have hker : N₀ ⊓ Q₀' = zpowers z' := by
-      refine le_antisymm (fun n hn => ?_) (zpowers_le.mpr ⟨mem_sup_right (mem_zpowers z'),
+      refine le_antisymm (fun n hn => ?_) (zpowers_le.mpr ⟨Subgroup.mem_sup_right (mem_zpowers z'),
         mem_subgroupOf.mpr hzQ₀⟩)
       obtain ⟨m, hm⟩ := hQ₀2 ⟨(n : G), (mem_inf.mp hn).2⟩
       exact hN₀2 n (mem_inf.mp hn).1 m (Subtype.ext (by simpa using congrArg Subtype.val hm))
@@ -788,7 +764,7 @@ theorem step37_iv
     rintro _ ⟨q, hq, rfl⟩
     rw [← map_mul, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp (hsq (q : G) (mem_subgroupOf.mp hq))
-    refine mem_sup_right ⟨k, Subtype.ext ?_⟩
+    refine Subgroup.mem_sup_right ⟨k, Subtype.ext ?_⟩
     simpa [hz'] using hk
   obtain ⟨i, hi, hCi⟩ : ∃ i, Odd i ∧ Nat.card C = 8 * i := by
     obtain ⟨-, -, hdvd⟩ := isSylowOf_iff.mp hsyl
@@ -819,7 +795,7 @@ theorem step37_iv
       rw [← h]
       ring
     have hodd : Odd (Nat.card Oc * Nat.card Kt) := hOcodd.mul (Nat.coprime_two_left.mp hcop)
-    have hYle := le_pPrimeCore_sup_zpowers hz'c hz'2 this (hN₀Y (mem_sup_right (mem_zpowers z')))
+    have hYle := le_pPrimeCore_sup_zpowers hz'c hz'2 this (hN₀Y (Subgroup.mem_sup_right (mem_zpowers z')))
       hodd hYcard
     rw [← map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective N₀) Kt, ← hYdef]
     exact eq_bot_iff.mpr ((map_mono hYle).trans (QuotientGroup.map_mk'_self N₀).le)
@@ -845,7 +821,7 @@ theorem step37_iv
       rw [card_map_of_injective B₀.subtype_injective, hSz.q8.2.1] at h3
       omega
     have h4 := eq_of_normal_of_not_le hSz (map_subtype_le N)
-      (AS76b.le_normalizer_map_subtype_of_normal B₀ N) hNQ
+      (uc22s218_le_normalizer_map_subtype B₀ N) hNQ
     exact map_injective B₀.subtype_injective (by rw [h4, ← MonoidHom.range_eq_map, range_subtype])
   have hinv := map_mem_of_perfect_action hSt4 hStexp hjodd hj hcore Φ hT₁ hB
   have hconj : ∀ b ∈ B₀, ∀ q ∈ Q₀, b * q * b⁻¹ ∈ Q₀ := by
@@ -869,7 +845,7 @@ theorem step37_iv
     have hq₂ : (q₁ : G) * z ^ k ∈ Q₀ := mul_mem (mem_subgroupOf.mp hq₁) (zpow_mem hzQ₀ k)
     have hoO : (o : G) ∈ AS76b.oddCoreIn C := by
       show (o : G) ∈ (CFSG.Assembly.oddCore ↥C).map C.subtype
-      rw [AS76b.assemblyOddCore_eq_pPrimeCore]
+      rw [Assembly.Dichotomy.oddCore_eq_pPrimeCore]
       exact ⟨o, ho, rfl⟩
     obtain ⟨m, hm⟩ := hQ₀2 ⟨q, hq⟩
     have hqm : q ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
@@ -893,7 +869,7 @@ theorem step37_iv
     rw [he, ho', mul_one]
     exact hq₂
   have hBN : B₀ ≤ normalizer (Q₀ : Set G) := fun b hb =>
-    G2.mem_normalizer_of_conj (hconj b hb) fun q hq => by
+    mem_normalizer_of_both (hconj b hb) fun q hq => by
       simpa using hconj b⁻¹ (inv_mem hb) q hq
   have hTQ : ¬ T ≤ Q := fun h => by
     have h1 := card_le_of_le h
@@ -901,7 +877,7 @@ theorem step37_iv
     norm_num at h1
   have hNB : B₀ ⊓ centralizer (Q₀ : Set G) = B₀ :=
     eq_of_normal_of_not_le hSz inf_le_left
-      (fun b hb => mem_normalizer_inf (le_normalizer hb) (mem_normalizer_centralizer (hBN hb)))
+      (fun b hb => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hb) (mem_normalizer_centralizer_of_mem_normalizer (hBN hb)))
       (fun h => hTQ ((le_inf hTB (step37_i hQ)).trans h))
   rw [← hNB]
   exact inf_le_right

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4F1
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,24 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 section
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_centralizer_of_mem_normalizer614 {y a x : G}
-    (ha : a ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G))
-    (hx : x ∈ Subgroup.centralizer ({y} : Set G)) :
-    a * x * a⁻¹ ∈ Subgroup.centralizer ({y} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  have h1 : a⁻¹ * y * a ∈ Subgroup.zpowers y := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ha) y).mp
-      (Subgroup.mem_zpowers y)
-    simpa using this
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
-  have hxk : x * y ^ k = y ^ k * x := ((Commute.zpow_left hx.symm k).symm).eq
-  have e : y = a * y ^ k * a⁻¹ := by rw [hk]; group
-  calc a * x * a⁻¹ * y = a * x * a⁻¹ * (a * y ^ k * a⁻¹) := by rw [← e]
-    _ = a * (x * y ^ k) * a⁻¹ := by group
-    _ = a * (y ^ k * x) * a⁻¹ := by rw [hxk]
-    _ = a * y ^ k * a⁻¹ * (a * x * a⁻¹) := by group
-    _ = y * (a * x * a⁻¹) := by rw [← e]
 
 theorem exists_conj_le_of_conj_le_normalizer614 [Finite G] {N T E : Subgroup G} {y : G}
     (hNn : N.Normal) (hTs : IsSylowTwoOf T (N ⊔ T))
@@ -57,7 +42,7 @@ theorem exists_conj_le_of_conj_le_normalizer614 [Finite G] {N T E : Subgroup G} 
       ((N ⊔ T).inv_mem hg)
   have hEg2 : IsPGroup 2 (E.map (MulAut.conj g).toMonoidHom) :=
     (hTs.2.1.to_le hET).map _
-  obtain ⟨S, hS, hES⟩ := EscapingLocal.exists_isSylowTwoOf_ge hEgM hEg2
+  obtain ⟨S, hS, hES⟩ := Loc442Q.exists_sylowTwo_ge hEgM hEg2
   obtain ⟨c, hcM, hSc⟩ := hTsM.exists_conj hS
   have hcg : c⁻¹ * g ∈ N ⊔ T := (N ⊔ T).mul_mem ((N ⊔ T).inv_mem (hMNT hcM)) hg
   have hcg' : (c⁻¹ * g)⁻¹ ∈ ((N ⊔ T : Subgroup G) : Set G) := (N ⊔ T).inv_mem hcg
@@ -151,13 +136,6 @@ theorem eq_one_of_mem_zpowers_of_pow_two614 {y c : G} (hy : y ^ 5 = 1)
   have hd1 : orderOf c ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
   have hd2 : orderOf c ∣ 5 := orderOf_dvd_of_pow_eq_one h5
   have hcop : Nat.Coprime (2 ^ k) 5 := Nat.Coprime.pow_left _ (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hd1 hd2)
-
-theorem eq_one_of_pow_two_of_odd614 {p : G} {k m : ℕ} (hk : p ^ 2 ^ k = 1) (hm : p ^ m = 1)
-    (hmo : Odd m) : p = 1 := by
-  have hd1 : orderOf p ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hd2 : orderOf p ∣ m := orderOf_dvd_of_pow_eq_one hm
-  have hcop : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hmo)
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hd1 hd2)
 
 theorem exists_eq_zpowers_of_relIndex_five614 [Finite G] {N T X : Subgroup G}
@@ -371,26 +349,6 @@ section
 
 variable {G₁ G₂ : Type*} [Group G₁] [Group G₂]
 
-theorem isSylowTwoOf_map_mulEquiv614 (Ψ : G₁ ≃* G₂) {S H : Subgroup G₁}
-    (h : IsSylowTwoOf S H) : IsSylowTwoOf (S.map Ψ.toMonoidHom) (H.map Ψ.toMonoidHom) := by
-  refine ⟨Subgroup.map_mono h.1, h.2.1.map _, ?_⟩
-  have e : ((S.map Ψ.toMonoidHom).subgroupOf (H.map Ψ.toMonoidHom)).index =
-      (S.subgroupOf H).index := by
-    show (S.map Ψ.toMonoidHom).relIndex (H.map Ψ.toMonoidHom) = S.relIndex H
-    rw [Subgroup.relIndex_map_map]
-    have hk : Ψ.toMonoidHom.ker = ⊥ := (MonoidHom.ker_eq_bot_iff _).mpr Ψ.injective
-    rw [hk, sup_bot_eq, sup_bot_eq]
-  rw [e]
-  exact h.2.2
-
-theorem map_conj_map_mulEquiv614 (Ψ : G₁ ≃* G₂) (E : Subgroup G₁) (n : G₁) :
-    (E.map (MulAut.conj n).toMonoidHom).map Ψ.toMonoidHom =
-      (E.map Ψ.toMonoidHom).map (MulAut.conj (Ψ n)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem locFus614_of_mulEquiv [Finite G₁] (Ψ : G₁ ≃* G₂) {N₁ : Subgroup G₁} {N₂ : Subgroup G₂}
     (hN : N₁.map Ψ.toMonoidHom = N₂) (h : LocFus614 G₂ N₂) : LocFus614 G₁ N₁ := by
   classical
@@ -454,12 +412,12 @@ theorem locFus614_of_mulEquiv [Finite G₁] (Ψ : G₁ ≃* G₂) {N₁ : Subgro
   rw [← hN] at hn₂
   obtain ⟨n, hn, rfl⟩ := hn₂
   refine ⟨n, hn, ?_, ?_⟩
-  · rw [← Subgroup.map_le_map_iff_of_injective hinj, map_conj_map_mulEquiv614]
+  · rw [← Subgroup.map_le_map_iff_of_injective hinj, map_conj_map_equiv]
     exact hT₂
   · intro hle
     apply hO₂
     rw [hO]
-    have e := map_conj_map_mulEquiv614 Ψ E n
+    have e := map_conj_map_equiv Ψ E n
     calc (E.map f).map (MulAut.conj (f n)).toMonoidHom =
           (E.map (MulAut.conj n).toMonoidHom).map f := e.symm
       _ ≤ _ := Subgroup.map_mono hle

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -9,37 +10,6 @@ namespace CFSG.SeitzReduction
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem mem_or_mul_mem_of_mem_sup_zpowers {Y : Subgroup G} {t : G} (ht : t * t = 1)
-    (htN : t ∈ normalizer (Y : Set G)) {h : G} (hh : h ∈ Y ⊔ zpowers t) :
-    h ∈ Y ∨ h * t ∈ Y := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hconj : ∀ y, y ∈ Y → t * y * t ∈ Y := fun y hy => by
-    have := (mem_normalizer_iff.1 htN y).1 hy
-    rwa [htinv] at this
-  let K : Subgroup G :=
-    { carrier := {g | g ∈ Y ∨ g * t ∈ Y}
-      one_mem' := Or.inl Y.one_mem
-      mul_mem' := by
-        rintro a b (ha | ha) (hb | hb)
-        · exact Or.inl (Y.mul_mem ha hb)
-        · exact Or.inr (by simpa only [mul_assoc] using Y.mul_mem ha hb)
-        · have key : a * b * t = a * t * (t * b * t) := by
-            calc a * b * t = a * (t * t) * b * t := by simp only [ht, mul_one]
-              _ = a * t * (t * b * t) := by group
-          exact Or.inr (key ▸ Y.mul_mem ha (hconj b hb))
-        · have key : a * b = a * t * (t * (b * t) * t) := by
-            calc a * b = a * (t * t) * b * (t * t) := by simp only [ht, mul_one]
-              _ = a * t * (t * (b * t) * t) := by group
-          exact Or.inl (key ▸ Y.mul_mem ha (hconj _ hb))
-      inv_mem' := by
-        rintro a (ha | ha)
-        · exact Or.inl (Y.inv_mem ha)
-        · have key : a⁻¹ * t = t * (a * t)⁻¹ * t := by group
-          exact Or.inr (key ▸ hconj _ (Y.inv_mem ha)) }
-  have hle : Y ⊔ zpowers t ≤ K :=
-    sup_le (fun y hy => Or.inl hy) (zpowers_le.2 (Or.inr (by rw [ht]; exact Y.one_mem)))
-  exact hle hh
 
 theorem relIndex_inf_eq_two {Y T : Subgroup G} {t : G} (ht : t * t = 1)
     (htN : t ∈ normalizer (Y : Set G)) (htY : t ∉ Y) (hTH : T ≤ Y ⊔ zpowers t) (htT : t ∈ T) :
@@ -51,7 +21,7 @@ theorem relIndex_inf_eq_two {Y T : Subgroup G} {t : G} (ht : t * t = 1)
   · refine Or.inr ⟨hb, fun hbt => htY ?_⟩
     simpa using Y.mul_mem (Y.inv_mem hb) hbt.2
   · exact Or.inl ⟨⟨T.mul_mem b.2 htT,
-      (mem_or_mul_mem_of_mem_sup_zpowers ht htN (hTH b.2)).resolve_left hb⟩, hb⟩
+      (diag_mem_sup_zpowers ht htN (hTH b.2)).resolve_left hb⟩, hb⟩
 
 theorem not_exists_normal_index_two_of_simple [IsSimpleGroup G] (hG : 2 < Nat.card G) :
     ¬ ∃ N : Subgroup G, N.Normal ∧ N.index = 2 := by

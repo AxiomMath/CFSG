@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalYNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.Gorenstein.MaxOrderThompson
 
 public section
 
@@ -61,15 +63,12 @@ theorem mul_comm_of_mem_autImage (φ : H ≃* H) {A : Subgroup G}
   have hab : a * b = b * a := Subtype.ext (hA _ ha _ hb)
   rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hab]
 
-theorem thompsonSubgroup_le (E : Subgroup G) : CFSG.Open.thompsonSubgroup E ≤ E :=
-  CFSG.ambientMaxCardThompson_le E
-
 theorem autImage_thompsonSubgroup_le (φ : H ≃* H) {E : Subgroup G} (hE : E ≤ H) :
     autImage φ (CFSG.Open.thompsonSubgroup E) ≤
       CFSG.Open.thompsonSubgroup (autImage φ E) := by
   have hJH : CFSG.Open.thompsonSubgroup (autImage φ E) ≤ H :=
-    (thompsonSubgroup_le _).trans (autImage_le φ E)
-  rw [autImage_le_iff φ ((thompsonSubgroup_le E).trans hE) hJH]
+    (AGLEmbedding.thompsonSubgroup_le_self _).trans (autImage_le φ E)
+  rw [autImage_le_iff φ ((AGLEmbedding.thompsonSubgroup_le_self E).trans hE) hJH]
   conv_lhs => rw [CFSG.Open.thompsonSubgroup_eq_iSup]
   refine iSup_le fun A => iSup_le fun hAE => iSup_le fun hAc => iSup_le fun hAm => ?_
   have hAH : A ≤ H := hAE.trans hE
@@ -95,8 +94,8 @@ theorem autImage_thompsonSubgroup (φ : H ≃* H) {E : Subgroup G} (hE : E ≤ H
     autImage φ (CFSG.Open.thompsonSubgroup E) = CFSG.Open.thompsonSubgroup (autImage φ E) := by
   refine le_antisymm (autImage_thompsonSubgroup_le φ hE) ?_
   have h1 := autImage_thompsonSubgroup_le φ.symm (autImage_le φ E)
-  rw [autImage_symm φ hE, autImage_le_iff φ.symm ((thompsonSubgroup_le _).trans
-    (autImage_le φ E)) ((thompsonSubgroup_le E).trans hE), MulEquiv.symm_symm] at h1
+  rw [autImage_symm φ hE, autImage_le_iff φ.symm ((AGLEmbedding.thompsonSubgroup_le_self _).trans
+    (autImage_le φ E)) ((AGLEmbedding.thompsonSubgroup_le_self E).trans hE), MulEquiv.symm_symm] at h1
   exact h1
 
 theorem maximal_autImage (φ : H ≃* H) {N Q : Subgroup G} (hN : autImage φ N = N)
@@ -156,9 +155,9 @@ theorem exists_decomp_yamadaC₂ (h : Setup G L f t) (d : G2Data L K) (hK : Nat.
     (hD : h.DoublingFacts d) {x : G} (hx : x ∈ yamadaC₂ d t) :
     ∃ δ ∈ d.D, ∃ y ∈ yamadaY₂ d t, ∃ τ ∈ zpowers t, x = δ * y * τ := by
   obtain ⟨-, -, -, -, -, -, -, hDS, -, -⟩ := d.inclusions
-  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))
+  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))
   have htN : zpowers t ≤ normalizer (yamadaD₂ d t : Set G) := (zpowers_le).2
-    (mem_normalizer_sup (Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun _ hy =>
+    (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun _ hy =>
       mem_centralizer_singleton_iff.1 (h.L_le_centralizer (d.image_le _ hy))))
       (h.yamadaL₂_le_normalizer_yamadaY₂ d hK hD htL₂))
   obtain ⟨a, ha, τ, hτ, rfl⟩ := Common.exists_mul_of_le_normalizer htN x hx
@@ -192,7 +191,7 @@ theorem mem_or_mem_of_mul_self_mem_yamadaY₂ (h : Setup G L f t) (d : G2Data L 
     (hK : Nat.card K = 2 ^ f) (hD : h.DoublingFacts d) {x : G} (hx : x ∈ yamadaR₂ d t)
     (hxx : x * x ∈ yamadaY₂ d t) : x ∈ yamadaL₂ d t ∨ x ∈ yamadaC₂ d t := by
   obtain ⟨hR₂, hRN⟩ := h.yamadaR₂_eq_sup_yamadaY₂ d hK hD
-  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))
+  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))
   rw [hR₂] at hx
   obtain ⟨r, hr, y, hy, rfl⟩ := Common.exists_mul_of_le_normalizer' hRN x hx
   have htS : zpowers t ≤ normalizer (d.S : Set G) := (zpowers_le).2
@@ -220,20 +219,20 @@ theorem mem_or_mem_of_mul_self_mem_yamadaY₂ (h : Setup G L f t) (d : G2Data L 
     rw [e]
     exact mul_mem hxx (inv_mem (mul_mem hy' hy))
   have hτL₂ : τ ∈ yamadaL₂ d t := (zpowers_le.2 htL₂) hτ
-  have hτC₂ : τ ∈ yamadaC₂ d t := (zpowers_le.2 (mem_sup_right (mem_zpowers t))) hτ
+  have hτC₂ : τ ∈ yamadaC₂ d t := (zpowers_le.2 (Subgroup.mem_sup_right (mem_zpowers t))) hτ
   rcases d.mem_D_or_M_of_mul_self_mem hs hss with hsD | hsM
   · right
     exact mul_mem (mul_mem (le_sup_left.trans le_sup_left |> fun hle =>
       (hle : d.D ≤ yamadaC₂ d t) hsD) hτC₂) ((le_sup_right.trans le_sup_left :
         yamadaY₂ d t ≤ yamadaC₂ d t) hy)
   · left
-    exact mul_mem (mul_mem (h.tM_le_yamadaL₂ d hK (mem_sup_left hsM)) hτL₂)
+    exact mul_mem (mul_mem (h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_left hsM)) hτL₂)
       (h.yamadaY₂_le_yamadaL₂ d hK hD hy)
 
 theorem yamadaL₂_inf_yamadaC₂ (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f)
     (hD : h.DoublingFacts d) : yamadaL₂ d t ⊓ yamadaC₂ d t = yamadaE₂ d t := by
   obtain ⟨-, -, -, -, -, hFD, -⟩ := d.inclusions
-  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))
+  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))
   refine le_antisymm (fun x hx => ?_) (le_inf (h.yamadaE₂_le_yamadaL₂ d hK hD).2
     (sup_le_sup_right (sup_le_sup_right hFD _) _))
   obtain ⟨hx₁, hx₂⟩ := Subgroup.mem_inf.1 hx
@@ -245,8 +244,8 @@ theorem yamadaL₂_inf_yamadaC₂ (h : Setup G L f t) (d : G2Data L K) (hK : Nat
   have hδF : δ ∈ d.F := by
     rw [← (d.yamada_defs).2.2.2.2.2.2.2.1]
     exact ⟨hδ, h.mem_M_of_mem_yamadaL₂ d hK hδL₂ (d.image_le _ hδ)⟩
-  exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hδF)) (mem_sup_left (mem_sup_right hy)))
-    (mem_sup_right hτ)
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hδF)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy)))
+    (Subgroup.mem_sup_right hτ)
 
 theorem yamadaR₁_inf_yamadaC₂ (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f)
     (hD : h.DoublingFacts d) : yamadaR₁ d t ⊓ yamadaC₂ d t = yamadaC₁ d t := by
@@ -301,18 +300,18 @@ theorem yamada_5_15_5 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
   have hDL₂ : ¬ d.D ≤ yamadaL₂ d t := fun hle => d.not_D_le_M fun x hx =>
     h.mem_M_of_mem_yamadaL₂ d hK (hle hx) (d.image_le _ hx)
   have hEY₁ : ElemModulo (yamadaY₁ d t) (yamadaL₂ d t) := fun x hx y hy =>
-    ⟨mem_sup_left (hEY x hx y hy).1, mem_sup_left (hEY x hx y hy).2⟩
+    ⟨Subgroup.mem_sup_left (hEY x hx y hy).1, Subgroup.mem_sup_left (hEY x hx y hy).2⟩
   constructor
   · have key : ∀ E' : Subgroup G, E' ≤ yamadaR₂ d t → ElemModulo (yamadaY₁ d t) E' →
         E' ≤ yamadaL₂ d t ∨ E' ≤ yamadaC₂ d t := fun E' hE'R hE' =>
-      le_or_le_of_subset_union fun x hx => h.mem_or_mem_of_mul_self_mem_yamadaY₂ d hK hD
+      le_or_le_of_forall_mem_or fun x hx => h.mem_or_mem_of_mul_self_mem_yamadaY₂ d hK hD
         (hE'R hx) (hY₁Y₂ (hE' x hx x hx).1)
     have hL : yamadaY₁ d t ≤ yamadaL₂ d t ∧ yamadaL₂ d t ≤ yamadaR₂ d t ∧
         ElemModulo (yamadaY₁ d t) (yamadaL₂ d t) := ⟨hY₁Y₂.trans hY₂L₂, hL₂R₂, hEY₁⟩
     have hC : yamadaY₁ d t ≤ yamadaC₂ d t ∧ yamadaC₂ d t ≤ yamadaR₂ d t ∧
         ElemModulo (yamadaY₁ d t) (yamadaC₂ d t) := ⟨hY₁Y₂.trans hY₂C₂, hC₂R₂, hEC⟩
     have hne1 : ¬ yamadaL₂ d t ≤ yamadaC₂ d t := fun hle => d.not_M_le_D fun x hx =>
-      h.mem_D_of_mem_yamadaC₂ d hK hD (hle (h.tM_le_yamadaL₂ d hK (mem_sup_left hx)))
+      h.mem_D_of_mem_yamadaC₂ d hK hD (hle (h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_left hx)))
         (d.image_le _ hx)
     have hne2 : ¬ yamadaC₂ d t ≤ yamadaL₂ d t := fun hle => hDL₂ (hDC₂.trans hle)
     constructor
@@ -332,7 +331,7 @@ theorem yamada_5_15_5 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
   · have hYtM : d.Y ≤ d.M ⊔ zpowers t := (hYX.trans (hXF.trans hFM)).trans le_sup_left
     have key : ∀ E' : Subgroup G, E' ≤ yamadaC₂ d t → ElemModulo d.Y E' →
         E' ≤ yamadaE₂ d t ∨ E' ≤ yamadaC₁ d t := fun E' hE'C hE' =>
-      le_or_le_of_subset_union fun x hx => by
+      le_or_le_of_forall_mem_or fun x hx => by
         rcases (h.mul_self_mem_tM_iff d hK (hC₂R₂ (hE'C hx))).1 (hYtM (hE' x hx x hx).1)
           with h' | h'
         · left
@@ -356,7 +355,7 @@ theorem yamada_5_15_5 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
       intro hle
       obtain ⟨y, hy, hyR₁⟩ := h.exists_mem_yamadaY₂_not_mem_yamadaR₁ d hK hD
       exact hyR₁ ((le_sup_left : yamadaC₁ d t ≤ yamadaR₁ d t)
-        (hle (mem_sup_left (mem_sup_right hy))))
+        (hle (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy))))
     have hne2 : ¬ yamadaC₁ d t ≤ yamadaE₂ d t := fun hle =>
       hDL₂ (((le_sup_left.trans (h.tD_le_yamadaC₁ d hK)).trans hle).trans hE₂L₂)
     constructor
@@ -431,7 +430,7 @@ theorem yamada_5_15_6 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
       rw [← hD.inf_centralizer]
       refine ⟨hu, h.L_le_centralizer (d.image_le (Model.Y K) ?_)⟩
       rw [← G2Data.Y, h3]
-      exact mem_sup_right hu
+      exact Subgroup.mem_sup_right hu
   have hC₂φ : ∀ φ : yamadaR₂ d t ≃* yamadaR₂ d t, autImage φ (yamadaC₂ d t) = yamadaC₂ d t := by
     intro φ
     rcases (h5 _).1.1 (maximal_autImage φ (hY₁ φ) (autImage_self φ) le_rfl
@@ -459,12 +458,12 @@ theorem yamada_5_15_6 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 
     · exfalso
       have := autImage_injective φ hE₂R₂ hC₁R₂ ((hE₂ φ).trans e.symm)
       exact hy₀R₁ ((le_sup_left : yamadaC₁ d t ≤ yamadaR₁ d t)
-        (this ▸ (mem_sup_left (mem_sup_right hy₀) : y₀ ∈ yamadaE₂ d t)))
+        (this ▸ (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy₀) : y₀ ∈ yamadaE₂ d t)))
     · exact e
   have hS₂ : ∀ φ : yamadaR₂ d t ≃* yamadaR₂ d t, autImage φ (yamadaS₂ d t) = yamadaS₂ d t := by
     intro φ
-    rw [h.yamadaS₂_eq_sup d hK hD, autImage_sup φ ((thompsonSubgroup_le _).trans hL₂R₂)
-      ((thompsonSubgroup_le _).trans hC₁R₂), autImage_thompsonSubgroup φ hL₂R₂,
+    rw [h.yamadaS₂_eq_sup d hK hD, autImage_sup φ ((AGLEmbedding.thompsonSubgroup_le_self _).trans hL₂R₂)
+      ((AGLEmbedding.thompsonSubgroup_le_self _).trans hC₁R₂), autImage_thompsonSubgroup φ hL₂R₂,
       autImage_thompsonSubgroup φ hC₁R₂, hL₂ φ, hC₁ φ]
   exact ⟨characteristic_of_autImage hL₂, characteristic_of_autImage hC₂φ,
     characteristic_of_autImage hC₁, characteristic_of_autImage hS₂⟩

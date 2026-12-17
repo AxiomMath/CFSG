@@ -8,6 +8,7 @@ import CFSG.FeitThompson.Representations.AbelianQuotientPuncturedNormBound
 import CFSG.FeitThompson.Representations.CommutingCyclicAverageCharacterCongruence
 import CFSG.FeitThompson.Representations.ConstantValuePuncturedSubgroupInteger
 public import CFSG.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 

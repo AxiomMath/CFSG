@@ -47,7 +47,7 @@ theorem exists_nonsplit_pair (hAL : A ≤ L) :
         qdIota e (nsX * nsY * nsX⁻¹ * nsY⁻¹) := by
       simp [map_mul, map_inv]
     rw [h1, qdIota_mem_A e hA] at hmem
-    exact Certificates.certificate25730 hmem
+    exact CertificateChecks.Batch25730.nonSplitCheck_0 hmem
 
 end Sym6
 

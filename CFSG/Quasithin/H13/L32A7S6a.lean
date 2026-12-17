@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A720f
 public import CFSG.Quasithin.H13.L32A721b
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,28 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 section TwoElements
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_of_mem_of_card_eq_two {Z : Subgroup G} (hZ : Nat.card Z = 2) {x y : G} (hx : x ∈ Z)
-    (hy : y ∈ Z) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  by_contra hxy
-  have hsub : ∀ g ∈ (({1, x, y} : Finset G) : Set G), g ∈ Z := by
-    intro g hg
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff] at hg
-    rcases hg with rfl | rfl | rfl
-    · exact Z.one_mem
-    · exact hx
-    · exact hy
-  have h3 : ({1, x, y} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hxy]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨fun h => hx1 h.symm, fun h => hy1 h.symm⟩
-  have := Nat.card_le_card_of_injective
-    (fun g : ↥(({1, x, y} : Finset G) : Set G) => (⟨g, hsub g g.2⟩ : ↥Z))
-    (fun a b e => Subtype.ext (by simpa using congrArg Subtype.val e))
-  rw [Nat.card_coe_set_eq, Set.ncard_coe_finset, h3, hZ] at this
-  omega
 
 end TwoElements
 
@@ -135,7 +115,7 @@ theorem not_forall_comm_mem_v1 {h : G} (hh : h ∈ hz T V) (hQ : h ∉ pCoreOf 2
     exact ⟨⟨u, hu⟩, rfl⟩
   have hle : (W.subgroupOf (conjClosure V (hz T V))).map π ≤ fixV (Subgroup.zpowers τ) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [HeisMod.mem_fixV_zpowers]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     change τ (clsU hF.toHypF91 u.2) = clsU hF.toHypF91 u.2
     rw [← hτ, rhoH_clsU_eq_iff]
     exact hW u (Subgroup.mem_subgroupOf.mp hu)
@@ -159,7 +139,7 @@ theorem not_forall_comm_mem_v1 {h : G} (hh : h ∈ hz T V) (hQ : h ∉ pCoreOf 2
     have hw : w ∈ fixV (Subgroup.zpowers τ) := by
       rw [htop]
       exact Subgroup.mem_top w
-    rw [HeisMod.mem_fixV_zpowers] at hw
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hw
     rw [hw, MulAut.one_apply]
   have hF32 : Nat.card (fixV (Subgroup.zpowers τ)) = 32 := by
     have h1 := Subgroup.index_mul_card (fixV (Subgroup.zpowers τ))
@@ -194,7 +174,7 @@ theorem not_forall_comm_mem_v1 {h : G} (hh : h ∈ hz T V) (hQ : h ∉ pCoreOf 2
         _ = c * τ := by rw [e']
     have hinv : ∀ w ∈ fixV (Subgroup.zpowers τ), c w ∈ fixV (Subgroup.zpowers τ) := by
       intro w hw
-      rw [HeisMod.mem_fixV_zpowers] at hw ⊢
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hw ⊢
       calc τ (c w) = c (τ w) := DFunLike.congr_fun hτc w
         _ = c w := by rw [hw]
     have h3 := S153Q.Q4A.card_mod_three hc3 hfpf hinv
@@ -212,8 +192,8 @@ theorem not_forall_comm_mem_v1 {h : G} (hh : h ∈ hz T V) (hQ : h ∉ pCoreOf 2
         ⊥ := by
       refine (Subgroup.eq_bot_iff_forall _).mpr fun w hw => ?_
       obtain ⟨hwF, v, hvF, rfl⟩ := Subgroup.mem_inf.mp hw
-      have hvF' : τ v = v := HeisMod.mem_fixV_zpowers.mp hvF
-      rw [HeisMod.mem_fixV_zpowers] at hwF
+      have hvF' : τ v = v := Vol2.Ch10.SecB.KL7.mem_fixV_zp.mp hvF
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hwF
       change τ (c v) = c v at hwF
       rw [hτc, hvF'] at hwF
       have h1 : c (c v) = v := by
@@ -223,7 +203,7 @@ theorem not_forall_comm_mem_v1 {h : G} (hh : h ∈ hz T V) (hQ : h ∉ pCoreOf 2
         exact h2
       have h2 : c v = v := by
         have h3 := congrArg c h1
-        rw [S153Q.Q4A.z_cube_apply hc3] at h3
+        rw [z_cube_apply hc3] at h3
         exact h3.symm
       change c v = 1
       rw [hfpf v h2, map_one]
@@ -269,7 +249,7 @@ theorem inv_mul_mem_centralizer {b c : G} (hb : b ∈ pCoreOf 2 (hz T V))
         have h1 := (hmem c u hu).mpr hcu
         rw [← heq, hmem b u hu] at h1
         exact hbu h1
-      exact eq_of_mem_of_card_eq_two E.card_v1 (hF.toHypF91.commutator_mem_V₁ hb hu')
+      exact eq_of_card_two_subgroup E.card_v1 (hF.toHypF91.commutator_mem_V₁ hb hu')
         (hF.toHypF91.commutator_mem_V₁ hc hu') hbu hcu
   calc u * (b⁻¹ * c) = b⁻¹ * (b * u * b⁻¹ * u⁻¹) * u * c := by group
     _ = b⁻¹ * (c * u * c⁻¹ * u⁻¹) * u * c := by rw [key]

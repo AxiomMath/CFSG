@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2Centre
 public import CFSG.Quasithin.Recognition.F112TitsB2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -49,7 +51,7 @@ theorem omega_labelling_iff (h : GoldHyp G₁ G₂) (h32 : 32 ≤ Nat.card ↥(G
       fun hU ε hεZ hε2 hε₁ => ?_⟩⟩
   ·
     exact h.eq_one_of_centralizes hεZ.1 hε₁ fun y hy =>
-      mul_eq_of_conj_eq (hG₂ ε hεZ (by rw [pow_two]; exact hε2) y hy)
+      CFSG.commute_of_conj_eq (hG₂ ε hεZ (by rw [pow_two]; exact hε2) y hy)
   ·
     rcases eq_one_or_eq_of_trivial_central h h32 hn hb hA hωZ hω2 with h1 | h1
     · rw [h1]; group
@@ -76,7 +78,7 @@ theorem sq_mem_of_conjClosure (h : GoldHyp G₁ G₂) {z : D} {V : Subgroup D}
   have hzc : ∀ g ∈ G₂, ∀ y ∈ Subgroup.zpowers z, g * y = y * g := by
     intro g hg y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact ((show Commute g z from mul_eq_of_conj_eq (hzG₂ g hg)).zpow_right k).eq
+    exact ((show Commute g z from CFSG.commute_of_conj_eq (hzG₂ g hg)).zpow_right k).eq
   induction hx using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨g, hg, v, hv, rfl⟩ := hx
@@ -104,15 +106,6 @@ theorem sq_mem_of_conjClosure (h : GoldHyp G₁ G₂) {z : D} {V : Subgroup D}
     have e : x⁻¹ * x⁻¹ = (x * x)⁻¹ := by group
     rw [e]
     exact Subgroup.inv_mem _ ih
-
-omit [Finite D] in
-theorem card_map_eq_relIndex_ker' {L N : Type*} [Group L] [Group N] (φ : L →* N)
-    (A : Subgroup L) : Nat.card (A.map φ) = φ.ker.relIndex A := by
-  let ψ : ↥A →* N := φ.comp A.subtype
-  have h1 : ψ.range = A.map φ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have h2 : ψ.ker = φ.ker.subgroupOf A := (MonoidHom.comap_ker φ A.subtype).symm
-  rw [← h1, Subgroup.relIndex, ← h2, Subgroup.index_ker]
 
 theorem b2Hyp_of_critDist_two (h : GoldHyp G₁ G₂) (h32 : 32 ≤ Nat.card ↥(G₁ ⊓ G₂)) {z : D}
     {V : Subgroup D} (hn : IsNaturalAt G₁ (G₁ ⊓ G₂) z V)
@@ -151,7 +144,7 @@ theorem b2Hyp_of_critDist_two (h : GoldHyp G₁ G₂) (h32 : 32 ≤ Nat.card ↥
   · intro x hx
     have hx' : (x : D) ∈ pCoreOf 2 G₁ := (hφ x).mp (MonoidHom.mem_ker.mp hx)
     exact Subgroup.mem_subgroupOf.mpr (h.pCoreOf_left_le hx')
-  · rw [card_map_eq_relIndex_ker']
+  · rw [card_map_eq_relIndex]
     have hker : φ.ker = (pCoreOf 2 G₁).subgroupOf G₁ := by
       ext x
       rw [MonoidHom.mem_ker, hφ, Subgroup.mem_subgroupOf]

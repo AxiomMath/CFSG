@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.StandardType.Marking
 public import CFSG.LocalAnalysis.StandardType.GGTBJE8LeviEnnModel
 public import CFSG.LocalAnalysis.StandardType.GGTBTorRelE6Cover
 import CFSG.LocalAnalysis.StandardType.GGF4NbrAutReflKGReduce
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,14 +25,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem twm_two_le {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hpn : p ∣ 2 ^ n - 1) :
-    2 ≤ n := by
-  by_contra h
-  have hn1 : n = 1 := by omega
-  rw [hn1] at hpn
-  have h1 : p ∣ 1 := by simpa using hpn
-  exact hp.ne_one (Nat.dvd_one.mp h1)
 
 theorem ggTwE6Split_model_K
     (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -52,7 +46,7 @@ theorem ggTwE6Split_model_K
   have hp : p.Prime := Fact.out
   have hp2 : p ≠ 2 := by omega
   have hp3 : p ≠ 3 := by omega
-  have hn2 : 2 ≤ n := twm_two_le hp hΛ.1 hpn
+  have hn2 : 2 ≤ n := two_le_of_dvd_two_pow_sub_one hp hΛ.1 hpn
   have hn : 1 ≤ n := by omega
   have hnb : GGNbr p B x D J y K := hH.2.2.2.2.1
   have hinnerDiag : GGInnerDiagOn Bs K := hH.2.2.1.2 y K hnb
@@ -154,7 +148,7 @@ theorem ggTwE6Split_model_K
     refine MonoidHom.ext fun r => MulEquiv.ext fun x => ?_
     simp [MulAut.congr_apply, MulAut.conj_apply]
   have hE : E'.map (MulAut.conj c⁻¹).toMonoidHom = ι.range := by
-    rw [hc, map_conj_map_conj_sylowTorusFusion, inv_mul_cancel]
+    rw [hc, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel]
     ext g
     simp
   rw [hcomp, ← Subgroup.map_map, hγ, Subgroup.map_map, hconj, ← Subgroup.map_map, hE]

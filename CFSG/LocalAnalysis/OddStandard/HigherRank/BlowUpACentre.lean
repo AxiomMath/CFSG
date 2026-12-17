@@ -85,7 +85,7 @@ theorem hatCard_le_of_isL34Quotient
     [Finite X] {H K : Subgroup X} (hK : IsPCompIn 2 H K) (hL : IsL34Quotient (kBar K)) :
     hatCard K ≤ 16 * 20160 := by
   have h16 := card_center_le_sixteen_of_isL34Quotient (isQuasisimple_hat hK).1 hL
-    (GrSLit.HeK.isPGroup_center_quotient ↥K)
+    (FooteLit.isPGroup_center_quotient_pPrimeCore ↥K)
   show Nat.card (kBar K) ≤ 16 * 20160
   rw [card_eq_of_isL34Quotient hL]
   exact Nat.mul_le_mul_right _ h16

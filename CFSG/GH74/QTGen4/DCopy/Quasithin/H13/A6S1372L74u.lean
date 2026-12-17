@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A6S1372L74u
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L74r
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L74t
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3C137
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -60,7 +61,7 @@ theorem false_of_card_three_F4 (h1227 : U3.Stmt13_2_2_7_F4)
   have hX'K : X ⊔ S.L1 ≤ Subgroup.normalizer (K : Set G) := sup_le hXK hL1K
   have hX'W : X ⊔ S.L1 ≤ Subgroup.normalizer (W : Set G) := fun g hg =>
     hWN g (hX'H hg) (hX'L hg) (hX'K hg)
-  have hWe : IsElemAbelian 2 W := A1b.isElemAbelian_of_le (hWU₀.trans inf_le_left) hab
+  have hWe : IsElemAbelian 2 W := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono (hWU₀.trans inf_le_left) hab
   have hOW : pCoreOf 2 K ≤ Subgroup.centralizer (W : Set G) := fun o ho => by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
@@ -88,7 +89,7 @@ theorem false_of_card_three_F4 (h1227 : U3.Stmt13_2_2_7_F4)
 
   obtain ⟨U, hUW, hU1, hX'U, hOXU⟩ := A6L74.exists_minimal_reduced le_sup_left hXK le_sup_left
     hX'X hX'W hWe hW1 (fun h => hk₀O (h hk₀)) hfpf
-  have hUe : IsElemAbelian 2 U := A1b.isElemAbelian_of_le hUW hWe
+  have hUe : IsElemAbelian 2 U := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hUW hWe
   have hXU : X ≤ Subgroup.normalizer (U : Set G) := le_sup_left.trans hX'U
   have hcU : (S.cL1 hhat : G) ∈ Subgroup.normalizer (U : Set G) :=
     hX'U (Subgroup.mem_sup_right hcL)
@@ -127,7 +128,7 @@ theorem false_of_card_three_F4 (h1227 : U3.Stmt13_2_2_7_F4)
       (MonoidHom.rangeRestrict_surjective _)
   obtain ⟨I, -, hJX, -, -, hnat, -⟩ := B2F.structure_of_not_le_of_quot hUe hred hsolv hsyl hJ
   have hI : I.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hI
     subst hI
     have hbot : autI hUe (thompsonJ X) = ⊥ := by
@@ -153,7 +154,7 @@ theorem false_of_card_three_F4 (h1227 : U3.Stmt13_2_2_7_F4)
       Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_iff.2 fun l hl => (hcc l hl).symm)
     exact (Subgroup.mem_centralizer_iff.mp (hle ha) b hb).symm
   have hst : convI hUe ⟨(S.cL1 hhat : G), hcU⟩ ∈ CFSG.Quasithin.stabSub (commV Lb) :=
-    S1417.mem_stabSub_of_forall
+    mem_stabSub_of_invariant
       (fun u hu => S1417.commV_stable_of_commute hzc (Subgroup.mem_zpowers _) hu)
       (fun u hu => S1417.commV_stable_of_commute hzc
         ((Subgroup.zpowers _).inv_mem (Subgroup.mem_zpowers _)) hu)

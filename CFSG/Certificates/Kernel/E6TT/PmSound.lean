@@ -64,7 +64,7 @@ theorem pmK_sound {l : List Vec}
   have hxl : x ∈ l := hmaps _ (mem_classSet_toV h60 (hΔl _ hm0))
   have hyl : y ∈ l := hmaps _ (mem_classSet_toV h61 (hΔl _ hm1))
   have hpair : iform x y = iform d0 d1 := by
-    rw [iform_eq_ip (length_ofFn6 _) (length_ofFn6 _), toV_ofFn, toV_ofFn, hip,
+    rw [iform_eq_ip (StandardType.TablePThreeKG.length_ofFn_six _) (StandardType.TablePThreeKG.length_ofFn_six _), toV_ofFn, toV_ofFn, hip,
       ← iform_eq_ip h60 h61]
   have h := List.all_eq_true.1 (List.all_eq_true.1 hall x hxl) y hyl
   have hb : (iform x y == iform d0 d1) = true := beq_iff_eq.2 hpair

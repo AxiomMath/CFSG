@@ -3,26 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage4.Q9.Rigidity
 public import CFSG.GH74.GLS.Stage4.Q9.OddCore
 public import CFSG.Assembly.OrderReductions.InvariantSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.GH74.GLS.Stage4.Q9
-
-private theorem card_sup_mul_card_inf_of_le_normalizer {G : Type*} [Group G] {X N : Subgroup G}
-    (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card ↥(X ⊔ N) * Nat.card ↥(X ⊓ N) = Nat.card X * Nat.card N := by
-  have : (N.subgroupOf (X ⊔ N)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hXN
-  have : (N.subgroupOf X).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card ↥(X ⊓ N) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 private theorem card_inf_eq_three_pow {G : Type*} [Group G] [Finite G] (O P : Subgroup G)
     (hP81 : Nat.card P = 81) (hPO : ∀ p ∈ P, ∀ o ∈ O, p * o * p⁻¹ ∈ O)
@@ -35,7 +20,7 @@ private theorem card_inf_eq_three_pow {G : Type*} [Group G] [Finite G] (O P : Su
     refine ⟨fun ho => hPO a ha o ho, fun ho => ?_⟩
     have := hPO a⁻¹ (inv_mem ha) _ ho
     simpa [mul_assoc] using this
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hle
+  have hprod := card_sup_mul_card_inf_of_normalizes hle
   rw [hP81] at hprod
   have h0₁ : Nat.card ↥(P ⊔ O) ≠ 0 := Nat.card_pos.ne'
   have h0₂ : Nat.card ↥(P ⊓ O) ≠ 0 := Nat.card_pos.ne'
@@ -56,7 +41,7 @@ private theorem card_inf_eq_three_pow {G : Type*} [Group G] [Finite G] (O P : Su
     simp
   have hfac := congrArg (fun n => n.factorization 3) hprod
   simp only [Nat.factorization_mul h0₁ h0₂, Nat.factorization_mul (show (81 : ℕ) ≠ 0 by norm_num) h0₃,
-    Finsupp.add_apply, h81, hs3] at hfac
+    add_apply, h81, hs3] at hfac
   have hdvdO : Nat.card ↥(P ⊓ O) ∣ Nat.card O := Subgroup.card_dvd_of_le inf_le_right
   have hsle : s ≤ (Nat.card O).factorization 3 := by
     have := (Nat.factorization_le_iff_dvd h0₂ h0₃).2 hdvdO 3

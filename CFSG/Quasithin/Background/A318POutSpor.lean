@@ -9,6 +9,7 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAut
 public import CFSG.Sporadic.Schreier.J4SOuter
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -33,8 +34,8 @@ theorem not_dvd_outer_M22
     {S : Type} [Group S] [Finite S] (e : S ≃* NativeSporadic.Carrier .M22)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ Nat.card (Outer S) := by
   have : Finite (NativeSporadic.Carrier .M22) := Finite.of_equiv S e.toEquiv
-  exact not_dvd_outer_of_carrier e (card_outer_le_two_of_card_mulAut_le
-    CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card) hp hp2
+  exact not_dvd_outer_of_carrier e (H13.KGSpor726.card_outer_le_two_of_card_mulAut_le
+    H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card) hp hp2
 
 theorem not_dvd_outer_M23
     {S : Type} [Group S] [Finite S] (e : S ≃* NativeSporadic.Carrier .M23)
@@ -45,8 +46,8 @@ theorem not_dvd_outer_M24
     {S : Type} [Group S] [Finite S] (e : S ≃* NativeSporadic.Carrier .M24)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ Nat.card (Outer S) := by
   have : Finite (NativeSporadic.Carrier .M24) := Finite.of_equiv S e.toEquiv
-  exact not_dvd_outer_of_carrier e (card_outer_le_two_of_card_mulAut_le
-    CFSG.Sporadic.Schreier.m24_center_eq_bot'
+  exact not_dvd_outer_of_carrier e (H13.KGSpor726.card_outer_le_two_of_card_mulAut_le
+    RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
     (CFSG.Sporadic.Schreier.m24_mulAut_card.trans (Nat.le_mul_of_pos_left _ (by norm_num)))) hp hp2
 
 theorem not_dvd_outer_J1

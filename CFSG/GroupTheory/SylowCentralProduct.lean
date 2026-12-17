@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Quasithin.EmptyFaithful.SBc6Sl2
 public import CFSG.GroupTheory.CommutingConjugatePair
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,8 +36,8 @@ theorem isSylowTwoOf_sup_inf_of_odd_inf {L L' P : Subgroup Y}
     have hle : (P ⊓ L) ⊓ (P ⊓ L') ≤ L ⊓ L' := by
       rintro x ⟨hxPL, hxPL'⟩
       exact ⟨hxPL.2, hxPL'.2⟩
-    have h := inf_eq_bot_of_isPGroup_two_of_odd (H := (P ⊓ L) ⊓ (P ⊓ L'))
-      (K := L ⊓ L') hB.2.1.to_inf_left hodd
+    have h := RankThree.OddKernel.inf_eq_bot_of_odd (A := (P ⊓ L) ⊓ (P ⊓ L'))
+      (N := L ⊓ L') hB.2.1.to_inf_left hodd
     rwa [inf_eq_left.mpr hle] at h
   have hQP : (P ⊓ L) ⊔ (P ⊓ L') ≤ P := sup_le inf_le_left inf_le_left
   have hQK : (P ⊓ L) ⊔ (P ⊓ L') ≤ L ⊔ L' := sup_le_sup inf_le_right inf_le_right

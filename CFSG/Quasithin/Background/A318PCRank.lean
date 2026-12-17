@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -10,22 +12,6 @@ namespace A318P
 
 open CFSG.Open
 
-theorem eq_one_or_of_mem_zpowers_cube {G : Type*} [Group G] {z g : G} (hz : z ^ 3 = 1)
-    (hg : g ∈ Subgroup.zpowers z) : g = 1 ∨ g = z ∨ g = z ^ 2 := by
-  obtain ⟨k, rfl⟩ := hg
-  change z ^ k = 1 ∨ z ^ k = z ∨ z ^ k = z ^ 2
-  have h3 : z ^ (3 : ℤ) = 1 := by rw [zpow_ofNat]; exact hz
-  have e : z ^ k = z ^ (k % 3) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 3]
-    rw [_root_.zpow_add, _root_.zpow_mul, h3, one_zpow, one_mul]
-  rw [e]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h1 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  interval_cases (k % 3)
-  · left; simp
-  · right; left; simp
-  · right; right; rw [zpow_ofNat]
-
 theorem exists_elemAbelian_three {G : Type*} [Group G] {n : ℕ} (Z A : Fin n → G)
     (h3 : ∀ i, Z i ^ 3 = 1) (h1 : ∀ i, ¬ Commute (Z i) (A i))
     (h2 : ∀ i, ¬ Commute (Z i ^ 2) (A i)) (hZA : ∀ i j, i ≠ j → Commute (Z j) (A i))
@@ -33,7 +19,7 @@ theorem exists_elemAbelian_three {G : Type*} [Group G] {n : ℕ} (Z A : Fin n �
     ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ n := by
   have key : ∀ i, ∀ g ∈ Subgroup.zpowers (Z i), Commute g (A i) → g = 1 := by
     intro i g hg hc
-    rcases eq_one_or_of_mem_zpowers_cube (h3 i) hg with h | h | h
+    rcases mem_zpowers_cube (h3 i) hg with h | h | h
     · exact h
     · exact absurd (h ▸ hc) (h1 i)
     · exact absurd (h ▸ hc) (h2 i)

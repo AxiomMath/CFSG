@@ -13,12 +13,6 @@ namespace CFSG.Quasithin.RonanE114.Seven
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.Quasithin.A38c15 CFSG.Quasithin.Vol2.Ch11
 open CFSG.GH74.GLS.IVK.Proofs2
 
-theorem quasithinIsSylowTwo_of_isSylowIn_top {G : Type} [Group G] {T : Subgroup G}
-    (h : IsSylowIn 2 T ⊤) : quasithinIsSylowTwo T :=
-  ⟨h.2.1, by
-    have h2 : ¬ 2 ∣ T.relIndex ⊤ := h.2.2
-    rwa [Subgroup.relIndex_top_right] at h2⟩
-
 section L3
 
 
@@ -42,7 +36,7 @@ theorem nParam_le_one_of_psl3_wreathed (hirr : SL3OddIrr) {p : ℕ} (hp : p.Prim
     rw [Nat.card_congr e.toEquiv, ← SecU1.L3I.orderOf_zc hp2]
     exact orderOf_dvd_natCard _
   have hGL : ∃ t : G, t ∉ L := by
-    obtain ⟨t, -, ht⟩ := IsConcreteLE.not_le_iff_exists.mp hTL
+    obtain ⟨t, -, ht⟩ := not_le_iff_exists_mem_notMem.mp hTL
     exact ⟨t, ht⟩
   have hwr : ∀ S : Sylow 2 ↥L, ∃ m : ℕ, 2 ≤ m ∧
       Nonempty (↥(S : Subgroup ↥L) ≃* CFSG.Open.WreathedTwoGroup m) := by
@@ -68,7 +62,7 @@ theorem nParam_le_one_of_psu3_wreathed {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) 
   have hp2 : p ≠ 2 := by omega
   have hp3 : p ≠ 3 := by omega
   obtain ⟨F, _, _, hF, ψ, hAS, h2⟩ := SecU1.U3.exists_psu3_model hp2 hU hs
-    (quasithinIsSylowTwo_of_isSylowIn_top hT) hFT
+    (quasithinIsSylowTwo_of_isSylowIn hT) hFT
   have hwr : ∀ S : Sylow 2 ↥(CFSG.generalizedFitting G), ∃ m : ℕ, 2 ≤ m ∧
       Nonempty (↥(S : Subgroup ↥(CFSG.generalizedFitting G)) ≃*
         CFSG.Open.WreathedTwoGroup m) := by

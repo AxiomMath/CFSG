@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZRF.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -151,14 +152,6 @@ section Rank
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem sylowA_mem_rankOneGroupOne (hK : Nat.card K = 2 ^ (2 * a + 1)) (s : K) :
-    sylowA a K s ∈ rankOneGroupOne K a :=
-  Subgroup.subset_closure (Or.inl (Or.inl (sylowA_mem_U1 hK s)))
-
-theorem sylowB_mem_rankOneGroupTwo (hK : Nat.card K = 2 ^ (2 * a + 1)) (b c : K) :
-    sylowB a K b c ∈ rankOneGroupTwo K a :=
-  Subgroup.subset_closure (Or.inl (Or.inl (sylowB_mem_U2 hK b c)))
-
 theorem sylowA_mem_Y1 (hK : Nat.card K = 2 ^ (2 * a + 1))
     {H : Subgroup (ModGL F4.tag K)} {s : K} {w₁ w₂ : ModGL F4.tag K}
     (hw₁ : w₁ ∈ F4.reeFixedOrbitComplementUnipotent K a ⟨0, by decide⟩)
@@ -191,16 +184,6 @@ theorem sylowV_mem_Rf_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
   rintro ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ i
   fin_cases i
   exacts [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11]
-
-theorem sylowA_mem_Rf_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K) (s : K) :
-    sylowA a K s ∈ Rf K a β ↔ β s = s := by
-  rw [← sylowV_eq_sylowA (m := a), sylowV_mem_Rf_iff hK β]
-  simp
-
-theorem sylowB_mem_Rf_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K) (b c : K) :
-    sylowB a K b c ∈ Rf K a β ↔ β b = b ∧ β c = c := by
-  rw [sylowB_eq_sylowV, sylowV_mem_Rf_iff hK β]
-  simp
 
 theorem sylowD_mem_Rf_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K) (d e : K) :
     sylowD a K d e ∈ Rf K a β ↔ β d = d ∧ β e = e := by
@@ -241,7 +224,7 @@ variable {K : Type} [Field K] [CharP K F4.prime]
 
 theorem weylOne_conj_sylowB_full (b c : K) :
     weylOne K * sylowB a K b c * (weylOne K)⁻¹ = sylowD a K b c := by
-  simp only [sylowB, sylowD, weyl_conj_mul]
+  simp only [sylowB, sylowD, aux_conj_mul]
   rw [weylOne_conj_sylowX (r := 25) (r' := 26) (by decide),
     weylOne_conj_sylowX (r := 27) (r' := 34) (by decide),
     weylOne_conj_sylowX (r := 28) (r' := 36) (by decide),
@@ -249,7 +232,7 @@ theorem weylOne_conj_sylowB_full (b c : K) :
 
 theorem weylOne_conj_sylowD_full (d e : K) :
     weylOne K * sylowD a K d e * (weylOne K)⁻¹ = sylowB a K d e := by
-  simp only [sylowB, sylowD, weyl_conj_mul]
+  simp only [sylowB, sylowD, aux_conj_mul]
   rw [weylOne_conj_sylowX (r := 26) (r' := 25) (by decide),
     weylOne_conj_sylowX (r := 34) (r' := 27) (by decide),
     weylOne_conj_sylowX (r := 36) (r' := 28) (by decide),
@@ -257,7 +240,7 @@ theorem weylOne_conj_sylowD_full (d e : K) :
 
 theorem weylOne_conj_sylowF_full (f g : K) :
     weylOne K * sylowF a K f g * (weylOne K)⁻¹ = sylowH a K f g := by
-  simp only [sylowF, sylowH, weyl_conj_mul]
+  simp only [sylowF, sylowH, aux_conj_mul]
   rw [weylOne_conj_sylowX (r := 29) (r' := 35) (by decide),
     weylOne_conj_sylowX (r := 37) (r' := 32) (by decide),
     weylOne_conj_sylowX (r := 43) (r' := 44) (by decide),
@@ -265,7 +248,7 @@ theorem weylOne_conj_sylowF_full (f g : K) :
 
 theorem weylOne_conj_sylowH_full (h i : K) :
     weylOne K * sylowH a K h i * (weylOne K)⁻¹ = sylowF a K h i := by
-  simp only [sylowF, sylowH, weyl_conj_mul]
+  simp only [sylowF, sylowH, aux_conj_mul]
   rw [weylOne_conj_sylowX (r := 35) (r' := 29) (by decide),
     weylOne_conj_sylowX (r := 32) (r' := 37) (by decide),
     weylOne_conj_sylowX (r := 44) (r' := 43) (by decide),
@@ -273,7 +256,7 @@ theorem weylOne_conj_sylowH_full (h i : K) :
 
 theorem weylTwo_conj_sylowD_full (d e : K) :
     weylTwo K * sylowD a K d e * (weylTwo K)⁻¹ = sylowF a K d e := by
-  simp only [sylowD, sylowF, weyl_conj_mul]
+  simp only [sylowD, sylowF, aux_conj_mul]
   rw [weylTwo_conj_sylowX (r := 26) (r' := 29) (by decide),
     weylTwo_conj_sylowX (r := 34) (r' := 37) (by decide),
     weylTwo_conj_sylowX (r := 36) (r' := 43) (by decide),
@@ -281,7 +264,7 @@ theorem weylTwo_conj_sylowD_full (d e : K) :
 
 theorem weylTwo_conj_sylowF_full (f g : K) :
     weylTwo K * sylowF a K f g * (weylTwo K)⁻¹ = sylowD a K f g := by
-  simp only [sylowD, sylowF, weyl_conj_mul]
+  simp only [sylowD, sylowF, aux_conj_mul]
   rw [weylTwo_conj_sylowX (r := 29) (r' := 26) (by decide),
     weylTwo_conj_sylowX (r := 37) (r' := 34) (by decide),
     weylTwo_conj_sylowX (r := 43) (r' := 36) (by decide),
@@ -289,7 +272,7 @@ theorem weylTwo_conj_sylowF_full (f g : K) :
 
 theorem weylTwo_conj_sylowH_full (h i : K) :
     weylTwo K * sylowH a K h i * (weylTwo K)⁻¹ = sylowH a K h i := by
-  simp only [sylowH, weyl_conj_mul]
+  simp only [sylowH, aux_conj_mul]
   rw [weylTwo_conj_sylowX (r := 35) (r' := 35) (by decide),
     weylTwo_conj_sylowX (r := 32) (r' := 32) (by decide),
     weylTwo_conj_sylowX (r := 44) (r' := 44) (by decide),
@@ -365,10 +348,10 @@ theorem map_coords_eq_self_of_sylowV_mem' (hK : Nat.card K = 2 ^ (2 * a + 1)) (�
               (mul_mem (sylowK_mem_complement_one hK x₁₀)
                 (sylowL_mem_complement_one hK x₁₁)))))) ?_
     simpa only [one_mul] using hx₁
-  have hB₀ : sylowB a K x₁ x₂ ∈ H := hRH ((sylowB_mem_Rf_iff hK β x₁ x₂).2 ⟨h1, h2⟩)
+  have hB₀ : sylowB a K x₁ x₂ ∈ H := hRH ((SzTwo.sylowB_mem_Rf_iff hK β x₁ x₂).2 ⟨h1, h2⟩)
   have hx₂ := (H.mul_mem_cancel_left hB₀).1 hx₁
   have h₄ := conj₁ hx₂
-  simp only [weyl_conj_mul, weylOne_conj_sylowD_full, weylOne_conj_sylowF_full,
+  simp only [aux_conj_mul, weylOne_conj_sylowD_full, weylOne_conj_sylowF_full,
     weylOne_conj_sylowH_full, weylOne_conj_sylowJ, weylOne_conj_sylowK,
     weylOne_conj_sylowL] at h₄
   obtain ⟨h3, h4⟩ : β x₃ = x₃ ∧ β x₄ = x₄ := by
@@ -382,7 +365,7 @@ theorem map_coords_eq_self_of_sylowV_mem' (hK : Nat.card K = 2 ^ (2 * a + 1)) (�
   have hD₀ : sylowD a K x₃ x₄ ∈ H := hRH ((sylowD_mem_Rf_iff hK β x₃ x₄).2 ⟨h3, h4⟩)
   have hx₃ := (H.mul_mem_cancel_left hD₀).1 hx₂
   have h₆ := conj₂ hx₃
-  simp only [weyl_conj_mul, weylTwo_conj_sylowF_full, weylTwo_conj_sylowH_full,
+  simp only [aux_conj_mul, weylTwo_conj_sylowF_full, weylTwo_conj_sylowH_full,
     weylTwo_conj_sylowJ, weylTwo_conj_sylowK, weylTwo_conj_sylowL] at h₆
   have h9 : β x₉ = x₉ := by
     refine map_eq_self_of_mul_sylowA_mul_mem' hK hA
@@ -403,7 +386,7 @@ theorem map_coords_eq_self_of_sylowV_mem' (hK : Nat.card K = 2 ^ (2 * a + 1)) (�
     rw [e] at hx₃
     exact (H.mul_mem_cancel_right hJ₀).1 hx₃
   have h₈a := conj₂ (conj₁ hx₄)
-  simp only [weyl_conj_mul, weylOne_conj_sylowF_full, weylOne_conj_sylowH_full,
+  simp only [aux_conj_mul, weylOne_conj_sylowF_full, weylOne_conj_sylowH_full,
     weylOne_conj_sylowK, weylOne_conj_sylowL, weylTwo_conj_sylowF_full,
     weylTwo_conj_sylowH_full, weylTwo_conj_sylowJ, weylTwo_conj_sylowL] at h₈a
   have h10 : β x₁₀ = x₁₀ := by
@@ -412,7 +395,7 @@ theorem map_coords_eq_self_of_sylowV_mem' (hK : Nat.card K = 2 ^ (2 * a + 1)) (�
       (sylowK_mem_complement_zero hK x₁₁) ?_
     simpa only [mul_assoc] using h₈a
   have h₈b := conj₁ (conj₂ hx₄)
-  simp only [weyl_conj_mul, weylTwo_conj_sylowF_full, weylTwo_conj_sylowH_full,
+  simp only [aux_conj_mul, weylTwo_conj_sylowF_full, weylTwo_conj_sylowH_full,
     weylTwo_conj_sylowK, weylTwo_conj_sylowL, weylOne_conj_sylowD_full,
     weylOne_conj_sylowH_full, weylOne_conj_sylowK, weylOne_conj_sylowL] at h₈b
   obtain ⟨h5, h6⟩ : β x₅ = x₅ ∧ β x₆ = x₆ := by
@@ -424,7 +407,7 @@ theorem map_coords_eq_self_of_sylowV_mem' (hK : Nat.card K = 2 ^ (2 * a + 1)) (�
   have hF₀ : sylowF a K x₅ x₆ ∈ H := hRH ((sylowF_mem_Rf_iff hK β x₅ x₆).2 ⟨h5, h6⟩)
   have hx₅ := (H.mul_mem_cancel_left hF₀).1 hx₄
   have h₉ := conj₂ (conj₁ (conj₂ hx₅))
-  simp only [weyl_conj_mul, weylTwo_conj_sylowH_full, weylTwo_conj_sylowK,
+  simp only [aux_conj_mul, weylTwo_conj_sylowH_full, weylTwo_conj_sylowK,
     weylTwo_conj_sylowL, weylOne_conj_sylowH_full, weylOne_conj_sylowK, weylOne_conj_sylowL,
     weylTwo_conj_sylowF_full, weylTwo_conj_sylowJ] at h₉
   have h11 : β x₁₁ = x₁₁ := by
@@ -468,8 +451,8 @@ theorem inf_reeFixedPosUnipotent_le_Rf (hK : Nat.card K = 2 ^ (2 * a + 1)) (β :
     (hY2 : Y2 K a hK H ≤ Rf K a β) :
     H ⊓ F4.reeFixedPosUnipotent K a ≤ Rf K a β :=
   inf_reeFixedPosUnipotent_le_Rf_of_roots hK β hRH
-    (fun s hs => (Unip.sylowA_mem_Rf_iff hK β s).1 (hY1 hs))
-    (fun b c hbc => (Unip.sylowB_mem_Rf_iff hK β b c).1 (hY2 hbc))
+    (fun s hs => (sylowA_mem_Rf_iff hK β s).1 (hY1 hs))
+    (fun b c hbc => (SzTwo.sylowB_mem_Rf_iff hK β b c).1 (hY2 hbc))
 
 end Final
 

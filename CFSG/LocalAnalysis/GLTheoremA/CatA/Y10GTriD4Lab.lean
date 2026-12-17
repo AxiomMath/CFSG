@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GTriField
 public import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarD4Cent
 public import CFSG.RankThree.Chevalley.SteinbergBITrialitySingularOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,7 +26,7 @@ theorem triCanon_triD4 (hRig : GGLabelRigidInput) {X : Type} [Group X] [Finite X
     CFSG.RankThree.PartTwo.Sec11.Item1120V0Bar.isSimpleGroup_graphFixedRootGroup_d4 hm hK hT
   have hZ := exceptional_fixed_center_trivial TwistTag.D4 K T
   have := hG
-  have hna := tri_nonabelian_of_center_bot hZ
+  have hna := exists_ne_comm_of_center_eq_bot hZ
   obtain ⟨eJ⟩ := triComponent_equiv_simple hna e hJ
   have : IsSimpleGroup ↥J := eJ.isSimpleGroup
   have : Group.IsPerfect ↥J :=

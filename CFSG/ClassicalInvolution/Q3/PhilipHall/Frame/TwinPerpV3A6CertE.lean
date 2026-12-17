@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6ModelBasic
 public import Certificates.Certificate517611
+import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6EdgeRels
 
 public section
 
@@ -187,15 +188,11 @@ theorem e_letters (k : Fin 3) (j : Fin 315) (i : Fin 8) (hi : i ∈ ae6CosetWord
 
 end Cosets
 
-theorem e_rels (k : Fin 3) : ∀ r ∈ A6.curtisRels,
-    A6.curtisEval (List.ofFn fun i => A6.curtisGen (ae6EdgeSwap k i)) r = 1 :=
-  Certificates.certificate517611.2.2.2 k
-
 end CertE
 
 theorem ae6EdgePairsFin_proved :
     AE6EdgePairsFin :=
   ⟨CertE.card_ae6ModelU, CertE.card_ae6ModelV, CertE.e_edges, CertE.e_cosets, CertE.e_letters,
-    CertE.e_rels⟩
+    curtisRels_edgeSwap⟩
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S

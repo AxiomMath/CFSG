@@ -34,10 +34,6 @@ variable {G : Type u} [Group G] {n : ℕ} (S : Sylow 2 G) (e : S ≃* Wreath (2 
     boundaryProduct S e η).subgroupOf
       (ambientOddCore (Subgroup.centralizer ((S : Subgroup G) : Set G)))
 
-theorem map_commutator_subtype (H : Subgroup G) :
-    (commutator H).map H.subtype = ⁅H, H⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem x_eq_modelHom :
     (wreathModelHom S e (Original.s (2 ^ n)) * wreathModelHom S e (Original.t (2 ^ n))) ^
       (2 ^ n / 2) = wreathModelHom S e (Original.x (2 ^ n)) := by
@@ -60,11 +56,11 @@ theorem commutator_le_boundaryKernel (η : G) :
   intro g hg
   have hgE : (g : G) ∈ ⁅ambientOddCore (Subgroup.centralizer ((S : Subgroup G) : Set G)),
       ambientOddCore (Subgroup.centralizer ((S : Subgroup G) : Set G))⁆ := by
-    rw [← map_commutator_subtype]
+    rw [← Subgroup.map_subtype_commutator]
     exact Subgroup.mem_map_of_mem _ hg
   have hEN := oddCore_sylow_le_centralizer S e
   have hgN := Subgroup.commutator_mono hEN hEN hgE
-  rw [← map_commutator_subtype] at hgN
+  rw [← Subgroup.map_subtype_commutator] at hgN
   refine ⟨g.2, ?_⟩
   exact Subgroup.mem_sup_right hgN
 

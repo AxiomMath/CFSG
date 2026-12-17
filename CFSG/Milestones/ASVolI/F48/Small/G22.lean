@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F48.Small.G22Core
 public import CFSG.Milestones.ASVolI.F48.Small.G22Chart
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.ASVolI
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion
 open CFSG.ASVolI.ChF
-
-theorem burnsideF48s_pCoreOf_eq_self_g22 {E : Type} [Group E] {B : Subgroup E}
-    (hp : IsPGroup 2 ↥B) : pCoreOf 2 B = B := by
-  apply le_antisymm (burnsideF48s_pCoreOf_le 2 B)
-  intro b hb
-  have htop : (⊤ : Subgroup ↥B) ≤ CFSG.pCore 2 ↥B := by
-    refine le_sSup ⟨⟨fun x hx g => ?_⟩, hp.of_equiv Subgroup.topEquiv.symm⟩
-    exact Subgroup.mem_top _
-  exact ⟨⟨b, hb⟩, htop (Subgroup.mem_top _), rfl⟩
 
 
 theorem burnsideF48s_small_G2_two (h45 : F_4_5) (h46 : F_4_6) {E : Type} [Group E]
@@ -32,7 +24,7 @@ theorem burnsideF48s_small_G2_two (h45 : F_4_5) (h46 : F_4_6) {E : Type} [Group 
   have h2grp : IsPGroup 2 ↥(M₁ ⊓ M₂) := by
     rw [hT]
     exact IsPGroup.of_card (n := 6)
-      (by rw [Subgroup.card_map_of_injective θ.injective, burnsideF48s_g22_card_T]; norm_num)
+      (by rw [Subgroup.card_map_of_injective θ.injective, CFSG.ASVolI.burnsideF48s_g22c_card_T]; norm_num)
   have hcardE : Nat.card E = 12096 := by
     rw [← Nat.card_congr θ.toEquiv, burnsideF48s_g22c_card_X]
   refine burnsideF48s_concl_of_qe hext (incl M₁ M₂) (incl_faithful M₁ M₂)
@@ -43,7 +35,7 @@ theorem burnsideF48s_small_G2_two (h45 : F_4_5) (h46 : F_4_6) {E : Type} [Group 
     burnsideF48s_rel h45 h46 hyp ⟨by decide, by decide⟩ β hβ hs
   have hcore : pCoreOf 2 ((⊤ : Subgroup E) ⊓ (M₁ ⊓ M₂)) = M₁ ⊓ M₂ := by
     rw [top_inf_eq]
-    exact burnsideF48s_pCoreOf_eq_self_g22 h2grp
+    exact burnsideF4gG2TwoInv_pCoreOf_eq_self h2grp
   rw [hcore] at hK'
   have hKbot : K' = ⊥ := by
     have h1 : (M₁ ⊓ M₂) ⊓ K' = ⊥ := hK'.2.2.1

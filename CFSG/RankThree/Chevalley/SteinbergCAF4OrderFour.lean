@@ -206,7 +206,7 @@ theorem exists_smul_charRootKernel_eq_B2_of_f4OrderFour {p : ℕ} [Fact p.Prime]
     rw [one_smul, zero_smul, add_zero, one_smul] at h
     exact eq_neg_of_add_eq_zero_left h
   have hJne : J.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     rw [Finset.coe_empty, parabolicRoots_empty, Set.image_eq_empty] at hu
     exact hne.ne_empty hu

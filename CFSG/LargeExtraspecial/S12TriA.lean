@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S12Good
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,21 +43,9 @@ theorem S12NoNormalTwo.map_mulEquiv (φ : G ≃* H) {A : Subgroup G} (hA : S12No
   rw [hbot, mem_bot] at hy'
   rw [mem_bot, ← φ.apply_symm_apply y, hy', map_one]
 
-theorem map_commutator_mulEquiv (φ : G ≃* H) :
-    (commutator G).map φ.toMonoidHom = commutator H := by
-  rw [commutator_def, commutator_def, map_commutator, map_top_of_surjective _ φ.surjective]
-
 @[expose] noncomputable def commutatorEquiv (φ : G ≃* H) : commutator G ≃* commutator H :=
   ((commutator G).equivMapOfInjective φ.toMonoidHom φ.injective).trans
-    (MulEquiv.subgroupCongr (map_commutator_mulEquiv φ))
-
-theorem apply_mem_commutator_iff (φ : G ≃* H) {x : G} :
-    φ x ∈ commutator H ↔ x ∈ commutator G := by
-  rw [← map_commutator_mulEquiv φ]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    rwa [← φ.injective hyx]
-  · exact fun hx => ⟨x, hx, rfl⟩
+    (MulEquiv.subgroupCongr (sk_map_commutator φ))
 
 theorem map_commutator_inf_centralizer (φ : G ≃* H) (t : G) :
     (commutator G ⊓ centralizer {t}).map φ.toMonoidHom = commutator H ⊓ centralizer {φ t} := by

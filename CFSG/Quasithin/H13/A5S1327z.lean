@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.H13.A5S1327s
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -8,9 +13,6 @@ namespace CFSG.Quasithin.H13.A5
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.LieType.BorelTits
-
-theorem perm3_fpf : ∀ σ : Equiv.Perm (Fin 3), (∀ i, σ i ≠ i) → σ ^ 3 = 1 ∧ σ ≠ 1 := by
-  decide
 
 theorem perm3_fix : ∀ σ : Equiv.Perm (Fin 3), (∃ i, σ i = i) → σ ≠ 1 → σ ^ 2 = 1 := by
   decide
@@ -57,7 +59,7 @@ theorem quotient_pCore_equiv_perm3_of_conjPerm [Finite G] {X : Subgroup G} {P : 
       have h1 : conjPerm hP x (e.symm i) = e.symm i := Subtype.ext h
       rw [h1, Equiv.apply_symm_apply]
   have hFc : F ⟨c, hcX⟩ ^ 3 = 1 ∧ F ⟨c, hcX⟩ ≠ 1 := by
-    refine perm3_fpf _ fun i h => ?_
+    refine perm_three _ fun i h => ?_
     exact hc _ (e.symm i).2 ((hfix _ i).1 h)
   have hFj1 : F ⟨j, hjX⟩ ≠ 1 := by
     intro h
@@ -144,8 +146,8 @@ theorem preserves_of_fix {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y₁ ∈ K�
     intro u hu
     rw [← B.commV_autI_twoResidual hy₁ hy₁3 hy₁1 hy₂ hy₂3 hy₂1] at hu ⊢
     have h1 : g u ∈ (commV (autI hU (twoResidual H))).map g.toMonoidHom := ⟨u, hu, rfl⟩
-    rw [commV_map_conjAut] at h1
-    refine commV_mono' ?_ h1
+    rw [AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut] at h1
+    refine Mat.commV_mono_mat ?_ h1
     intro x hx
     rw [B1.mem_conjAut] at hx
     have := hgL _ hx
@@ -160,7 +162,7 @@ theorem preserves_of_fix {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y₁ ∈ K�
       rw [MulAut.mul_apply, map_mul, B.apply_eq₂ hqK hu₁, map_mul,
         B.apply_eq₁ hpK (hst₂ q hqK u₂ hu₂)]
     rw [e1] at hfix
-    obtain ⟨h1, h2⟩ := S1417.eq_of_mul_eq_of_inf_eq_bot B.commV_inf (hst₁ p hpK u₁ hu₁) hu₁
+    obtain ⟨h1, h2⟩ := eq_of_mul_eq_mul B.commV_inf (hst₁ p hpK u₁ hu₁) hu₁
       (hst₂ q hqK u₂ hu₂) hu₂ hfix
     rw [natL2_fix_eq_one B.nat₁ hst₁ hpK (hpow y₁ hy₁3 p hp) hp1 hu₁ h1,
       natL2_fix_eq_one B.nat₂ hst₂ hqK (hpow y₂ hy₂3 q hq) hq1 hu₂ h2, one_mul]
@@ -178,7 +180,7 @@ theorem preserves_of_fix {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y₁ ∈ K�
       y ∈ Subgroup.zpowers y₁ ∨ y ∈ Subgroup.zpowers y₂ := by
     intro y hyL _ _ ⟨u, hu, hu1, hyu⟩
     rw [hL] at hyL
-    obtain ⟨p, hp, q, hq, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hc hyL
+    obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_comm hc hyL
     by_cases hp1 : p = 1
     · right; rw [hp1, one_mul]; exact hq
     · by_cases hq1 : q = 1
@@ -237,7 +239,7 @@ theorem preserves_of_fix {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y₁ ∈ K�
     rcases hi₂ with h | h
     · exfalso
       have h1 : g e ∈ commV K₁ := by
-        rw [hU₁z, ← h, ← commV_map_conjAut, ← hU₂z]
+        rw [hU₁z, ← h, ← AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, ← hU₂z]
         exact ⟨e, he, rfl⟩
       rw [hge] at h1
       have h2 : e ∈ commV K₁ ⊓ commV K₂ := ⟨h1, he⟩
@@ -250,9 +252,9 @@ theorem preserves_of_fix {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y₁ ∈ K�
     · exact absurd (hinjc _ _ (h.trans hfix₂.symm)) hA12
   refine ⟨fun u hu => ?_, fun u hu => ?_⟩
   · have h1 : g u ∈ (commV K₁).map g.toMonoidHom := ⟨u, hu, rfl⟩
-    rwa [hU₁z, commV_map_conjAut, hfix₁, ← hU₁z] at h1
+    rwa [hU₁z, AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, hfix₁, ← hU₁z] at h1
   · have h1 : g u ∈ (commV K₂).map g.toMonoidHom := ⟨u, hu, rfl⟩
-    rwa [hU₂z, commV_map_conjAut, hfix₂, ← hU₂z] at h1
+    rwa [hU₂z, AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, hfix₂, ← hU₂z] at h1
 
 theorem exists_c' {P : Subgroup G} (hP : IsPGroup 2 ↥P)
     (hCU : H ⊓ Subgroup.centralizer (U : Set G) ≤ P) :
@@ -318,7 +320,7 @@ theorem inf_M_eq_T (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_le S.h13.sylow hTH
   have hCU : H ⊓ Subgroup.centralizer (S.UH H : Set G) ≤ pCoreOf 2 H :=
     S.centralizer_UH_le_pCoreOf_all h331 h1222 h5172 hH hHZ hsolv
-  have hOT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hOT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   have hHN : H ≤ Subgroup.normalizer (S.UH H : Set G) := B.le_norm
   obtain ⟨y₁, hy₁, hy₁3, hy₁1⟩ := S1417.exists_orderThree B.nat₁
   obtain ⟨y₂, hy₂, hy₂3, hy₂1⟩ := S1417.exists_orderThree B.nat₂
@@ -358,7 +360,7 @@ theorem inf_M_eq_T (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
         exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_twoResidual H (hTH hs)) x).mp hx.1
       · show s * (x : G) * s⁻¹ ∈ M
         exact M.mul_mem (M.mul_mem (hTM hs) hx.2) (M.inv_mem (hTM hs))
-    refine B6.mem_normalizer_of_forall_mem (fun φ hφ => hmem t₀ ht₀T t₀.2 φ hφ) fun φ hφ => ?_
+    refine r5e_mem_normalizer_of_conj (fun φ hφ => hmem t₀ ht₀T t₀.2 φ hφ) fun φ hφ => ?_
     have := hmem (t₀ : G)⁻¹ (T.inv_mem ht₀T) (Subgroup.inv_mem _ t₀.2) φ hφ
     rw [show (⟨(t₀ : G)⁻¹, Subgroup.inv_mem _ t₀.2⟩ : ↥(Subgroup.normalizer (S.UH H : Set G))) =
       t₀⁻¹ from rfl, map_inv, inv_inv] at this

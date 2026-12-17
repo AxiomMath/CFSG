@@ -1,8 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairPureOne
 public import CFSG.LocalAnalysis.AGLEmbedding.RankTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairRankBook
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -11,17 +12,6 @@ namespace CFSG.AGLEmbeddingD2
 open CFSG.Open CFSG.AGLEmbedding CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G] {M H R : Subgroup G}
-
-omit [Finite G] in
-theorem isElemAbelian_barM {M E : Subgroup G} {q : ℕ} (hE : IsElemAbelian q E) :
-    IsElemAbelian q (barM M E) := by
-  have hE' : IsElemAbelian q (E.subgroupOf M) := by
-    refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-    · have := congrArg Subtype.val (hE.1.is_comm.comm ⟨a.1.1, Subgroup.mem_subgroupOf.mp a.2⟩
-        ⟨b.1.1, Subgroup.mem_subgroupOf.mp b.2⟩)
-      exact this
-    · simpa using hE.2 (x : G) hx
-  exact CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map q hE' _
 
 theorem AGLPair.false_of_three_weakSBlock_images (h : AGLPair 3 M H R)
     (hH : Open.pRank 3 H = 2)
@@ -70,9 +60,9 @@ theorem AGLPair.false_of_one_weakSBlock_of_rank (h : AGLPair 3 M H R)
   have hrE : Open.pRank 3 M ≤ Open.pRank 3 E :=
     le_csSup (CFSG.PreuniquenessRankFour.Helpers.pRank_bddAbove 3 h3 E) ⟨E, le_rfl, hE, hEcard⟩
   have hEb : Open.pRank 3 Eb = Open.pRank 3 E := pRank_barM_eq h3 (by decide) M E hEM
-  have hEbel : IsElemAbelian 3 Eb := isElemAbelian_barM hE
+  have hEbel : IsElemAbelian 3 Eb := AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hE
   have hu3 : ∀ u ∈ Eb, IsPGroup 3 (Subgroup.zpowers u) := fun u hu =>
-    isPGroup_zpowers_of_pow_eq_one (hEbel.2 u hu)
+    isPGroup_zpowers_four (hEbel.2 u hu)
   have hEN : Eb ≤ Subgroup.normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun u hu =>
     h.mem_normalizer_weakSBlock_of_isPGroup hH hthree hL (hu3 u hu)
   have hR : Open.pRank 3 Eb ≤ Open.pRank 3 (Eb ⊓ Cb) + 2 := hrank Eb hEN hu3 hEbel
@@ -147,24 +137,5 @@ theorem AGLPair.false_of_one_weakSBlock_of_rankTwo (h : AGLPair 3 M H R)
       y ∉ Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M))) : False :=
   h.false_of_one_weakSBlock_of_rank h84 h86 hD2 hH hM4 hthree hL hk1
     (fun E hEN hu3 hEbel => hrank E hEN (fun u hu => ho u (hEN hu) (hu3 u hu)) hEbel) hy
-
-theorem one_le_pRank_of_dvd {X : Type*} [Group X] [Finite X] {q : ℕ} (hq : q.Prime)
-    {Y : Subgroup X} (hY : q ∣ Nat.card Y) : 1 ≤ Open.pRank q Y := by
-  have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' q hY
-  set Z : Subgroup X := Subgroup.zpowers (y : X)
-  have hyq : (y : X) ^ q = 1 := by
-    have := pow_orderOf_eq_one y
-    rw [hy] at this
-    simpa using congrArg Subtype.val this
-  have hZel : IsElemAbelian q Z := by
-    refine ⟨inferInstance, fun z hz => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hyq, one_zpow]
-  have hcard : Nat.card Z = q ^ 1 := by
-    rw [Nat.card_zpowers, pow_one, Subgroup.orderOf_coe, hy]
-  have hZY : Z ≤ Y := Subgroup.zpowers_le.mpr y.2
-  exact le_csSup (CFSG.PreuniquenessRankFour.Helpers.pRank_bddAbove q hq Y)
-    ⟨Z, hZY, hZel, hcard⟩
 
 end CFSG.AGLEmbeddingD2

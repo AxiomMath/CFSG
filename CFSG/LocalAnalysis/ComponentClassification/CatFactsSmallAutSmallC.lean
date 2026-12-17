@@ -147,7 +147,7 @@ theorem cfAutSmallCommutator : CFAutSmallCommutator := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Tb, hTb⟩ := exists_sylow_Dbar h
   have hX2 : IsPGroup 2 (sAct h).range :=
-    (isPGroup_S h).of_surjective (sAct h).rangeRestrict (sAct h).rangeRestrict_surjective
+    (Hyp52.isPGroup_S h).of_surjective (sAct h).rangeRestrict (sAct h).rangeRestrict_surjective
   have hinnX : ∀ σ ∈ (sAct h).range,
       σ ∈ (MulAut.conj : OddBar h.J →* MulAut (OddBar h.J)).range →
         ∃ t ∈ (Tb : Subgroup (OddBar h.J)), σ = MulAut.conj t := by
@@ -178,7 +178,7 @@ theorem cfAutSmallCommutator : CFAutSmallCommutator := by
       rw [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_zpow]
       exact h.S.mul_mem (h.S.inv_mem (h.S.zpow_mem hdS k))
         (h.S.mul_mem (h.S.mul_mem hs hdS) (h.S.inv_mem hs))
-    obtain ⟨n, hn⟩ := isPGroup_S h ⟨_, hwS⟩
+    obtain ⟨n, hn⟩ := Hyp52.isPGroup_S h ⟨_, hwS⟩
     have hn' : ((d₀ ^ k)⁻¹ * ⟨s * d₀ * s⁻¹, hsd⟩ : h.J) ^ 2 ^ n = 1 := by
       apply Subtype.ext
       have := congrArg Subtype.val hn
@@ -211,6 +211,6 @@ theorem cfAutSmallCommutator : CFAutSmallCommutator := by
         ((((⟨d₀, hdS⟩ : h.S) ^ k)⁻¹ * ⁅(⟨s₁, h₁⟩ : h.S), ⟨s₂, h₂⟩⁆ : h.S) : H) := by
       rw [hcoe, mul_inv_cancel_left]
     rw [heq]
-    exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers _) k)) (mem_sup_right hP)
+    exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers _) k)) (Subgroup.mem_sup_right hP)
 
 end CFSG.ComponentClassification.CatFactsSmall

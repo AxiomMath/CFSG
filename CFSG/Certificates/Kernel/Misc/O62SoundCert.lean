@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Misc.O62SoundE8
+import CFSG.Shared.Certificates.Kernel.Orders.Mat
 
 public section
 
@@ -21,7 +22,7 @@ theorem certK_spec : ∀ (certs : List (ℕ × List ℕ)) (EP : List ℕ), certK
   | [], _, _, pF, hpF => by simp at hpF
   | p :: ps, [], h, _, _ => by rw [certK_cons_nil] at h; exact absurd h (by decide)
   | p :: ps, F :: t, h, pF, hpF => by
-    rw [certK_cons_cons, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [certK_cons_cons, E6Std.andB_eq', E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true] at h
     rw [List.zip_cons_cons, List.mem_cons] at hpF
     rcases hpF with rfl | hpF
     · exact ⟨h.1, h.2.1⟩
@@ -40,7 +41,7 @@ theorem certK_spec : ∀ (certs : List (ℕ × List ℕ)) (EP : List ℕ), certK
 theorem fitK_eq (m ev E : ℕ) (certs : List (ℕ × List ℕ)) (EP : List ℕ) :
     fitK m ev E certs EP = fitAux m ev E (key8 E) certs EP := by
   unfold fitK
-  rw [letB_eq]
+  rw [E6Std.letB_eq']
   rfl
 
 theorem fitAux_cons_cons (m ev E kE : ℕ) (p : ℕ × List ℕ) (ps : List (ℕ × List ℕ)) (F : ℕ)
@@ -57,10 +58,10 @@ theorem fitAux_spec (m ev E kE : ℕ) : ∀ (certs : List (ℕ × List ℕ)) (EP
   | [], _, h => absurd h (by simp [fitAux])
   | p :: ps, [], h => by rw [fitAux_cons_nil] at h; exact absurd h (by decide)
   | p :: ps, F :: t, h => by
-    rw [fitAux_cons_cons, orB_eq, Bool.or_eq_true] at h
+    rw [fitAux_cons_cons, L52I.orB_eq, Bool.or_eq_true] at h
     rcases h with h | h
     · unfold fitChk at h
-      simp only [andB_eq, Bool.and_eq_true, Nat.beq_eq, allL_eq, List.all_eq_true, impB_eq,
+      simp only [E6Std.andB_eq', Bool.and_eq_true, Nat.beq_eq, allL_eq, List.all_eq_true, impB_eq,
         Bool.or_eq_true, Bool.not_eq_true', allN_iff] at h
       refine ⟨(p, F), by simp [List.zip_cons_cons], h.1, h.2.1, ?_, h.2.2.2⟩
       intro hev

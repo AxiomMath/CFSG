@@ -20,7 +20,7 @@ theorem shape_gen (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (α : Su K p f 
       (g : Matrix (Fin 4) (Fin 4) K) = !![a, 0, 0, 0; 0, a, 0, 0; 0, 0, b, 0; 0, 0, 0, b]) ∨
     (φ = unitaryInvolution K p f ∧ ∃ m n : K, m ≠ 0 ∧ n ≠ 0 ∧
       (g : Matrix (Fin 4) (Fin 4) K) = !![0, m, 0, 0; -m, 0, 0, 0; 0, 0, 0, n; 0, 0, -n, 0]) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ : IsUnitaryInvolution (unitaryInvolution K p f) :=
     isUnitaryInvolution_unitaryInvolution hK
   have hσσ : ∀ c, unitaryInvolution K p f (unitaryInvolution K p f c) = c :=

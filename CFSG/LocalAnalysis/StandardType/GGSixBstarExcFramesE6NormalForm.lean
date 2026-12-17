@@ -73,7 +73,7 @@ theorem exists_normalForm_E6 {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.P
       rw [rootDiagUnit_pow]
       rfl
     rw [h3, hc]
-    exact Subgroup.zpow_mem _ (torusGroup_le_adjointGroup
+    exact Subgroup.zpow_mem _ (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (TableBExc.rootDiagUnit_cube_mem_torusGroup_E6 a)) j
   refine ⟨Subgroup.zpowers (rootDiagUnit .E6 a), (g : ModGL .E6 K) * rootDiagUnit .E6 a, σ,
     Subgroup.zpowers_le.2 hdN, hcube, Subgroup.mul_mem_sup g.2 (Subgroup.mem_zpowers _), hσp, ?_⟩

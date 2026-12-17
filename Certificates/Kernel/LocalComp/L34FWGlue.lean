@@ -45,7 +45,7 @@ theorem exists_mem_invTabs {y : Equiv.Perm (Fin 42)} (hyS : y ∈ S)
 theorem invTabs_eq : invTabs = pts 42 6 315 (L34O.T 0) := hO0.1
 
 theorem mem_invTabs {j : ℕ} (hj : j < 315) : unpack 42 6 (L34O.T 0 j) ∈ (invTabs).toList := by
-  rw [invTabs_eq, ← CFSG.KC.L34Scan.pts_get' hj]
+  rw [invTabs_eq, ← KC.L34Inv.pts_get' hj]
   exact getElem!_mem (by rw [size_pts]; exact hj)
 
 theorem cn0 {j : ℕ} (hj : j < 315) : canonK 42 6 (mask 6) (42 * 6) (L34O.T 0 j) = true :=
@@ -103,7 +103,7 @@ theorem le_of_involutions {H : Subgroup (Equiv.Perm (Fin 42))}
   have r2 : TabRep (unpack 42 6 (L34R.G 1)) g₂ := tabRep_G (by norm_num) tabRep_g₂
   have r3 : TabRep (unpack 42 6 (L34R.G 2)) g₃ := tabRep_G (by norm_num) tabRep_g₃
   have rab := (invP_spec ha).2.2.2.comp (invP_spec hb).2.2.2
-  rw [comp_eq, compA_unpack (cn0 ha) (cn0 hb), e0] at rab
+  rw [KC.SuzCentreK.comp_eq_compA, compA_unpack (cn0 ha) (cn0 hb), e0] at rab
   rw [← e1] at r2
   rw [← e2] at r3
   unfold S

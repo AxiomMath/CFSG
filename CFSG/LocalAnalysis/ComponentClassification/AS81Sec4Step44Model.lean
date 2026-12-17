@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step44Tests
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -476,7 +478,7 @@ theorem smTau_zero (i : ℕ) : smTau 0 0 i = i := by
   have h1 : (omuA 0 0)[i % 64]! = i % 64 := by
     have hk : i % 64 < 64 := Nat.mod_lt _ (by norm_num)
     simp only [omuA, powN, mulN]
-    rw [compA_get hk, idA_get hk, idA_get hk]
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hk, idA_get hk, idA_get hk]
   unfold smTau
   rw [h1]
   simp only [muPiN]
@@ -664,17 +666,6 @@ section Graph
 open CFSG.Sporadic.HeldB
 open scoped Pointwise
 
-theorem injective_of_card_range' {G K : Type*} [Group G] [Group K] [Finite G] (f : G →* K)
-    (h : Nat.card f.range = Nat.card G) : Function.Injective f := by
-  have hk := Subgroup.card_ker_mul_card_range f
-  rw [h] at hk
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  have h1 : Nat.card f.ker = 1 := by
-    have : Nat.card f.ker * Nat.card G = 1 * Nat.card G := by rw [hk, one_mul]
-    exact Nat.eq_of_mul_eq_mul_right hpos this
-  rw [← MonoidHom.ker_eq_bot_iff]
-  exact Subgroup.card_eq_one.1 h1
-
 theorem pairA_get_left {n₁ : ℕ} {a b : Array ℕ} (ha : a.size = n₁) {x : ℕ} (hx : x < n₁) :
     (pairA n₁ a b)[x]! = a[x]! := by
   unfold pairA
@@ -760,8 +751,8 @@ theorem nonempty_mulEquiv_of_graph {n₁ n₂ N : ℕ} {gs₁ gs₂ : List (Arra
   have hc₂ : Nat.card π₂.range = N := le_antisymm
     (hcΓ ▸ Nat.card_le_card_of_surjective _ (MonoidHom.rangeRestrict_surjective π₂))
     (card_grpN h2 ▸ Subgroup.card_le_of_le hle₂)
-  have hinj₁ := injective_of_card_range' π₁ (by rw [hc₁, hcΓ])
-  have hinj₂ := injective_of_card_range' π₂ (by rw [hc₂, hcΓ])
+  have hinj₁ := injective_of_card_range π₁ (by rw [hc₁, hcΓ])
+  have hinj₂ := injective_of_card_range π₂ (by rw [hc₂, hcΓ])
   have heq₁ : grpN n₁ gs₁ = π₁.range :=
     Subgroup.eq_of_le_of_card_ge hle₁ (by rw [hc₁, card_grpN h1])
   have heq₂ : grpN n₂ gs₂ = π₂.range :=
@@ -802,8 +793,8 @@ theorem grpN_append {n : ℕ} (A B : List (Array ℕ)) : grpN n (A ++ B) = grpN 
   apply le_antisymm
   · refine grpN_le fun a ha => ?_
     rcases List.mem_append.1 ha with ha | ha
-    · exact mem_sup_left (gen_mem_grpN ha)
-    · exact mem_sup_right (gen_mem_grpN ha)
+    · exact Subgroup.mem_sup_left (gen_mem_grpN ha)
+    · exact Subgroup.mem_sup_right (gen_mem_grpN ha)
   · exact sup_le (grpN_le fun a ha => gen_mem_grpN (List.mem_append_left _ ha))
       (grpN_le fun a ha => gen_mem_grpN (List.mem_append_right _ ha))
 

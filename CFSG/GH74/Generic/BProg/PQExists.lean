@@ -26,8 +26,8 @@ theorem stage2PQExists_proved : Stage2PQExists := by
   have hAp : IsPGroup 2 ↥A := by
     have := hS.2.1
     exact IsElementaryAbelian.isPGroup 2 ↥A
-  obtain ⟨S, hSH, hAS⟩ := exists_isSylowOf_ge_of_le hAH hAp
-  obtain ⟨P, hPC, hSP⟩ := exists_isSylowOf_ge_of_le (hSH.le.trans hHC) hSH.isPGroup
+  obtain ⟨S, hSH, hAS⟩ := Uniqueness.stage2_exists_isSylowOf_ge hAH hAp
+  obtain ⟨P, hPC, hSP⟩ := Uniqueness.stage2_exists_isSylowOf_ge (hSH.le.trans hHC) hSH.isPGroup
   have hSN : IsSylowOf 2 (S ⊓ CxK x K) (CxK x K) :=
     hSH.inf_of_le_normalizer le_sup_right hHN
   have hPN : P ⊓ CxK x K = S ⊓ CxK x K :=

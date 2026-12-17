@@ -10,6 +10,8 @@ public import CFSG.Walter.Cited.CentralSplit
 import CFSG.Adapters.StatedPSLTwoSeven
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedA7
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -75,10 +77,6 @@ theorem fusionIsBenderGroup_of_psl_two_five {X : Type} [Group X]
   obtain ⟨e4⟩ := CFSG.Walter.Suzuki.nonempty_mulEquiv_psl24 (X := alternatingGroup (Fin 5)) h60
   exact Or.inl ⟨2, le_rfl, ⟨(e'.trans e5).trans e4⟩⟩
 
-theorem statedClassicalModel_psl_three_two_of_psl_two_seven {X : Type} [Group X]
-    (hX : StatedClassicalModel X .PSL 2 7 1) : StatedClassicalModel X .PSL 3 2 1 :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven hX
-
 variable {G : Type} [Group G]
 
 noncomputable def mulEquivQuotientCenter {L : Subgroup G} (h : Subgroup.center ↥L = ⊥) :
@@ -110,9 +108,6 @@ theorem pCore_two_le_center {K : Type*} [Group K] [Finite K] [Group.IsPerfect K]
     have h4 : Group.IsNilpotent (K ⧸ Subgroup.center K) := h3.isNilpotent
     have := hs.toNontrivial
     exact Group.IsPerfect.not_isNilpotent (K ⧸ Subgroup.center K) h4
-
-theorem openQuasisimple {K : Type*} [Group K] (h : CFSG.IsQuasisimple K) :
-    CFSG.Open.IsQuasisimple K := ⟨h.1.commutator_eq_top, h.2.1⟩
 
 theorem three_le_of_isFermatOrMersennePrime {p : ℕ} (hp : Ch1.IsFermatOrMersennePrime p) :
     3 ≤ p := by
@@ -147,18 +142,9 @@ section Cases
 
 variable {G : Type} [Group G] [Finite G] {M S L : Subgroup G} {z : G}
 
-omit [Finite G] in
-theorem isNormalListedType_of_isParabolicPairType {R : Subgroup G}
-    (h : IsParabolicPairType L R) : IsNormalListedType L := by
-  rcases h with h | h | h | ⟨h, -⟩
-  · exact Or.inl h
-  · exact Or.inr (Or.inl h)
-  · exact Or.inr (Or.inr (Or.inl h))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-
 theorem false_of_parabolicPairs (hpairs : L239ParabolicPairs) (c : Ctx M S L z)
     (htype : IsParabolicPairType L S) : False := by
-  obtain ⟨hSN, -⟩ := c.normal (isNormalListedType_of_isParabolicPairType htype)
+  obtain ⟨hSN, -⟩ := c.normal (E6.E68Proof.isNormalListedType_of_pair htype)
   obtain ⟨K₁, K₂, -, -, -, -, hjoin, hN₁, hN₂, hc₁, hc₂, hb₁, hb₂⟩ :=
     hpairs G L S c.quasi htype c.isP hSN c.sylow_L
   have h1 : K₁ ≤ M := (c.dich K₁ hN₁ hc₁).resolve_right hb₁
@@ -216,7 +202,7 @@ theorem listed_of_caseC (c : Ctx M S L z) (hC : Lemma115CaseC L z) :
   · have hbot : Subgroup.center ↥L = ⊥ := Subgroup.eq_bot_of_card_eq _ h
     exact listed_of_rank_two (Or.inr (Or.inr (Or.inl ⟨(mulEquivQuotientCenter hbot).trans φ⟩)))
   · exact listed_of_rank_two
-      (Or.inr (Or.inr (Or.inr (Or.inr ⟨openQuasisimple c.quasi, h, ⟨φ⟩⟩))))
+      (Or.inr (Or.inr (Or.inr (Or.inr ⟨LocalAnalysis.GLTheoremA.T263.DX.open_of_native c.quasi, h, ⟨φ⟩⟩))))
 
 omit [Finite G] in
 theorem listed_of_caseD (ha7 : L239A7Overgroups) (c : Ctx M S L z) (hD : Lemma115CaseD L z) :
@@ -231,7 +217,7 @@ theorem listed_of_caseD (ha7 : L239A7Overgroups) (c : Ctx M S L z) (hD : Lemma11
     c.z_sq c.not_le c.cz_le hchar⟩
   rcases hZ with h | h
   · exact Or.inl ⟨(mulEquivQuotientCenter (Subgroup.eq_bot_of_card_eq _ h)).trans φ⟩
-  · exact Or.inr ⟨openQuasisimple c.quasi, h, ⟨φ⟩⟩
+  · exact Or.inr ⟨LocalAnalysis.GLTheoremA.T263.DX.open_of_native c.quasi, h, ⟨φ⟩⟩
 
 theorem listed_of_caseE
     (hl33 : L239L33Overgroups) (hl2p : L239Sylow2PSL2) (c : Ctx M S L z)
@@ -256,7 +242,7 @@ theorem listed_of_caseE
       · exact listed_of_bender (fusionIsBenderGroup_of_psl_two_five hpL)
       · exact absurd hpp (by norm_num)
       · exact listed_of_rank_two
-          (Or.inl ⟨1, le_rfl, statedClassicalModel_psl_three_two_of_psl_two_seven hpL⟩)
+          (Or.inl ⟨1, le_rfl, StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven hpL⟩)
 
 theorem listed_of_caseF (hpairs : L239ParabolicPairs) (hm11 : L239M11Overgroups)
     (hm22 : L239M22Parabolic) (hm23 : L239M23Parabolic) (hcov : L239Covers) (c : Ctx M S L z)
@@ -346,7 +332,7 @@ theorem lemma2_3_9_7_listed_component
       normal := fun htype => by
         have hn : (L.subgroupOf H).Normal := by
           rcases _root_.CFSG.QuasithinUnique.Vol2Native.lemma_1_2_1_three h.qtke.1 h37 h38 hH.isGamma.1
-            (_root_.CFSG.QuasithinUnique.Vol2Native.mem_cComp_of_isComponentIn hL)
+            (H13.Sec1216Lv.cComp_of_isComponentIn hL)
             with hn | ⟨-, hA⟩
           · exact hn
           · exact absurd hA (hnot G L hq htype)

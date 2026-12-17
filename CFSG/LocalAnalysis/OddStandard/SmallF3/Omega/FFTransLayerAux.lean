@@ -44,21 +44,6 @@ theorem ff_map_ffX {A B : Type} [Group A] [Group B] (e : A ≃* B) :
   rw [ff_map_twoPrimeRes _ e.injective, ff_map_twoRes _ e.injective,
     Subgroup.map_top_of_surjective _ e.surjective]
 
-theorem ff_layer_map {A B : Type} [Group A] [Group B] (f : A ≃* B) :
-    (CFSG.layer A).map f.toMonoidHom = CFSG.layer B := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun K hK => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (CFSG.LocalCores.isComponent_map_mulEquiv f hK)
-  · refine sSup_le fun L hL => ?_
-    have hL' : CFSG.IsComponent (L.map f.symm.toMonoidHom) :=
-      CFSG.LocalCores.isComponent_map_mulEquiv f.symm hL
-    have hle : L.map f.symm.toMonoidHom ≤ CFSG.layer A := le_sSup hL'
-    have := Subgroup.map_mono (f := f.toMonoidHom) hle
-    rwa [Subgroup.map_map, show f.toMonoidHom.comp f.symm.toMonoidHom = MonoidHom.id B from by
-      ext; simp, Subgroup.map_id] at this
-
 theorem ff_inSubgroup_map {A B : Type} [Group A] [Group B]
     (F : ∀ (K : Type) [Group K], Subgroup K)
     (hF : ∀ (K K' : Type) [Group K] [Group K'] (e : K ≃* K'), (F K).map e.toMonoidHom = F K')

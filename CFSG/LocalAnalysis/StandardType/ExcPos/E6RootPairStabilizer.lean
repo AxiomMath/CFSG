@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartOne.KE.A1Levi
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
 public import Certificates.Certificate1952
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -380,7 +381,7 @@ theorem exists_mem_parabolicWeylGroup_e6_smul_eq {β : Fin Tag.E7.rank → ℤ}
     refine Subgroup.list_prod_mem _ fun x hx => ?_
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hx
     exact simple_mem_parabolicWeylGroup_iff.2 (h2 i hi)
-  · rw [wordProd_smul_eq_foldr_reflect]
+  · rw [pnx_wordProd_smul]
     exact List.ofFn_injective h1
 
 theorem exists_conj_e6_rootSpan_pair

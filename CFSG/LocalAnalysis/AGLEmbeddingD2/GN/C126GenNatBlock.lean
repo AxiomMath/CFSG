@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenNat
 public import CFSG.Quasithin.Background.C126NatDComm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,7 +28,7 @@ theorem le_normalizer_KS :
   have hTbaum : T ≤ Subgroup.normalizer (baum T : Set G) :=
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)
   have hTn : T ≤ Subgroup.normalizer ((twoResidual H ⊔ baum T : Subgroup G) : Set G) :=
-    fun t ht => C1.mem_normalizer_sup (le_normalizer_twoResidual H (c.min.isSylow.1 ht))
+    fun t ht => mem_normalizer_sup' (le_normalizer_twoResidual H (c.min.isSylow.1 ht))
       (hTbaum ht)
   have hKn : twoResidual H ≤ Subgroup.normalizer ((twoResidual H ⊔ baum T : Subgroup G) : Set G) :=
     le_sup_left.trans Subgroup.le_normalizer
@@ -59,7 +64,7 @@ theorem kerK_le_baum (hRF : twoResidual H ⊓ Subgroup.centralizer (V : Set G) �
       Subgroup.normalizer ((pCoreOf 2 H ⊓ (twoResidual H ⊔ baum T) : Subgroup G) : Set G) :=
     fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hKSH hg), Subgroup.le_normalizer hg⟩
-  exact B6.pCoreOf_two_le_of_isSylowTwoOf c.syl
+  exact Quasithin.pCoreOf_le_of_isSylowTwoOf c.syl
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hnorm
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_left) ⟨hxO, hxKS⟩)
 
@@ -127,7 +132,7 @@ theorem isSubnormal_K1 (hRF : twoResidual H ⊓ Subgroup.centralizer (V : Set G)
   have hKSnormal : ((twoResidual H ⊔ baum T).subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKSH).2 c.le_normalizer_KS
   rw [← hBeq]
-  exact C1Pack.isSubnormal_subgroupOf_trans' hBKS hKSH hBnormal.isSubnormal
+  exact isSubnormal_subgroupOf_trans' hBKS hKSH hBnormal.isSubnormal
     hKSnormal.isSubnormal
 
 include c in
@@ -153,7 +158,7 @@ theorem commutator_star_eq {L : Subgroup (MulAut (IntMod V hV))} (hL : L ∈ I) 
   have h1 := commutator_eq_of_ne_bot h4 e inf_le_right hne
   have hSn : autI hV (baum T) ≤ Subgroup.normalizer (L : Set (MulAut (IntMod V hV))) :=
     fun x hx => hnorm (hS.1 hx)
-  refine le_antisymm (commutator_le_left_of_le_normalizer hSn) ?_
+  refine le_antisymm (comm_le_of_le_normalizer hSn) ?_
   calc L = ⁅L, autI hV (baum T) ⊓ L⁆ := h1.symm
     _ ≤ ⁅L, autI hV (baum T)⁆ := Subgroup.commutator_mono le_rfl inf_le_left
 
@@ -165,16 +170,16 @@ theorem commutator_K1_eq (hRF : twoResidual H ⊓ Subgroup.centralizer (V : Set 
   have hSH : baum T ≤ H := inf_le_left.trans c.min.isSylow.1
   have hKSH : twoResidual H ⊔ baum T ≤ H := sup_le (twoResidual_le H) hSH
   have hPN : P ≤ Subgroup.normalizer (V : Set G) := (hPK.trans hKSH).trans c.hHN
-  have hJP : thompsonJ T ≤ P := (B6.thompsonJ_le_baum T).trans hSP
+  have hJP : thompsonJ T ≤ P := (C5.thompsonJ_le_baum' T).trans hSP
   have hK1P : twoResidual P ≤ P := twoResidual_le P
   have hJn : thompsonJ T ≤ Subgroup.normalizer (twoResidual P : Set G) := fun j hj =>
     le_normalizer_twoResidual P (hJP hj)
   set K₁ : Subgroup G := twoResidual P with hK₁
   set X : Subgroup G := ⁅K₁, thompsonJ T⁆ with hX
-  have hXK : X ≤ K₁ := commutator_le_left_of_le_normalizer hJn
-  have hKX : K₁ ≤ Subgroup.normalizer (X : Set G) := le_normalizer_commutator_left K₁ _
+  have hXK : X ≤ K₁ := comm_le_of_le_normalizer hJn
+  have hKX : K₁ ≤ Subgroup.normalizer (X : Set G) := Subgroup.normalizer_commutator_ge_left K₁ _
   have hρX : autI hV X = L := by
-    rw [hX, autI_commutator hV (hK1P.trans hPN) (hJP.trans hPN), hρ, ← c.sbj]
+    rw [hX, H13.autI_commutator_ch615 hV (hK1P.trans hPN) (hJP.trans hPN), hρ, ← c.sbj]
     exact c.commutator_star_eq hL
   have hKC : K₁ ⊓ Subgroup.centralizer (V : Set G) ≤ baum T := fun x hx =>
     c.kerK_le_baum hRF ⟨c.twoResidual_le_K hPK hx.1, hx.2⟩

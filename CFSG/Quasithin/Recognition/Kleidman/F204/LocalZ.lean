@@ -28,8 +28,8 @@ theorem exists_conj_stab_false_S (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) 
   have hxQ : x⁻¹ ∈ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
     P1_le_normalizer_Q1 L1 L2 S ((P1 L1 L2 S).inv_mem hx)
   refine ⟨x⁻¹ * g, ?_, ?_, ?_⟩
-  · rw [conjSub_mul, hg1]; exact conjSub_eq_of_mem_normalizer hxn
-  · rw [conjSub_mul, hg2]; exact conjSub_eq_of_mem_normalizer hxQ
+  · rw [conjSub_mul, hg1]; exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' hxn
+  · rw [conjSub_mul, hg2]; exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' hxQ
   · rw [conjSub_mul, heq, ← conjSub_mul, inv_mul_cancel, conjSub_one]
 
 omit [Finite G] in
@@ -51,14 +51,14 @@ theorem Zv_eq_omega_of_five (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P2 L
   have hW : conjSub h (quasithinOmegaOneCenter T) = quasithinOmegaOneCenter S := by
     rw [conjSub_omegaOneCenter, hhT]
   have hkP : h * k * h⁻¹ ∈ P1 L1 L2 S := by
-    rw [← hh1]; exact mem_conjSub_of_mem' hk
+    rw [← hh1]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hk
   have hzW : h * z * h⁻¹ ∈ quasithinOmegaOneCenter S := by
-    rw [← hW]; exact mem_conjSub_of_mem' hz
+    rw [← hW]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hz
   obtain ⟨x, hxX, b, hbB, hxb⟩ := F.exists_mul _ hkP
   have hbW : b * (h * z * h⁻¹) * b⁻¹ ∈ quasithinOmegaOneCenter S := by
     have e : conjSub b (quasithinOmegaOneCenter S) = quasithinOmegaOneCenter S := by
-      rw [conjSub_omegaOneCenter, conjSub_eq_of_mem_normalizer (F.B_le_normalizer_S hbB)]
-    rw [← e]; exact mem_conjSub_of_mem' hzW
+      rw [conjSub_omegaOneCenter, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (F.B_le_normalizer_S hbB)]
+    rw [← e]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hzW
   set w' := b * (h * z * h⁻¹) * b⁻¹ with hw'
   have hw'T : h⁻¹ * w' * h ∈ quasithinOmegaOneCenter T := by
     have : w' ∈ conjSub h (quasithinOmegaOneCenter T) := by rw [hW]; exact hbW

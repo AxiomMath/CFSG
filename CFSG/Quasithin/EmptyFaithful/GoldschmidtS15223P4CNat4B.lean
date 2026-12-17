@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CNat3
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CNat4A
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57SL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem Ut_four_ne_top : Ut 4 ≠ ⊤ := by
     have := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_unitriangular (K := ZMod 2) 4
     rw [Nat.card_zmod] at this
     simpa using this
-  have h2 := CFSG.QuasithinUnique.Bridge.card_sl4
+  have h2 := card_SL_four_two
   rw [h, Subgroup.card_top] at hUt
   have h3 : (64 : ℕ) = 20160 := hUt.symm.trans h2
   omega

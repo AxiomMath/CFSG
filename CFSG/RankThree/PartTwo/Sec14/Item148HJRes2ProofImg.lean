@@ -14,6 +14,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergCEThetaQuotientAction
 public import CFSG.RankThree.PartTwo.Sec14.Item148MainProofHJ
 public import CFSG.RankThree.PartTwo.Sec14.Item148MainProofLift
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -31,38 +32,6 @@ open Main148
 section Quot
 
 variable {A Y : Subgroup G} [(ker148 A Y).Normal]
-
-omit [Finite G] in
-theorem img148_commutator_eq {X X' : Subgroup G} (hX : X ≤ Y ⊔ A) (hX' : X' ≤ Y ⊔ A) :
-    img148 A Y ⁅X, X'⁆ = ⁅img148 A Y X, img148 A Y X'⁆ := by
-  unfold img148
-  have key : ⁅X, X'⁆.subgroupOf (Y ⊔ A) =
-      ⁅X.subgroupOf (Y ⊔ A), X'.subgroupOf (Y ⊔ A)⁆ := by
-    have h1 : ⁅X, X'⁆ = (⁅X.subgroupOf (Y ⊔ A), X'.subgroupOf (Y ⊔ A)⁆).map (Y ⊔ A).subtype := by
-      rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hX,
-        Subgroup.map_subgroupOf_eq_of_le hX']
-    rw [h1]
-    exact Subgroup.comap_map_eq_self_of_injective (Y ⊔ A).subtype_injective _
-  rw [key, Subgroup.map_commutator]
-
-omit [Finite G] in
-theorem img148_deltaZero_le_of {LB : Subgroup G → Subgroup G}
-    {T : Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y)}
-    (h : ∀ Q ∈ collectionIn (scriptQZero A LB) Y, img148 A Y Q ≤ T) :
-    img148 A Y (deltaZero A LB Y) ≤ T := by
-  set T' : Subgroup G := (T.comap (QuotientGroup.mk' (ker148 A Y))).map (Y ⊔ A).subtype
-    with hT'
-  have hle : deltaZero A LB Y ≤ T' := by
-    refine sSup_le fun Q hQ => ?_
-    intro g hg
-    have hgM : g ∈ Y ⊔ A := Subgroup.mem_sup_left (hQ.2 hg)
-    exact ⟨⟨g, hgM⟩, h Q hQ (mem_img148_iff.mpr ⟨g, hgM, hg, rfl⟩), rfl⟩
-  intro x hx
-  obtain ⟨g, hgM, hgD, rfl⟩ := mem_img148_iff.mp hx
-  obtain ⟨m, hm, hmg⟩ := hle hgD
-  have : m = ⟨g, hgM⟩ := Subtype.ext hmg
-  rw [← this]
-  exact hm
 
 theorem deltaZero_eq_sup_of_le_centralizer (hAY : A ≤ Subgroup.normalizer (Y : Set G))
     (hA3 : IsPGroup 3 A) (hAab : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) {e : G} (he : e ∈ A)
@@ -83,7 +52,7 @@ theorem deltaZero_eq_sup_of_le_centralizer (hAY : A ≤ Subgroup.normalizer (Y :
   have hAe : A ≤ Subgroup.centralizer ({e} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hAab e he a ha).symm
   have hAQe : A ≤ Subgroup.normalizer (Qe : Set G) :=
-    Late.le_normalizer_inf hAQ (hAe.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAe.trans Subgroup.le_normalizer)
   have heqα : img148 A Y Q = img148 A Y Qe := by
     rw [← img148_inf_centralizer_alpha148 hAY hQM hAQ he he3, inf_eq_left.mpr hQα]
   set R := ⁅Qe, A⁆ with hR
@@ -110,9 +79,9 @@ theorem deltaZero_eq_sup_of_le_centralizer (hAY : A ≤ Subgroup.normalizer (Y :
     le_deltaZero ⟨hRQ, hRR⟩ hRY
   have hQeM : Qe ≤ Y ⊔ A := inf_le_left.trans hQM
   calc img148 A Y Q = img148 A Y ⁅Q, A⁆ := by rw [← hQ0.2]
-    _ = ⁅img148 A Y Q, img148 A Y A⁆ := img148_commutator_eq hQM le_sup_right
+    _ = ⁅img148 A Y Q, img148 A Y A⁆ := Item148PtRes.img148_commutator hQM le_sup_right
     _ = ⁅img148 A Y Qe, img148 A Y A⁆ := by rw [heqα]
-    _ = img148 A Y R := (img148_commutator_eq hQeM le_sup_right).symm
+    _ = img148 A Y R := (Item148PtRes.img148_commutator hQeM le_sup_right).symm
     _ ≤ img148 A Y (deltaZero A LB (Y ⊓ Subgroup.centralizer {e})) := img148_mono hRΔ
 
 omit [Finite G] in
@@ -148,7 +117,7 @@ theorem le_centralizer_of_theta {Yd J : Subgroup G} (hYdM : Yd ≤ Y ⊔ A)
   have hTJ : T ≤ img148 A Y J := heq ▸ img148_mono hΘYd
   have hYdΘ : Yd ≤ Subgroup.normalizer (Θ : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hTn : img148 A Y J ≤ Subgroup.normalizer (T : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
     heq ▸ img148_le_normalizer hYdΘ
   have hΘs : Group.IsSolvable Θ :=
@@ -227,8 +196,8 @@ theorem deltaZero_eq_sup_normalizer_of_le_centralizer {c : G} {L : Subgroup G}
     refine inf_le_inf_left _ (le_trans (fun x hx => ?_) (Subgroup.centralizer_le_normalizer _))
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     exact hx
-  refine le_antisymm (h1.le.trans (sup_le_sup_left (deltaZero_mono148 hCN) _))
-    (sup_le (pPrimeCoreOf_le 3 _) (deltaZero_mono148 inf_le_left))
+  refine le_antisymm (h1.le.trans (sup_le_sup_left (deltaZero_mono hCN) _))
+    (sup_le (pPrimeCoreOf_le 3 _) (deltaZero_mono inf_le_left))
 
 theorem case148Two_of_le_centralizer_point {c : G} {L : Subgroup G} (h : Sec14Std G A c L)
     (hY : Y ∈ scriptY A) {a : G} (ha : a ∈ A) (haΩ : Subgroup.zpowers a ∈ omegaA A)

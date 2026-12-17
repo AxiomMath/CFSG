@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2RowSwapParam
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsBasic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -27,8 +30,8 @@ theorem perfectCore_centralizerPerfectCore_inf_centralizer_nonsplit_F4 {t : G} {
     (hX₀ : Nat.card X₀ = Nat.card K + 1) :
     perfectCore (centralizerPerfectCore (subgroupToG e X₀) ⊓ centralizer ({t} : Set G)) =
       subgroupToG e (C3Levi K) := by
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   set X : Subgroup G := subgroupToG e X₀ with hXdef
   set D : Subgroup G := subgroupToG e (C3Levi K) with hDdef
@@ -67,8 +70,8 @@ theorem nonempty_statedSp_mulEquiv_centralizerPerfectCore_nonsplit_F4_two {t : G
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 4 ∧
       Nonempty (StatedSp 3 F ≃* centralizerPerfectCore (subgroupToG e X₀)) := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hKt := hw.inf_eq
@@ -106,7 +109,7 @@ theorem nonempty_statedSp_mulEquiv_centralizerPerfectCore_nonsplit_F4_two {t : G
   obtain ⟨-, hsyl, -⟩ := neighbour_standard_nonsplit hw.standard.standard htC hw.orderOf_eq hKt
     hw.card_eq e hXJ hcyc hX₀' hX htX hDe
   obtain ⟨F, _, _, hF, ⟨eF⟩⟩ := exists_mulEquiv_statedProj_of_lieModel_PSp (by norm_num) hty
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   have hKbP : Group.IsPerfect Kb := hKb.1.1
   obtain ⟨eK⟩ := nonempty_mulEquiv_statedSp_of_centerQuotient hKbP hov.2.1 eF
   have hOut : Group.IsSolvable (Outer Kb) :=

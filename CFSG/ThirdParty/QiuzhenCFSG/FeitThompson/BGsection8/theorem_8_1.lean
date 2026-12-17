@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection7.theorem_7_4
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection7.proposition_7_5
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection7.theorem_7_6
 import Mathlib.Order.Atoms
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 namespace CFSG
 end CFSG
@@ -76,7 +77,7 @@ public theorem CFSG.section8FittingSubgroup_le (M : Subgroup G) :
 /-- The Fitting subgroup `F(M)` is nilpotent. -/
 public theorem CFSG.section8FittingSubgroup_isNilpotent [Finite G] (M : Subgroup G) :
     Group.IsNilpotent (section8FittingSubgroup M) :=
-  fittingSubgroupOf_isNilpotent (G := G) M
+  OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := G) M
 
 /-- The center `Z(F(M))`, viewed in `G`, is contained in `F(M)`. -/
 public theorem CFSG.section8CenterInFitting_le (M : Subgroup G) :
@@ -184,7 +185,7 @@ public theorem CFSG.section8_subgroupPrimeSet_mono
     have hsub_dvd : Nat.card (H.subgroupOf K) ∣ Nat.card K :=
       Subgroup.card_subgroup_dvd_card (H.subgroupOf K)
     have hcard_eq : Nat.card (H.subgroupOf K) = Nat.card H :=
-      natCard_subgroupOf_eq H K hHK
+      CFSG.rankThree_card_subgroupOf_eq H K hHK
     rwa [hcard_eq] at hsub_dvd
   exact dvd_trans hqH hcard_dvd
 
@@ -226,18 +227,6 @@ public theorem CFSG.section8_subgroupPrimeSet_eq_singleton_of_isPGroup_ne_bot
     rw [hn]
     exact dvd_pow_self p hn0
 
-/-- The generator rank of a finite group is bounded by its cardinality. -/
-public theorem CFSG.section8_generatorRank_le_natCard
-    (H : Type*) [Group H] [Finite H] :
-    generatorRank H ≤ Nat.card H := by
-  let : Fintype H := Fintype.ofFinite H
-  obtain ⟨S, hS_card, _hS_top⟩ := Group.rank_spec H
-  calc
-    generatorRank H = Group.rank H := generatorRank_eq_group_rank H
-    _ = S.card := by rw [← hS_card]
-    _ ≤ Fintype.card H := by simpa using Finset.card_le_univ S
-    _ = Nat.card H := by simp [Nat.card_eq_fintype_card]
-
 /-- An `SCN_3` subgroup of an odd finite `p`-group is nontrivial. -/
 public theorem CFSG.section8_scnSubgroups_ne_bot
     {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
@@ -248,7 +237,7 @@ public theorem CFSG.section8_scnSubgroups_ne_bot
     scnSubgroup_generatorRank_at_least_three (p := p) hpodd hRp hA
   intro hAbot
   have hcard : Nat.card A = 1 := by simp [hAbot]
-  have hle : generatorRank A ≤ Nat.card A := section8_generatorRank_le_natCard A
+  have hle : generatorRank A ≤ Nat.card A := CFSG.generatorRank_le_natCard_local A
   have h31 : 3 ≤ (1 : ℕ) := by
     simpa [hcard] using hArank.trans hle
   exact (by decide : ¬ 3 ≤ (1 : ℕ)) h31
@@ -307,7 +296,7 @@ public theorem CFSG.section8_subgroupPrimeSet_subgroupOf_eq
   ext q
   change q.val ∣ Nat.card (H.subgroupOf K) ↔ q.val ∣ Nat.card H
   have hcard : Nat.card (H.subgroupOf K) = Nat.card H :=
-    natCard_subgroupOf_eq H K hHK
+    CFSG.rankThree_card_subgroupOf_eq H K hHK
   rw [hcard]
 
 /-- The top subgroup of a subgroup has the same prime support as the subgroup itself. -/
@@ -410,7 +399,7 @@ public theorem CFSG.section8_subgroupPrimeSet_center_eq_top_of_nilpotent
     have hB_ne_bot : B ≠ ⊥ := by
       intro hBbot
       have hcardB : Nat.card B = Nat.card ZQG :=
-        natCard_subgroupOf_eq _ _ hZQG_le_center
+        CFSG.rankThree_card_subgroupOf_eq _ _ hZQG_le_center
       have hcardZQG : Nat.card ZQG = 1 := by
         have hcardB1 : Nat.card B = 1 := by simp [hBbot]
         exact hcardB.symm.trans hcardB1
@@ -464,7 +453,7 @@ public theorem CFSG.section8_piCoreIn_compl_eq_bot_of_isPiSubgroup
       Subgroup.card_subgroup_dvd_card ((piCoreIn πᶜ H).subgroupOf H)
     have hcard_eq :
         Nat.card ((piCoreIn πᶜ H).subgroupOf H) = Nat.card (piCoreIn πᶜ H) :=
-      natCard_subgroupOf_eq (piCoreIn πᶜ H) H (piCoreIn_le (G := G) πᶜ H)
+      CFSG.rankThree_card_subgroupOf_eq (piCoreIn πᶜ H) H (piCoreIn_le (G := G) πᶜ H)
     rwa [hcard_eq] at hsub_dvd
   have hpH : p' ∈ π := hHπ p' (dvd_trans hpDvd hcard_dvd_H)
   exact hpCore hpH
@@ -763,7 +752,7 @@ public theorem CFSG.section8SylowSubgroupInAmbient_le_fitting_of_isPGroup
   have : Group.IsSolvable M :=
     IsMinCE.proper_subgroups_solvable M (lt_top_iff_ne_top.mpr hM.1)
   have hModd : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   have hAcomm : IsMulCommutative A :=
     (scnSubgroup_normal_commutative
       (p := p) (R := (P : Subgroup M)) P.isPGroup hA).2
@@ -813,7 +802,7 @@ public theorem CFSG.section8_ne_bot_of_three_le_generatorRank
     A ≠ ⊥ := by
   intro hAbot
   have hcard : Nat.card A = 1 := by simp [hAbot]
-  have hle : generatorRank A ≤ Nat.card A := section8_generatorRank_le_natCard A
+  have hle : generatorRank A ≤ Nat.card A := CFSG.generatorRank_le_natCard_local A
   have h31 : 3 ≤ (1 : ℕ) := by
     simpa [hcard] using hArank.trans hle
   exact (by decide : ¬ 3 ≤ (1 : ℕ)) h31
@@ -839,86 +828,6 @@ public theorem CFSG.section8SubgroupInAmbient_normal_in
     ((section8SubgroupInAmbient K).subgroupOf H).Normal := by
   rw [section8SubgroupInAmbient_subgroupOf_eq]
   exact hK
-
-/-- The Thompson subgroup is contained in the subgroup from which it is built. -/
-public theorem CFSG.section8_thompsonSubgroup_le (S : Subgroup G) :
-    thompsonSubgroup S ≤ S := by
-  change sSup (thompsonAbelianSubgroups (G := G) S) ≤ S
-  exact sSup_le (by intro A hA; exact hA.1)
-
-/-- Computing the Thompson subgroup inside a subgroup and mapping it back to the ambient group
-recovers the ambient Thompson subgroup. -/
-public theorem CFSG.section8_thompsonSubgroup_top_map_subtype (S : Subgroup G) :
-    (thompsonSubgroup (⊤ : Subgroup S)).map S.subtype = thompsonSubgroup S := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    change sSup (thompsonAbelianSubgroups (G := S) (⊤ : Subgroup S)) ≤
-      (thompsonSubgroup S).comap S.subtype
-    apply sSup_le
-    intro A hA
-    change A ≤ (thompsonSubgroup S).comap S.subtype
-    rw [← Subgroup.map_le_iff_le_comap]
-    apply le_sSup
-    rcases hA with ⟨_hA_top, hAcomm, hAmax⟩
-    refine ⟨?_, ?_, ?_⟩
-    · intro x hx
-      rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-      exact y.property
-    · exact Subgroup.map_isMulCommutative (f := S.subtype) (H := A)
-    · intro B hBS hBcomm
-      let Bsub : Subgroup S := B.subgroupOf S
-      have hBsub_comm : IsMulCommutative Bsub := by
-        refine { is_comm := ⟨fun a b => ?_⟩ }
-        apply Subtype.ext
-        apply Subtype.ext
-        exact setLike_mul_comm (s := B) a.property b.property
-      have hcard_Bsub_le_A : Nat.card Bsub ≤ Nat.card A :=
-        hAmax Bsub le_top hBsub_comm
-      have hcard_B_eq_Bsub : Nat.card B = Nat.card Bsub := by
-        exact
-          (Nat.card_congr
-            (Subgroup.subgroupOfEquivOfLe (H := B) (K := S) hBS).toEquiv).symm
-      have hcard_Amap_eq_A : Nat.card (A.map S.subtype) = Nat.card A := by
-        exact Subgroup.card_map_of_injective (K := A) (f := S.subtype) S.subtype_injective
-      rw [hcard_Amap_eq_A]
-      simpa [hcard_B_eq_Bsub] using hcard_Bsub_le_A
-  · change sSup (thompsonAbelianSubgroups (G := G) S) ≤
-      (thompsonSubgroup (⊤ : Subgroup S)).map S.subtype
-    apply sSup_le
-    intro B hB
-    rcases hB with ⟨hBS, hBcomm, hBmax⟩
-    let Bsub : Subgroup S := B.subgroupOf S
-    have hBsub_mem : Bsub ∈ thompsonAbelianSubgroups (⊤ : Subgroup S) := by
-      refine ⟨le_top, ?_, ?_⟩
-      · refine { is_comm := ⟨fun a b => ?_⟩ }
-        apply Subtype.ext
-        apply Subtype.ext
-        exact setLike_mul_comm (s := B) a.property b.property
-      · intro A _hA_top hAcomm
-        have hAmap_le_S : A.map S.subtype ≤ S := by
-          intro x hx
-          rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-          exact y.property
-        have hAmap_comm : IsMulCommutative (A.map S.subtype) :=
-          Subgroup.map_isMulCommutative (f := S.subtype) (H := A)
-        have hcard_Amap_le_B : Nat.card (A.map S.subtype) ≤ Nat.card B :=
-          hBmax (A.map S.subtype) hAmap_le_S hAmap_comm
-        have hcard_Amap_eq_A : Nat.card (A.map S.subtype) = Nat.card A := by
-          exact
-            Subgroup.card_map_of_injective (K := A) (f := S.subtype) S.subtype_injective
-        have hcard_B_eq_Bsub : Nat.card B = Nat.card Bsub := by
-          exact
-            (Nat.card_congr
-              (Subgroup.subgroupOfEquivOfLe (H := B) (K := S) hBS).toEquiv).symm
-        rw [← hcard_Amap_eq_A]
-        simpa [hcard_B_eq_Bsub] using hcard_Amap_le_B
-    have hBsub_le_J : Bsub ≤ thompsonSubgroup (⊤ : Subgroup S) := le_sSup hBsub_mem
-    intro x hxB
-    have hxmap : x ∈ Bsub.map S.subtype := by
-      change x ∈ (B.subgroupOf S).map S.subtype
-      rw [Subgroup.subgroupOf_map_subtype]
-      exact ⟨hxB, hBS hxB⟩
-    exact Subgroup.map_mono hBsub_le_J hxmap
 
 /-- The Thompson subgroup of the top subgroup is preserved by multiplicative equivalence. -/
 public theorem CFSG.section8_thompsonSubgroup_top_map_equiv
@@ -1066,22 +975,10 @@ public theorem CFSG.section8_thompsonSubgroup_top_characteristic :
     rw [hcard_Bpre_eq_B] at hcard_Bpre_le_A
     rwa [hcard_Amap_eq_A]
 
-/-- Pulling `J(S)` back to `S` gives the Thompson subgroup of the top subgroup of `S`. -/
-public theorem CFSG.section8_thompsonSubgroup_subgroupOf_eq_top (S : Subgroup G) :
-    (thompsonSubgroup S).subgroupOf S = thompsonSubgroup (⊤ : Subgroup S) := by
-  apply Subgroup.map_injective S.subtype_injective
-  calc
-    ((thompsonSubgroup S).subgroupOf S).map S.subtype =
-        thompsonSubgroup S := by
-          rw [Subgroup.subgroupOf_map_subtype]
-          exact inf_eq_left.2 (section8_thompsonSubgroup_le S)
-    _ = (thompsonSubgroup (⊤ : Subgroup S)).map S.subtype :=
-        (section8_thompsonSubgroup_top_map_subtype S).symm
-
 /-- `J(S)`, regarded as a subgroup of `S`, is characteristic in `S`. -/
 public theorem CFSG.section8_thompsonSubgroup_subgroupOf_characteristic (S : Subgroup G) :
     ((thompsonSubgroup S).subgroupOf S).Characteristic := by
-  rw [section8_thompsonSubgroup_subgroupOf_eq_top S]
+  rw [LocalAnalysis.RankThreeTheoremC.thompsonSubgroup_subgroupOf_eq_aux S]
   exact section8_thompsonSubgroup_top_characteristic
 
 /-- The pullback of `Z(J(S))` to `S` is the center of the pulled-back Thompson subgroup. -/
@@ -1116,7 +1013,7 @@ public theorem CFSG.section8_centerIn_thompsonSubgroup_subgroupOf_eq (S : Subgro
     · change (x : G) ∈ Subgroup.centralizer (thompsonSubgroup S : Set G)
       rw [Subgroup.mem_centralizer_iff]
       intro z hzJ
-      let zS : S := ⟨z, section8_thompsonSubgroup_le S hzJ⟩
+      let zS : S := ⟨z, CFSG.thompsonSubgroup_le S hzJ⟩
       let zJ : (thompsonSubgroup S).subgroupOf S := ⟨zS, hzJ⟩
       have hcomm := Subgroup.mem_center_iff.mp hyCenter zJ
       have hcommG :
@@ -1137,13 +1034,13 @@ public theorem CFSG.section8_centerIn_thompsonSubgroup_subgroupOf_eq_top (S : Su
     rcases hx with ⟨hxJ, hxCent⟩
     refine ⟨?_, ?_⟩
     · have hxJsub : x ∈ (thompsonSubgroup S).subgroupOf S := hxJ
-      simpa [section8_thompsonSubgroup_subgroupOf_eq_top (S := S)] using hxJsub
+      simpa [LocalAnalysis.RankThreeTheoremC.thompsonSubgroup_subgroupOf_eq_aux (S := S)] using hxJsub
     · change x ∈ Subgroup.centralizer (thompsonSubgroup (⊤ : Subgroup S) : Set S)
       rw [Subgroup.mem_centralizer_iff]
       intro y hyJ
       apply Subtype.ext
       have hyJsub : y ∈ (thompsonSubgroup S).subgroupOf S := by
-        simpa [section8_thompsonSubgroup_subgroupOf_eq_top (S := S)] using hyJ
+        simpa [LocalAnalysis.RankThreeTheoremC.thompsonSubgroup_subgroupOf_eq_aux (S := S)] using hyJ
       exact Subgroup.mem_centralizer_iff.mp hxCent (y : G) hyJsub
   · intro hx
     change x ∈ centerIn (thompsonSubgroup (⊤ : Subgroup S)) at hx
@@ -1151,17 +1048,17 @@ public theorem CFSG.section8_centerIn_thompsonSubgroup_subgroupOf_eq_top (S : Su
     rcases hx with ⟨hxJ, hxCent⟩
     refine ⟨?_, ?_⟩
     · have hxJsub : x ∈ (thompsonSubgroup S).subgroupOf S := by
-        simpa [section8_thompsonSubgroup_subgroupOf_eq_top (S := S)] using hxJ
+        simpa [LocalAnalysis.RankThreeTheoremC.thompsonSubgroup_subgroupOf_eq_aux (S := S)] using hxJ
       exact hxJsub
     · change (x : G) ∈ Subgroup.centralizer (thompsonSubgroup S : Set G)
       rw [Subgroup.mem_centralizer_iff]
       intro y hyJ
-      have hyS : y ∈ S := section8_thompsonSubgroup_le S hyJ
+      have hyS : y ∈ S := CFSG.thompsonSubgroup_le S hyJ
       let yS : S := ⟨y, hyS⟩
       have hyJtop : yS ∈ thompsonSubgroup (⊤ : Subgroup S) := by
         have hyJsub : yS ∈ (thompsonSubgroup S).subgroupOf S := by
           exact hyJ
-        simpa [section8_thompsonSubgroup_subgroupOf_eq_top (S := S)] using hyJsub
+        simpa [LocalAnalysis.RankThreeTheoremC.thompsonSubgroup_subgroupOf_eq_aux (S := S)] using hyJsub
       have hcomm := Subgroup.mem_centralizer_iff.mp hxCent yS hyJtop
       exact congrArg Subtype.val hcomm
 
@@ -1275,7 +1172,7 @@ public theorem CFSG.section8_centerIn_thompsonSubgroup_ne_bot_of_ne_bot
     [Finite G] {p : ℕ} [Fact p.Prime] {S : Subgroup G}
     (hSp : IsPGroup p S) (hS_ne_bot : S ≠ ⊥) :
     centerIn (thompsonSubgroup S) ≠ ⊥ := by
-  have hJ_le_S : thompsonSubgroup S ≤ S := section8_thompsonSubgroup_le S
+  have hJ_le_S : thompsonSubgroup S ≤ S := CFSG.thompsonSubgroup_le S
   have hJ_ne_bot : thompsonSubgroup S ≠ ⊥ :=
     section8_thompsonSubgroup_ne_bot_of_ne_bot hS_ne_bot
   let Jsub : Subgroup S := (thompsonSubgroup S).subgroupOf S
@@ -1309,7 +1206,7 @@ public theorem CFSG.section8_centerIn_thompsonSubgroup_normal_of_fitting_isPGrou
   have : Group.IsSolvable M :=
     IsMinCE.proper_subgroups_solvable M (lt_top_iff_ne_top.mpr hM.1)
   have hModd : Odd (Nat.card M) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   have hcore : pPrimeCore p M = ⊥ :=
     section8_pPrimeCore_eq_bot_of_fitting_isPGroup hM hFp
   have hnorm : (centerIn (thompsonSubgroup P) ⊔ pPrimeCore p M : Subgroup M).Normal :=
@@ -1372,55 +1269,6 @@ public theorem CFSG.section8_subgroupPrimeSet_sylowSubgroupInAmbient_eq_singleto
     (section8SylowSubgroupInAmbient_isPGroup M P A)
     (section8SylowSubgroupInAmbient_ne_bot_of_mem_scnSubgroups hpodd P hA)
 
-/-- A normal subgroup inclusion gives a one-step Section 7 subnormal chain. -/
-public theorem CFSG.section8_isSubnormalIn_of_normal_subgroupOf
-    {A P : Subgroup G} (hAP : A ≤ P) [hAPnorm : (A.subgroupOf P).Normal] :
-    IsSubnormalIn A P := by
-  refine ⟨1, ![A, P], by simp, by simp, ?_, ?_⟩
-  · intro i
-    fin_cases i
-    simpa using hAP
-  · intro i
-    fin_cases i
-    change (A.subgroupOf P).Normal
-    exact (inferInstance : (A.subgroupOf P).Normal)
-
-/-- In a finite group satisfying the normalizer condition, every subgroup is subnormal
-in Mathlib's inductive sense. -/
-public theorem CFSG.section8_isSubnormal_of_normalizerCondition
-    [Finite G] (hnc : NormalizerCondition G) (H : Subgroup G) :
-    H.IsSubnormal := by
-  classical
-  let m := Nat.card G - Nat.card H
-  have hmain :
-      ∀ n : ℕ, ∀ H : Subgroup G, Nat.card G - Nat.card H = n → H.IsSubnormal := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      intro H hmeasure
-      by_cases htop : H = ⊤
-      · simp [htop]
-      · let K : Subgroup G := Subgroup.normalizer (H : Set G)
-        have hHtop_lt : H < (⊤ : Subgroup G) := lt_top_iff_ne_top.mpr htop
-        have hHKlt : H < K := hnc H hHtop_lt
-        have hKsub : K.IsSubnormal := by
-          by_cases hKtop : K = ⊤
-          · simp [hKtop]
-          · have hcardHGtop : Nat.card H < Nat.card (⊤ : Subgroup G) :=
-              natCard_lt_of_subgroup_lt hHtop_lt
-            have hcardHG : Nat.card H < Nat.card G := by
-              simpa using hcardHGtop
-            have hcardHK : Nat.card H < Nat.card K := natCard_lt_of_subgroup_lt hHKlt
-            have hmeasure_lt : Nat.card G - Nat.card K < n := by
-              rw [← hmeasure]
-              exact Nat.sub_lt_sub_left hcardHG hcardHK
-            exact ih (Nat.card G - Nat.card K) hmeasure_lt K rfl
-        have hnormal : (H.subgroupOf K).Normal := by
-          dsimp [K]
-          infer_instance
-        exact Subgroup.IsSubnormal.step (G := G) H K hHKlt.le hKsub hnormal
-  exact hmain m H rfl
-
 /-- Convert Mathlib's subnormal chain inside an overgroup to the explicit Section 7
 ambient-chain formulation. -/
 public theorem CFSG.section8_isSubnormalIn_of_subgroupOf_isSubnormal
@@ -1476,7 +1324,7 @@ public theorem CFSG.section8_isSubnormalIn_of_nilpotent
     [Group.IsNilpotent P] :
     IsSubnormalIn A P := by
   have hsub : (A.subgroupOf P).IsSubnormal :=
-    section8_isSubnormal_of_normalizerCondition
+    CFSG.isSubnormal_of_normalizerCondition
       (G := P) Group.normalizerCondition_of_isNilpotent (A.subgroupOf P)
   exact section8_isSubnormalIn_of_subgroupOf_isSubnormal hAP hsub
 
@@ -1568,76 +1416,6 @@ public theorem CFSG.section8UniqueSubgroups_of_forall_le_normalizer_eq
   exact ((hN.1.le_iff_eq hM.1).mp hNM).symm
 
 
-public theorem CFSG.section8_primeRank_le_of_subgroup
-    [Finite G] (S : Subgroup G) (q : ℕ) :
-    primeRank q S ≤ primeRank q G := by
-  classical
-  rw [primeRank]
-  refine csSup_le ?_ ?_
-  · exact ⟨0, ⊥, IsPGroup.of_bot (p := q) (G := S), inferInstance, Nat.zero_le _⟩
-  · intro n hn
-    rcases hn with ⟨A, hAp, hAcomm, hnA⟩
-    let A' : Subgroup G := A.map S.subtype
-    have hA'p : IsPGroup q A' := IsPGroup.map hAp S.subtype
-    have hA'comm : IsMulCommutative A' := by
-      let : IsMulCommutative A := hAcomm
-      simpa [A'] using (Subgroup.map_isMulCommutative (f := S.subtype) (H := A))
-    have hgen_eq : generatorRank A' = generatorRank A := by
-      rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
-      let e : A ≃* A' :=
-        Subgroup.equivMapOfInjective (f := S.subtype) A S.subtype_injective
-      exact (Group.rank_congr e).symm
-    refine le_csSup ?_ ?_
-    · refine ⟨Nat.card G, ?_⟩
-      intro m hm
-      rcases hm with ⟨B, _hBp, _hBcomm, hmB⟩
-      exact hmB.trans <|
-        (section8_generatorRank_le_natCard B).trans (Subgroup.card_le_card_group B)
-    · exact ⟨A', hA'p, hA'comm, by simpa [hgen_eq] using hnA⟩
-
-public theorem CFSG.section8_groupRank_le_of_subgroup
-    [Finite G] (S : Subgroup G) :
-    groupRank S ≤ groupRank G := by
-  classical
-  have hprimeRank_le_natCard : ∀ q : ℕ, primeRank q G ≤ Nat.card G := by
-    intro q
-    rw [primeRank]
-    refine csSup_le ?_ ?_
-    · exact ⟨0, ⊥, IsPGroup.of_bot (p := q) (G := G), inferInstance, Nat.zero_le _⟩
-    · intro n hn
-      rcases hn with ⟨A, _hAp, _hAcomm, hnA⟩
-      exact hnA.trans <|
-        (section8_generatorRank_le_natCard A).trans (Subgroup.card_le_card_group A)
-  rw [groupRank]
-  refine csSup_le ?_ ?_
-  · exact ⟨0, 2, by decide, Nat.zero_le _⟩
-  · intro n hn
-    rcases hn with ⟨q, hq, hnq⟩
-    refine le_csSup ?_ ?_
-    · refine ⟨Nat.card G, ?_⟩
-      intro m hm
-      rcases hm with ⟨r, _hr, hmr⟩
-      exact hmr.trans (hprimeRank_le_natCard r)
-    · exact ⟨q, hq, hnq.trans (section8_primeRank_le_of_subgroup S q)⟩
-
-/-- In a minimal counterexample, the centralizer of a nonidentity singleton is proper. -/
-public theorem CFSG.section8_centralizer_singleton_ne_top_of_ne_one
-    [Finite G] [IsMinCE G] {z : G} (hz : z ≠ 1) :
-    Subgroup.centralizer ({z} : Set G) ≠ ⊤ := by
-  intro htop
-  have hz_center : z ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have hycent : y ∈ Subgroup.centralizer ({z} : Set G) := by
-      rw [htop]
-      exact Subgroup.mem_top y
-    exact ((Subgroup.mem_centralizer_iff.mp hycent) z (by simp)).symm
-  have hz_eq_one : z = 1 := by
-    have hzbot : z ∈ (⊥ : Subgroup G) := by
-      simpa [center_eq_bot_of_min_ce (G := G)] using hz_center
-    simpa using hzbot
-  exact hz hz_eq_one
-
 /-- A nonidentity subgroup normal in a maximal subgroup has normalizer that maximal subgroup. -/
 public theorem CFSG.section8_normalizer_eq_of_nontrivial_normal_in_maximal
     [Finite G] [IsMinCE G] {M L : Subgroup G}
@@ -1719,7 +1497,7 @@ public theorem CFSG.section8CenterInFitting_normal_in_maximal
   have hnormF_le_normZ :
       Subgroup.normalizer (section8FittingSubgroup M : Set G) ≤
         Subgroup.normalizer (section8CenterInFitting M : Set G) := by
-    simpa [section8CenterInFitting, centerIn_eq_map_center_local] using
+    simpa [section8CenterInFitting, CFSG.centerIn_eq_map_center] using
       (section8_normalizer_map_subtype_le_of_characteristic
         (H := section8FittingSubgroup M)
         (K := Subgroup.center (section8FittingSubgroup M)))
@@ -1873,7 +1651,7 @@ public theorem CFSG.section8_pPrimeCore_centralizer_sylowSubgroupInAmbient_eq_bo
   have hA_M_p : IsPGroup p A_M := by
     simpa [A_M] using IsPGroup.map (P.isPGroup.to_subgroup A) (P : Subgroup M).subtype
   have hcoreC_M_map_le : (pPrimeCore p C_M).map C_M.subtype ≤ pPrimeCore p M := by
-    simpa [C_M] using (proposition_1_15_b (G := M) hsolvM p A_M hA_M_p)
+    simpa [C_M] using (CFSG.pPrimeCore_map_centralizer_le_pPrimeCore_of_solvable (G := M) hsolvM p A_M hA_M_p)
   have hcoreC_M_map_bot : (pPrimeCore p C_M).map C_M.subtype = ⊥ := by
     apply le_bot_iff.mp
     simpa [hcoreM] using hcoreC_M_map_le
@@ -1889,42 +1667,6 @@ public theorem CFSG.section8_pPrimeCore_centralizer_sylowSubgroupInAmbient_eq_bo
   change (pPrimeCore p C_G).map C_G.subtype = ⊥
   simp [hcoreC_G_bot]
 
-/-- For a singleton complement, `piCoreIn` is the transported `p'`-core. -/
-public theorem CFSG.section8_piCoreIn_singleton_compl_eq_pPrimeCore_map
-    [Finite G] {p : ℕ} [Fact p.Prime] (H : Subgroup G) :
-    piCoreIn (({⟨p, Fact.out⟩} : Set Nat.Primes)ᶜ) H =
-      (pPrimeCore p H).map H.subtype := by
-  let Sπ : Set (Subgroup H) :=
-    {K | K.Normal ∧ IsPiSubgroup (G := H) (({⟨p, Fact.out⟩} : Set Nat.Primes)ᶜ) K}
-  let Sp : Set (Subgroup H) := {K | K.Normal ∧ Nat.Coprime p (Nat.card K)}
-  have hsets : Sπ = Sp := by
-    ext K
-    constructor
-    · rintro ⟨hKnorm, hKπ⟩
-      have hcop : Nat.Coprime p (Nat.card K) := by
-        refine (Nat.Prime.coprime_iff_not_dvd (Fact.out : Nat.Prime p)).2 ?_
-        intro hpK
-        have hpmem : (⟨p, Fact.out⟩ : Nat.Primes) ∈
-            (({⟨p, Fact.out⟩} : Set Nat.Primes)ᶜ) :=
-          hKπ ⟨p, Fact.out⟩ hpK
-        exact hpmem (Set.mem_singleton _)
-      exact ⟨hKnorm, hcop⟩
-    · rintro ⟨hKnorm, hKcop⟩
-      have hKπ :
-          IsPiSubgroup (G := H) (({⟨p, Fact.out⟩} : Set Nat.Primes)ᶜ) K := by
-        intro q hq
-        simp only [Set.mem_compl_iff]
-        intro hqeq
-        subst q
-        exact ((Nat.Prime.coprime_iff_not_dvd (Fact.out : Nat.Prime p)).1 hKcop) hq
-      exact ⟨hKnorm, hKπ⟩
-  calc
-    piCoreIn (({⟨p, Fact.out⟩} : Set Nat.Primes)ᶜ) H
-        = (piCore (({⟨p, Fact.out⟩} : Set Nat.Primes)ᶜ) H).map H.subtype := rfl
-    _ = (sSup Sπ).map H.subtype := rfl
-    _ = (sSup Sp).map H.subtype := by rw [hsets]
-    _ = (pPrimeCore p H).map H.subtype := rfl
-
 /-- In branch (b), the Section 7 `p'`-core of the centralizer of `A` is trivial. -/
 public theorem CFSG.section8_piCoreIn_centralizer_sylowSubgroupInAmbient_singleton_compl_eq_bot
     [Finite G] [IsMinCE G] {p : ℕ} [Fact p.Prime] {M : Subgroup G}
@@ -1935,7 +1677,7 @@ public theorem CFSG.section8_piCoreIn_centralizer_sylowSubgroupInAmbient_singlet
     (hA : A ∈ scnSubgroups 3 (P : Subgroup M)) :
     piCoreIn (({⟨p, Fact.out⟩} : Set Nat.Primes)ᶜ)
       (Subgroup.centralizer (section8SylowSubgroupInAmbient M P A : Set G)) = ⊥ := by
-  simpa [section8_piCoreIn_singleton_compl_eq_pPrimeCore_map] using
+  simpa [CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map] using
     section8_pPrimeCore_centralizer_sylowSubgroupInAmbient_eq_bot_of_fitting_isPGroup
       hM hpF hFp P hA
 
@@ -2049,7 +1791,7 @@ public theorem CFSG.section8_centerIn_thompsonSubgroup_image_eq
   · intro hx
     rcases Subgroup.mem_map.mp hx with ⟨y, hyK, rfl⟩
     have hyP : y ∈ (P : Subgroup M) :=
-      (inf_le_left.trans (section8_thompsonSubgroup_le (P : Subgroup M))) hyK
+      (inf_le_left.trans (CFSG.thompsonSubgroup_le (P : Subgroup M))) hyK
     let z : (P : Subgroup M) := ⟨y, hyP⟩
     have hzKp : z ∈ Kp := hyK
     refine Subgroup.mem_map.mpr ?_
@@ -2407,21 +2149,6 @@ public theorem CFSG.section8_mem_section7HStarFamily_top_conjBy_of_mem_normalize
       simpa using (section8_conjBy_one R).symm
     _ = Q.conjBy g := by simp [hEq_back]
 
-/-- Every Section 7 family member is contained in a maximal star-family member. This public
-Section 8 wrapper mirrors the private Section 7 helper. -/
-public theorem CFSG.section8_exists_mem_section7HStarFamily_of_mem_family
-    [Finite G] {H A R : Subgroup G} {π : Set Nat.Primes}
-    (hR : R ∈ section7HFamily H A π) :
-    ∃ Q ∈ section7HStarFamily H A π, R ≤ Q := by
-  let s : Set (Subgroup G) := {Q | R ≤ Q ∧ Q ∈ section7HFamily H A π}
-  have hsfin : s.Finite := Set.toFinite s
-  have hsne : s.Nonempty := ⟨R, le_rfl, hR⟩
-  obtain ⟨Q, hQ, hQmax⟩ := hsfin.exists_maximal hsne
-  refine ⟨Q, ?_, hQ.1⟩
-  refine ⟨hQ.2, ?_⟩
-  intro S hQS hS
-  exact le_antisymm (hQmax ⟨hQ.1.trans hQS, hS⟩ hQS) hQS
-
 /-- In branch (b), `F(M)` normalizes every transported `SCN_3(P)` subgroup. -/
 public theorem CFSG.section8FittingSubgroup_le_normalizer_sylowSubgroupInAmbient_of_fitting_isPGroup
     [Finite G] [IsMinCE G] {p : ℕ} [Fact p.Prime] {M : Subgroup G}
@@ -2504,7 +2231,7 @@ public theorem CFSG.section8_HStarFamily_fitting_subset_sylowSubgroupInAmbient_o
     exact ⟨P₀, hA_le_P₀, ⟨hA₀.1, hA₀.2.1, (by decide : 2 ≤ 3).trans hA₀.2.2⟩⟩
   let : IsMulCommutative A_G := hAcomm
   have hHyp : Hypothesis7_1 A_G :=
-    proposition_7_5 (G := G) (p := p) hp_dvd_G hAp (Or.inr hAscn2)
+    CFSG.proposition_7_5_core (G := G) (p := p) hp_dvd_G hAp (Or.inr hAscn2)
   have htrans : ConjugationActionTransitiveOn (section7K A_G)
       (section7HStarFamily (⊤ : Subgroup G) A_G ({q} : Set Nat.Primes)) := by
     simpa [section7K, hAπ] using
@@ -2522,7 +2249,7 @@ public theorem CFSG.section8_HStarFamily_fitting_subset_sylowSubgroupInAmbient_o
     (Subgroup.normal_subgroupOf_iff_le_normalizer hAF).mpr hFnormA
   let : (A_G.subgroupOf F).Normal := hAnormF
   have hAsubnormal : IsSubnormalIn A_G F :=
-    section8_isSubnormalIn_of_normal_subgroupOf hAF
+    CFSG.isSubnormalIn_of_normal_subgroupOf hAF
   have hFπ : IsPiSubgroup (G := G) (subgroupPrimeSet A_G) F := by
     intro r hrF
     have hr_eq_p : r = ⟨p, Fact.out⟩ := by
@@ -2533,38 +2260,9 @@ public theorem CFSG.section8_HStarFamily_fitting_subset_sylowSubgroupInAmbient_o
     simp [hAπ, hr_eq_p]
     exact Set.mem_singleton_iff.mpr rfl
   have hres :=
-    theorem_7_4 (G := G) (A := A_G) (P := F)
+    CFSG.theorem_7_4_core (G := G) (A := A_G) (P := F)
       hHyp hq_not_mem hF_ne_top hAsubnormal hFπ htrans
   exact hres.2.2.1
-
-/-- A subgroup whose prime support is contained in a singleton is a `q`-group. -/
-public lemma CFSG.section8_isPGroup_of_isPiSubgroup_singleton
-    [Finite G] {H : Subgroup G} {q : Nat.Primes}
-    (hH : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) H) :
-    IsPGroup q.val H := by
-  let : Fact q.val.Prime := ⟨q.2⟩
-  rw [IsPGroup.iff_card]
-  have hcard_ne_zero : Nat.card H ≠ 0 := Nat.card_pos.ne'
-  refine ⟨(Nat.card H).primeFactorsList.length, ?_⟩
-  rw [← List.prod_replicate, ← List.eq_replicate_of_mem ?_, Nat.prod_primeFactorsList hcard_ne_zero]
-  intro p hp
-  obtain ⟨hp_prime, hp_dvd⟩ := (Nat.mem_primeFactorsList hcard_ne_zero).mp hp
-  let p' : Nat.Primes := ⟨p, hp_prime⟩
-  have hp_mem : p' ∈ ({q} : Set Nat.Primes) := hH p' hp_dvd
-  simpa [p'] using congrArg Subtype.val hp_mem
-
-/-- A finite `q`-group is a singleton-prime `π`-subgroup. -/
-public lemma CFSG.section8_isPiSubgroup_singleton_of_isPGroup
-    [Finite G] {H : Subgroup G} {q : Nat.Primes}
-    (hH : IsPGroup q.val H) :
-    IsPiSubgroup (G := G) ({q} : Set Nat.Primes) H := by
-  let : Fact q.val.Prime := ⟨q.2⟩
-  intro r hr
-  obtain ⟨n, hncard⟩ := hH.exists_card_eq
-  have hrdvdq : r.val ∣ q.val := r.2.dvd_of_dvd_pow (by simpa [hncard] using hr)
-  have hr_eq_q : r = q :=
-    Subtype.ext ((Nat.prime_dvd_prime_iff_eq r.2 q.2).mp hrdvdq)
-  simp [hr_eq_q]
 
 /-- An `r`-group and a `πᶜ`-subgroup have coprime orders when `r ∈ π`. -/
 public theorem CFSG.section8_coprime_card_of_isPGroup_of_isPiSubgroup_compl
@@ -2616,7 +2314,7 @@ public theorem CFSG.section8_exists_prime_ne_of_not_isPGroup
     exact hnone ⟨q, hqH, fun heq => hqnot (Set.mem_singleton_iff.mpr heq)⟩
   have hHπ : IsPiSubgroup (G := G) ({⟨p, Fact.out⟩} : Set Nat.Primes) H :=
     section8_isPiSubgroup_of_subgroupPrimeSet_subset hsubset
-  exact hnot (section8_isPGroup_of_isPiSubgroup_singleton hHπ)
+  exact hnot (CFSG.isPGroup_of_isPiSubgroup_singleton hHπ)
 
 /-- In the non-`p` branch of Section 8, `π(C_{F(M)}(A₀))` contains a prime different
 from `p`. -/
@@ -2649,7 +2347,7 @@ public theorem CFSG.section8_piCoreIn_singleton_ne_bot_of_mem_subgroupPrimeSet_o
     Sylow.ne_bot_of_dvd_card Q hq_card_H
   have hQ_norm : (Q : Subgroup H).Normal := by infer_instance
   have hQ_pi : IsPiSubgroup (G := H) ({q} : Set Nat.Primes) (Q : Subgroup H) :=
-    section8_isPiSubgroup_singleton_of_isPGroup Q.isPGroup
+    CFSG.isPiSubgroup_singleton_of_isPGroup Q.isPGroup
   have hQ_le_core : (Q : Subgroup H) ≤ piCore ({q} : Set Nat.Primes) H :=
     le_sSup
       (show (Q : Subgroup H) ∈
@@ -2677,7 +2375,7 @@ public theorem CFSG.section8_piCoreIn_singleton_ne_bot_of_mem_subgroupPrimeSet_o
   have hQ_norm : (Q : Subgroup H).Normal :=
     Group.IsNilpotent.sylow_normal (show Group.IsNilpotent H from inferInstance) q.val Q
   have hQ_pi : IsPiSubgroup (G := H) ({q} : Set Nat.Primes) (Q : Subgroup H) :=
-    section8_isPiSubgroup_singleton_of_isPGroup Q.isPGroup
+    CFSG.isPiSubgroup_singleton_of_isPGroup Q.isPGroup
   have hQ_le_core : (Q : Subgroup H) ≤ piCore ({q} : Set Nat.Primes) H :=
     le_sSup
       (show (Q : Subgroup H) ∈
@@ -2702,9 +2400,9 @@ public theorem CFSG.section8_piCoreIn_singleton_eq_pCore_map
     ext K
     constructor
     · rintro ⟨hKnorm, hKπ⟩
-      exact ⟨hKnorm, section8_isPGroup_of_isPiSubgroup_singleton hKπ⟩
+      exact ⟨hKnorm, CFSG.isPGroup_of_isPiSubgroup_singleton hKπ⟩
     · rintro ⟨hKnorm, hKq⟩
-      exact ⟨hKnorm, section8_isPiSubgroup_singleton_of_isPGroup hKq⟩
+      exact ⟨hKnorm, CFSG.isPiSubgroup_singleton_of_isPGroup hKq⟩
   calc
     piCoreIn ({q} : Set Nat.Primes) H
         = (piCore ({q} : Set Nat.Primes) H).map H.subtype := rfl
@@ -2762,41 +2460,6 @@ public theorem CFSG.section8_le_piCoreIn_compl_of_forall_le_singleton_compl
     exact Subgroup.mem_map.mpr ⟨yX, hyL, rfl⟩
   exact hY_le_Lmap.trans (by
     simpa [piCoreIn] using Subgroup.map_mono (f := X.subtype) hL_le_core)
-
-/-- Normalizing a subgroup also normalizes its transported `π`-core. -/
-public theorem CFSG.section8_le_normalizer_piCoreIn_of_le_normalizer
-    [Finite G] {π : Set Nat.Primes} {H P : Subgroup G}
-    (hPH : P ≤ Subgroup.normalizer (H : Set G)) :
-    P ≤ Subgroup.normalizer (piCoreIn π H : Set G) := by
-  have hpi_le_H : piCoreIn π H ≤ H := piCoreIn_le (G := G) π H
-  have hsub_eq : (piCoreIn π H).subgroupOf H = piCore π ↥H := by
-    simpa using piCore_map_subtype_subgroupOf (G := G) π H
-  have hsub_char : ((piCoreIn π H).subgroupOf H).Characteristic := by
-    rw [hsub_eq]
-    exact piCore_characteristic (G := ↥H) π
-  refine subgroup_le_normalizer_of_conj_mem (piCoreIn π H) P ?_
-  intro p x hx
-  let pH : Subgroup.normalizer (H : Set G) := ⟨p, hPH p.property⟩
-  let xH : H := ⟨x, hpi_le_H hx⟩
-  have hxH : xH ∈ (piCoreIn π H).subgroupOf H := by
-    change x ∈ piCoreIn π H
-    exact hx
-  have hfix :
-      Subgroup.comap (Subgroup.normalizerMonoidHom H pH).toMonoidHom
-          ((piCoreIn π H).subgroupOf H) =
-        (piCoreIn π H).subgroupOf H :=
-    hsub_char.fixed (Subgroup.normalizerMonoidHom H pH)
-  have hxComap :
-      xH ∈
-        Subgroup.comap (Subgroup.normalizerMonoidHom H pH).toMonoidHom
-          ((piCoreIn π H).subgroupOf H) := by
-    rw [hfix]
-    exact hxH
-  have hxImage :
-      (Subgroup.normalizerMonoidHom H pH) xH ∈ (piCoreIn π H).subgroupOf H :=
-    hxComap
-  change (p : G) * x * (p : G)⁻¹ ∈ piCoreIn π H at hxImage
-  simpa [pH, xH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe] using hxImage
 
 /-- Coprime-action generation in ambient subgroup notation: if `R` normalizes `Y` and
 has no fixed points on `Y`, then `Y <= [Y,R]`. -/
@@ -2919,7 +2582,7 @@ public theorem CFSG.section8_piCoreIn_singleton_centerInFitting_isPGroup
     [Finite G] (M : Subgroup G) (q : Nat.Primes) :
     IsPGroup q.val (piCoreIn ({q} : Set Nat.Primes) (section8CenterInFitting M)) := by
   exact
-    section8_isPGroup_of_isPiSubgroup_singleton
+    CFSG.isPGroup_of_isPiSubgroup_singleton
       (piCoreIn_isPiSubgroup (G := G) ({q} : Set Nat.Primes) (section8CenterInFitting M))
 
 /-- Equation (8.2) normalizer component:
@@ -2955,7 +2618,7 @@ public theorem CFSG.section8_normalizer_piCoreIn_singleton_centerInFitting_eq
         (by simpa [Z] using section8CenterInFitting_le_maximal M)
   have hM_normL : M ≤ Subgroup.normalizer (L : Set G) := by
     simpa [L] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({q} : Set Nat.Primes)) (H := Z) (P := M) hM_normZ
   have hL_norm_M : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hL_le_M).mpr hM_normL
@@ -3008,7 +2671,7 @@ public theorem CFSG.section8_piCoreIn_singleton_centerInFitting_le_singleton_com
   have hcoreC_le_coreX :
       (pPrimeCore q.val C).map C.subtype ≤ pPrimeCore q.val X := by
     simpa [C] using
-      (proposition_1_15_b (G := X) hsolvX q.val (Rq.subgroupOf X) hRqX_p)
+      (CFSG.pPrimeCore_map_centralizer_le_pPrimeCore_of_solvable (G := X) hsolvX q.val (Rq.subgroupOf X) hRqX_p)
   let : IsMulCommutative Z := by
     simpa [Z] using section8CenterInFitting_isMulCommutative M
   have hRrX_le_C : Rr.subgroupOf X ≤ C := by
@@ -3064,9 +2727,9 @@ public theorem CFSG.section8_piCoreIn_singleton_centerInFitting_le_singleton_com
       Nat.card ((Rr.subgroupOf X).subgroupOf C) = Nat.card Rr := by
     calc
       Nat.card ((Rr.subgroupOf X).subgroupOf C) = Nat.card (Rr.subgroupOf X) :=
-        natCard_subgroupOf_eq (Rr.subgroupOf X) C hRrX_le_C
+        CFSG.rankThree_card_subgroupOf_eq (Rr.subgroupOf X) C hRrX_le_C
       _ = Nat.card Rr :=
-        natCard_subgroupOf_eq Rr X hRr_le_X
+        CFSG.rankThree_card_subgroupOf_eq Rr X hRr_le_X
   have hcopRr : Nat.Coprime q.val (Nat.card Rr) :=
     section8_coprime_prime_card_of_isPGroup_ne
       (G := G) (R := Rr) (q := q) (r := r) (by
@@ -3096,7 +2759,7 @@ public theorem CFSG.section8_piCoreIn_singleton_centerInFitting_le_singleton_com
     exact congrArg (fun t : Nat.Primes => ({t} : Set Nat.Primes)) hq_cast.symm
   rw [hsingleton]
   have hcore_eq :=
-    section8_piCoreIn_singleton_compl_eq_pPrimeCore_map (G := G) (p := q.val) X
+    CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map (G := G) (p := q.val) X
   exact (hcore_eq.symm ▸ hxCoreG)
 
 /-- Equation (8.2) consequence: `C_G(C_{F(M)}(A₀)) ≤ M`. -/
@@ -3225,7 +2888,7 @@ public theorem CFSG.section8_prime_order_mem_centralizerInFitting_centralizer_eq
       r.2.coprime_iff_not_dvd.mpr hrF
     simpa [hcardR] using hcop'
   have htriv : ActsTrivially (A := R) (G := F) :=
-    proposition_1_10 (G := F) (A := R) (section8FittingSubgroup_isNilpotent M) hcop
+    CFSG.actsTrivially_of_nilpotent_coprime_and_centralizer_fixedPointSubgroup (G := F) (A := R) (section8FittingSubgroup_isNilpotent M) hcop
       hcentralizer_fixed_le
   have hxCentF : x ∈ Subgroup.centralizer (F : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -3487,31 +3150,14 @@ public theorem CFSG.section8_HFamily_centralizerInFitting_le_singleton_compl_cor
       section8_HFamily_centralizerInFitting_le_singleton_compl_core_of_ne
         hM hpF hA₀ hAX hXproper hY hqF hpF hpne
 
-/-- A public Section 8 wrapper: a transported `π`-core belongs to the Section 7 family
-whenever the parameter subgroup normalizes the ambient subgroup. -/
-public theorem CFSG.section8_piCoreIn_mem_section7HFamily_of_le_normalizer
-    [Finite G] {π : Set Nat.Primes} {H P : Subgroup G}
-    (hPH : P ≤ Subgroup.normalizer (H : Set G)) :
-    piCoreIn π H ∈ section7HFamily H P π := by
-  refine ⟨piCoreIn_le (G := G) π H, piCoreIn_isPiSubgroup (G := G) π H, ?_⟩
-  exact section8_le_normalizer_piCoreIn_of_le_normalizer hPH
-
-/-- Membership in a Section 7 family gives containment in the subgroup it generates. -/
-public theorem CFSG.section8_le_section7Generated_of_mem
-    {H A Q : Subgroup G} {π : Set Nat.Primes}
-    (hQ : Q ∈ section7HFamily H A π) :
-    Q ≤ section7Generated H A π := by
-  change Q ≤ sSup (section7HFamily H A π)
-  exact le_sSup hQ
-
 /-- The easy containment in Hypothesis 7.1: if `A ≤ X`, then the transported
 `π`-core of `X` is contained in the generated Section 7 family. -/
 public theorem CFSG.section8_piCoreIn_le_section7Generated_of_le
     [Finite G] {A X : Subgroup G} {π : Set Nat.Primes}
     (hAX : A ≤ X) :
     piCoreIn π X ≤ section7Generated X A π :=
-  section8_le_section7Generated_of_mem
-    (section8_piCoreIn_mem_section7HFamily_of_le_normalizer
+  CFSG.le_section7Generated_of_mem
+    (CFSG.piCoreIn_mem_section7HFamily_of_le_normalizer
       (π := π) (H := X) (P := A) (hAX.trans Subgroup.le_normalizer))
 
 /-- `C_{F(M)}(A₀)` satisfies Hypothesis 7.1 in the non-`p` branch of Section 8. -/
@@ -3608,7 +3254,7 @@ public theorem CFSG.section8_HStarFamily_fitting_subset_centralizerInFitting
       simpa [A, F] using section8CentralizerInFitting_primeSet_eq_fitting M A₀
     simpa [hπeq]
   have hres :=
-    theorem_7_4 (G := G) (A := A) (P := F)
+    CFSG.theorem_7_4_core (G := G) (A := A) (P := F)
       (by simpa [A] using hHyp) (by simpa [A] using hq)
       hF_ne_top hAsubnormal hFπ htrans
   exact hres.2.2.1
@@ -3842,7 +3488,7 @@ public theorem CFSG.section8_HStarFamily_centralizerInFitting_eq_bot
         intro x hx
         have hx_one : x = 1 := by simpa using hx
         simp [hx_one]
-  rcases section8_exists_mem_section7HStarFamily_of_mem_family hbotF with
+  rcases CFSG.exists_mem_section7HStarFamily_of_mem_family hbotF with
     ⟨QF, hQFstar, _hbot_le_QF⟩
   have hsubset :
       section7HStarFamily (⊤ : Subgroup G) F ({q} : Set Nat.Primes) ⊆
@@ -3889,7 +3535,7 @@ public theorem CFSG.section8_HFamily_centralizerInFitting_eq_singleton_bot
   ext R
   constructor
   · intro hR
-    rcases section8_exists_mem_section7HStarFamily_of_mem_family hR with
+    rcases CFSG.exists_mem_section7HStarFamily_of_mem_family hR with
       ⟨Q, hQstar, hRQ⟩
     have hQbot : Q = ⊥ :=
       section8_HStarFamily_centralizerInFitting_eq_bot
@@ -3911,27 +3557,6 @@ public theorem CFSG.section8_HFamily_centralizerInFitting_eq_singleton_bot
       intro x hx
       have hx_one : x = 1 := by simpa using hx
       simp [hx_one]
-
-/-- A nontrivial singleton-prime subgroup of a minimal counterexample is proper. -/
-public theorem CFSG.section8_ne_top_of_isPiSubgroup_singleton_ne_bot
-    [Finite G] [IsMinCE G] {Q : Subgroup G} {q : Nat.Primes}
-    (hQπ : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) Q)
-    (hQ_ne_bot : Q ≠ ⊥) :
-    Q ≠ ⊤ := by
-  intro hQ_top
-  subst hQ_top
-  let : Fact q.val.Prime := ⟨q.2⟩
-  let : Nontrivial ↥(⊤ : Subgroup G) :=
-    (Subgroup.nontrivial_iff_ne_bot (H := (⊤ : Subgroup G))).2 (by simpa using hQ_ne_bot)
-  let : Nontrivial G := (Subgroup.topEquiv : (⊤ : Subgroup G) ≃* G).injective.nontrivial
-  have htop_q : IsPGroup q.val (⊤ : Subgroup G) :=
-    section8_isPGroup_of_isPiSubgroup_singleton hQπ
-  have hGq : IsPGroup q.val G := htop_q.of_equiv Subgroup.topEquiv
-  have hcenter_nontrivial : Nontrivial (Subgroup.center G) :=
-    IsPGroup.center_nontrivial (p := q.val) (G := G) hGq
-  have hcenter_ne_bot : Subgroup.center G ≠ ⊥ :=
-    (Subgroup.nontrivial_iff_ne_bot (H := Subgroup.center G)).1 hcenter_nontrivial
-  exact hcenter_ne_bot (center_eq_bot_of_min_ce (G := G))
 
 /-- The trivial subgroup belongs to every top-level Section 7 `H` family. -/
 public theorem CFSG.section8_bot_mem_section7HFamily_top
@@ -3957,7 +3582,7 @@ public theorem CFSG.section8_piCoreIn_singleton_mem_section7HFamily_top_of_mem_f
     piCoreIn ({q} : Set Nat.Primes) Y ∈
       section7HFamily (⊤ : Subgroup G) A ({q} : Set Nat.Primes) := by
   refine ⟨le_top, piCoreIn_isPiSubgroup (G := G) ({q} : Set Nat.Primes) Y, ?_⟩
-  exact section8_le_normalizer_piCoreIn_of_le_normalizer hY.2.2
+  exact CFSG.le_normalizer_piCoreIn_of_le_normalizer hY.2.2
 
 
 /-- The first prime-support consequence of (8.6): in the part-(a) setup, the Fitting
@@ -4002,7 +3627,7 @@ public theorem CFSG.section8FittingSubgroup_primeSet_subset_centralizerInFitting
     hAN.trans hNnormZN
   have hL_mem_ZN : L ∈ section7HFamily ZN A ({q} : Set Nat.Primes) := by
     simpa [L] using
-      section8_piCoreIn_mem_section7HFamily_of_le_normalizer
+      CFSG.piCoreIn_mem_section7HFamily_of_le_normalizer
         (π := ({q} : Set Nat.Primes)) (H := ZN) (P := A) hA_norm_ZN
   have hL_mem_top : L ∈ section7HFamily (⊤ : Subgroup G) A ({q} : Set Nat.Primes) :=
     ⟨le_top, hL_mem_ZN.2.1, hL_mem_ZN.2.2⟩
@@ -4213,7 +3838,7 @@ public theorem CFSG.section8_piCoreIn_singleton_fitting_maximalOver_le_centraliz
       (by simpa [FN] using section8FittingSubgroup_le N)
   have hN_norm_Dq : N ≤ Subgroup.normalizer (Dq : Set G) := by
     simpa [Dq, FN] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({q} : Set Nat.Primes)) (H := FN) (P := N) hN_norm_FN
   have hDq_norm_N : (Dq.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hDq_le_N).mpr hN_norm_Dq
@@ -4230,12 +3855,12 @@ public theorem CFSG.section8_piCoreIn_singleton_fitting_maximalOver_le_centraliz
   have hDqNπ : IsPiSubgroup (G := N) ({q} : Set Nat.Primes) (Dq.subgroupOf N) := by
     intro s hs
     have hcard : Nat.card (Dq.subgroupOf N) = Nat.card Dq :=
-      natCard_subgroupOf_eq _ _ hDq_le_N
+      CFSG.rankThree_card_subgroupOf_eq _ _ hDq_le_N
     exact hDqπ s (by simpa [hcard] using hs)
   have hCqNπ : IsPiSubgroup (G := N) ({q} : Set Nat.Primes)ᶜ (Cq.subgroupOf N) := by
     intro s hs
     have hcard : Nat.card (Cq.subgroupOf N) = Nat.card Cq :=
-      natCard_subgroupOf_eq _ _ hCq_le_N
+      CFSG.rankThree_card_subgroupOf_eq _ _ hCq_le_N
     exact hCqπ s (by simpa [hcard] using hs)
   have hDqCq_inf_bot : Dq.subgroupOf N ⊓ Cq.subgroupOf N = ⊥ := by
     exact
@@ -4338,7 +3963,7 @@ public theorem CFSG.section8_piCoreIn_singleton_fitting_maximalOver_le_original
       (by simpa [FN] using section8FittingSubgroup_le N)
   have hN_norm_Dq : N ≤ Subgroup.normalizer (Dq : Set G) := by
     simpa [Dq, FN] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({q} : Set Nat.Primes)) (H := FN) (P := N) hN_norm_FN
   have hDq_norm_N : (Dq.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hDq_le_N).mpr hN_norm_Dq
@@ -4355,12 +3980,12 @@ public theorem CFSG.section8_piCoreIn_singleton_fitting_maximalOver_le_original
   have hDqNπ : IsPiSubgroup (G := N) ({q} : Set Nat.Primes) (Dq.subgroupOf N) := by
     intro s hs
     have hcard : Nat.card (Dq.subgroupOf N) = Nat.card Dq :=
-      natCard_subgroupOf_eq _ _ hDq_le_N
+      CFSG.rankThree_card_subgroupOf_eq _ _ hDq_le_N
     exact hDqπ s (by simpa [hcard] using hs)
   have hCqNπ : IsPiSubgroup (G := N) ({q} : Set Nat.Primes)ᶜ (Cq.subgroupOf N) := by
     intro s hs
     have hcard : Nat.card (Cq.subgroupOf N) = Nat.card Cq :=
-      natCard_subgroupOf_eq _ _ hCq_le_N
+      CFSG.rankThree_card_subgroupOf_eq _ _ hCq_le_N
     exact hCqπ s (by simpa [hcard] using hs)
   have hDqCq_inf_bot : Dq.subgroupOf N ⊓ Cq.subgroupOf N = ⊥ := by
     exact
@@ -4473,7 +4098,7 @@ public theorem CFSG.section8_piCoreIn_singleton_le_of_le_normalizer
   have hP_le_H : P ≤ H := hP_le_Y.trans hYH
   have hH_norm_P : H ≤ Subgroup.normalizer (P : Set G) := by
     simpa [P] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({q} : Set Nat.Primes)) (H := Y) (P := H) hHnormY
   have hPsub_norm : (P.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hP_le_H).mpr hH_norm_P
@@ -4482,7 +4107,7 @@ public theorem CFSG.section8_piCoreIn_singleton_le_of_le_normalizer
   have hPsubπ : IsPiSubgroup (G := H) ({q} : Set Nat.Primes) (P.subgroupOf H) := by
     intro s hs
     have hcard : Nat.card (P.subgroupOf H) = Nat.card P :=
-      natCard_subgroupOf_eq _ _ hP_le_H
+      CFSG.rankThree_card_subgroupOf_eq _ _ hP_le_H
     exact hPπ s (by simpa [hcard] using hs)
   have hPsub_le_core : P.subgroupOf H ≤ piCore ({q} : Set Nat.Primes) H :=
     le_sSup
@@ -4506,7 +4131,7 @@ public theorem CFSG.section8_le_piCoreIn_of_normal_isPiSubgroup
   have hKsubπ : IsPiSubgroup (G := H) π (K.subgroupOf H) := by
     intro q hq
     have hcard : Nat.card (K.subgroupOf H) = Nat.card K :=
-      natCard_subgroupOf_eq K H hKH
+      CFSG.rankThree_card_subgroupOf_eq K H hKH
     exact hKπ q (by simpa [hcard] using hq)
   have hKsub_le_core : K.subgroupOf H ≤ piCore π H :=
     le_sSup
@@ -4563,7 +4188,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_fitting_maximalOver_le_cen
       (G := Y) (N := (⊤ : Subgroup Y)) (hN := inferInstance) htop_nil
   have hFN_norm_Y : FN ≤ Subgroup.normalizer (Y : Set G) := by
     simpa [Y, FN] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({p₀} : Set Nat.Primes)ᶜ)
         (H := FN) (P := FN) (Subgroup.le_normalizer)
   have hYπ : IsPiSubgroup (G := G) ({p₀} : Set Nat.Primes)ᶜ Y := by
@@ -4605,80 +4230,6 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_fitting_maximalOver_le_cen
     exact hsup_le_C (htop_le_sup hyTop)
   exact hyC
 
-/-- Coprime-action wrapper: if an element acts trivially on the Fitting subgroup of a
-finite solvable group, then it acts trivially on the whole group. -/
-public theorem CFSG.section8_element_actsTrivially_of_centralizes_fitting_of_coprime
-    {K R : Type*} [Group K] [Finite K] [Group R] [MulDistribMulAction R K]
-    (hsolv : Group.IsSolvable K) (hcoprime : Nat.Coprime (Nat.card R) (Nat.card K))
-    (r : R) (hr_fitting : ∀ f : fittingSubgroup K, r • (f : K) = (f : K)) :
-    ∀ k : K, r • k = k := by
-  classical
-  have hcop_r : Nat.Coprime (orderOf r) (Nat.card K) :=
-    Nat.Coprime.of_dvd_left (orderOf_dvd_natCard r) hcoprime
-  intro k
-  set x : K := k⁻¹ * (r • k) with hx_def
-  have hx_centralizer :
-      x ∈ Subgroup.centralizer (fittingSubgroup K : Set K) := by
-    refine (Subgroup.mem_centralizer_iff (g := x) (s := (fittingSubgroup K : Set K))).2 ?_
-    intro f hf
-    have hf_fix : r • f = f := hr_fitting ⟨f, hf⟩
-    have hconj : k * f * k⁻¹ ∈ fittingSubgroup K :=
-      (inferInstance : (fittingSubgroup K).Normal).conj_mem f hf k
-    have hconj_fix : r • (k * f * k⁻¹) = k * f * k⁻¹ :=
-      hr_fitting ⟨k * f * k⁻¹, hconj⟩
-    have hconj_eq : k * f * k⁻¹ = (r • k) * f * (r • k)⁻¹ := by
-      have : (r • k) * f * (r • k)⁻¹ = k * f * k⁻¹ := by
-        simpa [smul_mul', smul_inv', hf_fix, mul_assoc] using hconj_fix
-      simpa using this.symm
-    have h1 : k * f * k⁻¹ * (r • k) = (r • k) * f := by
-      calc
-        k * f * k⁻¹ * (r • k) =
-            ((r • k) * f * (r • k)⁻¹) * (r • k) := by
-          simpa [mul_assoc] using congrArg (fun t : K => t * (r • k)) hconj_eq
-        _ = (r • k) * f := by simp [mul_assoc]
-    have h2 : f * k⁻¹ * (r • k) = k⁻¹ * (r • k) * f := by
-      have := congrArg (fun t : K => k⁻¹ * t) h1
-      simpa [mul_assoc] using this
-    simpa [hx_def, mul_assoc] using h2
-  have hx_mem_fit : x ∈ fittingSubgroup K :=
-    (centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable (G := K) hsolv)
-      hx_centralizer
-  have hx_fix : r • x = x := by
-    simpa using hr_fitting ⟨x, hx_mem_fit⟩
-  have hx_fix_pow : ∀ n : ℕ, (r ^ n) • x = x := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih => simp [pow_succ, mul_smul, hx_fix, ih]
-  have hr_k : r • k = k * x := by simp [hx_def]
-  have hpow : ∀ n : ℕ, (r ^ n) • k = k * x ^ n := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-        calc
-          (r ^ (n + 1)) • k = (r ^ n) • (r • k) := by
-            simp [pow_succ, mul_smul]
-          _ = (r ^ n) • (k * x) := by simp [hr_k]
-          _ = ((r ^ n) • k) * ((r ^ n) • x) := by simp [smul_mul']
-          _ = (k * x ^ n) * x := by simp [ih, hx_fix_pow n]
-          _ = k * x ^ (n + 1) := by simp [pow_succ, mul_assoc]
-  have hx_pow_order : x ^ orderOf r = 1 := by
-    have hr_pow : r ^ orderOf r = (1 : R) := pow_orderOf_eq_one r
-    have : k = k * x ^ orderOf r := by
-      calc
-        k = (1 : R) • k := by simp
-        _ = (r ^ orderOf r) • k := by simp [hr_pow]
-        _ = k * x ^ orderOf r := hpow (orderOf r)
-    have := congrArg (fun t : K => k⁻¹ * t) this
-    simpa [mul_assoc] using this.symm
-  have horder_dvd : orderOf x ∣ orderOf r :=
-    (orderOf_dvd_iff_pow_eq_one).2 hx_pow_order
-  have horder_one : orderOf x = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop_r horder_dvd (orderOf_dvd_natCard x)
-  have hx_one : x = 1 := (orderOf_eq_one_iff).1 horder_one
-  simp [hx_one, hr_k]
-
 /-- Subgroup form of the preceding coprime-action wrapper. -/
 public theorem CFSG.section8_le_centralizer_of_le_centralizer_fitting_of_coprime
     {K₀ : Type*} [Group K₀] [Finite K₀] {K R : Subgroup K₀}
@@ -4708,8 +4259,8 @@ public theorem CFSG.section8_le_centralizer_of_le_centralizer_fitting_of_coprime
     simpa [rR, Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe] using hconj
   have hfix :
       rR • kK = kK :=
-    section8_element_actsTrivially_of_centralizes_fitting_of_coprime
-      (K := K) (R := R) hsolvK hcop rR hr_fitting kK
+    CFSG.element_actsTrivially_of_centralizes_fitting_of_coprime
+      (G := K) (A := R) hsolvK hcop rR hr_fitting kK
   have hconj : r * k * r⁻¹ = k := by
     simpa [rR, kK, Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe]
       using congrArg Subtype.val hfix
@@ -4777,7 +4328,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_maximalOver_le_original
     have hxOpN : xN ∈ OpN := hFit_le_OpN hxFit
     have hxMap : (xN : G) ∈ (pPrimeCore p N).map N.subtype :=
       Subgroup.mem_map_of_mem N.subtype hxOpN
-    simpa [OpN_G, p₀, section8_piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxMap
+    simpa [OpN_G, p₀, CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxMap
   have hFitOpNπ :
       IsPiSubgroup (G := G) ({p₀} : Set Nat.Primes)ᶜ
         ((fittingSubgroupOf (G := N) OpN).map N.subtype) := by
@@ -4836,7 +4387,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_maximalOver_le_original
   have hOpN_G_le_cent_Rp : OpN_G ≤ Subgroup.centralizer (Rp : Set G) := by
     intro x hx
     have hxMap : x ∈ (pPrimeCore p N).map N.subtype := by
-      simpa [OpN_G, p₀, section8_piCoreIn_singleton_compl_eq_pPrimeCore_map] using hx
+      simpa [OpN_G, p₀, CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map] using hx
     rcases Subgroup.mem_map.mp hxMap with ⟨xN, hxOpN, rfl⟩
     rw [Subgroup.mem_centralizer_iff]
     intro r hrRp
@@ -4866,7 +4417,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_fitting_le_centralizerInFi
     simpa [Y, F] using piCoreIn_le (G := G) ({p₀} : Set Nat.Primes)ᶜ
       (section8FittingSubgroup M)
   have hY_eq : Y = (pPrimeCore p F).map F.subtype := by
-    simp [Y, F, p₀, section8_piCoreIn_singleton_compl_eq_pPrimeCore_map]
+    simp [Y, F, p₀, CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map]
   have hY_cent_pCore :
       Y ≤ Subgroup.centralizer (((pCore p F).map F.subtype) : Set G) := by
     have hcentF : pPrimeCore p F ≤ Subgroup.centralizer (pCore p F : Set F) :=
@@ -4930,7 +4481,7 @@ public theorem CFSG.section8_fittingSubgroupOf_pPrimeCore_le_piCoreIn_singleton_
     rcases Subgroup.mem_map.mp hx with ⟨xM, hxL, rfl⟩
     have hxMap : (xM : G) ∈ (pPrimeCore p M).map M.subtype :=
       Subgroup.mem_map_of_mem M.subtype (hL_le_core hxL)
-    simpa [OpM_G, p₀, section8_piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxMap
+    simpa [OpM_G, p₀, CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxMap
   have hLπ :
       IsPiSubgroup (G := G) ({p₀} : Set Nat.Primes)ᶜ L_G := by
     have hOpMπ : IsPiSubgroup (G := G) ({p₀} : Set Nat.Primes)ᶜ OpM_G := by
@@ -4981,7 +4532,7 @@ public theorem CFSG.section8_piCoreIn_singleton_fitting_le_centralizer_of_le_sin
       (by simpa [FN] using section8FittingSubgroup_le N)
   have hN_norm_Dq : N ≤ Subgroup.normalizer (Dq : Set G) := by
     simpa [Dq, FN] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({q} : Set Nat.Primes)) (H := FN) (P := N) hN_norm_FN
   have hDq_norm_N : (Dq.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hDq_le_N).mpr hN_norm_Dq
@@ -4998,12 +4549,12 @@ public theorem CFSG.section8_piCoreIn_singleton_fitting_le_centralizer_of_le_sin
   have hDqNπ : IsPiSubgroup (G := N) ({q} : Set Nat.Primes) (Dq.subgroupOf N) := by
     intro s hs
     have hcard : Nat.card (Dq.subgroupOf N) = Nat.card Dq :=
-      natCard_subgroupOf_eq _ _ hDq_le_N
+      CFSG.rankThree_card_subgroupOf_eq _ _ hDq_le_N
     exact hDqπ s (by simpa [hcard] using hs)
   have hCqNπ : IsPiSubgroup (G := N) ({q} : Set Nat.Primes)ᶜ (Cq.subgroupOf N) := by
     intro s hs
     have hcard : Nat.card (Cq.subgroupOf N) = Nat.card Cq :=
-      natCard_subgroupOf_eq _ _ hCq_le_N
+      CFSG.rankThree_card_subgroupOf_eq _ _ hCq_le_N
     exact hCqπ s (by simpa [hcard] using hs)
   have hDqCq_inf_bot : Dq.subgroupOf N ⊓ Cq.subgroupOf N = ⊥ := by
     exact
@@ -5108,7 +4659,7 @@ public theorem CFSG.section8_piCoreIn_singleton_fitting_inf_le_singleton_compl_c
   have hcoreC_le_coreX :
       (pPrimeCore q.val C).map C.subtype ≤ pPrimeCore q.val X := by
     simpa [C] using
-      (proposition_1_15_b (G := X) hsolvX q.val (Rq.subgroupOf X) hRqX_p)
+      (CFSG.pPrimeCore_map_centralizer_le_pPrimeCore_of_solvable (G := X) hsolvX q.val (Rq.subgroupOf X) hRqX_p)
   have hFr_le_F : Fr ≤ F := by
     simpa [Fr, F] using piCoreIn_le (G := G) ({r} : Set Nat.Primes) F
   have hK_le_X : K ≤ X := by
@@ -5155,7 +4706,7 @@ public theorem CFSG.section8_piCoreIn_singleton_fitting_inf_le_singleton_compl_c
       (by simpa [F] using section8FittingSubgroup_le M)
   have hM_norm_Fr : M ≤ Subgroup.normalizer (Fr : Set G) := by
     simpa [Fr, F] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({r} : Set Nat.Primes)) (H := F) (P := M) hM_norm_F
   have hC_norm_KX : C ≤ Subgroup.normalizer ((K.subgroupOf X : Subgroup X) : Set X) := by
     intro c hc
@@ -5174,7 +4725,7 @@ public theorem CFSG.section8_piCoreIn_singleton_fitting_inf_le_singleton_compl_c
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKX_le_C).mpr hC_norm_KX
   have hFr_r : IsPGroup r.val Fr := by
     exact
-      section8_isPGroup_of_isPiSubgroup_singleton
+      CFSG.isPGroup_of_isPiSubgroup_singleton
         (piCoreIn_isPiSubgroup (G := G) ({r} : Set Nat.Primes) F)
   have hK_r : IsPGroup r.val K := by
     simpa [K] using hFr_r.to_inf_left (K := X)
@@ -5182,9 +4733,9 @@ public theorem CFSG.section8_piCoreIn_singleton_fitting_inf_le_singleton_compl_c
       Nat.card ((K.subgroupOf X).subgroupOf C) = Nat.card K := by
     calc
       Nat.card ((K.subgroupOf X).subgroupOf C) = Nat.card (K.subgroupOf X) :=
-        natCard_subgroupOf_eq (K.subgroupOf X) C hKX_le_C
+        CFSG.rankThree_card_subgroupOf_eq (K.subgroupOf X) C hKX_le_C
       _ = Nat.card K :=
-        natCard_subgroupOf_eq K X hK_le_X
+        CFSG.rankThree_card_subgroupOf_eq K X hK_le_X
   have hcopK : Nat.Coprime q.val (Nat.card K) :=
     section8_coprime_prime_card_of_isPGroup_ne
       (G := G) (R := K) (q := q) (r := r) (by
@@ -5218,7 +4769,7 @@ public theorem CFSG.section8_piCoreIn_singleton_fitting_inf_le_singleton_compl_c
     exact congrArg (fun t : Nat.Primes => ({t} : Set Nat.Primes)) hq_cast.symm
   rw [hsingleton]
   have hcore_eq :=
-    section8_piCoreIn_singleton_compl_eq_pPrimeCore_map (G := G) (p := q.val) X
+    CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map (G := G) (p := q.val) X
   exact (hcore_eq.symm ▸ hxCoreG)
 
 /-- The `p'`-core of `F(M)` lies in the `p'`-core of any maximal overgroup of
@@ -5264,7 +4815,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_fitting_le_singleton_compl
       (G := Y) (N := (⊤ : Subgroup Y)) (hN := inferInstance) htop_nil
   have hF_norm_Y : F ≤ Subgroup.normalizer (Y : Set G) := by
     simpa [Y, F] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({p₀} : Set Nat.Primes)ᶜ)
         (H := F) (P := F) (Subgroup.le_normalizer)
   have hYπ : IsPiSubgroup (G := G) ({p₀} : Set Nat.Primes)ᶜ Y := by
@@ -5362,7 +4913,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_maximalOver_le_singleton_c
       (by simpa [FN] using section8FittingSubgroup_le N)
   have hN_norm_Dp : N ≤ Subgroup.normalizer (Dp : Set G) := by
     simpa [Dp, FN] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({p₀} : Set Nat.Primes)) (H := FN) (P := N) hN_norm_FN
   have hDp_norm_N : (Dp.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hDp_le_N).mpr hN_norm_Dp
@@ -5373,7 +4924,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_maximalOver_le_singleton_c
   let C : Subgroup M := Subgroup.centralizer (DpM : Set M)
   have hDp_p : IsPGroup p Dp := by
     simpa [Dp, FN, p₀] using
-      section8_isPGroup_of_isPiSubgroup_singleton
+      CFSG.isPGroup_of_isPiSubgroup_singleton
         (piCoreIn_isPiSubgroup (G := G) ({p₀} : Set Nat.Primes) FN)
   have hDpM_p : IsPGroup p DpM :=
     hDp_p.of_equiv (Subgroup.subgroupOfEquivOfLe hDp_le_M).symm
@@ -5412,7 +4963,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_maximalOver_le_singleton_c
     have hxOpN : (x : G) ∈ OpN_G := by
       simpa [Subgroup.mem_subgroupOf] using hx
     have hxMap : (x : G) ∈ (pPrimeCore p N).map N.subtype := by
-      simpa [OpN_G, p₀, section8_piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxOpN
+      simpa [OpN_G, p₀, CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxOpN
     rcases Subgroup.mem_map.mp hxMap with ⟨xN, hxCoreN, hxN_eq⟩
     let zN : N := ⟨(z : G), hDp_le_N (by simpa [DpM, Subgroup.mem_subgroupOf] using hzDpM)⟩
     have hzDpN : zN ∈ Dp.subgroupOf N := by
@@ -5426,7 +4977,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_maximalOver_le_singleton_c
       _ = (x : G) * (z : G) := by simp [zN, hxN_eq']
   have hN_norm_OpN : N ≤ Subgroup.normalizer (OpN_G : Set G) := by
     simpa [OpN_G] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({p₀} : Set Nat.Primes)ᶜ) (H := N) (P := N) (Subgroup.le_normalizer)
   have hC_norm_OpN :
       C ≤ Subgroup.normalizer ((OpN_G.subgroupOf M : Subgroup M) : Set M) := by
@@ -5453,9 +5004,9 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_maximalOver_le_singleton_c
     have hcardC :
         Nat.card ((OpN_G.subgroupOf M).subgroupOf C) =
           Nat.card (OpN_G.subgroupOf M) :=
-      natCard_subgroupOf_eq _ _ hOpN_le_C
+      CFSG.rankThree_card_subgroupOf_eq _ _ hOpN_le_C
     have hcardM : Nat.card (OpN_G.subgroupOf M) = Nat.card OpN_G :=
-      natCard_subgroupOf_eq _ _ hOpN_le_M
+      CFSG.rankThree_card_subgroupOf_eq _ _ hOpN_le_M
     exact hOpNπ q (by simpa [hcardC, hcardM] using hq)
   have hOpNC_cop : Nat.Coprime p (Nat.card ((OpN_G.subgroupOf M).subgroupOf C)) := by
     refine (Fact.out : Nat.Prime p).coprime_iff_not_dvd.mpr ?_
@@ -5473,7 +5024,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_maximalOver_le_singleton_c
   have hcoreC_le_coreM :
       (pPrimeCore p C).map C.subtype ≤ pPrimeCore p M := by
     simpa [C, DpM] using
-      (proposition_1_15_b (G := M) hMsolv p DpM hDpM_p)
+      (CFSG.pPrimeCore_map_centralizer_le_pPrimeCore_of_solvable (G := M) hMsolv p DpM hDpM_p)
   intro x hxOpN
   let xM : M := ⟨x, hOpN_le_M hxOpN⟩
   have hxOpNM : xM ∈ OpN_G.subgroupOf M := by
@@ -5487,7 +5038,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_maximalOver_le_singleton_c
     hcoreC_le_coreM (Subgroup.mem_map_of_mem C.subtype hxCoreC)
   have hxMapG : x ∈ (pPrimeCore p M).map M.subtype :=
     Subgroup.mem_map.mpr ⟨(xC : M), hxCoreM, rfl⟩
-  simpa [p₀, section8_piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxMapG
+  simpa [p₀, CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxMapG
 
 /-- The `p'`-core of the original maximal subgroup lies in any maximal overgroup of
 `C_{F(M)}(A₀)`. -/
@@ -5546,7 +5097,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_original_le_maximalOver
       (by simpa [FN] using section8FittingSubgroup_le N)
   have hN_norm_Dp : N ≤ Subgroup.normalizer (Dp : Set G) := by
     simpa [Dp, FN] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({p₀} : Set Nat.Primes)) (H := FN) (P := N) hN_norm_FN
   have hDp_norm_N : (Dp.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hDp_le_N).mpr hN_norm_Dp
@@ -5564,7 +5115,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_original_le_maximalOver
   let DpM : Subgroup M := Dp.subgroupOf M
   have hDp_p : IsPGroup p Dp := by
     simpa [Dp, FN, p₀] using
-      section8_isPGroup_of_isPiSubgroup_singleton
+      CFSG.isPGroup_of_isPiSubgroup_singleton
         (piCoreIn_isPiSubgroup (G := G) ({p₀} : Set Nat.Primes) FN)
   have hDpM_p : IsPGroup p DpM :=
     hDp_p.of_equiv (Subgroup.subgroupOfEquivOfLe hDp_le_M).symm
@@ -5603,7 +5154,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_original_le_maximalOver
       hOpMsolv hDpM_norm_OpM hcop_DpM_OpM hDpM_cent_fitOpM
   intro x hxOpM
   have hxMap : x ∈ (pPrimeCore p M).map M.subtype := by
-    simpa [OpM_G, p₀, section8_piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxOpM
+    simpa [OpM_G, p₀, CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxOpM
   rcases Subgroup.mem_map.mp hxMap with ⟨xM, hxCoreM, hxM_eq⟩
   have hx_cent_Dp : x ∈ Subgroup.centralizer (Dp : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -5697,7 +5248,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_original_le_singleton_comp
     have hxOpM : (x : G) ∈ OpM_G := by
       simpa [Subgroup.mem_subgroupOf] using hx
     have hxMap : (x : G) ∈ (pPrimeCore p M).map M.subtype := by
-      simpa [OpM_G, p₀, section8_piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxOpM
+      simpa [OpM_G, p₀, CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxOpM
     rcases Subgroup.mem_map.mp hxMap with ⟨xM, hxCoreM, hxM_eq⟩
     let zM : M := ⟨(z : G), hRp_le_M (by simpa [RpN, Subgroup.mem_subgroupOf] using hzRpN)⟩
     have hzRpM : zM ∈ Rp.subgroupOf M := by
@@ -5711,7 +5262,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_original_le_singleton_comp
       _ = (x : G) * (z : G) := by simp [zM, hxM_eq']
   have hM_norm_OpM : M ≤ Subgroup.normalizer (OpM_G : Set G) := by
     simpa [OpM_G] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({p₀} : Set Nat.Primes)ᶜ) (H := M) (P := M) (Subgroup.le_normalizer)
   have hC_norm_OpM :
       C ≤ Subgroup.normalizer ((OpM_G.subgroupOf N : Subgroup N) : Set N) := by
@@ -5738,9 +5289,9 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_original_le_singleton_comp
     have hcardC :
         Nat.card ((OpM_G.subgroupOf N).subgroupOf C) =
           Nat.card (OpM_G.subgroupOf N) :=
-      natCard_subgroupOf_eq _ _ hOpM_le_C
+      CFSG.rankThree_card_subgroupOf_eq _ _ hOpM_le_C
     have hcardN : Nat.card (OpM_G.subgroupOf N) = Nat.card OpM_G :=
-      natCard_subgroupOf_eq _ _ hOpM_le_N
+      CFSG.rankThree_card_subgroupOf_eq _ _ hOpM_le_N
     exact hOpMπ q (by simpa [hcardC, hcardN] using hq)
   have hOpMC_cop : Nat.Coprime p (Nat.card ((OpM_G.subgroupOf N).subgroupOf C)) := by
     refine (Fact.out : Nat.Prime p).coprime_iff_not_dvd.mpr ?_
@@ -5758,7 +5309,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_original_le_singleton_comp
   have hcoreC_le_coreN :
       (pPrimeCore p C).map C.subtype ≤ pPrimeCore p N := by
     simpa [C, RpN] using
-      (proposition_1_15_b (G := N) hNsolv p RpN hRpN_p)
+      (CFSG.pPrimeCore_map_centralizer_le_pPrimeCore_of_solvable (G := N) hNsolv p RpN hRpN_p)
   intro x hxOpM
   let xN : N := ⟨x, hOpM_le_N hxOpM⟩
   have hxOpMN : xN ∈ OpM_G.subgroupOf N := by
@@ -5772,7 +5323,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_original_le_singleton_comp
     hcoreC_le_coreN (Subgroup.mem_map_of_mem C.subtype hxCoreC)
   have hxMapG : x ∈ (pPrimeCore p N).map N.subtype :=
     Subgroup.mem_map.mpr ⟨(xC : N), hxCoreN, rfl⟩
-  simpa [p₀, section8_piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxMapG
+  simpa [p₀, CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map] using hxMapG
 
 /-- In the non-`p` branch, the original maximal subgroup has nontrivial `p'`-core. -/
 public theorem CFSG.section8_piCoreIn_singleton_compl_original_ne_bot_of_not_isPGroup
@@ -5811,7 +5362,7 @@ public theorem CFSG.section8_piCoreIn_singleton_compl_original_ne_bot_of_not_isP
     simpa [Rq, Z] using section8_piCoreIn_singleton_centerInFitting_isPGroup M q
   have hRqπp : IsPiSubgroup (G := G) ({p₀} : Set Nat.Primes)ᶜ Rq := by
     have hRqπq : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) Rq :=
-      section8_isPiSubgroup_singleton_of_isPGroup hRq_q
+      CFSG.isPiSubgroup_singleton_of_isPGroup hRq_q
     intro s hs
     have hs_eq_q : s = q := by
       simpa using hRqπq s hs
@@ -5866,7 +5417,7 @@ public theorem CFSG.section8CentralizerInFitting_maximal_overgroups_eq
     simpa [OpM] using piCoreIn_le (G := G) ({p₀} : Set Nat.Primes)ᶜ M
   have hM_norm_OpM : M ≤ Subgroup.normalizer (OpM : Set G) := by
     simpa [OpM] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({p₀} : Set Nat.Primes)ᶜ) (H := M) (P := M) (Subgroup.le_normalizer)
   have hOpM_norm_M : (OpM.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hOpM_le_M).mpr hM_norm_OpM
@@ -5877,7 +5428,7 @@ public theorem CFSG.section8CentralizerInFitting_maximal_overgroups_eq
     simpa [OpN] using piCoreIn_le (G := G) ({p₀} : Set Nat.Primes)ᶜ N
   have hN_norm_OpN : N ≤ Subgroup.normalizer (OpN : Set G) := by
     simpa [OpN] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (π := ({p₀} : Set Nat.Primes)ᶜ) (H := N) (P := N) (Subgroup.le_normalizer)
   have hOpN_norm_N : (OpN.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hOpN_le_N).mpr hN_norm_OpN
@@ -6020,7 +5571,7 @@ public theorem CFSG.section8_HStarFamily_fitting_eq_bot_of_fitting_isPGroup
   have hQπ : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) Q :=
     hQ.1.2.1
   have hQ_ne_top : Q ≠ ⊤ :=
-    section8_ne_top_of_isPiSubgroup_singleton_ne_bot hQπ hQ_ne_bot
+    CFSG.ne_top_of_isPiSubgroup_singleton_ne_bot hQπ hQ_ne_bot
   have hMnormQ : M ≤ Subgroup.normalizer (Q : Set G) :=
     section8_HStarFamily_fitting_le_normalizer_maximal_of_fitting_isPGroup
       hM hpF hFp P hA hq hQ
@@ -6046,7 +5597,7 @@ public theorem CFSG.section8_HStarFamily_fitting_eq_bot_of_fitting_isPGroup
         exact hp_mem
       exact hq hp_eq_q.symm
     have hcard : Nat.card (Q.subgroupOf M) = Nat.card Q :=
-      natCard_subgroupOf_eq _ _ hQM
+      CFSG.rankThree_card_subgroupOf_eq _ _ hQM
     have hp_not_dvd_Qsub : ¬ p ∣ Nat.card (Q.subgroupOf M) := by
       intro hpQsub
       exact hp_not_dvd_Q (by simpa [hcard] using hpQsub)
@@ -6081,7 +5632,7 @@ public theorem CFSG.section8_HStarFamily_sylowSubgroupInAmbient_eq_bot_of_fittin
   have hbotF : (⊥ : Subgroup G) ∈
       section7HFamily (⊤ : Subgroup G) F ({q} : Set Nat.Primes) :=
     section8_bot_mem_section7HFamily_top F ({q} : Set Nat.Primes)
-  rcases section8_exists_mem_section7HStarFamily_of_mem_family hbotF with
+  rcases CFSG.exists_mem_section7HStarFamily_of_mem_family hbotF with
     ⟨QF, hQFstar, _hbot_le_QF⟩
   have hsubset :
       section7HStarFamily (⊤ : Subgroup G) F ({q} : Set Nat.Primes) ⊆
@@ -6129,7 +5680,7 @@ public theorem CFSG.section8_HFamily_sylowSubgroupInAmbient_eq_singleton_bot_of_
   ext R
   constructor
   · intro hR
-    rcases section8_exists_mem_section7HStarFamily_of_mem_family hR with
+    rcases CFSG.exists_mem_section7HStarFamily_of_mem_family hR with
       ⟨Q, hQstar, hRQ⟩
     have hQbot : Q = ⊥ :=
       section8_HStarFamily_sylowSubgroupInAmbient_eq_bot_of_fitting_isPGroup
@@ -6259,7 +5810,7 @@ public theorem CFSG.section8_pPrimeCore_maximalOver_sylowSubgroupInAmbient_eq_bo
     hAN.trans Subgroup.le_normalizer
   have hpi_mem : piCoreIn πp N ∈ section7HFamily (⊤ : Subgroup G) A_G πp := by
     refine ⟨le_top, piCoreIn_isPiSubgroup (G := G) πp N, ?_⟩
-    exact section8_le_normalizer_piCoreIn_of_le_normalizer hA_norm_N
+    exact CFSG.le_normalizer_piCoreIn_of_le_normalizer hA_norm_N
   have hfamily_eq :
       section7HFamily (⊤ : Subgroup G) A_G πp = ({⊥} : Set (Subgroup G)) := by
     simpa [A_G, πp] using
@@ -6270,7 +5821,7 @@ public theorem CFSG.section8_pPrimeCore_maximalOver_sylowSubgroupInAmbient_eq_bo
       simpa [hfamily_eq] using hpi_mem
     simpa using hmem_single
   have hmap_bot : (pPrimeCore p N).map N.subtype = (⊥ : Subgroup G) := by
-    simpa [πp, section8_piCoreIn_singleton_compl_eq_pPrimeCore_map] using hpi_bot
+    simpa [πp, CFSG.piCoreIn_singleton_compl_eq_pPrimeCore_map] using hpi_bot
   have hmap_bot' :
       (pPrimeCore p N).map N.subtype = (⊥ : Subgroup N).map N.subtype := by
     simpa using hmap_bot
@@ -6317,7 +5868,7 @@ public theorem CFSG.section8_centerIn_thompsonSubgroup_normal_of_maximalOver_syl
   have : Group.IsSolvable N :=
     IsMinCE.proper_subgroups_solvable N (lt_top_iff_ne_top.mpr hN.1.1)
   have hNodd : Odd (Nat.card N) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card N)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card N)
   have hcore : pPrimeCore p N = ⊥ :=
     section8_pPrimeCore_maximalOver_sylowSubgroupInAmbient_eq_bot_of_fitting_isPGroup
       hM hpF hFp P hA hN
@@ -6763,7 +6314,7 @@ public theorem CFSG.section8_inf_sylow_normalizer_factorization_gt_of_card_lt
   have hcard_R_P : Nat.card R_P = Nat.card (R : Subgroup (N ⊓ M : Subgroup G)) := by
     calc
       Nat.card R_P = Nat.card R_M_sub :=
-        natCard_subgroupOf_eq _ _ hR_le_P'
+        CFSG.rankThree_card_subgroupOf_eq _ _ hR_le_P'
       _ = Nat.card (R : Subgroup (N ⊓ M : Subgroup G)) := hcard_R_M
   have hR_P_lt_top : R_P < ⊤ := by
     refine lt_top_iff_ne_top.mpr ?_

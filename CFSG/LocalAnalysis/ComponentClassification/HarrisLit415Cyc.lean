@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415W0Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415AutInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -184,9 +185,9 @@ theorem sq_comm_of_cyclic (hA : AutPSL2RCentralizerInput) {p n : ℕ} (hp : p.Pr
   have hcard₂ : Nat.card ↥(P ⊓ K₂) = Nat.card ↥(P ⊓ K₁) := by
     rw [hS₁.card_eq, hS₂.card_eq, ← Nat.card_congr h.equivK₂.toEquiv]
   have h1 := sq_comm_of_fix hA hp hp2 hlie hS₁ h8 hy4
-    ((mem_normalizer_iff_map _ _).mpr hK₁) hc₁
-  have h2 := sq_comm_of_fix hA hp hp2 (GSThmB.OddQuot.lieModel_of_equiv h.equivK₂ hlie) hS₂
-    (hcard₂ ▸ h8) hy4 ((mem_normalizer_iff_map _ _).mpr hK₂) hc₂
+    ((mem_normalizer_iff_map_eq _ _).mpr hK₁) hc₁
+  have h2 := sq_comm_of_fix hA hp hp2 (Blueprint.LieModel.of_mulEquiv h.equivK₂ hlie) hS₂
+    (hcard₂ ▸ h8) hy4 ((mem_normalizer_iff_map_eq _ _).mpr hK₂) hc₂
   intro e he
   obtain ⟨a, ha, b, hb, rfl⟩ := h.exists_mul he
   rw [← mul_assoc, h1 a ha, mul_assoc, h2 b hb, mul_assoc]

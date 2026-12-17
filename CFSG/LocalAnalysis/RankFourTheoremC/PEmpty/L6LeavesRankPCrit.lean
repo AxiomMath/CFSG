@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.FrattiniAut
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -15,12 +16,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.RankP
 
 open Subgroup
 open scoped commutatorElement
-
-theorem eq_one_of_pow_coprime {M : Type*} [Monoid M] {σ : M} {a b : ℕ} (ha : σ ^ a = 1)
-    (hb : σ ^ b = 1) (hab : Nat.Coprime a b) : σ = 1 := by
-  have h1 : orderOf σ ∣ a := orderOf_dvd_of_pow_eq_one ha
-  have h2 : orderOf σ ∣ b := orderOf_dvd_of_pow_eq_one hb
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hab h1 h2)
 
 open CFSG.SectionRank.Ccomm in
 theorem aut_eq_one_of_frattiniAction {f p : ℕ} [Fact f.Prime] (hp : p.Prime) (hfp : f ≠ p)

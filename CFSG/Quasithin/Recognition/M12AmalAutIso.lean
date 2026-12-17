@@ -14,24 +14,6 @@ section Map
 
 variable {G E : Type*} [Group G] [Group E]
 
-theorem isElemAbelian_map (f : G →* E) {A : Subgroup G} (h : IsElemAbelian 2 A) :
-    IsElemAbelian 2 (A.map f) := CFSG.Open.IsElemAbelian.map h _
-
-theorem isElemAbelian_of_map_injective {f : G →* E} (hf : Function.Injective f) {A : Subgroup G}
-    (h : IsElemAbelian 2 (A.map f)) : IsElemAbelian 2 A := by
-  obtain ⟨hc, hp⟩ := h
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · have := hc.is_comm.comm (⟨f x, x, x.2, rfl⟩ : A.map f) ⟨f y, y, y.2, rfl⟩
-    apply Subtype.ext
-    apply hf
-    simpa using congrArg Subtype.val this
-  · apply hf
-    rw [map_pow, map_one]
-    exact hp (f x) ⟨x, hx, rfl⟩
-
-theorem isElemAbelian_mono {A B : Subgroup G} (hAB : A ≤ B) (h : IsElemAbelian 2 B) :
-    IsElemAbelian 2 A := CFSG.Open.IsElemAbelian.mono h hAB
-
 theorem thompsonJ_map_of_injective (f : G →* E) (hf : Function.Injective f) (H : Subgroup G) :
     thompsonJ (H.map f) = (thompsonJ H).map f := by
   unfold thompsonJ
@@ -47,9 +29,9 @@ theorem thompsonJ_map_of_injective (f : G →* E) (hf : Function.Injective f) (H
       exact hh
     have hmap : (A'.comap f).map f = A' := Subgroup.map_comap_eq_self hA'r
     have hmax : IsMaxElemAbelian H (A'.comap f) := by
-      refine ⟨hAH, isElemAbelian_of_map_injective hf (by rw [hmap]; exact hA'el),
+      refine ⟨hAH, KC.FixBoundK.isElemAbelian_of_map hf (by rw [hmap]; exact hA'el),
         fun B hBH hB => ?_⟩
-      have h1 := hA'max (B.map f) (Subgroup.map_mono hBH) (isElemAbelian_map f hB)
+      have h1 := hA'max (B.map f) (Subgroup.map_mono hBH) (KC.FixBoundK.isElemAbelian_map f hB)
       have h2 : Nat.card A' = Nat.card (A'.comap f) := by
         rw [← Subgroup.card_map_of_injective hf (K := A'.comap f), hmap]
       rw [Subgroup.card_map_of_injective hf, h2] at h1
@@ -58,7 +40,7 @@ theorem thompsonJ_map_of_injective (f : G →* E) (hf : Function.Injective f) (H
   · refine iSup_le fun A => iSup_le fun hA => ?_
     obtain ⟨hAH, hAel, hAmax⟩ := hA
     have hmax : IsMaxElemAbelian (H.map f) (A.map f) := by
-      refine ⟨Subgroup.map_mono hAH, isElemAbelian_map f hAel, fun B' hB'H hB' => ?_⟩
+      refine ⟨Subgroup.map_mono hAH, KC.FixBoundK.isElemAbelian_map f hAel, fun B' hB'H hB' => ?_⟩
       have hB'r : B' ≤ f.range := hB'H.trans (Subgroup.map_le_range f H)
       have hBH : B'.comap f ≤ H := by
         intro x hx
@@ -67,7 +49,7 @@ theorem thompsonJ_map_of_injective (f : G →* E) (hf : Function.Injective f) (H
         exact hh
       have hmap : (B'.comap f).map f = B' := Subgroup.map_comap_eq_self hB'r
       have h1 := hAmax (B'.comap f) hBH
-        (isElemAbelian_of_map_injective hf (by rw [hmap]; exact hB'))
+        (KC.FixBoundK.isElemAbelian_of_map hf (by rw [hmap]; exact hB'))
       rw [← hmap, Subgroup.card_map_of_injective hf, Subgroup.card_map_of_injective hf]
       exact h1
     exact le_iSup₂_of_le (A.map f) hmax le_rfl
@@ -90,9 +72,6 @@ variable {G E : Type} [Group G] [Group E]
     (∀ j ∈ thompsonJ (P₁ ⊓ P₂), j ∉ R → ∀ y ∈ P₂, y * j * y⁻¹ ∉ R) ∧
     ∀ r ∈ R, r ^ 2 = 1 → ∃ j ∈ thompsonJ (P₁ ⊓ P₂) ⊓ R, AmalFusion P₁ P₂ r j
 
-theorem thompsonJ_le {H : Subgroup E} : thompsonJ H ≤ H :=
-  iSup_le fun _ => iSup_le fun hA => hA.1
-
 theorem AutConcl.of_iso {P₁ P₂ : Subgroup G} {K₁ K₂ : Subgroup E}
     (iso : (RankTwoAmalgam.ofSubgroups P₁ P₂).Iso (RankTwoAmalgam.ofSubgroups K₁ K₂))
     (h : AutConcl K₁ K₂) : AutConcl P₁ P₂ := by
@@ -111,7 +90,7 @@ theorem AutConcl.of_iso {P₁ P₂ : Subgroup G} {K₁ K₂ : Subgroup E}
     intro w hw
     obtain ⟨g, hg⟩ := θ.surjective ⟨w, hw⟩
     exact ⟨g, by rw [hιθ, hg]⟩
-  have hJle : thompsonJ (K₁ ⊓ K₂) ≤ K₁ ⊓ K₂ := thompsonJ_le
+  have hJle : thompsonJ (K₁ ⊓ K₂) ≤ K₁ ⊓ K₂ := CGT.PushingUpLit.T2K.thompsonJ_le
   have hJeq : thompsonJ (P₁ ⊓ P₂) = ((thompsonJ (K₁ ⊓ K₂)).comap ι).map (P₁ ⊓ P₂).subtype := by
     have e1 : thompsonJ (P₁ ⊓ P₂) = (thompsonJ (⊤ : Subgroup ↥(P₁ ⊓ P₂))).map (P₁ ⊓ P₂).subtype := by
       rw [← thompsonJ_map_of_injective _ (P₁ ⊓ P₂).subtype_injective, Subgroup.map_top,
@@ -168,7 +147,7 @@ theorem AutConcl.of_iso {P₁ P₂ : Subgroup G} {K₁ K₂ : Subgroup E}
     exact hRidx
   ·
     rw [hJeq]
-    refine isElemAbelian_map _ (isElemAbelian_of_map_injective hι (isElemAbelian_mono ?_ hel))
+    refine KC.FixBoundK.isElemAbelian_map _ (KC.FixBoundK.isElemAbelian_of_map hι (MS93.S512G.isElemAbelian_two_of_le ?_ hel))
     exact Subgroup.map_comap_le _ _
   ·
     intro y hy

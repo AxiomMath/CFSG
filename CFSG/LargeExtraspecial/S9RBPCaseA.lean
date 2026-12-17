@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S9RBPTriA
 public import CFSG.LargeExtraspecial.S9PB
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -54,7 +56,7 @@ theorem eq_one_of_forall_commute (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
       rw [coe_resV_apply] at h2
       exact h2
     rw [H.fixSub_eq] at hfix
-    rcases mem_span_cl_iff.mp hfix with h0 | h0
+    rcases mem_span_singleton_iff.mp hfix with h0 | h0
     · exfalso
       have : e (aV ht) = 0 := Subtype.ext h0
       exact aV_ne_zero H ht (e.injective (this.trans (map_zero e).symm))
@@ -86,7 +88,7 @@ theorem forall_comm_of_not_le {k : S.O} (hkR : k ∈ Rbar S g t) (hkN : k ∉ Nb
           (fun _ hx _ hv => T.apply_mem_U hx hv) s) := by
   have haQ := H.conj_mem
   have hD := dtEqConj_of_transitive H ht T.data.transitive
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have h15 : 15 ∣ Nat.card (RmodN S g t) :=
     S45Q.fifteen_dvd_card_of_transitive T.data.finrank_eq (aV_ne_zero H ht) T.data.transitive
   obtain ⟨M₀, hM₀X, hM₀n, hM₀s, hM₀i⟩ := S45Q.exists_simple_normal_of_fifteen_dvd

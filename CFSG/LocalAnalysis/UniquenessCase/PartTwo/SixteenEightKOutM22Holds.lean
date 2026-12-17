@@ -32,7 +32,7 @@ theorem s16kOutM22_holds :
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier TauCeti.SporadicName.M22) :=
     Finite.of_equiv X e.toEquiv
   rw [Nat.card_congr (equivalence e).toEquiv]
-  exact card_outer_dvd_two_of_card_mulAut_le CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  exact card_outer_dvd_two_of_card_mulAut_le Quasithin.H13.J4.center_M22
     CFSG.Sporadic.Schreier.m22_mulAut_card
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

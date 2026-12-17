@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeExcBasic
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Transport
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.HStdExclTE6Kac
 public import CFSG.GroupTheory.InnerNormalizedAutomorphisms
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -11,7 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T171S
 
 open CFSG.Open CFSG.Blueprint.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
-open CFSG.HardMathSupport.Timmesfeld.CrossChar (primePower_p_eq_two_of_card_eq_two)
 
 
 theorem exists_eq_conj_of_pow_three_E6 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
@@ -42,7 +42,7 @@ theorem noSmall_adjointGroup_E6 {K : Type} [Field K] [Finite K] (hK : Nat.card K
   obtain ⟨s, hs⟩ := exists_eq_conj_of_pow_three_E6 hK hα3
   have hs3 : s ^ 3 = 1 := by
     have hconj : MulAut.conj (s ^ 3) = 1 := by rw [map_pow, ← hs, hα3]
-    have hmem := CFSG.InnerNormalizedAutomorphisms.mem_center_of_conj_eq_one hconj
+    have hmem := ii4_mem_center_of_conj_eq_one hconj
     rwa [CFSG.LieType.Chevalley.center_adjointGroup_eq_bot, Subgroup.mem_bot] at hmem
   have hfix : fixSubgroup α = Subgroup.centralizer ({s} : Set ↥(adjointGroup Tag.E6 K)) := by
     rw [hs, CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
@@ -63,7 +63,7 @@ theorem noSmall_adjointGroup_E7_E8 {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8)
   obtain ⟨s, hs⟩ := CFSG.SeitzReduction.E8Pilot.exists_eq_conj_of_card_eq_two hτ hK α
   have hs3 : s ^ 3 = 1 := by
     have hconj : MulAut.conj (s ^ 3) = 1 := by rw [map_pow, ← hs, hα3]
-    have hmem := CFSG.InnerNormalizedAutomorphisms.mem_center_of_conj_eq_one hconj
+    have hmem := ii4_mem_center_of_conj_eq_one hconj
     rwa [CFSG.LieType.Chevalley.center_adjointGroup_eq_bot, Subgroup.mem_bot] at hmem
   have hfix : fixSubgroup α = Subgroup.centralizer ({s} : Set ↥(adjointGroup τ K)) := by
     rw [hs, CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
@@ -75,7 +75,7 @@ theorem noSmall_lie_E6 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.E6 q
     (hq : q.card = 2) :
     HStdExcl.NoSmall (TauCeti.CFSGIndex.lie ⟨.E6 q, hv⟩).Group := by
   have hmodel := CFSG.TauCetiBridge.Even.untwistedModel_of_bridgeEven
-    CFSG.TauCetiBridge.Even.untwistedBridgeEven_E6 q hv (primePower_p_eq_two_of_card_eq_two hq)
+    CFSG.TauCetiBridge.Even.untwistedBridgeEven_E6 q hv (p_eq_two_of_card_eq_two hq)
     (MulEquiv.refl _)
   obtain ⟨K, hfield, hfinite, hK, ⟨e⟩⟩ :=
     CFSG.LieType.Chevalley.nonempty_mulEquiv_adjointGroup Tag.E6 hmodel
@@ -90,7 +90,7 @@ theorem noSmall_lie_E7 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.E7 q
     (hq : q.card = 2) :
     HStdExcl.NoSmall (TauCeti.CFSGIndex.lie ⟨.E7 q, hv⟩).Group := by
   have hmodel := CFSG.TauCetiBridge.Even.untwistedModel_of_bridgeEven
-    CFSG.TauCetiBridge.Even.untwistedBridgeEven_E7 q hv (primePower_p_eq_two_of_card_eq_two hq)
+    CFSG.TauCetiBridge.Even.untwistedBridgeEven_E7 q hv (p_eq_two_of_card_eq_two hq)
     (MulEquiv.refl _)
   obtain ⟨K, hfield, hfinite, hK, ⟨e⟩⟩ :=
     CFSG.LieType.Chevalley.nonempty_mulEquiv_adjointGroup Tag.E7 hmodel
@@ -105,7 +105,7 @@ theorem noSmall_lie_E8 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.E8 q
     (hq : q.card = 2) :
     HStdExcl.NoSmall (TauCeti.CFSGIndex.lie ⟨.E8 q, hv⟩).Group := by
   have hmodel := CFSG.TauCetiBridge.Even.untwistedModel_of_bridgeEven
-    CFSG.TauCetiBridge.Even.untwistedBridgeEven_E8 q hv (primePower_p_eq_two_of_card_eq_two hq)
+    CFSG.TauCetiBridge.Even.untwistedBridgeEven_E8 q hv (p_eq_two_of_card_eq_two hq)
     (MulEquiv.refl _)
   obtain ⟨K, hfield, hfinite, hK, ⟨e⟩⟩ :=
     CFSG.LieType.Chevalley.nonempty_mulEquiv_adjointGroup Tag.E8 hmodel

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.HeringSec95CStmt
 import CFSG.RankThree.GF2n.Stroth80.Sec7TailSylow
 public import CFSG.RankThree.GF2n.Stroth80.Sec4Model
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Basic
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec34Trans
 
 public section
 
@@ -19,7 +20,7 @@ private theorem mem_normalizer_bar_iff [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z
     QuotientGroup.mk' (Q.subgroupOf M) ⟨y, hy⟩ ∈
         Subgroup.normalizer (bar M Q (LB M Q B) : Set (Mbar M Q)) ↔
       y ∈ Subgroup.normalizer (LB M Q B : Set G) :=
-  ⟨fun h => mem_normalizer_of_mk_mem_normalizer_bar sec39_Q_le_LB hc.LB_le_M ⟨y, hy⟩ h,
+  ⟨fun h => mem_normalizer_of_mk_mem_normalizer sec39_Q_le_LB hc.LB_le_M ⟨y, hy⟩ h,
     fun h => mk_mem_normalizer_bar_of_normalizer sec39_Q_le_LB ⟨y, hy⟩ h⟩
 
 private theorem exists_normalizing_conj_LB [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B)
@@ -39,10 +40,10 @@ private theorem exists_normalizing_conj_LB [(Q.subgroupOf M).Normal] (hc : Ctx M
     intro b hb
     exact congrArg Subtype.val (hc.isElemAbelian_bar_LB.1.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩)
   have hss : QuotientGroup.mk' (Q.subgroupOf M) (⟨s, hsM⟩ : M) ∈ bar M Q (LB M Q B) :=
-    (mk_mem_bar_iff_sec4 sec39_Q_le_LB _).mpr hsLB
+    (mk_mem_bar_iff sec39_Q_le_LB _).mpr hsLB
   have hgg : QuotientGroup.mk' (Q.subgroupOf M) (⟨g * s * g⁻¹, hgsM⟩ : M) ∈
       bar M Q (LB M Q B) :=
-    (mk_mem_bar_iff_sec4 sec39_Q_le_LB _).mpr hgs
+    (mk_mem_bar_iff sec39_Q_le_LB _).mpr hgs
   have hB : ({(QuotientGroup.mk' (Q.subgroupOf M) (⟨s, hsM⟩ : M))} : Set (Mbar M Q)) ⊆
       Subgroup.centralizer (bar M Q (LB M Q B) : Set (Mbar M Q)) := by
     intro x hx
@@ -90,7 +91,7 @@ theorem step95Choice_holds : Step95ChoiceStatement := by
   have hzN : (z : G) ∈ Subgroup.normalizer (LB M Q B : Set G) :=
     (mem_normalizer_bar_iff hc z.2).mp hzNbar
   have hzLB : conjSubgroup (z : G) (LB M Q B) = LB M Q B :=
-    conjSubgroup_eq_self_iff.mpr hzN
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hzN
   have htoN1 : ∀ c ∈ Z0, (z : G) * c * (z : G)⁻¹ ∈ LB M Q B ⊓ hc.CN t := by
     intro c hcZ0
     have hcLB : c ∈ LB M Q B := (Subgroup.mem_inf.mp (cfg.centre.1 hcZ0)).1

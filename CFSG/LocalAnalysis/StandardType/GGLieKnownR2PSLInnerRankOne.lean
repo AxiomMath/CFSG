@@ -13,19 +13,6 @@ namespace CFSG.StandardType.LieKnownR2.PSL
 open CFSG.LinearAlgebra.RootGroupSL
 open Matrix
 
-private lemma lr2r1a_mulLeftEquiv_symm_apply {k : Type} [Field k] (u : kˣ) (x : k) :
-    (mulLeftEquiv k u).symm x = (u : k)⁻¹ * x := by
-  change LinearMap.mulLeft k ((u⁻¹ : kˣ) : k) x = (u : k)⁻¹ * x
-  rw [LinearMap.mulLeft_apply, Units.val_inv_eq_inv_val]
-
-private lemma lr2r1a_det_mulLeftEquiv_self {k : Type} [Field k] (u : kˣ) :
-    LinearEquiv.det (mulLeftEquiv k u) = u := by
-  have he : ((mulLeftEquiv k u) : k →ₗ[k] k) = LinearMap.mulLeft k (u : k) := rfl
-  have h := det_mulLeft_eq_norm (k := k) (E := k) (mulLeftEquiv k u) (u : k) he
-  have hnorm : Algebra.norm k (u : k) = (u : k) := by simp [Algebra.norm_self]
-  apply Units.ext
-  rw [h, hnorm]
-
 theorem rankOne_graph_form_inv_sq {k : Type} [Field k] [Finite k] [CharP k 2]
     (α : MulAut (SpecialLinearGroup k (DSpace k k)))
     (hR : (rootSL k k k).map α.toMonoidHom = rootSL k k k)
@@ -42,8 +29,8 @@ theorem rankOne_graph_form_inv_sq {k : Type} [Field k] [Finite k] [CharP k 2]
   let a : k ≃ₗ[k] k := mulLeftEquiv k s'
   let g : k ≃ₗ[k] k := mulLeftEquiv k s'⁻¹
   have hs'val : (s' : k) = s := rfl
-  have ha : LinearEquiv.det a = s' := lr2r1a_det_mulLeftEquiv_self s'
-  have hg : LinearEquiv.det g = s'⁻¹ := lr2r1a_det_mulLeftEquiv_self s'⁻¹
+  have ha : LinearEquiv.det a = s' := LinearAlgebra.RootGroupSL.rog_det_mulLeftEquiv_self s'
+  have hg : LinearEquiv.det g = s'⁻¹ := LinearAlgebra.RootGroupSL.rog_det_mulLeftEquiv_self s'⁻¹
   have hdet : LinearEquiv.det a * LinearEquiv.det g * LinearEquiv.det (1 : k ≃ₗ[k] k) = 1 := by
     rw [ha, hg, map_one, mul_one, mul_inv_cancel]
   let t : SpecialLinearGroup k (DSpace k k) := blockSL a g 1 hdet
@@ -62,11 +49,11 @@ theorem rankOne_graph_form_inv_sq {k : Type} [Field k] [Finite k] [CharP k 2]
   have htriv : ∀ v : DSpace k k,
       (SpecialLinearGroup.toLinearEquiv t) v - v ∈ flagK k k k := by
     intro v
-    rw [NoOuterGraph.mem_flagK_iff]
+    rw [LinearAlgebra.RootGroupSL.flagK_coord]
     simp [t, NoOuterGraph.blockSL_apply]
   obtain ⟨c, hcW, hcK⟩ := NoOuterGraph.action_flagW_and_second α hC htN
   have hw0 : ((1 : k), (0 : k), (0 : k)) ∈ flagW k k k := by
-    rw [NoOuterGraph.mem_flagW_iff]; simp
+    rw [LinearAlgebra.RootGroupSL.flagW_coord]; simp
   have hw0t : t ((1 : k), (0 : k), (0 : k)) = (s, 0, 0) := by
     simp [t, a, NoOuterGraph.blockSL_apply, mulLeftEquiv_apply, hs'val]
   have hfixw : α t ((1 : k), (0 : k), (0 : k)) = ((1 : k), (0 : k), (0 : k)) :=
@@ -84,20 +71,20 @@ theorem rankOne_graph_form_inv_sq {k : Type} [Field k] [Finite k] [CharP k 2]
   have hfW : f ∈ NoOuterGraph.AnnW k k k := by
     rw [Submodule.mem_dualAnnihilator]
     intro v hv
-    simp [f, (NoOuterGraph.mem_flagW_iff v).mp hv |>.1]
+    simp [f, (LinearAlgebra.RootGroupSL.flagW_coord v).mp hv |>.1]
   have hfK : f ∉ NoOuterGraph.AnnK k k k := by
     intro hf
     have hzero := ((Submodule.mem_dualAnnihilator f).mp hf) ((0 : k), (1 : k), (0 : k))
-      (by rw [NoOuterGraph.mem_flagK_iff])
+      (by rw [LinearAlgebra.RootGroupSL.flagK_coord])
     simp [f] at hzero
   have hvK : T f ∈ flagK k k k := NoOuterGraph.T_mem_flagK_of_mem_dualAnnW α hR T hα hfW
   have hvW : T f ∉ flagW k k k := by
     intro hw
     exact hfK (NoOuterGraph.mem_dualAnnK_of_T_mem_flagW α hR T hα hw)
-  have hvKb : (T f).2.2 = 0 := (NoOuterGraph.mem_flagK_iff _).mp hvK
+  have hvKb : (T f).2.2 = 0 := (LinearAlgebra.RootGroupSL.flagK_coord _).mp hvK
   have hxne : (T f).2.1 ≠ 0 := by
     intro hx
-    exact hvW ((NoOuterGraph.mem_flagW_iff _).mpr ⟨hx, hvKb⟩)
+    exact hvW ((LinearAlgebra.RootGroupSL.flagW_coord _).mpr ⟨hx, hvKb⟩)
   have htinv : (SpecialLinearGroup.toLinearEquiv t⁻¹) =
       blockDiag a⁻¹ g.symm (1 : k ≃ₗ[k] k) := by
     rw [SpecialLinearGroup.toLinearEquiv_eq_coe, SpecialLinearGroup.coe_inv]
@@ -111,7 +98,7 @@ theorem rankOne_graph_form_inv_sq {k : Type} [Field k] [Finite k] [CharP k 2]
     change ((SpecialLinearGroup.toLinearEquiv t⁻¹) v).2.1 = s * v.2.1
     rw [htinv]
     simp only [NoOuterGraph.blockDiag_apply]
-    rw [lr2r1a_mulLeftEquiv_symm_apply, Units.val_inv_eq_inv_val, inv_inv, hs'val]
+    rw [LinearAlgebra.RootGroupSL.rog_mulLeftEquiv_symm_apply, Units.val_inv_eq_inv_val, inv_inv, hs'val]
   have hαTf : α t (T f) = σ s • T f := by
     rw [hα t f, hfinv, hT s f]
   have htTf : (t (T f)).2.1 = (s'⁻¹ : k) * (T f).2.1 := by

@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.BProg.B2.T4B3aGen
 public import CFSG.GH74.Generic.BProg.B2.T4L5InvModels
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotBlocks
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -25,9 +27,6 @@ theorem blkP_projSL (I : Finset (Fin 5)) :
   ext A
   rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, Subgroup.mem_comap, Subgroup.coe_subtype, mem_blkGL,
     CFSG.SeitzReduction.LinearPilot.mem_blockSpecialLinear, specialLinearGroupEquivStatedSL_coe]
-
-theorem card_erase_five (m : Fin 5) : (Finset.univ.erase m).card = 4 := by
-  rw [Finset.card_erase_of_mem (Finset.mem_univ m), Finset.card_univ, Fintype.card_fin]
 
 theorem isQuasisimple_blockSL (m : Fin 5) :
     CFSG.IsQuasisimple ↥(CFSG.SeitzReduction.LinearPilot.blockSL (K := F) (Finset.univ.erase m)) := by
@@ -102,14 +101,14 @@ theorem sgnGL_mem_statedSU (h : UnitaryFieldData p f K) (ε : Fin 5 → K) (hε 
     ← Matrix.diagonal_one]
   congr 1
   funext i
-  rcases L5Count.eq_one_or_neg_one (hε i) with hi | hi
+  rcases sign_cases (hε i) with hi | hi
   · rw [hi, map_one, mul_one]
   · rw [hi, map_neg, map_one, neg_mul_neg, mul_one]
 
 theorem model_statedSU [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2) :
     Model (StatedSU 5 (p ^ f) K) (projSU p f K) := by
   set h := GenLocDiagU.unitaryFieldData_of_card hp hK with hh
-  have h2 : (2 : K) ≠ 0 := L5InvModels.two_ne_zero_of_card hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK
   have hsgn : ∀ (ε : Fin 5 → K) (hε : ∀ i, ε i * ε i = 1), ∏ i, ε i = 1 →
       sgnGL ε hε ∈ StatedSU 5 (p ^ f) K := sgnGL_mem_statedSU h
   refine ⟨h2, fun s hs => ((ClassicalGroups.UnitaryFlag.mem_unitarySU_iff h).1 hs).1,
@@ -126,8 +125,8 @@ theorem model_statedSU [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card 
     rw [e]
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       ((ClassicalGroups.UnitaryFlag.unitaryPSUEquiv h (by norm_num)).subgroupMap _)
-      (CFSG.SeitzReduction.UnitaryPilot.isQuasisimple_blockSU h (by rw [B3aModels.card_erase_five])
-        (by rw [B3aModels.card_erase_five]; norm_num))
+      (CFSG.SeitzReduction.UnitaryPilot.isQuasisimple_blockSU h (by rw [card_erase_five])
+        (by rw [card_erase_five]; norm_num))
   · intro v hv hv1
     have hstd : ∀ k, k = 2 ∨ k = 4 → sgnGL (stdSign (F := K) k) (stdSign_sq k) ∈ StatedSU 5 (p ^ f) K :=
       fun k hk => hsgn _ _ (prod_stdSign hk)
@@ -144,13 +143,13 @@ end Unitary
 
 theorem b3aFact_of_puL5 {J : Type} [Group J] (hJ : PuL5 J) : B3aFact J := by
   obtain ⟨p, f, hp, hp2, hf, ⟨-, hm⟩ | ⟨-, hm⟩⟩ := hJ
-  · obtain ⟨⟨hprime, hf', -⟩, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hm
+  · obtain ⟨⟨hprime, hf', -⟩, F, _, _, hF, ⟨e⟩⟩ := T4OutCore.stated_PSL hm
     let ψ : J ≃* LinearFlag.projectiveSL 5 F :=
       e.trans ((projectiveSpecialLinearGroupEquivStatedProj 5 F).symm.trans
         (LinearCover.projectiveSpecialLinearEquivProjectiveSL 5 F))
     exact b3aFact_of_mulEquiv ψ
       (model_projectiveSL (CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hprime hp2 hF)).b3aFact
-  · obtain ⟨⟨hprime, hf', -⟩, K, _, _, hK, ⟨e⟩⟩ := GenLocL5Out.stated_PSU hm
+  · obtain ⟨⟨hprime, hf', -⟩, K, _, _, hK, ⟨e⟩⟩ := T4OutCore.stated_PSU hm
     exact b3aFact_of_mulEquiv e (model_statedSU hprime hp2 hK).b3aFact
 
 end CFSG.GH74.Generic.BProg.B2.T4.B3aModels

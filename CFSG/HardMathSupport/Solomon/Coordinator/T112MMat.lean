@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+public import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -101,10 +103,8 @@ section Root
 
 variable (F : Type) [Field F]
 
-theorem t112m_fin_zero_ne_two : (0 : Fin 3) ≠ 2 := by decide
-
 @[expose] noncomputable def t112mRoot : Multiplicative F →* GL (Fin 3) F where
-  toFun c := Matrix.GeneralLinearGroup.transvection (0 : Fin 3) 2 t112m_fin_zero_ne_two
+  toFun c := Matrix.GeneralLinearGroup.transvection (0 : Fin 3) 2 CFSG.fin_three_zero_ne_two
     (Multiplicative.toAdd c)
   map_one' := by
     apply Units.ext
@@ -116,7 +116,7 @@ theorem t112m_fin_zero_ne_two : (0 : Fin 3) ≠ 2 := by decide
       transvection (0 : Fin 3) 2 (Multiplicative.toAdd c) *
         transvection (0 : Fin 3) 2 (Multiplicative.toAdd d)
     rw [toAdd_mul]
-    exact (transvection_mul_transvection_same (0 : Fin 3) 2 t112m_fin_zero_ne_two _ _).symm
+    exact (transvection_mul_transvection_same (0 : Fin 3) 2 fin_three_zero_ne_two _ _).symm
 
 variable {F}
 
@@ -127,7 +127,7 @@ theorem t112mRoot_val (c : Multiplicative F) :
 theorem t112mRoot_mem_SL (c : Multiplicative F) : t112mRoot F c ∈ CFSG.Open.StatedSL 3 F := by
   apply Subgroup.subset_closure
   show (transvection (0 : Fin 3) 2 (Multiplicative.toAdd c)).det = 1
-  exact det_transvection_of_ne _ _ t112m_fin_zero_ne_two _
+  exact det_transvection_of_ne _ _ fin_three_zero_ne_two _
 
 theorem t112mDiag_mul_root (x : Fˣ × Fˣ × Fˣ) (c : Multiplicative F) :
     t112mDiag F x * t112mRoot F c * (t112mDiag F x)⁻¹ =
@@ -145,27 +145,6 @@ end Root
 section Data
 
 variable {F : Type} [Field F]
-
-theorem t112m_mem_normalizer_zpowers {G : Type*} [Group G] {g t : G} (h : g * t = t * g) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  have hc : ∀ k : ℤ, g * t ^ k * g⁻¹ = t ^ k := fun k => by
-    rw [(Commute.zpow_right (h : Commute g t) k).eq, mul_inv_cancel_right]
-  constructor
-  · intro hv
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
-    rw [hc k]
-    exact Subgroup.zpow_mem_zpowers t k
-  · intro hv
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hv
-    have : v = t ^ k := by
-      have h1 : g * v * g⁻¹ = g * t ^ k * g⁻¹ := by
-        rw [hc k]
-        exact hk.symm
-      exact mul_left_cancel (mul_right_cancel h1)
-    rw [this]
-    exact Subgroup.zpow_mem_zpowers t k
 
 theorem t112m_diag_uv {S : Subgroup (GL (Fin 3) F)} {ω : Fˣ} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
     (hu : t112mDiag F (ω, ω, ω) ∈ S) (hv : t112mDiag F (ω, ω ^ 2, 1) ∈ S) :
@@ -238,7 +217,7 @@ theorem t112m_data_diag_odd {S : Subgroup (GL (Fin 3) F)} {ω : Fˣ} (hω3 : ω 
     rw [Nat.card_zpowers, pow_one]
     exact orderOf_eq_prime ht2 ht1
   refine ⟨Subgroup.zpowers t, _, _, ?_, hT2, hu1, hu3, hv3, huv, hvu,
-    t112m_mem_normalizer_zpowers (hcomm _ hu), t112m_mem_normalizer_zpowers (hcomm _ hv)⟩
+    normalizer_zpowers_of_commute (hcomm _ hu), normalizer_zpowers_of_commute (hcomm _ hv)⟩
   intro hb
   have h1 : t ∈ Subgroup.zpowers t := Subgroup.mem_zpowers t
   rw [hb, Subgroup.mem_bot] at h1

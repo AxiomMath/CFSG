@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.SylowData
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SZGammaThree
-public import Certificates.Certificate1379102
+import Certificates.Kernel.EvenSporSuz.F2Glue1379102
 
 public section
 
@@ -49,7 +49,7 @@ theorem twoSuz_sylow_model :
         Nat.card Q = 8 ∧
         (Lhat : Subgroup GL12) ≤
           Ssub ⊔ ((Lhat : Subgroup GL12) ⊓ Subgroup.centralizer (Q : Set GL12)) := by
-  obtain ⟨-, hZ, hZsq, Q, hQS, hQc, hQsq, hQ8, hY⟩ := Certificates.certificate1379102
+  obtain ⟨-, hZ, hZsq, Q, hQS, hQc, hQsq, hQ8, hY⟩ := CertificateChecks.KernelF21379102.cert
   rw [← Ssub_eq] at hZ hZsq hQS hY
   refine ⟨⟨zGammaThree_comm Ssub, hZsq⟩, hZ, Q, hQS, ⟨hQc, hQsq⟩, hQ8, ?_⟩
   refine Lhat_eq_closure_range.le.trans ((Subgroup.closure_le _).mpr ?_)

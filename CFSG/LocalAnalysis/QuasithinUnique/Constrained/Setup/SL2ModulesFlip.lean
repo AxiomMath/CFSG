@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesRei
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.RingTheory.Coalgebra.IsFrobenius
 public import Mathlib.RingTheory.HopfAlgebra.Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

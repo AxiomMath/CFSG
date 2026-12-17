@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeAbstract
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -232,11 +234,6 @@ theorem toLinU_pow_apply (A : primeFormUnitary h (idGram K 6)) (k : ℕ) (v : Fi
   | succ k ih =>
     rw [pow_succ, mul_apply_eq_comp, ih, toLinU_apply_mulVec, mulVec_mulVec, ← pow_succ]
 
-omit [Field K] in
-theorem scalar_mul_eq_smul' [Field K] (c : K) (N : Matrix (Fin 6) (Fin 6) K) :
-    Matrix.scalar (Fin 6) c * N = c • N := by
-  rw [Matrix.scalar_apply, Matrix.smul_eq_diagonal_mul]
-
 include h in
 theorem three_dvd_card_sub_one (hpq : 3 ∣ 2 ^ n + 1) : 3 ∣ Nat.card K - 1 := by
   rw [h.card, pow_mul', sq]
@@ -354,7 +351,7 @@ theorem exists_fieldBlock (hpq : 3 ∣ 2 ^ n + 1) {M : primeFormUnitary h (idGra
     have e := SBF.detK _ hg
     rwa [show ((toLinU h 6 g : LinearMap.GeneralLinearGroup K (Fin 6 → K)) :
       Module.End K (Fin 6 → K)) = Matrix.toLin' ((g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)
-        from rfl, LinearMap.det_toLin'] at e
+        from rfl, Matrix.toLin'_apply', Matrix.det_mulVecLin] at e
   · intro g hg
     exact (hcent g).mp (specialBlock_le_unitaryCentralizer hg)
   · intro g g' hg hg'
@@ -370,7 +367,7 @@ theorem exists_fieldBlock (hpq : 3 ∣ 2 ^ n + 1) {M : primeFormUnitary h (idGra
     have hYx : (yL : Module.End K (Fin 6 → K)) * (x : Module.End K (Fin 6 → K)) =
         (t : K) • ((x : Module.End K (Fin 6 → K)) * (yL : Module.End K (Fin 6 → K))) := by
       have e := congrArg (fun u : GL (Fin 6) K => (u : Matrix (Fin 6) (Fin 6) K)) hYM
-      simp only [Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul'] at e
+      simp only [Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul] at e
       refine LinearMap.ext fun v => ?_
       rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, hyL, hx,
         toLinU_apply_mulVec, toLinU_apply_mulVec, toLinU_apply_mulVec, toLinU_apply_mulVec,
@@ -446,8 +443,8 @@ theorem exists_fieldBlock (hpq : 3 ∣ 2 ^ n + 1) {M : primeFormUnitary h (idGra
         rw [← toLinU_apply_mulVec, ← hyL, e1, smul_mulVec]
       have hYmat : ((Y : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) =
           d • ((M : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) ^ j :=
-        Matrix.toLin'.injective (LinearMap.ext fun v => by
-          rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hYv])
+        Matrix.mulVecLin_injective (LinearMap.ext fun v => by
+          rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hYv])
       have hd0 : d ≠ 0 := by
         have hdetY : ((Y : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).det ≠ 0 :=
           ((Matrix.isUnit_iff_isUnit_det _).mp (Units.isUnit _)).ne_zero
@@ -455,7 +452,7 @@ theorem exists_fieldBlock (hpq : 3 ∣ 2 ^ n + 1) {M : primeFormUnitary h (idGra
         apply hdetY
         rw [hYmat, hd, zero_smul, Matrix.det_zero]
       refine ⟨Units.mk0 d hd0, j, Units.ext ?_⟩
-      rw [hYmat, Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul',
+      rw [hYmat, Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul,
         Units.val_pow_eq_pow_val, Units.val_mk0]
     · exact (not_commute_specialBlock_of_twist hKc H0 a hac hself htop hmult ht3 ht1 hYx
         hcommS).elim

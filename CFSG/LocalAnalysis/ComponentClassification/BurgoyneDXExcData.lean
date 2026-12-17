@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcQuat
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcNormal
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXParity
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOIdent
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -165,7 +166,7 @@ theorem excData_of_lift (hp2 : p ≠ 2) {R : GL (Fin (2 * 4)) F}
         exact absurd (Nat.Coprime.coprime_dvd_right hdvd pPrimeCore_coprime_card) (by norm_num)
     have hgc : e' (QuotientGroup.mk g) ∉ center SL(2, k) := by
       intro hcen
-      have hsq := C.sq_eq_one_of_mem_center_SL hcen
+      have hsq := sq_eq_one_of_mem_center_SL hcen
       rw [he'g, pow_two, ← map_mul, ← QuotientGroup.mk_mul, hιc, hec] at hsq
       have e00 := congrArg (fun A : SL(2, k) => (A : Matrix (Fin 2) (Fin 2) k) 0 0) hsq
       simp at e00

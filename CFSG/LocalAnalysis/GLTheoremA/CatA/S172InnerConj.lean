@@ -10,46 +10,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S172X
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open scoped commutatorElement
 
-theorem isQuasisimple_of_open {Q : Type*} [Group Q]
-    (h : CFSG.Open.IsQuasisimple Q) : CFSG.IsQuasisimple Q := by
-  refine ⟨⟨h.1⟩, h.2, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have hsimple := h.2
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm]
-    exact hcon _ _
-  have htop : (⊤ : Subgroup Q) ≤ Subgroup.center Q := h.1 ▸ hle
-  obtain ⟨a, ha⟩ := (nontrivial_iff_exists_ne (1 : Q ⧸ Subgroup.center Q)).mp
-    hsimple.toNontrivial
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  exact ha ((QuotientGroup.eq_one_iff x).mpr (htop (Subgroup.mem_top x)))
-
-private theorem commutator_mul_central {G : Type*} [Group G] {a b z w : G}
-    (haz : Commute a z) (hbz : Commute b z) (haw : Commute a w) (hbw : Commute b w)
-    (hzw : Commute z w) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [haz.eq, hbw.eq]
-  have hza : Commute z a := haz.symm
-  have hwb : Commute w b := hbw.symm
-  have hwa : Commute w a := haw.symm
-  have hzb : Commute z b := hbz.symm
-  have hzc : Commute z (a * b * a⁻¹ * b⁻¹) :=
-    ((hza.mul_right hzb).mul_right hza.inv_right).mul_right hzb.inv_right
-  have hwc : Commute w (a * b * a⁻¹ * b⁻¹) :=
-    ((hwa.mul_right hwb).mul_right hwa.inv_right).mul_right hwb.inv_right
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * a * (w * b) * (z * a)⁻¹ * (w * b)⁻¹
-      = z * (a * w) * b * a⁻¹ * z⁻¹ * b⁻¹ * w⁻¹ := by group
-    _ = z * (w * a) * b * a⁻¹ * z⁻¹ * b⁻¹ * w⁻¹ := by rw [← hwa.eq]
-    _ = z * w * (a * b * a⁻¹) * (z⁻¹ * b⁻¹) * w⁻¹ := by group
-    _ = z * w * (a * b * a⁻¹) * (b⁻¹ * z⁻¹) * w⁻¹ := by rw [(hzb.inv_inv).eq]
-    _ = (z * w) * (a * b * a⁻¹ * b⁻¹) * z⁻¹ * w⁻¹ := by group
-    _ = w * (z * (a * b * a⁻¹ * b⁻¹) * z⁻¹) * w⁻¹ := by rw [hzw.eq]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hzc.eq, mul_inv_cancel_right, hwc.eq, mul_inv_cancel_right]
-
 private theorem centralizes_of_central_conj {H : Type} [Group H] {L : Subgroup H}
     (hL : ⁅L, L⁆ = L) (g : H)
     (hg : ∀ l ∈ L, ∃ z ∈ L, (∀ m ∈ L, m * z = z * m) ∧ g * l * g⁻¹ = l * z) :
@@ -66,7 +26,7 @@ private theorem centralizes_of_central_conj {H : Type} [Group H] {L : Subgroup H
             simp only [commutatorElement_def]
             group
           rw [h1, hza', hzb']
-          exact commutator_mul_central (hzac a ha) (hzac b hb) (hzbc a ha) (hzbc b hb)
+          exact caIdent_commutator_mul_mul (hzac a ha) (hzac b hb) (hzbc a ha) (hzbc b hb)
             (hzac zb hzb).symm
         calc ⁅a, b⁆ * g = g * ⁅a, b⁆ * g⁻¹ * g := by rw [hconj]
           _ = g * ⁅a, b⁆ := by group

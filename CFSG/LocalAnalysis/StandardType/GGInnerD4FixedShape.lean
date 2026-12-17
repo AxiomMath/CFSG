@@ -12,26 +12,6 @@ namespace CFSG.StandardType.S2MathAs51586Freeze
 
 open CFSG.Assembly
 
-private theorem ltrd4w2_labelIso_D4 {n' : ℕ} {lab : LargeEvenLabel}
-    (hiso : GGLabelIso (⟨.D, 4, n'⟩ : LargeEvenLabel) lab) : lab = ⟨.D, 4, n'⟩ := by
-  unfold GGLabelIso at hiso
-  rcases hiso with h | h | h | h | h | h | h | h
-  · exact h.symm
-  · obtain ⟨h1, -⟩ := h
-    rcases h1 with h1 | h1 <;> exact absurd h1 (by simp)
-  · obtain ⟨h1, -⟩ := h
-    exact absurd (congrArg LargeEvenLabel.rank h1) (by simp)
-  · obtain ⟨h1, -⟩ := h
-    exact absurd (congrArg LargeEvenLabel.tag h1) (by simp)
-  · obtain ⟨h1, -⟩ := h
-    exact absurd (congrArg LargeEvenLabel.tag h1) (by simp)
-  · obtain ⟨h1, -⟩ := h
-    exact absurd (congrArg LargeEvenLabel.tag h1) (by simp)
-  · obtain ⟨h1, -⟩ := h
-    exact absurd (congrArg LargeEvenLabel.tag h1) (by simp)
-  · obtain ⟨-, h1⟩ := h
-    exact absurd (congrArg LargeEvenLabel.tag h1) (by simp)
-
 theorem fixedD4Shape_holds : FixedD4Shape := by
   intro hRig K V _ _ _ _ _ _ n n' hn hn' hcard Q hQ x hx F hFq hFle hFn L hL hlab
   classical
@@ -49,41 +29,41 @@ theorem fixedD4Shape_holds : FixedD4Shape := by
         ⟨by show 1 ≤ n; omega, by show 3 ≤ s; omega⟩
       have hiso := hRig (⟨.D, 4, n'⟩ : LargeEvenLabel) (⟨.D, s, n⟩ : LargeEvenLabel)
         (L ⧸ Subgroup.center L) hΛD hΛ' hlab hlab'
-      have h := ltrd4w2_labelIso_D4 hiso
+      have h := TablePThreeKG.orthTDFour_labelIso_D4 hiso
       exact ⟨congrArg LargeEvenLabel.rank h, hplus, (congrArg LargeEvenLabel.n h).symm⟩
     ·
       have hΛ' : LargeEvenInLambda2 (⟨.twD, s, n⟩ : LargeEvenLabel) :=
         ⟨by show 1 ≤ n; omega, by show 2 ≤ s; omega⟩
       have hiso := hRig (⟨.D, 4, n'⟩ : LargeEvenLabel) (⟨.twD, s, n⟩ : LargeEvenLabel)
         (L ⧸ Subgroup.center L) hΛD hΛ' hlab hlab'
-      exact absurd (congrArg LargeEvenLabel.tag (ltrd4w2_labelIso_D4 hiso)) (by simp)
+      exact absurd (congrArg LargeEvenLabel.tag (TablePThreeKG.orthTDFour_labelIso_D4 hiso)) (by simp)
     ·
       have hΛ' : LargeEvenInLambda2 (⟨.A, 3, n⟩ : LargeEvenLabel) :=
         ⟨by show 1 ≤ n; omega, by show 1 ≤ 3; norm_num,
           by show (3 : ℕ) = 1 → 2 ≤ n; omega⟩
       have hiso := hRig (⟨.D, 4, n'⟩ : LargeEvenLabel) (⟨.A, 3, n⟩ : LargeEvenLabel)
         (L ⧸ Subgroup.center L) hΛD hΛ' hlab hlab'
-      exact absurd (congrArg LargeEvenLabel.tag (ltrd4w2_labelIso_D4 hiso)) (by simp)
+      exact absurd (congrArg LargeEvenLabel.tag (TablePThreeKG.orthTDFour_labelIso_D4 hiso)) (by simp)
     ·
       have hΛ' : LargeEvenInLambda2 (⟨.twA, 3, n⟩ : LargeEvenLabel) :=
         ⟨by show 1 ≤ n; omega, by show 2 ≤ 3; norm_num,
           by show (3 : ℕ) = 2 → 2 ≤ n; omega⟩
       have hiso := hRig (⟨.D, 4, n'⟩ : LargeEvenLabel) (⟨.twA, 3, n⟩ : LargeEvenLabel)
         (L ⧸ Subgroup.center L) hΛD hΛ' hlab hlab'
-      exact absurd (congrArg LargeEvenLabel.tag (ltrd4w2_labelIso_D4 hiso)) (by simp)
+      exact absurd (congrArg LargeEvenLabel.tag (TablePThreeKG.orthTDFour_labelIso_D4 hiso)) (by simp)
     ·
       have hΛ' : LargeEvenInLambda2 (⟨.A, 1, 2 * n⟩ : LargeEvenLabel) :=
         ⟨by show 1 ≤ 2 * n; omega, by show 1 ≤ 1; norm_num,
           by show (1 : ℕ) = 1 → 2 ≤ 2 * n; omega⟩
       have hiso := hRig (⟨.D, 4, n'⟩ : LargeEvenLabel) (⟨.A, 1, 2 * n⟩ : LargeEvenLabel)
         (L ⧸ Subgroup.center L) hΛD hΛ' hlab hlab'
-      exact absurd (congrArg LargeEvenLabel.tag (ltrd4w2_labelIso_D4 hiso)) (by simp)
+      exact absurd (congrArg LargeEvenLabel.tag (TablePThreeKG.orthTDFour_labelIso_D4 hiso)) (by simp)
     ·
       have hΛ' : LargeEvenInLambda2 (⟨.A, 1, n⟩ : LargeEvenLabel) :=
         ⟨by show 1 ≤ n; omega, by show 1 ≤ 1; norm_num, fun _ => hn2⟩
       have hiso := hRig (⟨.D, 4, n'⟩ : LargeEvenLabel) (⟨.A, 1, n⟩ : LargeEvenLabel)
         (L ⧸ Subgroup.center L) hΛD hΛ' hlab hlab'
-      exact absurd (congrArg LargeEvenLabel.tag (ltrd4w2_labelIso_D4 hiso)) (by simp)
+      exact absurd (congrArg LargeEvenLabel.tag (TablePThreeKG.orthTDFour_labelIso_D4 hiso)) (by simp)
   obtain ⟨hs4, hplus, hn'n⟩ := hmain
   have hdim8 : Module.finrank K (CFSG.RankThree.PartOne.KCOrthogonal.fixedSpace (x : V ≃ₗ[K] V)) = 8 := by
     omega

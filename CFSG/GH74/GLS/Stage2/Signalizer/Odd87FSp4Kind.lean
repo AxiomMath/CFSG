@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87KindIdx
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L203Aut
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L203Core
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,15 +19,7 @@ open CFSG.GH74.Generic CFSG.GH74.GLS.Stage2.Final.Thm6.L203
 
 theorem FSp4.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (h : FSp4 Y) : FSp4 Y' := by
   obtain ⟨p, f, hp, hf, hp2, hlie⟩ := h
-  exact ⟨p, f, hp, hf, hp2, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hlie⟩
-
-theorem ringChar_ne_two_of_card_psp4 {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hcard : Nat.card F = p ^ f) : ringChar F ≠ 2 := by
-  have := Fintype.ofFinite F
-  have : Fact p.Prime := ⟨hp⟩
-  have hc : CharP F p := charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hcard])
-  rw [ringChar.eq F p]
-  exact hp2
+  exact ⟨p, f, hp, hf, hp2, LieModel.of_mulEquiv e hlie⟩
 
 section Q8
 
@@ -61,7 +54,7 @@ theorem exists_quaternion_subgroup_of_FSp4 {Y : Type} [Group Y] (hF : FSp4 Y) :
     ∃ H : Subgroup Y, Nonempty (↥H ≃* QuaternionGroup 2) := by
   obtain ⟨p, f, hp, hf, hp2, hlie⟩ := hF
   obtain ⟨-, F, iF, fF, hcard, ⟨e⟩⟩ := CFSG.GH74.GLS.Stage2.Final.lieModel_psp_unpack hlie
-  obtain ⟨ψ, hψ⟩ := exists_quaternion_psp4 (ringChar_ne_two_of_card_psp4 hp hp2 hcard)
+  obtain ⟨ψ, hψ⟩ := exists_quaternion_psp4 (ringChar_ne_two_of_card hp hp2 hcard)
   let ψ' : QuaternionGroup 2 →* Y := e.symm.toMonoidHom.comp ψ
   have hψ' : Function.Injective ψ' := e.symm.injective.comp hψ
   exact ⟨ψ'.range, ⟨(MonoidHom.ofInjective hψ').symm⟩⟩
@@ -110,7 +103,7 @@ theorem pow_four_dvd_card_of_psp4 {Y : Type} [Group Y] {p f : ℕ} (hp : p.Prime
     (hlie : LieModel Y .PSp 2 p f) : (p ^ f) ^ 4 ∣ Nat.card Y := by
   obtain ⟨-, F, iF, fF, hcard, ⟨e⟩⟩ := CFSG.GH74.GLS.Stage2.Final.lieModel_psp_unpack hlie
   have h2 := CFSG.ClassicalInvolution.card_statedProj_statedSp_of_two_ne_zero (K := F) (n := 2)
-    (CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hcard) (by norm_num)
+    (two_ne_zero_of_card_eq hp hp2 hcard) (by norm_num)
   rw [hcard] at h2
   rw [Nat.card_congr e.toEquiv]
   have hdvd : (p ^ f) ^ 4 ∣ Nat.card (StatedProj (StatedSp 2 F)) * 2 := ⟨_, h2⟩

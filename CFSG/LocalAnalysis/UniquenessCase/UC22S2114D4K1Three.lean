@@ -49,15 +49,11 @@ public import CFSG.ClassicalInvolution.AschTight.Thm6Tight
 public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.RankCube
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagLink
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -93,9 +89,7 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamLargeHolds
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamPairCentral
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem516
 public import Certificates.Certificate19762
-public import Certificates.Certificate19763
 public import Certificates.Certificate9530
-public import Certificates.Certificate9681
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12b
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Statements
 import CFSG.Quasithin.Vol2.Ch11SecSMain
@@ -112,6 +106,9 @@ import CFSG.Quasithin.Vol2.Ch6Sec1G22
 import CFSG.Quasithin.Vol2.Ch6Sec1Lem11
 import CFSG.Quasithin.Vol2.Ch6Sec1Lem12
 import CFSG.Quasithin.Vol2.Ch6Sec1Lem3
+public import Certificates.Data.M11ThreeLocal
+public meta import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12CoverData
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -412,7 +409,7 @@ theorem mem_of_orderOf_seven {D : Data G} (hSg : UC6S846.SigmaStd D)
     exact h7σ (h13 ⟨p, hp, hp3⟩ 7 Nat.prime_seven le_rfl (by omega))
   have hbp : IsPGroup 7 (zpowers b) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb, pow_one])
-  obtain ⟨m, hmM, hm⟩ := UC6.exists_conj_le_of_isSylowOf hR (zpowers_le.2 hbM) hbp
+  obtain ⟨m, hmM, hm⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hR (zpowers_le.2 hbM) hbp
   have hxR : m⁻¹ * b * m ∈ R := hm b (mem_zpowers b)
   have hxE : m⁻¹ * b * m ∈ E := by
     by_contra hx
@@ -470,9 +467,9 @@ theorem two_le_pRank_three_of_is3D4_one {D : Data G} (hSg : UC6S846.SigmaStd D)
     exact dvd_pow_self 3 (by omega)
   obtain ⟨⟨w, hwE⟩, hw3⟩ := exists_prime_orderOf_dvd_card' 3 h3E
   rw [Subgroup.orderOf_mk] at hw3
-  obtain ⟨hwM, hwL⟩ := PartTwo.mem_centOverO2_iff.1 (hEC hwE)
+  obtain ⟨hwM, hwL⟩ := PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.1 (hEC hwE)
   have hLO : L ≤ normalizer (pCoreOf 2 L : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf L)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L)
   have hbp : IsPGroup 7 (zpowers b) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb7, pow_one])
   have hwp : IsPGroup 3 (zpowers w) :=

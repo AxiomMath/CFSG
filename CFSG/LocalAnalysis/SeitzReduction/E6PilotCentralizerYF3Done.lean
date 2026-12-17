@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYStabBruhat
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYF3Final
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYLeviWeyl
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -44,8 +46,8 @@ theorem factF3y_lieModel_of_P4 {f : ℕ} (hK : Nat.card K = 2 ^ f)
       (∀ N : Subgroup (yLevi K), N.Normal → IsPGroup 2 N → N = ⊥) ∧
       (EPilot.highRootSL2 .E6 K).subgroupOf (adjointGroup .E6 K) ≤ yLevi K ∧
       CFSG.Blueprint.LieModel (yLevi K) .PSp 3 2 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := factF3y_of_P4 (K := K) hP4
   exact ⟨h1, h2, h3, h4, h5, h6, lieModel_yLevi hK⟩
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPSpAniso
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.LieType.SeitzGeneration.SpFourMix
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzSpClosure
 
 public section
 
@@ -13,28 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 namespace SpSeitz
 
 variable {r : ℕ} {K : Type} [Field K]
-
-theorem spTransvection_mul_same (v : Fin r ⊕ Fin r → K) (s t : K) :
-    spTransvection v s * spTransvection v t = spTransvection v (s + t) := by
-  apply spLin_injective
-  rw [map_mul]
-  refine Units.ext (LinearMap.ext fun y => ?_)
-  change spEnd (spTransvection v s) (spEnd (spTransvection v t) y) =
-    spEnd (spTransvection v (s + t)) y
-  simp only [spEnd_spTransvection, map_add, map_smul, spForm_isAlt.self_eq_zero,
-    mul_zero, zero_smul, add_zero]
-  module
-
-theorem spTransvection_zero_right (v : Fin r ⊕ Fin r → K) : spTransvection v (0 : K) = 1 := by
-  apply spLin_injective
-  rw [map_one]
-  refine Units.ext (LinearMap.ext fun y => ?_)
-  change spEnd (spTransvection v 0) y = y
-  rw [spEnd_spTransvection, zero_mul, zero_smul, add_zero]
-
-theorem commute_spTransvection_of_orth {u v : Fin r ⊕ Fin r → K} (h : spForm r K u v = 0)
-    (s t : K) : spTransvection u s * spTransvection v t = spTransvection v t * spTransvection u s :=
-  commute_spTransvection (by rw [spEnd_spTransvection, h, mul_zero, zero_smul, add_zero]) s
 
 theorem spTransvection_neg (v : Fin r ⊕ Fin r → K) (t : K) :
     spTransvection (-v) t = spTransvection v t := by
@@ -57,7 +38,7 @@ theorem commute_pair {g : StatedSp r K} (hg : spEnd g * spEnd g = -1) {u : Fin r
         = (g * spTransvection u t * g⁻¹) * (g * spTransvection (spEnd g u) t * g⁻¹) := by group
       _ = spTransvection (spEnd g u) t * spTransvection u t := by rw [h1, h2]
       _ = spTransvection u t * spTransvection (spEnd g u) t :=
-          (commute_spTransvection_of_orth hu t t).symm
+          (LieType.SeitzGeneration.spTransvection_comm_of_form_eq_zero hu t t).symm
   calc spTransvection u t * spTransvection (spEnd g u) t * g
       = g * (spTransvection u t * spTransvection (spEnd g u) t) * g⁻¹ * g := by rw [key]
     _ = g * (spTransvection u t * spTransvection (spEnd g u) t) := by group
@@ -81,7 +62,7 @@ theorem transCenter_quat {E : Subgroup (StatedProj (StatedSp r K))} {a b : State
       LinearMap.neg_apply, mul_apply_eq_comp]
   have isoA : ∀ u v, spForm r K (A u) (A v) = spForm r K u v := spEnd_isometry a
   have isoB : ∀ u v, spForm r K (B u) (B v) = spForm r K u v := spEnd_isometry b
-  have hsw := spForm_swap (r := r) (K := K)
+  have hsw := LieType.SeitzGeneration.RootPair.spForm_antisymm (k := r) (F := K)
   set κ := spForm r K (A c) (B c) with hκ
   have hκ' : κ = -spForm r K c (A (B c)) := by
     rw [hκ, ← isoA (A c) (B c), hAA, map_neg, LinearMap.neg_apply]
@@ -116,15 +97,15 @@ theorem transCenter_quat {E : Subgroup (StatedProj (StatedSp r K))} {a b : State
     mem_cGen_of_commute hb hb1 (commute_pair hbb hcb t)
   set P := spTransvection (A c) t * spTransvection (B c) (-t) with hP
   have hPmem : P ∈ cGen E := by
-    have hcA := commute_spTransvection_of_orth hca t t
-    have hcB := commute_spTransvection_of_orth hcb t (-t)
+    have hcA := LieType.SeitzGeneration.spTransvection_comm_of_form_eq_zero hca t t
+    have hcB := LieType.SeitzGeneration.spTransvection_comm_of_form_eq_zero hcb t (-t)
     have : P = (spTransvection c t * spTransvection (A c) t) *
         (spTransvection c t * spTransvection (B c) t)⁻¹ := by
       rw [mul_inv_rev, spTransvection_inv, spTransvection_inv, hP]
       calc spTransvection (A c) t * spTransvection (B c) (-t)
           = spTransvection (A c) t * spTransvection (B c) (-t) *
               (spTransvection c t * spTransvection c (-t)) := by
-            rw [spTransvection_mul_same, add_neg_cancel, spTransvection_zero_right, mul_one]
+            rw [spTransvection_mul_same, add_neg_cancel, borel86_spn_spTransvection_param_zero, mul_one]
         _ = spTransvection (A c) t * (spTransvection c t * spTransvection (B c) (-t)) *
               spTransvection c (-t) := by rw [hcB]; group
         _ = spTransvection c t * spTransvection (A c) t * spTransvection (B c) (-t) *
@@ -206,7 +187,7 @@ theorem stab_of_ab (hr : 1 ≤ r) (hE : IsElemAbelian 2 E) (h4 : Nat.card E = 4)
     rcases spEnd_eq_or_neg_of_proj_eq hr hgc with h | h
     · rw [h]; exact hcw
     · rw [h, LinearMap.neg_apply]; exact W.neg_mem hcw
-  rcases mem_four hE h4 ha hb hg ha1 hb1 hab with h | h | h | h
+  rcases PSpOuter.mem_four' hE h4 ha hb hg ha1 hb1 hab with h | h | h | h
   · exact key 1 (by rw [h, map_one]) (by rw [spEnd_one, one_apply_eq_self]; exact hw)
   · exact key a h (hWa w hw)
   · exact key b h (hWb w hw)
@@ -301,7 +282,7 @@ theorem form_ne_zero_of_quat_eig (hr : 1 ≤ r) (hE : IsElemAbelian 2 E) (h4 : N
     intro x hx y hy
     obtain ⟨c₁, d₁, rfl⟩ := Submodule.mem_span_pair.1 hx
     obtain ⟨c₂, d₂, rfl⟩ := Submodule.mem_span_pair.1 hy
-    have h0' : spForm r K (spEnd a v) v = 0 := by rw [spForm_swap, h0, neg_zero]
+    have h0' : spForm r K (spEnd a v) v = 0 := by rw [LieType.SeitzGeneration.RootPair.spForm_antisymm, h0, neg_zero]
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
       spForm_isAlt.self_eq_zero, h0, h0']
     ring
@@ -348,9 +329,9 @@ theorem transCenter_sweep {H : Subgroup (StatedSp r K)} {e₁ e₂ z : Fin r ⊕
     (hz1 : spForm r K e₁ z = 0) (hz2 : spForm r K e₂ z = 0) {s₀ t₀ : K} (h0 : s₀ ≠ 0 ∨ t₀ ≠ 0)
     (hp : TransCenter H (s₀ • e₁ + t₀ • e₂ + z)) :
     ∀ s t : K, (s ≠ 0 ∨ t ≠ 0) → TransCenter H (s • e₁ + t • e₂ + z) := by
-  have h21 : spForm r K e₂ e₁ = -spForm r K e₁ e₂ := spForm_swap e₁ e₂
-  have hz1' : spForm r K z e₁ = 0 := by rw [spForm_swap, hz1, neg_zero]
-  have hz2' : spForm r K z e₂ = 0 := by rw [spForm_swap, hz2, neg_zero]
+  have h21 : spForm r K e₂ e₁ = -spForm r K e₁ e₂ := LieType.SeitzGeneration.RootPair.spForm_antisymm e₁ e₂
+  have hz1' : spForm r K z e₁ = 0 := by rw [LieType.SeitzGeneration.RootPair.spForm_antisymm, hz1, neg_zero]
+  have hz2' : spForm r K z e₂ = 0 := by rw [LieType.SeitzGeneration.RootPair.spForm_antisymm, hz2, neg_zero]
   have step : ∀ s₁ t₁ s t : K, TransCenter H (s₁ • e₁ + t₁ • e₂ + z) → s₁ * t - t₁ * s ≠ 0 →
       TransCenter H (s • e₁ + t • e₂ + z) := by
     intro s₁ t₁ s t h1 hd
@@ -440,7 +421,7 @@ theorem exists_quat_vec [Finite K] (h2K : (2 : K) ≠ 0) (hK : ¬ IsSquare (-1 :
   set B := spEnd b with hBdef
   have isoA : ∀ u v, spForm 2 K (A u) (A v) = spForm 2 K u v := spEnd_isometry a
   have isoB : ∀ u v, spForm 2 K (B u) (B v) = spForm 2 K u v := spEnd_isometry b
-  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := spForm_swap
+  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := LieType.SeitzGeneration.RootPair.spForm_antisymm
   have hself : ∀ x : Fin 2 ⊕ Fin 2 → K, spForm 2 K x x = 0 := spForm_isAlt.self_eq_zero
   obtain ⟨x₀, y₀, hxy'⟩ := exists_sq_add_sq h2K one_ne_zero one_ne_zero (1 : K)
   have hxy : x₀ ^ 2 + y₀ ^ 2 + 1 = 0 := by linear_combination hxy'
@@ -599,7 +580,7 @@ theorem transCenter_span_ab (hK : ¬ IsSquare (-1 : K)) (ha : proj 2 K a ∈ E)
   set B := spEnd b with hBdef
   have isoA : ∀ u v, spForm 2 K (A u) (A v) = spForm 2 K u v := spEnd_isometry a
   have isoB : ∀ u v, spForm 2 K (B u) (B v) = spForm 2 K u v := spEnd_isometry b
-  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := spForm_swap
+  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := LieType.SeitzGeneration.RootPair.spForm_antisymm
   have hself : ∀ x : Fin 2 ⊕ Fin 2 → K, spForm 2 K x x = 0 := spForm_isAlt.self_eq_zero
   have f1 : spForm 2 K (A (B c)) (A c) = 0 := by rw [isoA, hsw, hcb, neg_zero]
   have f2 : spForm 2 K (A (B c)) (B c) = 0 := by
@@ -674,7 +655,7 @@ theorem exists_comb_four (haa : spEnd a * spEnd a = -1) (hbb : spEnd b * spEnd b
   set B := spEnd b with hBdef
   have isoA : ∀ u v, spForm 2 K (A u) (A v) = spForm 2 K u v := spEnd_isometry a
   have isoB : ∀ u v, spForm 2 K (B u) (B v) = spForm 2 K u v := spEnd_isometry b
-  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := spForm_swap
+  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := LieType.SeitzGeneration.RootPair.spForm_antisymm
   have hself : ∀ x : Fin 2 ⊕ Fin 2 → K, spForm 2 K x x = 0 := spForm_isAlt.self_eq_zero
   set γ := spForm 2 K c (A (B c)) with hγ
   have f1 : spForm 2 K (A (B c)) (A c) = 0 := by rw [isoA, hsw, hcb, neg_zero]
@@ -742,7 +723,7 @@ theorem cGen_eq_top_of_quat [Finite K] (h2K : (2 : K) ≠ 0) (h3 : Nat.card K �
       LinearMap.neg_apply, mul_apply_eq_comp]
   obtain ⟨c, hca, hcb, hcc⟩ :=
     exists_quat_vec h2K hK hE h4 hani ha hb ha1 hb1 hab hAA hBB hBA
-  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := spForm_swap
+  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := LieType.SeitzGeneration.RootPair.spForm_antisymm
   have isoA : ∀ u v, spForm 2 K (spEnd a u) (spEnd a v) = spForm 2 K u v := spEnd_isometry a
   have f1 : spForm 2 K (spEnd a (spEnd b c)) (spEnd a c) = 0 := by
     rw [isoA, hsw, hcb, neg_zero]

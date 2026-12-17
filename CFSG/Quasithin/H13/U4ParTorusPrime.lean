@@ -39,13 +39,6 @@ theorem exists_bar_mul_eq_one_orderOf_eq {p : ℕ} (hp : p.Prime) (hpq : p ∣ 2
   · rw [orderOf_units]
     exact hu
 
-private theorem coe_torElt_pow {a : K} (ha : h.bar a * a = 1) (n : ℕ) :
-    (((torElt h ha ^ n : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) = torMat (a ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, torMat_one]; rfl
-  | succ n ih =>
-      rw [pow_succ, coe_mul_hypSU, ih, coe_torElt, torMat_mul, ← pow_succ]
-
 theorem orderOf_torElt {a : K} (ha : h.bar a * a = 1) : orderOf (torElt h ha) = orderOf a := by
   rw [orderOf_eq_orderOf_iff]
   intro n
@@ -264,24 +257,6 @@ theorem map_sup_zpowers_torElt {p : ℕ} (hp : p.Prime) (hpq : p ∣ 2 ^ m + 1) 
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [Subgroup.card_map_of_injective θ.injective]
 
-private theorem levHom_injective (h : UnitaryFieldData 2 m K) :
-    Function.Injective (levHom h) := by
-  intro A B hAB
-  have hm : slMat h A = slMat h B := by
-    have h' := congrArg (fun g : hypSU h 2 0 => (((g : GL Ix K) : Matrix Ix Ix K))) hAB
-    simp only [coe_levHom] at h'
-    ext i j
-    fin_cases i <;> fin_cases j
-    · have := congrFun (congrFun h' ie2) ie2
-      simpa [levMat_apply, slMat, ie1, ie2, if1, if2] using this
-    · have := congrFun (congrFun h' ie2) if2
-      simpa [levMat_apply, slMat, ie1, ie2, if1, if2] using this
-    · have := congrFun (congrFun h' if2) ie2
-      simpa [levMat_apply, slMat, ie1, ie2, if1, if2] using this
-    · have := congrFun (congrFun h' if2) if2
-      simpa [levMat_apply, slMat, ie1, ie2, if1, if2] using this
-  exact Subtype.ext (Matrix.map_injective h.fixedField.subtype_injective hm)
-
 private theorem levHom_pow_apply_ie1 (A : Matrix.SpecialLinearGroup (Fin 2) h.fixedField) (n : ℕ) :
     (((((levHom h A) ^ n : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K)) ie1 ie1 = 1 := by
   rw [← map_pow, coe_levHom]
@@ -347,7 +322,7 @@ theorem exists_isElemAbelian_le_perfectCore_parP_sup (hm : 2 ≤ m) {p : ℕ} (h
   let s' : hypSU h 2 0 := levHom h s
   have hs'ord : orderOf s' = p := by
     dsimp [s']
-    rw [orderOf_injective (levHom h) (levHom_injective h) s, hs]
+    rw [orderOf_injective (levHom h) (LocalAnalysis.UniquenessCase.UC22.levHom_injective h) s, hs]
   have hs'P : s' ∈ perfectCore (parP h) := by
     dsimp [s']
     exact levHom_range_le_perfectCore h hm ⟨s, rfl⟩

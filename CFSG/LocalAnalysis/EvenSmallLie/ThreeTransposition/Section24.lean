@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Uniq.Graph
 public import CFSG.Timmesfeld.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -28,31 +29,10 @@ theorem isOddTranspositionSet_of_orders {E : Set G}
 
 section Involutions
 
-theorem mul_self_of_orderOf {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← sq, ← hx, pow_orderOf_eq_one]
-
-theorem inv_of_orderOf {x : G} (hx : orderOf x = 2) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (mul_self_of_orderOf hx)
-
-theorem ne_one_of_orderOf {x : G} (hx : orderOf x = 2) : x ≠ 1 := by
-  rintro rfl
-  simp at hx
-
-theorem mem_zpowers_iff_of_mul_self {K : Type*} [Group K] {u z : K} (hu : u * u = 1) :
-    z ∈ Subgroup.zpowers u ↔ z = 1 ∨ z = u := by
-  rw [Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-    · exact Or.inl (by rw [zpow_mul, zpow_two, hu, one_zpow])
-    · exact Or.inr (by rw [zpow_add_one, zpow_mul, zpow_two, hu, one_zpow, one_mul])
-  · rintro (rfl | rfl)
-    exacts [⟨0, zpow_zero _⟩, ⟨1, zpow_one _⟩]
-
 theorem commute_iff_orderOf_mul {x y : G} (hx : x * x = 1) (hy : y * y = 1) :
     x * y = y * x ↔ orderOf (x * y) = 1 ∨ orderOf (x * y) = 2 := by
   rw [← Nat.dvd_prime Nat.prime_two, orderOf_dvd_iff_pow_eq_one,
-    ← Timmesfeld.commute_iff_mul_sq_eq_one hx hy]
+    ← commute_iff_sq_eq_one hx hy]
   rfl
 
 theorem orderOf_mul_of_commute {x y : G} (hx : x * x = 1) (hy : y * y = 1) (hxy : x ≠ y)
@@ -62,20 +42,6 @@ theorem orderOf_mul_of_commute {x y : G} (hx : x * x = 1) (hy : y * y = 1) (hxy 
     rw [orderOf_eq_one_iff] at h
     rw [← inv_eq_of_mul_eq_one_right hy, eq_inv_iff_mul_eq_one, h]
   · exact h
-
-theorem commute_of_mem_closure_of_pairwise {S : Set G}
-    (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) {x y : G} (hx : x ∈ Subgroup.closure S)
-    (hy : y ∈ Subgroup.closure S) : x * y = y * x := by
-  have hSC : S ⊆ Subgroup.centralizer S := fun a ha =>
-    Subgroup.mem_centralizer_iff.2 fun b hb => hS b hb a ha
-  have hyC : y ∈ Subgroup.centralizer S :=
-    Subgroup.centralizer_le hSC (Subgroup.closure_le_centralizer_centralizer S hy)
-  have hxC : Subgroup.closure S ≤ Subgroup.centralizer {y} := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact Subgroup.mem_centralizer_iff.1 hyC a ha
-  exact Subgroup.mem_centralizer_singleton_iff.1 (hxC hx)
 
 end Involutions
 
@@ -150,9 +116,9 @@ theorem IsOddTranspositionSet.commute_of_commute_mul (hD2 : ∀ x ∈ D, orderOf
     (hodd : IsOddTranspositionSet D) {a b c : G} (ha : a ∈ D) (hb : b ∈ LocalClass D a)
     (hc : c ∈ D) (hcab : c * (a * b) = a * b * c) : c * a = a * c := by
   by_contra hca
-  have ha2 := mul_self_of_orderOf (hD2 a ha)
-  have hb2 := mul_self_of_orderOf (hD2 b hb.1)
-  have hc2 := mul_self_of_orderOf (hD2 c hc)
+  have ha2 := mul_self_eq_one_of_orderOf_eq_two (hD2 a ha)
+  have hb2 := mul_self_eq_one_of_orderOf_eq_two (hD2 b hb.1)
+  have hc2 := mul_self_eq_one_of_orderOf_eq_two (hD2 c hc)
   have hm : Odd (orderOf (c * a)) := by
     rcases hodd c hc a ha with h | h
     · exact h
@@ -195,8 +161,8 @@ theorem isOddTranspositionSet_iff [Finite G] (hD2 : ∀ x ∈ D, orderOf x = 2)
     · rintro ⟨⟨hc, hca⟩, -, hcb⟩
       exact ⟨hc, hca.mul_right hcb⟩
   · intro h a ha d hd
-    have ha2 := mul_self_of_orderOf (hD2 a ha)
-    have hd2 := mul_self_of_orderOf (hD2 d hd)
+    have ha2 := mul_self_eq_one_of_orderOf_eq_two (hD2 a ha)
+    have hd2 := mul_self_eq_one_of_orderOf_eq_two (hD2 d hd)
     by_cases hm : Odd (orderOf (a * d))
     · exact Or.inl hm
     right
@@ -243,8 +209,8 @@ theorem IsOddTranspositionSet.subset {E : Set G} (hD : IsOddTranspositionSet D) 
 theorem IsOddTranspositionSet.commute_of_mem_pGroup (hD2 : ∀ x ∈ D, orderOf x = 2)
     (hD : IsOddTranspositionSet D) {P : Subgroup G} (hP : IsPGroup 2 P) {a b : G} (ha : a ∈ D)
     (haP : a ∈ P) (hb : b ∈ D) (hbP : b ∈ P) : a * b = b * a := by
-  have ha2 := mul_self_of_orderOf (hD2 a ha)
-  have hb2 := mul_self_of_orderOf (hD2 b hb)
+  have ha2 := mul_self_eq_one_of_orderOf_eq_two (hD2 a ha)
+  have hb2 := mul_self_eq_one_of_orderOf_eq_two (hD2 b hb)
   rw [commute_iff_orderOf_mul ha2 hb2]
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hP) ⟨a * b, P.mul_mem haP hbP⟩
   have hk' : orderOf (a * b) = 2 ^ k := by rw [← hk, ← Subgroup.orderOf_coe]
@@ -259,8 +225,8 @@ theorem IsOddTranspositionSet.commute_of_mem_pGroup (hD2 : ∀ x ∈ D, orderOf 
 theorem IsOddTranspositionSet.locallyConjugate (hD2 : ∀ x ∈ D, orderOf x = 2)
     (hD : IsOddTranspositionSet D) {a b : G} (ha : a ∈ D) (hb : b ∈ D) :
     a * b = b * a ∨ ∃ g ∈ Subgroup.closure ({a, b} : Set G), g * a * g⁻¹ = b := by
-  have ha2 := mul_self_of_orderOf (hD2 a ha)
-  have hb2 := mul_self_of_orderOf (hD2 b hb)
+  have ha2 := mul_self_eq_one_of_orderOf_eq_two (hD2 a ha)
+  have hb2 := mul_self_eq_one_of_orderOf_eq_two (hD2 b hb)
   rcases hD a ha b hb with h | h
   · exact Or.inr (Timmesfeld.exists_conj_of_odd_orderOf_mul ha2 hb2 h)
   · exact Or.inl ((commute_iff_orderOf_mul ha2 hb2).2 (Or.inr h))

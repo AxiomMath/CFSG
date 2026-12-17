@@ -36,17 +36,6 @@ variable {V : Type} [CommGroup V] [Finite V]
       ∀ W : Subgroup V, W ∈ IrrPlus L (⊤ : Subgroup V) →
         ∀ j : ℕ, 3 ≤ j → IsAlt (2 ^ j + 1) (↥L ⧸ Subgroup.center ↥L) → B69.AltShape M A L W
 
-theorem odd_card_center_comp {X L : Subgroup (MulAut V)} (hO2 : pCoreOf 2 X = ⊥)
-    (hL : CFSG.Open.IsComponentOf L X) : Odd (Nat.card ↥(Subgroup.center ↥L)) := by
-  by_contra hev
-  rw [Nat.not_odd_iff_even, even_iff_two_dvd] at hev
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 hev
-  have h1 := B69.odd_orderOf_of_mem_center_comp hO2 hL z.2
-  have h2 : orderOf (z : ↥L) = 2 := by rw [Subgroup.orderOf_coe, hz]
-  rw [h2] at h1
-  exact absurd h1 (by decide)
-
 theorem stronglyQuasithin_of_survivor (hCov : AsSQTKOddCovers) {L : Type} [Group L] [Finite L]
     (hL : CFSG.Open.IsQuasisimple L) (hodd : Odd (Nat.card ↥(Subgroup.center L)))
     (hS : Survivor (L ⧸ Subgroup.center L)) : CFSG.Open.SQTKTauCeti.StronglyQuasithin L := by

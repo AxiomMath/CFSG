@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.U4FF.Outer
 public import CFSG.HardMathSupport.U4FF.TwoRank
 public import CFSG.HardMathSupport.U4FF.Dim
 public import CFSG.HardMathSupport.U4FF.Split
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -69,7 +70,7 @@ theorem isIrrOn_of_offender (hS : ∀ s : S, s * s = 1) (hL : IsU4Group n L)
       exact ⟨(l⁻¹) s, hS₁ _ (L.inv_mem hl) s hs, by simp⟩
   have img_one : img 1 = S₁ := img_of_mem 1 L.one_mem
   have hdecomp : ∀ x ∈ L ⊔ A, ∃ l ∈ L, ∃ a ∈ A, x = l * a :=
-    fun x hx => exists_mul_of_mem_sup_of_normalizer hAN hx
+    fun x hx => exists_mul_of_sup hAN hx
   by_cases hAL : ∀ a ∈ A, a ∈ L
   ·
     have := hirr S₁ (fun x hx w hw => by

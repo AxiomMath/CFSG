@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Lifted.DihedralOuter
 public import CFSG.GH74.GLS.IVK.Lifted.ExtendZ2
 public import CFSG.GH74.GLS.IVK.Lifted.Lem31c
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -92,19 +95,14 @@ theorem outer_sylow_conj_aux {G : Type} [Group G] [Finite G] (D N : Subgroup G)
     have : n * ((p : G) * x * (p : G)⁻¹) * n⁻¹ = n * (p : G) * x * (n * (p : G))⁻¹ := by group
     rw [this]
 
-theorem mulAut_conj_conj {Q : Type} [Group Q] (α : MulAut Q) (y : Q) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext z
-  simp [MulAut.conj_apply]
-
 theorem isPGroup_sup_zpowers_of_involution {G : Type} [Group G] [Finite G] {A : Subgroup G} {x : G}
     (hA : IsPGroup 2 ↥A) (hx2 : x * x = 1) (hxA : ∀ a ∈ A, x * a * x⁻¹ ∈ A) :
     IsPGroup 2 ↥(A ⊔ zpowers x) := by
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
-  have hxx : x ∈ A ⊔ zpowers x := mem_sup_right (mem_zpowers x)
+  have hxx : x ∈ A ⊔ zpowers x := Subgroup.mem_sup_right (mem_zpowers x)
   have hrel : A.relIndex (A ⊔ zpowers x) ≤ 2 :=
     relIndex_le_two_of_cover hxx (fun b hb => by
-      rcases mem_sup_zpowers_cases hx2 hxA hb with h | ⟨n, hn, rfl⟩
+      rcases gens_mem_sup hx2 hxA hb with h | ⟨n, hn, rfl⟩
       · exact Or.inl h
       · exact Or.inr ⟨n, hn, rfl⟩) (fun p hp => by
       have h := hxA p hp
@@ -211,7 +209,7 @@ theorem sl_sylow_pair_conj (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F)
     have hy2 : y * y = 1 := by
       apply e.injective
       rw [map_mul, map_one]
-      exact sq_eq_one_of_mem_center_sl2 h2
+      exact center_mul_self h2
     have hyc : ∀ a : Q, y * a = a * y := fun a => by
       apply e.injective
       rw [map_mul, map_mul]
@@ -222,7 +220,7 @@ theorem sl_sylow_pair_conj (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F)
         rw [this]
         exact ha)
     have := P.maximal_isPGroup.le_of_ge hP2 le_sup_left
-    exact this (mem_sup_right (mem_zpowers y))
+    exact this (Subgroup.mem_sup_right (mem_zpowers y))
   have hρP : ∀ (P : Sylow 2 Q) y, ρ y ∈ (P : Subgroup Q).map ρ ↔ y ∈ (P : Subgroup Q) := by
     intro P y
     constructor
@@ -275,7 +273,7 @@ theorem sl_sylow_pair_conj (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F)
       ∀ x ∈ (P : Subgroup Q).map ρ, ι α * x * (ι α)⁻¹ ∈ (P : Subgroup Q).map ρ := by
     rintro P hP _ ⟨y, hy, rfl⟩
     refine ⟨α y, hP y hy, ?_⟩
-    rw [hρι, hρι, ← map_inv, ← map_mul, ← map_mul, mulAut_conj_conj]
+    rw [hρι, hρι, ← map_inv, ← map_mul, ← map_mul, mul_conj_mul_inv]
   have hsylD : ∀ P : Sylow 2 Q, (∀ x ∈ (P : Subgroup Q), α x ∈ (P : Subgroup Q)) →
       ∃ S : Subgroup (MulAut (PSL2 F)), M.Syl2In S (innDiagSub e₀) ∧
         (P : Subgroup Q).map ρ ⊔ zpowers (ι α) ≤ S := by
@@ -293,8 +291,8 @@ theorem sl_sylow_pair_conj (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F)
   have hS₁N := hSN P₁ S₁ hS₁ hTS₁
   have hS₂N := hSN P₂ S₂ hS₂ hTS₂
   obtain ⟨⟨m, hm, ⟨e₂⟩⟩, hnc⟩ := dihedral_data_PSL hL2 hS₁ (by rw [hS₁N]; exact hsyl P₁)
-  have hα₁S : ι α ∈ S₁ := hTS₁ (mem_sup_right (mem_zpowers _))
-  have hα₂S : ι α ∈ S₂ := hTS₂ (mem_sup_right (mem_zpowers _))
+  have hα₁S : ι α ∈ S₁ := hTS₁ (Subgroup.mem_sup_right (mem_zpowers _))
+  have hα₂S : ι α ∈ S₂ := hTS₂ (Subgroup.mem_sup_right (mem_zpowers _))
   obtain ⟨h, hhN, hhα, hhS⟩ := outer_sylow_conj_aux (innDiagSub e₀) (innAut (PSL2 F)) hN2 hα₀D
     hα₀N hα₀2 hS₂ hS₁ hα₂S hα₁S hm e₂ hnc
   obtain ⟨u, rfl⟩ := hhN
@@ -336,11 +334,6 @@ end QLevel
 section PairIso
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem mulAut_congr_conj {Q Q' : Type} [Group Q] [Group Q'] (η : Q ≃* Q') (x : Q) :
-    MulAut.congr η (MulAut.conj x) = MulAut.conj (η x) := by
-  ext z
-  simp [MulAut.conj_apply]
 
 theorem exists_sylow_map_equiv {Q Q' : Type} [Group Q] [Group Q'] [Finite Q] [Finite Q'] (η : Q ≃* Q')
     (P : Sylow 2 Q) : ∃ P₁ : Sylow 2 Q', ∀ y, y ∈ (P₁ : Subgroup Q') ↔ η.symm y ∈ (P : Subgroup Q) := by
@@ -395,7 +388,7 @@ theorem sl_pair_iso (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F)
     apply hαin
     refine ⟨η₀.symm u, ?_⟩
     apply (MulAut.congr η₀).injective
-    rw [mulAut_congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj', MulEquiv.apply_symm_apply]
     exact hu
   have hfield : MulAut.congr e' ᾱ = MulAut.congr e α := by
     ext x

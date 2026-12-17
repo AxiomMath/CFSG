@@ -39,7 +39,7 @@ theorem s16h_sl4_engine_b_mbar
     s16h_sl4_bad_k_eq_one D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp hthin hZ hbad hrow
       hZ4 hxM hxn
   have hV := h.hyp151.isElemAbelian
-  have hpow : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hpow : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hcomm : ∀ τ ∈ Mbar D.M ⊥ V hV, τ ^ 2 = 1 → τ ≠ 1 →
       2 ^ (1 + 1) ≤ Nat.card ↥(commSub (⊤ : Subgroup (Vtil ⊥ V hV))
         (Subgroup.zpowers τ)) := by

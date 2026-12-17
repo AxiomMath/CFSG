@@ -150,18 +150,15 @@ theorem goodLocal_of_noncentral {X : Type*} [Group X] (Y : Subgroup X) [Finite �
         · exact h (by rw [hx1, mul_one])
       · obtain ⟨q, hq, hne'⟩ := hnc d hd hd2 hd3 _ hcord
         exact hne' (hcQ q hq)
-    exact le_pCore_of_normal hC2 hyC
+    exact J4Fam.le_pCore_two hC2 hyC
   exact GoodLocal.of_data_E Q hQ2 hcent hE
-
-theorem pCoreOf_eq_map {X : Type*} [Group X] (Y : Subgroup X) :
-    pCoreOf 2 Y = (CFSG.pCore 2 ↥Y).map Y.subtype := CFSG.openPCoreOf_eq_map_pCore 2 Y
 
 theorem exists_lift_commutator {X : Type*} [Group X] (Y : Subgroup X) (b : ↥Y) {x : X}
     (hx : x ∈ ⁅pCoreOf 2 Y, Subgroup.zpowers (b : X)⁆) :
     ∃ x' ∈ ⁅CFSG.pCore 2 ↥Y, Subgroup.zpowers b⁆, (x' : X) = x := by
   have h : (⁅CFSG.pCore 2 ↥Y, Subgroup.zpowers b⁆).map Y.subtype =
       ⁅pCoreOf 2 Y, Subgroup.zpowers (b : X)⁆ := by
-    rw [Subgroup.map_commutator, MonoidHom.map_zpowers, pCoreOf_eq_map]
+    rw [Subgroup.map_commutator, MonoidHom.map_zpowers, S153M.pCoreTwo_pCoreOf_eq]
     rfl
   rw [← h] at hx
   obtain ⟨x', hx', rfl⟩ := hx
@@ -218,7 +215,7 @@ theorem goodLocal_of_witnesses {X : Type*} [Group X] (Y : Subgroup X) [Finite �
     hE_transfer hm3 h3m Q hb₀' hw3 hb
   obtain ⟨c₀, hc₀Y, hc₀, q₀, hq₀, hne⟩ := wp
   have hwp : ∃ q ∈ Q, q * (⟨c₀, hc₀Y⟩ : ↥Y) ≠ (⟨c₀, hc₀Y⟩ : ↥Y) * q := by
-    rw [pCoreOf_eq_map] at hq₀
+    rw [S153M.pCoreTwo_pCoreOf_eq] at hq₀
     obtain ⟨q', hq', rfl⟩ := hq₀
     refine ⟨q', hq', fun h' => hne ?_⟩
     exact congrArg Subtype.val h'

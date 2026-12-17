@@ -51,7 +51,7 @@ theorem lieModel_Jhat (hL : Blueprint.LieModel (ZStarBar h.J) .PSL 3 2 2) :
     Blueprint.LieModel (↥(Jhat hKa) ⧸ center ↥(Jhat hKa)) .PSL 3 2 2 := by
   obtain ⟨eJ⟩ := nonempty_Jhat_equiv' hKa
   obtain ⟨eZ⟩ := nonempty_quotient_center_equiv_zStarBar h.J
-  exact OddQuot.lieModel_of_equiv (eZ.symm.trans eJ.symm) hL
+  exact Blueprint.LieModel.of_mulEquiv (eZ.symm.trans eJ.symm) hL
 
 include hKa in
 theorem socle_cases (hS : CF23L34Socle) (hL : Blueprint.LieModel (ZStarBar h.J) .PSL 3 2 2) :

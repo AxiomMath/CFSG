@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma123a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,7 +45,7 @@ theorem not_isLocallyOTwoBalanced_two {p r : ℕ} (hp : p.Prime) (hr : 2 ≤ r) 
     ¬ IsLocallyOTwoBalanced p 2 (autBar p B' L) := by
   intro h2
   apply h
-  exact isLocallyOTwoBalanced_mono (autBar_mono hDB) (isLocallyOTwoBalanced_of_le hp (by norm_num) hr h2)
+  exact isLocallyOTwoBalanced_mono (GLTheoremA.autBar_le_autBar hDB) (isLocallyOTwoBalanced_of_le hp (by norm_num) hr h2)
 
 @[expose] def Input19_17_2 : Prop :=
   ∀ (p : ℕ), p.Prime → p ≠ 2 → ∀ (s : TauCeti.SporadicName) (Y : Type) [Group Y] [Finite Y],
@@ -117,12 +120,6 @@ theorem case_spor (h112 : Prop112Statement) (h117 : Prop117_cex_falseStatement)
     IsChevSimple 2 (Y ⧸ Subgroup.center Y) → ∀ W B' : Subgroup (MulAut Y), IsPGroup 2 ↥W → IsPGroup p ↥B' →
       B' ≤ Subgroup.normalizer (W : Set (MulAut Y)) → ⁅W, B'⁆ ≤ innerAut Y
 
-theorem mem_normalizer_inf' {Y : Type*} [Group Y] {A B : Subgroup Y} {k : Y}
-    (hA : k ∈ Subgroup.normalizer (A : Set Y)) (hB : k ∈ Subgroup.normalizer (B : Set Y)) :
-    k ∈ Subgroup.normalizer ((A ⊓ B : Subgroup Y) : Set Y) := by
-  refine Subgroup.mem_normalizer_iff.2 fun x => ?_
-  exact and_congr (Subgroup.mem_normalizer_iff.1 hA x) (Subgroup.mem_normalizer_iff.1 hB x)
-
 theorem mem_normalizer_localDeltaTwoIn {Y : Type*} [Group Y] {H D : Subgroup Y} {x : Y}
     (hxH : x ∈ Subgroup.normalizer (H : Set Y)) (hxD : ∀ d ∈ D, x * d = d * x) :
     x ∈ Subgroup.normalizer ((localDeltaTwoIn H D : Subgroup Y) : Set Y) := by
@@ -138,7 +135,7 @@ theorem mem_normalizer_localDeltaTwoIn {Y : Type*} [Group Y] {H D : Subgroup Y} 
         obtain rfl := Set.mem_singleton_iff.1 hz
         exact (hxD z hd).symm
     have hxd : x ∈ Subgroup.normalizer ((H ⊓ Subgroup.centralizer ({d} : Set Y) : Subgroup Y) : Set Y) :=
-      mem_normalizer_inf' hxH (Subgroup.le_normalizer hxC)
+      mem_normalizer_inf_of_mem hxH (Subgroup.le_normalizer hxC)
     exact (Subgroup.mem_normalizer_iff.1
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ hxd) y).1 hyd
   rw [Subgroup.mem_normalizer_iff]
@@ -177,7 +174,7 @@ theorem chev2_weak (hI1920 : Input19_20_1) (hI712 : Input7_12_2) {p : ℕ} (hp :
     refine Subgroup.commutator_le.2 fun x hx a ha => ?_
     have h3 := (Subgroup.mem_normalizer_iff.1 (hAN ha) x⁻¹).1 (Δ.inv_mem hx)
     simpa [commutatorElement_def, mul_assoc] using Δ.mul_mem hx h3
-  have hRp : IsPGroup p ↥(Subgroup.zpowers (d : MulAut Y)) := l119_isPGroup_zpowers hdp
+  have hRp : IsPGroup p ↥(Subgroup.zpowers (d : MulAut Y)) := ggIsPGroup_zpowers hdp
   have h20 := hI1920 p hp hp2 Y hq hY _ hRp
   rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] at h20
   have hQI : Q ⊓ innerAut Y ≤ pCoreOf 2 (innerAut Y ⊓ Subgroup.centralizer ({(d : MulAut Y)} : Set (MulAut Y))) := by
@@ -187,7 +184,7 @@ theorem chev2_weak (hI1920 : Input19_20_1) (hI712 : Input7_12_2) {p : ℕ} (hp :
     · intro x hx
       have hxH : x ∈ H ⊓ Subgroup.centralizer ({(d : MulAut Y)} : Set (MulAut Y)) :=
         Subgroup.mem_inf.2 ⟨hH (Subgroup.mem_inf.1 hx).1, (Subgroup.mem_inf.1 hx).2⟩
-      exact mem_normalizer_inf'
+      exact mem_normalizer_inf_of_mem
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (Subgroup.le_normalizer hxH))
         (Subgroup.le_normalizer (Subgroup.mem_inf.1 hx).1)
     · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left
@@ -220,18 +217,6 @@ theorem exists_barAut_ne_one {K D : Subgroup G} {r : ℕ} (P : Prep123 G m p B M
   simpa [commutatorElement_def, mul_assoc] using hmemG'
 
 omit [Finite G] in
-theorem barAut_of_mem {p : ℕ} {L : Subgroup G} {l : G} (hl : l ∈ L)
-    (hlN : l ∈ Subgroup.normalizer (L : Set G)) :
-    barAut p L ⟨l, hlN⟩ = MulAut.conj (QuotientGroup.mk (⟨l, hl⟩ : ↥L) : barOf p L) := by
-  ext w
-  induction w using QuotientGroup.induction_on with
-  | H x =>
-    rw [CFSG.HardMathSupport.Solomon.LocalBalance.barAut_mk]
-    show (QuotientGroup.mk (L.normalizerMonoidHom ⟨l, hlN⟩ x) : barOf p L) = _
-    rw [MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    rfl
-
-omit [Finite G] in
 theorem inducesInner_of_autBar_le_innerAut {p : ℕ} {B' K : Subgroup G}
     (hBN : B' ≤ Subgroup.normalizer (K : Set G)) (h : autBar p B' K ≤ innerAut (barOf p K)) :
     ∀ x ∈ B', InducesInner p K x := by
@@ -242,26 +227,13 @@ theorem inducesInner_of_autBar_le_innerAut {p : ℕ} {B' K : Subgroup G}
   obtain ⟨κ, hκ⟩ := h hmem
   obtain ⟨k', rfl⟩ := QuotientGroup.mk_surjective κ
   have hkN : (k' : G) ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer k'.2
-  refine ⟨k', k'.2, mem_centBar_iff.2 ⟨Subgroup.mem_top _, ?_, ?_⟩⟩
+  refine ⟨k', k'.2, Lemma113f.mem_centBar_iff.2 ⟨Subgroup.mem_top _, ?_, ?_⟩⟩
   · exact (Subgroup.normalizer (K : Set G)).mul_mem ((Subgroup.normalizer (K : Set G)).inv_mem hkN) hxN
   · have e : (⟨(k' : G)⁻¹ * x, (Subgroup.normalizer (K : Set G)).mul_mem
         ((Subgroup.normalizer (K : Set G)).inv_mem hkN) hxN⟩ : ↥(Subgroup.normalizer (K : Set G))) =
         (⟨(k' : G), hkN⟩ : ↥(Subgroup.normalizer (K : Set G)))⁻¹ * ⟨x, hxN⟩ := rfl
-    rw [e, map_mul, map_inv, ← hκ, barAut_of_mem k'.2 hkN]
+    rw [e, map_mul, map_inv, ← hκ, barAut_eq_conj_mk k'.2 hkN]
     exact inv_mul_cancel _
-
-theorem eq_of_mem_zpowers_of_orderOf_two {Y : Type*} [Group Y] {u g : Y} (hu : orderOf u = 2)
-    (hg : g ∈ Subgroup.zpowers u) (hne : g ≠ 1) : g = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have h2 : u ^ k = u ^ (k % 2) := by
-    have := zpow_mod_orderOf u k
-    rw [hu] at this
-    exact_mod_cast this.symm
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · rw [h2, h] at hne
-    simp at hne
-  · rw [h2, h]
-    simp
 
 @[expose] def Input19_16_two : Prop :=
   ∀ (p : ℕ), p.Prime → p ≠ 2 → ∀ (Y : Type) [Group Y] [Finite Y], CFSG.Open.IsQuasisimple Y →
@@ -301,7 +273,7 @@ theorem case_chev2_ge2 (h122 : Lemma122_i_iiStatement) (hI191img : Input19_1_O2_
     CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent hp P.hK
   have hcore : GLAPPrimeCore p (barOf p K) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
   have hDel : IsElemAbelian p D := CFSG.Open.IsElemAbelian.mono (isElemAbelian_inter hSec) P.hDA
-  have hXtop : Cg a ≠ ⊤ := Lemma136c.l136c_centralizer_ne_top P.cex.standing.nonabelian P.cex.ha.2
+  have hXtop : Cg a ≠ ⊤ := centralizer_ne_top P.cex.standing.nonabelian P.cex.ha.2
   have hDX : IsEkIn p r (Cg a) D := ⟨P.hDA.trans (inter_le_cg P.cex), hDel, P.hDcard⟩
   have hDt : IsEkIn p r ⊤ (autBar p D K) := Lemma136c.l136c_isEkIn_autBar hDX P.hDnorm P.hDfaith
   obtain ⟨hp3, hL34, hr2, hDinn, hunit⟩ :=
@@ -320,17 +292,17 @@ theorem case_chev2_ge2 (h122 : Lemma122_i_iiStatement) (hI191img : Input19_1_O2_
     exact htne (Subgroup.mem_bot.1 this)
   obtain ⟨u, hu, hΔu⟩ := hunit _ le_sup_left hne
   have htu : barAut p K ⟨t, htN⟩ = u :=
-    eq_of_mem_zpowers_of_orderOf_two hu.1 (hΔu ▸ himg htΔ) htne
+    eq_of_mem_zpowers_of_ne_one hu.1 (hΔu ▸ himg htΔ) htne
   subst hp3
   have hA0el : IsElemAbelian 3 (E ⊓ A) := isElemAbelian_inter hSec
-  have hcardA : Nat.card (E ⊓ A : Subgroup G) = 3 ^ CFSG.Open.pRank 3 (E ⊓ A) := card_eq_pow_pRank hp hA0el
+  have hcardA : Nat.card (E ⊓ A : Subgroup G) = 3 ^ CFSG.Open.pRank 3 (E ⊓ A) := Claims1116.card_eq_pow_pRank' hp hA0el
   have hA0X : IsEkIn 3 (CFSG.Open.pRank 3 (E ⊓ A)) (Cg a) (E ⊓ A) :=
     ⟨inter_le_cg P.cex, hA0el, hcardA⟩
   have hA0t : IsEkIn 3 (CFSG.Open.pRank 3 (E ⊓ A)) ⊤ (autBar 3 (E ⊓ A) K) :=
     Lemma136c.l136c_isEkIn_autBar hA0X P.hA0norm (by
       refine eq_bot_iff.2 fun x hx => ?_
-      obtain ⟨hxA, hxN, hxb⟩ := mem_centBar_iff.1 hx
-      exact Subgroup.mem_bot.2 (P.hA0faith x hxA (mem_centBar_iff.2 ⟨Subgroup.mem_top _, hxN, hxb⟩)))
+      obtain ⟨hxA, hxN, hxb⟩ := Lemma113f.mem_centBar_iff.1 hx
+      exact Subgroup.mem_bot.2 (P.hA0faith x hxA (Lemma113f.mem_centBar_iff.2 ⟨Subgroup.mem_top _, hxN, hxb⟩)))
   have hrk : CFSG.Open.pRank 3 (E ⊓ A) ≤ 2 := by
     have h1 := hI7L (barOf 3 K) hq hL34 hcore (autBar 3 (E ⊓ A) K) (isElemAbelian_autBar hA0el)
     have h2 : CFSG.Open.pRank 3 (E ⊓ A) ≤ CFSG.Open.pRank 3 (autBar 3 (E ⊓ A) K) :=
@@ -397,7 +369,7 @@ theorem case_chev_odd (h112 : Prop112Statement) (h1116 : Prop1116StrongStatement
   have hcore : GLAPPrimeCore p (barOf p K) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
   have hBel : IsElemAbelian p (autBar p (E ⊓ A) K) := isElemAbelian_autBar (isElemAbelian_inter hSec)
   have hDel : IsElemAbelian p D := CFSG.Open.IsElemAbelian.mono (isElemAbelian_inter hSec) P.hDA
-  have hXtop : Cg a ≠ ⊤ := Lemma136c.l136c_centralizer_ne_top P.cex.standing.nonabelian P.cex.ha.2
+  have hXtop : Cg a ≠ ⊤ := centralizer_ne_top P.cex.standing.nonabelian P.cex.ha.2
   have hDX : IsEkIn p r (Cg a) D := ⟨P.hDA.trans (inter_le_cg P.cex), hDel, P.hDcard⟩
   have hDt : IsEkIn p r ⊤ (autBar p D K) := Lemma136c.l136c_isEkIn_autBar hDX P.hDnorm P.hDfaith
   obtain ⟨B₀, n, hB₀A, hB₀N, hB₀F, hB₀el, hB₀card, hHeis⟩ : ∃ (B₀ : Subgroup G) (n : ℕ),
@@ -424,14 +396,14 @@ theorem case_chev_odd (h112 : Prop112Statement) (h1116 : Prop1116StrongStatement
         hr2 hDt.2.1 hDt.2.2 P.hbal
       refine ⟨D, n, P.hDA, P.hDnorm, ?_, hDel, by rw [P.hDcard, hk2], hn⟩
       intro x hx hxc
-      obtain ⟨-, hxN, hxb⟩ := mem_centBar_iff.1 hxc
-      have : x ∈ centBar p D K := mem_centBar_iff.2 ⟨hx, hxN, hxb⟩
+      obtain ⟨-, hxN, hxb⟩ := Lemma113f.mem_centBar_iff.1 hxc
+      have : x ∈ centBar p D K := Lemma113f.mem_centBar_iff.2 ⟨hx, hxN, hxb⟩
       rw [P.hDfaith] at this
       exact Subgroup.mem_bot.1 this
   set W : Subgroup G := Tof p M a ⊓ Subgroup.normalizer (K : Set G) with hW
   have hW2 : IsPGroup 2 ↥W := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left
   have hBW : B₀ ≤ Subgroup.normalizer (W : Set G) := fun x hx =>
-    mem_normalizer_inf' (inter_le_normalizer_tof P.cex (hB₀A hx)) (Subgroup.le_normalizer (hB₀N hx))
+    mem_normalizer_inf_of_mem (inter_le_normalizer_tof P.cex (hB₀A hx)) (Subgroup.le_normalizer (hB₀N hx))
   have hJW : ∀ b ∈ B₀, b ≠ 1 → GLAPPrimeCoreOf p (K ⊓ Subgroup.centralizer ({b} : Set G)) ≤
       Subgroup.normalizer (W : Set G) := by
     intro b hb hb1 y hy
@@ -439,7 +411,7 @@ theorem case_chev_odd (h112 : Prop112Statement) (h1116 : Prop1116StrongStatement
     have hyKC : y ∈ K ⊓ Subgroup.centralizer ({b} : Set G) := Subgroup.map_subtype_le _ hy
     have hyK : y ∈ K := (Subgroup.mem_inf.1 hyKC).1
     have hyC : y ∈ Cg a := P.hK.1 hyK
-    exact mem_normalizer_inf' (mem_normalizer_tof hyM hyC)
+    exact mem_normalizer_inf_of_mem (mem_normalizer_tof hyM hyC)
       (Subgroup.le_normalizer (Subgroup.le_normalizer hyK))
   have hzero := hI272 G p q n (Cg a) K B₀ W hp hp2 hq hq2 hqp P.hK (hB₀A.trans (inter_le_cg P.cex)) hB₀el
     hB₀card hB₀N hB₀F hHeis hW2 inf_le_right hBW hJW

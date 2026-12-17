@@ -99,7 +99,8 @@ theorem GGForkMatrix.leafPos {Λ : Type} [DecidableEq Λ] {C : Matrix Λ Λ ℤ}
   (∃ e : Fin 6 ≃ Λ, (∀ i j, C (e i) (e j) = CartanMatrix.E 6 i j) ∧ b = e 1) ∨
   (∃ e : Fin 7 ≃ Λ, (∀ i j, C (e i) (e j) = CartanMatrix.E 7 i j) ∧ b = e 0) ∨
   (∃ e : Fin 8 ≃ Λ, (∀ i j, C (e i) (e j) = CartanMatrix.E 8 i j) ∧ b = e 7) ∨
-  (∃ e : Fin 8 ≃ Λ, (∀ i j, C (e i) (e j) = CartanMatrix.D 8 i j) ∧ b = e 7) ∨
+  (∃ e : Fin 8 ≃ Λ,
+    (∀ i j, C (e i) (e j) = (CartanMatrix.D 8).submatrix Fin.rev Fin.rev i j) ∧ b = e 7) ∨
   (∃ e : Fin 4 ≃ Λ, (∀ i j, C (e i) (e j) = CartanMatrix.F₄ i j) ∧ b = e 0) ∨
   (∃ e : Fin 4 ≃ Λ, (∀ i j, C (e i) (e j) = CartanMatrix.F₄ i j) ∧ b = e 3) ∨
   (∃ e : Fin 4 ≃ Λ, (∀ i j, C (e i) (e j) = CartanMatrix.F₄ j i) ∧ b = e 0) ∨

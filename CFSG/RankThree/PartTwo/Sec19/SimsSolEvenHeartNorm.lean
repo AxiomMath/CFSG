@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeHeart
 public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraph
 import CFSG.Permutation.AlternatingAutomorphism.Conjugation
 import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -124,13 +127,6 @@ theorem altAct_pairVec {n : ℕ} (σ : Perm (Fin n)) (s : {s : Finset (Fin n) //
   show indVec s.1 (σ⁻¹ i) = indVec (s.1.map σ.toEmbedding) i
   simp [indVec, Finset.mem_map_equiv]
 
-theorem exists_notMem_of_card_lt {n : ℕ} {s : Finset (Fin n)} (h : s.card < n) : ∃ b, b ∉ s := by
-  by_contra hcon
-  push Not at hcon
-  have : s = Finset.univ := Finset.eq_univ_of_forall hcon
-  rw [this, Finset.card_univ, Fintype.card_fin] at h
-  exact lt_irrefl _ h
-
 theorem zmod_two_neg_add (a b c : ZMod 2) : -a + b = c ↔ a + b = c := by
   revert a b c; decide
 
@@ -150,7 +146,7 @@ theorem pairVec_ne_zero {n : ℕ} (hn : 3 ≤ n) (s : {s : Finset (Fin n) // s.c
   intro h
   obtain ⟨c, hc⟩ := exists_forall_eq_of_mem_evenWeightOnes ((QuotientAddGroup.eq_zero_iff _).1 h)
   obtain ⟨a, ha⟩ := Finset.card_pos.1 (by rw [s.2]; norm_num : 0 < s.1.card)
-  obtain ⟨b, hb⟩ := exists_notMem_of_card_lt (n := n) (s := s.1) (by rw [s.2]; omega)
+  obtain ⟨b, hb⟩ := exists_not_mem (n := n) (s := s.1) (by rw [s.2]; omega)
   have h1 : (1 : ZMod 2) = c := hc a ▸ by simp [indVec, ha]
   have h2 : (0 : ZMod 2) = c := hc b ▸ by simp [indVec, hb]
   exact absurd (h2.trans h1.symm) (by decide)
@@ -159,7 +155,7 @@ theorem pairVec_injective {n : ℕ} (hn : 5 ≤ n) : Function.Injective (pairVec
   intro s t h
   obtain ⟨c, hc⟩ := (mk_eq_mk_iff _ _).1 h
   obtain ⟨i, hi⟩ : ∃ i, i ∉ s.1 ∪ t.1 :=
-    exists_notMem_of_card_lt (lt_of_le_of_lt (Finset.card_union_le _ _) (by rw [s.2, t.2]; omega))
+    exists_not_mem (lt_of_le_of_lt (Finset.card_union_le _ _) (by rw [s.2, t.2]; omega))
   have hc0 : c = 0 := by
     have h1 := hc i
     rw [Finset.mem_union, not_or] at hi
@@ -169,13 +165,10 @@ theorem pairVec_injective {n : ℕ} (hn : 5 ≤ n) : Function.Injective (pairVec
   have hj : indVec s.1 j + indVec t.1 j = 0 := (hc j).trans hc0
   by_cases hjs : j ∈ s.1 <;> by_cases hjt : j ∈ t.1 <;> simp_all [indVec]
 
-theorem zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
-
 theorem eq_indVec {n : ℕ} (x : Fin n → ZMod 2) :
     x = indVec (Finset.univ.filter fun i => x i = 1) := by
   funext i
-  rcases zmod_two_eq_zero_or_one (x i) with h | h
+  rcases zmod2_cases (x i) with h | h
   · simp [indVec, h]
   · simp [indVec, h]
 
@@ -219,22 +212,11 @@ theorem exists_pairVec_of_ne_zero (v : altHeart 6) (hv : v ≠ 0) : ∃ s, pairV
     simp [indVec]
 
 theorem eq_one_of_card_support_le_two {n : ℕ} {σ : Perm (Fin n)} (hσ : sign σ = 1)
-    (h : σ.support.card ≤ 2) : σ = 1 := by
-  obtain hs | hs | hs : σ.support.card = 0 ∨ σ.support.card = 1 ∨ σ.support.card = 2 := by omega
-  · exact Equiv.Perm.card_support_eq_zero.mp hs
-  · exact absurd hs (Equiv.Perm.card_support_ne_one σ)
-  · simp [(Equiv.Perm.card_support_eq_two.mp hs).sign_eq] at hσ
-
-theorem map_eq_self_of_fix {n : ℕ} {σ : Perm (Fin n)} {s : Finset (Fin n)}
-    (h : ∀ a ∈ s, σ a = a) : s.map σ.toEmbedding = s := by
-  ext a
-  simp only [Finset.mem_map, Equiv.toEmbedding_apply]
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    rw [h b hb]
-    exact hb
-  · intro ha
-    exact ⟨a, ha, h a ha⟩
+    (h : σ.supportFinset.card ≤ 2) : σ = 1 := by
+  obtain hs | hs | hs : σ.supportFinset.card = 0 ∨ σ.supportFinset.card = 1 ∨ σ.supportFinset.card = 2 := by omega
+  · exact Equiv.Perm.card_supportFinset_eq_zero.mp hs
+  · exact absurd hs (Equiv.Perm.card_supportFinset_ne_one σ)
+  · simp [(Equiv.Perm.card_supportFinset_eq_two.mp hs).sign_eq] at hσ
 
 theorem fix_of_map_eq {n : ℕ} {σ : Perm (Fin n)} (hσ3 : σ ^ 3 = 1) {s : Finset (Fin n)}
     (hs : s.card = 2) (hmap : s.map σ.toEmbedding = s) : ∀ a ∈ s, σ a = a := by
@@ -301,10 +283,10 @@ theorem adj_iff_fixAdj {s t : {s : Finset (Fin 6) // s.card = 2}} (hst : s ≠ t
       exact pow_orderOf_eq_one _
     · rw [altAct_pairVec]
       congr 1
-      exact Subtype.ext (map_eq_self_of_fix fun a ha => hfix a (Finset.mem_union_left _ ha))
+      exact Subtype.ext (ClassicalInvolution.Q3.TC.Thin.map_eq_of_fix fun a ha => hfix a (Finset.mem_union_left _ ha))
     · rw [altAct_pairVec]
       congr 1
-      exact Subtype.ext (map_eq_self_of_fix fun a ha => hfix a (Finset.mem_union_right _ ha))
+      exact Subtype.ext (ClassicalInvolution.Q3.TC.Thin.map_eq_of_fix fun a ha => hfix a (Finset.mem_union_right _ ha))
   · rintro ⟨σ, hσA, hσ1, hσ3, hs, ht⟩
     rw [altAct_pairVec] at hs ht
     have hs' := fix_of_map_eq hσ3 s.2 (congrArg Subtype.val (pairVec_injective (by omega) hs))
@@ -321,11 +303,11 @@ theorem adj_iff_fixAdj {s t : {s : Finset (Fin 6) // s.card = 2}} (hst : s ≠ t
       have := Finset.card_union_add_card_inter s.1 t.1
       rw [s.2, t.2, h0] at this
       omega
-    have hsupp : σ.support ⊆ (s.1 ∪ t.1)ᶜ := fun a ha => by
+    have hsupp : σ.supportFinset ⊆ (s.1 ∪ t.1)ᶜ := fun a ha => by
       rw [Finset.mem_compl]
       intro hmem
-      exact (Equiv.Perm.mem_support.1 ha) (hfix a hmem)
-    have hcard : σ.support.card ≤ 2 := by
+      exact (Equiv.Perm.mem_supportFinset_iff.1 ha) (hfix a hmem)
+    have hcard : σ.supportFinset.card ≤ 2 := by
       have := Finset.card_le_card hsupp
       rwa [Finset.card_compl, Fintype.card_fin, hunion] at this
     exact hσ1 (eq_one_of_card_support_le_two (Equiv.Perm.mem_alternatingGroup.1 hσA) hcard)
@@ -410,11 +392,9 @@ theorem normalizerIsSym : NormalizerIsSym 6 := by
 
 end Six
 
-theorem normalizerIsSym_six : NormalizerIsSym 6 := Six.normalizerIsSym
-
 theorem normalizerIsSym_of_six_or_seven_le (hn : n = 6 ∨ 7 ≤ n) : NormalizerIsSym n := by
   rcases hn with rfl | hn
-  · exact normalizerIsSym_six
+  · exact CFSG.RankThree.PartTwo.Sec19.SolEven.Six.normalizerIsSym
   · exact normalizerIsSym_of_seven_le hn
 
 end CFSG.RankThree.PartTwo.Sec19.SolEven

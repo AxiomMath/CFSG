@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFactJ4BlockB
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4B
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentCEQuasisimple
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4ThreeClass
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,30 +30,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 section Transport
 
 variable {K K' : Type} [Group K] [Group K']
-
-theorem map_centralizer_mulEquiv (f : K ≃* K') (s : Set K) :
-    (Subgroup.centralizer s).map f.toMonoidHom = Subgroup.centralizer (f '' s) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨b, hb, rfl⟩
-    apply f.symm.injective
-    rw [map_mul, map_mul, MulEquiv.symm_apply_apply, h b hb]
-  · intro h b hb
-    have h1 := congrArg f.symm (h (f b) ⟨b, hb, rfl⟩)
-    rwa [map_mul, map_mul, MulEquiv.symm_apply_apply] at h1
-
-theorem map_centralizer_subgroup (f : K ≃* K') (Q : Subgroup K) :
-    (Subgroup.centralizer (Q : Set K)).map f.toMonoidHom =
-      Subgroup.centralizer ((Q.map f.toMonoidHom : Subgroup K') : Set K') := by
-  rw [map_centralizer_mulEquiv, Subgroup.coe_map, MulEquiv.coe_toMonoidHom]
-
-theorem map_centralizer_singleton (f : K ≃* K') (x : K) :
-    (Subgroup.centralizer ({x} : Set K)).map f.toMonoidHom =
-      Subgroup.centralizer ({f.toMonoidHom x} : Set K') := by
-  have h := map_centralizer_mulEquiv f {x}
-  rw [Set.image_singleton] at h
-  exact h
 
 theorem blockConcl_of_map (f : K ≃* K') {B : Subgroup K} (h : BlockConcl (B.map f.toMonoidHom)) :
     BlockConcl B := by
@@ -95,10 +72,10 @@ theorem blockConcl_of_map (f : K ≃* K') {B : Subgroup K} (h : BlockConcl (B.ma
     rw [← hQ, ← map_centralizer_singleton, ← Subgroup.map_inf_eq _ _ f.toMonoidHom f.injective,
       hb, Subgroup.map_bot]
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv eP.symm hq
-  · rw [← NoJ4.center_map_mulEquiv eP.symm, Subgroup.card_map_of_injective eP.symm.injective]
+  · rw [← center_map_mulEquiv eP.symm, Subgroup.card_map_of_injective eP.symm.injective]
     exact hz
   · exact NoJ4.isSporadic_of_mulEquiv .M22 _ _
-      (QuotientGroup.congr _ _ eP.symm (NoJ4.center_map_mulEquiv eP.symm)) hM
+      (QuotientGroup.congr _ _ eP.symm (center_map_mulEquiv eP.symm)) hM
   · intro hle
     apply hnot
     have h1 := Subgroup.map_mono (f := f.toMonoidHom) hle
@@ -132,9 +109,9 @@ theorem centralizer_facts_of_conj {b c g : K} (hg : g * b * g⁻¹ = c)
     (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).trans (MulEquiv.subgroupCongr hC)
   obtain ⟨hm⟩ := hm
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq, ?_, ?_⟩
-  · rw [← NoJ4.center_map_mulEquiv e.symm, Subgroup.card_map_of_injective e.symm.injective]
+  · rw [← center_map_mulEquiv e.symm, Subgroup.card_map_of_injective e.symm.injective]
     exact hc
-  · exact ⟨(QuotientGroup.congr _ _ e (NoJ4.center_map_mulEquiv e)).trans hm⟩
+  · exact ⟨(QuotientGroup.congr _ _ e (center_map_mulEquiv e)).trans hm⟩
 
 end Transport
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverMatrices
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,12 +12,6 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FieldFourCover LinearFlag CFSG.LieType.Chevalley
 
 section LeviHom
-
-theorem eq_one_of_sq_eq_one_of_odd {Z : Type*} [Group Z] [Finite Z] (hZ : Odd (Nat.card Z))
-    {z : Z} (hz : z ^ 2 = 1) : z = 1 := by
-  obtain ⟨m, hm⟩ := hZ
-  have h := pow_card_eq_one' (G := Z) (x := z)
-  rwa [hm, pow_succ, pow_mul, hz, one_pow, one_mul] at h
 
 theorem centralizes_of_div_mem {P : Type*} [Group P] {S : Subgroup P}
     (hS : ∀ r ∈ S, ∀ s ∈ S, r * s = s * r) {c d : P} (hr : c / d ∈ S)
@@ -190,7 +185,7 @@ theorem exists_levi_hom {G : Type} [Group G] [Finite G] {A R : Subgroup G} (hRA 
         apply Subtype.ext
         change z ^ 2 = 1
         rwa [hcomm.mul_pow, hh2, one_mul] at hsq
-      have hz1 : z = 1 := congrArg Subtype.val (eq_one_of_sq_eq_one_of_odd hkodd hz2)
+      have hz1 : z = 1 := congrArg Subtype.val (square_one_eq_one_of_odd_card hkodd hz2)
       have hmem : (a₀ * ⟨n, hRA hn'⟩ * a₀⁻¹ : ↥A) ∈ R.subgroupOf A := by
         rw [hxz, hz1, mul_one]
         exact hh

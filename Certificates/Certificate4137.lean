@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M24TCheckIn
 import Certificates.Kernel.LocalQT.Syl.C4137
 import CFSG.Certificates.Kernel.LocalQTSylLSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1TightGen
+import CFSG.Certificates.Kernel.LocalQTSylEProved
 
 set_option maxRecDepth 100000
 
@@ -46,7 +47,7 @@ theorem certificate4137 : (m24E1l.length = 64 ∧ m24E1l.Nodup ∧ (1 : S24) ∈
     rw [List.map_append, m24E1l, m24E2l, lst_codes _ hB1, lst_codes _ hB2]
   have h1 := eab_sound m24E1B hB1 k1
   have h2 := eab_sound m24E2B hB2 k2
-  have h3 := List.length_eq_zero_iff.1 (heavy_sound NativeSporadic.M24 m24rl (m24E1l ++ m24E2l) 62
+  have h3 := List.length_eq_zero_iff.1 (KC.LQT.Syl.PfE.heavy_sound' NativeSporadic.M24 m24rl (m24E1l ++ m24E2l) 62
     0 (by decide) hL hE kH)
   exact ⟨h1, h2, h3, pA.1, pA.2, pS1, pS2⟩
 

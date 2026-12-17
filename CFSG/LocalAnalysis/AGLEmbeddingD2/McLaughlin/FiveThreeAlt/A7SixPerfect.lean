@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A6Clause
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A7SixBlock
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -11,21 +13,6 @@ open CFSG CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.RankThree.FFModules
   CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542
   CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 open scoped commutatorElement
-
-theorem commutator_eq_top_of_equiv_alt7 {Q : Type*} [Group Q] (e : Q ≃* alternatingGroup (Fin 7)) :
-    commutator Q = ⊤ := by
-  have hs7 := isSimpleGroupAlt7
-  have hs : IsSimpleGroup Q := e.isSimpleGroup
-  obtain ⟨a, b, hab⟩ := exists_nonComm_alt7
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-  · exfalso
-    apply hab
-    have h1 : ⁅e.symm a, e.symm b⁆ ∈ commutator Q :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-    have := congrArg e h1
-    simpa using this
-  · exact h
 
 section Module
 

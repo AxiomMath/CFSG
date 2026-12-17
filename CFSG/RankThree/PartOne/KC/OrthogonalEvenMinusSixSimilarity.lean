@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusSixAut
 import CFSG.RankThree.PartOne.AUTSL.FrobPair
+import CFSG.Mathlib.FieldTheory.Perfect
 
 public section
 
@@ -18,7 +19,7 @@ theorem EvenNormPlane.exists_base_ringEquiv (D : EvenNormPlane K E) (τ : E ≃+
   let : Finite E := D.finite_E
   let : CharP E 2 := charP_two_of_algebra (K := K)
   let : Algebra (ZMod 2) E := ZMod.algebra E 2
-  let τ' : E ≃ₐ[ZMod 2] E := AlgEquiv.ofRingEquiv (f := τ) (fun x => by
+  let τ' : E ≃ₐ[ZMod 2] E := AlgEquiv.ofCommutes (e := τ) (fun x => by
     have h : (τ.toRingHom.comp (algebraMap (ZMod 2) E) : ZMod 2 →+* E) =
         algebraMap (ZMod 2) E := RingHom.ext_zmod _ _
     exact congrArg (fun f : ZMod 2 →+* E => f x) h)
@@ -27,7 +28,7 @@ theorem EvenNormPlane.exists_base_ringEquiv (D : EvenNormPlane K E) (τ : E ≃+
   intro c
   have h := hi (algebraMap K E c)
   rw [Nat.card_zmod] at h
-  rw [CFSG.RankThree.PartOne.AUTSL.frobeniusEquiv_pow_apply, map_pow]
+  rw [frobeniusEquiv_pow_apply, map_pow]
   exact h
 
 theorem EvenNormPlane.exists_semilinear_sixSpaceField (D : EvenNormPlane K E) (τ : E ≃+* E) :

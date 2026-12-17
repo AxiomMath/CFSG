@@ -7,6 +7,9 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.Alt.Rank
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294AltPerm
 public import CFSG.Holt.H78.AltModelAut
 public import CFSG.HardMathSupport.Curtis.Coordinator.PlaneBlock
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating_2
 
 public section
 
@@ -76,7 +79,7 @@ theorem card_outer_alternating_dvd_four {n : ℕ} (hn : 5 ≤ n) :
   · subst h6
     have hquot := (inner (alternatingGroup (Fin 6))).card_eq_card_quotient_mul_card_subgroup
     rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.inner_card] at hquot
-    have hd := CFSG.HardMathSupport.Timmesfeld.Tables.Alt.card_mulAut_alternating_six_dvd
+    have hd := RankThreeUC.AGL81C.NineSixKFact.card_mulAut_alt_six_dvd
     have hd' : Nat.card (MulAut (alternatingGroup (Fin 6)) ⧸ inner (alternatingGroup (Fin 6))) * 360
         ∣ 4 * 360 := by
       rw [← hquot]
@@ -114,21 +117,6 @@ end Alt
 section Alt
 
 variable {X : Type} [Group X] [Finite X] {L : Subgroup X} {x : X}
-
-omit [Finite X] in
-theorem conjNormal_injective_of_centralizer_eq_bot (M : Subgroup X) [M.Normal]
-    (hC : centralizer (M : Set X) = ⊥) :
-    Function.Injective (MulAut.conjNormal : X →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgC : g ∈ centralizer (M : Set X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro l hl
-    have h1 := congrArg (fun a : MulAut M => ((a ⟨l, hl⟩ : M) : X)) hg
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  rw [hC, Subgroup.mem_bot] at hgC
-  exact hgC
 
 theorem T29Setup.centralizer_eq_bot (h : T29Setup X L x) (hZ : center ↥L = ⊥) :
     centralizer (L : Set X) = ⊥ := by
@@ -465,10 +453,6 @@ section CentralizerOfL
 
 variable {X : Type} [Group X] [Finite X] {L : Subgroup X} {x : X}
 
-omit [Finite X] in
-theorem centralizer_normal (hL : L.Normal) : (centralizer (L : Set X)).Normal :=
-  inferInstance
-
 theorem map_pPrimeCore_le {C : Subgroup X} [C.Normal] :
     (CFSG.pPrimeCore 3 ↥C).map C.subtype ≤
       CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := X) 3 := by
@@ -484,7 +468,7 @@ theorem map_pPrimeCore_le {C : Subgroup X} [C.Normal] :
 theorem pPrimeCore_centralizer_eq_bot (h : T29Setup X L x) :
     CFSG.pPrimeCore 3 ↥(centralizer (L : Set X)) = ⊥ := by
   have hLn : L.Normal := h.normal
-  have : (centralizer (L : Set X)).Normal := centralizer_normal hLn
+  have : (centralizer (L : Set X)).Normal := centralizer_normal_of_normal hLn
   rw [eq_bot_iff]
   intro n hn
   have h1 : ((n : ↥(centralizer (L : Set X))) : X) ∈
@@ -498,7 +482,7 @@ theorem pPrimeCore_centralizer_eq_bot (h : T29Setup X L x) :
 theorem layer_centralizer_eq_bot (h : T29Setup X L x) :
     CFSG.layer ↥(centralizer (L : Set X)) = ⊥ := by
   have hLn : L.Normal := h.normal
-  have : (centralizer (L : Set X)).Normal := centralizer_normal hLn
+  have : (centralizer (L : Set X)).Normal := centralizer_normal_of_normal hLn
   rw [CFSG.layer.eq_sSup]
   refine le_bot_iff.mp (sSup_le fun J hJ => ?_)
   exfalso
@@ -543,7 +527,7 @@ theorem T29Setup.map_pCore_centralizer_le (h : T29Setup X L x) :
     (CFSG.pCore 3 ↥(centralizer (L : Set X))).map (centralizer (L : Set X)).subtype ≤
       CFSG.pCore 3 X := by
   have hLn : L.Normal := h.normal
-  have : (centralizer (L : Set X)).Normal := centralizer_normal hLn
+  have : (centralizer (L : Set X)).Normal := centralizer_normal_of_normal hLn
   have : (CFSG.pCore 3 ↥(centralizer (L : Set X))).Characteristic :=
     CFSG.RankThreeCoreUniqueness.Helpers.pCore_characteristic (G := ↥(centralizer (L : Set X))) 3
   have hnorm : ((CFSG.pCore 3 ↥(centralizer (L : Set X))).map
@@ -558,7 +542,7 @@ theorem T29Setup.centralizer_pCore_le (h : T29Setup X L x) :
     centralizer ((CFSG.pCore 3 ↥(centralizer (L : Set X)) : Subgroup ↥(centralizer (L : Set X))) :
       Set ↥(centralizer (L : Set X))) ≤ CFSG.pCore 3 ↥(centralizer (L : Set X)) := by
   have hLn : L.Normal := h.normal
-  have : (centralizer (L : Set X)).Normal := centralizer_normal hLn
+  have : (centralizer (L : Set X)).Normal := centralizer_normal_of_normal hLn
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot
     ↥(centralizer (L : Set X)) 3 (pPrimeCore_centralizer_eq_bot h) (layer_centralizer_eq_bot h)

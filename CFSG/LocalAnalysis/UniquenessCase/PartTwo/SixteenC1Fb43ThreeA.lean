@@ -13,38 +13,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16c1_exists_conj_of_isSylowIn {p : ℕ} [Fact p.Prime] {S S' H : Subgroup G}
-    (hS : IsSylowIn p S H) (hS' : IsSylowIn p S' H) :
-    ∃ h ∈ H, ∀ x : G, x ∈ S' ↔ h⁻¹ * x * h ∈ S := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥H) hS.toSylow hS'.toSylow
-  have hg' : MulAut.conj g • (hS.toSylow : Subgroup H) = (hS'.toSylow : Subgroup H) := by
-    rw [← Sylow.coe_subgroup_smul (g := g), hg]
-  refine ⟨g, g.2, fun x => ?_⟩
-  constructor
-  · intro hx
-    have hxH : x ∈ H := hS'.le hx
-    have : (⟨x, hxH⟩ : H) ∈ (hS'.toSylow : Subgroup H) := hx
-    rw [← hg', Subgroup.mem_smul_pointwise_iff_exists] at this
-    obtain ⟨s, hs, hsx⟩ := this
-    have : (g : G)⁻¹ * x * g = (s : G) := by
-      have h2 : ((MulAut.conj g • s : H) : G) = x := congrArg Subtype.val hsx
-      simp only [MulAut.smul_def, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv] at h2
-      rw [← h2]; group
-    rw [this]
-    exact hs
-  · intro hx
-    have hxH : (g : G)⁻¹ * x * g ∈ H := hS.le hx
-    have hxH' : x ∈ H := by
-      have := H.mul_mem (H.mul_mem g.2 hxH) (H.inv_mem g.2)
-      simpa [mul_assoc] using this
-    have : (⟨x, hxH'⟩ : H) ∈ (hS'.toSylow : Subgroup H) := by
-      rw [← hg', Subgroup.mem_smul_pointwise_iff_exists]
-      refine ⟨⟨(g : G)⁻¹ * x * g, hxH⟩, hx, ?_⟩
-      apply Subtype.ext
-      simp only [MulAut.smul_def, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv]
-      group
-    exact this
-
 private theorem s16c1_isSylowIn_map_conj {p : ℕ} [Fact p.Prime] {P H : Subgroup G}
     (hP : IsSylowIn p P H) {g : G} (hg : g ∈ normalizer (H : Set G)) :
     IsSylowIn p (P.map (MulAut.conj g).toMonoidHom) H := by
@@ -112,7 +80,7 @@ theorem s16c1_normalizer_lift {M T V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
         exact (Subgroup.mem_normalizer_iff.1 (inv_mem hnS) _).1 hyS₁
   have hT₂_syl : IsSylowIn 2 (T₁.map (MulAut.conj (g₀ : G)).toMonoidHom) P₁ :=
     s16c1_isSylowIn_map_conj hT₁_syl hm₀P₁
-  obtain ⟨c, hcP₁, hc⟩ := s16c1_exists_conj_of_isSylowIn hT₁_syl hT₂_syl
+  obtain ⟨c, hcP₁, hc⟩ := WeakClosure81.W19Aux.exists_conj_of_isSylowIn' hT₁_syl hT₂_syl
   have hc_inv_mem : c⁻¹ ∈ P₁ := P₁.inv_mem hcP₁
   obtain ⟨_, hc_inv_s, hc_inv_img⟩ := (mem_preBarSub M V₀ V hV S₁).1 hc_inv_mem
   obtain ⟨t', ht'T, ht'eq⟩ := (mem_barSub V₀ V hV T _).1 (hS₁ hc_inv_img)

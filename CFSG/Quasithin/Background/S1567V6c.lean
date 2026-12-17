@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.S1567V6b
 public import CFSG.Quasithin.Background.S1567V4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem map_eq_top_of_mem_cComp (r68 : Res15368NoTwo T Mc M E s)
   have hK := (cComp_pCore_bijOn (G0_153 T Mc M E s)).mapsTo hL
   obtain ⟨hnt, -, hsub, -⟩ := hK
   rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup inferInstance
-    (A3.subnormal_top_iff.mp hsub) with h | h
+    (IsSubnormal.top_iff.mp hsub) with h | h
   · exact absurd h hnt
   · exact h
 
@@ -179,17 +180,17 @@ theorem case3Excl (h113 : StageLemma14113) : Case3Excl := by
   have hker : ∀ x : ↥L, (x : G) ∈ Subgroup.centralizer (V0_153 T Mc M E s : Set G) → α' x = 1 := by
     intro x hx
     have hxQ : (x : G) ∈ pCoreOf 2 L := by
-      rw [pCoreOf_eq_inf_of_normal hLG hN]
+      rw [LocalAnalysis.UniquenessCase.UC22.P22k2.s3_pCoreOf_eq_inf hLG hN]
       exact ⟨x.2, hCQ _ (hLG x.2) hx⟩
-    have h3 : x ∈ CFSG.pCore 2 ↥L := (mem_pCoreOf_iff_mem_pCore67 x).1 hxQ
+    have h3 : x ∈ CFSG.pCore 2 ↥L := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 x).1 hxQ
     rw [← hα'k] at h3
     exact h3
   have hker' : ∀ x : ↥L, α' x = 1 →
       (x : G) ∈ Subgroup.centralizer (V0_153 T Mc M E s : Set G) := by
     intro x hx
     have h3 : x ∈ CFSG.pCore 2 ↥L := by rw [← hα'k]; exact hx
-    have h4 : (x : G) ∈ pCoreOf 2 L := (mem_pCoreOf_iff_mem_pCore67 x).2 h3
-    rw [pCoreOf_eq_inf_of_normal hLG hN] at h4
+    have h4 : (x : G) ∈ pCoreOf 2 L := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 x).2 h3
+    rw [LocalAnalysis.UniquenessCase.UC22.P22k2.s3_pCoreOf_eq_inf hLG hN] at h4
     obtain ⟨hxG, hx1⟩ := hLα _ x.2
     exact hQα _ h4.2 hxG hx1
   have hcI_ker : ∀ x : ↥L, cI x = 1 → α' x = 1 := by
@@ -226,7 +227,7 @@ theorem case3Excl (h113 : StageLemma14113) : Case3Excl := by
   have hΛcard : Nat.card (autI hV₀ab A) ≤ Nat.card (imGL L D α') := by
     let αGL : ↥L →* Matrix.GeneralLinearGroup (Fin 3) F :=
       (CFSG.Assembly.LowTwoRank.StatedSL 3 F).subtype.comp α'
-    have h := card_map_mul_card_inf_ker αGL (D.subgroupOf L)
+    have h := card_map_mul_card_ker_inf αGL (D.subgroupOf L)
     have hD' : Nat.card (D.subgroupOf L) = Nat.card D :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDL).toEquiv
     have hle : αGL.ker ⊓ D.subgroupOf L ≤

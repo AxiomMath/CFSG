@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6CentComp
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -75,7 +77,7 @@ theorem two_suN_exists_equiv_pinned {ℓ f : ℕ} (hℓ : ℓ.Prime) [CharP L �
         rw [hmap, slMap_invTransposeSL, ← MonoidHom.comp_apply invTransposeSL, ← stdUnitary, hstd]
       have h3 := congrArg (fun Y : SL(ν, L) => (Y : Matrix (Fin ν) (Fin ν) L) i j) h2
       simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
-        Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ] at h3
+        Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ] at h3
       rw [← pow_mul, ← sq] at h3
       exact h3
     · rintro ⟨-, -, hu'⟩
@@ -213,7 +215,7 @@ theorem two_suN_exists_pinned (hT : rootDiagUnit τ ta ∈ S.D.torus)
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp
@@ -308,7 +310,7 @@ theorem two_suN_exists_pinned (hT : rootDiagUnit τ ta ∈ S.D.torus)
         Commute w y := fun w hw y => (Subgroup.mem_center_iff.1 hw y).symm
     have hfixc : stdUnitary σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+      exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
         (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     refine ⟨⟨⁅X, X'⁆, (hCmem _).2 hfixc⟩, ?_⟩
     rw [hθ]
@@ -326,7 +328,7 @@ theorem two_suN_exists_pinned (hT : rootDiagUnit τ ta ∈ S.D.torus)
     rw [hFs, hs1]
     rfl
   have hstepfix : ∀ g ∈ S.Γ, S.D.step g = g := fun g hg =>
-    ((S.D.mem_model).1 (commutator_le_self_of_subgroup S.D.model hg)).2
+    ((S.D.mem_model).1 (Subgroup.commutator_le_self S.D.model hg)).2
   have hνQ' : (ν, r ^ (e * s)) ≠ (3, 2) := by
     rw [hs1, Nat.mul_one]
     exact hνQ
@@ -430,7 +432,7 @@ theorem Std8.exists_pinned_su3
     simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
     rw [heC g]
   refine ⟨F, ψ, σ, z, hFcard, hψ, hnorm, hΨ, ?_, ?_, ?_⟩
-  · exact CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple
+  · exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv eC.symm hCQ)
   · rw [hR]
     ext x

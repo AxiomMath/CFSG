@@ -53,7 +53,7 @@ private theorem sec4I_repr_eq_zero_of_comm_T {fr : Sec4IFrame Q} {g : OGroup Q}
       ((sec4ISgn (s k) : (ZMod 3)ˣ) : ZMod 3) • (g : V ≃ₗ[ZMod 3] V) (fr.b k) := by
     rw [← hcomm (fr.b k), sec4IT_apply_basis, map_smul]
   have key := congrArg (fun y => fr.b.repr y m) hT
-  simp only [map_smul, Finsupp.smul_apply, smul_eq_mul] at key
+  simp only [map_smul, smul_apply, smul_eq_mul] at key
   rw [sec4IT_repr] at key
   have hsne : ((sec4ISgn (s m) : (ZMod 3)ˣ) : ZMod 3) ≠
       ((sec4ISgn (s k) : (ZMod 3)ˣ) : ZMod 3) := by

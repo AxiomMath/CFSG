@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Aut
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.Quasithin.Vol2.GoldschmidtH11Base
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -16,19 +20,11 @@ open CFSG.GorensteinWalter CFSG.ComponentClassification.CatalogueSchreierLinearT
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
-omit [Finite F] in
-theorem mk_injective :
-    Function.Injective (QuotientGroup.mk' (Subgroup.center SL(2, F))) := by
-  intro x y hxy
-  have h : x⁻¹ * y ∈ Subgroup.center SL(2, F) := QuotientGroup.eq.mp hxy
-  rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.mem_bot] at h
-  exact inv_mul_eq_one.mp h
-
 theorem exists_aut_formula (θ : MulAut SL(2, F)) :
     ∃ (ψ : F ≃+* F) (h : SL(2, F)),
       ∀ γ, θ γ = h * Matrix.SpecialLinearGroup.map ψ.toRingHom γ * h⁻¹ := by
   classical
-  have hc : Subgroup.center SL(2, F) = ⊥ := CFSG.Walter.sl2_center_eq_bot_of_charTwo
+  have hc : Subgroup.center SL(2, F) = ⊥ := ShultStronglyClosedTI.linearCover_sl_center_eq_bot
   let mk : SL(2, F) →* PSL(2, F) := QuotientGroup.mk' (Subgroup.center _)
   let θ' : MulAut PSL(2, F) :=
     QuotientGroup.congr (Subgroup.center _) (Subgroup.center _) θ (by rw [hc]; simp)
@@ -71,7 +67,7 @@ theorem eq_one_of_aut_formula (ψ : F ≃+* F) (z : SL(2, F))
   have hps : (z : Matrix (Fin 2) (Fin 2) F) 0 0 = (z : Matrix (Fin 2) (Fin 2) F) 1 1 := by
     linear_combination h01
   have hp : (z : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-    apply eq_one_of_mul_self_eq_one
+    apply RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
     rw [h00, h11] at hdet
     nth_rewrite 2 [hps]
     linear_combination hdet

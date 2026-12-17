@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.Misc.HexDrop
+import CFSG.Init.Core
 
 public section
 
@@ -27,15 +28,12 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Text
 theorem run_cons (d n w N : Nat) (F : Nat → Nat) (ch : Char) (cs : List Char) :
     run d n w N F (ch :: cs) = runBody d n w N F ch (run d n w N F cs) := rfl
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem runBody_mono {d n w N : Nat} {F : Nat → Nat} {ch : Char}
     {f g : Nat → Nat → Nat → Nat → Nat → Bool}
     (hfg : ∀ j e t v acc, f j e t v acc = true → g j e t v acc = true) {j e t v acc : Nat}
     (h : runBody d n w N F ch f j e t v acc = true) : runBody d n w N F ch g j e t v acc = true := by
   unfold runBody at h ⊢
-  simp only [strictB_eq'] at h ⊢
+  simp only [C690.gcSB] at h ⊢
   revert h
   cases Nat.beq j N
   · cases Nat.blt (hexV (Char.toNat ch)) 16
@@ -62,9 +60,6 @@ theorem runBody_mono {d n w N : Nat} {F : Nat → Nat} {ch : Char}
 
 theorem bAnd_true {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all
-
-theorem bAnd_true_iff {a b : Bool} : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp
 
 theorem run_split {d n w N : Nat} {F : Nat → Nat} {J E T V A : Nat} :
     ∀ (m : Nat) (cs : List Char) (j e t v acc : Nat),
@@ -137,7 +132,7 @@ theorem runBody_mono {wd n w lines start cnt : Nat} {F : Nat → Nat} {ch : Char
     (h : runBody wd n w lines start cnt F ch f L e t v acc = true) :
     runBody wd n w lines start cnt F ch g L e t v acc = true := by
   unfold runBody at h ⊢
-  simp only [strictB_eq'] at h ⊢
+  simp only [KC.C690.gcSB] at h ⊢
   revert h
   cases Nat.blt e n
   · cases Nat.beq (Char.toNat ch) 10
@@ -148,20 +143,20 @@ theorem runBody_mono {wd n w lines start cnt : Nat} {F : Nat → Nat} {ch : Char
         | exact hfg _ _ _ _ _
         | intro h
           obtain ⟨h1, h2⟩ := bAnd_true h
-          exact bAnd_true_iff.2 ⟨h1, hfg _ _ _ _ _ h2⟩
+          exact band_true.2 ⟨h1, hfg _ _ _ _ _ h2⟩
       · cases Nat.blt L (Nat.add start cnt)
         · dsimp only
           first
           | exact hfg _ _ _ _ _
           | intro h
             obtain ⟨h1, h2⟩ := bAnd_true h
-            exact bAnd_true_iff.2 ⟨h1, hfg _ _ _ _ _ h2⟩
+            exact band_true.2 ⟨h1, hfg _ _ _ _ _ h2⟩
         · dsimp only
           first
           | exact hfg _ _ _ _ _
           | intro h
             obtain ⟨h1, h2⟩ := bAnd_true h
-            exact bAnd_true_iff.2 ⟨h1, hfg _ _ _ _ _ h2⟩
+            exact band_true.2 ⟨h1, hfg _ _ _ _ _ h2⟩
   · cases Nat.blt (hexV (Char.toNat ch)) 16
     · exact id
     · cases Nat.beq (Nat.succ t) wd

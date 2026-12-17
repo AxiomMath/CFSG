@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3S
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Toolbox
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,42 +24,8 @@ theorem s3h_card_U43 {N : Type} [Group N] (h : LieModel N .PSU 4 3 1) : Nat.card
 theorem s3h_card_L33 {N : Type} [Group N] (h : LieModel N .PSL 3 3 2) : Nat.card N = 42456960 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_nine (h.statedClassicalModel (by decide))
 
-theorem s3h_card_L43 {N : Type} [Group N] (h : LieModel N .PSL 4 3 1) : Nat.card N = 6065280 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_three (h.statedClassicalModel (by decide))
-
-theorem s3h_card_A6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 6), Fintype.card_fin] at h
-  have h6 : Nat.factorial 6 = 720 := by decide
-  omega
-
-theorem s3h_nonab6 : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    fun h => ?_⟩
-  have := congrArg Subtype.val h
-  revert this
-  decide
-
 instance s3h_simple6 : IsSimpleGroup (alternatingGroup (Fin 6)) :=
   alternatingGroup.isSimpleGroup (by simp)
-
-theorem s3h_perfect6 : commutator (alternatingGroup (Fin 6)) = ⊤ := by
-  have h := IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 6)))
-  rcases h with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := s3h_nonab6
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator (alternatingGroup (Fin 6)) := by
-      rw [_root_.commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_def] at this
-    calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-      _ = b * a := by rw [this, one_mul]
-  · exact h
-
-theorem s3h_two_elem (a b : Multiplicative (ZMod 2)) (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  revert a b; decide
 
 theorem s3h_cen_derived {X : Type} [Group X] [Finite X] (s : X) (hs : orderOf s = 2)
     (e : ↥(centralizer ({s} : Set X)) ≃*
@@ -81,7 +51,7 @@ theorem s3h_cen_derived {X : Type} [Group X] [Finite X] (s : X) (hs : orderOf s 
       intro m
       have := congrArg (fun z => (e z).2) (hcent (e.symm (1, m)))
       simpa using this
-    rw [center_mulAut_eq_bot s3h_nonab6] at hcen
+    rw [center_mulAut_eq_bot LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian] at hcen
     simpa using hcen
   have ha₀ : (e sC).1 ≠ 1 := by
     intro h
@@ -102,7 +72,7 @@ theorem s3h_cen_derived {X : Type} [Group X] [Finite X] (s : X) (hs : orderOf s 
       have hfx : f x = e.symm (1, MulAut.conj x) := rfl
       have hmem : f x ∈ commutator C := by
         have h1 : f x ∈ (commutator (alternatingGroup (Fin 6))).map f :=
-          ⟨x, by rw [s3h_perfect6]; trivial, rfl⟩
+          ⟨x, by rw [commutator_alt_six]; trivial, rfl⟩
         rw [_root_.commutator_def, map_commutator] at h1
         exact commutator_mono le_top le_top h1
       have hmemL : ((f x : C) : X) ∈ centralizerDerived s :=
@@ -110,7 +80,7 @@ theorem s3h_cen_derived {X : Type} [Group X] [Finite X] (s : X) (hs : orderOf s 
       have := hcl _ hmemL
       rw [← hfx]
       exact Subtype.ext this
-    apply eq_one_of_commute_conj s3h_nonab6
+    apply eq_one_of_commute_conj LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     intro x
     have := congrArg (fun z => (e z).2) (hcomm x)
     simpa using this
@@ -124,7 +94,7 @@ theorem s3h_cen_derived {X : Type} [Group X] [Finite X] (s : X) (hs : orderOf s 
     · right
       apply e.injective
       refine Prod.ext ?_ ?_
-      · exact s3h_two_elem _ _ h1 ha₀
+      · exact eq_of_ne_one _ _ h1 ha₀
       · simp [hm, hm₀]
   rcases hcases with h | h
   · left; exact congrArg Subtype.val h
@@ -197,21 +167,6 @@ theorem s3h_le_oddCore {X : Type} [Group X] (M : Subgroup X) [M.Normal] (h : Odd
     M ≤ fusionOddCore X :=
   le_sSup ⟨inferInstance, h⟩
 
-theorem s3h_ker_conjNormal {X : Type} [Group X] (N : Subgroup X) [N.Normal] :
-    (MulAut.conjNormal : X →* MulAut N).ker = centralizer (N : Set X) := by
-  ext x
-  rw [MonoidHom.mem_ker, mem_centralizer_iff]
-  constructor
-  · intro h n hn
-    have := congrArg (fun f : MulAut N => (f ⟨n, hn⟩ : N).1) h
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at this
-    calc n * x = (x * n * x⁻¹) * x := by rw [this]
-      _ = x * n := by group
-  · intro h
-    ext ⟨n, hn⟩
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    rw [← h n hn, mul_inv_cancel_right]
-
 theorem s3h_no_seven {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
     (hN : Nat.card (MulAut N) = 1440) (hB : Nat.card (centralizer (N : Set X)) ∣ 2) (y : X) :
     ¬ 7 ∣ Nat.card (centralizer ({y} : Set X)) := by
@@ -222,7 +177,7 @@ theorem s3h_no_seven {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
     have : Finite N := inferInstance
     exact Finite.of_injective (fun a : MulAut N => (a : N → N)) DFunLike.coe_injective
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, s3h_ker_conjNormal] at h1
+  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, ker_conjNormal_eq] at h1
   have hr : Nat.card f.range ∣ 1440 := hN ▸ Subgroup.card_subgroup_dvd_card f.range
   rw [h1] at hX
   rcases (Nat.Prime.dvd_mul (by norm_num : Nat.Prime 7)).1 hX with h | h
@@ -278,7 +233,7 @@ theorem harris_contra (hHs : Harris311)
       · exact h
       · obtain ⟨eN⟩ := h1
         have : Nat.card N = 360 * 360 := by
-          rw [Nat.card_congr eN.toEquiv, Nat.card_prod, s3h_card_A6]
+          rw [Nat.card_congr eN.toEquiv, Nat.card_prod, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
         omega
       · have : Nat.card N = 3265920 := s3h_card_U43 h
         omega
@@ -289,7 +244,7 @@ theorem harris_contra (hHs : Harris311)
         omega
       · have : Nat.card N = 42456960 := s3h_card_L33 h
         omega
-      · have : Nat.card N = 6065280 := s3h_card_L43 h
+      · have : Nat.card N = 6065280 := ComponentClassification.GSThmB.QPUJ6Cl3.card_of_lieModel_psl_four_three h
         omega
     obtain ⟨eN⟩ := hNA6
     let sB : ↥(centralizer (N : Set X)) := ⟨s, hsB⟩

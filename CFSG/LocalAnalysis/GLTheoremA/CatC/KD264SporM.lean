@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SporAll
 public import CFSG.HardMathSupport.Dickson.BMRows.NotSqDvd
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -19,12 +21,12 @@ theorem kd264SporAt_M {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : KD264SporAt p .
     exact CFSG.Sporadic.Bridge.Y443.commutatorMulEquiv.isSimpleGroup
   have : Finite (NativeSporadic.Carrier .M) :=
     CFSG.Sporadic.finite_carrier_M_of_card CFSG.Milestones.fam_m_finiteness
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .M
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M
   have hc : Nat.card (NativeSporadic.Carrier .M) = sporOrd .M :=
     (Nat.card_congr b.toEquiv).trans (sporadicOrdersTable_holds .M)
   have hnp : ¬ (sporOrd .M).Prime := by norm_num [sporOrd, orderMonster]
-  have hnc := CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
-    (S := NativeSporadic.Carrier .M) (by rw [hc]; exact hnp)
+  have hnc := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
+    (Q := NativeSporadic.Carrier .M) (by rw [hc]; exact hnp)
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   refine kd264SporAt_of_model hOut hp hp2 hnc b fun hk2 _ hsq => ?_
   exfalso

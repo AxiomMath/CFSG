@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Background.InternalSecTwo
 public import CFSG.Quasithin.Vol2.Ch10SecC9Comp
 public import CFSG.Quasithin.Vol2.Ch10SecC9Ctx
 public import CFSG.Quasithin.Vol2.Ch10SecCFacts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -84,7 +88,7 @@ theorem L_mem_lFamily : L ∈ lFamily (T ⊓ Subgroup.centralizer ({w} : Set G))
 theorem le_normalizer_fsuUL' (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     (h38 : QuasithinUnique.Vol2Native.A38ForSQTKCat) :
     L ⊔ (T ⊓ Subgroup.centralizer ({w} : Set G)) ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-  sup_le (le_normalizer_fsuUL T L I) (SecA.le_normalizer_commutator
+  sup_le (le_normalizer_fsuUL T L I) (A5.le_normalizer_commutator
     (fun _ hs => SecA.le_normalizer_fsuVM T L I hs.1)
     (fun _ hs => ((c.Tw_le_T1 h37 h38) hs).2))
 
@@ -96,7 +100,7 @@ theorem false_of_isQuasisimple
   have hyp := c.hyp
   have := hyp.fsu.simple
   have hK : LocalSQTK G := (qtkeCore_of_cat hyp.fsu.nonabelian hyp.fsu.qtke).1
-  have hH := pCoreOf_centralizer_ne_bot c.w_ne_one c.w_sq
+  have hH := H13.kzPCoreCentralizerNeBot_kz3 c.w_ne_one c.w_sq
   have hSQ := InternalSec.sqtkGroup_of_localSQTK hK hH
   have hTwL : T ⊓ Subgroup.centralizer ({w} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     (c.Tw_le_T1 h37 h38).trans inf_le_right
@@ -114,7 +118,7 @@ theorem false_of_isQuasisimple
     rw [fsuUL, Subgroup.commutator_comm]
     exact commutator_le_left_of_le_normalizer hVL
   have hV1el : IsElemAbelian 2 (fsuUL T L I) :=
-    B2F.isElemAbelian_mono hV1V (SecA.isElemAbelian_fsuVM hyp)
+    Fan86.Sigma3.elem_mono hV1V (SecA.isElemAbelian_fsuVM hyp)
   have hJN : J ⊓ Subgroup.normalizer (fsuUL T L I : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     fun g hg => fsuM_inf_centralizer_le h37 h38 hyp c.ht c.htn c.claim.1 c.claim.2.1
       ⟨(h1026 G T L I hyp).2.1 L (Or.inl rfl) hg.2, c.J_le hg.1⟩

@@ -18,7 +18,6 @@ open CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups (IsExtraspecialExpP)
 open CFSG.LocalAnalysis.UniquenessCase.UCK (ThreeCover)
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (card_map_of_disjoint_ker)
 
 open CFSG.Open Subgroup
 open CFSG.Blueprint (LieModel)
@@ -27,96 +26,20 @@ open CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups (IsExtraspecialExpP)
 open CFSG.LocalAnalysis.UniquenessCase.UCK (ThreeCover)
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (card_map_of_disjoint_ker)
-
-private theorem k891xshape_extra_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {p n : ℕ} (h : IsExtraspecialExpP p n A) : IsExtraspecialExpP p n B := by
-  unfold IsExtraspecialExpP at h ⊢
-  obtain ⟨hcard, hexp, hcomm, hcenter⟩ := h
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [← Nat.card_congr e.toEquiv]; exact hcard
-  · rw [← Monoid.exponent_eq_of_mulEquiv e]; exact hexp
-  · have h1 : (commutator A).map e.toMonoidHom = commutator B := by
-      rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top,
-        MonoidHom.range_eq_top.mpr e.surjective]
-      rfl
-    have h2 : (center A).map e.toMonoidHom = center B := Subgroup.map_center_eq e
-    rw [← h1, hcomm, h2]
-  · have hcard : Nat.card (center B) = Nat.card (center A) := by
-      rw [← Subgroup.map_center_eq e]
-      exact (Nat.card_congr
-        (Subgroup.equivMapOfInjective (center A) e.toMonoidHom e.injective).toEquiv).symm
-    rw [hcard]; exact hcenter
-
-private theorem k891xshape_su32_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : R891SU32 A) : R891SU32 B := by
-  obtain ⟨φ, hsurj, hker, hcent⟩ := h
-  refine ⟨φ.comp e.symm.toMonoidHom, hsurj.comp e.symm.surjective, ?_, ?_⟩
-  · have hker_eq : (φ.comp e.symm.toMonoidHom).ker = φ.ker.map e.toMonoidHom := by
-      ext y
-      constructor
-      · intro hy
-        refine ⟨e.symm y, hy, ?_⟩
-        simp
-      · rintro ⟨a, ha, rfl⟩
-        simpa using ha
-    rw [hker_eq]
-    exact k891xshape_extra_of_mulEquiv
-      (Subgroup.equivMapOfInjective φ.ker e.toMonoidHom e.injective) hker
-  · intro y hy
-    rw [MonoidHom.mem_ker]
-    have hx : e.symm y ∈ Subgroup.centralizer (φ.ker : Set A) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro a ha
-      have hea : e a ∈ (φ.comp e.symm.toMonoidHom).ker := by
-        rw [MonoidHom.mem_ker]
-        simpa using ha
-      have hya := (Subgroup.mem_centralizer_iff.mp hy) (e a) hea
-      refine e.injective ?_
-      calc e (a * e.symm y) = e a * e (e.symm y) := map_mul _ _ _
-        _ = e a * y := by rw [MulEquiv.apply_symm_apply]
-        _ = y * e a := hya
-        _ = e (e.symm y) * e a := by rw [MulEquiv.apply_symm_apply]
-        _ = e (e.symm y * a) := (map_mul _ _ _).symm
-    exact hcent hx
-
-private theorem k891xshape_quasisimple_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨hcomm, hsimple⟩ := h
-  refine ⟨?_, ?_⟩
-  · have h1 : (commutator A).map e.toMonoidHom = commutator B := by
-      rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top,
-        MonoidHom.range_eq_top.mpr e.surjective]
-      rfl
-    rw [← h1, hcomm, Subgroup.map_top, MonoidHom.range_eq_top.mpr e.surjective]
-  · exact (MulEquiv.isSimpleGroup_congr
-      (QuotientGroup.congr (center A) (center B) e (Subgroup.map_center_eq e))).mp hsimple
 
 private theorem k891xshape_threeCover_lieModel_of_mulEquiv {A B : Type} [Group A] [Group B]
     (e : A ≃* B) {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {m p f : ℕ}
     (h : ThreeCover (fun Y _ => LieModel Y t m p f) A) :
     ThreeCover (fun Y _ => LieModel Y t m p f) B := by
   obtain ⟨hq, hcenter, hquot⟩ := h
-  refine ⟨k891xshape_quasisimple_of_mulEquiv e hq, ?_, ?_⟩
+  refine ⟨GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e hq, ?_, ?_⟩
   · have hcard : Nat.card (center B) = Nat.card (center A) := by
       rw [← Subgroup.map_center_eq e]
       exact (Nat.card_congr
         (Subgroup.equivMapOfInjective (center A) e.toMonoidHom e.injective).toEquiv).symm
     rw [hcard, hcenter]
-  · exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  · exact Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr (center A) (center B) e (Subgroup.map_center_eq e)) hquot
-
-private theorem k891xshape_sl3Two_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {n : ℕ} (h : R891SL3Two A n) : R891SL3Two B n := by
-  unfold R891SL3Two at h ⊢
-  rcases h with ⟨hn, hsu⟩ | ⟨hn, hev, hcov⟩ | ⟨hn, hod, hcov⟩
-  · exact Or.inl ⟨hn, k891xshape_su32_of_mulEquiv e hsu⟩
-  · exact Or.inr (Or.inl ⟨hn, hev, k891xshape_threeCover_lieModel_of_mulEquiv e hcov⟩)
-  · exact Or.inr (Or.inr ⟨hn, hod, k891xshape_threeCover_lieModel_of_mulEquiv e hcov⟩)
-
-private theorem k891xshape_le_pCore {X : Type} [Group X] {N : Subgroup X} (hN : N.Normal)
-    (hp : IsPGroup 2 N) : N ≤ CFSG.pCore 2 X :=
-  le_sSup ⟨hN, hp⟩
 
 private theorem k891xshape_pCore_two_eq_bot_of_sl3two {Y : Type} [Group Y] [Finite Y] {n : ℕ}
     (h : R891SL3Two Y n) : CFSG.pCore 2 Y = ⊥ := by
@@ -133,7 +56,7 @@ private theorem k891xshape_pCore_two_eq_bot_of_sl3two {Y : Type} [Group Y] [Fini
     rw [eq_bot_iff]
     exact (le_inf le_rfl hle).trans (le_of_eq (disjoint_iff.mp hdisj))
   · obtain ⟨hq, hcenter, hquot⟩ := hcov
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       (CFSG.pCore 2 Y) with hle | htop
     · have hcenterP : IsPGroup 3 (center Y) := IsPGroup.of_card (n := 1) (by rw [hcenter]; norm_num)
       have hdisj : Disjoint (CFSG.pCore 2 Y) (center Y) :=
@@ -146,7 +69,7 @@ private theorem k891xshape_pCore_two_eq_bot_of_sl3two {Y : Type} [Group Y] [Fini
         (CFSG.ComponentClassification.Quasisimple.nontrivial hq) ⟨hq.1⟩
         ((htop2.of_equiv Subgroup.topEquiv).isNilpotent)
   · obtain ⟨hq, hcenter, hquot⟩ := hcov
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       (CFSG.pCore 2 Y) with hle | htop
     · have hcenterP : IsPGroup 3 (center Y) := IsPGroup.of_card (n := 1) (by rw [hcenter]; norm_num)
       have hdisj : Disjoint (CFSG.pCore 2 Y) (center Y) :=
@@ -210,67 +133,6 @@ private theorem k891xshape_map_pElementSubgroup_two {G G' : Type} [Group G] [Gro
     obtain ⟨j, hj⟩ := k891xshape_orderOf_two_pow_of_map φ hker hk
     exact Subgroup.subset_closure ⟨x, ⟨hx, j, hj⟩, rfl⟩
 
-private theorem k891xshape_factorization_three_bar2 {G : Type} [Group G] [Finite G] {L : Subgroup G} :
-    (Nat.card ↥L).factorization 3 = (Nat.card (Bar2 L)).factorization 3 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let O : Subgroup ↥L := CFSG.pCore 2 ↥L
-  have hcardmul : Nat.card O * Nat.card (Bar2 L) = Nat.card ↥L := by
-    have hh := Subgroup.card_ker_mul_card_of_surjective (f := QuotientGroup.mk' O)
-      (QuotientGroup.mk'_surjective O)
-    simpa [O, Bar2, QuotientGroup.ker_mk'] using hh
-  obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).exists_card_eq
-  have h3O : ¬ 3 ∣ Nat.card O := by
-    rw [hn]
-    intro h3
-    have h32 : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-    norm_num at h32
-  have hfacO : (Nat.card O).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd h3O
-  have hO0 : Nat.card O ≠ 0 := Nat.card_pos.ne'
-  have hB0 : Nat.card (Bar2 L) ≠ 0 := Nat.card_pos.ne'
-  rw [← hcardmul, Nat.factorization_mul hO0 hB0, Finsupp.add_apply, hfacO, zero_add]
-
-private theorem k891xshape_isSylowOf_barImage {G : Type} [Group G] [Finite G] {L Q : Subgroup G}
-    (hQ : IsSylowOf 3 Q L) : IsSylowOf 3 (barImage L Q) (⊤ : Subgroup (Bar2 L)) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQL : Q ≤ L := hQ.le
-  have hQp : IsPGroup 3 Q := hQ.isPGroup
-  have hdisj : Disjoint (Q.subgroupOf L) (CFSG.pCore 2 ↥L) :=
-    IsPGroup.disjoint_of_ne 3 2 (by norm_num) _ _ hQp.comap_subtype CFSG.pCore_isPGroup
-  have hcard : Nat.card (barImage L Q) = Nat.card Q := by
-    have hdisj' : Disjoint (Q.subgroupOf L) (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).ker := by
-      rwa [QuotientGroup.ker_mk']
-    have h1 : Nat.card (barImage L Q) = Nat.card (Q.subgroupOf L) :=
-      card_map_of_disjoint_ker (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (Q.subgroupOf L) hdisj'
-    have h2 : Nat.card (Q.subgroupOf L) = Nat.card Q :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQL).toEquiv
-    exact h1.trans h2
-  have hfac := k891xshape_factorization_three_bar2 (L := L)
-  have hQcard : Nat.card Q = 3 ^ (Nat.card (⊤ : Subgroup (Bar2 L))).factorization 3 := by
-    rw [Subgroup.card_top, ← hfac]
-    exact hQ.card_eq
-  exact CFSG.ABGLocalTools.isSylowOf_of_card le_top (hcard.trans hQcard)
-
-private theorem k891xshape_centralizer_subgroupOf_map {G : Type} [Group G] {M A : Subgroup G}
-    (hAM : A ≤ M) :
-    (Subgroup.centralizer (A.subgroupOf M : Set ↥M)).map M.subtype =
-      M ⊓ Subgroup.centralizer (A : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    refine ⟨m.2, ?_⟩
-    intro a ha
-    have hy : (⟨a, hAM ha⟩ : ↥M) ∈ A.subgroupOf M := by
-      rw [Subgroup.mem_subgroupOf]
-      exact ha
-    exact congrArg Subtype.val ((Subgroup.mem_centralizer_iff.mp hm) ⟨a, hAM ha⟩ hy)
-  · rintro ⟨hgM, hgc⟩
-    refine ⟨⟨g, hgM⟩, ?_, rfl⟩
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    intro y hy
-    apply Subtype.ext
-    exact (Subgroup.mem_centralizer_iff.mp hgc) (y : G) (Subgroup.mem_subgroupOf.mp hy)
-
 private theorem k891xshape_barImage_centralizer {G : Type} [Group G] [Finite G] {L Z : Subgroup G}
     (hZL : Z ≤ L) (hZp : IsPGroup 3 (Z.subgroupOf L)) :
     barImage L (L ⊓ centralizer (Z : Set G)) = centralizer (barImage L Z : Set (Bar2 L)) := by
@@ -284,7 +146,7 @@ private theorem k891xshape_barImage_centralizer {G : Type} [Group G] [Finite G] 
   have hsub : (L ⊓ centralizer (Z : Set G)).subgroupOf L =
       centralizer (Z.subgroupOf L : Set ↥L) := by
     apply Subgroup.map_injective L.subtype_injective
-    rw [Subgroup.map_subgroupOf_eq_of_le inf_le_left, k891xshape_centralizer_subgroupOf_map hZL]
+    rw [Subgroup.map_subgroupOf_eq_of_le inf_le_left, map_subtype_centralizer_of_subgroupOf hZL]
   rw [barImage, hsub]
   exact (CFSG.GroupTheory.SteinbergBS.centralizer_map_mk'_eq hN3 hZp).symm
 
@@ -448,7 +310,7 @@ private theorem k891xshape_pCore_eq_ker {G : Type} [Group G] [Finite G]
     have hp : IsPGroup 2 ((CFSG.pCore 2 ↥X).map g') :=
       (CFSG.pCore_isPGroup (p := 2) (G := ↥X)).map g'
     have hle : (CFSG.pCore 2 ↥X).map g' ≤ CFSG.pCore 2 ↥(barImage L X) :=
-      k891xshape_le_pCore hnorm hp
+      Quasithin.Stellmacher.PU.L3YC.le_pCore_two' hnorm hp
     rw [hbot] at hle
     intro x hx
     have hx' : g' x ∈ (CFSG.pCore 2 ↥X).map g' := Subgroup.mem_map_of_mem g' hx
@@ -464,7 +326,7 @@ private theorem k891xshape_pCore_eq_ker {G : Type} [Group G] [Finite G]
     have hp : IsPGroup 2 ((CFSG.pCore 2 ↥L).comap (Subgroup.inclusion hXL)) :=
       (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).comap_of_injective
         (Subgroup.inclusion hXL) (Subgroup.inclusion_injective hXL)
-    exact k891xshape_le_pCore hnorm hp
+    exact Quasithin.Stellmacher.PU.L3YC.le_pCore_two' hnorm hp
 
 private noncomputable def k891xshape_bar2_iso {G : Type} [Group G] [Finite G]
     {L X : Subgroup G} (hXL : X ≤ L)
@@ -508,7 +370,7 @@ private theorem k891xshape_xShape
     exact hZpZ.comap_of_injective L.subtype Subtype.coe_injective
   have hQp : IsPGroup 3 ((S ⊓ L).subgroupOf L) := hbasic.sylowL.isPGroup.comap_subtype
   have hsyl : IsSylowOf 3 (barImage L (S ⊓ L)) (⊤ : Subgroup (Bar2 L)) :=
-    k891xshape_isSylowOf_barImage hbasic.sylowL
+    k891basic_isSylowOf_barImage_top hbasic.sylowL
   have hSL3 : R891SL3Two ↥(R891X (⊤ : Subgroup (Bar2 L))
       (ZOf (barImage L (S ⊓ L))) n) n := by
     by_cases hn : n = 1
@@ -538,7 +400,7 @@ private theorem k891xshape_xShape
             exact IsPGroup.disjoint_of_ne 3 2 (by norm_num) _ _ hZp
               (CFSG.pCore_isPGroup (p := 2) (G := ↥L))
           change Nat.card ((Z.subgroupOf L).map π) = Nat.card Z
-          rw [card_map_of_disjoint_ker π _ hdisj,
+          rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π _ hdisj,
             Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZL).toEquiv]
         change Nat.card (barImage L Z) = 3
         exact hmap.trans hbasic.zOrder
@@ -554,24 +416,8 @@ private theorem k891xshape_xShape
     k891xshape_pCore_two_eq_bot_of_sl3two hSL3'
   have hXle : R891X L Z n ≤ L := k891xshape_R891X_le n
   have e := k891xshape_bar2_iso hXle hbot
-  exact k891xshape_sl3Two_of_mulEquiv e.symm hSL3'
+  exact R891SL3Two.of_mulEquiv e.symm hSL3'
 
-
-private theorem k891xshzw_R891X_le_centralizer {G : Type} [Group G] [Finite G]
-    (L Z : Subgroup G) (n : ℕ) :
-    R891X L Z n ≤ Subgroup.centralizer (Z : Set G) := by
-  unfold R891X
-  by_cases hn : n = 1
-  · rw [ite_eq_left hn]
-    change CFSG.RankThree.PartOne.pElementSubgroup 2 (L ⊓ centralizer (Z : Set G)) ≤
-      centralizer (Z : Set G)
-    unfold CFSG.RankThree.PartOne.pElementSubgroup
-    rw [Subgroup.closure_le]
-    intro x hx
-    exact (Subgroup.mem_inf.mp hx.1).2
-  · rw [ite_eq_right hn]
-    exact (Subgroup.map_subtype_le (perfectResidual ↥(L ⊓ centralizer (Z : Set G)))).trans
-      inf_le_right
 
 private theorem k891xshzw_eq_of_barImage_eq {G : Type} [Group G] [Finite G]
     {L A B : Subgroup G} (hAL : A ≤ L) (hBL : B ≤ L)
@@ -630,7 +476,7 @@ private theorem k891xshape_zWeak {G : Type} [Group G] [Finite G] (D : Data G)
   have hZp : IsPGroup 3 (Z.subgroupOf L) :=
     hZpZ.comap_of_injective L.subtype Subtype.coe_injective
   have hPp : IsPGroup 3 (P.subgroupOf L) := hbasic.sylowL.isPGroup.comap_subtype
-  have hsyl : IsSylowOf 3 (barImage L P) ⊤ := k891xshape_isSylowOf_barImage hbasic.sylowL
+  have hsyl : IsSylowOf 3 (barImage L P) ⊤ := k891basic_isSylowOf_barImage_top hbasic.sylowL
   have hmL : m ∈ Subgroup.normalizer (L : Set G) := hbasic.normal hm
   let e : MulAut ↥L := Subgroup.normalizerMonoidHom (H := L) ⟨m, hmL⟩
   have he_apply : ∀ x : ↥L, ((e x : ↥L) : G) = (MulAut.conj m) (x : G) := by
@@ -739,18 +585,6 @@ private theorem k891xsher_le_of_le_sup_of_isPGroup {G : Type} [Group G]
   exact (Subgroup.mem_subgroupOf.mp (hRK ((Subgroup.mem_subgroupOf (H := R) (K := M)
     (h := (⟨r, hRM hr⟩ : ↥M))).mpr hr)))
 
-private theorem k891xsher_R891X_le_M0 {G : Type} [Group G] [Finite G] (L Z : Subgroup G)
-    (n : ℕ) : R891X L Z n ≤ L ⊓ centralizer (Z : Set G) := by
-  unfold R891X
-  split
-  · change CFSG.RankThree.PartOne.pElementSubgroup 2 (L ⊓ centralizer (Z : Set G)) ≤
-      L ⊓ centralizer (Z : Set G)
-    unfold CFSG.RankThree.PartOne.pElementSubgroup
-    rw [Subgroup.closure_le]
-    intro x hx
-    exact hx.1
-  · exact Subgroup.map_subtype_le _
-
 private theorem k891xsher_R891X_normalizer {G : Type} [Group G] [Finite G] (L Z : Subgroup G)
     (n : ℕ) : (L ⊓ centralizer (Z : Set G)) ≤
       Subgroup.normalizer (R891X L Z n : Set G) := by
@@ -792,7 +626,7 @@ private theorem k891xshape_exists_R {G : Type} [Group G] [Finite G] (D : Data G)
     exact hZpZ.comap_of_injective L.subtype Subtype.coe_injective
   have hQp : IsPGroup 3 ((S ⊓ L).subgroupOf L) := hbasic.sylowL.isPGroup.comap_subtype
   have hSyl : IsSylowOf 3 Rbar (⊤ : Subgroup (Bar2 L)) :=
-    k891xshape_isSylowOf_barImage hbasic.sylowL
+    k891basic_isSylowOf_barImage_top hbasic.sylowL
   have hZbar : ZOf Rbar = barImage L Z := k891xshape_zOf_barImage inf_le_right hQp
   have hXbar : R891X (⊤ : Subgroup (Bar2 L)) (barImage L Z) n = barImage L X :=
     (k891xshape_barImage_R891X hZL hZp n).symm
@@ -810,7 +644,7 @@ private theorem k891xshape_exists_R {G : Type} [Group G] [Finite G] (D : Data G)
     rw [Subgroup.le_centralizer_iff]
     exact inf_le_right
   have hR_M0 : R ≤ M0 := le_inf hR_L (hRSL.trans hSL_cent)
-  have hXM0 : X ≤ M0 := k891xsher_R891X_le_M0 L Z n
+  have hXM0 : X ≤ M0 := k891normzcong_R891X_le L Z n
   let O2L : Subgroup G := (CFSG.pCore 2 ↥L).map L.subtype
   let N1 : Subgroup G := O2L ⊓ M0
   have hN1_2 : IsPGroup 2 N1 :=

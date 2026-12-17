@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.ABGTheoremB.IV7Data
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,20 +25,9 @@ section General
 
 variable {G : Type u} [Group G]
 
-private theorem normalizer_le_normalizer_centralizer_of_subgroup (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (H : Set G) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).mp
-    (Subgroup.normal_subgroupOf_centralizer_normalizer _)
-
-private theorem normalizer_le_normalizer_centerOf (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤ Subgroup.normalizer (centerOf H : Set G) :=
-  (le_inf le_rfl (normalizer_le_normalizer_centralizer_of_subgroup H)).trans
-    Subgroup.inf_normalizer_le_normalizer_inf
-
 private theorem le_normalizer_centerOf (H : Subgroup G) :
     H ≤ Subgroup.normalizer (centerOf H : Set G) :=
-  Subgroup.le_normalizer.trans (normalizer_le_normalizer_centerOf H)
+  Subgroup.le_normalizer.trans (Setting.iv9uv_normalizer_le_normalizer_centerOf H)
 
 private theorem centerOf_le_centralizer_centerOf (H : Subgroup G) :
     centerOf H ≤ Subgroup.centralizer (centerOf H : Set G) := by
@@ -61,42 +56,12 @@ private theorem centerOf_subgroupOf_characteristic (H : Subgroup G) :
   rw [centerOf_subgroupOf_eq_center]
   infer_instance
 
-private theorem inf_centerOf_ne_bot_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {P M : Subgroup G}
-    (hP : IsPGroup p P) (hMP : M ≤ P) (hPM : P ≤ Subgroup.normalizer (M : Set G))
-    (hM : M ≠ ⊥) : M ⊓ centerOf P ≠ ⊥ := by
-  have : (M.subgroupOf P).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hMP).mpr hPM
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hM' : M.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hM
-    rw [← Subgroup.map_subgroupOf_eq_of_le hMP, h, Subgroup.map_bot]
-  obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hM')
-  rw [Subgroup.ne_bot_iff_exists_ne_one]
-  refine ⟨⟨z, hz.1, z.2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩, fun h => hz1 ?_⟩
-  · exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz.2 ⟨g, hg⟩)
-  · have h' : (z : G) = 1 := congrArg Subtype.val h
-    exact Subtype.ext (Subtype.ext h')
-
-private theorem centerOf_ne_bot_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {P : Subgroup G}
-    (hP : IsPGroup p P) (hP1 : P ≠ ⊥) : centerOf P ≠ ⊥ := by
-  intro h
-  apply inf_centerOf_ne_bot_of_isPGroup hP le_rfl Subgroup.le_normalizer hP1
-  rw [h, inf_bot_eq]
-
 private theorem not_dvd_index_of_isSylowOf_of_sylow_le [Finite G] {p : ℕ} [Fact p.Prime]
     {S H : Subgroup G} (hS : IsSylowOf p S H) (S' : Sylow p G) (hS'H : (S' : Subgroup G) ≤ H) :
     ¬ p ∣ S.index := by
   have h1 : ¬ p ∣ H.index := fun h => S'.not_dvd_index (h.trans (Subgroup.index_dvd_of_le hS'H))
   rw [← Subgroup.relIndex_mul_index hS.le]
   exact (Fact.out : p.Prime).not_dvd_mul (isSylowOf_iff.mp hS).2.2 h1
-
-private theorem exists_isSylowOf_ge_of_le [Finite G] {p : ℕ} [Fact p.Prime] {P K : Subgroup G}
-    (hPK : P ≤ K) (hP : IsPGroup p P) : ∃ S : Subgroup G, IsSylowOf p S K ∧ P ≤ S := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, ?_⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hPK]
-  exact Subgroup.map_mono hQ
 
 private theorem subset_inf_normalizer_mul_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime]
     {H M P : Subgroup G} (hMH : M ≤ H) (hHM : H ≤ Subgroup.normalizer (M : Set G))
@@ -224,25 +189,6 @@ private theorem exists_relIndex_eq_pow_of_pow_mem [Finite G] {p : ℕ} [Fact p.P
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hpg
   exact ⟨n, hn⟩
 
-private theorem le_sup_of_isSylowOf_of_relIndex_eq_pow [Finite G] {p : ℕ} [Fact p.Prime]
-    {N C S : Subgroup G} (hCN : C ≤ N) (hS : IsSylowOf p S N) {n : ℕ}
-    (hn : C.relIndex N = p ^ n) : N ≤ S ⊔ C := by
-  have hBN : S ⊔ C ≤ N := sup_le hS.le hCN
-  have h1 := Subgroup.relIndex_mul_relIndex C (S ⊔ C) N le_sup_right hBN
-  have h2 := Subgroup.relIndex_mul_relIndex S (S ⊔ C) N le_sup_left hBN
-  have hdvd : (S ⊔ C).relIndex N ∣ p ^ n := by
-    rw [← hn, ← h1]
-    exact Dvd.intro_left _ rfl
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Fact.out).mp hdvd
-  have hS' := (isSylowOf_iff.mp hS).2.2
-  rcases Nat.eq_zero_or_pos k with rfl | hkpos
-  · rw [pow_zero] at hk
-    exact Subgroup.relIndex_eq_one.mp hk
-  · exfalso
-    apply hS'
-    rw [← h2, hk]
-    exact Dvd.dvd.mul_left (dvd_pow_self p hkpos.ne') _
-
 private theorem le_normalizer_of_forall_commutator_mem {H K J : Subgroup G} (hKJ : K ≤ J)
     (hJH : J ≤ H) (hcomm : ∀ a ∈ H, ∀ b ∈ H, a * b * a⁻¹ * b⁻¹ ∈ K) :
     H ≤ Subgroup.normalizer (J : Set G) := by
@@ -259,36 +205,6 @@ private theorem le_normalizer_of_forall_commutator_mem {H K J : Subgroup G} (hKJ
     have e : j = (h⁻¹ * (h * j * h⁻¹) * h⁻¹⁻¹ * (h * j * h⁻¹)⁻¹) * (h * j * h⁻¹) := by group
     rw [e]
     exact J.mul_mem (hKJ (hcomm _ (H.inv_mem hh) _ hj')) hj
-
-private theorem le_solvRadIn_of_isSolvable {H K : Subgroup G} (hKH : K ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (K : Set G)) (hsolv : Group.IsSolvable K) :
-    K ≤ solvRadIn H := by
-  have hnormal : (K.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hnorm
-  have hsolv' : Group.IsSolvable (K.subgroupOf H) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe hKH).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hKH).injective
-  have hle : K.subgroupOf H ≤ CFSG.solvableRadical H := le_sSup ⟨hnormal, hsolv'⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hKH]
-  exact Subgroup.map_mono hle
-
-private theorem mem_of_pow_mem_of_coprime_orderOf {K : Subgroup G} {u : G} {n : ℕ}
-    (hcop : Nat.Coprime n (orderOf u)) (h : u ^ n ∈ K) : u ∈ K := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [← hm]
-  exact K.pow_mem h m
-
-private theorem odd_card_of_isPGroup_of_ne_two [Finite G] {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
-    {K : Subgroup G} (hK : IsPGroup r K) : Odd (Nat.card K) := by
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hK
-  rw [hk]
-  exact (hr.eq_two_or_odd'.resolve_left hr2).pow
-
-private theorem isPGroup_two_zpowers {x : G} (hx : orderOf x = 2) :
-    IsPGroup 2 (Subgroup.zpowers x) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
 
 private theorem le_of_isSylowOf_of_le_normalizer [Finite G] {p : ℕ} [Fact p.Prime]
     {R K W : Subgroup G} (hR : IsSylowOf p R K) (hWK : W ≤ K) (hW : IsPGroup p W)
@@ -317,33 +233,6 @@ private theorem not_dvd_card_of_isSylowOf_bot [Finite G] {p : ℕ} [Fact p.Prime
   have h1 := (isSylowOf_iff.mp h).2.2
   rwa [Subgroup.relIndex_bot_left] at h1
 
-private theorem exists_orderOf_eq_two [Finite G] {K : Subgroup G} (hK : IsPGroup 2 K)
-    (hK1 : K ≠ ⊥) : ∃ z ∈ K, orderOf z = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hK
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hK1 (Subgroup.card_eq_one.mp (by rw [hn, pow_zero]))
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := K) 2
-    (by rw [hn]; exact dvd_pow_self 2 hn0)
-  exact ⟨z, z.2, by rw [Subgroup.orderOf_coe, hz]⟩
-
-private theorem eq_one_of_inv_eq_of_odd {u : G} (hu : Odd (orderOf u)) (h : u⁻¹ = u) :
-    u = 1 := by
-  have h2 : u ^ 2 = 1 := by
-    rw [pow_two]
-    nth_rewrite 1 [← h]
-    exact inv_mul_cancel u
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h2) with h3 | h3
-  · exact orderOf_eq_one_iff.mp h3
-  · rw [h3] at hu
-    exact absurd hu (by decide)
-
-private theorem oddCore_le_solvableRadical_of_finite (K : Type*) [Group K] [Finite K] :
-    CFSG.oddCore K ≤ CFSG.solvableRadical K :=
-  le_sSup ⟨CFSG.oddCore_normal K,
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CFSG.ABGTheoremB.odd_card_oddCore K)⟩
-
 private theorem le_pPrimePCoreIn_normalizer {r : ℕ} {R : Subgroup G} (hR : IsPGroup r R) :
     R ≤ pPrimePCoreIn r (Subgroup.normalizer (R : Set G)) := by
   have hle : R.subgroupOf (Subgroup.normalizer (R : Set G)) ≤
@@ -365,7 +254,7 @@ private theorem isSylowOf_sup_of_forall_le [Finite G] {p : ℕ} [Fact p.Prime]
     {Q K S : Subgroup G} (hQS : Q ≤ S) (hSp : IsPGroup p S) (hSJ : S ≤ Q ⊔ K)
     (hQK : Q ≤ Subgroup.normalizer (K : Set G))
     (hK : ∀ U : Subgroup G, U ≤ K → IsPGroup p U → U ≤ S) : IsSylowOf p S (Q ⊔ K) := by
-  obtain ⟨S', hS', hSS'⟩ := exists_isSylowOf_ge_of_le hSJ hSp
+  obtain ⟨S', hS', hSS'⟩ := ComponentClassification.GMS78.RuNR.exists_isSylowOf_ge_of_le hSJ hSp
   have hS'S : S' ≤ S := by
     intro s hs
     have hsJ : s ∈ ((Q ⊔ K : Subgroup G) : Set G) := hS'.le hs
@@ -405,7 +294,7 @@ private theorem le_centralizer_of_stability [Finite G] {p : ℕ} [Fact p.Prime]
   have hCnNn : Cn ≤ Nn := inf_le_left
   have hNnCn : Nn ≤ Subgroup.normalizer (Cn : Set G) :=
     (le_inf Subgroup.le_normalizer
-      (hNnQ₉.trans (normalizer_le_normalizer_centralizer_of_subgroup Q₉))).trans
+      (hNnQ₉.trans (normalizer_le_centralizer_normalizer Q₉))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hpow : ∀ g ∈ Nn, ∃ a : ℕ, g ^ p ^ a ∈ Cn := by
     intro g hg
@@ -434,10 +323,10 @@ private theorem exists_sylow_pPrimePCoreIn [Finite G] {r : ℕ} (hr : r.Prime) (
   have hKodd : Odd (Nat.card K) :=
     (odd_card_oddCoreIn H).of_dvd_nat (Subgroup.card_dvd_of_le hKO)
   have hHK : H ≤ Subgroup.normalizer (K : Set G) :=
-    CFSG.ABGTheoremB.le_normalizer_map_subtype H (CFSG.Op_p'p r H)
+    le_normalizer_map_subtype' H (CFSG.Op_p'p r H)
   have hQ₀K : Q₀ ≤ Subgroup.normalizer (K : Set G) := hQ₀H.trans hHK
   have hK'odd : Odd (Nat.card (K ⊔ Q₀ : Subgroup G)) :=
-    odd_card_sup_of_le_normalizer_of_odd hQ₀K hKodd
+    ZStar.TransferReduction.odd_card_sup_of_le_normalizer hQ₀K hKodd
       (odd_card_of_isPGroup_of_ne_two hr hr2 hQ₀)
   have hAK' : A ≤ Subgroup.normalizer ((K ⊔ Q₀ : Subgroup G) : Set G) :=
     (le_inf (hAH.trans hHK) hAQ₀).trans (normalizer_inf_normalizer_le_normalizer_sup _ _)
@@ -489,7 +378,7 @@ private theorem not_mem_centralizer_of_inverted [Finite G] {r : ℕ} (hr : r.Pri
     (hxRs : x ∈ Subgroup.normalizer (Rs : Set G)) (huK : u ∈ K)
     (hur : IsPGroup r (Subgroup.zpowers u)) (hu1 : u ≠ 1) (hux : x * u * x⁻¹ = u⁻¹) :
     x ∉ Subgroup.centralizer (Rs : Set G) := by
-  have hx2 := isPGroup_two_zpowers hx
+  have hx2 := isPGroup_zpowers_of_orderOf_two hx
   have hAK : Subgroup.zpowers x ≤ Subgroup.normalizer (K : Set G) := Subgroup.zpowers_le.mpr hxK
   have hAU : Subgroup.zpowers x ≤ Subgroup.normalizer (Subgroup.zpowers u : Set G) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
@@ -513,7 +402,7 @@ private theorem not_mem_centralizer_of_inverted [Finite G] {r : ℕ} (hr : r.Pri
     exact (hcx.mul_right hyx).mul_right hcx.inv_right
   have hodd : Odd (orderOf u) := hK.of_dvd_nat (Subgroup.orderOf_dvd_natCard K huK)
   apply hu1
-  apply eq_one_of_inv_eq_of_odd hodd
+  apply CyclicBlocks.eq_one_of_inv_eq_self_of_odd hodd
   rw [← hux, hxu.eq, mul_inv_cancel_right]
 
 end General
@@ -537,21 +426,6 @@ private theorem C_le_normalizer_inf_ON :
     σ.C ≤ Subgroup.normalizer ((σ.C ⊓ σ.ON : Subgroup G) : Set G) :=
   (le_inf Subgroup.le_normalizer (σ.C_le_N.trans σ.N_le_normalizer_ON)).trans
     Subgroup.inf_normalizer_le_normalizer_inf
-
-private theorem ne_bot_of_isSylowOf_of_dvd_nc {r : ℕ} (hr : r.Prime) {P K : Subgroup G}
-    (hP : IsSylowOf r P K) (hdvd : r ∣ Nat.card K) : P ≠ ⊥ := by
-  have : Fact r.Prime := ⟨hr⟩
-  intro hbot
-  have h1 := hP.card_eq
-  rw [hbot, Subgroup.card_bot] at h1
-  exact absurd h1 (Nat.one_lt_pow (hr.factorization_pos_of_dvd Nat.card_pos.ne' hdvd).ne'
-    hr.one_lt).ne
-
-private theorem inf_ON_le_of_le_normalizer {r : ℕ} (hr : r.Prime) {P R : Subgroup G}
-    (hP : IsPGroup r P) (hR : IsSylowOf r R σ.ON) (hRP : P ≤ Subgroup.normalizer (R : Set G)) :
-    P ⊓ σ.ON ≤ R :=
-  have : Fact r.Prime := ⟨hr⟩
-  le_of_isSylowOf_of_le_normalizer hR inf_le_right hP.to_inf_left (inf_le_left.trans hRP)
 
 private theorem inf_L₀_subset_mul_of_cover (hσ : σ.IsValid) {X : Subgroup G}
     (hXL₀ : X ≤ σ.L₀) (hTX : σ.T ≤ Subgroup.normalizer (X : Set G))
@@ -625,7 +499,7 @@ private theorem exists_inverted_mem_centralizer (hσ : σ.IsValid) (hII : σ.Cha
   have hRO : R ≤ oddCoreIn (Subgroup.normalizer (R : Set G)) :=
     le_oddCoreIn Subgroup.le_normalizer le_rfl hRodd
   obtain ⟨R₁, hR₁, hRR₁, hxR₁⟩ := exists_isSylowOf_normalized_ge_of_odd hr
-    (isPGroup_two_zpowers hσ.x_order)
+    (isPGroup_zpowers_of_orderOf_two hσ.x_order)
     (Subgroup.zpowers_le.mpr (le_normalizer_oddCoreIn _ hxH))
     (odd_card_oddCoreIn _) hRO hR.isPGroup (Subgroup.zpowers_le.mpr hxH)
   have hfix : R₁ ⊓ Subgroup.centralizer {σ.x} = R := by
@@ -675,7 +549,7 @@ theorem lemmaIV78 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) {r : ℕ} (hr : �
     (σ.L_subset_inf_N_mul_ON_of_cover hσ hII hR₀D hcov).trans
       (Set.mul_subset_mul_right (SetLike.coe_subset_coe.mpr inf_le_left))
   obtain ⟨S', hS'⟩ := σ.exists_sylow_two_le_inf_L hσ hcovL
-  obtain ⟨S₀, hS₀, hDS₀⟩ := exists_isSylowOf_ge_of_le hR₀D σ.isPGroup_two_D_nc
+  obtain ⟨S₀, hS₀, hDS₀⟩ := ComponentClassification.GMS78.RuNR.exists_isSylowOf_ge_of_le hR₀D σ.isPGroup_two_D_nc
   have hS₀idx := not_dvd_index_of_isSylowOf_of_sylow_le hS₀ S' (hS'.trans inf_le_left)
   have hS₀coe : ((hS₀.isPGroup.toSylow hS₀idx : Sylow 2 G) : Subgroup G) = S₀ :=
     IsPGroup.toSylow_coe _ _
@@ -702,7 +576,7 @@ theorem lemmaIV78 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) {r : ℕ} (hr : �
     have hnorm : S₀ ≤ Subgroup.normalizer
         ((S₀ ⊓ Subgroup.centralizer (Rs : Set G) : Subgroup G) : Set G) :=
       (le_inf Subgroup.le_normalizer
-        (hS₀Rs.trans (normalizer_le_normalizer_centralizer_of_subgroup Rs))).trans
+        (hS₀Rs.trans (normalizer_le_centralizer_normalizer Rs))).trans
         Subgroup.inf_normalizer_le_normalizer_inf
     have h1 := inf_centerOf_ne_bot_of_isPGroup hS₀.isPGroup inf_le_left hnorm hne
     obtain ⟨z, hz, hzo⟩ := exists_orderOf_eq_two (hS₀.isPGroup.to_le
@@ -717,7 +591,7 @@ theorem lemmaIV78 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) {r : ℕ} (hr : �
     have hNC : H ⊓ Subgroup.normalizer (Rs : Set G) ≤
         Subgroup.normalizer ((H ⊓ Subgroup.centralizer (Rs : Set G) : Subgroup G) : Set G) :=
       (inf_le_inf Subgroup.le_normalizer
-        (normalizer_le_normalizer_centralizer_of_subgroup Rs)).trans
+        (normalizer_le_centralizer_normalizer Rs)).trans
         Subgroup.inf_normalizer_le_normalizer_inf
     have h := hSN.inf_of_le_normalizer hCN hNC
     rw [← inf_assoc, inf_eq_left.mpr hS₀.le, hS₀C] at h
@@ -800,13 +674,13 @@ private theorem inf_L₀_subset_centralizer_centerOf_mul (hσ : σ.IsValid) {r :
   have hPH₂ : P ≤ Subgroup.normalizer (H₂ : Set G) :=
     (le_inf (hPC.trans Subgroup.le_normalizer)
       ((le_inf (hPN.trans hσ.N_le_normalizer_L₀)
-        (hPA.trans (normalizer_le_normalizer_centralizer_of_subgroup A))).trans
+        (hPA.trans (normalizer_le_centralizer_normalizer A))).trans
         Subgroup.inf_normalizer_le_normalizer_inf)).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hS : IsSylowOf r (P ⊓ H₂) H₂ :=
     (hP.of_le le_sup_left (sup_le hPC inf_le_left)).inf_of_le_normalizer le_sup_right
       (sup_le hPH₂ Subgroup.le_normalizer)
   have hPQ₉ : P ≤ Subgroup.normalizer ((Z₀ ⊔ Q : Subgroup G) : Set G) :=
-    (le_inf (hPA.trans (normalizer_le_normalizer_centerOf A)) (le_normalizer_centerOf P)).trans
+    (le_inf (hPA.trans (iv9uv_normalizer_le_normalizer_centerOf A)) (le_normalizer_centerOf P)).trans
       (normalizer_inf_normalizer_le_normalizer_sup _ _)
   have hNnQ : H₂ ⊓ Subgroup.normalizer ((Z₀ ⊔ Q : Subgroup G) : Set G) ≤
       Subgroup.centralizer (Q : Set G) := by
@@ -844,7 +718,7 @@ private theorem centerOf_le_centralizer_of_inf_ON_eq_bot {r : ℕ} (hr : r.Prime
     have haodd : Odd (orderOf a) := hPodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard P (hQP ha))
     have h1 := hdinv a ⟨hPC (hQP ha), h77 ha⟩ haodd
     have h2 : d * a * d⁻¹ ∈ centerOf P :=
-      (Subgroup.mem_normalizer_iff.mp ((hPD.trans (normalizer_le_normalizer_centerOf P)) hdD)
+      (Subgroup.mem_normalizer_iff.mp ((hPD.trans (iv9uv_normalizer_le_normalizer_centerOf P)) hdD)
         a).mp ha
     have h3 : d * a * d⁻¹ * a ∈ P ⊓ σ.ON := ⟨P.mul_mem (hQP h2) (hQP ha), h1⟩
     rw [hPO, Subgroup.mem_bot] at h3
@@ -943,7 +817,7 @@ private theorem inf_L₀_subset_normalizer_centerOf_mul (hσ : σ.IsValid) {r : 
     simpa using this
   have hTX : σ.T ≤ Subgroup.normalizer (X : Set G) :=
     (le_inf ((σ.T_le_N hσ).trans hσ.N_le_normalizer_L₀)
-      (((σ.T_le_D hσ).trans hRD).trans (normalizer_le_normalizer_centralizer_of_subgroup R))).trans
+      (((σ.T_le_D hσ).trans hRD).trans (normalizer_le_centralizer_normalizer R))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hstep := σ.inf_L₀_subset_mul_of_cover hσ inf_le_left hTX hXcov
   have hH₂CL : H₂ ≤ σ.C ⊓ σ.L₀ := inf_le_inf_left _ inf_le_left
@@ -975,14 +849,6 @@ private theorem inf_L₀_subset_normalizer_centerOf_mul (hσ : σ.IsValid) {r : 
   refine ⟨n, ⟨⟨hn.1.1, Subgroup.centralizer_le_normalizer _ hn.1.2.2⟩, hn.2⟩, k * o,
     (σ.C ⊓ σ.ON).mul_mem (hK₂CON hk) ho, by group⟩
 
-omit [Finite G] in
-private theorem le_normalizer_bot_nc (K : Subgroup G) :
-    K ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
-  intro g _
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp [Subgroup.mem_bot]
-
 theorem lemmaIV79 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) {r : ℕ} (hr : σ.HypIV7 r)
     (hnc : ¬ σ.Constrained r) {P R : Subgroup G} (hP : IsSylowOf r P σ.C)
     (hPD : σ.D ≤ Subgroup.normalizer (P : Set G)) (hR : IsSylowOf r R σ.ON)
@@ -1000,7 +866,7 @@ theorem lemmaIV79 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) {r : ℕ} (hr : �
   have hcovR' : (σ.L₀ : Set G) ⊆ (Subgroup.centralizer (R : Set G) : Set G) * (σ.ON : Set G) :=
     hcovR.trans (Set.mul_subset_mul_right (SetLike.coe_subset_coe.mpr inf_le_right))
   have hQD : σ.D ≤ Subgroup.normalizer (centerOf P : Set G) :=
-    hPD.trans (normalizer_le_normalizer_centerOf P)
+    hPD.trans (iv9uv_normalizer_le_normalizer_centerOf P)
   have hPON : P ≤ Subgroup.normalizer ((P ⊓ σ.ON : Subgroup G) : Set G) :=
     (le_inf Subgroup.le_normalizer (hPN.trans σ.N_le_normalizer_ON)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
@@ -1029,7 +895,7 @@ theorem lemmaIV79 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) {r : ℕ} (hr : �
       ⟨hc.2, σ.N_le_normalizer_ON (σ.C_le_N hc.1)⟩
   obtain ⟨Rs, hRs, -, hRsD, hRsQ⟩ := exists_sylow_pPrimePCoreIn hr.prime hr2 hcons
     σ.isPGroup_two_D_nc hDNs hQNs (hP.isPGroup.to_le inf_le_left) hQD IsPGroup.of_bot bot_le
-    (le_normalizer_bot_nc _) (le_normalizer_bot_nc _)
+    (le_normalizer_bot_subgroup _) (le_normalizer_bot_subgroup _)
   have hcovC := σ.inf_L₀_subset_centralizer_centerOf_mul hσ hr.prime h_II42ii hP hR hRP hcovR' h77
   have hCsCov : ((σ.C ⊓ σ.L : Subgroup G) : Set G) ⊆
       ((σ.C ⊓ Ns ⊓ Subgroup.normalizer (centerOf P : Set G) : Subgroup G) : Set G) *
@@ -1089,7 +955,7 @@ theorem lemmaIV710 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) {r : ℕ} (hr : 
   have hcovR' : (σ.L₀ : Set G) ⊆ (Subgroup.centralizer (R : Set G) : Set G) * (σ.ON : Set G) :=
     hcovR.trans (Set.mul_subset_mul_right (SetLike.coe_subset_coe.mpr inf_le_right))
   have hQD : σ.D ≤ Subgroup.normalizer (centerOf P : Set G) :=
-    hPD.trans (normalizer_le_normalizer_centerOf P)
+    hPD.trans (iv9uv_normalizer_le_normalizer_centerOf P)
   have hQR := σ.centerOf_le_centralizer_of_inf_ON_eq_bot hr.prime hr2 h_II42i hP hPD hRD hRP
     hcovR' h77 hPO
   have hRQ : R ≤ Subgroup.centralizer (centerOf P : Set G) := Subgroup.le_centralizer_iff.mp hQR

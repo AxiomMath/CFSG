@@ -7,6 +7,8 @@ public import CFSG.LieType.Chevalley.WeylNormalizerQuotient
 public import CFSG.RankThree.Chevalley.SteinbergCAF4SplitPrimeTorus
 public import CFSG.LieType.AlgebraicGroups.ToralTwistPinningFrobenius
 public import CFSG.LieType.AlgebraicGroups.ToralTwistPinningSemilinear
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,7 +26,7 @@ private theorem ggLieAut_exists_entry_ne_zero {τ : Tag} {L : Type} [Field L]
   apply hf
   refine Finsupp.basisSingleOne.ext fun i => ?_
   simp only [Finsupp.coe_basisSingleOne, LinearMap.zero_apply]
-  exact Finsupp.ext fun a => by rw [h a i, Finsupp.zero_apply]
+  exact Finsupp.ext fun a => by rw [h a i, zero_apply]
 
 theorem rootSubgroup_injective_of_isRoot
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {γ δ : Fin τ.rank → ℤ}
@@ -192,7 +194,7 @@ private theorem ggLieAut_normalizer_le_torus_normalizer
     have hgk : g * k * g⁻¹ ∈ familyCentralizer τ L sec := by
       rw [mem_familyCentralizer]
       refine ⟨?_, fun x => ?_⟩
-      · exact mul_mem (mul_mem hgG (torusGroup_le_adjointGroup' hk)) (inv_mem hgG)
+      · exact mul_mem (mul_mem hgG (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hk)) (inv_mem hgG)
       · have hdA : rootDiagUnit τ (sec x) ∈ A := by rw [hsec x]; exact x.2
         have heA : g⁻¹ * rootDiagUnit τ (sec x) * g ∈ A :=
           (Subgroup.mem_normalizer_iff.1 (inv_mem hgA) (rootDiagUnit τ (sec x))).1 hdA
@@ -261,25 +263,6 @@ private theorem ggLieAut_exists_pow_ne_one {L : Type} [Field L] [IsAlgClosed L]
         rw [hx1, hy1'])
   exact (not_finite_iff_infinite.2 (inferInstance : Infinite L)) hfin
 
-private theorem ggLieAut_exists_zpow_ne_one {L : Type} [Field L] [IsAlgClosed L]
-    {m : ℤ} (hm : m ≠ 0) : ∃ s : Lˣ, s ^ m ≠ 1 := by
-  have hmabs : 0 < m.natAbs := Int.natAbs_pos.2 hm
-  obtain ⟨t, ht⟩ := ggLieAut_exists_pow_ne_one (L := L) hmabs
-  rcases lt_trichotomy m 0 with hlt | heq | hgt
-  · refine ⟨t, ?_⟩
-    have hmn : m = -(m.natAbs : ℤ) := by
-      have h1 : (m.natAbs : ℤ) = -m := by
-        rw [← Int.natAbs_neg m]
-        exact Int.natAbs_of_nonneg (le_of_lt (neg_pos.2 hlt))
-      omega
-    rw [hmn, zpow_neg, zpow_natCast]
-    exact fun h => ht (inv_eq_one.1 h)
-  · exact absurd heq hm
-  · refine ⟨t, ?_⟩
-    have hmn : m = (m.natAbs : ℤ) := (Int.natAbs_of_nonneg (le_of_lt hgt)).symm
-    rw [hmn, zpow_natCast]
-    exact ht
-
 private theorem ggLieAut_centralizer_torus_eq
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] :
     adjointGroup τ L ⊓ Subgroup.centralizer (torusGroup τ L : Set (ModGL τ L)) ≤
@@ -341,7 +324,7 @@ private theorem ggLieAut_normalizer_factor
   have hCV : adjointGroup τ L ⊓ Subgroup.centralizer (torusGroup τ L : Set (ModGL τ L)) =
       torusGroup τ L :=
     le_antisymm ggLieAut_centralizer_torus_eq
-      (le_inf torusGroup_le_adjointGroup' fun h hh =>
+      (le_inf LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup fun h hh =>
         Subgroup.mem_centralizer_iff.2 fun x hx => hcomm _ hx _ hh)
   obtain ⟨h, hh, u, hnu⟩ :=
     CFSG.RankThree.Chevalley.exists_eq_mul_canonicalRep_of_mem_normalizer
@@ -501,24 +484,6 @@ private theorem ggLieAut_step_mem_normalizer
     simp only [map_mul, map_inv, hz']
     group
 
-private theorem ggLieAut_step_mem_adjointGroup
-
-
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
-    (D : LangDatum τ L) (ρ : Equiv.Perm (Fin τ.rank → ℤ)) (hρ : FrobRootMap D ρ)
-    {g : ModGL τ L} (hg : g ∈ adjointGroup τ L) : D.step g ∈ adjointGroup τ L := by
-  have hmap : (rootSpan τ L {α | IsRoot τ α}).map D.step ≤ rootSpan τ L {α | IsRoot τ α} := by
-    refine Subgroup.map_le_iff_le_comap.2 ?_
-    refine iSup₂_le fun γ hγ => ?_
-    intro x hx
-    rw [Subgroup.mem_comap]
-    have h1 : D.step x ∈ (rootSubgroup τ L γ).map D.step := ⟨x, hx, rfl⟩
-    rw [hρ.map_rootSubgroup γ hγ] at h1
-    exact Subgroup.mem_iSup_of_mem (ρ γ)
-      (Subgroup.mem_iSup_of_mem ((hρ.isRoot_iff γ).2 hγ) h1)
-  rw [adjointGroup_eq_rootSpan]
-  exact hmap ⟨g, by rwa [adjointGroup_eq_rootSpan] at hg, rfl⟩
-
 private theorem ggLieAut_step_mem_inf
 
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] (D : LangDatum τ L)
@@ -529,7 +494,7 @@ private theorem ggLieAut_step_mem_inf
   intro g hg
   obtain ⟨hgG, hgN⟩ := Subgroup.mem_inf.1 hg
   exact Subgroup.mem_inf.2
-    ⟨ggLieAut_step_mem_adjointGroup D ρ hρ hgG, ggLieAut_step_mem_normalizer D hq g hgN⟩
+    ⟨step_mem_adjointGroup_aux D ρ hρ hgG, ggLieAut_step_mem_normalizer D hq g hgN⟩
 
 private theorem ggLieAut_sigma_canonicalRep
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] (D : LangDatum τ L)
@@ -718,7 +683,7 @@ theorem ggLieAutomizer_holds
       rw [D.mem_model]
       refine ⟨?_, ?_⟩
       · exact mul_mem (canonicalRep_mem_adjointGroup (coxeterSystem τ) L u)
-          (torusGroup_le_adjointGroup' (inv_mem hζ))
+          (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (inv_mem hζ))
       · rw [hstep_eq, map_mul, hsig, map_inv, hζ'']
         group
 

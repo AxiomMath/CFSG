@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Fi22Gen.Sound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 

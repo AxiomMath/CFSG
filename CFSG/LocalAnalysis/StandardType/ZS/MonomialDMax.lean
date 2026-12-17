@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialStab
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialRows
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,25 +13,6 @@ namespace CFSG.StandardType.ZS
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U] {n : ℕ}
-
-private theorem zsmd_permMap_one (f : Module.Basis (Fin n) (ZMod p) U) : permMap p f 1 = 1 := by
-  show f.equiv f 1 = 1
-  rw [show (1 : Equiv.Perm (Fin n)) = Equiv.refl (Fin n) from rfl, Module.Basis.equiv_refl]
-  rfl
-
-private theorem zsmd_diagMap_pow (f : Module.Basis (Fin n) (ZMod p) U)
-    (d : Fin n → (ZMod p)ˣ) (m : ℕ) :
-    (diagMap p f d) ^ m = diagMap p f (d ^ m) := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero, diagMap_one]
-  | succ m ih => rw [pow_succ, ih, diagMap_mul, pow_succ]
-
-private theorem zsmd_diagMap_pow_eq_one (f : Module.Basis (Fin n) (ZMod p) U)
-    (d : Fin n → (ZMod p)ˣ) (m : ℕ) (hd : ∀ k, (d k) ^ m = 1) :
-    (diagMap p f d) ^ m = 1 := by
-  rw [zsmd_diagMap_pow]
-  have : d ^ m = 1 := by funext k; exact hd k
-  rw [this, diagMap_one]
 
 private theorem zsmd_neg_one_sq : (-1 : (ZMod p)ˣ) ^ 2 = 1 := by
   ext
@@ -49,34 +31,6 @@ private theorem zsmd_pairUnit_pow_four {i j : Fin n} (c : (ZMod p)ˣ) (hc : c ^ 
     · subst hkj; simp [hki, inv_pow, hc]
     · simp [hki, hkj]
 
-private theorem zsmd_mul_diagMap_permMap (f : Module.Basis (Fin n) (ZMod p) U)
-    (e e' : Fin n → (ZMod p)ˣ) (σ σ' : Equiv.Perm (Fin n)) :
-    (diagMap p f e * permMap p f σ) * (diagMap p f e' * permMap p f σ') =
-      diagMap p f (e * (e' ∘ σ.symm)) * permMap p f (σ * σ') := by
-  have h1 : permMap p f σ * diagMap p f e' * (permMap p f σ)⁻¹ = diagMap p f (e' ∘ σ.symm) :=
-    permMap_mul_diagMap_mul_inv f σ e'
-  calc (diagMap p f e * permMap p f σ) * (diagMap p f e' * permMap p f σ')
-      = diagMap p f e * (permMap p f σ * diagMap p f e' * (permMap p f σ)⁻¹) *
-          (permMap p f σ * permMap p f σ') := by group
-    _ = diagMap p f e * diagMap p f (e' ∘ σ.symm) * permMap p f (σ * σ') := by
-          rw [h1, permMap_mul]
-    _ = diagMap p f (e * (e' ∘ σ.symm)) * permMap p f (σ * σ') := by rw [diagMap_mul]
-
-private theorem zsmd_perm_pow_three (f : Module.Basis (Fin n) (ZMod p) U)
-    {τ : Equiv.Perm (Fin n)} (hτ : τ ^ 3 = 1) (d : Fin n → (ZMod p)ˣ) :
-    (diagMap p f d * permMap p f τ) ^ 3 =
-      diagMap p f (fun l => d l * d (τ l) * d (τ (τ l))) := by
-  refine f.ext' fun l => ?_
-  have hτl : τ (τ (τ l)) = l := by
-    have := congrFun (congrArg (fun e : Equiv.Perm (Fin n) => (e : Fin n → Fin n)) hτ) l
-    simpa [pow_three, Equiv.Perm.mul_apply] using this
-  rw [pow_three]
-  simp only [mul_apply_eq_comp, diagMap_apply_basis, permMap_apply_basis, map_smul, smul_smul]
-  rw [hτl]
-  congr 1
-  simp only [Units.val_mul]
-  ring
-
 private theorem zsmd_twist_hτ_pow_four (f : Module.Basis (Fin n) (ZMod p) U)
     (i j i' j' : Fin n) (c c' : (ZMod p)ˣ) (hc : c ^ 4 = 1) (hc' : c' ^ 4 = 1)
     (hτ : Equiv.swap i j = Equiv.swap i' j') :
@@ -87,10 +41,10 @@ private theorem zsmd_twist_hτ_pow_four (f : Module.Basis (Fin n) (ZMod p) U)
     intro l
     rw [Pi.mul_apply, mul_pow, Function.comp_apply, Equiv.symm_swap,
       zsmd_pairUnit_pow_four c hc l, zsmd_pairUnit_pow_four c' hc' (Equiv.swap i j l), one_mul]
-  rw [zsmd_mul_diagMap_permMap]
+  rw [mul_diagMap_permMap]
   have hperm : Equiv.swap i j * Equiv.swap i' j' = 1 := by
     rw [← hτ, Equiv.swap_mul_self]
-  rw [hperm, zsmd_permMap_one, mul_one]
+  rw [hperm, permMap_one, mul_one]
   exact zsmd_diagMap_pow_eq_one f _ 4 hE
 
 private theorem zsmd_canonical_three_vals {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c)
@@ -166,7 +120,7 @@ private theorem zsmd_canonical_three_pow_three (f : Module.Basis (Fin n) (ZMod p
       (diagMap p f (pairUnit p a c c2) * permMap p f (Equiv.swap a c)) =
       diagMap p f (pairUnit p a b c1 * (pairUnit p a c c2 ∘ (Equiv.swap a b).symm)) *
         permMap p f (Equiv.swap a b * Equiv.swap a c) := by
-    rw [zsmd_mul_diagMap_permMap]
+    rw [mul_diagMap_permMap]
   rw [hxy, zsmd_perm_pow_three f (τ := Equiv.swap a b * Equiv.swap a c) hτ3
     (pairUnit p a b c1 * (pairUnit p a c c2 ∘ (Equiv.swap a b).symm)),
     zsmd_canonical_three_orbits hab hac hbc c1 c2, diagMap_one]
@@ -175,7 +129,7 @@ private theorem zsmd_twist_self_mul (f : Module.Basis (Fin n) (ZMod p) U)
     {i j : Fin n} (hij : i ≠ j) (c : (ZMod p)ˣ) :
     (diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j)) *
       (diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j)) = 1 := by
-  rw [zsmd_mul_diagMap_permMap]
+  rw [mul_diagMap_permMap]
   have hE : pairUnit p i j c * (pairUnit p i j c ∘ (Equiv.swap i j).symm) = 1 := by
     funext l
     rw [Pi.mul_apply, Pi.one_apply, Function.comp_apply, Equiv.symm_swap]
@@ -188,7 +142,7 @@ private theorem zsmd_twist_self_mul (f : Module.Basis (Fin n) (ZMod p) U)
         exact inv_mul_cancel c
       · rw [Equiv.swap_apply_of_ne_of_ne hli hlj, ite_eq_right hli, ite_eq_right hlj]
         simp
-  rw [hE, diagMap_one, Equiv.swap_mul_self, zsmd_permMap_one, mul_one]
+  rw [hE, diagMap_one, Equiv.swap_mul_self, permMap_one, mul_one]
 
 private theorem zsmd_twist_symm (f : Module.Basis (Fin n) (ZMod p) U)
     {i j : Fin n} (hij : i ≠ j) (c : (ZMod p)ˣ) :
@@ -203,18 +157,6 @@ private theorem zsmd_twist_symm (f : Module.Basis (Fin n) (ZMod p) U)
           · subst hkj; simp [hki]
           · simp [hki, hkj]
       , Equiv.swap_comm]
-
-private theorem zsmd_swap_comm_of_disjoint {i j i' j' : Fin n}
-    (hii' : i ≠ i') (hij' : i ≠ j') (hji' : j ≠ i') (hjj' : j ≠ j') :
-    Equiv.swap i j * Equiv.swap i' j' = Equiv.swap i' j' * Equiv.swap i j := by
-  have hdisj : Equiv.Perm.Disjoint (Equiv.swap i j) (Equiv.swap i' j') := by
-    intro x
-    by_cases hxi : x = i
-    · right; rw [hxi]; exact Equiv.swap_apply_of_ne_of_ne hii' hij'
-    · by_cases hxj : x = j
-      · right; rw [hxj]; exact Equiv.swap_apply_of_ne_of_ne hji' hjj'
-      · left; exact Equiv.swap_apply_of_ne_of_ne hxi hxj
-  exact (Equiv.Perm.Disjoint.commute hdisj).eq
 
 private theorem zsmd_perm_diag_comm (f : Module.Basis (Fin n) (ZMod p) U)
     (e : Fin n → (ZMod p)ˣ) {i j : Fin n}
@@ -293,7 +235,7 @@ private theorem zsmd_twist_disjoint_pow_two (f : Module.Basis (Fin n) (ZMod p) U
     zsmd_perm_diag_comm f _ (zsmd_pairUnit_comp_swap_disjoint_right hii' hij' hji' hjj' c)
   have hP2 : permMap p f (Equiv.swap i j) * permMap p f (Equiv.swap i' j') =
       permMap p f (Equiv.swap i' j') * permMap p f (Equiv.swap i j) := by
-    rw [permMap_mul, permMap_mul, zsmd_swap_comm_of_disjoint hii' hij' hji' hjj']
+    rw [permMap_mul, permMap_mul, LieType.Universal.Unitary.swap_mul_swap_comm hii' hij' hji' hjj']
   have hD : diagMap p f (pairUnit p i j c) * diagMap p f (pairUnit p i' j' c') =
       diagMap p f (pairUnit p i' j' c') * diagMap p f (pairUnit p i j c) := by
     rw [diagMap_mul, diagMap_mul]
@@ -346,24 +288,6 @@ private theorem zsmd_twist_twist_le_four (f : Module.Basis (Fin n) (ZMod p) U)
       exact le_trans (orderOf_le_of_pow_eq_one (by norm_num)
         (zsmd_twist_disjoint_pow_two f i j i' j' hij hi'j' hii' hij' hji' hjj' c c'))
         (by norm_num)
-
-private theorem zsmd_sign_self_mul (f : Module.Basis (Fin n) (ZMod p) U) (k : Fin n) :
-    diagMap p f (fun j => if j = k then (-1 : (ZMod p)ˣ) else 1) *
-      diagMap p f (fun j => if j = k then (-1 : (ZMod p)ˣ) else 1) = 1 := by
-  rw [← pow_two]
-  apply zsmd_diagMap_pow_eq_one
-  intro j
-  by_cases hjk : j = k <;> simp [hjk]
-
-private theorem zsmd_sign_sign_pow_two (f : Module.Basis (Fin n) (ZMod p) U) (k l : Fin n) :
-    (diagMap p f (fun j => if j = k then (-1 : (ZMod p)ˣ) else 1) *
-      diagMap p f (fun j => if j = l then (-1 : (ZMod p)ˣ) else 1)) ^ 2 = 1 := by
-  rw [diagMap_mul]
-  apply zsmd_diagMap_pow_eq_one
-  intro m
-  rw [Pi.mul_apply, mul_pow]
-  by_cases hmk : m = k <;> by_cases hml : m = l <;>
-    simp [hmk, hml]
 
 private theorem zsmd_sign_comp_swap {i j k : Fin n} (hki : k ≠ i) (hkj : k ≠ j) :
     (fun m => if m = k then (-1 : (ZMod p)ˣ) else 1) ∘ Equiv.swap i j =
@@ -419,7 +343,7 @@ private theorem zsmd_sign_twist_pow_two_of_notmem (f : Module.Basis (Fin n) (ZMo
       _ = D * (S * P) := by group
       _ = D * (P * S) := by rw [← zsmd_perm_mul_sign f hki hkj]
       _ = (D * P) * S := by group
-  have hS : S * S = 1 := zsmd_sign_self_mul f k
+  have hS : S * S = 1 := diagMap_sign_mul_self f k
   have hT : (D * P) * (D * P) = 1 := zsmd_twist_self_mul f hij c
   rw [hcomm.mul_pow 2, show S ^ 2 = 1 from by rw [pow_two]; exact hS,
     show (D * P) ^ 2 = 1 from by rw [pow_two]; exact hT, mul_one]
@@ -468,15 +392,15 @@ private theorem zsmd_sign_twist_pow_four_of_mem (f : Module.Basis (Fin n) (ZMod 
   have hST : (diagMap p f (fun m => if m = i then (-1 : (ZMod p)ˣ) else 1) * permMap p f 1) *
         (diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j)) =
       diagMap p f e * permMap p f (Equiv.swap i j) := by
-    rw [zsmd_mul_diagMap_permMap, h1, one_mul]
+    rw [mul_diagMap_permMap, h1, one_mul]
   have hL : diagMap p f (fun m => if m = i then (-1 : (ZMod p)ˣ) else 1) *
         (diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j)) =
       (diagMap p f (fun m => if m = i then (-1 : (ZMod p)ˣ) else 1) * permMap p f 1) *
         (diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j)) := by
-    rw [zsmd_permMap_one, mul_one]
+    rw [permMap_one, mul_one]
   have hsq : (diagMap p f e * permMap p f (Equiv.swap i j)) ^ 2 =
       diagMap p f (e * (e ∘ (Equiv.swap i j).symm)) := by
-    rw [pow_two, zsmd_mul_diagMap_permMap, Equiv.swap_mul_self, zsmd_permMap_one, mul_one]
+    rw [pow_two, mul_diagMap_permMap, Equiv.swap_mul_self, permMap_one, mul_one]
   rw [hL, hST]
   rw [show (diagMap p f e * permMap p f (Equiv.swap i j)) ^ 4 =
       ((diagMap p f e * permMap p f (Equiv.swap i j)) ^ 2) ^ 2 from by
@@ -544,8 +468,8 @@ private theorem zsmd_extract_twist (f : Module.Basis (Fin n) (ZMod p) U)
     have h1 : f.equivFun ((diagMap p f d * permMap p f σ) (f i)) m =
         f.equivFun ((diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j))
           (f i)) m := by rw [h]
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, permMap_apply_basis, permMap_apply_basis,
-      Equiv.swap_apply_left, diagMap_apply_basis, diagMap_apply_basis, zsmd_equivFun_smul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, HdRo7C.hdRo7CGenAux_permMap_apply,
+      Equiv.swap_apply_left, wMon_diagMap_apply, wMon_diagMap_apply, zsmd_equivFun_smul_apply,
       zsmd_equivFun_smul_apply] at h1
     have hc : pairUnit p i j c j = c⁻¹ := by
       rw [pairUnit, ite_eq_right (Ne.symm hij), ite_eq_left rfl]
@@ -574,7 +498,7 @@ private theorem zsmd_sign_not_mem_gmmn (hp : p ≠ 2) (f : Module.Basis (Fin n) 
     have h1 : f.equivFun (diagMap p f (fun j => if j = k then (-1 : (ZMod p)ˣ) else 1)
           (f i)) m =
         f.equivFun ((diagMap p f d * permMap p f σ) (f i)) m := by rw [hform]
-    rw [diagMap_apply_basis, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis,
+    rw [wMon_diagMap_apply, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply,
       zsmd_equivFun_smul_apply, zsmd_equivFun_smul_apply] at h1
     exact h1
   have hsigma : ∀ i, σ i = i := by
@@ -621,7 +545,7 @@ private theorem zsmd_shape_gmmn (hp : p ≠ 2) (f : Module.Basis (Fin n) (ZMod p
   have hmon : ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p), (∀ i, c i ≠ 0) ∧
       ∀ i, x (f i) = c i • f (σ i) := by
     refine ⟨σ, fun i => (d (σ i) : ZMod p), fun i => Units.ne_zero (d (σ i)), fun i => ?_⟩
-    rw [hxform, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+    rw [hxform, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
   rcases eq_sign_or_eq_twist_of_isRefl hp f hxr hmon with ⟨k, hk⟩ | ⟨i, j, hij, c, hc⟩
   · exact (zsmd_sign_not_mem_gmmn hp f hi k (hk ▸ hx)).elim
   · have hdc : d (σ i) = c⁻¹ := (zsmd_extract_twist f hij (hxform.symm.trans hc)).2
@@ -642,7 +566,7 @@ private theorem zsmd_shape_g2mmn (hp : p ≠ 2) (f : Module.Basis (Fin n) (ZMod 
   have hmon : ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p), (∀ i, c i ≠ 0) ∧
       ∀ i, x (f i) = c i • f (σ i) := by
     refine ⟨σ, fun i => (d (σ i) : ZMod p), fun i => Units.ne_zero (d (σ i)), fun i => ?_⟩
-    rw [hxform, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+    rw [hxform, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
   rcases eq_sign_or_eq_twist_of_isRefl hp f hxr hmon with ⟨k, hk⟩ | ⟨i, j, hij, c, hc⟩
   · exact Or.inl ⟨k, hk⟩
   · have hdc : d (σ i) = c⁻¹ := (zsmd_extract_twist f hij (hxform.symm.trans hc)).2

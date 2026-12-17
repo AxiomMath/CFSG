@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLevTwoTrans
 import Mathlib.Algebra.Field.ZMod
 import CFSG.ClassicalInvolution.ModelFacts.Families
 import CFSG.LieType.Universal.Unitary.Roots
+import CFSG.Mathlib.Data.NNRat.BigOperators
 
 public section
 
@@ -27,15 +28,6 @@ theorem levTwoS2b_dot_single_ne (n : ℕ) {a b : Fin n} (hab : a ≠ b) (s t : �
   · simp [hab]
   · intro k hk
     simp [Pi.single_apply, hk]
-
-theorem levTwoS2b_dot_add_self (n : ℕ) {a b : Fin n} (hab : a ≠ b) (s t : ℤ) :
-    ∑ k : Fin n, ((Pi.single a s + Pi.single b t : Fin n → ℤ) k : ℚ) *
-        ((Pi.single a s + Pi.single b t : Fin n → ℤ) k : ℚ) =
-      (s : ℚ) * (s : ℚ) + (t : ℚ) * (t : ℚ) := by
-  simp only [Pi.add_apply, Int.cast_add, add_mul, mul_add, Finset.sum_add_distrib]
-  rw [levTwoS2b_dot_single_self n a s, levTwoS2b_dot_single_ne n hab s t,
-    levTwoS2b_dot_single_ne n hab.symm t s, levTwoS2b_dot_single_self n b t]
-  ring
 
 theorem levTwoS2b_dot_single_mul (n : ℕ) (a b : Fin n) (s t : ℤ) :
     ∑ k : Fin n, ((Pi.single a s : Fin n → ℤ) k : ℚ) *

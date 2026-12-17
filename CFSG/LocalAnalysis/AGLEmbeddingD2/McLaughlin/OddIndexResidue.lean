@@ -291,7 +291,7 @@ theorem pairOddIndexResidue_of (h93 : Asc81bNineThree) (hD2 : D1NoXBlock)
   have h84 : Asc81bEightFour := asc81bEightFour_of_factorization hLF
   have h85 : Asc81bEightFive := asc81bEightFive_of_factorization hLF
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   set S := pCoreOf 2 H
   have hX : NoXBlockFor G := hD2.noXBlockFor hctx.glob.toD1Global
   have hH := hctx.esc.pRank_H

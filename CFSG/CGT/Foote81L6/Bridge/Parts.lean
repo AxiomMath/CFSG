@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Foote81L6.Bridge.Gens
 public import CFSG.CGT.Foote81L6.Bridge.DihedralLift
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -467,7 +469,7 @@ theorem jT_ρ₁T : jT n (ρ₁T n) = 1 := by rw [ρ₁T, jT_πT, coe_toP Gen.de
 theorem jT_κ₀T : jT n (κ₀T n) = 1 := by
   rw [κ₀T, jT_πT, coe_toP Gen.det_κ₀]
   show Multiplicative.ofAdd ((1 : ZMod 2) + 1) = 1
-  rw [PHat.one_add_one_zmod_two]
+  rw [one_add_one_zmod_two]
   rfl
 
 theorem jT_κ₁T : jT n (κ₁T n) = 1 := by rw [κ₁T, jT_πT, coe_toP Gen.det_κ₁]; rfl
@@ -477,9 +479,6 @@ theorem jT_sT (hn : 3 ≤ n) : jT n (sT n) = Multiplicative.ofAdd 1 := by
 
 theorem d3T_tT : d3T n (tT n) = Multiplicative.ofAdd 1 := by
   rw [tT, d3T_πT, coe_toP Gen.det_t]; exact congrArg _ SD.det_σ
-
-theorem ofAdd_one_ne_one : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := fun h =>
-  (one_ne_zero : (1 : ZMod 2) ≠ 0) (congrArg Multiplicative.toAdd h)
 
 theorem mul_pow_ne_one_of_parity {M : Type*} [Group M] (φ : M →* Multiplicative (ZMod 2))
     {u w : M} (hu : φ u = 1) (hw : φ w = Multiplicative.ofAdd 1) (k : ℕ) : w * u ^ k ≠ 1 := by
@@ -572,7 +571,7 @@ theorem ωtT_mem_AtT : ωtT n ∈ AtT hn := u_mem_dihedralLift_range _ _ _ _ _ _
 
 theorem tT_mem_AtT : tT n ∈ AtT hn := w_mem_dihedralLift_range _ _ _ _ _ _
 
-theorem sT_mem_BT : sT n ∈ BT hn := mem_sup_right (mem_zpowers _)
+theorem sT_mem_BT : sT n ∈ BT hn := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem B₀T_le_BT : B₀T hn ≤ BT hn := le_sup_left.trans le_sup_left
 

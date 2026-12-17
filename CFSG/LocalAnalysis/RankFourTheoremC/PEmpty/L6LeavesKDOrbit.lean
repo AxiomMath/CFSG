@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKDInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -201,28 +202,6 @@ theorem conjAutOf_ne_one (z : G) (L : Subgroup G) (hLz : ∀ g : G, g ∈ L ↔ 
     exact h3
   exact hg₀z (mul_inv_eq_iff_eq_mul.mp h2)
 
-theorem normalizer_map_mem {L : Subgroup G} {U : Subgroup ↥L} {x : ↥L}
-    (hx : x ∈ Subgroup.normalizer (U : Set ↥L)) :
-    (x : G) ∈ Subgroup.normalizer ((U.map L.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hh
-    refine Subgroup.mem_map.mpr ⟨x * u * x⁻¹, (hx u).mp hu, ?_⟩
-    simp
-  · intro hh
-    obtain ⟨k, hk, hkeq⟩ := Subgroup.mem_map.mp hh
-    refine Subgroup.mem_map.mpr ⟨x⁻¹ * k * x, ?_, ?_⟩
-    · apply (hx _).mpr
-      have h' : x * (x⁻¹ * k * x) * x⁻¹ = k := by group
-      rw [h']
-      exact hk
-    · have hk' : ((k : ↥L) : G) = (x : G) * h * (x : G)⁻¹ := hkeq
-      show (x : G)⁻¹ * ((k : ↥L) : G) * (x : G) = h
-      rw [hk']
-      group
-
 theorem le_of_orbit_length_one [Finite G] (z : G) (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p)
     (hzp : z ^ p = 1) (L : Subgroup G) (hLz : ∀ g : G, g ∈ L ↔ z * g * z⁻¹ ∈ L)
     (hsimp : IsSimpleGroup ↥L) (hnab : ¬ ∀ a b : ↥L, a * b = b * a)
@@ -278,7 +257,7 @@ theorem le_of_orbit_length_one [Finite G] (z : G) (p : ℕ) (hp : p.Prime) (hp5 
         have h2 : z * (u : G) * z⁻¹ = (u : G) := congrArg Subtype.val h1
         exact mul_inv_eq_iff_eq_mul.mp h2
       exact hN3 (U₀.map L.subtype) hle hU₀'2 hne hcent
-        (Subgroup.mem_inf.mpr ⟨normalizer_map_mem hxN, x.2⟩)
+        (Subgroup.mem_inf.mpr ⟨Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hxN, x.2⟩)
     ·
       have hT' : CFSG.ABGLocalTools.IsSylowOf 2 (T.subgroupOf L) ⊤ := by
         apply (CFSG.ABGLocalTools.isSylowOf_map_subtype_iff L).mp

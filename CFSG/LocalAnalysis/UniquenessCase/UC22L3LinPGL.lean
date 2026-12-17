@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.LinearAlgebra.Matrix.CharP
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -12,10 +13,6 @@ open Matrix
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-theorem mul_fin_two_apply (A B : Matrix (Fin 2) (Fin 2) F) (i j : Fin 2) :
-    (A * B) i j = A i 0 * B 0 j + A i 1 * B 1 j := by
-  simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem pgl_mk_eq_one_iff {M : GL (Fin 2) F} :
     Matrix.ProjGenLinGroup.mk M = 1 ↔ ∃ c : F, (M : Matrix (Fin 2) (Fin 2) F) = c • 1 := by
@@ -61,13 +58,13 @@ theorem sq_scalar_of_comm {G : Matrix (Fin 2) (Fin 2) F} (h2 : (2 : F) ≠ 0) {c
   have r01 := congrFun (congrFun hR 0) 1
   have r10 := congrFun (congrFun hR 1) 0
   have r11 := congrFun (congrFun hR 1) 1
-  simp only [mul_fin_two_apply, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply,
+  simp only [mul_apply_two, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply,
     Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val',
     Matrix.cons_val_fin_one] at e00 e01 e10 e11 r00 r01 r10 r11
   refine ⟨G 0 0 * G 0 0 + G 0 1 * G 1 0, ?_⟩
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp only [mul_fin_two_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply,
+    simp only [mul_apply_two, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply,
       Fin.zero_eta, Fin.mk_one, Fin.isValue] <;> grind
 
 theorem pgl_sq_eq_one_of_comm (h2 : (2 : F) ≠ 0) {ME MR : GL (Fin 2) F}
@@ -102,7 +99,7 @@ theorem eq_scalar_of_comm_conj {p : ℕ} [hp : Fact p.Prime] [CharP F p] (hp2 : 
   have e11 := congrFun (congrFun hE 1) 1
   have r01 := congrFun (congrFun hR 0) 1
   have r10 := congrFun (congrFun hR 1) 0
-  simp only [mul_fin_two_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+  simp only [mul_apply_two, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one] at e01 e10 e00 e11 r01 r10
   have hb : M 0 1 * (M 0 0 - M 1 1) = 0 := by grind
   have hc : M 1 0 * (M 0 0 - M 1 1) = 0 := by grind
@@ -120,7 +117,7 @@ theorem eq_scalar_of_comm_conj {p : ℕ} [hp : Fact p.Prime] [CharP F p] (hp2 : 
     set N : Matrix (Fin 2) (Fin 2) F := !![0, 1; ε, 0] with hNdef
     have hN2 : N * N = ε • 1 := by
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [hNdef, mul_fin_two_apply]
+      fin_cases i <;> fin_cases j <;> simp [hNdef, mul_apply_two]
     have hNp : N ^ p = ε ^ m • N := by
       rw [hm, pow_succ, pow_mul, sq, hN2, smul_pow, one_pow, smul_mul_assoc, one_mul]
     have hMN : M = M 0 0 • (1 : Matrix (Fin 2) (Fin 2) F) + M 0 1 • N := by

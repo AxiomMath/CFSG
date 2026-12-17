@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -51,88 +52,6 @@ open Matrix
 
 variable {F : Type} [Field F]
 
-theorem exists_eq_smul_add_smul {B M : Matrix (Fin 2) (Fin 2) F} (hB : ∀ c : F, B ≠ c • 1)
-    (hM : M * B = B * M) : ∃ x y : F, M = x • 1 + y • B := by
-  have e := fun i j => congrFun (congrFun hM i) j
-  have e00 := e 0 0
-  have e01 := e 0 1
-  have e10 := e 1 0
-  simp only [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10
-  by_cases hb : B 0 1 = 0
-  · by_cases hc : B 1 0 = 0
-    · have had : B 0 0 ≠ B 1 1 := by
-        intro h
-        apply hB (B 0 0)
-        ext i j
-        fin_cases i <;> fin_cases j <;> simp [hb, hc, h]
-      have hd : B 0 0 - B 1 1 ≠ 0 := sub_ne_zero.mpr had
-      have h01 : M 0 1 = 0 := by
-        have : M 0 1 * (B 1 1 - B 0 0) = 0 := by
-          linear_combination e01 + (M 1 1 - M 0 0) * hb
-        rcases mul_eq_zero.mp this with h | h
-        · exact h
-        · exact absurd (by linear_combination -h) hd
-      have h10 : M 1 0 = 0 := by
-        have : M 1 0 * (B 0 0 - B 1 1) = 0 := by
-          linear_combination e10 + (M 0 0 - M 1 1) * hc
-        exact (mul_eq_zero.mp this).resolve_right hd
-      obtain ⟨y, hy⟩ : ∃ y, y = (M 0 0 - M 1 1) / (B 0 0 - B 1 1) := ⟨_, rfl⟩
-      have hyB : y * (B 0 0 - B 1 1) = M 0 0 - M 1 1 := by rw [hy]; field_simp
-      refine ⟨M 0 0 - y * B 0 0, y, ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j
-      · simp
-      · simp [hb, h01]
-      · simp [hc, h10]
-      · simp only [Fin.reduceFinMk, Fin.isValue, Matrix.add_apply, Matrix.smul_apply,
-          Matrix.one_apply_eq, smul_eq_mul, mul_one]
-        linear_combination hyB
-    · have h01 : M 0 1 = 0 := by
-        have : M 0 1 * B 1 0 = 0 := by linear_combination e00 + M 1 0 * hb
-        exact (mul_eq_zero.mp this).resolve_right hc
-      obtain ⟨y, hy⟩ : ∃ y, y = M 1 0 / B 1 0 := ⟨_, rfl⟩
-      have hyc : y * B 1 0 = M 1 0 := by rw [hy]; field_simp
-      have h11 : M 1 1 = M 0 0 - y * B 0 0 + y * B 1 1 := by
-        have : (M 1 1 - (M 0 0 - y * B 0 0 + y * B 1 1)) * B 1 0 = 0 := by
-          linear_combination e10 + (B 0 0 - B 1 1) * hyc
-        have := (mul_eq_zero.mp this).resolve_right hc
-        linear_combination this
-      refine ⟨M 0 0 - y * B 0 0, y, ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j
-      · simp
-      · simp [hb, h01]
-      · simp only [Fin.reduceFinMk, Fin.isValue, Matrix.add_apply, Matrix.smul_apply,
-          smul_eq_mul]
-        simp [hyc]
-      · simp only [Fin.reduceFinMk, Fin.isValue, Matrix.add_apply, Matrix.smul_apply,
-          Matrix.one_apply_eq, smul_eq_mul, mul_one]
-        exact h11
-  · obtain ⟨y, hy⟩ : ∃ y, y = M 0 1 / B 0 1 := ⟨_, rfl⟩
-    have hyb : y * B 0 1 = M 0 1 := by rw [hy]; field_simp
-    have h10 : M 1 0 = y * B 1 0 := by
-      have : (M 1 0 - y * B 1 0) * B 0 1 = 0 := by
-        linear_combination -e00 - B 1 0 * hyb
-      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hb)
-    have h11 : M 1 1 = M 0 0 - y * B 0 0 + y * B 1 1 := by
-      have : (M 1 1 - (M 0 0 - y * B 0 0 + y * B 1 1)) * B 0 1 = 0 := by
-        linear_combination -e01 + (B 0 0 - B 1 1) * hyb
-      have := (mul_eq_zero.mp this).resolve_right hb
-      linear_combination this
-    refine ⟨M 0 0 - y * B 0 0, y, ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j
-    · simp
-    · simp only [Fin.reduceFinMk, Fin.isValue, Matrix.add_apply, Matrix.smul_apply,
-        smul_eq_mul]
-      simp [hyb]
-    · simp only [Fin.reduceFinMk, Fin.isValue, Matrix.add_apply, Matrix.smul_apply,
-        smul_eq_mul]
-      simp [h10]
-    · simp only [Fin.reduceFinMk, Fin.isValue, Matrix.add_apply, Matrix.smul_apply,
-        Matrix.one_apply_eq, smul_eq_mul, mul_one]
-      exact h11
-
 theorem comm_of_comm_nonscalar {B M N : Matrix (Fin 2) (Fin 2) F} (hB : ∀ c : F, B ≠ c • 1)
     (hM : M * B = B * M) (hN : N * B = B * N) : M * N = N * M := by
   obtain ⟨x, y, rfl⟩ := exists_eq_smul_add_smul hB hM
@@ -141,47 +60,6 @@ theorem comm_of_comm_nonscalar {B M N : Matrix (Fin 2) (Fin 2) F} (hB : ∀ c : 
     Matrix.mul_one, smul_add, smul_smul]
   rw [mul_comm x' x, mul_comm y' x, mul_comm x' y, mul_comm y' y]
   abel
-
-theorem eq_one_or_neg_one_of_sq (h2 : (2 : F) ≠ 0) {N : Matrix (Fin 2) (Fin 2) F}
-    (hN : N * N = 1) (hdet : N.det = 1) : N = 1 ∨ N = -1 := by
-  have e := fun i j => congrFun (congrFun hN i) j
-  have e00 := e 0 0
-  have e01 := e 0 1
-  have e10 := e 1 0
-  have e11 := e 1 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq, Matrix.one_apply_ne,
-    ne_eq, Fin.reduceEq, not_false_eq_true] at e00 e01 e10 e11
-  rw [Matrix.det_fin_two] at hdet
-  have ht : N 0 0 + N 1 1 ≠ 0 := by
-    intro h
-    have : (2 : F) = 0 := by linear_combination -e00 - hdet + N 0 0 * h
-    exact h2 this
-  have h01 : N 0 1 = 0 := by
-    have : N 0 1 * (N 0 0 + N 1 1) = 0 := by linear_combination e01
-    exact (mul_eq_zero.mp this).resolve_right ht
-  have h10 : N 1 0 = 0 := by
-    have : N 1 0 * (N 0 0 + N 1 1) = 0 := by linear_combination e10
-    exact (mul_eq_zero.mp this).resolve_right ht
-  rw [h01, h10] at e00 e11 hdet
-  have h0 : N 0 0 = N 1 1 := by
-    have : (N 0 0 - N 1 1) * (N 0 0 + N 1 1) = 0 := by linear_combination e00 - e11
-    exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right ht)
-  have hsq : (N 0 0 - 1) * (N 0 0 + 1) = 0 := by linear_combination e00
-  rcases mul_eq_zero.mp hsq with h | h
-  · left
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h01, h10] <;>
-      first | linear_combination h | linear_combination h - h0
-  · right
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h01, h10] <;>
-      first | linear_combination h | linear_combination h - h0
-
-theorem ul_mul {M N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} (hN : N.toBlocks₂₁ = 0) :
-    (M * N).toBlocks₁₁ = M.toBlocks₁₁ * N.toBlocks₁₁ := by
-  ext i j
-  have h0 : ∀ l, N (Sum.inr l) (Sum.inl j) = 0 := fun l => congrFun (congrFun hN l) j
-  simp [Matrix.toBlocks₁₁, Matrix.mul_apply, Fintype.sum_sum_type, h0]
 
 theorem lr_mul {M N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} (hM : M.toBlocks₂₁ = 0) :
     (M * N).toBlocks₂₂ = M.toBlocks₂₂ * N.toBlocks₂₂ := by

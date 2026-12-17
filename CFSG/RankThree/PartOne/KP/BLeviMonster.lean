@@ -26,7 +26,7 @@ theorem exists_elementary_two_nine :
     CFSG.Monster.B.TwoA.Unitary.Clique.unitary_six_maximal_clique_unipotent_kernel
   obtain ⟨hU, hc, -⟩ := h10 _ hmax
   obtain ⟨h1, h2⟩ :=
-    CFSG.RankThree.Coprime.isElementaryAbelian_map_mulEquiv
+    isElementaryAbelian_map_of_mulEquiv
       CFSG.Monster.B.TwoA.Fischer.projSUStatedEquiv hU
   exact ⟨_, h1, h2.trans hc⟩
 

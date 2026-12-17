@@ -6,6 +6,9 @@ import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.GH74.Uniqueness.SU.SU7Gen3
 import CFSG.CGT.T75P.SylowSplit
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenActData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -31,7 +34,7 @@ omit [Finite Ω] in
 private theorem card_map_comap (π : ↥S →* X) (hπ : Function.Surjective π) (H : Subgroup X) :
     Nat.card ((H.comap π).map S.subtype) = Nat.card H * Nat.card π.ker := by
   rw [Subgroup.card_map_of_injective S.subtype_injective]
-  have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker π (H.comap π)
+  have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker π (H.comap π)
   rw [Subgroup.map_comap_eq_self_of_surjective hπ, inf_eq_right.2 (Subgroup.ker_le_comap π H)] at h
   exact h.symm
 
@@ -143,14 +146,6 @@ private theorem exists_of_mem_map_comap {π : ↥S →* X} {H : Subgroup X} {x :
   obtain ⟨s, hs, rfl⟩ := hx
   exact ⟨s, hs, rfl⟩
 
-private theorem map_pow_eq_of_map_eq {J : Subgroup X} {ψ : MulAut X}
-    (hJψ : J.map ψ.toMonoidHom = J) (k : ℕ) : J.map (ψ ^ k).toMonoidHom = J := by
-  induction k with
-  | zero => exact Subgroup.map_id J
-  | succ k ih =>
-    rw [pow_succ, show ((ψ ^ k * ψ : MulAut X)).toMonoidHom =
-      (ψ ^ k).toMonoidHom.comp ψ.toMonoidHom from rfl, ← Subgroup.map_map, hJψ, ih]
-
 omit [Finite Ω] in
 theorem actData_of_modelBGen_comap (hp : p.Prime) (hS : S.Normal) {π : ↥S →* X}
     (hπ : Function.Surjective π) (hker : Nat.card π.ker = p) {Γ : Ω →* MulAut X}
@@ -216,7 +211,7 @@ theorem actData_of_modelBGen_comap (hp : p.Prime) (hS : S.Normal) {π : ↥S →
   have hEB' : E ≤ M ⊔ Z := sup_le_sup_right hDM Z
   have hdec : ∀ x : ↥(M ⊔ Z), ∃ s : ↥S, π s ∈ A ∧ ∃ k : ℕ, k < p ∧ (x : Ω) = s * b ^ k := by
     intro x
-    obtain ⟨m, hm, y, hy, hxy⟩ := CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hMZ x.2
+    obtain ⟨m, hm, y, hy, hxy⟩ := mem_sup_of_comm hMZ x.2
     obtain ⟨s, hs, rfl⟩ := exists_of_mem_map_comap hm
     obtain ⟨k, hk, rfl⟩ := hZk y hy
     exact ⟨s, hs, k, hk, hxy.symm⟩
@@ -238,7 +233,7 @@ theorem actData_of_modelBGen_comap (hp : p.Prime) (hS : S.Normal) {π : ↥S →
       show Γ (x : Ω) y = π s * (ψ ^ k) y * (π s)⁻¹
       rw [hx, hΓx]
     show J.map (Γ (x : Ω)).toMonoidHom = J
-    rw [e, ← Subgroup.map_map, map_pow_eq_of_map_eq hJψ k]
+    rw [e, ← Subgroup.map_map, r871swp_map_pow_eq_self hJψ k]
     exact map_conj_eq_of_mem_normalizer (hAN hs) fun y => rfl
   · intro x hx
     obtain ⟨s, hs, k, hkp, hxs⟩ := hdec x
@@ -265,7 +260,7 @@ theorem actData_of_modelBGen_comap (hp : p.Prime) (hS : S.Normal) {π : ↥S →
           | zero => rfl
           | succ k ih => rw [pow_succ, MulAut.mul_apply, hgψ, ih]
         refine ⟨hgJ, fun x hxE => ?_⟩
-        obtain ⟨d, hd, y, hy, hdy⟩ := CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute
+        obtain ⟨d, hd, y, hy, hdy⟩ := mem_sup_of_comm
           (fun d hd y hy => hMZ d (hDM hd) y hy) hxE
         obtain ⟨s, hs, rfl⟩ := exists_of_mem_map_comap hd
         obtain ⟨k, -, rfl⟩ := hZk y hy

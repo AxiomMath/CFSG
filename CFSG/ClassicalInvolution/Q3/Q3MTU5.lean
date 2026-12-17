@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3MTKind
 public import CFSG.ClassicalInvolution.Q3.Q3MTModel1
 public import CFSG.ClassicalInvolution.Q3.Q3MTDatum
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabBigTenU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -72,7 +74,7 @@ theorem shapeBig10_psu5_3 {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)
   obtain rfl : e = 1 := M.exp_eq_f hD4
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hK := CFSG.LieType.Universal.card_galoisField_two_mul 3 1 le_rfl
-  have h2 : (2 : GaloisField 3 (2 * 1)) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : GaloisField 3 (2 * 1)) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨φ, hφ⟩ := psu_model_equiv hp2 M.admissible
   obtain ⟨u₀, hu₀⟩ := exists_orderOf_two_part
     (normOne (unitaryInvolution (GaloisField 3 (2 * 1)) 3 1))
@@ -90,7 +92,7 @@ theorem shapeBig10_psu5_3 {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)
   have hRmem : ∀ k, R k ∈ M.cls := by
     intro k
     refine M.fund_subset_cls hne hG2 hD4 ((hφ _).mpr ?_)
-    rw [muTab_map_equiv_symm_map]
+    rw [LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm]
     exact LcU_mem_longRootSetU h2 _ (T k)
   let y : Fin 10 → Su (GaloisField 3 (2 * 1)) 3 1 5 := fun k =>
     diagSUHom (unitaryInvolution (GaloisField 3 (2 * 1)) 3 1) 5

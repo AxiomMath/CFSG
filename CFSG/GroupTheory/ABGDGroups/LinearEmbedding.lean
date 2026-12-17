@@ -6,6 +6,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalPSL2ToPGammaL2A
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
 public import CFSG.CharacterTheory.Semidihedral.AlternatingSevenExclusion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.AutAlternatingFour
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -16,18 +19,9 @@ open CFSG.GorensteinWalter (PGammaL2 PSL2 PGL2 IsOddPrimePower HasDihedralSylowT
   pGammaL2PSLRange pGammaL2PGLRange mem_pGammaL2PSLRange_iff pgl2FieldAut)
 open scoped commutatorElement
 
-theorem oddCore_eq_pPrimeCore_two (G : Type*) [Group G] :
-    CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (CFSG.oddCore_eq_piCore G).trans (CFSG.pPrimeCore_eq_piCore G 2).symm
-
-theorem odd_card_oddCore (G : Type*) [Group G] [Finite G] : Odd (Nat.card (CFSG.oddCore G)) := by
-  rw [oddCore_eq_pPrimeCore_two]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 theorem oddCore_eq_bot_of_normal {H : Type*} [Group H] [Finite H] (hO : CFSG.oddCore H = ⊥)
     (K : Subgroup H) [K.Normal] : CFSG.oddCore K = ⊥ := by
-  rw [oddCore_eq_pPrimeCore_two] at hO ⊢
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hO ⊢
   have hN : ((CFSG.pPrimeCore 2 K).map K.subtype).Normal :=
     ConjAct.normal_of_characteristic_of_normal
   have hle : (CFSG.pPrimeCore 2 K).map K.subtype ≤ CFSG.pPrimeCore 2 H := by
@@ -47,7 +41,7 @@ theorem aSeven_or_exists_normal_psl2
       ∃ (F : Type) (_ : Field F) (_ : Finite F), IsOddPrimePower (Nat.card F) ∧
         ∃ N : Subgroup H, N.Normal ∧ Nonempty (N ≃* PSL2 F) ∧
           Subgroup.centralizer (N : Set H) = ⊥ := by
-  have hO2 : CFSG.pPrimeCore 2 H = ⊥ := (oddCore_eq_pPrimeCore_two H) ▸ hO
+  have hO2 : CFSG.pPrimeCore 2 H = ⊥ := (ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two H) ▸ hO
   let qE : (H ⧸ CFSG.pPrimeCore 2 H) ≃* H :=
     (QuotientGroup.quotientMulEquivOfEq (G := H) hO2).trans (QuotientGroup.quotientBot (G := H))
   rcases CFSG.GorensteinWalter.gorensteinWalter H hDih with
@@ -298,11 +292,6 @@ theorem IsLinearDecomposition.map_eq_pGLStar_of_hasSemidihedralSylow {H : Type} 
       (not_hasDihedralSylowTwo_of_hasSemidihedralSylow hn)
   · exact h
 
-theorem isKleinFour_map_of_injective {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
-    (hf : Function.Injective f) {V : Subgroup G} (hV : IsKleinFour V) : IsKleinFour (V.map f) :=
-  ⟨by rw [← Nat.card_congr (V.equivMapOfInjective f hf).toEquiv]; exact hV.card_four,
-    by rw [← Monoid.exponent_eq_of_mulEquiv (V.equivMapOfInjective f hf)]; exact hV.exponent_two⟩
-
 theorem exists_kleinFour_le_pGammaL2PSLRange {F : Type} [Field F] [Finite F]
     (hF : IsOddPrimePower (Nat.card F)) :
     ∃ V : Subgroup (PGammaL2 F), IsKleinFour V ∧ V ≤ pGammaL2PSLRange F ∧
@@ -313,7 +302,7 @@ theorem exists_kleinFour_le_pGammaL2PSLRange {F : Type} [Field F] [Finite F]
   have : CharP F p := charP_of_card_eq_prime_pow (by rwa [← Nat.card_eq_fintype_card])
   set i : ZMod p →+* F := ZMod.castHom (dvd_refl p) F
   set j : PGL2 (ZMod p) →* PGL2 F := Matrix.ProjGenLinGroup.map i
-  have hj : Function.Injective j := CFSG.Semidihedral.FixedFieldCentralizer.pgl_map_injective i
+  have hj : Function.Injective j := pgl_map_injective i
   have hp' : IsOddPrimePower (Nat.card (ZMod p)) := ⟨p, 1, hp, hpodd, le_rfl, by simp⟩
   obtain ⟨P⟩ : Nonempty (Sylow 2 (PSL2 (ZMod p))) := inferInstance
   obtain ⟨m, hm, ⟨eP⟩⟩ := CFSG.GorensteinWalter.psl2_odd_hasDihedralSylowTwo_model (ZMod p) hp' P
@@ -654,7 +643,7 @@ theorem exists_embedding_of_hasSemidihedralSylow
   refine ⟨F, inferInstance, inferInstance, hF, ι, hι, hle, ?_⟩
   have hs : (pGammaL2PSLRange F).relIndex (pGammaL2PGLStar F) = 2 := by
     have h1 := relIndex_pGammaL2PSLRange_pGLStar_le_two (F := F)
-    have h2 := relIndex_ne_zero_of_finite (pGammaL2PSLRange F) (pGammaL2PGLStar F)
+    have h2 := relIndex_ne_zero_of_finite' (pGammaL2PSLRange F) (pGammaL2PGLStar F)
     have h3 : (pGammaL2PSLRange F).relIndex (pGammaL2PGLStar F) ≠ 1 := by
       rw [Ne, Subgroup.relIndex_eq_one]
       intro h

@@ -17,8 +17,8 @@ theorem v01 : stripMat NativePair.Q1 * stripMat Max2.V01 =
     (by bm_strips2 CFSG.KC.BM.Max2.cV01 69)
 
 theorem xb_def : (stripMat NativePair.Q0 * stripMat Max2.V01) ^ 2 = stripMat Max2.Xb := by
-  rw [sm1 Max2.wf_V01 NativePair24.wf_Q0 (by bm_strips CFSG.KC.BM.Max2.cY01 69), sq,
-    sm1 Max2.wf_Y01 Max2.wf_Y01 (by bm_strips CFSG.KC.BM.Max2.xbdef 69)]
+  rw [brm1 Max2.wf_V01 NativePair24.wf_Q0 (by bm_strips CFSG.KC.BM.Max2.cY01 69), sq,
+    brm1 Max2.wf_Y01 Max2.wf_Y01 (by bm_strips CFSG.KC.BM.Max2.xbdef 69)]
 
 theorem rows_eq {R : List (List Nat)} {S : List Nat} (h : AllBlocks R S 0) (hS : wfMat S = true) :
     stripMat S = rowsK R := by
@@ -50,14 +50,14 @@ theorem factMax2_of : FactMax2 := by
   · rw [parity_eq, ZwK, ZK]
     exact sm11 Max2T.wf_Zw Max2T.wf_Wp Max2T.wf_Wp Max2T.wf_Z
       (by bm_strips2_4 CFSG.KC.BM.Max2T.cZw 69)
-  · exact sm1 Max2.wf_Xb Max2T.wf_Zw (by bm_strips4 CFSG.KC.BM.Max2T.cYz 69)
+  · exact brm1 Max2.wf_Xb Max2T.wf_Zw (by bm_strips4 CFSG.KC.BM.Max2T.cYz 69)
   · rw [parity_eq, y3_eq, UK]
-    exact sm1 Max2T.wf_Y3 Max2T.wf_Wp (by bm_strips4 CFSG.KC.BM.Max2T.cU 69)
-  · exact sm1 Max2Br.wf_Zq Max2T.wf_U (by bm_strips4 CFSG.KC.BM.Max2T.cUz 69)
+    exact brm1 Max2T.wf_Y3 Max2T.wf_Wp (by bm_strips4 CFSG.KC.BM.Max2T.cU 69)
+  · exact brm1 Max2Br.wf_Zq Max2T.wf_U (by bm_strips4 CFSG.KC.BM.Max2T.cUz 69)
   · exact sm11 Max2T.wf_Uz Max2.wf_Xb Max2T.wf_Z Max2T.wf_Uz
       (by bm_strips2_4 CFSG.KC.BM.Max2T.zu 69)
   · rw [wordCD_u hc hd, wordCD_v hc hd, UzK, CK, TK,
-      sm1 Max2.wf_C Max2T.wf_Uz (by bm_strips4 CFSG.KC.BM.Max2T.cUzC 69)]
+      brm1 Max2.wf_C Max2T.wf_Uz (by bm_strips4 CFSG.KC.BM.Max2T.cUzC 69)]
     exact sm11 Max2Br.wf_Wu Max2Br.wf_Wv Max2T.wf_UzC NativePair24.wf_T
       (by bm_strips2_4 CFSG.KC.BM.Max2T.bridge 69)
   · exact sm1one Max2.wf_Ci Max2.wf_C (by bm_strips CFSG.KC.BM.Max2.cinv 69)

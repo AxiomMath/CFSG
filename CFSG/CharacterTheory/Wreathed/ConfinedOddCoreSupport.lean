@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.TorusSplitting
 public import CFSG.CharacterTheory.Wreathed.OriginalScalarSylowCoverage
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -145,26 +148,6 @@ theorem eq_of_mem_four (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* Wrea
   · right; left
     rw [h, hx]
 
-theorem centralizer_singleton_le_normalizer_zpowers (r : G) :
-    Subgroup.centralizer {r} ≤ Subgroup.normalizer (Subgroup.zpowers r : Set G) := by
-  intro g hg
-  have hgr : Commute g r := Subgroup.mem_centralizer_singleton_iff.mp hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨k, rfl⟩
-    have h1 : g * r ^ k * g⁻¹ = r ^ k := by rw [(hgr.zpow_right k).eq, mul_inv_cancel_right]
-    rw [h1]
-    exact ⟨k, rfl⟩
-  · rintro ⟨k, hk⟩
-    have h1 : h = r ^ k := by
-      calc h = g⁻¹ * (g * h * g⁻¹) * g := by group
-        _ = g⁻¹ * r ^ k * g := by rw [← hk]
-        _ = r ^ k := by
-          rw [mul_assoc, ← (hgr.zpow_right k).eq, ← mul_assoc, inv_mul_cancel, one_mul]
-    rw [h1]
-    exact ⟨k, rfl⟩
-
 theorem exists_inverted_cycling_element [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
     (e : S ≃* Wreath (2 ^ n)) :
@@ -176,7 +159,7 @@ theorem exists_inverted_cycling_element [Finite G] [IsSimpleGroup G]
   have hT : modelT n S e = fourGroup n S e := hstruct.four_coordinates
   have hNT_C₀ : ∀ g ∈ Subgroup.normalizer (fourGroup n S e : Set G), ∀ k ∈ torusCore n S e,
       g * k * g⁻¹ ∈ torusCore n S e :=
-    fun g hg k hk => ambientOddCore_conj_mem _ (normalizer_le_normalizer_centralizer _ hg) hk
+    fun g hg k hk => ambientOddCore_conj_mem _ (normalizer_le_centralizer_normalizer _ hg) hk
   have hKodd : Odd (Nat.card (torusCore n S e)) := by
     have h := hstruct.oddCore_odd
     rw [hT] at h
@@ -192,7 +175,7 @@ theorem exists_inverted_cycling_element [Finite G] [IsSimpleGroup G]
     exact h
   have hUeq : modelBase S e = Subgroup.zpowers (wreathModelHom S e (Original.s (2 ^ n))) ⊔
       Subgroup.zpowers (wreathModelHom S e (Original.t (2 ^ n))) :=
-    hstruct.base_coordinates.trans (closure_pair_eq_sup _ _)
+    hstruct.base_coordinates.trans (closure_pair_eq _ _)
   obtain ⟨b, -, a, haM, haord, hacyc, -, hwa, -⟩ := cycling_lift_in_normalizer n hn (2 ^ n) rfl _ _
     (actual_orderOf_s S e) (actual_orderOf_t S e) (actual_s_t_commute S e) (zpowers_disjoint S e)
     (modelBase S e) (fourGroup n S e) (torusCore n S e) hUeq rfl hV4 hNT_C₀ hKodd hCV

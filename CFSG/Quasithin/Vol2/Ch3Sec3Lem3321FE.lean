@@ -123,8 +123,8 @@ theorem card_comm_ge_ext_one (h : Hyp331 G T M L D) (hαs : Function.Surjective 
     (D₀ : FLc.VModel 4 ρ U' Z' (Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2))) FLc.actW) :
     64 ≤ Nat.card ↥⁅vPlus L T, liftCore α (FLc.QI 4 {1})⁆ := by
   have : Finite (Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2))) :=
-    Nat.finite_of_card_ne_zero (by rw [FLc.card_X_ext4]; norm_num)
-  rw [show (64 : ℕ) = 2 ^ 6 by norm_num, ← FLc.card_X_ext4]
+    Nat.finite_of_card_ne_zero (by rw [B513N.card_wedge4]; norm_num)
+  rw [show (64 : ℕ) = 2 ^ 6 by norm_num, ← B513N.card_wedge4]
   refine card_le_comm D₀ (P := (perfectCore (FLc.QI 4 {1}) : Set SL4))
     (fun g hg => exists_mem_Y h hαs hαv hg) (closure_eq_top_of_wedge fun k => ?_)
   fin_cases k
@@ -144,8 +144,8 @@ theorem card_comm_ge_ext_three (h : Hyp331 G T M L D) (hαs : Function.Surjectiv
     (D₀ : FLc.VModel 4 ρ U' Z' (Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2))) FLc.actW) :
     64 ≤ Nat.card ↥⁅vPlus L T, liftCore α (FLc.QI 4 {3})⁆ := by
   have : Finite (Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2))) :=
-    Nat.finite_of_card_ne_zero (by rw [FLc.card_X_ext4]; norm_num)
-  rw [show (64 : ℕ) = 2 ^ 6 by norm_num, ← FLc.card_X_ext4]
+    Nat.finite_of_card_ne_zero (by rw [B513N.card_wedge4]; norm_num)
+  rw [show (64 : ℕ) = 2 ^ 6 by norm_num, ← B513N.card_wedge4]
   refine card_le_comm D₀ (P := (perfectCore (FLc.QI 4 {3}) : Set SL4))
     (fun g hg => exists_mem_Y h hαs hαv hg) (closure_eq_top_of_wedge fun k => ?_)
   fin_cases k

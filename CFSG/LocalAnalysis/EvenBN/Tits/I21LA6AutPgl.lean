@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.L2.Transport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylow
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoDefs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,21 +18,12 @@ section SupZpowers
 
 variable {Y : Type*} [Group Y] (J : Subgroup Y) [J.Normal] {t : Y}
 
-theorem pglP_mem_zpowers {z : Y} (ht2 : t * t = 1) (hz : z ∈ zpowers t) : z = 1 ∨ z = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hz
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht2
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem pglP_mem_sup {x : Y} (ht2 : t * t = 1) :
     x ∈ J ⊔ zpowers t ↔ x ∈ J ∨ ∃ j ∈ J, x = j * t := by
   rw [mem_sup_of_normal_left]
   constructor
   · rintro ⟨y, hy, z, hz, rfl⟩
-    rcases pglP_mem_zpowers ht2 hz with rfl | rfl
+    rcases mem_zpowers_involution ht2 hz with rfl | rfl
     · left
       simpa using hy
     · right
@@ -65,7 +59,7 @@ theorem pglP_card_sup [Finite Y] (ht2 : t * t = 1) (htJ : t ∉ J) :
   have hinf : J ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff_forall]
     rintro x ⟨hxJ, hxz⟩
-    rcases pglP_mem_zpowers ht2 hxz with rfl | rfl
+    rcases mem_zpowers_involution ht2 hxz with rfl | rfl
     · rfl
     · exact absurd hxJ htJ
   have hrel : J.relIndex (J ⊔ zpowers t) = 2 := by
@@ -192,23 +186,14 @@ theorem pglP_iso {Y : Type*} [Group Y] [Finite Y] (J : Subgroup Y) [J.Normal] {t
   exact ⟨(MulEquiv.ofBijective ρP hbij).trans
     (MonoidHom.ofInjective (innDiagHom_injective eK)).symm⟩
 
-theorem pglP_finite (F : Type) [Field F] [Finite F] : Finite (PGL2 F) :=
-  Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective
-
 theorem pglP_card_pgl {F : Type} [Field F] [Finite F] (hF : Nat.card F = 9) :
     Nat.card (PGL2 F) = 720 := by
   rw [pgl2_card_formula, hF]
   norm_num
 
-theorem pglP_factorization_720 : (720 : ℕ).factorization 2 = 4 := by
-  rw [show (720 : ℕ) = 2 ^ 4 * 45 by norm_num,
-    Nat.factorization_mul_apply_of_coprime ((by decide : Nat.Coprime 2 45).pow_left 4),
-    Nat.factorization_pow_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by decide : ¬ 2 ∣ 45), Nat.add_zero]
-
 theorem pglP_card_sylow {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 720)
     (S : Sylow 2 G) : Nat.card S = 16 := by
-  rw [S.card_eq_multiplicity, hG, pglP_factorization_720]
+  rw [S.card_eq_multiplicity, hG, factorization_720]
   norm_num
 
 theorem pglP_sylow_dihedral {F : Type} [Field F] [Finite F] (hF : Nat.card F = 9)
@@ -241,7 +226,7 @@ theorem pglP_dihedral_of_le {Y : Type*} [Group Y] {P : Subgroup Y} {F : Type} [F
     rw [card_map_of_injective Φ.injective, ← hD]
     exact Nat.card_congr (subgroupOfEquivOfLe hDP).toEquiv
   let S : Sylow 2 (PGL2 F) :=
-    Sylow.ofCard D' (by rw [hD', pglP_card_pgl hF, pglP_factorization_720]; norm_num)
+    Sylow.ofCard D' (by rw [hD', pglP_card_pgl hF, factorization_720]; norm_num)
   obtain ⟨ψ⟩ := pglP_sylow_dihedral hF S
   exact ⟨((subgroupOfEquivOfLe hDP).symm.trans (Φ.subgroupMap (D.subgroupOf P))).trans ψ⟩
 

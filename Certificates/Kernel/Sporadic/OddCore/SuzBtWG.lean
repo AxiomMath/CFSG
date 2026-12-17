@@ -10,6 +10,8 @@ import CFSG.Certificates.Kernel.Spor.BTupISound
 import CFSG.Certificates.Kernel.HeFixKFix
 import Mathlib.Tactic.DefEqTransformations
 import Mathlib.Tactic.Group
+import CFSG.Init.Core
+import CFSG.Init.Prelude
 
 public section
 
@@ -87,7 +89,7 @@ theorem fixedCard_cnt {x : Equiv.Perm (Fin 1782)} {f : Nat → Nat}
       rw [← hf ⟨p, hp⟩]
       exact Nat.beq_eq.mp hb
   unfold fxN
-  rw [fixedCard_eq_filter, ← Finset.card_map Fin.valEmbedding, hm, ← btCntN_eq]
+  rw [CFSG.Sporadic.SuzRecog.SuzL34Cert.fixedCard_eq_card_filter, ← Finset.card_map Fin.valEmbedding, hm, ← btCntN_eq]
 
 theorem bad_iff {y : Equiv.Perm (Fin 1782)} (hy : y ∈ invE 1) {f : Nat → Nat}
     (hf : ∀ p : Fin 1782, f p = y p) : bad f = true ↔
@@ -99,8 +101,8 @@ theorem bad_iff {y : Equiv.Perm (Fin 1782)} (hy : y ∈ invE 1) {f : Nat → Nat
   have hid : ∀ p : Fin 1782, (p : Nat) = (1 : Equiv.Perm (Fin 1782)) p := fun _ => rfl
   have hyy := Subgroup.mul_mem _ hy hy
   unfold bad
-  rw [SuzBtFG.bAnd_iff, SuzBtFG.bAnd_iff, SuzBtFG.bAnd_iff, SuzBtFG.bAnd_iff,
-    SuzBtFG.not_true_iff, SuzBtFG.not_true_iff, Nat.beq_eq, Nat.beq_eq, ← fixedCard_cnt hf,
+  rw [CFSG.band_true, CFSG.band_true, CFSG.band_true, CFSG.band_true,
+    Bool.not_iff_not, Bool.not_iff_not, Nat.beq_eq, Nat.beq_eq, ← fixedCard_cnt hf,
     ← fixedCard_cnt (f := fun p => f (pW p)) hfw]
   constructor
   · rintro ⟨h2, h1, hw, h3, h4⟩
@@ -134,7 +136,7 @@ theorem sq11 {x : Equiv.Perm (Fin 1782)} (hx : x ∈ V0) :
     rw [hxk, hxk, Equiv.Perm.mul_apply]
   have h := CFSG.KS.Raw.Orb.allN_iff.1 kSq k hk
   unfold inT11 at h
-  obtain ⟨q, hq, hqe⟩ := exists_of_not_allN_not h
+  obtain ⟨q, hq, hqe⟩ := SporSch.CF67K.sylK_exists h
   obtain ⟨g, hg, hgq⟩ := pT hq
   rcases SuzBtFG.bOr_iff.1 hqe with hc | hc
   · left
@@ -169,8 +171,8 @@ theorem rt11 {x : Equiv.Perm (Fin 1782)} (hx : x ∈ V0) (h2 : x * x = wP) :
       true := by
     refine e3_iff.2 fun t => ?_
     rw [hxk, hxk, hpW, ← Equiv.Perm.mul_apply, h2]
-  rw [SuzBtFG.bIf_true hc] at h
-  obtain ⟨q, hq, hqe⟩ := exists_of_not_allN_not h
+  rw [CFSG.q125bIfT hc] at h
+  obtain ⟨q, hq, hqe⟩ := SporSch.CF67K.sylK_exists h
   obtain ⟨g, hg, hgq⟩ := pT hq
   rcases SuzBtFG.bOr_iff.1 hqe with hc1 | hc1
   · left
@@ -213,23 +215,23 @@ theorem bad_of {a : Equiv.Perm (Fin 1782)} (ha : a ∈ V0) (h2 : a * a = 1) (h1 
   have ham := (mem_V0_iff.1 ha).2
   rintro (hT | ⟨t, ht, he⟩)
   · obtain ⟨q, hq, hgq⟩ := pTinv hT
-    have h := (SuzBtFG.bAnd_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kD q hq)).1
+    have h := (CFSG.band_true.1 (CFSG.KS.Raw.Orb.allN_iff.1 kD q hq)).1
     have hfa : ∀ p : Fin 1782, pg 11 (mask 11) (SuzC1ET.T q) (pg 11 (mask 11)
         (SuzC1EG.decK lam0Dec) p) = a p := fun p => by
       rw [hL, hgq, Equiv.Perm.mul_apply, Equiv.Perm.inv_def, Equiv.symm_apply_apply]
-    exact SuzBtFG.not_true_iff.1 h ((bad_iff ham hfa).2 ⟨h2, h1, hw, hf, hfw⟩)
+    exact Bool.not_iff_not.1 h ((bad_iff ham hfa).2 ⟨h2, h1, hw, hf, hfw⟩)
   · obtain ⟨q, hq, hgq⟩ := pTinv ht
     have hae : a = wP * t * decPerm lam0Dec := by rw [← he, inv_mul_cancel_right]
-    have h := (SuzBtFG.bAnd_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kD q hq)).2
+    have h := (CFSG.band_true.1 (CFSG.KS.Raw.Orb.allN_iff.1 kD q hq)).2
     have hfa : ∀ p : Fin 1782, pW (pg 11 (mask 11) (SuzC1ET.T q) (pg 11 (mask 11)
         (SuzC1EG.decK lam0Dec) p)) = a p := fun p => by
       rw [hL, hgq, hpW, hae, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
-    exact SuzBtFG.not_true_iff.1 h ((bad_iff ham hfa).2 ⟨h2, h1, hw, hf, hfw⟩)
+    exact Bool.not_iff_not.1 h ((bad_iff ham hfa).2 ⟨h2, h1, hw, hf, hfw⟩)
 
 theorem a_facts : decPerm aDec ∈ V0 ∧ decPerm aDec * decPerm aDec = 1 ∧ decPerm aDec ≠ 1 ∧
     decPerm aDec ≠ wP ∧ fixedCard (decPerm aDec) = 42 ∧ fixedCard (decPerm aDec * wP) = 42 := by
   have h := kA
-  rw [SuzBtFG.bAnd_iff, SuzBtFG.bAnd_iff] at h
+  rw [CFSG.band_true, CFSG.band_true] at h
   obtain ⟨hc, -, hb⟩ := h
   have hf1 : ∀ p : Fin 1782, pg 11 (mask 11) (SuzC1EG.decK aDec) (pW p) =
       (decPerm aDec * wP) p := fun p => by
@@ -242,7 +244,7 @@ theorem a_facts : decPerm aDec ∈ V0 ∧ decPerm aDec * decPerm aDec = 1 ∧ de
 
 theorem lam_facts : decPerm lam0Dec ∈ V0 ∧ decPerm lam0Dec * decPerm lam0Dec = wP := by
   have h := kL
-  rw [SuzBtFG.bAnd_iff] at h
+  rw [CFSG.band_true] at h
   obtain ⟨hc, hs⟩ := h
   have hf1 : ∀ p : Fin 1782, pg 11 (mask 11) (SuzC1EG.decK lam0Dec) (pW p) =
       (decPerm lam0Dec * wP) p := fun p => by

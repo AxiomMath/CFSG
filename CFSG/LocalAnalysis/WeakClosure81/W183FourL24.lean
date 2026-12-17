@@ -14,6 +14,9 @@ import CFSG.LocalAnalysis.WeakClosure81.W183L313
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC6R2
 
 public section
 
@@ -29,38 +32,6 @@ variable {G : Type} [Group G] [Finite G]
 section Certified
 
 
-private theorem w183four24_card_psl_2_2_2 {X : Type} [Group X] (h : IsL2 X 2) :
-    Nat.card X = 60 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_four
-    (CFSG.Blueprint.LieModel.statedClassicalModel h (by decide))
-
-private theorem w183four24_card_psu_3_2_2 {X : Type} [Group X] (h : IsU3 X 2) :
-    Nat.card X = 62400 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_four
-    (CFSG.Blueprint.LieModel.statedClassicalModel h (by decide))
-
-private theorem w183four24_nonab_of_simple_of_card {X : Type} [Group X] (hs : IsSimpleGroup X)
-    {n : ℕ} (hcard : Nat.card X = n) (hn : ¬ n.Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hnab
-  have hcomm : IsMulCommutative X := IsMulCommutative.of_comm (fun a b => by
-    by_contra hab
-    exact hnab ⟨a, b, hab⟩)
-  let : IsMulCommutative X := hcomm
-  have hp : (Nat.card X).Prime := CommGroup.is_simple_iff_prime_card.mp hs
-  rw [hcard] at hp
-  exact hn hp
-
-private theorem w183four24_simple_nonab_of_shape {X : Type} [Group X]
-    (h : IsL2 X 2 ∨ IsU3 X 2) :
-    IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a := by
-  rcases h with h2 | h3
-  · have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h2
-    exact ⟨hs, w183four24_nonab_of_simple_of_card hs (w183four24_card_psl_2_2_2 h2)
-      (by norm_num)⟩
-  · have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h3
-    exact ⟨hs, w183four24_nonab_of_simple_of_card hs (w183four24_card_psu_3_2_2 h3)
-      (by norm_num)⟩
-
 omit [Finite G] in
 theorem w183four24_three_dvd (_hO : LieOrderFormulasInput) {K L : Subgroup G}
     (hX : HasQuotShape L (K : Set G) (fun X _ => IsL2 X 2 ∨ IsU3 X 2)) :
@@ -73,9 +44,9 @@ theorem w183four24_three_dvd (_hO : LieOrderFormulasInput) {K L : Subgroup G}
   rw [Subgroup.relIndex, ← hker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hs,
     Subgroup.card_top]
   rcases hP with h2 | h3
-  · rw [w183four24_card_psl_2_2_2 h2]
+  · rw [wcgapsl_card_of_isL2 h2]
     norm_num
-  · rw [w183four24_card_psu_3_2_2 h3]
+  · rw [w183_card_isU3_two h3]
     norm_num
 
 theorem w183four_conj_cases_of_dvd (h210 : Asch2_10)

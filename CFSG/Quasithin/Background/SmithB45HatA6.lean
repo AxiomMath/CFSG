@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.SmithB45HatA6Six
 public import CFSG.Quasithin.Background.SmithB45HatA6Out
 public import CFSG.Quasithin.Background.SmithB42HatA6Off
 public import CFSG.Quasithin.Background.SmithB45Families
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -124,7 +125,7 @@ theorem false_of_invol (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L) (hP : B42T
     · exact s.2
   have hEe : IsElemAbelian2 E := isElemAbelian2_closure_pair (congrArg Subtype.val ht2)
     (congrArg Subtype.val hs2) (congrArg Subtype.val hts)
-  have hE4 : Nat.card E = 4 := card_closure_pair_eq_four (congrArg Subtype.val ht2)
+  have hE4 : Nat.card E = 4 := w183k3_card_closure_pair (congrArg Subtype.val ht2)
     (congrArg Subtype.val hs2) (congrArg Subtype.val hts) (fun h => ht1 (Subtype.ext h))
     (fun h => hs1 (Subtype.ext h)) (fun h => hst (Subtype.ext h))
   have hzs : Subgroup.zpowers (s : MulAut V) =
@@ -132,13 +133,13 @@ theorem false_of_invol (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L) (hP : B42T
     rw [MonoidHom.map_zpowers, hs]
     rfl
   have hidxs : (fixV (Subgroup.zpowers (s : MulAut V))).index ≤ 4 := by
-    rw [hzs, index_fixV_map_conj]
+    rw [hzs, B45Exc.HSRu.index_fixV_map_conj]
     exact hidx
   have hle : fixV (Subgroup.zpowers (t : MulAut V)) ⊓ fixV (Subgroup.zpowers (s : MulAut V)) ≤
       fixV E := by
     rintro w ⟨h1, h2⟩
     rw [hE, mem_fixV_closure_pair]
-    exact ⟨HatA6.mem_fixV_zpowers_iff.1 h1, HatA6.mem_fixV_zpowers_iff.1 h2⟩
+    exact ⟨Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 h1, Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 h2⟩
   have hidxE : (fixV E).index ≤ 16 := by
     calc (fixV E).index ≤ (fixV (Subgroup.zpowers (t : MulAut V)) ⊓
           fixV (Subgroup.zpowers (s : MulAut V))).index := Subgroup.index_antitone hle
@@ -197,9 +198,9 @@ theorem false_of_inverts (hHyp : B4Hyp G L) (hcard : Nat.card V = 2 ^ 12)
     ext v
     constructor
     · intro hv
-      exact ⟨fun b hb => hv b (hB₀B hb), (HatA6.mem_fixV_zpowers_iff).2 (hv t htA)⟩
+      exact ⟨fun b hb => hv b (hB₀B hb), (Vol2.Ch10.SecB.KL7.mem_fixV_zp).2 (hv t htA)⟩
     · rintro ⟨hv0, hvt⟩ b hb
-      have hvt' : t v = v := (HatA6.mem_fixV_zpowers_iff).1 hvt
+      have hvt' : t v = v := (Vol2.Ch10.SecB.KL7.mem_fixV_zp).1 hvt
       by_cases hb0 : b ∈ B₀
       · exact hv0 b hb0
       · have ht22 : t * t = 1 := by rw [← pow_two]; exact hAe.2 t htA

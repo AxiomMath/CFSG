@@ -4,6 +4,7 @@ public import CFSG.Open.QTFaithfulEmptyTauCeti
 public import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.Adapters.ClassicalCatalogReverse
 public import CFSG.Adapters.ExceptionalCatalogReverse
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

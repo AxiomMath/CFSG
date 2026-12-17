@@ -9,6 +9,8 @@ public import CFSG.Quasithin.EmptyFaithful.R3c2Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Families
 public import CFSG.Quasithin.EmptyFaithful.S146xB2Cmp
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
 
 public section
 
@@ -64,21 +66,10 @@ theorem mem_cComp_normalizer_of_isComponentIn {W K : Subgroup G}
       _ = (n : G) * (c * ((n : G)⁻¹ * w * n)) * (n : G)⁻¹ := by rw [h1]
       _ = (n : G) * c * (n : G)⁻¹ * w := by group
   refine ⟨ne_bot_of_mem_cComp hKc, perfect_of_mem_cComp hKc,
-    A3.subnormal_trans (subnormal_of_mem_cComp hKc) (A3.subnormal_of_normal hCN hCnorm), ?_⟩
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (subnormal_of_mem_cComp hKc) (A3.subnormal_of_normal hCN hCnorm), ?_⟩
   intro K' hK'K hK'ne hK'perf hK'sub
   exact hKc.2.2.2 K' hK'K hK'ne hK'perf
     (A3.subnormal_of_le_of_le hK'sub (hK'K.le.trans (le_of_mem_cComp hKc)) hCN)
-
-omit [Finite G] in
-theorem pCoreOf_normalizer_ne_bot {W : Subgroup G} (hW : IsPGroup 2 W) (hW1 : W ≠ ⊥) :
-    pCoreOf 2 (Subgroup.normalizer (W : Set G)) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro h
-  apply hW1
-  have hle : W ≤ pCoreOf 2 (Subgroup.normalizer (W : Set G)) :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hW
-  rw [h] at hle
-  exact le_bot_iff.1 hle
 
 theorem false_of_three_le {W K X : Subgroup G} (hKW : K ≤ Subgroup.centralizer (W : Set G))
     (hXN : X ≤ Subgroup.normalizer (W : Set G)) (hX3 : Nat.card X = 3)
@@ -222,12 +213,6 @@ theorem false_of_hat (hF318 : A318Facts) (h36 : A36ForSQTK) (h38 : A38ForSQTK)
   · obtain ⟨s, q, x, hsl, -⟩ := h3
     exact hnSL s q (IsSLEps3.of_mulEquiv eS hsl)
 
-omit [Finite G] in
-theorem isSimpleGroup_of_center_eq_bot {K : Subgroup G} (hKq : CFSG.IsQuasisimple ↥K)
-    (hZ : Subgroup.center ↥K = ⊥) : IsSimpleGroup ↥K := by
-  have := hKq.2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-
 theorem Facts.comp_type_core
     (hF : Facts G T L V U z) (hinv : InvolFact1248) (h68 : E6.E68Stmt)
     (hlist : Lemma115_3_List) (hF318 : A318Facts) (h36 : A36ForSQTK) (h38 : A38ForSQTK)
@@ -271,7 +256,7 @@ theorem Facts.comp_type_core
     omega
   have hSQ : SQTKGroup ↥(Subgroup.normalizer (W : Set G)) :=
     sqtkGroup_of_pCoreOf_ne_bot hyp.qtke hyp.simple hyp.nonabelian
-      (pCoreOf_normalizer_ne_bot (hV2.to_le hWV) hΓ.2.1)
+      (Vol2.Ch10.SecB.pCoreOf_normalizer_ne_bot' (hV2.to_le hWV) hΓ.2.1)
   have hKc := mem_cComp_normalizer_of_isComponentIn hK
   have hKq : CFSG.IsQuasisimple ↥K := BenderBranch.isQuasisimple_of_isComponentIn hK
   have hKW : K ≤ Subgroup.centralizer (W : Set G) := hK.1
@@ -298,13 +283,13 @@ theorem Facts.comp_type_core
       · exact h
       · omega
     have hZ1 := hKG1 G K z hKq hpsl hZ hcases
-    have hs := isSimpleGroup_of_center_eq_bot hKq hZ1
+    have hs := EvenSporadicStandard.HSStd.Prop13.isSimpleGroup_of_center_eq_bot hKq hZ1
     have eK : ↥K ≃* (↥K ⧸ Subgroup.center ↥K) :=
       ((QuotientGroup.quotientMulEquivOfEq hZ1).trans QuotientGroup.quotientBot).symm
     have h32 : CFSG.Assembly.LowTwoRank.StatedClassicalModel ↥K .PSL 3 2 1 :=
       IsPSL.of_mulEquiv eK.symm hpsl
     refine ⟨hs, 7, ⟨by norm_num, Or.inr ⟨3, by norm_num, by norm_num⟩⟩,
-      Vol2Native.statedClassicalModel_psl_two_seven_of_three_two h32⟩
+      StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two h32⟩
   ·
     have hn : n = 1 := by
       rcases hab with ⟨-, ⟨h2n, -⟩ | ⟨h1, -⟩⟩ | ⟨-, -, -, -, hcyc⟩
@@ -335,7 +320,7 @@ theorem Facts.comp_type_core
   ·
     rcases hmod5 with ⟨p, hp, hpsl⟩ | h33 | he
     · have hLie : LieModel ↥K .PSL 2 p 1 := Or.inl ⟨by decide, hpsl⟩
-      exact ⟨CFSG.Timmesfeld.isSimpleGroup_of_lieModel hLie, p, hp, hpsl⟩
+      exact ⟨Evidence.isSimpleGroup_of_lieModel hLie, p, hp, hpsl⟩
     · exact (hexcl (MulEquiv.refl ↥K) (hKG2 ↥K h33)).elim
     · exact (hexcl (MulEquiv.refl ↥K) (hKF.m11 ↥K he)).elim
 
@@ -466,7 +451,7 @@ theorem false_of_Y (hev : CFSG.Open.evenRank G ≤ 2) {U Y K : Subgroup G} (hU2 
   have hQH : Q ≤ Subgroup.normalizer (U : Set G) :=
     (Subgroup.zpowers_le.2 hwC).trans (Subgroup.centralizer_le_normalizer _)
   have h1 := le_pRank_of_commute_of_inf_eq_bot' Nat.prime_three hEab hQab hcomm hEQ hE9 hQ3 hEH hQH
-  have h2 := A1b.pRank_le_evenRank Nat.prime_three (by norm_num)
+  have h2 := RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num)
     (⟨U, hU1, hU2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (U : Set G)))
   omega
 

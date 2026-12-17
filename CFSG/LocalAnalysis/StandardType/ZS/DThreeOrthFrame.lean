@@ -7,6 +7,9 @@ public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.Fischer.Classification.Defs
 public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,12 +27,6 @@ private def frameVec {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 private noncomputable def frameTransvection {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     {Q : QuadraticForm (ZMod 2) V} (v : V) : TauCeti.QuadraticMap.orthogonalGroup Q :=
   ⟨reflect Q v, reflect_mem_orthogonalGroup Q v⟩
-
-private theorem add_self_eq_zero_of_zmodTwo {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    (x : V) :
-    x + x = 0 := by
-  have htwo : (2 : ZMod 2) = 0 := by decide
-  rw [← two_smul (ZMod 2) x, htwo, zero_smul]
 
 private theorem quad_smul_eq_zero {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     {Q : QuadraticForm (ZMod 2) V} {v : V} (h : Q v = 0) (a : ZMod 2) :
@@ -71,7 +68,7 @@ private theorem frameVec_add_frameVec {V : Type} [AddCommGroup V] [Module (ZMod 
     frameVec x f bits i + frameVec x f bits j =
       (bits i 0 + bits j 0) • f 0 + (bits i 1 + bits j 1) • f 1 +
         (bits i 2 + bits j 2) • f 2 := by
-  have hxx : x + x = 0 := add_self_eq_zero_of_zmodTwo x
+  have hxx : x + x = 0 := add_self_V x
   have h1 : frameVec x f bits i + frameVec x f bits j =
       (x + x) + ((bits i 0 • f 0 + bits j 0 • f 0) +
         (bits i 1 • f 1 + bits j 1 • f 1) +
@@ -169,7 +166,7 @@ private theorem list_prod_frameTransvection_apply {V : Type} [AddCommGroup V] [M
   | nil => simp
   | cons v l ih =>
     rw [List.map_cons, List.prod_cons, mul_apply_eq_comp,
-      reflect_apply_of_map_eq_one (hQ v (by simp))]
+      LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one (hQ v (by simp))]
     have hvnot : v ∉ l := List.Nodup.notMem hnd
     have hndtail : l.Nodup := List.Nodup.of_cons hnd
     rw [ih (fun u hu => hQ u (by simp [hu]))
@@ -196,11 +193,11 @@ private theorem frameTransvection_injective {V : Type} [AddCommGroup V] [Module 
   have hyi : ((frameTransvection (Q := Q) (w i) : TauCeti.QuadraticMap.orthogonalGroup Q) :
       V ≃ₗ[ZMod 2] V) y = y + w i := by
     change reflect Q (w i) y = y + w i
-    rw [reflect_apply_of_map_eq_one (hQw i), hpy i, one_smul]
+    rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one (hQw i), hpy i, one_smul]
   have hyj : ((frameTransvection (Q := Q) (w j) : TauCeti.QuadraticMap.orthogonalGroup Q) :
       V ≃ₗ[ZMod 2] V) y = y + w j := by
     change reflect Q (w j) y = y + w j
-    rw [reflect_apply_of_map_eq_one (hQw j), hpy j, one_smul]
+    rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one (hQw j), hpy j, one_smul]
   have hsum' : y + w i = y + w j := by rw [← hyi, ← hyj, hcoe]
   exact hdistinct (add_left_cancel hsum')
 
@@ -608,7 +605,7 @@ private theorem plus_frame_forms {m : ℕ} (hm3 : 3 ≤ m) (i3 i4 : Fin m) (h34 
       qPlus_plusCy i3 i4 h34]
     decide
 
-private theorem exists_scalarFrame_plus_aux {m : ℕ} (hm : 5 ≤ m)
+public theorem exists_scalarFrame_plus_aux {m : ℕ} (hm : 5 ≤ m)
     {Q : QuadraticForm (ZMod 2) (Fin (2 * m) → ZMod 2)}
     (b : Module.Basis (Fin m ⊕ Fin m) (ZMod 2) (Fin (2 * m) → ZMod 2))
     (hb : ∀ v, Q v = CFSG.Open.GLAQPlus (ZMod 2) m (b.equivFun v)) :
@@ -665,15 +662,6 @@ private theorem exists_scalarFrame_plus_aux {m : ℕ} (hm : 5 ≤ m)
     exact hk
   exact scalarFrame_of_frameVec w y hQw horth hpy hQy hdistinct
     (by dsimp only [w]; exact sum_frameVec bits sum_frameBits)
-
-theorem exists_scalarFrame_reflClass_plus {m : ℕ} (hm : 5 ≤ m)
-    {Q : QuadraticForm (ZMod 2) (Fin (2 * m) → ZMod 2)}
-    (b : Module.Basis (Fin m ⊕ Fin m) (ZMod 2) (Fin (2 * m) → ZMod 2))
-    (hb : ∀ v, Q v = CFSG.Open.GLAQPlus (ZMod 2) m (b.equivFun v)) :
-    ∃ (d : Fin 8 → TauCeti.QuadraticMap.orthogonalGroup Q)
-      (e : TauCeti.QuadraticMap.orthogonalGroup Q),
-      ScalarFrame (reflClass Q) d e ∧ ∀ i, ¬ Commute e (d i) :=
-  exists_scalarFrame_plus_aux hm b hb
 
 private def minusIdxZero {m : ℕ} (hm : 0 < m) : Fin m := ⟨0, hm⟩
 
@@ -785,7 +773,7 @@ private theorem minus_frame_forms {m : ℕ} (hm : 4 ≤ m)
       qMinus_minusCy hm3]
     decide
 
-private theorem exists_scalarFrame_minus_aux {m : ℕ} (hm : 4 ≤ m)
+public theorem exists_scalarFrame_minus_aux {m : ℕ} (hm : 4 ≤ m)
     {Q : QuadraticForm (ZMod 2) (Fin (2 * m) → ZMod 2)}
     (b : Module.Basis (CFSG.Open.GLAMinusIdx (m - 1)) (ZMod 2) (Fin (2 * m) → ZMod 2))
     (hb : ∀ v, Q v = CFSG.Open.GLAQMinus (m - 1) (1 : ZMod 2) 1 (b.equivFun v)) :
@@ -838,14 +826,5 @@ private theorem exists_scalarFrame_minus_aux {m : ℕ} (hm : 4 ≤ m)
     exact hk
   exact scalarFrame_of_frameVec w y hQw horth hpy hQy hdistinct
     (by dsimp only [w]; exact sum_frameVec bits sum_frameBits)
-
-theorem exists_scalarFrame_reflClass_minus {m : ℕ} (hm : 4 ≤ m)
-    {Q : QuadraticForm (ZMod 2) (Fin (2 * m) → ZMod 2)}
-    (b : Module.Basis (CFSG.Open.GLAMinusIdx (m - 1)) (ZMod 2) (Fin (2 * m) → ZMod 2))
-    (hb : ∀ v, Q v = CFSG.Open.GLAQMinus (m - 1) (1 : ZMod 2) 1 (b.equivFun v)) :
-    ∃ (d : Fin 8 → TauCeti.QuadraticMap.orthogonalGroup Q)
-      (e : TauCeti.QuadraticMap.orthogonalGroup Q),
-      ScalarFrame (reflClass Q) d e ∧ ∀ i, ¬ Commute e (d i) :=
-  exists_scalarFrame_minus_aux hm b hb
 
 end CFSG.StandardType.ZS

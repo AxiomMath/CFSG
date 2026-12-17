@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDiag
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -358,9 +359,6 @@ theorem twist_ne_one (σ : F ≃+* F) (ε : Bool) {x : F} (hx : x ≠ 1) : twist
     apply σ.injective
     rw [inv_eq_one.mp h, map_one]
 
-theorem det_ne_zero_gl (A : GL (Fin 3) F) : (A : Matrix (Fin 3) (Fin 3) F).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det _).mp A.isUnit).ne_zero
-
 theorem isDiag_of_fix {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (A : GL (Fin 3) F) (σ : F ≃+* F)
     (ε : Bool) {ζ : F} (hζ0 : ζ ≠ 0) (hζ : ζ ^ p = 1) (hζ1 : ζ ≠ 1)
     (h₁ : stdAut A σ ε (proj 3 F (tor₁ ζ hζ0)) = proj 3 F (tor₁ ζ hζ0))
@@ -370,7 +368,7 @@ theorem isDiag_of_fix {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (A : GL (Fin 3) F
   obtain ⟨d₂, hd₂, e₂⟩ := intertwine_of_fix A σ ε ζ 1 ζ⁻¹ (by field_simp) h₂
   rw [twist_inv, twist_one] at e₁ e₂
   exact (eq_diag_of_intertwine hp hp3 hζ hζ1 (twist_pow σ ε hζ) (twist_ne_one σ ε hζ1)
-    (det_ne_zero_gl A) hd₁ hd₂ e₁ e₂).2
+    (det_ne_zero_GL A) hd₁ hd₂ e₁ e₂).2
 
 
 @[expose] def twU (σ : F ≃+* F) (ε : Bool) (u : Fˣ) : Fˣ :=
@@ -428,17 +426,6 @@ theorem conj_of_fix [Finite F] {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (α : Mu
 
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation)
 
-theorem slConjugation_of_mem_scalars (y : GL (Fin 3) F) {w : SpecialLinearGroup (Fin 3) F}
-    (hw : w ∈ scalars 3 F) : slConjugation 3 F y w = w := by
-  obtain ⟨c, -, hc⟩ := mem_scalars.mp hw
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation]
-  have : Matrix.SpecialLinearGroup.toGL w = GeneralLinearGroup.scalar (Fin 3) c := by
-    apply Units.ext
-    exact hc
-  rw [this, ← Matrix.GeneralLinearGroup.scalar_commute]
-  group
-
 theorem slConjugation_eq_self {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (y : GL (Fin 3) F)
     (s : SpecialLinearGroup (Fin 3) F) (hs : (proj 3 F s) ^ p = 1)
     (hy : conjAut 3 F y (proj 3 F s) = proj 3 F s) : slConjugation 3 F y s = s := by
@@ -458,7 +445,7 @@ theorem slConjugation_eq_self {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (y : GL (
       _ = z⁻¹ * (z * g) * z⁻¹ := by rw [hzc g]
       _ = g * z⁻¹ := by group
   have hcomm : Commute s z⁻¹ := (hzinv s).symm
-  have h1 : slConjugation 3 F y (s ^ p) = s ^ p := slConjugation_of_mem_scalars y hsp
+  have h1 : slConjugation 3 F y (s ^ p) = s ^ p := Quasithin.H13.NQCat.CartanL3.slConjugation_of_mem_scalars y hsp
   rw [map_pow, ← hX, hXs, hcomm.mul_pow] at h1
   have h2 : (z⁻¹) ^ p = 1 := by
     have := h1
@@ -540,14 +527,6 @@ theorem isDiag_of_slConjugation_eq {τ : Fˣ} (hτ3 : τ ^ 3 = 1) (hτ1 : τ ≠
   · exact absurd rfl hij
 
 
-theorem pow_three_eq_one_of_mem_scalars {w : SpecialLinearGroup (Fin 3) F}
-    (hw : w ∈ scalars 3 F) : w ^ 3 = 1 := by
-  obtain ⟨c, hc3, hc⟩ := mem_scalars.mp hw
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, hc, ← map_pow, Matrix.SpecialLinearGroup.coe_one]
-  have : (c : F) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hc3, Units.val_one]
-  rw [this, map_one]
-
 theorem eq_diagonal_of_isDiag {s : SpecialLinearGroup (Fin 3) F}
     (hdiag : ∀ i j, i ≠ j → (s : Matrix (Fin 3) (Fin 3) F) i j = 0) :
     (s : Matrix (Fin 3) (Fin 3) F) = diagonal ![(s : Matrix (Fin 3) (Fin 3) F) 0 0,
@@ -571,7 +550,7 @@ theorem exists_diag_pow_eq_one {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
     rw [← proj_eq_one_iff, map_pow]
     exact hs
   have hs'p : s' ^ p = 1 := by
-    rw [hs', ← pow_mul, mul_comm, pow_mul, pow_mul, pow_three_eq_one_of_mem_scalars hsp, one_pow]
+    rw [hs', ← pow_mul, mul_comm, pow_mul, pow_mul, GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hsp, one_pow]
   have hproj : proj 3 F s' = proj 3 F s := by
     rw [hs', map_pow]
     have : 3 * r = p * (3 * r / p) + 1 := by
@@ -746,15 +725,9 @@ variable {F : Type} [Field F]
 
 open CFSG.RankThree.PartTwo.Sec4 (diagUnits coe_diagUnits diagUnits_mul)
 
-theorem conjAut_scalar (l : Fˣ) :
-    conjAut 3 F (GeneralLinearGroup.scalar (Fin 3) l) = 1 := by
-  unfold conjAut
-  rw [MonoidHom.comp_apply,
-    CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation_scalar, map_one]
-
 theorem conjAut_scalar_mul (l : Fˣ) (y : GL (Fin 3) F) :
     conjAut 3 F (GeneralLinearGroup.scalar (Fin 3) l * y) = conjAut 3 F y := by
-  rw [map_mul, conjAut_scalar, one_mul]
+  rw [map_mul, ASVolI.burnsideF447_conjAut_scalar, one_mul]
 
 
 theorem conj_of_fix_transport [Finite F] {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)

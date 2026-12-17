@@ -102,7 +102,7 @@ theorem CocodeX.of_map (e : V ≃* W) {H : Subgroup (MulAut V)} {t z : V}
     obtain ⟨g, hg, hgt⟩ := h.swap
     rw [← hTV] at hg
     obtain ⟨g', hg', rfl⟩ := hg
-    rw [congrHom_apply_equiv, ← map_mul] at hgt
+    rw [LocalAnalysis.UniquenessCase.PartTwo.S18.e_congrHom_apply, ← map_mul] at hgt
     exact ⟨g', hg', e.injective hgt⟩
   ·
     rw [← hcard, hP]
@@ -150,7 +150,7 @@ theorem CocodeX.of_map (e : V ≃* W) {H : Subgroup (MulAut V)} {t z : V}
     intro r hr hr3 U hU hUc v
     have h1 := h.r_E (congrHom e r) (memO r hr) (hord r hr3) (U.map e.toMonoidHom) (memU U hU)
       (by rwa [hcardU]) (e v)
-    rw [congrHom_apply_equiv, ← map_inv, ← map_mul] at h1
+    rw [LocalAnalysis.UniquenessCase.PartTwo.S18.e_congrHom_apply, ← map_inv, ← map_mul] at h1
     exact (Subgroup.mem_map_iff_mem e.injective).1 h1
   ·
     obtain ⟨A, hA, hAr, hAU⟩ := h.exists_A

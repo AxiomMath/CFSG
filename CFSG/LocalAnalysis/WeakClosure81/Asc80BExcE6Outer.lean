@@ -18,36 +18,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 open CFSG.ComponentClassification.Burgoyne.E2 (e6GraphSign)
 
-private theorem fixed_of_conj_image {G : Type*} [Group G] (ψ β : MulAut G) {a : G}
-    (h : (ψ * β * ψ⁻¹) a = a) : β (ψ.symm a) = ψ.symm a := by
-  have h' : ψ (β (ψ.symm a)) = a := by
-    simpa only [MulAut.mul_apply, MulAut.inv_apply] using h
-  apply ψ.injective
-  rw [h', ψ.apply_symm_apply]
-
-private theorem fixed_of_generators_e6 {G : Type} [Group G] [Finite G] [Finite (MulAut G)]
-    (E : Subgroup (MulAut G))
-    {x : MulAut G} {h : G} (hxE : x ∈ E) (hhE : MulAut.conj h ∈ E)
-    (hx2 : x * x = 1) (hconj2 : MulAut.conj h * MulAut.conj h = 1)
-    (hcomm : x * MulAut.conj h = MulAut.conj h * x)
-    (hxne : x ≠ 1) (hhne : MulAut.conj h ≠ 1) (hne : MulAut.conj h ≠ x)
-    (h4 : Nat.card E = 4) {a : G} (hfixx : x a = a) (hfixh : MulAut.conj h a = a) :
-    ∀ e ∈ E, e a = a := by
-  obtain ⟨hmem, -, -, hcard⟩ :=
-    CFSG.GH74.GLS.Stage1.Main.four_of_invols (u₁ := MulAut.conj h) (u₂ := x)
-      hconj2 hx2 hcomm.symm hhne hxne hne
-  have hEeq : zpowers (MulAut.conj h) ⊔ zpowers x = E :=
-    Subgroup.eq_of_le_of_card_ge
-      (sup_le (zpowers_le.2 hhE) (zpowers_le.2 hxE))
-      (by rw [hcard, h4])
-  intro e he
-  rw [← hEeq] at he
-  rcases hmem e he with rfl | rfl | rfl | rfl
-  · rfl
-  · exact hfixh
-  · exact hfixx
-  · rw [MulAut.mul_apply, hfixx, hfixh]
-
 
 theorem exists_rElement_commute_involution_f4
     {K : Type} [Field K] [Finite K] (hK : ringChar K ≠ 2) {h : ↥(adjointGroup .F4 K)}

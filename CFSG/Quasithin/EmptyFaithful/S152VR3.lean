@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -115,17 +116,13 @@ section E9
 
 variable {Ĝ : Type*} [Group Ĝ]
 
-theorem pow_val_add (c : Ĝ) (hc : c ^ 3 = 1) (x y : ZMod 3) :
-    c ^ (x + y).val = c ^ x.val * c ^ y.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod (x.val + y.val) hc, pow_add]
-
 @[expose] def e9Hom (a b : Ĝ) (hab : Commute a b) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) :
     Multiplicative (ZMod 3 × ZMod 3) →* Ĝ where
   toFun x := a ^ (Multiplicative.toAdd x).1.val * b ^ (Multiplicative.toAdd x).2.val
   map_one' := by simp
   map_mul' x y := by
     simp only [toAdd_mul, Prod.fst_add, Prod.snd_add]
-    rw [pow_val_add a ha, pow_val_add b hb]
+    rw [pow_add_zmod3 a ha, pow_add_zmod3 b hb]
     calc a ^ (Multiplicative.toAdd x).1.val * a ^ (Multiplicative.toAdd y).1.val *
           (b ^ (Multiplicative.toAdd x).2.val * b ^ (Multiplicative.toAdd y).2.val)
         = a ^ (Multiplicative.toAdd x).1.val *

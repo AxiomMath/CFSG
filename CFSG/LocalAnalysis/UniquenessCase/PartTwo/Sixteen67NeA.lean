@@ -36,11 +36,6 @@ namespace Cfg1667Ne
 variable {M V₀ V W₁ W₂ : Subgroup G}
 
 omit [Finite G] in
-private theorem comm_of_mem_of_isElemAbelian {A : Subgroup G} (hA : IsElemAbelian 2 A)
-    {x y : G} (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x :=
-  Subtype.ext_iff.mp (hA.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-omit [Finite G] in
 theorem W₁_le (h : Cfg1667Ne M V₀ V W₁ W₂) : W₁ ≤ V := by
   rw [← h.sup_eq]
   exact le_sup_left
@@ -75,7 +70,7 @@ theorem le_normalizer₀ (h : Cfg1667Ne M V₀ V W₁ W₂) : M ≤ normalizer (
 
 theorem card_V (h : Cfg1667Ne M V₀ V W₁ W₂) : Nat.card V = 16 * Nat.card V₀ := by
   have hcomm : ∀ x ∈ W₁, ∀ y ∈ W₂, x * y = y * x := fun x hx y hy =>
-    comm_of_mem_of_isElemAbelian h.elemAbelian (W₁_le h hx) (W₂_le h hy)
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian h.elemAbelian (W₁_le h hx) (W₂_le h hy)
   have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute W₁ W₂ hcomm).1
   rw [h.sup_eq, h.inf_eq, h.card₁, h.card₂] at hcard
   have hx : Nat.card V * Nat.card V₀ = 16 * Nat.card V₀ * Nat.card V₀ := by
@@ -157,7 +152,7 @@ theorem card_inf_conj_le (h : Cfg1667Ne M V₀ V W₁ W₂) {y : G} (hy : y ∉ 
     E3.conjSubgroup_mono_left y (W₁_le h)
   have hPVy : P ≤ conjSubgroup V y := by rw [hPdef]; exact inf_le_right
   have hcomm : ∀ a ∈ P, ∀ b ∈ conjSubgroup W₁ y, a * b = b * a := fun a ha b hb =>
-    comm_of_mem_of_isElemAbelian (E3.isElemAbelian_conjSubgroup h.elemAbelian y)
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (E3.isElemAbelian_conjSubgroup h.elemAbelian y)
       (hPVy ha) (hWy_le hb)
   have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute P (conjSubgroup W₁ y)
     hcomm).1
@@ -180,9 +175,9 @@ theorem card_inf_conj_le (h : Cfg1667Ne M V₀ V W₁ W₂) {y : G} (hy : y ∉ 
     Nat.card_le_card_of_injective (Subgroup.inclusion hsup_le)
       (Subgroup.inclusion_injective hsup_le)
   have hVysize : Nat.card (conjSubgroup V y) = 16 * Nat.card V₀ := by
-    rw [E3.card_conjSubgroup, card_V h]
+    rw [S153E.card_conjSubgroup153, card_V h]
   have hWysize : Nat.card (conjSubgroup W₁ y) = 4 * Nat.card V₀ := by
-    rw [E3.card_conjSubgroup, h.card₁]
+    rw [S153E.card_conjSubgroup153, h.card₁]
   have hbound : Nat.card P * (4 * Nat.card V₀) ≤ 16 * Nat.card V₀ := by
     calc Nat.card P * (4 * Nat.card V₀) = Nat.card P * Nat.card (conjSubgroup W₁ y) := by
           rw [hWysize]
@@ -200,7 +195,7 @@ theorem card_inf_conj_le (h : Cfg1667Ne M V₀ V W₁ W₂) {y : G} (hy : y ∉ 
 theorem centralizer_le_of_eight_le (h : Cfg1667Ne M V₀ V W₁ W₂) {F : Subgroup G} (hFV : F ≤ V)
     (hF : 8 ≤ Nat.card F) : centralizer (F : Set G) ≤ M := by
   have hcomm : ∀ x ∈ F, ∀ y ∈ W₁, x * y = y * x := fun x hx y hy =>
-    comm_of_mem_of_isElemAbelian h.elemAbelian (hFV hx) (W₁_le h hy)
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian h.elemAbelian (hFV hx) (W₁_le h hy)
   have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute F W₁ hcomm).1
   have hleV : Nat.card (F ⊔ W₁ : Subgroup G) ≤ Nat.card V :=
     Nat.card_le_card_of_injective (Subgroup.inclusion (sup_le hFV (W₁_le h)))
@@ -253,7 +248,7 @@ theorem lt_rMV (h : Cfg1667Ne M V₀ V W₁ W₂) : ((mSub V₀ + 1 : ℕ) : ℕ
           exact Nat.lt_of_not_le hnot8
         exact (Nat.pow_lt_pow_iff_right (by norm_num : 1 < (2 : ℕ))).mp hpow
       calc Nat.card U = 2 ^ k := hk
-        _ ≤ 2 ^ 2 := pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) (by omega : k ≤ 2)
+        _ ≤ 2 ^ 2 := pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) (by omega : k ≤ 2)
         _ = 4 := by norm_num
     have hcardV : Nat.card V = 2 ^ (mSub V₀ + 4) := by
       calc Nat.card V = 16 * Nat.card V₀ := card_V h
@@ -298,22 +293,16 @@ theorem swap (h : Cfg1667Ne M V₀ V W₁ W₂) : Cfg1667Ne M V₀ V W₂ W₁ :
     exact ⟨h2, h1⟩
 
 omit [Finite G] in
-private theorem conjSubgroup_sup (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊔ B) g = conjSubgroup A g ⊔ conjSubgroup B g := by
-  unfold conjSubgroup
-  exact Subgroup.map_sup A B _
-
-omit [Finite G] in
 theorem conj (h : Cfg1667Ne M V₀ V W₁ W₂) (g : G) :
     Cfg1667Ne (conjSubgroup M g) (conjSubgroup V₀ g) (conjSubgroup V g) (conjSubgroup W₁ g)
       (conjSubgroup W₂ g) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact E3.isElemAbelian_conjSubgroup h.elemAbelian g
-  · exact fun hbot => h.ne_bot (conjSubgroup_eq_bot_iff.mp hbot)
-  · simp only [← conjSubgroup_sup, h.sup_eq]
+  · exact fun hbot => h.ne_bot (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.mp hbot)
+  · simp only [← WeakClosure81.nineThree_conj_sup, h.sup_eq]
   · simp only [← E3.conjSubgroup_inf, h.inf_eq]
-  · simp only [E3.card_conjSubgroup, h.card₁]
-  · simp only [E3.card_conjSubgroup, h.card₂]
+  · simp only [S153E.card_conjSubgroup153, h.card₁]
+  · simp only [S153E.card_conjSubgroup153, h.card₂]
   · simp only [← E3.conjSubgroup_normalizer, h.normalizer_eq]
   · simp only [← E3.conjSubgroup_normalizer, h.normalizer₀]
   · exact CFSG.LocalAnalysis.WeakClosure81.isTI_conj h.isTI g
@@ -360,7 +349,7 @@ theorem conj (h : Cfg1667Ne M V₀ V W₁ W₂) (g : G) :
       have hinf : (conjSubgroup V g ⊓ conjSubgroup (conjSubgroup W₁ g) y : Subgroup G)
           = conjSubgroup (V ⊓ conjSubgroup W₁ y') g := by
         rw [hc, ← E3.conjSubgroup_inf]
-      rw [hinf, conjSubgroup_eq_bot_iff]
+      rw [hinf, Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff]
       exact (h.inf_conj_eq_bot y' hy'M).1
     · set y' : G := g * y * g⁻¹ with hy'def
       have hy'M : y' ∉ M := fun hy' => hyM (by
@@ -371,7 +360,7 @@ theorem conj (h : Cfg1667Ne M V₀ V W₁ W₂) (g : G) :
       have hinf : (conjSubgroup V g ⊓ conjSubgroup (conjSubgroup W₂ g) y : Subgroup G)
           = conjSubgroup (V ⊓ conjSubgroup W₂ y') g := by
         rw [hc, ← E3.conjSubgroup_inf]
-      rw [hinf, conjSubgroup_eq_bot_iff]
+      rw [hinf, Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff]
       exact (h.inf_conj_eq_bot y' hy'M).2
   · intro y hyle
     set y' : G := g * y * g⁻¹ with hy'def

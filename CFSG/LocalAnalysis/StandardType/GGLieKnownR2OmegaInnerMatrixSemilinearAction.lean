@@ -61,7 +61,7 @@ theorem exists_semilinear_similitude_of_conjAct {F : Type} [Field F] [CharP F 2]
       have h := congrArg (fun f : MulAut (Om8 F) =>
         ((f (model8 x) : Om8 F) : GL (Fin (2 * 4)) F)) hconj.symm
       exact h
-    rw [← modelEquiv8_apply, congr_apply_apply', modelEquiv8_apply, conjAct_apply,
+    rw [← modelEquiv8_apply, CFSG.mulAut_congr_apply_apply, modelEquiv8_apply, conjAct_apply,
       matrixDerivedConjugation_val] at hα
     have hval : ∀ z : Sp8 F, ((model8 z : Om8 F) : GL (Fin (2 * 4)) F) =
         reindexMatrixEquiv e (Spin.spinMatrix (Spin.quadPlus 4 F) z) := fun z => rfl

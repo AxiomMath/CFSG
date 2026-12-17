@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndingsTransfer
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS28
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,16 +70,6 @@ theorem card_sup_zpowers_le {U : Subgroup G} {t : G} (htt : t * t = 1)
   have h1 := Nat.card_le_card_of_injective F hF
   rwa [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at h1
 
-theorem two_mul_lt_two_pow {f : ℕ} (hf : 3 ≤ f) : 2 * f < 2 ^ f := by
-  induction f, hf using Nat.le_induction with
-  | base => norm_num
-  | succ n hn ih =>
-    have : 2 ≤ 2 ^ n := by
-      calc 2 = 2 ^ 1 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
-    rw [pow_succ]
-    omega
-
 theorem psl2_ending_facts (hGold : Goldschmidt1974) {L : Subgroup G} {f : ℕ} {t : G}
     {T : Subgroup G} (hS : Setting G L f t T) :
     t ∈ T ∧ t * t = 1 ∧ t ∉ T ⊓ L ∧ T ≤ centralizer ({t} : Set G) ∧
@@ -97,7 +92,7 @@ theorem psl2_ending_facts (hGold : Goldschmidt1974) {L : Subgroup G} {f : ℕ} {
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨h, hf, hL, hS2, ht, htC, hTN, hT⟩ := hS
   have hdata := gmsNormalRootData_of_psl2_of_card_sylow_eq_two h hf hL hS2 ht htC hTN hT
-  have hNC := normalizer_zpowers_eq_centralizer_of_involution ht
+  have hNC := normalizer_zpowers_eq_centralizer ht
   have hTH : T ≤ centralizer ({t} : Set G) := hNC ▸ hTN
   have hT' : ∃ P : Sylow 2 (centralizer ({t} : Set G)),
       (P : Subgroup _) = T.subgroupOf (centralizer ({t} : Set G)) := by
@@ -116,7 +111,7 @@ theorem psl2_ending_facts (hGold : Goldschmidt1974) {L : Subgroup G} {f : ℕ} {
   have hV2 : ∀ v ∈ T ⊓ L ⊔ zpowers t, v * v = 1 := fun v hv => by
     rw [← sq]
     exact SteinbergBV.gms_sq_V hdata v hv
-  have hU2 : ∀ u ∈ T ⊓ L, u * u = 1 := fun u hu => hV2 u (mem_sup_left hu)
+  have hU2 : ∀ u ∈ T ⊓ L, u * u = 1 := fun u hu => hV2 u (Subgroup.mem_sup_left hu)
   obtain ⟨⟨K, _, _, _, hKcard, e, -, -, φ, hequiv, -, hker⟩, hVn, hquot, -⟩ :=
     SteinbergBT.gms_normal_root_singer_action_and_weak_closure hdata
   have hcyc : IsCyclic (T ⧸ (T ⊓ L ⊔ zpowers t).subgroupOf T) := (@hquot hVn).1
@@ -181,7 +176,7 @@ theorem psl2_ending_facts (hGold : Goldschmidt1974) {L : Subgroup G} {f : ℕ} {
     have hVcard := card_sup_zpowers_le htt htUn
     rw [hUcard] at hVcard
     have hQ := Nat.le_of_dvd (by omega) hdvd
-    have h2f := two_mul_lt_two_pow hf
+    have h2f := CFSG.two_mul_lt_two_pow hf
     have hpos : 0 < 2 ^ f := by positivity
     calc Nat.card X ≤ Nat.card T := hle
       _ ≤ f * (2 * 2 ^ f) := by rw [hTcard]; exact Nat.mul_le_mul hQ hVcard
@@ -201,8 +196,8 @@ theorem not_conj_of_homocyclic (hGold : Goldschmidt1974) {L : Subgroup G} {f : �
   obtain ⟨-, -, -, -, hU2, -, -, -, hfix, -, -, hK2, h16, -, hTU, hUcard⟩ :=
     psl2_ending_facts hGold hS
   intro y hy hyV hyy g hg
-  obtain ⟨w, hw, τ, hτ, rfl⟩ := exists_mul_eq_of_mem_sup hTW hy
-  have hτV : τ ∉ T ⊓ L ⊔ zpowers t := fun h => hyV (mul_mem (mem_sup_left hw)
+  obtain ⟨w, hw, τ, hτ, rfl⟩ := linodd_mem_sup_decomp hTW hy
+  have hτV : τ ∉ T ⊓ L ⊔ zpowers t := fun h => hyV (mul_mem (Subgroup.mem_sup_left hw)
     ((sup_le (hUW.trans le_sup_left) le_sup_right : T ⊓ L ⊔ zpowers t ≤ W ⊔ zpowers t) h))
   have hq16 := h16 fun h => hτV (h hτ)
   have hτU : ∀ u ∈ T ⊓ L, τ * u * τ⁻¹ ∈ T ⊓ L := fun u hu =>
@@ -310,7 +305,7 @@ theorem false_of_ending (hGold : Goldschmidt1974) {L : Subgroup G} {f : ℕ} {t 
     · exact hu
     · exact absurd (by simpa using mul_mem (inv_mem (hUW hu)) hτW) htW
   have h2 : ∀ u ∈ T ⊓ L, ∃ g : G, g⁻¹ * t * g = u * t := fun u hu =>
-    hconjt _ (mul_mem (mem_sup_left hu) (mem_sup_right (mem_zpowers t))) fun h =>
+    hconjt _ (mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_zpowers t))) fun h =>
       htU (by simpa using mul_mem (inv_mem hu) h)
   obtain ⟨S, hSc⟩ := hSyl
   have hSp : IsPGroup 2 (W ⊔ T : Subgroup G) := hSc ▸ S.isPGroup
@@ -385,16 +380,16 @@ theorem exists_sylow_of_no_involution (hGold : Goldschmidt1974) {L : Subgroup G}
       hinv _ ((mem_normalizer_iff.mp hn x).mp hx) (by
         calc n * x * n⁻¹ * (n * x * n⁻¹) = n * (x * x) * n⁻¹ := by group
           _ = 1 := by rw [hxx]; group)
-    obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup htN hr
+    obtain ⟨w, hw, z, hz, rfl⟩ := linodd_mem_sup_decomp htN hr
     rw [show n * (w * z) * n⁻¹ = (n * w * n⁻¹) * (n * z * n⁻¹) by group]
-    refine mul_mem (hinvol w (mem_sup_left hw) (hWel w hw)) ?_
+    refine mul_mem (hinvol w (Subgroup.mem_sup_left hw) (hWel w hw)) ?_
     rcases eq_one_or_eq_of_mem_zpowers htt hz with rfl | rfl
     · rw [mul_one, mul_inv_cancel]
       exact one_mem _
-    · exact hinvol _ (mem_sup_right htT) htt
+    · exact hinvol _ (Subgroup.mem_sup_right htT) htt
   have hRt : ∀ g : G, g⁻¹ * t * g ∈ W ⊔ zpowers t → g⁻¹ * t * g ∈ T ⊓ L ⊔ zpowers t := by
     intro g hg
-    obtain ⟨w, hw, z, hz, hwz⟩ := exists_mul_eq_of_mem_sup htN hg
+    obtain ⟨w, hw, z, hz, hwz⟩ := linodd_mem_sup_decomp htN hg
     rcases eq_one_or_eq_of_mem_zpowers htt hz with rfl | rfl
     · exact absurd (by rw [← hwz, mul_one]; exact hw) (h1 g)
     · have hinv2 : w * t * (w * t) = 1 := by
@@ -412,7 +407,7 @@ theorem exists_sylow_of_no_involution (hGold : Goldschmidt1974) {L : Subgroup G}
           _ = t * w := by rw [htt, mul_one]
       have hwU : w ∈ T ⊓ L := hCt (mem_inf.mpr ⟨hw, mem_centralizer_singleton_iff.mpr hwt⟩)
       rw [← hwz]
-      exact mul_mem (mem_sup_left hwU) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left hwU) (Subgroup.mem_sup_right (mem_zpowers t))
   have hVR : T ⊓ L ⊔ zpowers t ≤ W ⊔ zpowers t := sup_le (hUW.trans le_sup_left) le_sup_right
   have hstep2 : ∀ n : G, (∀ r ∈ W ⊔ zpowers t, n * r * n⁻¹ ∈ W ⊔ zpowers t) →
       n ∈ normalizer ((T ⊓ L ⊔ zpowers t : Subgroup G) : Set G) := by
@@ -423,11 +418,11 @@ theorem exists_sylow_of_no_involution (hGold : Goldschmidt1974) {L : Subgroup G}
       have e : (g * n⁻¹)⁻¹ * t * (g * n⁻¹) = n * (g⁻¹ * t * g) * n⁻¹ := by group
       have := hRt (g * n⁻¹) (by rw [e, hg]; exact hn v (hVR hv))
       rwa [e, hg] at this
-    refine GMS28.mem_normalizer_of_conj_mem_of_finite fun v hv => ?_
+    refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
     by_cases hvU : v ∈ T ⊓ L
     · have hvt : v * t ∉ T ⊓ L := fun h => htU (by simpa using mul_mem (inv_mem hvU) h)
-      have h1' := hconjR (v * t) (mul_mem (mem_sup_left hvU) (mem_sup_right (mem_zpowers t))) hvt
-      have h2' := hconjR t (mem_sup_right (mem_zpowers t)) htU
+      have h1' := hconjR (v * t) (mul_mem (Subgroup.mem_sup_left hvU) (Subgroup.mem_sup_right (mem_zpowers t))) hvt
+      have h2' := hconjR t (Subgroup.mem_sup_right (mem_zpowers t)) htU
       have e : n * v * n⁻¹ = (n * (v * t) * n⁻¹) * (n * t * n⁻¹) := by
         rw [show (n * (v * t) * n⁻¹) * (n * t * n⁻¹) = n * v * (t * t) * n⁻¹ by group, htt,
           mul_one]
@@ -440,14 +435,14 @@ theorem exists_sylow_of_no_involution (hGold : Goldschmidt1974) {L : Subgroup G}
     rw [relIndex_top_right] at hidx
     exact ⟨hp.toSylow hidx, IsPGroup.toSylow_coe hp hidx⟩
   · exfalso
-    obtain ⟨S, hPS, z, hzS, hzN, hzP⟩ := GMS28.exists_mem_normalizer_of_not_isSylowOf hP htop
+    obtain ⟨S, hPS, z, hzS, hzN, hzP⟩ := ComponentClassification.GMS78.exists_mem_normalizer_of_not_isSylowOf hP htop
     have hzV := hstep2 z (hstep1 z hzN)
     have hle : W ⊔ T ⊔ zpowers z ≤ normalizer ((T ⊓ L ⊔ zpowers t : Subgroup G) : Set G) :=
       sup_le hsyl.le (zpowers_le.mpr hzV)
     have hp' : IsPGroup 2 (W ⊔ T ⊔ zpowers z : Subgroup G) :=
       S.isPGroup.to_le (sup_le hPS (zpowers_le.mpr hzS))
     have heq := hsyl.eq_of_le le_sup_left hle hp'
-    exact hzP (heq ▸ mem_sup_right (mem_zpowers z))
+    exact hzP (heq ▸ Subgroup.mem_sup_right (mem_zpowers z))
 
 @[expose] def GMS43InvolutionCase : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (L : Subgroup G) (f : ℕ) (t : G) (T V₁ U₁ : Subgroup G)

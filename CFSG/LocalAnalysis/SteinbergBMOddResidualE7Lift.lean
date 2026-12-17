@@ -50,7 +50,7 @@ theorem exists_mulEquiv_E7_inner_diagonal_fixed
   have hxG : x ∈ adjointGroup .E7 L :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift .E7 L b).1
   have hdb : baseChangeGL ι (rootDiagUnit .E7 a) = rootDiagUnit .E7 b :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup .E7 F,
       x * baseChangeGL ι (h : ModGL .E7 F) * x⁻¹ = baseChangeGL ι (α h : ModGL .E7 F) := by
     intro h

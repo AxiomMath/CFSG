@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2F6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -17,7 +20,7 @@ theorem sq_proj_gen {X Y E : Subgroup G} (hXY : ∀ a ∈ X, ∀ b ∈ Y, a * b 
     ∀ f ∈ (E ⊔ Y) ⊓ X, f * f = 1 := by
   rintro f ⟨hf, hfX⟩
   rw [sup_comm] at hf
-  obtain ⟨k, hk, e, he, hfe⟩ := (mem_sup_iff_of_le_normalizer hEN).1 hf
+  obtain ⟨k, hk, e, he, hfe⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hEN).1 hf
   have hfk : f * k⁻¹ = k⁻¹ * f := hXY f hfX k⁻¹ (Y.inv_mem hk)
   have hee : (k⁻¹ * f) * (k⁻¹ * f) = 1 := by
     have : k⁻¹ * f = e := by rw [hfe]; group
@@ -29,7 +32,7 @@ theorem sq_proj_gen {X Y E : Subgroup G} (hXY : ∀ a ∈ X, ∀ b ∈ Y, a * b 
       _ = (f * k⁻¹) * (f * k⁻¹) := by group
       _ = (k⁻¹ * f) * (k⁻¹ * f) := by rw [hfk]
       _ = 1 * 1 := by rw [hee, one_mul]
-  exact (exists_unique_of_inf_bot hbot (X.mul_mem hfX hfX) X.one_mem
+  exact (eq_of_mul_eq_of_inf_eq_bot hbot (X.mul_mem hfX hfX) X.one_mem
     (Y.mul_mem (Y.inv_mem hk) (Y.inv_mem hk)) Y.one_mem hprod).1
 
 namespace S2Base
@@ -39,7 +42,7 @@ include B
 
 theorem sup_decomp {A₁ A₂ : Subgroup G} (h₁ : A₁ ≤ L) (h₂ : A₂ ≤ conjR L t) :
     ∀ e ∈ A₁ ⊔ A₂, ∃ a₁ ∈ A₁, ∃ a₂ ∈ A₂, e = a₁ * a₂ := fun _ he =>
-  (mem_sup_iff_of_le_normalizer (le_normalizer_of_commute fun a ha b hb =>
+  (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute fun a ha b hb =>
     B.comm_elem a (h₁ ha) b (h₂ hb))).1 he
 
 theorem sup_inf_L {A₁ A₂ : Subgroup G} (h₁ : A₁ ≤ L) (h₂ : A₂ ≤ conjR L t) :
@@ -53,8 +56,8 @@ theorem sup_inf_L₂ {A₁ A₂ : Subgroup G} (h₁ : A₁ ≤ L) (h₂ : A₂ �
 theorem card_sup_L {A₁ A₂ : Subgroup G} (h₁ : A₁ ≤ L) (h₂ : A₂ ≤ conjR L t) :
     Nat.card ↥(A₁ ⊔ A₂) = Nat.card A₁ * Nat.card A₂ := by
   have hN : A₂ ≤ Subgroup.normalizer (A₁ : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => B.comm_elem a (h₁ ha) b (h₂ hb)
-  have h := card_sup_mul_card_inf hN
+    le_normalizer_of_elementwise_commute fun a ha b hb => B.comm_elem a (h₁ ha) b (h₂ hb)
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN
   have hbot : A₂ ⊓ A₁ = ⊥ := by
     rw [eq_bot_iff, ← B.L_inf_L₂, inf_comm]
     exact inf_le_inf h₁ h₂
@@ -94,7 +97,7 @@ theorem max_R_card {E : Subgroup G} (hE : IsMaxElemAbelian (thompsonJ S) E) :
     rwa [O.card_Q] at this
   have hQR : blockU L ⊔ conjR (blockU L) t ≤ thompsonJ S := by
     refine sup_le hB.U₁_le_R ?_
-    rw [← DoubleA3.blockU_conjR]
+    rw [← YG.DoubleA3.blockU_conjR]
     exact hB.U₂_le_R
   have h2 := hE.2.2 (blockU L ⊔ conjR (blockU L) t) hQR O.isMax_Q.2.1
   rw [O.card_Q] at h2
@@ -105,11 +108,11 @@ theorem max_R_cases {E : Subgroup G} (hE : IsMaxElemAbelian (thompsonJ S) E) :
       (A₂ = blockU (conjR L t) ∨ A₂ = conjR (blockU (conjR L t)) x₀) ∧ E = A₁ ⊔ A₂ := by
   have hB := O.base
   have hcard := O.max_R_card hE
-  have hsq : ∀ e ∈ E, e * e = 1 := sq_of_isElemAbelian hE.2.1
+  have hsq : ∀ e ∈ E, e * e = 1 := SimsF5.atElem_sq hE.2.1
   have hER : E ≤ thompsonJ S := hE.1
   have hR₁N₂ : thompsonJ S ⊓ L ≤
       Subgroup.normalizer ((thompsonJ S ⊓ conjR L t : Subgroup G) : Set G) :=
-    le_normalizer_of_commute fun x hx y hy => (hB.comm_elem y hy.2 x hx.2).symm
+    le_normalizer_of_elementwise_commute fun x hx y hy => (hB.comm_elem y hy.2 x hx.2).symm
   have hR₂N₁ : thompsonJ S ⊓ conjR L t ≤
       Subgroup.normalizer ((thompsonJ S ⊓ L : Subgroup G) : Set G) := hB.R₂_le_normalizer_R₁
   have hEN₂ : E ≤ Subgroup.normalizer ((thompsonJ S ⊓ conjR L t : Subgroup G) : Set G) := by
@@ -192,7 +195,7 @@ theorem sup_isMax_R {A₁ A₂ : Subgroup G} (h₁ : A₁ = blockU L ∨ A₁ = 
     rw [hB.card_sup_L (hA₁.1.trans inf_le_right) (hA₂.1.trans inf_le_right), hA₁.2.2, hA₂.2.2]
     ring
   have hsq := hB.sq_sup (hA₁.1.trans inf_le_right) (hA₂.1.trans inf_le_right) hA₁.2.1 hA₂.2.1
-  refine ⟨sup_le (hA₁.1.trans inf_le_left) (hA₂.1.trans inf_le_left), isElemAbelian_of_sq hsq,
+  refine ⟨sup_le (hA₁.1.trans inf_le_left) (hA₂.1.trans inf_le_left), ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self hsq,
     fun B' hB'R hB'e => ?_⟩
   have := O.isMax_Q.2.2 B' (hB'R.trans hRS) hB'e
   rwa [O.card_Q, ← hc] at this

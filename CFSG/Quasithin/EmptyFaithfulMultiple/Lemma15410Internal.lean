@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15410Module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Families
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,7 +19,7 @@ theorem card_sup_eq_of_le_normalizer {D T : Subgroup G}
     (hT : T ≤ Subgroup.normalizer (D : Set G)) :
     Nat.card ↥(T ⊔ D) = Nat.card D * D.relIndex T := by
   have h1 := Subgroup.relIndex_mul_card D (T ⊔ D)
-  rw [inf_eq_left.mpr le_sup_right, A4.relIndex_sup_eq_of_le_normalizer' hT] at h1
+  rw [inf_eq_left.mpr le_sup_right, relIndex_sup_of_le_normalizer_ctl hT] at h1
   rw [← h1, mul_comm]
 
 omit [Finite G] in
@@ -26,14 +28,6 @@ theorem relIndex_eq_card_of_inf_eq_bot {D Z : Subgroup G} (h : D ⊓ Z = ⊥) :
   have h1 := Subgroup.relIndex_mul_card D Z
   rw [h, Subgroup.card_bot, mul_one] at h1
   exact h1
-
-omit [Finite G] in
-theorem inf_zpowers_eq_bot {D : Subgroup G} {x : G} (hx3 : x ^ 3 = 1) (hxD : x ∉ D) :
-    D ⊓ Subgroup.zpowers x = ⊥ := by
-  rw [eq_bot_iff]
-  rintro z ⟨hzD, hzx⟩
-  by_contra hz1
-  exact hxD ((Subgroup.zpowers_le.mpr hzD) (mem_zpowers_symm hx3 hz1 hzx))
 
 theorem two_lt_qhatInt_of_section {H W Y Q : Subgroup G} {x : G} (hW : IsTwoReducedIn H W)
     (hYH : Y ≤ H) (hHY : H ≤ Subgroup.normalizer (Y : Set G))
@@ -76,7 +70,7 @@ theorem two_lt_qhatInt_of_section {H W Y Q : Subgroup G} {x : G} (hW : IsTwoRedu
   have hcY : ∀ h : H, (h : G) ∈ pCoreOf 2 Y → c h = 1 := fun h hh =>
     (hc1 h).mpr (by rw [← hYW] at hh; exact hh.2)
   have hPcard : Nat.card P = 9 := by
-    rw [hP, card_autOn_eq_relIndex (hYH.trans hHN), hYW, h9]
+    rw [hP, AutOn.card_autOn_eq_relIndex (hYH.trans hHN), hYW, h9]
   have hPE : IsE9 P := by
     refine ⟨?_, ?_, hPcard⟩
     · intro a ha b hb
@@ -128,7 +122,7 @@ theorem two_lt_qhatInt_of_section {H W Y Q : Subgroup G} {x : G} (hW : IsTwoRedu
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact orderOf_eq_prime hx₀3 hx₀1
   have hKH : Nat.card K * Nat.card (H ⊓ CW : Subgroup G) = Nat.card H := by
-    rw [hK, card_autOn_eq_relIndex hHN]
+    rw [hK, AutOn.card_autOn_eq_relIndex hHN]
     have h1 := Subgroup.relIndex_mul_card (H ⊓ CW) H
     rwa [inf_eq_left.mpr inf_le_left] at h1
   have hKdvd : Nat.card K ∣ Nat.card H := ⟨_, hKH.symm⟩
@@ -136,7 +130,7 @@ theorem two_lt_qhatInt_of_section {H W Y Q : Subgroup G} {x : G} (hW : IsTwoRedu
     have hZN : Subgroup.zpowers x₀ ≤ Subgroup.normalizer (P : Set (MulAut W)) :=
       Subgroup.zpowers_le.mpr (hKPn x₀ hx₀K)
     have h1 := card_sup_eq_of_le_normalizer hZN
-    rw [relIndex_eq_card_of_inf_eq_bot (inf_zpowers_eq_bot hx₀3 hx₀P'), hPcard, hZcard] at h1
+    rw [relIndex_eq_card_of_inf_eq_bot (inf_zpowers_eq_bot_of_pow_three hx₀3 hx₀P'), hPcard, hZcard] at h1
     have h2 : Subgroup.zpowers x₀ ⊔ P ≤ K := sup_le (Subgroup.zpowers_le.mpr hx₀K) hPK
     rw [← show 9 * 3 = 27 by norm_num, ← h1]
     exact Subgroup.card_dvd_of_le h2
@@ -223,7 +217,7 @@ theorem two_lt_qhatInt_of_section {H W Y Q : Subgroup G} {x : G} (hW : IsTwoRedu
       have hZN : Subgroup.zpowers x₀ ≤ Subgroup.normalizer (C : Set (MulAut W)) :=
         Subgroup.zpowers_le.mpr (A4.mem_normalizer_of_conj_mem (hCn x₀ hx₀K))
       have h1 := card_sup_eq_of_le_normalizer hZN
-      rw [relIndex_eq_card_of_inf_eq_bot (inf_zpowers_eq_bot hx₀3 hx₀C), hZcard] at h1
+      rw [relIndex_eq_card_of_inf_eq_bot (inf_zpowers_eq_bot_of_pow_three hx₀3 hx₀C), hZcard] at h1
       have h2 : Subgroup.zpowers x₀ ⊔ C ≤ K := sup_le (Subgroup.zpowers_le.mpr hx₀K) inf_le_left
       have h3 : 81 ∣ Nat.card K := by
         have := Subgroup.card_dvd_of_le h2
@@ -240,7 +234,7 @@ theorem two_lt_qhatInt_of_section {H W Y Q : Subgroup G} {x : G} (hW : IsTwoRedu
       rw [Nat.card_zpowers, pow_one]
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       exact orderOf_eq_prime ha2 ha1
-    obtain ⟨S, hS, haS⟩ := A4.exists_isSylowTwoOf_ge (Subgroup.zpowers_le.mpr haC) ha2'
+    obtain ⟨S, hS, haS⟩ := Loc442Q.exists_sylowTwo_ge (Subgroup.zpowers_le.mpr haC) ha2'
     obtain ⟨hSC, hS2, hSodd⟩ := hS
     obtain ⟨s, hs⟩ := hS2.exists_card_eq
     have hCS : Nat.card C = 2 ^ s * S.relIndex C := by

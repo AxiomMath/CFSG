@@ -370,7 +370,7 @@ public theorem secondCase_linear_omegaData_of_alignedSylow
       Q_characteristic := hQchar }
   have hfull := full_fixed_subgroups_of_nilpotent_normalizer_eq
     c.U c.FU w.M od.F od.B (od.s : G)
-      (fittingSubgroupOf_isNilpotent c.U)
+      (fittingSubgroupOf_isNilpotent_local c.U)
       (fittingSubgroupOf_isNormalIn c.U)
       od.F_fixed od.B_fixed od.F_normalizer
   have hF_eq : od.F = c.FU ⊓ Subgroup.centralizer
@@ -413,7 +413,7 @@ public theorem secondCase_linear_omegaData_of_alignedSylow
   have hsX : ∀ x : G, x ∈ c.U ⊓ w.M →
       (s : G) * x * (s : G)⁻¹ ∈ c.U ⊓ w.M := by
     intro x hx
-    refine ⟨(centralizerSetup_U_isNormalIn_H c).2
+    refine ⟨(U_isNormalIn_H c).2
       (s : G) hsH x hx.1, ?_⟩
     have hsM : (s : G) ∈ w.M := d.E_component.1 s.2
     exact w.M.mul_mem (w.M.mul_mem hsM hx.2) (w.M.inv_mem hsM)

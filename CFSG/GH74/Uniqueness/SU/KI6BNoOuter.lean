@@ -4,43 +4,17 @@ public import CFSG.GH74.Uniqueness.SU.KI6BFacts
 public import CFSG.GH74.GLS.IVK.L2.KI2Aux
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Outer
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
 namespace CFSG.GH74.Uniqueness.SU.K.R6.NoOuter
 
 open Subgroup CFSG.GH74.GLS.IVK
-
-theorem exists_two_ne_one {A : Type*} [Group A] (U : Subgroup A) (hU : Nat.card U = 4) :
-    ∃ a ∈ U, ∃ b ∈ U, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  have hfin : Finite U := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype U := Fintype.ofFinite U
-  have h3 : 2 < Fintype.card U := by rw [← Nat.card_eq_fintype_card, hU]; norm_num
-  obtain ⟨x, y, z, hxy, hxz, hyz⟩ := Fintype.two_lt_card_iff.1 h3
-  by_cases hx : (x : A) = 1
-  · refine ⟨y, y.2, z, z.2, ?_, ?_, ?_⟩
-    · intro h
-      exact hxy (Subtype.ext (hx.trans h.symm))
-    · intro h
-      exact hxz (Subtype.ext (hx.trans h.symm))
-    · intro h
-      exact hyz (Subtype.ext h)
-  · by_cases hy : (y : A) = 1
-    · refine ⟨x, x.2, z, z.2, hx, ?_, ?_⟩
-      · intro h
-        exact hyz (Subtype.ext (hy.trans h.symm))
-      · intro h
-        exact hxz (Subtype.ext h)
-    · refine ⟨x, x.2, y, y.2, hx, hy, ?_⟩
-      intro h
-      exact hxy (Subtype.ext h)
-
-theorem comm_of_sq_eq_one {A : Type*} [Group A] {a b : A} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : (a * b) * (a * b) = 1) : a * b = b * a := by
-  have h1 : a = a⁻¹ := mul_eq_one_iff_eq_inv.1 ha
-  have h2 : b = b⁻¹ := mul_eq_one_iff_eq_inv.1 hb
-  have h3 : a * b = (a * b)⁻¹ := mul_eq_one_iff_eq_inv.1 hab
-  rw [h3, mul_inv_rev, ← h1, ← h2]
 
 theorem mul_ne_one_of_ne {A : Type*} [Group A] {a b : A} (hb : b * b = 1) (hab : a ≠ b) :
     a * b ≠ 1 := by
@@ -64,7 +38,7 @@ theorem exists_inner_of_alt7 {L : Type} [Group L] (e : L ≃* alternatingGroup (
   by_contra hno'
   have hno : ∀ u ∈ U, u ≠ 1 → ρ u ∉ (MulAut.conj : L →* MulAut L).range :=
     fun u hu hu1 hmem => hno' ⟨u, hu, hu1, hmem⟩
-  obtain ⟨a, haU, b, hbU, ha1, hb1, hab⟩ := exists_two_ne_one U hU
+  obtain ⟨a, haU, b, hbU, ha1, hb1, hab⟩ := exists_two_ne_of_card_four U hU
   have hiff : ∀ x : MulAut L,
       x ∈ inner L ↔ MulAut.congr e x ∈ inner (alternatingGroup (Fin 7)) := by
     intro x
@@ -98,7 +72,7 @@ theorem exists_ne_one_fieldProj_eq_one {F : Type} [Field F] [Finite F] {K : Type
     show fieldProj e (ρ (x : A)) ^ 2 = 1
     rw [← map_pow, ← map_pow, pow_two, hsq x x.2, map_one, map_one]
   have hrange : Nat.card φ.range ≤ 2 := by
-    have := ringAut_isCyclic F
+    have := isCyclic_ringEquiv F
     have : IsCyclic φ.range := Subgroup.isCyclic _
     have h1 : Monoid.exponent φ.range ∣ 2 := by
       rw [Monoid.exponent_dvd_iff_forall_pow_eq_one]
@@ -127,7 +101,7 @@ theorem exists_inner_of_psl2 {F : Type} [Field F] [Finite F] (hF : L2Field F) {K
   by_contra hno'
   have hno : ∀ u ∈ U, u ≠ 1 → ρ u ∉ innAut K :=
     fun u hu hu1 hmem => hno' ⟨u, hu, hu1, hmem⟩
-  obtain ⟨a, haU, b, hbU, ha1, hb1, hab⟩ := exists_two_ne_one U hU
+  obtain ⟨a, haU, b, hbU, ha1, hb1, hab⟩ := exists_two_ne_of_card_four U hU
   have hcomm : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy =>
     comm_of_sq_eq_one (hsq x hx) (hsq y hy) (hsq _ (U.mul_mem hx hy))
   have hρsq : ∀ x ∈ U, ρ x * ρ x = 1 := fun x hx => by rw [← map_mul, hsq x hx, map_one]

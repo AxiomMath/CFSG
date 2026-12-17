@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Representations.InvariantDetectingCharsQuotientDegree
 public import CFSG.FeitThompson.Representations.CoprimePrimeAutFixedConjugacyClasses
 public import CFSG.FeitThompson.Representations.BrauerPermutationLemma
 public import CFSG.FeitThompson.Representations.NormalCoreCharacterVanishing
+import CFSG.FeitThompson.Representations.AbelianQuotientExtensionInducedFamily
 
 public section
 
@@ -25,10 +26,6 @@ theorem irrAut_conjNormal_eq_self_iff [K.Normal] {θ : ↑(Irr ↥K)} {g : L} :
   rw [irrAut_eq_self_iff, mem_inertiaGroup, funext_iff]
   refine forall_congr' fun n => ?_
   rw [conjClassFun_apply, inv_inv]
-
-theorem inertiaGroup_resClassFun_eq_top [K.Normal] {χ : L → ℂ} (hχ : χ ∈ classFun L) :
-    inertiaGroup K (resClassFun K χ) = ⊤ :=
-  (Subgroup.eq_top_iff' _).2 fun g => mem_inertiaGroup.2 (conjClassFun_resClassFun K g hχ)
 
 theorem exists_prime_orderOf_mem_inertiaGroup [Finite L] [K.Normal] {θ : ↥K → ℂ} {F : Subgroup L}
     (hF : F ≠ ⊥) (hFle : F ≤ inertiaGroup K θ) :
@@ -107,7 +104,7 @@ theorem inertiaGroup_primeTIres_eq_top [Fintype L] [Fintype ↥(W₁ ⊔ W₂)] 
     (h : IsPrimeCyclicTIHyp K W₁ W₂) (hσ : IsCyclicTIIsometry (W₁ ⊔ W₂) W₁ W₂ σ)
     (j : ↑(Irr ↥W₂)) : inertiaGroup K (h.primeTIres σ j) = ⊤ := by
   rw [primeTIres_def]
-  exact inertiaGroup_resClassFun_eq_top
+  exact AbelianQuotientExtension.inertiaGroup_resClassFun_eq_top
     (Irr_subset_classFun (h.primeTIirr_principal_left_mem_Irr hσ j))
 
 theorem conjClassFun_primeTIres [Fintype L] [Fintype ↥(W₁ ⊔ W₂)] [K.Normal]

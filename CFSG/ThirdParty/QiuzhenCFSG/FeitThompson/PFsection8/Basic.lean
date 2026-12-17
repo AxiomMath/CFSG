@@ -1074,3 +1074,79 @@ public instance instCoeOutTheorem_8_18_source_dataNotation
 
 
 end CFSG.Section8
+
+end
+
+namespace CFSG.Section8
+universe u
+
+public theorem typeP_W2_le_centralizer_W1_89
+    {G : Type u} [Group G] [Finite G]
+    {M MF U W1 W2 : Subgroup G}
+    (hP : typePDefinitionData M MF U W1 W2) :
+    W2 ≤ Subgroup.centralizer (W1 : Set G) := by
+  rcases hP with
+    ⟨_hMF, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, _hUleD, _hUnil, _hW1normU,
+      _hcompDU, _hMFnotcyc, _hM2le, _hFitEq, _hFitLeD, _hW2le, _hW2cyc, _hW2ne,
+      hcentW1, _hnormX⟩
+  intro y hy
+  rw [Subgroup.mem_centralizer_iff]
+  intro x hx
+  by_cases hx1 : x = 1
+  · simp [hx1]
+  · have hyCent : y ∈ elementCentralizerIn (ambientDerivedSubgroup M) x := by
+      simpa [hcentW1 x hx hx1] using hy
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hyCent.2).symm
+
+end CFSG.Section8
+
+namespace CFSG.Section8
+universe u
+
+public theorem typeP_W2_le_ambientDerived_89
+    {G : Type u} [Group G] [Finite G]
+    {M MF U W1 W2 : Subgroup G}
+    (hP : typePDefinitionData M MF U W1 W2) :
+    W2 ≤ ambientDerivedSubgroup M := by
+  rcases hP with
+    ⟨_hMF, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, _hUleD, _hUnil, _hW1normU,
+      _hcompDU, _hMFnotcyc, _hM2le, _hFitEq, _hFitLeD, hW2le, _hW2cyc, _hW2ne,
+      _hcentW1, _hnormX⟩
+  exact hW2le.trans inf_le_right |>.trans
+    (section10_ambientDerivedSubgroup_le_of_le (G := G)
+      (section15_ambientDerived_le (G := G) (M := M)))
+
+end CFSG.Section8
+
+namespace CFSG.Section8
+universe u
+
+public theorem theorem_8_13_typeP_W1_coprime_ambientDerived
+    {G : Type u} [Group G] [Finite G]
+    {M MF U W1 W2 : Subgroup G}
+    (hP : typePDefinitionData M MF U W1 W2) :
+    Nat.Coprime (Nat.card W1) (Nat.card (ambientDerivedSubgroup M)) := by
+  classical
+  rcases hP with
+    ⟨_hMF, _hW1cyc, _hW1ne, hW1hall, hcompMW1, _hUleD, _hUnil, _hW1normU,
+      _hcompDU, _hMFnotcyc, _hM2le, _hFitEq, _hFitLeD, _hW2le, _hW2cyc, _hW2ne,
+      _hcentW1, _hnormX⟩
+  let D : Subgroup G := ambientDerivedSubgroup M
+  have hDnorm : (D.subgroupOf M).Normal := by
+    simpa [D] using (section12_normalIn_ambientDerivedSubgroup (G := G) (E := M)).2
+  let : (D.subgroupOf M).Normal := hDnorm
+  have hcompLocal : (W1.subgroupOf M).IsComplement' (D.subgroupOf M) :=
+    section8ComplementIn_isComplement'_subgroupOf
+      (M := M) (K := D) (L := W1) (by simpa [D] using hcompMW1)
+  rcases hW1hall with ⟨hW1M, hHallW1⟩
+  have hW1card : Nat.card (W1.subgroupOf M) = Nat.card W1 :=
+    rankThree_card_subgroupOf_eq W1 M hW1M
+  have hDcard : Nat.card (D.subgroupOf M) = Nat.card D :=
+    rankThree_card_subgroupOf_eq D M hcompMW1.1
+  have hindex : (W1.subgroupOf M).index = Nat.card (D.subgroupOf M) :=
+    hcompLocal.symm.index_eq_card
+  have hcop : Nat.Coprime (Nat.card (W1.subgroupOf M)) (W1.subgroupOf M).index :=
+    hHallW1.card_coprime_index
+  simpa [D, hW1card, hDcard, hindex] using hcop
+
+end CFSG.Section8

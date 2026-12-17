@@ -16,12 +16,6 @@ private theorem odd_card_oddCoreOf [Finite G] (B : Subgroup G) :
   rw [oddCoreOf, Subgroup.card_map_of_injective B.subtype_injective]
   exact Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
 
-private theorem conj_mem_oddCoreOf {B : Subgroup G} {b x : G} (hb : b ∈ B)
-    (hx : x ∈ oddCoreOf B) : b * x * b⁻¹ ∈ oddCoreOf B := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨⟨b, hb⟩ * y * ⟨b, hb⟩⁻¹,
-    (CFSG.pPrimeCore_normal (p := 2) (G := ↥B)).conj_mem y hy ⟨b, hb⟩, rfl⟩
-
 private theorem conj_mem_oddCoreOf_of_mem_normalizer {B : Subgroup G} {g x : G}
     (hg : g ∈ Subgroup.normalizer (B : Set G)) (hx : x ∈ oddCoreOf B) :
     g * x * g⁻¹ ∈ oddCoreOf B := by
@@ -94,9 +88,9 @@ private theorem factorization_two_eq_ten {m : ℕ} (hm : Odd m) :
   have hm0 : m ≠ 0 := by rintro rfl; exact Nat.not_odd_zero hm
   have h315 : ¬ 2 ∣ 315 * m := (Odd.mul (by decide) hm).not_two_dvd_nat
   rw [show 322560 * m = 2 ^ 10 * (315 * m) by ring,
-    Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by positivity), add_apply,
     Nat.factorization_eq_zero_of_not_dvd h315, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.prime_two.factorization_self]
+    smul_apply, Nat.prime_two.factorization_self]
   rfl
 
 theorem card_sylow_of_naturalSL [Finite G] (hTH : T ≤ H) (hN : NaturalSL T H 4 1)
@@ -162,17 +156,17 @@ theorem oddCore_eq_of_isWC [Finite G] (hT : IsWC T) {x : G} (hx : x ∈ T) (hx1 
       (Subgroup.normal_subgroupOf_centralizer_normalizer _)
   apply le_antisymm
   · refine le_oddCoreOf_of_conj_mem (fun o ho => ?_)
-      (fun b hb k hk => conj_mem_oddCoreOf (hCX hb) hk) (odd_card_oddCoreOf X)
+      (fun b hb k hk => Holt.H78.FinalC.conj_mem_oddCoreOf_of_mem (hCX hb) hk) (odd_card_oddCoreOf X)
     rw [Subgroup.mem_centralizer_iff]
     intro t ht
     have hoX : o ∈ X := Subgroup.map_subtype_le _ ho
     have h3 : o * t * o⁻¹ * t⁻¹ ∈ T :=
       T.mul_mem (conj_mem_of_mem_normalizer (hXN hoX) ht) (T.inv_mem ht)
     have h4 : o * t * o⁻¹ * t⁻¹ ∈ oddCoreOf X := by
-      have h2 := (oddCoreOf X).mul_mem ho (conj_mem_oddCoreOf (hTX ht) ((oddCoreOf X).inv_mem ho))
+      have h2 := (oddCoreOf X).mul_mem ho (Holt.H78.FinalC.conj_mem_oddCoreOf_of_mem (hTX ht) ((oddCoreOf X).inv_mem ho))
       simpa [mul_assoc] using h2
     have hcop : Nat.Coprime (Nat.card T) (Nat.card (oddCoreOf X)) := by
-      obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 (isPGroup_two_of_isElemAbelian hT.1)
+      obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 (Quasithin.G92.isPGroup_two_of_elem hT.1)
       rw [hn]
       exact (Nat.coprime_two_left.2 (odd_card_oddCoreOf X)).pow_left n
     have h5 : o * t * o⁻¹ * t⁻¹ = 1 :=

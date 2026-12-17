@@ -4,6 +4,7 @@ public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import CFSG.GroupTheory.AutomorphismAction.MapEqOfMapsTo
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -12,9 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1.L3Fix
 section Cyclic
 
 variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-
-theorem add_self_eq_zero_of_charTwo [CharP F 2] (v : V) : v + v = 0 := by
-  rw [← two_smul F v, CharTwo.two_eq_zero, zero_smul]
 
 def fixSp (y : V →ₗ[F] V) : Submodule F V where
   carrier := {v | y v = v}
@@ -52,9 +50,9 @@ theorem sum_mem_fixSp (hy3 : ∀ v, y (y (y v)) = v) (v : V) : v + y v + y (y v)
 
 theorem sum'_mem_kerSum (hy3 : ∀ v, y (y (y v)) = v) (v : V) : y v + y (y v) ∈ kerSum y := by
   simp only [mem_kerSum, map_add, hy3]
-  have h1 := add_self_eq_zero_of_charTwo (F := F) v
-  have h2 := add_self_eq_zero_of_charTwo (F := F) (y v)
-  have h3 := add_self_eq_zero_of_charTwo (F := F) (y (y v))
+  have h1 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F) v
+  have h2 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F) (y v)
+  have h3 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F) (y (y v))
   calc y v + y (y v) + (y (y v) + v) + (v + y v)
       = (v + v) + (y v + y v) + (y (y v) + y (y v)) := by abel
     _ = 0 := by rw [h1, h2, h3]; simp
@@ -65,14 +63,14 @@ theorem isCompl_fixSp_kerSum (hy3 : ∀ v, y (y (y v)) = v) : IsCompl (fixSp y) 
     intro x hx hx'
     rw [mem_fixSp] at hx
     rw [mem_kerSum, hx, hx] at hx'
-    have h := add_self_eq_zero_of_charTwo (F := F) x
+    have h := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F) x
     rw [h, zero_add] at hx'
     exact hx'
   · rw [codisjoint_iff, eq_top_iff]
     intro v _
     have hv : v = (v + y v + y (y v)) + (y v + y (y v)) := by
-      have h1 := add_self_eq_zero_of_charTwo (F := F) (y v)
-      have h2 := add_self_eq_zero_of_charTwo (F := F) (y (y v))
+      have h1 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F) (y v)
+      have h2 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F) (y (y v))
       calc v = v + ((y v + y v) + (y (y v) + y (y v))) := by rw [h1, h2]; simp
         _ = _ := by abel
     rw [hv]
@@ -171,7 +169,7 @@ theorem finrank_fixSp_kerSum :
     have e1 : ∀ v, y (y v) = y v := fun v => by
       have hmem := sum'_mem_kerSum hy3 v
       rw [h, Submodule.mem_bot] at hmem
-      exact add_left_cancel (hmem.trans (add_self_eq_zero_of_charTwo (F := F) (y v)).symm)
+      exact add_left_cancel (hmem.trans (LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F) (y v)).symm)
     have h3 := e1 (y v)
     rw [hy3, e1 v] at h3
     exact h3.symm
@@ -201,8 +199,8 @@ theorem invariant_cases {U : Submodule F V} (hU : ∀ u ∈ U, y u ∈ U) :
   have hdec : U ≤ (U ⊓ fixSp y) ⊔ (U ⊓ kerSum y) := by
     intro u hu
     have hv : u = (u + y u + y (y u)) + (y u + y (y u)) := by
-      have h1 := add_self_eq_zero_of_charTwo (F := F) (y u)
-      have h2 := add_self_eq_zero_of_charTwo (F := F) (y (y u))
+      have h1 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F) (y u)
+      have h2 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F) (y (y u))
       calc u = u + ((y u + y u) + (y (y u) + y (y u))) := by rw [h1, h2]; simp
         _ = _ := by abel
     rw [hv]
@@ -310,7 +308,7 @@ theorem exists_fixed_mem [Finite F] [CharP F 2] {R : Subgroup SL(3, F)} (hR : Is
     have hF : 2 ∣ Nat.card F := by
       have := Fintype.ofFinite F
       rw [Nat.card_eq_fintype_card]
-      exact (CharP.cast_eq_zero_iff F 2 _).mp (FiniteField.cast_card_eq_zero F)
+      exact (CharP.cast_eq_zero_iff F 2 _).mp (Nat.cast_card_eq_zero F)
     exact dvd_pow hF (by rwa [Ne, Submodule.finrank_eq_zero])
   have h0 : (0 : W) ∈ MulAction.fixedPoints R W := by
     rw [MulAction.mem_fixedPoints]
@@ -386,13 +384,13 @@ theorem order_three_data [Finite F] (hK : Nat.card F % 3 = 2) {y : SL(3, F)} (hy
     have h2 : (y : Matrix (Fin 3) (Fin 3) F) * ((y : Matrix (Fin 3) (Fin 3) F) * y) = 1 := by
       have := congrArg (fun g : SL(3, F) => (g : Matrix (Fin 3) (Fin 3) F)) h
       simpa [pow_succ, mul_assoc] using this
-    simp only [Matrix.toLin'_apply, Matrix.mulVec_mulVec, h2, Matrix.one_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, h2, Matrix.one_mulVec]
   · by_contra hcon
     push Not at hcon
     have h1 : (y : Matrix (Fin 3) (Fin 3) F) = 1 := by
       apply Matrix.toLin'.injective
       refine LinearMap.ext fun v => ?_
-      rw [hcon v, Matrix.toLin'_one, LinearMap.id_apply]
+      rw [hcon v, Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearMap.id_apply]
     have : y = 1 := Subtype.ext h1
     rw [this, orderOf_one] at hy
     omega
@@ -443,8 +441,8 @@ theorem exists_smul_one_of_pow_two_pow (hK : Nat.card F % 3 = 2) {y : SL(3, F)}
     obtain ⟨t, ht⟩ := FiniteField.isSquare_of_char_two (ringChar.eq F 2) s
     have hBB : B * B = (t * t) • (1 : Matrix (Fin 3) (Fin 3) F) := by
       rw [← sq, hs, ht]
-    have e1 := add_self_eq_zero_of_charTwo (F := F) ((t * t) • (1 : Matrix (Fin 3) (Fin 3) F))
-    have e2 := add_self_eq_zero_of_charTwo (F := F) (t • B)
+    have e1 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F) ((t * t) • (1 : Matrix (Fin 3) (Fin 3) F))
+    have e2 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F) (t • B)
     have hM : (B + t • (1 : Matrix (Fin 3) (Fin 3) F)) * (B + t • (1 : Matrix (Fin 3) (Fin 3) F)) =
         0 := by
       calc (B + t • (1 : Matrix (Fin 3) (Fin 3) F)) * (B + t • (1 : Matrix (Fin 3) (Fin 3) F))
@@ -463,7 +461,7 @@ theorem exists_smul_one_of_pow_two_pow (hK : Nat.card F % 3 = 2) {y : SL(3, F)}
     have h0 := eq_zero_of_mul_self_eq_zero_of_commute hK hy hM hMy
     refine ⟨t, ?_⟩
     calc B = (B + t • (1 : Matrix (Fin 3) (Fin 3) F)) + t • (1 : Matrix (Fin 3) (Fin 3) F) := by
-          rw [add_assoc, add_self_eq_zero_of_charTwo (F := F), add_zero]
+          rw [add_assoc, LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := F), add_zero]
       _ = t • (1 : Matrix (Fin 3) (Fin 3) F) := by rw [h0, zero_add]
 
 end Scalar
@@ -509,7 +507,8 @@ theorem fixSL_ne_top {S : Subgroup SL(3, F)} (hS : S ≠ ⊥) : fixSL S ≠ ⊤ 
   rw [Matrix.SpecialLinearGroup.coe_one]
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_one, LinearMap.id_apply]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_one,
+    LinearMap.id_apply]
   have : v ∈ fixSL S := by rw [h]; trivial
   exact this g hg
 
@@ -652,9 +651,9 @@ theorem false_of_graph [Finite F] [CharP F 2] (hK : Nat.card F % 3 = 2) {y : SL(
     refine eq_of_inf_ne_bot_of_invariant hy3' (no_root_of_mod_three hK) (Module.finrank_fin_fun F)
       hy1 hfix ?_ ?_ hFx0 hFx1 hMv0 hMv1 hinf
     · intro u hu
-      simpa [Matrix.toLin'_apply] using hFxy u hu
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hFxy u hu
     · intro u hu
-      simpa [Matrix.toLin'_apply] using hMvy u hu
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hMvy u hu
   have hBi : ((B⁻¹ : Matrix.GeneralLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
       (B : Matrix (Fin 3) (Fin 3) F) = 1 := by
     rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
@@ -665,7 +664,7 @@ theorem false_of_graph [Finite F] [CharP F 2] (hK : Nat.card F % 3 = 2) {y : SL(
     intro a b hab
     have := congrArg (fun v => ((B⁻¹ : Matrix.GeneralLinearGroup (Fin 3) F) :
       Matrix (Fin 3) (Fin 3) F) *ᵥ v) hab
-    simpa [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hBi] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hBi] using this
   have hmap : Fx = T.map (Matrix.toLin' (B : Matrix (Fin 3) (Fin 3) F)) := by
     apply le_antisymm
     · intro v hv
@@ -675,7 +674,7 @@ theorem false_of_graph [Finite F] [CharP F 2] (hK : Nat.card F % 3 = 2) {y : SL(
         have h1 := hv (β g) (hβR g hg)
         rw [hβ] at h1
         exact mulVec_conj_fix' hBi h1
-      · rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hBi', Matrix.one_mulVec]
+      · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hBi', Matrix.one_mulVec]
     · rintro _ ⟨w, hw, rfl⟩ r hr
       have hr' : r ∈ R.map β.toMonoidHom := by
         rw [CFSG.GroupTheory.map_eq_of_mapsTo β hβR]
@@ -683,7 +682,7 @@ theorem false_of_graph [Finite F] [CharP F 2] (hK : Nat.card F % 3 = 2) {y : SL(
       obtain ⟨g, hg, rfl⟩ := hr'
       change ((β g : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ
         (Matrix.toLin' (B : Matrix (Fin 3) (Fin 3) F) w) = _
-      rw [Matrix.toLin'_apply, hβ]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hβ]
       exact mulVec_conj_fix hBi (hw (δ g) ⟨g, hg, rfl⟩)
   have hdimF : Module.finrank F Fx = Module.finrank F T := by
     rw [hmap]

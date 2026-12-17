@@ -2,8 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.OddTranspListDerivedCases
 public import CFSG.OddTranspositions.PartFour.ThirteenListFiveForm
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -72,17 +70,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 open CFSG.OddTranspositions.PartThree CFSG.LocalAnalysis.WeakClosure81
 open CFSG.OddTranspositions.PartFour.TableE1Five
 
-
-private instance : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-
-private theorem eq_of_mem_zpowers_of_ne_one {X : Type} [Group X] {s x : X} (hs : orderOf s = 2)
-    (hx : x ∈ Subgroup.zpowers s) (hx1 : x ≠ 1) : x = s := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hs, Nat.cast_ofNat] at hx1 ⊢
-  rcases Int.emod_two_eq k with h | h
-  · rw [h, zpow_zero] at hx1
-    exact absurd rfl hx1
-  · rw [h, zpow_one]
 
 theorem exists_sevenNine_of_injective {X : Type} [Group X] [Finite X] {s : X}
     (hs : orderOf s = 2) (hZ : Odd (Nat.card (Subgroup.center X)))
@@ -176,7 +163,7 @@ theorem exists_sevenNine_of_injective {X : Type} [Group X] [Finite X] {s : X}
 theorem oddTranspListDerivedEqOFive_of_models : OddTranspListDerivedEqOFive := by
   intro X _ _ s hs _ _ hpc _ _ ⟨n, hn, b, hsym, hnd, φ, hφ⟩
   have hZ : Odd (Nat.card (Subgroup.center X)) :=
-    CFSG.Timmesfeld.Bridge.Asc72.CentralQuot.odd_card_center hpc
+    GroupTheory.odd_card_center_of_pCore hpc
   obtain ⟨h₀, hh₀T, hφs⟩ := (hφ (QuotientGroup.mk s)).mp (IsConj.refl _)
   rcases (show n = 4 ∨ 5 ≤ n by omega) with rfl | hn5
   · obtain ⟨ε, hε⟩ := exists_isFiveReflectionModel_of_fischerModel (k := 3) hsym hnd ⟨φ, hφ⟩

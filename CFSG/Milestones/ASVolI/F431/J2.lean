@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F4TISets
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Out
 import all CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,7 +40,7 @@ theorem burnsideF4j_F_4_38_inst {κ : GLKind} {f : ℕ} {E : Type} [Group E]
     (burnsideF4j_isSylow_subImg_iff b hb hTbN inf_le_left).1 (hTbeq ▸ hT')
   have h2el : ∀ x : E, (∃ n : ℕ, orderOf x = 2 ^ n) → x ∈ Gp := by
     rintro x ⟨n, hn⟩
-    exact burnsideF4d_two_elt_mem hodd (k := n) (by rw [← hn]; exact pow_orderOf_eq_one x)
+    exact mem_of_two_pow_eq_one_of_odd_index hodd (k := n) (by rw [← hn]; exact pow_orderOf_eq_one x)
   have hTbG : Tb ≤ Gp := by
     intro x hx
     obtain ⟨n, hn⟩ := IsPGroup.iff_orderOf.mp hTbsyl.2.1 ⟨x, hx⟩

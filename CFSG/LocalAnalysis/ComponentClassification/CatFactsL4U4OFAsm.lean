@@ -37,7 +37,7 @@ theorem fusion_L4 (hI : OuterInvCentL4) (hcfg : OuterL2Config G N p f α J) (hp 
   have hcfg' := hcfg
   obtain ⟨hNn, hC, -, hα2, -, hJα, hJc, hJ, hstd⟩ := hcfg
   have : N.Normal := hNn
-  obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+  obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   let : Fintype F := Fintype.ofFinite F
   have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
   set e : ↥N ≃* projectiveSL 4 F :=
@@ -71,7 +71,7 @@ theorem fusion_U4 (hI : OuterInvCentU4) (hcfg : OuterL2Config G N p f α J) (hp 
   have hcfg' := hcfg
   obtain ⟨hNn, hC, -, hα2, -, hJα, hJc, hJ, hstd⟩ := hcfg
   have : N.Normal := hNn
-  obtain ⟨-, K, _, _, hK, ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+  obtain ⟨-, K, _, _, hK, ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   by_cases hd : AZ.actE eU α ∈ InnU p f K h
   · obtain ⟨A, hA⟩ := hd
@@ -104,7 +104,7 @@ theorem fusion_O8 (hI : OuterInvCentO8) (hcfg : OuterL2Config G N p f α J) (hp 
   obtain ⟨hNn, hC, -, hα2, hαN, hJα, hJc, hJ, -⟩ := hcfg
   have : N.Normal := hNn
   obtain ⟨-, K, _, _, hK, b, c, hbc, ⟨eO⟩⟩ :=
-    statedClassicalModel_of_lieModel_ne_zero (by norm_num) hO
+    Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hO
   let : Fintype K := Fintype.ofFinite K
   have hKq : Fintype.card K = p ^ e := by rw [Fintype.card_eq_nat_card, hK]
   have he1 : 1 ≤ e := by omega

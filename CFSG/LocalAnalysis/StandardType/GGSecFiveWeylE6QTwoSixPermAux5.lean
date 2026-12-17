@@ -35,7 +35,7 @@ theorem e6QTwoSix_C0_le_sup_Z
   have hCL : C ≤ Subgroup.normalizer (L : Set G) :=
     Subgroup.centralizer_le_normalizer (L : Set G)
   have hcardZ : Nat.card ↥(Bs ⊓ (L ⊔ C)) = 3 ^ 5 :=
-    card_inf_sup_centralizer_of_card_six hK θ hperf hBs hcard hx hBL hNL hI
+    e6QTwoSixCardInfSupCentralizer hK θ hperf hBs hcard hx hBL hNL hI
   have hbut := card_inf_sup_mul_card_inf (B := Bs) (C := C) hNL hCL
   have hbut' : Nat.card ↥C0 * Nat.card ↥(Bs ⊓ L) = Nat.card ↥Z * 3 ^ 5 := by
     change Nat.card ↥(C ⊓ (L ⊔ Bs)) * Nat.card ↥(Bs ⊓ L) =
@@ -93,7 +93,7 @@ theorem e6QTwoSix_C0_le_sup_Z
       exact Subgroup.eq_bot_of_card_eq (H := Subgroup.zpowers x ⊓ Z) hI1
     have hcardSup : Nat.card ↥(Subgroup.zpowers x ⊔ Z) = 3 * Nat.card ↥Z := by
       have hsupnorm : Subgroup.zpowers x ≤ Subgroup.normalizer (Z : Set G) :=
-        (Subgroup.zpowers_le.mpr hx).trans (e6QTwoSixNormalizesCenter hNL)
+        (Subgroup.zpowers_le.mpr hx).trans (e6QTwoNNormalizesCenter hNL)
       have h := CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin.card_sup_mul_card_inf
         (H := Subgroup.zpowers x) (K := Z) hsupnorm
       rw [hxInter, Subgroup.card_bot, mul_one, hxcard] at h

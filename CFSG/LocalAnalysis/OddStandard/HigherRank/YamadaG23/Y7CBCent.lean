@@ -20,16 +20,10 @@ private theorem y7c_conj_normalizes_F (c : Ctx7 G L) (hb : B7Std c) {h : G}
     Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩
   rwa [y54_H_inf_M3 c.toCtx5 hb.hH] at h3
 
-private theorem y7c_NLF_eq_JF' {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    normIn L s.fr.F = JF s := by
-  have h := hH.hLF.fact18.2.2.2.2.2.2.1.1
-  rw [f3_zL_eq_bot hH, sup_bot_eq] at h
-  simpa only [JF] using h
-
 private theorem y7c_JF_le_X' (c : Ctx7 G L) (hb : B7Std c) : JF c.s ≤ y7cX c.s := by
   rw [y7cX, Subgroup.le_set_normalizer_iff]
   intro j hj m hm
-  rw [← y7c_NLF_eq_JF' hb.hH] at hj
+  rw [← y7c_NLF_eq_JF hb.hH] at hj
   exact y54_N_norm_M3 c.toCtx5 hb.hH j (y54_NL_le_N hb.hH hj) m hm
 
 private theorem y7c_X0_le_X' (c : Ctx7 G L) (hb : B7Std c) : f4X0 c.s ≤ y7cX c.s := by
@@ -51,7 +45,7 @@ private theorem y7c_X0_le_X' (c : Ctx7 G L) (hb : B7Std c) : f4X0 c.s ≤ y7cX c
 
 theorem y7c_coset_cent (c : Ctx7 G L) (hb : B7Std c) {y : G}
     (h : y * c.s.t * y⁻¹ * c.s.t⁻¹ ∈ M3 c.s) : ∃ w ∈ M3 c.s, w⁻¹ * y ∈ c.s.H := by
-  have ht2 : c.s.t ^ 2 = 1 := y7c_t_sq c.s
+  have ht2 : c.s.t ^ 2 = 1 := y54_t_sq c.s
   have ht2' : c.s.t * c.s.t = 1 := by simpa [pow_two] using ht2
   set u : G := y * c.s.t * y⁻¹ * c.s.t⁻¹ with hu
   have huM : u ∈ M3 c.s := by simpa [hu] using h
@@ -128,7 +122,7 @@ theorem y7c_B_cent (c : Ctx7 G L) (hb : B7Std c) :
     ⟨hhH, y7c_conj_normalizes_F c hb hhH hhX⟩
   obtain ⟨n₁, hn₁, x₀, hx₀, hn_eq⟩ := y54_N_eq hb.hH (w⁻¹ * y) hhN
   have hn₁JF : n₁ ∈ JF c.s := by
-    rw [y7c_NLF_eq_JF' hb.hH] at hn₁
+    rw [y7c_NLF_eq_JF hb.hH] at hn₁
     exact hn₁
   have hn₁X : n₁ ∈ y7cX c.s := y7c_JF_le_X' c hb hn₁JF
   have hx₀X : x₀ ∈ y7cX c.s := y7c_X0_le_X' c hb hx₀

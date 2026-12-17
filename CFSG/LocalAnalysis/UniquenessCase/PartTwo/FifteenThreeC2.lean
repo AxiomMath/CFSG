@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenTI
 import CFSG.LocalAnalysis.StronglyEmbedded.PSubgroups
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,13 +22,6 @@ section Cover
 variable {D : Data G} {V₀ V L K₀ : Subgroup G}
 
 section C2H
-
-private theorem s15_Three_comm_of_commutator_eq_bot {A : Type} [Group A] {S T : Subgroup A}
-    (h : ⁅S, T⁆ = ⊥) : ∀ x ∈ S, ∀ y ∈ T, x * y = y * x := by
-  intro x hx y hy
-  have h1 : ⁅x, y⁆ ∈ ⁅S, T⁆ := Subgroup.commutator_mem_commutator hx hy
-  rw [h, Subgroup.mem_bot] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.1 h1
 
 omit [Finite G] in
 private theorem s15_Three_actTil_mk_eq_iff {hV : IsElemAbelian 2 V} (hV0 : V₀ = ⊥)
@@ -136,7 +130,7 @@ private theorem s15_Three_cent_V1 (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 
     ∀ y ∈ Y, ∀ w ∈ v1Sub D.M V₀ V hV L, y * w * y⁻¹ = w := by
   have hMs : D.M ≤ stabTil V₀ V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-  have hV1le : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV1le : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   let T : Subgroup (MulAut (Vtil V₀ V hV)) :=
     ⨅ w : ↥(v1Sub D.M V₀ V hV L),
       MulAction.stabilizer (MulAut (Vtil V₀ V hV))
@@ -172,24 +166,6 @@ private theorem s15_Three_cent_V1 (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 
   rw [MulAction.mem_stabilizer_iff, MulAut.smul_def] at hfix
   exact (s15_Three_actTil_mk_eq_iff hV0 hyst (IntMod.mk hV ⟨w, hV1le hw⟩)).mp hfix
 
-private theorem s15_Three_isCyclic_of_map {S : Type*} [Group S] {H : Subgroup S}
-    {P : Subgroup H} (hc : IsCyclic ↥(P.map H.subtype)) : IsCyclic ↥P :=
-  isCyclic_of_surjective
-    (Subgroup.equivMapOfInjective P H.subtype H.subtype_injective).symm.toMonoidHom
-    (Subgroup.equivMapOfInjective P H.subtype H.subtype_injective).symm.surjective
-
-private theorem s15_Three_not_isCyclic {A : Type} [Group A] {p : ℕ} (hp : p.Prime)
-    {E : Subgroup A} (hE : IsElemAbelian p E) (hcard : p ^ 2 ≤ Nat.card E) :
-    ¬ IsCyclic E := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := E)
-  have h1 : orderOf g ∣ p :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hE.2 g g.2))
-  rw [hg] at h1
-  have h2 := Nat.le_of_dvd hp.pos h1
-  have h3 := hp.one_lt
-  nlinarith
-
 private theorem s15_Three_not_thin {Y : Subgroup G} {A : Type} [Group A] [Finite A]
     (f : ↥Y →* A) {H : Subgroup A} (hH : H ≤ f.range) (h2 : 2 ≤ CFSG.Open.pRank 3 H) :
     ¬ F09.Thin9 Y := by
@@ -197,11 +173,11 @@ private theorem s15_Three_not_thin {Y : Subgroup G} {A : Type} [Group A] [Finite
   obtain ⟨E, hEH, hE, hEcard⟩ :=
     CFSG.GH74.Uniqueness.SU.SU1.exists_isElemAbelian_of_le_pRank Nat.prime_three (k := 2) h2
   have hEnc : ¬ IsCyclic E :=
-    s15_Three_not_isCyclic Nat.prime_three hE (by rw [hEcard])
+    s16c7_not_isCyclic_of_elemAbelian Nat.prime_three hE (by rw [hEcard])
   obtain ⟨Q, hQ3, hQnc, -⟩ := s15_Three_lift_sylow f (hEH.trans hH) hE.isPGroup hEnc
   have hQ3' : IsPGroup 3 (Q.map Y.subtype) := hQ3.map Y.subtype
   have hQnc' : ¬ IsCyclic (Q.map Y.subtype) := fun hc =>
-    hQnc (s15_Three_isCyclic_of_map (H := Y) hc)
+    hQnc (s16h_isCyclic_of_map_subtype (H := Y) hc)
   have hQle : Q.map Y.subtype ≤ Y := by
     rintro x ⟨q, -, rfl⟩
     exact q.2
@@ -235,7 +211,7 @@ theorem s15_Three_cover (hSimple : RSimple153) (h127 : R127 D) (h119 : F11.R119 
   · have hV1 : v1Sub D.M V₀ V hV L = V₀ := v1Sub_of_ne_bot D.M V₀ V hV L hV0
     have hMs₁ : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
       le_stabTil h.hyp125.pairFacts.le_normalizer
-        (s15_Infra_le_normalizer_v1Sub h.hyp125 hV)
+        (s15_LP_le_normalizer_v1Sub h.hyp125 hV)
     let f : ↥Y →* MulAut (vStar D.M V₀ V hV L) :=
       (actTil (v1Sub D.M V₀ V hV L) V hV).comp (Subgroup.inclusion (hYM.trans hMs₁))
     have hfr : s15XStar D V₀ V hV L K₀ ≤ f.range := by
@@ -253,7 +229,7 @@ theorem s15_Three_cover (hSimple : RSimple153) (h127 : R127 D) (h119 : F11.R119 
     have hYV₀ : ⁅Y, V₀⁆ = ⊥ := hYthin hthin
     intro y hy w hw
     rw [hV1] at hw
-    have hcy := s15_Three_comm_of_commutator_eq_bot hYV₀ y hy w hw
+    have hcy := mul_comm_of_commutator_bot hYV₀ y hy w hw
     rw [hcy]
     group
 
@@ -267,7 +243,7 @@ theorem s15_Three_O1a (hT : RTable137) (hRk : RRank3List153) (hAbs : RAbsIrr153)
     s15O1a D V := by
   intro v hvV hv1
   have hMs1 : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h.hyp125 hV)
+    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h.hyp125 hV)
   obtain ⟨E₀, hE₀X, hE₀3, hE₀nc, -⟩ :=
     s15_Three_stab_rank hT hRk hAbs h1217 h hV hL hshape hperf hnot 1
   have hX2 : 2 ≤ CFSG.Open.pRank 3 (s15XStar D V₀ V hV L K₀) :=
@@ -275,7 +251,7 @@ theorem s15_Three_O1a (hT : RTable137) (hRk : RRank3List153) (hAbs : RAbsIrr153)
   obtain ⟨Y, hYM, hYX, hY1⟩ := s15_Three_cover hSimple h127 h119 h1217 h hV hshape hperf hX2
   obtain ⟨E, hEX, hE3, hEnc, hEz⟩ := s15_Three_stab_rank hT hRk hAbs h1217 h hV hL hshape hperf
     hnot (mkTil (v1Sub D.M V₀ V hV L) V hV (IntMod.mk hV ⟨v, hvV⟩))
-  have := s15_Three_lift_rank (M := D.M) hV (s15_Infra_v1Sub_le h.hyp125 hV) hYM
+  have := s15_Three_lift_rank (M := D.M) hV (s15_LP_v1Sub_le h.hyp125 hV) hYM
     (hYM.trans hMs1) hY1 hvV (by rw [hYX]; exact hEX) hE3 hEnc hEz
   omega
 
@@ -299,19 +275,6 @@ section TI
 
 variable {D : Data G} {V₀ V L K₀ : Subgroup G}
 
-theorem s15_Three_inCalV {V₀ V : Subgroup G} (h : Hyp125 D V₀ V) : InCalV D.M V := by
-  rcases h.1 with ⟨hW, -⟩ | ⟨h0, -, -⟩
-  · exact hW.1.1.1
-  · exact h0.2.1
-
-omit [Finite G] in
-private theorem s15_Three_uniqueMax_of_le {M E C : Subgroup G} (hM : rankThreeIsMaxTwoLocal M)
-    (hEC : E ≤ C) (hCM : C ≤ M) (hE : UniqueMax M E) : UniqueMax M C := by
-  refine Set.eq_singleton_iff_unique_mem.2 ⟨⟨hM, hCM⟩, fun N hN => ?_⟩
-  have hN' : N ∈ calMOf E := ⟨hN.1, hEC.trans hN.2⟩
-  rw [hE] at hN'
-  exact hN'
-
 theorem s15_Three_TI_of_O1a (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D) (hVc : InCalV D.M V)
     (hu : 3 ∈ D.sig ∨ CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M) (hO1 : s15O1a D V) :
     CFSG.CGT.Timmesfeld75.IsTI V := by
@@ -323,7 +286,7 @@ theorem s15_Three_TI_of_O1a (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D) (hVc : InCalV 
       CFSG.GH74.Uniqueness.SU.SU1.exists_isElemAbelian_of_le_pRank Nat.prime_three
         (k := 2) (hO1 w hw hw1)
     have hEM : E ≤ D.M := hEC.trans inf_le_left
-    exact s15_Three_uniqueMax_of_le D.maxLocal hEC inf_le_left
+    exact s16_TI_uniqueMax_of_le D.maxLocal hEC inf_le_left
       (h63 3 Nat.prime_three (by norm_num) E hEM hE hEcard
         (hs.rankThreeGamma_one_le_of_le Nat.prime_three hE.isPGroup hEM))
 
@@ -332,7 +295,7 @@ theorem s15_Three_not_O1a_of_unique (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D) (h127 
     (hu : 3 ∈ D.sig ∨ CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M) :
     ¬ s15O1a D V := fun hO1 =>
   (twelve_nine D h127 h).1
-    (s15_Three_TI_of_O1a h61 h63 (s15_Three_inCalV h) hu hO1)
+    (s15_Three_TI_of_O1a h61 h63 (Hyp125.inCalV h) hu hO1)
 
 theorem s15_Three_unique_of_O1a (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D) (h127 : R127 D)
     (h : Hyp125 D V₀ V) (hO1 : s15O1a D V) :

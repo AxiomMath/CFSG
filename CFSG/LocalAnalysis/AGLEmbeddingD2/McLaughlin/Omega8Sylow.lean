@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRSylow
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -56,7 +57,7 @@ theorem isSylowTwoOf_top_of_even {Lb B Tb : Subgroup Q} [hLn : Lb.Normal]
       (sup_le le_sup_left (le_sup_right.trans le_sup_right))
   have hEnorm : E ≤ Subgroup.normalizer (Lb : Set Q) := le_normalizer_of_normal E
   have hErel : E.relIndex D = (Lb ⊓ B).relIndex Lb := by
-    rw [← hLE, relIndex_sup_eq hEnorm, hE, inf_sup_eq_of_inf_eq_bot hLC]
+    rw [← hLE, burnsideF429_relIndex_sup hEnorm, hE, inf_sup_eq_of_inf_eq_bot hLC]
   have hB'D : ¬ 2 ∣ B'.relIndex D := fun h =>
     hodd (hErel ▸ h.trans (Subgroup.relIndex_dvd_of_le_left D hEB'))
   have h1 := Subgroup.relIndex_mul_index (inf_le_right : B' ≤ D)
@@ -88,7 +89,7 @@ theorem isSylowTwoOf_top_of_sup_eq_top {Lb B Tb : Subgroup Q} [hLn : Lb.Normal]
     IsSylowTwoOf Tb ⊤ := by
   have hBnorm : B ≤ Subgroup.normalizer (Lb : Set Q) := le_normalizer_of_normal B
   have hBidx : B.index = (Lb ⊓ B).relIndex Lb := by
-    rw [← relIndex_sup_eq hBnorm, hLB, Subgroup.relIndex_top_right]
+    rw [← burnsideF429_relIndex_sup hBnorm, hLB, Subgroup.relIndex_top_right]
   refine ⟨le_top, hT.2.1, ?_⟩
   have hTB := hT.2.2
   change ¬ 2 ∣ Tb.relIndex ⊤

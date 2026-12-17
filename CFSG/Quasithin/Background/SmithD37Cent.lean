@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithD37Flip
 public import CFSG.Quasithin.Background.F918P1
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -45,11 +46,6 @@ theorem MatModel.swap_R₁ (Mm : MatModel L₁ L₂ F d) : Mm.swap.R₁ = Mm.R�
 theorem MatModel.swap_R₂ (Mm : MatModel L₁ L₂ F d) : Mm.swap.R₂ = Mm.R₁ :=
   rfl
 
-private theorem sum_vecMulVec_col' (X : Matrix (Fin d) (Fin d) F) :
-    ∑ i, vecMulVec (fun m => X m i) (Pi.single i 1) = X := by
-  ext m n
-  simp [Matrix.sum_apply, vecMulVec_apply, Pi.single_apply]
-
 private theorem exists_mul_of_comm₁ (Mm : MatModel L₁ L₂ F d)
     (S : Matrix (Fin d) (Fin d) F →+ Matrix (Fin d) (Fin d) F)
     (h₁ : ∀ (l : ↥L₁) X, S ((Mm.R₁ l : Matrix (Fin d) (Fin d) F) * X) =
@@ -71,7 +67,7 @@ private theorem exists_mul_of_comm₁ (Mm : MatModel L₁ L₂ F d)
   choose c hc using hcol
   refine ⟨Matrix.of c, fun X => ?_⟩
   ext m j
-  conv_lhs => rw [← sum_vecMulVec_col' X]
+  conv_lhs => rw [← sum_vecMulVec_col X]
   rw [map_sum, Matrix.sum_apply]
   have h := fun i => congrFun (hc i j (fun m => X m i)) m
   simp only [Pi.smul_apply, smul_eq_mul] at h
@@ -149,13 +145,6 @@ theorem eq_one_of_comm [Fintype F] [CharP F 2] (Mm : MatModel L₁ L₂ F d) {a 
     (h : Core X L₁ L₂ s) : ↥L₁ ≃* ↥L₂ :=
   (Subgroup.equivMapOfInjective L₁ (MulAut.conj s).toMonoidHom (MulAut.conj s).injective).trans
     (MulEquiv.subgroupCongr h.swap₁)
-
-private theorem sqtkGroup_congr {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
-    (e : A ≃* B) (h : SQTKGroup A) : SQTKGroup B := by
-  refine ⟨fun p hp hp2 => ?_, h.2.of_mulEquiv e.symm⟩
-  show CFSG.Open.pRank p (⊤ : Subgroup B) ≤ 2
-  rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e]
-  exact h.1 p hp hp2
 
 theorem Core.swap [Finite U] {X : Subgroup (MulAut U)} {s : MulAut U}
     (h : Core X L₁ L₂ s) : Core X L₂ L₁ s where

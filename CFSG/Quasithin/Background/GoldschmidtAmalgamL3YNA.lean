@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3WInt
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3YBase
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab7Red
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3WBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -17,21 +21,6 @@ namespace F6
 namespace GoldAmL3
 
 variable {D : Type*} [Group D] [Finite D] {A B : Subgroup D} {z : D} {V : Subgroup D}
-
-theorem two_mul_card_le_of_lt {H K : Subgroup D} (hle : H ≤ K) {k : D} (hk : k ∈ K)
-    (hkH : k ∉ H) : 2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hle
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have hposK : 0 < Nat.card K := Nat.card_pos
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    omega
-  have hm1 : m ≠ 1 := by
-    rintro rfl
-    have : H = K := Subgroup.eq_of_le_of_card_ge hle (by omega)
-    exact hkH (this ▸ hk)
-  have : 2 ≤ m := by omega
-  nlinarith
 
 namespace GoldHyp3
 
@@ -107,7 +96,7 @@ theorem exists_transposition {u β₁ β₂ β₃ : CosetGeom (A ⊔ B) A B} (hu
     (h3 : (graph (A ⊔ B) A B).Adj u β₃) (n12 : β₁ ≠ β₂) (n13 : β₁ ≠ β₃) (n23 : β₂ ≠ β₃) :
     ∃ t : ↥(A ⊔ B), t • u = u ∧ t • β₁ = β₁ ∧ (t : D) ∉ ballStab 1 u ∧ t • β₂ = β₃ ∧
       t • β₃ = β₂ := by
-  obtain ⟨t0, ht0, ht0Q⟩ := IsConcreteLE.not_le_iff_exists.1
+  obtain ⟨t0, ht0, ht0Q⟩ := not_le_iff_exists_mem_notMem.1
     (h.not_stab_inf_le_ballStab_one h1 hu)
   let kt : ↥(A ⊔ B) := ⟨t0, stab_le u ht0.1⟩
   have hku : kt • u = u := smul_eq_of_mem_stab ht0.1
@@ -228,7 +217,7 @@ theorem eq_one_of_cycle (hA : NoACentral A B) {u β₁ β₂ β₃ : CosetGeom (
     rw [hxc] at e
     exact e.symm
   have hdZ : (t : D) * c * (t : D)⁻¹ ∈ centerOf (ballStab 1 u) :=
-    conj_mem_centerOf' (le_normalizer_ballStab 1 u htu') hcZ
+    F112R.St84.conj_mem_centerOf_tor (le_normalizer_ballStab 1 u htu') hcZ
   have hxd : (x : D) * ((t : D) * c * (t : D)⁻¹) * (x : D)⁻¹ = (t : D) * c * (t : D)⁻¹ := by
     have hWc := hcQ _ hwQ
     calc (x : D) * ((t : D) * c * (t : D)⁻¹) * (x : D)⁻¹
@@ -313,8 +302,8 @@ theorem mem_Vv_of_mem_inf (hA : NoACentral A B) (hU16 : Nat.card (conjClosure V 
   have t3 : vtype β₃ = true := vtype_eq_true_of_adj h3 hu
   set y₂ : D := (x : D) * y * (x : D)⁻¹ with hy₂
   set y₃ : D := (x : D) * y₂ * (x : D)⁻¹ with hy₃
-  have hy₂Z : y₂ ∈ centerOf (ballStab 1 u) := conj_mem_centerOf' hxN hyZ
-  have hy₃Z : y₃ ∈ centerOf (ballStab 1 u) := conj_mem_centerOf' hxN hy₂Z
+  have hy₂Z : y₂ ∈ centerOf (ballStab 1 u) := F112R.St84.conj_mem_centerOf_tor hxN hyZ
+  have hy₃Z : y₃ ∈ centerOf (ballStab 1 u) := F112R.St84.conj_mem_centerOf_tor hxN hy₂Z
   have hy₂2 : y₂ ∈ Vv V β₂ := h.conj_mem_Vv x hy1 hx1
   have hy₂3 : y₂ ∈ Vv V β₃ := h.conj_mem_Vv x hy2 hx2
   have hy₃3 : y₃ ∈ Vv V β₃ := h.conj_mem_Vv x hy₂2 hx2
@@ -387,7 +376,7 @@ theorem mem_Vv_of_mem_inf (hA : NoACentral A B) (hU16 : Nat.card (conjClosure V 
   have hVu1 : Vv V u ≤ Vv V β₁ := Vv_le_Vv_of_adj h1 hu
   have hVu2 : Vv V u ≤ Vv V β₂ := Vv_le_Vv_of_adj h2 hu
   have hnorm : Vv V u ≤ Subgroup.normalizer (Subgroup.zpowers y : Set D) := fun v hv =>
-    mem_normalizer_zpowers_of_mul_comm (isElemAbelian_comm hab1 (hVu1 hv) hy1)
+    normalizer_zpowers_of_commute (StandardType.a8nr_comm_of_mem hab1 (hVu1 hv) hy1)
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right (Vv V u) (Subgroup.zpowers y) hnorm
   have hy₂P : y₂ ∉ Vv V u ⊔ Subgroup.zpowers y := by
     intro hm
@@ -395,11 +384,11 @@ theorem mem_Vv_of_mem_inf (hA : NoACentral A B) (hU16 : Nat.card (conjClosure V 
     rw [hset] at hm'
     obtain ⟨v, hv, w, hw, hvw⟩ := Set.mem_mul.mp hm'
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    rcases zpow_eq_one_or_self (hab1.2 y hy1) k with hk | hk
+    rcases zpow_sq_eq (hab1.2 y hy1) k with hk | hk
     · rw [hk, mul_one] at hvw
       exact hy₂V (hvw ▸ hv)
     · rw [hk] at hvw
-      have hvy : v * y = y * v := isElemAbelian_comm hab1 (hVu1 hv) hy1
+      have hvy : v * y = y * v := StandardType.a8nr_comm_of_mem hab1 (hVu1 hv) hy1
       have e : y₃ = v := by
         calc y₃ = y * y₂ := hya.symm
           _ = y * (v * y) := by rw [hvw]
@@ -410,8 +399,8 @@ theorem mem_Vv_of_mem_inf (hA : NoACentral A B) (hU16 : Nat.card (conjClosure V 
   have hy1P : y ∈ Vv V u ⊔ Subgroup.zpowers y := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   have hy₂Q : y₂ ∈ Vv V u ⊔ Subgroup.zpowers y ⊔ Subgroup.zpowers y₂ :=
     Subgroup.mem_sup_right (Subgroup.mem_zpowers y₂)
-  have hc1 := two_mul_card_le_of_lt (le_sup_left : Vv V u ≤ Vv V u ⊔ Subgroup.zpowers y) hy1P hyV
-  have hc2 := two_mul_card_le_of_lt
+  have hc1 := two_mul_card_le_of_not_mem (le_sup_left : Vv V u ≤ Vv V u ⊔ Subgroup.zpowers y) hy1P hyV
+  have hc2 := two_mul_card_le_of_not_mem
     (le_sup_left : Vv V u ⊔ Subgroup.zpowers y ≤ Vv V u ⊔ Subgroup.zpowers y ⊔ Subgroup.zpowers y₂)
     hy₂Q hy₂P
   rw [h.card_Vv_A hu] at hc1

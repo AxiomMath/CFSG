@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,15 +13,6 @@ open scoped commutatorElement
 section Basic
 
 variable {E : Type*} [Group E]
-
-theorem commutatorElement_mul_mul_of_mem_center {a b z w : E} (hz : z ∈ Subgroup.center E)
-    (hw : w ∈ Subgroup.center E) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz1 : ∀ c : E, ⁅z, c⁆ = 1 := fun c =>
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz c).symm
-  have hw1 : ∀ c : E, ⁅c, w⁆ = 1 := fun c =>
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hw c)
-  rw [commutatorElement_mul_left_eq_conj_mul, hz1, mul_one, mul_inv_cancel, one_mul,
-    commutatorElement_mul_right_eq_mul_conj, hw1, mul_one, mul_inv_cancel_right]
 
 theorem commute_of_commutator_le_center {H₁ H₂ : Subgroup E}
     (h : ⁅H₁, H₂⁆ ≤ Subgroup.center E) {a b : E} (ha : a ∈ ⁅H₁, H₁⁆) (hb : b ∈ H₂) :
@@ -65,7 +57,7 @@ theorem isPerfect_commutator_comap (hπ : Function.Surjective π)
   intro g hg g' hg'
   obtain ⟨q, hq, z, hz, rfl⟩ := exists_mul_of_mem_comap π hπ hL hg
   obtain ⟨q', hq', z', hz', rfl⟩ := exists_mul_of_mem_comap π hπ hL hg'
-  rw [commutatorElement_mul_mul_of_mem_center (hker hz) (hker hz')]
+  rw [CFSG.commutatorElement_mul_center (hker hz) (hker hz')]
   exact Subgroup.commutator_mem_commutator hq hq'
 
 theorem commute_commutator_comap (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center E)
@@ -110,7 +102,7 @@ theorem exists_eq_mul_commutator_comap (hE : Group.IsPerfect E) (hπ : Function.
     intro x _ x' _
     obtain ⟨q₁, hq₁, q₂, hq₂, w, hw, rfl⟩ := exists_mul_mul_ker π hπ hL₁ hL₂ hX x
     obtain ⟨q₁', hq₁', q₂', hq₂', w', hw', rfl⟩ := exists_mul_mul_ker π hπ hL₁ hL₂ hX x'
-    rw [commutatorElement_mul_mul_of_mem_center (hker hw) (hker hw')]
+    rw [CFSG.commutatorElement_mul_center (hker hw) (hker hw')]
     exact Subgroup.commutator_le_of_le (K := P) le_rfl le_rfl
       (Subgroup.commutator_mem_commutator (P.mul_mem (hP₁ _ hq₁) (hP₂ _ hq₂))
         (P.mul_mem (hP₁ _ hq₁') (hP₂ _ hq₂')))

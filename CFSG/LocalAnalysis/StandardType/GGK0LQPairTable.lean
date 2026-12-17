@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGK0LQExt
+import CFSG.Mathlib.Algebra.Group.Int.Defs
 
 public section
 
@@ -19,28 +20,6 @@ private lemma lk0xlqpair_iform_zsmul_add
   rw [iform_comm β α]
   ring
 
-private lemma lk0xlqpair_no_sq_two (c : ℤ) : c ^ 2 ≠ 2 := by
-  intro h
-  have h' : c * c = 2 := by simpa [pow_two] using h
-  have h3 : ((c : ZMod 3)) * (c : ZMod 3) = (2 : ZMod 3) := by
-    rw [← Int.cast_mul, h']; norm_num
-  have hno : ∀ x : ZMod 3, x * x ≠ (2 : ZMod 3) := by decide
-  exact hno (c : ZMod 3) h3
-
-open CFSG.LieType.Steinberg.Adjoint in
-private lemma lk0xlqpair_noG2_E6 : NoG2 Tag.E6 := fun i => Or.inl (by fin_cases i <;> rfl)
-
-open CFSG.LieType.Steinberg.Adjoint in
-private lemma lk0xlqpair_noG2_E7 : NoG2 Tag.E7 := fun i => Or.inl (by fin_cases i <;> rfl)
-
-open CFSG.LieType.Steinberg.Adjoint in
-private lemma lk0xlqpair_noG2_F4 :
-    NoG2 Tag.F4 := noG2_F4
-
-open CFSG.LieType.Steinberg.Adjoint in
-private lemma lk0xlqpair_noG2_E8 :
-    NoG2 Tag.E8 := noG2_E8
-
 open CFSG.LieType.Steinberg.Adjoint in
 private lemma lk0xlqpair_axis
     {τ : Tag} (hτ : NoG2 τ) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) {c : ℤ}
@@ -55,7 +34,7 @@ private lemma lk0xlqpair_axis
     · rw [h2] at h1
       rcases h1 with h1 | h1
       · nlinarith
-      · exact absurd (by nlinarith : c ^ 2 = 2) (lk0xlqpair_no_sq_two c)
+      · exact absurd (by nlinarith : c ^ 2 = 2) (ggKGEa_sq_ne_two c)
     · rw [h2] at h1
       rcases h1 with h1 | h1 <;> nlinarith
   rcases (sq_eq_one_iff.mp hc2) with hc1 | hc1
@@ -367,7 +346,7 @@ theorem lq_pair_ncard_table
       (try (exfalso; exact absurd hadj (by decide))) <;>
       (rw [ite_eq_left (by decide)]) <;>
       (first | apply lk0xlqpair_ncard_six) <;>
-      (try (exact lk0xlqpair_noG2_E6)) <;>
+      (try (exact LieType.Steinberg.Adjoint.noG2_E6)) <;>
       (try decide) <;>
       (rw [isRoot_iff_mem_artifactRoots]; decide)
   case E7 =>
@@ -378,7 +357,7 @@ theorem lq_pair_ncard_table
       (try (exfalso; exact absurd hadj (by decide))) <;>
       (rw [ite_eq_left (by decide)]) <;>
       (first | apply lk0xlqpair_ncard_six) <;>
-      (try (exact lk0xlqpair_noG2_E7)) <;>
+      (try (exact LieType.Steinberg.Adjoint.noG2_E7)) <;>
       (try decide) <;>
       (rw [isRoot_iff_mem_artifactRoots]; decide)
   case E8 =>
@@ -389,7 +368,7 @@ theorem lq_pair_ncard_table
       (try (exfalso; exact absurd hadj (by decide))) <;>
       (rw [ite_eq_left (by decide)]) <;>
       (first | apply lk0xlqpair_ncard_six) <;>
-      (try (exact lk0xlqpair_noG2_E8)) <;>
+      (try (exact LieType.Steinberg.Adjoint.noG2_E8)) <;>
       (try decide) <;>
       (rw [isRoot_iff_mem_artifactRoots]; decide)
   case F4 =>
@@ -401,7 +380,7 @@ theorem lq_pair_ncard_table
       (try (rw [ite_eq_left (by decide)])) <;>
       (try (rw [ite_eq_right (by decide)])) <;>
       (first | apply lk0xlqpair_ncard_six | apply lk0xlqpair_ncard_eight) <;>
-      (try (exact lk0xlqpair_noG2_F4)) <;>
+      (try (exact LieType.Steinberg.Adjoint.noG2_F4)) <;>
       (try decide) <;>
       (rw [isRoot_iff_mem_artifactRoots]; decide)
 

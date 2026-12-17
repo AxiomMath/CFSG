@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporOrder
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineMemberDefLocal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.J4Eleven
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -68,7 +70,7 @@ theorem false_of_j4
   have hcK : Nat.card ↥K = 86775571046077562880 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.J4.card_J4
   have hZ : Subgroup.center ↥K = ⊥ :=
-    SporCent.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
   have hO : Nat.card (Outer ↥K) = 1 := by
     rw [Nat.card_congr (equivalence e).toEquiv]
     exact CFSG.AGLEmbedding.card_outer_J4
@@ -88,7 +90,7 @@ theorem false_of_j4
   ·
     have h3' := (Nat.prime_dvd_prime_iff_eq hdp Nat.prime_three).1 h3
     subst h3'
-    rw [hcK, SporCent.factorization_eq_of_pow_dvd (e := 3) Nat.prime_three (by norm_num)
+    rw [hcK, factorization_eq_of_dvd (k := 3) Nat.prime_three (by norm_num)
       (by norm_num) (by norm_num)] at hd2
     norm_num at hd2
   rcases hdp.dvd_mul.1 h' with h5 | h11

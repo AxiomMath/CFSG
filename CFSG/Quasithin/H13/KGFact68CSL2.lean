@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.KGFact68CSTrans
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115EvenL2
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -131,8 +132,8 @@ theorem card_sl2U_eq (hcard : Nat.card F = 2 ^ n) :
   have h2m : 2 ∣ m := dvd_pow (dvd_pow_self 2 (by omega)) two_ne_zero
   have hm1 : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr (by positivity)
   have hodd : ¬ 2 ∣ m - 1 := by omega
-  rw [Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [Nat.factorization_mul (by positivity) (by omega), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd hodd]
   simp
 

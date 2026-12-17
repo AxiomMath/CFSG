@@ -147,7 +147,7 @@ private theorem gl_center_of_projective_fixed
     calc
       A.1 = LinearMap.toMatrix' f := by
         change A.1 = LinearMap.toMatrix' (Matrix.toLin' A.1)
-        rw [LinearMap.toMatrix'_toLin']
+        rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
       _ = (algebraMap F3 (Module.End F3 (Fin 2 → F3)) a).toMatrix' :=
         congrArg LinearMap.toMatrix' ha
       _ = Matrix.scalar (Fin 2) a := LinearMap.toMatrix'_algebraMap a
@@ -242,11 +242,6 @@ public noncomputable def psl2_three_equiv_alternatingGroup :
     PSL2 (ZMod 3) ≃* alternatingGroup (Fin 4) :=
   psl_three_equiv_alt
 
-/-- The projective line over `𝔽₃` has four points. -/
-public theorem projectiveLine_zmod3_card :
-    Nat.card (ℙ (ZMod 3) (Fin 2 → ZMod 3)) = 4 :=
-  projectiveLine_three_card
-
 /-- `PSL₂(3)` has order `12`. -/
 public theorem nat_card_psl2_zmod3 : Nat.card (PSL2 (ZMod 3)) = 12 :=
   psl_three_card
@@ -262,3 +257,10 @@ public theorem nat_card_pgl2_zmod3 : Nat.card (PGL2 (ZMod 3)) = 24 :=
   pgl_three_card
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecD
+open scoped MatrixGroups
+
+end CFSG.Quasithin.Vol2.Ch10.SecD

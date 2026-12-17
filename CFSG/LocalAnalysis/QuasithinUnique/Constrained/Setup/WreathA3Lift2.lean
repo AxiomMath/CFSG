@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Lift
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Lin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLinBase
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 

@@ -218,3 +218,48 @@ open CFSG.RankThree.PartTwo.Sec19 (starIm)
         Sec18.conjugatesIn (Subgroup.zpowers c) P = {Subgroup.zpowers c}
 
 end CFSG.RankThree.PartTwo
+
+end
+
+namespace CFSG.RankThree.PartTwo.Late
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.ABGLocalTools (IsSylowOf)
+open CFSG.RankThree.PartTwo.Sec19 (starIm IsList194 IsSmall194 IsTripleA6 IsProperParabolic Item194UsedWide3 Item316)
+
+public theorem kfPar_isSylow_top_of_parabolic {X : Type} [Group X] [Finite X] {P : Subgroup X}
+    (hP : ParabolicShape X P) {Q : Subgroup X} (hQ : IsSylowOf 2 Q P) : IsSylowOf 2 Q ⊤ := by
+  unfold ParabolicShape at hP
+  rcases hP with ⟨-, hprop⟩ | ⟨⟨hXA⟩, hext⟩
+  · unfold IsProperParabolic at hprop
+    obtain ⟨-, T, hTN⟩ := hprop
+    have hTP : (T : Subgroup X) ≤ P := le_trans Subgroup.le_normalizer hTN
+    exact ksm_isSylow_top_of_odd_index
+      (ksm_not_two_dvd_index (CGT.Higman76.isSylowOf_coe_sylow T) hTP) hQ
+  · have hext' : ∃ K : Subgroup ↥P, ∃ _ : K.Normal,
+        Nonempty (K ≃* Multiplicative (Fin 4 → ZMod 2)) ∧
+          Nonempty (↥P ⧸ K ≃* Equiv.Perm (Fin 5)) := hext
+    obtain ⟨K, hKn, ⟨eK⟩, ⟨eQ⟩⟩ := hext'
+    have hK : Nat.card K = 16 := by
+      rw [Nat.card_congr eK.toEquiv]
+      show Nat.card (Fin 4 → ZMod 2) = 16
+      simp [Nat.card_eq_fintype_card, ZMod.card]
+    have hQ' : Nat.card (↥P ⧸ K) = 120 := by
+      rw [Nat.card_congr eQ.toEquiv, Nat.card_perm]
+      simp [Nat.factorial]
+    have hPcard : Nat.card P = 1920 := by
+      have h1 := Subgroup.card_mul_index (H := K)
+      have h2 : K.index = 120 := hQ'
+      rw [hK, h2] at h1
+      omega
+    have hXcard : Nat.card X = 1814400 := by
+      rw [Nat.card_congr hXA.toEquiv, nat_card_alternatingGroup]
+      simp [Nat.factorial]
+    have hidx : P.index = 945 := by
+      have h1 := Subgroup.card_mul_index (H := P)
+      rw [hPcard, hXcard] at h1
+      omega
+    exact ksm_isSylow_top_of_odd_index (by rw [hidx]; norm_num) hQ
+
+end CFSG.RankThree.PartTwo.Late

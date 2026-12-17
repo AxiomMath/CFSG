@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.SteinbergBKOrderTwoCentralizerStandard
 public import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,18 +17,6 @@ namespace CFSG.LocalAnalysis.OddStandard
 
 open Subgroup
 open CFSG.OddStandard.SmallF3.Omega
-
-private theorem eq_bot_of_isPGroup_two_of_odd_card_le {G : Type*} [Group G] [Finite G]
-    {A Z : Subgroup G} (hA : IsPGroup 2 A) (hZ : Odd (Nat.card Z)) (hAZ : A ≤ Z) :
-    A = ⊥ := by
-  obtain ⟨k, hk⟩ := hA.exists_card_eq
-  have hAodd : Odd (Nat.card A) :=
-    Odd.of_dvd_nat hZ (Subgroup.card_dvd_of_le hAZ)
-  have hk0 : k = 0 := by
-    by_contra hk0
-    have heven : Even (2 ^ k) := Nat.even_pow.mpr ⟨even_two, hk0⟩
-    exact (Nat.not_even_iff_odd.mpr hAodd) (hk ▸ heven)
-  rw [Subgroup.eq_bot_iff_card, hk, hk0, pow_zero]
 
 theorem standardComponentIsStandard_of_pRank_le_one_centralizer
     {G : Type} [Group G] [Finite G] {x : G} (hx : orderOf x = 2)
@@ -56,14 +46,14 @@ theorem standardComponentIsStandard_of_pRank_le_one_centralizer
       CFSG.ComponentClassification.AschbacherTheorem5.SectionSix.Strong.conj_of_pRank_le_one
         (K := D) hDrankOpen hxD hx htD ht2
     have hPfix : P.map (MulAut.conj c⁻¹).toMonoidHom = P :=
-      CFSG.LocalAnalysis.SteinbergBK.map_conj_eq_self_of_mem_centralizer
-        (J := P) (k := c⁻¹) (by simpa [D] using D.inv_mem hcD)
+      map_conj_eq_of_le_centralizer
+        (Y := P) (t := c⁻¹) (by simpa [D] using D.inv_mem hcD)
     have htEq : t = c⁻¹ * x * c := by
       have h := congrArg (fun y : G => c⁻¹ * y * c) hc
       simpa [mul_assoc] using h
     have hcentEq : (Subgroup.centralizer ({x} : Set G)).map
         (MulAut.conj c⁻¹).toMonoidHom = Subgroup.centralizer ({t} : Set G) := by
-      rw [Subgroup.map_conj_centralizer_singleton]
+      rw [ComponentInitial.map_conj_centralizer_singleton]
       simp only [inv_inv]
       rw [← htEq]
     have hPmap := hP.map_mulEquiv (MulAut.conj c⁻¹)

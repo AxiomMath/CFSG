@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapEnd
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotRootCentralizerPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Tori
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -49,14 +52,14 @@ theorem perfectCore_pairPerpOf_inf_centralizer_pairTorusOf (hq : 4 ≤ Nat.card 
         (Subgroup.commutator_le.2 fun x hx y hy => mul_mem (mul_mem (mul_mem hx hy)
           (inv_mem hx)) (inv_mem hy))) ?_
       have hXab : ∀ x ∈ pairTorusOf Q b b', ∀ y ∈ pairTorusOf Q b b', x * y = y * x := by
-        have hle := F4Pilot.le_centralizer_self_of_isCyclic hb.isCyclic_pairTorusOf
+        have hle := le_centralizer_self_of_isCyclic hb.isCyclic_pairTorusOf
         intro x hx y hy
         exact mem_centralizer_iff.1 (hle hy) x hx
       have hXN : pairTorusOf Q b b' ≤ normalizer (pairPerpOf Q b b' : Set _) :=
         hb.pairTorusOf_le_centralizer_pairPerpOf.trans (centralizer_le_normalizer _)
       have hHle : H ≤ pairTorusOf Q b b' ⊔ pairPerpOf Q b b' := hC ▸ inf_le_right
       exact (Subgroup.commutator_mono hHle hHle).trans
-        (F4Pilot.commutator_sup_le_of_comm_of_le_normalizer hXab hXN)
+        (shift_commutator_sup_le hXab hXN)
     have hpc := CFSG.Quasithin.perfectCore_perfect H
     rw [← hpc]
     exact (Subgroup.commutator_mono (perfectCore_le H) (perfectCore_le H)).trans hcomm
@@ -67,24 +70,6 @@ theorem perfectCore_pairPerpOf_inf_centralizer_pairTorusOf (hq : 4 ≤ Nat.card 
       exact inf_le_right.trans hDbC
 
 end Generic
-
-theorem exists_ne_ne_ne_fin {n : ℕ} (hn : 4 ≤ n) (i j k : Fin n) :
-    ∃ l : Fin n, l ≠ i ∧ l ≠ j ∧ l ≠ k := by
-  classical
-  obtain ⟨l, -, hl⟩ : ∃ l ∈ (Finset.univ : Finset (Fin n)), l ∉ ({i, j, k} : Finset (Fin n)) :=
-    Finset.exists_mem_notMem_of_card_lt_card (by
-      have h1 := Finset.card_insert_le i ({j, k} : Finset (Fin n))
-      have h2 := Finset.card_insert_le j ({k} : Finset (Fin n))
-      rw [Finset.card_singleton] at h2
-      rw [Finset.card_univ, Fintype.card_fin]
-      omega)
-  exact ⟨l, fun h => hl (by simp [h]), fun h => hl (by simp [h]), fun h => hl (by simp [h])⟩
-
-theorem isSimpleGroup_of_isQuasisimple_of_center_eq_bot {Y : Type*} [Group Y] {D : Subgroup Y}
-    (hq : CFSG.IsQuasisimple D) (hZ : center D = ⊥) : IsSimpleGroup D := by
-  have : IsSimpleGroup (D ⧸ center D) := hq.2.1
-  exact ((QuotientGroup.quotientBot (G := D)).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq hZ.symm)).isSimpleGroup
 
 section Plus
 
@@ -100,7 +85,7 @@ theorem isSimpleGroup_plusOverlap (hq : 4 ≤ Nat.card K) (hn : 5 ≤ n) {a b : 
     (hab : a ≠ b) : IsSimpleGroup (plusOverlap (K := K) a b) := by
   rw [plusOverlap_eq_stabTwoBar hq hn hab]
   obtain ⟨hqs, hZ⟩ := isQuasisimple_stabTwoBar (K := K) hn hab
-  exact isSimpleGroup_of_isQuasisimple_of_center_eq_bot hqs hZ
+  exact GH74.GLS.LU.Local.isSimpleGroup_of_center_bot hqs hZ
 
 theorem center_plusOverlap_eq_bot (hq : 4 ≤ Nat.card K) (hn : 5 ≤ n) {a b : Fin n}
     (hab : a ≠ b) : center (plusOverlap (K := K) a b) = ⊥ := by
@@ -115,7 +100,7 @@ theorem exists_ne_one_mem_plusOverlap_triple (hq : 4 ≤ Nat.card K) (hn : 5 ≤
     (hok : o ≠ k) (hol : o ≠ l) (hkl : k ≠ l) : ∃ x, x ≠ 1 ∧
       x ∈ plusOverlap (K := K) o k ∧ x ∈ plusOverlap (K := K) o l ∧
         x ∈ plusOverlap (K := K) k l := by
-  obtain ⟨j, hjo, hjk, hjl⟩ := exists_ne_ne_ne_fin (by omega) o k l
+  obtain ⟨j, hjo, hjk, hjl⟩ := exists_ne_three (by omega) o k l
   have hne : pairTorus (K := K) j ≠ ⊥ :=
     ne_bot_of_one_lt_card (by rw [card_pairTorus]; omega)
   obtain ⟨⟨x, hx⟩, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne

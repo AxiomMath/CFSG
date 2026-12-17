@@ -2,8 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmADefs
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmAKL34Aut
-public import CFSG.RankThree.PartTwo.Sec21.FF79ThmAKL34Spec
 import CFSG.Adapters.StatedClassicalSmallOrders
+import Certificates.Kernel.LocalComp.L34KLFinal
 
 public section
 
@@ -15,7 +15,7 @@ theorem ff79KL34b_holds :
     FF79KL34b := by
   intro E _ _ hE P hP φ hφ hφ4
   obtain ⟨ε₀⟩ := nonempty_equiv_of_stated E hE
-  obtain ⟨A₀, hA₀S, hA₀9, hcent, -⟩ := l34KLSpec
+  obtain ⟨A₀, hA₀S, hA₀9, hcent, -⟩ := CertificateChecks.KernelLC.L34KL.facts799525
   obtain ⟨ε, hεP, hεA⟩ := exists_equiv_map_eq ε₀ hP hA₀S hA₀9
   obtain ⟨r, hrR, hr, hpow⟩ := exists_aut_rep ε φ
   have hrc : ∀ a ∈ A₀, r * a = a * r := by
@@ -30,7 +30,7 @@ theorem ff79KL34a_holds :
     FF79KL34a := by
   intro E _ _ hE β hβ3 P hP hβP ⟨K, hK, hKβ⟩
   obtain ⟨ε₀⟩ := nonempty_equiv_of_stated E hE
-  obtain ⟨A₀, hA₀S, hA₀9, -, hsq⟩ := l34KLSpec
+  obtain ⟨A₀, hA₀S, hA₀9, -, hsq⟩ := CertificateChecks.KernelLC.L34KL.facts799525
   obtain ⟨ε, hεP, hεA⟩ := exists_equiv_map_eq ε₀ hP hA₀S hA₀9
   obtain ⟨r, hrR, hr, hpow⟩ := exists_aut_rep ε β
   have hr3 : r ^ 3 = 1 := (hpow 3).1 hβ3

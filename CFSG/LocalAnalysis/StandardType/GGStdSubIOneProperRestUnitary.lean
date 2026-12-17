@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRest
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem largeEvenLabelAll_endNodeIOne_twDThree
   dsimp only at ht hl hpq hp3
   subst ht hl
   have hn : 1 ≤ n := hlab.1
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hpd : ¬ p ∣ 3 + 1 := by
     intro h4
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4

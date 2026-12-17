@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4CoverCore
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAschbacherCore
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma49Tools
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitRankOneTools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,15 +52,6 @@ theorem IsCoverOverTwo.of_mulEquiv {Y Y' X : Type*} [Group Y] [Group Y'] [Group 
     exact hz
   · rw [hker, card_map_of_injective e.symm.injective, hK2]
 
-theorem center_eq_bot_of_isSimpleGroup' {S : Type*} [Group S] [IsSimpleGroup S]
-    (hna : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ := by
-  obtain ⟨a, b, hab⟩ := hna
-  rcases (center S).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    apply hab
-    exact mem_center_iff.mp (h ▸ mem_top b) a
-
 theorem alternatingGroup_nine_simple_nonabelian :
     IsSimpleGroup (alternatingGroup (Fin 9)) ∧
       ∃ a b : alternatingGroup (Fin 9), a * b ≠ b * a := by
@@ -92,17 +86,6 @@ theorem exists_mul_ne_of_fusionIsBenderGroup {X : Type*} [Group X] [Finite X]
 section Abstract
 
 variable {B : Type} [Group B] [Finite B]
-
-theorem orderOf_mk_pPrimeCore {x : B} (hx : orderOf x = 2) :
-    orderOf (QuotientGroup.mk' (pPrimeCore 2 B) x) = 2 := by
-  have hx2 : x ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-  apply orderOf_eq_prime
-  · rw [← map_pow, hx2, map_one]
-  · intro h
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
-    have h1 := Subgroup.orderOf_dvd_natCard _ h
-    rw [hx] at h1
-    exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two B)) (even_iff_two_dvd.mpr h1)
 
 theorem exists_isPComponent_mem {K' : Subgroup (B ⧸ pPrimeCore 2 B)} (hK' : IsComponent K')
     {t : B} (ht : t ^ 2 = 1) (htK' : QuotientGroup.mk' (pPrimeCore 2 B) t ∈ K') :
@@ -146,7 +129,7 @@ theorem eq_of_isPComponent_of_map_eq {t : B} (ht2 : t ^ 2 = 1)
     have hx2 : orderOf (x : B) = 2 := (Subgroup.orderOf_coe x).trans hx
     have hxX' : QuotientGroup.mk' (pPrimeCore 2 B) (x : B) ∈ X' :=
       hXmap ▸ mem_map_of_mem _ x.2
-    have hxt := hCinv _ (hX'C hxX') (orderOf_mk_pPrimeCore hx2)
+    have hxt := hCinv _ (hX'C hxX') (OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two hx2)
     have htX : t ∈ X := mem_of_mk_mem_map (UnbalancedLayer.pPrimeCore_le_normalizer hX) (k := 1)
       (by rw [pow_one]; exact ht2) (hXmap ▸ hxt ▸ hxX')
     apply hcl X hX htX
@@ -170,7 +153,7 @@ theorem mem_sup_zpowers_of_orderOf_eq_two {t : B} (htZ : t ∈ center B)
   set π := QuotientGroup.mk' (pPrimeCore 2 B) with hπ
   set C := centralizer (L' : Set (B ⧸ pPrimeCore 2 B)) with hC
   have hx2 : x ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-  have h1 := hinv (π x) (orderOf_mk_pPrimeCore hx)
+  have h1 := hinv (π x) (OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two hx)
   have hCN : C ≤ normalizer (L' : Set (B ⧸ pPrimeCore 2 B)) := by
     rw [normalizer_eq_top]
     exact le_top
@@ -201,7 +184,7 @@ theorem mem_sup_zpowers_of_orderOf_eq_two {t : B} (htZ : t ∈ center B)
     rw [Subgroup.map_sup, hKmap, MonoidHom.map_zpowers]
   have hxmem : π x ∈ (K ⊔ zpowers t).map π := by
     rw [hmap, ← hcl]
-    exact mul_mem (mem_sup_right hcmem) (mem_sup_left hl)
+    exact mul_mem (Subgroup.mem_sup_right hcmem) (Subgroup.mem_sup_left hl)
   exact mem_of_mk_mem_map (pPrimeCore_le_normalizer_sup hK htZ) (k := 1)
     (by rw [pow_one]; exact hx2) hxmem
 
@@ -217,7 +200,7 @@ theorem foote_lemma_4_9_abstract {t : B} (ht : orderOf t = 2) (htZ : t ∈ cente
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set π := QuotientGroup.mk' (pPrimeCore 2 B) with hπ
   have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
-  have ht' : orderOf (π t) = 2 := orderOf_mk_pPrimeCore ht
+  have ht' : orderOf (π t) = 2 := OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two ht
   have htZ' : ∀ y : B ⧸ pPrimeCore 2 B, y * π t = π t * y := by
     intro y
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ y
@@ -251,8 +234,8 @@ theorem foote_lemma_4_9_abstract {t : B} (ht : orderOf t = 2) (htZ : t ∈ cente
     have : Finite ↥L' := inferInstance
     have hsimp := QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hBen
     have hna := exists_mul_ne_of_fusionIsBenderGroup hBen
-    have hLq : CFSG.IsQuasisimple ↥L' := isQuasisimple_of_isSimpleGroup' hna
-    have hZ : center ↥L' = ⊥ := center_eq_bot_of_isSimpleGroup' hna
+    have hLq : CFSG.IsQuasisimple ↥L' := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hna
+    have hZ : center ↥L' = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
     obtain ⟨K, hK, hKmap⟩ :=
       LocalAnalysis.ComponentInitial.exists_isPComponent_of_isComponent 2 ⟨hLq, hL'n.isSubnormal⟩
     have hLC : ∀ l ∈ L', l ∈ centralizer (L' : Set (B ⧸ pPrimeCore 2 B)) → l = 1 := by

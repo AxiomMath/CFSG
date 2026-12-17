@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Co2SmithS.Pin
 public import CFSG.Certificates.Kernel.Co1BTrSound
 public import CFSG.Certificates.Kernel.VecKRegs
 public import CFSG.Certificates.Kernel.Co2SmithS.RowsSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -11,11 +13,6 @@ namespace CFSG.KC.Co2SmithS
 
 open CFSG.KC.F2W CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.KLie.CT CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co2Smith.Native
-
-theorem ofBits8_lt (f : Nat → Bool) : ofBits 8 f < 2 ^ 8 :=
-  Nat.lt_pow_two_of_testBit _ fun k hk => by
-    rw [ofBits, testBit_ofBitsFold]
-    simp [Nat.not_lt.2 hk]
 
 theorem testBit_bit (c s q : Nat) (p : Nat) :
     ((c >>> s &&& 1) <<< q).testBit p = (decide (p = q) && c.testBit s) := by
@@ -27,7 +24,7 @@ theorem testBit_bit (c s q : Nat) (p : Nat) :
     · have : p - q ≠ 0 := by omega
       simp only [h', decide_true, Bool.true_and, Nat.testBit_and, Nat.testBit_shiftRight, h,
         decide_false, Bool.false_and]
-      rw [testBit_one_eq]
+      rw [testBit_one']
       simp [this]
     · simp [h', h]
 
@@ -62,7 +59,7 @@ theorem xRows_eq (c : Nat) : xRows c = unpackR 8 (xK c) := by
 
 theorem wRows8_eq {S : Nat → Nat} (hS : ∀ k < 8, (stdRows ())[k]! = unpackR 8 (S k)) :
     ∀ w : List Nat, (∀ k ∈ w, k < 8) → wRows8 w = unpackR 8 (wK8 S w)
-  | [], _ => (CFSG.KC.VecK.unpackR_idF 8).symm
+  | [], _ => (SurjSeed.unpackR_idF_gen 8).symm
   | k :: w, hw => by
     have e : wRows8 (k :: w) = mulRows 8 (stdRows ())[k]! (wRows8 w) := rfl
     rw [e, hS k (hw k (List.mem_cons_self ..)),
@@ -70,7 +67,7 @@ theorem wRows8_eq {S : Nat → Nat} (hS : ∀ k < 8, (stdRows ())[k]! = unpackR 
     rfl
 
 theorem powRows8_eq (M : Nat) : ∀ e, powRows 8 (unpackR 8 M) e = unpackR 8 (pow8 M e)
-  | 0 => (CFSG.KC.VecK.unpackR_idF 8).symm
+  | 0 => (SurjSeed.unpackR_idF_gen 8).symm
   | e + 1 => by
     have h : powRows 8 (unpackR 8 M) (e + 1) = mulRows 8 (powRows 8 (unpackR 8 M) e) (unpackR 8 M) :=
       rfl
@@ -85,7 +82,7 @@ theorem fixesAll8_eq (X : Nat) : fixesAll8 (unpackR 8 X) = fixK8 X := by
 theorem pinOK_eq {S : Nat → Nat} (hS : ∀ k < 8, (stdRows ())[k]! = unpackR 8 (S k))
     (hb : ∀ r ∈ pinRels, ∀ k ∈ r.1, k < 8) (c : Nat) : pinOK c = pinK S c := by
   unfold pinOK pinK
-  refine all_congr' fun r hr => ?_
+  refine all_eq_of fun r hr => ?_
   rw [xRows_eq, wRows8_eq hS r.1 (hb r hr), mulRows_unpackW, powRows8_eq, fixesAll8_eq]
 
 theorem pinUniqueOK_of {S : Nat → Nat} (hS : ∀ k < 8, (stdRows ())[k]! = unpackR 8 (S k))

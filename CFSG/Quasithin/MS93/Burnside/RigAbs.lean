@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S45UB
 public import CFSG.Quasithin.MS93.S45M0
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.MS93.S4A432F
 
 public section
 
@@ -57,7 +60,7 @@ theorem burnsideRig_card_sup_mul_card_inf {H N : Subgroup 𝔾}
     (h : H ≤ Subgroup.normalizer (N : Set 𝔾)) :
     Nat.card ↥(H ⊔ N) * Nat.card ↥(N ⊓ H) = Nat.card ↥H * Nat.card ↥N := by
   have h1 := Subgroup.relIndex_mul_card (H := N) (K := H ⊔ N)
-  rw [inf_of_le_left (le_sup_right : N ≤ H ⊔ N), relIndex_sup_eq h] at h1
+  rw [inf_of_le_left (le_sup_right : N ≤ H ⊔ N), relIndex_sup_right_of_le_normalizer h] at h1
   have h2 := Subgroup.relIndex_mul_card (H := N) (K := H)
   rw [← h1, ← h2]
   ring
@@ -68,17 +71,6 @@ section NatSecCount
 
 variable {Γ : Type} [Group Γ] {F : Type} [Field F] {L V K : Subgroup Γ}
   {ψ : ↥L →* ↥(StatedSL 3 F)} {dual : Bool}
-
-theorem burnsideRig_card_eq_of_natSec [Finite F] (N : NatSec L V K ψ dual) :
-    Nat.card ↥V = Nat.card ↥K * Nat.card F ^ 3 := by
-  have h1 := Subgroup.card_mul_index N.β.ker
-  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr N.surj, Subgroup.card_top] at h1
-  have hker : N.β.ker = K.subgroupOf V := by
-    ext v
-    rw [MonoidHom.mem_ker, N.ker v, Subgroup.mem_subgroupOf]
-  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe N.le).toEquiv] at h1
-  rw [← h1, show Nat.card (Multiplicative (Fin 3 → F)) = Nat.card (Fin 3 → F) from rfl,
-    Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
 
 theorem burnsideRig_card_le_of_coord (N : NatSec L V K ψ dual) [Finite ↥K] {H : Subgroup Γ}
     (hHV : H ≤ V) {S : Set (Fin 3 → F)} [Finite S] (hS : ∀ v ∈ H, N.coord v ∈ S) :
@@ -119,7 +111,7 @@ theorem burnsideRig_card_le_of_isSum_two [Finite F] {K W Z X Q : Subgroup Γ} [F
     Nat.card ↥X ≤ Nat.card ↥Z * Nat.card F ^ 2 := by
   obtain ⟨hKW, hZW, β, -, hβker, hβeq⟩ := hW
   set S : Set (Fin 3 → F) := {y | ∀ g ∈ natImage ψ Q, dualMat g *ᵥ y = y} with hSdef
-  have hScard : Nat.card S ≤ Nat.card F := S45U.card_dualFix_le' hQ S fun y hy => hy
+  have hScard : Nat.card S ≤ Nat.card F := S4A.X441.card_dual_fix_le hQ S fun y hy => hy
   have hfix : ∀ x : ↥W, (x : Γ) ∈ X → ∀ i : Fin 2, Multiplicative.toAdd (β x) i ∈ S := by
     intro x hx i g hg
     obtain ⟨t, htQ, rfl⟩ := mem_natImage.mp hg

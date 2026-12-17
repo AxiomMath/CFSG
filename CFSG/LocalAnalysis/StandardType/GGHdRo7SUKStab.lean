@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGSCNoTVCyclic
 import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
 import CFSG.LocalAnalysis.StandardType.GGSpJoinNbrModel
 import CFSG.GroupTheory.GL52.SylowTools
+import CFSG.Mathlib.LinearAlgebra.Alternating.DomCoprod
 
 public section
 
@@ -15,32 +16,6 @@ namespace CFSG.StandardType.HdRo7SU
 open CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem hdRo7SUKStabAux_coord_equiv {p : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V)
-    (σ : Equiv.Perm (Fin m)) (w : V) (j : Fin m) :
-    b.coord j ((b.equiv b σ) w) = b.coord (σ.symm j) w := by
-  have h : (b.coord j).comp ((b.equiv b σ).toLinearMap) = b.coord (σ.symm j) := by
-    refine b.ext (fun i => ?_)
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
-      Module.Basis.coord_apply, Module.Basis.repr_self_apply]
-    by_cases hij : σ i = j
-    · have hji : i = σ.symm j := by rw [← hij, Equiv.symm_apply_apply]
-      simp [hji]
-    · have hji : i ≠ σ.symm j := by
-        intro h'
-        exact hij (by rw [h', Equiv.apply_symm_apply])
-      simp [hij, hji]
-  simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe] using
-    congrArg (fun φ : V →ₗ[ZMod p] (ZMod p) => φ w) h
-
-private theorem hdRo7SUKStabAux_coord_ones {p : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (k : Fin m) :
-    b.coord k (SUOnes p b) = 1 := by
-  unfold SUOnes
-  rw [map_sum]
-  simp only [Module.Basis.coord_apply, Module.Basis.repr_self_apply]
-  simp
 
 private theorem hdRo7SUKStabAux_fixed_span {p : ℕ} {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (hm : 2 ≤ m) {w : V}
@@ -56,16 +31,16 @@ private theorem hdRo7SUKStabAux_fixed_span {p : ℕ} {V : Type} [AddCommGroup V]
       have hsj : Equiv.symm (Equiv.swap i j) i = j := by
         rw [Equiv.symm_apply_eq, Equiv.swap_apply_right]
       have h1 := congrArg (b.coord i) hfix
-      rw [hdRo7SUKStabAux_coord_equiv b (Equiv.swap i j) w i, hsj] at h1
+      rw [hdRo7SUNormAux_coord_equiv b (Equiv.swap i j) w i, hsj] at h1
       exact h1.symm
   rw [Submodule.mem_span_singleton]
   refine ⟨b.coord ⟨0, by omega⟩ w, ?_⟩
   apply b.repr.injective
   ext i
   have hones : b.repr (SUOnes p b) i = 1 := by
-    rw [← Module.Basis.coord_apply]; exact hdRo7SUKStabAux_coord_ones b i
+    rw [← Module.Basis.coord_apply]; exact hdRo7SUNormAux_coord_ones b i
   have hwi : b.repr w i = b.coord i w := by rw [← Module.Basis.coord_apply]
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, hones, mul_one, hwi]
+  rw [map_smul, smul_apply, smul_eq_mul, hones, mul_one, hwi]
   exact (hcoord i ⟨0, by omega⟩).symm
 
 private theorem hdRo7SUKStabAux_card_le_of_mem_span {α : Type*} {p : ℕ} [Fact p.Prime] {V : Type}
@@ -99,7 +74,7 @@ private theorem hdRo7SUKStabAux_aut_normalizer {G : Type} [Group G] [Finite G] {
     simpa using h1
   have hgK : g ∈ Subgroup.normalizer (K : Set G) :=
     mem_normalizer_of_sstar' hS hnc
-      (CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem hgy)
+      (mem_normalizer_zpowers_of_mem hgy)
   have hφi := inv_apply_of_forall hφg
   rw [Subgroup.mem_normalizer_iff]
   intro ψ
@@ -158,7 +133,7 @@ private theorem hdRo7SUKStabAux_of_noncyclic {G : Type} [Group G] [Finite G] {p 
     CFSG.StandardType.GGInnerDiagOn.le_normalizer (hH.2.2.1.2 y K hH.2.2.2.2.1)
   have hEC : Bs ≤ Subgroup.normalizer
       ((Subgroup.centralizer (K : Set G) : Subgroup G) : Set G) :=
-    hBsK.trans (normalizer_le_normalizer_centralizer K)
+    hBsK.trans (normalizer_le_normalizer_CE K)
   have hcard : Nat.card ↥(Bs ⊓ Subgroup.centralizer (K : Set G)) ≤ p := by
     let f : ↥(Bs ⊓ Subgroup.centralizer (K : Set G)) → V :=
       fun u => ι (Additive.ofMul (⟨(u : G), (Subgroup.mem_inf.mp u.2).1⟩ : ↥Bs))

@@ -32,8 +32,8 @@ theorem factor_exponents {h : ℕ} (hh : h ≠ 0)
     (pow_ne_zero _ (by norm_num)))
   intro p
   rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ (by norm_num)),
-    Finsupp.add_apply, Nat.factorization_pow, Nat.factorization_pow,
-    Finsupp.smul_apply, Finsupp.smul_apply]
+    add_apply, Nat.factorization_pow, Nat.factorization_pow,
+    smul_apply, smul_apply]
   by_cases hp2 : p = 2
   · subst p
     norm_num [a, Nat.prime_two.factorization, Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]

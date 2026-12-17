@@ -78,7 +78,7 @@ theorem natMinPCampbellProp
       (β.toAddMonoidHom.comp (Submodule.mkQ (fixIn ((Lc i).map ψ)
         (commGL ((Lc i).map ψ) ⊤))).toAddMonoidHom)).comp ι.toMonoidHom
   have hψIapply : ∀ v : ↥(modComm V (Lc i)), Multiplicative.toAdd (ψI v) =
-      β (Submodule.Quotient.mk ⟨vecOf θ ⟨v.1, modComm_le' V (Lc i) v.2⟩,
+      β (Submodule.Quotient.mk ⟨vecOf θ ⟨v.1, PieceDel.modComm_le_V V (Lc i) v.2⟩,
         (mem_modComm_iff' θ (Lc i) _).1 v.2⟩) := fun v => rfl
   have hψI : Function.Surjective ψI := by
     intro w
@@ -92,13 +92,13 @@ theorem natMinPCampbellProp
       Multiplicative.toAdd (ψI v') =
         (ϱ0 p : Matrix (Fin 2) (Fin 2) F).mulVec (Multiplicative.toAdd (ψI v)) := by
     intro p v v' hv'
-    have hvV : (v : G) ∈ V := modComm_le' V (Lc i) v.2
-    have hv'V : (v' : G) ∈ V := modComm_le' V (Lc i) v'.2
+    have hvV : (v : G) ∈ V := PieceDel.modComm_le_V V (Lc i) v.2
+    have hv'V : (v' : G) ∈ V := PieceDel.modComm_le_V V (Lc i) v'.2
     have h1 : rho V P hP p ⟨v, hvV⟩ = ⟨v', hv'V⟩ :=
       Subtype.ext (by rw [rho_apply_coe]; exact hv'.symm)
     have h2 : vecOf θ ⟨v', hv'V⟩ = ψ (rho V P hP p) (vecOf θ ⟨v, hvV⟩) := by
       rw [← h1]
-      exact (binPsi_vecOf' θ _ _).symm
+      exact (binPsi_vecOf θ _ _).symm
     rw [hψIapply, hψIapply]
     exact hequiv (ρX p) ⟨vecOf θ ⟨v, hvV⟩, (mem_modComm_iff' θ (Lc i) _).1 v.2⟩
       ⟨vecOf θ ⟨v', hv'V⟩, (mem_modComm_iff' θ (Lc i) _).1 v'.2⟩ h2
@@ -125,21 +125,21 @@ theorem natMinPCampbellProp
       (Subgroup.centralizer (oddOrderSubgroup P : Set G)).subgroupOf (modComm V (Lc i)) := by
     ext v
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    have hvV : (v : G) ∈ V := modComm_le' V (Lc i) v.2
+    have hvV : (v : G) ∈ V := PieceDel.modComm_le_V V (Lc i) v.2
     have e1 : ψI v = 1 ↔ ∀ a ∈ Lc i, a ⟨v, hvV⟩ = ⟨v, hvV⟩ := by
       have h0 : ψI v = 1 ↔ Multiplicative.toAdd (ψI v) = 0 := Iff.rfl
       rw [h0, hψIapply, hker ⟨vecOf θ ⟨v.1, hvV⟩, (mem_modComm_iff' θ (Lc i) _).1 v.2⟩]
       constructor
       · intro h a ha
         have h1 := h (ψ a) (Subgroup.mem_map_of_mem ψ ha)
-        apply vecOf_injective' θ
-        rw [← binPsi_vecOf' θ a ⟨v, hvV⟩]
+        apply vecOf_injective θ
+        rw [← binPsi_vecOf θ a ⟨v, hvV⟩]
         exact h1
       · intro h l hl
         obtain ⟨a, ha, rfl⟩ := hl
         have h1 := h a ha
         show binPsi θ a (vecOf θ ⟨v.1, hvV⟩) = vecOf θ ⟨v.1, hvV⟩
-        rw [binPsi_vecOf', h1]
+        rw [binPsi_vecOf, h1]
     have e3 : (v : G) ∈ Subgroup.centralizer (oddOrderSubgroup P : Set G) ↔
         (v : G) ∈ Subgroup.centralizer (rhoPreimage V ⊤ hX (Lc i) : Set G) := by
       have h : (v : G) ∈ modComm V (Lc i) ⊓ Subgroup.centralizer (oddOrderSubgroup P : Set G) ↔
@@ -172,7 +172,7 @@ theorem natMinPCampbellProp
     rw [hDeq]
     exact (le_iSup (fun j => (autOn R V).map ψ ⊓ (Lc j).map ψ) i) hl
   obtain ⟨y, hy, hyl⟩ := hlD
-  obtain ⟨g', hg'J, rfl⟩ := mem_autOn_iff.1 hy
+  obtain ⟨g', hg'J, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hy
   have hmove : ∃ v ∈ commGL ((Lc i).map ψ) ⊤, l v ≠ v := by
     by_contra hcon
     push Not at hcon
@@ -186,11 +186,11 @@ theorem natMinPCampbellProp
     apply hlv
     have h2 : conjAct V g' (elOf θ v) = elOf θ v := by
       apply Subtype.ext
-      rw [coe_conjAct_apply]
+      rw [Quasithin.F95gens_conjAct_apply]
       have : (g' : G) * ((elOf θ v : ↥V) : G) = ((elOf θ v : ↥V) : G) * g' :=
         commutatorElement_eq_one_iff_mul_comm.1 h1
       rw [this, mul_inv_cancel_right]
-    have h3 := binPsi_vecOf' θ (conjAct V g') (elOf θ v)
+    have h3 := binPsi_vecOf θ (conjAct V g') (elOf θ v)
     rw [h2, vecOf_elOf] at h3
     rw [← hyl]
     exact h3

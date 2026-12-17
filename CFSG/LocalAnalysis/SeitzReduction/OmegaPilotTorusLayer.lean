@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPerp
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataCoordinateRegular
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -70,7 +71,7 @@ variable {K : Type*} [Field K] {V V' : Type*} [AddCommGroup V] [Module K V] [Add
 
 theorem nondegenerate_of_isometryEquiv (e : Q.IsometryEquiv Q')
     (hQ' : (polarBilin Q').Nondegenerate) : (polarBilin Q).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun x hx => ?_
+  refine nondegenerate_polarBilin fun x hx => ?_
   have key : ∀ y, polar Q' (e x) y = 0 := fun y => by
     obtain ⟨y', rfl⟩ := e.toLinearEquiv.surjective y
     rw [← hx y']

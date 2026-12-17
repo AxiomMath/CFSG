@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3T326R
 public import CFSG.Quasithin.Vol2.Ch3T326Y
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -87,8 +88,8 @@ theorem concl_ii (hA37 : Vol2Native.A37ForSQTKCat)
     stab_of_inner hDx horb hMp hVU hUfix hn hnL hin
   have hr₀out : ¬ IsInnerOn (autOn L (conjClosure (conjClosure V₀ T)
       (Subgroup.normalizer (conjClosure L T : Set G)))) r₀ := fun hin =>
-    hr₀s (mem_stabSub_of_map_eq' (hstab r₀ hr₀T hr₀N hin))
-  obtain ⟨g₀, hg₀T, rfl⟩ := Setup.mem_autOn_iff.mp hr₀T
+    hr₀s (n6_mem_stabSub_of_map_eq (hstab r₀ hr₀T hr₀N hin))
+  obtain ⟨g₀, hg₀T, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hr₀T
   have hg₀L : (g₀ : G) ∈ Subgroup.normalizer (L : Set G) :=
     c.mem_normalizer_of_conjAct hA37 hA38 hg₀T hr₀N
   have hg₀H : (g₀ : G) ∈ L ⊔ (T ⊓ Subgroup.normalizer (L : Set G)) :=
@@ -99,9 +100,9 @@ theorem concl_ii (hA37 : Vol2Native.A37ForSQTKCat)
           (Subgroup.normalizer (conjClosure L T : Set G)))) →
       g ∈ L ⊔ pCoreOf 2 (L ⊔ (T ⊓ Subgroup.normalizer (L : Set G))) := by
     intro g hg hgs
-    have hgT := Setup.mem_autOn_iff.mpr ⟨⟨g, hHVM (Subgroup.mem_sup_right hg)⟩, hg.1, rfl⟩
+    have hgT := CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨g, hHVM (Subgroup.mem_sup_right hg)⟩, hg.1, rfl⟩
     have hgN := H13.autOn_le_normalizer hLVM hHVM c.H_le_NL
-      (Setup.mem_autOn_iff.mpr
+      (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr
         ⟨⟨g, hHVM (Subgroup.mem_sup_right hg)⟩, Subgroup.mem_sup_right hg, rfl⟩)
     refine c.mem_sup_of_isInnerOn hA37 hA38 hL32 (Subgroup.mem_sup_right hg) ?_
     by_contra hout
@@ -109,7 +110,7 @@ theorem concl_ii (hA37 : Vol2Native.A37ForSQTKCat)
     have h1 := hstab _ (Subgroup.mul_mem _ hgT (Subgroup.inv_mem _ hr₀T))
       (Subgroup.mul_mem _ hgN (Subgroup.inv_mem _ hr₀N)) hin
     apply hr₀s
-    have h3 := Subgroup.mul_mem _ (Subgroup.inv_mem _ (mem_stabSub_of_map_eq' h1)) hgs
+    have h3 := Subgroup.mul_mem _ (Subgroup.inv_mem _ (n6_mem_stabSub_of_map_eq h1)) hgs
     rwa [mul_inv_rev, inv_inv, inv_mul_cancel_right] at h3
   refine ⟨?_, hV, ⟨g₀, ⟨hg₀T, hg₀L⟩, fun hmem => hr₀out (c.isInnerOn_of_mem_sup hL32 hg₀H hmem)⟩,
     ⟨x, hx, fun s' hs' hs'n => ?_⟩, hcard8⟩
@@ -126,12 +127,12 @@ theorem concl_ii (hA37 : Vol2Native.A37ForSQTKCat)
     have hrT : r ∈ autOn T (conjClosure (conjClosure V₀ T)
         (Subgroup.normalizer (conjClosure L T : Set G))) := by
       rw [hrdef]
-      exact Setup.mem_autOn_iff.mpr ⟨⟨s'⁻¹, hHVM hs'H⟩, T.inv_mem hs'.1, rfl⟩
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨s'⁻¹, hHVM hs'H⟩, T.inv_mem hs'.1, rfl⟩
     have hrN : r ∈ Subgroup.normalizer (autOn L (conjClosure (conjClosure V₀ T)
         (Subgroup.normalizer (conjClosure L T : Set G))) : Set _) := by
       rw [hrdef]
       exact H13.autOn_le_normalizer hLVM hHVM c.H_le_NL
-        (Setup.mem_autOn_iff.mpr ⟨⟨s'⁻¹, hHVM hs'H⟩, hs'H, rfl⟩)
+        (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨s'⁻¹, hHVM hs'H⟩, hs'H, rfl⟩)
     have hrs : r ∉ stabSub ((CFSG.conjugate V₀ x).subgroupOf (conjClosure (conjClosure V₀ T)
         (Subgroup.normalizer (conjClosure L T : Set G)))) := by
       intro hrs

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.T75I.NHat
 public import CFSG.Quasithin.Background.HA7Rec
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -20,10 +22,10 @@ theorem normalizer_le_of_seven [Finite G] (hC : Subgroup.centralizer (T : Set G)
   obtain ⟨eΓ⟩ := hiso
   have hcard : Nat.card ↥(hGamma T₁ e) = 2520 := by
     rw [Nat.card_congr eΓ.toEquiv]
-    exact CFSG.Quasithin.H.A7.card_A7
+    exact card_alt7
   have hidx : (hGamma T₁ e).index = 8 := by
     have h := (hGamma T₁ e).index_mul_card
-    rw [hcard, CFSG.GH74.Exceptional.card_GL_four_two] at h
+    rw [hcard, card_GL_four_two] at h
     omega
   obtain ⟨α, hα⟩ := CFSG.Quasithin.H.A7.exists_alpha_of_index hidx
   have hle : CFSG.Quasithin.H.A7.Γ α ≤ hGamma T₁ e := by

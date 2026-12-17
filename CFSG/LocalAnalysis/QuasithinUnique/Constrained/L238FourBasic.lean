@@ -37,12 +37,6 @@ theorem inf_normalizer_le [Finite G] {T M H S : Subgroup G} (h : UniqueSetting G
     infer_instance
   exact (hH.normalizer_inf_le_of_characteristic h hc hS hS1 le_rfl hchar).trans inf_le_right
 
-theorem pCoreOf_le_pCoreOf_of_sylow {H S P : Subgroup G} (hSH : IsSylowTwoOf S H) (hSP : S ≤ P)
-    (hPH : P ≤ H) : pCoreOf 2 H ≤ pCoreOf 2 P :=
-  le_pCoreOf_of_normalizes (hSH.pCoreOf_le.trans hSP)
-    (hPH.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H))
-    (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
-
 theorem isMinimalParabolic_of_mem_uFamHat [Finite G] {H S P : Subgroup G}
     (hSH : IsSylowTwoOf S H) (hP : P ∈ uFamHat H S) : IsMinimalParabolic S P := by
   have hPH : P ≤ H := hP.1.1
@@ -62,7 +56,7 @@ theorem pushUpObstruction_of_mem_uFamHat [Finite G] {T M H S P : Subgroup G}
   have hmin := isMinimalParabolic_of_mem_uFamHat hSH hP
   have hcore : pCoreOf 2 P ≠ ⊥ := by
     intro hbot
-    have hle := pCoreOf_le_pCoreOf_of_sylow hSH hSP hPH
+    have hle := pCoreOf_le_pCoreOf_of_sylow_le hSH hSP hPH
     rw [hbot] at hle
     exact hH.isGamma.1 (le_bot_iff.mp hle)
   refine ⟨hmin.1, C1GN.charTwo_of_le hc hSH hSP hPH, hmin,

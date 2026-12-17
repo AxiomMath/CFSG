@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Fi22OuterGen
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCover
+import Certificates.Kernel.W4RowFi22W.Glue
 
 public section
 
@@ -103,11 +104,11 @@ theorem fi22_outerWitness
     exact hτP hmem
   have hkcases : k = 3 ∨ k = 4 ∨ k = 5 := by omega
   rcases hkcases with rfl | rfl | rfl
-  · obtain ⟨c, hcP, hc⟩ := fi22_ext_dihedral.2.1
+  · obtain ⟨c, hcP, hc⟩ := CertificateChecks.KernelW4F22.w4f22_dihedral.2.1
     exact Or.inl (fi22ow_dih_transfer hrn hτeq hcP hc)
   · obtain ⟨cs, hlen, hcs, hgen⟩ := fi22_outerGen_t4
     exact Or.inr (fi22ow_gen4_transfer hrn hτeq ⟨cs, hlen, hcs, hgen⟩)
-  · obtain ⟨c, hcP, hc⟩ := fi22_ext_dihedral.2.2
+  · obtain ⟨c, hcP, hc⟩ := CertificateChecks.KernelW4F22.w4f22_dihedral.2.2
     exact Or.inl (fi22ow_dih_transfer hrn hτeq hcP hc)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row

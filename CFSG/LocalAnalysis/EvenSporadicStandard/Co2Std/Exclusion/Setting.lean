@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.Transport
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Setting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -176,7 +177,7 @@ theorem exists_hyp
   have hfull := HypOne.Co2.fullRowData_of_isSporadic hq
   have hinn : ∀ α : MulAut (L ⧸ center L), ∃ q, α = MulAut.conj q := by
     obtain ⟨e⟩ := hq
-    exact HypOne.forall_eq_conj_of_mulEquiv e.symm HypOne.Co2.allInner_native
+    exact forall_eq_conj_of_mulEquiv e.symm HypOne.Co2.allInner_native
   have hS := h.card_sylow_eq_two_of_inner hfull.rowData.hypothesisOne hinn
   obtain ⟨z, hz, hz2⟩ := h.exists_involution_centralizer
   obtain ⟨hC, hd, -⟩ := h.centralizer_eq_prod_of_center_eq_bot hS hz hz2

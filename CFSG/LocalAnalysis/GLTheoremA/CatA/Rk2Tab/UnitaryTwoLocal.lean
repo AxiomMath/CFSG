@@ -5,6 +5,9 @@ import CFSG.RankThree.PartOne.KF.ClsSpUpper
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.UpperShared
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -61,7 +64,7 @@ theorem commutative_det_one_card_le_pow_sub_two_of_fixed {p : ℕ} [Fact p.Prime
       _ = ((j * i : E) : V →ₗ[K] V) v := by rw [h2]
       _ = (f j * f i) v := rfl
   have hfpow : ∀ i : E, f i ^ p = 1 := fun i => by
-    rw [← CFSG.RankThree.PartOne.LIT.coe_pow_eq, hexp i i.2]
+    rw [← coe_pow_eq, hexp i i.2]
     rfl
   obtain ⟨b, μ, hb⟩ := exists_basis_common_eigenvectors_of_pow_eq_one hζ f hfcomm hfpow
   have hinj : Function.Injective (fun g : E => fun j => μ g j) := by
@@ -204,7 +207,7 @@ theorem card_le_pow_sub_two_of_normalizes_statedSU [CharP K 2] {f d : ℕ}
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact p.Prime := ⟨hp⟩
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_ne_two hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hf : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with h0 | h
     · exfalso

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34Lemma12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,7 +37,7 @@ theorem qe_derived_center {G : Type} [Group G] [Finite G] {P Q V A : Subgroup G}
         apply h1
         calc t = q⁻¹ * (q * t * q⁻¹) * q := by group
           _ = 1 := by rw [h]; group
-      have heq : q * t * q⁻¹ = t := (l12_two_elt hA2 ht h1 _ hconj).resolve_left hne
+      have heq : q * t * q⁻¹ = t := (OddStandard.Harada75.eq_one_or_eq_of_card_two hA2 ht h1 _ hconj).resolve_left hne
       calc q * t = q * t * q⁻¹ * q := by group
         _ = t * q := by rw [heq]
   have hcomm_le : ⁅Q, Q⁆ ≤ A := by
@@ -92,7 +93,7 @@ theorem qe_derived_center {G : Type} [Group G] [Finite G] {P Q V A : Subgroup G}
     by_cases ha1 : a = 1
     · rw [ha1]
       exact Subgroup.one_mem _
-    · have hav : a = ⁅v, c⁆ := (l12_two_elt hA2 ht_mem ht_ne a ha).resolve_left ha1
+    · have hav : a = ⁅v, c⁆ := (OddStandard.Harada75.eq_one_or_eq_of_card_two hA2 ht_mem ht_ne a ha).resolve_left ha1
       rw [hav]
       exact Subgroup.commutator_mem_commutator hvQ hcQ
   have hpart1 : ⁅Q, Q⁆ = A := le_antisymm hcomm_le hA_le_comm

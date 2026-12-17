@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.H153Sp
 public import CFSG.Quasithin.Background.H156Tr
+import CFSG.Quasithin.Vol2.Ch9H11Count
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.Quasithin.H153
 open CFSG.ASVolI.ChH CFSG.Open CFSG.Monster.Code CFSG.Quasithin CFSG.Quasithin.H.Mathieu
   CFSG.Quasithin.H.Coc24 CFSG.Quasithin.H.ModChk CFSG.Quasithin.H156 CFSG.Quasithin.H.ZTrans
   CFSG.Quasithin.H
-
-theorem rk_of_card {W : Type*} [Group W] {k : ℕ} (h : Nat.card W = 2 ^ k) : rk W = k := by
-  unfold rk
-  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem chief_of_map' {V W : Type*} [CommGroup V] [CommGroup W] (eg : V ≃* W)
     {G : Subgroup (MulAut V)} {X Y : Subgroup V} {G' : Subgroup (MulAut W)} {X' Y' : Subgroup W}
@@ -42,7 +39,7 @@ theorem xiSub_eq_top_of_map' {V W : Type*} [CommGroup V] [CommGroup W] (eg : V �
 theorem chief_bot_V1_std :
     IsChiefFactorUnder (actsOnModule (img11 (MY M24g S0))) ⊥ (Subgroup.zpowers z0) := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · refine lt_of_le_of_ne bot_le fun h => z0_ne_one ?_
+  · refine lt_of_le_of_ne bot_le fun h => EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.coc24_z0_ne_one ?_
     have : z0 ∈ Subgroup.zpowers z0 := Subgroup.mem_zpowers _
     rw [← h] at this
     exact this
@@ -147,7 +144,7 @@ theorem h153_std
     e.injective ((hc g z).trans ((congrArg (rho11 AutPerm le_rfl g) hez).trans
       ((rho11_z0_of_mem (σ := g) hg.2).trans hez.symm)))
   refine ⟨V₇, z, hez, hV1, ?_⟩
-  refine ⟨?_, rk_of_card hcardV1, ?_, ?_, rk_of_card hcardV7, ?_, ?_, ?_,
+  refine ⟨?_, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow hcardV1, ?_, ?_, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow hcardV7, ?_, ?_, ?_,
     xiSub_eq_top_of_map' e hK xi_std, ?_⟩
   · exact chief_of_map' e hG (Subgroup.map_bot _) hV1map chief_bot_V1_std
   · exact chief_of_map' e hG hV1map hV7map chief_V1_V7

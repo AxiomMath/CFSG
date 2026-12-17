@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.E22QWr
 public import CFSG.Quasithin.EmptyFaithful.E22QLift
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,47 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b
 section Aux
 
 variable {G : Type} [Group G]
-
-theorem typeIII_exists_mul_of_mem_sup {P Q : Subgroup G}
-    (hc : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a) {x : G} (hx : x ∈ P ⊔ Q) :
-    ∃ a ∈ P, ∃ b ∈ Q, a * b = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, Q.one_mem, by simp⟩
-    · exact ⟨1, P.one_mem, x, hx, by simp⟩
-  · exact ⟨1, P.one_mem, 1, Q.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-    refine ⟨a₁ * a₂, P.mul_mem ha₁ ha₂, b₁ * b₂, Q.mul_mem hb₁ hb₂, ?_⟩
-    calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-      _ = a₁ * (b₁ * a₂) * b₂ := by rw [hc a₂ ha₂ b₁ hb₁]
-      _ = a₁ * b₁ * (a₂ * b₂) := by group
-  · rintro _ _ ⟨a, ha, b, hb, rfl⟩
-    refine ⟨a⁻¹, P.inv_mem ha, b⁻¹, Q.inv_mem hb, ?_⟩
-    rw [mul_inv_rev]
-    exact hc _ (P.inv_mem ha) _ (Q.inv_mem hb)
-
-theorem typeIII_exists_mul_of_le_normalizer {D R : Subgroup G}
-    (hR : R ≤ Subgroup.normalizer (D : Set G)) {x : G} (hx : x ∈ D ⊔ R) :
-    ∃ d ∈ D, ∃ r ∈ R, d * r = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, R.one_mem, by simp⟩
-    · exact ⟨1, D.one_mem, x, hx, by simp⟩
-  · exact ⟨1, D.one_mem, 1, R.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨d₁, hd₁, r₁, hr₁, rfl⟩ ⟨d₂, hd₂, r₂, hr₂, rfl⟩
-    refine ⟨d₁ * (r₁ * d₂ * r₁⁻¹),
-      D.mul_mem hd₁ ((Subgroup.mem_normalizer_iff.mp (hR hr₁) d₂).mp hd₂), r₁ * r₂,
-      R.mul_mem hr₁ hr₂, ?_⟩
-    group
-  · rintro _ _ ⟨d, hd, r, hr, rfl⟩
-    refine ⟨r⁻¹ * d⁻¹ * r, ?_, r⁻¹, R.inv_mem hr, by group⟩
-    have := (Subgroup.mem_normalizer_iff.mp (hR (R.inv_mem hr)) d⁻¹).mp (D.inv_mem hd)
-    simpa using this
-
-theorem typeIII_comm_of_mem {A : Subgroup G} {q : ℕ} (hA : IsElemAbelian q A) {a b : G}
-    (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hA ha hb
 
 end Aux
 
@@ -145,7 +105,7 @@ theorem exists_tw (d : TypeIIITwist J₁ J₂ z) {δ : G} (hδ : δ ∈ typeIII_
     ∃ x ∈ J₁, typeIII_tw z x = δ := by
   rw [typeIII_diag, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff] at hδ
   obtain ⟨hX, hδz⟩ := hδ
-  obtain ⟨a, ha, b, hb, rfl⟩ := typeIII_exists_mul_of_mem_sup d.comm hX
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' d.comm hX
   have h1 : z * b * z⁻¹ ∈ J₁ := d.conj_mem₂ hb
   have h2 : z * a * z⁻¹ ∈ J₂ := d.conj_mem₁ ha
   have h3 : (z * b * z⁻¹) * (z * a * z⁻¹) = a * b := by
@@ -171,7 +131,7 @@ theorem mem_of_tw_mem (d : TypeIIITwist J₁ J₂ z) {S : Subgroup G}
     (hS : S ⊓ (J₁ ⊔ J₂) ≤ (S ⊓ J₁) ⊔ (S ⊓ J₂)) {x : G} (hx : x ∈ J₁)
     (hxS : typeIII_tw z x ∈ S) : x ∈ S := by
   have h1 : typeIII_tw z x ∈ S ⊓ (J₁ ⊔ J₂) := ⟨hxS, (d.tw_mem_diag hx).1⟩
-  obtain ⟨a, ha, b, hb, hab⟩ := typeIII_exists_mul_of_mem_sup (P := S ⊓ J₁) (Q := S ⊓ J₂)
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' (H := S ⊓ J₁) (K := S ⊓ J₂)
     (fun a ha b hb => d.comm a ha.2 b hb.2) (hS h1)
   have h2 := (d.eq_of_mul_eq ha.2 hx hb.2 (d.conj_mem₁ hx) hab).1
   rw [← h2]
@@ -274,7 +234,7 @@ theorem eq_one_of_centralizes_diag (d : TypeIIITwist J₁ J₂ z)
   have h3 : a ∈ Subgroup.centralizer ((J₁ ⊔ J₂ : Subgroup G) : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro g hg
-    obtain ⟨x, hx, y, hy, rfl⟩ := typeIII_exists_mul_of_mem_sup d.comm hg
+    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup' d.comm hg
     calc x * y * a = x * (y * a) := by group
       _ = x * (a * y) := by rw [h2 y hy]
       _ = (x * a) * y := by group
@@ -444,14 +404,14 @@ theorem typeIII {G : Type} [Group G] [Finite G] {p : ℕ} {T M J₁ J₂ : Subgr
     rw [h.tau_eq A]
     exact le_inf hRT hRQ
   have hAQ : A ≤ Q := fun a ha =>
-    hRQ ⟨hAT ha, Subgroup.mem_centralizer_iff.mpr fun b hb => typeIII_comm_of_mem hAab hb ha⟩
+    hRQ ⟨hAT ha, Subgroup.mem_centralizer_iff.mpr fun b hb => RankThree.PartTwo.Late.kmTwo_commute hAab hb ha⟩
   have hAD : ¬ A ≤ Subgroup.centralizer (D : Set G) := by
     obtain ⟨a, ha, ha1⟩ : ∃ a ∈ A ⊓ Subgroup.normalizer (J₁ : Set G), a ≠ 1 := by
       by_contra hcon
       push Not at hcon
       exact hV (eq_bot_iff.mpr fun a ha => Subgroup.mem_bot.mpr (hcon a ha))
     intro hAc
-    refine ha1 (d.eq_one_of_centralizes_diag h.cent ha.2 (typeIII_comm_of_mem hAab ha.1 hzA) ?_)
+    refine ha1 (d.eq_one_of_centralizes_diag h.cent ha.2 (RankThree.PartTwo.Late.kmTwo_commute hAab ha.1 hzA) ?_)
     intro δ hδ
     exact Subgroup.mem_centralizer_iff.mp (hAc ha.1) δ hδ
   have hzD : typeIII_tw z z₁ ∈ D := d.tw_mem_diag h.z₁_mem
@@ -462,7 +422,7 @@ theorem typeIII {G : Type} [Group G] [Finite G] {p : ℕ} {T M J₁ J₂ : Subgr
     exact h1
   have hzc : ∀ x ∈ T ⊓ Q, typeIII_tw z z₁ * x = x * typeIII_tw z z₁ := by
     intro x hx
-    obtain ⟨δ, hδ, r, hr, rfl⟩ := typeIII_exists_mul_of_le_normalizer hRN hx.2
+    obtain ⟨δ, hδ, r, hr, rfl⟩ := sixK_mem_sup_factor hRN hx.2
     have hδT : δ ∈ T := by
       have := T.mul_mem hx.1 (T.inv_mem hr.1)
       simpa using this

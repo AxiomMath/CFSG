@@ -23,7 +23,7 @@ private theorem psuCPF_dag_mem {f n : ℕ} {K : Type} [Field K] [Finite K] [Char
       subst hs
       exact (mem_primeFormUnitary).mp S.B_mem) ha
 
-private theorem psuCPF_theta_mem {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
+public theorem psuCPF_theta_mem {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B) :
     ∀ a ∈ psuAlg B, psuTheta h X a ∈ psuAlg B := by
   intro a ha
@@ -57,7 +57,7 @@ private theorem psuCPF_psi_mem {f n : ℕ} {K : Type} [Field K] [Finite K] [Char
   rw [hpsi]
   exact psuCPF_theta_mem S (psuDag h a) (psuCPF_dag_mem S a ha)
 
-private theorem psuCPF_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
+public theorem psuCPF_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
     ∀ a ∈ psuAlg B, ∀ b ∈ psuAlg B, a * b = b * a := by
   have hgen : ∀ a ∈ psuAlg B, a * (B : Matrix (Fin n) (Fin n) K) =
       (B : Matrix (Fin n) (Fin n) K) * a := by
@@ -110,5 +110,28 @@ theorem psuGraph_primFamily {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K
       (psuCPF_dag_mem S) (fun a _ => psuDag_dag h a) (psuCPF_comm B) e he
   · exact primFamily_map_mem hP (psuPsi h X) (psuPsi_add h X) (psuPsi_mul h X)
       (psuCPF_psi_mem S) (fun a _ => psuPsi_psi h X S.X_mem S.X_sq a) (psuCPF_comm B) e he
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+
+public lemma psuCKU_star_mem_of_primFamily {f n : ℕ} {K : Type} [Field K] [Finite K]
+    [CharP K 2] {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K}
+    (S : PSUGraphSetting h n X B) (P : Finset (Matrix (Fin n) (Fin n) K))
+    (hP : PrimFamily (psuAlg B) P) :
+    ∀ e ∈ P, psuDag h e ∈ P ∧ psuPsi h X e ∈ P := by
+  intro e he
+  refine ⟨?_, ?_⟩
+  · exact primFamily_map_mem hP (psuDag h) (psuDag_add h) (psuDag_mul h)
+      (fun a ha => (psuGraph_star_mem S a ha).1) (fun a _ => psuDag_dag h a)
+      (psuCPF_comm B) e he
+  · exact primFamily_map_mem hP (psuPsi h X) (psuPsi_add h X) (psuPsi_mul h X)
+      (fun a ha => (psuGraph_star_mem S a ha).2)
+      (fun a _ => psuPsi_psi h X S.X_mem S.X_sq a) (psuCPF_comm B) e he
 
 end CFSG.StandardType

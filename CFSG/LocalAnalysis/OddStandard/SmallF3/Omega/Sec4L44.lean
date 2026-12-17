@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Comb
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxCommute
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,26 +17,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem zpowers_eq_one_or_of_orderOf_two {H : Type} [Group H] {t : H}
-    (ht : orderOf t = 2) {p : H} (hp : p ∈ Subgroup.zpowers t) : p = 1 ∨ p = t := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have ht2 : t ^ (2 : ℤ) = 1 := by
-    rw [zpow_two, ← pow_two, ← ht]
-    exact pow_orderOf_eq_one t
-  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-  · left
-    rw [← hk, hm, zpow_mul, ht2, one_zpow]
-  · right
-    rw [← hk, hm, zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
-
-private theorem zpowers_sq_eq_one {H : Type} [Group H] {t : H} (ht : orderOf t = 2)
-    {p : H} (hp : p ∈ Subgroup.zpowers t) : p ^ 2 = 1 := by
-  rcases zpowers_eq_one_or_of_orderOf_two ht hp with h1 | h1
-  · rw [h1]
-    exact one_pow 2
-  · rw [h1, ← ht]
-    exact pow_orderOf_eq_one t
 
 private lemma mem_normalizer_zpowers_of_commute {x t : G} (hxt : Commute x t) :
     x ∈ normalizer (Subgroup.zpowers t : Set G) := by
@@ -57,16 +40,6 @@ private lemma mem_normalizer_zpowers_of_commute {x t : G} (hxt : Commute x t) :
     rw [h]
     exact Subgroup.zpow_mem_zpowers t k
 
-private lemma mem_centerIn_iff' {K : Subgroup G} (a : G) :
-    a ∈ centerIn K ↔ a ∈ K ∧ ∀ k ∈ K, a * k = k * a := by
-  rw [centerIn, Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x.2, fun k hk => (congrArg Subtype.val (Subgroup.mem_center_iff.mp hx ⟨k, hk⟩)).symm⟩
-  · rintro ⟨haK, hcent⟩
-    exact ⟨⟨a, haK⟩,
-      Subgroup.mem_center_iff.mpr fun y => Subtype.ext (hcent (y : G) y.2).symm, rfl⟩
-
 theorem sec4_card_sup_zpowers [Finite G] {t : G} {L B : Subgroup G} (hBL : B ≤ L)
     (htC : t ∈ centralizer (L : Set G)) (htL : t ∉ L) (ht : orderOf t = 2) :
     Nat.card ↥(B ⊔ zpowers t) = 2 * Nat.card B := by
@@ -79,10 +52,10 @@ theorem sec4_card_sup_zpowers [Finite G] {t : G} {L B : Subgroup G} (hBL : B ≤
     rw [Subgroup.eq_bot_iff_forall]
     intro x hx
     rw [Subgroup.mem_inf] at hx
-    rcases zpowers_eq_one_or_of_orderOf_two ht hx.2 with h1 | h1
+    rcases sft_zpowers_cases ht hx.2 with h1 | h1
     · exact h1
     · exact absurd (hBL (h1 ▸ hx.1)) htL
-  have h := CFSG.OddStandard.SmallF3.HarrisU33.card_sup_of_commute hcomm hinf
+  have h := card_sup_of_commute hcomm hinf
   rw [h, Nat.card_zpowers, ht]
   exact Nat.mul_comm _ _
 
@@ -95,7 +68,7 @@ theorem sec4_isElemAbelian_sup_zpowers {t : G} {L B : Subgroup G} (hBL : B ≤ L
     have hbt : Commute b t := (Subgroup.mem_centralizer_iff.mp htC) b (hBL hb)
     exact (hbt.zpow_right k).eq
   refine ⟨?_, ?_⟩
-  · exact CFSG.OddStandard.SmallF3.HarrisU33.isMulCommutative_sup_of_commute hcomm hB.1
+  · exact isMulCommutative_sup_of_elementwise_commute hcomm hB.1
       (Subgroup.zpowers_isMulCommutative t)
   · intro x hx
     obtain ⟨b, hb, p, hp, rfl⟩ :=
@@ -118,7 +91,7 @@ theorem sec4_sup_zpowers_inf {t : G} {L B : Subgroup G} (hBL : B ≤ L)
   obtain ⟨b, hb, p, hp, rfl⟩ :=
     (CFSG.OddStandard.SmallF3.HarrisU33.mem_sup_iff_of_commute hcomm).mp hxBt
   have hbL : b ∈ L := hBL hb
-  rcases zpowers_eq_one_or_of_orderOf_two ht hp with h1 | h1
+  rcases sft_zpowers_cases ht hp with h1 | h1
   · rw [h1, mul_one]
     exact hb
   · exfalso
@@ -144,7 +117,7 @@ theorem sec4_z_eq_phi [Finite G] {t : G} {L S B : Subgroup G} {z : G}
   have hcomm : ∀ b ∈ B, ∀ c ∈ centerIn L, b * c = c * b := by
     intro b hb c hc
     have hbL : b ∈ L := (Subgroup.mem_inf.mp (hB.isMax.1 hb)).2
-    exact ((mem_centerIn_iff' c).mp hc).2 b hbL |>.symm
+    exact ((sec4_mem_centerIn_iff c).mp hc).2 b hbL |>.symm
   obtain ⟨b, hb, c, hc, hbc⟩ :=
     (CFSG.OddStandard.SmallF3.HarrisU33.mem_sup_iff_of_commute hcomm).mp hzmem
   have hb2 : b ^ 2 = 1 := hB.isMax.2.1.2 b hb
@@ -153,11 +126,11 @@ theorem sec4_z_eq_phi [Finite G] {t : G} {L S B : Subgroup G} {z : G}
     have h := hbc_comm.mul_pow 2
     rw [← hbc, hz2, hb2, one_mul] at h
     exact h.symm
-  have hcL : c ∈ L := ((mem_centerIn_iff' c).mp hc).1
+  have hcL : c ∈ L := ((sec4_mem_centerIn_iff c).mp hc).1
   have hcCent : c ∈ centralizer (L : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
-    exact ((mem_centerIn_iff' c).mp hc).2 l hl |>.symm
+    exact ((sec4_mem_centerIn_iff c).mp hc).2 l hl |>.symm
   have hcodd : Odd (orderOf c) := sec4_odd_orderOf_of_mem_centralizer hL hcL hcCent
   have hc1 : c = 1 := by
     have hdvd : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one hc2

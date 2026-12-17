@@ -7,7 +7,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Lemmas
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
@@ -36,7 +35,6 @@ public import CFSG.Milestones.CL_LIT_SQTK_simple_list
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -49,7 +47,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1More13A
@@ -59,9 +56,7 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B5FinOut
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -85,16 +80,12 @@ public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PureSemilinear
-public import CFSG.Walter.J1
-public import Certificates.Certificate1
-public import Certificates.Certificate2
-public import Certificates.Certificate8026Base
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -489,7 +480,7 @@ theorem le_rkIdx_of_involution_mul_centralizing {W : Type} [CommGroup W] [Finite
     rw [hminC] at hquad
     exact hne hquad
   have hUfixc : U ≤ fixV (Subgroup.zpowers c) := commSub_eq_bot_iff.mp hCsub_bot
-  have hc_triv : ∀ u ∈ U, c u = u := fun u hu => mem_fixV_zpowers_iff.mp (hUfixc hu)
+  have hc_triv : ∀ u ∈ U, c u = u := fun u hu => mem_fixV_zpowers_iff_apply.mp (hUfixc hu)
   have hLstab : L ≤ stabSub U := by
     intro x hx
     rw [mem_stabSub]
@@ -624,12 +615,12 @@ theorem le_rkIdx_of_involution_mul_centralizing {W : Type} [CommGroup W] [Finite
     constructor
     · rintro ⟨hu, hfix⟩
       refine ⟨hu, ?_⟩
-      rw [mem_fixV_zpowers_iff] at hfix ⊢
+      rw [mem_fixV_zpowers_iff_apply] at hfix ⊢
       rw [MulAut.mul_apply, hc_triv u hu] at hfix
       exact hfix
     · rintro ⟨hu, hfix⟩
       refine ⟨hu, ?_⟩
-      rw [mem_fixV_zpowers_iff] at hfix ⊢
+      rw [mem_fixV_zpowers_iff_apply] at hfix ⊢
       rw [MulAut.mul_apply, hc_triv u hu, hfix]
   have hcodim_eq : rk (commSub U (Subgroup.zpowers l)) =
       rk (commSub U (Subgroup.zpowers (l * c))) := by

@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.PGroup
 import CFSG.FeitThompson.Local.ConjugateFixedPointOrders
 import CFSG.FeitThompson.Local.PointwiseStabilizerSelfCentralizingPGroup
 import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 namespace CFSG.FeitThompson
 
@@ -60,10 +61,6 @@ theorem mem_normalizer_apply_iff_of_fixes (e : MulAut P) {F : Subgroup P}
   rw [← mem_map_mulAut_iff e (normalizer (F : Set P)) x,
     Subgroup.map_normalizer_eq_of_bijective F (f := e.toMonoidHom) (MulEquiv.bijective e),
     map_eq_self_of_fixes e he]
-
-theorem mem_fixedPoints_subgroup_mulAut_iff {B : Subgroup (MulAut P)} {x : P} :
-    x ∈ FixedPoints.subgroup B P ↔ ∀ b ∈ B, (b : MulAut P) x = x :=
-  CFSG.FeitThompson.mem_fixedPoints_subgroup_iff B x
 
 theorem mem_fixedPoints_range_iff {A : Type*} [Group A] (φ : A →* MulAut P) {x : P} :
     x ∈ FixedPoints.subgroup φ.range P ↔ ∀ a : A, φ a x = x := by

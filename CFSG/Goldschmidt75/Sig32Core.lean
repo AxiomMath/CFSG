@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Goldschmidt75.Comp26
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,13 +12,6 @@ open CFSG.Open CFSG.Goldschmidt Subgroup
 open scoped commutatorElement
 
 variable {L : Type*} [Group L] [Finite L]
-
-omit [Finite L] in
-theorem le_normalizer_commutator {N H K : Subgroup L} (hH : N ≤ normalizer (H : Set L))
-    (hK : N ≤ normalizer (K : Set L)) : N ≤ normalizer ((⁅H, K⁆ : Subgroup L) : Set L) := by
-  intro g hg
-  rw [mem_normalizer_iff_map_conj_eq, map_commutator, mem_normalizer_iff_map_conj_eq.mp (hH hg),
-    mem_normalizer_iff_map_conj_eq.mp (hK hg)]
 
 omit [Finite L] in
 theorem commutatorElement_mul_central {x a b : L} (ha : a ∈ center L) :
@@ -57,7 +52,7 @@ theorem eq_bot_of_coreSep_32 (hO : goldschmidtOddCore L = ⊥) {V₁ V₂ X : Su
     rw [mul_assoc]
   have hu₁eq : u₁ = t * u₂ := by rw [htu, mul_assoc, hu₂2, mul_one]
   have htN : t ∈ normalizer (((⁅X, zpowers u₂⁆ : Subgroup L)) : Set L) := by
-    refine le_normalizer_commutator (N := zpowers t) ?_ ?_ (mem_zpowers t)
+    refine LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (G := zpowers t) ?_ ?_ (mem_zpowers t)
     · rw [zpowers_le]
       exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr
         fun x hx => mem_centralizer_singleton_iff.mp (hXCt hx))

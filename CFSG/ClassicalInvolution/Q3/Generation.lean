@@ -201,7 +201,7 @@ theorem le_rankThreeSpan_of_mem_omegaStar3 (hΩ : InClass3 Ω) (hF : FrameSide3 
   have hconj := hΩ.conjInvariant
   have hLa' := isClassicalMember3_conj_inv hLa
   have hmem : conjSub h⁻¹ L ∈ centralizingMembers Ω {a} :=
-    ⟨hconj _ _ hLΩ, isSubnormal_le hLa'.subnormal⟩
+    ⟨hconj _ _ hLΩ, IsSubnormal.le hLa'.subnormal⟩
   have hY : conjSub h⁻¹ L ≤ rankThreeSpan A :=
     (le_centralizingLayer hmem).trans (centralizingLayer_le_rankThreeSpan hconj hF.elem hF.card haA
       (hF.generation a haA ⟨K, hK, hKa⟩))
@@ -351,14 +351,14 @@ theorem exists_involution_mem_of_weakFrame3 (Fr : WeakPreFrame3 Ω E S) {K : Sub
 theorem exists_rank3_of_weakFrame3 (Fr : WeakPreFrame3 Ω E S) (h16 : 16 ≤ Nat.card E)
     {K : Subgroup G} (hK : K ∈ S) :
     ∃ E₀ ∈ signalizerFunctorEk 2 3 E, K ≤ Subgroup.centralizer (E₀ : Set G) :=
-  exists_rank3_of_relIndex_two (isElemAbelian_two_of_sq_eq_one Fr.elem) h16
+  exists_rank3_of_relIndex_two (ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self Fr.elem) h16
     (Fr.weakInSigma hK).index_two
 
 theorem FrameSide3.of_weakFrame (Fr : WeakPreFrame3 Ω E S) (hL : LocalHypotheses3 Ω E)
     (h16 : 16 ≤ Nat.card E)
     (hgen : ∀ a ∈ E, IsFrameInvolution3 S a → FrameGenerationModO Ω S a) :
     FrameSide3 Ω E S :=
-  FrameSide3.of_frameGeneration hL (isElemAbelian_two_of_sq_eq_one Fr.elem) h16 Fr.subset
+  FrameSide3.of_frameGeneration hL (ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self Fr.elem) h16 Fr.subset
     (let ⟨K, hK, _⟩ := Fr.exists_ne; ⟨K, hK⟩)
     (fun _ hK => exists_involution_mem_of_weakFrame3 Fr hK)
     (fun _ hK => exists_rank3_of_weakFrame3 Fr h16 hK) hgen
@@ -374,7 +374,7 @@ theorem fusionGenerated_of_weakFrame3_of_cover (Fr : WeakPreFrame3 Ω E S)
     (hgen : ∀ a ∈ E, IsFrameInvolution3 S a → CentralizerGenerationModO Ω E a)
     (hcover : ∀ a ∈ E, IsFrameInvolution3 S a → FrameCoversModO Ω S a)
     (hconn : OmegaConnected Ω) : FusionGenerated E :=
-  fusionGenerated_of_lie3 hL (isElemAbelian_two_of_sq_eq_one Fr.elem) h16 Fr.subset
+  fusionGenerated_of_lie3 hL (ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self Fr.elem) h16 Fr.subset
     (let ⟨K, hK, _⟩ := Fr.exists_ne; ⟨K, hK⟩)
     (fun _ hK => exists_involution_mem_of_weakFrame3 Fr hK) hgen hcover hconn
 

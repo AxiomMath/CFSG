@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightData
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -32,7 +33,7 @@ variable [CharP F 2]
 
 theorem wd_add_self_gen (w : Wd F L) : w + w = 0 :=
   Prod.ext (CharTwo.add_self_eq_zero _)
-    (Prod.ext (add_self_L F _) (CharTwo.add_self_eq_zero _))
+    (Prod.ext (CFSG.vec_add_self F _) (CharTwo.add_self_eq_zero _))
 
 theorem polarD_eq (w w' : Wd F L) : polarD D w w' = Qt D (w + w') + Qt D w + Qt D w' := by
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2

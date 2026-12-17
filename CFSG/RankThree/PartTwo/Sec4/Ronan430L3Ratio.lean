@@ -111,7 +111,7 @@ theorem false_of_ratio [Finite G] {K : Type*} [Field K] {A B : Subgroup G} {a c 
   have hcBc : ∀ x ∈ Subgroup.zpowers c, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
     hcomm x (hzc hx) y (hBA hy)
   have haB : a ∈ B := by
-    obtain ⟨h, hh, k, hk, hhk⟩ := exists_mul_of_mem_sup hcBc (hsup.symm ▸ haA)
+    obtain ⟨h, hh, k, hk, hhk⟩ := QuasithinUnique.Setup.Campbell.mem_sup_of_commute hcBc (hsup.symm ▸ haA)
     have hk' : T * k * T⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp hTB k).mp hk
     have hTa' : T * a * T⁻¹ = a := by rw [hTa, mul_inv_cancel_right]
     have e1 : T * a * T⁻¹ = h⁻¹ * (T * k * T⁻¹) := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QX7S
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6InInner
+import CFSG.RankThree.PartOne.KE.CTTorusFixed
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -58,7 +60,7 @@ theorem eq_rootDiagUnit_of_commute_orbitGroups_two_e6
     · exact ⟨4, by funext i; fin_cases i <;> rfl⟩
   obtain ⟨i, hi⟩ := hj'
   have h := hχb _ (Or.inl ⟨i, hi⟩)
-  rwa [rootChar_piSingle_eq_coord] at h
+  rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at h
 
 theorem centModel_twE6_t2
     {f : ℕ} (hp2 : p ≠ 2) (hf : 1 ≤ f) (h5 : 5 ≤ p ^ f) (K : Type) [Field K] [Finite K]
@@ -164,7 +166,7 @@ theorem centModel_twE6_t2
     exact hbj j' fun h1 => hj (by rw [h1])
   refine ⟨{J' : Set.range D.classOrbit // IsQuasisimple (D.withOrbit J').orbitGroup},
     fun J => ((D.withOrbit J.1).orbitGroup).comap ψ, hS,
-    fun J => Burgoyne.even_card_of_isQuasisimple (hS J).1, fun y y' hy hy' => ?_,
+    fun J => GH74.GLS.Prop27.even_card_of_quasisimple (hS J).1, fun y y' hy hy' => ?_,
     fun y y' hy hy' hy2 hy2' hy1 hy1' => ?_⟩
   · obtain ⟨b, hb, -⟩ := hdiag y hy
     obtain ⟨b', hb', -⟩ := hdiag y' hy'

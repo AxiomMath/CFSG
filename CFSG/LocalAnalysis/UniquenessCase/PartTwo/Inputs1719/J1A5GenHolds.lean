@@ -10,6 +10,7 @@ public import CFSG.Walter.AStar.Basic
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.GroupTheory.MulAutCongr
 public import CFSG.ClassicalInvolution.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -103,7 +104,7 @@ private theorem j1A5Gen_commutator_centralizer_isAlt5
   let C : Subgroup X := Subgroup.centralizer ({t} : Set X)
   let C' : Subgroup CFSG.Blueprint.NativeSporadic.J1 := Subgroup.centralizer ({t'} : Set _)
   have hCmap : C.map e.toMonoidHom = C' :=
-    CFSG.Quasithin.A312S.map_centralizer_equiv e t
+    lmap_centralizer e t
   have hBmap : (⁅C, C⁆).map e.toMonoidHom = ⁅C', C'⁆ := by
     rw [Subgroup.map_commutator, hCmap]
     rfl
@@ -258,7 +259,7 @@ theorem k_J1A5Gen_holds :
       ext x
       simp [MulAut.congr_apply]
     have h2 := congrArg (MulAut.congr e.symm) hg
-    rw [CFSG.mulAut_congr_conj] at h2
+    rw [congr_conj_eq] at h2
     rw [← h1, h2]
   let φ : X →* MulAut X := MulAut.conj
   let T : Subgroup X := S.comap φ
@@ -268,7 +269,7 @@ theorem k_J1A5Gen_holds :
     obtain ⟨x, hx⟩ := hinner s
     exact ⟨x, hx.symm⟩
   have hinjφ : Function.Injective φ :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcenterX
+    conj_injective_of_center_bot hcenterX
   have hT : IsPGroup 2 T := hS.comap_of_injective φ hinjφ
   obtain ⟨P, hTP⟩ := hT.exists_le_sylow
   have hPsyl : CFSG.QuasithinUnique.IsSylowTwoOf (P : Subgroup X) ⊤ :=
@@ -312,7 +313,7 @@ theorem k_J1A5Gen_holds :
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change (Subgroup.centralizer ({t₁} : Set X)).map
       (MulAut.conj p).toMonoidHom = Subgroup.centralizer ({t₁} : Set X)
-    rw [CFSG.Quasithin.A312S.map_centralizer_equiv (MulAut.conj p) t₁, hpt]
+    rw [lmap_centralizer (MulAut.conj p) t₁, hpt]
   have hPnormC₂ : (P : Subgroup X) ≤ Subgroup.normalizer (C₂ : Set X) := by
     intro p hp
     have hpt : MulAut.conj p t₂ = t₂ := by
@@ -324,7 +325,7 @@ theorem k_J1A5Gen_holds :
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change (Subgroup.centralizer ({t₂} : Set X)).map
       (MulAut.conj p).toMonoidHom = Subgroup.centralizer ({t₂} : Set X)
-    rw [CFSG.Quasithin.A312S.map_centralizer_equiv (MulAut.conj p) t₂, hpt]
+    rw [lmap_centralizer (MulAut.conj p) t₂, hpt]
   have hPnormB₁ : (P : Subgroup X) ≤ Subgroup.normalizer (B₁ : Set X) := by
     intro p hp
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -375,14 +376,14 @@ theorem k_J1A5Gen_holds :
       rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hB₂C, hmapC₂]
   have : IsSimpleGroup ↥B₁ := hB₁.2.1
   have hB₁comp : B₁ ∈ CFSG.Quasithin.cComp C₁ :=
-    CFSG.Quasithin.RonanD33.mem_cComp_of_isQuasisimple_of_isSubnormal
+    Quasithin.H13.mem_cComp_of_isQuasisimple_of_isSubnormal
       (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hB₁.2.2.1).1
-      (CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hB₁C hB₁sub)
+      (Quasithin.A3.subnormal_of_normal hB₁C hB₁sub)
   have : IsSimpleGroup ↥B₂ := hB₂.2.1
   have hB₂comp : B₂ ∈ CFSG.Quasithin.cComp C₂ :=
-    CFSG.Quasithin.RonanD33.mem_cComp_of_isQuasisimple_of_isSubnormal
+    Quasithin.H13.mem_cComp_of_isQuasisimple_of_isSubnormal
       (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hB₂.2.2.1).1
-      (CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hB₂C hB₂sub)
+      (Quasithin.A3.subnormal_of_normal hB₂C hB₂sub)
   have hB₁_lfam : B₁ ∈ CFSG.Quasithin.lFamily (P : Subgroup X) :=
     CFSG.Quasithin.cComp_subset_lFamily hPleC₁ hB₁comp
   have hB₂_lfam : B₂ ∈ CFSG.Quasithin.lFamily (P : Subgroup X) :=

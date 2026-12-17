@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.EBarTransport
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.RowDispatch
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.MTypeOfE
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.MTypeSchur
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -35,7 +36,7 @@ theorem isKGroupCat_centralizer_of_kProper {G : Type} [Group G] [Finite G] [IsSi
     (hK : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G) {z : G} (hz : orderOf z = 2) :
     CFSG.SectionRank.IsKGroupCat ↥(centralizer ({z} : Set G)) :=
   CFSG.GH74.GLS.isKGroupNative_of_kProper hK
-    (CFSG.GH74.GLS.centralizer_involution_ne_top (G := G) inferInstance hna hz)
+    (barC_proper (G := G) inferInstance hna hz)
 
 theorem case3_false (hH : Harris82Theorem1KProper)
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersOdd)

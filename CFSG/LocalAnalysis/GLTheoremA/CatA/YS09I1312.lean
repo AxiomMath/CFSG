@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I1312Lie
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I1312Aut
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I1312A8
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs105
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -80,7 +81,7 @@ theorem i1312_card_Sbar_dvd {G : Type} [Group G] [Finite G] {p : ℕ} {I S : Sub
     Nat.card ↥((S.subgroupOf I).map (QuotientGroup.mk' (GLAPPrimeCore p ↥I))) ∣ 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSbarp : IsPGroup 2 ((S.subgroupOf I).map (QuotientGroup.mk' (GLAPPrimeCore p ↥I))) :=
-    IsPGroup.map (i1312_isPGroup_subgroupOf hS2) _
+    IsPGroup.map (isPGroup_subgroupOf_of hS2) _
   have hdvd : Nat.card ↥((S.subgroupOf I).map (QuotientGroup.mk' (GLAPPrimeCore p ↥I))) ∣
       Nat.card ↥(S.subgroupOf I) := Subgroup.card_map_dvd _ _
   have hSI_card : Nat.card ↥(S.subgroupOf I) = Nat.card S :=
@@ -117,7 +118,7 @@ theorem i1312_part2 {G : Type} [Group G] [Finite G] {p : ℕ} {I B S : Subgroup 
     · exact (Subgroup.card_map_of_injective (f := (hom0 b).toMonoidHom)
         (MulEquiv.injective _)).symm.le
   have hcommB : ∀ x y : ↥B, x * y = y * x := fun x y => hBel.1.is_comm.comm x y
-  obtain ⟨K, hKcard, hKtriv⟩ := i1312_exists_ker_card_le hp hp3 (isPGroup_of_isElemAbelian hBel) hcommB
+  obtain ⟨K, hKcard, hKtriv⟩ := i1312_exists_ker_card_le hp hp3 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel) hcommB
     (i1312_card_Sbar_dvd (p := p) hS2 hS8 hSI)
     (CFSG.OrderReductions.InvariantSylow.restrictedHomomorphism hom0
       ((S.subgroupOf I).map (QuotientGroup.mk' (GLAPPrimeCore p ↥I))) hinv)
@@ -179,7 +180,7 @@ theorem i1312_part1 {G : Type} [Group G] [Finite G] {p : ℕ} {X I B S : Subgrou
     rw [this, map_one]
   set Sbar : Subgroup (PQuot p I) := (S.subgroupOf I).map (QuotientGroup.mk' (GLAPPrimeCore p ↥I))
     with hSbar
-  have hSbarp : IsPGroup 2 Sbar := IsPGroup.map (i1312_isPGroup_subgroupOf hS2) _
+  have hSbarp : IsPGroup 2 Sbar := IsPGroup.map (isPGroup_subgroupOf_of hS2) _
   have hSbar_ne : Sbar ≠ ⊥ := by
     intro hbot
     apply hSO
@@ -208,7 +209,7 @@ theorem i1312_part1 {G : Type} [Group G] [Finite G] {p : ℕ} {X I B S : Subgrou
     exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
   have hTfix : ∀ t ∈ pCoreOf 2 (Subgroup.normalizer (Sbar : Set (PQuot p I))),
       barAut p I ⟨c, hcN⟩ t = t := fun t ht =>
-    hfix t (i1312_pCore_le_Sbar hp hp3 hBN (isPGroup_of_isElemAbelian hBel) hBS hSI hS2 hSO hmax ht)
+    hfix t (i1312_pCore_le_Sbar hp hp3 hBN (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel) hBS hSI hS2 hSO hmax ht)
   have hα1 : barAut p I ⟨c, hcN⟩ = 1 := by
     by_cases hIC : CFSG.HardMathSupport.Solomon.Coordinator.IsChevOfChar 2 (PSimple p I)
     · exact CFSG.HardMathSupport.Solomon.Coordinator.YS08.lieQConstrained_aut_central_cover hL hsimple
@@ -219,7 +220,7 @@ theorem i1312_part1 {G : Type} [Group G] [Finite G] {p : ℕ} {X I B S : Subgrou
         exact small_aut_eq_one_of_iso e oddInner_alt5 hinv_alt5 hperf hsimple hZcop
           (barAut p I ⟨c, hcN⟩) p hodd hαp Sbar hSbarp hSbar_ne hfix
       · obtain ⟨e⟩ := h6
-        exact small_aut_eq_one_of_iso e oddInner_alt6 hinv_alt6 hperf hsimple hZcop
+        exact small_aut_eq_one_of_iso e Quasithin.H13.exists_eq_conj_alt_six_ch615 hinv_alt6 hperf hsimple hZcop
           (barAut p I ⟨c, hcN⟩) p hodd hαp Sbar hSbarp hSbar_ne hfix
       · obtain ⟨e⟩ := h8
         exact hA8 (PQuot p I) Sbar (barAut p I ⟨c, hcN⟩) p hperf hsimple hnab ⟨e⟩ hZcop hSbarp hQc

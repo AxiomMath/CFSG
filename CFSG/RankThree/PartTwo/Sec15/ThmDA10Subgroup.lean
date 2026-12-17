@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TA3PermE
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -22,8 +23,6 @@ theorem wt2_toE_inv (a b c : Fin 3) : (toE a b c)⁻¹ = toE (-a) (-b) (-c) := b
   apply inv_eq_of_mul_eq_one_right
   rw [wt2_toE_mul, add_neg_cancel, add_neg_cancel, add_neg_cancel, wt2_toE_zero]
 
-theorem wt2_fin3 : ∀ a : Fin 3, a ≠ 0 → a = 1 ∨ a = 2 := by decide
-
 theorem wt2_ea_eq : ea = toE 1 0 0 := Subtype.ext (by decide)
 
 theorem wt2_eb_eq : eb = toE 0 1 0 := Subtype.ext (by decide)
@@ -34,7 +33,7 @@ theorem wt2_axisA {B : Subgroup (alternatingGroup (Fin 10))} (ha : ea ∉ B) {a 
     (ha0 : a ≠ 0) (h : toE a 0 0 ∈ B) : False := by
   apply ha
   rw [wt2_ea_eq]
-  rcases wt2_fin3 a ha0 with rfl | rfl
+  rcases fin3_ne_zero a ha0 with rfl | rfl
   · exact h
   · have e2 : toE 2 0 0 * toE 2 0 0 = toE 1 0 0 := (wt2_toE_mul 2 0 0 2 0 0).trans rfl
     rw [← e2]
@@ -44,7 +43,7 @@ theorem wt2_axisB {B : Subgroup (alternatingGroup (Fin 10))} (hb : eb ∉ B) {b 
     (hb0 : b ≠ 0) (h : toE 0 b 0 ∈ B) : False := by
   apply hb
   rw [wt2_eb_eq]
-  rcases wt2_fin3 b hb0 with rfl | rfl
+  rcases fin3_ne_zero b hb0 with rfl | rfl
   · exact h
   · have e2 : toE 0 2 0 * toE 0 2 0 = toE 0 1 0 := (wt2_toE_mul 0 2 0 0 2 0).trans rfl
     rw [← e2]
@@ -54,7 +53,7 @@ theorem wt2_axisC {B : Subgroup (alternatingGroup (Fin 10))} (hc : ec ∉ B) {c 
     (hc0 : c ≠ 0) (h : toE 0 0 c ∈ B) : False := by
   apply hc
   rw [wt2_ec_eq]
-  rcases wt2_fin3 c hc0 with rfl | rfl
+  rcases fin3_ne_zero c hc0 with rfl | rfl
   · exact h
   · have e2 : toE 0 0 2 * toE 0 0 2 = toE 0 0 1 := (wt2_toE_mul 0 0 2 0 0 2).trans rfl
     rw [← e2]

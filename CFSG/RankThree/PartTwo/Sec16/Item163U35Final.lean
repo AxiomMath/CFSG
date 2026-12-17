@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item163U35Step5
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,7 +32,7 @@ theorem inf_ne_left_of_maxCE684 (h : Conf684 A c L Y) (hK1 : KFacts.KS163U35InvT
   have hT : T₁ = T₂ := le_antisymm hle
     ((h.mem_top_of_isZeta hmax.1.zeta₁).2 (h.mem_top_of_isZeta hmax.1.zeta₂).prop hle)
   have hK : K₁ = K₂ := h.eq_of_isZeta hK1 hmax.1.zeta₁ (by rw [hT]; exact hmax.1.zeta₂)
-  exact hmax.1.not_conj ⟨1, one_mem _, by rw [Late.map_conj_one]; exact hK⟩
+  exact hmax.1.not_conj ⟨1, one_mem _, by rw [LieType.Steinberg.map_conj_one]; exact hK⟩
 
 theorem inf_ne_right_of_maxCE684 (h : Conf684 A c L Y) (hK1 : KFacts.KS163U35InvTwo)
     {K₁ K₂ T₁ T₂ : Subgroup G} (hmax : MaxCE684 A L K₁ K₂ T₁ T₂) : T₁ ⊓ T₂ ≠ T₂ := by

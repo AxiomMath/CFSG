@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6LemmaKData
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6WeylFix
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -11,23 +12,12 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.AGLEmbedding.R3
   CFSG.HardMathSupport.Timmesfeld.Tables.T1b
 open scoped Matrix
 
-theorem mul_mem_lemKMats {M N : Matrix (Fin 6) (Fin 6) (ZMod 3)} (hM : M ∈ e6SylMats)
-    (hN : N ∈ e6SylMats) : M * N ∈ e6SylMats := by
-  obtain ⟨A, hA, rfl⟩ := mem_e6SylMats.1 hM
-  obtain ⟨B, hB, rfl⟩ := mem_e6SylMats.1 hN
-  exact mem_e6SylMats.2 ⟨_, lemKFacts.mul_mem A hA B hB, toMatL_mmulL 3 6 A B⟩
-
-theorem pow_mem_lemKMats {M : Matrix (Fin 6) (Fin 6) (ZMod 3)} (hM : M ∈ e6SylMats) :
-    ∀ k : ℕ, M ^ k ∈ e6SylMats
-  | 0 => by rw [pow_zero]; exact one_mem_e6SylMats
-  | k + 1 => by rw [pow_succ]; exact mul_mem_lemKMats (pow_mem_lemKMats hM k) hM
-
 @[expose] def lemKP : Subgroup (WeylGroup Tag.E6) where
   carrier := {w | e6WeylMat w ∈ e6SylMats}
   mul_mem' {a b} ha hb := by
     have ha' : e6WeylMat a ∈ e6SylMats := ha
     have hb' : e6WeylMat b ∈ e6SylMats := hb
-    have h := mul_mem_lemKMats ha' hb'
+    have h := CFSG.HardMathSupport.Timmesfeld.Tables.T1b.mul_mem_e6SylMats ha' hb'
     rw [← map_mul] at h
     exact h
   one_mem' := by
@@ -40,22 +30,17 @@ theorem pow_mem_lemKMats {M : Matrix (Fin 6) (Fin 6) (ZMod 3)} (hM : M ∈ e6Syl
     have h : w⁻¹ = w ^ (orderOf w - 1) := by
       refine inv_eq_of_mul_eq_one_right ?_
       rw [← pow_succ', Nat.sub_add_cancel hpos, pow_orderOf_eq_one]
-    have h2 := pow_mem_lemKMats hw' (orderOf w - 1)
+    have h2 := CFSG.HardMathSupport.Timmesfeld.Tables.T1b.pow_mem_e6SylMats hw' (orderOf w - 1)
     rw [← map_pow, ← h] at h2
     exact h2
 
 theorem mem_lemKP {w : WeylGroup Tag.E6} : w ∈ lemKP ↔ e6WeylMat w ∈ e6SylMats := Iff.rfl
 
-private theorem card_lemKMats : e6SylMats.card = 81 := by
-  rw [e6SylMats, List.toFinset_card_of_nodup, List.length_map, lemKFacts.length]
-  exact List.Nodup.map_on
-    (fun A hA B hB h => toMatL_inj6 (e6SylL_spec A hA) (e6SylL_spec B hB) h) lemKFacts.nodup
-
 section Sylow
 
 
 theorem card_lemKP : Nat.card lemKP = 81 := by
-  rw [← card_lemKMats, ← Nat.card_eq_finsetCard]
+  rw [← HardMathSupport.Timmesfeld.Tables.T1b.card_e6SylMats, ← Nat.card_eq_finsetCard]
   refine Nat.card_congr (Equiv.ofBijective (fun w => ⟨e6WeylMat w, mem_lemKP.1 w.2⟩) ⟨?_, ?_⟩)
   · intro a b h
     exact Subtype.ext (e6WeylMat_injective (congrArg Subtype.val h))
@@ -68,7 +53,7 @@ theorem exists_conj_le_lemKP {H : Subgroup (WeylGroup Tag.E6)} (hH : IsPGroup 3 
     ∃ g : WeylGroup Tag.E6, ∀ x ∈ H, g⁻¹ * x * g ∈ lemKP := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcard : Nat.card lemKP = 3 ^ (Nat.card (WeylGroup Tag.E6)).factorization 3 := by
-    rw [card_lemKP, card_weylGroup_E6', factorization_51840]
+    rw [card_lemKP, HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6, factorization_51840]
     norm_num
   let Q : Sylow 3 (WeylGroup Tag.E6) := Sylow.ofCard lemKP hcard
   have hQ : (Q : Subgroup (WeylGroup Tag.E6)) = lemKP := Sylow.coe_ofCard lemKP hcard

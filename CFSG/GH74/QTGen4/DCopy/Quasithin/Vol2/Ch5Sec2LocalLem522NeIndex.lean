@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalL2Lie
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522NeStepsS331
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeIndex
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 namespace CFSG.Quasithin.H13

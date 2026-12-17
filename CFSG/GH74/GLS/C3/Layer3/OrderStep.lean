@@ -3,29 +3,15 @@ module
 public import CFSG.Quasithin.Recognition.F4Fusion
 public import CFSG.GH74.GLS.C3.Layer3.PatternClasses
 public import CFSG.GH74.GLS.C3.Layer3.AltInvolutions
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.GH74.GLS.Layer3
 
 open Subgroup
-
-theorem card_centralizer_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (a : X) :
-    Nat.card (centralizer ({e a} : Set Y)) = Nat.card (centralizer ({a} : Set X)) := by
-  refine Nat.card_congr ?_
-  refine
-    { toFun := fun z => ⟨e.symm z.1, ?_⟩
-      invFun := fun z => ⟨e z.1, ?_⟩
-      left_inv := ?_
-      right_inv := ?_ }
-  · have hz := mem_centralizer_singleton_iff.1 z.2
-    rw [mem_centralizer_singleton_iff]
-    simpa using hz.map e.symm
-  · have hz := mem_centralizer_singleton_iff.1 z.2
-    rw [mem_centralizer_singleton_iff]
-    simpa using hz.map e
-  · intro z; ext; simp
-  · intro z; ext; simp
 
 theorem centralizer_le_of_card_eq {G : Type*} [Group G] [Finite G] (G₀ : Subgroup G) (x₀ : G₀)
     (hcard : Nat.card (centralizer ({(x₀ : G)} : Set G)) =
@@ -70,10 +56,10 @@ theorem eq_top_of_mulEquiv_alt {n : ℕ} (hn9 : 9 ≤ n) (hn11 : n ≤ 11) {G : 
     · right; rw [← hey₀] at h; exact (isConj_map_iff e).1 h
   have hcX : Nat.card (centralizer ({x₀} : Set G₀)) =
       Nat.card (centralizer ({a} : Set (alternatingGroup (Fin n)))) := by
-    rw [← card_centralizer_mulEquiv e x₀, hex₀]
+    rw [← card_centralizer_equiv e x₀, hex₀]
   have hcY : Nat.card (centralizer ({y₀} : Set G₀)) =
       Nat.card (centralizer ({b} : Set (alternatingGroup (Fin n)))) := by
-    rw [← card_centralizer_mulEquiv e y₀, hey₀]
+    rw [← card_centralizer_equiv e y₀, hey₀]
   have hdvd : ∀ z : G₀, Nat.card (centralizer ({z} : Set G₀)) ∣
       Nat.card (centralizer ({(z : G)} : Set G)) := by
     intro z
@@ -92,21 +78,21 @@ theorem eq_top_of_mulEquiv_alt {n : ℕ} (hn9 : 9 ≤ n) (hn11 : n ≤ 11) {G : 
     · exact h
     · exfalso
       have := hdvd x₀
-      rw [← card_centralizer_eq_of_isConj h, hcy, hcX] at this
+      rw [← natCard_centralizer_eq_of_isConj h, hcy, hcX] at this
       exact hnd1 this
   have hy₀y : IsConj y (y₀ : G) := by
     rcases hclG _ hy₀Go with h | h
     · exfalso
       have := hdvd y₀
-      rw [← card_centralizer_eq_of_isConj h, hcx, hcY] at this
+      rw [← natCard_centralizer_eq_of_isConj h, hcx, hcY] at this
       exact hnd2 this
     · exact h
   have hcardX : Nat.card (centralizer ({(x₀ : G)} : Set G)) =
       Nat.card (centralizer ({x₀} : Set G₀)) := by
-    rw [← card_centralizer_eq_of_isConj hx₀x, hcx, hcX]
+    rw [← natCard_centralizer_eq_of_isConj hx₀x, hcx, hcX]
   have hcardY : Nat.card (centralizer ({(y₀ : G)} : Set G)) =
       Nat.card (centralizer ({y₀} : Set G₀)) := by
-    rw [← card_centralizer_eq_of_isConj hy₀y, hcy, hcY]
+    rw [← natCard_centralizer_eq_of_isConj hy₀y, hcy, hcY]
   obtain ⟨hleX, -⟩ := centralizer_le_of_card_eq G₀ x₀ hcardX
   obtain ⟨hleY, -⟩ := centralizer_le_of_card_eq G₀ y₀ hcardY
   have hxy' : ¬ IsConj (x₀ : G) (y₀ : G) := fun h => hxy (hx₀x.trans (h.trans hy₀y.symm))

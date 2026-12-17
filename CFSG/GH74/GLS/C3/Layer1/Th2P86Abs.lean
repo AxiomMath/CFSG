@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P85Defs
 public import CFSG.GH74.GLS.C3.Layer1.EvenCore
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.GH74.GLS.C3.Layer1.EvenCoreSC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -27,7 +30,7 @@ theorem isSimpleSocle_top_of_component (hcore : pPrimeCore 2 X = ⊥) {Λ : Subg
     have hFn : (fittingSubgroup X).Normal := inferInstance
     have hFp : IsPGroup 2 ↥(fittingSubgroup X) :=
       isPGroup_of_nilpotent_normal (fittingSubgroup X) hFn inferInstance hcore
-    obtain ⟨b, hbF, hb2⟩ := Th2.exists_involution_mem hFp hne
+    obtain ⟨b, hbF, hb2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hFp hne
     have hcomm : ⁅fittingSubgroup X, CFSG.layer X⁆ = ⊥ := CFSG.LocalCores.fitting_layer_commute
     refine hcent b hb2 fun l hl => ?_
     have h1 := Subgroup.commutator_mem_commutator hbF (hΛlayer hl)
@@ -96,28 +99,11 @@ theorem isSimpleSocle_top_of_component (hcore : pPrimeCore 2 X = ⊥) {Λ : Subg
     exact congrArg Subtype.val hnz
   exact ⟨le_top, fun n _ l hl => hLn.conj_mem l hl n, hLsimple, fun n _ hnc => hCent n hnc⟩
 
-omit [Finite X] in
-theorem orderOf_mul_eq_two_of_commute {u v : X} (hu : orderOf u = 2) (hv : orderOf v = 2)
-    (huv : u * v = v * u) (hne : u ≠ v) : orderOf (u * v) = 2 := by
-  refine orderOf_eq_prime ?_ ?_
-  · have h1 : u * u = 1 := by rw [← pow_two, ← hu]; exact pow_orderOf_eq_one u
-    have h2 : v * v = 1 := by rw [← pow_two, ← hv]; exact pow_orderOf_eq_one v
-    calc (u * v) ^ 2 = u * v * (u * v) := pow_two _
-      _ = u * (v * u) * v := by group
-      _ = u * (u * v) * v := by rw [huv]
-      _ = u * u * (v * v) := by group
-      _ = 1 := by rw [h1, h2, one_mul]
-  · intro h
-    apply hne
-    have hv' : v⁻¹ = v := inv_eq_self_of_orderOf_eq_two hv
-    rw [mul_eq_one_iff_eq_inv, hv'] at h
-    exact h
-
 theorem exists_component_ge_of_terminal (hcore : pPrimeCore 2 X = ⊥) {K : Subgroup X}
     (hterm : IsTerminalSub K) {u v : X} (hu : orderOf u = 2) (hv : orderOf v = 2)
     (huv : u * v = v * u) (hne : u ≠ v) (huK : ∀ k ∈ K, u * k = k * u)
     (hvK : ∀ k ∈ K, v * k = k * v) : ∃ Λ : Subgroup X, CFSG.IsComponent Λ ∧ K ≤ Λ := by
-  have hw : orderOf (u * v) = 2 := orderOf_mul_eq_two_of_commute hu hv huv hne
+  have hw : orderOf (u * v) = 2 := orderOf_mul_of_commute hu hv huv hne
   have hwK : ∀ k ∈ K, (u * v) * k = k * (u * v) := by
     intro k hk
     rw [mul_assoc, hvK k hk, ← mul_assoc, huK k hk, mul_assoc]
@@ -127,7 +113,7 @@ theorem exists_component_ge_of_terminal (hcore : pPrimeCore 2 X = ⊥) {K : Subg
     intro b hb2 hbK
     have h := hterm b hb2 hbK
     exact TwoThin.isPCompIn_two_iff.1
-      ⟨h.1, CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent h.2⟩
+      ⟨h.1, E2.isPComponent_two_of_component h.2⟩
   exact exists_component_ge_of_fourGroup hcore hu hv huv hne (key u hu huK) (key v hv hvK)
     (key _ hw hwK)
 
@@ -137,7 +123,7 @@ theorem eq_component_of_minSubnormal {K L Λ : Subgroup X} (hKq : CFSG.IsQuasisi
     (hmin : ∀ J : Subgroup X, K ≤ J → J ≤ L → J.IsSubnormal → J = L) : L = Λ := by
   have hLΛ : L ≤ Λ := inf_eq_left.1 (hmin (L ⊓ Λ) (le_inf hKL hKΛ) inf_le_left (hLsub.inf hΛ.2))
   have hsub : (L.subgroupOf Λ).IsSubnormal := hLsub.subgroupOf
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hΛ.1 hsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hΛ.1 hsub with h | h
   · exact le_antisymm hLΛ (Subgroup.subgroupOf_eq_top.1 h)
   · exfalso
     have hKperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hKq.1

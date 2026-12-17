@@ -19,17 +19,11 @@ theorem ellCls_eq_dec (i : Fin 24) : ellCls i = dec (2 ^ (i : ℕ)) := by
       simp [Fin.val_ne_of_ne (Ne.symm hj)]) (by simp)]
   simp [bvec_apply]
 
-theorem GLV_ext_ellCls {u v : GLV} (h : ∀ i, u • ellCls i = v • ellCls i) : u = v :=
-  Units.ext (ellBasis.ext fun i => by rw [ellBasis_apply]; exact h i)
-
 theorem wordGL_eq_of_rows {w₁ w₂ : List ℕ} (h₁ : ∀ g ∈ w₁, g < 15) (h₂ : ∀ g ∈ w₂, g < 15)
     (h : ∀ i < 24, actWord frameMatrices w₁ (2 ^ i) = actWord frameMatrices w₂ (2 ^ i)) :
     wordGL w₁ = wordGL w₂ :=
   GLV_ext_ellCls fun i => by
     rw [ellCls_eq_dec, wordGL_smul_dec w₁ h₁, wordGL_smul_dec w₂ h₂, h i i.2]
-
-theorem kGenN_of_lt {g : ℕ} (hg : g < 15) : kGenN g = kGen ⟨g, hg⟩ := by
-  rw [kGenN, dite_eq_left hg]
 
 private theorem rows_xi_cube :
     ∀ i < 24, actWord frameMatrices [0, 0, 0] (2 ^ i) = actWord frameMatrices [] (2 ^ i) := by
@@ -41,7 +35,7 @@ private theorem rows_xi_rel :
 
 theorem kGen_zero_pow_three : kGen 0 ^ 3 = 1 := by
   have h := wordGL_eq_of_rows (by decide) (by decide) rows_xi_cube
-  simp only [wordGL, kGenN_of_lt (show 0 < 15 by omega), one_mul] at h
+  simp only [wordGL, Schur.kGenN_eq (show 0 < 15 by omega), one_mul] at h
   rw [pow_three']
   exact h
 
@@ -50,7 +44,7 @@ theorem kGen_zero_mul_self : kGen 0 * kGen 0 = (kGen 0)⁻¹ := by
 
 theorem kGen_zero_eq : kGen 0 = (kGen 0)⁻¹ * kGen 3 * kGen 0 * kGen 3 := by
   have h := wordGL_eq_of_rows (by decide) (by decide) rows_xi_rel
-  simp only [wordGL, kGenN_of_lt (show 0 < 15 by omega), kGenN_of_lt (show 3 < 15 by omega),
+  simp only [wordGL, Schur.kGenN_eq (show 0 < 15 by omega), Schur.kGenN_eq (show 3 < 15 by omega),
     one_mul] at h
   rw [← kGen_zero_mul_self]
   exact h
@@ -113,7 +107,7 @@ private theorem rows_beta :
 theorem conj_kGen_nine : kGen 0 * kGen 9 * (kGen 0)⁻¹ = permHom betaAut := by
   have h : wordGL [0, 0, 9, 0] = permHom betaAut := GLV_ext_ellCls fun i => by
     rw [ellCls_eq_dec, wordGL_smul_dec _ (by decide), permHom_betaAut_smul_dec, rows_beta i i.2]
-  simp only [wordGL, kGenN_of_lt (show 0 < 15 by omega), kGenN_of_lt (show 9 < 15 by omega),
+  simp only [wordGL, Schur.kGenN_eq (show 0 < 15 by omega), Schur.kGenN_eq (show 9 < 15 by omega),
     one_mul] at h
   rw [← kGen_zero_mul_self, ← mul_assoc]
   exact h

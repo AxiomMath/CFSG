@@ -53,12 +53,6 @@ variable {T M L : Subgroup G}
 
 namespace Hyp1281Two
 
-theorem normalizer_omegaOneCenter (h : Hyp1281Two G T M L) :
-    Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) =
-      Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-  le_antisymm (normalizer_le_centralizer_of_card_two h.card_omegaOneCenter)
-    (Subgroup.centralizer_le_normalizer _)
-
 theorem uOfL22_abelian_of_forall (h : Hyp1281Two G T M L)
     (hall : ∀ H : Subgroup G, IsHz T M L H → IsMulCommutative ↥(conjClosure (VZ T M) H)) :
     IsMulCommutative ↥(uOfL22 T M) := by
@@ -151,7 +145,7 @@ theorem hypF81_of_commutator (h : Hyp1281Two G T M L)
   have hMchar : CharTwo M := by
     have := charTwo_of_inH h.qtke.2.1 S (hS ▸ inH_of_inM h.inM)
     exact this
-  have hOT : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hA.sylow_LT
+  have hOT : pCoreOf 2 (L ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hA.sylow_LT
   refine
     { sylow := hsylG
       elemAbelian := hVred.2.2.1

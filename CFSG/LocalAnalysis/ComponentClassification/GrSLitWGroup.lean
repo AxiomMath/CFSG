@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitConn
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitLocalBalance
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,10 +32,6 @@ theorem wGroup_mono {A A' : Subgroup G} (h : A ≤ A') : wGroup A ≤ wGroup A' 
   rw [wGroup_eq_iSup_deltaCore, wGroup_eq_iSup_deltaCore]
   exact iSup_le fun B => iSup_le fun hB => iSup_le fun h4 => iSup_le fun h2 =>
     le_iSup_of_le B (le_iSup_of_le (hB.trans h) (le_iSup_of_le h4 (le_iSup_of_le h2 le_rfl)))
-
-theorem deltaCore_anti {D D' : Subgroup G} (h : D ≤ D') : deltaCore D' ≤ deltaCore D :=
-  CFSG.ClassicalInvolution.Balance.le_deltaCore fun _ hd hd1 =>
-    CFSG.ClassicalInvolution.Balance.deltaCore_le_involutionOddCore (h hd) hd1
 
 theorem wGroup_map_conj (g : G) (A : Subgroup G) :
     wGroup (A.map (MulAut.conj g).toMonoidHom) = (wGroup A).map (MulAut.conj g).toMonoidHom := by
@@ -101,22 +98,6 @@ section Completion
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_le_card_four {B : Subgroup G} (hB : IsPGroup 2 B) (h4 : 4 ≤ Nat.card B) :
-    ∃ F : Subgroup G, F ≤ B ∧ Nat.card F = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := ↥B)).mp hB
-  have hk2 : 2 ≤ k := by
-    by_contra h
-    push Not at h
-    interval_cases k <;> simp_all
-  have hdvd : 2 ^ 2 ∣ Nat.card B := by
-    rw [hk]
-    exact pow_dvd_pow 2 hk2
-  obtain ⟨H, hH⟩ := Sylow.exists_subgroup_card_pow_prime 2 hdvd
-  refine ⟨H.map B.subtype, map_subtype_le H, ?_⟩
-  rw [card_map_of_injective B.subtype_injective, hH]
-  norm_num
-
 theorem exists_le_card_eight {G : Type*} [Group G] [Finite G]
     {B : Subgroup G} (hB : IsPGroup 2 B) (h8 : 8 ≤ Nat.card B) :
     ∃ F : Subgroup G, F ≤ B ∧ Nat.card F = 8 := by
@@ -139,8 +120,8 @@ theorem wGroup_eq_completion {A : Subgroup G} (hA : IsElemTwo A) :
   apply le_antisymm
   · rw [wGroup_eq_iSup_deltaCore]
     refine iSup_le fun B => iSup_le fun hB => iSup_le fun h4 => iSup_le fun _ => ?_
-    obtain ⟨F, hFB, hF4⟩ := exists_le_card_four ((hA.mono hB).isPGroup) h4
-    exact (deltaCore_anti hFB).trans (le_completion ⟨hFB.trans hB, by rw [hF4]; norm_num⟩)
+    obtain ⟨F, hFB, hF4⟩ := LocalAnalysis.WeakClosure81.exists_subgroup_card_four ((hA.mono hB).isPGroup) h4
+    exact (ClassicalInvolution.Balance.Bootstrap.deltaCore_anti hFB).trans (le_completion ⟨hFB.trans hB, by rw [hF4]; norm_num⟩)
   · refine iSup₂_le fun F hF => ?_
     rw [wGroup_eq_iSup_deltaCore]
     exact le_iSup_of_le F (le_iSup_of_le hF.1 (le_iSup_of_le (by rw [hF.2]; norm_num)
@@ -331,7 +312,7 @@ theorem exists_isElemTwo_of_three_le_pRank {H : Subgroup G} (h : 3 ≤ pRank 2 �
   have hne : s.Nonempty := by
     by_contra hn
     rw [Set.not_nonempty_iff_eq_empty] at hn
-    rw [hn, csSup_empty] at h3
+    rw [hn, sSup_empty] at h3
     exact absurd h3 (by decide)
   have hbdd : BddAbove s := by
     refine ⟨Nat.card H, ?_⟩
@@ -404,7 +385,7 @@ private theorem sylow_and_fusion_of_threeConnected_within {S : Subgroup G}
       exact mem_subgroupOf.mp this
     have hnil : Group.IsNilpotent Q := Q.isPGroup.isNilpotent
     obtain ⟨y, hyN, hyS⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hyM : (y : G) ∈ M := by
       refine key2 A hA hA8 hAS y ?_
       rintro _ ⟨x, hx, rfl⟩

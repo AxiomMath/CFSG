@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2Sp4TwoRootSix
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotPositionB
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Perfect
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Torus
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,39 +24,6 @@ variable {K : Type} [Field K]
 section Helpers
 
 variable {G : Type*} [Group G]
-
-theorem commElt_mul_right_of_commute_spQ2 {a b c : G} (h : a * c = c * a) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ := by
-  have h' : c * a⁻¹ * c⁻¹ = a⁻¹ := by
-    have hc : Commute a c := h
-    rw [← (Commute.inv_left hc).eq, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * c) * a⁻¹ * (b * c)⁻¹ = a * b * (c * a⁻¹ * c⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h']
-
-theorem commElt_mul_right_eq_spQ2 (a b c : G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]
-  group
-
-theorem commutator_sup_le_sup_commutator_of_le_normalizer {Q M : Subgroup G}
-    (hMN : M ≤ normalizer (Q : Set G)) : ⁅Q ⊔ M, Q ⊔ M⁆ ≤ Q ⊔ ⁅M, M⁆ := by
-  rw [Subgroup.commutator_le]
-  intro g₁ hg₁ g₂ hg₂
-  have hg₁' : g₁ ∈ ((Q ⊔ M : Subgroup G) : Set G) := hg₁
-  have hg₂' : g₂ ∈ ((Q ⊔ M : Subgroup G) : Set G) := hg₂
-  rw [coe_mul_of_right_le_normalizer_left Q M hMN] at hg₁' hg₂'
-  obtain ⟨q₁, hq₁, m₁, hm₁, rfl⟩ := hg₁'
-  obtain ⟨q₂, hq₂, m₂, hm₂, rfl⟩ := hg₂'
-  have hc : ∀ {m q : G}, m ∈ M → q ∈ Q → m * q * m⁻¹ ∈ Q := fun hm hq =>
-    (mem_normalizer_iff.1 (hMN hm) _).1 hq
-  have e : ⁅q₁ * m₁, q₂ * m₂⁆ = q₁ * (m₁ * q₂ * m₁⁻¹) * ⁅m₁, m₂⁆ * (m₂ * q₁⁻¹ * m₂⁻¹) * q₂⁻¹ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    group
-  rw [e]
-  refine mul_mem (mul_mem (mul_mem (mul_mem (mem_sup_left hq₁) (mem_sup_left (hc hm₁ hq₂)))
-    (mem_sup_right (commutator_mem_commutator hm₁ hm₂)))
-    (mem_sup_left (hc hm₂ (inv_mem hq₁)))) (mem_sup_left (inv_mem hq₂))
 
 end Helpers
 
@@ -265,7 +235,7 @@ theorem commutator_wRadical_sup_commutator_spCompl12_of_perfect (hn : 1 ≤ n)
     intro i j hi hj1 hj2 c
     obtain ⟨k, hk1, hk2, hkj⟩ := exists_fin_ne_one_two hn j
     have hi_k := hik hi hk1 hk2
-    have e1 := commElt_mul_right_of_commute_spQ2 (b := siegPair K j k c)
+    have e1 := comm_mul_of_commute (b := siegPair K j k c)
       (hcommD hi_k (Ne.symm hkj) c 1)
     have e2 := commutatorElement_leviTv_siegPair hi_k (Ne.symm hkj) (1 : K) c
     rw [one_mul, siegPair_comm k j] at e2
@@ -284,7 +254,7 @@ theorem commutator_wRadical_sup_commutator_spCompl12_of_perfect (hn : 1 ≤ n)
         (Ne.symm hi_k) c 1
       simp only [leviTv]
       rw [← map_mul, ← map_mul, h.eq]
-    have e1 := commElt_mul_right_of_commute_spQ2 (b := leviTv K hkj 1) hcomm
+    have e1 := comm_mul_of_commute (b := leviTv K hkj 1) hcomm
     have e2 := commutatorElement_leviTv_leviTv hi_k hkj hij c (1 : K)
     rw [mul_one] at e2
     rw [e2] at e1
@@ -301,7 +271,7 @@ theorem commutator_wRadical_sup_commutator_spCompl12_of_perfect (hn : 1 ≤ n)
     intro i hi c
     obtain ⟨j, hj1, hj2, hj0⟩ := exists_fin_ne_one_two hn 0
     have hi0 : i ≠ 0 := hik hi h0 h0'
-    have e := commElt_mul_right_eq_spQ2 (leviTv K hi0 1) (siegPair K 0 j c) (siegDiag K 0 c)
+    have e := commutatorElement_mul_right' (leviTv K hi0 1) (siegPair K 0 j c) (siegDiag K 0 c)
     have e2 := commutatorElement_leviTv_siegPair hi0 (hik hi hj1 hj2 |> fun h => by
       intro hj; exact hj0 hj) (1 : K) c
     rw [one_mul] at e2

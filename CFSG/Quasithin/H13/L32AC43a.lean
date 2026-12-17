@@ -13,12 +13,6 @@ open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
 
-omit [Finite G] in
-theorem mk_pCore_eq_one_iff (x : ↥H) :
-    QuotientGroup.mk' (CFSG.pCore 2 ↥H) x = 1 ↔ (x : G) ∈ pCoreOf 2 H := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
-    Subgroup.mem_subgroupOf]
-
 structure Top43 (T L V H W K : Subgroup G) : Prop extends TopW T L V H W where
   hK : K ∈ cComp H
   hKn : H ≤ Subgroup.normalizer (K : Set G)
@@ -53,7 +47,7 @@ theorem exists_act_ne_one (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
   obtain ⟨-, hV8, -, hV12, -⟩ := hMod G T L V C.S.hyp.hyp C.S.hyp.fsu
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   obtain ⟨x, hxL, hx3, hfpf⟩ := exists_l1_fpf C.S.hyp hMod h1222 h1332 h1334
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
@@ -103,7 +97,7 @@ theorem mem_pCoreOf_of_commute (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
   have hNn : (N.subgroupOf Kb).Normal :=
     (Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)).subgroupOf Kb
   have hNZ : ∀ z ∈ N, ∀ l ∈ Kb, z * l = l * z := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqK (N.subgroupOf Kb)
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqK (N.subgroupOf Kb)
       with hZ | hT
     · intro z hz l hl
       have h1 := Subgroup.mem_center_iff.mp (hZ (show (⟨z, hNKb hz⟩ : ↥Kb) ∈ N.subgroupOf Kb
@@ -119,7 +113,7 @@ theorem mem_pCoreOf_of_commute (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
       obtain ⟨n₀, ⟨hn₀k, -⟩, hn₀⟩ := hxN
       apply hx1
       have h2 : ((n₀⁻¹ * ⟨x, hKH hxK⟩ : ↥H) : G) ∈ pCoreOf 2 H := by
-        rw [← mk_pCore_eq_one_iff, map_mul, map_inv, hn₀, inv_mul_cancel]
+        rw [← NF314pt.yo2_mk_one_iff, map_mul, map_inv, hn₀, inv_mul_cancel]
       have h3 := C.act_eq_one_of_mem h2
       rw [map_mul, map_inv, MonoidHom.mem_ker.mp hn₀k, inv_one, one_mul] at h3
       exact h3
@@ -167,10 +161,7 @@ theorem mem_pCoreOf_of_commute (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
   rw [CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot] at hDb
   have h1 := hDb htD
   rw [Subgroup.mem_bot] at h1
-  exact (mk_pCore_eq_one_iff ⟨t, htH⟩).mp h1
-
-omit C in
-theorem finite_mulAut : Finite (MulAut (Hat V H W)) := TopW.finite_mulAut
+  exact (NF314pt.yo2_mk_one_iff ⟨t, htH⟩).mp h1
 
 theorem autK_le : C.autK ≤ C.act.range := C.toTopW.autOf_le K
 
@@ -196,7 +187,7 @@ theorem isQuasisimple_autK (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6
 theorem pCoreOf_range (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
     pCoreOf 2 C.act.range = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (MulAut (Hat V H W)) := finite_mulAut
+  have : Finite (MulAut (Hat V H W)) := TopW.finite_mulAut
   set R := pCoreOf 2 C.act.range with hR
   have hRT : R ≤ C.autT := F7.isSylowTwoOf_pCoreOf_le C.isSylowTwoOf_autT
   have hRn : C.act.range ≤ Subgroup.normalizer (R : Set (MulAut (Hat V H W))) :=
@@ -209,7 +200,7 @@ theorem pCoreOf_range (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt
       refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun g hg => ?_
       exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨hRn (C.autK_le hg), Subgroup.le_normalizer hg⟩
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqK
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqK
       ((R ⊓ C.autK).subgroupOf C.autK) with hZ | hT
     · intro z hz l hl
       have h1 := Subgroup.mem_center_iff.mp (hZ (show (⟨z, hz.2⟩ : ↥C.autK) ∈

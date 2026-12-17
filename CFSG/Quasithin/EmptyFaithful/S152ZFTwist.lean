@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152ZFA5
 public import CFSG.Quasithin.Background.F1Cartan
 public import CFSG.Quasithin.Background.A4Four
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -166,18 +167,13 @@ theorem actA5_apply {L : Subgroup G} (e : OTwoQuot L ≃* Alt5) (r : G)
     QuotientGroup.congr_mk, piA5_apply]
 
 omit [Finite G] in
-theorem coe_conj_apply {L : Subgroup G} (r : G) (hr : r ∈ Subgroup.normalizer (L : Set G))
-    (x : ↥L) : ((L.normalizerMonoidHom ⟨r, hr⟩ x : ↥L) : G) = r * x * r⁻¹ :=
-  L.normalizerMonoidHom_apply_apply_coe ⟨r, hr⟩ x
-
-omit [Finite G] in
 theorem iterate_conj_apply {L : Subgroup G} (r : G) (hr : r ∈ Subgroup.normalizer (L : Set G))
     (m : ℕ) (x : ↥L) :
     (((⇑(L.normalizerMonoidHom ⟨r, hr⟩ : ↥L ≃* ↥L))^[m] x : ↥L) : G) = r ^ m * x * (r ^ m)⁻¹ := by
   induction m generalizing x with
   | zero => simp
   | succ m ih =>
-    rw [Function.iterate_succ_apply, ih, coe_conj_apply]
+    rw [Function.iterate_succ_apply, ih, normalizerMonoidHom_apply_val]
     simp [pow_succ]
     group
 
@@ -247,7 +243,7 @@ theorem inf_le_sup_pCore (hS1 : S ≤ Subgroup.normalizer (L1 : Set G))
   set c : ↥L2 ≃* ↥L2 := L2.normalizerMonoidHom ⟨r, hrN⟩ with hc
   set α : Alt5 ≃* Alt5 := actA5 e r hrN with hα
   have hαπ : ∀ x : ↥L2, α (π x) = π (c x) := actA5_apply e r hrN
-  have hcoe : ∀ x : ↥L2, ((c x : ↥L2) : G) = r * x * r⁻¹ := coe_conj_apply r hrN
+  have hcoe : ∀ x : ↥L2, ((c x : ↥L2) : G) = r * x * r⁻¹ := normalizerMonoidHom_apply_val r hrN
   have h1 : ∀ v ∈ V, α v ∈ V := by
     intro v hv
     obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hv
@@ -297,7 +293,7 @@ theorem inf_le_sup_pCore (hS1 : S ≤ Subgroup.normalizer (L1 : Set G))
       rw [← hαπ, hv, hπy, hpv]
       group
     have h7 : x⁻¹ * c y ∈ CFSG.Open.pCore 2 ↥L2 := (piA5_eq_iff e (c y) x).mp h6
-    have h8 := (F1.mem_pCore_iff_coe _).mp h7
+    have h8 := (A38c8.mem_pCore_iff_coe' _).mp h7
     have h9 : (((x⁻¹ * c y : ↥L2)) : G) = l⁻¹ * ((r * (p : G)⁻¹) * l * (r * (p : G)⁻¹)⁻¹) := by
       rw [Subgroup.coe_mul, Subgroup.coe_inv, hcoe, hy]
       simp [hx]

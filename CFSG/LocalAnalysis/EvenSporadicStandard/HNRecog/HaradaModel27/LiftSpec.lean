@@ -39,19 +39,19 @@ private theorem sqZ_iff {x tz : Table} {a : Equiv.Perm (Fin 1408)}
     (hx : Rep 1408 x a) (hz : Rep 1408 tz elemZ) :
     sqZ x tz = true ↔ a * a = 1 ∨ a * a = elemZ := by
   have h1 : tblEq 1408 (compT 1408 x x) (idT 1408) = true ↔ a * a = 1 :=
-    tblEq_iff_eq (Rep.compT hx hx) (Rep.idT (by norm_num : 1408 < 2 ^ 32))
+    KS.Tbl.tblEq_iff_eq (Rep.compT hx hx) (Rep.idT (by norm_num : 1408 < 2 ^ 32))
   have h2 : tblEq 1408 (compT 1408 x x) tz = true ↔ a * a = elemZ :=
-    tblEq_iff_eq (Rep.compT hx hx) hz
+    KS.Tbl.tblEq_iff_eq (Rep.compT hx hx) hz
   rw [sqZ, Bool.or_eq_true, h1, h2]
 
 private theorem commZ_iff {x y tz : Table} {a b : Equiv.Perm (Fin 1408)}
     (hx : Rep 1408 x a) (hy : Rep 1408 y b) (hz : Rep 1408 tz elemZ) :
     commZ x y tz = true ↔ a * b = b * a ∨ a * b = elemZ * (b * a) := by
   have h1 : tblEq 1408 (compT 1408 x y) (compT 1408 y x) = true ↔ a * b = b * a :=
-    tblEq_iff_eq (Rep.compT hx hy) (Rep.compT hy hx)
+    KS.Tbl.tblEq_iff_eq (Rep.compT hx hy) (Rep.compT hy hx)
   have h2 : tblEq 1408 (compT 1408 x y) (compT 1408 tz (compT 1408 y x)) = true ↔
       a * b = elemZ * (b * a) :=
-    tblEq_iff_eq (Rep.compT hx hy) (Rep.compT hz (Rep.compT hy hx))
+    KS.Tbl.tblEq_iff_eq (Rep.compT hx hy) (Rep.compT hz (Rep.compT hy hx))
   rw [commZ, Bool.or_eq_true, h1, h2]
 
 private theorem not_sqZ_iff {x tz : Table} {a : Equiv.Perm (Fin 1408)}

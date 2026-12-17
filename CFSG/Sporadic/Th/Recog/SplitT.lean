@@ -4,6 +4,8 @@ public import CFSG.Sporadic.Th.Recog.SplitTNative
 public import CFSG.Sporadic.Th.Recog.Setting
 public import CFSG.Sporadic.Th.Recog.SplitTBound
 public import CFSG.GroupTheory.CentralSplitTransfer
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,23 +18,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 section Certificates
-
-private theorem commutator_mul_zpow_central {X : Type*} [Group X] (a b c d : X)
-    (hc : ∀ z : X, Commute c z) (hd : ∀ z : X, Commute d z) :
-    ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_inv_rev]
-  have hd1 : d * (c⁻¹ * a⁻¹) = (c⁻¹ * a⁻¹) * d := (hd _).eq
-  have hc1 : c * b = b * c := hc b
-  calc (a * c) * (b * d) * (c⁻¹ * a⁻¹) * (d⁻¹ * b⁻¹)
-      = (a * c) * ((b * d) * (c⁻¹ * a⁻¹) * (d⁻¹ * b⁻¹)) := by group
-    _ = (a * c) * (b * (c⁻¹ * a⁻¹) * b⁻¹) := by
-          rw [show (b * d) * (c⁻¹ * a⁻¹) * (d⁻¹ * b⁻¹) =
-            b * (d * (c⁻¹ * a⁻¹)) * (d⁻¹ * b⁻¹) by group, hd1]
-          group
-    _ = a * (b * c) * c⁻¹ * a⁻¹ * b⁻¹ := by
-          rw [show (a * c) * (b * (c⁻¹ * a⁻¹) * b⁻¹) =
-            a * (c * b) * c⁻¹ * a⁻¹ * b⁻¹ by group, hc1]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 private theorem wprod_mem_subgroup {X : Type*} [Group X] {K : Subgroup X} {n : ℕ}
     (y : Fin n → X) (hy : ∀ i, y i ∈ K) (w : List (Fin n × Bool)) : wprod y w ∈ K := by

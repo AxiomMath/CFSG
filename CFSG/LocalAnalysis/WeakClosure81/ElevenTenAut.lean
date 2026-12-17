@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenTenHyp
 public import CFSG.Quasithin.Background.E6TwentyFourA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -68,7 +69,7 @@ omit [Finite G] in
 theorem mBar_eq_mParam_autI_of_setting11 {M V Q : Subgroup G} (hset : Setting11 M V Q)
     (hV : IsElemAbelian 2 V) : mBar M ⊥ V hV = E3.mParam (autI hV M) := by
   have hMn : M = Subgroup.normalizer (V : Set G) :=
-    (eleven_c_normalizer hset.maxLocal hset.V_ne_bot (B2F.isPGroup_of_isElemAbelian hV)
+    (RankThreeUC.normalizer_eq_of_isMaxTwoLocal hset.maxLocal hset.V_ne_bot (G92.isPGroup_two_of_elem hV)
       hset.normal).symm
   have htop : autI hV ⊤ = autI hV M := by
     ext ξ
@@ -250,7 +251,7 @@ theorem eleven_ten_hyp102 {M V Q U L X : Subgroup G}
       simpa using h3
     have hcardf : Nat.card ↥(((commSub ⊤ (autI hV X)) : Set (IntMod V hV)) \ {1}) ≤
         Nat.card (autI hV X) := by
-      rw [Asc81c.card_diff_one, hcardc, hXcard]
+      rw [card_diff_one', hcardc, hXcard]
     have hbij : Function.Bijective f := hf.bijective_of_nat_card_le hcardf
     obtain ⟨ξ, hξ⟩ := hbij.2 ⟨w, hw, hw1⟩
     refine ⟨ξ, congrArg Subtype.val hξ, fun η hη => hf ?_⟩

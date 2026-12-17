@@ -28,7 +28,7 @@ theorem mem_Lbar_mul_of_cl_mem_Vt (h : S.M)
     (hb : S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) ∈ Vt S g t) :
     t ∈ S.Lbar ((h : G) * g) := by
   have hb0 : (⟨_, hb⟩ : Vt S g t) ≠ 0 := fun h0 =>
-    cl_conj_z_ne_zero S (H.mul h).conj_mem (H.mul h).conj_ne (congrArg Subtype.val h0)
+    Setting.cl_conj_z_ne_zero S (H.mul h).conj_mem (H.mul h).conj_ne (congrArg Subtype.val h0)
   obtain ⟨θ, hθR, hθ3, hθb, v, hv⟩ :=
     exists_theta_w4 hCE hw H hNo C ht ht1 hVQ hΩ h4 hP hb0
   have hθRbar : θ ∈ Rbar S g t := Subgroup.commutator_le_self _ hθR
@@ -51,7 +51,7 @@ theorem mem_Lbar_mul_of_cl_mem_Vt (h : S.M)
   have hA2 : ∀ a ∈ S.Lbar ((h : G) * g), a * a = 1 := fun a ha =>
     mul_self_of_mem_Lbar S (H.mul h).conj_mem ha
   have hAc : ∀ a ∈ S.Lbar ((h : G) * g), ∀ b ∈ S.Lbar ((h : G) * g), a * b = b * a :=
-    fun a ha b hb' => Lbar_comm S (H.mul h).conj_mem ha hb'
+    fun a ha b hb' => Setting.Lbar_comm S (H.mul h).conj_mem ha hb'
   have hθA : ¬ ∀ a ∈ S.Lbar ((h : G) * g), θ * a = a * θ := by
     intro hc
     have hθL := mem_Lbar_mul_of_centralizes_w4 hCE hw H hNo C ht ht1 hVQ hΩ h4 hP h hθM hc

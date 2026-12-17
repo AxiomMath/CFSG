@@ -39,10 +39,10 @@ namespace B19Loc
 variable {G A : Subgroup (MulAut V)}
 
 theorem FA_le_stab (G A : Subgroup (MulAut V)) : FAsub G A ≤ stabSub (Wsub G A) :=
-  B1.le_stabSub_of_invariant fun _ hf w hw => W_inv_FA hf w hw
+  le_stabSub_of_forall fun _ hf w hw => W_inv_FA hf w hw
 
 theorem A_le_stab (P : B19Loc G A) : A ≤ stabSub (Wsub G A) :=
-  B1.le_stabSub_of_invariant fun _ ha w hw => P.W_inv_A ha w hw
+  le_stabSub_of_forall fun _ ha w hw => P.W_inv_A ha w hw
 
 @[expose] noncomputable def Fbar (G A : Subgroup (MulAut V)) : Subgroup (MulAut ↥(Wsub G A)) :=
   autSub (FAsub G A) (Wsub G A)
@@ -88,7 +88,7 @@ theorem Abar_comm [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) :
 
 theorem Abar_normalizes_Fbar (G A : Subgroup (MulAut V)) :
     Abar G A ≤ Subgroup.normalizer (Fbar G A : Set (MulAut ↥(Wsub G A))) :=
-  le_normalizer_of_conj fun _ hφ _ hψ => autSub_conj_mem (fun _ hx _ hy => conj_FA hx hy) hφ hψ
+  LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun _ hφ _ hψ => autSub_conj_mem (fun _ hx _ hy => conj_FA hx hy) hφ hψ
 
 theorem Fbar_le_Hbar : Fbar G A ≤ Hbar G A := le_sup_left
 

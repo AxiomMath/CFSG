@@ -39,12 +39,6 @@ theorem ys03_strongBal_alt {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 5 �
 
 end Alt
 
-theorem ys03_card_mulAut_alt5 : Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  have hb := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 (by norm_num)
-    (by norm_num)
-  rw [← Nat.card_congr (Equiv.ofBijective _ hb), Nat.card_perm]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
-
 section TwoAlt
 
 
@@ -60,8 +54,8 @@ theorem ys03_two_alt {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 5 ≤ n)
   · refine ys03_weak_of_card_le hp ?_
     have hcardAut : Nat.card (MulAut S) = 120 := by
       rw [Nat.card_congr (MulAut.congr e).toEquiv]
-      exact ys03_card_mulAut_alt5
-    have hp3 : IsPGroup 3 A := isPGroup_of_isElemAbelian hA
+      exact StandardType.LieKnownR2.ExcPos.exph_fin_card_mulAut_alt_five
+    have hp3 : IsPGroup 3 A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
     obtain ⟨k, hk⟩ := hp3.exists_card_eq
     have hdvd : Nat.card A ∣ 120 := hcardAut ▸ Subgroup.card_subgroup_dvd_card A
     rw [hk] at hdvd ⊢

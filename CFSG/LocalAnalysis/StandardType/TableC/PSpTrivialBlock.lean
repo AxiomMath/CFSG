@@ -6,6 +6,8 @@ public import CFSG.Open.StatedAPI
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoAdj
 public import CFSG.CharacterTheory.TwoRankLowerBound.FiniteOrderAverages
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockSpIsoOneLinear
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -288,43 +290,11 @@ private def tblBlkInvVal {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (m : GL ι F) (ε : Matrix ι ι F) : Matrix ι ι F :=
   ((m⁻¹ : GL ι F) : Matrix ι ι F) * ε + (1 - ε)
 
-private lemma tbl_eps_mul_one_sub {ι F : Type} [Fintype ι] [DecidableEq ι] [Ring F]
-    {ε : Matrix ι ι F} (h : IsIdempotentElem ε) : ε * (1 - ε) = 0 := by
-  rw [Matrix.mul_sub, Matrix.mul_one, h.eq, sub_self]
-
-private lemma tbl_one_sub_mul_eps {ι F : Type} [Fintype ι] [DecidableEq ι] [Ring F]
-    {ε : Matrix ι ι F} (h : IsIdempotentElem ε) : (1 - ε) * ε = 0 := by
-  rw [Matrix.sub_mul, Matrix.one_mul, h.eq, sub_self]
-
-private lemma tbl_one_sub_mul_one_sub {ι F : Type} [Fintype ι] [DecidableEq ι] [Ring F]
-    {ε : Matrix ι ι F} (h : IsIdempotentElem ε) : (1 - ε) * (1 - ε) = 1 - ε := by
-  rw [Matrix.mul_sub, Matrix.mul_one, tbl_one_sub_mul_eps h, sub_zero]
-
 private lemma tbl_blkVal_fixes {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (m : GL ι F) (ε : Matrix ι ι F) (hid : IsIdempotentElem ε) :
     tblBlkVal m ε * (1 - ε) = 1 - ε := by
   rw [tblBlkVal, Matrix.add_mul, Matrix.mul_assoc, tbl_eps_mul_one_sub hid, Matrix.mul_zero,
     zero_add, tbl_one_sub_mul_one_sub hid]
-
-private lemma tbl_inv_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (m : GL ι F) {ε : Matrix ι ι F}
-    (hm : (m : Matrix ι ι F) * ε = ε * (m : Matrix ι ι F)) :
-    (((m⁻¹ : GL ι F)) : Matrix ι ι F) * ε = ε * (((m⁻¹ : GL ι F)) : Matrix ι ι F) := by
-  have hmm : (m : Matrix ι ι F) * (((m⁻¹ : GL ι F)) : Matrix ι ι F) = 1 := by
-    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  have hm'm : (((m⁻¹ : GL ι F)) : Matrix ι ι F) * (m : Matrix ι ι F) = 1 := by
-    rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-  calc (((m⁻¹ : GL ι F)) : Matrix ι ι F) * ε
-      = (((m⁻¹ : GL ι F)) : Matrix ι ι F) * ε *
-          ((m : Matrix ι ι F) * (((m⁻¹ : GL ι F)) : Matrix ι ι F)) := by
-        rw [hmm, Matrix.mul_one]
-    _ = (((m⁻¹ : GL ι F)) : Matrix ι ι F) * (ε * (m : Matrix ι ι F)) *
-          (((m⁻¹ : GL ι F)) : Matrix ι ι F) := by simp only [Matrix.mul_assoc]
-    _ = (((m⁻¹ : GL ι F)) : Matrix ι ι F) * ((m : Matrix ι ι F) * ε) *
-          (((m⁻¹ : GL ι F)) : Matrix ι ι F) := by rw [← hm]
-    _ = ε * (((m⁻¹ : GL ι F)) : Matrix ι ι F) := by
-        rw [← Matrix.mul_assoc (((m⁻¹ : GL ι F)) : Matrix ι ι F)
-              (m : Matrix ι ι F) ε, hm'm, Matrix.one_mul]
 
 private lemma tbl_blk_mul {ι F : Type} [Fintype ι] [DecidableEq ι] [Ring F]
     {ε : Matrix ι ι F} (hid : IsIdempotentElem ε)
@@ -355,7 +325,7 @@ private lemma tbl_blk_val_mul_inv {ι F : Type} [Fintype ι] [DecidableEq ι] [F
   have hmm : (m : Matrix ι ι F) * (((m⁻¹ : GL ι F)) : Matrix ι ι F) = 1 := by
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
   rw [tblBlkVal, tblBlkInvVal,
-      tbl_blk_mul hid (tbl_inv_comm m hm), hmm, Matrix.one_mul,
+      tbl_blk_mul hid (rck_inv_comm m hm), hmm, Matrix.one_mul,
       ← add_sub_assoc, add_sub_cancel_left]
 
 private lemma tbl_blk_inv_mul_val {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -382,7 +352,7 @@ private lemma tbl_blk_mem_statedSp {n : ℕ} {F : Type} [Field F]
     (hst : formAdj (RingHom.id F) (tblJ n F) ε = ε) :
     tblBlk m ε hid hcomm ∈ StatedSp n F := by
   have hJdet : IsUnit (tblJ n F).det := tblJ_isUnit_det
-  have hcomm' := tbl_inv_comm m hcomm
+  have hcomm' := rck_inv_comm m hcomm
   have hm_inv : formAdj (RingHom.id F) (tblJ n F) (m : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
       (((m⁻¹ : GL (Fin n ⊕ Fin n) F)) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) := by
     refine Geo.formAdj_eq_inv_of_isometry (RingHom.id F) hJdet m ?_
@@ -468,7 +438,7 @@ private lemma tbl_conj_fixes {ι F : Type} [Fintype ι] [DecidableEq ι] [Field 
   have hk1 : (k : Matrix ι ι F) * (1 - ε) = (1 - ε) * (k : Matrix ι ι F) := by
     rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul, Matrix.one_mul, hkε]
   have hk'ε : ((k⁻¹ : GL ι F) : Matrix ι ι F) * ε =
-      ε * ((k⁻¹ : GL ι F) : Matrix ι ι F) := tbl_inv_comm k hkε
+      ε * ((k⁻¹ : GL ι F) : Matrix ι ι F) := rck_inv_comm k hkε
   have hk1' : ((k⁻¹ : GL ι F) : Matrix ι ι F) * (1 - ε) =
       (1 - ε) * ((k⁻¹ : GL ι F) : Matrix ι ι F) := by
     rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul, Matrix.one_mul, hk'ε]
@@ -497,7 +467,7 @@ private lemma tbl_conj_fixes_inv {ι F : Type} [Fintype ι] [DecidableEq ι] [Fi
   have hG1 : (G : Matrix ι ι F) * (1 - ε) = (1 - ε) * (G : Matrix ι ι F) := by
     rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul, Matrix.one_mul, hGε]
   have hGε' : ((G⁻¹ : GL ι F) : Matrix ι ι F) * ε =
-      ε * ((G⁻¹ : GL ι F) : Matrix ι ι F) := tbl_inv_comm G hGε
+      ε * ((G⁻¹ : GL ι F) : Matrix ι ι F) := rck_inv_comm G hGε
   have hG1' : ((G⁻¹ : GL ι F) : Matrix ι ι F) * (1 - ε) =
       (1 - ε) * ((G⁻¹ : GL ι F) : Matrix ι ι F) := by
     rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul, Matrix.one_mul, hGε']
@@ -787,3 +757,19 @@ theorem trivialBlock_PSp (n : ℕ) (F : Type) [Field F] [Finite F] [CharP F 2] {
 end CFSG.StandardType.TableC
 
 end
+
+namespace CFSG.StandardType
+open CFSG.StandardType.TableC
+
+public lemma g_fixIdem_mem_adjoin {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+    {S : Set (GL ι F)} {s : GL ι F} (hs : s ∈ S) {p : ℕ} :
+    fixIdem p s ∈ Algebra.adjoin F (Units.val '' S) := by
+  unfold fixIdem
+  refine Subalgebra.smul_mem _ ?_ _
+  refine Subalgebra.sum_mem _ ?_
+  intro i _
+  have hsA : (s : Matrix ι ι F) ∈ Algebra.adjoin F (Units.val '' S) :=
+    Algebra.subset_adjoin (show (s : Matrix ι ι F) ∈ Units.val '' S from ⟨s, hs, rfl⟩)
+  exact Subalgebra.pow_mem _ hsA i
+
+end CFSG.StandardType

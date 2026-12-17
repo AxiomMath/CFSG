@@ -65,7 +65,7 @@ theorem fiRowFactsCore_cx (pf : FiPinned) (hyp12 : Hyp12Fi) (lo : LieModelOrders
 
 theorem fi23_not_fi24 {X : Type} [Group X] (h23 : IsSporadic X .Fi23) :
     ¬ IsSporadic X .Fi24Prime :=
-  not_isSporadic_of_card_ne (card_of_isSporadic pinCard23 h23) pinCard24 (by norm_num)
+  not_isSporadic_of_card_ne (card_of_isSporadic pinCard23 h23) fi24_card (by norm_num)
 
 theorem fiHyp31Max_of_atlas (pf : FiPinned) (hyp12 : Hyp12Fi) (lo : LieModelOrders)
     (atl : FiAtlas) (lx : Hyp31LitX) :

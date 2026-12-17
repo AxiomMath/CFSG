@@ -111,7 +111,7 @@ theorem chevStrong_of_residuals {p : ℕ} (hDC : DefCharInnerCoreFree) (hOut : D
 theorem LeafType.of_equiv {p : ℕ} {T T' : Type} [Group T] [Group T'] (e : T ≃* T')
     (h : LeafType p T) : LeafType p T' := by
   rcases h with ⟨h1, h2, h3⟩ | ⟨n, hn, hn6, hpn, ⟨f⟩⟩
-  · refine Or.inl ⟨isChevSimple_of_mulEquiv e h1, fun h => h2 ?_, fun ⟨f⟩ => h3 ⟨e.trans f⟩⟩
+  · refine Or.inl ⟨I141F.isChevSimple_congr' e h1, fun h => h2 ?_, fun ⟨f⟩ => h3 ⟨e.trans f⟩⟩
     exact isLTwoTwentySeven_of_mulEquiv e.symm h
   · exact Or.inr ⟨n, hn, hn6, hpn, ⟨e.symm.trans f⟩⟩
 

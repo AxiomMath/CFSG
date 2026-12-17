@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.QRCBenderModels
 public import CFSG.Quasithin.H13.QRCPairLift
 public import CFSG.Quasithin.Vol2.Ch3E213MP4C3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -125,7 +128,7 @@ theorem pCore_le_of_unitary {K S B : Subgroup A} [K.Normal]
     unitary_three_point_structure J f hf hcard hfixed hJ
   have hTB : ∀ c : kˣ, torusPSU J hJ c ∈ unitaryCoordinateStabilizer J 0 := fun c => by
     rw [← hUT]
-    exact mem_sup_right ⟨c, rfl⟩
+    exact Subgroup.mem_sup_right ⟨c, rfl⟩
   have hUidx' : ¬ 2 ∣ (S ⊓ K).relIndex K := by rwa [hU₁, ← relIndex] at hUidx
   have hR2 : IsPGroup 2 (inSubgroup (pCore 2) B) := (pCore_isPGroup (p := 2) (G := B)).map _
   have hRKU : inSubgroup (pCore 2) B ⊓ K ≤ S ⊓ K := by

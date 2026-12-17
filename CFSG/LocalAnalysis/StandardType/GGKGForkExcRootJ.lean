@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcRootDefs
 public import CFSG.LocalAnalysis.StandardType.GGLangModelIndex
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private theorem ggKGEj_Y_injective
+public theorem ggKGEj_Y_injective
     {τ : Tag} {K : Type} [Field K] [Finite K] {p : ℕ}
     {E : Subgroup (adjointGroup τ K)} (F : ExcFrame τ K p E) :
     Function.Injective (ggKGExcY F) := by
@@ -30,22 +31,6 @@ private theorem ggKGEj_Phi_g0_eq
     {E : Subgroup (adjointGroup τ K)} (F : ExcFrame τ K p E) (hw : F.w = 1) :
     F.D.Φ F.D.g0 = F.D.g0 := by
   rw [F.D.lang, F.n_eq, hw, canonicalRep_one, mul_one]
-
-private theorem ggKGEj_uSL_sq {K : Type} [Field K] [CharP K 2] (c : K) :
-    uSL c * uSL c = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [uSL, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
-
-private theorem ggKGEj_vSL_sq {K : Type} [Field K] [CharP K 2] (c : K) :
-    vSL c * vSL c = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [vSL, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
 
 private theorem ggKGEj_rootSL2_range_eq_closure
     {τ : Tag} {K : Type} [Field K] (γ : Fin τ.rank → ℤ) :
@@ -176,7 +161,7 @@ private noncomputable def ggKGEj_equiv_SL2
     exact ⟨⟨r, hr⟩, Subtype.ext hrY⟩
   let e : ggKGExcJ F γ ≃* ggKGExcLhat τ K γ := MulEquiv.ofBijective Yj ⟨hYj_inj, hYj_surj⟩
   have hcongr : rootRankOneGroup τ K γ = rootSubgroup τ K γ ⊔ rootSubgroup τ K (-γ) :=
-    CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (K := K) hγ
+    ComponentClassification.ExcSelector.range_rootSL2_eq (K := K) hγ
   exact e.trans <|
     (Subgroup.equivMapOfInjective (rootRankOneGroup τ K γ)
       (baseChangeGL (algebraMap K (AlgebraicClosure K)))
@@ -242,12 +227,60 @@ theorem ggKGExcJ_dvd_card
     (F : ExcFrame τ K p E) (hw : F.w = 1) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ)
     (hpq : p ∣ Nat.card K - 1) : p ∣ Nat.card (ggKGExcJ F γ) := by
   let e := ggKGEj_equiv_SL2 F hγ (ggKGExcJ_map_eq hτ F hw)
-  rw [Nat.card_congr e.toEquiv, CFSG.Wreathed.CentralSL2.card_SL_two]
+  rw [Nat.card_congr e.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two]
   have h1 : Nat.card K - 1 ∣ Nat.card K ^ 2 - 1 := by
     have hsq : Nat.card K ^ 2 - 1 = (Nat.card K + 1) * (Nat.card K - 1) := by
       simpa using (Nat.sq_sub_sq (Nat.card K) 1)
     rw [hsq]
     exact dvd_mul_left _ _
   exact (hpq.trans h1).trans (dvd_mul_left _ _)
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem ggRKC_mem_centralizer_iff {τ : Tag} {K : Type} [Field K] [Finite K] {p : ℕ}
+    {E : Subgroup (adjointGroup τ K)} (F : ExcFrame τ K p E)
+    {γ : Fin τ.rank → ℤ} {w : adjointGroup τ K}
+    (hwγ : ggKGExcY F w =
+      canonicalRep (coxeterSystem τ) (AlgebraicClosure K) (rootReflection γ))
+    (e : adjointGroup τ K) :
+    e ∈ Subgroup.centralizer ({w} : Set (adjointGroup τ K)) ↔
+      ggKGExcY F e ∈ Subgroup.centralizer
+        ({canonicalRep (coxeterSystem τ) (AlgebraicClosure K) (rootReflection γ)} :
+          Set (ModGL τ (AlgebraicClosure K))) := by
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  constructor
+  · intro h
+    simpa only [← hwγ] using h.map (ggKGExcY F)
+  · intro h
+    exact Commute.of_map (ggKGEj_Y_injective F) (by simpa only [← hwγ] using h)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem ggRKC_inf_centralizer_eq_hyp {τ : Tag} {K : Type} [Field K] [Finite K] {p : ℕ}
+    {E : Subgroup (adjointGroup τ K)} (F : ExcFrame τ K p E)
+    {γ : Fin τ.rank → ℤ} {w : adjointGroup τ K}
+    (hwγ : ggKGExcY F w =
+      canonicalRep (coxeterSystem τ) (AlgebraicClosure K) (rootReflection γ)) :
+    E ⊓ Subgroup.centralizer ({w} : Set (adjointGroup τ K)) = ggKGExcHyp F γ := by
+  ext e
+  unfold ggKGExcHyp
+  simp only [Subgroup.mem_inf, Subgroup.mem_comap]
+  constructor
+  · rintro ⟨he, hc⟩
+    exact ⟨he, (ggRKC_mem_centralizer_iff F hwγ e).mp hc⟩
+  · rintro ⟨he, hc⟩
+    exact ⟨he, (ggRKC_mem_centralizer_iff F hwγ e).mpr hc⟩
 
 end CFSG.StandardType

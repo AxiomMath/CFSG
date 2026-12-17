@@ -8,6 +8,7 @@ public import CFSG.Milestones.ASVolI.F45.U
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F45.F46G2dEight
+import CFSG.Shared.Milestones.ASVolI.F45.Core
 
 public section
 
@@ -19,18 +20,11 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.TitsGeo CFSG.Quasithin.F7
 section Main
 
 
-theorem burnsideF46_g2d_lieFactsAll : burnsideF45_LieFactsAll :=
-  burnsideF45_lieFactsAll_of_classical
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_L3 hyp hp _)
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_Sp4 hyp hp _)
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_U4 hyp hp _)
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_U5 hyp hp _)
-
 theorem burnsideF46_g2d_C7 {E : Type} [Group E] {M₁ M₂ : Subgroup E}
     (hyp : HypF_4_4 .G2d 2 1 ⊤ M₁ M₂) :
     IsLieExtAmalgam M₁ M₂ → ∀ u : (incl M₁ M₂).Γ, (incl M₁ M₂).PathTrans u (GLKind.G2d.m + 1) := by
   rintro ⟨κ', p', f', Gp', hκ', hyp'⟩ u
-  have hS := burnsideF46_g2d_lieFactsAll κ' hκ' p' f' E Gp' M₁ M₂ hyp'
+  have hS := burnsideF46_lieFactsAll κ' hκ' p' f' E Gp' M₁ M₂ hyp'
     (burnsideF4a_prime_of_isGenLie hyp'.model)
   have hm : κ'.m = GLKind.G2d.m := burnsideF45_polygon_m_eq hS.poly (burnsideF46_g2d_poly hyp)
   have := hS.trans u

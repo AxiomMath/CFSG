@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.StandardType.GGLayerCenterCyclicRootCenter
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeCartanAdj
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.Sp6Port419ReadyPart15
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Algebra.Field
 
 @[expose] public section
 
@@ -37,14 +39,10 @@ noncomputable def psiEquiv (ψ : U →* X) (G0 : Subgroup X) (hG0 : ψ.range = G
   (MonoidHom.ofInjective (psi_injective_of_center ψ hker hcenter)).trans
     (MulEquiv.subgroupCongr hG0)
 
-theorem subgroupCongr_coe {G : Type*} [Group G] {H K : Subgroup G} (h : H = K) (x : H) :
-    (((MulEquiv.subgroupCongr h) x : K) : G) = (x : G) :=
-  rfl
-
 theorem psiEquiv_apply (ψ : U →* X) (G0 : Subgroup X) (hG0 : ψ.range = G0)
     (hker : ψ.ker ≤ Subgroup.center U) (hcenter : Subgroup.center U = ⊥) (u : U) :
     ((psiEquiv ψ G0 hG0 hker hcenter u : G0) : X) = ψ u := by
-  rw [psiEquiv, MulEquiv.trans_apply, subgroupCongr_coe, MonoidHom.ofInjective_apply]
+  rw [psiEquiv, MulEquiv.trans_apply, MulEquiv.subgroupCongr_apply, MonoidHom.ofInjective_apply]
 
 noncomputable def alpha (ψ : U →* X) (G0 B1 : Subgroup X) (hG0 : ψ.range = G0)
     (hker : ψ.ker ≤ Subgroup.center U) (hcenter : Subgroup.center U = ⊥)
@@ -118,16 +116,11 @@ theorem alpha_mem_conj_range (ψ : U →* X) (G0 B1 : Subgroup X) (hG0 : ψ.rang
       _ = g⁻¹ * ψ x * g := by group
   exact hb_eq.symm
 
-theorem conj_injective (hcenter : Subgroup.center U = ⊥) :
-    Function.Injective (MulAut.conj : U →* MulAut U) :=
-  (MonoidHom.ker_eq_bot_iff (MulAut.conj : U →* MulAut U)).mp
-    (CFSG.GroupTheory.ker_conj_eq_center.trans hcenter)
-
 noncomputable def betaOf (ψ : U →* X) (G0 B1 : Subgroup X) (hG0 : ψ.range = G0)
     (hker : ψ.ker ≤ Subgroup.center U) (hcenter : Subgroup.center U = ⊥)
     (hBN : B1 ≤ Subgroup.normalizer (G0 : Set X))
     (hinner : ∀ b ∈ B1, ∃ g ∈ G0, b * g ∈ Subgroup.centralizer (G0 : Set X)) : B1 →* U :=
-  (MonoidHom.ofInjective (conj_injective hcenter)).symm.toMonoidHom.comp
+  (MonoidHom.ofInjective (CFSG.conj_injective_of_center_bot hcenter)).symm.toMonoidHom.comp
     ((alpha ψ G0 B1 hG0 hker hcenter hBN).codRestrict
       (MulAut.conj : U →* MulAut U).range
       (fun b => alpha_mem_conj_range ψ G0 B1 hG0 hker hcenter hBN hinner b))
@@ -138,8 +131,8 @@ theorem beta_conj (ψ : U →* X) (G0 B1 : Subgroup X) (hG0 : ψ.range = G0)
     (hinner : ∀ b ∈ B1, ∃ g ∈ G0, b * g ∈ Subgroup.centralizer (G0 : Set X)) (b : B1) :
     (MulAut.conj : U →* MulAut U) (betaOf ψ G0 B1 hG0 hker hcenter hBN hinner b) =
       alpha ψ G0 B1 hG0 hker hcenter hBN b := by
-  set eκ := MonoidHom.ofInjective (conj_injective hcenter)
-  have h := MonoidHom.ofInjective_apply (conj_injective hcenter)
+  set eκ := MonoidHom.ofInjective (CFSG.conj_injective_of_center_bot hcenter)
+  have h := MonoidHom.ofInjective_apply (CFSG.conj_injective_of_center_bot hcenter)
     (x := eκ.symm (((alpha ψ G0 B1 hG0 hker hcenter hBN).codRestrict
       (MulAut.conj : U →* MulAut U).range
       (fun b => alpha_mem_conj_range ψ G0 B1 hG0 hker hcenter hBN hinner b)) b))
@@ -200,7 +193,7 @@ theorem beta_eq_one_iff (ψ : U →* X) (G0 B1 : Subgroup X) (hG0 : ψ.range = G
     rw [beta_conj] at h
     exact (alpha_eq_one_iff ψ G0 B1 hG0 hker hcenter hBN b).mp h
   · intro hb
-    apply conj_injective hcenter
+    apply CFSG.conj_injective_of_center_bot hcenter
     rw [beta_conj, (alpha_eq_one_iff ψ G0 B1 hG0 hker hcenter hBN b).mpr hb, map_one]
 
 theorem beta_ker (ψ : U →* X) (G0 B1 : Subgroup X) (hG0 : ψ.range = G0)
@@ -228,10 +221,6 @@ section Frobenius
 open CFSG.StandardType.F4ExplicitPos.BaseChange
 
 variable {K L : Type} [Field K] [Field L] [Algebra K L] [Finite K]
-
-omit [Finite K] in
-theorem algebraMap_injective_of_field : Function.Injective (algebraMap K L) :=
-  FaithfulSMul.algebraMap_injective K L
 
 noncomputable def jF4
     : adjointGroup .F4 K →* adjointGroup .F4 L :=

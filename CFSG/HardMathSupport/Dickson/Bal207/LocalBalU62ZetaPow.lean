@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PsuBBlocks
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalU62ZetaPowAux
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.U6RealArith
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalBlock
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem u62lb_zeta_pow_nine {K : Type} [Field K] (h : UnitaryFieldData 2 1 K)
   have hpirr : Irreducible p := u6r_irreducible hcube
   have hpmon : p.Monic := monic_X_pow_sub_C _ (by norm_num)
   have hpdeg : p.natDegree = 3 := natDegree_X_pow_sub_C _
-  have hpx : aeval x p = 0 := aeval_X_pow_sub_C_eq_zero hA3
+  have hpx : aeval x p = 0 := aeval_pow_sub_C_eq_zero hA3
   have hmin : p = minpoly K x := minpoly.eq_of_irreducible_of_monic hpirr hpx hpmon
   have hpmem : p ∈ primaryFactors x := by
     rw [mem_primaryFactors]

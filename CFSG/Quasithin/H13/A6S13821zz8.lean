@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.F918C2
 public import CFSG.Quasithin.Background.G64RealizeSec
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeB42
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -84,22 +86,6 @@ theorem false_of_g2_sl3_eq {q s z : ℕ} (hq : 4 ≤ q) (hz : 1 ≤ z) (hs : s ^
   have h3 : q < q ^ 2 := by nlinarith
   omega
 
-theorem le_card_sl3_of_three_le {n : ℕ} (hn : 3 ≤ n) :
-    16482816 ≤ (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) := by
-  have hq : 8 ≤ 2 ^ n := by
-    calc 8 = 2 ^ 3 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  generalize 2 ^ n = q at hq
-  have h3 : 512 ≤ q ^ 3 := by
-    calc 512 = 8 ^ 3 := by norm_num
-      _ ≤ q ^ 3 := Nat.pow_le_pow_left hq 3
-  have h2 : 64 ≤ q ^ 2 := by
-    calc 64 = 8 ^ 2 := by norm_num
-      _ ≤ q ^ 2 := Nat.pow_le_pow_left hq 2
-  calc 16482816 = 512 * (63 * 511) := by norm_num
-    _ ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) :=
-      Nat.mul_le_mul h3 (Nat.mul_le_mul (by omega) (by omega))
-
 
 theorem natural_sl3_of_b42 {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup (MulAut V)}
     (hV : ∀ v : V, v ^ 2 = 1) (hB : B4Hyp G L) (hA : IsFFStarOffender G A)
@@ -120,7 +106,7 @@ theorem natural_sl3_of_b42 {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup
     have e2 : q ^ 2 = 2 ^ (2 * n) := by rw [hqdef, ← pow_mul, mul_comm]
     have e3 : q ^ 3 = 2 ^ (3 * n) := by rw [hqdef, ← pow_mul, mul_comm]
     rw [hr, e2, e3]
-    exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
+    exact (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)).mul (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega))
   have hLc : Nat.card ↥L = q ^ 3 * r * z := by
     rw [← hcard, hz]
     exact Subgroup.card_eq_card_quotient_mul_card_subgroup _
@@ -128,7 +114,7 @@ theorem natural_sl3_of_b42 {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup
   have hL2 : Nat.card ↥L = 2 ^ (n * 3) * (r * z) := by rw [hLc, hq3, mul_assoc]
   have hrz : Odd (r * z) := hrodd.mul hodd
   have hlow : 16482816 ≤ Nat.card ↥L := by
-    have h1 := le_card_sl3_of_three_le hn
+    have h1 := sl3_card_ge hn
     rw [hLc]
     calc 16482816 ≤ q ^ 3 * r := by rw [hr, mul_assoc] at *; exact h1
       _ ≤ q ^ 3 * r * z := Nat.le_mul_of_pos_right _ hz1
@@ -152,12 +138,12 @@ theorem natural_sl3_of_b42 {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup
     obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := hnat.exists_equiv
     have h1m := one_le hFc
     have h1 : Nat.card ↥L = 2 ^ m * (4 ^ m - 1) := by
-      rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
         Vol2.Ch10.SecA.card_SL_two_pow hFc]
     have hodd' : Odd (4 ^ m - 1) := by
       rw [show (4 : ℕ) ^ m = 2 ^ (2 * m) by rw [pow_mul]; norm_num]
-      exact odd_two_pow_sub_one (by omega)
-    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_inj hodd' hrz (h1.symm.trans hL2)
+      exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
+    obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_eq hodd' hrz (h1.symm.trans hL2)
     have h4 : q ^ 6 = 4 ^ m := by
       rw [hm3, hqdef, ← pow_mul, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul]
       ring_nf
@@ -171,8 +157,8 @@ theorem natural_sl3_of_b42 {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup
       have hm1 : m = 1 := by omega
       subst hm1
       refine small (M := 168) (le_of_eq ?_) (by norm_num)
-      rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
-        Vol2.Ch10.SecA.card_SL_three_pow hFc]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL,
+        Vol2.Ch11.SecC.B51.card_SL3_eq_pow hFc]
       norm_num
     · exact ⟨m, h2, hnat, hq⟩
   ·
@@ -193,8 +179,8 @@ theorem natural_sl3_of_b42 {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup
       have h1 : Nat.card ↥L = 2 ^ (4 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1)) := by
         rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_Sp4_pow hFc]
       have hodd' : Odd ((2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1)) :=
-        (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
-      obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_inj hodd' hrz (h1.symm.trans hL2)
+        (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)).mul (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega))
+      obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_eq hodd' hrz (h1.symm.trans hL2)
       set s := 2 ^ m with hs
       have e2 : (2 : ℕ) ^ (2 * m) = s ^ 2 := by rw [hs, ← pow_mul, mul_comm]
       have e4 : (2 : ℕ) ^ (4 * m) = s ^ 4 := by rw [hs, ← pow_mul, mul_comm]
@@ -212,7 +198,7 @@ theorem natural_sl3_of_b42 {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup
       refine small (M := 12096) ?_ (by norm_num)
       calc Nat.card ↥L ≤ Nat.card ↥(ffJ G) := Subgroup.card_le_of_le hLJ
         _ = 12096 := by
-          rw [← Nat.card_congr e.toEquiv, U3.card_quasithinG2_two (by rw [hFc]; norm_num)]
+          rw [← Nat.card_congr e.toEquiv, C124.card_G2_two (by rw [hFc]; norm_num)]
     · have hJL := hJ (by omega)
       rw [hJL] at e
       set s := 2 ^ m with hs
@@ -223,8 +209,8 @@ theorem natural_sl3_of_b42 {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup
       have e2 : (2 : ℕ) ^ (2 * m) = s ^ 2 := by rw [hs, ← pow_mul, mul_comm]
       have hodd' : Odd ((s ^ 6 - 1) * (s ^ 2 - 1)) := by
         rw [← e6, ← e2]
-        exact (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))
-      obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_inj hodd' hrz (h1.symm.trans hL2)
+        exact (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)).mul (CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega))
+      obtain ⟨hm3, hodd2⟩ := two_pow_mul_odd_eq hodd' hrz (h1.symm.trans hL2)
       have hqs : s ^ 6 = q ^ 3 := by rw [hq3, ← e6, hm3]
       exact false_of_g2_sl3_eq hq4 hz1 hqs hodd2
   ·
@@ -262,24 +248,24 @@ theorem natural_sl3_of_b42 {V : Type} [CommGroup V] [Finite V] {G L A : Subgroup
     obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := hnat.exists_equiv
     have hF2 : Nat.card F = 2 := by rw [hFc]; norm_num
     refine small (M := 9999360) ?_ (by norm_num)
-    rw [← Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL]
+    rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL]
     rcases hm with rfl | rfl
-    · rw [Vol2.Ch10.SecA.card_SL_four_of_two hF2]; norm_num
-    · rw [Vol2.Ch10.SecA.card_SL_five_of_two hF2]
+    · rw [card_sl_four hF2]; norm_num
+    · rw [card_sl_five hF2]
   ·
     exfalso
     refine small (M := 20160) ?_ (by norm_num)
     calc Nat.card ↥L ≤ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2)) :=
           Nat.card_le_card_of_surjective _ hR.1
       _ = 20160 := by
-        rw [Vol2.Ch10.SecA.card_statedSL, Vol2.Ch10.SecA.card_SL_four_of_two (by simp)]
+        rw [StatedAPI.card_statedSL, card_sl_four (by simp)]
   ·
     exfalso
     refine small (M := 9999360) ?_ (by norm_num)
     calc Nat.card ↥L ≤ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 (ZMod 2)) :=
           Nat.card_le_card_of_surjective _ hR.1
       _ = 9999360 := by
-        rw [Vol2.Ch10.SecA.card_statedSL, Vol2.Ch10.SecA.card_SL_five_of_two (by simp)]
+        rw [StatedAPI.card_statedSL, card_sl_five (by simp)]
 
 theorem exists_mem_normalizer_fpf_sl3 {F : Type} [Field F] [Finite F] [CharP F 2]
     (hF : 4 ≤ Nat.card F) (P : Sylow 2 (SpecialLinearGroup (Fin 3) F)) :
@@ -417,7 +403,7 @@ theorem exists_fpf_of_natural_sl3 {W : Type} [CommGroup W] {L : Subgroup (MulAut
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
   obtain ⟨ε, hε⟩ := exists_sec_equiv_nat (CFSG.Assembly.LowTwoRank.StatedSL 3 F) hπ
   have hπinj : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   set eπ : ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) ≃* ↥L :=
     MulEquiv.ofBijective π ⟨hπinj, hπ.1⟩ with heπ
   set eS := specialLinearGroupEquivStatedSL 3 F with heS

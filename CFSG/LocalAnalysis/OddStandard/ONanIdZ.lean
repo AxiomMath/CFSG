@@ -12,51 +12,13 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.OddStandard.ONanRec
 
 open Subgroup F2 F2.AlpE Model CFSG.ABGLocalTools CFSG.ComponentClassification.GHarris
-
-theorem isPGroup_closure_pair_sq {K : Type*} [Group K] {a b : K} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) : IsPGroup 2 (closure ({a, b} : Set K)) := by
-  have hC : closure ({a, b} : Set K) ≤ centralizer ({a, b} : Set K) := by
-    rw [closure_le]
-    intro g hg
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    rcases hg with rfl | rfl <;> rintro h (rfl | rfl)
-    · rfl
-    · exact hab.symm
-    · exact hab
-    · rfl
-  have hcomm : ∀ g ∈ closure ({a, b} : Set K), ∀ h ∈ closure ({a, b} : Set K),
-      g * h = h * g := by
-    intro g hg h hh
-    have hg' := mem_centralizer_iff.1 (hC hg)
-    have hle : closure ({a, b} : Set K) ≤ centralizer ({g} : Set K) := by
-      rw [closure_le]
-      intro y hy
-      exact mem_centralizer_singleton_iff.2 (hg' y hy)
-    exact (mem_centralizer_singleton_iff.1 (hle hh)).symm
-  have hsq : ∀ g ∈ closure ({a, b} : Set K), g * g = 1 := by
-    intro g hg
-    induction hg using closure_induction with
-    | mem y hy =>
-      rcases hy with rfl | rfl
-      · exact ha
-      · exact hb
-    | one => exact mul_one 1
-    | mul y y' hy hy' ih ih' =>
-      calc y * y' * (y * y') = y * (y' * y) * y' := by group
-        _ = y * (y * y') * y' := by rw [hcomm y' hy' y hy]
-        _ = y * y * (y' * y') := by group
-        _ = 1 := by rw [ih, ih', one_mul]
-    | inv y hy ih => rw [← mul_inv_rev, ih, inv_one]
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, OneMemClass.coe_one, pow_two]
-  exact hsq g g.2
 
 theorem exists_isPGroup_of_quot {K : Type*} [Group K] {C : Subgroup K} {Z : Subgroup C}
     [Z.Normal] (hZ : IsPGroup 2 Z) {u v : C} (hu : u * u ∈ Z) (hv : v * v ∈ Z)
@@ -77,23 +39,17 @@ theorem exists_isPGroup_of_quot {K : Type*} [Group K] {C : Subgroup K} {Z : Subg
     exact hZ
   refine ⟨((closure ({QuotientGroup.mk' Z u, QuotientGroup.mk' Z v} :
     Set (C ⧸ Z))).comap (QuotientGroup.mk' Z)).map C.subtype,
-    ((isPGroup_closure_pair_sq haa hbb hab).comap_of_ker_isPGroup _ hker).map _, ?_,
+    ((isPGroup_two_closure_pair haa hbb hab).comap_of_ker_isPGroup _ hker).map _, ?_,
     ⟨u, subset_closure (Set.mem_insert _ _), rfl⟩,
     ⟨v, subset_closure (Set.mem_insert_of_mem _ rfl), rfl⟩⟩
   rintro _ ⟨y, -, rfl⟩
   exact y.2
 
-theorem oddCore_eq_pPrimeCore_two' (X : Type*) [Group X] : CFSG.oddCore X = pPrimeCore 2 X := by
-  unfold CFSG.oddCore pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 theorem eq_bot_of_odd_normal_quot {H : Type*} [Group H] [Finite H] {Z : Subgroup H} [Z.Normal]
     (hZc : Z ≤ center H) (hZ2 : IsPGroup 2 Z) (hO : CFSG.oddCore H = ⊥)
     {N : Subgroup (H ⧸ Z)} (hN : N.Normal) (hNo : Odd (Nat.card N)) : N = ⊥ := by
   have h1 := CFSG.central_p_subgroup_prime_core_quotient Z hZc hZ2
-  rw [← oddCore_eq_pPrimeCore_two' H, hO, Subgroup.map_bot] at h1
+  rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two H, hO, Subgroup.map_bot] at h1
   have hle : N ≤ pPrimeCore 2 (H ⧸ Z) := le_sSup ⟨hN, Nat.coprime_two_left.2 hNo⟩
   rw [h1] at hle
   exact le_bot_iff.1 hle

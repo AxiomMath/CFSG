@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3V1LnB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11V1HardASet
 public import CFSG.LargeExtraspecial.S12InspFamSmall
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
   CFSG.LocalAnalysis.WeakClosure81
-
-private theorem s1611e3_isElemAbelian_open_of_isElemAbelian2 {V : Type} [CommGroup V]
-    {A : Subgroup (MulAut V)} (h : IsElemAbelian2 A) : CFSG.Open.IsElemAbelian 2 A :=
-  ⟨⟨⟨fun a b => Subtype.ext (h.1 a.1 a.2 b.1 b.2)⟩⟩, fun x hx => h.2 x hx⟩
 
 private theorem s1611e3_zpowers_subgroupOf {A : Type*} [Group A] {L : Subgroup A} (x : A)
     (hx : x ∈ L) : (Subgroup.zpowers x).subgroupOf L = Subgroup.zpowers ⟨x, hx⟩ := by
@@ -30,53 +27,13 @@ private theorem s1611e3_map_zpowers_subgroupOf {A B : Type*} [Group A] [Group B]
     ((Subgroup.zpowers x).subgroupOf L).map f = Subgroup.zpowers (f ⟨x, hx⟩) := by
   rw [s1611e3_zpowers_subgroupOf x hx, MonoidHom.map_zpowers]
 
-private theorem s1611e3_fixV_prod_map {W : Type} [CommGroup W] {J₀ : Subgroup W}
-    {L : Subgroup (MulAut W)} (φ : ↥L →* MulAut ↥J₀) (Θ : ↥J₀ × ↥J₀ ≃* W)
-    (hΘ : ∀ (l : ↥L) (p : ↥J₀ × ↥J₀), (l : MulAut W) (Θ p) = Θ (φ l p.1, φ l p.2))
-    (B : Subgroup (MulAut W)) (hB : B ≤ L) :
-    fixV B = ((fixV ((B.subgroupOf L).map φ)).prod
-      (fixV ((B.subgroupOf L).map φ))).map (Θ : ↥J₀ × ↥J₀ →* W) := by
-  ext w
-  constructor
-  · intro hw
-    have hcoord : ∀ b : MulAut ↥J₀, b ∈ (B.subgroupOf L).map φ →
-        b (Θ.symm w).1 = (Θ.symm w).1 ∧ b (Θ.symm w).2 = (Θ.symm w).2 := by
-      intro b hb
-      obtain ⟨l, hl, rfl⟩ := Subgroup.mem_map.mp hb
-      have hfix := mem_fixV.mp hw (l : MulAut W) (Subgroup.mem_subgroupOf.mp hl)
-      have hp : Θ.symm w = (φ l (Θ.symm w).1, φ l (Θ.symm w).2) := by
-        apply Θ.injective
-        rw [MulEquiv.apply_symm_apply, ← hΘ l (Θ.symm w), MulEquiv.apply_symm_apply, hfix]
-      exact ⟨(congrArg Prod.fst hp).symm, (congrArg Prod.snd hp).symm⟩
-    refine Subgroup.mem_map.mpr ⟨Θ.symm w, Subgroup.mem_prod.mpr ⟨?_, ?_⟩,
-      Θ.apply_symm_apply w⟩
-    · exact mem_fixV.mpr fun b hb => (hcoord b hb).1
-    · exact mem_fixV.mpr fun b hb => (hcoord b hb).2
-  · intro hw
-    obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hw
-    refine mem_fixV.mpr ?_
-    intro b hb
-    have hp1 : p.1 ∈ fixV ((B.subgroupOf L).map φ) := (Subgroup.mem_prod.mp hp).1
-    have hp2 : p.2 ∈ fixV ((B.subgroupOf L).map φ) := (Subgroup.mem_prod.mp hp).2
-    have hmem : φ ⟨b, hB hb⟩ ∈ (B.subgroupOf L).map φ :=
-      Subgroup.mem_map.mpr ⟨⟨b, hB hb⟩, Subgroup.mem_subgroupOf.mpr hb, rfl⟩
-    have h1 : φ ⟨b, hB hb⟩ p.1 = p.1 := mem_fixV.mp hp1 _ hmem
-    have h2 : φ ⟨b, hB hb⟩ p.2 = p.2 := mem_fixV.mp hp2 _ hmem
-    change ((⟨b, hB hb⟩ : ↥L) : MulAut W) (Θ p) = Θ p
-    rw [hΘ ⟨b, hB hb⟩ p, h1, h2]
-
-private theorem s1611e3_perm3_involution :
-    ∀ σ : Equiv.Perm (Fin 3), σ * σ = 1 → σ ≠ 1 →
-      σ = Equiv.swap 0 1 ∨ σ = Equiv.swap 0 2 ∨ σ = Equiv.swap 1 2 := by
-  decide +kernel
-
 private theorem s1611e3_rk_le_two_of_aSet_two {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {X K L₀ : Subgroup (MulAut W)} (hK : IsSym ↥K 3)
     (hdir : IsInternalDirect K L₀ X) (hL₀ : IsLn ↥L₀ 3 1)
     {E : Subgroup (MulAut W)} (hE : E ∈ E3.aSet 2 X) : rk ↥E ≤ 2 := by
   have hEL : E ≤ L₀ := s16c11_v1_aSet_le_right hW hK hdir hE
   have hEab0 : CFSG.Open.IsElemAbelian 2 E :=
-    s1611e3_isElemAbelian_open_of_isElemAbelian2 hE.2.2.1
+    ASVolI.isElemAbelian_two_of_isElemAbelian2 hE.2.2.1
   have hEab : CFSG.Open.IsElemAbelian 2 (E.subgroupOf L₀) :=
     CFSG.Open.IsElemAbelian.subgroupOf hEab0 L₀
   have h4 := CFSG.LargeExtraspecial.S12Insp5.card_le_four_of_lieModel_PSL32 hL₀
@@ -405,7 +362,7 @@ theorem s1611e3_v1_ln3_coord {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W
       intro h
       rw [h, orderOf_one] at htord
       omega
-    obtain ⟨κ, hκK, ℓ, hℓL, hκℓ⟩ := s16c2m_exists_mul_of_mem_sup hKL (hdir.2.2.symm ▸ htX)
+    obtain ⟨κ, hκK, ℓ, hℓL, hκℓ⟩ := GroupTheory.exists_mul_of_mem_sup_of_commute hKL (hdir.2.2.symm ▸ htX)
     have hκℓ_comm : Commute κ ℓ := hKL κ hκK ℓ hℓL
     have ht2' : t ^ 2 = 1 := by rwa [pow_two]
     have hκ2p : κ ^ 2 = 1 := by
@@ -426,7 +383,7 @@ theorem s1611e3_v1_ln3_coord {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W
       have hℓ1 : ℓ ≠ 1 := by rw [← htℓ]; exact ht1
       rw [htℓ]
       apply hle_of_card
-      have hfixprod := s1611e3_fixV_prod_map φ Θ hΘ (Subgroup.zpowers ℓ)
+      have hfixprod := s16c11_v1_fixV_prod_map φ Θ hΘ (Subgroup.zpowers ℓ)
         (Subgroup.zpowers_le.2 hℓL)
       have hmapz : ((Subgroup.zpowers ℓ).subgroupOf L₀).map φ =
           Subgroup.zpowers (φ ⟨ℓ, hℓL⟩) := s1611e3_map_zpowers_subgroupOf φ ℓ hℓL
@@ -446,7 +403,7 @@ theorem s1611e3_v1_ln3_coord {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W
         apply hκ1
         exact congrArg Subtype.val (s.injective (h.trans (map_one s).symm))
       rw [← hκℓ]
-      rcases s1611e3_perm3_involution (s ⟨κ, hκK⟩) hσ2 hσ1 with hσ | hσ | hσ
+      rcases perm_three_involution (s ⟨κ, hκK⟩) hσ2 hσ1 with hσ | hσ | hσ
       · apply hle_of_card
         have hle := s1611e3_coord_swap01 hW s ψ hs hgL hκK hσ hℓL
         rwa [hcardJ] at hle
@@ -466,7 +423,7 @@ theorem s1611e3_v1_ln3_coord {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W
     have hmq : E3.mQuot E ⊥ < 3 := by
       rw [E3.mQuot_bot_eq_rk]; omega
     have hfix := hE3.2.2.2 ⊥ bot_le hmq
-    rw [B1.fixV_bot] at hfix
+    rw [S146zU.UF0.fixV_bot] at hfix
     exact hE3.2.1 (B1.eq_bot_of_fixV_eq_top hfix.symm)
 
 end Certified

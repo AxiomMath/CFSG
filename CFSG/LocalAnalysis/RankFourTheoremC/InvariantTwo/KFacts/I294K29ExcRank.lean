@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.RankLemmas
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC
 open CFSG.Open Subgroup
 
 variable {G G' : Type*} [Group G] [Finite G] [Group G'] [Finite G'] {p : ℕ}
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_eq_one {y : G} (hy : y ^ p = 1) : IsPGroup p (zpowers y) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy, one_zpow]
 
 theorem exists_conj_sylow_between (hp : p.Prime) (ι : G →* G') (hι : Function.Injective ι)
     (hidx : ¬ p ∣ ι.range.index) {R A : Subgroup G'} (hAR : A ≤ R)
@@ -62,7 +55,7 @@ theorem three_le_pRank_centralizer_of_overgroup (hp : p.Prime) (ι : G →* G')
     {n : ℕ} (hAc : Nat.card A = p ^ n) (hn : p + 1 ≤ n) {y : G} (hy : y ^ p = 1) :
     3 ≤ CFSG.Open.pRank p (centralizer ({y} : Set G)) := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨P, hyP⟩ := (isPGroup_zpowers_of_pow_eq_one hy).exists_le_sylow
+  obtain ⟨P, hyP⟩ := (isPGroup_zpowers_four hy).exists_le_sylow
   have hyP' : y ∈ (P : Subgroup G) := hyP (mem_zpowers y)
   have hAp : IsPGroup p A := fun a => ⟨1, Subtype.ext (by simpa using hA.2 a a.2)⟩
   obtain ⟨g, hAS, hSR⟩ := exists_conj_sylow_between hp ι hι hidx hAR hRN hRidx hAp P

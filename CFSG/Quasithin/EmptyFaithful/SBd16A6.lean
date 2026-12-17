@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd14Mid
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -47,11 +48,11 @@ theorem RestHyp.Q_le_YL_D (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : StageL
     simpa [mul_assoc] using h3
   have hQ'2 : IsPGroup 2 ↥(B6.conjSub t'⁻¹ (Sgp153 T V₁ ⊓ L)) := by
     obtain ⟨n, hn⟩ := hQ2.exists_card_eq
-    exact IsPGroup.of_card (n := n) (by rw [card_conjSub', hn])
+    exact IsPGroup.of_card (n := n) (by rw [H13.F431.U42Aut.conjSub_card, hn])
   have hQ'Q : B6.conjSub t'⁻¹ (Sgp153 T V₁ ⊓ L) ≤ Sgp153 T V₁ ⊓ L :=
     r.le_Q_of_two (hQ'le.trans r.YL_le_B) hQ'2
   have hQ'eq : B6.conjSub t'⁻¹ (Sgp153 T V₁ ⊓ L) = Sgp153 T V₁ ⊓ L :=
-    Subgroup.eq_of_le_of_card_ge hQ'Q (by rw [card_conjSub'])
+    Subgroup.eq_of_le_of_card_ge hQ'Q (by rw [H13.F431.U42Aut.conjSub_card])
   exact hQ'eq.symm.le.trans hQ'le
 
 theorem RestHyp.centralizer_Q_le (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : StageLemma14113) :
@@ -128,7 +129,7 @@ theorem RestHyp.exists_of_mem_centralizer_Q (r : RestHyp T Mc M V₁ V₂ Yp I L
     ⟨hcS, Subgroup.mem_centralizer_iff.mpr hcL⟩
   have hcomm : ∀ a ∈ V₂, ∀ b ∈ V₁, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.mp (r.h1 hb) a (r.V₂_le_Q ha).2
-  obtain ⟨v, hv, v₁, hv₁, hxv⟩ := mem_sup_of_commute' hcomm (r.centralizer_Q_le h113 ⟨hxL, hxC⟩)
+  obtain ⟨v, hv, v₁, hv₁, hxv⟩ := exists_mul_of_mem_sup_of_comm hcomm (r.centralizer_Q_le h113 ⟨hxL, hxC⟩)
   refine ⟨v, hv, c * v₁, Subgroup.mul_mem _ hcSC (hV₁le hv₁), ?_⟩
   have hs : s = c * x := by rw [hc]; group
   calc s = c * x := hs

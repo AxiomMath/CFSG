@@ -10,12 +10,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 open scoped commutatorElement
 
-private theorem orderOf_eq_of_isConj' {G : Type*} [Group G] {x y : G} (h : IsConj x y) :
-    orderOf y = orderOf x := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  simpa [MulAut.conj_apply] using (MulEquiv.orderOf_eq (MulAut.conj c) x)
-
 theorem gzClass_inv_two (hI : TwoHSInterface) (hC : CSideFacts) {G : Type} [Group G]
     [Finite G] {a z : G} (h : IsF5Type a z) (hF1 : Vert Fusion1Facts a z)
     (hF2 : Vert Fusion2Facts a z) (hF3 : Vert Fusion3Facts a z) (hOrb : Vert GzOrbitFacts a z)
@@ -35,7 +29,7 @@ theorem gzClass_inv_two (hI : TwoHSInterface) (hC : CSideFacts) {G : Type} [Grou
   have h₁ : IsF5Type a z₁ := isF5Type_of_isConj h (IsConj.refl a) hz₁
   have hF1z₁ : Fusion1Facts a z₁ := hF1 a z₁ (IsConj.refl a) hz₁
   obtain ⟨a₀, ha₀Q, ha₀A⟩ := exists_mem_Qz_isConj hF1z₁
-  have ha₀ord : orderOf a₀ = 2 := (orderOf_eq_of_isConj' ha₀A).trans h.orderOf_a
+  have ha₀ord : orderOf a₀ = 2 := (RankThree.PartTwo.Sec20.orderOf_eq_of_isConj ha₀A).trans h.orderOf_a
   have ha₀2 : a₀ ^ 2 = 1 := by
     have h := pow_orderOf_eq_one a₀
     rwa [ha₀ord] at h
@@ -44,7 +38,7 @@ theorem gzClass_inv_two (hI : TwoHSInterface) (hC : CSideFacts) {G : Type} [Grou
   let a₁ : G := t * a₀ * t⁻¹
   have ha₀a₁ : IsConj a₀ a₁ := isConj_iff.mpr ⟨t, rfl⟩
   have ha₁A : IsConj a a₁ := ha₀A.trans ha₀a₁
-  have ha₁ord : orderOf a₁ = 2 := (orderOf_eq_of_isConj' ha₁A).trans h.orderOf_a
+  have ha₁ord : orderOf a₁ = 2 := (RankThree.PartTwo.Sec20.orderOf_eq_of_isConj ha₁A).trans h.orderOf_a
   have ha₁2 : a₁ ^ 2 = 1 := by
     have h := pow_orderOf_eq_one a₁
     rwa [ha₁ord] at h

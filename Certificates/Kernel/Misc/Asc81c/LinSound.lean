@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Misc.Asc81c.Lin
 import CFSG.Monster.B.Co2.PermArr
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem linV_eq (n : Nat) (c : List Nat) (i : Nat) :
 theorem getD_lt {n : Nat} {c : List Nat} (hc : Good n c) (k : Nat) : c.getD k 0 < 2 ^ n := by
   rw [List.getD_eq_getElem?_getD]
   cases h : c[k]? with
-  | none => simpa using Nat.two_pow_pos n
+  | none => simp
   | some v => exact hc v (List.mem_of_getElem? h)
 
 theorem fold_lt {n : Nat} {c : List Nat} (hc : Good n c) (i : Nat) :
@@ -156,11 +157,6 @@ theorem linAG_eq (n : Nat) (c : List Nat) : linAG n c = linA n c := by
   unfold linAG linA
   rw [linVR_fun]
 
-theorem getD_map0 (f : Nat → Nat) (hf : f 0 = 0) (l : List Nat) (k : Nat) :
-    (l.map f).getD k 0 = f (l.getD k 0) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases l[k]? <;> simp [hf]
-
 theorem fold_cmp (n : Nat) (c d : List Nat) (i : Nat) : ∀ (l : List Nat) (acc : Nat),
     linV n c (l.foldl (stepV d i) acc) = l.foldl (stepV (d.map (linV n c)) i) (linV n c acc)
   | [], _ => rfl
@@ -170,7 +166,7 @@ theorem fold_cmp (n : Nat) (c d : List Nat) (i : Nat) : ∀ (l : List Nat) (acc 
     congr 1
     unfold stepV
     split
-    · rw [linV_xor, getD_map0 _ (linV_zero n c)]
+    · rw [linV_xor, CFSG.getD_map_zero _ (linV_zero n c)]
     · rfl
 
 theorem linV_cmp (n : Nat) (c d : List Nat) (i : Nat) :

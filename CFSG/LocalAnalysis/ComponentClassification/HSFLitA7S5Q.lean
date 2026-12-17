@@ -1,16 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7S5O2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.ComponentClassification.HSFLit
 
 open CFSG Subgroup Equiv CFSG.ComponentClassification.UnbalancedLayer
-
-theorem dCols_ddCols' : ∀ i, comp dCols (comp dCols dCols) i = bas i := by decide
-
-theorem xCols_sq : ∀ i, comp xCols xCols i = bas i := by decide
 
 theorem d₂_cols' : ∀ i, comp (comp (comp dCols xCols) (comp dCols dCols)) xCols i =
     comp dCols dCols i := by decide
@@ -170,7 +167,7 @@ theorem exists_d_normalizer5 (I : S.Inst) {R : Subgroup X}
   have hQP : Q ≤ P := inf_le_right
   have hQ'P : Q' ≤ P := by
     rintro _ ⟨q, hq, rfl⟩
-    exact Inst.conj_mem_oddTwoCoreIn' hd₀.1 (hQP hq)
+    exact Sec7.conj_mem_oddTwoCoreIn hd₀.1 (hQP hq)
   have hfac : (Nat.card P).factorization 2 = 6 := by
     rw [hP, H.oddTwoCoreIn_eq I, card_map_of_injective (subtype_injective _),
       H.factorization_Pre5 I]
@@ -180,7 +177,7 @@ theorem exists_d_normalizer5 (I : S.Inst) {R : Subgroup X}
     (by rw [hQ'card, hfac]; rfl) (by rw [hQcard, hfac]; rfl)
   obtain ⟨q, hq, hqh⟩ := hreal h hhP
   refine ⟨q⁻¹ * h * d₀, hd₀M.central_mul hqh, ?_⟩
-  refine mem_normalizer_of_conj_mem fun p hp => ?_
+  refine mem_normalizer_of_forall fun p hp => ?_
   have h1 : h * (d₀ * p * d₀⁻¹) * h⁻¹ ∈ Q := by
     rw [← hh]
     exact ⟨_, ⟨p, hp, rfl⟩, rfl⟩
@@ -190,19 +187,6 @@ theorem exists_d_normalizer5 (I : S.Inst) {R : Subgroup X}
       q⁻¹ * (h * (d₀ * p * d₀⁻¹) * h⁻¹) * q⁻¹⁻¹ := by group
   rw [e]
   exact h2
-
-omit H in
-theorem Mat_pow_three_mul_add_one {I : S.Inst} {n : X} {c : Fin 4 → V4} (h : I.Mat n c)
-    (hc : ∀ i, comp c (comp c c) i = bas i) (k : ℕ) : I.Mat (n ^ (3 * k + 1)) c := by
-  induction k with
-  | zero => simpa using h
-  | succ k ih =>
-    have h3 : I.Mat (n ^ 3) bas := by
-      have := h.mul (h.mul h)
-      rwa [show comp c (comp c c) = bas from funext hc, ← pow_three] at this
-    have := ih.mul h3
-    rw [show comp c bas = c from funext fun i => lin_bas c i, ← pow_add] at this
-    rwa [show 3 * (k + 1) + 1 = 3 * k + 1 + 3 by ring]
 
 theorem exists_d₅ (I : S.Inst) {R : Subgroup X} (hRN : R ≤ normalizer (I.E : Set X))
     (hR : Nat.card R = 128) (hRC : R ⊓ centralizer (I.E : Set X) = I.E) {u : X} (huR : u ∈ R)
@@ -214,12 +198,12 @@ theorem exists_d₅ (I : S.Inst) {R : Subgroup X} (hRN : R ≤ normalizer (I.E :
   have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
   have huQ : u ∈
       normalizer ((R ⊓ oddTwoCoreIn (normalizer (I.E : Set X)) : Subgroup X) : Set X) := by
-    refine mem_normalizer_of_conj_mem fun q hq => mem_inf.mpr ⟨?_, ?_⟩
+    refine mem_normalizer_of_forall fun q hq => mem_inf.mpr ⟨?_, ?_⟩
     · exact mul_mem (mul_mem huR (mem_inf.mp hq).1) (inv_mem huR)
-    · exact Inst.conj_mem_oddTwoCoreIn' (hRN huR) (mem_inf.mp hq).2
+    · exact Sec7.conj_mem_oddTwoCoreIn (hRN huR) (mem_inf.mp hq).2
   obtain ⟨d₂, hd₂⟩ : ∃ d₂, d₂ = d₀ * u * d₀⁻¹ * u⁻¹ := ⟨_, rfl⟩
   have hd₂M : I.Mat d₂ (comp dCols dCols) := by
-    have := ((hd₀.mul huM).mul (hd₀.inv dCols_ddCols')).mul (huM.inv xCols_sq)
+    have := ((hd₀.mul huM).mul (hd₀.inv dCols_cube)).mul (huM.inv xCols_sq)
     rwa [show comp (comp (comp dCols xCols) (comp dCols dCols)) xCols = comp dCols dCols from
       funext d₂_cols', ← hd₂] at this
   have hd₂inv : u * d₂ * u⁻¹ = d₂⁻¹ := by
@@ -239,7 +223,7 @@ theorem exists_d₅ (I : S.Inst) {R : Subgroup X} (hRN : R ≤ normalizer (I.E :
       rw [show 3 ^ a * (2 * r) = 3 ^ a * r * 2 by ring, pow_mul, hpow, one_pow]
     · exact ⟨r, h2, hpow⟩
   refine ⟨d₂ ^ m, ?_, pow_mem hd₂Q m, ⟨a, ?_⟩, ?_⟩
-  · have h1 := (Mat_pow_three_mul_add_one hd₂M dd_cube (m / 3)).mul hd₂M
+  · have h1 := (Inst.Mat.pow_three_mul_add_one hd₂M dd_cube (m / 3)).mul hd₂M
     rwa [show comp (comp dCols dCols) (comp dCols dCols) = dCols from funext dd_sq, ← pow_succ,
       show 3 * (m / 3) + 1 + 1 = m by omega] at h1
   · rw [← pow_mul, mul_comm, hm]

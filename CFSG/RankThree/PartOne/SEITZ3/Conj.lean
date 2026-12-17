@@ -13,9 +13,6 @@ section ConjInv
 
 variable {G : Type*} [Group G]
 
-theorem conjSub_conjSub_inv' (X : Subgroup G) (g : G) : conjSub (conjSub X g) g⁻¹ = X := by
-  rw [← conjSub_mul]; simp
-
 theorem conjSub_inj {A B : Subgroup G} (g : G) (h : conjSub A g = conjSub B g) : A = B := by
   have := congrArg (fun X => conjSub X g⁻¹) h
   simpa [conjSub_conjSub_inv'] using this
@@ -28,25 +25,6 @@ theorem conjSub_of_mem_normalizer {H : Subgroup G} {g : G}
   have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
   rw [e] at this
   exact this
-
-theorem le_normalizer_of_commute {A B : Subgroup G}
-    (h : ∀ x ∈ A, ∀ y ∈ B, Commute x y) : A ≤ Subgroup.normalizer (B : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have h1 : ∀ z ∈ B, x * z * x⁻¹ = z := fun z hz => (h x hx z hz).mul_inv_cancel
-  have h2 : ∀ z ∈ B, x⁻¹ * z * x = z := fun z hz => by
-    simpa using ((h x hx z hz).inv_left).mul_inv_cancel
-  constructor
-  · intro hy
-    rw [h1 y hy]
-    exact hy
-  · intro hy
-    have h3 : x⁻¹ * (x * y * x⁻¹) * x = x * y * x⁻¹ := h2 _ hy
-    have h4 : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-    rw [h4] at h3
-    rw [h3]
-    exact hy
 
 theorem commuting_conj {A B : Subgroup G} (h : Commuting A B) (g : G) :
     Commuting (conjSub A g) (conjSub B g) := by
@@ -102,12 +80,6 @@ theorem sl2_conj_eq {t d : F} (ht : t ≠ 0) :
     simp [sl2Upper, sl2Lower, Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two] <;>
     field_simp <;> ring
 
-theorem sl2Upper_zero : sl2Upper (0 : F) = 1 := by
-  apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [sl2Upper]
-
-theorem sl2Lower_zero : sl2Lower (0 : F) = 1 := by
-  apply Subtype.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [sl2Lower]
-
 theorem sl2Upper_ne_sl2Lower {c : F} (hc : c ≠ 0) (d : F) : sl2Upper c ≠ sl2Lower d := fun h => by
   have := congrArg
     (fun g : Matrix.SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
@@ -147,7 +119,7 @@ theorem opposite_of_sl2 (φ : Matrix.SpecialLinearGroup (Fin 2) F →* H)
     exact sl2Upper_ne_sl2Lower one_ne_zero c (hφ hc).symm
   · intro a ha ha1
     obtain ⟨t, rfl⟩ := (hA a).1 ha
-    have ht : t ≠ 0 := fun h0 => ha1 (by rw [h0, sl2Upper_zero, map_one])
+    have ht : t ≠ 0 := fun h0 => ha1 (by rw [h0, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2Upper_zero', map_one])
     refine ⟨φ (sl2Lower t⁻¹), (hB _).2 ⟨_, rfl⟩, fun h1 => ?_, key ht⟩
     have : sl2Lower t⁻¹ = 1 := hφ (by rw [h1, map_one])
     have h0 : t⁻¹ = 0 := by
@@ -157,7 +129,7 @@ theorem opposite_of_sl2 (φ : Matrix.SpecialLinearGroup (Fin 2) F →* H)
     exact ht (inv_eq_zero.1 h0)
   · intro b hb hb1
     obtain ⟨d, rfl⟩ := (hB b).1 hb
-    have hd : d ≠ 0 := fun h0 => hb1 (by rw [h0, sl2Lower_zero, map_one])
+    have hd : d ≠ 0 := fun h0 => hb1 (by rw [h0, ABGTheoremB.sl2Lower_zero', map_one])
     refine ⟨φ (sl2Upper d⁻¹), (hA _).2 ⟨_, rfl⟩, fun h1 => ?_, ?_⟩
     · have : sl2Upper d⁻¹ = 1 := hφ (by rw [h1, map_one])
       have h0 : d⁻¹ = 0 := by

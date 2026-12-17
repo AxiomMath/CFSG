@@ -54,10 +54,10 @@ theorem exists_perfect_map_of_perfect (s : M6) (sbar : S6) (hπs : pi6 s = sbar)
       J.map pi6 = K := by
   classical
   have hfixα : fixSubgroup (MulAut.conj s) = CenD (s : GL (Fin 6) F4) := by
-    rw [CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks.fixSubgroup_conj_eq_centralizer',
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj,
       CenD_val]
   have hfixβ : fixSubgroup (MulAut.conj sbar) = Subgroup.centralizer ({sbar} : Set S6) :=
-    CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks.fixSubgroup_conj_eq_centralizer' sbar
+    HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj sbar
   have hαβ : ∀ k : M6, pi6 ((MulAut.conj s) k) = (MulAut.conj sbar) (pi6 k) := by
     intro k
     rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv, hπs]

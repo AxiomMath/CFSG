@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Stroth77.Stroth31
 public import CFSG.GroupTheory.HuppertProduct.PGroupMho
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -259,18 +261,6 @@ theorem finrank_le_two_of_sigmaThree {V : Type*} [AddCommGroup V] [Module (ZMod 
       rw [hzero]
       omega
 
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {H K : Subgroup G}
-    (h : ∀ k ∈ K, ∀ x ∈ H, k * x * k⁻¹ ∈ H) : K ≤ Subgroup.normalizer H := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h k hk x
-  · intro hx
-    have := h k⁻¹ (K.inv_mem hk) (k * x * k⁻¹) hx
-    simpa [mul_assoc] using this
-
 
 
 @[expose]
@@ -434,7 +424,7 @@ theorem conjAutQuotient_eq_bot_or_top {X : StrothAmbient G} {Z : StrothDatum X}
     rcases Subgroup.mem_map.mp hx with ⟨c, -, rfl⟩
     exact c.2
   have hEinv : Z.dataD.L ≤ Subgroup.normalizer E := by
-    refine le_normalizer_of_conj_mem ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward ?_
     intro l hl x hx
     rcases Subgroup.mem_map.mp hx with ⟨c, hc, rfl⟩
     have hcR : π c ∈ R := hc
@@ -546,25 +536,6 @@ theorem isElementaryAbelian_quotient_of_minimal {X : StrothAmbient G} {Z : Strot
   simpa using hxM
 
 
-theorem mem_normalizer_closure_pair_of_conj_mem {S : Type*} [Group S] [Finite S] {g u v : S}
-    (hu : g * u * g⁻¹ ∈ Subgroup.closure ({u, v} : Set S))
-    (hv : g * v * g⁻¹ ∈ Subgroup.closure ({u, v} : Set S)) :
-    g ∈ Subgroup.normalizer (Subgroup.closure ({u, v} : Set S)) := by
-  let P : Subgroup S := Subgroup.closure ({u, v} : Set S)
-  have hmap : P.map (MulAut.conj g).toMonoidHom ≤ P := by
-    rw [Subgroup.map_le_iff_le_comap]
-    rw [Subgroup.closure_le]
-    intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl
-    · simpa [P, MulAut.conj_apply] using hu
-    · simpa [P, MulAut.conj_apply] using hv
-  have hcard : Nat.card P ≤ Nat.card (P.map (MulAut.conj g).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have hEq : P.map (MulAut.conj g).toMonoidHom = P :=
-    Subgroup.eq_of_le_of_card_ge hmap hcard
-  exact (Subgroup.mem_normalizer_iff_map_conj_eq).mpr hEq
-
 theorem StrothWeakTypeData.L_le_normalizer_closure_uv_t {S : Type*} [Group S] [Finite S]
     {B : Subgroup S}
     {τ : StrothTypeIndex} (D : StrothWeakTypeData B τ) :
@@ -577,7 +548,7 @@ theorem StrothWeakTypeData.L_le_normalizer_closure_uv_t {S : Type*} [Group S] [F
   have hu_inv : D.u⁻¹ = D.u := inv_eq_of_mul_eq_one_right D.u_sq
   rcases hg with rfl | rfl | rfl | rfl
   ·
-    refine mem_normalizer_closure_pair_of_conj_mem ?_ ?_
+    refine LocalAnalysis.RankThreeTheoremC.uni_mem_normalizer_of_conj ?_ ?_
     · have : D.uv * D.uv * D.uv⁻¹ = D.uv := by
         calc D.uv * D.uv * D.uv⁻¹ = 1 * D.uv⁻¹ := by rw [D.uv_sq]
           _ = D.uv⁻¹ := by group
@@ -591,7 +562,7 @@ theorem StrothWeakTypeData.L_le_normalizer_closure_uv_t {S : Type*} [Group S] [F
       rw [this]
       exact Subgroup.subset_closure (by simp)
   ·
-    refine mem_normalizer_closure_pair_of_conj_mem ?_ ?_
+    refine LocalAnalysis.RankThreeTheoremC.uni_mem_normalizer_of_conj ?_ ?_
     · have : D.t * D.uv * D.t⁻¹ = D.uv := by
         calc D.t * D.uv * D.t⁻¹ = D.uv * D.t * D.t⁻¹ := by rw [← D.uv_comm_t]
           _ = D.uv * (D.t * D.t⁻¹) := by group
@@ -605,7 +576,7 @@ theorem StrothWeakTypeData.L_le_normalizer_closure_uv_t {S : Type*} [Group S] [F
       rw [this]
       exact Subgroup.subset_closure (by simp)
   ·
-    refine mem_normalizer_closure_pair_of_conj_mem ?_ ?_
+    refine LocalAnalysis.RankThreeTheoremC.uni_mem_normalizer_of_conj ?_ ?_
     · have : D.u * D.uv * D.u⁻¹ = D.uv := by
         calc D.u * D.uv * D.u⁻¹ = D.uv * D.u * D.u⁻¹ := by rw [← D.uv_comm_u]
           _ = D.uv * (D.u * D.u⁻¹) := by group
@@ -626,7 +597,7 @@ theorem StrothWeakTypeData.L_le_normalizer_closure_uv_t {S : Type*} [Group S] [F
   ·
     have hmem : D.ρ⁻¹ ∈
         Subgroup.normalizer (Subgroup.closure ({D.uv, D.t} : Set S)) := by
-      refine mem_normalizer_closure_pair_of_conj_mem ?_ ?_
+      refine LocalAnalysis.RankThreeTheoremC.uni_mem_normalizer_of_conj ?_ ?_
       · have h : D.ρ⁻¹ * D.uv * (D.ρ⁻¹)⁻¹ = D.t := by
           rw [inv_inv]
           calc D.ρ⁻¹ * D.uv * D.ρ = D.ρ⁻¹ * (D.uv * D.ρ) := by group

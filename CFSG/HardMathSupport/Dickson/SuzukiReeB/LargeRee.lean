@@ -13,6 +13,7 @@ public import CFSG.LieType.Simplicity.TitsModel
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.LargeReeFixed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -58,21 +59,6 @@ private theorem perfectInLayer_of_nqs {S : Type*} [Group S] [Finite S] (β : Mul
     (f := (QuotientGroup.quotientMulEquivOfEq hN).symm.toMonoidHom)
     (QuotientGroup.quotientMulEquivOfEq hN).symm.surjective
 
-private theorem odd_index_of_two_elements {Γ : Type*} [Group Γ] [Finite Γ] (C N : Subgroup Γ)
-    (_hNC : N ≤ C) (hN2 : ∀ g ∈ C, (∃ k : ℕ, orderOf g = 2 ^ k) → g ∈ N) :
-    Odd (N.subgroupOf C).index := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 2 ↥C) := inferInstance
-  have hPN : (P : Subgroup ↥C) ≤ N.subgroupOf C := by
-    intro g hg
-    obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 P.isPGroup ⟨g, hg⟩
-    refine hN2 (g : Γ) g.2 ⟨k, ?_⟩
-    rw [Subgroup.orderOf_coe g, ← hk]
-    exact (Subgroup.orderOf_mk g hg).symm
-  have h1 : (N.subgroupOf C).index ∣ (P : Subgroup ↥C).index := Subgroup.index_dvd_of_le hPN
-  have h2 : ¬ 2 ∣ (P : Subgroup ↥C).index := P.not_dvd_index
-  exact (Nat.odd_iff.2 (by omega)).of_dvd_nat h1
-
 private theorem nqs_reeGamma {b : ℕ} {k : Type} [Field k] [Finite k]
     [CharP k ReeTag.F4.prime] (hk : Nat.card k = 2 ^ (2 * b + 1)) :
     NQS (ReeTag.F4.reeGamma k b) := by
@@ -83,7 +69,7 @@ private theorem nqs_reeGamma {b : ℕ} {k : Type} [Field k] [Finite k]
     refine ⟨commutator (reeFixed ReeTag.F4 k 0), inferInstance, hT.isQuasisimple hk2, ?_⟩
     exact (inferInstance : Group.IsSolvable (Group.Abelianization (reeFixed ReeTag.F4 k 0)))
   · have hs : IsSimpleGroup (ReeTag.F4.reeGamma k b) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hk
+      StandardType.gff_isSimpleGroup_reeGamma hb hk
     have hperf : commutator (ReeTag.F4.reeGamma k b) = ⊤ :=
       ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb hk
     have hnc : ∃ x y : ReeTag.F4.reeGamma k b, x * y ≠ y * x := by
@@ -131,7 +117,7 @@ private theorem nqs_of_component_data {Γ : Type} [Group Γ] [Finite Γ] (C N : 
     NQS ↥C := by
   have hconj : ∀ g ∈ C, ∀ n ∈ N, g * n * g⁻¹ ∈ N := by
     intro g hg n hn
-    have h1 := CFSG.RankThree.PartOne.KLC.isComponentOf_map_mulEquiv' (MulAut.conj g) hcomp
+    have h1 := RankThree.PartOne.isComponentOf_map_mulEquiv (MulAut.conj g) hcomp
     have hC : C.map (MulAut.conj g).toMonoidHom = C := by
       ext y
       constructor
@@ -161,7 +147,7 @@ private theorem perfectInLayer_inner_gt3
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
   obtain ⟨N, hNC, hN2, hall, hcomp⟩ :=
     CFSG.RankThree.PartOne.TCF.largeRee_component_data ha hK hp hp3 x hx
-  have hC := fixSubgroup_conj x
+  have hC := Solomon.Coordinator.b3Lie_fixSubgroup_conj x
   by_cases hN : N = ⊥
   · apply perfectInLayer_of_isSolvable
     rw [hC]
@@ -183,7 +169,7 @@ private theorem perfectInLayer_inner_three {a : ℕ} (ha : 1 ≤ a) {K : Type} [
   have hq := (CFSG.RankThree.PartTwo.Sec8.Item87Proof.isQuasisimple_statedSU_three
     (F := GaloisField 2 (2 * (2 * a + 1))) (f := 2 * a + 1) hK' (by omega)).1
   apply perfectInLayer_of_nqs
-  rw [fixSubgroup_conj]
+  rw [Solomon.Coordinator.b3Lie_fixSubgroup_conj]
   exact nqs_congr e.symm (nqs_of_isQuasisimple hq)
 
 private theorem perfectInLayer_reeGamma

@@ -21,7 +21,7 @@ theorem q8d8_facts {H : Type} [Group H] [Finite H] {R : Subgroup H} (h : smallRa
   rw [hAB, hint, hA, hB] at hprod
   refine ⟨by omega, ⟨((eA.symm (QuaternionGroup.a 1) : ↥A) : H), ?_, ?_⟩⟩
   · rw [← hAB]
-    exact mem_sup_left (eA.symm _).2
+    exact Subgroup.mem_sup_left (eA.symm _).2
   · intro h1
     have h2 : (eA.symm (QuaternionGroup.a 1)) ^ 2 = 1 := Subtype.ext h1
     have h3 : (QuaternionGroup.a 1 : QuaternionGroup 2) ^ 2 = 1 := by

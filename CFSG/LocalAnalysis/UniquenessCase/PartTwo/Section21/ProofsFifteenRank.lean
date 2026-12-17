@@ -10,6 +10,8 @@ public import CFSG.Adapters.StatedPSLTwo
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -133,7 +135,7 @@ theorem s21_15Rank_of (D : Data G) (Ch : Choice2011 G) : S21_15Rank D Ch := by
       rcases hshape with hL2 | hSz
       · exact CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL2
       · exact CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hSz
-    rw [uc22p21k_center_eq_bot hL.2.2, Subgroup.card_bot]
+    rw [GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2, Subgroup.card_bot]
     exact hr.not_dvd_one
   have hrL : r ∣ Nat.card (Bar2 L) := by
     rcases hshape with hL2 | hSz
@@ -157,7 +159,7 @@ theorem s21_15Rank_of (D : Data G) (Ch : Choice2011 G) : S21_15Rank D Ch := by
           ((2 ^ (2 * a + 1)) ^ 2 + 1) * (2 ^ (2 * a + 1)) ^ 2 *
             (2 ^ (2 * a + 1) - 1) := by
         rw [Nat.card_congr eSM.toEquiv]
-        exact CFSG.SectionRank.card_suzukiMatrixGroup (m := a) (by omega)
+        exact BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula (m := a) (by omega)
       have hfac : 2 ^ n - 1 ∣ Nat.card (Bar2 L) := by
         rw [hcard, hn]
         refine ⟨((2 ^ (2 * a + 1)) ^ 2 + 1) * (2 ^ (2 * a + 1)) ^ 2, ?_⟩

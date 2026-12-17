@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityModel
 public import CFSG.RankThree.PartOne.SEITZ8.D4Main
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofCentS
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -371,7 +372,7 @@ theorem Asub_inf_Bsub (P : D4Par n X σ) : Asub σ ⊓ Bsub σ = ⊥ := by
       exact Asub_Bsub_commute (iotaA_range P ▸ ⟨M', rfl⟩) hgB)
   have hM : M ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) X) :=
     Subgroup.mem_center_iff.mpr fun M' => hc M'
-  rw [CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot, Subgroup.mem_bot] at hM
+  rw [center_SL2_eq_bot', Subgroup.mem_bot] at hM
   rw [hM, map_one]
   exact Subgroup.one_mem _
 

@@ -11,8 +11,6 @@ open CFSG.SectionRank.Native CFSG.SectionRank.QTK.CoverB CFSG.RankThree.PartTwo.
   CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverRanks.Native CFSG.KC.LQT CFSG.KC.OpsLayK
   CFSG.KC.OpsV4
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 variable {M V₀ V : Type} {O₀ : Ops M V₀} {O : Ops Nat V}
 
 theorem v4conjOK_of (S : Sim O₀ O) {X T T₁ T₂ : M} {x t t₁ t₂ : Nat} (hX : S.R X x)
@@ -61,7 +59,7 @@ theorem e8Check_of_G [Inhabited M] [Inhabited V₀] (S : Sim O₀ O) {D : E8Data
       (O₀.initRegs (O₀.decode D.seedA) (O₀.decode D.seedB) D.nregs))[r]! (g r))
     (hT : S.T D.t) (h : e8G O S.pw D g = true) : e8Check O₀ D = true := by
   unfold e8G at h
-  rw [strictB_eq, strictB_eq, strictB_eq] at h
+  rw [CFSG.KC.LQT.SecS.strictB_eq, CFSG.KC.LQT.SecS.strictB_eq, CFSG.KC.LQT.SecS.strictB_eq] at h
   simp only [Bool.and_eq_true, and_assoc] at h
   obtain ⟨hX2, hHo, hv, hc₂, hc₃, hcj⟩ := h
   have rX := hg _ hx

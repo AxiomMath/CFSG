@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -23,7 +24,7 @@ include hS
 theorem normalizer_le_normalizer_gmsA
     (hR₂ : IsR₂ L T R R₂ d) : normalizer (R : Set G) ≤ normalizer (gmsA L T : Set G) := by
   intro h hh
-  refine mem_normalizer_of_conj_mem_of_finite fun b hb => ?_
+  refine mem_normalizer_of_forall_conj_mem fun b hb => ?_
   refine hS.mem_gmsA_of_forall_commute hR₂
     ((mem_normalizer_iff.mp hh b).mp (hR₂.le_R (hR₂.gmsA_le hb))) fun r hr => ?_
   have hr' : h⁻¹ * r * h ∈ R := by

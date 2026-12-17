@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.LocalModelE7Torus
 public import CFSG.LocalAnalysis.StandardType.FS81.LocalOrthTorus
 public import CFSG.LocalAnalysis.StandardType.FS81.RealizedNormalizer
 public import CFSG.LocalAnalysis.StandardType.FS81.OddCoreTransvOrth
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -134,7 +135,7 @@ private theorem vec_torusBasis {n : ℕ} {b₀ : G} {K : Subgroup G} {L : Type} 
     rw [Fin.prod_ofFn, ← Finset.univ_prod_mulSingle
       (fun i : Fin n => Multiplicative.ofAdd (c i.succ))]
     exact Finset.prod_congr rfl fun i _ =>
-      (SpCoord.mulSingle_ofAdd_eq_pow i (c i.succ)).symm
+      (mulSingle_ofAdd_eq_pow i (c i.succ)).symm
   rw [h2, hF]
 
 end Basis3
@@ -466,7 +467,7 @@ theorem acts_unique_of_ggConjAut_eq (hZ : Subgroup.center L' = ⊥) {y y' : L'}
     have h := congrArg (fun φ : MulAut ↥(A'.map (MulAut.conj : L' →* MulAut L')) =>
       ((φ ⟨MulAut.conj a, hb⟩ : ↥(A'.map (MulAut.conj : L' →* MulAut L'))) : MulAut L')) heq
     rw [ggConjAut_apply, ggConjAut_apply] at h
-    apply mulAut_conj_injective hZ
+    apply conj_injective_of_center_bot hZ
     rw [show MulAut.conj (y * a * y⁻¹) =
         MulAut.conj y * MulAut.conj a * (MulAut.conj y)⁻¹ from by rw [map_mul, map_mul, map_inv],
       show MulAut.conj (y' * a * y'⁻¹) =

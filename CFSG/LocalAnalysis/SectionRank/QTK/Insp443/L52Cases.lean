@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.E8Concl
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PermCands
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PermScan
 public import CFSG.Sporadic.Recognition.LyonsAmalgamInv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Misc.GL52.Valid
 
 public section
 
@@ -17,18 +20,6 @@ open Equiv CFSG.Open CFSG.Certificates CFSG.Literature.GL52 CFSG.Sporadic.Th
   CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Quasithin.KGC31
   CFSG.Quasithin.KGC31.Native CFSG.SectionRank.QTK.Insp443.PermKit
   CFSG.SectionRank.QTK.Insp443.PermKit.Native
-
-theorem le_or_le_of_forall_mem_or {G : Type*} [Group G] {V Z W : Subgroup G}
-    (h : ∀ v ∈ V, v ∈ Z ∨ v ∈ W) : V ≤ Z ∨ V ≤ W := by
-  by_contra hne
-  rw [not_or] at hne
-  obtain ⟨a, haV, haZ⟩ := IsConcreteLE.not_le_iff_exists.mp hne.1
-  obtain ⟨b, hbV, hbW⟩ := IsConcreteLE.not_le_iff_exists.mp hne.2
-  have haW : a ∈ W := (h a haV).resolve_left haZ
-  have hbZ : b ∈ Z := (h b hbV).resolve_right hbW
-  rcases h (a * b) (V.mul_mem haV hbV) with hab | hab
-  · exact haZ (by simpa using Z.mul_mem hab (Z.inv_mem hbZ))
-  · exact hbW (by simpa using W.mul_mem (W.inv_mem haW) hab)
 
 theorem prime_eq_of_dvd {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ∣ 9999360) :
     p = 5 ∨ p = 7 ∨ p = 31 := by
@@ -70,7 +61,7 @@ theorem permBk_diagT {n : ℕ} {as bs : List Table} (hat : tabsOK n as = true)
       List.getD_eq_getElem _ _ (by rw [hb]; exact i.2)]
   have h1 := rep_getD_of_forall₂ (forall₂_permBk hdt hl) i
   rw [hd] at h1
-  exact rep_eq h1 (Rep.compT (rep_getD_of_forall₂ (forall₂_permBk hat ha) i)
+  exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique h1 (Rep.compT (rep_getD_of_forall₂ (forall₂_permBk hat ha) i)
     (rep_getD_of_forall₂ (forall₂_permBk hbt hb) i))
 
 
@@ -114,9 +105,9 @@ theorem conclK_e16 (hP : chkP52 () = true) {L V MK : Subgroup glCert.originalSub
       eSub (liftB_basis hzH hzb) := fun x hx => by
     rw [mem_centralizer_liftB_iff hzH hzb] at hx
     exact (mem_eSub_liftB_iff hzH hzb x).mpr
-      (cent_of_scan hn31 glCert glCert_valid hcnt hzb hzs hzs (mem_tests_e16 hz) x hx)
+      (cent_of_scan KC.L52I.hn31 glCert CertificateChecks.KernelMisc.GL52C.valid hcnt hzb hzs hzs (mem_tests_e16 hz) x hx)
   have hcardN : Nat.card (eNorm (liftB_basis hzH hzb)) = 322560 := by
-    rw [card_eNorm_liftB hn31 glCert glCert_valid hzH hzb hzs]
+    rw [card_eNorm_liftB KC.L52I.hn31 glCert CertificateChecks.KernelMisc.GL52C.valid hzH hzb hzs]
     have h1 := hcntN z hz
     rwa [getD_map_lt (spanTabs 31) (by rw [length_e16]; exact hz) [] []] at h1
   exact KConfig.conclK_of_e16 (liftB_basis hzH hzb) h hcardN hcent hZV
@@ -128,7 +119,7 @@ theorem conclK_e16cand (hP : chkP52 () = true) {L V MK : Subgroup glCert.origina
       Subgroup.closure {g | g ∈ (e16.getD z []).map (tabPerm 31)}) (hUV : U ≤ V) :
     ConclK glCert.originalSubgroup L V MK := by
   obtain ⟨hzl, hzt, hze⟩ := e16_facts hP hz
-  have hzb := ebasis_permBk hn31 hzt hze hzl
+  have hzb := ebasis_permBk KC.L52I.hn31 hzt hze hzl
   obtain ⟨hzH, rfl⟩ := eq_eSub_of_map_eq_closure' hzb (closure_map_tabPerm_k hzl hzb) hU
   exact conclK_e16 hP h hz hzH hzb hUV
 
@@ -151,7 +142,7 @@ theorem conclK_e64 (hO : chkOrb52 () = true) (hP : chkP52 () = true)
       tabsOK 31 ((aB w).getD i []) = true ∧ ebasisOK 31 ((aB w).getD i []) = true :=
     fun i => hA _ (getD_mem (by show (i : ℕ) < 3; exact i.2))
   let a : Fin 3 → Fin 3 → Perm (Fin 31) := fun i => permBk 31 3 ((aB w).getD i [])
-  have hab : ∀ i, EBasis (a i) := fun i => ebasis_permBk hn31 (haOK i).1 (haOK i).2 (hal i)
+  have hab : ∀ i, EBasis (a i) := fun i => ebasis_permBk KC.L52I.hn31 (haOK i).1 (haOK i).2 (hal i)
   have has : ∀ i : Fin 3, List.Forall₂ (Rep 31) ((aB w).getD i []) (List.ofFn (a i)) :=
     fun i => forall₂_permBk (haOK i).1 (hal i)
   have haH : ∀ i r, a i r ∈ glCert.originalSubgroup :=
@@ -191,7 +182,7 @@ theorem conclK_e64 (hO : chkOrb52 () = true) (hP : chkP52 () = true)
       (A i).map (MulAut.conj g).toMonoidHom = A j := by
     intro g hg i
     rw [hWeq, mem_normalizer_liftB_iff hwH hwb] at hg
-    obtain ⟨j, hj⟩ := perm3_of_scan hn31 glCert glCert_valid hcnt hwb hsw has
+    obtain ⟨j, hj⟩ := perm3_of_scan KC.L52I.hn31 glCert CertificateChecks.KernelMisc.GL52C.valid hcnt hwb hsw has
       (mem_tests_perm3 hw) rfl g hg i
     exact ⟨j, map_conj_liftB (haH i) (hab i) (haH j) (hab j) g hj⟩
   have hne01 : eSub (hab 0) ≠ eSub (hab 1) := by
@@ -245,7 +236,7 @@ theorem conclK_e64 (hO : chkOrb52 () = true) (hP : chkP52 () = true)
     rw [hWeq, mem_eSub_liftB_iff hwH hwb]
     rw [mem_centralizer_liftB_iff (haH 0) (hab 0)] at hg0
     have hg1' := (mem_normalizer_liftB_iff (haH 1) (hab 1) g).mp hg1
-    exact cn_of_scan hn31 glCert glCert_valid hcnt (hab 1) hwb (has 0) (has 1) hsw
+    exact cn_of_scan KC.L52I.hn31 glCert CertificateChecks.KernelMisc.GL52C.valid hcnt (hab 1) hwb (has 0) (has 1) hsw
       (mem_tests_cn hw) g hg0 hg1'
   exact KConfig.conclK_of_e64 ha₀ ha₁ hwX ha₂ h hV' hL0 hL1 hL2 hC0
 
@@ -289,16 +280,16 @@ theorem conclK_typeB (hO : chkOrb52 () = true) (hP : chkP52 () = true)
   simp only [subOK, Bool.and_eq_true, List.all_eq_true] at hsubZ hsubW
   obtain ⟨⟨⟨⟨⟨hut, hue⟩, hzt⟩, hze⟩, -⟩, -⟩ := hsubZ
   obtain ⟨⟨⟨⟨-, hwt⟩, hwe⟩, -⟩, -⟩ := hsubW
-  have hub := ebasis_permBk hn31 hut hue hl
-  have hzb := ebasis_permBk hn31 hzt hze hzl
-  have hwb := ebasis_permBk hn31 hwt hwe hwl
+  have hub := ebasis_permBk KC.L52I.hn31 hut hue hl
+  have hzb := ebasis_permBk KC.L52I.hn31 hzt hze hzl
+  have hwb := ebasis_permBk KC.L52I.hn31 hwt hwe hwl
   have hus := forall₂_permBk hut hl
   have hzs := forall₂_permBk hzt hzl
   have hws := forall₂_permBk hwt hwl
   obtain ⟨huH, rfl⟩ := eq_eSub_of_map_eq_closure' hub (closure_map_tabPerm_k hl hub) hU
   have hzH := permBk_mem hO (e16_sub_memL hz) hzl
   have hwH := permBk_mem hO (wB_sub_memL hw) hwl
-  have hxi : Rep 31 (invT 31 x7T) (x : Perm (Fin 31))⁻¹ := rep_invT_of_rep hn31 hxT
+  have hxi : Rep 31 (invT 31 x7T) (x : Perm (Fin 31))⁻¹ := rep_invT_of_rep KC.L52I.hn31 hxT
   have hxV := h.le_normalizer hxL
   have hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (h.elemAbelian.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -307,9 +298,9 @@ theorem conclK_typeB (hO : chkOrb52 () = true) (hP : chkP52 () = true)
     intro ab hab
     unfold x7Pairs at hab
     obtain ⟨j, -, rfl⟩ := List.mem_map.mp hab
-    refine ⟨(x : Perm (Fin 31)) ^ j, ⟨j, rfl⟩, Rep.powT hn31 hxT j, ?_⟩
+    refine ⟨(x : Perm (Fin 31)) ^ j, ⟨j, rfl⟩, Rep.powT KC.L52I.hn31 hxT j, ?_⟩
     rw [← inv_pow]
-    exact Rep.powT hn31 hxi j
+    exact Rep.powT KC.L52I.hn31 hxi j
   have hZW : ∀ v ∈ V, v ∈ eSub (liftB_basis hzH hzb) ∨ v ∈ eSub (liftB_basis hwH hwb) := by
     intro v hv
     have hvc : ∀ c : Perm (Fin 31), (∃ j : ℕ, c = (x : Perm (Fin 31)) ^ j) →
@@ -319,24 +310,24 @@ theorem conclK_typeB (hO : chkOrb52 () = true) (hP : chkP52 () = true)
         (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hxV j) v).mp hv
       have h1 := congrArg Subtype.val (hcomm v hv _ hmem)
       simpa using h1
-    rcases s_of_scan hn31 glCert glCert_valid hcnt hzb hwb hus hzs hws hcs
+    rcases s_of_scan KC.L52I.hn31 glCert CertificateChecks.KernelMisc.GL52C.valid hcnt hzb hwb hus hzs hws hcs
         (mem_tests_s hk hz hw hkd) v (comm_of_le h.elemAbelian huH hub hUV hv) hvc with h1 | h1
     · exact Or.inl ((mem_eSub_liftB_iff hzH hzb v).mpr h1)
     · exact Or.inr ((mem_eSub_liftB_iff hwH hwb v).mpr h1)
   have hC2 : ∀ y : glCert.originalSubgroup,
       (∀ i, (y : Perm (Fin 31)) * permBk 31 3 (cands7.getD k []) i =
         permBk 31 3 (cands7.getD k []) i * y) → (y : Perm (Fin 31)) ^ 128 = 1 :=
-    fun y hy => pow_of_scan hn31 glCert glCert_valid hcnt hus (mem_tests_c2 hk hkd) y hy
+    fun y hy => pow_of_scan KC.L52I.hn31 glCert CertificateChecks.KernelMisc.GL52C.valid hcnt hus (mem_tests_c2 hk hkd) y hy
   rcases le_or_le_of_forall_mem_or hZW with hVZ | hVW
   · have hcard : Nat.card (eSub (liftB_basis hzH hzb)) =
         2 * Nat.card (eSub (liftB_basis huH hub)) := by
       rw [card_eSub, card_eSub]
       norm_num
-    rcases eq_or_eq_of_le_of_card hUV hVZ hcard with hV | hV
+    rcases eq_or_eq_of_between hUV hVZ hcard with hV | hV
     · subst hV
       exact conclK_e8 huH hub h hC2
     · exact conclK_e16 hP h hz hzH hzb hV.ge
-  · rcases eq_or_eq_of_irrOK hn31 (liftB_basis huH hub) (liftB_basis hwH hwb)
+  · rcases eq_or_eq_of_irrOK KC.L52I.hn31 (liftB_basis huH hub) (liftB_basis hwH hwb)
         (forall₂_liftB huH hus) (forall₂_liftB hwH hws) hxT hxi hirr hUV hVW hxV with hV | hV
     · subst hV
       exact conclK_e8 huH hub h hC2
@@ -357,18 +348,18 @@ theorem conclK_typeC (hO : chkOrb52 () = true) (hP : chkP52 () = true)
   have hwl := length_wB hP hw
   simp only [subOK, Bool.and_eq_true, List.all_eq_true] at hsubW
   obtain ⟨⟨⟨⟨⟨hut, hue⟩, hwt⟩, hwe⟩, -⟩, -⟩ := hsubW
-  have hub := ebasis_permBk hn31 hut hue hl
-  have hwb := ebasis_permBk hn31 hwt hwe hwl
+  have hub := ebasis_permBk KC.L52I.hn31 hut hue hl
+  have hwb := ebasis_permBk KC.L52I.hn31 hwt hwe hwl
   have hus := forall₂_permBk hut hl
   have hws := forall₂_permBk hwt hwl
   obtain ⟨huH, rfl⟩ := eq_eSub_of_map_eq_closure' hub (closure_map_tabPerm_k hl hub) hU
   have hwH := permBk_mem hO (wB_sub_memL hw) hwl
-  have hxi : Rep 31 (invT 31 x7T) (x : Perm (Fin 31))⁻¹ := rep_invT_of_rep hn31 hxT
+  have hxi : Rep 31 (invT 31 x7T) (x : Perm (Fin 31))⁻¹ := rep_invT_of_rep KC.L52I.hn31 hxT
   have hxV := h.le_normalizer hxL
   have hCU : ∀ y : glCert.originalSubgroup,
       (∀ i, (y : Perm (Fin 31)) * permBk 31 3 (cands7.getD k []) i =
         permBk 31 3 (cands7.getD k []) i * y) → (y : Perm (Fin 31)) ∈ eSub hwb :=
-    fun y hy => cent_of_scan hn31 glCert glCert_valid hcnt hwb hus hws (mem_tests_cent hk hw hkd) y hy
+    fun y hy => cent_of_scan KC.L52I.hn31 glCert CertificateChecks.KernelMisc.GL52C.valid hcnt hwb hus hws (mem_tests_cent hk hw hkd) y hy
   have hVW : V ≤ eSub (liftB_basis hwH hwb) := fun v hv =>
     (mem_eSub_liftB_iff hwH hwb v).mpr (hCU v (comm_of_le h.elemAbelian huH hub hUV hv))
   have hC2 : ∀ y : glCert.originalSubgroup,
@@ -378,7 +369,7 @@ theorem conclK_typeC (hO : chkOrb52 () = true) (hP : chkP52 () = true)
     calc (y : Perm (Fin 31)) ^ 128 = ((y : Perm (Fin 31)) * y) ^ 64 := by
           rw [← pow_two, ← pow_mul]
       _ = 1 := by rw [h1, one_pow]
-  rcases eq_or_eq_of_irrOK hn31 (liftB_basis huH hub) (liftB_basis hwH hwb)
+  rcases eq_or_eq_of_irrOK KC.L52I.hn31 (liftB_basis huH hub) (liftB_basis hwH hwb)
       (forall₂_liftB huH hus) (forall₂_liftB hwH hws) hxT hxi hirr hUV hVW hxV with hV | hV
   · subst hV
     exact conclK_e8 huH hub h hC2

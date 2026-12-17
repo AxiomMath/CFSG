@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QThCoordB
 public import CFSG.LargeExtraspecial.AS35QThXa
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -164,7 +167,7 @@ theorem exists_coords_mono {q : QuadraticForm (ZMod 2) V} {a b ζ : V →ₗ[ZMo
       have e2 := h.ζ2 (a (a w))
       calc p₀ + p₁ + p₂ = (w + w) + w + (ζ (ζ (a w)) + ζ (a w) + a w) +
           (ζ (ζ (a (a w))) + ζ (a (a w)) + a (a w)) := by simp only [p₀, p₁, p₂]; abel
-        _ = w := by rw [e1, e2, add_self_V]; abel
+        _ = w := by rw [e1, e2, f2_add_self]; abel
     by_cases hp₀ : p₀ = 0
     · by_cases hp₂ : p₂ = 0
       · have hp₁ : p₁ ≠ 0 := by
@@ -185,7 +188,7 @@ theorem exists_coords_mono {q : QuadraticForm (ZMod 2) V} {a b ζ : V →ₗ[ZMo
   set l := lam ζ v₁ v₂ v₃ with hl
   have hinj : Function.Injective l := by
     intro x y hxy
-    have h0 : l (x + y) = 0 := by rw [hl, lam_add, ← hl, hxy, add_self_V]
+    have h0 : l (x + y) = 0 := by rw [hl, lam_add, ← hl, hxy, f2_add_self]
     obtain ⟨z0, z1, z2⟩ := h.eq_zero_of_E (h.act_E0 ((x + y) 0) hv₁a)
       (h.act_E1 ((x + y) 1) hv₂a) (h.act_E2 ((x + y) 2) hv₃a) h0
     have hxy0 : x + y = 0 := by

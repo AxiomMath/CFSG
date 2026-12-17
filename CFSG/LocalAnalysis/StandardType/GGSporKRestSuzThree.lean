@@ -1,10 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestClosure
-public import Certificates.Certificate1023204
 public import CFSG.Sporadic.Bridge.SuzSurj
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.Th.F2Spec
+import Certificates.Kernel.SporCovBase.SuzThreeGlue
 
 public section
 
@@ -15,7 +15,7 @@ open CFSG.Sporadic.Suz
 theorem sporKRest_cover_Suz_3_carrier :
     SporKRestCover 3 Blueprint.NativeSporadic.Suz :=
   @SporKRestCover.of_mulEquiv ↥J Blueprint.NativeSporadic.Suz inferInstance inferInstance
-    CFSG.Sporadic.Suz.suzEquivJ.symm 3 Certificates.certificate1023204
+    CFSG.Sporadic.Suz.suzEquivJ.symm 3 KD.SporCovBase.SuzThree.sporKRestCover_three_J
 
 theorem sporKRest_cover_Suz_3 :
     SporKRestCover 3 (TauCeti.CFSGIndex.sporadic .Suz).Group := by

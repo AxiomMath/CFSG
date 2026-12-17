@@ -8,6 +8,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str83RqO4L2Cover
 import CFSG.Quasithin.Recognition.Stroth.Str83RqO4SzPair
 import CFSG.Quasithin.Vol2.Ch4Sec1Defs
 import CFSG.Goldschmidt.Steps.Sec82Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -25,16 +26,11 @@ variable {L1 L2 S : Subgroup G} (t : Track L1 L2 S)
 private theorem lms_Qv_zero_le_normalizer {R : Subgroup G} (hR : R ≤ t.Zv 0) :
     t.Qv 0 ≤ normalizer (R : Set G) := by
   intro q hq
-  refine CFSG.Goldschmidt.Sec82.mem_normalizer_of_conj_mem (fun r hr => ?_)
+  refine mem_normalizer_of_forall (fun r hr => ?_)
   have hqr : q * r = r * q := mem_centralizer_iff.mp (t.Zv_le_centralizer 0 (hR hr)) q hq
   have : q * r * q⁻¹ = r := by rw [hqr, mul_assoc, mul_inv_cancel, mul_one]
   rw [this]
   exact hr
-
-omit [Finite G] in
-private theorem lms_map_normalizer {R : Subgroup G} {x : G} (hx : x ∈ normalizer (R : Set G)) :
-    (normalizer (R : Set G)).map (MulAut.conj x).toMonoidHom = normalizer (R : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hx)
 
 theorem eq_bot_of_cosetTrans_normalizer
     {a f : ℕ} (hfr : Frame L1 L2 S a f) {R : Subgroup G}
@@ -92,7 +88,7 @@ theorem eq_bot_of_cosetTrans_normalizer
       (oTwoPrime_le (t.MX Y 1)) (le_normalizer_oTwoPrime (t.MX Y 1)) hP
     have hcharN : normalizer ((t.PX Y : Subgroup G) : Set G) ≤ normalizer (C : Set G) := by
       have : (C.subgroupOf (t.PX Y)).Characteristic := hCchar
-      have h := normalizer_le_normalizer_map_of_characteristic (H := t.PX Y)
+      have h := Holt.General.NoRelevant.normalizer_le_normalizer_map (M := t.PX Y)
         (K := C.subgroupOf (t.PX Y))
       rwa [Subgroup.map_subgroupOf_eq_of_le hCP] at h
     rw [← hfratt]

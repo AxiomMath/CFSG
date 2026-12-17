@@ -14,7 +14,7 @@ theorem inC2_of_hasL2Model_fm9
     (h : HasL2Model K IsFM9) : InC2 K := by
   obtain ⟨p, f, hp, hf, hfm, hL⟩ := h
   obtain ⟨hfin, -, hs⟩ := CFSG.LieType.Catalog.lieModel_finite_simple K _ _ p f hL
-  have hc : center K = ⊥ := center_eq_bot_of_simple_quasisimple hs hq
+  have hc : center K = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
   have hp2 : pCore 2 K = ⊥ := pCore_eq_bot_of_simple hs hc
   refine ⟨hq, hc.trans hp2.symm, ?_, ?_⟩
   · have e : K ⧸ center K ≃* K :=
@@ -50,7 +50,7 @@ theorem exists_involution_oddcore
     · exact absurd (inC2_of_hasL2Model_fm9 hq ⟨p, f, hp, hf, hfm, hL⟩) hnC2
     · have hs : IsSimpleGroup Kb :=
         (CFSG.LieType.Catalog.lieModel_finite_simple _ _ _ _ _ hL).2.2
-      have hc : center Kb = ⊥ := center_eq_bot_of_simple_quasisimple hs hq
+      have hc : center Kb = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
       obtain ⟨ub, hub⟩ := exists_prime_orderOf_dvd_card' (G := Kb) 2
         (even_card_of_simple_quasisimple hs hq)
       refine ⟨hc, ub, hub, ?_⟩
@@ -74,7 +74,7 @@ theorem exists_involution_oddcore
       obtain ⟨e⟩ := hB
       have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
       exact e.isSimpleGroup
-    have hc : center Kb = ⊥ := center_eq_bot_of_simple_quasisimple hs hq
+    have hc : center Kb = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
     obtain ⟨ub, hub⟩ := exists_prime_orderOf_dvd_card' (G := Kb) 2
       (even_card_of_simple_quasisimple hs hq)
     exact ⟨hc, ub, hub, (ivk_1_18.2 Kb hB ub hub).1⟩

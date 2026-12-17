@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi22Cent5
 public import CFSG.RankThree.PartOne.LIT.FiveRecords
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,16 +52,6 @@ theorem card_centralizer_inf_conj {G : Type*} [Group G] (h w d : G) :
           _ = h⁻¹ * ((h * d * h⁻¹) * x) * h := by rw [hx2]
           _ = d * (h⁻¹ * x * h) := by group
   rw [← hmap, Subgroup.card_map_of_injective (MulAut.conj h).injective]
-
-theorem orderOf_conj_inv_mul {G : Type*} [Group G] (h w : G) : orderOf (h⁻¹ * w * h) = orderOf w := by
-  have := (MulAut.conj h⁻¹).orderOf_eq w
-  simpa [MulAut.conj_apply] using this
-
-theorem commute_conj_inv_mul {G : Type*} [Group G] {h w d : G} (hwe : w * (h * d * h⁻¹) =
-    (h * d * h⁻¹) * w) : h⁻¹ * w * h * d = d * (h⁻¹ * w * h) := by
-  calc h⁻¹ * w * h * d = h⁻¹ * (w * (h * d * h⁻¹)) * h := by group
-    _ = h⁻¹ * ((h * d * h⁻¹) * w) * h := by rw [hwe]
-    _ = d * (h⁻¹ * w * h) := by group
 
 noncomputable def rhoRangeEquiv : ↥rho.range ≃* ↥CFSG.Monster.B.Fischer.fi22P :=
   (MulEquiv.subgroupCongr range_rho).trans
@@ -164,7 +156,7 @@ theorem card_centralizer_inf_D23 (w : J) (hw : orderOf w = 5) {e : J} (he : e �
     Nat.card ↥(Subgroup.centralizer ({w} : Set J) ⊓ Subgroup.centralizer ({e} : Set J)) = 1200 := by
   obtain ⟨h, rfl⟩ := isConj_iff.1 he
   rw [card_centralizer_inf_conj h w d]
-  exact card_centralizer_inf_d (h⁻¹ * w * h) (by rw [orderOf_conj_inv_mul, hw])
-    (commute_conj_inv_mul hwe)
+  exact card_centralizer_inf_d (h⁻¹ * w * h) (by rw [orderOf_conj_inv, hw])
+    (conj_inv_mul_comm hwe)
 
 end CFSG.Sporadic.Fi23

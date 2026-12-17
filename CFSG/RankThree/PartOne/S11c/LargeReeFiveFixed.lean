@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S11c.SuzukiReeTitsFiveFixed
 public import CFSG.RankThree.PartOne.KLR.SectorOrder
 public import CFSG.LieType.Ree.LargeReeModelSchreier
 public import CFSG.RankThree.PartOne.KLR.SectorTori
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -66,16 +67,6 @@ theorem exists_abelian_of_twisted_torus (w : WeylGroup ReeTag.F4.tag)
 
 end Sector
 
-theorem five_dvd_phi4 (a : ℕ) : 5 ∣ (2 ^ (2 * a + 1)) ^ 2 + 1 := by
-  have h : (2 ^ (2 * a + 1)) ^ 2 = 4 * 16 ^ a := by
-    rw [← pow_mul, show (2 * a + 1) * 2 = 2 + 4 * a by ring, pow_add, pow_mul]
-    norm_num
-  have h16 : 16 ^ a % 5 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  rw [h]
-  omega
-
 theorem reeGamma_fiveSubgroupsCommute {a : ℕ} {K : Type} [Field K] [Finite K]
     [CharP K ReeTag.F4.prime] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     FiveSubgroupsCommute (ReeTag.F4.reeGamma K a) := by
@@ -122,12 +113,8 @@ theorem largeReeFiveFixedExcluded_aux : LargeReeFiveFixedExcluded := by
   have hι : Function.Injective ι := e.injective.comp K.subtype_injective
   exact no_unitary_three_five_of_fiveSubgroupsCommute (reeGamma_fiveSubgroupsCommute hKf) hK ι hι
 
-theorem largeReeFiveFixedExcluded_holds :
-    LargeReeFiveFixedExcluded := by
-  exact largeReeFiveFixedExcluded_aux
-
 theorem fiveFixedExcludesSuzukiReeTits_holds :
     FiveFixedExcludesSuzukiReeTits :=
-  fiveFixedExcludesSuzukiReeTits_of_largeRee largeReeFiveFixedExcluded_holds
+  fiveFixedExcludesSuzukiReeTits_of_largeRee CFSG.RankThree.PartOne.HNRed.largeReeFiveFixedExcluded_aux
 
 end CFSG.RankThree.PartOne.HNRed

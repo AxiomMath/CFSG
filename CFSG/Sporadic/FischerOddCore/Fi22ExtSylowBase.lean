@@ -2,34 +2,28 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtBase
-public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckBase
 public import CFSG.Sporadic.FischerOddCore.EmbAction
 public import CFSG.Monster.B.Fischer.Fi22ModelBase
 public import CFSG.Monster.B.Fischer.Fi22CoverBase
 public import Mathlib.GroupTheory.Sylow
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtData
-public meta import CFSG.Monster.B.Fischer.Fi22OuterCheckBase
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtCheckBase
-public meta import CFSG.Monster.B.Fischer.Fi22CoverCheckBase
 public meta import CFSG.Monster.B.Fischer.Fi22OrderCheck
-public meta import CFSG.Monster.B.Fischer.Fi22GraphCheckBase
 public import CFSG.Monster.B.Fischer.Fi22GraphCheckInputs
 public import CFSG.Monster.B.Fischer.PinnedChainInputs
 public import CFSG.Monster.B.Fischer.Fi22OrderCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22OuterArrays
 public import CFSG.Monster.B.Fischer.Fi22OrderCheck
-public import CFSG.Monster.B.Fischer.Fi22GraphCheckBase
 public import CFSG.Certificates.NativeSchreierEnum
-public import CFSG.Monster.B.Fischer.Fi22CentralizerCheckBase
 public import CFSG.Monster.B.Fischer.Fi22GraphAutBase
-public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckBase
 public import CFSG.Monster.B.Fischer.Fi22LocalBase
-public import CFSG.Monster.B.Fischer.Fi22ModelCheckBase
 public import CFSG.Sporadic.FischerOddCore.RefineSpec
 public import CFSG.Sporadic.Th.F2Spec
+public import CFSG.Monster.B.Fischer.Fi22CentralizerCheckInputs
+public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckInputs
 
 @[expose] public noncomputable section
 
@@ -62,15 +56,6 @@ theorem fi22ExtT0_le_S : fi22ExtT0 ≤ fi22ExtS := fun _ ht =>
   Subgroup.subset_closure (Set.mem_insert_of_mem _ ht)
 
 theorem fi22ExtV_mem_S : fi22ExtV ∈ fi22ExtS := Subgroup.subset_closure (Set.mem_insert _ _)
-
-theorem closure_insert_closure {G : Type*} [Group G] (a : G) (A : Set G) :
-    Subgroup.closure (insert a (Subgroup.closure A : Set G)) = Subgroup.closure (insert a A) := by
-  apply le_antisymm
-  · rw [Subgroup.closure_le]
-    rintro g (rfl | hg)
-    · exact Subgroup.subset_closure (Set.mem_insert _ _)
-    · exact Subgroup.closure_mono (Set.subset_insert _ _) hg
-  · exact Subgroup.closure_mono (Set.insert_subset_insert Subgroup.subset_closure)
 
 theorem fi22ExtSmallStrong_get {k : ℕ} (hk : k < 18) :
     fi22ExtSmallStrong[k]! = fi22ExtArr256 k := by

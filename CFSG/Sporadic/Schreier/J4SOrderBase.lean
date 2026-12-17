@@ -1,14 +1,13 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.J4SOrbitCheckBase
 public import CFSG.Sporadic.Schreier.J4SChain
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.J4SNative
 public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SOrbitsBase
 public meta import CFSG.Sporadic.Schreier.J4SOrbitsBase
 public import CFSG.Sporadic.J4.Local
+public import CFSG.Sporadic.J4.Simple
 
 @[expose] public noncomputable section
 
@@ -54,9 +53,5 @@ theorem smul_v_of {g : J} {G : Pair} (hg : Rep Sp φ g G) (h : O.vmul rootBits G
   rw [h] at h1
   calc g • v = g • (g⁻¹ • v) := by rw [v, h1]
     _ = v := smul_inv_smul g v
-
-theorem card_ker_mul_card_range {G G' : Type*} [Group G] [Group G'] [Finite G] (f : G →* G') :
-    Nat.card f.ker * Nat.card f.range = Nat.card G := by
-  rw [← Subgroup.index_ker, Subgroup.card_mul_index]
 
 end CFSG.Sporadic.J4Schreier

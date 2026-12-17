@@ -11,6 +11,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.T112TTONTwo
 import CFSG.LocalAnalysis.GLTheoremA.CatA.D4XFRank
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Sporadic.Bridge.ONSurj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem false_of_commuting_twoLocal148 {A L : Subgroup G} {c : G} (h : Sec14Std 
   have hN : E₁ ≤ Subgroup.normalizer (E₂ : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := fun x hx =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz =>
       (hcomm x hx z hz).symm)
-  have hcard' := Sec6.card_sup_mul_card_inf hN
+  have hcard' := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
   rw [hint, Subgroup.card_bot, mul_one, hcard] at hcard'
   have hE₂T : E₂ ≤ Subgroup.normalizer (T : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := fun x hx =>
     Subgroup.centralizer_le_normalizer _ ((Subgroup.centralizer_le hTJ) (hE₂C hx))
@@ -76,7 +77,7 @@ theorem map_conj_eq_of_twoLocal148 {A L : Subgroup G} {c : G} (h : Sec14Std G A 
     J.map (MulAut.conj x).toMonoidHom = J := by
   by_contra hne
   set D := J.map (MulAut.conj x).toMonoidHom with hD
-  have hDc : IsComponent D := Res2LBal.isComponent_conj hJ x
+  have hDc : IsComponent D := Sec4.dmr_conj_isComponent hJ x
   have hDC : D ≤ Subgroup.centralizer (J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := fun y hy =>
     Res2LBal.mem_centralizer_of_mem_of_ne hJ hDc (fun h' => hne h'.symm) hy
   set E₂ := F.map (MulAut.conj x).toMonoidHom with hE₂
@@ -89,7 +90,7 @@ theorem map_conj_eq_of_twoLocal148 {A L : Subgroup G} {c : G} (h : Sec14Std G A 
     have hfC : f ∈ Subgroup.centralizer (J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
       rw [Subgroup.mem_centralizer_iff]
       intro j hj
-      have hc := Subgroup.mem_centralizer_iff.mp (hDC (Res2LBal.conj_mem_map hj x))
+      have hc := Subgroup.mem_centralizer_iff.mp (hDC (conj_mem_conjMap hj x))
         ((MulAut.conj x).toMonoidHom f) (hE₁J hy₁)
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hc
       have : x * (f * j) * x⁻¹ = x * (j * f) * x⁻¹ := by

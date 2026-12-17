@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorus
 public import CFSG.LocalAnalysis.StandardType.GGTBJSuTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 public import CFSG.LocalAnalysis.ComponentInitial.BlockCentralQuotient
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,54 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB OrthExc
 open CFSG.RankThree.Classical2 (orthDerived)
-
-private theorem ggTBJOmTorAux_card_V (p r : ℕ) :
-    Nat.card (Fin r → Multiplicative (ZMod p)) = p ^ r := by
-  rw [Nat.card_fun, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod,
-    Nat.card_eq_fintype_card, Fintype.card_fin]
-
-private theorem ggTBJOmTorAux_card_centralizer {V : Type} [Group V] {L' : Type} [Group L']
-    {A : Subgroup (MulAut L')} {σ : V →* L'} (Θ : V ≃* ↥A)
-    (hΘ : ∀ f, ((Θ f : ↥A) : MulAut L') = MulAut.conj (σ f)) (J : Subgroup L') :
-    Nat.card ↥(A ⊓ ⨅ j : J, MulAction.stabilizer (MulAut L') (j : L')) =
-      Nat.card {f : V // ∀ j ∈ J, σ f * j = j * σ f} := by
-  classical
-  refine Nat.card_congr ?_
-  let toF : ↥(A ⊓ ⨅ j : J, MulAction.stabilizer (MulAut L') (j : L')) →
-      {f : V // ∀ j ∈ J, σ f * j = j * σ f} := fun b =>
-    let f : V := Θ.symm ⟨(b : MulAut L'), (Subgroup.mem_inf.mp b.2).1⟩
-    ⟨f, by
-      intro j hj
-      have hbj : (b : MulAut L') j = j := by
-        have h := MulAction.mem_stabilizer_iff.mp
-          (Subgroup.mem_iInf.mp (Subgroup.mem_inf.mp b.2).2 ⟨j, hj⟩)
-        simpa [MulAut.smul_def] using h
-      have hbf : (b : MulAut L') = MulAut.conj (σ f) := by
-        have hfA : Θ f = (⟨(b : MulAut L'), (Subgroup.mem_inf.mp b.2).1⟩ : ↥A) :=
-          MulEquiv.apply_symm_apply Θ _
-        rw [← hΘ f]
-        exact (congrArg Subtype.val hfA).symm
-      rw [hbf, MulAut.conj_apply, mul_inv_eq_iff_eq_mul] at hbj
-      exact hbj⟩
-  let toG : {f : V // ∀ j ∈ J, σ f * j = j * σ f} →
-      ↥(A ⊓ ⨅ j : J, MulAction.stabilizer (MulAut L') (j : L')) :=
-    fun c => ⟨((Θ c.1 : ↥A) : MulAut L'), by
-      refine Subgroup.mem_inf.mpr ⟨(Θ c.1).2, ?_⟩
-      rw [Subgroup.mem_iInf]
-      intro j
-      rw [MulAction.mem_stabilizer_iff, MulAut.smul_def, hΘ, MulAut.conj_apply]
-      have hcomm := c.2 j j.2
-      rw [hcomm]
-      group⟩
-  refine ⟨toF, toG, ?_, ?_⟩
-  · intro b
-    apply Subtype.ext
-    simp only [toF, toG]
-    rw [MulEquiv.apply_symm_apply]
-  · intro c
-    apply Subtype.ext
-    simp only [toF, toG]
-    rw [MulEquiv.symm_apply_eq]
 
 private theorem ggTBJOmTorAux_component {K : Type} [Field K] [Finite K] [CharP K 2]
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
@@ -114,7 +68,7 @@ private theorem ggTBJOmTorAux_component {K : Type} [Field K] [Finite K] [CharP K
   refine ⟨f₀, hy_eq, ?_⟩
   have hm := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hScent
     eR.toMonoidHom eR.injective
-  rw [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv
+  rw [Walter.map_centralizer_singleton_mulEquiv
     eR (ψ₀ (σ f₀)), hψσ f₀,
     MulEquiv.apply_symm_apply] at hm
   exact hm
@@ -196,10 +150,10 @@ private theorem ggTBJOmTorAux_hcore_input {K : Type} [Field K] [Finite K] [CharP
   have hJperf : ⁅J, J⁆ = J := by
     rw [← Subgroup.map_subtype_commutator, hJ.2.2.1, Subgroup.map_top,
       Subgroup.range_subtype]
-  have hcardB := ggTBJOmTorAux_card_centralizer Θ hΘ J
+  have hcardB := card_stabilizer_frame_eq_card_centralizer Θ hΘ J
   have hcardA : Nat.card ↥A = p ^ r := by
     rw [← Nat.card_congr Θ.toEquiv]
-    exact ggTBJOmTorAux_card_V p r
+    exact FrameBs.card_zmodFrame p r
   have hcount' : p ^ 2 * Nat.card {f : Fin r → Multiplicative (ZMod p) //
       ∀ j ∈ J, σ f * j = j * σ f} ≤ p ^ r := by
     rw [← hcardB, ← hcardA]
@@ -331,7 +285,7 @@ theorem ggTBJ_om_torus_transport {K : Type} [Field K] [Finite K] [CharP K 2] {V 
   obtain ⟨l₁, hl₁J, -, hψform₁⟩ := ggTBJOmTorAux_lift (J := J) hψσ hn₁ hform₁
   obtain ⟨l₂, hl₂J, -, hψform₂⟩ := ggTBJOmTorAux_lift (J := J) hψσ hn₂ hform₂
   obtain ⟨h₁, h₂, hw₁, hw₂, hr₁, hr₂, hne'⟩ :=
-    ggTBJOmTorAux_assemble hp hp2 (ggTBJOmTorAux_card_V p r) hA.2.1 Θ hΘ hWeyl
+    ggTBJOmTorAux_assemble hp hp2 (FrameBs.card_zmodFrame p r) hA.2.1 Θ hΘ hWeyl
       hψform₁ hψform₂ hs₁ hs₂ hfix₁ hfix₂ hne
   exact ⟨l₁, l₂, h₁, h₂, hl₁J, hl₂J, hw₁, hw₂, hr₁, hr₂, hne'⟩
 

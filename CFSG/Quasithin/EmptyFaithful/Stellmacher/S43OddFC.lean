@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddFB
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -71,13 +75,13 @@ theorem comm_Wn_Qv_le_Cmax (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Si
       · have h1 : ⁅v, q⁆ ∈ Yv β :=
           hs.comm_Vn_inf_le hA h26 hs.vα hβ' (Subgroup.commutator_mem_commutator hv hq)
         rw [commutatorElement_def] at h1
-        exact hZC (Yv_le_Zv (nbrs_symm hβ') h1)
+        exact hZC (Yv_le_Zv (S42B1.nbrs_symm hβ') h1)
     have h1 := (Cmax α).inv_mem (mem_fixer_iff.mp (hle (hWBV hw))).2
     have e : (w * q * w⁻¹ * q⁻¹)⁻¹ = q * w * q⁻¹ * w⁻¹ := by group
     rwa [e] at h1
   have hQK : Qv α ≤ K := by
     by_contra hcon
-    obtain ⟨q, hq, hqK⟩ := IsConcreteLE.not_le_iff_exists.mp hcon
+    obtain ⟨q, hq, hqK⟩ := not_le_iff_exists_mem_notMem.mp hcon
     have h2 := hs.relIndex_Qv_Qv hA h26 hs.vα hβ'
     have hqβ : q ∉ Qv β := fun h' => hqK (hK0 ⟨hq, h'⟩)
     have hconj : ∀ x ∈ stab α, q⁻¹ * (x * q * x⁻¹) ∈ K := by
@@ -126,7 +130,7 @@ theorem comm_Vn_Qv_le_Zv_of_atMostOne (hA : F53Amalgam H M S) (h26 : Hss26AAt H 
     (h : AtMostOneNoncentral α) : ⁅Vn β, Qv α⁆ ≤ Zv α := by
   have hW := hs.w17Hyp hA h26 hb
   have hZW := hs.Zv_le_Wn hA h26
-  have h1 : ⁅Vn β, Qv α⁆ ≤ Vn β := F.commutator_le_left_of_le_normalizer
+  have h1 : ⁅Vn β, Qv α⁆ ≤ Vn β := commutator_le_left_of_le_normalizer
     ((Qv_le_stab_of_mem_nbrs hA hβ).trans (stab_le_normalizer_Vn β))
   have h2 : ⁅Vn β, Qv α⁆ ≤ Cmax α :=
     (Subgroup.commutator_mono (hs.Vn_le_Wn hA h26 hβ) le_rfl).trans
@@ -139,7 +143,7 @@ theorem card_Vn_eq_of_atMostOne (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs
     (hb : 4 ≤ bMin H M) {β : Geo H M} (hβ : β ∈ nbrs α) (h : AtMostOneNoncentral α) :
     Nat.card (Vn β) = 2 ^ 6 :=
   (hs.comm_Qv_le_Zv_iff hA h26 (by omega) (Sit43.vtype_true_of_adj hs.vα hβ)
-    (nbrs_symm hβ)).mp (comm_Vn_Qv_le_Zv_of_atMostOne hA h26 hs hb hβ h)
+    (S42B1.nbrs_symm hβ)).mp (comm_Vn_Qv_le_Zv_of_atMostOne hA h26 hs hb hβ h)
 
 end Odd
 

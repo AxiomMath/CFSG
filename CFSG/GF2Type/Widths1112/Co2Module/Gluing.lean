@@ -5,6 +5,12 @@ public import CFSG.GF2Type.Widths1112.Co2Module.Matrices
 public import CFSG.Monster.GMS.Griess13.Gluing
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -18,15 +24,6 @@ open Finset
 section TwoPower
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-private theorem co2u_add_self (x : V) : x + x = 0 := by
-  have h2 : (2 : ZMod 2) = 0 := rfl
-  rw [← two_smul (ZMod 2) x, h2, zero_smul]
-
-private theorem co2u_eq_of_add_eq_zero {x y : V} (h : x + y = 0) : x = y := by
-  calc x = x + (y + y) := by rw [co2u_add_self y, add_zero]
-    _ = (x + y) + y := by rw [add_assoc]
-    _ = y := by rw [h, zero_add]
 
 private theorem co2u_exists_coeffs (W : Submodule (ZMod 2) V)
     (hW : Module.finrank (ZMod 2) W = 2) {x : V} (hx : x ∈ W) (hx0 : x ≠ 0)
@@ -59,16 +56,16 @@ theorem fixes_line_of_two_power (W : Submodule (ZMod 2) V)
   have hcases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
   have hcancel : ∀ x y : V, x + y + x = y := by
     intro x y
-    rw [add_right_comm, co2u_add_self, zero_add]
+    rw [add_right_comm, f2_add_self, zero_add]
   have hcancel2 : ∀ x y : V, x + (x + y) = y := by
     intro x y
-    rw [← add_assoc, co2u_add_self, zero_add]
+    rw [← add_assoc, f2_add_self, zero_add]
   have hpos : 0 < Module.finrank (ZMod 2) W := by rw [hW]; norm_num
   have : Module.Finite (ZMod 2) W := Module.finite_of_finrank_pos hpos
   obtain ⟨⟨y₀, hy₀⟩, hy₀ne'⟩ := Module.finrank_pos_iff_exists_ne_zero.mp hpos
   have hy₀ne : y₀ ≠ 0 := fun h => hy₀ne' (Subtype.ext h)
   have hTT : T (T y₀) = T y₀ + y₀ :=
-    co2u_eq_of_add_eq_zero (by rw [← add_assoc]; exact hT y₀ hy₀)
+    eq_of_add_eq_zero_V (by rw [← add_assoc]; exact hT y₀ hy₀)
   have hSne0 : T y₀ ≠ 0 := by
     intro h
     have h1 := hT y₀ hy₀
@@ -79,7 +76,7 @@ theorem fixes_line_of_two_power (W : Submodule (ZMod 2) V)
     intro h
     have h1 := hT y₀ hy₀
     simp only [h] at h1
-    rw [co2u_add_self y₀, zero_add] at h1
+    rw [f2_add_self y₀, zero_add] at h1
     exact hy₀ne h1
   have hTy0 : T y₀ ∈ W := hTW y₀ hy₀
   have hSx : ∀ a : ZMod 2, a • y₀ ≠ T y₀ := by
@@ -166,33 +163,15 @@ section Perfect
 
 variable {Γ : Type*} [Group Γ] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-private theorem rep_inv_apply_apply_aux (ρ : Representation (ZMod 2) Γ V) (g : Γ) (y : V) :
-    ρ g⁻¹ (ρ g y) = y := by
-  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-
-private theorem rep_apply_inv_apply_aux (ρ : Representation (ZMod 2) Γ V) (g : Γ) (y : V) :
-    ρ g (ρ g⁻¹ y) = y := by
-  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
-
 private def planeAction (ρ : Representation (ZMod 2) Γ V) (W : Submodule (ZMod 2) V)
     (P : Subgroup Γ) (hPW : ∀ p ∈ P, ∀ y ∈ W, ρ p y ∈ W) : P →* Equiv.Perm W where
   toFun p :=
     { toFun := fun y => ⟨ρ (p : Γ) y.1, hPW (p : Γ) p.2 y.1 y.2⟩
       invFun := fun y => ⟨ρ ((p : Γ)⁻¹) y.1, hPW ((p : Γ)⁻¹) (P.inv_mem p.2) y.1 y.2⟩
-      left_inv := fun y => Subtype.ext (rep_inv_apply_apply_aux ρ (p : Γ) y.1)
-      right_inv := fun y => Subtype.ext (rep_apply_inv_apply_aux ρ (p : Γ) y.1) }
+      left_inv := fun y => Subtype.ext (rep_inv_apply ρ (p : Γ) y.1)
+      right_inv := fun y => Subtype.ext (rho_apply_inv_apply ρ (p : Γ) y.1) }
   map_one' := Equiv.ext fun y => Subtype.ext (by simp)
   map_mul' p q := Equiv.ext fun y => Subtype.ext (by simp [mul_apply_eq_comp])
-
-private theorem perfect_map_trivial_of_solvable {G H : Type*} [Group G] [Group H]
-    [Group.IsSolvable H] [Group.IsPerfect G] (f : G →* H) (g : G) : f g = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hsub : Subsingleton f.range := by
-    by_contra h
-    have : Nontrivial f.range := not_subsingleton_iff_nontrivial.mp h
-    exact Group.IsPerfect.not_isSolvable f.range inferInstance
-  have h1 : (⟨f g, MonoidHom.mem_range.mpr ⟨g, rfl⟩⟩ : f.range) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val h1
 
 theorem perfect_fixes_plane (ρ : Representation (ZMod 2) Γ V) (W : Submodule (ZMod 2) V)
     (hW : Module.finrank (ZMod 2) W = 2) (P : Subgroup Γ) (hP : P ≤ ⁅P, P⁆)
@@ -210,7 +189,7 @@ theorem perfect_fixes_plane (ρ : Representation (ZMod 2) Γ V) (W : Submodule (
   have : Group.IsPerfect P :=
     Subgroup.isPerfect_iff.mpr (le_antisymm (Subgroup.commutator_le_self P) hP)
   intro p hp y hy
-  have h1 := perfect_map_trivial_of_solvable (planeAction ρ W P hPW) (⟨p, hp⟩ : P)
+  have h1 := a6grp_perfect_map_one (planeAction ρ W P hPW) (⟨p, hp⟩ : P)
   have h2 := congrArg (fun σ : Equiv.Perm W => ((σ ⟨y, hy⟩ : W) : V)) h1
   exact h2
 
@@ -302,7 +281,7 @@ theorem closure_fixes_block [FiniteDimensional (ZMod 2) V] (ρ : Representation 
         obtain ⟨hg1, hg2⟩ := hg
         refine ⟨(stabSubgroup ι w₁).inv_mem hg1, fun y hy => ?_⟩
         calc ρ g⁻¹ y = ρ g⁻¹ (ρ g y) := by rw [hg2 y hy]
-          _ = y := CFSG.Monster.GMS.Griess13.rho_inv_apply_apply ρ g y }
+          _ = y := rep_inv_apply ρ g y }
   have hKmem : ∀ g : Γ, g ∈ K ↔
       g ∈ stabSubgroup ι w₁ ∧ ∀ y ∈ LinearMap.range (eK ρ ι w₁), ρ g y = y :=
     fun g => Iff.rfl

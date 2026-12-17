@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Two
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Main8
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -87,8 +92,8 @@ theorem rank_two_cover (hK : Nat.card K = 2) (ρ : Multiplicative Z3 →* Module
     (hfixU : ∀ z : Z3, (z 0 ≠ 0 ∨ z 1 ≠ 0) → finrank K (fixOf ρ {z}) = 0 → ∀ v, G v = v) :
     ∀ v, G v = v := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
-  have h2 : ∀ v : V, v + v = 0 := two_smul_eq_zero K
+  have : CharP K 2 := charP_two_of_card_two' hK
+  have h2 : ∀ v : V, v + v = 0 := add_self_eq_zero_mod K
   set r₀ := finrank K (LinearMap.range (e0 ρ)) with hr₀def
   set r : Z3 → ℕ := fun φ => finrank K (LinearMap.range (isoP ρ φ)) with hrdef
   have hr₀ : Even r₀ := by rw [hr₀def, range_e0]; exact hp0
@@ -247,7 +252,7 @@ theorem rank_two_cover (hK : Nat.card K = 2) (ρ : Multiplicative Z3 →* Module
       have hr₀2 : finrank K (LinearMap.range (e0 ρ)) = 2 := by omega
       have hcomm_le : commSpace G ≤ LinearMap.range (e0 ρ) := by
         rintro _ ⟨w, rfl⟩
-        rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, hdecomp w]
+        rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, hdecomp w]
         exact Submodule.sub_mem _ (hGW _ ⟨w, rfl⟩) ⟨w, rfl⟩
       have hle := Submodule.finrank_mono hcomm_le
       obtain ⟨m, hm⟩ := heven
@@ -272,7 +277,7 @@ theorem rank_two_cover (hK : Nat.card K = 2) (ρ : Multiplicative Z3 →* Module
             obtain ⟨x, hx⟩ := mem_commSpace.1 hu
             refine ⟨⟨e0 ρ x, ⟨x, rfl⟩⟩, Subtype.ext ?_⟩
             change (G : V →ₗ[K] V) (e0 ρ x) - e0 ρ x = u
-            rw [LinearEquiv.coe_coe, ← hdecomp x, hx]
+            rw [LinearEquiv.coe_toLinearMap, ← hdecomp x, hx]
           have hinjf : Function.Injective f := LinearMap.injective_iff_surjective.2 hsurj
           have h1 : f ⟨w, hw⟩ = 0 := Subtype.ext (by
             change (G : V →ₗ[K] V) w - w = 0
@@ -330,10 +335,10 @@ theorem orth2_eq_one_of_inner_rank_two (hK : Nat.card K = 2)
   classical
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   have : Finite V := Module.finite_of_finite K
   have hpl : (3 : ℕ) ≠ ringChar K := by rw [ringChar_eq_two_of_card hK]; norm_num
-  have h2 : ∀ v : V, v + v = 0 := two_smul_eq_zero K
+  have h2 : ∀ v : V, v + v = 0 := add_self_eq_zero_mod K
   obtain ⟨-, -, -, hsimple, hnonab, -, -, -, -⟩ :=
     orthogonal_high_Witt_derived_quotient_and_odd_lifts hQ hT
   have hcenter : Subgroup.center (ProjOrthDerived Q) = ⊥ := by
@@ -345,7 +350,7 @@ theorem orth2_eq_one_of_inner_rank_two (hK : Nat.card K = 2)
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
   have hinj : Function.Injective
       (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_center_bot' hcenter
+    conj_injective_of_center_bot hcenter
   have hmk := mk_injective_of_card_two (Q := Q) hK
   set ι : orthDerived Q →* MulAut (ProjOrthDerived Q) :=
     (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)).comp
@@ -441,7 +446,7 @@ theorem orth2_eq_one_of_inner_rank_two (hK : Nat.card K = 2)
     have hc := commute_of_mem_localDeltaIn hg ((hmemDh (xh z)).1 (hxhD z))
     have h1 : MulAut.conj (g (QuotientGroup.mk (xh z))) =
         MulAut.conj (QuotientGroup.mk (xh z) : ProjOrthDerived Q) := by
-      rw [← mul_conj_mul_inv, ← hιapp, hc, mul_assoc, mul_inv_cancel, mul_one]
+      rw [← Fischer.mul_conj_mul_inv, ← hιapp, hc, mul_assoc, mul_inv_cancel, mul_one]
     have h2' := hinj h1
     rw [hGg] at h2'
     have h3 : G * (xh z : V ≃ₗ[K] V) * G⁻¹ = xh z := congrArg Subtype.val (hmk h2')
@@ -516,7 +521,7 @@ theorem orth2_eq_one_of_inner_rank_two (hK : Nat.card K = 2)
         (xh z : V ≃ₗ[K] V).toLinearMap + 1 := by
       ext w
       simp only [eCyc, LinearMap.add_apply, act_zero, one_apply_eq_self, act_add,
-        mul_apply_eq_comp, hact, pow_two, LinearEquiv.coe_coe]
+        mul_apply_eq_comp, hact, pow_two, LinearEquiv.coe_toLinearMap]
       abel
     have hker : LinearMap.ker (eCyc ρ z) =
         primaryComponent (xh z : V ≃ₗ[K] V).toLinearMap (cyc3 K) := by

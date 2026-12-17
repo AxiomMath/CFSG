@@ -316,7 +316,7 @@ private theorem langRatCS_orbit
       · exact hdistinct k' k hlt hk (hj'.symm.trans hj)
     have hγ' : γ ∈ componentRoots (rootCharHom b) j := by rw [hj]; exact hγ
     have hδ' : δ ∈ componentRoots (rootCharHom b) j' := by rw [hj']; exact hδ
-    exact iform_eq_zero_of_mem_componentRoots hjj' hγ' hδ'
+    exact LieType.Chevalley.iform_eq_zero_of_ne_class hjj' hγ' hδ'
 
 theorem langRatCentreSq_of_stageD
     (hB2 : LangRatSqInnerOrDet) : LangRatCentreSq := by

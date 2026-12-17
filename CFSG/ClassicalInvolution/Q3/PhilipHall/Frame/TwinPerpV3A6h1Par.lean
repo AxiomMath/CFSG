@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6h1ParWr
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6h1ParA8
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -13,7 +14,7 @@ open Certificates.AE6Par
 
 theorem zBar_d0_mul_b0 :
     zBar d0 card_d0 * zBar b0 card_b0 = zBar {2, 3, 4, 5} (by decide) := by
-  rw [zBar_eq_mk, zBar_eq_mk, zBar_eq_mk, ← map_mul, ofVec_mul_ofVec,
+  rw [zBar_eq_mk, zBar_eq_mk, zBar_eq_mk, ← map_mul, TwinPerpV3.A6e.ofVec_mul',
     show parInd d0 + parInd b0 = parInd {2, 3, 4, 5} from funext (by decide)]
 
 theorem six_eq : six = [d0, d0ᶜ, b0, b0ᶜ, {2, 3, 4, 5}, ({2, 3, 4, 5} : Finset (Fin 8))ᶜ] := by
@@ -137,7 +138,7 @@ theorem ae6ParFacts_parS0 : AE6ParFacts (aeBarOver parS0) where
     obtain ⟨A, hSA, hA8, rfl⟩ := exists_eq_aeBarOver parS0_le_alternating h1 h2
     rcases parS0_overgroups hSA hA8 with rfl | rfl | rfl | rfl
     · exact Or.inl rfl
-    · exact Or.inr (Or.inr (by rw [card_aeBarOver _ hA8, card_agl32]))
+    · exact Or.inr (Or.inr (by rw [card_aeBarOver _ hA8, TwinPerpV3.A6g.card_agl32]))
     · exact Or.inr (Or.inr (by rw [card_aeBarOver _ hA8, card_parAgl2]))
     · exact Or.inr (Or.inl aeBarOver_alternating)
   orbit X h1 h2 hX δ δ' h h' c c' hδ hδ' := by

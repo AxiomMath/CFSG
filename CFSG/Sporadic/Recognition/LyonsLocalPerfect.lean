@@ -4,6 +4,8 @@ public import CFSG.Sporadic.Recognition.LyonsLocalBasic
 public import CFSG.Sporadic.Recognition.LyonsLocalThreeA
 public import CFSG.Sporadic.Recognition.McLMultiplierCert
 public import CFSG.Sporadic.Recognition.LyonsAS4NormQuot
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -105,7 +107,7 @@ theorem orderOf_x₂Q (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) : orderO
     have hX3 : x₁ ^ 3 = 1 := S.pow₁
     have hρ : ρ (x₁ ^ k) = x2p := by rw [hH, S.rho₂]
     rw [map_zpow, S.rho₁] at hρ
-    rcases zpow_cases x1p_pow_three k with h | h | h
+    rcases zpow_eq_of_pow_three x1p_pow_three k with h | h | h
     · rw [h] at hρ; exact absurd hρ.symm (by decide)
     · rw [h] at hρ; exact absurd hρ.symm (by decide)
     · rw [h] at hρ; exact absurd hρ.symm (by decide)
@@ -115,7 +117,7 @@ theorem orderOf_x₂Q (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) : orderO
 omit [Finite G] in
 theorem rho_zpow_ne_c5p (S : LyStd ρ x₁ x₂ x₃) (k : ℤ) : ρ (x₁ ^ k) ≠ c5p := by
   rw [map_zpow, S.rho₁]
-  rcases zpow_cases x1p_pow_three k with h | h | h <;> rw [h] <;> decide
+  rcases zpow_eq_of_pow_three x1p_pow_three k with h | h | h <;> rw [h] <;> decide
 
 omit [Finite G] in
 theorem five_dvd_card_centralizer_x₂Q (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
@@ -358,7 +360,7 @@ theorem center_centralizer (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
   apply le_antisymm
   · intro c hc
     obtain ⟨hsimple, hnab, -⟩ := D.centQuot_facts S.pow₁ S.rho₁
-    have hcenQ := center_eq_bot_of_simple hsimple hnab
+    have hcenQ := sd_center_eq_bot_of_simple hsimple hnab
     have hmem : (QuotientGroup.mk c : CentQuot (x₁ : G)) ∈ Subgroup.center (CentQuot (x₁ : G)) := by
       rw [Subgroup.mem_center_iff]
       intro q
@@ -416,3 +418,84 @@ end LyData
 end Cover
 
 end CFSG.Sporadic.Recognition.LyonsSims
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.I271
+open CFSG.Blueprint
+open CFSG.Sporadic.Recognition.LyonsSims
+open Subgroup
+open Equiv
+variable {G : Type} [Group G] [Finite G] {t : G} {ρ : ↥(centralizer ({t} : Set G)) →* Perm (Fin 11)} {x₁ : ↥(centralizer ({t} : Set G))} {x₂ : ↥(centralizer ({t} : Set G))} {x₃ : ↥(centralizer ({t} : Set G))}
+
+public theorem tabLy_centerQuot (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
+    Nonempty (↥(centralizer ({(x₁ : G)} : Set G)) ⧸
+      Subgroup.center ↥(centralizer ({(x₁ : G)} : Set G)) ≃* NativeSporadic.McL) := by
+  obtain ⟨eM⟩ := D.centQuot_mcl S.pow₁ S.rho₁
+  exact ⟨(QuotientGroup.quotientMulEquivOfEq (D.center_centralizer S)).trans eM⟩
+
+end CFSG.HardMathSupport.Dickson.I271
+
+namespace CFSG.Sporadic.LyI301
+open Equiv
+open Equiv.Perm
+open Subgroup
+open CFSG.Sporadic.Recognition.LyonsSims
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G] {t : G} {ρ : ↥(centralizer ({t} : Set G)) →* Perm (Fin 11)} {x₁ : ↥(centralizer ({t} : Set G))} {x₂ : ↥(centralizer ({t} : Set G))} {x₃ : ↥(centralizer ({t} : Set G))}
+
+public theorem isQuasisimple_centralizer (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
+    CFSG.Open.IsQuasisimple ↥(centralizer ({(x₁ : G)} : Set G)) := by
+  refine ⟨(D.isPerfect_centralizer S).commutator_eq_top, ?_⟩
+  obtain ⟨hsimple, -, -⟩ := D.centQuot_facts S.pow₁ S.rho₁
+  have := hsimple
+  exact MulEquiv.isSimpleGroup (QuotientGroup.quotientMulEquivOfEq (D.center_centralizer S))
+
+end CFSG.Sporadic.LyI301
+
+namespace CFSG.OddStandard.Solomon75
+
+public theorem cn_fixed_M11
+    {Q : Type} [Group Q]
+    (e : Q ≃* Blueprint.NativeSporadic.McL) (α : MulAut Q) (hα2 : α * α = 1)
+    (hout : ¬ ∃ g : Q, α = MulAut.conj g) :
+    Nonempty (↥(CFSG.Sporadic.Recognition.McLAS.fixedSubgroup α) ≃*
+      ↥Blueprint.NativeSporadic.M11) := by
+  set σ : MulAut Blueprint.NativeSporadic.McL := (e.symm.trans α).trans e with hσ
+  have hσapp : ∀ y, σ (e y) = e (α y) := fun y => by
+    rw [hσ]
+    simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
+  have hin : σ ∉ ComponentClassification.OuterAutomorphisms.inner Blueprint.NativeSporadic.McL := by
+    rintro ⟨g, hg⟩
+    apply hout
+    refine ⟨e.symm g, ?_⟩
+    ext y
+    have h1 := congrArg (fun φ : MulAut Blueprint.NativeSporadic.McL => φ (e y)) hg
+    simp only [MulAut.conj_apply] at h1
+    rw [hσapp] at h1
+    rw [MulAut.conj_apply]
+    apply e.injective
+    rw [← h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
+  have hσ2 : orderOf σ = 2 := by
+    refine orderOf_eq_prime ?_ ?_
+    · ext x
+      obtain ⟨y, rfl⟩ := e.surjective x
+      have h1 : α (α y) = y := by
+        rw [← MulAut.mul_apply, hα2, MulAut.one_apply]
+      rw [pow_two, MulAut.mul_apply, hσapp, hσapp, h1, MulAut.one_apply]
+    · intro h
+      apply hin
+      rw [h]
+      exact one_mem _
+  obtain ⟨eM⟩ :=
+    (CFSG.Sporadic.Recognition.McLAS.mcl_outer_involutions_of_certificate).2.2 σ hσ2 hin
+  have hiff : ∀ y : Q, y ∈ CFSG.Sporadic.Recognition.McLAS.fixedSubgroup α ↔
+      e y ∈ CFSG.Sporadic.Recognition.McLAS.mclFixed σ := fun y =>
+    (cn_mem_fixedSubgroup _ y).trans ((cn_fixed_iff e α σ hσapp y).trans
+      (cn_mem_mclFixed σ (e y)).symm)
+  refine ⟨MulEquiv.trans (MulEquiv.mk' (e.toEquiv.subtypeEquiv hiff) fun x y => ?_) eM⟩
+  apply Subtype.ext
+  simp only [Equiv.subtypeEquiv_apply, Subgroup.coe_mul]
+  exact map_mul e _ _
+
+end CFSG.OddStandard.Solomon75

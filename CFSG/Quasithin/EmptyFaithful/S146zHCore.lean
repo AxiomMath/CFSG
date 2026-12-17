@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zHRank
 public import CFSG.Quasithin.EmptyFaithful.S146zHOfour
 public import CFSG.Quasithin.EmptyFaithful.S146zHFix
 public import CFSG.Quasithin.EmptyFaithful.S146zHNon
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -35,7 +37,7 @@ theorem IsDecP.case13One_of_tv (S : Setting146 G T M) {PQ : Subgroup G} (hred : 
   have hHU : H ≤ Subgroup.normalizer (conjClosure (VZ T M) H : Set G) :=
     le_normalizer_conjClosure _ _
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) H) := S.lemma_14_5_15_two hH
-  have hUp : IsPGroup 2 (conjClosure (VZ T M) H) := isPGroup_of_isElemAbelian hUab
+  have hUp : IsPGroup 2 (conjClosure (VZ T M) H) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
   have hH₁H : H₁ ≤ H := h.le₁.trans h.le
   have hH₂H : H₂ ≤ H := h.le₂.trans h.le
   have hi₁ : uHi T M H H₁ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure hH₁H
@@ -44,7 +46,7 @@ theorem IsDecP.case13One_of_tv (S : Setting146 G T M) {PQ : Subgroup G} (hred : 
   have hUgab : IsElemAbelian 2 (conjSub g⁻¹ (conjClosure (VZ T M) H)) := isElemAbelian_conjSub hUab
   have hZgU : conjSub g⁻¹ (quasithinOmegaOneCenter T) ≤ conjClosure (VZ T M) H := by
     rw [← tv.comm, Subgroup.commutator_comm]
-    exact S145.commutator_le_of_le_normalizer (hUgH.trans hHU)
+    exact commutator_le_left_of_le_normalizer (hUgH.trans hHU)
   obtain ⟨c', hc'1, hc'u⟩ := (Nat.card_eq_two_iff' (1 : ↥(conjSub g⁻¹ (quasithinOmegaOneCenter T)))).mp
     tv.card
   have hcU : (c' : G) ∈ conjClosure (VZ T M) H := hZgU c'.2
@@ -80,7 +82,7 @@ theorem IsDecP.case13One_of_tv (S : Setting146 G T M) {PQ : Subgroup G} (hred : 
     have h1 : φ (a ^ p) = 1 := by rw [map_pow, ha]; exact DihedralGroup.r_one_pow_n
     simpa using (hker _).mp h1
   have hαinv : conjSub (a : G) (uHi T M H H₁) = uHi T M H H₁ :=
-    conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred (h.le₁ a.2))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred (h.le₁ a.2))
   have hαW : ∀ w ∈ Wsub h91 (uHi T M H H₁), rhoH h91 ⟨(a : G), haH⟩ w ∈ Wsub h91 (uHi T M H H₁) :=
     fun w hw => rhoH_mem_Wsub h91 ⟨(a : G), haH⟩ hi₁ hαinv hw
   have hfixα : ∀ w ∈ Wsub h91 (uHi T M H H₁), rhoH h91 ⟨(a : G), haH⟩ w = w → w = 1 :=
@@ -189,7 +191,7 @@ theorem IsDecP.case13One_of_tv (S : Setting146 G T M) {PQ : Subgroup G} (hred : 
     have h1 : Nat.card (Wsub h91 (uHi T M H H₁)) =
         (quasithinOmegaOneCenter T).relIndex (uHi T M H H₁) := by
       rw [card_Wsub h91 hi₁]
-      exact card_tildeOf_eq_relIndex hZ₁ (hi₁.trans hUZ)
+      exact S146zU.UF3.card_tildeOf_relIndex hZ₁ (hi₁.trans hUZ)
     have h2 := HypF98.relIndex_eq_two_pow_mIdx (Y := quasithinOmegaOneCenter T) (hUp.to_le hi₁)
     rw [← h1, hcard] at h2
     have h3 : (2 : ℕ) ^ mIdx (uHi T M H H₁) (quasithinOmegaOneCenter T) = 2 ^ 2 := by
@@ -204,7 +206,7 @@ theorem IsDecP.case13One_of_tv (S : Setting146 G T M) {PQ : Subgroup G} (hred : 
     rw [e]
     exact (quasithinOmegaOneCenter T).inv_mem h1
   · intro x hx
-    exact ⟨hUgH hx, mem_normalizer_of_conjSub_eq (hns x hx).2⟩
+    exact ⟨hUgH hx, SBc13.mem_normalizer_of_conjSub_eq_self (hns x hx).2⟩
 
 end Core
 

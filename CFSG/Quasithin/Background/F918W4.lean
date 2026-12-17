@@ -16,7 +16,7 @@ private theorem transK_eq (a f : Nat) :
       Nat.xor 1 (fmul (kent a 4) (kent f 4)) * 2 ^ 16 := by
   have e : ∀ x y : Nat, fmul (kent a x) (kent f y) < 4 := fun x y => by
     unfold fmul
-    exact smul_lt4 _ (kent_lt4 _ _) _ (kent_lt4 _ _)
+    exact smul_lt_four _ (kent_lt _ _) _ (kent_lt _ _)
   have ex : ∀ x y : Nat, Nat.xor 1 (fmul (kent a x) (kent f y)) < 4 := fun x y =>
     Nat.xor_lt_two_pow (n := 2) (by norm_num) (e x y)
   have h0 := ex 0 0
@@ -38,7 +38,7 @@ private theorem kent_transK (a f i j : Nat) (hi : i < 3) (hj : j < 3) :
         fmul (kent a (2 * i)) (kent f (2 * j)) := by
   have e : ∀ x y : Nat, fmul (kent a x) (kent f y) < 4 := fun x y => by
     unfold fmul
-    exact smul_lt4 _ (kent_lt4 _ _) _ (kent_lt4 _ _)
+    exact smul_lt_four _ (kent_lt _ _) _ (kent_lt _ _)
   have ex : ∀ x y : Nat, Nat.xor 1 (fmul (kent a x) (kent f y)) < 4 := fun x y =>
     Nat.xor_lt_two_pow (n := 2) (by norm_num) (e x y)
   have h0 := ex 0 0
@@ -57,7 +57,7 @@ private theorem kent_transK (a f i j : Nat) (hi : i < 3) (hj : j < 3) :
 private theorem transK_lt (a f : Nat) : transK a f < 2 ^ 18 := by
   have e : ∀ x y : Nat, fmul (kent a x) (kent f y) < 4 := fun x y => by
     unfold fmul
-    exact smul_lt4 _ (kent_lt4 _ _) _ (kent_lt4 _ _)
+    exact smul_lt_four _ (kent_lt _ _) _ (kent_lt _ _)
   have ex : ∀ x y : Nat, Nat.xor 1 (fmul (kent a x) (kent f y)) < 4 := fun x y =>
     Nat.xor_lt_two_pow (n := 2) (by norm_num) (e x y)
   have h0 := ex 0 0
@@ -95,7 +95,7 @@ theorem exists_vecMulVec_of_sq_zero {K : Type} [Field K] {N : Matrix (Fin 3) (Fi
   classical
   set f : (Fin 3 → K) →ₗ[K] (Fin 3 → K) := Matrix.toLin' N with hf
   have hff : f ∘ₗ f = 0 := by
-    rw [hf, ← Matrix.toLin'_mul, hN, map_zero]
+    rw [hf, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN, Matrix.mulVecLin_zero]
   have hle : LinearMap.range f ≤ LinearMap.ker f := by
     rw [LinearMap.range_le_ker_iff]
     exact hff
@@ -122,7 +122,7 @@ theorem exists_vecMulVec_of_sq_zero {K : Type} [Field K] {N : Matrix (Fin 3) (Fi
     obtain ⟨c, hc⟩ := hv ⟨f (Pi.single s 1), hmem⟩
     refine ⟨c, fun r => ?_⟩
     have := congrArg (fun w : LinearMap.range f => (w : Fin 3 → K) r) hc
-    simpa [hf, Matrix.toLin'_apply] using this.symm
+    simpa [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this.symm
   choose c hc using hcol
   have hvne : (v : Fin 3 → K) ≠ 0 := fun h => hv0 (Subtype.ext h)
   have hNeq : N = Matrix.vecMulVec (v : Fin 3 → K) c := by

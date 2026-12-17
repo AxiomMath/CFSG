@@ -20,16 +20,16 @@ theorem trace_eq_of_sq_scalar (h2 : (2 : K) ≠ 0) (a : Matrix ι ι K) (l : K) 
     rw [hPdef, Matrix.smul_mulVec, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec]
   have hP : LinearMap.IsProj (eig a l) (Matrix.toLin' P) := by
     refine ⟨fun x => ?_, fun x hx => ?_⟩
-    · rw [Matrix.toLin'_apply, hPx, mem_eig]
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hPx, mem_eig]
       simp only [Matrix.mulVec_smul, Matrix.mulVec_add, haa]
       funext i
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       field_simp
       ring
-    · rw [Matrix.toLin'_apply, hPx, mem_eig.1 hx, smul_smul l⁻¹ l, inv_mul_cancel₀ hl0, one_smul,
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hPx, mem_eig.1 hx, smul_smul l⁻¹ l, inv_mul_cancel₀ hl0, one_smul,
         ← two_smul K x, smul_smul, inv_mul_cancel₀ h2, one_smul]
   have h1 := hP.trace
-  rw [Matrix.trace_toLin'_eq, hPdef, Matrix.trace_smul, Matrix.trace_add, Matrix.trace_smul,
+  rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq, hPdef, Matrix.trace_smul, Matrix.trace_add, Matrix.trace_smul,
     Matrix.trace_one, smul_eq_mul, smul_eq_mul] at h1
   field_simp at h1
   linear_combination h1

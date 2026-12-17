@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.LocalRank
 public import CFSG.LocalAnalysis.LargeEvenClassification.SubgroupTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -47,7 +49,7 @@ theorem parent_le_weak_core {Ambient : Type groupUniverse} [Group Ambient] [Fini
     {prime : ℕ} (hprime : 1 < prime) (Parent : Subgroup Ambient) (hrank : 3 ≤ pRank prime Parent) :
     Parent ≤ weakTwoGeneratedPCore prime Parent := by
   have heligible : weakPCoreEligible prime Parent Parent :=
-    ⟨le_rfl, by omega, hrank.trans (pRank_mono hprime le_sup_left)⟩
+    ⟨le_rfl, by omega, hrank.trans (GH74.Uniqueness.SU.SU1.pRank_mono hprime le_sup_left)⟩
   exact Subgroup.le_normalizer.trans (eligible_normalizer_le_weak_core Parent Parent heligible)
 
 theorem elementary_normalizer_le_weak_core {Ambient : Type groupUniverse} [Group Ambient]
@@ -64,7 +66,7 @@ theorem elementary_normalizer_le_weak_core {Ambient : Type groupUniverse} [Group
     intro other hother
     exact congrArg (fun entry : Elementary => entry.val)
       (@mul_comm' Elementary _ helementary.1 ⟨other, hcandidateLe hother⟩ ⟨element, helement⟩)
-  exact helementaryRank.trans (pRank_mono hprime
+  exact helementaryRank.trans (GH74.Uniqueness.SU.SU1.pRank_mono hprime
     ((le_inf helementaryLe hcentralizer).trans le_sup_right))
 
 theorem weakPCoreEligible_map {Ambient : Type groupUniverse} [Group Ambient] [Finite Ambient]
@@ -74,7 +76,7 @@ theorem weakPCoreEligible_map {Ambient : Type groupUniverse} [Group Ambient] [Fi
       weakPCoreEligible prime Parent Candidate := by
   unfold weakPCoreEligible
   rw [Subgroup.map_le_map_iff_of_injective coordinates.injective,
-    pRank_map_mulEquiv hprime coordinates Candidate, ← centralizer_map_mulEquiv coordinates Candidate,
+    pRank_map_mulEquiv hprime coordinates Candidate, ← map_centralizer_tri coordinates Candidate,
     ← Subgroup.map_inf _ _ _ coordinates.injective, ← Subgroup.map_sup,
     pRank_map_mulEquiv hprime coordinates]
 

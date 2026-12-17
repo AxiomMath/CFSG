@@ -15,12 +15,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem burnsideB610_le_of_subnormal {A B : Subgroup G} (h : IsSubnormal A B) : A ≤ B := by
-  induction h with
-  | refl A => exact le_rfl
-  | @step A M B hAM _ _ ih => exact hAM.trans ih
-
-omit [Finite G] in
 theorem burnsideB610_convI_mem_normalizer {V Y : Subgroup G} (hV : IsElemAbelian 2 V) {g : G}
     (hg : g ∈ Subgroup.normalizer (V : Set G)) (hgY : g ∈ Subgroup.normalizer (Y : Set G)) :
     convI hV ⟨g, hg⟩ ∈ Subgroup.normalizer (autI hV Y : Set (MulAut (IntMod V hV))) := by
@@ -51,7 +45,7 @@ theorem burnsideB610_case_ge_two (hcomp : burnsideB610_CompFamTarget) {H T M V L
   classical
   have hHN : H ≤ Subgroup.normalizer (V : Set G) := hred.2.1
   have hT := hMP.isSylow
-  have hLH : L ≤ H := burnsideB610_le_of_subnormal hL
+  have hLH : L ≤ H := LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hL
   have hLN : L ≤ Subgroup.normalizer (V : Set G) := hLH.trans hHN
   obtain ⟨F, _, _, hFc, ⟨D⟩⟩ := exists_natData hn hnat
   have : CharP F 2 := charP_of_card_eq_prime_pow hFc
@@ -95,7 +89,7 @@ theorem burnsideB610_case_ge_two (hcomp : burnsideB610_CompFamTarget) {H T M V L
       (B2F.isPGroup_autI hV (hT.2.1.to_le hST) hSN).to_le inf_le_left
     have hYL : autI hV (baum T) ⊓ autI hV L ≤ autI hV L := inf_le_right
     have hBY : autI hV B ≤ autI hV (baum T) ⊓ autI hV L :=
-      le_inf (autI_mono hV (hBJ.trans (B2F.thompsonJ_le_baum T)))
+      le_inf (autI_mono hV (hBJ.trans (C5.thompsonJ_le_baum' T)))
         ((autI_mono hV hBX).trans hX₀aut.le)
     have hle := D.card_le_of_isPGroup hV hLN hYL hY2
     have hge : Nat.card F ≤ Nat.card ↥(autI hV (baum T) ⊓ autI hV L) := by

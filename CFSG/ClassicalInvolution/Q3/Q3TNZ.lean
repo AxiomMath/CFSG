@@ -10,8 +10,6 @@ public import CFSG.ClassicalInvolution.Balance.LocalBalance.Normalizes
 public import CFSG.RankThree.Coprime.ThompsonElementaryComplement
 public import CFSG.ClassicalInvolution.Generic.StepDefs
 public import CFSG.ClassicalInvolution.Q3.Step
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinConvention
@@ -28,6 +26,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -86,13 +85,6 @@ theorem eq_bot_of_inf_centralizer_eq_bot {A : Subgroup Y} (hA : IsPGroup 2 A) {t
   have h := Balance.LocalBalance.even_card_inf_centralizer_of_even ht htA hev
   rw [hfix, Subgroup.card_bot] at h
   exact Nat.not_even_one h
-
-omit [Finite Y] in
-theorem isPGroup_zpowers_of_pow_eq_one {p k : ℕ} (hp : p.Prime) {g : Y} (hg : g ^ p ^ k = 1) :
-    IsPGroup p (Subgroup.zpowers g) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp (orderOf_dvd_of_pow_eq_one hg)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
 
 theorem le_centralizer_center_layerOrbit (hO : classicalInvolutionOddCore Y = ⊥) {z : Y}
     {L : Subgroup Y} (hz : IsClassicalMember3 L z) {T : Subgroup Y} (hTL : T ⊔ L = ⊤)
@@ -202,7 +194,7 @@ theorem inf_centralizer_le_center (hO : classicalInvolutionOddCore Y = ⊥) {z :
     by_cases heq : conjSub l T = T
     · rw [heq] at hy
       exact Subgroup.mem_centralizer_iff.mp ha.2 y hy
-    · exact commute_of_ne_isComponent (isComponent_map_mulEquiv (MulAut.conj l) hTc) hTc heq hy
+    · exact LocalAnalysis.GLTheoremA.commute_of_comp_ne (isComponent_map_mulEquiv (MulAut.conj l) hTc) hTc heq hy
         ha.1
   have haZ : a ∈ layerOrbit L T ⊓ Subgroup.centralizer (layerOrbit L T : Set Y) :=
     ⟨le_layerOrbit ha.1, Subgroup.mem_centralizer_iff.mpr fun h hh =>

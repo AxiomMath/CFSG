@@ -150,3 +150,11 @@ theorem S_CorZD_of_no_setup
   S_CorZD_of_S_ZD_gen (S_ZD_gen_of_no_setup H)
 
 end CFSG.GH74.Uniqueness
+
+end
+
+namespace CFSG.GH74.Uniqueness.Sec128
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
+
+end CFSG.GH74.Uniqueness.Sec128

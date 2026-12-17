@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78.Sp4Transport
 public import CFSG.CGT.PushingUpLit.A78.Sp4SL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

@@ -26,21 +26,8 @@ variable {G : Type} [Group G]
   map_one' := by ext r; simp
   map_mul' := fun k k' => by ext r; simp [mul_assoc]
 
-theorem conj_mem_blockU {X : Subgroup G} {x : G} (hx : x ∈ X) {w : G} (hw : w ∈ blockU X) :
-    x * w * x⁻¹ ∈ blockU X :=
-  (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_right (blockQ X) X hx) w).mp
-    hw
-
-theorem mem_pCore_iff {X : Subgroup G} (x : ↥X) :
-    x ∈ CFSG.pCore 2 ↥X ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 X := by
-  constructor
-  · intro h
-    exact ⟨x, h, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    rwa [← Subtype.ext hyx]
-
 @[expose] def actX (X : Subgroup G) : ↥X →* MulAut ↥(blockU X) :=
-  conjOn (K := X) (R := blockU X) fun _ hx _ hw => conj_mem_blockU hx hw
+  conjOn (K := X) (R := blockU X) fun _ hx _ hw => CGT.Foote82.TildeULin.conj_mem_blockU_of_mem hx hw
 
 theorem actX_apply {X : Subgroup G} (x : ↥X) (w : ↥(blockU X)) :
     ((actX X x w : ↥(blockU X)) : G) = (x : G) * w * (x : G)⁻¹ := rfl
@@ -101,7 +88,7 @@ theorem pCore_le_ker_actX (S : Setting G M X) : CFSG.pCore 2 ↥X ≤ (actX X).k
   intro y hy
   rw [MonoidHom.mem_ker]
   ext w
-  rw [actX_apply, MulAut.one_apply, S.Y_comm_W ((mem_pCore_iff y).mp hy) w.2,
+  rw [actX_apply, MulAut.one_apply, S.Y_comm_W ((Quasithin.szN4_mem_pCore_iff y).mp hy) w.2,
     mul_inv_cancel_right]
 
 @[expose] noncomputable def phi (S : Setting G M X) :
@@ -255,7 +242,7 @@ theorem invariant_char_trivial (χ : ↥(blockU X) →* Multiplicative (ZMod 2))
   have hle : ⁅blockU X, X⁆ ≤ χ.ker.map (blockU X).subtype := by
     rw [Subgroup.commutator_le]
     intro w hw x hx
-    have hw' : x * w⁻¹ * x⁻¹ ∈ blockU X := conj_mem_blockU hx ((blockU X).inv_mem hw)
+    have hw' : x * w⁻¹ * x⁻¹ ∈ blockU X := CGT.Foote82.TildeULin.conj_mem_blockU_of_mem hx ((blockU X).inv_mem hw)
     refine ⟨⟨w, hw⟩ * ⟨x * w⁻¹ * x⁻¹, hw'⟩, ?_, ?_⟩
     · rw [SetLike.mem_coe, MonoidHom.mem_ker, map_mul]
       have e : (⟨x * w⁻¹ * x⁻¹, hw'⟩ : ↥(blockU X)) =
@@ -379,7 +366,7 @@ theorem comm_Y_eq_one {m : G} (hmW : ∀ w ∈ blockU X, m * w * m⁻¹ = w)
     rw [blockU, Subgroup.commutator_comm]
     exact Subgroup.commutator_mem_commutator hx hy
   have hyc : x * y * x⁻¹ ∈ blockQ X := S.xnorm.Y_normalized (S.le hx) hy
-  have hxv : x * ⁅m, y⁆ * x⁻¹ ∈ blockU X := conj_mem_blockU hx hv
+  have hxv : x * ⁅m, y⁆ * x⁻¹ ∈ blockU X := CGT.Foote82.TildeULin.conj_mem_blockU_of_mem hx hv
   have e1 : ⁅m, x * y * x⁻¹⁆ = x * ⁅m, y⁆ * x⁻¹ := by
     have hc1 : ⁅m, x⁆ * (x * ⁅m, y⁆ * x⁻¹) = (x * ⁅m, y⁆ * x⁻¹) * ⁅m, x⁆ := S.W_comm hu hxv
     have hc2 : ⁅m, x⁆ * (x * y * x⁻¹) = (x * y * x⁻¹) * ⁅m, x⁆ := (S.Y_comm_W hyc hu).symm
@@ -420,7 +407,7 @@ theorem exists_inv_mul_mem_centralizer {m : G} (hmW : ∀ w ∈ blockU X, m * w 
   have hc0Y : ∀ a b : ↥X, b ∈ CFSG.pCore 2 ↥X → c0 (a * b) = c0 a := by
     intro a b hb
     rw [hc0mul]
-    have hb1 : c0 b = 1 := Subtype.ext (S.comm_Y_eq_one hmW hmY ((mem_pCore_iff b).mp hb))
+    have hb1 : c0 b = 1 := Subtype.ext (S.comm_Y_eq_one hmW hmY ((Quasithin.szN4_mem_pCore_iff b).mp hb))
     rw [hb1, map_one, mul_one]
   let c : ↥X ⧸ CFSG.pCore 2 ↥X → ↥(blockU X) := fun γ =>
     Quotient.liftOn' γ c0 (fun a b hab => by
@@ -467,7 +454,7 @@ theorem conj_eq_of_mem_Q {q : G} (hq : q ∈ CFSG.Open.pCoreOf 2 M) {w : G} (hw 
       have hy : ⁅q, (x : G)⁆ ∈ blockQ X := S.xnorm.commutator_Q_X_le_Y hq x.2
       have hqu : q * (u : G) * q⁻¹ ∈ blockU X := S.M_normalizes_W hqM u.2
       have hxqu : (x : G) * (q * (u : G) * q⁻¹) * (x : G)⁻¹ ∈ blockU X :=
-        conj_mem_blockU x.2 hqu
+        CGT.Foote82.TildeULin.conj_mem_blockU_of_mem x.2 hqu
       have hc := S.Y_comm_W hy hxqu
       have e : q * ((x : G) * (u : G) * (x : G)⁻¹) * q⁻¹ =
           ⁅q, (x : G)⁆ * ((x : G) * (q * (u : G) * q⁻¹) * (x : G)⁻¹) * ⁅q, (x : G)⁆⁻¹ := by
@@ -550,7 +537,7 @@ theorem exists_of_pi_eq_one {m : ↥M} (hm : S.pi m = 1) :
     have h2 : (m * ⟨x, S.le hx⟩ * m⁻¹ : ↥M) = ⟨(m : G) * x * (m : G)⁻¹, S.le hxX⟩ :=
       Subtype.ext rfl
     rw [h2, S.pi_of_mem_X hxX, S.pi_of_mem_X hx, QuotientGroup.eq] at h1
-    have h3 := (mem_pCore_iff _).mp h1
+    have h3 := (Quasithin.szN4_mem_pCore_iff _).mp h1
     simp only [InvMemClass.coe_inv, Subgroup.coe_mul] at h3
     have h4 : x * ((m : G) * x * (m : G)⁻¹)⁻¹ ∈ blockQ X := by
       have h6 := S.xnorm.Y_normalized (S.le hx) h3

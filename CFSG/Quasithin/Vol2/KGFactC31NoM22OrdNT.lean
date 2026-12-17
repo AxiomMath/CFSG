@@ -4,6 +4,7 @@ public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,26 +16,6 @@ theorem kgC31Ord_two_pow_mod_eleven (f : ℕ) : 2 ^ f % 11 = 2 ^ (f % 10) % 11 :
   have hf : 2 ^ f = (2 ^ 10) ^ (f / 10) * 2 ^ (f % 10) := by
     rw [← pow_mul, ← pow_add, Nat.div_add_mod]
   have h := hpow.mul_right (2 ^ (f % 10))
-  rw [one_mul] at h
-  rw [hf]
-  exact h
-
-theorem kgC31Ord_two_pow_mod_five (f : ℕ) : 2 ^ f % 5 = 2 ^ (f % 4) % 5 := by
-  have h4 : 2 ^ 4 ≡ 1 [MOD 5] := by decide
-  have hpow : (2 ^ 4) ^ (f / 4) ≡ 1 [MOD 5] := by simpa using h4.pow (f / 4)
-  have hf : 2 ^ f = (2 ^ 4) ^ (f / 4) * 2 ^ (f % 4) := by
-    rw [← pow_mul, ← pow_add, Nat.div_add_mod]
-  have h := hpow.mul_right (2 ^ (f % 4))
-  rw [one_mul] at h
-  rw [hf]
-  exact h
-
-theorem kgC31Ord_two_pow_mod_seven (f : ℕ) : 2 ^ f % 7 = 2 ^ (f % 3) % 7 := by
-  have h3 : 2 ^ 3 ≡ 1 [MOD 7] := by decide
-  have hpow : (2 ^ 3) ^ (f / 3) ≡ 1 [MOD 7] := by simpa using h3.pow (f / 3)
-  have hf : 2 ^ f = (2 ^ 3) ^ (f / 3) * 2 ^ (f % 3) := by
-    rw [← pow_mul, ← pow_add, Nat.div_add_mod]
-  have h := hpow.mul_right (2 ^ (f % 3))
   rw [one_mul] at h
   rw [hf]
   exact h
@@ -101,7 +82,7 @@ theorem kgC31Ord_two_dvd_of_five_dvd_pow_six (f : ℕ) (h : 5 ∣ (2 ^ f) ^ 6 - 
   have hpos : 0 < (2 ^ f) ^ 6 := by positivity
   have h1 : (2 ^ f) ^ 6 % 5 = 1 := by omega
   have h2 : (2 ^ f) ^ 6 % 5 = (2 ^ f % 5) ^ 6 % 5 := Nat.pow_mod _ _ _
-  rw [kgC31Ord_two_pow_mod_five f] at h2
+  rw [two_pow_mod_five f] at h2
   have key : ∀ r, r < 4 → (2 ^ r % 5) ^ 6 % 5 = 1 → r % 2 = 0 := by decide
   have hr := key (f % 4) (Nat.mod_lt _ (by norm_num)) (by rw [← h2, h1])
   omega
@@ -110,7 +91,7 @@ theorem kgC31Ord_two_dvd_of_five_dvd_pow_two (f : ℕ) (h : 5 ∣ (2 ^ f) ^ 2 - 
   have hpos : 0 < (2 ^ f) ^ 2 := by positivity
   have h1 : (2 ^ f) ^ 2 % 5 = 1 := by omega
   have h2 : (2 ^ f) ^ 2 % 5 = (2 ^ f % 5) ^ 2 % 5 := Nat.pow_mod _ _ _
-  rw [kgC31Ord_two_pow_mod_five f] at h2
+  rw [two_pow_mod_five f] at h2
   have key : ∀ r, r < 4 → (2 ^ r % 5) ^ 2 % 5 = 1 → r % 2 = 0 := by decide
   have hr := key (f % 4) (Nat.mod_lt _ (by norm_num)) (by rw [← h2, h1])
   omega
@@ -120,7 +101,7 @@ theorem kgC31Ord_three_dvd_of_seven_dvd_pow_four_sub_one (f : ℕ) (h : 7 ∣ (2
   have hpos : 0 < (2 ^ f) ^ 4 := by positivity
   have h1 : (2 ^ f) ^ 4 % 7 = 1 := by omega
   have h2 : (2 ^ f) ^ 4 % 7 = (2 ^ f % 7) ^ 4 % 7 := Nat.pow_mod _ _ _
-  rw [kgC31Ord_two_pow_mod_seven f] at h2
+  rw [ggA8Nbr_two_pow_mod_seven f] at h2
   have key : ∀ r, r < 3 → (2 ^ r % 7) ^ 4 % 7 = 1 → r % 3 = 0 := by decide
   have hr := key (f % 3) (Nat.mod_lt _ (by norm_num)) (by rw [← h2, h1])
   omega
@@ -129,7 +110,7 @@ theorem kgC31Ord_three_dvd_of_seven_dvd_two_pow_sub_one (f : ℕ) (h : 7 ∣ 2 ^
     3 ∣ f := by
   have hpos : 0 < 2 ^ f := by positivity
   have h1 : 2 ^ f % 7 = 1 := by omega
-  rw [kgC31Ord_two_pow_mod_seven f] at h1
+  rw [ggA8Nbr_two_pow_mod_seven f] at h1
   have key : ∀ r, r < 3 → 2 ^ r % 7 = 1 → r % 3 = 0 := by decide
   have hr := key (f % 3) (Nat.mod_lt _ (by norm_num)) h1
   omega
@@ -152,7 +133,7 @@ theorem kgC31Ord_not_five_dvd_pow_eight_add (f : ℕ) :
     (((Nat.mod_modEq _ _).pow 8).add ((Nat.mod_modEq _ _).pow 4)).add_right 1
   have e' : ((2 ^ f % 5) ^ 8 + (2 ^ f % 5) ^ 4 + 1) % 5
       = ((2 ^ f) ^ 8 + (2 ^ f) ^ 4 + 1) % 5 := e
-  rw [Nat.mod_eq_zero_of_dvd h, kgC31Ord_two_pow_mod_five f] at e'
+  rw [Nat.mod_eq_zero_of_dvd h, two_pow_mod_five f] at e'
   have key : ∀ r, r < 4 → ((2 ^ r % 5) ^ 8 + (2 ^ r % 5) ^ 4 + 1) % 5 ≠ 0 := by decide
   exact key (f % 4) (Nat.mod_lt _ (by norm_num)) e'
 
@@ -161,7 +142,7 @@ theorem kgC31Ord_not_seven_dvd_pow_six_add_one (f : ℕ) : ¬ 7 ∣ (2 ^ f) ^ 6 
   have e : (2 ^ f % 7) ^ 6 + 1 ≡ (2 ^ f) ^ 6 + 1 [MOD 7] :=
     ((Nat.mod_modEq _ _).pow 6).add_right 1
   have e' : ((2 ^ f % 7) ^ 6 + 1) % 7 = ((2 ^ f) ^ 6 + 1) % 7 := e
-  rw [Nat.mod_eq_zero_of_dvd h, kgC31Ord_two_pow_mod_seven f] at e'
+  rw [Nat.mod_eq_zero_of_dvd h, ggA8Nbr_two_pow_mod_seven f] at e'
   have key : ∀ r, r < 3 → ((2 ^ r % 7) ^ 6 + 1) % 7 ≠ 0 := by decide
   exact key (f % 3) (Nat.mod_lt _ (by norm_num)) e'
 
@@ -170,7 +151,7 @@ theorem kgC31Ord_not_seven_dvd_pow_three_add_one (f : ℕ) : ¬ 7 ∣ (2 ^ f) ^ 
   have e : (2 ^ f % 7) ^ 3 + 1 ≡ (2 ^ f) ^ 3 + 1 [MOD 7] :=
     ((Nat.mod_modEq _ _).pow 3).add_right 1
   have e' : ((2 ^ f % 7) ^ 3 + 1) % 7 = ((2 ^ f) ^ 3 + 1) % 7 := e
-  rw [Nat.mod_eq_zero_of_dvd h, kgC31Ord_two_pow_mod_seven f] at e'
+  rw [Nat.mod_eq_zero_of_dvd h, ggA8Nbr_two_pow_mod_seven f] at e'
   have key : ∀ r, r < 3 → ((2 ^ r % 7) ^ 3 + 1) % 7 ≠ 0 := by decide
   exact key (f % 3) (Nat.mod_lt _ (by norm_num)) e'
 

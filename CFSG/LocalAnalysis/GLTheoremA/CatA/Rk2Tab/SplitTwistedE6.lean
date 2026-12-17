@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerTwE6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.PRankSmall
 public import CFSG.GH74.Uniqueness.SU.SU7Gen3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerCover
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.StandardType.MarkingDict
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -115,7 +118,7 @@ theorem rk2_split_low_twE6_strong {K : Type} [Group K] [Finite K] {lab : GLALabe
     rw [hfac]
     exact Dvd.dvd.mul_right hpq _
   obtain ⟨t, hμ⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.T1b.exists_orderOf_units (K := k) hdvdK
+    RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := k) hdvdK
   have htq : t ^ (2 ^ lab.n + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hμ ▸ hpq)
   have hθt : Units.map (σ : k →* k) t = t⁻¹ :=
     CFSG.HardMathSupport.Timmesfeld.Tables.T1b.units_map_eq_inv (σ := σ) hσ htq
@@ -253,7 +256,7 @@ theorem rk2_split_low_twE6_strong {K : Type} [Group K] [Finite K] {lab : GLALabe
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
       rw [h2, hZ3F] at h1
       exact h1
-    have hcardmul := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker α E
+    have hcardmul := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker α E
     have hE'el : IsElemAbelian 3 (E.map α) := CFSG.SectionRank.isElemAbelian_map hE α
     have hX'2 : IsPGroup 2 (X.map α) := hX2.map α
     have hnorm : E.map α ≤ Subgroup.normalizer (X.map α : Set K) :=
@@ -262,7 +265,7 @@ theorem rk2_split_low_twE6_strong {K : Type} [Group K] [Finite K] {lab : GLALabe
     ·
       have hcenterbot : Subgroup.center K = ⊥ := Subgroup.card_eq_one.mp hZ1
       have hz0 : CFSG.Open.pRank 3 (Subgroup.center K) = 0 :=
-        pRank_eq_zero_of_not_dvd_card Nat.prime_three
+        HardMathSupport.Timmesfeld.Coordinator.pRank_eq_zero_of_not_dvd Nat.prime_three
           (by rw [hZ1]; norm_num)
       have h4 : 4 ≤ CFSG.Open.twoLocalPrimeRank 3 K := by
         rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h1 | h3

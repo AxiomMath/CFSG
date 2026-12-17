@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.Asc72Unitary
 public import CFSG.CGT.Timmesfeld75.Inputs214
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,7 +68,7 @@ theorem exists_ne_one_commute_two_of_unitary {K : Type} [Field K] [Finite K]
       rw [map_mul, map_mul, map_inv, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hwα, hg,
         Equiv.Perm.inv_eq_iff_eq, hwα]
     have hs2 : orderOf (w⁻¹ * g * w) = 2 := by
-      rw [← inv_inv w, inv_inv w⁻¹, orderOf_mul_mul_inv, hg2]
+      rw [← inv_inv w, inv_inv w⁻¹, Monster.GMS.orderOf_conj_aux, hg2]
     have hcs := hτα _ hs hs2
     have hg' : g = w * (w⁻¹ * g * w) * w⁻¹ := by group
     rw [hg']
@@ -111,9 +113,9 @@ theorem exists_ne_one_commute_two_of_unitary {K : Type} [Field K] [Finite K]
       rho (g * (z : G) * g⁻¹) (rho x α) = rho x α := by
     intro z hz
     have hy : g * (z : G) * g⁻¹ ∈ ((g • Q' : Sylow 2 G) : Subgroup G) := by
-      rw [mem_smul_sylow_iff]
+      rw [Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff]
       simp [mul_assoc]
-    rw [← hx, mem_smul_sylow_iff] at hy
+    rw [← hx, Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff] at hy
     have h1 := (hmemB _).mp (hUB _ (hS ▸ hy))
     rwa [map_mul, map_mul, map_inv, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply,
       Equiv.Perm.inv_eq_iff_eq] at h1
@@ -134,7 +136,7 @@ theorem exists_ne_one_commute_two_of_unitary {K : Type} [Field K] [Finite K]
       refine ⟨h, hh1, fun z hz => ?_⟩
       rcases hinv2 _ (hsq'' z hz) with h1 | h2
       · rw [h1]; simp
-      · refine hτβ _ ?_ (by rw [orderOf_mul_mul_inv, h2])
+      · refine hτβ _ ?_ (by rw [Monster.GMS.orderOf_conj_aux, h2])
         rw [map_mul, map_mul, map_inv, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hh2,
           Equiv.Perm.inv_eq_iff_eq.mpr rfl, hzfix z hz]
   set φ := MulAut.conj (h * g) with hφ
@@ -144,11 +146,11 @@ theorem exists_ne_one_commute_two_of_unitary {K : Type} [Field K] [Finite K]
     group
   refine ⟨φ.symm τ, (MulEquiv.map_ne_one_iff φ.symm).mpr hτ1, fun z hz => ?_, fun z hz => ?_⟩
   · have hzS : g * (z : G) * g⁻¹ ∈ U := by
-      rw [← hS, ← hg, mem_smul_sylow_iff]
+      rw [← hS, ← hg, Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff]
       simp [mul_assoc]
     have hzc : ∀ u ∈ U, Commute u (g * (z : G) * g⁻¹) := by
       intro u hu
-      rw [← hS, ← hg, mem_smul_sylow_iff] at hu
+      rw [← hS, ← hg, Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff] at hu
       have h2 : Commute (g⁻¹ * u * g) (z : G) :=
         Subtype.ext_iff.mp (Subgroup.mem_center_iff.mp hz ⟨_, hu⟩)
       have h3 := h2.conj g
@@ -236,7 +238,7 @@ theorem sup_conj_ne_top_of_psu3 {X : Type*} [Group X] {n : ℕ} (hn : 2 ≤ n)
     rintro _ ⟨a, ha, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hmem : (MulAut.conj g).toMonoidHom a ∈ ((g • Q : Sylow 2 X) : Subgroup X) := by
-      rw [mem_smul_sylow_iff]
+      rw [Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff]
       have e1 : g⁻¹ * ((MulAut.conj g).toMonoidHom a) * g = a := by
         simp [MulAut.conj_apply, mul_assoc]
       rw [e1]

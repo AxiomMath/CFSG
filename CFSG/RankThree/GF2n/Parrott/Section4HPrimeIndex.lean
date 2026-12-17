@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {z : G}
 section Model
 
 theorem commutator_QP45_eq_top : _root_.commutator ↥QP45.originalSubgroup = ⊤ := by
-  have := isSimpleGroup_QP45_of_model
+  have := CFSG.HardMathSupport.Dickson.I271.isSimpleGroup_QP45
   rcases (instNormalCommutator ↥QP45.originalSubgroup).eq_bot_or_eq_top with h | h
   · exfalso
     obtain ⟨a, b, hab⟩ := CFSG.HardMathSupport.Dickson.I271.nonabelian_QP45

@@ -1,7 +1,11 @@
 module
 
-public import CFSG.RankThree.Native.HSMcLFiveCheck
 public import CFSG.RankThree.Native.HSMcLAut
+import CFSG.RankThree.PartOne.KS.PKit
+import Certificates.Kernel.HS100.Five
+import Certificates.Kernel.HSMcLFive.HSFacts
+import Certificates.Kernel.HSMcLFive.McLFacts
+public import Certificates.Certificate8128
 
 public noncomputable section
 
@@ -36,12 +40,6 @@ theorem case_centralizer {S : Array (Array ℕ)} (hn : 1 ≤ n) (hk : 3 ≤ S.si
   rw [← horig]
   exact centralizer_eq_of_ptailOK hA hc hx hrels hps hC hcomm hsift htail
 
-theorem mem_of_gen_zero {gs : Array (Array ℕ)} {x : Array ℕ} {X : Equiv.Perm (Fin n)}
-    (hx : Rep n x X) (h0 : 0 < gs.size) (hv : validA n gs[0]! = true)
-    (he : eqA n gs[0]! x = true) : X ∈ closure (permsA n gs) := by
-  rw [← eq_of_eqA (rep_of_validA hv) hx he]
-  exact subset_closure (mem_permsA h0)
-
 theorem normal_five {gC gA : Array (Array ℕ)} {ps : List ℕ} {cC cA : ArrCert} {N : ℕ}
     {PL : Array Level} {Pb : Array ℕ} {P : Subgroup (Equiv.Perm (Fin n))}
     (hps : ∀ p ∈ ps, p < n) (hC : enumOK n gC ps cC = true)
@@ -73,10 +71,6 @@ theorem normal_five {gC gA : Array (Array ℕ)} {ps : List ℕ} {cC cA : ArrCert
     · exact he
 
 end Generic
-
-theorem hs100FiveKeys_lt : ∀ p ∈ hs100FiveKeys, p < 100 := by decide
-
-theorem mcl275FiveKeys_lt : ∀ p ∈ mcl275FiveKeys, p < 275 := by decide
 
 theorem mem_hs100P_of_sift {g : Array ℕ} {G : Equiv.Perm (Fin 100)} (hG : Rep 100 g G)
     (h : siftA 100 hs100PLevels hs100BaseArr 0 g = true) : G ∈ hs100P := by
@@ -116,7 +110,7 @@ theorem mem_mcl275R_of_sift {g : Array ℕ} {G : Equiv.Perm (Fin 275)} (hG : Rep
 
 theorem hs100Five_lines_ok :
     linesOK 100 hs100FiveQGens hs100FiveKeys hs100FiveQCert hs100FiveLines = true :=
-  hs100Five_Q_check.1
+  CertificateChecks.KernelHSMcLFive.qfacts.1
 
 theorem rep_hs100FiveLine (j : Fin 31) : Rep 100 hs100FiveLines[(j : ℕ)]! (hs100FiveLine j) :=
   linesOK_rep hs100Five_lines_ok j
@@ -125,14 +119,14 @@ theorem hs100FiveQ_le_P : hs100FiveQ ≤ hs100P := by
   rw [hs100FiveQ, closure_le]
   rintro _ ⟨l, hl, rfl⟩
   have hv := enumOK_gens_valid (linesOK_parts hs100Five_lines_ok).1 hl
-  exact mem_hs100P_of_sift (rep_of_validA hv) (allLt_spec hs100Five_Q_check.2.1 hl)
+  exact mem_hs100P_of_sift (rep_of_validA hv) (allLt_spec CertificateChecks.KernelHSMcLFive.qfacts.2.1 hl)
 
 theorem card_hs100FiveQ : Nat.card hs100FiveQ = 125 :=
-  linesOK_card hs100FiveKeys_lt hs100Five_lines_ok
+  linesOK_card CertificateChecks.KernelHSMcLFive.hpk hs100Five_lines_ok
 
 theorem factorization_card_hs100P_five : (Nat.card hs100P).factorization 5 = 3 := by
   rw [card_hs100P, show (44352000 : ℕ) = 5 ^ 3 * 354816 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -149,7 +143,7 @@ theorem hs100FiveTransporter_spec (j : Fin 31) :
     hs100FiveTransporter j ∈ hs100R ∧
       hs100FiveTransporter j * hs100FiveLine (hs100FiveRecordOf j) *
         (hs100FiveTransporter j)⁻¹ = hs100FiveLine j := by
-  have h := allLt_spec hs100Five_Q_check.2.2.1 j.2
+  have h := allLt_spec CertificateChecks.KernelHSMcLFive.qfacts.2.2.1 j.2
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hv, hs⟩, he⟩ := h
   refine ⟨mem_hs100R_of_sift (rep_of_validA hv) hs, ?_⟩
@@ -158,14 +152,14 @@ theorem hs100FiveTransporter_spec (j : Fin 31) :
 
 theorem hs100FiveRecordOf_mem (j : Fin 31) :
     (hs100FiveRecordOf j : ℕ) ∈ ({0, 2, 23} : Finset ℕ) := by
-  have h := allLt_spec hs100Five_Q_check.2.2.2.2.2.2 j.2
+  have h := allLt_spec CertificateChecks.KernelHSMcLFive.qfacts.2.2.2.2.2.2 j.2
   simp only [Bool.or_eq_true, beq_iff_eq] at h
   change hs100FiveRec.getD j 0 % 31 ∈ ({0, 2, 23} : Finset ℕ)
   rcases h with (h | h) | h <;> rw [h] <;> decide
 
 theorem hs100FiveRecordOf_reps :
     hs100FiveRecordOf 0 = 0 ∧ hs100FiveRecordOf 2 = 2 ∧ hs100FiveRecordOf 23 = 23 := by
-  obtain ⟨-, -, -, h0, h2, h23, -⟩ := hs100Five_Q_check
+  obtain ⟨-, -, -, h0, h2, h23, -⟩ := CertificateChecks.KernelHSMcLFive.qfacts
   refine ⟨Fin.ext ?_, Fin.ext ?_, Fin.ext ?_⟩
   · change hs100FiveRec.getD 0 0 % 31 = 0
     rw [h0]
@@ -177,36 +171,20 @@ theorem hs100FiveRecordOf_reps :
 theorem hs100FiveC0_spec :
     hs100FiveC0 = centralizer {hs100FiveLine 0} ⊓ hs100R ∧ Nat.card hs100FiveC0 = 50 :=
   case_centralizer (by norm_num) (by simp [hs100Case0Arrs]) (by decide) rep_hs100A rep_hs100B
-    rep_hs100U hs100Five_case0_check.1 (rep_hs100FiveLine 0) hs100FiveKeys_lt
-    hs100Five_case0_check.2.1
+    rep_hs100U CertificateChecks.KernelHSMcLFive.case0.1 (rep_hs100FiveLine 0) CertificateChecks.KernelHSMcLFive.hpk
+    CertificateChecks.KernelHSMcLFive.case0.2.1
 
 theorem hs100FiveC2_spec :
     hs100FiveC2 = centralizer {hs100FiveLine 2} ⊓ hs100R ∧ Nat.card hs100FiveC2 = 600 :=
   case_centralizer (by norm_num) (by simp [hs100Case2Arrs]) (by decide) rep_hs100A rep_hs100B
-    rep_hs100U hs100Five_case2_check.1 (rep_hs100FiveLine 2) hs100FiveKeys_lt
-    hs100Five_case2_check.2.1
+    rep_hs100U CertificateChecks.KernelHSMcLFive.case2.1 (rep_hs100FiveLine 2) CertificateChecks.KernelHSMcLFive.hpk
+    CertificateChecks.KernelHSMcLFive.case2.2.1
 
 theorem hs100FiveC23_spec :
     hs100FiveC23 = centralizer {hs100FiveLine 23} ⊓ hs100R ∧ Nat.card hs100FiveC23 = 1000 :=
   case_centralizer (by norm_num) (by simp [hs100Case23Arrs]) (by decide) rep_hs100A rep_hs100B
-    rep_hs100U hs100Five_case23_check.1 (rep_hs100FiveLine 23) hs100FiveKeys_lt
-    hs100Five_case23_check.2.1
-
-theorem hs100FiveC0_enum : enumOK 100 hs100FiveC0Gens hs100FiveKeys hs100FiveC0Cert = true := by
-  have h := hs100Five_case0_check.2.1
-  simp only [centOK, Bool.and_eq_true] at h
-  exact h.1.1.1.1.2
-
-theorem hs100FiveC2_enum : enumOK 100 hs100FiveC2Gens hs100FiveKeys hs100FiveC2Cert = true := by
-  have h := hs100Five_case2_check.2.1
-  simp only [centOK, Bool.and_eq_true] at h
-  exact h.1.1.1.1.2
-
-theorem hs100FiveC23_enum :
-    enumOK 100 hs100FiveC23Gens hs100FiveKeys hs100FiveC23Cert = true := by
-  have h := hs100Five_case23_check.2.1
-  simp only [centOK, Bool.and_eq_true] at h
-  exact h.1.1.1.1.2
+    rep_hs100U CertificateChecks.KernelHSMcLFive.case23.1 (rep_hs100FiveLine 23) CertificateChecks.KernelHSMcLFive.hpk
+    CertificateChecks.KernelHSMcLFive.case23.2.1
 
 theorem hs100FiveA0_spec :
     hs100FiveA0 ≤ hs100FiveC0 ∧ (hs100FiveA0.subgroupOf hs100FiveC0).Normal ∧
@@ -214,13 +192,13 @@ theorem hs100FiveA0_spec :
       Nat.card (centralizer (hs100FiveA0 : Set (Equiv.Perm (Fin 100))) ⊓ hs100FiveC0 :
         Subgroup (Equiv.Perm (Fin 100))) = 25 ∧
       centralizer (hs100FiveA0 : Set (Equiv.Perm (Fin 100))) ⊓ hs100FiveC0 ≤ hs100FiveA0 := by
-  obtain ⟨hAe, hmem, hle, hnorm, hP, hcard, hexp⟩ := normal_five hs100FiveKeys_lt
-    hs100FiveC0_enum hs100Five_case0_check.2.2.1 mem_hs100P_of_sift (by norm_num)
+  obtain ⟨hAe, hmem, hle, hnorm, hP, hcard, hexp⟩ := normal_five CertificateChecks.KernelHSMcLFive.hpk
+    CertificateChecks.KernelHS100.c0_enumOK CertificateChecks.KernelHSMcLFive.case0.2.2.1 mem_hs100P_of_sift (by norm_num)
   have hself : centralizer (hs100FiveA0 : Set (Equiv.Perm (Fin 100))) ⊓ hs100FiveC0 =
       hs100FiveA0 := by
-    have h := hs100Five_case0_check.2.2.2.1
+    have h := CertificateChecks.KernelHSMcLFive.case0.2.2.2.1
     simp only [selfCentOK, Bool.and_eq_true] at h
-    exact centralizer_eq_self_kit hs100FiveKeys_lt hs100FiveC0_enum hAe hmem h.1 h.2
+    exact centralizer_eq_self_kit CertificateChecks.KernelHSMcLFive.hpk CertificateChecks.KernelHS100.c0_enumOK hAe hmem h.1 h.2
   refine ⟨hle, hnorm, hP, hcard, hexp, ?_, hself.le⟩
   rw [hself]
   exact hcard
@@ -231,16 +209,16 @@ theorem hs100FiveA23_spec :
       Nat.card (centralizer (hs100FiveA23 : Set (Equiv.Perm (Fin 100))) ⊓ hs100FiveC23 :
         Subgroup (Equiv.Perm (Fin 100))) = 5 ∧
       centralizer (hs100FiveA23 : Set (Equiv.Perm (Fin 100))) ⊓ hs100FiveC23 ≤ hs100FiveA23 := by
-  obtain ⟨hAe, -, hle, hnorm, hP, hcard, hexp⟩ := normal_five hs100FiveKeys_lt
-    hs100FiveC23_enum hs100Five_case23_check.2.2.1 mem_hs100P_of_sift (by norm_num)
-  have hz := hs100Five_case23_check.2.2.2.1
+  obtain ⟨hAe, -, hle, hnorm, hP, hcard, hexp⟩ := normal_five CertificateChecks.KernelHSMcLFive.hpk
+    CertificateChecks.KernelHS100.c23_enumOK CertificateChecks.KernelHSMcLFive.case23.2.2.1 mem_hs100P_of_sift (by norm_num)
+  have hz := CertificateChecks.KernelHSMcLFive.case23.2.2.2.1
   simp only [zCentOK, Bool.and_eq_true] at hz
   have hxC : hs100FiveLine 23 ∈ hs100FiveC23 :=
-    mem_of_gen_zero (rep_hs100FiveLine 23) (by simp [hs100FiveC23Gens])
-      (enumOK_gens_valid hs100FiveC23_enum (by simp [hs100FiveC23Gens]))
-      hs100Five_case23_check.2.2.2.2
+    PartOne.mem_of_gen_zeroG (rep_hs100FiveLine 23) (by simp [hs100FiveC23Gens])
+      (enumOK_gens_valid CertificateChecks.KernelHS100.c23_enumOK (by simp [hs100FiveC23Gens]))
+      CertificateChecks.KernelHSMcLFive.case23.2.2.2.2
   have hxA : hs100FiveLine 23 ∈ hs100FiveA23 :=
-    enumOK_mem_of_any hs100FiveKeys_lt hAe (rep_hs100FiveLine 23) hz.1
+    enumOK_mem_of_any CertificateChecks.KernelHSMcLFive.hpk hAe (rep_hs100FiveLine 23) hz.1
   have hxcent : hs100FiveLine 23 ∈
       centralizer (hs100FiveA23 : Set (Equiv.Perm (Fin 100))) := by
     rw [mem_centralizer_iff]
@@ -249,7 +227,7 @@ theorem hs100FiveA23_spec :
     exact mem_centralizer_singleton_iff.1 (mem_inf.1 this).1
   have hcent : centralizer (hs100FiveA23 : Set (Equiv.Perm (Fin 100))) ⊓ hs100FiveC23 =
       zpowers (hs100FiveLine 23) :=
-    centralizer_eq_zpowers_kit hs100FiveKeys_lt hs100FiveC23_enum hAe (rep_hs100FiveLine 23) hxC
+    centralizer_eq_zpowers_kit CertificateChecks.KernelHSMcLFive.hpk CertificateChecks.KernelHS100.c23_enumOK hAe (rep_hs100FiveLine 23) hxC
       hxcent hz.2
   refine ⟨hle, hnorm, hP, hcard, hexp, ?_, ?_⟩
   · rw [hcent, Nat.card_zpowers]
@@ -264,14 +242,14 @@ theorem hs100FiveD2_spec :
         zpowers (hs100FiveLine 2) ∧
       Nat.card (centralizer (hs100FiveD2 : Set (Equiv.Perm (Fin 100))) ⊓ hs100FiveC2 :
         Subgroup (Equiv.Perm (Fin 100))) = 5 := by
-  have h := hs100Five_case2_check.2.2.1
+  have h := CertificateChecks.KernelHSMcLFive.case2.2.2.1
   simp only [derivedOK, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hDe, hDs⟩, hcv⟩, hdv⟩, hcm⟩, hdm⟩, hb⟩, hnorm⟩, hcomm⟩, hnab⟩,
     hsimple⟩, hcent⟩, hsift⟩ := h
   have hgD : hs100FiveDGens = #[commutatorA 100 hs100FiveC2Gens[1]! hs100FiveC2Gens[2]!,
       hs100FiveC2Gens[2]!] := rfl
   have hD : hs100FiveD2 = closure (permsA 100 hs100FiveDGens) :=
-    derived_kit hs100FiveKeys_lt hs100FiveC2_enum hDe (by simp [hs100FiveC2Gens]) hgD hcv hdv
+    derived_kit CertificateChecks.KernelHSMcLFive.hpk CertificateChecks.KernelHS100.c2_enumOK hDe (by simp [hs100FiveC2Gens]) hgD hcv hdv
       hcm hdm hb hnorm hcomm
   have hDsize : hs100FiveDGens.size = 2 := by simp [hs100FiveDGens]
   have hrepD : ∀ l < hs100FiveDGens.size,
@@ -279,11 +257,11 @@ theorem hs100FiveD2_spec :
     rep_of_validA (enumOK_gens_valid hDe hl)
   have hcard : Nat.card hs100FiveD2 = 60 := by
     rw [hD]
-    exact (enumOK_spec hs100FiveKeys_lt hDe).2.1.trans hDs
+    exact (enumOK_spec CertificateChecks.KernelHSMcLFive.hpk hDe).2.1.trans hDs
   have hxC : hs100FiveLine 2 ∈ hs100FiveC2 :=
-    mem_of_gen_zero (rep_hs100FiveLine 2) (by simp [hs100FiveC2Gens])
-      (enumOK_gens_valid hs100FiveC2_enum (by simp [hs100FiveC2Gens]))
-      hs100Five_case2_check.2.2.2
+    PartOne.mem_of_gen_zeroG (rep_hs100FiveLine 2) (by simp [hs100FiveC2Gens])
+      (enumOK_gens_valid CertificateChecks.KernelHS100.c2_enumOK (by simp [hs100FiveC2Gens]))
+      CertificateChecks.KernelHSMcLFive.case2.2.2.2
   have hDC : hs100FiveD2 ≤ hs100FiveC2 := by
     rw [hs100FiveD2, commutator_le]
     intro a ha b hb'
@@ -298,11 +276,11 @@ theorem hs100FiveD2_spec :
   have hcentD : centralizer (hs100FiveD2 : Set (Equiv.Perm (Fin 100))) ⊓ hs100FiveC2 =
       zpowers (hs100FiveLine 2) := by
     rw [hD] at hxcent ⊢
-    exact centralizer_eq_zpowers_kit hs100FiveKeys_lt hs100FiveC2_enum hDe
+    exact centralizer_eq_zpowers_kit CertificateChecks.KernelHSMcLFive.hpk CertificateChecks.KernelHS100.c2_enumOK hDe
       (rep_hs100FiveLine 2) hxC hxcent hcent
   refine ⟨?_, ?_, hcard, ?_, hcentD, ?_⟩
   · rw [hD]
-    exact isSimpleGroup_of_conjSimpleOK hs100FiveKeys_lt hDe (by rw [hDs]; norm_num) hsimple
+    exact isSimpleGroup_of_conjSimpleOK CertificateChecks.KernelHSMcLFive.hpk hDe (by rw [hDs]; norm_num) hsimple
   · rw [hD]
     refine ⟨_, subset_closure (mem_permsA (k := 0) (by rw [hDsize]; norm_num)), _,
       subset_closure (mem_permsA (k := 1) (by rw [hDsize]; norm_num)), fun e => ?_⟩
@@ -318,7 +296,7 @@ theorem hs100FiveD2_spec :
 
 theorem mcl275Five_lines_ok :
     linesOK 275 mcl275FiveQGens mcl275FiveKeys mcl275FiveQCert mcl275FiveLines = true :=
-  mcl275Five_Q_check.1
+  CertificateChecks.KernelHSMcLFive.mqfacts.1
 
 theorem rep_mcl275FiveLine (j : Fin 31) : Rep 275 mcl275FiveLines[(j : ℕ)]! (mcl275FiveLine j) :=
   linesOK_rep mcl275Five_lines_ok j
@@ -327,14 +305,14 @@ theorem mcl275FiveQ_le_P : mcl275FiveQ ≤ mcl275P := by
   rw [mcl275FiveQ, closure_le]
   rintro _ ⟨l, hl, rfl⟩
   have hv := enumOK_gens_valid (linesOK_parts mcl275Five_lines_ok).1 hl
-  exact mem_mcl275P_of_sift (rep_of_validA hv) (allLt_spec mcl275Five_Q_check.2.1 hl)
+  exact mem_mcl275P_of_sift (rep_of_validA hv) (allLt_spec CertificateChecks.KernelHSMcLFive.mqfacts.2.1 hl)
 
 theorem card_mcl275FiveQ : Nat.card mcl275FiveQ = 125 :=
-  linesOK_card mcl275FiveKeys_lt mcl275Five_lines_ok
+  linesOK_card CertificateChecks.KernelHSMcLFive.mhpk mcl275Five_lines_ok
 
 theorem factorization_card_mcl275P_five : (Nat.card mcl275P).factorization 5 = 3 := by
   rw [mcl275P_eq, card_mclP, show (898128000 : ℕ) = 5 ^ 3 * 7185024 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -352,7 +330,7 @@ theorem mcl275FiveTransporter_spec (j : Fin 31) :
     mcl275FiveTransporter j ∈ mcl275R ∧
       mcl275FiveTransporter j * mcl275FiveLine (mcl275FiveRecordOf j) *
         (mcl275FiveTransporter j)⁻¹ = mcl275FiveLine j := by
-  have h := allLt_spec mcl275Five_Q_check.2.2.1 j.2
+  have h := allLt_spec CertificateChecks.KernelHSMcLFive.mqfacts.2.2.1 j.2
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hv, hs⟩, he⟩ := h
   refine ⟨mem_mcl275R_of_sift (rep_of_validA hv) hs, ?_⟩
@@ -361,13 +339,13 @@ theorem mcl275FiveTransporter_spec (j : Fin 31) :
 
 theorem mcl275FiveRecordOf_mem (j : Fin 31) :
     (mcl275FiveRecordOf j : ℕ) ∈ ({0, 1} : Finset ℕ) := by
-  have h := allLt_spec mcl275Five_Q_check.2.2.2.2.2 j.2
+  have h := allLt_spec CertificateChecks.KernelHSMcLFive.mqfacts.2.2.2.2.2 j.2
   simp only [Bool.or_eq_true, beq_iff_eq] at h
   change mcl275FiveRec.getD j 0 % 31 ∈ ({0, 1} : Finset ℕ)
   rcases h with h | h <;> rw [h] <;> decide
 
 theorem mcl275FiveRecordOf_reps : mcl275FiveRecordOf 0 = 0 ∧ mcl275FiveRecordOf 1 = 1 := by
-  obtain ⟨-, -, -, h0, h1, -⟩ := mcl275Five_Q_check
+  obtain ⟨-, -, -, h0, h1, -⟩ := CertificateChecks.KernelHSMcLFive.mqfacts
   refine ⟨Fin.ext ?_, Fin.ext ?_⟩
   · change mcl275FiveRec.getD 0 0 % 31 = 0
     rw [h0]
@@ -377,24 +355,24 @@ theorem mcl275FiveRecordOf_reps : mcl275FiveRecordOf 0 = 0 ∧ mcl275FiveRecordO
 theorem mcl275FiveC0_spec :
     mcl275FiveC0 = centralizer {mcl275FiveLine 0} ⊓ mcl275R ∧ Nat.card mcl275FiveC0 = 50 :=
   case_centralizer (by norm_num) (by simp [mcl275Case0Arrs]) (by decide) rep_mcl275A rep_mcl275B
-    rep_mcl275U mcl275Five_case0_check.1 (rep_mcl275FiveLine 0) mcl275FiveKeys_lt
-    mcl275Five_case0_check.2.1
+    rep_mcl275U CertificateChecks.KernelHSMcLFive.mcase0.1 (rep_mcl275FiveLine 0) CertificateChecks.KernelHSMcLFive.mhpk
+    CertificateChecks.KernelHSMcLFive.mcase0.2.1
 
 theorem mcl275FiveC1_spec :
     mcl275FiveC1 = centralizer {mcl275FiveLine 1} ⊓ mcl275R ∧ Nat.card mcl275FiveC1 = 1500 :=
   case_centralizer (by norm_num) (by simp [mcl275Case1Arrs]) (by decide) rep_mcl275A rep_mcl275B
-    rep_mcl275U mcl275Five_case1_check.1 (rep_mcl275FiveLine 1) mcl275FiveKeys_lt
-    mcl275Five_case1_check.2.1
+    rep_mcl275U CertificateChecks.KernelHSMcLFive.mcase1.1 (rep_mcl275FiveLine 1) CertificateChecks.KernelHSMcLFive.mhpk
+    CertificateChecks.KernelHSMcLFive.mcase1.2.1
 
 theorem mcl275FiveC0_enum :
     enumOK 275 mcl275FiveC0Gens mcl275FiveKeys mcl275FiveC0Cert = true := by
-  have h := mcl275Five_case0_check.2.1
+  have h := CertificateChecks.KernelHSMcLFive.mcase0.2.1
   simp only [centOK, Bool.and_eq_true] at h
   exact h.1.1.1.1.2
 
 theorem mcl275FiveC1_enum :
     enumOK 275 mcl275FiveC1Gens mcl275FiveKeys mcl275FiveC1Cert = true := by
-  have h := mcl275Five_case1_check.2.1
+  have h := CertificateChecks.KernelHSMcLFive.mcase1.2.1
   simp only [centOK, Bool.and_eq_true] at h
   exact h.1.1.1.1.2
 
@@ -404,13 +382,13 @@ theorem mcl275FiveA0_spec :
       Nat.card (centralizer (mcl275FiveA0 : Set (Equiv.Perm (Fin 275))) ⊓ mcl275FiveC0 :
         Subgroup (Equiv.Perm (Fin 275))) = 25 ∧
       centralizer (mcl275FiveA0 : Set (Equiv.Perm (Fin 275))) ⊓ mcl275FiveC0 ≤ mcl275FiveA0 := by
-  obtain ⟨hAe, hmem, hle, hnorm, hP, hcard, hexp⟩ := normal_five mcl275FiveKeys_lt
-    mcl275FiveC0_enum mcl275Five_case0_check.2.2.1 mem_mcl275P_of_sift (by norm_num)
+  obtain ⟨hAe, hmem, hle, hnorm, hP, hcard, hexp⟩ := normal_five CertificateChecks.KernelHSMcLFive.mhpk
+    mcl275FiveC0_enum CertificateChecks.KernelHSMcLFive.mcase0.2.2.1 mem_mcl275P_of_sift (by norm_num)
   have hself : centralizer (mcl275FiveA0 : Set (Equiv.Perm (Fin 275))) ⊓ mcl275FiveC0 =
       mcl275FiveA0 := by
-    have h := mcl275Five_case0_check.2.2.2.1
+    have h := CertificateChecks.KernelHSMcLFive.mcase0.2.2.2.1
     simp only [selfCentOK, Bool.and_eq_true] at h
-    exact centralizer_eq_self_kit mcl275FiveKeys_lt mcl275FiveC0_enum hAe hmem h.1 h.2
+    exact centralizer_eq_self_kit CertificateChecks.KernelHSMcLFive.mhpk mcl275FiveC0_enum hAe hmem h.1 h.2
   refine ⟨hle, hnorm, hP, hcard, hexp, ?_, hself.le⟩
   rw [hself]
   exact hcard
@@ -421,16 +399,16 @@ theorem mcl275FiveA1_spec :
       Nat.card (centralizer (mcl275FiveA1 : Set (Equiv.Perm (Fin 275))) ⊓ mcl275FiveC1 :
         Subgroup (Equiv.Perm (Fin 275))) = 5 ∧
       centralizer (mcl275FiveA1 : Set (Equiv.Perm (Fin 275))) ⊓ mcl275FiveC1 ≤ mcl275FiveA1 := by
-  obtain ⟨hAe, -, hle, hnorm, hP, hcard, hexp⟩ := normal_five mcl275FiveKeys_lt
-    mcl275FiveC1_enum mcl275Five_case1_check.2.2.1 mem_mcl275P_of_sift (by norm_num)
-  have hz := mcl275Five_case1_check.2.2.2.1
+  obtain ⟨hAe, -, hle, hnorm, hP, hcard, hexp⟩ := normal_five CertificateChecks.KernelHSMcLFive.mhpk
+    mcl275FiveC1_enum CertificateChecks.KernelHSMcLFive.mcase1.2.2.1 mem_mcl275P_of_sift (by norm_num)
+  have hz := CertificateChecks.KernelHSMcLFive.mcase1.2.2.2.1
   simp only [zCentOK, Bool.and_eq_true] at hz
   have hxC : mcl275FiveLine 1 ∈ mcl275FiveC1 :=
-    mem_of_gen_zero (rep_mcl275FiveLine 1) (by simp [mcl275FiveC1Gens])
+    PartOne.mem_of_gen_zeroG (rep_mcl275FiveLine 1) (by simp [mcl275FiveC1Gens])
       (enumOK_gens_valid mcl275FiveC1_enum (by simp [mcl275FiveC1Gens]))
-      mcl275Five_case1_check.2.2.2.2
+      CertificateChecks.KernelHSMcLFive.mcase1.2.2.2.2
   have hxA : mcl275FiveLine 1 ∈ mcl275FiveA1 :=
-    enumOK_mem_of_any mcl275FiveKeys_lt hAe (rep_mcl275FiveLine 1) hz.1
+    enumOK_mem_of_any CertificateChecks.KernelHSMcLFive.mhpk hAe (rep_mcl275FiveLine 1) hz.1
   have hxcent : mcl275FiveLine 1 ∈
       centralizer (mcl275FiveA1 : Set (Equiv.Perm (Fin 275))) := by
     rw [mem_centralizer_iff]
@@ -439,7 +417,7 @@ theorem mcl275FiveA1_spec :
     exact mem_centralizer_singleton_iff.1 (mem_inf.1 this).1
   have hcent : centralizer (mcl275FiveA1 : Set (Equiv.Perm (Fin 275))) ⊓ mcl275FiveC1 =
       zpowers (mcl275FiveLine 1) :=
-    centralizer_eq_zpowers_kit mcl275FiveKeys_lt mcl275FiveC1_enum hAe (rep_mcl275FiveLine 1) hxC
+    centralizer_eq_zpowers_kit CertificateChecks.KernelHSMcLFive.mhpk mcl275FiveC1_enum hAe (rep_mcl275FiveLine 1) hxC
       hxcent hz.2
   refine ⟨hle, hnorm, hP, hcard, hexp, ?_, ?_⟩
   · rw [hcent, Nat.card_zpowers]
@@ -480,8 +458,8 @@ theorem R3E_HS_full_five_centralizer_structures :
       Nat.card (centralizer (hs100FiveD2 : Set (Equiv.Perm (Fin 100))) ⊓ hs100FiveC2 :
         Subgroup (Equiv.Perm (Fin 100))) = 5) :=
   ⟨⟨hs100FiveQ_le_P, hs100FiveQ_sylow, card_hs100FiveQ,
-      linesOK_exponent hs100FiveKeys_lt hs100Five_lines_ok⟩,
-    linesOK_lines hs100FiveKeys_lt hs100Five_lines_ok, hs100FiveTransporter_spec,
+      linesOK_exponent CertificateChecks.KernelHSMcLFive.hpk hs100Five_lines_ok⟩,
+    linesOK_lines CertificateChecks.KernelHSMcLFive.hpk hs100Five_lines_ok, hs100FiveTransporter_spec,
     hs100FiveRecordOf_mem, hs100FiveRecordOf_reps, hs100FiveC0_spec, hs100FiveC2_spec,
     hs100FiveC23_spec, hs100FiveA0_spec, hs100FiveA23_spec, hs100FiveD2_spec⟩
 
@@ -510,8 +488,8 @@ theorem R3E_McL_full_five_centralizer_structures :
         Subgroup (Equiv.Perm (Fin 275))) = 5 ∧
       centralizer (mcl275FiveA1 : Set (Equiv.Perm (Fin 275))) ⊓ mcl275FiveC1 ≤ mcl275FiveA1) :=
   ⟨⟨mcl275FiveQ_le_P, mcl275FiveQ_sylow, card_mcl275FiveQ,
-      linesOK_exponent mcl275FiveKeys_lt mcl275Five_lines_ok⟩,
-    linesOK_lines mcl275FiveKeys_lt mcl275Five_lines_ok, mcl275FiveTransporter_spec,
+      linesOK_exponent CertificateChecks.KernelHSMcLFive.mhpk mcl275Five_lines_ok⟩,
+    linesOK_lines CertificateChecks.KernelHSMcLFive.mhpk mcl275Five_lines_ok, mcl275FiveTransporter_spec,
     mcl275FiveRecordOf_mem, mcl275FiveRecordOf_reps, mcl275FiveC0_spec, mcl275FiveC1_spec,
     mcl275FiveA0_spec, mcl275FiveA1_spec⟩
 

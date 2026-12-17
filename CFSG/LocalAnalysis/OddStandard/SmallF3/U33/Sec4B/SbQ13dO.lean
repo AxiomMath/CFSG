@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13d0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13c0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b1
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -143,9 +144,9 @@ theorem q13d_card_le_cent_N (h : Q13Om t L S x₁ x₂ lam rho tau om)
   let D : Subgroup G := 𝒮 ⊓ centralizer ({x₁ ^ 2} : Set G)
   let E : Subgroup G := D ⊓ centralizer ({tau} : Set G)
   have hcardS : Nat.card ↥𝒮 = (conjIn 𝒮 (x₁ ^ 2)).ncard * Nat.card ↥D :=
-    card_eq_ncard_conjIn_mul 𝒮 (x₁ ^ 2)
+    L34Z.card_eq_ncard_conjIn_mul 𝒮 (x₁ ^ 2)
   have hcardD : Nat.card ↥D = (conjIn D tau).ncard * Nat.card ↥E :=
-    card_eq_ncard_conjIn_mul D tau
+    L34Z.card_eq_ncard_conjIn_mul D tau
   have hy_le : (conjIn 𝒮 (x₁ ^ 2)).ncard ≤ 2 := q13dO_conjIn_y_ncard_le h hB h𝒮 hU
   have htau_le : (conjIn D tau).ncard ≤ 4 := q13dO_conjIn_tau_ncard_le h hB h𝒮 hU
   have hE_le_C : Nat.card ↥E ≤

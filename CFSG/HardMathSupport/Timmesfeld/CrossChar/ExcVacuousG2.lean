@@ -18,7 +18,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LieType.SeitzGeneration.Lift
 public import CFSG.LieType.Simplicity.Finiteness
@@ -35,7 +34,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreU
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
@@ -45,7 +43,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Milestones.CL_LIT_Griess_Schur_multipliers_Lie_type
@@ -53,7 +50,6 @@ public import CFSG.Monster.B.Classical.PlaneAut
 public import CFSG.Monster.B.TwoA.Amalgam.Data
 public import CFSG.Monster.B.TwoA.Sp8.Par1
 public import CFSG.Monster.B.TwoA.Unitary.LinThree
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -83,37 +79,22 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.YGroups.Y322Central
-public import Certificates.Certificate1
 public import Certificates.Certificate10005
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -123,6 +104,16 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate9130
+import CFSG.Mathlib.Algebra.Group.End
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -131,7 +122,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Timmesfeld.Coordinator
   CFSG.HardMathSupport.Timmesfeld.DefChar CFSG.LieType.SeitzGeneration CFSG.LieType.Chevalley
   CFSG.Blueprint.Chevalley CFSG.TauCetiBridge CFSG.LieType.Ree
-open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (fieldAut_isCyclic)
 
 @[expose] def regimeG2 (idx : TauCeti.ValidLieTypeIndex) (p : ℕ) : Prop :=
   ∃ q : TauCeti.PrimePower, idx.1 = .G2 q ∧ ¬ p ∣ q.card ^ 2 - 1
@@ -208,7 +198,7 @@ theorem rankLE1_cat_G2 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.G2 q
 theorem conj_injective_cat_G2 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.G2 q).Valid) :
     Function.Injective (MulAut.conj : Cat ⟨.G2 q, hv⟩ →* MulAut (Cat ⟨.G2 q, hv⟩)) := by
   obtain ⟨K, _, _, -, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.g2 q hv
-  exact conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot
+  exact conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
     (center_adjointGroup_eq_bot (τ := .G2) (K := K)))
 
 theorem crossCharFamAt_G2 : CrossCharFamAt .G2 regimeG2 := by

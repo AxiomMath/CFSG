@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeSU
 import CFSG.LieType.Steinberg.CentralExt.UnitaryRankOneLast
 import CFSG.LieType.Steinberg.CentralExt.SUTwo
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,15 +15,6 @@ namespace CFSG.AGLEmbedding.ParabPrime
 open CFSG.Assembly.LowTwoRank CFSG.AGLEmbedding.ParabHub CFSG.LieType.Universal
   CFSG.LieType.Universal.Unitary CFSG.LieType.Steinberg CFSG.LieType.CurtisTits
   CFSG.LieType.BorelTits
-
-private theorem not_dvd_of_dvd_two_mul_three {m a b p : ℕ} (hm : m ∣ 2 ^ a * 3 ^ b) (hp : p.Prime)
-    (hp5 : 5 ≤ p) : ¬ p ∣ m := by
-  intro h
-  rcases (Nat.Prime.dvd_mul hp).1 (h.trans hm) with h2 | h3
-  · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h2)
-    omega
-  · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow h3)
-    omega
 
 section SUTwo
 
@@ -44,7 +38,7 @@ theorem su_last_even_card (he : Even n) {k : Fin (n / 2)} (hk : ¬k.val + 1 < n 
   have h2 : Nat.card (fixedSubfield F 2 1) = 2 := by
     rw [card_fixedSubfield hF]
     norm_num
-  rw [Nat.card_congr e.toEquiv, card_sl2, h2]
+  rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, h2]
   norm_num
 
 include hF in
@@ -67,13 +61,13 @@ include hF in
 theorem twoLevi_su : TwoLevi (rootDatum hF n) (fun _ _ => False) := by
   refine TwoLevi.of_pair (fun i => ?_) (fun i j hij _ hi hj => ?_)
   · by_cases hk : i.val + 1 < n / 2
-    · exact Or.inl (commutator_eq_self_of_isPerfect (su_short_isPerfect hF hk))
+    · exact Or.inl (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hF hk))
     · exact Or.inr (su_last_not_dvd hF hk)
   · exfalso
     have hi' : ¬ i.val + 1 < n / 2 := fun hk =>
-      hi (commutator_eq_self_of_isPerfect (su_short_isPerfect hF hk))
+      hi (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hF hk))
     have hj' : ¬ j.val + 1 < n / 2 := fun hk =>
-      hj (commutator_eq_self_of_isPerfect (su_short_isPerfect hF hk))
+      hj (RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (su_short_isPerfect hF hk))
     refine hij (Fin.ext ?_)
     have h1 : i.val < n / 2 := i.isLt
     have h2 : j.val < n / 2 := j.isLt

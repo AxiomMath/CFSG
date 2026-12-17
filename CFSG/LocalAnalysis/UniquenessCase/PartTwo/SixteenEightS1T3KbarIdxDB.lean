@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3KbarIdxDA
 public import CFSG.Quasithin.EmptyFaithful.SzN15Nat
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,19 +14,11 @@ open scoped Matrix
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16t3_zero_or_one {K : Type*} [Field K] (hK : Nat.card K = 2) (x : K) :
-    x = 0 ∨ x = 1 := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-  by_cases hx : x = 0
-  · exact Or.inl hx
-  · right
-    rw [hy x hx, hy 1 one_ne_zero]
-
 noncomputable def s16t3_addAutEquivLinear {K : Type*} [Field K] (hK : Nat.card K = 2)
     (M : Type*) [AddCommGroup M] [Module K M] :
     Multiplicative (AddAut M) ≃* (M ≃ₗ[K] M) where
   toFun a := (Multiplicative.toAdd a).toLinearEquiv fun c x => by
-    rcases s16t3_zero_or_one hK c with hc | hc
+    rcases eq_zero_or_eq_one_of_card_eq_two hK c with hc | hc
     · rw [hc, zero_smul, zero_smul, map_zero]
     · rw [hc, one_smul, one_smul]
   invFun f := Multiplicative.ofAdd f.toAddEquiv

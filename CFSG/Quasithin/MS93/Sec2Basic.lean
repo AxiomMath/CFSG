@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.Sec2Geo
 public import CFSG.Quasithin.MS93.Sec2Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,25 +52,21 @@ theorem qv_le_stab (δ : Vtx X) : Qv X δ ≤ stab X δ := kerAt_le_stab X δ 1
 theorem qv_le_stab_of_adj {δ ρ : Vtx X} (h : X.treeGraph.Adj δ ρ) : Qv X δ ≤ stab X ρ :=
   fun _ hx => ((mem_qv X).mp hx).2 ρ h
 
-theorem stab_smul (g : X.Universal) (δ : Vtx X) :
-    stab X (g • δ) = (stab X δ).map (MulAut.conj g).toMonoidHom :=
-  MulAction.stabilizer_smul_eq_stabilizer_map_conj g δ
-
 theorem mem_stab_smul {x g : X.Universal} {δ : Vtx X} :
     x ∈ stab X (g • δ) ↔ g⁻¹ * x * g ∈ stab X δ := by
-  rw [stab_smul, mem_map_conj]
+  rw [PU.stab_smul, mem_map_conj_iff']
 
 theorem kerAt_smul (g : X.Universal) (δ : Vtx X) (i : ℕ) :
     kerAt X (g • δ) i = (kerAt X δ i).map (MulAut.conj g).toMonoidHom := by
   ext x
-  rw [mem_map_conj, mem_kerAt, mem_kerAt]
+  rw [mem_map_conj_iff', mem_kerAt, mem_kerAt]
   constructor
   · intro h ρ hρ
-    have := h (g • ρ) (by rwa [dist_smul])
+    have := h (g • ρ) (by rwa [PU.dist_smul])
     rwa [mem_stab_smul] at this
   · intro h ρ hρ
     have hρ' : X.treeGraph.dist δ (g⁻¹ • ρ) ≤ i := by
-      rw [← dist_smul X g, smul_inv_smul]
+      rw [← PU.dist_smul X g, smul_inv_smul]
       exact hρ
     have := h _ hρ'
     rw [← mem_stab_smul, smul_inv_smul] at this
@@ -113,28 +112,28 @@ theorem zm_smul (g : X.Universal) (δ : Vtx X) :
 theorem zv_smul (g : X.Universal) (δ : Vtx X) :
     Zv X (g • δ) = (Zv X δ).map (MulAut.conj g).toMonoidHom := by
   by_cases h : IsMVtx X δ
-  · rw [zv_of_isMVtx X h, zv_of_isMVtx X ((isMVtx_smul X g δ).mpr h), zm_smul]
-  · rw [zv_of_not_isMVtx X h, zv_of_not_isMVtx X (by rwa [isMVtx_smul]), zh_smul]
+  · rw [zv_of_isMVtx X h, zv_of_isMVtx X ((PU.isMVtx_smul X g δ).mpr h), zm_smul]
+  · rw [zv_of_not_isMVtx X h, zv_of_not_isMVtx X (by rwa [PU.isMVtx_smul]), zh_smul]
 
 theorem vi_smul (g : X.Universal) (δ : Vtx X) (i : ℕ) :
     Vi X (g • δ) i = (Vi X δ i).map (MulAut.conj g).toMonoidHom :=
   iSup_smul X (S := fun δ => {ρ | X.treeGraph.dist δ ρ ≤ i})
-    (fun g δ ρ => by simp only [Set.mem_ofPred_eq, dist_smul]) (zv_smul X) g δ
+    (fun g δ ρ => by simp only [Set.mem_ofPred_eq, PU.dist_smul]) (zv_smul X) g δ
 
 theorem cm_smul (g : X.Universal) (δ : Vtx X) :
     CM X (g • δ) = (CM X δ).map (MulAut.conj g).toMonoidHom := by
-  rw [CM, CM, stab_smul, zm_smul, ← centralizer_map_mulEquiv,
+  rw [CM, CM, PU.stab_smul, zm_smul, ← map_centralizer_mulAut,
     Subgroup.map_inf _ _ _ (MulAut.conj g).injective]
 
 theorem isCritical_smul (g : X.Universal) (α α' : Vtx X) :
     IsCritical X (g • α) (g • α') ↔ IsCritical X α α' := by
-  rw [IsCritical, IsCritical, isMVtx_smul, dist_smul, zm_smul, qv_smul,
+  rw [IsCritical, IsCritical, PU.isMVtx_smul, PU.dist_smul, zm_smul, qv_smul,
     map_conj_le_map_conj_iff]
 
 theorem stab_le_normalizer_of_smul {F : Vtx X → Subgroup X.Universal}
     (hF : ∀ (g : X.Universal) ρ, F (g • ρ) = (F ρ).map (MulAut.conj g).toMonoidHom) (δ : Vtx X) :
     stab X δ ≤ Subgroup.normalizer (F δ : Set X.Universal) :=
-  le_normalizer_of_map_conj_le fun h hh => by rw [← hF, (mem_stab X).mp hh]
+  AGLEmbedding.le_normalizer_of_forall_map_conj_le fun h hh => by rw [← hF, (mem_stab X).mp hh]
 
 theorem stab_le_normalizer_qv (δ : Vtx X) :
     stab X δ ≤ Subgroup.normalizer (Qv X δ : Set X.Universal) :=
@@ -156,19 +155,19 @@ theorem exists_eq_smul_baseA {α : Vtx X} (hα : IsMVtx X α) :
     ∃ g : X.Universal, α = g • baseA X := by
   rcases exists_smul_base X α with h | ⟨g, rfl⟩
   · exact h
-  · exact absurd ((isMVtx_smul X g _).mp hα) (not_isMVtx_baseB X)
+  · exact absurd ((PU.isMVtx_smul X g _).mp hα) (PU.not_isMVtx_baseB X)
 
 theorem exists_eq_smul_baseB {β : Vtx X} (hβ : ¬ IsMVtx X β) :
     ∃ g : X.Universal, β = g • baseB X := by
   rcases exists_smul_base X β with ⟨g, rfl⟩ | h
-  · exact absurd ((isMVtx_smul X g _).mpr (isMVtx_baseA X)) hβ
+  · exact absurd ((PU.isMVtx_smul X g _).mpr (PU.isMVtx_baseA X)) hβ
   · exact h
 
 theorem exists_smul_base_edge {α β : Vtx X} (hα : IsMVtx X α) (hαβ : X.treeGraph.Adj α β) :
     ∃ g : X.Universal, α = g • baseA X ∧ β = g • baseB X := by
   obtain ⟨g, h | h⟩ := exists_smul_edge X hαβ
   · exact ⟨g, h⟩
-  · exact absurd (h.1 ▸ hα) (by rw [isMVtx_smul]; exact not_isMVtx_baseB X)
+  · exact absurd (h.1 ▸ hα) (by rw [PU.isMVtx_smul]; exact PU.not_isMVtx_baseB X)
 
 theorem exists_smul_edge_of_isMVtx {α β α' β' : Vtx X} (hα : IsMVtx X α)
     (hαβ : X.treeGraph.Adj α β) (hα' : IsMVtx X α') (hαβ' : X.treeGraph.Adj α' β') :
@@ -242,7 +241,7 @@ theorem qv_smul_baseB (h : Hyp20 X) (g : X.Universal) :
 theorem qv_eq_stab_inf (h : Hyp20 X) {α β : Vtx X} (hα : IsMVtx X α)
     (hαβ : X.treeGraph.Adj α β) : Qv X β = stab X β ⊓ stab X α := by
   obtain ⟨g, rfl, rfl⟩ := exists_smul_base_edge X hα hαβ
-  rw [qv_smul_baseB X h, stab_smul, stab_smul, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
+  rw [qv_smul_baseB X h, PU.stab_smul, PU.stab_smul, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
     stab, stab, stabilizer_baseA, stabilizer_baseB, inf_comm, edgeImage_eq_inf]
 
 theorem qv_le_qv (h : Hyp20 X) {α β : Vtx X} (hα : IsMVtx X α) (hαβ : X.treeGraph.Adj α β) :
@@ -276,7 +275,7 @@ theorem le_qv_of_normalizer (h : Hyp20 X) {α β : Vtx X} (hα : IsMVtx X α)
   obtain ⟨g, hg, rfl⟩ := exists_mem_stab_smul X hαβ hρ
   rw [mem_stab_smul]
   have hx' : g⁻¹ * x * g ∈ N := by
-    rw [← map_conj_eq_of_mem_normalizer (hNα hg), mem_map_conj] at hx
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hNα hg), mem_map_conj_iff'] at hx
     exact hx
   exact qv_le_stab X β (hN hx')
 
@@ -295,7 +294,7 @@ theorem eq_bot_of_normal_le_edgeImage (h : Hyp20 X) {K : Subgroup X.Universal} (
 
 theorem stab_sup_stab (g : X.Universal) :
     stab X (g • baseA X) ⊔ stab X (g • baseB X) = ⊤ := by
-  rw [stab_smul, stab_smul, ← Subgroup.map_sup, stab, stab, stabilizer_baseA, stabilizer_baseB,
+  rw [PU.stab_smul, PU.stab_smul, ← Subgroup.map_sup, stab, stab, stabilizer_baseA, stabilizer_baseB,
     X.ofA_range_sup_ofB_range, ← MonoidHom.range_eq_map]
   exact MonoidHom.range_eq_top.mpr (MulAut.conj g).surjective
 
@@ -311,7 +310,7 @@ theorem ms21_iii (h : Hyp20 X) {α β : Vtx X} (hα : IsMVtx X α) (hαβ : X.tr
   rw [qv_smul_baseB X h] at hK
   intro x hx
   have := hK (hnorm.conj_mem x hx g)
-  rw [mem_map_conj] at this
+  rw [mem_map_conj_iff'] at this
   simpa [mul_assoc] using this
 
 theorem qv_eq_range (h : Hyp20 X) (g : X.Universal) :
@@ -410,7 +409,7 @@ theorem qv_le_centralizer_xm (δ : Vtx X) :
   exact xm_le_centralizer X δ
 
 theorem isElemAbelian_xm (δ : Vtx X) : CFSG.Open.IsElemAbelian 2 (XM X δ) := by
-  refine ⟨(isMulCommutative_subgroup_iff).mpr fun x hx y hy => ?_, fun x hx => ?_⟩
+  refine ⟨(wsup_isMulCommutative_iff).mpr fun x hx y hy => ?_, fun x hx => ?_⟩
   · exact Subgroup.mem_centralizer_iff.mp (xm_le_centralizer X δ hy) x (xm_le_qv X δ hx)
   · induction hx using Subgroup.closure_induction with
     | mem x hx => exact hx.2
@@ -455,7 +454,7 @@ theorem ms21_iv (h : Hyp20 X) {α : Vtx X} (hα : IsMVtx X α) :
 
 theorem isElemAbelian_zm (h : Hyp20 X) (hb : 0 < critDist X) {α : Vtx X} (hα : IsMVtx X α) :
     CFSG.Open.IsElemAbelian 2 (ZM X α) :=
-  isElemAbelian_of_le (isElemAbelian_xm X α) (zm_le_xm X h hb hα)
+  RankThree.PartTwo.Sec5.isElemAbelian_of_le (isElemAbelian_xm X α) (zm_le_xm X h hb hα)
 
 theorem zm_le_qv_of_not_isMVtx (h : Hyp20 X) {α ρ : Vtx X} (hα : IsMVtx X α)
     (hρ : ¬ IsMVtx X ρ) (hd : X.treeGraph.dist α ρ ≤ critDist X) : ZM X α ≤ Qv X ρ := by
@@ -522,8 +521,8 @@ theorem exists_isCritical (h : Hyp20 X) : ∃ α α' : Vtx X, IsCritical X α α
       exact hne ⟨_, α, α', hα, rfl, hle⟩
     have hZ : ZM X (baseA X) = ⊥ := eq_bot_of_le_stab X h fun δ => by
       obtain ⟨ρ, hρ⟩ := exists_adj X δ
-      exact (hall _ ρ (isMVtx_baseA X)).trans (qv_le_stab_of_adj X hρ.symm)
-    exact zh_ne_bot X h (not_isMVtx_baseB X)
+      exact (hall _ ρ (PU.isMVtx_baseA X)).trans (qv_le_stab_of_adj X hρ.symm)
+    exact zh_ne_bot X h (PU.not_isMVtx_baseB X)
       (le_bot_iff.mp (hZ ▸ zh_le_zm X (adj_baseA_baseB X)))
 
 theorem exists_isCritical_of_isMVtx (h : Hyp20 X) {α : Vtx X} (hα : IsMVtx X α) :

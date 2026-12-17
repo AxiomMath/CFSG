@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResCore
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qk
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -78,7 +79,7 @@ theorem uc22p22qp_normal_of_strongly_closed {p : ℕ} [Fact p.Prime] {M P A : Su
     exact Subgroup.map_mono pPrimeCore_le_Op_p'p
   have hQnorm : ∀ m ∈ M, ∀ q ∈ Q, m * q * m⁻¹ ∈ Q := fun m hm q hq =>
     CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_conj_mem hq hm
-  have hKN : M ≤ normalizer (K : Set G) := fun m hm => uc22p22qk_mem_normalizer fun k hk => hKnorm m hm k hk
+  have hKN : M ≤ normalizer (K : Set G) := fun m hm => mem_normalizer_of_forall_conj_mem fun k hk => hKnorm m hm k hk
   set S₀ : Subgroup G := P ⊓ K with hS₀def
   have hS₀ : IsSylowOf p S₀ K := hP.inf_of_le_normalizer hKM hKN
   have hS₀M : S₀ ≤ M := inf_le_left.trans hPM
@@ -130,7 +131,7 @@ theorem uc22p22qp_normal_of_strongly_closed {p : ℕ} [Fact p.Prime] {M P A : Su
       rw [← hQ'] at h
       exact h hk
     have hSN : S₀ ≤ normalizer (Q : Set G) := fun s hs =>
-      uc22p22qk_mem_normalizer fun q hq => hQnorm s (hS₀M hs) q hq
+      mem_normalizer_of_forall_conj_mem fun q hq => hQnorm s (hS₀M hs) q hq
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left Q S₀ hSN] at hk'
     obtain ⟨q, hq, s, hs, hqs⟩ := hk'
     have hqs' : q * s = k := hqs
@@ -143,7 +144,7 @@ theorem uc22p22qp_normal_of_strongly_closed {p : ℕ} [Fact p.Prime] {M P A : Su
     have hXK : A.map (MulAut.conj m).toMonoidHom ≤ K := by
       rintro _ ⟨a', ha', rfl⟩
       exact hKnorm m hm a' (hAK ha')
-    obtain ⟨k, hkK, hk⟩ := UC6.exists_conj_le_of_isSylowOf hS₀ hXK hXp
+    obtain ⟨k, hkK, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hS₀ hXK hXp
     obtain ⟨q, hq, s, hs, rfl⟩ := hdec k hkK
     have hb : q⁻¹ * (m * a * m⁻¹) * q ∈ S₀ := by
       have h1 := hk (m * a * m⁻¹) ⟨a, ha, rfl⟩
@@ -178,6 +179,6 @@ theorem uc22p22qp_normal_of_strongly_closed {p : ℕ} [Fact p.Prime] {M P A : Su
       exact key m hm a ha
     · rintro _ ⟨q, hq, rfl⟩
       exact Subgroup.mem_sup_right (hQnorm m hm q hq)
-  exact CFSG.Goldschmidt.G310.mem_normalizer_of_map_le hmap
+  exact mem_normalizer_of_map_conj_le hmap
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

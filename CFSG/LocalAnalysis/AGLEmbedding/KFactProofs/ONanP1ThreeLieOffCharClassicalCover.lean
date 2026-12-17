@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.HyperCoverUnitary
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverRankFiveCensus
 import CFSG.RankThree.PartOne.K133B.NC5Cover
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -43,7 +44,7 @@ theorem classical_cover_cases (hGA : GriessMultipliersAllModels) {K : Type} [Gro
     (∃ r q, d.1 = .A r q ∧ p ∣ r + 1 ∧ p ∣ q.card - 1) ∨
       (∃ r q, d.1 = .twistedA r q ∧ p ∣ r + 1 ∧ p ∣ q.card + 1) := by
   have hq' : CFSG.IsQuasisimple K :=
-    CFSG.AGLEmbedding.KFactProofs.CoverFive.isQuasisimple_of_open hK
+    Quasithin.E2.isQuasisimple_of_open hK
   obtain ⟨dd, hv⟩ := d
   have hchar3 : ∀ q : TauCeti.PrimePower, q.card = 3 → q.p = 3 := fun q hq =>
     (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_three).1 (by

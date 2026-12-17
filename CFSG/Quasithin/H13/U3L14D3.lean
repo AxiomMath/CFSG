@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.U3L14D2
 public import CFSG.Quasithin.H13.U3L14L3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -187,7 +190,7 @@ theorem exists_dData {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         (hHP.trans (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 P))
         (LieType.BorelTits.pCoreOf_isPGroup 2 P)
     · exact LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (fun y hy => mem_normalizer_inf (le_normalizer hy)
+        (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hy)
           (LieType.BorelTits.le_normalizer_pCoreOf 2 H (hPH hy)))
         ((LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_right)
   set πP : ↥P →* (↥H ⧸ CFSG.pCore 2 ↥H) := π.comp (inclusion hPH) with hπPdef
@@ -280,7 +283,7 @@ theorem exists_dData {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     set Yb : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H) := (Y.subgroupOf P).map πP with hYb
     have hCY : ⁅Xs, Xs⁆ ≤ Yb := by
       rw [hcommXs]
-      refine map_mono fun c hc => mem_subgroupOf.2 (hDY (mem_sup_left ?_))
+      refine map_mono fun c hc => mem_subgroupOf.2 (hDY (Subgroup.mem_sup_left ?_))
       rw [← hcommP] at hc
       exact mem_subgroupOf.1 hc
     have hYX : Yb ≤ Xs := hrange ▸ map_le_range _ _
@@ -315,7 +318,7 @@ theorem exists_dData {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       have h3 := (hker _).1 h2
       have h4 : y = (y' : G) * ((y'⁻¹ * ⟨y, hy⟩ : ↥P) : G) := by simp
       rw [h4]
-      exact mul_mem hy' (hDY (mem_sup_right h3))
+      exact mul_mem hy' (hDY (Subgroup.mem_sup_right h3))
   have hrank : 2 ≤ CFSG.Open.pRank p P := by
     obtain ⟨E, hEX, hE, hEc⟩ := hX.rank
     have h1 : 2 ≤ CFSG.Open.pRank p Xs := CFSG.SectionRank.le_pRank hp.one_lt hEX hE hEc
@@ -384,7 +387,7 @@ theorem exists_dData {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       rw [e, map_commutatorElement] at h4
       exact h4
   refine ⟨P, x, hp, hp2, hPH, hHP, ?_, hexp, hindex, hrank, hx, hxo, hx1, hxact, hq8, ?_⟩
-  · refine ⟨(A4.oTwoUpper_oTwoUpper Pp).symm, S.T_G1.trans hHP, ?_, p, hp, hp2, hexp, hindex,
+  · refine ⟨(Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' Pp).symm, S.T_G1.trans hHP, ?_, p, hp, hp2, hexp, hindex,
       hirred⟩
     intro hbot
     have hQne : Q₁ ≠ ⊥ := fun h => S.V1_ne (le_bot_iff.1 (h ▸ S.ash.V₁_le_pCoreOf))

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SmithD321Count
 public import CFSG.Quasithin.Background.SmithD321Main
 public import CFSG.Quasithin.Background.SmithD321Ext
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -70,8 +72,8 @@ theorem sideHyp_of_nat (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A38B42)
   refine ⟨hS.L_le, hS.L_le_Mp, hS.hsimp, hS.perfect, ?_, ⟨K, hKf, hKfin, π, hK, hR⟩, hI, hY,
     fun R hRY hR => commOf_eq_of_le_isoComp hI hIc hR (hRY.trans hY.2.1),
     ⟨y, hy, hyL, hy5, hymove⟩⟩
-  refine le_antisymm (inf_le_inf_left _ (fixV_anti hS.L_le_Mp)) fun w hw => ⟨hw.1, ?_⟩
-  rw [hS.hMp, fixV_sup]
+  refine le_antisymm (inf_le_inf_left _ (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hS.L_le_Mp)) fun w hw => ⟨hw.1, ?_⟩
+  rw [hS.hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf]
   exact ⟨hw.2, hS.commV_le_fixV hVt hw.1⟩
 
 theorem concl_of_ffSide (hA21 : AsA21SQTKSection)
@@ -88,7 +90,7 @@ theorem concl_of_ffSide (hA21 : AsA21SQTKSection)
   · have hL3 : ¬ IsPSL 3 2 1 ↥L := by
       intro h3
       obtain ⟨K, hKf, hKfin, hK, e, -⟩ := exists_equiv_of_binaryNaturalSL hnat
-      have : CharP K 2 := charP_two_of_card hK
+      have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       have : Fintype K := Fintype.ofFinite K
       exact not_isPSL_two_of_isPSL32 h3 (SmithD37.isPSL_of_mulEquiv hn hK e.symm)
     obtain ⟨S, hS', hind, hsup⟩ := family_of_isotypic hS.toD321Base hVt
@@ -97,12 +99,12 @@ theorem concl_of_ffSide (hA21 : AsA21SQTKSection)
     exact Or.inr (d321Three_of_family hMp hLM hVZ hn hnat S hS' hind hsup)
   · have hSide := sideHyp_of_nat hA21 hB42 h9 hS hVt hU hAC hAL hL3 hnat
     have hSide' := sideHyp_of_nat hA21 hB42 h9 hS.swapV (D321Base.swapV_fix hS.toD321Base hVt)
-      (D321Base.swapV_caseIIa hS.toD321Base hU) hAC (le_normalizer_Lt hS hAL)
+      (D321Base.swapV_caseIIa hS.toD321Base hU) hAC (D321Sit.le_normalizer_Lt hS hAL)
       (SmithD37.isPSL_transfer (Subgroup.equivMapOfInjective L (MulAut.conj t).toMonoidHom
         (MulAut.conj t).injective).symm hL3)
       (binaryNaturalSL_conj hS.toD321Base hnat)
     have hUU : commV L ⊓ commV (conjAutSub t L) ≤ fixV Mp := fun w hw => by
-      rw [hS.hMp, fixV_sup]
+      rw [hS.hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact ⟨hS.commV_Lt_le_fixV hVt hw.2, hS.commV_le_fixV hVt hw.1⟩
     have hA1 : A ≠ ⊥ := fun h => by
       have h1 := hS.rk_pos
@@ -129,7 +131,7 @@ theorem concl_of_ffSide (hA21 : AsA21SQTKSection)
         rw [mul_assoc, haLt' c hc, ← mul_assoc, haL' b hb, mul_assoc]
       rwa [hAC] at hcMp
     have hZ : commV L ⊓ fixV Mp = ⊥ := commV_inf_fixV_eq_bot hS.exp hS.t_mem rfl hSide hSide'
-      hUU hS.A_le hAL (le_normalizer_Lt hS hAL) hS.elemAb.2 hS.elemAb.1 hA1 hAr hAC'
+      hUU hS.A_le hAL (D321Sit.le_normalizer_Lt hS hAL) hS.elemAb.2 hS.elemAb.1 hA1 hAr hAC'
     obtain ⟨S, hS', hind, hsup⟩ := family_of_isotypic hS.toD321Base hVt hSide.homog
     rw [← hVZ] at hnat
     exact Or.inl (d321Two_of_family hMp hLM hVZ hL3 hnat S hS' hind hsup hZ)
@@ -150,7 +152,7 @@ theorem caseIIaStep_holds (hA21 : AsA21SQTKSection)
   rcases ffSide_or hA21 hB42 h9 hS hVt hAC hAL with hff | hff
   · exact concl_of_ffSide hA21 hB42 h9 hS hVt hU hAC hAL hff
   · rcases concl_of_ffSide hA21 hB42 h9 hS.swapV (D321Base.swapV_fix hS.toD321Base hVt)
-        (D321Base.swapV_caseIIa hS.toD321Base hU) hAC (le_normalizer_Lt hS hAL) hff with h | h
+        (D321Base.swapV_caseIIa hS.toD321Base hU) hAC (D321Sit.le_normalizer_Lt hS hAL) hff with h | h
     · left
       have h1 := d321Two_conjAutSub h t⁻¹
       rwa [conjAutSub_inv_conjAutSub] at h1

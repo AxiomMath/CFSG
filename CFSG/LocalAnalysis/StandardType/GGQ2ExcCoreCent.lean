@@ -26,8 +26,8 @@ private theorem cent_rootSL2_mem_rootSpan {τ : Tag} {L : Type} [Field L] [IsAlg
     (hβ : IsRoot τ β) (h1 : β ∈ S) (h2 : -β ∈ S) (A : SL2 L) :
     rootSL2 τ L β A ∈ rootSpan τ L S := by
   have h : rootSL2 τ L β A ∈ (rootSL2 τ L β).range := ⟨A, rfl⟩
-  rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ] at h
-  exact sup_le (rootSubgroup_le_rootSpan h1) (rootSubgroup_le_rootSpan h2) h
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at h
+  exact sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem h1) (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem h2) h
 
 end Helpers
 
@@ -99,9 +99,9 @@ theorem excCoreCent_of_adjIndep
     have hwjΓ : rootSL2 τ L (d.γ j) WSL ∈ S.Γ :=
       rootWeylSL2_mem_Γ_of_rho_neg S hτ hq hS.2.1 (d.isRoot j) (hS.2.2 _ (d.isRoot j))
     have hwi2 : rootSL2 τ L (d.γ i) WSL * rootSL2 τ L (d.γ i) WSL = 1 :=
-      rootWeylSL2_mul_self_of_charTwo (d.γ i)
+      LangRat.rootSL2_WSL_mul_self (d.γ i)
     have hwj2 : rootSL2 τ L (d.γ j) WSL * rootSL2 τ L (d.γ j) WSL = 1 :=
-      rootWeylSL2_mul_self_of_charTwo (d.γ j)
+      LangRat.rootSL2_WSL_mul_self (d.γ j)
     have hwi_inv : (rootSL2 τ L (d.γ i) WSL)⁻¹ = rootSL2 τ L (d.γ i) WSL :=
       inv_eq_of_mul_eq_one_right hwi2
     have hwj_inv : (rootSL2 τ L (d.γ j) WSL)⁻¹ = rootSL2 τ L (d.γ j) WSL :=

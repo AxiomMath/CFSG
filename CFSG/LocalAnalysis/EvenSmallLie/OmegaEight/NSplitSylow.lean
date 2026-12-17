@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NSplitMain
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NSplitDict
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.OmegaEight.SM3870
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -51,7 +54,7 @@ omit hB in
 omit hB in
 theorem phiN_sM {i j : ℕ} (hi : i < 512) (hj : j < 512) :
     phiN ε (sM i j) = phiN ε i * phiN ε j := by
-  rw [phiN, dite_eq_left (sM_lt hi hj), phiN, dite_eq_left hi, phiN, dite_eq_left hj]
+  rw [phiN, dite_eq_left (CertificateChecks.KernelO8.SM3870.sM_lt' hi hj), phiN, dite_eq_left hi, phiN, dite_eq_left hj]
   exact phiG_sM ε ⟨i, hi⟩ ⟨j, hj⟩
 
 omit hB in
@@ -65,7 +68,7 @@ theorem kV_sA' {i e : ℕ} (hi : i < 512) (he : e < 128) :
 
 theorem jFun_mul (x y : SModel) : hB.jFun (x * y) = hB.jFun x * hB.jFun y := by
   simp only [jFun, SModel.code_mul, eP_sMul, gP_sMul]
-  rw [phiN_sM (gP_lt _) (gP_lt _), kV_xor ε (eP_lt _) (sA_lt (gP_lt _) (eP_lt _)),
+  rw [phiN_sM (gP_lt _) (gP_lt _), kV_xor ε (eP_lt _) (CertificateChecks.KernelO8.SM3870.sA_lt' (gP_lt _) (eP_lt _)),
     kV_sA' (gP_lt _) (eP_lt _), hB.ι_add, map_mul]
   have h := hB.sec_conj (phiN ε (gP x.code)) (kV ε (eP y.code))
   calc hB.ι (kV ε (eP x.code)) * hB.ι (rhoE ε (phiN ε (gP x.code)) (kV ε (eP y.code))) *
@@ -145,14 +148,6 @@ theorem card_of_maximal {A : Type*} [Group A] [Finite A] {p : ℕ} [Fact p.Prime
       exact ⟨⟨x, hHK hx⟩, hP hx, rfl⟩
   rw [← hV, Subgroup.card_map_of_injective K.subtype_injective, Sylow.card_eq_multiplicity]
 
-theorem factorization_two_mul (k m : ℕ) (hm : Odd m) : (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := (Odd.pos hm).ne'
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd
-      (fun h => (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 h)),
-    add_zero]
-
 theorem card_V7 : Nat.card V7 = 128 := by
   rw [Nat.card_eq_fintype_card]
   simp [ZMod.card]
@@ -188,7 +183,7 @@ theorem card_N [Finite G] :
   inv_mem' {a} ha := by
     simp only [Set.mem_ofPred_eq, map_inv] at *
     conv_lhs => rw [← ha]
-    exact perm_inv_apply' _ _
+    exact pinv_apply_self _ _
 
 omit hB in
 theorem card_stab0_le : Nat.card (stab0 ε) ≤ oBound ε := by
@@ -282,27 +277,6 @@ theorem card_TH [Finite G] : Nat.card TH = 2 ^ 14 := by
 
 end Branch
 
-theorem card_centralizer_map {A B : Type*} [Group A] [Group B] (f : A ≃* B) (a : A) :
-    Nat.card (centralizer ({f a} : Set B)) = Nat.card (centralizer ({a} : Set A)) := by
-  have h : centralizer ({f a} : Set B) = (centralizer ({a} : Set A)).map f.toMonoidHom := by
-    ext x
-    simp only [mem_centralizer_singleton_iff, Subgroup.mem_map, MulEquiv.coe_toMonoidHom]
-    constructor
-    · intro hx
-      refine ⟨f.symm x, ?_, by simp⟩
-      apply f.injective
-      simpa [map_mul] using hx.eq
-    · rintro ⟨y, hy, rfl⟩
-      exact hy.map f.toMonoidHom
-  rw [h, Subgroup.card_map_of_injective f.injective]
-
-theorem card_conj_orbit {A : Type*} [Group A] [Finite A] (a : A) :
-    Nat.card (MulAction.orbit (ConjAct A) a) * Nat.card (centralizer ({a} : Set A)) =
-      Nat.card A := by
-  have e := MulAction.orbitProdStabilizerEquivGroup (ConjAct A) a
-  rw [← Nat.card_congr (ConjAct.ofConjAct (G := A)).toEquiv, ← Nat.card_congr e, Nat.card_prod,
-    ConjAct.stabilizer_eq_centralizer, card_centralizer_map (ConjAct.toConjAct (G := A)) a]
-
 section SModelConj
 
 
@@ -320,12 +294,12 @@ theorem sM_inv_right (y : SModel) : sM (gP y.code) (sGinv[gP y.code]!) = 0 := by
 
 theorem conj_code (y c : SModel) (hc : c.code < 128) :
     (y * c * y⁻¹).code = sA (gP y.code) c.code := by
-  have hlt : sA (gP y.code) c.code < 128 := sA_lt (gP_lt _) hc
+  have hlt : sA (gP y.code) c.code < 128 := CertificateChecks.KernelO8.SM3870.sA_lt' (gP_lt _) hc
   rw [SModel.code_mul, SModel.code_mul, SModel.code_inv]
   apply ext_parts (sMul_lt _ _) (by omega)
   · rw [eP_sMul, eP_sMul, eP_sInv, gP_sMul, gP_of_lt hc, (sM_unit (gP_lt _)).2.1, eP_of_lt hc,
       eP_of_lt hlt]
-    rw [← sA_mul (gP_lt _) (sGinv_lt (gP_lt _)) (eP_lt _), sM_inv_right, sA_zero (eP_lt _),
+    rw [← sA_mul (gP_lt _) (CertificateChecks.KernelO8.SM3870.sGinv_lt' (gP_lt _)) (eP_lt _), sM_inv_right, sA_zero (eP_lt _),
       Nat.xor_comm (eP y.code), Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
   · rw [gP_sMul, gP_sMul, gP_sInv, gP_of_lt hc, (sM_unit (gP_lt _)).2.1, sM_inv_right,
       gP_of_lt hlt]

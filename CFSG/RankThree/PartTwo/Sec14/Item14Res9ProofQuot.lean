@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res9ProofFix
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -18,7 +20,7 @@ omit [Finite G] in
 theorem Base.exists_decomp (hC : Base A a X)
     (n : ↥(pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ X)) :
     ∃ y : ↥X, (n : G) * (y : G)⁻¹ ∈ pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) := by
-  obtain ⟨o, ho, y, hy, hn⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O n.2
+  obtain ⟨o, ho, y, hy, hn⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O n.2
   refine ⟨⟨y, hy⟩, ?_⟩
   rw [hn, mul_inv_cancel_right]
   exact ho
@@ -101,7 +103,7 @@ theorem Base.img_eq_map (hC : Base A a X) {H : Subgroup G}
   constructor
   · rintro ⟨w, hw, rfl⟩
     have hw' := Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hw)
-    obtain ⟨o, ho, h, hh, hoh⟩ := Item148PtRes.exists_mul_of_mem_sup hHO hw'.1
+    obtain ⟨o, ho, h, hh, hoh⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hHO hw'.1
     have hhN : h ∈ pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ X := hH hh
     refine ⟨⟨h, hhN⟩, Subgroup.mem_subgroupOf.mpr hh, ?_⟩
     have e : h = o⁻¹ * (w : G) := by rw [hoh]; group
@@ -109,7 +111,7 @@ theorem Base.img_eq_map (hC : Base A a X) {H : Subgroup G}
         ⟨o⁻¹ * w, e ▸ hhN⟩ := Subtype.ext e
     rw [h1, hC.phi_mul (inv_mem ho) w.2]
   · rintro ⟨n, hn, rfl⟩
-    obtain ⟨o, ho, y, hy, hoy⟩ := Item148PtRes.exists_mul_of_mem_sup hC.X_le_normalizer_O n.2
+    obtain ⟨o, ho, y, hy, hoy⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hC.X_le_normalizer_O n.2
     have h1 : n = ⟨o * y, hoy ▸ n.2⟩ := Subtype.ext hoy
     rw [h1, hC.phi_mul ho hy]
     refine mk_mem_img hy ?_

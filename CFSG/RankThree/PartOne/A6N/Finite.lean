@@ -42,22 +42,15 @@ theorem rel_map (ψ : alternatingGroup (Fin 6) ≃* alternatingGroup (Fin 6))
 section Facts
 
 
-theorem a6_finite_checks :
-    (∀ x : Perm (Fin 6), x * a₀ = a₀ * x → ∃ i : Fin 5, x = a₀ ^ (i : ℕ)) ∧
-      (∀ y : Perm (Fin 6), (y * a₀) ^ 3 = 1 → (y * a₀⁻¹) ^ 4 = 1 → (y * s₀) ^ 5 = 1 →
-        (y * (a₀ * s₀)) ^ 2 = 1 → y = y₀ ∨ y = y₁) ∧
-      Subgroup.closure ({a₀A, s₀A, y₀A} : Set (alternatingGroup (Fin 6))) = ⊤ :=
-  Certificates.certificate14971
-
 theorem centralizer_a₀ {x : alternatingGroup (Fin 6)} (h : x * a₀A = a₀A * x) :
     ∃ i : ℕ, x = a₀A ^ i := by
-  obtain ⟨i, hi⟩ := a6_finite_checks.1 x.1
+  obtain ⟨i, hi⟩ := Certificates.certificate14971.1 x.1
     (by simpa [coe_a₀A] using congrArg Subtype.val h)
   exact ⟨i, Subtype.ext hi⟩
 
 theorem rel_cases {y : alternatingGroup (Fin 6)} (h : Rel y) : y = y₀A ∨ y = y₁A := by
   obtain ⟨h1, h2, h3, h4⟩ := h
-  have := a6_finite_checks.2.1 y.1
+  have := Certificates.certificate14971.2.1 y.1
     (by simpa [coe_a₀A] using congrArg Subtype.val h1)
     (by simpa [coe_a₀A] using congrArg Subtype.val h2)
     (by simpa [coe_s₀A] using congrArg Subtype.val h3)
@@ -68,7 +61,7 @@ theorem rel_cases {y : alternatingGroup (Fin 6)} (h : Rel y) : y = y₀A ∨ y =
 
 theorem hom_ext_gen {G : Type*} [Group G] {f g : alternatingGroup (Fin 6) →* G}
     (ha : f a₀A = g a₀A) (hs : f s₀A = g s₀A) (hy : f y₀A = g y₀A) : f = g := by
-  have hgen := a6_finite_checks.2.2
+  have hgen := Certificates.certificate14971.2.2
   have h : Set.EqOn f g (Subgroup.closure ({a₀A, s₀A, y₀A} : Set (alternatingGroup (Fin 6)))) := by
     refine MonoidHom.eqOn_closure ?_
     intro x hx

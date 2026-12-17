@@ -1,9 +1,11 @@
 
 module
 
-public import CFSG.Monster.B.Co2.IrredCert
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Monster.B.Co2.MatrixWBase
+import CFSG.Mathlib.Data.Bool.Basic
+public import Certificates.Certificate3027
+public meta import Certificates.Data.CFSGNative.MonsterB.Co2Irred
 
 @[expose] public noncomputable section
 
@@ -33,7 +35,7 @@ structure IrredFacts : Prop where
   col_span : ∀ t < 22, Native.actD 22 Native.colArr Native.colInv[t]! = 1 <<< t
 
 theorem irredFacts : IrredFacts := by
-  have h := irredCheck_eq_true
+  have h := CertificateChecks.Batch3027.irredCheck_eq_true
   simp only [Native.irredCheck, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   refine ⟨h1, h2, h3, fun k hk => ?_, fun t ht => ?_, fun k hk => ?_, fun k hk t ht => ?_,
@@ -48,23 +50,11 @@ theorem irredFacts : IrredFacts := by
   · simpa using allLt_spec (allLt_spec h7 hk) ht
   · simpa using allLt_spec h8 ht
 
-theorem neg_eq_self' (x : Wv v0) : -x = x := by
-  rw [neg_eq_iff_add_eq_zero, ← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem sub_eq_add' (x y : Wv v0) : x - y = x + y := by rw [sub_eq_add_neg, neg_eq_self']
-
-theorem decW_one_shiftLeft (t : Fin 22) : decW (1 <<< (t : ℕ)) = qbW t := by
-  rw [decW, Finset.sum_eq_single t]
-  · rw [bvec_apply, testBit_one_shiftLeft, decide_eq_true rfl, ite_eq_left rfl, one_smul]
-  · intro s _ hst
-    rw [bvec_apply, testBit_one_shiftLeft,
-      decide_eq_false (fun h : (s : ℕ) = t => hst (Fin.ext h)), ite_eq_right (by decide),
-      zero_smul]
-  · simp
+theorem sub_eq_add' (x y : Wv v0) : x - y = x + y := by rw [sub_eq_add_neg, TwoA.Unitary.neg_W]
 
 theorem bvec_one_shiftLeft22 (t : ℕ) (s : Fin 22) :
     bvec 22 (1 <<< t) s = if (s : ℕ) = t then 1 else 0 := by
-  rw [bvec_apply, testBit_one_shiftLeft]
+  rw [bvec_apply, pow_testBit]
   by_cases h : (s : ℕ) = t <;> simp [h]
 
 end CFSG.Monster.B.Co2

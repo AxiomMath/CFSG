@@ -192,11 +192,11 @@ theorem rhoHom_g3_moves (hmem1 : ∀ x, x ∈ F1 ↔ x = 1 ∨ x ∈ invs16 1) :
 
 theorem rhoHom_g3_isThreeCycle (hmem1 : ∀ x, x ∈ F1 ↔ x = 1 ∨ x ∈ invs16 1) :
     (rhoHom hmem1 ⟨g3El, g3El_mem hmem1⟩).IsThreeCycle := by
-  rw [← card_support_eq_three_iff]
-  have : (rhoHom hmem1 ⟨g3El, g3El_mem hmem1⟩).support = Finset.univ.filter
+  rw [← card_supportFinset_eq_three_iff]
+  have : (rhoHom hmem1 ⟨g3El, g3El_mem hmem1⟩).supportFinset = Finset.univ.filter
       (fun i : Fin 6 => g3Tab.getD (hexad.getD i.val 0) 0 ≠ hexad.getD i.val 0) := by
     ext i
-    simp only [Perm.mem_support, Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_filter, Finset.mem_univ, true_and]
     constructor
     · intro h h2
       apply h

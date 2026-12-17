@@ -1,25 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimGeneric
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.AGLEmbedding
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem conj_injective_of_center_eq_bot {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ← hZ]
-  refine le_antisymm (fun x hx => Subgroup.mem_center_iff.mpr fun g => ?_) ?_
-  · have hxg : x * g * x⁻¹ = g := by
-      simpa using congrArg (fun f : MulAut G => f g) (MonoidHom.mem_ker.mp hx)
-    calc g * x = x * g * x⁻¹ * x := by rw [hxg]
-      _ = x * g := by group
-  · intro x hx
-    rw [MonoidHom.mem_ker]
-    ext g
-    simp [(Subgroup.mem_center_iff.mp hx g).symm]
 
 theorem JStarElimDataOf.card_dvd_card_of_perfect {L₀ T : Type} [Group L₀] [Finite L₀] [Group T]
     {p B : ℕ} (hperf : commutator T = ⊤) (hOut : Group.IsSolvable (Outer L₀))
@@ -61,7 +51,7 @@ theorem JStarElimDataOf.orderTest_of_schreier_perfect {L₀ T : Type} [Group L�
     Nat.card T ∣ Nat.card L₀ ∧ ∀ k : ℕ, p ^ k ∣ Nat.card L₀ → p ^ k ∣ B := by
   by_cases hab : ∃ a b : L₀, a * b ≠ b * a
   · exact ⟨h.card_dvd_card_of_perfect hperf (hOut hab), fun _ hk =>
-      h.pow_dvd_of_center_eq_bot (center_bot_of_simple_nonab hab) hk⟩
+      h.pow_dvd_of_center_eq_bot (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hab) hk⟩
   · exfalso
     push Not at hab
     have hdvd := h.card_dvd_card_of_perfect hperf (outer_solvable_of_simple_comm hab)
@@ -148,7 +138,7 @@ theorem JStarElimDataOf.exists_inner_copy {L₀ T : Type} [Group L₀] [Finite L
     ∃ (U : Sylow p T) (D : Subgroup T) (D₀ : Subgroup L₀),
       D ≤ (U : Subgroup T) ∧ Nonempty (D₀ ≃* D) ∧ Nat.card U * p ^ s ∣ B * Nat.card D := by
   obtain ⟨A, E, U, hInn, hEA, hpA, ⟨e⟩⟩ := h.exists_sylow_embedding
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hNcard : Nat.card (inner L₀) = Nat.card L₀ :=
     (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
   have hE : IsPGroup p E := U.isPGroup.of_equiv e.symm

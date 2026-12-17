@@ -23,14 +23,6 @@ theorem mk_mem_normalizer_barM {M K : Subgroup G} {u : G} (huM : u ∈ M)
   rw [h1] at this
   exact this.symm
 
-theorem mem_normalizer_inf {S L : Subgroup G} {u : G} (hS : u ∈ Subgroup.normalizer (S : Set G))
-    (hL : u ∈ Subgroup.normalizer (L : Set G)) :
-    u ∈ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hS hL ⊢
-  intro h
-  simp only [Subgroup.mem_inf]
-  rw [hS h, hL h]
-
 theorem exists_block_action {M L : Subgroup G} {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     (h5 : 5 ≤ Fintype.card Ω) (h6 : Fintype.card Ω ≠ 6)
     (φ : ↥(barM M L) ≃* ↥(alternatingGroup Ω)) {U : Subgroup G} (hUM : U ≤ M)

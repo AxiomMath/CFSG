@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU1Fld
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU1Ind
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU1Iso
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -17,7 +19,7 @@ theorem u1_spinSeven {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime) 
         α = MulAut.conj x) ∨
       ∃ J : Subgroup (spinGroup (quadOdd 3 K)), IsTwoComponentIn J (fixedSubgroup α) ∧
         spinZ K ∈ J ∧ ¬ IsSLTwoOver (p ^ f) (↥J ⧸ pPrimeCore 2 ↥J) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_spin hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   obtain ⟨σ, F, hF, μ, -, hQF, hπ⟩ := exists_semilinear_spinAction h2 α
   obtain ⟨hσ2, c, hc, hFF⟩ := sq_eq_smul_of_spinAction h2 hF hQF hα hπ
   by_cases hσ1 : σ = 1

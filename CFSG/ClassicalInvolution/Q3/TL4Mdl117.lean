@@ -11,7 +11,7 @@ open CFSG.ClassicalInvolution.Q3.AE Certificates.AE117 Mdl117
 
 theorem model117_proved : Model117 := by
   intro n hn5 hn7 β hβ
-  obtain ⟨⟨hA₅, hA₆, hA₇⟩, ⟨hC₅, hC₆, hC₇⟩, ⟨hG₅, hG₆, hG₇⟩, ⟨hS₅, hS₆, hS₇⟩⟩ := ae117_check
+  obtain ⟨⟨hA₅, hA₆, hA₇⟩, ⟨hC₅, hC₆, hC₇⟩, ⟨hG₅, hG₆, hG₇⟩, ⟨hS₅, hS₆, hS₇⟩⟩ := Certificates.certificate55114
   interval_cases n
   · have hC := cocProp₅_of hC₅
     have hG := genProp₅_of hG₅

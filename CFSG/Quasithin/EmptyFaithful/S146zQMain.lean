@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zQRefl
 public import CFSG.Quasithin.EmptyFaithful.S146zIB1b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -85,7 +88,7 @@ theorem IsDecP.false_of_swap_of_central (S : Setting146 G T M) {PQ : Subgroup G}
       (F8.Dγ (VZ T M) (quasithinOmegaOneCenter T) H (k : G)) ≤ 1 :=
     padicValNat_two_le_one (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) hidxD
   have hUp : IsPGroup 2 (conjClosure (VZ T M) H) :=
-    isPGroup_of_isElemAbelian (S.lemma_14_5_15_two hH)
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (S.lemma_14_5_15_two hH)
   have hDHidx : (F8.DH (VZ T M) (quasithinOmegaOneCenter T) H (k : G)).relIndex
       (conjClosure (VZ T M) H) ≤ 2 := by
     rw [HypF98.relIndex_eq_two_pow_mIdx hUp]
@@ -117,7 +120,7 @@ theorem IsDecP.false_of_swap_of_central (S : Setting146 G T M) {PQ : Subgroup G}
     rw [commutatorElement_def] at this
     rwa [hz']
   have hz'U : z' ∈ conjClosure (VZ T M) H :=
-    S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure (VZ T M) H) hz'K
+    commutator_le_left_of_le_normalizer (le_normalizer_conjClosure (VZ T M) H) hz'K
   have hz'1 : z' ≠ 1 := hz' ▸ hd1
   have hz'Z : z' ∉ quasithinOmegaOneCenter T := by
     intro hZ
@@ -249,7 +252,7 @@ theorem IsDecP.false_of_swap_of_central (S : Setting146 G T M) {PQ : Subgroup G}
     have h3 := h98.F913_3 sk (X := VZ T M) (Y := VZ T M) (Or.inl rfl) (Or.inl rfl)
     exact hUsub (h3 (Subgroup.commutator_mem_commutator hu hy)).2
   exact h.false_of_normalizes_U S hred h91 hyH hrH hyy hsw (hUsub hy) hrmem hγ
-    (conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred (h.le₁ hrH₁)))
+    (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred (h.le₁ hrH₁)))
     (fun w hw => h.rho_fix_W₂ h91 r hrH₁ hw)
     ⟨u₀, hu₀W, by rw [hρr]; exact hu₀mv⟩
 
@@ -261,7 +264,7 @@ theorem input14613B1ActC_proved : Input14613B1ActC := by
   have hH : IsHTM T M H := hred.isHTM
   have hyH : y ∈ H := (S.setup_le hH sk).1 hy
   rcases h.normalizer_or_swap S hred hyH with ⟨-, h1, -⟩ | ⟨h1, -⟩
-  · exact hnot (mem_normalizer_of_conjSub_eq h1)
+  · exact hnot (SBc13.mem_normalizer_of_conjSub_eq_self h1)
   · exact h.false_of_swap_of_central S hred h4 sk hpos hle hQC hy h1
 
 end CFSG.Quasithin

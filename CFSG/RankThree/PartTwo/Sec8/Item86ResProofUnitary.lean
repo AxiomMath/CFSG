@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Item86ResProofOrders
 public import CFSG.RankThree.PartTwo.Sec21.Item223Of
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -19,7 +22,7 @@ open Matrix in
 theorem card_projSU_three_zero_dvd : Nat.card (projSU 3 2 0) ∣ 168 := by
   classical
   let F := GaloisField 2 (2 * 0)
-  have hF : Nat.card F = 2 := Sec21.natCard_galoisField_two_zero
+  have hF : Nat.card F = 2 := card_galoisField_two_zero
   let := Fintype.ofFinite F
   have hGL : Nat.card (GL (Fin 3) F) = 168 := by
     rw [Matrix.card_GL_field, Fin.prod_univ_three, Fintype.card_eq_nat_card, hF]
@@ -123,7 +126,7 @@ theorem false_of_isGammaIndex_of_centralizes {A L : Subgroup G} {x : G} {m : ℕ
     rcases sig_of_isGammaType hm htype with hS | hS | hS | hS | hS
     all_goals
       obtain ⟨r', hr', h'⟩ := hS.profile.two
-      have := eq_of_two_pow_mul_odd hr' hr (h'.symm.trans h2)
+      have := eq_of_pow_mul_odd hr' hr (h'.symm.trans h2)
       omega
 
 end Centralize
@@ -162,11 +165,6 @@ theorem pow_three_dvd_card_imageModTheta {X K : Subgroup G} (hKX : K ≤ X) {k :
   rw [← hcard] at hk
   exact hcop.dvd_of_dvd_mul_left hk
 
-theorem isPerfect_inSubgroup_perfectResidual' (Y : Subgroup G) :
-    Group.IsPerfect (inSubgroup perfectResidual Y) := by
-  have := (perfect_residual_characterization (G := Y)).2.2.1
-  exact Group.IsPerfect.map Y.subtype
-
 theorem false_of_isoSUThree_le_projSL {L X K M : Subgroup G} (hKL : K ≤ L) (hKM : K ≤ M)
     (hMX : M ≤ X) {n : ℕ} (hn : Odd n) (hSU : IsoSUThree (imageModTheta L K) (2 ^ (3 * n)))
     (hL2 : Nonempty (imageModTheta X M ≃* projSL 2 (GaloisField 2 (3 * n)))) : False := by
@@ -185,7 +183,7 @@ theorem false_of_isoSUThree_le_projSL {L X K M : Subgroup G} (hKL : K ≤ L) (hK
     have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 (3 * n) F :=
       ⟨Nat.prime_two, by omega, by rw [hF, ← pow_mul, mul_comm]⟩
     rw [Nat.card_congr e.toEquiv]
-    exact KFacts.card_unitarySU_three hU
+    exact GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU
   have h3Q : 3 ∣ Q ^ 3 + 1 := by
     have h1 := KFacts.three_dvd_two_pow_three_mul_add_one hn
     have h2 : Q + 1 ∣ Q ^ 3 + 1 := add_one_dvd_pow_add_one Q (by decide)

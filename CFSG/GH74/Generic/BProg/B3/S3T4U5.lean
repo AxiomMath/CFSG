@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3T4Leaf
 public import CFSG.GH74.Generic.BProg.B3.S3T4U5A
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -15,22 +18,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open scoped commutatorElement
 
 namespace S3T4
-
-theorem commutator_mul_central_left {G : Type*} [Group G] {a b z : G} (hz : z ∈ center G) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h1 := mem_center_iff.mp hz b
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [← h1]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutator_mul_central_right {G : Type*} [Group G] {a b z : G} (hz : z ∈ center G) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h1 := mem_center_iff.mp hz a⁻¹
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [← h1]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem eq_commutator_comap_of_map {S : Type*} [Group S] {Z : Subgroup S} [Z.Normal]
     (hZ : Z ≤ center S) {X : Subgroup (S ⧸ Z)} {Y : Subgroup S} (hYp : ⁅Y, Y⁆ = Y)
@@ -52,7 +39,7 @@ theorem eq_commutator_comap_of_map {S : Type*} [Group S] {Z : Subgroup S} [Z.Nor
     intro a ha b hb
     obtain ⟨y, hy, z, hz, rfl⟩ := hlift a ha
     obtain ⟨y', hy', z', hz', rfl⟩ := hlift b hb
-    rw [commutator_mul_central_left (hZ hz), commutator_mul_central_right (hZ hz')]
+    rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left (hZ hz), StandardType.TwoLocalAt.commutatorElement_mul_center_right (hZ hz')]
     rw [← hYp]
     exact Subgroup.commutator_mem_commutator hy hy'
 
@@ -102,7 +89,7 @@ theorem exists_summand_of_inner_u {p f : ℕ} {K : Type} [Field K] (hud : Unitar
       apply hι
       have hz' : MulAut.conj (ι y) z = z := hzψ
       rw [MulAut.conj_apply, map_mul, map_mul, map_inv, hxz, ← MulAut.conj_apply, hz']
-  have h1 := CFSG.ComponentClassification.SymmetricLocal.isComponentOf_map_of_injective ι hι hX
+  have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective ι hι hX
   rw [hmap] at h1
   have hX₂ : CFSG.Assembly.IsComponentOf (X.map ι) (fixedSubgroup (MulAut.conj (ι y))) := by
     refine isComponentOf_of_normal_le h1 inf_le_right ?_
@@ -129,7 +116,7 @@ theorem exists_summand_of_inner_u {p f : ℕ} {K : Type} [Field K] (hud : Unitar
     calc T * (T * g * T⁻¹) * T⁻¹ = (T * T) * g * (T * T)⁻¹ := by group
       _ = g := by rw [← h2, mul_inv_cancel_right]
   obtain ⟨Y, hY, ⟨σY, hσYs, -, hσYv⟩, -⟩ := central_lift _ hZc _ hφZ hφφ hX₂
-  rw [fixedSubgroup_conj] at hY
+  rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hY
   have hYX : Y.map (QuotientGroup.mk' Z) = X.map ι := by
     ext z
     constructor
@@ -140,7 +127,7 @@ theorem exists_summand_of_inner_u {p f : ℕ} {K : Type} [Field K] (hud : Unitar
       obtain ⟨g, hg⟩ := hσYs ⟨z, hz⟩
       refine ⟨g, g.2, ?_⟩
       rw [← hσYv g, hg]
-  have hYp : ⁅Y, Y⁆ = Y := OddProjectivePair.commutator_eq_self_of_isQuasisimple hY.2.2
+  have hYp : ⁅Y, Y⁆ = Y := StandardType.commutator_self_eq_of_isQuasisimple hY.2.2
   have hYeq := eq_commutator_comap_of_map hZc hYp hYX
   obtain ⟨l, hl0, hAA, hN, hP, hM, -, -, hpaired, -⟩ :=
     projective_unitary_involution_centralizer_matrix_structure hud hp2 (by rw [hdim]; omega)
@@ -159,7 +146,7 @@ theorem exists_summand_of_inner_u {p f : ℕ} {K : Type} [Field K] (hud : Unitar
   rcases hAW with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact ⟨T, l, hT, hl0, hAA, hN1, hm2, hset⟩
   · refine ⟨T, -l, hT, neg_ne_zero.mpr hl0, by rw [neg_sq]; exact hAA,
-      by rw [norm_neg']; exact hN1, ?_, ?_⟩
+      by rw [LieType.SeitzGeneration.singerUG_norm_neg]; exact hN1, ?_, ?_⟩
     · rw [eigenPlus_neg]
       exact hm2
     · rw [eigenPlus_neg, eigenMinus_neg]
@@ -180,7 +167,7 @@ theorem false_of_inner_pair_uni {N : Type} [Group N] [Finite N] {H L : Subgroup 
       simpa only [map_mul, MulEquiv.symm_apply_apply, Subgroup.coe_mul] using h3.symm
     have h4 : θ.symm z = 1 := Subtype.ext h1
     simpa using congrArg θ h4
-  have hcj := conj_injective hZ
+  have hcj := conj_injective_of_center_bot hZ
   set X := (L.map (B2.PuL4GraphLin.rhoOf θ)).comap
     (MulAut.conj : hypPSU hud r 1 →* MulAut (hypPSU hud r 1)) with hXdef
   have hcomp : ∀ t : N, B2.ShapeInCent H t L → ∀ ht : t ∈ H,
@@ -202,7 +189,7 @@ theorem false_of_inner_pair_uni {N : Type} [Group N] [Finite N] {H L : Subgroup 
   have hTT := mul_eq_smul_of_summand_eq hp2 (hypForm_isSymm hud) (hypForm_separatingLeft hud)
     hlv0 hlw0 hAAv hAAw hNv hNw hmv hmw (hsetv.symm.trans hsetw)
   have hZmem : Tv * Tw ∈ sesqNormOneScalars hud (hypForm hud r 1) :=
-    ⟨lv * lw, by rw [norm_mul_eq', hNv, hNw, one_mul], hTT⟩
+    ⟨lv * lw, by rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, hNv, hNw, one_mul], hTT⟩
   have h1 : hypι hud r 1 (θ ⟨v, hv⟩ * θ ⟨w, hw⟩) = 1 := by
     rw [map_mul, ← hTv, ← hTw, ← map_mul]
     exact (QuotientGroup.eq_one_iff _).mpr hZmem

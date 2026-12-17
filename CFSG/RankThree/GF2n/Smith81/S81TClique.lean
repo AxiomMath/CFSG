@@ -25,10 +25,6 @@ theorem pr_eq_neg_one_of_wt_eq {α : Rt} (hα : IsRoot .E7 α) {a μ : Fin e7Dat
   have h3 := pr_mem hα μ
   omega
 
-private theorem aux_clq_isRoot_rt (k : Fin 126) : IsRoot .E7 (rt k) := by
-  have hlen : (Tag.rootCertificate .E7).roots.length = 126 := Tag.rootCertificate_length .E7
-  exact RootCertificate.isRoot_root (Tag.rootCertificate_check .E7) k (by omega)
-
 private theorem aux_clq_rootOp_sum (d : Fin e7Data.d → K) {γ : Rt} (hγ : IsRoot .E7 γ) :
     ∀ L : List (Fin e7Data.d), (∀ b ∈ L, pr b γ ≠ -1) →
       e7Data.rootOp K γ ((L.map fun b => d b • (Finsupp.single b 1 : V K)).sum) = 0 := by
@@ -136,15 +132,15 @@ theorem isHWLine_of_clique {inL : Fin e7Data.d → Prop} {A2 S : List Rt} (hCl :
   have hsplit : s = s μ • (Finsupp.single μ 1 : V K) +
       ∑ a ∈ T, s a • (Finsupp.single a 1 : V K) := by
     ext b
-    rw [Finsupp.add_apply, Finsupp.finsetSum_apply]
-    simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
+    rw [add_apply, sum_apply]
+    simp only [smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
     by_cases hb : b = μ
     · rw [hb]
       simp [hμT]
     · by_cases hsb : s b = 0
-      · simp [hsb, Ne.symm hb]
+      · simp [hsb, hb]
       · have hbT : b ∈ T := (hmemT b).2 ⟨hb, hsb⟩
-        simp [hbT, Ne.symm hb]
+        simp [hbT, hb]
   have hs' : s = s μ • (G : Module.End K (V K)) (Finsupp.single μ 1) := by
     rw [hprod, hsum, smul_add, Finset.smul_sum]
     conv_lhs => rw [hsplit]

@@ -78,14 +78,6 @@ theorem Ctx.Spure_le_Q_iff (hc : Ctx M Q Z B) : hc.Spure ≤ Q ↔ Conc34' M Q Z
         (ht.2 x hx)
     exact Q.mul_mem hs' hy
 
-omit [Finite G] in
-theorem Ctx.conj_mem_Q_of_mem_M (hc : Ctx M Q Z B) {t : G} (htM : t ∈ M) :
-    (∀ x ∈ Q, t * x * t⁻¹ ∈ Q) ∧ ∀ x ∈ Q, t⁻¹ * x * t ∈ Q := by
-  refine ⟨fun x hx => (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 htM) x).mp hx,
-    fun x hx => ?_⟩
-  have := (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (M.inv_mem htM)) x).mp hx
-  simpa using this
-
 section Act
 
 variable {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
@@ -218,7 +210,7 @@ theorem Ctx.Spure_le_Q_of_conc34 (hc : Ctx M Q Z B) (h : Conc34 M Q Z B) : hc.Sp
         simp only [commutatorElement_def]; group
       have : n * ⁅n⁻¹ * l₀ * n, n⁻¹ * x * n⁆ * n⁻¹ ∈ conjSubgroup n (B ⊔ Z : Subgroup G) :=
         ⟨_, h5', by show (MulAut.conj n) _ = _; rw [MulAut.conj_apply]⟩
-      rw [conjSubgroup_sup', h3, h4, sup_comm] at this
+      rw [Tim77.conjSubgroup_sup_t77, h3, h4, sup_comm] at this
       rwa [e]
     have e : ⁅l₀ * q, x⁆ = (l₀ * ⁅q, x⁆ * l₀⁻¹) * ⁅l₀, x⁆ := by
       simp only [commutatorElement_def]; group
@@ -347,7 +339,7 @@ theorem Ctx.exists_Spure_comm_mem_Z (hc : Ctx M Q Z B)
   have hbB : Nat.card B = Nat.card Z := by
     obtain ⟨g, hg⟩ := hc.conj
     rw [hg]
-    exact card_conjSubgroup g Z
+    exact natCard_conjSubgroup g Z
   have hrel : Z.relIndex (B ⊔ Z) = Nat.card Z := by
     have h := Subgroup.relIndex_mul_card Z (B ⊔ Z)
     rw [inf_eq_left.mpr le_sup_right, hc.card_sup_Z, hbB] at h
@@ -499,5 +491,14 @@ theorem Ctx.le_QB_conj_of_card_Spure (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q 
     rw [hs]
     exact (hWU _).mp (W.smul_mem s hbW)
   exact ((M₀.mem_img_iff hZX huQ).mp hπu).2
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G}
 
 end CFSG.RankThree.GF2n.Stroth80

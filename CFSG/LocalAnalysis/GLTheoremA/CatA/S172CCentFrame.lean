@@ -33,10 +33,6 @@ theorem isRefl_polarBilin (Q : QuadraticForm F V) : (QuadraticMap.polarBilin Q).
   rw [QuadraticMap.polar_comm]
   exact h
 
-theorem polar_comp_subtype_cent (Q : QuadraticForm F V) (W : Submodule F V) (x y : W) :
-    QuadraticMap.polar (Q.comp W.subtype) x y = QuadraticMap.polar Q (x : V) (y : V) := by
-  simp [QuadraticMap.polar, QuadraticMap.comp_apply]
-
 theorem polarBilin_comp_subtype_cent (Q : QuadraticForm F V) (W : Submodule F V) :
     QuadraticMap.polarBilin (Q.comp W.subtype) =
       LinearMap.BilinForm.restrict (QuadraticMap.polarBilin Q) W := by
@@ -393,7 +389,7 @@ theorem IsPlaneFrame.mem (hF : IsPlaneFrame Q p U e Bb) (j : Fin m) : e j ∈ Bb
   exact Subgroup.subset_closure ⟨j, rfl⟩
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem IsPlaneFrame.mem_zpowers_of_apply_eq_aux1 (hF : IsPlaneFrame Q p U e Bb)
+public theorem IsPlaneFrame.mem_zpowers_of_apply_eq_aux1 (hF : IsPlaneFrame Q p U e Bb)
     (j : Fin m) : ∀ n : ℕ, ∀ x ∈ U j, ((e j : V ≃ₗ[F] V) ^ n) x ∈ U j := by
   intro n
   induction n with
@@ -404,7 +400,7 @@ private theorem IsPlaneFrame.mem_zpowers_of_apply_eq_aux1 (hF : IsPlaneFrame Q p
     exact ih _ (hF.maps_to j x hx)
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem IsPlaneFrame.mem_zpowers_of_apply_eq_aux2 (hF : IsPlaneFrame Q p U e Bb)
+public theorem IsPlaneFrame.mem_zpowers_of_apply_eq_aux2 (hF : IsPlaneFrame Q p U e Bb)
     (j : Fin m) : (e j : V ≃ₗ[F] V) ^ p = 1 := by
   have := congrArg (fun z : ↥(orthDerived Q) => (z : V ≃ₗ[F] V))
     (hF.orderOf_eq j ▸ pow_orderOf_eq_one (e j))
@@ -499,3 +495,86 @@ end Calculus
 end CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
 
 end
+
+namespace CFSG.StandardType
+open Module
+open CFSG.RankThree.Classical2
+open CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
+open scoped Classical
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {k : ℕ} {U : Fin k → Submodule K V} {e : Fin k → ↥(orthDerived Q)} {E : Subgroup ↥(orthDerived Q)}
+
+omit [CharP K 2] in
+public theorem mapsTo_of_mem_frame (hF : IsPlaneFrame Q p U e E)
+    {y : ↥(orthDerived Q)} (hy : y ∈ E) (j : Fin k) :
+    ∀ v ∈ U j, (y : V ≃ₗ[K] V) v ∈ U j := by
+  intro v hv
+  obtain ⟨m, hm⟩ := hF.exists_pow_apply_eq hy j
+  have hpow : ∀ m : ℕ, ∀ v ∈ U j, ((e j : V ≃ₗ[K] V) ^ m) v ∈ U j := by
+    intro m
+    induction m with
+    | zero => intro v hv; simpa using hv
+    | succ m ih =>
+        intro v hv
+        rw [pow_succ, mul_apply_eq_comp]
+        exact ih _ (hF.maps_to j v hv)
+  rw [hm v hv]
+  exact hpow m v hv
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.RealKGOmega
+open Module
+open CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V] [FiniteDimensional F V] {Q : QuadraticForm F V} {k : ℕ} {U : Fin k → Submodule F V} {t : F}
+
+omit [Finite F] [CharP F 2] in
+public theorem finrank_perp_eq_two {ℓ : ℕ} (hdim : finrank F V = 2 * ℓ) (hkℓ : k + 1 = ℓ)
+    (hS : IsPlaneSystem Q U) : finrank F (polarPerp Q (⨆ j, U j)) = 2 := by
+  have hsum : finrank F ↥(⨆ j, U j) = 2 * k := by
+    have h := hS.finrank_biSup (Finset.univ : Finset (Fin k))
+    rw [Finset.card_univ, Fintype.card_fin] at h
+    rw [show (⨆ j, U j : Submodule F V) = ⨆ j ∈ (Finset.univ : Finset (Fin k)), U j from by
+      rw [← Finset.sup_eq_iSup, Finset.sup_univ_eq_iSup]]
+    exact h
+  have hcompl : IsCompl (⨆ j, U j) (polarPerp Q (⨆ j, U j)) := hS.isCompl_iSup
+  have hV : finrank F ↥(⨆ j, U j) + finrank F (polarPerp Q (⨆ j, U j)) = finrank F V := by
+    have h := Submodule.finrank_sup_add_finrank_inf_eq
+      (s := (⨆ j, U j : Submodule F V)) (t := polarPerp Q (⨆ j, U j))
+    rw [hcompl.sup_eq_top, hcompl.inf_eq_bot, finrank_top, finrank_bot, add_zero] at h
+    exact h.symm
+  omega
+
+end CFSG.StandardType.RealKGOmega
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T173M
+open Module
+open QuadraticMap
+open CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V] [FiniteDimensional F V] {Q : QuadraticForm F V}
+
+omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
+public theorem eq_zero_of_map_eq_zero_of_mem_plane {m : ℕ} {U : Fin m → Submodule F V} (hU : IsPlaneSystem Q U)
+    (k : Fin m) {x : V} (hx : x ∈ U k) (hQx : Q x = 0) : x = 0 := by
+  by_contra hx0
+  refine hU.not_isPlusType k ⟨Submodule.span F {(⟨x, hx⟩ : U k)}, ?_, ?_⟩
+  · rw [finrank_span_singleton (fun h => hx0 (congrArg Subtype.val h)), hU.finrank_eq k]
+  · intro y hy
+    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
+    show Q (c • x) = 0
+    rw [QuadraticMap.map_smul, hQx, smul_zero]
+
+end CFSG.LocalAnalysis.GLTheoremA.T173M
+
+namespace CFSG.StandardType.SevOm
+open Module
+open CFSG.LocalAnalysis.GLTheoremA.S172C.Cent
+open CFSG.RankThree.Classical2
+variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} {p : ℕ} {k : ℕ} {U : Fin k → Submodule K V} {e : Fin k → ↥(orthDerived Q)} {Bb : Subgroup ↥(orthDerived Q)}
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.S172C.Cent.IsPlaneFrame.exists_le_primaryComponent_aux6 (hF : IsPlaneFrame Q p U e Bb) (j : Fin k) : U j ≠ ⊥ := by
+  intro h
+  have h2 := hF.finrank_eq j
+  rw [h, finrank_bot] at h2
+  exact absurd h2 (by norm_num)
+
+end CFSG.StandardType.SevOm

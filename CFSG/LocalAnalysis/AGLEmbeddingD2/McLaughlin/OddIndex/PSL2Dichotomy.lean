@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupPSL2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -60,10 +63,6 @@ theorem a4_normalizer (a g : alternatingGroup (Fin 4)) (ha3 : a ^ 3 = 1) (ha1 : 
   · right; left; exact Subtype.ext h
   · right; right; exact Subtype.ext (by simpa using h)
 
-theorem s4_pow (g : Equiv.Perm (Fin 4)) : g ^ 4 = 1 ∨ g ^ 3 = 1 := by
-  revert g
-  decide +kernel
-
 theorem normal_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) {B : Subgroup G}
     (hB : (B.map e.toMonoidHom).Normal) : B.Normal := by
   have : B = (B.map e.toMonoidHom).comap e.toMonoidHom :=
@@ -84,19 +83,6 @@ theorem normal_of_card_dvd_six {G : Type*} [Group G] [Finite G] (hG : Nat.card G
     exact Subgroup.normal_top
   · exact Subgroup.normal_of_index_eq_two h
 
-theorem eq_zpowers_of_card_three {G : Type*} [Group G] [Finite G] {B : Subgroup G} (hB : Nat.card B = 3)
-    {a : G} (haB : a ∈ B) (ha1 : a ≠ 1) : B = Subgroup.zpowers a := by
-  have hdvd : orderOf a ∣ 3 := by
-    rw [← hB]
-    exact Subgroup.orderOf_dvd_natCard B haB
-  have ho : orderOf a = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) ha1
-    · exact h
-  have hle : Subgroup.zpowers a ≤ B := (Subgroup.zpowers_le).mpr haB
-  refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  rw [Nat.card_zpowers, ho, hB]
-
 section Main
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
@@ -111,7 +97,7 @@ theorem psl2_dichotomy
     W = ⊤ ∨ (A.subgroupOf W).Normal := by
   have hp : p.Prime := Fact.out
   have hxo : orderOf (⟨x, hxW⟩ : W) = z := (Subgroup.orderOf_coe ⟨x, hxW⟩).symm.trans hx
-  have hf0 : f ≠ 0 := CFSG.BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hF
   have hq1 : 2 ≤ Nat.card F := Finite.one_lt_card
   have hzq : Nat.card F ≤ 2 * z + 1 := by
     have : z * g ≤ z * 2 := Nat.mul_le_mul_left z hg2
@@ -209,7 +195,7 @@ theorem psl2_dichotomy
   ·
     exfalso
     have hz34 : z ∣ 4 ∨ z ∣ 3 := by
-      rcases s4_pow (e ⟨x, hxW⟩) with h | h
+      rcases pow_four_or_pow_three (e ⟨x, hxW⟩) with h | h
       · left
         have := orderOf_dvd_of_pow_eq_one h
         rwa [MulEquiv.orderOf_eq, hxo] at this
@@ -238,7 +224,7 @@ theorem psl2_dichotomy
       · exact absurd (Nat.dvd_trans hz3 h) (by norm_num)
     have hW60 : Nat.card W = 60 := by
       rw [Nat.card_congr e.toEquiv]
-      exact MaxUp.card_alternatingFive'
+      exact card_alternatingGroup_fin_five
     have hq5 : Nat.card F = 5 := by
       subst hz3'
       interval_cases g <;> omega

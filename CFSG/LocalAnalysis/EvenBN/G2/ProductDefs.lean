@@ -106,7 +106,7 @@ theorem Complement₂.yamadaN₃_eq {d : G2Data L K} {t : G} {A : Subgroup G}
   have hmC : m ∈ yamadaN₂ d t ⊓ centralizer (d.J₄ : Set G) := by
     have := mul_mem (inv_mem (hA.le_cen ha)) hx
     rwa [inv_mul_cancel_left] at this
-  exact mul_mem (mem_sup_left ha) (mem_sup_right (hinf (mem_inf.2 ⟨hmC, hm⟩)))
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (hinf (mem_inf.2 ⟨hmC, hm⟩)))
 
 structure Labelled (d : G2Data L K) (t : G) (Λ₁ Λ₂ : Subgroup G) : Prop where
   fac₁ : IsFactor (yamadaD₇ d t) (yamadaN₁ d t) Λ₁ t K

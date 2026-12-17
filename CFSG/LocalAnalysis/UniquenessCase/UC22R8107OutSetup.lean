@@ -31,7 +31,7 @@ private theorem mem_uniqueSet_of_zpowers {M L A : Subgroup G} {a : G} (hL : L �
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨h, hh, rfl⟩ := RankThreeUC.exists_mem_map_conj_eq_of_card_eq_prime hr.le
     (zpowers_le.2 haL) hAL (by rw [Nat.card_zpowers, ha3]) hA
-  exact PartTwo.conj_mem_uniqueSet hU (hL.1.le hh)
+  exact uc22s13a_conj_mem_uniqueSet hU (hL.1.le hh)
 
 theorem r8107_dataOfSetup (hSE : StronglyEmbeddedFive) (hKThin : KThinSimple)
     (hS : RankThreeUC.Standing G) (S : RankThreeUC.Setup G)

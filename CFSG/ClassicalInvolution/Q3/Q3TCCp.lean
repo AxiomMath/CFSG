@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.TwinSL4BridgeBase
 public import CFSG.ClassicalInvolution.Q3.Generation
 public import CFSG.ClassicalInvolution.Q3.Q3TCCtx
 public import CFSG.ClassicalInvolution.Q3.Q3WAComp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -49,7 +50,7 @@ theorem RouteD3Setup.of_mem_conjClass3 {G : Type} [Group G] [Finite G] {K β : S
       have h1 : Balance.oddCoreIn (Subgroup.centralizer ({t} : Set G)) =
           (Balance.oddCoreIn (Subgroup.centralizer ({z} : Set G))).map
             (MulAut.conj g).toMonoidHom := by
-        rw [htg, ← map_conj_centralizer_singleton g z]
+        rw [htg, ← map_conj_cen g z]
         exact Balance.Bootstrap.oddCoreIn_conjSub_eq g (Subgroup.centralizer ({z} : Set G))
       rw [h1, ← hg]
       exact Subgroup.map_mono S.intr }
@@ -93,12 +94,12 @@ theorem cp_at_member3 (h3 : OddThreeFreeInput) {G : Type} [Group G] [Finite G] [
   have hync : ¬ ({y} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have hyc' : y ∈ Subgroup.center G := hsub rfl
-    rw [center_eq_bot hnab, Subgroup.mem_bot] at hyc'
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hyc'
     have h2 := hy.orderOf_eq_two
     rw [hyc', orderOf_one] at h2
     omega
   obtain ⟨ι, hι, ⟨D⟩⟩ := hR.ih {y} hync
-  have hNy : N ∈ centralizingMembers (conjClass3 K) {y} := ⟨hN, isSubnormal_le hy.subnormal⟩
+  have hNy : N ∈ centralizingMembers (conjClass3 K) {y} := ⟨hN, Open.IsSubnormal.le hy.subnormal⟩
   exact commutes_or_eq_of_involution3 (Gaps.fundNoncentral 3) hR.inClass hR.setup.1 hP1y hO3y D
     hNy hL hy
 

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalClassical
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerSemidihedralTwoComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -48,7 +50,7 @@ theorem rank_one_pComponent_facts {a : K} (ha : orderOf a = 2) (haZ : a ∈ cent
   obtain ⟨T, hVT⟩ := hV.exists_le_sylow
   obtain ⟨r, hr, ⟨eT⟩⟩ := hquat T
   have hm : 0 < 2 ^ (r - 2) := Nat.two_pow_pos _
-  have hxT : x' ∈ T := hVT (mem_sup_left (mem_zpowers x'))
+  have hxT : x' ∈ T := hVT (Subgroup.mem_sup_left (mem_zpowers x'))
   have h1 := (CFSG.Semidihedral.QuaternionAutomorphismLifting.unique_involution _ hm
     (eT ⟨x', hxT⟩)).1 (by rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hx'2])
   have h2 := (CFSG.Semidihedral.QuaternionAutomorphismLifting.unique_involution _ hm
@@ -108,7 +110,7 @@ theorem mem_normalizer_iff_conjugate_eq {J : Subgroup K} {g : K} :
   · intro h
     rw [mem_normalizer_iff]
     intro x
-    rw [← mem_conjugate_iff, h]
+    rw [← SolAltLit.mem_conjugate_iff_conj, h]
 
 theorem conjugate_eq_of_ne_of_ne {a : K} (ha : orderOf a = 2) (haZ : a ∈ center K)
     {J : Subgroup K} (hJ : IsPComponent 2 J) (haJ : a ∈ J) (hJrank : pRank 2 J ≤ 1)
@@ -120,7 +122,7 @@ theorem conjugate_eq_of_ne_of_ne {a : K} (ha : orderOf a = 2) (haZ : a ∈ cente
       pRank 2 (conjugate J h) ≤ 1 := by
     intro h
     refine ⟨isPComponent_conjugate hJ h, ?_, ?_⟩
-    · have hmem := conj_mem_conjugate haJ h
+    · have hmem := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc haJ h
       rwa [mul_assoc, ← mem_center_iff.mp haZ h, inv_mul_cancel_left] at hmem
     · unfold conjugate
       rw [← pRank_eq_of_mulEquiv (by norm_num)
@@ -177,14 +179,6 @@ theorem conjugate_eq_of_ne_of_ne {a : K} (ha : orderOf a = 2) (haZ : a ∈ cente
   have h3 := le_pRank_of_le_map_odd hOodd hEQ (k := 3) (by rw [hEcard]; norm_num)
   omega
 
-omit [Finite K] in
-theorem mem_normalizer_inf {A B : Subgroup K} {g : K} (hA : g ∈ normalizer (A : Set K))
-    (hB : g ∈ normalizer (B : Set K)) : g ∈ normalizer ((A ⊓ B : Subgroup K) : Set K) := by
-  rw [mem_normalizer_iff]
-  intro x
-  rw [mem_inf, mem_inf]
-  exact and_congr (mem_normalizer_iff.mp hA x) (mem_normalizer_iff.mp hB x)
-
 theorem rank_one_small_kernel_core {a : K} (ha : orderOf a = 2) (haZ : a ∈ center K)
     {J : Subgroup K} (hJ : IsPComponent 2 J) (haJ : a ∈ J) (hJrank : pRank 2 J ≤ 1)
     (hQrank : pRank 2 (coreActionKernel J) ≤ 2) :
@@ -219,7 +213,7 @@ theorem rank_one_small_kernel_core {a : K} (ha : orderOf a = 2) (haZ : a ∈ cen
       pRank 2 (conjugate J h) ≤ 1 := by
     intro h
     refine ⟨isPComponent_conjugate hJ h, ?_, ?_⟩
-    · have hmem := conj_mem_conjugate haJ h
+    · have hmem := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc haJ h
       rwa [mul_assoc, ← mem_center_iff.mp haZ h, inv_mul_cancel_left] at hmem
     · unfold conjugate
       rw [← pRank_eq_of_mulEquiv (by norm_num)
@@ -251,7 +245,7 @@ theorem rank_one_small_kernel_core {a : K} (ha : orderOf a = 2) (haZ : a ∈ cen
     by_contra hall
     push Not at hall
     apply hJn
-    refine ⟨fun n hn g => mem_conjugate_iff.mp ?_⟩
+    refine ⟨fun n hn g => SolAltLit.mem_conjugate_iff_conj.mp ?_⟩
     rw [hall g]
     exact hn
   set L := conjugate J h₀ with hLdef
@@ -267,18 +261,18 @@ theorem rank_one_small_kernel_core {a : K} (ha : orderOf a = 2) (haZ : a ∈ cen
     huniqL _ ⟨g, rfl⟩ (fun h => hg ((hconjN g).mpr h))
   have hLh₀ : conjugate L h₀ = J := by
     by_contra hne
-    have h := huniqL (conjugate L h₀) ⟨h₀ * h₀, by rw [hLdef, conjugate_conjugate]⟩ hne
-    exact hh₀ (conjugate_injective (h.trans hLdef))
+    have h := huniqL (conjugate L h₀) ⟨h₀ * h₀, by rw [hLdef, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]⟩ hne
+    exact hh₀ (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective (h.trans hLdef))
   have hidx : N.index = 2 := by
     rw [index_eq_two_iff]
     refine ⟨h₀, fun b => ?_⟩
     by_cases hb : b ∈ N
     · have hbh : b * h₀ ∉ N := by
-        rw [hconjN, ← conjugate_conjugate, (hconjN b).mp hb]
+        rw [hconjN, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, (hconjN b).mp hb]
         exact hh₀
       simp [hb, hbh]
     · have hbh : b * h₀ ∈ N := by
-        rw [hconjN, ← conjugate_conjugate, hnotN b hb]
+        rw [hconjN, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hnotN b hb]
         exact hLh₀
       simp [hb, hbh]
   have hNn : N.Normal := normal_of_index_eq_two hidx
@@ -290,10 +284,10 @@ theorem rank_one_small_kernel_core {a : K} (ha : orderOf a = 2) (haZ : a ∈ cen
     by_contra hne
     have hLn : conjugate L n = J := by
       by_contra hne'
-      exact hne (huniqL _ ⟨h₀ * n, by rw [hLdef, conjugate_conjugate]⟩ hne')
+      exact hne (huniqL _ ⟨h₀ * n, by rw [hLdef, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]⟩ hne')
     apply hh₀
     have h₀n : h₀ * n ∈ N :=
-      (hconjN _).mpr (by rw [← conjugate_conjugate, ← hLdef]; exact hLn)
+      (hconjN _).mpr (by rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hLdef]; exact hLn)
     have h₀N := (hconjN _).mp (mul_mem h₀n (inv_mem hn))
     rwa [mul_inv_cancel_right] at h₀N
   have hLNn : (L.subgroupOf N).Normal := (normal_subgroupOf_iff_le_normalizer hLN).mpr hNL
@@ -303,7 +297,7 @@ theorem rank_one_small_kernel_core {a : K} (ha : orderOf a = 2) (haZ : a ∈ cen
   have hSL : S ≤ normalizer (L : Set K) := hSN.trans hNL
   have hD1 : ((S ⊓ L).subgroupOf S).Normal := by
     rw [normal_subgroupOf_iff_le_normalizer inf_le_left]
-    exact fun s hs => mem_normalizer_inf (le_normalizer hs) (hSL hs)
+    exact fun s hs => mem_normalizer_inf_of_mem (le_normalizer hs) (hSL hs)
   obtain ⟨S', hS'⟩ := hSsyl
   obtain ⟨P₀, hP₀⟩ := Glauberman.sylow_inf_normal S' (N := L.subgroupOf N)
   let e : L.subgroupOf N ≃* L := subgroupOfEquivOfLe hLN

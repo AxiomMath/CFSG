@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S310M
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -55,10 +56,10 @@ theorem map_eq_one_of_mem_pCoreOf {F : Type} [Field F] [Finite F] [CharP F 2]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N : Subgroup ↥M := (pCoreOf 2 M).subgroupOf M
   have hN : N.Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le' M)).2 (le_normalizer_pCoreOf M)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).2 (AGLEmbeddingD2.le_normalizer_twoCore M)
   have hN2 : IsPGroup 2 N :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).of_equiv
-      (Subgroup.subgroupOfEquivOfLe (pCoreOf_le' M)).symm
+      (Subgroup.subgroupOfEquivOfLe (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).symm
   have : (N.map b).Normal := hN.map b hb
   have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (le_top : N.map b ≤ ⊤)
     (Subgroup.normalizer_eq_top (N.map b)).ge (hN2.map b)
@@ -92,7 +93,7 @@ theorem card_field_eq (h : PUHyp M T L) {k₀ : ℕ} {F₀ : Type} [Field F₀] 
     intro x hx y hy
     have hyA := hs.lt_le hy
     have hy' := hy
-    rw [S5B.puTrans_L_baseA h] at hy'
+    rw [S5.puTrans_L_baseA h] at hy'
     obtain ⟨l, hl, hly⟩ := hy'
     obtain ⟨m, hm, hml⟩ := hL (Subgroup.mem_subgroupOf.1 hl)
     have hml' : m = l := Subtype.ext hml

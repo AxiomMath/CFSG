@@ -7,6 +7,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 import CFSG.LocalAnalysis.StandardType.GGWitSlpm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -182,7 +183,7 @@ theorem finrank_le_three_of_apply_mul_eq_smul (hp : p ≠ 2) {t t' h : U ≃ₗ[
     (ht : IsRefl p t) (ht' : IsRefl p t') {ζ : ZMod p} (hζ1 : ζ ≠ 1) (hζ2 : ζ ^ 2 ≠ 1)
     (hconj : ∀ v, h (t' (t v)) = ζ • t' (t (h v))) : Module.finrank (ZMod p) U ≤ 3 := by
   classical
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   obtain ⟨u, φ, hφ, htform⟩ := wSlpmC_isRefl_form h2 t ht
   obtain ⟨u', ψ, hψ, ht'form⟩ := wSlpmC_isRefl_form h2 t' ht'
   have hζ0 : ζ ≠ 0 := zsc_zeta_ne_zero hφ h2 htform hconj
@@ -368,7 +369,7 @@ private theorem zsc_frame.ψu (D : zsc_frame (p := p) (U := U)) : D.ψ D.u = 0 :
 omit [Module.Finite (ZMod p) U] in
 private theorem zsc_frame.linearIndependent (D : zsc_frame (p := p) (U := U)) :
     LinearIndependent (ZMod p) ![D.u, D.u'] := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero D.hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two D.hp
   have hu0 : D.u ≠ 0 := wSlpmC_ne_zero D.hφ h2
   rw [LinearIndependent.pair_iff' hu0]
   intro c hc
@@ -390,7 +391,7 @@ private theorem zsc_frame.S_finrank (D : zsc_frame (p := p) (U := U)) :
 
 omit [Module.Finite (ZMod p) U] in
 private theorem zsc_frame.S_inf_F (D : zsc_frame (p := p) (U := U)) : D.S ⊓ D.F = ⊥ := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero D.hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two D.hp
   refine eq_bot_iff.mpr ?_
   intro x hx
   obtain ⟨hxS, hxF⟩ := hx
@@ -465,7 +466,7 @@ omit [Module.Finite (ZMod p) U] in
 private theorem zsc_frame.map_le (D : zsc_frame (p := p) (U := U))
     (hSF_top : D.S ⊔ D.F = ⊤) :
     D.F.map (D.h : U →ₗ[ZMod p] U) ≤ D.S ∧ D.S.map (D.h : U →ₗ[ZMod p] U) ≤ D.F := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero D.hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two D.hp
   have hneg1 : (-1 : ZMod p) ≠ 1 := zsc_neg_one_ne_one h2
   obtain ⟨hGF, hSneg⟩ := zsc_frame.fixed_data D
   constructor
@@ -577,7 +578,7 @@ private theorem zsc_frame.eval_data (D : zsc_frame (p := p) (U := U))
     (hSmapFinv : D.S.map (D.h.symm : U →ₗ[ZMod p] U) = D.F) :
     D.r D.u = D.u ∧ D.r D.u' = D.u' ∧ D.r' D.u = D.u ∧
       D.r' (D.h D.u') = -D.h D.u' ∧ D.r (D.h D.u') = D.h D.u' ∧ D.h D.u' ≠ 0 := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero D.hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two D.hp
   obtain ⟨hφhu, hψhu, hφhu', hψhu', hφhinu, hψhinu, hφhinu', hψhinu'⟩ :=
     zsc_frame.mem_data D hSmapF hSmapFinv
   have hr : ∀ x, D.r x = x - (D.φ ∘ₗ (D.h.symm : U →ₗ[ZMod p] U)) x • D.h D.u :=
@@ -608,7 +609,7 @@ omit [Module.Finite (ZMod p) U] in
 private theorem zsc_frame.ne_data_left (D : zsc_frame (p := p) (U := U))
     (hru : D.r D.u = D.u) (hru' : D.r D.u' = D.u') (hr'u : D.r' D.u = D.u) :
     D.t ≠ D.r ∧ D.t' ≠ D.r ∧ D.t ≠ D.r' := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero D.hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two D.hp
   have hne_t_r : D.t ≠ D.r := by
     intro heq
     have h1 : -D.u = D.u := by
@@ -637,7 +638,7 @@ private theorem zsc_frame.ne_data_right (D : zsc_frame (p := p) (U := U))
     (hψhu' : D.ψ (D.h D.u') = 0) (hhu'0 : D.h D.u' ≠ 0)
     (hr'hu' : D.r' (D.h D.u') = -D.h D.u') (hrhu' : D.r (D.h D.u') = D.h D.u') :
     D.t' ≠ D.r' ∧ D.r ≠ D.r' := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero D.hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two D.hp
   have hne_t'_r' : D.t' ≠ D.r' := by
     intro heq
     have h1 : D.h D.u' = -D.h D.u' := by
@@ -687,7 +688,7 @@ theorem frame_of_apply_mul_eq_neg (hp : p ≠ 2) {t t' h : U ≃ₗ[ZMod p] U}
       Pairwise (fun i j => Commute (![t, t', h * t * h⁻¹, h * t' * h⁻¹] i)
         (![t, t', h * t * h⁻¹, h * t' * h⁻¹] j)) ∧
       Function.Injective ![t, t', h * t * h⁻¹, h * t' * h⁻¹] := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   obtain ⟨u, φ, hφ, htform⟩ := wSlpmC_isRefl_form h2 t ht
   obtain ⟨u', ψ, hψ, ht'form⟩ := wSlpmC_isRefl_form h2 t' ht'
   let D : zsc_frame (p := p) (U := U) :=

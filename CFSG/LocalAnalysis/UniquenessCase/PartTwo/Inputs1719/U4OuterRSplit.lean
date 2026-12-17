@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotOuter
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitzUE
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubUR
 public import CFSG.RankThree.PartOne.KF.F122Sp
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -37,7 +38,7 @@ theorem outerRSplit_two_of_u4 {X : Type} [Group X] [Finite X] {n r : ℕ}
     have h3 := (unitary_full_diagonal_outer_order h (n := 4) (by norm_num) hq).2.2.1
     have hodd : Odd (2 ^ n + 1) := by
       simpa using
-        CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one (f := n) (n := 1) hn1 le_rfl
+        GLTheoremA.CatDistinct.odd_pow_two_pow_add_one (a := n) (j := 1) hn1 le_rfl
     rw [CFSG.Timmesfeld.ClassicalOrders.gcd_four_eq_one hodd] at h3
     have hidx : ((OuterAutomorphisms.inner (primeFormP h ((1 : GL (Fin 4) K) :
         Matrix (Fin 4) (Fin 4) K))).subgroupOf
@@ -61,7 +62,7 @@ theorem outerRSplit_two_of_u4 {X : Type} [Group X] [Finite X] {n r : ℕ}
     have h2 : primeFormFieldHom h hC σ ∈
         (primeFormFieldFactor h hC (by norm_num) hq).ker := by
       rw [ker_primeFormFieldFactor]
-      exact CFSG.SeitzReduction.UnitaryPilot.inner_le_primeFormD h _ hσ
+      exact Quasithin.U31521.inner_le_primeFormD_aux h _ hσ
     rw [MonoidHom.mem_ker, h1] at h2
     exact h2
   ·

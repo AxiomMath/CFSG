@@ -114,3 +114,31 @@ end HeSetup
   ∀ c : G, c * y₁ = y₁ * c → c * y₂ = y₂ * c → (∀ b ∈ S.B, c * b = b * c) → c ∈ S.L1
 
 end CFSG.Quasithin.A94.He42
+
+end
+
+namespace CFSG.Quasithin.A94.He42
+open Matrix
+open Subgroup
+open CFSG.Quasithin.A94.HeJ
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.A94.He42.HeSetup.he42yf_rhoG_mul (S : HeSetup G) {a b : G} (ha : a ∈ S.N) (hb : b ∈ S.N) :
+    S.rhoG (a * b) = S.rhoG a * S.rhoG b := by
+  rw [S.rhoG_of_mem ha, S.rhoG_of_mem hb, S.rhoG_of_mem (S.N.mul_mem ha hb)]
+  exact map_mul S.rho ⟨a, ha⟩ ⟨b, hb⟩
+
+end CFSG.Quasithin.A94.He42
+
+namespace CFSG.Quasithin.A94.He42
+open scoped Matrix
+open Subgroup
+open CFSG.Quasithin.A94.HeJ
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.A94.He42.HeSetup.m_conj_422 (S : HeSetup G) {y : G} (hy : y ∈ S.N) {z : G} (hz : z ∈ S.Z) :
+    S.m (y * z * y⁻¹) = ((S.rhoG y).1 : M2) * S.m z * ((S.rhoG y).2 : M2)ᵀ := by
+  rw [S.rhoG_of_mem hy]
+  exact S.hD.hT.m_conj S.N S.hD.hK.norm ⟨y, hy⟩ hz
+
+end CFSG.Quasithin.A94.He42

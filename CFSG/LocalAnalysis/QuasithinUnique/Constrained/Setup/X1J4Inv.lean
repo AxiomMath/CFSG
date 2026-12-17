@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Fix
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -107,13 +110,6 @@ theorem eq_one_of_fixed_pm (hW : ∀ w : W, w * w = 1) {φ : MulAut W} (h : φ ^
     (hu : φ (pm φ w) = pm φ w) : pm φ w = 1 := by
   rw [← nm_fixed hW hu]
   exact nm_pm hW h w
-
-theorem pow_stable {X : MulAut W} {S : Subgroup W} (hSX : ∀ s ∈ S, X s ∈ S) :
-    ∀ (k : ℕ), ∀ s ∈ S, (X ^ k) s ∈ S := by
-  intro k
-  induction k with
-  | zero => intro s hs; simpa using hs
-  | succ k ih => intro s hs; rw [pow_succ, MulAut.mul_apply]; exact ih _ (hSX s hs)
 
 theorem inv_pow_eq {X : MulAut W} (h : X ^ 11 = 1) {k : ℕ} (hk : k ≤ 11) :
     (X⁻¹) ^ k = X ^ (11 - k) := by
@@ -465,10 +461,6 @@ variable {W : Type} [CommGroup W]
 
 local instance : Fact (Nat.Prime 11) := ⟨by norm_num⟩
 
-theorem X_Zm_apply {Zm X : MulAut W} (h : X * Zm = Zm * X) (u : W) : X (Zm u) = Zm (X u) := by
-  have := congrArg (fun a : MulAut W => a u) h
-  simpa [MulAut.mul_apply] using this
-
 theorem nm_mem {φ : MulAut W} {S : Subgroup W} (hS : ∀ s ∈ S, φ s ∈ S) {w : W} (hw : w ∈ S) :
     nm φ w ∈ S :=
   Subgroup.prod_mem _ (fun r _ => pow_stable hS r.val w hw)
@@ -504,7 +496,7 @@ theorem Cfix_zero_ge [Finite W] (hW : ∀ w : W, w * w = 1) {Zm X Y : MulAut W}
     have hXu : X u = u := by
       have := hu.2
       rwa [Bz_apply, zp_zero, MulAut.one_apply] at this
-    rw [Bz_apply, zp_zero, MulAut.one_apply, X_Zm_apply hXZ, hXu]
+    rw [Bz_apply, zp_zero, MulAut.one_apply, apply_comm hXZ, hXu]
   have hfpf : ∀ u ∈ Cfix Zm X S 0, Zm u = u → u = 1 := by
     intro u hu h
     rw [← nm_fixed hW h]
@@ -547,7 +539,7 @@ theorem card_S_eq_map_mul [Finite W] (hW : ∀ w : W, w * w = 1) (Zm X : MulAut 
 theorem fixV_zpowers_eq_ker (hW : ∀ w : W, w * w = 1) (T : MulAut W) :
     fixV (Subgroup.zpowers T) = (pm T).ker := by
   ext w
-  rw [mem_fixV_zpowers, MonoidHom.mem_ker, pm_eq_one_iff hW]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, MonoidHom.mem_ker, pm_eq_one_iff hW]
 
 theorem two_pow_hundred_le_index_sq [Finite W] (hW : ∀ w : W, w * w = 1) {X Y Zm T : MulAut W}
     (hX : X ^ 11 = 1) (hZ : Zm ^ 11 = 1) (hZ1 : Zm ≠ 1) (hXZ : X * Zm = Zm * X)
@@ -643,7 +635,7 @@ theorem two_pow_le_index_sq_of_dihedral_prime (hW : ∀ w : W, w * w = 1) {p : �
     2 ^ orderOf (2 : ZMod p) ≤ (fixV (Subgroup.zpowers t)).index ^ 2 := by
   have h1 := two_pow_orderOf_le_index_fixV hW hp2 hord
   have h2 := index_fixV_mul_le t (k * t * k⁻¹)
-  rw [index_fixV_conj k t] at h2
+  rw [HatM22.index_fixV_conj k t] at h2
   calc 2 ^ orderOf (2 : ZMod p) ≤ _ := h1
     _ ≤ _ := h2
     _ = _ := (sq _).symm

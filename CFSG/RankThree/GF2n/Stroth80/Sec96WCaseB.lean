@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec96WCaseA
 import CFSG.GroupTheory.CommutatorLeSubgroupOf
 import CFSG.RankThree.GF2n.Stroth80.Sec97FiveLineX
 import CFSG.RankThree.GF2n.Stroth80.Sec97FivePoint
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -26,7 +28,7 @@ theorem uline_le_sup_inf_QB_of_eq_X_or_Y (h34 : Stroth34Statement)
     Uline Z B S ≤ (Vt M (LB M Q B) B Z t ⊓ QB B) ⊔ Z := by
   classical
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hSR : S ≤ Rt M (LB M Q B) t := by
     rcases hS with rfl | rfl
@@ -213,7 +215,7 @@ private theorem comm_mem_Vt_of_mem_commutator (h34 : Stroth34Statement) (hc : Ct
   have hWW : ⁅W, W⁆ ≤ V :=
     (Subgroup.commutator_mono hWQ hWQ).trans
       ((Subgroup.commutator_le.mpr fun a ha b hb => hc.hyp.toHyp79.comm_mem_V ha hb).trans
-        (by rw [hV]; exact sec39_Z_le_Vt))
+        (by rw [hV]; exact aux_Z_le_Vt))
   have hnorm : (V.subgroupOf W).Normal :=
     CFSG.GroupTheory.normal_subgroupOf_of_commutator_le hWW
   have : (V.subgroupOf W).Normal := hnorm
@@ -310,7 +312,7 @@ private theorem exists_mem_commutator_mul_mem_CN (h34 : Stroth34Statement)
     have hq4 : 4 ≤ Nat.card K := by rw [hK]; exact hc.hyp.q4
     have hSL := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hq4
     have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) K ×
-        Matrix.SpecialLinearGroup (Fin 2) K) := isPerfect_prod hSL hSL
+        Matrix.SpecialLinearGroup (Fin 2) K) := s16c167_frame_isPerfect_prod hSL hSL
     rcases hfr' with h | h
     · rw [h]
       exact Group.IsPerfect.range ((rho' K).comp (MonoidHom.inl _ _))

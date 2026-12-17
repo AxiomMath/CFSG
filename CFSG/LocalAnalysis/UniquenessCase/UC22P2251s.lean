@@ -27,7 +27,7 @@ theorem bar2_opp_equiv {X : Subgroup G} {p : ℕ} (hpP : p.Prime) {k n : ℕ}
     (e : ↥(Opp p (⊤ : Subgroup (Bar2 X))) ≃* CFSG.Open.StatedSL k (GaloisField 2 n)) :
     Nonempty (Bar2 (Opp p X) ≃* CFSG.Open.StatedSL k (GaloisField 2 n)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hYX : Opp p X ≤ X := PartTwo.s13_Bar13_opp_le p X
+  have hYX : Opp p X ≤ X := F09.opp_le_self p X
   have hXY : X ≤ normalizer (Opp p X : Set G) := by
     have hc := PartTwo.s13_Bar13_opp_conjInv p (M := X) (X := X)
       fun a ha b hb => X.mul_mem (X.mul_mem ha hb) (X.inv_mem ha)
@@ -69,7 +69,7 @@ theorem isComponentOf_mbarImage {M V Y : Subgroup G} (hV : M ≤ normalizer (V :
   have hφle : CFSG.pCore 2 ↥Y ≤ φ.ker := by
     intro x hx
     rw [MonoidHom.mem_ker]
-    have h1 := uc22br4_map_pCore_le_pCore_of_isSubnormal 2 hsnr
+    have h1 := GH74.GLS.Balance.SolvComp.map_pCore_le_pCore_of_isSubnormal 2 hsnr
     rw [hO] at h1
     have hnorm : ((CFSG.pCore 2 ↥Y).map φ.rangeRestrict).Normal :=
       Subgroup.Normal.map CFSG.pCore_normal _ φ.rangeRestrict_surjective

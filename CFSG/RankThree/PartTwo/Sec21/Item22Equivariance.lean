@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
 import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.RankThree.PartTwo.Sec21.PairExistence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,24 +16,12 @@ section Transport
 
 variable {G G' : Type} [Group G] [Group G']
 
-theorem map_centralizer_mulEquiv (φ : G ≃* G') (S : Set G) :
-    (Subgroup.centralizer S).map φ.toMonoidHom = Subgroup.centralizer (φ '' S) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨s, hs, rfl⟩
-    have := congrArg φ (h s hs)
-    simpa using this
-  · intro h s hs
-    apply φ.injective
-    simpa using h (φ s) ⟨s, hs, rfl⟩
-
 theorem map_lThreeV (φ : G ≃* G') (E U : Subgroup G) (c : G) :
     (lThreeV E U c).map φ.toMonoidHom =
       lThreeV (E.map φ.toMonoidHom) (U.map φ.toMonoidHom) (φ c) := by
   rw [lThreeV, lThreeV, Subgroup.map_commutator,
     CFSG.RankThree.GroupTheory.SteinbergBY.map_inSubgroup_pCore,
-    Subgroup.map_inf_eq _ _ _ φ.injective, map_centralizer_mulEquiv, map_centralizer_mulEquiv,
+    Subgroup.map_inf_eq _ _ _ φ.injective, ggKGLe_map_centralizer, ggKGLe_map_centralizer,
     Set.image_union, Set.image_singleton]
   rfl
 
@@ -43,7 +32,7 @@ theorem map_mem_lThreeStarPairs [Finite G] [Finite G'] (φ : G ≃* G') {A E U L
   obtain ⟨hc, hc1, hL, hUN, hVN, hUL, hVL⟩ := h
   have hcE' : φ c ∈ E.map φ.toMonoidHom ⊓ Subgroup.centralizer (U.map φ.toMonoidHom : Set G') := by
     have := Subgroup.mem_map_of_mem φ.toMonoidHom hc
-    rwa [Subgroup.map_inf_eq _ _ _ φ.injective, map_centralizer_mulEquiv] at this
+    rwa [Subgroup.map_inf_eq _ _ _ φ.injective, ggKGLe_map_centralizer] at this
   refine ⟨hcE', (map_ne_one_iff φ φ.injective).mpr hc1, map_mem_lZeroStarAt φ hL, ?_, ?_, ?_, ?_⟩
   · rw [← Subgroup.map_equiv_normalizer_eq]
     exact Subgroup.map_mono hUN
@@ -59,32 +48,15 @@ theorem map_mem_lThreeStar [Finite G] [Finite G'] (φ : G ≃* G') {A L : Subgro
     ⟨map_mem_partTwoE φ hE.1, Subgroup.map_mono hE.2⟩, U.map φ.toMonoidHom,
     map_mem_fourGroups φ hU, φ c, map_mem_lThreeStarPairs φ hcL⟩
 
-theorem layer_map_mulEquiv' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (layer X).map e.toMonoidHom = layer Y :=
-  CFSG.WholeGroup.layer_map_mulEquiv e
-
 theorem map_inSubgroup_layer (φ : G ≃* G') (X : Subgroup G) :
     (inSubgroup layer X).map φ.toMonoidHom = inSubgroup layer (X.map φ.toMonoidHom) := by
-  rw [inSubgroup, map_map_subtype_mulEquiv, layer_map_mulEquiv', inSubgroup]
-
-theorem oPrimeResidual_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (p : ℕ) (e : X ≃* Y) :
-    (CFSG.GH74.GLS.oPrimeResidual p X).map e.toMonoidHom = CFSG.GH74.GLS.oPrimeResidual p Y := by
-  unfold CFSG.GH74.GLS.oPrimeResidual
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨x, ⟨k, hk⟩, rfl⟩
-    exact ⟨k, by rw [MulEquiv.coe_toMonoidHom, ← map_pow, hk, map_one]⟩
-  · rintro ⟨k, hk⟩
-    refine ⟨e.symm y, ⟨k, ?_⟩, by simp⟩
-    rw [← map_pow, hk, map_one]
+  rw [inSubgroup, map_map_subtype_mulEquiv, Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer, inSubgroup]
 
 theorem map_oPrimeResidualOf (φ : G ≃* G') (p : ℕ) (X : Subgroup G) :
     (CFSG.GH74.GLS.oPrimeResidualOf p X).map φ.toMonoidHom =
       CFSG.GH74.GLS.oPrimeResidualOf p (X.map φ.toMonoidHom) := by
   rw [CFSG.GH74.GLS.oPrimeResidualOf, CFSG.GH74.GLS.oPrimeResidualOf, map_map_subtype_mulEquiv,
-    oPrimeResidual_map_mulEquiv]
+    GH74.GLS.IVK.Proofs2.Ivk47ab.oPrimeResidual_map_equiv]
 
 end Transport
 
@@ -136,7 +108,7 @@ theorem conj_mem_dStar [Finite G] {A : Subgroup G} (w : Subgroup.normalizer (A :
   obtain ⟨hr, X, hX, hφX⟩ := hφ
   refine ⟨hr.conj _, X.map (MulAut.conj (w : G)).toMonoidHom, ?_, conj_mem_starOf w hφX⟩
   have h := map_mem_lThreeStar (MulAut.conj (w : G)) hX
-  rwa [map_conj_eq_of_mem_normalizer w.2] at h
+  rwa [map_conj_eq_self w.2] at h
 
 theorem fixedSubgroupOf_conj {P : Type*} [Group P] (ψ φ : MulAut P) :
     fixedSubgroupOf (ψ * φ * ψ⁻¹) = (fixedSubgroupOf φ).map ψ.toMonoidHom := by
@@ -162,7 +134,7 @@ theorem kZero_conj [Finite G] (A : Subgroup G) (w : Subgroup.normalizer (A : Set
     (φ : MulAut A) :
     kZero A (wConj A w * φ * (wConj A w)⁻¹) =
       (kZero A φ).map (MulAut.conj (w : G)).toMonoidHom := by
-  rw [kZero, kZero, map_oPrimeResidualOf, map_inSubgroup_layer, map_centralizer_mulEquiv,
+  rw [kZero, kZero, map_oPrimeResidualOf, map_inSubgroup_layer, ggKGLe_map_centralizer,
     fixedInG_conj]
   rfl
 
@@ -216,7 +188,7 @@ theorem normalizer_le_nGroup [Finite G] {A : Subgroup G} (hK : KOfWellDefined A)
     refine iSup_le fun hφ => ?_
     rw [← kOf_conj_of_unique hK w' hφ]
     exact kOf_le_iGroup (conj_mem_dStar w' hφ)
-  exact mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge hle
+  exact mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hle
     (le_of_eq (Subgroup.card_map_of_injective (MulAut.conj w).injective).symm))
 
 end CFSG.RankThree.PartTwo.Sec21

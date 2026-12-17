@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitType
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.ComponentClassification.GSThmB
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {H : Type} [Group H]
-
-theorem fusionOddCore_eq_pPrimeCore (X : Type*) [Group X] :
-    Open.fusionOddCore X = pPrimeCore 2 X :=
-  GSLit.oddCore_eq_pPrimeCore_two X
 
 theorem map_fusionZStar_eq (X : Subgroup H) :
     (Open.fusionZStar ↥X).map X.subtype = X ⊓ coreActionKernel X := by
@@ -23,7 +20,7 @@ theorem map_fusionZStar_eq (X : Subgroup H) :
     have hx' : (QuotientGroup.mk x : ↥X ⧸ Open.fusionOddCore ↥X) ∈ center _ := hx
     have hc := Subgroup.mem_center_iff.mp hx' (QuotientGroup.mk ⟨j, hj⟩)
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
-      fusionOddCore_eq_pPrimeCore] at hc
+      EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore] at hc
     have h2 := mem_map_of_mem X.subtype (inv_mem hc)
     convert h2 using 1
     simp only [subtype_apply, mul_inv_rev, inv_inv, coe_mul, coe_inv]
@@ -37,7 +34,7 @@ theorem map_fusionZStar_eq (X : Subgroup H) :
     induction q using QuotientGroup.induction_on with
     | H j =>
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
-        fusionOddCore_eq_pPrimeCore]
+        EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
       have h1 := (mem_coreActionKernel.mp hyC).2 j j.2
       obtain ⟨o, ho, hoe⟩ := mem_map.mp h1
       have : (j * ⟨y, hyX⟩)⁻¹ * (⟨y, hyX⟩ * j) = o⁻¹ := by
@@ -54,12 +51,12 @@ theorem mem_coreActionKernel_of_sup {X Y : Subgroup H} {g : H} (hYX : Y ≤ X)
     g ∈ coreActionKernel X := by
   set O := (pPrimeCore 2 X).map X.subtype with hO
   have hON : g ∈ normalizer (O : Set H) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic X (pPrimeCore 2 X) hgN
+    normalizer_le_normalizer_map_characteristic X (pPrimeCore 2 X) hgN
   have hOX : O ≤ X := map_subtype_le _
   have hOnorm : ∀ k ∈ X, ∀ o ∈ O, k⁻¹ * o * k ∈ O := by
     intro k hk o ho
     have hk' : k⁻¹ ∈ normalizer (O : Set H) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic X (pPrimeCore 2 X)
+      normalizer_le_normalizer_map_characteristic X (pPrimeCore 2 X)
         (le_normalizer (inv_mem hk))
     have := (mem_normalizer_iff.mp hk' o).mp ho
     rwa [inv_inv] at this
@@ -109,11 +106,11 @@ theorem mem_of_sylow_of_mem_normalizer [Finite H] {B C : Subgroup H}
   have hXC : zpowers y ⊔ B ≤ C := sup_le (zpowers_le.mpr hyC) hBC
   have hle : (R : Subgroup C) ≤ (zpowers y ⊔ B).subgroupOf C := by
     rw [hR]
-    exact fun z hz => mem_subgroupOf.mpr (mem_sup_right (mem_subgroupOf.mp hz))
+    exact fun z hz => mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_subgroupOf.mp hz))
   have heq : (zpowers y ⊔ B).subgroupOf C = (R : Subgroup C) :=
     le_antisymm (R.maximal_isPGroup.2 hX.comap_subtype hle) hle
   have h1 : (⟨y, hyC⟩ : C) ∈ (zpowers y ⊔ B).subgroupOf C :=
-    mem_subgroupOf.mpr (mem_sup_left (mem_zpowers y))
+    mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_zpowers y))
   rw [heq, hR] at h1
   exact mem_subgroupOf.mp h1
 

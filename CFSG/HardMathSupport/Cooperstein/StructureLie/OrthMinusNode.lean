@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.OrthMinusLift
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.OrthCentNode
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.OrthMinusRoots
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -79,7 +80,7 @@ theorem cfg_minus (j : Fin (n - 1)) (hN : 3 ≤ n - 1) (G : Matrix (SM n) (SM n)
         · exact Or.inl (by omega)
     exact hm_restr_mat (b := b) (c := c) hab t G (hLong a b' hab t ha' hb)
   · rintro p ⟨a, ha, rfl⟩
-    obtain ⟨b₁, b₂, h1, h2, h12⟩ := exists_two_ne hN a
+    obtain ⟨b₁, b₂, h1, h2, h12⟩ := exists_three_distinct hN a
     have hr : ∀ b', b' ≠ a → bar (kap b' true) ∉ PT {a : Fin (n - 1) | a.val ≤ j.val} ∧
         kap b' true ≠ kap a true := by
       intro b' hba
@@ -113,7 +114,7 @@ theorem mem_radical_of_comm_node [CharP K 2] [Finite K]
   have C : Cfg (restr (mat n k)) (PT (nodeSet j)) := cfg_minus j hN (mat n k) hLong
   have PD : ∀ a : Fin (n - 1), a.val ≤ j.val → PlaneData b c (mat n k) a := by
     intro a ha
-    obtain ⟨b₁, b₂, h1, h2, h12⟩ := exists_two_ne hN a
+    obtain ⟨b₁, b₂, h1, h2, h12⟩ := exists_three_distinct hN a
     have hr : ∀ b' : Fin (n - 1), b' ≠ a → HMS (mat n k) (minusPos n a true) (minusPos n b' true) :=
       fun b' hba => hms_of_comm b c (Ne.symm hba) true (mat n k)
         (hLong a b' (Ne.symm hba) true ha (by
@@ -142,7 +143,7 @@ theorem mem_radical_of_comm_node [CharP K 2] [Finite K]
   have hl : ∀ p ∈ PT (nodeSet j), restr (mat n k) p p = 1 := by
     rintro p ⟨a, ha, rfl⟩
     by_cases hall : ∀ b' : Fin (n - 1), b' ∈ nodeSet j
-    · obtain ⟨b₁, b₂, h1, h2, h12⟩ := exists_two_ne hN a
+    · obtain ⟨b₁, b₂, h1, h2, h12⟩ := exists_three_distinct hN a
       exact C.lam_one_three hQ (p' := kap b₁ true) (p'' := kap b₂ true) (kap_true_mem_PT ha)
         (kap_true_mem_PT (hall _)) (kap_true_mem_PT (hall _))
         (fun e => h1 (kap_inj e).1.symm) (fun e => h2 (kap_inj e).1.symm)

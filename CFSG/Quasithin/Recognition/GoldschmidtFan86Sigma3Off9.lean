@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off8
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,14 +48,14 @@ theorem Hyp3.q0_normal (h : Hyp3 H S x) : (q0Sub H x).Normal := by
 
 theorem Hyp3.nQ_inf_q0 (h : Hyp3 H S x) {n : H} (hn : n ∈ nQ H x) (hq : n ∈ q0Sub H x) :
     n = 1 := by
-  refine nQ_fix (mul_mul_eq_one_of_orderOf h.ord) hn ?_
+  refine nQ_fix (mul_self_mul_self_eq_one h.ord) hn ?_
   have := (mem_q0Sub.1 hq).2
   rw [← this]
   group
 
 theorem Hyp3.decomp (h : Hyp3 H S x) {q : H} (hq : q ∈ oQ H) :
     ∃ n ∈ nQ H x, ∃ q₀ ∈ q0Sub H x, q = n * q₀ := by
-  have hx3 := mul_mul_eq_one_of_orderOf h.ord
+  have hx3 := mul_self_mul_self_eq_one h.ord
   have hNn : (nQ H x).Normal := h.sig.nQ_normal h.ord
   have hQn : (oQ H).Normal := inferInstance
   obtain ⟨c, hc⟩ : ∃ c : H, c = x * q * x⁻¹ * q⁻¹ := ⟨_, rfl⟩
@@ -68,7 +69,7 @@ theorem Hyp3.decomp (h : Hyp3 H S x) {q : H} (hq : q ∈ oQ H) :
   have hc₃N : c₃ ∈ nQ H x := hc₃ ▸ hNn.conj_mem c₂ hc₂N x
   have hsq : ∀ y ∈ nQ H x, y * y = 1 := fun y hy => (mem_oneCenter.1 (nQ_le x hy)).2.1
   have hcomm : ∀ y ∈ nQ H x, ∀ z ∈ nQ H x, y * z = z * y := fun y hy z hz =>
-    elem_comm (nQ_elem x) hy hz
+    LocalAnalysis.RankThreeTheoremC.parity_comm (nQ_elem x) hy hz
   have hxc₃ : x * c₃ * x⁻¹ = c := by
     calc x * c₃ * x⁻¹ = (x * x * x) * c * (x * x * x)⁻¹ := by rw [hc₃, hc₂]; group
       _ = c := by rw [hx3]; group

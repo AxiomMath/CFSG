@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD26
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.ExcRankMain
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem kd26g_e6 {K : Type} [Group K] [Finite K] (hZ : IsPGroup 3 (Subgroup.cent
   | sporadic _ => simp [onLie] at hi
   | lie idx =>
     obtain ⟨d, hv⟩ := idx
-    obtain ⟨π, hπ, hker⟩ := exists_cover e
+    obtain ⟨π, hπ, hker⟩ := exists_surjective_ker_eq_center e
     have hodd : Odd (Nat.card π.ker) := by
       rw [hker]
       obtain ⟨a, ha⟩ := (IsPGroup.iff_card (p := 3)).mp hZ

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -50,14 +53,6 @@ theorem commutes_subgroupOf {H : Type*} [Group H] {Jh A B : Subgroup H} (h : Com
   apply Subtype.ext
   exact h a ha b hb
 
-theorem card_subgroupOf {H : Type*} [Group H] {Jh A : Subgroup H} (hA : A ≤ Jh) :
-    Nat.card (A.subgroupOf Jh) = Nat.card A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv
-
-theorem map_subtype_sup_subgroupOf {H : Type*} [Group H] {Jh A B : Subgroup H} (hA : A ≤ Jh)
-    (hB : B ≤ Jh) : (A.subgroupOf Jh ⊔ B.subgroupOf Jh).map Jh.subtype = A ⊔ B := by
-  rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hA, Subgroup.map_subgroupOf_eq_of_le hB]
-
 end Derived
 
 section Images
@@ -75,7 +70,7 @@ theorem card_map_dvd_two {H Q : Type*} [Group H] [Finite H] [Group Q] {φ : H �
     exact MonoidHom.mem_ker.1 (hV (Subgroup.mem_subgroupOf.1 hx))
   have h2 : Nat.card (V.subgroupOf S) ∣ Nat.card (φ.comp S.subtype).ker :=
     Subgroup.card_dvd_of_le hV1
-  rw [card_subgroupOf hVS] at h2
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hVS] at h2
   have hpos : 0 < Nat.card (φ.comp S.subtype).ker := Nat.card_pos
   have h4 : Nat.card (φ.comp S.subtype).ker * Nat.card (S.map φ) ∣
       Nat.card (φ.comp S.subtype).ker * 2 := by
@@ -127,14 +122,14 @@ theorem LeviIdx.leviData_map (hp5 : 5 ≤ p) (hL : LeviIdx L p adj exc) {Jh : Su
     · exact Or.inl (hperf i h)
     · refine Or.inr fun hd => h ?_
       have h1 := hd.trans (Subgroup.card_map_dvd ((L i).subgroupOf Jh) φ)
-      rwa [card_subgroupOf (hLJ i i.2)] at h1
+      rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (hLJ i i.2)] at h1
   · rcases hL.pair i j (fun h => hij (Subtype.ext h)) hadj (hnonperf i hi) (hnonperf j hj) with
       h | h
     · left
       have hij' : (L i ⊔ L j) ≤ Jh := sup_le (hLJ i i.2) (hLJ j j.2)
       rw [← Subgroup.map_sup]
       refine map_commutator_self_eq φ ?_
-      rw [perfect_iff_map_subtype, map_subtype_sup_subgroupOf (hLJ i i.2) (hLJ j j.2)]
+      rw [perfect_iff_map_subtype, map_sup_subgroupOf (hLJ i i.2) (hLJ j j.2)]
       exact h
     · exact Or.inr h
   · obtain ⟨V, hVS, hV, hVc⟩ := hL.exc_idx i j h
@@ -143,7 +138,7 @@ theorem LeviIdx.leviData_map (hp5 : 5 ≤ p) (hL : LeviIdx L p adj exc) {Jh : Su
     have hVJ : V ≤ Jh := hVS.trans hSJ
     set S : Subgroup Jh := (L i).subgroupOf Jh ⊔ (L j).subgroupOf Jh with hS
     have hSmap : S.map Jh.subtype = L i ⊔ L j :=
-      map_subtype_sup_subgroupOf (hLJ i i.2) (hLJ j j.2)
+      map_sup_subgroupOf (hLJ i i.2) (hLJ j j.2)
     set V₁ : Subgroup Jh := V.subgroupOf Jh with hV₁
     have hV₁map : V₁.map Jh.subtype = V := Subgroup.map_subgroupOf_eq_of_le hVJ
     have hV₁S : V₁ ≤ S := by
@@ -157,7 +152,7 @@ theorem LeviIdx.leviData_map (hp5 : 5 ≤ p) (hL : LeviIdx L p adj exc) {Jh : Su
     have hcard : Nat.card S ∣ 2 * Nat.card V₁ := by
       have e1 : Nat.card S = Nat.card (S.map Jh.subtype) :=
         (Subgroup.card_map_of_injective Jh.subtype_injective).symm
-      have e2 : Nat.card V₁ = Nat.card V := card_subgroupOf hVJ
+      have e2 : Nat.card V₁ = Nat.card V := LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hVJ
       rw [e1, e2, hSmap]
       exact hVc
     have h2 := card_map_dvd_two hV₁S hker hcard
@@ -209,7 +204,7 @@ theorem mem_perfectJoin_of_leviIdx {K G : Type*} [Group K] [Finite K] [Group G] 
     intro hd
     apply hpB
     have h1 := hd.trans (Subgroup.card_map_dvd ((B.map π).subgroupOf J) qq)
-    rwa [card_subgroupOf hBπ] at h1
+    rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hBπ] at h1
   have hΛmem : ∀ x ∈ ⨆ i ∈ I, L i, ∃ h : x ∈ Jh, φ ⟨x, h⟩ ∈ Λ' := by
     intro x hx
     refine iSup₂_induction (C := fun x => ∃ h : x ∈ Jh, φ ⟨x, h⟩ ∈ Λ') hx ?_ ?_ ?_

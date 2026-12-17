@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Two
 public import CFSG.Quasithin.EmptyFaithful.S1421L11
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -50,7 +52,7 @@ theorem hypF918_of_cfg (st : Setting1427 T M H K1) (hU : IsMulCommutative ↥(uO
       H_eq := ?_
       K₀_normal := ?_ }
   · have e : (pCoreOf 2 (oTwoUpper H)).subgroupOf (oTwoUpper H) = CFSG.pCore 2 ↥(oTwoUpper H) := by
-      rw [pCoreOf, map_subtype_subgroupOf']
+      rw [pCoreOf, map_subtype_subgroupOf_eq]
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq e.symm) hq
   · rw [hcc]
     refine le_antisymm ?_ (sup_le (oTwoUpper_le H) inf_le_right)

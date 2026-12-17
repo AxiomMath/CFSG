@@ -7,6 +7,7 @@ import CFSG.ClassicalInvolution.SmallCases.A7Q1B
 public import CFSG.ClassicalInvolution.Q3.Q3T6DConj
 public import CFSG.ClassicalInvolution.Q3.Q3T7K00
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Quat
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -205,7 +206,7 @@ theorem FrameTwins.sup_eq_oddProd_sup (d : FrameTwins Ω K K' z) {P : Subgroup G
 theorem FrameTwins.exists_conj_oddProd (d : FrameTwins Ω K K' z) {P₁ P₂ : Subgroup G}
     (h₁ : IsSylow2In P₁ (K ⊔ K')) (h₂ : IsSylow2In P₂ (K ⊔ K')) :
     ∃ o ∈ oddCoreOf K ⊔ oddCoreOf K', conjSub o P₂ = P₁ := by
-  refine Q3T7M.CentQ.exists_conjSub_of_le_sup_odd (h₂.1.trans d.sup_le_normalizer_oddProd)
+  refine T7FU.CentQ.exists_conjSub_of_le_sup_odd (h₂.1.trans d.sup_le_normalizer_oddProd)
     d.odd_oddProd ?_ h₂.2.1 h₁.2.1 (h₁.natCard_eq h₂) (h₁.1.trans (d.sup_eq_oddProd_sup h₂).le)
   rw [Subgroup.eq_bot_iff_forall]
   intro x hx
@@ -284,7 +285,7 @@ theorem FrameTwins.isAInv_twin (d : FrameTwins Ω K K' z) {u : G} (hu : IsAInv �
     rcases hm with h | h
     · exact absurd h hne
     · exact h
-  have hvs : AViol Ω J' K u z := aviol_symm_of_hypOmegaGen d.hyp d.mem hv
+  have hvs : AViol Ω J' K u z := Thm3Step.S5.aViol_symm d.hyp d.mem hv
   have hc := aviol_conj d.hyp.conjInvariant hvs a'
   rw [hK', ha'u] at hc
   have hN : a' ∈ Subgroup.normalizer ((Subgroup.closure ({z, u} : Set G) : Subgroup G) : Set G) :=

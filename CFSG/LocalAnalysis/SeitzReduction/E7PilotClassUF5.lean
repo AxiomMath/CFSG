@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassURankClass
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassURankLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -110,11 +111,11 @@ theorem rootSubgroup_smul_highRoot_mem_leviURootSubgroups (ε : ℤ) (hε : ε =
   have hU : ((rootSubgroup .E7 K uTopRoot).subgroupOf (adjointGroup .E7 K)).map
       (MulAut.conj m).toMonoidHom =
         (rootSubgroup .E7 K (ε • Pi.single 3 1)).subgroupOf (adjointGroup .E7 K) := by
-    rw [CFSG.LieType.Chevalley.map_conj_subgroupOf (rootSubgroup_le_adjointGroup _),
+    rw [Timmesfeld.Bridge.map_conj_subgroupOf_eq (rootSubgroup_le_adjointGroup _),
       (canonical_weyl_root_transport .E7 K).2.1 v _ isRoot_uTopRoot, hvr]
-  rw [uRootGroup, CFSG.LieType.Chevalley.map_conj_map_conj, show n * m * n⁻¹ * n = n * m by group,
-    ← CFSG.LieType.Chevalley.map_conj_map_conj, hU,
-    CFSG.LieType.Chevalley.map_conj_subgroupOf (rootSubgroup_le_adjointGroup _),
+  rw [uRootGroup, ct2_map_map, show n * m * n⁻¹ * n = n * m by group,
+    ← ct2_map_map, hU,
+    Timmesfeld.Bridge.map_conj_subgroupOf_eq (rootSubgroup_le_adjointGroup _),
     map_conj_e7RepConj_rootSubgroup_alpha4 ε hε]
 
 end RootSubgroups
@@ -236,7 +237,7 @@ theorem map_rootSL2_le_perfectCore [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K
   have hperf' : ⁅(J.subgroupOf (adjointGroup .E7 K)).map (MulAut.conj (e7RepConj K 3)).toMonoidHom,
       (J.subgroupOf (adjointGroup .E7 K)).map (MulAut.conj (e7RepConj K 3)).toMonoidHom⁆ =
         (J.subgroupOf (adjointGroup .E7 K)).map (MulAut.conj (e7RepConj K 3)).toMonoidHom := by
-    rw [← map_commutator, CFSG.SeitzReduction.commutator_subgroupOf_eq_self hJC hperf]
+    rw [← map_commutator, commutator_subgroupOf_self hJC hperf]
   refine le_inf (le_perfectCore_of_perfect ?_ hperf') ?_
   · rintro _ ⟨j, hj, rfl⟩
     have hju : (j : ModGL .E7 K) * uAS K = uAS K * j :=
@@ -282,7 +283,7 @@ theorem pinnedX_mem_uCoreRadicalAS [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K
       rfl⟩
   have hjJ : n * j * n⁻¹ ∈ ((rootSubgroup .E7 K p.2 ⊔ rootSubgroup .E7 K (-p.2)).subgroupOf
       (adjointGroup .E7 K)).map (MulAut.conj n).toMonoidHom :=
-    ⟨j, mem_subgroupOf.2 (mem_sup_left (mem_rootSubgroup.2 ⟨1, rfl⟩)), rfl⟩
+    ⟨j, mem_subgroupOf.2 (Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨1, rfl⟩)), rfl⟩
   have hmem := commutator_radicalU_le_uCoreRadical
     (fun x hx => (map_rootSL2_le_perfectCore hq hδ hδ0 hperp' hx).1)
     (fun x hx => (map_rootSL2_le_perfectCore hq hδ hδ0 hperp' hx).2)

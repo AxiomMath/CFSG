@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.QuasiHighClassical
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -203,7 +204,7 @@ theorem hyperGen_top_of_singular_stable_of_lift {K V : Type} [Field K] [Finite K
     { e := a
       f := (polar Q a b)⁻¹ • b
       Q_e := ha.2.1
-      Q_f := by rw [map_smul_eq_sq, hb.2.1, mul_zero]
+      Q_f := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hb.2.1, mul_zero]
       polar_ef := by rw [polar_smul_right_eq, inv_mul_cancel₀ hab] }
   have hle : elementaryGroup Q ≤ HV :=
     elementaryGroup_le_of_hypPair hQ hHVO P₀ ha (hb.smul (inv_ne_zero hab))
@@ -391,7 +392,7 @@ theorem top_le_iSup_centralizer_of_singular_central {K V : Type} [Field K] [Fini
     { e := a
       f := (polar Q a b)⁻¹ • b
       Q_e := ha.2.1
-      Q_f := by rw [map_smul_eq_sq, hb.2.1, mul_zero]
+      Q_f := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hb.2.1, mul_zero]
       polar_ef := by rw [polar_smul_right_eq, inv_mul_cancel₀ hab] }
   have hle : elementaryGroup Q ≤ HV :=
     elementaryGroup_le_of_hypPair hQ hHVO P₀ ha (hb.smul (inv_ne_zero hab))

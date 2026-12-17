@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrRowZKSide
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyWeylNormModel
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -66,7 +67,7 @@ theorem ggTorusDetElt_of_elt {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut R
   set Θ : Multiplicative (Fin k → ZMod p) ≃* ↥A := MulEquiv.ofBijective Θ₀ hΘ₀bij
   have hΘval : ∀ f, ((Θ f : ↥A) : MulAut L') = Λ (τ f) := fun f => rfl
   have hcop : Nat.Coprime p (Nat.card ψ.ker) := by
-    rw [TableBUR.ker_eq_center_of_surjective hψ hker hZ]
+    rw [ker_eq_center_of_surjective_of_center_eq_bot hψ hker hZ]
     exact (Nat.Prime.coprime_iff_not_dvd hp).mpr (hZp L' ψ hψ hker hperf)
   have hτab : IsElemAbelian p τ.range := hτE ▸ hEab
   obtain ⟨σ₀, hσ₀⟩ := OrthRest.exists_section_of_coprime hψ hker hp hcop hτab

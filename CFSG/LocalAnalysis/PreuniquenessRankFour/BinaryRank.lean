@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.CriticalSymplectic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

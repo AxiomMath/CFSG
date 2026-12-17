@@ -90,7 +90,7 @@ theorem reps : sp6TwinReps () = true := by
       (by decide +kernel) NS.hc).trans (Nat.eq_of_beq_eq_true kT)
   have hlen : fourWords.length = RS.CS.length := by decide +kernel
   obtain ⟨h1, -⟩ := repsOK_of_img (g := 4) hl4 (fun j hj => imgS j (by rw [hl4]; exact hj))
-    (fun j hj => pS j (by rw [hl4]; exact hj)) (fun j hj => and_of_bAnd (allN_spec kC j hj))
+    (fun j hj => pS j (by rw [hl4]; exact hj)) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC j hj))
     (by simpa using hlen) (fun i hi => imgR i (by omega)) kOff kPos hcnt
     (fun j hj => allN_spec kR j hj) (cap := 4000)
     (reps := fourWords.map (evalCodes (sylWords.map (evalCodes sp6Gens))))
@@ -152,7 +152,7 @@ theorem cover : ∀ T ∈ cosetOrderTables (sylQ ()) 1 4,
   simp only [qY, ho, decide_true, Bool.true_and, Bool.not_eq_true'] at hq
   obtain ⟨hP, sP⟩ := prep_packL (w := 6) (g := h) (by norm_num)
   exact ⟨_, PP_of_prep hP sP, eq_tabP_of_rep (by norm_num) hs hTh
-    (CFSG.KC.KGC31P.imageList_of_prep hP), by simpa using hq⟩
+    (SporSch.MOC.imageList_of_prep hP), by simpa using hq⟩
 where
   exists_of_forall₂ {α β : Type} {R : α → β → Prop} :
       ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ a ∈ l₁, ∃ b ∈ l₂, R a b
@@ -206,7 +206,7 @@ theorem pairs : sp6TwinPairs () = true := by
     intro r hr
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hr
     have hi' := List.mem_range.1 hi
-    exact (tab_of_img (imgR i hi') (and_of_bAnd (allN_spec kO i hi')).1).1
+    exact (tab_of_img (imgR i hi') (SporSch.CodesImg.bAnd_true (allN_spec kO i hi')).1).1
   have hsp0 : ∀ a ∈ sp0K, PP 36 6 a := by
     intro a ha
     simp only [sp0K, CFSG.KC.S7TwinK.pspan, List.mem_cons, List.not_mem_nil, or_false] at ha

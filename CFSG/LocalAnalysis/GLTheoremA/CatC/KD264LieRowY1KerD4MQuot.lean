@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -37,23 +39,6 @@ theorem commute_of_mk_commute (hZc : ∀ z ∈ Z, ∀ g : Ω, z * g = g * z) (hZ
       _ = 1 := by rw [hc3, hc2, inv_one, mul_one]
   calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
     _ = y * x := by rw [hc1, one_mul]
-
-theorem card_map_injOn {G H : Type} [Group G] [Group H] (f : G →* H) (P : Subgroup G)
-    (hf : ∀ x ∈ P, f x = 1 → x = 1) : Nat.card (P.map f) = Nat.card P := by
-  let g : P →* H := f.comp P.subtype
-  have hg : Function.Injective g := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hf x.1 x.2 hx)
-  have h1 : P.map f = g.range := by
-    ext h
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hx⟩, rfl⟩
-    · rintro ⟨⟨x, hx⟩, rfl⟩
-      exact ⟨x, hx, rfl⟩
-  rw [h1]
-  exact (Nat.card_congr (MonoidHom.ofInjective hg).toEquiv).symm
 
 @[expose] def equivMapOfInjOn {G H : Type} [Group G] [Group H] (f : G →* H) (P : Subgroup G)
     (hf : ∀ x ∈ P, f x = 1 → x = 1) : P ≃* P.map f :=
@@ -233,9 +218,9 @@ theorem kerConcl_of_central_quotient [Finite Ω] (hZc : ∀ z ∈ Z, ∀ g : Ω,
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv]
     have hπg : π g' = (g : Ω ⧸ Z) := hg'
     rw [hπg, hhn]
-  · exact CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.isQuasisimple_equiv
+  · exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
       (equivMapOfInjOn π H hπH) hHq
-  · rw [← CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.card_quotient_center_equiv
+  · rw [← card_quot_center_congr
       (equivMapOfInjOn π H hπH)]
     exact hH3
 

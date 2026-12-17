@@ -34,7 +34,7 @@ theorem simple_of_section_irred {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {K
     exact eq_neg_of_add_eq_zero_left this.symm
   have hV : (⊥ : Subrepresentation ρ) ≠ ⊤ := by
     intro h
-    obtain ⟨a, haA, haB⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hBA hne)
+    obtain ⟨a, haA, haB⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hBA hne)
     have h1 : π ⟨a, haA⟩ ≠ 0 := fun h0 => haB ((hπ0 _).1 h0)
     have h2 : π ⟨a, haA⟩ ∈ (⊤ : Subrepresentation ρ).toSubmodule := trivial
     rw [← h] at h2

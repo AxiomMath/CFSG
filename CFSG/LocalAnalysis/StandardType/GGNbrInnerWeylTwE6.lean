@@ -32,16 +32,6 @@ section Recipe
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem ggTorusLift_twE6Dvd {n p : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
-    (hp : p.Prime) (hp2 : p ≠ 2) (hpn : p ∣ 2 ^ n - 1) :
-    GGTorusLift p 4 (TwE6Delta.RecipeR K n) :=
-  ggTorusLift_twE6Dvd_holds hn hK hp hp2 hpn
-
-theorem ggTorusLift_twE6Add {n p : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
-    (hp : p.Prime) (hpn : p ∣ 2 ^ n + 1) :
-    GGTorusLift p (TwE6Delta.liftRank p) (TwE6Delta.RecipeR K n) :=
-  ggTorusLift_twE6Add_holds hn hK hp hpn
-
 end Recipe
 
 theorem largeEvenLabelAll_torusLift_twE6Dvd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -49,14 +39,7 @@ theorem largeEvenLabelAll_torusLift_twE6Dvd {p : ℕ} (hp : p.Prime) (hp2 : p �
     (h : lab.tag = .twE6 ∧ p ∣ 2 ^ lab.n - 1) :
     LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift p 4 R :=
   TwE6Delta.labelAll h.1 fun _ _ _ hK =>
-    ggTorusLift_twE6Dvd hlab.1 hK hp hp2 h.2
-
-theorem largeEvenLabelAll_torusLift_twE6Add {p : ℕ} (hp : p.Prime)
-    {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
-    (h : lab.tag = .twE6 ∧ p ∣ 2 ^ lab.n + 1) :
-    LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift p (TwE6Delta.liftRank p) R :=
-  TwE6Delta.labelAll h.1 fun _ _ _ hK =>
-    ggTorusLift_twE6Add hlab.1 hK hp h.2
+    ggTorusLift_twE6Dvd_holds hlab.1 hK hp hp2 h.2
 
 theorem largeEvenLabelAll_noLine_twE6Split {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)

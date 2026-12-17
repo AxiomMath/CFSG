@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.L62AltRank
 public import CFSG.Quasithin.Background.G2A5Iso
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.SL2Alt5
 public import CFSG.Sporadic.Schreier.Co1WeightChar
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -22,7 +24,7 @@ theorem nonempty_sl2_equiv_psl {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 0
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let _ := Fintype.ofFinite F
   have : CharP F 2 := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hF])
-  have hc := CFSG.CGT.PushingUpLit.CGT6.sl2_center_eq_bot F
+  have hc := center_sl_eq_bot F
   exact ⟨(QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)).trans
     (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv
       (CFSG.ClassicalModels.finiteFieldEquivGaloisField F 2 n hn hF) (Fin 2))⟩

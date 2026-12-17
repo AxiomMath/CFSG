@@ -139,3 +139,20 @@ theorem coefficientCharacterSpace_mask_mem {G : Type*} [Group G] [Fintype G]
   exact characterSubsetProjection_mem basis support _
 
 end CFSG.TwoRankLowerBound.Helpers
+
+end
+
+namespace CFSG.Semidihedral.Principal.BrauerSecondMain
+open scoped BigOperators Classical
+open CFSG.TwoRankLowerBound.Helpers
+variable {G : Type*} [Group G] [Fintype G]
+
+public theorem characterSubsetProjection_apply_sum (basis : FiniteIrreducibleCharacterBasis G)
+    (support : Finset basis.index) (function : G → ℂ) (element : G) :
+    characterSubsetProjection basis support function element =
+      ∑ label ∈ support, characterPairing function (basis.representation label).character *
+        (basis.representation label).character element := by
+  simp only [characterSubsetProjection, LinearMap.coe_mk, AddHom.coe_mk, Finset.sum_apply,
+    Pi.smul_apply, smul_eq_mul]
+
+end CFSG.Semidihedral.Principal.BrauerSecondMain

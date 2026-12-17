@@ -196,22 +196,6 @@ theorem mem_of_isSylowOf_of_central_involution {X : Type*} [Group X] [Finite X] 
   exact (IsElementaryAbelian.isPGroup 2 (zpowers x)).le_sylow_of_normal (hTp.toSylow hTidx)
     (mem_zpowers x)
 
-theorem exists_mem_normalizer_not_mem_of_lt {G : Type*} [Group G] [Finite G] {P R : Subgroup G}
-    (hR : IsPGroup 2 R) (hPR : P < R) : ∃ r ∈ R, r ∉ P ∧ r ∈ normalizer (P : Set G) := by
-  have : Group.IsNilpotent R := hR.isNilpotent
-  have hnc : NormalizerCondition R := Group.normalizerCondition_of_isNilpotent
-  have hlt : P.subgroupOf R < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => ?_
-    have hRP : R ≤ P := fun r hr => by
-      have : (⟨r, hr⟩ : R) ∈ P.subgroupOf R := by rw [h]; trivial
-      exact this
-    exact absurd hPR (not_lt_of_ge hRP)
-  obtain ⟨⟨r, hrR⟩, hrN, hrP⟩ := Set.exists_of_ssubset (hnc _ hlt)
-  refine ⟨r, hrR, hrP, ?_⟩
-  have h2 : (⟨r, hrR⟩ : R) ∈ normalizer (P.subgroupOf R) := hrN
-  rw [← Subgroup.subgroupOf_normalizer_eq hPR.le] at h2
-  exact h2
-
 theorem card_elemAb_le_pow_pRank {G : Type*} [Group G] [Finite G] (A : Subgroup G)
     [IsElementaryAbelian 2 A] : Nat.card A ≤ 2 ^ CFSG.pRank 2 G := by
   obtain ⟨r, hr⟩ := IsPGroup.iff_card.mp (IsElementaryAbelian.isPGroup 2 A)
@@ -223,23 +207,6 @@ theorem card_elemAb_le_pow_pRank {G : Type*} [Group G] [Finite G] (A : Subgroup 
       _ ≤ Nat.card G := Subgroup.card_le_card_group B
   rw [hr]
   exact Nat.pow_le_pow_right (by norm_num) hle
-
-theorem pPrimeCore_map_le_of_normal {X : Type*} [Group X] [Finite X] (D : Subgroup X) [D.Normal] :
-    (CFSG.pPrimeCore 2 D).map D.subtype ≤ CFSG.pPrimeCore 2 X := by
-  have hMn : ((CFSG.pPrimeCore 2 D).map D.subtype).Normal := by
-    refine ⟨fun m hm g => ?_⟩
-    obtain ⟨d, hd, rfl⟩ := Subgroup.mem_map.mp hm
-    refine Subgroup.mem_map.mpr ⟨MulAut.conjNormal g d, ?_, ?_⟩
-    · have h := Subgroup.characteristic_iff_comap_eq.mp
-        (inferInstance : (CFSG.pPrimeCore 2 D).Characteristic) (MulAut.conjNormal g)
-      have hd' : d ∈ (CFSG.pPrimeCore 2 D).comap (MulAut.conjNormal g).toMonoidHom := by
-        rw [h]; exact hd
-      exact hd'
-    · exact MulAut.conjNormal_apply g d
-  have hMcop : Nat.Coprime 2 (Nat.card ((CFSG.pPrimeCore 2 D).map D.subtype)) := by
-    rw [Subgroup.card_map_of_injective D.subtype_injective]
-    exact pPrimeCore_coprime_card
-  exact le_sSup ⟨hMn, hMcop⟩
 
 theorem isElementaryAbelian_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     [IsElementaryAbelian 2 A] : IsElementaryAbelian 2 B :=

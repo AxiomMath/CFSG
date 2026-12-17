@@ -468,3 +468,55 @@ public theorem CFSG.quotient_isCyclic_of_sup_cyclic_right
       _ = QuotientGroup.mk' R₁ (y * z) := by simp
   let : IsCyclic R₂ := hR₂cyc
   exact isCyclic_of_surjective q hq_surj
+
+section
+
+public theorem CFSG.generatorRank_le_card {G : Type*} [Group G] [Finite G] :
+    generatorRank G ≤ Nat.card G := by
+  classical
+  let : Fintype G := Fintype.ofFinite G
+  let e : Fin (Nat.card G) ≃ G :=
+    (finCongr (Nat.card_eq_fintype_card (α := G))).trans (Fintype.equivFin G).symm
+  unfold generatorRank
+  refine Nat.sInf_le ?_
+  refine ⟨fun i => e i, ?_⟩
+  apply (Subgroup.eq_top_iff' (H := Subgroup.closure (Set.range fun i : Fin (Nat.card G) => e i))).2
+  intro x
+  exact Subgroup.subset_closure ⟨e.symm x, by simp [e]⟩
+
+end
+
+section
+
+public theorem CFSG.generatorRank_le_natCard_local
+    (G : Type*) [Group G] [Finite G] :
+    generatorRank G ≤ Nat.card G := by
+  let : Fintype G := Fintype.ofFinite G
+  obtain ⟨S, hS_card, _hS_top⟩ := Group.rank_spec G
+  calc
+    generatorRank G = Group.rank G := generatorRank_eq_group_rank G
+    _ = S.card := by rw [← hS_card]
+    _ ≤ Fintype.card G := by simpa using Finset.card_le_univ S
+    _ = Nat.card G := by simp [Nat.card_eq_fintype_card]
+
+end
+
+section
+
+set_option maxHeartbeats 800000 in
+public theorem CFSG.elementaryAbelian_card_ge_pow_generatorRank_local
+    {p : ℕ} [Fact p.Prime]
+    (G : Type*) [Group G] [Finite G] [IsElementaryAbelian p G] :
+    p ^ generatorRank G ≤ Nat.card G := by
+  have hcard : Nat.card G = p ^ Module.finrank (ZMod p) (Additive G) := by
+    calc
+      Nat.card G = Nat.card (Additive G) := Nat.card_congr Additive.ofMul
+      _ = p ^ Module.finrank (ZMod p) (Additive G) :=
+        by simpa only [Nat.card_zmod] using
+          (Module.natCard_eq_pow_finrank (K := ZMod p) (V := Additive G))
+  have hgr_le_finrank : generatorRank G ≤ Module.finrank (ZMod p) (Additive G) :=
+    generatorRank_le_finrank_of_elementaryAbelian (p := p) G
+  rw [hcard]
+  exact Nat.pow_le_pow_right (Nat.Prime.pos (Fact.out : Nat.Prime p)) hgr_le_finrank
+
+end

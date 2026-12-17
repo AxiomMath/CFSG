@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S3.OnlyInvO3
 public import CFSG.GH74.Generic.BProg.B1.Stage3aSD1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -62,7 +63,7 @@ theorem S3PairData.false_of_universal
   have hnotnormal : ¬ K.Normal := by
     intro hN
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal K with hb | ht
-    · obtain ⟨a, b, hab⟩ := S45.exists_noncomm_of_isQuasisimple h.hq
+    · obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h.hq
       apply hab
       have ha : a = 1 := Subtype.ext (Subgroup.mem_bot.1 (hb ▸ a.2))
       rw [ha]; simp
@@ -71,7 +72,7 @@ theorem S3PairData.false_of_universal
         intro g
         have hg : g ∈ K := by rw [ht]; trivial
         exact (mem_centralizer_iff.1 hxC) g hg
-      rw [center_eq_bot_of_isSimpleGroup h.hyp.simple h.hyp.nonab] at hxz
+      rw [sd_center_eq_bot_of_simple h.hyp.simple h.hyp.nonab] at hxz
       have hx1 : x = 1 := Subgroup.mem_bot.1 hxz
       have := h.x2
       rw [hx1, orderOf_one] at this
@@ -97,16 +98,16 @@ theorem S3PairData.false_of_universal
     omega
   have h28 : ¬ StatedClassicalModel (↥K ⧸ center ↥K) .PSL 2 2 3 := by
     intro h'
-    have hl : LieModel (↥K ⧸ center ↥K) .PSL 2 2 3 := lieModel_of_statedClassicalModel (by decide) h'
+    have hl : LieModel (↥K ⧸ center ↥K) .PSL 2 2 3 := Filter.lieModel_of_classical (by decide) h'
     have h504 := card_of_lieModel_PSL (by norm_num) hl
     rw [show (2 - 1 : ℕ) = 1 from rfl, show (2 : ℕ) ^ 3 = 8 from rfl, ordA_one_eight] at h504
     omega
   have hlie : OddLieType (↥K ⧸ center ↥K) := by
     rcases hmodel with hm | hm
-    · obtain ⟨hadm, -⟩ := stated_of_lieModel_PSL hm
-      exact ⟨.PSL, 3, p, f, hp, hp2, hadm, lieModel_of_mulEquiv eK.symm hm⟩
-    · obtain ⟨hadm, -⟩ := stated_of_lieModel_PSU hm
-      exact ⟨.PSU, 3, p, f, hp, hp2, hadm, lieModel_of_mulEquiv eK.symm hm⟩
+    · obtain ⟨hadm, -⟩ := B2.T4.T4OutCore.stated_PSL hm
+      exact ⟨.PSL, 3, p, f, hp, hp2, hadm, LieModel.of_mulEquiv eK.symm hm⟩
+    · obtain ⟨hadm, -⟩ := B2.T4.T4OutCore.stated_PSU hm
+      exact ⟨.PSU, 3, p, f, hp, hp2, hadm, LieModel.of_mulEquiv eK.symm hm⟩
   exact RankTwoFoundation.rankTwoOddLieStandard G K
     ⟨kProper_of_kgh h.hyp.kgh, hstd, hnotnormal, hrank⟩ hO
     ⟨hlie, hAlt 5 (by norm_num) (by decide), hAlt 6 (by norm_num) (by decide), h28⟩

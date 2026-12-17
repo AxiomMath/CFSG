@@ -84,7 +84,7 @@ theorem exists_rootCoords_cartan_of_card_sylow (h : U3Start G L f t T)
     constructor
     · rintro ⟨hyL', hyZ⟩
       obtain ⟨z, hz0, hz⟩ := (mem_rootCenter_unitaryCoverRoot_iff J hJ f hcard hfixed).mp hyZ
-      have : z = u3Coord J hJ φ y := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ (by rw [hz, hkey])
+      have : z = u3Coord J hJ φ y := BenderSuzuki.Converse.hUPSU_injective J hJ (by rw [hz, hkey])
       simp only
       rw [← this]
       exact hz0
@@ -108,7 +108,7 @@ theorem exists_rootCoords_cartan_of_card_sylow (h : U3Start G L f t T)
       rw [e, map_mul, map_mul, map_inv, ← unitaryCoverTorus_conj_root J hJ k₀, hkey, hd₀φ']
     have h4 : u3Coord J hJ φ (((d₀ : L) : G) * y * ((d₀ : L) : G)⁻¹) =
         hermitianTorusAction J k₀ (u3Coord J hJ φ y) :=
-      CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ (by rw [hkey2, h3])
+      BenderSuzuki.Converse.hUPSU_injective J hJ (by rw [hkey2, h3])
     show (u3Coord J hJ φ (((d₀ : L) : G) * y * ((d₀ : L) : G)⁻¹)).1.1 =
       ((s : Eˣ) : E) * (u3Coord J hJ φ y).1.1
     rw [h4, hermitianTorusAction_fst_eq_scalar, hk₀]

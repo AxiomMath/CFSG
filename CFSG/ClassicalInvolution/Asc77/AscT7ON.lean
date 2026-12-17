@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7OM
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Outer
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Inner
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RFixLift
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -77,7 +78,7 @@ theorem sqOn_of_pair_ord_d4 (hfl : D4FixLift p f) (hp2 : p ≠ 2) (hq : 5 ≤ p 
     hvS (ψ r) (Or.inl ⟨r, hr, rfl⟩) (mem_normalizer_range ψ r)
   have hvR' : ∀ r ∈ R', v * spinInd ψ r = spinInd ψ r * v := fun r hr =>
     hvS (ψ r) (Or.inr ⟨r, hr, rfl⟩) (mem_normalizer_range ψ r)
-  exact alphaOf_spin_twin_pair_sq hodd (five_le_card_galoisField hq)
+  exact alphaOf_spin_twin_pair_sq hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadPlus 4 _) (range_spinAction_quadPlus hn3) (by omega) hRp hR'p
     hRc hR'c hinj hinj' hpair.ne hpair.hx hpair.hx2 hpair.hx1 hpair.hx' hpair.hx'2 hpair.hx'1
     hord hpair.ker hlift hk hkk v hvR hvR' hvv

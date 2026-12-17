@@ -109,7 +109,7 @@ theorem conj_eq_of_adConj_eq_one [Algebra (ZMod 3) L] {g : Matrix.GeneralLinearG
     rw [← e]
     change ((adConj g) (Finsupp.single (lab t) 1)) (bas u) = _
     rw [h1, one_apply_eq_self, Finsupp.single_apply, bas_apply]
-    exact if_congr lab_injective.eq_iff rfl rfl
+    exact if_congr (lab_injective.eq_iff.trans eq_comm) rfl rfl
   rw [(points_le_normGroup hg t).1.eq_sum]
   simp only [hc, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 

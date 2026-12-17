@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Crit
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRowHNTh
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRankTwo
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -40,11 +41,11 @@ theorem good427_hn_s1 : Good427 (CJ (sJ 0)) := by
 theorem good427_hn_s3 : Good427 (CJ (sJ 2)) :=
   good427_of_pConstrained
     (CFSG.HardMathSupport.Dickson.I271.pConstrainedShape_of_hn3bRChecks
-      CFSG.HardMathSupport.Dickson.I271.hn3bR_checks)
+      CertificateChecks.KernelSporSch.HN17380.facts17380)
 
 theorem good427_hnJ (x : JH) (hx : orderOf x = 3) :
     Good427 (Subgroup.centralizer ({x} : Set JH)) := by
-  rcases (hn_three_class x).1 hx with h | h
+  rcases (CFSG.Sporadic.HNSchreier.order_three_classes x).1 hx with h | h
   · exact Good427.of_isConj h good427_hn_s1
   · exact Good427.of_isConj h good427_hn_s3
 
@@ -59,7 +60,7 @@ theorem noCfgS427_hn :
     @forall_good427_of_mulEquiv Blueprint.NativeSporadic.HN ↥JH Units.instGroup _ hnEquivJ
       good427_hnJ
   refine ⟨noCfgS427_of_model (G' := Blueprint.NativeSporadic.HN) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna) (not_three_dvd_outer_of_mulEquiv e hout) hnat,
+    (center_eq_bot_of_nonabelian hna) (not_three_dvd_outer_of_mulEquiv e hout) hnat,
     noONS427_of_card ?_⟩
   rw [Nat.card_congr e.toEquiv]
   show ¬ (19 * 31 * 343) ∣ Nat.card Blueprint.NativeSporadic.HN
@@ -111,7 +112,7 @@ theorem good427_thU : Good427 (Subgroup.centralizer ({thU} : Set ↥J)) :=
 theorem good427_thJ (x : ↥J) (hx : orderOf x = 3) :
     Good427 (Subgroup.centralizer ({x} : Set ↥J)) := by
   obtain ⟨k, c, hc, e, he, rfl⟩ := th_census x hx
-  obtain ⟨hs3, hz3, hu3⟩ := RonanK429H.th_reps_pow_three
+  obtain ⟨hs3, hz3, hu3⟩ := HardMathSupport.Dickson.I271.th_orders
   have hg : Good427 (Subgroup.centralizer ({c} : Set ↥J)) ∧ c ^ 3 = 1 := by
     rcases hc with rfl | rfl | rfl
     · exact ⟨good427_thS, hs3⟩
@@ -135,11 +136,11 @@ theorem noCfgS427_th :
     @forall_good427_of_mulEquiv Blueprint.NativeSporadic.Th ↥J Units.instGroup _ thEquivJ
       good427_thJ
   refine ⟨noCfgS427_of_model (G' := Blueprint.NativeSporadic.Th) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna) (not_three_dvd_outer_of_mulEquiv e hout) hnat,
+    (center_eq_bot_of_nonabelian hna) (not_three_dvd_outer_of_mulEquiv e hout) hnat,
     noONS427_of_card ?_⟩
   rw [Nat.card_congr e.toEquiv]
   show ¬ (19 * 31 * 343) ∣ Nat.card Blueprint.NativeSporadic.Th
-  rw [CFSG.RankThree.PartOne.CTP.card_Th]
+  rw [CFSG.Sporadic.Th.card_nativeTh_kernel]
   norm_num
 
 end Th

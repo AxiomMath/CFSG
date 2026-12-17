@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec4FourModel
 public import Certificates.Certificate89406
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -398,21 +399,6 @@ theorem popc_eq {F : ℕ} (_hF : IsMask F) : popc F = (setOfMask F).ncard := by
 
 @[expose] def ptRows (F : ℕ) : List (Array ℕ) :=
   ((fixPairs ()).filter fun rf => F &&& rf.2 == F).map Prod.fst
-
-theorem and_eq_self_iff {F m : ℕ} : F &&& m = F ↔ ∀ i, F.testBit i = true → m.testBit i = true := by
-  constructor
-  · intro h i hi
-    have := congrArg (fun x => x.testBit i) h
-    simp only [Nat.testBit_and, hi, Bool.true_and] at this
-    exact this
-  · intro h
-    apply Nat.eq_of_testBit_eq
-    intro i
-    rw [Nat.testBit_and]
-    cases hi : F.testBit i
-    · rfl
-    · rw [h i hi]
-      rfl
 
 theorem mem_filter_map_iff {L : List (Array ℕ × ℕ)} {F : ℕ} {r : Array ℕ} :
     r ∈ (L.filter fun rf => F &&& rf.2 == F).map Prod.fst ↔ ∃ m, (r, m) ∈ L ∧ F &&& m = F := by

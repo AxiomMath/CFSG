@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.InvolutionSet
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -18,23 +20,6 @@ theorem conj_mem_compStab_iff (hN : IsNormalSet D) (hD : IsInvolutionSet D) (hod
   · intro h
     exact (compStab hN z).mul_mem ((compStab hN z).mul_mem h (mem_compStab_self hN z))
       ((compStab hN z).inv_mem h)
-
-theorem centralizer_conj_eq (g z : G) :
-    Subgroup.centralizer ({g * z * g⁻¹} : Set G) =
-      (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · intro h
-    refine ⟨g⁻¹ * x * g, ?_, by group⟩
-    calc g⁻¹ * x * g * z = g⁻¹ * (x * (g * z * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * z * g⁻¹ * x) * g := by rw [h]
-      _ = z * (g⁻¹ * x * g) := by group
-  · rintro ⟨y, hy, rfl⟩
-    calc g * y * g⁻¹ * (g * z * g⁻¹) = g * (y * z) * g⁻¹ := by group
-      _ = g * (z * y) * g⁻¹ := by rw [hy]
-      _ = g * z * g⁻¹ * (g * y * g⁻¹) := by group
 
 theorem exists_pow_not_mem_sq_mem {P : Subgroup G} {y : G} {n : ℕ} (hy : y ^ 2 ^ n = 1)
     (hyP : y ∉ P) : ∃ t ∈ Subgroup.zpowers y, t ∉ P ∧ t * t ∈ P := by
@@ -96,7 +81,7 @@ theorem exists_sylow_le_centralizer [Finite G] (hN : IsNormalSet D) (hD : IsInvo
     have : (⟨y, hy⟩ : S) ∈ P'.subgroupOf S := by rw [htop]; trivial
     exact Subgroup.mem_subgroupOf.1 this
   have : Group.IsNilpotent S := S.isPGroup.isNilpotent
-  obtain ⟨y, hyN, hyP⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y, hyN, hyP⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyP' : (y : G) ∉ P' := fun h => hyP (Subgroup.mem_subgroupOf.2 h)
   have hyNG : (y : G) ∈ Subgroup.normalizer (P' : Set G) := by
@@ -182,7 +167,7 @@ theorem exists_sylow_le_centralizer [Finite G] (hN : IsNormalSet D) (hD : IsInvo
         _ = w * t := by rw [hconjw]
   obtain ⟨g, hg⟩ := isConj_iff.1 (hclass z hz w hwD)
   have hCw : Subgroup.centralizer ({w} : Set G) = C.map (MulAut.conj g).toMonoidHom := by
-    rw [← hg, centralizer_conj_eq]
+    rw [← hg, Assembly.Dichotomy.centralizer_conj_eq]
   have hcardC : Nat.card (Subgroup.centralizer ({w} : Set G)) = Nat.card C := by
     rw [hCw]
     exact Subgroup.card_map_of_injective (MulAut.conj g).injective

@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.U3C137Five
 public import CFSG.Quasithin.H13.L32NModule
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -14,30 +19,26 @@ variable {G : Type} [Group G]
 
 theorem card_of_psl32 {L : Subgroup G} (h : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1) :
     Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 := by
-  obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel h
-  rw [Nat.card_congr e.toEquiv, HSType.card_SL_three_two]
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
+  obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two h
+  rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
 
 theorem card_of_a6 {L : Subgroup G}
     (h : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6))) :
     Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 360 := by
   obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, card_alt6]
+  rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem card_of_hatA6 {L : Subgroup G} (h : A6.IsHatA6 L) :
     Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 1080 := by
   obtain ⟨-, h3, ⟨e⟩⟩ := h
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L))
-  rw [h3, Nat.card_congr e.toEquiv, card_alt6] at h2
+  rw [h3, Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h2
   rw [h2]
 
 theorem card_of_psu33 {L : Subgroup G} (h : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSU 3 3 1) :
     Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 :=
-  card_of_lieModel_PSU_three_three h
+  LieModel.card_psu_three_three h
 
 theorem not_a6_of_psl32 {L : Subgroup G} (h : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1) :
     ¬ Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6)) := fun h' => by

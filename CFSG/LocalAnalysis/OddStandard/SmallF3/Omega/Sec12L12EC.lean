@@ -13,16 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
 
-private theorem weight_two_even (w : Fin 5 → ZMod 2) (hw : vecWeight w = 2) : IsEvenVec w := by
-  revert w
-  unfold vecWeight IsEvenVec
-  decide +kernel
-
-private theorem isEvenVec_permVec_five :
-    ∀ (σ : Equiv.Perm (Fin 5)) (v : Fin 5 → ZMod 2), IsEvenVec v → IsEvenVec (permVec σ v) := by
-  unfold IsEvenVec permVec
-  decide +kernel
-
 private theorem exists_alt_permVec_add_weight_two (w : Fin 5 → ZMod 2) (hw : vecWeight w = 2) :
     ∃ σ ∈ alternatingGroup (Fin 5), ∃ u : Fin 5 → ZMod 2,
       IsEvenVec u ∧ permVec σ u + u = w := by
@@ -31,13 +21,7 @@ private theorem exists_alt_permVec_add_weight_two (w : Fin 5 → ZMod 2) (hw : v
   simp only [Equiv.Perm.mem_alternatingGroup]
   decide +kernel
 
-private theorem weight_four_eq_sum_weight_two (w : Fin 5 → ZMod 2) (hw : vecWeight w = 4) :
-    ∃ x y : Fin 5 → ZMod 2, vecWeight x = 2 ∧ vecWeight y = 2 ∧ w = x + y := by
-  revert w
-  unfold vecWeight
-  decide +kernel
-
-private theorem sec12E_f_inv (F : Sec12Frame t L S) {p : G} (hp : p ∈ secCMB t S L) :
+public theorem sec12E_f_inv (F : Sec12Frame t L S) {p : G} (hp : p ∈ secCMB t S L) :
     sec12f t p⁻¹ = (sec12f t p)⁻¹ := by
   have hp1 : p⁻¹ ∈ secCMB t S L := (secCMB t S L).inv_mem hp
   have h1 : sec12f t p * sec12f t p⁻¹ = 1 := by

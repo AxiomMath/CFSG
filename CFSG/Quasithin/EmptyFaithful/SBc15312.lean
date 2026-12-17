@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc15312Core
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -32,7 +33,7 @@ theorem pow_three_of_odd_of_struct {Yp : Subgroup G}
   have hp2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq := exp_three_of_struct hF (QuotientGroup.mk ⟨y, hy⟩)
   rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at hq
-  have hmem : y ^ 3 ∈ pCoreOf 2 Yp := (mem_pCore_iff' (L := Yp) _).mp hq
+  have hmem : y ^ 3 ∈ pCoreOf 2 Yp := (szN4_mem_pCore_iff (H := Yp) _).mp hq
   obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 Yp ⟨y ^ 3, hmem⟩
   have h2k : (y ^ 3) ^ 2 ^ k = 1 := congrArg Subtype.val hk
   have hodd3 : Odd (orderOf (y ^ 3)) := Odd.of_dvd_nat hodd (orderOf_pow_dvd 3)

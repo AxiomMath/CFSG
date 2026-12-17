@@ -14,10 +14,6 @@ variable {Γ : Type*} [Group Γ] {L' : Subgroup Γ} {G : Type*} [Group G] {L : S
   {V' V : Type*} [CommGroup V'] [CommGroup V] {ρ' : Γ →* MulAut V'} {ρ : G →* MulAut V}
   (τ : Trans L' L ρ' ρ)
 
-private theorem h12pCoreOf_le {G : Type*} [Group G] (p : ℕ) (H : Subgroup G) :
-    pCoreOf p H ≤ H :=
-  Subgroup.map_subtype_le _
-
 private theorem h12exists_lift {g : G} (hg : g ∈ L) : ∃ g' : ↥L', ((τ.φ g' : ↥L) : G) = g := by
   have hg' : g ∈ τ.toG L' := by rwa [toG_top τ]
   obtain ⟨h, hL, _, hgh⟩ := (mem_toG τ (X := L') (g := g)).mp hg'
@@ -27,13 +23,6 @@ private theorem h12beta_symm_rho_phi (g' : ↥L') (v : V) :
     τ.β.symm (ρ (τ.φ g' : G) v) = ρ' (g' : Γ) (τ.β.symm v) := by
   have h := congrArg τ.β.symm (τ.compat g' (τ.β.symm v))
   simpa using h
-
-private theorem h12rho_phi_eq_congr (g' : ↥L') :
-    ρ (τ.φ g' : G) = MulAut.congr τ.β (ρ' (g' : Γ)) := by
-  ext v
-  show ρ (τ.φ g' : G) v = τ.β (ρ' (g' : Γ) (τ.β.symm v))
-  conv_lhs => rw [← τ.β.apply_symm_apply v]
-  rw [τ.compat]
 
 theorem formClause_toG {K : Type*} [Field K] {ι : K →+* AddMonoid.End (Additive V')}
     {f : V' → V' → K} (h : FormClause ρ' L' ι f) : FormClause ρ L (τ.iota ι) (τ.form f) := by
@@ -74,7 +63,7 @@ theorem formClause_toG {K : Type*} [Field K] {ι : K →+* AddMonoid.End (Additi
 theorem clause4_toG {T' M' N' : Subgroup Γ} (hT : T' ≤ L') (hM : M' ≤ L') (hN : N' ≤ L')
     (h : Clause4 L' T' M' N') : Clause4 L (τ.toG T') (τ.toG M') (τ.toG N') := by
   unfold Clause4 at h ⊢
-  have hE : pCoreOf 2 M' ≤ L' := (h12pCoreOf_le 2 M').trans hM
+  have hE : pCoreOf 2 M' ≤ L' := (LieType.BorelTits.pCoreOf_le 2 M').trans hM
   refine ⟨isMaximalIn_toG τ hM h.1, isMaximalIn_toG τ hN h.2.1,
     (toG_mono_iff τ hT hM).mpr h.2.2.1, (toG_mono_iff τ hT hN).mpr h.2.2.2.1, ?_, ?_, ?_, ?_⟩
   · intro heq
@@ -100,9 +89,9 @@ theorem clause4_toG {T' M' N' : Subgroup Γ} (hT : T' ≤ L') (hM : M' ≤ L') (
         (τ.toG ((Subgroup.center ↥L').map L'.subtype)) :=
       isIntDirect_toG τ hN hX'le hZ' hdirect
     have hab : IsElemAbelian 2 (τ.toG (pCoreOf 2 X')) :=
-      isElemAbelian_toG τ ((h12pCoreOf_le 2 X').trans hX'le) hX'ab
+      isElemAbelian_toG τ ((LieType.BorelTits.pCoreOf_le 2 X').trans hX'le) hX'ab
     have hcard : Nat.card ↥(τ.toG (pCoreOf 2 X')) = 16 := by
-      rw [card_toG τ ((h12pCoreOf_le 2 X').trans hX'le)]; exact hX'card
+      rw [card_toG τ ((LieType.BorelTits.pCoreOf_le 2 X').trans hX'le)]; exact hX'card
     have hext : IsExtOf (τ.toG X') (τ.toG (pCoreOf 2 X')) (Equiv.Perm (Fin 5)) :=
       isExtOf_toG τ hX'le hX'ext
     refine ⟨τ.toG X', ?_, ?_, ?_, ?_⟩
@@ -133,7 +122,7 @@ theorem clause5_toG {K : Type*} [Field K] {ι : K →+* AddMonoid.End (Additive 
 theorem clause6_toG {K : Type*} [Field K] {f : V' → V' → K} {M' : Subgroup Γ} (hM : M' ≤ L')
     (h : Clause6 ρ' L' M' f) : Clause6 ρ L (τ.toG M') (τ.form f) := by
   unfold Clause6 at h ⊢
-  have hE : pCoreOf 2 M' ≤ L' := (h12pCoreOf_le 2 M').trans hM
+  have hE : pCoreOf 2 M' ≤ L' := (LieType.BorelTits.pCoreOf_le 2 M').trans hM
   rw [pCoreOf_toG τ 2 hM]
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [fixV_toG τ hE, commV_toG τ hE, h.1]
@@ -156,7 +145,7 @@ theorem clause78_toG {K : Type*} [Field K] {ι : K →+* AddMonoid.End (Additive
     (h : Clause78 ρ' L' M' ι f V₁ V₂) :
     Clause78 ρ L (τ.toG M') (τ.iota ι) (τ.form f) (τ.toV V₁) (τ.toV V₂) := by
   unfold Clause78 at h ⊢
-  have hE : pCoreOf 2 M' ≤ L' := (h12pCoreOf_le 2 M').trans hM
+  have hE : pCoreOf 2 M' ≤ L' := (LieType.BorelTits.pCoreOf_le 2 M').trans hM
   rw [pCoreOf_toG τ 2 hM]
   refine ⟨(isIsoPoint_toV τ).mpr h.1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [fixV_toG τ hE]; exact (toV_mono_iff τ).mpr h.2.1
@@ -196,9 +185,9 @@ theorem clause78_toG {K : Type*} [Field K] {ι : K →+* AddMonoid.End (Additive
         (τ.toG ((Subgroup.center ↥L').map L'.subtype)) :=
       isIntDirect_toG τ hN' hX'le hZ' hdirect
     have hab : IsElemAbelian 2 (τ.toG (pCoreOf 2 X')) :=
-      isElemAbelian_toG τ ((h12pCoreOf_le 2 X').trans hX'le) hX'ab
+      isElemAbelian_toG τ ((LieType.BorelTits.pCoreOf_le 2 X').trans hX'le) hX'ab
     have hcard : Nat.card ↥(τ.toG (pCoreOf 2 X')) = 16 := by
-      rw [card_toG τ ((h12pCoreOf_le 2 X').trans hX'le)]; exact hX'card
+      rw [card_toG τ ((LieType.BorelTits.pCoreOf_le 2 X').trans hX'le)]; exact hX'card
     have hext : IsExtOf (τ.toG X') (τ.toG (pCoreOf 2 X')) ↥(alternatingGroup (Fin 5)) :=
       isExtOf_toG τ hX'le hX'ext
     refine ⟨τ.toG X', ?_, ?_, ?_, ?_⟩
@@ -223,13 +212,13 @@ theorem clause78_toG {K : Type*} [Field K] {ι : K →+* AddMonoid.End (Additive
         (toG_top τ).symm) hc
     exact h.2.2.2.2.2.2.2.2.2.1 ((isConjPt_toG τ (le_refl L') V₁ V₂).mp hc')
   · obtain ⟨t', ht', hord', hcomm'⟩ := h.2.2.2.2.2.2.2.2.2.2
-    have ht'L : t' ∈ L' := (h12pCoreOf_le 2 M').trans hM ht'
+    have ht'L : t' ∈ L' := (LieType.BorelTits.pCoreOf_le 2 M').trans hM ht'
     have hX'zp : Subgroup.zpowers t' ≤ L' := Subgroup.zpowers_le.mpr ht'L
     have hmap : Subgroup.map ρ (τ.toG (Subgroup.zpowers t')) =
         Subgroup.zpowers (ρ ((τ.φ ⟨t', ht'L⟩ : ↥L) : G)) := by
       rw [map_toG_rho τ hX'zp, MonoidHom.map_zpowers ρ' t',
         MonoidHom.map_zpowers (MulAut.congr τ.β).toMonoidHom (ρ' t')]
-      exact congrArg Subgroup.zpowers (h12rho_phi_eq_congr τ ⟨t', ht'L⟩).symm
+      exact congrArg Subgroup.zpowers (rho_phi τ ⟨t', ht'L⟩).symm
     refine ⟨((τ.φ ⟨t', ht'L⟩ : ↥L) : G), ?_, ?_, ?_⟩
     · exact (mem_toG τ (X := pCoreOf 2 M')).mpr ⟨t', ht'L, ht', rfl⟩
     · have h2 : orderOf (τ.φ ⟨t', ht'L⟩) = orderOf (⟨t', ht'L⟩ : ↥L') :=

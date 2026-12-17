@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8GapWC
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8GapE
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,15 +51,6 @@ theorem burnside {X : Type} [Group X] [Finite X] {P : Subgroup X} (hP : IsPGroup
     calc k⁻¹ * g * a * (k⁻¹ * g)⁻¹ = k⁻¹ * (g * a * g⁻¹) * k := by group
       _ = b := by rw [hg, mul_assoc, ← hkb, ← mul_assoc, inv_mul_cancel, one_mul]
 
-theorem mem_C_iff {X : Type} [Group X] {g z : X} :
-    g ∈ centralizer ({z} : Set X) ↔ g * z * g⁻¹ = z := by
-  rw [mem_centralizer_singleton_iff]
-  constructor
-  · intro h; rw [h, mul_inv_cancel_right]
-  · intro h
-    calc g * z = (g * z * g⁻¹) * g := by group
-      _ = z * g := by rw [h]
-
 end GapSyl
 
 variable {X : Type} [Group X] [Finite X] {S : A7Base X} {F : S.Frame} {T₁ : Subgroup X}
@@ -94,7 +86,7 @@ theorem max_X (hnc : ¬ SubConj F.E₁ F.E₂) {R : Subgroup X} (hR : IsPGroup 2
   have hS : IsPGroup 2 (Y.P ⊔ zpowers g : Subgroup X) :=
     hR.to_le (sup_le hle (zpowers_le.mpr hgR))
   have := Y.maximal _ hS le_sup_left (sup_le Y.le_NA (zpowers_le.mpr hgA))
-  exact hgP (this ▸ mem_sup_right (mem_zpowers g))
+  exact hgP (this ▸ Subgroup.mem_sup_right (mem_zpowers g))
 
 
 theorem card_le_two_mul (hnc : ¬ SubConj F.E₁ F.E₂) :
@@ -102,7 +94,7 @@ theorem card_le_two_mul (hnc : ¬ SubConj F.E₁ F.E₂) :
   set C := Y.P ⊓ centralizer ({S.z} : Set X) with hC
   by_cases hall : ∀ p ∈ Y.P, p * S.z * p⁻¹ = S.z
   · have : C = Y.P := le_antisymm inf_le_left fun p hp =>
-      mem_inf.mpr ⟨hp, GapSyl.mem_C_iff.mpr (hall p hp)⟩
+      mem_inf.mpr ⟨hp, Quasithin.H13.L32A.mem_centralizer_singleton_iff_conj.mpr (hall p hp)⟩
     rw [this]
     omega
   push Not at hall
@@ -126,7 +118,7 @@ theorem card_le_two_mul (hnc : ¬ SubConj F.E₁ F.E₂) :
         _ = (b : X) * S.z * (b : X)⁻¹ * F.kF := by rw [hk _ hb]
     have hbp : ((b * ⟨p₀, hp₀⟩ : Y.P) : X) ∈ Y.P := (b * ⟨p₀, hp₀⟩).2
     change Xor (((b * ⟨p₀, hp₀⟩ : Y.P) : X) ∈ C) ((b : X) ∈ C)
-    rw [hC, mem_inf, mem_inf, GapSyl.mem_C_iff, GapSyl.mem_C_iff, hconj]
+    rw [hC, mem_inf, mem_inf, Quasithin.H13.L32A.mem_centralizer_singleton_iff_conj, Quasithin.H13.L32A.mem_centralizer_singleton_iff_conj, hconj]
     simp only [hbp, hb, true_and]
     rcases Y.conj_z hnc hb with h | h <;> rw [h]
     · exact Or.inr ⟨rfl, hzk⟩
@@ -172,7 +164,7 @@ theorem not_conjTo_z_k (hnc : ¬ SubConj F.E₁ F.E₂) : ¬ ConjTo S.z F.kF := 
     have : (⟨y, hRK hy⟩ : Kz) ∈ (P' : Subgroup Kz) := by rw [← heq]; exact hy
     exact ⟨_, this, rfl⟩
   have hcard1 : Nat.card Tz ≤ Nat.card Y.P := by
-    obtain ⟨g, -, hg⟩ := GapNH.exists_conj_le_of_max (le_top : Y.P ≤ ⊤) le_top Y.isPGroup
+    obtain ⟨g, -, hg⟩ := exists_conj_le_of_max (le_top : Y.P ≤ ⊤) le_top Y.isPGroup
       hTzp fun R hR hle _ => hmaxX R hR hle
     rw [← card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom) (MulAut.conj g⁻¹).injective]
     refine card_le_of_le ?_
@@ -181,14 +173,14 @@ theorem not_conjTo_z_k (hnc : ¬ SubConj F.E₁ F.E₂) : ¬ ConjTo S.z F.kF := 
   have hz : S.z = x⁻¹ * F.kF * x := by rw [← hx]; group
   have hPz : Y.P.map (MulAut.conj x⁻¹).toMonoidHom ≤ Kz := by
     rintro _ ⟨p, hp, rfl⟩
-    rw [GapSyl.mem_C_iff]
+    rw [Quasithin.H13.L32A.mem_centralizer_singleton_iff_conj]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     rw [hz]
     calc x⁻¹ * p * x * (x⁻¹ * F.kF * x) * (x⁻¹ * p * x)⁻¹ = x⁻¹ * (p * F.kF * p⁻¹) * x := by
           group
       _ = x⁻¹ * F.kF * x := by rw [A.kF_fixed hnc (Y.mem_NA hp)]
   have hcard2 : Nat.card Y.P ≤ Nat.card Tz := by
-    obtain ⟨c, -, hc⟩ := GapNH.exists_conj_le_of_max hTK hPz hTzp (Y.isPGroup.map _) hmaxTz
+    obtain ⟨c, -, hc⟩ := exists_conj_le_of_max hTK hPz hTzp (Y.isPGroup.map _) hmaxTz
     rw [← card_map_of_injective (f := (MulAut.conj x⁻¹).toMonoidHom) (MulAut.conj x⁻¹).injective,
       ← card_map_of_injective (f := (MulAut.conj c⁻¹).toMonoidHom) (MulAut.conj c⁻¹).injective]
     refine card_le_of_le ?_

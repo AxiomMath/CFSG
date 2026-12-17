@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltUniq
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.GH74.Generic.Front.Final
 public import CFSG.GH74.Generic.FrontEnd
@@ -18,7 +17,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltId
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltSmall
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -29,25 +27,32 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExcl
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAllInvolutionFourGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Open.QuasithinDefs
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.J3Aut
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
-public import Certificates.Certificate3085Base
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public noncomputable section
 
@@ -81,16 +86,16 @@ theorem rowFor_alt
     have h2 :=
       LocalAnalysis.ComponentInitial.alternating_perfect_central_two_kernel_order_at_most_two
         (by omega) η hη (hker ▸ le_rfl)
-        (hker ▸ N36.center_isPGroup (pPrimeCore_quotient_pPrimeCore_eq_bot 2))
+        (hker ▸ OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2))
     rw [hker] at h2
     obtain ⟨r, hr⟩ := h.even_card_center
     have hpos : 0 < Nat.card ↥(center (↥K ⧸ pPrimeCore 2 ↥K)) := Nat.card_pos
     omega
-  have hT : (π.supportᶜ).card = m - π.support.card := by
+  have hT : (π.supportFinsetᶜ).card = m - π.supportFinset.card := by
     rw [Finset.card_compl, Fintype.card_fin]
-  have hsupp : 2 ∣ π.support.card := Equiv.Perm.two_dvd_card_support (by rw [pow_two]; exact hππ)
-  have hsle : π.support.card ≤ m := by
-    have := Finset.card_le_univ π.support
+  have hsupp : 2 ∣ π.supportFinset.card := Equiv.Perm.two_dvd_card_supportFinset (by rw [pow_two]; exact hππ)
+  have hsle : π.supportFinset.card ≤ m := by
+    have := Finset.card_le_univ π.supportFinset
     rwa [Fintype.card_fin] at this
   refine ⟨hlay, ?_⟩
   rcases hpar with ⟨hT5, hp5, hk1⟩ | ⟨hT6, hp3, hk2⟩

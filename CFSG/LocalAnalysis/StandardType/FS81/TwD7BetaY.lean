@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.TwD7RootInverter
 public import CFSG.LocalAnalysis.StandardType.FS81.E7FrameHolds
 import CFSG.LieType.SeitzGeneration.ExcParabolicUntw
 import CFSG.LieType.Simplicity.Exceptional
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_Y_twD7_gen_of_attached {G : Type} [Group G] [Finite G] {b₀ : G}
       exact (le_sup_left : zpowers (b₀ * B.b 1) ≤ _) (mem_zpowers _)
     · exact (le_sup_right : J' ≤ _) (hAd.2.2 k hk)
   have : IsSimpleGroup ↥L7 :=
-    CFSG.LieType.SeitzGeneration.isSimpleGroup_adjointGroup_of_isQuasisimple
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 (ZMod 2))
   exact exists_Y_twD7_of_inverter e7NatFrame_holds e7NatHigh_holds e7NatCent_holds e7NatPsi_holds
     e7NatTau_holds e7NatA5_holds e7NatWeyl_holds hstd hB hrec ψ.symm.isSimpleGroup ψ hJC hJgen hMJ

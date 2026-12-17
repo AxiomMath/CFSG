@@ -11,7 +11,6 @@ public import CFSG.Certificates.Kernel.Orders.Co3.Checks.H
 public import CFSG.Certificates.Kernel.Orders.Co3.Checks.D
 public import CFSG.Certificates.Kernel.Orders.Co3.Checks.K
 public import CFSG.Certificates.Kernel.Orders.Co3.Data.Pay
-public import CFSG.Sporadic.Presentation.Co3
 import all CFSG.Blueprint.NativeSporadic
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import CFSG.Certificates.Kernel.Common.Harness
@@ -19,6 +18,9 @@ import Mathlib.Tactic.IntervalCases
 public import CFSG.Perm.ChainSpec
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Init.Data.Nat.Basic
+import Certificates.Kernel.Bounds.Co3Bridge
+public import CFSG.Sporadic.Presentation.Co3Inputs
 
 public section
 
@@ -61,19 +63,19 @@ theorem hr : ∀ r < lenRels rels, relOK RH (mulR 2 6 132 22 4 L H CM RM) rels 7
 
 theorem card_J_le :
     Nat.card (J Dt) ≤ (CFSG.Sporadic.Co3.Native.co3Data ()).orbSizes.prod := by
-  obtain ⟨hfin, hcard⟩ := CFSG.Sporadic.Presentation.Co3.finite_card_le
+  obtain ⟨hfin, hcard⟩ := KernelBounds.co3
   have hfin' : Finite TauCeti.Sporadic.co3Presentation.Group := hfin
   have hcard' : Nat.card TauCeti.Sporadic.co3Presentation.Group ≤ 495766656000 := hcard
-  have hab := (andB_iff _ _).1 hAB
-  have hab1 := (andB_iff _ _).1 hab.1
-  have hab2 := (andB_iff _ _).1 hab.2
-  have hA := (andB_iff _ _).1 hab1.1
-  have hB := (andB_iff _ _).1 hab1.2
+  have hab := (CFSG.KC.SlpM.andB_iff _ _).1 hAB
+  have hab1 := (CFSG.KC.SlpM.andB_iff _ _).1 hab.1
+  have hab2 := (CFSG.KC.SlpM.andB_iff _ _).1 hab.2
+  have hA := (CFSG.KC.SlpM.andB_iff _ _).1 hab1.1
+  have hB := (CFSG.KC.SlpM.andB_iff _ _).1 hab1.2
   have hre : TauCeti.Sporadic.co3Presentation.relatorLetters = rels := by
     rw [CFSG.KBRoute.Co3Alt.rels_eq, rels_eq]
   have h := card_J_le_of_hom Dt TauCeti.Sporadic.co3Presentation (hnb := rfl) consts hre gens_eq
-    hroots hinv relB hr regs (lt_of_blt hA.1) (lt_of_blt hA.2)
-    (lt_of_blt hB.1) (lt_of_blt hB.2) (Nat.eq_of_beq_eq_true hab2.1)
+    hroots hinv relB hr regs (CFSG.lt_of_blt hA.1) (CFSG.lt_of_blt hA.2)
+    (CFSG.lt_of_blt hB.1) (CFSG.lt_of_blt hB.2) (Nat.eq_of_beq_eq_true hab2.1)
     (Nat.eq_of_beq_eq_true hab2.2) mA_eq mB_eq hcard'
   exact h.trans (by decide)
 

@@ -4,6 +4,7 @@ public import CFSG.Monster.GMS.NotConj
 public import CFSG.Monster.GMS.ThreeAFi23Of
 public import CFSG.Monster.GMS.Fi23FusionBasic
 public import CFSG.Monster.GMS.Fi23FusionCert
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +60,7 @@ theorem isConj_cases
   have hsq : Ψ h ^ 2 = 1 := by
     have := pow_orderOf_eq_one (Ψ h)
     rwa [h2] at this
-  exact involution_cover _ hsq (ne_one_of_orderOf h2)
+  exact involution_cover _ hsq (fendel_ne_one h2)
 
 end Pt
 

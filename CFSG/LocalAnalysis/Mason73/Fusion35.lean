@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.Mason73.Fusion32
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem conj_x1T_of_fourth_power (hn : 3 ≤ n) {ι : L4Model n →* G} (hι : F
     exact (Subgroup.mem_centralizer_singleton_iff.1 hc).map ι
   obtain ⟨⟨d, hd⟩, -⟩ := Subgroup.mem_inf.1 (hk _ hcl)
   have hzk : k⁻¹ * ι (zT (by omega)) * k = ι (d ^ 4) := by
-    rw [map_pow, hd, ← hc4, map_pow, GHarris.conj_pow_inv]
+    rw [map_pow, hd, ← hc4, map_pow, conj_pow_inv]
   have hz2 : zT (n := n) (by omega) * zT (by omega) = 1 := by
     rw [← pow_two, ← orderOf_dvd_iff_pow_eq_one, orderOf_zT (by omega)]
   have he2 : d ^ 4 * d ^ 4 = 1 := by

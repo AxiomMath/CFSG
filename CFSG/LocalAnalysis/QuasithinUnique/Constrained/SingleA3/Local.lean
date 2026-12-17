@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setting
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Block
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,51 +17,10 @@ namespace A3Gen
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_eq_of_mem_normalizer {A : Subgroup G} {h : G}
-    (hh : h ∈ normalizer (A : Set G)) : A.map (MulAut.conj h).toMonoidHom = A := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  have := Subgroup.mem_normalizer_iff.mp (inv_mem hh) x
-  simpa using this.symm
-
-theorem mem_normalizer_of_map_conj_eq {A : Subgroup G} {h : G}
-    (hh : A.map (MulAut.conj h).toMonoidHom = A) : h ∈ normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 : h * x * h⁻¹ ∈ A ↔ h * x * h⁻¹ ∈ A.map (MulAut.conj h).toMonoidHom := by rw [hh]
-  rw [h1, Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  rw [show h⁻¹ * (h * x * h⁻¹) * h = x by group]
-
-theorem mem_normalizer_sup {A B : Subgroup G} {h : G} (hA : h ∈ normalizer (A : Set G))
-    (hB : h ∈ normalizer (B : Set G)) : h ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB]
-
-theorem relIndex_sup_eq_of_le_normalizer' {A B : Subgroup G}
-    (h : A ≤ normalizer (B : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
-
-theorem card_eq_card_mul_relIndex' [Finite G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card K = Nat.card H * H.relIndex K := by
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-  exact (Subgroup.card_mul_index _).symm
-
-theorem card_sup_mul_card_inf_of_le_normalizer' [Finite G] {A B : Subgroup G}
-    (h : A ≤ normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have h1 := card_eq_card_mul_relIndex' (le_sup_right : B ≤ A ⊔ B)
-  have h2 := card_eq_card_mul_relIndex' (inf_le_left : A ⊓ B ≤ A)
-  have h3 : (A ⊓ B).relIndex A = B.relIndex A := by
-    rw [inf_comm]; exact Subgroup.inf_relIndex_right B A
-  rw [h1, h2, relIndex_sup_eq_of_le_normalizer' h, h3]
-  ring
-
 theorem card_H_eq [Finite G] {H S L U : Subgroup G} (hH : H = L ⊔ S)
     (hSL : S ≤ normalizer (L : Set G)) (hS2 : IsPGroup 2 S) (hL12 : Nat.card L = 12)
     (hU4 : Nat.card U = 4) (hUL : U ≤ L) (hUS : U ≤ S) : Nat.card H = 3 * Nat.card S := by
-  have h1 := card_sup_mul_card_inf_of_le_normalizer' hSL
+  have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hSL
   rw [sup_comm, ← hH, inf_comm, hL12] at h1
   have hinf2 : IsPGroup 2 (L ⊓ S : Subgroup G) := hS2.to_le inf_le_right
   obtain ⟨b, hb⟩ := hinf2.exists_card_eq
@@ -127,7 +89,7 @@ theorem D_facts [Finite G] {H S L : Subgroup G} (hHL : H ≤ normalizer (L : Set
   set D : Subgroup G := H ⊓ centralizer (L : Set G) with hD
   have hDH : D ≤ H := inf_le_left
   have hDnorm : D ≤ normalizer (L : Set G) := hDH.trans hHL
-  have h1 := card_sup_mul_card_inf_of_le_normalizer' hDnorm
+  have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hDnorm
   rw [inf_comm, hDL, Subgroup.card_bot, mul_one, hL12] at h1
   have h2 : Nat.card (D ⊔ L : Subgroup G) ∣ Nat.card H := Subgroup.card_dvd_of_le (sup_le hDH hLH)
   rw [h1, hcardH] at h2
@@ -423,7 +385,7 @@ theorem a3_generic [Finite G] {H S L U : Subgroup G} {c : G}
           (fun v hv => Subgroup.mem_centralizer_iff.mp hd.2 v (hUL hv))⟩
   have hcardK : Nat.card (U ⊔ D : Subgroup G) = 4 * Nat.card D := by
     have hUN : U ≤ normalizer (D : Set G) := (hUL.trans hLH).trans hHD
-    have := card_sup_mul_card_inf_of_le_normalizer' hUN
+    have := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hUN
     rw [hUD, Subgroup.card_bot, mul_one, hU4] at this
     exact this
   have hSU : S ≤ normalizer (U : Set G) := hSH.trans hHU
@@ -437,7 +399,7 @@ theorem a3_generic [Finite G] {H S L U : Subgroup G} {c : G}
     apply hnotnormal
     rw [← hSeq]
     intro h hh
-    exact mem_normalizer_sup (hHU hh) (hHD hh)
+    exact mem_normalizer_sup' (hHU hh) (hHD hh)
   · omega
 
 end A3Gen
@@ -480,7 +442,7 @@ theorem ConstrainedSetting.a3Local {T M H S L : Subgroup G}
         le_iSup (fun s : S => L.map (MulAut.conj (s : G)).toMonoidHom) ⟨t, ht⟩
       rwa [hj] at h
     intro s hs
-    apply A3Gen.mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     refine le_antisymm (h1 s hs) ?_
     intro x hx
     rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
@@ -490,10 +452,10 @@ theorem ConstrainedSetting.a3Local {T M H S L : Subgroup G}
   have hHL : H ≤ normalizer (L : Set G) := hH ▸ sup_le Subgroup.le_normalizer hSL
   have hHU : H ≤ normalizer (blockU L : Set G) := by
     intro h hh
-    apply A3Gen.mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     rw [← hQU]
     unfold blockQ
-    rw [← pCoreOf_map_equiv 2 (MulAut.conj h) L, A3Gen.map_conj_eq_of_mem_normalizer (hHL hh)]
+    rw [← pCoreOf_map_equiv 2 (MulAut.conj h) L, map_conj_eq_of_mem_normalizer' (hHL hh)]
   have hUL : blockU L ≤ L := hQU ▸ CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L
   obtain ⟨hUS, hcardH, hHD, hDS, hUD, hSC, hcardS⟩ :=
     A3Gen.a3_generic hH hSH hSL hcs.sylow.2.1

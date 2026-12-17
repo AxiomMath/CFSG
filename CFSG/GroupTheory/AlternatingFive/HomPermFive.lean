@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CBkA
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Background.E3Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -44,10 +45,10 @@ theorem isSylowOf_alternatingGroup_of_card_four {P : Subgroup (Equiv.Perm (Fin 5
   have hfac : (Nat.factorization 60) 2 = 2 := by
     rw [show 60 = 2 ^ 2 * 15 by norm_num,
       Nat.factorization_mul_apply_of_coprime (by decide), Nat.factorization_pow,
-      Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, Nat.prime_two.factorization_self,
+      FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, Nat.prime_two.factorization_self,
       Nat.factorization_eq_zero_of_not_dvd (by decide)]
   refine CFSG.ABGLocalTools.isSylowOf_of_card hP ?_
-  rw [hcP, CFSG.Quasithin.SteinbergCB.nat_card_alternating_five, hfac]
+  rw [hcP, card_alternatingGroup_fin_five, hfac]
   norm_num
 
 theorem inf_normalizer_eq_bot_of_card_four {P P' : Subgroup (Equiv.Perm (Fin 5))}
@@ -100,7 +101,7 @@ theorem exists_conjSubgroup_ne_of_card_four {P : Subgroup (Equiv.Perm (Fin 5))}
       (N := P.subgroupOf (alternatingGroup (Fin 5))) with hb | ht
   · rw [hb, Subgroup.card_bot] at hcard
     omega
-  · rw [ht, Subgroup.card_top, CFSG.Quasithin.SteinbergCB.nat_card_alternating_five,
+  · rw [ht, Subgroup.card_top, card_alternatingGroup_fin_five,
       hcP] at hcard
     omega
 

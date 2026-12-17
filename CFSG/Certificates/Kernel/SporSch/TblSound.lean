@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -9,20 +11,6 @@ namespace CFSG.KS.Tbl
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native
 
 variable {n : Nat}
-
-theorem getElem!_set! {α : Type} [Inhabited α] (a : Array α) (k r : Nat) (v : α)
-    (hr : r < a.size) : (a.set! k v)[r]! = if k = r then v else a[r]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos (a.setIfInBounds k v) r (by simpa using hr),
-    Array.getElem_setIfInBounds hr, getElem!_pos a r hr]
-
-theorem invT_eq_foldl (n : Nat) (P : Table) :
-    invT n P = (List.range' 0 n).foldl (fun r i => r.set! (P[i]!).toNat (UInt32.ofNat i))
-      (Array.replicate n 0) := by
-  unfold invT
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure]
-  rfl
 
 theorem foldl_set_inv {P : Table} {g : Equiv.Perm (Fin n)} (hP : Rep n P g) :
     ∀ (m s : Nat) (a : Array UInt32), a.size = n → s + m ≤ n →
@@ -43,7 +31,7 @@ theorem foldl_set_inv {P : Table} {g : Equiv.Perm (Fin n)} (hP : Rep n P g) :
     rw [show s + (m + 1) = s + 1 + m by omega]
     refine ih (s + 1) _ hsz (by omega) fun i hi' => ?_
     have hPi : ap P i < n := by rw [hP i (by omega)]; exact idx_lt g (by omega)
-    rw [getElem!_set! _ _ _ _ (by rw [ha]; exact hPi)]
+    rw [Sporadic.FischerOddCore.SearchSpec.get!_set!_eq _ _ _ _ (by rw [ha]; exact hPi)]
     change (if ap P s = ap P i then UInt32.ofNat s else a[ap P i]!).toNat = i % 2 ^ 32
     by_cases e : ap P s = ap P i
     · rw [ite_eq_left e]
@@ -66,11 +54,11 @@ theorem invT_rep (hn : n < 2 ^ 32) {P : Table} {g : Equiv.Perm (Fin n)} (hP : Re
   have hi := idx_lt g⁻¹ hj
   have e : ap P (idx n g⁻¹ j) = j := by rw [hP _ hi, idx_idx_inv]
   have := h2 (idx n g⁻¹ j) (by omega)
-  rw [e, ← invT_eq_foldl, Nat.mod_eq_of_lt (hi.trans hn)] at this
+  rw [e, ← RouteP.invT_eq_foldl, Nat.mod_eq_of_lt (hi.trans hn)] at this
   exact this
 
 theorem invT_size (n : Nat) (P : Table) : (invT n P).size = n := by
-  rw [invT_eq_foldl]
+  rw [RouteP.invT_eq_foldl]
   have : ∀ (l : List Nat) (a : Array UInt32), (l.foldl (fun r i => r.set! (P[i]!).toNat
       (UInt32.ofNat i)) a).size = a.size := by
     intro l
@@ -84,7 +72,7 @@ theorem invOK_invT (hn : n < 2 ^ 32) {P : Table} {g : Equiv.Perm (Fin n)} (hP : 
     invOK n P (invT n P) = true := by
   have hR := invT_rep hn hP
   unfold invOK
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hP i hi, hR _ (idx_lt g hi), idx_inv_idx]
 
@@ -177,20 +165,6 @@ theorem keysDistinct_of_nodup {Ts : List Table} (h : (Ts.map (key n)).Nodup) :
   simp only [decide_eq_true_eq] at h1
   omega
 
-theorem tblEq_iff_eq {S T : Table} {g h : Equiv.Perm (Fin n)} (hS : Rep n S g) (hT : Rep n T h) :
-    tblEq n S T = true ↔ g = h := by
-  rw [tblEq_iff]
-  constructor
-  · intro e
-    apply Equiv.ext
-    intro x
-    apply Fin.ext
-    have := e x x.isLt
-    rw [hS x x.isLt, hT x x.isLt, idx_of_lt _ x.isLt, idx_of_lt _ x.isLt] at this
-    exact this
-  · rintro rfl i hi
-    rw [hS i hi, hT i hi]
-
 theorem oddWitnessOK_of (hn : n < 2 ^ 32) {K : List Table} {L : List (Equiv.Perm (Fin n))}
     (hK : List.Forall₂ (Rep n) K L) {m : Nat}
     (h : ∀ x ∈ L, x = 1 ∨ x ^ m ≠ 1 ∨ (∃ y ∈ L, (x * y * x * y⁻¹) ^ m ≠ 1) ∨
@@ -199,7 +173,7 @@ theorem oddWitnessOK_of (hn : n < 2 ^ 32) {K : List Table} {L : List (Equiv.Perm
   unfold oddWitnessOK
   rw [List.all_eq_true]
   intro X hX
-  obtain ⟨x, hx, hXx⟩ := CFSG.Sporadic.Schreier.exists_mem_of_forall₂_right hK X hX
+  obtain ⟨x, hx, hXx⟩ := forall₂_mem_left hK X hX
   simp only [Bool.or_eq_true, Bool.not_eq_true', List.any_eq_true, Bool.and_eq_true]
   rcases h x hx with h1 | h1 | ⟨y, hy, h1⟩ | ⟨y, hy, z, hz, h1⟩
   · exact Or.inl (Or.inl (Or.inl ((tblEq_iff_eq hXx (Rep.idT hn)).2 h1)))
@@ -207,7 +181,7 @@ theorem oddWitnessOK_of (hn : n < 2 ^ 32) {K : List Table} {L : List (Equiv.Perm
     cases hp : powFixW n [X] m
     · rfl
     · exact absurd (by simpa using (powFixW_iff perm_faithful (.cons hXx .nil) m).1 hp) h1
-  · obtain ⟨Y, hY, hYy⟩ := CFSG.Sporadic.Schreier.exists_mem_of_forall₂_left hK y hy
+  · obtain ⟨Y, hY, hYy⟩ := forall₂_mem_right hK y hy
     refine Or.inl (Or.inr ⟨Y, hY, invOK_invT hn hYy, ?_⟩)
     have hw : List.Forall₂ (Rep n) [X, Y, X, invT n Y] [x, y, x, y⁻¹] :=
       .cons hXx (.cons hYy (.cons hXx (.cons (invT_rep hn hYy) .nil)))
@@ -215,8 +189,8 @@ theorem oddWitnessOK_of (hn : n < 2 ^ 32) {K : List Table} {L : List (Equiv.Perm
     · rfl
     · exact absurd (by simpa only [List.prod_cons, List.prod_nil, mul_one, mul_assoc] using
         (powFixW_iff perm_faithful hw m).1 hp) (by simpa only [mul_assoc] using h1)
-  · obtain ⟨Y, hY, hYy⟩ := CFSG.Sporadic.Schreier.exists_mem_of_forall₂_left hK y hy
-    obtain ⟨Z, hZ, hZz⟩ := CFSG.Sporadic.Schreier.exists_mem_of_forall₂_left hK z hz
+  · obtain ⟨Y, hY, hYy⟩ := forall₂_mem_right hK y hy
+    obtain ⟨Z, hZ, hZz⟩ := forall₂_mem_right hK z hz
     refine Or.inr ⟨Y, hY, invOK_invT hn hYy, Z, hZ, invOK_invT hn hZz, ?_⟩
     have hw : List.Forall₂ (Rep n) [X, Y, X, invT n Y, Z, X, invT n Z]
         [x, y, x, y⁻¹, z, x, z⁻¹] :=

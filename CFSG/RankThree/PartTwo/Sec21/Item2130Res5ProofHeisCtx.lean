@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec15.HypR
 import CFSG.RankThree.PartTwo.Sec19.Step1910O2Proof
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 public import CFSG.RankThree.PartTwo.Sec12.Item12ResProofThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -70,7 +71,7 @@ theorem mem_of_le_centralizerH (hFE : partTwoF G = partTwoE G) {E : Subgroup G}
     (hE : E ∈ partTwoE G) {d : G} (hd3 : d ^ 3 = 1)
     (hEd : E ≤ Subgroup.centralizer ({d} : Set G)) : d ∈ E := by
   have hEF : E ∈ partTwoF G := hFE ▸ hE
-  have hab := Sec15.isElemAbelian_sup_zpowers hE.1 hd3 fun e he =>
+  have hab := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE.1 hd3 fun e he =>
     Subgroup.mem_centralizer_singleton_iff.mp (hEd he)
   have heq := hEF.2.1 _ hab le_sup_left
   exact heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers d)
@@ -572,7 +573,7 @@ theorem exists_E_of_UH (h : HeisCtx G A c L) (hcL : c ∈ L) {U : Subgroup (lBar
     rw [hAb, ← Nat.card_congr (MonoidHom.ofInjective (aBarHomH_injective h)).toEquiv,
       h.card_eq]
   have hQcard : Nat.card (⊤ : Subgroup (lBarA c L A)) ≤ 9 * Nat.card Λ := by
-    have h1 := CFSG.RankThree.PartTwo.Sec6.card_sup_mul_card_inf hAbΛ
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAbΛ
     have h2 : Ab ⊔ Λ = ⊤ := by rw [sup_comm]; exact lBar_sup_range_aBarHomH h
     have h3 : 3 ≤ Nat.card (Ab ⊓ Λ : Subgroup (lBarA c L A)) := by
       have := Subgroup.card_le_of_le (Subgroup.zpowers_le.mpr (show z ∈ Ab ⊓ Λ from ⟨hzAb, hzΛ⟩))
@@ -631,7 +632,7 @@ theorem exists_E_of_UH (h : HeisCtx G A c L) (hcL : c ∈ L) {U : Subgroup (lBar
     rw [← card_map_eq_of_injOn π hinjE, hE₁map, hEbar,
       Subgroup.card_map_of_injective (lBarA c L A).subtype_injective, hEb27]
   have hE₁ab : CFSG.Assembly.IsElemAbelian 3 E₁ :=
-    isElemAbelian_of_injOn π hinjE (by rw [hE₁map]; exact isElemAbelian_map hEbab _)
+    isElemAbelian_of_injOn π hinjE (by rw [hE₁map]; exact Quasithin.H.ZTrans.isElemAbelian_map_hom hEbab _)
   have hEmem : ∀ e ∈ E₁, ∃ eb ∈ Eb, ((eb : lBarA c L A) : _) = π e := by
     rintro e ⟨-, he⟩
     obtain ⟨eb, heb, hebe⟩ := he
@@ -697,7 +698,7 @@ theorem exists_E_of_UH (h : HeisCtx G A c L) (hcL : c ∈ L) {U : Subgroup (lBar
   set E := E₁.map (Subgroup.normalizer (Subgroup.zpowers c : Set G)).subtype with hE
   have hLAN : L ⊔ A ≤ Subgroup.normalizer (L : Set G) :=
     sup_le Subgroup.le_normalizer h.le_normalizer
-  have hEexp : ∀ x ∈ E, x ^ 3 = 1 := (isElemAbelian_map hE₁ab _).2
+  have hEexp : ∀ x ∈ E, x ^ 3 = 1 := (Quasithin.H.ZTrans.isElemAbelian_map_hom hE₁ab _).2
   have hEcard : Nat.card E = 27 := by
     rw [hE, Subgroup.card_map_of_injective Subtype.coe_injective, hE₁card]
   have hcardInf : ∀ T : Subgroup (lBarA c L A), Nat.card (Eb ⊓ T : Subgroup _) ≤
@@ -708,7 +709,7 @@ theorem exists_E_of_UH (h : HeisCtx G A c L) (hcL : c ∈ L) {U : Subgroup (lBar
       ← card_map_eq_of_injOn π (hinjE.mono inf_le_left), map_inf_comap_eq, hE₁map, hEbar,
       ← Subgroup.map_inf_eq _ _ _ (lBarA c L A).subtype_injective,
       Subgroup.card_map_of_injective (lBarA c L A).subtype_injective]
-  refine ⟨E, le_inf ?_ ?_, isElemAbelian_map hE₁ab _, hEcard, ?_, ?_, ?_⟩
+  refine ⟨E, le_inf ?_ ?_, Quasithin.H.ZTrans.isElemAbelian_map_hom hE₁ab _, hEcard, ?_, ?_, ?_⟩
   · rintro _ ⟨e, he, rfl⟩
     exact Subgroup.mem_subgroupOf.mp (hSM (hE₁S he))
   · rw [← hAmap]
@@ -789,8 +790,8 @@ theorem e_factsH (hD : HeisCtx G A c L) (hty : HeisType (L ⧸ aschbacherSolvabl
   have hcE : c ∈ E := by
     by_contra hcE
     have hc3 : c ^ 3 = 1 := by rw [← hD.orderOf_eq]; exact pow_orderOf_eq_one c
-    have hCe : CFSG.Assembly.IsElemAbelian 3 C := isElemAbelian_of_le hEe inf_le_left
-    have hDe := Sec15.isElemAbelian_sup_zpowers hCe hc3 fun e he =>
+    have hCe : CFSG.Assembly.IsElemAbelian 3 C := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hEe inf_le_left
+    have hDe := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hCe hc3 fun e he =>
       (Subgroup.mem_centralizer_singleton_iff.mp (hEc he.1))
     have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (C : Set G) := by
       rw [Subgroup.zpowers_le]
@@ -798,7 +799,7 @@ theorem e_factsH (hD : HeisCtx G A c L) (hty : HeisType (L ⧸ aschbacherSolvabl
       have hce : c * e = e * c := (Subgroup.mem_centralizer_singleton_iff.mp (hEc he.1)).symm
       rw [hce, mul_inv_cancel_right]
       exact he
-    have hcard := Sec6.card_sup_mul_card_inf hcN
+    have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcN
     have hbot : Subgroup.zpowers c ⊓ C = ⊥ := by
       rw [inf_comm]
       exact Sec12.inf_zpowers_eq_bot_of_not_mem hD.orderOf_eq fun h => hcE h.1
@@ -830,7 +831,7 @@ theorem e_factsH (hD : HeisCtx G A c L) (hty : HeisType (L ⧸ aschbacherSolvabl
       rw [hEcomm t ht.1 b hb.1, mul_inv_cancel_right]
       exact hb
   refine Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) ?_
-  have h1 := Sec6.card_sup_mul_card_inf hTN
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hTN
   have h2 : Nat.card (C ⊓ (E ⊓ L) : Subgroup G) ≤ 3 :=
     hCL _ inf_le_left (inf_le_right.trans inf_le_right)
   have hpos : 0 < Nat.card (C ⊓ (E ⊓ L) : Subgroup G) := Nat.card_pos
@@ -869,8 +870,8 @@ theorem range_aBarHomH_inf_lBar (hD : HeisCtx G A c L)
       simpa [mul_assoc] using h1⟩
   have hNnorm : N ≤ Subgroup.normalizer (Λ : Set (lBarA c L A)) := fun x _ => hall x
   have hAbnorm : Ab ≤ Subgroup.normalizer (Λ : Set (lBarA c L A)) := fun x _ => hall x
-  have h1 := Sec6.card_sup_mul_card_inf hNnorm
-  have h2 := Sec6.card_sup_mul_card_inf hAbnorm
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hNnorm
+  have h2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAbnorm
   have hAbΛ : Ab ⊔ Λ = ⊤ := by
     rw [sup_comm]
     exact lBar_sup_range_aBarHomH hD

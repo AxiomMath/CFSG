@@ -45,8 +45,8 @@ theorem bParam_le_two_mul_of_isSp4_of_noSwap
   refine bParam_le_of_pair_of_conj_inv hW hLT hcomp hsyl hO2 hfix (Y₁ := perfectCore (P 0))
     (Y₂ := perfectCore (P 1)) ?_ (CFSG.Quasithin.perfectCore_perfect _)
     (CFSG.Quasithin.perfectCore_perfect _)
-    (Or.inl (CFSG.Quasithin.RonanF918.lieModel_of_isPSL (hP 0).2.2))
-    (Or.inl (CFSG.Quasithin.RonanF918.lieModel_of_isPSL (hP 1).2.2))
+    (Or.inl (H13.T326.lieModel_of_isPSL (hP 0).2.2))
+    (Or.inl (H13.T326.lieModel_of_isPSL (hP 1).2.2))
     (hinvY 0) (hinvY 1) (by omega)
   rw [hgen, top_sup_eq]
 

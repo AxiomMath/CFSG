@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,14 +30,6 @@ theorem exists_hom_alternating_three {G : Type*} [Group G] (N : Subgroup G) [N.N
 namespace S3Quot
 
 variable {Q : Type*} [Group Q]
-
-theorem eq_one_or_eq_of_mem_zpowers {b q : Q} (hb2 : b ^ 2 = 1) (hq : q ∈ zpowers b) :
-    q = 1 ∨ q = b := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hq
-  have hb2' : b ^ (2 : ℤ) = 1 := by exact_mod_cast hb2
-  obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-  · left; rw [zpow_mul, hb2', one_zpow]
-  · right; rw [zpow_add_one, zpow_mul, hb2', one_zpow, one_mul]
 
 theorem card_eq_six (a b : Q) (ha3 : a ^ 3 = 1) (ha : a ≠ 1) (hb2 : b ^ 2 = 1) (hb : b ≠ 1)
     (hgen : ∀ q : Q, ∃ i j : ℕ, q = a ^ i * b ^ j) : Nat.card Q = 6 := by
@@ -78,14 +71,14 @@ theorem injective_toPermHom (a b : Q) (ha3 : a ^ 3 = 1) (ha : a ≠ 1) (hb2 : b 
     have := hq' 1
     rw [MulAction.Quotient.smul_coe, QuotientGroup.eq] at this
     simpa using this
-  rcases eq_one_or_eq_of_mem_zpowers hb2 h1 with h | h
+  rcases mem_zpowers_of_sq hb2 h1 with h | h
   · exact h
   · exfalso
     subst h
     have h2 := hq' a
     rw [MulAction.Quotient.smul_coe, QuotientGroup.eq] at h2
     simp only [smul_eq_mul, mul_inv_rev] at h2
-    rcases eq_one_or_eq_of_mem_zpowers hb2 h2 with h3 | h3
+    rcases mem_zpowers_of_sq hb2 h2 with h3 | h3
     · apply hb
       rw [← hbinv]
       calc q⁻¹ = a * (a⁻¹ * q⁻¹ * a) * a⁻¹ := by group

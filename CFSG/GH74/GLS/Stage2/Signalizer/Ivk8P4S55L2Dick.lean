@@ -4,19 +4,14 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Dihedral.Glauberman.DicksonMaxTraceField
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.Unitary
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.L2Dick
 
 open Subgroup CFSG CFSG.Glauberman.Dickson CFSG.BenderSuzuki.MatrixGroups
-
-theorem eq_one_of_pow_odd_sq {G : Type*} [Group G] {x : G} {n : ℕ} (hn : Odd n) (h1 : x ^ n = 1)
-    (h2 : x ^ 2 = 1) : x = 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  have : x ^ (2 * m + 1) = x := by rw [pow_succ, pow_mul, h2, one_pow, one_mul]
-  rw [← this]
-  exact h1
 
 theorem hom_trivial_of_odd_gens {J G₂ : Type*} [Group J] [Group G₂] (σ : J →* G₂)
     (hexp : ∀ g : G₂, g ^ 2 = 1) {S : Set J} (hS : Subgroup.closure S = ⊤)
@@ -43,37 +38,6 @@ theorem Q_comm_of_range_comm {J G Q : Type*} [Group J] [Group G] [Group Q] (ι :
   rw [MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one] at h2
   rw [← map_mul, ← map_mul]
   exact h2
-
-theorem exists_hat {J G Q : Type*} [Group J] [Group G] [Group Q] (ι : J →* G) (ψ : J →* Q)
-    (hψ : Function.Surjective ψ) (hker : ι.ker ≤ ψ.ker) :
-    ∃ ψ' : ι.range →* Q, Function.Surjective ψ' ∧ ∀ x : J, ψ' (ι.rangeRestrict x) = ψ x := by
-  classical
-  let f : ι.range → Q := fun g => ψ (Classical.choose g.2)
-  have hf : ∀ (g : ι.range) (x : J), ι x = g → f g = ψ x := by
-    intro g x hx
-    have hc : ι (Classical.choose g.2) = g := Classical.choose_spec g.2
-    have h1 : (Classical.choose g.2)⁻¹ * x ∈ ι.ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hc, hx]
-      simp
-    have h2 := hker h1
-    rw [MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one] at h2
-    exact h2
-  refine ⟨{ toFun := f
-            map_one' := ?_
-            map_mul' := ?_ }, ?_, ?_⟩
-  · have := hf 1 1 (by simp)
-    simpa using this
-  · intro g h
-    obtain ⟨x, hx⟩ := g.2
-    obtain ⟨y, hy⟩ := h.2
-    have hxy : ι (x * y) = ((g * h : ι.range) : G) := by rw [map_mul, hx, hy]; rfl
-    show f (g * h) = f g * f h
-    rw [hf (g * h) (x * y) hxy, hf g x hx, hf h y hy, map_mul]
-  · intro q
-    obtain ⟨x, rfl⟩ := hψ q
-    exact ⟨ι.rangeRestrict x, hf _ x rfl⟩
-  · intro x
-    exact hf _ x rfl
 
 theorem Q_card_of_simple {J G Q : Type*} [Group J] [Group G] [Group Q] (ι : J →* G) (ψ : J →* Q)
     (hψ : Function.Surjective ψ) (hker : ι.ker ≤ ψ.ker) (hsimple : IsSimpleGroup ι.range)
@@ -141,10 +105,6 @@ theorem false_of_exp_two_hom {J G : Type*} [Group J] [Group G] (ι : J →* G) {
     rintro (a | a) (b | b) <;>
       simp [DihedralGroup.r_mul_r, DihedralGroup.r_mul_sr, DihedralGroup.sr_mul_r,
         DihedralGroup.sr_mul_sr]; decide
-
-theorem mult_zmod_two_sq (g : Multiplicative (ZMod 2)) : g ^ 2 = 1 := by
-  revert g
-  decide
 
 theorem dihSign_nontrivial (n : ℕ) : ∃ w : DihedralGroup n, dihSign n w ≠ 1 :=
   ⟨DihedralGroup.sr 0, by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -18,19 +20,12 @@ open Module
   | 7 => 18341406720
   | _ => 1
 
-theorem ringChar_ne_two_of_card_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) :
-    ringChar K ≠ 2 := by
-  have h := CFSG.ClassicalGroups.Orthogonal.ringChar_eq_of_card_eq Nat.prime_three le_rfl
-    (by simpa using hK : Nat.card K = 3 ^ 1)
-  rw [h]
-  norm_num
-
 theorem omega_card_orthogonalGroup_ge {K W : Type} [Field K] [Finite K] [AddCommGroup W]
     [Module K W] [FiniteDimensional K W] (hK : Nat.card K = 3) {Q : QuadraticForm K W}
     (hQ : Q.polarBilin.Nondegenerate) {r : ℕ} (hr1 : 1 ≤ r) (hr7 : r ≤ 7)
     (hdim : finrank K W = r) :
     omegaLb r ≤ Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) := by
-  have h2 := ringChar_ne_two_of_card_three hK
+  have h2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK
   have hKz : (Nat.card K : ℤ) = 3 := by rw [hK]; rfl
   obtain ⟨ε, hε⟩ : ∃ ε : ℤ, (ε = 1 ∧ CFSG.GroupTheory.WeirSylow.IsPlusType Q) ∨
       (ε = -1 ∧ ¬ CFSG.GroupTheory.WeirSylow.IsPlusType Q) := by

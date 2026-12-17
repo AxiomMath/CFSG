@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux2
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.RegFam
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.Lines
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -48,8 +49,8 @@ theorem inv_mul_mem_of_map_conj_eq {A H N : Subgroup G} {Ω : Set (Subgroup G)}
   rw [← hΩ.stabilizer X hX]
   refine Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hb) ha, ?_⟩
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have h1 := Near.Thm210.map_conj_map_conj X a b⁻¹
-  rw [h, Near.Thm210.map_conj_map_conj, inv_mul_cancel, Near.Thm210.map_conj_one] at h1
+  have h1 := Subgroup.map_conj_map_conj X a b⁻¹
+  rw [h, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one'] at h1
   exact h1.symm
 
 theorem exists_common_conj {A M B₁ B₂ B₃ : Subgroup G} {Ω₁ Ω₂ Ω₃ : Set (Subgroup G)}

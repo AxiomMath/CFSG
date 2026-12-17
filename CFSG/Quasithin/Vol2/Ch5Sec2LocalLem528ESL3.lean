@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListBasic
+public import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -109,11 +110,6 @@ theorem IsU1Mat.of_mul_eq_one {M N : Matrix (Fin 3) (Fin 3) F} (hM : IsU1Mat M) 
   rw [hgw] at this
   exact this.symm
 
-theorem coe_mul_coe_inv (g : SpecialLinearGroup (Fin 3) F) :
-    (g : Matrix (Fin 3) (Fin 3) F) * ((g⁻¹ : SpecialLinearGroup (Fin 3) F) :
-      Matrix (Fin 3) (Fin 3) F) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
 @[expose] def U2 : Subgroup (SpecialLinearGroup (Fin 3) F) where
   carrier := {g | IsU2Mat (g : Matrix (Fin 3) (Fin 3) F)}
   one_mem' := fun v => by simp
@@ -121,7 +117,7 @@ theorem coe_mul_coe_inv (g : SpecialLinearGroup (Fin 3) F) :
     show IsU2Mat ((g * h : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)
     rw [Matrix.SpecialLinearGroup.coe_mul]
     exact IsU2Mat.mul hg hh
-  inv_mem' := fun {g} hg => IsU2Mat.of_mul_eq_one hg (coe_mul_coe_inv g)
+  inv_mem' := fun {g} hg => IsU2Mat.of_mul_eq_one hg (slCoeMulInv g)
 
 @[expose] def U1 : Subgroup (SpecialLinearGroup (Fin 3) F) where
   carrier := {g | IsU1Mat (g : Matrix (Fin 3) (Fin 3) F)}
@@ -130,7 +126,7 @@ theorem coe_mul_coe_inv (g : SpecialLinearGroup (Fin 3) F) :
     show IsU1Mat ((g * h : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)
     rw [Matrix.SpecialLinearGroup.coe_mul]
     exact IsU1Mat.mul hg hh
-  inv_mem' := fun {g} hg => IsU1Mat.of_mul_eq_one hg (coe_mul_coe_inv g)
+  inv_mem' := fun {g} hg => IsU1Mat.of_mul_eq_one hg (slCoeMulInv g)
 
 theorem mem_U2 {g : SpecialLinearGroup (Fin 3) F} :
     g ∈ U2 ↔ IsU2Mat (g : Matrix (Fin 3) (Fin 3) F) := Iff.rfl
@@ -398,7 +394,7 @@ theorem U2_normal {g u : SpecialLinearGroup (Fin 3) F} (hg : g ∈ Q3 F 1) (hu :
   intro v
   set v' := ((g⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v with hv'
   have hgv' : (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v' = v := by
-    rw [hv', Matrix.mulVec_mulVec, coe_mul_coe_inv, Matrix.one_mulVec]
+    rw [hv', Matrix.mulVec_mulVec, slCoeMulInv, Matrix.one_mulVec]
   have hu' := (mem_U2.mp hu) v'
   set w := (u : Matrix (Fin 3) (Fin 3) F) *ᵥ v' - v' with hw
   have hw2 : w 2 = 0 := by rw [hw, Pi.sub_apply, hu'.1, sub_self]
@@ -550,13 +546,6 @@ theorem eq_one_of_dMat_conj {μ : Fˣ} (hμ : μ ≠ 1) {u : SpecialLinearGroup 
   ext i j
   fin_cases i <;> fin_cases j <;> simp [h00, h10, h20, h01, h11, h21, h22, c02, c12]
 
-theorem conj_mem_perfectCore {G : Type*} [Group G] {H : Subgroup G} {g h : G} (hg : g ∈ H)
-    (hh : h ∈ perfectCore H) : g * h * g⁻¹ ∈ perfectCore H := by
-  have hn := CFSG.Quasithin.perfectCore_normal H
-  have hhH : h ∈ H := CFSG.Quasithin.perfectCore_le H hh
-  have := hn.conj_mem ⟨h, hhH⟩ hh ⟨g, hg⟩
-  exact this
-
 theorem exists_unit_ne_one (hK : ∃ s : Finset F, s.card = 4) : ∃ μ : Fˣ, μ ≠ 1 := by
   classical
   obtain ⟨s, hs⟩ := hK
@@ -602,10 +591,10 @@ theorem eq_one_of_fixed_perfectCore_Q31 [Finite F] [CharP F 2]
     exact this
   set u := u2El (F := F) 0 1 with hu
   have huQ : u ∈ Q3 F 1 := unitriangular_le_Q3 1 (U2_le_unitriangular (u2El_mem 0 1))
-  have hc := mem_fixSub.mp (hx _ (conj_mem_perfectCore huQ hD))
+  have hc := mem_fixSub.mp (hx _ (SeitzReduction.OmegaPilot.conj_mem_perfectCore' huQ hD))
   set y := ((u⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v with hy
   have huy : (u : Matrix (Fin 3) (Fin 3) F) *ᵥ y = v := by
-    rw [hy, Matrix.mulVec_mulVec, coe_mul_coe_inv, Matrix.one_mulVec]
+    rw [hy, Matrix.mulVec_mulVec, slCoeMulInv, Matrix.one_mulVec]
   have hcancel : ∀ w : Fin 3 → F, ((u⁻¹ : SpecialLinearGroup (Fin 3) F) :
       Matrix (Fin 3) (Fin 3) F) *ᵥ ((u : Matrix (Fin 3) (Fin 3) F) *ᵥ w) = w := by
     intro w
@@ -680,7 +669,7 @@ theorem eq_top_of_perfectCore_Q30 [Finite F] [CharP F 2] (hK : ∃ s : Finset F,
   have h0 : ∀ c : F, Multiplicative.ofAdd (![c, 0, 0] : Fin 3 → F) ∈ S := by
     intro c
     have hdP : embSL (K := F) 0 (diag2 μ) ∈ perfectCore (Q3 F 0) := embSL_mem_perfectCore hK 0 _
-    have hc := hS' _ (conj_mem_perfectCore (u1El_mem_Q30 (c / ((μ : F) - 1)) 0) hdP)
+    have hc := hS' _ (SeitzReduction.OmegaPilot.conj_mem_perfectCore' (u1El_mem_Q30 (c / ((μ : F) - 1)) 0) hdP)
       (((u1El (c / ((μ : F) - 1)) 0 : SpecialLinearGroup (Fin 3) F) :
         Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single 1 1)
     have hcancel : (((u1El (c / ((μ : F) - 1)) 0)⁻¹ : SpecialLinearGroup (Fin 3) F) :
@@ -717,7 +706,7 @@ theorem eq_Q3_of_isMaxParabolic2 [Finite F] [CharP F 2]
   have := Fintype.ofFinite F
   obtain ⟨k, hp, hk⟩ := FiniteField.card F 2
   have hK : ∃ k : ℕ, Nat.card F = 2 ^ k := ⟨k, by rw [Nat.card_eq_fintype_card, hk]⟩
-  obtain ⟨-, -, hmax, -⟩ := CFSG.Quasithin.SzN2.sl3_residualOvergroupsAt hK
+  obtain ⟨-, -, hmax, -⟩ := QA12.residualOvergroupsAt_sl3 hK
   obtain ⟨M, hMc, hPM⟩ := (IsCoatomic.eq_top_or_exists_le_coatom P).resolve_left hP.2.1
   have hUM : unitriangular 3 F ≤ M :=
     (unitriangular_le_upperTriangular 3 F).trans (hB.trans hPM)

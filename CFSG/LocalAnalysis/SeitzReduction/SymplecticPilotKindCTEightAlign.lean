@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTEightSiegel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -57,7 +61,7 @@ theorem CtLinParam.exists_mul_ne_mul_blockImage [Finite K] (hK : 4 ≤ Nat.card 
     (hI : I ⊆ (planeCoordsQ2 ε {k, l})ᶜ) (hc : I.card = 2) :
     ∃ a b : P.blockImage I, a * b ≠ b * a := by
   rw [P.blockImage_eq_range l hI]
-  exact LinearPilot.exists_mul_ne_mul_of_mulEquiv
+  exact nonabelian_of_mulEquiv
     (MonoidHom.ofInjective (P.blockHom_injective hkl hI)).symm
     (LinearPilot.exists_mul_ne_mul_blockSpecialLinear_of_card_two hc hK)
 
@@ -133,8 +137,8 @@ theorem map_prod_eq_sup_map_inl_inr {M : Type*} [Group M] (Ψ : M × M →* G)
     have h : ((x, y) : M × M) = (x, 1) * (1, y) := by
       rw [Prod.mk_mul_mk, mul_one, one_mul]
     rw [h, map_mul]
-    exact mul_mem (mem_sup_left ⟨x, (mem_prod.1 hxy).1, rfl⟩)
-      (mem_sup_right ⟨y, (mem_prod.1 hxy).2, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨x, (mem_prod.1 hxy).1, rfl⟩)
+      (Subgroup.mem_sup_right ⟨y, (mem_prod.1 hxy).2, rfl⟩)
   · rintro _ ⟨x, hx, rfl⟩
     exact ⟨(x, 1), mem_prod.2 ⟨hx, one_mem _⟩, rfl⟩
   · rintro _ ⟨y, hy, rfl⟩
@@ -484,7 +488,7 @@ theorem exists_ctLinParamAgree_four (hK : 4 ≤ Nat.card K) (S : SiegelSwapParam
   by_cases hkl : k = l
   · subst hkl
     rfl
-  have hxkl : x ∈ q2Block 0 K {k, l} := mem_q2Block_pair' hx hx'
+  have hxkl : x ∈ q2Block 0 K {k, l} := mem_q2Block_pair hx hx'
   rcases CtLinParam.eq_or_eq_ctGraph_of_overlap hK le_rfl hkl (Q k) (Q l) with h1 | h1
   · exact h1 x hxkl
   · exfalso
@@ -517,7 +521,7 @@ theorem spLinearEvenFourAlignInput_of_clauses
     (hcat : LinearPilot.SLmCatalogueClausesAt 4) (hdet : LinearPilot.SLmEvenTypeDetAt 4) :
     SpLinearEvenFourAlignInput := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hroot
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   obtain ⟨S⟩ := nonempty_siegelSwapParam_linearEven hcat hdet
     (oddCentralSplit_siegelLevi (K := K) (n := 4) (by norm_num)) hset hKc hf e htC ht (hroot 3)

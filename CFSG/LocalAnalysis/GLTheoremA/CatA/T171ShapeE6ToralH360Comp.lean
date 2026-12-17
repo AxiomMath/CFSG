@@ -6,7 +6,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Inner
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTamePrime
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36U4Twin
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtExact
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4PSpU4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4SteinU
@@ -17,8 +16,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitPSL
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocle
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecLinearHigh
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecPair
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -47,7 +46,7 @@ theorem conj_mem_rationalComponent_of_mem_torus
     simpa [LangDatum.step, MulAut.conj_apply] using (mem_twistedTorusOf.1 ht).2
   let φ : ModGL τ L →* ModGL τ L := (MulAut.conj t).toMonoidHom
   have hφ : ∀ g, φ g = t * g * t⁻¹ := fun g => rfl
-  have htM : t ∈ S.D.model := ⟨torusGroup_le_adjointGroup' htH, htF⟩
+  have htM : t ∈ S.D.model := ⟨RankFourTheoremC.crossExc_torusGroup_le_adjointGroup htH, htF⟩
   have hM : S.D.model.map φ ≤ S.D.model := by
     rintro _ ⟨g, hg, rfl⟩
     rw [hφ]
@@ -240,7 +239,7 @@ theorem nonempty_e6ToralLangComp (n : ℕ) (K : Type) [Field K] [Finite K]
   have hDq : D.q = 2 ^ n := rfl
   have hDΦ : D.Φ = Units.map (entrywiseHom Fr) := rfl
   have hperf : commutator ↥(adjointGroup Tag.E6 K) = ⊤ :=
-    commutator_adjointGroup_E6_eq_top K
+    HardMathSupport.Dickson.Sec6.I923.commutator_adjointGroup_e6 K
   set ι₀ : ↥(adjointGroup Tag.E6 K) →* ModGL Tag.E6 L :=
     (baseChangeGL (algebraMap K L)).comp (adjointGroup Tag.E6 K).subtype with hι₀def
   have hd : LangDescent D 5 ι₀ :=
@@ -300,7 +299,7 @@ theorem nonempty_e6ToralLangComp (n : ℕ) (K : Type) [Field K] [Finite K]
         (rootDiagUnitHom Tag.E6 L).map_pow a 3
       rw [hmap, ← ha, hz3, rootDiagUnit_one]
     exact fun j => congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective h1) j
-  have hpow : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpow : rootDiagUnit Tag.E6 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have h1 : rootDiagUnit Tag.E6 a ≠ 1 := by
     intro hz1
     have hu1 : baseChangeGL (algebraMap K L) (wd : ModGL Tag.E6 K) = 1 := by
@@ -372,7 +371,7 @@ theorem nonempty_e6ToralLangComp (n : ℕ) (K : Type) [Field K] [Finite K]
     intro h0
     have h23 : 2 ∣ 3 := (CharP.cast_eq_zero_iff L 2 3).1 h0
     omega
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three h3L (fun h => by cases h) hT hap h1
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3L (fun h => by cases h) hT hap h1
   let C := ↥(adjointGroup Tag.E6 K)
   let ρR : C ≃* TableBExc.RecipeGroup Tag.E6 K := (TableBExc.recipeEquiv Tag.E6 K).symm
   let βd : MulAut C := TableBExc.E6Three.hatAut Tag.E6 K wd

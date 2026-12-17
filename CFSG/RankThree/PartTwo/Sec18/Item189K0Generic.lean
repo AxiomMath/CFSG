@@ -6,36 +6,13 @@ import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.NormalSubgroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec18
 
 open CFSG.RankThree.PartTwo.Late
-
-private theorem mem_normalizer_of_commute_generic {Q : Type} [Group Q] {S : Subgroup Q} {g : Q}
-    (h : ∀ s ∈ S, s * g = g * s) : g ∈ Subgroup.normalizer (S : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · intro hs
-    have h1 : g * s * g⁻¹ = s := by
-      rw [← h s hs, mul_inv_cancel_right]
-    rw [h1]
-    exact hs
-  · intro hs
-    have hz : g * s * g⁻¹ * g = g * (g * s * g⁻¹) := h (g * s * g⁻¹) hs
-    have hz' : g * s = g * (g * s * g⁻¹) := by
-      rw [inv_mul_cancel_right] at hz
-      exact hz
-    have hs' : s = g * s * g⁻¹ := by
-      have e1 : g⁻¹ * (g * s) = s := inv_mul_cancel_left g s
-      have e2 : g⁻¹ * (g * s) = g⁻¹ * (g * (g * s * g⁻¹)) :=
-        congrArg (fun t => g⁻¹ * t) hz'
-      have e3 : g⁻¹ * (g * (g * s * g⁻¹)) = g * s * g⁻¹ := inv_mul_cancel_left g _
-      exact e1.symm.trans (e2.trans e3)
-    rw [hs']
-    exact hs
 
 theorem isElemAbelian_zpowers_sup {Q : Type} [Group Q] [Finite Q] {P : Subgroup Q} {e : Q}
     (hP : CFSG.Open.IsElemAbelian 3 P) (he3 : e ^ 3 = 1) (hce : ∀ x ∈ P, x * e = e * x)
@@ -49,7 +26,7 @@ theorem isElemAbelian_zpowers_sup {Q : Type} [Group Q] [Finite Q] {P : Subgroup 
   have hcardE : Nat.card (Subgroup.zpowers e) = 3 := by
     rw [Nat.card_zpowers, hord]
   have hE : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers e) :=
-    CFSG.Open.isElemAbelian_zpowers he3
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one he3
   have hcomm : ∀ a ∈ Subgroup.zpowers e, ∀ b ∈ P, a * b = b * a := by
     intro a ha b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -58,7 +35,7 @@ theorem isElemAbelian_zpowers_sup {Q : Type} [Group Q] [Finite Q] {P : Subgroup 
     CFSG.Open.IsElemAbelian.sup_of_commute hE hP hcomm
   have hnormal : P ≤ Subgroup.normalizer (Subgroup.zpowers e : Set Q) := by
     intro x hx
-    apply mem_normalizer_of_commute_generic
+    apply sixH_mem_normalizer_of_comm
     intro s hs
     exact hcomm s hs x hx
   have hdisj : Disjoint (Subgroup.zpowers e) P := by
@@ -80,20 +57,6 @@ theorem isElemAbelian_zpowers_sup {Q : Type} [Group Q] [Finite Q] {P : Subgroup 
   have hcard := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer
     (Subgroup.zpowers e) P hnormal hdisj
   exact ⟨hsup, by rw [hcard, hcardE]⟩
-
-theorem isElemAbelian_sup_of_commute {Q : Type} [Group Q] [Finite Q] {P R : Subgroup Q}
-    (hP : CFSG.Open.IsElemAbelian 3 P) (hR : CFSG.Open.IsElemAbelian 3 R)
-    (hPR : ∀ x ∈ P, ∀ y ∈ R, x * y = y * x) (hdisj : P ⊓ R = ⊥) :
-    CFSG.Open.IsElemAbelian 3 (P ⊔ R) ∧
-      Nat.card (P ⊔ R : Subgroup Q) = Nat.card P * Nat.card R := by
-  refine ⟨CFSG.Open.IsElemAbelian.sup_of_commute hP hR hPR, ?_⟩
-  have hnormal : R ≤ Subgroup.normalizer (P : Set Q) := by
-    intro y hy
-    apply mem_normalizer_of_commute_generic
-    intro s hs
-    exact hPR s hs y hy
-  exact CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer P R hnormal
-    (disjoint_iff.mpr hdisj)
 
 theorem le_normalizer_normalClosureIn_self {G : Type} [Group G] (M : Subgroup G) (c : G) :
     M ≤ Subgroup.normalizer (normalClosureIn M c : Set G) := by
@@ -125,15 +88,6 @@ theorem le_normalizer_normalClosureIn_self {G : Type} [Group G] (M : Subgroup G)
     rw [e] at h2
     exact h2
 
-theorem card_le_of_isElemAbelian {Q : Type} [Group Q] [Finite Q] {r : ℕ}
-    (hQ : CFSG.Open.pRank 3 (⊤ : Subgroup Q) ≤ r) {E : Subgroup Q}
-    (hE : CFSG.Open.IsElemAbelian 3 E) : Nat.card E ≤ 3 ^ r := by
-  obtain ⟨k, hk⟩ := hE.isPGroup.exists_card_eq
-  have hkr : k ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Q) :=
-    CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_top hE hk
-  rw [hk]
-  exact Nat.pow_le_pow_right (by norm_num) (hkr.trans hQ)
-
 theorem pRank_eq_one_of {Q : Type} [Group Q] [Finite Q] {K : Subgroup Q}
     (h3 : 3 ∣ Nat.card K)
     (h : ∀ E : Subgroup Q, E ≤ K → CFSG.Open.IsElemAbelian 3 E → Nat.card E ≤ 3) :
@@ -150,7 +104,7 @@ theorem pRank_eq_one_of {Q : Type} [Group Q] [Finite Q] {K : Subgroup Q}
       rwa [hq] at h'
     have hEK : Subgroup.zpowers (x : Q) ≤ K := Subgroup.zpowers_le.mpr x.2
     have hEa : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers (x : Q)) :=
-      CFSG.Open.isElemAbelian_zpowers hxQ
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxQ
     have hk : Nat.card (Subgroup.zpowers (x : Q)) = 3 ^ 1 := by
       rw [pow_one, Nat.card_zpowers, hq]
     exact CFSG.SectionRank.le_pRank (p := 3) (by norm_num) hEK hEa hk

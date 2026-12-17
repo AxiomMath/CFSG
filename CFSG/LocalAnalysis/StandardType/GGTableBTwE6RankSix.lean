@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6PerBstar
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -70,7 +71,7 @@ end TwE6Rank
 theorem ggTwE6RankSixInput_holds :
     GGTwE6RankSixInput := by
   intro K _ _ n p hn hK hp hpn hp3 A hA
-  exact TwE6Rank.card_le_of_isElemAbelian hn hK hp (TableBU.ne_two_of_dvd_two_pow_add_one hn hpn)
+  exact TwE6Rank.card_le_of_isElemAbelian hn hK hp (ne_two_of_dvd_two_pow_add_one hn hpn)
     hp3 hpn hA
 
 theorem ggTwE6BstarInput_of_dvd

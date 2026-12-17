@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -76,7 +77,7 @@ theorem C3Config.exists_step6 (hI : C3Inputs) (h : C3Config G z L p f) {S : Subg
       centralizer {z} ⊓ centralizer {z₁} := T23.centralizer_inf_mul
   obtain ⟨g₁, hg₁⟩ := h.exists_conj hI hz₁L hz₁
   have h₁ : C3Config G z₁ (L.map (MulAut.conj g₁).toMonoidHom) p f := hg₁ ▸ h.conj g₁
-  have hzz₁' : z ∈ centralizer ({z₁} : Set G) := mem_centralizer_comm hz₁z
+  have hzz₁' : z ∈ centralizer ({z₁} : Set G) := mem_centralizer_singleton_symm hz₁z
   have hzL₁ : z ∈ L.map (MulAut.conj g₁).toMonoidHom :=
     ((h₁.conj_iff hI hzz₁').mp ⟨g₁⁻¹, by rw [← hg₁]; group⟩).1
   have hzZ₁ : (QuotientGroup.mk (⟨z, hzL₁⟩ : ↥(L.map (MulAut.conj g₁).toMonoidHom)) :

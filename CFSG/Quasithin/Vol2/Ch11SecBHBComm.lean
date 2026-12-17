@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBHBGen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,37 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem map_conj_eq_self_of_mem_normalizer {B : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (B : Set G)) : B.map (MulAut.conj g).toMonoidHom = B := by
-  apply le_antisymm
-  · rintro _ ⟨b, hb, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg b).mp hb
-  · intro b hb
-    refine ⟨g⁻¹ * b * g, ?_, by simp [mul_assoc]⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg _).mpr (by simpa [mul_assoc] using hb)
-
-theorem normalizer_le_normalizer_commutator (A : Subgroup G) :
-    Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer ((⁅A, A⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  refine mem_normalizer_of_map_conj_eq ?_
-  rw [Subgroup.map_commutator, map_conj_eq_self_of_mem_normalizer hg]
-
-theorem commutatorElement_mul_left' (a b c : G) : ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_inv_left' (a c : G) : ⁅a⁻¹, c⁆ = a⁻¹ * ⁅a, c⁆⁻¹ * a := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_right' (a b c : G) : ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_inv_right' (a c : G) : ⁅a, c⁻¹⁆ = c⁻¹ * ⁅a, c⁆⁻¹ * c := by
-  simp only [commutatorElement_def]
-  group
 
 theorem commutator_sSup_le {𝒜 : Set (Subgroup G)} {R : Subgroup G}
     (hR : sSup 𝒜 ≤ Subgroup.normalizer (R : Set G))
@@ -54,10 +25,10 @@ theorem commutator_sSup_le {𝒜 : Set (Subgroup G)} {R : Subgroup G}
       { carrier := {z | z ∈ Y ∧ ⁅a, z⁆ ∈ R}
         one_mem' := ⟨Y.one_mem, by simp [commutatorElement_def]⟩
         mul_mem' := fun {x y} hx hy => ⟨Y.mul_mem hx.1 hy.1, by
-          rw [commutatorElement_mul_right']
+          rw [cmE_mul_right]
           exact R.mul_mem hx.2 (hconj x hx.1 _ hy.2)⟩
         inv_mem' := fun {x} hx => ⟨Y.inv_mem hx.1, by
-          rw [commutatorElement_inv_right']
+          rw [comm_inv_right_eq]
           have := hconj x⁻¹ (Y.inv_mem hx.1) _ (R.inv_mem hx.2)
           simpa using this⟩ }
     have hYW : Y ≤ W := sSup_le fun B hB b hb =>
@@ -70,7 +41,7 @@ theorem commutator_sSup_le {𝒜 : Set (Subgroup G)} {R : Subgroup G}
         rw [commutatorElement_mul_left']
         exact R.mul_mem (hconj x hx.1 _ (hy.2 z hz)) (hx.2 z hz)⟩
       inv_mem' := fun {x} hx => ⟨Y.inv_mem hx.1, fun z hz => by
-        rw [commutatorElement_inv_left']
+        rw [comm_inv_left_eq]
         have := hconj x⁻¹ (Y.inv_mem hx.1) _ (R.inv_mem (hx.2 z hz))
         simpa using this⟩ }
   have hYZ : Y ≤ Z := sSup_le fun A hA a ha =>
@@ -112,7 +83,7 @@ theorem commutator_sSup_le_pCoreOf {𝒜 : Set (Subgroup G)}
         exact ha
   have hAO : ∀ A ∈ 𝒜, ⁅A, A⁆ ≤ pCoreOf 2 Y := fun A hA =>
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((commutator_le_self A).trans (le_sSup hA))
+      ((sd_commutator_self_le A).trans (le_sSup hA))
       ((hnorm A hA).trans (normalizer_le_normalizer_commutator A)) (h2 A hA)
   refine commutator_sSup_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)
     fun A hA B hB a ha b hb => ?_

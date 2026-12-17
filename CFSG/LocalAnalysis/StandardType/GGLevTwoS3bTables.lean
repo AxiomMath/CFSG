@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bPerm
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bReduce
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -67,7 +70,7 @@ theorem levTwoS3t_bfsMask_reachB_single {N : ℕ} (perms : List (List ℕ))
       subst hi
       exact ⟨hr, Relation.ReflTransGen.refl⟩)
     (fun i hi => by
-      rw [levTwoS3b_testBit_one_shiftLeft] at hi
+      rw [testBit_one_shift] at hi
       subst hi
       exact ⟨hr, Relation.ReflTransGen.refl⟩)
     i h).2
@@ -90,21 +93,6 @@ theorem levTwoS3t_Cl_of_reachB {ι : Type} [Fintype ι] [DecidableEq ι] {R : Ma
   obtain ⟨-, -, p, hp, hpc⟩ := hbc
   rw [← hpc]
   exact hperm p hp b (ih hcl)
-
-theorem levTwoS3t_testBit_foldl_or : ∀ (l : List ℕ) (acc i : ℕ),
-    (l.foldl (fun a b => a ||| (1 <<< b)) acc).testBit i = true →
-      acc.testBit i = true ∨ i ∈ l
-  | [], _, _, h => Or.inl h
-  | b :: l, acc, i, h => by
-      rw [List.foldl_cons] at h
-      rcases levTwoS3t_testBit_foldl_or l (acc ||| (1 <<< b)) i h with h' | h'
-      · rw [Nat.testBit_lor, Bool.or_eq_true] at h'
-        rcases h' with h'' | h''
-        · exact Or.inl h''
-        · exact Or.inr (List.mem_cons.mpr (Or.inl (by
-            rw [levTwoS3b_testBit_one_shiftLeft] at h''
-            exact h'')))
-      · exact Or.inr (List.mem_cons_of_mem b h')
 
 @[expose] def levTwoS3t_idxOf {ι : Type} [DecidableEq ι] (roots : List ι) (β : ι) : ℕ :=
   roots.findIdx (· = β)

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutE16
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtMu
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutNF
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData_2
 
 public section
 
@@ -69,14 +71,6 @@ theorem graph_transpose_pm (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) {φ : Mu
   exact transpose_eq_of_graph h hB.1 hc
 
 omit [Finite K] in
-theorem isUnitaryU_mul (h : UnitaryFieldData p f K) {M N : Matrix (Fin 4) (Fin 4) K}
-    (hM : IsUnitaryU (p ^ f) M) (hN : IsUnitaryU (p ^ f) N) : IsUnitaryU (p ^ f) (M * N) := by
-  rw [GenLocU4OutFrame.isUnitaryU_iff_cT h] at hM hN ⊢
-  rw [cT_mul]
-  calc cT h N * cT h M * (M * N) = cT h N * (cT h M * M) * N := by simp only [Matrix.mul_assoc]
-    _ = 1 := by rw [hM, Matrix.mul_one]; exact hN
-
-omit [Finite K] in
 theorem isUnitaryU_map (h : UnitaryFieldData p f K) {M : Matrix (Fin 4) (Fin 4) K}
     (hM : IsUnitaryU (p ^ f) M) : IsUnitaryU (p ^ f) (M.map h.bar) := by
   rw [GenLocU4OutFrame.isUnitaryU_iff_cT h] at hM ⊢
@@ -115,7 +109,7 @@ theorem graphAut_mul_innerAut (h : UnitaryFieldData p f K) {φ ψ : MulAut ↥(S
   have hbar : (⇑h.bar : K → K) = fun c => c ^ (p ^ f) := bar_eq_pow h
   refine ⟨?_, fun g => ?_⟩
   · rw [← hbar]
-    exact isUnitaryU_mul h hB.1 (isUnitaryU_map h hy.1)
+    exact GenLocU4QLift.isUnitaryU_mul h hB.1 (isUnitaryU_map h hy.1)
   · rw [MulAut.mul_apply, hB.2, hy.2 g]
     simp only [cstar]
     rw [← hbar]
@@ -277,7 +271,7 @@ theorem normalize_lift [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card 
     {y : Matrix (Fin 4) (Fin 4) K} (hy : IsInnerAut (p ^ f) y φ) :
     ∃ ω : K, ω ^ (p ^ f + 1) = 1 ∧ ((ω • y) * (ω • y) = 1 ∨ (ω • y) * (ω • y) = -1) := by
   obtain ⟨c, hc⟩ := innerAut_sq_scalar h hp2 hφ hy
-  have hyy := isUnitaryU_mul h hy.1 hy.1
+  have hyy := GenLocU4QLift.isUnitaryU_mul h hy.1 hy.1
   rw [hc] at hyy
   have hcn := scalar_norm_one hyy
   have hc1 : c ^ (p ^ f + 1) = 1 := by rw [pow_succ]; exact hcn
@@ -299,7 +293,7 @@ theorem split_trace_zero (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ 
     {y : Matrix (Fin 4) (Fin 4) K} (hy : IsUnitaryU (p ^ f) y) (hy2 : y * y = 1)
     (hdet : IsSqM (p ^ f) y.det) (hns : ∀ c : K, y ≠ c • 1) : y.trace = 0 := by
   have h : UnitaryFieldData p f K := GenLocDiagU.unitaryFieldData_of_card hp hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨P, ε, hP, hε, hyP⟩ := GenLocU4ExtFrame.exists_frame_diag hp hp2 hK (unitaryGL y hy) hy
     (Units.ext (by rw [Units.val_mul]; exact hy2))
   have hyP' : y * (P : Matrix (Fin 4) (Fin 4) K) = (P : Matrix (Fin 4) (Fin 4) K) * Matrix.diagonal ε := hyP
@@ -332,7 +326,7 @@ theorem split_trace_zero (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ 
   rw [htr]
   rw [hdetD] at hdet
   have hprod : ε 0 * ε 1 * ε 2 * ε 3 = 1 := by
-    rcases GenLocU4OutE16.prod_sigma hε with h1 | h1
+    rcases prod_sign hε with h1 | h1
     · exact h1
     · exfalso
       rw [h1] at hdet

@@ -36,7 +36,7 @@ theorem s1614_row2_summand (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2
       S1614Hyp2iiiMod (lBar ⊥ V hV L) J₀ := by
   classical
   obtain ⟨-, ⟨L₀, -, hfam⟩, -⟩ := hS
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hrkJ : ∀ J : Subgroup (Vtil ⊥ V hV), Nat.card J = 2 ^ rk ↥J := fun J =>
     card_eq_two_pow hW J
   rcases hfam with ⟨-, -, hsum⟩ | ⟨-, -, hsum⟩ | ⟨-, -, hsum⟩ | ⟨-, -, hsum⟩

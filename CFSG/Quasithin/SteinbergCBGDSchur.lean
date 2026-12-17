@@ -24,14 +24,14 @@ theorem isUnit_of_intertw {ρ ρ' : X →* GL (Fin d) F} (hρ : IsIrredRep ρ)
   have hW : ∀ g, ∀ w ∈ LinearMap.ker (Matrix.toLin' T),
       (ρ g : Matrix (Fin d) (Fin d) F) *ᵥ w ∈ LinearMap.ker (Matrix.toLin' T) := by
     intro g w hw
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hw ⊢
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
     rw [Matrix.mulVec_mulVec, hT g, ← Matrix.mulVec_mulVec, hw, Matrix.mulVec_zero]
   rcases hρ _ hW with h | h
   · rw [← Matrix.mulVec_injective_iff_isUnit]
     have hinj := LinearMap.ker_eq_bot.1 h
     intro v w hvw
     apply hinj
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact hvw
   · exfalso
     apply hT0
@@ -57,7 +57,7 @@ theorem exists_smul_one_of_comm [IsAlgClosed F] (hd : 1 ≤ d) {ρ : X →* GL (
   obtain ⟨v, hv⟩ := hc.exists_hasEigenvector
   have hTv : (T - c • (1 : Matrix (Fin d) (Fin d) F)) *ᵥ v = 0 := by
     have h1 := Module.End.mem_eigenspace_iff.1 hv.1
-    rw [Matrix.toLin'_apply] at h1
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h1
     rw [Matrix.sub_mulVec, h1, Matrix.smul_mulVec, Matrix.one_mulVec, sub_self]
   have hinj := Matrix.mulVec_injective_iff_isUnit.2 hu
   exact hv.2 (hinj (hTv.trans (Matrix.mulVec_zero _).symm))
@@ -74,7 +74,7 @@ theorem repOf_eq (ρ : X →* GL (Fin d) F) (g : X) :
     repOf ρ g = Matrix.toLin' (ρ g : Matrix (Fin d) (Fin d) F) := by
   apply LinearMap.ext
   intro v
-  rw [repOf_apply, Matrix.toLin'_apply]
+  rw [repOf_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem isIrreducible_repOf (hd : 1 ≤ d) {ρ : X →* GL (Fin d) F} (hρ : IsIrredRep ρ) :
     (repOf ρ).IsIrreducible := by
@@ -108,9 +108,9 @@ theorem span_range_eq_top [IsAlgClosed F] (hd : 1 ≤ d) {ρ : X →* GL (Fin d)
     constructor
     · rintro ⟨g, rfl⟩
       exact ⟨repOf ρ g, ⟨g, rfl⟩, by
-        rw [LinearEquiv.coe_coe, repOf_eq, LinearEquiv.symm_apply_apply]⟩
+        rw [LinearEquiv.coe_toLinearMap, repOf_eq, LinearEquiv.symm_apply_apply]⟩
     · rintro ⟨_, ⟨g, rfl⟩, rfl⟩
-      exact ⟨g, by rw [LinearEquiv.coe_coe, repOf_eq, LinearEquiv.symm_apply_apply]⟩
+      exact ⟨g, by rw [LinearEquiv.coe_toLinearMap, repOf_eq, LinearEquiv.symm_apply_apply]⟩
   rw [hrange, ← Submodule.map_span, hspan, Submodule.map_top, LinearEquiv.range]
 
 end CFSG.Quasithin.SteinbergCB.GDescent

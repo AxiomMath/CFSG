@@ -107,7 +107,7 @@ theorem hh_J :
   have hxf : hhGs 5 * hhGs 6 * (hhGs 5)⁻¹ = hhGs 4 ^ 4 * hhGs 6 ^ 4 * hhGs 7 ^ 3 := by
     have h := R ([8, 9, -8], List.replicate 4 7 ++ List.replicate 4 9 ++ List.replicate 3 10)
       (by decide +kernel)
-    simp only [wordG_cons, wordG_nil, wordG_append, wordG_replicate, mul_one, hhL8, hhL9, hhLn8,
+    simp only [wordG_cons, wordG_nil, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.planeWordG_append, wordG_replicate, mul_one, hhL8, hhL9, hhLn8,
       hhL7, hhL10] at h
     simpa only [mul_assoc] using h
   have hu7 : hhGs 2 ^ 7 ≠ 1 := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.E6FourCentRoots
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -78,14 +80,6 @@ private lemma e6FourIsSol_five (v : Fin 6 → ZMod 5)
   have h' : 2 * v 5 + (v 1 + v 2 + 2 * v 3 + 2 * v 4) = 0 := by linear_combination h
   linear_combination 3 * h' - (v 5 + v 1 + v 2 + 2 * v 3 + 2 * v 4) * h5e
 
-private lemma zmod5_natCast_eq_zero {m : ℕ} (hm : m < 5) (h : (m : ZMod 5) = 0) : m = 0 :=
-  Nat.eq_zero_of_dvd_of_lt ((ZMod.natCast_eq_zero_iff m 5).mp h) hm
-
-private lemma zmod5_digit_eq {m m' : ℕ} (hm : m < 5) (hm' : m' < 5)
-    (h : (m : ZMod 5) = (m' : ZMod 5)) : m = m' := by
-  have := (ZMod.natCast_eq_natCast_iff' m m' 5).mp h
-  simpa [Nat.mod_eq_of_lt hm, Nat.mod_eq_of_lt hm'] using this
-
 private lemma sol_witness_spec (a b c d : ℕ) (ha : a < 5) (hb : b < 5) (hc : c < 5)
     (hd : d < 5) :
     a + 5 * b + 25 * c + 125 * d < 625 ∧
@@ -95,10 +89,6 @@ private lemma sol_witness_spec (a b c d : ℕ) (ha : a < 5) (hb : b < 5) (hc : c
     (a + 5 * b + 25 * c + 125 * d) / 125 % 5 = d := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
-private lemma testBit_one_shiftLeft (k j : ℕ) : ((1 : ℕ) <<< k).testBit j = true ↔ j = k := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_iff]
-  exact eq_comm
-
 private lemma foldr_testBit (l : List ℕ) (P : ℕ → Prop) [DecidablePred P] (j : ℕ) :
     ((l.foldr (fun k acc => if P k then acc ||| (1 <<< k) else acc) 0).testBit j = true) ↔
       (j ∈ l ∧ P j) := by
@@ -107,7 +97,7 @@ private lemma foldr_testBit (l : List ℕ) (P : ℕ → Prop) [DecidablePred P] 
   | cons k l ih =>
     rw [List.foldr_cons, List.mem_cons]
     by_cases hk : P k
-    · rw [ite_eq_left hk, Nat.testBit_or, Bool.or_eq_true, ih, testBit_one_shiftLeft]
+    · rw [ite_eq_left hk, Nat.testBit_or, Bool.or_eq_true, ih, testBit_one_shift]
       constructor
       · rintro (⟨hjl, hPj⟩ | hjk)
         · exact ⟨Or.inr hjl, hPj⟩
@@ -207,19 +197,19 @@ theorem e6SolVec_isSol (n : ℕ) : E6FourIsSol (e6SolVec n) := by
 theorem e6SolVec_ne_zero {n : ℕ} (h1 : 1 ≤ n) (h2 : n ≤ 624) : e6SolVec n ≠ 0 := by
   intro h
   have hd1 : n % 5 = 0 := by
-    refine zmod5_natCast_eq_zero (Nat.mod_lt _ (by norm_num)) ?_
+    refine nat_of_cast_zero (Nat.mod_lt _ (by norm_num)) ?_
     have := congrFun h 1
     simpa [e6SolVec_one] using this
   have hd2 : n / 5 % 5 = 0 := by
-    refine zmod5_natCast_eq_zero (Nat.mod_lt _ (by norm_num)) ?_
+    refine nat_of_cast_zero (Nat.mod_lt _ (by norm_num)) ?_
     have := congrFun h 2
     simpa [e6SolVec_two] using this
   have hd3 : n / 25 % 5 = 0 := by
-    refine zmod5_natCast_eq_zero (Nat.mod_lt _ (by norm_num)) ?_
+    refine nat_of_cast_zero (Nat.mod_lt _ (by norm_num)) ?_
     have := congrFun h 3
     simpa [e6SolVec_three] using this
   have hd4 : n / 125 % 5 = 0 := by
-    refine zmod5_natCast_eq_zero (Nat.mod_lt _ (by norm_num)) ?_
+    refine nat_of_cast_zero (Nat.mod_lt _ (by norm_num)) ?_
     have := congrFun h 4
     simpa [e6SolVec_four] using this
   omega
@@ -227,19 +217,19 @@ theorem e6SolVec_ne_zero {n : ℕ} (h1 : 1 ≤ n) (h2 : n ≤ 624) : e6SolVec n 
 theorem e6SolVec_injOn {n n' : ℕ} (hn : n < 625) (hn' : n' < 625)
     (h : e6SolVec n = e6SolVec n') : n = n' := by
   have hd1 : n % 5 = n' % 5 := by
-    refine zmod5_digit_eq (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) ?_
+    refine nat_eq_of_cast (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) ?_
     have := congrFun h 1
     simpa [e6SolVec_one] using this
   have hd2 : n / 5 % 5 = n' / 5 % 5 := by
-    refine zmod5_digit_eq (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) ?_
+    refine nat_eq_of_cast (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) ?_
     have := congrFun h 2
     simpa [e6SolVec_two] using this
   have hd3 : n / 25 % 5 = n' / 25 % 5 := by
-    refine zmod5_digit_eq (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) ?_
+    refine nat_eq_of_cast (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) ?_
     have := congrFun h 3
     simpa [e6SolVec_three] using this
   have hd4 : n / 125 % 5 = n' / 125 % 5 := by
-    refine zmod5_digit_eq (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) ?_
+    refine nat_eq_of_cast (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) ?_
     have := congrFun h 4
     simpa [e6SolVec_four] using this
   omega

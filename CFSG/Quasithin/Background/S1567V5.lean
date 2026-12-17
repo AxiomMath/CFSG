@@ -71,7 +71,7 @@ theorem card_field_eq_two {L : Subgroup G}
     (α : ↥L →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)) (hs : Function.Surjective α)
     (hk : α.ker = CFSG.pCore 2 ↥L) : Fintype.card F = 2 := by
   have h := card_statedSL_eq_of_same_ker α α₀ hs h₀s (hk.trans h₀k.symm)
-  rw [S153E59.card_statedSL_three_two,
+  rw [StatedAPI.card_statedSL_three_zmod_two,
     CFSG.SectionRank.OddCover.card_statedSL_three_eq_mul (p := Nat.card F) rfl] at h
   rw [← Nat.card_eq_fintype_card]
   have hp1 : 1 ≤ Nat.card F := Nat.card_pos

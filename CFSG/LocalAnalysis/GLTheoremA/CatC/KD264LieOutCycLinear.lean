@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOutCyc
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterLinear
 public import CFSG.Dihedral.GorensteinWalter.PGL2SquareRange
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

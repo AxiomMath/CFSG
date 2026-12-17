@@ -28,7 +28,7 @@ theorem false_of_alternating_seven {T : Type} [Group T] (e : T ≃* alternatingG
 
 theorem false_of_m11 {T : Type} [Group T]
     (e : T ≃* CFSG.Assembly.LowTwoRank.StatedM11) (hT : Nat.card T ∣ 152334000000) : False := by
-  rw [Nat.card_congr e.toEquiv, CFSG.Semidihedral.GL2Recognition.card_lowTwoRankStatedM11]
+  rw [Nat.card_congr e.toEquiv, CFSG.Semidihedral.GL2Recognition.card_statedM11]
     at hT
   norm_num at hT
 
@@ -42,7 +42,7 @@ theorem kl325Quasi :
     dvd_card_mulAut G H hnorm hq.1 hscal hGdet hcard
   have hO : 6720 ∣ Nat.card (H ⧸ Subgroup.center H) *
       Nat.card (Outer (H ⧸ Subgroup.center H)) :=
-    hAut.trans (card_mulAut_dvd _)
+    hAut.trans (SeitzReduction.E6Pilot.card_mulAut_dvd_card_mul_card_outer _)
   have hT : Nat.card (H ⧸ Subgroup.center H) ∣ 152334000000 :=
     card_SL_galois ▸ card_quotient_center_dvd hHdet
   rcases CFSG.RankThree.SubgroupLists.quotient_center_rank_two_cases hodd hq hHdet hZ with

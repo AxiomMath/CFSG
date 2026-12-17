@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.S45.Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,19 +11,6 @@ namespace CFSG.GH74.Generic.S45
 open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.ABGLocalTools Subgroup
 
 section B2
-
-theorem eq_one_of_central_of_simple {W : Type} [Group W] (hs : IsSimpleGroup W)
-    (hn : ∃ a b : W, a * b ≠ b * a) {z : W} (hz : ∀ w : W, w * z = z * w) : z = 1 := by
-  by_contra hz1
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center W) with hbot | htop
-  · have : z ∈ Subgroup.center W := Subgroup.mem_center_iff.2 hz
-    rw [hbot] at this
-    exact hz1 (Subgroup.mem_bot.1 this)
-  · obtain ⟨a, b, hab⟩ := hn
-    apply hab
-    have : a ∈ Subgroup.center W := by rw [htop]; trivial
-    exact (Subgroup.mem_center_iff.1 this b).symm
 
 theorem exists_mem_normalizer_not_centralizer {W : Type} [Group W] [Finite W] (hs : IsSimpleGroup W)
     (hn : ∃ a b : W, a * b ≠ b * a) (Q : Sylow 2 W)
@@ -54,21 +43,6 @@ theorem exists_mem_normalizer_not_centralizer {W : Type} [Group W] [Finite W] (h
   exact hab (hall a b)
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K : Subgroup (CentralizerBar x)} {T : Subgroup G}
-
-theorem three_le_card_of_distinct {S : Subgroup G} {a b c : G} (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) : 3 ≤ Nat.card S := by
-  classical
-  have h1 : ({a, b, c} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [hab, hac]), Finset.card_pair hbc]
-  have h2 : ((({a, b, c} : Finset G)) : Set G) ⊆ (S : Set G) := by
-    intro g hg
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff] at hg
-    rcases hg with rfl | rfl | rfl <;> assumption
-  have h3 := Set.ncard_le_ncard h2 (Set.toFinite _)
-  rw [Set.ncard_coe_finset, h1] at h3
-  have : (S : Set G).ncard = Nat.card S := (Nat.card_coe_set_eq (S : Set G)).symm
-  omega
 
 theorem four_le_of_dvd_sixteen : ∀ c : ℕ, c ∣ 16 → 3 ≤ c → 4 ≤ c := by
   intro c h2 h3
@@ -162,7 +136,7 @@ theorem S45Conf.exists_normalizing_in_W (h : S45Conf x K T) {v : G} (hvT : v ∈
   have hZE : ∀ u ∈ ZT, u ∈ E → u = 1 := by
     intro u hu hE'
     have : (⟨u, hE'.2⟩ : ↥W) = 1 := by
-      apply eq_one_of_central_of_simple hWs hWnab
+      apply eq_one_of_central_simple hWs hWnab
       intro w
       apply Subtype.ext
       exact (Subgroup.mem_centralizer_iff.1 hu.2) (w : G) w.2

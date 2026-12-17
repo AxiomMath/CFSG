@@ -16,54 +16,6 @@ open scoped commutatorElement
 
 universe u
 
-theorem isExtraspecialPGroup_of_center {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P)
-    {Z : Subgroup P} (hZ : Nat.card Z = 2) (hZc : Z ≤ Subgroup.center P)
-    (hcomm : ∀ x y : P, ⁅x, y⁆ ∈ Z) (hsq : ∀ x : P, x ^ 2 ∈ Z)
-    (hcent : ∀ x : P, (∀ y : P, x * y = y * x) → x ∈ Z) (hnab : ∃ x : P, x ∉ Z) :
-    IsExtraspecialPGroup 2 P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (IsPGroup 2 P) := ⟨hP⟩
-  have hcenter : Subgroup.center P = Z := by
-    refine le_antisymm (fun x hx => hcent x fun y => ?_) hZc
-    exact (Subgroup.mem_center_iff.mp hx y).symm
-  have hcom_le : commutator P ≤ Z := by
-    rw [_root_.commutator_def]
-    exact Subgroup.commutator_le.mpr fun x _ y _ => hcomm x y
-  have hcom : commutator P = Z := by
-    refine le_antisymm hcom_le ?_
-    obtain ⟨x, hx⟩ := hnab
-    have hnc : ¬ ∀ y : P, x * y = y * x := fun h => hx (hcent x h)
-    push Not at hnc
-    obtain ⟨y, hy⟩ := hnc
-    have hg1 : ⁅x, y⁆ ≠ 1 := fun h => hy (commutatorElement_eq_one_iff_mul_comm.mp h)
-    have hgZ : ⁅x, y⁆ ∈ Z := hcomm x y
-    have hgc : ⁅x, y⁆ ∈ commutator P := by
-      rw [_root_.commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-    have hzp : Subgroup.zpowers ⁅x, y⁆ = Z := by
-      refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hgZ) ?_
-      rw [hZ, Nat.card_zpowers]
-      have h2 : orderOf ⁅x, y⁆ ∣ 2 := by
-        have := orderOf_dvd_natCard (⟨_, hgZ⟩ : Z)
-        rwa [hZ, Subgroup.orderOf_mk] at this
-      rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-      · exact absurd (orderOf_eq_one_iff.mp h) hg1
-      · exact h.ge
-    rw [← hzp]
-    exact (Subgroup.zpowers_le).mpr hgc
-  have hfr : frattini P = Z := by
-    refine le_antisymm ?_ (hcom ▸ CFSG.commutator_le_frattini_of_isPGroup (R := P) (p := 2))
-    rw [CFSG.frattini_eq_closure_commutator_union_powers (p := 2)]
-    refine (Subgroup.closure_le _).mpr ?_
-    rintro _ (hx | ⟨y, rfl⟩)
-    · exact hcom_le hx
-    · exact hsq y
-  refine ⟨hP, ?_, ?_, ?_⟩
-  · rw [hcom, hcenter]
-  · rw [hfr, hcenter]
-  · rw [hcenter]
-    exact hZ
-
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
 
 theorem mem_zpowers_subtype_iff {t : S.O} (htN : t ∈ Nbar S g t) (x : Nbar S g t) :
@@ -83,10 +35,10 @@ theorem timmesfeld_9_5 (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hNo : NoA2 S 
   have hNQ : NQHyp S g t := timmesfeld_6_5_nqHyp H C ht ht1 hVQ
     (pairGen_of_spCase H C ht ht1 hVQ hSp) (Nbar_eq_N0bar_of_spCase hCE H hNo C ht ht1 hVQ hSp)
     hh hb
-  have htN := self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have htt := mul_self_of_mem_Lbar S haQ ht
   have hto : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact htt) ht1
-  refine isExtraspecialPGroup_of_center (isPGroup_Nbar_of_spCase hCE H hNo C ht ht1 hVQ hSp)
+  refine Quasithin.RonanF95.isExtraspecial_of_pairing (isPGroup_Nbar_of_spCase hCE H hNo C ht ht1 hVQ hSp)
     (Z := zpowers (⟨t, htN⟩ : Nbar S g t)) ?_ ?_ ?_ ?_ ?_ ?_
   · rw [Nat.card_zpowers, Subgroup.orderOf_mk, hto]
   · rw [zpowers_le, mem_center_iff]

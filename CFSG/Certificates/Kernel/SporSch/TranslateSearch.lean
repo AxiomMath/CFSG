@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.SetReplayProof
+import CFSG.Init.Data.List.Control
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -47,39 +50,39 @@ theorem inv_push {n : Nat} {gens : Array (Array Nat)} {start : List Nat} {bound 
     have := contains_iff.2 ⟨i, hi, e⟩
     rw [hn] at this
     exact absurd this (by decide)
-  refine ⟨by simp [hP], by simp [hL], by simp, by simp; omega, by rw [push_lt h0, hz], ?_, ?_, ?_⟩
+  refine ⟨by simp [hP], by simp [hL], by simp, by simp; omega, by rw [k43_push_lt h0, hz], ?_, ?_, ?_⟩
   · intro k' h1 h2
     simp only [Array.size_push] at h2
     rcases Nat.lt_or_ge k' S.size with a | a
     · obtain ⟨b1, b2, b3⟩ := hrec k' h1 a
-      rw [push_lt (by omega : k' < PA.size), push_lt (by omega : k' < LA.size), push_lt a,
-        push_lt (by omega : PA[k']! < S.size)]
+      rw [k43_push_lt (by omega : k' < PA.size), k43_push_lt (by omega : k' < LA.size), k43_push_lt a,
+        k43_push_lt (by omega : PA[k']! < S.size)]
       exact ⟨b1, b2, b3⟩
     · have e : k' = S.size := by omega
       subst e
-      rw [← hP, push_eq, hP, ← hL, push_eq, hL, push_eq, push_lt hh]
+      rw [← hP, BfsReplay.push_eq, hP, ← hL, BfsReplay.push_eq, hL, BfsReplay.push_eq, k43_push_lt hh]
       exact ⟨hh, hk, rfl⟩
   · intro i hi
     simp only [Array.size_push] at hi
     rcases Nat.lt_or_ge i S.size with a | a
-    · rw [push_lt a]
+    · rw [k43_push_lt a]
       exact hgood i a
     · have : i = S.size := by omega
       subst this
-      rw [push_eq]
+      rw [BfsReplay.push_eq]
       exact imgSorted_good (hg k hk) (hgood h hh)
   · intro i hi j hj e
     simp only [Array.size_push] at hi hj
     rcases Nat.lt_or_ge i S.size with a | a <;> rcases Nat.lt_or_ge j S.size with b | b
-    · rw [push_lt a, push_lt b] at e
+    · rw [k43_push_lt a, k43_push_lt b] at e
       exact hdist i a j b e
     · have : j = S.size := by omega
       subst this
-      rw [push_lt a, push_eq] at e
+      rw [k43_push_lt a, BfsReplay.push_eq] at e
       exact absurd e (hnew i a)
     · have : i = S.size := by omega
       subst this
-      rw [push_lt b, push_eq] at e
+      rw [k43_push_lt b, BfsReplay.push_eq] at e
       exact absurd e.symm (hnew j b)
     · omega
 
@@ -111,7 +114,7 @@ theorem inner_spec {n : Nat} {gens : Array (Array Nat)} {start : List Nat} {boun
     Inv n gens start bound t.1 t.2.1 t.2.2 ∧ S.size ≤ t.1.size ∧
       (∀ i < S.size, t.1[i]! = S[i]!) ∧
       (t.1.size < bound → ∀ k < gens.size, ∃ i < t.1.size, t.1[i]! = imgSorted gens[k]! S[H]!) := by
-  refine forIn_range'_ind gens.size 0 (S, PA, LA) (innerBody gens bound S H)
+  refine forIn_range'_yield gens.size 0 (S, PA, LA) (innerBody gens bound S H)
     (fun j st => Inv n gens start bound st.1 st.2.1 st.2.2 ∧ S.size ≤ st.1.size ∧
       (∀ i < S.size, st.1[i]! = S[i]!) ∧
       (st.1.size < bound → ∀ k < j, ∃ i < st.1.size, st.1[i]! = imgSorted gens[k]! S[H]!))
@@ -140,16 +143,16 @@ theorem inner_spec {n : Nat} {gens : Array (Array Nat)} {start : List Nat} {boun
       · simp only [Array.size_push]
         omega
       · intro i hi
-        rw [push_lt (by omega)]
+        rw [k43_push_lt (by omega)]
         exact hpre i hi
       · intro hs k hk
         simp only [Array.size_push] at hs
         rcases Nat.lt_or_ge k j with a | a
         · obtain ⟨i, hi, e⟩ := hcl (by omega) k a
-          exact ⟨i, by simp; omega, by rw [push_lt hi]; exact e⟩
+          exact ⟨i, by simp; omega, by rw [k43_push_lt hi]; exact e⟩
         · have e : k = j := by omega
           subst e
-          exact ⟨st.1.size, by simp, push_eq⟩
+          exact ⟨st.1.size, by simp, BfsReplay.push_eq⟩
   · refine ⟨st, by simp [innerBody, h1], hI', hle, hpre, fun hs => absurd hs h1⟩
 
 @[expose] def OInv (n : Nat) (gens : Array (Array Nat)) (start : List Nat) (bound j : Nat)
@@ -165,7 +168,7 @@ theorem outer_spec {n : Nat} {gens : Array (Array Nat)} {start : List Nat} {boun
     (hb : 0 < bound) (hg : ∀ k < gens.size, PermA n gens[k]!) (hs : Good n start) :
     OInv n gens start bound bound
       (Id.run (forIn (List.range' 0 bound) (oinit start) (outerBody gens bound))) := by
-  refine forIn_range'_ind bound 0 _ (outerBody gens bound) (OInv n gens start bound)
+  refine forIn_range'_yield bound 0 _ (outerBody gens bound) (OInv n gens start bound)
     (fun j hj s hQ => ?_)
     ⟨inv_init hb hs, by simp [oinit], Or.inr (Or.inl rfl), fun _ i hi => absurd hi (by simp [oinit] at hi)⟩
   obtain ⟨hI, hle, hor, hcl⟩ := hQ

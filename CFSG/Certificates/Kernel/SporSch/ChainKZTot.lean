@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.SporSch.ChainKClassEq
 public import CFSG.Certificates.Kernel.SporSch.MathieuClsSound
 public import CFSG.Certificates.Kernel.SporSch.ChainKOdd
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -103,14 +106,6 @@ open CFSG.Monster.B.Mathieu CFSG.KS.SporSch.ClsSpec
 
 variable {n w : Nat}
 
-theorem sum_range_list (f : Nat → Nat) (L : Nat) :
-    ((List.range L).map f).sum = ∑ i ∈ Finset.range L, f i := by
-  rw [Finset.sum_eq_multiset_sum, Finset.range_val, Multiset.range, Multiset.map_coe,
-    Multiset.sum_coe]
-
-theorem list_sum_eq (l : List Nat) : l.sum = ∑ b ∈ Finset.range l.length, l.getD b 0 := by
-  rw [← sum_range_list, sum_range_getD rfl (fun _ _ => rfl)]
-
 theorem countP_card {M : Type*} [DecidableEq M] {l : List M} (hl : l.Nodup) (p : M → Bool) :
     l.countP p = (l.toFinset.filter fun x => p x = true).card := by
   rw [List.countP_eq_length_filter, ← List.toFinset_card_of_nodup (hl.filter _),
@@ -159,10 +154,10 @@ theorem cntZK_eq (n w m idn mx my : Nat) (ws : List (List Nat × Nat)) (Z : Nat)
     unfold cntZK at ih ⊢
     rw [foldUp_eq] at ih ⊢
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih,
-      Finset.sum_range_succ, strictN_eq]
+      Finset.sum_range_succ, QMdlK.strictN_q]
     by_cases h1 : lo + len < d.c <;>
       by_cases h2 : zTest n w m idn mx my ws Z (d.ST (lo + len)) = true <;>
-      simp [nIf_eq, Nat.blt_eq, Nat.add_eq, h1, h2]
+      simp [KC.SlpM.chk_nIf, Nat.blt_eq, Nat.add_eq, h1, h2]
 
 theorem sum_blocks (p : Nat → Bool) (c : Nat) (L : List Nat) (hc : c ≤ L.length * 256)
     (hL : ∀ b < L.length, L.getD b 0 = ∑ l ∈ Finset.range 256,
@@ -212,7 +207,7 @@ theorem entry_inj {A Ai B Bi : Nat} {d : ClsD} (hw : 0 < w)
   have s2 := (clsElemK_facts hj (he j hj)).2.1
   have eq : d.ST i = d.ST j := PF.eq_of_fields hw s1 s2 fun t ht => by
     rw [p1 ⟨t, ht⟩, p2 ⟨t, ht⟩]
-  have hinc := lt_of_consec (c := d.c) (ST := d.ST) fun k hk =>
+  have hinc := strict_of_succ (N := d.c) (L := d.ST) fun k hk =>
     (clsElemK_facts (by omega) (he k (by omega))).1 hk
   rcases Nat.lt_trichotomy i j with h | h | h
   · exact absurd eq (Nat.ne_of_lt (hinc i j h hj))
@@ -223,7 +218,7 @@ theorem fpow_iterZ (f : Nat → Nat) : ∀ e q, fpow f e q = f^[e] q
   | 0, _ => rfl
   | e + 1, q => by
     change strictN (f q) (fpow f e) = _
-    rw [strictN_eq, fpow_iterZ f e, Function.iterate_succ_apply]
+    rw [QMdlK.strictN_q, fpow_iterZ f e, Function.iterate_succ_apply]
 
 theorem iter_permZ {f : Nat → Nat} {σ : Equiv.Perm (Fin n)} (hf : ∀ v : Fin n, f v = σ v) :
     ∀ (k : Nat) (v : Fin n), f^[k] v = ((σ ^ k) v : Nat)
@@ -551,7 +546,7 @@ theorem classOK_sound' {tA tB : List Nat} (hA : tA = imageList gA) (hB : tB = im
       obtain ⟨i, -, hgi⟩ := Finset.mem_biUnion.1 hg
       exact (Finset.mem_filter.1 hgi).1
     · rw [Finset.card_biUnion hpd, hXF, ← range_map_getD (d0 := clsD0) ClsD.c rfl,
-        sum_range_list]
+        list_sum_range]
       exact (Finset.sum_congr rfl fun j hj => hCcard j (Finset.mem_range.1 hj)).ge
   have hg := rep_pair h32 gA gB
   have hgK := genK_pair gA gB
@@ -773,7 +768,7 @@ theorem zReps_sound' (hk64 : k ≤ 64) {XL CL : List Nat} (hlen : XL.length = CL
           zTest n w (mask w) (pidn n w) mx my ws Z ((CS.getD j clsD0).ST k') = true :=
         Finset.mem_filter.2 ⟨Finset.mem_range.2 hk',
           (zTest_iff hQ hmx hmy ws pk (hclG j hj x hxc).2 pZ).2 hcond⟩
-      exact ⟨k', hk'', prep_unique (Classical.choose_spec (hE k' hk')).2 pk⟩
+      exact ⟨k', hk'', Suz27216.suzPrep_eq (Classical.choose_spec (hE k' hk')).2 pk⟩
   set f : Equiv.Perm (Fin n) → Nat := fun z => ∑ j ∈ Finset.range L, fj j z
   have hf : ∀ c ∈ G, ∀ x, f (c * x * c⁻¹) = f x := fun c hc x =>
     Finset.sum_congr rfl fun j hj => hfjc j (Finset.mem_range.1 hj) c hc x
@@ -809,7 +804,7 @@ theorem zReps_sound' (hk64 : k ≤ 64) {XL CL : List Nat} (hlen : XL.length = CL
       (Nat.zero_add _))
     congr 1
     funext i s
-    rw [nIf_eq, beq_dec]
+    rw [KC.SlpM.chk_nIf, beq_dec]
     by_cases hc : ordC n w (mask w) (XL.getD i 0) = r
     · simp only [F, hc, decide_true, ↓reduceIte]
       rfl
@@ -817,7 +812,7 @@ theorem zReps_sound' (hk64 : k ≤ 64) {XL CL : List Nat} (hlen : XL.length = CL
         Nat.add_zero]
   calc repsTotal n (pairTables gA gB) (pairTables gA⁻¹ gB⁻¹) (reps.map toTable)
         (orderTables Q my) cap (wordsTest n mx my ws)
-      = ∑ j ∈ Finset.range L, (CS.getD j clsD0).c * P (rs j) := by rw [hA1, sum_range_list]
+      = ∑ j ∈ Finset.range L, (CS.getD j clsD0).c * P (rs j) := by rw [hA1, list_sum_range]
     _ = ∑ j ∈ Finset.range L, ∑ z ∈ Gs.erase 1, fj j z :=
         Finset.sum_congr rfl fun j hj => hB1 j (Finset.mem_range.1 hj)
     _ = ∑ z ∈ Gs.erase 1, f z := Finset.sum_comm

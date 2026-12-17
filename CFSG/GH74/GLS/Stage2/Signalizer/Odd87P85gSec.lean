@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85gGraph
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -61,7 +62,7 @@ theorem section_sylCfg
   refine ⟨hord, htK, ?_⟩
   let e₁ : ↥K ⧸ center ↥K ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  obtain ⟨e₂⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hL
+  obtain ⟨e₂⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hL
   let ψ : ↥K ≃* ↥CFSG.ComponentClassification.PSL3Four.S := e₁.symm.trans e₂
   let g : ↥(normalizer (K : Set (Sec H₀ H₁))) := ⟨t, by
     rw [Subgroup.mem_normalizer_iff]

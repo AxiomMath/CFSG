@@ -16,11 +16,6 @@ open CFSG.RankThree.E6 (charVal e6Index e6Rho e6Word phi18Word phi18Matrix phi18
   phi18Matrix_poly phi18RootOrbit det_phi18OrbitBasis charVal_ne_zero_of_phi18
   natCast_three_ne_zero)
 
-theorem permLattice_e6Rho_permLattice (x : Fin Tag.E6.rank → ℤ) :
-    permLattice e6Rho (permLattice e6Rho x) = x := by
-  funext i
-  exact congrArg x (e6_perm_symm_symm_apply i)
-
 theorem twisted_E6_eighteen_cyclic_sylow {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K : Type)
     [Field K] (hK : Nat.card K = (ℓ ^ f) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (ℓ ^ f))
     {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
@@ -37,7 +32,7 @@ theorem twisted_E6_eighteen_cyclic_sylow {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
   have hv : ∀ x : Fin Tag.E6.rank → ℤ,
       (coxeterSystem Tag.E6).wordProd (e6Word phi18Word) • x =
         phi18Matrix *ᵥ permLattice e6Rho x :=
-    fun x => by rw [phi18Matrix_mulVec, permLattice_e6Rho_permLattice]
+    fun x => by rw [phi18Matrix_mulVec, E6.permLattice_e6Rho_e6Rho]
   have hunit : IsUnit (orbitMat phi18Matrix (Pi.single (e6Index 0) 1) Tag.E6.rank).det := by
     change IsUnit (phi18RootOrbit (Pi.single (e6Index 0) 1)).det
     rw [det_phi18OrbitBasis]

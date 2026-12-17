@@ -74,9 +74,9 @@ theorem e8P1x : E8P1x p f := by
   have hMFC : ModelFacts.CommutingFundamentalFactsFive p :=
     ModelFacts.commutingFundamentalFactsFive_all S.odd
   have hcl : conjClass W₁ = conjClass K := conjClass_eq_of_mem hW₁
-  have hz2 : z * z = 1 := DeltaClosure.sq_eq_one S.cls
-  have hw₁2 : w₁ * w₁ = 1 := DeltaClosure.sq_eq_one hw₁
-  have hw₂2 : w₂ * w₂ = 1 := DeltaClosure.sq_eq_one hw₂
+  have hz2 : z * z = 1 := mul_self_of_isClassicalMember S.cls
+  have hw₁2 : w₁ * w₁ = 1 := mul_self_of_isClassicalMember hw₁
+  have hw₂2 : w₂ * w₂ = 1 := mul_self_of_isClassicalMember hw₂
   have hzw₁ : z * w₁ = w₁ * z := hKW₁ z S.cls.mem w₁ hw₁.mem
   have hzw₂ : z * w₂ = w₂ * z := hKW₂ z S.cls.mem w₂ hw₂.mem
   have hw₁₂ : w₁ * w₂ = w₂ * w₁ := hW₁₂ w₁ hw₁.mem w₂ hw₂.mem

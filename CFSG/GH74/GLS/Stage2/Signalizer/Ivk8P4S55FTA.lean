@@ -29,7 +29,7 @@ theorem isChiefPair_subgroupOf {H X Y : Subgroup G} (hc : IsChiefFactorIn H X Y)
   refine ⟨hXhn, hYhn, ?_, ?_⟩
   · refine lt_of_le_of_ne (fun x hx => hYX.le hx) ?_
     intro heq
-    obtain ⟨x, hxX, hxY⟩ := IsConcreteLE.exists_of_lt hYX
+    obtain ⟨x, hxX, hxY⟩ := exists_mem_notMem_of_lt hYX
     have : (⟨x, hXH hxX⟩ : ↥H) ∈ X.subgroupOf H := hxX
     rw [← heq] at this
     exact hxY this

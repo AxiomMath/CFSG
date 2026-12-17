@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscL62Core
 public import CFSG.ClassicalInvolution.Asc77.ModOApi
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Asc77
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-private theorem isSylow2In_map_subtype' [Finite G] (K : Subgroup G) (P : Sylow 2 ↥K) :
-    IsSylow2In ((P : Subgroup ↥K).map K.subtype) K := by
-  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map _, fun V' hV'K hV'2 hle => ?_⟩
-  have hQV : (P : Subgroup ↥K) ≤ V'.subgroupOf K := fun x hx => hle ⟨x, hx, rfl⟩
-  have hcomap : V'.subgroupOf K = (P : Subgroup ↥K) :=
-    P.maximal_isPGroup.eq_of_ge hV'2.comap_subtype hQV
-  rw [← Subgroup.map_subgroupOf_eq_of_le hV'K, hcomap]
 
 @[expose] noncomputable def sylowOfIsSylow2In'' {V K : Subgroup G} (h : IsSylow2In V K) :
     Sylow 2 ↥K where
@@ -37,7 +30,7 @@ private theorem natCard_isSylow2In'' [Finite G] (K : Subgroup G) :
     Nat.card {R : Subgroup G // IsSylow2In R K} = Nat.card (Sylow 2 ↥K) := by
   refine Nat.card_congr
     { toFun := fun R => sylowOfIsSylow2In'' R.2
-      invFun := fun P => ⟨(P : Subgroup ↥K).map K.subtype, isSylow2In_map_subtype' K P⟩
+      invFun := fun P => ⟨(P : Subgroup ↥K).map K.subtype, isSylow2In_map_subtype K P⟩
       left_inv := fun R => ?_
       right_inv := fun P => ?_ }
   · exact Subtype.ext (Subgroup.map_subgroupOf_eq_of_le R.2.1)
@@ -79,13 +72,6 @@ theorem mem_of_uniqueInvolution_of_pGroup [Finite G] {K A : Subgroup G} {z : G}
   rcases hz.unique (t : G) (hAK t.2) htsq with h | h
   · exact absurd h htne
   · exact h ▸ t.2
-
-theorem isUniqueInvolution_of_le {K A : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
-    (hAK : A ≤ K) (hzA : z ∈ A) : IsUniqueInvolution A z where
-  mem := hzA
-  ne_one := hz.ne_one
-  sq := hz.sq
-  unique := fun y hy hy2 => hz.unique y (hAK hy) hy2
 
 theorem exists_involution_pow {g : G} (hg1 : g ≠ 1) {i : ℕ} (hi : orderOf g = 2 ^ i) :
     ∃ y ∈ Subgroup.zpowers g, y * y = 1 ∧ y ≠ 1 := by
@@ -135,11 +121,6 @@ theorem Pair.eq_one_of_mem_of_mem (h : Pair Ω K J z t) {g : G} (hgK : g ∈ K) 
   exact h.hne (h1 ▸ h2)
 
 variable {p f : ℕ} [Fact p.Prime]
-
-theorem orderOf_eq_two_pow_of_isPGroup {A : Subgroup G} (hA : IsPGroup 2 ↥A) {g : G} (hg : g ∈ A) :
-    ∃ i : ℕ, orderOf g = 2 ^ i := by
-  have := (IsPGroup.iff_orderOf (p := 2) (G := ↥A)).mp hA ⟨g, hg⟩
-  simpa [Subgroup.orderOf_mk] using this
 
 theorem Pair.coreCfg [Finite G] (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h : Pair Ω K J z t)
     {R V : Subgroup G} (hR : IsSylow2In R K) (hV2 : IsPGroup 2 ↥V) (hVJ : V ≤ J) (htV : t ∈ V)
@@ -237,3 +218,32 @@ theorem Pair.eq_zpowers_of_not_le_normalizer [Finite G] (hp : p ≠ 2) (hq : 5 �
     (∀ r ∈ R, ∀ v ∈ V, r * v = v * r) → ∀ k ∈ K, ∀ v ∈ V, ⁅v, k⁆ ∈ oddCoreOf K
 
 end CFSG.ClassicalInvolution.Asc77.AscL62
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.Thompson
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G]
+
+public theorem exists_conj_of_isSylow2In [Finite G] {P V₁ V₂ : Subgroup G} (h₁ : IsSylow2In V₁ P)
+    (h₂ : IsSylow2In V₂ P) : ∃ x ∈ P, conjSub x V₁ = V₂ := by
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow (G := ↥P) (AscL62.sylowOfIsSylow2In'' h₁)
+    (AscL62.sylowOfIsSylow2In'' h₂)
+  refine ⟨(g : G), g.2, ?_⟩
+  have hg' : conjSub g (V₁.subgroupOf P) = V₂.subgroupOf P := hg
+  have key : ∀ y : ↥P, y ∈ V₂.subgroupOf P ↔ g⁻¹ * y * g ∈ V₁.subgroupOf P := by
+    intro y
+    rw [← mem_conjSub_iff, hg']
+  ext x
+  rw [mem_conjSub_iff]
+  constructor
+  · intro hx
+    have hxP : x ∈ P := by
+      have h1 : (g : G) * ((g : G)⁻¹ * x * g) * (g : G)⁻¹ ∈ P :=
+        P.mul_mem (P.mul_mem g.2 (h₁.1 hx)) (P.inv_mem g.2)
+      simpa [mul_assoc] using h1
+    exact (key ⟨x, hxP⟩).mpr hx
+  · intro hx
+    exact (key ⟨x, h₂.1 hx⟩).mp hx
+
+end CFSG.ClassicalInvolution.Asc77.Thompson

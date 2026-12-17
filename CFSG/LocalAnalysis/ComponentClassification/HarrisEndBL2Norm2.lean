@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2Norm1
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -58,7 +60,7 @@ theorem mem_N0_of_conjOn_mem (hKC : AutPSL2CentralizerInput)
     have := hc.mul_inv_mem_qTilde hxW hgW h
     have hx : x = (x * g⁻¹) * g := by group
     rw [hx]
-    exact mul_mem (mem_sup_left this) (mem_sup_right hgc)
+    exact mul_mem (Subgroup.mem_sup_left this) (Subgroup.mem_sup_right hgc)
   rcases hc.mem_centralizer_R hKC hFC hv ⟨hxP, hxc⟩ with h | h | h | h
   · refine key 1 (one_mem W) (one_mem _) ?_
     rw [h]
@@ -75,13 +77,6 @@ theorem N0_le (hc : L2Ctx hs W) :
     rintro x (rfl | rfl)
     · exact hc.t_mem_W
     · exact hc.z_mem_W))
-
-theorem _root_.CFSG.ComponentClassification.HarrisLit.EndB.mul_conj_mul_inv {Y : Type*} [Group Y]
-    (φ : MulAut Y) (y : Y) : φ * MulAut.conj y * φ⁻¹ = MulAut.conj (φ y) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-  rw [← MulEquiv.apply_symm_apply φ x]
-  simp [MulAut.inv_apply]
 
 theorem conjOn_mem_of_mem_N0 (hKC : AutPSL2CentralizerInput)
     (hFC : AutPSL2FieldCentralizerInput) (hc : L2Ctx hs W) {x : X}
@@ -158,7 +153,7 @@ theorem N0_normal (hKC : AutPSL2CentralizerInput) (hFC : AutPSL2FieldCentralizer
     obtain ⟨y, hy⟩ := hr.2
     refine ⟨π⁻¹ y, ?_⟩
     rw [← hy]
-    have := EndB.mul_conj_mul_inv π⁻¹ y
+    have := Fischer.mul_conj_mul_inv π⁻¹ y
     rw [inv_inv] at this
     exact this.symm
   have h1 := (Subgroup.mem_centralizer_iff.mp hxc) _ hrR

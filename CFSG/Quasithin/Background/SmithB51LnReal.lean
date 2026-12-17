@@ -131,10 +131,10 @@ theorem mk_mem_fixV_autSec_iff {B : Subgroup (MulAut V)} (hBW : B ≤ stabSub W)
     simpa [resHom_apply] using h b hb
 
 theorem RealM.hLW (h : RealM L W Y π M) : L ≤ stabSub W := fun l hl =>
-  mem_stabSub_of_inv (h.2.2.1 ⟨l, hl⟩) (h.2.2.1 ⟨l⁻¹, L.inv_mem hl⟩)
+  LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (h.2.2.1 ⟨l, hl⟩) (h.2.2.1 ⟨l⁻¹, L.inv_mem hl⟩)
 
 theorem RealM.hLY (h : RealM L W Y π M) : L ≤ stabSub Y := fun l hl =>
-  mem_stabSub_of_inv (h.2.2.2.1 ⟨l, hl⟩) (h.2.2.2.1 ⟨l⁻¹, L.inv_mem hl⟩)
+  LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (h.2.2.2.1 ⟨l, hl⟩) (h.2.2.2.1 ⟨l⁻¹, L.inv_mem hl⟩)
 
 @[expose] def pre (π : ↥(StatedSL n (ZMod 2)) →* ↥L) (B : Subgroup (MulAut V)) :
     Subgroup ↥(StatedSL n (ZMod 2)) :=
@@ -319,10 +319,10 @@ theorem RealM.injective (h : RealM L W Y π M) (hM : M = mat ∨ M = dmat) :
       intro x
       have h2 := congrArg (fun y => (mat γ⁻¹)ᵀᵀ *ᵥ y) (hfix 0)
       have h3 : dmat γ = 1 := by
-        apply Matrix.toLin'.injective
+        apply Matrix.mulVecLin_injective
         apply LinearMap.ext
         intro y
-        rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hfix, one_mulVec]
+        rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hfix, one_mulVec]
       have h4 : mat γ⁻¹ = 1 := by
         have := congrArg Matrix.transpose h3
         rwa [dmat, transpose_transpose, transpose_one] at this

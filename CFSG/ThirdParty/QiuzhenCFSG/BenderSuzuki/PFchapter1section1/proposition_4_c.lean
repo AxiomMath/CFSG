@@ -17,13 +17,6 @@ open PFAppendixIII
 # Peterfalvi, Part II, Chapter I, Section 1, Proposition 4(c)
 -/
 
-private theorem proposition_4_c_pointStabilizerCore_eq_ker
-    {G Ω : Type*} [Group G] [MulAction G Ω] :
-    pointStabilizerCore G Ω = (MulAction.toPermHom G Ω).ker := by
-  ext g
-  simp [pointStabilizerCore, MulAction.mem_stabilizer_iff, MonoidHom.mem_ker,
-    Equiv.Perm.ext_iff]
-
 public theorem proposition_4_c_pointStabilizerCore_normal
     {G Ω : Type*} [Group G] [MulAction G Ω] :
     (pointStabilizerCore G Ω).Normal := by
@@ -213,26 +206,6 @@ private theorem proposition_4_c_kernel_eq
         proposition_4_c_pointStabilizerCore_le_centralizer_Q H D Q t hA1 hn⟩
   · exact proposition_4_c_D_inf_centralizer_Q_le_pointStabilizerCore H D Q t hA1
 
-private theorem proposition_4_c_exists_Q_involution
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G)
-    (hA1 : HypothesisA1 G Ω H D Q t) :
-    ∃ u : G, u ∈ Q ∧ IsInvolution u := by
-  classical
-  have : Fintype Q := Fintype.ofFinite Q
-  have : Fact (Nat.Prime 2) := ⟨by decide⟩
-  have hdiv : 2 ∣ Fintype.card Q := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hA1.Q_even.two_dvd
-  rcases exists_prime_orderOf_dvd_card (G := Q) 2 hdiv with ⟨q, hq⟩
-  have hq' : (q : Q) ^ 2 = 1 ∧ (q : Q) ≠ 1 := by
-    exact (orderOf_eq_prime_iff (x := q) (p := 2)).1 hq
-  refine ⟨q, q.property, ?_⟩
-  constructor
-  · intro h
-    exact hq'.2 (Subtype.ext h)
-  · simpa using congrArg Subtype.val hq'.1
-
 private theorem proposition_4_c_t_conjugate_to_Q
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q : Subgroup G) (t s : G)
@@ -242,7 +215,7 @@ private theorem proposition_4_c_t_conjugate_to_Q
     ∃ u : G, u ∈ Q ∧ ∃ a : G, t = a * u * a⁻¹ := by
   classical
   rcases hsStructure with ⟨r, hrQ, hts⟩
-  rcases proposition_4_c_exists_Q_involution H D Q t hA1 with ⟨u, huQ, huI⟩
+  rcases exists_involution_mem_Q_for_prop2d H D Q t hA1 with ⟨u, huQ, huI⟩
   have hprop3 := (proposition_3 H D Q t hA1).2 s hsH hsI
   have hu_mem : u ∈ H ∧ IsInvolution u := ⟨hA1.Q_le_H huQ, huI⟩
   rcases (hprop3 u).1 hu_mem with ⟨k, hkK, hk_eq⟩

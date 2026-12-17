@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zHFix
 public import CFSG.Quasithin.EmptyFaithful.S146zRImg
 public import CFSG.Quasithin.EmptyFaithful.S146zUAPair
 public import CFSG.Quasithin.EmptyFaithful.SBc16SAut
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -17,10 +19,6 @@ section Rho
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G}
   (hG : HypF91 T (VZ T M) (yOfL22 T M) (quasithinOmegaOneCenter T) (VZ T M) (mcOf T))
-
-theorem hypG (S : Setting146 G T M) :
-    HypF91 T (VZ T M) (yOfL22 T M) (quasithinOmegaOneCenter T) (VZ T M) (mcOf T) :=
-  (S.lemma_14_5_14 (S.isHz_iff.mpr S.isHTM_mcOf)).2.toHypF91
 
 @[expose] noncomputable def rhoBar : OTwoQuot (mcOf T) →* MulAut (UMod hG) :=
   QuotientGroup.lift (CFSG.Open.pCore 2 ↥(mcOf T)) (rhoH hG) (fun g hg => by
@@ -86,7 +84,7 @@ theorem Wsub_le_fixV_iff {J K : Subgroup G} (hJU : J ≤ conjClosure (VZ T M) (m
 theorem commV_Lof_le_Wsub {K : Subgroup G} (hKG : K ≤ mcOf T) :
     commV (Lof hG K) ≤ Wsub hG ⁅conjClosure (VZ T M) (mcOf T), K⁆ := by
   have hU : ⁅conjClosure (VZ T M) (mcOf T), K⁆ ≤ conjClosure (VZ T M) (mcOf T) :=
-    S145.commutator_le_of_le_normalizer (hKG.trans (le_normalizer_conjClosure _ _))
+    commutator_le_left_of_le_normalizer (hKG.trans (le_normalizer_conjClosure _ _))
   refine (Subgroup.closure_le _).mpr ?_
   rintro _ ⟨g, hg, v, rfl⟩
   obtain ⟨⟨k, hkG⟩, hk, rfl⟩ := (mem_Lof hG).mp hg
@@ -104,7 +102,7 @@ theorem commV_Lof_le_fixV {K₁ K₂ : Subgroup G} (hK₁ : K₁ ≤ mcOf T) (hK
     (hD : ⁅⁅conjClosure (VZ T M) (mcOf T), K₁⁆, K₂⁆ ≤ quasithinOmegaOneCenter T) :
     commV (Lof hG K₁) ≤ fixV (Lof hG K₂) :=
   (commV_Lof_le_Wsub hG hK₁).trans
-    ((Wsub_le_fixV_iff hG (S145.commutator_le_of_le_normalizer
+    ((Wsub_le_fixV_iff hG (commutator_le_left_of_le_normalizer
       (hK₁.trans (le_normalizer_conjClosure _ _))) hK₂).mpr hD)
 
 end Wsub
@@ -152,7 +150,7 @@ theorem exists_eq_mul_inv (S : Setting146 G T M) (hred : IsRedCE T M H PQ p)
     intro u hu
     refine X₁.mul_mem ?_ (X₁.inv_mem hu)
     exact rhoH_mem_Wsub hG ⟨a, haG⟩ hU1
-      (F7.conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi S hred a.2)) hu
+      (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi S hred a.2)) hu
   have hinj : Function.Injective (fun u : X₁ =>
       (⟨rhoH hG ⟨a, haG⟩ u * (u : UMod hG)⁻¹, hmem u u.2⟩ : X₁)) := by
     intro u v huv
@@ -179,7 +177,7 @@ theorem Wsub_ne_bot (S : Setting146 G T M) (hred : IsRedCE T M H PQ 5)
     intro heq
     rw [heq] at h4
     simp [mIdx, Nat.padicValNat_def] at h4
-  obtain ⟨u, huJ, huZ⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne (Z_le_uHi T M H H₁) hne.symm)
+  obtain ⟨u, huJ, huZ⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne (Z_le_uHi T M H H₁) hne.symm)
   have hHG : H ≤ mcOf T := S.le_mcOf hred.isHTM
   have hH₁H : H₁ ≤ H := h.le₁.trans h.le
   have hU1 : uHi T M H H₁ ≤ conjClosure (VZ T M) (mcOf T) :=

@@ -148,7 +148,7 @@ theorem exists_centralized_component_at (hKO : LocalAnalysis.RankThreeTheoremC.K
   ·
     have hZ := hred.center_eq_bot_of_isCyclic hKs hcyc
     obtain ⟨TK, hTK⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbars
-      (ComponentClassification.Components.mathlib_subnormal_of_chain hKs.2.1
+      (IsSubnormal.mathlib hKs.2.1
         Subgroup.IsSubnormal.top)
     have hTKc : IsCyclic (TK : Subgroup Ks) := by
       rw [← hTK] at hcyc

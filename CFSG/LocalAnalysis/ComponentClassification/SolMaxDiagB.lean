@@ -29,7 +29,7 @@ theorem exists_support_of_diagonal [Finite X] {Y N L₀ F : Subgroup X} {x : X} 
       ∀ (f : X) (hf : f ∈ F), ∀ ω ∉ DN, ρ ⟨f, hL₀NN (hFL₀ hf)⟩ ω = ω := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNY hNpc
+  have hN : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNY hNpc
   have hL₀q : Nontrivial (↥L₀ ⧸ pPrimeCore 2 ↥L₀) := by
     have : Nontrivial (Fin 7) := Fin.nontrivial_iff_two_le.mpr (by norm_num)
     have : Nontrivial (alternatingGroup (Fin 7)) :=

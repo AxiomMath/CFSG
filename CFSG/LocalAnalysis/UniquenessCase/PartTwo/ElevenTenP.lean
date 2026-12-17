@@ -13,14 +13,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s11_TenP_pRank_bot {p : ℕ} (hp : 1 < p) :
-    CFSG.Open.pRank p (⊥ : Subgroup G) = 0 := by
-  apply Nat.eq_zero_of_le_zero
-  refine CFSG.SectionRank.pRank_le hp ?_
-  intro E hE _
-  have hE' : E = ⊥ := le_bot_iff.1 hE
-  simp [hE']
-
 omit [Finite G] in
 theorem s11_TenP_inf_normalizer_le {M P X : Subgroup G} {p : ℕ}
     (hXn : M ≤ normalizer (X : Set G)) :
@@ -47,13 +39,13 @@ theorem s11_TenP_exists_mul {M P : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p
   have : Fact p.Prime := ⟨hp⟩
   set O : Subgroup G := F11.O2p p M
   set H : Subgroup G := M ⊓ normalizer (P : Set G)
-  have hOM : O ≤ M := uc22p21c_barPreimage_le M (CFSG.pCore p (Bar2 M))
+  have hOM : O ≤ M := s13_barPreimage_le M (CFSG.pCore p (Bar2 M))
   have : (CFSG.pCore p (Bar2 M)).Normal := CFSG.pCore_normal
   have hOn : M ≤ normalizer (O : Set G) := uc22p22u_barPreimage_normalizes
   have hHO : H ≤ normalizer (O : Set G) := inf_le_left.trans hOn
   have hbar : barImage M P = CFSG.pCore p (Bar2 M) := (uc22p22u_sylow_O2p hp hp2 hP).2.1
   have hPM : P ≤ M := (uc22p22u_sylow_O2p hp hp2 hP).1
-  have hFr : M ≤ O ⊔ H := uc22p22t_frattini_sup hOM hOn hP
+  have hFr : M ≤ O ⊔ H := RankThreeUC.AGL81C.frattini_le_sup_normalizer hOM hOn hP
   intro m hm
   have hm' : m ∈ ((O ⊔ H : Subgroup G) : Set G) := hFr hm
   rw [Subgroup.coe_mul_of_right_le_normalizer_left O H hHO] at hm'
@@ -77,21 +69,21 @@ theorem s11_TenP_relIndex_eq_two_pow {M P : Subgroup G} {p : ℕ} (hp : p.Prime)
   set H : Subgroup G := M ⊓ normalizer (P : Set G)
   set O : Subgroup G := pCoreOf 2 M
   have hHM : H ≤ M := inf_le_left
-  have hOM : O ≤ M := uc22p21c_pCoreOf_le M
+  have hOM : O ≤ M := UC22.uc22p20b_pCoreOf_le M
   have hHOn : H ≤ normalizer (O : Set G) := hHM.trans fun m hm => by
     rw [mem_normalizer_iff]
     intro x
     constructor
-    · exact uc22p21c_conj_mem_pCoreOf_self hm
+    · exact H13.kzPCoreOfConj_kz3 hm
     · intro hx
-      have h := uc22p21c_conj_mem_pCoreOf_self (M.inv_mem hm) hx
+      have h := H13.kzPCoreOfConj_kz3 (M.inv_mem hm) hx
       convert h using 1
       group
   have hMeq : H ⊔ O = M := by
     refine le_antisymm (sup_le hHM hOM) fun m hm => ?_
     obtain ⟨u, huO, n, hnH, rfl⟩ := s11_TenP_exists_mul hp hp2 hP m hm
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right huO) (Subgroup.mem_sup_left hnH)
-  have hcard := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' (H := H) (N := O) hHOn
+  have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (A := H) (B := O) hHOn
   rw [hMeq] at hcard
   have hri : H.relIndex M * Nat.card H = Nat.card M := by
     have h := Subgroup.relIndex_mul_card H M
@@ -103,7 +95,7 @@ theorem s11_TenP_relIndex_eq_two_pow {M P : Subgroup G} {p : ℕ} (hp : p.Prime)
       _ = Nat.card M * Nat.card ↥(H ⊓ O) := by rw [hri]
       _ = Nat.card H * Nat.card O := hcard
       _ = Nat.card O * Nat.card H := by ring
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 (uc22p21c_isPGroup_pCoreOf M)
+  obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 (H13.I1277.pcore_isPGroup M)
   have hdvd : H.relIndex M ∣ 2 ^ a := by
     refine ⟨Nat.card ↥(H ⊓ O), ?_⟩
     rw [← ha]
@@ -197,7 +189,7 @@ theorem s11_TenP_permutes {M P X T : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 :
   have hYM : Y ≤ M := hYP.trans (uc22p22u_sylow_O2p hp hp2 hP).1
   have hOT : pCoreOf 2 M ≤ T := by
     obtain ⟨S, hS⟩ := hT.exists_sylow_eq_subgroupOf
-    have h := CFSG.fitting_pCore_le_sylow S
+    have h := BenderSuzuki.External.hkt_pCore_le_sylow S
     rw [hS] at h
     exact Subgroup.map_le_iff_le_comap.2 h
   have hFirst : (Y : Set G) * (T : Set G) ⊆ (T : Set G) * (Y : Set G) := by
@@ -214,7 +206,7 @@ theorem s11_TenP_permutes {M P X T : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 :
       group
     have hkO : u * ((n * y * n⁻¹) * u⁻¹ * (n * y * n⁻¹)⁻¹) ∈ pCoreOf 2 M :=
       (pCoreOf 2 M).mul_mem huO
-        (uc22p21c_conj_mem_pCoreOf_self hy'M ((pCoreOf 2 M).inv_mem huO))
+        (H13.kzPCoreOfConj_kz3 hy'M ((pCoreOf 2 M).inv_mem huO))
     have hkT : u * ((n * y * n⁻¹) * u⁻¹ * (n * y * n⁻¹)⁻¹) ∈ T := hOT hkO
     have hgoal : (t * (u * ((n * y * n⁻¹) * u⁻¹ * (n * y * n⁻¹)⁻¹))) *
         (n * y * n⁻¹) = y * t := by
@@ -250,7 +242,7 @@ theorem s11_TenP_rankThreeGamma_le (D : Data G) (hSg : UC6S846.SigmaStd D)
     have hsp : CFSG.RankThree.PartOne.IsStronglyPEmbedded p D.M :=
       hSg.sig1_sp p (h1219 ▸ hpσ)
     unfold rankThreeGamma
-    refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall fun Q hQY hQ1 => ?_
+    refine UniqueFourCatalog.glbCore_le_of fun Q hQY hQ1 => ?_
     have hQne : Q ≠ ⊥ := by
       intro hb
       rw [hb, s11_TenP_pRank_bot hp.one_lt] at hQ1

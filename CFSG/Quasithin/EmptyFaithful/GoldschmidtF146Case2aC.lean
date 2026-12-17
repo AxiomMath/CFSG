@@ -60,7 +60,7 @@ theorem star_inf_eq (c : Setting T M H K)
   have hS₀C : IsSylowTwoOf S₀ (E2.star (H ⊓ M) H K ⊓ Subgroup.normalizer (S₀ : Set _)) :=
     B6.isSylowTwoOf_mono hS₀ (le_inf hS₀.1 Subgroup.le_normalizer) inf_le_left
   have hle : E2.star (H ⊓ M) H (T ⊓ K) ≤ S₀ :=
-    le_of_le_normalizer hS₀C inf_le_right hPs.2.1 (hBeq ▸ hPle)
+    S153D.le_of_normal_sylow hS₀C inf_le_right hPs.2.1 (hBeq ▸ hPle)
   have hS : S₀ = E2.star (H ⊓ M) H (T ⊓ K) := hPs.eq_of_le hle hS₀.1 hS₀.2.1
   rw [hBeq, hS]
 

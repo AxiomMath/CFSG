@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LieRank.G2Spec
 public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2FullTables
 public import CFSG.HardMathSupport.Timmesfeld.LieRank.Exc3Models
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.Main
+import CFSG.Models.Transport
 
 public section
 
@@ -23,11 +24,11 @@ theorem hatG23_four_le_pRank (L : Type) [Group L] [Finite L] (hG : IsHatGTwoThre
     rwa [TauCeti.PrimePower.card_def] at this
   obtain ⟨hp3, hf1⟩ := (Nat.Prime.pow_eq_iff Nat.prime_three).1 hqcard
   have hM0 : CFSG.Models.LieModel (TauCeti.CFSGIndex.lie d).Group .G2 0 q.p q.exponent :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_lie (t := .G2)
+    RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .G2)
       ⟨q.prime_p, q.exponent_pos, rfl, by omega⟩ d (by rw [hd]; exact ⟨rfl, rfl⟩)
   rw [hp3, hf1] at hM0
   have hM1 : CFSG.Models.LieModel (L ⧸ Subgroup.center L) .G2 0 3 1 :=
-    models_lieModel_of_mulEquiv e.symm hM0
+    Models.LieModel.of_mulEquiv e.symm hM0
   have hB := blueprintLieModel_of_models hM1
   obtain ⟨eA⟩ := nonempty_mulEquiv_adjointGroup_G2_of_lieModel hB
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

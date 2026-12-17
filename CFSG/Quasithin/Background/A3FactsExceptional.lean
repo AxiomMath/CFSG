@@ -50,6 +50,11 @@ public import Certificates.Certificate123
 public import CFSG.LocalAnalysis.SectionRank.BruhatLift
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_4
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LieType.Chevalley.TwistUnipotent
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -67,11 +72,6 @@ theorem exists_odd_prime_dvd_pred {n : ℕ} (h4 : 4 ≤ n) (hev : 2 ∣ n) :
   have h := Nat.minFac_dvd (n - 1)
   rw [h2] at h
   omega
-
-theorem exists_unit_of_prime_dvd_pred {K : Type} [Field K] [Finite K] {r : ℕ} [Fact r.Prime]
-    (hr : r ∣ Nat.card K - 1) : ∃ u : Kˣ, orderOf u = r := by
-  have h : r ∣ Nat.card Kˣ := by rw [Nat.card_units]; exact hr
-  exact exists_prime_orderOf_dvd_card' (G := Kˣ) r h
 
 theorem simpleChar_one_adjoint {τ : Tag} {K : Type} [Field K] [Finite K] (i : Fin τ.rank) :
     CFSG.SectionRank.LargeRee.simpleChar (1 : adjointGroup τ K) i = 1 := by
@@ -101,7 +101,7 @@ theorem two_le_pRank_adjoint_torus
   have hord : ∀ m : ℤ, u ^ m = 1 → (r : ℤ) ∣ m := fun m hm => by
     have := (orderOf_dvd_iff_zpow_eq_one (x := u) (i := m)).2 hm
     rwa [hu] at this
-  refine two_le_pRank_of_gens (x := torusHom K i u) (y := torusHom K j u) ?_ ?_
+  refine SectionRank.two_le_pRank_top_of_commute (x := torusHom K i u) (y := torusHom K j u) ?_ ?_
     (torusElement_commute i j u u) ?_ ?_
   · rw [← map_pow, hur, map_one]
   · rw [← map_pow, hur, map_one]
@@ -155,7 +155,7 @@ theorem oddRankTwo_G2
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨r, hr, hr2, hrdvd⟩ := exists_odd_prime_dvd_pred h4 h2f
   have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨u, hu⟩ := exists_unit_of_prime_dvd_pred (K := K) (r := r) (by rw [hK]; exact hrdvd)
+  obtain ⟨u, hu⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd (K := K) (p := r) (by rw [hK]; exact hrdvd)
   have hT : OddRankTwo (adjointGroup .G2 K) :=
     ⟨r, hr, hr2, two_le_pRank_adjoint_torus hu (not_dvd_cartan_G2_det hr)⟩
   let eQ : AdjointQuotient .G2 K ≃* adjointGroup .G2 K :=
@@ -180,7 +180,7 @@ theorem oddRankTwo_twistedF4
       _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   obtain ⟨r, hr, hr2, hrdvd⟩ := exists_odd_prime_dvd_pred h4 h2
   have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨u, hu⟩ := exists_unit_of_prime_dvd_pred (K := K) hrdvd
+  obtain ⟨u, hu⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd (K := K) hrdvd
   have hur : u ^ r = 1 := hu ▸ pow_orderOf_eq_one u
   have hu1 : u ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at hu
@@ -206,7 +206,7 @@ theorem oddRankTwo_twistedF4
     have h3 : u ^ (-1 : ℤ) = 1 := Units.ext h2
     exact hu1 (by simpa using h3)
   have hT : OddRankTwo (reeFixed ReeTag.F4 K a) := by
-    refine ⟨r, hr, hr2, two_le_pRank_of_gens (x := x) (y := y) ?_ ?_ ?_ hx1 ?_⟩
+    refine ⟨r, hr, hr2, SectionRank.two_le_pRank_top_of_commute (x := x) (y := y) ?_ ?_ ?_ hx1 ?_⟩
     · rw [hx, ← map_pow, hur, map_one]
     · rw [hy, ← map_pow, hur, map_one]
     · rw [hx, hy]
@@ -253,7 +253,7 @@ theorem two_le_pRank_twistedGroup
     exact (map_pow (torusHom (τ := d4) K (nd 2)) u n).symm
   have hY1 : Y ≠ 1 := fun h1 =>
     hu1 (eq_one_of_hShortHom_eq_one (σ := σ) (by simpa [hYv] using congrArg Subtype.val h1))
-  refine two_le_pRank_of_gens (x := X) (y := Y) ?_ ?_ (hHat_commute σ hXH hYH) ?_ ?_
+  refine SectionRank.two_le_pRank_top_of_commute (x := X) (y := Y) ?_ ?_ (hHat_commute σ hXH hYH) ?_ ?_
   · refine Subtype.ext ?_
     rw [hXpow, hur, Subgroup.coe_one]
     exact (torusHom (τ := d4) K (nd 2)).map_one
@@ -285,10 +285,10 @@ theorem oddRankTwo_trialityD4
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hK' : Nat.card K = (2 ^ f) ^ 3 := hK
   have : CharP K 2 :=
-    CFSG.SectionRank.charP_two_of_card (f := f * 3) (by rw [hK', ← pow_mul])
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := f * 3) (by rw [hK', ← pow_mul])
   have hσ3 := CFSG.LieType.Steinberg.TwistedD4.sigma_three_of_card hK' hσq
   let eD := CFSG.LieType.Steinberg.TwistedD4.twistedGroupEquivDerived σ hq hK' hσq
-  have hZ := CFSG.SectionRank.center_eq_bot_of_mulEquiv' eD
+  have hZ := center_eq_bot_congr eD
     (CFSG.SectionRank.twistedGroup_center_eq_bot hσ3)
   let eS : DerivedCentralQuotient (twistedFixedGroup .D4 K σ) ≃*
       CFSG.LieType.Steinberg.TwistedD4.twistedGroup σ :=
@@ -302,7 +302,7 @@ theorem oddRankTwo_trialityD4
   have hdvd3 : 2 ^ f - 1 ∣ (2 ^ f) ^ 3 - 1 := by
     have := Nat.sub_dvd_pow_sub_pow (2 ^ f) 1 3
     rwa [one_pow] at this
-  obtain ⟨u, hu⟩ := exists_unit_of_prime_dvd_pred (K := K) (r := r)
+  obtain ⟨u, hu⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd (K := K) (p := r)
     (by rw [hK']; exact hrdvd.trans hdvd3)
   have hu1 : u ^ (2 ^ f - 1) = 1 := by
     have hdvd' : orderOf u ∣ 2 ^ f - 1 := by rw [hu]; exact hrdvd

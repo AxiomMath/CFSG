@@ -18,10 +18,10 @@ open CFSG CFSG.Monster CFSG.Monster.Existence CFSG.Monster.Code CFSG.Monster.Spi
   CFSG.Monster.B.Short CFSG.Monster.B.Rep4371 CFSG.Monster.B CFSG.Monster.VisCert
   CFSG.Monster.VisQuot CFSG.Monster.ScalarKernel CFSG.Monster.B.TwoA.Census
 
-private theorem alphaN_one_63_0 : alphaN 1 (false, 63, 0) = (false, 63, 0) := by
+public theorem alphaN_one_63_0 : alphaN 1 (false, 63, 0) = (false, 63, 0) := by
   decide +kernel
 
-private theorem alphaN_one_60_48_1 : alphaN 1 (false, 60, 48) = (false, 60, 48) := by
+public theorem alphaN_one_60_48_1 : alphaN 1 (false, 60, 48) = (false, 60, 48) := by
   decide +kernel
 
 end CertificateChecks.Batch16019

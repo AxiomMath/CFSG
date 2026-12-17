@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.OrthEightLocal
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthEightSemilin
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.D4TrialityAux.Residuals
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2D4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -105,7 +107,7 @@ theorem isLocallyBalancedAbs_three_one_d4Eight {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 8) :
     IsLocallyBalancedAbs 3 1 (matrixProjectiveDerived (coordinateQuadPlus 4 K)) := by
   classical
-  have := OrthEight.charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   have hd : 0 < 2 * 4 := by norm_num
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus (n := 4) (K := K) (by norm_num)
   have hpar : IsPlusType (coordinateQuadPlus 4 K) ↔ Even (finrank K (Fin (2 * 4) → K) / 2) :=

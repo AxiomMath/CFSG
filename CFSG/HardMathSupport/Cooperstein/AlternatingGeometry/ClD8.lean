@@ -2,20 +2,15 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ClQuadGroup
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ClLambdaDecomp
-public import CFSG.HardMathSupport.Cooperstein.Proving.EvenWFixNormalizedOfRealized
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.BlockWreath
 
 public section
 
 namespace CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
 
 open Equiv Equiv.Perm
-
-theorem dbl_mul {α : Type*} [DecidableEq α] {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
-    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    swap a b * swap c d * (swap a c * swap b d) = swap a d * swap b c := by
-  ext i
-  simp only [Perm.mul_apply, swap_apply_def]
-  split_ifs <;> simp_all
 
 abbrev v0 : Perm (Fin 4) := swap 0 1 * swap 2 3
 
@@ -48,10 +43,6 @@ section Frame
 
 variable {Ω : Type*} {e : Fin 4 → Ω}
 
-theorem d8_apply_inv_self (σ : Perm Ω) (x : Ω) : σ (σ⁻¹ x) = x := σ.apply_symm_apply x
-
-theorem d8_inv_apply_self (σ : Perm Ω) (x : Ω) : σ⁻¹ (σ x) = x := σ.symm_apply_apply x
-
 theorem d8_mem_range_of_pure {p : Perm Ω} (hp : ∀ i, i ∉ Set.range e → p i = i) (i : Fin 4) :
     p (e i) ∈ Set.range e := by
   by_contra hn
@@ -68,7 +59,7 @@ theorem d8_exists_frame (he : Function.Injective e) {p : Perm Ω}
 
 theorem d8_frame_inv {p : Perm Ω} {g : Perm (Fin 4)} (h : ∀ i, p (e i) = e (g i)) (i : Fin 4) :
     p⁻¹ (e i) = e (g⁻¹ i) := by
-  rw [Perm.inv_eq_iff_eq, h, d8_apply_inv_self]
+  rw [Perm.inv_eq_iff_eq, h, perm_apply_inv_self]
 
 theorem d8_frame_mul {p q : Perm Ω} {g h : Perm (Fin 4)} (hp : ∀ i, p (e i) = e (g i))
     (hq : ∀ i, q (e i) = e (h i)) (i : Fin 4) : (p * q) (e i) = e ((g * h) i) := by
@@ -91,8 +82,8 @@ theorem d8_pure_conj {h p : Perm Ω} (hh : ∀ i, h (e i) ∈ Set.range e)
     rintro ⟨j, hj⟩
     apply hx
     obtain ⟨k, hk⟩ := hh j
-    exact ⟨k, by rw [hk, hj, d8_apply_inv_self]⟩
-  rw [Perm.mul_apply, Perm.mul_apply, hp _ hx', d8_apply_inv_self]
+    exact ⟨k, by rw [hk, hj, perm_apply_inv_self]⟩
+  rw [Perm.mul_apply, Perm.mul_apply, hp _ hx', perm_apply_inv_self]
 
 theorem d8_commute_of_fix_of_pure {κ u : Perm Ω} (hκ : ∀ i, κ (e i) = e i)
     (hu : ∀ i, i ∉ Set.range e → u i = i) : u * κ = κ * u := by
@@ -167,10 +158,10 @@ theorem swap_mem_of_d8 {f0 : Fin 4 → Ω} (hf0 : Function.Injective f0) (ω : P
     by_contra hne
     have h1 : h⁻¹ * swap (h (f0 i)) (ω (h (f0 i))) * h⁻¹⁻¹ ∈ W :=
       (Subgroup.mem_normalizer_iff.1 (inv_mem hh) _).1 (hωsw _ hne)
-    rw [← swap_apply_apply, d8_inv_apply_self] at h1
+    rw [← swap_apply_apply, pinv_apply_self] at h1
     refine hunm (f0 i) (hsubΛ i) (h⁻¹ (ω (h (f0 i)))) (fun h' => hne ?_) h1
     have := congrArg h h'
-    rw [d8_apply_inv_self] at this
+    rw [perm_apply_inv_self] at this
     exact this.symm
   have hv0frame : ∀ i, (swap (f0 0) (f0 1) * swap (f0 2) (f0 3)) (f0 i) = f0 (v0 i) :=
     fun i => swapProd_frame hf0 0 1 2 3 i
@@ -237,7 +228,7 @@ theorem swap_mem_of_d8 {f0 : Fin 4 → Ω} (hf0 : Function.Injective f0) (ω : P
       exact W.inv_mem hpW
   have hUN : d8Frame f0 ≤ Subgroup.normalizer (W : Set (Perm Ω)) := by
     intro u hu
-    refine CFSG.HardMathSupport.Cooperstein.Proving.mem_normalizer_of_conj_le fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     obtain ⟨κ, hκ, p, hp, rfl⟩ := Classif.eq_matchedK_mul hωω hωsw hωfix hw
     obtain ⟨hpW, hpfix⟩ := Classif.mem_matchedFixed.1 hp
     have hpure : ∀ i, i ∉ Set.range f0 → p i = i :=

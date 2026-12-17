@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.U3S1349G
 public import CFSG.Quasithin.H13.NQS134108G
 public import CFSG.Quasithin.H13.NQS13412D
 public import CFSG.Quasithin.H13.NQS13412F
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -92,7 +93,7 @@ theorem sideII_of_solvable (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (hC58 : The
     intro h
     apply hzL
     have hzc : z ∈ U3.cZ T (U3.l2Of S ⊔ T) :=
-      mem_inf.2 ⟨hz.2, U3.mem_centralizer_of_le_centralizer (h.trans hH₁z)⟩
+      mem_inf.2 ⟨hz.2, mem_centralizer_of_le_centralizer (h.trans hH₁z)⟩
     rw [U3.s134_cZ_L2T S hZcard] at hzc
     exact (mem_inf.1 hzc).2
   obtain ⟨hnj, hinM, huniq0⟩ := eight_ii S h1345 hstar hL2TM h2T hL2H₁ hInH0 hH0M hii hmax
@@ -108,7 +109,7 @@ theorem NZ134.side (hC137 : U3.C137StatementFiveZ)
         ∀ X : Subgroup G, IsHStar T (normalizer (L : Set G)) X →
           X ≤ centralizer ({z} : Set G) → X = H₂ := by
   have hHz := N.inHz h1332 hC58 h317 h56
-  obtain ⟨K, hK⟩ := exists_mem_cComp N.nsolv
+  obtain ⟨K, hK⟩ := L32A.exists_mem_cComp_726 N.nsolv
   obtain ⟨W, _, D⟩ := exists_data13410 h1345 h1346 N.S N.zV1 N.zL hHz N.nsolv hK
   have hnhat := D.not_hat hC137 h1332 h1228 hC58 h317 h56
   have he : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 6)) := by

@@ -10,14 +10,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup
 
-theorem isSolvable_of_prime_dvd_card_eq_or_eq {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (h : ∀ r : ℕ, r.Prime → r ∣ Nat.card G → r = a ∨ r = b) : Group.IsSolvable G := by
-  classical
-  refine isSolvable_of_card_primeFactors_le_two
-    ((Finset.card_le_card fun r hr => ?_).trans (Finset.card_le_two (a := a) (b := b)))
-  rw [Finset.mem_insert, Finset.mem_singleton]
-  exact h r (Nat.prime_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hr)
-
 theorem eq_two_or_three_or_eleven_of_dvd_33792 {r : ℕ} (hr : r.Prime) (h : r ∣ 33792) :
     r = 2 ∨ r = 3 ∨ r = 11 := by
   have h' : r ∣ 2 ^ 10 * 3 * 11 := by norm_num; exact h
@@ -76,14 +68,14 @@ theorem no_nonabelian_simple_order_dividing_33792 {S : Type*} [Group S] [Finite 
     eq_two_or_three_or_eleven_of_dvd_33792 hr (h.trans hdvd)
   have h2 : 2 ∣ Nat.card S := by
     by_contra h
-    refine hnsolv (isSolvable_of_prime_dvd_card_eq_or_eq (a := 3) (b := 11) fun r hr hrS => ?_)
+    refine hnsolv (Quasithin.SzG11G94.isSolvable_of_prime_divisors (p := 3) (q := 11) fun r hr hrS => ?_)
     rcases hprime r hr hrS with rfl | h' | h'
     · exact absurd hrS h
     · exact Or.inl h'
     · exact Or.inr h'
   have h11 : 11 ∣ Nat.card S := by
     by_contra h
-    refine hnsolv (isSolvable_of_prime_dvd_card_eq_or_eq (a := 2) (b := 3) fun r hr hrS => ?_)
+    refine hnsolv (Quasithin.SzG11G94.isSolvable_of_prime_divisors (p := 2) (q := 3) fun r hr hrS => ?_)
     rcases hprime r hr hrS with h' | h' | rfl
     · exact Or.inl h'
     · exact Or.inr h'

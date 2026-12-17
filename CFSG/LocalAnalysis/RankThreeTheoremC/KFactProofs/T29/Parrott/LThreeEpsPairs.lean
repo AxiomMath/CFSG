@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsLift
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsMat
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -139,21 +141,13 @@ theorem IsPairMod.conj {A B : GL (Fin 3) K} (h : IsPairMod A B) (g : GL (Fin 3) 
     rw [e] at h'
     exact hk k hk3 ((conj_mem_statedScalars_iff g _).1 h')
 
-theorem diagUnits_inv (a b c : Kˣ) : (diagUnits a b c)⁻¹ = diagUnits a⁻¹ b⁻¹ c⁻¹ := by
-  rw [inv_eq_iff_mul_eq_one, diagUnits_mul, mul_inv_cancel, mul_inv_cancel, mul_inv_cancel]
-  apply Units.ext
-  rw [Units.val_one, coe_diagUnits, ← Matrix.diagonal_one]
-  congr 1
-  funext i
-  fin_cases i <;> simp
-
 theorem isPairExact_diagTau_scalar {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {t : Kˣ}
     (ht : (t : K) = τ) :
     IsPairExact (diagTau hτ) (Matrix.GeneralLinearGroup.scalar (Fin 3) t) := by
   obtain ⟨u, hu, he⟩ := diagTau_eq_diagUnits' hτ
   have ht3 : t ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, ht, hτ, Units.val_one])
-  refine ⟨diagTau_pow_three hτ, by rw [← map_pow, ht3, map_one],
-    (commute_of_mem_statedScalars ⟨t, rfl⟩ _), diagTau_not_mem_statedScalars hτ hτ1,
+  refine ⟨RankThree.PartTwo.Sec4.diagTau_pow_three hτ, by rw [← map_pow, ht3, map_one],
+    (commute_of_mem_statedScalars ⟨t, rfl⟩ _), RankThree.PartTwo.Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1,
     fun k _ h => ?_⟩
   have h22 := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K) 2 2) h
   simp only [he, diagUnits_pow, coe_diagUnits, Matrix.GeneralLinearGroup.coe_scalar,
@@ -168,9 +162,9 @@ theorem isPairMod_diagTau_cycThree {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     rintro rfl
     simp at hτ
   obtain ⟨u, hu, he⟩ := diagTau_eq_diagUnits' hτ
-  refine ⟨by rw [diagTau_pow_three]; exact ⟨1, by rw [map_one]⟩,
-    by rw [cycThree_pow_three]; exact ⟨1, by rw [map_one]⟩, ?_,
-    diagTau_not_mem_statedScalars hτ hτ1, fun k _ => ?_⟩
+  refine ⟨by rw [RankThree.PartTwo.Sec4.diagTau_pow_three]; exact ⟨1, by rw [map_one]⟩,
+    by rw [RankThree.PartTwo.Sec13.RonanItem137PGL.cycThree_cube]; exact ⟨1, by rw [map_one]⟩, ?_,
+    RankThree.PartTwo.Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1, fun k _ => ?_⟩
   · rw [diagTau_conj_cycThree hτ hτ0, mul_inv_cancel_right]
     exact ⟨_, rfl⟩
   · rw [he, diagUnits_pow, diagUnits_inv]
@@ -180,11 +174,11 @@ theorem isPairMod_diagTau_diag {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {e 
     (he3 : e ^ 3 = 1) (he1 : e ≠ 1) :
     IsPairMod (diagTau hτ) (diagUnits (e * ζ) ζ ζ) := by
   obtain ⟨u, hu, he⟩ := diagTau_eq_diagUnits' hτ
-  refine ⟨by rw [diagTau_pow_three]; exact ⟨1, by rw [map_one]⟩, ?_, ?_,
-    diagTau_not_mem_statedScalars hτ hτ1, fun k _ hs => ?_⟩
+  refine ⟨by rw [RankThree.PartTwo.Sec4.diagTau_pow_three]; exact ⟨1, by rw [map_one]⟩, ?_, ?_,
+    RankThree.PartTwo.Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1, fun k _ hs => ?_⟩
   · rw [diagUnits_pow, diagUnits_mem_statedScalars_iff, mul_pow, he3, one_mul]
     exact ⟨rfl, rfl⟩
-  · rw [he, diagUnits_commute, mul_inv_cancel_right, mul_inv_cancel]
+  · rw [he, RankThree.PartTwo.Sec12.KS128Move.diagUnits_comm, mul_inv_cancel_right, mul_inv_cancel]
     exact ⟨1, by rw [map_one]⟩
   · rw [he, diagUnits_pow, diagUnits_inv, diagUnits_mul, diagUnits_mem_statedScalars_iff] at hs
     obtain ⟨h1, h2⟩ := hs
@@ -244,7 +238,7 @@ theorem isE9Pair_of_exact (_M : LModel L π p f K ν) (hinj : Function.Injective
       obtain ⟨k, hk'⟩ := Subgroup.mem_zpowers_iff.1 hmem
       exact Subgroup.mem_zpowers_iff.2 ⟨k, Subtype.ext (by rw [Subgroup.coe_zpow]; exact hk')⟩
     have h3 : ν s₁ ^ 3 = 1 := by rw [← map_pow, e1, map_one]
-    rcases eq_of_mem_zpowers_of_pow_three h3 hmem' with h0 | h0 | h0
+    rcases mem_zpowers_cube h3 hmem' with h0 | h0 | h0
     · exact hk 0 (by norm_num) (by
         have := hinj (h0.trans (map_one ν).symm)
         rw [this, pow_zero]; rfl)
@@ -290,7 +284,7 @@ theorem isE9Pair_of_mod (M : LModel L π p f K ν)
       have : ν (s₂ * (s₁ ^ k)⁻¹) = 1 := by rw [map_mul, map_inv, map_pow, hk', mul_inv_cancel]
       have := M.ker_scalar _ this
       simpa using this
-    rcases eq_of_mem_zpowers_of_pow_three e1 hmem' with h0 | h0 | h0
+    rcases mem_zpowers_cube e1 hmem' with h0 | h0 | h0
     · exact hk 0 (by norm_num) (key 0 (by rw [pow_zero]; exact h0))
     · exact hk 1 (by norm_num) (key 1 (by rw [pow_one]; exact h0))
     · exact hk 2 (by norm_num) (key 2 h0)

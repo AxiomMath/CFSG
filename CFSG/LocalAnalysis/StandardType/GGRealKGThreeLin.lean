@@ -51,9 +51,9 @@ theorem recipeLinear_rootSL2_dvd_three {d N : ℕ} (hpN : 3 ∣ N - 1) (hN : ∃
   have hI : ∀ φ ∈ LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ,
       MulAut.congr (recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     congr_recipeEquiv_mem hφ
-  exact ⟨d - 2, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  exact ⟨d - 2, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
       (ggTorusLift_sub_two hp hpK (by omega) hsec),
-    ggKGOn_torusRootSL2_of_mulEquiv (recipeEquiv d K) hI
+    ggTorusRootSL2_of_mulEquiv (recipeEquiv d K) hI
       (ggTorusRootSL2_psl_dvd hp (by norm_num) hpK hd5 h4)⟩
 
 end TypeA
@@ -70,7 +70,7 @@ theorem ggRealRootSL2On_three_A2 :
     largeEvenLabelAll_card_lt_A2_all (lab := ⟨.A, 2, n⟩) hp (by norm_num) rfl rfl Q hQ
   have := charP_two_of_card hK
   refine ⟨K, i1, i2, hK, hQ', 0,
-    TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
+    TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
       (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (by norm_num))), ?_⟩
   intro L' _ _ ψ A hA
   exact (ggTorusTBGroup_false_of_card_lt hpc hA).elim

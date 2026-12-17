@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.S12.Sec159Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,27 +13,6 @@ open CFSG
 section Coset
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {x u : G} (hx : x * x = 1) (hu : u ∈ Subgroup.zpowers x) :
-    u = 1 ∨ u = x := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  have hx2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  rw [zpow_eq_zpow_emod n hx2]
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_involution {x : G} (hx : x * x = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  rcases eq_one_or_eq_of_mem_zpowers hx g.2 with h | h
-  · simp [h]
-  · simp [h, pow_two, hx]
 
 omit [Finite G] in
 theorem exists_fixed_two_involutions {V : Subgroup G} (hV : Odd (Nat.card V)) {x₁ x₂ k : G}
@@ -47,8 +28,8 @@ theorem exists_fixed_two_involutions {V : Subgroup G} (hV : Odd (Nat.card V)) {x
   have hU₁V : Subgroup.zpowers x₁ ≤ Subgroup.normalizer (V : Set G) :=
     (Subgroup.zpowers_le).mpr h₁V
   obtain ⟨v₁, hv₁, hfix₁⟩ := PartOne.Sec159.exists_fixed_in_coset
-    (isPGroup_zpowers_of_involution h₁) hV2 hU₁V hkV (fun u hu => by
-      rcases eq_one_or_eq_of_mem_zpowers h₁ hu with rfl | rfl
+    (isPGroup_zpowers_of_mul_self h₁) hV2 hU₁V hkV (fun u hu => by
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h₁ hu with rfl | rfl
       · simp
       · exact h₁k)
   have hk₁ : (k * v₁) * x₁ = x₁ * (k * v₁) := by
@@ -94,8 +75,8 @@ theorem exists_fixed_two_involutions {V : Subgroup G} (hV : Odd (Nat.card V)) {x
         _ = (x₂ * x₁) * (k * v₁) * x₂⁻¹ * (k * v₁)⁻¹ := by rw [hk₁]; group
         _ = x₁ * (x₂ * (k * v₁) * x₂⁻¹ * (k * v₁)⁻¹) := by rw [← h₁₂]; group
   obtain ⟨v₂, hv₂, hfix₂⟩ := PartOne.Sec159.exists_fixed_in_coset
-    (isPGroup_zpowers_of_involution h₂) hV₂odd hU₂V hkvN (fun u hu => by
-      rcases eq_one_or_eq_of_mem_zpowers h₂ hu with rfl | rfl
+    (isPGroup_zpowers_of_mul_self h₂) hV₂odd hU₂V hkvN (fun u hu => by
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h₂ hu with rfl | rfl
       · simp
       · exact hx₂kv)
   refine ⟨v₁ * v₂, mul_mem hv₁ (Subgroup.mem_inf.mp hv₂).1, ?_, ?_⟩

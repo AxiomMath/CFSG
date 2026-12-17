@@ -32,7 +32,7 @@ theorem IsIso.conjTr_eq_inv {A : GL (Fin d) K} (h : IsIso bar A) :
 theorem IsIso.inv (hbb : ∀ x, bar (bar x) = x) {A : GL (Fin d) K} (h : IsIso bar A) : IsIso bar A⁻¹ := by
   unfold IsIso
   have h2 : conjTr bar ((A⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = (A : Matrix (Fin d) (Fin d) K) := by
-    rw [← h.conjTr_eq_inv, conjTr_conjTr' bar hbb]
+    rw [← h.conjTr_eq_inv, LocalAnalysis.RankThreeUC.qd_conjTr_conjTr bar hbb]
   rw [h2, ← Units.val_mul, mul_inv_cancel, Units.val_one]
 
 theorem IsIso.mul {A B : GL (Fin d) K} (hA : IsIso bar A) (hB : IsIso bar B) : IsIso bar (A * B) := by

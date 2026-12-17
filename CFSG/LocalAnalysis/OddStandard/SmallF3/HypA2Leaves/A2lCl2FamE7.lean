@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl2FamE7Twist
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl2FamE7Split
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormUniform
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -44,7 +45,7 @@ theorem cl24_e7Inner_holds : Cl24E7Inner := by
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   have hα2 : α ^ 2 = 1 := by
     rw [← hα]
     exact pow_orderOf_eq_one α
@@ -154,7 +155,7 @@ section
 theorem cl24_family_E7 : Cl24OddFamily .E7 := by
   intro J _ n p f hp hp2 hadm hm α hα Kc hKc
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E7
-    ((GH74.chevalleyExceptionalModel_of_lieModel (t := .E7) (by decide) hm).2 :
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (τ := .E7) (by decide) hm).2 :
       UntwistedChevalleyModel J .E7 (p ^ f))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα

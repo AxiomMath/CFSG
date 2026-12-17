@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.CoverRecipeSq
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -168,7 +169,7 @@ theorem ker_eq_bot_of_cover₃ {X : Type} [Group X] {g : Fin m → X}
     intro i
     by_cases hi : ord i = 0
     · rw [hee0 i hi]
-      exact eq_of_mem_commutator_of_central π hker (FreeGroup.lift ee) (FreeGroup.lift a)
+      exact L34Upper.eq_of_mem_commutator π hker (FreeGroup.lift ee) (FreeGroup.lift a)
         (by rw [hcomp, hcomp, hqee, show (fun j => π (a j)) = g from funext ha]) (hA i hi).1
     · rw [(hB i hi).1, show FreeGroup.mk [(i, true)] = FreeGroup.of i from rfl,
         FreeGroup.lift_apply_of]
@@ -197,7 +198,7 @@ theorem ker_eq_bot_of_cover₃ {X : Type} [Group X] {g : Fin m → X}
     intro x _ y _
     obtain ⟨x1, hx1, z1, hz1, rfl⟩ := hsplit x
     obtain ⟨y1, hy1, z2, hz2, rfl⟩ := hsplit y
-    rw [commutator_mul_center (hker hz1) (hker hz2), commutatorElement_def]
+    rw [commutatorElement_mul_center (hker hz1) (hker hz2), commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hx1 hy1) (inv_mem hx1)) (inv_mem hy1)
   have hKM₀ : π.ker ≤ M₀ := hder.trans hcom
   let ē : Fin m → M ⧸ N := fun i => (ee i : M ⧸ N)

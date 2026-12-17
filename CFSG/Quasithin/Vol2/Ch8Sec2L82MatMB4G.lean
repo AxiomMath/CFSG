@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -47,13 +48,6 @@ section Quot
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
 
-omit [Finite Γ] in
-theorem normal_subgroupOf_mb4 {C K : Subgroup Γ} (hKn : ∀ c ∈ C, ∀ k ∈ K, c * k * c⁻¹ ∈ K) :
-    (K.subgroupOf C).Normal where
-  conj_mem := by
-    intro k hk c
-    exact Subgroup.mem_subgroupOf.2 (hKn c c.2 k (Subgroup.mem_subgroupOf.1 hk))
-
 theorem card_quot_mb4 {C K : Subgroup Γ} (hKC : K ≤ C) [(K.subgroupOf C).Normal]
     (hcard : Nat.card C = 3 * Nat.card K) : Nat.card (↥C ⧸ K.subgroupOf C) = 3 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf C)
@@ -63,7 +57,7 @@ theorem card_quot_mb4 {C K : Subgroup Γ} (hKC : K ≤ C) [(K.subgroupOf C).Norm
 theorem eq_of_le_of_isPGroup_mb4 {C K X : Subgroup Γ} (hKC : K ≤ C)
     (hKn : ∀ c ∈ C, ∀ k ∈ K, c * k * c⁻¹ ∈ K) (hcard : Nat.card C = 3 * Nat.card K)
     (hXC : X ≤ C) (hX : IsPGroup 2 ↥X) (hXc : Nat.card X = Nat.card K) : X = K := by
-  have := normal_subgroupOf_mb4 hKn
+  have := subgroupOf_normal_of_conj hKn
   have hQ := card_quot_mb4 hKC hcard
   have hKX : X ≤ K := by
     intro x hx
@@ -88,7 +82,7 @@ theorem inv_mod_of_generator_mb4 {C K : Subgroup Γ} {t z : Γ} (hKC : K ≤ C)
     (htK : ∀ k ∈ K, t * k * t⁻¹ ∈ K) (htC : ∀ c ∈ C, t * c * t⁻¹ ∈ C) (hzC : z ∈ C)
     (hz3 : z ^ 3 = 1) (hzK : z ∉ K) (hinv : t * z * t⁻¹ * z ∈ K) :
     ∀ c ∈ C, t * c * t⁻¹ * c ∈ K := by
-  have := normal_subgroupOf_mb4 hKn
+  have := subgroupOf_normal_of_conj hKn
   have hQ := card_quot_mb4 hKC hcard
   let α : ↥C →* ↥C := MonoidHom.codRestrict
     (((MulAut.conj t).toMonoidHom).comp C.subtype) C (fun c => by

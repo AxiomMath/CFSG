@@ -1,24 +1,13 @@
 module
 
 public import CFSG.Quasithin.Background.A1bBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-private theorem s16h_inv_conj_mem_of_map_conj_eq {X : Type*} [Group X] {L M : Subgroup X}
-    {g : X} (h : L.map (MulAut.conj g).toMonoidHom = M) {l : X} (hl : l ∈ M) :
-    g⁻¹ * l * g ∈ L := by
-  have hlm : l ∈ L.map (MulAut.conj g).toMonoidHom := by rwa [h]
-  obtain ⟨l', hl', hl'eq⟩ := hlm
-  have heq : g * l' * g⁻¹ = l := hl'eq
-  have hconj : g⁻¹ * l * g = l' := by
-    rw [← heq]
-    group
-  rw [hconj]
-  exact hl'
 
 private theorem s16h_exists_conj_mem_of_isSylowIn_two {Y : Type*} [Group Y] [Finite Y]
     {C P : Subgroup Y} (hP : IsSylowIn 2 P C) {x : Y} (hxC : x ∈ C) (hx : x * x = 1) :
@@ -60,13 +49,13 @@ theorem s16h_z3_exists_tau_mem_sylow {X : Type*} [Group X] [Finite X]
   rcases hperm g hgA with ⟨hL, hL₂⟩ | ⟨hL, hL₂⟩
   · left
     refine ⟨fun l hl => ?_, fun l hl => ?_⟩
-    · have hgl : g⁻¹ * l * g ∈ L := s16h_inv_conj_mem_of_map_conj_eq hL hl
+    · have hgl : g⁻¹ * l * g ∈ L := conj_mem_of_map_conj hL hl
       calc
         (g * t * g⁻¹) * l * (g * t * g⁻¹)⁻¹
             = g * (t * (g⁻¹ * l * g) * t⁻¹) * g⁻¹ := by group
         _ = g * (g⁻¹ * l * g)⁻¹ * g⁻¹ := by rw [htinv _ hgl]
         _ = l⁻¹ := by group
-    · have hgl : g⁻¹ * l * g ∈ L₂ := s16h_inv_conj_mem_of_map_conj_eq hL₂ hl
+    · have hgl : g⁻¹ * l * g ∈ L₂ := conj_mem_of_map_conj hL₂ hl
       have hcomm : t * (g⁻¹ * l * g) = (g⁻¹ * l * g) * t := htc _ hgl
       calc
         (g * t * g⁻¹) * l = g * (t * (g⁻¹ * l * g)) * g⁻¹ := by group
@@ -74,13 +63,13 @@ theorem s16h_z3_exists_tau_mem_sylow {X : Type*} [Group X] [Finite X]
         _ = l * (g * t * g⁻¹) := by group
   · right
     refine ⟨fun l hl => ?_, fun l hl => ?_⟩
-    · have hgl : g⁻¹ * l * g ∈ L := s16h_inv_conj_mem_of_map_conj_eq hL hl
+    · have hgl : g⁻¹ * l * g ∈ L := conj_mem_of_map_conj hL hl
       calc
         (g * t * g⁻¹) * l * (g * t * g⁻¹)⁻¹
             = g * (t * (g⁻¹ * l * g) * t⁻¹) * g⁻¹ := by group
         _ = g * (g⁻¹ * l * g)⁻¹ * g⁻¹ := by rw [htinv _ hgl]
         _ = l⁻¹ := by group
-    · have hgl : g⁻¹ * l * g ∈ L₂ := s16h_inv_conj_mem_of_map_conj_eq hL₂ hl
+    · have hgl : g⁻¹ * l * g ∈ L₂ := conj_mem_of_map_conj hL₂ hl
       have hcomm : t * (g⁻¹ * l * g) = (g⁻¹ * l * g) * t := htc _ hgl
       calc
         (g * t * g⁻¹) * l = g * (t * (g⁻¹ * l * g)) * g⁻¹ := by group

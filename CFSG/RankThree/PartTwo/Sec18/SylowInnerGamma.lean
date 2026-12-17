@@ -7,6 +7,12 @@ import CFSG.RankThree.PartTwo.KFacts.KS18L34GenProof
 import CFSG.RankThree.PartTwo.Sec18.Item18ResProofTools
 public import CFSG.RankThree.PartTwo.Late.GammaZero
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914E
 
 public section
 
@@ -33,11 +39,11 @@ theorem le_gamma_and_mem_zpowers_of_not_inner {E L : Subgroup G} (hE : IsE27 E)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨eL⟩ := hLq
-  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := Item18ResProof.isSimpleGroup_projSL_three_four
+  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := Sec20.isSimpleGroup_projSL_three_galois_four
   have : IsSimpleGroup (L ⧸ CFSG.pCore 2 L) := eL.isSimpleGroup
   have : Group.IsPerfect L := Subgroup.isPerfect_iff.mpr hLp
   have : Group.IsPerfect (L ⧸ CFSG.pCore 2 L) := inferInstance
-  have hθeq : aschbacherSolvableCore 3 L = CFSG.pCore 2 L := theta_eq_pCore_two_of_isSimpleGroup
+  have hθeq : aschbacherSolvableCore 3 L = CFSG.pCore 2 L := Sec19.SimsC198.theta_eq_pCore_two_of_simple
   set θL := aschbacherSolvableCore 3 L with hθL
   have hθeq' : aschbacherSolvableCore 3 L = CFSG.pCore 2 L := hθeq
   set X := L ⧸ θL with hX
@@ -45,13 +51,13 @@ theorem le_gamma_and_mem_zpowers_of_not_inner {E L : Subgroup G} (hE : IsE27 E)
   have : IsSimpleGroup X := ι.symm.isSimpleGroup
   have : Group.IsPerfect X := inferInstance
   have hZX : Subgroup.center X = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
-  have hconj := conj_injective_of_center_eq_bot' hZX
+  have hconj := conj_injective_of_center_bot hZX
   set N := Subgroup.normalizer (L : Set G) with hN
   set ρ : N →* MulAut X := Sec12.thetaBarAct L with hρ
   set E' := E.subgroupOf N with hE'
   set Eb : Subgroup (MulAut X) := E'.map ρ with hEb
   have hE'E := isE27_subgroupOf hE hEN
-  have hEbab : CFSG.Assembly.IsElemAbelian 3 Eb := Sec4.isElemAbelian_map ρ hE'E.1
+  have hEbab : CFSG.Assembly.IsElemAbelian 3 Eb := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ρ hE'E.1
   have hcount := card_map_mul_card_ker_subgroupOf ρ E'
   rw [hE'E.2] at hcount
   have hρ1 : ∀ x (hx : x ∈ N), (∀ y ∈ L, x * y * x⁻¹ * y⁻¹ ∈ CFSG.Open.pCoreOf 2 L) →
@@ -61,7 +67,7 @@ theorem le_gamma_and_mem_zpowers_of_not_inner {E L : Subgroup G} (hE : IsE27 E)
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective θL q
     rw [MulAut.one_apply, hρ, Sec12.thetaBarAct_mk, QuotientGroup.mk'_apply,
       QuotientGroup.mk'_apply, QuotientGroup.eq_iff_div_mem, hθeq',
-      mem_pCore_iff_mem_pCoreOf, Subgroup.coe_div, Sec4.normalizerMonoidHom_apply_coe,
+      Sec15.Push153.mem_pCore_iff_mem_pCoreOf, Subgroup.coe_div, StandardType.GGRootNorm.coe_normalizerMonoidHom,
       div_eq_mul_inv]
     exact hxL y y.2
   have hcN : c ∈ N := hEN hcE
@@ -94,8 +100,8 @@ theorem le_gamma_and_mem_zpowers_of_not_inner {E L : Subgroup G} (hE : IsE27 E)
         QuotientGroup.mk' θL (k * ⟨y, hy⟩ * k⁻¹) := by
       rw [← hq, MulAut.conj_apply, map_mul, map_mul, map_inv]
     rw [hρ, Sec12.thetaBarAct_mk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_iff_div_mem, hθeq', mem_pCore_iff_mem_pCoreOf, Subgroup.coe_div,
-      Sec4.normalizerMonoidHom_apply_coe] at h1
+      QuotientGroup.eq_iff_div_mem, hθeq', Sec15.Push153.mem_pCore_iff_mem_pCoreOf, Subgroup.coe_div,
+      StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     simpa [div_eq_mul_inv] using h1
   obtain ⟨φ, hφEb, hφ⟩ : ∃ φ ∈ Eb, φ ∉ (MulAut.conj : X →* MulAut X).range := by
     by_contra hall
@@ -157,7 +163,7 @@ theorem le_gamma_and_mem_zpowers_of_not_inner {E L : Subgroup G} (hE : IsE27 E)
           Subtype.ext (by rw [Subgroup.coe_zpow]; exact hj.symm)
         apply hψ1
         rw [← hêψ, hêeq, map_zpow, hρc, one_zpow]
-      exact two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 inf_le_right)
+      exact two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 inf_le_right)
         (nine_le_card_of_mem_of_not_mem hE inf_le_right hc3 hcB hêB hêc)
     · rintro b ⟨⟨n, hn, hnb⟩, -⟩ hb
       have : (⟨b, hb⟩ : N) = n := Subtype.ext hnb.symm

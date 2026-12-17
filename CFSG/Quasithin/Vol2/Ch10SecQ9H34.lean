@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H33
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,7 +13,7 @@ variable {G H : Type*} [Group G] [Group H]
 
 theorem map_o2G_le (X : Subgroup G) (f : G →* H) : (o2G X).map f ≤ o2G (X.map f) := by
   refine le_o2G (X.map f) (Subgroup.map_mono (o2G_le X)) ?_ ((isPGroup_o2G X).map f)
-  refine le_normalizer_of_conj ?_
+  refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
   rintro _ ⟨x, hx, rfl⟩ _ ⟨q, hq, rfl⟩
   exact ⟨x * q * x⁻¹, (Subgroup.mem_normalizer_iff.mp (le_normalizer_o2G X hx) q).mp hq,
     by rw [map_mul, map_mul, map_inv]⟩
@@ -37,7 +38,7 @@ theorem exists_conj_uniSL {S : Subgroup (Matrix.SpecialLinearGroup (Fin 5) (ZMod
   rw [hidx] at hi
   have hiU : ¬ 2 ∣ (uniSL 5).index := by
     have h := (uniSL 5).card_mul_index
-    rw [card_uniSL_five, card_SL_five_two] at h
+    rw [card_uniSL_five, card_sl_five_zmod_two] at h
     rw [show (uniSL 5).index = 9765 by omega]
     decide
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2))

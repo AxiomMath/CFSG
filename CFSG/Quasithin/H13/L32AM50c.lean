@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AM50b
 public import CFSG.Quasithin.Background.SmithB45Alt7
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Alt7B
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -76,7 +77,7 @@ theorem classify_or_card16 (hirr : ∀ J : Subgroup M, (∀ l ∈ Λ, ∀ v ∈ 
       simp [he0] at h2
     refine exists_coreEquiv ι hirr hfix hv0 fun b => ?_
     have := hψ b e0
-    rw [blkOf_one hi1, lin_one hd] at this
+    rw [CFSG.Quasithin.B42Alt6.blkOf_one hi1, HardMathSupport.Meierfrankenfeld.AGL81.I542.lin_one_of_dim hd] at this
     exact this.symm
   interval_cases i
   · obtain ⟨-, -, Ψ, -⟩ := exists_four_block ι hirr hcard false hψi hψ
@@ -218,7 +219,7 @@ theorem irrK_cases (hirr : C.IrrK) {B : Subgroup G} (hB : QCrit (fsuV1 T V) V H 
   · refine Or.inr ⟨h, ?_⟩
     have hL : Nat.card C.autK = 2520 := by
       rw [Nat.card_congr C.iota.toEquiv]
-      exact Alt7.card_alt7
+      exact card_alt7
     have hnorm := L246.C123.normalizer_eq_of_card_2520 C.sq_eq_one h hL
     refine le_antisymm (fun g hg => ?_) C.autK_le
     have hg' : g ∈ Subgroup.normalizer (C.autK : Set (MulAut (Hat V H W))) := by

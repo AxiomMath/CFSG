@@ -15,7 +15,7 @@ open scoped Pointwise
 @[expose] noncomputable def cycleSupportFinset
     {X : Type} [Fintype X] [DecidableEq X]
     (g : Equiv.Perm X) : Finset (Finset X) :=
-  g.cycleFactorsFinset.image Equiv.Perm.support
+  g.cycleFactorsFinset.image Equiv.Perm.supportFinset
 
 private theorem inv_mem_cycleFactorsFinset
     {X : Type} [Fintype X] [DecidableEq X]
@@ -26,11 +26,11 @@ private theorem inv_mem_cycleFactorsFinset
   rw [Equiv.Perm.mem_cycleFactorsFinset_iff] at h ⊢
   refine ⟨h.1.inv, ?_⟩
   intro x hx
-  have hxc : x ∈ c.support := by
-    simpa only [Equiv.Perm.support_inv] using hx
-  have hpre : c⁻¹ x ∈ c.support := by
-    change c.symm x ∈ c.support
-    rw [← Equiv.Perm.apply_mem_support]
+  have hxc : x ∈ c.supportFinset := by
+    simpa only [Equiv.Perm.supportFinset_inv] using hx
+  have hpre : c⁻¹ x ∈ c.supportFinset := by
+    change c.symm x ∈ c.supportFinset
+    rw [← Equiv.Perm.apply_mem_supportFinset]
     simpa only [Equiv.apply_symm_apply] using hxc
   have hagree := h.2 (c⁻¹ x) hpre
   have hcInv : c (c⁻¹ x) = x := by
@@ -79,9 +79,9 @@ theorem normalizer_smul_mem_cycleSupportFinset
   let d : Equiv.Perm X :=
     qPerm * c * qPerm⁻¹
   have hdSupport :
-      d.support = qP • c.support := by
+      d.supportFinset = qP • c.supportFinset := by
     dsimp only [d]
-    rw [Equiv.Perm.support_conj]
+    rw [Equiv.Perm.supportFinset_conj]
     ext x
     simp only [Finset.mem_map, Finset.mem_smul_finset,
       qPerm, qP]
@@ -126,7 +126,7 @@ theorem normalizer_smul_mem_cycleSupportFinset
     exact
       Finset.mem_image.mpr
         ⟨d⁻¹, hd, by
-          rw [Equiv.Perm.support_inv, hdSupport]⟩
+          rw [Equiv.Perm.supportFinset_inv, hdSupport]⟩
 
 @[expose, implicit_reducible]
 noncomputable def normalizerCycleSupportMulAction
@@ -202,7 +202,7 @@ theorem mem_cycleSupportFinset_card_three
     {X : Type} [Fintype X] [DecidableEq X]
     (g : Equiv.Perm X)
     (hgOrder : orderOf g = 3)
-    (hgSupport : g.support.card = 18)
+    (hgSupport : g.supportFinset.card = 18)
     (b : Finset X)
     (hb : b ∈ cycleSupportFinset g) :
     b.card = 3 := by
@@ -221,7 +221,7 @@ theorem mem_cycleSupportFinset_card_three
   obtain ⟨c, hc, hcb⟩ :=
     Finset.mem_image.mp hb
   have hmem :
-      c.support.card ∈ g.cycleType := by
+      c.supportFinset.card ∈ g.cycleType := by
     rw [Equiv.Perm.cycleType_def]
     exact
       Multiset.mem_map.mpr
@@ -235,7 +235,7 @@ theorem cycleSupportFinset_card_of_order_three_support_eighteen
     {X : Type} [Fintype X] [DecidableEq X]
     (g : Equiv.Perm X)
     (hgOrder : orderOf g = 3)
-    (hgSupport : g.support.card = 18) :
+    (hgSupport : g.supportFinset.card = 18) :
     Fintype.card (cycleSupportFinset g) = 6 := by
   classical
   obtain ⟨m, hm⟩ :=
@@ -254,23 +254,23 @@ theorem cycleSupportFinset_card_of_order_three_support_eighteen
     simpa using hcard.symm
   have hinjective :
       Set.InjOn
-        Equiv.Perm.support
+        Equiv.Perm.supportFinset
         (g.cycleFactorsFinset : Set (Equiv.Perm X)) := by
     intro c hc d hd hsupport
     apply Equiv.ext
     intro x
-    by_cases hx : x ∈ c.support
-    · have hxd : x ∈ d.support := by
+    by_cases hx : x ∈ c.supportFinset
+    · have hxd : x ∈ d.supportFinset := by
         rwa [← hsupport]
       exact
         ((Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).2
           x hx).trans
           ((Equiv.Perm.mem_cycleFactorsFinset_iff.mp hd).2
             x hxd).symm
-    · have hxd : x ∉ d.support := by
+    · have hxd : x ∉ d.supportFinset := by
         rwa [← hsupport]
-      rw [Equiv.Perm.notMem_support.mp hx,
-        Equiv.Perm.notMem_support.mp hxd]
+      rw [Equiv.Perm.notMem_supportFinset_iff.mp hx,
+        Equiv.Perm.notMem_supportFinset_iff.mp hxd]
   rw [Fintype.card_coe, cycleSupportFinset,
     Finset.card_image_of_injOn hinjective,
     hfactorCard]
@@ -284,7 +284,7 @@ private theorem support_eq_twelve_of_inverting_cycleSupport_action_eq_one
     (t : Subgroup.normalizer (R : Set P))
     (hrOrder : orderOf r = 3)
     (hrSupport :
-      ((r : P) : Equiv.Perm X).support.card = 18)
+      ((r : P) : Equiv.Perm X).supportFinset.card = 18)
     (htOrder : orderOf t = 2)
     (hinverts :
       MulAut.conj
@@ -303,7 +303,7 @@ private theorem support_eq_twelve_of_inverting_cycleSupport_action_eq_one
           X P R r hRgenerated hrOrder t = 1) :
     ((((t :
       Subgroup.normalizer (R : Set P)) : P) :
-        Equiv.Perm X).support.card = 12) := by
+        Equiv.Perm X).supportFinset.card = 12) := by
   classical
   let g : Equiv.Perm X := (r : P)
   let tP : P := t
@@ -316,7 +316,7 @@ private theorem support_eq_twelve_of_inverting_cycleSupport_action_eq_one
       _ = orderOf r :=
         Subgroup.orderOf_coe _
       _ = 3 := hrOrder
-  have hgSupport : g.support.card = 18 := by
+  have hgSupport : g.supportFinset.card = 18 := by
     simpa only [g] using hrSupport
   have htPermOrder : orderOf tPerm = 2 := by
     calc
@@ -329,14 +329,14 @@ private theorem support_eq_twelve_of_inverting_cycleSupport_action_eq_one
       MulAut.conj tPerm g = g⁻¹ := by
     exact congrArg Subtype.val hinverts
   have htSupportSubset :
-      tPerm.support ⊆ g.support := by
+      tPerm.supportFinset ⊆ g.supportFinset := by
     intro x hxt
     by_contra hxg
-    exact Equiv.Perm.mem_support.mp hxt
+    exact Equiv.Perm.mem_supportFinset_iff.mp hxt
       (hfix x
-        (Equiv.Perm.notMem_support.mp hxg))
+        (Equiv.Perm.notMem_supportFinset_iff.mp hxg))
   have hsupportLower :
-      12 ≤ tPerm.support.card :=
+      12 ≤ tPerm.supportFinset.card :=
     twelve_le_support_of_inverts_order_three_of_fixed
       g tPerm hgOrder hgSupport
         hinvertsPerm hfix
@@ -363,17 +363,17 @@ private theorem support_eq_twelve_of_inverting_cycleSupport_action_eq_one
       (b : B) :
       ∃ x : X,
         x ∈ b.1 ∧
-          x ∈ g.support ∧
+          x ∈ g.supportFinset ∧
           tPerm x = x := by
     have hbCard : b.1.card = 3 :=
       mem_cycleSupportFinset_card_three
         g hgOrder hgSupport b.1 b.2
-    have hbSubset : b.1 ⊆ g.support := by
+    have hbSubset : b.1 ⊆ g.supportFinset := by
       obtain ⟨c, hc, hcb⟩ :=
         Finset.mem_image.mp b.2
       rw [← hcb]
       exact
-        Equiv.Perm.mem_cycleFactorsFinset_support_le hc
+        Equiv.Perm.mem_cycleFactorsFinset_supportFinset_le hc
     have htInvariant :
         ∀ x : X, tPerm x ∈ b.1 ↔ x ∈ b.1 := by
       intro x
@@ -409,13 +409,13 @@ private theorem support_eq_twelve_of_inverting_cycleSupport_action_eq_one
       by_contra hnone
       push Not at hnone
       have hsupportFull :
-          tB.support = Finset.univ := by
+          tB.supportFinset = Finset.univ := by
         ext x
         simp only [Finset.mem_univ, iff_true,
-          Equiv.Perm.mem_support]
+          Equiv.Perm.mem_supportFinset_iff]
         exact hnone x
       have htwoDvd :=
-        Equiv.Perm.two_dvd_card_support htBSquare
+        Equiv.Perm.two_dvd_card_supportFinset htBSquare
       rw [hsupportFull, Finset.card_univ,
         Fintype.card_coe, hbCard] at htwoDvd
       norm_num at htwoDvd
@@ -423,50 +423,50 @@ private theorem support_eq_twelve_of_inverting_cycleSupport_action_eq_one
     refine ⟨x.1, x.2, hbSubset x.2, ?_⟩
     exact congrArg Subtype.val hx
   choose x hxB hxSupport hxFix using hfixedInCycle
-  let D : Type := ↥(g.support \ tPerm.support)
+  let D : Type := ↥(g.supportFinset \ tPerm.supportFinset)
   let f : B → D :=
     fun b =>
       ⟨x b, Finset.mem_sdiff.mpr
         ⟨hxSupport b,
-          Equiv.Perm.notMem_support.mpr (hxFix b)⟩⟩
+          Equiv.Perm.notMem_supportFinset_iff.mpr (hxFix b)⟩⟩
   have hsupport_eq_cycleOf
       (b : B) (y : X) (hy : y ∈ b.1) :
-      b.1 = (g.cycleOf y).support := by
+      b.1 = (g.cycleOf y).supportFinset := by
     obtain ⟨c, hc, hcb⟩ :=
       Finset.mem_image.mp b.2
-    have hyc : y ∈ c.support := by
+    have hyc : y ∈ c.supportFinset := by
       rwa [hcb]
     have hcycleOf :
         c = g.cycleOf y :=
       Equiv.Perm.cycle_is_cycleOf hyc hc
     calc
-      b.1 = c.support := hcb.symm
-      _ = (g.cycleOf y).support :=
-        congrArg Equiv.Perm.support hcycleOf
+      b.1 = c.supportFinset := hcb.symm
+      _ = (g.cycleOf y).supportFinset :=
+        congrArg Equiv.Perm.supportFinset hcycleOf
   have hfInjective : Function.Injective f := by
     intro b d hbd
     have hxd : x b = x d :=
       congrArg Subtype.val hbd
     apply Subtype.ext
     calc
-      b.1 = (g.cycleOf (x b)).support :=
+      b.1 = (g.cycleOf (x b)).supportFinset :=
         hsupport_eq_cycleOf b (x b) (hxB b)
-      _ = (g.cycleOf (x d)).support := by rw [hxd]
+      _ = (g.cycleOf (x d)).supportFinset := by rw [hxd]
       _ = d.1 :=
         (hsupport_eq_cycleOf d (x d) (hxB d)).symm
   have hdiffLower :
-      6 ≤ (g.support \ tPerm.support).card := by
+      6 ≤ (g.supportFinset \ tPerm.supportFinset).card := by
     calc
       6 = Fintype.card B := hBcard.symm
       _ ≤ Fintype.card D :=
         Fintype.card_le_of_injective f hfInjective
-      _ = (g.support \ tPerm.support).card :=
+      _ = (g.supportFinset \ tPerm.supportFinset).card :=
         Fintype.card_coe _
   have hpartition :=
     Finset.card_sdiff_add_card_eq_card htSupportSubset
   rw [hgSupport] at hpartition
   simpa only [tPerm, tP] using
-    (show tPerm.support.card = 12 by omega)
+    (show tPerm.supportFinset.card = 12 by omega)
 
 theorem normalizer_cycleSupport_range_small_of_inverting_kernel
     (X : Type) [Fintype X] [DecidableEq X]
@@ -485,7 +485,7 @@ theorem normalizer_cycleSupport_range_small_of_inverting_kernel
         (MulAction.fixedPoints R X)).ker)
     (hrOrder : orderOf r = 3)
     (hrSupport :
-      ((r : P) : Equiv.Perm X).support.card = 18)
+      ((r : P) : Equiv.Perm X).supportFinset.card = 18)
     (htOrder : orderOf t = 2)
     (hinverts :
       MulAut.conj
@@ -499,7 +499,7 @@ theorem normalizer_cycleSupport_range_small_of_inverting_kernel
     (hSupportNe :
       ((((t :
           Subgroup.normalizer (R : Set P)) : P) :
-            Equiv.Perm X).support.card ≠ 12)) :
+            Equiv.Perm X).supportFinset.card ≠ 12)) :
     Nat.card
         (normalizerCycleSupportMap
           X P R r hRgenerated hrOrder).range < 360 := by
@@ -528,7 +528,7 @@ theorem normalizer_cycleSupport_range_small_of_inverting_kernel
       orderOf g = orderOf (r : P) :=
         Subgroup.orderOf_coe _
       _ = 3 := hrPOrder
-  have hgSupport : g.support.card = 18 := by
+  have hgSupport : g.supportFinset.card = 18 := by
     simpa only [g] using hrSupport
   have hBcard :
       Fintype.card

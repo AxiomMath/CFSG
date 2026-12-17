@@ -1,12 +1,12 @@
 module
 
 public import CFSG.Sporadic.HNSchreier.VectorData
-public import CFSG.Sporadic.HNSchreier.OrbitCheck
 public import CFSG.Sporadic.HN.F5Group
 import all CFSG.Blueprint.NativeSporadic
 import all CFSG.Sporadic.HN.F5Group
-public import Certificates.Certificate2102
 public import CFSG.Sporadic.Th.F2Spec
+import Certificates.Kernel.SporSch.HN.OrbCert
+public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
 
 public section
 
@@ -21,23 +21,15 @@ theorem hns_n : hnsData.n = nPts := rfl
 
 theorem hns_d : hnsData.d = 133 := rfl
 
-private theorem array_all_lt' {a : Array ℕ} {m : ℕ} (h : a.all (· < m) = true) :
-    ∀ i < a.size, a[i]! < m := by
-  intro i hi
-  rw [Array.all_eq_true] at h
-  have := h i hi
-  rw [getElem!_pos a i hi]
-  simpa using this
-
 theorem orbit_parts : BaseFacts hnsData ∧
     bfsOrderOK hnsData.n (hnsData.orbit ()).alpha (hnsData.orbit ()).beta = true := by
-  have h := orbit_cert
+  have h := CertificateChecks.KernelSporSch.HNXCert.hns_orbitCert
   unfold orbitCertChecks matrixChecks orbitChecks at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, and_assoc] at h
   obtain ⟨hd0, hd, heA, heB, hpA, hpB, horb, hks, has, hbs, hn, hiA, hiB, hQs, hQl, hbas,
     hbfs⟩ := h
   exact ⟨⟨hd0, hd, heA, heB, hpA, hpB, f5OrbitOK_facts horb, hks, has, hbs, hn, hiA, hiB, hQs,
-    array_all_lt' hQl, hbas⟩, hbfs⟩
+    F5.array_all_lt hQl, hbas⟩, hbfs⟩
 
 theorem hnsBase : BaseFacts hnsData := orbit_parts.1
 
@@ -294,3 +286,14 @@ theorem fam_hn_faithful_vector_orbit_action :
     rfl
 
 end CFSG.Sporadic.HNSchreier
+
+end
+
+namespace CFSG.KS.HNArr
+open CFSG.Sporadic.HNSchreier
+open CFSG.Sporadic.HNSchreier.Native
+open Matrix
+
+public theorem matJ_mul (g h : JH) : matJ (g * h) = matJ g * matJ h := rfl
+
+end CFSG.KS.HNArr

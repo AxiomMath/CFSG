@@ -109,10 +109,10 @@ theorem exists_chain_members_typed (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InC
   obtain ⟨J₁, hJ₁, hJ₁T⟩ := e.comp T₁ hT₁
   obtain ⟨N, hN, hNT⟩ := e.comp T₂ hT₂
   refine ⟨J₁, hJ₁, N, hN, ?_, ?_, ?_, ?_, ?_⟩
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hJ₁ hK hT₁ hJ₁T hKR).mpr c10)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hJ₁ hK hT₁ hJ₁T hKR).mpr c10)
   · exact e.pair_of_model hq hΩ hP1 hβ hJ₁ hβR hJ₁T hW₁
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN hK hT₂ hNT hKR).mpr c20)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN hβ hT₂ hNT hβR).mpr c21)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN hK hT₂ hNT hKR).mpr c20)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN hβ hT₂ hNT hβR).mpr c21)
   · exact e.pair_of_model hq hΩ hP1 hJ₁ hN hJ₁T hNT hW₂
 
 theorem twinYModel_minus_four_of_mod (h : p ^ f % 4 = 1) :

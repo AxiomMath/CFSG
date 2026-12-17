@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.Basic
 public import CFSG.HardMathSupport.Solomon.LocalBalance.BarAut
 public import CFSG.RankThree.PartTwo.Sec13.F135LastAct
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,12 +20,6 @@ variable {Ω : Type} [Group Ω]
     ↥(Subgroup.normalizer (S : Set Ω)) →* MulAut (PSimple p S) :=
   (CFSG.RankThree.PartTwo.Sec13.F135Last.centerQuotMulAut (PQuot p S)).comp (barAut p S)
 
-theorem mem_glaPPrimeCoreOf_iff' {p : ℕ} {S : Subgroup Ω} (x : ↥S) :
-    (x : Ω) ∈ GLAPPrimeCoreOf p S ↔ x ∈ GLAPPrimeCore p ↥S :=
-  ⟨fun ⟨c', hc', hv⟩ => by
-    have : c' = x := Subtype.ext hv
-    rwa [this] at hc', fun h => ⟨x, h, rfl⟩⟩
-
 theorem barAut_eq_one_iff_mem_centMod {p : ℕ} {S : Subgroup Ω} {g : Ω}
     (hg : g ∈ Subgroup.normalizer (S : Set Ω)) :
     barAut p S ⟨g, hg⟩ = 1 ↔ g ∈ centModSubgroup p S := by
@@ -36,7 +31,7 @@ theorem barAut_eq_one_iff_mem_centMod {p : ℕ} {S : Subgroup Ω} {g : Ω}
       φ (QuotientGroup.mk ⟨l⁻¹, hl'⟩)) h
     simp only [MulAut.one_apply, barAut_mk] at h1
     have h2 := QuotientGroup.eq.1 h1.symm
-    have hmem := (mem_glaPPrimeCoreOf_iff' (p := p) (S := S) _).2 h2
+    have hmem := (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff (p := p) (H := S) _).2 h2
     have e : ⁅l, g⁆ = (((⟨l⁻¹, hl'⟩ : ↥S)⁻¹ *
         S.normalizerMonoidHom ⟨g, hg⟩ ⟨l⁻¹, hl'⟩ : ↥S) : Ω) := by
       show ⁅l, g⁆ = (l⁻¹)⁻¹ * (g * l⁻¹ * g⁻¹)
@@ -55,13 +50,7 @@ theorem barAut_eq_one_iff_mem_centMod {p : ℕ} {S : Subgroup Ω} {g : Ω}
       rw [commutatorElement_def]
       group
     rw [e] at hc
-    exact (mem_glaPPrimeCoreOf_iff' _).1 hc
-
-theorem perfect_of_commutator_self_eq {S : Subgroup Ω} (hperf : ⁅S, S⁆ = S) :
-    commutator ↥S = ⊤ := by
-  apply Subgroup.map_injective S.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
-    hperf]
+    exact (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff _).1 hc
 
 theorem automorphism_eq_one_of_center_quot {Q : Type*} [Group Q] (hQ : commutator Q = ⊤)
     (σ : MulAut Q) (h : ∀ x : Q, x * (σ x)⁻¹ ∈ Subgroup.center Q) : σ = 1 := by
@@ -94,7 +83,7 @@ theorem simpleAct_eq_one_iff {p : ℕ} {S : Subgroup Ω} (hperf : ⁅S, S⁆ = S
   constructor
   · intro h
     have hQ : commutator (PQuot p S) = ⊤ := by
-      have hS := perfect_of_commutator_self_eq hperf
+      have hS := commutator_top_of_perfect hperf
       have h1 := Subgroup.map_commutator (⊤ : Subgroup ↥S) ⊤
         (QuotientGroup.mk' (GLAPPrimeCore p ↥S))
       rw [← commutator_def, hS, ← MonoidHom.range_eq_map,

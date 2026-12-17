@@ -65,7 +65,7 @@ theorem ggTBJ_maxRank_row_L
     hcfg.2.2.1.2.2.2.2.2.1
   have hJL : J ≤ L := hcomp.1.trans inf_le_left
   obtain ⟨L₀, _, _, n', Bm, S, π, coord, Bl, b, Jm, hb, hJm, ⟨θ⟩⟩ := hW
-  have hJ' : GGHasLabel labJ (↥Jm ⧸ Subgroup.center ↥Jm) := ggHasLabel_of_mulEquiv θ hJ
+  have hJ' : GGHasLabel labJ (↥Jm ⧸ Subgroup.center ↥Jm) := ggTP_hasLabel_of_mulEquiv θ hJ
   have hfield : labJ.n = n := ggE8_A8_field hJL hn hL hΛJ hJ htag hrank hdvd
   obtain ⟨hp3, hA, htwA⟩ :=
     hSign L₀ n' n p Bm S π coord Bl hp hp2 b hb Jm hJm labJ hΛJ hJ' htag hrank hfield
@@ -97,7 +97,7 @@ theorem ggTBJ_maxRank_row_K
   have hnb : GGNbr p B x D J y K := hH.2.2.2.2.1
   have hJK : J ≤ K := hI3 G p B x L D J hcfg.1 hcfg.2.2 y K hnb
   obtain ⟨L₀, _, _, n', Bm, S, π, coord, Bl, b, Jm, hb, hJm, ⟨θ⟩⟩ := hW
-  have hJ' : GGHasLabel labJ (↥Jm ⧸ Subgroup.center ↥Jm) := ggHasLabel_of_mulEquiv θ hJ
+  have hJ' : GGHasLabel labJ (↥Jm ⧸ Subgroup.center ↥Jm) := ggTP_hasLabel_of_mulEquiv θ hJ
   have hfield : labJ.n = n := ggE8_A8_field hJK hn hK hΛJ hJ htag hrank hdvd
   obtain ⟨hp3, hA, htwA⟩ :=
     hSign L₀ n' n p Bm S π coord Bl hp hp2 b hb Jm hJm labJ hΛJ hJ' htag hrank hfield

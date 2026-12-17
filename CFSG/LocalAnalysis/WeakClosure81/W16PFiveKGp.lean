@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveKGpAutD
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312K
 public import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.LargeExtraspecial.S8DimB
+import CFSG.Shared.GH74.Uniqueness.Bender.Models
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -114,7 +118,7 @@ theorem Shape166.odd_card_center (_hY : IsElemAbelian 2 Y)
     rw [← hcardY, ← Subgroup.card_top (G := X)]
     exact Subgroup.card_dvd_of_le le_top
   rcases hcase with ⟨hn1, hPSL | hSz | hPSU⟩ | ⟨hn1, hsup, p, hp, hO⟩
-  · have hsimple := CFSG.QuasithinUnique.Unc25G2.A312Sub.isSimpleGroup_of_stated hPSL
+  · have hsimple := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hPSL
     have hcenter : Subgroup.center X = ⊥ := by
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
       · exact h
@@ -155,7 +159,7 @@ private theorem card_eq_two_mul_oddCore {X : Type} [Group X] [Finite X] {Y : Sub
     (hsup : Y ⊔ fusionOddCore X = ⊤) (hcardY : Nat.card Y = 2)
     (hYO : Y ⊓ fusionOddCore X = ⊥) :
     Nat.card X = 2 * Nat.card (fusionOddCore X) := by
-  have h := CFSG.LargeExtraspecial.S8.card_sup_mul_card_inf_of_normal' (fusionOddCore X) Y
+  have h := RankThree.PartTwo.KFacts.KF430ONProof.card_sup_inf_of_normal (fusionOddCore X) Y
   rw [show fusionOddCore X ⊔ Y = Y ⊔ fusionOddCore X from sup_comm _ _, hsup,
     Subgroup.card_top, inf_comm, hYO, Subgroup.card_bot, mul_one, hcardY] at h
   omega
@@ -233,7 +237,7 @@ private theorem conj_inf_normalizer_eq_bot_of_index_two {X : Type} [Group X] [Fi
       · rw [Subgroup.zpowers_le]; exact hu.2
       · rw [Nat.card_zpowers, hordY, hcardK]
     exact hx (by rw [← hzpK', hzpY])
-  have hprod := CFSG.LargeExtraspecial.S8.card_sup_mul_card_inf_of_le_normalizer' hKle
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hKle
   rw [hinf, Subgroup.card_bot, mul_one, hcardY, hcardK] at hprod
   norm_num at hprod
   have hdvd4 : 4 ∣ Nat.card X := by
@@ -264,7 +268,7 @@ theorem Shape166.conj_inf_normalizer_eq_bot_of_isPSL
   have hSY : (S : Subgroup X) = Y :=
     (Subgroup.eq_of_le_of_card_ge hYS (by rw [hcardY, hScard])).symm
   have hSW : (S : Subgroup X) ≤ normalizer (W : Set X) :=
-    le_normalizer_of_commute fun a ha b hb => by
+    le_normalizer_of_elementwise_commute fun a ha b hb => by
       have haY : a ∈ Y := hSY ▸ hWY ha
       have hbY : b ∈ Y := hSY ▸ hb
       exact congrArg Subtype.val (hY.1.is_comm.comm ⟨a, haY⟩ ⟨b, hbY⟩)
@@ -322,7 +326,7 @@ theorem Shape166.conj_inf_normalizer_eq_bot_of_isSz
   have hYrootEq : Y = rootCenter (S : Subgroup X) :=
     Subgroup.eq_of_le_of_card_ge hYroot (by rw [hcardY, hc.card_center])
   have hSW : (S : Subgroup X) ≤ normalizer (W : Set X) := by
-    refine le_normalizer_of_commute fun a ha b hb => ?_
+    refine le_normalizer_of_elementwise_commute fun a ha b hb => ?_
     have haZ : a ∈ rootCenter (S : Subgroup X) := by
       rw [← hYrootEq]
       exact hWY ha
@@ -415,7 +419,7 @@ theorem Shape166.exists_conj_ne (hY : IsElemAbelian 2 Y)
     rw [← Subgroup.card_top (G := X), ← hYtop, hcardY]
   rcases hcase with ⟨hn1, hPSL | hSz | hPSU⟩ | ⟨hn1, hsup, p, hp, hO⟩
   · exact false_of_isSimpleGroup_of_isMulCommutative
-      (CFSG.QuasithinUnique.Unc25G2.A312Sub.isSimpleGroup_of_stated hPSL) hcomm hn1 hcardX
+      (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hPSL) hcomm hn1 hcardX
   · exact false_of_isSimpleGroup_of_isMulCommutative
       (isSimpleGroup_of_isSz hSz) hcomm hn1 hcardX
   · have : IsMulCommutative X := hcomm

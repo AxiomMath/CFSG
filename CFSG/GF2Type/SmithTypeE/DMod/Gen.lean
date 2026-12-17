@@ -13,11 +13,6 @@ namespace CFSG.GF2Type.SmithTypeE.DMod
 open CFSG.SmithD6 CFSG.RankThree.OrthogonalInvolutions CFSG.LargeExtraspecial
 open CFSG.ClassicalGroups.Orthogonal (eichler eichler_mul)
 
-theorem splitCheck_holds {p w : ℕ} (hp : p < 4096) (hp0 : p ≠ 0)
-    (hpq : qf p = false) (hw : w < 4096) (hpw : bf p w = false) (hwq : qf w = true) :
-    ∃ s < 4096, s ≠ 0 ∧ qf s = false ∧ bf p s = false ∧ bf w s = true :=
-  Certificates.certificate38704 p w hp hp0 hpq hw hpw hwq
-
 theorem split12 {p w : V12} (hp0 : p ≠ 0) (hqp : q12 p = 0)
     (hpw : B12 p w = 0) (hqw : q12 w = 1) :
     ∃ s : V12, q12 s = 0 ∧ B12 p s = 0 ∧ B12 w s = 1 := by
@@ -33,7 +28,7 @@ theorem split12 {p w : V12} (hp0 : p ≠ 0) (hqp : q12 p = 0)
     cases hq : qf (enc12 w)
     · rw [hq] at this; simp [bit] at this
     · rfl
-  obtain ⟨s, -, -, hqs, hs1, hs2⟩ := splitCheck_holds ha4 ha0 hqa (enc12_lt w) hbf hqb
+  obtain ⟨s, -, -, hqs, hs1, hs2⟩ := CertificateChecks.SmithD6T2.split_codes ha4 ha0 hqa (enc12_lt w) hbf hqb
   refine ⟨dec12 s, ?_, ?_, ?_⟩
   · have := q12_dec12 s
     rw [hqs] at this

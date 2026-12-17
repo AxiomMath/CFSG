@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67N2
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,19 +11,6 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm1.CF67S
 open Subgroup CFSG CFSG.ComponentClassification.OuterAutomorphisms
 
 section Basic
-
-theorem conj_injective_of_center_bot {Y : Type*} [Group Y] (hcenter : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmem : g ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have := congrArg (fun φ : MulAut Y => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.mp this).symm
-  rw [hcenter] at hmem
-  exact Subgroup.mem_bot.mp hmem
 
 theorem card_mulAut_eq_outer_mul {Y : Type} [Group Y] [Finite Y] (hcenter : Subgroup.center Y = ⊥) :
     Nat.card (MulAut Y) = Nat.card (Outer Y) * Nat.card Y := by

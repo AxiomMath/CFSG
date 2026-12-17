@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoBaumPower
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P218d
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Shared
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -15,9 +17,8 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (projUnipotent proj)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (gsp conjSp fieldSp conjAut fieldAut
   conjAut_proj fieldAut_proj proj_surjective)
 open CFSG.Quasithin.H13.L32A.C.SkPf (sp4T fieldAut_sp4T map_std_sp4 sp4_comm_mem sp4T_range_le
-  mem_normalizer_of_map_conj_eq map_mul_eq map_inv_eq mul_conj_mul_inv
-  isSylowTwoOf_projUnipotent_two normalizer_map isSylowTwoOf_map_symm)
-open CFSG.LocalAnalysis.UniquenessCase.UC22 (uc22pwlie_ringEquiv_pow uc22p218c_normalizer_le_sup
+  map_mul_eq isSylowTwoOf_map_symm)
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (uc22p218c_normalizer_le_sup
   uc22p218d_mul_pow_mul_inv_mem)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (proj_bijective_of_charTwo)
 
@@ -40,11 +41,11 @@ private theorem exists_pow_mul_inv_mem_of_conj_fieldAut_projUnipotent {K : Type}
     ∃ k : ℕ, ∀ b ∈ normalizer ((projUnipotent 2 K : Subgroup (StatedProj (StatedSp 2 K))) :
         Set (StatedProj (StatedSp 2 K))),
       (MulAut.conj y * fieldAut 2 K σ) b * (b ^ k)⁻¹ ∈ projUnipotent 2 K := by
-  obtain ⟨i, hi⟩ := uc22pwlie_ringEquiv_pow σ
+  obtain ⟨i, hi⟩ := exists_frob_pow σ
   have hy : y ∈ normalizer ((projUnipotent 2 K : Subgroup (StatedProj (StatedSp 2 K))) :
       Set (StatedProj (StatedSp 2 K))) := by
-    apply mem_normalizer_of_map_conj_eq
-    have h1 := map_mul_eq hα (map_inv_eq (map_std_sp4 σ 0))
+    apply mem_normalizer_of_map_conj_eq_self
+    have h1 := map_mul_eq hα (r872_map_inv_of_map_eq_self (map_std_sp4 σ 0))
     rw [pow_zero, mul_one] at h1
     rwa [mul_inv_cancel_right] at h1
   have hfield : ∀ u : Fin 2 → Kˣ,
@@ -96,7 +97,7 @@ private theorem exists_pow_mul_inv_mem_of_conj_fieldAut {K : Type} [Field K] [Fi
   refine exists_pow_action_of_isSylowTwoOf
     (fun α : MulAut (StatedProj (StatedSp 2 K)) =>
       ∃ (y : StatedProj (StatedSp 2 K)) (σ : K ≃+* K), α = MulAut.conj y * fieldAut 2 K σ)
-    ?_ isSylowTwoOf_projUnipotent_two ?_ hU ⟨y, σ, rfl⟩ hα
+    ?_ ASVolI.burnsideAut_c5Sp4_isSylow ?_ hU ⟨y, σ, rfl⟩ hα
   · rintro α ⟨y, σ, rfl⟩ g
     refine ⟨g⁻¹ * y * fieldAut 2 K σ g, σ, ?_⟩
     have h1 : fieldAut 2 K σ * MulAut.conj g =
@@ -152,7 +153,7 @@ theorem exists_pow_mul_inv_mem_of_conjSp_fieldSp {K : Type} [Field K] [Finite K]
   refine ⟨k, fun b hb => ?_⟩
   have hb' : Pj b ∈ normalizer ((U.map Pj.toMonoidHom : Subgroup
       (StatedProj (StatedSp 2 K))) : Set (StatedProj (StatedSp 2 K))) := by
-    rw [normalizer_map]
+    rw [WeakClosure81.w183finSp44Pair_normalizer_map]
     exact mem_map_of_mem Pj.toMonoidHom hb
   have h1 : (MulAut.congr Pj β) (Pj b) * (Pj b ^ k)⁻¹ ∈ U.map Pj.toMonoidHom := by
     rw [hβ]

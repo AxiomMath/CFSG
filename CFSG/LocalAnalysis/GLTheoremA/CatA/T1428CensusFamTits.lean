@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusFamTools
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusFamRed
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
 
 public section
 
@@ -41,7 +43,7 @@ theorem censusBodyTits : CensusBodyTits := by
   obtain ⟨-, hcard⟩ := card_of_catalogIs_isL2n_of_ne_two hr2 hL1
   have hS : Nat.card (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.tits, hv⟩).Group = orderTits :=
     CatDistinct.ctx_holds.bridge ⟨.tits, hv⟩ _ ⟨MulEquiv.refl _⟩
-  have hdvd := card_quot_center_dvd_card J₁
+  have hdvd := fstd_cq_dvd_card J₁
   rw [hcard, hS] at hdvd
   exact not_dvd_orderTits hr hr1 hdvd
 

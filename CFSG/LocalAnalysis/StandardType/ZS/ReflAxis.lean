@@ -6,18 +6,11 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcInvolutionCharpo
 public import TauCeti.Algebra.Module.Submodule.Ker
 import TauCeti.LinearAlgebra.Dual.Lemmas
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
 
 public section
 
 namespace CFSG.StandardType.ZS
-
-theorem eq_zero_of_eq_neg {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
-    (h2 : (2 : K) ≠ 0) {v : E} (h : v = -v) : v = 0 := by
-  have hsum : (2 : K) • v = 0 := by
-    rw [two_smul]
-    nth_rewrite 2 [h]
-    exact add_neg_cancel v
-  exact (smul_eq_zero.mp hsum).resolve_left h2
 
 theorem eq_sup_inf_ker_sub_one_ker_add_one {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
     (h2 : (2 : K) ≠ 0) {t : E ≃ₗ[K] E} (ht : t * t = 1) {X : Submodule K E}

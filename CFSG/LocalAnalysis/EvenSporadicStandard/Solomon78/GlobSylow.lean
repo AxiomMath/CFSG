@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSquareFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.SylowFour
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,20 +25,12 @@ theorem card_le_two_pow_of_isPGroup {K H : Subgroup G} (hH : IsPGroup 2 H) (hHK 
   rw [hn]
   exact Nat.pow_le_pow_right (by norm_num) hle
 
-omit [Finite G] in
-theorem isPGroup_two_zpowers {v : G} (hv2 : v * v = 1) : IsPGroup 2 (zpowers v) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : orderOf v ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hv2)
-  rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h]; rfl)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; rfl)
-
 theorem mem_of_commute_sylow {K Q : Subgroup G} (hQK : Q ≤ K)
     (hQ : Nat.card Q = 2 ^ (Nat.card K).factorization 2) {v : G} (hv : v ∈ K)
     (hv2 : v * v = 1) (hc : ∀ q ∈ Q, q * v = v * q) : v ∈ Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQp : IsPGroup 2 Q := IsPGroup.of_card hQ
-  have hvp := isPGroup_two_zpowers hv2
+  have hvp := isPGroup_zpowers_of_mul_self hv2
   have hQc : Q ≤ centralizer (zpowers v : Set G) := by
     intro q hq
     rw [mem_centralizer_iff]
@@ -184,12 +178,12 @@ theorem SquareFacts.dichotomy {K S : Subgroup G} {u d v : G} (h : SquareFacts K 
   have hv2 : v * v = 1 := by rw [← pow_two]; exact hv2'
   have hvu : v ≠ u := by
     rintro rfl
-    exact hvZ (mem_center_map_iff.2 ⟨h.u_mem, fun k hk => (h.u_central k hk).symm⟩)
+    exact hvZ (mem_map_center_iff_ch615.2 ⟨h.u_mem, fun k hk => (h.u_central k hk).symm⟩)
   have hdcand : d ∈ vCandidates K u := by
     refine ⟨by rw [huK]; exact h.d_mem, ?_,
       orderOf_eq_prime (by rw [pow_two]; exact h.d_sq) h.d_ne_one⟩
     intro hz
-    obtain ⟨-, hzc⟩ := mem_center_map_iff.1 hz
+    obtain ⟨-, hzc⟩ := mem_map_center_iff_ch615.1 hz
     rcases h.central_inv d h.d_mem h.d_sq hzc with h1 | h1
     · exact h.d_ne_one h1
     · exact h.d_ne_u h1

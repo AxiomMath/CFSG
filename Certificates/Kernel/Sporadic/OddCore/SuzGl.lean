@@ -10,6 +10,10 @@ public import Certificates.Kernel.Sporadic.OddCore.SuzGlI2
 public import Certificates.Kernel.Sporadic.OddCore.SuzGlI3
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -40,8 +44,6 @@ local notation "g7" => pg 7 (mask 7)
 
 theorem kT0 : Nat.beq (T 0) Id = true := by quickRfl
 
-theorem kTG : allN 4 (fun i => Nat.beq (T (Nat.succ i)) (SuzC1ET.G i)) = true := by quickRfl
-
 theorem kTT1 : Nat.beq (T 45) (SuzInvT1.F 0) = true := by quickRfl
 
 theorem kTau1 : Nat.beq (fpT (pgk (pc (pc (SuzMGG 4) (T 53)) (SuzMGG 4)) 0)) 57 = true := by
@@ -59,10 +61,10 @@ theorem negNA : Bool.not (Nat.beq (fpT (pgk (pc (pc (SuzGlN 0) (T 1)) (SuzGlNI 0
 
 theorem idx_prod : (allBelow 64 fun a => allBelow 64 fun b =>
     decide (mulP a b < 64) && ttabs[mulP a b]! == comp 1782 ttabs[a]! ttabs[b]!) = true := by
-  refine allBelow_of fun a ha => allBelow_of fun b hb => ?_
+  refine CFSG.KD.LQT.TA.allBelow_of fun a ha => CFSG.KD.LQT.TA.allBelow_of fun b hb => ?_
   have h : strictB (mulK a b) (fun m => bAnd(Nat.blt m 64, Nat.beq (T m) (pc (T a) (T b)))) =
       true := allN_spec (idxSlAll a ha) b hb
-  rw [strictB_app'] at h
+  rw [CFSG.KC.C690.gcSB] at h
   obtain ⟨hm, he⟩ := (bAnd_iff _ _).1 h
   have hm' : mulK a b < 64 := Eq.mp Nat.blt_eq hm
   rw [mulP_eq, beqP (pTT hm') (pc' (pTT ha) (pTT hb)), he]
@@ -76,12 +78,12 @@ theorem tf_id : tFound (idTab 1782) = true := by
 theorem tPos_gen {i : Nat} (hi : i < 4) : tPos t0Tabs[i]! = i + 1 := by
   have h := gP_eq i
   unfold gP gK at h
-  rw [blt_t hi] at h
+  rw [CFSG.blt_t hi] at h
   exact h
 
 theorem tf_gen {i : Nat} (hi : i < 4) : tFound t0Tabs[i]! = true := by
   unfold tFound
-  rw [tPos_gen hi, beqP (pTT (by omega)) (pT0 hi), allN_spec kTG i hi]
+  rw [tPos_gen hi, beqP (pTT (by omega)) (pT0 hi), allN_spec CertificateChecks.KernelSpor.SuzGl.kTG' i hi]
   simp only [decide_eq_true (show i + 1 < 64 by omega), Bool.true_and]
 
 theorem tf_t1 : tFound tTab = true := by
@@ -90,7 +92,7 @@ theorem tf_t1 : tFound tTab = true := by
   rfl
 
 theorem idxCheck_true : idxCheck = true := by
-  have hg : (allBelow 4 fun i => tFound t0Tabs[i]!) = true := allBelow_of fun i hi => tf_gen hi
+  have hg : (allBelow 4 fun i => tFound t0Tabs[i]!) = true := CFSG.KD.LQT.TA.allBelow_of fun i hi => tf_gen hi
   unfold idxCheck
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨idx_prod, tf_id⟩, ?_⟩, hg⟩, tf_t1⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩,
@@ -101,7 +103,7 @@ theorem idxCheck_true : idxCheck = true := by
 
 theorem thetaCheck_true : thetaCheck = true := by
   unfold thetaCheck
-  refine allBelow_of fun i hi => ?_
+  refine CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_
   have hθ := qTh hi
   have hθi := qThI hi
   have hk := (bAnd_iff _ _).1 (allN_spec kThT i hi)
@@ -110,18 +112,18 @@ theorem thetaCheck_true : thetaCheck = true := by
   have hk4 := (bAnd_iff _ _).1 hk3.2
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
-  · rw [hθi.1, CFSG.KS.PEnum.unpack_size]
+  · rw [hθi.1, SporSch.RuOrbKS.unpack_sizeR]
     rfl
   · rw [beqQ (qc' hθi hθ) qId]
     exact hk4.2
-  · refine allBelow_of fun k hk => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_
     have h := allN_spec (allN_spec kTh i hi) k hk
-    rw [strictB_app'] at h
+    rw [CFSG.KC.C690.gcSB] at h
     obtain ⟨hj, he⟩ := (bAnd_iff _ _).1 h
     have hj' : g7 (SuzGlP i) k < 64 := Eq.mp Nat.blt_eq hj
     have e : thK i k = g7 (SuzGlP i) k := by
       unfold thK
-      rw [blt_t hi, blt_t hk]
+      rw [CFSG.blt_t hi, CFSG.blt_t hk]
     rw [th_eq, e]
     unfold conjTab
     have he' : Nat.beq (SuzGlR (g7 (SuzGlP i) k))
@@ -130,10 +132,10 @@ theorem thetaCheck_true : thetaCheck = true := by
       exact Nat.beq_refl _
     rw [beqQ (qR hj') (qc' (qc' hθ (qR hk)) hθi), he']
     simp [hj']
-  · refine allBelow_of fun k hk => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_
     rw [thI_eq, th_eq]
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec (allN_spec kThPQ i hi) k hk)
-    rw [nat_beq, h2]
+    rw [CFSG.KC.NatBuckets.beqN, h2]
     simp [Eq.mp Nat.blt_eq h1]
 
 theorem autCheck_true : autCheck = true := by
@@ -160,14 +162,14 @@ theorem y0_get (X m i : Nat) : ((y0Tabs[X]!)[m]!)[i]! = y0K X m i := by
   by_cases hX : X < 2
   · by_cases hm : m < 64
     · by_cases hi : i < 1782
-      · rw [(pY hX hm).1, unpack_getElem! hi, blt_t hX, blt_t hm, blt_t hi]
+      · rw [(pY hX hm).1, SporSch.unpack_getT hi, CFSG.blt_t hX, CFSG.blt_t hm, CFSG.blt_t hi]
         rfl
-      · rw [(pY hX hm).1, getElem!_neg _ _ (by rw [CFSG.KS.PEnum.unpack_size]; exact hi),
-          blt_t hX, blt_t hm, blt_f hi]
+      · rw [(pY hX hm).1, getElem!_neg _ _ (by rw [SporSch.RuOrbKS.unpack_sizeR]; exact hi),
+          CFSG.blt_t hX, CFSG.blt_t hm, CFSG.blt_false hi]
         rfl
-    · rw [getElem!_neg (y0Tabs[X]!) m (by rw [y0_size hX]; exact hm), blt_t hX, blt_f hm]
+    · rw [getElem!_neg (y0Tabs[X]!) m (by rw [y0_size hX]; exact hm), CFSG.blt_t hX, CFSG.blt_false hm]
       rfl
-  · rw [getElem!_neg y0Tabs X (by simp [y0Tabs]; omega), blt_f hX]
+  · rw [getElem!_neg y0Tabs X (by simp [y0Tabs]; omega), CFSG.blt_false hX]
     rfl
 
 theorem radIdx_scatter (X : Nat) :
@@ -182,18 +184,18 @@ theorem radIdx_eq (X e : Nat) : (radIdxs[X]!)[e]! = radIdxK X e := by
   by_cases hX : X < 2
   · have e1 : radIdxs[X]! = radIdx X := by
       interval_cases X
-      · rw [radIdxs, arr2_get0]
-      · rw [radIdxs, arr2_get1]
+      · rw [radIdxs, CFSG.arr2_get0]
+      · rw [radIdxs, CFSG.arr2_get1]
     have hs : (rads[X]!).size = 16 := by
       rw [rads_get hX]
       exact Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 (allN_spec kRad X hX)).1
-    rw [e1, radIdx_scatter, blt_t hX]
+    rw [e1, radIdx_scatter, CFSG.blt_t hX]
     by_cases he : e < 64
-    · rw [(scatter_get _ _ _ _).2 e he, blt_t he, hs]
+    · rw [(scatter_get _ _ _ _).2 e he, CFSG.blt_t he, hs]
       exact fpL_congr fun j _ => by rw [rads_get hX]; rfl
-    · rw [getElem!_neg _ _ (by rw [(scatter_get _ _ _ _).1]; exact he), blt_f he]
+    · rw [getElem!_neg _ _ (by rw [(scatter_get _ _ _ _).1]; exact he), CFSG.blt_false he]
       rfl
-  · rw [getElem!_neg radIdxs X (by simp [radIdxs]; omega), blt_f hX]
+  · rw [getElem!_neg radIdxs X (by simp [radIdxs]; omega), CFSG.blt_false hX]
     rfl
 
 theorem radOK_true {X : Nat} (hX : X < 2) : radOK X = true := by
@@ -209,7 +211,7 @@ theorem radOK_true {X : Nat} (hX : X < 2) : radOK X = true := by
     have h2 := (bAnd_iff _ _).1 ((bAnd_iff _ _).1 h.2).2
     rw [beqP (pc' (pWI hX) (pW hX)) pId']
     exact h2.2
-  · refine allBelow_of fun p hp => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun p hp => ?_
     obtain ⟨h1, h2⟩ := cA_conj hX hp
     rw [cA_eq, h2]
     simp [h1]
@@ -217,15 +219,15 @@ theorem radOK_true {X : Nat} (hX : X < 2) : radOK X = true := by
   · interval_cases X <;> simp only [rads_eq, inRad, radIdx_eq, zI_eq] <;> quickRfl
 
 theorem fix_part : (allBelow 1782 fun i => (w0T[i]! == i) == (r1T[i]! == i)) = true := by
-  refine allBelow_of fun i hi => ?_
+  refine CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_
   have h := allN_spec kFixW i hi
-  rw [pw0.1, pr1.1, unpack_getElem! hi, unpack_getElem! hi, nat_beq, nat_beq]
+  rw [pw0.1, pr1.1, SporSch.unpack_getT hi, SporSch.unpack_getT hi, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN]
   revert h
   cases Nat.beq (pgk (SuzTwG 6) i) i <;> cases Nat.beq (pgk (SuzC1BT 11) i) i <;> decide
 
 theorem nInv_part : (allBelow 4 fun l => (nInvs[l]!).size == 1782 &&
     comp 1782 nInvs[l]! nTabs[l]! == idTab 1782) = true := by
-  refine allBelow_of fun l hl => ?_
+  refine CFSG.KD.LQT.TA.allBelow_of fun l hl => ?_
   have h := kN
   simp only [Bool.and_eq_true] at h
   have h' := (bAnd_iff _ _).1 ((bAnd_iff _ _).1 (allN_spec h.2 l hl)).2

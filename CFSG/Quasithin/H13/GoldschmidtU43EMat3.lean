@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43EMat2
 public import CFSG.Quasithin.H13.GoldschmidtU43ENorm1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -43,20 +44,15 @@ variable [Finite G] {z : G} {S : JWSetup z}
     group)
 
 omit [Finite G] in
-theorem conj_eq_of_comm {a n : G} (h : a * n = n * a) : n * a * n⁻¹ = a := by
-  rw [mul_inv_eq_iff_eq_mul]
-  exact h.symm
-
-omit [Finite G] in
-theorem conj_z_sigG (S : JWSetup z) : z * S.sigG * z⁻¹ = S.sigG := conj_eq_of_comm S.sigG_comm_z
+theorem conj_z_sigG (S : JWSetup z) : z * S.sigG * z⁻¹ = S.sigG := conj_eq_of_comm' S.sigG_comm_z
 
 omit [Finite G] in
 theorem conj_z_sigp (S : JWSetup z) : z * S.sigp * z⁻¹ = S.sigp :=
-  conj_eq_of_comm (z_comm_H (S.σ₁ * S.σ₂⁻¹))
+  conj_eq_of_comm' (z_comm_H (S.σ₁ * S.σ₂⁻¹))
 
 omit [Finite G] in
 theorem conj_u_sigG (S : JWSetup z) : (S.u : G) * S.sigG * (S.u : G)⁻¹ = S.sigG :=
-  conj_eq_of_comm S.sigG_comm_u
+  conj_eq_of_comm' S.sigG_comm_u
 
 omit [Finite G] in
 theorem conj_u_sigp (S : JWSetup z) : (S.u : G) * S.sigp * (S.u : G)⁻¹ = S.sigp⁻¹ := by
@@ -73,13 +69,13 @@ theorem conj_u_sigp (S : JWSetup z) : (S.u : G) * S.sigp * (S.u : G)⁻¹ = S.si
   exact congrArg Subtype.val h
 
 theorem conj_u_rho (S : JWSetup z) (r : S.Rho) : (S.u : G) * r.ρ * (S.u : G)⁻¹ = r.ρ :=
-  conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp r.mem.2)
+  conj_eq_of_comm' (Subgroup.mem_centralizer_singleton_iff.mp r.mem.2)
 
 theorem conj_u_rho2 (S : JWSetup z) (r : S.Rho) :
     (S.u : G) * S.rho2 r.ρ * (S.u : G)⁻¹ = (S.rho2 r.ρ)⁻¹ := by
   have h : S.rho2 r.ρ * (z * (S.u : G)) = (z * (S.u : G)) * S.rho2 r.ρ :=
     Subgroup.mem_centralizer_singleton_iff.mp (S.rho2_mem_T2 r.mem).2
-  have h1 : (z * (S.u : G)) * S.rho2 r.ρ * (z * (S.u : G))⁻¹ = S.rho2 r.ρ := conj_eq_of_comm h
+  have h1 : (z * (S.u : G)) * S.rho2 r.ρ * (z * (S.u : G))⁻¹ = S.rho2 r.ρ := conj_eq_of_comm' h
   have h2 : (S.u : G) * S.rho2 r.ρ * (S.u : G)⁻¹ =
       z⁻¹ * ((z * (S.u : G)) * S.rho2 r.ρ * (z * (S.u : G))⁻¹) * z := by group
   rw [h2, h1]

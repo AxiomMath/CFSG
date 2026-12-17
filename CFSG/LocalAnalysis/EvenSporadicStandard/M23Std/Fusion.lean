@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.HomReduction
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.SylowFusion
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -42,16 +43,6 @@ section Basic
 
 variable {L : Subgroup G} {z t : G}
 
-theorem mem_zpowers_involution {z : G} (hz : z * z = 1) {b : G} (hb : b ∈ zpowers z) :
-    b = 1 ∨ b = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  have hz2 : z ^ 2 = 1 := by rw [pow_two]; exact hz
-  have : z ^ k = z ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul]
-    rw [show z ^ (2 : ℤ) = 1 by exact_mod_cast hz2, one_zpow, mul_one]
-  rw [this]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h0 <;> simp [h0]
-
 end Basic
 
 section Main
@@ -82,7 +73,7 @@ theorem disjoint_zpowers (h : OneClassData L z t) {S : Subgroup G} (hS : S ≤ L
     Disjoint S (zpowers z) := by
   rw [Subgroup.disjoint_def]
   intro x hxS hxz
-  rcases mem_zpowers_involution h.z_mul_self hxz with rfl | rfl
+  rcases zpowers_cases h.z_mul_self hxz with rfl | rfl
   · rfl
   · exact absurd (hS hxS) h.z_not_mem
 
@@ -193,7 +184,7 @@ theorem n_conj_t [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b
     rw [hbc u hu, ← mul_assoc] at h2
     exact mul_right_cancel h2
   have ht1 := h.t_ne_one
-  rcases mem_zpowers_involution h.z_mul_self hb with hb1 | hbz
+  rcases zpowers_cases h.z_mul_self hb with hb1 | hbz
   · rcases D.T1_center a ha hacomm with ha1 | hat
     · exfalso
       rw [hb1, ha1, one_mul] at hy
@@ -224,7 +215,7 @@ theorem conj_involution_mem_T1 [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : 
   have hy2 : (n * a * n⁻¹) * (n * a * n⁻¹) = 1 := by
     calc (n * a * n⁻¹) * (n * a * n⁻¹) = n * (a * a) * n⁻¹ := by group
       _ = 1 := by rw [ha2]; group
-  rcases mem_zpowers_involution h.z_mul_self hc with hc1 | hcz
+  rcases zpowers_cases h.z_mul_self hc with hc1 | hcz
   · rw [hy, hc1, mul_one]
     exact hb
   · exfalso
@@ -427,3 +418,48 @@ end Main
 
 
 end CFSG.EvenSporadicStandard.M23Std
+
+end
+
+namespace CFSG.EvenSporadicStandard.M22Std
+open Subgroup
+open CFSG.EvenSporadicStandard.M23Std
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem elemAb_sup_zpowers_aux {y : G} (hy2 : y * y = 1) {A : Subgroup G}
+    (hA : A ≤ centralizer ({y} : Set G)) (hc : ∀ x ∈ A, ∀ x' ∈ A, x * x' = x' * x)
+    (hs : ∀ x ∈ A, x * x = 1) :
+    (∀ x ∈ A ⊔ zpowers y, ∀ x' ∈ A ⊔ zpowers y, x * x' = x' * x) ∧
+      ∀ x ∈ A ⊔ zpowers y, x * x = 1 := by
+  have hz : zpowers y ≤ centralizer (A : Set G) := by
+    rw [Subgroup.zpowers_le]
+    exact mem_centralizer_iff.2 fun a ha => mem_centralizer_singleton_iff.1 (hA ha)
+  have hbc : ∀ b ∈ zpowers y, ∀ a ∈ A, a * b = b * a := fun b hb a ha =>
+    mem_centralizer_iff.1 (hz hb) a ha
+  have hbb : ∀ b ∈ zpowers y, b = 1 ∨ b = y := fun b hb => zpowers_cases hy2 hb
+  have hcom : ∀ b ∈ zpowers y, ∀ b' ∈ zpowers y, b * b' = b' * b := fun b hb b' hb' => by
+    rcases hbb b hb with rfl | rfl <;> rcases hbb b' hb' with rfl | rfl <;> simp
+  have hsq : ∀ b ∈ zpowers y, b * b = 1 := fun b hb => by
+    rcases hbb b hb with rfl | rfl
+    · simp
+    · exact hy2
+  constructor
+  · intro x hx x' hx'
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hz hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hz hx'
+    calc a * b * (a' * b') = a * (b * a') * b' := by simp only [mul_assoc]
+      _ = a * (a' * b) * b' := by rw [hbc b hb a' ha']
+      _ = (a * a') * (b * b') := by simp only [mul_assoc]
+      _ = (a' * a) * (b' * b) := by rw [hc a ha a' ha', hcom b hb b' hb']
+      _ = a' * (a * b') * b := by simp only [mul_assoc]
+      _ = a' * (b' * a) * b := by rw [hbc b' hb' a ha]
+      _ = a' * b' * (a * b) := by simp only [mul_assoc]
+  · intro x hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hz hx
+    calc a * b * (a * b) = a * (b * a) * b := by simp only [mul_assoc]
+      _ = a * (a * b) * b := by rw [hbc b hb a ha]
+      _ = (a * a) * (b * b) := by simp only [mul_assoc]
+      _ = 1 := by rw [hs a ha, hsq b hb, mul_one]
+
+end CFSG.EvenSporadicStandard.M22Std

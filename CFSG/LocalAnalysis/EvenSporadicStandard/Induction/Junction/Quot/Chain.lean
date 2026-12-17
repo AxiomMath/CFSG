@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Quot.In
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.PGroups
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Links
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Quot.Link5a
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem lift_links (hMq : CFSG.IsQuasisimple ↥M)
   have hMp : ⁅M, M⁆ = M := Subgroup.isPerfect_iff.1 hMq.1
   have hKq : CFSG.IsQuasisimple ↥K := hKV.isQuasisimple
   have hKp : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.1 hKq.1
-  have hKmap : ⁅K.map (cq M), K.map (cq M)⁆ = K.map (cq M) := commutator_map_of_perfect _ hKp
+  have hKmap : ⁅K.map (cq M), K.map (cq M)⁆ = K.map (cq M) := map_perfect _ hKp
   have hKMq : K.map (cq M) ≤ M.map (cq M) := Subgroup.map_mono hKM
   have hTk : T ≤ (cq M).ker := fun x hx => (mem_ker_cq M).2 (hTM hx)
   have hsel : ∀ i, ∃ (Ti : Subgroup G) (si : G), 1 ≤ i → i ≤ n →
@@ -129,7 +130,7 @@ theorem lift_links (hMq : CFSG.IsQuasisimple ↥M)
   ·
     show lf M (Lq n) = M
     rw [hlast]
-    have hMmap : ⁅M.map (cq M), M.map (cq M)⁆ = M.map (cq M) := commutator_map_of_perfect _ hMp
+    have hMmap : ⁅M.map (cq M), M.map (cq M)⁆ = M.map (cq M) := map_perfect _ hMp
     refine eq_of_map_eq_cq M (lf_le M _) le_rfl (commutator_lf M hMmap le_rfl) hMp ?_
     rw [map_lf M hMmap le_rfl]
   · intro i hi1 hi

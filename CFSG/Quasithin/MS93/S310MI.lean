@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S310MQ
 public import CFSG.Quasithin.MS93.S5B58A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -85,7 +87,7 @@ theorem exists_mem_mul_qv (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
       (S5.uSub h.le L ρ) ≤ 2 ^ k)
     (hZ : 2 ^ k ≤ (Qv _ ρ).relIndex Z) {x : (puAmalgam h.le).Universal} (hx : x ∈ E) :
     ∃ z ∈ Z, z⁻¹ * x ∈ Qv _ ρ := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hρ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   obtain ⟨Z₀, hZ₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g (hZE.trans hE)
   obtain ⟨-, hZ₀O⟩ := S5B.isPGroup_not_le_of_smul h g hZ₀M (hE2.to_le hZE) hZQ
@@ -94,15 +96,15 @@ theorem exists_mem_mul_qv (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     rw [map_conj_le_map_conj_iff] at hZE
     exact (imM_le_imM_iff h.le hZ₀M).1 hZE
   rw [S5B.relIndex_centralizer_smul h g hE₀M] at hrel
-  rw [qv_smul, S5B.qv_baseA_eq h,
+  rw [qv_smul, S5.qv_baseA_eq h,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.relIndex_imM h.le hZ₀M] at hZ
+    S33.relIndex_imM h.le hZ₀M] at hZ
   obtain ⟨_, ⟨e₀, he₀, rfl⟩, rfl⟩ := hx
   obtain ⟨z, hz, hze⟩ :=
     exists_mem_mul_pCoreOf_M h hd hE₀M hE₀2 hZE₀ hZ₀O hrel hZ (Subgroup.mem_subgroupOf.1 he₀)
   refine ⟨(MulAut.conj g).toMonoidHom ((puAmalgam h.le).ofA z),
     ⟨_, ⟨z, Subgroup.mem_subgroupOf.2 hz, rfl⟩, rfl⟩, ?_⟩
-  rw [qv_smul, S5B.qv_baseA_eq h]
+  rw [qv_smul, S5.qv_baseA_eq h]
   refine ⟨(puAmalgam h.le).ofA (z⁻¹ * e₀), ⟨z⁻¹ * e₀, Subgroup.mem_subgroupOf.2 hze, rfl⟩, ?_⟩
   rw [map_mul, map_inv, map_mul, map_inv]
 
@@ -116,7 +118,7 @@ theorem exists_puTrans_mul_of_isMVtx (h : PUHyp M T L) {γ μ : Vtx (puAmalgam h
     ∃ l ∈ puTrans h.le L γ, ∃ t ∈ Qv _ μ, g = l * t := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g₀, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hγ
+  obtain ⟨g₀, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hγ
   have h1 : (puAmalgam h.le).treeGraph.Adj (baseA _) (g₀⁻¹ • μ) := by
     have := (adj_smul _ g₀⁻¹ _ _).2 hγμ
     rwa [inv_smul_smul] at this
@@ -129,13 +131,6 @@ theorem exists_puTrans_mul_of_isMVtx (h : PUHyp M T L) {γ μ : Vtx (puAmalgam h
   · calc g = g₀ * (g₀⁻¹ * g * g₀) * g₀⁻¹ := by group
       _ = g₀ * (l * t) * g₀⁻¹ := by rw [he]
       _ = g₀ * l * g₀⁻¹ * (g₀ * t * g₀⁻¹) := by group
-
-theorem finite_stab_of_isMVtx (h : PUHyp M T L) {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α) :
-    Finite ↥(stab _ α) := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hα
-  rw [stab_smul, puAmalgam.stab_baseA]
-  have := S5B.finite_imM h.le M
-  exact Finite.of_equiv _ (Subgroup.equivMapOfInjective _ _ (MulAut.conj g).injective).toEquiv
 
 theorem commutator_mem_zm (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     (hb : critDist (puAmalgam h.le) = 4) {α γ μ α' : Vtx (puAmalgam h.le)}
@@ -261,11 +256,11 @@ theorem nclStab_le_qv (h : PUHyp M T L) {α γ : Vtx (puAmalgam h.le)} (hγ : Is
   refine iSup_le fun g => ?_
   rw [← zm_smul]
   have hgα : (g : (puAmalgam h.le).Universal) • α = α := (mem_stab _).1 g.2
-  refine zm_le_qv_of_dist_lt _ ((isMVtx_smul _ _ _).2 hγ) ?_
+  refine zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ _ _).2 hγ) ?_
   calc (puAmalgam h.le).treeGraph.dist ((g : (puAmalgam h.le).Universal) • γ) α =
       (puAmalgam h.le).treeGraph.dist ((g : (puAmalgam h.le).Universal) • γ)
         ((g : (puAmalgam h.le).Universal) • α) := by rw [hgα]
-    _ = (puAmalgam h.le).treeGraph.dist γ α := dist_smul _ _ _ _
+    _ = (puAmalgam h.le).treeGraph.dist γ α := PU.dist_smul _ _ _ _
     _ < critDist (puAmalgam h.le) := by rw [SimpleGraph.dist_comm, hd]; exact hb
 
 end Config
@@ -291,7 +286,7 @@ theorem s310mCore_of (hq : S310mQ) : S310mCore := by
     rwa [show (3 + 1 : ℕ) = (puAmalgam h.le).treeGraph.dist (baseA _) α' by omega,
       geo_dist] at this
   have hVα := S310.nclStab_le_qv h hγ hαγ (by omega)
-  refine le_trans ?_ (S310.zm_le_bSub h (isMVtx_baseA _))
+  refine le_trans ?_ (S310.zm_le_bSub h (PU.isMVtx_baseA _))
   rw [Subgroup.commutator_le]
   intro x hx w hw
   exact S310.commutator_mem_zm h hd hb hc hγ hαγ hγμ hμα' hA2 hA3 ⟨hVα hx, hVQ hx⟩ hw

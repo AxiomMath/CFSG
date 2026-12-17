@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7SFa
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FactsS
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -11,42 +14,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma zpow_eq_one_or_self {v : G} (hv : v * v = 1) (m : ℤ) :
-    v ^ m = 1 ∨ v ^ m = v := by
-  have hv2 : v ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hv
-  obtain ⟨j, hj | hj⟩ := Int.even_or_odd' m
-  · left; rw [hj, zpow_mul, hv2, one_zpow]
-  · right; rw [hj, zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
-private lemma eq_one_or_eq_of_mem_zpowers {v g : G} (hv : v * v = 1) (hg : g ∈ zpowers v) :
-    g = 1 ∨ g = v := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  exact zpow_eq_one_or_self hv i
-
-omit [Finite G] in
-private lemma exists_mul_of_mem_sup {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {g : G} (hg : g ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, g = h * k := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ h ∈ H, ∃ k ∈ K, g = h * k}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        refine ⟨h₁ * h₂, mul_mem hh₁ hh₂, k₁ * k₂, mul_mem hk₁ hk₂, ?_⟩
-        calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-          _ = h₁ * (h₂ * k₁) * k₂ := by rw [← hc h₂ hh₂ k₁ hk₁]
-          _ = h₁ * h₂ * (k₁ * k₂) := by group
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, inv_mem hh, k⁻¹, inv_mem hk, ?_⟩
-        calc (h * k)⁻¹ = (k * h)⁻¹ := by rw [hc h hh k hk]
-          _ = h⁻¹ * k⁻¹ := by group }
-  have hle : H ⊔ K ≤ S := sup_le (fun h hh => ⟨h, hh, 1, one_mem _, by simp⟩)
-    (fun k hk => ⟨1, one_mem _, k, hk, by simp⟩)
-  exact hle hg
 
 omit [Finite G] in
 private lemma exists_invols_classes12 (fr : Frame G) (h12 : fr.Fact12) (i : Fin 7) :
@@ -79,17 +46,6 @@ private lemma classes12_injective (fr : Frame G) (h12 : fr.Fact12) :
   h12.2.1
 
 omit [Finite G] in
-private lemma conjClass_eq_of_mem {S : Subgroup G} {y w : G} (h : w ∈ conjClass S y) :
-    conjClass S w = conjClass S y := by
-  obtain ⟨a, ha, rfl⟩ := h
-  ext z
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨t * a, S.mul_mem ht ha, by group⟩
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨t * a⁻¹, S.mul_mem ht (S.inv_mem ha), by group⟩
-
-omit [Finite G] in
 private lemma classes12_eq_of_mem (fr : Frame G) (h12 : fr.Fact12) {i j : Fin 7} {x : G}
     (hi : x ∈ fr.classes12 i) (hj : x ∈ fr.classes12 j) : i = j := by
   obtain ⟨y, _, _, hyi⟩ := exists_invols_classes12 fr h12 i
@@ -106,37 +62,17 @@ private lemma classes12_eq_of_mem (fr : Frame G) (h12 : fr.Fact12) {i j : Fin 7}
   exact classes12_injective fr h12 (by rw [hyi, hyj, conjClass_eq_of_mem hy'])
 
 omit [Finite G] in
-private lemma isElemAbelian_top_iff {X : Subgroup G} :
-    IsElemAbelian 2 (⊤ : Subgroup X) ↔ IsElemAbelian 2 X := by
-  constructor
-  · intro h
-    refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-    · intro a b
-      exact congrArg Subtype.val
-        (h.1.is_comm.comm (⟨a, trivial⟩ : ↥(⊤ : Subgroup X)) ⟨b, trivial⟩)
-    · intro x hx
-      have hx2 := h.2 ⟨x, hx⟩ trivial
-      simpa using congrArg (fun z : X => (z : G)) hx2
-  · intro h
-    have := h.1
-    refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-    · intro a b
-      exact Subtype.ext (mul_comm' a.1 b.1)
-    · intro x _
-      exact Subtype.ext (h.2 (x : G) x.2)
-
-omit [Finite G] in
-private lemma isE_toSub {X : Subgroup G} (h : IsE 3 ↥X) :
+public lemma isE_toSub {X : Subgroup G} (h : IsE 3 ↥X) :
     IsElemAbelian 2 X ∧ Nat.card X = 8 :=
   ⟨isElemAbelian_top_iff.mp h.1, by rw [h.2]; norm_num⟩
 
 omit [Finite G] in
-private lemma z_mem_S (fr : Frame G) : fr.z ∈ fr.S := by
+public lemma z_mem_S (fr : Frame G) : fr.z ∈ fr.S := by
   show fr.b₁ ^ 2 ∈ fr.S
   exact fr.S.pow_mem (Subgroup.subset_closure (by simp)) 2
 
 omit [Finite G] in
-private lemma F_le_S (fr : Frame G) : fr.F ≤ fr.S := by
+public lemma F_le_S (fr : Frame G) : fr.F ≤ fr.S := by
   refine (Subgroup.closure_le fr.S).mpr ?_
   intro x hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
@@ -146,7 +82,7 @@ private lemma F_le_S (fr : Frame G) : fr.F ≤ fr.S := by
   · exact z_mem_S fr
 
 omit [Finite G] in
-private lemma E_le_S (fr : Frame G) : fr.E ≤ fr.S := by
+public lemma E_le_S (fr : Frame G) : fr.E ≤ fr.S := by
   refine (Subgroup.closure_le fr.S).mpr ?_
   intro x hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
@@ -163,11 +99,6 @@ private lemma conjSub_le_of_mem {c : G} {Y T : Subgroup G} (hc : c ∈ T) (hY : 
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
   show c * y * c⁻¹ ∈ T
   exact T.mul_mem (T.mul_mem hc (hY hy)) (T.inv_mem hc)
-
-omit [Finite G] in
-private lemma card_conjSub (c : G) (E : Subgroup G) :
-    Nat.card ↥(conjSub c E) = Nat.card ↥E :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj c).toMonoidHom) (MulAut.conj c).injective
 
 private def rep12 (fr : Frame G) : Fin 7 → G :=
   ![fr.z, fr.b₁ * fr.b₂, fr.a₁ * fr.a₂, fr.a₁ * fr.b₂, fr.b₁ * fr.a₂,
@@ -246,9 +177,9 @@ theorem frame_W_isE3 (fr : Frame G) (h12 : fr.Fact12) (h14 : fr.Fact14) :
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow (show Commute (fr.b₁ * fr.a₂) fr.z from hz23) i j).eq
-    obtain ⟨g₁, hg₁, g₂, hg₂, hg₁₂⟩ := exists_mul_of_mem_sup hcomm h
-    rcases eq_one_or_eq_of_mem_zpowers (by simpa [pow_two] using hs2) hg₁ with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers (by simpa [pow_two] using hs3) hg₂ with rfl | rfl
+    obtain ⟨g₁, hg₁, g₂, hg₂, hg₁₂⟩ := exists_mul_of_mem_sup_of_comm hcomm h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (by simpa [pow_two] using hs2) hg₁ with rfl | rfl <;>
+      rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (by simpa [pow_two] using hs3) hg₂ with rfl | rfl
     · rw [one_mul] at hg₁₂
       exact (mem_classes12_aux fr h12' ha3).2.2 hg₁₂
     · rw [one_mul] at hg₁₂
@@ -289,9 +220,9 @@ theorem frame_cover (fr : Frame G) (h12 : fr.Fact12) (h14 : fr.Fact14)
       rep12_cover fr h12' hE hF (frame_W_isE3 fr h12' h14) i
     refine ⟨conjSub s'⁻¹ E₀, ?_, ?_, ?_, ?_⟩
     · exact conjSub_le_of_mem (fr.S.inv_mem hs') hE₀S
-    · exact (isElemAbelian_map (f := (MulAut.conj s'⁻¹).toMonoidHom)
+    · exact (ASVolI.burnsideC56_tr_isElemAbelian (f := (MulAut.conj s'⁻¹).toMonoidHom)
         (MulAut.conj s'⁻¹).injective 2 E₀).mpr hE₀E
-    · rw [card_conjSub]; exact hE₀card
+    · rw [y7c_card_conjSub]; exact hE₀card
     · have hyeq : y = s'⁻¹ * rep12 fr i * s' := by rw [hseq]; group
       rw [hyeq]
       exact Subgroup.mem_map.mpr ⟨rep12 fr i, hrep_in, by

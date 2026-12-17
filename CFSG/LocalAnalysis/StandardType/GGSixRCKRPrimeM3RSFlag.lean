@@ -73,14 +73,15 @@ theorem rckBlockRS_flag
         Matrix.toLin' (rckBlockRSMat b (Matrix.transvection i j t)) v =
           (v - A v) + W.subtype ((Matrix.toLin b b (Matrix.transvection i j t)).restrictScalars (GaloisField 2 g) (A.rangeRestrict v)) := by
       intro v
-      rw [rckBlockRSMat, Matrix.toLin'_toMatrix']
+      rw [rckBlockRSMat, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
       rfl
     have hLv : ∀ v : Fin (m + 1) → GaloisField 2 g,
         Matrix.toLin' (rckBlockRSMat b (Matrix.transvection i j t) - 1) v = W.subtype ((t * c v) • b i) := by
       intro v
       have h1 : Matrix.toLin' (rckBlockRSMat b (Matrix.transvection i j t) - 1) v
           = Matrix.toLin' (rckBlockRSMat b (Matrix.transvection i j t)) v - v := by
-        rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.toLin'_apply]
+        rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec,
+          Matrix.one_mulVec, Matrix.mulVecLin_apply]
       rw [h1, hMv v, hfv v, map_add, hsub v]
       have hcv : c v = b.repr (A.rangeRestrict v) j := by
         change b.coord j (A.rangeRestrict v) = b.repr (A.rangeRestrict v) j

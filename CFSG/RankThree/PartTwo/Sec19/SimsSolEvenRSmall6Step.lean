@@ -172,7 +172,7 @@ theorem exists_involution_of_lift (D : C.PiData)
     apply mem_Y_of_mem_centralizer C (by rw [hcc]; exact X.inv_mem (X.mul_mem ha ha))
     exact (Subgroup.centralizer (X : Set G)).mul_mem hcX hcX
   have hcR : c ∈ Rc X := by
-    obtain ⟨j, hj⟩ := isPGroup_pCoreOf' X ⟨c * c, hccY⟩
+    obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X ⟨c * c, hccY⟩
     have hj' : (c * c) ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
     have hj'' : c ^ (2 ^ (j + 1)) = 1 := by
       have e : c ^ (2 ^ (j + 1)) = (c * c) ^ (2 ^ j) := by

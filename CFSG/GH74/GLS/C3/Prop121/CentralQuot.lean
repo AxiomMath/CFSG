@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -10,23 +11,6 @@ namespace CFSG.GH74.GLS.C3.Prop121
 open MulAction Pointwise
 
 variable {M : Type*} [Group M]
-
-theorem zpowers_normal_of_central {t₀ : M} (hc : ∀ m : M, m * t₀ = t₀ * m) :
-    (Subgroup.zpowers t₀).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
-  have : Commute g t₀ := hc g
-  have h2 : g * t₀ ^ i * g⁻¹ = t₀ ^ i := by
-    have := (this.zpow_right i).eq
-    calc g * t₀ ^ i * g⁻¹ = (t₀ ^ i * g) * g⁻¹ := by rw [← this]
-      _ = t₀ ^ i := by group
-  rw [h2]
-  exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers t₀) i
-
-theorem card_zpowers_three {t₀ : M} (ht₃ : t₀ ^ 3 = 1) (ht₁ : t₀ ≠ 1) :
-    Nat.card ↥(Subgroup.zpowers t₀) = 3 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime ht₃ ht₁
 
 theorem odd_comap_of_odd [Finite M] (N : Subgroup M) [N.Normal] (hN : ∀ n ∈ N, n ^ 3 = 1)
     {Kbar : Subgroup (M ⧸ N)} (h : Odd (Nat.card Kbar)) :
@@ -275,12 +259,6 @@ theorem pPrimeCore_eq_bot_of_forall [Finite M] (N : Subgroup M) [N.Normal]
   have hc : c ∈ Kbar.comap (QuotientGroup.mk' N) := hy
   exact Subgroup.mem_bot.2 ((QuotientGroup.eq_one_iff c).2 (hle hc))
 
-theorem mem_smul_sylow_iff {p : ℕ} [Fact p.Prime] (P : Sylow p M) (g : M) (x : M) :
-    x ∈ ((g • P : Sylow p M) : Subgroup M) ↔ g⁻¹ * x * g ∈ (P : Subgroup M) := by
-  show x ∈ (MulAut.conj g • (P : Subgroup M)) ↔ _
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
 theorem isConj_of_sylow [Finite M] (P : Sylow 2 M)
     (h : ∀ α ∈ (P : Subgroup M), ∀ β ∈ (P : Subgroup M), orderOf α = 2 → orderOf β = 2 →
       IsConj α β) :
@@ -295,7 +273,7 @@ theorem isConj_of_sylow [Finite M] (P : Sylow 2 M)
     obtain ⟨Q, hQ⟩ := hpg.exists_le_sylow
     obtain ⟨g, hg⟩ := exists_smul_eq M P Q
     have hαQ : α ∈ (Q : Subgroup M) := hQ (Subgroup.mem_zpowers α)
-    rw [← hg, mem_smul_sylow_iff] at hαQ
+    rw [← hg, mem_conj_sylow] at hαQ
     refine ⟨g⁻¹ * α * g, hαQ, ?_, ?_⟩
     · rw [← hα]
       have : g⁻¹ * α * g = (MulAut.conj g⁻¹) α := by simp

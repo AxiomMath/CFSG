@@ -25,7 +25,7 @@ theorem recipeOmegaPlus_evenReflGenW
       Q R I F ∧ ∃ r, GGTorusLift p r R ∧ GGTorusReflGenW p r R I := by
   obtain ⟨K, _, _, hK, hQ'⟩ := hQ
   have := charP_two_of_card hK
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   obtain ⟨hZ, hcp⟩ := center_data_omegaPlus (K := K) hp hp2 (by omega : 3 ≤ l)
   exact ⟨K, inferInstance, inferInstance, hK, hQ', 0,
     TypeA.ggTorusLift_zero (ggKGOrth_two_dvd_card_plus hl),
@@ -40,7 +40,7 @@ theorem recipeOmegaMinus_evenReflGenW
       Q R I F ∧ ∃ r, GGTorusLift p r R ∧ GGTorusReflGenW p r R I := by
   obtain ⟨K, _, _, hK, b, c, hbc, hQ'⟩ := hQ
   have := charP_two_of_card hK
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   obtain ⟨hZ, hcp⟩ := center_data_omegaMinus (K := K) hp hp2 (by omega : 3 ≤ m) hbc
   exact ⟨K, inferInstance, inferInstance, hK, b, c, hbc, hQ', 0,
     TypeA.ggTorusLift_zero (ggKGOrth_two_dvd_card_minus (by omega) b c hbc),

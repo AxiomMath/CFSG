@@ -11,6 +11,8 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TriD4Inner
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUFinal
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148CRow
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,30 +32,6 @@ open scoped commutatorElement
 section Delta
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_sup {A B : Subgroup G} {f : G}
-    (hA : f ∈ Subgroup.normalizer (A : Set G)) (hB : f ∈ Subgroup.normalizer (B : Set G)) :
-    f ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  set φ : G ≃* G := MulAut.conj f with hφ
-  have hmap : ∀ C : Subgroup G, f ∈ Subgroup.normalizer (C : Set G) →
-      C.map φ.toMonoidHom = C := by
-    intro C hC
-    ext x
-    rw [Subgroup.mem_map_equiv]
-    have h := (Subgroup.mem_normalizer_iff.mp hC (φ.symm x))
-    have hx : f * (φ.symm x) * f⁻¹ = x := by
-      rw [hφ, MulAut.conj_symm_apply]
-      group
-    rw [hx] at h
-    exact h
-  have hsup : (A ⊔ B).map φ.toMonoidHom = A ⊔ B := by
-    rw [Subgroup.map_sup, hmap A hA, hmap B hB]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 : f * x * f⁻¹ = φ x := by rw [hφ, MulAut.conj_apply]
-  rw [h1]
-  conv_rhs => rw [← hsup]
-  exact (Subgroup.mem_map_iff_mem φ.injective).symm
 
 variable [Finite G]
 
@@ -82,14 +60,6 @@ theorem le_pPrimeCoreOf_of_le {R K K' : Subgroup G} (hK' : K' ≤ K) (hRK' : R �
 
 end Delta
 
-theorem isElemAbelian_three_of_le {G : Type*} [Group G] {E F : Subgroup G}
-    (hF : CFSG.Open.IsElemAbelian 3 F) (h : E ≤ F) : CFSG.Open.IsElemAbelian 3 E := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hF.2 x (h hx)⟩
-  apply Subtype.ext
-  have h1 := hF.1.is_comm.comm ⟨a, h a.2⟩ ⟨b, h b.2⟩
-  have h2 := congrArg Subtype.val h1
-  simpa using h2
-
 section Cfg
 
 variable {S : Type} [Group S] [Finite S]
@@ -109,7 +79,7 @@ theorem le_localDeltaIn_of_cfg {F E X R : Subgroup (MulAut S)} (hc : CfgS148 S F
     · intro hx
       have := hn.conj_mem _ hx f⁻¹
       simpa [mul_assoc] using this
-  refine ⟨fun f hf => mem_normalizer_sup (hinnN f) (hc.le_normalizer (hc.le hf)), ?_⟩
+  refine ⟨fun f hf => mem_normalizer_sup' (hinnN f) (hc.le_normalizer (hc.le hf)), ?_⟩
   have hRX : R ≤ X := by
     obtain ⟨e, heE, he1⟩ : ∃ e ∈ E, e ≠ 1 := by
       by_contra hcon
@@ -165,30 +135,10 @@ section Simple
 variable {S : Type} [Group S] [Finite S]
 
 omit [Finite S] in
-theorem isQuasisimple_of_simple_nonab' (hs : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a) :
-    CFSG.Open.IsQuasisimple S := by
-  have hZ : Subgroup.center S = ⊥ := RonanK429.center_eq_bot_of_isSimpleGroup hs hna
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      have hmem : ⁅a, b⁆ ∈ commutator S :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_def] at hmem
-      apply hab
-      calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-        _ = b * a := by rw [hmem, one_mul]
-    · exact h
-  · have := hs
-    have e : (S ⧸ Subgroup.center S) ≃* S :=
-      (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-    exact e.isSimpleGroup
-
-omit [Finite S] in
 theorem isThreeType_of_lpEps (hs : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a)
     {idx : TauCeti.ValidLieTypeIndex} (hidx : IsLpEpsIndex 3 idx.1)
     (f : S ≃* (TauCeti.CFSGIndex.lie idx).Group) : IsThreeType S := by
-  have hZ : Subgroup.center S = ⊥ := RonanK429.center_eq_bot_of_isSimpleGroup hs hna
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hs hna
   have eZ : (S ⧸ Subgroup.center S) ≃* S :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   obtain ⟨d, hv⟩ := idx
@@ -210,7 +160,7 @@ theorem rowS148_of_crossChar (hs : IsSimpleGroup S) (hna : ∃ a b : S, a * b �
   by_cases hexc : ∃ idx' : TauCeti.ValidLieTypeIndex, IsLpEpsIndex 3 idx'.1 ∧
       Nonempty (S ≃* (TauCeti.CFSGIndex.lie idx').Group)
   · obtain ⟨idx', hidx', ⟨f⟩⟩ := hexc
-    exact rowS148_of_threeType (isQuasisimple_of_simple_nonab' hs hna)
+    exact rowS148_of_threeType (LocalAnalysis.GLTheoremA.K144I.openQuasisimple_of_simple hs hna)
       (isThreeType_of_lpEps hs hna hidx' f)
   · obtain ⟨k, hk⟩ := CFSG.HardMathSupport.Timmesfeld.DefChar.exists_lieFamily idx.1
     have hbal := CFSG.HardMathSupport.Solomon.Coordinator.LocalTwoCrossFam.of_cat

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.BlockSectionMask
 public import CFSG.CharacterTheory.TwoRankLowerBound.CharacterConjugateInverse
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.BlockSectionMask
 
 public noncomputable section
 
@@ -45,24 +47,6 @@ end Constructions
 section Genuine
 
 variable {H : Type u} [Group H] [Fintype H]
-
-theorem characterPairing_basis_natural (basis : FiniteIrreducibleCharacterBasis H)
-    (data : FiniteComplexRepresentation.{u, w} H) (χ : basis.index) :
-    ∃ m : ℕ, characterPairing data.character (basis.representation χ).character = m := by
-  obtain ⟨size, summand, hirr, hsum⟩ :=
-    finiteComplexRepresentation_exists_irreducible_character_sum data
-  have hfun : data.character = fun h => ∑ k, (1 : ℂ) * (summand k).character h := by
-    funext h
-    simp only [one_mul]
-    exact hsum h
-  refine ⟨(Finset.univ.filter fun k =>
-    (summand k).character = (basis.representation χ).character).card, ?_⟩
-  rw [hfun, characterPairing_expansion_left]
-  simp only [one_mul]
-  rw [Finset.card_filter, Nat.cast_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [characterPairing_irreducible _ _ (hirr k) (basis.irreducible χ)]
-  split_ifs <;> simp
 
 theorem character_eq_sum_multiplicity (basis : FiniteIrreducibleCharacterBasis H)
     (data : FiniteComplexRepresentation.{u, w} H) :
@@ -133,30 +117,6 @@ theorem exists_character_eq_sum (basis : FiniteIrreducibleCharacterBasis H)
 end Genuine
 
 
-theorem primary_mul_regular_coprime_iff {G : Type*} [Group G] {p : ℕ} (x y : G) (n : ℕ)
-    (hx : orderOf x ∣ p ^ n) (hy : Nat.Coprime p (orderOf y)) (hxy : Commute x y) :
-    Nat.Coprime p (orderOf (x * y)) ↔ x = 1 := by
-  have hcop : Nat.Coprime (orderOf x) (orderOf y) := Nat.Coprime.coprime_dvd_left hx (hy.pow_left n)
-  rw [hxy.orderOf_mul_eq_mul_orderOf_of_coprime hcop, Nat.coprime_mul_iff_right]
-  constructor
-  · rintro ⟨hpx, -⟩
-    exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (hpx.pow_left n).symm hx)
-  · rintro rfl
-    rw [orderOf_one]
-    exact ⟨Nat.coprime_one_right p, hy⟩
-
-theorem regularElements_primeSectionUnion {G : Type*} [Group G] (p : ℕ) :
-    primeSectionUnion p {x : G | Nat.Coprime p (orderOf x)} := by
-  intro x x' y y' n n' hx hx' hy hy' hxy hxy' hconj
-  change Nat.Coprime p (orderOf (x * y)) ↔ Nat.Coprime p (orderOf (x' * y'))
-  rw [primary_mul_regular_coprime_iff x y n hx hy hxy,
-    primary_mul_regular_coprime_iff x' y' n' hx' hy' hxy']
-  constructor
-  · intro h
-    exact isConj_one_right.mp (h ▸ hconj)
-  · intro h
-    exact isConj_one_left.mp (h ▸ hconj)
-
 section Gap
 
 variable {H : Type u} [Group H] [Fintype H]
@@ -190,7 +150,7 @@ theorem principal_tensor_gap_bounds_singular_vanishing_character
   have hp : p.Prime := Fact.out
   set B := coefficientBlock basis (localizedComplexIntegerRing ideal) principal with hB
   set D : Set H := {x | Nat.Coprime p (orderOf x)} with hD
-  have hsec : primeSectionUnion p D := regularElements_primeSectionUnion p
+  have hsec : primeSectionUnion p D := primeRegular_primeSectionUnion p
   have hDiff : ∀ x : H, x ∉ D ↔ p ∣ orderOf x := fun x => by
     simp only [hD, Set.mem_ofPred_eq, hp.coprime_iff_not_dvd, not_not]
   have hDinv : ∀ x : H, x⁻¹ ∈ D ↔ x ∈ D := fun x => by
@@ -227,7 +187,7 @@ theorem principal_tensor_gap_bounds_singular_vanishing_character
     simp only [FiniteComplexRepresentation.character, Representation.char_one] at h
     simp only [hdegdef]
     exact_mod_cast h
-  choose c hc using characterPairing_basis_natural basis Θ
+  choose c hc using CyclicInversion.character_pairing_nat basis Θ
   have hc' : ∀ χ, (c χ : ℂ) = characterPairing Θ.character (basis.representation χ).character :=
     fun χ => (hc χ).symm
   have hdimΘ := finrank_eq_sum_multiplicity basis Θ c hc'
@@ -250,7 +210,7 @@ theorem principal_tensor_gap_bounds_singular_vanishing_character
   ·
     obtain ⟨j, hcj, hjvan⟩ := hcase
     obtain ⟨f, hf⟩ := exists_character_eq_mul_inv (basis.representation j) (basis.representation j)
-    choose m hm using characterPairing_basis_natural basis f
+    choose m hm using CyclicInversion.character_pairing_nat basis f
     have hm' : ∀ χ, (m χ : ℂ) = characterPairing f.character (basis.representation χ).character :=
       fun χ => (hm χ).symm
     set a : basis.index → ℕ := fun χ => if χ ∈ B then m χ else 0 with ha
@@ -353,7 +313,7 @@ theorem principal_tensor_gap_bounds_singular_vanishing_character
       rw [hsum0, Complex.zero_re] at hre
       exact lt_irrefl _ hre
     obtain ⟨F, hF⟩ := exists_character_eq_mul_inv (basis.representation i) (basis.representation j₀)
-    choose mF hmF using characterPairing_basis_natural basis F
+    choose mF hmF using CyclicInversion.character_pairing_nat basis F
     have hmF' : ∀ χ, (mF χ : ℂ) = characterPairing F.character (basis.representation χ).character :=
       fun χ => (hmF χ).symm
     have hFD : characterPairing F.character (characterFunctionMask D 1) = -X i := by

@@ -26,7 +26,7 @@ theorem exists_mem_of_fixed_coset {A X N : Subgroup G}
     have h2 : x⁻¹ * (b * x * b⁻¹ * x⁻¹) * x = x⁻¹ * (b * x * b⁻¹) := by group
     rwa [h2] at h1
   obtain ⟨n, hnN, hfix⟩ := exists_fixed_mem_coset
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hAe) hN3 hAN hy
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe) hN3 hAN hy
   have hcommA : ∀ a ∈ A, Commute a (x * n) := fun a ha =>
     mul_inv_eq_iff_eq_mul.mp (hfix a ha)
   have hpow : ∀ e ∈ N, ∀ j : ℕ, (x ^ j)⁻¹ * (x * e) ^ j ∈ N := by

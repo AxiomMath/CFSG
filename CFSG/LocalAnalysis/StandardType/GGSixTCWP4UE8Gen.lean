@@ -110,7 +110,7 @@ theorem le_finrank_eigenspace_of_subgroup
     intro d i
     have haT : rootDiagUnit .E8 (c d) ∈ S.D.torus := (hc d) ▸ hB₁T d.2
     have h1 := S.frob.rootChar_eq (c d) haT (Pi.single i 1) (isRoot_single .E8 i)
-    rw [rootChar_single, hq] at h1
+    rw [CTTorus.rootChar_single, hq] at h1
     have h2 : rootChar (c d) (S.ρ (Pi.single i 1)) =
         ((∏ j, x d j ^ (rhoMatrixOfSetup S j i) : rootsOfUnity p L) : Lˣ) := by
       rw [rootChar, SubmonoidClass.coe_finsetProd]

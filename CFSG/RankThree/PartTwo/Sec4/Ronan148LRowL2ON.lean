@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp
 public import CFSG.RankThree.PartTwo.KFacts.K426RestON
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714L2
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVTools
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -31,7 +34,7 @@ theorem rowU3_L2char3 {F : Type} [Field F] [Finite F] [CharP F 3] {S : Type} [Gr
     [Group.IsPerfect Y] (hsub : (Y.subgroupOf (Sec4.autFix σ)).IsSubnormal) {m : ℕ}
     (hmo : Odd m) (hm1 : 1 < m) (π : Y →* projSU 3 2 m) (hπ : Function.Surjective π)
     (_hker : Nat.Coprime (Nat.card π.ker) 3) : False := by
-  have hZ := RonanK429.RowV.center_eq_bot_of_simple hs hna
+  have hZ := sd_center_eq_bot_of_simple hs hna
   have hm3 : 3 ≤ m := by
     obtain ⟨j, rfl⟩ := hmo
     omega
@@ -114,7 +117,7 @@ theorem rowU3_L2char3 {F : Type} [Field F] [Finite F] [CharP F 3] {S : Type} [Gr
         have := Nat.le_of_dvd Nat.card_pos hdU
         omega
       have hYeq : Y = Sec4.autFix σ :=
-        Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hYC hQ inferInstance hY1 hsub
+        Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hYC hQ inferInstance hY1 hsub
       let EY : Y ≃* PSL2 (GH74.GLS.IVK.fixedField σ') := (MulEquiv.subgroupCongr hYeq).trans E
       have hYq : IsQuasisimple Y := CFSG.LocalCores.isQuasisimple_of_mulEquiv EY.symm
         (isQuasisimple_psl2_of_four_le_card h4)
@@ -189,7 +192,7 @@ theorem rowU3_ON {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hmo : Odd m) (hm1 : 1 < m) (π : Y →* projSU 3 2 m) (hπ : Function.Surjective π)
     (_hker : Nat.Coprime (Nat.card π.ker) 3) : False := by
   have _hs' : IsSimpleGroup S := hs
-  have hZ := RonanK429H.center_eq_bot_of_simple_nonab hna
+  have hZ := center_eq_bot_of_nonabelian hna
   have hout := RonanK429H.not_three_dvd_outer_of_mulEquiv eS inputs47Core_outON
   obtain ⟨s, rfl⟩ := cubeInner_of_not_three_dvd_card_outer hout σ hσ3
   have hs3 : s ^ 3 = 1 := by
@@ -214,7 +217,7 @@ theorem rowU3_ON {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     rw [MulEquiv.orderOf_eq]
     exact orderOf_eq_prime hs3 hs1
   have hc := KFacts.K426Rest.onThreeCentralizer (eS s) hs'
-  have hcard := RonanK429H.card_centralizer_mulEquiv eS s
+  have hcard := OddTranspositions.PartThree.card_centralizer_mulEquiv eS s
   have h3240 : Nat.card (Subgroup.centralizer ({s} : Set S)) = 3240 := hcard.symm.trans hc
   have hm3 : 3 ≤ m := by
     obtain ⟨j, rfl⟩ := hmo

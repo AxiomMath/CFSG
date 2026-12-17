@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.BrauerWongLocal
 public import CFSG.CharacterTheory.Wreathed.BrauerWongFocal
 public import CFSG.CharacterTheory.Wreathed.BrauerWongModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -79,7 +81,7 @@ theorem mem_modelCenter_of_commute_outside (hn : 1 ≤ n) {u w : G} (hu : u ∈ 
   change element _ a b f ∈ Original.Z _
   rw [element_mem_base] at hu' hwB
   subst hu'
-  have hg : g = 1 := (swap_exponent_cases g).resolve_left hwB
+  have hg : g = 1 := (zmod2_cases g).resolve_left hwB
   subst hg
   have hc' : Commute (element _ a b 0) (element (2 ^ n) c d 1) := by
     apply wreathModelHom_injective S e
@@ -163,30 +165,6 @@ theorem modelBase_sylow_centralizer_modelOmega {n : ℕ} (hn : 2 ≤ n) (S : Syl
   exact modelHom_x2_not_mem_modelCenter S e (by omega)
     (mem_modelCenter_of_commute_outside S e (by omega) hj₁B hwS hwB hc')
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (D : Subgroup G) :
-    Subgroup.normalizer (D : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (D : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hh d hd
-    have hd' : g⁻¹ * d * g ∈ D := (Subgroup.mem_normalizer_iff''.mp hg d).mp hd
-    have := hh _ hd'
-    calc
-      d * (g * h * g⁻¹) = g * (g⁻¹ * d * g * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * d * g)) * g⁻¹ := by rw [this]
-      _ = g * h * g⁻¹ * d := by group
-  · intro hh d hd
-    have hd' : g * d * g⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp hg d).mp hd
-    have := hh _ hd'
-    calc
-      d * h = g⁻¹ * ((g * d * g⁻¹) * (g * h * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * h * g⁻¹) * (g * d * g⁻¹)) * g := by rw [this]
-      _ = h * d := by group
-
 theorem normalizer_modelOmega_eq {n : ℕ} (hn : 2 ≤ n) (S : Sylow 2 G)
     (e : S ≃* Wreath (2 ^ n)) :
     (Subgroup.normalizer (modelOmega S e : Set G) : Set G) =
@@ -197,7 +175,7 @@ theorem normalizer_modelOmega_eq {n : ℕ} (hn : 2 ≤ n) (S : Sylow 2 G)
   · intro g hg
     obtain ⟨P, hP⟩ := modelBase_sylow_centralizer_modelOmega hn S e
     obtain ⟨c, hc, m, hm, rfl⟩ := exists_mem_mul_mem_normalizer P
-      (normalizer_le_normalizer_centralizer _ hg)
+      (normalizer_le_centralizer_normalizer _ hg)
     rw [hP] at hm
     exact ⟨c, hc, m, hm, rfl⟩
   · rintro _ ⟨c, hc, m, hm, rfl⟩

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBBlocks
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBSetting
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,11 +27,6 @@ variable {X : Type} [Group X]
 theorem conjAut_apply (L : Subgroup X) {x : X} (hx : x ∈ normalizer (L : Set X)) (l : L) :
     (conjAut L hx l : X) = x * l * x⁻¹ :=
   rfl
-
-theorem mul_conj_mul_inv {G : Type} [Group G] (φ : MulAut G) (l : G) :
-    φ * MulAut.conj l * φ⁻¹ = MulAut.conj (φ l) := by
-  ext m
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
 
 open scoped Classical in
 @[expose] noncomputable def rhoB (L : Subgroup X) (β : MulAut L →* Equiv.Perm (Fin 8)) (x : X) :
@@ -216,7 +212,7 @@ theorem phi_of_mem_L {l : X} (hl : l ∈ L) : hS.phi β l = blk (β (MulAut.conj
 
 theorem phi_of_mem_L' {l : X} (hl : l ∈ L') :
     hS.phi β l = blk (1, β (MulAut.conj ⟨t₀⁻¹ * l * t₀, hS.mem_L_of_mem' hl⟩)) := by
-  have hlN : l ∈ normalizer (L : Set X) := hS.sup_le_normalizer (mem_sup_right hl)
+  have hlN : l ∈ normalizer (L : Set X) := hS.sup_le_normalizer (Subgroup.mem_sup_right hl)
   rw [phi_apply, phiFun_of_mem hlN, rhoB_of_mem_L (hS.mem_L_of_mem' hl)]
   congr 2
   refine rhoB_eq_one fun m hm => ?_

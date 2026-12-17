@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 import CFSG.Milestones.LR_Glauberman_Z_star_central_Sylow_involution
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -17,7 +20,7 @@ theorem fendel_mem_sylow_of_normalizer {X : Type*} [Group X] {p : ℕ} (P : Sylo
     (hn : n ∈ normalizer (P : Set X)) (hp : IsPGroup p (zpowers n)) : n ∈ P := by
   have h := P.maximal_isPGroup.eq_of_ge
     (IsPGroup.to_sup_of_normal_left' P.isPGroup hp (zpowers_le.2 hn)) le_sup_left
-  have hm : n ∈ (P : Subgroup X) ⊔ zpowers n := mem_sup_right (mem_zpowers n)
+  have hm : n ∈ (P : Subgroup X) ⊔ zpowers n := Subgroup.mem_sup_right (mem_zpowers n)
   rw [h] at hm
   exact hm
 
@@ -35,7 +38,7 @@ theorem not_dvd_index_of_normalizer {X : Type*} [Group X] [Finite X] {p : ℕ} [
     have : (⟨x, hx⟩ : P) ∈ Q.subgroupOf P := htop ▸ mem_top _
     exact mem_subgroupOf.1 this
   obtain ⟨n, hnN, hnQ⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   apply hnQ
   rw [mem_subgroupOf]
   refine h n ?_ ?_
@@ -53,33 +56,6 @@ theorem not_dvd_index_of_normalizer {X : Type*} [Group X] [Finite X] {p : ℕ} [
       exact mem_subgroupOf.1 ((hnN ⟨x, hxP⟩).2 (mem_subgroupOf.2 hx))
   · obtain ⟨k, hk⟩ := (isPGroup_zpowers_iff n).1 (P.isPGroup.to_subgroup (zpowers n))
     exact ⟨k, by rw [Subgroup.orderOf_coe]; exact hk⟩
-
-theorem exists_conj_sylow_iff {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    (P Q : Sylow p X) :
-    ∃ g : X, ∀ y : X, y ∈ (Q : Subgroup X) ↔ g⁻¹ * y * g ∈ (P : Subgroup X) := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P Q
-  refine ⟨g, fun y => ?_⟩
-  rw [← hg, Sylow.smul_def, Sylow.pointwise_smul_def,
-    Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp
-
-theorem fendel_mul_self_eq_one {X : Type*} [Group X] {x : X} (h : orderOf x = 2) :
-    x * x = 1 := by
-  rw [← pow_two, ← h, pow_orderOf_eq_one]
-
-theorem fendel_ne_one {X : Type*} [Group X] {x : X} (h : orderOf x = 2) : x ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at h
-  omega
-
-theorem fendel_orderOf_conj {X : Type*} [Group X] (g x : X) :
-    orderOf (g * x * g⁻¹) = orderOf x := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj g) x
-  simpa using h
-
-theorem fendel_orderOf_conj' {X : Type*} [Group X] (g x : X) :
-    orderOf (g⁻¹ * x * g) = orderOf x := by
-  simpa using fendel_orderOf_conj g⁻¹ x
 
 structure FendelLocalData (C0 : Type*) [Group C0] (z a t0 : C0) : Prop where
   z_central : ∀ x : C0, x * z = z * x
@@ -149,7 +125,7 @@ variable {C0 : Type*} [Group C0] {z a t0 : C0} {G : Type} [Group G] {s : G}
   (θ : C0 ≃* centralizer ({s} : Set G))
 
 theorem fendel_s_sq (hD : FendelLocalData C0 z a t0) (hθ : (θ z : G) = s) : s * s = 1 := by
-  rw [← hθ, ← fendel_mul, fendel_mul_self_eq_one hD.orderOf_z]
+  rw [← hθ, ← fendel_mul, mul_self_of_orderOf_eq_two hD.orderOf_z]
   simp
 
 theorem fendel_s_ne_one (hD : FendelLocalData C0 z a t0) (hθ : (θ z : G) = s) : s ≠ 1 := by
@@ -164,7 +140,7 @@ theorem fendel_t1_ne_s (hD : FendelLocalData C0 z a t0) (hθ : (θ z : G) = s) :
     (θ t0 : G) ≠ s := fun h => hD.t0_ne_z (fendel_inj θ (h.trans hθ.symm))
 
 theorem fendel_t1_sq (hD : FendelLocalData C0 z a t0) : (θ t0 : G) * θ t0 = 1 := by
-  rw [← fendel_mul, fendel_mul_self_eq_one hD.orderOf_t0]
+  rw [← fendel_mul, mul_self_of_orderOf_eq_two hD.orderOf_t0]
   simp
 
 theorem fendel_orderOf_t1 (hD : FendelLocalData C0 z a t0) : orderOf (θ t0 : G) = 2 := by
@@ -274,28 +250,6 @@ theorem fendel_sylow_aux [Finite C0] [Finite G] (hD : FendelLocalData C0 z a t0)
 
 end Local
 
-theorem fendel_card_centralizer_conj {X : Type*} [Group X] (c x : X) :
-    Nat.card (centralizer ({c * x * c⁻¹} : Set X)) = Nat.card (centralizer ({x} : Set X)) := by
-  refine Nat.card_congr ⟨fun y => ⟨c⁻¹ * y * c, ?_⟩, fun y => ⟨c * y * c⁻¹, ?_⟩, ?_, ?_⟩
-  · have h := mem_centralizer_singleton_iff.1 y.2
-    rw [mem_centralizer_singleton_iff]
-    calc c⁻¹ * ↑y * c * x = c⁻¹ * (↑y * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * x * c⁻¹) * ↑y) * c := by rw [h]
-      _ = x * (c⁻¹ * ↑y * c) := by group
-  · have h := mem_centralizer_singleton_iff.1 y.2
-    rw [mem_centralizer_singleton_iff]
-    calc c * ↑y * c⁻¹ * (c * x * c⁻¹) = c * (↑y * x) * c⁻¹ := by group
-      _ = c * (x * ↑y) * c⁻¹ := by rw [h]
-      _ = c * x * c⁻¹ * (c * ↑y * c⁻¹) := by group
-  · intro y
-    apply Subtype.ext
-    simp only
-    group
-  · intro y
-    apply Subtype.ext
-    simp only
-    group
-
 section Main
 
 variable {C0 : Type*} [Group C0] [Finite C0] {z a t0 : C0} {G : Type} [Group G] [Finite G]
@@ -334,7 +288,7 @@ theorem fendel_not_isolated (hG : IsSimpleGroup G) (hD : FendelLocalData C0 z a 
   have hzo : orderOf z' = 2 := by
     rw [← Subgroup.orderOf_coe]
     exact fendel_orderOf_s θ hD hθ
-  obtain ⟨hfac, -⟩ := CFSG.Milestones.glauberman_zStar_central_sylow_involution S z' hzZ hzo hcon
+  obtain ⟨hfac, -⟩ := Adapters.glauberman_zStar S z' hzZ hzo hcon
   have hcore : CFSG.oddCore G = ⊥ := by
     rcases hG.eq_bot_or_eq_top_of_normal (CFSG.oddCore G) with h | h
     · exact h
@@ -481,14 +435,14 @@ theorem fendel_not_isConj_t1 (hD : FendelLocalData C0 z a t0) (hθ : (θ z : G) 
   obtain ⟨R, hRt, hR, hRi, hzR, ht0R, hRc, hRH, P, hP⟩ := fendel_sylow_H θ hD hθ
   obtain ⟨c, hcs⟩ := isConj_iff.1 hc
   have hcardH : Nat.card (centralizer ({(θ t0 : G)} : Set G)) = Nat.card C0 := by
-    rw [← hcs, fendel_card_centralizer_conj, Nat.card_congr θ.toEquiv]
+    rw [← hcs, natCard_centralizer_conj, Nat.card_congr θ.toEquiv]
   have hcardR : Nat.card R = 2 ^ (Nat.card C0).factorization 2 := by
     have h1 := P.card_eq_multiplicity
     rw [hP, hcardH, Nat.card_congr (subgroupOfEquivOfLe hRH).toEquiv,
       card_map_of_injective (fendelHom_injective θ)] at h1
     exact h1
   let RS : Sylow 2 C0 := Sylow.ofCard R hcardR
-  obtain ⟨g, hg⟩ := exists_conj_sylow_iff (hT.toSylow hTi) RS
+  obtain ⟨g, hg⟩ := exists_conj_sylow (hT.toSylow hTi) RS
   have hgt : g⁻¹ * t0 * g ∈ T := by
     have h1 := (hg t0).1 (by rw [Sylow.coe_ofCard]; exact ht0R)
     rwa [IsPGroup.toSylow_coe] at h1
@@ -521,7 +475,7 @@ theorem fendel_isConj_a (hG : IsSimpleGroup G) (hD : FendelLocalData C0 z a t0)
     rw [hy]
     exact isConj_iff.2 ⟨g⁻¹, by rw [inv_inv]⟩
   have hyo : orderOf y = 2 := by
-    rw [← fendel_orderOf θ, hy, fendel_orderOf_conj', fendel_orderOf_s θ hD hθ]
+    rw [← fendel_orderOf θ, hy, orderOf_conj_inv, fendel_orderOf_s θ hD hθ]
   rcases hD.involutions y hyo with rfl | h | h
   · exact absurd (hy.symm.trans hθ) hgs
   · exact hsy.trans (isConj_comm.1 (fendel_isConj θ h))
@@ -547,7 +501,7 @@ theorem fendel_two_classes (hG : IsSimpleGroup G) (hD : FendelLocalData C0 z a t
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨T, -, -, S, hS⟩ := fendel_sylow θ hD hθ
   obtain ⟨P, hwP⟩ := ((isPGroup_zpowers_iff w).2 ⟨1, by rw [hw, pow_one]⟩).exists_le_sylow
-  obtain ⟨g, hg⟩ := exists_conj_sylow_iff S P
+  obtain ⟨g, hg⟩ := exists_conj_sylow S P
   have hgw : g⁻¹ * w * g ∈ T.map (fendelHom θ) := by
     rw [← hS]
     exact (hg w).1 (hwP (mem_zpowers w))
@@ -557,7 +511,7 @@ theorem fendel_two_classes (hG : IsSimpleGroup G) (hD : FendelLocalData C0 z a t
     rw [hy]
     exact isConj_iff.2 ⟨g, by group⟩
   have hyo : orderOf y = 2 := by
-    rw [← fendel_orderOf θ, hy, fendel_orderOf_conj', hw]
+    rw [← fendel_orderOf θ, hy, orderOf_conj_inv, hw]
   rcases hD.involutions y hyo with rfl | h | h
   · exact Or.inl (by rw [← hθ]; exact hwy)
   · exact Or.inl (((fendel_fusion θ hG hD hθ y hyo).2 (Or.inr h)).trans hwy)
@@ -576,7 +530,7 @@ theorem fendel_conj_in_H (hG : IsSimpleGroup G) (hD : FendelLocalData C0 z a t0)
       _ = g⁻¹ * x * g * (g⁻¹ * t1 * g) := by group
   obtain ⟨y, hy⟩ := fendel_exists_eq θ hts
   have hyo : orderOf y = 2 := by
-    rw [← fendel_orderOf θ, hy, fendel_orderOf_conj', fendel_orderOf_t1 θ hD]
+    rw [← fendel_orderOf θ, hy, orderOf_conj_inv, fendel_orderOf_t1 θ hD]
   have hyt : IsConj t1 (θ y : G) := by
     rw [hy]
     exact isConj_iff.2 ⟨g⁻¹, by rw [inv_inv]⟩

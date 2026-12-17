@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4GenPos
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4FourPair
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairSpinFrame
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -18,10 +19,6 @@ open scoped MatrixGroups
 local notation "OFrame" => CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
 
 variable {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem finrank_quadPlus_four : Module.finrank F (Fin 4 ⊕ Fin 4 → F) = 8 := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
 
 theorem exists_frame_span_eq_perp (hodd : Odd (Nat.card F)) (fr : OFrame (quadPlus 4 F)) :
     ∃ frY : OFrame (quadPlus 4 F), frY.span = fr.perp := by
@@ -52,7 +49,7 @@ theorem exists_frame_span_eq_perp (hodd : Odd (Nat.card F)) (fr : OFrame (quadPl
     rw [Frame.map_incl, ← hgi Y, polar_map_of_mem hg]
     rw [polar_comm]
     exact hstd Y Z
-  · rw [Frame.finrank_span, finrank_perp_eq_four finrank_quadPlus_four]
+  · rw [Frame.finrank_span, finrank_perp_eq_four Q3.TL4.finrank_d4]
 
 theorem D4Facts.exists_mem_fund (hF : D4Facts F) : ∃ R, R ∈ fundD4 F :=
   ⟨_, 1, Pi.single (⟨0, by norm_num⟩ : Fin 4) 1, Or.inl (hF.long _), rfl⟩
@@ -65,12 +62,12 @@ theorem D4Facts.exists_fund_of_frame (hF : D4Facts F) (fr : OFrame (quadPlus 4 F
   obtain ⟨R₀, hR₀⟩ := hF.exists_mem_fund
   obtain ⟨fr₀, hfr₀⟩ := hF.exists_frame hR₀
   have hperp : 2 ≤ Module.finrank F fr₀.perp := by
-    rw [finrank_perp_eq_four finrank_quadPlus_four]
+    rw [finrank_perp_eq_four Q3.TL4.finrank_d4]
     norm_num
   obtain ⟨x₀, hx₀⟩ := exists_spin_conj hF.odd hQnd fr₀ fr hperp
   refine ⟨conjSub x₀ R₀, conjSub_mem_fundamentalSubgroups hR₀ x₀, ?_⟩
   show (R₀.map (MulAut.conj x₀).toMonoidHom).map _ = _
-  rw [map_conj_map, hfr₀]
+  rw [k330c_map_conj_map, hfr₀]
   exact (La_range_eq_map_conj hx₀).symm
 
 theorem D4Facts.commutes_of_map_commute (hF : D4Facts F)

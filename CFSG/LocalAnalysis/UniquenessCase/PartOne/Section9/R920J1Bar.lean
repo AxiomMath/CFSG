@@ -74,7 +74,7 @@ theorem I9_le_M_of_isJ1 (hK461 : UCK.K461) (hK462 : UCK.K462)
 theorem exists_conj_pow_lbar9_of_isJ1 (S : SliceCore D L D₃ Y H) (hJ : IsJ1 (Bar2 Y)) :
     (∃ a b : F09.Lbar9 Y H, orderOf a = 19 ∧ b * a * b⁻¹ = a ^ 8) ∧
       ∃ a b : F09.Lbar9 Y H, orderOf a = 11 ∧ b * a * b⁻¹ = a ^ 2 := by
-  have hXH : Opp 3 Y ≤ H := (opp_le 3 Y).trans S.Y_le_H
+  have hXH : Opp 3 Y ≤ H := (F09.opp_le_self 3 Y).trans S.Y_le_H
   have hle : F09.img9 H (Opp 3 Y) ≤ F09.img9 H (F09.L9 Y H) :=
     Subgroup.map_mono fun y hy => F09.opp_le_L9 Y H hy
   let ι : ↥(Opp 3 Y) →* F09.Lbar9 Y H := (Subgroup.inclusion hle).comp (toImg9 hXH)

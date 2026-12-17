@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011AdLayerP
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,44 +27,10 @@ structure PairX (x : X) (K₁ K₂ : Subgroup X) : Prop where
   perf : ∀ M : Subgroup X, M ≤ centralizer ({x} : Set X) → ⁅M, M⁆ = M → M ≤ K₁ ⊔ K₂
 
 omit [Finite X] in
-theorem comm_of_commutator_eq_bot {A B : Subgroup X} (h : ⁅A, B⁆ = ⊥) {a b : X} (ha : a ∈ A)
-    (hb : b ∈ B) : a * b = b * a := by
-  have h1 : ⁅a, b⁆ ∈ ⁅A, B⁆ := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1
-
-omit [Finite X] in
-theorem not_comm_of_isComponent {Q : Subgroup X} (hQ : IsComponent Q) :
-    ¬ ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a := by
-  intro h
-  have hperf : ⁅Q, Q⁆ = Q := Subgroup.isPerfect_iff.mp hQ.1.1
-  have hbot : ⁅Q, Q⁆ = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a ha
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact h b hb a ha
-  have := isQuasisimple_nontrivial hQ.1
-  obtain ⟨⟨q, hq⟩, hne⟩ := exists_ne (1 : ↥Q)
-  apply hne
-  have h1 : q ∈ ⁅Q, Q⁆ := by rw [hperf]; exact hq
-  rw [hbot, Subgroup.mem_bot] at h1
-  exact Subtype.ext h1
-
-theorem eq_of_isComponent_of_le {Q Q' : Subgroup X} (hQ : IsComponent Q)
-    (hQ' : IsComponent Q') (hle : Q ≤ Q') : Q = Q' := by
-  rcases distinct_components_commute hQ hQ' with h | h
-  · exact h
-  · exfalso
-    apply not_comm_of_isComponent hQ
-    intro a ha b hb
-    exact comm_of_commutator_eq_bot h ha (hle hb)
-
-omit [Finite X] in
 theorem comm_of_commutator_subgroupOf_eq_bot {C A B : Subgroup X}
     (h : ⁅A.subgroupOf C, B.subgroupOf C⁆ = ⊥) {a b : X} (haA : a ∈ A) (haC : a ∈ C) (hbB : b ∈ B)
     (hbC : b ∈ C) : a * b = b * a := by
-  have h1 := comm_of_commutator_eq_bot h (a := ⟨a, haC⟩) (b := ⟨b, hbC⟩)
+  have h1 := comm_of_commutator_eq_bot h (x := ⟨a, haC⟩) (y := ⟨b, hbC⟩)
     (Subgroup.mem_subgroupOf.mpr haA) (Subgroup.mem_subgroupOf.mpr hbB)
   exact congrArg Subtype.val h1
 
@@ -133,8 +100,8 @@ theorem all_eq_of_same (h : PairX x K₁ K₂) {Q : Subgroup X} (hQ : IsComponen
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact comm_of_commutator_eq_bot h' ha (h₁ h.mem₁)
     rcases h.component_eq hQ' hQ'C with h'' | h''
-    · exact eq_of_isComponent_of_le hQ' hQ (h'' ▸ h₁)
-    · exact eq_of_isComponent_of_le hQ' hQ (h'' ▸ h₂)
+    · exact RankThree.PartTwo.Sec4.ys03_I02_isComponent_eq_of_le hQ' hQ (h'' ▸ h₁)
+    · exact RankThree.PartTwo.Sec4.ys03_I02_isComponent_eq_of_le hQ' hQ (h'' ▸ h₂)
 
 theorem eq_of_ne (h : PairX x K₁ K₂) {Q₁ Q₂ : Subgroup X} (hQ₁ : IsComponent Q₁)
     (hQ₂ : IsComponent Q₂) (h₁ : K₁ ≤ Q₁) (h₂ : K₂ ≤ Q₂) (hne : Q₁ ≠ Q₂) :

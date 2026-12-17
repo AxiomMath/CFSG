@@ -315,7 +315,7 @@ theorem not_isInnerAut_perpGraph : ¬ IsInnerAut perpGraph := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h
     calc (y : ModGL .E7 (ZMod 2)) * x = y * x * (y : ModGL .E7 (ZMod 2))⁻¹ * y := by group
       _ = x * y := by rw [h]
-  have hyL : (y : ModGL .E7 (ZMod 2)) ∈ L7 := rootSpan_le_adjointGroup' _ y.2
+  have hyL : (y : ModGL .E7 (ZMod 2)) ∈ L7 := HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ y.2
   have hyθ : ∀ x ∈ J theta, (y : ModGL .E7 (ZMod 2)) * x = x * y := by
     have hy2 : (y : ModGL .E7 (ZMod 2)) ∈
         L7 ⊓ Subgroup.centralizer (J theta : Set (ModGL .E7 (ZMod 2))) := by

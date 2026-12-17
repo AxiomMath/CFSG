@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelAutRank
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelAutXAbs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelAutXCert
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelAutXPerm
-public import Certificates.Certificate25296
+import Certificates.Kernel.Fi22Ax.Final
 
 public section
 
@@ -50,7 +50,7 @@ end
 
 theorem permFacts_data :
     PermFacts fi22ExtFullGen axBasWords axGc := by
-  have h := Certificates.certificate25296
+  have h := CertificateChecks.KernelFi22Ax.ax_ok
   simp only [axPermCertificate] at h
   refine axPermCheckT_sound (fun k hk => ?_) h
   have hk' : k < ((Array.range 10).map fun k => fi22ExtArr (11 + k)).size := by simpa using hk

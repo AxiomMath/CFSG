@@ -18,7 +18,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Top
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -73,7 +72,7 @@ theorem glaPComponent_twD5BarSub_top {G : Type} [Group G] [Finite G] {b₂ : G}
     change Nat.Coprime 3 (Nat.card ↥((pPrimeCore 3 ↥(centralizerBTwo b₂)).map
       (centralizerBTwo b₂).subtype))
     rw [Subgroup.card_map_of_injective (centralizerBTwo b₂).subtype_injective]
-    exact coprime_card_pPrimeCore 3 ↥(centralizerBTwo b₂)
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 ↥(centralizerBTwo b₂)
   have hcard : Nat.card ↥((primeCoreCentralizerBTwo b₂).subgroupOf (centralizerBTwo b₂)) =
       Nat.card (primeCoreCentralizerBTwo b₂) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Subgroup.map_subtype_le _)).toEquiv
@@ -254,7 +253,7 @@ theorem card_twD5BarSub_inf_nineJ {G : Type} [Group G] [Finite G] {b₀ : G}
     change Nat.Coprime 3 (Nat.card ↥((pPrimeCore 3 ↥(centralizerBTwo (B.b 2))).map
       (centralizerBTwo (B.b 2)).subtype))
     rw [Subgroup.card_map_of_injective (centralizerBTwo (B.b 2)).subtype_injective]
-    exact coprime_card_pPrimeCore 3 ↥(centralizerBTwo (B.b 2))
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 ↥(centralizerBTwo (B.b 2))
   have hEO : E ⊓ primeCoreCentralizerBTwo (B.b 2) = ⊥ := by
     have hc : Nat.Coprime (Nat.card E) (Nat.card (primeCoreCentralizerBTwo (B.b 2))) := by
       rw [hEcard]
@@ -324,7 +323,7 @@ theorem coprime_card_inf_primeCore {G : Type} [Group G] [Finite G] {b₂ : G}
     change Nat.Coprime 3 (Nat.card ↥((pPrimeCore 3 ↥(centralizerBTwo b₂)).map
       (centralizerBTwo b₂).subtype))
     rw [Subgroup.card_map_of_injective (centralizerBTwo b₂).subtype_injective]
-    exact coprime_card_pPrimeCore 3 ↥(centralizerBTwo b₂)
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 ↥(centralizerBTwo b₂)
   exact hcopO.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
 
 theorem twD5BarSub_inf_centralizer_le {G : Type} [Group G] {b₀ b₂ : G}
@@ -463,7 +462,7 @@ theorem glaPComponent_twD5BarSub_inf_centralizer {G : Type} [Group G] [Finite G]
     change Nat.Coprime 3 (Nat.card ↥((pPrimeCore 3 ↥(centralizerBTwo b₂)).map
       (centralizerBTwo b₂).subtype))
     rw [Subgroup.card_map_of_injective (centralizerBTwo b₂).subtype_injective]
-    exact coprime_card_pPrimeCore 3 ↥(centralizerBTwo b₂)
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 ↥(centralizerBTwo b₂)
   have hker : Nat.Coprime 3 (Nat.card ↥(A.subgroupOf L ⊓ (twD5BarPi L hLH).ker)) := by
     have hle : A.subgroupOf L ⊓ (twD5BarPi L hLH).ker ≤
         (L ⊓ primeCoreCentralizerBTwo b₂).subgroupOf L := by

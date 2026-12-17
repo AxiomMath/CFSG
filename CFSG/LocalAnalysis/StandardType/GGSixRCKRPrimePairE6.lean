@@ -26,15 +26,9 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
 open CFSG.Open (StatedLieTag StatedLieAdmissible)
 open scoped MatrixGroups commutatorElement
 
-theorem rckA4_compRank_le {τ : Tag} (Ψ : Set (Fin τ.rank → ℤ)) : compRank Ψ ≤ τ.rank := by
-  unfold compRank
-  calc Module.finrank ℚ ↥(Submodule.span ℚ ((fun γ (i : Fin τ.rank) => (γ i : ℚ)) '' Ψ))
-      ≤ Module.finrank ℚ (Fin τ.rank → ℚ) := Submodule.finrank_le _
-    _ = τ.rank := by simp
-
 theorem rckA4_tag {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (h6 : compRank Ψ = 6) :
     τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
-  have := rckA4_compRank_le Ψ
+  have := CFSG.HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ
   rw [h6] at this
   cases τ <;> simp [Tag.rank] at this ⊢
 
@@ -46,11 +40,6 @@ theorem rckA4_twistInner {τ : Tag} {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
       ((ρ : (Fin τ.rank → ℤ) → _)^[componentOrbitLength ρ (componentRoots χ i)]) := by
   by_contra hno
   simp [twistKind, hno, h6, hn] at hkind
-
-theorem rckA4_cast_ne_zero {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (p : GGL) ≠ 0 := by
-  intro h
-  have h2 : 2 ∣ p := (CharP.cast_eq_zero_iff GGL 2 p).1 h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h2).symm
 
 theorem rckA4_preimage_center {G C : Type*} [Group G] [Group C] (Ψ : G →* C)
     (hperf : commutator G = ⊤) (hker : Ψ.ker ≤ Subgroup.center G) :
@@ -96,7 +85,7 @@ theorem rckPairE6_holds
   obtain ⟨hkind, h6, hn⟩ := hshape
   have hτ := rckA4_tag h6
   have hinner := rckA4_twistInner hkind h6 hn
-  have hpL := rckA4_cast_ne_zero hp hp2
+  have hpL := rck_natCast_ne_zero_GGL hp hp2
   obtain ⟨β, hβroot, hΨβ, hgram, hedge, hframe⟩ := rckE6_labelled hτ S hp hpL hTp i h6 hn
   obtain ⟨σ, -, hfin, hcard, f, hf1, hf2, hf3, hz⟩ := rckInnerCoverExplicit S hT i hinner
   obtain ⟨hs0, -, -⟩ := outer_componentOrbitLength_spec S hT i

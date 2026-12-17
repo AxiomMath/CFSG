@@ -9,6 +9,12 @@ public import CFSG.FeitThompson.Representations.AbelianInertiaInducedBlock
 public import CFSG.FeitThompson.Local.CyclicCentralizerFactorRestriction
 public import CFSG.FeitThompson.Local.ControlledNormalElementaryPlane
 public import CFSG.FeitThompson.Representations.FixedWeightStabilizerIsCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.FeitThompson.Representations.AbelianGroupIrreducibleCharacters
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -21,9 +27,6 @@ open Subgroup
 open _root_.CFSG.FeitThompson.Prep05
 
 variable {G : Type*} [Group G]
-
-theorem extendZero_coe {X : Subgroup G} (f : ↥X → ℂ) (x : ↥X) : extendZero f ((x : G)) = f x :=
-  X.subtype_injective.extend_apply f 0 x
 
 theorem indBetween_eq_indClassFun_extendZero [Finite G] (X Y : Subgroup G) [Fintype ↥Y]
     (f : ↥X → ℂ) :
@@ -97,8 +100,8 @@ theorem relIndex_fittingOf_eq {M U W₁ : Subgroup G}
   have key : Nat.card ↥(fittingOf M) * (fittingOf M).relIndex M
       = Nat.card ↥(fittingOf M) *
         (Nat.card ↥W₁ * (centralizerIn U (hallCoreOf M)).relIndex U) := by
-    rw [natCard_mul_relIndex (fittingOf_le M), hMcard, hFcard,
-      ← natCard_mul_relIndex hC]
+    rw [ComponentClassification.AutL2Facts.card_mul_relIndex (fittingOf_le M), hMcard, hFcard,
+      ← ComponentClassification.AutL2Facts.card_mul_relIndex hC]
     ring
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos key
 
@@ -176,13 +179,6 @@ theorem eq_one_of_mem_charInertia_of_fixedPointFree {C W : Subgroup G} [IsMulCom
   obtain ⟨-, h⟩ := mem_charInertia.1 hmem
   exact (h c (FreeCore.conjAut C hwC c) (by rw [hcoe]; group)).symm
 
-omit [Finite G] in
-theorem le_normalizer_of_isMulCommutative {A K : Subgroup G} [IsMulCommutative ↥A] (hKA : K ≤ A) :
-    A ≤ normalizer (K : Set G) :=
-  ((le_centralizer_iff_isMulCommutative.2 ‹IsMulCommutative ↥A›).trans
-    (Subgroup.centralizer_le (show (K : Set G) ⊆ (A : Set G) from hKA))).trans
-    (Subgroup.centralizer_le_normalizer _)
-
 theorem charInertia_inf_le {M U W₁ : Subgroup G} [IsMulCommutative ↥U]
     [IsMulCommutative ↥(hallCoreOf M)] [IsMulCommutative ↥(fittingOf M)]
     (hsemi₁ : FreeCore.IsInternalSemidirectProduct M (hallCoreOf M) (U ⊔ W₁))
@@ -249,7 +245,7 @@ theorem charInertia_inf_le {M U W₁ : Subgroup G} [IsMulCommutative ↥U]
     intro K hKH hnormK
     refine hmin K hKH ?_
     rw [← hsemi₁.sup_eq]
-    exact sup_le (le_normalizer_of_isMulCommutative hKH) hnormK
+    exact sup_le (CFSG.le_normalizer_of_le_of_isMulCommutative hKH) hnormK
   have huCmem : uu ∈ C := by
     rw [hC, centralizerIn_eq, ← hstab]
     exact Subgroup.mem_inf.2 ⟨huu, huH⟩
@@ -356,7 +352,7 @@ theorem exists_monoidHom_hallCoreOf {M U W₁ W₂ : Subgroup G}
     rw [← hallCoreOf_eq]; exact hab
   obtain ⟨lam, hlamIrr, hlam1, hlaminv⟩ := exists_invariant_mem_Irr_hallCore_ne_one hc hq
   have hlamdeg : lam 1 = 1 := Irr.apply_one_eq_one_of_isMulCommutative hlamIrr
-  obtain ⟨μ, hμ⟩ := exists_monoidHom_units_eq_of_mem_Irr_of_apply_one_eq_one hlamIrr hlamdeg
+  obtain ⟨μ, hμ⟩ := FrobeniusQuotientLayer.exists_monoidHom_units_coe_eq hlamIrr hlamdeg
   refine ⟨μ, ?_, ?_⟩
   · intro h
     refine hlam1 (funext fun x => ?_)
@@ -390,7 +386,7 @@ theorem relIndex_fittingOf_eq_of_elementary_core_structure
     h₁ G hG M U W₁ W₂ hM hc (Nat.card ↥W₂) (Nat.card ↥W₁) rfl rfl
   exact relIndex_fittingOf_eq hsemi₁ hsemi₂ hFdir
 
-private theorem FNI_type_p_fitting_induced_witness_aux
+public theorem FNI_type_p_fitting_induced_witness_aux
     (_h₁ : Statements.FNI_type_p_elementary_core_structure.{u}) :
     Statements.FNI_type_p_fitting_induced_witness.{u} := by
   intro G _ _ hG M U W₁ W₂ hM hc q uu hqdef huudef hCne
@@ -437,11 +433,6 @@ private theorem FNI_type_p_fitting_induced_witness_aux
   · rw [hlam]
     exact not_kerContains_of_restrict_ne_one (fittingOf_le M) (le_refl M) hHF hFM hHM Ψ
       (by rw [hΨμ]; exact hμ1)
-
-theorem FNI_type_p_fitting_induced_witness
-    (h₁ : Statements.FNI_type_p_elementary_core_structure.{u}) :
-    Statements.FNI_type_p_fitting_induced_witness.{u} :=
-  FNI_type_p_fitting_induced_witness_aux h₁
 
 end CFSG.FeitThompson.Proofs
 

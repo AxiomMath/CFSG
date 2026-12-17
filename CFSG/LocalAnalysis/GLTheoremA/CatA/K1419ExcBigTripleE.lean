@@ -81,7 +81,7 @@ theorem k1419e_hasTriple_E6 {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p�
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1))) :
     k1419eHasTriple Tag.E6 (componentRoots (rootCharHom a) i) := by
-  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨v, μ, x, c, -, hc, -, hlen, hroots, hrank, hncard⟩ :=
     exists_cand_of_class kacE6 facts_E6 e6_tree e6_adj e6_check e6_lt e6_card S Nat.prime_three
       (k1419e_natCast_three_ne_zero L) hTp i
@@ -103,7 +103,7 @@ theorem k1419e_hasTriple_E7 {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p�
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1))) :
     k1419eHasTriple Tag.E7 (componentRoots (rootCharHom a) i) := by
-  have hTp : rootDiagUnit Tag.E7 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E7 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨v, μ, x, c, -, hc, -, hlen, hroots, hrank, hncard⟩ :=
     exists_cand_of_class kacE7 facts_E7 e7_tree e7_adj e7_check e7_lt e7_card S Nat.prime_three
       (k1419e_natCast_three_ne_zero L) hTp i
@@ -125,7 +125,7 @@ theorem k1419e_hasTriple_E8 {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p�
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1))) :
     k1419eHasTriple Tag.E8 (componentRoots (rootCharHom a) i) := by
-  have hTp : rootDiagUnit Tag.E8 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E8 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨v, μ, x, c, -, hc, -, hlen, hroots, hrank, hncard⟩ :=
     exists_cand_of_class kacE8 facts_E8 e8_tree e8_adj e8_check e8_lt e8_card S Nat.prime_three
       (k1419e_natCast_three_ne_zero L) hTp i

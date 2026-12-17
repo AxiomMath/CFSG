@@ -163,3 +163,19 @@ variable (d : Data G h)
 end Data
 
 end CFSG.LocalAnalysis.EvenBN.U5
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Data
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.EvenBN.Common
+open CFSG.EvenSmallLie.UnitarySix.YamadaD (oTwo le_oTwo oTwo_le isPGroup_oTwo le_normalizer_oTwo)
+open scoped Matrix MatrixGroups
+variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {d : Data G h}
+
+public theorem B₆_eq_oTwo (d : Data G h) :
+    d.B₆ = oTwo (normalizer ((d.F ⊔ d.B₃ : Subgroup G) : Set G)) :=
+  pCore_map_eq_oTwo _
+
+end CFSG.LocalAnalysis.EvenBN.U5.Data

@@ -81,11 +81,8 @@ theorem PO_mem_monoSub {H : Subgroup AutPerm} {p : AutPerm} (hp : p ∈ H) : PO 
 theorem monoSub_mono {H H' : Subgroup AutPerm} (h : H ≤ H') : monoSub H ≤ monoSub H' :=
   fun _ ⟨a, p, hp, e⟩ => ⟨a, p, h hp, e⟩
 
-theorem natCard_C : Nat.card C = 2 ^ 12 := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, finrank_C]
-
 theorem card_monoSub (H : Subgroup AutPerm) : Nat.card (monoSub H) = 2 ^ 12 * Nat.card H := by
-  rw [← natCard_C, ← Nat.card_prod]
+  rw [← CFSG.Monster.Spin.natCard_C, ← Nat.card_prod]
   refine (Nat.card_congr (Equiv.ofBijective
     (fun x : C × H => (⟨gO x.1 * PO x.2, x.1, x.2, x.2.2, rfl⟩ : monoSub H)) ⟨?_, ?_⟩)).symm
   · intro x y hxy

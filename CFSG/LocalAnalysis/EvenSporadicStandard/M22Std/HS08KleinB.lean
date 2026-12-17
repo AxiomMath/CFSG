@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.HS08KleinA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.HS08Main3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,20 +12,6 @@ namespace CFSG.EvenSporadicStandard.M22Std
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 
 variable {G : Type} [Group G] {L : Subgroup G} {t : G}
-
-theorem index_two_mul_mem {H : Subgroup G} (hrel : L.relIndex H = 2) {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) (haL : a ∉ L) (hbL : b ∉ L) : a * b ∈ L := by
-  have := (Subgroup.mul_mem_iff_of_index_two (H := L.subgroupOf H) hrel (a := ⟨a, ha⟩)
-    (b := ⟨b, hb⟩)).2 (iff_of_false (by rwa [Subgroup.mem_subgroupOf])
-      (by rwa [Subgroup.mem_subgroupOf]))
-  rwa [Subgroup.mem_subgroupOf] at this
-
-theorem sq_mul_of_comm {c l : G} (hc2 : c * c = 1) (hcl : c * l = l * c) :
-    (c * l) * (c * l) = l * l := by
-  calc c * l * (c * l) = c * (l * c) * l := by group
-    _ = c * (c * l) * l := by rw [← hcl]
-    _ = (c * c) * (l * l) := by group
-    _ = l * l := by rw [hc2, one_mul]
 
 theorem hs08_isolated_klein
     [Finite G]

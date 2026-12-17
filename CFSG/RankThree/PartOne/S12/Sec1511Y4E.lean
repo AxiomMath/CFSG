@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S12.Sec1511Y4
 public import CFSG.RankThree.PartOne.AUTSL.Narrow
 public import CFSG.RankThree.PartOne.S12.Sec1511Y3
 public import CFSG.RankThree.PartOne.S12.Sec15BorelTits
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -121,7 +123,7 @@ theorem lemmaY4E
     exact not_five_dvd_card_of_isPGroup_two h2 (by rw [hY2.card]; norm_num)
   have hS2 : IsPGroup 2 ↥S := (hR2.to_le (inf_le_left : R ⊓ I ≤ R)).comap_subtype
   have hSρ : ∀ q, S.map (ρ q).toMonoidHom = S := fun q => by
-    refine map_eq_of_forall_iff fun x => ?_
+    refine map_aut_eq_of_iff fun x => ?_
     rw [hxS, hxS, hρ]
     exact Subgroup.mem_normalizer_iff.1 (Subgroup.le_normalizer q.2) (x : G)
   have hmax : ∀ U : Subgroup ↥I, IsPGroup 2 ↥U → (∀ q, U.map (ρ q).toMonoidHom = U) →
@@ -159,11 +161,11 @@ theorem lemmaY4E
     rw [hxS, hxS]
     exact Subgroup.mem_normalizer_iff.1 (hNormR (x : G) (hBY ((hxB x).1 hx))) (y : G)
   have hαS : S.map α.toMonoidHom = S := by
-    refine map_eq_of_forall_iff fun y => ?_
+    refine map_aut_eq_of_iff fun y => ?_
     rw [hxS, hxS, hα]
     exact Subgroup.mem_normalizer_iff.1 (hNormR g hgY) (y : G)
   have hαB : BX.map α.toMonoidHom = BX := by
-    refine map_eq_of_forall_iff fun y => ?_
+    refine map_aut_eq_of_iff fun y => ?_
     rw [hxB, hxB, hα]
     exact Subgroup.mem_normalizer_iff.1 hgB (y : G)
   have hα3pow : ∀ x : ↥I, (((α ^ 3) x : ↥I) : G) = g ^ 3 * x * (g ^ 3)⁻¹ := by
@@ -230,7 +232,7 @@ theorem lemmaY4E
         exact h2
       have h4 := R.mul_mem h3 hr
       simpa [mul_assoc] using h4
-    have hd : e⁻¹ ∈ Subgroup.normalizer (R : Set G) := mem_normalizer_of_conj_le hconj
+    have hd : e⁻¹ ∈ Subgroup.normalizer (R : Set G) := mem_normalizer_of_forall_conj_mem hconj
     have := (Subgroup.normalizer (R : Set G)).inv_mem hd
     simpa using hNR this
   have hE53 : Nat.card ↥E = 5 ^ 3 := by rw [hE125]; norm_num

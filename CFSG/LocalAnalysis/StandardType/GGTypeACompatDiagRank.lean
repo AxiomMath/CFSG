@@ -6,6 +6,10 @@ public import TauCeti.GroupTheory.Coxeter.Geometric.Basic
 public import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 import CFSG.LocalAnalysis.StandardType.GGTDAutomizer
 import CFSG.RankThree.CentralCover.AlternatingFourGroupWitness
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,30 +19,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear
 open Module
 
 section Helpers
-
-private lemma commute_of_sq_eq_one {E : Type*} [Group E] {a b : E} (ha : a ^ 2 = 1)
-    (hb : b ^ 2 = 1) (h : (a * b) ^ 2 = 1) : a * b = b * a := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (by simpa [pow_two] using ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (by simpa [pow_two] using hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right (by simpa [pow_two] using h)).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [ha', hb']
-
-private lemma cross_eq_zero_of_commute {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {x y : V} {f g : Module.Dual K V} (hfx : f x = 2) (hgy : g y = 2)
-    (hxy : LinearIndependent K ![x, y]) (h2 : (2 : K) ≠ 0)
-    (hcomm : reflection hfx * reflection hgy = reflection hgy * reflection hfx) : f y = 0 := by
-  have hy := congrArg (fun T : V ≃ₗ[K] V => T y) hcomm
-  rw [reflection_mul_reflection_apply' hfx hgy,
-    reflection_mul_reflection_apply' hgy hfx, hgy] at hy
-  have key : (y - (2 : K) • y - (f y - f y * (2 : K)) • x) -
-      (y - f y • x - ((2 : K) - g x * f y) • y)
-      = (2 * f y) • x + (-(g x * f y)) • y := by module
-  have h0 : (2 * f y) • x + (-(g x * f y)) • y = 0 := by
-    rw [← key, sub_eq_zero]
-    exact hy
-  obtain ⟨h1, -⟩ := LinearIndependent.pair_iff.mp hxy (2 * f y) (-(g x * f y)) h0
-  exact (mul_eq_zero.mp h1).resolve_left h2
 
 private lemma ggCoxA_three {R : Type*} [CommRing R] (t : R) :
     ggCoxA R ((3 : ℕ) : ℤ) t = t + 1 := by
@@ -201,8 +181,8 @@ theorem pow_le_card_of_weylOfType_A {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Bs
       rw [pow_two]
       have h := mul_inv_cancel (reflection (hfx j) : V ≃ₗ[ZMod p] V)
       rwa [reflection_inv (hfx j)] at h
-    exact cross_eq_zero_of_commute (hfx i) (hfx j) hxy (zmod_two_ne_zero hp2)
-      (commute_of_sq_eq_one hri hrj hsqr)
+    exact cross_eq_zero_of_commute (hfx i) (hfx j) hxy (two_ne_zero_of_ne_two hp2)
+      (mul_comm_of_sq hri hrj hsqr)
   have hpair : ∀ i j, i.val + 1 = j.val → f i (x j) * f j (x i) = 1 := by
     intro i j hij
     have hij' : i ≠ j := by rintro rfl; omega
@@ -244,7 +224,7 @@ theorem pow_le_card_of_weylOfType_A {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Bs
     have heq : ((m : ZMod p) + 2) = ((m + 2 : ℕ) : ZMod p) := by push_cast; ring
     rw [heq]
     exact fun h => hpm ((ZMod.natCast_eq_zero_iff (m + 2) p).mp h)
-  have hLI : LinearIndependent (ZMod p) x := linearIndependent_of_det_ne_zero x f hdet_ne
+  have hLI : LinearIndependent (ZMod p) x := alg_linearIndependent_of_det_ne_zero x f hdet_ne
   have hfin : m + 1 ≤ Module.finrank (ZMod p) V := by
     have := LinearIndependent.fintype_card_le_finrank hLI
     simpa using this

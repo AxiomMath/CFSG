@@ -6,6 +6,9 @@ public import Certificates.Data.E68Spor.Chk
 public import CFSG.Certificates.Kernel.E64FSound
 import Init.Internal.Order.While
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtThreeDLocKer
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -126,11 +129,6 @@ theorem rel5_loop {act : Array Nat → Lab → Lab} {letters : Array (Array Nat)
     rw [List.forIn_cons, e, List.foldl_cons]
     exact rel5_loop hL hcl ls t' _ (fun l' h => hls l' (List.mem_cons_of_mem _ h)) R' hP'
 
-omit [DecidableEq Lab] [Hashable Lab] in
-theorem getElem!_mem {a : Array Lab} {i : Nat} (h : i < a.size) : a[i]! ∈ a.toList := by
-  rw [getElem!_pos a i h]
-  exact Array.getElem_mem_toList h
-
 theorem run_eq {act : Array Nat → Lab → Lab} {letters : Array (Array Nat)} {cap : Nat}
     {actF : Nat → Lab → Lab} {P : Lab → Prop}
     (hcl : ∀ l < letters.size, ∀ x, P x → P (actF l x) ∧ act letters[l]! x = actF l x) :
@@ -221,11 +219,6 @@ theorem good_idTab (n : Nat) : Good n (idTab' n) (fun p => p) := by
   refine ⟨by simp [idTab'], fun p hp => ⟨?_, hp⟩⟩
   simp [idTab', Array.getD_eq_getD_getElem?, hp]
 
-theorem all_range {n : Nat} {f : Nat → Bool} (h : (List.range n).all f = true) :
-    ∀ p < n, f p = true := fun p hp => by
-  rw [List.all_eq_true] at h
-  exact h p (List.mem_range.2 hp)
-
 theorem not_all_range {n : Nat} {f : Nat → Bool} (h : (!(List.range n).all f) = true) :
     ∃ p < n, f p = false := by
   rw [Bool.not_eq_true', List.all_eq_false] at h
@@ -242,10 +235,6 @@ theorem ptAct_good {n : Nat} {t : Array Nat} {f : Nat → Nat} (ht : Good n t f)
   rw [sortN_eq]
   congr 1
   exact List.map_congr_left fun p hp => (ht.2 p (hx p hp)).1
-
-theorem getElem!_eq_getD' (a : Array (Array Nat)) (l : Nat) : a[l]! = a.getD l #[] := by
-  rw [Array.getElem!_eq_getD]
-  rfl
 
 theorem rChkF_sound {n : Nat} {Δ : List Nat} {sTabs : List (Array Nat)} {ta tb zT : Array Nat}
     {uWords : List (List Nat)} {yw nw : List Nat} {r m fuel : Nat} {L AB : Nat → Nat → Nat}

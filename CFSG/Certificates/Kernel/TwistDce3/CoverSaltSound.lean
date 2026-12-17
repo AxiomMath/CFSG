@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.TwistDce3.CoverSalt
 public import CFSG.Certificates.Kernel.TwistDce3.CoverSound
 import CFSG.Certificates.Kernel.TwistDce.Core
 import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -16,18 +17,11 @@ open CFSG.KC.TwDce2 hiding evP isOne tStep posStep walkRun walkOK recOK foldStep
   lettersOK coverK coverRange relsOK fixAll stabRange
 open CFSG.KC.TwDce3 CFSG.KC.YModel
 open CFSG.Certificates.TwDce.Words (sB_eq)
-open CFSG.Certificates.TwDce2.Words (kandB_iff)
 
 theorem saltStep_lt (e : ℕ) : saltStep e < 2 ^ 64 := by
   unfold saltStep ones
   change _ &&& (1 <<< 64 - 1) < _
   exact Nat.and_lt_two_pow _ (by rw [Nat.shiftLeft_eq, Nat.one_mul]; omega)
-
-theorem fld_s_one_iff (s q : ℕ) : fld s q 1 = 1 ↔ s.testBit q = true := by
-  unfold fld
-  change (s >>> q) &&& 1 = 1 ↔ _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq,
-    decide_eq_true_iff]
 
 theorem testBit_step (s x d q : ℕ) (hd : d < 2 ^ 64) :
     (Nat.xor (Nat.lor s (Nat.shiftLeft 1 (Nat.add x 64))) d).testBit (q + 64) = true ↔
@@ -107,19 +101,19 @@ theorem coverLoopS_sound {PB : ℕ} {F : ℕ → ℕ} {INVM : ℕ} {RD RW : ℕ 
   | cons e L ih =>
     intro s h hinit
     rw [coverLoopS_cons] at h
-    simp only [sB_eq, CFSG.Certificates.TwDce.Core.brec_eq] at h
+    simp only [sB_eq, bool_rec_eq] at h
     split_ifs at h with he
-    · simp only [kandB_iff] at h
+    · simp only [KC.KDenseP.rpAnd] at h
       obtain ⟨⟨hf, hfa, hk, hnd⟩, h⟩ := h
       refine ih _ h (fun q hq => ?_)
       rcases (testBit_step _ _ _ _ (saltStep_lt e)).1 hq with hq | rfl
       · exact hinit q hq
       · exact ⟨_, Nat.blt_eq.mp hf, hfa, Nat.eq_of_beq_eq_true hk, memN_sound hnd, [],
           by simp, rfl⟩
-    · simp only [kandB_iff] at h
+    · simp only [KC.KDenseP.rpAnd] at h
       obtain ⟨⟨hst, hb⟩, h⟩ := h
       obtain ⟨f, hf, hfa, hk, hnd, cs, hcs, hq0⟩ :=
-        hinit _ ((fld_s_one_iff _ _).1 (Nat.eq_of_beq_eq_true hb))
+        hinit _ ((TwDce2.fld_one_iff _ _).1 (Nat.eq_of_beq_eq_true hb))
       refine ih _ h (fun q hq => ?_)
       rcases (testBit_step _ _ _ _ (saltStep_lt e)).1 hq with hq | rfl
       · exact hinit q hq

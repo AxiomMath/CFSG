@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.
 public import CFSG.RankThree.PartOne.S12.Equivariance
 public import CFSG.ClassicalInvolution.Q3.TL4D1ML32B
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.FieldTheory.Finite.Basic.Gl32ExistsDetOne
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -122,12 +124,6 @@ private theorem close16_ptStab_quot :
     close16_ker_isPGroup close16_blockHom_surjective card_ptStab,
     close16_card_ker_of_surj close16_blockHom_surjective card_ptStab⟩
 
-private theorem close16_pElementSubgroup_le {G : Type} [Group G] (p : ℕ) (X : Subgroup G) :
-    CFSG.RankThree.PartOne.pElementSubgroup p X ≤ X := by
-  rw [CFSG.RankThree.PartOne.pElementSubgroup]
-  intro x hx
-  exact Subgroup.mem_closure.mp hx X (fun y hy => hy.1)
-
 private theorem close16_conjBy_self {G : Type} [Group G] (X : Subgroup G) {x : G}
     (hx : x ∈ X) : CFSG.RankThree.PartOne.conjBy x X = X := by
   ext y
@@ -188,7 +184,7 @@ private theorem close16_a_mem : close16_a ∈ close16_Tsub := by
 
 private theorem close16_Tsub_normal : close16_Tsub.Normal := by
   change ((CFSG.RankThree.PartOne.pElementSubgroup 3 ptStab).subgroupOf ptStab).Normal
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer (close16_pElementSubgroup_le 3 ptStab)]
+  rw [Subgroup.normal_subgroupOf_iff_le_normalizer (s13_Thirteen2_pElementSubgroup_le 3 ptStab)]
   intro g hg
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   exact close16_opp_conjBy_self 3 ptStab g hg
@@ -231,15 +227,6 @@ private theorem close16_ker_eq_Eelt (M : ↥ptStab) (hM : M ∈ close16_blockHom
 
 private theorem close16_Eelt_zero : close16_Eelt 0 = 1 := by decide +kernel
 
-private theorem close16_blk4_mul (y y' : Fin 3 → ZMod 2)
-    (A A' : Matrix (Fin 3) (Fin 3) (ZMod 2)) :
-    blk4 y A * blk4 y' A' = blk4 (y' + y ᵥ* A') (A * A') := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [blk4, Matrix.mul_apply, Fin.sum_univ_four, Matrix.vecMul, dotProduct,
-      Fin.sum_univ_three] <;>
-    ring
-
 private theorem close16_conj_blk4SL :
     ∀ (y : Fin 3 → ZMod 2) (A : SL3),
       (⟨blk4SL 0 A, blk4SL_mem 0 A⟩ : ↥ptStab) * close16_Eelt y *
@@ -254,14 +241,14 @@ private theorem close16_conj_blk4SL :
     blk4 (y ᵥ* ((A⁻¹ : SL3) : Matrix (Fin 3) (Fin 3) (ZMod 2)))
         ((1 : SL3) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *
       blk4 0 (A : Matrix (Fin 3) (Fin 3) (ZMod 2))
-  rw [Matrix.SpecialLinearGroup.coe_one, close16_blk4_mul, close16_blk4_mul, Matrix.zero_vecMul,
+  rw [Matrix.SpecialLinearGroup.coe_one, Stellmacher.PU.L3YC.blk4_mul, Stellmacher.PU.L3YC.blk4_mul, Matrix.zero_vecMul,
     add_zero, Matrix.mul_one, Matrix.one_mul, zero_add, Matrix.vecMul_vecMul,
     ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one,
     Matrix.vecMul_one]
 
 private theorem close16_row_trans (y y' : Fin 3 → ZMod 2) (hy : y ≠ 0) (hy' : y' ≠ 0) :
     ∃ A : SL3, y ᵥ* ((A : SL3) : Matrix (Fin 3) (Fin 3) (ZMod 2)) = y' := by
-  obtain ⟨C, hCdet, hC⟩ := exists_mat3 y y' hy hy'
+  obtain ⟨C, hCdet, hC⟩ := gl32_exists_det_one y y' hy hy'
   refine ⟨⟨Cᵀ, by rwa [Matrix.det_transpose]⟩, ?_⟩
   change y ᵥ* Cᵀ = y'
   rw [Matrix.vecMul_transpose, hC]
@@ -321,7 +308,7 @@ private theorem close16_ptStab_opp : Opp 3 ptStab = ptStab := by
   have hTop : close16_Tsub = ⊤ :=
     close16_eq_top_of_map_eq_top_of_ker_le close16_blockHom hNtop hE_le
   rw [Subgroup.subgroupOf_eq_top] at hTop
-  exact le_antisymm (close16_pElementSubgroup_le 3 ptStab) hTop
+  exact le_antisymm (s13_Thirteen2_pElementSubgroup_le 3 ptStab) hTop
 
 theorem close16_sl4_stab_maximal {x : Fin 4 → ZMod 2} (hx : x ≠ 0)
     {J : Subgroup (SpecialLinearGroup (Fin 4) (ZMod 2))} (h : stabV x ≤ J) :

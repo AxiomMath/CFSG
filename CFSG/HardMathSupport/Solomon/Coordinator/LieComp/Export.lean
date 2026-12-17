@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Interface
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerSimple
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -11,69 +12,11 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.Yardstones.Md42047359a2a
 
-theorem mem_center_of_commutator_mem_center {H : Type*} [Group H]
-    (hH : commutator H = ⊤) {x : H}
-    (hx : ∀ y : H, x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center H) : x ∈ Subgroup.center H := by
-  let φ : H →* Subgroup.center H :=
-    { toFun := fun y => ⟨x * y * x⁻¹ * y⁻¹, hx y⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun y z => by
-        apply Subtype.ext
-        have hb := (Subgroup.mem_center_iff.1 (hx z)) y⁻¹
-        change x * (y * z) * x⁻¹ * (y * z)⁻¹ = (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹)
-        calc x * (y * z) * x⁻¹ * (y * z)⁻¹
-            = x * y * x⁻¹ * ((x * z * x⁻¹ * z⁻¹) * y⁻¹) := by group
-          _ = x * y * x⁻¹ * (y⁻¹ * (x * z * x⁻¹ * z⁻¹)) := by rw [← hb]
-          _ = (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹) := by group }
-  have hle : commutator H ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [hH] at hle
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have h1 : φ y = 1 := hle (Subgroup.mem_top y)
-  have h2 := congrArg Subtype.val h1
-  change x * y * x⁻¹ * y⁻¹ = 1 at h2
-  calc y * x = (x * y * x⁻¹ * y⁻¹)⁻¹ * (x * y) := by group
-    _ = x * y := by rw [h2]; simp
-
-theorem comap_center_of_surjective {H H' : Type*} [Group H] [Group H']
-    (hH : commutator H = ⊤) (ψ : H →* H') (hψ : Function.Surjective ψ)
-    (hk : ψ.ker ≤ Subgroup.center H) :
-    (Subgroup.center H').comap ψ = Subgroup.center H := by
-  ext x
-  rw [Subgroup.mem_comap]
-  constructor
-  · intro hx
-    refine mem_center_of_commutator_mem_center hH fun y => hk ?_
-    have hc : ψ y * ψ x = ψ x * ψ y := (Subgroup.mem_center_iff.1 hx) (ψ y)
-    rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, ← hc]
-    group
-  · intro hx
-    rw [Subgroup.mem_center_iff]
-    intro z
-    obtain ⟨y, rfl⟩ := hψ z
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hx) y]
-
 theorem map_center_of_surjective {H H' : Type*} [Group H] [Group H']
     (hH : commutator H = ⊤) (ψ : H →* H') (hψ : Function.Surjective ψ)
     (hk : ψ.ker ≤ Subgroup.center H) :
     (Subgroup.center H).map ψ = Subgroup.center H' := by
-  rw [← comap_center_of_surjective hH ψ hψ hk, Subgroup.map_comap_eq_self_of_surjective hψ]
-
-theorem nonempty_centralQuotient_mulEquiv {H H' : Type*} [Group H] [Group H']
-    (hH : commutator H = ⊤) (ψ : H →* H') (hψ : Function.Surjective ψ)
-    (hk : ψ.ker ≤ Subgroup.center H) :
-    Nonempty ((H ⧸ Subgroup.center H) ≃* (H' ⧸ Subgroup.center H')) := by
-  let χ : H →* H' ⧸ Subgroup.center H' := (QuotientGroup.mk' (Subgroup.center H')).comp ψ
-  have hχ : Function.Surjective χ := (QuotientGroup.mk'_surjective _).comp hψ
-  have hker : χ.ker = Subgroup.center H := by
-    rw [← comap_center_of_surjective hH ψ hψ hk]
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_comap]
-    exact QuotientGroup.eq_one_iff (ψ x)
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective χ hχ)⟩
+  rw [← StandardType.u3main_comap_center_of_surjective hH ψ hψ hk, Subgroup.map_comap_eq_self_of_surjective hψ]
 
 theorem card_center_dvd_of_surjective {H H' : Type*} [Group H] [Group H'] [Finite H]
     (hH : commutator H = ⊤) (ψ : H →* H') (hψ : Function.Surjective ψ)
@@ -81,13 +24,6 @@ theorem card_center_dvd_of_surjective {H H' : Type*} [Group H] [Group H'] [Finit
     Nat.card (Subgroup.center H') ∣ Nat.card (Subgroup.center H) := by
   rw [← map_center_of_surjective hH ψ hψ hk]
   exact Subgroup.card_map_dvd _ _
-
-theorem isChevSimple_congr {q : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Yardstones.Md0ec50421ce4.IsChevSimple q A) :
-    CFSG.Yardstones.Md0ec50421ce4.IsChevSimple q B := by
-  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.symm.trans f⟩⟩
 
 structure LieFactorData (q : ℕ) (X : Type) [Group X] : Prop where
   perfect : commutator X = ⊤
@@ -99,7 +35,7 @@ theorem LieFactorData.lieCompData {q : ℕ} {X H : Type} [Group X] [Finite X] [G
     (hX : LieFactorData q X) (f : X →* H) (hf : Function.Surjective f)
     (hk : f.ker ≤ Subgroup.center X) : LieCompData q H := by
   obtain ⟨e⟩ := nonempty_centralQuotient_mulEquiv hX.perfect f hf hk
-  refine ⟨isChevSimple_congr e hX.chev, fun ⟨a⟩ h3 => hX.centre ⟨e.trans a⟩ ?_⟩
+  refine ⟨LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' e hX.chev, fun ⟨a⟩ h3 => hX.centre ⟨e.trans a⟩ ?_⟩
   exact h3.trans (card_center_dvd_of_surjective hX.perfect f hf hk)
 
 structure LieCompExport (q : ℕ) {S : Type} [Group S] (β : MulAut S) : Prop where
@@ -113,34 +49,10 @@ structure LieCompExport (q : ℕ) {S : Type} [Group S] (β : MulAut S) : Prop wh
 @[expose] def NoThreeComponents {S : Type} [Group S] (β : MulAut S) : Prop :=
   ∀ J : Subgroup S, ¬ GLAPComponent 3 (Lemma510Ns.fixSub β) J
 
-private theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    rw [hp] at hcomm
-    exact eq_top_iff.mpr hcomm
-
 private theorem glaPPrimeCore_le_center {S : Type} [Group S] {K : Subgroup S}
     (hK : CFSG.Open.IsQuasisimple ↥K) (hbar : CFSG.Open.IsQuasisimple (barOf 3 K)) :
     GLAPPrimeCore 3 ↥K ≤ Subgroup.center ↥K := by
-  rcases normal_eq_top_or_le_center hK (inferInstance : (GLAPPrimeCore 3 ↥K).Normal) with h | h
+  rcases MovingAround.Claims139.quasisimple_normal hK (inferInstance : (GLAPPrimeCore 3 ↥K).Normal) with h | h
   · exfalso
     have hsub : Subsingleton (barOf 3 K) := by
       refine ⟨fun a b => ?_⟩
@@ -177,7 +89,7 @@ theorem LieCompExport.lieCompData {q : ℕ} {S : Type} [Group S] [Finite S] {β 
       intro x hx
       have h1 : f x ∈ Subgroup.center ↥J := hπk hx
       have h2 : x ∈ (Subgroup.center ↥J).comap f := h1
-      rwa [comap_center_of_surjective hX.perfect f hf hfk] at h2
+      rwa [StandardType.u3main_comap_center_of_surjective hX.perfect f hf hfk] at h2
     exact hX.lieCompData (π.comp f) (hπ.comp hf) hk
   · obtain ⟨e⟩ := nonempty_centralQuotient_mulEquiv hcomp.2.2.1 π hπ hπk
     exact h.a6 ⟨J, hcomp, ⟨e.trans a⟩⟩
@@ -218,24 +130,6 @@ theorem LieCompExport.of_congr {q : ℕ} {S G : Type} [Group S] [Group G] (e : S
       QuotientGroup.congr _ _ g hZ
     exact NoThreeCover.of_mulEquiv e (h.a6 ⟨_, hmapc hK, ⟨g'.symm.trans a⟩⟩)
 
-private theorem eq_bot_or_top_of_isSubnormal {S : Type*} [Group S] [IsSimpleGroup S]
-    {L : Subgroup S} (h : IsSubnormal L ⊤) : L = ⊥ ∨ L = ⊤ := by
-  suffices ∀ M K : Subgroup S, IsSubnormal M K → K = ⊤ → M = ⊥ ∨ M = ⊤ from this L ⊤ h rfl
-  intro M K hMK
-  induction hMK with
-  | refl => intro hK; exact Or.inr hK
-  | @step H M K hle hnormal _ ih =>
-    intro hK
-    rcases ih hK with hM | hM
-    · left
-      exact le_bot_iff.1 (hM ▸ hle)
-    · subst hM
-      have hN : H.Normal := by
-        rw [Subgroup.normal_subgroupOf_iff hle] at hnormal
-        exact ⟨fun x hx g => hnormal x g hx (Subgroup.mem_top g)⟩
-      have := hN
-      exact IsSimpleGroup.eq_bot_or_eq_top_of_normal H
-
 theorem lieCompExport_one {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) (idx : TauCeti.ValidLieTypeIndex)
     (he : Nonempty (S ≃* (TauCeti.CFSGIndex.lie idx).Group))
@@ -252,7 +146,7 @@ theorem lieCompExport_one {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   have hK : ∀ K : Subgroup S, IsComponentOf K (fixSubgroup (1 : MulAut S)) → K = ⊤ := by
     intro K hK
     rw [hfix] at hK
-    rcases eq_bot_or_top_of_isSubnormal hK.2.1 with h | h
+    rcases IsSubnormal.eq_bot_or_top hK.2.1 with h | h
     · exfalso
       subst h
       have := hK.2.2.2.toNontrivial
@@ -266,8 +160,8 @@ theorem lieCompExport_one {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     rw [hfix]
     refine le_trans le_top (le_sSup ?_)
     exact ⟨le_rfl, IsSubnormal.refl _,
-      LieSemisimple.open_isQuasisimple
-        (LieSemisimple.isQuasisimple_of_isSimpleGroup
+      LocalAnalysis.GLTheoremA.T263.DX.open_of_native
+        (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc
           ((Subgroup.topEquiv : ↥(⊤ : Subgroup S) ≃* S).isSimpleGroup_congr.2 inferInstance)
           (by
             obtain ⟨a, b, hab⟩ := hna

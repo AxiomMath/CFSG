@@ -37,7 +37,7 @@ theorem zStar_of_hall (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃)
   set C : Subgroup G := Subgroup.centralizer ({u} : Set G) with hC
   have hYC : Y ≤ C := exactLayer_le_centralizer Ω u
   have hOnorm : ∀ g ∈ C, g ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := fun g hg =>
-    T7L.mem_normalizer_oddCoreOf
+    mem_normalizer_oddCore_of_mem_normalizer
       (mem_normalizer_iff_conjSub_eq.mpr (conjSub_exactLayer hΩ.conjInvariant hg))
   have hzK₃ : IsUniqueInvolution K₃ z := h.hzK₃
   have hOY : oddCoreOf Y ≤ oddCoreOf C :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalScalarSquareStructure
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.Order.Filter.AtTopBot.Field
 
 public noncomputable section
 
@@ -28,20 +29,6 @@ theorem polar_eq_zero_of_singular (Q : QuadraticForm K V) {S : Submodule K V}
   rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, hS _ (S.add_mem hx hy),
     hS x hx, hS y hy]
   simp
-
-theorem sq_sub_ne_zero {d : K} (hns : ¬ IsSquare d) {α β : K} (h : α ≠ 0 ∨ β ≠ 0) :
-    α ^ 2 - β ^ 2 * d ≠ 0 := by
-  intro h0
-  by_cases hβ : β = 0
-  · subst hβ
-    have hα : α = 0 := by simpa using h0
-    rcases h with h | h
-    · exact h hα
-    · exact h rfl
-  · apply hns
-    refine ⟨α / β, ?_⟩
-    field_simp
-    linear_combination -h0
 
 theorem unitary_step [Finite K] (hodd : Odd (Nat.card K)) (Q : QuadraticForm K V)
     (hQ : Q.polarBilin.Nondegenerate) (A : V →ₗ[K] V) {d : K} (hns : ¬ IsSquare d)

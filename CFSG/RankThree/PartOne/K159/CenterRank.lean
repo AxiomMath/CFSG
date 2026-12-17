@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S11c.Sec68
 public import CFSG.RankThree.PartOne.K159.CoverPSL
 public import CFSG.RankThree.PartOne.K159.CoverPSU
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -31,7 +33,7 @@ theorem exists_elemAbelian_four_psl {p ℓ n f : ℕ} (hp : p.Prime) (hp3 : 3 < 
   classical
   have hp2 : p ≠ 2 := by omega
   obtain ⟨⟨hℓ, hf, hn2, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime' hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have := Fintype.ofFinite k
   have : Fact ℓ.Prime := ⟨hℓ⟩
@@ -76,7 +78,7 @@ theorem exists_elemAbelian_four_psu {p ℓ n f : ℕ} (hp : p.Prime) (hp3 : 3 < 
   classical
   have hp2 : p ≠ 2 := by omega
   obtain ⟨⟨hℓ, hf, hn3, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime' hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have : Fact p.Prime := ⟨hp⟩
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData ℓ f k :=
@@ -117,7 +119,7 @@ theorem exists_elemAbelian_four_of_model
     (hodd : Odd (Nat.card (Subgroup.center K))) :
     ∃ B : Subgroup K, (∀ b ∈ B, b ^ p = 1) ∧ (∀ a ∈ B, ∀ b ∈ B, a * b = b * a) ∧
       p ^ 4 ≤ Nat.card B := by
-  have hdvd := card_center_dvd_of_model hGA hK hmod
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hmod
   rcases prime_dvd_table hp hp3 (hpZ.trans hdvd) with ⟨rfl, hpn, hpq⟩ | ⟨rfl, hpn, hpq⟩
   · exact exists_elemAbelian_four_psl hp hp3 hpZ hodd hmod hpn hpq
   · exact exists_elemAbelian_four_psu hp hp3 hpZ hodd hmod hpn hpq

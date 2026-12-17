@@ -3,6 +3,8 @@ module
 public import CFSG.Open.Defs
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGroups
 import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviCover
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -52,7 +54,7 @@ theorem fiveBlockSections :
   have h60 : ∀ j, CFSG.Open.IsQuasisimple ↥(S j) → ¬ E j ≤ O →
       Nat.card (↥(S j) ⧸ Subgroup.center ↥(S j)) = 60 := by
     intro j hq hnot
-    have hqE : CFSG.Open.IsQuasisimple ↥(E j) := LeviBlock.isQuasisimple_of_mulEquiv (eE j) hq
+    have hqE : CFSG.Open.IsQuasisimple ↥(E j) := LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (eE j) hq
     have hOn : (O.subgroupOf (E j)).Normal := ⟨fun n hn g => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       simpa using hconjO _ (hEX j g.2) _ hn⟩
@@ -67,10 +69,10 @@ theorem fiveBlockSections :
         exact Subgroup.mem_subgroupOf.mp this
     have : IsSimpleGroup (↥(E j) ⧸ Subgroup.center ↥(E j)) := hqE.2
     have h := hsec (E j) (hEX j) (Subgroup.center ↥(E j)) hle this
-      (LeviBlock.exists_noncomm_centerQuotient hqE)
+      (HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hqE)
     rw [← h]
     exact Nat.card_congr
-      (QuotientGroup.congr _ _ (eE j) (LeviBlock.map_center_mulEquiv (eE j))).toEquiv
+      (QuotientGroup.congr _ _ (eE j) (center_map_mulEquiv (eE j))).toEquiv
   have hproj : ∀ j, CFSG.Open.IsQuasisimple ↥(S j) → ¬ E j ≤ O → ∀ y ∈ O, y ∈ P0 → y j = 1 := by
     intro j hq hnot y hyO hyP
     have h60j := h60 j hq hnot
@@ -136,7 +138,7 @@ theorem fiveBlockSections :
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
   have hsolD : Group.IsSolvable (∀ j : Dt, ↥(S j.1)) :=
-    LeviBlock.isSolvable_pi fun j => (hS j.1).resolve_left j.2
+    isSolvable_pi fun j => (hS j.1).resolve_left j.2
   have hmemO : ∀ x ∈ P0, (∀ j : Bt, x j.1 = 1) → (∀ j : Dt, x j.1 = 1) → x ∈ O := by
     intro x hx hB hD
     rw [← Finset.noncommProd_mulSingle x]
@@ -247,7 +249,7 @@ theorem fiveBlockSections :
           (QuotientGroup.quotientKerEquivOfSurjective φ' hφ'))
     refine ⟨σ.range, ?_, ?_, ?_⟩
     · rw [Nat.card_congr iso.toEquiv, hA5card]
-    · rw [← LeviBlock.map_center_mulEquiv iso.symm, hA5Z, Subgroup.map_bot]
+    · rw [← center_map_mulEquiv iso.symm, hA5Z, Subgroup.map_bot]
     · rintro a ⟨d, rfl⟩
       exact ⟨_, hDJ d, hDP d, fun j => rfl⟩
   choose A hAcard hAZ hAx using hstep

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6AlignChain
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapChainRoots
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 
 public section
@@ -84,7 +85,7 @@ theorem eq_one_of_mem_center_SL_two (hK : Nat.card K = 2) {m : ℕ} (hm : m ≠ 
     g = 1 := by
   obtain ⟨r, hr, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hg
   have hr1 : r = 1 := by
-    rcases SymplecticPilot.eq_zero_or_eq_one_of_natCard_two hK r with h | h
+    rcases eq_zero_or_eq_one_of_card hK r with h | h
     · rw [h, Fintype.card_fin, zero_pow hm] at hr
       exact absurd hr zero_ne_one
     · exact h
@@ -298,8 +299,8 @@ theorem chainSL6_pairEmbed_eq
 omit [Finite K] [CharP K 2] in
 theorem zpowers_chainZ_le (hβ : IsRoot .F4 β) : zpowers (chainZ K β) ≤ rootSL2 K β := by
   rw [zpowers_le, rootSL2_eq_sup hβ]
-  exact mul_mem (mem_sup_left (Adjoint.xPar_mem hβ 1))
-    (mem_sup_right (Adjoint.xPar_mem (IsRoot.neg hβ) 1))
+  exact mul_mem (Subgroup.mem_sup_left (Adjoint.xPar_mem hβ 1))
+    (Subgroup.mem_sup_right (Adjoint.xPar_mem (IsRoot.neg hβ) 1))
 
 include hab in
 theorem card_zpowers_chainZ (hinj : Function.Injective (chainSL6 ΦA))

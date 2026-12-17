@@ -10,12 +10,6 @@ open Subgroup CFSG.EvenSporadicStandard
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma factorization_two_mul_odd {w : ℕ} (hw : Odd w) : (2 * w).factorization 2 = 1 := by
-  have hw0 : w ≠ 0 := by rintro rfl; exact hw.not_two_dvd_nat (dvd_zero 2)
-  rw [Nat.factorization_mul (by norm_num) hw0, Finsupp.add_apply,
-    Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hw.not_two_dvd_nat, add_zero]
-
 theorem exists_centralizer_eq_prod_of_odd_out (h : StdHyp G L)
     (hS : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) {t : G}
     (ht : t ∈ centralizer (L : Set G)) (ht2 : orderOf t = 2)
@@ -71,7 +65,7 @@ theorem exists_centralizer_eq_prod_of_odd_out (h : StdHyp G L)
     rw [hQ_L, hrelLH]
   have hSylow : ∀ P : Sylow 2 Q, Nat.card P = 2 := by
     intro P
-    rw [Sylow.card_eq_multiplicity P, hQcard, factorization_two_mul_odd hoddw, pow_one]
+    rw [Sylow.card_eq_multiplicity P, hQcard, factorization_two_two_mul_odd hoddw, pow_one]
   obtain ⟨Bd, hBdN, hBdOdd, hBdIdx⟩ := exists_normal_odd_index_two hSylow
   let M' : Subgroup ↥H := Bd.comap (QuotientGroup.mk' N)
   have hM'idx : M'.index = 2 := by

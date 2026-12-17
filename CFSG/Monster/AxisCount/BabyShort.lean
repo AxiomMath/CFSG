@@ -25,18 +25,11 @@ theorem uStarCls_mem_shortSet : uStarCls ∈ shortSet := by
   rw [uStarCls_eq_classOf]
   exact classOf_vMinus_mem_shortSet
 
-theorem conjQ_rStar_of_mem_Jstar {p : Pvis} (hg : thetaEquiv p ∈ Jstar) :
-    conjQ p rStar = rStar := by
-  have hfix : thetaEquiv p (axis rStar) = axis rStar := fix_aStar_of_mem_Jstar hg
-  refine axis_injOn_short (isShortCoord_conjQ p isShortCoord_rStar) isShortCoord_rStar ?_
-  rw [← thetaEquiv_axis p isShortCoord_rStar]
-  exact hfix
-
 theorem psiVis_smul_uStarCls {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Jstar) :
     psiVis ⟨g, Jstar_le_Gvis hg⟩ • uStarCls = uStarCls := by
   obtain ⟨p, rfl⟩ := mem_Gvis.1 (Jstar_le_Gvis hg)
-  have h2 := phi0_coordOf_conjQ p rStar
-  rw [conjQ_rStar_of_mem_Jstar hg] at h2
+  have h2 := B.phi0_conjQ p rStar
+  rw [B.conjQ_rStar_of_mem_Jstar hg] at h2
   rw [uStarCls_eq_phi0]
   exact (psiVis_smul_thetaEquiv p _).trans h2.symm
 
@@ -88,9 +81,6 @@ theorem psiAmb_inv_smul_twoΩCls_mem_babyDelta
   rw [← psiAmb_inv (Jstar_le_Gvis hg)]
   exact psiAmb_smul_mem_babyDelta (Jstar.inv_mem hg) twoΩCls_mem_babyDelta
 
-theorem natCard_L2 : Nat.card L2 = 2 ^ 24 := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, finrank_L2]
-
 theorem exists_dec (x : L2) : ∃ v < 2 ^ 24, dec v = x := by
   have hinj : Set.InjOn dec (Finset.range (2 ^ 24) : Set ℕ) := fun a ha b hb h =>
     dec_injective (Finset.mem_range.1 ha) (Finset.mem_range.1 hb) h
@@ -101,16 +91,5 @@ theorem exists_dec (x : L2) : ∃ v < 2 ^ 24, dec v = x := by
   have hx : x ∈ dec '' (Finset.range (2 ^ 24) : Set ℕ) := himg ▸ Set.mem_univ x
   obtain ⟨v, hv, rfl⟩ := hx
   exact ⟨v, Finset.mem_range.1 hv, rfl⟩
-
-theorem shortSet_eq_image_shortFound :
-    shortSet = dec '' (shortFound CFSG.Monster.B.Short.Native.shortTables : Set ℕ) := by
-  have hsub := shortFacts.image_shortFound_subset_orbit kGenN_smul_dec
-  rw [closure_kGenN_Iio, dec_shortSeed] at hsub
-  have hcard := shortFacts.ncard_image_shortFound dec_inj
-  have horb : MulAction.orbit Kvis (classOf (vMinus 0 1)) ⊆ shortSet := by
-    rintro _ ⟨⟨u, hu⟩, rfl⟩
-    exact smul_mem_shortSet_of_mem_Hvis (Kvis_le_Hvis hu) classOf_vMinus_mem_shortSet
-  exact (Set.eq_of_subset_of_ncard_le (hsub.trans horb)
-    (by rw [ncard_shortSet, hcard]; rfl)).symm
 
 end CFSG.Monster.AxisCount.Baby

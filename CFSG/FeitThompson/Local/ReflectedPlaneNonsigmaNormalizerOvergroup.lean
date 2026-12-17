@@ -15,6 +15,8 @@ import CFSG.FeitThompson.OddOrder.FittingSplitsOverHallCore
 import CFSG.FeitThompson.Local.LargestPrimeCharacteristicSylow
 import CFSG.FeitThompson.Local.MaximalPlaneDerivedNormalComplement
 import CFSG.FeitThompson.Local.RankThreeNormalAbelianSelfCentralizing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -86,14 +88,6 @@ theorem eq_of_le_of_le_of_ne_of_isPPlane [Finite G] {p : ℕ} (hp : p.Prime) {A 
     · simpa using hkC
     · exact absurd (Subgroup.eq_of_le_of_card_ge hCA (by rw [hA.2, hkC])) hne
   exact (Subgroup.eq_of_le_of_card_ge hPC (by rw [hCcard, hPcard])).symm
-
-theorem inf_eq_bot_of_natCard_eq_prime [Finite G] {p : ℕ} (hp : p.Prime) {Q K : Subgroup G}
-    (hQ : Nat.card ↥Q = p) (h : ¬ Q ≤ K) : Q ⊓ K = ⊥ := by
-  have hdvd : Nat.card ↥(Q ⊓ K) ∣ p := hQ ▸ Subgroup.card_dvd_of_le inf_le_left
-  rcases hp.eq_one_or_self_of_dvd _ hdvd with h1 | h1
-  · exact Subgroup.card_eq_one.1 h1
-  · exact absurd ((Subgroup.eq_of_le_of_card_ge (inf_le_left (b := K)) (by rw [hQ, h1])) ▸
-      (inf_le_right : Q ⊓ K ≤ K)) h
 
 theorem FNI_tau13_nonsigma_normalizer_reflected_plane
     (h₁ : _root_.CFSG.FeitThompson.Statements.FBG_sigma_core_normal_hall.{u})

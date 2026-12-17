@@ -23,7 +23,7 @@ theorem finrank_invariants_eq_iInf_toMatrix {K V : Type*} [Field K] [AddCommGrou
       rw [← Module.Basis.equivFun_apply]
       exact b.equivFun.apply_symm_apply x
     rw [hx] at key
-    rw [Matrix.toLin'_apply, key, Module.Basis.equivFun_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, key, Module.Basis.equivFun_apply]
   have hmap : (Representation.invariants ρ).map b.equivFun.toLinearMap =
       ⨅ g : G, LinearMap.ker (Matrix.toLin' (LinearMap.toMatrix b b (ρ g)) - 1) := by
     ext x

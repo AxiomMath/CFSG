@@ -114,7 +114,7 @@ theorem exists_outer
     have h1 : φ pcp = c.ρ (pa * pb) := by
       rw [hφ, map_mul, c.ρ_pa, c.ρ_pb, hy.conj_cp]
     have h2 : φ pcp = c.ρ (T 3 * pa * T 3) := by
-      conv_lhs => rw [pcp_eq]
+      conv_lhs => rw [CertificateChecks.Batch8950.ρ_pcp_0]
       rw [map_mul, map_mul, hφa, map_mul, map_mul]
       have := hφT 3
       rw [show swapGen 3 = swap 3 4 from rfl] at this

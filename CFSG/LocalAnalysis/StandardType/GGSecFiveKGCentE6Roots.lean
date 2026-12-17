@@ -47,10 +47,6 @@ theorem mem_roots72_of_isRoot {v : Fin Tag.E6.rank → ℤ} (h : IsRoot Tag.E6 v
 theorem iform_self_roots72 : ∀ v ∈ roots72, iform v v = 2 := by
   decide +kernel
 
-theorem iform_self_eq_two_of_isRoot_E6 {v : Fin Tag.E6.rank → ℤ} (h : IsRoot Tag.E6 v) :
-    iform v v = 2 :=
-  iform_self_roots72 v (mem_roots72_of_isRoot h)
-
 theorem claimF_check : ∀ j : Fin Tag.E6.rank, ∀ β ∈ roots72, β ≠ Pi.single j 1 →
     ¬ (3 : ℤ) ∣ iform (β - Pi.single j 1) (β - Pi.single j 1) ∨
       ∃ i, ¬ (3 : ℤ) ∣ (Tag.cartan Tag.E6 *ᵥ (β - Pi.single j 1)) i := by

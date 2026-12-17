@@ -15,11 +15,6 @@ namespace KL3Sub3Proof
 open Matrix CFSG.ComponentClassification
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
-theorem card_mulAut_dvd (T : Type*) [Group T] :
-    Nat.card (MulAut T) ∣ Nat.card T * Nat.card (Outer T) := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (inner T), mul_comm]
-  exact Nat.mul_dvd_mul_right (Subgroup.card_range_dvd (MulAut.conj : T →* MulAut T)) _
-
 section Conj
 
 variable {Γ : Type*} [Group Γ]

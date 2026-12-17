@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5SecRed
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterStructCases
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35HTransfer
 public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -46,7 +47,7 @@ theorem outerSwap_or_five_of_lookup
       CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj h.tBar) hKc
     refine ⟨K, hKc, hK'c, hne, hlay, ?_, ⟨eK⟩, ?_⟩
     · intro a ha b hb
-      exact mem_centralizer_iff.1 (PartA.le_centralizer_of_ne hK'c hKc hne hb) a ha
+      exact mem_centralizer_iff.1 (GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK'c hKc hne hb) a ha
     · intro x
       have hx := Set.ext_iff.1 hdiag x
       simpa using hx

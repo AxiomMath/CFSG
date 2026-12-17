@@ -179,7 +179,7 @@ theorem le_subP_or_le_subQ (H : Subgroup Γ) (hS : subP ⊓ subQ ≤ H) (hH : H 
   by_contra hcon
   rw [not_or] at hcon
   obtain ⟨hnP, hnQ⟩ := hcon
-  rw [IsConcreteLE.not_le_iff_exists] at hnP hnQ
+  rw [not_le_iff_exists_mem_notMem] at hnP hnQ
   obtain ⟨a, haH, haP⟩ := hnP
   obtain ⟨b, hbH, hbQ⟩ := hnQ
   have haQ : a ∈ subQ := (hsub a haH).resolve_left haP
@@ -249,7 +249,5 @@ theorem P_not_conj : ∀ g : Γ, ∃ a : Γ, a ∈ subP ∧ g * a * g⁻¹ ∉ s
 set_option maxRecDepth 100000 in
 theorem Q_not_conj : ∀ g : Γ, ∃ a : Γ, a ∈ subQ ∧ g * a * g⁻¹ ∉ subP := by
   decide +kernel
-
-theorem nonabelian : ∃ a b : Γ, a * b ≠ b * a := ⟨y12, y23, by unfold y12 y23; decide +kernel⟩
 
 end CFSG.Quasithin.L3Fin

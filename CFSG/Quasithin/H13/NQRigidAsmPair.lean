@@ -11,6 +11,12 @@ public import CFSG.Quasithin.H13.NQRigidSporadic
 public import CFSG.Quasithin.H13.NQTermComponentOrbits
 public import CFSG.Quasithin.H13.NQTermShortCcomponent
 public import CFSG.Quasithin.SteinbergCDPermutableIntersection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -108,7 +114,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
   have hX'Cn : (CFSG.pCore 2 X').Normal := CFSG.pCore_normal
   set QX := (CFSG.pCore 2 X').map X'.subtype with hQX
   have hAQ : A ≤ normalizer (QX : Set H) :=
-    hAN.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    hAN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hKnn : ¬ K.Normal := by
     intro hKn
     apply hred
@@ -129,7 +135,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
   have hrkE : ∀ r : ℕ, r.Prime → r ≠ 2 → CFSG.pRank r (H ⧸ C) ≤ 2 := by
     intro r hr hr2
     have : Fact r.Prime := ⟨hr⟩
-    have h1 := CFSG.SectionRank.pRank_quotient_two_group _ hC2 hr hr2
+    have h1 := Ch4.CentK.pRank_quotient_two_top _ hC2 hr hr2
     have h2 := hSQT r hr hr2
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at h2 ⊢
     exact h1.trans_le h2
@@ -139,7 +145,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
   set J₂ := K₂.map π with hJ₂
   have hJ₂c : CFSG.IsComponent J₂ := by
     rw [hJ₂, hK₂, map_conjugate_hom]
-    exact NQTerm.isComponent_conjugate E.comp_e _
+    exact ComponentClassification.UnbalancedLayer.isComponent_conjugate E.comp_e _
   have hJne : J₁ ≠ J₂ := fun heq =>
     hh₀ (eq_of_map_eq_of_isCComponent hCsolv hK₂c E.ccomp heq.symm)
   have hJcomm : ⁅J₁, J₂⁆ = ⊥ := by
@@ -153,15 +159,15 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
     exact hJcomm
   have hXK₂ : X' ≤ normalizer (K₂ : Set H) := by
     intro x hx
-    rw [← conjugate_eq_self_iff]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     rcases hdich (h₀ * x) with h1 | h1
     · exfalso
-      have h2 : CFSG.conjugate K x = K := conjugate_eq_self_iff.mpr (E.x_normalizes hx)
-      rw [← conjugate_conjugate] at h1
+      have h2 : CFSG.conjugate K x = K := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (E.x_normalizes hx)
+      rw [← A7.conjugate_conjugate_eq_conjugate_mul] at h1
       apply hh₀
       have h3 : CFSG.conjugate K₂ x = CFSG.conjugate K x := by rw [h2]; exact h1
-      exact conjugate_injective h3
-    · rw [← conjugate_conjugate] at h1
+      exact RankThree.PartTwo.Sec14.Res6Order.conjugate_injective h3
+    · rw [← A7.conjugate_conjugate_eq_conjugate_mul] at h1
       rw [h1]
   have hHSQ := isSQTKCat_centralizer h E.mem_u E.ne_one
   have hESQ := isSQTKCat_quotient_pCore hHSQ
@@ -267,7 +273,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
       intro hd
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd))
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top, ← CFSG.SectionRank.pRank_quotient_eq _ hK'p,
-      ← CFSG.SectionRank.pRank_eq_open_pRank_top, pRank_congr hp.one_lt e]
+      ← CFSG.SectionRank.pRank_eq_open_pRank_top, RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt e]
     exact hK'r.le
   have hrkK₁ := hrkK K E.ccomp hrk₁
   have hrkK₂ := hrkK K₂ hK₂c hrk₂
@@ -278,13 +284,13 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
     hPHnc (isCyclic_of_surjective (subgroupOfEquivOfLe hPK₀).toMonoidHom
       (subgroupOfEquivOfLe hPK₀).surjective)
   have hIK₀ : ¬ p ∣ Nat.card (K.subgroupOf K₀ ⊓ K₂.subgroupOf K₀ : Subgroup K₀) := by
-    rw [← subgroupOf_inf, card_subgroupOf_of_le (inf_le_left.trans hK₁K₀)]
+    rw [← subgroupOf_inf, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left.trans hK₁K₀)]
     exact hI
   have hrkK₁' : CFSG.pRank p (K.subgroupOf K₀) ≤ 1 := by
-    rw [pRank_congr hp.one_lt (subgroupOfEquivOfLe hK₁K₀)]
+    rw [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt (subgroupOfEquivOfLe hK₁K₀)]
     exact hrkK₁
   have hrkK₂' : CFSG.pRank p (K₂.subgroupOf K₀) ≤ 1 := by
-    rw [pRank_congr hp.one_lt (subgroupOfEquivOfLe hK₂K₀)]
+    rw [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt (subgroupOfEquivOfLe hK₂K₀)]
     exact hrkK₂
   have hexpK₀ : ∀ x ∈ PH.subgroupOf K₀, x ^ p = 1 := by
     intro x hx
@@ -294,12 +300,12 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
   obtain ⟨hPcard, hP₁card, hP₂card, hdisj, hPcomm, hPsup, -⟩ :=
     SteinbergCC.rank_one_normal_product_exponent_prime_intersection_splitting hp hsup hIK₀
       hrkK₁' hrkK₂' hPK₀p hPK₀nc hexpK₀
-  rw [← subgroupOf_inf, card_subgroupOf_of_le (inf_le_left.trans hPK₀)] at hP₁card
-  rw [← subgroupOf_inf, card_subgroupOf_of_le (inf_le_left.trans hPK₀)] at hP₂card
+  rw [← subgroupOf_inf, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left.trans hPK₀)] at hP₁card
+  rw [← subgroupOf_inf, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left.trans hPK₀)] at hP₂card
   rw [← subgroupOf_inf, ← subgroupOf_inf, ← subgroupOf_sup (inf_le_left.trans hPK₀)
     (inf_le_left.trans hPK₀)] at hPsup
   have hPsup' : (PH ⊓ K) ⊔ (PH ⊓ K₂) = PH :=
-    subgroupOf_injective_of_le (sup_le (inf_le_left.trans hPK₀) (inf_le_left.trans hPK₀)) hPK₀
+    eq_of_subgroupOf_eq' (sup_le (inf_le_left.trans hPK₀) (inf_le_left.trans hPK₀)) hPK₀
       hPsup
   have hPinf : (PH ⊓ K) ⊓ (PH ⊓ K₂) = ⊥ := by
     have h1 := disjoint_iff.mp hdisj
@@ -310,12 +316,12 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
     intro y
     have hKy := hdich y
     have hK₂y : CFSG.conjugate K₂ y = K ∨ CFSG.conjugate K₂ y = K₂ := by
-      rw [hK₂, conjugate_conjugate]
+      rw [hK₂, A7.conjugate_conjugate_eq_conjugate_mul]
       rcases hdich (h₀ * y) with h1 | h1
       · exact Or.inl h1
       · exact Or.inr h1
     have hne : CFSG.conjugate K y ≠ CFSG.conjugate K₂ y := fun h1 =>
-      hh₀ (conjugate_injective h1).symm
+      hh₀ (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective h1).symm
     rcases hKy with h1 | h1 <;> rcases hK₂y with h2 | h2
     · exact absurd (h1.trans h2.symm) hne
     · rw [h1, h2]
@@ -338,8 +344,8 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
     obtain ⟨P₀, hP₀⟩ := hPH.exists_sylow_eq_subgroupOf
     rw [← Nat.card_congr (MulEquiv.ofBijective _
       (NQTerm.sylow_bijective_coreQuot hp2 hX'A P₀)).toEquiv, hP₀,
-      card_subgroupOf_of_le hPHX]
-    rw [← hPcard, card_subgroupOf_of_le hPK₀]
+      LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hPHX]
+    rw [← hPcard, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hPK₀]
   have hRY : R.subgroupOf H ≤ Y := by
     intro r hr
     have hrR : (r : G) ∈ (CFSG.pCore 2 (X ⊔ (T ⊓ centralizer {v}) : Subgroup G)).map
@@ -364,7 +370,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
           inf_of_le_left hXH, inf_of_le_left inf_le_right]
       rw [← h2]
       exact ⟨y, hy, rfl⟩
-    exact subgroupOf_le_normalizer_of_le (L := H) h1 (mem_subgroupOf.mpr hyG)
+    exact subgroupOf_le_normalizer_subgroupOf (L := H) h1 (mem_subgroupOf.mpr hyG)
   have hRH2 : IsPGroup 2 (R.subgroupOf H) := by
     rw [← comap_subtype]
     exact hR2.comap_subtype
@@ -382,7 +388,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
   have hKK₂ : ⁅K, K₂⁆ = ⊥ := by
     by_cases hKq : CFSG.IsQuasisimple K
     · have hKc : CFSG.IsComponent K := ⟨hKq, E.ccomp.2.2.1⟩
-      have hK₂q : CFSG.IsComponent K₂ := NQTerm.isComponent_conjugate hKc h₀
+      have hK₂q : CFSG.IsComponent K₂ := ComponentClassification.UnbalancedLayer.isComponent_conjugate hKc h₀
       rcases CFSG.LocalCores.distinct_components_commute hKc hK₂q with h1 | h1
       · exact absurd h1.symm hh₀
       · exact h1
@@ -401,11 +407,11 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
         exact E.core_inf.symm
       obtain ⟨eJ⟩ := NQBlock.nonempty_quotient_mulEquiv π rfl (CFSG.pCore 2 K) hcap
       let eS : ((K ⧸ CFSG.pCore 2 K) ⧸ center (K ⧸ CFSG.pCore 2 K)) ≃* (J₁ ⧸ center J₁) :=
-        QuotientGroup.congr _ _ eJ (map_center_mulEquiv eJ)
+        QuotientGroup.congr _ _ eJ (center_map_mulEquiv eJ)
       have hthinS : ∀ r : ℕ, r.Prime → r ≠ 2 →
           CFSG.pRank r (L₁ ⧸ center L₁) ≤ 1 := by
         intro r hr hr2
-        rw [pRank_congr hr.one_lt (e.trans eS)]
+        rw [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hr.one_lt (e.trans eS)]
         exact hthin _ hESQ J₁ E.comp_e (π h₀) hJconj r hr hr2
       have hcatL : CFSG.Blueprint.Catalog (L₁ ⧸ center L₁) :=
         (CFSG.SectionRank.catalog_congr e).mpr hScat
@@ -420,7 +426,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
         rw [MonoidHom.range_comp, range_subtype]
       have hD₀card : Nat.card D₀ = p := by
         rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hσinj).toEquiv,
-          card_subgroupOf_of_le hP₁K]
+          LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hP₁K]
         exact hP₁card
       have hQ'top : IsSylowOf 2 (Q' : Subgroup H) ⊤ := by
         rw [CFSG.ABGLocalTools.isSylowOf_iff, relIndex_top_right]
@@ -463,7 +469,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
             ((K ⧸ CFSG.pCore 2 K) ⧸ center (K ⧸ CFSG.pCore 2 K))) *
             D₀ := by
         rw [hT₀, Sylow.coe_mapSurjective, hD₀]
-        exact map_mul_comm_of_mul_comm (coreCenterQuot K) hPQKK
+        exact GroupTheory.map_permutes_map (coreCenterQuot K) hPQKK
       set D := D₀.map e.symm.toMonoidHom with hD
       have hDcard : Nat.card D = p := by
         rw [hD, card_map_of_injective e.symm.injective, hD₀card]
@@ -474,7 +480,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
           ((Tℓ : Subgroup (L₁ ⧸ center L₁)) : Set (L₁ ⧸ center L₁)) *
             (D : Set (L₁ ⧸ center L₁)) := by
         rw [hTℓ, Sylow.coe_mapSurjective, hD]
-        exact map_mul_comm_of_mul_comm e.symm.toMonoidHom hDT₀
+        exact GroupTheory.map_permutes_map e.symm.toMonoidHom hDT₀
       obtain ⟨f, hf, F, hFf, hFt, hFcard, ⟨θ⟩⟩ := hquad W L₁ hLq hirr hcatL hthinS p hp hp5 D
         hDcard Tℓ hDT B₁ hBe hB1 hBN hquadB hoff
       have hShort := hB9 H (R.subgroupOf H) hRH2 hRpush K E.ccomp hF E.quasi hRK A hKA hRchar f
@@ -489,7 +495,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
     exact hirrA'
   have hK₁h : CFSG.conjugate K h₁ = K₂ := by
     rcases hdich h₁ with h1 | h1
-    · exact absurd (conjugate_eq_self_iff.mp h1) hh₁N
+    · exact absurd (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h1) hh₁N
     · exact h1
   have hK₂h : CFSG.conjugate K₂ h₁ = K := by
     have h1 := hperm h₁
@@ -501,7 +507,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
     · exact h2
     · exfalso
       apply hh₀
-      exact conjugate_injective (h2.trans hK₁h.symm)
+      exact RankThree.PartTwo.Sec14.Res6Order.conjugate_injective (h2.trans hK₁h.symm)
   have hXQP : QX ⊔ PH = X' := by
     apply le_antisymm (sup_le (map_subtype_le _) hPHX)
     intro x hx
@@ -534,7 +540,7 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
   have hφcard : ∀ S : Subgroup H, S ≤ X' → Nat.card (φ S) = Nat.card S := fun S hS => by
     rw [hφ]
     dsimp only
-    rw [card_subgroupOf_of_le (hleL S hS), card_map_of_injective H.subtype_injective]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (hleL S hS), card_map_of_injective H.subtype_injective]
   have hφsup : ∀ S₁ S₂ : Subgroup H, S₁ ≤ X' → S₂ ≤ X' → φ (S₁ ⊔ S₂) = φ S₁ ⊔ φ S₂ :=
     fun S₁ S₂ h₁ h₂ => by
       rw [hφ]
@@ -553,10 +559,10 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
     fun S₁ S₂ h₁ h₂ => by
       rw [hφ]
       dsimp only
-      rw [map_commutator, subgroupOf_commutator_of_le (hleL S₁ h₁) (hleL S₂ h₂)]
+      rw [map_commutator, ggSubgroupOf_commutator (hleL S₁ h₁) (hleL S₂ h₂)]
   have hφnorm : ∀ S₁ S₂ : Subgroup H, S₁ ≤ normalizer (S₂ : Set H) →
       φ S₁ ≤ normalizer ((φ S₂ : Subgroup L) : Set L) := fun S₁ S₂ h12 =>
-    subgroupOf_le_normalizer_of_le ((map_mono h12).trans (le_normalizer_map _))
+    subgroupOf_le_normalizer_subgroupOf ((map_mono h12).trans (le_normalizer_map _))
   have hφmul : ∀ S₀ S₁ S₂ : Subgroup H, S₀ ≤ X' → S₁ ≤ X' → S₂ ≤ X' →
       (S₀ : Set H) = (S₁ : Set H) * (S₂ : Set H) →
       ((φ S₀ : Subgroup L) : Set L) =
@@ -625,10 +631,10 @@ theorem rigidPair_false (hcen : FactCenterOddPart)
   have hA₂P₁L : ⁅φ ⁅QX, PH ⊓ K₂⁆, φ (PH ⊓ K)⁆ = ⊥ := by
     rw [← hφcomm _ _ hA₂X hP₁X, show ⁅⁅QX, PH ⊓ K₂⁆, PH ⊓ K⁆ = ⊥ from hA₂P₁, hφbot ⊥ bot_le]
   have hA₁P₁L : ⁅φ ⁅QX, PH ⊓ K⁆, φ (PH ⊓ K)⁆ ≠ ⊥ := by
-    rw [← hφcomm _ _ hA₁X hP₁X, Ne, hφbot _ (commutator_le_of_le hA₁X hP₁X)]
+    rw [← hφcomm _ _ hA₁X hP₁X, Ne, hφbot _ (commutator_le_of_le_of_le hA₁X hP₁X)]
     exact hA₁P₁
   have hA₂P₂L : ⁅φ ⁅QX, PH ⊓ K₂⁆, φ (PH ⊓ K₂)⁆ ≠ ⊥ := by
-    rw [← hφcomm _ _ hA₂X hP₂X, Ne, hφbot _ (commutator_le_of_le hA₂X hP₂X)]
+    rw [← hφcomm _ _ hA₂X hP₂X, Ne, hφbot _ (commutator_le_of_le_of_le hA₂X hP₂X)]
     exact hA₂P₂
   exact (NQTerm.perfect_odd_plane_excludes_terminal_support_models hLperf hp hp5 hXe hXLcard
     hirrL).1 ⟨φ PH, φ (PH ⊓ K), φ (PH ⊓ K₂), φ ⁅QX, PH ⊓ K⁆, φ ⁅QX, PH ⊓ K₂⁆, hSylL,

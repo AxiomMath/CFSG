@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.F4TransvectionAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Fix
+import CFSG.Mathlib.Data.Nat.ModEq
 
 public section
 
@@ -42,29 +43,9 @@ theorem natCard_modEq_one_of_invariant [Finite V] (hz3 : ∀ v, z (z (z v)) = v)
 
 end Mod
 
-theorem even_of_two_pow_modEq_one {m : ℕ} (h : 2 ^ m ≡ 1 [MOD 3]) : Even m := by
-  rcases Nat.even_or_odd m with he | ⟨k, hk⟩
-  · exact he
-  · exfalso
-    have h4 : 4 ^ k ≡ 1 [MOD 3] := by
-      have := (show 4 ≡ 1 [MOD 3] by decide).pow k
-      simpa using this
-    have h2 : 2 ^ m ≡ 2 [MOD 3] := by
-      rw [hk, pow_succ, pow_mul]
-      have := (h4.mul_right 2)
-      simpa [mul_comm] using this
-    have := h2.symm.trans h
-    revert this
-    decide
-
 section Conj
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-theorem index_fixV_conj (g a : MulAut W) :
-    (fixV (Subgroup.zpowers (g * a * g⁻¹))).index = (fixV (Subgroup.zpowers a)).index :=
-  CFSG.Quasithin.FixVLat.index_fixV_zpowers_conj g a
 
 theorem sixteen_le_index_of_conj_order (hW : ∀ w : W, w * w = 1) {L : Subgroup (MulAut W)}
     {z a : MulAut W} (hz3 : z ^ 3 = 1) (hfpf : ∀ w : W, z w = w → w = 1)
@@ -100,7 +81,7 @@ theorem sixteen_le_index_of_conj_order (hW : ∀ w : W, w * w = 1) {L : Subgroup
     have htop := Subgroup.index_eq_one.1 h1
     ext v
     have : v ∈ fixV (Subgroup.zpowers a) := by rw [htop]; trivial
-    simpa using (mem_fixV_zpowers_iff.1 this)
+    simpa using (Quasithin.mem_fixV_zpowers_iff_apply.1 this)
   have hm2 : m ≠ 2 := by
     rintro rfl
     obtain ⟨g, hg, hord⟩ := hF1
@@ -113,7 +94,7 @@ theorem sixteen_le_index_of_conj_order (hW : ∀ w : W, w * w = 1) {L : Subgroup
       rw [this, ha2]; group
     have hA : (fixV (Subgroup.zpowers a)).index = 4 := by simpa using hm
     have hA' : (fixV (Subgroup.zpowers (g * a * g⁻¹))).index = 4 := by
-      rw [index_fixV_conj]; exact hA
+      rw [HatM22.index_fixV_conj]; exact hA
     have := orderOf_mul_le_five_of_index_four hW hz3 hfpf (hzL a haL) hcomm' ha2 ha'2 hA hA'
     omega
   have hm4 : 4 ≤ m := by

@@ -108,12 +108,8 @@ theorem sR : siftP R = true := by quickRfl
 theorem sB : siftP B = true := by quickRfl
 theorem pL : allN 3 (fun i => permOK 4060 12 (mask 12) (4060 * 12) (RuT4060.L (Nat.add 39 i))
     (RuLI4060 (Nat.add 39 i))) = true := by quickRfl
-theorem sJ : allN 18 (fun j => Nat.beq (RuJS.S j) (RuT4060.L (Nat.add 15 j))) = true := by
-  quickRfl
 theorem bJ : allN 4 (fun t => Nat.beq (CFSG.Sporadic.RuSchreier.ruBaseArr 4060
     CFSG.Sporadic.RuSchreier.ruJoinBase)[t]! (pg 12 (mask 12) RuJS.BP t)) = true := by quickRfl
-theorem permJ : allN 18 (fun j => permOK 4060 12 (mask 12) (4060 * 12) (RuJS.S j) (RuJS.SI j)) =
-    true := by quickRfl
 
 meta def swM : Array Nat := ((Array.range 4060).set! 0 1).set! 1 0
 

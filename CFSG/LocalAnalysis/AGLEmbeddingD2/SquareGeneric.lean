@@ -59,7 +59,7 @@ theorem pRank_le_pRank_comap_of_coprime (hρ : Function.Surjective ρ)
     Open.pRank 3 J ≤ Open.pRank 3 (J.comap ρ) := by
   obtain ⟨E, hEJ, hE, hcard⟩ := exists_pRank (by norm_num : 1 < 3) J
   obtain ⟨U, hUE, hU, hUm⟩ :=
-    exists_isPGroup_three_map_eq hρ (isPGroup_three_of_isElemAbelian_three hE)
+    exists_isPGroup_three_map_eq hρ (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hE)
   have hUJ : U ≤ J.comap ρ := hUE.trans (Subgroup.comap_mono hEJ)
   have hinj : ∀ x ∈ U, ρ x = 1 → x = 1 := fun x hx h1 =>
     eq_one_of_mem_ker_of_isPGroup hker hU hx h1
@@ -160,9 +160,6 @@ end Torus
 section RankOne
 
 theorem leviM_empty : leviM D ∅ = ⊥ := by
-  simp [leviM]
-
-theorem leviM_singleton (i : Fin D.rank) : leviM D {i} = rankOne D.rootGroup i := by
   simp [leviM]
 
 theorem false_of_hasSubquotient_of_isCyclic [Finite K] {L : Subgroup K}

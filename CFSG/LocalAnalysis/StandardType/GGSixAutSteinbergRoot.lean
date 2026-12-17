@@ -85,17 +85,12 @@ theorem orderOf_xPar_mul_xPar_neg [CharP K 2] {i k : Fin τ.rank} (hk : τ.carta
   rw [xPar_simple, xPar_neg_simple, ← hU, ← hL, ← map_mul, orderOf_injective φ hφ,
     orderOf_sl2Upper_mul_sl2Lower]
 
-theorem sum_cartan_mul_single (k j : Fin τ.rank) :
-    ∑ l, τ.cartan k l * (Pi.single j 1 : Fin τ.rank → ℤ) l = τ.cartan k j := by
-  rw [Finset.sum_eq_single j (fun l _ hl => by rw [Pi.single_eq_of_ne hl, mul_zero])
-    (fun h => absurd (Finset.mem_univ j) h), Pi.single_eq_same, mul_one]
-
 theorem not_isRoot_single_add_single_of_cartan_eq_zero {j k : Fin τ.rank} (hjk : j ≠ k)
     (h0 : τ.cartan k j = 0) : ¬IsRoot τ (Pi.single k 1 + Pi.single j 1) := by
   intro h
   have h' := IsRoot.reflect k h
   have hs : ∑ l, τ.cartan k l * (Pi.single k 1 + Pi.single j 1 : Fin τ.rank → ℤ) l = 2 := by
-    simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib, sum_cartan_mul_single,
+    simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib, LieType.Chevalley.sum_cartan_mul_pi_single,
       Tag.cartan_self, h0, add_zero]
   have e : reflect τ k (Pi.single k 1 + Pi.single j 1) = Pi.single j 1 - Pi.single k 1 := by
     rw [reflect, hs]
@@ -147,3 +142,17 @@ end Entrywise
 end AutSt
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.PhiTwoRootGen
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem iform_single_self_E
+    {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (i : Fin τ.rank) :
+    iform (Pi.single i 1) (Pi.single i 1) = 2 := by
+  rw [LieType.Steinberg.Adjoint.iform_single_left, CFSG.StandardType.AutSt.sum_cartan_mul_single_self]
+  rcases hτ with rfl | rfl | rfl <;> simp [Tag.symmetrizer]
+
+end CFSG.StandardType.PhiTwoRootGen

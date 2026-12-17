@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallVerdictSound
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
 public import Certificates.Certificate9743
 public import Certificates.Certificate9744
+import Certificates.Kernel.Misc.KGroups.U33Valid
 
 public section
 
@@ -11,19 +12,11 @@ namespace CFSG.ClassicalInvolution.Q3.TA3
 
 open CFSG.GH74.KGroups CFSG.GH74.KGroups.U33 Check
 
-theorem u33_check_9743 :
-    goodCheck 100 (elemsT QP) = true :=
-  Certificates.certificate9743
-
-theorem u33_check_9744 :
-    verdictCheck 100 (elemsT QP) (elemsT QA) false (pickReps (elemsT QA)) = true :=
-  Certificates.certificate9744
-
 theorem concreteLeaf_u33 :
     ConcreteLeaf (Equiv.Perm (Fin 28)) QP.originalSubgroup QA.originalSubgroup := by
   intro X hPX hXA R S t hd hc hE2
   have hP : Nat.card QP.originalSubgroup = 6048 := by rw [card_group QP QP_ok, QP_valid.2]
-  have hA : Nat.card QA.originalSubgroup = 12096 := by rw [card_group QA QA_ok, QA_valid.2]
+  have hA : Nat.card QA.originalSubgroup = 12096 := by rw [card_group QA CertificateChecks.KernelMisc.U33AC.valid, QA_valid.2]
   obtain ⟨k, hk⟩ : 6048 ∣ Nat.card X := hP ▸ Subgroup.card_dvd_of_le hPX
   have h2 : Nat.card X ∣ 12096 := hA ▸ Subgroup.card_dvd_of_le hXA
   have hk2 : k ∣ 2 := by
@@ -35,7 +28,7 @@ theorem concreteLeaf_u33 :
       Subgroup.eq_of_le_of_card_ge hPX (by rw [hk, hP])
     subst hXP
     refine Or.inr (good_of_goodCheck (ι := QP.originalSubgroup.subtype) Subtype.val_injective
-      (fun m => ?_) u33_check_9743 hd hc.1)
+      (fun m => ?_) Certificates.certificate9743 hd hc.1)
     rw [mem_elemsT QP QP_ok m]
     exact ⟨fun hm => ⟨⟨m, hm⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩
   ·
@@ -56,11 +49,11 @@ theorem concreteLeaf_u33 :
       omega
     exact phi_all_of_verdictCheck (ι := QA.originalSubgroup.subtype) Subtype.val_injective
       (fun m => by
-        rw [mem_elemsT QA QA_ok m]
+        rw [mem_elemsT QA CertificateChecks.KernelMisc.U33AC.valid m]
         exact ⟨fun hm => ⟨⟨m, hm⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩)
       (by norm_num) (N := N) (LN := elemsT QP)
       (fun y => by rw [mem_elemsT QP QP_ok, hNdef, Subgroup.mem_subgroupOf]; rfl) hN hNtop
-      (fun h => absurd h (by decide)) u33_check_9744 hd.order R S hd hc hE2
+      (fun h => absurd h (by decide)) Certificates.certificate9744 hd.order R S hd hc hE2
 
 section Leaf
 

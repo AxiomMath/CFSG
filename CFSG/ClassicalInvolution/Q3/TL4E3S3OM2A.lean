@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3S3ODefs
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Red
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Lay
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Quot
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame CFSG.Blueprint
 namespace E3S3O
 
 variable {W : Type} [Group W] [Finite W]
-
-theorem oddCoreOf_eq_bot_of_two {X : Subgroup W} (hX : IsPGroup 2 ↥X) : oddCoreOf X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨hxX, -⟩ := mem_oddCoreOf_iff.mp hx
-  exact Subgroup.mem_bot.mpr (eq_one_of_isPGroup_of_mem_odd (oddCoreOf_odd_natCard X) hx
-    (hX.to_le (Subgroup.zpowers_le.mpr hxX)))
 
 omit [Finite W] in
 theorem inf_eq_bot_of_not_mem {H P : Subgroup W} {z : W} (hz : IsUniqueInvolution H z)
@@ -132,8 +126,8 @@ theorem isPGroup_conj [Finite Q] (h : TwinBase3 Φ K K' k k') (f : W →* Q)
       (QuotientGroup.quotientKerEquivOfSurjective f hf)
   have hM : PhilipHall.QuaternionBridge.ExLie (W ⧸ Subgroup.center W) := by
     rcases hQ with hq | hq
-    · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hq)
-    · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hq)
+    · exact Or.inl (LieModel.of_mulEquiv e.symm hq)
+    · exact Or.inr (LieModel.of_mulEquiv e.symm hq)
   have hZ := Vtx.center_quot_center_eq_bot (Vtx.isSimpleGroup_of_exLie hM)
   have hkZ : k ∉ Subgroup.center W := by
     rw [← hker]
@@ -147,9 +141,9 @@ theorem isPGroup_conj [Finite Q] (h : TwinBase3 Φ K K' k k') (f : W →* Q)
   have hKC := h.fam.le_centralizer h.memK h.invK
   have hCN := h.fam.tight K h.memK k h.invK
   have hOK : oddCoreOf K ≤ oddCoreOf (Subgroup.centralizer ({k} : Set W)) :=
-    le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self K).trans hKC)
+    S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self K).trans hKC)
       (fun c hc => mem_normalizer_oddCore_of_mem_normalizer (hCN hc)) (oddCoreOf_odd_natCard K)
-  have hZ2 := Vtx.isPGroup_center_of_oddFree h.odd
+  have hZ2 := Generic.isPGroup_center_of_corefree h.odd
   have hO : oddCoreOf K = ⊥ := by
     rw [eq_bot_iff]
     intro o ho

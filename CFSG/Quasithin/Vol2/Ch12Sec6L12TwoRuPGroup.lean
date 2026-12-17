@@ -29,18 +29,6 @@ theorem dvd_index_of_dvd_card [Finite Γ] (Y V : Subgroup Γ) {N q k : ℕ} (hq 
   have h2 : q ^ k ∣ Nat.card ↥(V ⊓ Y) := hcop.dvd_of_dvd_mul_left hk
   exact hN (h2.trans ((Subgroup.card_dvd_of_le inf_le_left).trans hV))
 
-theorem le_or_le_of_cover_two {Y V0 V1 : Subgroup Γ} (h : ∀ g ∈ Y, g ∈ V0 ∨ g ∈ V1) :
-    Y ≤ V0 ∨ Y ≤ V1 := by
-  by_contra hn
-  rw [not_or] at hn
-  obtain ⟨a, haY, haV0⟩ := IsConcreteLE.not_le_iff_exists.mp hn.1
-  obtain ⟨b, hbY, hbV1⟩ := IsConcreteLE.not_le_iff_exists.mp hn.2
-  have haV1 : a ∈ V1 := (h a haY).resolve_left haV0
-  have hbV0 : b ∈ V0 := (h b hbY).resolve_right hbV1
-  rcases h (a * b) (Y.mul_mem haY hbY) with h0 | h1
-  · exact haV0 (by simpa using V0.mul_mem h0 (V0.inv_mem hbV0))
-  · exact hbV1 (by simpa using V1.mul_mem (V1.inv_mem haV1) h1)
-
 structure Covers (t1 t2 t3 : Γ) : Prop where
   c100 : NoBig (Subgroup.closure {x | x ∈ [t2, t1 * t2 * t1, t3, t1 * t3 * t1]})
   c010 : NoBig (Subgroup.closure {x | x ∈ [t1, t2 * t1 * t2, t3, t2 * t3 * t2]})

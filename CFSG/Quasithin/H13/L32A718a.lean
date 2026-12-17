@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A716e
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -81,9 +83,9 @@ theorem comm_dalpha : ∀ d ∈ centralizerMod (Quasithin.conjSub ((k : G) * g) 
   have hMod := stmtL32NModule_of_inputs E.h1332 E.h1334
   have h7 := hF.F913_7 N.setup
   have hUk : Quasithin.conjSub (k : G) (conjClosure V (hz T V)) = conjClosure V (hz T V) :=
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ N.mem)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ N.mem)
   have hQk : Quasithin.conjSub (k : G) (pCoreOf 2 (hz T V)) = pCoreOf 2 (hz T V) :=
-    conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ N.mem)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ N.mem)
   have eD : centralizerMod (Quasithin.conjSub ((k : G) * g) (fsuV1 T V)) (fsuU T V)
       (Quasithin.conjSub ((k : G) * g) (fsuU T V)) =
       Quasithin.conjSub (k : G) (F8.DH V (fsuV1 T V) (hz T V) (g : G)) := by
@@ -144,7 +146,7 @@ theorem centralizer_ualpha_eq :
       exact ⟨_, e, rfl⟩
     rw [← hn] at hs1 ⊢
     have hsq : (y ^ 2) ^ 2 = 1 := by rw [sq]; exact hy22
-    rcases zpow_eq_one_or_self hsq n with h0 | h0
+    rcases zpow_sq_eq hsq n with h0 | h0
     · exact absurd h0 hs1
     · exact h0
   set C := fsuU T V ⊓ Subgroup.centralizer
@@ -159,7 +161,7 @@ theorem centralizer_ualpha_eq :
       rw [← this, mul_inv_cancel_right, mul_inv_cancel]
       exact one_mem _
     have hfix : clsU hh huU ∈ fixV (Subgroup.zpowers (rhoDot hh (y ^ 2))) := by
-      rw [HeisMod.mem_fixV_zpowers, ← hsy, rhoDot_mk, rhoH_clsU_eq_iff]
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, ← hsy, rhoDot_mk, rhoH_clsU_eq_iff]
       exact hus
     rw [← heqE] at hfix
     obtain ⟨e, heU, heE, hee⟩ := exists_clsU_of_mem_Wsub hh (hUe ▸ hEU) hfix

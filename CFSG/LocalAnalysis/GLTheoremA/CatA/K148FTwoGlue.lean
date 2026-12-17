@@ -19,14 +19,6 @@ open CFSG.LieType.SemisimpleCentralizers.Held
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem openQS_of_mulEquiv (e : G ≃* H) (h : CFSG.Open.IsQuasisimple H) :
-    CFSG.Open.IsQuasisimple G := by
-  obtain ⟨hc, hs⟩ := h
-  let f := QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e (Subgroup.map_center_eq e)
-  refine ⟨?_, f.isSimpleGroup⟩
-  have : Group.IsPerfect H := ⟨hc⟩
-  exact (Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective).commutator_eq_top
-
 theorem catalogIs_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
     (Q : TauCeti.CFSGIndex → Prop) (h : catalogIs T Q) : catalogIs S Q := by
   obtain ⟨i, hi, ⟨f⟩⟩ := h
@@ -100,8 +92,8 @@ theorem pComp_facts {P : Type} [Group P] [Finite P] {X M : Subgroup P}
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hO]
   let eA := Subgroup.equivMapOfInjective (M.subgroupOf X)
     (QuotientGroup.mk' (GLAPPrimeCore 3 ↥X)) hinj
-  have hX : CFSG.Open.IsQuasisimple ↥(M.subgroupOf X) := openQS_of_mulEquiv eA hQA
-  exact ⟨hMX, hIS, openQS_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hMX).symm hX⟩
+  have hX : CFSG.Open.IsQuasisimple ↥(M.subgroupOf X) := Open.IsQuasisimple.of_mulEquiv eA hQA
+  exact ⟨hMX, hIS, Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hMX).symm hX⟩
 
 theorem eq_of_subnormal_quasisimple {P : Type} [Group P] {R M : Subgroup P} [IsSimpleGroup R]
     (hsub : CFSG.Open.IsSubnormal M R) (hq : CFSG.Open.IsQuasisimple ↥M) : M = R := by
@@ -136,7 +128,7 @@ theorem derivedIn_le {P : Type} [Group P] (X : Subgroup P) : derivedIn X ≤ X :
 theorem le_derivedIn_of_quasisimple {P : Type} [Group P] {X S : Subgroup P} (hSX : S ≤ X)
     (hq : CFSG.Open.IsQuasisimple ↥S) : S ≤ derivedIn X := by
   have hS'top : commutator ↥(S.subgroupOf X) = ⊤ :=
-    (openQS_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hSX) hq).1
+    (Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hSX) hq).1
   have hle : S.subgroupOf X ≤ commutator ↥X := by
     let f : ↥(S.subgroupOf X) →* ↥X := (S.subgroupOf X).subtype
     have hm := Subgroup.map_commutator (H₁ := (⊤ : Subgroup ↥(S.subgroupOf X)))
@@ -181,3 +173,100 @@ theorem psimple_nonempty_mulEquiv {P : Type} [Group P] [Finite P] (G : Subgroup 
 end CFSG.LocalAnalysis.GLTheoremA.K148FTwo
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem k148Hold_pquot_not_comm {G : Type} [Group G] [Finite G] {X M : Subgroup G}
+    (hM : GLAPComponent 3 X M) (hc : ∀ a b : PQuot 3 M, a * b = b * a) : False := by
+  obtain ⟨hcQ, hsQ⟩ := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hM
+  have := hsQ.toNontrivial
+  have : Nontrivial (PQuot 3 M) :=
+    CFSG.LocalAnalysis.GLTheoremA.K148FTwo.nontrivial_of_quotient (Subgroup.center (PQuot 3 M))
+  have h : commutator (PQuot 3 M) = ⊥ := by
+    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
+    intro x _
+    rw [Subgroup.mem_centralizer_iff]
+    intro y _
+    exact hc y x
+  rw [hcQ] at h
+  exact top_ne_bot h
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+
+public theorem k148Hold_card_psimple_of_simple {G : Type} [Group G] [Finite G] {X N M : Subgroup G}
+    (hNX : N ≤ X) (hcomm : ∀ a ∈ X, ∀ b ∈ X, a * b * a⁻¹ * b⁻¹ ∈ N) (hN : IsSimpleGroup ↥N)
+    (h3 : 3 ∣ Nat.card N) (hM : GLAPComponent 3 X M) : Nat.card (PSimple 3 M) = Nat.card N := by
+  classical
+  have hQ := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hM
+  obtain ⟨hMX, hIS, -, -⟩ := id hM
+  have hNM : N ≤ M := by
+    have hsub := CFSG.LocalAnalysis.GLTheoremA.K148FTwo.isSubnormal_inf N hIS
+    rw [inf_eq_right.2 hNX] at hsub
+    have := hN
+    rcases CFSG.LocalAnalysis.GLTheoremA.K148FTwo.subnormal_eq_bot_or_top_of_simple N hsub rfl with h0 | h1
+    · exfalso
+      refine k148Hold_pquot_not_comm hM fun x y => ?_
+      obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
+      obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
+      have hc : (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ ∈ M ⊓ N :=
+        ⟨M.mul_mem (M.mul_mem (M.mul_mem a.2 b.2) (M.inv_mem a.2)) (M.inv_mem b.2),
+          hcomm a (hMX a.2) b (hMX b.2)⟩
+      rw [h0, Subgroup.mem_bot] at hc
+      have hab : a * b = b * a := by
+        apply Subtype.ext
+        simp only [Subgroup.coe_mul]
+        calc (a : G) * b = (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ * (b * a) := by group
+          _ = b * a := by rw [hc, one_mul]
+      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hab]
+    · calc N = M ⊓ N := h1.symm
+        _ ≤ M := inf_le_left
+  set φ : ↥N →* PQuot 3 M := (QuotientGroup.mk' (GLAPPrimeCore 3 ↥M)).comp (Subgroup.inclusion hNM)
+    with hφ
+  have hsurj : Function.Surjective φ := by
+    have hle : commutator (PQuot 3 M) ≤ φ.range := by
+      rw [commutator_def, Subgroup.commutator_le]
+      intro x _ y _
+      obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
+      obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
+      refine ⟨⟨(a : G) * b * (a : G)⁻¹ * (b : G)⁻¹, hcomm a (hMX a.2) b (hMX b.2)⟩, ?_⟩
+      rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, commutatorElement_def,
+        ← QuotientGroup.mk_inv, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
+        ← QuotientGroup.mk_mul]
+      congr 1
+    rw [hQ.1] at hle
+    exact MonoidHom.range_eq_top.1 (top_le_iff.1 hle)
+  have hinj : Function.Injective φ := by
+    rw [← MonoidHom.ker_eq_bot_iff]
+    have := hN
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker with h | h
+    · exact h
+    · exfalso
+      have hle : (⊤ : Subgroup ↥N).map (Subgroup.inclusion hNM) ≤ GLAPPrimeCore 3 ↥M := by
+        rintro _ ⟨n, -, rfl⟩
+        have hn : n ∈ φ.ker := h ▸ Subgroup.mem_top n
+        rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply] at hn
+        exact (QuotientGroup.eq_one_iff _).1 hn
+      have hcard := Subgroup.card_dvd_of_le hle
+      rw [Subgroup.card_map_of_injective (Subgroup.inclusion_injective hNM), Subgroup.card_top] at hcard
+      have hcop : Nat.Coprime 3 (Nat.card ↥(GLAPPrimeCore 3 ↥M)) := CFSG.pPrimeCore_coprime_card
+      exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hcop (h3.trans hcard)
+  let e₁ : ↥N ≃* PQuot 3 M := MulEquiv.ofBijective φ ⟨hinj, hsurj⟩
+  have : IsSimpleGroup (PQuot 3 M) := e₁.symm.isSimpleGroup
+  have hZ : Subgroup.center (PQuot 3 M) = ⊥ := by
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (PQuot 3 M)) with h | h
+    · exact h
+    · exfalso
+      refine k148Hold_pquot_not_comm hM fun a b => ?_
+      have hb : b ∈ Subgroup.center (PQuot 3 M) := h ▸ Subgroup.mem_top b
+      exact Subgroup.mem_center_iff.1 hb a
+  show Nat.card (PQuot 3 M ⧸ Subgroup.center (PQuot 3 M)) = Nat.card ↥N
+  rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).toEquiv,
+    Nat.card_congr e₁.symm.toEquiv]
+
+end CFSG.LocalAnalysis.GLTheoremA

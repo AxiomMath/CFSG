@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,23 +11,6 @@ namespace CFSG.Sporadic.Recognition.McLAS
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_center_of_mem_normalizer {W : Subgroup G} {s x : G}
-    (hs : s ∈ normalizer (W : Set G)) (hx : x ∈ W ⊓ centralizer (W : Set G)) :
-    s * x * s⁻¹ ∈ W ⊓ centralizer (W : Set G) := by
-  obtain ⟨hxW, hxC⟩ := mem_inf.1 hx
-  refine mem_inf.2 ⟨(mem_normalizer_iff.1 hs x).1 hxW, mem_centralizer_iff.2 fun w hw => ?_⟩
-  have hw' : s⁻¹ * w * s ∈ W := by
-    have h := (mem_normalizer_iff.1 (inv_mem hs) w).1 hw
-    rwa [inv_inv] at h
-  have hc := mem_centralizer_iff.1 hxC _ hw'
-  calc w * (s * x * s⁻¹) = s * ((s⁻¹ * w * s) * x) * s⁻¹ := by group
-    _ = s * (x * (s⁻¹ * w * s)) * s⁻¹ := by rw [hc]
-    _ = s * x * s⁻¹ * w := by group
-
-theorem center_comm {W : Subgroup G} {x y : G} (hx : x ∈ W ⊓ centralizer (W : Set G))
-    (hy : y ∈ W ⊓ centralizer (W : Set G)) : x * y = y * x :=
-  mem_centralizer_iff.1 (mem_inf.1 hy).2 x (mem_inf.1 hx).1
 
 theorem conj_eq_inv_of_no_fixed {A : Subgroup G} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) {z : G}
     (hz2 : z ^ 2 = 1) (hzA : ∀ x ∈ A, z * x * z⁻¹ ∈ A)
@@ -52,7 +36,7 @@ theorem exists_orderOf_three_comm [Finite G] {S W : Subgroup G} (hW : IsPGroup 3
   set A := W ⊓ centralizer (W : Set G)
   have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy => center_comm hx hy
   have hAS : ∀ s ∈ S, ∀ x ∈ A, s * x * s⁻¹ ∈ A := fun s hs x hx =>
-    conj_mem_center_of_mem_normalizer (hn hs) hx
+    conj_mem_center (hn hs) hx
   have hAne : A ≠ ⊥ := by
     have : Nontrivial ↥W := (Subgroup.nontrivial_iff_ne_bot W).2 hne
     have := hW.center_nontrivial

@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.Solvable
 public import CFSG.FeitThompson.Foundations.HallContainsNormalPrimeSupport
 import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 namespace CFSG.FeitThompson
 
@@ -20,28 +21,6 @@ theorem mem_inf_centralizer_set_iff {H : Subgroup M} {S : Set M} {h : M} :
     h ∈ H ⊓ Subgroup.centralizer S ↔ h ∈ H ∧ ∀ x ∈ S, h * x = x * h := by
   simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   exact and_congr_right fun _ => ⟨fun hc x hx => (hc x hx).symm, fun hc x hx => (hc x hx).symm⟩
-
-theorem centralizer_conj_smul (g : M) (K : Subgroup M) :
-    Subgroup.centralizer ((MulAut.conj g • K : Subgroup M) : Set M)
-      = MulAut.conj g • Subgroup.centralizer (K : Set M) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · intro h
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj]; group⟩
-    intro k hk
-    have hx := h (g * k * g⁻¹) ((Subgroup.mem_smul_pointwise_iff_exists _ _ _).2
-      ⟨k, hk, by simp [MulAut.conj]⟩)
-    calc k * (g⁻¹ * x * g) = g⁻¹ * ((g * k * g⁻¹) * x) * g := by group
-      _ = g⁻¹ * (x * (g * k * g⁻¹)) * g := by rw [hx]
-      _ = (g⁻¹ * x * g) * k := by group
-  · rintro ⟨y, hy, rfl⟩ k hk
-    obtain ⟨k', hk', rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).1 hk
-    have hy' := Subgroup.mem_centralizer_iff.1 hy k' hk'
-    simp only [MulAut.smul_def, MulAut.conj_apply]
-    calc (g * k' * g⁻¹) * (g * y * g⁻¹) = g * (k' * y) * g⁻¹ := by group
-      _ = g * (y * k') * g⁻¹ := by rw [hy']
-      _ = (g * y * g⁻¹) * (g * k' * g⁻¹) := by group
 
 theorem isPiNumber_primeFactors (n : ℕ) : IsPiNumber ((n.primeFactors : Set ℕ)) n :=
   isPiNumber_iff.2 fun _ hp => Finset.mem_coe.2 hp

@@ -27,9 +27,9 @@ theorem card_inf_eq_nine_of_meets (h : Sec15R G A c L) (h1511 : Item1511 A (lB A
   have hD := h.toSec13Data
   have hAHY : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer (Y : Set G) :=
-    le_inf (hD.A_le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)) hY.1.1.2
+    le_inf (hD.A_le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)) hY.1.1.2
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
-  obtain ⟨P, hP, hAP⟩ := Item134SylowBarProof.exists_isSylowOf_le hAHY hA3
+  obtain ⟨P, hP, hAP⟩ := Ronan148D.exists_isSylowOf_ge hAHY hA3
   obtain ⟨hprod, -⟩ := h1511 p e he hiso Y hY hm P hAP hP
   exact (Proof1511Point.facts_of_prod_of_isoLThreePi h he hiso hprod).1
 
@@ -80,7 +80,7 @@ theorem item1514_at_l3Odd
     h142 h138 (ks1517Gen_of (ks1517CentGen_of Sec14.ks1517SeitzU))
     (step1517Q0_of Sec14.Ronan149.item1444S14_holds Proof148FourK.item146S14_holds
       Sec14.Ronan149.item145BotS14_holds Sec14.Ronan148M.concl142S14_holds)
-    (step1517Simple_of h135) (step1518TL_of h142R h138) KL3Sub2Proof.ks1518Norm
+    (step1517Simple_of h135) (CFSG.RankThree.PartTwo.Sec15.step1518TL_of_hessTorus h142R h138) KL3Sub2Proof.ks1518Norm
     Sec14.Ronan149.item1444S14_holds Proof148FourK.item146S14_holds
     (step1515LA7L325Gen_of_kfacts' item135_holds h142R h1511R Sec14.claim1411LocalR_holds
       KL3Sub3Proof.kl325SubgroupOrder)

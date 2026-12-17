@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporONLocal
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporCo3Odd
 public import CFSG.Sporadic.ONOddCore.Involutions
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.ONKLat.T32Glue
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_3
 
 public noncomputable section
 
@@ -158,7 +161,7 @@ theorem false_of_le_normalizer
 theorem onT_mul_onz
     {t : Equiv.Perm (Fin N)}
     (ht : t ∈ onT) : t * onz = onz * t := by
-  have h := onT_le_onM ht
+  have h := PartTwo.Inputs1719.ONPar.onT_le_M ht
   rw [onM_eq_centralizer_z] at h
   exact mem_centralizer_singleton_iff.1 (mem_inf.1 h).2
 
@@ -179,7 +182,7 @@ theorem onT_central_cases
 theorem exists_onKe :
     ∃ e ∈ onT, e * e = 1 ∧ e ≠ 1 ∧ e ≠ onz ∧
       ∀ t ∈ onT, t * e = e * t ∨ t * e = e * onz * t := by
-  obtain ⟨e32, he32, hsq, hne1, hnez, hcase⟩ := onK_e
+  obtain ⟨e32, he32, hsq, hne1, hnez, hcase⟩ := CertificateChecks.KernelSpor.ONKL.e_exists
   rw [← rhoT_range] at he32
   obtain ⟨e, rfl⟩ := he32
   have hinj := rhoT_injective
@@ -249,13 +252,13 @@ theorem false_of_normal_odd
     rwa [inv_inv] at this
   have hz : A ⊓ centralizer {onz} = ⊥ := by
     by_contra hne
-    refine false_of_le_normalizer (Q := onT) (L := A ⊓ centralizer {onz}) onT_le_onM ?_ ?_ hne
+    refine false_of_le_normalizer (Q := onT) (L := A ⊓ centralizer {onz}) PartTwo.Inputs1719.ONPar.onT_le_M ?_ ?_ hne
       hr hr2 hr3 (fun x hx => hAr x (mem_inf.1 hx).1) (dvd_of_eq card_onT)
       (by rw [card_onT]; norm_num)
     · rw [onM_eq_centralizer_z]
       exact inf_le_inf_right _ hAP
     · intro t ht
-      exact Co3K.mem_normalizer_inf_centralizer (hTA ht) (onT_mul_onz ht)
+      exact Extraspecial.mem_normalizer_inf_centralizer (hTA ht) (onT_mul_onz ht)
   have hinv : ∀ s ∈ onT, s * s = 1 → A ⊓ centralizer {s} = ⊥ → ∀ y ∈ A, s * y * s⁻¹ = y⁻¹ := by
     intro s hs hss hAs y hy
     have hs1 : s⁻¹ = s := inv_eq_of_mul_eq_one_right hss
@@ -326,7 +329,7 @@ theorem false_of_normal_odd
   set L₁ := A ⊓ centralizer {e}
   set Q₁ := onT ⊓ centralizer {e}
   have hQL : Q₁ ≤ normalizer (L₁ : Set (Equiv.Perm (Fin N))) := fun t ht =>
-    Co3K.mem_normalizer_inf_centralizer (hTA (mem_inf.1 ht).1)
+    Extraspecial.mem_normalizer_inf_centralizer (hTA (mem_inf.1 ht).1)
       (mem_centralizer_singleton_iff.1 (mem_inf.1 ht).2)
   refine false_of_le_normalizer (Q := Q₁.map c.toMonoidHom) (L := L₁.map c.toMonoidHom)
     (hmapM Q₁ (inf_le_left.trans onT_le) inf_le_right) (hmapM L₁ (inf_le_left.trans hAP)

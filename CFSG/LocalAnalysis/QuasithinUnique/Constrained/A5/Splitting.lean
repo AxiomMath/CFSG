@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5Fin
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -58,14 +59,6 @@ theorem solve_u : ∀ v₁ v₂ q : Fin 5 → ZMod 2, isEven v₁ → isEven v�
         pact (sa * sb) (pact sa v₁ + pact (sa * sb) q)) = 0 := by
   decide +kernel
 
-theorem Delta_add_self (w : evenWeight 5) : w + w = 0 := by
-  apply Subtype.ext
-  funext i
-  show w.1 i + w.1 i = 0
-  generalize w.1 i = x
-  revert x
-  decide
-
 @[expose] def nrmD (t : evenWeight 5) : evenWeight 5 :=
   t + vact s0 t + vact (s0 * s0) t + vact (s0 * s0 * s0) t
 
@@ -78,9 +71,6 @@ theorem nrmD_eq (t : evenWeight 5) :
 section
 
 variable {X : Type*} [Group X]
-
-theorem pow_four' (x : X) : x ^ 4 = (x * x) * (x * x) := by
-  rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
 
 structure DeltaExt (ι : Multiplicative (evenWeight 5) →* X) (π : X →* Perm (Fin 5)) : Prop where
   inj : Function.Injective ι
@@ -102,7 +92,7 @@ theorem iA_zero (ι : Multiplicative (evenWeight 5) →* X) : iA ι 0 = 1 := by
 
 theorem iA_self (ι : Multiplicative (evenWeight 5) →* X) (w : evenWeight 5) :
     iA ι w * iA ι w = 1 := by
-  rw [← iA_add, Delta_add_self, iA_zero]
+  rw [← iA_add, Kc3L3.add_self_evenWeight, iA_zero]
 
 theorem iA_inv (ι : Multiplicative (evenWeight 5) →* X) (w : evenWeight 5) :
     (iA ι w)⁻¹ = iA ι w :=
@@ -302,7 +292,7 @@ theorem exists_dihedral_lifts (E : DeltaExt ι π) {a b c₀ : X} (ha : π a = s
       calc ((iA ι u₀w * a) * (iA ι uw * c₀)) ^ 4
           = (((iA ι u₀w * a) * (iA ι uw * c₀)) * ((iA ι u₀w * a) * (iA ι uw * c₀))) *
             (((iA ι u₀w * a) * (iA ι uw * c₀)) * ((iA ι u₀w * a) * (iA ι uw * c₀))) := by
-            rw [pow_four']
+            rw [pow_four_eq]
         _ = ((iA ι t * (a * c₀)) * (iA ι t * (a * c₀))) *
             ((iA ι t * (a * c₀)) * (iA ι t * (a * c₀))) := by rw [hac]
         _ = (iA ι (t + vact s0 t) * ((a * c₀) * (a * c₀))) *

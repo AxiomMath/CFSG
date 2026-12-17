@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Lift2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -112,7 +113,7 @@ theorem L_le_normalizer (i j : Fin r) : L j ≤ normalizer (L i : Set G) := by
       have e : y * a⁻¹ * y⁻¹ = (y * a * y⁻¹)⁻¹ := by group
       rw [e]
       exact (L i).inv_mem ha
-  exact mem_normalizer_of_conj_mem (fun x hx => key y hy x hx)
+  exact mem_normalizer_of_both (fun x hx => key y hy x hx)
     (fun x hx => by simpa using key y⁻¹ ((L j).inv_mem hy) x hx)
 
 theorem H_le_normalizer_L (i : Fin r) : H ≤ normalizer (L i : Set G) := by

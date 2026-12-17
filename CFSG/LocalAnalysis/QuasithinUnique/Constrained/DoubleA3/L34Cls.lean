@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L34G2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L34T
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma37
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -159,7 +161,7 @@ theorem A3A3K.mixed_not_mem_conjClass_z₂
 theorem A3A3K.exists_decomp_involution
     {u : G} (huN : u ∈ K ⊔ conjR K s) (hu2 : u * u = 1) :
     ∃ a ∈ K, ∃ b ∈ conjR K s, u = a * b ∧ a * a = 1 ∧ b * b = 1 := by
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm
     (hK.comm_K_Ks hD h27_1 hI hc) huN
   have hcomm := hK.comm_K_Ks hD h27_1 hI hc a ha b hb
   have hsq : (a * a) * (b * b) = 1 := by
@@ -206,7 +208,7 @@ theorem A3A3K.not_inner_of_mem_xR
     ¬ ∃ k ∈ K, ∀ y ∈ K, u⁻¹ * y * u = k⁻¹ * y * k := by
   rintro ⟨k, hkK, hk⟩
   have hrN := hK.baum_le_sup hD h27_1 hI hc hu
-  obtain ⟨r₁, hr₁, r₂, hr₂, hr⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨r₁, hr₁, r₂, hr₂, hr⟩ := exists_mul_of_mem_sup_of_comm
     (hK.comm_K_Ks hD h27_1 hI hc) hrN
   have hcomm : ∀ a ∈ K, ∀ b ∈ conjR K s, a * b = b * a := hK.comm_K_Ks hD h27_1 hI hc
   have hux : u = x * (r₁ * r₂) := by rw [← hr]; group
@@ -234,7 +236,7 @@ theorem A3A3K.not_inner_of_mem_xR_Ks
     ¬ ∃ k ∈ conjR K s, ∀ y ∈ conjR K s, u⁻¹ * y * u = k⁻¹ * y * k := by
   rintro ⟨k, hkK, hk⟩
   have hrN := hK.baum_le_sup hD h27_1 hI hc hu
-  obtain ⟨r₁, hr₁, r₂, hr₂, hr⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨r₁, hr₁, r₂, hr₂, hr⟩ := exists_mul_of_mem_sup_of_comm
     (hK.comm_K_Ks hD h27_1 hI hc) hrN
   have hcomm : ∀ a ∈ K, ∀ b ∈ conjR K s, a * b = b * a := hK.comm_K_Ks hD h27_1 hI hc
   have hux : u = x * (r₁ * r₂) := by rw [← hr]; group
@@ -286,7 +288,7 @@ theorem A3A3K.mem_baum_or_xR
   have hrel := A3A3x.relIndex_sOne hD h27_1 hK.toA3A3x
   have hB := basic31 hD h27_1 hK.toA3A3
   have hRx := hK.relIndex_baum_sOne hD h27_1
-  have hxsO : x ∈ sOne S x := mem_sup_right (Subgroup.mem_zpowers x)
+  have hxsO : x ∈ sOne S x := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
   have hxR : x ∉ baum S := fun h => hK.x_not_mem ((inf_le_left : baum S ≤ S) h)
   rcases mem_or_inv_mul_mem_of_relIndex_two hrel hσT hσs huT with h | h
   · exact mem_or_inv_mul_mem_of_relIndex_two hRx hxsO hxR h
@@ -498,7 +500,7 @@ theorem A3A3K.isComponentIn_sup
   · apply Subgroup.Normal.isSubnormal
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left]
     exact sup_le Subgroup.le_normalizer
-      (C5.le_normalizer_of_commute fun b hb a ha =>
+      (shift_le_normalizer_of_comm fun b hb a ha =>
         (hK.comm_K_Ks hD h27_1 hI hc a ha b hb).symm)
 
 theorem A3A3K.conjR_K_cases

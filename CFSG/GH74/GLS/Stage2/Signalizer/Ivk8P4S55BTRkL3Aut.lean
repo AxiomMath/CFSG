@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87BadSL3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Field
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47Rank3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Simple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -15,27 +16,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Sig
 open scoped IsMulCommutative
 
 variable {F : Type} [Field F]
-
-theorem conj_injective :
-    Function.Injective (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)) := by
-  have := isSimpleGroup_projectiveSL3_fl3 F
-  have : Nontrivial (projectiveSL 3 F) := IsSimpleGroup.toNontrivial
-  rw [← MonoidHom.ker_eq_bot_iff]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)).ker with h | h
-  · exact h
-  · exfalso
-    have hc : commutator (projectiveSL 3 F) = ⊥ := by
-      rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro a _
-      rw [Subgroup.mem_centralizer_iff]
-      intro b _
-      have hb : MulAut.conj b = 1 := MonoidHom.mem_ker.mp (h ▸ Subgroup.mem_top b)
-      have h1 : b * a * b⁻¹ = a := by
-        simpa only [MulAut.conj_apply, MulAut.one_apply] using DFunLike.congr_fun hb a
-      calc b * a = b * a * b⁻¹ * b := by group
-        _ = a * b := by rw [h1]
-    exact bot_ne_top (hc.symm.trans (isPerfect_projectiveSL3_fl3 F).commutator_eq_top)
 
 theorem isElemAbelian_comap {A B : Type} [Group A] [Group B] {ψ : A →* B}
     (hψ : Function.Injective ψ) {I : Subgroup B} (hcomm : ∀ a ∈ I, ∀ b ∈ I, a * b = b * a)
@@ -54,7 +34,7 @@ theorem card_le_four_of_le_inner {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp
     Nat.card ↥I ≤ 4 := by
   let ψ : Y →* MulAut (projectiveSL 3 F) :=
     (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)).comp e.toMonoidHom
-  have hψ : Function.Injective ψ := conj_injective.comp e.injective
+  have hψ : Function.Injective ψ := KGroups.L3Eps.conj_injective_projectiveSL.comp e.injective
   have hrange : I ≤ ψ.range := by
     intro x hx
     obtain ⟨y, rfl⟩ := hle hx
@@ -131,8 +111,8 @@ theorem false_of_fixed_kindFactorAll {k : Kind} {Y : Type} [Group Y] [Finite F] 
     ⟨⊤, c.comp (⊤ : Subgroup ↥Q).subtype, fun v => by
       obtain ⟨w, rfl⟩ := hc v
       exact ⟨⟨w, Subgroup.mem_top w⟩, rfl⟩⟩
-  have : IsSimpleGroup (projectiveSL 3 F0) := isSimpleGroup_projectiveSL3_fl3 F0
-  have : Group.IsPerfect (projectiveSL 3 F0) := isPerfect_projectiveSL3_fl3 F0
+  have : IsSimpleGroup (projectiveSL 3 F0) := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F0
+  have : Group.IsPerfect (projectiveSL 3 F0) := Odd87.isPerfect_projectiveSL3 F0
   have : Nontrivial (projectiveSL 3 F0) := IsSimpleGroup.toNontrivial
   exact not_kindFactorAll hp2 (involved_qdSL_projectiveSL3 (p := p))
     (not_card_dvd_factorial_projectiveSL3 hodd0 h30)

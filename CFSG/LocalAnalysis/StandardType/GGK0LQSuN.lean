@@ -81,7 +81,6 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
@@ -91,13 +90,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
-public import Certificates.Certificate1
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
-public import Certificates.Certificate2
 public import Certificates.Kernel.SporSch.Th.Plane2320
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -106,15 +104,6 @@ namespace CFSG.StandardType.GGK0LQ
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
-
-private lemma lk0xlqsun_mul_succ_injective :
-    Function.Injective (fun n : ℕ => n * (n + 1)) := by
-  have hmono : StrictMono (fun n : ℕ => n * (n + 1)) := by
-    intro a b hab
-    calc a * (a + 1) < (a + 1) * (a + 1) :=
-          Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self a) (Nat.succ_pos a)
-      _ ≤ b * (b + 1) := Nat.mul_le_mul (by omega) (by omega)
-  exact hmono.injective
 
 private lemma lk0xlqsun_frame_branches
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
@@ -194,7 +183,7 @@ theorem lq_suN_quasisimple
   have hcard' : (componentRoots (rootCharHom a) i).ncard = ν * (ν - 1) := by
     rw [hΨ]; exact hcard
   have hkey : compRank (componentRoots (rootCharHom a) i) = ν - 1 := by
-    apply lk0xlqsun_mul_succ_injective
+    apply mul_succ_injective
     have hνpos : 1 ≤ ν := by omega
     have hνsplit : ν = (ν - 1) + 1 := (Nat.sub_add_cancel hνpos).symm
     calc compRank (componentRoots (rootCharHom a) i) *
@@ -229,7 +218,7 @@ theorem lq_suN_solvable
   have hcard' : (componentRoots (rootCharHom a) i).ncard = ν * (ν - 1) := by
     rw [hΨ]; exact hcard
   have hkey : compRank (componentRoots (rootCharHom a) i) = ν - 1 := by
-    apply lk0xlqsun_mul_succ_injective
+    apply mul_succ_injective
     have hνpos : 1 ≤ ν := by omega
     have hνsplit : ν = (ν - 1) + 1 := (Nat.sub_add_cancel hνpos).symm
     calc compRank (componentRoots (rootCharHom a) i) *

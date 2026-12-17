@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapAB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,7 +27,7 @@ theorem card_support_rho_of_swap
     (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin n))
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ) {x : X}
     (hxJ : x ∈ J) (hxN : x ∈ normalizer (M : Set X)) :
-    (ρ ⟨x, hxN⟩).support.card = (coreImage e hxJ).support.card := by
+    (ρ ⟨x, hxN⟩).supportFinset.card = (coreImage e hxJ).supportFinset.card := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hn9 := S.nine_le
@@ -33,7 +35,7 @@ theorem card_support_rho_of_swap
   have hJN : J ≤ normalizer (M : Set X) := le_normalizer_of_swap htH hMH hMpc hne hJM
   have hJK := S.not_le_coreActionKernel_of_swap hCH hMH hMpc hne hJM θ
   have hperf : ⁅J, J⁆ = J :=
-    UnbalancedCorr.commutator_eq_of_isPComponent S.pair.1.2.1 S.pair.1.2.2.1
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn S.pair.1.2.1 S.pair.1.2.2.1
   have hQ : Nat.card (alternatingGroup (Fin n)) ≤ n.factorial / 2 := by
     have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
     rw [nat_card_alternatingGroup, Nat.card_fin]
@@ -84,15 +86,15 @@ theorem mem_normalizer_of_odd_swap
       (isPComponent_conj hMH hMpc hg).1 (isPComponent_conj hMH hMpc hg).2
   have ho2 : M.map (MulAut.conj (o * o)).toMonoidHom = M := by
     rcases hcomp o hoH with h | h
-    · rw [map_conj_mul, h, h]
+    · rw [LieType.Chevalley.map_conj_mul, h, h]
     · have htH : t ∈ H := hCH (mem_centralizer_singleton_iff.mpr rfl)
       rcases hcomp (o * t) (mul_mem hoH htH) with h' | h'
-      · rw [map_conj_mul, h, ← map_conj_mul]
+      · rw [LieType.Chevalley.map_conj_mul, h, ← LieType.Chevalley.map_conj_mul]
         exact h'
       · exfalso
         apply hne
         have h1 : (M.map (MulAut.conj t).toMonoidHom).map (MulAut.conj o).toMonoidHom =
-            M.map (MulAut.conj o).toMonoidHom := by rw [← map_conj_mul, h', h]
+            M.map (MulAut.conj o).toMonoidHom := by rw [← LieType.Chevalley.map_conj_mul, h', h]
         exact (map_injective (MulAut.conj o).injective) h1
   obtain ⟨k, hk⟩ := hodd
   have hoo : o = (o * o) ^ (k + 1) := by

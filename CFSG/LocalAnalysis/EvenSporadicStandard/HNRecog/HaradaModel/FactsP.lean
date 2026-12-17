@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.HarCor
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.FuseSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.E64P
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.Facts
+import Certificates.Kernel.HN1408.SylSGlue
 
 public section
 
@@ -32,7 +33,7 @@ theorem haradaFacts_P (hB1 : TwoHSFacts ↥P1408 pA pZ pB pZ₁) {Ep : Subgroup 
     { toTwoHSFacts := hB1
       harCore := harCoreP hB1 hEp hEn
       isPGroup_S := sylowP_isPGroup
-      card_S := sylowP_card
+      card_S := KD.HN1408.SylSG.card_S
       injective_ι := injective_iota iotaP hι
       ι_tv := iota_tv iotaP hι
       coords_z := coords_z_A iotaP hι

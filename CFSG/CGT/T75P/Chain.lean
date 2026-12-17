@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.T75P.Split81
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 

@@ -82,11 +82,6 @@ theorem det_symmetrizedCartan_E7 : Tag.E7.symmetrizedCartan.det = 2 := by
   change (1 : Matrix (Fin 7) (Fin 7) ℤ).det * 2 = 2
   rw [Matrix.det_one, one_mul]
 
-theorem det_symmetrizedCartan_E8 : Tag.E8.symmetrizedCartan.det = 1 := by
-  rw [Tag.symmetrizedCartan, Matrix.det_mul, det_cartan_E8]
-  change (1 : Matrix (Fin 8) (Fin 8) ℤ).det * 1 = 1
-  rw [Matrix.det_one, one_mul]
-
 theorem isUnit_two_pow {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (k : ℕ) :
     IsUnit ((((2 ^ k : ℕ) : ℤ)) : ZMod p) := by
   rw [isUnit_iff_ne_zero, Ne, ZMod.intCast_zmod_eq_zero_iff_dvd, Int.natCast_dvd_natCast]
@@ -101,7 +96,7 @@ theorem isUnit_det_symmetrizedCartan {τ : Tag} (hτ : τ = .F4 ∨ τ = .E7 ∨
     exact isUnit_two_pow hp2 2
   · rw [det_symmetrizedCartan_E7]
     exact isUnit_two_pow hp2 1
-  · rw [det_symmetrizedCartan_E8]
+  · rw [TableCRes.famD4Index_det_std_E8]
     exact isUnit_two_pow hp2 0
 
 end ExcFrames

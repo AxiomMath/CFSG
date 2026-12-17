@@ -140,8 +140,8 @@ theorem exists_sylowRoots_eq_map_lowRad {F : Type} [Field F] [Finite F] [CharP F
   obtain ⟨x, hx⟩ := exists_map_comp_conj_lowRad_le hrange S
   let Φ' : SU σ N →* K := Φ.comp (MulAut.conj x).toMonoidHom
   have hker' : Φ'.ker ≤ Subgroup.center (SU σ N) :=
-    CFSG.Timmesfeld.ARS.CaseMSU.ker_comp_conj_le_center hker x
-  have hrange' : Φ'.range = X₀ := (range_comp_conj Φ x).trans hrange
+    lfc_ker_comp_conj hker x
+  have hrange' : Φ'.range = X₀ := (lfc_range_comp_conj Φ x).trans hrange
   have hΔ' : ∀ U : Subgroup K, U ∈ Δ ↔
       ∃ y, U = (conjSub (Unitary.rootGroup σ hσ N (unitaryLongRoot N hN)) y).map Φ' := by
     intro U

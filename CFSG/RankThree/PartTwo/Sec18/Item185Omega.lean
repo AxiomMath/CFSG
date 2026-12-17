@@ -35,7 +35,7 @@ private theorem omega_conj_mem_sup {L B : Subgroup G} (hBL : B ≤ L) {y : G} (h
   have hq : w⁻¹ * ((⟨y, hy⟩ : ↥L) * ⟨b, hBL hb⟩ * (⟨y, hy⟩ : ↥L)⁻¹) ∈ CFSG.pCore 2 ↥L :=
     QuotientGroup.eq.mp hwe
   have hpc : (w : G)⁻¹ * (y * b * y⁻¹) ∈ CFSG.Open.pCoreOf 2 L := by
-    have h := (Sec18.mem_pCore_iff_mem_pCoreOf _).mp hq
+    have h := (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp hq
     simpa using h
   have hw' : (w : G) ∈ B := Subgroup.mem_subgroupOf.mp hw
   have key := Subgroup.mul_mem_sup hw' hpc
@@ -49,7 +49,7 @@ private theorem omega_le_normalizer_sup {L B Y : Subgroup G} (hBL : B ≤ L) (hY
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro y hy
   have hyL : y ∈ L := hYL hy
-  apply Sec20.mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨b, hb, rfl⟩
@@ -74,7 +74,7 @@ theorem le_oTwoP_centralizer
   have hAH : A ≤ H := le_of_mem_scriptH₀ (mem_scriptH_iff_mem_scriptH₀.mp hH.mem_scriptH).1
   have hA : CFSG.Assembly.IsElemAbelian 3 A := (isE27_of_mem_partTwoE hH.mem_partTwoE).1
   have hBE : CFSG.Assembly.IsElemAbelian 3 (A ⊓ inSubgroup perfectResidual H : Subgroup G) :=
-    isElemAbelian_of_le hA inf_le_left
+    Sec5.isElemAbelian_of_le hA inf_le_left
   have hB9 : 9 ≤ Nat.card (A ⊓ inSubgroup perfectResidual H : Subgroup G) :=
     (card_inf_of_sec18H h1812 h184 hH).ge
   have hNB : Subgroup.normalizer ((A ⊓ inSubgroup perfectResidual H : Subgroup G) : Set G) ≤ M :=
@@ -125,7 +125,7 @@ theorem le_oTwoP_centralizer
   have hXN : M ⊓ Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer ((Sec18.lc H c ⊓ M : Subgroup G) : Set G) := by
     intro x hx
-    exact Sec20.mem_normalizer_inf_of_mem
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
       (Sec20.SimsFinalL2.centralizer_le_normalizer_lc h1842 hH hx.2) (Subgroup.le_normalizer hx.1)
   exact (le_oTwoP_of_normal_closure hBY hNY (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hNn
       hB3 hBNn).trans
@@ -185,7 +185,7 @@ theorem omega_quot {M K B : Subgroup G} {c : G} (hK : K ∈ oTwoComponentsIn M)
       rw [← e]
       exact hz
     have hxc : (x : G)⁻¹ * (c * (x : G) * c⁻¹) ∈ CFSG.Open.pCoreOf 2 K :=
-      (Sec19.SimsC198.Transport.mem_pCore_iff_mem_pCoreOf K _).mp (QuotientGroup.eq.mp hx'.symm)
+      (ASVolI.burnsideJ7_mem_pCore_iff K _).mp (QuotientGroup.eq.mp hx'.symm)
     obtain ⟨h, hh, hfix⟩ :=
       CFSG.GF2Type.Smith1980Orth.exists_fixed_mem_coset hpO hc3 hcnorm hxc
     have hyK : (x : G) * h ∈ K := K.mul_mem x.2 (CFSG.LieType.BorelTits.pCoreOf_le 2 K hh)
@@ -199,7 +199,7 @@ theorem omega_quot {M K B : Subgroup G} {c : G} (hK : K ∈ oTwoComponentsIn M)
     symm
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply]
     apply QuotientGroup.eq.mpr
-    exact (Sec19.SimsC198.Transport.mem_pCore_iff_mem_pCoreOf K _).mpr (by simpa using hh)
+    exact (ASVolI.burnsideJ7_mem_pCore_iff K _).mpr (by simpa using hh)
   have hP := oTwoP_map_le_of_surjective (g.codRestrict (fixedSubgroup σ) hgfix) hgsurj
   have hmemOTF : ∀ (d : G) (hdK : d ∈ K), d ∈ B →
       (QuotientGroup.mk' (CFSG.pCore 2 K) (⟨d, hdK⟩ : K)) ∈ oTwoThreeFixed σ := by

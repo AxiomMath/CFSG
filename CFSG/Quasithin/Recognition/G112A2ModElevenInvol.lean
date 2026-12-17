@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.G112A2ModElevenRank
 public import CFSG.Milestones.ASVolI.G11
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Aut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,11 +12,6 @@ noncomputable section
 namespace CFSG.Quasithin.G112A2.Eleven
 
 open scoped MatrixGroups
-
-theorem congr_mulAutConj_eleven {G H : Type*} [Group G] [Group H] (e : G ≃* H) (y : G) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext m
-  simp [MulAut.congr_apply, map_mul, map_inv]
 
 theorem exists_conj_of_involutive_SL28 (θ : MulAut (Matrix.SpecialLinearGroup (Fin 2) F8))
     (hθ : θ * θ = 1) : ∃ y : Matrix.SpecialLinearGroup (Fin 2) F8, θ = MulAut.conj y := by
@@ -34,7 +30,7 @@ theorem exists_conj_of_involutive_SL28 (θ : MulAut (Matrix.SpecialLinearGroup (
   have hθ' : θ = MulAut.congr f θP := by
     ext m
     simp [θP, MulAut.congr_apply]
-  rw [hθ', hx, congr_mulAutConj_eleven]
+  rw [hθ', hx, congr_conj_eq]
 
 theorem fStarIn_le_self {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     (Γ : Subgroup (CFSG.Quasithin.G11.GLV V)) :
@@ -109,7 +105,7 @@ theorem mem_of_invol_of_normal_selfcent {G : Type} [Group G] {Γ N : Subgroup G}
     have h1 : MulAut.congr e.symm θ = τ := by
       ext n
       simp [θ, MulAut.congr_apply]
-    rw [← h1, hy, congr_mulAutConj_eleven]
+    rw [← h1, hy, congr_conj_eq]
   have hconj : ∀ n : ↥N, s * (n : G) * s⁻¹ =
       ((e.symm y : ↥N) : G) * n * ((e.symm y : ↥N) : G)⁻¹ := by
     intro n

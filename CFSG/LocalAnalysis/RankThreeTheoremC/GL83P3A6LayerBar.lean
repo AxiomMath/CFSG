@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6LayerPoint
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Case2Img
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Case2Sylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43E9R
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,7 +37,7 @@ theorem O_cop : ¬ 3 ∣ Nat.card (GLBPrimeCore 3 M) :=
 
 omit hpd in
 theorem P_inf_O : (P : Subgroup G) ⊓ GLBPrimeCore 3 M = ⊥ :=
-  GL83P3A6Syl.inf_eq_bot_of_pGroup P.isPGroup PointData.O_cop
+  inf_eq_bot_of_pGroup_of_coprime P.isPGroup PointData.O_cop
 
 theorem Q_inf_O : Qf x e₂ e₃ ⊓ GLBPrimeCore 3 M = ⊥ :=
   le_bot_iff.mp ((CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.PointData.P_inf_O (G := G) (P := P) (M := M)) ▸ inf_le_inf_right _ hpd.Q_le_P)
@@ -158,7 +160,7 @@ theorem lines_bar_mk (g' : ↥M)
   have key : ∀ (e : G) (he : e ∈ M), e ^ 3 = 1 → e ≠ 1 → k⁻¹ * w * k ∈ zpowers e →
       π (g' * xm * g'⁻¹) ∈ zpowers (π ⟨e, he⟩) := by
     intro e he he3 he1 hze
-    have h1 : zpowers (k⁻¹ * w * k) = zpowers e := zpowers_eq_of_mem he3 he1 hze hz1
+    have h1 : zpowers (k⁻¹ * w * k) = zpowers e := uc611_zpowers_eq_of_mem he3 he1 hze hz1
     have hue : (u' : G) ∈ zpowers e := by rw [← h1, hkw]; exact mem_zpowers _
     obtain ⟨m, hm⟩ := mem_zpowers_iff.mp hue
     refine mem_zpowers_iff.mpr ⟨m, ?_⟩

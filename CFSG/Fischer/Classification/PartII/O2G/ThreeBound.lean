@@ -162,7 +162,7 @@ theorem eq_of_commute_sprod
   by_cases hne : X = ∅
   · exact Or.inl hne
   right
-  obtain ⟨t, ht⟩ := Finset.nonempty_iff_ne_empty.2 hne
+  obtain ⟨t, ht⟩ := Finset.ne_empty_iff_nonempty.1 hne
   have htT : t ∈ twinClass (LocalClass D x) y := hX ht
   intro t' ht'
   have hct : c * t ≠ t * c := fun e => hyc ((htT.2.2.2 c hc).2 e).symm

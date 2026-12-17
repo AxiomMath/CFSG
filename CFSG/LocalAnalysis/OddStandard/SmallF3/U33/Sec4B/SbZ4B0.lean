@@ -31,7 +31,7 @@ theorem tau_ne_one (hc : Ctx4Q t L S x₁ x₂ lam rho tau) : tau ≠ 1 :=
   fun h => hc.tau_not_mem (h ▸ one_mem _)
 
 theorem t_ne_tau (hc : Ctx4Q t L S x₁ x₂ lam rho tau) : t ≠ tau :=
-  fun h => hc.tau_not_mem (h ▸ mem_sup_left hc.hyp.mem_twoCore)
+  fun h => hc.tau_not_mem (h ▸ Subgroup.mem_sup_left hc.hyp.mem_twoCore)
 
 theorem t_comm_tau (hc : Ctx4Q t L S x₁ x₂ lam rho tau) : t * tau = tau * t := by
   have ht : t ∈ S ⊓ centralizer (S : Set G) := hc.center_ge (subset_closure (by simp))
@@ -67,10 +67,10 @@ theorem Q_le_M (hc : Ctx4Q t L S x₁ x₂ lam rho tau) :
   hc.normal_Q.1
 
 theorem rho_mem_M (hc : Ctx4Q t L S x₁ x₂ lam rho tau) : rho ∈ ctxM t tau x₁ x₂ := by
-  rw [hc.M_eq]; exact mem_sup_right (subset_closure (by simp))
+  rw [hc.M_eq]; exact Subgroup.mem_sup_right (subset_closure (by simp))
 
 theorem lam_mem_M (hc : Ctx4Q t L S x₁ x₂ lam rho tau) : lam ∈ ctxM t tau x₁ x₂ := by
-  rw [hc.M_eq]; exact mem_sup_right (subset_closure (by simp))
+  rw [hc.M_eq]; exact Subgroup.mem_sup_right (subset_closure (by simp))
 
 theorem t_mem_M (hc : Ctx4Q t L S x₁ x₂ lam rho tau) : t ∈ ctxM t tau x₁ x₂ :=
   hc.O_le_M hc.t_mem_O
@@ -125,10 +125,6 @@ theorem V_le_Q (hc : Ctx4Q t L S x₁ x₂ lam rho tau) :
   rintro _ (rfl | rfl)
   · exact pow_mem hc.x₁_mem_Q 2
   · exact pow_mem (mul_mem hc.x₁_mem_Q hc.x₂_mem_Q) 2
-
-omit [Finite G] in
-private theorem mem_cent_rho {a : G} (h : rho * a = a * rho) : a ∈ centralizer ({rho} : Set G) :=
-  mem_centralizer_iff.mpr fun h' hh => by rw [Set.mem_singleton_iff.mp hh]; exact h
 
 private theorem not_mem_Q_of {a : G} (hc : Ctx4Q t L S x₁ x₂ lam rho tau)
     (h : rho * a = a * rho) (ha : a ≠ 1) : a ∉ ctxQ t tau x₁ x₂ rho := fun hQ => by

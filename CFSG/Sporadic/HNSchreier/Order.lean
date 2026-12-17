@@ -5,12 +5,10 @@ public import CFSG.Sporadic.HNSchreier.ChainCheck
 public import CFSG.Sporadic.Schreier.ONCompactSpec
 public import CFSG.Certificates.SchreierPointSiftSoundness
 public import Certificates.Certificate2096
-public import Certificates.Certificate2102
 public import Certificates.Certificate2107
 public import CFSG.Sporadic.HN
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Sporadic.HN.CertificateBase
 
 public noncomputable section
 
@@ -63,7 +61,7 @@ theorem qhn_base_take_one :
   simp [h0]
 
 theorem card_JH :
-    Nat.card JH = 273030912000000 := card_J_cert
+    Nat.card JH = 273030912000000 := Certificates.certificate2096
 
 theorem card_PH :
     Nat.card PH = 273030912000000 := by
@@ -99,14 +97,10 @@ theorem card_PH_stab_zero :
     subst hy
     exact g.2
 
-theorem card_HN :
-    Nat.card Blueprint.NativeSporadic.HN = 273030912000000 := by
-  rw [Nat.card_congr hnEquivP.toEquiv, card_PH]
-
 theorem fam_hn_certified_order :
     Nat.card PH = 273030912000000 ∧
       Nat.card (PH ⊓ fixingSubgroup (Equiv.Perm X) {x0} : Subgroup _) = 239500800 ∧
       Nat.card Blueprint.NativeSporadic.HN = 273030912000000 ∧ Nat.card JH = 273030912000000 :=
-  ⟨card_PH, card_PH_stab_zero, card_HN, card_JH⟩
+  ⟨card_PH, card_PH_stab_zero, CFSG.Sporadic.HN.card_HN, card_JH⟩
 
 end CFSG.Sporadic.HNSchreier

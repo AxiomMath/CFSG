@@ -122,8 +122,8 @@ private theorem k332z3_exists_inverts_or_pRank_one
   have hZK : Z ≤ Subgroup.normalClosure (Z : Set Γ) := Subgroup.subset_normalClosure
   have hZpg : IsPGroup 3 Z := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hZ)
   obtain ⟨S, hS, hZS⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UCK.N588A.exists_isSylowOf_ge_of_le
-      (K := ⊤) (Q := Z) le_top hZpg
+    GH74.Uniqueness.stage2_exists_isSylowOf_ge
+      (K := ⊤) (R := Z) le_top hZpg
   have hSN : S ≤ Subgroup.normalizer (Z : Set Γ) :=
     le_normalizer_of_isWeaklyClosedIn_normalizer hZS hS.isPGroup hwc
   have hwcS : CFSG.ASVolI.ChIJK.IsWeaklyClosedIn Z S :=
@@ -145,7 +145,7 @@ private theorem k332z3_exists_inverts_or_pRank_one
       rw [hmap]
       exact hInv _ (hK Γ hΓ S Z hS hSrank hZS hZ hwcS h2)
     obtain ⟨P, hP, hZP⟩ :=
-      CFSG.LocalAnalysis.UniquenessCase.UCK.N588A.exists_isSylowOf_ge_of_le hZK hZpg
+      GH74.Uniqueness.stage2_exists_isSylowOf_ge hZK hZpg
     have hZc : Z ≤ Subgroup.centralizer (P : Set Γ) :=
       le_centralizer_of_isWeaklyClosedIn_normalizer hZP hP.isPGroup hZ hwc
     exact exists_inverts_of_sylowCenterInverted_image hZ hZK hP hZP hZc hinv

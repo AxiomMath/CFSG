@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item21Late2Proof2121
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,12 +23,6 @@ namespace Item21Late2Proof
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem inv_conj_zpow (k y : G) (j : ℤ) : k⁻¹ * y ^ j * k = (k⁻¹ * y * k) ^ j := by
-  have h := map_zpow (MulAut.conj k⁻¹) y j
-  simp only [MulAut.conj_apply, inv_inv] at h
-  exact h
-
 theorem exists_pow_mul_pow_of_mem_sup {c d : G} (hcd : c * d = d * c) (hc3 : c ^ 3 = 1)
     (hd3 : d ^ 3 = 1) {x : G} (hx : x ∈ Subgroup.zpowers c ⊔ Subgroup.zpowers d) :
     ∃ i < 3, ∃ j < 3, x = c ^ i * d ^ j := by
@@ -37,8 +34,8 @@ theorem exists_pow_mul_pow_of_mem_sup {c d : G} (hcd : c * d = d * c) (hc3 : c ^
   have hx' : x ∈ ((Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) : Set G) := hx
   rw [(CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hc).2] at hx'
   obtain ⟨y, hy, z, hz, rfl⟩ := hx'
-  obtain ⟨i, hi, rfl⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hc3 hy
-  obtain ⟨j, hj, rfl⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 hz
+  obtain ⟨i, hi, rfl⟩ := exists_pow_lt_three_of_mem_zpowers hc3 hy
+  obtain ⟨j, hj, rfl⟩ := exists_pow_lt_three_of_mem_zpowers hd3 hz
   exact ⟨i, hi, j, hj, rfl⟩
 
 omit [Finite G] in
@@ -46,7 +43,7 @@ theorem mem_zpowers_or_mem_zpowers {c d : G} (hcd : c * d = d * c) (hd3 : d ^ 3 
     {i j : ℕ} (hi : i < 3) (hj : j < 3) (hi0 : i ≠ 0) (hj0 : j ≠ 0) :
     c ^ i * d ^ j ∈ Subgroup.zpowers (c * d) ∨ c ^ i * d ^ j ∈ Subgroup.zpowers (c * d⁻¹) := by
   have hc : Commute c d := hcd
-  have hd2 : d ^ 2 = d⁻¹ := Item21LateProof.sq_eq_inv_of_pow_three hd3
+  have hd2 : d ^ 2 = d⁻¹ := pow_two_eq_inv hd3
   have hd4 : d⁻¹ ^ 2 = d := by rw [inv_pow, hd2, inv_inv]
   have hi1 : 1 ≤ i := Nat.pos_of_ne_zero hi0
   have hj1 : 1 ≤ j := Nat.pos_of_ne_zero hj0

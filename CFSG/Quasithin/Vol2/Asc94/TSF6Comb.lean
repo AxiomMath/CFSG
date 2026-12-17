@@ -4,6 +4,9 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -134,18 +137,6 @@ private theorem qv_gm {N M : M5} (hN : IsUp N) (hM : IsUp M) (hpN : pv N = 0) (_
   have e2 : (N * M) 2 4 = 0 := by rw [mul_24 hN hM, c1, zero_mul]
   simp [qv, gm, e1, e2]
 
-private theorem zmod2_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
-
-private theorem pv_add_self (x : ZMod 2 × ZMod 2 × ZMod 2 × ZMod 2) : x + x = 0 := by
-  obtain ⟨a, b, c, d⟩ := x
-  simp [zmod2_add_self]
-
-private theorem qv_add_self (x : ZMod 2 × ZMod 2) : x + x = 0 := by
-  obtain ⟨a, b⟩ := x
-  simp [zmod2_add_self]
-
 private theorem mem_NA0 : ∀ a b c d : ZMod 2, a * b = 0 → b * c = 0 → c * d = 0 →
     (a, b, c, d) ∈ NA0 := by
   decide
@@ -162,14 +153,6 @@ private theorem card_pairs_le_two : ∀ R : Finset (ZMod 2 × ZMod 2),
 private theorem card_constr_le_four : ∀ a d : ZMod 2, (a ≠ 0 ∨ d ≠ 0) →
     ((Finset.univ : Finset (ZMod 2 × ZMod 2 × ZMod 2)).filter
       (fun x => a * x.2.1 = x.1 * d)).card ≤ 4 := by
-  decide
-
-private theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
-private theorem zmod2_eq_one {x : ZMod 2} (h : x ≠ 0) : x = 1 := by
-  revert x
   decide
 
 private theorem zmod2_mul_eq_zero {a y d : ZMod 2} (h1 : a * y = 0) (h2 : y * d = 0)
@@ -226,7 +209,7 @@ private theorem card_le_mul_S {𝒩 : Finset M5} (hup : ∀ N ∈ 𝒩, IsUp N)
   refine card_le_mul_of_rep 𝒩 (sub2 𝒩) pv hsq ?_
   intro N hN r hr hpr
   refine mem_sub2.2 ⟨hgm r hr N hN, ?_⟩
-  rw [pv_gm (hup r hr) (hup N hN), hpr, pv_add_self]
+  rw [pv_gm (hup r hr) (hup N hN), hpr, HSType.Pauli2.vec_add_self]
 
 private theorem card_le_mul_R {𝒩 : Finset M5} (hup : ∀ N ∈ 𝒩, IsUp N)
     (hgm : ∀ N ∈ 𝒩, ∀ M ∈ 𝒩, gm N M ∈ 𝒩) (hsq : ∀ N ∈ 𝒩, N * N = 0) :
@@ -399,7 +382,7 @@ theorem classify (𝒩 : Finset M5) (hup : ∀ N ∈ 𝒩, IsUp N)
   ·
     left
     obtain ⟨N₁, hN₁, hb1⟩ := hb
-    have hN₁1 : N₁ 1 2 = 1 := zmod2_eq_one hb1
+    have hN₁1 : N₁ 1 2 = 1 := zmod_two_eq_one hb1
     have hu₁ := hup N₁ hN₁
     have hsq13 : N₁ 1 2 * N₁ 2 3 = 0 := by
       have h' : (N₁ * N₁) 1 3 = 0 := by rw [hsq N₁ hN₁]; rfl
@@ -410,7 +393,7 @@ theorem classify (𝒩 : Finset M5) (hup : ∀ N ∈ 𝒩, IsUp N)
     have hc0 : ∀ M ∈ 𝒩, M 2 3 = 0 := by
       intro M hM
       by_contra hcM
-      have hM1 : M 2 3 = 1 := zmod2_eq_one hcM
+      have hM1 : M 2 3 = 1 := zmod_two_eq_one hcM
       have h13 := congrArg (fun X : M5 => X 1 3) (hcomm N₁ hN₁ M hM)
       rw [mul_13 hu₁ (hup M hM), mul_13 (hup M hM) hu₁, hN₁1, hM1, hN₁23, mul_zero] at h13
       simp at h13
@@ -420,7 +403,7 @@ theorem classify (𝒩 : Finset M5) (hup : ∀ N ∈ 𝒩, IsUp N)
       have hpM : pv M = (0, M 1 2, 0, 0) := by
         simp [pv, (hA M hM).1, hc0 M hM, (hA M hM).2]
       rw [hpM]
-      rcases zmod2_cases (M 1 2) with h | h
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (M 1 2) with h | h
       · rw [h]; simp
       · rw [h]; simp
     have hSc : (Sv 𝒩).card ≤ 2 := le_trans (Finset.card_le_card hS2) Finset.card_le_two
@@ -448,7 +431,7 @@ theorem classify (𝒩 : Finset M5) (hup : ∀ N ∈ 𝒩, IsUp N)
       have h0 : w 0 2 ≠ 0 := by
         intro h0
         exact hqw (by simp [qv, h0, hw24])
-      exact zmod2_eq_one h0
+      exact zmod_two_eq_one h0
     have hc24 : ∀ M ∈ 𝒩, M 2 4 = 0 := by
       intro M hM
       have h04 := congrArg (fun X : M5 => X 0 4) (hcomm M hM w hwm.1)
@@ -466,7 +449,7 @@ theorem classify (𝒩 : Finset M5) (hup : ∀ N ∈ 𝒩, IsUp N)
       rcases hBC with h | h
       · exact absurd h hb
       · exact h
-    have hc1 : N₂ 2 3 = 1 := zmod2_eq_one hc2
+    have hc1 : N₂ 2 3 = 1 := zmod_two_eq_one hc2
     have hu₂ := hup N₂ hN₂
     have hS2 : Sv 𝒩 ⊆ {0, (0, 0, 1, 0)} := by
       intro x hx
@@ -474,7 +457,7 @@ theorem classify (𝒩 : Finset M5) (hup : ∀ N ∈ 𝒩, IsUp N)
       have hpM : pv M = (0, 0, M 2 3, 0) := by
         simp [pv, (hA M hM).1, hb0 M hM, (hA M hM).2]
       rw [hpM]
-      rcases zmod2_cases (M 2 3) with h | h
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (M 2 3) with h | h
       · rw [h]; simp
       · rw [h]; simp
     have hSc : (Sv 𝒩).card ≤ 2 := le_trans (Finset.card_le_card hS2) Finset.card_le_two
@@ -504,7 +487,7 @@ theorem classify (𝒩 : Finset M5) (hup : ∀ N ∈ 𝒩, IsUp N)
       have h0 : w 2 4 ≠ 0 := by
         intro h0
         exact hqw (by simp [qv, hw02, h0])
-      exact zmod2_eq_one h0
+      exact zmod_two_eq_one h0
     have hc02 : ∀ M ∈ 𝒩, M 0 2 = 0 := by
       intro M hM
       have h04 := congrArg (fun X : M5 => X 0 4) (hcomm M hM w hwm.1)

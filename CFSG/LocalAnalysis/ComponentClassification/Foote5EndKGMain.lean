@@ -105,8 +105,8 @@ theorem false_of_hyp_endKnownGroupsInput {L₀ L Q S T : Subgroup G} {z t s : G}
   obtain ⟨B, hBN, hB, hLB, -, -⟩ := H.exists_component hCz hCt
   have hBs := H.conjugate_s_eq h3 hCt hNtop hs hBN hB hLB
   have hRsB : conjugate (S ⊓ L) s ≤ B := fun x hx => by
-    have h1 : s * x * s⁻¹ ∈ S ⊓ L := UnbalancedLayer.mem_conjugate_iff.mp hx
-    rw [← hBs, UnbalancedLayer.mem_conjugate_iff]
+    have h1 : s * x * s⁻¹ ∈ S ⊓ L := SolAltLit.mem_conjugate_iff_conj.mp hx
+    rw [← hBs, SolAltLit.mem_conjugate_iff_conj]
     exact hLB (mem_inf.mp h1).2
   obtain ⟨z', t', K, P, D, rfl, rfl, rfl, hKc, ⟨eK⟩, hPsyl, ht'P, ht'2, hzt', hz'D, hD, hPD,
     hD2, hDcard, hDdih, hsolv⟩ := H.exists_quotient_data h3 hLB hRsB
@@ -130,7 +130,7 @@ theorem false_of_hyp_endKnownGroupsInput {L₀ L Q S T : Subgroup G} {z t s : G}
     have h1 := IsSubnormal.map hsurj hsub
     rw [map_subgroupOf_eq_of_le hKc.2.1] at h1
     have hKtop : oddQuotImage B L = ⊤ := by
-      rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hBq h1 with h | h
+      rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hBq h1 with h | h
       · exact h
       · exfalso
         obtain ⟨a, b, hab⟩ := hKna

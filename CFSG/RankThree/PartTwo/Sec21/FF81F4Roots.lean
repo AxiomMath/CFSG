@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcF4Classes
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107F3SF4DatumBits
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoInputsEndNode
+import CFSG.Shared.LieType.Simplicity.TitsBits
 
 public section
 
@@ -14,7 +15,6 @@ open CFSG.LieType.Simplicity.TitsBits CFSG.Blueprint.Chevalley CFSG.LieType.Chev
   CFSG.LieType.Ree
 open CFSG.ComponentClassification.RankTwoExceptional.F4Sec8
 open CFSG.StandardType.TableBF4TwoInputs CFSG.LieType.Chevalley.RootOps
-open CFSG.LocalAnalysis.GLTheoremA.F4Sym (hasBits_pinnedX_one)
 
 @[expose] def certPos (p : ℕ) : ℕ :=
   [3, 2, 10, 1, 8, 17, 7, 25, 15, 0, 5, 16, 24, 13, 31, 22, 21, 36, 30, 40, 44, 35, 39,
@@ -37,7 +37,7 @@ theorem hasBits_f4Rep_single (p : ℕ) (hp : 24 ≤ p ∧ p ≤ 47) :
   have e : 24 + (p - 24) = p := by omega
   simp only [e] at h
   have hr := f4_isRoot_pos hp
-  have hb := hasBits_pinnedX_one (K := K) hr.1 h.1 h.2
+  have hb := StandardType.TableBF4TwoInputs.hasBits_pinnedX (K := K) hr.1 h.1 h.2
   have e' : f4Rep K [p] =
       ⟨pinnedX ReeTag.F4.tag K (orbitCertRoot ReeTag.F4.tag p) 1, pinnedX_mem_adjointGroup _ 1⟩ :=
     Subtype.ext (by rw [coe_f4Rep_singleton]; rfl)

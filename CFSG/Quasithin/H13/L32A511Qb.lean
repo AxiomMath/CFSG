@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A511Qa
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,7 +28,7 @@ theorem map_map_commHom (g r : MulAut V) :
 omit [Finite V] in
 theorem mem_fix_conj_iff {g e : MulAut V} {v : V} :
     g v ∈ fixV (Subgroup.zpowers (g * e * g⁻¹)) ↔ v ∈ fixV (Subgroup.zpowers e) := by
-  rw [mem_fixV_zpowers_iff, mem_fixV_zpowers_iff]
+  rw [mem_fixV_zpowers_iff_apply, mem_fixV_zpowers_iff_apply]
   simp only [MulAut.mul_apply, MulAut.inv_apply, MulEquiv.symm_apply_apply]
   exact g.injective.eq_iff
 
@@ -34,9 +36,6 @@ omit [Finite V] in
 theorem rk_map_aut (H : Subgroup V) (g : MulAut V) : rk (H.map (g : V →* V)) = rk H := by
   unfold rk
   rw [← Nat.card_congr (H.equivMapOfInjective _ g.injective).toEquiv]
-
-omit [Finite V] in
-theorem eq_one_of_forall {g : MulAut V} (h : ∀ v, g v = v) : g = 1 := MulEquiv.ext h
 
 omit [Finite V] in
 theorem map_commHom_ne_bot {r : MulAut V} (hr : r ≠ 1) :
@@ -71,14 +70,6 @@ theorem mem_map_commHom_of_inv {r g : MulAut V} (hc : g * r * g⁻¹ = r⁻¹) {
     rw [mul_inv, inv_inv, mul_comm]
   rw [h2]
   exact Subgroup.inv_mem _ ⟨r⁻¹ (g v), Subgroup.mem_top _, rfl⟩
-
-omit [Finite V] in
-theorem mem_fix_of_comm {r g : MulAut V} (hc : g * r = r * g) {u : V}
-    (hu : u ∈ fixV (Subgroup.zpowers r)) : g u ∈ fixV (Subgroup.zpowers r) := by
-  rw [mem_fixV_zpowers_iff] at hu ⊢
-  have := congrArg (fun h : MulAut V => h u) hc
-  simp only [MulAut.mul_apply] at this
-  rw [← this, hu]
 
 omit [Finite V] in
 theorem fix_inv_iff {r : MulAut V} {u : V} :
@@ -230,12 +221,6 @@ theorem eq_inf_fix_sup_map (hV : ∀ v : V, v ^ 2 = 1) {g : MulAut V} {n : ℕ} 
   rw [h3, rk_bot] at h2
   omega
 
-omit [Finite V] in
-theorem pow_apply_eq_self {g : MulAut V} {u : V} (h : g u = u) (n : ℕ) : (g ^ n) u = u := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, h, ih]
-
 theorem rk_of_dvd_five {k : ℕ} (h : 5 ∣ 2 ^ k - 1) (hk : k ≤ 4) : k = 0 ∨ k = 4 := by
   interval_cases k <;> simp_all
 
@@ -285,7 +270,7 @@ theorem false_of_abelian (hV : ∀ v : V, v ^ 2 = 1) {p : ℕ} [hp : Fact p.Prim
     obtain ⟨huU, huf⟩ := mem_inf_fix.mp hu
     have hcomm : r * (r₁ * r ^ i) = (r₁ * r ^ i) * r :=
       (Commute.mul_right hc (Commute.self_pow r i)).eq
-    exact Subgroup.mem_inf.mpr ⟨hUr u huU, mem_fix_of_comm hcomm (mem_fixV_zpowers_iff.mpr huf)⟩
+    exact Subgroup.mem_inf.mpr ⟨hUr u huU, mem_fix_of_comm hcomm (mem_fixV_zpowers_iff_apply.mpr huf)⟩
   have hLfix : ∀ i, L i ⊓ fixV (Subgroup.zpowers r) = ⊥ := fun i =>
     inf_fix_le_of_le inf_le_left r hfixU
   have hLdvd : ∀ i, p ∣ 2 ^ rk (L i) - 1 := fun i =>
@@ -454,13 +439,13 @@ theorem false_of_abelian (hV : ∀ v : V, v ^ 2 = 1) {p : ℕ} [hp : Fact p.Prim
           refine (sup_le ?_ ?_ : (A ⊓ fixV (Subgroup.zpowers r₁)) ⊔ U ≤ _)
             (htop (Subgroup.mem_top v))
           · intro u hu
-            rw [mem_fixV_zpowers_iff, MulAut.mul_apply]
-            have h1 : (r ^ i) u = u := pow_apply_eq_self (mem_fixV_zpowers_iff.mp hu.1) i
+            rw [mem_fixV_zpowers_iff_apply, MulAut.mul_apply]
+            have h1 : (r ^ i) u = u := pow_apply_of_fix (mem_fixV_zpowers_iff_apply.mp hu.1) i
             rw [h1]
-            exact mem_fixV_zpowers_iff.mp hu.2
+            exact mem_fixV_zpowers_iff_apply.mp hu.2
           · intro u hu
-            exact mem_fixV_zpowers_iff.mpr (hfixe u hu)
-        exact mem_fixV_zpowers_iff.mp hv
+            exact mem_fixV_zpowers_iff_apply.mpr (hfixe u hu)
+        exact mem_fixV_zpowers_iff_apply.mp hv
       have he := eq_one_of_forall hfixV
       apply hind (p - i)
       have h1 : r ^ (p - i) * r ^ i = 1 := by rw [← pow_add, Nat.sub_add_cancel hip.le, hrp]
@@ -500,7 +485,7 @@ theorem false_of_abelian (hV : ∀ v : V, v ^ 2 = 1) {p : ℕ} [hp : Fact p.Prim
         intro k u hu
         obtain ⟨huU, huf⟩ := mem_inf_fix.mp hu
         refine Subgroup.mem_inf.mpr ⟨hcU u huU, ?_⟩
-        have hfu : u ∈ fixV (Subgroup.zpowers (r₁ * r ^ k)) := mem_fixV_zpowers_iff.mpr huf
+        have hfu : u ∈ fixV (Subgroup.zpowers (r₁ * r ^ k)) := mem_fixV_zpowers_iff_apply.mpr huf
         have := (mem_fix_conj_iff (g := c) (e := r₁ * r ^ k)).mpr hfu
         rcases hce k with h | h
         · rwa [h] at this
@@ -539,8 +524,8 @@ theorem false_of_abelian (hV : ∀ v : V, v ^ 2 = 1) {p : ℕ} [hp : Fact p.Prim
       have hcUfix : U ≤ fixV (Subgroup.zpowers c) := by
         rw [← hsup]
         refine sup_le (fun u hu => ?_) (fun u hu => ?_)
-        · exact mem_fixV_zpowers_iff.mpr (hcfix i hi3 u hu)
-        · exact mem_fixV_zpowers_iff.mpr (hcfix j hj3 u hu)
+        · exact mem_fixV_zpowers_iff_apply.mpr (hcfix i hi3 u hu)
+        · exact mem_fixV_zpowers_iff_apply.mpr (hcfix j hj3 u hu)
       have hCs : rk (U ⊓ fixV (Subgroup.zpowers s) : Subgroup V) = 3 := by omega
       have hsV3 : 3 ≤ rk ((⊤ : Subgroup V).map (commHom s)) := by omega
       have hst := rk_add_rkIdx (fixV (Subgroup.zpowers s) ⊓ fixV (Subgroup.zpowers c))
@@ -558,6 +543,6 @@ theorem false_of_abelian (hV : ∀ v : V, v ^ 2 = 1) {p : ℕ} [hp : Fact p.Prim
       have hv := htop (Subgroup.mem_top v)
       have hle' : fixV (Subgroup.zpowers s) ⊔ U ≤ fixV (Subgroup.zpowers c) :=
         sup_le (hsc ▸ inf_le_right) hcUfix
-      exact mem_fixV_zpowers_iff.mp (hle' hv)
+      exact mem_fixV_zpowers_iff_apply.mp (hle' hv)
 
 end CFSG.Quasithin.H13.Q511

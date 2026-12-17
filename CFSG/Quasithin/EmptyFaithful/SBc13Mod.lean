@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146P14
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -39,7 +45,7 @@ theorem exists_comm_notin_of_isDecP (S : Setting146 G T M) {PQ : Subgroup G}
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H hh) q).mp hq
   have hQU := pCoreOf_fixes_U_mod_Z_P8 S hred
   have hUc : ∀ x ∈ conjClosure (VZ T M) H, ∀ y ∈ conjClosure (VZ T M) H, x * y = y * x :=
-    fun x hx y hy => isElemAbelian_comm hUab hx hy
+    fun x hx y hy => StandardType.a8nr_comm_of_mem hUab hx hy
   have hU2 : ∀ x ∈ conjClosure (VZ T M) H, x ^ 2 = 1 := fun x hx => isElemAbelian_pow_eq_one hUab hx
   have hXH₁ : oTwoUpper H₁ ≤ H₁ := oTwoUpper_le H₁
   have hXG : oTwoUpper H₁ ≤ mcOf T := hXH₁.trans (hH₁H.trans hHG)
@@ -80,7 +86,7 @@ theorem exists_comm_notin_of_isDecP (S : Setting146 G T M) {PQ : Subgroup G}
     have e : (y * cv * y⁻¹ * cv⁻¹)⁻¹ = cv * y * cv⁻¹ * y⁻¹ := by group
     rwa [e] at h1
   have hKU : ⁅conjClosure (VZ T M) H, oTwoUpper H₁⁆ ≤ conjClosure (VZ T M) H :=
-    commutator_le_of_normalizes_P14 hXU
+    r5gl_commutator_le hXU
   have hZC : quasithinOmegaOneCenter T ≤
       centralizerMod (quasithinOmegaOneCenter T) (conjClosure (VZ T M) H) H₁ := by
     intro z hz
@@ -107,7 +113,7 @@ theorem exists_comm_notin_of_isDecP (S : Setting146 G T M) {PQ : Subgroup G}
     hHU (hH₀H hh)
   have hH₀N : ∀ h ∈ H₀, h ∈ Subgroup.normalizer (L : Set G) := by
     intro h hh
-    refine mem_normalizer_sup_P (mem_normalizer_commutator_P14 (hH₀U h hh) (hH₀X h hh)) ?_
+    refine mem_normalizer_sup_of_mem (mem_normalizer_commutator_of_mem (hH₀U h hh) (hH₀X h hh)) ?_
     exact le_normalizer_centralizerMod (H := H₀) (fun x hx => hNZ x (hH₀H hx |> hHG))
       (fun x hx => hH₀U x hx) (fun x hx => hdecP.H₀_le_normalizer_H₁ hx) hh
   have hconjv : ∀ h ∈ H, h * v * h⁻¹ ∈ L := by
@@ -162,7 +168,7 @@ theorem exists_comm_notin_of_isDecP (S : Setting146 G T M) {PQ : Subgroup G}
     have hnorm : ⁅conjClosure (VZ T M) H, oTwoUpper H₁⁆ ≤ Subgroup.normalizer
         ((centralizerMod (quasithinOmegaOneCenter T) (conjClosure (VZ T M) H) H₁ : Subgroup G) :
           Set G) := by
-      refine S146A.le_normalizer_of_forall_conj_mem fun k hk c hc => ?_
+      refine CFSG.le_normalizer_of_conj fun k hk c hc => ?_
       have hkU := hKU hk
       have hcU : c ∈ conjClosure (VZ T M) H := hc.1
       have e : k * c * k⁻¹ = c := by
@@ -180,7 +186,7 @@ theorem exists_comm_notin_of_isDecP (S : Setting146 G T M) {PQ : Subgroup G}
     have hczy : c * y * c⁻¹ * y⁻¹ ∈ quasithinOmegaOneCenter T := hc.2.2 y hy
     have hkyk : y * k⁻¹ * y⁻¹ ∈ ⁅conjClosure (VZ T M) H, oTwoUpper H₁⁆ :=
       (Subgroup.mem_normalizer_iff.mp
-        (mem_normalizer_commutator_P14 (hHU hyH) (le_normalizer_oTwoUpper H₁ hy)) k⁻¹).mp
+        (mem_normalizer_commutator_of_mem (hHU hyH) (le_normalizer_oTwoUpper H₁ hy)) k⁻¹).mp
         (Subgroup.inv_mem _ hk)
     have e : ⁅w, y⁆ = k * (c * y * c⁻¹ * y⁻¹) * (y * k⁻¹ * y⁻¹) := by
       rw [← hkc, commutatorElement_def]

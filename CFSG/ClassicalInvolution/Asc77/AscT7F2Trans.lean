@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,13 +30,6 @@ end Simple
 section Transfer
 
 variable {G : Type*} [Group G]
-
-theorem minimalPeriod_dvd_orderOf {α : Type*} [MulAction G α] (g : G) (X : α) :
-    Function.minimalPeriod (fun x => g • x) X ∣ orderOf g := by
-  apply Function.IsPeriodicPt.minimalPeriod_dvd
-  change (fun x => g • x)^[orderOf g] X = X
-  rw [smul_iterate]
-  simp [pow_orderOf_eq_one]
 
 theorem transfer_eq_pow_index [Finite G] {H : Subgroup G} [H.FiniteIndex] {A : Type*}
     [CommGroup A] (ϕ : H →* A) (a : G) (m : ℕ) (hord : orderOf a = 2 ^ m) (c : A)

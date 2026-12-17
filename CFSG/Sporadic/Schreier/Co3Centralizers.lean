@@ -3,6 +3,11 @@ module
 public import CFSG.Sporadic.Schreier.Co3CentralizerCheck
 public import CFSG.Sporadic.Schreier.Co3StabIt
 public import CFSG.LocalAnalysis.ComponentInitial.AutomorphismRealization
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.SporSch.Co3.OrbitZP
+import CFSG.Shared.Mathlib.Data.List.Nodup
 
 public noncomputable section
 
@@ -15,12 +20,6 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
   CFSG.Sporadic.Schreier.Co3.Native CFSG.LocalAnalysis.ComponentInitial
 open scoped Pointwise
 
-theorem co3_centralizer_mk_eq {G : Type*} [Group G] {H : Subgroup G} {x : G} (hx : x ∈ H) :
-    Subgroup.centralizer {(⟨x, hx⟩ : H)} = (Subgroup.centralizer {x}).subgroupOf H := by
-  ext g
-  simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Commute,
-    SemiconjBy, Subgroup.coe_mul, Subtype.ext_iff]
-
 theorem co3MArrs_size : co3MArrs.size = 14 := co3Field276_size' 6 rfl
 
 theorem co3M1Arrs_size : co3M1Arrs.size = 11 := co3Field276_size' 7 rfl
@@ -28,13 +27,13 @@ theorem co3M1Arrs_size : co3M1Arrs.size = 11 := co3Field276_size' 7 rfl
 theorem co3MArrs_inv : ∀ j < co3MArrs.size,
     isInvA 276 co3MArrs[j]! (rawInvs 276 co3MArrs)[j]! = true := by
   intro j hj
-  rw [rawInvs, co3_getElem!_map hj]
+  rw [rawInvs, map_getElem! hj]
   exact isInvA_co3Field276 (f := 6) (by norm_num) hj
 
 theorem co3M1Arrs_inv : ∀ j < co3M1Arrs.size,
     isInvA 276 co3M1Arrs[j]! (rawInvs 276 co3M1Arrs)[j]! = true := by
   intro j hj
-  rw [rawInvs, co3_getElem!_map hj]
+  rw [rawInvs, map_getElem! hj]
   exact isInvA_co3Field276 (f := 7) (by norm_num) hj
 
 theorem co3MArrays :
@@ -157,23 +156,6 @@ theorem co3It_spec
   have := congrArg (fun s : Set (Fin 276) => p ∈ s) co3It_fixed
   simpa [finSet] using this
 
-theorem keysSortedOK_nodup {sets : Array (List ℕ)} (h : keysSortedOK sets = true) :
-    sets.toList.Nodup := by
-  have hchain : ∀ l : List ℕ, strictlyIncreasing l = true → l.Pairwise (· < ·) := by
-    intro l hl
-    rw [← List.isChain_iff_pairwise]
-    induction l with
-    | nil => exact List.IsChain.nil
-    | cons a l ih =>
-      cases l with
-      | nil => exact List.IsChain.singleton a
-      | cons b l =>
-        simp only [strictlyIncreasing, Bool.and_eq_true, decide_eq_true_eq] at hl
-        exact List.IsChain.cons_cons hl.1 (ih hl.2)
-  have h1 := (hchain _ h).nodup
-  have h2 : (sets.toList.map setKey).Nodup := ((List.mergeSort_perm _ _).nodup_iff).1 h1
-  exact h2.of_map setKey
-
 theorem co3OrigArrs_size : co3OrigArrs.size = 2 := by
   simp [co3OrigArrs, co3ChainArrs_size]
 
@@ -204,13 +186,9 @@ theorem pointList_co3ItNat : PointList 276 co3ItNat := by
 theorem co3Iz_orbit :
     170775 ≤ (Set.range fun g : co3P => g • finSet 276 co3IzNat).ncard := by
   have h := le_ncard_orbit_of_translatesOK (H := co3P) rep_co3OrigArrs co3GenPerm_mem'
-    pointList_co3IzNat co3OrbitZ_check.1 (keysSortedOK_nodup co3OrbitZ_check.2.1)
-  rw [co3OrbitZ_check.2.2] at h
+    pointList_co3IzNat CertificateChecks.KernelSporSch.Co3OrbZP.facts.1 (ClassicalInvolution.keysSortedOK_nodup CertificateChecks.KernelSporSch.Co3OrbZP.facts.2.1)
+  rw [CertificateChecks.KernelSporSch.Co3OrbZP.facts.2.2] at h
   exact h
-
-theorem co3It_orbit :
-    2608200 ≤ (Set.range fun g : co3P => g • finSet 276 co3ItNat).ncard :=
-  co3It_orbit_ge
 
 @[expose] def co3ZP :
     co3P := ⟨co3Z, co3Z_mem_P⟩
@@ -248,7 +226,7 @@ theorem co3M_subgroupOf_eq :
     co3M.subgroupOf co3P = Subgroup.centralizer {co3ZP} := by
   have hH : co3M.subgroupOf co3P ≤ Subgroup.centralizer {co3ZP} := by
     intro g hg
-    rw [co3ZP, co3_centralizer_mk_eq, Subgroup.mem_subgroupOf]
+    rw [co3ZP, StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf, Subgroup.mem_subgroupOf]
     exact co3M_le_centralizer (Subgroup.mem_subgroupOf.1 hg)
   have horb : (co3M.subgroupOf co3P).index ≤
       (Set.range fun g : co3P => g • {p : Fin 276 | co3ZP • p = p}).ncard := by
@@ -260,25 +238,25 @@ theorem co3M1_subgroupOf_eq :
     co3M1.subgroupOf co3P = Subgroup.centralizer {co3TtP} := by
   have hH : co3M1.subgroupOf co3P ≤ Subgroup.centralizer {co3TtP} := by
     intro g hg
-    rw [co3TtP, co3_centralizer_mk_eq, Subgroup.mem_subgroupOf]
+    rw [co3TtP, StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf, Subgroup.mem_subgroupOf]
     exact co3M1_le_centralizer (Subgroup.mem_subgroupOf.1 hg)
   have horb : (co3M1.subgroupOf co3P).index ≤
       (Set.range fun g : co3P => g • {p : Fin 276 | co3TtP • p = p}).ncard := by
     rw [co3M1_subgroupOf_index, fixedSet_co3TtP]
-    exact co3It_orbit
+    exact CFSG.Sporadic.Schreier.Co3.co3It_orbit_ge
   exact (fixed_point_set_orbit_centralizer_bound co3TtP _ hH horb).1
 
 theorem co3M_eq_centralizer :
     co3M = co3P ⊓ Subgroup.centralizer {co3Z} := by
   have h := co3M_subgroupOf_eq
-  rw [co3ZP, co3_centralizer_mk_eq, Subgroup.subgroupOf_inj] at h
+  rw [co3ZP, StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf, Subgroup.subgroupOf_inj] at h
   rw [inf_comm, ← h]
   exact (inf_eq_left.2 co3M_le_P).symm
 
 theorem co3M1_eq_centralizer :
     co3M1 = co3P ⊓ Subgroup.centralizer {co3Tt} := by
   have h := co3M1_subgroupOf_eq
-  rw [co3TtP, co3_centralizer_mk_eq, Subgroup.subgroupOf_inj] at h
+  rw [co3TtP, StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf, Subgroup.subgroupOf_inj] at h
   rw [inf_comm, ← h]
   exact (inf_eq_left.2 co3M1_le_P).symm
 
@@ -295,6 +273,22 @@ theorem AT_Co3_exact_involution_centralizers :
   ⟨co3M_eq_centralizer, card_co3M, co3M1_eq_centralizer, card_co3M1,
     Subgroup.mem_inf.2 ⟨co3Tt_mem_T, co3Tt_mem_M⟩, orderOf_co3Tt, co3Iz_spec,
     pointList_co3IzNat.sorted, rfl, co3It_spec, pointList_co3ItNat.sorted, rfl, co3Iz_orbit,
-    co3It_orbit⟩
+    CFSG.Sporadic.Schreier.Co3.co3It_orbit_ge⟩
 
 end CFSG.Sporadic.Schreier.Co3
+
+end
+
+namespace CertificateChecks.KernelSpor.Co3Nine
+open CFSG
+open CFSG.Sporadic
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.Co3
+open scoped Pointwise
+
+public theorem T_le_M :
+    co3T ≤ co3M := by
+  rw [co3M_eq_centralizer]
+  exact le_inf co3T_le_P co3T_le_centralizer_Z
+
+end CertificateChecks.KernelSpor.Co3Nine

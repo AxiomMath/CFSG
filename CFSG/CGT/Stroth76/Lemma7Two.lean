@@ -139,10 +139,6 @@ theorem isConj_xyuv_sq
     exact tElt_ne_one K (by decide))
   exact ((isConj_tElt_xyuv K hq).symm.trans h.symm).trans huv
 
-omit [Finite G] in
-theorem isConj_of_conj {a b : G} (g : G) (h : g⁻¹ * a * g = b) : IsConj a b :=
-  isConj_iff.2 ⟨g⁻¹, by rw [inv_inv, ← h]⟩
-
 theorem arch76Lemma7_index_two [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
     (hfusE : ∀ e ∈ Subgroup.closure {K.x ^ 2, K.y ^ 2, K.uv, K.t}, e ≠ 1 →
       IsConj e ((K.x * K.y) ^ 2))

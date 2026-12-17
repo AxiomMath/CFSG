@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ODefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -50,14 +53,14 @@ theorem closureIn_map_mulEquiv (e : G₀ ≃* G₁) (I H : Subgroup G₀) :
 theorem stdLayer_map_mulEquiv (e : G₀ ≃* G₁) (d : G₀) :
     stdLayer (e d) = (stdLayer d).map e.toMonoidHom := by
   unfold stdLayer
-  rw [← CFSG.centralizer_singleton_map e d]
+  rw [← map_centralizer_singleton_eq e d]
   exact Y10F.glaLayer_map e.injective _
 
 theorem centralizer_stdLayer_map_mulEquiv (e : G₀ ≃* G₁) (d : G₀) :
     Subgroup.centralizer (stdLayer (e d) : Set G₁) =
       (Subgroup.centralizer (stdLayer d : Set G₀)).map e.toMonoidHom := by
   rw [stdLayer_map_mulEquiv]
-  exact (CFSG.RankThreeEvenClassification.Helpers.centralizer_map_equiv e (stdLayer d)).symm
+  exact (map_centralizer_of_equiv e (stdLayer d)).symm
 
 theorem innerClosure_map_mulEquiv (e : G₀ ≃* G₁) (A : Subgroup G₀) (d : G₀) :
     (innerClosure A d).map e.toMonoidHom = innerClosure (A.map e.toMonoidHom) (e d) := by
@@ -77,7 +80,7 @@ theorem isStdElt_map (e : G₀ ≃* G₁) {p : ℕ} {A : Subgroup G₀} {d : G�
   · intro h1
     exact hd1 (e.injective (by simpa using h1))
   · rw [← map_pow, hdp, map_one]
-  · rw [stdLayer_map_mulEquiv, ← CFSG.centralizer_singleton_map e d]
+  · rw [stdLayer_map_mulEquiv, ← map_centralizer_singleton_eq e d]
     exact (Y10F.isComponentOf_map_iff e.injective).2 hcomp
   · have hmap : (A.map e.toMonoidHom ⊓
         Subgroup.centralizer (stdLayer (e d) : Set G₁)) =
@@ -94,7 +97,7 @@ theorem isStdElt_map_iff {G₀ G₁ : Type} [Group G₀] [Group G₁] (e : G₀ 
   constructor
   · intro h
     have h' := isStdElt_map e.symm h
-    rwa [CFSG.RankThreeEvenClassification.Helpers.subgroup_map_equiv_symm e A,
+    rwa [map_symm_map_mulEquiv e A,
       e.symm_apply_apply] at h'
   · exact isStdElt_map e
 
@@ -121,7 +124,7 @@ theorem stdVanishes_map_iff {G₀ G₁ : Type} [Group G₀] [Group G₁] (e : G�
   · exact stdVanishes_of_map e
   · intro h
     have h' : StdVanishes ((A.map e.toMonoidHom).map e.symm.toMonoidHom) (e.symm (e d)) := by
-      rwa [CFSG.RankThreeEvenClassification.Helpers.subgroup_map_equiv_symm e A,
+      rwa [map_symm_map_mulEquiv e A,
         e.symm_apply_apply]
     exact stdVanishes_of_map e.symm h'
 
@@ -164,7 +167,7 @@ theorem stdExtendsN_map_iff {G₀ G₁ : Type} [Group G₀] [Group G₁] (e : G�
   constructor
   · intro h
     have h' := stdExtendsN_map e.symm h
-    rwa [CFSG.RankThreeEvenClassification.Helpers.subgroup_map_equiv_symm e A,
+    rwa [map_symm_map_mulEquiv e A,
       e.symm_apply_apply] at h'
   · exact stdExtendsN_map e
 

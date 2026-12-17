@@ -22,9 +22,6 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12
 open CFSG.ClassicalInvolution.Asc77.Thompson CFSG.ClassicalInvolution.Uniform
 open CFSG.ClassicalInvolution.Q3.TC.Thin CFSG.ClassicalInvolution.Q3.AE
 
-theorem ae6Word_append (a b : List (Fin 8)) : ae6Word (a ++ b) = ae6Word a * ae6Word b := by
-  simp [ae6Word]
-
 theorem ae6Word_nil : ae6Word [] = 1 := by
   simp [ae6Word]
 
@@ -41,7 +38,7 @@ theorem ae6KWord_mem (s : Fin 3) : ae6Word (ae6KWord s) ∈ ae6ModelK := by
   · exact Subgroup.subset_closure (by simp [ae6KWord])
   · have h : ae6KWord 2 = ae6KWord 0 ++ ae6KWord 1 := rfl
     change ae6Word (ae6KWord 2) ∈ ae6ModelK
-    rw [h, ae6Word_append]
+    rw [h, CertificateChecks.KernelAE6Tri.word_append]
     exact mul_mem (Subgroup.subset_closure (by simp [ae6KWord]))
       (Subgroup.subset_closure (by simp [ae6KWord]))
 
@@ -63,14 +60,14 @@ theorem ae6Word_reverse (w : List (Fin 8)) : ae6Word w.reverse = (ae6Word w)⁻�
   induction w with
   | nil => simp [ae6Word]
   | cons a w ih =>
-    rw [List.reverse_cons, ae6Word_append, ih]
+    rw [List.reverse_cons, CertificateChecks.KernelAE6Tri.word_append, ih]
     simp only [ae6Word, List.map_cons, List.prod_cons, List.map_nil, List.prod_nil, mul_one, mul_inv_rev]
     rw [inv_eq_of_mul_eq_one_right (hinv a)]
 
 theorem ae6Cyc_eq (n : Fin 12) :
     ae6Cyc n = ae6Word (ae6TwinWord (ae6Blk n)) * ae6Word (ae6KWord ⟨n.val % 3, by omega⟩) *
       (ae6Word (ae6TwinWord (ae6Blk n)))⁻¹ := by
-  rw [ae6Cyc, ae6CycWord, ae6Word_append, ae6Word_append, ae6Word_reverse hinv]
+  rw [ae6Cyc, ae6CycWord, CertificateChecks.KernelAE6Tri.word_append, CertificateChecks.KernelAE6Tri.word_append, ae6Word_reverse hinv]
 
 theorem ae6Cyc_cycIdx (i : Fin 4) (s : Fin 3) :
     ae6Cyc (ae6CycIdx i s) = ae6Word (ae6TwinWord i) * ae6Word (ae6KWord s) * (ae6Word (ae6TwinWord i))⁻¹ := by
@@ -569,7 +566,7 @@ theorem ae6CycIdx_blk (n : Fin 12) : n = ae6CycIdx (ae6Blk n) ⟨n.val % 3, by o
 theorem AE6FFin.cyc_idx2 (h : AE6FFin) (i : Fin 4) :
     ae6Cyc (ae6CycIdx i 2) = ae6Cyc (ae6CycIdx i 0) * ae6Cyc (ae6CycIdx i 1) := by
   rw [ae6Cyc_cycIdx h.hinv, ae6Cyc_cycIdx h.hinv, ae6Cyc_cycIdx h.hinv,
-    show ae6KWord 2 = ae6KWord 0 ++ ae6KWord 1 from rfl, ae6Word_append]
+    show ae6KWord 2 = ae6KWord 0 ++ ae6KWord 1 from rfl, CertificateChecks.KernelAE6Tri.word_append]
   group
 
 theorem ae6Hat_ker (h : AE6FFin) (x : ↥(ae6GoodSub h)) (hx : ae6Hat h x = 1) :

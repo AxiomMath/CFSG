@@ -17,8 +17,6 @@ open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
 
-private instance fact_prime_two : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
 theorem false_of_pCoreOf_eq_bot_of_even {K L T Y : Subgroup X} {n : ℕ}
     (hcomp : ∀ t : ↥K ⧸ center ↥K, orderOf t = 2 →
       ∀ B : Subgroup (centralizer ({t} : Set (↥K ⧸ center ↥K))), ¬ CFSG.IsComponent B)

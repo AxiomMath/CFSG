@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerQ7
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddAvg
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -51,7 +53,7 @@ theorem product_facts [Finite V] {s : ℕ} (hs : 2 ≤ s) (Lfam : Fin s → Subg
     exact Subtype.ext h2
   have hgen : ⨆ i, L' i = ⊤ := by
     apply Subgroup.map_injective H.subtype_injective
-    rw [Subgroup.map_iSup, map_subtype_top]
+    rw [Subgroup.map_iSup, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     calc ⨆ i, (L' i).map H.subtype = ⨆ i, Lfam i :=
           iSup_congr fun i => Subgroup.map_subgroupOf_eq_of_le (hLle i)
       _ = H := hH.symm
@@ -100,7 +102,7 @@ theorem product_facts [Finite V] {s : ℕ} (hs : 2 ≤ s) (Lfam : Fin s → Subg
       rw [e]
       exact Subgroup.commutator_mem_commutator (H.inv_mem h.2) a.2
     exact hcl hx'
-  exact ⟨hAnH, le_antisymm (commutator_le_left hAnH) hHle, hperf, hno 2 Nat.prime_two,
+  exact ⟨hAnH, le_antisymm (comm_le_of_le_normalizer hAnH) hHle, hperf, hno 2 Nat.prime_two,
     hch 2 Nat.prime_two⟩
 
 end CFSG.QuasithinUnique.Setup.Layer

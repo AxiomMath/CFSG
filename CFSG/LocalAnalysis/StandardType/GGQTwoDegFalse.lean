@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.StandardType.GGTDAutomizer
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentLift
 import Mathlib.Algebra.Group.Commutator
 import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.Finset.Insert
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -17,52 +20,7 @@ variable {G : Type} [Group G] [Finite G]
 
 section Perm
 
-private lemma qTwoDegFalse_val_ofNat_lt (n : ℕ) [NeZero n] (m : ℕ) (hm : m < n) :
-    (Fin.ofNat n m).val = m := by
-  rw [Fin.val_ofNat, Nat.mod_eq_of_lt hm]
-
-private lemma qTwoDegFalse_ofNat_ne (n : ℕ) [NeZero n] (a b : ℕ) (ha : a < n) (hb : b < n)
-    (hab : a ≠ b) : Fin.ofNat n a ≠ Fin.ofNat n b := by
-  intro h
-  have h' := congrArg Fin.val h
-  rw [qTwoDegFalse_val_ofNat_lt n a ha, qTwoDegFalse_val_ofNat_lt n b hb] at h'
-  exact hab h'
-
 variable {n : ℕ} [NeZero n]
-
-omit [NeZero n] in
-private lemma qTwoDegFalse_support_cyc3_subset {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) :
-    (Equiv.swap a b * Equiv.swap a c).support ⊆ ({a, b, c} : Finset (Fin n)) := by
-  refine (Equiv.Perm.support_mul_le _ _).trans ?_
-  rw [Equiv.Perm.support_swap hab, Equiv.Perm.support_swap hac]
-  intro x hx
-  simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hx ⊢
-  tauto
-
-omit [NeZero n] in
-private lemma qTwoDegFalse_cyc3_mem_support_left {a b c : Fin n} (_hab : a ≠ b) (hac : a ≠ c)
-    (hbc : b ≠ c) : a ∈ (Equiv.swap a b * Equiv.swap a c).support := by
-  rw [Equiv.Perm.mem_support, Equiv.Perm.mul_apply, Equiv.swap_apply_left,
-    Equiv.swap_apply_of_ne_of_ne (Ne.symm hac) (Ne.symm hbc)]
-  exact Ne.symm hac
-
-omit [NeZero n] in
-private lemma qTwoDegFalse_not_mem_triple {a b c x : Fin n} (hxa : x ≠ a) (hxb : x ≠ b)
-    (hxc : x ≠ c) : x ∉ ({a, b, c} : Finset (Fin n)) := by
-  intro h
-  simp only [Finset.mem_insert, Finset.mem_singleton] at h
-  tauto
-
-omit [NeZero n] in
-private lemma qTwoDegFalse_disjoint_triples {a b c d e f : Fin n}
-    (had : a ≠ d) (hae : a ≠ e) (haf : a ≠ f) (hbd : b ≠ d) (hbe : b ≠ e) (hbf : b ≠ f)
-    (hcd : c ≠ d) (hce : c ≠ e) (hcf : c ≠ f) :
-    Disjoint ({a, b, c} : Finset (Fin n)) ({d, e, f} : Finset (Fin n)) := by
-  rw [Finset.disjoint_left]
-  intro x hx hy
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-  rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl
-  all_goals tauto
 
 private lemma qTwoDegFalse_exists_noncyclic_perm (n : ℕ) (hn : 6 ≤ n) :
     ∃ P : Subgroup (Equiv.Perm (Fin n)), IsPGroup 3 P ∧ ¬ IsCyclic P := by
@@ -72,15 +30,15 @@ private lemma qTwoDegFalse_exists_noncyclic_perm (n : ℕ) (hn : 6 ≤ n) :
   have hx3 : x.IsThreeCycle := by
     rw [hx]
     exact Equiv.Perm.isThreeCycle_swap_mul_swap_same
-      (qTwoDegFalse_ofNat_ne n 0 1 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 0 2 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 1 2 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 0 1 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 0 2 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 1 2 (by omega) (by omega) (by norm_num))
   have hy3 : y.IsThreeCycle := by
     rw [hy]
     exact Equiv.Perm.isThreeCycle_swap_mul_swap_same
-      (qTwoDegFalse_ofNat_ne n 3 4 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 3 5 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 4 5 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 3 4 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 3 5 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 4 5 (by omega) (by omega) (by norm_num))
   have hx_pow : x ^ 3 = 1 := by
     rw [← hx3.orderOf]
     exact pow_orderOf_eq_one x
@@ -88,47 +46,47 @@ private lemma qTwoDegFalse_exists_noncyclic_perm (n : ℕ) (hn : 6 ≤ n) :
     rw [← hy3.orderOf]
     exact pow_orderOf_eq_one y
   have hx1 : x ≠ 1 := hx3.ne_one
-  have hx_supp : x.support ⊆ ({0, 1, 2} : Finset (Fin n)) := by
+  have hx_supp : x.supportFinset ⊆ ({0, 1, 2} : Finset (Fin n)) := by
     rw [hx]
-    exact qTwoDegFalse_support_cyc3_subset
-      (qTwoDegFalse_ofNat_ne n 0 1 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 0 2 (by omega) (by omega) (by norm_num))
-  have hy_supp : y.support ⊆ ({3, 4, 5} : Finset (Fin n)) := by
+    exact support_cyc3_subset
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 0 1 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 0 2 (by omega) (by omega) (by norm_num))
+  have hy_supp : y.supportFinset ⊆ ({3, 4, 5} : Finset (Fin n)) := by
     rw [hy]
-    exact qTwoDegFalse_support_cyc3_subset
-      (qTwoDegFalse_ofNat_ne n 3 4 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 3 5 (by omega) (by omega) (by norm_num))
+    exact support_cyc3_subset
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 3 4 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 3 5 (by omega) (by omega) (by norm_num))
   have hdisj : x.Disjoint y := by
-    rw [Equiv.Perm.disjoint_iff_disjoint_support]
-    exact Disjoint.mono hx_supp hy_supp (qTwoDegFalse_disjoint_triples
-      (qTwoDegFalse_ofNat_ne n 0 3 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 0 4 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 0 5 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 1 3 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 1 4 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 1 5 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 2 3 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 2 4 (by omega) (by omega) (by norm_num))
-      (qTwoDegFalse_ofNat_ne n 2 5 (by omega) (by omega) (by norm_num)))
+    rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
+    exact Disjoint.mono hx_supp hy_supp (disjoint_triples
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 0 3 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 0 4 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 0 5 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 1 3 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 1 4 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 1 5 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 2 3 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 2 4 (by omega) (by omega) (by norm_num))
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 2 5 (by omega) (by omega) (by norm_num)))
   have hxy : Commute x y := hdisj.commute
   have hyx : y ∉ Subgroup.zpowers x := by
     intro h
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-    have h3y : (3 : Fin n) ∈ y.support := by
+    have h3y : (3 : Fin n) ∈ y.supportFinset := by
       rw [hy]
-      exact qTwoDegFalse_cyc3_mem_support_left
-        (qTwoDegFalse_ofNat_ne n 3 4 (by omega) (by omega) (by norm_num))
-        (qTwoDegFalse_ofNat_ne n 3 5 (by omega) (by omega) (by norm_num))
-        (qTwoDegFalse_ofNat_ne n 4 5 (by omega) (by omega) (by norm_num))
-    have h3x : (3 : Fin n) ∉ x.support := fun hmem =>
-      qTwoDegFalse_not_mem_triple
-        (qTwoDegFalse_ofNat_ne n 3 0 (by omega) (by omega) (by norm_num))
-        (qTwoDegFalse_ofNat_ne n 3 1 (by omega) (by omega) (by norm_num))
-        (qTwoDegFalse_ofNat_ne n 3 2 (by omega) (by omega) (by norm_num))
+      exact cyc3_mem_support_left
+        (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 3 4 (by omega) (by omega) (by norm_num))
+        (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 3 5 (by omega) (by omega) (by norm_num))
+        (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 4 5 (by omega) (by omega) (by norm_num))
+    have h3x : (3 : Fin n) ∉ x.supportFinset := fun hmem =>
+      not_mem_triple
+        (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 3 0 (by omega) (by omega) (by norm_num))
+        (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 3 1 (by omega) (by omega) (by norm_num))
+        (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10TwoGen.Core.ofNat_ne n 3 2 (by omega) (by omega) (by norm_num))
         (hx_supp hmem)
-    have hsub : y.support ⊆ x.support := by
+    have hsub : y.supportFinset ⊆ x.supportFinset := by
       rw [← hk]
-      exact Equiv.Perm.support_zpow_le _ _
+      exact Equiv.Perm.supportFinset_zpow_subset _ _
     exact h3x (hsub h3y)
   obtain ⟨hPp, hPnc⟩ :=
     CFSG.AGLEmbedding.ToralCensus.not_isCyclic_closure_pair hxy hx_pow hy_pow hx1 hyx
@@ -217,7 +175,7 @@ theorem qTwoDegFalse_centralizer_le_normalizer {B Bs : Subgroup G} {x : G} {L D 
     Subgroup.centralizer_le hDJ.1
   rw [hDJ.2.2.2.2.1]
   exact le_normalizer_of_map_conj_le fun g hg => map_conj_largeEvenLayer_le
-    (mem_normalizer_inf_centralizer (mem_normalizer_of_sstar hS hnc (hCx (hCB hg)))
+    (l94_normalizes_inf (mem_normalizer_of_sstar hS hnc (hCx (hCB hg)))
       (hCD (hCB hg)))
 
 open scoped commutatorElement in

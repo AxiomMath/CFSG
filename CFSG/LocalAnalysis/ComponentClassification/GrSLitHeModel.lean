@@ -144,7 +144,7 @@ theorem heModelN_mem_heP_iff (n : ↥(normalizer (L : Set X))) :
     have : (n : X) = l * ((⟨l, le_normalizer l.2⟩⁻¹ * n : ↥(normalizer (L : Set X))) : X) := by
       simp
     rw [this]
-    exact mul_mem (mem_sup_left l.2) (mem_sup_right hρ)
+    exact mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right hρ)
   · intro h
     set H : Subgroup ↥(normalizer (L : Set X)) :=
       ((heP.subgroupOf heAutGroup).comap (heModelN e)) with hH
@@ -690,7 +690,7 @@ theorem le_of_fourGroup_normalizers (hGen : HeldFourGroupGeneration) {T : Subgro
       have : (MulAut.conj x₀).toMonoidHom b = b' * (b'⁻¹ * (x₀ * b * x₀⁻¹)) := by
         simp [MulAut.conj_apply]
       rw [this]
-      exact mul_mem (mem_sup_left hb'B) (mem_sup_right h1)
+      exact mul_mem (Subgroup.mem_sup_left hb'B) (Subgroup.mem_sup_right h1)
     obtain ⟨c, hcH, hcB⟩ := hSyl.exists_conj_le hconjB (hBp.map _)
     have hcxN : c * x₀ ∈ normalizer (B : Set X) := by
       rw [mem_normalizer_iff_map_conj_eq]
@@ -782,7 +782,7 @@ theorem inf_sup_coreActionKernel_le {S : Subgroup X}
   rw [heN_eq_one_iff (mul_mem (inv_mem htN) hsN)] at h1
   have : s = t * (t⁻¹ * s) := by group
   rw [this]
-  exact mul_mem (mem_sup_left ht) (mem_sup_right (mem_inf.mpr ⟨mul_mem (inv_mem htS) hsS, h1⟩))
+  exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right (mem_inf.mpr ⟨mul_mem (inv_mem htS) hsS, h1⟩))
 
 omit [Finite X] in
 include e in
@@ -801,7 +801,7 @@ theorem card_le_two_mul_card_inf {F : Subgroup X} (hF : F ≤ normalizer (L : Se
   by_cases h : F ≤ L ⊔ coreActionKernel L
   · rw [inf_eq_left.mpr h]
     omega
-  · obtain ⟨a, haF, haLK⟩ := IsConcreteLE.not_le_iff_exists.mp h
+  · obtain ⟨a, haF, haLK⟩ := not_le_iff_exists_mem_notMem.mp h
     let g : F → ↥(F ⊓ (L ⊔ coreActionKernel L)) ⊕ ↥(F ⊓ (L ⊔ coreActionKernel L)) := fun f =>
       if hf : (f : X) ∈ L ⊔ coreActionKernel L then Sum.inl ⟨f, mem_inf.mpr ⟨f.2, hf⟩⟩
       else Sum.inr ⟨a⁻¹ * f, mem_inf.mpr ⟨mul_mem (inv_mem haF) f.2,

@@ -83,3 +83,27 @@ structure A5Cfg2 (G : Type) [Group G] [Finite G] (T M H S L : Subgroup G) : Prop
   double : conjJoin S L ≠ L
 
 end CFSG.QuasithinUnique.A5
+
+end
+
+namespace CFSG.QuasithinUnique.A5.S2
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {S : Subgroup G} {L : Subgroup G}
+
+omit [Finite G] in
+public theorem s2SI_le_S : s2SI S L ≤ S := inf_le_left
+
+end CFSG.QuasithinUnique.A5.S2
+
+namespace CFSG.QuasithinUnique.AppCS2
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A5
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {S : Subgroup G} {L : Subgroup G}
+
+omit [Finite G] in
+public theorem s2SI_le_normalizer : s2SI S L ≤ Subgroup.normalizer (L : Set G) := fun _ hg => hg.2
+
+end CFSG.QuasithinUnique.AppCS2

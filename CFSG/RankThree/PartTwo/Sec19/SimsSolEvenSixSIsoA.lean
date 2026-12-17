@@ -189,7 +189,7 @@ theorem sixIsoA_eq_blockU : CFSG.Open.pCoreOf 2 M = blockU X := by
   refine le_antisymm ?_ C.S.W_le_Q
   have hQY : CFSG.Open.pCoreOf 2 M ≤ CFSG.Open.pCoreOf 2 X :=
     le_pCoreOf_of_normalized hQX (fun k hk _ ha => pCoreOf_normalized M (C.S.le hk) ha)
-      (isPGroup_pCoreOf' M)
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M)
   refine (sixIsoA_le_commutator hR2 hel hQX hψ).trans ?_
   rw [blockU, blockQ]
   exact Subgroup.commutator_mono hQY (SixSIsoAAux.psiA_le_X hR2.le hQX hψ)

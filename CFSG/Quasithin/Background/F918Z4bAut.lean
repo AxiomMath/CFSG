@@ -3,16 +3,14 @@ module
 public import CFSG.Quasithin.Background.F918Z4bDef
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.GorensteinWalter CFSG.ComponentClassification.CatalogueSchreierLinearTwo
-
-theorem pglAction_injective_of_finite (K : Type) [Field K] [Finite K] :
-    Function.Injective (pglAction K) :=
-  CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction_injective K
 
 @[expose] noncomputable def autFieldPart (K : Type) [Field K] [Finite K] :
     MulAut (PSL2 K) →* (K ≃+* K) :=

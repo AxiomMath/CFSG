@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Misc.RuBase.Gens
 public import Certificates.Kernel.Misc.RuSq.Bind
 import CFSG.Certificates.Kernel.Common.Harness
+import Certificates.Kernel.SporSch.Ru.C2253P
 
 public section
 
@@ -62,23 +63,19 @@ theorem row_eq {j P : Nat} (hj : j < 42)
     simp only [CFSG.KS.Raw.unpack, Array.getElem_ofFn]
     exact hl i (by simpa using h1)
 
-theorem field_eq {f j : Nat} (hj : j < (ruLines4060.getD f (0, 0)).2) :
-    (ruField4060 f)[j]! = ruArr4060 ((ruLines4060.getD f (0, 0)).1 + j) := by
-  rw [ruField4060, getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
-
 theorem rowC : ∀ l < 2, [(ruField4060 1)[0]!, (ruField4060 1)[1]!][l]! = unpack 4060 12 (GC l) := by
   intro l hl
   interval_cases l
-  · exact (field_eq (f := 1) (j := 0) (by decide)).trans (row_eq (j := 2) (by omega) line2)
-  · exact (field_eq (f := 1) (j := 1) (by decide)).trans (row_eq (j := 3) (by omega) line3)
+  · exact (KernelSporSch.RuCe.field4060_get (f := 1) (j := 0) (by decide)).trans (row_eq (j := 2) (by omega) line2)
+  · exact (KernelSporSch.RuCe.field4060_get (f := 1) (j := 1) (by decide)).trans (row_eq (j := 3) (by omega) line3)
 
 theorem rowL : ∀ l < 3, [(ruField4060 5)[0]!, (ruField4060 5)[1]!, (ruField4060 5)[2]!][l]! =
     unpack 4060 12 (GL l) := by
   intro l hl
   interval_cases l
-  · exact (field_eq (f := 5) (j := 0) (by decide)).trans (row_eq (j := 39) (by omega) line39)
-  · exact (field_eq (f := 5) (j := 1) (by decide)).trans (row_eq (j := 40) (by omega) line40)
-  · exact (field_eq (f := 5) (j := 2) (by decide)).trans (row_eq (j := 41) (by omega) line41)
+  · exact (KernelSporSch.RuCe.field4060_get (f := 5) (j := 0) (by decide)).trans (row_eq (j := 39) (by omega) line39)
+  · exact (KernelSporSch.RuCe.field4060_get (f := 5) (j := 1) (by decide)).trans (row_eq (j := 40) (by omega) line40)
+  · exact (KernelSporSch.RuCe.field4060_get (f := 5) (j := 2) (by decide)).trans (row_eq (j := 41) (by omega) line41)
 
 end CertificateChecks.KernelMisc.RuBase
 

@@ -5,6 +5,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Thm5114FSU
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL4S331
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL5C
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34QDiag
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -52,14 +55,14 @@ theorem not_faithful_F4
       · exact card_SL3_ne_20160 hF ((Nat.card_congr e.toEquiv).symm.trans hcardV)
       · exact card_statedSp_ne_20160 hF ((Nat.card_congr e.toEquiv).symm.trans hcardV)
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [card_alt 6 (by norm_num)] at h1
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
         norm_num [Nat.factorial] at h1
       · exact h.not_equiv_SL4 hKV hVR hneV he
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [card_SL5_two] at h1
+        rw [card_sl_five_zmod_two] at h1
         norm_num at h1
       · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcardV
-        rw [card_alt 7 (by norm_num)] at h1
+        rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
         norm_num [Nat.factorial] at h1
 
   have hcard := h.card_autOn_K hKV₀ hR hne₀
@@ -88,34 +91,34 @@ theorem not_faithful_F4
     · exact card_statedSp_ne_20160 hF ((Nat.card_congr e.toEquiv).symm.trans hcard)
     · exact card_G2_derived_ne_20160 hF ((Nat.card_congr e.toEquiv).symm.trans hcard)
     · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcard
-      rw [card_alt 5 (by norm_num)] at h1
+      rw [Vol2.Ch10.SecA.card_alt 5 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcard
-      rw [card_alt 7 (by norm_num)] at h1
+      rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · have h1 := (Nat.card_congr e.toEquiv).symm.trans hcard
-      rw [card_alt 6 (by norm_num)] at h1
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · have h1 := Nat.card_congr e.toEquiv
-      rw [hk, card_alt 7 (by norm_num), show Nat.factorial 7 / 2 = 2520 by decide] at h1
+      rw [hk, Vol2.Ch10.SecA.card_alt 7 (by norm_num), show Nat.factorial 7 / 2 = 2520 by decide] at h1
       exact mul_two_pow_ne_2520 k h1
     · have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
         (Subgroup.center ↥(autOn K V₀))
-      rw [hcard, hZ, Nat.card_congr e.toEquiv, card_alt 6 (by norm_num)] at h1
+      rw [hcard, hZ, Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
     · rcases hm with rfl | rfl
       · have h1 := Nat.card_congr e.toEquiv
-        rw [hk, card_SL4_two] at h1
+        rw [hk, card_SL_four_two] at h1
         have hk1 := two_pow_eq_one_of_mul k h1
         have heq : autOn K V₀ = autOn (K ⊔ T) V₀ :=
           autOn_eq_of_card_eq (by rw [hk, hk1, hcard, mul_one])
         exact h.not_equiv_SL4 hKV₀ hR hne₀ ⟨(MulEquiv.subgroupCongr heq).trans e⟩
       · have h1 := Nat.card_congr e.toEquiv
-        rw [hk, card_SL5_two] at h1
+        rw [hk, card_sl_five_zmod_two] at h1
         exact mul_two_pow_ne_9999360 k h1
     · exact h.not_equiv_SL4 hKV₀ hR hne₀ he
     · have h1 := Nat.card_congr e.toEquiv
-      rw [hk, card_SL5_two] at h1
+      rw [hk, card_sl_five_zmod_two] at h1
       exact mul_two_pow_ne_9999360 k h1
   ·
     obtain ⟨_, hcases⟩ := h329 G T K V₀ hfsu hKK hVeq ⟨hc, hFF⟩
@@ -139,7 +142,7 @@ theorem not_faithful_F4
         inferInstance, hf, hF, ⟨e.symm⟩⟩
       obtain ⟨-, a', -, hf', hc'⟩ := CFSG.GH74.card_of_suzukiModel hSzM
       rw [hcard] at hc'
-      apply not_three_dvd_ordSuzuki (f := f) ⟨a', hf'⟩
+      apply LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow (f := f) ⟨a', hf'⟩
       rw [← hc']
       norm_num
     · have hS : IsSylowTwoOf (T ⊓ K) K :=
@@ -154,9 +157,9 @@ theorem not_faithful_F4
       exact not_dvd_mul_two_pow (by norm_num) (by norm_num) (by norm_num) k h11
     · have h1 := Subgroup.card_quotient_dvd_card (Subgroup.center ↥(autOn K V₀))
       rw [Nat.card_congr e.toEquiv, hcard] at h1
-      have h11 := eleven_dvd_card_M22.trans h1
+      have h11 := CGT.Timmesfeld75.eleven_dvd_card_nativeM22.trans h1
       norm_num at h11
-    · have h11 := eleven_dvd_card_M22
+    · have h11 := CGT.Timmesfeld75.eleven_dvd_card_nativeM22
       rw [← Nat.card_congr e.toEquiv, hcard] at h11
       norm_num at h11
     · have h23 := twentyThree_dvd_card_M23

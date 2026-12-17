@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.OddLocalDefs
 public import CFSG.Timmesfeld.Bridge.Asc72Triangle
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,30 +15,6 @@ open scoped commutatorElement
 variable {G : Type*} [Group G] {D : Set G}
 
 namespace OddLocal
-
-theorem mem_normalizer_closure {S : Set G} {g : G} (h1 : ∀ s ∈ S, g * s * g⁻¹ ∈ S)
-    (h2 : ∀ s ∈ S, g⁻¹ * s * g ∈ S) : g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  have key : ∀ k : G, (∀ s ∈ S, k * s * k⁻¹ ∈ S) → ∀ h ∈ Subgroup.closure S,
-      k * h * k⁻¹ ∈ Subgroup.closure S := by
-    intro k hk h hh
-    induction hh using Subgroup.closure_induction with
-    | mem s hs => exact Subgroup.subset_closure (hk s hs)
-    | one => simp
-    | mul a b _ _ ha hb =>
-      have e : k * (a * b) * k⁻¹ = k * a * k⁻¹ * (k * b * k⁻¹) := by group
-      rw [e]
-      exact Subgroup.mul_mem _ ha hb
-    | inv a _ ha =>
-      have e : k * a⁻¹ * k⁻¹ = (k * a * k⁻¹)⁻¹ := by group
-      rw [e]
-      exact Subgroup.inv_mem _ ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · exact key g h1 h
-  · intro hh
-    have := key g⁻¹ (by simpa using h2) _ hh
-    simpa [mul_assoc] using this
 
 theorem le_normalizer_conj {A : Subgroup G} {x : G} (hx : x * x = 1)
     (h : A.map (MulAut.conj x).toMonoidHom ≤ Subgroup.normalizer (A : Set G)) :
@@ -136,19 +114,6 @@ theorem commutator_closure_le {S T : Set G} {N : Subgroup G}
     rw [e]
     exact hconj _ (hT (Subgroup.inv_mem _ ha)) _ (N.inv_mem iha)
 
-theorem commute_of_mem_closure_pairwise {S : Set G} (hS : ∀ a ∈ S, ∀ b ∈ S, Commute a b)
-    {g h : G} (hg : g ∈ Subgroup.closure S) (hh : h ∈ Subgroup.closure S) : Commute g h := by
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer S := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    exact Subgroup.mem_centralizer_iff.mpr fun b hb => (hS b hb a ha).eq
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer {g} := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (Subgroup.mem_centralizer_iff.mp (h1 hg) a ha)
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (h2 hh)).symm
-
 section Root
 
 variable {d x : G}
@@ -211,7 +176,7 @@ theorem normalizer_rootSet_le (hN : IsNormalSet D) (d : G) :
   intro g hg
   have hgE := Subgroup.mem_set_normalizer_iff.mp hg
   have hgE' := Subgroup.mem_set_normalizer_iff.mp (Subgroup.inv_mem _ hg)
-  refine mem_normalizer_closure ?_ ?_
+  refine mem_normalizer_closure_of ?_ ?_
   · rintro _ ⟨a, ha, b, hb, hab, rfl⟩
     refine ⟨g * a * g⁻¹, (hgE a).mp ha, g * b * g⁻¹, (hgE b).mp hb, fun h => hab ?_, by group⟩
     have := hN g⁻¹ _ h
@@ -249,17 +214,6 @@ theorem mem_normalizer_of_forall_commute {S : Set G} {c : G} (h : ∀ s ∈ S, C
     exact hy
 
 end Root
-
-theorem map_map_conj {x : G} (hx2 : x * x = 1) (K : Subgroup G) :
-    (K.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have : ((MulAut.conj x).toMonoidHom.comp (MulAut.conj x).toMonoidHom) = MonoidHom.id G := by
-    ext g
-    simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
-      MulAut.conj_apply, MonoidHom.id_apply]
-    rw [show x * (x * g * x⁻¹) * x⁻¹ = (x * x) * g * (x * x)⁻¹ by group, hx2, one_mul, inv_one,
-      mul_one]
-  rw [this, Subgroup.map_id]
 
 theorem image_conj (x : G) (S : Set G) :
     ((MulAut.conj x).toMonoidHom : G → G) '' S = (fun e => x * e * x⁻¹) '' S := by
@@ -442,7 +396,7 @@ theorem commutator_qd_closure_conj_le :
       (qd D d).map (MulAut.conj x).toMonoidHom := by
   have h := Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom)
     (commutator_qdx_closure_le hD hN hd hx hdx hno)
-  rwa [Subgroup.map_commutator, map_map_conj (hD.mul_self_eq_one hx), MonoidHom.map_closure,
+  rwa [Subgroup.map_commutator, map_conj_map_conj_of_mul_self (hD.mul_self_eq_one hx), MonoidHom.map_closure,
     image_conj] at h
 
 theorem rootGen_le_normalizer_sup :
@@ -468,7 +422,7 @@ theorem rootGen_le_normalizer_sup :
   rw [rootGen, Subgroup.closure_le]
   rintro g (rfl | hg)
   · refine key g hx2 ?_
-    rw [Subgroup.map_sup, map_map_conj hx2, sup_comm]
+    rw [Subgroup.map_sup, map_conj_map_conj_of_mul_self hx2, sup_comm]
   · refine key g (hD.mul_self_eq_one hg.1) ?_
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_

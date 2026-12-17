@@ -138,14 +138,6 @@ theorem eichler_mem_specialBlock_of_mem_primaryComponent
   have hc1 : c = 1 := eq_one_of_pow_eq_one_of_dvd_card_add_one hp hp2 hpq hcp
   exact hu0 (eq_zero_of_mem_primaryComponent_of_apply_eq hh hh1 hu (by rw [hc, hc1, one_smul]))
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem pow_eq_one_of_frame {n : ℕ} {U : Fin n → Submodule F V}
-    {e : Fin n → ↥(orthDerived Q)} {Bb : Subgroup ↥(orthDerived Q)} (hF : IsPlaneFrame Q p U e Bb)
-    (i : Fin n) : ((e i : V ≃ₗ[F] V)) ^ p = 1 := by
-  have h := congrArg (fun z : ↥(orthDerived Q) => (z : V ≃ₗ[F] V))
-    (hF.orderOf_eq i ▸ pow_orderOf_eq_one (e i))
-  simpa using h
-
 omit [Finite F] [CharP F 2] in
 private theorem mem_sup_of_mem_normalizer_of_not_mem_specialBlock {n : ℕ}
     (hdim : Module.finrank F V = 2 * n) (hp : p.Prime) {U : Fin n → Submodule F V}
@@ -163,7 +155,7 @@ private theorem mem_sup_of_mem_normalizer_of_not_mem_specialBlock {n : ℕ}
   · obtain ⟨m, -, hdet⟩ := exists_mul_pow_mem_specialBlock hirr hp
       (mem_supportedBlock_of_fullSupport hdim hF hd hx hh hUh (hF.mem i))
       (mem_supportedBlock_of_fullSupport hdim hF hd hx hh hUh (hF.mem k))
-      (pow_eq_one_of_frame hF i) (pow_eq_one_of_frame hF k) hk
+      (IsPlaneFrame.mem_zpowers_of_apply_eq_aux2 hF i) (IsPlaneFrame.mem_zpowers_of_apply_eq_aux2 hF k) hk
     set g : ↥(orthDerived Q) := e i * (e k) ^ m with hgm
     have hgsb : (g : V ≃ₗ[F] V) ∈ specialBlock Q (d : V ≃ₗ[F] V) h := by
       rw [hgm]

@@ -32,7 +32,7 @@ theorem eExists_nbrStab_inf_not_ballStab (S : B2Set F L T a) {v β : V} (hβ : �
     fun h => hpc (h2.1 (h1.1 h))
   by_cases hcase : nbrStab Γ G v ⊓ nbrStab Γ G β ≤ ballStab Γ G 2 v
   · exact absurd (le_antisymm hcase (eBallStab_le_nbr_inf hβ)) hne
-  · exact IsConcreteLE.not_le_iff_exists.1 hcase
+  · exact not_le_iff_exists_mem_notMem.1 hcase
 
 theorem eLayer (S : B2Set F L T a) {x : G} (hx : x ∈ MulAction.stabilizer G (xv T a 6))
     (hxo : orderOf x = 5) :
@@ -58,7 +58,7 @@ theorem eLayer (S : B2Set F L T a) {x : G} (hx : x ∈ MulAction.stabilizer G (x
       exact hqw hqfix
     · exfalso
       exact hqw (hq.1 w (SimpleGraph.dist_eq_one_iff_adj.1 h1))
-    · obtain ⟨u, hu1, hu2⟩ := eExists_mid F h2
+    · obtain ⟨u, hu1, hu2⟩ := P62.exists_mid F h2
       refine ⟨u, hu1, w, hu2, ?_, hqw⟩
       rintro rfl
       simp at h2

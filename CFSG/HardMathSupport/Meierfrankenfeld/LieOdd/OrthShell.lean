@@ -2,17 +2,14 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Basic
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
 namespace CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
 
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal
-
-theorem quad_add_eq_add_polar {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    (Q : QuadraticForm K V) (x y : V) : Q (x + y) = Q x + Q y + polar Q x y := by
-  unfold polar
-  ring
 
 theorem polar_comb_e {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} (P : HypPair Q) (α b : K) (v : V) (hv1 : polar Q v P.e = 0) :
@@ -36,7 +33,7 @@ theorem quad_comb {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     rw [polar_comm, polar_add_right, polar_smul_right_eq, polar_smul_right_eq, hv1, hv2]
     ring
   rw [quad_add_eq_add_polar Q (α • P.e + b • P.f) v, hX, quad_add_eq_add_polar Q (α • P.e) (b • P.f),
-    map_smul_eq_sq, map_smul_eq_sq, P.Q_e, P.Q_f, polar_smul_left_eq, polar_smul_right_eq,
+    ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, P.Q_e, P.Q_f, polar_smul_left_eq, polar_smul_right_eq,
     P.polar_ef]
   ring
 

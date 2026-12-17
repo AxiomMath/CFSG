@@ -26,7 +26,7 @@ theorem tfHd {r : Nat} (h : tfOne r = true) :
       Cn (fOf TfO.GI TfO.ts r j) ∧
       invEqK 1408 11 (mask 11) (1408 * 11) (fOf TfO.G TfO.ts r j) (fOf TfO.GI TfO.ts r j) = true := by
   unfold tfOne at h
-  simp only [strictB_app, bAnd_iff] at h
+  simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
   intro j hj
   have := allN_spec h.1 j (by rw [tf_len] at hj; exact hj)
   simp only [bAnd_iff] at this
@@ -36,7 +36,7 @@ theorem tfOrb_of {r : Nat} (hr : tfOne r = true) :
     orbGenOK tfCap classz₁.centGens 16 (tabT (unpack 1408 11 (TI4.T (r + 1)))) = true := by
   have hOG := tfHd hr
   unfold tfOne at hr
-  simp only [strictB_app, bAnd_iff] at hr
+  simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at hr
   obtain ⟨-, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := hr
   have tO : TabsOK 1408 11 classz₁.centGens.length (fOf TfO.G TfO.ts r) (p0Tabs classz₁.centGens) :=
     tabsW_tabs tf_hkg fun j hj => (hOG j hj).1
@@ -92,7 +92,7 @@ theorem twoFourOK_true : twoFourOK = true := by
     intro p hp
     have h := List.all_eq_true.1 tfkComm p hp
     unfold tfCommK at h
-    simp only [strictB_app, bAnd_iff] at h
+    simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
     rw [(tabW_eq (lettersOK_specWord tf_hkg p.1)).1, (tabW_eq (lettersOK_specWord tf_hkg p.2.1)).1,
       (tabW_eq (lettersOK_specWord tf_hkg p.2.2)).1, WK_specWord tf_hkg, WK_specWord tf_hkg,
       WK_specWord tf_hkg]

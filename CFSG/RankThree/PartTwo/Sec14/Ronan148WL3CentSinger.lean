@@ -9,6 +9,10 @@ import CFSG.RankThree.PartTwo.Sec4.RonanK432Sylow
 import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import Mathlib.LinearAlgebra.Matrix.CharP
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -108,22 +112,6 @@ theorem diagUnits_mul_cycThree_cube (a b c : Kˣ) :
   fin_cases i <;> fin_cases j <;>
     simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
-theorem diagTau_conj_cycThree {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0) :
-    diagTau hτ * cycThree * (diagTau hτ)⁻¹ =
-      GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0) * cycThree := by
-  rw [diagTau_eq_diagUnits hτ hτ0, Sec12.KS128Move.diagUnits_inv]
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_diagUnits_eq, coe_diagUnits_eq,
-    coe_cycThree, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
-  have h3 : (τ ^ 2)⁻¹ = τ := inv_eq_of_mul_eq_one_right (by linear_combination hτ)
-  have h4 : τ⁻¹ = τ ^ 2 := inv_eq_of_mul_eq_one_right (by linear_combination hτ)
-  have h1 : τ * (τ ^ 2)⁻¹ = τ ^ 2 := by rw [h3, ← sq]
-  have h2 : τ ^ 2 * τ⁻¹ = τ := by
-    rw [h4, ← pow_add, show 2 + 2 = 3 + 1 from rfl, pow_add, hτ, one_mul, pow_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_three, h2, h3, Units.val_inv_eq_inv_val]
-
 theorem CentConfig.mem_zpowers_of_conj_of_commute (hK : PiField π p f K)
     (hq : ModThree π (p ^ f)) (hq2 : 2 < p ^ f) {α : ι → MulAut (projImage (slPi π 3 (p ^ f) K))}
     {e₀ : projImage (slPi π 3 (p ^ f) K)} (hc : CentConfig π p f K α e₀)
@@ -134,7 +122,7 @@ theorem CentConfig.mem_zpowers_of_conj_of_commute (hK : PiField π p f K)
   · apply eq_one_of_conj_eq_one hK hq hq2
     rw [map_pow, ← hu, hβ3]
   · have h1 : MulAut.conj (α y u) = MulAut.conj u := by
-      rw [mulAut_conj_apply_eq, ← hu, ← hβc y, mul_inv_cancel_right]
+      rw [conj_apply_eq, ← hu, ← hβc y, mul_inv_cancel_right]
     have h2 : α y u * u⁻¹ = 1 :=
       eq_one_of_conj_eq_one hK hq hq2 (by rw [map_mul, map_inv, h1, mul_inv_cancel])
     exact mul_inv_eq_one.mp h2
@@ -145,13 +133,7 @@ theorem mk_monomial_ne_mk_diagUnits (a b c a' b' c' : Kˣ) :
   apply RonanK432.L3Hard.mk_cycThree_ne_mk_diagUnits (a⁻¹ * a') (b⁻¹ * b') (c⁻¹ * c')
   have h1 := congrArg (fun m => (pmk (diagUnits a b c))⁻¹ * m) h
   simp only [map_mul, inv_mul_cancel_left] at h1
-  rw [h1, ← map_inv, ← map_mul, Sec12.KS128Move.diagUnits_inv, diagUnits_mul]
-
-theorem pow_three_eq_one_of_card_four [Finite K] (hK : Nat.card K = 4) {t : K} (ht : t ≠ 0) :
-    t ^ 3 = 1 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one t ht
-  rwa [← Nat.card_eq_fintype_card, hK] at h
+  rw [h1, ← map_inv, ← map_mul, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, diagUnits_mul]
 
 theorem CentConfig.false_of_singer [CharP K 2] (hK : PiField true 2 2 K)
     {α : ι → MulAut (projImage (slPi true 3 (2 ^ 2) K))}
@@ -178,7 +160,7 @@ theorem CentConfig.false_of_singer [CharP K 2] (hK : PiField true 2 2 K)
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
   have hY3 := diagUnits_mul_cycThree_cube a b c
   rw [← hμ, ← hY] at hY3
-  have hμ3 : (μ : K) ^ 3 = 1 := pow_three_eq_one_of_card_four hcard μ.ne_zero
+  have hμ3 : (μ : K) ^ 3 = 1 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hcard μ.ne_zero
   have he₀3 : e₀ ^ 3 = 1 := Subtype.ext (by
     rw [Subgroup.coe_pow, he₀, ← map_pow, diagTau_pow_three hτ, map_one]; rfl)
   by_cases hμ1 : (μ : K) = 1
@@ -207,7 +189,7 @@ theorem CentConfig.false_of_singer [CharP K 2] (hK : PiField true 2 2 K)
         map_one])
     · exact mk_monomial_ne_mk_diagUnits a b c _ _ _ h
     · exact mk_monomial_ne_mk_diagUnits a b c _ _ _ (by
-        rw [h, ← map_inv, Sec12.KS128Move.diagUnits_inv])
+        rw [h, ← map_inv, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv])
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   obtain ⟨A, hA⟩ : ∃ A, A = (Y : Matrix (Fin 3) (Fin 3) K) := ⟨_, rfl⟩
   have hAm : A = !![0, 0, (a : K); (b : K), 0, 0; 0, (c : K), 0] := hA.trans hYm
@@ -230,7 +212,7 @@ theorem CentConfig.false_of_singer [CharP K 2] (hK : PiField true 2 2 K)
   have hz7 : z ^ 7 = 1 := by rw [hzdef, ← pow_mul]; exact hU63
   have hzs : z ∈ slPi true 3 (2 ^ 2) K := by
     rw [mem_slPi_true, hzdef, Units.val_pow_eq_pow_val, det_pow, hU, hdet1,
-      show 9 = 3 * 3 from rfl, pow_mul, pow_three_eq_one_of_card_four hcard hne, one_pow]
+      show 9 = 3 * 3 from rfl, pow_mul, StandardType.QTwoFrameTorus.frame_pow_three_eq_one hcard hne, one_pow]
   set w : projImage (slPi true 3 (2 ^ 2) K) := projOf _ ⟨z, hzs⟩ with hwdef
   have hw : (w : ProjGenLinGroup (Fin 3) K) = pmk z := coe_projOf _ _
   have hw7 : w ^ 7 = 1 := Subtype.ext (by rw [Subgroup.coe_pow, hw, ← map_pow, hz7, map_one]; rfl)
@@ -242,7 +224,7 @@ theorem CentConfig.false_of_singer [CharP K 2] (hK : PiField true 2 2 K)
     intro P ν hP
     have hν3 : ν ^ 3 = 1 := Units.ext (by
       rw [Units.val_pow_eq_pow_val, Units.val_one]
-      exact pow_three_eq_one_of_card_four hcard ν.ne_zero)
+      exact StandardType.QTwoFrameTorus.frame_pow_three_eq_one hcard ν.ne_zero)
     obtain ⟨i, hi, rfl⟩ := eq_pow_of_pow_three hμu3 hμu1 hν3
     refine ⟨i, hi, rfl, Units.ext ?_⟩
     have hPA : (P : Matrix (Fin 3) (Fin 3) K) * A * ((P⁻¹ : GL (Fin 3) K) :
@@ -296,7 +278,7 @@ theorem CentConfig.false_of_singer [CharP K 2] (hK : PiField true 2 2 K)
           rw [← mul_assoc, Sec12.KS128Move.diagUnits_comm]
           group
       _ = GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0) * (diagUnits a b c * cycThree) := by
-          rw [← diagTau_eq_diagUnits hτ hτ0, diagTau_conj_cycThree hτ hτ0, ← mul_assoc,
+          rw [← diagTau_eq_diagUnits hτ hτ0, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagTau_conj_cycThree hτ hτ0, ← mul_assoc,
             (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar _ (diagUnits a b c)).eq, mul_assoc]
   obtain ⟨i, hi, hνi, hdU⟩ := hconjU _ _ hdY
   have hi0 : i ≠ 0 := by
@@ -330,7 +312,7 @@ theorem exists_monomial_two_sq (a b c : Kˣ) :
   obtain ⟨x, y, z, h⟩ := exists_cycThree_pow_conj_diagUnits 2 a b c
   refine ⟨a * x, b * y, c * z, ?_⟩
   have hc4 : (cycThree : GL (Fin 3) K) ^ 4 = cycThree := by
-    rw [show 4 = 3 + 1 from rfl, pow_add, RonanK432.L3Hard.cycThree_cube, one_mul, pow_one]
+    rw [show 4 = 3 + 1 from rfl, pow_add, Sec13.RonanItem137PGL.cycThree_cube, one_mul, pow_one]
   calc (diagUnits a b c * cycThree ^ 2) ^ 2 =
       diagUnits a b c * (cycThree ^ 2 * diagUnits a b c * (cycThree ^ 2)⁻¹) * cycThree ^ 4 := by
         rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]

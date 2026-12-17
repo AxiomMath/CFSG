@@ -6,6 +6,7 @@ import CFSG.Open.BenderStronglyEmbedded
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Sections
 import CFSG.Adapters.Certificate43Check
 public import CFSG.Open.Catalog
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -36,7 +37,7 @@ theorem eq_top_of_isPerfect_of_ne_bot {Y : Type*} [Group Y]
 
 theorem isSolvable_of_ne_top_sz {n : ℕ} (hp : (2 * n + 1).Prime)
     (H : Subgroup (Sz n)) (hH : H ≠ ⊤) : Group.IsSolvable H := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   have hn : 1 ≤ n := Nat.pos_of_ne_zero (by rintro rfl; exact Nat.not_prime_one hp)
   by_contra hns
   obtain ⟨S, _, hS, hnab, hsec⟩ := McBride.exists_nonabelian_simple_section_of_not_isSolvable hns
@@ -57,7 +58,7 @@ theorem isSolvable_of_ne_top_sz {n : ℕ} (hp : (2 * n + 1).Prime)
   have hnonab : ∃ a b : K ⧸ L.subgroupOf K, a * b ≠ b * a := by
     obtain ⟨x, y, hxy⟩ := hnab
     exact ⟨E.symm x, E.symm y, fun hc => hxy (by simpa using congrArg E hc)⟩
-  have hB := isBenderGroup_of_simple_section (CFSG.Open.Thm.bender_suzuki_borel n hn) K L hLK
+  have hB := isBenderGroup_of_simple_section (CFSG.Open.bender_suzuki_borel_full n hn) K L hLK
     hsimple hnonab
   have hES : Nat.card (K ⧸ L.subgroupOf K) = Nat.card S := Nat.card_congr E.toEquiv
   have hdvd : Nat.card (K ⧸ L.subgroupOf K) ∣ Nat.card (Sz n) := by

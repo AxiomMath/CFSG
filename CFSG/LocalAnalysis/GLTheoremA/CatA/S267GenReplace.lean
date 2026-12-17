@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Layer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
 public import CFSG.Quasithin.Background.F918V5GComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,33 +15,9 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S267.Gen
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA
-open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (LComm lbp lphi lphi_apply gLBConj_lbp_ne
-  mem_of_zpow_mem)
+open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (LComm lbp lphi lphi_apply gLBConj_lbp_ne)
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
-
-private theorem centModSubgroup_eq_of_genHyp {Q : TauCeti.LieTypeIndex → Prop} {p q : ℕ}
-    {S B : Subgroup Ω} (H : GenHyp Q p q S B) :
-    centModSubgroup p S = Subgroup.centralizer (S : Set Ω) := by
-  ext x
-  refine ⟨fun hx => Subgroup.mem_centralizer_iff.2 fun s hs => ?_,
-    fun hx => centMod_iff.1 (CFSG.LocalAnalysis.GLTheoremA.centMod_of_mem_centralizer hx)⟩
-  have h := (mem_centModSubgroup.1 hx).2 s hs
-  have hbot : GLAPPrimeCoreOf p S = ⊥ := by
-    unfold GLAPPrimeCoreOf
-    rw [H.core, Subgroup.map_bot]
-  rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h
-  exact h
-
-omit [Finite Ω] in
-private theorem isElemAbelian_zpowers {ε : Ω} (hε3 : ε ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers ε) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · rcases a with ⟨_, i, rfl⟩
-    rcases b with ⟨_, j, rfl⟩
-    exact Subtype.ext (Commute.zpow_zpow_self ε i j).eq
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hε3, one_zpow]
 
 omit [Finite Ω] in
 private theorem sup_zpowers_of_not_mem {H M : Subgroup Ω} {ε : Ω}
@@ -79,7 +56,7 @@ private theorem sup_zpowers_of_not_mem {H M : Subgroup Ω} {ε : Ω}
       rintro ⟨j, rfl⟩
       apply hne
       rw [zpow_mul, show ((3 : ℕ) : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, hε3, one_zpow]
-    exact hεM (mem_of_zpow_mem Nat.prime_three hε3 hk hnM)
+    exact hεM (SignalizerFunctorTheorem.McBride.Near.Sec6Gen.mem_of_zpow_mem Nat.prime_three hε3 hk hnM)
   have hε1 : ε ≠ 1 := fun h => hεM (h ▸ M.one_mem)
   have hord : orderOf ε = 3 := orderOf_eq_prime hε3 hε1
   refine ⟨?_, le_antisymm ?_ (le_inf le_sup_left hHM)⟩
@@ -148,7 +125,7 @@ theorem genStep3On_holds {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCompQuasiO
     intro x hx
     have hxM : x ∈ Subgroup.normalizer
         ((S ⊓ Subgroup.centralizer ({d} : Set Ω) : Subgroup Ω) : Set Ω) := by
-      refine mem_normalizer_inf ?_ (Subgroup.le_normalizer
+      refine i183_mem_normalizer_inf ?_ (Subgroup.le_normalizer
         (Subgroup.mem_centralizer_singleton_iff.2 (hB'el.comm hx hdB')))
       rw [Subgroup.normalizer_eq_top_iff.2 H.normal]
       exact Subgroup.mem_top x
@@ -247,12 +224,12 @@ theorem genStep3On_holds {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCompQuasiO
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
     exact ((Commute.zpow_right (hcommOf k hK a ha) n)).eq
   have hH₁el : IsElemAbelian 3 H₁ :=
-    IsElemAbelian.sup_of_commute hCel (isElemAbelian_zpowers (hε3 0)) (hcommZ 0 (hCJ 0))
+    IsElemAbelian.sup_of_commute hCel (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers (hε3 0)) (hcommZ 0 (hCJ 0))
   have hH₂el : IsElemAbelian 3 H₂ :=
-    IsElemAbelian.sup_of_commute hH₁el (isElemAbelian_zpowers (hε3 1))
+    IsElemAbelian.sup_of_commute hH₁el (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers (hε3 1))
       (hcommZ 1 (hH₁C 1 h01.symm))
   have hH₃el : IsElemAbelian 3 H₃ :=
-    IsElemAbelian.sup_of_commute hH₂el (isElemAbelian_zpowers (hε3 2)) (hcommZ 2 hH₂C)
+    IsElemAbelian.sup_of_commute hH₂el (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers (hε3 2)) (hcommZ 2 hH₂C)
   have hdC : d ∈ C := by
     refine ⟨hdB', Subgroup.mem_centralizer_iff.2 fun j hj => ?_⟩
     exact Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hj).2
@@ -284,7 +261,7 @@ theorem genStep3On_holds {Q : TauCeti.LieTypeIndex → Prop} (h2 : GenCompQuasiO
     rw [hc₃, hc₂, hc₁]
     ring
   have hcent : H₃ ⊓ centModSubgroup 3 S = B' ⊓ centModSubgroup 3 S := by
-    rw [centModSubgroup_eq_of_genHyp H]
+    rw [GenHyp.centModSubgroup_eq H]
     have hSJ : ∀ k, Subgroup.centralizer (S : Set Ω) ≤ Subgroup.centralizer (Jk k : Set Ω) :=
       fun k => Subgroup.centralizer_le ((hcompM _ (hlbp k)).1.trans inf_le_left)
     apply le_antisymm

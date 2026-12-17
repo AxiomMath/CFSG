@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.LinUnit.LUDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinGL
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -19,7 +20,7 @@ theorem glFactor_component_model {K : Type} [Field K] [Finite K] {p f : ℕ} (hp
     (hρc : IsComponent ρ.range) : 2 ≤ t ∧ CentralModel p .PSL t f M := by
   by_cases hsmall : t = 1 ∨ t = 2 ∧ (Nat.card K = 2 ∨ Nat.card K = 3)
   · have := CatalogueBGeneralLinear.generalLinear_small_solvable t K hsmall
-    exact absurd hρc (OddInner.not_isComponent_of_isSolvable _)
+    exact absurd hρc (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable _)
   obtain ⟨ht2, -, h23⟩ := CatalogueBGeneralLinear.retained_parameters t K ht hsmall
   exact ⟨ht2, (centralModel_GL_component_two_le hp hp2 hf hK ht2 h23 hρc).of_mulEquiv
     (MonoidHom.ofInjective hρi)⟩
@@ -63,7 +64,7 @@ theorem glCentralizer_modelIn {n : ℕ} {K : Type} [Field K] [Finite K] {p f : �
     rw [Fintype.card_fin] at hmd
     set m := CatalogueBProjectiveQuadratic.matrixDimension A lambda hsq
     have hE : Nat.card (CatalogueBProjectiveQuadratic.extension lambda.val) = p ^ (2 * f) := by
-      rw [OddInner.card_extension, hK, ← pow_mul, mul_comm]
+      rw [HarrisLit.T1.P51Q.card_quadExt, hK, ← pow_mul, mul_comm]
     refine modelIn_of_component_equiv
       (CatalogueBProjectiveQuadratic.matrixCentralizerQuadraticEquiv A lambda hsq)
       (fun N hN => ?_) hM
@@ -71,10 +72,10 @@ theorem glCentralizer_modelIn {n : ℕ} {K : Type} [Field K] [Finite K] {p f : �
       by_contra h1
       have := CatalogueBGeneralLinear.generalLinear_small_solvable m
         (CatalogueBProjectiveQuadratic.extension lambda.val) (Or.inl (by omega))
-      exact OddInner.not_isComponent_of_isSolvable N hN
+      exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable N hN
     have hE9 : 9 ≤ p ^ (2 * f) := by
       rw [pow_mul']
-      exact Nat.pow_le_pow_left (OddInner.three_le_pow hp hp2 hf) 2
+      exact Nat.pow_le_pow_left (three_le_prime_pow hp hp2 hf) 2
     exact ⟨.PSL, m, 2 * f, Or.inr ⟨⟨m, by omega⟩, by rw [show n / 2 = m by omega]⟩,
       centralModel_GL_component_two_le hp hp2 (by omega) hE hm2 (Or.inr (by omega)) hN⟩
 

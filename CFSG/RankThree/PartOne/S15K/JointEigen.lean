@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Eigenspace.Pi
 public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Mathlib.LinearAlgebra.Eigenspace.Basic
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.RankThree.PartOne.S15K
 open Polynomial Module
 
 variable {E W : Type*} [Field E] [AddCommGroup W] [Module E W]
-
-theorem ker_aeval_X_sub_C (T : Module.End E W) (a : E) :
-    LinearMap.ker (aeval T (X - C a : E[X])) = T.eigenspace a := by
-  ext w
-  rw [LinearMap.mem_ker, Module.End.mem_eigenspace_iff]
-  simp [sub_eq_zero, Algebra.algebraMap_eq_smul_one]
 
 theorem iSup_ker_prod_aeval (T : Module.End E W) (s : Finset E) :
     LinearMap.ker (aeval T (∏ μ ∈ s, (X - C μ) : E[X])) = ⨆ μ ∈ s, T.eigenspace μ := by

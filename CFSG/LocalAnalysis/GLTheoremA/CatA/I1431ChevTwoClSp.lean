@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClBase
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxSymplectic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -40,8 +42,8 @@ theorem false_of_B_three (hLO : CFSG.HardMathSupport.Solomon.Coordinator.LieOrde
     rw [hLO ⟨.B 3 q, hv⟩ S ⟨e⟩]
     exact (congrArg (orderBC 3) hq).trans sp_orderBC_three_two
   have hmodel := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even 3 q hv
-    (cl_primePower_card_two hq).1 (le_refl 3) e
-  exact false_of_pumpup_of_inner (cl_center_eq_bot_of_simple hn) hP
+    (primePower_card_two hq).1 (le_refl 3) e
+  exact false_of_pumpup_of_inner (center_eq_bot_of_nonabelian hn) hP
     (sp_mem_inner_of_statedModel hmodel hα hP.1) (by rw [hcard]; norm_num)
 
 end CFSG.LocalAnalysis.GLTheoremA.I1431C2

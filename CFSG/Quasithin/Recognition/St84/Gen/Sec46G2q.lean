@@ -15,6 +15,9 @@ import CFSG.CGT.Timmesfeld75.NodeAux
 import CFSG.Quasithin.Recognition.St84.Sec6QQuot
 import CFSG.Quasithin.Recognition.St84.RelCentMap
 public import CFSG.Quasithin.Recognition.St84.Gen.Sec6LeafGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -72,8 +75,8 @@ theorem CaseAGen.card_Q0_inf_Q1 (A : X.CaseAGen) :
     ((X.Q_le_Gi_adj 1).trans inf_le_left).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0))
   have hprod :=
-    CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.card_sup_mul_card_inf_of_le_normalizer
-      (L := X.Q 0) (E := X.Q 1) hQ1NQ0
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+      (A := X.Q 0) (B := X.Q 1) hQ1NQ0
   have hsup : X.Q 0 ⊔ X.Q 1 = X.S := (sup_comm _ _).trans (s46g2q_sup_Q0_Q1 A)
   rw [hsup, A.card_S, A.card_Q1, A.card_Q0] at hprod
   have hmain : 2 ^ (3 * X.n 0 + 3 * X.n 1) * Nat.card ↥(X.Q 0 ⊓ X.Q 1) =
@@ -101,8 +104,8 @@ private theorem s46g2q_card_A1 (A : X.CaseAGen) :
   have hZcard : Nat.card ↥(X.Z 1) = 2 ^ (2 * X.n 1) := by
     rw [← Subgroup.relIndex_bot_left, A.natZ1.index]
   have hprod :=
-    CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.card_sup_mul_card_inf_of_le_normalizer
-      (L := X.Z 1) (E := X.Q 1 ⊓ Subgroup.centralizer (X.Ki 1 : Set G)) hDZ
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+      (A := X.Z 1) (B := X.Q 1 ⊓ Subgroup.centralizer (X.Ki 1 : Set G)) hDZ
   rw [inf_comm (X.Z 1) (X.Q 1 ⊓ Subgroup.centralizer (X.Ki 1 : Set G)), A.D_inf,
     Subgroup.card_bot, mul_one] at hprod
   have hsup : (X.Q 0 ⊓ X.Q 2) =
@@ -150,7 +153,7 @@ private theorem s46g2q_Q0Q0_le_A1 (A : X.CaseAGen) :
     have hz' : z ∈ centerOf (X.L 0) := A.Z0_eq ▸ hzZ
     obtain ⟨-, hzc⟩ := Subgroup.mem_inf.mp hz'
     have hQ1L0 : X.Q 1 ≤ X.L 0 :=
-      le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1))
+      le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1))
         ((X.Q_le_Gi_adj 1).trans inf_le_left)
     have hzcenter : z ∈ centerOf (X.Q 1) := by
       refine Subgroup.mem_inf.mpr ⟨hzQ, Subgroup.mem_centralizer_iff.mpr ?_⟩
@@ -296,7 +299,7 @@ theorem CaseAGen.natQuot_W1 (A : X.CaseAGen) (hn : X.n 1 = X.n 0) :
     le_inf ((X.L_le_Gi 1).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 1)))
       ((X.L_le_Gi 1).trans A.normal_A1)
   exact natQuot_of_isNatSecOf hFcard hα hker' A.sec_W1.1
-    (le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) (X.Q_le_Gi 1)) hL
+    (le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Q_le_Gi 1)) hL
     (s46g2q_isNatSecOf A hn hFcard hα hker')
 
 theorem CaseAGen.special_Q1 (A : X.CaseAGen) (hn : X.n 1 = X.n 0) :
@@ -305,10 +308,10 @@ theorem CaseAGen.special_Q1 (A : X.CaseAGen) (hn : X.n 1 = X.n 0) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite ↥(X.Q 1) :=
     finite_of_le_stabilizer X.hyp (H := X.Q 1) (X.Q_le_Gi 1)
-  have hQ1p : IsPGroup 2 (X.Q 1) := pCoreOf_isPGroup' (X.Gi 1)
+  have hQ1p : IsPGroup 2 (X.Q 1) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)
   have : Fact (IsPGroup 2 ↥(X.Q 1)) := ⟨hQ1p⟩
   have hQL : X.Q 1 ≤ X.L 1 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) (X.Q_le_Gi 1)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Q_le_Gi 1)
   have hZA : X.Z 1 ≤ X.Q 0 ⊓ X.Q 2 := by
     rw [A.A1_eq]
     exact le_sup_right

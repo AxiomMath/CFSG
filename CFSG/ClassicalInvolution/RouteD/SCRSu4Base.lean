@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.SCRTwinGenSL4
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -40,39 +41,6 @@ theorem phiU_mem_centralizer_xU (h : Su K p f 2 × Su K p f 2) :
   · simp [negOneSU_comm]
   · simp
 
-theorem sup_centralizer_of_equiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (y₁ y₂ y₃ : G)
-    (h : Subgroup.centralizer ({φ y₁} : Set H) ⊔ Subgroup.centralizer ({φ y₂} : Set H) ⊔
-      Subgroup.centralizer ({φ y₃} : Set H) = ⊤) :
-    Subgroup.centralizer ({y₁} : Set G) ⊔ Subgroup.centralizer ({y₂} : Set G) ⊔
-      Subgroup.centralizer ({y₃} : Set G) = ⊤ := by
-  have key : ∀ y : G, ∀ z ∈ Subgroup.centralizer ({φ y} : Set H),
-      φ.symm z ∈ Subgroup.centralizer ({y} : Set G) := by
-    intro y z hz
-    rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hz
-  set T := Subgroup.centralizer ({y₁} : Set G) ⊔ Subgroup.centralizer ({y₂} : Set G) ⊔
-    Subgroup.centralizer ({y₃} : Set G) with hT
-  rw [eq_top_iff]
-  intro g _
-  have hg : φ g ∈ Subgroup.centralizer ({φ y₁} : Set H) ⊔ Subgroup.centralizer ({φ y₂} : Set H) ⊔
-      Subgroup.centralizer ({φ y₃} : Set H) := by
-    rw [h]
-    exact Subgroup.mem_top _
-  have hle : Subgroup.centralizer ({φ y₁} : Set H) ⊔ Subgroup.centralizer ({φ y₂} : Set H) ⊔
-      Subgroup.centralizer ({φ y₃} : Set H) ≤ T.comap φ.symm.toMonoidHom := by
-    refine sup_le (sup_le ?_ ?_) ?_
-    · intro z hz
-      exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (key y₁ z hz))
-    · intro z hz
-      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (key y₂ z hz))
-    · intro z hz
-      exact Subgroup.mem_sup_right (key y₃ z hz)
-  have := hle hg
-  simpa using this
-
-open CFSG.ClassicalInvolution.RouteD.SCRSL4 (sup_centralizer_conj)
 
 theorem sup_eq_top_of_conj (h h' B B' : Su K p f 2)
     (key : Subgroup.centralizer ({xU K p f} : Set (Su K p f 4)) ⊔
@@ -103,14 +71,5 @@ theorem sup_eq_top_of_conj (h h' B B' : Su K p f 2)
       _ = xU K p f * phiU K p f (B, B') := by rw [e1, e2]
   rw [e1, e2, e3] at hk
   exact hk
-
-theorem conjTr_eq_neg_of_sq (B : Su K p f 2) (hB : suMat B * suMat B = -1) :
-    conjTr (unitaryInvolution K p f) (suMat B) = -suMat B := by
-  have h1 : conjTr (unitaryInvolution K p f) (suMat B) * suMat B = 1 := B.2.2
-  calc conjTr (unitaryInvolution K p f) (suMat B) =
-      conjTr (unitaryInvolution K p f) (suMat B) * (suMat B * suMat B) * (-1) := by
-        rw [hB]; simp
-    _ = -suMat B := by
-        rw [← Matrix.mul_assoc, h1, Matrix.one_mul, mul_neg_one]
 
 end CFSG.ClassicalInvolution.RouteD.SCRSu4

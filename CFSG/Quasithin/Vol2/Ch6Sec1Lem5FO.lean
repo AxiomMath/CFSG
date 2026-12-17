@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FN
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -92,7 +94,7 @@ theorem false_of_case1_sl3_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  have hK4 := exists_finset_four_ch615 h4
+  have hK4 := exists_finset_four h4
   have hcard : 60480 ≤ Nat.card (quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) := by
     rw [Nat.card_congr e'.toEquiv]
     exact card_sl3_ge_ch615 h4
@@ -131,10 +133,10 @@ theorem false_of_case1_sl2_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hK4 := exists_finset_four_ch615 h4
+  have hK4 := exists_finset_four h4
   have hcard : Nat.card (quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H)))) =
       2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-    rw [Nat.card_congr e'.toEquiv, card_sl2_field_ch615, hK]
+    rw [Nat.card_congr e'.toEquiv, card_specialLinear_two, hK]
   obtain ⟨hd1, hd2⟩ := not_dvd_card_sl2_ch615 hm
   have hJ := genFitting_eq_ch615 h1 (hcard ▸ hd1) (hcard ▸ hd2)
   have hB := borelFacts_of_mulEquiv_ch615 e' (not_isSolvable_sl2_ch615 hK4)

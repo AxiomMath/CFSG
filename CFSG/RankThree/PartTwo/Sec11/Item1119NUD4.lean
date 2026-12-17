@@ -51,7 +51,7 @@ theorem numFamD4 : NumFamD4 := by
   have hcent : Function.Injective (MulAut.conj : Z →* MulAut Z) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro x hx
-    have h1 := KS11Lie3Proof.mem_center_of_conj_eq_one (MonoidHom.mem_ker.mp hx)
+    have h1 := ii4_mem_center_of_conj_eq_one (MonoidHom.mem_ker.mp hx)
     rw [hcen, Subgroup.mem_bot] at h1
     exact Subgroup.mem_bot.mpr h1
   have hz3' : z ^ 3 = 1 := hcent (by rw [map_pow, hz3, map_one])

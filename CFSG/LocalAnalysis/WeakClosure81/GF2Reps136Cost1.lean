@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136Sec
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139BetaE1
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139McL
 import CFSG.Quasithin.Background.B5Sec
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,26 +20,10 @@ open CFSG.LocalAnalysis.WeakClosure81.GF2Reps139
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w1369_commSub_map_conj (A : Subgroup (MulAut W)) (φ : MulAut W) :
-    commSub (⊤ : Subgroup W) (A.map (MulAut.conj φ).toMonoidHom) =
-      (commSub (⊤ : Subgroup W) A).map φ.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨y, ⟨x, hx, rfl⟩, w, -, rfl⟩
-    refine ⟨x (φ⁻¹ w) * (φ⁻¹ w)⁻¹, ⟨x, hx, φ⁻¹ w, Subgroup.mem_top _, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-  · rintro ⟨d, ⟨x, hx, w, -, rfl⟩, rfl⟩
-    refine ⟨φ * x * φ⁻¹, ⟨x, hx, rfl⟩, φ w, Subgroup.mem_top _, ?_⟩
-    simp [MulAut.mul_apply]
-
-omit [Finite W] in
 private theorem w1369_mem_commSub_map_conj {A : Subgroup (MulAut W)} (φ : MulAut W) {u : W}
     (hu : u ∈ commSub (⊤ : Subgroup W) A) :
     φ u ∈ commSub (⊤ : Subgroup W) (A.map (MulAut.conj φ).toMonoidHom) := by
-  rw [w1369_commSub_map_conj A φ]
+  rw [w1369_commSub_top_map_conj A φ]
   exact ⟨u, hu, rfl⟩
 
 private theorem w1369_rk_commSub_zpowers_conj {M : Type} [CommGroup M] [Finite M]
@@ -49,7 +34,7 @@ private theorem w1369_rk_commSub_zpowers_conj {M : Type} [CommGroup M] [Finite M
       (Subgroup.zpowers d).map (MulAut.conj k).toMonoidHom := by
     rw [← MulAut.conj_apply k d, MonoidHom.map_zpowers]
     rfl
-  rw [hzp, w1369_commSub_map_conj]
+  rw [hzp, w1369_commSub_top_map_conj]
   unfold rk
   rw [Subgroup.card_map_of_injective (f := k.toMonoidHom) k.injective]
 
@@ -62,14 +47,6 @@ private theorem w1369_inducesTransvection_conj {M : Type} [CommGroup M] [Finite 
     exact Iff.rfl
   · exact (w1369_rk_commSub_zpowers_conj k d).trans hd.2
 
-private theorem w1369_mem_stabSub_of_forall_mem {U : Subgroup W} {g : MulAut W}
-    (h : ∀ u ∈ U, g u ∈ U) : g ∈ stabSub U := by
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hgu => by
-    have h' := inv_mem_of_forall_mem g h (g u) hgu
-    simpa using h', h u⟩
-
 private theorem w1369_secHom_eq_secAut {A : Subgroup (MulAut W)} {U Z : Subgroup W}
     (hAU : A ≤ stabSub U) (hAZ : A ≤ stabSub Z) (a : ↥A)
     (hU : ∀ u ∈ U, (a : MulAut W) u ∈ U) (hZ : ∀ z ∈ Z, (a : MulAut W) z ∈ Z) :
@@ -79,66 +56,6 @@ private theorem w1369_secHom_eq_secAut {A : Subgroup (MulAut W)} {U Z : Subgroup
   induction x using QuotientGroup.induction_on with
   | H u =>
       rw [B5.secHom_mk, secAut_mk]
-
-private theorem w1369_index_sup_zpowers_le_two {A : Type*} [Group A] [Finite A] {K : Subgroup A}
-    {e : A} (he2 : e ^ 2 = 1) (hN : Subgroup.zpowers e ≤ Subgroup.normalizer (K : Set A)) :
-    (K.subgroupOf (K ⊔ Subgroup.zpowers e)).index ≤ 2 := by
-  classical
-  have hNsub : (K.subgroupOf (K ⊔ Subgroup.zpowers e)).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (sup_le Subgroup.le_normalizer hN)
-  have htop : (K.subgroupOf (K ⊔ Subgroup.zpowers e)) ⊔
-      (Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup (le_sup_left : K ≤ K ⊔ Subgroup.zpowers e)
-      (le_sup_right : Subgroup.zpowers e ≤ K ⊔ Subgroup.zpowers e), Subgroup.subgroupOf_self]
-  have hindex_eq : (K.subgroupOf (K ⊔ Subgroup.zpowers e)).index =
-      (K.subgroupOf (K ⊔ Subgroup.zpowers e)).relIndex
-        ((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e)) := by
-    rw [← Subgroup.relIndex_top_right (H := K.subgroupOf (K ⊔ Subgroup.zpowers e))]
-    rw [← htop, Subgroup.relIndex_sup_left]
-  rw [hindex_eq]
-  have hbound : (K.subgroupOf (K ⊔ Subgroup.zpowers e)).relIndex
-      ((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e)) ≤
-      Nat.card ↥((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e)) := by
-    have h := Subgroup.relIndex_mul_card
-      (K.subgroupOf (K ⊔ Subgroup.zpowers e))
-      ((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e))
-    have hpos : 0 < Nat.card ↥((K.subgroupOf (K ⊔ Subgroup.zpowers e)) ⊓
-        ((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e))) := Nat.card_pos
-    nlinarith [h, hpos]
-  refine hbound.trans ?_
-  have hcard_le : Nat.card ↥((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e)) ≤
-      Nat.card ↥(Subgroup.zpowers e) := by
-    refine Nat.card_le_card_of_injective
-      (fun z : ↥((Subgroup.zpowers e).subgroupOf (K ⊔ Subgroup.zpowers e)) =>
-        (⟨((z.1 : ↥(K ⊔ Subgroup.zpowers e)) : A), z.2⟩ : ↥(Subgroup.zpowers e))) ?_
-    intro z w h
-    have h' : (z.1 : A) = (w.1 : A) :=
-      congrArg (fun t : ↥(Subgroup.zpowers e) => (t : A)) h
-    exact Subtype.ext (Subtype.ext h')
-  have hcard_e : Nat.card ↥(Subgroup.zpowers e) ≤ 2 := by
-    rw [Nat.card_zpowers]
-    exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_iff_pow_eq_one.mpr he2)
-  exact hcard_le.trans hcard_e
-
-private theorem w1369_commutator_eq_self_of_isQuasisimple {G : Type*} [Group G] {L : Subgroup G}
-    (h : CFSG.IsQuasisimple ↥L) : ⁅L, L⁆ = L := by
-  have h1 : (commutator ↥L).map L.subtype = ⁅L, L⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  rw [h.1.commutator_eq_top] at h1
-  rw [← h1, Subgroup.map_top, Subgroup.range_subtype]
-
-private theorem w1369_ne_bot_of_isQuasisimple {G : Type*} [Group G] {K : Subgroup G}
-    (h : CFSG.IsQuasisimple ↥K) : K ≠ ⊥ := by
-  intro hbot
-  have : Nontrivial (↥K ⧸ Subgroup.center ↥K) := h.2.1.toNontrivial
-  have hsurj : Function.Surjective (QuotientGroup.mk' (Subgroup.center ↥K)) :=
-    QuotientGroup.mk'_surjective _
-  have hnt : Nontrivial ↥K := hsurj.nontrivial
-  have hsub : Subsingleton ↥K := by
-    rw [hbot]
-    exact ⟨fun a b => Subtype.ext (by
-      rw [Subgroup.mem_bot.mp a.2, Subgroup.mem_bot.mp b.2])⟩
-  exact (not_nontrivial_iff_subsingleton.mpr hsub) hnt
 
 theorem cost_one_summand (hw2 : ∀ w : W, w ^ 2 = 1)
     {Y : Subgroup (MulAut W)} {t : MulAut W} {L : Subgroup (MulAut W)} (c : Ctx136 Y t L)
@@ -169,7 +86,7 @@ theorem cost_one_summand (hw2 : ∀ w : W, w ^ 2 = 1)
   have hStabL : StabPair L J (Cd L) :=
     fun l hl => ⟨hJ.2.1 l hl, hJ.2.2.1 l hl⟩
   have htStab : t ∈ stabSub (Cd L) :=
-    w1369_mem_stabSub_of_forall_mem htC
+    Quasithin.suz_field_stab htC
   have hStabT : StabPair (Subgroup.zpowers t) J (Cd L) := by
     intro a ha
     refine ⟨hJt a ha, fun z hz => ?_⟩
@@ -180,7 +97,7 @@ theorem cost_one_summand (hw2 : ∀ w : W, w ^ 2 = 1)
     have h := pow_orderOf_eq_one t
     rwa [c.std.t2] at h
   have hAU : Subgroup.zpowers t ≤ stabSub J :=
-    Subgroup.zpowers_le.mpr (w1369_mem_stabSub_of_forall_mem hJt')
+    Subgroup.zpowers_le.mpr (Quasithin.suz_field_stab hJt')
   have hAZ : Subgroup.zpowers t ≤ stabSub (Cd L) := Subgroup.zpowers_le.mpr htStab
   have htb_eq : tb = B5.secHom (Subgroup.zpowers t) hAU hAZ
       ⟨t, Subgroup.mem_zpowers t⟩ := by
@@ -213,8 +130,8 @@ theorem cost_one_summand (hw2 : ∀ w : W, w ^ 2 = 1)
   have hq : IsQuasisimple ↥(secSub J (Cd L) L) :=
     isQuasisimple_secSub hStabL (B1Red.isQuasisimple_of_open c.comp.2.2) hnt
   have hperf : ⁅secSub J (Cd L) L, secSub J (Cd L) L⁆ = secSub J (Cd L) L :=
-    w1369_commutator_eq_self_of_isQuasisimple hq
-  have hK1 : secSub J (Cd L) L ≠ ⊥ := w1369_ne_bot_of_isQuasisimple hq
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
+  have hK1 : secSub J (Cd L) L ≠ ⊥ := RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
   have hdN : (secSub J (Cd L) L).map (MulAut.conj tb).toMonoidHom = secSub J (Cd L) L := by
     dsimp only [tb]
     rw [secSub_map_conj hStabL hJt' htC, hmapL]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Smith1979.W4AsE11Five
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaCases
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -76,12 +78,12 @@ theorem centralizer_eq_bot_or_card_eq_three_not_plus (H : Hyp4 S g) (hNo : NoA2 
       have hli : LinearIndependent (ZMod 2) ![aV ht, b] := by
         rw [LinearIndependent.pair_iff]
         intro s u hsu
-        rcases zmod2_eq_zero_or_eq_one s with rfl | rfl
-        · rcases zmod2_eq_zero_or_eq_one u with rfl | rfl
+        rcases A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl
+        · rcases A2Mod.zmodTwo_eq_zero_or_one u with rfl | rfl
           · exact ⟨rfl, rfl⟩
           · simp only [zero_smul, one_smul, zero_add] at hsu
             exact absurd (by rw [hsu]; exact Submodule.zero_mem _) hb_not
-        · rcases zmod2_eq_zero_or_eq_one u with rfl | rfl
+        · rcases A2Mod.zmodTwo_eq_zero_or_one u with rfl | rfl
           · simp only [one_smul, zero_smul, add_zero] at hsu
             exact absurd hsu (by simpa using aV_ne_zero H ht)
           · simp only [one_smul] at hsu
@@ -100,8 +102,8 @@ theorem centralizer_eq_bot_or_card_eq_three_not_plus (H : Hyp4 S g) (hNo : NoA2 
     ·
       intro v hv hv0
       obtain ⟨s, u, rfl⟩ := Submodule.mem_span_pair.mp hv
-      rcases zmod2_eq_zero_or_eq_one s with rfl | rfl <;>
-        rcases zmod2_eq_zero_or_eq_one u with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl <;>
+        rcases A2Mod.zmodTwo_eq_zero_or_one u with rfl | rfl
       · simp only [zero_smul, add_zero] at hv0
         exact False.elim (hv0 rfl)
       · simpa using hb_orbit

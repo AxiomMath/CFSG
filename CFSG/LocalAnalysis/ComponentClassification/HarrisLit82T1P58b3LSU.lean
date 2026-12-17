@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LConfig
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCU
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_13
 
 public noncomputable section
 
@@ -16,13 +17,6 @@ open scoped MatrixGroups
 namespace P58b3L
 
 variable {K : Type} [Field K] {n : ℕ}
-
-theorem two_ne_zero_of_three (h : UnitaryFieldData 3 1 K) : (2 : K) ≠ 0 := by
-  have := h.charP
-  intro e
-  have e' : ((2 : ℕ) : K) = 0 := by exact_mod_cast e
-  rw [CharP.cast_eq_zero_iff K 3] at e'
-  norm_num at e'
 
 theorem exists_scalar_of_projH {p f : ℕ} {z : StatedSU n (p ^ f) K}
     (hz : projH (StatedSU n (p ^ f) K) z = 1) :
@@ -102,7 +96,7 @@ theorem false_of_su_block {X : Type} [Group X] [Finite X] (α : StatedSU n (3 ^ 
   have := hu.finite
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have := hu.charP
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_three hu
+  have h2 : (2 : K) ≠ 0 := OddStandard.SmallF3.Omega.two_ne_zero_of_unitaryFieldData hu
   have hn3 : 3 ≤ n := h3I.trans ((Finset.card_le_univ I).trans_eq (Fintype.card_fin n))
   have hker : α.ker ≤ center (StatedSU n (3 ^ 1) K) := by
     intro y hy
@@ -128,7 +122,7 @@ theorem false_of_su_block {X : Type} [Group X] [Finite X] (α : StatedSU n (3 ^ 
     · rw [← Units.val_mul, ← Subgroup.coe_mul, inv_mul_cancel, Subgroup.coe_one, Units.val_one]
     · rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul]
   have hQc : Open.IsComponentOf (uBlock 3 1 K I) (ClassicalInvolution.Balance.fixedGroup δ) :=
-    ⟨hQF, ClassicalInvolution.isSubnormal_of_normal_subgroupOf hQF hQn,
+    ⟨hQF, Quasithin.A3.subnormal_of_normal hQF hQn,
       ⟨hq.1.commutator_eq_top, hq.2.1⟩⟩
   have hδ' : ∀ y : StatedSU n (3 ^ 1) K, t * α (1 * y * 1⁻¹) * t⁻¹ = α (1 * δ y * 1⁻¹) := by
     intro y
@@ -196,7 +190,7 @@ theorem false_of_su_block {X : Type} [Group X] [Finite X] (α : StatedSU n (3 ^ 
       rw [MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
       exact h5
     have h6 := lift_eq_of_commutator_eq (MulAut.conj y).toMonoidHom hψ
-      (Burgoyne.PSL.commutator_eq_self_of_isQuasisimple hq) hfix hg
+      (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq) hfix hg
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h6
     exact mul_inv_eq_iff_eq_mul.mp h6
   have hmat : ∀ y : StatedSU n (3 ^ 1) K, α y ∈ Q → ∀ g ∈ uBlock 3 1 K I,
@@ -274,7 +268,7 @@ theorem exists_sign_lift {X : Type} [Group X] (hn : 1 ≤ n) (α : StatedSU n (3
   have := hu.finite
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have := hu.charP
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_three hu
+  have h2 : (2 : K) ≠ 0 := OddStandard.SmallF3.Omega.two_ne_zero_of_unitaryFieldData hu
   have hbar : ∀ x : K, hu.bar x = x ^ 3 := fun x => by rw [hu.bar_apply, pow_one]
   have hfour : ∀ (z : StatedSU n (3 ^ 1) K) (ω : K),
       ((z : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = ω • 1 → ω ^ 4 = 1 := by

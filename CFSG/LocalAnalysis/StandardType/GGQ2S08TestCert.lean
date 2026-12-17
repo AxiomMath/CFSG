@@ -270,7 +270,7 @@ theorem TestHyp.false_of_tvB (hT : TestHyp W x₀ A M) {alph : List (Vn n × Vn 
   obtain ⟨⟨⟨hc, ha⟩, hac⟩, hbasis⟩ := hB
   have hlin : (wLin alph T).toLinearMap = transvLin c a := by
     refine (Pi.basisFun (ZMod 3) (Fin n)).ext fun j => ?_
-    rw [Pi.basisFun_apply, LinearEquiv.coe_coe, wLin_apply hA]
+    rw [Pi.basisFun_apply, LinearEquiv.coe_toLinearMap, wLin_apply hA]
     exact hbasis j (List.mem_finRange j)
   refine hT.noTransv _ (wLin_mem halph T) ⟨c, a, hc, ha, hac, fun v => ?_⟩
   exact congrArg (fun F : Vn n →ₗ[ZMod 3] Vn n => F v) hlin

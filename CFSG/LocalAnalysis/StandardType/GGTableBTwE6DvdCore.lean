@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDesc
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -55,22 +56,13 @@ theorem comap_conj_facts {p : ℕ} (hZ : Subgroup.center R = ⊥) {E : Subgroup 
     (hE : IsElemAbelian p E) :
     IsElemAbelian p (E.comap MulAut.conj) ∧ Nat.card (E.comap MulAut.conj) =
       Nat.card (E ⊓ (MulAut.conj : R →* MulAut R).range : Subgroup (MulAut R)) := by
-  have hinj := mulAut_conj_injective hZ
+  have hinj := conj_injective_of_center_bot hZ
   refine ⟨⟨⟨⟨fun a b => Subtype.ext (hinj ?_)⟩⟩, fun x hx => hinj ?_⟩, ?_⟩
   · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
     exact TableB.IsElemAbelian.comm hE a.2 b.2
   · rw [map_pow, map_one]
     exact hE.2 _ hx
   · rw [← Subgroup.card_map_of_injective hinj, Subgroup.map_comap_eq, inf_comm]
-
-theorem apply_eq_of_commute (hZ : Subgroup.center R = ⊥) {τ : MulAut R} {b : R}
-    (hc : τ * MulAut.conj b = MulAut.conj b * τ) : τ b = b := by
-  apply mulAut_conj_injective hZ
-  refine MulEquiv.ext fun x => ?_
-  have e := congrArg (fun φ : MulAut R => φ (τ⁻¹ x)) hc
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self] at e
-  rw [MulAut.conj_apply, MulAut.conj_apply]
-  exact e
 
 theorem ggBstarBoundInnR_of_centInv [Finite R] {p : ℕ} (hp : p.Prime) {I : Set (MulAut R)}
     (hZ : Subgroup.center R = ⊥) (hO : GGOutdiagPrime p R I)
@@ -110,7 +102,7 @@ theorem ggBstarBoundInnR_of_centInv [Finite R] {p : ℕ} (hp : p.Prime) {I : Set
     omega
   have hτp : τ ^ p = 1 := hEh.2 τ hτ
   have hfix : ∀ a ∈ Eh.comap MulAut.conj, τ a = a := fun a ha =>
-    apply_eq_of_commute hZ (TableB.IsElemAbelian.comm hEh hτ ha)
+    apply_eq_of_commute_conj hZ (TableB.IsElemAbelian.comm hEh hτ ha)
   obtain ⟨V, hV1, hV2, hVB⟩ := hV
   obtain ⟨u, hu1, hu2, hτu, hub⟩ := hC τ hτI hτp _ _ hA hA6 hfix (Subgroup.comap_mono hle) hB5
     ⟨V, hV1, hV2, fun b hb v hv => by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXEasyModelTw
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXEasyInner
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXA5
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 
@@ -36,13 +37,13 @@ theorem t263SelWP_of_model {Q : ℕ → TauCeti.CFSGIndex → Prop}
   obtain ⟨T, _, _, ⟨e⟩, hTsel⟩ := hmod p hp hp2 _ hcat
   have hin : InducesInnerMod p S x := hinn p hp hp2 Ω S x hSn hSq hSp hcat hxp hInn
   obtain ⟨-, -, hPT'⟩ :=
-    norm_data_dx hSn (fun a ha b hb => isElemAbelian_commute hBel ha hb) hB₀B hxB₀ hBT'
+    norm_data_dx hSn (fun a ha b hb => RankThreeUC.S15.tiPair_comm hBel ha hb) hB₀B hxB₀ hBT'
   have hS₁x : (⁅B₀, T' ⊓ Subgroup.centralizer ({x} : Set Ω)⁆ : Subgroup Ω) ≤
       Subgroup.centralizer ({x} : Set Ω) := by
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂
     have h1 : g₁ ∈ Subgroup.centralizer ({x} : Set Ω) :=
-      Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hBel (hB₀B hg₁) hxB)
+      Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hBel (hB₀B hg₁) hxB)
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem h1 hg₂.2) (inv_mem h1)) (inv_mem hg₂.2)
   have hS₁S : (⁅B₀, T' ⊓ Subgroup.centralizer ({x} : Set Ω)⁆ : Subgroup Ω) ≤

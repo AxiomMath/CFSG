@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.RankTwo
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeLinear
 public import CFSG.GH74.GLS.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -61,7 +63,7 @@ theorem GL_central_of_sq_det {r : ℕ} [hr : Fact r.Prime] (hr2 : r ≠ 2) {n : 
     have h2 : (g : Matrix (Fin 2) (Fin 2) (ZMod r)).det = 1 := by
       have := congrArg (fun u : (ZMod r)ˣ => (u : ZMod r)) hdet
       simpa [Matrix.GeneralLinearGroup.val_det_apply] using this
-    rcases eq_one_or_neg_one_of_sq_eq_one (two_ne_zero_zmod hr2) h2 h1 with h3 | h3
+    rcases eq_one_or_neg_one_of_sq_eq_one (two_ne_zero_of_ne_two hr2) h2 h1 with h3 | h3
     · have : g = 1 := Units.ext h3
       rw [this]
       simp

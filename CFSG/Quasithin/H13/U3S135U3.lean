@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3S135Gen
 public import CFSG.Quasithin.H13.U3L15U
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +43,7 @@ theorem u3_g1_not_le
     exact absurd hz2 (by norm_num)
   intro hle
   apply u3_centralizer_not_le h1332 h12213 hH hU3 hV hF hzV hz1
-  refine (centralizer_le_normalizer_zpowers z).trans ?_
+  refine (ggCentralizer_le_normalizer_zpowers z).trans ?_
   rw [← hV1]
   exact hle
 

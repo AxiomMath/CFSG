@@ -8,9 +8,7 @@ public import CFSG.RankThree.Classical2.TwistedE6Phi3Centralizer
 import CFSG.LieType.AlgebraicGroups.ConvolutionPoints
 public import CFSG.ClassicalInvolution.Generic.InductionMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.RouteD.MultiModelGlue
 public import CFSG.ClassicalInvolution.RouteD.MultiStarStd
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
@@ -25,6 +23,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieE6E7Triality
 public import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigiditySelfDual
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
 
 public noncomputable section
 
@@ -106,7 +107,7 @@ theorem frameW8_smul_foldr (l : List (Fin 8)) (v : Fin Tag.E8.rank → ℤ) :
   | nil => simp
   | cons a l ih =>
     rw [List.map_cons, List.prod_cons, mul_smul, ih, List.foldr_cons,
-      rootReflection_smul_SL (τ := Tag.E8) (fun γ hγ => iform_self_of_isRoot_E8Fr hγ)
+      rootReflection_smul_SL (τ := Tag.E8) (fun γ hγ => HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hγ)
         (e8Frame_isRoot a)]
 
 theorem frameW8_fold_single : ∀ k : Fin Tag.E8.rank,
@@ -152,14 +153,14 @@ theorem frameCore8_le_frameSpan8 {L : Type} [Field L] [IsAlgClosed L] :
   have hrange : ∀ j : Fin 8, (rootSL2 Tag.E8 L (frameE8Root j)).range ≤ frameSpan8 L := fun j =>
     le_iSup (fun k : Fin 8 => (rootSL2 Tag.E8 L (frameE8Root k)).range) j
   obtain ⟨i, rfl | rfl⟩ := eq_frame_of_mem_kernelRoots hα
-  · exact (le_sup_left.trans (range_rootSL2_of_isRoot (K := L)
+  · exact (le_sup_left.trans (ComponentClassification.ExcSelector.range_rootSL2_eq (K := L)
       (e8Frame_isRoot i)).symm.le).trans (hrange i)
-  · exact (le_sup_right.trans (range_rootSL2_of_isRoot (K := L)
+  · exact (le_sup_right.trans (ComponentClassification.ExcSelector.range_rootSL2_eq (K := L)
       (e8Frame_isRoot i)).symm.le).trans (hrange i)
 
 theorem frameCore8_le_adjointGroup {L : Type} [Field L] :
     frameCore8 L ≤ adjointGroup Tag.E8 L :=
-  sup_le CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+  sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (rootSpan_le_adjointGroup L _)
 
 theorem canonicalRep_mem_frameCore8_of_closure {L : Type} [Field L] {y : WeylGroup Tag.E8}
@@ -196,8 +197,8 @@ theorem canonicalRep_mem_frameCore8_of_closure {L : Type} [Field L] {y : WeylGro
     show canonicalRep (coxeterSystem Tag.E8) L (rootReflection α) ∈ frameCore8 L
     have hn := canonicalRep_rootReflection_mem (τ := Tag.E8) (K := L) hα.1
     have hsub : rootSubgroup Tag.E8 L α ⊔ rootSubgroup Tag.E8 L (-α) ≤ frameCore8 L :=
-      sup_le ((rootSubgroup_le_rootSpan (τ := Tag.E8) (K := L) hα).trans le_sup_right)
-        ((rootSubgroup_le_rootSpan (τ := Tag.E8) (K := L)
+      sup_le ((HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := Tag.E8) (K := L) hα).trans le_sup_right)
+        ((HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := Tag.E8) (K := L)
           (neg_mem_kernelRoots_frameChar8 hα)).trans le_sup_right)
     exact (sup_le le_sup_left hsub) hn
   exact (Subgroup.closure_le R).2 (fun r hr => hgen r hr) hy

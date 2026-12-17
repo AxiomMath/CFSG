@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.AbelCentConfig
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.RefConfig
 public import CFSG.Quasithin.Vol2.KGFactC31HS
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem KConfig.hs_cases
     have h1 : y = 1 := eq_one_of_pow_of_not_dvd hp (by rwa [card_G₀]) ⟨k, hyk⟩
     apply hyt
     rw [h1, one_mul, inv_one, mul_one]
-  rcases prime_dvd_hs hp hp5 hpd with rfl | rfl | rfl
+  rcases primes_HS hp hp5 hpd with rfl | rfl | rfl
   ·
     obtain ⟨s, hs, hU⟩ := orbSub_cases5 ⟨k, hyk⟩ ht2 hyt hcommA
     refine ⟨conjR s hs, Or.inl ?_⟩

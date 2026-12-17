@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux2
 public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryComplements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,28 +14,15 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Lemma212
 
 variable {Γ : Type*} [Group Γ]
 
-theorem mem_map_conj_iff (J : Subgroup Γ) (a x : Γ) :
-    x ∈ J.map (MulAut.conj a).toMonoidHom ↔ a⁻¹ * x * a ∈ J := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-theorem map_conj_map_conj_inv (J : Subgroup Γ) (a : Γ) :
-    (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom = J := by
-  rw [Thm210.map_conj_map_conj, inv_mul_cancel, Thm210.map_conj_one]
-
 theorem map_conj_comm_of_commute (J : Subgroup Γ) {a d : Γ} (h : a * d = d * a) :
     (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj d).toMonoidHom =
       (J.map (MulAut.conj d).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Thm210.map_conj_map_conj, Thm210.map_conj_map_conj, h]
-
-theorem mem_normalizer_iff_map_conj (J : Subgroup Γ) (g : Γ) :
-    g ∈ Subgroup.normalizer (J : Set Γ) ↔ J.map (MulAut.conj g).toMonoidHom = J :=
-  Subgroup.mem_normalizer_iff_map_conj_eq
+  rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, h]
 
 theorem mem_normalizer_map_conj_iff_of_commute {J : Subgroup Γ} {a d : Γ} (h : a * d = d * a) :
     a ∈ Subgroup.normalizer ((J.map (MulAut.conj d).toMonoidHom : Subgroup Γ) : Set Γ) ↔
       a ∈ Subgroup.normalizer (J : Set Γ) := by
-  rw [mem_normalizer_iff_map_conj, mem_normalizer_iff_map_conj, map_conj_comm_of_commute J h.symm]
+  rw [mem_normalizer_iff_map_eq, mem_normalizer_iff_map_eq, map_conj_comm_of_commute J h.symm]
   exact (Subgroup.map_injective (MulAut.conj d).injective).eq_iff
 
 theorem mem_centralizer_map_conj_iff_of_commute {J : Subgroup Γ} {a d : Γ} (h : a * d = d * a) :
@@ -42,7 +32,7 @@ theorem mem_centralizer_map_conj_iff_of_commute {J : Subgroup Γ} {a d : Γ} (h 
   constructor
   · intro hc j hj
     have h1 := hc (d * j * d⁻¹)
-      ((mem_map_conj_iff J d _).mpr (by rwa [show d⁻¹ * (d * j * d⁻¹) * d = j by group]))
+      ((ffTorus_mem_map_conj_iff J d _).mpr (by rwa [show d⁻¹ * (d * j * d⁻¹) * d = j by group]))
     have h2 : j * a = a * j := by
       have h3 : d * (j * a) * d⁻¹ = d * (a * j) * d⁻¹ := by
         calc d * (j * a) * d⁻¹ = (d * j * d⁻¹) * (d * a * d⁻¹) := by group
@@ -78,18 +68,12 @@ theorem orbitClosure_eq_sSup (J A : Subgroup Γ) :
 
 theorem le_normalizer_orbitClosure (J A : Subgroup Γ) :
     A ≤ Subgroup.normalizer (orbitClosure J A : Set Γ) := by
-  refine Thm210.le_normalizer_of_conj_mem fun c hc x hx => ?_
+  refine le_normalizer_of_forall_conj fun c hc x hx => ?_
   have hle : orbitClosure J A ≤ (orbitClosure J A).comap (MulAut.conj c).toMonoidHom := by
     refine orbitClosure_le fun a ha => ?_
-    rw [← Subgroup.map_le_iff_le_comap, Thm210.map_conj_map_conj]
+    rw [← Subgroup.map_le_iff_le_comap, Subgroup.map_conj_map_conj]
     exact map_conj_le_orbitClosure J (mul_mem hc ha)
   simpa using hle hx
-
-theorem orbitClosure_le_of_normalizer {J Y A : Subgroup Γ} (hJY : J ≤ Y)
-    (hAY : A ≤ Subgroup.normalizer (Y : Set Γ)) : orbitClosure J A ≤ Y := by
-  refine orbitClosure_le fun a ha x hx => ?_
-  obtain ⟨j, hj, rfl⟩ := hx
-  exact (Subgroup.mem_normalizer_iff.mp (hAY ha) j).mp (hJY hj)
 
 theorem orbitClosure_map_conj_of_commute (J B : Subgroup Γ) {d : Γ}
     (hd : ∀ b ∈ B, b * d = d * b) :
@@ -105,7 +89,7 @@ theorem map_conj_centralizer_of_commute (B : Subgroup Γ) {d : Γ} (hd : ∀ b �
     (Subgroup.centralizer (B : Set Γ)).map (MulAut.conj d).toMonoidHom =
       Subgroup.centralizer (B : Set Γ) := by
   ext x
-  rw [mem_map_conj_iff, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
+  rw [ffTorus_mem_map_conj_iff, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
   refine forall₂_congr fun b hb => ?_
   have hbd : Commute b d := hd b hb
   have h1 : b * d⁻¹ = d⁻¹ * b := hbd.inv_right.eq
@@ -136,11 +120,11 @@ theorem orbitClosure_map_conj_of_mem (J : Subgroup Γ) {A : Subgroup Γ} {a : Γ
       orbitClosure (J.map (MulAut.conj a).toMonoidHom) A ≤ orbitClosure J A := by
     intro J a ha
     refine orbitClosure_le fun b hb => ?_
-    rw [Thm210.map_conj_map_conj]
+    rw [Subgroup.map_conj_map_conj]
     exact map_conj_le_orbitClosure J (mul_mem hb ha)
   refine le_antisymm (key J ha) ?_
   have := key (J.map (MulAut.conj a).toMonoidHom) (inv_mem ha)
-  rwa [map_conj_map_conj_inv] at this
+  rwa [conj_conj_inv] at this
 
 theorem commute_sSup_sSup {S T₁ T₂ : Set (Subgroup Γ)} {K : Subgroup Γ} (hK : IsDirectProduct S K)
     (hd : Disjoint T₁ T₂) (h₁ : T₁ ⊆ S) (h₂ : T₂ ⊆ S) :
@@ -186,31 +170,9 @@ theorem exists_complement_of_isElemAbelian {p : ℕ} (hp : p.Prime) {A F : Subgr
     rw [this]
     exact Subgroup.mul_mem_sup hx ⟨y, hy, rfl⟩
 
-theorem normalizer_le_normalizer_map_subtype {Y : Subgroup Γ} (P : Subgroup ↥Y)
-    [P.Characteristic] :
-    Subgroup.normalizer (Y : Set Γ) ≤
-      Subgroup.normalizer ((P.map Y.subtype : Subgroup Γ) : Set Γ) := by
-  have key : ∀ {g : Γ}, g ∈ Subgroup.normalizer (Y : Set Γ) → ∀ {x : Γ},
-      x ∈ P.map Y.subtype → g * x * g⁻¹ ∈ P.map Y.subtype := by
-    intro g hg x hx
-    let φ : MulAut ↥Y := Y.normalizerMonoidHom ⟨g, hg⟩
-    have hφ : ∀ t : Y, ((φ t : Y) : Γ) = g * t * g⁻¹ := fun t =>
-      Subgroup.normalizerMonoidHom_apply_apply_coe Y ⟨g, hg⟩ t
-    have hchar : P.map φ.toMonoidHom = P :=
-      Subgroup.characteristic_iff_map_eq.mp inferInstance φ
-    obtain ⟨t, ht, rfl⟩ := hx
-    refine ⟨φ t, ?_, (hφ t).symm ▸ rfl⟩
-    rw [← hchar]
-    exact ⟨t, ht, rfl⟩
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key hg hx, fun hx => ?_⟩
-  simpa [mul_assoc] using key (inv_mem hg) hx
-
 theorem normalizer_le_normalizer_sol (X : Subgroup Γ) [Finite Γ] :
     Subgroup.normalizer (X : Set Γ) ≤ Subgroup.normalizer (sol X : Set Γ) :=
-  normalizer_le_normalizer_map_subtype (CFSG.solvableRadical ↥X)
+  Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.solvableRadical ↥X)
 
 theorem map_conj_mem_of_mem_sup {Ω : Set (Subgroup Γ)} {X Y : Subgroup Γ}
     (hX : ∀ g ∈ X, ∀ J ∈ Ω, J.map (MulAut.conj g).toMonoidHom ∈ Ω)
@@ -227,12 +189,12 @@ theorem map_conj_mem_of_mem_sup {Ω : Set (Subgroup Γ)} {X Y : Subgroup Γ}
     · rcases hx with hx | hx
       · exact ⟨hX x hx J hJ, hX x⁻¹ (inv_mem hx) J hJ⟩
       · exact ⟨hY x hx J hJ, hY x⁻¹ (inv_mem hx) J hJ⟩
-    · rw [inv_one, Thm210.map_conj_one]
+    · rw [inv_one, map_conj_one']
       exact ⟨hJ, hJ⟩
     · refine ⟨?_, ?_⟩
-      · rw [← Thm210.map_conj_map_conj]
+      · rw [← Subgroup.map_conj_map_conj]
         exact (hx _ (hy J hJ).1).1
-      · rw [mul_inv_rev, ← Thm210.map_conj_map_conj]
+      · rw [mul_inv_rev, ← Subgroup.map_conj_map_conj]
         exact (hy _ (hx J hJ).2).2
     · rw [inv_inv]
       exact ⟨(hx J hJ).2, (hx J hJ).1⟩

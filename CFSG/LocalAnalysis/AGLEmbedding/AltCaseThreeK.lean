@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeSporAlt
 public import CFSG.LocalAnalysis.AGLEmbedding.AltAlpha
 import CFSG.LocalAnalysis.AGLEmbedding.AltCaseThreeKAux
 import CFSG.LocalAnalysis.AGLEmbedding.CoverAbelianSylowAux
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -31,20 +32,20 @@ theorem apply_eq_of_mem_closure (e : K ≃* alternatingGroup (Fin n)) {X : Set K
 
 omit [Finite K] in
 theorem notMem_closure_of_forall_apply_eq (e : K ≃* alternatingGroup (Fin n)) {X : Set K} {c : K}
-    (hc : (e c : Perm (Fin n)).support.Nonempty)
-    (hX : ∀ k ∈ X, ∀ b ∈ (e c : Perm (Fin n)).support, (e k : Perm (Fin n)) b = b) :
+    (hc : (e c : Perm (Fin n)).supportFinset.Nonempty)
+    (hX : ∀ k ∈ X, ∀ b ∈ (e c : Perm (Fin n)).supportFinset, (e k : Perm (Fin n)) b = b) :
     c ∉ Subgroup.closure X := fun h => by
   obtain ⟨b, hb⟩ := hc
-  exact Perm.mem_support.mp hb (apply_eq_of_mem_closure e hX h b hb)
+  exact Perm.mem_supportFinset_iff.mp hb (apply_eq_of_mem_closure e hX h b hb)
 
 omit [Finite K] in
 theorem commute_of_disjoint_support (e : K ≃* alternatingGroup (Fin n)) {a b : K}
-    (h : _root_.Disjoint (e a : Perm (Fin n)).support (e b : Perm (Fin n)).support) :
+    (h : _root_.Disjoint (e a : Perm (Fin n)).supportFinset (e b : Perm (Fin n)).supportFinset) :
     Commute a b := by
   apply e.injective
   apply Subtype.ext
   simp only [map_mul, Subgroup.coe_mul]
-  exact (disjoint_iff_disjoint_support.mpr h).commute.eq
+  exact (disjoint_iff_disjoint_supportFinset.mpr h).commute.eq
 
 theorem three_le_pRank_closure (hp : p.Prime) {a b c : K} (hab : Commute a b) (hac : Commute a c)
     (hbc : Commute b c) (hoa : orderOf a = p) (hb : b ^ p = 1) (hc : c ^ p = 1)
@@ -77,10 +78,10 @@ theorem three_le_pRank_closure (hp : p.Prime) {a b c : K} (hab : Commute a b) (h
     rw [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
     exact hpow _ g.2)⟩
   obtain ⟨m, hm⟩ := hP.exists_card_eq
-  have h12 : Subgroup.zpowers a < Subgroup.closure {a, b} := IsConcreteLE.lt_iff_le_and_exists.mpr
+  have h12 : Subgroup.zpowers a < Subgroup.closure {a, b} := lt_iff_le_and_exists_mem_notMem.mpr
     ⟨Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)), b,
       Subgroup.subset_closure (by simp), hb'⟩
-  have h23 : Subgroup.closure {a, b} < E := IsConcreteLE.lt_iff_le_and_exists.mpr
+  have h23 : Subgroup.closure {a, b} < E := lt_iff_le_and_exists_mem_notMem.mpr
     ⟨Subgroup.closure_mono
       (Set.insert_subset_insert (Set.singleton_subset_iff.mpr (Set.mem_insert _ _))), c,
       Subgroup.subset_closure (by simp), hc'⟩
@@ -99,7 +100,7 @@ theorem two_le_pRank_closure_pair (hp : p.Prime) (hp2 : p ≠ 2) {P : Subgroup K
     2 ≤ Open.pRank p (Subgroup.closure {a, b}) := by
   have haF : a ∈ Subgroup.closure ({a, b} : Set K) := Subgroup.subset_closure (by simp)
   have hbF : b ∈ Subgroup.closure ({a, b} : Set K) := Subgroup.subset_closure (by simp)
-  refine two_le_pRank_of_isPGroup_not_isCyclic hp hp2 (hP.to_le ((Subgroup.closure_le _).mpr ?_)) ?_
+  refine LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hp2 (hP.to_le ((Subgroup.closure_le _).mpr ?_)) ?_
   · intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl <;> assumption
@@ -115,12 +116,12 @@ theorem mem_map_weakCore (hp : p.Prime) (hp2 : p ≠ 2) (e : K ≃* alternatingG
     (T : Sylow p K) {a b c : K} (ha : a ∈ (T : Subgroup K)) (hb : b ∈ (T : Subgroup K))
     (hc : c ∈ (T : Subgroup K)) (hoa : orderOf a = p) (hob : orderOf b = p)
     (hoc : orderOf c = p)
-    (hab : _root_.Disjoint (e a : Perm (Fin n)).support (e b : Perm (Fin n)).support)
-    (hac : _root_.Disjoint (e a : Perm (Fin n)).support (e c : Perm (Fin n)).support)
-    (hbc : _root_.Disjoint (e b : Perm (Fin n)).support (e c : Perm (Fin n)).support)
-    (hb0 : (e b : Perm (Fin n)).support.Nonempty) (hc0 : (e c : Perm (Fin n)).support.Nonempty)
-    {g : Perm (Fin n)} (hg : g.IsThreeCycle) (hgd : _root_.Disjoint g.support
-      ((e a : Perm (Fin n)).support ∪ (e b : Perm (Fin n)).support)) :
+    (hab : _root_.Disjoint (e a : Perm (Fin n)).supportFinset (e b : Perm (Fin n)).supportFinset)
+    (hac : _root_.Disjoint (e a : Perm (Fin n)).supportFinset (e c : Perm (Fin n)).supportFinset)
+    (hbc : _root_.Disjoint (e b : Perm (Fin n)).supportFinset (e c : Perm (Fin n)).supportFinset)
+    (hb0 : (e b : Perm (Fin n)).supportFinset.Nonempty) (hc0 : (e c : Perm (Fin n)).supportFinset.Nonempty)
+    {g : Perm (Fin n)} (hg : g.IsThreeCycle) (hgd : _root_.Disjoint g.supportFinset
+      ((e a : Perm (Fin n)).supportFinset ∪ (e b : Perm (Fin n)).supportFinset)) :
     g ∈ (GLBWeakCore p (T : Subgroup K)).map
       ((alternatingGroup (Fin n)).subtype.comp e.toMonoidHom) := by
   set F := Subgroup.closure ({a, b} : Set K) with hF
@@ -133,13 +134,13 @@ theorem mem_map_weakCore (hp : p.Prime) (hp2 : p ≠ 2) (e : K ≃* alternatingG
     rw [Subgroup.zpowers_eq_closure]
     refine notMem_closure_of_forall_apply_eq e hb0 fun k hk x hx => ?_
     rw [Set.mem_singleton_iff.mp hk]
-    exact Perm.notMem_support.mp (Finset.disjoint_right.mp hab hx)
+    exact Perm.notMem_supportFinset_iff.mp (Finset.disjoint_right.mp hab hx)
   have hc' : c ∉ F := by
     refine notMem_closure_of_forall_apply_eq e hc0 fun k hk x hx => ?_
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hk
     rcases hk with rfl | rfl
-    · exact Perm.notMem_support.mp (Finset.disjoint_right.mp hac hx)
-    · exact Perm.notMem_support.mp (Finset.disjoint_right.mp hbc hx)
+    · exact Perm.notMem_supportFinset_iff.mp (Finset.disjoint_right.mp hac hx)
+    · exact Perm.notMem_supportFinset_iff.mp (Finset.disjoint_right.mp hbc hx)
   have hcen : ∀ y : K, Commute a y → Commute b y → y ∈ Subgroup.centralizer (F : Set K) := by
     intro y hay hby
     rw [hF, Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
@@ -178,8 +179,8 @@ theorem weakCore_eq_top_of_three_mul_lt (hp : p.Prime) (hp2 : p ≠ 2) (hn : 3 *
     hx₃⟩ := exists_three_disjoint_cycles_mem_sylow hp hp2 hn e T
   set φ : K →* Perm (Fin n) := (alternatingGroup (Fin n)).subtype.comp e.toMonoidHom with hφ
   have hφinj : Function.Injective φ := (Subgroup.subtype_injective _).comp e.injective
-  have hne : ∀ {k : K}, #(e k : Perm (Fin n)).support = p →
-      (e k : Perm (Fin n)).support.Nonempty := fun h => Finset.card_pos.mp (h ▸ hp.pos)
+  have hne : ∀ {k : K}, #(e k : Perm (Fin n)).supportFinset = p →
+      (e k : Perm (Fin n)).supportFinset.Nonempty := fun h => Finset.card_pos.mp (h ▸ hp.pos)
   have hAle := alternatingGroup_le_of_three
     (fun g hg hgd => mem_map_weakCore hp hp2 e T h₂T h₃T h₁T ho₂ ho₃ ho₁ d₂₃ d₁₂.symm d₁₃.symm
       (hne hs₃) (hne hs₁) hg hgd)

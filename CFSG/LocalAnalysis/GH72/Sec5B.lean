@@ -4,6 +4,15 @@ public import CFSG.LocalAnalysis.GH72.Sec5Config
 import CFSG.RankThree.PartTwo.Sec18.Item188Abs
 import CFSG.GroupTheory.OddInversion
 import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -56,16 +65,16 @@ theorem fixed_inverted_of_mul_ne {B D : Subgroup G} (hB : IsKleinFour B)
     (hd : d ∈ D) (hdb : d * b = b * d) (hsd : s * d ≠ d * s) :
     s ∉ zpowers b ∧ ∃ x ∈ D, x ≠ 1 ∧ b * x * b⁻¹ = x ∧
       ∀ s' ∈ B, s' ∉ zpowers b → s' * x * s'⁻¹ = x⁻¹ := by
-  have hb2 : orderOf b = 2 := orderOf_eq_two_of_isKleinFour hB hb hb1
+  have hb2 : orderOf b = 2 := orderOf_eq_two_of_kleinFour hB hb hb1
   have hsb : s ∉ zpowers b := by
     intro h
     rcases eq_one_or_eq_of_mem_zpowers hb2 h with rfl | rfl
     · exact hsd (by group)
     · exact hsd hdb.symm
   have hs1 : s ≠ 1 := fun h => hsb (h ▸ one_mem _)
-  have hs2 : orderOf s = 2 := orderOf_eq_two_of_isKleinFour hB hs hs1
+  have hs2 : orderOf s = 2 := orderOf_eq_two_of_kleinFour hB hs hs1
   have hx := OddInversion.mul_conj_inv_mem_invertedSet hs2 (hBD hs) hd
-  have hbs : b * s = s * b := mul_comm_of_isKleinFour hB hb hs
+  have hbs : b * s = s * b := klein_comm hB hb hs
   have hbd : b * d * b⁻¹ = d := by rw [← hdb, mul_inv_cancel_right]
   have hbx : b * (d * (s * d * s⁻¹)⁻¹) * b⁻¹ = d * (s * d * s⁻¹)⁻¹ := by
     have hbsd : b * (s * d * s⁻¹) * b⁻¹ = s * d * s⁻¹ := by
@@ -188,11 +197,11 @@ theorem isElemAbelian_zpowers_sup_zpowers {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
       inv_mem' := fun {a} ha => ⟨inv_mem ha.1, by rw [inv_pow, ha.2, inv_one]⟩ }
   have hES : E ≤ S := by
     refine sup_le ?_ ?_ <;> rw [zpowers_le]
-    · exact ⟨mem_sup_left (mem_zpowers z₁), by rw [← hz₁, pow_orderOf_eq_one]⟩
-    · exact ⟨mem_sup_right (mem_zpowers z₂), by rw [← hz₂, pow_orderOf_eq_one]⟩
+    · exact ⟨Subgroup.mem_sup_left (mem_zpowers z₁), by rw [← hz₁, pow_orderOf_eq_one]⟩
+    · exact ⟨Subgroup.mem_sup_right (mem_zpowers z₂), by rw [← hz₂, pow_orderOf_eq_one]⟩
   refine ⟨⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => (hES hx).2⟩, ?_⟩
   · exact mem_centralizer_iff.mp (hcomm b.2) a a.2
-  · rw [hE, CFSG.CGT.Foote81L6.card_sup_of_le_normalizer hN12 H12, Nat.card_zpowers,
+  · rw [hE, inv_card_sup hN12 H12, Nat.card_zpowers,
       Nat.card_zpowers, hz₁, hz₂, sq]
 
 theorem isElemAbelian_zpowers_sup_zpowers_sup_zpowers {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -235,7 +244,7 @@ theorem isElemAbelian_zpowers_sup_zpowers_sup_zpowers {p : ℕ} (hp : p.Prime) (
     rintro w ⟨hw1, hw2⟩
     exact mem_bot.mpr (key hz₂ hw2 (powfix ht₁₁ w hw1) (powinv ht₁₂ w hw2))
   have hcard12 : Nat.card (zpowers z₁ ⊔ zpowers z₂ : Subgroup G) = p * p := by
-    rw [CFSG.CGT.Foote81L6.card_sup_of_le_normalizer hN12 H12, Nat.card_zpowers, Nat.card_zpowers,
+    rw [inv_card_sup hN12 H12, Nat.card_zpowers, Nat.card_zpowers,
       hz₁, hz₂]
   have hinv12 : ∀ w ∈ zpowers z₁ ⊔ zpowers z₂, t₃ * w * t₃⁻¹ = w⁻¹ := by
     intro w hw
@@ -271,12 +280,12 @@ theorem isElemAbelian_zpowers_sup_zpowers_sup_zpowers {p : ℕ} (hp : p.Prime) (
       inv_mem' := fun {a} ha => ⟨inv_mem ha.1, by rw [inv_pow, ha.2, inv_one]⟩ }
   have hES : E ≤ S := by
     refine sup_le (sup_le ?_ ?_) ?_ <;> rw [zpowers_le]
-    · exact ⟨mem_sup_left (mem_sup_left (mem_zpowers z₁)), by rw [← hz₁, pow_orderOf_eq_one]⟩
-    · exact ⟨mem_sup_left (mem_sup_right (mem_zpowers z₂)), by rw [← hz₂, pow_orderOf_eq_one]⟩
-    · exact ⟨mem_sup_right (mem_zpowers z₃), by rw [← hz₃, pow_orderOf_eq_one]⟩
+    · exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers z₁)), by rw [← hz₁, pow_orderOf_eq_one]⟩
+    · exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers z₂)), by rw [← hz₂, pow_orderOf_eq_one]⟩
+    · exact ⟨Subgroup.mem_sup_right (mem_zpowers z₃), by rw [← hz₃, pow_orderOf_eq_one]⟩
   refine ⟨⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => (hES hx).2⟩, ?_⟩
   · exact mem_centralizer_iff.mp (hcomm b.2) a a.2
-  · rw [hE, CFSG.CGT.Foote81L6.card_sup_of_le_normalizer hN3 H3, hcard12, Nat.card_zpowers, hz₃]
+  · rw [hE, inv_card_sup hN3 H3, hcard12, Nat.card_zpowers, hz₃]
     ring
 
 theorem exists_minimal_not_le_centralizer [Finite G] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
@@ -302,13 +311,13 @@ theorem exists_minimal_not_le_centralizer [Finite G] {p : ℕ} [Fact p.Prime] (h
   have hDD : ⁅D, D⁆ ≤ centralizer (B : Set G) := by
     by_contra h
     have heq := hmin' _ (commutator_le_left_of_le_normalizer le_normalizer)
-      (fun b hb => mem_normalizer_commutator (hBD hb) (hBD hb))
-      (mem_normalizer_commutator huD huD) h
+      (fun b hb => mem_normalizer_commutator_of_mem (hBD hb) (hBD hb))
+      (mem_normalizer_commutator_of_mem huD huD) h
     exact commutator_ne_self_of_isPGroup hDp (fun h' => hDB (h' ▸ bot_le)) heq
   have hDBc : ⁅D, B⁆ = D := by
     refine hmin' _ (commutator_le_left_of_le_normalizer hBD)
-      (fun b hb => mem_normalizer_commutator (hBD hb) (le_normalizer hb))
-      (mem_normalizer_commutator huD huB) fun h => hDB ?_
+      (fun b hb => mem_normalizer_commutator_of_mem (hBD hb) (le_normalizer hb))
+      (mem_normalizer_commutator_of_mem huD huB) fun h => hDB ?_
     rw [← commutator_eq_bot_iff_le_centralizer] at h ⊢
     rwa [commutator_commutator_eq_of_isKleinFour hB hDodd hBD] at h
   refine ⟨D, hDT, hBD, huD, hDB, hDD, ?_⟩
@@ -320,7 +329,7 @@ theorem exists_minimal_not_le_centralizer [Finite G] {p : ℕ} [Fact p.Prime] (h
       rw [this, commutator_bot_left]
     · rw [commutator_eq_bot_iff_le_centralizer]
       exact (commutator_le_left_of_le_normalizer fun d hd =>
-        mem_normalizer_commutator (le_normalizer hd) (le_normalizer hd)).trans hDD
+        mem_normalizer_commutator_of_mem (le_normalizer hd) (le_normalizer hd)).trans hDD
   rwa [hDBc] at h3
 
 theorem exists_isElemAbelian_card_eq_pow_three [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -359,7 +368,7 @@ theorem exists_isElemAbelian_card_eq_pow_three [Finite G] {p : ℕ} (hp : p.Prim
   have hbb₂ : u * b * u⁻¹ ≠ b := hfix b hb hb1
   have hnot : ∀ {c d : G}, d ∈ B → d ≠ 1 → c ≠ 1 → c ≠ d → c ∉ zpowers d :=
       fun hd hd1 hc1 hcd h => by
-    rcases eq_one_or_eq_of_mem_zpowers (orderOf_eq_two_of_isKleinFour hB hd hd1) h with h | h
+    rcases eq_one_or_eq_of_mem_zpowers (orderOf_eq_two_of_kleinFour hB hd hd1) h with h | h
     · exact hc1 h
     · exact hcd h
   have hbz₂ : b ∉ zpowers (u * b * u⁻¹) := hnot hb₂ hb₂1 hb1 hbb₂.symm
@@ -459,7 +468,7 @@ theorem exists_isElemAbelian_card_eq_sq [Finite G] {p : ℕ} (hp : p.Prime) (hp2
         exists_fixed_inverted_of_not_le_C hB hTodd hBT hc (hTB c hc hc1)
       have hbc : b ∉ zpowers c := by
         intro h
-        rcases eq_one_or_eq_of_mem_zpowers (orderOf_eq_two_of_isKleinFour hB hc hc1) h with
+        rcases eq_one_or_eq_of_mem_zpowers (orderOf_eq_two_of_kleinFour hB hc hc1) h with
           h | h
         · exact hb1 h
         · exact hcb (by rw [← h]; exact mem_zpowers b)
@@ -638,7 +647,7 @@ theorem exists_mem_not_mem_conj_eq_inv [Finite G] {A N M : Subgroup G}
       rw [hgen]
       exact mem_top _
     exact (iSup₂_le fun B hB => hcon B hB) h1
-  obtain ⟨⟨g₀, hg₀N⟩, hg₀B, hg₀M⟩ := IsConcreteLE.not_le_iff_exists.mp hBM
+  obtain ⟨⟨g₀, hg₀N⟩, hg₀B, hg₀M⟩ := not_le_iff_exists_mem_notMem.mp hBM
   rw [mem_subgroupOf] at hg₀M
   have hfix : ∀ b ∈ B, ((b : A) : G) * g₀ * ((b : A) : G)⁻¹ = g₀ := fun b hb =>
     congrArg Subtype.val (hg₀B ⟨b, hb⟩)
@@ -721,7 +730,7 @@ theorem card_le_mul_card_inf_of_le_sup [Finite G] {p : ℕ} {Q₀ W₁ F : Subgr
   have h1 := relIndex_mul_card (H := Q₀) (K := F)
   have h2 := relIndex_mul_card (H := Q₀) (K := W₁ ⊔ Q₀)
   rw [inf_of_le_left (le_sup_right : Q₀ ≤ W₁ ⊔ Q₀),
-    CFSG.CGT.Foote81L6.card_sup_of_le_normalizer hN hi] at h2
+    inv_card_sup hN hi] at h2
   have h3 : Q₀.relIndex (W₁ ⊔ Q₀) = Nat.card W₁ := Nat.eq_of_mul_eq_mul_right Nat.card_pos h2
   have h4 : Q₀.relIndex F ≤ Q₀.relIndex (W₁ ⊔ Q₀) :=
     relIndex_le_of_le_right hF (by rw [h3]; exact Nat.card_pos.ne')
@@ -748,7 +757,7 @@ theorem lemma_5_7_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
     ∀ y ∈ ρ.Y, y ≠ 1 → ¬ 𝔨.V ≤ C y := by
   intro y hy hy1 hVy
   have : Fact p.Prime := ⟨𝔨.hp⟩
-  have hyo : orderOf y = 2 := orderOf_eq_two_of_isKleinFour ρ.isKleinFour_Y hy hy1
+  have hyo : orderOf y = 2 := orderOf_eq_two_of_kleinFour ρ.isKleinFour_Y hy hy1
   have hyA : y ∈ A := ρ.Y_le_A hy
   have hyQ : y ∈ normalizer (Q : Set G) := hAQ hyA
   have hVP : 𝔨.V ≤ 𝔨.P := 𝔨.V_le_Pstar.trans 𝔨.Pstar_le_P
@@ -813,7 +822,7 @@ theorem A_le_normalizer_U : A ≤ normalizer (𝔨.U : Set G) := by
 theorem commutator_U_le_V : ⁅𝔨.U, 𝔨.U⁆ ≤ 𝔨.V := by
   obtain ⟨u, hu⟩ := 𝔨.hUV
   change 𝔨.U = 𝔨.V ⊔ zpowers u at hu
-  have huU : u ∈ 𝔨.U := hu ▸ mem_sup_right (mem_zpowers u)
+  have huU : u ∈ 𝔨.U := hu ▸ Subgroup.mem_sup_right (mem_zpowers u)
   have huV : zpowers u ≤ normalizer (𝔨.V : Set G) :=
     zpowers_le.mpr (𝔨.Pstar_le_normalizer_V (𝔨.U_le_Pstar huU))
   have hset : ((𝔨.U : Subgroup G) : Set G) = (𝔨.V : Set G) * (zpowers u : Set G) := by
@@ -860,7 +869,7 @@ theorem lemma_5_8_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
         le_normalizer (𝔨.A_le_normalizer_U (ρ.Y_le_A hy))⟩
     refine le_of_forall_inf_C_le_of_isKleinFour ρ.isKleinFour_Y hT hYT fun y hy hy1 => ?_
     have hWU : ⁅𝔨.U, zpowers y⁆ ≤ 𝔨.U :=
-      commutator_zpowers_le_of_mem_normalizer (𝔨.A_le_normalizer_U (ρ.Y_le_A hy))
+      commutator_zpowers_le_self (𝔨.A_le_normalizer_U (ρ.Y_le_A hy))
     have hWV : ⁅𝔨.U, zpowers y⁆ ≤ 𝔨.V :=
       (commutator_mono 𝔨.U_le_Pstar (zpowers_le.mpr hy)).trans 𝔨.commutator_Pstar_Y_le_V
     have hW1 : ⁅𝔨.U, zpowers y⁆ ≠ ⊥ := by
@@ -886,14 +895,14 @@ theorem lemma_5_8_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
     exact ⟨hgR, hgP⟩
   ·
     have hAU' : A ≤ normalizer ((⁅𝔨.U, 𝔨.U⁆ : Subgroup G) : Set G) := fun a ha =>
-      mem_normalizer_commutator (𝔨.A_le_normalizer_U ha) (𝔨.A_le_normalizer_U ha)
+      mem_normalizer_commutator_of_mem (𝔨.A_le_normalizer_U ha) (𝔨.A_le_normalizer_U ha)
     have hUU' : 𝔨.U ≤ normalizer ((⁅𝔨.U, 𝔨.U⁆ : Subgroup G) : Set G) := fun g hg =>
-      mem_normalizer_commutator (le_normalizer hg) (le_normalizer hg)
+      mem_normalizer_commutator_of_mem (le_normalizer hg) (le_normalizer hg)
     have hN := 𝔨.inf_normalizer_eq_Pstar_of h48i hXN₀ _ 𝔨.commutator_U_le_V hU' hAU' hUU'
     intro g hg
     obtain ⟨hgR, hgN⟩ := hg
     have hgP : g ∈ 𝔨.P ⊓ normalizer ((⁅𝔨.U, 𝔨.U⁆ : Subgroup G) : Set G) :=
-      ⟨hgR.1, mem_normalizer_commutator hgN hgN⟩
+      ⟨hgR.1, mem_normalizer_commutator_of_mem hgN hgN⟩
     rw [hN] at hgP
     rw [← 𝔨.R_inf_Pstar]
     exact ⟨hgR, hgP⟩
@@ -923,7 +932,7 @@ theorem commutator_Pstar_X_eq_bot_of_isKleinFour
   have hEK₁ : ⁅𝔨.Pstar, ρ.X⁆ ≤ 𝔨.K₁ := 𝔨.commutator_Pstar_X_le_Pstar.trans 𝔨.Pstar_le_K₁
   have hEJ : bar 𝔨.K₁ ⁅𝔨.Pstar, ρ.X⁆ ≤ bar 𝔨.K₁ W := by
     rw [bar_commutator 𝔨.Pstar_le_K₁ 𝔨.X_le_K₁]
-    exact (commutator_mono le_rfl (bar_mono hXW)).trans (commutator_le_right _ _)
+    exact (commutator_mono le_rfl (G4b.bar_mono hXW)).trans (commutator_le_right _ _)
   have hp' : IsPGroup p (bar 𝔨.K₁ ⁅𝔨.Pstar, ρ.X⁆) :=
     IsPGroup.bar (𝔨.isPGroup_of_le_P (𝔨.commutator_Pstar_X_le_Pstar.trans 𝔨.Pstar_le_P)) hEK₁
   have hbot : bar 𝔨.K₁ ⁅𝔨.Pstar, ρ.X⁆ = ⊥ := by
@@ -960,7 +969,7 @@ theorem le_C_of_Pstar_le_C (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ no
   · intro q _
     rw [hx1]
     exact mem_centralizer_singleton_iff.mpr (Commute.one_right q)
-  have hxo : orderOf x = 2 := orderOf_eq_two_of_isKleinFour ρ.isKleinFour_X hx hx1
+  have hxo : orderOf x = 2 := orderOf_eq_two_of_kleinFour ρ.isKleinFour_X hx hx1
   have hxQ : x ∈ normalizer (Q : Set G) := hAQ (ρ.X_le_A hx)
   have hVP : 𝔨.V ≤ 𝔨.P := 𝔨.V_le_Pstar.trans 𝔨.Pstar_le_P
   have hle := CFSG.RankThree.PartTwo.Sec18.Item188Proof.centralizes_of_thompson_AxB
@@ -1032,7 +1041,7 @@ theorem lemma_5_9_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
         _ = e * (x₂ * e * x₂⁻¹) := hEab _ he' _ he
     have hf : e * (x₂ * e * x₂⁻¹) ∈ ⁅𝔨.Pstar, ρ.X⁆ ⊓ centralizer (ρ.X : Set G) :=
       ⟨mul_mem he he', mem_centralizer_of_commute_of_eq_sup hXeq (hPx₁ (hEP (mul_mem he he')))
-        (mem_centralizer_singleton_iff.mpr (commute_of_conj_eq hc))⟩
+        (mem_centralizer_singleton_iff.mpr (RankThree.GF2n.Parrott.commute_of_conj_eq hc))⟩
     rw [hEC, mem_bot] at hf
     exact eq_inv_of_mul_eq_one_right hf
   have : IsCyclic (⁅𝔨.Pstar, ρ.X⁆ : Subgroup G) := hEcyc
@@ -1040,7 +1049,7 @@ theorem lemma_5_9_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
   have hWE : W ≤ ⁅𝔨.Pstar, ρ.X⁆ := inf_le_left
   have hWQ : W ≤ Q := inf_le_right
   have hAW : A ≤ normalizer (W : Set G) := fun a ha => inf_normalizer_le_normalizer_inf
-    ⟨mem_normalizer_commutator (𝔨.A_le_normalizer_Pstar ha)
+    ⟨mem_normalizer_commutator_of_mem (𝔨.A_le_normalizer_Pstar ha)
       (centralizer_le_normalizer _ (hAC ha)), hAQ ha⟩
   have hQx₂ : Q ⊓ C x₂ ≤ 𝔨.R := fun q hq =>
     ⟨hQP hq.1, mem_centralizer_of_commute_of_eq_sup hXeq (hQx₁ hq.1) hq.2⟩
@@ -1053,7 +1062,7 @@ theorem lemma_5_9_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
       have hEb := 𝔨.commutator_Pstar_X_eq_bot_of_isKleinFour hP2b5 hP2b6 ⟨L, i, f, hf, hk, hL⟩
       apply hQM
       intro q hq
-      refine mem_sup_left ⟨⟨hQP hq, mem_centralizer_iff.mpr fun x hx => ?_⟩, hq⟩
+      refine Subgroup.mem_sup_left ⟨⟨hQP hq, mem_centralizer_iff.mpr fun x hx => ?_⟩, hq⟩
       have hPx : 𝔨.Pstar ≤ C x := fun y hy => mem_centralizer_singleton_iff.mpr
         (mem_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp hEb hy) x hx).symm
       exact (mem_centralizer_singleton_iff.mp (𝔨.le_C_of_Pstar_le_C Q hQP hAQ hPQ hx hPx hq)).symm
@@ -1067,7 +1076,7 @@ theorem lemma_5_9_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
       rw [eq_bot_iff, ← hEC]
       exact fun x hx => ⟨hWE hx.2, hRX hx.1⟩
     have hRNW : 𝔨.R ≤ normalizer (W : Set G) := fun r hr => inf_normalizer_le_normalizer_inf
-      ⟨mem_normalizer_commutator (le_normalizer (hRP hr))
+      ⟨mem_normalizer_commutator_of_mem (le_normalizer (hRP hr))
         (centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun x hx =>
           mem_centralizer_iff.mp (hRX hr) x hx)), hPQ hr.1⟩
     have hRNQ : 𝔨.R ≤ normalizer (Q : Set G) := inf_le_left.trans hPQ
@@ -1087,7 +1096,7 @@ theorem lemma_5_9_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
         have hh : h ∈ ((𝔨.R ⊔ Q : Subgroup G) : Set G) := hhRQ
         rw [hRQ] at hh
         obtain ⟨r, hr, q, hq, rfl⟩ := Set.mem_mul.mp hh
-        have hrM : r ∈ M := mem_sup_left hr
+        have hrM : r ∈ M := Subgroup.mem_sup_left hr
         have hqN : q ∈ normalizer (M : Set G) := by
           have := mul_mem (inv_mem (le_normalizer hrM)) hhN
           rwa [inv_mul_cancel_left] at this
@@ -1096,19 +1105,19 @@ theorem lemma_5_9_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
       intro q hq
       have hqM : q ∈ ((M : Subgroup G) : Set G) := by
         rw [← heq]
-        exact mem_sup_right hq
+        exact Subgroup.mem_sup_right hq
       rw [hM, coe_mul_of_left_le_normalizer_right _ _ hRNW] at hqM
       obtain ⟨r, hr, w, hw, rfl⟩ := Set.mem_mul.mp hqM
       have hrQ : r ∈ Q := by
         have := mul_mem hq (inv_mem (hWQ hw))
         rwa [mul_inv_cancel_right] at this
-      exact mul_mem (mem_sup_left ⟨hr, hrQ⟩) (mem_sup_right hw)
+      exact mul_mem (Subgroup.mem_sup_left ⟨hr, hrQ⟩) (Subgroup.mem_sup_right hw)
     have hAN : A ≤ normalizer ((Q ⊓ normalizer (M : Set G) : Subgroup G) : Set G) :=
       fun a ha => inf_normalizer_le_normalizer_inf ⟨hAQ ha, le_normalizer (hAM ha)⟩
     have hNodd : Odd (Nat.card (Q ⊓ normalizer (M : Set G) : Subgroup G)) :=
       𝔨.odd_card_of_le_P (inf_le_left.trans hQP)
     obtain ⟨g, hgN, hgM, hgx₂, hgA⟩ := exists_mem_not_mem_conj_eq_inv ρ.hA.1 hNodd hAN hNM
-      (ρ.X_le_A hx₂X) fun q hq => mem_sup_left (hQx₂ ⟨hq.1.1, hq.2⟩)
+      (ρ.X_le_A hx₂X) fun q hq => Subgroup.mem_sup_left (hQx₂ ⟨hq.1.1, hq.2⟩)
     have hgQ : g ∈ Q := hgN.1
     have hgNM : g ∈ normalizer (M : Set G) := hgN.2
     have hVR : 𝔨.V ≤ 𝔨.R := 𝔨.V_le_R
@@ -1120,7 +1129,7 @@ theorem lemma_5_9_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
       rw [hF, card_map_of_injective (MulAut.conj g).injective, hE₂card]
     have hFM : F ≤ M := by
       rintro _ ⟨e, he, rfl⟩
-      exact (mem_normalizer_iff.mp hgNM e).mp (mem_sup_left (hVR (hE₂V he)))
+      exact (mem_normalizer_iff.mp hgNM e).mp (Subgroup.mem_sup_left (hVR (hE₂V he)))
     have hFp : ∀ x ∈ F, x ^ p = 1 := by
       rintro _ ⟨e, he, rfl⟩
       change (g * e * g⁻¹) ^ p = 1
@@ -1135,7 +1144,7 @@ theorem lemma_5_9_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
       rw [hM, coe_mul_of_left_le_normalizer_right _ _ hRNW] at hxM
       obtain ⟨r, hr, w, hw, rfl⟩ := Set.mem_mul.mp hxM
       have hwp := pow_eq_one_of_mul_pow_eq_one 𝔨.hp 𝔨.hp2 hWp hRNW hRW hr hw (hFp _ hx)
-      exact mul_mem (mem_sup_right hr) (mem_sup_left (hW₁mem w hw hwp))
+      exact mul_mem (Subgroup.mem_sup_right hr) (Subgroup.mem_sup_left (hW₁mem w hw hwp))
     have hW₁R : W₁ ⊓ 𝔨.R = ⊥ := by
       rw [eq_bot_iff, ← hRW]
       exact fun x hx => ⟨hx.2, hW₁W hx.1⟩
@@ -1184,7 +1193,7 @@ theorem lemma_5_9_of (Q : Subgroup G) (hQP : Q ≤ 𝔨.P) (hAQ : A ≤ normaliz
       (mem_commutator_zpowers_of_conj_eq_inv (𝔨.odd_card_of_le_P inf_le_left) hgVs hgx₂))
     have hgE : g ∈ ⁅𝔨.Pstar, ρ.X⁆ := commutator_mono le_rfl (zpowers_le.mpr hx₂X)
       (mem_commutator_zpowers_of_conj_eq_inv (𝔨.odd_card_of_le_P 𝔨.Pstar_le_P) hgP hgx₂)
-    exact hgM (mem_sup_right ⟨hgE, hgQ⟩)
+    exact hgM (Subgroup.mem_sup_right ⟨hgE, hgQ⟩)
   refine ⟨W, le_antisymm hmain (sup_le inf_le_right hWQ), Subgroup.isCyclic_of_le hWE, hAW,
     le_inf (hWE.trans (hEP.trans 𝔨.Pstar_le_K₁)) (hWE.trans 𝔨.commutator_Pstar_X_le_centralizer_V),
     ?_⟩
@@ -1239,7 +1248,7 @@ theorem not_R_inf_Q_le_centralizer_Y_of
     exact inf_le_inf_right _ 𝔠.V_le_R
   obtain ⟨W, -, hYW, hWn, hWt⟩ := 𝔠.exists_W_H₁
   have hYJ : bar (𝔠.H₀ ⊓ normalizer (𝔠.Q : Set G)) ρ.Y ≤
-      bar (𝔠.H₀ ⊓ normalizer (𝔠.Q : Set G)) W := bar_mono hYW
+      bar (𝔠.H₀ ⊓ normalizer (𝔠.Q : Set G)) W := G4b.bar_mono hYW
   have hYV : ρ.Y ≤ normalizer (𝔠.V : Set G) := ρ.Y_le_A.trans 𝔠.A_le_normalizer_V
   have hVP : 𝔠.V ≤ 𝔠.P := 𝔠.V_le_Pstar.trans 𝔠.Pstar_le_P
   have hVH₁ : 𝔠.V ≤ 𝔠.H₀ ⊓ normalizer (𝔠.Q : Set G) := hVP.trans 𝔠.P_le_H₁
@@ -1252,13 +1261,13 @@ theorem not_R_inf_Q_le_centralizer_Y_of
     (𝔠.odd_card_of_le_P (hVY.trans hVP)).of_dvd_nat (card_bar_dvd (hVY.trans hVH₁))
   have hKN := bar_le_normalizer (H := 𝔠.H₀ ⊓ normalizer (𝔠.Q : Set G))
     (K := ⁅𝔠.V, ρ.Y⁆) (L := ρ.Y)
-    fun _ hy => mem_normalizer_commutator (hYV hy) (le_normalizer hy)
+    fun _ hy => mem_normalizer_commutator_of_mem (hYV hy) (le_normalizer hy)
   obtain ⟨a, ha, ha1, hle⟩ := hP2b6 (Or.inl hWt)
     (isKleinFour_bar ρ.isKleinFour_Y 𝔠.Y_le_H₁ (ρ.Y_inf_O_eq_bot _)) hYJ hKL hKodd hKN
   obtain ⟨y, hy, rfl⟩ := mem_bar_iff.mp ha
   have hy1 : (y : G) ≠ 1 := fun h =>
     ha1 (by rw [show y = 1 from Subtype.ext h, QuotientGroup.mk_one])
-  have hyo : orderOf (y : G) = 2 := orderOf_eq_two_of_isKleinFour ρ.isKleinFour_Y hy hy1
+  have hyo : orderOf (y : G) = 2 := orderOf_eq_two_of_kleinFour ρ.isKleinFour_Y hy hy1
   have hyV : (y : G) ∈ normalizer (𝔠.V : Set G) := hYV hy
   have hE : ⁅⁅𝔠.V, zpowers (y : G)⁆, zpowers (y : G)⁆ ≤
       𝔠.V ⊓ O (𝔠.H₀ ⊓ normalizer (𝔠.Q : Set G)) := by
@@ -1267,8 +1276,8 @@ theorem not_R_inf_Q_le_centralizer_Y_of
     rcases eq_one_or_eq_of_mem_zpowers hyo hs with rfl | rfl
     · rw [commutatorElement_one_right]
       exact one_mem _
-    · have heV : e ∈ 𝔠.V := commutator_zpowers_le_of_mem_normalizer hyV he
-      refine ⟨commutator_zpowers_le_of_mem_normalizer hyV
+    · have heV : e ∈ 𝔠.V := commutator_zpowers_le_self hyV he
+      refine ⟨commutator_zpowers_le_self hyV
         (commutator_mem_commutator heV (mem_zpowers _)), ?_⟩
       have heK : e ∈ ⁅𝔠.V, ρ.Y⁆ := commutator_mono le_rfl (zpowers_le.mpr hy) he
       have heH : e ∈ 𝔠.H₀ ⊓ normalizer (𝔠.Q : Set G) := hVH₁ heV
@@ -1283,7 +1292,7 @@ theorem not_R_inf_Q_le_centralizer_Y_of
       simpa [commutatorElement_def] using h1
   have hVodd := 𝔠.odd_card_of_le_P hVP
   have hEodd : Odd (Nat.card (⁅𝔠.V, zpowers (y : G)⁆ : Subgroup G)) :=
-    𝔠.odd_card_of_le_P ((commutator_zpowers_le_of_mem_normalizer hyV).trans hVP)
+    𝔠.odd_card_of_le_P ((commutator_zpowers_le_self hyV).trans hVP)
   have h1 := commutator_zpowers_eq_bot_of_le hEodd hyo
     (mem_normalizer_commutator_zpowers hyV rfl) hE fun v hv =>
       mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hV₀ hv) _ hy).symm

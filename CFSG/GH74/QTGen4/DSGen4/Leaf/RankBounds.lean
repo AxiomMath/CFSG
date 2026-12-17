@@ -10,9 +10,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
 
-theorem dsFrattini_eq_map {G : Type} [Group G] (R : Subgroup G) :
-    dsFrattini R = (frattini ↥R).map R.subtype := rfl
-
 theorem leafRankBounds : LeafRankBounds := by
   intro G _ _
   have hG : CFSG.GH74.Gen4 G := Finite4.gen4

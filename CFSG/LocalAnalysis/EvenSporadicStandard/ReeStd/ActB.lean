@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Local
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Basic
 import CFSG.LocalAnalysis.EvenSporadicStandard.J1.DihedralPair
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Proj
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -82,7 +84,7 @@ theorem exists_NL_of_two_pow (b : H.B) {k : ℕ} (hk : b ^ 2 ^ k = 1) :
     mem_centralizer_singleton_iff.1 (H.B_le_centralizer b.2)
   rcases H.mem_centralizer_iff.1 (H.B_le_centralizer b.2) with hm | hm
   · have hL : (b : G) ∈ H.L :=
-      H.le_L_of_isPGroup (P := zpowers (b : G)) (zpowers_le.2 hm) (isPGroup_zpowers hk')
+      H.le_L_of_isPGroup (P := zpowers (b : G)) (zpowers_le.2 hm) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hk')
         (mem_zpowers _)
     exact ⟨⟨b, H.mem_NL_iff.2 ⟨hL, H.B_le_normalizer_E b.2⟩⟩, rfl⟩
   · have hcomm : Commute (b : G) H.z := hbz
@@ -91,7 +93,7 @@ theorem exists_NL_of_two_pow (b : H.B) {k : ℕ} (hk : b ^ 2 ^ k = 1) :
     have hbz2 : ((b : G) * H.z) ^ 2 ^ (k + 1) = 1 := by
       rw [hcomm.mul_pow, h1, h2, one_mul]
     have hL : (b : G) * H.z ∈ H.L :=
-      H.le_L_of_isPGroup (P := zpowers ((b : G) * H.z)) (zpowers_le.2 hm) (isPGroup_zpowers hbz2)
+      H.le_L_of_isPGroup (P := zpowers ((b : G) * H.z)) (zpowers_le.2 hm) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hbz2)
         (mem_zpowers _)
     have hB : (b : G) * H.z ∈ H.B := mul_mem b.2 H.z_mem_B
     refine ⟨⟨(b : G) * H.z, H.mem_NL_iff.2 ⟨hL, H.B_le_normalizer_E hB⟩⟩, ?_⟩

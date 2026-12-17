@@ -34,6 +34,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.F151PUniDiag
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.F151PReeNorm
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.F151PReeDiag
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInBCDCharTwo
+import CFSG.Shared.LocalAnalysis.GLTheoremA.CatA.MIAut
 
 public section
 

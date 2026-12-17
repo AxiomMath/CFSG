@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.LargeRee.RankOneBlock
 public import CFSG.LieType.Chevalley.OrbitGroups
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.Blocks
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.Torus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -44,7 +45,7 @@ variable {K : Type} [Field K]
 
 theorem rootVec_vRoot (j : Fin 4) :
     rootVec ReeTag.F4.tag K (vRoot j) = Finsupp.single (vLabel j) 1 :=
-  rootVec_eq_single_of_isRoot (isRoot_vRoot j)
+  LieType.Chevalley.rootVec_eq_single (isRoot_vRoot j)
 
 theorem vRoot_ne (j : Fin 4) {i : Fin ReeTag.F4.tag.rank} (hi : i = fi 1 ∨ i = fi 2) :
     vRoot j ≠ Pi.single i 1 ∧ vRoot j ≠ -Pi.single i 1 := by
@@ -270,14 +271,6 @@ theorem vMat_yElement_one
 theorem vMat_yElement_two
     (c : K) : vMat (yElement (fi 2) c) = mY2 c :=
   (presBlock_yOp_two c).2
-
-omit [Field K] in
-theorem weylElement_eq_mul
-    {τ : Tag} {K : Type} [Field K] (i : Fin τ.rank) :
-    weylElement τ K i = xElement i 1 * yElement i (-1) * xElement i 1 := by
-  have h := weylElt_eq_xUnit_mul (τ := τ) i (1 : Kˣ)
-  rw [inv_one, Units.val_one] at h
-  exact Subtype.ext h
 
 theorem weylElement_one_mem_vStab
     : weylElement ReeTag.F4.tag K (fi 1) ∈ vStab K := by
@@ -675,14 +668,6 @@ theorem pow_two_pow_card (hK : Nat.card K = 2 ^ (2 * a + 1)) (x : K) :
   rw [← hK, Nat.card_eq_fintype_card]
   exact FiniteField.pow_card x
 
-theorem pow_theta_pow_e (hK : Nat.card K = 2 ^ (2 * a + 1)) (x : K) :
-    (x ^ 2 ^ (a + 1)) ^ 2 ^ a = x := by
-  rw [← pow_mul, ← pow_add, show a + 1 + a = 2 * a + 1 by ring, pow_two_pow_card hK]
-
-theorem pow_e_pow_theta (hK : Nat.card K = 2 ^ (2 * a + 1)) (x : K) :
-    (x ^ 2 ^ a) ^ 2 ^ (a + 1) = x := by
-  rw [← pow_mul, ← pow_add, show a + (a + 1) = 2 * a + 1 by ring, pow_two_pow_card hK]
-
 omit [Finite K] in
 theorem suzukiS_eq_mat {u v x₁ x₂ x₃ : K} (h₁ : x₁ = u ^ 2 ^ (a + 1))
     (h₂ : x₂ = CFSG.Blueprint.suzukiN a u v) (h₃ : x₃ = u ^ (2 ^ (a + 1) + 1) + v) :
@@ -754,10 +739,10 @@ theorem exists_reeFixed_vMat_eq_suzukiS
     rw [hxdef, vMat_nfU]
     exact suzukiS_eq_mat rfl (by rw [CFSG.Blueprint.suzukiN]; ring) (by ring)
   have hd₃ : (u ^ (2 ^ (a + 1) + 2) + v ^ 2 ^ (a + 1)) ^ 2 ^ a = u * u ^ 2 ^ (a + 1) + v := by
-    rw [add_pow_expChar_pow, pow_theta_pow_e hK', pow_add, mul_pow, pow_theta_pow_e hK',
+    rw [add_pow_expChar_pow, pow_pow_eq hK', pow_add, mul_pow, pow_pow_eq hK',
       ← pow_mul, show 2 * 2 ^ a = 2 ^ (a + 1) by ring]
   have hvFx : vMat (ReeTag.F4.reeAut K a x) = CFSG.Blueprint.suzukiS a u v := by
-    rw [hFx, vMat_nfU', pow_theta_pow_e hK', hd₃]
+    rw [hFx, vMat_nfU', pow_pow_eq hK', hd₃]
     have h20 : u ^ 2 ^ (a + 1) * u + (u * u ^ 2 ^ (a + 1) + v) = v := by
       linear_combination (u * u ^ 2 ^ (a + 1)) * CharTwo.two_eq_zero (R := K)
     rw [h20]

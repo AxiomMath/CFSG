@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKBMPreds
 public import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeEndComp
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly
 open scoped commutatorElement
-
-private theorem commutator_self_eq_of_perfect {G : Type*} [Group G] {H : Subgroup G}
-    (h : _root_.commutator ↥H = ⊤) : ⁅H, H⁆ = H := by
-  have hmap := Subgroup.map_commutator (H₁ := (⊤ : Subgroup ↥H)) (H₂ := ⊤) H.subtype
-  rw [Subgroup.map_top, Subgroup.range_subtype] at hmap
-  have hc : (_root_.commutator ↥H).map H.subtype = ⁅H, H⁆ := by
-    rw [commutator_def]
-    exact hmap
-  rw [h, Subgroup.map_top, Subgroup.range_subtype] at hc
-  exact hc.symm
 
 @[expose] def BSevenCompAt {K : Type} [Group K] (x : K) : Prop :=
   ∃ J : Subgroup K, IsComponentOf J (Subgroup.centralizer {x}) ∧
@@ -187,7 +178,7 @@ theorem bSevenCompAt_of_quasisimple {K : Type} [Group K] [Finite K] {x : K} (hx 
       _ = J ⊓ D0 := Subgroup.subgroupOf_map_subtype J D0
       _ = J := inf_eq_left.2 le_sup_right
   have hJqA : Assembly.IsQuasisimple ↥J := ⟨hJq.1.commutator_eq_top, hJq.2.1⟩
-  have hJcomm : ⁅J, J⁆ = J := commutator_self_eq_of_perfect hJq.1.commutator_eq_top
+  have hJcomm : ⁅J, J⁆ = J := commutator_self_eq_of_commutator_eq_top hJq.1.commutator_eq_top
   have hJle_comm : J ≤ ⁅D0, D0⁆ := by
     rw [← hJcomm]
     exact Subgroup.commutator_mono le_sup_right le_sup_right
@@ -211,7 +202,7 @@ theorem bSevenCompAt_of_quasisimple {K : Type} [Group K] [Finite K] {x : K} (hx 
     exact Subgroup.isCyclic_zpowers x
   have huniq : ∀ J' : Subgroup K, IsComponentOf J' C → J' = J := by
     intro J' hJ'
-    have hJ'comm : ⁅J', J'⁆ = J' := commutator_self_eq_of_perfect hJ'.2.2.1
+    have hJ'comm : ⁅J', J'⁆ = J' := commutator_self_eq_of_commutator_eq_top hJ'.2.2.1
     have hJ'leD0 : J' ≤ D0 := by
       have hcommC' : ⁅(⊤ : Subgroup ↥C), ⊤⁆ ≤ D0.subgroupOf C := by
         rw [← commutator_def]

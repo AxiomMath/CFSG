@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AOuter
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ATauC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzAssump
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,7 +35,7 @@ private theorem baseGrp_comm (h : Ctx t L S x₁ x₂ lam rho tau) {a b : G}
     (⟨b, hb⟩ : ↥(baseGrp x₁ x₂)))
 
 private theorem baseGrp_le_L (h : Ctx t L S x₁ x₂ lam rho tau) : baseGrp x₁ x₂ ≤ L := by
-  refine le_trans ?_ (S4A.wreathGrp_le_L_ctx0 h.toCtx0)
+  refine le_trans ?_ (S4A.pt_wreath_le_L h.toCtx0)
   rw [baseGrp, wreathGrp, Subgroup.closure_le]
   intro g hg
   exact Subgroup.subset_closure (by
@@ -78,17 +79,13 @@ private theorem t_comm (h : Ctx t L S x₁ x₂ lam rho tau) :
         (by simp : t ∈ ({t, (x₁ * x₂) ^ 2} : Set G)))).2
     exact (Subgroup.mem_centralizer_iff.mp hZ tau h.tau_mem).symm
 
-omit [Finite G] in
-private theorem tau_mul_tau (h44 : tau ^ 2 = 1) : tau * tau = 1 := by
-  simpa [pow_two] using h44
-
 theorem fz59Fus_holds :
     ∀ (G : Type) [Group G] [Finite G] [IsSimpleGroup G] (t : G) (L S : Subgroup G)
       (x₁ x₂ lam rho tau : G), FzAssumptionII G → Ctx t L S x₁ x₂ lam rho tau →
       Nat.card (twoCore t) = 2 → tau ^ 2 = 1 → ∀ e ∈ baseGrp x₁ x₂,
         IsConj tau (e * tau) ∧ IsConj (t * tau) (e * (t * tau)) := by
   intro G _ _ _ t L S x₁ x₂ lam rho tau hr4 hctx hK h44 e he
-  have hτ2 : tau * tau = 1 := tau_mul_tau h44
+  have hτ2 : tau * tau = 1 := S4B.mul_self_eq_one_of_sq h44
   have hτH : tau ∈ invCent t := hctx.toCtx0.le_invCent hctx.tau_mem
   have heL : e ∈ L := baseGrp_le_L hctx he
   have heH : e ∈ invCent t := by

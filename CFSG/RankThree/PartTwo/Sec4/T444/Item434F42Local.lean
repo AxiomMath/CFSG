@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434F42Check
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434F42Enum
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.RankTransport
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Item434F42
 open CFSG.Assembly (IsElemAbelian)
 open CFSG.LieType.Simplicity.TitsBits CFSG.Blueprint.Chevalley CFSG.LieType.Ree
 open CFSG.RankThree.PartOne.SEITZX (wordOfCodes codeBits)
-
-theorem getElem!_map' {α β : Type*} [Inhabited α] [Inhabited β] (A : Array α) (f : α → β)
-    {k : ℕ} (hk : k < A.size) : (A.map f)[k]! = f A[k]! := by
-  rw [getElem!_pos (A.map f) k (by simpa using hk), getElem!_pos A k hk]
-  simp
-
-theorem getElem!_mem_toList {α : Type*} [Inhabited α] (A : Array α) {k : ℕ} (hk : k < A.size) :
-    A[k]! ∈ A.toList := by
-  rw [getElem!_pos A k hk]
-  exact Array.getElem_mem_toList hk
 
 theorem distinctB_spec : ∀ l : List ℕ, distinctB l = true →
     l.Pairwise fun a b => eqB a b = false
@@ -136,19 +127,19 @@ theorem f42_sound [CharP K 2]
   have hgb : ∀ l < (gB D).size, HasBits K (jGen K D l) (gB D)[l]! := by
     intro l hl
     have hl' : l < D.gW.size := by simpa [gB] using hl
-    rw [gB, getElem!_map' D.gW codeBits hl']
+    rw [gB, getElem!_map_arr D.gW codeBits hl']
     exact hasBits_evalG (wordOfCodes D.gW[l]!)
   have hgg : ∀ l < (gB D).size, jGen K D l * jGen K D l = 1 := fun l hl =>
     (eqB_iff ((hgb l hl).mul (hgb l hl)) hasBits_one).1 (hinv l hl)
   have hqb : ∀ k < (qgB D).size, HasBits K (qGen K D k) (qgB D)[k]! := by
     intro k hk
     have hk' : k < D.qW.size := by simpa [qgB] using hk
-    rw [qgB, getElem!_map' D.qW (wordB (gB D)) hk']
+    rw [qgB, getElem!_map_arr D.qW (wordB (gB D)) hk']
     exact hasBits_wordElt hgb D.qW[k]! (hqW _ (getElem!_mem_toList D.qW hk'))
   have hdb : ∀ k < (dgB D).size, HasBits K (dGen K D k) (dgB D)[k]! := by
     intro k hk
     have hk' : k < D.dW.size := by simpa [dgB] using hk
-    rw [dgB, getElem!_map' D.dW (wordB (qgB D)) hk']
+    rw [dgB, getElem!_map_arr D.dW (wordB (qgB D)) hk']
     exact hasBits_wordElt hqb D.dW[k]! (hdW _ (getElem!_mem_toList D.dW hk'))
   obtain ⟨hQmem, hQc⟩ := enum_sound hqb
     (show enumOK (qgB D) (qL D) ((qL D).map (wordB (qgB D))) = true from hQenum)
@@ -158,7 +149,7 @@ theorem f42_sound [CharP K 2]
   set Dsub := Subgroup.closure (dGen K D '' {k | k < (dgB D).size}) with hDsub
   have hDe : IsElemAbelian 3 Dsub := by
     have hab := elemAbOK_sound hdb hDab
-    refine isElemAbelian_closure ?_ ?_
+    refine HardMathSupport.Solomon.Coordinator.fi_elemAbelian_closure ?_ ?_
     · rintro _ ⟨k, hk, rfl⟩ _ ⟨k', hk', rfl⟩
       exact (hab k hk).2 k' hk'
     · rintro _ ⟨k, hk, rfl⟩

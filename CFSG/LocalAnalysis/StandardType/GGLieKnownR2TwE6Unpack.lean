@@ -12,9 +12,6 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LieType.Steinberg.Minuscule
 open scoped commutatorElement
 
-private theorem twE6_e6Certificate_check : e6Certificate.check = true := by
-  decide +kernel
-
 private theorem twE6Lift_index :
     ∀ i : Fin 8, ∃ k : Fin e6Certificate.roots.length, e6Certificate.root k = twE6Lift i := by
   decide +kernel
@@ -25,7 +22,7 @@ private theorem twE6Long_index :
 
 private theorem twE6_isRoot_of_index {v : Fin (Tag.rank .E6) → ℤ}
     (k : Fin e6Certificate.roots.length) (hk : e6Certificate.root k = v) : IsRoot .E6 v :=
-  hk ▸ RootCertificate.isRoot_root twE6_e6Certificate_check k k.2
+  hk ▸ RootCertificate.isRoot_root CertificateChecks.Batch113.e6Certificate_check k k.2
 
 theorem twE6Lift_isRoot (i : Fin 8) : IsRoot .E6 (twE6Lift i) := by
   obtain ⟨k, hk⟩ := twE6Lift_index i

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Gen
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,7 +29,7 @@ theorem small_normal_cases (hfr : AFrame A zb Sb Vb) {N : Subgroup A} (hNS : N �
     have : (⟨x, hNS hx⟩ : ↥Sb) ∈ N.subgroupOf Sb := Subgroup.mem_subgroupOf.mpr hx
     rw [h, Subgroup.mem_bot] at this
     exact hx1 (congrArg Subtype.val this)
-  obtain ⟨u, hu, huc, hu2⟩ := Gen.exists_involution_center_of_normal hP hne
+  obtain ⟨u, hu, huc, hu2⟩ := ComponentClassification.GSThmB.A10T.exists_involution_inf_center hP hne
   have huz : ((u : ↥Sb) : A) = zb :=
     hfr.zcen _ u.2 (fun s hs => congrArg Subtype.val (Subgroup.mem_center_iff.mp huc ⟨s, hs⟩))
       (by rw [Subgroup.orderOf_coe]; exact hu2)
@@ -47,24 +48,6 @@ theorem small_normal_cases (hfr : AFrame A zb Sb Vb) {N : Subgroup A} (hNS : N �
   have := Nat.card_le_card_of_injective f hinj
   simp at this
   omega
-
-omit [Finite A] in
-theorem inf_centralizer_normal {J : Subgroup A} (hsw : Sb ≤ normalizer (J : Set A)) :
-    ∀ s ∈ Sb, ∀ x ∈ Sb ⊓ centralizer (J : Set A), s * x * s⁻¹ ∈ Sb ⊓ centralizer (J : Set A) := by
-  intro s hs x hx
-  obtain ⟨hxS, hxC⟩ := Subgroup.mem_inf.mp hx
-  refine Subgroup.mem_inf.mpr ⟨Sb.mul_mem (Sb.mul_mem hs hxS) (Sb.inv_mem hs), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro j hj
-  have hsn : ∀ g ∈ Sb, ∀ h ∈ J, g * h * g⁻¹ ∈ J := fun g hg h hh =>
-    (Subgroup.mem_normalizer_iff.mp (hsw hg) h).mp hh
-  have hj' : s⁻¹ * j * s ∈ J := by
-    have := hsn s⁻¹ (Sb.inv_mem hs) j hj
-    simpa using this
-  have hc := Subgroup.mem_centralizer_iff.mp hxC _ hj'
-  calc j * (s * x * s⁻¹) = s * ((s⁻¹ * j * s) * x) * s⁻¹ := by group
-    _ = s * (x * (s⁻¹ * j * s)) * s⁻¹ := by rw [hc]
-    _ = s * x * s⁻¹ * j := by group
 
 @[expose] noncomputable def actOn (J : Subgroup A) (hsw : Sb ≤ normalizer (J : Set A)) :
     ↥Sb →* MulAut ↥J :=

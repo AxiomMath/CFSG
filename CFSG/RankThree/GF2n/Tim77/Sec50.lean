@@ -12,15 +12,6 @@ open CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.RootInvolutions
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem tim77Sec50_elemAbelian_of_le {A T : Subgroup G} (hA : IsElemAbelian 2 A)
-    (hT : T ≤ A) : IsElemAbelian 2 T := by
-  obtain ⟨hc, h2⟩ := hA
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have h := congrArg Subtype.val (hc.is_comm.comm ⟨a.1, hT a.2⟩ ⟨b.1, hT b.2⟩)
-    exact h
-  · exact h2 x (hT hx)
-
 theorem tim77Sec50_isTI {A T : Subgroup G} (hTI : IsTI A) (hTA : T ≤ A)
     (hN : Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (T : Set G)) : IsTI T := by
   intro g
@@ -37,14 +28,14 @@ theorem tim77Sec50_isTI {A T : Subgroup G} (hTI : IsTI A) (hTA : T ≤ A)
   have hA' : A ⊓ conjSubgroup g A ≠ ⊥ := fun h => hne (le_bot_iff.mp (hle.trans h.le))
   have hgA : conjSubgroup g A = A := conjSubgroup_eq_of_isTI hTI hA'
   have hgT : conjSubgroup g T = T :=
-    conjSubgroup_eq_self_iff.mpr (hN (conjSubgroup_eq_self_iff.mp hgA))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hgA))
   rw [hgT, inf_idem]
 
 theorem tim77Sec50_le_center {A T : Subgroup G} (hA : IsElemAbelian 2 A) (hTI : IsTI A)
     (hTA : T ≤ A) (hN : Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (T : Set G)) :
     T ≤ (Subgroup.center (weakClosure T (Subgroup.normalizer (A : Set G)))).map
       (weakClosure T (Subgroup.normalizer (A : Set G))).subtype := by
-  have hTel : IsElemAbelian 2 T := tim77Sec50_elemAbelian_of_le hA hTA
+  have hTel : IsElemAbelian 2 T := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA hTA
   have hTTI : IsTI T := tim77Sec50_isTI hTI hTA hN
   have hgen : ∀ x ∈ {x : G | ∃ g : G, conjSubgroup g T ≤ Subgroup.normalizer (A : Set G) ∧
       x ∈ conjSubgroup g T}, x ∈ Subgroup.centralizer (T : Set G) := by

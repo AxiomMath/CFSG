@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorusGenE6Label
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenSLTransfer
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Three
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcCoverRows
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

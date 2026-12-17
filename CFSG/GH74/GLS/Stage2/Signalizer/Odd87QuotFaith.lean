@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87QuotTools
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.RankThree.PartOne.FTL.Frattini
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -95,7 +97,7 @@ theorem QuotCfg.card_bound [Finite P] (h : QuotCfg p α Xh) {E : Subgroup P}
       exact (QuotientGroup.eq_one_iff x).mp (Subsingleton.elim _ _)
     · exact h0
   refine ⟨d, hd1, hd, ?_⟩
-  have hcount := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hEN
+  have hcount := Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hEN
   have hlag := Subgroup.card_eq_card_quotient_mul_card_subgroup (frattini ↥Xh)
   set Φ' : Subgroup P := (frattini ↥Xh).map Xh.subtype with hΦ'
   have hΦcard : Nat.card ↥Φ' = Nat.card ↥(frattini ↥Xh) :=
@@ -186,66 +188,6 @@ end Frattini
 
 section Perfect
 
-theorem perfect_le_closure_odd {P : Type} [Group P] [Finite P] (E : Subgroup P)
-    (hE : Group.IsPerfect ↥E) :
-    E ≤ Subgroup.closure {y : P | y ∈ E ∧ Odd (orderOf y)} := by
-  classical
-  set S : Set ↥E := {c : ↥E | Odd (orderOf c)} with hS
-  set N : Subgroup ↥E := Subgroup.closure S with hN
-  have hnorm : N.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    induction hn using Subgroup.closure_induction with
-    | mem y hy =>
-      apply Subgroup.subset_closure
-      show Odd (orderOf (g * y * g⁻¹))
-      have h1 : orderOf (g * y * g⁻¹) = orderOf y := by
-        have := MulEquiv.orderOf_eq (MulAut.conj g) y
-        simpa [MulAut.conj_apply] using this
-      rw [h1]; exact hy
-    | one => simp
-    | mul x y hx hy ihx ihy =>
-      have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-      rw [this]; exact N.mul_mem ihx ihy
-    | inv x hx ih =>
-      have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-      rw [this]; exact N.inv_mem ih
-  have h2 : IsPGroup 2 (↥E ⧸ N) := by
-    intro q
-    obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨a, m, hm, hcm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
-    refine ⟨a, ?_⟩
-    have hordpow : orderOf (c ^ (2 ^ a)) = m := by
-      rw [orderOf_pow_of_dvd (by positivity) ⟨m, hcm⟩, hcm, Nat.mul_div_cancel_left _ (by positivity)]
-    have hmem : c ^ 2 ^ a ∈ N := Subgroup.subset_closure (by
-      show Odd (orderOf (c ^ 2 ^ a))
-      rw [hordpow]; exact hm)
-    rw [← QuotientGroup.mk_pow]
-    exact (QuotientGroup.eq_one_iff _).mpr hmem
-  have hperfQ : Group.IsPerfect (↥E ⧸ N) :=
-    Group.IsPerfect.ofSurjective (f := (QuotientGroup.mk' N)) (QuotientGroup.mk'_surjective N)
-  have hnil : Group.IsNilpotent (↥E ⧸ N) := h2.isNilpotent
-  have hsub : Subsingleton (↥E ⧸ N) := by
-    by_contra hns
-    rw [not_subsingleton_iff_nontrivial] at hns
-    exact Group.IsPerfect.not_isNilpotent _ hnil
-  have hNtop : N = ⊤ := by
-    rw [eq_top_iff]
-    intro c _
-    exact (QuotientGroup.eq_one_iff c).mp (Subsingleton.elim _ _)
-  have key : ∀ (c : ↥E), c ∈ N → (c : P) ∈ Subgroup.closure {y : P | y ∈ E ∧ Odd (orderOf y)} := by
-    intro c hc
-    induction hc using Subgroup.closure_induction with
-    | mem y hy =>
-      apply Subgroup.subset_closure
-      refine ⟨y.2, ?_⟩
-      have : orderOf (y : P) = orderOf y := Subgroup.orderOf_coe y
-      rw [this]; exact hy
-    | one => simp
-    | mul x y hx hy ihx ihy => simpa using Subgroup.mul_mem _ ihx ihy
-    | inv x hx ih => simpa using Subgroup.inv_mem _ ih
-  intro y hy
-  exact key ⟨y, hy⟩ (hNtop ▸ Subgroup.mem_top _)
-
 end Perfect
 
 
@@ -330,7 +272,7 @@ theorem QuotCfg.false_of_simple_row [Finite P] (h : QuotCfg p α Xh) {E : Subgro
     (hqE : q ∣ Nat.card ↥E) {N M : ℕ} (hN : Nat.card P = N) (hM : Nat.card ↥E = M)
     (hnum : ∀ r k : ℕ, p ^ r * M ∣ N → 1 ≤ k → k ≤ r → ¬ q ∣ p ^ k - 1) : False := by
   have : Fact q.Prime := ⟨hq⟩
-  have hperf : Group.IsPerfect ↥E := isPerfect_of_simple_nonab hEnab
+  have hperf : Group.IsPerfect ↥E := isPerfect_of_simple hEnab
   have hEclos := perfect_le_closure_odd E hperf
   have hEN : E ≤ normalizer (Xh : Set P) := by
     refine hEclos.trans ?_

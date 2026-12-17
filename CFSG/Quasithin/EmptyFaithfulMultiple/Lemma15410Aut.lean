@@ -40,6 +40,10 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -54,11 +58,6 @@ structure IsElemSq (p : ℕ) (E : Type*) [Group E] : Prop where
   pow : ∀ a : E, a ^ p = 1
   card : Nat.card E = p ^ 2
 
-theorem mulAut_comm_of_isCyclic {C : Type*} [Group C] [IsCyclic C] (a b : MulAut C) :
-    a * b = b * a := by
-  apply (IsCyclic.mulAutMulEquiv C).injective
-  rw [map_mul, map_mul, mul_comm]
-
 variable [hp : Fact p.Prime]
 
 theorem IsElemSq.finite (hE : IsElemSq p E) : Finite E :=
@@ -68,33 +67,13 @@ omit hp in
 theorem IsElemSq.normal (hE : IsElemSq p E) (L : Subgroup E) : L.Normal :=
   ⟨fun n hn g => by rw [hE.comm g n, mul_inv_cancel_right]; exact hn⟩
 
-theorem eq_zpowers_of_card_eq_prime {L : Subgroup E} (hL : Nat.card L = p) {l : E}
-    (hlL : l ∈ L) (hl1 : l ≠ 1) : L = Subgroup.zpowers l := by
-  have : Finite L := Nat.finite_of_card_ne_zero (by rw [hL]; exact hp.out.ne_zero)
-  symm
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hlL) ?_
-  rw [hL, Nat.card_zpowers]
-  have h1 : orderOf l ∣ p := hL ▸ Subgroup.orderOf_dvd_natCard L hlL
-  have h2 : orderOf l ≠ 1 := by rwa [Ne, orderOf_eq_one_iff]
-  rcases (Nat.dvd_prime hp.out).mp h1 with h | h
-  · exact absurd h h2
-  · rw [h]
-
-theorem exists_ne_one_of_card_eq_prime {L : Subgroup E} (hL : Nat.card L = p) :
-    ∃ l ∈ L, l ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have : L = ⊥ := (Subgroup.eq_bot_iff_forall L).mpr hcon
-  rw [this, Subgroup.card_bot] at hL
-  exact hp.out.one_lt.ne hL
-
 theorem inf_eq_bot_of_card_eq_prime {L L' : Subgroup E} (hL : Nat.card L = p)
     (hL' : Nat.card L' = p) (hne : L ≠ L') : L ⊓ L' = ⊥ := by
   rw [eq_bot_iff]
   rintro l ⟨h1, h2⟩
   by_contra hl
-  exact hne ((eq_zpowers_of_card_eq_prime hL h1 hl).trans
-    (eq_zpowers_of_card_eq_prime hL' h2 hl).symm)
+  exact hne ((B45Tor.eq_zpowers_of_card_eq_prime hL h1 hl).trans
+    (B45Tor.eq_zpowers_of_card_eq_prime hL' h2 hl).symm)
 
 theorem IsElemSq.eq_top_of_lt (hE : IsElemSq p E) {L M' : Subgroup E} (hL : Nat.card L = p)
     (hLM : L ≤ M') (hne : ¬ M' ≤ L) : M' = ⊤ := by
@@ -132,17 +111,10 @@ theorem map_eq_of_mapsTo {L : Subgroup E} [Finite L] {α : MulAut E} (h : ∀ l 
     exact h l hl
   · rw [Subgroup.card_map_of_injective α.injective]
 
-theorem inv_mapsTo {L : Subgroup E} [Finite L] {α : MulAut E} (h : ∀ l ∈ L, α l ∈ L) :
-    ∀ l ∈ L, α⁻¹ l ∈ L := by
-  intro l hl
-  rw [← map_eq_of_mapsTo h] at hl
-  obtain ⟨l', hl', rfl⟩ := hl
-  simpa using hl'
-
 theorem exists_zpow_on_line {L : Subgroup E} (hL : Nat.card L = p) {α : MulAut E}
     (h : ∀ l ∈ L, α l ∈ L) : ∃ a : ℤ, ∀ l ∈ L, α l = l ^ a := by
   obtain ⟨l₀, hl₀, hl₀1⟩ := exists_ne_one_of_card_eq_prime hL
-  have hLz := eq_zpowers_of_card_eq_prime hL hl₀ hl₀1
+  have hLz := B45Tor.eq_zpowers_of_card_eq_prime hL hl₀ hl₀1
   have hα₀ := h l₀ hl₀
   rw [hLz] at hα₀
   obtain ⟨a, ha⟩ := Subgroup.mem_zpowers_iff.mp hα₀
@@ -233,14 +205,14 @@ theorem IsElemSq.eq_zpow_of_three_lines (hE : IsElemSq p E) {α : MulAut E}
     rintro rfl
     rw [one_mul] at hl₃eq
     subst hl₃eq
-    exact h23 ((eq_zpowers_of_card_eq_prime h₂ hm₂ hl₃1).trans
-      (eq_zpowers_of_card_eq_prime h₃ hl₃ hl₃1).symm)
+    exact h23 ((B45Tor.eq_zpowers_of_card_eq_prime h₂ hm₂ hl₃1).trans
+      (B45Tor.eq_zpowers_of_card_eq_prime h₃ hl₃ hl₃1).symm)
   have hm₂1 : m₂ ≠ 1 := by
     rintro rfl
     rw [mul_one] at hl₃eq
     subst hl₃eq
-    exact h13 ((eq_zpowers_of_card_eq_prime h₁ hm₁ hl₃1).trans
-      (eq_zpowers_of_card_eq_prime h₃ hl₃ hl₃1).symm)
+    exact h13 ((B45Tor.eq_zpowers_of_card_eq_prime h₁ hm₁ hl₃1).trans
+      (B45Tor.eq_zpowers_of_card_eq_prime h₃ hl₃ hl₃1).symm)
   have hcomm : ∀ (a b : E) (k : ℤ), (a * b) ^ k = a ^ k * b ^ k := fun a b k =>
     (Commute.mul_zpow (hE.comm a b) k)
   have heq : m₁ ^ a₁ * m₂ ^ a₂ = m₁ ^ a₃ * m₂ ^ a₃ := by
@@ -260,13 +232,13 @@ theorem IsElemSq.eq_zpow_of_three_lines (hE : IsElemSq p E) {α : MulAut E}
     exact (mul_inv_eq_one.mp hrel.symm).symm
   have hL₁ : ∀ l ∈ L₁, α l = l ^ a₃ := by
     intro l hl
-    rw [eq_zpowers_of_card_eq_prime h₁ hm₁ hm₁1] at hl
+    rw [B45Tor.eq_zpowers_of_card_eq_prime h₁ hm₁ hm₁1] at hl
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hl
     rw [ha₁ _ (L₁.zpow_mem hm₁ j), ← zpow_mul, ← zpow_mul, mul_comm, zpow_mul, hint,
       ← zpow_mul, mul_comm]
   have hL₂ : ∀ l ∈ L₂, α l = l ^ a₃ := by
     intro l hl
-    rw [eq_zpowers_of_card_eq_prime h₂ hm₂ hm₂1] at hl
+    rw [B45Tor.eq_zpowers_of_card_eq_prime h₂ hm₂ hm₂1] at hl
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hl
     rw [ha₂ _ (L₂.zpow_mem hm₂ j), ← zpow_mul, ← zpow_mul, mul_comm, zpow_mul, hint₂,
       ← zpow_mul, mul_comm]

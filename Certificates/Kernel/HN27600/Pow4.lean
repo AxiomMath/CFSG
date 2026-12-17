@@ -4,6 +4,7 @@ public import Certificates.Kernel.HN25550.Sign
 public import Certificates.Kernel.HN27600.Checks
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Spor.PNode4Sound
+import Certificates.Kernel.VecCert.HomBoundG
 
 set_option maxRecDepth 400000
 
@@ -35,7 +36,7 @@ theorem sq_eq_of_ker_gen {G : Type*} [Group G] {a b t : G} (ht : t ^ 2 = 1)
 theorem tab_pt {P : ℕ} {σ : Equiv.Perm (Fin 1100)} (hrep : TabRep (unpack 1100 11 P) σ)
     (y : Fin 1100) : pg 11 (mask 11) P y = (σ y : ℕ) := by
   have h1 := hrep.apply y
-  rw [HN2092.unpack_get' y.2] at h1
+  rw [SporSch.unpack_getT y.2] at h1
   exact h1
 
 theorem tab_pow4_fix {P : ℕ} {σ : Equiv.Perm (Fin 1100)} (hrep : TabRep (unpack 1100 11 P) σ)
@@ -49,11 +50,6 @@ theorem tab_pow4_fix {P : ℕ} {σ : Equiv.Perm (Fin 1100)} (hrep : TabRep (unpa
   simp only [e, Equiv.Perm.mul_apply, Equiv.Perm.one_apply] at h
   rw [h]
 
-theorem lenL_len {α : Type} (l : List α) : CFSG.KC.Ord.lenL l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons _ _ ih => exact congrArg Nat.succ ih
-
 theorem node4_ok {i : ℕ} (hi : i < 1024) :
     ∃ nw, node4K 1100 11 (mask 11) 1024 EP.T EP.PL PP SQ4 i nw = true := by
   obtain ⟨ha1, ha2⟩ := (by simpa only [bAnd_iff] using nodesA_ok :
@@ -64,10 +60,10 @@ theorem node4_ok {i : ℕ} (hi : i < 1024) :
       nodes4K 1100 11 (mask 11) 1024 EP.T EP.PL PP SQ4 NWB 512 = true)
   have la : NWA.length = 512 := by
     have := Nat.eq_of_beq_eq_true ha1
-    rwa [lenL_len] at this
+    rwa [RelSeg.lenL_eq'] at this
   have lb : NWB.length = 512 := by
     have := Nat.eq_of_beq_eq_true hb1
-    rwa [lenL_len] at this
+    rwa [RelSeg.lenL_eq'] at this
   by_cases h : i < 512
   · have := nodes4K_spec NWA 0 ha2 i (by omega)
     rw [Nat.zero_add] at this
@@ -80,7 +76,7 @@ theorem canon_T {i : ℕ} (hi : i < 1024) :
     canonK 1100 11 (mask 11) (1100 * 11) (EP.T i) = true := by
   have h := ptP i (by rw [cnt_eq]; exact hi)
   unfold penumPtK at h
-  rw [strictB_app] at h
+  rw [CFSG.KC.C690.gcSB] at h
   exact ((bAnd_iff _ _).1 h).1
 
 section Glue
@@ -144,7 +140,7 @@ theorem pow4_facts :
     ∀ y : CFSG.Sporadic.HNOddCore.C6,
       y ∈ CFSG.Sporadic.HNOddCore.Dsub.comap CFSG.Sporadic.HNOddCore.phi6 →
       y ^ 4 = CFSG.Sporadic.HNOddCore.t6C → False := by
-  exact pow4_contra _ CertificateChecks.KernelHN25550.coe_t6C
+  exact pow4_contra _ CFSG.EvenSporadicStandard.TwoHS.coe_t6C
     (MonoidHom.mem_ker.1 CFSG.Sporadic.HNOddCore.t6C_mem_ker)
     fun _ hk => CertificateChecks.KernelHN25550.ker_eq hk
 

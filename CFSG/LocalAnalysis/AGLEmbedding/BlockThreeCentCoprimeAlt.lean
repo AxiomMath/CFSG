@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeCore
 import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,7 +23,7 @@ theorem three_of_mem_cycleType_of_pow_eq_one {σ : Perm α} (hσ : σ ^ 3 = 1) {
   rcases (Nat.dvd_prime Nat.prime_three).1 h1 with rfl | rfl <;> omega
 
 theorem card_support_eq_three_of_mem_cycleFactorsFinset {σ c : Perm α} (hσ : σ ^ 3 = 1)
-    (hc : c ∈ σ.cycleFactorsFinset) : c.support.card = 3 :=
+    (hc : c ∈ σ.cycleFactorsFinset) : c.supportFinset.card = 3 :=
   three_of_mem_cycleType_of_pow_eq_one hσ (by
     rw [cycleType_def]
     exact Multiset.mem_map_of_mem _ hc)
@@ -33,7 +35,7 @@ theorem card_fixedPoints_le_four_of_isSolvable {σ : Perm α}
   set f : Perm (Function.fixedPoints σ) →* Subgroup.centralizer ({σ} : Set (Perm α)) :=
     (ofSubtype : Perm (Function.fixedPoints σ) →* Perm α).codRestrict _ fun v => by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (Disjoint.commute (disjoint_iff_disjoint_support.mpr (ofSubtype_support_disjoint v)))
+      exact (Disjoint.commute (disjoint_iff_disjoint_supportFinset.mpr (ofSubtype_supportFinset_disjoint v)))
   have hf : Function.Injective f := fun a b hab => ofSubtype_injective (congrArg Subtype.val hab)
   have := Group.isSolvable_of_isSolvable_injective hf
   refine Equiv.Perm.not_isSolvable _ ?_ this
@@ -134,10 +136,10 @@ theorem threeAutFixedTwoThree_alternatingGroup {n : ℕ} (hn : 5 ≤ n) :
       (not_dvd_card_outer_alternatingGroup n hn 3 Nat.prime_three (by norm_num))
   obtain ⟨a, rfl⟩ := exists_conj_eq_of_pow_eq_one_of_coprime hα3 hcop
   have ha3 : a ^ 3 = 1 := by
-    have h1 := mem_center_of_mulAut_conj_eq_one (z := a ^ 3) (by rw [map_pow, hα3])
+    have h1 := mem_center_of_conj_eq_one (k := a ^ 3) (by rw [map_pow, hα3])
     rwa [hZ, Subgroup.mem_bot] at h1
   have hs : Group.IsSolvable (Subgroup.centralizer ({a} : Set (alternatingGroup (Fin n)))) := by
-    refine isSolvable_of_perfect_eq_bot fun Q hQ => ?_
+    refine isSolvable_of_forall_perfect fun Q hQ => ?_
     have h1 := hfree (Q.map (Subgroup.centralizer _).subtype)
       (by rw [← Subgroup.map_commutator, hQ]) (fun y hy => by
         obtain ⟨z, -, rfl⟩ := hy

@@ -89,3 +89,11 @@ variable (p : ℕ) [Fact p.Prime] (F : Type) [Field F] [Finite F]
 end Constituent
 
 end CFSG.GH74.GLS.Stage4.Rest
+
+end
+
+namespace CFSG.GH74.GLS.Stage4.Rest
+
+public theorem rot_zero (p n : ℕ) : rot p n 0 = 0 := by simp [rot]
+
+end CFSG.GH74.GLS.Stage4.Rest

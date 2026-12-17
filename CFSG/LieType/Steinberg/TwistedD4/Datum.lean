@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.TwistedD4.Weyl
 public import CFSG.LieType.Steinberg.TwistedD4.RankOne
 public import CFSG.LieType.Steinberg.TwistedD4.Fixed
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public noncomputable section
 
@@ -86,7 +87,7 @@ theorem twistedDatum_isCTGroupDatum :
     have e : weylAction (twistedDatum σ).isFiniteType
         ((coxeterMatrix (twistedDatum σ).isFiniteType).toCoxeterSystem.simple i) β =
           reflect .G2 i β :=
-      weylAction_simple_eq_reflect (isFiniteType_cartan .G2) i β
+      Minuscule.weylAction_simple_apply (isFiniteType_cartan .G2) i β
     rw [e]
     exact nHat_conj_mem σ i (isRoot_of_mem_twistedDatum_roots σ hβ) hx
   braid i j := nHat_braidWord σ i j
@@ -96,7 +97,7 @@ theorem twistedDatum_isCTGroupDatum :
     hHat_conj_mem σ l (isRoot_of_mem_twistedDatum_roots σ hβ) hh hx
   conj_H_mem j l h hh := nHat_conj_hHat_mem σ hσ j l hh
   le_rankOne i β hβ hsupp := by
-    rcases eq_single_or_neg_of_support (isRoot_of_mem_twistedDatum_roots σ hβ) hsupp with
+    rcases Minuscule.eq_single_of_support (isRoot_of_mem_twistedDatum_roots σ hβ) hsupp with
       rfl | rfl
     · exact le_sup_left
     · exact le_sup_right

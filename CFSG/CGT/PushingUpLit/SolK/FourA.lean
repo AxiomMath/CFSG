@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolK.FourTheta
 public import CFSG.CGT.PushingUpLit.SolK.TI
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,7 +45,7 @@ theorem Q_le_TOf (hT : TightData S) {x : G} (hx : x ∈ pCoreOf 2 M) :
     pCoreOf 2 M ≤ TOf M x := by
   refine le_pCoreOf_of_normalized (fun q hq => Subgroup.mem_inf.2 ⟨pCoreOf_le_self M hq,
     S.Q_le_CGOf hT hx hq⟩) (fun k hk q hq => pCoreOf_normalized M (Subgroup.mem_inf.1 hk).1 hq)
-    (isPGroup_pCoreOf' M)
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M)
 
 theorem mul_ne_one {w r : G} (hw : w ∈ S.D.W) (hr : r ∈ rOf M X)
     (hpos : 0 < (vsupp (S.D.β ⟨w, hw⟩)).card) : w * r ≠ 1 := by
@@ -74,7 +75,7 @@ theorem Q_le_normalizer_P (hT : TightData S) {x : G} (hxQ : x ∈ pCoreOf 2 M) :
 
 theorem isPGroup_sup (hT : TightData S) {x : G} (hxQ : x ∈ pCoreOf 2 M) :
     IsPGroup 2 (pCoreOf 2 (CGOf x) ⊔ pCoreOf 2 M : Subgroup G) :=
-  (isPGroup_pCoreOf' (CGOf x)).to_sup_of_normal_left' (isPGroup_pCoreOf' M)
+  (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (CGOf x)).to_sup_of_normal_left' (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M)
     (S.Q_le_normalizer_P hT hxQ)
 
 theorem sup_inf_le_TOf (hT : TightData S) {x : G} (hxQ : x ∈ pCoreOf 2 M) :
@@ -83,7 +84,7 @@ theorem sup_inf_le_TOf (hT : TightData S) {x : G} (hxQ : x ∈ pCoreOf 2 M) :
   have hTK : pCoreOf 2 (CGOf x) ⊔ pCoreOf 2 M ≤ CGOf x :=
     sup_le (pCoreOf_le_self _) (S.Q_le_CGOf hT hxQ)
   refine le_pCoreOf_of_normalized (fun t ht => ⟨ht.2, hTK ht.1⟩) (fun k hk z hz => ?_)
-    (isPGroup_of_le hT2 inf_le_left)
+    (S36_isPGroup_mono hT2 inf_le_left)
   exact Subgroup.mem_inf.2 ⟨sup_norm hk hz.1, Subgroup.mul_mem _ (Subgroup.mul_mem _ hk.1
     hz.2) (M.inv_mem hk.1)⟩
 

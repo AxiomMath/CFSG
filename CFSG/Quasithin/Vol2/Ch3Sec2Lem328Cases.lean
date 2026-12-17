@@ -10,6 +10,9 @@ public import CFSG.Quasithin.Background.B1MoreTenD
 public import CFSG.Quasithin.Background.B5FinG2U33
 public import CFSG.Quasithin.Background.B5Irr
 public import CFSG.Quasithin.Background.JonesParshallG2Field
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -70,10 +73,6 @@ abbrev secG (L S : Subgroup (MulAut V)) : Subgroup (MulAut (SecV L)) :=
 
 abbrev secL (L : Subgroup (MulAut V)) : Subgroup (MulAut (SecV L)) :=
   autSec L (commV L) (fixV L ⊓ commV L)
-
-theorem altDn_faithful_of_five_le {m : ℕ} (hm : 5 ≤ m) : (FFModel.altDn m).Faithful :=
-  fun (σ : ↥(alternatingGroup (Fin m))) hσ =>
-    Subtype.ext (G64.symDn_faithful hm (σ : Equiv.Perm (Fin m)) hσ)
 
 section Constructors
 
@@ -165,7 +164,7 @@ theorem fixV_inf : fixV L ⊓ commV L = fixV L := by rw [h.top, inf_top_eq]
 
 theorem nontrivial_secL : Nontrivial ↥(secL L) := by
   have : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial
-    (B1Red.isQuasisimple_to_open h.quasi)
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.quasi)
   exact h.equivL.injective.nontrivial
 
 theorem secL_eq_genFitting : secL L = quasithinGenFitting (secG L S) := h.b4Hyp.2.1
@@ -225,7 +224,7 @@ theorem le_ffJ {B : Subgroup (MulAut (SecV L))} (hB : IsFFStarOffender (secG L S
   have hBn : ∀ b ∈ B, ∀ k ∈ secL L, b * k * b⁻¹ ∈ secL L := fun b hb k hk =>
     h.conj_mem_secL (hB.1 hb) hk
   rcases B1Red.commutator_eq_or_commute (K := secL L) (B := B)
-      (Or.inl (B1Red.isQuasisimple_to_open h.isQuasisimple_secL)) hBn with hc | hc
+      (Or.inl (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.isQuasisimple_secL)) hBn with hc | hc
   · exact B1Red.K_le_ffJ h.secL_le_secG hB hc
   · exfalso
     apply hB.2.1
@@ -245,7 +244,7 @@ theorem eq_commutator_ffJ {B : Subgroup (MulAut (SecV L))} (hB : IsFFStarOffende
   have hnorm : ((secL L).subgroupOf ⁅ffJ (secG L S), ffJ (secG L S)⁆).Normal := by
     refine ⟨fun x hx g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact h.conj_mem_secL (hJG (B5.commutator_le_self _ g.2)) hx
+    exact h.conj_mem_secL (hJG (Subgroup.commutator_le_self _ g.2)) hx
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       ((secL L).subgroupOf ⁅ffJ (secG L S), ffJ (secG L S)⁆) with hbot | htop
   · exfalso
@@ -270,7 +269,7 @@ theorem symmetric_case {B : Subgroup (MulAut (SecV L))} (hB : IsFFStarOffender (
     AlternatingNatural (secL L) ⊤ ⊥ m ∧ Nonempty (↥(secL L) ≃* alternatingGroup (Fin m)) := by
   obtain ⟨π, hπ⟩ := hS
   obtain ⟨e⟩ := nonempty_mulEquiv_of_realizesVia (G64.symDn_faithful hm) hπ
-  obtain ⟨f⟩ := nonempty_commutator_equiv_alternating hm e
+  obtain ⟨f⟩ := commutator_equiv_alternating hm e
   have : IsSimpleGroup (alternatingGroup (Fin m)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hm)
   have hL := h.eq_commutator_ffJ hB f.isSimpleGroup
@@ -286,7 +285,7 @@ theorem concl_case1 {T : Subgroup (MulAut V)} {B : Subgroup (MulAut (SecV L))}
   obtain ⟨-, ⟨n, hn⟩, -, -⟩ := hc
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := BinaryNaturalSL.exists_equiv hn
   have : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial
-    (B1Red.isQuasisimple_to_open h.quasi)
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.quasi)
   have hmod := B5.binaryNaturalSL_of_autSec inf_le_right h.le_stabSub_commV' h.le_stabSub_fixV'
     h.inf_centSec_eq_bot hn
   rw [h.fixV_inf, h.top] at hmod
@@ -415,7 +414,7 @@ theorem concl_case7 (hI16 : AsI16Cover328) {T : Subgroup (MulAut V)} (hTS : T �
     {B : Subgroup (MulAut (SecV L))} (hc : B42Case7 (secG L S) (secL L) B) : Concl328 L T := by
   obtain ⟨hGJ, hJL, ⟨α, π, hπ⟩, hcard, -, -⟩ := hc
   have hLT := h.sup_eq_of_autSec_eq (hGJ.trans hJL) hTS
-  obtain ⟨e⟩ := nonempty_mulEquiv_of_realizesVia (a7Four_faithful α) hπ
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_realizesVia (FFC.a7Four_faithful α) hπ
   have hWU := B5.a7Four_of_autSec inf_le_right h.le_stabSub_commV' h.le_stabSub_fixV'
     h.inf_centSec_eq_bot ⟨α, π, hπ⟩
   have hC := (hI16 V h.sq L h.irr).1
@@ -447,7 +446,7 @@ theorem concl_case9 (hI16 : AsI16Cover328) {T : Subgroup (MulAut V)}
     · exact (hI16 V h.sq L h.irr).1 (Or.inr (Or.inr (Or.inr (Or.inl hWU))))
     · exact (hI16 V h.sq L h.irr).1 (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hWU)))))
   rw [hC, h.top] at hWU
-  have hLT : L ⊔ T = L := sup_eq_left.2 ((eq_top_of_binaryNaturalSL_one hWU).symm ▸ le_top)
+  have hLT : L ⊔ T = L := sup_eq_left.2 ((G64.BinaryNaturalSL.eq_top hWU).symm ▸ le_top)
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := BinaryNaturalSL.exists_equiv hWU
   have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
   exact Concl328.c9 ⟨n, hn45,

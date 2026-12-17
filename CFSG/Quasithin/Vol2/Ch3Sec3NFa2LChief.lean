@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -87,7 +88,7 @@ private lemma exists_sub_of_two_group {N₀ N₁ : Subgroup G} (hlt : N₀ < N�
   have : Group.IsNilpotent N₁ := IsPGroup.isNilpotent hp
   have hH₀ : N₀.subgroupOf N₁ ≠ ⊤ := by
     intro htop
-    obtain ⟨g, hg1, hg2⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨g, hg1, hg2⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hmem : (⟨g, hg1⟩ : ↥N₁) ∈ N₀.subgroupOf N₁ := by
       rw [htop]
       exact Subgroup.mem_top _

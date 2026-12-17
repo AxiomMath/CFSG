@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.CharacterTheory.Burnside
+public import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 public section
 
@@ -77,10 +80,6 @@ theorem card_a5p : Nat.card a5p = 60 := by
 theorem card_top_six : Nat.card (⊤ : Subgroup (Perm (Fin 6))) = 720 := by
   rw [Subgroup.card_top, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
   decide
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [natCard_eq_filter _ (fun g => Perm.sign g = 1) fun g => mem_alternatingGroup]
-  decide +kernel
 
 def code (g : Perm (Fin 6)) : ℕ :=
   (g 0).val + 6 * (g 1).val + 36 * (g 2).val + 216 * (g 3).val + 1296 * (g 4).val
@@ -222,7 +221,7 @@ theorem exists_normalize : ∀ h : Perm (Fin 6), h 5 ≠ 5 → ∃ i j : Fin 5,
   decide +kernel
 
 theorem mem_pgl_or_three_cycle : ∀ g : Perm (Fin 6), g 5 = 0 → g 0 = 1 → code g ∈ pglCodes ∨
-    ∃ w ∈ threeCycleWords, (wordEval cycFive g w).support.card = 3 := by
+    ∃ w ∈ threeCycleWords, (wordEval cycFive g w).supportFinset.card = 3 := by
   decide +kernel
 
 theorem exists_stabilizer_word : ∀ u : Perm (Fin 6), code u ∈ pglCodes → Perm.sign u = 1 →
@@ -250,13 +249,6 @@ theorem eq_or_eq_of_inf_le (Y T : Subgroup (Perm (Fin 6)))
     · exact mem_alternatingGroup.mpr hs
     · exact absurd hs (hodd t ht)
 
-theorem isSolvable_of_card_eq_pow_mul_pow {G : Type*} [Group G] [Finite G] {p q a b : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) :
-    Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rwa [← Nat.card_eq_fintype_card])
-
 theorem isSolvable_of_card_le_twelve {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 12) :
     Group.IsSolvable G := by
   have hpos : 0 < Nat.card G := Nat.card_pos
@@ -267,29 +259,29 @@ theorem isSolvable_of_card_le_twelve {G : Type*} [Group G] [Finite G] (h : Nat.c
   have h11 : (11 : ℕ).Prime := by norm_num
   generalize hn : Nat.card G = n at hpos h
   interval_cases n
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 0) (b := 0) h2 h3
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 0) (b := 0) h2 h3
       (by norm_num) (by simp [hn])
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 1) (b := 0) h2 h3
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 1) (b := 0) h2 h3
       (by norm_num) (by simp [hn])
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 0) (b := 1) h2 h3
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 0) (b := 1) h2 h3
       (by norm_num) (by simp [hn])
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 2) (b := 0) h2 h3
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 2) (b := 0) h2 h3
       (by norm_num) (by simp [hn])
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 0) (b := 1) h2 h5
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 0) (b := 1) h2 h5
       (by norm_num) (by simp [hn])
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 1) (b := 1) h2 h3
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 1) (b := 1) h2 h3
       (by norm_num) (by simp [hn])
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 0) (b := 1) h2 h7
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 0) (b := 1) h2 h7
       (by norm_num) (by simp [hn])
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 3) (b := 0) h2 h3
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 0) h2 h3
       (by norm_num) (by simp [hn])
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 0) (b := 2) h2 h3
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 0) (b := 2) h2 h3
       (by norm_num) (by simp [hn])
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 1) (b := 1) h2 h5
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 1) (b := 1) h2 h5
       (by norm_num) (by simp [hn])
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 0) (b := 1) h2 h11
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 0) (b := 1) h2 h11
       (by norm_num) (by simp [hn])
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 2) (b := 1) h2 h3
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 2) (b := 1) h2 h3
       (by norm_num) (by simp [hn])
 
 theorem isSolvable_of_five_not_dvd_card {S : Subgroup (Perm (Fin 6))} (h : ¬ 5 ∣ Nat.card S) :
@@ -307,18 +299,7 @@ theorem isSolvable_of_five_not_dvd_card {S : Subgroup (Perm (Fin 6))} (h : ¬ 5 
   obtain ⟨m₁, m₂, hm₁, hm₂, hm⟩ := Nat.dvd_mul.mp h144
   obtain ⟨a, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hm₁
   obtain ⟨b, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hm₂
-  exact isSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) hm.symm
-
-theorem card_le_factorial_index_of_simple {A : Type*} [Group A] [Finite A] [IsSimpleGroup A]
-    (K : Subgroup A) (hK : K ≠ ⊤) : Nat.card A ≤ (K.index).factorial := by
-  have h : K.normalCore.index ≤ K.index.factorial := by
-    rw [Subgroup.normalCore_eq_ker, Subgroup.index_ker, Subgroup.index_eq_card, ← Nat.card_perm]
-    exact Subgroup.card_le_card_group _
-  have hnc : K.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal K.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ K.normalCore_le)) hK
-  rwa [hnc, Subgroup.index_bot] at h
+  exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) hm.symm
 
 @[expose] noncomputable def embedFive : Perm (Fin 5) →* Perm (Fin 6) :=
   Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin 5 ↪ Fin 6)
@@ -407,7 +388,7 @@ theorem cycleType_cycFive : cycFive.cycleType = {5} := by
   have hcyc : cycFive.IsCycle :=
     List.isCycle_formPerm (l := [(0 : Fin 6), 1, 2, 3, 4]) (by decide) (by decide)
   rw [hcyc.cycleType]
-  have : cycFive.support.card = 5 := by decide +kernel
+  have : cycFive.supportFinset.card = 5 := by decide +kernel
   rw [this]
 
 theorem sign_cycFive : Perm.sign cycFive = 1 := by
@@ -508,7 +489,7 @@ theorem le_pgl25_of_no_three_cycle {T : Subgroup (Perm (Fin 6))} (hc : cycFive �
       rw [hh']
       exact pgl25.mul_mem (pgl25.mul_mem (pgl25.inv_mem (pgl25.pow_mem cycFive_mem_pgl25 _)) hm')
         (pgl25.inv_mem (pgl25.pow_mem cycFive_mem_pgl25 _))
-    · exact absurd (card_support_eq_three_iff.mp hw) (h3 _ (wordEval_mem hc hg₂ w))
+    · exact absurd (card_supportFinset_eq_three_iff.mp hw) (h3 _ (wordEval_mem hc hg₂ w))
   intro h hh
   by_cases hh5 : h 5 = 5
   · have hhg : h * g ∈ pgl25 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 namespace CFSG
 end CFSG

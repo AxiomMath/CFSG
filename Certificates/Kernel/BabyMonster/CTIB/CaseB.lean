@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.BabyMonster.CTIB.Fusion
-public import CFSG.Certificates.Kernel.BabyMonster.CaseB.All
 public import CFSG.Certificates.Kernel.BabyMonster.CaseB.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.CaseB.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.CaseB.Check2
@@ -30,7 +29,7 @@ theorem q854 : qK 854 = stripMat CaseB.Q854 := by
   exact e.trans (ch1 (ch2 (sm2 Max2.wf_E2 Max2.wf_E4 Max2.wf_E1
     (by bm_strips CFSG.KC.BM.CaseB.cQ854_0 69))
     (sm2 Max2.wf_E6 Max2.wf_E8 CaseB.wf_Q854_0 (by bm_strips CFSG.KC.BM.CaseB.cQ854_1 69)))
-    (sm1 Max2.wf_E9 CaseB.wf_Q854_1 (by bm_strips CFSG.KC.BM.CaseB.cQ854 69)))
+    (Pair.brm1 Max2.wf_E9 CaseB.wf_Q854_1 (by bm_strips CFSG.KC.BM.CaseB.cQ854 69)))
 
 theorem q4356 : qK 4356 = stripMat CaseB.Q4356 := by
   have e : qK 4356 = stripMat Max2.E2 * stripMat Max2.E8 * stripMat Max2.E12 := by
@@ -47,15 +46,15 @@ theorem zeq : stripMat CTIB.Cj6 * stripMat NativePair.Q0 * stripMat CaseB.Cq *
     stripMat NativePair.Q0 * stripMat CTIB.Cj6 * stripMat CaseB.Q4356 = stripMat CaseB.Z :=
   ch1 (ch2 (sm2 NativePair24.wf_Q0 CaseB.wf_Cq CTIB.wf_Cj6 (by bm_strips CFSG.KC.BM.CaseB.cZ_0 69))
     (sm2 NativePair24.wf_Q0 CTIB.wf_Cj6 CaseB.wf_Z_0 (by bm_strips CFSG.KC.BM.CaseB.cZ_1 69)))
-    (sm1 CaseB.wf_Q4356 CaseB.wf_Z_1 (by bm_strips CFSG.KC.BM.CaseB.cZ 69))
+    (Pair.brm1 CaseB.wf_Q4356 CaseB.wf_Z_1 (by bm_strips CFSG.KC.BM.CaseB.cZ 69))
 
 theorem z9 : stripMat CaseB.Z ^ 9 = 1 := by
   have h2 : stripMat CaseB.Z ^ 2 = stripMat CaseB.Z_sq1 := by
     rw [sq]
-    exact sm1 CaseB.wf_Z CaseB.wf_Z (by bm_strips CFSG.KC.BM.CaseB.cZ_sq1 69)
-  have h4 := sq_step h2 (sm1 (C := CaseB.Z_sq2) CaseB.wf_Z_sq1 CaseB.wf_Z_sq1
+    exact Pair.brm1 CaseB.wf_Z CaseB.wf_Z (by bm_strips CFSG.KC.BM.CaseB.cZ_sq1 69)
+  have h4 := sq_step h2 (Pair.brm1 (C := CaseB.Z_sq2) CaseB.wf_Z_sq1 CaseB.wf_Z_sq1
     (by bm_strips CFSG.KC.BM.CaseB.cZ_sq2 69)) (m := 4) rfl
-  have h8 := sq_step h4 (sm1 (C := CaseB.Z_sq3) CaseB.wf_Z_sq2 CaseB.wf_Z_sq2
+  have h8 := sq_step h4 (Pair.brm1 (C := CaseB.Z_sq3) CaseB.wf_Z_sq2 CaseB.wf_Z_sq2
     (by bm_strips CFSG.KC.BM.CaseB.cZ_sq3 69)) (m := 8) rfl
   rw [pow_succ, h8]
   exact sm1one CaseB.wf_Z CaseB.wf_Z_sq3 (by bm_strips CFSG.KC.BM.CaseB.z9 69)

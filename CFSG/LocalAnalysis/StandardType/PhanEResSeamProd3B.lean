@@ -39,8 +39,8 @@ variable {M : ChevModel2 D n H Fld}
     ChamberIso ((buildingOver (cs) (stdδ hct) (insert z (insert y {x}))).restrict
         (residue (cs) (stdδ hct) (insert z (insert y {x})) a))
       (((flagSys Fld 1).prod (flagSys Fld 1)).prod (flagSys Fld 1)) :=
-  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbS3_range_e_one hx
-  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbS3_range_e_one hz
+  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbSP_range_e_one hx
+  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbSP_range_e_one hz
   let hyx : y ∉ ({x} : Set (Fin D.rank)) := fun h => hxy h.symm
   let hzJ₁ : z ∉ (insert y ({x} : Set (Fin D.rank))) := by
     intro h
@@ -83,8 +83,8 @@ theorem hmbS3_chart_symm_apply [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : Fi
             flagAct (SpecialLinearGroup.toGL Az) (stdFlag Fld 2)) :
       ↥(residue (cs) (stdδ hct) (insert z (insert y {x})) a)) : K ⧸ borel D H) =
       ((g * Lx.ε Ax * Ly.ε Ay * Lz.ε Az : K) : K ⧸ borel D H) := by
-  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbS3_range_e_one hx
-  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbS3_range_e_one hz
+  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbSP_range_e_one hx
+  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbSP_range_e_one hz
   let hyx : y ∉ ({x} : Set (Fin D.rank)) := fun h => hxy h.symm
   let hzJ₁ : z ∉ (insert y ({x} : Set (Fin D.rank))) := by
     intro h
@@ -130,7 +130,7 @@ theorem hmbS3_chart_symm_apply [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : Fi
   have hyp : ((g * Lx.ε Ax * Ly.ε Ay * Lz.ε Az : K) : K ⧸ borel D H) ∈
       residue (cs) (stdδ hct) ({z} : Set (Fin D.rank)) (p : K ⧸ borel D H) := by
     rw [hp]
-    exact mk_mul_mem_residue_of_mem_leviM hct hext (g * Lx.ε Ax * Ly.ε Ay) hmem_z
+    exact hmbRP_mem_residue_of_mem_leviM hct hext (g * Lx.ε Ax * Ly.ε Ay) hmem_z
   have hyq : ((g * Lx.ε Ax * Ly.ε Ay * Lz.ε Az : K) : K ⧸ borel D H) ∈
       residue (cs) (stdδ hct) (insert y {x}) (q : K ⧸ borel D H) := by
     rw [hq]
@@ -142,7 +142,7 @@ theorem hmbS3_chart_symm_apply [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : Fi
         show (g * Lz.ε Az * (Lx.ε Ax * Ly.ε Ay) : K) =
           g * (Lz.ε Az * (Lx.ε Ax * Ly.ε Ay)) by group, hcomm3]
     rw [heq]
-    exact mk_mul_mem_residue_of_mem_leviM hct hext (g * Lz.ε Az) hmem_J₁
+    exact hmbRP_mem_residue_of_mem_leviM hct hext (g * Lz.ε Az) hmem_J₁
   have houter := prodChart_symm_apply_of_mem (stdBuilding hct hext) hzJ₁ hcomm_outer
     ((g : K) : K ⧸ borel D H) p.2 q.2 hyp hyq
   have hmain : (((outer.trans (combined.prodCongr chartZ)).Φ.symm ((Ex, Ey), Ez) :
@@ -180,9 +180,9 @@ theorem hmbS3_chart_coord [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : Fin D.r
           ((flagAct Dx (flagAct (SpecialLinearGroup.toGL Ax) (stdFlag Fld 2)),
             flagAct Dy (flagAct (SpecialLinearGroup.toGL Ay) (stdFlag Fld 2))),
             flagAct Dz (flagAct (SpecialLinearGroup.toGL Az) (stdFlag Fld 2))) := by
-  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbS3_range_e_one hx
-  let hJy : Set.range Ly.e = ({y} : Set (Fin D.rank)) := hmbS3_range_e_one hy
-  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbS3_range_e_one hz
+  let hJx : Set.range Lx.e = ({x} : Set (Fin D.rank)) := hmbSP_range_e_one hx
+  let hJy : Set.range Ly.e = ({y} : Set (Fin D.rank)) := hmbSP_range_e_one hy
+  let hJz : Set.range Lz.e = ({z} : Set (Fin D.rank)) := hmbSP_range_e_one hz
   let hyx : y ∉ ({x} : Set (Fin D.rank)) := fun h => hxy h.symm
   let hzJ₁ : z ∉ (insert y ({x} : Set (Fin D.rank))) := by
     intro h
@@ -232,15 +232,15 @@ theorem hmbS3_chart_coord [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : Fin D.r
     have hp₁ : ((g * t * Lx.ε Ax : K) : K ⧸ borel D H) ∈
         residue (cs) (stdδ hct) ({x} : Set (Fin D.rank)) ((g : K) : K ⧸ borel D H) := by
       rw [hmbSP_mk_mul_torus htB]
-      exact mk_mul_mem_residue_of_mem_leviM hct hext g htmemx
+      exact hmbRP_mem_residue_of_mem_leviM hct hext g htmemx
     have hp₂ : ((g * t * Ly.ε Ay : K) : K ⧸ borel D H) ∈
         residue (cs) (stdδ hct) ({y} : Set (Fin D.rank)) ((g : K) : K ⧸ borel D H) := by
       rw [hmbSP_mk_mul_torus htB]
-      exact mk_mul_mem_residue_of_mem_leviM hct hext g htmemy
+      exact hmbRP_mem_residue_of_mem_leviM hct hext g htmemy
     have hyp : (c₁ : K ⧸ borel D H) ∈ residue (cs) (stdδ hct) ({y} : Set (Fin D.rank))
         ((g * t * Lx.ε Ax : K) : K ⧸ borel D H) := by
       rw [hc₁]
-      exact mk_mul_mem_residue_of_mem_leviM hct hext (g * t * Lx.ε Ax) hmemy
+      exact hmbRP_mem_residue_of_mem_leviM hct hext (g * t * Lx.ε Ax) hmemy
     have hyq : (c₁ : K ⧸ borel D H) ∈ residue (cs) (stdδ hct) ({x} : Set (Fin D.rank))
         ((g * t * Ly.ε Ay : K) : K ⧸ borel D H) := by
       rw [hc₁]
@@ -253,7 +253,7 @@ theorem hmbS3_chart_coord [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : Fin D.r
           hmbSP_commutes_rankOne hext hmxy (Lx.ε Ax) (hmbS3_eps_mem_rankOne hx Ax)
             (Ly.ε Ay) (hmbS3_eps_mem_rankOne hy Ay)]
       rw [heq]
-      exact mk_mul_mem_residue_of_mem_leviM hct hext (g * t * Ly.ε Ay) hmemx
+      exact hmbRP_mem_residue_of_mem_leviM hct hext (g * t * Ly.ε Ay) hmemx
     have houter := prodChart_symm_apply_of_mem (stdBuilding hct hext) hyx hcomm_xy
       ((g : K) : K ⧸ borel D H) hp₁ hp₂ hyp hyq
     have hpc : (prodChart (stdBuilding hct hext) hyx hcomm_xy ((g : K) : K ⧸ borel D H)).Φ
@@ -303,16 +303,16 @@ theorem hmbS3_chart_coord [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : Fin D.r
         ((g * t * (Lx.ε Ax * Ly.ε Ay) : K) : K ⧸ borel D H) by
       rw [show (g * t * Lx.ε Ax * Ly.ε Ay : K) = g * t * (Lx.ε Ax * Ly.ε Ay) by group]]
     rw [hmbSP_mk_mul_torus htB]
-    exact mk_mul_mem_residue_of_mem_leviM hct hext g htmem₁
+    exact hmbRP_mem_residue_of_mem_leviM hct hext g htmem₁
   have hq : ((g * t * Lz.ε Az : K) : K ⧸ borel D H) ∈
       residue (cs) (stdδ hct) ({z} : Set (Fin D.rank)) ((g : K) : K ⧸ borel D H) := by
     rw [hmbSP_mk_mul_torus htB]
-    exact mk_mul_mem_residue_of_mem_leviM hct hext g htmem_z
+    exact hmbRP_mem_residue_of_mem_leviM hct hext g htmem_z
   have hyp : (c : K ⧸ borel D H) ∈
       residue (cs) (stdδ hct) ({z} : Set (Fin D.rank))
         ((g * t * Lx.ε Ax * Ly.ε Ay : K) : K ⧸ borel D H) := by
     rw [hc]
-    exact mk_mul_mem_residue_of_mem_leviM hct hext (g * t * Lx.ε Ax * Ly.ε Ay) hmem_z
+    exact hmbRP_mem_residue_of_mem_leviM hct hext (g * t * Lx.ε Ax * Ly.ε Ay) hmem_z
   have hyq : (c : K ⧸ borel D H) ∈
       residue (cs) (stdδ hct) (insert y {x}) ((g * t * Lz.ε Az : K) : K ⧸ borel D H) := by
     rw [hc]
@@ -324,7 +324,7 @@ theorem hmbS3_chart_coord [CharP Fld 2] (Lx Ly Lz : SLPath M 1) {x y z : Fin D.r
         show ((g * t * Lz.ε Az) * (Lx.ε Ax * Ly.ε Ay) : K) =
           g * t * (Lz.ε Az * (Lx.ε Ax * Ly.ε Ay)) by group, hcomm3]
     rw [heq]
-    exact mk_mul_mem_residue_of_mem_leviM hct hext (g * t * Lz.ε Az) hmem_J₁
+    exact hmbRP_mem_residue_of_mem_leviM hct hext (g * t * Lz.ε Az) hmem_J₁
   have houter := prodChart_symm_apply_of_mem (stdBuilding hct hext) hzJ₁ hcomm_outer
     ((g : K) : K ⧸ borel D H) hp hq hyp hyq
   have hpc : outer.Φ (⟨(c : K ⧸ borel D H), hR ▸ c.2⟩ :

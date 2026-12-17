@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Reduction
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Setup
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma29Tools
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_3
 
 public section
 
@@ -102,7 +103,7 @@ theorem InDelta.of_le_gLADelta (hp : p.Prime) {X D S : Subgroup G} (hDX : D ≤ 
     simp only [GLADelta, Subgroup.mem_iInf] at this
     exact this e he he1
   have hyCe : y ∈ Subgroup.centralizer ({e} : Set G) := Subgroup.map_subtype_le _ hye
-  exact inf_glaPPrimeCoreOf_le (H := X ⊓ Subgroup.centralizer ({e} : Set G))
+  exact Lemma55Ns.inf_gLAPPrimeCoreOf_le (H := X ⊓ Subgroup.centralizer ({e} : Set G))
     (A := Subgroup.centralizer ({e} : Set G)) hp inf_le_right
     (Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hSX hy, hyCe⟩, hye⟩)
 
@@ -129,10 +130,6 @@ theorem InDelta.exists_barX_ne_one (hp : p.Prime) (h : InDelta p X D S) :
   obtain ⟨e, he, he1⟩ := h.exists_ne_one
   exact ⟨_, ⟨⟨e, h.D_le he⟩, (Subgroup.mem_subgroupOf).2 he, rfl⟩,
     mk_ne_one hp h.D_le h.elem (e := ⟨e, h.D_le he⟩) he (fun h => he1 (congrArg Subtype.val h))⟩
-
-omit [Finite G] in
-theorem InDelta.barX_isComponent {L : Subgroup G} (hL : GLAPComponent p X L) :
-    IsComponent (barX p X L) := (isComponent_iff_open _).2 hL.2.2.1
 
 theorem InDelta.main (hH1 : H1Stmt.{0}) (hp : p.Prime) (h : InDelta p X D S) {L : Subgroup G}
     (hL : GLAPComponent p X L) :

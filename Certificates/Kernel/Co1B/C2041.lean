@@ -5,7 +5,6 @@ public meta import CFSG.Sporadic.Co1Block.XFix
 public meta import CFSG.Sporadic.Co1Block.Iota
 public meta import CFSG.Sporadic.Co1Block.IotaData
 public meta import CFSG.Sporadic.Co1Block.PermData
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import CFSG.Sporadic.Schreier.Co1StabData
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
@@ -15,6 +14,9 @@ public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public import Certificates.Kernel.Co1B.Fix2041
 public import CFSG.Certificates.Kernel.Co1BTrSound
+import CFSG.Mathlib.Data.Bool.Basic
+import Certificates.Kernel.Co1B.C2043
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -92,23 +94,6 @@ theorem fixTab_eq (T : Nat) (F : Nat → Nat) : ∀ m,
     change fixChunkK T (F m) + fixTabK T F m = _
     rw [fixTab_eq T F m]
 
-theorem certVecs_get {j k : Nat} (hj : j < 117) (hk : k < 840) :
-    CFSG.Sporadic.Co1Block.certVecs[840 * j + k]! = pg 24 (CFSG.KS.mask 24) (CV.F j) k := by
-  have h := CFSG.KC.Misc.HexFlat.hexTable_sound CV.all j hj
-  rw [← CV.eq] at h
-  have e1 : CFSG.Sporadic.Co1Block.certVecs[840 * j + k]! =
-      (CFSG.Monster.B.Co2.Native.hexTable 6 840 (840 * j) CFSG.Sporadic.Co1Block.certVecHex)[k]! := by
-    unfold CFSG.Sporadic.Co1Block.certVecs
-    rw [getElem!_pos _ _ (by simp [CFSG.Monster.B.Co2.Native.hexTable]; omega),
-      getElem!_pos _ _ (by simp [CFSG.Monster.B.Co2.Native.hexTable]; omega)]
-    simp only [CFSG.Monster.B.Co2.Native.hexTable, Array.getElem_ofFn, Nat.zero_add]
-  rw [e1, h, getElem!_pos _ _ (by simp [CFSG.KS.Raw.unpack]; omega)]
-  simp [CFSG.KS.Raw.unpack]
-
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff]
-  simp [Nat.beq_eq]
-
 theorem xFix_eq {M T : Nat} (hT : trK 24 M = T) :
     CFSG.Sporadic.Co1Block.xFixCount CFSG.Sporadic.Co1Block.certVecs (unpackR 24 M) =
       fixTabK T CV.F 117 := by
@@ -128,7 +113,7 @@ theorem xFix_eq {M T : Nat} (hT : trK 24 M = T) :
       rw [fixChunk_eq]
       congr 1
       refine cntN_congr 840 fun k hk => ?_
-      rw [certVecs_get (by omega) hk, CFSG.KC.F2W.act_unpackR hT, beq_nat]
+      rw [vecs_get (by omega) hk, CFSG.KC.F2W.act_unpackR hT, CFSG.KC.NatBuckets.beqN]
   exact key 117 le_rfl
 
 theorem sq_eq {X : Nat} (h : Nat.beq (mulWK X X) oneK = true) :
@@ -147,7 +132,7 @@ theorem c2041 : classCheckOf certVecs iotaARows iotaCRows aR = true := by
   simp only [andB_eq_and, Bool.and_eq_true] at hs hn
   unfold CFSG.Sporadic.Co1Block.classCheckOf
   rw [iotaA_eq, iotaC_eq, aR_eq, xFix_eq (Nat.eq_of_beq_eq_true trA_chk),
-    xFix_eq (Nat.eq_of_beq_eq_true trC_chk), xFix_eq (Nat.eq_of_beq_eq_true tr1_chk),
+    xFix_eq (Nat.eq_of_beq_eq_true trC_chk), xFix_eq (Nat.eq_of_beq_eq_true trA_chk'),
     Nat.eq_of_beq_eq_true fixA_chk, Nat.eq_of_beq_eq_true fixC_chk, Nat.eq_of_beq_eq_true fix1_chk]
   simp only [List.all_cons, List.all_nil, Bool.and_true]
   rw [sq_eq hs.1, sq_eq hs.2.1, sq_eq hs.2.2, validRows_unpackR, validRows_unpackR, validRows_unpackR,

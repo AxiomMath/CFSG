@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.L4PartB6
 public import CFSG.GH74.GLS.C3.Layer2.L4TI
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -15,9 +18,6 @@ open scoped Pointwise
 section Aux
 
 variable {C : Type*} [Group C]
-
-theorem orderOf_eq_three {w : C} (hw3 : w ^ 3 = 1) (hw1 : w ≠ 1) : orderOf w = 3 :=
-  orderOf_eq_prime hw3 hw1
 
 theorem zpow_eq_one_of_two_mul {w : C} (hw3 : w ^ 3 = 1) (hw1 : w ≠ 1) {k : ℤ}
     (h1 : w ^ (2 * k) = 1) : w ^ k = 1 := by
@@ -213,8 +213,8 @@ theorem frattini_arg (N A : Subgroup C) (hNn : N.Normal) (hA : IsSylowOf 2 A N) 
     rintro _ ⟨a, ha, rfl⟩
     exact hNn.conj_mem a (hAN ha) c
   have hX : IsPGroup 2 X := hA.isPGroup.map _
-  obtain ⟨k, hk, hkX⟩ := exists_mem_conj_le_of_isSylowOf hA hXN hX
-  refine ⟨k, hk, TIData.mem_normalizer_of_forall A fun a ha => ?_⟩
+  obtain ⟨k, hk, hkX⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hA hXN hX
+  refine ⟨k, hk, ksm_mem_normalizer_of_map_le A fun a ha => ?_⟩
   have := hkX (c * a * c⁻¹) ⟨a, ha, by simp [MulAut.conj_apply]⟩
   have e : k⁻¹ * c * a * (k⁻¹ * c)⁻¹ = k⁻¹ * (c * a * c⁻¹) * k := by group
   rw [e]
@@ -411,7 +411,7 @@ theorem exists_mulEquiv_W7_of_data
     rw [← isSylowOf_map_subtype_iff N, Subgroup.subgroupOf_map_subtype, Subgroup.map_top,
       Subgroup.range_subtype, inf_eq_left.2 hSN]
     exact hS.of_le hSN le_top
-  obtain ⟨P, hP⟩ := PartB6.exists_sylow_eq_of_isSylowOf_top hSylN
+  obtain ⟨P, hP⟩ := GroupTheory.isSylowOf_top_exists hSylN
   let b' : Fin 4 → ↥N := fun i => ⟨b i, hAN (hbA i)⟩
   have hEn' : (E.subgroupOf N).Normal := ⟨fun e he g => hEn.conj_mem (e : C) he (g : C)⟩
   have hEcomm' : ∀ a ∈ E.subgroupOf N, ∀ a' ∈ E.subgroupOf N, a * a' = a' * a :=

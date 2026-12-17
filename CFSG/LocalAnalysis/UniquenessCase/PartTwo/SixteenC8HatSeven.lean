@@ -8,6 +8,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Sporadic.He.Setup
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -16,13 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open Matrix
 open scoped MatrixGroups commutatorElement
-
-private lemma c8h_five_le_of_prime_gt_three {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : 5 ≤ p := by
-  by_contra h
-  rw [not_le] at h
-  have hp4 : p = 4 := by omega
-  subst hp4
-  norm_num at hp
 
 private lemma c8h_perfect_image {Γ : Type} [Group Γ] [Finite Γ] {p : ℕ} (hp : p.Prime)
     (hp3 : 3 < p) (hl3 : IsL3 (Γ ⧸ CFSG.pPrimeCore 3 Γ) 1) (ψ : Γ →* GL (Fin 2) (ZMod p))
@@ -85,7 +79,7 @@ private lemma c8h_perfect_image {Γ : Type} [Group Γ] [Finite Γ] {p : ℕ} (hp
     have hφ : Function.Surjective (ψR.comp e.symm.toMonoidHom) :=
       hψRs.comp e.symm.surjective
     rcases CFSG.RankThree.PartTwo.Sec13.Res7Proof.card_eq_of_surj_SL2
-      (c8h_five_le_of_prime_gt_three hp hp3) _ hφ with h | h
+      (five_le_of_prime hp hp3) _ hφ with h | h
     · exfalso
       rw [hcard] at h
       have hp8 : p ≤ 8 := by

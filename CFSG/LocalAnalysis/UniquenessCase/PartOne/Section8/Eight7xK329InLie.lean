@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xK329Cros
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xK329InChar3
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S213Rest15UnitaryEndgame
 public import CFSG.Holt.PointHullTwoGroupBasic
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -34,7 +35,7 @@ theorem k329LieTypeStatement_holds
     rw [hcardX] at hp
     exact (by norm_num : ¬ (5515776 : ℕ).Prime) hp
   have hXq : CFSG.Open.IsQuasisimple ↥X :=
-    CFSG.Holt.PointHull.isQuasisimple_of_isSimpleGroup hXnc
+    HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hXnc
   have h5 : 5515776 ∣ Nat.card (↥K ⧸ Subgroup.center ↥K) :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.unitary_order_dvd_center_quotient hXK hXq hX
   have h19 : 19 ∣ Nat.card (↥K ⧸ Subgroup.center ↥K) := (by norm_num : 19 ∣ 5515776).trans h5
@@ -52,7 +53,7 @@ theorem k329LieTypeStatement_holds
   have hr : CFSG.Open.pRank 3 K ≤ 3 :=
     (CFSG.SectionRank.pRank_mono Nat.prime_three.one_lt le_top).trans hm3
   have hcat : CFSG.Open.IsCatalogGroup (↥K ⧸ Subgroup.center ↥K) :=
-    KCore.KGroupNonab.catalogue_self CFSG.Open.isCatalogGroup_isoInvariant hK hSnc
+    KCore.KGroupNonab.catalogue_self GLTheoremA.H248.isoInvariant_isCatalogGroup hK hSnc
   by_cases hZ : 3 ∣ Nat.card (Subgroup.center ↥K)
   · exfalso
     obtain ⟨P, hP⟩ := CFSG.ABGLocalTools.exists_isSylowOf 3 X
@@ -132,7 +133,7 @@ theorem k329LieTypeStatement_holds
         · exact ⟨.twistedB2, 0, p, f, hL, hp3⟩
     · exfalso
       obtain ⟨s, ⟨e0⟩⟩ := hsp
-      obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+      obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
       exact CFSG.LocalAnalysis.UniquenessCase.UC22.false_of_unitary_sporadic_quotient
         hXK hXq hQ hX hr hZ (e0.trans b)
 

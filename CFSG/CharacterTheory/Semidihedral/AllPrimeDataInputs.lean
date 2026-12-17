@@ -12,7 +12,7 @@ open CFSG.ABGTheoremB CFSG.ABGLocalTools CFSG.QuasiDihedralFusion
 
 variable {G : Type} [Group G]
 
-private theorem sd_quarter_conj_s (n : ℕ) (hn : 4 ≤ n) :
+public theorem sd_quarter_conj_s (n : ℕ) (hn : 4 ≤ n) :
     r n ^ 2 ^ (n - 3) * s n * (r n ^ 2 ^ (n - 3))⁻¹ = z n * s n := by
   have h1 := sd_s_conj_quarter hn
   have hv2 : r n ^ 2 ^ (n - 3) * r n ^ 2 ^ (n - 3) = z n := by

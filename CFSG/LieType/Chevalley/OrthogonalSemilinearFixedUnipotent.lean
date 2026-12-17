@@ -1,18 +1,13 @@
 module
 
 public import CFSG.LieType.Chevalley.OrthogonalFixedOrbitRankOne
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
 namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Adjoint CFSG.LocalAnalysis.ComponentInitial
-
-theorem list_prod_flatMap {M α : Type*} [Monoid M] (L : List α) (f : α → List M) :
-    (L.flatMap f).prod = (L.map fun a => (f a).prod).prod := by
-  induction L with
-  | nil => simp
-  | cons a L ih => rw [List.flatMap_cons, List.prod_append, ih, List.map_cons, List.prod_cons]
 
 namespace OrthogonalSemilinearFixedRootDatum
 
@@ -205,11 +200,6 @@ theorem entrywise_rootSL2
   exact DFunLike.congr_fun h A
 
 omit [IsAlgClosed k] in
-theorem rootSpan_singleton
-    (δ : Fin τ.rank → ℤ) : rootSpan τ k {δ} = rootSubgroup τ k δ := by
-  simp [rootSpan]
-
-omit [IsAlgClosed k] in
 theorem map_conj_rootSubgroup_of_mem_monomialSubgroup
     {n : ModGL τ k}
     (hn : n ∈ monomialSubgroup τ k) {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) :
@@ -218,7 +208,7 @@ theorem map_conj_rootSubgroup_of_mem_monomialSubgroup
   have h := map_conj_rootSpan_of_mem_monomialSubgroup hn (S := {δ}) fun γ hγ => by
     rw [Set.mem_singleton_iff.1 hγ]
     exact hδ
-  rw [Set.image_singleton, rootSpan_singleton, rootSpan_singleton] at h
+  rw [Set.image_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton] at h
   exact h
 
 theorem rootSpanJ_le_closure :
@@ -321,31 +311,6 @@ theorem exists_F_pow_eq_entrywise :
       have e : (⟨g⁻¹, hCadj (inv_mem hg)⟩ : adjointGroup τ k) = (⟨g, hCadj hg⟩)⁻¹ := rfl
       rw [e, map_inv, Subgroup.coe_inv, ihg, map_inv]
   exact key _ (D.rootSpanJ_le_closure hx)
-
-theorem finite_entrywise_fixed {N : ℕ} (hN : 0 < N) :
-    {g : ModGL τ k | Units.map (entrywiseHom (iterateFrobenius k p₀ N)) g = g}.Finite := by
-  have hK : Finite (frobeniusFixedField k p₀ N) := Nat.finite_of_card_ne_zero (by
-    rw [card_frobeniusFixedField hN]
-    exact pow_ne_zero _ (Fact.out : p₀.Prime).ne_zero)
-  set φ : ModGL τ k → Label τ → Label τ → k :=
-    fun g a b => (g : Module.End k (RootModule τ k)) (Finsupp.single b 1) a with hφ
-  have hinj : Function.Injective φ := by
-    intro g g' h
-    apply Units.ext
-    exact Finsupp.lhom_ext' fun b => LinearMap.ext_ring (Finsupp.ext fun a =>
-      congrFun (congrFun h a) b)
-  have hrange : φ '' {g | Units.map (entrywiseHom (iterateFrobenius k p₀ N)) g = g} ⊆
-      Set.range (fun f : Label τ → Label τ → frobeniusFixedField k p₀ N =>
-        fun a b => (f a b : k)) := by
-    rintro _ ⟨g, hg, rfl⟩
-    refine ⟨fun a b => ⟨φ g a b, ?_⟩, rfl⟩
-    rw [mem_frobeniusFixedField]
-    have h1 := congrArg (fun g : ModGL τ k =>
-      (g : Module.End k (RootModule τ k)) (Finsupp.single b 1) a) hg
-    simp only [Units.coe_map, entrywiseHom, MonoidHom.coe_mk, OneHom.coe_mk, entrywise_single,
-      Finsupp.mapRange_apply, iterateFrobenius_def] at h1
-    exact h1
-  exact Set.Finite.of_finite_image ((Set.finite_range _).subset hrange) hinj.injOn
 
 theorem F_pow_eq_self
     {x : adjointGroup τ k} (hx : D.F x = x) (m : ℕ) : (D.F ^ m) x = x := by

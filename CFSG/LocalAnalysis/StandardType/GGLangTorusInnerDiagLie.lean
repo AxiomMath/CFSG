@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLangTorusLieAlt
 public import CFSG.LocalAnalysis.StandardType.GGE0ShapeAction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -80,7 +81,7 @@ theorem langTorus_connectedModelAction
     have h1n := toralRootGroup_le_normalizer_rationalRoots S hb i hgZ
     have h2n : g ∈ Subgroup.normalizer (S.Γ : Set (ModGL τ L)) :=
       Subgroup.normalizer_commutator_ge_right S.D.model S.D.model (hE hg)
-    exact shapeAct_mem_normalizer_commutator_self
+    exact mem_normalizer_commutator_self
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨h1n, h2n⟩)
   have hN' : E' ≤ Subgroup.normalizer (J : Set G) :=
     (shapeAct_map_le_normalizer_iff S.D.model.subtype S.D.model.subtype_injective E' J).mp (by
@@ -111,7 +112,7 @@ theorem langTorus_connectedModelAction
     have h360X := shapeAct_card_ne_360 hLM_X
     have hcenterX := excKernelCompAction_holds S (by norm_num) (by norm_num)
       (p := p) hp hp2 hdisj hb hap
-      (rootDiagUnit_pow_eq_one_of_forall hap) h1 (fun h => absurd h hτne) i hQS h360X
+      (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap) h1 (fun h => absurd h hτne) i hQS h360X
       hεZ hεstep hεstabR
     have hN : ε ∈ Subgroup.normalizer (J : Set G) := hN' hε
     have hact : ∀ y : ↥J,
@@ -175,7 +176,7 @@ theorem langTorus_innerDiagOn_lie
     intro e he
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
-      rootDiagUnit_pow_eq_one_of_forall htp, one_zpow]
+      HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one htp, one_zpow]
   have hconn : Subgroup.zpowers (rootDiagUnit τ t) ≤ familyGroup (fun _ : Unit => d) := by
     rw [Subgroup.zpowers_le]
     exact Subgroup.mem_sup_left (rootDiagUnit_mem_torusGroup t)

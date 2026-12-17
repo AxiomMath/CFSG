@@ -97,8 +97,8 @@ theorem aschbacherHJRepresentationStatement_holds :
         rw [Subgroup.mem_bot] at hw ⊢
         rw [hw, map_one])
       hnoncent
-  have hLW : L ≤ stabSub W' := CFSG.Quasithin.B1.le_stabSub_of_invariant hirr.2.1
-  have hLN : L ≤ stabSub N' := CFSG.Quasithin.B1.le_stabSub_of_invariant hirr.2.2.1
+  have hLW : L ≤ stabSub W' := Quasithin.le_stabSub_of_forall hirr.2.1
+  have hLN : L ≤ stabSub N' := Quasithin.le_stabSub_of_forall hirr.2.2.1
   have hfaith : L ⊓ centSec W' N' = ⊥ :=
     inf_centSec_eq_bot_of_isSimpleGroup (L := L) (W := W') (N := N') hLW hLN hnc'
   let L' : Subgroup (MulAut (Sec W' N')) := autSec L W' N'

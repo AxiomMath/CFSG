@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapBasic
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapLiftDecomp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_swapFactor_of_swapComponentData {X : Subgroup G} {t : G}
   have hKct : ((oddCoreLift Kb).map (centralizer (X : Set G)).subtype).map
       (MulAut.conj t).toMonoidHom = ((oddCoreLift Kb).map (MulAut.conj
         (⟨t, htX⟩ : centralizer (X : Set G))).toMonoidHom).map (centralizer (X : Set G)).subtype :=
-    (F4Pilot.map_subtype_map_conj (oddCoreLift Kb) ⟨t, htX⟩).symm
+    (map_subtype_conj (oddCoreLift Kb) ⟨t, htX⟩).symm
   refine ⟨(oddCoreLift Kb).map (centralizer (X : Set G)).subtype, by rw [← map_commutator, hpH],
     ?_, ?_, fun s hs hso => ?_⟩
   · rw [hKct]
@@ -56,7 +57,7 @@ theorem exists_swapFactor_of_swapComponentData {X : Subgroup G} {t : G}
           (MulAut.conj s).toMonoidHom =
         ((oddCoreLift Kb).map (MulAut.conj (⟨s, hs⟩ : centralizer (X : Set G))).toMonoidHom).map
           (centralizer (X : Set G)).subtype :=
-          (F4Pilot.map_subtype_map_conj (oddCoreLift Kb) ⟨s, hs⟩).symm
+          (map_subtype_conj (oddCoreLift Kb) ⟨s, hs⟩).symm
       _ = (oddCoreLift Kb).map (centralizer (X : Set G)).subtype :=
           congrArg (Subgroup.map (centralizer (X : Set G)).subtype) hKs
 
@@ -74,7 +75,7 @@ theorem nonempty_swapCover_of_decomposition {X D : Subgroup G} {t : G} (htt : t 
   have hEX : centralizerPerfectCore X ≤ centralizer (X : Set G) :=
     F4Pilot.centralizerPerfectCore_le_centralizer X
   have htop : ⁅(⊤ : Subgroup Kc), (⊤ : Subgroup Kc)⁆ = (⊤ : Subgroup Kc) := by
-    have h1 := CFSG.SeitzReduction.commutator_subgroupOf_eq_self (le_refl Kc) hperf
+    have h1 := commutator_subgroupOf_self (le_refl Kc) hperf
     rwa [subgroupOf_self] at h1
   have hrp : ⁅δ.range, δ.range⁆ = δ.range := by
     rw [MonoidHom.range_eq_map, ← map_commutator, htop]
@@ -84,8 +85,8 @@ theorem nonempty_swapCover_of_decomposition {X D : Subgroup G} {t : G} (htt : t 
   have hrX : δ.range ≤ centralizer (X : Set G) := by
     rintro _ ⟨k, rfl⟩
     rw [swapDiagHom_apply]
-    have h1 : (k : G) ∈ centralizerPerfectCore X := hsup ▸ mem_sup_left k.2
-    have h2 : t * (k : G) * t⁻¹ ∈ centralizerPerfectCore X := hsup ▸ mem_sup_right ⟨k, k.2, rfl⟩
+    have h1 : (k : G) ∈ centralizerPerfectCore X := hsup ▸ Subgroup.mem_sup_left k.2
+    have h2 : t * (k : G) * t⁻¹ ∈ centralizerPerfectCore X := hsup ▸ Subgroup.mem_sup_right ⟨k, k.2, rfl⟩
     exact mul_mem (hEX h1) (hEX h2)
   have hle : δ.range ≤ D := hPD _ hrp hrt hrX
   have hrange := E6Pilot.swapDiagHom_range_eq hc htt hDp (hsup ▸ hDE) hDt hle

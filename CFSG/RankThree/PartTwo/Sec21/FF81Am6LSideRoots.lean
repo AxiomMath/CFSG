@@ -6,9 +6,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinModelF4
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationShortSp
 public import CFSG.LieType.Universal.SymplecticExtras.Matrices
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinModelGen
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 
 @[expose] public section
 

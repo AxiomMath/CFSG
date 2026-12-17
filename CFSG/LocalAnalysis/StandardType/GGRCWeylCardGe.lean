@@ -450,12 +450,6 @@ private theorem l05nK3c_card_wD_ge (k : ℕ) (hk : 3 ≤ k) :
       Nat.factorial_succ, mul_comm]
   rwa [hcard2] at hcard
 
-private theorem l05nK3c_card_coxeterA (n : ℕ) :
-    Nat.card (CoxeterMatrix.A n).Group = (n + 1).factorial := by
-  rw [← coxeterMatrix_isFiniteType_A_eq n]
-  rw [← Nat.card_congr (typeAWeylEquiv n).toEquiv]
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-
 theorem ggRC_card_weyl_ge {ι : Type} [Fintype ι] [DecidableEq ι] (M : CoxeterMatrix ι)
     (hM : GGIsWeylMatrix M) (hr : 9 ≤ Fintype.card ι) :
     (Fintype.card ι + 1).factorial ≤ Nat.card M.Group := by
@@ -467,7 +461,7 @@ theorem ggRC_card_weyl_ge {ι : Type} [Fintype ι] [DecidableEq ι] (M : Coxeter
       rw [hcardI]
       rw [hA]
       rw [Nat.card_congr ((CoxeterMatrix.A n).reindexGroupEquiv e).toEquiv]
-      rw [l05nK3c_card_coxeterA n]
+      rw [l05nK3a_card_coxeterA n]
     · rcases hBD with ⟨hn2, hB⟩ | ⟨hn4, hD⟩
       ·
         have hcardI : Fintype.card ι = n := by

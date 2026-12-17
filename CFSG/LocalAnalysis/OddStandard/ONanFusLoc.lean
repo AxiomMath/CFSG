@@ -317,7 +317,7 @@ theorem isSylowOf_bar (hAB : ¬ D.Fus 0 1) (i : Fin 2) :
       (alpP v1 v2 v3 s t ⊓ centralizer ({D.fG i} : Set G)).subgroupOf (D.KG i) := by
     rw [← hT]
     exact (Subgroup.comap_map_eq_self_of_injective (D.KG i).subtype_injective _).symm
-  have h := isSylowOf_top (T.mapSurjective (QuotientGroup.mk'_surjective (D.ZG i)))
+  have h := CGT.Higman76.isSylowOf_coe_sylow (T.mapSurjective (QuotientGroup.mk'_surjective (D.ZG i)))
   rwa [Sylow.coe_mapSurjective, hT'] at h
 
 theorem card_barA0 (i : Fin 2) : Nat.card (D.barG i (D.A0G i)) = 4 := by

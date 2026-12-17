@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGForkUnitaryDvdModel
 public import CFSG.LocalAnalysis.StandardType.GGKGForkUnitaryDvdRoot
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -62,7 +63,7 @@ theorem ggUdPermModel {K : Type} [Field K] [Finite K] {n d p : ℕ}
   have hSge : p ^ (d - 1) ≤ Nat.card ↥S := by
     have hVle : UCoord.sumZero d p ≤ S := ggKGTum_sumZero_le_S hUF hsc hdiag huq hord
     calc p ^ (d - 1) = Nat.card ↥(UCoord.sumZero d p) :=
-          (ggKGTum_card_sumZero hp ⟨(u : K), hζu⟩ (by omega)).symm
+          (TypeA.ggKGTm_card_sumZero hp ⟨(u : K), hζu⟩ (by omega)).symm
       _ ≤ Nat.card ↥S := Nat.card_mono (Set.toFinite _) hVle
   have hS_or : S = ⊤ ∨ S = sumZero d p :=
     ggKGTum_S_eq_top_or_sumZero hp hd hord ⟨u, hζu⟩
@@ -97,25 +98,6 @@ private theorem frameUdM_root_of_ne {d p : ℕ} {i j k : Fin d} (hki : k ≠ i) 
     frameUdM_root (p := p) i j k = 1 := by
   rw [frameUdM_root_apply, ite_eq_right hki, ite_eq_right hkj, sub_self]
   rfl
-
-private theorem frameUdM_exists_notMem_four {d : ℕ} (hd : 5 ≤ d) (a b c e : Fin d) :
-    ∃ k : Fin d, k ≠ a ∧ k ≠ b ∧ k ≠ c ∧ k ≠ e := by
-  have hcard : ({a, b, c, e} : Finset (Fin d)).card ≤ 4 := by
-    have h1 : ({a, b, c, e} : Finset (Fin d)).card ≤
-        ({b, c, e} : Finset (Fin d)).card + 1 := Finset.card_insert_le _ _
-    have h2 : ({b, c, e} : Finset (Fin d)).card ≤
-        ({c, e} : Finset (Fin d)).card + 1 := Finset.card_insert_le _ _
-    have h3 : ({c, e} : Finset (Fin d)).card ≤ ({e} : Finset (Fin d)).card + 1 :=
-      Finset.card_insert_le _ _
-    have h4 : ({e} : Finset (Fin d)).card = 1 := Finset.card_singleton e
-    omega
-  have hlt : ({a, b, c, e} : Finset (Fin d)).card <
-      (Finset.univ : Finset (Fin d)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-  exact ⟨k, hk⟩
 
 private theorem frameUdM_eq_one_of_notMem {d p : ℕ} {σ : Equiv.Perm (Fin d)} {i j k : Fin d}
     {c : Multiplicative (ZMod p)}
@@ -190,7 +172,7 @@ private theorem frameUdM_permAut_eq_one_of_root {d p : ℕ} [NeZero p] (hp : p.P
     Fintype.exists_ne_of_one_lt_card (by rw [Fintype.card_fin]; omega) i
   have hij : i ≠ j := hji.symm
   obtain ⟨c, hc⟩ := h i j hij
-  obtain ⟨k, hk⟩ := frameUdM_exists_notMem_four hd (σ i) (σ j) i j
+  obtain ⟨k, hk⟩ := exists_ne_four hd (σ i) (σ j) i j
   have hc1 : c = 1 :=
     frameUdM_eq_one_of_notMem hk.1 hk.2.1 hk.2.2.1 hk.2.2.2 hc
   have hsi : σ i = i := frameUdM_apply_eq_self hp hp2 hij hc1 hc
@@ -222,7 +204,7 @@ theorem exists_udPermHom {K : Type} [Field K] [Finite K] {n d p : ℕ}
   classical
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hK' : UnitaryFieldData 2 n K := TableBU.unitaryFieldData_of_card hK hn
   have hd3 : 3 ≤ d := by omega
   have hAp : ∀ a ∈ A, a ^ p = 1 := hA.2

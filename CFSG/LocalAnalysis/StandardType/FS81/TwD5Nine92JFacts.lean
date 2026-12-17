@@ -22,6 +22,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.P55.Dihedral
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 public import CFSG.RankThree.PartOne.FOC.CompCommutator
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem isPlusType_restrict_perpOf_framePlane {V : Type} [AddCommGroup V]
   have hWm : ¬ CFSG.GroupTheory.WeirSylow.IsPlusType (Q.comp (F.U i).subtype) :=
     CFSG.RankThree.PartOne.S15K.not_isPlusType_of_aniso_plane (hU i) hUa
   have hWnd : (polarBilin (Q.comp (F.U i).subtype)).Nondegenerate :=
-    CFSG.RankThree.PartOne.S15K.polarBilin_comp_subtype_nondegenerate hnd
+    LocalAnalysis.GLTheoremA.KD264Lie.KD4.nondeg_comp_subtype' hnd
   have hplusComp : CFSG.GroupTheory.WeirSylow.IsPlusType
       (Q.comp (perpOf Q (F.U i)).subtype) :=
     (CFSG.LocalAnalysis.GLTheoremA.S172C.Cent.isPlusType_comp_polarPerp_iff hQ

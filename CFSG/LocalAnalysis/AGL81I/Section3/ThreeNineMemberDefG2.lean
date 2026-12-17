@@ -5,6 +5,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.Parity
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1G2Par
 public import CFSG.Quasithin.Vol2.F134LieG2Borel
 public import CFSG.LieType.Chevalley.OrdinaryExceptionalOuterTwoPart
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,11 +38,11 @@ theorem threeNineOut_G2 {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     obtain ⟨-, Θ, -, hsurj, hker, -⟩ :=
       CFSG.LieType.Chevalley.odd_F4_and_nonexceptional_G2_automorphism_normal_form
         hp hp2 (le_refl 1) K (by simpa using hKp) .G2 (Or.inr ⟨rfl, hp3⟩)
-    rw [CFSG.LieType.Chevalley.card_outer_eq_of_ker_eq_inner Θ hsurj hker]
+    rw [RankThree.PartOne.CTP.card_outer_eq_of_hom Θ hsurj hker]
     rw [(CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic (n := 1) hp K
       (by simpa using hKp)).1]
   have hOutG : Nat.card (Outer G) = 1 := by
-    rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e, hOutC]
+    rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e, hOutC]
   have hcardG : Nat.card G = ordG2 (p ^ 1) :=
     CFSG.Timmesfeld.ExceptionalOrders.card_of_untwistedChevalleyModel_G2 hG.2
   refine ⟨hZ, ?_, ?_, ?_⟩
@@ -192,7 +193,7 @@ private theorem eq_empty_or_exists_singleton_of_ne_univ {J : Set (Fin Tag.G2.ran
   by_cases hJ0 : J = ∅
   · exact Or.inl hJ0
   · right
-    obtain ⟨i, hiJ⟩ := Set.nonempty_iff_ne_empty.mpr hJ0
+    obtain ⟨i, hiJ⟩ := Set.ne_empty_iff_nonempty.mp hJ0
     obtain ⟨k, hkJ⟩ : ∃ k : Fin Tag.G2.rank, k ∉ J := by
       by_contra hcon
       push Not at hcon
@@ -235,7 +236,7 @@ private theorem normalizer_torus_le_of_dvd_sub_one {K : Type} [Field K] [Finite 
   have hHdvd : d ∣ Nat.card H := by
     have hHcard : Nat.card H = (p - 1) ^ 2 := by
       rw [show Nat.card H = Nat.card (torusGroup .G2 K) from
-        card_subgroupOf_of_le (torusGroup_le_borelGroup.trans borelGroup_le_adjointGroup')]
+        natCard_subgroupOf_eq_natCard_of_le (torusGroup_le_borelGroup.trans borelGroup_le_adjointGroup')]
       rw [CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_G2, hKp]
     rw [hHcard, pow_two]
     exact dvd_mul_of_dvd_left hdp1 (p - 1)
@@ -301,14 +302,14 @@ private theorem false_of_not_dvd_sub_one {K : Type} [Field K] [Finite K] {p d : 
   rcases eq_empty_or_exists_singleton_of_ne_univ hJ with hJ0 | ⟨i, hJi⟩
   · have hcardY : Nat.card ↥Y' = Nat.card (borelGroup .G2 K) := by
       rw [hYeq, hJ0, parabolicSubgroup_empty]
-      exact card_subgroupOf_of_le borelGroup_le_adjointGroup'
+      exact natCard_subgroupOf_eq_natCard_of_le borelGroup_le_adjointGroup'
     exact hBnot (hcardY ▸ hdY)
   · have hcardY : Nat.card ↥Y' = Nat.card (borelGroup .G2 K) * (p + 1) := by
       rw [hYeq, hJi]
       rw [show Nat.card ↥((parabolicSubgroup .G2 K
           ({i} : Set (Fin Tag.G2.rank))).subgroupOf (adjointGroup .G2 K)) =
           Nat.card ↥(parabolicSubgroup .G2 K ({i} : Set (Fin Tag.G2.rank))) from
-        card_subgroupOf_of_le (parabolicSubgroup_le_adjointGroup .G2 K _)]
+        natCard_subgroupOf_eq_natCard_of_le (parabolicSubgroup_le_adjointGroup .G2 K _)]
       exact card_parabolicSubgroup_singleton_G2 hKp i
     have hdvd_p1 : d ∣ p + 1 := by
       have h := hdY

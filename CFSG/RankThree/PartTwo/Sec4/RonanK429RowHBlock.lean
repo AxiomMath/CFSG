@@ -43,7 +43,7 @@ theorem not_isType429_of_quasisimple_block
   have := nontrivial_of_isType429 hT
   have : Nontrivial K := (QuotientGroup.mk'_surjective (CFSG.pCore 2 K)).nontrivial
   have hs := isSubnormal_subgroupOf_of_le hQC hKQ (isSubnormal_map_subgroupOf hKC β hKs)
-  rcases Res429.eq_top_or_le_center_of_isSubnormal hQ hs with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hQ hs with htop | hcen
   ·
     have hzK : z ∈ K.map β := Subgroup.subgroupOf_eq_top.mp htop hzQ
     obtain ⟨k, hkK, hkz⟩ := hzK

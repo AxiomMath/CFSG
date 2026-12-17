@@ -12,27 +12,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17 (IsMaxParabolicOver SwapsPara
 
 variable {G : Type} [Group G]
 
-private theorem isMaxParabolicOver_conj {X S P : Subgroup G} {g : G}
-    (hP : IsMaxParabolicOver X S P) :
-    IsMaxParabolicOver (X.map (MulAut.conj g).toMonoidHom)
-      (S.map (MulAut.conj g).toMonoidHom) (P.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨hPX, hN, hPne, hmax⟩ := hP
-  set f : G →* G := (MulAut.conj g).toMonoidHom
-  have hsurj : Function.Surjective f := (MulAut.conj g).surjective
-  refine ⟨Subgroup.map_mono hPX, ?_, fun h =>
-    hPne (Subgroup.map_injective (MulAut.conj g).injective h), fun Q hPQ hQX => ?_⟩
-  · rw [← Subgroup.map_equiv_normalizer_eq S (MulAut.conj g),
-      ← Subgroup.map_inf X _ _ (MulAut.conj g).injective]
-    exact Subgroup.map_mono hN
-  · have hPle : P ≤ Q.comap f := fun p hp => hPQ (Subgroup.mem_map_of_mem f hp)
-    have hle : Q.comap f ≤ X := fun y hy => by
-      obtain ⟨x, hx, hxy⟩ := hQX hy
-      rw [(MulAut.conj g).injective hxy] at hx
-      exact hx
-    rcases hmax _ hPle hle with h | h
-    · exact Or.inl (by rw [← Subgroup.map_comap_eq_self_of_surjective hsurj Q, h])
-    · exact Or.inr (by rw [← Subgroup.map_comap_eq_self_of_surjective hsurj Q, h])
-
 theorem isDiagramNontrivial_of_swapsParabolics {L T : Subgroup G}
     (hTL : T ≤ normalizer (L : Set G)) (hU : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L)
     (hpair : ∃ P₀ P₁ : Subgroup G, ∀ P : Subgroup G,

@@ -1,8 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3E6TBase
-public import CFSG.ClassicalInvolution.Q3.Q3TWCollCert
 public import CFSG.ClassicalInvolution.Q3.Q3URChain
+public import Certificates.Certificate270003
+public import Certificates.Certificate270004
 
 public section
 
@@ -73,6 +74,6 @@ theorem piece3SU6_of_obstruction (h3 : OddThreeFreeInput) (hP : Phan3Rec)
 
 theorem piece3SU6_of_obstruction_proved (h3 : OddThreeFreeInput) (hP : Phan3Rec)
     (hobs : EndObstructionData3) : Piece3SU6 :=
-  piece3SU6_of_obstruction h3 hP td4Collapse_proved hobs
+  piece3SU6_of_obstruction h3 hP Certificates.certificate270004 hobs
 
 end CFSG.ClassicalInvolution.Q3.Q3E6T

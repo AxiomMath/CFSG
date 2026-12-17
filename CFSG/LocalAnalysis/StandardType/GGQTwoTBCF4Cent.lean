@@ -49,6 +49,8 @@ import CFSG.LocalAnalysis.StandardType.GGF4TwoNTFrame
 import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoRank
 import CFSG.LocalAnalysis.StandardType.GGTorusGenSpTwoCent
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -99,7 +101,7 @@ theorem ggTBC_F4Two_centralizer_le {K : Type} [Field K] [Finite K] [CharP K 2]
   have hT3D : T3 ≤ D := TableBF4TwoInputs.range_torus3_le_C3Levi
   have hcardT3 : Nat.card T3 = 3 ^ 3 := TableBF4TwoInputs.card_range_torus3
   have hTel : CFSG.Open.IsElemAbelian 3 T := X1F4.isElemAbelian_range_tE
-  have hT3el : CFSG.Open.IsElemAbelian 3 T3 := X1F4.isElemAbelian_of_le hTel hT3T
+  have hT3el : CFSG.Open.IsElemAbelian 3 T3 := IsElemAbelian.mono hTel hT3T
   have hX := centralizer_nonsplit (K := K) TableBF4TwoInputs.zpowers_nodeElt_le
     (Subgroup.isCyclic_zpowers _) (TableBF4TwoInputs.card_zpowers_nodeElt hK)
   have hXc : Subgroup.centralizer (N : Set (adjointGroup .F4 K)) = N ⊔ D := by
@@ -191,13 +193,13 @@ theorem ggTBC_F4Two_centralizer_le {K : Type} [Field K] [Finite K] [CharP K 2]
       exact hmem
     have hNT3el : CFSG.Open.IsElemAbelian 3 (T3 ⊔ N) := by
       have hzN : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers (nodeElt K)) :=
-        isElemAbelian_zpowers (p := 3) TableBF4TwoInputs.nodeElt_pow_three
+        LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers (p := 3) TableBF4TwoInputs.nodeElt_pow_three
       have hNel : CFSG.Open.IsElemAbelian 3 N := hNdef ▸ hzN
       exact CFSG.Open.IsElemAbelian.sup_of_commute hT3el hNel (by
         intro a ha b hb
         exact hTel.comm (hT3T ha) (Subgroup.zpowers_le.2 hnT (hNdef ▸ hb)))
     have hcardT3N : Nat.card ↥(T3 ⊔ N) = 3 ^ 4 := by
-      rw [card_sup_eq_mul_of_le_centralizer hNle hdisj, hcardT3,
+      rw [card_sup_of_commute hNle hdisj, hcardT3,
         hNdef, TableBF4TwoInputs.card_zpowers_nodeElt hK, hK]
       norm_num
     have hT'Cz : T3 ⊔ N ≤
@@ -209,7 +211,7 @@ theorem ggTBC_F4Two_centralizer_le {K : Type} [Field K] [Finite K] [CharP K 2]
         exact hz'N
     have hAz : CFSG.Open.IsElemAbelian 3 ((T3 ⊔ N) ⊔ Subgroup.zpowers z') := by
       have hz'el : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers z') :=
-        isElemAbelian_zpowers (p := 3) hz'3
+        LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers (p := 3) hz'3
       exact CFSG.Open.IsElemAbelian.sup_of_commute hNT3el hz'el (by
         intro a ha b hb
         exact (Subgroup.mem_centralizer_iff.1 (hT'Cz ha) b hb).symm)

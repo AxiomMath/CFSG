@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84Defs
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,35 +29,6 @@ private theorem normal_subgroupOf_map {G G' : Type} [Group G] [Group G'] (θ : G
   obtain ⟨p₀, hp₀, rfl⟩ := Subgroup.mem_map.mp hp
   refine ⟨p₀ * f₀ * p₀⁻¹, (Subgroup.normal_subgroupOf_iff hHK).mp hN f₀ p₀ hf₀ hp₀, ?_⟩
   simp only [map_mul, map_inv]
-
-private theorem map_centralizer_eq {G G' : Type} [Group G] [Group G'] (θ : G ≃* G')
-    (S : Set G) :
-    (Subgroup.centralizer S).map θ.toMonoidHom = Subgroup.centralizer (θ.toMonoidHom '' S) := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro h hh
-    obtain ⟨z, hz, rfl⟩ := hh
-    rw [← map_mul, ← map_mul, hy z hz]
-  · intro hx
-    refine ⟨θ.symm x, ?_, θ.apply_symm_apply x⟩
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro z hz
-    apply θ.injective
-    rw [map_mul, map_mul, θ.apply_symm_apply]
-    exact hx (θ z) ⟨z, hz, rfl⟩
-
-private theorem map_centralizer_eq' {G G' : Type} [Group G] [Group G'] (θ : G ≃* G')
-    (K : Subgroup G) : (Subgroup.centralizer (K : Set G)).map θ.toMonoidHom =
-      Subgroup.centralizer ((K.map θ.toMonoidHom : Subgroup G') : Set G') := by
-  rw [Subgroup.coe_map, map_centralizer_eq]
-
-private theorem map_centralizer_singleton {G G' : Type} [Group G] [Group G'] (θ : G ≃* G')
-    (s : G) : (Subgroup.centralizer ({s} : Set G)).map θ.toMonoidHom =
-      Subgroup.centralizer ({θ s} : Set G') := by
-  rw [map_centralizer_eq, Set.image_singleton, MulEquiv.coe_toMonoidHom]
 
 private theorem pRank_map_eq {G G' : Type} [Group G] [Finite G] [Group G'] [Finite G']
     (θ : G ≃* G') (K : Subgroup G) :
@@ -107,13 +79,13 @@ theorem Sec8T84PFacts.map {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Finite 
     have hs' : orderOf (θ.symm s) = 2 := by rw [MulEquiv.orderOf_eq θ.symm s, hs]
     have hmap : (Subgroup.centralizer ({θ.symm s} : Set Y)).map θ.toMonoidHom =
         Subgroup.centralizer ({s} : Set Y') := by
-      rw [map_centralizer_singleton]
+      rw [lmap_centralizer]
       simp
     rw [← hmap, pRank_map_eq θ (Subgroup.centralizer ({θ.symm s} : Set Y)),
       h.rank_cent (θ.symm s) hs']
-  · rw [← map_centralizer_eq' θ E,
+  · rw [← map_centralizer_subgroup θ E,
       ← Subgroup.map_inf P (Subgroup.centralizer (E : Set Y)) θ.toMonoidHom θ.injective, h.cent_E]
-  · rw [← map_centralizer_eq' θ F,
+  · rw [← map_centralizer_subgroup θ F,
       ← Subgroup.map_inf P (Subgroup.centralizer (F : Set Y)) θ.toMonoidHom θ.injective, h.cent_F]
   · obtain ⟨y, hy_ord, hy_norm, hy_cent, s, hsP, hsJ, hs_ord, hs_conj, hsp⟩ := h.y_exists
     refine ⟨θ y, ?_, ?_, ?_, θ s, ?_, ?_, ?_, ?_, ?_⟩

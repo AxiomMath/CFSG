@@ -163,7 +163,7 @@ theorem exists_swap_quot {G₀ : Type} [Group G₀] {TP : MulAut G₀ → Prop} 
       rw [indAut_inv htN]
       exact (indAut L t).apply_symm_apply y
   obtain ⟨φ, hφ, hnot⟩ := hgeo ↥L ι _ hS₀p hS₀i hS₀ne (autOn ⊤ L) (autOn T L) (autOn M L) hinn
-    (autOn_le_autOn_of_le h.le) hMY
+    (AutOn.autOn_mono h.le) hMY
     (fun V hTV hLV => d.autOn_top_le hTV (fun x => by rw [innAut_eq_conj]; exact hLV x))
     (fun V hTV hVA => d.le_autOn_M h hTV hVA) hTS
   obtain ⟨t, ht, htN, rfl⟩ := mem_autOn_iff_indAut.mp hφ

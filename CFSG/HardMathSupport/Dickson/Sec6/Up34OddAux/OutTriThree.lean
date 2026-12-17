@@ -28,9 +28,9 @@ theorem noL34OuterAt3_triD4 : NoL34OuterAtThree FamTriD4 := by
     · exact hexc
     · exact absurd hree (by decide)
     · exact absurd h (by decide)
-  obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := OutTri.exists_graphFixed_of_exceptionalModel hexc
+  obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := RankThree.PartTwo.Sec4.exists_mulEquiv_graphFixedRootGroup_D4 hexc
   obtain ⟨-, hf, -⟩ := hadm
-  have := TriD4Aux.finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   refine noL34Layer_congr e ?_
   have hφ3 : (MulAut.congr e ψ) ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hφ : MulAut.congr e ψ ∉ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*

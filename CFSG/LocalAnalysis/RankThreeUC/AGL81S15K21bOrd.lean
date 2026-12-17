@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21bPts
 import CFSG.Quasithin.Vol2.Ch11SecBL2UKp
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -12,11 +13,6 @@ namespace K21bOrdProof
 open Matrix K21bUniProof K21bPtsProof
 
 variable {F : Type} [Field F]
-
-theorem card_eq_two_pow [Finite F] [CharP F 2] : ∃ n : ℕ, 1 ≤ n ∧ Nat.card F = 2 ^ n := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card]; exact hn⟩
 
 theorem center_inf_U0 {z : SpecialLinearGroup (Fin 3) F}
     (hz : z ∈ Subgroup.center (SpecialLinearGroup (Fin 3) F)) (hU : z ∈ U0 F) : z = 1 := by
@@ -59,7 +55,7 @@ theorem card_U0P : Nat.card (U0P F) = Nat.card F ^ 3 := by
 theorem card_psl_three [Finite F] [CharP F 2] :
     ∃ m : ℕ, ¬ 2 ∣ m ∧
       Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 3) F) = Nat.card F ^ 3 * m := by
-  obtain ⟨n, hn1, hq⟩ := card_eq_two_pow (F := F)
+  obtain ⟨n, hn1, hq⟩ := spFlag_card_eq_two_pow (K := F)
   have hpsl := CFSG.Quasithin.Vol2.Ch11.SecB.card_psl_eq_ordA (K := F) (n := 3) (by norm_num)
   have hI : Finset.Icc 2 (2 + 1) = {2, 3} := by decide
   have hord : CFSG.Open.ordA (3 - 1) (Nat.card F) =
@@ -102,7 +98,7 @@ theorem isSylowOf_U0P [Finite F] [CharP F 2] : CFSG.ABGLocalTools.IsSylowOf 2 (U
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [CFSG.ABGLocalTools.isSylowOf_iff]
   refine ⟨le_top, ?_, ?_⟩
-  · obtain ⟨n, -, hq⟩ := card_eq_two_pow (F := F)
+  · obtain ⟨n, -, hq⟩ := spFlag_card_eq_two_pow (K := F)
     have h1 : IsPGroup 2 (U0 F) :=
       IsPGroup.of_card (n := n * 3) (by rw [card_U0, hq, ← pow_mul])
     exact h1.map _

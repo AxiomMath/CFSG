@@ -34,14 +34,14 @@ theorem psiRowK_spec {L H : ℕ → ℕ} {M : ℕ → ℕ → ℕ} {P Q a : ℕ}
         Nat.beq (nrmK (L (M a b))) (nrmK (mulK (L a) (L b))) = true ∧ commK (L a) (H b) = true := by
   unfold psiRowK at h
   rw [strictB_eq] at h
-  obtain ⟨h1, h⟩ := bAnd_spec h
-  obtain ⟨h2, h⟩ := bAnd_spec h
-  obtain ⟨h3, h⟩ := bAnd_spec h
-  obtain ⟨h4, h⟩ := bAnd_spec h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h4, h⟩ := SporSch.Pf.band_t h
   refine ⟨h1, h2, h3, h4, fun b hb => ?_⟩
   have e := allBlk_spec h b hb
   rw [Nat.add_eq, Nat.zero_add] at e
-  exact bAnd_spec e
+  exact SporSch.Pf.band_t e
 
 end CFSG.KS.U43Twin
 

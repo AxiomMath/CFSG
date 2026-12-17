@@ -13,6 +13,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.WeylTransitive
 public import CFSG.ClassicalInvolution.ModelFacts.Families
 public import CFSG.LinearAlgebra.RootGroupSL.NormalizerX
 public import CFSG.LieType.Steinberg.CentralExt.LinearPerfect
+import CFSG.Mathlib.Algebra.Algebra.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -186,18 +188,11 @@ theorem coreOne_PSL
       (ggLongRoot_of_mem_roots hmpos hβ)
       u hRr hRm hQ
 
-private theorem lr2c2_eq_mulLeft_apply_one {k : Type} [Field k] (f : k →ₗ[k] k) :
-    f = LinearMap.mulLeft k (f 1) := by
-  apply LinearMap.ext
-  intro s
-  have := f.map_smul s 1
-  simpa [mul_comm] using this
-
 private theorem lr2c2_unipElt_inv {k E X : Type} [Field k] [Field E] [Algebra k E]
     [AddCommGroup X] [Module k X] (a : X →ₗ[k] E) (b : E →ₗ[k] X) (c : E →ₗ[k] E) :
     (unipElt a b c)⁻¹ = unipElt (-a) (-b) (-c + a ∘ₗ b) := by
   apply inv_eq_of_mul_eq_one_right
-  rw [unipElt_mul, ← unipElt_zero, unipElt_inj]
+  rw [LinearAlgebra.RootGroupSL.unipElt_mul_aux, ← unipElt_zero, unipElt_inj]
   refine ⟨?_, ?_, ?_⟩ <;> ext x <;> simp
 
 private theorem lr2c2_unipElt_commutator {k E X : Type} [Field k] [Field E] [Algebra k E]
@@ -206,7 +201,7 @@ private theorem lr2c2_unipElt_commutator {k E X : Type} [Field k] [Field E] [Alg
     unipElt φ χ ψ * unipElt φ' χ' ψ' * (unipElt φ χ ψ)⁻¹ * (unipElt φ' χ' ψ')⁻¹ =
       unipElt (0 : X →ₗ[k] E) (0 : E →ₗ[k] X) (φ ∘ₗ χ' - φ' ∘ₗ χ) := by
   rw [lr2c2_unipElt_inv, lr2c2_unipElt_inv]
-  simp only [unipElt_mul]
+  simp only [LinearAlgebra.RootGroupSL.unipElt_mul_aux]
   rw [unipElt_inj]
   refine ⟨?_, ?_, ?_⟩ <;> ext x <;> simp; abel
 
@@ -225,7 +220,7 @@ theorem commutator_QK_le_rootSL {k X : Type} [Field k] [AddCommGroup X] [Module 
     simp only [commutatorElement_def, SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_inv]
     rw [hgeq, hheq]
   rw [hcomm, lr2c2_unipElt_commutator]
-  conv_lhs => rw [lr2c2_eq_mulLeft_apply_one (φ ∘ₗ χ' - φ' ∘ₗ χ)]
+  conv_lhs => rw [eq_mulLeft_apply_one (φ ∘ₗ χ' - φ' ∘ₗ χ)]
   rw [rootEquiv, shearE_eq_unipElt]
 
 theorem coreFour_PSL
@@ -300,25 +295,6 @@ theorem coreFour_PSL
     simp only [map_mul]
     exact hcent
 
-private lemma lr2c3_map_ne_bot_of_isPGroup_two_of_odd_ker
-    {U X : Type} [Group U] [Group X] {ψ : U →* X} (hodd : Odd (Nat.card ψ.ker))
-    {S : Subgroup U} (hS : IsPGroup 2 S) (hSne : S ≠ ⊥) : S.map ψ ≠ ⊥ := by
-  intro hbot
-  rw [Subgroup.map_eq_bot_iff] at hbot
-  have hdisj : S ⊓ ψ.ker = ⊥ := by
-    rw [Subgroup.eq_bot_iff_forall]
-    intro x hx
-    obtain ⟨hxS, hxK⟩ := hx
-    obtain ⟨k, hk⟩ := (isPGroup_iff_orderOf_dvd_pow.mp hS) ⟨x, hxS⟩
-    rw [Subgroup.orderOf_mk] at hk
-    have hdvd : orderOf x ∣ Nat.card ψ.ker := Subgroup.orderOf_dvd_natCard ψ.ker hxK
-    exact orderOf_eq_one_iff.mp
-      (Nat.eq_one_of_dvd_coprimes (hodd.coprime_two_left.pow_left k) hk hdvd)
-  have hle : S ≤ ⊥ := by
-    rw [← hdisj]
-    exact fun x hx => ⟨hx, hbot hx⟩
-  exact hSne (le_bot_iff.mp hle)
-
 theorem ggSixLieKnown_of_pos_PSL
     (h : GGSixLieKnownPos .PSL) : GGSixLieKnown .PSL := by
   intro X _ _ n f ψ p G₀ B₁ D J L x hψ hker hmodel hoddG0 hp hp2 hB₁G₀ hinner hab hcardB hDB
@@ -366,7 +342,7 @@ theorem ggSixLieKnown_of_pos_PSL
     exact (Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj u).injective).mp hbot
   have hRne : R ≠ ⊥ := by
     rw [hRmap]
-    exact lr2c3_map_ne_bot_of_isPGroup_two_of_odd_ker hoddker
+    exact map_ne_bot_of_isPGroup_two_of_odd_ker hoddker
       (rootGroup_isPGroup_PSL hβ u rfl) hSne
   have hbase : pCoreOf 2 (G₀ ⊓ Subgroup.normalizer (R : Set X)) ⊔ (R ⊔ Rm) = G₀ := by
     have h1 := Short.itemOne_of_core hker hoddker (rootGroup_isPGroup_PSL hβ u rfl)

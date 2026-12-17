@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S3cShult
 public import CFSG.LargeExtraspecial.S3cRad
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,7 +48,7 @@ include C
 
 theorem polar_a_eq_zero_of_apply_eq {t : V ≃ₗ[ZMod 2] V} (ht : t ∈ L) (ht1 : t ≠ 1) {v : V}
     (hv : t v = v) : polar q a v = 0 := by
-  rcases zmod2_eq_zero_or_eq_one (polar q a v) with h | h
+  rcases A2Mod.zmodTwo_eq_zero_or_one (polar q a v) with h | h
   · exact h
   exfalso
   obtain ⟨φ, rfl⟩ := C.exists_sOf_eq ht
@@ -71,8 +73,8 @@ theorem apply_u_of_commute [FiniteDimensional (ZMod 2) V] {x s : V ≃ₗ[ZMod 2
     rw [← hv, map_sub, ← mul_apply_eq_comp, ← hsx, mul_apply_eq_comp]
   rw [hcomm] at hsuC
   obtain ⟨c, d, hcd⟩ := Submodule.mem_span_pair.mp hsuC
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one d with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one d with rfl | rfl
   · exfalso
     apply hu0
     have : s u = 0 := by rw [← hcd]; simp
@@ -134,7 +136,7 @@ theorem card_commute_le_two [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.No
     have h0 : ι⁻¹ a - a = 0 :=
       hq.1 _ fun v => by rw [polarBilin_apply_apply]; exact hperp v
     calc ι a = ι (ι⁻¹ a) := by rw [sub_eq_zero.mp h0]
-      _ = a := apply_inv_apply ι a
+      _ = a := mul_inv_apply ι a
   have hZ : ∀ t ∈ L, t * ι = ι * t → t u = u → t = 1 := by
     intro t ht htι htu
     by_contra ht1

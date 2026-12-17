@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SylowIntersectionControl.IsolatedEmbedded
 import CFSG.RankThree.PartOne.CTP.StrongPGlue
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -101,7 +102,7 @@ theorem not_isPIsolatedOver_GL_two {e : ℕ} (he : 3 ≤ e) :
   obtain ⟨M, hM⟩ := isPIsolatedOver_top_bot_iff.mp h
   have h01 : (⟨0, by omega⟩ : Fin e) ≠ ⟨1, by omega⟩ := fun h => by simpa using congrArg Fin.val h
   obtain ⟨S, hS⟩ :=
-    (isPGroup_zpowers_of_pow_eq_one (p := 2) (x := tv h01) (tv_sq h01)).exists_le_sylow
+    (isPGroup_zpowers_four (p := 2) (a := tv h01) (tv_sq h01)).exists_le_sylow
   obtain ⟨g, hg⟩ := hM.exists_conj_ge (P := S)
     ⟨le_top, S.isPGroup, by rw [relIndex_top_right]; exact S.not_dvd_index⟩
   have hM' := hM.conj g

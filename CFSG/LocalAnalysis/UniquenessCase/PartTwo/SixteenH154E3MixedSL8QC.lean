@@ -56,7 +56,7 @@ theorem s16h_sl28_seven_zz_normalizer
   have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
   obtain ⟨P, hPN, hP7, hPnc⟩ :=
     s16h_e3_normalizer_lift D hV hMs (imgTil ⊥ V hV (v1Sub D.M ⊥ V hV L)) (p := 7) hEM hE7 hEnc hEn
-  rw [s16h_e3_preTil_imgTil_eq hV (s15_Infra_v1Sub_le h125 hV)] at hPN
+  rw [s16h_e3_preTil_imgTil_eq hV (s15_LP_v1Sub_le h125 hV)] at hPN
   exact ⟨P, hPN, hP7, hPnc⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

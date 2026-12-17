@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C621Inv
 public import CFSG.Adapters.StatedSmallProjOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,12 +85,6 @@ theorem sl2U_pow_three (h3 : (3 : K) = 0) (b : K) : sl2U b ^ 3 = 1 := by
   rw [pow_three, sl2U_add, sl2U_add, show b + (b + b) = 0 by
     calc b + (b + b) = 3 * b := by ring
       _ = 0 := by rw [h3, zero_mul], sl2U_zero]
-
-theorem charP_three_of_card_nine [Finite K] (hK : Nat.card K = 9) : CharP K 3 := by
-  classical
-  let _ : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact charP_of_card_eq_prime_pow (p := 3) (f := 2) (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
 
 theorem exists_pow_four_eq_neg_one [Finite K] (hK : Nat.card K = 9) : ∃ a : K, a ^ 4 = -1 := by
   classical

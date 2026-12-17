@@ -62,11 +62,6 @@ theorem permAct_mem (σ : Equiv.Perm (Fin 6)) {x : Fin 6 → ZMod 2} (hx : x ∈
   rw [Equiv.sum_comp σ⁻¹ x]
   exact h
 
-theorem dot_permAct (σ : Equiv.Perm (Fin 6)) (x y : Fin 6 → ZMod 2) :
-    permAct σ x ⬝ᵥ permAct σ y = x ⬝ᵥ y := by
-  simp only [dotProduct, permAct]
-  exact Equiv.sum_comp σ⁻¹ (fun m => x m * y m)
-
 theorem ones_dot {y : Fin 6 → ZMod 2} (hy : y ∈ permCore 6) :
     (fun _ : Fin 6 => (1 : ZMod 2)) ⬝ᵥ y = 0 := by
   have h : ∑ i, y i = 0 := hy
@@ -227,7 +222,7 @@ theorem B0_inv (γ : ↥H') (u v : U) : D.B0 ((γ : GLV U) u) ((γ : GLV U) v) =
   obtain ⟨x, rfl⟩ := D.surj u
   obtain ⟨y, rfl⟩ := D.surj v
   rw [apply_β, apply_β, B0_β, B0_β]
-  exact dot_permAct _ _ _
+  exact P4InspSp.p4inspsp_dot_permAct _ _ _
 
 noncomputable def w (i j : Fin 6) : U := D.β ⟨pairVec i j, pairVec_mem i j⟩
 

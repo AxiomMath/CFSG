@@ -32,7 +32,7 @@ theorem multiplierOdd_M23 : MultiplierOdd ↥CFSG.Blueprint.NativeSporadic.M23 :
 theorem multiplierOdd_He : MultiplierOdd CFSG.Blueprint.NativeSporadic.He := by
   refine multiplierOdd_of_odd_hopfMultiplier ?_
   rw [← Nat.card_congr (hopfMultiplierEquivGriess CFSG.Blueprint.NativeSporadic.He).toEquiv,
-    CFSG.Sporadic.Recognition.HeMultiplier.card_griessHopfMultiplier_He_of_certificate]
+    Certificates.certificate6103]
   exact odd_one
 
 theorem multiplierOdd_M24 : MultiplierOdd (CFSG.Blueprint.NativeSporadic.Carrier .M24) := by

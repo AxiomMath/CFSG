@@ -136,7 +136,7 @@ theorem wword_mem {n w : ℕ} (hw : n + 1 < 2 ^ w) (hn : n < 16777216) (gs : Lis
   | cons l wd ih =>
     change CFSG.KC.Ord.andB (Nat.blt l (gs.length + gs.length)) (lettersK gs.length wd) = true
       at hwd
-    obtain ⟨hl, hwd⟩ := andB_eq_true hwd
+    obtain ⟨hl, hwd⟩ := Mat3.andB_true3 hwd
     obtain ⟨g, hg, hgw⟩ := ih hwd
     have hl' : l < gs.length + gs.length := Nat.blt_eq.mp hl
     have hmem : ∀ a < gs.length, gs.getD a 1 ∈ Subgroup.closure {g | g ∈ gs} := fun a ha =>

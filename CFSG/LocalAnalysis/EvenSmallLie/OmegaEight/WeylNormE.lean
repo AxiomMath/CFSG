@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylCentE
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylFrameNorm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public noncomputable section
 
@@ -83,10 +84,6 @@ theorem popcount_sub_bit : ∀ n < 256, ∀ c < 8, framePop n = 2 → n.testBit 
     framePop (n ^^^ 2 ^ c) = 1 := by
   decide +kernel
 
-theorem frameVec_add_self (v : FrameVec) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
 theorem eq_frameE_of_frameWt_one {w : FrameVec} (h : frameWt w = 1) : ∃ d, w = frameE d := by
   obtain ⟨d, hd⟩ := Finset.card_eq_one.1 h
   refine ⟨d, ?_⟩
@@ -102,9 +99,9 @@ theorem eq_frameE_add {u : FrameVec} (hu : frameWt u = 2) {c : Fin 8} (hc : u c 
     exact popcount_sub_bit _ (frameEncode_lt u) _ c.2 hu ((apply_eq_one_iff _ _).1 hc)
   obtain ⟨d, hd⟩ := eq_frameE_of_frameWt_one h1
   have hu' : u = frameE c + frameE d := by
-    rw [← hd, add_comm u (frameE c), ← add_assoc, frameVec_add_self, zero_add]
+    rw [← hd, add_comm u (frameE c), ← add_assoc, Child8.frameVec_add_self, zero_add]
   refine ⟨d, fun hdc => ?_, hu'⟩
-  rw [hdc, frameVec_add_self] at hu'
+  rw [hdc, Child8.frameVec_add_self] at hu'
   rw [hu', (frameWt_eq_zero_iff 0).2 rfl] at hu
   exact absurd hu (by norm_num)
 
@@ -118,8 +115,6 @@ theorem frameE_add_mem (i j : Fin 8) : frameE i + frameE j ∈ evenSub := by
 
 theorem frameE_inj : ∀ i j : Fin 8, frameE i = frameE j → i = j := by decide
 
-theorem frameE_injective : Function.Injective frameE := fun i j h => frameE_inj i j h
-
 theorem sum_frameE (s : Finset (Fin 8)) : ∑ j ∈ s, frameE j = blockVec s := by
   induction s using Finset.induction_on with
   | empty => rw [Finset.sum_empty, blockVec_empty]
@@ -130,7 +125,7 @@ theorem even_eq_sum {v : FrameVec} (hv : v ∈ evenSub) :
   rw [Finset.sum_add_distrib, Finset.sum_const, sum_frameE, blockVec_frameSupp]
   have h : Even (frameSupp v).card := Nat.even_iff.2 ((mem_evenSub_iff_frameWt v).1 hv)
   obtain ⟨k, hk⟩ := h
-  rw [hk, add_nsmul, frameVec_add_self, zero_add]
+  rw [hk, add_nsmul, Child8.frameVec_add_self, zero_add]
 
 theorem map_sum_evenSub (f : FrameVec → FrameVec)
     (hadd : ∀ v ∈ evenSub, ∀ v' ∈ evenSub, f (v + v') = f v + f v') (h0 : f 0 = 0)
@@ -161,7 +156,7 @@ theorem exists_perm_of_wt2 (f : FrameVec → FrameVec)
     intro i j
     rw [hu, ← hadd _ (frameE_add_mem 0 i) _ (frameE_add_mem 0 j)]
     congr 1
-    rw [add_add_add_comm, frameVec_add_self, zero_add]
+    rw [add_add_add_comm, Child8.frameVec_add_self, zero_add]
   have hwuu : ∀ i j, i ≠ j → frameWt (u i + u j) = 2 := fun i j hij => by
     rw [hsum]
     exact hwt _ (frameE_add_mem i j) (frameWt_frameE_add i j hij)
@@ -203,7 +198,7 @@ theorem exists_perm_of_wt2 (f : FrameVec → FrameVec)
     intro j
     rw [permVec_add, permVec_frameE, permVec_frameE]
     by_cases hj : j = 0
-    · rw [hj, frameVec_add_self, frameVec_add_self, h0]
+    · rw [hj, Child8.frameVec_add_self, Child8.frameVec_add_self, h0]
     · change u j = _
       rw [(hd j hj).2]
       simp [hσdef, hτdef, hj]
@@ -386,6 +381,6 @@ theorem card_normalizer_eSub_plus : Nat.card (wPlus ⊓
     normalizer (eSub : Set (Equiv.Perm (Fin 240))) : Subgroup (Equiv.Perm (Fin 240))) =
       2 ^ 7 * 20160 := by
   rw [← Nat.card_congr (Equiv.ofBijective _ nDecompPlus_bijective), Nat.card_prod, card_eSub,
-    card_alternatingGroup_fin_eight]
+    card_alt8]
 
 end CFSG.EvenSmallLie.OmegaEight.Weyl

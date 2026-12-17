@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.Asc81cPfTri2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem iSupIndep_of_fixV (hW : ∀ w : W, w ^ 2 = 1) (hodd : ∀ i, Odd (Nat.ca
   rw [Subgroup.mem_bot]
   ext v
   have hv : v ∈ fixV (L i) ⊔ commSub ⊤ (L i) := by
-    rw [fixV_sup_commSub_eq_top' hW (hodd i)]
+    rw [EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW (hodd i)]
     exact Subgroup.mem_top v
   obtain ⟨c, hc, w, hw, rfl⟩ := Subgroup.mem_sup.1 hv
   rw [map_mul, hc g hg1, hgS w hw, MulAut.one_apply]
@@ -50,7 +51,7 @@ theorem iSupIndep_commSub_of_fixV (hW : ∀ w : W, w ^ 2 = 1) (hodd : ∀ i, Odd
   have hle : (⨆ (j : ι) (_ : j ≠ i), commSub (⊤ : Subgroup W) (L j)) ≤ fixV (L i) :=
     iSup₂_le fun j hj => hfix j i hj
   have h1 : w ∈ fixV (L i) ⊓ commSub ⊤ (L i) := ⟨hle hw2, hw1⟩
-  rwa [fixV_inf_commSub_eq_bot' hW (hodd i)] at h1
+  rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW (hodd i)] at h1
 
 end Indep
 
@@ -129,13 +130,13 @@ theorem compL_map_conj
     intro Y hY
     have hYg := hinv g⁻¹ (G.inv_mem hg) Y hY
     have h3 := (h2 _ hYg).map_conj g
-    rwa [map_conj_map_conj, mul_inv_cancel, map_conj_one] at h3
+    rwa [map_conj_map_conj, mul_inv_cancel, map_conj_one_mulAut] at h3
   · have hYg := hinv g hg Y hY
     have hnc : ¬ Commutes (X.map (MulAut.conj g).toMonoidHom) (Y.map (MulAut.conj g).toMonoidHom) :=
       fun h => hXY (by
         have h3 := h.map_conj g⁻¹
-        rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one, map_conj_map_conj, inv_mul_cancel,
-          map_conj_one] at h3)
+        rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut, map_conj_map_conj, inv_mul_cancel,
+          map_conj_one_mulAut] at h3)
     rw [h1, compL_eq_sup hW hΩ hXg hYg hnc, Subgroup.map_sup]
 
 theorem commSub_compL_le
@@ -155,7 +156,7 @@ theorem commSub_compL_le
     rcases compL_cases hW hΩ hZ with ⟨h1, -⟩ | ⟨Z', hZ', -, h1, h2⟩
     · rw [h1]
       exact key A hA Z hZ hAX rfl
-    · rw [h1, fixV_sup]
+    · rw [h1, RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact le_inf (key A hA Z hZ hAX rfl) (key A hA Z' hZ' hAX h2)
   rcases compL_cases hW hΩ hX with ⟨h1, -⟩ | ⟨X', hX', -, h1, h2⟩
   · rw [h1]
@@ -190,7 +191,7 @@ end Comp
 theorem thm104 : Thm104 := by
   intro W _ _ hW G Ω hΩ hinv
   classical
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   have hfin : Finite (Subgroup (MulAut W)) := finite_subgroups (W := W)
   set T : Finset (Subgroup (MulAut W)) := (Set.toFinite (compL Ω '' Ω)).toFinset with hT
   have hTmem : ∀ K, K ∈ T ↔ ∃ X ∈ Ω, compL Ω X = K := fun K => by

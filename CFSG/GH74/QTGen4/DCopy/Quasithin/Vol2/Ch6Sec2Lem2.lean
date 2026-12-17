@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec2Lem2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem6Three
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6StatementsSec2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem513
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
 
 public section
 
@@ -22,7 +23,7 @@ include h
 theorem omega_le_V_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt5_1_2_F4)
     (h614 : Stmt6_1_4_F4) (h615 : Stmt6_1_5_F4) : quasithinOmegaOneCenter T ≤ V := by
   have h5 := h.toHyp5_0_1
-  have hRred := isTwoReducedIn_reducedAggregate (L ⊔ T)
+  have hRred := NQBlock.isTwoReducedIn_reducedAggregate (L ⊔ T)
   have hRL : ⁅reducedAggregate (L ⊔ T), L⁆ = V := by
     rw [← h.toHyp611.lemma_6_1_6_three_F4 h331 h432 h512 h614 h615, h.comm_eq]
   intro z hz
@@ -144,10 +145,10 @@ theorem card_autOn_sup_F4 (h331 : Stmt3_3_1_F4) (h615 : Stmt6_1_5_F4) :
   obtain ⟨t, htT, htZ⟩ := h.exists_not_mem_centralizer_ZS_F4 h331 h615
   have htN : t ∈ Subgroup.normalizer (V : Set G) := h.toHyp611.T_le_normalizer htT
   have htX : conjAct V ⟨t, htN⟩ ∈ autOn (L ⊔ T) V :=
-    mem_autOn_iff.mpr ⟨⟨t, htN⟩, Subgroup.mem_sup_right htT, rfl⟩
+    Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨t, htN⟩, Subgroup.mem_sup_right htT, rfl⟩
   have htL : conjAct V ⟨t, htN⟩ ∉ autOn L V := by
     intro htL
-    obtain ⟨g, hgL, hg⟩ := mem_autOn_iff.mp htL
+    obtain ⟨g, hgL, hg⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp htL
     obtain ⟨A, hA⟩ := D.exists_matrix_of_mem g hgL
     obtain ⟨v, hv, hlev⟩ := h.toHyp611Nat.exists_line
     apply htZ

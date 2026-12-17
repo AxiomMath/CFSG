@@ -68,7 +68,7 @@ theorem sup_centralizer_eq_top_of_thmE (hr : 4 ≤ r) (hE : TwinThmER r n)
       ((Subgroup.equivMapOfInjective (S : Subgroup R) R.subtype R.subtype_injective).symm.trans
         h.core.quat.some)
   have h16 := WTool.sylow16_of_quat hr hΩ hquat
-  have hwc := WTool.comm_of_mem_wSet hΩ hW
+  have hwc := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   set H := Subgroup.centralizer ({D.u} : Set Y) ⊔ Subgroup.centralizer ({t} : Set Y) with hH
   have hCu : Subgroup.centralizer ({D.u} : Set Y) ≤ H := le_sup_left
   have hCt : Subgroup.centralizer ({t} : Set Y) ≤ H := le_sup_right
@@ -128,8 +128,8 @@ theorem sup_centralizer_eq_top_of_thmE (hr : 4 ≤ r) (hE : TwinThmER r n)
         · exact absurd rfl hLL'
       have hzL := isUniqueInvolution_of_mem_twinSet hz hL
       have hzL' := isUniqueInvolution_of_mem_twinSet hz hL'
-      have hx2 : x * x = t := T7B.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
-      have hy2 : y * y = t := T7B.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
+      have hx2 : x * x = t := Uniform.U4.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
+      have hy2 : y * y = t := Uniform.U4.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
       have hxy : x * y = y * x := hc x hx y hy
       have hxy2 : (x * y) * (x * y) = 1 := by
         calc (x * y) * (x * y) = x * (y * x) * y := by group

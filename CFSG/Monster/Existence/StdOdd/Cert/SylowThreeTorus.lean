@@ -8,7 +8,6 @@ public meta import CFSG.Monster.Existence.StdOdd.Cert.SylowThreeData
 public meta import CFSG.Monster.B.Classical.E6AdjointTable
 import all CFSG.Fischer.F4
 public import CFSG.Monster.Existence.StdOdd.Cert.SylowThreeTorusInputs
-public import Certificates.Certificate6039
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate45
@@ -49,6 +48,7 @@ public import Certificates.Certificate1954
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.LieType.Chevalley.C2E6ExactRootRestrictions
 public import CFSG.Monster.GMS.Facts.TableV
+import Certificates.Kernel.StdOdd.SylowThreeTorus
 
 public section
 
@@ -68,8 +68,6 @@ theorem glR_injective :
 
 theorem glR_apply
     (g : Rgrp) : glR g = glMat (g : ModGL Tag.E6 K) := rfl
-
-theorem omega_cube : ω ^ 3 = 1 := by decide
 
 theorem omega_pow_mod (m : ℕ) : ω ^ (m % 3) = ω ^ m := (pow_eq_pow_mod m omega_cube).symm
 
@@ -99,26 +97,10 @@ theorem toMat_diagMat (es : List Nat) :
     generalize hm : es.getD l 0 % 3 = r at hr ⊢
     interval_cases r <;> simp [vecOf, h1, h, h', ofBits_false]
 
-theorem fixed_e_ok :
-    CertNative.fixedOK bracketCodes formBits gamTable
-    ((List.range 5).map eWord) = true :=
-  Certificates.certificate6039.1
-
-theorem torus_ok :
-    CertNative.torusOK bracketCodes formBits ((List.range 5).map hWord)
-    torusExps = true :=
-  Certificates.certificate6039.2.1
-
-theorem hWord_lt : ∀ j < 5, ∀ l ∈ hWord j, l.1 < 72 :=
-  Certificates.certificate6039.2.2.1
-
-theorem eWord_lt : ∀ j < 5, ∀ l ∈ eWord j, l.1 < 72 :=
-  Certificates.certificate6039.2.2.2.1
-
 theorem eWord_mem_std
     (j : Fin 5) : wordElt (eWord j) ∈ stdGroup := by
-  refine wordElt_mem_stdGroup _ (eWord_lt j j.2) ?_
-  have h := fixed_e_ok
+  refine wordElt_mem_stdGroup _ (KD.StdOdd.SylowThreeTorus.eWord_lt j j.2) ?_
+  have h := KD.StdOdd.SylowThreeTorus.fixed_e_ok
   simp only [CertNative.fixedOK, List.all_eq_true] at h
   exact h (eWord j) (List.mem_map.2 ⟨j, List.mem_range.2 j.2, rfl⟩)
 
@@ -140,14 +122,14 @@ theorem eR_coe
 theorem glMat_hElt
     (j : Fin 5) :
     glMat (hElt j) = Matrix.diagonal (fun p : Fin 78 => ω ^ texp j p) := by
-  have h := torus_ok
+  have h := KD.StdOdd.SylowThreeTorus.torus_ok
   simp only [CertNative.torusOK, List.all_eq_true, List.mem_range, List.length_map,
     List.length_range] at h
   have h := h j j.2
   have hs : ((List.range 5).map hWord).getD j [] = hWord j := by
     simp [List.getD_eq_getElem?_getD, j.2]
   rw [hs] at h
-  rw [hElt, glMat_wordElt _ (hWord_lt j j.2), toMat_eq_of_eqM h, toMat_diagMat]
+  rw [hElt, glMat_wordElt _ (KD.StdOdd.SylowThreeTorus.hWord_lt j j.2), toMat_eq_of_eqM h, toMat_diagMat]
   rfl
 
 theorem omega_pow_congr {a b : ℕ} (h : a ≡ b [MOD 3]) : ω ^ a = ω ^ b := by
@@ -240,7 +222,7 @@ theorem psiFun_single
 
 theorem exN_eq_zero :
     ∀ v : E5, (∀ p : Fin 78, exN v p % 3 = 0) → v = 0 :=
-  Certificates.certificate6039.2.2.2.2.1
+  KD.StdOdd.SylowThreeTorus.facts.2.2.2.2.1
 
 theorem psiFun_eq_one
     {v : E5} (h : psiFun v = 1) : v = 0 := by
@@ -292,7 +274,7 @@ theorem rank_glR_psiFun_sub_one
 
 theorem card_nonfixed_add_rk : ∀ v : E5,
     (Finset.univ.filter fun p : Fin 78 => exN v p % 3 ≠ 0).card + rk v = 72 :=
-  Certificates.certificate6039.2.2.2.2.2
+  KD.StdOdd.SylowThreeTorus.facts.2.2.2.2.2
 
 @[expose] noncomputable def fixDim
     (g : Rgrp) : ℕ := 78 - (glR g - 1).rank

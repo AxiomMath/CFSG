@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.FixedRootCentralizerGeneration
 public import CFSG.RankThree.PartOne.CTP.SeitzFineG2
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -62,6 +63,6 @@ theorem closure_centralizers_graphFixed_D4_of_normalizes {p f : ℕ} (hp : p.Pri
         simp [mul_assoc]
   have hmain := fixed_root_invariant_prime_subgroup_centralizer_generation TwistTag.D4 K p 3
     hp3 σ hσ3 A hAC hcardA (R.map C.subtype) hRC (hRp.map C.subtype) hR' hAR
-  exact closure_centralizers_of_iSup_eq C E hmain
+  exact closure_commute_eq_top_of_iSup C E hmain
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1

@@ -50,7 +50,7 @@ theorem eq_one_or_eq_t_of_mem_Obar_sup_of_comm {s : S.O} (hs : s ∈ D.Obar ⊔ 
 theorem t_notMem_Cbar : D.t ∉ D.Cbar := by
   intro hc
   exact D.k_ne (D.eq_one_of_mem_Obar_of_comm D.k_mem_Obar
-    (mem_centralizer_iff.mp hc.2 D.k (mem_sup_left D.k_mem_Obar)))
+    (mem_centralizer_iff.mp hc.2 D.k (Subgroup.mem_sup_left D.k_mem_Obar)))
 
 theorem mem_Cbar_of_comm {x : S.O} (hx : x ∈ S.Mbar) (hxt : x * D.t = D.t * x) :
     x ∈ D.Cbar ∨ D.t * x ∈ D.Cbar := by
@@ -71,7 +71,7 @@ theorem mem_Cbar_of_comm {x : S.O} (hx : x ∈ S.Mbar) (hxt : x * D.t = D.t * x)
 
 theorem mem_Lbar_inf_Cbar_or {ℓ : S.O} (hℓ : ℓ ∈ S.Lbar D.g) :
     ℓ ∈ S.Lbar D.g ⊓ D.Cbar ∨ D.t * ℓ ∈ S.Lbar D.g ⊓ D.Cbar := by
-  have hcomm : ℓ * D.t = D.t * ℓ := Lbar_comm S D.good.H.conj_mem hℓ D.good.ht
+  have hcomm : ℓ * D.t = D.t * ℓ := Setting.Lbar_comm S D.good.H.conj_mem hℓ D.good.ht
   rcases D.mem_Cbar_of_comm (S.Lbar_le_Mbar D.g hℓ) hcomm with h | h
   · exact Or.inl ⟨hℓ, h⟩
   · exact Or.inr ⟨mul_mem D.good.ht hℓ, h⟩

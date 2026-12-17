@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S13K.KFLift
 public import CFSG.RankThree.PartOne.S12.KFTransfer
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -33,10 +34,6 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
     ¬ Outcome152Five p E A (lieGenerated p E) → RowModel p L 8 → E = A →
     ∃ f : ℕ, RowModelF p L 8 f ∧
       ∃ t ∈ reflectionSet p E, t ∈ torusImage E L ∧ KFAt p E (2 * f) t
-
-theorem two_pow_sub_one_dvd_mul (f k : ℕ) : 2 ^ f - 1 ∣ 2 ^ (k * f) - 1 := by
-  have := Nat.sub_dvd_pow_sub_pow (2 ^ f) 1 k
-  rwa [one_pow, ← pow_mul'] at this
 
 theorem kf132Types_of_at {r : ℕ} (hr1 : 1 ≤ r) (hr12 : r ≤ 12) (hr4 : r ≠ 4) (h : KF132At r) :
     KF132Types r := by
@@ -100,8 +97,8 @@ theorem kf132At_split {r : ℕ} (hr : r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 5 ∨ r 
   have hpf : p ∣ 2 ^ f - 1 := by
     rcases hr with rfl | rfl | rfl | rfl | rfl | rfl <;> exact hRM.2.1
   refine ⟨g, ?_, hKF⟩
-  have h2 : p ∣ 2 ^ (2 * f) - 1 := hpf.trans (two_pow_sub_one_dvd_mul f 2)
-  have h3 : p ∣ 2 ^ (3 * f) - 1 := hpf.trans (two_pow_sub_one_dvd_mul f 3)
+  have h2 : p ∣ 2 ^ (2 * f) - 1 := hpf.trans (two_pow_sub_one_dvd f 2)
+  have h3 : p ∣ 2 ^ (3 * f) - 1 := hpf.trans (two_pow_sub_one_dvd f 3)
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
   · simp only [KRowDeg] at hdeg
     subst hdeg

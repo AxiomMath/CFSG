@@ -13,8 +13,6 @@ public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
 public import CFSG.LieType.CurtisTits.SpecialLinear
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic

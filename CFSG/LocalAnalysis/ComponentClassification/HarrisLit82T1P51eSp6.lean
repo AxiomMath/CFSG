@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinRecog
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitIsoTransport
 public import CFSG.LieType.Classical.SteinbergBLSymplectic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73B
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -168,17 +170,6 @@ theorem card_center_statedSp_three [Finite K] (hodd : Odd (Nat.card K)) :
   rw [hk, Nat.add_sub_cancel]
   exact Nat.gcd_eq_left (dvd_mul_right 2 k)
 
-theorem two_ne_zero_of_card {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f) : (2 : F) ≠ 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fintype F := Fintype.ofFinite F
-  have : CharP F p :=
-    charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact hF)
-  intro h0
-  have h1 : ((2 : ℕ) : F) = 0 := by exact_mod_cast h0
-  have := (CharP.cast_eq_zero_iff F p 2).1 h1
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 this)
-
 theorem noSpin7_of_mulEquiv_statedSp {L : Type} [Group L] [Finite K] {p f : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) (e : StatedSp 3 K ≃* L) :
     NoSpin7 p L := by
@@ -193,7 +184,7 @@ theorem noSpin7_of_mulEquiv_statedSp {L : Type} [Group L] [Finite K] {p f : ℕ}
       have := Finite.one_lt_card (α := K)
       omega
     · exact h0
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have hq : IsQuasisimple L := by
     refine LocalCores.isQuasisimple_of_mulEquiv e
       (LieType.Universal.Symplectic.isQuasisimple 3 K (by norm_num) ?_)
@@ -251,13 +242,13 @@ theorem noSpin7_of_mulEquiv_statedSp {L : Type} [Group L] [Finite K] {p f : ℕ}
     · obtain ⟨K', i1, i2, e', hK', -, -, he'⟩ :=
         exists_mulEquiv_spinSeven h5 ⟨hq, hZL, hLM⟩ hs2 hsZ
       exact ⟨K', i1, i2, e', hK', he'⟩
-  have h2' : (2 : K') ≠ 0 := two_ne_zero_of_card hp hp2 hK'
+  have h2' : (2 : K') ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK'
   set E := e.trans e' with hE
   have hEs : E (spInv K) = tSeven K' := by rw [hE, MulEquiv.trans_apply, he']
   have hC : Nat.card (centralizer ({spInv K} : Set (StatedSp 3 K))) =
       Nat.card (centralizer
         ({tSeven K'} : Set (spinGroup (LieType.Universal.Spin.quadOdd 3 K')))) := by
-    rw [← hEs, ← FooteLit.map_centralizer_singleton_mulEquiv E (spInv K),
+    rw [← hEs, ← lmap_centralizer E (spInv K),
       Subgroup.card_map_of_injective E.injective]
   have hd1 : Nat.card K ^ 4 ∣ Nat.card (centralizer ({spInv K} : Set (StatedSp 3 K))) := by
     rw [← card_range_uHom]

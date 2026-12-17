@@ -18,7 +18,7 @@ theorem autOn_inf_centralizer_eq_bot {G : Type} [Group G] {M V : Subgroup G} :
     autOn (M ⊓ Subgroup.centralizer (V : Set G)) V = ⊥ := by
   rw [eq_bot_iff]
   intro a ha
-  obtain ⟨x, hx, hxX, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨x, hx, hxX, rfl⟩ := FLc.mem_autOn_iff.mp ha
   exact Subgroup.mem_bot.mpr (A4.conjAct_eq_one_iff.mpr hxX.2)
 
 theorem autOn_not_le_conjSub {G : Type} [Group G] [Finite G] {T Mc M H : Subgroup G}
@@ -38,12 +38,12 @@ theorem autOn_not_le_conjSub {G : Type} [Group G] [Finite G] {T Mc M H : Subgrou
     autOn_oPrimeResidual_le hMV inf_le_left
   rw [eq_bot_iff]
   intro a ha
-  obtain ⟨y, hyV, hyY, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨y, hyV, hyY, rfl⟩ := FLc.mem_autOn_iff.mp ha
   have hyI : y ∈ M ⊓ I := oPrimeResidual_le hyY
   have hyC1 : y ∈ Subgroup.centralizer (Z₁ : Set G) := by
     rw [hNI] at hyI
     exact hyI.2
-  obtain ⟨y', hy'V, hy'Y, hyy'⟩ := mem_autOn_iff_exists.mp (hle ha)
+  obtain ⟨y', hy'V, hy'Y, hyy'⟩ := FLc.mem_autOn_iff.mp (hle ha)
   have hy'C1 : t⁻¹ * y' * t ∈ Subgroup.centralizer (Z₁ : Set G) := by
     have h := oPrimeResidual_le (mem_conjSub.mp hy'Y)
     rw [hNI] at h
@@ -57,9 +57,9 @@ theorem autOn_not_le_conjSub {G : Type} [Group G] [Finite G] {T Mc M H : Subgrou
         _ = t * ((t⁻¹ * z' * t) * (t⁻¹ * y' * t)) * t⁻¹ := by rw [hc]
         _ = z' * y' := by group
     have e1 : ((conjAct (V154 T Mc M) ⟨y, hyV⟩ ⟨z', hz'V⟩ : V154 T Mc M) : G) = y * z' * y⁻¹ :=
-      conj_coe_apply (V154 T Mc M) ⟨y, hyV⟩ ⟨z', hz'V⟩
+      H13.M22F.conjAct_apply_m22f (V154 T Mc M) ⟨y, hyV⟩ ⟨z', hz'V⟩
     have e2 : ((conjAct (V154 T Mc M) ⟨y', hy'V⟩ ⟨z', hz'V⟩ : V154 T Mc M) : G) =
-        y' * z' * y'⁻¹ := conj_coe_apply (V154 T Mc M) ⟨y', hy'V⟩ ⟨z', hz'V⟩
+        y' * z' * y'⁻¹ := H13.M22F.conjAct_apply_m22f (V154 T Mc M) ⟨y', hy'V⟩ ⟨z', hz'V⟩
     rw [hyy'] at e2
     have h3 : y' * z' * y'⁻¹ = z' := by rw [h1]; group
     have h4 : y * z' * y⁻¹ = z' := by rw [← e1, e2, h3]
@@ -78,7 +78,7 @@ theorem autOn_not_le_conjSub {G : Type} [Group G] [Finite G] {T Mc M H : Subgrou
     exact ⟨(oPrimeResidual_le.trans inf_le_left) hyY, hyZ⟩
   have haT : conjAct (V154 T Mc M) ⟨y, hyV⟩ ∈ autOn T (V154 T Mc M) := by
     have h := mem_autOn_of_mem hyV hyU
-    rw [autOn_sup (inf_le_left.trans hMV) hTV, autOn_inf_centralizer_eq_bot, bot_sup_eq] at h
+    rw [H13.autOn_sup_eq_sup_autOn (inf_le_left.trans hMV) hTV, autOn_inf_centralizer_eq_bot, bot_sup_eq] at h
     exact h
   have hE3 : IsPGroup 3 (oTwoUpper (autOn M (V154 T Mc M))) :=
     IsPGroup.of_card (p := 3) (n := 2) (by rw [hE9]; norm_num)
@@ -109,7 +109,7 @@ theorem input15222ThreeCanon_of (h5 : StageLemma15205) (h159 : StageLemma1519)
     have h1 := Subgroup.relIndex_eq_one.mpr h
     rw [hD.h17.2.2] at h1
     omega
-  obtain ⟨t, htT, htS⟩ := IsConcreteLE.not_le_iff_exists.mp hnTS
+  obtain ⟨t, htT, htS⟩ := not_le_iff_exists_mem_notMem.mp hnTS
   obtain ⟨Z₁, hZ₁sup, hZ₁inf, hNI, -⟩ := hii.2.2.2
   obtain ⟨hZs4, hZse⟩ := card_zS152 hB₀ hD
   have hZc : ∀ a ∈ zSOf T Mc M B₀, ∀ b ∈ zSOf T Mc M B₀, a * b = b * a := by
@@ -122,7 +122,7 @@ theorem input15222ThreeCanon_of (h5 : StageLemma15205) (h159 : StageLemma1519)
   have htZ : t ∈ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    exact (Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_center T hz).2 t htT).symm
+    exact (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 t htT).symm
   have htn : t ∉ Subgroup.centralizer (zSOf T Mc M B₀ : Set G) := fun hc => htS ⟨htT, hc⟩
   obtain ⟨hZle, hZtle⟩ := le_sup_conjSub_of_klein hZs4 hZc hD.h17.2.1 hZ₁sup hZ₁inf htZs htZ htn
   have hS2 : IsPGroup 2 (sOf152 T Mc M B₀) := hs.qtfe.sylow.1.to_le S_le_T152

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCalcWord
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCalcAbelPset
+import CFSG.Mathlib.Data.Finset.SDiff
 
 public section
 
@@ -10,34 +11,6 @@ namespace CFSG.Quasithin.Fan86.Tutte
 variable {H : Type*} [Group H] {s : ℕ} {r l ξ : H} {Hs : ℕ → Subgroup H}
 
 namespace Xi
-
-theorem pset_empty (r l : H) : pset r l ∅ = 1 := by
-  simp [pset]
-
-theorem pset_singleton (r l : H) (a : ℕ) : pset r l {a} = tx r l a := by
-  simp [pset]
-
-theorem symmDiff_singleton_of_notMem {a : ℕ} {U : Finset ℕ} (ha : a ∉ U) :
-    symmDiff {a} U = insert a U := by
-  ext x
-  simp only [Finset.mem_symmDiff, Finset.mem_singleton, Finset.mem_insert]
-  by_cases hx : x = a
-  · subst hx
-    simp [ha]
-  · simp [hx]
-
-theorem pset_insert (h : IsTutteSys s r l ξ Hs) {m : ℕ} (hm : m < s) (hab : Abel Hs m) {a : ℕ}
-    {U : Finset ℕ} (hT : insert a U ⊆ Finset.Icc 1 m) (ha : a ∉ U) :
-    pset r l (insert a U) = tx r l a * pset r l U := by
-  have hU : U ⊆ Finset.Icc 1 m := (Finset.subset_insert a U).trans hT
-  have ha' : ({a} : Finset ℕ) ⊆ Finset.Icc 1 m := by
-    intro x hx
-    rw [Finset.mem_singleton] at hx
-    subst hx
-    exact hT (Finset.mem_insert_self _ _)
-  have h1 := pset_mul h hm hab ha' hU
-  rw [pset_singleton, symmDiff_singleton_of_notMem ha] at h1
-  exact h1.symm
 
 theorem pset_mem (h : IsTutteSys s r l ξ Hs) {m : ℕ} (hm : m ≤ s) {T : Finset ℕ}
     (hT : T ⊆ Finset.Icc 1 m) : pset r l T ∈ Hs m := by
@@ -78,7 +51,7 @@ theorem phi_pset (h : IsTutteSys s r l ξ Hs) {i : ℕ} (hi : 1 ≤ i) (his : i 
   induction T using Finset.induction_on with
   | empty =>
     intro _
-    simp [pset_empty]
+    simp [AbelPset.pset_empty]
   | insert a U ha ih =>
     intro hT
     have hU : U ⊆ Finset.Icc 1 (i - 1) := (Finset.subset_insert a U).trans hT
@@ -92,8 +65,8 @@ theorem phi_pset (h : IsTutteSys s r l ξ Hs) {i : ℕ} (hi : 1 ≤ i) (his : i 
       have huI := Finset.mem_Icc.1 (hU hu)
       have : u = a := by omega
       exact ha (this ▸ hu)
-    rw [pset_insert h hm hab hT ha, map_mul, hA a haI.1 haI.2, ih hU, Finset.image_insert,
-      pset_insert h hm hab hR hnot, Finset.card_insert_of_notMem ha]
+    rw [AbelPset.pset_insert h hm hab hT ha, map_mul, hA a haI.1 haI.2, ih hU, Finset.image_insert,
+      AbelPset.pset_insert h hm hab hR hnot, Finset.card_insert_of_notMem ha]
     by_cases hev : Even U.card
     · have hodd : ¬ Even (U.card + 1) := by simpa [Nat.even_add_one] using hev
       simp only [hev, hodd, ↓reduceIte, one_mul, mul_assoc]
@@ -126,7 +99,7 @@ theorem exists_phi (h : IsTutteSys s r l ξ Hs) {i : ℕ} (hi : 1 ≤ i) (his : 
   have hbl : ∀ a : ℤ, φ (tx r l a) =
       ξ * ((tx r l (0 + -(i : ℤ)))⁻¹ * tx r l (a + -(i : ℤ))) * ξ := fun a => by
     have h1 := tx_shift r l 0 a (-(i : ℤ))
-    rw [tx_zero, inv_one, one_mul, neg_neg] at h1
+    rw [Xvii.tx_zero, inv_one, one_mul, neg_neg] at h1
     rw [hφ, h1]
   have e1 : -(0 + -(i : ℤ)) = (i : ℤ) := by ring
   have e2 : -((i : ℤ) + -(i : ℤ)) = 0 := by ring
@@ -136,13 +109,13 @@ theorem exists_phi (h : IsTutteSys s r l ξ Hs) {i : ℕ} (hi : 1 ≤ i) (his : 
   rcases h.xi_case with h7 | h8
   · refine ⟨φ, (tx r l i)⁻¹, Or.inl rfl, ?_, ?_⟩
     · rw [hbl, xi_conj_inv_mul h.xi_sq]
-      simp only [xi_tx_7 h h7, e1, e2, tx_zero, mul_one]
+      simp only [xi_tx_7 h h7, e1, e2, Xvii.tx_zero, mul_one]
     · intro a h1 h2
       rw [hbl, xi_conj_inv_mul h.xi_sq]
       simp only [xi_tx_7 h h7, e1, e3 a (by omega)]
   · refine ⟨φ, tx r l i, Or.inr rfl, ?_, ?_⟩
     · rw [hbl, xi_conj_inv_mul h.xi_sq]
-      simp only [xi_tx_8 h h8, e1, e2, tx_zero, inv_inv, inv_one, mul_one]
+      simp only [xi_tx_8 h h8, e1, e2, Xvii.tx_zero, inv_inv, inv_one, mul_one]
     · intro a h1 h2
       rw [hbl, xi_conj_inv_mul h.xi_sq]
       simp only [xi_tx_8 h h8, e1, e3 a (by omega), inv_inv]
@@ -159,7 +132,7 @@ theorem sq_support (h : IsTutteSys s r l ξ Hs) {i : ℕ} (hi : 1 ≤ i) (his : 
   obtain ⟨φ, y, hyx, hφi, hA⟩ := Xi.exists_phi h hi his hab
   have hclaim := Xi.phi_pset h hi his hab φ y hA T hT
   have hinv : pset r l T * pset r l T = 1 := by
-    rw [pset_mul h hm hab hT hT, symmDiff_self, Finset.bot_eq_empty, Xi.pset_empty]
+    rw [pset_mul h hm hab hT hT, symmDiff_self, Finset.bot_eq_empty, AbelPset.pset_empty]
   have hy2 : y ^ 2 = pset r l T := by
     rcases hyx with hy | hy
     · rw [hy, inv_pow, hTeq]

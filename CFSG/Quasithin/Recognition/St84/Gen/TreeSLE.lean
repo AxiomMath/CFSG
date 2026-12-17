@@ -57,7 +57,7 @@ theorem f112sl_le_sup_pCoreOf_P1 {L1 L2 S : Subgroup H}
       show (x : H) ∈ (CFSG.pCore 2 ↥L1).map L1.subtype ↔ x ∈ CFSG.pCore 2 ↥L1
       exact Subgroup.mem_map_iff_mem L1.subtype_injective
     rw [Subgroup.relIndex, h3, Subgroup.index_eq_card]
-    exact f112sa_card_oTwoQuot_vs3 h1
+    exact F112Crit.card_oTwoQuot_of_vS3 h1
   have hB1 : IsPGroup 2 ↥(L1 ⊓ bigB L1 L2 S) := by
     rw [F1.inf_bigB_eq_borelOf hR111, f112sa_borelOf_left_eq hF h1]
     exact hF.1.h1.sylow.2.1
@@ -84,7 +84,7 @@ theorem f112sl_pCoreOf_X2_le_sup_P1 {L1 L2 S : Subgroup H}
     intro b hb
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     show conjSub b (oTwoRes L2) = oTwoRes L2
-    rw [conjSub_oTwoRes, F1.conjSub_eq_of_mem_normalizer (hBL2 hb)]
+    rw [conjSub_oTwoRes, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hBL2 hb)]
   have hBX2 : bigB L1 L2 S ≤
       Subgroup.normalizer ((oTwoRes L2 ⊓ bigB L1 L2 S : Subgroup H) : Set H) :=
     (le_inf hBo2 Subgroup.le_normalizer).trans Subgroup.inf_normalizer_le_normalizer_inf

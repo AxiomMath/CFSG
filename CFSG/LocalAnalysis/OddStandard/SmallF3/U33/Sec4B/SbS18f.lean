@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbS18e
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutCoprime
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP15
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

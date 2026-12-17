@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootAdj
 public import CFSG.LieType.Chevalley.E6PinnedAdjoint
+import CFSG.LieType.Chevalley.E6GraphLeviModel
+import CFSG.Shared.LieType.Chevalley.FoldedWeylData
 
 public noncomputable section
 
@@ -51,7 +53,7 @@ theorem Psi.neg_highest_ne_single {i : Fin TwistTag.E6.tag.rank}
     (-e6HighestRoot : Fin TwistTag.E6.tag.rank → ℤ) ≠ Pi.single i 1 ∧
       (-e6HighestRoot : Fin TwistTag.E6.tag.rank → ℤ) ≠ -Pi.single i 1 := by
   constructor <;> intro e <;> have := congrFun e (e6Idx 1) <;>
-    simp only [Pi.neg_apply, single_apply_one hi, e6HighestRoot_idx_one] at this <;> omega
+    simp only [Pi.neg_apply, single_apply_one hi, E6GraphLevi.e6HighestRoot_one] at this <;> omega
 
 theorem Psi.xOp_v0
     {i : Fin TwistTag.E6.tag.rank} (hi : i ≠ e6Idx 1) (c : K) :
@@ -79,7 +81,7 @@ theorem Psi.sub_single_mem_degOne {j : Fin TwistTag.E6.tag.rank}
   have hdeg : μ (e6Idx 1) = -1 := by
     have := congrFun h (e6Idx 1)
     simp only [Pi.add_apply, single_apply_one hj, Pi.sub_apply, degOne_apply γ.2,
-      e6HighestRoot_idx_one] at this
+      E6GraphLevi.e6HighestRoot_one] at this
     omega
   have := add_highest_mem_degOne hμ hdeg
   have e : μ + e6HighestRoot = γ.1 - Pi.single j 1 := by
@@ -93,7 +95,7 @@ theorem Psi.add_single_mem_degOne {j : Fin TwistTag.E6.tag.rank}
     (γ : Dr) (h : μ - Pi.single j 1 = γ.1 - e6HighestRoot) : γ.1 + Pi.single j 1 ∈ degOneRoots := by
   have hdeg : μ (e6Idx 1) = -1 := by
     have := congrFun h (e6Idx 1)
-    simp only [Pi.sub_apply, single_apply_one hj, degOne_apply γ.2, e6HighestRoot_idx_one] at this
+    simp only [Pi.sub_apply, single_apply_one hj, degOne_apply γ.2, E6GraphLevi.e6HighestRoot_one] at this
     omega
   have := add_highest_mem_degOne hμ hdeg
   have e : μ + e6HighestRoot = γ.1 + Pi.single j 1 := by
@@ -118,7 +120,7 @@ theorem Psi.piD_xOp
       rw [xOp_apply_hVec, map_add, map_smul, piD_hVec, hz₁]
       simp
     · have hb : (Finsupp.single (Sum.inr ⟨μ, hμ⟩) 1 : RootModule TwistTag.E6.tag K) =
-          rootVec TwistTag.E6.tag K μ := (rootVec_eq_single_of_isRoot hμ).symm
+          rootVec TwistTag.E6.tag K μ := (Chevalley.rootVec_eq_basisVec_of_isRoot hμ).symm
       show piD K (xOp TwistTag.E6.tag K i c (Finsupp.single (Sum.inr ⟨μ, hμ⟩) 1)) =
         xop K i c (piD K (Finsupp.single (Sum.inr ⟨μ, hμ⟩) 1))
       rw [hb]
@@ -167,7 +169,7 @@ theorem Psi.piD_yOp
       rw [yOp_apply_hVec, map_add, map_smul, piD_hVec, hz₂]
       simp
     · have hb : (Finsupp.single (Sum.inr ⟨μ, hμ⟩) 1 : RootModule TwistTag.E6.tag K) =
-          rootVec TwistTag.E6.tag K μ := (rootVec_eq_single_of_isRoot hμ).symm
+          rootVec TwistTag.E6.tag K μ := (Chevalley.rootVec_eq_basisVec_of_isRoot hμ).symm
       show piD K (yOp TwistTag.E6.tag K i c (Finsupp.single (Sum.inr ⟨μ, hμ⟩) 1)) =
         yop K i c (piD K (Finsupp.single (Sum.inr ⟨μ, hμ⟩) 1))
       rw [hb]
@@ -222,19 +224,11 @@ theorem psi_conj_yUnit
 
 theorem Psi.orbit_card_zero : (TwistTag.E6.orbit 0).card = 2 := by decide +kernel
 
-theorem Psi.orbit_card_one : (TwistTag.E6.orbit 1).card = 2 := by decide +kernel
-
-theorem Psi.orbit_card_two : (TwistTag.E6.orbit 2).card = 1 := by decide +kernel
-
 theorem Psi.orbitMin_zero : TwistTag.E6.orbitMin 0 = 0 := by decide +kernel
 
 theorem Psi.orbitMin_one : TwistTag.E6.orbitMin 1 = 2 := by decide +kernel
 
 theorem Psi.orbitMin_two : TwistTag.E6.orbitMin 2 = 3 := by decide +kernel
-
-theorem Psi.perm_zero : TwistTag.E6.perm 0 = 5 := by decide +kernel
-
-theorem Psi.perm_two : TwistTag.E6.perm 2 = 4 := by decide +kernel
 
 section Orbit
 
@@ -245,19 +239,19 @@ theorem Psi.coe_orbitX_zero (c : orbitField TwistTag.E6 K σ.toRingHom 0) :
         ModGL TwistTag.E6.tag K) =
       xUnit TwistTag.E6.tag K 0 (c : K) * xUnit TwistTag.E6.tag K 5 (σ c) := by
   rw [coe_orbitX, orbit_card_zero, orbitMin_zero]
-  simp [List.range_succ, perm_zero]
+  simp [List.range_succ, ExcHighThree.e6_perm_zero]
 
 theorem Psi.coe_orbitX_one (c : orbitField TwistTag.E6 K σ.toRingHom 1) :
     ((orbitX TwistTag.E6 K σ.toRingHom 1 c : adjointGroup TwistTag.E6.tag K) :
         ModGL TwistTag.E6.tag K) =
       xUnit TwistTag.E6.tag K 2 (c : K) * xUnit TwistTag.E6.tag K 4 (σ c) := by
-  rw [coe_orbitX, orbit_card_one, orbitMin_one]
-  simp [List.range_succ, perm_two]
+  rw [coe_orbitX, LeviAux.card_orbit_one', orbitMin_one]
+  simp [List.range_succ, LeviAux.perm_two]
 
 theorem Psi.coe_orbitX_two (c : orbitField TwistTag.E6 K σ.toRingHom 2) :
     ((orbitX TwistTag.E6 K σ.toRingHom 2 c : adjointGroup TwistTag.E6.tag K) :
         ModGL TwistTag.E6.tag K) = xUnit TwistTag.E6.tag K 3 (c : K) := by
-  rw [coe_orbitX, orbit_card_two, orbitMin_two]
+  rw [coe_orbitX, LeviAux.card_orbit_two', orbitMin_two]
   simp [List.range_succ]
 
 theorem Psi.coe_orbitY_zero (c : orbitField TwistTag.E6 K σ.toRingHom 0) :
@@ -265,19 +259,19 @@ theorem Psi.coe_orbitY_zero (c : orbitField TwistTag.E6 K σ.toRingHom 0) :
         ModGL TwistTag.E6.tag K) =
       yUnit TwistTag.E6.tag K 0 (c : K) * yUnit TwistTag.E6.tag K 5 (σ c) := by
   rw [coe_orbitY, orbit_card_zero, orbitMin_zero]
-  simp [List.range_succ, perm_zero]
+  simp [List.range_succ, ExcHighThree.e6_perm_zero]
 
 theorem Psi.coe_orbitY_one (c : orbitField TwistTag.E6 K σ.toRingHom 1) :
     ((orbitY TwistTag.E6 K σ.toRingHom 1 c : adjointGroup TwistTag.E6.tag K) :
         ModGL TwistTag.E6.tag K) =
       yUnit TwistTag.E6.tag K 2 (c : K) * yUnit TwistTag.E6.tag K 4 (σ c) := by
-  rw [coe_orbitY, orbit_card_one, orbitMin_one]
-  simp [List.range_succ, perm_two]
+  rw [coe_orbitY, LeviAux.card_orbit_one', orbitMin_one]
+  simp [List.range_succ, LeviAux.perm_two]
 
 theorem Psi.coe_orbitY_two (c : orbitField TwistTag.E6 K σ.toRingHom 2) :
     ((orbitY TwistTag.E6 K σ.toRingHom 2 c : adjointGroup TwistTag.E6.tag K) :
         ModGL TwistTag.E6.tag K) = yUnit TwistTag.E6.tag K 3 (c : K) := by
-  rw [coe_orbitY, orbit_card_two, orbitMin_two]
+  rw [coe_orbitY, LeviAux.card_orbit_two', orbitMin_two]
   simp [List.range_succ]
 
 theorem psi_conj_orbitX {a : Fin TwistTag.E6.foldedTag.rank} (ha : a ≠ 3)

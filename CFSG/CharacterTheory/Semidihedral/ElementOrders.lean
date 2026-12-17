@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.CenterAndOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -145,7 +146,7 @@ theorem involution_iff (n : ℕ) (hn : 3 ≤ n) (g : SemidihedralGroup n) :
     change orderOf (element n hn i e) = 2 at hg
     change element n hn i e = z n ∨
       ∃ j : Fin (half n), element n hn i e = r n ^ (2 * j.val) * s n
-    rcases exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · left
       rw [(rotation_involution_iff n hn i).mp hg, ← z_eq_element n hn]
     · right

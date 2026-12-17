@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.AppendixH.H14.H142Std
 public import CFSG.Quasithin.AppendixH.H14.H142QF4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,7 +20,7 @@ theorem h142_part2 {a : Fin 24} {O : Finset (Fin 24)}
       ConjIsoModel (MY (M23g a) (S.erase B)) (KY (M23g a) (S.erase B))
         (Multiplicative (Fin 2 → K)) (gammaLset 2 K) := by
   obtain ⟨c, hc, hca, hcQ, _⟩ := exists_std_data hS hB haB haO hOu
-  refine ⟨GF4, inferInstance, card_gf4, ?_⟩
+  refine ⟨GF4, inferInstance, LocalAnalysis.WeakClosure81.Sp44.w183finSp44_rad_card_GF4, ?_⟩
   apply conjIsoModel_of_map_conj c
   rw [(conj_stdQ hc hca hcQ).1, (conj_stdQ hc hca hcQ).2]
   exact stdMQ_conjIsoModel
@@ -50,7 +52,7 @@ theorem h142_part3 {a : Fin 24} {O : Finset (Fin 24)}
     exact stdEH_irreducible
   refine ⟨?_, ?_, ?_⟩
   · exact exists_surj_ker_of_map_conj c (keyQ _ _ hMQ hKH)
-  · rw [← card_map_conj c (KY (M23g a) (O.erase a)), hKH, card_stdEH]
+  · rw [← LocalAnalysis.GLTheoremA.H1017.card_map_conj c (KY (M23g a) (O.erase a)), hKH, card_stdEH]
   · exact irreducible_of_map_conj c (keyI _ _ hMQ hKH)
 
 end CFSG.Quasithin.AppendixH.H14

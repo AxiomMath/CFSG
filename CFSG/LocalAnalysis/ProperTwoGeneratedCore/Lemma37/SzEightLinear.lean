@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.SzEightSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralTwoCoverTransfer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -11,12 +13,6 @@ open CFSG.Open CFSG.ProperTwoGeneratedCore.Assembly CFSG.ProperTwoGeneratedCore.
 
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {H : Subgroup G} {z : G}
   {J : Subgroup (EscapingQuotient z)}
-
-theorem mul_comm_of_mul_self_eq_one {X : Type*} [Group X] {a b : X} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b * (a * b) = 1) : a * b = b * a := by
-  calc a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left hab
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
 
 namespace SzEightSetting
 
@@ -56,7 +52,7 @@ theorem false_of_psl2
   have hsq : ∀ w ∈ (Q : Subgroup J), w * w = 1 := fun w hw =>
     hs.mul_self_eq_one_of_inCenterOf hxx hxZ (hc x hxQ) (hc w hw)
   have hQab : ∀ a ∈ (Q : Subgroup J), ∀ b ∈ (Q : Subgroup J), a * b = b * a :=
-    fun a ha b hb => mul_comm_of_mul_self_eq_one (hsq a ha) (hsq b hb) (hsq _ (mul_mem ha hb))
+    fun a ha b hb => comm_of_sq_eq_one (hsq a ha) (hsq b hb) (hsq _ (mul_mem ha hb))
   have hbot := CentralTwoCover.central_pSubgroup_eq_bot_of_perfect hs.commutator_eq_top Q
     le_rfl hs.center_le_sylowJ hQab
   have hcard := hs.card_center

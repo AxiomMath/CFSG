@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12MovesPlan2
 import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12MovesElem
 import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12MovesLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -73,11 +76,11 @@ theorem s2d_of_lift : S2d := by
   have hEΘbot : ∀ x ∈ E, x ∈ Θ → x = 1 := by
     intro x hxE hxΘ
     obtain ⟨k, hk⟩ := hE3 ⟨x, hxE⟩
-    exact eq_one_of_mem_of_pow_three_pow hΘ3 hxΘ (by simpa using congrArg Subtype.val hk)
+    exact eq_one_of_mem_of_pow hΘ3 hxΘ (by simpa using congrArg Subtype.val hk)
   have hEZ : ∀ x ∈ E, x ∈ Subgroup.zpowers c ⊔ Θ → x ∈ Subgroup.zpowers c := by
     intro x hxE hxZ
     rw [sup_comm] at hxZ
-    obtain ⟨θ, hθ, y, hy, hxy⟩ := exists_mul_of_mem_sup
+    obtain ⟨θ, hθ, y, hy, hxy⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
       (Subgroup.zpowers_le.mpr hcN) hxZ
     have hyE : y ∈ E := (Subgroup.zpowers_le.mpr hcE) hy
     have hθE : θ ∈ E := by

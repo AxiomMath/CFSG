@@ -7,6 +7,9 @@ public import Certificates.Kernel.SporSch.Co2M.ThirdBound
 public import CFSG.Certificates.Kernel.Fi23Q.SubClsSound
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.Sporadic.Co2Schreier.ThirdE
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -61,18 +64,6 @@ theorem muT_eq (R a b : ℕ) : muT R a b = rep (dg b 3) (fun y => rT R y 3)
     (rep (dg b 2) (fun y => rT R y 2) (rep (dg b 1) (fun y => rT R y 1)
       (rep (dg b 0) (fun y => rT R y 0) a))) := rfl
 
-theorem rep_zero (g : ℕ → ℕ) (s : ℕ) : rep 0 g s = s := rfl
-
-theorem rep_one (g : ℕ → ℕ) (s : ℕ) : rep 1 g s = g s := by
-  unfold rep
-  rw [CFSG.KS.PK.strictN_eq]
-  rfl
-
-theorem rep_two (g : ℕ → ℕ) (s : ℕ) : rep 2 g s = g (g s) := by
-  unfold rep
-  rw [CFSG.KS.PK.strictN_eq]
-  rfl
-
 theorem muT_zero (R a : ℕ) : muT R a 0 = a := rfl
 
 section GenE
@@ -105,7 +96,7 @@ theorem eAlg_of {x : ℕ → G}
   · have h9 := ok9_of_vecOK (cj_vec (i := k) (j := 4 + c) (by omega) (by omega))
     rw [colE_eq]
     refine ⟨?_, fun d hd => ?_⟩
-    · rw [shr8_eq]
+    · rw [CFSG.shr8_eq]
       have := h9.1
       norm_num at *
       omega
@@ -123,7 +114,7 @@ theorem epsG_neg (h : EAlg x CJ) {u : ℕ} (hu : Ok5 u) : epsG x (neg3 u) = (eps
   apply eq_inv_of_mul_eq_one_left
   rw [← epsG_add' h (ok5_neg3 hu) hu, ← epsG_zero x]
   refine epsG_congr x fun c hc => ?_
-  rw [dg_add3 hc ((ok5_neg3 hu).2 c hc) (hu.2 c hc), dg_neg3 hc (hu.2 c hc), dg_eq 0]
+  rw [dg_add3 hc ((ok5_neg3 hu).2 c hc) (hu.2 c hc), dg_neg3 hc (hu.2 c hc), CFSG.KS.Pc3.pc3S_dg 0]
   simp
   omega
 
@@ -133,7 +124,7 @@ theorem epsG_cube (h : EAlg x CJ) {u : ℕ} (hu : Ok5 u) : epsG x u ^ 3 = 1 := b
   rw [e, ← epsG_zero x]
   refine epsG_congr x fun c hc => ?_
   rw [dg_add3 hc ((ok5_add3 hu hu).2 c hc) (hu.2 c hc), dg_add3 hc (hu.2 c hc) (hu.2 c hc),
-    dg_eq 0]
+    CFSG.KS.Pc3.pc3S_dg 0]
   simp
   omega
 
@@ -173,12 +164,12 @@ theorem fold_eps (h : EAlg x CJ) (col : ℕ → ℕ) (hcol : ∀ c < 5, Ok5 (col
 theorem conj_epsG (g : G) (w : ℕ) :
     g⁻¹ * epsG x w * g = ((List.range 5).map fun c => (g⁻¹ * x (4 + c) * g) ^ dg w c).prod := by
   unfold epsG
-  rw [conj_prod, List.map_map]
+  rw [CFSG.ggKGE6b_conj_list_prod, List.map_map]
   apply congrArg
   apply List.map_congr_left
   intro c _
   simp only [Function.comp_apply]
-  rw [conj_pow']
+  rw [CFSG.inv_mul_pow_mul]
 
 theorem conj_sk (h : EAlg x CJ) {k w : ℕ} (hk : k < 4) (hw : Ok5 w) :
     Ok5 (mE CJ k w) ∧ (x k)⁻¹ * epsG x w * x k = epsG x (mE CJ k w) := by
@@ -195,11 +186,11 @@ theorem conj_rep (h : EAlg x CJ) {k e w : ℕ} (hk : k < 4) (he : e < 3) (hw : O
     Ok5 (rep e (mE CJ k) w) ∧
       (x k ^ e)⁻¹ * epsG x w * x k ^ e = epsG x (rep e (mE CJ k) w) := by
   interval_cases e
-  · rw [rep_zero]
+  · rw [CFSG.KS.Pc3.pc3S_rep_zero]
     exact ⟨hw, by group⟩
-  · rw [rep_one, pow_one]
+  · rw [CFSG.KS.Pc3.pc3S_rep_one, pow_one]
     exact conj_sk h hk hw
-  · rw [rep_two]
+  · rw [CFSG.KS.Pc3.pc3S_rep_two]
     obtain ⟨a1, a2⟩ := conj_sk h hk hw
     obtain ⟨b1, b2⟩ := conj_sk h hk a1
     refine ⟨b1, ?_⟩
@@ -284,7 +275,7 @@ theorem tau_mem {a : ℕ} (ha : a < 4 ^ 4) : tau a ∈ SubS := by
 
 theorem sE_mem {k : ℕ} (hk : k < 9) : sE k ∈ SubS := Subgroup.subset_closure ⟨k, hk, rfl⟩
 
-theorem ok4_zero : Ok4 0 := ⟨by norm_num, fun k _ => by rw [dg_eq]; simp⟩
+theorem ok4_zero : Ok4 0 := ⟨by norm_num, fun k _ => by rw [CFSG.KS.Pc3.pc3S_dg]; simp⟩
 
 theorem ok4_topS {x : CFSG.Sporadic.Fi23.J} (hx : x ∈ SubS) : Ok4 (topS x) := by
   obtain ⟨a, w, ha, hw, rfl⟩ := te_of_mem hx
@@ -329,14 +320,14 @@ theorem tau_sk {a k : ℕ} (ha : Ok4 a) (hk : k < 4) :
   rw [clsRK_sound CFSG.KD.Fi23Q.clsRt_ok i hi k hk, one_shiftLeft2]
   refine ⟨Nat.shiftRight (mulV CFSG.KD.Fi23Q.SubPW CFSG.KD.Fi23Q.SubCJ 9 (vec3 4 i) (4 ^ k)) 8,
     ⟨?_, fun c hc => ?_⟩, ?_, ⟨?_, fun j hj => ?_⟩⟩
-  · rw [shr8_eq]
+  · rw [CFSG.shr8_eq]
     have := h9.1
     norm_num at *
     omega
   · rw [dg_shr8]
     exact h9.2 _ (by omega)
   · rw [← nv_split, m2, nv_unit9 sE (by omega : k < 9), tau_nv ha.1]
-  · rw [lowV_eq]
+  · rw [CFSG.KS.Pc3.pc3S_low]
     exact Nat.mod_lt _ (by norm_num)
   · rw [dg_lowV4 _ hj]
     exact h9.2 j (by omega)
@@ -355,9 +346,9 @@ theorem topS_mul_sk {z : CFSG.Sporadic.Fi23.J} {k : ℕ} (hz : z ∈ SubS) (hk :
 theorem topS_mul_pow {z : CFSG.Sporadic.Fi23.J} {k e : ℕ} (hz : z ∈ SubS) (hk : k < 4) (he : e < 3) :
     topS (z * sE k ^ e) = rep e (fun y => rT CFSG.KD.Fi23Q.clsR y k) (topS z) := by
   interval_cases e
-  · rw [pow_zero, mul_one, rep_zero]
-  · rw [pow_one, rep_one, topS_mul_sk hz hk]
-  · rw [rep_two, pow_two, ← mul_assoc, topS_mul_sk (mul_mem hz (sE_mem (by omega))) hk,
+  · rw [pow_zero, mul_one, CFSG.KS.Pc3.pc3S_rep_zero]
+  · rw [pow_one, CFSG.KS.Pc3.pc3S_rep_one, topS_mul_sk hz hk]
+  · rw [CFSG.KS.Pc3.pc3S_rep_two, pow_two, ← mul_assoc, topS_mul_sk (mul_mem hz (sE_mem (by omega))) hk,
       topS_mul_sk hz hk]
 
 theorem topS_mul_tau {z : CFSG.Sporadic.Fi23.J} {b : ℕ} (hz : z ∈ SubS) (hb : Ok4 b) :
@@ -410,7 +401,7 @@ theorem top_mask {D : Subgroup CFSG.Sporadic.Fi23.J} (hDS : D ≤ SubS) (hc : �
         simp at h1
       · exact h
     · rw [hL.1, bitM_iff] at ha
-      have ha0 : a = 0 := (testBit_one_shiftLeft 0 a).1 ha
+      have ha0 : a = 0 := (CFSG.KC.MiscCoset.Act.testBit_one_shiftLeft 0 a).1 ha
       exact ⟨1, D.one_mem, by rw [topS_one, ha0]⟩
   obtain ⟨i, hiP, hmax⟩ := Finset.exists_max_image P (fun i => (F (CFSG.KD.Fi23Q.clsL.getD i 0)).card)
     ⟨0, hP0⟩
@@ -471,12 +462,6 @@ theorem top_mask {D : Subgroup CFSG.Sporadic.Fi23.J} (hDS : D ≤ SubS) (hc : �
     rintro _ ⟨u, hu, rfl⟩
     exact ⟨neg3 u, ok5_neg3 hu, (eps_neg hu).symm⟩
 
-theorem card_filter_range (n : ℕ) (p : ℕ → Bool) :
-    ((Finset.range n).filter fun j => p j = true).card = ((List.range n).filter p).length := by
-  rw [Finset.card_def, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card]
-  simp
-
 theorem card_D {D : Subgroup CFSG.Sporadic.Fi23.J} (hDS : D ≤ SubS) {m : ℕ}
     (hT : ∀ a, bitM m a = true ↔ ∃ x ∈ D, topS x = a) :
     Nat.card D = popc m * Nat.card (SubE.subgroupOf D) := by
@@ -517,7 +502,7 @@ theorem card_D {D : Subgroup CFSG.Sporadic.Fi23.J} (hDS : D ≤ SubS) {m : ℕ}
       obtain ⟨x, hx, hxt⟩ := (hT _).1 hb
       exact ⟨(⟨x, hx⟩ : D), hxt⟩
   rw [← Nat.card_range_of_injective hf, hR, Nat.card_coe_set_eq, Set.ncard_coe_finset,
-    Finset.card_image_of_injOn, card_filter_range, popc_eq]
+    Finset.card_image_of_injOn, CFSG.card_filter_range, popc_eq]
   intro i hi j hj e
   simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi hj
   rw [← inv4_vec3 i hi.1, ← inv4_vec3 j hj.1, e]
@@ -561,7 +546,7 @@ theorem inter_E {D : Subgroup CFSG.Sporadic.Fi23.J} (hDS : D ≤ SubS) (hc : ∀
   let C : Finset ℕ := (Finset.range 243).filter fun j =>
     fixB CFSG.KD.Fi23Q.clsMt (CFSG.KD.Fi23Q.clsB.getD i 0) (vec3 5 j) = true
   have hCc : C.card = cntC CFSG.KD.Fi23Q.clsMt (CFSG.KD.Fi23Q.clsB.getD i 0) := by
-    rw [card_filter_range, cntC_eq]
+    rw [CFSG.card_filter_range, cntC_eq]
   obtain ⟨iw, hiw, hvw⟩ := ok5_vec3 hw
   have hwC : iw ∈ C := by
     simp only [C, Finset.mem_filter, Finset.mem_range]

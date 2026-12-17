@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Census.Spin.CarrierDFork
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessD
 import all TauCeti.LinearAlgebra.RootSystem.DiagramPermutations.Basic
 public import CFSG.RankThree.PartTwo.Census.Spin.Family
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -21,18 +22,32 @@ noncomputable abbrev frob : d.1.Closure →+* d.1.Closure :=
 theorem frob_apply (u : d.1.Closure) : frob d u = u ^ d.1.fieldOrder := by
   rw [frob, iterateFrobenius_def, ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
 
-abbrev perm : Equiv.Perm (Fin d.1.rank) := graphPermD d.1.rank (by have := four_le d; omega)
+/-- The graph automorphism of `Dₙ` exchanging the fork leaves, in Bourbaki's numbering; it is
+`graphPermD` (in the numbering of `CartanMatrix.D`) conjugated by `Fin.rev`, see `rev_perm`. -/
+abbrev perm : Equiv.Perm (Fin d.1.rank) :=
+  Equiv.swap (forkA d.1.rank (four_le d)) (forkB d.1.rank (four_le d))
+
+theorem rev_perm (j : Fin d.1.rank) :
+    (perm d j).rev = graphPermD d.1.rank (by have := four_le d; omega) j.rev := by
+  have h4 := four_le d
+  rw [perm, graphPermD, Equiv.swap_apply_def, Equiv.swap_apply_def]
+  simp only [Fin.ext_iff, Fin.val_rev]
+  split_ifs <;> simp only [Fin.val_rev] <;> omega
+
+theorem graphPermD_eq_rev (j : Fin d.1.rank) :
+    graphPermD d.1.rank (by have := four_le d; omega) j = (perm d j.rev).rev := by
+  rw [rev_perm, Fin.rev_rev]
 
 theorem perm_forkA : perm d (forkA d.1.rank (four_le d)) = forkB d.1.rank (four_le d) := by
-  rw [perm, graphPermD]
+  rw [perm]
   exact Equiv.swap_apply_left _ _
 
 theorem perm_forkB : perm d (forkB d.1.rank (four_le d)) = forkA d.1.rank (four_le d) := by
-  rw [perm, graphPermD]
+  rw [perm]
   exact Equiv.swap_apply_right _ _
 
 theorem perm_of_lt {j : Fin d.1.rank} (hj : j.val < d.1.rank - 2) : perm d j = j := by
-  rw [perm, graphPermD]
+  rw [perm]
   refine Equiv.swap_apply_of_ne_of_ne (fun h => ?_) (fun h => ?_)
   · have := congrArg Fin.val h
     simp only at this
@@ -46,25 +61,28 @@ theorem isTwistedFrobenius :
       d.steinberg where
   map_x i u := by
     rw [TypeTwistedDLieIndex.steinberg_def]
-    change d.graphAut (TypeDDiagramLieIndex.frobenius _ (rootSubgroupPoints _ _ (.inl i) _ _)) =
-      rootSubgroupPoints _ _ (.inl _) _ _
+    change d.graphAut (TypeDDiagramLieIndex.frobenius _
+        (rootSubgroupPoints _ _ (.inl i.rev) _ _)) = rootSubgroupPoints _ _ (.inl _) _ _
     rw [TypeDDiagramLieIndex.frobenius_def, frobenius_rootSubgroupPoints,
       TypeTwistedDLieIndex.graphAut_def, graphAutPoints_rootSubgroupPoints, graphRootPerm_inl,
-      toAdd_ofAdd, iterateFrobenius_def]
+      ← rev_perm, toAdd_ofAdd, iterateFrobenius_def]
   map_y i u := by
     rw [TypeTwistedDLieIndex.steinberg_def]
-    change d.graphAut (TypeDDiagramLieIndex.frobenius _ (rootSubgroupPoints _ _ (.inr i) _ _)) =
-      rootSubgroupPoints _ _ (.inr _) _ _
+    change d.graphAut (TypeDDiagramLieIndex.frobenius _
+        (rootSubgroupPoints _ _ (.inr i.rev) _ _)) = rootSubgroupPoints _ _ (.inr _) _ _
     rw [TypeDDiagramLieIndex.frobenius_def, frobenius_rootSubgroupPoints,
       TypeTwistedDLieIndex.graphAut_def, graphAutPoints_rootSubgroupPoints, graphRootPerm_inr,
-      toAdd_ofAdd, iterateFrobenius_def]
+      ← rev_perm, toAdd_ofAdd, iterateFrobenius_def]
   map_torus s := by
     rw [TypeTwistedDLieIndex.steinberg_def]
-    change d.graphAut (TypeDDiagramLieIndex.frobenius _ (weightTorusPoints _ _ _ s)) =
-      weightTorusPoints _ _ _ _
+    change d.graphAut (TypeDDiagramLieIndex.frobenius _
+        (weightTorusPoints _ _ _ fun j => s j.rev)) = weightTorusPoints _ _ _ _
     rw [TypeDDiagramLieIndex.frobenius_def, frobenius_weightTorusPoints,
       TypeTwistedDLieIndex.graphAut_def, graphAutPoints_weightTorusPoints]
     congr 1
+    funext j
+    simp only [MonoidHom.coe_mk, OneHom.coe_mk, Pi.pow_apply, graphPermD_eq_rev, Fin.rev_rev]
+    rfl
 
 theorem mem_fixedField_iff (u : d.1.Closure) :
     u ∈ RootData.fixedField (frob d) ↔ u ∈ d.1.fixedField := by
@@ -99,30 +117,32 @@ theorem two_ne_zero_closure (hodd : d.1.characteristic ≠ 2) : (2 : d.1.Closure
   exact hodd ((Nat.prime_dvd_prime_iff_eq d.1.characteristic_prime Nat.prime_two).mp h')
 
 theorem exists_fixed_neighbour (i : Fin d.1.rank) (hi : i.val < d.1.rank - 2) :
-    ∃ j : Fin d.1.rank, j.val < d.1.rank - 2 ∧ CartanMatrix.D d.1.rank j i = -1 := by
+    ∃ j : Fin d.1.rank, j.val < d.1.rank - 2 ∧
+      (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev j i = -1 := by
   have h4 := four_le d
   by_cases h0 : i.val = 0
   · refine ⟨⟨1, by omega⟩, by simp; omega, ?_⟩
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp only [D_apply']
     split_ifs <;> omega
   · refine ⟨⟨i.val - 1, by omega⟩, by simp; omega, ?_⟩
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp only [D_apply']
     split_ifs <;> omega
 
 theorem D_fork_neighbour :
-    CartanMatrix.D d.1.rank ⟨d.1.rank - 3, by have := four_le d; omega⟩
-        (forkA d.1.rank (four_le d)) = -1 ∧
-      CartanMatrix.D d.1.rank ⟨d.1.rank - 3, by have := four_le d; omega⟩
-        (forkB d.1.rank (four_le d)) = -1 := by
+    (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev
+        ⟨d.1.rank - 3, by have := four_le d; omega⟩ (forkA d.1.rank (four_le d)) = -1 ∧
+      (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev
+        ⟨d.1.rank - 3, by have := four_le d; omega⟩ (forkB d.1.rank (four_le d)) = -1 := by
   have h4 := four_le d
   constructor <;>
-  · simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  · simp only [D_apply']
     split_ifs <;> omega
 
 theorem D_forkA_forkB :
-    CartanMatrix.D d.1.rank (forkA d.1.rank (four_le d)) (forkB d.1.rank (four_le d)) = 0 := by
+    (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev (forkA d.1.rank (four_le d))
+      (forkB d.1.rank (four_le d)) = 0 := by
   have h4 := four_le d
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  simp only [D_apply']
   split_ifs <;> omega
 
 variable {d}
@@ -163,20 +183,24 @@ variable (d)
 
 theorem hasWitness_unipotent (hodd : d.1.characteristic ≠ 2) {κ : Type} [Fintype κ]
     [DecidableEq κ] (J : κ → Fin d.1.rank) (hJ : ∀ a, (J a).val < d.1.rank - 2)
-    (horth : ∀ a a', a ≠ a' → CartanMatrix.D d.1.rank (J a) (J a') = 0)
-    (hfa : ∀ a, CartanMatrix.D d.1.rank (J a) (forkA d.1.rank (four_le d)) = 0)
-    (hfb : ∀ a, CartanMatrix.D d.1.rank (J a) (forkB d.1.rank (four_le d)) = 0)
+    (horth : ∀ a a', a ≠ a' → (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev (J a) (J a') = 0)
+    (hfa : ∀ a,
+      (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev (J a) (forkA d.1.rank (four_le d)) = 0)
+    (hfb : ∀ a,
+      (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev (J a) (forkB d.1.rank (four_le d)) = 0)
     (k : Fin d.1.rank) (hk : k.val < d.1.rank - 2)
-    (hkJ : ∀ a, Even (CartanMatrix.D d.1.rank k (J a)))
-    (hka : Even (CartanMatrix.D d.1.rank k (forkA d.1.rank (four_le d))))
-    (hkb : Even (CartanMatrix.D d.1.rank k (forkB d.1.rank (four_le d))))
+    (hkJ : ∀ a, Even ((CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev k (J a)))
+    (hka : Even ((CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev k
+      (forkA d.1.rank (four_le d))))
+    (hkb : Even ((CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev k
+      (forkB d.1.rank (four_le d))))
     (j₀ : Fin d.1.rank) (hj₀ : j₀.val < d.1.rank - 2)
-    (hkj₀ : Odd (CartanMatrix.D d.1.rank k j₀)) :
+    (hkj₀ : Odd ((CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev k j₀)) :
     HasWitness d.Group d.1.characteristic (d.1.fieldExponent * (Fintype.card κ + 2)) := by
   have h4 := four_le d
   have h2 := two_ne_zero_closure d hodd
   set R := rootData d.1.rank h4 d.1.Closure with hR
-  have hCM : R.CM = CartanMatrix.D d.1.rank := rfl
+  have hCM : R.CM = (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev := rfl
   let H : Subgroup R.G := fixedSubgroup d.steinberg
   set σ := frob d
   set fa := forkA d.1.rank h4
@@ -195,7 +219,7 @@ theorem hasWitness_unipotent (hodd : d.1.characteristic ≠ 2) {κ : Type} [Fint
   have hJinj : Function.Injective J := fun a a' h => by
     by_contra hne
     have := horth a a' hne
-    rw [h, CartanMatrix.D_diag] at this
+    rw [h, Matrix.submatrix_apply, CartanMatrix.D_diag] at this
     exact absurd this (by norm_num)
   have hJfa : ∀ a, J a ≠ fa := fun a h => by
     have := hJ a
@@ -297,12 +321,13 @@ theorem hasWitness_torus (h2 : d.1.characteristic = 2) (hq : 4 ≤ d.1.fieldOrde
     (rw : κ → Fin d.1.rank)
     (hrw : ∀ a, (rw a).val < d.1.rank - 2 ∨ rw a = forkA d.1.rank (four_le d))
     (hdet : (Matrix.of fun a b =>
-      ((∑ i ∈ S b, CartanMatrix.D d.1.rank i (rw a) : ℤ) : ZMod s)).det ≠ 0) :
+      ((∑ i ∈ S b, (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev i (rw a) : ℤ) :
+        ZMod s)).det ≠ 0) :
     HasWitness d.Group s (Fintype.card κ) := by
   have h4 := four_le d
   have : NeZero s := ⟨hs.ne_zero⟩
   set R := rootData d.1.rank h4 d.1.Closure with hR
-  have hCM : R.CM = CartanMatrix.D d.1.rank := rfl
+  have hCM : R.CM = (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev := rfl
   let H : Subgroup R.G := fixedSubgroup d.steinberg
   set σ := frob d
   set fa := forkA d.1.rank h4
@@ -350,7 +375,7 @@ theorem hasWitness_torus (h2 : d.1.characteristic = 2) (hq : 4 ≤ d.1.fieldOrde
   have hnc : ∃ c ∈ ⁅H, H⁆, R.x ⟨0, by omega⟩ 1 * c ≠ c * R.x ⟨0, by omega⟩ 1 := by
     refine ⟨R.h ⟨0, by omega⟩ μ, hhD _ h0 μ hμF, fun hc => hμ2 ?_⟩
     have h1 := R.h_conj_x ⟨0, by omega⟩ ⟨0, by omega⟩ μ 1
-    rw [← hc, mul_inv_cancel_right, mul_one, hCM, CartanMatrix.D_diag,
+    rw [← hc, mul_inv_cancel_right, mul_one, hCM, Matrix.submatrix_apply, CartanMatrix.D_diag,
       Units.val_zpow_eq_zpow_val, zpow_ofNat] at h1
     exact (R.x_injective _ h1).symm
   let g : κ → R.G := fun a => if rw a = fa then R.pairX σ fa fb 1 else R.x (rw a) 1
@@ -377,27 +402,19 @@ theorem hasWitness_torus (h2 : d.1.characteristic = 2) (hq : 4 ≤ d.1.fieldOrde
 macro "d_entry" : tactic => `(tactic| (split_ifs <;> (try simp only [false_and, and_false,
   true_and, and_true, not_false_eq_true, not_true_eq_false, false_or, or_false] at *) <;> omega))
 
-theorem D_apply (m : ℕ) (i j : Fin m) : CartanMatrix.D m i j =
-    if i.val = j.val then 2 else if m ≤ 2 then 0
-    else if i.val + 1 = j.val ∧ j.val + 2 < m then -1
-    else if j.val + 1 = i.val ∧ i.val + 2 < m then -1
-    else if i.val + 3 = m ∧ (j.val + 2 = m ∨ j.val + 1 = m) then -1
-    else if j.val + 3 = m ∧ (i.val + 2 = m ∨ i.val + 1 = m) then -1 else 0 := by
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
-
 theorem hasWitness_unipotent_three (hodd : d.1.characteristic ≠ 2) :
     HasWitness d.Group d.1.characteristic (d.1.fieldExponent * 3) := by
   have h4 := four_le d
   have h := hasWitness_unipotent d hodd (fun _ : Fin 1 => (⟨0, by omega⟩ : Fin d.1.rank))
     (fun _ => by simp; omega) (fun a a' h => absurd (Subsingleton.elim a a') h)
-    (fun _ => by simp only [D_apply, forkA]; d_entry)
-    (fun _ => by simp only [D_apply, forkB]; d_entry)
+    (fun _ => by simp only [D_apply', forkA]; d_entry)
+    (fun _ => by simp only [D_apply', forkB]; d_entry)
     ⟨0, by omega⟩ (by simp; omega)
-    (fun _ => by rw [Int.even_iff]; simp only [D_apply]; d_entry)
-    (by rw [Int.even_iff]; simp only [D_apply, forkA]; d_entry)
-    (by rw [Int.even_iff]; simp only [D_apply, forkB]; d_entry)
+    (fun _ => by rw [Int.even_iff]; simp only [D_apply']; d_entry)
+    (by rw [Int.even_iff]; simp only [D_apply', forkA]; d_entry)
+    (by rw [Int.even_iff]; simp only [D_apply', forkB]; d_entry)
     ⟨1, by omega⟩ (by simp; omega)
-    (by rw [Int.odd_iff]; simp only [D_apply]; d_entry)
+    (by rw [Int.odd_iff]; simp only [D_apply']; d_entry)
   rwa [Fintype.card_fin] at h
 
 theorem hasWitness_unipotent_four (hodd : d.1.characteristic ≠ 2) (h6 : 6 ≤ d.1.rank) :
@@ -406,20 +423,20 @@ theorem hasWitness_unipotent_four (hodd : d.1.characteristic ≠ 2) (h6 : 6 ≤ 
     (![⟨0, by omega⟩, ⟨2, by omega⟩] : Fin 2 → Fin d.1.rank)
     (fun a => by fin_cases a <;> simp <;> omega)
     (fun a a' h => by
-      fin_cases a <;> fin_cases a' <;> simp [D_apply] at h ⊢ <;> omega)
-    (fun a => by fin_cases a <;> simp only [D_apply, forkA] <;> simp <;> d_entry)
-    (fun a => by fin_cases a <;> simp only [D_apply, forkB] <;> simp <;> d_entry)
+      fin_cases a <;> fin_cases a' <;> simp [D_rev_rev_apply] at h ⊢ <;> omega)
+    (fun a => by fin_cases a <;> simp only [D_apply', forkA] <;> simp <;> d_entry)
+    (fun a => by fin_cases a <;> simp only [D_apply', forkB] <;> simp <;> d_entry)
     ⟨0, by omega⟩ (by simp; omega)
     (fun a => by
       rw [Int.even_iff]
       fin_cases a
-      all_goals simp only [D_apply]
+      all_goals simp only [D_apply']
       all_goals simp
       d_entry)
-    (by rw [Int.even_iff]; simp only [D_apply, forkA]; d_entry)
-    (by rw [Int.even_iff]; simp only [D_apply, forkB]; d_entry)
+    (by rw [Int.even_iff]; simp only [D_apply', forkA]; d_entry)
+    (by rw [Int.even_iff]; simp only [D_apply', forkB]; d_entry)
     ⟨1, by omega⟩ (by simp; omega)
-    (by rw [Int.odd_iff]; simp only [D_apply]; d_entry)
+    (by rw [Int.odd_iff]; simp only [D_apply']; d_entry)
   rwa [Fintype.card_fin] at h
 
 @[expose] def nodeSets5 (m : ℕ) (hm : 4 ≤ m) : Fin 4 → Finset (Fin m) :=
@@ -435,27 +452,30 @@ theorem hasWitness_unipotent_four (hodd : d.1.characteristic ≠ 2) (h6 : 6 ≤ 
   ![⟨0, by omega⟩, ⟨1, by omega⟩, ⟨m - 2, by omega⟩]
 
 theorem minor5_eq (m : ℕ) (hm4 : 4 ≤ m) (hm : m = 5) :
-    (Matrix.of fun a b => (∑ i ∈ nodeSets5 m hm4 b, CartanMatrix.D m i (rows5 m hm4 a) : ℤ)) =
+    (Matrix.of fun a b => (∑ i ∈ nodeSets5 m hm4 b,
+      (CartanMatrix.D m).submatrix Fin.rev Fin.rev i (rows5 m hm4 a) : ℤ)) =
       !![2, -1, 0, 0; -1, 2, -1, 0; 0, -1, 2, -2; 0, 0, -1, 2] := by
   subst hm
   exact (by decide : (Matrix.of fun a b => (∑ i ∈ nodeSets5 5 (by norm_num) b,
-    CartanMatrix.D 5 i (rows5 5 (by norm_num) a) : ℤ)) =
+    (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i (rows5 5 (by norm_num) a) : ℤ)) =
       !![2, -1, 0, 0; -1, 2, -1, 0; 0, -1, 2, -2; 0, 0, -1, 2])
 
 theorem minor4_eq (m : ℕ) (hm4 : 4 ≤ m) (hm : m = 4) :
-    (Matrix.of fun a b => (∑ i ∈ nodeSets4 m hm4 b, CartanMatrix.D m i (rows4 m hm4 a) : ℤ)) =
+    (Matrix.of fun a b => (∑ i ∈ nodeSets4 m hm4 b,
+      (CartanMatrix.D m).submatrix Fin.rev Fin.rev i (rows4 m hm4 a) : ℤ)) =
       !![2, -1, 0; -1, 2, -2; 0, -1, 2] := by
   subst hm
   exact (by decide : (Matrix.of fun a b => (∑ i ∈ nodeSets4 4 (by norm_num) b,
-    CartanMatrix.D 4 i (rows4 4 (by norm_num) a) : ℤ)) = !![2, -1, 0; -1, 2, -2; 0, -1, 2])
+    (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i (rows4 4 (by norm_num) a) : ℤ)) =
+      !![2, -1, 0; -1, 2, -2; 0, -1, 2])
 
 theorem minor6_eq (m : ℕ) (h4 : 4 ≤ m) (hm : 6 ≤ m) :
     (Matrix.of fun a b : Fin 4 => (∑ i ∈ ({Fin.castLE h4 b} : Finset (Fin m)),
-      CartanMatrix.D m i (Fin.castLE h4 a) : ℤ)) =
+      (CartanMatrix.D m).submatrix Fin.rev Fin.rev i (Fin.castLE h4 a) : ℤ)) =
       !![2, -1, 0, 0; -1, 2, -1, 0; 0, -1, 2, -1; 0, 0, -1, 2] := by
   ext a b
   simp only [Finset.sum_singleton]
-  fin_cases a <;> fin_cases b <;> simp [CartanMatrix.D, Matrix.of_apply] <;> omega
+  fin_cases a <;> fin_cases b <;> simp [D_rev_rev_apply] <;> omega
 
 theorem det_cast_ne_zero {k : ℕ} {s : ℕ} (M : Matrix (Fin k) (Fin k) ℤ) (c : ℤ)
     (hM : M.det = c) (hc : ((c : ℤ) : ZMod s) ≠ 0) :
@@ -482,7 +502,7 @@ theorem hasWitness_torus_six (h2 : d.1.characteristic = 2) (hq : 4 ≤ d.1.field
   · rwa [Fintype.card_fin] at h
   · refine det_cast_ne_zero (Matrix.of fun a b : Fin 4 =>
       (∑ i ∈ ({Fin.castLE h4 b} : Finset (Fin d.1.rank)),
-        CartanMatrix.D d.1.rank i (Fin.castLE h4 a) : ℤ)) 5 ?_ ?_
+        (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev i (Fin.castLE h4 a) : ℤ)) 5 ?_ ?_
     · rw [minor6_eq _ h4 h6]
       decide
     · have : Fact s.Prime := ⟨hs⟩
@@ -509,7 +529,8 @@ theorem hasWitness_torus_five (h2 : d.1.characteristic = 2) (hq : 4 ≤ d.1.fiel
     · exact Or.inl (by simp [rows5]; omega)
     · exact Or.inr rfl
   · refine det_cast_ne_zero (Matrix.of fun a b => (∑ i ∈ nodeSets5 d.1.rank h4 b,
-      CartanMatrix.D d.1.rank i (rows5 d.1.rank h4 a) : ℤ)) 2 ?_ (two_ne_zero_zmod hs hs2)
+      (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev i (rows5 d.1.rank h4 a) : ℤ)) 2 ?_
+      (two_ne_zero_zmod hs hs2)
     rw [minor5_eq _ h4 h5]
     decide
 
@@ -529,7 +550,8 @@ theorem hasWitness_torus_four (h2 : d.1.characteristic = 2) (hq : 4 ≤ d.1.fiel
     · exact Or.inl (by simp [rows4]; omega)
     · exact Or.inr rfl
   · refine det_cast_ne_zero (Matrix.of fun a b => (∑ i ∈ nodeSets4 d.1.rank h4 b,
-      CartanMatrix.D d.1.rank i (rows4 d.1.rank h4 a) : ℤ)) 2 ?_ (two_ne_zero_zmod hs hs2)
+      (CartanMatrix.D d.1.rank).submatrix Fin.rev Fin.rev i (rows4 d.1.rank h4 a) : ℤ)) 2 ?_
+      (two_ne_zero_zmod hs hs2)
     rw [minor4_eq _ h4 hr]
     decide
 

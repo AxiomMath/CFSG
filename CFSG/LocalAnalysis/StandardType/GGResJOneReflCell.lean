@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGResJOneReflSylow
 public import CFSG.LocalAnalysis.StandardType.GGResJOneReflLabelTwE6
 import CFSG.LocalAnalysis.StandardType.GGResJOneReflLabelCfg
 import CFSG.LocalAnalysis.StandardType.GGResJOneReflLabelNine
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +33,7 @@ theorem ggResJOneReflLabelInput_holds : GGResJOneReflLabelInput := by
     exact hnc.mono fun _ _ _ _ h _ _ _ _ _ _ => h
   · exact (CFSG.LocalAnalysis.GLTheoremA.K155X.l154_outdiagPrime_legacy hp hp2 hlab hcfg).mono
       fun _ _ _ _ h hs hna E hEI hE hcard =>
-        exists_noncyclic_of_outdiagPrime (@center_eq_bot_of_simple_nonabelian _ _ hs hna)
+        exists_noncyclic_of_outdiagPrime (@GorensteinWalter.Helpers.center_eq_bot_of_noncommutative _ _ hs hna)
           (h hs hna) E hEI hE hcard
 
 theorem ggResJOneReflInput_holds : GGResJOneReflInput :=

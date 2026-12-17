@@ -19,7 +19,7 @@ theorem actsAsNaturalL2_of_symData_three {V : Type} [CommGroup V] [Finite V]
   have hinj : Function.Injective β := (MonoidHom.ker_eq_bot_iff β).1 hker
   let βe : ↥(commV E) ≃* coreMod 3 := MulEquiv.ofBijective β ⟨hinj, hsurj⟩
   have hU : Nat.card (commV E) = 4 := by
-    rw [Nat.card_congr βe.toEquiv, CFSG.CGT.PushingUpLit.BHS.card_coreMod_three']
+    rw [Nat.card_congr βe.toEquiv, LocalAnalysis.UniquenessCase.PartTwo.s15k_jp_core_card_three]
   have hst : E ≤ stabSub (commV E) := by
     intro x hx
     rw [mem_stabSub]

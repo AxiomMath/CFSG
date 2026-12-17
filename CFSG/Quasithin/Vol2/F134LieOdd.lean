@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.F134LieOddToral
 public import CFSG.Quasithin.Vol2.F134LieOddHeisMain
 public import CFSG.LocalAnalysis.SectionRank.OddCover.ScalarCover
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -106,14 +109,6 @@ theorem two_three_ne_zero {p : ℕ} [CharP K p] (hp2 : p ≠ 2) (hp3 : p ≠ 3) 
     have := (Nat.dvd_prime Nat.prime_three).1 this
     omega
 
-theorem exists_prim_three [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
-    ∃ ω : Kˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_eq]; exact h3)
-  refine ⟨ω, by rw [← hω]; exact pow_orderOf_eq_one ω, fun h1 => ?_⟩
-  rw [h1, orderOf_one] at hω
-  norm_num at hω
-
 theorem oddModel_statedSL [Finite K] {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1)
     (hK : Nat.card K = p) : OddModel (StatedSL 3 K) ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
@@ -129,7 +124,7 @@ theorem oddModel_statedSL [Finite K] {p : ℕ} (hp : p.Prime) (hp3 : p % 3 = 1)
     ?_, ?_, h2K, h3K, exists_prim_three (by rw [hK]; omega)⟩
   · have h3e : 3 ∣ p - 1 := by omega
     rw [card_statedSL_three, hK, hM,
-      ← factorization_six_mul_three (x := (p - 1) ^ 2) (pow_ne_zero 2 (by omega))]
+      ← factorization_six_mul_eq (x := (p - 1) ^ 2) (pow_ne_zero 2 (by omega))]
     have e1 : p ^ 2 - 1 = (p - 1) * (p + 1) := by
       zify [hq1, Nat.one_le_pow 2 _ hq1]
       ring
@@ -171,10 +166,10 @@ theorem oddModel_statedSU [Finite K] {p : ℕ} (hp : p.Prime) (hpne2 : p ≠ 2) 
     obtain ⟨k, hk⟩ : 3 ∣ p ^ 1 + 1 := by rw [pow_one]; omega
     rw [hk, pow_mul, hc, one_pow]
   · have h3e : 3 ∣ p ^ 1 + 1 := by rw [pow_one]; omega
-    rw [card_statedSU_three hK, card_normOne hK, ← factorization_six_mul_three (by positivity)]
+    rw [card_statedSU_three hK, card_normOne hK, ← factorization_six_mul_eq (by positivity)]
     have hq1' : 1 ≤ p ^ 1 := by rw [pow_one]; exact hq1
     have hqq : p ^ 1 ≤ (p ^ 1) ^ 2 := Nat.le_self_pow (by norm_num) _
-    have e1 : (p ^ 1) ^ 2 - 1 = (p ^ 1 + 1) * (p ^ 1 - 1) := sq_sub_one_eq hq1'
+    have e1 : (p ^ 1) ^ 2 - 1 = (p ^ 1 + 1) * (p ^ 1 - 1) := sq_sub_one_eq_3a hq1'
     have e2 : (p ^ 1) ^ 3 + 1 = (p ^ 1 + 1) * ((p ^ 1) ^ 2 - p ^ 1 + 1) := by
       zify [hqq]
       ring

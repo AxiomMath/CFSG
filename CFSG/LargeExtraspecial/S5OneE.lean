@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LargeExtraspecial.S5OneD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,7 +36,7 @@ theorem norm_map_conj {X : Subgroup S.O}
   have hN := mem_normalizer_iff.mp (hX _ hl')
   rw [mem_normalizer_iff]
   intro y
-  rw [mem_map_conj_iff, mem_map_conj_iff]
+  rw [mem_map_conj_iff', mem_map_conj_iff']
   have e2 : ((S.ρ k)⁻¹ * l * S.ρ k) * ((S.ρ k)⁻¹ * y * S.ρ k) * ((S.ρ k)⁻¹ * l * S.ρ k)⁻¹ =
       (S.ρ k)⁻¹ * (l * y * l⁻¹) * S.ρ k := by group
   rw [← e2]
@@ -90,7 +96,7 @@ theorem exists_conj_fix (hCE : CentralExtInput.{u}) (hIrr : Irr S) (H : Hyp4 S g
       by_contra hcon
       push Not at hcon
       exact hφ0 (LinearMap.ext hcon)
-    have hv1 : φ v = 1 := (CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_zero_or_eq_one _).resolve_left hv
+    have hv1 : φ v = 1 := (A2Mod.zmodTwo_eq_zero_or_one _).resolve_left hv
     have := hs₁v v
     rw [hs1, LinearEquiv.transvection.apply, hv1, one_smul] at this
     have h0 : ((aV P.τ_mem_Lbar : Vt S g P.τ) : S.Qt) = 0 := by
@@ -116,8 +122,8 @@ theorem commute_of_mem_sup (hCE : CentralExtInput.{u}) (hIrr : Irr S) (H : Hyp4 
     (g * S.z * g⁻¹) * ((k : G) * g * S.z * ((k : G) * g)⁻¹) =
       ((k : G) * g * S.z * ((k : G) * g)⁻¹) * (g * S.z * g⁻¹) := by
   have hN : P.X₁ ≤ normalizer (P.X₂ : Set S.O) := fun x hx =>
-    mem_normalizer_of_forall_commute fun y hy => P.comm hx hy
-  obtain ⟨x₁, hx₁, x₂, hx₂, hk'⟩ := exists_mul_of_mem_sup hN hk
+    mem_normalizer_of_commutes fun y hy => P.comm hx hy
+  obtain ⟨x₁, hx₁, x₂, hx₂, hk'⟩ := mem_sup_of_normalizer hN hk
   obtain ⟨s, hs, hs1, hfix⟩ := P.exists_conj_fix hCE hIrr H hNo C Q hn hVt hVτ hx₁
   have he : S.ρ k * s * (S.ρ k)⁻¹ = x₁ * s * x₁⁻¹ := by
     rw [hk']
@@ -173,9 +179,9 @@ theorem map_sup_eq (hCE : CentralExtInput.{u}) (hIrr : Irr S) (H : Hyp4 S g)
   have hne : P.X₁.map (MulAut.conj (S.ρ k)).toMonoidHom ≠
       P.X₂.map (MulAut.conj (S.ρ k)).toMonoidHom := fun h => P.ne (hinj h)
   rw [Subgroup.map_sup]
-  rcases P.eq_or_eq_of_norm hCE hIrr H hNo C Q hn hVt hVτ (isComponentOf_map_conj P.comp₁ hkM)
+  rcases P.eq_or_eq_of_norm hCE hIrr H hNo C Q hn hVt hVτ (CGT.Foote82.BranchAAux.isComponentOf_conj P.comp₁ hkM)
       (norm_map_conj P.norm₁ k) with h₁ | h₁ <;>
-    rcases P.eq_or_eq_of_norm hCE hIrr H hNo C Q hn hVt hVτ (isComponentOf_map_conj P.comp₂ hkM)
+    rcases P.eq_or_eq_of_norm hCE hIrr H hNo C Q hn hVt hVτ (CGT.Foote82.BranchAAux.isComponentOf_conj P.comp₂ hkM)
       (norm_map_conj P.norm₂ k) with h₂ | h₂
   · exact absurd (h₁.trans h₂.symm) hne
   · rw [h₁, h₂]
@@ -193,7 +199,7 @@ theorem exists_cl_eq (hCE : CentralExtInput.{u}) (hIrr : Irr S) (H : Hyp4 S g)
   have hLY : S.Lbar g ≤ P.X₁ ⊔ P.X₂ := by
     intro s hs
     obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := P.exists_mul hCE hIrr H hNo C Q hn hVt hVτ hs
-    exact mul_mem (mem_sup_left hs₁.2) (mem_sup_right hs₂.2)
+    exact mul_mem (Subgroup.mem_sup_left hs₁.2) (Subgroup.mem_sup_right hs₂.2)
   obtain ⟨T, hT, hLT⟩ := exists_isSylowTwoIn_ge hLY (S4.isPGroup_Lbar S haQ)
   have hTN : T ≤ normalizer (S.Lbar g : Set S.O) :=
     S4.le_normalizer_of_weaklyClosed C.weaklyClosed hT.isPGroup (hT.le.trans hYM) hLT
@@ -208,7 +214,7 @@ theorem exists_cl_eq (hCE : CentralExtInput.{u}) (hIrr : Irr S) (H : Hyp4 S g)
     have hl' : (S.ρ (j⁻¹ * k))⁻¹ * l * S.ρ (j⁻¹ * k) ∈ S.Lbar g := (mem_Lbar_mul_iff S _ g).mp hl
     have hmem : S.ρ k * ((S.ρ (j⁻¹ * k))⁻¹ * l * S.ρ (j⁻¹ * k)) * (S.ρ k)⁻¹ ∈
         T.map (MulAut.conj (S.ρ k)).toMonoidHom := by
-      rw [mem_map_conj_iff]
+      rw [mem_map_conj_iff']
       have e : (S.ρ k)⁻¹ * (S.ρ k * ((S.ρ (j⁻¹ * k))⁻¹ * l * S.ρ (j⁻¹ * k)) * (S.ρ k)⁻¹) *
           S.ρ k = (S.ρ (j⁻¹ * k))⁻¹ * l * S.ρ (j⁻¹ * k) := by group
       rw [e]
@@ -223,7 +229,7 @@ theorem exists_cl_eq (hCE : CentralExtInput.{u}) (hIrr : Irr S) (H : Hyp4 S g)
   have heq := C.weaklyClosed _ (j⁻¹ * k).2 hjk
   have hnorm : S.ρ (j⁻¹ * k) ∈ normalizer (S.Lbar g : Set S.O) := by
     rw [Lbar_mul S (j⁻¹ * k)] at heq
-    exact mem_normalizer_of_map_conj_eq heq
+    exact mem_normalizer_of_map_conj_eq' heq
   have hfix := fix_of_mem_normalizer H hnorm
   refine ⟨j, hj ▸ hcY, ?_⟩
   rw [← ρ_cl_conj_z S k haQ, ← ρ_cl_conj_z S j haQ]
@@ -245,7 +251,7 @@ theorem false (hCE : CentralExtInput.{u}) (hIrr : Irr S) (H : Hyp4 S g) (hNo : N
     obtain ⟨j, hjY, hj⟩ := P.exists_cl_eq hCE hIrr H hNo C Q hn hVt hVτ k
     rw [hj, S.polar_cl_eq_zero_iff H.conj_mem (conj_mem_QG' S j.2 H.conj_mem)]
     exact P.commute_of_mem_sup hCE hIrr H hNo C Q hn hVt hVτ j hjY
-  apply cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  apply Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   refine S.q_nondegenerate.1 _ fun v => ?_
   rw [QuadraticMap.polarBilin_apply_apply]
   have hv : v ∈ Submodule.span (ZMod 2) (conjCl S g) := by

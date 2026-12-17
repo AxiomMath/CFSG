@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Aut
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public section
 
@@ -34,7 +35,7 @@ theorem conj_injective : Function.Injective (MulAut.conj : GL32 →* MulAut GL32
     simp only [MulAut.conj_apply, MulAut.one_apply] at this
     calc x * g = g * x * g⁻¹ * g := by rw [this]
       _ = g * x := by group
-  rw [center_GL32, Subgroup.mem_bot] at hc
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot] at hc
   exact hc
 
 theorem tau_not_mem_inner : tau ∉ (MulAut.conj : GL32 →* MulAut GL32).range := by
@@ -110,10 +111,6 @@ theorem aGL_ne_bGL : aGL ≠ bGL := fun h => by
   revert this
   decide
 
-theorem orderOf_eq_two_of_mul_self {G : Type*} [Group G] {x : G} (hx : x * x = 1)
-    (hx1 : x ≠ 1) : orderOf x = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact hx) hx1
-
 @[expose] noncomputable def alphaAut : MulAut GL32 := MulAut.conj sGL * tau
 
 @[expose] noncomputable def betaAut : MulAut GL32 := MulAut.conj wGL
@@ -158,10 +155,6 @@ theorem betaAut_not_mem_zpowers : betaAut ∉ zpowers alphaAut := by
     refine ⟨((sGL * tau sGL) ^ j * sGL)⁻¹ * wGL, ?_⟩
     rw [map_mul, map_inv, show MulAut.conj wGL = betaAut from rfl, ← hk, inv_mul_cancel_left]
 
-theorem card_GL32 : Nat.card GL32 = 168 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  decide
-
 theorem index_inner : (MulAut.conj : GL32 →* MulAut GL32).range.index = 2 := by
   rw [Subgroup.index_eq_two_iff]
   refine ⟨tau, fun b => ?_⟩
@@ -175,7 +168,7 @@ theorem index_inner : (MulAut.conj : GL32 →* MulAut GL32).range.index = 2 := b
 
 theorem card_mulAut_GL32 : Nat.card (MulAut GL32) = 336 := by
   rw [← Subgroup.card_mul_index (MulAut.conj : GL32 →* MulAut GL32).range, index_inner,
-    ← Nat.card_congr (MonoidHom.ofInjective conj_injective).toEquiv, card_GL32]
+    ← Nat.card_congr (MonoidHom.ofInjective conj_injective).toEquiv, LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL]
 
 theorem nonempty_closure_pair_mulEquiv_dihedralGroup {G : Type*} [Group G] [Finite G] {ρ σ : G}
     (hσ : σ ^ 2 = 1) (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (hσρ : σ ∉ zpowers ρ) :

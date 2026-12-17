@@ -42,6 +42,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -50,11 +51,6 @@ namespace CFSG.Semidihedral.Principal
 open Finset
 
 namespace NormThreeGram
-
-theorem int_cases_of_mul_self_le_two {z : ℤ} (h : z * z ≤ 2) : z = -1 ∨ z = 0 ∨ z = 1 := by
-  have h1 : -1 ≤ z := by nlinarith
-  have h2 : z ≤ 1 := by nlinarith
-  omega
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 

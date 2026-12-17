@@ -44,7 +44,7 @@ theorem conjInvariant_omegaAFam (hΩ : HypOmegaGen Ω) (C : Subgroup G) :
         exact C.mul_mem (C.mul_mem (C.inv_mem hnC) h) hnC
     rw [this y]
   refine ⟨conjSub (n : G) (tightCore (J ⊓ C)), ⟨conjSub (n : G) J, hΩ.conjInvariant _ J hJ,
-    ⟨conjSub (n : G) P, Sec6Gen.isSylow2In_conjSub hP _, ?_⟩, ?_⟩, ?_,
+    ⟨conjSub (n : G) P, IsSylow2In.conj hP _, ?_⟩, ?_⟩, ?_,
     conjSub_subgroupOf C n _⟩
   · have := conjSub_mono (n := (n : G)) hPC
     rwa [hCn] at this
@@ -99,7 +99,7 @@ theorem typeRHyp_omegaAFam (h : TypeRHyp Ω) (C : Subgroup G) : TypeRHyp (omegaA
     have hP' : IsSylow2In (P.map C.subtype) (tightCore (J ⊓ C)) := by
       have := isSylow2In_map_subtype_iff.mpr hP
       rwa [Subgroup.map_subgroupOf_eq_of_le hLC] at this
-    obtain ⟨x, -, hx⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hP₀L hP'
+    obtain ⟨x, -, hx⟩ := Thompson.exists_conj_of_isSylow2In hP₀L hP'
     obtain ⟨e⟩ := h.sylow J hJ P₀ hP₀
     let e1 : ↥P ≃* ↥(P.map C.subtype) := P.equivMapOfInjective C.subtype C.subtype_injective
     let e2 : ↥P₀ ≃* ↥(conjSub x P₀) :=

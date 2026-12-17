@@ -102,21 +102,6 @@ private lemma l05nLX_lin_basis {p d : ℕ} (A : List (List ℕ)) (k : Fin d) :
   · intro hk
     exact absurd (Finset.mem_univ k) hk
 
-private lemma l05nLX_pi_ext_basis {p d : ℕ} {f g : Module.End (ZMod p) (GGDepAE p d)}
-    (h : ∀ k : Fin d, f (Pi.single k 1) = g (Pi.single k 1)) : f = g := by
-  apply LinearMap.pi_ext
-  intro k x
-  have hsingle : Pi.single k x = x • Pi.single k 1 := by
-    funext j
-    by_cases hj : j = k
-    · rw [hj]; simp
-    · rw [Pi.single_eq_of_ne hj, Pi.smul_apply, Pi.single_eq_of_ne hj, smul_zero]
-  calc f (Pi.single k x) = f (x • Pi.single k 1) := by rw [hsingle]
-    _ = x • f (Pi.single k 1) := map_smul f x _
-    _ = x • g (Pi.single k 1) := by rw [h k]
-    _ = g (x • Pi.single k 1) := (map_smul g x _).symm
-    _ = g (Pi.single k x) := by rw [hsingle]
-
 private lemma l05nLX_apply_length {p d : ℕ} {A : List (List ℕ)} (hA : ggTWLMatWF d A)
     {v : List ℕ} (_hv : v.length = d) : (ggTWLMatApply p d A v).length = d := by
   have hcol : ∀ t ∈ List.zip v A, t.2.length = d := by
@@ -167,7 +152,7 @@ theorem ggTWLMatMul_lin {p d : ℕ} [Fact p.Prime] {A B : List (List ℕ)} (hA :
       obtain ⟨c0, hc0, rfl⟩ := List.mem_map.mp hc
       exact l05nLX_apply_length hA (hB.2 c0 hc0)
   refine ⟨hWF, ?_⟩
-  apply l05nLX_pi_ext_basis
+  apply l05nDB_ext_basis
   intro k
   have hk : k.val < B.length := by rw [hB.1]; exact k.isLt
   have hBk : (B.getD k.val []).length = d := by
@@ -211,7 +196,7 @@ private lemma l05nLX_one_lin {p d : ℕ} :
   · intro c hc
     obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hc
     simp [ggTWLBasis, List.length_map]
-  · apply l05nLX_pi_ext_basis
+  · apply l05nDB_ext_basis
     intro k
     rw [l05nLX_lin_basis (ggTWLMatOne d) k]
     have hget : (ggTWLMatOne d).getD k.val [] = ggTWLBasis d k.val := by

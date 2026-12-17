@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81F5
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,7 +28,7 @@ theorem exists_conj_of_mul_mem {G : Type} [Group G] [Finite G] {N : Subgroup G} 
     rw [hY, coe_mul_of_right_le_normalizer_left N (zpowers u') (zpowers_le.mpr hu'N)] at hy'
     obtain ⟨n, hn, w, hw, hnw⟩ := hy'
     beta_reduce at hnw
-    rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self hu'2 hw with rfl | rfl
+    rcases mem_zpowers_involution hu'2 hw with rfl | rfl
     · left; rw [← hnw, mul_one]; exact hn
     · right; exact ⟨n, hn, hnw.symm⟩
   have hbY : ∀ y ∈ Y, y * b = b * y := by
@@ -55,7 +59,7 @@ theorem exists_conj_of_mul_mem {G : Type} [Group G] [Finite G] {N : Subgroup G} 
   obtain ⟨hc₂, -⟩ := card_sup_zpowers_of_inv hu2 hb2 hu1 hb1 hub hub'
   have huY : u ∈ Y := by
     rw [show u = u' * (u'⁻¹ * u) by group]
-    exact mul_mem (mem_sup_right (mem_zpowers u')) (mem_sup_left hmem)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers u')) (Subgroup.mem_sup_left hmem)
   have hE₁Y : zpowers u' ⊔ zpowers b ≤ Y :=
     sup_le le_sup_right ((zpowers_le.mpr hbN).trans le_sup_left)
   have hE₂Y : zpowers u ⊔ zpowers b ≤ Y :=
@@ -68,20 +72,20 @@ theorem exists_conj_of_mul_mem {G : Type} [Group G] [Finite G] {N : Subgroup G} 
   obtain ⟨l, hlY, hl⟩ := exists_conjugate_le_of_sylow hS hE₂Y hE₂2
   have hlu : l⁻¹ * u * l ∈ zpowers u' ⊔ zpowers b := by
     refine hl ?_
-    rw [mem_conjugate_iff, show l * (l⁻¹ * u * l) * l⁻¹ = u by group]
-    exact mem_sup_left (mem_zpowers u)
+    rw [SolAltLit.mem_conjugate_iff_conj, show l * (l⁻¹ * u * l) * l⁻¹ = u by group]
+    exact Subgroup.mem_sup_left (mem_zpowers u)
   have hcomm : ∀ x ∈ zpowers u', ∀ y ∈ zpowers b, x * y = y * x := by
     intro x hx y hy
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
     exact (Commute.zpow_zpow hu'b i j).eq
-  obtain ⟨x, hx, w, hw, hxw⟩ := Eight.exists_mul_of_mem_sup₂ hcomm hlu
+  obtain ⟨x, hx, w, hw, hxw⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hlu
   have hlb : l⁻¹ * b * l = b := by
     rw [mul_assoc, ← hbY l hlY, inv_mul_cancel_left]
   refine ⟨l⁻¹, ?_⟩
   rw [inv_inv]
-  rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self hu'2 hx with hx1 | hx1 <;>
-    rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self hb2 hw with hw1 | hw1 <;>
+  rcases mem_zpowers_involution hu'2 hx with hx1 | hx1 <;>
+    rcases mem_zpowers_involution hb2 hw with hw1 | hw1 <;>
     rw [hx1, hw1] at hxw
   · exfalso; apply hu1
     calc u = l * (l⁻¹ * u * l) * l⁻¹ := by group
@@ -124,14 +128,6 @@ theorem exists_cycle_pow_two_pow {G : Type*} [Group G] {θ e₁ e₂ : G}
         rw [← mul_assoc, ← hff.2, mul_assoc, hff.1, mul_one]
       rw [show ψ * ψ * (e₁ * f) * (ψ⁻¹ * ψ⁻¹) = ψ * (ψ * (e₁ * f) * ψ⁻¹) * ψ⁻¹ by group, h3, h4,
         hf1, ← mul_assoc, he₁, one_mul]
-
-theorem exists_odd_orderOf_pow {G : Type*} [Group G] [Finite G] (θ : G) :
-    ∃ m : ℕ, Odd (orderOf (θ ^ 2 ^ m)) := by
-  obtain ⟨k, r, hr, hkr⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos θ).ne'
-  refine ⟨k, ?_⟩
-  rw [orderOf_pow_of_dvd (pow_ne_zero k two_ne_zero) ⟨r, hkr⟩, hkr,
-    Nat.mul_div_cancel_left r (pow_pos two_pos k)]
-  exact hr
 
 theorem pow_eq_one_of_odd {x : Equiv.Perm (Fin 8)} (hx : Odd (orderOf x)) : x ^ 315 = 1 := by
   have h1 : orderOf x ∣ 2 ^ 7 * 315 := by

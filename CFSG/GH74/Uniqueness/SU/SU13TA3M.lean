@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU13TA3PermM
 public import CFSG.GH74.Uniqueness.SU.SU13TA3P3
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,8 +60,8 @@ theorem exists_O [Finite H] (hπ : TwoCover π) (c : Cfg π) :
     obtain ⟨o', ho', hoo'⟩ := hw
     have hodd : Odd (orderOf (m * o * m⁻¹)) := by
       rw [← SemiconjBy.orderOf_eq m (show m * o = m * o * m⁻¹ * m by group)]
-      exact TwoCover.odd_orderOf_of_mem_isPGroup_three hO ho
-    have := hπ.eq_of_odd_orderOf_of_map_eq (TwoCover.odd_orderOf_of_mem_isPGroup_three hO ho') hodd
+      exact odd_orderOf_of_mem_isPGroup_three hO ho
+    have := hπ.eq_of_odd_orderOf_of_map_eq (odd_orderOf_of_mem_isPGroup_three hO ho') hodd
       hoo'
     rw [← this]
     exact ho'
@@ -75,7 +76,7 @@ theorem exists_O [Finite H] (hπ : TwoCover π) (c : Cfg π) :
       have h3 : (c.s₂ ^ k) ^ 3 = 1 := by
         rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, c.s₂_pow, one_zpow]
       exact Odd.of_dvd_nat (by decide : Odd 3) (orderOf_dvd_of_pow_eq_one h3)
-    have := hπ.eq_of_odd_orderOf_of_map_eq hodd (TwoCover.odd_orderOf_of_mem_isPGroup_three hO hx)
+    have := hπ.eq_of_odd_orderOf_of_map_eq hodd (odd_orderOf_of_mem_isPGroup_three hO hx)
       hπk
     rw [← this]
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _

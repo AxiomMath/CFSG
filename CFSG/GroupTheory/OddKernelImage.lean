@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.PGroup
 import CFSG.GroupTheory.CardMapInfKer
 import CFSG.GroupTheory.CoprimeNormalizerSup
 import CFSG.RankThree.OddKernel.OddLift
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

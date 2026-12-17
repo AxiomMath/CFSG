@@ -57,7 +57,7 @@ theorem Good103.card_Ut_QB (h34 : Stroth34Statement) (h311a : Stroth311aStatemen
     rw [← hgZ]
     exact QB_conj_eq hs.hyp g
   rw [hQB, Good103.card_Ut_eq h34 h311a hspread H' hgood' hsl']
-  rw [← hgZ, card_conjSubgroup]
+  rw [← hgZ, natCard_conjSubgroup]
 
 private theorem conj_mem_Ut_QB {t : G} {Y : Subgroup G} (hs : Sit M Q Z Y t) {z₀ r : G}
     (hrt : r * t * r⁻¹ = t) (hrz : r * z₀ * r⁻¹ = z₀) {d : G} (hd : d ∈ Ut (QB Y) Y z₀) :
@@ -105,7 +105,7 @@ private theorem sup_inf_QB_Y_centralizes_Ut (h34 : Stroth34Statement) {hc : Ctx 
     have hyx : y * x * y⁻¹ ∈ Q :=
       (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hyM) x).mp hxQ
     have hxy : x * y * x⁻¹ ∈ Y :=
-      (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hxnormY) y).mp hy
+      (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxnormY) y).mp hy
     have hcommQ : ⁅x, y⁆ ∈ Q := by
       have h : y * x⁻¹ * y⁻¹ ∈ Q := by
         have := Q.inv_mem hyx
@@ -168,7 +168,7 @@ private theorem centralizes_Ut_or_mem_Ut_QB (h34 : Stroth34Statement)
   have hDcard : Nat.card ↥(Ut (QB Y) Y z₀) = Nat.card Z ^ 5 := by
     rw [Good103.card_Ut_QB h34 h311a hspread H ht hm hs hz₀ hz₀1]
   have hD₀card : Nat.card ↥((Q ⊓ QB Y) ⊔ Y) = Nat.card Z ^ 3 := by
-    rw [← hVt, SLMNat.card_Vt hsl', ← hgZ, card_conjSubgroup]
+    rw [← hVt, SLMNat.card_Vt hsl', ← hgZ, natCard_conjSubgroup]
   have hcard : Nat.card ↥(Ut (QB Y) Y z₀) <
       Nat.card Z ^ 3 * Nat.card ↥((Q ⊓ QB Y) ⊔ Y) := by
     rw [hDcard, hD₀card]
@@ -211,7 +211,7 @@ private theorem card_commutators_le_of_mem_Ut_QB (h34 : Stroth34Statement)
     rw [Good103.Vt_eq ht hs] at hd
     exact sup_inf_QB_Z_centralizes_Ut_QB h34 hspread H ht hm hs hz₀ hz₀1 hd hx
   have hYcard : Nat.card Y = Nat.card Z := by
-    rw [← hgZ, card_conjSubgroup]
+    rw [← hgZ, natCard_conjSubgroup]
   have hDcard : Nat.card ↥(Ut Q Z t) = Nat.card Z ^ 5 := by
     rw [Good103.card_Ut_eq h34 h311a hspread H ht hm]
   have hD₀card : Nat.card ↥(Vt M (LB M Q B) B Z t) = Nat.card Z ^ 3 := by
@@ -245,7 +245,7 @@ theorem Good103.comm_Ut_Ut_QB (h34 : Stroth34Statement) (h311a : Stroth311aState
       Good103.card_inf_QB_eq_pow hc ht hs (SLMNat.card_Vt hm)
     have hYcard : Nat.card Y = Nat.card Z := by
       obtain ⟨g, hg⟩ := hs.conj
-      rw [hg, card_conjSubgroup]
+      rw [hg, natCard_conjSubgroup]
     have hle : Nat.card Z ^ 2 ≤ Nat.card Z := by
       calc Nat.card Z ^ 2 = Nat.card ↥(Q ⊓ QB Y) := hQcard.symm
         _ ≤ Nat.card {c : G // ∃ u ∈ Ut Q Z t, ⁅d, u⁆ = c} :=

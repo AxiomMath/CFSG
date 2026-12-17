@@ -18,29 +18,6 @@ section Helpers
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem i183v_comp_up {p : ℕ} (hp : p.Prime) {H M K : Subgroup G} (hK : GLAPComponent p H K)
-    (hHM : H ≤ M) (hsnM : IsSubnormal K M) : GLAPComponent p M K := by
-  obtain ⟨hKH, hsn, hcomp, hmin⟩ := hK
-  have hKX : K ≤ M := hKH.trans hHM
-  refine ⟨hKX, hsnM, ⟨le_top, ?_, ?_⟩, ?_⟩
-  · have := isSubnormal_barX (C := M) p hsnM
-    rwa [barX_self] at this
-  · have e : ↥(barX p M K) ≃* ↥(barX p H K) :=
-      (quotEquivBarX hp hKX hsnM).symm.trans (quotEquivBarX hp hKH hsn)
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hcomp.2.2
-  · intro J hJ hJsn heq
-    have hJK : J ≤ K := hJ.le
-    have hJsnH : IsSubnormal J H := isSubnormal_of_le_of_le hJsn (hJK.trans hKH) hHM
-    have hcoreK : K ⊓ GLAPPrimeCoreOf p M ≤ GLAPPrimeCoreOf p H := by
-      rw [glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hsnM]
-      exact glaPPrimeCoreOf_le_of_isSubnormal hp hsn
-    refine hmin J hJ hJsnH ?_
-    show barX p H J = barX p H K
-    refine le_antisymm (barX_mono p hJK) ?_
-    refine barX_le_of_forall (hJK.trans hKH) (fun k hk => ?_)
-    obtain ⟨j, hj, hjk⟩ := exists_of_barX_le (X := M) (le_of_eq heq.symm) hk (hKX hk)
-    exact ⟨j, hj, hcoreK ⟨K.mul_mem (K.inv_mem (hJK hj)) hk, hjk⟩⟩
-
 theorem i183v_glaPLayer_gLBConj (p : ℕ) (g : G) (X : Subgroup G) :
     GLAPLayer p (GLBConj g X) = GLBConj g (GLAPLayer p X) := by
   refine gLBConj_eq_of_forall_ge (F := GLAPLayer p) (fun g X => ?_) g X
@@ -86,16 +63,16 @@ theorem input18_3_12_of_schreier (hS : CatalogueRelativeB.CatalogueSchreier) :
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hH0 : GLAPLayer 3 (Subgroup.centralizer ({x} : Set G)) ⊓ Subgroup.centralizer ({y} : Set G) ≤
       Subgroup.centralizer ({y} : Set G) ⊓ Subgroup.centralizer ({x} : Set G) :=
-    le_inf inf_le_right (inf_le_left.trans (i183_glaPLayer_le 3 _))
+    le_inf inf_le_right (inf_le_left.trans (LocalBalance.Lemma210Ns.K1a_layer_le 3 _))
   have hnorm : Subgroup.centralizer ({y} : Set G) ⊓ Subgroup.centralizer ({x} : Set G) ≤
       Subgroup.normalizer ((GLAPLayer 3 (Subgroup.centralizer ({x} : Set G)) ⊓
         Subgroup.centralizer ({y} : Set G) : Subgroup G) : Set G) := fun h hh =>
     i183_mem_normalizer_inf (i183v_le_normalizer_glaPLayer 3 _ hh.2) (Subgroup.le_normalizer hh.1)
   have hsn : IsSubnormal J (Subgroup.centralizer ({y} : Set G) ⊓ Subgroup.centralizer ({x} : Set G)) :=
-    isSubnormal_trans' hJ.2.1 (CFSG.Quasithin.A3.subnormal_of_normal hH0
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hJ.2.1 (CFSG.Quasithin.A3.subnormal_of_normal hH0
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hH0).2 hnorm))
   have hJ' : GLAPComponent 3 (Subgroup.centralizer ({y} : Set G) ⊓
-      Subgroup.centralizer ({x} : Set G)) J := i183v_comp_up hp hJ hH0 hsn
+      Subgroup.centralizer ({x} : Set G)) J := UniquenessMaximal.ia_comp_up hp hJ hH0 hsn
   have hJ'' : GLAPComponent 3 (Subgroup.centralizer ({y} : Set G) ⊓
       Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G)) J := by
     rw [hcz]

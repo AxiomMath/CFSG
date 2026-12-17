@@ -94,7 +94,7 @@ theorem lieModel_psl2_quot {Q : Type} [Group Q] {F : Type} [Field F] [Finite F] 
       omega
   have hmap : (center Q).map e.toMonoidHom =
       (StatedScalars (Fin 2) F).subgroupOf (StatedSL 2 F) := by
-    rw [← center_statedSL_eq 2]
+    rw [← Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL 2]
     exact Subgroup.map_center_eq e
   exact Or.inl ⟨by decide, hadm, F, inferInstance, inferInstance, hcard,
     ⟨QuotientGroup.congr (center Q) _ e hmap⟩⟩
@@ -121,7 +121,7 @@ theorem exists_central_involution_diag (hF : GenericKnownFacts) (hL : CFSG.IsQua
     exact congrArg Subtype.val this
   obtain ⟨eq⟩ := quotCenterEquiv_of_surjective ψ hψ hcen
   have hmodel : LieModel (↥L ⧸ center ↥L) .PSL 2 p f :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eq.symm
+    LieModel.of_mulEquiv eq.symm
       (lieModel_psl2_quot hp hp2 h5 hcard eΔ)
   rcases hF.psl2_cover p f hp hp2 ↥L hL hZ2 hmodel with hbot | ⟨F', _, _, hF'c, ⟨e'⟩⟩
   · exfalso

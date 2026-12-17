@@ -88,7 +88,7 @@ theorem ggTWHKSmall_of_rest (hRig : GGLabelRigidInput) (hT : GGTBTorAll)
             obtain ⟨tag, r, n⟩ := lab
             simp only at htA hcM hE
             subst htA
-            rw [ggTWR_ggTorM_A] at hcM
+            rw [l05nAL_ggTorM_A] at hcM
             have h2 : p ∣ 2 := by
               have hsub := Nat.dvd_sub hE.2.2 hcM
               have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow

@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.TL4Conn264T
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26YS
 public import CFSG.ClassicalInvolution.Q3.TL4LinkE2Gen
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE2AEM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,21 +19,6 @@ open CFSG.ClassicalInvolution.Disconnected.AschTight
 open CFSG.ClassicalInvolution.Q3.TC.Thin (pSpan le_pSpan ThmDHyp AEIdent AEIdentOn
   phi_map_eq_zBar)
 open CFSG.ClassicalInvolution.Q3.AE (AEQ memBar zBar)
-
-theorem mem_normalizer_of_conj_mem {G : Type} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ a ∈ H, g * a * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : conjSub g H ≤ H := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  have heq : conjSub g H = H := Subgroup.eq_of_le_of_card_ge hle (le_of_eq
-    (Nat.card_congr (H.equivMapOfInjective (MulAut.conj g).toMonoidHom
-      (MulAut.conj g).injective).toEquiv))
-  exact mem_normalizer_iff_conjSub_eq.mpr heq
-
-theorem le_normalizer_of_comm {G : Type} [Group G] {A B : Subgroup G}
-    (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) : A ≤ Subgroup.normalizer (B : Set G) := fun x hx =>
-  Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy =>
-    (h x hx y hy).symm)
 
 theorem exists_quad {m : ℕ} {γ δ : Finset (Fin m)} (hγ : 2 ≤ γ.card) (hδ : 2 ≤ δ.card)
     (hd : Disjoint γ δ) : ∃ (p q : Fin m) (β : Finset (Fin m)) (_ : β.card = 4),
@@ -88,8 +76,8 @@ theorem memBar_le_normalizer_twin {m : ℕ} {γ : Finset (Fin m)} (h₁ h₂ : �
     (b₁ b₂ : Bool) : memBar γ h₁ b₁ ≤ Subgroup.normalizer (memBar γ h₂ b₂ : Set (AEQ m)) := by
   cases b₁ <;> cases b₂
   · exact Subgroup.le_normalizer
-  · exact le_normalizer_of_comm fun x hx y hy => (SecIdE2.comm_memBar_twin γ h₁ y hy x hx).symm
-  · exact le_normalizer_of_comm fun x hx y hy => SecIdE2.comm_memBar_twin γ h₁ x hx y hy
+  · exact q_normalizes_of_comm fun x hx y hy => (PhilipHall.Frame.TwinThin.comm_memBar_twin γ h₁ y hy x hx).symm
+  · exact q_normalizes_of_comm fun x hx y hy => PhilipHall.Frame.TwinThin.comm_memBar_twin γ h₁ x hx y hy
   · exact Subgroup.le_normalizer
 
 section Cit3
@@ -147,8 +135,8 @@ theorem TightStd8R.false_of_three_labels (hs : TightStd8R 3 n Rd Sd z J S R T W 
       Subgroup.normalizer ((memBar γ₁ h₁ b₁ ⊔ memBar γ₂ h₂ b₂ : Subgroup (AEQ m)) :
         Set (AEQ m)) := by
     rw [Subgroup.zpowers_le]
-    have e₁ := mem_normalizer_iff_conjSub_eq.mp (mem_normalizer_of_conj_mem hv₁)
-    have e₂ := mem_normalizer_iff_conjSub_eq.mp (mem_normalizer_of_conj_mem hv₂)
+    have e₁ := mem_normalizer_iff_conjSub_eq.mp (mem_normalizer_of_forall_conj_mem hv₁)
+    have e₂ := mem_normalizer_iff_conjSub_eq.mp (mem_normalizer_of_forall_conj_mem hv₂)
     refine mem_normalizer_iff_conjSub_eq.mpr ?_
     show (memBar γ₁ h₁ b₁ ⊔ memBar γ₂ h₂ b₂).map (MulAut.conj v).toMonoidHom = _
     rw [Subgroup.map_sup]

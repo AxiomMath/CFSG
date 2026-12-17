@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C118Class
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,7 +20,7 @@ theorem not_Zfix_le_center (h : IsSeed S ρ (Ecore G) ψ) : ¬ Zfix S ≤ Subgro
   apply h.not_le
   have hker : (S : Subgroup G) ≤ ρ.ker := fun s hs => by
     rw [MonoidHom.mem_ker]
-    apply eq_one_of_forall_smul_eq'
+    apply eq_one_of_forall_smul_vec
     intro w
     obtain ⟨v, hvV, hvw⟩ := h.ψ_Vmod_surj (Multiplicative.ofAdd w)
     have hcv : s * (v : G) * s⁻¹ ∈ Ecore G := (inferInstance : (Ecore G).Normal).conj_mem v v.2 s
@@ -77,7 +78,7 @@ theorem partnerData_in (X₁ X₂ : SeedData T) :
 theorem Vh_le_Qh_of_commutator_eq_bot (X₁ X₂ : SeedData T) (h : ⁅X₁.Vh, X₂.Vh⁆ = ⊥) :
     X₁.Vh ≤ X₂.Qh := fun s hs =>
   X₂.partnerData.nat.cent_le s trivial fun _v hv =>
-    CFSG.QuasithinUnique.Setup.Campbell.mul_comm_of_commutator_eq_bot h hs hv
+    RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot h hs hv
 
 theorem Fh_le_of_Vh_le_Qh (X₁ X₂ : SeedData T) (hV : X₁.Vh ≤ X₂.Qh)
     (hZ : ¬ X₁.Zh.map X₂.f ≤ Subgroup.center X₂.G) : X₁.Fh ≤ X₂.Fh := by

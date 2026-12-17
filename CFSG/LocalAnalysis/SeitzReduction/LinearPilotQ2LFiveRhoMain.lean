@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveRhoSection
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveVeeMain
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveQuaMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -42,19 +44,6 @@ theorem rhoInvT_veeFrob (A : SpecialLinearGroup (Fin 4) F4) :
 section Coordinates
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers {t y : G} (ht2 : t * t = 1) (hy : y ∈ zpowers t) :
-    y = 1 ∨ y = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-  have hsq : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht2]
-  have hk : t ^ k = t ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [_root_.zpow_add, _root_.zpow_mul, hsq, _root_.one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, _root_.zpow_zero]
-  · right
-    rw [hk, h, _root_.zpow_one]
 
 @[expose] noncomputable def rhoExtOfCoordinates {N W : Subgroup G} {t : G}
     (ψ : N →* SpecialLinearGroup (Fin 4) F4) (β : W → Fin 4 → F4)
@@ -132,7 +121,7 @@ theorem exists_complement_of_coordinates {N W : Subgroup G} {t : G}
     rw [Subgroup.map_sup] at h2
     refine (sup_le le_sup_right ?_ : C' ⊔ ψ.ker.map N.subtype ≤ W ⊔ C') h2
     rintro _ ⟨k, hk, rfl⟩
-    exact mem_sup_left ((hψk k).1 hk)
+    exact Subgroup.mem_sup_left ((hψk k).1 hk)
   refine ⟨C' ⊔ zpowers t, ?_, ?_⟩
   · rw [eq_bot_iff]
     rintro x ⟨hxW, hxD⟩
@@ -141,7 +130,7 @@ theorem exists_complement_of_coordinates {N W : Subgroup G} {t : G}
     have hxD' : x ∈ ((C' ⊔ zpowers t : Subgroup G) : Set G) := hxD
     rw [hDset] at hxD'
     obtain ⟨c, hc, y, hy, rfl⟩ := hxD'
-    rcases eq_one_or_eq_of_mem_zpowers ht2 hy with rfl | rfl
+    rcases mem_zpowers_involution ht2 hy with rfl | rfl
     · simp only [mul_one] at hxW ⊢
       have : c ∈ W ⊓ C' := ⟨hxW, hc⟩
       rwa [hWC] at this

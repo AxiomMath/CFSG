@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterRow
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,24 +16,6 @@ open scoped commutatorElement
 section Abstract
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem eq_one_of_sq_eq_one_of_odd_center (hodd : Odd (Nat.card (center X))) {z : X}
-    (hz : z ∈ center X) (hzz : z * z = 1) : z = 1 := by
-  have h1 : orderOf (⟨z, hz⟩ : ↥(center X)) ∣ Nat.card (center X) := orderOf_dvd_natCard _
-  have h2 : orderOf (⟨z, hz⟩ : ↥(center X)) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [pow_two]
-    exact Subtype.ext hzz
-  have h3 : orderOf (⟨z, hz⟩ : ↥(center X)) = 1 := by
-    have h4 := Nat.dvd_gcd h1 h2
-    have h5 : Nat.gcd (Nat.card (center X)) 2 = 1 := by
-      rw [Nat.gcd_comm]
-      exact Nat.coprime_two_left.2 hodd
-    rw [h5] at h4
-    exact Nat.dvd_one.1 h4
-  have := orderOf_eq_one_iff.1 h3
-  exact congrArg Subtype.val this
 
 omit [Finite X] in
 theorem eq_of_mk_eq_of_sq (hodd : Odd (Nat.card (center X))) {x y : X} (hx : x * x = 1)
@@ -89,10 +72,6 @@ theorem commute_of_mk_commute (hodd : Odd (Nat.card (center X))) {x y : X} (hx :
       _ = 1 := hz1
   have h5 : x * y = (x * y)⁻¹ := eq_inv_of_mul_eq_one_left h4
   rw [h5, mul_inv_rev, hxi, hyi]
-
-omit [Finite X] in
-theorem nonabelian_quotient_of_quasisimple (hq : CFSG.IsQuasisimple X) :
-    ∃ a b : X ⧸ center X, a * b ≠ b * a := hq.2.2
 
 theorem exists_fused_lift (hq : CFSG.IsQuasisimple X) (hodd : Odd (Nat.card (center X))) {u : X}
     (hu : u * u = 1) (hu1 : (u : X ⧸ center X) ≠ 1) :

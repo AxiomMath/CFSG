@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenTableBMoreElt
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerRestExc
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

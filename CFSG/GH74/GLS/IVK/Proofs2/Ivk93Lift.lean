@@ -9,6 +9,10 @@ public import CFSG.GH74.GLS.Stage2.Local.Bar
 public import CFSG.LieType.SteinbergBRSemidirectSL2
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TypeOne
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Stage2.Local.P34Bar
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -37,7 +41,7 @@ theorem pPrimeCore_eq_ker {Y' Y : Type} [Group Y'] [Finite Y'] [Group Y] [Finite
     (hY : pPrimeCore 2 Y = ⊥) : pPrimeCore 2 Y' = ρ.ker := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hker_le : ρ.ker ≤ pPrimeCore 2 Y' :=
-    GroupTheory.le_pPrimeCore_of_normal (MonoidHom.normal_ker ρ)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore (MonoidHom.normal_ker ρ)
       (Nat.coprime_two_left.2 (odd_card_of_forall_odd ρ.ker hodd))
   have hO_le : pPrimeCore 2 Y' ≤ ρ.ker := by
     have hN : ((pPrimeCore 2 Y').map ρ).Normal :=
@@ -45,7 +49,7 @@ theorem pPrimeCore_eq_ker {Y' Y : Type} [Group Y'] [Finite Y'] [Group Y] [Finite
     have hcop : Nat.Coprime 2 (Nat.card ↥((pPrimeCore 2 Y').map ρ)) :=
       Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd (pPrimeCore 2 Y') ρ)
         pPrimeCore_coprime_card
-    have h1 := GroupTheory.le_pPrimeCore_of_normal hN hcop
+    have h1 := LocalAnalysis.ComponentInitial.le_pPrimeCore hN hcop
     rw [hY] at h1
     intro x hx
     have := h1 (Subgroup.mem_map_of_mem ρ hx)
@@ -79,7 +83,7 @@ theorem exists_pComponent_lift {Y' Y : Type} [Group Y'] [Finite Y'] [Group Y] [F
   have hmap : ↥(Kh.comap e.toMonoidHom) ≃* ↥Kh :=
     (MulEquiv.subgroupCongr hcm).trans (e.symm.subgroupMap Kh).symm
   have hKq : IsComponent (Kh.comap e.toMonoidHom) :=
-    ⟨C3.Layer1.Thm1.isQuasisimple_of_mulEquiv' hmap.symm hKh.1,
+    ⟨LocalCores.isQuasisimple_of_mulEquiv hmap.symm hKh.1,
       isSubnormal_comap e.toMonoidHom hKh.2⟩
   obtain ⟨L, hL, hLmap⟩ := C3.Layer1.Thm1.exists_pComponent_of_quotient_component hKq
   refine ⟨L, hL, ?_⟩
@@ -105,22 +109,6 @@ theorem exists_perfect_lift {X Y : Type} [Group X] [Finite X] [Group Y] (f : X �
   by_contra hne
   exact hmin _ h1 (lt_of_le_of_ne hle' hne)
 
-theorem perfect_le_J {G : Type} [Group G] [Finite G] {H : Subgroup G} (hP : PerfInJ H)
-    {M : Subgroup (HBar H)} (hM : ⁅M, M⁆ = M) : M ≤ generalizedFitting (HBar H) := by
-  obtain ⟨P, hPM, hPP⟩ := exists_perfect_lift (mkH H) hM
-    (by rw [MonoidHom.range_eq_top_of_surjective _ (QuotientGroup.mk'_surjective _)]; exact le_top)
-  have hP' : ⁅P.map H.subtype, P.map H.subtype⁆ = P.map H.subtype := by
-    rw [← Subgroup.map_commutator, hPP]
-  have hperf : Group.IsPerfect ↥(P.map H.subtype) := Subgroup.isPerfect_iff.mpr hP'
-  have h := hP (P.map H.subtype) (by rintro _ ⟨a, -, rfl⟩; exact a.2) hperf
-  have hbar : barIn H (P.map H.subtype) = M := by
-    have hsub : (P.map H.subtype).subgroupOf H = P :=
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective P
-    unfold barIn
-    rw [hsub]
-    exact hPM
-  rwa [hbar] at h
-
 
 section Pair
 
@@ -131,7 +119,7 @@ theorem card_center_of_hasSL2Model {K : Type} [Group K] {q : ℕ} (hq : Odd q)
     (hK : HasSL2Model K (fun r => r = q)) : Nat.card ↥(center K) = 2 := by
   obtain ⟨F, hF, hFin, hFq, ⟨e⟩⟩ := exists_sl2_equiv_of_hasSL2Model hK
   have hodd : Odd (Nat.card F) := hFq ▸ hq
-  have hchar : ringChar F ≠ 2 := CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hodd
+  have hchar : ringChar F ≠ 2 := RankTwoOddLie.ringChar_ne_two_of_odd hodd
   rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
   exact CFSG.LieType.SteinbergBR.card_center_SL2_eq_two hchar
 
@@ -144,7 +132,7 @@ theorem zbarC_mem_inf (hp : Stage1Pair G z S q L₁ L₂) :
     intro f _
     exact Subgroup.mem_center_iff.mp hc f
   rw [hp.fitting, ← hp.prod.1] at hF
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute' hp.prod.2.1 hF
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hp.prod.2.1 hF
   have hcen := Subgroup.mem_center_iff.mp hc
   have hacen : ∀ c ∈ L₁, a * c = c * a := by
     intro c hc1
@@ -263,17 +251,6 @@ section Lift
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {q : ℕ}
   {L₁ L₂ : Subgroup (CentralizerBar z)}
 
-theorem centralizer_singleton_subgroupOf {X : Type} [Group X] {J : Subgroup X} {x : X} (hx : x ∈ J) :
-    centralizer ({(⟨x, hx⟩ : ↥J)} : Set ↥J) = (centralizer ({x} : Set X)).subgroupOf J := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact congrArg Subtype.val h
-  · intro h
-    exact Subtype.ext h
-
 theorem lift_comp (hz2 : orderOf z = 2) {H : Subgroup G} (hCH : Cen z ≤ H) (hPerf : PerfInJ H)
     {L : Subgroup (CentralizerBar z)} (hL : IsComponent L)
     (hzL : toBar z ⟨z, mem_Cen_self z⟩ ∈ L) :
@@ -302,7 +279,7 @@ theorem lift_comp (hz2 : orderOf z = 2) {H : Subgroup G} (hCH : Cen z ≤ H) (hP
   have hperf : ⁅B, B⁆ = B := by
     rw [hB, ← Subgroup.map_commutator,
       Subgroup.isPerfect_iff.mp (CatalogueBAlternating.pComponent_perfect hA)]
-  have hBJ : B ≤ generalizedFitting (HBar H) := perfect_le_J hPerf hperf
+  have hBJ : B ≤ generalizedFitting (HBar H) := P34.perfect_hbar_le hPerf hperf
   let x₀ : ↥C' := ⟨x, hxC'⟩
   have hρx : cenToBar H hCH x₀ = toBar z ⟨z, mem_Cen_self z⟩ :=
     cenToBar_cenMk H hCH ⟨z, mem_Cen_self z⟩

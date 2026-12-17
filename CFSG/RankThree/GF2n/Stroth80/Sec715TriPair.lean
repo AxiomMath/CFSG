@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec715TriBil
 public import CFSG.RankThree.GF2n.Stroth80.Sec715TriDescent
 public import CFSG.RankThree.GF2n.Stroth80.Sec715TriKegel
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -108,7 +109,7 @@ theorem tri_no_equiv_pair (hX : Om8Irr8 σX) {β : X →ₗ[K] Y →ₗ[K] (Fin 
   rintro ⟨e, he⟩
   have h2 : IsEquivBil σX σX (β.compl₂ (e : X →ₗ[K] Y)) := by
     intro g x x'
-    simp only [LinearMap.compl₂_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.compl₂_apply, LinearEquiv.coe_toLinearMap]
     rw [he, hβ]
   refine hβ0 ?_
   have h3 := tri_no_nonzero_sq hA hK hX _ h2
@@ -209,7 +210,7 @@ theorem tri_pair_unique (hB : NFIsoStatement)
     hZ'NF hZ't hjZ' (nf_natRep hK) (fun a => mem_natWts) γ hγ hγ0
   obtain ⟨-, hodd, -⟩ := bil_card_facts hK
   have hbb : b₁ = b₀ := by
-    have hu : IsUnit (2 : ZMod (Nat.card Kˣ)) := bil_isUnit_two hodd
+    have hu : IsUnit (2 : ZMod (Nat.card Kˣ)) := two_isUnit hodd
     exact hu.mul_right_injective (hb₁.trans hb₀.symm)
   subst hbb
   by_cases hee : e' = e

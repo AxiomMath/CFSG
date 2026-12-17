@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs7
 public import CFSG.Quasithin.Background.F918V5GComp
 public import CFSG.LocalAnalysis.GLTheoremB.PGroupBasics
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -30,13 +31,6 @@ theorem i25_isComponentOf_gLBConj {L X : Subgroup Y} (hL : IsComponentOf L X) {g
 theorem i25_le_layer {K H : Subgroup Y} (hK : IsComponentOf K H) : K ≤ GLALayer H :=
   le_sSup hK
 
-theorem i25_layer_le (H : Subgroup Y) : GLALayer H ≤ H :=
-  sSup_le fun _ hK => hK.1
-
-theorem i25_commutator_eq {K : Subgroup Y} (hK : CFSG.Open.IsQuasisimple ↥K) : ⁅K, K⁆ = K := by
-  have h := congrArg (Subgroup.map K.subtype) hK.1
-  rwa [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at h
-
 theorem i25_noncommProd_equiv {ι M : Type*} [Fintype ι] [Monoid M] (σ : ι ≃ ι) (f : ι → M)
     (h₁ h₂) : (Finset.univ : Finset ι).noncommProd (fun i => f (σ i)) h₁ =
       (Finset.univ : Finset ι).noncommProd f h₂ := by
@@ -47,16 +41,6 @@ theorem i25_noncommProd_equiv {ι M : Type*} [Fintype ι] [Monoid M] (σ : ι �
   calc (Finset.univ : Finset ι).val.map (fun i => f (σ i))
       = ((Finset.univ : Finset ι).val.map σ).map f := by rw [Multiset.map_map]; rfl
     _ = (Finset.univ : Finset ι).val.map f := by rw [hσ]
-
-theorem i25_commutatorElement_mul_mul {a b z₁ z₂ : Y} (h1b : Commute z₁ b) (h12 : Commute z₁ z₂)
-    (h2a : Commute z₂ a) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_inv_rev]
-  have e1 : z₁ * (b * z₂) = b * z₂ * z₁ := (h1b.mul_right h12).eq
-  have e2 : z₂ * a⁻¹ = a⁻¹ * z₂ := h2a.inv_right.eq
-  calc a * z₁ * (b * z₂) * (z₁⁻¹ * a⁻¹) * (z₂⁻¹ * b⁻¹)
-      = a * (z₁ * (b * z₂)) * z₁⁻¹ * a⁻¹ * z₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (z₂ * a⁻¹) * z₂⁻¹ * b⁻¹ := by rw [e1]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [e2]; group
 
 end Basic
 
@@ -232,12 +216,12 @@ theorem i25_layer_eq_range [Finite Y] {X E X₁ : Subgroup Y} (hL : GLALayer X =
     intro c₁ hc₁ c₂ hc₂
     obtain ⟨x₁, w₁, hw₁, rfl⟩ := hdec c₁ hc₁
     obtain ⟨x₂, w₂, hw₂, rfl⟩ := hdec c₂ hc₂
-    rw [i25_commutatorElement_mul_mul (hcent w₁ hw₁ _ (hd x₂).1)
+    rw [commutatorElement_mul_mul (hcent w₁ hw₁ _ (hd x₂).1)
       (hcent w₁ hw₁ _ (Subgroup.map_subtype_le _ hw₂)) (hcent w₂ hw₂ _ (hd x₁).1)]
     exact ⟨⁅x₁, x₂⁆, map_commutatorElement d x₁ x₂⟩
   apply le_antisymm
   · refine sSup_le fun K hK => ?_
-    calc K = ⁅K, K⁆ := (i25_commutator_eq hK.2.2).symm
+    calc K = ⁅K, K⁆ := (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hK.2.2).symm
       _ ≤ ⁅C, C⁆ := Subgroup.commutator_mono hK.1 hK.1
       _ ≤ d.range := hcomm
   · refine i25_le_layer ⟨hdC, ?_, ?_⟩
@@ -288,3 +272,21 @@ theorem input2_5_proved : Input2_5 := by
       exact Subgroup.one_mem _
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T263
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator
+variable {Y : Type} [Group Y] [Finite Y]
+
+omit [Finite Y] in
+public theorem t263_gLBConj_layer_le {X : Subgroup Y} {g : Y} (hg : g ∈ Subgroup.normalizer (X : Set Y)) :
+    GLBConj g (GLALayer X) ≤ GLALayer X := by
+  unfold GLALayer
+  unfold GLBConj
+  rw [Subgroup.map_le_iff_le_comap]
+  refine sSup_le fun L hL => ?_
+  exact (Subgroup.map_le_iff_le_comap).1 (le_sSup (i25_isComponentOf_gLBConj hL hg))
+
+end CFSG.LocalAnalysis.GLTheoremA.T263

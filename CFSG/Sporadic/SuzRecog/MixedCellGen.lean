@@ -336,10 +336,10 @@ theorem disc_comm {σ : M ≃* invE 1} {ψ : Model.NR0 →* G} {ζ : centM wP �
   have hm2N : eP j * ((cP' j)⁻¹ * m * cP' j) * (eP j)⁻¹ ∈ Model.NR0 :=
     mul_mem (mul_mem hE hm1N) (inv_mem hE)
   have hm2 : eP j * ((cP' j)⁻¹ * m * cP' j) * (eP j)⁻¹ ∈ invE 1 :=
-    ModelGroups.mem_invE_one_iff.2 ⟨h2.eq, (mem_inf.1 hm2N).1⟩
+    CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨h2.eq, (mem_inf.1 hm2N).1⟩
   have hmw := mem_centM_wP hm hp
   have hm3w : sP * m * sP⁻¹ ∈ centM wP := mul_mem (mul_mem hsP hmw) (inv_mem hsP)
-  have hm3 : sP * m * sP⁻¹ ∈ invE 1 := ModelGroups.mem_invE_one_iff.2 ⟨h3.eq, (mem_inf.1 hm3w).2⟩
+  have hm3 : sP * m * sP⁻¹ ∈ invE 1 := CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨h3.eq, (mem_inf.1 hm3w).2⟩
   have ha : cellG σ ψ j * sig σ ⟨m, hm⟩ = sig σ ⟨sP * m * sP⁻¹, hm3⟩ * cellG σ ψ j := by
     have e1 : (sig σ ⟨cP' j, hC'⟩)⁻¹ * sig σ ⟨m, hm⟩ =
         sig σ ⟨(cP' j)⁻¹ * m * cP' j, hm1⟩ * (sig σ ⟨cP' j, hC'⟩)⁻¹ := by
@@ -362,9 +362,6 @@ theorem disc_comm {σ : M ≃* invE 1} {ψ : Model.NR0 →* G} {ζ : centM wP �
     _ = (ζ ⟨sP, hsP⟩)⁻¹ * (ζ ⟨sP, hsP⟩ * sig σ ⟨m, hm⟩ * (ζ ⟨sP, hsP⟩)⁻¹ * cellG σ ψ j) := by
         rw [hb, mul_inv_cancel_right]
     _ = sig σ ⟨m, hm⟩ * ((ζ ⟨sP, hsP⟩)⁻¹ * cellG σ ψ j) := by group
-
-theorem t1_mem_C1 : suzInv 1 ∈ invE 1 :=
-  ModelGroups.mem_invE_one_iff.2 ⟨rfl, ModelGroups.t1_mem_suzM⟩
 
 end Bound
 

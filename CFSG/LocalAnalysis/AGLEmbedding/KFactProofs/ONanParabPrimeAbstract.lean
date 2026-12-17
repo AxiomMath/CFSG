@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,13 +21,9 @@ theorem le_perfectJoin {J U : Subgroup G} (hUJ : U ≤ J) (hU : ⁅U, U⁆ = U) 
 theorem perfectJoin_le (J : Subgroup G) : perfectJoin J ≤ J :=
   sSup_le fun _ h => h.1
 
-theorem commutator_self_le (Z : Subgroup G) : ⁅Z, Z⁆ ≤ Z :=
-  Subgroup.commutator_le.2 fun _ h₁ _ h₂ =>
-    Z.mul_mem (Z.mul_mem (Z.mul_mem h₁ h₂) (Z.inv_mem h₁)) (Z.inv_mem h₂)
-
 theorem perfectJoin_perfect (J : Subgroup G) :
     ⁅perfectJoin J, perfectJoin J⁆ = perfectJoin J := by
-  refine le_antisymm (commutator_self_le _) (sSup_le fun U hU => ?_)
+  refine le_antisymm (Subgroup.commutator_le_self _) (sSup_le fun U hU => ?_)
   calc U = ⁅U, U⁆ := hU.2.symm
     _ ≤ ⁅perfectJoin J, perfectJoin J⁆ :=
       Subgroup.commutator_mono (le_perfectJoin hU.1 hU.2) (le_perfectJoin hU.1 hU.2)
@@ -51,20 +48,6 @@ theorem le_normalizer_perfectJoin (J : Subgroup G) :
   refine ⟨fun hh => conj_mem_perfectJoin hg hh, fun hh => ?_⟩
   simpa [mul_assoc] using conj_mem_perfectJoin (J.inv_mem hg) hh
 
-theorem commutatorElement_mul_central {a b z₁ z₂ : G} (h₁ : z₁ ∈ Subgroup.center G)
-    (h₂ : z₂ ∈ Subgroup.center G) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  have c1 := Subgroup.mem_center_iff.1 h₁
-  have c2 := Subgroup.mem_center_iff.1 h₂
-  simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-  congr 1
-  calc z₁ * (b * (z₂ * (z₁⁻¹ * (a⁻¹ * (z₂⁻¹ * b⁻¹)))))
-      = b * (z₁ * (z₂ * (z₁⁻¹ * (a⁻¹ * (z₂⁻¹ * b⁻¹))))) := by rw [← mul_assoc, ← c1 b, mul_assoc]
-    _ = b * (z₂ * (z₁ * (z₁⁻¹ * (a⁻¹ * (z₂⁻¹ * b⁻¹))))) := by
-        rw [← mul_assoc z₁, ← c1 z₂, mul_assoc]
-    _ = b * (z₂ * (a⁻¹ * (z₂⁻¹ * b⁻¹))) := by rw [← mul_assoc z₁, mul_inv_cancel, one_mul]
-    _ = b * (a⁻¹ * b⁻¹) := by
-        rw [← mul_assoc z₂, ← c2 a⁻¹, mul_assoc, mul_inv_cancel_left]
-
 theorem exists_perfect_map_eq {G' : Type*} [Group G'] (π : G →* G')
     (hker : π.ker ≤ Subgroup.center G) {V : Subgroup G'} (hV : ⁅V, V⁆ = V)
     (hVπ : V ≤ π.range) :
@@ -83,11 +66,11 @@ theorem exists_perfect_map_eq {G' : Type*} [Group G'] (π : G →* G')
     obtain ⟨w, hw, hwx⟩ := hx'
     refine ⟨w, hw, w⁻¹ * x, hker ?_, by simp⟩
     rw [MonoidHom.mem_ker, map_mul, map_inv, hwx, inv_mul_cancel]
-  refine ⟨⁅P, P⁆, le_antisymm (commutator_self_le _) ?_, commutator_self_le P, hWV⟩
+  refine ⟨⁅P, P⁆, le_antisymm (Subgroup.commutator_le_self _) ?_, Subgroup.commutator_le_self P, hWV⟩
   refine Subgroup.commutator_le.2 fun x hx y hy => ?_
   obtain ⟨w₁, hw₁, z₁, hz₁, rfl⟩ := hdecomp x hx
   obtain ⟨w₂, hw₂, z₂, hz₂, rfl⟩ := hdecomp y hy
-  rw [commutatorElement_mul_central hz₁ hz₂]
+  rw [commutatorElement_mul_center hz₁ hz₂]
   exact Subgroup.commutator_mem_commutator hw₁ hw₂
 
 theorem card_sup_dvd_mul [Finite G] (B Z : Subgroup G)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.KI1r3Struct
 public import CFSG.GH74.Uniqueness.SU.KI1r3Y
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -53,7 +56,7 @@ theorem Cfg.normal_two_subgroup_eq_bot (hpow : R3PowStmt) (hr3 : Open.twoRank H 
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    exact (SU1.isElemAbelian_iff.mp hAel).1 b hb a ha
+    exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hAel).1 b hb a ha
   have hAR : A ≤ R := le_inf hAT hAC
   have hxN : x ∈ normalizer (R : Set H) := mem_normalizer_inf h.xT
   have hxnR : ∀ r ∈ R, x * r * x⁻¹ ∈ R := fun r hr =>
@@ -113,7 +116,7 @@ theorem Cfg.normal_two_subgroup_eq_bot (hpow : R3PowStmt) (hr3 : Open.twoRank H 
     obtain ⟨u, huX, hu1, hu2, hxu⟩ := exists_fixed_involution hX2 hXne hxx hxX
     obtain ⟨a₀, ha₀A, ha₀1, hxa₀⟩ := exists_fixed_nonidentity A hcard x hxx
     have ha₀2 : a₀ * a₀ = 1 := by
-      have := (SU1.isElemAbelian_iff.mp hAel).2 a₀ ha₀A
+      have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hAel).2 a₀ ha₀A
       rwa [pow_two] at this
     have huR : u ∈ R := (Subgroup.mem_inf.mp huX).2
     have hyu : y * u * y⁻¹ = u := by
@@ -124,7 +127,7 @@ theorem Cfg.normal_two_subgroup_eq_bot (hpow : R3PowStmt) (hr3 : Open.twoRank H 
       Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp huR).2 a₀ ha₀A
     have hnot : a₀ ∉ zpowers u := by
       intro hmem
-      rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hu2 hmem with h1 | h1
+      rcases mem_zpowers_involution hu2 hmem with h1 | h1
       · exact ha₀1 h1
       · exact hyA a₀ ha₀A ha₀1 (by rw [h1]; exact hyu)
     obtain ⟨hVel, hVcard⟩ := SU1.isElemAbelian_card_sup_zpowers Nat.prime_two

@@ -1,22 +1,13 @@
 module
 
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 open CFSG.Open
 
 namespace CFSG.ComponentClassification.ElementaryInvolutionExtension
-
-theorem cyclic_cases {G : Type*} [Group G] (involution : G) (horder : orderOf involution = 2)
-    (member : G) (hmember : member ∈ Subgroup.zpowers involution) : member = 1 ∨ member = involution := by
-  obtain ⟨exponent, rfl⟩ := Subgroup.mem_zpowers_iff.mp hmember
-  rw [← zpow_mod_orderOf, horder]
-  change involution ^ (exponent % (2 : ℤ)) = 1 ∨ involution ^ (exponent % (2 : ℤ)) = involution
-  have hcases : exponent % 2 = 0 ∨ exponent % 2 = 1 := by omega
-  rcases hcases with hzero | hone
-  · simp only [hzero, zpow_zero, true_or]
-  · simp only [hone, zpow_one, or_true]
 
 theorem extend {G : Type*} [Group G] [Finite G] (elementary : Subgroup G)
     (helementary : IsElemAbelian 2 elementary) (rank : ℕ) (hcard : Nat.card elementary = 2 ^ rank)

@@ -6,7 +6,6 @@ public import CFSG.GH74.KGroups.Generic5
 public import CFSG.GH74.KGroups.Checks3
 public meta import CFSG.GH74.KGroups.Checks3
 public meta import CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
-public import Certificates.Certificate2022
 public meta import CFSG.GH74.KGroups.Checks
 public import CFSG.GH74.KGroups.Checks
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwo

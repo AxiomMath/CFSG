@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34E16
+public import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -109,14 +110,8 @@ theorem torusDiag_sq_cycSL_mul_conjP3 (hω3 : ω ^ 3 = 1) (hω2 : ω ^ 2 + ω + 
     | linear_combination (-(ω^2 - ω)) * hω2
     | linear_combination (ω^3 - ω^2) * hω2
 
-omit [CharP k 2] in
-theorem omega_ne_zero (hω3 : ω ^ 3 = 1) : ω ≠ 0 := by
-  intro h
-  rw [h] at hω3
-  simp at hω3
-
 @[expose] def scalarW2 (hω3 : ω ^ 3 = 1) : SpecialLinearGroup (Fin 3) k :=
-  scalarElement (Units.mk0 (ω ^ 2) (pow_ne_zero 2 (omega_ne_zero hω3)))
+  scalarElement (Units.mk0 (ω ^ 2) (pow_ne_zero 2 (ω_ne_zero hω3)))
     (by
       apply Units.ext
       simp only [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one]
@@ -240,7 +235,7 @@ theorem radP_le_closure (hk : Nat.card k = 4) (hω3 : ω ^ 3 = 1) (hω2 : ω ^ 2
     radP ≤ Subgroup.closure {proj 3 k (rad 1 0), proj 3 k (rad ω 0), proj 3 k (rad 0 1),
       proj 3 k (rad 0 ω)} := by
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  have hω0 : ω ≠ 0 := omega_ne_zero hω3
+  have hω0 : ω ≠ 0 := ω_ne_zero hω3
   have hω1 : ω ≠ 1 := by
     intro h
     rw [h] at hω2
@@ -291,7 +286,7 @@ theorem exists_mulEquiv_radP {X : Type} [Group X] [Finite X] (hX : LieModel X .P
       R.map e.toMonoidHom = KGL34P.radP := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hR2 : IsPGroup 2 R := IsPGroup.of_card (n := 4) (by rw [hcard]; norm_num)
-  obtain ⟨S₀, hS₀, hRS₀⟩ := A4.exists_isSylowTwoOf_ge le_top hR2
+  obtain ⟨S₀, hS₀, hRS₀⟩ := Loc442Q.exists_sylowTwo_ge le_top hR2
   obtain ⟨k, _, hk, e, he⟩ := exists_mulEquiv_sylow_eq hX hS₀
   have : Finite k := LinearFieldFour.finite_of_card_eq_four hk
   have hEU : R.map e.toMonoidHom ≤ projUnitriangular 3 k := by

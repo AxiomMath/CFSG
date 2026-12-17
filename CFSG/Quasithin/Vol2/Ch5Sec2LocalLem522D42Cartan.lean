@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeEqCartan
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,7 +42,7 @@ theorem sq_dvd_card (tc : TwoComp T H K₁ K₂) (hK₁ : K₁ ∈ cComp H) (hTH
   have hBK : B ≤ oTwoUpper H := hBY.trans hYK
   have hBO : B ⊓ pCoreOf 2 H = ⊥ := by
     rw [inf_comm]
-    exact Vol2.Ch11.SecS.inf_eq_bot_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hB.2.1
+    exact inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hB.2.1
   have hHall : ∀ {Ki : Subgroup G}, Ki ≤ oTwoUpper H →
       oTwoUpper H ≤ Subgroup.normalizer (Ki : Set G) → borelOf Ki T ≤ Y →
       Lin2.IsHallTwoPrimeOf (B ⊓ Ki) (borelOf Ki T) := by
@@ -64,16 +65,16 @@ theorem sq_dvd_card (tc : TwoComp T H K₁ K₂) (hK₁ : K₁ ∈ cComp H) (hTH
   have hL₂ : LieModel (O2Q K₂) .PSL 2 2 n := by
     obtain ⟨t, -, hK₂eq⟩ := tc.conj
     let e₀ : ↥K₁ ≃* ↥K₂ := Vol2.Ch11.SecA.mapEquivOfEq (MulAut.conj t) hK₂eq.symm
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       (QuotientGroup.congr (CFSG.pCore 2 ↥K₁) (CFSG.pCore 2 ↥K₂) e₀
         (Vol2.Ch11.SecA.pCore_map_mulEquiv' 2 e₀)) hL
   have hc₁ : Nat.card ↥(B ⊓ K₁) = 2 ^ n - 1 :=
     (isCyclic_card_of_isHall_borelOf hn hL
-      (A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK₁) hTH)
+      (L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK₁) hTH)
       (hHall hK₁K hKN₁ hY₁)).2
   have hc₂ : Nat.card ↥(B ⊓ K₂) = 2 ^ n - 1 :=
     (isCyclic_card_of_isHall_borelOf hn hL₂
-      (A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK₂) hTH)
+      (L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK₂) hTH)
       (hHall hK₂K hKN₂ hY₂)).2
   have hBB : (B ⊓ K₂) ⊓ (B ⊓ K₁) = ⊥ := by
     rw [eq_bot_iff, ← hBO]

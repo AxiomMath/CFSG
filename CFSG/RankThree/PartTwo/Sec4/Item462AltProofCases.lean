@@ -22,27 +22,6 @@ theorem isSimpleGroup_projSU_three (p e : ℕ) [Fact p.Prime] (he : 1 ≤ e) (hq
     IsSimpleGroup (projSU 3 p e) :=
   CFSG.PGLModel.isSimpleGroup_projSU_of_admissible ⟨Fact.out, he, le_rfl, fun h => hq (Prod.mk.inj h).2⟩
 
-theorem exists_isSLThreePiAt_pow {X : Type} [Group X] (h : IsSLThreePi X) :
-    ∃ (p f : ℕ) (_ : Fact p.Prime), 1 ≤ f ∧ IsSLThreePiAt X (p ^ f) := by
-  obtain ⟨q, K, _, _, hK⟩ := h
-  have := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  set p := ringChar K
-  have hcardK : Nat.card K = p ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  have : Fact p.Prime := ⟨hp⟩
-  rcases hK with ⟨hq, hq3, ⟨e⟩⟩ | ⟨hq, hq3, ⟨e⟩⟩
-  · have hqn : q = p ^ (n : ℕ) := by rw [← hq, hcardK]
-    subst hqn
-    exact ⟨p, n, inferInstance, n.pos, K, inferInstance, inferInstance, Or.inl ⟨hq, hq3, ⟨e⟩⟩⟩
-  · have hdvd : q ∣ p ^ (n : ℕ) := ⟨q, by rw [← hcardK, hq, sq]⟩
-    obtain ⟨m, -, rfl⟩ := (Nat.dvd_prime_pow hp).mp hdvd
-    have hm1 : 1 ≤ m := by
-      rcases Nat.eq_zero_or_pos m with h0 | h0
-      · subst h0
-        simp at hq3
-      · exact h0
-    exact ⟨p, m, inferInstance, hm1, K, inferInstance, inferInstance, Or.inr ⟨hq, hq3, ⟨e⟩⟩⟩
-
 section List
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
@@ -172,7 +151,7 @@ theorem model_of_inducesTypeOn (hL : L ∈ thetaComponents 3 G) {x : G} {k : ℕ
   have hPerf : Group.IsPerfect (projImage (Sec4.slPi π 3 (p ^ f) K)) :=
     Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
   refine ⟨p, f, inferInstance, hK.one_le,
-    isoLThreePi_of_mulEquiv e (isoLThreePi_projImage_slPi hK hq), ?_⟩
+    Sec14.isoLThreePi_of_mulEquiv148 e (isoLThreePi_projImage_slPi hK hq), ?_⟩
   rw [← Subgroup.map_center_eq e.symm, Sec4.center_projImage_eq_bot hK hq, Subgroup.map_bot]
 
 theorem false_of_isZ3PGLThreePi (hKL3 : KSLThreeCentralizerQ) {A B D : Subgroup G} {a b : G}
@@ -257,7 +236,7 @@ theorem false_of_isZ3PGLThreePi (hKL3 : KSLThreeCentralizerQ) {A B D : Subgroup 
   have hz' : h * z * h⁻¹ = z := by
     rw [Subgroup.mem_center_iff.mp ((Subgroup.zpowers_le.mpr haZ) hz) h, mul_inv_cancel_right]
   refine eq_one_of_mem_autIn hAe haZ ha3 haB hbB hba hBA hB9 hDA hBDA hD3 hND hσ (hexp _ hσ) ?_
-  rw [Sec4.normalizerMonoidHom_apply_coe]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
   change h * b * h⁻¹ = b
   rw [← hwz, show h * (w * z) * h⁻¹ = (h * w * h⁻¹) * (h * z * h⁻¹) by group, hw', hz']
 

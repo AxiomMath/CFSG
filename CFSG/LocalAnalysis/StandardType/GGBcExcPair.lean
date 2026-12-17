@@ -85,10 +85,10 @@ private theorem bcxp_orbit_not_BC {T : GGKacType} {tw : Bool} {p n d : ℕ} {D :
     {o : GGKacOrbit} (hraw : D ∈ k0RawDatums (k0DiagOf T) tw p n d)
     (ho : o ∈ D.orbits) (hcheck : bcxpTypeCheck T tw d) :
     o.lab.tag ≠ .B ∧ o.lab.tag ≠ .C := by
-  obtain ⟨s, base, a0, a, rho, hs, hbase, ha0, -, ha, -, hrho, hDdef⟩ := ggKacShRawClass hraw
+  obtain ⟨s, base, a0, a, rho, hs, hbase, ha0, -, ha, -, hrho, hDdef⟩ := k0patRawClass hraw
   rw [hDdef] at ho
   obtain ⟨x, hx, ho_eq⟩ := ggKacSh_orbit_mem_shapes ho
-  have hlen := ggKacShVecs_length _ _ _ hs
+  have hlen := k0patVecs_length _ _ _ hs
   have hs' : ggKacShIndicator s ∈ ggKacSupports (k0DiagOf T).marks.length := by
     rw [← hlen]; exact ggKacShIndicator_supports s
   have hshape : ggKacShShapes (k0DiagOf T) (ggKacShIndicator s) rho d =
@@ -107,10 +107,10 @@ private theorem bcxp_orbit_F4_eq {p n d : ℕ} {D : GGKacDatum} {o : GGKacOrbit}
     (hraw : D ∈ k0RawDatums (k0DiagOf .F4) false p n d)
     (ho : o ∈ D.orbits) (hBC : o.lab.tag = .B ∨ o.lab.tag = .C) (h3 : 3 ≤ o.lab.rank) :
     o.lab = ⟨.C, 3, n⟩ := by
-  obtain ⟨s, base, a0, a, rho, hs, hbase, ha0, -, ha, -, hrho, hDdef⟩ := ggKacShRawClass hraw
+  obtain ⟨s, base, a0, a, rho, hs, hbase, ha0, -, ha, -, hrho, hDdef⟩ := k0patRawClass hraw
   rw [hDdef] at ho
   obtain ⟨x, hx, ho_eq⟩ := ggKacSh_orbit_mem_shapes ho
-  have hlen : s.length = 5 := by simpa [k0DiagOf, k0F4Diag] using ggKacShVecs_length _ _ _ hs
+  have hlen : s.length = 5 := by simpa [k0DiagOf, k0F4Diag] using k0patVecs_length _ _ _ hs
   have hs' : ggKacShIndicator s ∈ ggKacSupports 5 := by
     rw [← hlen]; exact ggKacShIndicator_supports s
   have hshape : ggKacShShapes (k0DiagOf .F4) (ggKacShIndicator s) rho d =
@@ -153,7 +153,7 @@ private theorem bcxp_orbit_F4_eq {p n d : ℕ} {D : GGKacDatum} {o : GGKacOrbit}
       have hs3 : s.getD 3 0 = 0 :=
         (ggKacShIndicator_zero s 3).mp (hsub 3 (by rw [hc0123]; simp))
       have hsum : 2 * s.getD 4 0 = p := by
-        have h := ggKacShVecs_sum (k0DiagOf .F4).marks p s hs
+        have h := k0patVecs_sum (k0DiagOf .F4).marks p s hs
         change (∑ i : Fin 5, [1, 2, 3, 4, 2].getD (i : ℕ) 0 * s.getD (i : ℕ) 0) = p at h
         rw [Fin.sum_univ_five] at h
         simp only [Fin.val_zero, Fin.val_one] at h
@@ -256,7 +256,7 @@ theorem ggBcExcPairRK_holds
       subst htag
       rfl
     obtain ⟨rfl, rfl⟩ := Option.some.inj (hty.symm.trans hty')
-    have hraw0 := ggKacSh_mem_rawDatums hDmem hbranch
+    have hraw0 := k0pat_mem_rawDatums hDmem hbranch
     by_cases h1 : p ∣ 2 ^ labX.n - 1
     · have hraw1 : D ∈ k0RawDatums (k0DiagOf .E6) false p labX.n 1 := by
         simpa only [ite_eq_left h1] using hraw0
@@ -271,7 +271,7 @@ theorem ggBcExcPairRK_holds
       subst htag
       rfl
     obtain ⟨rfl, rfl⟩ := Option.some.inj (hty.symm.trans hty')
-    have hraw0 := ggKacSh_mem_rawDatums hDmem hbranch
+    have hraw0 := k0pat_mem_rawDatums hDmem hbranch
     by_cases h1 : p ∣ 2 ^ labX.n - 1
     · have hraw1 : D ∈ k0RawDatums (k0DiagOf .E6) true p labX.n 1 := by
         simpa only [ite_eq_left h1] using hraw0
@@ -286,7 +286,7 @@ theorem ggBcExcPairRK_holds
       subst htag
       rfl
     obtain ⟨rfl, rfl⟩ := Option.some.inj (hty.symm.trans hty')
-    have hraw0 := ggKacSh_mem_rawDatums hDmem hbranch
+    have hraw0 := k0pat_mem_rawDatums hDmem hbranch
     by_cases h1 : p ∣ 2 ^ labX.n - 1
     · have hraw1 : D ∈ k0RawDatums (k0DiagOf .E7) false p labX.n 1 := by
         simpa only [ite_eq_left h1] using hraw0
@@ -301,7 +301,7 @@ theorem ggBcExcPairRK_holds
       subst htag
       rfl
     obtain ⟨rfl, rfl⟩ := Option.some.inj (hty.symm.trans hty')
-    have hraw0 := ggKacSh_mem_rawDatums hDmem hbranch
+    have hraw0 := k0pat_mem_rawDatums hDmem hbranch
     by_cases h1 : p ∣ 2 ^ labX.n - 1
     · have hraw1 : D ∈ k0RawDatums (k0DiagOf .E8) false p labX.n 1 := by
         simpa only [ite_eq_left h1] using hraw0
@@ -316,7 +316,7 @@ theorem ggBcExcPairRK_holds
       subst htag
       rfl
     obtain ⟨rfl, rfl⟩ := Option.some.inj (hty.symm.trans hty')
-    have hraw0 := ggKacSh_mem_rawDatums hDmem hbranch
+    have hraw0 := k0pat_mem_rawDatums hDmem hbranch
     by_cases h1 : p ∣ 2 ^ labX.n - 1
     · have hraw1 : D ∈ k0RawDatums (k0DiagOf .F4) false p labX.n 1 := by
         simpa only [ite_eq_left h1] using hraw0

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepD
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.ZvSupInf
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.CommVnQv
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -209,62 +210,18 @@ end CritPath
 section Types
 
 omit [Finite G] in
-theorem mem_nbrs_comm {δ μ : Geo H M} (h : μ ∈ nbrs δ) : δ ∈ nbrs μ :=
-  (show (graph (H ⊔ M) H M).Adj δ μ from h).symm
-
-omit [Finite G] in
-theorem vtype_false_of_mem_nbrs_true {δ μ : Geo H M} (h : μ ∈ nbrs δ) (hδ : vtype δ = true) :
-    vtype μ = false := by
-  have := vtype_ne_of_adj (show (graph (H ⊔ M) H M).Adj δ μ from h)
-  cases hμ : vtype μ
-  · rfl
-  · exact absurd (hδ.trans hμ.symm) this
-
-omit [Finite G] in
-theorem vtype_true_of_mem_nbrs_false {δ μ : Geo H M} (h : μ ∈ nbrs δ) (hδ : vtype δ = false) :
-    vtype μ = true := by
-  have := vtype_ne_of_adj (show (graph (H ⊔ M) H M).Adj δ μ from h)
-  cases hμ : vtype μ
-  · exact absurd (hδ.trans hμ.symm) this
-  · rfl
-
-omit [Finite G] in
 theorem Zv_le_Qv_of_dist_lt_bMin {δ μ : Geo H M} (h : dist δ μ < bMin H M) : Zv δ ≤ Qv μ :=
   Zv_le_Qv_of_dist_lt (h.trans_le (bMin_le_bAt δ))
 
-theorem Zv_le_stab_of_dist_le_bMin (hA : F53Amalgam H M S) {δ μ : Geo H M}
-    (h : dist δ μ ≤ bMin H M) : Zv δ ≤ stab μ :=
-  Zv_le_stab_of_dist_le hA (h.trans (bMin_le_bAt δ))
-
-theorem exists_mem_nbrs_ne (hA : F53Amalgam H M S) (δ : Geo H M) {ν : Geo H M} (hν : ν ∈ nbrs δ) :
-    ∃ μ ∈ nbrs δ, μ ≠ ν := by
-  have h : 1 < Nat.card (nbrs δ) := by
-    cases hv : vtype δ
-    · rw [card_nbrs_false hA hv]; norm_num
-    · rw [card_nbrs_true hA hv]; norm_num
-  have : Finite (nbrs δ) := Nat.finite_of_card_ne_zero (by omega)
-  have : Nontrivial (nbrs δ) := Finite.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨⟨μ, hμ⟩, hne⟩ := exists_ne (⟨ν, hν⟩ : nbrs δ)
-  exact ⟨μ, hμ, fun h => hne (Subtype.ext h)⟩
-
-omit [Finite G] in
-theorem exists_unique_ne_one {Z : Subgroup G} (h : Nat.card Z = 2) :
-    ∃ z : G, z ∈ Z ∧ z ≠ 1 ∧ ∀ x ∈ Z, x = 1 ∨ x = z := by
-  obtain ⟨z, hz, hu⟩ := (Nat.card_eq_two_iff' (1 : Z)).mp h
-  refine ⟨z.1, z.2, fun h1 => hz (Subtype.ext h1), fun x hx => ?_⟩
-  by_cases hx1 : x = 1
-  · exact Or.inl hx1
-  · exact Or.inr (congrArg Subtype.val (hu ⟨x, hx⟩ (fun h1 => hx1 (congrArg Subtype.val h1))))
-
 open Classical in
 @[expose] noncomputable def zgen (ν : Geo H M) : G :=
-  if h : Nat.card (Zv ν) = 2 then (exists_unique_ne_one h).choose else 1
+  if h : Nat.card (Zv ν) = 2 then (exists_gen_of_card_two h).choose else 1
 
 theorem zgen_spec {ν : Geo H M} (h : Nat.card (Zv ν) = 2) :
     zgen ν ∈ Zv ν ∧ zgen ν ≠ 1 ∧ ∀ x ∈ Zv ν, x = 1 ∨ x = zgen ν := by
   unfold zgen
   simp only [h, ↓reduceDIte]
-  exact (exists_unique_ne_one h).choose_spec
+  exact (exists_gen_of_card_two h).choose_spec
 
 theorem comm_Zv_eq_bot_of_le_Qv (hA : F53Amalgam H M S) {K : Subgroup G} {x : Geo H M}
     (h : K ≤ Qv x) : ⁅K, Zv x⁆ = ⊥ := by
@@ -289,17 +246,6 @@ theorem exists_third_mem_nbrs (hA : F53Amalgam H M S) {α β δ : Geo H M} (hα 
   rw [Set.ncard_pair hβδ] at h2
   omega
 
-theorem eq_of_three_mem_nbrs (hA : F53Amalgam H M S) {α β δ ε : Geo H M} (hα : vtype α = true)
-    (hβδ : β ≠ δ) (hβε : β ≠ ε) (hδε : δ ≠ ε) (hβ : β ∈ nbrs α) (hδ : δ ∈ nbrs α)
-    (hε : ε ∈ nbrs α) : nbrs α = {β, δ, ε} := by
-  have h := card_nbrs_true hA hα
-  rw [Nat.card_coe_set_eq] at h
-  symm
-  refine Set.eq_of_subset_of_ncard_le ?_ ?_ (Set.toFinite _)
-  · intro x hx
-    rcases hx with rfl | rfl | rfl <;> assumption
-  · rw [h, Set.ncard_eq_three.mpr ⟨β, δ, ε, hβδ, hβε, hδε, rfl⟩]
-
 theorem mem_Qv_of_fixes_two_nbrs (hA : F53Amalgam H M S) {δ γ ε : Geo H M} (hδ : vtype δ = true)
     (hγ : γ ∈ nbrs δ) (hε : ε ∈ nbrs δ) (hne : γ ≠ ε) {x : G} (hxδ : x ∈ stab δ)
     (hxγ : x ∈ stab γ) (hxε : x ∈ stab ε) : x ∈ Qv δ := by
@@ -308,7 +254,7 @@ theorem mem_Qv_of_fixes_two_nbrs (hA : F53Amalgam H M S) {δ γ ε : Geo H M} (h
   intro μ hμ
   refine ⟨hxδ, ?_⟩
   obtain ⟨η, hη, hηγ, hηε⟩ := exists_third_mem_nbrs hA hδ hne
-  have hn := eq_of_three_mem_nbrs hA hδ hne hηγ.symm hηε.symm hγ hε hη
+  have hn := F53B3.eq_of_three_nbrs hA hδ hne hηγ.symm hηε.symm hγ hε hη
   let g : ↥(H ⊔ M) := ⟨x, stab_le δ hxδ⟩
   have hgγ : g • γ = γ := smul_eq_of_mem_stab hxγ
   have hgε : g • ε = ε := smul_eq_of_mem_stab hxε
@@ -396,7 +342,7 @@ theorem hb2 : 2 ≤ bMin H M := by have := C.hb6; omega
 
 theorem hb3 : 3 ≤ bMin H M := by have := C.hb6; omega
 
-theorem vtype_beta : vtype β = false := vtype_false_of_mem_nbrs_true C.hc.adj C.hv
+theorem vtype_beta : vtype β = false := F53B3.vtype_nbr_of_true C.hc.adj C.hv
 
 theorem vtype_alpha' : vtype α' = true := by
   have heven' : Even (dist α α') := by rw [C.hc.dist_eq]; exact C.heven
@@ -452,7 +398,7 @@ theorem exists_partner {ℓ : Geo H M} (hℓ : vtype ℓ = true) :
 
 theorem centerOf_eq_bot {ℓ : Geo H M} (hℓ : vtype ℓ = true) : centerOf (stab ℓ) = ⊥ := by
   obtain ⟨e, he⟩ := exists_adj ℓ
-  have hv := vtype_false_of_mem_nbrs_true (show e ∈ nbrs ℓ from he) hℓ
+  have hv := F53B3.vtype_nbr_of_true (show e ∈ nbrs ℓ from he) hℓ
   exact centerOf_eq_bot_of_Zv_central C.hA (show ℓ ∈ nbrs e from he.symm) (C.Zv_le_center hv)
 
 theorem Nv_eq_bot {ℓ : Geo H M} (hℓ : vtype ℓ = true) : Nv ℓ = ⊥ := by
@@ -472,7 +418,7 @@ theorem card_Zv_true {ℓ : Geo H M} (hℓ : vtype ℓ = true) : Nat.card (Zv �
 
 theorem card_Zv_false {ν : Geo H M} (hν : vtype ν = false) : Nat.card (Zv ν) = 2 := by
   obtain ⟨ℓ, hℓ⟩ := exists_adj ν
-  have hvℓ : vtype ℓ = true := vtype_true_of_mem_nbrs_false (show ℓ ∈ nbrs ν from hℓ) hν
+  have hvℓ : vtype ℓ = true := tabE_vtype_of_adj_false (show ℓ ∈ nbrs ν from hℓ) hν
   have h := OrdinaryProofs.card_Zv_eq_sq C.hA hvℓ hℓ.symm (C.Zv_le_center hν)
   rw [C.card_Zv_true hvℓ] at h
   have h2 : Nat.card (Zv ν) ^ 2 = 2 ^ 2 := by omega
@@ -480,7 +426,7 @@ theorem card_Zv_false {ν : Geo H M} (hν : vtype ν = false) : Nat.card (Zv ν)
 
 theorem Zv_le_Zv_of_mem_nbrs {ℓ ν : Geo H M} (hℓ : vtype ℓ = true) (hν : ν ∈ nbrs ℓ) :
     Zv ν ≤ Zv ℓ := by
-  have hvν := vtype_false_of_mem_nbrs_true hν hℓ
+  have hvν := F53B3.vtype_nbr_of_true hν hℓ
   rw [C.Zv_eq_omega hvν]
   have h := omegaOneCenter_le_Zv C.hA (show ℓ ∈ nbrs ν from (nbr_adj hν).symm)
   exact h.1.trans h.2.2
@@ -490,13 +436,13 @@ theorem Lv_eq_Zv {ℓ ν : Geo H M} (hℓ : vtype ℓ = true) (hν : ν ∈ nbrs
   have hbℓ := C.bAt_eq_of_true hℓ
   have h1 := Lv_le_Zv_inf C.hA C.h28 C.h113a C.hb2 hℓ hbℓ hd' hcd hν
   have h2 := card_Lv C.hA C.h28 C.h113a C.hb2 hℓ hbℓ hd' hcd hν
-  have h3 := C.card_Zv_false (vtype_false_of_mem_nbrs_true hν hℓ)
+  have h3 := C.card_Zv_false (F53B3.vtype_nbr_of_true hν hℓ)
   exact Subgroup.eq_of_le_of_card_ge (h1.trans inf_le_right) (by omega)
 
 theorem Zv_sup_eq_and_inf_eq_bot {ℓ ν ν' : Geo H M} (hℓ : vtype ℓ = true) (hν : ν ∈ nbrs ℓ)
     (hν' : ν' ∈ nbrs ℓ) (hne : ν ≠ ν') : Zv ν ⊔ Zv ν' = Zv ℓ ∧ Zv ν ⊓ Zv ν' = ⊥ :=
   OrdinaryProofs.Zv_sup_eq_and_inf_eq_bot C.hA hℓ (C.bAt_eq_of_true hℓ) hν hν' hne
-    (C.Zv_le_center (vtype_false_of_mem_nbrs_true hν hℓ))
+    (C.Zv_le_center (F53B3.vtype_nbr_of_true hν hℓ))
 
 theorem Zv_ne_of_mem_nbrs {ℓ ν ν' : Geo H M} (hℓ : vtype ℓ = true) (hν : ν ∈ nbrs ℓ)
     (hν' : ν' ∈ nbrs ℓ) (hne : ν ≠ ν') : Zv ν ≠ Zv ν' := by
@@ -509,7 +455,7 @@ theorem Vn_eq_Zv {ℓ : Geo H M} (hℓ : vtype ℓ = true) : Vn ℓ = Zv ℓ := 
   apply le_antisymm
   · exact iSup₂_le fun ν hν => C.Zv_le_Zv_of_mem_nbrs hℓ hν
   · obtain ⟨ν, hν⟩ := exists_adj ℓ
-    obtain ⟨ν', hν', hne⟩ := exists_mem_nbrs_ne C.hA ℓ (show ν ∈ nbrs ℓ from hν)
+    obtain ⟨ν', hν', hne⟩ := exists_nbr_ne C.hA ℓ (show ν ∈ nbrs ℓ from hν)
     rw [← (C.Zv_sup_eq_and_inf_eq_bot hℓ (show ν ∈ nbrs ℓ from hν) hν' hne.symm).1]
     exact sup_le (le_iSup₂_of_le (f := fun (μ : Geo H M) (_ : μ ∈ nbrs ℓ) => Zv μ) ν hν le_rfl)
       (le_iSup₂_of_le (f := fun (μ : Geo H M) (_ : μ ∈ nbrs ℓ) => Zv μ) ν' hν' le_rfl)
@@ -522,7 +468,7 @@ theorem comm_Vn_Qv_eq {ν : Geo H M} (hν : vtype ν = false) : ⁅Vn ν, Qv ν�
   · exact OrdinaryProofs.commutator_Vn_Qv_le C.hA hν (C.Zv_le_center hν)
   · obtain ⟨ℓ, hℓ⟩ := exists_adj ν
     have hℓn : ℓ ∈ nbrs ν := hℓ
-    have hvℓ := vtype_true_of_mem_nbrs_false hℓn hν
+    have hvℓ := tabE_vtype_of_adj_false hℓn hν
     have := C.Lv_eq_Zv hvℓ (show ν ∈ nbrs ℓ from hℓ.symm)
     rw [← this]
     exact Subgroup.commutator_mono (Zv_le_Vn_of_mem_nbrs hℓn) le_rfl
@@ -562,7 +508,7 @@ theorem comm_Wv_Zv_nbr {α β : Geo H M} (hβ : β ∈ nbrs α) : ⁅Wv α, Zv �
 theorem Vn_le_Wv {α ℓ : Geo H M} (hα : vtype α = true) (hℓ : vtype ℓ = true)
     (h : dist α ℓ ≤ 2) : Vn ℓ ≤ Wv α := by
   refine iSup₂_le fun ν hν => ?_
-  have hvν := vtype_false_of_mem_nbrs_true hν hℓ
+  have hvν := F53B3.vtype_nbr_of_true hν hℓ
   have h1 : dist ℓ ν = 1 := dist_eq_one_iff_adj.mpr hν
   have h2 := dist_triangle (G₀ := H ⊔ M) (G₁ := H) (G₂ := M) rfl α ℓ ν
   exact Zv_le_Wv hvν (dist_eq_one_or_three C.hA hα hvν (by omega))
@@ -573,9 +519,9 @@ theorem Zv_le_Wv_of_true {α : Geo H M} (hα : vtype α = true) : Zv α ≤ Wv �
 
 theorem Vn_le_Wv_of_mem_nbrs {α β : Geo H M} (hα : vtype α = true) (hβ : β ∈ nbrs α) :
     Vn β ≤ Wv α := by
-  have hvβ := vtype_false_of_mem_nbrs_true hβ hα
+  have hvβ := F53B3.vtype_nbr_of_true hβ hα
   refine iSup₂_le fun μ hμ => ?_
-  have hvμ := vtype_true_of_mem_nbrs_false hμ hvβ
+  have hvμ := tabE_vtype_of_adj_false hμ hvβ
   rw [← C.Vn_eq_Zv hvμ]
   have h1 : dist α β = 1 := dist_eq_one_iff_adj.mpr hβ
   have h2 : dist β μ = 1 := dist_eq_one_iff_adj.mpr hμ
@@ -590,18 +536,18 @@ theorem Wv_eq_iSup_Vn {α : Geo H M} (hα : vtype α = true) :
     have key : ∃ ℓ : Geo H M, vtype ℓ = true ∧ dist α ℓ = 2 ∧ ν ∈ nbrs ℓ := by
       rcases hd with hd | hd
       · have hαν : α ∈ nbrs ν := (dist_eq_one_iff_adj.mp hd).symm
-        obtain ⟨ℓ, hℓ, hne⟩ := exists_mem_nbrs_ne C.hA ν hαν
-        have hvℓ := vtype_true_of_mem_nbrs_false hℓ hν
+        obtain ⟨ℓ, hℓ, hne⟩ := exists_nbr_ne C.hA ν hαν
+        have hvℓ := tabE_vtype_of_adj_false hℓ hν
         have h1 : dist ν ℓ = 1 := dist_eq_one_iff_adj.mpr hℓ
         have h2 := dist_triangle (G₀ := H ⊔ M) (G₁ := H) (G₂ := M) rfl α ν ℓ
         have hev : Even (dist α ℓ) := (vtype_eq_iff_even_dist hgen α ℓ).mp (by rw [hα, hvℓ])
         have h0 : dist α ℓ ≠ 0 := fun h0 =>
           hne ((CosetGeom.dist_eq_zero_iff hgen).mp h0).symm
-        refine ⟨ℓ, hvℓ, ?_, mem_nbrs_comm hℓ⟩
+        refine ⟨ℓ, hvℓ, ?_, S42B1.nbrs_symm hℓ⟩
         obtain ⟨k, hk⟩ := hev
         omega
       · obtain ⟨ℓ, hℓ, hdℓ⟩ := exists_adj_dist_eq hgen (α := α) (δ := ν) (d := 2) hd
-        have hvℓ := vtype_true_of_mem_nbrs_false (show ℓ ∈ nbrs ν from hℓ) hν
+        have hvℓ := tabE_vtype_of_adj_false (show ℓ ∈ nbrs ν from hℓ) hν
         exact ⟨ℓ, hvℓ, hdℓ, hℓ.symm⟩
     obtain ⟨ℓ, hvℓ, hdℓ, hνℓ⟩ := key
     exact (Zv_le_Vn_of_mem_nbrs hνℓ).trans
@@ -650,7 +596,7 @@ theorem comm_eq_Zv_beta : ⁅Zv α, Zv α'⁆ = Zv β := by
 
 theorem critData_symm (P : CritPath α β α') : IsCritData α' P.γ α := by
   have hb := C.hb6
-  refine ⟨mem_nbrs_comm (P.γ_adj (by omega)), C.bAt_eq_of_true C.vtype_alpha', ?_, ?_,
+  refine ⟨S42B1.nbrs_symm (P.γ_adj (by omega)), C.bAt_eq_of_true C.vtype_alpha', ?_, ?_,
     not_le_Qv_of_comm_ne C.hA C.hcomm⟩
   · rw [CosetGeom.dist_comm]; exact C.hc.dist_eq
   · rw [CosetGeom.dist_comm, P.dist_start_γ (by omega)]; omega
@@ -663,7 +609,7 @@ theorem comm_eq_Zv_γ (P : CritPath α β α') : ⁅Zv α, Zv α'⁆ = Zv P.γ :
   obtain ⟨hq, -⟩ := comm_eq_line C.hA C.h28 C.h113a C.hb2 C.vtype_alpha'
     (C.bAt_eq_of_true C.vtype_alpha') hd' hcomm' (C.critData_symm P)
   rw [Subgroup.commutator_comm, hq]
-  exact C.Lv_eq_Zv C.vtype_alpha' (mem_nbrs_comm (P.γ_adj (by omega)))
+  exact C.Lv_eq_Zv C.vtype_alpha' (S42B1.nbrs_symm (P.γ_adj (by omega)))
 
 theorem Zv_beta_eq_Zv_γ (P : CritPath α β α') : Zv β = Zv P.γ := by
   rw [← C.comm_eq_Zv_beta, C.comm_eq_Zv_γ P]

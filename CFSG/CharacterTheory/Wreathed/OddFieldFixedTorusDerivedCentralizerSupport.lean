@@ -48,6 +48,10 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Data.Nat.PadicValNat
+public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -275,28 +279,9 @@ theorem torusToUnits_bijective (h2 : (2 : L) ≠ 0) (i : L) (hi : i * i = -1) :
   field_simp
   ring
 
-theorem ringChar_ne_two (h2 : (2 : L) ≠ 0) : ringChar L ≠ 2 := by
-  intro h
-  apply h2
-  have := ringChar.Nat.cast_ringChar (R := L)
-  rw [h] at this
-  exact_mod_cast this
-
 theorem torus_card_split [Finite L] (h2 : (2 : L) ≠ 0) (i : L) (hi : i * i = -1) :
     Nat.card (torus L) = Nat.card L - 1 := by
   rw [Nat.card_congr (Equiv.ofBijective _ (torusToUnits_bijective h2 i hi)), Nat.card_units]
-
-theorem exists_sq_add_sq [Finite L] (h2 : (2 : L) ≠ 0) (c : L) :
-    ∃ a b : L, a ^ 2 + b ^ 2 = c := by
-  have : Fintype L := Fintype.ofFinite L
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic
-    (f := Polynomial.X ^ 2) (g := Polynomial.X ^ 2 - Polynomial.C c)
-    (Polynomial.degree_X_pow 2) (Polynomial.degree_X_pow_sub_C (by decide) c)
-    (FiniteField.odd_card_of_char_ne_two (ringChar_ne_two h2))
-  refine ⟨a, b, ?_⟩
-  simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_sub,
-    Polynomial.eval_C] at hab
-  linear_combination hab
 
 theorem torus_card_nonsplit [Finite L] (h2 : (2 : L) ≠ 0) (hsq : ¬ IsSquare (-1 : L)) :
     Nat.card (torus L) = Nat.card L + 1 := by
@@ -306,7 +291,7 @@ theorem torus_card_nonsplit [Finite L] (h2 : (2 : L) ≠ 0) (hsq : ¬ IsSquare (
   let normU : (QuadraticAlgebra L (-1) 0)ˣ →* Lˣ := Units.map QuadraticAlgebra.norm
   have hsurj : Function.Surjective normU := by
     intro c
-    obtain ⟨a, b, hab⟩ := exists_sq_add_sq h2 (c : L)
+    obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq h2 (c : L)
     have hz : (⟨a, b⟩ : QuadraticAlgebra L (-1) 0) ≠ 0 := by
       intro h
       apply c.ne_zero
@@ -853,13 +838,6 @@ theorem padicValInt_pow_sub_eps {x : ℤ} {e : ℕ} (ε : ℤ) (hε : ε = 1 ∨
     exact one_ne_zero h0
   have hS0 : S ≠ 0 := fun h => hS (h ▸ dvd_zero _)
   rw [← hgeom, padicValInt.mul hS0 hne, padicValInt.eq_zero_of_not_dvd hS, zero_add]
-
-theorem padicValNat_two_pow_mul_odd {k h : ℕ} (hh : Odd h) : padicValNat 2 (2 ^ k * h) = k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hh.pos.ne',
-    Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd
-      (fun h2 => (Nat.not_even_iff_odd.mpr hh) (even_iff_two_dvd.mpr h2)), add_zero]
 
 theorem sq_lt_of_three_le {r : ℤ} {e : ℕ} {m : ℤ} (ε : ℤ) (hε : ε = 1 ∨ ε = -1) (hr : 3 ≤ r)
     (he : 3 ≤ e) (hm : 4 ≤ m) : (r - ε) ^ 2 < m * (r ^ e - ε) := by

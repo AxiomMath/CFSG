@@ -10,6 +10,7 @@ import CFSG.Sporadic.J4.QTRankInvProof
 import CFSG.Sporadic.Schreier.J4SOutOdd
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupBridge
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -53,16 +54,6 @@ private theorem twoWitness_of_constrained {G : Type} [Group G] {p : ℕ} (hp : p
     have h2 : orderOf u ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
     rw [hu] at h2
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h2))
-
-private theorem conj_pow_eq_pow_pow_aux {G : Type*} [Group G] {a z : G} {m : ℕ}
-    (h : a * z * a⁻¹ = z ^ m) (n : ℕ) : a ^ n * z * (a ^ n)⁻¹ = z ^ (m ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h1 : a ^ (n + 1) * z * (a ^ (n + 1))⁻¹ = a ^ n * (a * z * a⁻¹) * (a ^ n)⁻¹ := by
-      rw [pow_succ']
-      group
-    rw [h1, h, ← conj_pow, ih, ← pow_mul, pow_succ]
 
 private theorem zin_le_aux {K : Type} [Group K] (S : Subgroup K) : Zin S ≤ S := by
   rintro _ ⟨⟨y, hy⟩, -, rfl⟩
@@ -110,7 +101,7 @@ theorem j4_exists_involution_commuting_qz :
       (by simpa using h)
     simp at h'
   · have h1 : nrm₂ ^ 20 * qz * (nrm₂ ^ 20)⁻¹ = qz ^ (2 ^ 20) :=
-      @conj_pow_eq_pow_pow_aux J (Subgroup.toGroup J) nrm₂ qz 2 nrm₂_qz 20
+      @conj_pow_eq J (Subgroup.toGroup J) nrm₂ qz 2 nrm₂_qz 20
     have h2 : qz ^ (2 ^ 20) = qz := by
       rw [← pow_mod_orderOf, orderOf_qz]
       norm_num

@@ -6,6 +6,7 @@ public import CFSG.GF2Type.Smith1979.CharTwoLift
 public import CFSG.GF2Type.Smith1979.IdxFourHSyl
 public import CFSG.GF2Type.Smith1979.W4O83Local
 public import CFSG.LargeExtraspecial.S4Three
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,16 +19,11 @@ open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.Open
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conj_mem_Qa_of_commute (S : Setting G) {g m x : G}
-    (hm : m * (g * S.z * g⁻¹) = (g * S.z * g⁻¹) * m) (hx : x ∈ S.Qa g) : m * x * m⁻¹ ∈ S.Qa g :=
-  (S.conjBy g).conj_mem_QG (mem_centralizer_singleton_iff.mpr hm) hx
-
 theorem hasLbar_cl_conj_z (S : Setting G) (hw : S.width = 6) {g : G} (H : S4.Hyp4 S g)
     (C : S4.Cons311 S g) : HasLbar S (S.cl (g * S.z * g⁻¹)) := by
   have haQ := H.conj_mem
   have hne := H.conj_ne
-  have ha1 : g * S.z * g⁻¹ ≠ 1 := S4.conj_z_ne_one S g
+  have ha1 : g * S.z * g⁻¹ ≠ 1 := Setting.s12_conj_z_ne_one S g
   refine ⟨S.Lbar g, fun s hs => ⟨S.Lbar_le_Mbar g hs, ?_⟩, fun s hs p hp => ?_, ?_, ?_⟩
   · have hmem : S.cl (g * S.z * g⁻¹) ∈ S4.fixSub S (S.Lbar g) := by
       rw [H.fixSub_eq]
@@ -37,7 +33,7 @@ theorem hasLbar_cl_conj_z (S : Setting G) (hw : S.width = 6) {g : G} (H : S4.Hyp
     obtain ⟨y, hyL, rfl⟩ := S.mem_Lbar_iff.mp hp
     refine S.mem_Lbar_iff.mpr ⟨m * y * m⁻¹, ⟨?_, (m * y * m⁻¹).2⟩, by
       rw [map_mul, map_mul, map_inv]⟩
-    exact conj_mem_Qa_of_commute S hma hyL.1
+    exact Setting.conj_mem_Qa_of_commute_asc S hma hyL.1
   · have := S.isElementaryAbelian_Lbar haQ
     exact CFSG.IsElementaryAbelian.isPGroup 2 _
   · rw [C.card_Lbar, hw]
@@ -50,7 +46,7 @@ theorem false_of_charTwoFacts [IsSimpleGroup G] (hchar : IsCharTwoType G)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have haQ : g * S.z * g⁻¹ ∈ S.QG := H.conj_mem
   have hne : g * S.z * g⁻¹ ≠ S.z := H.conj_ne
-  have ha1 : g * S.z * g⁻¹ ≠ 1 := S4.conj_z_ne_one S g
+  have ha1 : g * S.z * g⁻¹ ≠ 1 := Setting.s12_conj_z_ne_one S g
   set a : G := g * S.z * g⁻¹ with ha
   set T : Setting G := S.conjBy g with hT
   have hTz : T.z = a := rfl
@@ -68,7 +64,7 @@ theorem false_of_charTwoFacts [IsSimpleGroup G] (hchar : IsCharTwoType G)
     obtain ⟨m, hma, rfl⟩ := exists_centralizer_lift S haQ ha1 hne hs
     obtain ⟨v, hvV, hvQ, rfl⟩ := S.mem_clSub_iff.mp hu
     rw [S.ρ_cl m hvQ]
-    exact S.cl_mem_clSub ⟨S.conj_mem_QG m.2 hvQ, conj_mem_Qa_of_commute S hma hvV.2⟩
+    exact S.cl_mem_clSub ⟨S.conj_mem_QG m.2 hvQ, Setting.conj_mem_Qa_of_commute_asc S hma hvV.2⟩
       (S.conj_mem_QG m.2 hvQ)
   obtain ⟨w, hwU, hw0, hwq, hwL⟩ := hF.sub6 _ ha0 haq hLa _ hU6 haU hUinv
   obtain ⟨j, hjV, hjQ, rfl⟩ := S.mem_clSub_iff.mp hwU
@@ -93,7 +89,7 @@ theorem false_of_charTwoFacts [IsSimpleGroup G] (hchar : IsCharTwoType G)
     intro w' hw' hw'0 P hPs hPn hP2 hPc
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw'
     have hc : c = 1 := by
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with h0 | h0
+      rcases zmod2_cases c with h0 | h0
       · exact absurd (by rw [h0, zero_smul]) hw'0
       · exact h0
     rw [hc, one_smul] at hPs hPn
@@ -151,7 +147,7 @@ theorem false_of_charTwoFacts [IsSimpleGroup G] (hchar : IsCharTwoType G)
       exact (hy x ⟨hxQ, mem_centralizer_singleton_iff.mpr hxj'.symm⟩).symm
     rw [LinearMap.BilinForm.orthogonal_orthogonal T.q_nondegenerate T.polarBilin_isRefl] at hperp
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hperp
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with h0 | h0
+    rcases zmod2_cases c with h0 | h0
     · rw [h0, zero_smul] at hc
       rcases (T.cl_eq_zero_iff hyQ).mp hc.symm with h | h
       · exact Or.inl h

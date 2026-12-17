@@ -42,7 +42,7 @@ theorem oddCore_centralizer_eq_bot_of_twins [Finite G] [IsSimpleGroup G] {Ω : S
     rw [h]; group
   have hfix : ∀ x ∈ oddCoreOf C, conjSub x K = K ∧ conjSub x K' = K' := by
     intro x hx
-    have hodd := odd_orderOf_of_mem_oddCoreOf hx
+    have hodd := PhilipHall.Frame.TwinExact.odd_orderOf_of_mem_oddCoreOf hx
     have hmem : ∀ M ∈ Ω, IsUniqueInvolution M z → conjSub x M = K ∨ conjSub x M = K' := by
       intro M hM hMz
       have h1 := hMz.conj x
@@ -57,7 +57,7 @@ theorem oddCore_centralizer_eq_bot_of_twins [Finite G] [IsSimpleGroup G] {Ω : S
   have hPc : ∀ x ∈ oddCoreOf C, P ≤ Subgroup.centralizer ({x} : Set G) := by
     intro x hx
     obtain ⟨f1, f2⟩ := hfix x hx
-    have hodd := odd_orderOf_of_mem_oddCoreOf hx
+    have hodd := PhilipHall.Frame.TwinExact.odd_orderOf_of_mem_oddCoreOf hx
     have c1 : K ≤ Subgroup.centralizer ({x} : Set G) := fun m hm =>
       Subgroup.mem_centralizer_singleton_iff.mpr
         (commute_of_outer hMK (hex K hKΩ) hcomm ha haa hb hc f1 f2 (hxc x hx) hodd hm).symm

@@ -103,7 +103,7 @@ theorem cycleType_of_involution_11 {σ : Perm (Fin 11)} (h2 : σ ^ 2 = 1) (h1 : 
     rw [Multiset.sum_replicate]; simp [mul_comm]
   have hle : σ.cycleType.sum ≤ 11 := by
     rw [sum_cycleType]
-    have := Finset.card_le_univ σ.support
+    have := Finset.card_le_univ σ.supportFinset
     simpa using this
   have hne : σ.cycleType ≠ 0 := fun h => h1 (cycleType_eq_zero.mp h)
   have hk0 : Multiset.card σ.cycleType ≠ 0 := fun h => hne (Multiset.card_eq_zero.mp h)
@@ -120,7 +120,7 @@ theorem cycleType_of_involution_11 {σ : Perm (Fin 11)} (h2 : σ ^ 2 = 1) (h1 : 
 
 
 theorem cycleType_of_sq_eq_one_11 {σ : Perm (Fin 11)} (h2 : σ ^ 2 = 1) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 2) 2 := by
+    σ.cycleType = Multiset.replicate (σ.supportFinset.card / 2) 2 := by
   have hall : ∀ n ∈ σ.cycleType, n = 2 := by
     intro n hn
     have hd := dvd_of_mem_cycleType hn
@@ -130,7 +130,7 @@ theorem cycleType_of_sq_eq_one_11 {σ : Perm (Fin 11)} (h2 : σ ^ 2 = 1) :
     omega
   have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 :=
     Multiset.eq_replicate.mpr ⟨rfl, hall⟩
-  have hsum : σ.support.card = 2 * Multiset.card σ.cycleType := by
+  have hsum : σ.supportFinset.card = 2 * Multiset.card σ.cycleType := by
     rw [← sum_cycleType]
     conv_lhs => rw [hrep]
     rw [Multiset.sum_replicate]; simp [mul_comm]
@@ -140,13 +140,13 @@ theorem cycleType_of_sq_eq_one_11 {σ : Perm (Fin 11)} (h2 : σ ^ 2 = 1) :
 theorem cycleType_type22_of_card_11 {σ : Perm (Fin 11)} (h2 : σ ^ 2 = 1)
     (hs : (Finset.univ.filter fun i => σ i ≠ i).card = 4) : σ.cycleType = {2, 2} := by
   rw [cycleType_of_sq_eq_one_11 h2]
-  have : σ.support.card = 4 := hs
+  have : σ.supportFinset.card = 4 := hs
   rw [this]; rfl
 
 theorem cycleType_type2222_of_card_11 {σ : Perm (Fin 11)} (h2 : σ ^ 2 = 1)
     (hs : (Finset.univ.filter fun i => σ i ≠ i).card = 8) : σ.cycleType = {2, 2, 2, 2} := by
   rw [cycleType_of_sq_eq_one_11 h2]
-  have : σ.support.card = 8 := hs
+  have : σ.supportFinset.card = 8 := hs
   rw [this]; rfl
 
 theorem moorePerm_cycleType22_11 : ∀ j ∈ Finset.Icc 2 9, (moorePerm 11 j).cycleType = {2, 2} := by
@@ -189,7 +189,7 @@ theorem sign_of_type2222_11 {σ : Perm (Fin 11)} (h : σ.cycleType = {2, 2, 2, 2
 theorem exists_even_conj_type22_11 {σ τ : Perm (Fin 11)} (hσ : σ.cycleType = {2, 2})
     (hτ : τ.cycleType = {2, 2}) : ∃ g : Perm (Fin 11), sign g = 1 ∧ g * σ * g⁻¹ = τ := by
   have hc : IsConj σ τ := isConj_iff_cycleType_eq.mpr (hσ.trans hτ.symm)
-  have hs : σ.support.card + 2 ≤ Fintype.card (Fin 11) := by
+  have hs : σ.supportFinset.card + 2 ≤ Fintype.card (Fin 11) := by
     rw [← sum_cycleType, hσ]; simp
   obtain ⟨c, hc⟩ := isConj_iff.mp
     (alternatingGroup.isConj_of (σ := ⟨σ, (mem_alternatingGroup).mpr (sign_of_type22_11 hσ)⟩)
@@ -202,7 +202,7 @@ theorem exists_even_conj_type2222_11 {σ τ : Perm (Fin 11)} (hσ : σ.cycleType
     (hτ : τ.cycleType = {2, 2, 2, 2}) :
     ∃ g : Perm (Fin 11), sign g = 1 ∧ g * σ * g⁻¹ = τ := by
   have hc : IsConj σ τ := isConj_iff_cycleType_eq.mpr (hσ.trans hτ.symm)
-  have hs : σ.support.card + 2 ≤ Fintype.card (Fin 11) := by
+  have hs : σ.supportFinset.card + 2 ≤ Fintype.card (Fin 11) := by
     rw [← sum_cycleType, hσ]; simp
   obtain ⟨c, hc⟩ := isConj_iff.mp
     (alternatingGroup.isConj_of (σ := ⟨σ, (mem_alternatingGroup).mpr (sign_of_type2222_11 hσ)⟩)

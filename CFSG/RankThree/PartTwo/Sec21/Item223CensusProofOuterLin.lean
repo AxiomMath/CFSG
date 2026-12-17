@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofOuter
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofClassical
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,10 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 namespace Item223CensusProof
 
-theorem linearAutGroup_eq_range (n : ℕ) (K : Type) [Field K] :
-    linearAutGroup n K = (conjAut n K).range :=
-  CFSG.LocalAnalysis.ComponentInitial.LinearFlag.linearAutGroup_eq_range
-
 theorem isInnerAut_conjAut_of_det_eq_pow {n : ℕ} {K : Type} [Field K] (_hn : 1 ≤ n)
     {A : GL (Fin n) K} {u : Kˣ} (hu : Matrix.GeneralLinearGroup.det A = u ^ n) :
     IsInnerAut (conjAut n K A) :=
@@ -28,10 +26,6 @@ theorem eq_zpow_bezout {M : Type*} [CommGroup M] (x : M) {a b : ℤ} {m n : ℕ}
     (hab : a * m + b * n = 1) : x = (x ^ m) ^ a * (x ^ n) ^ b := by
   rw [← zpow_natCast x m, ← zpow_natCast x n, ← zpow_mul, ← zpow_mul, ← zpow_add,
     mul_comm (m : ℤ), mul_comm (n : ℤ), hab, zpow_one]
-
-theorem pow_zpow_comm {M : Type*} [Group M] (x : M) (n : ℕ) (a : ℤ) :
-    (x ^ n) ^ a = (x ^ a) ^ n := by
-  rw [← zpow_natCast x n, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
 
 theorem isCoprime_three_of_not_dvd {n : ℕ} (h : ¬ 3 ∣ n) : IsCoprime ((3 : ℕ) : ℤ) (n : ℤ) :=
   Nat.isCoprime_iff_coprime.mpr ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h)
@@ -55,7 +49,7 @@ theorem exists_eq_pow_of_pow_three_eq_pow {K : Type} [Field K] [Finite K] {n : �
 theorem isInnerAut_of_mem_linearAutGroup_of_pow_three {n : ℕ} {K : Type} [Field K] [Finite K]
     (hn : 3 ≤ n) (h3 : ¬ (3 ∣ n ∧ 3 ∣ Nat.card K - 1)) {τ : MulAut (projectiveSL n K)}
     (hτ : τ ∈ linearAutGroup n K) (hτ3 : τ ^ 3 = 1) : IsInnerAut τ := by
-  rw [linearAutGroup_eq_range] at hτ
+  rw [Sec19.linearAutGroup_eq_range_conjAut] at hτ
   obtain ⟨A, rfl⟩ := hτ
   obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one hn (A ^ 3) 1
     (by rw [map_one, mul_one, map_pow, hτ3])
@@ -129,7 +123,7 @@ theorem false_of_forall_mem {X A : Subgroup G} {M : Type*} [Group M]
   set ρ := φ.comp (Sec4.thetaAct hAN)
   have hρ : CFSG.Assembly.IsElemAbelian 3 ρ.range := by
     rw [MonoidHom.range_comp]
-    exact Sec4.isElemAbelian_map φ (Sec4.isElemAbelian_range_thetaAct hAN hAe)
+    exact LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ (Sec4.isElemAbelian_range_thetaAct hAN hAe)
   have h1 := hN ρ.range hρ (by
     rintro _ ⟨a, rfl⟩
     exact hmem a a.2)
@@ -146,20 +140,6 @@ theorem isInnerAut_inducedAutHom_of_not {X : Subgroup G} {M : Type*} [Group M]
     (hin : ¬ Sec4.InducesOuterTheta a X) : IsInnerAut (inducedAutHom X e ⟨a, ha⟩) := by
   by_contra hni
   exact hin ((not_isInnerAut_inducedAutHom_iff X e ha).mp hni)
-
-theorem three_ne_zero_of_dvd_card_sub_one {K : Type} [Field K] [Finite K]
-    (h : 3 ∣ Nat.card K - 1) : (3 : K) ≠ 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, -, f, hp, hK⟩ := FiniteField.card' K
-  rw [← Nat.card_eq_fintype_card] at hK
-  refine Sec4.three_ne_zero_of_card hp (fun hp3 => ?_) hK
-  subst hp3
-  rw [hK] at h
-  have h3 : 3 ∣ 3 ^ (f : ℕ) := dvd_pow_self 3 f.ne_zero
-  have h1 : 1 ≤ 3 ^ (f : ℕ) := Nat.one_le_pow _ _ (by norm_num)
-  have h5 : 3 ^ (f : ℕ) - 1 + 1 = 3 ^ (f : ℕ) := Nat.sub_add_cancel h1
-  have h4 := (Nat.dvd_add_right h).mp (h5 ▸ h3)
-  norm_num at h4
 
 theorem three_ne_zero_of_dvd_add_one {p f : ℕ} {K : Type} [Field K] (hK : UnitaryFieldData p f K)
     (h : 3 ∣ p ^ f + 1) : (3 : K) ≠ 0 := by
@@ -235,7 +215,7 @@ theorem outer223Linear_of (hHigh : Outer223High) (hCross : Outer223Cross) : Oute
       · have hK3 := three_ne_zero_of_dvd_card_sub_one h3.2
         refine false_of_forall_mem hAe hA81 hAN hAC
           ((descendAut 3 K).comp (MulAut.congr e).toMonoidHom)
-          (Sec4.descendAut_three_injective.comp (MulAut.congr e).injective) (linearAutGroup 3 K)
+          (Quasithin.F6.G22M12Ident.descendAut_injective_three.comp (MulAut.congr e).injective) (linearAutGroup 3 K)
           (fun F hF hFN => ?_) (fun a ha => ?_)
         · have h9 := Sec4.card_inf_linearAutGroup_three_le hK3 hF
           rwa [inf_eq_left.mpr hFN] at h9

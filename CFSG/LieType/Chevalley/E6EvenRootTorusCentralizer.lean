@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.E6EvenRootTorusLevi
 public import CFSG.LieType.Chevalley.ToralCentralizerQuotient
 public import CFSG.LieType.Chevalley.E6EvenRootTorus
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -53,18 +54,11 @@ theorem centCheck_of_isRoot
   obtain ⟨n, hn, rfl⟩ := (RootCertificate.isRoot_iff (Tag.rootCertificate_check _)).1 hβ
   exact centCheck n hn
 
-theorem prod_zpow_eq_zpow_sum {G ι : Type*} [CommGroup G] (a : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, a ^ f i = a ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, ih, zpow_add]
-
 theorem rootChar_cartan (l : Kˣ) (i : Fin TwistTag.E6.tag.rank)
     (α : Fin TwistTag.E6.tag.rank → ℤ) :
     rootChar (fun j => l ^ TwistTag.E6.tag.cartan i j) α = l ^ pairE6 i α := by
   simp only [rootChar, pairE6, ← zpow_mul]
-  exact prod_zpow_eq_zpow_sum _ _ _
+  exact prodZpowSum _ _ _
 
 theorem pairE6_eq_zero_of_rootChar_eq_one
     (h2 : (2 : K) = 0) {l : Kˣ} (hl : l ≠ 1)
@@ -86,7 +80,7 @@ theorem rootCharKernel_inter_closed {a : Fin TwistTag.E6.tag.rank → Kˣ}
   intro α hα β hβ m n hm hn hr
   refine ⟨⟨hr, ?_⟩, hScl α hα.2 β hβ.2 m n hm hn hr⟩
   rw [rootChar_add, ← Nat.cast_smul_eq_nsmul ℤ m α, ← Nat.cast_smul_eq_nsmul ℤ n β,
-    rootChar_zsmul, rootChar_zsmul, hα.1.2, hβ.1.2, one_zpow, one_zpow, one_mul]
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hα.1.2, hβ.1.2, one_zpow, one_zpow, one_mul]
 
 theorem mem_rootSpan_inter_of_mem_centralizer
     {a : Fin TwistTag.E6.tag.rank → Kˣ}
@@ -201,11 +195,6 @@ theorem pinnedX_single_mem
   rw [pinnedX_single]
   exact xUnit_mem_subsystemGroup hj 1
 
-theorem rootChar_single' (b : Fin TwistTag.E6.tag.rank → Kˣ) (j : Fin TwistTag.E6.tag.rank) :
-    rootChar b (Pi.single j 1) = b j := by
-  rw [rootChar, Finset.prod_eq_single j (fun i _ hi => by rw [Pi.single_eq_of_ne hi, zpow_zero])
-    (fun h => absurd (Finset.mem_univ j) h), Pi.single_eq_same, zpow_one]
-
 theorem mem_thetaRankOneGroup_of_torus
     (h2 : (2 : K) = 0) {t : ModGL TwistTag.E6.tag K}
     (ht : t ∈ torusGroup TwistTag.E6.tag K)
@@ -220,7 +209,7 @@ theorem mem_thetaRankOneGroup_of_torus
       rw [← rootDiagUnit_conj_pinnedX b (isRoot_single TwistTag.E6.tag j), ← hc,
         mul_inv_cancel_right]
     have e' := pinnedX_injective TwistTag.E6.tag K _ e
-    rw [mul_one, rootChar_single'] at e'
+    rw [mul_one, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.twE6CI_rootChar_single] at e'
     exact Units.ext e'
   have hbθ : b = Pi.mulSingle (e6Idx 1) (b (e6Idx 1)) := funext fun j => by
     by_cases hj : j = e6Idx 1
@@ -241,8 +230,8 @@ theorem sTheta_smul
     sTheta • v = E6GraphRootSL2.thetaWord.foldr (reflect TwistTag.E6.tag)
       (reflect TwistTag.E6.tag (e6Idx 0)
         (E6GraphRootSL2.thetaWord.reverse.foldr (reflect TwistTag.E6.tag) v)) := by
-  rw [mul_smul, mul_smul, ← CoxeterSystem.wordProd_reverse, wordProd_smul, simple_smul,
-    wordProd_smul]
+  rw [mul_smul, mul_smul, ← CoxeterSystem.wordProd_reverse, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', simple_smul,
+    HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 theorem sTheta_smul_single
     {j : Fin TwistTag.E6.tag.rank} (hj : j ≠ e6Idx 1) :
@@ -372,7 +361,7 @@ theorem mem_thetaRankOneGroup_of_mem_centralizer
         (torusRootChar h (w • Pi.single j 1) * 1) =
           pinnedX TwistTag.E6.tag K (Pi.single j 1) 1 := by
       rw [← conj_pinnedX_of_mem_torusGroup hh hroot,
-        ← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single TwistTag.E6.tag j)]
+        ← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single TwistTag.E6.tag j)]
       calc h * (canonicalRep (coxeterSystem TwistTag.E6.tag) K w *
             pinnedX TwistTag.E6.tag K (Pi.single j 1) 1 *
             (canonicalRep (coxeterSystem TwistTag.E6.tag) K w)⁻¹) * h⁻¹ =

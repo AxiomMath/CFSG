@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.F918C3
 public import CFSG.Quasithin.Background.A1aFStar
 public import CFSG.Quasithin.H13.Statements
 public import CFSG.Quasithin.Vol2.Ch5Statements
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -20,16 +24,9 @@ section Thompson
 variable {G : Type} [Group G]
 
 theorem omegaOneCenterOf_bot_eq : omegaOneCenterOf (⊥ : Subgroup G) = ⊥ :=
-  le_bot_iff.mp (omegaOneCenterOf_le ⊥)
+  le_bot_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le ⊥)
 
 variable [Finite G]
-
-theorem card_le_two_pow_pRank_of_le {E H : Subgroup G} (hEH : E ≤ H) (hE : IsElemAbelian 2 E) :
-    Nat.card E ≤ 2 ^ CFSG.Open.pRank 2 H := by
-  obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian H
-  have h := (isMaxElemAbelian_iff_corank_zero.mp hA₀).2.2
-  rw [pow_zero, mul_one] at h
-  exact h ▸ hA₀.2.2 E hEH hE
 
 theorem thompsonJi_eq_bot_of_le {P : Subgroup G} {j : ℕ} (hj : CFSG.Open.pRank 2 P ≤ j) :
     thompsonJi P j = ⊥ := by
@@ -53,7 +50,7 @@ theorem thompsonJi_eq_thompsonJk {P : Subgroup G} {j : ℕ} (hj : j < CFSG.Open.
     have hA₀c := (isMaxElemAbelian_iff_corank_zero.mp hA₀).2.2
     rw [pow_zero, mul_one] at hA₀c
     have hAc : 2 ^ CFSG.Open.pRank 2 P ≤ 2 ^ j * Nat.card A := hA₀c ▸ hA.2.2 A₀ hA₀.1 hA₀.2.1
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp (B2F.isPGroup_of_isElemAbelian hA.2.1)
+    obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp (G92.isPGroup_two_of_elem hA.2.1)
     have hkm : CFSG.Open.pRank 2 P - j ≤ k := by
       rw [hk, ← pow_add] at hAc
       have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hAc
@@ -69,29 +66,12 @@ theorem thompsonJi_eq_thompsonJk {P : Subgroup G} {j : ℕ} (hj : j < CFSG.Open.
       Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two hza hdvd
         (Subgroup.zpowers_le.mpr ha)
     have hK : IsElemAbelianCorank P j K :=
-      ⟨hKA.trans hA.1, B2F.isElemAbelian_mono hKA hA.2.1, by
+      ⟨hKA.trans hA.1, Fan86.Sigma3.elem_mono hKA hA.2.1, by
         rw [hKc, ← pow_add, Nat.sub_add_cancel hj.le]⟩
     exact le_iSup₂_of_le (f := fun A (_ : IsElemAbelianCorank P j A) => A) K hK le_rfl
       (haK (Subgroup.mem_zpowers a))
 
 end Thompson
-
-theorem pCore_two_quotient_eq_bot {H : Type*} [Group H] :
-    CFSG.pCore 2 (H ⧸ CFSG.pCore 2 H) = ⊥ := by
-  set Q := CFSG.pCore 2 H with hQ
-  set O := CFSG.pCore 2 (H ⧸ Q) with hO
-  set π := QuotientGroup.mk' Q with hπ
-  have hπs : Function.Surjective π := QuotientGroup.mk'_surjective Q
-  have hK : IsPGroup 2 ↥(O.comap π) := by
-    refine (CFSG.pCore_isPGroup (p := 2) (G := H ⧸ Q)).comap_of_ker_isPGroup π ?_
-    rw [hπ, QuotientGroup.ker_mk']
-    exact CFSG.pCore_isPGroup (p := 2) (G := H)
-  have hKn : (O.comap π).Normal := (inferInstance : O.Normal).comap π
-  have hKQ : O.comap π ≤ Q := le_sSup ⟨hKn, hK⟩
-  rw [eq_bot_iff]
-  calc O = (O.comap π).map π := (Subgroup.map_comap_eq_self_of_surjective hπs O).symm
-    _ ≤ Q.map π := Subgroup.map_mono hKQ
-    _ = ⊥ := QuotientGroup.map_mk'_self Q
 
 theorem mk_pCore_eq_one_iff {Γ : Type*} [Group Γ] (X : Subgroup Γ) (y : ↥X) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥X) y = 1 ↔ (y : Γ) ∈ pCoreOf 2 X := by
@@ -120,7 +100,7 @@ theorem exists_section_of_odd {Γ : Type} [Group Γ] [Finite Γ] {X Q E : Subgro
     | zero => exact hXE
     | succ n ih =>
       rw [hserS]
-      exact F9.le_normalizer_commutator_of_le ih hXQ
+      exact LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator ih hXQ
   have hle : ∀ n, ser (n + 1) ≤ ser n := fun n => by
     rw [hserS, Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_right.mp (hQX.trans (hN n))
@@ -244,7 +224,7 @@ theorem commutator_mem_and_sq_mem {Γ : Type} [Group Γ] [Finite Γ] {X C : Subg
   have hΩn : Ω.Normal := ⟨fun y hy g => ⟨hCsn.conj_mem y hy.1 g, by
     rw [conj_pow, hy.2, mul_one, mul_inv_cancel]⟩⟩
   have hΩ2 : IsPGroup 2 Ω := fun y => ⟨1, Subtype.ext (by simpa using y.2.2)⟩
-  have hO : CFSG.pCore 2 (O2Q X) = ⊥ := pCore_two_quotient_eq_bot
+  have hO : CFSG.pCore 2 (O2Q X) = ⊥ := P1469Two.pCore_two_quotient_eq_bot'
   have hΩQ : Ω ≤ CFSG.pCore 2 (O2Q X) := le_sSup ⟨hΩn, hΩ2⟩
   rw [hO] at hΩQ
   refine ⟨fun c₁ hc₁ c₂ hc₂ => ?_, fun a ha ha2 => ?_⟩
@@ -276,7 +256,7 @@ theorem omegaOneCenterOf_thompsonJk_le {Γ : Type} [Group Γ] [Finite Γ] {X P A
   have hXW : X ≤ Subgroup.normalizer (W : Set Γ) := E5.le_normalizer_wGen j hXQ
   have hDA : D ≤ A := E5.omegaOneCenterOf_le_of_isMaxElemAbelian hA
   have hDX : D ≤ X := hDA.trans (hA.1.trans hPX)
-  have hDel : IsElemAbelian 2 D := B2F.isElemAbelian_omegaOneCenterOf _
+  have hDel : IsElemAbelian 2 D := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hDW : D ≤ Subgroup.centralizer (W : Set Γ) := fun d hd =>
     Subgroup.mem_centralizer_iff.2 fun w hw => mem_centralizer_of_mem_omegaOneCenterOf hd (hWJ hw)
   set S := X ⊓ Subgroup.centralizer (W : Set Γ) ⊓ E5.quotStab Q W with hSdef
@@ -351,10 +331,10 @@ theorem card_le_two_pow_mul_card_inf {Γ : Type} [Group Γ] [Finite Γ] {X A : S
   set Q := pCoreOf 2 X with hQdef
   set π : ↥X →* O2Q X := QuotientGroup.mk' (CFSG.pCore 2 ↥X) with hπdef
   have hA' : IsElemAbelian 2 (A.subgroupOf X) :=
-    ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext (B2F.isElemAbelian_comm hA
+    ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hA
       (Subgroup.mem_subgroupOf.mp a.2) (Subgroup.mem_subgroupOf.mp b.2)))⟩⟩,
       fun a ha => Subtype.ext (hA.2 _ (Subgroup.mem_subgroupOf.mp ha))⟩
-  have hAm : IsElemAbelian 2 ((A.subgroupOf X).map π) := E1.isElemAbelian_map' π hA'
+  have hAm : IsElemAbelian 2 ((A.subgroupOf X).map π) := SignalizerFunctorTheorem.Quadratic.lift_elem_map π hA'
   have hmap : Nat.card ↥((A.subgroupOf X).map π) ≤ 2 ^ j :=
     (card_le_two_pow_pRank_of_le le_top hAm).trans (Nat.pow_le_pow_right (by norm_num) hrank)
   have hker : π.ker = Q.subgroupOf X := by
@@ -392,11 +372,11 @@ theorem false_of_section {Γ : Type} [Group Γ] [Finite Γ] {X P A E E' : Subgro
   have hAX : A ≤ X := hA.1.trans hP.1
   have hE'X : E' ≤ X := (hE'E.trans hEQ).trans hQX
   have hE'F : E' ≤ Subgroup.normalizer (F : Set Γ) := hE'X.trans hXF
-  have hE'el : IsElemAbelian 2 E' := B2F.isElemAbelian_mono hE'E hE
+  have hE'el : IsElemAbelian 2 E' := Fan86.Sigma3.elem_mono hE'E hE
   have hsec : IsElemAbelian 2 (secImg (Subgroup.normalizer (F : Set Γ)) F E') := by
     refine isElemAbelian_secImg_normalizer (fun a ha b hb => ?_) (fun a ha => ?_)
     · have e1 : a * b * a⁻¹ * b⁻¹ = 1 := by
-        rw [B2F.isElemAbelian_comm hE'el ha hb]
+        rw [LocalAnalysis.RankThreeTheoremC.parity_comm hE'el ha hb]
         group
       rw [e1]
       exact F.one_mem
@@ -423,7 +403,7 @@ theorem false_of_section {Γ : Type} [Group Γ] [Finite Γ] {X P A E E' : Subgro
     have hQ'n : Q'.Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hQC).2 (hCX.trans hXQ)
     have hQ'2 : IsPGroup 2 ↥Q' := hQ2.comap_of_injective C.subtype C.subtype_injective
-    have : Group.IsSolvable ↥Q' := E1.isSolvable_of_isPGroup_two hQ'2
+    have : Group.IsSolvable ↥Q' := S126T2.isSolvable_of_isPGroup hQ'2
     have : Group.IsSolvable (↥C ⧸ Q') := by
       refine Group.isSolvable_of_comm fun a b => ?_
       obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
@@ -445,7 +425,7 @@ theorem false_of_section {Γ : Type} [Group Γ] [Finite Γ] {X P A E E' : Subgro
       intro y hy
       refine ⟨hy.1, hE'F hy.1, fun a ha => ?_⟩
       have e1 : y * a * y⁻¹ * a⁻¹ = 1 := by
-        rw [B2F.isElemAbelian_comm hA.2.1 hy.2.1 ha]
+        rw [LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hy.2.1 ha]
         group
       rw [e1]
       exact F.one_mem
@@ -488,7 +468,7 @@ theorem AS_I_E_5_4'_holds :
     have hJ : thompsonJ P = thompsonJ Q := CFSG.Quasithin.thompsonJ_eq_of_le hJQ hQP
     intro g hg
     rw [hJ]
-    exact E5.mem_normalizer_of_cjSub_eq (cjSub_thompsonJ (hXQ hg))
+    exact S152S.mem_normalizer_of_cjSub_eq_self (cjSub_thompsonJ (hXQ hg))
   right
   obtain ⟨A, hA, hAQ⟩ : ∃ A, IsMaxElemAbelian P A ∧ ¬ A ≤ Q := by
     by_contra h
@@ -508,7 +488,7 @@ theorem AS_I_E_5_4'_holds :
   have hAX : A ≤ X := hA.1.trans hP.1
   have hR := card_le_two_pow_mul_card_inf hAX hA.2.1 hrank
   have hA₁ : A ⊓ Q ∈ E5.wFam j P Q :=
-    ⟨inf_le_right, B2F.isElemAbelian_mono inf_le_left hA.2.1,
+    ⟨inf_le_right, Fan86.Sigma3.elem_mono inf_le_left hA.2.1,
       fun B hBP hB => (hA.2.2 B hBP hB).trans hR⟩
   have hDE := omegaOneCenterOf_thompsonJk_le hchar hP.1 hQP hA hA₁
   set W := E5.wGen j P Q with hWdef
@@ -518,8 +498,8 @@ theorem AS_I_E_5_4'_holds :
   have hXW : X ≤ Subgroup.normalizer (W : Set Γ) := E5.le_normalizer_wGen j hXQ
   have hXE : X ≤ Subgroup.normalizer (E : Set Γ) :=
     hXW.trans (normalizer_le_normalizer_omegaOneCenterOf W)
-  have hEel : IsElemAbelian 2 E := B2F.isElemAbelian_omegaOneCenterOf W
-  have hEQ : E ≤ Q := (omegaOneCenterOf_le W).trans hWQ
+  have hEel : IsElemAbelian 2 E := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian W
+  have hEQ : E ≤ Q := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le W).trans hWQ
   have hbound : (A ⊓ Q).relIndex E ≤ (A ⊓ Q).relIndex A := by
     have hEA₁ : IsElemAbelian 2 (E ⊔ (A ⊓ Q)) :=
       B2F.isElemAbelian_sup_of_commute hEel hA₁.2.1 fun e he a ha =>

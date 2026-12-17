@@ -26,7 +26,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3FATArith
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3G515Core
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3NoSLInner
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacDAll
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.TwE6
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28b
@@ -50,7 +49,6 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.F4Two
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.KillsRootF4
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4FrameTransport
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4TransportFacts
-public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6Two
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4AtTwo
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwKillsRoot
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagRegular
@@ -159,7 +157,6 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossSuzFaithful
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 public import CFSG.Holt.Centralizer
 public import CFSG.LieType.Chevalley.GraphTwistedOuterTwoPart
-public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6Two
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagTorus
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverWeakGenData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaModSound
@@ -176,7 +173,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.S
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SpModel
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.Quasithin.Background.D14Normal
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.EmptyFaithful.S152N11
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs2
 public import CFSG.Quasithin.H13.GoldschmidtI51Trans
@@ -232,7 +228,6 @@ public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -282,10 +277,12 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.Quasithin.Vol2.Ch9KGFFQR
 public import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
-public import CFSG.Walter.J1Props
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
 public import Certificates.Kernel.J4Count.Prim
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import Certificates.Certificate14946
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -309,7 +306,7 @@ theorem statedClassicalModel_PSL_of_slCover_of_three_le {R : Type} [Group R]
     (hgk : g.ker ≤ Subgroup.center SL(ν, K)) :
     StatedClassicalModel (R ⧸ Subgroup.center R) .PSL ν p f := by
   have hperf : commutator SL(ν, K) = ⊤ :=
-    (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν).commutator_eq_top
+    (ClassicalModels.specialLinear_isPerfect_of_three_le hν).commutator_eq_top
   obtain ⟨e⟩ := nonempty_centralQuotient_mulEquiv hperf g hg hgk
   refine ⟨⟨hp, hf, by omega, fun h => ?_, fun h => ?_⟩, K, inferInstance, inferInstance,
     hK, ⟨e.symm.trans
@@ -385,14 +382,14 @@ theorem exists_slCover_rationalComponent_rankOne
   have : CharP L r := hchar
   have hrL : ringChar L = r := ringChar.eq L r
   have hσ' : ∀ c, σ c = c ^ (r ^ (e * s)) := fun c => by rw [hσ, hq, ← pow_mul]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 := exists_unit_sq_ne_one_alg
   obtain ⟨f, hf1, hker, hf2⟩ :=
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z hnorm hz hsL
   have hC : componentRootSpan (fixSubfield σ) (rootCharHom ta) i =
       (rootSL2 τ (fixSubfield σ) β).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     show rootSpan τ (fixSubfield σ) (componentRoots (rootCharHom ta) i) = _
     rw [hΨ]
     simp only [rootSpan, iSup_insert, iSup_singleton]
@@ -400,7 +397,7 @@ theorem exists_slCover_rationalComponent_rankOne
       ↥(componentRootSpan (fixSubfield σ) (rootCharHom ta) i) :=
     (MonoidHom.ofInjective (CFSG.RankThree.Chevalley.rootSL2_injective_of_field
       (K := ↥(fixSubfield σ)) β)).trans (MulEquiv.subgroupCongr hC.symm)
-  have hker' := ker_comp_mulEquiv_le_center eSL f hker
+  have hker' := central_kernel_comp eSL f hker
   by_cases hQ4 : 4 ≤ r ^ (e * s)
   · obtain ⟨t, ht⟩ := exists_unit_sq_ne_one (L := L) σ hσ' (Nat.mul_pos he hs0) hQ4
     have hperfC := isPerfect_componentRootSpan_of_sq_ne_one (K := fixSubfield σ)
@@ -438,7 +435,7 @@ theorem exists_slCover_rationalComponent_rankOne
       Group.isSolvable_of_surjective (f := f.rangeRestrict) f.rangeRestrict_surjective
     have : Group.IsSolvable ↥(rationalComponent S.ρ S.Γ (rootCharHom ta) i) :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hf1)
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.not_isSolvable_of_isQuasisimple
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
       hQS inferInstance
 
 theorem exists_slCover_rationalComponent_splitFrame {ta : Fin τ.rank → Lˣ}
@@ -462,10 +459,10 @@ theorem exists_slCover_rationalComponent_splitFrame {ta : Fin τ.rank → Lˣ}
   set s := componentOrbitLength S.ρ (componentRoots (rootCharHom ta) i) with hsdef
   have hrL : ringChar L = r := ringChar.eq L r
   obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ := split_exists_hom S hT i hν hψ hΨ π hπ hr hchar he hq
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σQ hσc
   have hperf : Group.IsPerfect SL(ν, ↥(fixSubfield σQ)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom ta) i :=
     le_antisymm (hf2 hperf) hf1
   let g : SL(ν, ↥(fixSubfield σQ)) →* ↥(rationalComponent S.ρ S.Γ (rootCharHom ta) i) :=
@@ -516,7 +513,7 @@ theorem not_unitaryFrame_three_two {ta : Fin τ.rank → Lˣ}
     Group.isSolvable_of_surjective (f := f.rangeRestrict) f.rangeRestrict_surjective
   have : Group.IsSolvable ↥(rationalComponent S.ρ S.Γ (rootCharHom ta) i) :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hf1)
-  exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.not_isSolvable_of_isQuasisimple
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
     hQS inferInstance
 
 theorem exists_suCover_rationalComponent_unitaryFrame {ta : Fin τ.rank → Lˣ}
@@ -573,7 +570,7 @@ theorem exists_suCover_rationalComponent_unitaryFrame {ta : Fin τ.rank → Lˣ}
     obtain ⟨c', rfl⟩ := eC.surjective c
     exact ⟨c', Subtype.ext hc⟩
   have hg'ker : g'.ker ≤ Subgroup.center ↥(StatedSU ν (r ^ (e * s)) F) :=
-    ker_comp_mulEquiv_le_center eC g hgker
+    central_kernel_comp eC g hgker
   have hring : ringChar ↥F = ringChar L := ringChar_subfield' _
   rw [hrL]
   refine ⟨↥F, inferInstance, inferInstance, e * s, Nat.mul_pos he hs0, hFcard,
@@ -607,8 +604,8 @@ theorem typeA_frame_cases
   by_cases hr1 : compRank (componentRoots (rootCharHom a) i) = 1
   · exact Or.inl ⟨hr1, by rw [hA.2, hr1]⟩
   · have h2 : 2 ≤ compRank (componentRoots (rootCharHom a) i) := by omega
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-    have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
+    have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+    have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
     obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ := exists_frame_of_typeA_tag_T_of_prime
       g2LongA2Frame_proved S hp hpL hTp i h2 hA.2
     obtain ⟨hs0, hs, -⟩ := outer_componentOrbitLength_spec S hT i

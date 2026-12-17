@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisTools
 import CFSG.LocalAnalysis.AGLEmbeddingD2.OddCoreHeis
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -174,7 +175,7 @@ theorem lines_barM (h : D2HeisDataCore p M H R Z) :
           F.relIndex (barM M R) = p → t ^ k ∉ Subgroup.normalizer (F : Set _) := by
   obtain ⟨t, htK, htN, m, lam, -, hm, hlam, -, hscal, -, hline⟩ := h.lines
   have htM : t ∈ M := htK.2
-  refine ⟨QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨t, htM⟩, mem_normalizer_barM htM htN, m, lam, hm,
+  refine ⟨QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨t, htM⟩, LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htN, m, lam, hm,
     hlam, ?_, fun k hk0 hkm F hZF hFR hidx => ?_⟩
   · rintro _ ⟨⟨x, hxM⟩, hx, rfl⟩
     obtain ⟨z, hz, hxz⟩ := hscal x (Subgroup.mem_subgroupOf.mp hx)
@@ -236,7 +237,7 @@ theorem le_pCore_of_le_centralizer_pCore (h : D2HeisDataCore p M H R Z) (hD1 : D
   have hRp : IsPGroup p (barM M R) := h.pair.isPGroup_R.comap_subtype.map _
   refine le_pCore_of_le_centralizer_components hRp hcomp fun l hl => ?_
   by_cases hl2 : l = 2
-  · rw [hl2, pCore_quotient_pCore_eq_bot']
+  · rw [hl2, SteinbergBS.pCore_quotient_pCore_eq_bot]
     exact Subgroup.le_centralizer_iff.mp bot_le
   by_cases hlp : l = p
   · rw [hlp]

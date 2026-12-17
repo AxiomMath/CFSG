@@ -39,19 +39,6 @@ theorem commutator_le_of_relIndex_eq_two {N L B : Subgroup G} (hB : B.relIndex N
     rw [show n * (l * n * l⁻¹)⁻¹ = (n * a) * (l * n * l⁻¹ * a)⁻¹ by group]
     exact B.mul_mem (key n hn hnB) (B.inv_mem (key _ hm hmB))
 
-theorem map_conj_eq_self {N : Subgroup G} {c : G} (h1 : ∀ n ∈ N, c * n * c⁻¹ ∈ N)
-    (h2 : ∀ n ∈ N, c⁻¹ * n * c ∈ N) : N.map (MulAut.conj c).toMonoidHom = N := by
-  ext m
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact h1 n hn
-  · intro hm
-    refine ⟨c⁻¹ * m * c, h2 m hm, ?_⟩
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem map_conj_inf_centralizer {K : Subgroup G} {c g : G} (hc : c ∈ K) :
     (K ⊓ Subgroup.centralizer {g}).map (MulAut.conj c).toMonoidHom =
       K ⊓ Subgroup.centralizer {c * g * c⁻¹} := by

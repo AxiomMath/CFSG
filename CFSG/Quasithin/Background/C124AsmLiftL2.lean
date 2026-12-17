@@ -54,7 +54,7 @@ theorem exists_yData_of_starL2 {Ys : Subgroup (MulAut (IntMod V hV))}
   have hQY : pCoreOf 2 X ≤ Subgroup.normalizer (Y : Set G) := fun q hq =>
     hnormY q (pCoreOf_le 2 X hq) (by
       have : convI hV ⟨q, E.hXN (pCoreOf_le 2 X hq)⟩ = 1 :=
-        (convI_eq_one_iff hV _).2 (pCoreOf_le_centralizer E.red hq)
+        (convI_eq_one_iff hV _).2 (H13.U3.pCoreOf_le_centralizer_of_reduced E.red hq)
       rw [this]
       exact Subgroup.one_mem _)
   have hSY : baum R ≤ Subgroup.normalizer (Y : Set G) := fun s hs =>

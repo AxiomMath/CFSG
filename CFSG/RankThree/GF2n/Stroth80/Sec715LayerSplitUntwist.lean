@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec715LayerSplitSigma
 public import CFSG.RankThree.GF2n.Stroth80.Sec715LayerSplitAlg
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Algebra.Module.Submodule.Bilinear
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -52,20 +53,6 @@ theorem ringEquiv_toMonoidHom_apply (σ : K ≃+* K) (κ : K) : σ.toMonoidHom �
 theorem toMonoidHom_ne_id {σ : K ≃+* K} (h : ¬ ∀ κ, σ κ = κ) : σ.toMonoidHom ≠ MonoidHom.id K :=
   fun h' => h fun κ => by simpa [ringEquiv_toMonoidHom_apply] using DFunLike.congr_fun h' κ
 
-theorem exists_ne_zero_ne_one [Finite K] (hK : 2 < Nat.card K) : ∃ κ : K, κ ≠ 0 ∧ κ ≠ 1 := by
-  classical
-  have := Fintype.ofFinite K
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun κ _ => by
-    by_cases h0 : κ = 0
-    · simp [h0]
-    · simp [hcon κ h0]
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  omega
-
 section RootParam
 
 variable {H X : Type} [Group H] [AddCommGroup X] [Module K X]
@@ -92,7 +79,7 @@ theorem exists_rootParam (hRoot8 : Omega8LongRootRankStatement) (hq : 4 ≤ Nat.
     have h0 : Y.map ((act r₀ : X →ₗ[K] X) - LinearMap.id) = ⊥ := by
       rw [eq_bot_iff, Submodule.map_le_iff_le_comap]
       intro y hy
-      rw [Submodule.mem_comap, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+      rw [Submodule.mem_comap, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
         hcon y hy, sub_self]
       exact Submodule.zero_mem _
     rw [h0, finrank_bot] at h2
@@ -226,7 +213,7 @@ theorem IsPairing.tau_eq_id (P : IsPairing φ actV actM actN e β)
         have hle : Submodule.map₂ β Mi Y ≤
             (Submodule.map₂ β Mi Y).comap (actV h : V →ₗ[K] V) :=
           Submodule.map₂_le.mpr fun m hm f hf => by
-            rw [Submodule.mem_comap, LinearEquiv.coe_coe, ← P.equiv]
+            rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, ← P.equiv]
             exact Submodule.apply_mem_map₂ β (hMi h m hm) (hY h f hf)
         exact hle hx
       rcases P.irr _ hinv with hS | hS
@@ -239,10 +226,10 @@ theorem IsPairing.tau_eq_id (P : IsPairing φ actV actM actN e β)
         have hle : Submodule.map₂ β Mi Y ≤
             LinearMap.ker ((actV r₀ : V →ₗ[K] V) - LinearMap.id) :=
           Submodule.map₂_le.mpr fun m hm f hf => by
-            rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+            rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
             exact hd m hm f hf
         have hv' := hle (show v ∈ Submodule.map₂ β Mi Y by rw [hS]; exact Submodule.mem_top)
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at hv'
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at hv'
         exact hv (sub_eq_zero.mp hv')
     ·
       intro m hm f hf
@@ -270,7 +257,7 @@ theorem IsPairing.sigma_eq_id (P : IsPairing φ actV actM actN e β) (hK : 2 < N
     (hσ : IsRootParam φ actM u w r₀ Y σ) : ∀ κ, σ κ = κ := by
   by_contra hcon
   have hσid := toMonoidHom_ne_id hcon
-  obtain ⟨κ₀, hκ₀, hκ₁⟩ := exists_ne_zero_ne_one hK
+  obtain ⟨κ₀, hκ₀, hκ₁⟩ := exists_ne_zero_ne_one' hK
   have hσmul : σ.toMonoidHom * MonoidHom.id K ≠ σ.toMonoidHom := by
     have h₂ : σ.toMonoidHom κ₀ ≠ 0 := by
       rw [ringEquiv_toMonoidHom_apply]

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.KGFact1297Par
 public import CFSG.Quasithin.Vol2.KGFact1296
 public import CFSG.Quasithin.Vol2.KGFact1297Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Quasithin.Background.A3Structure312Defs
 
 public section
 
@@ -26,16 +28,6 @@ theorem exists_conj_sylow {G : Type*} [Group G] [Finite G] {P : Subgroup G} (T T
   rw [Subgroup.coe_map]
   rfl
 
-theorem map_conj_self {G : Type*} [Group G] {P : Subgroup G} {g : G} (hg : g ∈ P) :
-    P.map (MulAut.conj g).toMonoidHom = P := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact P.mul_mem (P.mul_mem hg hx) (P.inv_mem hg)
-  · intro x hx
-    refine ⟨g⁻¹ * x * g, P.mul_mem (P.mul_mem (P.inv_mem hg) hx) hg, ?_⟩
-    show g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
-
 theorem latHyp_of_unitriangular {n : ℕ} (hn : 1 ≤ n)
     {P : Subgroup (SpecialLinearGroup (Fin n) (ZMod 2))} {m : ℕ}
     (hUP : unitriangular n (ZMod 2) ≤ P)
@@ -46,7 +38,7 @@ theorem latHyp_of_unitriangular {n : ℕ} (hn : 1 ≤ n)
   obtain ⟨U₀, hU₀⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := n) hn
   obtain ⟨g, hgP, hg⟩ := exists_conj_sylow T U₀ hTP (hU₀ ▸ hUP)
   set c := MulAut.conj g with hc
-  have hcP := map_conj_self (P := P) hgP
+  have hcP := map_conj_self_of_mem (H := P) hgP
   have hinj : Function.Injective (c.toMonoidHom : _ → _) := c.injective
   apply LatOut.of_map c
   rw [hcP]
@@ -56,11 +48,6 @@ theorem latHyp_of_unitriangular {n : ℕ} (hn : 1 ≤ n)
   · rwa [← hcP, Subgroup.map_le_map_iff_of_injective hinj]
   · conv_lhs => rw [← hcP]
     rw [← Subgroup.map_inf_eq _ _ _ hinj, Subgroup.relIndex_map_map_of_injective _ _ hinj, hidx]
-
-theorem unitriangular_le_flag {n : ℕ} (J : Set ℕ) :
-    unitriangular n (ZMod 2) ≤ flagStabilizer n (ZMod 2) J := by
-  rw [← BinaryParabolic.upperTriangular_eq_unitriangular]
-  exact upperTriangular_le_flagStabilizer J
 
 @[expose] noncomputable def omg {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
     SpecialLinearGroup (Fin n) (ZMod 2) :=
@@ -92,11 +79,6 @@ theorem card_GL_le_two_not_dvd_seven {m : ℕ} (hm : m ≤ 2) :
 theorem card_eq_relIndex_mul {G : Type*} [Group G] (B Y : Subgroup G) :
     Nat.card B = (B ⊓ Y).relIndex B * Nat.card ↥(B ⊓ Y) := by
   rw [← Subgroup.relIndex_mul_card (H := B ⊓ Y) (K := B), inf_eq_left.2 inf_le_left]
-
-theorem modO2_congr {G : Type} [Group G] {H H' : Subgroup G} (h : H = H') :
-    Nonempty (ModO2 H ≃* ModO2 H') := by
-  subst h
-  exact ⟨MulEquiv.refl _⟩
 
 theorem card_modO2_dvd {G : Type} [Group G] (B : Subgroup G) :
     Nat.card (ModO2 B) ∣ Nat.card B :=
@@ -145,7 +127,7 @@ theorem latOut_four (Y : Subgroup SL₄) (hU : unitriangular 4 (ZMod 2) ≤ Y)
     (hidx : (flagStabilizer 4 (ZMod 2) {1} ⊓ Y).relIndex (flagStabilizer 4 (ZMod 2) {1}) = 7) :
     LatOut (flagStabilizer 4 (ZMod 2) {1}) Y 3 := by
   obtain ⟨J, hJ, rfl⟩ := exists_eq_flagStabilizer hU
-  have h1 : 1 ∉ J := fun h => hYB (flagStabilizer_anti (Set.singleton_subset_iff.2 h))
+  have h1 : 1 ∉ J := fun h => hYB (BinaryParabolic.flagStabilizer_anti (Set.singleton_subset_iff.2 h))
   have h3 : 3 ∈ J := by
     by_contra h3
     refine not_noE9 (a := omg (1 : Fin 4) 0 (by decide)) (b := omg (3 : Fin 4) 2 (by decide))
@@ -192,7 +174,7 @@ theorem latOut_four (Y : Subgroup SL₄) (hU : unitriangular 4 (ZMod 2) ≤ Y)
     obtain ⟨e2⟩ := modO2_four_empty
     exact ⟨e1.trans e2⟩
   · rw [hsup]
-    refine ⟨lt_of_le_of_ne (flagStabilizer_anti (Set.empty_subset _)) fun h => ?_, ?_⟩
+    refine ⟨lt_of_le_of_ne (BinaryParabolic.flagStabilizer_anti (Set.empty_subset _)) fun h => ?_, ?_⟩
     · have := subset_of_flagStabilizer_le (I := {3}) (J := ∅) (n := 4)
         (fun i hi => by rw [Set.mem_singleton_iff] at hi; omega) h.ge
       exact (this rfl).elim
@@ -211,7 +193,7 @@ theorem latOut_five_four (Y : Subgroup SL₅) (hU : unitriangular 5 (ZMod 2) ≤
     (hidx : (flagStabilizer 5 (ZMod 2) {1} ⊓ Y).relIndex (flagStabilizer 5 (ZMod 2) {1}) = 15) :
     False := by
   obtain ⟨J, hJ, rfl⟩ := exists_eq_flagStabilizer hU
-  have h1 : 1 ∉ J := fun h => hYB (flagStabilizer_anti (Set.singleton_subset_iff.2 h))
+  have h1 : 1 ∉ J := fun h => hYB (BinaryParabolic.flagStabilizer_anti (Set.singleton_subset_iff.2 h))
   have h3 : 3 ∈ J := by
     by_contra h3
     refine not_noE9 (a := omg (1 : Fin 5) 0 (by decide)) (b := omg (3 : Fin 5) 2 (by decide))
@@ -273,7 +255,7 @@ theorem isMax_flag {n : ℕ} {I J : Set ℕ} {j : ℕ} (hJ : ∀ i ∈ J, 1 ≤ 
     IsMaxSubgroupIn (flagStabilizer n (ZMod 2) I) (flagStabilizer n (ZMod 2) J) := by
   have hIsub : I ⊆ J := hIJ ▸ Set.sdiff_subset
   have hI : ∀ i ∈ I, 1 ≤ i ∧ i < n := fun i hi => hJ i (hIsub hi)
-  refine ⟨lt_of_le_of_ne (flagStabilizer_anti hIsub) fun h => ?_, fun W hW hWI => ?_⟩
+  refine ⟨lt_of_le_of_ne (BinaryParabolic.flagStabilizer_anti hIsub) fun h => ?_, fun W hW hWI => ?_⟩
   · have := subset_of_flagStabilizer_le hJ h.ge
     have hjI := this hj
     rw [hIJ] at hjI
@@ -304,7 +286,7 @@ theorem latOut_five_three (Y : Subgroup SL₅) (hU : unitriangular 5 (ZMod 2) �
       7) :
     LatOut (flagStabilizer 5 (ZMod 2) {1, 4}) Y 3 := by
   obtain ⟨J, hJ, rfl⟩ := exists_eq_flagStabilizer hU
-  have h14 : ¬ (1 ∈ J ∧ 4 ∈ J) := fun ⟨h1, h4⟩ => hYB (flagStabilizer_anti (by
+  have h14 : ¬ (1 ∈ J ∧ 4 ∈ J) := fun ⟨h1, h4⟩ => hYB (BinaryParabolic.flagStabilizer_anti (by
     intro i hi
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hi
     rcases hi with rfl | rfl

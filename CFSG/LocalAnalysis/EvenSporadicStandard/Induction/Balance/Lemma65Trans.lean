@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Lemma65Orbit
+import CFSG.Shared.Mathlib.Data.Finite.Perm
 
 public section
 

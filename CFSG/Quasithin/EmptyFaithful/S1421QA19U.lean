@@ -24,7 +24,6 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructu
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabJ2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabJ2Cent
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
@@ -44,6 +43,17 @@ public import Certificates.Kernel.SporSch.Th.Key2311
 public import Certificates.Kernel.SporSch.Th.Orb2315
 public import Certificates.Kernel.SporSch.Th.Plane2320
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -114,7 +124,7 @@ theorem core3QuasiSmallU_of_inputs (hF : A318Facts)
     by_contra hall
     push Not at hall
     exact c.lt.ne (inf_eq_left.mpr hall)
-  have hsimple : IsSimpleGroup (OTwoQuot K1) := isSimpleGroup_of_isL2Quot hn2 hL2
+  have hsimple : IsSimpleGroup (OTwoQuot K1) := Stroth.Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot hn2 hL2
   have hrad : solvRad K1 ≤ pCoreOf 2 K1 :=
     solvRad_le_pCoreOf_of_simple hsimple (not_prime_card_isL2Quot hn2 hL2)
   rcases c.st.shape.cases with ⟨h1, -⟩ | ⟨hK1c, -⟩ | ⟨hKc, hK1lt', hL⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofUNoInv
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviSym
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -84,10 +85,10 @@ theorem uProj_injective_four [CharP K 2] : Function.Injective (uProj K (2 + 2) f
   rw [MonoidHom.mem_ker, uProj, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
     mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hg
   obtain ⟨c, hc⟩ := hg
-  have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU g.2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated g.2
   rw [← hc, GeneralLinearGroup.coe_scalar, scalar_apply, det_diagonal, Finset.prod_const,
     Finset.card_univ, Fintype.card_fin] at hdet
-  have hc1 : (c : K) = 1 := UnitaryHigher.eq_one_of_pow_four_eq_one_of_charTwo hdet
+  have hc1 : (c : K) = 1 := eq_one_of_pow_four_eq_one hdet
   rw [mem_bot]
   apply Subtype.ext
   rw [← hc, Subgroup.coe_one, show c = 1 from Units.ext hc1, map_one]
@@ -176,7 +177,7 @@ theorem eq_one_of_fixes_u_five (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f)
     (hζ : ζ ^ 2 ^ f * ζ = 1) (hζ1 : ζ ≠ 1) {X : StatedSU 2 (2 ^ f) K}
     (hX : (X : GL (Fin 2) K).val = diagonal ![ζ, ζ⁻¹])
     (hx : α (uProj K (2 + 2) f (uL K 2 f X)) = uProj K (2 + 2) f (uL K 2 f X)) : α = 1 := by
-  have h := unitaryFieldData_of_card hK hf
+  have h := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
   have hζ0 : ζ ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hζ
@@ -234,7 +235,7 @@ theorem exists_blk_of_mem_centralizer_u (hθ : Function.Surjective θ) {ζ : K}
   obtain ⟨c, hcζ, hc⟩ := exists_rootsOfUnity_ne_one hζ hζ1
   obtain ⟨t, ht⟩ := hθ (uProj K (2 + 2) 2 (torusU K 2 c))
   have htT : (t : G) ∈ liftSub θ (uBarT K 2) ⊔ zpowers x :=
-    mem_sup_left (mem_liftSub.mpr ⟨t.2, by rw [ht]; exact ⟨c, rfl⟩⟩)
+    Subgroup.mem_sup_left (mem_liftSub.mpr ⟨t.2, by rw [ht]; exact ⟨c, rfl⟩⟩)
   have h1 := hcomm t htT t.2
   rw [show (⟨(t : G), t.2⟩ : ↥A) = t from rfl, ht, ← hg, ← map_mul, ← map_mul] at h1
   have h1' := congrArg (fun y : StatedSU (2 + 2) (2 ^ 2) K => (y : GL (Fin (2 + 2)) K).val)
@@ -244,7 +245,7 @@ theorem exists_blk_of_mem_centralizer_u (hθ : Function.Surjective θ) {ζ : K}
   obtain ⟨Y, E, hYE⟩ := eq_blk_of_commute_smul_one (k := 2)
     (fun h0 => (sub_inv_ne_zero hζ0 hζ1) (by rw [h0, sub_self])) h1'
   refine ⟨Y, E, hYE, ?_⟩
-  have h2 := hcomm x (mem_sup_right (mem_zpowers x)) hxA
+  have h2 := hcomm x (Subgroup.mem_sup_right (mem_zpowers x)) hxA
   rw [hxθ, ← hg, ← map_mul, ← map_mul] at h2
   have h2' := congrArg (fun y : StatedSU (2 + 2) (2 ^ 2) K => (y : GL (Fin (2 + 2)) K).val)
     (uProj_injective_four h2)
@@ -262,7 +263,7 @@ theorem sym_u_four [Finite G] (hA : commutator ↥A = ⊤) (hker : θ.ker = cent
       rightConjugate D' s = D' ∧ x ∈ uLeviL θ ∧ orderOf x = 5 ∧
       AS76b.layerCentralizer A (D' ⊔ zpowers x) = uLeviW θ ∧
       NoInvolutoryCentralizing A (D' ⊔ zpowers x ⊔ uLeviW θ) := by
-  have h := unitaryFieldData_of_card hK (by norm_num)
+  have h := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK (by norm_num)
   obtain ⟨ζ, hζ, hζ1⟩ := exists_norm_one_ne_one hK
   have hζ0 : ζ ≠ 0 := by
     rintro rfl
@@ -299,7 +300,7 @@ theorem sym_u_four [Finite G] (hA : commutator ↥A = ⊤) (hker : θ.ker = cent
       (uProj_uL_injective h2)
     simp only [hX, diagonal_apply_eq, Subgroup.coe_one, Units.val_one] at h3
     exact hζ1 (by simpa using h3)
-  obtain ⟨e₂⟩ := nonempty_SL2_equiv_statedSU_two hK
+  obtain ⟨e₂⟩ := OddTranspositions.PartFour.nonempty_mulEquiv_statedSU_two hK
   obtain ⟨x, hxL, hxA, hxθ, hx5⟩ := exists_mem_levLift_orderOf hker hθ hZ (f := 2) le_rfl
     (CFSG.LieType.Steinberg.card_fixedSubfield hK) (commutator_uBarL hK le_rfl le_rfl)
     (e₂.trans (uBarLEquiv K 2 2)) ⟨X, rfl⟩ hX5 hX1
@@ -346,7 +347,7 @@ theorem sym_u_four [Finite G] (hA : commutator ↥A = ⊤) (hker : θ.ker = cent
     have hT := inducedAut_fix_of_liftSub hθ (le_sup_left.trans le_sup_left) hfix hα
     have hW := inducedAut_fix_of_levLift hθ (commutator_uBarW hK le_rfl) le_sup_right hfix hα
     have hx : α (uProj K (2 + 2) 2 (uL K 2 2 X)) = uProj K (2 + 2) 2 (uL K 2 2 X) := by
-      rw [← hxθ', hα, hfix ⟨x, hxA⟩ (mem_sup_left (mem_sup_right (mem_zpowers x)))]
+      rw [← hxθ', hα, hfix ⟨x, hxA⟩ (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers x)))]
     have h1 := eq_one_of_fixes_u_five hK (by norm_num) α (inducedAut_sq hθ hσ hα) hW hT hζ hζ1
       hX hx
     exact eq_one_of_theta_eq hker hA σ fun a => by rw [← hα, h1, MulAut.one_apply]

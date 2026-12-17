@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGIndepFixLineStep4
 public import CFSG.LocalAnalysis.StandardType.GGIndepFixLineStep5
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -39,17 +40,6 @@ private lemma l6ke_prime_eq_of_dvd {p q : ℕ} (hq : Nat.Prime q) (hp : Nat.Prim
   rcases (Nat.dvd_prime hq).mp h with h1 | hq'
   · exact absurd h1 hp.ne_one
   · exact hq'
-
-private lemma l6ke_prime_eq_three {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2) (h : p ∣ 6) :
-    p = 3 := by
-  have h' : p ∣ 2 * 3 := by simpa using h
-  rcases hp.dvd_mul.mp h' with h2 | h3
-  · rcases (Nat.dvd_prime (by norm_num : Nat.Prime 2)).mp h2 with h1 | h2'
-    · exact absurd h1 hp.ne_one
-    · exact absurd h2' hp2
-  · rcases (Nat.dvd_prime (by norm_num : Nat.Prime 3)).mp h3 with h1 | h3'
-    · exact absurd h1 hp.ne_one
-    · exact h3'
 
 private lemma l6ke_center_element {G : Type*} [Group G] (H : Subgroup G)
     {n : ℕ} (hcard : Nat.card ↥(Subgroup.center H) = n) (hn : 1 < n) :

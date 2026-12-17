@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.Generic.BProg.Vocab
 
 public section
 
@@ -18,26 +23,6 @@ section Sylow
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_subgroupOf_of_le {A Y : Subgroup G} (h : A ≤ Y) :
-    Nat.card (A.subgroupOf Y) = Nat.card A := by
-  have h1 := Subgroup.card_map_of_injective (K := A.subgroupOf Y) (f := Y.subtype)
-    Y.subtype_injective
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 h] at h1
-  exact h1.symm
-
-theorem eq_one_of_pGroup_of_odd {Y : Type} [Group Y] [Finite Y] {P O : Subgroup Y}
-    (hP : IsPGroup 2 P) (hO : Odd (Nat.card O)) {o : Y} (hoP : o ∈ P) (hoO : o ∈ O) : o = 1 := by
-  obtain ⟨n, hn⟩ := hP ⟨o, hoP⟩
-  have h1 : o ^ (2 ^ n) = 1 := congrArg Subtype.val hn
-  have h2 : orderOf o ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h1
-  have h3 : orderOf o ∣ Nat.card O := Subgroup.orderOf_dvd_natCard O hoO
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card O) :=
-    (Nat.coprime_two_left.2 hO).pow_left n
-  have h4 : orderOf o ∣ Nat.gcd (2 ^ n) (Nat.card O) := Nat.dvd_gcd h2 h3
-  rw [hcop] at h4
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h4)
-
 theorem exists_o_normalizing {O B : Subgroup G} (hOB : B ≤ normalizer (O : Set G))
     (hOodd : Odd (Nat.card O)) (hB2 : IsPGroup 2 B) {g : G}
     (hg : B.map (MulAut.conj g).toMonoidHom ≤ B ⊔ O) :
@@ -52,7 +37,7 @@ theorem exists_o_normalizing {O B : Subgroup G} (hOB : B ≤ normalizer (O : Set
   let Q' : Subgroup Y := (B.map (MulAut.conj g).toMonoidHom).subgroupOf Y
   have hO'n : O'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hOY).2 hYN
   have hO'odd : Odd (Nat.card O') := by
-    rw [show Nat.card O' = Nat.card O from card_subgroupOf_of_le hOY]
+    rw [show Nat.card O' = Nat.card O from LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hOY]
     exact hOodd
   have hB'2 : IsPGroup 2 B' := hB2.comap_subtype
   have hQ'2 : IsPGroup 2 Q' := (hB2.map (MulAut.conj g).toMonoidHom).comap_subtype
@@ -74,7 +59,7 @@ theorem exists_o_normalizing {O B : Subgroup G} (hOB : B ≤ normalizer (O : Set
     have hoP : o ∈ P := by
       have := P.mul_mem hp (P.inv_mem hbP)
       simpa using this
-    have := eq_one_of_pGroup_of_odd hP hO'odd hoP ho
+    have := eq_one_of_pgroup_of_odd hP hO'odd hoP ho
     rw [this, one_mul]
     exact hb
   let SB : Sylow 2 Y := ⟨B', hB'2, fun {P} hP hle => (hmax hP hle).le⟩
@@ -84,7 +69,7 @@ theorem exists_o_normalizing {O B : Subgroup G} (hOB : B ≤ normalizer (O : Set
     rw [← hh, Sylow.coe_subgroup_smul]
   have hcardQ : Nat.card Q' = Nat.card B' := by
     rw [show Nat.card Q' = Nat.card ↥(B.map (MulAut.conj g).toMonoidHom) from
-      card_subgroupOf_of_le hg, show Nat.card B' = Nat.card B from card_subgroupOf_of_le hBY]
+      LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hg, show Nat.card B' = Nat.card B from LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hBY]
     exact Subgroup.card_map_of_injective (MulAut.conj g).injective
   have hSc : Nat.card (S : Subgroup Y) = Nat.card B' := by
     rw [hScoe]
@@ -120,46 +105,6 @@ theorem exists_o_normalizing {O B : Subgroup G} (hOB : B ≤ normalizer (O : Set
 
 end Sylow
 
-theorem comm_of_isElementaryAbelian {G : Type} [Group G] {B : Subgroup G}
-    (hB : CFSG.IsElementaryAbelian 2 ↥B) : ∀ a ∈ B, ∀ c ∈ B, a * c = c * a := fun a ha c hc =>
-  congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥B) ⟨c, hc⟩)
-
-theorem cycFour_of_qShape3 {Kt : Type} [Group Kt] (h : QShape3 Kt) : S3.CycFour Kt := by
-  obtain ⟨p, f, hp, hp2, hq, hL | hL⟩ := h
-  · obtain ⟨-, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psl_data hL
-    exact S3.CycFour.of_mulEquiv e.symm
-      (S3.cycFour_psl (Ring.two_ne_zero (S3.ringChar_ne_two_of_card_pow hp hp2 hF)))
-  · obtain ⟨-, hf, F, _, _, hF, ⟨e⟩⟩ := lieModel_psu_data hL
-    have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f F :=
-      ⟨hp, hf, by rw [hF, ← pow_mul, mul_comm]⟩
-    exact S3.CycFour.of_mulEquiv e.symm (S3.cycFour_psu hU hp2)
-
-theorem mem_four_of_card {G : Type} [Group G] [Finite G] {E : Subgroup G}
-    (hE4 : Nat.card ↥E = 4) {a₀ y : G}
-    (haE : a₀ ∈ E) (hyE : y ∈ E) (ha1 : a₀ ≠ 1) (hy1 : y ≠ 1) (hay : a₀ ≠ y)
-    (hsq : ∀ e ∈ E, e * e = 1) {e : G} (he : e ∈ E) :
-    e = 1 ∨ e = a₀ ∨ e = y ∨ e = a₀ * y := by
-  classical
-  by_contra hne
-  push Not at hne
-  obtain ⟨he1, hea, hey, heay⟩ := hne
-  have hay1 : a₀ * y ≠ 1 := by
-    intro h
-    have h1 : y = a₀⁻¹ := eq_inv_of_mul_eq_one_right h
-    have h2 : a₀⁻¹ = a₀ := inv_eq_of_mul_eq_one_right (hsq a₀ haE)
-    exact hay (h1.trans h2).symm
-  have hay2 : a₀ * y ≠ a₀ := fun h => hy1 (mul_eq_left.1 h)
-  have hay3 : a₀ * y ≠ y := fun h => ha1 (mul_eq_right.1 h)
-  have hmul : a₀ * y ∈ E := E.mul_mem haE hyE
-  let f : Fin 5 → ↥E := ![1, ⟨a₀, haE⟩, ⟨y, hyE⟩, ⟨a₀ * y, hmul⟩, ⟨e, he⟩]
-  have hinj : Function.Injective f := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;>
-      simp_all [f, Subtype.ext_iff, eq_comm]
-  have h5 : 5 ≤ Nat.card ↥E := by
-    simpa using Nat.card_le_card_of_injective f hinj
-  omega
-
 end S3Sec29BNTrans
 
 theorem ntrans_proved (G : Type) [Group G] [Finite G] : NTrans G := by
@@ -171,8 +116,8 @@ theorem ntrans_proved (G : Type) [Group G] [Finite G] : NTrans G := by
   obtain ⟨hAB, hxB, hBC, hBel, -, -, hBeq⟩ := hext
   have hEp : IsPGroup 2 ↥E := CFSG.IsElementaryAbelian.isPGroup 2 ↥E
   have hBp : IsPGroup 2 ↥B := CFSG.IsElementaryAbelian.isPGroup 2 ↥B
-  have hBc : ∀ a ∈ B, ∀ c ∈ B, a * c = c * a := S3Sec29BNTrans.comm_of_isElementaryAbelian hBel
-  have hEc : ∀ a ∈ E, ∀ c ∈ E, a * c = c * a := S3Sec29BNTrans.comm_of_isElementaryAbelian hEel
+  have hBc : ∀ a ∈ B, ∀ c ∈ B, a * c = c * a := C3.Layer1.Thm1.comm_of_isElementaryAbelian' hBel
+  have hEc : ∀ a ∈ E, ∀ c ∈ E, a * c = c * a := C3.Layer1.Thm1.comm_of_isElementaryAbelian' hEel
   have hEA : E ≤ A := hAE ▸ le_sup_left
   have hEB : E ≤ B := hEA.trans hAB
   have hxB0 : x ∈ B ⊓ cSec K := Subgroup.mem_inf.2 ⟨hxB, S3Ctx29.mem_cSec_of_le_centralizer hKC⟩
@@ -191,7 +136,7 @@ theorem ntrans_proved (G : Type) [Group G] [Finite G] : NTrans G := by
     · intro z hz
       obtain ⟨hzB, hzK⟩ := Subgroup.mem_inf.1 hz
       have hzm : z ∈ E ⊔ (B ⊓ cSec K) := hBsup ▸ hzB
-      obtain ⟨e, he, c, hc, rfl⟩ := S3Theta52.exists_mul_of_mem_sup hcomm hzm
+      obtain ⟨e, he, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hzm
       have hcK : c ∈ K := by
         have := K.mul_mem (K.inv_mem (hEK he)) hzK
         simpa using this
@@ -229,7 +174,7 @@ theorem ntrans_proved (G : Type) [Group G] [Finite G] : NTrans G := by
   have hua1 : ua ≠ 1 := fun h => ha1 (hπ1 a₀ haE h)
   have hub1 : ub ≠ 1 := fun h => hy1 (hπ1 y hyE h)
   have huab' : ua ≠ ub := fun h => hay (hπE a₀ haE y hyE h)
-  obtain ⟨c, hc1, hc2⟩ := S3Sec29BNTrans.cycFour_of_qShape3 hQ3 ua ub hua2 hub2 huab hua1 hub1 huab'
+  obtain ⟨c, hc1, hc2⟩ := S3Rk1Four.cycFour_of_qShape3 hQ3 ua ub hua2 hub2 huab hua1 hub1 huab'
   have hcb : c⁻¹ * ua * c = ub := by rw [← hc2]; group
   have hcabab : c⁻¹ * (ua * ub) * c = ua := by rw [← hc1]; group
   have hcab : c⁻¹ * ub * c = ua * ub := by
@@ -251,7 +196,7 @@ theorem ntrans_proved (G : Type) [Group G] [Finite G] : NTrans G := by
     intro e he
     have hk1 : (⟨1, hEK (one_mem E)⟩ : ↥K) = 1 := rfl
     have hyy : (⟨a₀ * y, hEK (E.mul_mem haE hyE)⟩ : ↥K) = a' * y' := rfl
-    rcases S3Sec29BNTrans.mem_four_of_card hE4 haE hyE ha1 hy1 hay hsq he with
+    rcases mem_four_of_card hE4 haE hyE ha1 hy1 hay hsq he with
       h1 | h1 | h1 | h1
     · have hk : (⟨e, hEK he⟩ : ↥K) = 1 := Subtype.ext h1
       refine ⟨1, one_mem E, ?_⟩
@@ -300,7 +245,7 @@ theorem ntrans_proved (G : Type) [Group G] [Finite G] : NTrans G := by
   have hBN : B ≤ normalizer (pPrimeCoreOf 2 K : Set G) := fun b hb =>
     TwoThin.mem_normalizer_pPrimeCoreOf (hBNK hb)
   obtain ⟨o, hoO, hnB⟩ := S3Sec29BNTrans.exists_o_normalizing hBN
-    (TwoThin.card_pPrimeCoreOf_odd K) hBp hmapBO
+    (Stage2.Signalizer.L52Two.odd_card_O K) hBp hmapBO
   obtain ⟨o', ho', hoo'⟩ := hoO
   set g' : ↥K := o'⁻¹ * g₀' with hg'
   have hgg' : (g' : G) = o⁻¹ * g₀ := by

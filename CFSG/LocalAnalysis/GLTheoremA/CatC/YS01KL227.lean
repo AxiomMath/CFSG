@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS01KPump
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +27,7 @@ theorem l227PumpAt_of_K (h : KDL227PumpK) : L227PumpAt G := by
   obtain ⟨hsimple, hnonab⟩ := chev_pSimple_simple_nonabelian hp hK
   have : IsSimpleGroup (PSimple 3 K) := hsimple
   have hcenter : Subgroup.center (PSimple 3 K) = ⊥ :=
-    chev_center_eq_bot_of_simple_nonabelian hnonab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   have hJK : J ≤ K := hJ.1.trans inf_le_left
   have hKgroup : CFSG.Open.IsKGroup ↥K := CFSG.Open.IsKGroup.of_le hY₀ hK.1
   have hcat : CFSG.Open.IsCatalogGroup (PSimple 3 K) :=
@@ -34,8 +38,8 @@ theorem l227PumpAt_of_K (h : KDL227PumpK) : L227PumpAt G := by
   have hKPS : CFSG.Open.IsKGroup (PSimple 3 K) :=
     hKgroup.of_surjective (chevQuotHom 3 K) (chevQuotHom_surjective 3 K)
   have hKinner : CFSG.Open.IsKGroup ↥(inner (PSimple 3 K)) :=
-    isKGroup_of_mulEquiv_K hKPS (MonoidHom.ofInjective (chevToolsY_conj_injective hcenter)).symm
-  have hap : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hb3
+    isKGroup_of_mulEquiv_K hKPS (MonoidHom.ofInjective (conj_inj_of_center_bot hcenter)).symm
+  have hap : IsPGroup 3 (Subgroup.zpowers b) := ggIsPGroup_zpowers hb3
   have hβ3 : chevAut 3 K ⟨b, hbK⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 K hbK hb3
   have hξ3 : chevAut 3 K ⟨x, hxK⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 K hxK hx3
   have hβξ : chevAut 3 K ⟨b, hbK⟩ * chevAut 3 K ⟨x, hxK⟩ =
@@ -47,7 +51,7 @@ theorem l227PumpAt_of_K (h : KDL227PumpK) : L227PumpAt G := by
     glaPComponent_chevTransfer hp hbK hap hJ
   have hker : Nat.Coprime 3 (Nat.card ↥(fixSubgroup (chevAut 3 K ⟨b, hbK⟩) ⊓
       (MulAut.conj : PSimple 3 K →* MulAut (PSimple 3 K)).ker)) := by
-    rw [(MonoidHom.ker_eq_bot_iff _).2 (chevToolsY_conj_injective hcenter), inf_bot_eq,
+    rw [(MonoidHom.ker_eq_bot_iff _).2 (conj_inj_of_center_bot hcenter), inf_bot_eq,
       Subgroup.card_bot]
     exact Nat.coprime_one_right 3
   have hI : GLAPComponent 3 (inner (PSimple 3 K) ⊓
@@ -70,7 +74,7 @@ theorem l227PumpAt_of_K (h : KDL227PumpK) : L227PumpAt G := by
     rw [inducesInnerMod_iff_barAut_mem_inner hξI] at hin
     rw [inducesInnerMod_iff_barAut_mem_inner hxJ]
     have : Group.IsPerfect (PQuot 3 J) := ⟨hJq.1⟩
-    have := isQuasisimple_nontrivial hIq
+    have := ComponentClassification.Quasisimple.nontrivial hIq
     refine chev_mem_inner_of_central_surjective
       (pQuotMapOfSurjective hp (l227InnerHom 3 K J hJK).rangeRestrict hΦ)
       (pQuotMapOfSurjective_surjective hp _ hΦ)
@@ -88,7 +92,7 @@ theorem l227PumpAt_of_K (h : KDL227PumpK) : L227PumpAt G := by
     (CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _)
     (chevToolsY_isSimpleGroup_inner hnonab) (chevToolsY_nonabelian_inner hnonab)
     (chevToolsY_isCatalogGroup_inner hnonab hcat) hKinner
-    (chevToolsY_centralizer_inner_eq_bot hcenter) (l227InnerHom 3 K J hJK).range
+    (GH74.Generic.S45.centralizer_inner_bot hcenter) (l227InnerHom 3 K J hJK).range
     (chevAut 3 K ⟨b, hbK⟩) (chevAut 3 K ⟨x, hxK⟩) hβ3 hξ3 hβξ hI hIty hξI hξinn
   exact (chevAut_eq_one_iff hp hK hbK).1 hβ
 

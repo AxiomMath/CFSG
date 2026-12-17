@@ -16,24 +16,6 @@ theorem toAdd_lr_frM (A B : GL (Fin 2) F) (τ : F ≃+* F) (X : VM F) :
       (A : Matrix (Fin 2) (Fin 2) F) * (Multiplicative.toAdd X).map τ *
         (B : Matrix (Fin 2) (Fin 2) F)ᵀ := rfl
 
-theorem conj_swap (X Y A B : GL (Fin 2) F) (τ : F ≃+* F) :
-    (lr X Y * frM τ * trM) * lr A B * (lr X Y * frM τ * trM)⁻¹ =
-      lr (X * GeneralLinearGroup.map τ.toRingHom B * X⁻¹)
-        (Y * GeneralLinearGroup.map τ.toRingHom A * Y⁻¹) := by
-  have e1 : lr (X * GeneralLinearGroup.map τ.toRingHom B * X⁻¹)
-      (Y * GeneralLinearGroup.map τ.toRingHom A * Y⁻¹) * lr X Y =
-      lr (X * GeneralLinearGroup.map τ.toRingHom B) (Y * GeneralLinearGroup.map τ.toRingHom A) := by
-    rw [lr_mul, inv_mul_cancel_right, inv_mul_cancel_right]
-  rw [mul_inv_eq_iff_eq_mul]
-  calc lr X Y * frM τ * trM * lr A B = lr X Y * (frM τ * lr B A) * trM := by
-        rw [mul_assoc _ trM, trM_lr]; simp only [mul_assoc]
-    _ = lr X Y * (lr (GeneralLinearGroup.map τ.toRingHom B)
-          (GeneralLinearGroup.map τ.toRingHom A) * frM τ) * trM := by rw [frM_lr]
-    _ = lr (X * GeneralLinearGroup.map τ.toRingHom B)
-          (Y * GeneralLinearGroup.map τ.toRingHom A) * frM τ * trM := by
-        rw [← mul_assoc (lr X Y), lr_mul]
-    _ = _ := by rw [← e1]; simp only [mul_assoc]
-
 theorem eq_scalar_of_lr_eq {P Q : GL (Fin 2) F} (h : lr P 1 = lr 1 Q) :
     ∃ c : F, (Q : Matrix (Fin 2) (Fin 2) F) = c • 1 := by
   have key : ∀ X : Matrix (Fin 2) (Fin 2) F,
@@ -66,7 +48,7 @@ theorem form_of_normalizes [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) {x : M
   · exfalso
     obtain ⟨g', hg'⟩ := hL (tv 0 1 (by decide) (1 : F))
     rw [h] at hg'
-    have h1 := conj_swap A B (Matrix.SpecialLinearGroup.toGL (tv 0 1 (by decide) (1 : F))) 1 τ
+    have h1 := Om4.conj_swap A B (Matrix.SpecialLinearGroup.toGL (tv 0 1 (by decide) (1 : F))) 1 τ
     have e1 : A * GeneralLinearGroup.map τ.toRingHom (1 : GL (Fin 2) F) * A⁻¹ = 1 := by
       rw [map_one, mul_one, mul_inv_cancel]
     rw [e1] at h1

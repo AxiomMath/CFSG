@@ -44,7 +44,7 @@ theorem s16h_sl4_engine_b_false_of_permuting_three
     (hno3 : ∀ r ∈ (Y ⊔ D.T) ⊓ Subgroup.centralizer (E3.cClos V 1 D.T : Set G),
       orderOf r ≠ 3) : False := by
   have h3 : 3 ∈ D.sig :=
-    s16h_sl4_engine_b_three_mem D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp hthin hZ hbad hrow
+    s16h_sl4_engine_a_three_mem D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp hthin hZ hbad hrow
       hZ4 hxM hxn
   have hm : MBarGT D.M ⊥ V D.k :=
     s16h_sl4_engine_b_mbar D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp hthin hZ hbad hrow hZ4

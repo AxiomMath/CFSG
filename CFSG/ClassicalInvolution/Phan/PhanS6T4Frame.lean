@@ -109,7 +109,7 @@ theorem bf_Φ (x y : Co K) : bf M (F.Φ x) (F.Φ y) = F.gd.bfc x y := by
   have e_rf : bf M F.r F.f = 1 := by rw [bf_comm]; exact F.bf_fr
   have e_rz : bf M F.r F.z = 0 := by rw [bf_comm]; exact F.bf_zr
   have e_rr : bf M F.r F.r = 0 := F.bf_rr
-  simp only [Φ, bf_add_left, bf_add_right, bf_smul_left, bf_smul_right, e_aa, e_ab, e_aA_, e_aB_,
+  simp only [Φ, bf_add_left, D.bf_add_right, bf_smul_left, bf_smul_right, e_aa, e_ab, e_aA_, e_aB_,
     e_af, e_az, e_ar, e_ba, e_bb, e_bA_, e_bB_, e_bf, e_bz, e_br, e_A_a, e_A_b, e_A_A_, e_A_B_,
     e_A_f, e_A_z, e_A_r, e_B_a, e_B_b, e_B_A_, e_B_B_, e_B_f, e_B_z, e_B_r, e_fa, e_fb, e_fA_,
     e_fB_, e_ff, e_fz, e_fr, e_za, e_zb, e_zA_, e_zB_, e_zf, e_zr, e_ra, e_rb, e_rA_, e_rB_,

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Exclusion
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M11
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +50,7 @@ theorem false_of_M11
   refine false_of_autInner_prime h e' m11_autInner (r := 2) m11_elemAbelian_le
     (p := 11) (by norm_num) ?_ ?_
   · show 11 ∣ Nat.card NativeSporadic.M11
-    rw [m11_card]
+    rw [CFSG.Sporadic.Mathieu.card_M11]
     norm_num
   · rw [orderOf_two_zmod_11]
     norm_num
@@ -67,7 +68,7 @@ theorem false_of_J1
   · rw [← Nat.card_congr CFSG.Walter.walterJ1EquivNative.toEquiv,
       CFSG.Walter.J1Props.J1_card]
     norm_num
-  · rw [orderOf_two_zmod_19]
+  · rw [orderOf_two_zmod_nineteen]
     norm_num
 
 end CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds

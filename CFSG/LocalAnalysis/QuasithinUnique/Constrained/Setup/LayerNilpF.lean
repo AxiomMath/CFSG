@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilpE
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,7 +50,7 @@ theorem C_eq_Fn :
     refine Subgroup.iSup_induction (natS N A g) hb (C := fun b => b * f = f * b) ?_ (by simp) ?_
     · intro i b' hb'
       have pd := h.planeData_family F i
-      obtain ⟨l, hl, a, ha, rfl⟩ := mem_sup_mul pd.A_norm hb'
+      obtain ⟨l, hl, a, ha, rfl⟩ := exists_mul_of_sup pd.A_norm hb'
       have hfl : l * f = f * l := (h.centralizes_L F hF hfF i l hl).symm
       have haS : a ∈ natS N A g i := (le_sup_right : natA A g i ≤ natS N A g i) ha
       have hfa : a * f = f * a := by

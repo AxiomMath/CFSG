@@ -4,6 +4,7 @@ public import CFSG.Fischer.F4
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -11,22 +12,6 @@ namespace CFSG.Quasithin.H13.NQCat.A314D
 
 open Matrix CFSG.Fischer CFSG.Open CFSG.QuasithinUnique
 open scoped commutatorElement
-
-theorem f4_ext {x y : F4} (h : x.code = y.code) : x = y := by
-  cases x
-  cases y
-  simp_all
-
-theorem f4_eq_one_of_sq {r : F4} (hr : r ^ 2 = 1) : r = 1 := by
-  have h : (r - 1) ^ 2 = 0 := by
-    rw [sub_sq, hr]
-    have h2 : (2 : F4) = 0 := F4.two_eq_zero
-    linear_combination (1 - r) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h)
-
-theorem card_sl2F4 : Nat.card (SpecialLinearGroup (Fin 2) F4) = 60 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_two, F4.card]
 
 theorem center_sl2F4 : Subgroup.center (SpecialLinearGroup (Fin 2) F4) = ⊥ := by
   rw [eq_bot_iff]
@@ -47,16 +32,9 @@ theorem isSimpleGroup_sl2F4 : IsSimpleGroup (SpecialLinearGroup (Fin 2) F4) := b
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [Nat.card_eq_fintype_card, F4.card])
   exact sl2F4EquivPSL.isSimpleGroup
 
-theorem nonabelian_of_simple_card {S : Type} [Group S] [IsSimpleGroup S]
-    (h : ¬ (Nat.card S).Prime) : ∃ a b : S, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative S := ⟨⟨hcon⟩⟩
-  exact h (Group.is_simple_iff_prime_card.mp inferInstance)
-
 theorem nonabelian_sl2F4 : ∃ a b : SpecialLinearGroup (Fin 2) F4, a * b ≠ b * a := by
   have := isSimpleGroup_sl2F4
-  exact nonabelian_of_simple_card (by rw [card_sl2F4]; norm_num)
+  exact exists_noncomm_of_simple_not_prime (by rw [EvenSmallLie.UnitarySix.YamadaSec3.card_SL2F4]; norm_num)
 
 theorem commutator_sl2F4 : commutator (SpecialLinearGroup (Fin 2) F4) = ⊤ := by
   have hs := isSimpleGroup_sl2F4
@@ -303,7 +281,7 @@ theorem pCore_K4 : CFSG.pCore 2 ↥K4 = Tr4.subgroupOf K4 := by
     · exfalso
       have h2 : IsPGroup 2 (⊤ : Subgroup (SpecialLinearGroup (Fin 2) F4)) := h ▸ hPp.map alpha4
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp h2
-      rw [Subgroup.card_top, card_sl2F4] at hn
+      rw [Subgroup.card_top, EvenSmallLie.UnitarySix.YamadaSec3.card_SL2F4] at hn
       have h3 : 3 ∣ 2 ^ n := hn ▸ (by norm_num : 3 ∣ 60)
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   · exact le_sSup ⟨normal_Tr4, isPGroup_Tr4⟩
@@ -313,7 +291,7 @@ theorem blockQ_K4 : blockQ K4 = Tr4 := by
   rw [pCore_K4, Subgroup.subgroupOf_map_subtype,
     inf_eq_left.mpr Tr4_le_K4]
 
-theorem omega_cube : F4.ω * (F4.ω * F4.ω) = 1 := f4_ext (by decide)
+theorem omega_cube : F4.ω * (F4.ω * F4.ω) = 1 := F112R.St84.Heis.F4.ext_code (by decide)
 
 @[expose] def d4 : SpecialLinearGroup (Fin 3) F4 :=
   ⟨!![F4.ω, 0, 0; 0, F4.ω * F4.ω, 0; 0, 0, 1], by
@@ -324,8 +302,8 @@ theorem d4_mem : d4 ∈ K4 := ⟨rfl, rfl, rfl⟩
 
 theorem comm_tau4_d4 (v : Fin 2 → F4) :
     ⁅tau4 ![F4.ω * v 0, F4.ω * F4.ω * v 1], d4⁆ = tau4 v := by
-  have e1 : (1 + F4.ω) * F4.ω = 1 := f4_ext (by decide)
-  have e2 : (1 + F4.ω * F4.ω) * (F4.ω * F4.ω) = 1 := f4_ext (by decide)
+  have e1 : (1 + F4.ω) * F4.ω = 1 := F112R.St84.Heis.F4.ext_code (by decide)
+  have e2 : (1 + F4.ω * F4.ω) * (F4.ω * F4.ω) = 1 := F112R.St84.Heis.F4.ext_code (by decide)
   rw [commutatorElement_def, mul_assoc, mul_assoc, ← mul_assoc d4,
     show (tau4 ![F4.ω * v 0, F4.ω * F4.ω * v 1])⁻¹ = tau4 ![F4.ω * v 0, F4.ω * F4.ω * v 1] from
       inv_eq_of_mul_eq_one_right (tau4_mul_self _),

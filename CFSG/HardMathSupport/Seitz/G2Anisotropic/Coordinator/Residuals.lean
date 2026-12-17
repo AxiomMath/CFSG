@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.SylowPairs
 public import CFSG.LieType.Chevalley.LangRootRankOne
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -16,33 +19,17 @@ section Groups
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_singleton_inv (y : G) :
-    Subgroup.centralizer {y⁻¹} = Subgroup.centralizer {y} := by
-  ext g
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact ((Commute.inv_left_iff (a := y) (b := g)).1 (Commute.symm h)).symm
-  · intro h
-    exact ((Commute.inv_left_iff (a := y) (b := g)).2 (Commute.symm h)).symm
-
-theorem centralizer_singleton_conj (x y : G) :
-    Subgroup.centralizer {x * y * x⁻¹} =
-      (Subgroup.centralizer {y}).map (MulAut.conj x).toMonoidHom := by
-  rw [CFSG.HardMathSupport.Seitz.Proving.map_centralizer_singleton]
-  rfl
-
 theorem centralizer_sup_eq_top_of_conj {z e a b x : G}
     (hz : x * z * x⁻¹ = a ∨ x * z * x⁻¹ = a⁻¹) (he : x * e * x⁻¹ = b ∨ x * e * x⁻¹ = b⁻¹)
     (hab : Subgroup.centralizer {a} ⊔ Subgroup.centralizer {b} = ⊤) :
     Subgroup.centralizer {z} ⊔ Subgroup.centralizer {e} = ⊤ := by
   have hz' : Subgroup.centralizer {x * z * x⁻¹} = Subgroup.centralizer {a} := by
     rcases hz with h | h <;> rw [h]
-    exact centralizer_singleton_inv a
+    exact centralizer_inv_singleton a
   have he' : Subgroup.centralizer {x * e * x⁻¹} = Subgroup.centralizer {b} := by
     rcases he with h | h <;> rw [h]
-    exact centralizer_singleton_inv b
-  rw [centralizer_singleton_conj] at hz' he'
+    exact centralizer_inv_singleton b
+  rw [Assembly.Dichotomy.centralizer_conj_eq] at hz' he'
   have hmap : (Subgroup.centralizer {z} ⊔ Subgroup.centralizer {e}).map
       (MulAut.conj x).toMonoidHom = ⊤ := by
     rw [Subgroup.map_sup, hz', he', hab]

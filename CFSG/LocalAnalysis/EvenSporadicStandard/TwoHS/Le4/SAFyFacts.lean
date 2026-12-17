@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHCoset
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFySignD
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -77,7 +79,7 @@ theorem fyModelFacts_of_model (hHN : HNCentralizerFacts) (h3 : HSThreeClass)
     have hτe : (⟨f ^ 2, hf2L⟩ : L) = τ := Subtype.ext hτ.symm
     rw [hτe]
     have hmem : ι τ ∈ center HSCover := by
-      have := map_center_eq_of_mulEquiv ι
+      have := center_map_mulEquiv ι
       rw [← this]
       exact ⟨τ, hτZ, rfl⟩
     have hne : ι τ ≠ 1 := by
@@ -100,7 +102,7 @@ theorem fyModelFacts_of_model (hHN : HNCentralizerFacts) (h3 : HSThreeClass)
     intro m
     rw [← hΘt, ← map_mul, ← map_mul]
     congr 1
-    refine Prod.ext (d8_mul_r2 m.1) (Prod.ext (by simp) (by simp))
+    refine Prod.ext (r_two_comm m.1) (Prod.ext (by simp) (by simp))
   have hcomm_r : ∀ m : HModel, Θ m * r = r * Θ m := by
     intro m
     rw [← hΘr1, ← map_mul, ← map_mul]

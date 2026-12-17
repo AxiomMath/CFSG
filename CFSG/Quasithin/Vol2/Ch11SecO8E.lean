@@ -6,6 +6,11 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.Background.E3Defs
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 section
 
@@ -52,7 +57,7 @@ theorem eq_one_of_mem_centralizer [Finite F] (e : ↥Ks ≃* SL(2, F)) {z : MulA
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hzc k k.2)
-  rw [sl2_center_eq_bot, Subgroup.mem_bot, map_eq_one_iff e e.injective] at hcen
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot, map_eq_one_iff e e.injective] at hcen
   exact congrArg Subtype.val hcen
 
 theorem centralizer_normal (hHN : Hs ≤ Subgroup.normalizer (Ks : Set (MulAut W))) :
@@ -144,16 +149,6 @@ namespace O8S
 
 variable {W : Type} [CommGroup W]
 
-theorem mem_fixV_zpowers {x : MulAut W} {w : W} :
-    w ∈ fixV (Subgroup.zpowers x) ↔ x w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-theorem fix_comm_elt (hW : ∀ w : W, w ^ 2 = 1) {z : MulAut W} (hz : z * z = 1) (w : W) :
-    z (z w * w⁻¹) = z w * w⁻¹ := by
-  have hzz : z (z w) = w := by rw [← MulAut.mul_apply, hz, MulAut.one_apply]
-  have hinv : ∀ v : W, v⁻¹ = v := fun v => inv_eq_of_mul_eq_one_left (by rw [← sq]; exact hW v)
-  rw [map_mul, map_inv, hzz, hinv (z w), hinv w, mul_comm]
-
 theorem commute_of_fix_iff (hW : ∀ w : W, w ^ 2 = 1) {x y : MulAut W} (hx : x * x = 1)
     (hy : y * y = 1) (hxy : ∀ w, x w = w ↔ y w = w) : x * y = y * x := by
   ext w
@@ -183,20 +178,12 @@ theorem fix_conj_iff {k u t : MulAut W} (hkt : k * t = t * k)
   have hkt' : k * t * k⁻¹ = t := by rw [hkt, mul_inv_cancel_right]
   rw [conj_fix_iff, hut, ← conj_fix_iff, hkt']
 
-theorem isElementaryAbelian_of {G : Type*} [Group G] {B : Subgroup G}
-    (hc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a) (hs : ∀ a ∈ B, a ^ 2 = 1) :
-    CFSG.IsElementaryAbelian 2 ↥B := CFSG.IsElementaryAbelian.of_forall hc hs
-
-theorem isPGroup_of_isElemAbelian2 {A : Subgroup (MulAut W)} (hA : IsElemAbelian2 A) :
-    IsPGroup 2 ↥A :=
-  fun x => ⟨1, Subtype.ext (by simpa using hA.2 x x.2)⟩
-
 variable [Finite W]
 
 theorem two_pow_le_card {n : ℕ} {X A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet n X) :
     2 ^ n ≤ Nat.card ↥A := by
   obtain ⟨-, hA1, hA2, hfix⟩ := hA
-  have hP := isPGroup_of_isElemAbelian2 hA2
+  have hP := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hA2
   have hcard := E3.card_eq_two_pow_mul hP (bot_le : (⊥ : Subgroup (MulAut W)) ≤ A)
   rw [Subgroup.card_bot, mul_one] at hcard
   rw [hcard]
@@ -218,7 +205,7 @@ theorem fixV_zpowers_eq {X A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet 2 X)
   obtain ⟨-, -, hA2, hfix⟩ := hA
   have hle : Subgroup.zpowers u ≤ A := Subgroup.zpowers_le.mpr hu
   have hord : orderOf u = 2 := orderOf_eq_prime (hA2.2 u hu) hu1
-  have hcard := E3.card_eq_two_pow_mul (isPGroup_of_isElemAbelian2 hA2) hle
+  have hcard := E3.card_eq_two_pow_mul (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hA2) hle
   rw [h4, Nat.card_zpowers, hord] at hcard
   refine hfix _ hle ?_
   have h2 : 2 ^ E3.mQuot A (Subgroup.zpowers u) = 2 ^ 1 := by omega
@@ -265,15 +252,6 @@ theorem isElemAbelian2_closure {S : Set (MulAut W)} (hc : ∀ a ∈ S, ∀ b ∈
   | one => exact one_pow 2
   | mul x y hx hy ihx ihy => rw [(Commute.mul_pow (hcomm x hx y hy) 2), ihx, ihy, one_mul]
   | inv x hx ih => rw [inv_pow, ih, inv_one]
-
-theorem three_le_card {G : Type*} [Group G] {K : Subgroup G} [Finite K] {a b : G} (ha : a ∈ K)
-    (hb : b ∈ K) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) : 3 ≤ Nat.card K := by
-  let f : Fin 3 → K := ![1, ⟨a, ha⟩, ⟨b, hb⟩]
-  have hf : Function.Injective f := by
-    intro i j hij
-    have h := congrArg Subtype.val hij
-    fin_cases i <;> fin_cases j <;> simp [f] at h ⊢ <;> simp_all
-  simpa using Nat.card_le_card_of_injective f hf
 
 @[expose] def ord3 [CharP F 2] : SL(2, F) :=
   ⟨!![0, 1; 1, 1], by

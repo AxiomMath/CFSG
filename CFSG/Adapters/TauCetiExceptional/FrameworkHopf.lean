@@ -70,7 +70,7 @@ section Vanishing
 variable {H : Type*} [CommRing H] [HopfAlgebra R H]
 
 def fracPointKernel (S : Subgroup (WithConv (H →ₐ[R] K))) : Ideal H :=
-  ⨅ g : S, RingHom.ker g.val.ofConv
+  ⨅ g : S, RingHom.ker g.val.ofConv.toRingHom
 
 omit [IsDedekindDomain R] [IsFractionRing R K] in
 theorem mem_fracPointKernel (S : Subgroup (WithConv (H →ₐ[R] K))) (x : H) :
@@ -101,9 +101,11 @@ theorem comul_mem_fracPointKernel (S : Subgroup (WithConv (H →ₐ[R] K)))
       Ideal.leftTensorIdeal (R := R) (B := H) (fracPointKernel S) ⊔
         Ideal.rightTensorIdeal (R := R) (A := H) (fracPointKernel S) := by
   let q := Ideal.Quotient.mkₐ R (fracPointKernel S)
-  have hker : RingHom.ker q = fracPointKernel S := Ideal.Quotient.mkₐ_ker R (fracPointKernel S)
+  have hker : RingHom.ker (q : H →+* H ⧸ fracPointKernel S) = fracPointKernel S :=
+    Ideal.Quotient.mkₐ_ker R (fracPointKernel S)
   rw [← hker, ← AlgHom.ker_tensorProduct_map_eq_leftTensorIdeal_sup_rightTensorIdeal
-    q q (Ideal.Quotient.mkₐ_surjective R _) (Ideal.Quotient.mkₐ_surjective R _), RingHom.mem_ker]
+    q q (Ideal.Quotient.mkₐ_surjective R _) (Ideal.Quotient.mkₐ_surjective R _), RingHom.mem_ker,
+    RingHom.coe_coe]
   apply tensor_eq_zero_of_forall_productMap_eq_zero_frac (fracQuotientEval S)
     (fracQuotientEval S) (fracQuotientEval_separates S) (fracQuotientEval_separates S)
   intro g h

@@ -16,12 +16,12 @@ private theorem card_filter_fix_modEq_abelNine {α : Type*} [DecidableEq α] (σ
   have hτ : τ ^ p = 1 := by
     simp only [τ, Equiv.Perm.subtypePerm_pow, hσ]
     rfl
-  have h1 := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) (σ := τ)
+  have h1 := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) (σ := τ)
     (by rw [pow_one]; exact hτ)
-  have h2 : τ.supportᶜ.card = (s.filter fun a => σ a = a).card := by
+  have h2 : τ.supportFinsetᶜ.card = (s.filter fun a => σ a = a).card := by
     refine Finset.card_bij (fun x _ => (x : α)) ?_ ?_ ?_
     · intro x hx
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hx
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hx
       rw [Finset.mem_filter]
       refine ⟨x.2, ?_⟩
       have := congrArg Subtype.val hx
@@ -31,7 +31,7 @@ private theorem card_filter_fix_modEq_abelNine {α : Type*} [DecidableEq α] (σ
     · intro a ha
       rw [Finset.mem_filter] at ha
       refine ⟨⟨a, ha.1⟩, ?_, rfl⟩
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       apply Subtype.ext
       simpa [τ] using ha.2
   rw [h2, Fintype.card_coe] at h1

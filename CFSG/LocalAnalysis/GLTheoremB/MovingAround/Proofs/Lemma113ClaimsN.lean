@@ -14,10 +14,8 @@ public import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.GroupTheory.QuasiDihedralFusion.Classes
 public import CFSG.Holt.Bender
 public import CFSG.Holt.NotStar.Lemma213
-public import CFSG.Holt.NotStar.Lemma216
 public import CFSG.Holt.NotStar.Lemma216DihedralA7Facts
 public import CFSG.Holt.PSL2Natural.Basic
-public import CFSG.Holt.PSL2Natural.Lemma16
 public import CFSG.Holt.PSL2Natural.Normalizer
 public import CFSG.Holt.PermFacts
 public import CFSG.Holt.SmallGroups
@@ -31,7 +29,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgrou
 public import CFSG.RankThree.Holt.Basic
 public import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -45,11 +42,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.JRAssembly
 public import CFSG.Walter.JRFacts
 public import CFSG.Walter.W67.PSL2Aux
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -63,7 +58,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -240,7 +234,7 @@ theorem pieceD_subOut_holds : Lemma113g.PieceD_SubOut := by
 theorem pieceD_subNorm_holds : Lemma113g.PieceD_SubNorm := by
   intro G _ _ m B M E A a e K Q h _
   have h0 := lemma113_ii_piece0_holds h
-  have hA := lemma113_ii_pieceA_of_inputs' Lemma113Claims.hC113 h h0
+  have hA := lemma113_ii_pieceA_of_inputs' CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma113Claims.L2.input113dCentralizer27_holds h h0
   have hB := lemma113_ii_pieceB_holds' h hA
   have c := Lemma113Claims.Ctx.of_cfg h hA
   refine ⟨hA.2.2.1, ?_, fun q hq hin => ?_⟩

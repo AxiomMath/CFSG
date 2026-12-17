@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicRed
 public import CFSG.GH74.Generic.BProg.B2.GenLoc4Defs
 public import CFSG.GH74.SectionalRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,20 +16,6 @@ namespace GenLocBasic
 section Iso4
 
 variable {J J' : Type} [Group J] [Group J'] {A : Type} [Group A]
-
-theorem map_congr_inn (e : J ≃* J') :
-    (MulAut.conj : J →* MulAut J).range.map (MulAut.congr e).toMonoidHom =
-      (MulAut.conj : J' →* MulAut J').range := by
-  ext φ
-  constructor
-  · rintro ⟨_, ⟨g, rfl⟩, rfl⟩
-    refine ⟨e g, ?_⟩
-    ext y
-    simp [MulAut.congr_apply]
-  · rintro ⟨g, rfl⟩
-    refine ⟨MulAut.conj (e.symm g), ⟨e.symm g, rfl⟩, ?_⟩
-    ext y
-    simp [MulAut.congr_apply]
 
 theorem innJoin_map_congr (e : J ≃* J') (α : A →* MulAut J) (α' : A →* MulAut J')
     (hc : ∀ a x, α' a (e x) = e (α a x)) :

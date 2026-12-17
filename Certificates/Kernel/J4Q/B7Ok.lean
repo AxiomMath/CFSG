@@ -7,12 +7,16 @@ public import CFSG.Certificates.Kernel.J4Q.RepB7
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1B7W
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1B7InstInputs
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1B7Check
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1B7Data
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1B7Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Fix
 public import CFSG.Sporadic.J4.QT2LocFixMain
 public import CFSG.Sporadic.J4.QT2LocRadMain
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.J4Q.VOrbBFS
+import Certificates.Kernel.J4Q.C4027I
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1B7Native
+public import Certificates.Certificate4028
 
 public section
 
@@ -54,9 +58,6 @@ theorem v2N_n2V {x : Nat} (hx : x < 2 ^ 112) : v2N (n2V x) = x ∧ (n2V x).wf = 
     rw [Nat.shiftRight_eq_div_pow]
     exact Nat.div_eq_of_lt (by simpa using h1)
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem vecLFrom_acc (x : Nat) : ∀ (rs : List Nat) (k acc : Nat),
     vecLFrom x rs k acc = acc ^^^ vecLFrom x rs k 0
   | [], _, acc => by
@@ -69,7 +70,7 @@ theorem vecLFrom_acc (x : Nat) : ∀ (rs : List Nat) (k acc : Nat),
       acc ^^^ Bool.rec (motive := fun _ => Nat) (vecLFrom x rs (Nat.succ k) 0)
         (CFSG.KC.Loop.strictN (Nat.xor 0 r) (vecLFrom x rs (Nat.succ k)))
         (Nat.beq (Nat.land (Nat.shiftRight x k) 1) 1)
-    rw [strictN_eq', strictN_eq']
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO]
     cases Nat.beq (Nat.land (Nat.shiftRight x k) 1) 1
     · exact vecLFrom_acc x rs _ acc
     · change vecLFrom x rs (Nat.succ k) (Nat.xor acc r) =
@@ -101,7 +102,7 @@ theorem vecLFrom_range (x M : Nat) : ∀ (n k : Nat),
     change Bool.rec (motive := fun _ => Nat) (vecLFrom x _ (Nat.succ k) 0)
         (CFSG.KC.Loop.strictN (Nat.xor 0 (rowJ rm M k)) (vecLFrom x _ (Nat.succ k)))
         (Nat.beq (Nat.land (Nat.shiftRight x k) 1) 1) = _
-    rw [strictN_eq', vecLFrom_acc x _ _ (Nat.xor 0 (rowJ rm M k))]
+    rw [CFSG.KS.Ord.strictN_eqO, vecLFrom_acc x _ _ (Nat.xor 0 (rowJ rm M k))]
     have hb : Nat.land (Nat.shiftRight x k) 1 = 0 ∨ Nat.land (Nat.shiftRight x k) 1 = 1 := by
       have : Nat.land (Nat.shiftRight x k) 1 < 2 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
       omega
@@ -124,7 +125,7 @@ theorem rowsOfJ_eq (M : Nat) : rowsOfJ rm M = (List.range' 0 112).map (rowJ rm M
 theorem vecLJ_rows (x M : Nat) : vecLJ x (rowsOfJ rm M) = vecJ rm x M := by
   rw [rowsOfJ_eq]
   unfold vecLJ vecJ
-  rw [vecLFrom_range, strictN_eq', strictN_eq']
+  rw [vecLFrom_range, CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO]
   simp only [Nat.zero_add]
   rfl
 
@@ -152,8 +153,6 @@ theorem vRows_get (T : Array V2) :
     (vRows T)[0]?.getD idRows = T ∧ (vRows T)[1]?.getD idRows = conjXi T ∧
       (vRows T)[2]?.getD idRows = conjXi (conjXi T) ∧
       (vRows T)[3]?.getD idRows = conjXi (conjXi (conjXi T)) := ⟨rfl, rfl, rfl, rfl⟩
-
-theorem vRows_size' (T : Array V2) : (vRows T).size = 4 := rfl
 
 section Lit
 
@@ -250,7 +249,7 @@ theorem fixedBy_eq (hl : b7LitOK = true) {q : V2} (hq : q.wf = true) :
   have hget : (((vRows (wR CFSG.QuasithinUnique.A5.B7.b7TWord)).map frTable)[i]?.getD #[]) =
       frTable ((vRows (wR CFSG.QuasithinUnique.A5.B7.b7TWord))[i]?.getD idRows) := by
     have hs : i < (vRows (wR CFSG.QuasithinUnique.A5.B7.b7TWord)).size := by
-      rw [vRows_size']
+      rw [CFSG.QuasithinUnique.A5.B7.vRows_size]
       exact hi'
     rw [Array.getElem?_map, Array.getElem?_eq_getElem hs]
     simp
@@ -289,7 +288,7 @@ theorem neId_eq {M : Array V2} {m : Nat} (hM : WfA M ∧ encR M = m) :
     by_contra h2
     rw [Bool.not_eq_true] at h2
     rw [h2, Bool.not_false] at hd
-    exact h1 (V2.beq_iff.2 (v2N_inj (Nat.eq_of_beq_eq_true hd.symm)))
+    exact h1 (V2.beq_iff.2 (CFSG.KC.J4Q.v2N_inj (Nat.eq_of_beq_eq_true hd.symm)))
 
 theorem uRows_enc {j : Nat} (hj : j < 11) :
     WfA (uRows[j]?.getD idRows) ∧ encR (uRows[j]?.getD idRows) = getN one Us j :=
@@ -356,8 +355,8 @@ theorem cand_of (hl : b7LitOK = true) (hE : ∀ t < 32, etaCK t = true) {qv : V2
     have hM := prod_enc hl k
     dsimp only
     simp only [Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨⟨⟨⟨?_, Nat.le_of_ble_eq_true hk1⟩, lt_of_blt hk16⟩, ?_⟩, ?_⟩
-    · have he := frApply_enc hKi rootV_wf'
+    refine ⟨⟨⟨⟨?_, Nat.le_of_ble_eq_true hk1⟩, CFSG.lt_of_blt hk16⟩, ?_⟩, ?_⟩
+    · have he := frApply_enc hKi rootV_wf
       rw [differs_beq he.1 hqv, he.2]
       exact hroot
     · rw [neId_eq hM]
@@ -415,36 +414,17 @@ theorem survP_pt (h : B7Hyps) {x : Nat} (hx : x < 2 ^ 112) {FXL : List Nat}
     rw [fixedBy_eq h.1 hwf, hv]
     exact hc
   · right
-    obtain ⟨j, hj, e⟩ := hFX x (inLK_mem' hc)
+    obtain ⟨j, hj, e⟩ := hFX x (inLK_mem hc)
     exact wit_cand h hj hwf (by rw [hv, e])
 
 theorem survRoot_of (h : B7Hyps) :
     survP (wR CFSG.QuasithinUnique.A5.B7.b7TWord) CFSG.QuasithinUnique.A5.B7.b7G0 rootV := by
   right
-  have he := frApply_enc (g0i_enc h.1) rootV_wf'
+  have he := frApply_enc (g0i_enc h.1) rootV_wf
   exact wit_cand h (j := 0) (by decide) he.1 he.2
 
-theorem v2N_lt {v : V2} (hv : v.wf = true) : v2N v < 2 ^ 112 := by
-  unfold V2.wf at hv
-  rw [beq_iff_eq] at hv
-  have hhi : v.hi.toNat < 2 ^ 48 := by
-    have := congrArg UInt64.toNat hv
-    rw [UInt64.toNat_shiftRight, UInt64.toNat_zero] at this
-    simp only [UInt64.toNat_ofNat] at this
-    rw [Nat.shiftRight_eq_div_pow] at this
-    have h2 : v.hi.toNat / 2 ^ 48 = 0 := by simpa using this
-    exact (Nat.div_eq_zero_iff_lt (by positivity)).1 h2
-  have hlo : v.lo.toNat < 2 ^ 64 := v.lo.toNat_lt
-  unfold v2N
-  change v.lo.toNat ||| v.hi.toNat <<< 64 < 2 ^ 112
-  apply Nat.or_lt_two_pow
-  · exact Nat.lt_of_lt_of_le hlo (by norm_num)
-  · rw [Nat.shiftLeft_eq]
-    calc v.hi.toNat * 2 ^ 64 < 2 ^ 48 * 2 ^ 64 := Nat.mul_lt_mul_of_pos_right hhi (by positivity)
-      _ = 2 ^ 112 := by norm_num
-
 theorem n2V_v2N {v : V2} (hv : v.wf = true) : n2V (v2N v) = v :=
-  v2N_inj (v2N_n2V (v2N_lt hv)).1
+  CFSG.KC.J4Q.v2N_inj (v2N_n2V (CFSG.KC.J4Q.v2N_lt112 hv)).1
 
 theorem rm_lt : rm < 2 ^ 112 := by decide
 
@@ -503,7 +483,7 @@ theorem survOrb_of (h : B7Hyps) {ℓ cap : Nat} {CH SPC : List (List Nat)} {P0 :
     unfold vptsK at hy
     rcases List.mem_cons.1 hy with rfl | hy
     · rw [← hr]
-      exact v2N_lt hpw
+      exact CFSG.KC.J4Q.v2N_lt112 hpw
     · obtain ⟨e, -, rfl⟩ := List.mem_map.1 hy
       exact land_rm_lt e
   have hget : ∀ k < Pk.length, Pk.getD k 0 < 2 ^ 112 := fun k hk => by
@@ -528,7 +508,7 @@ theorem survOrb_of (h : B7Hyps) {ℓ cap : Nat} {CH SPC : List (List Nat)} {P0 :
     have hfa := frApply_enc (loc_gens lab) (v2N_n2V hpk).2
     rw [(v2N_n2V hpk).1] at hfa
     rw [locTabs_get' hlab3, ← List.getD_eq_getElem _ 0 hk, ← List.getD_eq_getElem _ 0 (by omega)]
-    apply v2N_inj
+    apply CFSG.KC.J4Q.v2N_inj
     rw [hfa.2, (v2N_n2V (hget k hk)).1, ← heq, LRs_eq, lrs_get hlab3, vecLJ_rows]
   · have hnd : Pk.Nodup := by
       refine nodup_of_sub (sincK_nodup hsinc) (fun x hx => ?_) (by rw [hSPl, hPkl])
@@ -589,14 +569,14 @@ theorem chkB7V_of (h : B7Hyps) (hv : b7VK = true) :
     exact allR_spec (allR_spec v3 i hi) j hj
   · rw [eqRows_of (conjXi_enc hl (vRows_enc hl (i := 3) (by decide))) (prod_enc hl 15)]
     exact v4
-  · have he := frApply_enc (vRows_enc hl (i := 0) (by decide)) rootV_wf'
-    have hd := differs_beq he.1 rootV_wf'
+  · have he := frApply_enc (vRows_enc hl (i := 0) (by decide)) rootV_wf
+    have hd := differs_beq he.1 rootV_wf
     rw [he.2, v5] at hd
     simpa using hd
   · rw [eqRows_of (mul_enc hK g0_enc (g0i_enc hl)) (id_enc hK)]
     exact v6
   · rw [tMasks_eq, List.contains_iff_mem]
-    exact inLK_mem' v7
+    exact inLK_mem v7
   · rw [eqRows_of (mul_enc hK (mul_enc hK (g0i_enc hl) (vRows_enc hl (i := 0) (by decide))) g0_enc)
       (etaTab_enc h.2.1 (e := 387) (by decide))]
     exact v8

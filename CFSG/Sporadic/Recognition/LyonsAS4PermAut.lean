@@ -154,7 +154,7 @@ theorem eq_pow_x1p_of_fix_of_even {σ : Perm (Fin 11)}
 
 theorem invP_sq : invP ^ 2 = 1 := by decide
 
-theorem invP_support : invP.support.card = 8 := by decide
+theorem invP_support : invP.supportFinset.card = 8 := by decide
 
 theorem invP_sign : sign invP = 1 := by decide
 

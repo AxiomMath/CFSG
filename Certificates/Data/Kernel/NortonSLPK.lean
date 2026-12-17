@@ -5,8 +5,6 @@ public import Certificates.Data.Kernel.KDenseP.Words
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
 public import CFSG.YGroups.Y443.Native.Image
 

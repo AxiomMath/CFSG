@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeInheritance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -80,7 +81,7 @@ theorem self_centralizing_pCore_normalizer
   have hcentralCore : centralGroup ≤ pCoreOf prime localGroup :=
     normal_pGroup_le_pCoreOf prime centralGroup localGroup inf_le_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-        (common_normalizer_le_normalizer_inf localGroup localGroup
+        (SignalizerFunctor.Helpers.normalizer_inf_of_le localGroup localGroup
           (Subgroup.centralizer (pCoreOf prime localGroup : Set G))
           Subgroup.le_normalizer hcentralNormalizes)) hcentralPGroup
   intro element helement

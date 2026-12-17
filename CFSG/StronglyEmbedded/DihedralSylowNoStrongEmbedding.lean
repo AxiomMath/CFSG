@@ -4,6 +4,9 @@ public import CFSG.Open.FusionDefs
 import CFSG.StronglyEmbedded.BenderNormalSeries
 import CFSG.StronglyEmbedded.BenderUnitaryBorel
 import CFSG.Timmesfeld.Closure.Bender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,25 +47,6 @@ section Elements
 
 variable {Y : Type*} [Group Y]
 
-theorem mem_of_pow_two_pow_eq_one_of_odd_index {N : Subgroup Y} [N.Normal] (hN : Odd N.index)
-    {x : Y} {k : ℕ} (hx : x ^ 2 ^ k = 1) : x ∈ N := by
-  have h1 : orderOf (QuotientGroup.mk' N x) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hx, map_one])
-  have h2 : orderOf (QuotientGroup.mk' N x) ∣ N.index := by
-    rw [Subgroup.index_eq_card]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) N.index :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hN)
-  exact (QuotientGroup.eq_one_iff x).mp
-    (orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2))
-
-theorem eq_one_of_pow_two_pow_eq_one_of_mem {M : Subgroup Y} (hM : Odd (Nat.card M)) {x : Y}
-    (hxM : x ∈ M) {k : ℕ} (hx : x ^ 2 ^ k = 1) : x = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card M) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hM)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop
-    (orderOf_dvd_of_pow_eq_one hx) (Subgroup.orderOf_dvd_natCard M hxM))
-
 end Elements
 
 private theorem fusionStronglyEmbedded_normalizer_of_fusionIsBenderGroup {K : Type*} [Group K]
@@ -87,7 +71,7 @@ theorem commute_of_isPGroup_of_bender_section {Y : Type*} [Group Y] [Finite Y]
     exact ⟨k, congrArg Subtype.val hk⟩
   have hPN : P ≤ N := fun x hx => by
     obtain ⟨k, hk⟩ := hpow x hx
-    exact mem_of_pow_two_pow_eq_one_of_odd_index hNodd hk
+    exact mem_of_pow_two_pow_eq_one hNodd hk
   let π : N →* N ⧸ M.subgroupOf N := QuotientGroup.mk' (M.subgroupOf N)
   let s' : N := ⟨s, hPN hsP⟩
   let t' : N := ⟨t, hPN htP⟩
@@ -98,7 +82,7 @@ theorem commute_of_isPGroup_of_bender_section {Y : Type*} [Group Y] [Finite Y]
     hQ (Subgroup.mem_map_of_mem π (show t' ∈ P.subgroupOf N from htP))
   have hs2 : s ^ 2 ^ 1 = 1 := by rw [pow_one, ← hs, pow_orderOf_eq_one]
   have hsM : s ∉ M := fun h => by
-    rw [eq_one_of_pow_two_pow_eq_one_of_mem hModd h hs2, orderOf_one] at hs
+    rw [eq_one_of_mem_odd hModd h hs2, orderOf_one] at hs
     exact absurd hs (by norm_num)
   have hπs : orderOf (π s') = 2 := by
     refine orderOf_eq_prime ?_ fun h => hsM ((QuotientGroup.eq_one_iff s').mp h)
@@ -110,7 +94,7 @@ theorem commute_of_isPGroup_of_bender_section {Y : Type*} [Group Y] [Finite Y]
   have hcP : (s * t)⁻¹ * (t * s) ∈ P :=
     P.mul_mem (P.inv_mem (P.mul_mem hsP htP)) (P.mul_mem htP hsP)
   obtain ⟨k, hk⟩ := hpow _ hcP
-  exact (inv_mul_eq_one.mp (eq_one_of_pow_two_pow_eq_one_of_mem hModd hker hk)).symm
+  exact (inv_mul_eq_one.mp (eq_one_of_mem_odd hModd hker hk)).symm
 
 theorem commute_of_mem_sylow_of_fusionStronglyEmbedded {Y : Type*} [Group Y] [Finite Y]
     {H : Subgroup Y} (hH : fusionStronglyEmbedded H) (P : Sylow 2 Y) {s t : Y}

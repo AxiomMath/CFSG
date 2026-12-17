@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCOrbGen
 public import CFSG.LocalAnalysis.WeakClosure81.NineStruct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,10 +46,6 @@ theorem A_le_orbK {Tb A C F H₁ : Subgroup X} : A ≤ orbK Tb A C F H₁ :=
 
 theorem F_le_orbK {Tb A C F H₁ : Subgroup X} : F ≤ orbK Tb A C F H₁ :=
   le_sup_right.trans orbS_le_orbK
-
-theorem centralizer_le_normalizer_of_le {Lb M : Subgroup X} (hM : M ≤ Lb) :
-    centralizer (Lb : Set X) ≤ normalizer (M : Set X) :=
-  (centralizer_le hM).trans (Subgroup.centralizer_le_normalizer _)
 
 namespace OrbData
 
@@ -131,7 +128,7 @@ theorem normalizer_le_Z [Finite X] :
   rw [← TwoPTwo.map_oTwoP_eq_sup d.irr.toTwoPTwo]
   have : (E1.oTwoP ↥H₁ p).Characteristic :=
     characteristic_iff_map_eq.mpr fun e => E1.oTwoP_map_mulEquiv e p
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
 
 theorem K_le_normalizer {M : Subgroup X} (hM : normalizer (H₁ : Set X) ≤ normalizer (M : Set X)) :
     orbK Tb A C F H₁ ≤ normalizer (orb C M : Set X) := by
@@ -149,7 +146,7 @@ theorem X_le_H : X₁ ≤ H₁ := d.irr.sylowP.le
 theorem XB_le_K : orb C X₁ ≤ orbK Tb A C F H₁ := (orb_mono d.X_le_H).trans orb_le_orbK
 
 theorem orb_T_le : orb C (H₁ ⊓ Tb) ≤ Tb :=
-  orb_le fun _ hc => (conjSub_mono _ inf_le_right).trans (conjSub_eq_of_mem (d.C_le_T hc)).le
+  orb_le fun _ hc => (conjSub_mono _ inf_le_right).trans (ASVolI.burnsideF4ja_conjSub_of_mem (d.C_le_T hc)).le
 
 theorem S_le_T : orbS Tb A C F H₁ ≤ Tb := sup_le (sup_le d.orb_T_le d.A_le) d.F_le
 

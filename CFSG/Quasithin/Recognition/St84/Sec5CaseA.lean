@@ -12,6 +12,8 @@ import CFSG.GroupTheory.Commutator.RelIndexLeFour
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNVertex
 public import CFSG.Quasithin.Recognition.F112RShapes
 import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -288,7 +290,7 @@ private theorem card_Q_zero_inf_Q_one (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) {r
     rwa [Q_zero_eq_Z Y H hZ h3 h4 hb he hr]
   have hnorm : Y.Q 0 ≤ Subgroup.normalizer (Y.Q 1 : Set G) :=
     hQ0leG1.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y.Gi 1))
-  have hcard := CFSG.LocalAnalysis.EvenBN.Common.card_sup_mul_card_inf_eq
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := Y.Q 1) (B := Y.Q 0) hnorm
   rw [sup_comm, inf_comm, hsup, hS, hQ0, hQ1] at hcard
   norm_num at hcard ⊢
@@ -299,7 +301,7 @@ private theorem centralizer_K_Q_one (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) {r�
     (hb : Y.HasB 0 1) (he : Y.ZtExt 0 r₀ r₀) (hr : Y.IsMaxRegLen 4) :
     Y.Q 1 ⊓ Subgroup.centralizer (Y.K : Set G) = Y.Z 1 := by
   have hQ01 := Q_zero_inf_Q_two_eq_Z_one Y H hZ h3 h4 hb he hr
-  have hQ1pg : IsPGroup 2 ↥(Y.Q 1) := pCoreOf_isPGroup' (Y.Gi 1)
+  have hQ1pg : IsPGroup 2 ↥(Y.Q 1) := ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 1)
   have hKbot : ⁅Y.Z 1, Y.K⁆ = ⊥ := by
     change Y.Zt 1 = ⊥ at h3
     exact h3
@@ -397,9 +399,9 @@ private theorem inf_Q_one_le_normalizer (Y : Setup Γ G) :
     hW0G2.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y.Gi 2))
   have hW2NQ0 : Y.Q 2 ⊓ Y.Q 1 ≤ Subgroup.normalizer (Y.Q 0 : Set G) :=
     hW2G0.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y.Gi 0))
-  refine ⟨F7.le_normalizer_inf hW0NQ2
+  refine ⟨LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hW0NQ2
       ((inf_le_right : Y.Q 0 ⊓ Y.Q 1 ≤ Y.Q 1).trans Subgroup.le_normalizer),
-    F7.le_normalizer_inf hW2NQ0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hW2NQ0
       ((inf_le_right : Y.Q 2 ⊓ Y.Q 1 ≤ Y.Q 1).trans Subgroup.le_normalizer)⟩
 
 private theorem commutator_Q_one_le_Z_one (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) {r₀ : ℕ}
@@ -557,7 +559,7 @@ private theorem a5Pre_vertex_zero (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) {r₀ 
       (CFSG.pCore_map_iso 2 eL)
   have hquot : IsL2Quot 2 (oTwoQuot ↥(L0.subgroupOf H0)) := ⟨equot.trans e0⟩
   have hpc : pCoreOf 2 (⊤ : Subgroup ↥H0) = (Y.Z 0).subgroupOf H0 := by
-    rw [F6.GoldPair.pCoreOf_top_eq, ← CFSG.openPCoreOf_subgroupOf 2 H0,
+    rw [B113Lie.pCoreOf_top_eq_pCore', ← CFSG.openPCoreOf_subgroupOf 2 H0,
       show pCoreOf 2 H0 = Y.Q 0 from rfl, hQ0]
   have hcard : Nat.card (pCoreOf 2 (⊤ : Subgroup ↥H0)) = 16 := by
     rw [hpc, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Y.Z_le_Gi 0)).toEquiv, hAn.2.2.1]
@@ -803,9 +805,9 @@ private theorem center_Q_one_eq_Z_one (Y : Setup Γ G)
     have hQ1NQ0 : Y.Q 1 ≤ Subgroup.normalizer (Y.Q 0 : Set G) :=
       hQ1G0.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y.Gi 0))
     have hQ1NW0 : Y.Q 1 ≤ Subgroup.normalizer (W0 : Set G) :=
-      F7.le_normalizer_inf hQ1NQ0 Subgroup.le_normalizer
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ1NQ0 Subgroup.le_normalizer
     have hCnormW0 : C ≤ Subgroup.normalizer (W0 : Set G) := hCleQ.trans hQ1NW0
-    have hprod := CFSG.LocalAnalysis.EvenBN.Common.card_sup_mul_card_inf_eq
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := W0) (B := C) hCnormW0
     rw [sup_comm, inf_comm, hCinfW0, hZ1card, h8, hW0card] at hprod
     have hsupcard : Nat.card ↥(C ⊔ W0) = 32 := by omega
@@ -923,7 +925,7 @@ private theorem isSpecialPow_Q_one (Y : Setup Γ G)
     IsSpecialPow 2 2 2 ↥(Y.Q 1) := by
   let Z := (Y.Z 1).subgroupOf (Y.Q 1)
   have := finite_of_le_stabilizer Y.hyp (Y.Q_le_Gi 1)
-  have hP : IsPGroup 2 ↥(Y.Q 1) := pCoreOf_isPGroup' (Y.Gi 1)
+  have hP : IsPGroup 2 ↥(Y.Q 1) := ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 1)
   have hQ1card32 : Nat.card ↥(Y.Q 1) = 32 := by
     have hS := card_S_eq_sixtyfour Y H hZ h3 h4 hb he hr
     simpa using card_Q_one_of_card_S Y H hS
@@ -1297,7 +1299,7 @@ private theorem exists_mem_L_one_conj_mul_mem_Q_one (Y : Setup Γ G) (H : Y.Sec5
         have hxpc' : (x : G) ∈ pCoreOf 2 (Y.L 1) := by
           exact Subgroup.mem_map.mpr ⟨xL, hxpc, rfl⟩
         rwa [(Y.hyp.isLocL2_oTwoPrime (Y.vert 1)).pCoreOf_eq] at hxpc'
-      exact F6.GoldAmN.not_mem_of_isPGroup_two (pCoreOf_isPGroup' (Y.Gi 1)) hx3 hxQ
+      exact F6.GoldAmN.not_mem_of_isPGroup_two (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 1)) hx3 hxQ
     · exact h3
   have hquot : IsL2Quot 1 (oTwoQuot ↥(Y.L 1)) := by
     have hN := Y.hyp.isLocL2_oTwoPrime (Y.vert 1)
@@ -1380,7 +1382,7 @@ private theorem false_of_card_inf_centralizer_eq_eight (Y : Setup Γ G) (H : Y.S
     intro hxact
     have hxcent : ∀ q ∈ Y.Q 1, x * q * x⁻¹ = q := by
       intro q hq
-      exact conj_eq_self_of_commutator_mem_centralizer (pCoreOf_isPGroup' (Y.Gi 1)) hxN hx3'
+      exact conj_eq_self_of_commutator_mem_centralizer (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 1)) hxN hx3'
         hq (Subgroup.mem_inf.mp (hxact q hq)).2
     have hCeq : C = Y.Q 1 := by
       refine le_antisymm inf_le_left ?_
@@ -1682,7 +1684,7 @@ private theorem natSec_Q_one (Y : Setup Γ G)
     have hxQ : x ∈ Y.Q 1 := by
       have hchar := H.char (Y.vert 1)
       exact hchar (Subgroup.mem_inf.mpr ⟨hxGi, hxcentQ⟩)
-    exact absurd hxQ (F6.GoldAmN.not_mem_of_isPGroup_two (pCoreOf_isPGroup' (Y.Gi 1)) hx3)
+    exact absurd hxQ (F6.GoldAmN.not_mem_of_isPGroup_two (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 1)) hx3)
 
 private theorem commutator_le_of_perfect_quotient_action {G : Type*} [Group G]
     {Q Z L : Subgroup G} [Finite ↥Q] [Finite ↥L] [(Z.subgroupOf Q).Normal]

@@ -3,6 +3,12 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldTwo
 public import CFSG.RankThree.PartTwo.KFacts.K71Lift
 import CFSG.RankThree.Asc83Table.E9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -14,40 +20,6 @@ open CFSG.RankThree.PartTwo.KFacts
 section Sylow
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_sylow_two_le_normalizer {N Q : Subgroup G} (hQ : IsPGroup 3 Q)
-    (hQN : Q ≤ Subgroup.normalizer (N : Set G)) (hN3 : ¬ 3 ∣ Nat.card N) :
-    ∃ P : Sylow 2 N, Q ≤ Subgroup.normalizer
-      (((P : Subgroup N).map N.subtype : Subgroup G) : Set G) := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let Q' : Subgroup (Subgroup.normalizer (N : Set G)) :=
-    Q.subgroupOf (Subgroup.normalizer (N : Set G))
-  have hQ' : IsPGroup 3 Q' := hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQN).symm
-  have hcard : ¬ 3 ∣ Nat.card (Sylow 2 N) := by
-    obtain ⟨P₀⟩ : Nonempty (Sylow 2 N) := inferInstance
-    intro h
-    apply hN3
-    exact h.trans ((Sylow.card_dvd_index P₀).trans (Subgroup.index_dvd_card _))
-  obtain ⟨P, hP⟩ := hQ'.nonempty_fixed_point_of_prime_not_dvd_card (Sylow 2 N) hcard
-  refine ⟨P, fun q hq => ?_⟩
-  have key : ∀ g : Q', ∀ y ∈ (P : Subgroup N).map N.subtype,
-      ((g : Subgroup.normalizer (N : Set G)) : G) * y *
-          ((g : Subgroup.normalizer (N : Set G)) : G)⁻¹ ∈ (P : Subgroup N).map N.subtype := by
-    rintro g _ ⟨n, hn, rfl⟩
-    have hgP : g • P = P := hP g
-    have hmem : (g : Subgroup.normalizer (N : Set G)) • n ∈
-        ((g • P : Sylow 2 N) : Subgroup N) := by
-      rw [show (g • P : Sylow 2 N) = (g : Subgroup.normalizer (N : Set G)) • P from rfl,
-        Sylow.pointwise_smul_def]
-      exact Subgroup.smul_mem_pointwise_smul n _ _ hn
-    rw [hgP] at hmem
-    exact ⟨_, hmem, Subgroup.smul_coe N _ n⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key ⟨⟨q, hQN hq⟩, hq⟩ y, fun hy => ?_⟩
-  simpa [mul_assoc] using key ⟨⟨q, hQN hq⟩, hq⟩⁻¹ _ hy
 
 end Sylow
 
@@ -73,22 +45,10 @@ theorem thetaPreimage_le (U : Subgroup (L ⧸ aschbacherSolvableCore 3 L)) :
   rintro _ ⟨l, -, rfl⟩
   exact l.2
 
-theorem card_comap_mk' {X : Type*} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
-    (U : Subgroup (X ⧸ N)) :
-    Nat.card (U.comap (QuotientGroup.mk' N)) = Nat.card N * Nat.card U := by
-  have h1 := Subgroup.card_mul_index (U.comap (QuotientGroup.mk' N))
-  rw [Subgroup.index_comap_of_surjective U (QuotientGroup.mk'_surjective N)] at h1
-  have h2 := Subgroup.card_mul_index U
-  have h3 := Subgroup.card_mul_index N
-  have hU0 : U.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hU0)
-  rw [h1, ← h3, Subgroup.index_eq_card, ← h2]
-  ring
-
 theorem card_thetaPreimage [Finite G] (U : Subgroup (L ⧸ aschbacherSolvableCore 3 L)) :
     Nat.card (thetaPreimage L U) =
       Nat.card (aschbacherSolvableCore 3 L) * Nat.card U := by
-  rw [thetaPreimage, Subgroup.card_map_of_injective L.subtype_injective, card_comap_mk']
+  rw [thetaPreimage, Subgroup.card_map_of_injective L.subtype_injective, card_comap_mk_eq_mul]
 
 end Witness
 
@@ -132,7 +92,7 @@ theorem false_of_local_witness (hG : SectionFourHyp G) {c a : G}
     intro e he
     have heL := hEL he
     have h1 : QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨e, heL⟩ ^ 3 = 1 :=
-      pow_three_eq_one_of_mem_closure_pair hy hy₁3 hy₂3 (hqE ⟨e, heL⟩ he)
+      pow_three_of_mem_closure_pair hy hy₁3 hy₂3 (hqE ⟨e, heL⟩ he)
     have h2 : (⟨e, heL⟩ : L) ^ 3 = 1 :=
       hinj _ (by simpa using E.pow_mem he 3) (by rw [map_pow, h1])
     simpa using congrArg Subtype.val h2
@@ -209,13 +169,13 @@ theorem false_of_local_witness (hG : SectionFourHyp G) {c a : G}
   have hEbarN : Ebar ≤ Subgroup.normalizer (U : Set (L ⧸ aschbacherSolvableCore 3 L)) := by
     rw [hEbar, Subgroup.closure_le]
     rintro _ (rfl | rfl)
-    · exact mem_normalizer_of_conj_mem hUy₁
-    · exact mem_normalizer_of_conj_mem hUy₂
+    · exact mem_normalizer_of_forall_conj_mem hUy₁
+    · exact mem_normalizer_of_forall_conj_mem hUy₂
   have hNH : ∀ x : G, ∀ hx : x ∈ Subgroup.normalizer (L : Set G),
       (∀ u ∈ U, thetaQuotMulAut L (compAction L ⟨x, hx⟩) u ∈ U) →
         x ∈ Subgroup.normalizer (H : Set G) := by
     intro x hx hxU
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro h hhH
     obtain ⟨hhL, hhU⟩ := mem_thetaPreimage.mp hhH
     have hxh : x * h * x⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hx h).mp hhL
@@ -256,7 +216,7 @@ theorem false_of_local_witness (hG : SectionFourHyp G) {c a : G}
     rw [hcardH, hk]
     exact Dvd.dvd.mul_left (dvd_pow_self 2 hk0) _
   have hA₀3 : IsPGroup 3 A₀ := IsPGroup.of_card (n := 4) (by rw [hA₀81]; norm_num)
-  obtain ⟨P, hP⟩ := exists_sylow_two_le_normalizer hA₀3 hA₀H hH3
+  obtain ⟨P, hP⟩ := exists_sylow_two_normalized hA₀3 hA₀H hH3
   set S : Subgroup G := (P : Subgroup H).map H.subtype with hS
   have hS2 : IsPGroup 2 S := P.isPGroup.map H.subtype
   have hS1 : S ≠ ⊥ := by
@@ -274,3 +234,31 @@ theorem false_of_local_witness (hG : SectionFourHyp G) {c a : G}
 end Exclusion
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14.Ronan148T
+open CFSG
+open CFSG.GorensteinWalter
+
+public theorem pPrimeCore_psl2_of_card_eq_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
+    CFSG.pPrimeCore 3 (PSL2 F) = ⊥ := by
+  set N := CFSG.pPrimeCore 3 (PSL2 F) with hNdef
+  have hc := LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 (PSL2 F)
+  have hN : N.Normal := CFSG.pPrimeCore_normal
+  have h6 : Nat.card (PSL2 F) ∣ 6 := by
+    have h1 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = 6 := by
+      rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), hF]
+      decide
+    rw [← h1]
+    exact Subgroup.card_quotient_dvd_card _
+  have hd : Nat.card N ∣ 2 := by
+    have h1 : Nat.card N ∣ 3 * 2 := (Subgroup.card_subgroup_dvd_card N).trans h6
+    exact hc.symm.dvd_of_dvd_mul_left h1
+  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h | h
+  · exact Subgroup.card_eq_one.mp h
+  · have hle := le_center_of_card_two hN h
+    rw [psl2_center_eq_bot F] at hle
+    exact eq_bot_iff.mpr hle
+
+end CFSG.RankThree.PartTwo.Sec14.Ronan148T

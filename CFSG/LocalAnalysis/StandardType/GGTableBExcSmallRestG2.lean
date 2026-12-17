@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestBasic
 public import CFSG.Quasithin.Background.G2UGroups
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineGroups
 public import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -140,7 +141,7 @@ theorem nonempty_g2der_equiv_su3
     rw [← Nat.card_eq_fintype_card, hK, ZMod.card]
   let e := (commutatorAdjointEquiv (FiniteField.ringEquivOfCardEq hc)).trans
     commutatorRootGroupEquiv
-  have hZ := center_eq_bot_of_mulEquiv e center_su3_eq_bot
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e center_su3_eq_bot
   exact ⟨e₁.trans (((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans
     e)⟩
 
@@ -176,9 +177,9 @@ theorem largeEvenLabelAll_card_lt_G2der
   have : Finite (LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true)) :=
     Finite.of_equiv _ e.symm.toEquiv
   have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK
-  have hI := chevIDImage_subset_inn_of_subsingleton (A := LargeEvenCartanG2)
+  have hI := GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two (A := LargeEvenCartanG2)
     (LargeEvenChevH LargeEvenCartanG2 K true)
-  refine card_lt_of_subset_inn (center_eq_bot_of_mulEquiv e center_su3_eq_bot)
+  refine card_lt_of_subset_inn (GorensteinWalter.center_eq_bot_of_mulEquiv e center_su3_eq_bot)
     (fun A hA => card_lt_of_mulEquiv e (fun E hE => card_lt_of_isElemAbelian_su3 hE) hA)
     (fun φ hφ => ?_) hX
   obtain ⟨r, hr⟩ := hI (hXI hφ)

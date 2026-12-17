@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183K3Img
 public import CFSG.LocalAnalysis.WeakClosure81.W183K3CoreSetting
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.WeakClosure81.W18KernBridge
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,23 +16,6 @@ open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Quasithin C
 open W183K3
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem w183k3_two_le_mRank_of_mem {D : Data G} {V₀ V H : Subgroup G} {i : ℕ}
-    (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ H D.T))
-    (hbig : ∀ g' : G, Gam183 V H (eOmegaZ H D.T) i g' →
-      3 ≤ (Subgroup.centralizer (eOmegaZ H D.T : Set G)).relIndex (vInH V H g'))
-    {A : Subgroup (LGL 2 M.W)} (hA : A ∈ Ctx188.packFamilyU D V H i M) :
-    2 ≤ mRank A := by
-  obtain ⟨g', hgam, rfl⟩ := hA
-  have hab : IsElemAbelian 2 (vInH V H g') :=
-    (E3.isElemAbelian_conjSubgroup x.hyp.setting.isElemAbelian g').mono inf_le_left
-  obtain ⟨-, hA4⟩ := four_le_card_img M inf_le_right hab (hbig g' hgam)
-  have hAH : M.img (vInH V H g') ≤ M.img H := M.img_mono inf_le_right
-  have hA4' : 4 ≤ Nat.card ↥(M.img (vInH V H g')) :=
-    (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv) ▸ hA4
-  have hp : 2 ^ 2 ≤ Nat.card ↥(M.img (vInH V H g')) := by simpa using hA4'
-  have hlog := Nat.le_log_of_pow_le (by norm_num : 1 < 2) hp
-  simpa only [mRank] using hlog
 
 theorem w183k3_four_le_card_of_mem {D : Data G} {V₀ V H : Subgroup G} {i : ℕ}
     (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ H D.T))
@@ -100,7 +84,7 @@ theorem w183k3_not_le_ker_of_gam {D : Data G} {V₀ V H : Subgroup G} {i : ℕ}
   have hA : IsPGroup 2 ((M.img (vInH V H g')).subgroupOf (M.img H)) :=
     (M.isPGroup_img (CFSG.Open.IsElemAbelian.isPGroup hab)).of_equiv
       (Subgroup.subgroupOfEquivOfLe (M.img_mono inf_le_right)).symm
-  have hbot := isPGroup_inf_odd_eq_bot hA hker.odd
+  have hbot := RonanF13.inf_eq_bot_of_odd hA hker.odd
   have hrA : r ∈ (M.img (vInH V H g')).subgroupOf (M.img H) := by
     rw [Subgroup.mem_subgroupOf]
     exact M.mem_img.mpr ⟨j, ha, rfl⟩

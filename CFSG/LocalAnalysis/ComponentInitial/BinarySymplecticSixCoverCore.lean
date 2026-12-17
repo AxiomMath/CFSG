@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverComplement
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverDihedral
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -63,24 +66,6 @@ theorem quotientAct_mk (α : G →* MulAut E) (N : Subgroup E) [N.Normal]
     (hN : ∀ g, ∀ x ∈ N, α g x ∈ N) (g : G) (x : E) :
     quotientAct α N hN g (x : E ⧸ N) = (α g x : E ⧸ N) :=
   rfl
-
-theorem commutator_sup_le {A Z : Subgroup E} (hZ : Z ≤ Subgroup.center E) :
-    ⁅A ⊔ Z, A ⊔ Z⁆ ≤ ⁅A, A⁆ := by
-  have : Z.Normal := Subgroup.normal_of_le_center hZ
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [← SetLike.mem_coe, Subgroup.mul_normal, Set.mem_mul] at hx hy
-  obtain ⟨a, ha, z, hz, rfl⟩ := hx
-  obtain ⟨b, hb, w, hw, rfl⟩ := hy
-  have hk : (QuotientGroup.mk' Z).ker ≤ Subgroup.center E := by
-    rw [QuotientGroup.ker_mk']
-    exact hZ
-  rw [commutatorElement_eq_of_map_eq (QuotientGroup.mk' Z) hk (x' := a) (y' := b)
-    (by rw [map_mul, show QuotientGroup.mk' Z z = 1 from (QuotientGroup.eq_one_iff z).mpr hz,
-      mul_one])
-    (by rw [map_mul, show QuotientGroup.mk' Z w = 1 from (QuotientGroup.eq_one_iff w).mpr hw,
-      mul_one])]
-  exact Subgroup.commutator_mem_commutator ha hb
 
 end Actions
 
@@ -260,7 +245,7 @@ theorem map_sq_eq_one {y : E} (hy : y ∈ preTau θ) : θ (y ^ 2) = 1 := by
     apply Multiplicative.toAdd.injective
     apply Subtype.ext
     rw [toAdd_pow, AddSubgroup.coe_nsmul, two_nsmul]
-    exact binary_add_self _
+    exact mat_add_self _
   rw [this, map_one]
 
 include hC in
@@ -503,7 +488,7 @@ theorem kernel_sq_eq_one [Finite E] [Group.IsPerfect E] (h4 : ∀ c, θ c = 1 �
     have := Subgroup.mul_mem_sup hf hk
     rwa [mul_inv_cancel_left] at this
   have hFF : ⁅F, F⁆ = F := le_antisymm (Subgroup.commutator_le_self F)
-    ((Subgroup.commutator_mono hHF hHF).trans (commutator_sup_le hC))
+    ((Subgroup.commutator_mono hHF hHF).trans (commutator_sup_le_of_le_center hC))
   have : Group.IsPerfect F := Subgroup.isPerfect_iff.mpr hFF
   set θF : F →* R := (θ.comp F.subtype).codRestrict R fun f => hFH f.2 with hθF
   have hθFsurj : Function.Surjective θF := by
@@ -611,7 +596,7 @@ theorem kernel_sq_eq_one [Finite E] [Group.IsPerfect E] (h4 : ∀ c, θ c = 1 �
     have := Subgroup.mul_mem_sup hp hk
     rwa [mul_inv_cancel_left] at this
   have hcP₀ : c ∈ P₀ :=
-    Subgroup.commutator_le_self P₀ ((commutator_sup_le hC)
+    Subgroup.commutator_le_self P₀ ((commutator_sup_le_of_le_center hC)
       (Subgroup.commutator_mono hP₂P₀ hP₂P₀ (htrans hc)))
   exact (hP₀ker c hcP₀ hc).2.2
 

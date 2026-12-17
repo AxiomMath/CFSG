@@ -95,7 +95,7 @@ public theorem theoremB {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
                 Subgroup.normalizer_eq_top_iff.mp (by simpa [N] using hNtop)
               have hHp : IsPGroup p H := IsPGroup.to_le S₂.isPGroup hHleS₂
               have hHcore : H ≤ pCore p G :=
-                le_pCore_of_normal_isPGroup hHnormal hHp
+                Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hHnormal hHp
               apply hHne
               apply le_bot_iff.mp
               simpa [hcore] using hHcore

@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKExcRank
 public import CFSG.GH74.GLS.C3.Layer1.St1P89Aut
 public import CFSG.GH74.GLS.C3.Layer1.Back112Glue
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -53,7 +57,7 @@ theorem exists_cfg89
     have hu2g : IsPGroup 2 ↥(zpowers u) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu2, pow_one])
     have hsup : IsPGroup 2 ↥(T ⊔ zpowers u) := by
-      refine hT.isPGroup.to_sup_of_normal_left' hu2g (P34.W_le_normalizer_of fun w hw a ha => ?_)
+      refine hT.isPGroup.to_sup_of_normal_left' hu2g (W_le_normalizer_of fun w hw a ha => ?_)
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
       have hau : Commute u a := (mem_centralizer_singleton_iff.1 (hT.le ha)).symm
       have hc : Commute (u ^ j) a := hau.zpow_left j
@@ -99,8 +103,8 @@ theorem exists_cfg89
   have hEcard : Nat.card ↥E = 16 := by rw [hEs.2, hrank]; norm_num
   have hEel : Open.IsElemAbelian 2 E :=
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 E).mp hEs.1
-  have hEcomm := (isElemAbelian_iff.mp hEel).1
-  have hEsq := (isElemAbelian_iff.mp hEel).2
+  have hEcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).1
+  have hEsq := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).2
   have hEC : E ≤ C := hET.trans hT.le
   let φ : ↥E →* MulAut (kBar K) := (Back.actHom H.KN).comp (Subgroup.inclusion hEC)
   have hφ : ∀ e : ↥E, φ e = act H.KN (e : G) := fun e => (act_of_mem H.KN (hEC e.2)).symm
@@ -108,7 +112,7 @@ theorem exists_cfg89
     rintro _ ⟨e, rfl⟩
     exact (H.mem_B).2 ⟨(e : G), hET e.2, (hφ e).symm⟩
   have hEbel : Open.IsElemAbelian 2 φ.range := by
-    refine isElemAbelian_iff.2 ⟨?_, ?_⟩
+    refine EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.2 ⟨?_, ?_⟩
     · rintro _ ⟨e, rfl⟩ _ ⟨e', rfl⟩
       rw [← map_mul, ← map_mul]
       congr 1
@@ -183,9 +187,6 @@ end Core
 section Final
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem relIndex_ne_zero' {H K : Subgroup G} : H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
 
 theorem two_mul_le_of_lt_pow {a b j k : ℕ} (ha : a = 2 ^ j) (hb : b = 2 ^ k) (hab : a < b) :
     2 * a ≤ b := by
@@ -269,7 +270,7 @@ theorem pRank_centralizer_le_four_of_rank_one {u : G} {K : Subgroup G}
     rw [← CFSG.SectionRank.pRank_coe_eq_openPRank 2 (CxK u K)]
     exact hCx1
   have hrangeRoot : pRank 2 ↥ψ.range ≤ 3 :=
-    (Back.pRank_le_top ψ.range).trans (pRank_mulAut_kBar_le_three_of_L2_nine hL2)
+    (pRank_le_top' ψ.range).trans (pRank_mulAut_kBar_le_three_of_L2_nine hL2)
   have hrange : CFSG.Open.pRank 2 ψ.range ≤ 3 := by
     rw [← CFSG.SectionRank.pRank_coe_eq_openPRank 2 ψ.range]
     exact hrangeRoot
@@ -318,7 +319,7 @@ theorem b_prop89_realize_core
       rwa [inf_comm, Subgroup.inf_relIndex_right]
     have hCUle : S ⊓ centralizer (U : Set G) ≤ T₁ :=
       inf_le_inf_left S (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hc.u_mem.1))
-    exact (Subgroup.relIndex_le_of_le_left hCUle relIndex_ne_zero').trans hrel0
+    exact (Subgroup.relIndex_le_of_le_left hCUle fi24in_relIndex_ne_zero).trans hrel0
   by_cases hSC : S ≤ C
   ·
     exfalso
@@ -332,15 +333,15 @@ theorem b_prop89_realize_core
       intro h1
       exact hSC ((Subgroup.relIndex_eq_one.1 h1).trans inf_le_right)
     have hrel2 : T₁.relIndex S = 2 := by
-      have : T₁.relIndex S ≠ 0 := relIndex_ne_zero'
+      have : T₁.relIndex S ≠ 0 := fi24in_relIndex_ne_zero
       omega
     have hScard : Nat.card ↥S = 2 * Nat.card ↥T₁ := by
       have := Subgroup.relIndex_mul_card T₁ S
       rw [inf_eq_left.2 (inf_le_left : T₁ ≤ S), hrel2] at this
       have hT : Nat.card ↥T₁ = Nat.card ↥(S ⊓ C) := rfl
       omega
-    obtain ⟨T', hT', hT₁T'⟩ := CFSG.ComponentClassification.FooteLit.exists_isSylowOf_ge_of_le
-      (X := C) (A := T₁) inf_le_right hSp.to_inf_left
+    obtain ⟨T', hT', hT₁T'⟩ := Generic.BProg.B2.twoSided_exists_isSylowOf_ge
+      (K := C) (P := T₁) inf_le_right hSp.to_inf_left
     by_cases hEq : T' = T₁
     ·
       have hT₁C : IsSylowOf 2 T₁ C := hEq ▸ hT'
@@ -422,7 +423,7 @@ theorem b_st1_prop89_of_autlevel_general
       hG3 y hc.ord_x
     simpa only [CFSG.Open.twoRank, CFSG.SectionRank.pRank_eq_open_pRank_top] using hC
   have hCyle : pRank 2 ↥(centralizer ({y} : Set G)) ≤ pRank 2 G :=
-    Back.pRank_le_top (centralizer ({y} : Set G))
+    pRank_le_top' (centralizer ({y} : Set G))
   have hCy4 : 4 ≤ pRank 2 G := by
     have hlt : pRank 2 ↥(centralizer ({y} : Set G)) < pRank 2 G :=
       lt_of_le_of_ne hCyle (by

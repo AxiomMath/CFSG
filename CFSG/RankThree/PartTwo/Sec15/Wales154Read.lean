@@ -126,7 +126,7 @@ theorem trivial_of_le {X Y : Subgroup G} (hXY : X ≤ Y) {e : G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hle : pPrimeCoreOf 3 Y ⊓ X ≤ pPrimeCoreOf 3 X := by
     refine le_pPrimeCoreOf inf_le_right ?_ ?_
-    · exact Late.le_normalizer_inf (hXY.trans (le_normalizer_pPrimeCoreOf 3 Y))
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hXY.trans (le_normalizer_pPrimeCoreOf 3 Y))
         Subgroup.le_normalizer
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
         (coprime_card_pPrimeCoreOf 3 Y)

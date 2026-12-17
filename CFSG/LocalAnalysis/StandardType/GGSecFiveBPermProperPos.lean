@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveL1OddLeaves
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordReflGroup
 import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaBase
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -177,31 +178,6 @@ private theorem class_card {G F : Type} [Group G] [Field F] {p n f : ℕ}
     rw [Nat.card_congr e]
     exact card_fix_aPermutationOn ⟨a, haI⟩
   rw [hcardD, hcardS]
-
-private theorem class_erase {G : Type} [Group G] {p n : ℕ} {D : Subgroup G} {I : Finset (Fin n)}
-    (hp : p.Prime) (hDcard : Nat.card ↥D = p ^ 2)
-    (hcard : Nat.card ↥D = p ^ (n - I.card + 1)) : ∃ k : Fin n, I = Finset.univ.erase k := by
-  have hk2 : n - I.card + 1 = 2 := by
-    have h1 := (Nat.pow_le_pow_iff_right hp.one_lt).mp (le_of_eq (hcard.symm.trans hDcard))
-    have h2 := (Nat.pow_le_pow_iff_right hp.one_lt).mp (le_of_eq (hDcard.symm.trans hcard))
-    omega
-  have hIcard : I.card = n - 1 := by
-    have hle : I.card ≤ n := by simpa using Finset.card_le_univ I
-    omega
-  have hkI : ∃ k : Fin n, k ∉ I := by
-    by_contra h
-    push Not at h
-    have hle := Finset.card_le_card (s := Finset.univ) (t := I) fun t _ => h t
-    rw [Finset.card_univ, Fintype.card_fin] at hle
-    omega
-  obtain ⟨k, hk⟩ := hkI
-  refine ⟨k, ?_⟩
-  have hsub : I ⊆ Finset.univ.erase k := fun t ht =>
-    Finset.mem_erase.mpr ⟨fun h => hk (h ▸ ht), Finset.mem_univ t⟩
-  have hcard' : (Finset.univ.erase k).card ≤ I.card := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ k), Finset.card_univ, Fintype.card_fin]
-    omega
-  exact Finset.eq_of_subset_of_card_le hsub hcard'
 
 private theorem anchor_data {G : Type} [Group G] [Finite G] {p n : ℕ} {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)}
@@ -459,7 +435,7 @@ private theorem class_subset_anchor {G F : Type} [Group G] [Finite G] [Field F] 
   by_contra hmI₀
   let bm : ↥Bs := eta.symm (Pi.mulSingle m (Multiplicative.ofAdd (1 : ZMod p)))
   have hbmfix : ∀ φ ∈ ggAutomizer K₀ Bs, φ bm = bm := by
-    refine (forall_map_congr_fix_iff eta (ggAutomizer K₀ Bs) bm).mp ?_
+    refine (fixed_map_congr_iff eta (ggAutomizer K₀ Bs) bm).mp ?_
     have hv : eta bm = Pi.mulSingle m (Multiplicative.ofAdd (1 : ZMod p)) :=
       MulEquiv.apply_symm_apply eta _
     rw [hv, hA₀]

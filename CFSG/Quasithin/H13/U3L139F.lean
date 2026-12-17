@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.U3L139M
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Hypotheses
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -125,7 +126,7 @@ theorem exists_TL [Finite G] (hsyl : IsSylowTwoOf (T ⊓ L) L) {σ : Perm (Fin 6
 theorem inA4_of_odd {x : G} (hxN : x ∈ normalizer (V : Set G))
     (hx1 : x ∈ normalizer (fsuV1 T V : Set G)) {m : ℕ} (hm : Odd m) (hxm : x ^ m = 1) :
     InA4 (F.ρ ⟨x, hxN⟩) := by
-  refine inA4_of_pres45 _ (F.N1 _ hx1) (pow_45_of_odd' hm ?_)
+  refine inA4_of_pres45 _ (F.N1 _ hx1) (pow_45_of_odd hm ?_)
   rw [← F.rho_pow hxN m]
   have : (⟨x ^ m, pow_mem hxN m⟩ : ↥(normalizer (V : Set G))) = 1 := Subtype.ext hxm
   rw [this, map_one]
@@ -197,7 +198,7 @@ theorem dichotomy [Finite G] (hsyl : IsSylowTwoOf (T ⊓ L) L) {X : Subgroup G}
     exact (F.rho_eq_one_iff (hXN hyX)).1 (hall y hyX m hm hym)
   have hyN := hXN hyX
   refine F.surj_of_three hsyl hXN hTX hA4 hyX ?_ hy1
-  refine cube_of_inA4 _ (hA4 y hyN hyX) (pow_45_of_odd' hm ?_)
+  refine cube_of_inA4 _ (hA4 y hyN hyX) (pow_45_of_odd hm ?_)
   rw [← F.rho_pow hyN m]
   have : (⟨y ^ m, pow_mem hyN m⟩ : ↥(normalizer (V : Set G))) = 1 := Subtype.ext hym
   rw [this, map_one]

@@ -64,7 +64,7 @@ theorem core_facts_proved : CoreFacts where
   slp_ok := by
     have hs : chainWords.size = 13 := by decide
     unfold CFSG.Sporadic.Fi23.Native.slpOK
-    refine allIn_eq_true.2 fun j _ hj => ?_
+    refine CFSG.KS.PK.mth_allIn_iff.2 fun j _ hj => ?_
     rw [List.all_eq_true]
     intro z hz
     obtain ⟨h1, h2⟩ := words_ok j (by omega) z hz

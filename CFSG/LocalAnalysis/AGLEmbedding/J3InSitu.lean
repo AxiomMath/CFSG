@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.J3Facts
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeKillAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieReduced
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -34,20 +38,12 @@ theorem sq_mem_of_card_outer_le_two {K : Subgroup Y} [K.Normal] [Finite (Outer K
   exact hmem ▸ k.2
 
 omit [Finite Y] in
-theorem isPGroup_zpowers_of_pow_prime_pow_eq_one {p n : ℕ} {x : Y} (hx : x ^ p ^ n = 1) :
-    IsPGroup p (Subgroup.zpowers x) := by
-  rintro ⟨_, k, rfl⟩
-  refine ⟨n, Subtype.ext ?_⟩
-  change (x ^ k) ^ p ^ n = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-omit [Finite Y] in
 theorem mem_of_mem_normalizer_of_pow_eq_one {p n : ℕ} (T : Sylow p Y) {x : Y}
     (hxN : x ∈ Subgroup.normalizer ((T : Subgroup Y) : Set Y)) (hx : x ^ p ^ n = 1) :
     x ∈ (T : Subgroup Y) := by
   have h : Subgroup.zpowers x ⊓ Subgroup.normalizer ((T : Subgroup Y) : Set Y) =
       Subgroup.zpowers x ⊓ (T : Subgroup Y) :=
-    IsPGroup.inf_normalizer_sylow (isPGroup_zpowers_of_pow_prime_pow_eq_one hx) T
+    IsPGroup.inf_normalizer_sylow (isPGroup_zpowers_of_pow_eq_one hx) T
   have hmem : x ∈ Subgroup.zpowers x ⊓ Subgroup.normalizer ((T : Subgroup Y) : Set Y) :=
     ⟨Subgroup.mem_zpowers x, hxN⟩
   rw [h] at hmem
@@ -111,7 +107,7 @@ theorem j3InSitu_of (hS : KFactJ3Sylow) (hO : KFactJ3OuterInvolution) (hOR : KFa
         rw [conj_pow, show t ^ 3 ^ n = 1 by simpa using congrArg Subtype.val hn, mul_one,
           mul_inv_cancel]
       exact mem_of_mem_normalizer_of_pow_eq_one T hmN hp
-    exact le_normalizer_of_forall_mul_mul_inv_mem key
+    exact le_normalizer_of_forall_conj key
   have hCK : ∀ c ∈ Subgroup.centralizer (centerOf T' : Set Y), c ∈ K → c ∈ T' := by
     intro c hc hcK
     have hc' : (⟨c, hcK⟩ : K) ∈ Subgroup.centralizer (centerOf (T'.subgroupOf K) : Set K) := by
@@ -210,19 +206,6 @@ section Consequences
 
 variable {Y : Type} [Group Y] [Finite Y] {T Y₀ : Subgroup Y}
 
-omit [Finite Y] in
-theorem conj_mem_centerOf_of_mem_normalizer {y z : Y}
-    (hy : y ∈ Subgroup.normalizer (T : Set Y)) (hz : z ∈ centerOf T) :
-    y * z * y⁻¹ ∈ centerOf T := by
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hy z).mp hz.1,
-    Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩
-  have ht' : y⁻¹ * t * y ∈ T := by
-    simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy) t).mp ht
-  have hc := Subgroup.mem_centralizer_iff.mp hz.2 _ ht'
-  calc t * (y * z * y⁻¹) = y * ((y⁻¹ * t * y) * z) * y⁻¹ := by group
-    _ = y * (z * (y⁻¹ * t * y)) * y⁻¹ := by rw [hc]
-    _ = y * z * y⁻¹ * t := by group
-
 theorem J3InSitu.centerOf_ne_bot (h : J3InSitu T Y₀) (hT : T ≠ ⊤) : centerOf T ≠ ⊥ := by
   intro hZ
   refine hT (eq_top_iff.mpr fun y _ => h.centralizer_center ?_)
@@ -236,10 +219,10 @@ theorem J3InSitu.eq_bot_or_le (h : J3InSitu T Y₀) (hT : IsPGroup 3 T) (hTY : T
     W = ⊥ ∨ centerOf T ≤ W := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZn : Y₀ ≤ Subgroup.normalizer (centerOf T : Set Y) :=
-    le_normalizer_of_forall_mul_mul_inv_mem fun y hy _ hz =>
-      conj_mem_centerOf_of_mem_normalizer (h.le_normalizer hy) hz
+    le_normalizer_of_forall_conj fun y hy _ hz =>
+      F112R.St84.u4q_conj_mem_centerOf (h.le_normalizer hy) hz
   have hVn : Y₀ ≤ Subgroup.normalizer ((W ⊓ centerOf T : Subgroup Y) : Set Y) :=
-    le_normalizer_of_forall_mul_mul_inv_mem fun y hy v hv =>
+    le_normalizer_of_forall_conj fun y hy v hv =>
       ⟨(Subgroup.mem_normalizer_iff.mp (hWn hy) v).mp hv.1,
         (Subgroup.mem_normalizer_iff.mp (hZn hy) v).mp hv.2⟩
   rcases h.center_irreducible _ inf_le_right hVn with hV | hV

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.K133.TwoLoc
 public import CFSG.RankThree.PartOne.CTP.StrongPSporadic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,15 +40,6 @@ theorem not_elementaryAbelian_cube_of_noncomm {X : Type*} [Group X] [Finite X] {
   rw [← map_mul, ← map_mul] at key
   exact hxy ((MulAut.conj g)⁻¹.injective key)
 
-
-theorem center_eq_bot_of_simple_nonabelian {X : Type*} [Group X] [IsSimpleGroup X]
-    (h : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ Subgroup.center X := h1 ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
 
 theorem exists_elementaryAbelian_of_le_inner {X : Type*} [Group X] {p : ℕ}
     (hZ : Subgroup.center X = ⊥) {E : Subgroup (MulAut X)} (hE : IsElementaryAbelian p E)
@@ -384,7 +377,7 @@ theorem sporadic_cube_dvd
   · have hc : Nat.card (NativeSporadic.Carrier .M22) = 443520 := CFSG.Sporadic.Mathieu.card_M22
     rw [hc] at h ⊢
     exact cube_M22 hp hp5 h
-  · have hc : Nat.card (NativeSporadic.Carrier .M23) = 10200960 := CFSG.RankThree.PartOne.CTP.card_M23
+  · have hc : Nat.card (NativeSporadic.Carrier .M23) = 10200960 := Sporadic.Schreier.m23_card
     rw [hc] at h ⊢
     exact cube_M23 hp hp5 h
   · have hc : Nat.card (NativeSporadic.Carrier .M24) = 244823040 := CFSG.Sporadic.Mathieu.card_M24
@@ -428,7 +421,7 @@ theorem sporadic_cube_dvd
     rw [hc] at h ⊢
     exact cube_Co2 hp hp5 h
   · exact absurd rfl hHN
-  · have hc : Nat.card (NativeSporadic.Carrier .Th) = 90745943887872000 := CFSG.RankThree.PartOne.CTP.card_Th
+  · have hc : Nat.card (NativeSporadic.Carrier .Th) = 90745943887872000 := CFSG.Sporadic.Th.card_nativeTh_kernel
     rw [hc] at h ⊢
     exact cube_Th hp hp5 h
 
@@ -441,7 +434,7 @@ theorem noRankThree_sporadic
   have hEp : IsPGroup p E := IsElementaryAbelian.isPGroup p E
   have hle := le_inner_of_isPGroup_of_not_dvd_outer hp hOutp hEp
   obtain ⟨A, hA, hAc⟩ := exists_elementaryAbelian_of_le_inner
-    (center_eq_bot_of_simple_nonabelian hne) hE hle hc
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne) hE hle hc
   have hcard : Nat.card X = Nat.card (NativeSporadic.Carrier s) := Nat.card_congr e.toEquiv
   have h3 : p ^ 3 ∣ Nat.card (NativeSporadic.Carrier s) :=
     hcard ▸ (hAc ▸ Subgroup.card_subgroup_dvd_card A)

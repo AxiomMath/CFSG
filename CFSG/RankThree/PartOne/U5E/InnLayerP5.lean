@@ -5,6 +5,9 @@ import CFSG.RankThree.PartOne.S12.Sec1511Tools
 import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
 import CFSG.Milestones.OO_odd_order_solvable
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -17,57 +20,6 @@ open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem perfect_le_of_sup_solvable {I C Z : Subgroup G}
-    (hIC : ∀ a ∈ I, ∀ b ∈ C, a * b = b * a) (hC : Group.IsSolvable ↥C)
-    (hZ : Group.IsPerfect ↥Z) (hZle : Z ≤ I ⊔ C) : Z ≤ I := by
-  classical
-  have hIM : I ≤ I ⊔ C := le_sup_left
-  have hCM : C ≤ I ⊔ C := le_sup_right
-  have hCcent : C ≤ Subgroup.centralizer (I : Set G) := fun b hb =>
-    Subgroup.mem_centralizer_iff.2 fun a ha => hIC a ha b hb
-  have hMN : I ⊔ C ≤ Subgroup.normalizer (I : Set G) :=
-    sup_le Subgroup.le_normalizer (hCcent.trans (Subgroup.centralizer_le_normalizer _))
-  have hnorm : (I.subgroupOf (I ⊔ C)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hIM).2 hMN
-  let π : ↥(I ⊔ C) →* ↥(I ⊔ C) ⧸ I.subgroupOf (I ⊔ C) := QuotientGroup.mk' _
-  have hsurj : Function.Surjective (π.comp (Subgroup.inclusion hCM)) := by
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨i, hi, d, hd, hyd⟩ := PlaneCommuting.exists_mul_of_mem_sup hIC y.2
-    refine ⟨⟨d, hd⟩, ?_⟩
-    show QuotientGroup.mk (⟨d, hCM hd⟩ : ↥(I ⊔ C)) = QuotientGroup.mk y
-    rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    have h1 : d⁻¹ * (i * d) = i := by
-      have := hIC i hi d⁻¹ (C.inv_mem hd)
-      calc d⁻¹ * (i * d) = (d⁻¹ * i) * d := by group
-        _ = (i * d⁻¹) * d := by rw [this]
-        _ = i := by group
-    have h2 : ((⟨d, hCM hd⟩ : ↥(I ⊔ C))⁻¹ * y : ↥(I ⊔ C)) = ⟨i, hIM hi⟩ :=
-      Subtype.ext (by simp [hyd, h1])
-    rw [h2]
-    exact hi
-  have := hC
-  have : Group.IsSolvable (↥(I ⊔ C) ⧸ I.subgroupOf (I ⊔ C)) :=
-    Group.isSolvable_of_surjective (f := π.comp (Subgroup.inclusion hCM)) hsurj
-  have hZ' : Group.IsPerfect ↥(Z.subgroupOf (I ⊔ C)) := by
-    have := hZ
-    exact Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hZle).symm.toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hZle).symm.surjective
-  have := hZ'
-  have hP : Group.IsPerfect ↥((Z.subgroupOf (I ⊔ C)).map π) := Group.IsPerfect.map π
-  have hPs : Group.IsSolvable ↥((Z.subgroupOf (I ⊔ C)).map π) := inferInstance
-  have hbot : (Z.subgroupOf (I ⊔ C)).map π = ⊥ := by
-    by_contra hne
-    have : Nontrivial ↥((Z.subgroupOf (I ⊔ C)).map π) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
-    exact Group.IsPerfect.not_isSolvable _ hPs
-  intro z hz
-  have hzM : (⟨z, hZle hz⟩ : ↥(I ⊔ C)) ∈ Z.subgroupOf (I ⊔ C) := hz
-  have h1 : π ⟨z, hZle hz⟩ ∈ (Z.subgroupOf (I ⊔ C)).map π := ⟨_, hzM, rfl⟩
-  rw [hbot, Subgroup.mem_bot] at h1
-  have h1' : (QuotientGroup.mk (⟨z, hZle hz⟩ : ↥(I ⊔ C)) : ↥(I ⊔ C) ⧸ I.subgroupOf (I ⊔ C)) = 1 :=
-    h1
-  exact (QuotientGroup.eq_one_iff (N := I.subgroupOf (I ⊔ C)) (⟨z, hZle hz⟩ : ↥(I ⊔ C))).1 h1'
 
 section Odd
 
@@ -83,10 +35,10 @@ theorem odd_card_centralizer_of_coprime {p : ℕ} {A : Subgroup G} {c : G} {L E 
   have : Fact p.Prime := ⟨hp⟩
   have : IsElementaryAbelian p ↥E := h.E_elem
   have hEC : E ≤ Subgroup.normalizer ((Subgroup.centralizer (I : Set G) : Subgroup G) : Set G) :=
-    hEN.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup I)
+    hEN.trans (normalizer_le_centralizer_normalizer I)
   let φ : ↥E →* MulAut ↥(Subgroup.centralizer (I : Set G)) :=
     (Subgroup.centralizer (I : Set G)).normalizerMonoidHom.comp (Subgroup.inclusion hEC)
-  obtain ⟨S, hS⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime p 2
+  obtain ⟨S, hS⟩ := exists_invariant p 2
     (IsElementaryAbelian.isPGroup p ↥E) hcop φ
   by_contra hodd
   have h2 : 2 ∣ Nat.card ↥(Subgroup.centralizer (I : Set G)) := by
@@ -193,7 +145,7 @@ theorem thetaComponents_le_lieGenerated (hEin : U5EInndiag) (hPerf : K159.KFPerf
   have hZIC : Z ≤ lieGenerated p E ⊔ Subgroup.centralizer (lieGenerated p E : Set G) :=
     hPerf G p A c L E h15 hF hout Z hperf (hΘ Z hZ)
   have hsol := isSolvable_centralizer_lieGenerated_five hEin h15 hF hout
-  exact perfect_le_of_sup_solvable
+  exact GH74.GLS.IVK.Proofs2.Ivk93Adapt.perfect_le_left_of_commute
     (fun a ha b hb => Subgroup.mem_centralizer_iff.1 hb a ha) hsol hperf hZIC
 
 theorem layerInner_of_le {p : ℕ} (hp : p.Prime) {E I : Subgroup G} {e : G}

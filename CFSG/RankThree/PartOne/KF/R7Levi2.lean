@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.R7Levi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -336,7 +337,7 @@ theorem torus7_conj_rootU7' {p : ℕ} {g : ↥(spRev K)} (hg : g ∈ torus7 p K)
 
 theorem torus7_le_normalizer_rootU7' {p : ℕ} :
     torus7 p K ≤ Subgroup.normalizer (rootU7' K : Set ↥(spRev K)) := fun g hg =>
-  mem_normalizer_of_conj_mem (torus7_conj_rootU7' hg) (fun y hy => by
+  mem_normalizer_of_both (torus7_conj_rootU7' hg) (fun y hy => by
     have := torus7_conj_rootU7' ((torus7 p K).inv_mem hg) y hy
     simpa using this)
 

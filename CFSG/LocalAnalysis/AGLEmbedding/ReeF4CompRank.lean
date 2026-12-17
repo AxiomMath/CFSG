@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
 public import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

@@ -2,6 +2,15 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.T4P151P
 public import CFSG.GH74.Generic.BProg.B2.PumpupTableProved
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Models.Blueprint
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -13,13 +22,6 @@ open scoped commutatorElement
 section Inn
 
 variable {H₀ : Type} [Group H₀]
-
-theorem inn_normal : ((MulAut.conj : H₀ →* MulAut H₀).range).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨h, rfl⟩ := hn
-  refine ⟨g h, ?_⟩
-  ext x
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem eq_one_of_comm_inn (hinj : Function.Injective (MulAut.conj : H₀ →* MulAut H₀)) (n : MulAut H₀)
     (hn : ∀ h ∈ (MulAut.conj : H₀ →* MulAut H₀).range, n * h = h * n) : n = 1 := by
@@ -81,7 +83,7 @@ theorem tau_ne_one (hLσ : L.map (MulAut.conj σ).toMonoidHom = L) (hperf : ⁅L
     have hzbZ := hz ⟨b, hb⟩
     have hkey : conjL hLσ ⁅(⟨a, ha⟩ : ↥L), ⟨b, hb⟩⁆ = ⁅(⟨a, ha⟩ : ↥L), ⟨b, hb⟩⁆ := by
       rw [map_commutatorElement, hca, hcb]
-      exact CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_mul_of_commute
+      exact commutatorElement_mul_mul
         (Subgroup.mem_center_iff.1 hzaZ _).symm (Subgroup.mem_center_iff.1 hzaZ _).symm
         (Subgroup.mem_center_iff.1 hzbZ _).symm
     have hkey' : σ * ⁅a, b⁆ * σ⁻¹ = ⁅a, b⁆ := congrArg Subtype.val hkey
@@ -197,7 +199,7 @@ theorem isCompIn_fixTau (hLσ : L.map (MulAut.conj σ).toMonoidHom = L) {J : Sub
   refine ⟨hJb, CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJb).symm hJbq, ?_⟩
   set W : Subgroup X := L ⊓ centralizer ({σ} : Set X) with hW
   have hJW : (J.subgroupOf W).IsSubnormal :=
-    TwoThin.isSubnormal_inf_subgroupOf hJ.2.2 inf_le_right
+    isSubnormal_inf_subgroupOf hJ.2.2 inf_le_right
   have hfW : ∀ w : ↥W, π ⟨(w : X), (Subgroup.mem_inf.1 w.2).1⟩ ∈ fixTau hLσ := by
     intro w
     rw [mem_fixTau, hπ, QuotientGroup.mk'_apply, tau_mk]
@@ -262,12 +264,12 @@ variable {X : Type} [Group X] [Finite X] {L : Subgroup X} {σ : X}
 theorem puTarget_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : PuTarget A) : PuTarget B := by
   rcases h with ⟨p, f, hp, hp2, hf, ⟨h4, hm⟩ | ⟨h4, hm⟩⟩ | ⟨p, f, hp, hp2, hf, h3, ⟨h8, hm⟩ | ⟨h8, hm⟩⟩ |
       ⟨p, f, hp, hp2, hf, hm⟩ | ⟨f, hf, hm⟩
-  · exact Or.inl ⟨p, f, hp, hp2, hf, Or.inl ⟨h4, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩⟩
-  · exact Or.inl ⟨p, f, hp, hp2, hf, Or.inr ⟨h4, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩⟩
-  · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, h3, Or.inl ⟨h8, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩⟩)
-  · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, h3, Or.inr ⟨h8, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨p, f, hp, hp2, hf, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩))
-  · exact Or.inr (Or.inr (Or.inr ⟨f, hf, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩))
+  · exact Or.inl ⟨p, f, hp, hp2, hf, Or.inl ⟨h4, Blueprint.LieModel.of_mulEquiv e hm⟩⟩
+  · exact Or.inl ⟨p, f, hp, hp2, hf, Or.inr ⟨h4, Blueprint.LieModel.of_mulEquiv e hm⟩⟩
+  · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, h3, Or.inl ⟨h8, Blueprint.LieModel.of_mulEquiv e hm⟩⟩)
+  · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, h3, Or.inr ⟨h8, Blueprint.LieModel.of_mulEquiv e hm⟩⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨p, f, hp, hp2, hf, Blueprint.LieModel.of_mulEquiv e hm⟩))
+  · exact Or.inr (Or.inr (Or.inr ⟨f, hf, Blueprint.LieModel.of_mulEquiv e hm⟩))
 
 omit [Finite X] in
 theorem center_trivial_of_component (hL : IsComponent L) :
@@ -322,7 +324,7 @@ theorem shapeInCent_of_vert (hL : IsComponent L) (hσσ : σ * σ = 1)
   set H₀ := ↥L ⧸ center ↥L with hH₀
   have hsimple : IsSimpleGroup H₀ := hL.1.2.1
   have hinj : Function.Injective (MulAut.conj : H₀ →* MulAut H₀) :=
-    GenLocBasic.conj_injective_of_center_trivial (center_trivial_of_component hL)
+    conj_injective_of_center_trivial (center_trivial_of_component hL)
   set H : Subgroup (MulAut H₀) := (MulAut.conj : H₀ →* MulAut H₀).range with hH
   set eH : H₀ ≃* ↥H := MonoidHom.ofInjective hinj with heH
   set π := QuotientGroup.mk' (center ↥L) with hπ
@@ -344,7 +346,7 @@ theorem shapeInCent_of_vert (hL : IsComponent L) (hσσ : σ * σ = 1)
     · exact Or.inr (Or.inl (T4ElimAssembly.qShape3_of_equiv
         (eJ.trans (CFSG.ComponentClassification.UnbalancingLocal.centerQuotientCongr eL)) hJT))
   have hs : ShapeInCent H (tau hLσ) L' := by
-    refine ⟨inn_normal, (MulEquiv.isSimpleGroup_congr eH).1 hsimple, eq_one_of_comm_inn hinj,
+    refine ⟨conj_range_normal, (MulEquiv.isSimpleGroup_congr eH).1 hsimple, eq_one_of_comm_inn hinj,
       orderOf_tau hLσ hσσ hperf hnt, ?_, hshape⟩
     rw [← map_conj_fixTau hLσ hinj]
     exact B3aG.isCompIn_map_of_injective hinj hJc
@@ -365,7 +367,7 @@ theorem puTarget_of_vert (hL : IsComponent L) (hσσ : σ * σ = 1)
   have hZ : ∀ z : ↥L ⧸ center ↥L, (∀ g : ↥L ⧸ center ↥L, g * z = z * g) → z = 1 :=
     center_trivial_of_component hL
   have hinj : Function.Injective (MulAut.conj : (↥L ⧸ center ↥L) →* MulAut (↥L ⧸ center ↥L)) :=
-    GenLocBasic.conj_injective_of_center_trivial hZ
+    conj_injective_of_center_trivial hZ
   exact puTarget_of_mulEquiv (MonoidHom.ofInjective hinj).symm
     (PumpupOutOrders.pumpupTableU_proved _ _ (tau hLσ) _
       (shapeInCent_of_vert hL hσσ hLσ hnt hJ hJL hJT hJZ) (GHList.of_mulEquiv (MonoidHom.ofInjective hinj) hGH))
@@ -386,14 +388,14 @@ theorem sup_centralizer_eq_top_of_genInner (hq : IsQuasisimple L) (hG : GenLocL5
   set E : Subgroup L := zpowers u₁ ⊔ zpowers u₂ with hEdef
   have hc₁₂ : ∀ h ∈ zpowers u₁, h * u₂ = u₂ * h := by
     intro h hh
-    obtain h' | h' := P151G.mem_zpowers_invol h₁ hh
+    obtain h' | h' := eq_one_or_eq_of_mem_zpowers_of_mul_self h₁ hh
     · rw [h']; simp
     · rw [h']; exact h₁₂
   have hEel : CFSG.IsElementaryAbelian 2 ↥E :=
-    B3.S3Sec29H.isElementaryAbelian_sup_zpowers (P151G.isElementaryAbelian_zpowers_invol h₁) h₂ hc₁₂
+    B3.S3Sec29H.isElementaryAbelian_sup_zpowers (C3.Layer1.Thm1G33.elemAbelian_zpowers h₁) h₂ hc₁₂
   have hE4 : Nat.card ↥E = 4 := P151G.card_four h₁ h₂ h₁₂ h₁1 h₂1 hne
   have hrank : pRank 2 ↥E = 2 := by
-    have h1 := WeakSigGen.card_eq_two_pow_pRank hEel
+    have h1 := C3.Layer1.Back.card_eq_two_pow_pRank hEel
     rw [hE4] at h1
     have h2 : 2 ^ pRank 2 ↥E = 2 ^ 2 := by rw [← h1]; norm_num
     exact Nat.pow_right_injective (le_refl 2) h2
@@ -423,7 +425,7 @@ theorem sup_centralizer_eq_top_of_genInner (hq : IsQuasisimple L) (hG : GenLocL5
   refine eq_top_iff.2 (hsup.symm.le.trans ?_)
   refine iSup₂_le fun b hb => ?_
   obtain ⟨hbE, hbZ⟩ := hb
-  rcases P151G.mem_four h₁ h₂ h₁₂ hbE with rfl | rfl | rfl | rfl
+  rcases Stage2.Local.P27.mem_sup_zpowers_invol h₁ h₂ h₁₂ hbE with rfl | rfl | rfl | rfl
   · exact absurd (Subgroup.one_mem _) hbZ
   · exact le_sup_left.trans le_sup_left
   · exact le_sup_right.trans le_sup_left
@@ -432,7 +434,7 @@ theorem sup_centralizer_eq_top_of_genInner (hq : IsQuasisimple L) (hG : GenLocL5
 theorem odd_hopfMultiplier_of_puL5 (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     {Y : Type} [Group Y] (h : PuL5 Y) : Odd (Nat.card (hopfMultiplier Y)) := by
   obtain ⟨p, f, hp, hp2, hf, ⟨-, hm⟩ | ⟨-, hm⟩⟩ := h
-  · have hm' : CFSG.Models.LieModel Y .PSL 5 p f := models_of_blueprint_of_ne_zero (by norm_num) hm
+  · have hm' : CFSG.Models.LieModel Y .PSL 5 p f := Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm
     rw [card_hopfMultiplier_of_griess hGA hm']
     have hgen : CFSG.Blueprint.Multiplier.genericOrders .PSL 5 p f = (Nat.gcd 5 (p ^ f - 1), 1) := rfl
     have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSL 5 p f = (1, 1) := by
@@ -440,7 +442,7 @@ theorem odd_hopfMultiplier_of_puL5 (hGA : CFSG.ComponentClassification.TBLit.Gri
       split <;> simp_all
     rw [hgen, hexc]
     simpa using odd_gcd_of_odd_left (b := p ^ f - 1) (by decide : Odd 5)
-  · have hm' : CFSG.Models.LieModel Y .PSU 5 p f := models_of_blueprint_of_ne_zero (by norm_num) hm
+  · have hm' : CFSG.Models.LieModel Y .PSU 5 p f := Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm
     rw [card_hopfMultiplier_of_griess hGA hm']
     have hgen : CFSG.Blueprint.Multiplier.genericOrders .PSU 5 p f = (Nat.gcd 5 (p ^ f + 1), 1) := rfl
     have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 5 p f = (1, 1) := by
@@ -452,8 +454,8 @@ theorem odd_hopfMultiplier_of_puL5 (hGA : CFSG.ComponentClassification.TBLit.Gri
 theorem odd_hopfMultiplier_of_puL3sq (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     {Y : Type} [Group Y] (h : PuL3sq Y) : Odd (Nat.card (hopfMultiplier Y)) := by
   obtain ⟨p, f, hp, hp2, hf, hm⟩ := h
-  have hm' : CFSG.Models.LieModel Y .PSL 3 p (2 * f) := models_of_blueprint_of_ne_zero (by norm_num) hm
-  rw [S3.card_hopfMultiplier_psl_three hGA hp2 hm']
+  have hm' : CFSG.Models.LieModel Y .PSL 3 p (2 * f) := Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm
+  rw [LU.Local.card_hopfMultiplier_psl_three hGA hp2 hm']
   exact odd_gcd_of_odd_left (by decide)
 
 theorem odd_card_center_of_odd_hopf (hq : IsQuasisimple L) (hM : Odd (Nat.card (hopfMultiplier (L ⧸ center L)))) :
@@ -513,7 +515,7 @@ theorem pumpGenVert3_of (hGA : CFSG.ComponentClassification.TBLit.GriessMultipli
     · exact Or.inr h
   by_cases hq : 3 < p ^ f
   · have hJT' : QShape3 (↥J ⧸ center ↥J) := ⟨p, f, hp, hp2, hq, hm⟩
-    have hJZo : Odd (Nat.card ↥(center ↥J)) := P151P.odd_card_center_of_noInvol hJZ
+    have hJZo : Odd (Nat.card ↥(center ↥J)) := odd_card_center_of_noInvol hJZ
     rcases puTarget_of_vert hL hσσ hLσ hnt hGH hJ hJL hJT' hJZo with h5 | h4 | h3 | h2
     · exact hgenL (fun Y _ => PuL5 Y) (fun Y _ h => GenLocL5Out.genInner_of_puL5 h)
         (fun Y _ h => odd_hopfMultiplier_of_puL5 hGA h) h5
@@ -525,8 +527,8 @@ theorem pumpGenVert3_of (hGA : CFSG.ComponentClassification.TBLit.GriessMultipli
   ·
     have hf1 : 1 ≤ f := by
       rcases hm with hm | hm
-      · exact (GenLocL5Out.stated_PSL hm).1.2.1
-      · exact (GenLocL5Out.stated_PSU hm).1.2.1
+      · exact (T4OutCore.stated_PSL hm).1.2.1
+      · exact (T4OutCore.stated_PSU hm).1.2.1
     have h3p : 3 ≤ p := by
       have := hp.two_le
       have : p ≠ 2 := hp2

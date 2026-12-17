@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -81,11 +83,6 @@ open scoped _root_.Classical in
 @[expose] noncomputable def avgOp (L : Subgroup P) : Module.End K V :=
   ((Nat.card L : ℕ) : K)⁻¹ • sumOp ρ L
 
-open scoped _root_.Classical in
-theorem card_filter_mem (L : Subgroup P) :
-    (Finset.univ.filter fun x : P => x ∈ L).card = Nat.card L := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
 theorem mul_sumOp {L : Subgroup P} {y : P} (hy : y ∈ L) :
     act ρ y * sumOp ρ L = sumOp ρ L := by
   classical
@@ -114,7 +111,7 @@ theorem sumOp_mul_sumOp (L : Subgroup P) :
   have h : ∀ x ∈ Finset.univ.filter (fun x : P => x ∈ L), act ρ x * sumOp ρ L = sumOp ρ L :=
     fun x hx => mul_sumOp ρ (Finset.mem_filter.mp hx).2
   conv_lhs => arg 1; rw [sumOp]
-  rw [Finset.sum_mul, Finset.sum_congr rfl h, Finset.sum_const, card_filter_mem,
+  rw [Finset.sum_mul, Finset.sum_congr rfl h, Finset.sum_const, LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq,
     Nat.cast_smul_eq_nsmul]
 
 theorem avgOp_mul_avgOp {L : Subgroup P} (hL : ((Nat.card L : ℕ) : K) ≠ 0) :
@@ -131,7 +128,7 @@ theorem avgOp_apply_of_mem_fixedSpace {L : Subgroup P} (hL : ((Nat.card L : ℕ)
     unfold sumOp
     rw [LinearMap.sum_apply]
     rw [Finset.sum_congr rfl (fun x hx => hv x (Finset.mem_filter.mp hx).2)]
-    rw [Finset.sum_const, card_filter_mem, Nat.cast_smul_eq_nsmul]
+    rw [Finset.sum_const, LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq, Nat.cast_smul_eq_nsmul]
   unfold avgOp
   rw [LinearMap.smul_apply, h1, smul_smul, inv_mul_cancel₀ hL, one_smul]
 
@@ -166,7 +163,7 @@ theorem avgOp_mul_avgOp_of_le {L M : Subgroup P} (hLM : L ≤ M)
     fun x hx => avgOp_mul_act ρ (hLM (Finset.mem_filter.mp hx).2)
   have e : avgOp ρ M * sumOp ρ L = ((Nat.card L : ℕ) : K) • avgOp ρ M := by
     unfold sumOp
-    rw [Finset.mul_sum, Finset.sum_congr rfl h, Finset.sum_const, card_filter_mem,
+    rw [Finset.mul_sum, Finset.sum_congr rfl h, Finset.sum_const, LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq,
       Nat.cast_smul_eq_nsmul]
   have e2 : avgOp ρ M * avgOp ρ L = ((Nat.card L : ℕ) : K)⁻¹ • (avgOp ρ M * sumOp ρ L) := by
     conv_lhs => arg 2; rw [avgOp]
@@ -180,7 +177,7 @@ theorem avgOp_mul_avgOp_of_le' {L M : Subgroup P} (hLM : L ≤ M)
     fun x hx => act_mul_avgOp ρ (hLM (Finset.mem_filter.mp hx).2)
   have e : sumOp ρ L * avgOp ρ M = ((Nat.card L : ℕ) : K) • avgOp ρ M := by
     unfold sumOp
-    rw [Finset.sum_mul, Finset.sum_congr rfl h, Finset.sum_const, card_filter_mem,
+    rw [Finset.sum_mul, Finset.sum_congr rfl h, Finset.sum_const, LocalAnalysis.RankThreeTheoremC.PlaneModule.card_filter_eq,
       Nat.cast_smul_eq_nsmul]
   have e2 : avgOp ρ L * avgOp ρ M = ((Nat.card L : ℕ) : K)⁻¹ • (sumOp ρ L * avgOp ρ M) := by
     conv_lhs => arg 1; rw [avgOp]

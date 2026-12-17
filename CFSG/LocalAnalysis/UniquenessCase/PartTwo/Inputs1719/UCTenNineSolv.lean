@@ -297,7 +297,7 @@ theorem commutator_mem_of_isChiefFactorUnder {ℓ p : ℕ} [Fact ℓ.Prime] (hp 
       (Nat.Coprime.pow_right k ((Nat.coprime_primes hp Nat.prime_two).2 hp2))
   have hDQc : ⁅B.subgroupOf H, (⁅T, B⁆ : Subgroup G).subgroupOf H⁆ =
       (⁅T, B⁆ : Subgroup G).subgroupOf H := by
-    rw [CFSG.GroupTheory.commutator_subgroupOf_eq hBH hTBH, commutator_comm,
+    rw [qd46_commutator_subgroupOf hBH hTBH, commutator_comm,
       CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent p hp B T
         hBpgroup hTcop hBT]
   obtain ⟨-, k, hk⟩ := CFSG.LocalAnalysis.UniquenessCase.UCK.k42_unfaithful ρ (q := 2) (r := p)

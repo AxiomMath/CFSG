@@ -21,7 +21,7 @@ theorem exists_isThreeCycle_commute {σ : Perm (Fin m)} (h1 : σ ≠ 1) (h3 : σ
     push Not at h
     exact h1 (Equiv.ext fun a => by rw [Perm.one_apply]; exact h a)
   have hmem : σ.cycleOf a ∈ σ.cycleFactorsFinset :=
-    cycleOf_mem_cycleFactorsFinset_iff.2 (mem_support.2 ha)
+    cycleOf_mem_cycleFactorsFinset_iff.2 (mem_supportFinset_iff.2 ha)
   have hcyc : (σ.cycleOf a).IsCycle := isCycle_cycleOf σ ha
   have hdvd : orderOf (σ.cycleOf a) ∣ 3 :=
     (orderOf_cycleOf_dvd_orderOf σ a).trans (orderOf_dvd_of_pow_eq_one h3)
@@ -34,18 +34,18 @@ theorem exists_isThreeCycle_commute {σ : Perm (Fin m)} (h1 : σ ≠ 1) (h3 : σ
     · exact absurd h hne
     · exact h
   refine ⟨σ.cycleOf a, ?_, self_mem_cycle_factors_commute hmem⟩
-  rw [← card_support_eq_three_iff, ← hcyc.orderOf]
+  rw [← card_supportFinset_eq_three_iff, ← hcyc.orderOf]
   exact h3'
 
 theorem exists_isThreeCycle_disjoint (hm : 9 ≤ m) {c c' : Perm (Fin m)} (hc : c.IsThreeCycle)
     (hc' : c'.IsThreeCycle) :
     ∃ d : Perm (Fin m), d.IsThreeCycle ∧ Disjoint d c ∧ Disjoint d c' := by
   classical
-  have hscard : (c.support ∪ c'.support).card ≤ 6 := by
-    calc (c.support ∪ c'.support).card ≤ c.support.card + c'.support.card :=
+  have hscard : (c.supportFinset ∪ c'.supportFinset).card ≤ 6 := by
+    calc (c.supportFinset ∪ c'.supportFinset).card ≤ c.supportFinset.card + c'.supportFinset.card :=
           Finset.card_union_le _ _
-      _ = 6 := by rw [hc.card_support, hc'.card_support]
-  have hcompl : 3 ≤ (c.support ∪ c'.support)ᶜ.card := by
+      _ = 6 := by rw [hc.card_supportFinset, hc'.card_supportFinset]
+  have hcompl : 3 ≤ (c.supportFinset ∪ c'.supportFinset)ᶜ.card := by
     rw [Finset.card_compl, Fintype.card_fin]
     omega
   obtain ⟨t, hts, htcard⟩ := Finset.exists_subset_card_eq hcompl
@@ -65,7 +65,7 @@ theorem exists_isThreeCycle_disjoint (hm : 9 ≤ m) {c c' : Perm (Fin m)} (hc : 
     have h := hts hu
     rw [Finset.mem_compl, Finset.mem_union] at h
     push Not at h
-    exact ⟨notMem_support.1 h.1, notMem_support.1 h.2⟩
+    exact ⟨notMem_supportFinset_iff.1 h.1, notMem_supportFinset_iff.1 h.2⟩
   exact ⟨swap x y * swap x z, isThreeCycle_swap_mul_swap_same hxy hxz hyz,
     key c fun u hu => (hfix u hu).1, key c' fun u hu => (hfix u hu).2⟩
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.Short.Extraspecial
 public import CFSG.Open.TimmesfeldLargeExtraspecialMilestoneDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -13,14 +15,6 @@ open scoped commutatorElement
 section Xs
 
 variable {G : Type*} [Group G]
-
-theorem mem_center_map_iff {R : Subgroup G} {x : G} :
-    x ∈ (Subgroup.center ↥R).map R.subtype ↔ x ∈ R ∧ ∀ r ∈ R, r * x = x * r := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, fun r hr => congrArg Subtype.val (Subgroup.mem_center_iff.1 hy ⟨r, hr⟩)⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext (h g g.2), rfl⟩
 
 theorem comm_mem_center_map {R : Subgroup G} (h : timmesfeldIsExtraspecial ↥R) {g k : G}
     (hg : g ∈ R) (hk : k ∈ R) : ⁅g, k⁆ ∈ (Subgroup.center ↥R).map R.subtype := by
@@ -87,7 +81,7 @@ theorem isExtraspecial_of_props [Finite G] {P : Subgroup G} (_hP2 : IsPGroup 2 P
 variable [Finite G] {R Z S : Subgroup G}
 
 omit [Finite G] in
-private theorem card_center_map (hR : timmesfeldIsExtraspecial ↥R)
+public theorem card_center_map (hR : timmesfeldIsExtraspecial ↥R)
     (hZ : Z = (Subgroup.center ↥R).map R.subtype) : Nat.card Z = 2 := by
   rw [hZ, Subgroup.card_map_of_injective R.subtype_injective]
   exact hR.2.2.2
@@ -96,12 +90,12 @@ theorem isExtraspecial_iff_radical (hR : timmesfeldIsExtraspecial ↥R)
     (hZ : Z = (Subgroup.center ↥R).map R.subtype) (hZS : Z ≤ S) (hSR : S ≤ R) :
     timmesfeldIsExtraspecial ↥S ↔ ¬ S ≤ Z ∧ ∀ s ∈ S, (∀ t ∈ S, s * t = t * s) → s ∈ Z := by
   have hZc : ∀ z ∈ Z, ∀ r ∈ R, r * z = z * r := fun z hz r hr =>
-    (mem_center_map_iff.1 (hZ ▸ hz)).2 r hr
+    (Quasithin.SteinbergBQ.mem_map_center_subtype.1 (hZ ▸ hz)).2 r hr
   have hZcard := card_center_map hR hZ
   constructor
   · intro hS
     have hZS' : Z ≤ (Subgroup.center ↥S).map S.subtype := fun z hz =>
-      mem_center_map_iff.2 ⟨hZS hz, fun s hs => hZc z hz s (hSR hs)⟩
+      Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hZS hz, fun s hs => hZc z hz s (hSR hs)⟩
     have hZeq : (Subgroup.center ↥S).map S.subtype = Z := by
       symm
       refine Subgroup.eq_of_le_of_card_ge hZS' ?_
@@ -119,16 +113,16 @@ theorem isExtraspecial_iff_radical (hR : timmesfeldIsExtraspecial ↥R)
       have h2 := hS.2.2.2
       omega
     · rw [← hZeq]
-      exact mem_center_map_iff.2 ⟨hs, fun r hr => (hcomm r hr).symm⟩
+      exact Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hs, fun r hr => (hcomm r hr).symm⟩
   · rintro ⟨hna, hrad⟩
     have hZeq : (Subgroup.center ↥S).map S.subtype = Z := by
       ext x
       constructor
       · intro hx
-        obtain ⟨hxS, hxc⟩ := mem_center_map_iff.1 hx
+        obtain ⟨hxS, hxc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hx
         exact hrad x hxS fun t ht => (hxc t ht).symm
       · intro hx
-        exact mem_center_map_iff.2 ⟨hZS hx, fun s hs => hZc x hx s (hSR hs)⟩
+        exact Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hZS hx, fun s hs => hZc x hx s (hSR hs)⟩
     refine isExtraspecial_of_props (hR.1.to_le hSR) (by rw [hZeq, hZcard])
       (fun g hg k hk => ?_) (fun g hg => ?_) (by rw [hZeq]; exact hna)
     · rw [hZeq, hZ]

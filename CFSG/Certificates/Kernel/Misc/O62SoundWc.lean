@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.O62SoundCert
 public import CFSG.Certificates.Kernel.Misc.O62SoundPl
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Orders.Mat
 
 public section
 
@@ -10,9 +12,6 @@ namespace CFSG.KC.Misc.O62
 open CFSG.KC.Ord CFSG.KC.Misc
 open CFSG.KC.LQT.P (letB impB allN anyN allL anyL)
 open CFSG.LargeExtraspecial.O62
-
-theorem impB_true {a b : Bool} (h : impB a b = true) (ha : a = true) : b = true := by
-  cases a <;> simp_all [impB]
 
 theorem ev_eq (s : ℕ) : Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.beq s 0) =
     if s = 0 then 1 else 0 := by
@@ -41,7 +40,7 @@ theorem ev_eq (s : ℕ) : Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.beq s 0) =
 theorem wcX_eq (m IP : ℕ) (certs : List (ℕ × List ℕ)) (EP : List ℕ) (i : ℕ) :
     wcX m IP certs EP i =
       wcIn m certs EP (plPar IP i) (plAt IP i) (plFilter IP (wcG (plAt IP i))) := by
-  simp only [wcX, wcIn, letB_eq]
+  simp only [wcX, wcIn, E6Std.letB_eq']
   rfl
 
 theorem wcIn_spec {m : ℕ} {certs : List (ℕ × List ℕ)} {EP : List ℕ} {px x Cx : ℕ}
@@ -54,12 +53,12 @@ theorem wcIn_spec {m : ℕ} {certs : List (ℕ × List ℕ)} {EP : List ℕ} {px
         fitK m (if px + plPar Cx j + plPar Cx l = 0 then 1 else 0)
           (spanE x (plAt Cx j) (plAt Cx l)) certs EP = true) := by
   unfold wcIn at h
-  simp only [letB_eq, allN_iff] at h
-  have h' := impB_true (h j hj l hl) (by
-    simp only [andB_eq, notB_eq, Bool.and_eq_true, commK_eq, mulK_eq, oneK_eq, beq_eq_decide,
+  simp only [E6Std.letB_eq', allN_iff] at h
+  have h' := LQT.PH.impB_true (h j hj l hl) (by
+    simp only [E6Std.andB_eq', LQT.Cov.Parse.notB_eq', Bool.and_eq_true, commK_eq, mulK_eq, oneK_eq, cen_beq,
       Bool.not_eq_true', decide_eq_false_iff_not]
     exact ⟨hc, h1.symm, h2.symm, h3.symm, h4.symm⟩)
-  simp only [andB_eq, orB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, ev_eq,
+  simp only [E6Std.andB_eq', L52I.orB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, ev_eq,
     Nat.add_eq] at h'
   refine ⟨h'.1, ?_⟩
   rcases h'.2 with ⟨hm, hs⟩ | hf
@@ -100,7 +99,7 @@ theorem wLane_par (w : List ℕ) : wLane w >>> 36 = w.length % 2 :=
 theorem wcPre_lanes {Tw : List (List ℕ)} {IP : ℕ} (hp : wcPre Tw IP = true) :
     plLanes IP = ((Tw.filter fun w => Check.isInv (wordC w)).map wLane).reverse := by
   unfold wcPre at hp
-  simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, lenN_eq] at hp
+  simp only [E6Std.andB_eq', Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, lenN_eq] at hp
   obtain ⟨hlen, hIP⟩ := hp
   rw [invParK_eq] at hlen hIP
   rw [← hIP]
@@ -118,8 +117,8 @@ theorem exists_index {IP : ℕ} {PS : List (List ℕ)}
 
 theorem wcG_true {x y : ℕ} (hc : Check.comm x y = true) (h1 : y ≠ Code.one)
     (h2 : y ≠ Code.mul Code.one x) : wcG x y = true := by
-  simp only [wcG, andB_eq, notB_eq, Bool.and_eq_true, commK_eq, mulK_eq, oneK_eq,
-    beq_eq_decide, Bool.not_eq_true', decide_eq_false_iff_not]
+  simp only [wcG, E6Std.andB_eq', LQT.Cov.Parse.notB_eq', Bool.and_eq_true, commK_eq, mulK_eq, oneK_eq,
+    cen_beq, Bool.not_eq_true', decide_eq_false_iff_not]
   exact ⟨hc, h1.symm, h2.symm⟩
 
 theorem spanC_one (x : ℕ) : Check.spanC [x] = [Code.one, Code.mul Code.one x] := rfl

@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk411Model
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk411Transport
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUFam
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011CFD411
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,13 +18,6 @@ open CFSG.GH74.GLS.Stage2.Final.Thm6.L2011.CFT (Data411 Data411Clauses)
 
 variable {F : Type} [Field F]
 
-theorem exists_S1 [Finite F] {M : ModelData F} (hG : GoodModel M) :
-    ∃ S : Sylow 2 (PG M), CenterIs (S : Subgroup (PG M)) (yP M) := by
-  obtain ⟨a, b, hab, hH⟩ := hG.quat
-  obtain ⟨S, hS⟩ := exists_sylow_center M hG.two_ne_zero hG.odd_index (rhoQ hab) hH
-    (rhoQ_irr hab hG.two_ne_zero) (rhoQ_nc hab) isPGroup_q8q8
-  exact ⟨S, (centerIs_iff _ _).1 hS⟩
-
 theorem data411_of_equiv {K : Type} [Group K] [Finite K] [Finite F] {M : ModelData F}
     (hG : GoodModel M) {q n : ℕ} (hSL : HasSL2Model ↥M.H2 (fun r => r = q))
     (hU2 : ∀ l : Fˣ, sc2 l ∈ M.U2 ↔ l ^ n = 1)
@@ -29,13 +25,13 @@ theorem data411_of_equiv {K : Type} [Group K] [Finite K] [Finite F] {M : ModelDa
     (e : K ≃* PG M) (z : K) (hz : IsCentralInvolution z) :
     ∃ I₁ I₂ : Subgroup K, Data411 z q I₁ I₂ := by
   obtain ⟨hzo, S, hzS, hzc⟩ := hz
-  obtain ⟨S₁, hS₁⟩ := exists_S1 hG
+  obtain ⟨S₁, hS₁⟩ := GoodModel.exists_center_sylow hG
   obtain ⟨Φ, hΦ⟩ := exists_equiv_sylow e S₁ S
   have hcen : CenterIs (S : Subgroup K) (Φ.symm (yP M)) := by
     have h1 := hS₁.map_equiv Φ.symm
     have h2 : (S₁ : Subgroup (PG M)).map Φ.symm.toMonoidHom = (S : Subgroup K) := by
       rw [← hΦ]
-      exact ModelLUT.map_symm_map Φ _
+      exact map_symm_map_mulEquiv Φ _
     rwa [h2] at h1
   have hzmem : z ∈ Subgroup.zpowers (Φ.symm (yP M)) := (hcen z).1 ⟨hzS, hzc⟩
   have hord : orderOf (Φ.symm (yP M)) = 2 := by
@@ -50,7 +46,7 @@ theorem data411Clauses_proved : Data411Clauses := by
   intro K _ _ ε q hε hodd hq3 h8 hK z hz
   have h5 : 5 ≤ q := by obtain ⟨k, hk⟩ := hodd; omega
   rcases hK with ⟨hε1, F, iF, fF, hF, ⟨e⟩⟩ | ⟨hε1, F, iF, fF, hF, ⟨e⟩⟩
-  · have h2 : (2 : F) ≠ 0 := ModelBlock.two_ne_zero_of_odd_card (by rw [hF]; exact hodd)
+  · have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' (by rw [hF]; exact hodd)
     have h5' : 5 ≤ Nat.card F := by rw [hF]; exact h5
     have hG := goodModel_lin h2 h5'
     have hSL : HasSL2Model ↥(ModelData.lin F).H2 (fun r => r = q) := by

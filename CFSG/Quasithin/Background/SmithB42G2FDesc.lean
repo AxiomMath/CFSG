@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bDiagram
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesInternal
 public import CFSG.Quasithin.Background.SmithB42G2TenClass
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -104,7 +105,7 @@ theorem exists_label {f : ℕ} (hK : Fintype.card K = 2 ^ f)
   classical
   let _ : Algebra K E := ιF.toAlgebra
   have hsimple : CFSG.Quasithin.SmithCurtis.IsSimpleRep (matRepE b ιD) :=
-    (isIrreducible_iff _).mp (matRepE_isIrreducible b ιD)
+    (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp (matRepE_isIrreducible b ιD)
   obtain ⟨lab, β, hβ⟩ := cayley_simple_iso_tRep hK hsimple
   refine ⟨lab, ⟨Representation.Equiv.mk β.symm (fun g => LinearMap.ext fun y => ?_)⟩, ?_⟩
   · change β.symm (matRep (tRep K E lab) g y) = matRepE b ιD g (β.symm y)
@@ -155,7 +156,7 @@ theorem lab_shift_of_equiv {f : ℕ} (hK : Fintype.card K = 2 ^ f)
   rw [Function.comp_apply] at h1
   rw [← h1]
   congr 1
-  exact Fin.ext (val_finRotate_pow d j).symm
+  exact Fin.ext (Fin.coe_finRotate_pow d j).symm
 
 omit [Fintype K] in
 theorem exists_ne_one_of_equiv {m : ℕ} (b : Module.Basis (Fin m) (EndRing ρ) M) {E : Type}
@@ -181,7 +182,7 @@ theorem exists_ne_one_of_equiv {m : ℕ} (b : Module.Basis (Fin m) (EndRing ρ) 
     intro x
     have := htriv x
     rw [matRepE_apply] at this
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   have hmat' : CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g = 1 := by
     have : (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g).map ιD =
         (1 : Matrix (Fin _) (Fin _) (EndRing ρ)).map ιD := by
@@ -298,12 +299,6 @@ theorem natCard_fix_pow {m : ℕ} (b : Module.Basis (Fin m) (EndRing ρ) M) {E :
   rw [Nat.card_congr (fixTEquiv b ιF ιD lab Φ z)] at h2
   exact h2.symm
 
-omit [CharP K 2] [Fintype K] [Fact ρ.IsIrreducible] in
-theorem natCard_eq_two_pow_finrank (U : Type) [AddCommGroup U] [Module (ZMod 2) U] [Finite U] :
-    Nat.card U = 2 ^ Module.finrank (ZMod 2) U := by
-  have : Module.Finite (ZMod 2) U := Module.Finite.of_finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
-
 omit [Fintype K] in
 theorem finrank_range_eq {d : ℕ} (hDcard : Nat.card (EndRing ρ) = 2 ^ d) {m : ℕ}
     (b : Module.Basis (Fin m) (EndRing ρ) M) {E : Type} [Field E] [Finite E] [CharP E 2]
@@ -354,11 +349,11 @@ theorem finrank_range_eq {d : ℕ} (hDcard : Nat.card (EndRing ρ) = 2 ^ d) {m :
     Nat.card_congr (Equiv.subtypeEquivRight fun w => by
       rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero])
   have hkerF : Module.finrank (ZMod 2) (LinearMap.ker (ρ z - 1)) = d * (N - r) := by
-    have h1 := natCard_eq_two_pow_finrank (LinearMap.ker (ρ z - 1))
+    have h1 := HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base (LinearMap.ker (ρ z - 1))
     rw [← hker, hfixW] at h1
     exact (Nat.pow_right_injective le_rfl h1).symm
   have hWF : Module.finrank (ZMod 2) M = d * N := by
-    have h1 := natCard_eq_two_pow_finrank M
+    have h1 := HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base M
     rw [natCard_eq_pow_finrank (ρ := ρ), hDcard, hdim, ← pow_mul] at h1
     exact (Nat.pow_right_injective le_rfl h1).symm
   have hrn := LinearMap.finrank_range_add_finrank_ker (ρ z - 1)

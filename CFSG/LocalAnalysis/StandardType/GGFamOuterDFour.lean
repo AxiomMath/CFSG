@@ -64,6 +64,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323B
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 public import CFSG.RankThree.PartOne.KEXC.Basic
 public import CFSG.RankThree.PartOne.TCX.Ree.Perm
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -207,7 +208,7 @@ theorem fam_outerD_four_selected_data
     exact hout
   obtain ⟨N, b, j, hN, hN2, hbN, hsel⟩ := exists_isolating_element hτ a hp hp2 hap i
   have hNL : (N : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hN (by rw [ringChar.eq L 2]; exact Ne.symm hN2)
+    famComp_natCast_ne_zero_of_ringChar_ne hN (by rw [ringChar.eq L 2]; exact Ne.symm hN2)
   obtain ⟨v, hpinb⟩ :=
     d4_selected_pin_of_prime hτ S hN hNL b hbN j (by rw [hsel]; exact hr)
       (by rw [hsel]; exact hc)

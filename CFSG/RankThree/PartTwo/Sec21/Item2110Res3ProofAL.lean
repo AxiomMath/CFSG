@@ -7,6 +7,7 @@ import CFSG.Sporadic.J4
 import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 import CFSG.Timmesfeld.Orders.Exceptional
 import CFSG.RankThree.PartTwo.Sec8.Item83ProofDistinct
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -33,7 +34,7 @@ theorem le_of_dvd_card {P I L : Subgroup G} (hPL : P ≤ L) (hIL : I ≤ L)
     (hk1 : ¬ 3 ^ (k + 1) ∣ Nat.card L) : P ≤ I := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_contra hle
-  have hprod := Sec6.card_sup_mul_card_inf hPN
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hPN
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp hP3
   obtain ⟨i, hi⟩ := IsPGroup.iff_card.mp (hP3.to_le (inf_le_left : P ⊓ I ≤ P))
   have hdvd : Nat.card (P ⊓ I : Subgroup G) ∣ Nat.card P := card_dvd_of_le inf_le_left
@@ -221,7 +222,7 @@ theorem item2110ALInI_of
     rw [← hc] at hv
     have hval : ∀ {a r : ℕ}, Odd r → Nat.card (lBar L) = 2 ^ a * r → a ≠ n * 12 → False := by
       intro a r hr hX ha
-      rw [hX, Sec8.Item83Proof.padicValNat_two_pow_mul_odd hr] at hv
+      rw [hX, CFSG.padicValNat_two_pow_mul_odd hr] at hv
       exact ha hv
     have hS : Nonempty (starOf A L ≃* DihedralGroup 6) := by
       rcases Item2113Res2Proof.starOf_cases_of_isList218 h211 hpair hL with

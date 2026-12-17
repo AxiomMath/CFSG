@@ -16,19 +16,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem aor_card_outer_dvd_of_psu_four {T : Type} [Group T] (h : LieModel T .PSU 4 3 1) :
-    Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer T) ∣ 2 ^ 3 := by
-  rcases h with ⟨-, hcl⟩ | ⟨-, htag, -⟩ | ⟨-, htag, -⟩ | ⟨-, htag, -⟩
-  rotate_left
-  · exact absurd htag (by decide)
-  · exact absurd htag (by decide)
-  · exact absurd htag (by decide)
-  have hcard := (CFSG.LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound T 4 3 1
-    hcl).2.2.1
-  norm_num at hcard
-  rw [hcard]
-  norm_num
-
 theorem aor_card_outer_dvd_of_psl_four {T : Type} [Group T] (h : LieModel T .PSL 4 3 1) :
     Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer T) ∣ 2 ^ 2 := by
   rcases h with ⟨-, hcl⟩ | ⟨-, htag, -⟩ | ⟨-, htag, -⟩ | ⟨-, htag, -⟩

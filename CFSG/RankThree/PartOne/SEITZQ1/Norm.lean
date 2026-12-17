@@ -25,7 +25,7 @@ theorem q1W_mul_q1V_comm {s : Fin ReeTag.F4.tag.rank} (hs : s = 0 ∨ s = 3) :
       CFSG.RankThree.Lattice.wordMat Tag.F4 (q1VWord ++ q1WWord s) := by
     rcases hs with rfl | rfl <;> decide +kernel
   rw [q1W, q1V, ← CoxeterSystem.wordProd_append, ← CoxeterSystem.wordProd_append]
-  refine CFSG.RankThree.E6.eq_of_smul_single_eq fun j => ?_
+  refine LieType.Chevalley.ext_single fun j => ?_
   rw [h1, h1, hm]
 
 variable {L : Type} [Field L] [CharP L 2]
@@ -49,12 +49,6 @@ theorem q1_conj_mem_torusGroup {n t : ModGL ReeTag.F4.tag L}
   exact Subgroup.mem_subgroupOf.1
     ((torusGroup_subgroupOf_monomialSubgroup_normal ReeTag.F4.tag L).conj_mem ⟨t, hTN ht⟩
       (Subgroup.mem_subgroupOf.2 ht) ⟨n, hn⟩)
-
-theorem q1_torusGroup_mul_comm {t t' : ModGL ReeTag.F4.tag L}
-    (ht : t ∈ torusGroup ReeTag.F4.tag L) (ht' : t' ∈ torusGroup ReeTag.F4.tag L) :
-    t * t' = t' * t := by
-  obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
-  exact rootDiagUnit_mul_comm_of_mem_torusGroup b ht'
 
 end Torus
 

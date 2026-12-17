@@ -18,6 +18,7 @@ import CFSG.LocalAnalysis.StandardType.GGReflectionPairFix
 import CFSG.LocalAnalysis.StandardType.GGF4H5Transport
 import CFSG.LocalAnalysis.StandardType.GGF4A3ReflectionPair
 import CFSG.LocalAnalysis.StandardType.GGF4B3ReflectionConjugacy
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -133,10 +134,6 @@ theorem ggF4H5Core_of_pos
   have hRt := hrR.conj hp hg
   exact hnot (hP3 _ (hrefl.conj' _) hRt.mem_ggInduced_top hxfix hRt)
 
-theorem ggF4H5Core_holds
-    : GGF4H5Core :=
-  ggF4H5Core_of_pos
-
 @[expose] def GGF4H5Large
     : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G) (x : G) (L D J : Subgroup G)
@@ -165,12 +162,12 @@ theorem ggF4H5Seven_holds :
     intro b hb
     obtain ⟨k, hk⟩ := ggF4H5Seven_image_inner (p := 3) rfl hBs hN θSL b hb
     refine ⟨e k, ?_⟩
-    rw [NbrLangTypeA.ggLAut_trans θSL e ⟨b, hN hb⟩, ← hk, CFSG.mulAut_congr_conj]
+    rw [NbrLangTypeA.ggLAut_trans θSL e ⟨b, hN hb⟩, ← hk, congr_conj_eq]
   have hr : 3 ^ 3 ≤ Nat.card (ggGamma K hN).range :=
     pow_three_le_card_range_ggGamma_bstar hres.1.1.1 hnb hN
   have h3 : 3 ^ 3 ≤ Nat.card (ggGamma K hN).range := hr
   have hZ : Subgroup.center (projectiveSL 7 (ZMod 2)) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 7) (k := ZMod 2)
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 7) (K := ZMod 2)
       (by norm_num)
   have hclosed : GGCentrallyClosed (projectiveSL 7 (ZMod 2)) :=
     centrallyClosed_projectiveSL_seven_two

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.MSPRankOne
 public import CFSG.Quasithin.MS93.S59Gen
 public import CFSG.Quasithin.MS93.S5A56Sp
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -114,7 +115,7 @@ theorem Q₂_le_of_two (hq : Nat.card F = 2) {H : Subgroup (Sp4 F)}
     (hconjt : ∀ x y s, qe x y s ∈ H → qe x (y + x) s ∈ H) (h₀ : qe 1 0 0 ∈ H) :
     Q₂ F ≤ H := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h01 := eq_zero_or_eq_one_of_card_two hq
+  have h01 := eq_zero_or_eq_one_of_card hq
   have hmul : ∀ x y s x' y' s', qe x y s ∈ H → qe x' y' s' ∈ H →
       qe (x + x') (y + y') (s + s' + x * y' + x' * y) ∈ H := fun x y s x' y' s' h h' => by
     rw [← qe_mul]
@@ -237,7 +238,7 @@ theorem eq_top_std' {H : Subgroup (Sp4 F)} (hq : (∃ t : F, t ≠ 0 ∧ t ≠ 1
       have hq2 : Nat.card F = 2 := hq.resolve_left ht
       have : Finite F := Nat.finite_of_card_ne_zero (by omega)
       have hodd' := hodd.resolve_left ht
-      have h01 := eq_zero_or_eq_one_of_card_two hq2
+      have h01 := eq_zero_or_eq_one_of_card hq2
       have hc1 : c = 1 := (h01 c).resolve_left hc
       have hE1 : ∀ x y s, qe x y s ∈ H → qe (x + y) y s ∈ H := fun x y s h => by
         have := hconjE 1 x y s h

@@ -13,12 +13,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
 @[expose] def R875Comp {G : Type} [Group G] [Finite G] (D : Data G) : Prop :=
   ∀ L X H : Subgroup G, MinCex869 D L X H → IsComponentOf X (H ⊓ D.M)
 
-private theorem pRank_bot_eq_zero_of_prime {G : Type} [Group G] [Finite G] {q : ℕ}
-    (hq : q.Prime) : CFSG.Open.pRank q (⊥ : Subgroup G) = 0 := by
-  refine Nat.le_antisymm ?_ (Nat.zero_le _)
-  refine CFSG.SectionRank.pRank_le hq.one_lt fun E hE _ => ?_
-  rw [le_bot_iff.1 hE, Subgroup.card_bot, pow_zero]
-
 private theorem not_solvable_of_hyp869 {G : Type} [Group G] [Finite G] {D : Data G}
     {L X : Subgroup G} (h : Hyp869 D L X) : ¬ Group.IsSolvable ↥D.M := by
   rcases h.1 with hL | ⟨hLM, -, hprod⟩
@@ -35,7 +29,7 @@ private theorem not_solvable_of_hyp869 {G : Type} [Group G] [Finite G] {D : Data
           simpa using hx
         rw [hLbot]
         intro p hp _
-        rw [pRank_bot_eq_zero_of_prime hp]
+        rw [RankThreeUC.ProofSupport.ClauseBLayerAction.pRank_bot_eq hp]
         omega)
     | succ k =>
       intro hs

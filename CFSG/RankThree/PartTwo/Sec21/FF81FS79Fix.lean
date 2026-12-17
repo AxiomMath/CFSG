@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79N2
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79NF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 @[expose] public section
 
@@ -50,7 +51,7 @@ theorem frame_le_M0 (A₁ : Subgroup J6.S6) :
   refine sup_le ?_ ?_
   · refine le_trans ?_ le_sup_left
     rw [Subgroup.zpowers_le]
-    exact FS79Hyp.t_mem_Y b t
+    exact t_mem_Y b t
   · refine le_trans ?_ le_sup_right
     rintro _ ⟨σ, -, rfl⟩
     exact S.ι_mem σ
@@ -98,7 +99,7 @@ theorem t_fix {A₁ : Subgroup J6.S6} (hsq : ∀ s ∈ A₁, s * s = 1)
       rw [hnt, ht'inv]
       group
     rw [h1]
-    exact O₁.mul_mem ho (L14.Opp_conj_mem ht'L (O₁.inv_mem ho))
+    exact O₁.mul_mem ho (FF79.m42_Opp_conj_mem ht'L (O₁.inv_mem ho))
   have hwb : u * t' ∈ Nor (Subgroup.zpowers b) := (Nor (Subgroup.zpowers b)).mul_mem hub ht'b
   have hOodd : Odd (Nat.card O₁) := Nat.coprime_two_left.mp (L14.Opp_coprime 2 L)
   have hwodd : Odd (orderOf (u * t')) := by
@@ -106,7 +107,7 @@ theorem t_fix {A₁ : Subgroup J6.S6} (hsq : ∀ s ∈ A₁, s * s = 1)
     rw [Subgroup.orderOf_mk] at this
     exact Odd.of_dvd_nat hOodd this
   have hρu : h.rho u = u := h.rho_of_mem_M0 huM0
-  have hρt : h.rho t = t := h.rho_of_mem_M0 (Subgroup.mem_sup_left (FS79Hyp.t_mem_Y b t))
+  have hρt : h.rho t = t := h.rho_of_mem_M0 (Subgroup.mem_sup_left (t_mem_Y b t))
   obtain ⟨hρm, -⟩ := h.rho_spec hm.1
   obtain ⟨y, hy, j, hj, hyj⟩ := (CFSG.mem_sup_of_commute
     (A := Subgroup.closure ({b, t} : Set H)) (B := J)
@@ -123,7 +124,7 @@ theorem t_fix {A₁ : Subgroup J6.S6} (hsq : ∀ s ∈ A₁, s * s = 1)
     rw [← hρw, ← h.rho_pow hwb, pow_orderOf_eq_one, h.rho_one]
   generalize orderOf (u * t') = k at hwodd hpow
   have hty : y * t * y⁻¹ ∈ Subgroup.closure ({b, t} : Set H) :=
-    Subgroup.mul_mem _ (Subgroup.mul_mem _ hy (FS79Hyp.t_mem_Y b t)) (Subgroup.inv_mem _ hy)
+    Subgroup.mul_mem _ (Subgroup.mul_mem _ hy (t_mem_Y b t)) (Subgroup.inv_mem _ hy)
   obtain ⟨s, hs, hus⟩ := (S.mem_frame_iff A₁ u).mp hu
   have hss : S.ι s * S.ι s = 1 := by rw [← map_mul, hsq s hs, map_one]
   have hcomm_s : (y * t * y⁻¹) * S.ι s = S.ι s * (y * t * y⁻¹) :=
@@ -138,7 +139,7 @@ theorem t_fix {A₁ : Subgroup J6.S6} (hsq : ∀ s ∈ A₁, s * s = 1)
     rw [hus, this]
   · have hts : S.ι s = 1 := by
       have hty2 : t * (y * t * y⁻¹) ∈ Subgroup.closure ({b, t} : Set H) :=
-        Subgroup.mul_mem _ (FS79Hyp.t_mem_Y b t) hty
+        Subgroup.mul_mem _ (t_mem_Y b t) hty
       refine h.eq_one_of_odd_pow hty2 (S.ι_mem s) hss hwodd ?_
       rw [hus] at hpow
       calc (t * (y * t * y⁻¹) * S.ι s) ^ k

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CBlockLinA
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CBlockLinDefs
 public import CFSG.RankThree.PartOne.KC.LinearCommutantLift
 public import CFSG.RankThree.PartOne.FOC.CentralQuot
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -32,7 +34,7 @@ private theorem isComponentOf_map_of_normalized {G H : Type*} [Group G] [Group H
     (hPN : ∀ g ∈ C, ∀ x ∈ P, g * x * g⁻¹ ∈ P) (hPq : CFSG.IsQuasisimple ↥P) :
     CFSG.Open.IsComponentOf (P.map f) (C.map f) := by
   have hnot : ¬ P ≤ f.ker := fun hle =>
-    CFSG.RankThree.PartOne.not_le_center_of_isQuasisimple hPq fun x hx =>
+    RankThree.PartOne.not_le_center_of_isQuasisimple' hPq fun x hx =>
       hker x (MonoidHom.mem_ker.1 (hle hx))
   have hq := CFSG.LocalCores.isQuasisimple_map hPq f hnot
   have hN : (P.subgroupOf C).Normal :=
@@ -60,7 +62,7 @@ theorem innerBlockAt_projectiveSL_of_sl {p n : ℕ} {K : Type} [Field K] [Finite
   have hinj : ∀ x ∈ E0, ∀ y ∈ E0, proj n K x = proj n K y → x = y := by
     intro x hx y hy hxy
     have h1 : proj n K (x⁻¹ * y) = 1 := by rw [map_mul, map_inv, hxy, inv_mul_cancel]
-    exact inv_mul_eq_one.1 (CFSG.RankThree.PartOne.FOC.eq_one_of_pow_eq_one_of_not_dvd_card
+    exact inv_mul_eq_one.1 (leviBlock_eq_one_of_mem_center
       (scalars n K) hp hZ' (proj_eq_one_iff.1 h1) (hE0p _ (E0.mul_mem (E0.inv_mem hx) hy)))
   have hcomm : ∀ x ∈ E0, ∀ g : Matrix.SpecialLinearGroup (Fin n) K,
       proj n K x * proj n K g = proj n K g * proj n K x → x * g = g * x := fun x hx g hc =>
@@ -89,7 +91,7 @@ theorem innerBlockAt_projectiveSL_of_sl {p n : ℕ} {K : Type} [Field K] [Finite
   obtain ⟨a', ha'E, ha'â, P, M, hPC, hPN, hPq, hMC, hMN, hMq, hPM, hPd, hâM⟩ :=
     h E0 hE0 hE0c â hâE hâ1 hns'
   have hPperf : ⁅P, P⁆ = P :=
-    CFSG.LocalAnalysis.GLTheoremA.I142N.comm_self_eq_of_commutator_top hPq.1.commutator_eq_top
+    commutator_self_eq_of_commutator_eq_top hPq.1.commutator_eq_top
   have hPd' : p ∣ Nat.card (↥(P.map (proj n K)) ⧸ Subgroup.center ↥(P.map (proj n K))) := by
     rw [card_center_quot_map (proj n K) hker hPperf]
     exact hPd

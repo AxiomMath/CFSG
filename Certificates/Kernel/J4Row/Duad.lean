@@ -11,11 +11,12 @@ public import CFSG.Sporadic.Schreier.M24
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.SimsSporJ4Data
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
 public import CFSG.Sporadic.Schreier.J4SNative
 public import CFSG.Sporadic.Th.F2Spec
 public import Certificates.Data.Kernel.J4Q.MatChk
+import Certificates.Kernel.J4Q.X0
+import CFSG.Init.Prelude
 
 public section
 
@@ -33,10 +34,6 @@ local notation "R31" => CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.SimsSporJ4.ro
 local notation "R43" => CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.SimsSporJ4.row43
 open CertificateChecks.KernelSporSch
 open CertificateChecks.KernelSporSch.M24OC (chainQ szOK')
-
-theorem andT {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  rw [Bool.and_eq_true] at h
-  exact h
 
 theorem m24Binds :
     Binds 24 5 M24Q.S 11 7 M24Q.BP (strongArr 24 5 11 M24Q.S) (baseArr 5 7 M24Q.BP) :=
@@ -59,8 +56,8 @@ theorem m24Arrays : ChainArrays m24Certificate ((strongArr 24 5 11 M24Q.S).extra
 theorem mem_M24_of {f : ℕ} (hf : inM24 f = true) {G : Equiv.Perm (Fin 24)}
     (hG : Rep 24 (unpack 24 5 f) G) : G ∈ CFSG.Blueprint.NativeSporadic.M24 := by
   unfold inM24 at hf
-  obtain ⟨h12, h3⟩ := andT hf
-  obtain ⟨h1, h2⟩ := andT h12
+  obtain ⟨h12, h3⟩ := CFSG.and_of hf
+  obtain ⟨h1, h2⟩ := CFSG.and_of h12
   have hs := siftK_soundR m24Binds m24Perm m24Levels rfl (Nat.eq_of_beq_eq_true h1) h2 h3
   rw [← m24Certificate_originalSubgroup]
   exact mem_of_siftA m24Arrays.1 m24Arrays.2 hG hs
@@ -93,19 +90,19 @@ theorem card_duad {π : Equiv.Perm (Fin 24)} {x g X o a b : ℕ} {rels : List (�
         (σ : Equiv.Perm (Fin 24)) * duadSwap = duadSwap * σ} = E.length := by
   classical
   unfold xK at hxK
-  obtain ⟨h1, hgM⟩ := andT hxK
-  obtain ⟨h1, hgX⟩ := andT h1
-  obtain ⟨h1, hXp⟩ := andT h1
-  obtain ⟨hxp, hgp⟩ := andT h1
+  obtain ⟨h1, hgM⟩ := CFSG.and_of hxK
+  obtain ⟨h1, hgX⟩ := CFSG.and_of h1
+  obtain ⟨h1, hXp⟩ := CFSG.and_of h1
+  obtain ⟨hxp, hgp⟩ := CFSG.and_of h1
   have rg := rep_permB hgp
   have rX := rep_permB hXp
   have hgM24 := mem_M24_of hgM rg
   unfold elK at he
-  obtain ⟨hEall, hEd⟩ := andT he
+  obtain ⟨hEall, hEd⟩ := CFSG.and_of he
   have hEm : ∀ c ∈ E, permB 24 5 c = true ∧ cm 24 5 c X = cm 24 5 X c ∧ inM24 c = true := by
     intro c hc
-    obtain ⟨h1, h3⟩ := andT (CFSG.KC.J4Row.allR_mem hEall c hc)
-    obtain ⟨h1, h2⟩ := andT h1
+    obtain ⟨h1, h3⟩ := CFSG.and_of (CFSG.KC.J4Row.allR_mem hEall c hc)
+    obtain ⟨h1, h2⟩ := CFSG.and_of h1
     exact ⟨h1, Nat.eq_of_beq_eq_true h2, h3⟩
   have hcx : ∀ σ : Equiv.Perm (Fin 24),
       (σ * π = π * σ ∧ σ * duadSwap = duadSwap * σ) ↔ σ * (π * duadSwap) = π * duadSwap * σ := by
@@ -162,7 +159,7 @@ theorem card_duad {π : Equiv.Perm (Fin 24)} {x g X o a b : ℕ} {rels : List (�
     group
   set L := E.map fun c => gh * permOfArr 24 (unpack 24 5 c) * gh⁻¹ with hL
   have hLnd : L.Nodup := by
-    refine List.Nodup.map_on ?_ (CFSG.KC.J4Row.distinctK_nodup hEd)
+    refine List.Nodup.map_on ?_ (KernelJ4Q.nodup_of_distinctK hEd)
     intro c hc d hd hcd
     have e := mul_left_cancel (mul_right_cancel hcd)
     have hcp := (hEm c hc).1

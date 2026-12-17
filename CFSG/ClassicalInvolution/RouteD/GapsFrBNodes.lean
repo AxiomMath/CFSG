@@ -98,7 +98,7 @@ theorem stdPair_dNode_odd (hm3 : 3 ≤ m) (x : spinGroup (quadOdd m (GaloisField
       (i := (⟨a.val, by show a.val < m; omega⟩ : Fin m))
       (j := (⟨b.val, by show b.val < m; omega⟩ : Fin m)) h1 (by show b.val + 1 < m; omega)
     rw [rankOne_oddDatum_of_lt ha, rankOne_oddDatum_of_lt h2'] at hW₁
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ x⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW₁ x⟩
   ·
     have ha : a.val + 1 < m := by omega
     have hb : ¬ b.val + 1 < m := by omega
@@ -113,7 +113,7 @@ theorem stdPair_dNode_odd (hm3 : 3 ≤ m) (x : spinGroup (quadOdd m (GaloisField
       omega
     rw [rankOne_oddDatum_of_lt (by show m - 3 + 1 < m; omega),
       rankOne_oddDatum_of_lt (by show m - 2 + 1 < m; omega)] at hW₁
-    have hW₂ := CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁
+    have hW₂ := StandardType.ggLinearBlockPair_map_conj hW₁
       (weylB (GaloisField p f) k)
     rw [map_conj_weylB_rootSL2 hk, map_conj_weylB_rootSL2 hk] at hW₂
     rw [shortWeylBool_of_ne (by simp [k, Fin.ext_iff]; omega),
@@ -128,7 +128,7 @@ theorem stdPair_dNode_odd (hm3 : 3 ≤ m) (x : spinGroup (quadOdd m (GaloisField
       (by omega : m - 3 < m) (by omega : m - 3 + 1 < m) (by omega) (by omega : a.val = m - 3)
       (by omega : a.val + 1 = m - 3 + 1) true false
     rw [e1]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₂ x⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW₂ x⟩
 
 end Std
 
@@ -166,7 +166,7 @@ theorem exists_dnodes_of_pair_odd {m : ℕ} (hm : 5 ≤ m) (c : TCtx p f .POmega
     mem_centralizingMembers_of_commutes hβ hxM.mem hβM
   have hKL := IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := IsLayerMember.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : ModelAdj (Subgroup.center (modelUniv .POmegaOdd m p f Fact.out).K) RK Rβ :=

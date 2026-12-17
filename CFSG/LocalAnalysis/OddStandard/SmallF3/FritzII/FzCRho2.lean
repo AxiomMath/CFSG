@@ -37,7 +37,7 @@ private theorem fzc_rho_inv_norm_R (hs : FzCSteps t L S x₁ x₂ lam rho) {x : 
   rw [heq]
   exact fzc_rho_norm_R hs (fzc_rho_norm_R hs hx)
 
-private theorem fzc_rho_mem_normalizer_R (hs : FzCSteps t L S x₁ x₂ lam rho) :
+public theorem fzc_rho_mem_normalizer_R (hs : FzCSteps t L S x₁ x₂ lam rho) :
     rho ∈ Subgroup.normalizer ((fzR t x₁ x₂ : Subgroup G) : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
   intro h

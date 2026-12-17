@@ -31,7 +31,7 @@ theorem ks1422M22Cent :
   have hφd : φ d = g * d * g⁻¹ := rfl
   have hcen : (Subgroup.centralizer ({d} : Set G22)).map φ.toMonoidHom =
       Subgroup.centralizer ({lineE i} : Set G22) := by
-    rw [CFSG.RankThree.PartTwo.map_centralizer_singleton φ d, hφd, hi]
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv φ d, hφd, hi]
   have hφφ : ∀ x : G22, φ.symm (φ x) = x := fun x => φ.symm_apply_apply x
   refine ⟨(V i).map φ.symm.toMonoidHom, ?_, ?_, ?_, ?_⟩
   · intro h0

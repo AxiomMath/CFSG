@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ActionPlaneTransport
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerLocalCompletion
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -21,7 +22,7 @@ theorem coprime_centralizer_generation_of_plane {G : Type u} [Group G] [Finite G
     subgroup ⊓ Subgroup.centralizer ({(member : G)} : Set G)
   have hgeneratedLe : generated ≤ subgroup := iSup_le fun _ => iSup_le fun _ => inf_le_left
   have htop : generated.subgroupOf subgroup = ⊤ := by
-    apply subgroup_eq_top_of_contains_sylows
+    apply eq_top_of_forall_prime_sylow_le
     intro sylowPrime hsylowPrime
     have : Fact sylowPrime.Prime := ⟨hsylowPrime⟩
     obtain ⟨sylow, hsylowNormalized⟩ := exists_normalized_sylow_in_prime_complement_subgroup

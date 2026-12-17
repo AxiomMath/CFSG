@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.L34M64.Twin
 public import CFSG.Certificates.Kernel.HMathieu.FixTabSound
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -12,8 +13,6 @@ open CFSG.Fischer Matrix CFSG.Quasithin CFSG.Quasithin.H13.Ch9.Herm9 CFSG.Quasit
 
 @[expose] def RepP (P : ℕ) (A : Matrix (Fin 8) (Fin 8) F4) : Prop :=
   ∀ i j : Fin 8, ln P (8 * i.val + j.val) = (A i j).code.val
-
-theorem land_three (x : ℕ) : Nat.land x 3 = x % 4 := Nat.and_two_pow_sub_one_eq_mod x 2
 
 theorem ln_eq (P k : ℕ) : ln P k = P / 4 ^ k % 4 := by
   have h4 : (4 : ℕ) ^ k = 2 ^ (2 * k) := by rw [pow_mul]; norm_num

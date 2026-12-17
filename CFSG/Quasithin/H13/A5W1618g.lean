@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5W1618f
 public import CFSG.Quasithin.Background.C1PackSolvBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,8 +73,8 @@ theorem mem_cComp_self_of_isQuasisimple {Γ : Type*} [Group Γ] {Q : Subgroup Γ
     have := A3.subnormal_comap Q.subtype hK'sub
     have h3 : Q.comap Q.subtype = ⊤ := Subgroup.subgroupOf_self Q
     rw [h3] at this
-    exact A3.subnormal_top_iff.mp this
-  rcases A3.eq_top_or_le_center_of_subnormal hq h2 with htop | hcenter
+    exact IsSubnormal.top_iff.mp this
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq h2 with htop | hcenter
   · exact hK'lt.not_ge (Subgroup.subgroupOf_eq_top.mp htop)
   · apply hK'ne
     rw [← hK'perf]
@@ -184,15 +185,15 @@ theorem mem_lFamily_of_autOn {B T W : Subgroup G} (hBp : ⁅B, B⁆ = B)
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := hLB.le.trans hBW
   have himsub : IsSubnormal (autOn L W) (autOn B W) := A4.autOn_subnormal hLsubB
   have himp : ⁅autOn L W, autOn L W⁆ = autOn L W := by
-    rw [← CFSG.Quasithin.H13.A5.autOn_commutator hLW hLW, hLp]
+    rw [← CGT.PushingUpLit.BHS7.autOn_commutator_eq hLW hLW, hLp]
   by_cases him : autOn L W = autOn B W
   ·
     apply hLB.ne
     refine eq_of_subnormal_of_le_sup_solvable inf_le_left hBp hker hLsubB fun b hb => ?_
     have hbim : conjAct W ⟨b, hBW hb⟩ ∈ autOn L W := by
       rw [him]
-      exact Setup.mem_autOn_iff.2 ⟨⟨b, hBW hb⟩, hb, rfl⟩
-    obtain ⟨⟨l, hlN⟩, hl, hlb⟩ := Setup.mem_autOn_iff.1 hbim
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨b, hBW hb⟩, hb, rfl⟩
+    obtain ⟨⟨l, hlN⟩, hl, hlb⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hbim
     have hc : l⁻¹ * b ∈ Subgroup.centralizer (W : Set G) := by
       have h1 : conjAct W ((⟨l, hlN⟩ : ↥(Subgroup.normalizer (W : Set G)))⁻¹ * ⟨b, hBW hb⟩) =
           1 := by
@@ -238,7 +239,7 @@ theorem exists_minParabolic_member {K T W : Subgroup G} {Mst : Subgroup (MulAut 
   have hK₀W : K₀ ≤ Subgroup.normalizer (W : Set G) := hK₀K.trans hKW
   have hQp : ⁅autOn K W, autOn K W⁆ = autOn K W := perfect_of_mem_cComp hQ
   have hHim : autOn (K₀ ⊔ T) W = autOn (K ⊔ T) W := by
-    rw [CFSG.Quasithin.H13.A5.autOn_sup hK₀W hTW, CFSG.Quasithin.H13.A5.autOn_sup hKW hTW, hK₀im]
+    rw [S127.Mod.autOn_sup hK₀W hTW, S127.Mod.autOn_sup hKW hTW, hK₀im]
   have hkey : ∀ Y : Subgroup G, T ≤ Y → Y ≤ K₀ ⊔ T → autOn K W ≤ autOn Y W → Y = K₀ ⊔ T := by
     intro Y hTY hYH hQY
     have hYW : Y ≤ Subgroup.normalizer (W : Set G) := hYH.trans (sup_le hK₀W hTW)
@@ -251,9 +252,9 @@ theorem exists_minParabolic_member {K T W : Subgroup G} {Mst : Subgroup (MulAut 
       refine (le_twoResidual_of_perfect hQp hQY).trans ?_
       refine twoResidual_le_of_isTwoQuotient (A4.autOn_mono inf_le_left)
         (CFSG.Quasithin.H13.A5.autOn_le_normalizer_autOn hYY₀) fun x hx => ?_
-      obtain ⟨⟨y, hyN⟩, hyY, rfl⟩ := Setup.mem_autOn_iff.1 hx
-      obtain ⟨k, hk⟩ := C1.exists_pow_mem_of_mem_sup hT2 hTK₀ (hYH hyY)
-      refine ⟨k, Setup.mem_autOn_iff.2 ⟨⟨y, hyN⟩ ^ 2 ^ k, ⟨?_, ?_⟩, by rw [map_pow]⟩⟩
+      obtain ⟨⟨y, hyN⟩, hyY, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
+      obtain ⟨k, hk⟩ := exists_pow_mem hT2 hTK₀ (hYH hyY)
+      refine ⟨k, CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨y, hyN⟩ ^ 2 ^ k, ⟨?_, ?_⟩, by rw [map_pow]⟩⟩
       · rw [Subgroup.coe_pow]
         exact Y.pow_mem hyY _
       · rw [Subgroup.coe_pow]
@@ -285,7 +286,7 @@ theorem exists_minParabolic_member {K T W : Subgroup G} {Mst : Subgroup (MulAut 
   obtain ⟨hMmax, hTM, hMuniq⟩ := isUniqueMaxOver_iff.mp hM
   have hle_pre : ∀ Y : Subgroup G, Y ≤ Subgroup.normalizer (W : Set G) → autOn Y W ≤ Mst →
       Y ≤ (Mst.comap (conjAct W)).map (Subgroup.normalizer (W : Set G)).subtype :=
-    fun Y hYW hY y hy => ⟨⟨y, hYW hy⟩, hY (Setup.mem_autOn_iff.2 ⟨⟨y, hYW hy⟩, hy, rfl⟩), rfl⟩
+    fun Y hYW hY y hy => ⟨⟨y, hYW hy⟩, hY (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨y, hYW hy⟩, hy, rfl⟩), rfl⟩
   refine C1Pack.minParabolic_of_minimal (B6.isSylowTwoOf_mono hT le_sup_right
     (sup_le_sup_right hK₀K T)) (hle_pre T hTW hTM) (fun h => ?_) (fun P' hTP' hP'lt => ?_)
     fun h => ?_
@@ -293,7 +294,7 @@ theorem exists_minParabolic_member {K T W : Subgroup G} {Mst : Subgroup (MulAut 
     apply hMmax.1.not_ge
     rw [← hHim]
     intro x hx
-    obtain ⟨⟨g, hgN⟩, hg, rfl⟩ := Setup.mem_autOn_iff.1 hx
+    obtain ⟨⟨g, hgN⟩, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
     obtain ⟨⟨g', hg'N⟩, hg', rfl⟩ := h hg
     exact hg'
   ·

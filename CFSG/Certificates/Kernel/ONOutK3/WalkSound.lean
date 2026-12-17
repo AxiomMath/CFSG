@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.ONOutK3.NodeSound
 public import Certificates.Data.Kernel.ONOutK3.F
+import CFSG.Certificates.Kernel.Spor.PackFld
+import Certificates.Kernel.Sporadic.ON.TrNet
 
 public section
 
@@ -16,12 +18,12 @@ variable {G : Nat → Nat → Nat} {R : Nat → Nat} {UL UW : Nat → Nat} {FK :
 theorem walk_succ (R : Nat → Nat) (d w j : Nat) :
     walk R (d + 1) w j = walk R d (w / 4) (posF (nrec R j) (w % 4)) := by
   change strictN (posF (nrec R j) (Nat.land w 3)) (fun j' => walk R d (Nat.shiftRight w 2) j') = _
-  rw [sN, shr_eq, show Nat.land w 3 = w % 4 from land_mod w 2]
+  rw [QMdlK.strictN_q, PF.shr_eq, show Nat.land w 3 = w % 4 from CertificateChecks.KernelSpor.ON.land_ones w 2]
 
 theorem gword_succ (G : Nat → Nat → Nat) (d w x : Nat) :
     gword G (d + 1) w x = gword G d (w / 4) (G (w % 4) x) := by
   change strictN (G (Nat.land w 3) x) (fun x' => gword G d (Nat.shiftRight w 2) x') = _
-  rw [sN, shr_eq, show Nat.land w 3 = w % 4 from land_mod w 2]
+  rw [QMdlK.strictN_q, PF.shr_eq, show Nat.land w 3 = w % 4 from CertificateChecks.KernelSpor.ON.land_ones w 2]
 
 @[expose] def LetsB : Nat → Nat → Bool
   | 0, _ => true

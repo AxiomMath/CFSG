@@ -17,7 +17,7 @@ variable {Q : Type*} [Group Q] [Finite Q]
 
 theorem oddCore_le_center_of_even (hQ : CFSG.Open.IsQuasisimple Q) (heven : Even (Nat.card Q)) :
     oddCore Q ≤ center Q := by
-  rcases Quasisimple.normal_le_center_or_eq_top hQ (oddCore Q) with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ (oddCore Q) with h | h
   · exact h
   · exfalso
     have hodd : Odd (Nat.card (oddCore Q)) :=
@@ -39,7 +39,7 @@ variable {H : Type*} [Group H] [Finite H] {D : Subgroup H}
 theorem ker_subgroupMap_mk_oddCore_le_center (hDq : CFSG.Open.IsQuasisimple D) {y : H}
     (hyD : y ∈ D) (hy : orderOf y = 2) :
     ((QuotientGroup.mk' (oddCore H)).subgroupMap D).ker ≤ center D := by
-  rcases Quasisimple.normal_le_center_or_eq_top hDq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hDq
       ((QuotientGroup.mk' (oddCore H)).subgroupMap D).ker with h | h
   · exact h
   · exfalso
@@ -227,7 +227,7 @@ theorem not_normal_map_oddCore_of_mulEquiv_of_odd_center {t : H} (ht : orderOf t
     {P : Subgroup H} (hPt' : P ≤ centralizer ({t'} : Set H)) (hPD : Nonempty (P ≃* D)) :
     ¬ (D.map (QuotientGroup.mk' (oddCore H))).Normal := by
   obtain ⟨e⟩ := hPD
-  have hPq : CFSG.Open.IsQuasisimple P := Components.quasisimple_of_equiv e hDq
+  have hPq : CFSG.Open.IsQuasisimple P := Open.IsQuasisimple.of_mulEquiv e hDq
   have hevenD : Even (Nat.card D) := by
     have h := D.orderOf_dvd_natCard hyD
     rw [hy] at h
@@ -257,7 +257,7 @@ theorem not_normal_map_oddCore_subgroupOf_of_mulEquiv_of_odd_center {G : Type*} 
   have eD : D ≃* D.subgroupOf H := (subgroupOfEquivOfLe hDH).symm
   have eP : P ≃* P.subgroupOf H := (subgroupOfEquivOfLe hPH).symm
   have hDq' : CFSG.Open.IsQuasisimple (D.subgroupOf H) :=
-    Components.quasisimple_of_equiv eD.symm hDq
+    Open.IsQuasisimple.of_mulEquiv eD.symm hDq
   have hZD' : Odd (Nat.card (center (D.subgroupOf H))) := by
     rw [← map_center_eq eD, card_map_of_injective eD.injective]
     exact hZD

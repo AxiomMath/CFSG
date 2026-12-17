@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanEpsL4Diag
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHL4
 import CFSG.RankThree.PartTwo.Sec4.RonanK432DiagThree
 import CFSG.RankThree.PartTwo.Sec4.Item426A6Field
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -82,7 +84,7 @@ theorem l4Eps_good_SL4 [Finite K] {ω : K} (hω2 : ω ^ 2 + ω + 1 = 0) (h3 : (3
       (GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker → u ^ 3 = 1 → u = 1 := by
     intro u hu hu3
     calc u = u ^ 4 * (u ^ 3)⁻¹ := by group
-      _ = 1 := by rw [l4_pow_four_of_scalar_mem_ker hu, hu3, inv_one, one_mul]
+      _ = 1 := by rw [pow_four_eq_one_of_scalar_mem_ker hu, hu3, inv_one, one_mul]
   have hg : ∀ h : GL (Fin 4) K, h ∈ (GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker ↔
       g * h * g⁻¹ ∈ (GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker := by
     intro h
@@ -98,7 +100,7 @@ theorem l4Eps_good_projSL [Finite K] {ω : K} (hω2 : ω ^ 2 + ω + 1 = 0) (h3 :
     (y : projSL 4 K) (hy : orderOf y = 3) :
     GoodEps (Subgroup.centralizer ({y} : Set (projSL 4 K))) :=
   l4Eps_good_proj (GeneralLinearGroup.det : GL (Fin 4) K →* Kˣ).ker
-    (fun _ hu => l4_pow_four_of_scalar_mem_ker hu)
+    (fun _ hu => pow_four_eq_one_of_scalar_mem_ker hu)
     (fun A hA3 hA1 => l4Eps_good_SL4 hω2 h3 h4 hfin A hA3 hA1) y hy
 
 end SL4
@@ -128,8 +130,8 @@ theorem rowSEpsOf_four_SL_mod_one : ∀ (p : ℕ) [Fact p.Prime], 3 < p → p % 
       norm_num at hpr
     omega
   refine fun S _ _ hs hna ⟨e⟩ => ?_
-  exact noCfgSEps_of_goodEps_model e (RonanK429H.center_eq_bot_of_simple_nonab hna)
+  exact noCfgSEps_of_goodEps_model e (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e (l4_not_three_dvd_outer p))
-    (fun x hx => l4Eps_good_projSL hω2 (l4_three_ne_zero p hp) h4 (l4Eps_fin_sl2 p hp5) x hx)
+    (fun x hx => l4Eps_good_projSL hω2 (three_ne_zero_galoisField_of_three_lt p hp) h4 (l4Eps_fin_sl2 p hp5) x hx)
 
 end CFSG.RankThree.PartTwo.Sec4.RonanEps

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4B
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -76,7 +78,7 @@ theorem S134Frame.mul_self {Y K : Subgroup (MulAut W)} {t : MulAut W} (h : S134F
 omit [Finite W] in
 theorem S134Frame.isComponent' {Y K : Subgroup (MulAut W)} {t : MulAut W}
     (h : S134Frame Y K t) : IsComponentOf (S134Conj t K) Y :=
-  CFSG.LargeExtraspecial.S5.isComponentOf_map_conj h.comp h.mem
+  CGT.Foote82.BranchAAux.isComponentOf_conj h.comp h.mem
 
 theorem S134Frame.comm {Y K : Subgroup (MulAut W)} {t : MulAut W} (h : S134Frame Y K t) :
     ∀ a ∈ K, ∀ b ∈ S134Conj t K, a * b = b * a :=
@@ -86,7 +88,7 @@ theorem S134Frame.comm {Y K : Subgroup (MulAut W)} {t : MulAut W} (h : S134Frame
 
 theorem S134Frame.inf_eq_bot {Y K : Subgroup (MulAut W)} {t : MulAut W} (h : S134Frame Y K t) :
     K ⊓ S134Conj t K = ⊥ := by
-  have : IsSimpleGroup ↥K := s134b_isSimpleGroup_of_isL3 h.l3
+  have : IsSimpleGroup ↥K := PartTwo.s168e3_isSimpleGroup_of_isL3 h.l3
   have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr (s134b_perfect_of_isL3 h.l3)
   have hnc : ¬ IsMulCommutative ↥K := Group.IsPerfect.not_isMulCommutative (G := ↥K)
   have hcenter : Subgroup.center ↥K = ⊥ :=

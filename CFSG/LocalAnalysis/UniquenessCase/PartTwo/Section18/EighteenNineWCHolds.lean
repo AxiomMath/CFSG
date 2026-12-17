@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenNineAP
 public import CFSG.LocalAnalysis.WeakClosure81.DeltaPairWC
 public import CFSG.LocalAnalysis.WeakClosure81.FixFreeClosure
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenThirteenH1Holds
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -60,7 +61,7 @@ theorem isL2_bar2_barSub_of_le {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) {L
     exact ⟨⟨a, haJ⟩, Subtype.ext hay⟩
   have hψker : IsPGroup 2 ψ.ker := by
     have h2 : IsPGroup 2 ((pCoreOf 2 L).comap J.subtype) :=
-      IsPGroup.comap_of_injective (UC22.uc22p21c_isPGroup_pCoreOf L) J.subtype
+      IsPGroup.comap_of_injective (H13.I1277.pcore_isPGroup L) J.subtype
         J.subtype_injective
     refine h2.to_le fun k hk => ?_
     have hk1 : actTil V₀ V hV ⟨(k : G), hLS (hJL k.2)⟩ = 1 := congrArg Subtype.val hk
@@ -109,8 +110,8 @@ theorem gap_18_9_WC_holds {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : Subg
   obtain ⟨P, Y₀, P₁, J₁, X₁, N, H, hP₁, hJ₁, hX₁, hH, hNX, hY₀N, -, hTX₁, hX₁M, hTH, hHM,
     hcardH, -, -, hN₀J₁, hJL2, hTP₁, hTXJ, hbJ, ⟨E₀, hE₀le, hE₀el, hE₀card⟩⟩ :=
     u4_X1_data h hKU4 hKL2 (le_refl 2) hU4 hpq
-  have hP₁X : P₁ ≤ UC22.conjClosure D.M L := hP₁ ▸ uc22p21c_barPreimage_le _ P
-  have hJ₁P₁ : J₁ ≤ P₁ := hJ₁ ▸ CFSG.LocalAnalysis.RankThreeUC.pElementSubgroup_le 2 P₁
+  have hP₁X : P₁ ≤ UC22.conjClosure D.M L := hP₁ ▸ s13_barPreimage_le _ P
+  have hJ₁P₁ : J₁ ≤ P₁ := hJ₁ ▸ s13_Thirteen2_pElementSubgroup_le 2 P₁
   have hJ₁X : J₁ ≤ UC22.conjClosure D.M L := hJ₁P₁.trans hP₁X
   obtain ⟨A', hA'el, hA'card⟩ :=
     u4_noncyclic (X := UC22.conjClosure D.M L) (P := P) (Y₀ := Y₀) (P₁ := P₁) (J₁ := J₁)
@@ -148,13 +149,13 @@ theorem gap_18_9_WC_holds {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : Subg
   have hSyl : IsSylowIn 2 (barSub ⊥ V hV (D.T ⊓ UC22.conjClosure D.M L))
       (barSub ⊥ V hV (UC22.conjClosure D.M L)) := s16c1_barSub_sylow hXS hTXsyl
   have hfixbar : fixV (barSub ⊥ V hV J₁) = ⊥ :=
-    fixV_eq_bot_of_sumOfNat_omegaMinus hKfix (s15_Infra_vtil_sq_eq_one ⊥ V hV) hO hS hSyl
+    fixV_eq_bot_of_sumOfNat_omegaMinus hKfix (s15_LP_vtil_sq_eq_one ⊥ V hV) hO hS hSyl
       (barSub_mono ⊥ V hV hTXJ) (barSub_mono ⊥ V hV hJ₁X) hJbarL2
   have hfix : V ⊓ centralizer (J₁ : Set G) = ⊥ := by
     rw [← WeakClosure81.preCTilde_bot_eq hV (hJ₁X.trans hXS), WeakClosure81.preCTilde, hfixbar,
       preTil_bot, inf_bot_eq]
   have h6 : 6 ≤ CFSG.Quasithin.E3.mParam (Mbar D.M ⊥ V hV) :=
-    hKM (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+    hKM (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV)
       (barSub ⊥ V hV (UC22.conjClosure D.M L)) (Mbar D.M ⊥ V hV) (barSub_mono ⊥ V hV h.X_le_M)
       (Mbar_le_normalizer_barSub_conjClosure h) hO hS
   have hmbar : 6 ≤ mBar D.M ⊥ V hV := h6

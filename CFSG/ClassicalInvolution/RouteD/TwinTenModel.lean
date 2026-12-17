@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeENodes
 public import CFSG.ClassicalInvolution.RouteD.TypeDRecognition
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -77,10 +78,10 @@ theorem exists_theta_sl4_plusDatum {p f : ℕ} {F : Type} [Field F] [Finite F] (
         · have hedge : edgeD 5 (2 : Fin 5) 4 := by unfold edgeD; decide
           exact standardPair_plusDatum_edge (F := F) hn3 hedge
       obtain ⟨W, hW⟩ := hpair
-      have hWle : W ≤ X := (linearBlockStandardPair_le_sup hW).trans (sup_le (hLle i) (hLle j))
+      have hWle : W ≤ X := (linearBlockStandardPair_le_sup' hW).trans (sup_le (hLle i) (hLle j))
       exact ⟨W.subgroupOf X,
         CFSG.ClassicalInvolution.Generic.linearBlockStandardPair_subgroupOf hWle hW⟩)
-    (CFSG.ClassicalInvolution.Generic.iSup_subgroupOf_self L)
+    (iSup_subgroupOf_self L)
   refine ⟨X.subtype.comp Ψ, ?_, ?_, ?_⟩
   · intro x hx
     have : Ψ x = 1 := Subtype.ext (MonoidHom.mem_ker.mp hx)

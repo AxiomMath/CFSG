@@ -110,7 +110,7 @@ theorem exists_conj_gen_of_elemAbelian_nine {K : Type} [Field K] [Finite K]
   have hs1 : s ≠ 1 := fun h => hc1 (by rw [h, map_one])
   have hs3 : s ^ 3 = 1 := by
     have hconj : MulAut.conj (s ^ 3) = 1 := by rw [map_pow, hc3]
-    have hmem := CFSG.InnerNormalizedAutomorphisms.mem_center_of_conj_eq_one hconj
+    have hmem := ii4_mem_center_of_conj_eq_one hconj
     rwa [CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot (t := TwistTag.E6)
       (σ := σ.toRingHom) σ.surjective, Subgroup.mem_bot] at hmem
   have hso : orderOf s = 3 := orderOf_eq_prime hs3 hs1

@@ -253,32 +253,6 @@ theorem check_certificate_of {n : Nat} (hn : 1 ≤ n) (gens : List (Equiv.Perm (
     CFSG.KS.PK.certificate_words hn gens words base hbase, (sch_of_schP _ h).1,
     (sch_of_schP _ h).2⟩
 
-theorem all_of_chunks {α : Type*} (l : List α) (p : α → Bool) (c m : Nat)
-    (hlen : l.length ≤ m * c) (h : ∀ j < m, ((l.drop (j * c)).take c).all p = true) :
-    l.all p = true := by
-  rw [List.all_eq_true]
-  intro x hx
-  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
-  have hc : 0 < c := by
-    rcases Nat.eq_zero_or_pos c with h0 | h0
-    · subst h0
-      rw [Nat.mul_zero] at hlen
-      omega
-    · exact h0
-  have hj : i / c < m := by
-    rw [Nat.div_lt_iff_lt_mul hc]
-    omega
-  have h1 := List.all_eq_true.1 (h (i / c) hj)
-  apply h1
-  have hmod : i % c < c := Nat.mod_lt _ hc
-  have hi' : i / c * c + i % c = i := Nat.div_add_mod' i c
-  have hlt : i % c < ((l.drop (i / c * c)).take c).length := by
-    simp only [List.length_take, List.length_drop]
-    omega
-  rw [List.mem_iff_getElem]
-  refine ⟨i % c, hlt, ?_⟩
-  simp only [List.getElem_take, List.getElem_drop, hi']
-
 end CFSG.Certificates.Kernel.PkEnum
 
 end

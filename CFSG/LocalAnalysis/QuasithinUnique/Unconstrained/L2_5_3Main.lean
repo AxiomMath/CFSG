@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3Rest
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3Quasi
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,8 +41,8 @@ theorem isPGroup_radicalOf (M H K : Subgroup G) : IsPGroup 2 (radicalOf M H K) :
 
 theorem le_normalizer_radicalOf {M H K S : Subgroup G} (hSH : S ≤ H) (hSM : S ≤ M) :
     S ≤ Subgroup.normalizer (radicalOf M H K : Set G) :=
-  (CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf S M (conjJoin H K)
-    (hSM.trans Subgroup.le_normalizer) (hSH.trans (le_normalizer_conjJoin H K))).trans
+  (SignalizerFunctor.Helpers.normalizer_inf_of_le S M (conjJoin H K)
+    (hSM.trans Subgroup.le_normalizer) (hSH.trans (SteinbergBN.le_normalizer_conjJoin' H K))).trans
     (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_localGroup_le_normalizer_pCoreOf 2 _)
 
 @[expose] def benderRadical (S H K : Subgroup G) : Subgroup G :=
@@ -59,7 +62,7 @@ theorem inf_le_benderRadical (S H K : Subgroup G) : S ⊓ K ≤ benderRadical S 
       benderRadical S H K :=
     le_iSup (fun g : ↥H => S ⊓ K.map (MulAut.conj (g : G)).toMonoidHom) ⟨1, H.one_mem⟩
   rwa [show K.map (MulAut.conj ((⟨1, H.one_mem⟩ : ↥H) : G)).toMonoidHom = K from
-    Unc25G2.map_conj_one K] at h1
+    map_conj_one' K] at h1
 
 theorem isPGroup_benderRadical {S : Subgroup G} (hS : IsPGroup 2 S) (H K : Subgroup G) :
     IsPGroup 2 (benderRadical S H K) :=
@@ -91,17 +94,6 @@ theorem le_normalizer_benderRadical_of {S H K P W : Subgroup G}
   intro h hh r hr
   exact benderRadical_map_le hP (hWH hh) (hWP hh) (Subgroup.mem_map_of_mem _ hr)
 
-theorem le_conjJoin_self (H K : Subgroup G) : K ≤ conjJoin H K := by
-  have h1 : K.map (MulAut.conj ((⟨1, H.one_mem⟩ : ↥H) : G)).toMonoidHom ≤ conjJoin H K :=
-    map_conj_le_conjJoin H K ⟨1, H.one_mem⟩
-  rwa [show K.map (MulAut.conj ((⟨1, H.one_mem⟩ : ↥H) : G)).toMonoidHom = K from
-    Unc25G2.map_conj_one K] at h1
-
-theorem le_pCoreOf_of_normal_pGroup {P X : Subgroup G} (hPX : P ≤ X)
-    (hn : X ≤ Subgroup.normalizer (P : Set G)) (hP : IsPGroup 2 P) : P ≤ pCoreOf 2 X :=
-  CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 P X hPX
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer hPX).mpr hn) hP
-
 variable [Finite G]
 
 theorem pCoreOf_le_normalizer_of_le_conjJoin {H K R : Subgroup G} (hK : IsComponentIn K H)
@@ -128,17 +120,17 @@ theorem conjJoin_le_normalizer_of_component {H K : Subgroup G} (hK : IsComponent
       (Subgroup.centralizer_le_normalizer (s := (K : Set G)))
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
-    exact (BenderBranch.commute_of_commutator_eq_bot h hy hk).symm
+    exact (commute_of_commutator_eq_bot h hy hk).symm
 
 theorem pCoreOf_inf_le_radicalOf {M H K : Subgroup G} (hK : IsComponentIn K H) :
     pCoreOf 2 (M ⊓ K) ≤ radicalOf M H K := by
   have hMK : M ⊓ conjJoin H K ≤ Subgroup.normalizer ((M ⊓ K : Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ M K
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ M K
       (inf_le_left.trans Subgroup.le_normalizer)
       (inf_le_right.trans (conjJoin_le_normalizer_of_component hK))
-  exact le_pCoreOf_of_normal_pGroup
+  exact ASVolI.burnsideF4nB_le_pCoreOf
     ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans
-      (inf_le_inf_left M (le_conjJoin_self H K)))
+      (inf_le_inf_left M (Setup.Lift.PieceDel.self_le_conjJoin H K)))
     (hMK.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_localGroup_le_normalizer_pCoreOf 2 _))
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _)
 
@@ -148,13 +140,13 @@ theorem radicalOf_le_pCoreOf_of_normal {M H K : Subgroup G} (hK : IsComponentIn 
     radicalOf M H K ≤ pCoreOf 2 H := by
   have hRD : radicalOf M H K ≤ conjJoin H K := radicalOf_le_conjJoin M H K
   have h1 : radicalOf M H K ≤ pCoreOf 2 (conjJoin H K) :=
-    le_pCoreOf_of_normal_pGroup hRD hN (isPGroup_radicalOf M H K)
+    ASVolI.burnsideF4nB_le_pCoreOf hRD hN (isPGroup_radicalOf M H K)
   have hDH : conjJoin H K ≤ H := conjJoin_le_self hK.1
   have hOD : pCoreOf 2 (conjJoin H K) ≤ H :=
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans hDH
   have h2 : pCoreOf 2 (conjJoin H K) ≤ pCoreOf 2 H :=
-    le_pCoreOf_of_normal_pGroup hOD
-      ((le_normalizer_conjJoin H K).trans
+    ASVolI.burnsideF4nB_le_pCoreOf hOD
+      ((SteinbergBN.le_normalizer_conjJoin' H K).trans
         (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_localGroup_le_normalizer_pCoreOf 2 _))
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _)
   exact h1.trans h2
@@ -240,10 +232,10 @@ theorem not_le_normalizer_radicalOf (ht : Tuple25 T M H S z) {K : Subgroup G}
       Subgroup.mem_centralizer_iff.mpr fun y hy => hQc x (hPQ hx) y hy
   obtain ⟨-, -, hcomm, -, hcase⟩ := hcl
   rcases hcase with ⟨-, P, hP, hB⟩ | ⟨-, -, P, hP, hB⟩ | ⟨-, zL, hzL, hMK⟩ | ⟨-, hMK⟩
-  · exact hfromP P hP (le_pCoreOf_of_normal_pGroup
+  · exact hfromP P hP (ASVolI.burnsideF4nB_le_pCoreOf
       (by rw [hB]; exact le_inf hP.1 Subgroup.le_normalizer) (by rw [hB]; exact inf_le_right)
       hP.2.1)
-  · exact hfromP P hP (le_pCoreOf_of_normal_pGroup
+  · exact hfromP P hP (ASVolI.burnsideF4nB_le_pCoreOf
       (by rw [hB]; exact le_inf hP.1 Subgroup.le_normalizer) (by rw [hB]; exact inf_le_right)
       hP.2.1)
   ·
@@ -288,7 +280,7 @@ theorem not_le_normalizer_radicalOf (ht : Tuple25 T M H S z) {K : Subgroup G}
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
       exact ((Commute.zpow_left (hyz.pow_right m).symm i).eq)
     have hQa : Subgroup.zpowers (zL ^ m) ≤ pCoreOf 2 (M ⊓ K) :=
-      le_pCoreOf_of_normal_pGroup hle hn hp
+      ASVolI.burnsideF4nB_le_pCoreOf hle hn hp
     have hA : ∀ y ∈ K, y * zL ^ m = zL ^ m * y := fun y hy =>
       hQc _ (hQa (Subgroup.mem_zpowers _)) y hy
     obtain ⟨j, hj⟩ := hm
@@ -321,7 +313,7 @@ theorem not_le_normalizer_radicalOf (ht : Tuple25 T M H S z) {K : Subgroup G}
   ·
     have hsyl : IsSylowTwoOf (S ⊓ K) K :=
       RankOneRecog.isSylowTwoOf_inf_of_subnormal ht.sylow hK.1 hK.2.2
-    exact hfromP (S ⊓ K) hsyl (le_pCoreOf_of_normal_pGroup (by rw [hMK])
+    exact hfromP (S ⊓ K) hsyl (ASVolI.burnsideF4nB_le_pCoreOf (by rw [hMK])
       (by rw [hMK]; exact Subgroup.le_normalizer) hsyl.2.1)
 
 end Bender

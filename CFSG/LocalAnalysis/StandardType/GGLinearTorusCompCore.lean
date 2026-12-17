@@ -132,7 +132,7 @@ theorem exists_component_of_diag [CharP F 2] [Finite F] [Finite G] {f : ℕ}
       rw [Set.mem_singleton_iff.mp he']
       exact hδE e (hE₀ he)
   have hsub := isSubnormal_map_blockSpecialLinear hker hδe i
-  exact ⟨(blockSpecialLinear (K := F) V).map ψ, ⟨isSubnormal_le_of_assembly hsub, hsub,
+  exact ⟨(blockSpecialLinear (K := F) V).map ψ, ⟨IsSubnormal.le hsub, hsub,
     isQuasisimple_map_blockSpecialLinear hker hV3⟩,
     hJI.trans (Subgroup.map_mono (blockSpecialLinear_mono hIV)), V.card, hV3,
     Or.inl (lieModel_map_blockSpecialLinear hF hf hker hV3)⟩

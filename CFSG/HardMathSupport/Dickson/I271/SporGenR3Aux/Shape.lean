@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Leaf
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BMShape
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Identify
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,25 +25,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 section Transport
 
 variable {Q Q' : Type} [Group Q] [Group Q']
-
-theorem map_centralizer_singleton (e : Q ≃* Q') (k : Q) :
-    (Subgroup.centralizer ({k} : Set Q)).map e.toMonoidHom =
-      Subgroup.centralizer ({e k} : Set Q') := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    have := congrArg e hx
-    show e x * e k = e k * e x
-    simpa using this
-  · intro hy
-    have hy' : Commute y (e k) := hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    show e (e.symm y * k) = e (k * e.symm y)
-    simpa using hy'.eq
 
 theorem pConstrainedShape_map {p : ℕ} (e : Q ≃* Q') {C : Subgroup Q} (h : PConstrainedShape p C) :
     PConstrainedShape p (C.map e.toMonoidHom) := by
@@ -80,7 +62,7 @@ theorem CentShape.of_equiv {p : ℕ} (hp : p.Prime) {Good : ∀ (T : Type) [Grou
   have hek : e k = k' := by simp [hk]
   have hmap : (Subgroup.centralizer ({k} : Set Q)).map e.toMonoidHom =
       Subgroup.centralizer ({k'} : Set Q') := by
-    rw [map_centralizer_singleton e k, hek]
+    rw [lmap_centralizer e k, hek]
   rcases h k hk1' hkp' with hc | ⟨J, hJ, hu, hG⟩
   · left
     rw [← hmap]
@@ -93,7 +75,7 @@ theorem CentShape.of_equiv {p : ℕ} (hp : p.Prime) {Good : ∀ (T : Type) [Grou
       have h1 := glaPComponent_map_equiv hp e.symm hI'
       have hmap' : (Subgroup.centralizer ({k'} : Set Q')).map e.symm.toMonoidHom =
           Subgroup.centralizer ({k} : Set Q) := by
-        rw [map_centralizer_singleton e.symm k']
+        rw [lmap_centralizer e.symm k']
       rw [hmap'] at h1
       have h2 := hu _ h1
       rw [← h2, Subgroup.map_map]
@@ -143,17 +125,6 @@ section Mult
 
 open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
 
-theorem card_center_dvd_multiplier (hSpM : SporadicMultipliers) {K : Type} [Group K] [Finite K]
-    (hq : CFSG.Open.IsQuasisimple K) (s : TauCeti.SporadicName)
-    (e : K ⧸ Subgroup.center K ≃* (TauCeti.CFSGIndex.sporadic s).Group) :
-    Nat.card (Subgroup.center K) ∣ sporadicMultiplierOrder s := by
-  have hq' : CFSG.IsQuasisimple K :=
-    ⟨⟨hq.1⟩, hq.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian
-      K hq⟩
-  have hdvd := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier hq' e
-  rw [hSpM.1 s] at hdvd
-  exact hdvd
-
 theorem center_eq_bot_of_mult (hSpM : SporadicMultipliers) {X : Type} [Group X] [Finite X]
     {p : ℕ} {K B : Subgroup X} {name : TauCeti.SporadicName} (hH : CompHyp p K B)
     (hS : I271SporType K name) (hm : ¬ p ∣ sporadicMultiplierOrder name) :
@@ -162,7 +133,7 @@ theorem center_eq_bot_of_mult (hSpM : SporadicMultipliers) {X : Type} [Group X] 
   have hp := hH.prime
   have hZ : IsPGroup p (Subgroup.center ↥K) :=
     i271h_center_isPGroup hp hH.primeCore
-  have hd := card_center_dvd_multiplier hSpM hH.quasi name e
+  have hd := Solomon.Coordinator.card_center_dvd_mult hSpM hH.quasi name e
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hZ
   rw [hn] at hd

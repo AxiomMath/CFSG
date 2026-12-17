@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.D36GluedShape
 import CFSG.Quasithin.Background.F918V5A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -60,13 +62,6 @@ theorem commSeries_three_eq_bot_of_forall {R : Subgroup (MulAut Y)}
       simp only [inv_inv, mul_inv_rev]
       ac_rfl
     rw [e, map_inv, ha]
-
-omit [Finite Y] in
-theorem mulAut_eq_of_eqOn_sup {U U' : Subgroup Y} (hsup : U ⊔ U' = ⊤) {g h : MulAut Y}
-    (h1 : ∀ u ∈ U, g u = h u) (h2 : ∀ u ∈ U', g u = h u) : g = h := by
-  ext y
-  obtain ⟨u, hu, u', hu', rfl⟩ := Subgroup.mem_sup.mp (hsup ▸ Subgroup.mem_top y)
-  rw [map_mul, map_mul, h1 u hu, h2 u' hu']
 
 namespace GluedSwap
 
@@ -189,7 +184,7 @@ theorem rkIdx_fixV_ge (h : GluedSwap X A U U') :
   have hsum' : U ⊔ U.map a.toMonoidHom = ⊤ := by rw [ha1]; exact h.pair.sup_eq
   have hDeq : U ⊓ U.map a.toMonoidHom = U ⊓ U' := by rw [ha1]
   have hFeq : fixV A = fixV (A ⊓ stabSub U) ⊓ fixV (Subgroup.zpowers a) := by
-    rw [← fixV_sup_eq_inf_fixV, ← hAeq]
+    rw [← RankThree.S4Free.Stell.fixV_sup_eq_inf, ← hAeq]
   have h1 := rk_fixV_swap_le haa hcomm hstab hsum'
   have h2 := rk_sup_swap_add_rk_inf hsum'
   rw [hDeq] at h1 h2

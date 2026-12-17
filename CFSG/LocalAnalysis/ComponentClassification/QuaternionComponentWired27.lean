@@ -26,7 +26,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4AE286None
 public import CFSG.ClassicalInvolution.Q3.TL4Conn264F
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269GU
 public import CFSG.ClassicalGroups.Unitary.Simple
-public import CFSG.ClassicalInvolution.Balance.WeakFrame
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpClass
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE189a
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE189b
@@ -39,6 +38,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoE4O8A
 public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
 public import CFSG.LieType.SeitzGeneration.Lift
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
+public import CFSG.ClassicalInvolution.Balance.WeakFrame.Exact
 
 public section
 

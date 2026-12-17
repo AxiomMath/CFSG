@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C4General
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Rows
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58S
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -41,13 +42,13 @@ theorem harris82Theorem1KProper_of_inputs (hCI : GSLit.ClassicalInvolutionInput)
         exact mk_ne_one_of_orderOf_two hz' h1
       obtain ⟨-, -, hsl⟩ := T23.slTwo_of_lieModel hGA hL.2.2 hp hp2 hpsl hcen
       exact false_of_intrinsic_slTwo hCI hnonab hcat hz hL hzL hp hp2 hsl
-    · have hf : 1 ≤ f := (N36.admissible_of_lieModel' hlie).2.1
+    · have hf : 1 ≤ f := (Blueprint.LieModel.admissible hlie).2.1
       by_cases h3' : p ^ f = 3
       ·
         obtain ⟨rfl, rfl⟩ := (Nat.prime_three.pow_eq_iff).mp h3'
         exact h3 G hnonab hK hcat z hz L hL hzL hM τ n hlie
       · exact false_of_general hI h54 h58 hnonab hK hcat hz hL hzL hp hp2 hM hlie
-          (CatLeafProof.OddInner.five_le_pow hp hp2 hf h3') hpsl
+          (five_le_pow_of_ne_three hp hp2 hf h3') hpsl
   ·
     have := hL.2.2.1
     exact TBLit.not_isPerfect_sl2Three (Group.IsPerfect.ofSurjective (f := e.toMonoidHom)

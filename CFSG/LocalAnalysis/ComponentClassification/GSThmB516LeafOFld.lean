@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinOrthHigh
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafExcOrd
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralFixed
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Finset.Slice
 
 public noncomputable section
 
@@ -112,19 +115,6 @@ namespace CFSG.ComponentClassification.GSThmB.Orth516
 
 open CFSG CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.CatLeafProof
-open CFSG.ComponentClassification.Burgoyne.X10 (prod_pow_sub_one_le mul_le_pow)
-
-theorem sum_two_mul_Icc (m : ℕ) : ∑ i ∈ Finset.Icc 1 m, 2 * i = m * (m + 1) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_Icc_succ_top (by omega), ih]
-    ring
-
-theorem prod_two_mul_le (Q m : ℕ) :
-    ∏ i ∈ Finset.Icc 1 m, (Q ^ (2 * i) - 1) ≤ Q ^ (m * (m + 1)) := by
-  rw [← sum_two_mul_Icc]
-  exact prod_pow_sub_one_le Q _ fun i => 2 * i
 
 theorem false_of_l4u4_of_orthTuples (hO : LieOrderFormulasInput) {X : Type} [Group X]
     {p f d e : ℕ} (hp2 : p ≠ 2) (hf : 1 ≤ f) (hd : 7 ≤ d)
@@ -133,7 +123,7 @@ theorem false_of_l4u4_of_orthTuples (hO : LieOrderFormulasInput) {X : Type} [Gro
       (p ^ f % 4 = 1 ∧ Blueprint.LieModel (X ⧸ Subgroup.center X) .PSU 4 p f)) : False := by
   obtain ⟨τ', n', e', hT, hadm', hX'⟩ := hM
   have hp : p.Prime := hadm'.1
-  have hQ3 : 3 ≤ p ^ e' := Burgoyne.X10.three_le_pow hp hp2 hadm'.2.1
+  have hQ3 : 3 ≤ p ^ e' := three_le_prime_pow hp hp2 hadm'.2.1
   rcases hT with ⟨h3, -⟩ | ⟨h4, -⟩ | ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨-, -, heq⟩ | ⟨-, -, heq | heq⟩
   · omega
   · omega
@@ -159,7 +149,7 @@ theorem false_of_l4u4_of_orthTuples (hO : LieOrderFormulasInput) {X : Type} [Gro
         1 * (p ^ e') ^ ((m + 1) ^ 2) := by
       rw [one_mul, show (m + 1) ^ 2 = (m + 1) + m * (m + 1) by ring]
       simp only [lieOrderCofactor, Nat.add_sub_cancel]
-      exact mul_le_pow (Nat.sub_le _ _) (prod_two_mul_le _ m)
+      exact mul_le_pow_add (Nat.sub_le _ _) (prod_two_mul_le _ m)
     refine Pump516.false_of_l4u4_of_cofactor_le (N := (m + 1) * m) (C := (m + 1) ^ 2) (c := 1)
       hO hp2 hf hadm' hX' hX (by simp [lieSylowExponent]) hb fun _ => ⟨by nlinarith, ?_⟩
     have hk : 3 ≤ 3 * ((m + 1) * m) - 2 * (m + 1) ^ 2 := by

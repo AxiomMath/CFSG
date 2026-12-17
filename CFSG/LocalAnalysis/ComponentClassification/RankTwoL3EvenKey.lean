@@ -3,6 +3,16 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenAction
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -48,10 +58,10 @@ theorem sq_eq_one_of_mem_rightConjugate [Finite G] {K : Subgroup G}
     (hR : ∀ S : Subgroup G, IsSylowOf 2 S K → IsElemAbelian 2 S) (c : G) {k : G}
     (hk : k ∈ rightConjugate K c) {n : ℕ} (hkn : k ^ 2 ^ n = 1) : k ^ 2 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS, hkS⟩ := AS76b.exists_isSylowOf_le ((zpowers_le).2 hk)
-    (isPGroup_zpowers_of_pow_two hkn)
+  obtain ⟨S, hS, hkS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge ((zpowers_le).2 hk)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hkn)
   have hS' : IsSylowOf 2 (rightConjugate S c⁻¹) K := by
-    have := AschbacherTheorem3.isSylowOf_rightConjugate hS c⁻¹
+    have := J2End.isSylowOf_conj hS c⁻¹
     rwa [rightConjugate_mul, mul_inv_cancel, rightConjugate_one] at this
   have hE := AS76b.isElemAbelian_rightConjugate (hR _ hS') c
   rw [rightConjugate_mul, inv_mul_cancel, rightConjugate_one] at hE
@@ -68,12 +78,7 @@ omit [Finite F] [CharP F 2] in
 theorem conj_mul_conj_mem_inner (γ : MulAut (projectiveSL 3 F)) (p : projectiveSL 3 F) :
     γ * MulAut.conj p * γ⁻¹ ∈
       (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)).range :=
-  ⟨γ p, conj_map_eq γ p⟩
-
-theorem commutatorElement_conj {M : Type*} [Group M] (γ a b : M) :
-    ⁅γ * a * γ⁻¹, γ * b * γ⁻¹⁆ = γ * ⁅a, b⁆ * γ⁻¹ := by
-  simp only [commutatorElement_def]
-  group
+  ⟨γ p, conj_apply_eq γ p⟩
 
 theorem commutatorElement_mem' {M : Type*} [Group M] {H : Subgroup M} {a b : M} (ha : a ∈ H)
     (hb : b ∈ H) : ⁅a, b⁆ ∈ H := by
@@ -150,9 +155,9 @@ theorem odd_card_inf_rightConjugate_centralizer (hA : standardComponentIsStandar
     norm_num at hxo
   have hxsq : x ^ 2 ^ 1 = 1 := by rw [pow_one, sq, hx2]
   have hxC : x ∉ centralizer (A : Set G) := fun h =>
-    hx1 (eq_one_of_odd_of_pow_two (odd_orderOf_of_mem hZ ⟨hxA, h⟩) hxsq)
+    hx1 (eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hZ ⟨hxA, h⟩) hxsq)
   obtain ⟨d, u, hd, hu, hdx, hux, hsq⟩ := exists_commutator_sq_psi_eq hψ hZ h8 hxA hx2 hxC
-  have htight := AS76b.tightlyEmbedded_rightConjugate (AS76b.tightlyEmbedded_centralizer hA) c
+  have htight := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj (standardComponentIsStandard.tightlyEmbedded_centralizer hA) c
   have hdN : d ∈ normalizer (rightConjugate A c : Set G) := by
     rw [← normalizer_rightConjugate_centralizer hA c]
     exact mem_normalizer_of_commute_of_mem htight hxK hx1 hx2 hdx
@@ -175,7 +180,7 @@ theorem odd_card_inf_rightConjugate_centralizer (hA : standardComponentIsStandar
     calc p * p = (q * q) ^ e := by rw [hp, (Commute.refl q).mul_pow]
       _ = (x * z⁻¹) ^ e := by rw [hqq]
       _ = x ^ e * z⁻¹ ^ e := hcomm.mul_pow e
-      _ = x := by rw [he3 x 1 hxsq, he4 z⁻¹ (odd_orderOf_of_mem hZ (inv_mem hz)), mul_one]
+      _ = x := by rw [he3 x 1 hxsq, he4 z⁻¹ (ABGTheoremB.odd_orderOf_of_mem hZ (inv_mem hz)), mul_one]
   have hψc := isActionHom_conjAct hψ c
   have hqN : q ∈ normalizer (rightConjugate A c : Set G) := commutatorElement_mem' hdN huN
   have hpN : p ∈ normalizer (rightConjugate A c : Set G) := pow_mem hqN e
@@ -224,14 +229,14 @@ theorem odd_card_inf_rightConjugate_centralizer (hA : standardComponentIsStandar
       Subgroup G)) := by
     rw [card_inf_centralizer_rightConjugate]
     exact hZ
-  exact hx1 (eq_one_of_odd_of_pow_two (odd_orderOf_of_mem hZc hxZc) hxsq)
+  exact hx1 (eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hZc hxZc) hxsq)
 
 omit [Finite F] [CharP F 2] in
 theorem inf_eq_bot_of_le_rightConjugate {c : G}
     (hKey : Odd (Nat.card (A ⊓ rightConjugate (centralizer (A : Set G)) c : Subgroup G)))
     {T : Subgroup G} (hT : IsPGroup 2 T) (hTK : T ≤ rightConjugate (centralizer (A : Set G)) c) :
     T ⊓ A = ⊥ :=
-  two_subgroup_of_odd_eq_bot _ _ hT.to_inf_left hKey
+  two_in_odd_eq_bot _ _ hT.to_inf_left hKey
     (le_inf inf_le_right (inf_le_left.trans hTK))
 
 omit [Finite F] [CharP F 2] in
@@ -249,7 +254,7 @@ theorem not_conj_le_of_le
       simp [MulAut.conj_apply, mul_assoc]
     rw [this]
     exact hUK hu
-  have hbot := two_subgroup_of_odd_eq_bot _ _ (hU.map _) (hKey g⁻¹) (le_inf hle hle')
+  have hbot := two_in_odd_eq_bot _ _ (hU.map _) (hKey g⁻¹) (le_inf hle hle')
   exact hU1 ((map_eq_bot_iff_of_injective U (f := (MulAut.conj g).toMonoidHom)
     (MulAut.conj g).injective).1 hbot)
 

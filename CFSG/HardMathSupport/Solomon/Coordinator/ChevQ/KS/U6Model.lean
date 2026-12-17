@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.FourUGeneric
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.Bal209TwoInner
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAUGen
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -78,17 +79,6 @@ theorem isEntrywiseProj_uFieldAut {K : Type} [Field K] {p f n : ℕ} (h : Unitar
   exact ⟨⟨glAut σ (g : GL (Fin n) K), uFieldSU_mem h σ g⟩, Units.ext rfl,
     uFieldAut_proj h hn σ g⟩
 
-theorem isEntrywiseProj_unique {n : ℕ} {K : Type} [Field K] (H : Subgroup (GL (Fin n) K))
-    (σ : K ≃+* K) {ψ₁ ψ₂ : MulAut (StatedProj H)} (h₁ : IsEntrywiseProj H σ ψ₁)
-    (h₂ : IsEntrywiseProj H σ ψ₂) : ψ₁ = ψ₂ := by
-  refine MulEquiv.ext fun x => ?_
-  induction x using QuotientGroup.induction_on with
-  | H g =>
-    obtain ⟨g₁, hg₁, e₁⟩ := h₁ g
-    obtain ⟨g₂, hg₂, e₂⟩ := h₂ g
-    have : g₁ = g₂ := Subtype.ext (hg₁.trans hg₂.symm)
-    rw [e₁, e₂, this]
-
 theorem exists_uFieldAut_of_fieldAutU6 {S : Type} [Group S] {φ : MulAut S}
     (hφ : FieldAutU 6 S φ) :
     ∃ (K : Type) (_ : Field K) (h : UnitaryFieldData 2 3 K)
@@ -113,7 +103,7 @@ theorem conj_uFieldAut_of_order_three {K : Type} [Field K] (h : UnitaryFieldData
   set a' : MulAut (primeFormP h ((1 : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) := E a with ha'
   have ha'3 : orderOf a' = 3 := by rw [ha', MulEquiv.orderOf_eq, ha]
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn hq
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq
       Nat.prime_three (by norm_num) a' ha'3 σ hfac hσ
   refine ⟨M, ?_⟩
   have h1 := congrArg E.symm hM
@@ -414,11 +404,6 @@ theorem actHom_eq_autCenterQuot {X : Type} [Group X] (K : Subgroup X)
   induction q using QuotientGroup.induction_on with
   | H k => rfl
 
-theorem congr_conj' {G C : Type} [Group G] [Group C] (e : G ≃* C) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  refine MulEquiv.ext fun z => ?_
-  simp [MulAut.congr_apply, MulAut.conj_apply, map_mul, map_inv]
-
 theorem actHom_eq_conj_of_mul {X : Type} [Group X] {K : Subgroup X} {k c : X} (hk : k ∈ K)
     (hc : c ∈ Subgroup.centralizer (K : Set X))
     (hb : k * c ∈ Subgroup.normalizer (K : Set X)) :
@@ -574,43 +559,6 @@ variable {K0 : Type} [Field K0]
 end U6Defs
 
 section SelHelpers
-
-theorem center_quot_eq_bot {Y : Type} [Group Y] (hY : CFSG.Open.IsQuasisimple Y) :
-    Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := by
-  have := hY.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center (Y ⧸ Subgroup.center Y)) with h | h
-  · exact h
-  · exfalso
-    have hcommS : ∀ a b : Y ⧸ Subgroup.center Y, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b)) a
-    have hcomm : ∀ a b : Y, ⁅a, b⁆ ∈ Subgroup.center Y := by
-      intro a b
-      rw [← QuotientGroup.eq_one_iff]
-      have e := map_commutatorElement (QuotientGroup.mk' (Subgroup.center Y)) a b
-      change (QuotientGroup.mk' (Subgroup.center Y)) ⁅a, b⁆ = 1
-      rw [e]
-      exact commutatorElement_eq_one_iff_mul_comm.2 (hcommS _ _)
-    have hZ : Subgroup.center Y = ⊤ := by
-      rw [eq_top_iff, ← hY.1, _root_.commutator_def]
-      exact Subgroup.commutator_le.2 (fun a _ b _ => hcomm a b)
-    obtain ⟨q, hq⟩ := exists_ne (1 : Y ⧸ Subgroup.center Y)
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    apply hq
-    rw [QuotientGroup.eq_one_iff, hZ]
-    trivial
-
-theorem conj_inj_of_center_bot {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro g g' hgg
-  have hc : g'⁻¹ * g ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun x => by
-    have hx := congrArg (fun φ : MulAut G => φ x) hgg
-    simp only [MulAut.conj_apply] at hx
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [← hx]
-      _ = g'⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
 
 @[expose] def IsU6Bal207CompIndex (d : TauCeti.LieTypeIndex) : Prop :=
   ∃ q : TauCeti.PrimePower, IsTwoPow q 3 ∧ (d = .twistedA 3 q ∨ d = .twistedA 4 q)

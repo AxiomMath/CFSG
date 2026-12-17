@@ -7,6 +7,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinL42Input
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsCore
 public import CFSG.Certificates.Kernel.LocalQTPermSound
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -19,26 +25,17 @@ open Equiv Equiv.Perm CFSG.QuasithinUnique.Ch1.AltSeven
 
 theorem code_eq_P {n : ℕ} : (code : Perm (Fin n) → ℕ) = P.code := rfl
 
-theorem allBs_cons (b : Bool) (l : List Bool) : allBs (b :: l) = CFSG.KC.Ord.andB b (allBs l) := rfl
-
 theorem allBs_nil : allBs [] = true := rfl
 
-theorem lenL_eq (l : List ℕ) : lenL l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    change Nat.succ (lenL l) = _
-    rw [ih, List.length_cons]
-
 theorem lenRec_eq (l : List ℕ) :
-    List.rec (motive := fun _ => ℕ) 0 (fun _ _ ih => Nat.succ ih) l = l.length := lenL_eq l
+    List.rec (motive := fun _ => ℕ) 0 (fun _ _ ih => Nat.succ ih) l = l.length := Misc.M12Hyp.lenL_eq l
 
 theorem memL_iff (s : ℕ) (l : List ℕ) : memL s l = true ↔ s ∈ l := by
   induction l with
   | nil => simp [memL]
   | cons x l ih =>
     change CFSG.KC.Ord.orB (Nat.beq s x) (memL s l) = true ↔ _
-    rw [P.orB_iff, P.beq_iff, ih]
+    rw [P.orB_iff, beq_eq_true, ih]
     simp
 
 theorem commL_eq (n t : ℕ) (l : List ℕ) : commL n t l = P.allL l (P.comm n t) := rfl
@@ -63,7 +60,7 @@ theorem s4044 (g5 g3 : Fin 8 → Fin 8 → Perm (Fin 8)) {G5 G3 : ℕ → ℕ �
   have hk' := (P.allN_fin 8 _).1 hk a
   rw [P.allN_fin] at hk'
   have := hk' b
-  rw [P.impB_iff, P.notB_iff, P.beq_fin, P.letB_eq, P.letB_eq, ← e5, ← e3, code_eq_P,
+  rw [P.impB_iff, P.notB_iff, P.beq_fin, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', ← e5, ← e3, code_eq_P,
     P.allC_iff h8] at this
   have := this hab τ h5
   simp only [P.impB_iff, P.orB_iff, P.comm_code h8, P.code_one, P.code_swap, P.beq_code h8]
@@ -80,7 +77,7 @@ theorem s4100 (a6 : Perm (Fin 6)) {A : ℕ} (ha : code a6 = A) (hk : c4100 A = t
   have h6 : (6 : ℕ) ≤ 32 := by norm_num
   subst ha
   unfold c4100 kom at hk
-  simp only [P.andB_iff, P.impB_iff, P.notB_iff, P.letB_eq, P.allP_iff, P.anyP_iff,
+  simp only [P.andB_iff, P.impB_iff, P.notB_iff, Misc.E6Std.letB_eq', P.allP_iff, P.anyP_iff,
     P.allN_fin, P.beq_fin, code_eq_P, P.even_code h6, P.code_mul h6, P.code_inv h6,
     P.code_pow h6, P.conj_code h6, P.code_one, P.code_swap, P.beq_code h6] at hk
   obtain ⟨h1, h2, h3⟩ := hk
@@ -97,9 +94,9 @@ theorem s4156 (a7 : Perm (Fin 7)) {A : ℕ} (ha : code a7 = A) {w1 w3 : List ℕ
   have h7 : (7 : ℕ) ≤ 32 := by norm_num
   subst ha
   unfold c4156 kom at hk
-  simp only [P.andB_iff, P.impB_iff, P.notB_iff, P.letB_eq, P.allP_iff, P.allL_iff, P.anyL_iff,
+  simp only [P.andB_iff, P.impB_iff, P.notB_iff, Misc.E6Std.letB_eq', P.allP_iff, P.allL_iff, P.anyL_iff,
     code_eq_P, P.even_code h7, P.code_mul h7, P.code_pow h7, P.code_one, P.beq_code h7,
-    P.fix_code h7, P.beq_iff] at hk
+    P.fix_code h7, beq_eq_true] at hk
   obtain ⟨h1, h2, h3, h4, h5⟩ := hk
   refine ⟨fun t ht htt ht1 => ?_, h3, fun σ hσ => ?_⟩
   · obtain ⟨w, hw, e⟩ := h1 t ht htt ht1
@@ -114,12 +111,12 @@ theorem s4156 (a7 : Perm (Fin 7)) {A : ℕ} (ha : code a7 = A) {w1 w3 : List ℕ
       decide
     have hss : σ * σ = 1 := by rw [← pow_two, ← ho, pow_orderOf_eq_one]
     have hfix : (Finset.univ.filter fun i : Fin 7 => σ i = i).card = 1 := by
-      have hs : σ.support.card = 6 := by
+      have hs : σ.supportFinset.card = 6 := by
         rw [← Perm.sum_cycleType, hσ]
         decide
-      have : (Finset.univ.filter fun i : Fin 7 => σ i = i) = σ.supportᶜ := by
+      have : (Finset.univ.filter fun i : Fin 7 => σ i = i) = σ.supportFinsetᶜ := by
         ext i
-        simp [Perm.mem_support]
+        simp [Perm.mem_supportFinset_iff]
       rw [this, Finset.card_compl, hs, Fintype.card_fin]
     obtain ⟨w, hw, e⟩ := h4 σ hss hfix
     obtain ⟨-, -, hp, hev, hc⟩ := h5 w hw
@@ -161,7 +158,7 @@ theorem s4129 (c5 c7 : Perm (Fin 7)) {C5 C7 : ℕ} (h5 : code c5 = C5) (h7 : cod
   unfold c4129 at hk
   simp only [P.andB_iff, P.notB_iff, code_eq_P, P.even_code hn, P.code_pow hn, P.conj_code hn,
     P.code_one, P.beq_code hn, P.cntP_eq hn, memL_iff, List.mem_cons, List.not_mem_nil,
-    or_false, P.code_eq_iff hn, P.beq_iff] at hk
+    or_false, P.code_eq_iff hn, beq_eq_true] at hk
   simpa only [Finset.mem_insert, Finset.mem_singleton] using hk
 
 private theorem ext_nil' (acc pos : ℕ) : P.ext acc pos [] = acc := by
@@ -233,10 +230,10 @@ private theorem cntO_eq (n : ℕ) (ok : ℕ → ℕ → ℕ → Bool) : ∀ d po
             (Nat.add acc (Nat.shiftLeft v (Nat.mul 5 pos))))
           (ok acc pos v))
         0 (Nat.blt 0 (Nat.land mask (Nat.shiftLeft 1 v)))) rest) n = _
-    rw [P.rec_add, clO, List.length_flatMap]
+    rw [rec_add, clO, List.length_flatMap]
     congr 1
     refine List.map_congr_left fun v _ => ?_
-    simp only [P.bit_eq, P.lor_eq, P.shl_eq]
+    simp only [CoPair.blt_land_shiftLeft, cctOr_eq, P.shl_eq]
     cases mask.testBit v
     · cases ok acc pos v
       · rfl
@@ -339,9 +336,6 @@ private theorem cntO_card {n : ℕ} (hn : n ≤ 32) (ok : ℕ → ℕ → ℕ �
   · rintro ⟨σ, hok, rfl⟩
     exact ⟨P.imgs σ, imgs_length hn σ, P.adm_imgs σ, hok, (P.ext_imgs σ).symm⟩
 
-private theorem iffB_iff {a b : Bool} : iffB a b = true ↔ (a = true ↔ b = true) := by
-  cases a <;> cases b <;> decide
-
 private theorem okO_st {n : ℕ} (hn : n ≤ 32) (B C : ℕ) (σ : Perm (Fin n)) :
     OkO (stOK B C) 0 0 (P.imgs σ) ↔
       (∀ i j : Fin n, P.img B i = P.img B j ↔ P.img B (σ i) = P.img B (σ j)) ∧
@@ -366,12 +360,12 @@ private theorem okO_st {n : ℕ} (hn : n ≤ 32) (B C : ℕ) (σ : Perm (Fin n))
     constructor
     · intro h i hi
       have := h i hi
-      rw [P.andB_iff, iffB_iff, iffB_iff, P.beq_iff, P.beq_iff, P.beq_iff, P.beq_iff,
+      rw [P.andB_iff, M.GrpP.iffB_iff', M.GrpP.iffB_iff', beq_eq_true, beq_eq_true, beq_eq_true, beq_eq_true,
         P.img_E hn σ hkn.le i hi] at this
       exact this
     · intro h i hi
       have := h ⟨i, by omega⟩ hi
-      rw [P.andB_iff, iffB_iff, iffB_iff, P.beq_iff, P.beq_iff, P.beq_iff, P.beq_iff,
+      rw [P.andB_iff, M.GrpP.iffB_iff', M.GrpP.iffB_iff', beq_eq_true, beq_eq_true, beq_eq_true, beq_eq_true,
         P.img_E hn σ hkn.le ⟨i, by omega⟩ hi]
       exact this
   have hall : (∀ k (hk : k < (P.imgs σ).length),
@@ -424,7 +418,7 @@ theorem s4138 (bx7 by7 : Fin 7 → ℕ) (bx8 by8 : Fin 8 → ℕ) {X7 Y7 X8 Y8 :
         {σ : Perm (Fin 8) // σ ∈ CFSG.QuasithinUnique.Setup.X3.relStab bx8 ∧
           σ ∈ CFSG.QuasithinUnique.Setup.X3.relStab by8} = 128) := by
   unfold c4138 at hk
-  rw [P.andB_iff, P.beq_iff, P.beq_iff] at hk
+  rw [P.andB_iff, beq_eq_true, beq_eq_true] at hk
   exact ⟨by convert (card_relStab (by norm_num) bx7 by7 hx7 hy7).trans hk.1,
     by convert (card_relStab (by norm_num) bx8 by8 hx8 hy8).trans hk.2⟩
 
@@ -466,7 +460,7 @@ theorem s4128 (x y z : Perm (Fin 7)) {X Y Z : ℕ} (hx : code x = X) (hy : code 
   simp only [P.andB_iff, P.impB_iff, P.notB_iff, P.allP_iff, P.allL_map, memL_iff,
     P.mem_map_code h7, code_eq_P, P.even_code h7, P.code_mul h7, P.code_inv h7, P.conj_code h7,
     P.code_one, P.cntP_eq h7, P.comm_code h7, lenRec_eq, List.length_map,
-    distinctL_map h7, P.beq_iff] at hk
+    distinctL_map h7, beq_eq_true] at hk
   obtain ⟨⟨s1, s2, s3, s4, s5, s6⟩, ⟨k1, k2, k3, k4, k5, -⟩, hks, hg, hc, hcnt, hzy⟩ := hk
   have hS : ({1, x, y, x * y, z, x * z, y * z, x * y * z} : Finset (Perm (Fin 7))) =
       Ls.toFinset := by simp [Ls]
@@ -495,7 +489,7 @@ theorem cover_code {k : ℕ} {l : List ℕ} (h : invCover k l = true) :
   intro σ h1 h2
   have := (P.allP_iff _).1 h σ
   simp only [P.impB_iff, P.code_mul h7, P.code_one, P.beq_code h7, memL_iff, P.fix_code h7,
-    P.beq_iff] at this
+    beq_eq_true] at this
   exact this h1 h2
 
 theorem s4032bc {lb lc : List ℕ} (hb : invCover 3 lb = true) (hb' : ∀ s ∈ lb, p22 s = true)
@@ -528,7 +522,7 @@ theorem s4032d {k : ℕ} (h : c4032d k = true) :
   intro σ h1 h2
   have := (P.allP_iff _).1 h σ
   simp only [P.impB_iff, P.andB_iff, P.notB_iff, P.code_mul h7, P.code_one, P.beq_code h7,
-    P.fix_code h7, P.beq_iff, P.anyC_iff h7, P.even_code h7] at this
+    P.fix_code h7, beq_eq_true, P.anyC_iff h7, P.even_code h7] at this
   obtain ⟨c, hc, hs, hc1⟩ := this h1 h2
   exact ⟨c, hs, hc1, hc.symm⟩
 
@@ -564,7 +558,7 @@ theorem eqLs_iff : ∀ l m : List ℕ, eqLs l m = true ↔ l = m
   | _ :: _, [] => by simp [eqLs]
   | x :: l, y :: m => by
     change CFSG.KC.Ord.andB (Nat.beq x y) (eqLs l m) = true ↔ _
-    rw [P.andB_iff, P.beq_iff, eqLs_iff l m, List.cons.injEq]
+    rw [P.andB_iff, beq_eq_true, eqLs_iff l m, List.cons.injEq]
 
 theorem mem_filtL (l : List ℕ) (f : ℕ → Bool) (x : ℕ) : x ∈ filtL l f ↔ x ∈ l ∧ f x = true := by
   induction l with
@@ -680,7 +674,7 @@ theorem s4153 (ls : List (List ℕ)) {L Q : List ℕ} (hc : ls.map codeL = L)
   rw [List.all_eq_true]
   intro x hx
   have h := hall (codeL x) (List.mem_map_of_mem hx)
-  simp only [P.orB_iff, P.notB_iff, P.beq_iff, memL_iff, mem_filtL, P.allL_iff, P.comm,
+  simp only [P.orB_iff, P.notB_iff, beq_eq_true, memL_iff, mem_filtL, P.allL_iff, P.comm,
     List.mem_map] at h
   simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, List.all_eq_true]
   rcases h with h | h | h
@@ -748,7 +742,7 @@ theorem s4147 (cs : Array ℕ) {L : List ℕ} {k N : ℕ} (hL : cs.toList = L) (
           (Nat.blt 0 (Nat.land m (Nat.shiftLeft 1 i)))) (List.rec (motive := fun _ => ℕ → ℕ)
             (fun _ => 0) (fun x _ ih i => Nat.add (Bool.rec (motive := fun _ => ℕ) 0 x
               (Nat.blt 0 (Nat.land m (Nat.shiftLeft 1 i)))) (ih (Nat.succ i))) l (Nat.succ i)) = _
-        rw [ih, P.bit_eq, List.length_cons, Finset.sum_range_succ', Nat.add_zero,
+        rw [ih, CoPair.blt_land_shiftLeft, List.length_cons, Finset.sum_range_succ', Nat.add_zero,
           List.getD_cons_zero, Nat.add_eq, Nat.add_comm]
         congr 1
         · refine Finset.sum_congr rfl fun j _ => ?_
@@ -769,12 +763,12 @@ theorem s4147 (cs : Array ℕ) {L : List ℕ} {k N : ℕ} (hL : cs.toList = L) (
   have h2 := hall (m / 2) (by
     rw [show Nat.shiftLeft 1 (Nat.sub cs.size 1) = 2 ^ (cs.size - 1) from Nat.one_shiftLeft _]
     omega)
-  rw [P.letB_eq] at h2
+  rw [Misc.E6Std.letB_eq'] at h2
   have em : Nat.add (Nat.shiftLeft (m / 2) 1) 1 = m := by
     change (m / 2) <<< 1 + 1 = m
     rw [Nat.shiftLeft_eq, pow_one]
     omega
-  rw [em, hsum, P.impB_iff, P.beq_iff, P.orB_iff, P.beq_iff, P.beq_iff] at h2
+  rw [em, hsum, P.impB_iff, beq_eq_true, P.orB_iff, beq_eq_true, beq_eq_true] at h2
   have h3 := h2 (Nat.mod_eq_zero_of_dvd hdvd)
   change m = 1 ∨ m = 1 <<< cs.size - 1 at h3
   rw [Nat.one_shiftLeft] at h3
@@ -853,11 +847,11 @@ theorem s4152 (P0l V0l K1l T0l : List (Perm (Fin 7))) (aP bP c1P c2P : Perm (Fin
   subst hP hV hK hT ha hb h1 h2
   unfold c4152l grpL at hl
   unfold c4152s at hs
-  simp only [allBs_cons, allBs_nil, P.andB_iff, P.impB_iff, P.notB_iff, P.allP_iff, P.anyP_iff,
+  simp only [CFSG.KC.LQT.A6.allBs_cons', allBs_nil, P.andB_iff, P.impB_iff, P.notB_iff, P.allP_iff, P.anyP_iff,
     P.allL_map, P.anyL_map, memL_iff, P.mem_map_code h7, code_eq_P, P.even_code h7,
     P.code_mul h7, P.code_inv h7, P.conj_code h7, P.code_pow h7, P.code_one, P.beq_code h7,
-    P.comm_code h7, P.anyC_iff h7, lenL_eq, List.length_map, distinctL_map h7, P.fix_code h7,
-    P.beq_iff, and_true] at hl hs
+    P.comm_code h7, P.anyC_iff h7, Misc.M12Hyp.lenL_eq, List.length_map, distinctL_map h7, P.fix_code h7,
+    beq_eq_true, and_true] at hl hs
   obtain ⟨eP, eV, eK, eT, eA, eB, eC1, eC2, ⟨gP1, gP2, gP3⟩, ⟨gV1, gV2, gV3⟩, ⟨gK1, gK2, gK3⟩,
     ⟨gT1, gT2, gT3⟩, sVP, sPK, dP, lP, dV, lV, dK, lK, dT, lT, cKV, zKV, nKP, a1, b1, ab, cab, aa,
     bb, c21, c23, c11, c13, c2a, c2b, c1K, c1T, c2T, aV, bV, big⟩ := hl
@@ -1035,13 +1029,13 @@ theorem s4046 (P0 : List (Perm (Fin 8))) (t g : Perm (Fin 8)) {LP V : List ℕ} 
   rw [P.andB_iff, eqLs_iff] at hk
   obtain ⟨hV, hk⟩ := hk
   have hVm : ∀ s, s ∈ V ↔ ∃ σ, VP P0 σ ∧ P.code σ = s := fun s => by rw [hV, mem_V_iff]
-  simp only [allBs_cons, allBs_nil, P.andB_iff, and_true] at hk
+  simp only [CFSG.KC.LQT.A6.allBs_cons', allBs_nil, P.andB_iff, and_true] at hk
   obtain ⟨k1, k2, k3, k4, k5, k6, -, k8, -, k10, k11, k12, k13, k14⟩ := hk
   rw [P.code_one, memL_iff, P.mem_map_code h8] at k1
   simp only [P.allL_map, memL_iff, P.code_mul h8, P.code_inv h8, P.mem_map_code h8,
     P.even_code h8] at k2 k3 k4
   rw [distinctL_map h8] at k5
-  rw [lenL_eq, List.length_map, P.beq_iff] at k6
+  rw [Misc.M12Hyp.lenL_eq, List.length_map, beq_eq_true] at k6
   let H : Subgroup (Perm (Fin 8)) :=
     { carrier := {σ | σ ∈ P0}
       mul_mem' := fun ha hb => k2 _ ha _ hb

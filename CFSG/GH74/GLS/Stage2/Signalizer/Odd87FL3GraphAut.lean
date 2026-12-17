@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -53,11 +55,6 @@ theorem exists_semilinear_of_odd_pow [Finite F] {β : MulAut (projectiveSL 3 F)}
     exact CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.dualAut_not_mem_semilinearAutGroup
       (by norm_num) hδE
 
-theorem fl3g_commutator_self_of_perfect {G : Type*} [Group G] {Ω : Subgroup G}
-    (h : Group.IsPerfect Ω) : ⁅Ω, Ω⁆ = Ω := by
-  rw [← Subgroup.map_subtype_commutator, h.commutator_eq_top, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
-
 @[expose] noncomputable def semiSL (A : GL (Fin 3) F) (σ : F ≃+* F) : SL(3, F) →* SL(3, F) :=
   (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F A).toMonoidHom.comp
     (SpecialLinearGroup.map σ.toRingHom)
@@ -76,17 +73,6 @@ theorem beta_proj (A : GL (Fin 3) F) (σ : F ≃+* F) (g : SL(3, F)) :
   rw [MulAut.mul_apply, fieldAut_proj, conjAut_proj]
   rfl
 
-theorem fl3g_commutator_mul_central {G : Type*} [Group G] {a b c d : G} (hc : ∀ x, c * x = x * c)
-    (hd : ∀ x, d * x = x * d) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have h1 : c * (b * d) = (b * d) * c := hc _
-  have h2 : d * a⁻¹ = a⁻¹ * d := hd _
-  calc ⁅a * c, b * d⁆ = a * (c * (b * d)) * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = a * ((b * d) * c) * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [h1]
-    _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [h2]
-    _ = ⁅a, b⁆ := by simp only [commutatorElement_def]; group
-
 theorem semiSL_fix_of_perfect (A : GL (Fin 3) F) (σ : F ≃+* F) {Ω : Subgroup SL(3, F)}
     (hperf : Group.IsPerfect Ω) (hfix : ∀ g ∈ Ω, proj 3 F (semiSL A σ g) = proj 3 F g) :
     ∀ g ∈ Ω, semiSL A σ g = g := by
@@ -101,9 +87,9 @@ theorem semiSL_fix_of_perfect (A : GL (Fin 3) F) (σ : F ≃+* F) {Ω : Subgroup
     have hb' : semiSL A σ b = b * (b⁻¹ * semiSL A σ b) := by group
     show semiSL A σ ⁅a, b⁆ = ⁅a, b⁆
     rw [map_commutatorElement, ha', hb']
-    exact fl3g_commutator_mul_central (hcen a ha) (hcen b hb)
+    exact commutatorElement_mul_central_central (hcen a ha) (hcen b hb)
   intro g hg
-  exact hle (by rw [fl3g_commutator_self_of_perfect hperf]; exact hg)
+  exact hle (by rw [RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hperf]; exact hg)
 
 theorem trace_semiSL (A : GL (Fin 3) F) (σ : F ≃+* F) (g : SL(3, F)) :
     Matrix.trace ((semiSL A σ g : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) =

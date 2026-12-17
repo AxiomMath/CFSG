@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415KX
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415K2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -17,7 +19,7 @@ theorem Setting46e.beta_not_mem_zpowers_z (hs : Setting46e t L p f S w z V i j) 
     w ^ (orderOf w / 2) * t ^ i * z ^ j ∉ zpowers z := by
   intro h1
   apply hs.beta.not_mem
-  exact (zpowers_le.mpr (mem_sup_right hs.setup.z_mem)) h1
+  exact (zpowers_le.mpr (Subgroup.mem_sup_right hs.setup.z_mem)) h1
 
 namespace Config415
 
@@ -34,7 +36,7 @@ theorem card_beta_z :
     exact hσ.sq_eq_one_of_mem_X hs.beta.mem_X
   obtain ⟨hzc, hz2'⟩ := L415.elem_zpowers hz2
   obtain ⟨-, -, hcard⟩ := L415.elem_sup hzc hz2' hβ2 hs.beta_not_mem_zpowers_z (fun a ha => by
-    rcases L415.mem_zpowers_two hz2 ha with rfl | rfl
+    rcases mem_zpowers_involution hz2 ha with rfl | rfl
     · simp
     · exact hσ.X_comm (subset_closure (by simp)) hs.beta.mem_X)
   rw [sup_comm, hcard, L415.card_zpowers_two hz2 hσ.z_ne_one]
@@ -85,7 +87,7 @@ theorem mem_center_W (hKC : AutPSL2CentralizerInput) {c : X} (hcW : c ∈ W)
   have hcX : c ∈ closure {t, w ^ (orderOf w / 2), z} := by
     rw [← hσ.centralizer_D]
     refine mem_inf.mpr ⟨hσ.T_le hcT, Subgroup.mem_centralizer_iff.mpr fun d hd => ?_⟩
-    exact (hcc d (hc.T_le_W (mem_sup_left (mem_sup_right hd)))).symm
+    exact (hcc d (hc.T_le_W (Subgroup.mem_sup_left (Subgroup.mem_sup_right hd)))).symm
   have hcz : c ∈ closure {t, w ^ (orderOf w / 2), z} ⊓ centralizer {z₁} :=
     mem_inf.mpr ⟨hcX, mem_centralizer_singleton_iff.mpr (hcc z₁ hc.z₁_mem)⟩
   rw [hc.inf_X_centralizer] at hcz
@@ -97,12 +99,12 @@ theorem mem_center_W (hKC : AutPSL2CentralizerInput) {c : X} (hcW : c ∈ W)
   have hcomm : ∀ a ∈ zpowers (w ^ (orderOf w / 2) * t ^ i * z ^ j), ∀ b ∈ zpowers z,
       a * b = b * a := by
     intro a ha b hb
-    rcases L415.mem_zpowers_two hβ2 ha with rfl | rfl <;>
-      rcases L415.mem_zpowers_two hz2 hb with rfl | rfl <;> try simp
+    rcases mem_zpowers_involution hβ2 ha with rfl | rfl <;>
+      rcases mem_zpowers_involution hz2 hb with rfl | rfl <;> try simp
     exact hσ.X_comm hs.beta.mem_X (subset_closure (by simp))
   obtain ⟨a, ha, b, hb, rfl⟩ := L415.mem_sup_of_commute hcomm hcz
-  rcases L415.mem_zpowers_two hβ2 ha with rfl | rfl <;>
-    rcases L415.mem_zpowers_two hz2 hb with rfl | rfl <;> simp
+  rcases mem_zpowers_involution hβ2 ha with rfl | rfl <;>
+    rcases mem_zpowers_involution hz2 hb with rfl | rfl <;> simp
 
 theorem card_V_le {𝒱 : Subgroup X} (h𝒱 : IsSylowOf 2 𝒱 ⊤) : Nat.card 𝒱 ≤ 4 * Nat.card W := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -127,7 +129,7 @@ theorem exists_V [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
   have hσ := hs.setup
   set β := w ^ (orderOf w / 2) * t ^ i * z ^ j with hβdef
   have hW := hc.isSylowOf_W
-  obtain ⟨Q, hQ, hWQ⟩ := exists_isSylowOf_ge hW.isPGroup (le_top : W ≤ ⊤)
+  obtain ⟨Q, hQ, hWQ⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hW.isPGroup (le_top : W ≤ ⊤)
   have hWQ' : W ≠ Q := fun h1 => hc.not_isSylowOf hnab hKC (h1 ▸ hQ)
   have hlt : W.subgroupOf Q < ⊤ := by
     refine lt_of_le_of_ne le_top fun h => hWQ' (le_antisymm hWQ fun x hx => ?_)
@@ -135,7 +137,7 @@ theorem exists_V [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
     exact this
   have hnil : Group.IsNilpotent Q := hQ.isPGroup.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt
-  obtain ⟨y, hyN, hyW⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨y, hyN, hyW⟩ := exists_mem_notMem_of_lt hnc
   have hyN' : (y : X) ∈ normalizer (W : Set X) := by
     rw [mem_normalizer_iff]
     intro x

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldBasic
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3G515CovTab
 import CFSG.Quasithin.Background.GoldschmidtListedSolv
 public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldDefs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -49,7 +50,7 @@ theorem l2CentreThree_of_griess (hG : GriessAllModelsStatement) : L2CentreThree 
     have hsQ : Group.IsSolvable (Q ⧸ Subgroup.center Q) :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
     have hsolQ : Group.IsSolvable Q :=
-      CFSG.Quasithin.isSolvable_of_ker_le_center (QuotientGroup.mk' (Subgroup.center Q))
+      isSolvable_of_ker_le_center (QuotientGroup.mk' (Subgroup.center Q))
         (by rw [QuotientGroup.ker_mk'])
     exact false_of_quasisimple_of_solvable hq hsolQ
   · push Not at hsmall

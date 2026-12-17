@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4OutTorus
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.GraphCorrespondenceAux.Basic
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LieType.Chevalley.OddTrialityAutomorphismNormalForm
 
 public noncomputable section
 
@@ -58,7 +60,7 @@ theorem exists_fixSubgroupEquiv_graph_ambient {ℓ f : ℕ} [Fact ℓ.Prime] (h�
   have hFι : ∀ w : ModGL TwistTag.D4.tag K₃,
       Units.map (entrywiseHom FrL) (baseChangeGL (algebraMap K₃ L) w) =
         baseChangeGL (algebraMap K₃ L) (Units.map (entrywiseHom Fr.toRingHom) w) := fun w => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
   have hFP : Units.map (entrywiseHom FrL) (diagramMap TwistTag.D4 L) = diagramMap TwistTag.D4 L :=
     units_map_entrywiseHom_diagramMap (t := TwistTag.D4) FrL
@@ -161,7 +163,7 @@ theorem exists_fixSubgroupEquiv_graph_ambient {ℓ f : ℕ} [Fact ℓ.Prime] (h�
     obtain ⟨w', hw', rfl⟩ := hw
     have h2 := hE ((twistedEntrywiseAut TwistTag.D4 1 Fr)⁻¹ ⟨w', hw'⟩)
     rw [MulAut.apply_inv_self] at h2
-    exact GraphCorrespondence.commute_of_conj_eq _ _ _ h2
+    exact graphType_commute_of_conj_eq _ _ _ h2
   have hxh : x = (h : ModGL TwistTag.D4.tag L)⁻¹ * (diagramMap TwistTag.D4 L *
       Units.map (entrywiseHom FrL) (h : ModGL TwistTag.D4.tag L) *
         (diagramMap TwistTag.D4 L)⁻¹) := by
@@ -184,7 +186,7 @@ theorem exists_fixSubgroupEquiv_graph_ambient {ℓ f : ℕ} [Fact ℓ.Prime] (h�
     rw [hxh] at hFx
     simp only [map_mul, map_inv, hFP] at hFx
     rw [map_mul, map_inv]
-    exact GraphCorrespondence.twisted_fixed _ _ _ _ _ rfl hFx
+    exact graphType_twisted_fixed _ _ _ _ _ rfl hFx
   have hzad : (h : ModGL TwistTag.D4.tag L) * (Units.map (entrywiseHom FrL)
       (h : ModGL TwistTag.D4.tag L))⁻¹ ∈ adjointGroup TwistTag.D4.tag L :=
     mul_mem h.2 (inv_mem hFhad)
@@ -271,7 +273,7 @@ theorem exists_fixSubgroupEquiv_graph_ambient {ℓ f : ℕ} [Fact ℓ.Prime] (h�
     Subtype.ext (baseChangeGL_injective (algebraMap K K₃) (by rw [← hι₃G, ← hι₃G, hab]))
   have hFK : ∀ w : ModGL TwistTag.D4.tag K, Units.map (entrywiseHom Fr.toRingHom)
       (baseChangeGL (algebraMap K K₃) w) = baseChangeGL (algebraMap K K₃) w := fun w => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL]
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL]
     have : Fr.toRingHom.comp (algebraMap K K₃) = algebraMap K K₃ :=
       RingHom.ext (GraphCorrespondence.frobenius_algebraMap hK Fr hFr)
     rw [this]

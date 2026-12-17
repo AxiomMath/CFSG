@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBJF4Defs
 public import CFSG.LocalAnalysis.StandardType.GGTBJF4Weyl
 public import CFSG.LocalAnalysis.StandardType.GGTBJF4Roots
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.StandardType
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.LieType.Steinberg.Adjoint
-
-theorem ggTBJ_zeta_zpow_eq_iff {K : Type} [Field K] {ζ : Kˣ} {p : ℕ}
-    (hζ : orderOf ζ = p) (x y : ℤ) :
-    ζ ^ x = ζ ^ y ↔ (p : ℤ) ∣ x - y := by
-  rw [← hζ, orderOf_dvd_iff_zpow_eq_one, zpow_sub, ← div_eq_mul_inv]
-  exact div_eq_one.symm
 
 theorem ggTBJ_ggTBJa_refl (p : ℕ) [Fact p.Prime] {K : Type} [Field K] (ζ : Kˣ)
     (hζ : orderOf ζ = p) {β : Fin 4 → ℤ}
@@ -68,7 +63,7 @@ theorem ggTBJ_ggTBJa_refl (p : ℕ) [Fact p.Prime] {K : Type} [Field K] (ζ : K�
     _ = ζ ^ (((Multiplicative.toAdd f i).val : ℤ) + S * (-ci)) := by
           rw [← zpow_add]
     _ = ζ ^ ((Multiplicative.toAdd (ggTBJReflAut p β f) i).val : ℤ) := by
-          rw [(ggTBJ_zeta_zpow_eq_iff hζ _ _).mpr hdiv]
+          rw [(zpow_eq_zpow_iff_dvd hζ _ _).mpr hdiv]
           congr 1
           ring
     _ = ggTBJa p ζ (ggTBJReflAut p β f) i := by

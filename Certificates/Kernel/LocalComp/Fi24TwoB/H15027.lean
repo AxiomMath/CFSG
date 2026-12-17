@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.LocalComp.Fi24TwoB.G15027
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -23,7 +25,7 @@ theorem squares : ∀ i < 4096,
   have h := of_slices (L := 32) (K := 128)
     (f := fun i => strictB (Fi24BN.T i) fun t => Nat.beq (pcomp 504 9 (mask 9) t t) (pidn 504 9))
     (by norm_num) (fun s hs => Fi24BQ.sqAll s hs) i (by omega)
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   rw [pt_get hi, compA_unpack (cnN hi) (cnN hi), idA_eq,
     eqA_unpack (canonK_pcomp (cnN hi) (cnN hi)) cnId]
   exact h
@@ -67,7 +69,7 @@ theorem elts_ok : ∀ o < 3, ∀ j < ((fi24NOrbTrees.map fi24KdTreeElts)[o]!).si
       siftA 504 fi24KdLevels fi24KdBase.toArray 0 ((fi24NOrbTrees.map fi24KdTreeElts)[o]!)[j]! =
         true := by
   intro o ho j hj
-  rw [map_get (by simpa [fi24NOrbTrees] using ho)] at hj ⊢
+  rw [CFSG.KC.M24G.map_get! (by simpa [fi24NOrbTrees] using ho)] at hj ⊢
   obtain ⟨g, hg, hr⟩ := elts_mem (trees_valid ho) j hj
   exact ⟨CFSG.RankThree.Native.F2.validA_of_rep hr, sift_of_mem hr hg⟩
 
@@ -78,7 +80,7 @@ theorem cover : ∀ i < 4096, (eqA 504 fi24NCert.pts[i]! (idA 504) ||
   intro i hi
   have h := of_slices (L := 1024) (K := 4) (by norm_num) Fi24BQ.covAll i (by omega)
   unfold Fi24BQ.covK at h
-  rw [strictB_app] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   rw [pt_get hi]
   cases e3 : Nat.beq (Fi24BQ.CO i) 3
   · rw [e3] at h
@@ -98,7 +100,7 @@ theorem cover : ∀ i < 4096, (eqA 504 fi24NCert.pts[i]! (idA 504) ||
     · exact Or.inr (inRegs_tl (by norm_num) hj)
   · rw [e3] at h
     change Nat.beq (Fi24BN.T i) (pidn 504 9) = true at h
-    rw [Nat.eq_of_beq_eq_true h, ← idA_eq, eqA_refl]
+    rw [Nat.eq_of_beq_eq_true h, ← idA_eq, CFSG.KC.B0SuzK.eqA_self]
     rfl
 
 theorem prod0 : fi24ProdOK Tl (Tl.map (regIndex 504 fi24NKey)) 0 0 58 340 = true := by

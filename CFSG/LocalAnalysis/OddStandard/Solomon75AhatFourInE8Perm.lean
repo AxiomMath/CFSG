@@ -68,7 +68,7 @@ theorem exists_orbit_union (orb : α → Finset α) (d : ℕ)
       refine ⟨by simp, fun m hm => ⟨∅, by simp, by simp, ?_⟩⟩
       simp at hm ⊢
       simp [hm]
-    · obtain ⟨y, hy⟩ := Finset.nonempty_iff_ne_empty.2 hYe
+    · obtain ⟨y, hy⟩ := Finset.ne_empty_iff_nonempty.1 hYe
       have hdy : (orb y).card = d := hcard y hy
       have hdpos : 0 < d := by rw [← hdy]; exact Finset.card_pos.2 ⟨y, hself y⟩
       have hsubY : orb y ⊆ Y := hY y hy
@@ -139,12 +139,12 @@ theorem exists_partialInvol (c : Perm α) (hcc : ∀ x, c (c x) = x) (B : Finset
 theorem card_support_mul_add {c σ τ : Perm α} (hcc : ∀ x, c (c x) = x)
     (hcσ : ∀ x, σ (c x) = c (σ x)) (B : Finset α) (hτB : ∀ x ∈ B, τ x = c x)
     (hτ : ∀ x, x ∉ B → τ x = x) :
-    (σ * τ).support.card + (B.filter (fun x => σ x = c x)).card =
-      σ.support.card + (B.filter (fun x => σ x = x)).card := by
+    (σ * τ).supportFinset.card + (B.filter (fun x => σ x = c x)).card =
+      σ.supportFinset.card + (B.filter (fun x => σ x = x)).card := by
   classical
-  have e1 : ∀ f : Perm α, f.support.card = ∑ x, if f x ≠ x then 1 else 0 := by
+  have e1 : ∀ f : Perm α, f.supportFinset.card = ∑ x, if f x ≠ x then 1 else 0 := by
     intro f
-    rw [Equiv.Perm.support, Finset.card_filter]
+    rw [Equiv.Perm.supportFinset, Finset.card_filter]
   have e2 : ∀ p : α → Prop, [DecidablePred p] →
       (B.filter p).card = ∑ x, if (x ∈ B ∧ p x) then 1 else 0 := by
     intro p _
@@ -165,7 +165,7 @@ theorem card_support_mul_add {c σ τ : Perm α} (hcc : ∀ x, c (c x) = x)
   · simp [Perm.mul_apply, hτ x hx, hx]
 
 theorem sign_eq_one_of_card_eight {τ : Perm α} (h2 : ∀ x, τ (τ x) = x)
-    (h8 : τ.support.card = 8) : sign τ = 1 := by
+    (h8 : τ.supportFinset.card = 8) : sign τ = 1 := by
   have hτ2 : τ * τ = 1 := by
     ext x
     simp [Perm.mul_apply, h2]
@@ -174,7 +174,7 @@ theorem sign_eq_one_of_card_eight {τ : Perm α} (h2 : ∀ x, τ (τ x) = x)
   have ho : orderOf τ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hτ2) hτ1
   obtain ⟨m, hm⟩ := Equiv.Perm.cycleType_prime_order (σ := τ) (by rw [ho]; exact Nat.prime_two)
   rw [ho] at hm
-  have hsum : τ.support.card = 2 * (m + 1) := by
+  have hsum : τ.supportFinset.card = 2 * (m + 1) := by
     rw [← Perm.sum_cycleType, hm]
     simp only [Multiset.sum_replicate, smul_eq_mul]
     ring
@@ -225,12 +225,12 @@ theorem disjoint_cls12 (c σ : Perm α) : Disjoint (cls1 c σ) (cls2 c σ) := by
   exact h2.2.2 h1.2
 
 theorem card_cls (c σ : Perm α) :
-    (cls0 c σ).card + (cls1 c σ).card + (cls2 c σ).card = c.support.card := by
+    (cls0 c σ).card + (cls1 c σ).card + (cls2 c σ).card = c.supportFinset.card := by
   rw [← Finset.card_union_of_disjoint (disjoint_cls01 c σ), ← Finset.card_union_of_disjoint
     (Finset.disjoint_union_left.2 ⟨disjoint_cls02 c σ, disjoint_cls12 c σ⟩)]
   congr 1
   ext x
-  simp only [Finset.mem_union, mem_cls0, mem_cls1, mem_cls2, Perm.mem_support]
+  simp only [Finset.mem_union, mem_cls0, mem_cls1, mem_cls2, Perm.mem_supportFinset_iff]
   by_cases hx : c x = x
   · simp [hx]
   · by_cases h1 : σ x = x
@@ -240,12 +240,12 @@ theorem card_cls (c σ : Perm α) :
       · simp [hx, h1, h2]
 
 theorem card_cls_le (c σ : Perm α) :
-    (cls1 c σ).card + (cls2 c σ).card ≤ σ.support.card := by
+    (cls1 c σ).card + (cls2 c σ).card ≤ σ.supportFinset.card := by
   rw [← Finset.card_union_of_disjoint (disjoint_cls12 c σ)]
   apply Finset.card_le_card
   intro x hx
   rw [Finset.mem_union] at hx
-  rw [Perm.mem_support]
+  rw [Perm.mem_supportFinset_iff]
   rcases hx with h | h
   · have := mem_cls1.1 h
     intro h'
@@ -351,8 +351,8 @@ theorem exists_partner_build {c σ : Perm α} (hcc : ∀ x, c (c x) = x)
     (h₀ : m₀ * 2 ≤ (cls0 c σ).card) (h₁ : m₁ * 2 ≤ (cls1 c σ).card)
     (h₂ : m₂ * 4 ≤ (cls2 c σ).card) (hsum : m₀ + m₁ + 2 * m₂ = 4) :
     ∃ τ : Perm α, (∀ x, τ x = x ∨ (c x ≠ x ∧ τ x = c x)) ∧ (∀ x, τ (τ x) = x) ∧
-      (∀ x, σ (τ x) = τ (σ x)) ∧ τ.support.card = 8 ∧
-      (σ * τ).support.card + 2 * m₁ = σ.support.card + 2 * m₀ := by
+      (∀ x, σ (τ x) = τ (σ x)) ∧ τ.supportFinset.card = 8 ∧
+      (σ * τ).supportFinset.card + 2 * m₁ = σ.supportFinset.card + 2 * m₀ := by
   classical
   obtain ⟨B₀, hB₀X, hB₀c, hB₀n⟩ := (cls0_orbit hcc hcσ).2 m₀ h₀
   obtain ⟨B₁, hB₁X, hB₁c, hB₁n⟩ := (cls1_orbit hcc hcσ).2 m₁ h₁
@@ -411,9 +411,9 @@ theorem exists_partner_build {c σ : Perm α} (hcc : ∀ x, c (c x) = x)
     · rw [hτB x hx, hcσ x, hτB (σ x) (hBσ x hx)]
     · have hx' : σ x ∉ B := fun h => hx (hBσ' x h)
       rw [hτ0 x hx, hτ0 (σ x) hx']
-  have hsupp : τ.support = B := by
+  have hsupp : τ.supportFinset = B := by
     ext x
-    rw [Perm.mem_support]
+    rw [Perm.mem_supportFinset_iff]
     constructor
     · intro h
       by_contra hx
@@ -449,9 +449,9 @@ theorem exists_partner_build {c σ : Perm α} (hcc : ∀ x, c (c x) = x)
   omega
 
 theorem exists_partner_swap {c σ : Perm α} (hcc : ∀ x, c (c x) = x) (hσσ : ∀ x, σ (σ x) = x)
-    (hcσ : ∀ x, σ (c x) = c (σ x)) (hsupp : 12 ≤ c.support.card) (h8 : 8 ∣ σ.support.card) :
+    (hcσ : ∀ x, σ (c x) = c (σ x)) (hsupp : 12 ≤ c.supportFinset.card) (h8 : 8 ∣ σ.supportFinset.card) :
     ∃ τ : Perm α, (∀ x, τ x = x ∨ (c x ≠ x ∧ τ x = c x)) ∧ (∀ x, τ (τ x) = x) ∧
-      (∀ x, σ (τ x) = τ (σ x)) ∧ τ.support.card = 8 ∧ 8 ∣ (σ * τ).support.card ∧
+      (∀ x, σ (τ x) = τ (σ x)) ∧ τ.supportFinset.card = 8 ∧ 8 ∣ (σ * τ).supportFinset.card ∧
       σ * τ ≠ 1 := by
   obtain ⟨⟨p₀, hp₀⟩, -⟩ := cls0_orbit hcc hcσ
   obtain ⟨⟨p₁, hp₁⟩, -⟩ := cls1_orbit hcc hcσ
@@ -460,15 +460,15 @@ theorem exists_partner_swap {c σ : Perm α} (hcc : ∀ x, c (c x) = x) (hσσ :
   have hsuppσ := card_cls_le c σ
   have build : ∀ m₀ m₁ m₂ : ℕ, m₀ ≤ p₀ → m₁ ≤ p₁ → m₂ ≤ q → m₀ + m₁ + 2 * m₂ = 4 →
       ∃ τ : Perm α, (∀ x, τ x = x ∨ (c x ≠ x ∧ τ x = c x)) ∧ (∀ x, τ (τ x) = x) ∧
-        (∀ x, σ (τ x) = τ (σ x)) ∧ τ.support.card = 8 ∧
-        (σ * τ).support.card + 2 * m₁ = σ.support.card + 2 * m₀ :=
+        (∀ x, σ (τ x) = τ (σ x)) ∧ τ.supportFinset.card = 8 ∧
+        (σ * τ).supportFinset.card + 2 * m₁ = σ.supportFinset.card + 2 * m₀ :=
     fun m₀ m₁ m₂ h₀ h₁ h₂ hsum =>
       exists_partner_build hcc hσσ hcσ (by omega) (by omega) (by omega) hsum
   have hne1 : ∀ τ : Perm α, ∀ m₀ m₁ : ℕ,
-      (σ * τ).support.card + 2 * m₁ = σ.support.card + 2 * m₀ →
-      (σ.support.card + 2 * m₀ ≠ 2 * m₁) → σ * τ ≠ 1 := by
+      (σ * τ).supportFinset.card + 2 * m₁ = σ.supportFinset.card + 2 * m₀ →
+      (σ.supportFinset.card + 2 * m₀ ≠ 2 * m₁) → σ * τ ≠ 1 := by
     intro τ m₀ m₁ h hne h1
-    have h0 : (σ * τ).support.card = 0 := by rw [h1]; simp
+    have h0 : (σ * τ).supportFinset.card = 0 := by rw [h1]; simp
     omega
   by_cases A : 4 ≤ p₀
   · obtain ⟨τ, h1, h1', h2, h3, h4⟩ := build 4 0 0 A (Nat.zero_le _) (Nat.zero_le _) rfl
@@ -636,7 +636,7 @@ theorem odd_card_class (n : ℕ) (hn : 2 ≤ n) (c₀ : Perm (Fin n))
   exact hu
 
 theorem exists_hub (n : ℕ) (hn : 2 ≤ n) (S : Subgroup (Perm (Fin n))) (hS : IsPGroup 2 S) :
-    ∃ c : Perm (Fin n), (∀ x, c (c x) = x) ∧ c.support.card = 2 * (n / 2) ∧
+    ∃ c : Perm (Fin n), (∀ x, c (c x) = x) ∧ c.supportFinset.card = 2 * (n / 2) ∧
       ∀ s ∈ S, ∀ x, s (c x) = c (s x) := by
   classical
   obtain ⟨c₀, hc₀⟩ : ∃ c₀ : Perm (Fin n), c₀.cycleType = Multiset.replicate (n / 2) 2 := by
@@ -687,9 +687,9 @@ theorem exists_partner_of_sylow {n : ℕ} (hn : 12 ≤ n) {S : Subgroup (Perm (F
     (hSA : S ≤ alternatingGroup (Fin n)) (hS2 : IsPGroup 2 S)
     (hmax : ∀ S' : Subgroup (Perm (Fin n)), S' ≤ alternatingGroup (Fin n) → IsPGroup 2 S' →
       S ≤ S' → S' = S)
-    {σ : Perm (Fin n)} (hσS : σ ∈ S) (hσ2 : ∀ x, σ (σ x) = x) (h8 : 8 ∣ σ.support.card) :
-    ∃ τ ∈ S, (∀ x, τ (τ x) = x) ∧ (∀ x, σ (τ x) = τ (σ x)) ∧ τ.support.card = 8 ∧
-      8 ∣ (σ * τ).support.card ∧ σ * τ ≠ 1 := by
+    {σ : Perm (Fin n)} (hσS : σ ∈ S) (hσ2 : ∀ x, σ (σ x) = x) (h8 : 8 ∣ σ.supportFinset.card) :
+    ∃ τ ∈ S, (∀ x, τ (τ x) = x) ∧ (∀ x, σ (τ x) = τ (σ x)) ∧ τ.supportFinset.card = 8 ∧
+      8 ∣ (σ * τ).supportFinset.card ∧ σ * τ ≠ 1 := by
   obtain ⟨c, hcc, hcsupp, hSc⟩ := exists_hub n (by omega) S hS2
   have hcσ : ∀ x, σ (c x) = c (σ x) := hSc σ hσS
   obtain ⟨τ, h1, h1', h2, h3, h4, h5⟩ :=

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOKronElts
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClUGraphFix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -150,7 +152,7 @@ theorem ClO.kron_core (hK : ringChar K ≠ 2) {R : GL (Fin (2 * n)) K}
       ∀ i ∈ I₀, ∀ j ∈ I₀, i ≠ j →
         (g'.val.left : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * kronI K n (signMat K {i, j}) =
           kronI K n (signMat K {i, j}) * g'.val.left := by
-  have hodd := ClSp.odd_orderOf_of_mem hRodd hy
+  have hodd := ABGTheoremB.odd_orderOf_of_mem hRodd hy
   have hτm : g'.val.right ^ orderOf (oκ _ g') = 1 := hker.right_pow_eq_one (pow_orderOf_eq_one _)
   have hfix := fun X (hX : X ∈ ⁅isoCent R g.val.left, isoCent R g.val.left⁆) =>
     ClO.cent_fix hK hR hinj hg1 hcd hRodd hRi hRc hy hX

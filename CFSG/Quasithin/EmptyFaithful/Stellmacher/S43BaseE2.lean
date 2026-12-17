@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseF2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,13 +37,13 @@ theorem comm_Vn_inf_le (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 
     {ρ δ : Geo H M} (hρ : vtype ρ = false) (hδ : δ ∈ nbrs ρ) :
     ⁅Vn δ, Qv ρ ⊓ Qv δ⁆ ≤ Yv δ := by
   have hδv : vtype δ = true := vtype_true_of_adj hρ hδ
-  rw [← hs.comm_Vn_Qst hA h26 hδv (nbrs_symm hδ)]
-  exact Subgroup.commutator_mono le_rfl (Qv_inf_Qv_le_Qst hA (nbrs_symm hδ))
+  rw [← hs.comm_Vn_Qst hA h26 hδv (S42B1.nbrs_symm hδ)]
+  exact Subgroup.commutator_mono le_rfl (Qv_inf_Qv_le_Qst hA (S42B1.nbrs_symm hδ))
 
 theorem comm_Vn_Qv_le (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hb : 3 ≤ bMin H M) {ρ δ : Geo H M} (hρ : vtype ρ = false) (hδ : δ ∈ nbrs ρ)
     (hD4 : Nat.card (Vn δ) = 2 ^ 6) : ⁅Vn δ, Qv ρ⁆ ≤ Zv ρ :=
-  (hs.comm_Qv_le_Zv_iff hA h26 hb (vtype_true_of_adj hρ hδ) (nbrs_symm hδ)).mpr hD4
+  (hs.comm_Qv_le_Zv_iff hA h26 hb (vtype_true_of_adj hρ hδ) (S42B1.nbrs_symm hδ)).mpr hD4
 
 theorem Vn_le_Qv_of_nbr (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hb : 3 ≤ bMin H M) {ρ δ : Geo H M} (hρ : vtype ρ = false) (hδ : δ ∈ nbrs ρ) :
@@ -64,7 +66,7 @@ omit [Finite G] in
 theorem relIndex_Zv_Vn (hs : Sit43 α) {ρ δ : Geo H M} (hρ : vtype ρ = false) (hδ : δ ∈ nbrs ρ)
     (hD4 : Nat.card (Vn δ) = 2 ^ 6) : (Zv ρ).relIndex (Vn δ) = 4 := by
   have h1 := Subgroup.relIndex_mul_card (Zv ρ) (Vn δ)
-  rw [inf_eq_left.mpr (Zv_le_Vn (α := ρ) hδ), hs.card_Zv_false hρ, hD4] at h1
+  rw [inf_eq_left.mpr (F53B3.O2.Zv_mu_le_Vn (α := ρ) hδ), hs.card_Zv_false hρ, hD4] at h1
   omega
 
 theorem edge_le_normalizer (hA : F53Amalgam H M S) {ρ δ : Geo H M} :
@@ -98,11 +100,11 @@ theorem faithful (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     have h1 : ⁅v, l⁆ ∈ Zv ρ := ((hC l).mp (hL hl)).2 v (hVW hv)
     have e : l * v * l⁻¹ = ⁅v, l⁆⁻¹ * v := by simp only [commutatorElement_def]; group
     rw [e]
-    exact (Vn δ).mul_mem ((Vn δ).inv_mem (Zv_le_Vn (α := ρ) hδ h1)) hv
+    exact (Vn δ).mul_mem ((Vn δ).inv_mem (F53B3.O2.Zv_mu_le_Vn (α := ρ) hδ h1)) hv
   have hTV : ∀ t ∈ stab ρ ⊓ stab δ, ∀ v ∈ Vn δ, t * v * t⁻¹ ∈ Vn δ := fun t ht v hv =>
     (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Vn δ ht.2) v).mp hv
   have hρV : stab ρ ≤ Subgroup.normalizer (Vn δ : Set G) := by
-    refine le_normalizer_of_conj_mem fun y hy v hv => ?_
+    refine CFSG.le_normalizer_of_conj fun y hy v hv => ?_
     have hTL : stab ρ ⊓ stab δ ≤ Subgroup.normalizer (Lres ρ : Set G) :=
       inf_le_left.trans (le_normalizer_oTwoRes (stab ρ))
     obtain ⟨a, ha, t, ht, e⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hTL).mp
@@ -115,7 +117,7 @@ theorem faithful (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     ((Vn_le_Qv hs' hδ).trans (pCoreOf_le 2 _))
   have hbot := eq_bot_of_normalizes_both hA (show (graph (H ⊔ M) H M).Adj ρ δ from hδ) hU hρV
     (stab_le_normalizer_Vn δ)
-  exact Zv_ne_bot hA ρ (le_bot_iff.mp (hbot ▸ Zv_le_Vn (α := ρ) hδ))
+  exact Zv_ne_bot hA ρ (le_bot_iff.mp (hbot ▸ F53B3.O2.Zv_mu_le_Vn (α := ρ) hδ))
 
 theorem Wn_eq_iSup_conj (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     {ρ δ : Geo H M} (hρ : vtype ρ = false) (hδ : δ ∈ nbrs ρ) :

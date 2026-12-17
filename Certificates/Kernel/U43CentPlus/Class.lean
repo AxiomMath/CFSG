@@ -2,6 +2,10 @@ module
 
 public import Certificates.Kernel.U43CentPlus.Sound
 public import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -20,21 +24,21 @@ theorem cRec_spec {n w m : ℕ} {Y R : ℕ → ℕ} {N k : ℕ} {E EI : ℕ → 
       ∃ par lab, par < N ∧ lab < k ∧ cDep R par + 1 = cDep R r ∧
         eq3 n w m (Y r) (E lab) (Y par) (EI lab) = true := by
   unfold cRec at hr
-  simp only [CFSG.KS.U43Mod.strictB_eq] at hr
+  simp only [CFSG.KC.C690.gcSB] at hr
   cases hb : Nat.beq (cDep R r) 0
   · right
-    have h := CFSG.KC.EnumSound.bIf_false hb hr
+    have h := CFSG.bif_f hb hr
     obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h
-    rw [blt_iff] at h1 h2
-    have h3' := (CFSG.KC.EnumSound.beq_iff _ _).1 h3
+    rw [CFSG.blt_eq_true] at h1 h2
+    have h3' := (CFSG.nat_beq_iff _ _).1 h3
     have hne : cDep R r ≠ 0 := fun e => by rw [e] at hb; exact absurd hb (by decide)
     refine ⟨_, _, h1, h2, ?_, h4⟩
     change cDep R _ = cDep R r - 1 at h3'
     omega
   · left
-    exact ⟨(CFSG.KC.EnumSound.beq_iff _ _).1 hb, CFSG.KC.EnumSound.bIf_true hb hr⟩
+    exact ⟨(CFSG.nat_beq_iff _ _).1 hb, Raw.bIf_of_true hb hr⟩
 
 theorem cTree_sound {n w : ℕ} {Y R : ℕ → ℕ} {N k : ℕ} {E EI : ℕ → ℕ} {p q : ℕ}
     {G : Subgroup (Equiv.Perm (Fin n))} {e : ℕ → Equiv.Perm (Fin n)} {x y : Equiv.Perm (Fin n)}
@@ -64,23 +68,12 @@ theorem cTree_sound {n w : ℕ} {Y R : ℕ → ℕ} {N k : ℕ} {E EI : ℕ → 
         group
       rwa [e'] at h'
 
-theorem foldr_cnt (p : ℕ → Bool) (l : List ℕ) (s : ℕ) :
-    l.foldr (fun i s => nIf(p i, Nat.succ s, s)) s = s + (l.filter p).length := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.foldr_cons, ih, List.filter_cons]
-    cases h : p a
-    · simp
-    · simp
-      omega
-
 theorem cntN_eq (n : ℕ) (p : ℕ → Bool) : cntN n p = {i | i < n ∧ p i = true}.ncard := by
   unfold cntN
   have h : {i | i < n ∧ p i = true} = ↑((List.range n).filter p).toFinset := by
     ext i
     simp [List.mem_range]
-  rw [PK.foldN_eq, foldr_cnt, h, Set.ncard_coe_finset,
+  rw [PK.foldN_eq, CFSG.foldr_cnt, h, Set.ncard_coe_finset,
     List.toFinset_card_of_nodup (List.nodup_range.filter p)]
   exact Nat.zero_add _
 
@@ -92,7 +85,7 @@ theorem kY_spec : G0 0 < 32 ∧ G0 1 < 4 ∧
     cTree 820 10 (mask 10) YT YR 72 4 ET ETI (QT (G0 0)) (TT (G0 1)) = true ∧
     incK 72 (fun r => bKey (GY r)) = true := by
   have h := kY
-  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, blt_iff, blt_iff] at h
+  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, CFSG.blt_eq_true, CFSG.blt_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
 @[expose] noncomputable def g0 : Equiv.Perm (Fin 820) := QP (G0 0) * TP (G0 1)
@@ -139,7 +132,7 @@ theorem kD_spec : (∀ i < 16, DT i < 128) ∧ incK 16 (fun i => bKey (GC (DT i)
     Nat.beq (cntN 16 (fun i => rootA (GC (DT i)))) 4 = true := by
   have h := kD
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
-  exact ⟨fun i hi => blt_iff.1 (allN_spec h.1.1.1 i hi), h.1.1.2, allN_spec h.1.2, h.2⟩
+  exact ⟨fun i hi => CFSG.blt_eq_true.1 (allN_spec h.1.1.1 i hi), h.1.1.2, allN_spec h.1.2, h.2⟩
 
 theorem DE_comm {i : ℕ} (hi : i < 16) :
     CE (DT i) * g0 = g0 * CE (DT i) :=
@@ -197,9 +190,9 @@ theorem CE_conj_g0
   have e : Nat.add (Nat.mul 32 (Nat.succ (c / 32 - 1))) (c % 32) = c := by
     change 32 * (c / 32 - 1 + 1) + c % 32 = c
     omega
-  rw [CFSG.KS.U43Mod.strictB_eq, e] at h
-  have h := CFSG.KC.EnumSound.bIf_true (rootA_of_sq (GC_eq hc2) hs) h
-  rw [CFSG.KS.U43Mod.strictB_eq, bAnd_iff, blt_iff] at h
+  rw [CFSG.KC.C690.gcSB, e] at h
+  have h := Raw.bIf_of_true (rootA_of_sq (GC_eq hc2) hs) h
+  rw [CFSG.KC.C690.gcSB, bAnd_iff, CFSG.blt_eq_true] at h
   obtain ⟨hr, hb⟩ := h
   obtain ⟨x, hx, hY⟩ := conj_g0 (RI (Nat.add (Nat.mul 32 (c / 32 - 1)) (c % 32)))
   refine ⟨x, hx, eq_of_baseEq (CE_mem hc2)

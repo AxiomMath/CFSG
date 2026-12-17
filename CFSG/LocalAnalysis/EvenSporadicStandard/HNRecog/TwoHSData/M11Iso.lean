@@ -27,13 +27,13 @@ theorem nonempty_mulEquiv_native_m11 {X : Type*} [Group X] {α β : X}
     rcases Set.mem_insert_iff.1 hx with rfl | hx
     · refine ⟨CFSG.Sporadic.Bridge.presGen _ 0, ?_⟩
       rw [hφ, CFSG.Sporadic.Bridge.presHom_presGen _ img hrel
-        (by rw [CFSG.Sporadic.Bridge.M11.generatorCount_eq]; decide)]
+        (by rw [TauCeti.Sporadic.m11Presentation_generatorCount]; decide)]
       simp [himg]
     · rw [Set.mem_singleton_iff] at hx
       subst hx
       refine ⟨CFSG.Sporadic.Bridge.presGen _ 1, ?_⟩
       rw [hφ, CFSG.Sporadic.Bridge.presHom_presGen _ img hrel
-        (by rw [CFSG.Sporadic.Bridge.M11.generatorCount_eq]; decide)]
+        (by rw [TauCeti.Sporadic.m11Presentation_generatorCount]; decide)]
       simp [himg]
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.nonempty_mulEquiv_of_surjective φ hsurj hcardP hcard.ge
   obtain ⟨e'⟩ := CFSG.Sporadic.Bridge.M11.nonempty_mulEquiv

@@ -76,7 +76,7 @@ theorem f4_pairs_inner
         ((f4PairWordsInner s i).foldl (fun v j => reflect .F4 j v) (f4Weight s)) := by
     intro i
     rw [mul_smul, hstep i]
-    exact CFSG.StandardType.TableBExcTwoFusion.list_map_rootReflection_prod_smul
+    exact GLTheoremA.KD264Lie.X1F4Conj.prod_map_rootReflection_smul
       (L.map (orbitCertRoot .F4)) (fun β hβ => f4DescCandidates_isRoot hL β hβ) _
   refine ⟨w, ?_⟩
   have hfun : Sum.elim (fun i => w i • f4Weight s)
@@ -122,7 +122,7 @@ theorem f4_pairs_outer
         ((f4PairWords s i).foldl (fun v j => reflect .F4 j v) (f4Weight s)) := by
     intro i
     rw [mul_smul, hstep i]
-    exact CFSG.StandardType.TableBExcTwoFusion.list_map_rootReflection_prod_smul F hF _
+    exact GLTheoremA.KD264Lie.X1F4Conj.prod_map_rootReflection_smul F hF _
   refine ⟨w, ?_⟩
   change Function.Injective (Sum.elim (fun i => w i • f4Weight s)
     (fun i => (reflectionWordProd F * w i) • f4Weight s))

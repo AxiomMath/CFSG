@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151T0
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -11,30 +13,18 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem s151t_conjSub_commutator (g : G) (A B : Subgroup G) :
-    B6.conjSub g ⁅A, B⁆ = ⁅B6.conjSub g A, B6.conjSub g B⁆ :=
-  Subgroup.map_commutator A B (MulAut.conj g).toMonoidHom
-
 theorem s151t_conjSub_perf {g : G} {A : Subgroup G} (h : ⁅A, A⁆ = A) :
     ⁅B6.conjSub g A, B6.conjSub g A⁆ = B6.conjSub g A := by
-  rw [← s151t_conjSub_commutator, h]
-
-theorem s151t_mem_normalizer_of_conjSub {g : G} {X : Subgroup G} (h : B6.conjSub g X = X) :
-    g ∈ Subgroup.normalizer (X : Set G) := A38.map_conj_eq_iff.mp h
+  rw [← B6conjSub_commutator, h]
 
 theorem s151t_conjSub_sup (g : G) (A B : Subgroup G) :
     B6.conjSub g (A ⊔ B) = B6.conjSub g A ⊔ B6.conjSub g B :=
   (B6.conjSub g).map_sup A B
 
-theorem s151t_mem_normalizer_sup {g : G} {A B : Subgroup G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) : g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply s151t_mem_normalizer_of_conjSub
-  rw [s151t_conjSub_sup, B6.conjSub_eq_self hA, B6.conjSub_eq_self hB]
-
 theorem s151t_isPGroup_sup_of_commute {A B : Subgroup G} (hA : IsPGroup 2 ↥A) (hB : IsPGroup 2 ↥B)
     (hc : B ≤ Subgroup.centralizer (A : Set G)) : IsPGroup 2 ↥(A ⊔ B) := by
   rintro ⟨x, hx⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := zb_mem_sup (P := A) (S := B) (hc.trans (Subgroup.centralizer_le_normalizer _)) hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer (N := A) (H := B) (hc.trans (Subgroup.centralizer_le_normalizer _)) hx
   obtain ⟨i, hi⟩ := hA ⟨a, ha⟩
   obtain ⟨j, hj⟩ := hB ⟨b, hb⟩
   have ha' : a ^ 2 ^ i = 1 := by simpa using congrArg Subtype.val hi
@@ -134,7 +124,7 @@ theorem S_le_normalizer_sup {A : Subgroup G}
   have hA' := c.SH_normalizes_conj hA
   have hSH : S ⊓ Subgroup.normalizer (L : Set G) ≤
       Subgroup.normalizer ((A ⊔ B6.conjSub s A : Subgroup G) : Set G) := fun h hh =>
-    s151t_mem_normalizer_sup (hA hh) (hA' hh)
+    b5_mem_normalizer_sup (hA hh) (hA' hh)
   have hs : s ∈ Subgroup.normalizer ((A ⊔ B6.conjSub s A : Subgroup G) : Set G) := by
     apply s151t_mem_normalizer_of_conjSub
     rw [s151t_conjSub_sup, c.conjSub_sq hA, sup_comm]
@@ -155,7 +145,7 @@ theorem N_le_normalizer_P [Finite G] :
 
 theorem mem_N [Finite G] {x : G} (hx : x ∈ P ⊔ B6.conjSub s P) :
     ∃ p ∈ P, ∃ p' ∈ B6.conjSub s P, x = p * p' :=
-  zb_mem_sup (c.P'_le_centralizer.trans (Subgroup.centralizer_le_normalizer _)) hx
+  SBd8.mem_sup_of_le_normalizer (c.P'_le_centralizer.trans (Subgroup.centralizer_le_normalizer _)) hx
 
 theorem H_eq : P ⊔ S = (P ⊔ B6.conjSub s P) ⊔ S := by
   apply le_antisymm
@@ -170,7 +160,7 @@ theorem H_eq : P ⊔ S = (P ⊔ B6.conjSub s P) ⊔ S := by
 
 theorem mem_H {x : G} (hx : x ∈ P ⊔ S) : ∃ n ∈ P ⊔ B6.conjSub s P, ∃ t ∈ S, x = n * t := by
   rw [c.H_eq] at hx
-  exact zb_mem_sup c.S_le_normalizer_N hx
+  exact SBd8.mem_sup_of_le_normalizer c.S_le_normalizer_N hx
 
 theorem two_pow : ∀ x ∈ P ⊔ S, ∃ k : ℕ, x ^ 2 ^ k ∈ P ⊔ B6.conjSub s P := by
   intro x hx
@@ -221,7 +211,7 @@ theorem charTwo [Finite G] : CharTwo (P ⊔ S) := by
   have hHN : H ≤ Subgroup.normalizer ((R ⊔ R' : Subgroup G) : Set G) := by
     refine sup_le ?_ (c.S_le_normalizer_sup hSHR)
     intro p hp
-    exact s151t_mem_normalizer_sup
+    exact b5_mem_normalizer_sup
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L (c.par.le hp))
       ((hPCR' hp |> Subgroup.centralizer_le_normalizer _))
   have hQO : R ⊔ R' ≤ pCoreOf 2 H :=

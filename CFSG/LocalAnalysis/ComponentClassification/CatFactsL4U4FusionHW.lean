@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerHW
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Fusion
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -65,7 +68,7 @@ theorem exists_orderOf_eq_comm_of_isPGroup' (hKa : conjugate h.K h.a = h.K) {A :
   have hAN : ∀ t ∈ A, ∀ n ∈ N, t * n * t⁻¹ ∈ N := by
     intro t ht n hn
     rw [hN, Subgroup.mem_inf] at hn ⊢
-    have h1 := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.J
+    have h1 := normalizer_le_normalizer_map_characteristic h.J
       (pPrimeCore 2 ↥h.J) (hAnJ t ht)
     exact ⟨(mem_normalizer_iff.mp h1 n).mp hn.1,
       mul_mem (mul_mem (hAK ht) hn.2) (inv_mem (hAK ht))⟩
@@ -131,7 +134,7 @@ theorem exists_orderOf_eq_comm_of_isPGroup' (hKa : conjugate h.K h.a = h.K) {A :
     rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
     obtain ⟨hmK, hmJ⟩ := hm
     refine ⟨?_, mul_mem (mul_mem (hJBJ t.2) hmJ) (inv_mem (hJBJ t.2))⟩
-    have h1 := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.K
+    have h1 := normalizer_le_normalizer_map_characteristic h.K
       (pPrimeCore 2 ↥h.K) (le_normalizer (hJBK t.2))
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact (mem_normalizer_iff.mp h1 _).mp hmK
@@ -215,7 +218,7 @@ theorem cfRow516InnerFusionHW : CFRow516InnerFusionHW := by
     have : (⟨a₁, ha₁K⟩ : h.K) * ⟨a₁, ha₁K⟩ = 1 := Subtype.ext ha₁2'
     rw [this, QuotientGroup.mk_one]
   have hzbarJ : zbar ∈ imJB h := ⟨⟨z, hzK⟩, Subgroup.mem_subgroupOf.2 hzJB, rfl⟩
-  have hJs : IsSimpleGroup (OddBar h.J) := isSimpleGroup_of_lieModel_psl_two hJ
+  have hJs : IsSimpleGroup (OddBar h.J) := Blueprint.LieModel.isSimpleGroup_psl_two hJ
   have hJ2 : Even (Nat.card (OddBar h.J)) := by
     set zJ : OddBar h.J := QuotientGroup.mk ⟨z, hzJ⟩ with hzJdef
     have hzJ1 : zJ ≠ 1 := by

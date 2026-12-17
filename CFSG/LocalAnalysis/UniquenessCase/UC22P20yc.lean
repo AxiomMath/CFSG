@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20y
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20ya
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20yb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -79,11 +80,6 @@ theorem uc22pwr_exists_of_mem_sylowBar (D : Data G) {L : Subgroup G} (hL : L ∈
   obtain ⟨a, ha, rfl⟩ := uc22pwrBar_surj L u
   exact ⟨a, (uc22pwrBar_mem_sylowBar_iff D hL ha).1 hu, rfl⟩
 
-theorem uc22pwr_isMulCommutative {X : Type*} [Group X] {H : Subgroup X}
-    (h : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) : IsMulCommutative H :=
-  Subgroup.le_centralizer_iff_isMulCommutative.1 fun x hx =>
-    Subgroup.mem_centralizer_iff.2 fun y hy => h y hy x hx
-
 structure UC22pwrLift (L : Subgroup G) (F : Subgroup (Bar2 L)) (A : Subgroup G) : Prop where
   le : A ≤ L
   maps : ∀ a ∈ A, uc22pwrBar L a ∈ F
@@ -112,7 +108,7 @@ theorem UC22pwrLift.card_eq {L : Subgroup G} {F : Subgroup (Bar2 L)} {A : Subgro
 omit [Finite G] in
 theorem UC22pwrLift.isMulCommutative {L : Subgroup G} {F : Subgroup (Bar2 L)} {A : Subgroup G}
     (h : UC22pwrLift L F A) [hF : IsMulCommutative F] : IsMulCommutative A := by
-  refine uc22pwr_isMulCommutative fun x hx y hy => ?_
+  refine isMulCommutative_of_comm fun x hx y hy => ?_
   refine h.inj _ (A.mul_mem hx hy) _ (A.mul_mem hy hx) ?_
   rw [uc22pwrBar_mul (h.le hx) (h.le hy), uc22pwrBar_mul (h.le hy) (h.le hx)]
   exact setLike_mul_comm (s := F) (h.maps x hx) (h.maps y hy)
@@ -520,9 +516,9 @@ theorem uc22pw_lift_sel (D : Data G) (hB : ListBNonabelian) (h1930 : H1930 D) {L
   have hE₀U := hE₀E.trans hEU
   have hBU := hBE.trans hEU
   have hCU := hCE.trans hEU
-  have hE₀ab : IsMulCommutative ↥(Bb ⊔ Cb) := uc22pwr_isMulCommutative fun x hx y hy =>
+  have hE₀ab : IsMulCommutative ↥(Bb ⊔ Cb) := isMulCommutative_of_comm fun x hx y hy =>
     setLike_mul_comm (s := E) (hE₀E hx) (hE₀E hy)
-  have hCab : IsMulCommutative ↥Cb := uc22pwr_isMulCommutative fun x hx y hy =>
+  have hCab : IsMulCommutative ↥Cb := isMulCommutative_of_comm fun x hx y hy =>
     setLike_mul_comm (s := E) (hCE hx) (hCE hy)
   have hE₀odd : Odd (Nat.card ↥(Bb ⊔ Cb)) := Odd.of_dvd_nat hEodd (Subgroup.card_dvd_of_le hE₀E)
   have hBinv' : ∀ (t : G) (ht : t ∈ normalizer (L : Set G)), t ∈ D.T → ∀ x ∈ Bb,

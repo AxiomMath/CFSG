@@ -29,7 +29,7 @@ theorem r16_13_2_holds (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h111 : 
     · exact hn (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h9)))))
   · by_cases hr : ∃ r : ℕ, 3 < r ∧ Case168_4With D ⊥ V hV L r
     · exact s16c167_false_of_case4_gt3 D hx h61 h111 hM hAE hβ hV hc h12c hr hcomm
-    · exact s16c167_false_of_insp1613U D h61 (B2F.isPGroup_of_isElemAbelian hV)
+    · exact s16c167_false_of_insp1613U D h61 (G92.isPGroup_two_of_elem hV)
         (s15_13A_le_T hc.setting.hyp16.hyp125) h12a (hA hSg V L hV hc hn hcomm hr)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.HN1408.Cent3Inv
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.Facts3
+import CFSG.Certificates.Kernel.LceSP.Base
+import CFSG.Init.Prelude
 
 public section
 
@@ -14,9 +16,6 @@ open CFSG.EvenSporadicStandard.HNRecog CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
 
 noncomputable abbrev vH : Fin 5 → ↥P1408 := ![pA, pZ, pA * pZ, pB, pZ₁]
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 theorem cC_le : cC ≤ P1408 := by
   refine (closure_le _).2 ?_
@@ -50,10 +49,10 @@ theorem repK_parts {RK RT : Nat → Nat} {RW : List (List Nat)} {c : Nat}
     (h : repK RK RT RW c = true) : RK c < 1440 ∧ RT c < 5 ∧ lettersOK (RW.getD c []) = true ∧
       pc (WK (RW.getD c [])) (tgtK (RT c)) = pc (elK (RK c)) (WK (RW.getD c [])) := by
   unfold repK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, d⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, d⟩ := SporSch.Pf.band_t h
   exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b, c, Nat.eq_of_beq_eq_true d⟩
 
 @[expose] noncomputable def elH {k : Nat} (hk : k < 1440) : ↥P1408 := ⟨el k, cC_le (el_mem hk)⟩
@@ -99,9 +98,9 @@ theorem ttK_eq {v : Nat} (hv : v ≠ 0) :
   have e : Nat.beq v 0 = false := Bool.eq_false_iff.2 fun h => hv (Nat.eq_of_beq_eq_true h)
   rw [e]
   change CFSG.KC.Loop.strictN (RT ((v - 1) % 8)) _ = _
-  rw [strictN_eq']
+  rw [Ord.strictN_eqO]
   generalize RT ((v - 1) % 8) = t
-  simp only [nIf_ite, Nat.beq_eq]
+  simp only [nIf_eq, Nat.beq_eq]
   split_ifs <;> omega
 
 omit hC in
@@ -149,7 +148,7 @@ theorem cntN_eq (n : Nat) :
   | succ n ih =>
     have e : cntN R RT (n + 1) = cntN R RT n + ttK RT (R n) := by
       change CFSG.KC.Loop.strictN (cntN R RT n) (fun a => Nat.add a (ttK RT (R n))) = _
-      rw [strictN_eq']
+      rw [Ord.strictN_eqO]
       rfl
     rw [e, ih, Finset.range_add_one, Finset.filter_insert]
     have hle := ttK_le (R n)

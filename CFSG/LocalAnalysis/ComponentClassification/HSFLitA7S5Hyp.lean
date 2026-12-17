@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,24 +42,6 @@ theorem Sec5Hyp.of_sec4 {F : S.Frame} {T₁ : Subgroup X} (h4 : S.Sec4 F T₁) (
 theorem E_y_ne_E_xy : S.E S.y ≠ S.E (S.x * S.y) := fun h =>
   S.not_conj_E_y_E_xy (one_mem _) fun e he => by rw [← h]; simpa using he
 
-omit [Finite X] in
-theorem map_conj_inv {P Q : Subgroup X} {g : X} (h : P.map (MulAut.conj g).toMonoidHom = Q) :
-    Q.map (MulAut.conj g⁻¹).toMonoidHom = P := by
-  rw [← h, Subgroup.map_map]
-  have : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom = MonoidHom.id X := by
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [this, Subgroup.map_id]
-
-omit [Finite X] in
-theorem map_conj_mul (P : Subgroup X) (g h : X) :
-    P.map (MulAut.conj (g * h)).toMonoidHom =
-      (P.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 namespace Sec5Hyp
 
 variable {T₁ : Subgroup X} (H : S.Sec5Hyp T₁)
@@ -87,21 +72,6 @@ theorem map_E (I : S.Inst) {g : X} (hg : g ∈ T₁) :
       S.card_E I.yi_mem I.yi_sq I.yi_not_mem_B]
   exact S.eq_E_of_elem hmap hel' hc16
 
-omit H in
-theorem mem_normalizer_of_map_eq {P : Subgroup X} {g : X}
-    (h : P.map (MulAut.conj g).toMonoidHom = P) : g ∈ normalizer (P : Set X) :=
-  mem_normalizer_of_conj_mem fun e he => by
-    have : g * e * g⁻¹ ∈ P.map (MulAut.conj g).toMonoidHom := ⟨e, he, rfl⟩
-    rwa [h] at this
-
-omit H in
-theorem map_eq_of_mem_normalizer {P : Subgroup X} {g : X} (h : g ∈ normalizer (P : Set X)) :
-    P.map (MulAut.conj g).toMonoidHom = P := by
-  have hle : P.map (MulAut.conj g).toMonoidHom ≤ P := by
-    rintro _ ⟨p, hp, rfl⟩
-    exact (mem_normalizer_iff.mp h p).mp hp
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj g).injective])
-
 theorem swap_of_not_mem {g : X} (hg : g ∈ T₁)
     (hgN : g ∉ normalizer (S.E (S.x * S.y) : Set X)) :
     (S.E (S.x * S.y)).map (MulAut.conj g).toMonoidHom = S.E S.y ∧
@@ -109,7 +79,7 @@ theorem swap_of_not_mem {g : X} (hg : g ∈ T₁)
   have h1 : (S.E (S.x * S.y)).map (MulAut.conj g).toMonoidHom = S.E S.y := by
     rcases H.map_E S.inst₁ hg with h | h
     · exact h
-    · exact absurd (mem_normalizer_of_map_eq h) hgN
+    · exact absurd (LocalAnalysis.SymplecticFourStandard.SixG.mem_normalizer_of_map_eq h) hgN
   refine ⟨h1, ?_⟩
   rcases H.map_E S.inst₂ hg with h | h
   · exfalso
@@ -121,7 +91,7 @@ theorem swap_of_not_mem {g : X} (hg : g ∈ T₁)
 theorem mem_normalizer_E₂ {g : X} (hg : g ∈ T₁)
     (hgN : g ∈ normalizer (S.E (S.x * S.y) : Set X)) : g ∈ normalizer (S.E S.y : Set X) := by
   rcases H.map_E S.inst₂ hg with h | h
-  · exact mem_normalizer_of_map_eq h
+  · exact LocalAnalysis.SymplecticFourStandard.SixG.mem_normalizer_of_map_eq h
   · exfalso
     have h1 : (S.E (S.x * S.y)).map (MulAut.conj g).toMonoidHom = S.E (S.x * S.y) :=
       map_eq_of_mem_normalizer hgN
@@ -155,8 +125,8 @@ theorem mem_or_of_mem {g₀ : X} (hg₀ : g₀ ∈ T₁) (hg₀T : g₀ ∉ S.T�
       hg₀T (mem_inf.mpr ⟨hg₀, h'⟩)
     obtain ⟨h1, -⟩ := H.swap_of_not_mem hh hN
     obtain ⟨g1, -⟩ := H.swap_of_not_mem hg₀ hg₀N
-    refine mem_inf.mpr ⟨mul_mem (inv_mem hg₀) hh, mem_normalizer_of_map_eq ?_⟩
-    rw [map_conj_mul, h1, map_conj_inv g1]
+    refine mem_inf.mpr ⟨mul_mem (inv_mem hg₀) hh, LocalAnalysis.SymplecticFourStandard.SixG.mem_normalizer_of_map_eq ?_⟩
+    rw [conj_map_mul, h1, map_conj_inv g1]
 
 theorem conj_mem_T₂of {g h : X} (hg : g ∈ T₁) (hh : h ∈ S.T₂of T₁) :
     g * h * g⁻¹ ∈ S.T₂of T₁ := by
@@ -166,13 +136,13 @@ theorem conj_mem_T₂of {g h : X} (hg : g ∈ T₁) (hh : h ∈ S.T₂of T₁) :
   · exact mul_mem (mul_mem hgN hhN) (inv_mem hgN)
   · obtain ⟨h1, h2⟩ := H.swap_of_not_mem hg hgN
     have hhN₂ := H.mem_normalizer_E₂ hhT hhN
-    refine mem_normalizer_of_map_eq ?_
-    rw [map_conj_mul, map_conj_mul, map_conj_inv h2, map_eq_of_mem_normalizer hhN₂, h2]
+    refine LocalAnalysis.SymplecticFourStandard.SixG.mem_normalizer_of_map_eq ?_
+    rw [conj_map_mul, conj_map_mul, map_conj_inv h2, map_eq_of_mem_normalizer hhN₂, h2]
 
 theorem card_T₁_eq : Nat.card T₁ = 2 * Nat.card (S.T₂of T₁) := by
   obtain ⟨g₀, hg₀, hg₀T, -⟩ := H.exists_g₀
   have hN : g₀ ∈ normalizer (S.T₂of T₁ : Set X) :=
-    mem_normalizer_of_conj_mem fun h hh => H.conj_mem_T₂of hg₀ hh
+    mem_normalizer_of_forall fun h hh => H.conj_mem_T₂of hg₀ hh
   have hsq : g₀ ^ 2 ∈ S.T₂of T₁ := by
     rcases H.mem_or_of_mem hg₀ hg₀T (pow_mem hg₀ 2) with h | h
     · exact h

@@ -217,7 +217,7 @@ theorem exists_smul_of_not_le {w u x x' : CosetGeom (A ⊔ B) A B}
     (hx' : (graph (A ⊔ B) A B).Adj w x') (hux : u ≠ x) (hux' : u ≠ x') (hxx' : x ≠ x')
     {H : Subgroup D} (hHw : H ≤ stab w) (hHu : H ≤ stab u) (hH : ¬ H ≤ ballStab 1 w) :
     ∃ k : ↥(A ⊔ B), (k : D) ∈ H ∧ k • x = x' := by
-  obtain ⟨t, htH, htn⟩ := IsConcreteLE.not_le_iff_exists.mp hH
+  obtain ⟨t, htH, htn⟩ := not_le_iff_exists_mem_notMem.mp hH
   have htG : t ∈ A ⊔ B := stab_le w (hHw htH)
   refine ⟨⟨t, htG⟩, htH, ?_⟩
   have hkw : (⟨t, htG⟩ : ↥(A ⊔ B)) • w = w := smul_eq_of_mem_stab (hHw htH)

@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4X
 import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
 public import CFSG.ClassicalInvolution.Asc77.AscT7MJ
 public import CFSG.ClassicalInvolution.Asc77.AscT7MK
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -23,7 +24,7 @@ theorem centre_trivial : ∀ p : projectiveSL 4 F, (∀ q, p * q = q * p) → p 
   intro p hp
   have : p ∈ Subgroup.center (projectiveSL 4 F) :=
     Subgroup.mem_center_iff.mpr fun q => (hp q).symm
-  rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)] at this
+  rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)] at this
   exact Subgroup.mem_bot.mp this
 
 theorem proj_zneg : proj 4 F (zneg F) = 1 := by

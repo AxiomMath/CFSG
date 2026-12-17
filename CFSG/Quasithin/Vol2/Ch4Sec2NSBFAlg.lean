@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBFLemA
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBFLemB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -166,16 +169,6 @@ structure GoodChoice (e : Fin n → ZMod 2) (a : (Fin j → ZMod 2) → (Fin n �
   a_ne : ∀ x, x ≠ 0 → a x ≠ 0
   hθ : ∀ u ∈ F.Ue e, ∀ x, x ≠ 0 → F.T (tens u x) = tens (a x) (θ₀ u x)
 
-theorem vec_add_self_nsbfa {k : ℕ} (x : Fin k → ZMod 2) : x + x = 0 := by
-  funext i
-  have h : ∀ c : ZMod 2, c + c = 0 := by decide
-  exact h _
-
-theorem vec_neg_self_nsbfa {k : ℕ} (x : Fin k → ZMod 2) : -x = x := by
-  funext i
-  have h : ∀ c : ZMod 2, -c = c := by decide
-  exact h _
-
 theorem exists_goodChoice (hj : 3 ≤ j) (hn : n ≤ 5) {e u₀ : Fin n → ZMod 2} (hu₀ : u₀ ∈ F.Ue e)
     (hne : u₀ ≠ 0) : ∃ a θ₀, F.GoodChoice e a θ₀ := by
   have h1 : ∀ x : Fin j → ZMod 2, ∃ a : Fin n → ZMod 2,
@@ -295,7 +288,7 @@ theorem flip_structure (F : FlipHyp j n) (hj : 3 ≤ j) (hn : n ≤ 5) :
     · simp [ι₀, h2]
     by_cases h12 : x₁ = x₂
     · subst h12
-      simp [ι₀, h1, vec_add_self_nsbfa]
+      simp [ι₀, h1, inv_add_self_fin]
     · have h3 : x₁ + x₂ ≠ 0 := by
         intro h
         apply h12

@@ -52,7 +52,7 @@ private theorem conj_eq_self_POmegaPlus
     ∀ k, t * ψ k * t⁻¹ = ψ k := by
   have hn : 3 ≤ n := by omega
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hker hstd hID hKC1 hKC2 hKC2' htN
   have hcen := RootCentOmega.center_spinGroup_quadPlus_eq_bot_charTwo (K := GaloisField 2 f) hn
   have hψ : Function.Injective ψ := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 
 public section
 
@@ -44,16 +45,8 @@ theorem exists_comp_eq_of_ker_le {f g : Y →ₗ[ZMod 2] Y} (h : LinearMap.ker f
     ext
     rw [LinearMap.quotKerEquivRange_apply_mk]
   rw [e]
-  simp only [h₀, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, e2,
+  simp only [h₀, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, e2,
     Submodule.liftQ_apply]
-
-theorem orthogonal_sup_eq (b : LinearMap.BilinForm (ZMod 2) Y) (Z₁ Z₂ : Submodule (ZMod 2) Y) :
-    b.orthogonal (Z₁ ⊔ Z₂) = b.orthogonal Z₁ ⊓ b.orthogonal Z₂ := by
-  refine le_antisymm (le_inf (LinearMap.BilinForm.orthogonal_le le_sup_left)
-    (LinearMap.BilinForm.orthogonal_le le_sup_right)) ?_
-  rintro m ⟨h₁, h₂⟩ n hn
-  obtain ⟨n₁, hn₁, n₂, hn₂, rfl⟩ := Submodule.mem_sup.mp hn
-  rw [LinearMap.BilinForm.add_left, h₁ n₁ hn₁, h₂ n₂ hn₂, add_zero]
 
 section Main
 

@@ -7,6 +7,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Setting
 public import CFSG.LocalAnalysis.SteinbergBKOrderTwoCentralizerStandard
 public import CFSG.Open.GeneralizedFittingSelfCentralizingMilestoneDefs
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -46,16 +49,11 @@ section Lift
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem commutator_self_le (H : Subgroup X) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.mpr fun g₁ h₁ g₂ h₂ => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
-
 theorem perfect_commutator_of_central (π : X →* Y) (hcent : ∀ n ∈ π.ker, ∀ x : X, n * x = x * n)
     {P : Subgroup X} (hPerf : ⁅P.map π, P.map π⁆ = P.map π) :
     ⁅⁅P, P⁆, ⁅P, P⁆⁆ = ⁅P, P⁆ ∧ (⁅P, P⁆).map π = P.map π := by
   have hmap : (⁅P, P⁆).map π = P.map π := by rw [map_commutator, hPerf]
-  refine ⟨le_antisymm (commutator_self_le _) ?_, hmap⟩
+  refine ⟨le_antisymm (sd_commutator_self_le _) ?_, hmap⟩
   have hdec : ∀ p ∈ P, ∃ m ∈ ⁅P, P⁆, ∃ n ∈ π.ker, p = m * n := by
     intro p hp
     obtain ⟨m, hm, hmp⟩ : π p ∈ (⁅P, P⁆).map π := hmap ▸ mem_map_of_mem π hp
@@ -65,7 +63,7 @@ theorem perfect_commutator_of_central (π : X →* Y) (hcent : ∀ n ∈ π.ker,
   intro p hp q hq
   obtain ⟨m, hm, n, hn, rfl⟩ := hdec p hp
   obtain ⟨m', hm', n', hn', rfl⟩ := hdec q hq
-  rw [Data.Hyp.commutatorElement_mul_mul_eq (hcent n hn m') (hcent n hn n') (hcent n' hn' m)]
+  rw [commutator_mul_commuting (hcent n hn m') (hcent n hn n') (hcent n' hn' m)]
   exact commutator_mem_commutator hm hm'
 
 end Lift
@@ -195,7 +193,7 @@ theorem exists_standard_of_gomiOneP {a : G} (ha : orderOf a = 2) (h1P : GomiOneP
   let eL : L' ≃* E :=
     (M.equivMapOfInjective X.subtype X.subtype_injective).symm.trans
       (MulEquiv.ofBijective η hηbij)
-  have hLm : LieModel L' .PSp 2 2 2 := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eL.symm hEm
+  have hLm : LieModel L' .PSp 2 2 2 := LieModel.of_mulEquiv eL.symm hEm
   have hLs : IsSimpleGroup L' := isSimpleGroup_of_lieModel_PSp hLm
   have : Group.IsPerfect E := CFSG.ComponentClassification.Layer.perfect (CBar a)
   have hLperf : Group.IsPerfect L' :=
@@ -267,7 +265,7 @@ theorem exists_standard_of_gomiOneP {a : G} (ha : orderOf a = 2) (h1P : GomiOneP
         have := congrArg (fun z : S => ((z : Q) : G)) hk
         simpa using this
       have h1 := eq_one_of_pow_two_pow π hk'
-        (CFSG.LocalAnalysis.EvenBN.Common.odd_card_standardComponentOddCore (CBar a)) hπO
+        (GMSK.odd_card_standardComponentOddCore (CBar a)) hπO
       rw [← MonoidHom.mem_ker, hkerN] at h1
       exact h1
     · intro z hz

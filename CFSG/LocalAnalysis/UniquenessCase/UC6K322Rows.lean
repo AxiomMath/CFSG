@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K322Lin
 public import CFSG.RankThree.PartOne.KF.F1322OmegaSeven
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -100,15 +102,6 @@ theorem p_dvd_card_psl2 : p ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (F
   have h := orderOf_dvd_natCard (π u)
   rwa [hord] at h
 
-theorem p_dvd_card_omegaGL (hp5 : 5 ≤ p) {M : Matrix (Fin 3) (Fin 3) (ZMod p)} (hMt : Mᵀ = M)
-    (hdet : M.det ≠ 0) : p ∣ Nat.card (omegaGL M) := by
-  obtain ⟨e⟩ := CFSG.RankThree.PartOne.KF1322.nonempty_omegaGL_equiv_psl2 hp5 hMt hdet
-  rw [Nat.card_congr e.toEquiv]
-  exact p_dvd_card_psl2
-
-theorem alt5_sq_of_pow_four : ∀ σ : alternatingGroup (Fin 5), σ ^ 4 = 1 → σ ^ 2 = 1 := by
-  decide +kernel
-
 theorem central_sq_of_alt5 {X : Type*} [Group X] {G H : Subgroup X} (hHG : H ≤ G)
     (e : H ≃* alternatingGroup (Fin 5))
     (hprod : ∀ g ∈ G, ∃ h ∈ H, ∃ z ∈ G, (∀ y ∈ G, z * y = y * z) ∧ g = h * z)
@@ -132,79 +125,13 @@ theorem central_sq_of_alt5 {X : Type*} [Group X] {G H : Subgroup X} (hHG : H ≤
   have h21 : h ^ 2 = 1 := by
     have h1 : (⟨h, hH⟩ : H) ^ 4 = 1 := Subtype.ext (by
       rw [SubmonoidClass.coe_pow, OneMemClass.coe_one]; exact h41)
-    have h2 := alt5_sq_of_pow_four (e ⟨h, hH⟩) (by rw [← map_pow, h1, map_one])
+    have h2 := sq_eq_one_of_pow_four_alternating_five (e ⟨h, hH⟩) (by rw [← map_pow, h1, map_one])
     rw [← map_pow, MulEquiv.map_eq_one_iff] at h2
     have := congrArg Subtype.val h2
     rwa [SubmonoidClass.coe_pow, OneMemClass.coe_one] at this
   intro y hy
   rw [hhz.mul_pow, h21, one_mul]
   exact hzc' 2 y hy
-
-theorem isQuasisimple_of_simple_k322 {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X := by
-  obtain ⟨a, b, hab⟩ := hnab
-  have hZ : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exact absurd (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a) hab
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      apply hab
-      have hm : ⁅a, b⁆ ∈ commutator X :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-      exact hm
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans
-      QuotientGroup.quotientBot).isSimpleGroup
-
-theorem not_comm_of_isQuasisimple_k322 {X : Type*} [Group X] (hq : CFSG.Open.IsQuasisimple X) :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc : commutator X = ⊥ := by
-    rw [eq_bot_iff, commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact h a b
-  have hone : ∀ a : X, a = 1 := fun a => by
-    have ha : a ∈ commutator X := hq.1 ▸ Subgroup.mem_top a
-    rw [hc, Subgroup.mem_bot] at ha
-    exact ha
-  have := hq.2
-  obtain ⟨u, v, huv⟩ := (IsSimpleGroup.toNontrivial : Nontrivial (X ⧸ Subgroup.center X))
-  apply huv
-  obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective u
-  obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective v
-  rw [hone u, hone v]
-
-theorem map_center_k322 {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact Subgroup.mem_center_iff.2 fun g => by
-      obtain ⟨g, rfl⟩ := e.surjective g
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx g]
-  · intro hy
-    refine ⟨e.symm y, Subgroup.mem_center_iff.2 fun g => ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, Subgroup.mem_center_iff.1 hy]
-
-theorem isQuasisimple_of_mulEquiv_k322 {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hB : CFSG.Open.IsQuasisimple B) : CFSG.Open.IsQuasisimple A := by
-  have hcen := map_center_k322 e
-  refine ⟨?_, ?_⟩
-  · have hmap : (commutator A).map e.toMonoidHom = ⊤ := by
-      rw [commutator_def, Subgroup.map_commutator,
-        Subgroup.map_top_of_surjective _ e.surjective, ← commutator_def]
-      exact hB.1
-    have := congrArg (Subgroup.comap e.toMonoidHom) hmap
-    rwa [Subgroup.comap_map_eq_self_of_injective e.injective, Subgroup.comap_top] at this
-  · have := hB.2
-    exact (QuotientGroup.congr _ _ e hcen).isSimpleGroup
 
 theorem genFittingLayer_eq {G H : Subgroup (GL (Fin 3) (ZMod p))} (hHG : H ≤ G)
     (hnorm : ∀ g ∈ G, ∀ x ∈ H, g * x * g⁻¹ ∈ H) (hq : CFSG.Open.IsQuasisimple ↥H)
@@ -213,7 +140,7 @@ theorem genFittingLayer_eq {G H : Subgroup (GL (Fin 3) (ZMod p))} (hHG : H ≤ G
   have hH'n : H'.Normal := ⟨fun n hn g =>
     Subgroup.mem_subgroupOf.2 (hnorm g g.2 n (Subgroup.mem_subgroupOf.1 hn))⟩
   have hq' : CFSG.Open.IsQuasisimple ↥H' :=
-    isQuasisimple_of_mulEquiv_k322 (Subgroup.subgroupOfEquivOfLe hHG) hq
+    Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hHG) hq
   have hcomp : IsComponentOf H' ⊤ :=
     ⟨le_top, IsSubnormal.step le_top inferInstance (IsSubnormal.refl ⊤), hq'⟩
   have hs : ∀ M : Matrix (Fin 3) (Fin 3) (ZMod p),
@@ -223,7 +150,7 @@ theorem genFittingLayer_eq {G H : Subgroup (GL (Fin 3) (ZMod p))} (hHG : H ≤ G
       hs | ⟨hcyc, -⟩
     · exact hs
     · exfalso
-      obtain ⟨a, b, hab⟩ := not_comm_of_isQuasisimple_k322 hq
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hq
       exact hab (hcyc.isMulCommutative.is_comm.comm a b)
   have hle : ∀ L : Subgroup ↥G, IsComponentOf L ⊤ → L = H' := by
     intro L hL
@@ -242,7 +169,7 @@ theorem genFittingLayer_eq {G H : Subgroup (GL (Fin 3) (ZMod p))} (hHG : H ≤ G
         Matrix (Fin 3) (Fin 3) (ZMod p))) hm
       simp only [Subgroup.coe_mul, Units.val_mul] at h2
       exact h2.symm
-    obtain ⟨a, b, hab⟩ := not_comm_of_isQuasisimple_k322 hL.2.2
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hL.2.2
     apply hab
     obtain ⟨c₁, hc₁⟩ := hsc a a.2
     obtain ⟨c₂, hc₂⟩ := hsc b b.2

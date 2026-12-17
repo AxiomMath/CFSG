@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQBlockOriginalRadical
 public import CFSG.Quasithin.SteinbergCDSupplementCentralizerCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -45,7 +46,7 @@ theorem radical_centralizer_eq_two_core {B : Type*} [Group B] [Finite B] (L : Su
     rw [hN]
     refine ⟨fun n hn g => ?_⟩
     have hchar := (CFSG.QuasithinUnique.Setup.Offender.solvableRadical_characterization L).1
-    have h1 := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.solvableRadical L) (show g ∈ normalizer (L : Set B) by
         rw [normalizer_eq_top_iff.mpr inferInstance]
         exact mem_top g)
@@ -57,7 +58,7 @@ theorem radical_centralizer_eq_two_core {B : Type*} [Group B] [Finite B] (L : Su
   have hcore : CFSG.pCore 2 (L ⧸ N.subgroupOf L) = ⊥ := by
     let e : (L ⧸ N.subgroupOf L) ≃* (L ⧸ CFSG.solvableRadical L) :=
       QuotientGroup.quotientMulEquivOfEq hNsub
-    have h1 := CFSG.LieType.SteinbergBR.pCore_map_equiv 2 e
+    have h1 := pCore_map_iso 2 e
     rw [pCore_eq_bot_of_simple_nonabelian hnab] at h1
     exact (map_eq_bot_iff_of_injective _ e.injective).mp h1
   have hsec : centralizerSection (T : Subgroup B) L N = R := by
@@ -172,7 +173,7 @@ theorem original_A_map {T L R : Subgroup G} {R' : Subgroup ↥(L ⊔ T)}
     (hR' : R'.map (L ⊔ T).subtype = R) :
     (L.subgroupOf (L ⊔ T) ⊓ normalizer (R' : Set ↥(L ⊔ T))).map (L ⊔ T).subtype =
       L ⊓ normalizer (R : Set G) := by
-  rw [map_inf_eq _ _ _ (L ⊔ T).subtype_injective, map_subtype_normalizer_eq, hR',
+  rw [map_inf_eq _ _ _ (L ⊔ T).subtype_injective, subgroup_normalizer_map, hR',
     map_subgroupOf_eq_of_le le_sup_left, ← inf_assoc, inf_eq_left.mpr (le_sup_left : L ≤ L ⊔ T)]
 
 theorem original_K_map [Finite G] {T L R : Subgroup G}
@@ -194,7 +195,7 @@ theorem map_inSubgroup_pCore {B : Subgroup G} (X : Subgroup B) (p : ℕ) :
     rfl
   unfold inSubgroup pCoreOf
   rw [Subgroup.map_map, ← he, ← Subgroup.map_map,
-    CFSG.LieType.SteinbergBR.pCore_map_equiv]
+    pCore_map_iso]
 
 end Setting
 
@@ -223,7 +224,7 @@ theorem original_radical_normalizer_centralizer_is_two_core {T L M : Subgroup G}
   have e1 := congrArg (Subgroup.map (L ⊔ T).subtype) h1
   rw [hRmap, map_inSubgroup_pCore, Subgroup.map_sup, hKmap, hT'map] at e1
   have e2 := congrArg (Subgroup.map (L ⊔ T).subtype) h2
-  rw [map_inSubgroup_pCore, map_subtype_normalizer_eq, hRmap] at e2
+  rw [map_inSubgroup_pCore, subgroup_normalizer_map, hRmap] at e2
   exact ⟨e1, e2⟩
 
 end CFSG.Quasithin.H13.NQBlock

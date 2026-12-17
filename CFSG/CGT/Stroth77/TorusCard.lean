@@ -6,13 +6,9 @@ public section
 
 namespace CFSG.CGT.Stroth77
 
-theorem card_torus (k : Fin 3 → ℕ) :
-    Nat.card (Torus k) = 2 ^ (k 0 + k 1 + k 2) :=
-  natCard_torus k
-
 theorem card_torus_t100 (m : ℕ) :
     Nat.card (Torus (Type100.k m)) = 2 ^ (3 * m + 2) := by
-  rw [card_torus]
+  rw [CFSG.CGT.Stroth77.natCard_torus]
   congr 1
   simp [Type100.k]
   ring

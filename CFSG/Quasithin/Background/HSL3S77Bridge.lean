@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HSL3S77Model
 public import CFSG.Quasithin.Background.HSL3NPrime
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -105,18 +106,16 @@ theorem rho_fst (g : SL32) (p : PairMod (ZMod 2)) :
 theorem rho_snd (g : SL32) (p : PairMod (ZMod 2)) :
     Multiplicative.toAdd (rho g p).2 = dact g (Multiplicative.toAdd p.2) := rho_apply_snd' g p
 
-theorem card_zmod_two : Nat.card (ZMod 2) = 2 := by rw [Nat.card_eq_fintype_card, ZMod.card]
-
 theorem mem_pairNorm_iff {x : MulAut (PairMod (ZMod 2))} :
     x ∈ pairNorm (ZMod 2) ↔ ∃ g : SL32, x = rho g ∨ x = swapAut (ZMod 2) * rho g := by
   constructor
   · intro hx
     rcases mem_pairSub_or hx with h | h
-    · obtain ⟨g, hg⟩ := exists_rho_of_mem (mem_pairSL_of_mem_pairSub card_zmod_two hx h)
+    · obtain ⟨g, hg⟩ := exists_rho_of_mem (mem_pairSL_of_mem_pairSub Sporadic.Co1Patterson.TwistNative.card_zmod_two hx h)
       exact ⟨g, Or.inl hg.symm⟩
     · have hy : swapAut (ZMod 2) * x ∈ pairNorm (ZMod 2) :=
         Subgroup.mul_mem _ swapAut_mem_pairNorm hx
-      obtain ⟨g, hg⟩ := exists_rho_of_mem (mem_pairSL_of_mem_pairSub card_zmod_two hy h)
+      obtain ⟨g, hg⟩ := exists_rho_of_mem (mem_pairSL_of_mem_pairSub Sporadic.Co1Patterson.TwistNative.card_zmod_two hy h)
       refine ⟨g, Or.inr ?_⟩
       rw [hg, ← mul_assoc, swapAut_mul_self, one_mul]
   · rintro ⟨g, rfl | rfl⟩

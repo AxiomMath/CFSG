@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Stab
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSpLift
 public import CFSG.LocalAnalysis.UniquenessCase.UC22DataExt
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22uh
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -100,7 +101,7 @@ theorem exists_noncyclic_cent_of_perfect_bar (D : Data G) {p : ℕ} (hpp : p.Pri
   refine ⟨X₁.map (F11.CElt D.M V₀ x.val).subtype, ?_, hX₁p.map _, ?_⟩
   · rintro _ ⟨c, hc, rfl⟩
     exact Subgroup.mem_subgroupOf.1 (hX₁K hc)
-  · exact SpLift.not_isCyclic_map (F11.CElt D.M V₀ x.val).subtype
+  · exact not_isCyclic_map (F11.CElt D.M V₀ x.val).subtype
       (Subgroup.subtype_injective _) hX₁c
 
 theorem pRank_le_pRank_mbar_of_not_dvd {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)

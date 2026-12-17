@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6RotAut
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6RotCore
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6RotModel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,11 +17,6 @@ namespace KSFourU
 open CFSG.HardMathSupport.Timmesfeld.ComponentBalance CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartTwo.KFacts
 
-theorem two_mul_add_one_le_pow (r : ℕ) : 2 * r + 1 ≤ 3 ^ r := by
-  induction r with
-  | zero => norm_num
-  | succ n ih => rw [pow_succ]; omega
-
 theorem add_five_le_pow {r : ℕ} (hr : 2 ≤ r) : r + 5 ≤ 3 ^ r := by
   induction r, hr using Nat.le_induction with
   | base => norm_num
@@ -25,7 +24,7 @@ theorem add_five_le_pow {r : ℕ} (hr : 2 ≤ r) : r + 5 ≤ 3 ^ r := by
 
 theorem master_arith_trivial {r a m w : ℕ} (hr : 1 ≤ r) (ha : a ≤ 3) (hm : 2 ≤ m) (hw : 1 ≤ w)
     (h : 0 + w + 3 ^ r * m ≤ r + a + 0 + 3 ^ r * 0 + m) : False := by
-  have hP := two_mul_add_one_le_pow r
+  have hP := three_pow_ge r
   have h1 : (2 * r + 1) * m ≤ 3 ^ r * m := Nat.mul_le_mul_right m hP
   have h2 : (2 * r + 1) * 2 ≤ (2 * r + 1) * m := Nat.mul_le_mul_left _ hm
   nlinarith
@@ -51,7 +50,7 @@ theorem isElemAbelian_of_le_closure_range {G : Type*} [Group G] {p : ℕ} {ι : 
     (hE : E ≤ Subgroup.closure (Set.range x)) (hE3 : ∀ g ∈ E, g ^ p = 1) :
     CFSG.Open.IsElemAbelian p E := by
   refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, hE3⟩
-  refine closure_commute (s := Set.range x) ?_ a.1 (hE a.2) b.1 (hE b.2)
+  refine GroupTheory.TwoWeights.closure_comm (S := Set.range x) ?_ a.1 (hE a.2) b.1 (hE b.2)
   rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
   exact hc i j
 
@@ -75,7 +74,7 @@ theorem rot_twoLocal_pos (d : RotData S) (π : S →* J) (hπ : π.ker ≤ Subgr
     isElemAbelian_of_le_closure_range hcomm hEcl hE3
   have hEN : E ≤ Subgroup.normalizer ((Subgroup.zpowers (π d.t) : Subgroup J) : Set J) := by
     intro e he
-    refine mem_normalizer_zpowers_of_commute ?_
+    refine LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm ?_
     have : Subgroup.closure (Set.range fun _ : Fin 1 => π (d.g₁ * d.g₂ ^ 2)) ≤
         Subgroup.centralizer ({π d.t} : Set J) := by
       rw [Subgroup.closure_le]
@@ -83,13 +82,13 @@ theorem rot_twoLocal_pos (d : RotData S) (π : S →* J) (hπ : π.ker ≤ Subgr
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul,
         ← map_mul, d.t_comm]
     exact Subgroup.mem_centralizer_singleton_iff.1 (this (hEcl he))
-  obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian Nat.prime_three hEel
+  obtain ⟨k, hk⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow Nat.prime_three hEel
   have hk1 : 1 ≤ k := by
     have := hEcard
     rw [hk] at this
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).1 this
   exact hk1.trans (le_glaTwoLocalRank_of_le_normalizer (by norm_num : 1 < 3)
-    (by rw [Ne, Subgroup.zpowers_eq_bot]; exact ht1) (isPGroup_two_zpowers ht1 ht2) hEel hEN hk)
+    (by rw [Ne, Subgroup.zpowers_eq_bot]; exact ht1) (Quasithin.H13.Ch4.G443J4.isPGroup_zpowers ht1 ht2) hEel hEN hk)
 
 theorem rot_pRank_two (d : RotData S) (π : S →* J) (hπ : π.ker ≤ Subgroup.center S) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup J) := by
@@ -114,7 +113,7 @@ theorem rot_pRank_two (d : RotData S) (π : S →* J) (hπ : π.ker ≤ Subgroup
       · exact (d.g_indep _ _ hmem).2)
   have hEel : CFSG.Open.IsElemAbelian 3 E :=
     isElemAbelian_of_le_closure_range hcomm hEcl hE3
-  obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian Nat.prime_three hEel
+  obtain ⟨k, hk⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow Nat.prime_three hEel
   have hk2 : 2 ≤ k := by
     have := hEcard
     rw [hk] at this
@@ -212,7 +211,7 @@ theorem normalized_of_u3_component_reduced
     have hrr : r' = 1 := Nat.pow_right_injective (by norm_num : 2 ≤ 3) (hrel'.symm.trans hrel)
     have haa : a' = a := Nat.pow_right_injective (by norm_num : 2 ≤ 3) (hHa'.symm.trans hHa)
     subst hrr haa
-    obtain ⟨x, hxB, hxn⟩ := IsConcreteLE.not_le_iff_exists.1 hnL
+    obtain ⟨x, hxB, hxn⟩ := not_le_iff_exists_mem_notMem.1 hnL
     let ψX : unitarySU 2 3 F 3 →* X := J.subtype.comp ψ.toMonoidHom
     have hψX : Function.Injective ψX := J.subtype_injective.comp ψ.injective
     have hψXr : ψX.range = J := by
@@ -221,7 +220,7 @@ theorem normalized_of_u3_component_reduced
     rcases Nat.lt_or_ge a' 3 with ha3 | ha3
     · obtain ⟨F', T, hT1, hT2, hFel, hFN, hFcard⟩ :=
         rot_rank_four (rotDataSU h) hB hLc hxB hxn ψX hψX hψXr
-      obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian Nat.prime_three hFel
+      obtain ⟨k, hk⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow Nat.prime_three hFel
       have hk2 : CFSG.Open.pRank 3 (i112Bc B J) + 4 ≤ k := by
         rw [hk] at hFcard
         exact (Nat.pow_le_pow_iff_right hp3).1 hFcard
@@ -271,7 +270,7 @@ theorem normalized_of_u3_component_reduced
       obtain ⟨F', T, hT1, hT2, hFel, hFN, hFcard⟩ :=
         rot_rank_five (rotDataSU h) hB hLc hxB hxn ψ'X hψ'X hψ'Xr hyB (suField h σ) hy k hk₁
           hk₂ hkt hnin
-      obtain ⟨k', hk'⟩ := exists_card_eq_of_isElemAbelian Nat.prime_three hFel
+      obtain ⟨k', hk'⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow Nat.prime_three hFel
       have hk2 : CFSG.Open.pRank 3 (i112Bc B J) + 5 ≤ k' := by
         rw [hk'] at hFcard
         exact (Nat.pow_le_pow_iff_right hp3).1 hFcard

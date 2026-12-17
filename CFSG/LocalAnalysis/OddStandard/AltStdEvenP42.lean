@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdEvenP42Perm
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -99,12 +101,12 @@ theorem vElt8_true (k : Fin 16) : vElt8 θ z (k, true) = bG8 θ k * z := by
 omit [Finite G] in
 theorem vElt8_mem (ω : Om) : vElt8 θ z ω ∈ vSub8 θ z := by
   obtain ⟨k, b⟩ := ω
-  have hb : bG8 θ k ∈ vSub8 θ z := mem_sup_left ((mem_bSub8_iff θ).2 ⟨k, rfl⟩)
+  have hb : bG8 θ k ∈ vSub8 θ z := Subgroup.mem_sup_left ((mem_bSub8_iff θ).2 ⟨k, rfl⟩)
   cases b
   · rw [vElt8_false]
     exact hb
   · rw [vElt8_true]
-    exact mul_mem hb (mem_sup_right (mem_zpowers z))
+    exact mul_mem hb (Subgroup.mem_sup_right (mem_zpowers z))
 
 omit [Finite G] in
 theorem conj_vElt8 {g : G} {k l : Fin 16} (hk : g * bG8 θ k * g⁻¹ = bG8 θ l)
@@ -285,7 +287,7 @@ theorem exists_wit8_act (hS : StandardSetting G L) (d : Cyc L Q z) (j : Fin 11) 
   have hact : ∀ k b, (l : G) * vElt8 θ z (k, b) * (l : G)⁻¹ = vElt8 θ z (piTab j k, b) :=
     fun k b => conj_vElt8 (hk k) hz b
   refine ⟨l, ?_, hact⟩
-  apply mem_normalizer_of_forall_conj
+  apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
   intro v hv
   obtain ⟨⟨k, b⟩, rfl⟩ := (mem_vSub8_iff hS d).1 hv
   rw [hact]
@@ -351,7 +353,7 @@ theorem mem_normalizer_vSub8_iff (hS : StandardSetting G L) (d : Cyc L Q z)
       rw [h2]
       exact mul_mem (inv_mem (bG8_mem θ l)) hyL
   · intro h
-    apply mem_normalizer_of_forall_conj
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro v hv
     obtain ⟨⟨k, b⟩, rfl⟩ := (mem_vSub8_iff hS d).1 hv
     obtain ⟨l, hl⟩ := h k
@@ -418,7 +420,7 @@ theorem fusP42Eight_holds : FusP42Eight := by
     intro y hy
     rw [mem_subgroupOf, mem_centralizer_iff] at hy
     rw [mem_subgroupOf, mem_inf, mem_centralizer_singleton_iff]
-    exact ⟨y.2, (hy z (mem_sup_right (mem_zpowers z))).symm⟩
+    exact ⟨y.2, (hy z (Subgroup.mem_sup_right (mem_zpowers z))).symm⟩
   have hidx : ((centralizer (vSub8 θ z : Set G)).subgroupOf N).index =
       36 * ((normalizer (vSub8 θ z : Set G) ⊓ centralizer ({z} : Set G)).subgroupOf N).index := by
     rw [← relIndex_mul_index hKS, relIndex_subgroupOf inf_le_left,

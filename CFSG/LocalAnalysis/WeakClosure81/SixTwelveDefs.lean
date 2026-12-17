@@ -51,7 +51,7 @@ theorem inCalO_swap {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h : InCalO n M V�
   obtain ⟨hF, hD⟩ := h
   exact ⟨(oFirst_swap n M V₀ V g).2 hD,
     by simpa only [ODual, OFirst, conjSubgroup_conjSubgroup_inv, ne_eq,
-      conjSubgroup_eq_bot_iff] using hF⟩
+      Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff] using hF⟩
 
 omit [Finite G] in
 private theorem rStarMV_conjSubgroup_le (M V : Subgroup G) (g : G) :
@@ -62,9 +62,9 @@ private theorem rStarMV_conjSubgroup_le (M V : Subgroup G) (g : G) :
     intro h
     apply hN
     rw [← conjSubgroup_normalizer] at h
-    have := conjSubgroup_mono h g⁻¹
+    have := nineThree_conj_mono h g⁻¹
     rwa [conjSubgroup_conjSubgroup_inv, conjSubgroup_conjSubgroup_inv] at this
-  have hle := rStarMV_le (conjSubgroup_mono hUV g) h2
+  have hle := rStarMV_le (nineThree_conj_mono hUV g) h2
   rwa [E3.mQuot_conjSubgroup] at hle
 
 omit [Finite G] in
@@ -107,7 +107,7 @@ theorem le_M (h : Hyp612Sym n M V g) : V ≤ M := by
 
 omit [Finite G] in
 theorem conjV_le_conjM (h : Hyp612Sym n M V g) : conjSubgroup V g ≤ conjSubgroup M g :=
-  conjSubgroup_mono h.le_M g
+  nineThree_conj_mono h.le_M g
 
 omit [Finite G] in
 theorem not_conjV_le_M (h : Hyp612Sym n M V g) : ¬ conjSubgroup V g ≤ M :=

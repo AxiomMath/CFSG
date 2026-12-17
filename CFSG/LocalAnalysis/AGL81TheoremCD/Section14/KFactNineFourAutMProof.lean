@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLFiveLocal
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TitsFiveLocal
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.J4Eleven
 import CFSG.RankThree.PartOne.K159.AutSzIso
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -79,7 +81,7 @@ private theorem dvd_card_and_autMFor_d2HeisLocalAt {i : TauCeti.CFSGIndex} {p : 
   have hC : Subgroup.centralizer ((⊤ : Subgroup S) : Set S) = ⊥ := by
     rw [show ((⊤ : Subgroup S) : Set S) = (Set.univ : Set S) by simp]
     rw [Subgroup.centralizer_univ]
-    exact CFSG.AGLEmbedding.center_eq_bot_of_isSimpleGroup_nonabelian hnc
+    exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   obtain ⟨R⟩ := Sylow.nonempty (p := p) (G := S)
   obtain ⟨-, hcard, -⟩ :=
     H S ⊤ Subgroup.normal_top hC ⟨Subgroup.topEquiv.trans e⟩ p rfl R
@@ -99,7 +101,7 @@ private theorem dvd_card_and_autMFor_d2TorusLocalAt
   have hC : Subgroup.centralizer ((⊤ : Subgroup S) : Set S) = ⊥ := by
     rw [show ((⊤ : Subgroup S) : Set S) = (Set.univ : Set S) by simp]
     rw [Subgroup.centralizer_univ]
-    exact CFSG.AGLEmbedding.center_eq_bot_of_isSimpleGroup_nonabelian hnc
+    exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   obtain ⟨R⟩ := Sylow.nonempty (p := 5) (G := S)
   obtain ⟨-, hcard, -⟩ :=
     H S ⊤ Subgroup.normal_top hC ⟨Subgroup.topEquiv.trans e⟩ 5 rfl R

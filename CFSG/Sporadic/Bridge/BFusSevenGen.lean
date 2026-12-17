@@ -18,7 +18,7 @@ theorem fusionGenerationOf_B_seven_of_gen :
   have hmemF : sTwo ^ 10 ∈ Subgroup.closure ({sOne ^ 10, sTwo ^ 10} : Set NativeSporadic.B) :=
     Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   refine ⟨Subgroup.closure {sOne ^ 10, sTwo ^ 10}, {sOne, sTwo},
-    isPGroup_closure_pair Nat.prime_seven he hf hef, ?_, htop, ?_⟩
+    CFSG.RankThree.PartOne.CTP.Fus.isPGroup_closure_pair Nat.prime_seven he hf hef, ?_, htop, ?_⟩
   · intro hb
     rw [hb] at hmemE
     exact he1 (Subgroup.mem_bot.1 hmemE)

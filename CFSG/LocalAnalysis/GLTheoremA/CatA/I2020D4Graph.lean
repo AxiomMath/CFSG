@@ -84,6 +84,9 @@ public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LieType.Simplicity.Exceptional
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -118,7 +121,7 @@ theorem nonempty_projImage_slPi_true_mulEquiv_catalogue {K : Type} [Field K] {p 
   have hQcard : Q.card = p ^ f := TauCeti.PrimePower.card_def Q
   have hQ5 : 5 ≤ Q.card := by rw [hQcard]; exact h5
   have hv : (TauCeti.LieTypeIndex.A 2 Q).Valid :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.valid_A_two_of_ne_two
+    valid_A_two_of_ne_two
       (by omega)
   have hk : Nat.card K = Q.card := by
     rw [hQcard]; simpa [piCard] using hF.card
@@ -178,7 +181,7 @@ private theorem isSimpleGroup_fixSubgroup_d4Graph_one {K : Type} [Field K] [Fini
   have hG2q : CFSG.IsQuasisimple ↥(adjointGroup Tag.G2 K) :=
     CFSG.IsQuasisimple.of_mulEquiv (fixSubgroupEquivG2 K hK3).symm hqs
   have : IsSimpleGroup ↥(adjointGroup Tag.G2 K) :=
-    CFSG.LieType.SeitzGeneration.isSimpleGroup_adjointGroup_of_isQuasisimple hG2q
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple hG2q
   exact (fixSubgroupEquivG2 K hK3).isSimpleGroup
 
 private theorem not_jType_fixSubgroup_d4Graph_one {K : Type} [Field K] [Finite K]
@@ -205,14 +208,14 @@ private theorem not_jType_fixSubgroup_d4Graph_one {K : Type} [Field K] [Finite K
   have hnab : ∃ a b : ↥C, a * b ≠ b * a :=
     CFSG.RankThree.PartTwo.Sec8.Item8KFacts2Proof.exists_ne_comm_of_isPerfect hqs.1
   have hZ : Subgroup.center ↥C = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hnab
+    center_eq_bot_of_nonabelian hnab
   have h3K : ¬ 3 ∣ Nat.card K := by
     rw [hKcard]
     intro h3
     have h3q : 3 ∣ q := Nat.prime_three.dvd_of_dvd_pow h3
     exact hq3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hq).1 h3q).symm
   have h3dvd : 3 ∣ Nat.card K ^ 2 - 1 :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.three_dvd_sq_sub_one_of_not_dvd h3K
+    rest_three_dvd_sq_sub_one h3K
   have hcardC : Nat.card C = CFSG.Open.ordG2 (Nat.card K) := by
     rw [Nat.card_congr (fixSubgroupEquivG2 K hK3).toEquiv,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2]
@@ -220,8 +223,8 @@ private theorem not_jType_fixSubgroup_d4Graph_one {K : Type} [Field K] [Finite K
     rw [hcardC, CFSG.Open.ordG2]
     exact dvd_mul_of_dvd_right h3dvd (Nat.card K ^ 6 * (Nat.card K ^ 6 - 1))
   have hcore : GLAPPrimeCore 3 ↥C = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.glaPPrimeCore_eq_bot_of_simple
-      (J := ↥C) Nat.prime_three h3C
+    MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple
+      (C := ↥C) Nat.prime_three h3C
   let ePS := CFSG.HardMathSupport.Dickson.I271.pSimpleEquivSelf C hcore hZ
   have hcard : Nat.card (PSimple 3 C) *
       CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .G2 2 (q ^ f) =
@@ -307,7 +310,7 @@ private theorem pComponent_eq_commutator_gammaP {K : Type} [Field K] [Finite K]
     rw [hL, commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
   have hDn : (L.subgroupOf C).Normal := by
-    rw [← hCL, CFSG.LocalAnalysis.GLTheoremB.subgroupOf_commutator le_rfl le_rfl,
+    rw [← hCL, subgroupOf_commutator_of_le le_rfl le_rfl,
       Subgroup.subgroupOf_self]
     infer_instance
   have hmapL : (commutator ↥C).map C.subtype = L := by
@@ -419,8 +422,8 @@ private theorem not_jType_commutator_gammaP {K : Type} [Field K] [Finite K]
     rw [Nat.card_congr eL.toEquiv]
     exact h3proj
   have hcore : GLAPPrimeCore 3 ↥L = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.glaPPrimeCore_eq_bot_of_simple
-      (J := ↥L) Nat.prime_three h3L
+    MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple
+      (C := ↥L) Nat.prime_three h3L
   have hA2 := pSimpleIsLie_of_mulEquiv_projImageSlPi hF h5 eL hZ hcore
   have hZP : Subgroup.center (PQuot 3 L) = ⊥ := by
     let ePQ := CFSG.HardMathSupport.Dickson.I271.pQuotEquivSelf L hcore

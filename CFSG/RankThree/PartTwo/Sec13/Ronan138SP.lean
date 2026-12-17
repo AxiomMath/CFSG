@@ -20,7 +20,6 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -43,6 +42,9 @@ import CFSG.RankThree.PartTwo.Sec11.Data
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -66,10 +68,6 @@ theorem mem_zpowers_pow_of_not_dvd {x : G} (hx3 : x ^ 3 = 1) {i : ℕ} (hi : ¬ 
   conv_lhs => rw [← Nat.mod_add_div (i * i) 3, hmod]
   rw [pow_add, pow_mul, hx3, one_pow, mul_one, pow_one]
 
-theorem exists_pow_eq_of_mem_zpowers [Finite G] {x w : G} (hw : w ∈ Subgroup.zpowers x) :
-    ∃ n : ℕ, x ^ n = w :=
-  mem_powers_iff_mem_zpowers.mpr hw
-
 end Small
 
 section Frame
@@ -86,7 +84,7 @@ theorem card_inf_le_three (hH : Hyp138 A c L E) (hPGL : Sec8.IsZ3PGLThreePi (lBa
   have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c h.mem_A
   obtain ⟨π, p, f, K, _, hK, hq, φ, -⟩ := hC
   have hq2 := two_lt_of_mulEquiv (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL) hK hq φ
-  have hZ := Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot h hZ
   have hcomm : ∀ x ∈ Subgroup.zpowers c, ∀ y ∈ E ⊓ L, x * y = y * x := by
     intro x hx y hy
@@ -125,7 +123,7 @@ theorem factorization_card_three_of_hyp138 (hH : Hyp138 A c L E)
   have hθ0 : Nat.card (aschbacherSolvableCore 3 L) ≠ 0 := Nat.card_pos.ne'
   have hq0 : Nat.card (L ⧸ aschbacherSolvableCore 3 L) ≠ 0 := Nat.card_pos.ne'
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 L),
-    Nat.factorization_mul hq0 hθ0, Finsupp.add_apply, hbar,
+    Nat.factorization_mul hq0 hθ0, add_apply, hbar,
     Nat.factorization_eq_zero_of_not_dvd hθ, add_zero]
 
 theorem exists_frame138 (hH : Hyp138 A c L E) (hF : IsF138N L E F)
@@ -145,7 +143,7 @@ theorem exists_frame138 (hH : Hyp138 A c L E) (hF : IsF138N L E F)
   have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c h.mem_A
   obtain ⟨π, p, f, K, _, hK, hq, φ, -⟩ := hC
   have hq2 := two_lt_of_mulEquiv (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL) hK hq φ
-  have hZL := Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
+  have hZL := GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot h hZL
   have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hE3.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -178,14 +176,14 @@ theorem exists_frame138 (hH : Hyp138 A c L E) (hF : IsF138N L E F)
     have hk' : k = 1 := by omega
     rw [hk, hk', pow_one]
   have hELsup : (Nat.card (E ⊔ L : Subgroup G)).factorization 3 = 4 := by
-    have h1 := Sec6.card_sup_mul_card_inf hEN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hEN
     rw [hEL, hE27] at h1
     have h2 : Nat.card (E ⊔ L : Subgroup G) = 9 * Nat.card L := by omega
-    rw [h2, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply, hL9,
+    rw [h2, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply, hL9,
       show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_three]
     simp
   have hEF3 : IsPGroup 3 (E ⊔ F : Subgroup G) := by
-    have h1 := Sec6.card_sup_mul_card_inf hFN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFN
     rw [hF27, hE27, sup_comm] at h1
     have hdvd : Nat.card (E ⊔ F : Subgroup G) ∣ 3 ^ 6 :=
       ⟨_, by rw [show (3 : ℕ) ^ 6 = 27 * 27 by norm_num, ← h1]⟩
@@ -194,7 +192,7 @@ theorem exists_frame138 (hH : Hyp138 A c L E) (hF : IsF138N L E F)
   have hup := card_le_of_isPGroup (sup_le le_sup_left hFEL : E ⊔ F ≤ E ⊔ L) hEF3
   rw [hELsup] at hup
   have hFLN : F ⊓ L ≤ Subgroup.normalizer (E : Set G) := inf_le_left.trans hFN
-  have hlow := Sec6.card_sup_mul_card_inf hFLN
+  have hlow := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFLN
   rw [hFL9, hE27] at hlow
   have hinf : Nat.card ((F ⊓ L) ⊓ E : Subgroup G) ≤ 3 := le_trans
     (Subgroup.card_le_of_le (show (F ⊓ L) ⊓ E ≤ E ⊓ L from
@@ -211,7 +209,7 @@ theorem exists_frame138 (hH : Hyp138 A c L E) (hF : IsF138N L E F)
     norm_num at hup ⊢
     omega
   have h9 : Nat.card (E ⊓ F : Subgroup G) = 9 := by
-    have h1 := Sec6.card_sup_mul_card_inf hFN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFN
     rw [hF27, hE27, sup_comm, h81, inf_comm] at h1
     omega
   have hPNF : E ⊔ F ≤ Subgroup.normalizer (F : Set G) := le_normalizer_of_card le_sup_right hF27 h81
@@ -226,7 +224,7 @@ theorem exists_frame138 (hH : Hyp138 A c L E) (hF : IsF138N L E F)
   obtain ⟨x, hxE, hxy⟩ : ∃ x ∈ E, x * y ≠ y * x := by
     by_contra hall
     push Not at hall
-    have hsup := Sec15.isElemAbelian_sup_zpowers hE3 hy3 hall
+    have hsup := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE3 hy3 hall
     have heq := hEmax _ hsup le_sup_left
     exact hyE (heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers y))
   have hx3 : x ^ 3 = 1 := hE3.2 x hxE
@@ -345,7 +343,7 @@ theorem isNF_of_mem_left (hframe : HeisFrame (E ⊓ F) x y) (hxE : x ∈ E)
     exact hp
   rw [hset] at hp'
   obtain ⟨a, ha, b, hb, rfl⟩ := hp'
-  obtain ⟨n, rfl⟩ := exists_pow_eq_of_mem_zpowers ha
+  obtain ⟨n, rfl⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers ha
   exact ⟨n, b, hb, by rw [pow_zero, mul_one]⟩
 
 theorem isNF_of_mem_right (hframe : HeisFrame (E ⊓ F) x y) (hyF : y ∈ F)
@@ -368,7 +366,7 @@ theorem isNF_of_mem_right (hframe : HeisFrame (E ⊓ F) x y) (hyF : y ∈ F)
     exact hp
   rw [hset] at hp'
   obtain ⟨a, ha, b, hb, rfl⟩ := hp'
-  obtain ⟨n, rfl⟩ := exists_pow_eq_of_mem_zpowers ha
+  obtain ⟨n, rfl⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers ha
   exact ⟨n, b, hb, by rw [pow_zero, one_mul]⟩
 
 theorem isNF_of_mem_sup (hframe : HeisFrame (E ⊓ F) x y) (hxE : x ∈ E) (hyF : y ∈ F)

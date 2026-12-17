@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6KGLIDAUnitaryBridge
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgOrthogonalLie
 import CFSG.RankThree.PartOne.S15K.OrthModel
 import CFSG.GroupTheory.PCore.SubgroupCore
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -32,7 +33,7 @@ private theorem primaryFactor_selfDual {K V : Type} [Field K] [Finite K] [CharP 
     CFSG.AGLEmbedding.ToralCensus.eq_of_dvd_of_natDegree_eq_two hirr₀
       CFSG.AGLEmbedding.ToralCensus.monic_X_sq_add_X_add_one (dvd_refl _)
       CFSG.AGLEmbedding.ToralCensus.natDegree_X_sq_add_X_add_one hirr hmon hdvd₂
-  rw [hh2, CFSG.AGLEmbedding.reciprocalPolynomial_X_sq_add_X_add_one]
+  rw [hh2, HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three]
 
 theorem ggInnerOrUnitaryOnComps_projOrthDerived {K V : Type} [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}

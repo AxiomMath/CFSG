@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.B4G2
 public import CFSG.Quasithin.Recognition.HSTypeConj
 public import CFSG.Quasithin.H13.GoldschmidtC137U33S2Rk
 public import CFSG.Quasithin.MS93.M15WeylQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,21 +17,9 @@ section Basic
 
 variable {W : Type} [CommGroup W]
 
-open CFSG.Quasithin in
-theorem burnsideI17b_card_sup_mul_card_inf [Finite W] (U C : Subgroup W) :
-    Nat.card ↥(U ⊔ C) * Nat.card ↥(U ⊓ C) = Nat.card ↥U * Nat.card ↥C := by
-  have h1 : C.relIndex (U ⊔ C) = C.relIndex U := Subgroup.relIndex_sup_right U C
-  have h3 := Subgroup.relIndex_mul_card (H := C) (K := U ⊔ C)
-  have h4 := Subgroup.relIndex_mul_card (H := C) (K := U)
-  rw [inf_eq_left.2 le_sup_right] at h3
-  rw [inf_comm] at h4
-  rw [h1] at h3
-  rw [← h3, ← h4]
-  ring
-
 theorem burnsideI17b_card_le_of_offender [Finite W] {V C : Subgroup W} {a : ℕ}
     (hW : Nat.card W ≤ a * Nat.card ↥C) : Nat.card ↥V ≤ a * Nat.card ↥(V ⊓ C) := by
-  have h1 := burnsideI17b_card_sup_mul_card_inf V C
+  have h1 := card_sup_mul_inf_V V C
   have h2 : Nat.card ↥(V ⊔ C) ≤ Nat.card W :=
     Nat.card_le_card_of_injective _ Subtype.val_injective
   have hpos : 0 < Nat.card ↥C := Nat.card_pos
@@ -43,7 +32,7 @@ theorem burnsideI17b_card_le_of_offender [Finite W] {V C : Subgroup W} {a : ℕ}
 theorem burnsideI17b_sup_eq_top [Finite W] {V C : Subgroup W} {a : ℕ}
     (hW : Nat.card W ≤ a * Nat.card ↥C) (hV : Nat.card ↥V = a * Nat.card ↥(V ⊓ C)) :
     V ⊔ C = ⊤ := by
-  have h1 := burnsideI17b_card_sup_mul_card_inf V C
+  have h1 := card_sup_mul_inf_V V C
   have hpos : 0 < Nat.card ↥(V ⊓ C) := Nat.card_pos
   have h2 : Nat.card ↥(V ⊔ C) = a * Nat.card ↥C := by
     refine Nat.eq_of_mul_eq_mul_right hpos ?_
@@ -80,7 +69,7 @@ theorem burnsideI17b_rho_apply (V : Subgroup W) (β : ↥V ≃* M) (G : Subgroup
     (hG : ∀ g ∈ G, ∀ v ∈ V, g v ∈ V) (g : ↥G) (v : ↥V) :
     burnsideI17b_rho V β G hG g (β v) = β ⟨(g : MulAut W) v, hG g g.2 v v.2⟩ := by
   change MulAut.congr β (resHom V ⟨(g : MulAut W), burnsideI17b_le_stabSub V G hG g.2⟩) (β v) = _
-  rw [CFSG.Quasithin.H13.congr_apply_eq β]
+  rw [spinAt_congr_apply β]
   rfl
 
 omit [CommGroup W] [CommGroup M] in
@@ -89,7 +78,7 @@ theorem burnsideI17b_genFitting_range {Y M' : Type*} [Group Y] [Group M'] (f : Y
     quasithinGenFitting f.range =
       (CFSG.ComponentClassification.GeneralizedFitting.subgroup Y).map f := by
   rw [CFSG.Quasithin.quasithinGenFitting_eq_map_subtype]
-  have h := CFSG.Quasithin.HSType.generalizedFitting_map_equiv (MonoidHom.ofInjective hf)
+  have h := B5.genFitting_map_equiv (MonoidHom.ofInjective hf)
   rw [← h, Subgroup.map_map]
   rfl
 
@@ -358,7 +347,7 @@ theorem burnsideI17b_phi_injective (K : Type) [Field K] [Finite K] [CharP K 2] :
         (B513N.psiB K B5.G2D.bilQLin (Multiplicative.toAdd u) x) = 1 := h1
     exact ofAdd_eq_one.mp h2
   have h3 : Multiplicative.toAdd u = 0 :=
-    B513N.psiB_injective K B5.G2D.bilQLin (fun z hz => B5.G2D.eq_zero_of_bilQ hz)
+    B513N.psiB_injective K B5.G2D.bilQLin (fun z hz => G11.Harris.G2.eq_zero_of_bilQ hz)
       (hψ.trans (map_zero (B513N.psiB K B5.G2D.bilQLin)).symm)
   exact toAdd_eq_zero.mp h3
 
@@ -384,7 +373,7 @@ theorem burnsideI17b_psiB_g2Act (K : Type) [Field K] [CharP K 2] (g : ↥(cayley
   rw [B513N.psiB_apply, B513N.psiB_apply]
   congr 1
   have h : g2Act g (g2Act g⁻¹ x) = x := by
-    rw [← B5.G2D.g2Act_mul_apply, mul_inv_cancel, B5.G2D.g2Act_one_apply]
+    rw [← Vol2.Ch11.G2Q8.g2Act_mul_apply, mul_inv_cancel, B5.G2D.g2Act_one_apply]
   show bilQ (g2Act g u) x = bilQ u (g2Act g⁻¹ x)
   rw [← bilQ_g2Act g u (g2Act g⁻¹ x), h]
 
@@ -441,20 +430,6 @@ section DualStmts
 
 open CFSG.Quasithin CFSG.Quasithin.JonesParshall CFSG.Quasithin.Explicit
   CFSG.Quasithin.Vol2.Ch11.G2Q8
-
-open CFSG.Quasithin in
-theorem burnsideI17b_dual_exp2 {W : Type} [CommGroup W] (f : DualGrp W) : f ^ 2 = 1 := by
-  refine DualGrp.ext fun w => ?_
-  rw [sq]
-  show f w * f w = 1
-  generalize f w = a
-  revert a
-  decide
-
-open CFSG.Quasithin in
-theorem burnsideI17b_dual_commV_mono {V : Type} [CommGroup V] {A B : Subgroup (MulAut V)}
-    (h : A ≤ B) : commV A ≤ commV B :=
-  Subgroup.closure_mono fun _ ⟨a, ha, v, hv⟩ => ⟨a, h ha, v, hv⟩
 
 open CFSG.Quasithin CFSG.Quasithin.Explicit in
 @[expose] noncomputable def burnsideI17b_dualPi {K : Type} [Field K] [CharP K 2] {W : Type}
@@ -516,7 +491,7 @@ theorem burnsideI17b_dual_Hyp (hqs : burnsideB46_G2Qs) {n : ℕ} (hn : 2 ≤ n)
     rw [hfixL]
     ext f
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, burnsideB46_neg_theta_eq_one, hker]
-  refine ⟨burnsideI17b_dual_exp2, by omega, hK, hinj, hrange, le_rfl, hfst, hcl, hθ.comp hsurj,
+  refine ⟨MS93.S4A.F.dualGrp_sq, by omega, hK, hinj, hrange, le_rfl, hfst, hcl, hθ.comp hsurj,
     hkerθ, ?_⟩
   intro γ v
   show burnsideB46_neg_theta (β' (dualAct W (πW (burnsideB46_cg γ)) v)) = _
@@ -566,7 +541,7 @@ theorem burnsideI17b_dual_psi_R_mem {K : Type} [Field K] [CharP K 2] {X : Type} 
   obtain ⟨γ₂, hγ₂, y₂, hy₂, hδ₂⟩ := (mem_o0Comm_conj_iff x).2 ⟨t₂, ht₂, rfl⟩
   have htr : ∀ (γ : ↥(cayleyGroup K)) (y : quasithinZorn K), cayleyTr y = 0 →
       cayleyTr (cgE γ y - y) = 0 := fun γ y hy => by
-    rw [cayleyTr_sub', cg_tr, hy, sub_zero]
+    rw [B5.G2D.cayleyTr_sub, cg_tr, hy, sub_zero]
   have key₁ := burnsideI17b_dual_psi_comm ψ ρ hψ γ₁ y₁ hy₁
     ⟨Multiplicative.ofAdd (cgE γ₁ y₁ - y₁), htr γ₁ y₁ hy₁⟩ rfl
   have key₂ := burnsideI17b_dual_psi_comm ψ ρ hψ γ₂ y₂ hy₂
@@ -626,7 +601,7 @@ theorem burnsideI17b_dual_ge2 (hqs : burnsideB46_G2Qs) {n : ℕ} (hn : 2 ≤ n)
       dualSub (((A1 K).map (MulAut.conj x).toMonoidHom).map πW) := by
     rintro _ ⟨s, hs, rfl⟩
     exact ⟨πW s, ⟨s, hs, rfl⟩, rfl⟩
-  exact burnsideI17b_dual_commV_mono hle key
+  exact GroupTheory.commV_mono_g7m hle key
 
 theorem burnsideI17b_realizes_of_coord {K : Type} [Field K] [CharP K 2]
     {Γ₀ : Subgroup (quasithinZorn K ≃ₗ[K] quasithinZorn K)} (hΓ : Γ₀ ≤ cayleyGroup K)
@@ -665,11 +640,6 @@ theorem burnsideI17b_realizes_of_coord {K : Type} [Field K] [CharP K 2]
     rw [g2Act_apply]
     exact congrArg Multiplicative.ofAdd h4.symm
 
-theorem burnsideI17b_comm_le_cayley (K : Type) [Field K] [CharP K 2] :
-    ⁅quasithinG2 K, quasithinG2 K⁆ ≤ cayleyGroup K :=
-  (Subgroup.commutator_le_self _).trans
-    (CFSG.Quasithin.G11.P3G2.quasithinG2_eq_cayleyGroup (K := K)).le
-
 theorem burnsideI17b_dual_one
     {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
@@ -678,16 +648,16 @@ theorem burnsideI17b_dual_one
     (β : ↥V ≃* Multiplicative (Ix3 → K))
     (hβ : ∀ (γ : ↥⁅quasithinG2 K, quasithinG2 K⁆) (v : ↥V),
       β ⟨ρ γ (v : W), hρV γ v v.2⟩ = Multiplicative.ofAdd
-        (g2Act (Subgroup.inclusion (burnsideI17b_comm_le_cayley K) γ) (Multiplicative.toAdd (β v))))
+        (g2Act (Subgroup.inclusion (H13.VolI.g2Derived_le K) γ) (Multiplicative.toAdd (β v))))
     (G : Subgroup (MulAut W)) (hLG : ρ.range ≤ G)
     (hGN : G ≤ Subgroup.normalizer (ρ.range : Set (MulAut W)))
     (hGC : G ⊓ Subgroup.centralizer (ρ.range : Set (MulAut W)) = ⊥)
     (hfix : fixV ρ.range = ⊥) (hcomm : commV ρ.range = V)
     {A : Subgroup (MulAut W)} (hA : IsA2 G A) (hAc : Nat.card ↥(commV A) ≤ Nat.card ↥A) :
     fixV A ≤ commV G := by
-  have hΓ := burnsideI17b_comm_le_cayley K
+  have hΓ := H13.VolI.g2Derived_le K
   obtain ⟨β', hβ's, hβ'k, hβ'e⟩ := burnsideI17b_dual_coord hW _ hΓ ρ V hρV β hβ
-  have hY : ∀ f : DualGrp W, f ^ 2 = 1 := fun f => burnsideI17b_dual_exp2 f
+  have hY : ∀ f : DualGrp W, f ^ 2 = 1 := fun f => MS93.S4A.F.dualGrp_sq f
   have hfixL0 : fixV (dualSub ρ.range) = dualAnn V := by rw [fixV_dualSub, hcomm]
   have hcommL0 : commV (dualSub ρ.range) = ⊤ := by
     rw [commV_dualSub hW, hfix, dualAnn_bot]
@@ -782,9 +752,9 @@ theorem burnsideI17b_natV_one {K : Type} [Field K] [Finite K] [CharP K 2] (hK : 
     (β : ↥V ≃* Multiplicative (Ix3 → K))
     (hβ : ∀ (γ : ↥⁅quasithinG2 K, quasithinG2 K⁆) (v : ↥V),
       β ⟨ρ γ (v : W), hρV γ v v.2⟩ = Multiplicative.ofAdd
-        (g2Act (Subgroup.inclusion (burnsideI17b_comm_le_cayley K) γ) (Multiplicative.toAdd (β v)))) :
+        (g2Act (Subgroup.inclusion (VolI.g2Derived_le K) γ) (Multiplicative.toAdd (β v)))) :
     G2NaturalDerived (burnsideI17b_img V (MulEquiv.refl ↥V) G hVinv L) ⊤ ⊥ 1 := by
-  have hΓ := burnsideI17b_comm_le_cayley K
+  have hΓ := VolI.g2Derived_le K
   refine ⟨K, inferInstance, inferInstance, by rw [hK, pow_one], ?_⟩
   have hρG : ∀ γ, ρ γ ∈ G := fun γ => hLG (hrange ▸ ⟨γ, rfl⟩)
   let r := burnsideI17b_rho V (MulEquiv.refl ↥V) G hVinv
@@ -839,9 +809,9 @@ theorem burnsideI17b_main_one
     (β : ↥V ≃* Multiplicative (Ix3 → K))
     (hβ : ∀ (γ : ↥⁅quasithinG2 K, quasithinG2 K⁆) (v : ↥V),
       β ⟨ρ γ (v : W), hρV γ v v.2⟩ = Multiplicative.ofAdd
-        (g2Act (Subgroup.inclusion (burnsideI17b_comm_le_cayley K) γ) (Multiplicative.toAdd (β v))))
+        (g2Act (Subgroup.inclusion (VolI.g2Derived_le K) γ) (Multiplicative.toAdd (β v))))
     (hcomm : commV G ≤ V) (hfix : fixV G = ⊥) (hFF : IsFFModule G) : V = ⊤ := by
-  have hΓ := burnsideI17b_comm_le_cayley K
+  have hΓ := VolI.g2Derived_le K
   have hLG : L ≤ G := hL ▸ quasithinGenFitting_le G
   have hρG : ∀ γ, ρ γ ∈ G := fun γ => hLG (hrange ▸ ⟨γ, rfl⟩)
   have hρfaith : ∀ γ : ↥⁅quasithinG2 K, quasithinG2 K⁆, (∀ v ∈ V, ρ γ v = v) → γ = 1 := by
@@ -873,7 +843,7 @@ theorem burnsideI17b_main_one
     hE.symm
   have hfixLm : fixV Lm = ⊥ := by
     have h1 := CFSG.Quasithin.H13.U3.GC137.fixV_derived_Q
-    rw [hDm, fixV_map_congr E Lm] at h1
+    rw [hDm, H11P.fixV_map_congr E Lm] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective (fixV Lm) (f := E.toMonoidHom) E.injective).1 h1
   have hcommLm : commV Lm = ⊤ := by
     have h1 := burnsideI17b_modQ_commV
@@ -919,7 +889,7 @@ theorem burnsideI17b_main_one
     exact hxG
   have hcommL : commV L = V := by
     apply le_antisymm
-    · exact (commV_mono hLG).trans hcomm
+    · exact (Mat.commV_mono_mat hLG).trans hcomm
     · intro v hv
       have hmem : (⟨v, hv⟩ : ↥V) ∈ commV Lm := by rw [hcommLm]; trivial
       have hle : commV Lm ≤ (commV L).comap V.subtype := by
@@ -1000,7 +970,7 @@ theorem burnsideI17b_main_one
   have hcardAmq : Nat.card ↥Amq = Nat.card ↥A :=
     (Subgroup.card_map_of_injective (MulAut.congr E).injective).trans hcardAm
   have hfixAmq : Nat.card ↥(fixV Amq) = Nat.card ↥(V ⊓ fixV A) := by
-    rw [hAmq, fixV_map_congr E Am, Subgroup.card_map_of_injective E.injective]
+    rw [hAmq, H11P.fixV_map_congr E Am, Subgroup.card_map_of_injective E.injective]
     exact burnsideI17b_card_fixV_img V (MulEquiv.refl ↥V) G hVinv hAG
   have hVQ : Nat.card ↥V = Nat.card ModQ := Nat.card_congr E.toEquiv
   have hoff : Nat.card ModQ ≤ Nat.card ↥Amq * Nat.card ↥(fixV Amq) := by
@@ -1067,7 +1037,7 @@ theorem burnsideI17b_main_ge2 (hqs : burnsideB46_G2Qs) {n : ℕ} (hn : 2 ≤ n)
       Multiplicative.ofAdd (g2Act γ (Multiplicative.toAdd (β v))))
     (hcomm : commV G ≤ V) (hfix : fixV G = ⊥) (hFF : IsFFModule G) : V = ⊤ := by
   have hLG : L ≤ G := hL ▸ quasithinGenFitting_le G
-  have hc : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := exists_ne_zero_ne_one_of_card hn hK
+  have hc : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   have hπfaith : ∀ γ : ↥(cayleyGroup K), (∀ v ∈ V, πW γ v = v) → γ = 1 := by
     intro γ h
     apply cayley_eq_one
@@ -1223,7 +1193,7 @@ theorem burnsideI17b_main_ge2 (hqs : burnsideB46_G2Qs) {n : ℕ} (hn : 2 ≤ n)
     exact hxG
   have hcommL : commV L = V := by
     apply le_antisymm
-    · exact (commV_mono hLG).trans hcomm
+    · exact (H13.Mat.commV_mono_mat hLG).trans hcomm
     · intro v hv
       have htop : commV (burnsideB46_neg_L (K := K)) = ⊤ := burnsideB46_neg_comm hc
       have hmem : β ⟨v, hv⟩ ∈ commV (burnsideB46_neg_L (K := K)) := by rw [htop]; trivial
@@ -1262,9 +1232,9 @@ theorem burnsideI17b_ge2 (hqs : burnsideB46_G2Qs) {n : ℕ} (hn : 2 ≤ n)
   have : Fintype K := Fintype.ofFinite K
   have hF : Fintype.card K = 2 ^ n := by rw [← Nat.card_eq_fintype_card, hK]
   have : CharP K 2 := charP_of_card_eq_prime_pow hF
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   have heq : ⁅quasithinG2 K, quasithinG2 K⁆ = quasithinG2 K :=
-    (g2Derived_eq hc0 hc1).trans
+    (Vol2.KGNat.commutator_quasithinG2_eq hc0 hc1).trans
       CFSG.Quasithin.G11.P3G2.quasithinG2_eq_cayleyGroup.symm
   rw [heq] at hR
   obtain ⟨π₀, hπ₀⟩ := hR
@@ -1325,7 +1295,7 @@ theorem burnsideI17b_one
   obtain ⟨π₀, hπ₀⟩ := hR
   let π : ↥⁅quasithinG2 K, quasithinG2 K⁆ →* ↥L := π₀
   have hπ : (FFModel.zornQ ⁅quasithinG2 K, quasithinG2 K⁆).RealizesVia L V ⊥ π := hπ₀
-  have hΓ := burnsideI17b_comm_le_cayley K
+  have hΓ := H13.VolI.g2Derived_le K
   obtain ⟨β₀, hβs, hβk, hβe⟩ := g2_coord hΓ hπ
   have hUinv := hπ.2.2.2.1
   have hπs : Function.Surjective π := hπ.1
@@ -1352,7 +1322,7 @@ theorem burnsideI17b_one
     exact hUinv (π γ) v hv
   have hβ : ∀ (γ : ↥⁅quasithinG2 K, quasithinG2 K⁆) (v : ↥V),
       β ⟨ρ γ (v : W), hρV γ v v.2⟩ = Multiplicative.ofAdd
-        (g2Act (Subgroup.inclusion (burnsideI17b_comm_le_cayley K) γ)
+        (g2Act (Subgroup.inclusion (H13.VolI.g2Derived_le K) γ)
           (Multiplicative.toAdd (β v))) := fun γ v => hβe γ v (hρV γ v v.2)
   exact burnsideI17b_main_one hK' hW hL hVinv ρ hrange hρV β hβ hcomm hfix hFF
 

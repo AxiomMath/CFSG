@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a
 public import CFSG.Quasithin.Background.D2Basic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.GroupTheory.Perm.ClosureSwap
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,26 +30,6 @@ theorem closure_swaps_of_connected {ι : Type} [Fintype ι] [DecidableEq ι]
   rintro σ ⟨a, b, -, rfl⟩
   exact hwalk a b (hG.preconnected a b)
 
-omit [Finite W] in
-private theorem w16g_map_mul (U : Subgroup W) (g h : MulAut W) :
-    (U.map g.toMonoidHom).map h.toMonoidHom = U.map (h * g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-omit [Finite W] in
-private theorem w16g_map_map_inv (U : Subgroup W) (g : MulAut W) :
-    (U.map g.toMonoidHom).map (g⁻¹).toMonoidHom = U := by
-  rw [w16g_map_mul, inv_mul_cancel]
-  have hone : (1 : MulAut W).toMonoidHom = MonoidHom.id W := by ext x; rfl
-  rw [hone, Subgroup.map_id]
-
-omit [Finite W] in
-private theorem w16g_map_map_inv' (U : Subgroup W) (g : MulAut W) :
-    (U.map (g⁻¹).toMonoidHom).map g.toMonoidHom = U := by
-  rw [w16g_map_mul, mul_inv_cancel]
-  have hone : (1 : MulAut W).toMonoidHom = MonoidHom.id W := by ext x; rfl
-  rw [hone, Subgroup.map_id]
-
 private theorem w16g_eq_swap_of_apply {α : Type*} [DecidableEq α] (π : Equiv.Perm α) {a b : α}
     (ha : π a = b) (hb : π b = a)
     (hfix : ∀ x, x ≠ a → x ≠ b → π x = x) : π = Equiv.swap a b := by
@@ -57,11 +39,6 @@ private theorem w16g_eq_swap_of_apply {α : Type*} [DecidableEq α] (π : Equiv.
   · by_cases hxb : x = b
     · rw [hxb, hb, Equiv.swap_apply_right]
     · rw [hfix x hxa hxb, Equiv.swap_apply_of_ne_of_ne hxa hxb]
-
-omit [Finite W] in
-private theorem w16g_one_toMonoidHom :
-    ((1 : MulAut W)).toMonoidHom = MonoidHom.id W := by
-  ext x; rfl
 
 theorem s13_deltaSym_of_edge_swaps {A : Subgroup (MulAut W)} {t : MulAut W} {r m : ℕ}
     (C : Set (Subgroup W)) (hC : C.ncard = r + 1) (hrk : ∀ U ∈ C, rk ↥U = m)
@@ -108,7 +85,7 @@ theorem s13_deltaSym_of_edge_swaps {A : Subgroup (MulAut W)} {t : MulAut W} {r m
     intro U
     apply Subtype.ext
     show U.1.map (((1 : ↥(A ⊓ stabSub (sSup C))) : MulAut W)).toMonoidHom = U.1
-    rw [show ((1 : ↥(A ⊓ stabSub (sSup C))) : MulAut W) = 1 from rfl, w16g_one_toMonoidHom,
+    rw [show ((1 : ↥(A ⊓ stabSub (sSup C))) : MulAut W) = 1 from rfl, s16t3_toMonoidHom_one,
       Subgroup.map_id]
   have πPerm_mul : ∀ g h, πPerm (g * h) = πPerm g * πPerm h := by
     intro g h
@@ -120,7 +97,7 @@ theorem s13_deltaSym_of_edge_swaps {A : Subgroup (MulAut W)} {t : MulAut W} {r m
         ((g : ↥(A ⊓ stabSub (sSup C))) : MulAut W).toMonoidHom
     rw [show ((g * h : ↥(A ⊓ stabSub (sSup C))) : MulAut W) =
         (g : MulAut W) * (h : MulAut W) from rfl]
-    exact (w16g_map_mul U.1 (h : MulAut W) (g : MulAut W)).symm
+    exact (map_map_mulAut U.1 (h : MulAut W) (g : MulAut W)).symm
   let πHom : ↥(A ⊓ stabSub (sSup C)) →* Equiv.Perm ↥C :=
     { toFun := πPerm, map_one' := πPerm_one, map_mul' := πPerm_mul }
   have hsurjπ : πHom.range = ⊤ := by

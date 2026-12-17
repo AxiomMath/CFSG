@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNumeratorP
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNumeratorPairRankFrattiniActors
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.HighRankPairStatements
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.HighRankPairWitnessCommutator
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -19,22 +22,9 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionNumeratorPairRankFrattini
 
 universe u
 
-theorem two_pow_double_sub_one (a : ℕ) : 2 ^ (2 * a) - 1 = (2 ^ a - 1) * (2 ^ a + 1) := by
-  have h := Nat.mul_self_sub_mul_self_eq (2 ^ a) 1
-  rw [one_mul, ← pow_add, ← two_mul] at h
-  rw [h, mul_comm]
-
-theorem prime_not_dvd_two_pow_sub_one {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hpq : p ∣ 2 ^ a + 1) : ¬ p ∣ 2 ^ a - 1 := by
-  intro h
-  have h2 : p ∣ (2 ^ a + 1) - (2 ^ a - 1) := Nat.dvd_sub hpq h
-  have h1 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
-  rw [show (2 ^ a + 1) - (2 ^ a - 1) = 2 by omega] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
-
 theorem factorization_two_pow_sub_one {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ 2 ^ a + 1) : (2 ^ a - 1).factorization p = 0 :=
-  Nat.factorization_eq_zero_of_not_dvd (prime_not_dvd_two_pow_sub_one hp hp2 hpq)
+  Nat.factorization_eq_zero_of_not_dvd (ggNbrK_not_dvd_sub_one hp hp2 hpq)
 
 theorem two_pow_sub_one_ne_zero {a : ℕ} (ha : 1 ≤ a) : 2 ^ a - 1 ≠ 0 := by
   have : 2 ≤ 2 ^ a := by
@@ -46,14 +36,14 @@ theorem factorization_two_pow_double_sub_one {p a : ℕ} (hp : p.Prime) (hp2 : p
     (ha : 1 ≤ a) (hpq : p ∣ 2 ^ a + 1) :
     (2 ^ (2 * a) - 1).factorization p = (2 ^ a + 1).factorization p := by
   rw [two_pow_double_sub_one, Nat.factorization_mul (two_pow_sub_one_ne_zero ha)
-    (by positivity), Finsupp.add_apply, factorization_two_pow_sub_one hp hp2 hpq, zero_add]
+    (by positivity), add_apply, factorization_two_pow_sub_one hp hp2 hpq, zero_add]
 
 theorem factorization_point_class {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (ha : 1 ≤ a)
     (hpq : p ∣ 2 ^ a + 1) (ε : ℕ) :
     ((2 ^ a - 1) * (2 ^ a + 1) ^ ε).factorization p = ε * (2 ^ a + 1).factorization p := by
-  rw [Nat.factorization_mul (two_pow_sub_one_ne_zero ha) (by positivity), Finsupp.add_apply,
+  rw [Nat.factorization_mul (two_pow_sub_one_ne_zero ha) (by positivity), add_apply,
     factorization_two_pow_sub_one hp hp2 hpq, zero_add, Nat.factorization_pow,
-    Finsupp.smul_apply, smul_eq_mul]
+    smul_apply, smul_eq_mul]
 
 theorem one_le_factorization {p a : ℕ} (hp : p.Prime) (hpq : p ∣ 2 ^ a + 1) :
     1 ≤ (2 ^ a + 1).factorization p :=
@@ -164,7 +154,7 @@ theorem high_rank_pair_prime_subgroup {H : Subgroup G} {z₀ : G}
     have hwW : Subgroup.zpowers w ≤ W := Subgroup.zpowers_le.mpr hw
     have h1 := original_fixed_root_card_eq_centralizer_index h₀.local_datum S hzS hzcenter
       hbeta ht W hWB hz₀W htW (Subgroup.zpowers w) hwW
-    rw [← centralizer_intersection_relative_index, centralizer_zpowers_eq_singleton] at h1
+    rw [← centralizer_intersection_relative_index, centralizer_zpowers_om] at h1
     exact h1
   set f := (2 ^ a + 1).factorization p with hfdef
   have hf1 : 1 ≤ f := one_le_factorization hp hpq

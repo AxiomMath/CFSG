@@ -23,53 +23,17 @@ theorem perfectCore_u5PtP_eq_map (h : UnitaryFieldData 2 f K) (hf : 2 ≤ f) :
   rw [u5PtP, projIsoStabilizer, ← map_perfectCore, perfectCore_u5PtStab h hf,
     sup_comm (A₂sub h) (N₂sub h)]
 
-private theorem n2_le_normalizer_a2 (h : UnitaryFieldData 2 f K) :
-    N₂sub h ≤ Subgroup.normalizer (A₂sub h : Set (hypSU h 2 1)) :=
-  le_sup_left.trans (N₂sub_sup_Isub_le_normalizer_A₂sub (h := h))
-
-private theorem a2_inf_n2 (h : UnitaryFieldData 2 f K) : A₂sub h ⊓ N₂sub h = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  obtain ⟨hgA, hgN⟩ := Subgroup.mem_inf.1 hg
-  have hgU : g ∈ hypUnitriangular h 2 1 := A₂sub_le_U hgA
-  obtain ⟨-, hcol2⟩ := (mem_N₂sub (h := h)).1 hgN
-  obtain ⟨-, a1, a2, a3⟩ := mem_A₂sub.1 hgA
-  obtain ⟨r1, r2, r3⟩ := A₂_rel hgA
-  have e12 : mat g ιe₁ ιe₂ = 0 := by
-    apply h.bar.injective
-    have hb : h.bar (mat g ιe₁ ιe₂) = 0 := by
-      rw [← r1]
-      exact (hcol2 _).trans (one_apply_ne (by decide))
-    simpa using hb
-  have e1z : mat g ιe₁ ιz = 0 := by
-    apply h.bar.injective
-    have hb : h.bar (mat g ιe₁ ιz) = 0 := by
-      rw [← r2]
-      exact (hcol2 _).trans (one_apply_ne (by decide))
-    simpa using hb
-  have e1f2 : mat g ιe₁ ιf₂ = 0 := by
-    apply h.bar.injective
-    have hb : h.bar (mat g ιe₁ ιf₂) = 0 := by
-      rw [← r3]
-      exact (hcol2 _).trans (one_apply_ne (by decide))
-    simpa using hb
-  refine eq_one_of_U_entries (h := h) hgU e12 e1z e1f2
-    ((hcol2 _).trans (one_apply_ne (by decide))) a1 a3
-    ((hcol2 _).trans (one_apply_ne (by decide))) a2
-    ((hcol2 _).trans (one_apply_ne (by decide)))
-    ((hcol2 _).trans (one_apply_ne (by decide)))
-
 private theorem exists_quot_hom (h : UnitaryFieldData 2 f K) (hf : 2 ≤ f) :
     ∃ q : ↥(N₂sub h ⊔ A₂sub h) →* ↥(N₂sub h), Function.Surjective q ∧
       q.ker = CFSG.pCore 2 ↥(N₂sub h ⊔ A₂sub h) := by
   have hNA : N₂sub h ≤ Subgroup.normalizer (A₂sub h : Set (hypSU h 2 1)) :=
-    n2_le_normalizer_a2 h
+    Stroth.n2_le_normalizer_a2 h
   have hAN' : (A₂sub h).subgroupOf (N₂sub h) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_subgroupOf] at hx
     have hmem : (x : hypSU h 2 1) ∈ A₂sub h ⊓ N₂sub h := ⟨hx, x.2⟩
-    rw [a2_inf_n2 h] at hmem
+    rw [Stroth.a2_inf_n2 h] at hmem
     exact Subtype.ext (Subgroup.mem_bot.mp hmem)
   have hNA' : (N₂sub h ⊔ A₂sub h) ≤
       Subgroup.normalizer (A₂sub h : Set (hypSU h 2 1)) :=

@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicSmall
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersSporadic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,7 +52,7 @@ theorem FixedRootDatumOf.false_of_inner_comps (hD : IsSimpleGroup D)
   obtain ⟨t, ht, rfl⟩ := Sporadic.exists_involution_of_mem_inner
     (SporadicBender.center_eq_bot_of_subgroup_nonabelian hD hnab) d.orderOf_eq hin
   exact d.false_of_comps hs hnab hQ hQS
-    (CompsSatisfy.of_mulEquiv hQ (MulEquiv.subgroupCongr (Sporadic.eqLocus_conj t)) (hC t ht))
+    (CompsSatisfy.of_mulEquiv hQ (MulEquiv.subgroupCongr (eqLocus_conj t)) (hC t ht))
 
 theorem FixedRootDatumOf.false_of_outer_comps (d : FixedRootDatumOf T D n α S)
     (hs : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) (hout : α ∉ inner D)
@@ -63,20 +66,6 @@ theorem FixedRootDatumOf.card_dvd_card_fixed (d : FixedRootDatumOf T D n α S) :
     Nat.card S ∣ Nat.card (α.toMonoidHom.eqLocus (MonoidHom.id D)) := by
   rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe d.le_fixed).toEquiv]
   exact Subgroup.card_subgroup_dvd_card _
-
-theorem SporadicBender.card_inner_eq_of_center_eq_bot {N : Type*} [Group N] (hZ : center N = ⊥) :
-    Nat.card (inner N) = Nat.card N := by
-  have hinj : Function.Injective (MulAut.conj : N →* MulAut N) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-    intro g hg
-    rw [MonoidHom.mem_ker] at hg
-    rw [mem_center_iff]
-    intro x
-    have h := congrArg (fun φ : MulAut N => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc x * g = g * x * g⁻¹ * g := by rw [h]
-      _ = g * x := by group
-  exact Nat.card_congr (MonoidHom.ofInjective hinj).symm.toEquiv
 
 theorem SporadicBender.card_dvd_of_normal_of_odd_outer {C : Type*} [Group C] [Finite C]
     (N : Subgroup C) [N.Normal] (hZ : center N = ⊥)
@@ -112,7 +101,7 @@ theorem SporadicBender.card_dvd_of_normal_of_odd_outer {C : Type*} [Group C] [Fi
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
   have hdvd : Nat.card f.range ∣
       Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer N) * Nat.card N := by
-    rw [← SporadicBender.card_inner_eq_of_center_eq_bot hZ,
+    rw [← Sporadic.Schreier.card_inner_of_center_eq_bot hZ,
       ← Subgroup.card_eq_card_quotient_mul_card_subgroup]
     exact Subgroup.card_subgroup_dvd_card _
   have hcop : Nat.Coprime (2 ^ k)
@@ -263,7 +252,7 @@ theorem FixedRootDatumOf.mem_of_prime_of_outer [Finite D] (d : FixedRootDatumOf 
     Finite.of_injective (fun φ : MulAut N => (φ : N → N)) DFunLike.coe_injective
   have hCdvd : Nat.card C ∣
       Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer N) * Nat.card N := by
-    rw [← SporadicBender.card_inner_eq_of_center_eq_bot hZN,
+    rw [← Sporadic.Schreier.card_inner_of_center_eq_bot hZN,
       ← Subgroup.card_eq_card_quotient_mul_card_subgroup]
     exact Subgroup.card_dvd_of_injective f hfinj
   have hQdvd : Nat.card (C ⧸ N) ∣
@@ -326,10 +315,6 @@ theorem sporadicFixedRootFreeOf_of_card {T : StdType} {s : TauCeti.SporadicName}
 
 @[expose] def szOrder (n : ℕ) : ℕ := (2 ^ n) ^ 2 * ((2 ^ n) ^ 2 + 1) * (2 ^ n - 1)
 
-theorem le_of_two_pow_dvd {a e h : ℕ} (hh : Odd h) (hd : 2 ^ a ∣ 2 ^ e * h) : a ≤ e := by
-  have hcop : Nat.Coprime (2 ^ a) h := Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hh)
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 (hcop.dvd_of_dvd_mul_right hd)
-
 section Unitary
 
 variable {X : Type} [Group X] {n : ℕ}
@@ -347,14 +332,14 @@ theorem two_pow_dvd_card_of_T_U3 (h : T_U3 n X) : 2 ^ (3 * n) ∣ Nat.card X := 
 theorem not_dvd_of_check_U3 (hX : T_U3 n X) {N e h : ℕ} (hN : N = 2 ^ e * h) (hh : Odd h)
     (hcheck : ∀ m ≤ e / 3, 2 ≤ m → ¬ u3Order m ∣ N) : ¬ Nat.card X ∣ N := by
   intro hd
-  have hle : 3 * n ≤ e := le_of_two_pow_dvd hh (hN ▸ (two_pow_dvd_card_of_T_U3 hX).trans hd)
+  have hle : 3 * n ≤ e := StandardType.ggAKFG_le_of_two_pow_dvd hh (hN ▸ (two_pow_dvd_card_of_T_U3 hX).trans hd)
   exact hcheck n (by omega) hX.1 (card_eq_u3Order hX ▸ hd)
 
 theorem ne_of_check_U3 (hX : T_U3 n X) {N e h : ℕ} (hN : N = 2 ^ e * h) (hh : Odd h)
     (hcheck : ∀ m ≤ e / 3, 2 ≤ m → u3Order m ≠ N) : Nat.card X ≠ N := by
   intro hd
   have hle : 3 * n ≤ e :=
-    le_of_two_pow_dvd hh (hN ▸ hd ▸ two_pow_dvd_card_of_T_U3 hX)
+    StandardType.ggAKFG_le_of_two_pow_dvd hh (hN ▸ hd ▸ two_pow_dvd_card_of_T_U3 hX)
   exact hcheck n (by omega) hX.1 (card_eq_u3Order hX ▸ hd)
 
 end Unitary
@@ -378,14 +363,14 @@ theorem not_dvd_of_check_Sz (hX : T_Sz n X) {N e h : ℕ}
     (hN : N = 2 ^ e * h) (hh : Odd h) (hcheck : ∀ m ≤ e / 2, 3 ≤ m → ¬ szOrder m ∣ N) :
     ¬ Nat.card X ∣ N := by
   intro hd
-  have hle : 2 * n ≤ e := le_of_two_pow_dvd hh (hN ▸ (two_pow_dvd_card_of_T_Sz hX).trans hd)
+  have hle : 2 * n ≤ e := StandardType.ggAKFG_le_of_two_pow_dvd hh (hN ▸ (two_pow_dvd_card_of_T_Sz hX).trans hd)
   exact hcheck n (by omega) (three_le_of_lieModel_twistedB2 hX) (card_eq_szOrder hX ▸ hd)
 
 theorem ne_of_check_Sz (hX : T_Sz n X) {N e h : ℕ}
     (hN : N = 2 ^ e * h) (hh : Odd h) (hcheck : ∀ m ≤ e / 2, 3 ≤ m → szOrder m ≠ N) :
     Nat.card X ≠ N := by
   intro hd
-  have hle : 2 * n ≤ e := le_of_two_pow_dvd hh (hN ▸ hd ▸ two_pow_dvd_card_of_T_Sz hX)
+  have hle : 2 * n ≤ e := StandardType.ggAKFG_le_of_two_pow_dvd hh (hN ▸ hd ▸ two_pow_dvd_card_of_T_Sz hX)
   exact hcheck n (by omega) (three_le_of_lieModel_twistedB2 hX) (card_eq_szOrder hX ▸ hd)
 
 end Suzuki
@@ -469,14 +454,8 @@ theorem co3_benderFree :
 
 theorem ly_benderFree :
     BenderFixedRootFree .Ly :=
-  benderFixedRootFree_of_card CFSG.Sporadic.Ly.card_Ly (e := 8) (h := 202207730484375)
+  benderFixedRootFree_of_card CFSG.Sporadic.Ly.card_Ly' (e := 8) (h := 202207730484375)
     (by norm_num) (by decide) (by decide) (by decide)
-
-theorem card_quotient_center_eq {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnab : ∃ a b : X, a * b ≠ b * a) : Nat.card (X ⧸ center X) = Nat.card X :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq
-    (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab).2).trans
-      QuotientGroup.quotientBot).toEquiv
 
 open CFSG.ComponentClassification.RestrictedStd.Spor (isoInvariant_card_quotient_center) in
 theorem suz_fixedRootFreeOf
@@ -560,7 +539,7 @@ theorem ru_benderFree :
     (center_eq_bot_of_subgroup_nonabelian hD hnab) d.orderOf_eq (hinner D ⟨e⟩ _)
   have hC : Nat.card ((MulAut.conj t).toMonoidHom.eqLocus (MonoidHom.id D)) =
       Nat.card (centralizer ({t} : Set D)) := by
-    rw [Sporadic.eqLocus_conj]
+    rw [eqLocus_conj]
   have hdvd := d.card_dvd_card_fixed
   rw [hC] at hdvd
   rcases ru_card_centralizer e t ht with hc | hc
@@ -574,7 +553,7 @@ theorem ru_benderFree :
     have hlo := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hS0).1 h7
     rw [factorization_two_card_of_lieModel_twistedB2 hS] at hlo
     rw [hc] at hdvd
-    have hhi : 2 * n ≤ 8 := le_of_two_pow_dvd (h := 455) (by decide)
+    have hhi : 2 * n ≤ 8 := StandardType.ggAKFG_le_of_two_pow_dvd (c := 455) (by decide)
       ((two_pow_dvd_card_of_T_Sz hS).trans (hdvd.trans (by norm_num)))
     obtain ⟨k, rfl⟩ := odd_of_lieModel_twistedB2 hS
     omega

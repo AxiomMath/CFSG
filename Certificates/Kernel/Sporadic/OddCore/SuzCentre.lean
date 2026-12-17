@@ -31,15 +31,13 @@ theorem kU : permOK 1782 11 (mask 11) (1782 * 11) (SuzFusI 0) (SuzFusT.F 0) = tr
 
 theorem kM : allN 22 (fun k => msift (RG k)) = true := by quickRfl
 
-theorem kSz : szOK 1782 11 = true := by quickRfl
-
 theorem kWords : (sylMWords.length == 22 && sylMWords.all (·.all (· < 12))) = true := by
   decide +kernel
 
 theorem suzSylowCenterCheck_true : suzSylowCenterCheck = true := by
   have pF : ∀ k < 53, PP 1782 11 (SuzFusT.F k) := fun k hk =>
-    @PP_of_permOK' 1782 11 (SuzFusT.F k) (SuzFusI k) kSz (allN_spec fus_perms k hk)
-  have pU : PP 1782 11 (SuzFusI 0) := PP_of_permOK' kSz kU
+    @PP_of_permOK' 1782 11 (SuzFusT.F k) (SuzFusI k) KernelLC.CF23Suz.szOK1782 (allN_spec fus_perms k hk)
+  have pU : PP 1782 11 (SuzFusI 0) := PP_of_permOK' KernelLC.CF23Suz.szOK1782 kU
   have pLT : ∀ j < 12, PP 1782 11 (LT j) := by
     intro j hj
     unfold LT
@@ -86,7 +84,7 @@ theorem suzSylowCenterCheck_true : suzSylowCenterCheck = true := by
       PP 1782 11 (RG k) := by
     intro k hk
     rw [eL]
-    exact wordC_unpack kSz pLT _ fun j hj => hlt _ (by
+    exact wordC_unpack KernelLC.CF23Suz.szOK1782 pLT _ fun j hj => hlt _ (by
       rw [List.getD_eq_getElem _ _ (by omega)]
       exact List.getElem_mem _) j hj
   have eR : sylMGens = Array.ofFn (n := 22) fun k => unpack 1782 11 (RG k.val) := by

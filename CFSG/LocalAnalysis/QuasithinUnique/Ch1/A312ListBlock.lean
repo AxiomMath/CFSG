@@ -90,7 +90,7 @@ variable {n : ℕ} {K : Type*} [Field K]
 theorem stabilizer_entries {i : ℕ} {g : SpecialLinearGroup (Fin n) K}
     (hg : g ∈ stabilizer (flagSpace n K i)) {k l : Fin n} (hl : (l : ℕ) < i) (hk : i ≤ (k : ℕ)) :
     (g : Matrix (Fin n) (Fin n) K) k l = 0 :=
-  CFSG.QuasithinUnique.SteinbergCH.apply_eq_zero_of_mem_stabilizer hg hl hk
+  AGLEmbedding.ToralCensus.apply_eq_zero_of_mem_stabilizer_flagSpace hg hl hk
 
 theorem blockLeft_zero (H : Subgroup (SpecialLinearGroup (Fin n) K)) (m : ℕ) : BlockLeft H 0 m :=
   fun _ _ _ _ _ _ hl => absurd hl (Nat.not_lt_zero _)
@@ -159,3 +159,18 @@ theorem blkSL_coe (H : Subgroup (SpecialLinearGroup (Fin n) K)) (a m : ℕ) (h :
 end Hom
 
 end CFSG.QuasithinUnique.Vol2Native.A312L
+
+end
+
+namespace CFSG.QuasithinUnique.Unc25G2.A312Sub
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem card_scalars_three_le : Nat.card (scalars 3 K) ≤ 3 := by
+  rw [scalars_eq_center, Nat.card_congr
+    (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (⟨0, by norm_num⟩ : Fin 3)).toEquiv]
+  simpa using card_rootsOfUnity K 3
+
+end CFSG.QuasithinUnique.Unc25G2.A312Sub

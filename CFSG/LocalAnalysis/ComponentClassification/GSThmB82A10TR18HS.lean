@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutOuter
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSporHS
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34
 public import CFSG.Sporadic.SmallOddCore.HSLocal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,7 +34,7 @@ private theorem card_sylow_two_hs {S : Type} [Group S] [Finite S]
     (e : S ≃* Blueprint.NativeSporadic.Carrier .HS) (T : Sylow 2 S) : Nat.card T = 2 ^ 9 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Sylow.card_eq_multiplicity, card_hs e, show (44352000 : ℕ) = 2 ^ 9 * 86625 by norm_num,
-    factorization_two_pow_mul (by norm_num)]
+    factorization_two_pow_mul_of_not_dvd (by norm_num)]
 
 private theorem exists_fixedSubgroup_embedding
     {S : Type} [Group S]
@@ -129,7 +133,7 @@ private theorem exists_commuting_five_three :
   set C := centralizer ({y} : Set outerE)
   have hC : Nat.card C = 15 := by
     have h : Nat.card C * Nat.card (ConjClasses.mk y).carrier = Nat.card outerE :=
-      SeitzReduction.SporadicRefine.card_centralizer_mul_card_conjClass y
+      EvenSporadicStandard.Solomon78.card_centralizer_mul_card_class y
     rw [hy, hc, hE] at h
     omega
   have hyC : y ∈ C := mem_centralizer_singleton_iff.mpr rfl
@@ -185,8 +189,8 @@ private theorem card_hsP_inf_centralizer_outerE_le :
   have hEP : outerE ≤ hsP := outerE_le_outerC.trans inf_le_left
   have hZE : center outerE = ⊥ := by
     have := outerE_simple
-    exact BMCase.center_eq_bot_of_isSimpleGroup
-      (CatFC.nonabelian_of_simple_of_card_ne_prime (by rw [card_outerE]; norm_num))
+    exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
+      (exists_noncomm_of_simple_of_not_prime (by rw [card_outerE]; norm_num))
   obtain ⟨x5, h5E, x3, h3E, ho5, ho3, hc53⟩ := exists_commuting_five_three
   obtain ⟨ι, hι⟩ : ∃ ι : hsP →* RankThree.Native.hs100R, Function.Injective ι :=
     ⟨hsPToR, hsPToR_injective⟩
@@ -280,16 +284,6 @@ private theorem hsP_inf_centralizer_outerE :
   · rw [hC2] at hdvd
     norm_num at hdvd
 
-private theorem pPrimeCore_eq_bot_of_simple {T : Type*} [Group T] [Finite T] (hT : IsSimpleGroup T)
-    (h2 : 2 ∣ Nat.card T) : pPrimeCore 2 T = ⊥ := by
-  rcases hT.eq_bot_or_eq_top_of_normal (pPrimeCore 2 T) with h | h
-  · exact h
-  · exfalso
-    have hodd : Odd (Nat.card (pPrimeCore 2 T)) :=
-      Nat.coprime_two_left.mp pPrimeCore_coprime_card
-    rw [h, Subgroup.card_top] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
-
 private theorem coreActionKernel_eq_bot_of_le_fixedSubgroup
     {S : Type} [Group S] [Finite S]
     (e : S ≃* Blueprint.NativeSporadic.Carrier .HS) {σ : MulAut S} (hσ : orderOf σ = 2)
@@ -321,7 +315,7 @@ private theorem coreActionKernel_eq_bot_of_le_fixedSubgroup
     have ε : T ≃* outerE :=
       (T.equivMapOfInjective ψ hψinj).trans (MulEquiv.subgroupCongr hTE)
     exact (MulEquiv.isSimpleGroup_congr ε).2 outerE_simple
-  have hO : pPrimeCore 2 T = ⊥ := pPrimeCore_eq_bot_of_simple hTs (by
+  have hO : pPrimeCore 2 T = ⊥ := HarrisLit.L415.pPrimeCore_eq_bot_of_simple_even hTs (by
     rw [← Subgroup.card_map_of_injective hψinj, hTE, card_outerE]
     norm_num)
   rw [eq_bot_iff]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13833f
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -31,10 +33,6 @@ theorem exists_A6_dVec : ∀ k : Fin 15, ∃ σ : Perm (Fin 6), Perm.sign σ = 1
     act4f σ e0123 = dVec k := by
   decide +kernel
 
-theorem zmod2_cases' : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem act4f_map_one : ∀ σ : Perm (Fin 6), act4f σ 1 = 1 := by decide +kernel
-
 theorem act4f_dVec (σ : Perm (Fin 6)) (k : Fin 15) : act4f σ (dVec k) = dVec (dPerm σ k) := by
   have hW := (dVec_facts k).1
   have hne : act4f σ (dVec k) ≠ 1 := by
@@ -42,7 +40,7 @@ theorem act4f_dVec (σ : Perm (Fin 6)) (k : Fin 15) : act4f σ (dVec k) = dVec (
     apply (dVec_facts k).2
     have e : act4f σ⁻¹ (act4f σ (dVec k)) = dVec k := by
       rw [← act4f_mul, inv_mul_cancel, act4f_one _ hW]
-    rw [← e, h, act4f_map_one]
+    rw [← e, h, A6Fin.act4f_one_eq]
   exact (dVec_dIdx _ (act4f_mem σ hW) hne).symm
 
 theorem dPerm_mul (σ τ : Perm (Fin 6)) (k : Fin 15) :
@@ -70,14 +68,14 @@ theorem dPerm_dPerm_inv (σ : Perm (Fin 6)) (k : Fin 15) : dPerm σ (dPerm σ⁻
   toFun v := Multiplicative.toAdd (act4f σ (Multiplicative.ofAdd v))
   map_zero' := by
     show Multiplicative.toAdd (act4f σ 1) = 0
-    rw [act4f_map_one]; rfl
+    rw [A6Fin.act4f_one_eq]; rfl
   map_add' v w := by
     show Multiplicative.toAdd (act4f σ (Multiplicative.ofAdd v * Multiplicative.ofAdd w)) = _
     rw [act4f_mul_apply]; rfl
 
 theorem actA_smul (σ : Perm (Fin 6)) (c : ZMod 2) (v : Fin 6 → ZMod 2) :
     actA σ (c • v) = c • actA σ v := by
-  rcases zmod2_cases' c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul, zero_smul, map_zero]
   · rw [one_smul, one_smul]
 
@@ -110,7 +108,7 @@ theorem inW4_sum_dA (c : Fin 15 → ZMod 2) : InW4 (Multiplicative.ofAdd (∑ k,
   have h0 : InW4 (Multiplicative.ofAdd (0 : Fin 6 → ZMod 2)) := W4.one_mem
   have hs : ∀ (a : ZMod 2) (k : Fin 15), InW4 (Multiplicative.ofAdd (a • dA k)) := by
     intro a k
-    rcases zmod2_cases' a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · rw [zero_smul]; exact h0
     · rw [one_smul]; exact (dVec_facts k).1
   induction (Finset.univ : Finset (Fin 15)) using Finset.induction_on with
@@ -288,7 +286,7 @@ theorem UH_le_G1 : conjClosure S.V3 S.G1 ≤ S.G1 := by
   have hV3 : S.V3 ≤ S.G1 := fun v hv => by
     have : v ∈ Subgroup.centralizer ({S.z} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact isElemAbelian_comm S.elemAbelian_V (S.V3_le_V hv) S.z_mem_V
+      exact StandardType.a8nr_comm_of_mem S.elemAbelian_V (S.V3_le_V hv) S.z_mem_V
     exact this
   exact conjClosure_le fun h hh v hv => S.G1.mul_mem (S.G1.mul_mem hh (hV3 hv)) (S.G1.inv_mem hh)
 
@@ -520,7 +518,7 @@ theorem Fq_conj {q : G} (hq : q ∈ pCoreOf 2 (L ⊔ T))
       (l : G) * (q * ((m : G) * u₁ * (m : G)⁻¹) * q⁻¹ * ((m : G) * u₁ * (m : G)⁻¹)⁻¹) *
         (l : G)⁻¹ := by
     rw [hmdef]; simp only [Subgroup.coe_mul, Subgroup.coe_inv]; group
-  rcases zmod2_cases' (S.Fq u₁ q (dPerm (S.frame.ρ l)⁻¹ k)) with h | h
+  rcases zmod2_cases (S.Fq u₁ q (dPerm (S.frame.ρ l)⁻¹ k)) with h | h
   · rw [h, S.Fq_eq_zero_iff, key, e2.1 h]; group
   · rw [h, S.Fq_eq_one_iff, key]
     intro h1
@@ -557,7 +555,7 @@ theorem psi_comm_eq {q : G} (hq : q ∈ pCoreOf 2 (L ⊔ T))
   · have hV : (l : G) * S.z * (l : G)⁻¹ ∈ V :=
       (Subgroup.mem_normalizer_iff.mp l.2 S.z).mp S.z_mem_V
     have h1 : S.Fq u₁ q k = 1 := by
-      rcases zmod2_cases' (S.Fq u₁ q k) with h0 | h0
+      rcases zmod2_cases (S.Fq u₁ q k) with h0 | h0
       · exfalso
         apply S.z_ne_one
         have h2 := e.1 h0

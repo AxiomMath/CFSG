@@ -7,6 +7,11 @@ import CFSG.LocalAnalysis.StandardType.GGTablePThreeF4Comp
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGReverseMarking
 import CFSG.LocalAnalysis.StandardType.Marking
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,12 +26,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 
-
-private theorem q2cF4_inLambda2_C_three {n : ℕ} (hn : 1 ≤ n) :
-    LargeEvenInLambda2 (⟨.C, 3, n⟩ : LargeEvenLabel) := by
-  refine ⟨hn, by norm_num, ?_⟩
-  intro h
-  norm_num at h
 
 private theorem q2cF4_labelIso_CA_false {n m : ℕ} :
     ¬ GGLabelIso (⟨.C, 3, n⟩ : LargeEvenLabel) ⟨.A, 2, m⟩ := by
@@ -71,10 +70,10 @@ private theorem q2cF4T_adjoint_five_false {K : Type} [Field K] [Finite K]
       (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
   have hℓL : ringChar (AlgebraicClosure K) = ringChar K := ringChar_algebraicClosure K
   have hpL : ((5 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne
+    famComp_natCast_ne_zero_of_ringChar_ne
       Nat.prime_five (by rw [hℓL]; exact hpℓ.symm)
   have hsmall : Tag.F4 = .G2 → 5 ≤ 5 ∨ 4 ≤ S.D.q := fun h => absurd h (by decide)
-  have hTame := langSetup_hTame_of_prime S Nat.prime_five hpL hsmall hT hap h1
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_five hpL hsmall hT hap h1
   obtain ⟨i, hqs, hJR⟩ :=
     components_of_langSetup S Nat.prime_five ι hinj hrange β hconj hT hap h1 hTame hJ
   let eJ : ↥J ≃* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
@@ -195,8 +194,8 @@ theorem q2c_F4_three_false {m : ℕ} {lab : LargeEvenLabel} (hlab : lab.tag = .F
     exact exists_ne_comm_of_mulEquiv_adjointGroup_F4 (k := K₀) (H := R)
       (by have : CharP K₀ 2 := charP_two_of_card hK₀
           exact CharP.cast_eq_zero K₀ 2) e
-  have hcomm : commutator R = ⊤ := CFSG.Assembly.Dichotomy.commutator_eq_top_of_isSimpleGroup hna
-  have hZbot : Subgroup.center R = ⊥ := center_eq_bot_of_isSimpleGroup_of_nonabelian hna
+  have hcomm : commutator R = ⊤ := commutator_eq_top_of_nonabelian hna
+  have hZbot : Subgroup.center R = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   let θ : R ⧸ Subgroup.center R ≃* R :=
     (QuotientGroup.quotientMulEquivOfEq hZbot).trans QuotientGroup.quotientBot
   have hθ_mk : ∀ x : R, θ (QuotientGroup.mk x) = x := by
@@ -241,7 +240,7 @@ theorem q2c_F4_three_false {m : ℕ} {lab : LargeEvenLabel} (hlab : lab.tag = .F
   rcases hcompX with ⟨J', hJ'comp, hJ'ne⟩ | hC3
   · exact absurd (huniq J' (isComponentOf_iff_open.mp hJ'comp)) hJ'ne
   · have hlamC : LargeEvenInLambda2 (⟨.C, 3, labX.n⟩ : LargeEvenLabel) :=
-      q2cF4_inLambda2_C_three hlabX.1
+      TablePThreeKG.inLambda2_C_three hlabX.1
     have hlamA : LargeEvenInLambda2 (⟨.A, 2, m⟩ : LargeEvenLabel) := by
       refine ⟨le_trans (by norm_num) hm, by norm_num, ?_⟩
       intro h

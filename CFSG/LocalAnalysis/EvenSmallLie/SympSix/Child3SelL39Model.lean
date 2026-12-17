@@ -1,16 +1,15 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Check
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Out
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelU43Gen
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3Defs
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
+import Certificates.Kernel.LocalComp.L39K
+public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Data
 
 public noncomputable section
 
@@ -20,9 +19,7 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 open CFSG.LieType.Multipliers.U43 CFSG.ComponentClassification.J2Cover
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag Matrix
 open CFSG.EvenSmallLie.OmegaEight (pushWords wordsOf size_pushWords pushWords_getElem!
-  chain_strong_spec chain_word_mem getElem!_rawInvs')
-
-theorem card_F9 : Nat.card F9 = 9 := by rw [Nat.card_eq_fintype_card, F9.card_eq]
+  chain_strong_spec chain_word_mem)
 
 theorem cube_eq_one_F9 : ∀ x : F9, x * x * x = 1 → x = 1 := by decide
 
@@ -38,7 +35,7 @@ theorem scalars_F9 : scalars 3 F9 = ⊥ := by
   simp
 
 theorem card_projectiveSL_F9 : Nat.card (projectiveSL 3 F9) = 42456960 := by
-  rw [card_projectiveSL, card_SL_eq (by norm_num), scalars_F9, Subgroup.card_bot, card_F9]
+  rw [card_projectiveSL, card_SL_eq (by norm_num), scalars_F9, Subgroup.card_bot, ClassicalInvolution.Q3.TL4.E3S3O.U4M.natCard_F9]
   decide
 
 theorem mulVec_eq_mv3 (M : Matrix (Fin 3) (Fin 3) F9) (v : V3) : M *ᵥ v = mv3 M v := by
@@ -94,7 +91,7 @@ theorem tChain_ok :
         true ∧
       rawOrbitSizes 182 tS (tBase.map Fin.val).toArray = [91, 90, 8, 81, 8]) ∧
     isInvA 91 lA (invCand 91 lA) = true ∧ isInvA 91 lB (invCand 91 lB) = true := by
-  have h := tChain_check
+  have h := CertificateChecks.KernelLC.L39.tChain
   simp only [tChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨⟨h.1.1.1.1.1, h.1.1.1.1.2⟩, ⟨h.1.1.1.2, h.1.1.2⟩, h.1.2, h.2⟩
 
@@ -199,20 +196,10 @@ theorem psiL_range : psiL.range = t1T := by
 @[expose] def t1Equiv : projectiveSL 3 F9 ≃* t1T :=
   (MonoidHom.ofInjective psiL_injective).trans (MulEquiv.subgroupCongr psiL_range)
 
-theorem blockHom_castAdd {n m : ℕ} (a : Equiv.Perm (Fin n)) (b : Equiv.Perm (Fin m))
-    (i : Fin n) :
-    CFSG.GH74.KGroups.blockHom n m (a, b) (Fin.castAdd m i) = Fin.castAdd m (a i) := by
-  simp [CFSG.GH74.KGroups.blockHom, Equiv.permCongrHom, Equiv.permCongr_apply]
-
-theorem blockHom_natAdd {n m : ℕ} (a : Equiv.Perm (Fin n)) (b : Equiv.Perm (Fin m))
-    (j : Fin m) :
-    CFSG.GH74.KGroups.blockHom n m (a, b) (Fin.natAdd n j) = Fin.natAdd n (b j) := by
-  simp [CFSG.GH74.KGroups.blockHom, Equiv.permCongrHom, Equiv.permCongr_apply]
-
 theorem blockHom_apply_lt {n m : ℕ} (a : Equiv.Perm (Fin n)) (b : Equiv.Perm (Fin m))
     (x : Fin (n + m)) (hx : (x : ℕ) < n) :
     ((CFSG.GH74.KGroups.blockHom n m (a, b) x : Fin (n + m)) : ℕ) = a ⟨x, hx⟩ := by
-  have h := blockHom_castAdd a b ⟨x, hx⟩
+  have h := ComponentClassification.GrSLit.HeldFix.blockHom_castAdd a b ⟨x, hx⟩
   rw [show Fin.castAdd m ⟨(x : ℕ), hx⟩ = x from Fin.ext rfl] at h
   rw [h]
   rfl
@@ -221,7 +208,7 @@ theorem blockHom_apply_ge {n m : ℕ} (a : Equiv.Perm (Fin n)) (b : Equiv.Perm (
     (x : Fin (n + m)) (hx : n ≤ (x : ℕ)) :
     ((CFSG.GH74.KGroups.blockHom n m (a, b) x : Fin (n + m)) : ℕ) =
       n + b ⟨x - n, by have := x.2; omega⟩ := by
-  have h := blockHom_natAdd a b ⟨x - n, by have := x.2; omega⟩
+  have h := ComponentClassification.GrSLit.HeldFix.blockHom_natAdd a b ⟨x - n, by have := x.2; omega⟩
   rw [show Fin.natAdd n ⟨(x : ℕ) - n, _⟩ = x from Fin.ext (by simp; omega)] at h
   rw [h]
   rfl
@@ -300,7 +287,7 @@ theorem autChain_ok :
     rawChainOK 182 (autS.extract 0 4) autS (autBase.map Fin.val).toArray
         (wordsOf 4 autWords) 4 = true ∧
       rawOrbitSizes 182 autS (autBase.map Fin.val).toArray = [182, 90, 8, 81, 8, 2] := by
-  have h := autChain_check
+  have h := CertificateChecks.KernelLC.L39.autChain
   simp only [autChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -309,7 +296,7 @@ theorem sylowChain_ok :
       rawChainOK 182 (sylowS.extract 0 4) sylowS (sylowBase.map Fin.val).toArray
         (wordsOf 4 sylowWords) 4 = true ∧
       rawOrbitSizes 182 sylowS (sylowBase.map Fin.val).toArray = [32, 16] := by
-  have h := sylowChain_check
+  have h := CertificateChecks.KernelLC.L39.sylowChain
   simp only [sylowChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -384,7 +371,7 @@ theorem norm_ok : ∀ g ∈ [sig182, gam182],
     isInvA 182 g (invCand 182 g) = true ∧ ∀ x ∈ [qA, qB],
       siftA 182 (rawLevels 182 tS (tBase.map Fin.val).toArray) (tBase.map Fin.val).toArray 0
         (conjA 182 g x) = true := by
-  have h := norm_check
+  have h := CertificateChecks.KernelLC.L39.normC
   simp only [normCheck, List.all_eq_true, Bool.and_eq_true] at h
   exact h
 
@@ -421,12 +408,12 @@ theorem autT_le_normalizer :
 
 theorem eq_one_of_comm_tT {c : Equiv.Perm (Fin 182)}
     (hc : ∀ g ∈ tT, g * c = c * g) : c = 1 :=
-  eq_one_of_centOK tS_spec cent_check hc
+  eq_one_of_centOK tS_spec CertificateChecks.KernelLC.L39.centC hc
 
 theorem card_mulAut_tT_le :
     Nat.card (MulAut tT) ≤ 4 * Nat.card tT := by
   rw [← Nat.card_congr (MulAut.congr tEquiv).toEquiv, ← Nat.card_congr tEquiv.toEquiv]
-  exact card_mulAut_projectiveSL_le card_F9
+  exact card_mulAut_projectiveSL_le ClassicalInvolution.Q3.TL4.E3S3O.U4M.natCard_F9
 
 theorem exists_autModel {D : Type} [Group D]
     (e : D ≃* projectiveSL 3 F9) :

@@ -33,7 +33,7 @@ theorem unipGL_mul_unipGL_sq (h12 : E₁ * E₂ = 0) (h21 : E₂ * E₁ = 0) (s 
     simp only [Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, h11, h12, h21,
       h22, smul_zero, add_zero]
   rw [add_assoc, Matrix.add_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_one, hT, add_zero,
-    add_assoc, matrix_add_self, add_zero]
+    add_assoc, matrix_add_self_wedge, add_zero]
 
 omit [CharP K 2] in
 theorem actsByScalar_of_conj_unipGL (hZ : Odd (Nat.card (center ↥A))) {E : Matrix ι ι K}
@@ -270,8 +270,8 @@ theorem exists_actsByScalar_diag (hE₁0 : E₁ ≠ 0) (hE₂0 : E₂ ≠ 0)
       Matrix.mul_one, Matrix.add_mul, Units.mul_inv] at h3
     rw [add_assoc] at h3
     exact add_left_cancel h3.symm
-  obtain ⟨s₁, t₁, h1⟩ := hconj hφ₁ (mem_sup_left ⟨_, rfl⟩)
-  obtain ⟨s₂, t₂, h2⟩ := hconj hφ₂ (mem_sup_right ⟨_, rfl⟩)
+  obtain ⟨s₁, t₁, h1⟩ := hconj hφ₁ (Subgroup.mem_sup_left ⟨_, rfl⟩)
+  obtain ⟨s₂, t₂, h2⟩ := hconj hφ₂ (Subgroup.mem_sup_right ⟨_, rfl⟩)
   have ht₁ := (hsep X hX.2.1).1 s₁ t₁ h1
   have hs₂ := (hsep X hX.2.1).2 s₂ t₂ h2
   rw [ht₁, zero_smul, add_zero] at h1
@@ -359,9 +359,9 @@ theorem regularOn_autDiagonal_of [Finite K] (hE₁0 : E₁ ≠ 0) (hE₂0 : E₂
       (a ∈ centralizer (J : Set G) ↔ l = 1 ∧ m = 1) := fun {a l m} h1 h2 => by
     constructor
     · intro hc
-      have e1 := mem_centralizer_iff.mp hc _ (mem_sup_left (⟨Multiplicative.ofAdd 1, rfl⟩ :
+      have e1 := mem_centralizer_iff.mp hc _ (Subgroup.mem_sup_left (⟨Multiplicative.ofAdd 1, rfl⟩ :
         φ₁ (Multiplicative.ofAdd 1) ∈ φ₁.range))
-      have e2 := mem_centralizer_iff.mp hc _ (mem_sup_right (⟨Multiplicative.ofAdd 1, rfl⟩ :
+      have e2 := mem_centralizer_iff.mp hc _ (Subgroup.mem_sup_right (⟨Multiplicative.ofAdd 1, rfl⟩ :
         φ₂ (Multiplicative.ofAdd 1) ∈ φ₂.range))
       have f1 : a * φ₁ (Multiplicative.ofAdd 1) * a⁻¹ = φ₁ (Multiplicative.ofAdd 1) := by
         rw [← e1]; group

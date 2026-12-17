@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Universal.Unitary.Roots.Monomial
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,28 +23,6 @@ theorem swap_apply_rev (x y s : Fin n) :
 theorem swap_rev_comm (b s : Fin n) :
     Equiv.swap b (Fin.rev b) (Fin.rev s) = Fin.rev (Equiv.swap b (Fin.rev b) s) := by
   rw [swap_apply_rev, Fin.rev_rev, Equiv.swap_comm]
-
-theorem swap_mul_swap_comm {a b c d : Fin n} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : Equiv.swap a b * Equiv.swap c d = Equiv.swap c d * Equiv.swap a b := by
-  have hca := hac.symm
-  have hda := had.symm
-  have hcb := hbc.symm
-  have hdb := hbd.symm
-  refine Equiv.ext fun t => ?_
-  simp only [Equiv.Perm.mul_apply]
-  by_cases hta : t = a
-  · subst hta
-    simp only [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne, ne_eq, not_false_eq_true, *]
-  by_cases htb : t = b
-  · subst htb
-    simp only [Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne, ne_eq, not_false_eq_true, *]
-  by_cases htc : t = c
-  · subst htc
-    simp only [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne, ne_eq, not_false_eq_true, *]
-  by_cases htd : t = d
-  · subst htd
-    simp only [Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne, ne_eq, not_false_eq_true, *]
-  simp only [Equiv.swap_apply_of_ne_of_ne, ne_eq, not_false_eq_true, *]
 
 theorem swap_mul_swap_rev_comm {a b : Fin n} (ha : a ≠ Fin.rev a) (hb : b ≠ Fin.rev b)
     (hba : b ≠ Fin.rev a) (s : Fin n) :

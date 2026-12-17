@@ -104,7 +104,7 @@ theorem e6TwoRatLabelD_strict_rationalComponent_of_d4_outer
     · exfalso
       exact e6TwoRatLabelD_formPerm_three_sq_ne_one (e6Idx_ne (by decide))
         (e6Idx_ne (by decide)) (e6Idx_ne (by decide)) hππ
-  rw [rationalComponent_eq_of_layer S i hρ hlayer.1]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1]
   exact hlayer.2
 
 

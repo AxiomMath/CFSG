@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.Wreathed.SimpleFusion
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoSemilinear
 public import CFSG.CharacterTheory.Wreathed.BaseFourCentralizerStructure
 public import CFSG.CharacterTheory.Wreathed.ReducedNoncentralInvolutionSupport
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -16,26 +17,6 @@ open CFSG.Wreathed.BaseFourCentralizerStructure CFSG.Wreathed.OddFieldTorus
 
 variable {G : Type*} [Group G]
 
-theorem conj_mem_centralizer_of_mem_normalizer {T : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (T : Set G)) (hc : c ∈ Subgroup.centralizer (T : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (T : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro y hy
-  have h := hc _ ((Subgroup.mem_normalizer_iff''.mp hg y).mp hy)
-  calc y * (g * c * g⁻¹) = g * ((g⁻¹ * y * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * y := by group
-
-theorem normalizer_le_normalizer_centralizer (T : Subgroup G) :
-    Subgroup.normalizer (T : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (T : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨conj_mem_centralizer_of_mem_normalizer hg, fun h => ?_⟩
-  have h' := conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ hg) h
-  rwa [inv_inv, show g⁻¹ * (g * c * g⁻¹) * g = c by group] at h'
-
 theorem map_conj_of_comm {H Q : Type*} [Group H] [Group Q] (ω : H →* Q)
     (hcomm : ∀ a b : Q, a * b = b * a) (c k : H) : ω (c * k * c⁻¹) = ω k := by
   rw [map_mul, map_mul, map_inv, hcomm (ω c) (ω k), mul_inv_cancel_right]
@@ -43,13 +24,6 @@ theorem map_conj_of_comm {H Q : Type*} [Group H] [Group Q] (ω : H →* Q)
 theorem map_commutatorElement_of_comm {H Q : Type*} [Group H] [Group Q] (ω : H →* Q)
     (hcomm : ∀ a b : Q, a * b = b * a) (a b : H) : ω (a * b * a⁻¹ * b⁻¹) = 1 := by
   rw [map_mul, map_conj_of_comm ω hcomm, map_inv, mul_inv_cancel]
-
-theorem commutator_le_ker_of_comm {H Q : Type*} [Group H] [Group Q] (ω : H →* Q)
-    (hcomm : ∀ a b : Q, a * b = b * a) : commutator H ≤ ω.ker := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  rw [MonoidHom.mem_ker, commutatorElement_def]
-  exact map_commutatorElement_of_comm ω hcomm a b
 
 theorem wreath_zpowers_disjoint (m : ℕ) :
     Disjoint (Subgroup.zpowers (Original.s m)) (Subgroup.zpowers (Original.t m)) := by
@@ -137,11 +111,6 @@ theorem actual_orderOf_s : orderOf (wreathModelHom S e (Original.s (2 ^ n))) = 2
 theorem actual_orderOf_t : orderOf (wreathModelHom S e (Original.t (2 ^ n))) = 2 ^ n := by
   rw [orderOf_injective _ (wreathModelHom_injective S e), Original.orderOf_t]
 
-theorem closure_pair_eq_sup (a b : G) :
-    Subgroup.closure {a, b} = Subgroup.zpowers a ⊔ Subgroup.zpowers b := by
-  rw [Set.insert_eq, Subgroup.closure_union, Subgroup.zpowers_eq_closure,
-    Subgroup.zpowers_eq_closure]
-
 omit [Group G] in
 theorem card_four_normalizer_quotient [Group G] [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
@@ -175,7 +144,7 @@ theorem semidirect_derived_centralizer {F : Type*} [Field F] [Finite F] {p f : �
     (if p ^ f % 4 = 1 then 1 else -1) rfl _ rfl sigmaGroup hodd
   obtain ⟨-, -, -, -, hφ⟩ := hall WF hWF
   have : IsCyclic (F ≃+* F) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+    fieldAut_isCyclic F
   obtain ⟨σ₀, hσ₀⟩ := IsCyclic.exists_generator (α := sigmaGroup)
   have htop : Subgroup.zpowers σ₀ = ⊤ := eq_top_iff.mpr fun x _ => hσ₀ x
   exact (hφ _ (fun σ w => oddTorusAction_coe WF hWF σ w) σ₀ htop).2.2.2
@@ -183,7 +152,7 @@ theorem semidirect_derived_centralizer {F : Type*} [Field F] [Finite F] {p f : �
 theorem fieldAut_subgroup_comm {F : Type*} [Field F] [Finite F] (sigmaGroup : Subgroup (F ≃+* F))
     (a b : sigmaGroup) : a * b = b * a := by
   have : IsCyclic (F ≃+* F) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+    fieldAut_isCyclic F
   exact (inferInstance : IsMulCommutative sigmaGroup).is_comm.comm a b
 
 @[expose] def centralizerSubgroupOfEquiv (K P : Subgroup G) (hPK : P ≤ K)
@@ -208,7 +177,7 @@ theorem mem_ambientOddCore_of_mem_oddCore (K P : Subgroup G) (hPK : P ≤ K)
     (c : Subgroup.centralizer ((P.subgroupOf K : Subgroup K) : Set K))
     (hc : c ∈ CFSG.oddCore (Subgroup.centralizer ((P.subgroupOf K : Subgroup K) : Set K))) :
     ((c : K) : G) ∈ ambientOddCore (Subgroup.centralizer (P : Set G)) := by
-  have hmap := ReducedInvolution.oddCore_map_mulEquiv (centralizerSubgroupOfEquiv K P hPK hCK)
+  have hmap := ComponentClassification.AschbacherTheorem3.map_oddCore_equiv (centralizerSubgroupOfEquiv K P hPK hCK)
   refine ⟨centralizerSubgroupOfEquiv K P hPK hCK c, ?_, rfl⟩
   rw [← hmap]
   exact Subgroup.mem_map_of_mem _ hc

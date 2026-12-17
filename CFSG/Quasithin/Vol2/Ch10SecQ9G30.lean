@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G10
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -20,7 +22,7 @@ noncomputable abbrev Kw (T L I : Subgroup G) (w : ↥(fsuVM T L I)) :
   ⟨conjAct (fsuVM T L I) ⟨g, hgN⟩, ⟨⟨g, hgN⟩, Subgroup.mem_subgroupOf.mpr hgL, rfl⟩,
     by
       show conjAct (fsuVM T L I) ⟨g, hgN⟩ w = w
-      exact Subtype.ext (by rw [coe_conjAct_apply]; exact hgw)⟩
+      exact Subtype.ext (by rw [M22F.conjAct_apply_m22f]; exact hgw)⟩
 
 theorem autW_val {w : ↥(fsuVM T L I)} (g : G)
     (hgN : g ∈ Subgroup.normalizer (fsuVM T L I : Set G)) (hgL : g ∈ fsuL0 T L ⊔ T)
@@ -32,7 +34,7 @@ theorem autW_eq_one_iff {w : ↥(fsuVM T L I)} {g : G}
     (hgN : g ∈ Subgroup.normalizer (fsuVM T L I : Set G)) (hgL : g ∈ fsuL0 T L ⊔ T)
     (hgw : g * (w : G) * g⁻¹ = w) :
     autW g hgN hgL hgw = 1 ↔ g ∈ Subgroup.centralizer (fsuVM T L I : Set G) := by
-  rw [← conjAct_eq_one_iff' (fsuVM T L I) ⟨g, hgN⟩]
+  rw [← U3.GC137.conjAct_eq_one_iff_gc (fsuVM T L I) ⟨g, hgN⟩]
   constructor
   · intro h
     have := congrArg Subtype.val h
@@ -61,7 +63,7 @@ theorem exists_thetaL [Finite G] (h37 : Vol2Native.A37ForSQTKCat)
     rw [MonoidHom.mem_ker]
     apply Subtype.ext
     show conjAct (fsuVM T L I) ⟨(x : G), hLN x.2⟩ = 1
-    rw [conjAct_eq_one_iff']
+    rw [U3.GC137.conjAct_eq_one_iff_gc]
     refine pCoreOf_L_le_centralizer hyp h1011 ?_
     exact ⟨x, hx, rfl⟩
   refine ⟨QuotientGroup.lift _ lamL hker, ?_, fun l => rfl⟩
@@ -71,7 +73,7 @@ theorem exists_thetaL [Finite G] (h37 : Vol2Native.A37ForSQTKCat)
   | H l =>
     rw [QuotientGroup.lift_mk] at hq
     have h1 : conjAct (fsuVM T L I) ⟨(l : G), hLN l.2⟩ = 1 := congrArg Subtype.val hq
-    rw [conjAct_eq_one_iff'] at h1
+    rw [U3.GC137.conjAct_eq_one_iff_gc] at h1
     have hLNV1 : fsuUL T L I ≤ fsuVM T L I := commutator_le_left_of_le_normalizer hLN
     have h2 := mem_pCoreOf_of_centralizer h37 h38 h1011 hyp l.2
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hLNV1) h1)

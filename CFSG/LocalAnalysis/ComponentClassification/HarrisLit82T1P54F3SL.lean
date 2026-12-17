@@ -112,7 +112,7 @@ theorem rawF3_sl (hK3 : Nat.card K = 3) {n : ℕ} (hn4 : 4 ≤ n)
     rw [ite_eq_left (by simp)] at e0
     rw [ite_eq_right (by simp)] at e2
     exact h2 (by linear_combination e2 - e0)
-  obtain ⟨eK⟩ := nonempty_sl2_equiv_zmod_three hK3
+  obtain ⟨eK⟩ := ClassicalInvolution.nonempty_mulEquiv_sl2Three_of_natCard_eq_three hK3
   obtain ⟨eL⟩ := hcl.nonempty_mulEquiv
   have hJ₁Z : rootSL2 K hn ⊓ center (SpecialLinearGroup (Fin n) K) = ⊥ :=
     range_inf_center_eq_bot_of_sl2 (blockSL_injective _) huZ

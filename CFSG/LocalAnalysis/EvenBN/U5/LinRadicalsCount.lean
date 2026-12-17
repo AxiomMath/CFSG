@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelRadicals
 public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -45,7 +46,7 @@ theorem radicals_card_of_product {Q : Type*} [Group Q] [Finite Q] {q : ℕ} (hq 
   have hnorm : B' ≤ Subgroup.normalizer (B : Set Q) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr hBn]
     exact le_top
-  have hprod := CFSG.LocalAnalysis.EvenBN.Common.card_sup_mul_card_inf_eq hnorm
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [hsup, hR.card, hinf, ← hcard] at hprod
   have key : Nat.card B * Nat.card B = q ^ 2 * q ^ 2 := by
     rw [← hprod]

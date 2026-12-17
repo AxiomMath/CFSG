@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinReflAlgebra
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -13,12 +14,12 @@ section Pairing
 
 variable {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
 
-private theorem pr_ggCoxA_two (R : Type*) [CommRing R] (t : R) :
+public theorem pr_ggCoxA_two (R : Type*) [CommRing R] (t : R) :
     ggCoxA R ((2 : ℕ) : ℤ) t = 1 := by
   simp only [ggCoxA]
   norm_num
 
-private theorem pr_ggCoxA_three (R : Type*) [CommRing R] (t : R) :
+public theorem pr_ggCoxA_three (R : Type*) [CommRing R] (t : R) :
     ggCoxA R ((3 : ℕ) : ℤ) t = t + 1 := by
   simp only [ggCoxA]
   norm_num
@@ -200,24 +201,6 @@ private theorem pr_A_par_eq (r : ℕ) (i j : Fin r) (hi : i.val ≠ 0) :
   simp only [pr_A_par]
   omega
 
-private theorem pr_A_neg_one (r : ℕ) (i j : Fin r) :
-    CartanMatrix.A r i j = -1 ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val := by
-  rw [CartanMatrix.A, Matrix.of_apply]
-  by_cases h : i = j
-  · subst h
-    simp
-  · rw [ite_eq_right h]
-    by_cases h2 : i.val + 1 = j.val ∨ j.val + 1 = i.val
-    · rw [ite_eq_left h2]; exact iff_of_true rfl h2
-    · rw [ite_eq_right h2]; exact iff_of_false (by norm_num) h2
-
-private theorem pr_A_hsl (r : ℕ) (i j : Fin r) (hij : i ≠ j) :
-    CartanMatrix.A r i j = 0 ∨ CartanMatrix.A r i j = -1 := by
-  rw [CartanMatrix.A, Matrix.of_apply, ite_eq_right hij]
-  by_cases h2 : i.val + 1 = j.val ∨ j.val + 1 = i.val
-  · rw [ite_eq_left h2]; exact Or.inr rfl
-  · rw [ite_eq_right h2]; exact Or.inl rfl
-
 private theorem pr_A_hpar (r : ℕ) (hr : 1 ≤ r) (i j : Fin r) (_hij : i ≠ j) :
     (CartanMatrix.A r i j = -1 ↔
       ((i ≠ (⟨0, hr⟩ : Fin r) ∧ pr_A_par r i = j) ∨
@@ -251,18 +234,18 @@ private theorem pr_A_hdepth (r : ℕ) (hr : 1 ≤ r) (i : Fin r)
   omega
 
 private theorem pr_D_neg_one (r : ℕ) (hr : 4 ≤ r) (i j : Fin r) :
-    CartanMatrix.D r i j = -1 ↔
+    (CartanMatrix.D r).submatrix Fin.rev Fin.rev i j = -1 ↔
       (i.val + 1 = j.val ∧ j.val + 2 < r) ∨ (j.val + 1 = i.val ∧ i.val + 2 < r) ∨
       (i.val + 3 = r ∧ (j.val + 2 = r ∨ j.val + 1 = r)) ∨
       (j.val + 3 = r ∧ (i.val + 2 = r ∨ i.val + 1 = r)) := by
-  rw [CartanMatrix.D, Matrix.of_apply]
+  rw [D_apply']
   by_cases hij : i = j
   · subst hij
     rw [ite_eq_left rfl]
     constructor
     · intro h; norm_num at h
     · intro h; omega
-  · rw [ite_eq_right hij]
+  · rw [ite_eq_right (fun h => hij (Fin.ext h))]
     rw [ite_eq_right (by omega : ¬ r ≤ 2)]
     by_cases c1 : i.val + 1 = j.val ∧ j.val + 2 < r
     · rw [ite_eq_left c1]; exact iff_of_true rfl (Or.inl c1)
@@ -283,9 +266,10 @@ private theorem pr_D_neg_one (r : ℕ) (hr : 4 ≤ r) (i j : Fin r) :
               · exact c3 h
               · exact c4 h)
 
-private theorem pr_D_hsl (r : ℕ) (i j : Fin r) (hij : i ≠ j) :
-    CartanMatrix.D r i j = 0 ∨ CartanMatrix.D r i j = -1 := by
-  rcases cartanMatrix_D_pair r hij with ⟨h1, -⟩ | ⟨h1, -⟩
+public theorem pr_D_hsl (r : ℕ) (i j : Fin r) (hij : i ≠ j) :
+    (CartanMatrix.D r).submatrix Fin.rev Fin.rev i j = 0 ∨
+      (CartanMatrix.D r).submatrix Fin.rev Fin.rev i j = -1 := by
+  rcases cartanMatrix_D_pair r (Fin.rev_injective.ne hij) with ⟨h1, -⟩ | ⟨h1, -⟩
   · exact Or.inl h1
   · exact Or.inr h1
 
@@ -314,7 +298,7 @@ private theorem pr_D_par_eq (r : ℕ) (hr : 4 ≤ r) (i j : Fin r) (hi : i.val �
       · omega
 
 private theorem pr_D_hpar (r : ℕ) (hr : 4 ≤ r) (i j : Fin r) (_hij : i ≠ j) :
-    (CartanMatrix.D r i j = -1 ↔
+    ((CartanMatrix.D r).submatrix Fin.rev Fin.rev i j = -1 ↔
       ((i ≠ (⟨0, by omega⟩ : Fin r) ∧ pr_D_par r hr i = j) ∨
         (j ≠ (⟨0, by omega⟩ : Fin r) ∧ pr_D_par r hr j = i))) := by
   rw [pr_D_neg_one r hr]
@@ -406,8 +390,9 @@ theorem exists_cartan_reflections_D [Finite G] (hp2 : p ≠ 2) (hNT : GGNoTransv
       (α : Fin r → Module.Dual (ZMod p) V) (hα : ∀ i, α i (h i) = 2),
       (∀ i, ggLin (p := p) ιV
           ((e ((ggCoxeterMatrixD r).simple i) : ↥A) : MulAut ↥Bs) = Module.reflection (hα i)) ∧
-        ∀ i j, α i (h j) = (CartanMatrix.D r i j : ZMod p) :=
-  exists_cartan_pairing_of_weylOfType (M := ggCoxeterMatrixD r) (C := CartanMatrix.D r)
+        ∀ i j, α i (h j) = ((CartanMatrix.D r).submatrix Fin.rev Fin.rev i j : ZMod p) :=
+  exists_cartan_pairing_of_weylOfType (M := ggCoxeterMatrixD r)
+    (C := (CartanMatrix.D r).submatrix Fin.rev Fin.rev)
     hp2 hNT (ggIntCartan_D r) (pr_D_hsl r) (pr_D_par r hr) (⟨0, by omega⟩)
     (pr_D_depth r) (pr_D_hpar r hr) (fun i hi => pr_D_hdepth r hr i hi) hW hind ιV
 
@@ -416,7 +401,7 @@ theorem exists_cartan_pairing_D [Finite G] (hp2 : p ≠ 2) (hNT : GGNoTransvecti
     (hind : ∀ φ ∈ A, φ ∈ ggInduced ⊤ Bs) {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     (ιV : Additive ↥Bs ≃+ V) :
     ∃ (h : Fin r → V) (α : Fin r → Module.Dual (ZMod p) V),
-      ∀ i j, α i (h j) = (CartanMatrix.D r i j : ZMod p) := by
+      ∀ i j, α i (h j) = ((CartanMatrix.D r).submatrix Fin.rev Fin.rev i j : ZMod p) := by
   obtain ⟨-, h, α, -, -, hP⟩ := exists_cartan_reflections_D hp2 hNT hr hW hind ιV
   exact ⟨h, α, hP⟩
 

@@ -6,6 +6,9 @@ public import CFSG.ClassicalGroups.UnitaryFlag.OrderSylow
 public import CFSG.ClassicalGroups.UnitaryFlag.ModelTransport
 public import CFSG.LieType.Steinberg.CentralExt.PSUMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.SUOddClosed
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -322,7 +325,7 @@ theorem uc22pwliu_exists_mu {n : ℕ} {K : Type} [Field K] [Finite K] (h : Unita
     rw [one_pow] at h1
     rw [UnitaryFieldData.card_eq_sq h, h1]
     exact Dvd.dvd.mul_right hℓq _
-  obtain ⟨ζ, hζ⟩ := uc22pwlie_exists_zeta hℓ hdvd
+  obtain ⟨ζ, hζ⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one hℓ hdvd
   have hcard : Nat.card (Subgroup.zpowers ζ) = ℓ := by rw [Nat.card_zpowers, hζ]
   have hexp : ∀ a : Subgroup.zpowers ζ, a ^ ℓ = 1 := fun a => by
     have h1 : orderOf a ∣ Nat.card (Subgroup.zpowers ζ) := orderOf_dvd_natCard a
@@ -339,21 +342,13 @@ theorem uc22pwliu_exists_mu {n : ℕ} {K : Type} [Field K] [Finite K] (h : Unita
   rw [pow_succ] at h2
   exact eq_inv_of_mul_eq_one_left h2
 
-theorem uc22pwliu_two_pow_mod_seven (n : ℕ) : 2 ^ n % 7 = 1 ∨ 2 ^ n % 7 = 2 ∨ 2 ^ n % 7 = 4 := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ]
-    generalize 2 ^ k = N at *
-    omega
-
 theorem uc22pwliu_not_dvd {n m ℓ : ℕ} (hn : 1 ≤ n) (hℓ : ℓ.Prime) (hℓn : ℓ ∣ 2 ^ n + 1) (hne5 : ℓ ≠ 5)
     (hev : Even n) (hm : m = 5 ∨ m = 6 ∨ m = 7) : ¬ ℓ ∣ m := by
   intro hdvd
   have h2 : ℓ ≠ 2 := uc22p20v_ne_two_of_dvd_add_one hn hℓ hℓn
-  have h3 : ℓ ≠ 3 := fun h => uc22p20v_not_three_dvd_add_one hev (h ▸ hℓn)
+  have h3 : ℓ ≠ 3 := fun h => not_three_dvd_two_pow_add_one_of_even hev (h ▸ hℓn)
   have h7 : ℓ ≠ 7 := fun h => by
-    have h8 := uc22pwliu_two_pow_mod_seven n
+    have h8 := two_pow_mod_seven n
     have h7' : 7 ∣ 2 ^ n + 1 := h ▸ hℓn
     omega
   rcases hm with rfl | rfl | rfl

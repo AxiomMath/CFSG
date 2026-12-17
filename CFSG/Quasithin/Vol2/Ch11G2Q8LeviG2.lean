@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Levi2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -66,7 +67,7 @@ theorem factLeviG2_holds : Ch11.SecA.FactLeviG2 := by
   have h4 := four_le_card hn hK
   have hK4 := CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four h4
   have := CFSG.QuasithinUnique.Vol2Native.A312L.sl2_isSimple (K := K) hK4
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   rw [← hK] at hU
@@ -75,7 +76,7 @@ theorem factLeviG2_holds : Ch11.SecA.FactLeviG2 := by
   have hA : perfectCore (H ⊓ Ch11.SecA.stabW (hf.pre (gmapG g (stdF K i)).toAddSubgroup)) =
       (perfectCore (stabQ (stdF K i))).map (psiG hc0 hc1 π g) :=
     (congrArg perfectCore (map_stabQ_eq hf hc0 hc1 g _)).symm.trans
-      (perfectCore_map _ (psiG_injective hf hc0 hc1 g) _)
+      (H13.F431.perfectCore_map_of_injective _ (psiG_injective hf hc0 hc1 g) _)
   let e := (MulEquiv.subgroupCongr hA).trans
     ((perfectCore (stabQ (stdF K i))).equivMapOfInjective _ (psiG_injective hf hc0 hc1 g)).symm
   have hna := CFSG.QuasithinUnique.Vol2Native.A312L.sl2_nonabelian hK4
@@ -92,13 +93,13 @@ theorem factSylowLeviG2_holds : Ch11.SecA.FactSylowLeviG2 := by
   intro K _ _ n hn hK W _ _ hW H Z π hπ P hP U hU
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have h4 := four_le_card hn hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   rw [← hK] at hU
   obtain ⟨S, hS, hc, rfl⟩ := exists_eq_preG_of_isFlagW hW hf hc0 hc1 hg hU
   rw [eq_stdF_of_card hS hc, ← map_stabQ_eq hf hc0 hc1 g,
-    perfectCore_map _ (psiG_injective hf hc0 hc1 g)]
+    H13.F431.perfectCore_map_of_injective _ (psiG_injective hf hc0 hc1 g)]
   intro x hx
   obtain ⟨u, hu, rfl⟩ := (hg x).mp hx
   exact ⟨u, U0_le_perfectCore_stabQ_one h4 hu, rfl⟩

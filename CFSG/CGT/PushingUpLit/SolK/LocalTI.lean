@@ -24,7 +24,7 @@ theorem conj_le_TOf_local (hT : TightData S) {a g : G}
   classical
   set Q : Subgroup G := pCoreOf 2 M with hQ
   set q : G := g⁻¹ * a * g with hq
-  have hU2 : IsPGroup 2 (conjSubgroup g Q) := (isPGroup_pCoreOf' M).map _
+  have hU2 : IsPGroup 2 (conjSubgroup g Q) := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).map _
   have hUC : conjSubgroup g Q ≤
       M ⊓ Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
     intro u hu

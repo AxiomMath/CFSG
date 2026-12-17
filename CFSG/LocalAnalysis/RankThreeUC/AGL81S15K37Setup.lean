@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.K35Inner
 import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma102
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz3
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K37Split
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,14 +19,6 @@ variable {X : Type} [Group X] [Finite X]
 section Aut
 
 variable {K S : Subgroup X}
-
-omit [Finite X] in
-theorem normalizerMonoidHom_of_mem {k : X} (hk : k ∈ K)
-    (hkN : k ∈ Subgroup.normalizer (K : Set X)) :
-    K.normalizerMonoidHom ⟨k, hkN⟩ = MulAut.conj ⟨k, hk⟩ :=
-  MulEquiv.ext fun z => Subtype.ext (by
-    rw [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.conj_apply]
-    rfl)
 
 omit [Finite X] in
 theorem isPGroup_autIm (hS : IsPGroup 2 S) : IsPGroup 2 (autIm S K) :=
@@ -65,11 +58,6 @@ namespace K37Setting
 
 variable {K E S : Subgroup X}
 
-theorem le_normalizer_K (h : K37Setting X K E S) : E ≤ Subgroup.normalizer (K : Set X) := by
-  have := h.normal
-  rw [Subgroup.normalizer_eq_top]
-  exact le_top
-
 theorem S_le_normalizer_K (h : K37Setting X K E S) : S ≤ Subgroup.normalizer (K : Set X) := by
   have := h.normal
   rw [Subgroup.normalizer_eq_top]
@@ -97,17 +85,6 @@ theorem le_gamma (h : K37Setting X K E S) : E ≤ rankThreeGamma 1 3 E := by
 theorem le_normalizer_S (h : K37Setting X K E S) : E ≤ Subgroup.normalizer (S : Set X) :=
   h.le_gamma.trans h.le_normalizer
 
-theorem inf_centralizer_eq_bot (h : K37Setting X K E S) :
-    E ⊓ Subgroup.centralizer (K : Set X) = ⊥ := by
-  by_contra hne
-  obtain ⟨⟨e, he⟩, he1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  have he1' : e ≠ 1 := fun h1 => he1 (Subtype.ext h1)
-  apply h.not_le
-  refine le_trans ?_ (h.centralizer_le he.1 he1')
-  intro k hk
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact Subgroup.mem_centralizer_iff.mp he.2 k hk
-
 theorem card_autIm (h : K37Setting X K E S) : Nat.card (autIm E K) = 3 ^ 2 := by
   rw [CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.card_autIm h.le_normalizer_K
     h.inf_centralizer_eq_bot, h.card]
@@ -123,9 +100,6 @@ theorem seitzHyperGamma_ne_top (h : K37Setting X K E S) :
       (CFSG.LocalAnalysis.AGL81TheoremCD.Section14.K35Central.centGenI_le_rankThreeGamma h.elem
         h.card K))
 
-theorem isPGroup_center (h : K37Setting X K E S) : IsPGroup 3 (Subgroup.center ↥K) :=
-  CFSG.LocalAnalysis.GLTheoremA.S10.lemma102_isPGroup_of_central Nat.prime_three h.core _ le_rfl
-
 theorem conj_mem_normalizer_autIm (h : K37Setting X K E S) {k : X} (hk : k ∈ K)
     (hkΓ : k ∈ rankThreeGamma 1 3 E) :
     MulAut.conj (⟨k, hk⟩ : ↥K) ∈
@@ -134,7 +108,7 @@ theorem conj_mem_normalizer_autIm (h : K37Setting X K E S) {k : X} (hk : k ∈ K
     have := h.normal
     rw [Subgroup.normalizer_eq_top]
     trivial
-  rw [← normalizerMonoidHom_of_mem hk hkN]
+  rw [← normalizerMonoidHom_eq_conj_of_mem hk hkN]
   exact mem_normalizer_autIm hkN (h.le_normalizer hkΓ)
 
 theorem mem_gamma_of_inner (h : K37Setting X K E S) {e k : X} (he : e ∈ E) (he1 : e ≠ 1)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1ZassPlane
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -22,14 +23,6 @@ theorem quaternion_xa_eq_pow_mul {t : ℕ} (i : ZMod (2 * 2 ^ t)) :
   rw [a_one_pow, ZMod.natCast_zmod_val, a_mul_xa]
   simp
 
-theorem quaternion_xa_conj_a {N : ℕ} :
-    (xa 0 : QuaternionGroup N) * a 1 * (xa 0)⁻¹ = (a 1)⁻¹ := by
-  rw [mul_inv_eq_iff_eq_mul]
-  have h1 : (a 1 : QuaternionGroup N)⁻¹ = a (-1) :=
-    inv_eq_of_mul_eq_one_right (by simp)
-  rw [h1]
-  simp
-
 theorem exists_plane_of_quaternion (ρ : Representation K G M) [Nontrivial M] (hk : (2 : K) ≠ 0)
     {t : ℕ} (ht : 1 ≤ t) {ζ : K} (hζ : IsPrimitiveRoot ζ (2 ^ (t + 1)))
     {φ : QuaternionGroup (2 ^ t) →* G} (hφ : Function.Injective φ)
@@ -41,7 +34,7 @@ theorem exists_plane_of_quaternion (ρ : Representation K G M) [Nontrivial M] (h
   have hc : φ (a 1) ^ 2 ^ (t + 1) = 1 := by
     rw [← map_pow, pow_succ', a_one_pow_n, map_one]
   have hy : φ (xa 0) * φ (a 1) * (φ (xa 0))⁻¹ = (φ (a 1))⁻¹ := by
-    rw [← map_mul, ← map_inv, ← map_mul, ← map_inv, quaternion_xa_conj_a]
+    rw [← map_mul, ← map_inv, ← map_mul, ← map_inv, quaternion_conj]
   have hy2 : φ (xa 0) ^ 2 = φ (a 1) ^ 2 ^ t := by
     rw [← map_pow, ← map_pow, xa_sq, a_one_pow]
   have hz' : ∀ v : M, ρ (φ (a 1) ^ 2 ^ t) v = -v := by

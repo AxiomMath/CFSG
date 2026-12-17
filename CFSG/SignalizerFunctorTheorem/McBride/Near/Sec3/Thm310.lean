@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Subfunctors
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.HypA39
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm36
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm310Aux2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem mem_esetX_of_pair
   have hYN₁ : ((dsub A θ ⊓ Z₂).subgroupOf (dsub A θ ⊓ Z₁)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (inf_le_inf_left _ hZ₂Z₁)).mpr
       (inf_le_left.trans (le_sup_left.trans hYadm))
-  obtain ⟨-, hF2, hF3⟩ := fitting_minimal_normal hθ hZP
+  obtain ⟨-, hF2, hF3⟩ := fitting_minimal_normal' hθ hZP
   have h15 : HypA15 p X A (dsub A θ) (fittingPre (dsub A θ) (dsub A θ ⊓ Z₂))
       (dsub A θ ⊓ Z₂) :=
     { prime := hθ.prime
@@ -115,7 +116,7 @@ theorem thetaY_mem_signalizers (hθ : NearFunctor p A θ) {Y X : Subgroup G}
         refine Subgroup.inf_normalizer_le_normalizer_inf ⟨hAT hg, ?_⟩
         refine admits_centralizer_singleton (Q := Subgroup.zpowers g) ?_ ?_
         · rw [Subgroup.zpowers_le]
-          exact Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem hθ.elemAbelian.1 hg ha)
+          exact Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem_comm hθ.elemAbelian.1 hg ha)
         · exact Subgroup.mem_zpowers g
     refine ⟨⟨mem_mhat_of_le_mhat hθ.prime hE.1.1 inf_le_left hadm, ?_⟩, ?_⟩
     · rw [inf_assoc, inf_eq_right.mpr hDa]
@@ -131,10 +132,10 @@ theorem thetaY_mem_esetX_of_rank'
     thetaY p A θ Y (θ a) ∈ esetX p A θ Y (θ a) := by
   have hX : θ a ∈ mtil p A θ := apply_mem_mtil hθ ha ha1
   by_cases hXc : θ a ∈ cset p A θ Y
-  · exact thetaY_mem_esetX hθ hY hXc
+  · exact thetaY_mem_esetX' hθ hY hXc
   · obtain ⟨P, hP, hYP⟩ : ∃ P ∈ pairsP p A θ, Y = dsub A θ ⊓ P.2 := id hY
     have hPY : (P.1, P.2) ∈ pairsY p A θ Y := ⟨hP, by rw [hYP, inf_comm]⟩
-    obtain ⟨Z₁, Z₂, -, -, hZ, -, hcyc⟩ := exists_solvable_pair hθ hY hPY
+    obtain ⟨Z₁, Z₂, -, -, hZ, -, hcyc⟩ := exists_solvable_pair' hθ hY hPY
     have hYD : Y = dsub A θ ⊓ Z₂ := by rw [← hZ.2, inf_comm]
     subst hYD
     exact Thm310.mem_esetX_of_pair hθ hrank hZ.1 hcyc hY hX hXc

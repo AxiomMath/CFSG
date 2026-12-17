@@ -27,8 +27,8 @@ theorem rckCollinearVia_F4_long
   have ht : GGPosTag .F4 := by simp [GGPosTag]
   have hfin : Finite (ggU .F4 m g).K := rckXF_finite_ggU ht hg
   exact @rckCollinearVia_of_long (ggU .F4 m g) hfin _ _
-    (f4_isCTGroupDatum_exact (GaloisField 2 g))
-    (f4_steinbergExtras_exact (GaloisField 2 g))
+    (LieType.Steinberg.Adjoint.f4_isCTGroupDatum (GaloisField 2 g))
+    (LieType.Steinberg.Adjoint.f4_steinbergExtras (GaloisField 2 g))
     isIrreducible_F4 rfl
     (rckGL1_centerPPrime_ggU ht hg (by simp))
     β hl (isPGroup_two_rootGroup_F4 (GaloisField 2 g) hβ)

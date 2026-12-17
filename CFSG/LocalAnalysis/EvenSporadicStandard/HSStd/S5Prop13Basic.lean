@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5CatOuter
 public import CFSG.Walter.AStar.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.GroupLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,7 +54,7 @@ theorem layerIn_normal : (layerIn (⊤ : Subgroup H)).Normal := by
       (layerIn (⊤ : Subgroup H)).comap (MulAut.conj g).toMonoidHom := by
     refine layerIn_le_iff.2 fun Z hZ => ?_
     rintro z hz
-    exact le_layerIn_of_isCompIn (hZ.map_conj (Subgroup.mem_top g)) ⟨z, hz, rfl⟩
+    exact ThmU.IsCompIn.le_layerIn (hZ.map_conj (Subgroup.mem_top g)) ⟨z, hz, rfl⟩
   simpa using h hx
 
 theorem isCompIn_top_iff {M : Subgroup H} :
@@ -65,12 +66,6 @@ theorem isCompIn_top_iff {M : Subgroup H} :
     rwa [map_subgroupOf_eq_of_le le_top] at h1
   · rintro ⟨hq, hs⟩
     exact isCompIn_of_subnormal le_top hq hs.subgroupOf
-
-theorem even_card_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q] (hq : CFSG.IsQuasisimple Q) :
-    Even (Nat.card Q) := by
-  obtain ⟨-, hs, hnc⟩ := hq
-  have h1 := CFSG.Walter.even_card_of_isSimpleGroup (G := Q ⧸ center Q) hnc
-  exact (even_iff_two_dvd.2 ((even_iff_two_dvd.1 h1).trans (Subgroup.card_quotient_dvd_card _)))
 
 theorem normal_of_subnormal_standard [Finite H] {A : Subgroup H}
     (hA : CFSG.Open.standardComponentIsStandard A) (hq : CFSG.IsQuasisimple ↥A)
@@ -103,7 +98,7 @@ theorem inf_centralizer_eq_bot_of_isCompIn [Finite H] {A M : Subgroup H}
     intro a ha
     exact mem_centralizer_iff.1 hz.2 a (hAE ha)
   refine eq_bot_iff.2 fun x hx => ?_
-  have hxE : x ∈ layerIn (⊤ : Subgroup H) := le_layerIn_of_isCompIn hM hx.1
+  have hxE : x ∈ layerIn (⊤ : Subgroup H) := ThmU.IsCompIn.le_layerIn hM hx.1
   have hcomm : layerIn (⊤ : Subgroup H) ≤ centralizer ({x} : Set H) := by
     refine layerIn_le_iff.2 fun Z hZ' y hy => ?_
     rw [mem_centralizer_singleton_iff]
@@ -130,48 +125,15 @@ theorem center_eq_bot_of_isCompIn [Finite H] {A M : Subgroup H}
   rw [h, Subgroup.mem_bot] at hx'
   exact Subgroup.mem_bot.2 (Subtype.ext hx')
 
-theorem isSimpleGroup_of_center_eq_bot {M : Subgroup H} (hq : CFSG.IsQuasisimple ↥M)
-    (hc : center ↥M = ⊥) : IsSimpleGroup ↥M := by
-  let e : (↥M ⧸ center ↥M) ≃* ↥M :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have := hq.2.1
-  exact e.symm.isSimpleGroup
-
-theorem mem_zpowers_cases {t b : H} (ht : orderOf t = 2) (hb : b ∈ zpowers t) :
-    b = 1 ∨ b = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
-  rw [← zpow_mod_orderOf, ht]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h0
-  · left
-    simp [h0]
-  · right
-    simp [h0]
-
-theorem mul_self_eq_one_of_orderOf {t : H} (ht : orderOf t = 2) : t * t = 1 := by
-  rw [← pow_two, ← ht]
-  exact pow_orderOf_eq_one t
-
 theorem conjClosure_zpowers_eq (M : Subgroup H) {t : H} (ht : orderOf t = 2) :
     conjClosure M (zpowers t) = M ⊔ M.map (MulAut.conj t).toMonoidHom := by
   apply le_antisymm
   · refine iSup₂_le fun g hg => ?_
-    rcases mem_zpowers_cases ht hg with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two ht hg with rfl | rfl
     · rintro _ ⟨m, hm, rfl⟩
       exact Subgroup.mem_sup_left (by simpa using hm)
     · exact le_sup_right
   · exact sup_le (le_conjClosure M _) (map_conj_le_conjClosure (mem_zpowers t))
-
-theorem exists_mul_of_mem_sup_of_commute {P Q : Subgroup H}
-    (h : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) {a : H} (ha : a ∈ P ⊔ Q) :
-    ∃ x ∈ P, ∃ y ∈ Q, x * y = a := by
-  have hle : Q ≤ normalizer (P : Set H) := fun y hy =>
-    Subgroup.centralizer_le_normalizer (P : Set H)
-      (mem_centralizer_iff.2 fun x hx => h x hx y hy)
-  have hco := Subgroup.coe_mul_of_right_le_normalizer_left P Q hle
-  have ha' : a ∈ ((P ⊔ Q : Subgroup H) : Set H) := ha
-  rw [hco] at ha'
-  obtain ⟨x, hx, y, hy, rfl⟩ := ha'
-  exact ⟨x, hx, y, hy, rfl⟩
 
 theorem centralizer_singleton_le_normalizer {A : Subgroup H}
     (hA : CFSG.Open.standardComponentIsStandard A) {t : H} (ht : orderOf t = 2)

@@ -50,17 +50,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Setup
 public import CFSG.LocalAnalysis.SteinbergCEOddResidualE6Graph
 public import CFSG.Monster.Existence.TwoPoint.Fi22Iso
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongJ
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongM
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongP
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4CommBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4ConjBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4CubeBase
 public import CFSG.Monster.Existence.TwoPoint.GammaExclCheck
 public import CFSG.Monster.Existence.TwoPoint.GammaExclTwoBCheck
-public import CFSG.Monster.Existence.TwoPoint.Y433MF213
-public import CFSG.Monster.Existence.TwoPoint.Y433MF312
-public import CFSG.Monster.Existence.TwoPoint.Y433MSpider
 public import CFSG.Quasithin.Background.D14Normal
 public import CFSG.Quasithin.H13.A5S1327j
 public import CFSG.Quasithin.Vol2.Ch10SecD33
@@ -76,44 +67,23 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.Co
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
 public import CFSG.Sporadic.Co1.Cover.Checks
 public import CFSG.Walter.W67.W2Lemma26A
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Certificate10028
-public import Certificates.Certificate10036
-public import Certificates.Certificate10041
 public import Certificates.Certificate10062
 public import Certificates.Certificate10063
 public import Certificates.Certificate10064
 public import Certificates.Certificate10065
 public import Certificates.Certificate10066
-public import Certificates.Certificate10079
 public import Certificates.Certificate10099
-public import Certificates.Certificate129001
 public import Certificates.Certificate129003
-public import Certificates.Certificate129004
-public import Certificates.Certificate129005
 public import Certificates.Certificate129006
 public import Certificates.Certificate129007
-public import Certificates.Certificate129008
-public import Certificates.Certificate129009
 public import Certificates.Certificate129020
 public import Certificates.Certificate129021
-public import Certificates.Certificate129030
-public import Certificates.Certificate129040
-public import Certificates.Certificate129041
-public import Certificates.Certificate129060
-public import Certificates.Certificate129061
-public import Certificates.Certificate129062
-public import Certificates.Certificate129070
-public import Certificates.Certificate129071
 public import Certificates.Certificate129072
 public import Certificates.Certificate129073
 public import Certificates.Certificate129080
 public import Certificates.Certificate129081
 public import Certificates.Certificate129082
-public import Certificates.Certificate13005
-public import Certificates.Certificate14986
-public import Certificates.Certificate14987
 public import Certificates.Certificate14990
 public import Certificates.Certificate14991
 public import Certificates.Certificate14992
@@ -122,24 +92,16 @@ public import Certificates.Certificate14994
 public import Certificates.Certificate14995
 public import Certificates.Certificate14996
 public import Certificates.Certificate15030
-public import Certificates.Certificate15031
 public import Certificates.Certificate15033
 public import Certificates.Certificate15034
-public import Certificates.Certificate15035
 public import Certificates.Certificate15049
 public import Certificates.Certificate16007
-public import Certificates.Certificate21140
 public import Certificates.Certificate24011
-public import Certificates.Certificate24050
-public import Certificates.Certificate24051
 public import Certificates.Certificate24052
 public import Certificates.Certificate24053
 public import Certificates.Certificate24320
 public import Certificates.Certificate24390
-public import Certificates.Certificate24650
 public import Certificates.Certificate24670
-public import Certificates.Certificate24671
-public import Certificates.Certificate25001
 public import Certificates.Certificate291100
 public import Certificates.Certificate291101
 public import Certificates.Certificate291110
@@ -153,20 +115,13 @@ public import Certificates.Certificate291362
 public import Certificates.Certificate291371
 public import Certificates.Certificate291372
 public import Certificates.Certificate291373
-public import Certificates.Certificate291380
 public import Certificates.Certificate291381
 public import Certificates.Certificate291390
-public import Certificates.Certificate3961
-public import Certificates.Certificate3962
 public import Certificates.Certificate6041
 public import Certificates.Certificate6042
 public import Certificates.Certificate6043
 public import Certificates.Certificate6044
 public import Certificates.Certificate6045
-public import Certificates.Certificate6059Base
-public import Certificates.Certificate6060Base
-public import Certificates.Certificate6061Base
-public import Certificates.Certificate6062
 public import Certificates.Certificate6063
 public import Certificates.Certificate6064
 public import Certificates.Certificate6065
@@ -176,15 +131,34 @@ public import Certificates.Certificate6068
 public import Certificates.Certificate6069
 public import Certificates.Certificate6070
 public import Certificates.Certificate6071
-public import Certificates.Certificate6072
 public import Certificates.Certificate6091
-public import Certificates.Certificate6092
 public import Certificates.Certificate8142
 public import Certificates.Certificate8143
 public import Certificates.Certificate8144
 public import Certificates.Data.CFSGNative.Co1.CoTwoAutData
 public import Certificates.Data.CFSGNative.Co1.CoTwoAutOrbit
 public import Certificates.Kernel.J4Count.Prim
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co3Check
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi22CoverDefs
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.HNCheck
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.LyCheck
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.SuzCheck
+public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43OutCheck
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.SqReduce
+public import CFSG.Monster.Existence.TwoPoint.ThreeVCheck
+public import CFSG.Monster.Existence.TwoPoint.Y433MCheck
+public import CFSG.Monster.GMS.R433Cover.Y432IdentitiesInputs
+public import CFSG.Monster.GMS.R433Cover.Y432Transport
+public import CFSG.Monster.GMS.S365CenterOrbInputs
+public import CFSG.RankThree.PartOne.KS.Co1ScalInputs
+public import CFSG.RankThree.PartOne.KS.LyScalInputs
+public import CFSG.Sporadic.Co1Patterson.NativeQInputs
+public import CFSG.Sporadic.Co2Rank3.CheckInputsT
+public import CFSG.Sporadic.Recognition.Fi22MultiplierInputs
+public import Certificates.Data.CFSGNative.MonsterAxis.Fi23Sp8
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1DispCheck
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1F0Check
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -207,9 +181,9 @@ theorem r9_24X_of_r6_3 {D : Data G} (h63 : UC6.R6_3 D) : R9_24X D :=
               (UC6.r6_40_1_holds CFSG.CGT.PushingUpLit.aschbacherTheoremTwoK_holds
                   CFSG.CGT.PushingUpLit.solomonAlternatingBlockK_holds D)) (F09.r9R5_holds D))
       (F09.r92_of_inputs CFSG.LocalAnalysis.UniquenessCase.UCK.k32_holds
-          CFSG.AGLEmbedding.kFactCatalogSchreier_holds D) kFactL2EvenThreeElts_holds
+          AGLEmbedding.kFactCatalogSchreier D) kFactL2EvenThreeElts_holds
       kFact913L2Even_holds CFSG.LocalAnalysis.UniquenessCase.UCK.k462_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
 
 theorem S168e3Std.r9_24X {D : Data G} (s : S168e3Std D) : R9_24X D :=
   r9_24X_of_r6_3 s.h63

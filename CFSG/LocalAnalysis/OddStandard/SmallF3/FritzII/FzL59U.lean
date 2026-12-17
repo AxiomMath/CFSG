@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59URel
 
 import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59R6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59Phi
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -105,7 +107,7 @@ theorem fz59u_phi_lam {t s lam rho : G} {b : Fin 3 → Fin 2 → G} (h : Fz59Gri
     Φ ⟨lam, hlN⟩ = fz59RowSwap := by
   have key : ∀ i k, lam * b i k * lam⁻¹ = b (Equiv.swap (0 : Fin 3) 1 i) k := by
     intro i k
-    rcases fz59u_fin3 i with rfl | rfl | rfl
+    rcases fin3_cases i with rfl | rfl | rfl
     · rw [Equiv.swap_apply_left]
       exact h.lam_01 k
     · rw [Equiv.swap_apply_right]
@@ -125,12 +127,6 @@ theorem fz59u_phi_lam {t s lam rho : G} {b : Fin 3 → Fin 2 → G} (h : Fz59Gri
 
 theorem fz59u_g0 (i : Fin 3) : fz59ColPerm (Equiv.swap 0 2) (i, 0) = (i, 2) := by
   simp [fz59ColPerm]
-
-theorem fz59u_fix_conj {rho x y : G} (hx : rho * x = x * rho) (hy : rho * y * rho⁻¹ = y) :
-    rho * (x * y * x⁻¹) * rho⁻¹ = x * y * x⁻¹ := by
-  calc rho * (x * y * x⁻¹) * rho⁻¹ = (rho * x) * y * (rho * x)⁻¹ := by group
-    _ = x * (rho * y * rho⁻¹) * x⁻¹ := by rw [hx]; group
-    _ = x * y * x⁻¹ := by rw [hy]
 
 theorem fz59u_t_ne_one {t tau lam rho x₁ x₂ a₁₂ a₂₂ a₃₂ : G} {T₂ : Subgroup G} [Finite G]
     (hB : Fz59Base t tau lam rho x₁ x₂ a₁₂ a₂₂ a₃₂ T₂) : t ≠ 1 := fun h =>
@@ -244,12 +240,12 @@ theorem fz59u_act {t s lam rho : G} {b : Fin 3 → Fin 2 → G} (hG : Fz59Grid t
     rw [hu, fz59u_g0] at he
     exact ⟨z, hz, he⟩
   have hact1 : ∀ i, U * b i 1 * U⁻¹ ∈ fz59R b := fun i =>
-    (mem_normalizer_iff.mp u.2 _).1 (fz59u_mem_R b i 1)
+    (mem_normalizer_iff.mp u.2 _).1 (fz59d_b_mem_R b i 1)
   have hZfix : ∀ i, U * b i 0 ^ 2 * U⁻¹ = b i 0 ^ 2 := by
     intro i
     obtain ⟨z, hz, he⟩ := hact0 i
     rw [← conj_pow, he,
-      fz59u_sq_mul_Z hb (mul_mem (fz59u_mem_R b i 0) (fz59u_mem_R b i 1)) hz,
+      fz59u_sq_mul_Z hb (mul_mem (fz59d_b_mem_R b i 0) (fz59d_b_mem_R b i 1)) hz,
       fz59u_sq_mul (hb.quat i)]
   have hZc : ∀ w ∈ fz59Z b, U * w * U⁻¹ = w := by
     intro w hw
@@ -297,7 +293,7 @@ theorem fz59u_u_s {t s lam rho u : G} {b : Fin 3 → Fin 2 → G} (hG : Fz59Grid
         rw [hG.s_eq]; group
     _ = (b 2 1 * (b 1 1 * b 0 1))⁻¹ := by rw [hb1, hb1, hb1]; group
     _ = s⁻¹ := by rw [fz59u_rev hG.rows, ← hG.s_eq]
-    _ = s := fz59u_inv_eq (fz59u_s_sq hG)
+    _ = s := sq_eq_one_inv (fz59u_s_sq hG)
 
 theorem fz59u_comm_cases [Finite G] {t tau lam rho x₁ x₂ a₁₂ a₂₂ a₃₂ s : G} {T₂ : Subgroup G}
     {b : Fin 3 → Fin 2 → G} (hB : Fz59Base t tau lam rho x₁ x₂ a₁₂ a₂₂ a₃₂ T₂)
@@ -325,14 +321,14 @@ theorem fz59u_comm_cases [Finite G] {t tau lam rho x₁ x₂ a₁₂ a₂₂ a�
     have h3 : Commute (lam * U * lam⁻¹ * U⁻¹) rho := h2.mul_left h1.inv_left
     rw [← h3.eq, mul_inv_cancel_right]
   have hθ : U * (lam * U * lam⁻¹ * U⁻¹) * U⁻¹ = (lam * U * lam⁻¹ * U⁻¹)⁻¹ := by
-    have hUi : U⁻¹ = U := fz59u_inv_eq hu2
+    have hUi : U⁻¹ = U := sq_eq_one_inv hu2
     have hUU : U * U = 1 := by rw [← sq]; exact hu2
     calc U * (lam * U * lam⁻¹ * U⁻¹) * U⁻¹ = U * lam * U * lam⁻¹ * (U * U)⁻¹ := by group
       _ = U * lam * U * lam⁻¹ := by rw [hUU, inv_one, mul_one]
       _ = U * lam * U⁻¹ * lam⁻¹ := by rw [hUi]
       _ = (lam * U * lam⁻¹ * U⁻¹)⁻¹ := by group
-  have ht := fz59u_inv_eq hB.str.t_sq
-  have hs := fz59u_inv_eq (fz59u_s_sq hF.grid)
+  have ht := sq_eq_one_inv hB.str.t_sq
+  have hs := sq_eq_one_inv (fz59u_s_sq hF.grid)
   rcases fz59_cent_rho hF.grid _ hcR hcfix with h | h | h | h
   · exact Or.inl h
   · exfalso
@@ -354,7 +350,7 @@ theorem fz59u_delta_cases {t s lam rho : G} {b : Fin 3 → Fin 2 → G}
     (lam * U * lam⁻¹ * U⁻¹ = 1 ∧ (δ 0 = 1 ∨ δ 0 = b 0 0 ^ 2)) ∨
       (lam * U * lam⁻¹ * U⁻¹ = s ∧ (δ 0 = b 1 0 ^ 2 ∨ δ 0 = b 2 0 ^ 2)) := by
   have hb := hG.rows
-  have hli : lam⁻¹ = lam := fz59u_inv_eq hG.lam_sq
+  have hli : lam⁻¹ = lam := sq_eq_one_inv hG.lam_sq
   have hl10 : lam⁻¹ * b 0 0 * lam = b 1 0 := by
     rw [← hG.lam_01 0, hli]
   have hkey : lam * (U * b 1 0 * U⁻¹) * lam⁻¹ =
@@ -428,7 +424,7 @@ theorem fz59u_delta_one {rho : G} {δ : Fin 3 → G} (hδρ : ∀ i, δ (i + 1) 
   have h1 : δ 1 = 1 := by rw [show δ 1 = rho * δ 0 * rho⁻¹ from hδρ 0, h0]; group
   have h2 : δ 2 = 1 := by rw [show δ 2 = rho * δ 1 * rho⁻¹ from hδρ 1, h1]; group
   intro i
-  rcases fz59u_fin3 i with rfl | rfl | rfl
+  rcases fin3_cases i with rfl | rfl | rfl
   · exact h0
   · exact h1
   · exact h2
@@ -443,14 +439,14 @@ theorem fz59u_delta_all {t s lam rho : G} {b : Fin 3 → Fin 2 → G} (hG : Fz59
   have h2 : δ 2 = b (j + 1 + 1) 0 ^ 2 := by
     rw [show δ 2 = rho * δ 1 * rho⁻¹ from hδρ 1, h1, hz]
   intro i
-  rcases fz59u_fin3 i with rfl | rfl | rfl
+  rcases fin3_cases i with rfl | rfl | rfl
   · rw [h0, zero_add]
   · rw [h1, add_comm]
   · rw [h2, show j + 1 + 1 = 2 + j by
-      rcases fz59u_fin3 j with rfl | rfl | rfl <;> rfl]
+      rcases fin3_cases j with rfl | rfl | rfl <;> rfl]
 
 theorem fz59u_sub_one (i : Fin 3) : i - 1 = i + 2 := by
-  rcases fz59u_fin3 i with rfl | rfl | rfl <;> rfl
+  rcases fin3_cases i with rfl | rfl | rfl <;> rfl
 
 theorem fz59u_twist {t tau lam rho x₁ x₂ s u : G} {b : Fin 3 → Fin 2 → G}
     (hF : Fz59Frame t tau lam rho x₁ x₂ s b) {δ : Fin 3 → G}
@@ -526,7 +522,7 @@ theorem fz59u_T3 [Finite G] {t tau lam rho x₁ x₂ a₁₂ a₂₂ a₃₂ : G
   have hlt : Nat.card T₂ < Nat.card (T₂ ⊔ zpowers u : Subgroup G) := by
     refine Subgroup.card_lt_of_lt (lt_of_le_of_ne le_sup_left fun h => hnot ?_)
     rw [h]
-    exact mem_sup_right (mem_zpowers u)
+    exact Subgroup.mem_sup_right (mem_zpowers u)
   have hdvd : Nat.card (T₂ ⊔ zpowers u : Subgroup G) ∣ Nat.card G :=
     Subgroup.card_subgroup_dvd_card _
   rw [hk, hB.shape.card] at hlt

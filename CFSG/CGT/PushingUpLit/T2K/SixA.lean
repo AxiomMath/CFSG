@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2K.FiveB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,11 +21,6 @@ theorem eq_bot_of_odd_of_isPGroup {K : Subgroup G} (hodd : Odd (Nat.card ↥K)) 
     by_contra hne
     exact (Nat.not_even_iff_odd.2 hodd) (by rw [ha]; exact Nat.even_pow.2 ⟨even_two, hne⟩)
   exact Subgroup.eq_bot_of_card_eq _ (by simpa [ha0] using ha)
-
-omit [Finite G] in
-theorem assembly_pCoreOf_eq_oTwoIn (M : Subgroup G) : CFSG.Assembly.pCoreOf 2 M = oTwoIn M := by
-  unfold CFSG.Assembly.pCoreOf
-  rfl
 
 @[expose] def QOf (L M : Subgroup G) : Subgroup G := M ⊓ Subgroup.centralizer (blockU L : Set G)
 
@@ -61,7 +58,7 @@ theorem centralizer_eq_bot (h : T2Hyp G L M n) (hE1 : FooteNonsolvableSimple)
     group
   have hcomm : ∀ x ∈ X, ∀ c ∈ oTwoIn M, x * c = c * x := by
     intro x hx c hc
-    have hcM : c ∈ M := oTwoIn_le M hc
+    have hcM : c ∈ M := SixThree.oTwoIn_le M hc
     have hxM : x ∈ M := hXM hx
     have h1 : x * c * x⁻¹ * c⁻¹ ∈ X ⊓ oTwoIn M := by
       refine ⟨?_, ?_⟩
@@ -72,7 +69,7 @@ theorem centralizer_eq_bot (h : T2Hyp G L M n) (hE1 : FooteNonsolvableSimple)
       · have hxc : x * c * x⁻¹ ∈ oTwoIn M := conj_mem_oTwoIn (Subgroup.le_normalizer hxM) hc
         exact (oTwoIn M).mul_mem hxc ((oTwoIn M).inv_mem hc)
     have hbot : X ⊓ oTwoIn M = ⊥ := by
-      refine eq_bot_of_odd_of_isPGroup ?_ ((isPGroup_oTwoIn M).to_le inf_le_right)
+      refine eq_bot_of_odd_of_isPGroup ?_ ((SixThree.isPGroup_oTwoIn M).to_le inf_le_right)
       exact hodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
     rw [hbot, Subgroup.mem_bot] at h1
     have h2 : x * c * x⁻¹ = c := mul_inv_eq_one.1 h1
@@ -86,7 +83,7 @@ theorem centralizer_eq_bot (h : T2Hyp G L M n) (hE1 : FooteNonsolvableSimple)
     rw [← assembly_pCoreOf_eq_oTwoIn] at hcomm ⊢
     exact hct ⟨hXM hx, Subgroup.mem_centralizer_iff.2 fun c hc => (hcomm x hx c hc).symm⟩
   have hbot : X ⊓ oTwoIn M = ⊥ := by
-    refine eq_bot_of_odd_of_isPGroup ?_ ((isPGroup_oTwoIn M).to_le inf_le_right)
+    refine eq_bot_of_odd_of_isPGroup ?_ ((SixThree.isPGroup_oTwoIn M).to_le inf_le_right)
     exact hodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have : x ∈ X ⊓ oTwoIn M := ⟨hx, hxO⟩
   rw [hbot] at this
@@ -95,7 +92,7 @@ theorem centralizer_eq_bot (h : T2Hyp G L M n) (hE1 : FooteNonsolvableSimple)
 theorem isElemAbelian_Q (h : T2Hyp G L M n) (hE1 : FooteNonsolvableSimple)
     (hC : Subgroup.centralizer (L : Set G) = ⊥) : IsElemAbelian 2 (QOf L M) := by
   have hMN := h.normal hE1
-  refine isElemAbelian_of_forall' (fun x hx y hy => ?_) (fun x hx => ?_)
+  refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun x hx y hy => ?_) (fun x hx => ?_)
   · have := h.natBlock.comm_mem_centralizer hMN hx hy
     rw [hC, Subgroup.mem_bot] at this
     exact commutatorElement_eq_one_iff_mul_comm.1 this
@@ -109,7 +106,7 @@ theorem le_normalizer_Q (h : T2Hyp G L M n) (hE1 : FooteNonsolvableSimple) :
   have hV : m ∈ Subgroup.normalizer (blockU L : Set G) :=
     NatBlock.le_normalizer_blockU_of_le (h.normal hE1) hm
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hm,
-    mem_normalizer_centralizer hV⟩
+    LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set hV⟩
 
 theorem Q_le_T (h : T2Hyp G L M n) (hE1 : FooteNonsolvableSimple)
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) (hC : Subgroup.centralizer (L : Set G) = ⊥) :
@@ -155,7 +152,7 @@ theorem mem_normalizer_conj_iff {Q : Subgroup G} {g t : G} :
   constructor
   · intro hq x
     have h1 := hq (g⁻¹ * x * g)
-    rw [mem_map_conj_iff, mem_map_conj_iff]
+    rw [mem_conj_map_iff, mem_conj_map_iff]
     have e : g⁻¹ * x * g = g⁻¹ * x * g := rfl
     have e2 : g⁻¹ * (t * x * t⁻¹) * g = (g⁻¹ * t * g) * (g⁻¹ * x * g) * (g⁻¹ * t * g)⁻¹ := by
       group
@@ -163,7 +160,7 @@ theorem mem_normalizer_conj_iff {Q : Subgroup G} {g t : G} :
     exact h1
   · intro hq x
     have h1 := hq (g * x * g⁻¹)
-    rw [mem_map_conj_iff, mem_map_conj_iff] at h1
+    rw [mem_conj_map_iff, mem_conj_map_iff] at h1
     have e1 : g⁻¹ * (g * x * g⁻¹) * g = x := by group
     have e2 : g⁻¹ * (t * (g * x * g⁻¹) * t⁻¹) * g = (g⁻¹ * t * g) * x * (g⁻¹ * t * g)⁻¹ := by
       group
@@ -186,14 +183,14 @@ theorem Q_weakly_closed (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
   have hMQ := h.normalizer_Q_eq hE1 hT hCG
   set A : Subgroup G := (QOf L M).map (MulAut.conj g).toMonoidHom with hAdef
   have hAmax : IsMaxElemAbelian T A :=
-    ⟨hg, isElemAbelian_map_conj hQ g, fun B hBT hBe => by
-      rw [hAdef, card_map_conj]
+    ⟨hg, ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hQ g, fun B hBT hBe => by
+      rw [hAdef, card_map_mulAutConj]
       exact hQmax.2.2 B hBT hBe⟩
   have hnot : ¬ A ≤ Subgroup.centralizer (blockU L : Set G) := by
     intro hle
     apply hne
     have hle' : A ≤ QOf L M := hPQ ▸ le_inf hg hle
-    exact Subgroup.eq_of_le_of_card_ge hle' (by rw [hAdef, card_map_conj])
+    exact Subgroup.eq_of_le_of_card_ge hle' (by rw [hAdef, card_map_mulAutConj])
   have H : Hyp45 L M T A n := ⟨h.natBlock, h.le, h.normal hE1, hT, hAmax, hnot⟩
   have hZ : blockZ L = ⊥ :=
     eq_bot_iff.2 ((inf_le_right : blockZ L ≤ Subgroup.centralizer (L : Set G)).trans hCG.le)
@@ -223,12 +220,12 @@ theorem Q_weakly_closed (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
       have hV : t ∈ Subgroup.normalizer (blockU L : Set G) :=
         NatBlock.le_normalizer_blockU_of_le (h.normal hE1) (hT.le ht)
       have hC' : t⁻¹ ∈ Subgroup.normalizer (Subgroup.centralizer (blockU L : Set G) : Set G) :=
-        mem_normalizer_centralizer ((Subgroup.normalizer (blockU L : Set G)).inv_mem hV)
+        LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set ((Subgroup.normalizer (blockU L : Set G)).inv_mem hV)
       have hx' : t * x * t⁻¹ ∈ Subgroup.centralizer (blockU L : Set G) :=
         hle ⟨x, hx, by simp [MulAut.conj_apply]⟩
       have := (Subgroup.mem_normalizer_iff.1 hC' (t * x * t⁻¹)).1 hx'
       simpa [mul_assoc] using this
-    exact mem_normalizer_of_map_conj_eq (hA' _ hmax' hnot')
+    exact mem_normalizer_of_map_conj_eq_self (hA' _ hmax' hnot')
   have hTg : ∀ t ∈ T, g⁻¹ * t * g ∈ M := by
     intro t ht
     rw [← hMQ]
@@ -238,11 +235,11 @@ theorem Q_weakly_closed (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
     · rintro _ ⟨t, ht, rfl⟩
       have := hTg t ht
       simpa [MulAut.conj_apply, mul_assoc] using this
-    · rw [card_map_conj, hT.card_eq]
+    · rw [card_map_mulAutConj, hT.card_eq]
   obtain ⟨k, hk, hconj⟩ := hT.exists_mem_conj hT'
   have hgk : (g * k)⁻¹ ∈ Subgroup.normalizer (T : Set G) := by
-    apply mem_normalizer_of_map_conj_eq
-    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [card_map_conj])
+    apply mem_normalizer_of_map_conj_eq_self
+    refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [card_map_mulAutConj])
     rintro _ ⟨t, ht, rfl⟩
     have h1 : g⁻¹ * t * g ∈ T.map (MulAut.conj g⁻¹).toMonoidHom :=
       ⟨t, ht, by simp⟩
@@ -253,7 +250,7 @@ theorem Q_weakly_closed (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
   have hgM : g ∈ M := by
     have := M.mul_mem (hs.N_T hgkN) (M.inv_mem hk)
     simpa using this
-  exact hne (map_conj_eq_of_mem_normalizer (h.le_normalizer_Q hE1 hgM))
+  exact hne (map_conj_eq_self (h.le_normalizer_Q hE1 hgM))
 
 theorem Q_eq_oTwoIn (h : T2Hyp G L M n) (hE1 : FooteNonsolvableSimple)
     (hC : Subgroup.centralizer (L : Set G) = ⊥) : QOf L M = oTwoIn M := by
@@ -261,10 +258,10 @@ theorem Q_eq_oTwoIn (h : T2Hyp G L M n) (hE1 : FooteNonsolvableSimple)
   · exact SixThree.le_oTwoIn_of_isPGroup inf_le_left
       (fun g => ⟨1, Subtype.ext (by simpa using (h.isElemAbelian_Q hE1 hC).2 g g.2)⟩)
       (h.le_normalizer_Q hE1)
-  · refine le_inf (oTwoIn_le M) ?_
-    refine h.natBlock.le_centralizer_of_two_quot h.le (h.normal hE1) (oTwoIn_le M)
+  · refine le_inf (SixThree.oTwoIn_le M) ?_
+    refine h.natBlock.le_centralizer_of_two_quot h.le (h.normal hE1) (SixThree.oTwoIn_le M)
       (SixThree.le_normalizer_oTwoIn M) fun x hx => ?_
-    obtain ⟨k, hk⟩ := isPGroup_oTwoIn M ⟨x, hx⟩
+    obtain ⟨k, hk⟩ := SixThree.isPGroup_oTwoIn M ⟨x, hx⟩
     refine ⟨k, ?_⟩
     have := congrArg Subtype.val hk
     simp only [Subgroup.coe_pow, Subgroup.coe_one] at this

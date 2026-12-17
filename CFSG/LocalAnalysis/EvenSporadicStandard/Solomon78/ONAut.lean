@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.InvolFix
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
 public import CFSG.Sporadic.ONOddCore.FullGroup
 public import CFSG.Sporadic.ON
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public noncomputable section
 
@@ -11,16 +14,6 @@ namespace CFSG.EvenSporadicStandard.Solomon78
 
 open Subgroup CFSG.ONSchreier CFSG.Sporadic.ONOddCore CFSG.Blueprint.NativeSporadic
   CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem card_centralizer_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (a : X) :
-    Nat.card (centralizer ({a} : Set X)) = Nat.card (centralizer ({e a} : Set Y)) := by
-  rw [← centralizer_map_equiv e a, Subgroup.card_map_of_injective e.injective]
-
-theorem card_centralizer_conj' {X : Type*} [Group X] (g a : X) :
-    Nat.card (centralizer ({g * a * g⁻¹} : Set X)) = Nat.card (centralizer ({a} : Set X)) := by
-  have h := card_centralizer_of_mulEquiv (MulAut.conj g) a
-  rw [MulAut.conj_apply] at h
-  exact h.symm
 
 section Pv
 
@@ -32,12 +25,12 @@ theorem pv_conj_zP (a : Pv) (ha : orderOf a = 2) : ∃ g : Pv, a = g * zP * g⁻
   exact hag
 
 theorem pv_card_centralizer_zP : Nat.card (centralizer ({zP} : Set Pv)) = 161280 := by
-  rw [CFSG.ONSchreier.centralizer_zP, card_subgroupOf, ← onM_eq_centralizer_z, card_onM]
+  rw [CFSG.ONSchreier.centralizer_zP, card_subgroupOf_eq_inf, ← onM_eq_centralizer_z, card_onM]
 
 theorem pv_card_centralizer (a : Pv) (ha : orderOf a = 2) :
     Nat.card (centralizer ({a} : Set Pv)) = 161280 := by
   obtain ⟨g, rfl⟩ := pv_conj_zP a ha
-  rw [card_centralizer_conj', pv_card_centralizer_zP]
+  rw [natCard_centralizer_conj, pv_card_centralizer_zP]
 
 theorem pv_pointwise (σ : MulAut Pv) (a : Pv) (ha : orderOf a = 2)
     (hσ : ∀ y : Pv, y * a = a * y → σ y = y) : σ = 1 ∨ σ = MulAut.conj a := by
@@ -75,12 +68,6 @@ end Pv
 
 section ON
 
-theorem card_outer_Pv_dvd_four : Nat.card (Outer Pv) ∣ 4 := by
-  have h := r3e_on_outer_order_divides_four.1
-  have e := @equivalence CFSG.Blueprint.NativeSporadic.ON Pv Units.instGroup _ onEquivPv
-  rw [← Nat.card_congr e.toEquiv]
-  exact h
-
 theorem on_equiv_Pv {Y : Type} [Group Y] (h : IsSporadic Y .ONan) : Nonempty (Y ≃* Pv) := by
   obtain ⟨e⟩ := h
   have e' : Y ≃* CFSG.Blueprint.NativeSporadic.ON := e
@@ -88,9 +75,9 @@ theorem on_equiv_Pv {Y : Type} [Group Y] (h : IsSporadic Y .ONan) : Nonempty (Y 
 
 theorem center_eq_bot_on : center CFSG.Blueprint.NativeSporadic.ON = ⊥ := by
   obtain ⟨hfin, -, hsimple⟩ := CFSG.Sporadic.ON.fam_on_simplicity
-  refine HypOne.center_eq_bot_of_isSimpleGroup fun hp => ?_
-  have h2 := hp.eq_one_or_self_of_dvd 2 (by rw [CFSG.Sporadic.ON.card_ON]; norm_num)
-  rw [CFSG.Sporadic.ON.card_ON] at h2
+  refine ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime fun hp => ?_
+  have h2 := hp.eq_one_or_self_of_dvd 2 (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
+  rw [CFSG.Sporadic.ON.card_ON_eq] at h2
   omega
 
 theorem center_eq_bot_of_isSporadic_on {Y : Type} [Group Y] (h : IsSporadic Y .ONan) :
@@ -110,7 +97,7 @@ theorem even_card_of_isSporadic_on {Y : Type} [Group Y] (h : IsSporadic Y .ONan)
     2 ∣ Nat.card Y := by
   obtain ⟨e₀⟩ := h
   have e : Y ≃* CFSG.Blueprint.NativeSporadic.ON := e₀
-  rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON]
+  rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
   norm_num
 
 theorem on_forall_isConj {Y : Type} [Group Y] (h : IsSporadic Y .ONan) (a b : Y)

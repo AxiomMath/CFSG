@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.FamOpen
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4FiveAux.Faithful
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4FiveAux.Conj
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -33,7 +36,7 @@ theorem isPLayer_of_decomp (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (P
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut (ReeTag.F4.reeGamma K a)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   have hd' := hd
   obtain ⟨-, hcAS, -, hsup, -, ⟨eS⟩⟩ := hd'
@@ -71,7 +74,7 @@ theorem isPLayer_of_decomp (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (P
         _ = γ⁻¹ * ((γ * P.Ψ z * γ⁻¹) * f) * γ := by rw [hfc]
         _ = P.Ψ z * (γ⁻¹ * f * γ) := by group
     rw [← hsup] at hf₀
-    obtain ⟨α, hα, s, hs, hαs⟩ := mem_sup_of_commute' hcAS hf₀
+    obtain ⟨α, hα, s, hs, hαs⟩ := mem_sup_of_comm hcAS hf₀
     refine ⟨s * t₀ * s⁻¹, Sg.mul_mem (Sg.mul_mem hs ht₀) (Sg.inv_mem hs), ?_⟩
     have hfeq : f = γ * (α * s) * γ⁻¹ := by
       rw [hαs]; group
@@ -104,7 +107,7 @@ theorem reeF4InnerFiveBalance_holds : ReeF4InnerFiveBalance := by
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut (ReeTag.F4.reeGamma K a)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   have hne : ∃ x ∈ E, x ≠ 1 := by
     by_contra hall

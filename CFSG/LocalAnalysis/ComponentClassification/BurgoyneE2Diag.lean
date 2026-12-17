@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.OddDiagramFrobeniusFixedDerived
 public import CFSG.LieType.Chevalley.CLSOddE7RationalDerivedIndex
 public import CFSG.LieType.Chevalley.OddRootPairSL2
 public import CFSG.RankThree.PartOne.KE.EDualStabilizer
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public noncomputable section
 
@@ -212,7 +213,7 @@ theorem exists_eq_rootDiagAut_of_fix_rootPairs (hτ : τ = .E6 ∨ τ = .E7 ∨ 
   have hgL : baseChangeGL ι (g : ModGL τ K) ∈ adjointGroup τ L := hHG ⟨g, g.2, rfl⟩
   have hxG : x ∈ adjointGroup τ L :=
     mul_mem hgL (exceptional_Lang_adjoint_diagonal_lift τ L aL).1
-  have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ aL := baseChangeGL_rootDiagUnit ι a
+  have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ aL := SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup τ K,
       x * baseChangeGL ι (h : ModGL τ K) * x⁻¹ = baseChangeGL ι (η h : ModGL τ K) := by
     intro h
@@ -258,7 +259,7 @@ theorem exists_eq_rootDiagAut_of_fix_rootPairs (hτ : τ = .E6 ∨ τ = .E7 ∨ 
     obtain ⟨j, -, rfl⟩ := List.mem_map.1 hq
     exact torusElt_mem_torusGroup j _
   have hPeq : P = rootDiagUnit τ (fun j => ζ ^ z j) := eq_of_torusRootChar_single hPT hdz
-    fun j => by rw [hPχ j, torusRootChar_rootDiagUnit _ (isRoot_single τ j), rootChar_single']
+    fun j => by rw [hPχ j, torusRootChar_rootDiagUnit _ (isRoot_single τ j), RankThree.PartOne.KE.CTTorus.rootChar_single]
   have hxT : x ∈ torusGroup τ L := by
     rw [← toralCentralizer_eq_torusGroup_of_regular hτ hℓ hℓ7 hζ z fun α hα hdvd => ?_]
     · refine Subgroup.mem_inf.2 ⟨hxG, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
@@ -275,7 +276,7 @@ theorem exists_eq_rootDiagAut_of_fix_rootPairs (hτ : τ = .E6 ∨ τ = .E7 ∨ 
       ι (torusRootChar (g : ModGL τ K) (Pi.single j 1)) := by
     intro j
     rw [← torusRootChar_baseChangeGL ι _ (isRoot_single τ j), hgd,
-      torusRootChar_rootDiagUnit _ (isRoot_single τ j), rootChar_single']
+      torusRootChar_rootDiagUnit _ (isRoot_single τ j), RankThree.PartOne.KE.CTTorus.rootChar_single]
   have hne : ∀ j, torusRootChar (g : ModGL τ K) (Pi.single j 1) ≠ 0 := fun j h0 => by
     have h1 := hev j
     rw [h0, map_zero] at h1
@@ -283,7 +284,7 @@ theorem exists_eq_rootDiagAut_of_fix_rootPairs (hτ : τ = .E6 ∨ τ = .E7 ∨ 
   set e : Fin τ.rank → Kˣ := fun j => Units.mk0 _ (hne j) with he
   have hge : (g : ModGL τ K) = rootDiagUnit τ e := by
     apply baseChangeGL_injective ι
-    rw [hgd, baseChangeGL_rootDiagUnit]
+    rw [hgd, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext j
     exact Units.ext ((hev j).trans rfl)

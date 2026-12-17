@@ -13,10 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma y7b_t_sq (c : Ctx7 G L) : c.s.t * c.s.t = 1 := by
-  rw [← pow_two, ← c.s.t_order]
-  exact pow_orderOf_eq_one c.s.t
-
 private lemma y7b_mem_H_iff (c : Ctx7 G L) {x : G} :
     x ∈ c.s.H ↔ x * c.s.t = c.s.t * x := by
   change x ∈ Subgroup.centralizer ({c.s.t} : Set G) ↔ x * c.s.t = c.s.t * x
@@ -36,7 +32,7 @@ theorem y7b_t_not_mem_AV1 (c : Ctx7 G L) (hb : B5Std c) : c.s.t ∉ AV1 c.e := b
     have hcomm : a * v = v * a := hb.h72.1.2.2.2.2 a (s3_A_le_S c.s ha) v hv
     simpa [hcomm] using hv
   change c.s.t ∈ c.s.fr.A ⊔ V1 c.e at ht
-  obtain ⟨a, ha, v, hv, htav⟩ := (mem_sup_iff_exists_mul_of_le_normalizer hAN).mp ht
+  obtain ⟨a, ha, v, hv, htav⟩ := (mem_sup_exists_mul_of_le_normalizer_aux hAN).mp ht
   have hAH : c.s.fr.A ≤ c.s.H :=
     (s3_A_le_S c.s).trans ((c.s.S_le_R).trans ((c.s.R_le_T).trans c.s.sylow_T.1))
   have htH : c.s.t ∈ c.s.H := by rw [y7b_mem_H_iff]
@@ -57,7 +53,7 @@ theorem y7b_t_not_mem_BM3 (c : Ctx7 G L) (hb : B5Std c) :
   intro ht
   have hBN : c.s.fr.B ≤ normalizer (M3 c.s : Set G) :=
     (s3_B_le_S c.s).trans ((c.s.S_le_R).trans (y7b_R_le_NM3 (s := c.s) (e := c.e) hb.hH))
-  obtain ⟨b, hbB, m, hmM3, htbm⟩ := (mem_sup_iff_exists_mul_of_le_normalizer hBN).mp ht
+  obtain ⟨b, hbB, m, hmM3, htbm⟩ := (mem_sup_exists_mul_of_le_normalizer_aux hBN).mp ht
   have hBH : c.s.fr.B ≤ c.s.H :=
     (s3_B_le_S c.s).trans ((c.s.S_le_R).trans ((c.s.R_le_T).trans c.s.sylow_T.1))
   have htH : c.s.t ∈ c.s.H := by rw [y7b_mem_H_iff]
@@ -79,7 +75,7 @@ theorem y7b_exists_M6_comm_not_mem_M5 (c : Ctx7 G L) (hb : B6Std c) :
     intro hle
     have hcard : Nat.card ↥c.s.fr.A = Nat.card ↥(c.s.fr.A ⊓ c.s.fr.B) := by
       rw [inf_eq_left.mpr hle]
-    rw [y56_card_A hb.hH, y7b_card_AB hb.hH] at hcard
+    rw [y56_card_A hb.hH, y7a_card_AB hb.hH] at hcard
     exact absurd hcard (by norm_num)
   obtain ⟨a, ha, haB⟩ := Set.not_subset.mp hnotAB
   have htAV1 : c.s.t ∉ AV1 c.e := y7b_t_not_mem_AV1 c hb.toB5Std
@@ -127,7 +123,7 @@ theorem y7b_exists_M7_comm_not_mem_M5 (c : Ctx7 G L) (hb : B6Std c) :
     intro hle
     have hcard : Nat.card ↥c.s.fr.B = Nat.card ↥(c.s.fr.A ⊓ c.s.fr.B) := by
       rw [inf_eq_right.mpr hle]
-    rw [y54_card_B hb.hH, y7b_card_AB hb.hH] at hcard
+    rw [y54_card_B hb.hH, y7a_card_AB hb.hH] at hcard
     exact absurd hcard (by norm_num)
   obtain ⟨b, hbB, hbA⟩ := Set.not_subset.mp hnotBA
   have htBM3 : c.s.t ∉ c.s.fr.B ⊔ M3 c.s := y7b_t_not_mem_BM3 c hb.toB5Std

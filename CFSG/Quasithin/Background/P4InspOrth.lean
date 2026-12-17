@@ -30,7 +30,7 @@ theorem inspectOrthCase : InspectOrthCase := by
   have hJΩ := p4insporth_comm_le_omega hf h4 hq
   have hMO : M ≤ orthSub q ∧ ⁅orthSub q, orthSub q⁆ ≤ M := by
     rcases hM with rfl | rfl
-    · exact ⟨le_rfl, p4insporth_comm_le_self _⟩
+    · exact ⟨le_rfl, Subgroup.commutator_le_self _⟩
     · exact ⟨g12o_omegaSub_le_orthSub hq hf, hJΩ⟩
   have hK0 : K ≠ ⊥ := p4insporth_ne_bot hdata.K_irr (by omega)
   have key : IsSimpleGroup ↥⁅orthSub q, orthSub q⁆ → K = ⁅orthSub q, orthSub q⁆ := fun hs =>

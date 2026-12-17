@@ -10,7 +10,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
@@ -54,14 +53,12 @@ import CFSG.LieType.Multipliers.U43Action
 import CFSG.LieType.Multipliers.U43BridgeInputs
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExclusion
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAllInvolutionFourGroup
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.LocalAnalysis.QuasithinUnique.Setting
@@ -81,14 +78,10 @@ import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Bridge.TableSurj
 import CFSG.Sporadic.HN.LevelChainSpec
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.McL
 import CFSG.Sporadic.Presentation.Common
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
 import CFSG.Sporadic.SmallOddCore.CheckSpec
 import CFSG.YGroups.Y322Central
@@ -97,23 +90,11 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
 import Certificates.Certificate10012
-import Certificates.Certificate10013
-import Certificates.Certificate10014
-import Certificates.Certificate10016
 import Certificates.Certificate10018
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16040
-import Certificates.Certificate2154
-import Certificates.Certificate2157
-import Certificates.Certificate2267
 import Certificates.Certificate2326
 import Certificates.Certificate3006
 import Certificates.Certificate3007
@@ -122,8 +103,18 @@ import Certificates.Certificate3063
 import Certificates.Certificate3077
 import Certificates.Certificate3082
 import Certificates.Certificate3083
-import Certificates.Certificate3085Base
 import Certificates.Certificate9130
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.LieType.Multipliers.U43Kernel
+import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+import Certificates.Certificate10017
+import Certificates.Certificate2264
+meta import Certificates.Certificate2264
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -137,15 +128,11 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Field K] [Finite K] [CharP K 2] in
-private theorem qTwoS34C_card_eq (hK : Nat.card K = 4) : Nat.card K = ((2 : ℕ) ^ 1) ^ 2 := by
-  rw [hK]; norm_num
-
 private noncomputable def qTwoS34C_coordEquiv (hK : Nat.card K = 4) {N : ℕ} (J : Finset (Fin N)) :
     ↥(coordBlockSU K 2 1 J) ≃* unitarySU 2 1 K J.card :=
   (MonoidHom.ofInjective (blockSUOn_injective (K := K) (p := 2) (f := 1) J)).symm.trans
     (MulEquiv.subgroupCongr (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU
-      (p := 2) (f := 1) (qTwoS34C_card_eq hK) J.card))
+      (p := 2) (f := 1) (qTwoNGB_card_eq hK) J.card))
 
 private theorem qTwoS34C_index_of_equiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
     (h : ∃ k : ℕ, (commutator G').index = 2 ^ k) :
@@ -263,7 +250,7 @@ private theorem qTwoS34C_dvd_commutator_F4c_two :
 
 private theorem qTwoS34C_card_unitarySU_F4c_two : Nat.card (unitarySU 2 1 F4c 2) = 6 := by
   have hdata : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 F4c :=
-    CFSG.RankThree.PartOne.KFU.unitaryFieldData_two (K := F4c) (f := 1)
+    SeitzReduction.SymplecticPilot.ctua_unitaryFieldData (K := F4c) (f := 1)
       (by rw [Nat.card_eq_fintype_card, F4c.card_eq]; norm_num) (by norm_num)
   have : CharP F4c 2 := hdata.charP
   have hval : (Nat.card (unitarySU 2 1 F4c 2) : ℤ) = 6 := by
@@ -274,7 +261,7 @@ private theorem qTwoS34C_card_unitarySU_F4c_two : Nat.card (unitarySU 2 1 F4c 2)
 
 private theorem qTwoS34C_card_unitarySU_F4c_three : Nat.card (unitarySU 2 1 F4c 3) = 216 := by
   have hdata : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 F4c :=
-    CFSG.RankThree.PartOne.KFU.unitaryFieldData_two (K := F4c) (f := 1)
+    SeitzReduction.SymplecticPilot.ctua_unitaryFieldData (K := F4c) (f := 1)
       (by rw [Nat.card_eq_fintype_card, F4c.card_eq]; norm_num) (by norm_num)
   have : CharP F4c 2 := hdata.charP
   have hval : (Nat.card (unitarySU 2 1 F4c 3) : ℤ) = 216 := by
@@ -313,7 +300,7 @@ theorem index_commutator_coordBlockSU_isPow_two (hK : Nat.card K = 4) {N : ℕ} 
     (hJ2 : 2 ≤ J.card) (hJ3 : J.card ≤ 3) :
     ∃ k : ℕ, (commutator ↥(coordBlockSU K 2 1 J)).index = 2 ^ k := by
   have hcardJ : J.card = 2 ∨ J.card = 3 := by omega
-  obtain ⟨φ⟩ := CFSG.GH74.Generic.S3.exists_ringEquiv_of_card_eq (K := K) (F := F4c)
+  obtain ⟨φ⟩ := nonempty_ringEquiv_of_card (F := K) (G := F4c)
     (by rw [hK, Nat.card_eq_fintype_card, F4c.card_eq])
   have eC : ↥(coordBlockSU K 2 1 J) ≃* unitarySU 2 1 K J.card := qTwoS34C_coordEquiv hK J
   rcases hcardJ with h2 | h3

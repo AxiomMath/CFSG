@@ -58,14 +58,11 @@ theorem eq_zero_or_eq_one_or (x : Fin (n + 2)) : x = 0 ∨ x = 1 ∨ (x ≠ 0 �
   · exact Or.inr (Or.inl h1)
   exact Or.inr (Or.inr ⟨h0, h1⟩)
 
-theorem zero_ne_one_fin : (0 : Fin (n + 2)) ≠ 1 := by
-  simp
-
 theorem swap_mul_swap_mem_of_forall (Q : Subgroup (Perm (Fin (n + 2))))
     (hQ : ∀ j : Fin (n + 2), j ≠ 0 → j ≠ 1 → swap 0 j * swap 0 1 ∈ Q)
     {u v w : Fin (n + 2)} (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w) :
     swap u v * swap u w ∈ Q := by
-  have h01 := zero_ne_one_fin (n := n)
+  have h01 := Fin.zero_ne_one (n := n)
   have rot : ∀ {u v w : Fin (n + 2)}, u ≠ v → u ≠ w → v ≠ w → swap u v * swap u w ∈ Q →
       swap v w * swap v u ∈ Q := fun huv huw hvw h => swap_mul_swap_rotate huv huw hvw ▸ h
   have inv : ∀ {u v w : Fin (n + 2)}, swap u v * swap u w ∈ Q → swap u w * swap u v ∈ Q :=
@@ -153,7 +150,7 @@ theorem exists_addNat_two_eq {j : Fin (n + 2)} (hj0 : j ≠ 0) (hj1 : j ≠ 1) :
   swap 0 (i.addNat 2) * swap 0 1
 
 theorem isThreeCycle_altThreeCyclePerm (i : Fin n) : (altThreeCyclePerm i).IsThreeCycle :=
-  isThreeCycle_swap_mul_swap_same (addNat_two_ne_zero i).symm zero_ne_one_fin (addNat_two_ne_one i)
+  isThreeCycle_swap_mul_swap_same (addNat_two_ne_zero i).symm Fin.zero_ne_one (addNat_two_ne_one i)
 
 theorem closure_altThreeCyclePerm :
     Subgroup.closure (Set.range (altThreeCyclePerm (n := n))) = alternatingGroup (Fin (n + 2)) := by
@@ -167,12 +164,12 @@ theorem closure_altThreeCyclePerm :
       intro j hj0 hj1
       obtain ⟨i, rfl⟩ := exists_addNat_two_eq hj0 hj1
       exact Subgroup.subset_closure ⟨i, rfl⟩
-    obtain ⟨a, ha⟩ : ∃ a, a ∈ g.support :=
-      Finset.card_pos.mp (by rw [(hg : g.IsThreeCycle).card_support]; norm_num)
-    have hnd := (hg : g.IsThreeCycle).nodup_iff_mem_support.mpr ha
+    obtain ⟨a, ha⟩ : ∃ a, a ∈ g.supportFinset :=
+      Finset.card_pos.mp (by rw [(hg : g.IsThreeCycle).card_supportFinset]; norm_num)
+    have hnd := (hg : g.IsThreeCycle).nodup_iff_mem_supportFinset.mpr ha
     simp only [List.nodup_cons, List.mem_cons, not_or, List.not_mem_nil, not_false_eq_true,
       List.nodup_nil, and_true] at hnd
-    rw [(hg : g.IsThreeCycle).eq_swap_mul_swap_iff_mem_support.mpr ha, swap_comm a (g a)]
+    rw [(hg : g.IsThreeCycle).eq_swap_mul_swap_iff_mem_supportFinset.mpr ha, swap_comm a (g a)]
     exact swap_mul_swap_mem_of_forall _ hgen (Ne.symm hnd.1.1) hnd.2 (hnd.1.2)
 
 @[expose] def altThreeCycle (i : Fin n) : alternatingGroup (Fin (n + 2)) :=
@@ -201,7 +198,7 @@ theorem orderOf_altThreeCycle (i : Fin n) : orderOf (altThreeCycle i) = 3 := by
 
 theorem altThreeCyclePerm_mul {i j : Fin n} (hij : i ≠ j) :
     altThreeCyclePerm i * altThreeCyclePerm j = swap 0 (i.addNat 2) * swap 1 (j.addNat 2) :=
-  swap_mul_swap_mul_swap_mul_swap zero_ne_one_fin (addNat_two_ne_zero i).symm
+  swap_mul_swap_mul_swap_mul_swap Fin.zero_ne_one (addNat_two_ne_zero i).symm
     (addNat_two_ne_one i).symm (addNat_two_ne_zero j).symm (addNat_two_ne_one j).symm
     (addNat_two_ne hij)
 
@@ -214,7 +211,7 @@ theorem altThreeCycle_mul_sq {i j : Fin n} (hij : i ≠ j) :
     (altThreeCycle i * altThreeCycle j) ^ 2 = 1 :=
   Subtype.ext (by
     rw [Subgroup.coe_pow, coe_altThreeCycle_mul hij]
-    exact swap_mul_swap_sq_of_ne zero_ne_one_fin (addNat_two_ne_zero j).symm
+    exact swap_mul_swap_sq_of_ne Fin.zero_ne_one (addNat_two_ne_zero j).symm
       (addNat_two_ne_one i).symm (addNat_two_ne hij))
 
 theorem conj_altThreeCyclePerm {σ : Perm (Fin (n + 2))} (h0 : σ 0 = 0) (h1 : σ 1 = 1)
@@ -310,7 +307,7 @@ theorem altThreeCycle_mul_comm (hij : i ≠ j) :
   have key : ∀ {a b : Fin (n + 2)}, a ≠ 0 → a ≠ 1 → b ≠ 0 → b ≠ 1 → a ≠ b →
       swap 0 a * swap 1 b * (swap 0 b * swap 1 a) = swap 0 1 * swap a b := by
     intro a b ha0 ha1 hb0 hb1 hab
-    have h01 := zero_ne_one_fin (n := n)
+    have h01 := Fin.zero_ne_one (n := n)
     ext x
     simp only [Perm.coe_mul, Function.comp_apply, swap_apply_def]
     split_ifs <;> grind
@@ -335,7 +332,7 @@ theorem card_altKleinFour (hij : i ≠ j) : Nat.card (altKleinFour hij) = 4 := b
       ((altThreeCycle k * altThreeCycle l : alternatingGroup (Fin (n + 2))) :
         Perm (Fin (n + 2))) 0 = k.addNat 2 := fun {k l} hkl => by
     rw [coe_altThreeCycle_mul hkl, Perm.coe_mul, Function.comp_apply,
-      swap_apply_of_ne_of_ne zero_ne_one_fin (addNat_two_ne_zero l).symm, swap_apply_left]
+      swap_apply_of_ne_of_ne Fin.zero_ne_one (addNat_two_ne_zero l).symm, swap_apply_left]
   refine card_kleinFourOf _ _ _ (fun h => ?_) (fun h => ?_) (fun h => ?_)
   · have := hv hij
     rw [h] at this

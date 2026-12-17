@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S6ThreeE
 public import CFSG.LargeExtraspecial.S2ThreeDual
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -37,7 +39,7 @@ theorem apply_sub_mem_of_finrank_eq (e : U ≃ₗ[ZMod 2] U) {X Y : Submodule (Z
   have hey : e y ∈ X ⊔ (ZMod 2) ∙ y := (sup_span_eq_of_finrank_eq hXY hdim hy hyX).symm ▸ hY y hy
   obtain ⟨v, hv, w, hw, hvw⟩ := Submodule.mem_sup.mp hey
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · exfalso
     rw [zero_smul, add_zero] at hvw
     have hmap : X.map e.toLinearMap = X := Submodule.eq_of_le_of_finrank_eq
@@ -84,9 +86,9 @@ theorem Nbar_eq_zpowers_of_width (hn : S.width = finrank (ZMod 2) (Vt S g t) + 1
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact mul_self_of_mem_Lbar S H.conj_mem ht) ht1
   have hLa : zpowers t = S.Lbar g ⊓ Nbar S g t :=
-    Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr ⟨ht, self_mem_Nbar H ht⟩) (by rw [hc, hct])
+    Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr ⟨ht, S5.mem_Nbar_self H ht⟩) (by rw [hc, hct])
   have hLb : zpowers t = S.Lbar ((h : G) * g) ⊓ Nbar S g t :=
-    Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr ⟨mem_Lbar_of_pair H ht hh, self_mem_Nbar H ht⟩)
+    Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr ⟨mem_Lbar_of_pair H ht hh, S5.mem_Nbar_self H ht⟩)
       (by rw [card_Lbar_mul_inf_Nbar H hh, hc, hct])
   rw [Nbar_eq_sup_sp hCE H hNo C ht ht1 hVQ hSp hh hb, ← hLa, ← hLb, sup_idem]
 
@@ -158,16 +160,16 @@ theorem timmesfeld_6_4_width : finrank (ZMod 2) (Vt S g t) + 1 < S.width := by
     rw [MonoidHom.mem_ker, resW_eq_one_iff]
     exact hNW _ hx
   set β := beta H C ht ht1 hVQ with hβ
-  have hrange : (resV H.conj_mem t).range = LinearMap.BilinForm.isometryGroup β :=
+  have hrange : (resV H.conj_mem t).range = LinearMap.isometryGroup β :=
     (range_resV H.conj_mem t).trans hSp.eq_sp
-  set ρ : LinearMap.BilinForm.isometryGroup β →* (Wt S g t ≃ₗ[ZMod 2] Wt S g t) :=
+  set ρ : LinearMap.isometryGroup β →* (Wt S g t ≃ₗ[ZMod 2] Wt S g t) :=
     (descend (resV H.conj_mem t) (resW S g H t) hker).comp
       (MulEquiv.subgroupCongr hrange.symm).toMonoidHom with hρdef
-  have hρ : ∀ (e : LinearMap.BilinForm.isometryGroup β) (x : Rbar S g t),
+  have hρ : ∀ (e : LinearMap.isometryGroup β) (x : Rbar S g t),
       (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV H.conj_mem t x → ρ e = resW S g H t x :=
     fun e x hex => descend_apply' (resV H.conj_mem t) (resW S g H t) hker
       (e := (MulEquiv.subgroupCongr hrange.symm).toMonoidHom e) hex
-  have hρe : ∀ e : LinearMap.BilinForm.isometryGroup β,
+  have hρe : ∀ e : LinearMap.isometryGroup β,
       ∃ x : Rbar S g t, (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV H.conj_mem t x := by
     intro e
     have : (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) ∈ (resV H.conj_mem t).range := by
@@ -177,13 +179,13 @@ theorem timmesfeld_6_4_width : finrank (ZMod 2) (Vt S g t) + 1 < S.width := by
     exact ⟨x, hx.symm⟩
   set ι : Vt S g t →ₗ[ZMod 2] Wt S g t := Submodule.inclusion (Vt_le_Wt H ht1) with hι
   have hιinj : Function.Injective ι := Submodule.inclusion_injective _
-  have hιρ : ∀ (e : LinearMap.BilinForm.isometryGroup β) (v : Vt S g t),
+  have hιρ : ∀ (e : LinearMap.isometryGroup β) (v : Vt S g t),
       ρ e (ι v) = ι ((e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) v) := by
     intro e v
     obtain ⟨x, hx⟩ := hρe e
     rw [hρ e x hx, hx]
     rfl
-  have hcomm : ∀ (e : LinearMap.BilinForm.isometryGroup β) (w : Wt S g t),
+  have hcomm : ∀ (e : LinearMap.isometryGroup β) (w : Wt S g t),
       ρ e w - w ∈ LinearMap.range ι := by
     intro e w
     obtain ⟨x, hx⟩ := hρe e
@@ -201,7 +203,7 @@ theorem timmesfeld_6_4_width : finrank (ZMod 2) (Vt S g t) + 1 < S.width := by
           (l : S.Qt ≃ₗ[ZMod 2] S.Qt) u ∈ D.map (Wt S g t).subtype := by
         rintro l hl _ ⟨d, hd, rfl⟩
         have hxR : l ∈ Rbar S g t := Lbar_le_Rbar ht hl
-        have hxe : resV H.conj_mem t ⟨l, hxR⟩ ∈ LinearMap.BilinForm.isometryGroup β := by
+        have hxe : resV H.conj_mem t ⟨l, hxR⟩ ∈ LinearMap.isometryGroup β := by
           rw [← hrange]
           exact ⟨_, rfl⟩
         have h1 := hD ⟨_, hxe⟩ d hd
@@ -217,7 +219,7 @@ theorem timmesfeld_6_4_width : finrank (ZMod 2) (Vt S g t) + 1 < S.width := by
         hinv hne'
       have hfx : u ∈ fixSub S (S.Lbar g) := hufix
       have hua : u ∈ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := H.fixSub_eq ▸ hfx
-      rcases mem_span_cl_iff.mp hua with h0 | rfl
+      rcases mem_span_singleton_iff.mp hua with h0 | rfl
       · exact absurd h0 hu0
       · exact hu
     have ha := hfix A hA hne.1
@@ -226,13 +228,13 @@ theorem timmesfeld_6_4_width : finrank (ZMod 2) (Vt S g t) + 1 < S.width := by
       rw [← Submodule.map_inf _ (Wt S g t).injective_subtype, hAB.inf_eq_bot, Submodule.map_bot]
     have : S.cl (g * S.z * g⁻¹) ∈ (⊥ : Submodule (ZMod 2) S.Qt) := hinf ▸ ⟨ha, hb'⟩
     rw [Submodule.mem_bot] at this
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
   have hle := S2.sp_timmesfeld_2_3_2 ρ (beta_isAlt H C ht ht1 hVQ)
     (beta_nondegenerate H C ht ht1 hVQ) h4 hind hιinj hιρ hcomm
   omega
 
 theorem timmesfeld_6_4 : zpowers t < S.Lbar g ⊓ Nbar S g t := by
-  refine lt_of_le_of_ne (zpowers_le.mpr ⟨ht, self_mem_Nbar H ht⟩) fun he => ?_
+  refine lt_of_le_of_ne (zpowers_le.mpr ⟨ht, S5.mem_Nbar_self H ht⟩) fun he => ?_
   have h1 := timmesfeld_6_4_width hCE H hNo C ht ht1 hVQ hSp
   have hc := card_Lbar_inf_Nbar_sp H C ht ht1 hVQ hSp
   have hct : Nat.card (zpowers t) = 2 := by

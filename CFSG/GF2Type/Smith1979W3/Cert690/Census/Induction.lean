@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.Statements
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
@@ -44,39 +47,11 @@ theorem image_conj_mul_set (c u : G) (S : Set G) :
   · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
     exact ⟨z * u, ⟨z, hz, rfl⟩, by group⟩
 
-theorem mem_zpowers_pair {u x : G} (hu2 : u * u = 1) :
-    x ∈ Subgroup.zpowers u ↔ x = 1 ∨ x = u := by
-  constructor
-  · intro hx
-    rw [Subgroup.mem_zpowers_iff] at hx
-    obtain ⟨k, rfl⟩ := hx
-    obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-    · left
-      have h2 : u ^ (2 : ℤ) = 1 := by simpa [zpow_natCast, pow_two] using hu2
-      rw [hm, _root_.zpow_mul, h2, _root_.one_zpow]
-    · right
-      have h2 : u ^ (2 : ℤ) = 1 := by simpa [zpow_natCast, pow_two] using hu2
-      have h2m : u ^ ((2 : ℤ) * m) = 1 := by
-        rw [_root_.zpow_mul, h2, _root_.one_zpow]
-      rw [hm, _root_.zpow_add_one, h2m]
-      simp
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers x
-
 theorem zpowers_eq_pair {u : G} (hu2 : u * u = 1) :
     (Subgroup.zpowers u : Set G) = {1, u} := by
   ext x
   rw [Set.mem_insert_iff, Set.mem_singleton_iff]
-  exact mem_zpowers_pair hu2
-
-theorem mul_comm_of_sq_eq_one {y u : G} (hy2 : y * y = 1) (hu2 : u * u = 1)
-    (hyu2 : (y * u) * (y * u) = 1) : y * u = u * y := by
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
-  have h1 : y * u = (y * u)⁻¹ := (inv_eq_of_mul_eq_one_right hyu2).symm
-  rw [mul_inv_rev, hyi, hui] at h1
-  exact h1
+  exact mem_zpowers_iff_of_mul_self hu2
 
 theorem sup_zpowers_eq_union {Y' : Subgroup G} {u : G} (hu2 : u * u = 1)
     (hcomm : ∀ y ∈ Y', y * u = u * y) :
@@ -120,7 +95,7 @@ theorem sup_zpowers_eq_union {Y' : Subgroup G} {u : G} (hu2 : u * u = 1)
     · intro x hx
       exact Or.inl hx
     · intro x hx
-      rw [mem_zpowers_pair hu2] at hx
+      rw [mem_zpowers_iff_of_mul_self hu2] at hx
       rcases hx with rfl | rfl
       · exact S.one_mem
       · exact Or.inr ⟨1, Y'.one_mem, by simp⟩
@@ -141,7 +116,7 @@ theorem lList_induction (C : Subgroup G) {ι : Type*} (Λ : ι → Set G) (A : S
   have ht2 : t * t = 1 := hinv t htY
   have hcommY : ∀ y ∈ Y, ∀ z ∈ Y, y * z = z * y := by
     intro y hy z hz
-    exact mul_comm_of_sq_eq_one (hinv y hy) (hinv z hz) (hinv (y * z) (Y.mul_mem hy hz))
+    exact comm_of_sq_eq_one (hinv y hy) (hinv z hz) (hinv (y * z) (Y.mul_mem hy hz))
   obtain ⟨j0, c0, hc0, hstate0'⟩ := hL2 t htA
   let Y0 : Subgroup G := Subgroup.zpowers t
   have hY0Y : Y0 ≤ Y := Subgroup.zpowers_le.mpr htY

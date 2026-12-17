@@ -11,22 +11,6 @@ namespace CFSG.RankThree.PartOne.Q1327T
 open CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.S13K
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
-theorem simple_nonab_of_model {K : Type} [Group K] {g : ℕ}
-    (hmodel : StatedClassicalModel K .PSL 2 2 g) :
-    IsSimpleGroup K ∧ ∃ a b : K, a * b ≠ b * a :=
-  CFSG.RankThree.PartOne.Q1327S.simple_of_model hmodel
-
-theorem inf_eq_bot_of_card_eq_prime {X : Type*} [Group X] [Finite X] {A B : Subgroup X} {q : ℕ}
-    (hq : q.Prime) (hA : Nat.card A = q) (hB : Nat.card B = q) (hne : A ≠ B) : A ⊓ B = ⊥ := by
-  have hd : Nat.card ↥(A ⊓ B) ∣ q := hA ▸ Subgroup.card_dvd_of_le inf_le_left
-  rcases (Nat.dvd_prime hq).1 hd with h1 | h1
-  · exact Subgroup.card_eq_one.1 h1
-  · exfalso
-    apply hne
-    have e1 : A ⊓ B = A := Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h1, hA])
-    have e2 : A ⊓ B = B := Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h1, hB])
-    exact e1.symm.trans e2
-
 variable {p g : ℕ} {Q : Type} [Group Q] [Finite Q] {Ē : Subgroup Q}
 
 theorem Row8Conf.exists_T (h : Row8Conf p g Q Ē) :
@@ -52,7 +36,7 @@ theorem Row8Conf.exists_T (h : Row8Conf p g Q Ē) :
   have hx1 : x₀ ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at hxo
     exact h.prime.ne_one hxo.symm
-  obtain ⟨hKsimple, hKne⟩ := simple_nonab_of_model hmodel
+  obtain ⟨hKsimple, hKne⟩ := Q1327S.simple_of_model hmodel
   have hinjK : Function.Injective (π.subgroupMap Kb) :=
     injective_subgroupMap_of_simple Kb hKsimple hKne π (by
       rw [hπ, QuotientGroup.ker_mk']
@@ -60,7 +44,7 @@ theorem Row8Conf.exists_T (h : Row8Conf p g Q Ē) :
   let eKK : ↥Kb ≃* ↥(Kb.map π) :=
     MulEquiv.ofBijective (π.subgroupMap Kb) ⟨hinjK, π.subgroupMap_surjective Kb⟩
   refine ⟨π c₀, π x₀, Kb.map π, fun h1 => hc₀1 (hinj c₀ hc₀E h1), ?_, ?_,
-    Equivariance.statedClassicalModel_of_mulEquiv eKK hmodel,
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv eKK hmodel,
     Subgroup.mem_map_of_mem _ hxK, ?_, ?_, ?_⟩
   · rw [← map_pow, CFSG.elemPow_eq_one_of_isElementaryAbelian (A := Ē) c₀ hc₀E, map_one]
   · rintro _ ⟨k, hk, rfl⟩

@@ -69,7 +69,7 @@ theorem nineteen_seven_barSub_ne_bot (D : Data G)
     intro N hopp hshape
     have hirr := s15_semi_isIrrOn_Mbar h.hyp.hyp125 hV0
     have hinv := nineteen_seven_exists_involution D h hV h5 hx h61 hm
-    have hle := hgap (Vtil V₀ V hV) (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    have hle := hgap (Vtil V₀ V hV) (s15_LP_vtil_sq_eq_one V₀ V hV)
       (Mbar D.M V₀ V hV) N hirr hopp hshape hinv
     have h2le := nineteen_seven_two_le_pRank_mbar D h hV h5 hx h61
     omega
@@ -91,7 +91,7 @@ theorem nineteen_seven_barSub_ne_bot (D : Data G)
     · refine hgap_case (barSub V₀ V hV K) ?_ ?_
       · have hh : barSub V₀ V hV (Opp 3 D.M) = Opp 3 (Mbar D.M V₀ V hV) :=
           close16_barSub_opp hMs
-        rw [h2', s16c7_barSub_sup V₀ V hV hLst hKst] at hh
+        rw [h2', s16h_uelem_barSub_sup V₀ V hV hLst hKst] at hh
         simpa [hLbot] using hh.symm
       · exact Or.inl (S18.isAlt_barSub_of_isAlt_bar2 h.hyp.hyp125 h.hK hKbot h.hKshape)
   · intro hKbot
@@ -100,7 +100,7 @@ theorem nineteen_seven_barSub_ne_bot (D : Data G)
     · refine hgap_case (barSub V₀ V hV L) ?_ ?_
       · have hh : barSub V₀ V hV (Opp 3 D.M) = Opp 3 (Mbar D.M V₀ V hV) :=
           close16_barSub_opp hMs
-        rw [h2', s16c7_barSub_sup V₀ V hV hLst hKst] at hh
+        rw [h2', s16h_uelem_barSub_sup V₀ V hV hLst hKst] at hh
         simpa [hKbot] using hh.symm
       · rcases h.shape with hL2 | hL3
         · exact Or.inl (S18.isAlt_barSub_of_isAlt_bar2 h.hyp.hyp125 hLm hLbot
@@ -129,7 +129,7 @@ theorem nineteen_seven_thirteen_ten (D : Data G)
     S18.isAlt_barSub_of_isAlt_bar2 h.hyp.hyp125 h.hK hKne h.hKshape
   have hcomm_le : ⁅L, K⁆ ≤ pCoreOf 2 D.M :=
     (calC_commutator_le_of_ne hLm h.hK h.hne.symm).trans
-      (inf_le_left.trans (uc22p22r_pCoreOf_le_of_isSubnormal hLm.1))
+      (inf_le_left.trans (H13.A5.pCoreOf_two_le_of_subnormal hLm.1))
   have hcomm : ⁅barSub V₀ V hV L, barSub V₀ V hV K⁆ = ⊥ := by
     have hbotM : barSub V₀ V hV ⁅L, K⁆ = ⊥ :=
       le_bot_iff.1 (barSub_pCoreOf_eq_bot_of_hyp125 h.hyp.hyp125 ▸
@@ -155,7 +155,7 @@ theorem nineteen_seven_thirteen_ten (D : Data G)
       barSub V₀ V hV L ⊔ barSub V₀ V hV K := by
     have hh : barSub V₀ V hV (Opp 3 D.M) = Opp 3 (Mbar D.M V₀ V hV) :=
       close16_barSub_opp hMs
-    rw [h2', s16c7_barSub_sup V₀ V hV hLst hKst] at hh
+    rw [h2', s16h_uelem_barSub_sup V₀ V hV hLst hKst] at hh
     exact hh.symm
   have hLalt_or : IsAlt ↥(barSub V₀ V hV L) 5 ∨
       LieModel ↥(barSub V₀ V hV L) .PSU 3 2 2 := by
@@ -165,7 +165,7 @@ theorem nineteen_seven_thirteen_ten (D : Data G)
     · have hsimple : IsSimpleGroup (Bar2 L) := isSimpleGroup_bar2_of_shape (Or.inr hL3)
       obtain ⟨e⟩ := barSubBar2Equiv_of_isSimpleGroup h.hyp.hyp125 hLm hLne hsimple
       exact Or.inr (CFSG.Blueprint.LieModel.of_mulEquiv e hL3)
-  have hout := h1310 (Vtil V₀ V hV) (s15_Infra_vtil_sq_eq_one V₀ V hV)
+  have hout := h1310 (Vtil V₀ V hV) (s15_LP_vtil_sq_eq_one V₀ V hV)
     (Mbar D.M V₀ V hV) (barSub V₀ V hV L) (barSub V₀ V hV K)
     (CFSG.KCore.KGroupNonab.kGroupAllSimple CFSG.Assembly.inCatalog_isoInvariant
       CFSG.Assembly.inCatalog_containsAbelianSimple (isKGroup_mbar D hV hMs))

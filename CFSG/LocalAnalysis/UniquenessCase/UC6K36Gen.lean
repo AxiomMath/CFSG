@@ -89,16 +89,6 @@ theorem eq_of_forall_mul_mem_center {K : Subgroup G} (hK : Group.IsPerfect K) {g
   calc g * k * g⁻¹ = k * (k⁻¹ * (g * k * g⁻¹)) := by group
     _ = k := by rw [h2, mul_one]
 
-theorem le_pCoreOf_of_normal {p : ℕ} {H N : Subgroup G} (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal)
-    (hp : IsPGroup p N) : N ≤ CFSG.Open.pCoreOf p H := by
-  have hp' : IsPGroup p (N.subgroupOf H) :=
-    hp.of_injective (Subgroup.subgroupOfEquivOfLe hNH).toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hNH).injective
-  have h1 : N.subgroupOf H ≤ CFSG.pCore p ↥H := le_sSup ⟨hN, hp'⟩
-  have h2 := Subgroup.map_mono (f := H.subtype) h1
-  rw [Subgroup.map_subgroupOf_eq_of_le hNH] at h2
-  exact h2
-
 theorem exists_conj_le_sylow_of_isSubnormal [Finite G] {p : ℕ} [Fact p.Prime] (P : Sylow p G)
     {K : Subgroup G} (hK : K.IsSubnormal) {A : Subgroup G} (hAK : A ≤ K) (hA : IsPGroup p A) :
     ∃ k ∈ K, ∀ a ∈ A, k * a * k⁻¹ ∈ (P : Subgroup G) := by

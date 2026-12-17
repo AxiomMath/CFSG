@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecKHK3B
 public import CFSG.Quasithin.Vol2.Ch11SecB23Two
 public import CFSG.Quasithin.Vol2.Ch11SecFFacts3
 public import CFSG.Quasithin.Vol2.Ch11SecO2D
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Quasithin.Vol2.Ch11SecAVi
 
 public section
 
@@ -45,16 +48,6 @@ theorem eq_of_isNF {M M' : StatedSp 2 K} {a b c : K} (h : IsNF M a b c) (h' : Is
     M = M' :=
   SecB.K7.sp_ext fun v => by rw [h, h']
 
-theorem mulVec_levi0 (B : Matrix.SpecialLinearGroup (Fin 2) K) (v : Fin 2 ⊕ Fin 2 → K) :
-    mat 2 K (spLevi 0 B) *ᵥ v = vec4 (v (.inl 0))
-      ((B : Matrix (Fin 2) (Fin 2) K) 0 0 * v (.inl 1) + (B : Matrix (Fin 2) (Fin 2) K) 0 1 *
-        v (.inr 1)) (v (.inr 0))
-      ((B : Matrix (Fin 2) (Fin 2) K) 1 0 * v (.inl 1) + (B : Matrix (Fin 2) (Fin 2) K) 1 1 *
-        v (.inr 1)) := by
-  rw [show mat 2 K (spLevi 0 B) = spMat (spLevi 0 B) from rfl, spMat_lam]
-  refine vec4_eq ?_ ?_ ?_ ?_ <;>
-    simp [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, pairMat, vec4, Matrix.one_apply]
-
 variable [CharP K 2]
 
 theorem mul_self_of_isNF {M : StatedSp 2 K} {a b c : K} (h : IsNF M a b c) : M * M = 1 := by
@@ -85,8 +78,8 @@ theorem isNF_levi_conj {M : StatedSp 2 K} {a b c : K} (h : IsNF M a b c)
         -(B : Matrix (Fin 2) (Fin 2) K) 1 0, (B : Matrix (Fin 2) (Fin 2) K) 0 0] := by
     rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
   intro v
-  rw [hinv, map_mul, map_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, mulVec_levi0, h,
-    mulVec_levi0, hBi]
+  rw [hinv, map_mul, map_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, KA.spLevi0_mulVec, h,
+    KA.spLevi0_mulVec, hBi]
   set B₀₀ := (B : Matrix (Fin 2) (Fin 2) K) 0 0
   set B₀₁ := (B : Matrix (Fin 2) (Fin 2) K) 0 1
   set B₁₀ := (B : Matrix (Fin 2) (Fin 2) K) 1 0
@@ -196,12 +189,12 @@ theorem factSp4RL_holds : FactSp4RL := by
     rw [SecA.conjV_apply_coe] at h5
     calc p₀ * u = p₀ * u * p₀⁻¹ * p₀ := by group
       _ = u * p₀ := by rw [h5]
-  obtain ⟨t, ht0, ht1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨t, ht0, ht1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   have hs0 : 1 + t ≠ 0 := by
     intro h
     apply ht1
     linear_combination h - h2
-  obtain ⟨B₁, hB₁⟩ := Ch10.SecC.C10KH.exists_sl2_mulVec_eq hac (smul_ne_zero ht0 hac)
+  obtain ⟨B₁, hB₁⟩ := exists_sl2_mulVec_eq hac (smul_ne_zero ht0 hac)
   have hB₁0 := congrFun hB₁ 0
   have hB₁1 := congrFun hB₁ 1
   simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
@@ -237,7 +230,7 @@ theorem factSp4RL_holds : FactSp4RL := by
       refine ⟨_, hM₁, isNF_congr hM₁nf hx2.symm ?_ hx1.symm⟩
       rw [hx1, hx2]
       linear_combination (-(a₁ * c₁)) * h2
-    · obtain ⟨B, hB⟩ := Ch10.SecC.C10KH.exists_sl2_mulVec_eq hw₁ hx
+    · obtain ⟨B, hB⟩ := exists_sl2_mulVec_eq hw₁ hx
       have hB0 := congrFun hB 0
       have hB1 := congrFun hB 1
       simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,

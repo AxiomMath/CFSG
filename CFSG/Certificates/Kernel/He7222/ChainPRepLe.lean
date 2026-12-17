@@ -66,7 +66,7 @@ theorem chain_prep_le (hn0 : 0 < n) (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (L 
     rw [hGc i hi, Subgroup.closure_le]
     rintro g ⟨q, hq, hr⟩
     obtain ⟨g', hg', hr'⟩ := hgen i hi q hq
-    rw [prep_unique hr hr']
+    rw [Suz27216.suzPrep_eq hr hr']
     exact hg'
   have hGP : ∀ i ≤ L, G i ≤ P := by
     intro i hi
@@ -91,7 +91,7 @@ theorem chain_prep_le (hn0 : 0 < n) (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (L 
       obtain ⟨hTR, -, -⟩ := treeK_sound (htr i hi)
       have hT := tree_prep hn hw (htr i hi) (G i) (hmemG i hi)
       obtain ⟨g', hg', hr', -⟩ := sch_prep hn32 (hB i hi) (hsch i hi1) hTR (G i) (hmemG i hi) hT q hq
-      rw [prep_unique hr hr']
+      rw [Suz27216.suzPrep_eq hr hr']
       exact hg'
     · have : G (i + 1) = ⊥ := ite_eq_right (by omega)
       rw [this]

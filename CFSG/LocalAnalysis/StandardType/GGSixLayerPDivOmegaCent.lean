@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmegaFree
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmegaRegular
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_subCoreFamily_orthCent_pDiv {K : Type} [Field K] [Finite K] [Char
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   obtain ⟨β₀, S₀, hS₀, hp₀⟩ := exists_subCoreFamily_orthRegular_pDiv (Q.restrict (fixSp A))
     (nondegenerate_polarBilin_restrict (polarNondegOn_fixSp hQ hA hAO)) hp hp2 hpK
   have hA₁O : freeGroup A ≤ TauCeti.QuadraticMap.orthogonalGroup (Q.restrict (freeSp A)) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,20 +20,6 @@ section TwoGroups
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem exists_orderOf_eq_two {M : Subgroup X} (hM : IsPGroup 2 M) (hM1 : M ≠ ⊥) :
-    ∃ x ∈ M, orderOf x = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hM.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    exact hM1 (Subgroup.eq_bot_of_card_eq M hn)
-  have h2 : 2 ∣ Nat.card M := by
-    rw [hn]
-    exact dvd_pow_self 2 hn0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe, hx]⟩
-
 theorem sylow_equiv {K P R : Subgroup X} (hP : IsSylowOf 2 P K) (hR : IsSylowOf 2 R K) :
     Nonempty (R ≃* P) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -41,12 +28,6 @@ theorem sylow_equiv {K P R : Subgroup X} (hP : IsSylowOf 2 P K) (hR : IsSylowOf 
     apply Subgroup.eq_of_le_of_card_ge hc
     rw [rightConjugate_card, hP.card_eq, hR.card_eq]
   exact ⟨(R.equivMapOfInjective _ (MulAut.conj c⁻¹).injective).trans (MulEquiv.subgroupCongr heq)⟩
-
-omit [Finite X] in
-theorem isDihedral_of_equiv {Y : Type} [Group Y] {P : Subgroup X} {Q : Subgroup Y} (e : P ≃* Q)
-    (hP : AschbacherTheorem3.IsDihedralTwoGroup P) : AschbacherTheorem3.IsDihedralTwoGroup Q := by
-  obtain ⟨n, hn, ⟨f⟩⟩ := hP
-  exact ⟨n, hn, ⟨e.symm.trans f⟩⟩
 
 omit [Finite X] in
 theorem isQuaternion_of_equiv {Y : Type} [Group Y] {P : Subgroup X} {Q : Subgroup Y}
@@ -92,7 +73,7 @@ theorem exists_involution_centralized {Y E : Subgroup X} (hE : IsPGroup 2 E)
   have hZ := Group.IsNilpotent.inf_center_ne_bot_of_normal hN1
   have hZ2 : IsPGroup 2 (N ⊓ Subgroup.center (↥S) : Subgroup (↥S)) :=
     hS.isPGroup.to_subgroup _
-  obtain ⟨w, hw, hw2⟩ := exists_orderOf_eq_two hZ2 hZ
+  obtain ⟨w, hw, hw2⟩ := exists_orderOf_eq_two_of_isPGroup hZ2 hZ
   refine ⟨w, hw.1, by rw [Subgroup.orderOf_coe, hw2], fun e he => ?_⟩
   have hc := Subgroup.mem_center_iff.mp hw.2 ⟨e, hES he⟩
   exact congrArg Subtype.val hc

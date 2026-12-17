@@ -4,15 +4,13 @@ public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.Subnormal
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -20,23 +18,6 @@ namespace CFSG.StandardType
 
 open Matrix CFSG.LieType.Steinberg.CentralExt.SLClosed CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
-
-theorem commutatorElement_mul_mem_center {X : Type*} [Group X] {a b z w : X}
-    (hz : z ∈ Subgroup.center X) (hw : w ∈ Subgroup.center X) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  have h1 : ⁅a * z, b * w⁆ = ⁅a, b * w⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-        = a * (z * (b * w)) * z⁻¹ * a⁻¹ * (b * w)⁻¹ := by group
-      _ = a * ((b * w) * z) * z⁻¹ * a⁻¹ * (b * w)⁻¹ := by rw [← hz' (b * w)]
-      _ = a * (b * w) * a⁻¹ * (b * w)⁻¹ := by group
-  have h2 : ⁅a, b * w⁆ = ⁅a, b⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc a * (b * w) * a⁻¹ * (b * w)⁻¹ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-      _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [← hw' a⁻¹]
-      _ = a * b * a⁻¹ * b⁻¹ := by group
-  rw [h1, h2]
 
 section Lift
 
@@ -102,7 +83,7 @@ theorem exists_slLift_of_mulEquiv (hn : 2 ≤ n) (hsep : Separating n F) (hK : c
       obtain ⟨g₂, hg₂⟩ := hdecomp b
       have ea : a = φ g₁ * ((φ g₁)⁻¹ * a) := by group
       have eb : b = φ g₂ * ((φ g₂)⁻¹ * b) := by group
-      rw [ea, eb, commutatorElement_mul_mem_center hg₁ hg₂, ← map_commutatorElement]
+      rw [ea, eb, CFSG.commutatorElement_mul_center hg₁ hg₂, ← map_commutatorElement]
       exact ⟨_, rfl⟩
     intro l
     exact (hle (hK ▸ Subgroup.mem_top l) : l ∈ φ.range)

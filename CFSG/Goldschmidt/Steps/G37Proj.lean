@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Goldschmidt.Steps.G37Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,41 +11,6 @@ namespace CFSG.Goldschmidt.G37
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem normalizer_le_normalizer_centralizer' (L : Subgroup G) :
-    Subgroup.normalizer (L : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) := by
-  intro x hx
-  have hx' : ∀ y, y ∈ L ↔ x * y * x⁻¹ ∈ L := Subgroup.mem_normalizer_iff.mp hx
-  have hx'' : ∀ y, y ∈ L → x⁻¹ * y * x ∈ L := by
-    intro y hy
-    rw [hx']
-    simpa [mul_assoc] using hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc y hy
-    have h1 := hc (x⁻¹ * y * x) (hx'' y hy)
-    calc y * (x * c * x⁻¹) = x * ((x⁻¹ * y * x) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * y * x)) * x⁻¹ := by rw [h1]
-      _ = x * c * x⁻¹ * y := by group
-  · intro hc y hy
-    have h1 := hc (x * y * x⁻¹) ((hx' y).mp hy)
-    have h2 : (x * y * x⁻¹) * (x * c * x⁻¹) = x * (y * c) * x⁻¹ := by group
-    have h3 : (x * c * x⁻¹) * (x * y * x⁻¹) = x * (c * y) * x⁻¹ := by group
-    rw [h2, h3] at h1
-    have h4 := congrArg (fun z => x⁻¹ * z * x) h1
-    simpa [mul_assoc] using h4
-
-theorem le_normalizer_centralizer (L : Subgroup G) :
-    L ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-  Subgroup.le_normalizer.trans (normalizer_le_normalizer_centralizer' L)
-
-theorem normalizer_le_normalizer_centralizer {L Z : Subgroup G}
-    (hZL : Z ≤ Subgroup.normalizer (L : Set G)) :
-    Z ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-  hZL.trans (normalizer_le_normalizer_centralizer' L)
 
 @[expose] def proj (L Z : Subgroup G) : Subgroup G :=
   (Z ⊔ Subgroup.centralizer (L : Set G)) ⊓ L
@@ -57,7 +24,7 @@ theorem le_proj_sup_centralizer {L Z : Subgroup G}
     (hZ : Z ≤ L ⊔ Subgroup.centralizer (L : Set G)) :
     Z ≤ proj L Z ⊔ Subgroup.centralizer (L : Set G) := by
   intro z hz
-  obtain ⟨ℓ, hℓ, c, hc, hℓc⟩ := mem_sup_of_le_normalizer (le_normalizer_centralizer L) (hZ hz)
+  obtain ⟨ℓ, hℓ, c, hc, hℓc⟩ := gmh_exists_mul_of_mem_sup (le_normalizer_centralizer_self L) (hZ hz)
   have hℓW : ℓ ∈ proj L Z := by
     refine Subgroup.mem_inf.mpr ⟨?_, hℓ⟩
     have : ℓ = z * c⁻¹ := by rw [← hℓc]; group
@@ -70,7 +37,7 @@ theorem le_proj_sup_centralizer {L Z : Subgroup G}
 theorem mem_sup_centralizer {L Z : Subgroup G} (hZL : Z ≤ Subgroup.normalizer (L : Set G))
     {w : G} (hw : w ∈ Z ⊔ Subgroup.centralizer (L : Set G)) :
     ∃ z ∈ Z, ∃ c ∈ Subgroup.centralizer (L : Set G), z * c = w :=
-  mem_sup_of_le_normalizer (normalizer_le_normalizer_centralizer hZL) hw
+  gmh_exists_mul_of_mem_sup (seven_eight_core_mod_le_normalizer_centralizer hZL) hw
 
 theorem odd_orderOf_of_mem_proj [Finite G] {L Z : Subgroup G}
     (hZL : Z ≤ Subgroup.normalizer (L : Set G))
@@ -101,20 +68,10 @@ theorem odd_orderOf_of_mem_proj [Finite G] {L Z : Subgroup G}
   have h2 : orderOf (z * c) ∣ n := orderOf_dvd_of_pow_eq_one (by rw [hpow, h1])
   exact hzodd.of_dvd_nat h2
 
-theorem odd_card_of_forall_odd_orderOf [Finite G] {W : Subgroup G}
-    (h : ∀ w ∈ W, Odd (orderOf w)) : Odd (Nat.card W) := by
-  by_contra hne
-  rw [Nat.not_odd_iff_even] at hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := W) 2 (even_iff_two_dvd.mp hne)
-  have h1 := h (x : G) x.2
-  rw [Subgroup.orderOf_coe, hx] at h1
-  exact (Nat.not_odd_iff_even.mpr even_two) h1
-
 theorem odd_card_proj [Finite G] {L Z : Subgroup G} (hZL : Z ≤ Subgroup.normalizer (L : Set G))
     (hLC : L ⊓ Subgroup.centralizer (L : Set G) = ⊥) (hZ : Odd (Nat.card Z)) :
     Odd (Nat.card (proj L Z)) :=
-  odd_card_of_forall_odd_orderOf fun _ hw => odd_orderOf_of_mem_proj hZL hLC hZ hw
+  Semidihedral.FixedCoreNontrivial.odd_card_of_forall_odd fun _ hw => odd_orderOf_of_mem_proj hZL hLC hZ hw
 
 theorem proj_le_centralizer {L Z B : Subgroup G} (hBL : B ≤ L)
     (hZB : Z ≤ Subgroup.centralizer (B : Set G)) :
@@ -127,7 +84,7 @@ theorem proj_le_normalizer {L Z : Subgroup G} {g : G}
     g ∈ Subgroup.normalizer (proj L Z : Set G) := by
   apply Subgroup.inf_normalizer_le_normalizer_inf
   refine Subgroup.mem_inf.mpr ⟨?_, hgL⟩
-  exact CFSG.Walter.mem_normalizer_sup hgZ (normalizer_le_normalizer_centralizer' L hgL)
+  exact mem_normalizer_sup' hgZ (normalizer_le_centralizer_normalizer L hgL)
 
 theorem le_centralizer_of_proj_eq_bot {L Z : Subgroup G}
     (hZ : Z ≤ L ⊔ Subgroup.centralizer (L : Set G)) (h : proj L Z = ⊥) :
@@ -150,7 +107,7 @@ theorem exists_zpowers_of_isCyclic_proj {L Z : Subgroup G}
   refine ⟨z, hz, fun y hy => ?_⟩
   have hy1 := le_proj_sup_centralizer hZ hy
   obtain ⟨ℓ, hℓ, c', hc', hℓc'⟩ :=
-    mem_sup_of_le_normalizer (proj_le L Z |>.trans (le_normalizer_centralizer L)) hy1
+    gmh_exists_mul_of_mem_sup (proj_le L Z |>.trans (le_normalizer_centralizer_self L)) hy1
   obtain ⟨k, hk⟩ := hgen ⟨ℓ, hℓ⟩
   have hk' : w ^ k = ℓ := congrArg Subtype.val hk
   have hcz : Commute z c := by

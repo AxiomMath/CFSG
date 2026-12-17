@@ -9,24 +9,16 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.RootSystem
 
-private theorem ggE6Row_coxeterE6_eq :
-    CoxeterMatrix.E₆ = coxeterMatrix (isFiniteType_cartan .E6) :=
-  (coxeterMatrix_eq_of_ggIntCartan (C := Tag.cartan .E6) (isFiniteType_cartan .E6)
-    (by
-      show GGIntCartan CoxeterMatrix.E₆ (Tag.cartanE 6)
-      rw [cartanE_eq 6]
-      exact ggIntCartan_E₆)).symm
-
 private theorem ggE6Row_coxeterLift : CoxeterMatrix.E₆.IsLiftable (fun i => simple .E6 i) :=
   fun i j => by
-    rw [ggE6Row_coxeterE6_eq]
+    rw [pnx_hmat_E6]
     exact (CFSG.LieType.Chevalley.coxeterSystem .E6).simple_mul_simple_pow i j
 
 private theorem ggE6Row_coxeterLift_symm :
     (coxeterMatrix (isFiniteType_cartan .E6)).IsLiftable
       (fun i => CoxeterMatrix.E₆.simple i) :=
   fun i j => by
-    rw [← ggE6Row_coxeterE6_eq]
+    rw [← pnx_hmat_E6]
     exact CoxeterMatrix.E₆.toCoxeterSystem.simple_mul_simple_pow i j
 
 private noncomputable def ggE6Row_coxeterHom : CoxeterMatrix.E₆.Group →* WeylGroup .E6 :=

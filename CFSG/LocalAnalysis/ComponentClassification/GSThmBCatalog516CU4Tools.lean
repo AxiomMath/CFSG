@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4U4Cover
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog516CL4Diag
 public import CFSG.GH74.Generic.S45.LUniLift
 public import CFSG.LocalAnalysis.ComponentInitial.OddUnitaryInvolutionSylowSupport
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

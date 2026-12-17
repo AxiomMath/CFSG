@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Quasithin.Background.A1cModuleUnits
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,26 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_conj_mem {K S : Subgroup G} (h : ∀ g ∈ K, ∀ s ∈ S, g * s * g⁻¹ ∈ S) :
-    K ≤ normalizer (S : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro s
-  refine ⟨h g hg s, fun hs => ?_⟩
-  have h1 := h g⁻¹ (inv_mem hg) _ hs
-  rwa [show g⁻¹ * (g * s * g⁻¹) * g⁻¹⁻¹ = s by group] at h1
-
-theorem conj_mem_commutator {H₁ H₂ : Subgroup G} {g : G} (h₁ : ∀ x ∈ H₁, g * x * g⁻¹ ∈ H₁)
-    (h₂ : ∀ x ∈ H₂, g * x * g⁻¹ ∈ H₂) {z : G} (hz : z ∈ ⁅H₁, H₂⁆) : g * z * g⁻¹ ∈ ⁅H₁, H₂⁆ := by
-  have hle : ∀ {L : Subgroup G}, (∀ x ∈ L, g * x * g⁻¹ ∈ L) →
-      L.map (MulAut.conj g).toMonoidHom ≤ L := by
-    rintro L hL _ ⟨x, hx, rfl⟩
-    exact hL x hx
-  have hmem : g * z * g⁻¹ ∈ (⁅H₁, H₂⁆ : Subgroup G).map (MulAut.conj g).toMonoidHom :=
-    ⟨z, hz, rfl⟩
-  rw [map_commutator] at hmem
-  exact commutator_mono (hle h₁) (hle h₂) hmem
 
 theorem commutator_le_of_perfect_mod {P A N K : Subgroup G} (hPK : P ≤ K) (hAK : A ≤ K)
     (hN : ∀ k ∈ K, ∀ n ∈ N, k * n * k⁻¹ ∈ N) (hP : Group.IsPerfect P)
@@ -91,10 +72,10 @@ theorem perfect_normalizer_centralization_through_irreducible_core_commutator {p
     (mem_normalizer_iff.mp (hYQ hy) q).mp hq
   have hXU : ∀ x ∈ X, ∀ u ∈ U, x * u * x⁻¹ ∈ U := fun x hx u hu => by
     rw [← hUdef] at hu ⊢
-    exact conj_mem_commutator (hQn' x hx) (hXX x hx) hu
+    exact LargeExtraspecial.S14.conj_mem_commutator (hQn' x hx) (hXX x hx) hu
   have hYU : ∀ y ∈ Y, ∀ u ∈ U, y * u * y⁻¹ ∈ U := fun y hy u hu => by
     rw [← hUdef] at hu ⊢
-    exact conj_mem_commutator (hYQc y hy) (hYXc y hy) hu
+    exact LargeExtraspecial.S14.conj_mem_commutator (hYQc y hy) (hYXc y hy) hu
   have hUZ' : ∀ u ∈ U, ∀ q ∈ Q, u * q = q * u := by
     intro u hu q hq
     obtain ⟨c, hc, rfl⟩ := hUZ hu
@@ -107,7 +88,7 @@ theorem perfect_normalizer_centralization_through_irreducible_core_commutator {p
       exact mul_mem hu (hXU x hx _ (inv_mem hu))
     refine le_antisymm hWU ?_
     have h := commutator_le_of_perfect_mod (P := X) (A := Q) (N := ⁅U, X⁆) (K := X) le_rfl hQX
-      (fun k hk n hn => conj_mem_commutator (hXU k hk) (hXX k hk) hn) hX
+      (fun k hk n hn => LargeExtraspecial.S14.conj_mem_commutator (hXU k hk) (hXX k hk) hn) hX
       (by rw [commutator_comm X Q, hUdef])
     rwa [commutator_comm X Q, hUdef] at h
   have hcomm : ∀ x ∈ X, ∀ y ∈ Y, ∀ u ∈ U,
@@ -121,8 +102,8 @@ theorem perfect_normalizer_centralization_through_irreducible_core_commutator {p
   have hstep2 : ∀ u ∈ U, ∀ y ∈ Y, ⁅y, u⁆ ∈ centralizer (X : Set H) := by
     let _ : CommGroup U := { (inferInstance : Group U) with
       mul_comm := fun a b => hU.toIsMulCommutative.is_comm.comm a b }
-    have hXN : X ≤ normalizer (U : Set H) := le_normalizer_of_conj_mem hXU
-    have hYN : Y ≤ normalizer (U : Set H) := le_normalizer_of_conj_mem hYU
+    have hXN : X ≤ normalizer (U : Set H) := le_normalizer_of_forall_conj hXU
+    have hYN : Y ≤ normalizer (U : Set H) := le_normalizer_of_forall_conj hYU
     let _ : MulDistribMulAction X U := MulDistribMulAction.compHom U (inclusion hXN)
     have hsmul : ∀ (x : X) (u : U), ((x • u : U) : H) = (x : H) * u * (x : H)⁻¹ :=
       fun _ _ => rfl
@@ -225,7 +206,7 @@ theorem perfect_normalizer_centralization_through_irreducible_core_commutator {p
     rwa [commutator_comm X U, hUX] at h3
   have hXYU : ⁅X, Y⁆ ≤ U := by
     have hKN : X ⊔ Y ≤ normalizer (U : Set H) :=
-      sup_le (le_normalizer_of_conj_mem hXU) (le_normalizer_of_conj_mem hYU)
+      sup_le (le_normalizer_of_forall_conj hXU) (le_normalizer_of_forall_conj hYU)
     refine commutator_le_of_perfect_mod (K := X ⊔ Y) le_sup_left le_sup_right
       (fun k hk n hn => (mem_normalizer_iff.mp (hKN hk) n).mp hn) hX ?_
     rw [← hUdef]

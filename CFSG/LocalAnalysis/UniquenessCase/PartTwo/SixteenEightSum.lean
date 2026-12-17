@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.Quasithin.EmptyFaithful.SzN15Nat
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -41,19 +42,6 @@ section Sum
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16e_sum_iSup_stable {H : Subgroup (MulAut W)} {ι : Sort*} {f : ι → Subgroup W}
-    (hf : ∀ i, ∀ x : ↥H, ∀ u ∈ f i, (x : MulAut W) u ∈ f i) :
-    ∀ x : ↥H, ∀ u ∈ (⨆ i, f i), (x : MulAut W) u ∈ (⨆ i, f i) := by
-  intro x u hu
-  refine Subgroup.iSup_induction f hu (C := fun z => (x : MulAut W) z ∈ ⨆ i, f i) ?_ ?_ ?_
-  · intro i z hz
-    exact le_iSup f i (hf i x z hz)
-  · rw [map_one]
-    exact Subgroup.one_mem (⨆ i, f i)
-  · intro a b ha hb
-    rw [map_mul]
-    exact Subgroup.mul_mem (⨆ i, f i) ha hb
-
 theorem s16e_inf_fixV_eq_bot_of_sumOfNat
     {N : Subgroup (MulAut W) → Subgroup W → Subgroup W → Prop} {H : Subgroup (MulAut W)}
     {U : Subgroup W} {k : ℕ}
@@ -75,8 +63,8 @@ theorem s16e_inf_fixV_eq_bot_of_sumOfNat
     | insert a s has ih =>
         rw [Finset.iSup_insert]
         have hTstable : ∀ x : ↥H, ∀ u ∈ (⨆ i ∈ s, I i), (x : MulAut W) u ∈ ⨆ i ∈ s, I i :=
-          s16e_sum_iSup_stable (f := fun i : Fin k => ⨆ (_ : i ∈ s), I i)
-            (fun i => s16e_sum_iSup_stable (f := fun _ : (i ∈ s) => I i)
+          iSup_stable_of_stable (f := fun i : Fin k => ⨆ (_ : i ∈ s), I i)
+            (fun i => iSup_stable_of_stable (f := fun _ : (i ∈ s) => I i)
               (fun _ => hIstable i))
         have hTX : (⨆ i ∈ s, I i) ≤ ⨆ (j : Fin k) (_ : j ≠ a), I j := by
           refine iSup_le fun i => iSup_le fun his => ?_

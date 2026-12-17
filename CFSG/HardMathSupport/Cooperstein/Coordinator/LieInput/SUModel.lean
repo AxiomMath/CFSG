@@ -67,20 +67,12 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} (hF : Nat.card F 
 
 include hF
 
-omit [CharP F 2] in
-theorem one_le_f : 1 ≤ f := by
-  by_contra h
-  have hf : f = 0 := by omega
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  rw [hF, hf] at h1
-  norm_num at h1
-
 theorem isChevComponent_su {n' : ℕ} (hn : 3 ≤ n') (hnq : (n', 2 ^ f) ≠ (3, 2)) :
     CFSG.IsQuasisimple (SU (unitaryInvolution F 2 f) n') ∧
       IsClassicalTwoOrG2 (SU (unitaryInvolution F 2 f) n' ⧸
         Subgroup.center (SU (unitaryInvolution F 2 f) n')) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hadm : StatedLieAdmissible .PSU n' 2 f := ⟨Nat.prime_two, one_le_f hF, hn, hnq⟩
+  have hadm : StatedLieAdmissible .PSU n' 2 f := ⟨Nat.prime_two, StandardType.ClassicalPosition.fePSU_f_pos hF, hn, hnq⟩
   exact ⟨isQuasisimple_SU hF hn hnq, isClassicalTwoOrG2_of_statedPSU
     (statedClassicalModel_center_quotient hadm hF) hn hnq⟩
 
@@ -98,7 +90,7 @@ theorem su_two_chev (hf : 2 ≤ f) :
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨h1, h2⟩ := isChevComponent_sl (F := fixedSubfield F 2 f) (k := 2) (Or.inr ⟨rfl, h4⟩)
   let e := hypEquiv hζ0 hζ
-  exact ⟨isQuasisimple_of_mulEquiv e h1, isClassicalTwoOrG2_of_mulEquiv (quotCenterCongr e) h2⟩
+  exact ⟨LocalCores.isQuasisimple_of_mulEquiv e h1, AGLEmbedding.isClassicalTwoOrG2_of_iso (quotCenterCongr e) h2⟩
 
 theorem su_two_solvable (hf : f = 1) : Group.IsSolvable (SU (unitaryInvolution F 2 f) 2) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -158,7 +150,7 @@ theorem chev_map_of_central_kernel {K Y : Type} [Group K] [Group Y] (π : K →*
     have := Subgroup.mem_center_iff.mp hx y
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, ← this]
   exact ⟨isQuasisimple_of_surjective h.1 hsurj hφ,
-    isClassicalTwoOrG2_of_mulEquiv (centralQuotientEquivOfIsQuasisimple h.1 hsurj hker') h.2⟩
+    AGLEmbedding.isClassicalTwoOrG2_of_iso (centralQuotientEquivOfIsQuasisimple h.1 hsurj hker') h.2⟩
 
 end CentralMap
 

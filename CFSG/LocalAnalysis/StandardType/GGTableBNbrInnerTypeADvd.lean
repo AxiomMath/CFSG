@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerTypeADvdCent
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNineSCr
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,7 +54,7 @@ theorem nbr_of_model [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.
       rw [haE, map_mul, map_inv]
     refine ⟨?_, fun a' ha' => ?_⟩
     · rw [e, ← map_pow,
-        pow_eq_one_of_diagonal hg (fun i => hat.ratio_pow hφker (hAp a ha) (σ i) i), map_one]
+        pow_eq_one_of_pow_diagonal hg (fun i => hat.ratio_pow hφker (hAp a ha) (σ i) i), map_one]
     · obtain ⟨t', hat'⟩ := hdiag a' ha'
       rw [e]
       exact hat'.apply_of_isDiag (by rw [hg]; exact isDiag_diagonal _)
@@ -68,7 +73,7 @@ theorem nbr_of_model [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.
           rw [hcφ]
       _ = MulAut.conj n * a * (MulAut.conj n)⁻¹ * φ := by group
   obtain ⟨a₀, ha₀, ha₀1, ha₀c⟩ :=
-    exists_ne_one_forall_comm_of_pGroup (isPGroup_of_isElemAbelian hA) hA1 hYA hYp
+    exists_ne_one_forall_comm_of_pGroup (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA) hA1 hYA hYp
   have ha₀A' : a₀ ∈ A' := ⟨ha₀, Subgroup.mem_centralizer_iff.mpr fun φ hφ => ha₀c φ hφ⟩
   have hV : ∀ (D : SpecialLinearGroup (Fin d) K) (u : Fin d → K),
       (D : Matrix (Fin d) (Fin d) K) = diagonal u → (∀ i, u i ^ p = 1) →
@@ -92,7 +97,7 @@ theorem nbr_of_model [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.
       Y.mul_mem (hWY n hn φ hφ) (Y.inv_mem hφ)
     have hz : MulAut.conj n * φ * (MulAut.conj n)⁻¹ * φ⁻¹ = MulAut.conj (n * (φ n)⁻¹) := by
       have hφn : MulAut.conj (φ n) = φ * MulAut.conj n * φ⁻¹ := by
-        rw [mul_conj_eq_conj_apply_mul, mul_inv_cancel_right]
+        rw [aut_mul_conj, mul_inv_cancel_right]
       rw [map_mul, map_inv, hφn]
       group
     obtain ⟨s, hs⟩ := hφ's (n * (φ n)⁻¹)

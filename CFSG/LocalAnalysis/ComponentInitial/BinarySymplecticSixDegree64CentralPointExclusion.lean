@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64ParameterCompatibility
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64CentralLift
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -134,7 +135,7 @@ theorem standard_binary_symplectic_six_degree64_central_point_action_excludes_no
             centralizer ({z} : Set G) : Subgroup G),
             e₀⁻¹ * x⁻¹ * e₀ * x ∈ zpowers (ptB₁ he hb φ hzC hz)) ∧ e₀ ∈ D₂) := by
     intro κ₂ lam hκ₂ hlam
-    rcases zmod_two_eq_zero_or_eq_one lam with h0 | h1
+    rcases zmod2_cases lam with h0 | h1
     · obtain ⟨hκ0, hC⟩ := degree64_central_lift he hb hnd φ hzC hsup hinf hz σ hσ hσcol hσker h0
         hD₁N hD₁n hBD₁ hD₁H hν₁z hν₁surj hlam hprod₁ hb₁c hD₂N hD₂n hν₂z hν₂eq hν₂surj hact₂
         hRD₂ hprod₂ hκ₂
@@ -154,7 +155,7 @@ theorem standard_binary_symplectic_six_degree64_central_point_action_excludes_no
         k⁻¹ * z * k = z * j := fun j hj =>
     exists_mem_inf_conj_eq he hb hnd φ hzC hsup hinf hz hD₂N hD₂n hν₂z hν₂eq hν₂surj hact₂ hRD₂
       hD₁n hBD₁ hν₁z hact₁ hprod₁ hj
-  have hzD₂ : z ∈ D₂ := hRD₂ (mem_sup_right (mem_zpowers z))
+  have hzD₂ : z ∈ D₂ := hRD₂ (Subgroup.mem_sup_right (mem_zpowers z))
   intro u f E n Q r τ θ₂ θ₁ A₂ R₂ N₂ D₂' A₁ b₁ I₁ B₁ N₁ D₁' F₁ S
   refine ⟨fun g => ?_, fun κ₂ lam hκ₂ hlam => ?_, hcomm₂, hZ₂, fun d hd C B ε h => ?_⟩
   ·
@@ -212,11 +213,11 @@ theorem standard_binary_symplectic_six_degree64_central_point_action_excludes_no
         rw [inf_of_le_left hC₁D, hC₁c, hD₁c] at h
         omega
       have hzK : z ∈ D₁ ⊓ D₂ :=
-        mem_inf.2 ⟨hBD₁ (mem_sup_right (mem_zpowers z)), hzD₂⟩
+        mem_inf.2 ⟨hBD₁ (Subgroup.mem_sup_right (mem_zpowers z)), hzD₂⟩
       have hzC₁ : z ∉ C₁ := by
         intro h
         have h1 : z ∈ pullSub φ (pointRadical b hb (e (Sum.inl 0)) (e (Sum.inr 0))) :=
-          hC₁B ▸ mem_inf.2 ⟨h, mem_sup_right (mem_zpowers z)⟩
+          hC₁B ▸ mem_inf.2 ⟨h, Subgroup.mem_sup_right (mem_zpowers z)⟩
         have h2 : z ∈ L ⊓ zpowers z := mem_inf.2 ⟨(ptA_facts he hb hnd φ).1 h1, mem_zpowers z⟩
         rw [hinf, mem_bot] at h2
         rw [h2, orderOf_one] at hz
@@ -235,7 +236,7 @@ theorem standard_binary_symplectic_six_degree64_central_point_action_excludes_no
         omega
     ·
       have hzC₁n : ∀ c ∈ C₁, z * c * z⁻¹ ∈ C₁ :=
-        hC₁n z (le_normalizer (mem_sup_right (mem_zpowers z)))
+        hC₁n z (le_normalizer (Subgroup.mem_sup_right (mem_zpowers z)))
       change conjClass (C₁ ⊓ D₂) z = z • ((pullSub φ (pointRadical b hb (e (Sum.inl 0))
         (e (Sum.inr 0))) ⊓ pullSub φ (pointwiseStabilizer b (lagrangianOf e)) : Subgroup G) :
           Set G)

@@ -1,8 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Local3
-public import Certificates.Certificate111603
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.J2Fix280.Facts
+public import Certificates.Data.J2Fix280
 
 public section
 
@@ -62,31 +64,27 @@ theorem forall_of_gens {p : GJ → Prop} (ha : p pa) (hb : p pb) (h1 : p 1)
     rw [hxinv]
     exact hpow x hx _
 
-theorem ofFn_getElem! {α : Type*} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 theorem checkA_spec :
     validA 315 (genA 0) = true ∧ validA 315 (genA 1) = true ∧ validA 315 zArr = true ∧
       ∀ i < 280, validA 315 (wordA words[i]!) = true ∧ tA[i]! < 280 ∧ tB[i]! < 280 ∧
         tZ[i]! < 280 ∧ sameLine (conjA 315 (genA 0) (conjY i)) (conjY tA[i]!) = true ∧
         sameLine (conjA 315 (genA 1) (conjY i)) (conjY tB[i]!) = true ∧
         sameLine (conjA 315 zArr (conjY i)) (conjY tZ[i]!) = true := by
-  have h := Certificates.certificate111603.1
+  have h := CertificateChecks.KernelJ2Fix280.facts111603.1
   simp only [checkA, Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨h1, h2, h3, fun i hi => ?_⟩
   obtain ⟨⟨⟨⟨⟨⟨h5, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := h4 i hi
-  rw [ofFn_getElem! _ hi, ofFn_getElem! _ h6] at h9
-  rw [ofFn_getElem! _ hi, ofFn_getElem! _ h7] at h10
-  rw [ofFn_getElem! _ hi, ofFn_getElem! _ h8] at h11
+  rw [getElem!_ofFn_lt _ hi, getElem!_ofFn_lt _ h6] at h9
+  rw [getElem!_ofFn_lt _ hi, getElem!_ofFn_lt _ h7] at h10
+  rw [getElem!_ofFn_lt _ hi, getElem!_ofFn_lt _ h8] at h11
   exact ⟨h5, h6, h7, h8, h9, h10, h11⟩
 
 theorem checkB_spec :
     (∀ c < 3, reps[c]! < 280 ∧ tZ[tZ[tZ[reps[c]!]!]!]! = reps[c]!) ∧
       ∀ p < 7, (∀ t ∈ combs[p]!, cls[t.2]! < 3) ∧
         parityOK (combList pats[p]! combs[p]!) = true := by
-  have h := Certificates.certificate111603.2.1
+  have h := CertificateChecks.KernelJ2Fix280.facts111603.2.1
   simp only [checkB, Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq,
     beq_iff_eq] at h
   exact h
@@ -94,7 +92,7 @@ theorem checkB_spec :
 theorem checkC_spec :
     tZ[0]! = 0 ∧ words[0]! = [] ∧ ∀ j < 280, j ≠ 0 → cls[j]! < 3 ∧ tab (uOf j) 0 = 0 ∧
       permEq ((rel cls[j]!).map (tab (uOf j))) [j, tZ[j]!, tZ[tZ[j]!]!] = true := by
-  have h := Certificates.certificate111603.2.2
+  have h := CertificateChecks.KernelJ2Fix280.facts111603.2.2
   simp only [checkC, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true, List.mem_range,
     decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h

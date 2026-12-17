@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D20
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,8 +36,8 @@ theorem MinCounter.inv_or_cent (h22 : Asc76Lemma22) {S : Subgroup G} (hM : MinCo
     calc y * t = (t * y * t⁻¹) * t := by rw [hcon y hy]
       _ = t * y := by group
   have htP : IsPGroup 2 (zpowers t) :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact htt)
-  obtain ⟨V₁, hV₁, htV₁⟩ := exists_isSylowOf_le htP
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact htt)
+  obtain ⟨V₁, hV₁, htV₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le htP
     ((zpowers_le).mpr (mem_inf.mpr ⟨htJ, htK₃⟩) : zpowers t ≤ J ⊓ normalizer (K₃ : Set G))
   have hV₁1 : V₁ ≠ ⊥ := by
     intro h
@@ -108,7 +109,7 @@ theorem MinCounter.false_of_not_le_normalizer_of_not_mem (h22 : Asc76Lemma22) {S
   set R' := AschbacherTightEmbedding.rightConjugate R t with hR'def
   set U' := AschbacherTightEmbedding.rightConjugate U t with hU'def
   have hK' : K' ∈ Ω := hΩ.conj_mem K hK t
-  have hR' : IsSylowOf 2 R' K' := isSylowOf_rightConjugate hR t
+  have hR' : IsSylowOf 2 R' K' := FourEight.isSylowOf_rightConjugate' hR t
   have hU' : IsDihedralRot U' R' := hU.rightConjugate t
   have hR'W : R' ≤ normalizer (W : Set G) := rightConjugate_le_normalizer hRW htW
   have hKK' : K ≠ K' := fun h => hKt h.symm
@@ -116,7 +117,7 @@ theorem MinCounter.false_of_not_le_normalizer_of_not_mem (h22 : Asc76Lemma22) {S
   have hU'W : U' ≤ W := rot_le_sec4W hΩ hS hK' hR' hU' hR'W
   obtain ⟨z, hzU, hz1, hzz, hzuniq, hzR⟩ := hU.exists_involution
   set z' := t⁻¹ * z * t with hz'def
-  have hz'U' : z' ∈ U' := conj_mem_rightConjugate hzU t
+  have hz'U' : z' ∈ U' := AschbacherTheorem3.conj_mem_rightConjugate hzU t
   have hz'1 : z' ≠ 1 := by
     intro h
     apply hz1
@@ -142,12 +143,12 @@ theorem MinCounter.false_of_not_le_normalizer_of_not_mem (h22 : Asc76Lemma22) {S
   set R₃' := AschbacherTightEmbedding.rightConjugate R' x with hR₃'def
   set U₃' := AschbacherTightEmbedding.rightConjugate U' x with hU₃'def
   have hK₃ : K₃ ∈ Ω := hΩ.conj_mem K' hK' x
-  have hR₃' : IsSylowOf 2 R₃' K₃ := isSylowOf_rightConjugate hR' x
+  have hR₃' : IsSylowOf 2 R₃' K₃ := FourEight.isSylowOf_rightConjugate' hR' x
   have hU₃' : IsDihedralRot U₃' R₃' := hU'.rightConjugate x
   have hR₃'W : R₃' ≤ normalizer (W : Set G) := rightConjugate_le_normalizer hR'W hxW
   have hU₃'W : U₃' ≤ W := rightConjugate_le_of_le_normalizer hU'W hxW
   have hz₃U₃' : z₃ ∈ U₃' := by
-    have := conj_mem_rightConjugate hz'U' x
+    have := AschbacherTheorem3.conj_mem_rightConjugate hz'U' x
     rwa [hA x hxR hxU] at this
   have hz₃z₃ : z₃ * z₃ = 1 := by
     calc z₃ * z₃ = z' * (z * z') * z := by rw [hz₃def]; group
@@ -180,7 +181,7 @@ theorem MinCounter.false_of_not_le_normalizer_of_not_mem (h22 : Asc76Lemma22) {S
   have hK₃D : K₃ ∈ omegaD Ω W := ⟨hK₃, R₃', hR₃', hR₃'W⟩
   have hJK₃ : J ≠ K₃ := fun h => hJD (h ▸ hK₃D)
   have htP : IsPGroup 2 (zpowers t) :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact htt)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact htt)
   obtain ⟨R₃, hR₃, hR₃W, htR₃⟩ := exists_isSylowOf_le_normalizer_normalized hR₃' hR₃'W htP
     ((zpowers_le).mpr htK₃) ((zpowers_le).mpr htW)
   have htR₃' : t ∈ normalizer (R₃ : Set G) := htR₃ (mem_zpowers t)
@@ -227,7 +228,7 @@ theorem MinCounter.false_of_not_le_normalizer_of_not_mem (h22 : Asc76Lemma22) {S
       hU.mem_of_commute hcR fun u hu => hWc _ hcW u (hUW hu)
     have : y = (x⁻¹ * (u' * x * u'⁻¹)) * u' := by rw [hyeq]; group
     rw [this]
-    exact mul_mem (mem_sup_left hcU) (mem_sup_right hy)
+    exact mul_mem (Subgroup.mem_sup_left hcU) (Subgroup.mem_sup_right hy)
   have hK₃K : K₃ ≠ K := by
     intro h1
     apply hKK'
@@ -251,11 +252,11 @@ theorem MinCounter.false_of_not_le_normalizer_of_not_mem (h22 : Asc76Lemma22) {S
       hsU₃
     rw [h1, hz₃def, ← mul_assoc, hzz'c, mul_assoc, hzz, mul_one]
   have hKs : AschbacherTightEmbedding.rightConjugate K s = K' := by
-    have h1 := conj_mem_rightConjugate hzK s
+    have h1 := AschbacherTheorem3.conj_mem_rightConjugate hzK s
     rw [hsz] at h1
     exact eq_of_mem_of_mem hΩ (hΩ.conj_mem K hK s) hK' h1 hz'K' hz'1 hz'z'
   have hUs : AschbacherTightEmbedding.rightConjugate U s = U' := by
-    have hRs := isSylowOf_rightConjugate hR s
+    have hRs := FourEight.isSylowOf_rightConjugate' hR s
     rw [hKs] at hRs
     exact rot_eq_of_le_sec4W hΩ hS hK' hRs (hU.rightConjugate s) hR' hU'
       (rightConjugate_le_of_le_normalizer hUW hsW) hU'W
@@ -300,7 +301,7 @@ theorem MinCounter.false_of_not_le_normalizer_of_not_mem (h22 : Asc76Lemma22) {S
   have hhW : h ∈ normalizer (W : Set G) := mul_mem htW hsW
   have hP2 : IsPGroup 2 (zpowers t ⊔ R₃ : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' htP hR₃.isPGroup ((zpowers_le).mpr htR₃')
-  have hhP : h ∈ zpowers t ⊔ R₃ := mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right hsR₃)
+  have hhP : h ∈ zpowers t ⊔ R₃ := mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right hsR₃)
   have hhP2 : IsPGroup 2 (zpowers h) := hP2.to_le ((zpowers_le).mpr hhP)
   have key : h * z * h⁻¹ = z → ∃ x₀ u₁ : G, u₁ ∈ U ∧ h * x₀ * h⁻¹ = x₀ * u₁ ∧
       x₀⁻¹ * z₃ * x₀ = z' ∧ AschbacherTightEmbedding.rightConjugate U₃ x₀ = U' := by
@@ -346,11 +347,11 @@ theorem MinCounter.false_of_not_le_normalizer_of_not_mem (h22 : Asc76Lemma22) {S
       calc x₀⁻¹ * z₃ * x₀ = (x₀⁻¹ * z' * x₀) * (x₀⁻¹ * z * x₀) := by rw [hz₃def]; group
         _ = z' := by rw [hx₀z', hx₀z, mul_assoc, hzz, mul_one]
     have hK₃x : AschbacherTightEmbedding.rightConjugate K₃ x₀ = K' := by
-      have h1 := conj_mem_rightConjugate hz₃K₃ x₀
+      have h1 := AschbacherTheorem3.conj_mem_rightConjugate hz₃K₃ x₀
       rw [hx₀z₃] at h1
       exact eq_of_mem_of_mem hΩ (hΩ.conj_mem K₃ hK₃ x₀) hK' h1 hz'K' hz'1 hz'z'
     have hU₃x : AschbacherTightEmbedding.rightConjugate U₃ x₀ = U' := by
-      have hR₃x := isSylowOf_rightConjugate hR₃ x₀
+      have hR₃x := FourEight.isSylowOf_rightConjugate' hR₃ x₀
       rw [hK₃x] at hR₃x
       exact rot_eq_of_le_sec4W hΩ hS hK' hR₃x (hU₃.rightConjugate x₀) hR' hU'
         (rightConjugate_le_of_le_normalizer hU₃W hx₀W) hU'W
@@ -405,7 +406,7 @@ theorem MinCounter.false_of_not_le_normalizer_of_not_mem (h22 : Asc76Lemma22) {S
         _ = u₁ * u₁ * g := by rw [h1]; group
     have hwU' : u₁ * u₁ * g ∈ U' := by
       rw [← hgx₀, ← hU₃x]
-      exact conj_mem_rightConjugate hgU₃ x₀
+      exact AschbacherTheorem3.conj_mem_rightConjugate hgU₃ x₀
     obtain ⟨z'', -, -, -, hz''uniq, -⟩ := hU'.exists_involution
     have hz'uniq : ∀ y ∈ U', y * y = 1 → y = 1 ∨ y = z' := by
       have e := (hz''uniq z' hz'U' hz'z').resolve_left hz'1
@@ -486,7 +487,7 @@ theorem MinCounter.false_of_not_le_normalizer_of_not_mem (h22 : Asc76Lemma22) {S
           rw [hadef, hbdef, hcdef, hhdef]; group
         rw [← e]
         exact hw
-      have hau : a⁻¹ * u = u * a⁻¹ := hab _ (mem_sup_right (inv_mem haU')) _ (mem_sup_left hu)
+      have hau : a⁻¹ * u = u * a⁻¹ := hab _ (Subgroup.mem_sup_right (inv_mem haU')) _ (Subgroup.mem_sup_left hu)
       have h1 : u⁻¹ * b⁻¹ ∈ U ⊓ U' := by
         refine mem_inf.mpr ⟨mul_mem (inv_mem hu) (inv_mem hbU), ?_⟩
         have e : u⁻¹ * b⁻¹ = a⁻¹ * c⁻¹ := by
@@ -537,7 +538,7 @@ theorem MinCounter.rightConjugate_eq_or_le_normalizer_of_not_mem (h22 : Asc76Lem
   set U' := AschbacherTightEmbedding.rightConjugate U t with hU'def
   have hK' := hΩ.conj_mem K hK t
   have hR' : IsSylowOf 2 (AschbacherTightEmbedding.rightConjugate R t)
-      (AschbacherTightEmbedding.rightConjugate K t) := isSylowOf_rightConjugate hR t
+      (AschbacherTightEmbedding.rightConjugate K t) := FourEight.isSylowOf_rightConjugate' hR t
   have hU' : IsDihedralRot U' (AschbacherTightEmbedding.rightConjugate R t) := hU.rightConjugate t
   have hU'W : U' ≤ W := rot_le_sec4W hΩ hS hK' hR' hU' (rightConjugate_le_normalizer hRW htW)
   have hU'K : U' ≤ normalizer (K : Set G) := by
@@ -557,7 +558,7 @@ theorem MinCounter.rightConjugate_eq_or_le_normalizer_of_not_mem (h22 : Asc76Lem
     intro h
     have hKK' : K ≠ AschbacherTightEmbedding.rightConjugate K t := fun h' => hKt h'.symm
     exact hRt (hR'.le.trans (le_normalizer_of_sylow h22 hΩ hK hK' hKK'
-      (isSylowOf_rightConjugate hR₁ t) h).1)
+      (FourEight.isSylowOf_rightConjugate' hR₁ t) h).1)
   exact hM.false_of_not_le_normalizer_of_not_mem h22 hJ hJD hT₀ hV₀ htV ht1 htt htW hK hR₁ hU₁
     hR₁W hU'R₁ hKt hR₁t
 

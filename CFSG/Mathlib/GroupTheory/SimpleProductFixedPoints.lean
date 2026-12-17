@@ -4,6 +4,8 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 @[expose] public section
 
@@ -73,35 +75,6 @@ private lemma orb_disjoint_of_not_mem {ι : Type*} [DecidableEq ι] (π : ι →
   have : orb π i' = orb π i := h2 ▸ h1
   exact hi (this ▸ orb_mem_self π i')
 
-private lemma map_toMonoidHom_mul {K : Type*} [Group K] (f g : MulAut K) (H : Subgroup K) :
-    H.map (f * g).toMonoidHom = (H.map g.toMonoidHom).map f.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-private lemma mem_sup_of_commute {K : Type*} [Group K] {A B : Subgroup K}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : K} :
-    x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  constructor
-  · intro hx
-    rw [Subgroup.sup_eq_closure] at hx
-    refine Subgroup.closure_induction (p := fun x _ => ∃ a ∈ A, ∃ b ∈ B, a * b = x) ?_ ?_ ?_ ?_ hx
-    · rintro y (hy | hy)
-      · exact ⟨y, hy, 1, B.one_mem, mul_one y⟩
-      · exact ⟨1, A.one_mem, y, hy, one_mul y⟩
-    · exact ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-    · rintro x y _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-      refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-      calc (a₁ * a₂) * (b₁ * b₂) = a₁ * (a₂ * (b₁ * b₂)) := by group
-        _ = a₁ * ((a₂ * b₁) * b₂) := by group
-        _ = a₁ * ((b₁ * a₂) * b₂) := by rw [hAB a₂ ha₂ b₁ hb₁]
-        _ = (a₁ * b₁) * (a₂ * b₂) := by group
-    · rintro x _ ⟨a, ha, b, hb, rfl⟩
-      refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-      calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := (mul_inv_rev b a).symm
-        _ = (a * b)⁻¹ := by rw [hAB a ha b hb]
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
 private lemma finset_sup_normal {K : Type*} [Group K] {ι : Type*} [DecidableEq ι]
     (S : ι → Subgroup K) (h : ∀ k, (S k).Normal) (s : Finset ι) : (s.sup S).Normal := by
   induction s using Finset.induction_on with
@@ -157,7 +130,7 @@ private lemma mem_J_of_pow_three {K : Type*} [Group K] {O J : Subgroup K}
     (hOJ : O ⊓ J = ⊥) (hcom : ∀ x ∈ O, ∀ y ∈ J, x * y = y * x)
     (hO : Nat.Coprime (Nat.card O) 3) {x : K} (hx : x ∈ O ⊔ J) (hx3 : x ^ 3 = 1) :
     x ∈ J := by
-  obtain ⟨o, ho, j, hj, rfl⟩ := (mem_sup_of_commute hcom).mp hx
+  obtain ⟨o, ho, j, hj, rfl⟩ := (mem_sup_iff_of_comm hcom).mp hx
   have hcomm : o * j = j * o := hcom o ho j hj
   have h3 : o ^ 3 * j ^ 3 = 1 := by
     rw [← Commute.mul_pow hcomm 3]
@@ -341,7 +314,7 @@ theorem simple_or_cube {K : Type} [Group K] [Finite K] (β : MulAut K) (hβ : β
         rw [pow_succ]
         show β ^ (1 + 1) * β = β * (β * β)
         rw [pow_succ, pow_one, mul_assoc]
-      rw [hp, map_toMonoidHom_mul, map_toMonoidHom_mul, hπ i, hπ (π i), hπ (π (π i))]
+      rw [hp, map_mulAut_mul, map_mulAut_mul, hπ i, hπ (π i), hπ (π (π i))]
     exact hpow.symm.trans hcomp3
   have hS_normal : ∀ k, (S k).Normal := by
     intro k

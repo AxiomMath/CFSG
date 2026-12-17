@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7FinL34PfE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -9,11 +14,6 @@ namespace CFSG.Quasithin.H13.L34Br
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin
 
 variable {Y : Type} [Group Y]
-
-theorem mult_zmod_two_cases (m : Multiplicative (ZMod 2)) :
-    m = 1 ∨ m = Multiplicative.ofAdd 1 := by
-  revert m
-  decide
 
 theorem psi_conj (ψ : Y →* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) (g x : Y) :
     ψ (g * x * g⁻¹) = ψ x := by
@@ -69,12 +69,12 @@ theorem psi_eq_graph {S E : Subgroup Y}
   have : (oTwoUpper (⊤ : Subgroup Y)).Normal := oTwoUpper_top_normal'
   have hxx : x * x = 1 := by rw [← sq]; exact hEe.2 x hxE
   have h1 : (ψ x).1 = 1 := by
-    rcases mult_zmod_two_cases (ψ x).1 with h | h
+    rcases zmodTwo_cases (ψ x).1 with h | h
     · exact h
     · exfalso
-      obtain ⟨d, hdK, hdN, hdS⟩ := hψfield x (le_normalizer_inf_normal (hES hxE)) h
+      obtain ⟨d, hdK, hdN, hdS⟩ := hψfield x (LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal (hES hxE)) h
       exact hdS (hB x hxE d hdK hdN)
-  rcases mult_zmod_two_cases (ψ x).2 with h2 | h2
+  rcases zmodTwo_cases (ψ x).2 with h2 | h2
   · exact absurd (hψinn x hxx (Prod.ext h1 h2)) hxK
   · exact Prod.ext h1 h2
 
@@ -116,18 +116,18 @@ theorem exists_goodPair_of_not_le {S E : Subgroup Y} (hS : IsSylowIn 2 S ⊤) (h
     Subgroup.mem_centralizer_singleton_iff.2 (by
       have := hEe.1
       exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : ↥E) ⟨a, haE⟩))
-  have hE2 : IsPGroup 2 E := isPGroup_of_isElemAbelian hEe
+  have hE2 : IsPGroup 2 E := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hEe
   obtain ⟨S₁, hS₁, hES₁⟩ := exists_isSylowIn_ge 2 hEC hE2
   obtain ⟨y₁, -, hy₁⟩ := exists_conj_le_of_isSylowIn hS le_top hS₁.2.1
   set a₁ := y₁ * a * y₁⁻¹ with ha₁
   set E₁ := E.map (MulAut.conj y₁).toMonoidHom with hE₁
-  have hCa₁ := centralizer_conj_singleton y₁ a
+  have hCa₁ := centralizer_conj_eq y₁ a
   rw [← ha₁] at hCa₁
   have hS₁' : IsSylowIn 2 (S₁.map (MulAut.conj y₁).toMonoidHom)
       (Subgroup.centralizer ({a₁} : Set Y)) := hCa₁ ▸ isSylowIn_map_conj hS₁ y₁
   have hT₁ : IsSylowIn 2 (S ⊓ Subgroup.centralizer ({a₁} : Set Y))
       (Subgroup.centralizer ({a₁} : Set Y)) :=
-    isSylowIn_of_le hS₁' (le_inf hy₁ hS₁'.1) inf_le_right (hS.2.1.to_le inf_le_left)
+    LocalAnalysis.WeakClosure81.wc819sa_isSylowIn_two_of_le hS₁' (le_inf hy₁ hS₁'.1) inf_le_right (hS.2.1.to_le inf_le_left)
   have hE₁S : E₁ ≤ S := (Subgroup.map_mono hES₁).trans hy₁
   have ha₁E₁ : a₁ ∈ E₁ := ⟨a, haE, rfl⟩
   have haa : a * a = 1 := by rw [← sq]; exact hEe.2 a haE
@@ -269,9 +269,9 @@ theorem exists_goodPair_of_not_le {S E : Subgroup Y} (hS : IsSylowIn 2 S ⊤) (h
   set b₂ := y₂ * b * y₂⁻¹ with hb₂
   set a₂ := y₂ * a₁ * y₂⁻¹ with ha₂
   set E₂ := E₁.map (MulAut.conj y₂).toMonoidHom with hE₂
-  have hCb₂ := centralizer_conj_singleton y₂ b
+  have hCb₂ := centralizer_conj_eq y₂ b
   rw [← hb₂] at hCb₂
-  have hCa₂ := centralizer_conj_singleton y₂ a₁
+  have hCa₂ := centralizer_conj_eq y₂ a₁
   rw [← ha₂] at hCa₂
   have hS₂' : IsSylowIn 2 (S₂.map (MulAut.conj y₂).toMonoidHom)
       (Subgroup.centralizer ({b₂} : Set Y)) := hCb₂ ▸ isSylowIn_map_conj hS₂ y₂
@@ -311,9 +311,9 @@ theorem exists_goodPair_of_not_le {S E : Subgroup Y} (hS : IsSylowIn 2 S ⊤) (h
         _ = 1 := by rw [hbb]; group)
     ((psi_conj ψ y₂ b).trans hψb)
   refine ⟨y₂ * y₁, Subgroup.centralizer ({b₂} : Set Y), ?_⟩
-  rw [← map_conj_map_conj', ← hE₁, ← hE₂]
+  rw [← LocalAnalysis.RankThreeUC.ProofSupport.Y2ConjugationInvariance.map_map_conj, ← hE₁, ← hE₂]
   refine ⟨(Subgroup.map_mono (hE₁T.trans hTS₂)).trans hy₂, hE₂C, hCE₂,
-    isSylowIn_of_le hS₂' (le_inf hy₂ hS₂'.1) inf_le_right (hS.2.1.to_le inf_le_left), hPSL,
+    LocalAnalysis.WeakClosure81.wc819sa_isSylowIn_two_of_le hS₂' (le_inf hy₂ hS₂'.1) inf_le_right (hS.2.1.to_le inf_le_left), hPSL,
     fun h => hz1 ?_⟩
   have hb₂O := mem_pCoreOf_centralizer (b := b₂) (by
     rw [hb₂]

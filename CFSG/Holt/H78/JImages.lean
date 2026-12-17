@@ -2,6 +2,8 @@ module
 
 public import CFSG.Holt.H78.Conjugacy
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.FusionDefs_2
 
 public section
 
@@ -58,18 +60,6 @@ section FixSet
 
 variable {G : Type*} [Group G] {Ω : Type} [MulAction G Ω]
 
-private theorem conj_mem_centralizer_of_mem_normalizer' {P : Subgroup G} {x c : G}
-    (hx : x ∈ Subgroup.normalizer (P : Set G)) (hc : c ∈ Subgroup.centralizer (P : Set G)) :
-    x * c * x⁻¹ ∈ Subgroup.centralizer (P : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro h hh
-  have hh' : x⁻¹ * h * x ∈ P :=
-    (Subgroup.mem_normalizer_iff.mp hx (x⁻¹ * h * x)).mpr (by simpa [mul_assoc] using hh)
-  have hc' := hc _ hh'
-  calc h * (x * c * x⁻¹) = x * ((x⁻¹ * h * x) * c) * x⁻¹ := by group
-    _ = x * (c * (x⁻¹ * h * x)) * x⁻¹ := by rw [hc']
-    _ = x * c * x⁻¹ * h := by group
-
 variable [Finite G] [Finite Ω]
 
 theorem HoltTheorem1Below.induced (hB : HoltTheorem1Below (Nat.card G) (Nat.card Ω + 1))
@@ -105,7 +95,7 @@ theorem mem_longInv_inducedPerm_fixSet_iff (hG : IsStarGroup G Ω) {P X : Subgro
     (Z := {x : X | (x : G) ∈ longInv G Ω ∧ (x : G) ∈ Subgroup.centralizer (P : Set G)})
     (fun _ hz => inducedHom_mem_longInv _ hY.odd_card hY.three_le_card hz.1)
     ⟨⟨t, hCX htC⟩, htα.1, htC⟩ (fun x _ hz => ⟨conj_mem_longInv hz.1 x,
-      conj_mem_centralizer_of_mem_normalizer' (hXN x.2) hz.2⟩) y).trans ?_
+      conj_mem_centralizer_of_mem_normalizer (hXN x.2) hz.2⟩) y).trans ?_
   simp only [Set.mem_ofPred_eq, and_assoc]
 
 end FixSet
@@ -151,25 +141,14 @@ section Lemma26
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem fusionIsSylowIn_of_isSylowOf' {p : ℕ} {P K : Subgroup G}
-    (h : CFSG.ABGLocalTools.IsSylowOf p P K) : fusionIsSylowIn p P K := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Subgroup.map_subtype_le _, Q.isPGroup.map _, fun R hRK hR hQR => ?_⟩
-  have hQR' : (Q : Subgroup K) ≤ R.subgroupOf K := fun x hx => hQR ⟨x, hx, rfl⟩
-  have hQR'' : R.subgroupOf K ≤ (Q : Subgroup K) :=
-    Q.maximal_isPGroup.2 (hR.comap_of_injective K.subtype K.subtype_injective) hQR'
-  rw [← le_antisymm hQR'' hQR']
-  exact ((Subgroup.subgroupOf_map_subtype R K).trans (inf_eq_left.mpr hRK)).symm
-
-private theorem exists_fusionIsSylowIn_mem_normalizer' {p : ℕ} [Fact p.Prime] {Y : Subgroup G}
+public theorem exists_fusionIsSylowIn_mem_normalizer' {p : ℕ} [Fact p.Prime] {Y : Subgroup G}
     {s : G} (hs : IsPGroup p (Subgroup.zpowers s))
     (hsY : s ∈ Subgroup.normalizer (Y : Set G)) :
     ∃ P, fusionIsSylowIn p P Y ∧ s ∈ Subgroup.normalizer (P : Set G) := by
   have hY' : Y ⊔ Subgroup.zpowers s ≤ Subgroup.normalizer (Y : Set G) :=
     sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hsY)
   obtain ⟨Q, hsQ, hQ⟩ := exists_fusionIsSylowIn_ge hs (le_sup_right : _ ≤ Y ⊔ Subgroup.zpowers s)
-  refine ⟨Q ⊓ Y, fusionIsSylowIn_of_isSylowOf'
+  refine ⟨Q ⊓ Y, fusionIsSylowIn_of_isSylowOf
     (CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer
       (exists_sylow_map_eq_of_fusionIsSylowIn hQ) le_sup_left hY'), ?_⟩
   have hsQ' : s ∈ Q := hsQ (Subgroup.mem_zpowers s)
@@ -211,7 +190,7 @@ theorem exists_mem_longInv_centralizer_smul_eq (hG : IsStarGroup G Ω)
     ∃ c ∈ longInv G Ω, c ∈ Subgroup.centralizer (V : Set G) ∧ ∀ γ ∈ Γ, c • γ = y • γ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q₀, hQ₀, hyQ₀⟩ := exists_fusionIsSylowIn_mem_normalizer'
-    (isPGroup_zpowers_of_orderOf_eq_two hy.1) (mem_normalizer_fixingSubgroup' hyΓ)
+    (isPGroup_zpowers_of_orderOf_two hy.1) (mem_normalizer_fixingSubgroup' hyΓ)
   obtain ⟨Q, hVQ, hQ⟩ := exists_fusionIsSylowIn_ge hV hVΓ
   obtain ⟨f, hfF, hfQ⟩ := exists_mem_conj_of_fusionIsSylowIn hQ₀ hQ
   have hy' : f * y * f⁻¹ ∈ longInv G Ω := conj_mem_longInv hy f

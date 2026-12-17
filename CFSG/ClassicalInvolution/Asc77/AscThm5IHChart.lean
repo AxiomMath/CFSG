@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.OrthogonalFixedOrbitMaps
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Lin
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,7 +24,7 @@ theorem thm5IH_commute_of_glConjSL_fix {D : GL (Fin 2) F} {X : SL2 F} (hX : glCo
   calc (D : Matrix (Fin 2) (Fin 2) F) * (X : Matrix (Fin 2) (Fin 2) F)
       = (D : Matrix (Fin 2) (Fin 2) F) * X *
         (((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * D) := by
-        rw [gl_inv_mul, Matrix.mul_one]
+        rw [glInv_mul, Matrix.mul_one]
     _ = ((D : Matrix (Fin 2) (Fin 2) F) * X *
         ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)) * D := by
         simp only [Matrix.mul_assoc]
@@ -30,7 +32,7 @@ theorem thm5IH_commute_of_glConjSL_fix {D : GL (Fin 2) F} {X : SL2 F} (hX : glCo
 
 theorem thm5IH_scalar_of_glConjSL [Finite F] (hodd : Odd (Nat.card F)) {D : GL (Fin 2) F}
     (h : ∀ A, glConjSL D A = A) : ∃ μ : F, (D : Matrix (Fin 2) (Fin 2) F) = μ • 1 := by
-  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq_neg_one hodd
+  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_neg_one' hodd
   have h2 : (2 : F) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd
   exact scalar_of_commute_quat hab h2 (thm5IH_commute_of_glConjSL_fix (h quatI))
     (thm5IH_commute_of_glConjSL_fix (h (quatJ hab)))
@@ -226,26 +228,7 @@ theorem thm5IH_diagGL_eq_one (hodd : Odd (Nat.card F)) {s : Fˣ}
   simp [diagGL] at h00 h11
   exact Units.ext (by rw [h00, ← h11]; rfl)
 
-omit [Finite F] in
-theorem thm5IH_odd_card_of_two_ne_zero [Finite F] (h : (2 : F) ≠ 0) : Odd (Nat.card F) := by
-  have := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card, Nat.odd_iff]
-  apply FiniteField.odd_card_of_char_ne_two
-  intro h2
-  apply h
-  have : CharP F 2 := ringChar.of_eq h2
-  exact_mod_cast CharP.cast_eq_zero F 2
-
 end Diag
-
-theorem thm5IH_le_normalizer_of_conj_mem {G : Type*} [Group G] {X Q : Subgroup G}
-    (h : ∀ x ∈ X, ∀ y ∈ Q, x * y * x⁻¹ ∈ Q) : X ≤ Subgroup.normalizer (Q : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h x hx y hy, fun hy => ?_⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hy
-  simpa [mul_assoc] using this
 
 theorem thm5IH_sl2_neg_one_comm {F : Type} [Field F] (A : SL2 F) : A * (-1) = (-1) * A := by
   apply Subtype.ext

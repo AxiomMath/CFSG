@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupLinearThreeFour
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -17,17 +19,9 @@ variable {k : Type*} [Field k]
 abbrev OutQ (k : Type*) [Field k] : Type _ :=
   kˣ ⋊[inversionAction kˣ] (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))
 
-theorem mul_self_two (v : Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) : v * v = 1 := by
-  obtain ⟨a, b⟩ := v
-  refine Prod.ext ?_ ?_
-  · show Multiplicative.ofAdd (Multiplicative.toAdd a + Multiplicative.toAdd a) = 1
-    rw [CharTwo.add_self_eq_zero, ofAdd_zero]
-  · show Multiplicative.ofAdd (Multiplicative.toAdd b + Multiplicative.toAdd b) = 1
-    rw [CharTwo.add_self_eq_zero, ofAdd_zero]
-
 theorem eq_one_of_pow_two_pow (hk : Nat.card k = 4) {x : kˣ} {m : ℕ} (h : x ^ 2 ^ m = 1) :
     x = 1 := by
-  have h3 := units_pow_three hk x
+  have h3 := units_pow_three_of_card_four hk x
   have hg : Nat.gcd (2 ^ m) 3 = 1 := Nat.Coprime.pow_left _ (by norm_num)
   have : x ^ Nat.gcd (2 ^ m) 3 = 1 := pow_gcd_eq_one.2 ⟨h, h3⟩
   rwa [hg, pow_one] at this
@@ -201,7 +195,7 @@ theorem isGraphType_or (hk : Nat.card k = 4) {x y : MulAut (SpecialLinearGroup (
     subst hb
     refine Prod.ext ?_ rfl
     simp only
-    rcases zmod_two_cases (Multiplicative.toAdd a) with h | h
+    rcases zmod2_cases (Multiplicative.toAdd a) with h | h
     · exfalso
       apply hv
       refine Prod.ext ?_ rfl

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.MultNatCoords
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.OmegaSixMinusIrr
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.InvertedAbelian
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -43,7 +44,7 @@ theorem k_O6m4_ThreeNatM_holds : K_O6m4_ThreeNatM := by
     obtain ⟨-, K, hKf, hKfin, b, c, hKc, hpoly, hreal⟩ := hNat i
     let _ : Fintype K := Fintype.ofFinite K
     have _ : CharP K 2 :=
-      CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := 2) hKc
+      SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 2) hKc
     let Γ := StatedOmega (StatedQuadMinus 3 K b c)
     obtain ⟨π, hπ⟩ := hreal
     let πΓ : ↥Γ →* ↥X := π
@@ -96,7 +97,7 @@ theorem k_O6m4_ThreeNatM_holds : K_O6m4_ThreeNatM := by
     obtain ⟨-, K, hKf, hKfin, b, c, hKc, hpoly, hreal⟩ := hNat i
     let _ : Fintype K := Fintype.ofFinite K
     have _ : CharP K 2 :=
-      CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := 2) hKc
+      SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 2) hKc
     let ι := Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2
     let Γ := StatedOmega (StatedQuadMinus 3 K b c)
     obtain ⟨π, hπ⟩ := hreal
@@ -201,7 +202,7 @@ theorem k_O6m4_ThreeNatM_holds : K_O6m4_ThreeNatM := by
       (∀ x ∈ X, ∀ p ∈ P, x * p * x⁻¹ ∈ P) → IsPGroup 2 P → P = ⊥ := by
     obtain ⟨-, K, hKf, hKfin, b, c, hKc, hpoly, hreal⟩ := hNat 0
     have _ : CharP K 2 :=
-      CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := 2) hKc
+      SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 2) hKc
     let Γ := StatedOmega (StatedQuadMinus 3 K b c)
     obtain ⟨π, hπ⟩ := hreal
     let πΓ : ↥Γ →* ↥X := π

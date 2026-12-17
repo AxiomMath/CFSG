@@ -119,7 +119,7 @@ theorem burgOddCoreFor_conj_aLong
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, hcoe] at h2
     have h3 := congrArg (fun u : ModGL TwistTag.D4.tag K =>
       LinearMap.trace K (RootModule d4 K) (u : Module.End K (RootModule d4 K))) h2
-    simp only [Units.val_mul, LinearMap.trace_conj, units_map_entrywiseHom_eq_baseChangeGL,
+    simp only [Units.val_mul, LinearMap.trace_conj, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       trace_baseChangeGL] at h3
     rw [← hι, ← hxdef]
     exact h3

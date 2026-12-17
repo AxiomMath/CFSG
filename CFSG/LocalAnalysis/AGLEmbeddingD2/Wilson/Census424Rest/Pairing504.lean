@@ -14,23 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec4
 open CFSG.Assembly.RankThreeEven (projSL)
 
-theorem isSimpleGroup_of_quasisimple_center_bot {X : Type} [Group X] (hq : CFSG.IsQuasisimple X)
-    (hZ : Subgroup.center X = ⊥) : IsSimpleGroup X := by
-  obtain ⟨-, hs, -⟩ := hq
-  have e : X ≃* X ⧸ Subgroup.center X :=
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
-  exact MulEquiv.isSimpleGroup e
-
-theorem exists_mul_ne_of_quasisimple {X : Type} [Group X] (hq : CFSG.IsQuasisimple X) :
-    ∃ a b : X, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hq
-  by_contra h
-  push Not at h
-  apply hab
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h a' b']
-
 theorem nonempty_equiv_projSL_three_two_of_card_504 {C : Type} [Group C] [Finite C]
     (hcard : Nat.card C = 504) {c : C} (hc : c ∈ Subgroup.center C) (hc3 : orderOf c = 3)
     {K : Subgroup C} (hK : K ∈ thetaComponents 3 C)
@@ -95,8 +78,8 @@ theorem nonempty_equiv_projSL_three_two_of_card_504 {C : Type} [Group C] [Finite
     rwa [this] at h1
   have hQd : Nat.card (K ⧸ aschbacherSolvableCore 3 K) ∣ 168 :=
     (Subgroup.card_quotient_dvd_card _).trans hKd
-  have hsimple := isSimpleGroup_of_quasisimple_center_bot hq hZQ
-  have hnab := exists_mul_ne_of_quasisimple hq
+  have hsimple := Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hq hZQ
+  have hnab := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hq
   have h3 : 3 ∣ Nat.card (K ⧸ aschbacherSolvableCore 3 K) :=
     Item424Proof.three_dvd_card_of_isType424 hT
   have h168 := card_eq_168_of_simple hnab hQd h3

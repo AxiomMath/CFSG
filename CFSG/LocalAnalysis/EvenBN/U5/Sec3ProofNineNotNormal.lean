@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenBN.U5.CaseBSharedPartsB
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBBasic
 public import CFSG.LocalAnalysis.SteinbergBKOddNormalQuotientStandard
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3B6Four
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.EvenBN.U5.CaseBBasic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -20,31 +24,6 @@ namespace Data
 section S3cGeneric
 
 variable {X : Type*} [Group X]
-
-theorem s39c_injective_mk' (O : Subgroup X) [O.Normal] (hO : Odd (Nat.card O))
-    {Q : Subgroup X} (hQ : IsPGroup 2 Q) :
-    Function.Injective ((QuotientGroup.mk' O).comp Q.subtype) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxO : (x : X) ∈ O := (QuotientGroup.eq_one_iff _).1 hx
-  obtain ⟨k, hk⟩ := hQ x
-  have h1 : orderOf (x : X) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : orderOf (x : X) ∣ Nat.card O := by
-    have := orderOf_dvd_natCard (⟨x, hxO⟩ : O)
-    rwa [Subgroup.orderOf_mk] at this
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hO)
-  exact Subtype.ext (orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2))
-
-theorem s39c_card_map_mk' (O : Subgroup X) [O.Normal] (hO : Odd (Nat.card O))
-    {Q : Subgroup X} (hQ : IsPGroup 2 Q) :
-    Nat.card (Q.map (QuotientGroup.mk' O)) = Nat.card Q := by
-  have hinj := s39c_injective_mk' O hO hQ
-  have hr : ((QuotientGroup.mk' O).comp Q.subtype).range = Q.map (QuotientGroup.mk' O) := by
-    rw [MonoidHom.range_comp, range_subtype]
-  rw [← hr]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 theorem s39c_card_le_two_of_sylow [Finite X] {C : Subgroup X} {z : X} (hz : orderOf z = 2)
     (S₀ : Sylow 2 C) (hS₀ : (S₀ : Subgroup C).map C.subtype = zpowers z)
@@ -70,18 +49,6 @@ theorem s39c_card_eq_mul_map [Finite X] (O : Subgroup X) [O.Normal] (A : Subgrou
     rw [← card_map_of_injective A.subtype_injective]
     exact Subgroup.card_dvd_of_le hker
   · rw [← hrange, ← Subgroup.index_ker, Subgroup.card_mul_index]
-
-theorem s39c_not_isPGroup_of_simple {Z : Type*} [Group Z] [Finite Z] [IsSimpleGroup Z]
-    (hnab : ∃ x y : Z, x * y ≠ y * x) : ¬ IsPGroup 2 Z := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hZ
-  have : Nontrivial Z := by
-    obtain ⟨x, y, hxy⟩ := hnab
-    exact ⟨⟨x * y, y * x, hxy⟩⟩
-  have h1 := CFSG.ComponentClassification.Helpers.center_eq_bot Z hnab
-  have h2 := hZ.center_nontrivial
-  rw [h1] at h2
-  exact not_nontrivial (⊥ : Subgroup Z) h2
 
 theorem s39c_pgroup_normal_in_prod_eq_bot [Finite X] {D D₁ D₂ Y : Subgroup X}
     (hD : D₁ ⊔ D₂ = D) (hcomm : ⁅D₁, D₂⁆ = ⊥)
@@ -132,7 +99,7 @@ theorem s39c_pgroup_normal_in_prod_eq_bot [Finite X] {D D₁ D₂ Y : Subgroup X
         have hDiY : Di ≤ Y := fun x hx => by
           have : (⟨x, hx⟩ : Di) ∈ (Y ⊓ Di).subgroupOf Di := by rw [h0]; exact mem_top _
           exact (Subgroup.mem_inf.1 this).1
-        exact s39c_not_isPGroup_of_simple hni (hY.to_le hDiY)
+        exact Quasithin.H13.NQRigid.not_isPGroup_two_of_simple hni (hY.to_le hDiY)
     intro x hx
     refine mem_centralizer_iff.2 fun y hy => ?_
     have hyD : y ∈ D := hYD hy
@@ -189,7 +156,7 @@ theorem s39c_std_quotient {A : Subgroup X} {n : ℕ} (hn : 2 ≤ n) {k : Type} [
     GMSK.sl2_isSimpleGroup h2 (hk ▸ (Nat.pow_le_pow_right (by norm_num) hn : 2 ^ 2 ≤ 2 ^ n))
   have : IsSimpleGroup A := φ.isSimpleGroup
   have hnab : ∃ x y : A, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := GMSK.sl2_exists_mul_ne (K := k)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
     exact ⟨φ.symm x, φ.symm y, fun e => hxy (by simpa using congrArg φ e)⟩
   have hE : ∃ E : Subgroup X, E ≤ A ∧ CFSG.Assembly.IsElemAbelian 2 E ∧ Nat.card E = 4 := by
     obtain ⟨E, hE, hE4⟩ := GMSK.exists_elementaryAbelian_four h2
@@ -238,7 +205,7 @@ theorem s39c_not_normal_of_card {A : Subgroup X} {n : ℕ} (hn : 2 ≤ n) {k : T
   set Pt : Subgroup (X ⧸ standardComponentOddCore X) :=
     P.map (QuotientGroup.mk' (standardComponentOddCore X)) with hPt
   have hPtpg : IsPGroup 2 Pt := hP.map _
-  have hcardPt : Nat.card Pt = Nat.card P := s39c_card_map_mk' _ hOodd hP
+  have hcardPt : Nat.card Pt = Nat.card P := TwoF4.card_map_mk'_of_isPGroup _ hOodd hP
   have : (A.map (QuotientGroup.mk' (standardComponentOddCore X))).Normal := hN
   have hdvd := GMSK.Sporadic.card_dvd_of_normal_sl2
     (A.map (QuotientGroup.mk' (standardComponentOddCore X))) (n := n) (by omega) hk e Pt hPtpg
@@ -257,7 +224,7 @@ variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
 theorem s39c_t_mem_B₆ (hp : d.CaseHyp) : d.t ∈ d.B₆ :=
-  hp.hyp.F_sup_B₃_le_B₆ (mem_sup_right (mem_sup_left (mem_zpowers d.t)))
+  hp.hyp.F_sup_B₃_le_B₆ (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers d.t)))
 
 omit [Finite G] in
 theorem s39c_t_not_mem_D (hi : d.Sec39Input) : d.t ∉ d.D := by
@@ -290,14 +257,6 @@ theorem s39c_card_D_le (hp : d.CaseHyp) (he : d.Sec39e) (hi : d.Sec39Input) :
   have hm2 : 2 ≤ m := by omega
   rw [hB6] at hm
   nlinarith [Nat.card_pos (α := d.D)]
-
-theorem s39c_exists_sylow_L₂ (hp : d.CaseHyp) :
-    ∃ S : Subgroup G, IsSylowOf 2 S d.L₂ ∧ d.P ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPL := hp.hyp.P_le_L₂ hp.gms
-  have hP2 : IsPGroup 2 (d.P.subgroupOf d.L₂) := d.isPGroup_P.comap_subtype
-  obtain ⟨Q, hQ⟩ := hP2.exists_le_sylow
-  exact ⟨(Q : Subgroup d.L₂).map d.L₂.subtype, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hPL hx⟩, hQ hx, rfl⟩⟩
 
 end S3cOrders
 
@@ -387,7 +346,7 @@ theorem s39c_E_inf_M₂ (hp : d.ProductCaseHyp) (hE2 : IsPGroup 2 d.E)
             mem_normalizer_iff.1 (le_normalizer hmM) (y : G)]
         exact Subgroup.le_normalizer_map (QuotientGroup.mk' O₂) ⟨m, hmY, rfl⟩
     have hcard : Nat.card Y = 1 := by
-      rw [← s39c_card_map_mk' O₂ hOodd hYpg, hY2, Subgroup.card_bot]
+      rw [← TwoF4.card_map_mk'_of_isPGroup O₂ hOodd hYpg, hY2, Subgroup.card_bot]
     have hEM : Nat.card (d.E ⊓ d.M₂ : Subgroup G) = 1 := by
       rw [← hcard, hY, Nat.card_congr
         (subgroupOfEquivOfLe (inf_le_right.trans hM₂C : d.E ⊓ d.M₂ ≤ C₂)).toEquiv]
@@ -401,7 +360,7 @@ theorem s39c_card_S_ge (hp : d.ProductCaseHyp) (k : d.Know92) {S : Subgroup G}
     ((hL ▸ le_sup_right : d.M₂ ≤ d.L₂)).trans d.L₂_le_normalizer_E
   have hE2 : IsPGroup 2 d.E := hp.hyp.isPGroup_E hp.gms
   have hEM := s39c_E_inf_M₂ hp hE2 hME
-  have h1 := Common.card_sup_mul_card_inf_eq hME
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hME
   rw [← hL, hEM, Subgroup.card_bot, mul_one, hp.hyp.card_E hp.gms] at h1
   have h2 : (2 ^ f) ^ 20 ∣ Nat.card d.L₂ := by
     rw [h1, show (2 ^ f) ^ 20 = (2 ^ f) ^ 14 * (2 ^ f) ^ 6 by ring]
@@ -434,7 +393,7 @@ theorem sec39_notNormal (hp : d.ProductCaseHyp) (k : d.Know92) (he : d.Sec39e)
   obtain ⟨kf, _, _, hkf, ⟨e0⟩⟩ := hi.field
   have hrank : ∀ P : Subgroup (Bar d.D), P ≤ centralizer ((bar d.D d.N₁ : Subgroup (Bar d.D)) :
       Set (Bar d.D)) → IsPGroup 2 P → Nat.card P ≤ 2 := hi.rank
-  obtain ⟨S, hS, hPS⟩ := s39c_exists_sylow_L₂ hp.toCaseHyp
+  obtain ⟨S, hS, hPS⟩ := sec312_exists_S hp.toCaseHyp
   obtain ⟨hSED, -, hDchar⟩ := k.s9_1 S hS hPS
   have hDS : d.D ≤ S := hSED ▸ le_sup_right
   have hSN : S ≤ normalizer (d.D : Set G) :=

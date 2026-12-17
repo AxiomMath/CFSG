@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch7Sec77Vm
 public import CFSG.Quasithin.Vol2.Ch7Lem755
 public import CFSG.Quasithin.Background.HSL3S77Case
 public import CFSG.Quasithin.Vol2.Ch7Lem775
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,20 +45,6 @@ theorem h1_vec (p : PairMod (ZMod 2)) (c ε₁ ε₂ : ZMod 2) :
   refine Prod.ext ?_ ?_
   · simp only [Prod.fst_add, Prod.smul_fst]
   · simp only [Prod.snd_add, Prod.smul_snd, smul_zero, zero_add]
-
-omit [Finite G] in
-theorem conj_mem_centralizer {K : Subgroup G} {x w : G}
-    (hx : x ∈ Subgroup.normalizer (K : Set G)) (hw : w ∈ Subgroup.centralizer (K : Set G)) :
-    x * w * x⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hw ⊢
-  intro k hk
-  have hk' : x⁻¹ * k * x ∈ K := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) k).mp hk
-    simpa using this
-  have h1 := hw _ hk'
-  calc k * (x * w * x⁻¹) = x * ((x⁻¹ * k * x) * w) * x⁻¹ := by group
-    _ = x * (w * (x⁻¹ * k * x)) * x⁻¹ := by rw [h1]
-    _ = x * w * x⁻¹ * k := by group
 
 namespace Setup
 
@@ -169,7 +157,7 @@ theorem not_mem_centralizer_H0 (h3108 : Stmt3_2_10_eight) (hc : S.Coord θ e) {H
   have hpP : p ∈ P := (hmemP p).mpr hwK
   have hqP : SL3One.rho th0 p ∈ P := by
     rw [hmemP, ← conj_vec_th hc]
-    exact conj_mem_centralizer hθK hwK
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hθK hwK
   have haP : a1 ∈ P := (hmemP a1).mpr (hV0K _ (vec_a1_mem_V0 hc))
   have hbP : b1 ∈ P := (hmemP b1).mpr (hV0K _ (vec_b1_mem_V0 hc))
   have hne : vp p ≠ 0 := fun h => hw1 (by
@@ -246,7 +234,7 @@ theorem not_mem_centralizer_H1 (h3108 : Stmt3_2_10_eight) (h755 : Input7_5_5)
   obtain ⟨p, hp, rfl⟩ := mem_vm_iff.mp hw
   have hqK : S.vec e (SL3One.rho th0 p) ∈ Subgroup.centralizer (K : Set G) := by
     rw [← conj_vec_th hc]
-    exact conj_mem_centralizer hθK hwK
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hθK hwK
   have hne : vp p ≠ 0 := fun h => hw1 (by
     rw [show p = 1 from vp_injective (show vp p = vp 1 from h), vec_one])
   rcases h1_case (vp p) ⟨hp, hne⟩ with ⟨c, ε₁, ε₂, hsd⟩ | hfix

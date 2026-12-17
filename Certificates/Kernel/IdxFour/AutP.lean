@@ -48,10 +48,6 @@ theorem genGrp_eq {gs : List (Array ℕ)} (hrows : ∀ r ∈ gs, rowsP (packR r)
   · rintro ⟨r, hr, rfl⟩
     exact ⟨r, hr, (isP_iff_of_rowsP (hrows r hr) _).1 (isP_autP (hex' r hr))⟩
 
-theorem fld_zero_eq (m : ℕ) : fld m 0 = m &&& 4095 := by
-  change (m >>> (12 * 0)) &&& 4095 = _
-  rw [Nat.mul_zero, Nat.shiftRight_zero]
-
 theorem mulPk_congr' : ∀ (k : ℕ) {g h g' h' : ℕ},
     (∀ j < k, ap12 g (fld h j) = ap12 g' (fld h' j)) → mulPk k g h = mulPk k g' h'
   | 0, _, _, _, _, _ => rfl
@@ -59,7 +55,7 @@ theorem mulPk_congr' : ∀ (k : ℕ) {g h g' h' : ℕ},
     change (ap12 g (h &&& 4095) ||| mulPk k g (h >>> 12) <<< 12) =
       (ap12 g' (h' &&& 4095) ||| mulPk k g' (h' >>> 12) <<< 12)
     have h0 := hf 0 (Nat.succ_pos k)
-    rw [fld_zero_eq, fld_zero_eq] at h0
+    rw [KC.IF4F.fld_zero, KC.IF4F.fld_zero] at h0
     rw [h0, mulPk_congr' k (g := g) (h := h >>> 12) (g' := g') (h' := h' >>> 12) (fun j hj => by
       rw [fld_shiftRight, fld_shiftRight]
       exact hf (j + 1) (by omega))]

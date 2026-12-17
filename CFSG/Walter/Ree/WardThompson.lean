@@ -2,6 +2,10 @@ module
 
 public import CFSG.Walter.Ree.Thompson1.Hyp
 public import CFSG.Walter.ReeOrder.WardLocal.Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,17 +16,6 @@ open CFSG.Walter.Ward
 section Transport
 
 variable {M : Type*} [Group M]
-
-theorem map_subtype_center (X : Subgroup M) :
-    (Subgroup.center X).map X.subtype = X ⊓ Subgroup.centralizer (X : Set M) := by
-  ext z
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_center_iff, Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, fun x hx => congrArg Subtype.val (hy ⟨x, hx⟩)⟩
-  · rintro ⟨hzX, hzc⟩
-    exact ⟨⟨z, hzX⟩, fun y => Subtype.ext (hzc y y.2), rfl⟩
 
 variable {N : Subgroup M}
 
@@ -41,12 +34,6 @@ theorem map_subtype_centralizer (S : Set N) :
 
 theorem map_subtype_inj {X Y : Subgroup N} : X = Y ↔ X.map N.subtype = Y.map N.subtype :=
   ⟨fun h => h ▸ rfl, fun h => Subgroup.map_injective N.subtype_injective h⟩
-
-theorem map_subtype_top : (⊤ : Subgroup N).map N.subtype = N := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem card_map_subtype (X : Subgroup N) : Nat.card (X.map N.subtype) = Nat.card X :=
-  Subgroup.card_map_of_injective N.subtype_injective
 
 theorem isElementaryAbelian_of_map {M' : Type*} [Group M'] {f : M →* M'}
     (hf : Function.Injective f) {X : Subgroup M} {p : ℕ}
@@ -88,8 +75,8 @@ theorem ward_thompsonIHyp
   have mcomm : (⁅𝔓, 𝔓⁆ : Subgroup N).map N.subtype = P₁ := by
     rw [Subgroup.map_commutator, m𝔓, hP1c]
   have mZ : ((Subgroup.center 𝔓).map 𝔓.subtype).map N.subtype = Z := by
-    rw [map_subtype_center, Subgroup.map_inf_eq _ _ N.subtype N.subtype_injective, m𝔓,
-      map_subtype_centralizer, hZ, map_subtype_center]
+    rw [center_map_subtype_eq_inf_centralizer, Subgroup.map_inf_eq _ _ N.subtype N.subtype_injective, m𝔓,
+      map_subtype_centralizer, hZ, center_map_subtype_eq_inf_centralizer]
     have : N.subtype '' (𝔓 : Set N) = (Pg : Set G) := by
       rw [← Subgroup.coe_map, m𝔓]
     rw [this, ← inf_assoc, inf_eq_left.mpr hPgN]
@@ -116,7 +103,7 @@ theorem ward_thompsonIHyp
   ·
     have hnorm : 𝔓.Normal := Subgroup.normal_in_normalizer
     have hsup : 𝔓 ⊔ ℜ = ⊤ := by
-      rw [map_subtype_inj, Subgroup.map_sup, m𝔓, mℜ, ← hNPW, map_subtype_top]
+      rw [map_subtype_inj, Subgroup.map_sup, m𝔓, mℜ, ← hNPW, model3Plumb_map_top]
     have hinf : 𝔓 ⊓ ℜ = ⊥ := by
       rw [map_subtype_inj, Subgroup.map_inf_eq _ _ N.subtype N.subtype_injective, m𝔓, mℜ, hPW,
         Subgroup.map_bot]
@@ -134,7 +121,7 @@ theorem ward_thompsonIHyp
       elementary_commutator := ?_, commutator_commutator := ?_, card_center := ?_,
       elementary_center := ?_, commutator_eq_prod := ?_, centralizer_of_mem_commutator := ?_,
       commutator_eq_omega := ?_, centralizer_of_notMem_commutator := ?_ }
-  · rw [map_subtype_inj, Subgroup.map_sup, m𝔓, mℜ, ← hNPW, map_subtype_top]
+  · rw [map_subtype_inj, Subgroup.map_sup, m𝔓, mℜ, ← hNPW, model3Plumb_map_top]
   · rw [← card_map_subtype, m𝔓, hcard]
   ·
     intro r hr hr2

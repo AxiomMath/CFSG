@@ -26,22 +26,6 @@ theorem cSide_mem_commutator_of_odd {w : A5WrTwo} (hw : Odd (orderOf w)) :
     exact Nat.dvd_one.mp h
   exact orderOf_eq_one_iff.mp h1
 
-theorem cSide_orderOf_mk_of_odd {C : Type*} [Group C] {Q : Subgroup C} [Q.Normal]
-    (hQ : IsPGroup 2 Q) {σ : C} (hσ : Odd (orderOf σ)) : orderOf (σ : C ⧸ Q) = orderOf σ := by
-  refine Nat.dvd_antisymm ?_ ?_
-  · simpa using orderOf_map_dvd (QuotientGroup.mk' Q) σ
-  · set m := orderOf (σ : C ⧸ Q) with hm
-    have hmem : σ ^ m ∈ Q := by
-      rw [← QuotientGroup.eq_one_iff (σ ^ m), QuotientGroup.mk_pow, hm]
-      exact pow_orderOf_eq_one _
-    obtain ⟨k, hk⟩ := hQ ⟨σ ^ m, hmem⟩
-    have hk' : (σ ^ m) ^ 2 ^ k = 1 := by
-      simpa using congrArg (fun x : Q => (x : C)) hk
-    have hdvd : orderOf σ ∣ m * 2 ^ k := by
-      rw [orderOf_dvd_iff_pow_eq_one, pow_mul]
-      exact hk'
-    exact (hσ.coprime_two_right.pow_right k).dvd_of_dvd_mul_right hdvd
-
 private lemma cSide_eq_mul_prime_pow_of_dvd {n m k : ℕ} (hn : 0 < n) (h : n ∣ m)
     (hm : m ∣ n * 2 ^ k) : ∃ j ≤ k, m = n * 2 ^ j := by
   obtain ⟨d, rfl⟩ := h

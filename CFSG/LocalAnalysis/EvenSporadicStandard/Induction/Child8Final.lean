@@ -71,7 +71,7 @@ theorem largeExclusion_of_sol78
         rw [show Nat.card (Carrier .HN) = 273030912000000 from CFSG.Sporadic.HN.card_HN, c23]
         norm_num)
   · exact not_isSporadic_of_sol78PredS (h7 G hG) h (by simp [sevenTypes])
-      (show IsSimpleGroup (Carrier .B) from CFSG.Sporadic.B.fam_b_simplicity)
+      (show IsSimpleGroup (Carrier .B) from CFSG.Monster.B.isSimpleGroup_B)
       (by
         rw [show Nat.card (Carrier .B) = CFSG.Open.monsterBabyOrder from
           CFSG.Monster.Existence.card_nativeB, c23]

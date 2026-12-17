@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Background.F918J3
 public import CFSG.Quasithin.EmptyFaithful.S146F3
 public import CFSG.Quasithin.Background.InternalSecReal
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeB45
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,14 +18,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.QuasithinUnique.Bridge
   CFSG.Quasithin.Vol2.Ch10.SecA CFSG.Quasithin.Vol2.Ch10.SecA.C10P01
-
-private theorem lred3_one_le_of_card {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  by_contra h
-  have h0 : n = 0 := by omega
-  have := Finite.one_lt_card (α := K)
-  rw [hK, h0] at this
-  norm_num at this
 
 section Core
 
@@ -39,7 +34,7 @@ theorem lred3_l32_of_stab (hA21 : AsA21SQTKSection) (hF : Facts10_1)
   have hb4 := lred3_b4Hyp hA21 hD.hyp rfl hO2
   have hq := lred3_qhatOf_autSec hD rfl hT
   have hsv : ∀ v : Sec (⊤ : Subgroup ↥V) ((V ⊓ fixV Mp).subgroupOf V), v ^ 2 = 1 :=
-    sec_sq_eq_one hexp ⊤ _
+    CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp ⊤ _
   have hsh0 : IsShapeGroup ↥Mp :=
     Or.inr (Or.inr (nonempty_mulEquiv_slThree_of_isPSL hL))
   have hsimp : IsSimpleGroup ↥Mp := isSimpleGroup_of_isShapeGroup hsh0
@@ -84,7 +79,7 @@ theorem lred3_alt6_of_stab (hA21 : AsA21SQTKSection) (hF : Facts10_1) (hFA : Fac
   have hb4 := lred3_b4Hyp hA21 hD.hyp rfl hO2
   have hq := lred3_qhatOf_autSec hD rfl hT
   have hsv : ∀ v : Sec (⊤ : Subgroup ↥V) ((V ⊓ fixV Mp).subgroupOf V), v ^ 2 = 1 :=
-    sec_sq_eq_one hexp ⊤ _
+    CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp ⊤ _
   have hA6 := A6Target.of_isAlt hL
   have hne : ¬ Mp ≤ centSub V := fun h => by
     obtain ⟨l, hl, v, hv, hlv⟩ := lred3_exists_ne hD.hyp rfl
@@ -123,10 +118,10 @@ theorem lred3_l32_of_first (hcard : Nat.card ↥L = 168)
     obtain ⟨K, _, _, hKc, π, hπ⟩ := hn
     have hcL : Nat.card ↥L = Nat.card ↥(StatedSL 3 K) :=
       card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ
-    rw [card_statedSL, card_SL_three_pow hKc, hcard] at hcL
+    rw [Open.StatedAPI.card_statedSL, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hKc, hcard] at hcL
     have hodd : Odd ((2 ^ (3 * n) - 1) * (2 ^ (2 * n) - 1)) :=
-      (odd_two_pow_sub_one (by have := lred3_one_le_of_card hKc; omega)).mul
-        (odd_two_pow_sub_one (by have := lred3_one_le_of_card hKc; omega))
+      (odd_two_pow_sub_one (by have := one_le_of_card_field hKc; omega)).mul
+        (odd_two_pow_sub_one (by have := one_le_of_card_field hKc; omega))
     obtain ⟨h3n, -⟩ := two_pow_mul_odd_inj hodd (by decide : Odd 21)
       (hcL.symm.trans (by norm_num : (168 : ℕ) = 2 ^ 3 * 21))
     have hn1 : n = 1 := by omega
@@ -138,14 +133,14 @@ theorem lred3_l32_of_first (hcard : Nat.card ↥L = 168)
       card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ
     rw [card_Sp4_pow hKc, hcard] at hcL
     have hodd : Odd ((2 ^ (2 * n) - 1) * (2 ^ (4 * n) - 1)) :=
-      (odd_two_pow_sub_one (by have := lred3_one_le_of_card hKc; omega)).mul
-        (odd_two_pow_sub_one (by have := lred3_one_le_of_card hKc; omega))
+      (odd_two_pow_sub_one (by have := one_le_of_card_field hKc; omega)).mul
+        (odd_two_pow_sub_one (by have := one_le_of_card_field hKc; omega))
     obtain ⟨h4n, -⟩ := two_pow_mul_odd_inj hodd (by decide : Odd 21)
       (hcL.symm.trans (by norm_num : (168 : ℕ) = 2 ^ 3 * 21))
-    have := lred3_one_le_of_card hKc
+    have := one_le_of_card_field hKc
     omega
   ·
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 6) (by norm_num)) π hπ.1
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (Bridge.alt_isSimple (m := 6) (by norm_num)) π hπ.1
     have h360 := hcard
     rw [← Nat.card_congr e.toEquiv, card_alt 6 (by norm_num)] at h360
     norm_num [Nat.factorial] at h360
@@ -153,16 +148,16 @@ theorem lred3_l32_of_first (hcard : Nat.card ↥L = 168)
     obtain ⟨K, _, _, hKc, π, hπ⟩ := h4
     have hcL : Nat.card ↥L = Nat.card ↥(StatedSL 4 K) :=
       card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ
-    rw [card_statedSL, card_SL_four_of_two (by simpa using hKc), hcard] at hcL
+    rw [Open.StatedAPI.card_statedSL, card_sl_four (by simpa using hKc), hcard] at hcL
     norm_num at hcL
   ·
     obtain ⟨K, _, _, hKc, π, hπ⟩ := h5
     have hcL : Nat.card ↥L = Nat.card ↥(StatedSL 5 K) :=
       card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ
-    rw [card_statedSL, card_SL_five_of_two (by simpa using hKc), hcard] at hcL
+    rw [Open.StatedAPI.card_statedSL, card_sl_five (by simpa using hKc), hcard] at hcL
     norm_num at hcL
   ·
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 7) (by norm_num)) π hπ.1
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (Bridge.alt_isSimple (m := 7) (by norm_num)) π hπ.1
     have h360 := hcard
     rw [← Nat.card_congr e.toEquiv, card_alt 7 (by norm_num)] at h360
     norm_num [Nat.factorial] at h360
@@ -177,25 +172,25 @@ theorem lred3_alt6_of_first (hcard : Nat.card ↥L = 360)
   · obtain ⟨K, _, _, hKc, π, hπ⟩ := hn
     have hcL : Nat.card ↥L = Nat.card ↥(StatedSL 3 K) :=
       card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ
-    rw [card_statedSL, card_SL_three_pow hKc] at hcL
-    exact (lred3_sl3_ne_360 (lred3_one_le_of_card hKc) (hcL.symm.trans hcard)).elim
+    rw [Open.StatedAPI.card_statedSL, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hKc] at hcL
+    exact (lred3_sl3_ne_360 (one_le_of_card_field hKc) (hcL.symm.trans hcard)).elim
   · obtain ⟨K, _, _, hKc, π, hπ⟩ := hn
     have hcL : Nat.card ↥L = Nat.card ↥(StatedSp 2 K) :=
       card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ
     rw [card_Sp4_pow hKc] at hcL
-    exact (lred3_sp4_ne_360 (lred3_one_le_of_card hKc) (hcL.symm.trans hcard)).elim
+    exact (lred3_sp4_ne_360 (one_le_of_card_field hKc) (hcL.symm.trans hcard)).elim
   · exact h6
   · obtain ⟨K, _, _, hKc, π, hπ⟩ := h4
     have hcL : Nat.card ↥L = Nat.card ↥(StatedSL 4 K) :=
       card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ
-    rw [card_statedSL, card_SL_four_of_two (by simpa using hKc), hcard] at hcL
+    rw [Open.StatedAPI.card_statedSL, card_sl_four (by simpa using hKc), hcard] at hcL
     norm_num at hcL
   · obtain ⟨K, _, _, hKc, π, hπ⟩ := h5
     have hcL : Nat.card ↥L = Nat.card ↥(StatedSL 5 K) :=
       card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ
-    rw [card_statedSL, card_SL_five_of_two (by simpa using hKc), hcard] at hcL
+    rw [Open.StatedAPI.card_statedSL, card_sl_five (by simpa using hKc), hcard] at hcL
     norm_num at hcL
-  · obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 7) (by norm_num)) π hπ.1
+  · obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (Bridge.alt_isSimple (m := 7) (by norm_num)) π hπ.1
     have h360 := hcard
     rw [← Nat.card_congr e.toEquiv, card_alt 7 (by norm_num)] at h360
     norm_num [Nat.factorial] at h360

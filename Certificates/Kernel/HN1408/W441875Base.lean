@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.HN1408.ClsZ1Facts
 public import Certificates.Kernel.HN1408.W441875Chk
 public import Certificates.Kernel.HN1408.W441875Rows
+import CFSG.Init.Prelude
 
 public section
 
@@ -55,28 +56,16 @@ theorem el_inj {k k' : Nat} (hk : k < 3840) (hk' : k' < 3840) (h : el k = el k')
 theorem el_zero : el 0 = 1 := by
   have h0 := Tr2.headK_parts Cz1T.cz1T_ok.head
   have e1 : Tr2.t0P Cz1T.cz1T_ok 0 = 1 :=
-    eq_of_repC (Tr2.t0P_spec Cz1T.cz1T_ok (by norm_num)).2 (by rw [h0.2.2.1]; exact Tr2.repC_idK)
+    eq_of_repC (Tr2.t0P_spec Cz1T.cz1T_ok (by norm_num)).2 (by rw [h0.2.2.1]; exact Cent3.repC_idK)
   have e2 : Tr2.t1P Cz1T.cz1T_ok 0 = 1 :=
-    eq_of_repC (Tr2.t1P_spec Cz1T.cz1T_ok (by norm_num)).2 (by rw [h0.2.2.2]; exact Tr2.repC_idK)
+    eq_of_repC (Tr2.t1P_spec Cz1T.cz1T_ok (by norm_num)).2 (by rw [h0.2.2.2]; exact Cent3.repC_idK)
   rw [el, Nat.zero_div, Nat.zero_mod, e1, e2, one_mul]
 
 theorem ev_zero {p : Nat} (hp : p < 1408) : ev 0 p = p := by
   rw [← el_pt (k := 0) (by norm_num) hp, el_zero]
   rfl
 
-theorem base2_parts {f : Nat → Bool} (h : base2 f = true) : f 0 = true ∧ f 1 = true := mkA h
-
-theorem bAnd_true {a b : Bool} (ha : a = true) (hb : b = true) : bAnd(a, b) = true := by
-  rw [ha]
-  exact hb
-
-theorem bIf_ne_zero {k : Nat} (h : bIf(Nat.beq k 0, false, true) = true) : k ≠ 0 := by
-  rintro rfl
-  exact absurd h (by decide)
-
-theorem bIf_of_ne_zero {k : Nat} (h : k ≠ 0) : bIf(Nat.beq k 0, false, true) = true := by
-  have e : Nat.beq k 0 = false := Bool.eq_false_iff.2 fun h' => h (Nat.eq_of_beq_eq_true h')
-  rw [e]
+theorem base2_parts {f : Nat → Bool} (h : base2 f = true) : f 0 = true ∧ f 1 = true := SporSch.Pf.band_t h
 
 theorem sq_pt {k p : Nat} (hk : k < 3840) (hp : p < 1408) :
     ((el k * el k) ⟨p, hp⟩).val = ev k (ev k p) := by
@@ -86,10 +75,10 @@ theorem repK_parts {c : Nat} (h : repK RK RT RW c = true) : RK c < 3840 ∧ RT c
     lettersOK (RW.getD c []) = true ∧
       pc (WK (RW.getD c [])) (tgtK (RT c)) = pc (elK (RK c)) (WK (RW.getD c [])) := by
   unfold repK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, d⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, d⟩ := SporSch.Pf.band_t h
   exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b, c, Nat.eq_of_beq_eq_true d⟩
 
 section Card
@@ -143,9 +132,9 @@ theorem invK_iff {k : Nat} (hk : k < 3840) : invK k = true ↔ el k * el k = 1 �
   constructor
   · intro h
     unfold invK at h
-    obtain ⟨h1, h2⟩ := mkA h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
     obtain ⟨b0, b1⟩ := base2_parts h2
-    refine ⟨?_, fun e => bIf_ne_zero h1 (el_inj hk (by norm_num) (e.trans el_zero.symm))⟩
+    refine ⟨?_, fun e => Cent3.bIf_ne_zero h1 (el_inj hk (by norm_num) (e.trans el_zero.symm))⟩
     rw [← el_zero]
     refine eq_el hK (mul_mem (el_mem hk) (el_mem hk)) (by norm_num) ?_ ?_
     · rw [sq_pt hk, ev_zero (by norm_num)]
@@ -162,7 +151,7 @@ theorem invK_iff {k : Nat} (hk : k < 3840) : invK k = true ↔ el k * el k = 1 �
     unfold invK
     have e0 := hp 0 (by norm_num)
     have e1 := hp 1 (by norm_num)
-    refine bAnd_true (bIf_of_ne_zero hk0) (bAnd_true ?_ ?_)
+    refine oBandI (Cent3.bIf_of_ne_zero hk0) (oBandI ?_ ?_)
     · simp only [e0, Nat.beq_refl]
     · simp only [e1, Nat.beq_refl]
 
@@ -170,7 +159,7 @@ theorem row_zero {k : Nat} (hk : k < 3840) (h0 : R k = 0) : ¬ (el k * el k = 1 
   intro hi
   have h := allN_spec ch441875_rows k hk
   unfold rowK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   rw [h0, (invK_iff hK hk).2 hi] at h
   exact Bool.false_ne_true h
 
@@ -179,11 +168,11 @@ theorem row_conj {k : Nat} (hk : k < 3840) (h0 : R k ≠ 0) :
   have h := allN_spec ch441875_rows k hk
   unfold rowK at h
   have e0 : Nat.beq (R k) 0 = false := Bool.eq_false_iff.2 fun h' => h0 (Nat.eq_of_beq_eq_true h')
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   rw [e0] at h
-  obtain ⟨-, h⟩ := mkA h
-  obtain ⟨hc, h⟩ := mkA h
-  obtain ⟨hc', h⟩ := mkA h
+  obtain ⟨-, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hc, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hc', h⟩ := SporSch.Pf.band_t h
   obtain ⟨b0, b1⟩ := base2_parts h
   have hc15 : (R k - 1) % 16 < 15 := Nat.blt_eq.mp hc
   have hc1 : (R k - 1) / 16 < 3840 := Nat.blt_eq.mp hc'
@@ -252,14 +241,14 @@ theorem vH_inv (t : Fin 5) : ((vH t : ↥P1408) : Equiv.Perm (Fin 1408)) *
     (vH t : ↥P1408) = 1 ∧ ((vH t : ↥P1408) : Equiv.Perm (Fin 1408)) ≠ 1 := by
   have h := allN_spec ch441875_tgt t.val t.isLt
   unfold tgtInvK invX at h
-  simp only [strictB_app] at h
-  obtain ⟨h1, h2⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   have hr := repC_tgt t.isLt
   have e : (⟨t.val, t.isLt⟩ : Fin 5) = t := rfl
   rw [e] at hr
   refine ⟨eq_of_repC (repC_pc hr hr) ?_, fun e1 => ?_⟩
   · rw [Nat.eq_of_beq_eq_true h1]
-    exact Tr2.repC_idK
+    exact Cent3.repC_idK
   · have hp : pt (tgtK t) 0 = 0 := by
       rw [repC_pt hr (by norm_num : 0 < 1408), e1]
       rfl

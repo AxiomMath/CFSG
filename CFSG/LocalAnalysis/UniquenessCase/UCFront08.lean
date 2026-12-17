@@ -158,3 +158,195 @@ variable {G : Type} [Group G] [Finite G]
       A₁ ∈ uniqueSet D.M ∧ A₂ ∈ uniqueSet D.M
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.F08
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UC410
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+public lemma mem_centOverO2_iff_uc410 {X L : Subgroup G} {x : G} :
+    x ∈ F08.CentOverO2 X L ↔ x ∈ X ∧ ∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ CFSG.Open.pCoreOf 2 L := by
+  let Q := CFSG.Open.pCoreOf 2 L
+  have hQL : Q ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
+  have norm_of_pred : ∀ y : G, (y ∈ X ∧ ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ Q) →
+      y ∈ Subgroup.normalizer (L : Set G) := by
+    intro y hy
+    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
+    apply Subgroup.eq_of_le_of_card_ge
+    · rw [Subgroup.map_le_iff_le_comap]
+      intro l hl
+      rw [Subgroup.mem_comap]
+      change y * l * y⁻¹ ∈ L
+      have hmem : y * l * y⁻¹ = (y * l * y⁻¹ * l⁻¹) * l := by group
+      rw [hmem]
+      exact L.mul_mem (hQL (hy.2 l hl)) hl
+    · rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]
+  unfold F08.CentOverO2
+  constructor
+  · intro hx
+    change x ∈ Subgroup.closure {y : G | y ∈ X ∧ ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ Q} at hx
+    induction hx using Subgroup.closure_induction with
+    | mem y hy => exact hy
+    | one => exact ⟨X.one_mem, fun l _ => by simp⟩
+    | mul a b _ _ ha hb =>
+      refine ⟨X.mul_mem ha.1 hb.1, fun l hl => ?_⟩
+      have haQ : a ∈ Subgroup.normalizer (Q : Set G) :=
+        (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L) (norm_of_pred a ha)
+      have h1 : a * (b * l * b⁻¹ * l⁻¹) * a⁻¹ ∈ Q :=
+        (Subgroup.mem_normalizer_iff.1 haQ (b * l * b⁻¹ * l⁻¹)).1 (hb.2 l hl)
+      have h2 : a * l * a⁻¹ * l⁻¹ ∈ Q := ha.2 l hl
+      have hmem := Q.mul_mem h1 h2
+      convert hmem using 1
+      group
+    | inv a _ ha =>
+      refine ⟨X.inv_mem ha.1, fun l hl => ?_⟩
+      have haQ : a ∈ Subgroup.normalizer (Q : Set G) :=
+        (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L) (norm_of_pred a ha)
+      have hq : l * a * l⁻¹ * a⁻¹ ∈ Q := by
+        rw [show l * a * l⁻¹ * a⁻¹ = (a * l * a⁻¹ * l⁻¹)⁻¹ by group]
+        exact Q.inv_mem (ha.2 l hl)
+      have hmem := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ haQ)
+        (l * a * l⁻¹ * a⁻¹)).1 hq
+      convert hmem using 1
+      group
+  · rintro ⟨hxX, hxL⟩
+    exact Subgroup.subset_closure ⟨hxX, hxL⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UC410
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
+
+public theorem k89m2_card_of_IsA6Z3 {Y : Type} [Group Y] (h : IsA6Z3 Y) : Nat.card Y = 1080 := by
+  obtain ⟨-, hz, e⟩ := h
+  have hq : Nat.card (Y ⧸ Subgroup.center Y) = 360 := by
+    obtain ⟨e⟩ := e
+    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
+    norm_num
+  have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y)
+  rw [hq, hz] at hcard
+  omega
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
+open scoped commutatorElement
+
+public theorem k891ybarqs_derInf8_le {G : Type} [Group G] [Finite G] (X : Subgroup G) :
+    DerInf8 X ≤ X := by
+  rw [show DerInf8 X = (CFSG.perfectResidual ↥X).map X.subtype from rfl]
+  exact Subgroup.map_subtype_le _
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
+
+public theorem k891hnorm_derInf8_le {G : Type} [Group G] (Y : Subgroup G) : DerInf8 Y ≤ Y := by
+  unfold DerInf8
+  exact Subgroup.map_subtype_le _
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+open CFSG.Open
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Blueprint (LieModel)
+open scoped Pointwise commutatorElement
+
+public theorem list880_of_isAlt_six {X : Type} [Group X] (h : IsAlt X 6) : F08.List880 X := by
+  unfold F08.List880
+  tauto
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+open CFSG.Open
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Blueprint (LieModel)
+open scoped Pointwise commutatorElement
+
+public theorem list880_of_isA7Z3 {X : Type} [Group X] (h : F08.IsA7Z3 X) : F08.List880 X := by
+  unfold F08.List880
+  tauto
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+open CFSG.Open
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Blueprint (LieModel)
+open scoped Pointwise commutatorElement
+
+public theorem list880_of_isA6Z3 {X : Type} [Group X] (h : F08.IsA6Z3 X) : F08.List880 X := by
+  unfold F08.List880
+  tauto
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+open CFSG.Open
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Blueprint (LieModel)
+open scoped Pointwise commutatorElement
+
+public theorem list880_of_isAlt_seven {X : Type} [Group X] (h : IsAlt X 7) : F08.List880 X := by
+  unfold F08.List880
+  tauto
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+open CFSG.Open
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Blueprint (LieModel)
+open scoped Pointwise commutatorElement
+
+public theorem list880_of_isAlt_eight {X : Type} [Group X] (h : IsAlt X 8) : F08.List880 X := by
+  unfold F08.List880
+  tauto
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.R8105
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem kOf8103_le (L B : Subgroup G) : F08.KOf8103 L B ≤ L := by
+  unfold F08.KOf8103 F08.DerInf8
+  exact (Subgroup.map_subtype_le _).trans inf_le_left
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.R8105
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourteenEight
+open Subgroup
+open CFSG.Open
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+public theorem centOverO2_le_normalizer (X L : Subgroup G) :
+    F08.CentOverO2 X L ≤ normalizer (L : Set G) := by
+  intro x hx
+  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
+  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
+  · rw [Subgroup.map_le_iff_le_comap]
+    intro l hl
+    rw [Subgroup.mem_comap]
+    have hmem := L.mul_mem
+      (CFSG.LieType.BorelTits.pCoreOf_le 2 L ((UC410.mem_centOverO2_iff_uc410.mp hx).2 l hl)) hl
+    simpa [MulAut.conj_apply, mul_assoc] using hmem
+  · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourteenEight

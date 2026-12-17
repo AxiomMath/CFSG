@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item189Glue
 import CFSG.RankThree.PartTwo.Sec18.Tools
 import CFSG.RankThree.PartTwo.Sec20.OneBasics
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 
@@ -46,34 +49,9 @@ theorem le_normalizer_omegaOneTwo189 (S : Subgroup G) :
   have he : s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x := by group
   rwa [he] at h
 
-theorem mem_normalizer_inf189 {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hX hY ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hX x, hY x]
-
 section Helpers
 
 variable {Y : Type*} [Group Y]
-
-theorem mem_normalizer_zpowers189 {a g : Y} (h1 : g * a * g⁻¹ ∈ Subgroup.zpowers a)
-    (h2 : g⁻¹ * a * g ∈ Subgroup.zpowers a) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers a : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ h1 n
-  · intro hh
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have he : h = (g⁻¹ * a * g⁻¹⁻¹) ^ n := by
-      rw [conj_zpow, hn]
-      group
-    rw [he, inv_inv]
-    exact Subgroup.zpow_mem _ h2 n
 
 theorem mem_normalizer_of_mem_centralizer189 {X Z : Subgroup Y} {g : Y} (hXZ : X ≤ Z)
     (hg : g ∈ Subgroup.centralizer (Z : Set Y)) :
@@ -123,7 +101,7 @@ theorem isSylowOf_rOmega189 (h186 : Item186H) {A M H : Subgroup G} {c : G}
   have hSR : s189 M H ≤ Subgroup.normalizer (rOmega189 M H c : Set G) := fun s hs =>
     Subgroup.inf_normalizer_le_normalizer_sup _ _
       ⟨le_normalizer_omegaOneTwo189 _ hs,
-        mem_normalizer_inf189 (Subgroup.le_normalizer hs) (hSθ hs)⟩
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSθ hs)⟩
   have hN : s189 M H ⊔ theta189 M H c ≤
       Subgroup.normalizer ((rOmega189 M H c ⊔ theta189 M H c : Subgroup G) : Set G) :=
     sup_le (fun s hs => Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hSR hs, hSθ hs⟩)
@@ -172,7 +150,7 @@ theorem mem_n189_of_mem_normalizer_omegaAlpha189 (h186 : Item186H) (h187 : Item1
       (((rOmega189 M H c ⊔ theta189 M H c).subgroupOf (sk189 M H c) : Subgroup _) : Set _) := by
     rw [← hpre, ← Subgroup.comap_normalizer_eq_of_surjective _ (QuotientGroup.mk'_surjective _)]
     exact hx
-  have hxG := Sec20.mem_normalizer_of_mem_normalizer_subgroupOf hYSK hxN
+  have hxG := OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hYSK hxN
   obtain ⟨n, hn, m, hm, hnm⟩ := exists_mul_of_isSylowOf (isSylowOf_rOmega189 h186 h h7)
     (Subgroup.zpowers_le.mpr hxG) (Subgroup.mem_zpowers _)
   rw [hnm]

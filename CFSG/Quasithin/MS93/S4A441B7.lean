@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A44Nabla
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -29,7 +30,7 @@ theorem mem_nablaSet_of_conj (hC : CentHyp (puAmalgam h.le))
   have hb0 := h.critDist_pos
   have hd : (puAmalgam h.le).treeGraph.dist α α' = critDist (puAmalgam h.le) := hc.2.1
   obtain ⟨k, hk⟩ := ms21_v _ h20
-  obtain ⟨ρ, hρc, hρα⟩ := exists_isCritical_back _ h20 hb0 hV hc (k - 1) (by omega)
+  obtain ⟨ρ, hρc, hρα⟩ := iter_v _ h20 hb0 hV hc (k - 1) (by omega)
   rw [show critDist (puAmalgam h.le) - 2 * (k - 1) = 2 by omega] at hρc
   have hγc := ms22_iii _ h20 hb0 hC hρc
   have hγα : (puAmalgam h.le).treeGraph.dist (geo (puAmalgam h.le) α α' 2) α = 2 := by
@@ -67,7 +68,7 @@ theorem commutator_zm_qv_le_of_le_bloc (hb : 2 < critDist (puAmalgam h.le))
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, hφ⟩
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hμM : IsMVtx _ μ := by
     rcases isMVtx_of_dist_le_two h hα hdμ.le with hM | hadj
     · exact hM
@@ -103,7 +104,7 @@ theorem commutator_zm_qv_le_of_le_bloc (hb : 2 < critDist (puAmalgam h.le))
       obtain ⟨g, hg⟩ := exists_eq_smul_baseA _ hα
       obtain ⟨g', hg'⟩ := exists_eq_smul_baseA _ hμM
       have hgμ : (g' * g⁻¹) • α = μ := by rw [hg, smul_smul, inv_mul_cancel_right, hg']
-      have : Finite ↥(stab (puAmalgam h.le) α) := finite_stab h hα
+      have : Finite ↥(stab (puAmalgam h.le) α) := S310.finite_stab_of_isMVtx h hα
       have : Finite ↥(Qv (puAmalgam h.le) α) :=
         Finite.of_injective _ (Subgroup.inclusion_injective (qv_le_stab _ α))
       refine Subgroup.eq_of_le_of_card_ge h1 ?_

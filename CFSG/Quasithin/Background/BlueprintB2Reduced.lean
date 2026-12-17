@@ -89,7 +89,7 @@ theorem isPrimeReduced_le_centerTorsion_pCore {p : ℕ} {V : Subgroup E}
   rw [mem_centerTorsion_iff]
   refine ⟨le_pCore_of_isPrimeReduced hV hv, fun k hk => ?_, ?_⟩
   · exact (Subgroup.mem_centralizer_iff.mp (pCore_le_centralizer_of_isPrimeReduced hV hk) v hv).symm
-  · exact (isElementaryAbelian_iff.mp hV.isElementaryAbelian).2 v hv
+  · exact (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hV.isElementaryAbelian).2 v hv
 
 theorem isPrimeReduced_bot (p : ℕ) : IsPrimeReduced p (⊥ : Subgroup E) := by
   refine (isPrimeReduced_iff_forall p).mpr ⟨Subgroup.normal_bot, isElementaryAbelian_bot p, ?_⟩

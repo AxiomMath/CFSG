@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec8.HeringD4KF83
 import CFSG.Models.PGLSimple
 import CFSG.HardMathSupport.Lang.E27Lie.TrialityTwo
 public import CFSG.RankThree.PartTwo.Sec8.Hering88EClass
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,7 +73,7 @@ theorem classOne_g2 {G : Type} [Group G] [Finite G] {Y : Subgroup G} {c d : G}
     (E : Y ⧸ aschbacherSolvableCore 3 Y ≃* adjointGroup Tag.G2 K) :
     ClassOneDichotomy Y c d := by
   classical
-  have hK2 : ringChar K = 2 := Item8KFacts3.ringChar_eq_two_of_card hK
+  have hK2 : ringChar K = 2 := exc_ringChar_two hK
   have hK3 : ringChar K ≠ 3 := by rw [hK2]; decide
   have hK4 : 4 ≤ Nat.card K := by rw [hK]; norm_num
   have hZ : Subgroup.center (adjointGroup Tag.G2 K) = ⊥ := center_adjointGroup_eq_bot
@@ -141,7 +142,7 @@ theorem classOne_d4 {G : Type} [Group G] [Finite G] {Y : Subgroup G} {c d : G}
     ClassOneDichotomy Y c d := by
   classical
   have hK3 : Nat.card K = 2 ^ (3 * 1) := by rw [hK]; norm_num
-  have hK2 : ringChar K = 2 := Item8KFacts3.ringChar_eq_two_of_card hK3
+  have hK2 : ringChar K = 2 := exc_ringChar_two hK3
   have hZ : Subgroup.center (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     exceptional_fixed_center_trivial TwistTag.D4 K σ
   have hα3 : (KFacts.inducedAutHom Y E ⟨c, hcN⟩) ^ 3 = 1 :=
@@ -157,10 +158,10 @@ theorem classOne_d4 {G : Type} [Group G] [Finite G] {Y : Subgroup G} {c d : G}
           ∀ z, z ∈ (KFacts.trialityG2Incl σ hK2).range ↔ φ z = z := by
       rcases hβ with hβ | hβ
       · refine ⟨fieldActor σ σ, ?_, fun z => KFacts.mem_range_trialityG2Incl_iff σ hK2 z⟩
-        rw [hE₁, Hering88F.inducedAutHom_trans_mulAut, hβ]
+        rw [hE₁, Item83Proof.inducedAutHom_trans, hβ]
         group
       · refine ⟨(fieldActor σ σ)⁻¹, ?_, fun z => ?_⟩
-        · rw [hE₁, Hering88F.inducedAutHom_trans_mulAut, hβ]
+        · rw [hE₁, Item83Proof.inducedAutHom_trans, hβ]
           group
         · rw [KFacts.mem_range_trialityG2Incl_iff σ hK2 z, MulAut.inv_apply,
             MulEquiv.symm_apply_eq, eq_comm]

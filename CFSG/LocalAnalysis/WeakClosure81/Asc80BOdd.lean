@@ -14,6 +14,8 @@ import CFSG.Walter.TwoRank
 import CFSG.Models.Transport
 import CFSG.Models.Blueprint
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_15
 
 public section
 
@@ -54,7 +56,7 @@ theorem centralizer_subgroupOf_fstar_eq_bot {H A M : Subgroup G} (h : Asc80BSetu
       refine ⟨x.2, ?_⟩
       rw [Subgroup.mem_centralizer_iff]
       intro f hf
-      have hcomm := hx ⟨f, fstar_le_group H hf⟩ (by exact hf)
+      have hcomm := hx ⟨f, GF2Reps86.fstar_le H hf⟩ (by exact hf)
       exact congrArg (fun t : ↥H => (t : G)) hcomm
     · intro hx y hy
       have hxcent : (x : G) ∈ Subgroup.centralizer (Fstar H : Set G) :=
@@ -73,7 +75,7 @@ theorem false_of_seitzFour {P : ∀ (X : Type) [Group X], Prop}
     (hE4 : Nat.card E = 4) (hexc : ¬ (E ≤ Fstar H ∧ SeitzFourExc ↥(Fstar H))) : False := by
   let L : Subgroup ↥H := (Fstar H).subgroupOf H
   let E' : Subgroup ↥H := E.subgroupOf H
-  let eL : ↥L ≃* ↥(Fstar H) := Subgroup.subgroupOfEquivOfLe (fstar_le_group H)
+  let eL : ↥L ≃* ↥(Fstar H) := Subgroup.subgroupOfEquivOfLe (GF2Reps86.fstar_le H)
   have hEH : E ≤ H := hEA'.trans hA'H
   have : IsSimpleGroup ↥(Fstar H) := hs
   have hLs : IsSimpleGroup ↥L := eL.isSimpleGroup
@@ -90,7 +92,7 @@ theorem false_of_seitzFour {P : ∀ (X : Type) [Group X], Prop}
     (centralizer_subgroupOf_fstar_eq_bot h) (hE.subgroupOf H) hE'4 hexc'
   apply h.not_fstar_le
   intro f hf
-  have hfL : (⟨f, fstar_le_group H hf⟩ : ↥H) ∈ L := hf
+  have hfL : (⟨f, GF2Reps86.fstar_le H hf⟩ : ↥H) ∈ L := hf
   rw [← hgen] at hfL
   have hle : (⨆ e ∈ E', ⨆ (_ : e ≠ 1), L ⊓ centralizer ({e} : Set ↥H)) ≤ M.subgroupOf H := by
     refine iSup₂_le fun e heE => iSup_le fun he1 => ?_
@@ -108,7 +110,7 @@ theorem false_of_seitzFour {P : ∀ (X : Type) [Group X], Prop}
       refine lt_of_le_of_ne inf_le_left fun hCeq => he1 ?_
       have hmem : (e : G) ∈ H ⊓ centralizer (Fstar H : Set G) := by
         refine Subgroup.mem_inf.mpr ⟨e.2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
-        have hgC : g ∈ C := hCeq ▸ fstar_le_group H hg
+        have hgC : g ∈ C := hCeq ▸ GF2Reps86.fstar_le H hg
         exact (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hgC).2)
       rw [h.inf_centralizer, Subgroup.mem_bot] at hmem
       exact Subtype.ext hmem
@@ -325,7 +327,7 @@ theorem asc80ThmBCase_oddLieType_of_seitzFour
     Asc80ThmBCase fun X _ => CFSG.Models.OddLieType X := by
   intro G _ _ H A M hs hnab hP hAH hA hM
   by_cases h5 : CFSG.Models.LieModel ↥(Fstar H) .PSL 2 5 1
-  · obtain ⟨e5⟩ := CFSG.Quasithin.H13.Ch8310.a5_of_psl25
+  · obtain ⟨e5⟩ := QuasithinUnique.Setup.Family.alternating_five_of_model_five
       (h5.statedClassicalModel_of_ne_zero (by decide))
     exact asc80ThmBCase_alt H A M hs hnab ⟨5, le_rfl, ⟨e5⟩⟩ hAH hA hM
   by_cases h9 : CFSG.Models.LieModel ↥(Fstar H) .PSL 2 3 2
@@ -346,7 +348,7 @@ theorem asc80ThmBCase_oddLieType_of_seitzFour
   obtain ⟨A', hAA', hA'H, hA', hmax, -⟩ := h.exists_maximal
   have h4 : 4 ≤ Nat.card A' := by
     let L : Subgroup ↥H := (Fstar H).subgroupOf H
-    let eL : ↥L ≃* ↥(Fstar H) := Subgroup.subgroupOfEquivOfLe (fstar_le_group H)
+    let eL : ↥L ≃* ↥(Fstar H) := Subgroup.subgroupOfEquivOfLe (GF2Reps86.fstar_le H)
     have : IsSimpleGroup ↥(Fstar H) := hs
     have hLs : IsSimpleGroup ↥L := eL.isSimpleGroup
     have hLnab : ∃ a b : ↥L, a * b ≠ b * a := by
@@ -382,7 +384,7 @@ theorem asc80ThmBCase_oddLieType_of_seitzFour
     refine ⟨zpowers e ⊔ zpowers b, Subgroup.mem_sup_left (Subgroup.mem_zpowers e),
       sup_le (Subgroup.zpowers_le.mpr heA') (Subgroup.zpowers_le.mpr hbA'), ?_, ?_⟩
     · refine CFSG.LocalAnalysis.ComponentInitial.isElemAbelian_sup_zpowers
-        (Open.isElemAbelian_zpowers he2) hb2 ?_
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one he2) hb2 ?_
       rintro _ ⟨k, rfl⟩
       exact (Commute.zpow_left heb k).eq
     · exact CFSG.GH74.GLS.C3.Layer1.P89.card_klein he2 hb2 heb he1 hb1 (Ne.symm hbe)
@@ -401,7 +403,7 @@ theorem asc80ThmBCase_oddLieType_of_seitzFour
     obtain ⟨E, -, hEA', hE, hE4⟩ := hfour e heA' he1
     by_cases hexc : E ≤ Fstar H ∧ SeitzFourExc ↥(Fstar H)
     · have hHF : Fstar H = H := by
-        refine le_antisymm (fstar_le_group H) ?_
+        refine le_antisymm (GF2Reps86.fstar_le H) ?_
         exact h.eq_sup.le.trans (sup_le le_rfl fun x hx => hex x (hAA' hx))
       let eH : ↥(Fstar H) ≃* ↥H := MulEquiv.subgroupCongr hHF
       rcases hexc.2 with h5' | h7 | h9' | h3

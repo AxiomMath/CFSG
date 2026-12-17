@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GS79bSec5.FieldStandardColumnCoordinates
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -135,7 +136,7 @@ private theorem exists_eq_radSLHom_mul_of_mem_normalizer (ρ : SpecialLinearGrou
       y = radSLHom K i w * torSL K i l * levi K i B := by
   have hproj := mem_normalizer_map_of_ker_le (ker_le_ker_proj_of_le_center ρ hker) hy
   fin_cases i
-  · obtain ⟨h10, h20⟩ := col_zero_of_mem_normalizer three_ne_zero_of_charTwo
+  · obtain ⟨h10, h20⟩ := col_zero_of_mem_normalizer three_ne_zero_char_two
       (by simpa [projRad_zero] using hproj)
     obtain ⟨l, a, c, B, hy_eq⟩ := exists_eq_torSL_zero_mul h10 h20
     refine ⟨Multiplicative.ofAdd ![(l : K) ^ 3 * c, -((l : K) ^ 3 * a)], l, B, ?_⟩
@@ -145,7 +146,7 @@ private theorem exists_eq_radSLHom_mul_of_mem_normalizer (ρ : SpecialLinearGrou
       rw [hy_eq, torSL_zero_mul_unipU, levi_zero]
       simp [radSLHom, rowSLHom]
     simpa only [Fin.zero_eta] using hdecomp
-  · obtain ⟨h20, h21⟩ := row_two_of_mem_normalizer three_ne_zero_of_charTwo
+  · obtain ⟨h20, h21⟩ := row_two_of_mem_normalizer three_ne_zero_char_two
       (by simpa [projRad_one] using hproj)
     obtain ⟨l, b, c, B, hy_eq⟩ := exists_eq_torSL_one_mul h20 h21
     refine ⟨Multiplicative.ofAdd ![(l : K) ^ 3 * c, (l : K) ^ 3 * b], l, B, ?_⟩

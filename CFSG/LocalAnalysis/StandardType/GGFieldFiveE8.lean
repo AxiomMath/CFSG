@@ -71,7 +71,7 @@ theorem false_of_isFiveB {G : Type} [Group G] [Finite G] {ψ : E8Two →* G}
     (hL : IsComponentOf L (ψ.range ⊓ Subgroup.centralizer {x}))
     (hLmark : GGNbrClauseFiveMarking 5 x L) : False := by
   have : Finite E8Two := Finite.of_injective ψ hψ
-  rw [ExcNonsplit.range_inf_centralizer_eq_map_centralizer hψ hs] at hL
+  rw [jcore_range_inf_centralizer hψ hs] at hL
   have hLr : L ≤ ψ.range := hL.1.trans (by rintro _ ⟨u, -, rfl⟩; exact ⟨u, rfl⟩)
   have hQ : IsComponentOf (L.comap ψ) (Subgroup.centralizer {s}) := by
     refine (isComponentOf_map_iff hψ).mp ?_
@@ -148,7 +148,7 @@ theorem exists_of_plane (h5 : E8TwoFiveCentInput) (hpl : E8TwoFivePlaneCentInput
     rintro rfl
     exact hy'1 (eq_of_mem_ggConjPairs hψ hZ hyy' (one_mem _))
   have hy'5 : y' ^ 5 = 1 := hAel.2 y' hy'A
-  have hCy := ExcNonsplit.range_inf_centralizer_eq_map_centralizer hψ hyy'
+  have hCy := jcore_range_inf_centralizer hψ hyy'
   have hJC : J ≤ (Subgroup.centralizer {y'}).map ψ := by
     rw [← hCy]
     exact le_inf hJr (hJD.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hyD)))

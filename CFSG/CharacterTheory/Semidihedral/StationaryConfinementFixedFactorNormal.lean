@@ -3,6 +3,10 @@ module
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementFixedFactorData
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementFixedFactorCycling
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementInverted
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,20 +15,6 @@ namespace CFSG.Semidihedral.StationaryConfinement
 open CFSG.Open CFSG.Semidihedral.ActualSimpleLayerLocalPackage
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_commutator_self {R : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (R : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅R, R⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  rw [Subgroup.map_commutator, hg]
-
-omit [Finite G] in
-theorem commutator_self_le (R : Subgroup G) : ⁅R, R⁆ ≤ R := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)
 
 theorem mem_normalizer_closure_pair {t s d : G} (hdt : d * t * d⁻¹ = t)
     (hds : d * s * d⁻¹ ∈ Subgroup.closure ({t, s} : Set G)) :
@@ -97,14 +87,14 @@ theorem fixed_factor_product_normal [Group.IsPerfect G]
     intro y hy
     have hyB : y ∈ W ⊔ A₀ := by
       rw [hBR]
-      exact ⟨commutator_self_le R hy, hRR hy⟩
-    obtain ⟨w', hw', a, ha, rfl⟩ := mem_sup_of_commute hWA hyB
+      exact ⟨sd_commutator_self_le R hy, hRR hy⟩
+    obtain ⟨w', hw', a, ha, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hWA hyB
     calc w' * a * w = w' * (w * a) := by rw [mul_assoc, ← hWA w hw a ha]
       _ = w * (w' * a) := by rw [← mul_assoc, hWab w' hw' w hw, mul_assoc]
   have hXn : M ≤ Subgroup.normalizer (X : Set G) := by
     intro g hg
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hRn hg, normalizer_le_normalizer_centralizer' _ (mem_normalizer_commutator_self (hRn hg))⟩
+      ⟨hRn hg, normalizer_le_centralizer_normalizer _ (elemMod_normalizer_comm (hRn hg))⟩
   have hdt : d * t = t * d := Subgroup.mem_centralizer_singleton_iff.mp hdC
   have hdM : d ∈ M := by
     apply mem_normalizer_closure_pair

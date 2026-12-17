@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RUD8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Aut
 import CFSG.ClassicalGroups.Unitary.Simple
+import Certificates.Kernel.U43Rho.Glue
+import CFSG.Shared.ClassicalGroups.Unitary.Simple_2
 
 public section
 
@@ -14,15 +16,8 @@ open Subgroup CFSG.Monster.B.Co2 CFSG.EvenSporadicStandard.M24Std.CU43
   CFSG.Sporadic.SmallOddCore
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
-private theorem isSimpleGroup_X₀ : IsSimpleGroup CFSG.LieType.Multipliers.U43.X₀ := by
-  have h := CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU
-    CFSG.LieType.Multipliers.U43.F9 3 1
-    (by rw [Nat.card_eq_fintype_card, CFSG.LieType.Multipliers.U43.F9.card_eq]; norm_num) 4
-    (by norm_num) (by simp)
-  rwa [pow_one] at h
-
 theorem isSimpleGroup_P : IsSimpleGroup ↥P := by
-  have := isSimpleGroup_X₀
+  have := TwoFi22.DS81.isSimpleGroup_X₀
   exact MulEquiv.isSimpleGroup psiEquiv.symm
 
 theorem index_P_U43Ext : (P.subgroupOf U43Ext).index = 2 := by
@@ -47,7 +42,7 @@ theorem index_P_U43Ext : (P.subgroupOf U43Ext).index = 2 := by
     · exact absurd hP hb
     · have : ((b * ⟨rhoPerm, rho_mem_U43Ext⟩ : ↥U43Ext) : Equiv.Perm (Fin 820)) = g := by
         show (b : Equiv.Perm (Fin 820)) * rhoPerm = g
-        rw [hbg, mul_assoc, rho_sq, mul_one]
+        rw [hbg, mul_assoc, CertificateChecks.KernelU43Rho.rho_sq_K, mul_one]
       show ((b * ⟨rhoPerm, rho_mem_U43Ext⟩ : ↥U43Ext) : Equiv.Perm (Fin 820)) ∈ P
       rw [this]
       exact hg
@@ -130,7 +125,7 @@ theorem closure_odd_eq : Subgroup.closure {x : ↥U43Ext | Odd (orderOf x)} = P.
       have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
       rw [this]
       exact Subgroup.inv_mem _ ha
-  let eP : ↥(P.subgroupOf U43Ext) ≃* ↥P := Subgroup.subgroupOfEquivOfLe P_le_U43Ext
+  let eP : ↥(P.subgroupOf U43Ext) ≃* ↥P := Subgroup.subgroupOfEquivOfLe TS8J.P_le_U43Ext
   have : IsSimpleGroup ↥(P.subgroupOf U43Ext) := MulEquiv.isSimpleGroup eP
   have hnorm : (T.subgroupOf (P.subgroupOf U43Ext)).Normal := by
     have := hTn
@@ -184,22 +179,22 @@ theorem P_char (α : MulAut ↥U43Ext) {x : ↥U43Ext} (hx : (x : Equiv.Perm (Fi
   exact Subgroup.mem_subgroupOf.1 (key x hxm)
 
 @[expose] noncomputable def resP (α : MulAut ↥U43Ext) : MulAut ↥P where
-  toFun p := ⟨((α ⟨p, P_le_U43Ext p.2⟩ : ↥U43Ext) : Equiv.Perm (Fin 820)), P_char α p.2⟩
-  invFun p := ⟨((α.symm ⟨p, P_le_U43Ext p.2⟩ : ↥U43Ext) : Equiv.Perm (Fin 820)),
+  toFun p := ⟨((α ⟨p, TS8J.P_le_U43Ext p.2⟩ : ↥U43Ext) : Equiv.Perm (Fin 820)), P_char α p.2⟩
+  invFun p := ⟨((α.symm ⟨p, TS8J.P_le_U43Ext p.2⟩ : ↥U43Ext) : Equiv.Perm (Fin 820)),
     P_char α.symm p.2⟩
   left_inv p := by
     apply Subtype.ext
     simp only [Subtype.coe_eta]
-    exact congrArg Subtype.val (α.symm_apply_apply ⟨p, P_le_U43Ext p.2⟩)
+    exact congrArg Subtype.val (α.symm_apply_apply ⟨p, TS8J.P_le_U43Ext p.2⟩)
   right_inv p := by
     apply Subtype.ext
     simp only [Subtype.coe_eta]
-    exact congrArg Subtype.val (α.apply_symm_apply ⟨p, P_le_U43Ext p.2⟩)
+    exact congrArg Subtype.val (α.apply_symm_apply ⟨p, TS8J.P_le_U43Ext p.2⟩)
   map_mul' p q := by
     apply Subtype.ext
-    show ((α ⟨(p * q : ↥P).1, P_le_U43Ext (p * q).2⟩ : ↥U43Ext) : Equiv.Perm (Fin 820)) = _
-    have e : (⟨(p * q : ↥P).1, P_le_U43Ext (p * q).2⟩ : ↥U43Ext) =
-        ⟨p.1, P_le_U43Ext p.2⟩ * ⟨q.1, P_le_U43Ext q.2⟩ := rfl
+    show ((α ⟨(p * q : ↥P).1, TS8J.P_le_U43Ext (p * q).2⟩ : ↥U43Ext) : Equiv.Perm (Fin 820)) = _
+    have e : (⟨(p * q : ↥P).1, TS8J.P_le_U43Ext (p * q).2⟩ : ↥U43Ext) =
+        ⟨p.1, TS8J.P_le_U43Ext p.2⟩ * ⟨q.1, TS8J.P_le_U43Ext q.2⟩ := rfl
     rw [e, map_mul]
     rfl
 
@@ -222,7 +217,7 @@ theorem aut_induced (α : MulAut ↥U43Ext) :
         p * ((r * (k : Equiv.Perm (Fin 820)) * r⁻¹)⁻¹ *
           ((α k : ↥U43Ext) : Equiv.Perm (Fin 820))) := by
       intro p hp
-      set q : ↥U43Ext := α.symm ⟨p, P_le_U43Ext hp⟩ with hq
+      set q : ↥U43Ext := α.symm ⟨p, TS8J.P_le_U43Ext hp⟩ with hq
       have hqP : (q : Equiv.Perm (Fin 820)) ∈ P := P_char α.symm hp
       have hαq : ((α q : ↥U43Ext) : Equiv.Perm (Fin 820)) = p := by
         rw [hq, α.apply_symm_apply]
@@ -267,6 +262,6 @@ theorem autModel_U43Ext : CFSG.Sporadic.SmallOddCore.AutModel U43Ext U43ExtStar 
     obtain ⟨r, hr, h⟩ := aut_induced α
     exact ⟨r, hr, h⟩
   inj := fun _ hx hc => inj_of_comm (U43ExtStar_le_R hx)
-    (fun p hp => hc p (P_le_U43Ext hp))
+    (fun p hp => hc p (TS8J.P_le_U43Ext hp))
 
 end CFSG.EvenSporadicStandard.Fin76b.U16

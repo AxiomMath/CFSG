@@ -20,7 +20,7 @@ theorem a_stab_irr (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut V)} (hA
   have hperf : Group.IsPerfect ↥L := ⟨hL.1⟩
   have hE : oTwoUpper L = L := B1Red.oTwoUpper_eq_of_perfect hperf
   have hCF : AllTwoChiefFactorsCentral L := B1Red.allTwoChiefFactorsCentral_of_quasisimple hL
-  have h1 := B1_5_3 hV hA hE hLA hCF b hb I hI
+  have h1 := B7_2_2 hV hA hE hLA hCF b hb I hI
   have h2 : b w ∈ I.map b.toMonoidHom := Subgroup.mem_map_of_mem _ hw
   rwa [h1] at h2
 
@@ -59,33 +59,28 @@ theorem commSub_ne_bot_of_irr {A L : Subgroup (MulAut V)} (hLA : ⁅L, A⁆ = L)
   exact lt_irrefl _ hlt
 
 omit [Finite V] in
-theorem conj_mem_centSec {W U : Subgroup V} {h g : MulAut V} (hhW : h ∈ stabSub W)
-    (hhU : h ∈ stabSub U) (hg : g ∈ centSec W U) : h * g * h⁻¹ ∈ centSec W U :=
-  CFSG.Quasithin.StabLat.conj_mem_centSec hhW hhU hg
-
-omit [Finite V] in
 theorem sec_triv_imp_triv {A L : Subgroup (MulAut V)} (hL : CFSG.Open.IsQuasisimple ↥L)
     (hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L) {W : Subgroup V}
     (hW : W ∈ IrrPlus L (⊤ : Subgroup V)) (hWA : ∀ b ∈ A, ∀ w ∈ W, b w ∈ W) {a : MulAut V}
     (ha : a ∈ A) (hsec : ∀ w ∈ W, a w * w⁻¹ ∈ fixV L) : ∀ w ∈ W, a w = w := by
   obtain ⟨hinv, hcomm, hlt, -⟩ := mem_irrPlus_top_iff.1 hW
-  have hLW : L ≤ stabSub W := B1.le_stabSub_of_invariant hinv
-  have hLU : L ≤ stabSub (fixV L) := B1.le_stabSub_of_invariant (isInv_fixV L)
-  have haW : a ∈ stabSub W := B1.le_stabSub_of_invariant hWA ha
+  have hLW : L ≤ stabSub W := le_stabSub_of_forall hinv
+  have hLU : L ≤ stabSub (fixV L) := le_stabSub_of_forall (isInv_fixV L)
+  have haW : a ∈ stabSub W := le_stabSub_of_forall hWA ha
   have haTr : a ∈ centSec W (fixV L) := ⟨haW, hsec⟩
   have ha'Tr : a⁻¹ ∈ centSec W (fixV L) := (centSec W (fixV L)).inv_mem haTr
   have hc : ∀ l ∈ L, a * l * a⁻¹ * l⁻¹ ∈ L ⊓ centSec W (fixV L) := by
     intro l hl
     refine ⟨L.mul_mem (hAn a ha l hl) (L.inv_mem hl), ?_⟩
     have h1 : l * a⁻¹ * l⁻¹ ∈ centSec W (fixV L) :=
-      conj_mem_centSec (hLW hl) (hLU hl) ha'Tr
+      n1_conj_mem_centSec (hLW hl) (hLU hl) ha'Tr
     have h2 := (centSec W (fixV L)).mul_mem haTr h1
     simpa [mul_assoc] using h2
   set L₁ : Subgroup ↥L := (centSec W (fixV L)).subgroupOf L with hL₁
   have : L₁.Normal := by
     refine ⟨fun x hx g => ?_⟩
     rw [hL₁, Subgroup.mem_subgroupOf] at hx ⊢
-    have := conj_mem_centSec (h := (g : MulAut V)) (hLW g.2) (hLU g.2) hx
+    have := n1_conj_mem_centSec (h := (g : MulAut V)) (hLW g.2) (hLU g.2) hx
     simpa using this
   have hL₁ne : L₁ ≠ ⊤ := by
     intro htop
@@ -237,7 +232,7 @@ theorem prodHom_mem_fix (U : Subgroup V) (hind : W₁ ⊓ W₂ ≤ U) {A : Subgr
   have hAY : ∀ a ∈ A, ∀ y ∈ W₁ ⊔ W₂, a y ∈ W₁ ⊔ W₂ := isInv_sup hA₁ hA₂
   have hfix : ∀ a ∈ A, a ((w₁ : V) * w₂) = (w₁ : V) * w₂ := by
     intro a ha
-    have h1 := mem_fixV_autSub.1 hy a ha (B1.le_stabSub_of_invariant hAY ha)
+    have h1 := mem_fixV_autSub.1 hy a ha (le_stabSub_of_forall hAY ha)
     rwa [coe_sumHom] at h1
   refine ⟨?_, ?_⟩
   · refine mk_mem_fixV_autQuot.2 fun g hg _ => ?_
@@ -256,7 +251,7 @@ theorem card_fixY_le (U : Subgroup V) (hind : W₁ ⊓ W₂ ≤ U) {A : Subgroup
     Nat.card ↥(fixV (autSub A (W₁ ⊔ W₂))) ≤
       Nat.card ↥(fixV (autSec A W₁ U)) * Nat.card ↥(fixV (autSec A W₂ U)) *
         Nat.card ↥(prodHom U hind).ker := by
-  have h1 := B1More.card_map_mul_card_inf_ker (fixV (autSub A (W₁ ⊔ W₂))) (prodHom U hind)
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (fixV (autSub A (W₁ ⊔ W₂))) (prodHom U hind)
   have h2 : (fixV (autSub A (W₁ ⊔ W₂))).map (prodHom U hind) ≤
       (fixV (autSec A W₁ U)).prod (fixV (autSec A W₂ U)) := by
     rintro _ ⟨y, hy, rfl⟩
@@ -274,7 +269,7 @@ omit [Finite V] in
 theorem card_Y_eq (U : Subgroup V) (hind : W₁ ⊓ W₂ ≤ U) :
     Nat.card ↥(W₁ ⊔ W₂) =
       Nat.card (Sec W₁ U) * Nat.card (Sec W₂ U) * Nat.card ↥(prodHom U hind).ker := by
-  have h1 := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥(W₁ ⊔ W₂)) (prodHom U hind)
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥(W₁ ⊔ W₂)) (prodHom U hind)
   have h2 : (⊤ : Subgroup ↥(W₁ ⊔ W₂)).map (prodHom U hind) = ⊤ :=
     Subgroup.map_top_of_surjective _ (prodHom_surjective U hind)
   rw [h2, top_inf_eq, Subgroup.card_top, Subgroup.card_top, Nat.card_prod] at h1
@@ -313,7 +308,7 @@ theorem false_of_two_sections (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (Mul
   have hA₂ := a_stab_irr hV hA hL hLA h₂
   have hind := inf_le_fixV_of_ne h₁ h₂ hne
   have hAY : ∀ a ∈ A, ∀ y ∈ W₁ ⊔ W₂, a y ∈ W₁ ⊔ W₂ := isInv_sup hA₁ hA₂
-  have hAst : A ≤ stabSub (W₁ ⊔ W₂) := B1.le_stabSub_of_invariant hAY
+  have hAst : A ≤ stabSub (W₁ ⊔ W₂) := le_stabSub_of_forall hAY
   have hnt : commSub (W₁ ⊔ W₂) A ≠ ⊥ := fun h =>
     commSub_ne_bot_of_irr hLA h₁ (eq_bot_iff.2 (h ▸ commSub_mono le_sup_left le_rfl))
   obtain ⟨hmin, -⟩ := B1_5_2 hV hA hAY hnt

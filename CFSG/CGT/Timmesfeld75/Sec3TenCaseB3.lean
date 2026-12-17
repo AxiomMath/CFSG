@@ -64,14 +64,14 @@ theorem Sec3.exists_a [Finite G] (hS : Sec3 T T₁) {n : ℕ} (hn : Odd n) (hn3 
   have hcard : Nat.card T = Nat.card (normIn T T₁) * 2 := hS.card_eq_two_mul_dihedral hn e
   have hL3 := hS.three_le_card_normIn hn hn3 hD'
   have hLg : normIn T (conjSubgroup g T₁) = conjSubgroup g (normIn T T₁) :=
-    normIn_conj_left_of_mem_normalizer hg T₁
+    normIn_conjSubgroup_of_mem_normalizer hg T₁
   have hL₂ : normIn (conjSubgroup g T₁) T = conjSubgroup g (normIn T₁ T) :=
     normIn_conj_right_of_mem_normalizer hg T₁
   have hcardg : Nat.card T = Nat.card (normIn T (conjSubgroup g T₁)) * 2 := by
-    rw [hLg, card_conjSubgroup]
+    rw [hLg, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact hcard
   have hcardg3 : 3 ≤ Nat.card (normIn T (conjSubgroup g T₁)) := by
-    rw [hLg, card_conjSubgroup]
+    rw [hLg, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact hL3
   obtain ⟨x₀, hx₀, l₀, hl₀, hx₀l₀⟩ := hgB
   have hne : normIn T (conjSubgroup g T₁) ≠ normIn T T₁ := by
@@ -114,7 +114,7 @@ theorem Sec3.exists_a [Finite G] (hS : Sec3 T T₁) {n : ℕ} (hn : Odd n) (hn3 
     have hpos : 0 < Nat.card T := Nat.card_pos
     rw [heq] at hcardg
     omega
-  obtain ⟨t₀, ht₀T, ht₀Lg⟩ := IsConcreteLE.not_le_iff_exists.1 hTnle
+  obtain ⟨t₀, ht₀T, ht₀Lg⟩ := not_le_iff_exists_mem_notMem.1 hTnle
   have ht₀M : t₀ ∉ cfgM T (conjSubgroup g T₁) := fun hM => ht₀Lg (by
     rw [← hS2.cfg.inf_cfgM]; exact ⟨ht₀T, hM⟩)
   obtain ⟨a, haL₂, hat₀⟩ := hS2.exists_mem_normIn₁_conj_eq ht₀T ht₀M huLg
@@ -160,7 +160,7 @@ theorem Sec3.exists_a [Finite G] (hS : Sec3 T T₁) {n : ℕ} (hn : Odd n) (hn3 
       have hcc : (t * t₀)⁻¹ * a⁻¹ = a⁻¹ * (t * t₀)⁻¹ :=
         (Commute.inv_inv (show Commute (t * t₀) a from hc)).eq
       have htl : t = (t * t₀) * t₀ := by
-        have : t₀ * t₀ = 1 := elemAbelian_mul_self hwc.1 ht₀T
+        have : t₀ * t₀ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hwc.1 ht₀T
         rw [mul_assoc, this, mul_one]
       have hcu : (t * t₀) * u = u * (t * t₀) := elemAbelian_mul_comm hwc.1 hltT (hLgT huLg)
       calc ⁅t, a⁆ = t * a * t⁻¹ * a⁻¹ := rfl
@@ -175,7 +175,7 @@ theorem Sec3.exists_a [Finite G] (hS : Sec3 T T₁) {n : ℕ} (hn : Odd n) (hn3 
     have hcard' : Nat.card (normIn T (conjSubgroup g T₁)) ≤ Nat.card (normIn T T₁) := by
       omega
     exact hne (Subgroup.eq_of_le_of_card_ge hle hcard').symm
-  obtain ⟨l, hlL, hlLg⟩ := IsConcreteLE.not_le_iff_exists.1 hLnle
+  obtain ⟨l, hlL, hlLg⟩ := not_le_iff_exists_mem_notMem.1 hLnle
   refine ⟨a, u, haL₂', ha1, huL, hvals, l, hlL, fun hal => hlLg ?_⟩
   exact (hS.isLElt_conj hg haL₂' ha1).cent l (normIn_le T T₁ hlL) hal
 

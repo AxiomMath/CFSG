@@ -21,6 +21,7 @@ public import Certificates.Certificate116
 public import Certificates.Certificate119
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,7 +36,7 @@ variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V
 
 omit [Finite K] in
 theorem ringChar_eq_two_of_card (hK : Nat.card K = 2) : ringChar K = 2 := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   exact ringChar.eq K 2
 
 omit [Finite K] [FiniteDimensional K V] in
@@ -54,7 +55,7 @@ theorem orth2_mem_supportedFixedDerived (hK : Nat.card K = 2) {p : ℕ} {x : V �
     (hx : OddOrderIsometry Q p x) (hp : p.Prime) (hp2 : p ≠ 2)
     (h6 : 6 ≤ finrank K (fixedSpace x)) {g : V ≃ₗ[K] V} (hg : g ∈ supportedBlock Q x (X - 1))
     (hgp : g ^ p = 1) : g ∈ supportedFixedDerived Q x := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   refine mem_supportedFixedDerived.mpr ⟨hg, ?_⟩
   have h1 : (restrictFixed Q x ⟨g, hg⟩) ^ p = 1 := by
     rw [← map_pow]
@@ -123,7 +124,7 @@ theorem orth2_fixes_fixedSpace {x : V ≃ₗ[K] V} (hx : OddOrderIsometry Q 3 x)
     (hGO : G ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hGx : G * x = x * G)
     (hcomm : ∀ f ∈ supportedFixedDerived Q x, G * f = f * G) :
     ∀ w ∈ fixedSpace x, G w = w := by
-  have := charP_two_of_card hK
+  have := charP_two_of_card_two' hK
   have hnexc : ¬ SmallFixedException (Q.comp (fixedSpace x).subtype) := by
     rintro (⟨h, -⟩ | ⟨⟨h, -⟩, -⟩) <;> omega
   have hGM : G ∈ isometryCentralizer Q x := by

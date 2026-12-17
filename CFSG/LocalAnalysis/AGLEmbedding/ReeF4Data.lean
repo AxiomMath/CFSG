@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorCenter
 public import CFSG.LocalAnalysis.AGLEmbedding.G28InSitu
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4DataAux
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -149,7 +150,7 @@ theorem stmtReeF4Data_of (hK : KFactReeF4Local) : StmtReeF4Data := by
     have hY₁H : Y₁ ≤ H := hY₁.trans hBH
     have hidx' : ((Y₁.subgroupOf H).map π).relIndex (((H ⊓ M).subgroupOf H).map π) ≤ 3 := by
       rw [← hBmap]
-      have hd := relIndex_map_dvd π (Subgroup.comap_mono hY₁ : Y₁.subgroupOf H ≤ B.subgroupOf H)
+      have hd := relIndex_map_dvd_of_le π (Subgroup.comap_mono hY₁ : Y₁.subgroupOf H ≤ B.subgroupOf H)
       have hrel : (Y₁.subgroupOf H).relIndex (B.subgroupOf H) = Y₁.relIndex B :=
         Subgroup.relIndex_subgroupOf hBH
       change ((Y₁.subgroupOf H).map π).relIndex ((B.subgroupOf H).map π) ∣

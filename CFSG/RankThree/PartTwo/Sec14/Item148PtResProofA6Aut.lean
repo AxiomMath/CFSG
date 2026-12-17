@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.RankThree.PartTwo.Sec14.Item148HJProofA6
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltSixAut
 import CFSG.Quasithin.SteinbergCBAlternatingAut
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -56,17 +58,13 @@ theorem pow_three_eq_one_of_commute_six {x g : Perm (Fin 6)} (hx3 : x ^ 3 = 1) (
   have : g ^ 3 = σ⁻¹ * (σ * g ^ 3 * σ⁻¹) * σ := by group
   rw [this, hg'3, mul_one, inv_mul_cancel]
 
-theorem card_perm_fin_six : Nat.card (Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem two_dvd_card_outer_six : 2 ∣ Nat.card (Outer (alternatingGroup (Fin 6))) := by
   have h1 : Nat.card (MulAut (alternatingGroup (Fin 6))) =
       Nat.card (Outer (alternatingGroup (Fin 6))) * 360 := by
     rw [← CatalogueSchreierAlternating.DegreeSix.inner_card]
     exact (inner (alternatingGroup (Fin 6))).card_eq_card_quotient_mul_card_subgroup
   have h2 : Nat.card (CFSG.Quasithin.SteinbergCB.conjPerm 6).range = 720 := by
-    rw [← card_perm_fin_six]
+    rw [← card_perm_six]
     exact Nat.card_congr (MonoidHom.ofInjective
       (CFSG.Quasithin.SteinbergCB.conjPerm_injective (n := 6) (by norm_num))).toEquiv.symm
   have : Finite (MulAut (alternatingGroup (Fin 6))) := MulEquiv.finite_left

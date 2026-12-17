@@ -30,14 +30,14 @@ theorem burnsideC137_isG2TwoBlockNatural {L : Subgroup G} (hB : IsG2Block L) :
   obtain ⟨hshort, -, -, α, hαs, hαk, β, hβs, hβk, hβ⟩ := id hB
   have hD := FFModel.zornQ_isActionModel ⁅quasithinG2 (ZMod 2), quasithinG2 (ZMod 2)⁆
     (Subgroup.commutator_le_self _)
-  have hLU : L ≤ normalizer (blockU L : Set G) := H13.U3.GC137.le_normalizer_blockU L
+  have hLU : L ≤ normalizer (blockU L : Set G) := C1GN.le_normalizer_blockU' L
   have hLZ : L ≤ normalizer (blockZ L : Set G) := by
     intro x hx
     rw [Subgroup.mem_normalizer_iff]
     intro y
     have h1 := Subgroup.mem_normalizer_iff.1 (hLU hx) y
     have h2 := Subgroup.mem_normalizer_iff.1
-      (burnsideC137_mem_normalizer_centralizer (L := L) (Subgroup.le_normalizer hx)) y
+      (mem_normalizer_centralizer_of_mem_normalizer (B := L) (Subgroup.le_normalizer hx)) y
     simp only [blockZ, Subgroup.mem_inf]
     rw [h1, h2]
   have hQU : ∀ x : ↥L, x ∈ CFSG.pCore 2 ↥L → (x : G) ∈ centralizer (blockU L : Set G) := by

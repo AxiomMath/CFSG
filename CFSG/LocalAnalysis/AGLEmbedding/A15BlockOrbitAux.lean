@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizerAux
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
 import CFSG.LocalAnalysis.AGLEmbedding.TwoLocalPairBlockRank
 public import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -43,33 +46,10 @@ theorem coprime_card_inf_centralizer_of_pCore_eq_bot {p : ℕ} [Fact p.Prime]
   exact hp.one_lt.ne hzo
 
 omit [Finite Y] in
-private theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup Y}
-    (hB : B ≤ Subgroup.normalizer (A : Set Y)) :
-    Nat.card (A ⊔ B : Subgroup Y) * Nat.card (A ⊓ B : Subgroup Y) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set Y)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have hc : ∀ X : Subgroup Y, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have h1 := Subgroup.relIndex_mul_card (H := A.subgroupOf N)
-    (K := B.subgroupOf N ⊔ A.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf N ≤ _)] at h1
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hAN hB), hc A hAN] at h1
-  rw [hinf, hc _ (inf_le_left.trans hAN), hc B hB] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite Y] in
 theorem coprime_card_sup_of_le_normalizer {p : ℕ} {A B : Subgroup Y}
     (hB : B ≤ Subgroup.normalizer (A : Set Y)) (hA : Nat.Coprime p (Nat.card A))
     (hB' : Nat.Coprime p (Nat.card B)) : Nat.Coprime p (Nat.card (A ⊔ B : Subgroup Y)) :=
-  Nat.Coprime.coprime_dvd_right (Dvd.intro _ (card_sup_mul_card_inf_of_le_normalizer hB))
+  Nat.Coprime.coprime_dvd_right (Dvd.intro _ (GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB))
     (Nat.Coprime.mul_right hA hB')
 
 theorem false_of_card_sup_five {P₀ P₁ T : Subgroup Y} (hcard : Nat.card P₁ = Nat.card P₀)
@@ -77,7 +57,7 @@ theorem false_of_card_sup_five {P₀ P₁ T : Subgroup Y} (hcard : Nat.card P₁
     (hcop : Nat.Coprime 5 (Nat.card (P₀ ⊓ P₁ : Subgroup Y))) (hT : T ≤ P₀ ⊔ P₁)
     (hT3 : Nat.card T = 5 ^ 3)
     (hsyl : ∀ n : ℕ, 5 ^ n ∣ Nat.card (P₀ ⊔ P₁ : Subgroup Y) → n ≤ 3) : False := by
-  have h := card_sup_mul_card_inf_of_le_normalizer hN
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   obtain ⟨a, m, hm, hP⟩ := Nat.exists_eq_pow_mul_and_not_dvd
     (Nat.card_pos (α := P₀)).ne' 5 (by norm_num)
   rw [hcard, hP] at h
@@ -96,53 +76,6 @@ theorem false_of_card_sup_five {P₀ P₁ T : Subgroup Y} (hcard : Nat.card P₁
   have h5 := hsyl _ h1
   omega
 
-omit [Finite Y] in
-private theorem zpowers_inf_eq_bot_of_not_mem {p : ℕ} (hp : p.Prime) {D : Subgroup Y} {w : Y}
-    (hw : orderOf w = p) (hwD : w ∉ D) : Subgroup.zpowers w ⊓ D = ⊥ := by
-  have : Finite (Subgroup.zpowers w) := by
-    refine Nat.finite_of_card_ne_zero ?_
-    rw [Nat.card_zpowers, hw]
-    exact hp.ne_zero
-  have hdvd : Nat.card (Subgroup.zpowers w ⊓ D : Subgroup Y) ∣ p := by
-    rw [← hw, ← Nat.card_zpowers]
-    exact Subgroup.card_dvd_of_le inf_le_left
-  rcases (Nat.dvd_prime hp).mp hdvd with h1 | h1
-  · exact Subgroup.eq_bot_of_card_eq _ h1
-  · have heq : Subgroup.zpowers w ⊓ D = Subgroup.zpowers w :=
-      Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h1, Nat.card_zpowers, hw])
-    have hle : Subgroup.zpowers w ≤ D := by
-      rw [← heq]
-      exact inf_le_right
-    exact (hwD (hle (Subgroup.mem_zpowers w))).elim
-
-omit [Finite Y] in
-private theorem isElemAbelian_zpowers_of_orderOf {p : ℕ} {w : Y} (hw : orderOf w = p) :
-    IsElemAbelian p (Subgroup.zpowers w) := by
-  refine ⟨inferInstance, fun x hx => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hw, pow_orderOf_eq_one,
-    one_zpow]
-
-omit [Finite Y] in
-private theorem isElemAbelian_sup_of_le_centralizer {p : ℕ} {A B : Subgroup Y}
-    (hA : IsElemAbelian p A) (hB : IsElemAbelian p B)
-    (hAB : A ≤ Subgroup.centralizer (B : Set Y)) : IsElemAbelian p (A ⊔ B) := by
-  have hAA : A ≤ Subgroup.centralizer (A : Set Y) :=
-    Subgroup.le_centralizer_iff_isMulCommutative.mpr hA.1
-  have hBB : B ≤ Subgroup.centralizer (B : Set Y) :=
-    Subgroup.le_centralizer_iff_isMulCommutative.mpr hB.1
-  have hBA : B ≤ Subgroup.centralizer (A : Set Y) := Subgroup.le_centralizer_iff.mp hAB
-  refine ⟨Subgroup.le_centralizer_iff_isMulCommutative.mp (sup_le ?_ ?_), fun x hx => ?_⟩
-  · exact Subgroup.le_centralizer_iff.mp (sup_le hAA hBA)
-  · exact Subgroup.le_centralizer_iff.mp (sup_le hAB hBB)
-  · have hx' : x ∈ ((A : Set Y) * (B : Set Y)) := by
-      rw [← Subgroup.coe_mul_of_left_le_normalizer_right A B
-        (hAB.trans (Subgroup.centralizer_le_normalizer _))]
-      exact hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-    have hc : Commute a b := (Subgroup.mem_centralizer_iff.mp (hAB ha) b hb).symm
-    rw [hc.mul_pow, hA.2 a ha, hB.2 b hb, one_mul]
-
 theorem four_le_pRank_of_commuting_triple {A B C E : Subgroup Y} {y z : Y}
     (hAB : A ≤ Subgroup.centralizer (B : Set Y)) (hAC : A ≤ Subgroup.centralizer (C : Set Y))
     (hBC : B ≤ Subgroup.centralizer (C : Set Y)) (hEA : E ≤ A) (hE : IsElemAbelian 3 E)
@@ -156,31 +89,31 @@ theorem four_le_pRank_of_commuting_triple {A B C E : Subgroup Y} {y z : Y}
   have hyE : Subgroup.zpowers y ≤ Subgroup.normalizer (E : Set Y) :=
     (Subgroup.le_centralizer_iff.mp hEy).trans (Subgroup.centralizer_le_normalizer _)
   have hEy0 : E ⊓ Subgroup.zpowers y = ⊥ := by
-    rw [inf_comm, eq_bot_iff, ← zpowers_inf_eq_bot_of_not_mem Nat.prime_three hy hyC]
+    rw [inf_comm, eq_bot_iff, ← zpowers_inf_eq_bot_of_notMem Nat.prime_three hy hyC]
     exact inf_le_inf_left _ (hEA.trans hAB)
   set F := E ⊔ Subgroup.zpowers y with hF
   have hF27 : Nat.card F = 3 ^ 3 := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hyE
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hyE
     rw [hEy0, Subgroup.card_bot, mul_one, hE9, Nat.card_zpowers, hy] at h1
     rw [hF, h1]
     norm_num
   have hFel : IsElemAbelian 3 F :=
-    isElemAbelian_sup_of_le_centralizer hE (isElemAbelian_zpowers_of_orderOf hy) hEy
+    d1_isElemAbelian_sup_of_le_centralizer hE (LocalAnalysis.UniquenessCase.UCK.isElemAbelian_zpowers hy) hEy
   have hFC : F ≤ Subgroup.centralizer (C : Set Y) := sup_le (hEA.trans hAC) (hyB'.trans hBC)
   have hFz : F ≤ Subgroup.centralizer (Subgroup.zpowers z : Set Y) :=
     hFC.trans (Subgroup.centralizer_le hzC'')
   have hzF : Subgroup.zpowers z ≤ Subgroup.normalizer (F : Set Y) :=
     (Subgroup.le_centralizer_iff.mp hFz).trans (Subgroup.centralizer_le_normalizer _)
   have hFz0 : F ⊓ Subgroup.zpowers z = ⊥ := by
-    rw [inf_comm, eq_bot_iff, ← zpowers_inf_eq_bot_of_not_mem Nat.prime_three hz hzC']
+    rw [inf_comm, eq_bot_iff, ← zpowers_inf_eq_bot_of_notMem Nat.prime_three hz hzC']
     exact inf_le_inf_left _ hFC
   have h81 : Nat.card (F ⊔ Subgroup.zpowers z : Subgroup Y) = 3 ^ 4 := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hzF
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hzF
     rw [hFz0, Subgroup.card_bot, mul_one, hF27, Nat.card_zpowers, hz] at h1
     rw [h1]
     norm_num
   exact le_csSup (pRank_bddAbove 3 Nat.prime_three ⊤) ⟨_, le_top,
-    isElemAbelian_sup_of_le_centralizer hFel (isElemAbelian_zpowers_of_orderOf hz) hFz, h81⟩
+    d1_isElemAbelian_sup_of_le_centralizer hFel (LocalAnalysis.UniquenessCase.UCK.isElemAbelian_zpowers hz) hFz, h81⟩
 
 end General
 

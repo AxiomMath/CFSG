@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.DataExistsG
 public import CFSG.RankThree.PartTwo.KFacts.KS44Transport
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +34,7 @@ theorem inducesStdKind_of_map_conj {Y : Subgroup G} {c k : G} (hkc : k * c = c *
     apply Subgroup.map_injective (f := (MulAut.conj k).toMonoidHom) (MulAut.conj k).injective
     change (Y.map (MulAut.conj c).toMonoidHom).map (MulAut.conj k).toMonoidHom =
       Y.map (MulAut.conj k).toMonoidHom
-    rw [map_conj_map_conj, hkc, ← map_conj_map_conj]
+    rw [Subgroup.map_conj_map_conj, hkc, ← Subgroup.map_conj_map_conj]
     exact hcN'
   refine KFacts.InducesStdKind.of_map φ Y
     (fun l => KFacts.thetaQuotMap_iff_of_injective φ (MulAut.conj k).injective Y l) hcN ?_
@@ -135,7 +137,7 @@ theorem exists_choice_g_not_field (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : 
     by_cases h3 : (3 : ℤ) ∣ β
     · apply hne
       have h1 : g₁ * c * g₁⁻¹ * c⁻¹ = 1 := by
-        rw [← hβ, ActOnA.zpow_eq_one_of_dvd (hexp d hdA) h3]
+        rw [← hβ, zpow_eq_one_of_three_dvd (hexp d hdA) h3]
       calc g₁ * c * g₁⁻¹ = (g₁ * c * g₁⁻¹ * c⁻¹) * c := by group
         _ = c := by rw [h1, one_mul]
     · exact hdc (ActOnA.mem_of_zpow_mem (hexp d hdA) huc h3)
@@ -156,7 +158,7 @@ theorem exists_choice_g_not_field (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : 
     exact hle hz
   have hRCD : R ≤ Subgroup.normalizer (A : Set G) ⊓ Subgroup.centralizer (D : Set G) := by
     intro y hy
-    refine ⟨hRW hy, ChooseG.mem_centralizer_of_le ?_⟩
+    refine ⟨hRW hy, mem_centralizer_of_le ?_⟩
     obtain ⟨k, hk⟩ := hR3 ⟨y, hy⟩
     have hyk : y ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
     rw [hD, Subgroup.closure_le]
@@ -176,7 +178,7 @@ theorem exists_choice_g_not_field (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : 
     have hzc : z * c = c * z := (Subgroup.mem_centralizer_iff.mp hz.2 c hcD).symm
     have hzC : z ∈ Subgroup.centralizer ({c} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hzc
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at hzC
+    rw [centralizer_singleton_eq_centralizer_zpowers] at hzC
     exact Subgroup.centralizer_le_normalizer _ hzC
   have hg₁D : g₁ ∈ Subgroup.normalizer (D : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun z hz => ?_

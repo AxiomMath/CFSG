@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveLabSign
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -130,7 +134,7 @@ theorem liftIn_eq_or_mul_of_levi (hset : SeitzSetting G L) (hn : 5 ≤ n) (hK : 
   have hgCV : a₁⁻¹ * a₀ ∈ centralizer (V : Set G) :=
     mem_centralizer_iff.2 fun v hv => (hgy v (Or.inl hv)).symm
   have hgsup := centralizer_pointRadical_inf_le hset (by omega) hK e ht hKt c₀ ⟨hgCV, hgt⟩
-  have htN : t ∈ normalizer (V : Set G) := mem_normalizer_of_forall_commute hVt
+  have htN : t ∈ normalizer (V : Set G) := mem_normalizer_of_commute_all hVt
   have hz1 : linTv e hc ≠ 1 := linTv_ne_one e hc
   have hzV : linTv e hc ∈ V := linTv_mem_pointRadical e hc
   rcases (mem_sup_zpowers_iff htt htN).1 hgsup with hgV | hgtV
@@ -162,7 +166,7 @@ theorem liftIn_eq_or_mul_of_levi (hset : SeitzSetting G L) (hn : 5 ≤ n) (hK : 
     have hv₀W : v₀ ∈ W₀ := by rw [← hWt₀] at hgtV; exact (mem_inf.1 hgtV).1
     have htxW : t * x * t⁻¹ ∈ W₀ := (mem_normalizer_iff.1 htW₀ x).1 hxW
     have hcomm : v₀ * (t * x * t⁻¹) = (t * x * t⁻¹) * v₀ :=
-      mul_comm_of_forall_mul_self_eq_one hW2₀ hv₀W htxW
+      comm_of_sq hW2₀ hv₀W htxW
     have h1 := hgl _ (Or.inl hzV)
     rw [hxl] at h1
     have hg : a₁⁻¹ * a₀ = v₀ * t := by rw [hv₀, mul_assoc, htt, mul_one]
@@ -232,7 +236,7 @@ theorem liftIn_eq_of_levi (hset : SeitzSetting G L) (hn : 5 ≤ n) (hK : Nat.car
   obtain ⟨hA₁, hAA₁, -, -⟩ := swapModuleData_split (K := K) (by omega) hK e' htt htC h₁
   obtain ⟨-, -, hex₀⟩ := swapModuleData_lift hset (by omega) hK e ht hKt h₀
   obtain ⟨-, -, hex₁⟩ := swapModuleData_lift hset (by omega) hK e' ht hKt h₁
-  obtain ⟨k, hk⟩ := exists_not_mem_of_card_lt_fin ({c₀, c₁, i, j} : Finset (Fin n))
+  obtain ⟨k, hk⟩ := exists_notMem_of_card_lt ({c₀, c₁, i, j} : Finset (Fin n))
     ((Finset.card_le_four).trans_lt (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
   obtain ⟨hk₀, hk₁, hki, hkj⟩ := hk

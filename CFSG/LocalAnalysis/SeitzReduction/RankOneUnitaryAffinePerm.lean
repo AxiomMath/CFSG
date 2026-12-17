@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageTransport
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -44,16 +45,12 @@ section Transport
 
 variable {Ω Ω' : Type*} (e : Ω ≃ Ω')
 
-theorem permCongrHom_apply_apply (σ : Equiv.Perm Ω) (a : Ω') :
-    (e.permCongrHom σ : Equiv.Perm Ω') a = e (σ (e.symm a)) :=
-  rfl
-
 theorem HasRegularNormalSubgroup.map_permCongr {N : Subgroup (Equiv.Perm Ω)}
     (h : HasRegularNormalSubgroup N) :
     HasRegularNormalSubgroup (N.map e.permCongrHom.toMonoidHom) := by
   obtain ⟨E, hEN, hEn, hreg⟩ := h
   refine ⟨E.map e.permCongrHom.toMonoidHom, map_mono hEN,
-    normal_subgroupOf_map_equiv e.permCongrHom hEN hEn, fun a b => ?_⟩
+    normal_subgroupOf_map e.permCongrHom hEN hEn, fun a b => ?_⟩
   obtain ⟨x, hx, hxu⟩ := hreg (e.symm a) (e.symm b)
   refine ⟨⟨e.permCongrHom x, mem_map_of_mem _ x.2⟩, ?_, ?_⟩
   · change e ((x : Equiv.Perm Ω) (e.symm a)) = b
@@ -94,7 +91,7 @@ theorem NonabelianSimpleNormalCatalog.of_map_permCongr {Ω Ω' : Type} (e : Ω �
   have hiso : S ≃* S.map e.permCongrHom.toMonoidHom :=
     S.equivMapOfInjective _ e.permCongrHom.injective
   refine CFSG.SectionRank.catalog_of_mulEquiv hiso (h _ (map_mono hSN)
-    (normal_subgroupOf_map_equiv e.permCongrHom hSN hSn) hiso.symm.isSimpleGroup ?_)
+    (normal_subgroupOf_map e.permCongrHom hSN hSn) hiso.symm.isSimpleGroup ?_)
   obtain ⟨a, b, hab⟩ := hnab
   refine ⟨hiso a, hiso b, fun h1 => hab ?_⟩
   apply hiso.injective

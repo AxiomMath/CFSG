@@ -120,16 +120,4 @@ theorem mem_centralizer_of_odd {J W : Subgroup G} (hWJ : W ≤ Subgroup.normaliz
   calc w * h = (h * w * h⁻¹ * w⁻¹)⁻¹ * (h * w) := by group
     _ = h * w := by rw [this, inv_one, one_mul]
 
-omit [Finite G] in
-theorem odd_card_sup_of_le_normalizer' {H N : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer (N : Set G)) (hH : Odd (Nat.card H)) (hN : Odd (Nat.card N)) :
-    Odd (Nat.card (H ⊔ N : Subgroup G)) := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv]
-  exact (Odd.of_dvd_nat hH (Subgroup.card_quotient_dvd_card _)).mul hN
-
 end CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7

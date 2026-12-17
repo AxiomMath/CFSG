@@ -8,6 +8,7 @@ import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
 public import CFSG.Sporadic.Ly.Primitive
 public import CFSG.Sporadic.McL.Simple
 public import CFSG.Sporadic.Schreier.PairMcLFaithful
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -15,37 +16,26 @@ namespace CFSG.OddStandard.Solomon75
 
 open Subgroup CFSG CFSG.GH74.GLS
 
-private theorem isPGroup_zpowers_of_pow {G : Type} [Group G] {a : G} {k : ℕ}
-    (ha : a ^ (2 ^ k) = 1) : IsPGroup 2 (zpowers a) := fun g => by
-  obtain ⟨j, hj⟩ := mem_zpowers_iff.mp g.2
-  refine ⟨k, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, ← hj, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
-    ha, one_zpow, OneMemClass.coe_one]
-
-private theorem centralizer_zpowers_eq_singleton {G : Type} [Group G] (a : G) :
-    centralizer (zpowers a : Set G) = centralizer ({a} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
 theorem eq_bot_of_odd_of_le_centralizer_layer {G : Type} [Group G] [Finite G]
     (hO : pPrimeCore 2 G = ⊥) {a : G} {k : ℕ} (ha : a ^ (2 ^ k) = 1) {P : Subgroup G}
     (hPodd : Odd (Nat.card P)) (hPa : P ≤ centralizer ({a} : Set G))
     (hPn : centralizer ({a} : Set G) ≤ normalizer (P : Set G))
     (hPE : P ≤ centralizer (layer G : Set G)) : P = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcen := centralizer_zpowers_eq_singleton a
+  have hcen := centralizer_zpowers' a
   have hPn' : (P.subgroupOf (centralizer (zpowers a : Set G))).Normal := by
     rw [hcen]
     exact (normal_subgroupOf_iff_le_normalizer hPa).mpr hPn
   have hPQ : ⁅P, pCore 2 G⁆ = ⊥ :=
     ComponentClassification.SmallLocal.normal_coprime_centralizer_centralizes_prime_core
-      Nat.prime_two (isPGroup_zpowers_of_pow ha) (hcen ▸ hPa) hPn'
+      Nat.prime_two (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow ha) (hcen ▸ hPa) hPn'
       (Nat.coprime_two_left.mpr hPodd)
   have hPF : P ≤ centralizer (generalizedFitting G : Set G) := by
     rw [le_centralizer_iff, generalizedFitting.eq_sup, Fitting_eq_pcore G 2 hO]
     exact sup_le (le_centralizer_iff.mp (commutator_eq_bot_iff_le_centralizer.mp hPQ))
       (le_centralizer_iff.mp hPE)
   have hP2 : IsPGroup 2 P := (pCore_isPGroup (p := 2) (G := G)).to_le
-    (hPF.trans ((Adapters.centralizer_generalizedFitting_le_fittingSubgroup G).trans
+    (hPF.trans ((Quasithin.G8.centralizer_generalizedFitting_le_fitting G).trans
       (Fitting_eq_pcore G 2 hO).le))
   obtain ⟨m, hm⟩ := hP2.exists_card_eq
   rcases m with _ | m
@@ -103,20 +93,10 @@ private structure Rigid (Q : Type) [Group Q] : Prop where
   card_outer_le : Nat.card (ComponentClassification.OuterAutomorphisms.Outer Q) ≤ 2
   core_eq_bot : ∀ s : Q, orderOf s = 2 → pPrimeCore 2 ↥(centralizer ({s} : Set Q)) = ⊥
 
-private theorem center_eq_bot_of_simple {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hp : ¬ (Nat.card Q).Prime) : center Q = ⊥ := by
-  rcases (inferInstance : (center Q).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : Q, a * b = b * a := fun a b =>
-      Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a
-    let _ : CommGroup Q := { ‹Group Q› with mul_comm := hcomm }
-    exact hp IsSimpleGroup.prime_card
-
 private theorem rigid_of_mcl
     {Q : Type} [Group Q] [Finite Q] (e : Q ≃* Blueprint.NativeSporadic.McL) : Rigid Q := by
   have : IsSimpleGroup Q := @MulEquiv.isSimpleGroup _ _ _ _ Sporadic.McL.isSimpleGroup_McL e
-  have hZ : center Q = ⊥ := center_eq_bot_of_simple (by
+  have hZ : center Q = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime (by
     rw [Nat.card_congr e.toEquiv, Sporadic.McL.card_McL]
     norm_num)
   refine ⟨hZ, ?_, fun s hs => ?_⟩
@@ -127,12 +107,12 @@ private theorem rigid_of_mcl
       rw [coe_top, centralizer_univ, hZ]
     have h := Sporadic.SmallOddCore.mcl_almost_simple_odd_core (⊤ : Subgroup Q)
       ⟨topEquiv.trans e⟩ hC s hs
-    rwa [ComponentClassification.SymmetricLocal.oddCore_eq_pPrimeCore_two] at h
+    rwa [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at h
 
 private theorem rigid_of_ly
     {Q : Type} [Group Q] [Finite Q] (e : Q ≃* Blueprint.NativeSporadic.Ly) : Rigid Q := by
   have : IsSimpleGroup Q := @MulEquiv.isSimpleGroup _ _ _ _ Sporadic.Ly.isSimpleGroup_Ly e
-  have hZ : center Q = ⊥ := center_eq_bot_of_simple (by
+  have hZ : center Q = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime (by
     rw [Nat.card_congr e.toEquiv, Sporadic.Ly.card_Ly']
     norm_num)
   refine ⟨hZ, ?_, fun s hs => ?_⟩
@@ -365,9 +345,9 @@ private theorem oddCoreOf_inf_cen_le
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card
     have hb'2 : b' ^ (2 ^ 1) = 1 := Subtype.ext (by simpa using hb2)
     have hcent := Semidihedral.Local.map_centralizer_eq_of_coprime 2 (pPrimeCore 2 ↥C) hN2
-      (zpowers b') (isPGroup_zpowers_of_pow hb'2)
-    rw [← hπ, MonoidHom.map_zpowers, centralizer_zpowers_eq_singleton,
-      centralizer_zpowers_eq_singleton] at hcent
+      (zpowers b') (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hb'2)
+    rw [← hπ, MonoidHom.map_zpowers, centralizer_zpowers',
+      centralizer_zpowers'] at hcent
     rw [← hcent]
     refine (map_mono ?_).trans (le_normalizer_map π)
     intro z hz

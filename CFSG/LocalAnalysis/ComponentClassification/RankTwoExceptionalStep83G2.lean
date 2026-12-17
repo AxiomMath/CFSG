@@ -54,8 +54,14 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.CubicKernel
 public import CFSG.Monster.B.Geometry.CoxeterWords
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Timmesfeld.ARS.Sec5Ten
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import TauCeti.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -67,20 +73,10 @@ open CFSG.ComponentClassification.RankTwoStandard
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.UnbalancedCatalog CFSG.LieType.Chevalley.G2FieldFour
 open CFSG.EvenSmallLie.GTwoFour
-open CFSG.EvenSmallLie.TwoE6 (oddPart mem_oddPart oddPart_le lift_oddPart eq_one_of_odd_orderOf)
+open CFSG.EvenSmallLie.TwoE6 (oddPart mem_oddPart oddPart_le lift_oddPart)
 open scoped commutatorElement
 
 section Cover
-
-theorem eq_or_eq_of_card_le_two {H : Type*} [Finite H] (hH : Nat.card H ≤ 2) {a b : H}
-    (hab : a ≠ b) (c : H) : c = a ∨ c = b := by
-  by_contra h
-  push Not at h
-  have := Fintype.ofFinite H
-  have h3 : 2 < Fintype.card H :=
-    Fintype.two_lt_card_iff.mpr ⟨a, b, c, hab, Ne.symm h.1, Ne.symm h.2⟩
-  rw [Nat.card_eq_fintype_card] at hH
-  omega
 
 variable {K : Type} [Field K] [CharP K 2]
 
@@ -214,7 +210,7 @@ theorem exists_center_eq
   have : Group.IsPerfect B := Group.isPerfect_def.2 hperf
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, K, _, _, hK, ⟨eS⟩⟩ := id hS
-  have : CharP K 2 := CFSG.SectionRank.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   have hZX := CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
   set ι : B ⧸ center B ≃* adjointGroup .G2 K :=
@@ -232,9 +228,9 @@ theorem exists_center_eq
   set ψ := QuotientGroup.lift O φ₀ oddPart_le with hψdef
   have hcard : Nat.card ψ.ker ≤ 2 := by
     have h := card_ker_le_two hK4 (π := ι.toMonoidHom.comp ψ) (ι.surjective.comp hψs)
-      (by rw [CFSG.SectionRank.ker_mulEquiv_comp]; exact hψc)
-      (by rw [CFSG.SectionRank.ker_mulEquiv_comp]; exact hψ2)
-    rwa [CFSG.SectionRank.ker_mulEquiv_comp] at h
+      (by rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]; exact hψc)
+      (by rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv]; exact hψ2)
+    rwa [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv] at h
   have hO : ∀ w : B, w ∈ O ↔ w ∈ center B ∧ Odd (orderOf w) := fun w => by
     rw [hOdef, mem_oddPart, MonoidHom.mem_ker, hφ₀, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff]
@@ -251,7 +247,7 @@ theorem exists_center_eq
     hzO (congrArg Subtype.val h).symm
   have h2el : ∀ w ∈ center B, ∀ k : ℕ, w ^ 2 ^ k = 1 → w = 1 ∨ w = z := by
     intro w hw k hk
-    rcases eq_or_eq_of_card_le_two hcard hne ⟨(w : B ⧸ O), hmem w hw⟩ with h | h
+    rcases Finite.eq_or_eq_of_card_le_two hcard hne ⟨(w : B ⧸ O), hmem w hw⟩ with h | h
     · left
       have h' : (w : B ⧸ O) = 1 := congrArg Subtype.val h
       rw [QuotientGroup.eq_one_iff, hO] at h'
@@ -262,7 +258,7 @@ theorem exists_center_eq
       have hcz : Commute w⁻¹ z := mem_center_iff.1 hzc w⁻¹
       have hw' : w ^ 2 ^ (k + 1) = 1 := by rw [pow_succ, pow_mul, hk, one_pow]
       have hz' : z ^ 2 ^ (k + 1) = 1 := by rw [pow_succ', pow_mul, hzz, one_pow]
-      have h1 := eq_one_of_odd_orderOf h'.2 (k := k + 1)
+      have h1 := eq_one_of_odd_orderOf h'.2 (n := k + 1)
         (by rw [hcz.mul_pow, inv_pow, hw', inv_one, one_mul, hz'])
       exact inv_mul_eq_one.mp h1
   have hNZ : zpowers z ≤ center B := zpowers_le.mpr hzc
@@ -341,7 +337,7 @@ theorem mem_of_card_eq
   obtain ⟨Q, hPQ⟩ := hP2.exists_le_sylow
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (adjointGroup .G2 K) U₀ Q
   have hQ : Nat.card (Q : Subgroup (adjointGroup .G2 K)) = 2 ^ 12 := by
-    rw [← hc, coe_smul_sylow_eq_map, hU₀, card_map_of_injective (MulAut.conj c).injective,
+    rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, hU₀, card_map_of_injective (MulAut.conj c).injective,
       card_posU hK]
   have h := Subgroup.card_le_of_le hPQ
   rw [hP, hQ] at h
@@ -364,7 +360,7 @@ theorem odd_card_center_of_G2
   rw [Nat.not_odd_iff_even] at hodd
   obtain ⟨z₀, hz₀1, hZ⟩ := exists_center_eq hperf hS hodd
   obtain ⟨-, K, _, _, hK, ⟨eS⟩⟩ := hS
-  have : CharP K 2 := CFSG.SectionRank.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   have hZX := CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
   set ι : rankTwoQuot A ≃* adjointGroup .G2 K :=
@@ -410,7 +406,7 @@ theorem odd_card_center_of_G2
   obtain ⟨k, hk⟩ := isConj_iff.1 hconj.symm
   set Z : Subgroup (adjointGroup .G2 K) := centralizer {π pA} with hZdef
   have hZ' : Z = (centralizer {rootX rootC (1 : K)}).map (MulAut.conj k).toMonoidHom := by
-    rw [hZdef, ← hk, Setup.centralizer_conj]
+    rw [hZdef, ← hk, Assembly.Dichotomy.centralizer_conj_eq]
   have hZperf : ⁅Z, Z⁆ = Z := by
     rw [hZ', ← map_commutator, commutator_centralizer_rootX_c hK4]
   obtain ⟨m₀, hm₀⟩ := hπs (k * rootX rootV 1 * k⁻¹)

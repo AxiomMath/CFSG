@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.YS11Cat7
-public import CFSG.LocalAnalysis.GLTheoremA.CatA.FP
+public import CFSG.LocalAnalysis.GLTheoremA.CatA.FPDich
 
 public section
 
@@ -39,8 +39,8 @@ theorem S12Cat8Inputs.toS12Cat7Inputs
   i269 := h.i269
   i269six := h.i269six
   smallBridge := h.smallBridge
-  l102_dich := fieldDichotomyAt_of_noTriality h.noTri hp hp2
-  l102_indep := fieldCentIndepAt_holds G hp hp2
+  l102_dich := FP.fieldDichotomyAt_of_noTriality h.noTri hp hp2
+  l102_indep := FP.fieldCentIndepAt_holds G hp hp2
   l102_i148 := h.l102_i148
   l102_i155 := h.l102_i155
   i1419 := h.i1419

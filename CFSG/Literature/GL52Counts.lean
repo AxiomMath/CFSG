@@ -1,6 +1,7 @@
 module
 
-public import Certificates.Certificate2003
+import Certificates.Kernel.Misc.GL52.Cls
+public import CFSG.Literature.GL52PassInputs
 
 public section
 
@@ -56,24 +57,24 @@ theorem glPerm_comm_iff (g h : G) : glPerm g * glPerm h = glPerm h * glPerm g �
 
 theorem card_order_two :
     Nat.card {g : G // orderOf g = 2} = 6975 :=
-  Certificates.certificate2003.1
+  CertificateChecks.KernelMisc.GL52K.facts.1
 
 theorem card_order_three :
     Nat.card {g : G // orderOf g = 3} = 75392 :=
-  Certificates.certificate2003.2.2.2.1
+  CertificateChecks.KernelMisc.GL52K.facts.2.2.2.1
 
 theorem card_order_three_fix (k : ℕ) (hk : k = 1 ∨ k = 7) :
     Nat.card {g : G // orderOf g = 3 ∧ fixCount g = k} = if k = 1 then 55552 else 19840 := by
   rcases hk with rfl | rfl
-  · exact Certificates.certificate2003.2.2.2.2.1
-  · exact Certificates.certificate2003.2.2.2.2.2.1
+  · exact CertificateChecks.KernelMisc.GL52K.facts.2.2.2.2.1
+  · exact CertificateChecks.KernelMisc.GL52K.facts.2.2.2.2.2.1
 
 theorem card_centralizer_tau1 :
     Nat.card (Subgroup.centralizer {glTau1}) = 180 :=
-  Certificates.certificate2003.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelMisc.GL52K.facts.2.2.2.2.2.2.2.2.1
 
 theorem card_centralizer_tau2 :
     Nat.card (Subgroup.centralizer {glTau2}) = 504 :=
-  Certificates.certificate2003.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelMisc.GL52K.facts.2.2.2.2.2.2.2.2.2.1
 
 end CFSG.Literature.GL52

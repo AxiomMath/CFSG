@@ -13,20 +13,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s16c1_actTil_fix_of_mem_centralizer {V₀ V : Subgroup G}
-    {hV : IsElemAbelian 2 V} {x : IntMod V hV} {g : stabTil V₀ V}
-    (hg : (g : G) ∈ centralizer ({x.val} : Set G)) :
-    actTil V₀ V hV g (mkTil V₀ V hV x) = mkTil V₀ V hV x := by
-  have hcomm : (g : G) * x.val * (g : G)⁻¹ = x.val := by
-    have hc := Subgroup.mem_centralizer_singleton_iff.mp hg
-    calc (g : G) * x.val * (g : G)⁻¹ = x.val * (g : G) * (g : G)⁻¹ := by rw [hc]
-      _ = x.val := by group
-  have hact : actStab V₀ V hV g x = x := by
-    apply IntMod.val_injective
-    rw [actStab_apply_val, hcomm]
-  rw [actTil_mk, hact]
-
 theorem s16c1_relIndex_T_cent_le_four {D : Data G} {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hS : Sect16 D V₀ V L hV) {x : IntMod V hV}
     (hx : Setup1645 D V hV x)
@@ -146,7 +132,7 @@ theorem s16c1_relIndex_T_cent_le_four {D : Data G} {V₀ V L : Subgroup G}
       ((D.M ⊓ centralizer ({x.val} : Set G)).relIndex R).factorization 2 := by
     rw [← Subgroup.relIndex_mul_relIndex (D.M ⊓ centralizer ({x.val} : Set G)) R D.M
       hA_le_R hRM]
-    rw [Nat.factorization_mul hneAR hneRM, Finsupp.add_apply, hfacR, add_zero]
+    rw [Nat.factorization_mul hneAR hneRM, add_apply, hfacR, add_zero]
   have hfacAR : ((D.M ⊓ centralizer ({x.val} : Set G)).relIndex R).factorization 2 =
       (Nat.card D.M).factorization 2 -
         (Nat.card ↥(D.M ⊓ centralizer ({x.val} : Set G))).factorization 2 := by

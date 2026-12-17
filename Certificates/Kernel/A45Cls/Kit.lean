@@ -7,8 +7,14 @@ public import CFSG.Certificates.Kernel.ConjOrbSound
 public import CFSG.Certificates.Kernel.PermCent.SylowReps
 public import CFSG.Certificates.Kernel.PermCent.CVSound
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
-public import Certificates.Certificate2012
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Mathlib.Basic.Finite.Defs
+import CFSG.Certificates.Kernel.Spor.RawAgree
+import Certificates.Kernel.Sporadic.PSp45.Facts
+public meta import CFSG.Fischer.Classification.PartIII.Beta.Data
+public import CFSG.GH74.KGroups.NativeChecks2
+public meta import CFSG.GH74.KGroups.NativeChecks2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option maxRecDepth 400000
 
@@ -40,8 +46,6 @@ abbrev sylS : Subgroup P45 := Subgroup.closure (sg '' {k | k < 4})
   ∃ t ∈ [Certificates.P43Twin.tA (), Certificates.P43Twin.tB (), Certificates.P43Twin.t36 (),
     Certificates.P43Twin.t540 ()], ∃ g ∈ A, x = g * t * g⁻¹
 
-theorem hn45 : (45 : ℕ) < 2 ^ 32 := by norm_num
-
 theorem ps_lt : ∀ p ∈ ps, p < 45 := by decide
 
 theorem wC45 : wC 45 = 6 := by
@@ -58,8 +62,8 @@ theorem prep_cOf (σ : P45) : PRep 45 6 (cOf σ).1 σ := by
   rw [wC45]
 
 theorem card_A : Nat.card A = 51840 := by
-  rw [card_group QA45 Certificates.certificate2012.2.1.1,
-    Certificates.certificate2012.2.1.2]
+  rw [card_group QA45 KernelSpor.PSp45.facts.2.1.1,
+    KernelSpor.PSp45.facts.2.1.2]
 
 theorem closure_gA : Subgroup.closure (gA' '' {k | k < 3}) = A := by
   change Subgroup.closure _ = QA45.originalSubgroup
@@ -115,30 +119,6 @@ theorem prep_word {G : ℕ → ℕ} {ws : List (List ℕ)} (hb : bindWs 45 6 3 K
   obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hy
   exact gA'_mem (hl k hk)
 
-theorem conj_closed_A {X : Type*} [Group X] [Finite X] {s O : Set X}
-    (hs : ∀ g ∈ s, ∀ x ∈ O, g * x * g⁻¹ ∈ O) : ∀ g ∈ Subgroup.closure s, ∀ x ∈ O, g * x * g⁻¹ ∈ O := by
-  intro d hd
-  induction hd using Subgroup.closure_induction with
-  | mem x hx => exact hs x hx
-  | one =>
-    intro y hy
-    rw [one_mul, inv_one, mul_one]
-    exact hy
-  | mul a b _ _ ha hb =>
-    intro y hy
-    have e : a * b * y * (a * b)⁻¹ = a * (b * y * b⁻¹) * a⁻¹ := by group
-    rw [e]
-    exact ha _ (hb y hy)
-  | inv a _ ha =>
-    intro y hy
-    obtain ⟨z, hz, e⟩ := surj_of_mapsTo (fun z => a * z * a⁻¹)
-      (fun u v e => by simpa using e) ha y hy
-    have e2 : a⁻¹ * y * a⁻¹⁻¹ = z := by
-      rw [← e]
-      group
-    rw [e2]
-    exact hz
-
 theorem class_A {N r : ℕ} {G GI T E D S : ℕ → ℕ} {t : P45}
     (hh : headK 45 6 3 G GI = true) (hg : ∀ k < 3, PRep 45 6 (G k) (gA' k))
     (hcl : ∀ i < N, closPt 45 6 3 N G GI T E i = true)
@@ -146,16 +126,16 @@ theorem class_A {N r : ℕ} {G GI T E D S : ℕ → ℕ} {t : P45}
     (hK : distinctK N (fun i => pkeyK 45 6 ps (T i)) S = true) :
     N * Nat.card ↥(A ⊓ centralizer ({t} : Set P45)) = 51840 ∧
       ∀ i < N, ∀ v, PRep 45 6 (T i) v → ∃ g ∈ A, v = g * t * g⁻¹ := by
-  obtain ⟨c, hc, hreach, hcl', hinj⟩ := conjOrb_reps (g := gA') (t := t) hn45 hh hg hcl htr
+  obtain ⟨c, hc, hreach, hcl', hinj⟩ := conjOrb_reps (g := gA') (t := t) CFSG.KC.Pk442010.hn45' hh hg hcl htr
     hr ht ps_lt hK
   rw [closure_gA] at hreach
-  have hcr : c r = t := prep_eq (hc r hr) ht
-  have hset : conjClass A t = {y | ∃ i < N, c i = (MonoidHom.id _) y} := by
+  have hcr : c r = t := Suz27216.suzPrep_eq (hc r hr) ht
+  have hset : CFSG.Sporadic.SmallOddCore.conjClass A t = {y | ∃ i < N, c i = (MonoidHom.id _) y} := by
     ext x
     constructor
     · rintro ⟨g, hg', rfl⟩
       rw [← closure_gA] at hg'
-      refine conj_closed_A (O := {y | ∃ i < N, c i = (MonoidHom.id _) y}) ?_ g hg' t
+      refine CFSG.conj_closed (S := {y | ∃ i < N, c i = (MonoidHom.id _) y}) ?_ g hg' t
         ⟨r, hr, hcr⟩
       rintro _ ⟨k, hk, rfl⟩ _ ⟨i, hi, rfl⟩
       obtain ⟨j, hj, e⟩ := hcl' i hi k hk
@@ -165,11 +145,11 @@ theorem class_A {N r : ℕ} {G GI T E D S : ℕ → ℕ} {t : P45}
       exact ⟨h, hh', by rw [← e2]; exact e.symm⟩
   have hN := ncard_of_reps (MonoidHom.id _) (fun _ _ h => h) c (fun i _ => ⟨c i, rfl⟩) hinj
   rw [← hset] at hN
-  have hmul := ncard_conjClass_mul_card A t
+  have hmul := CFSG.Sporadic.SmallOddCore.ncard_conjClass_mul_card A t
   rw [hN, card_A] at hmul
   refine ⟨hmul, fun i hi v hv => ?_⟩
   obtain ⟨h, hh', e2⟩ := hreach i hi
-  exact ⟨h, hh', by rw [prep_eq hv (hc i hi), e2]⟩
+  exact ⟨h, hh', by rw [Suz27216.suzPrep_eq hv (hc i hi), e2]⟩
 
 theorem group_A {N ng : ℕ} {G T E D S : ℕ → ℕ} {g : ℕ → P45}
     (hg : ∀ k < ng, PRep 45 6 (G k) (g k))
@@ -181,7 +161,7 @@ theorem group_A {N ng : ℕ} {G T E D S : ℕ → ℕ} {g : ℕ → P45}
   have hid : PRep 45 6 (T 0) 1 := by
     rw [h0]
     exact prep_pidn (by norm_num) (by norm_num)
-  obtain ⟨c, hc0, hc, hmem, hcl', hinj⟩ := leftOrb_reps (g := g) hn45 hg hcl htr hN hid ps_lt hK
+  obtain ⟨c, hc0, hc, hmem, hcl', hinj⟩ := leftOrb_reps (g := g) CFSG.KC.Pk442010.hn45' hg hcl htr hN hid ps_lt hK
   obtain ⟨hcard, hall⟩ := group_of_reps (MonoidHom.id _) (fun _ _ h => h) g c ⟨0, hN, hc0⟩ hmem
     hcl' hinj
   refine ⟨hcard, fun y hy => ?_⟩
@@ -274,10 +254,10 @@ theorem inCls_of_inv {x : P45} (hx : x ∈ A) (h2 : x * x = 1)
     intro y hy hy2 hy1
     obtain ⟨i, hi, hp⟩ := sylS_facts.2 y hy
     have hc := allN_spec cover i (by rw [orders.2.2.2.2.2.2.2.2.1]; exact hi)
-    rw [strictB_eq', Bool.or_eq_true] at hc
+    rw [CFSG.KS.PF.strictB_eqP, Bool.or_eq_true] at hc
     rcases hc with hc | hc
     · have ho : orderOf y = 2 := orderOf_eq_prime (by rw [sq]; exact hy2) hy1
-      rw [← isInvK_iff hn45 hp] at ho
+      rw [← isInvK_iff CFSG.KC.Pk442010.hn45' hp] at ho
       rw [ho] at hc
       exact absurd hc (by decide)
     · exact inCls_of_memCls hp hc
@@ -372,3 +352,19 @@ theorem centA_eq :
 end CertificateChecks.KernelA45
 
 end
+
+namespace CertificateChecks.Parrott946
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw.Orb
+open CFSG.Certificates.Kernel.PkCV
+open CertificateChecks.KernelA45
+set_option maxRecDepth 400000
+
+public theorem prep_ev (a : CV 45) : PRep 45 6 a.1 (ev a) := by
+  intro x
+  rw [ev_apply]
+  change pg 6 (mask 6) a.1 x = pg (wC 45) (mask (wC 45)) a.1 x
+  rw [wC45]
+
+end CertificateChecks.Parrott946

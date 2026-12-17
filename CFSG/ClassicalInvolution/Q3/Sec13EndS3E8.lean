@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.Q3.Sec13EndS3
 import CFSG.ClassicalInvolution.Q3.TL4SepTwoD
 import CFSG.ClassicalInvolution.Q3.TL3T28
 public import CFSG.ClassicalInvolution.Q3.TL4D1ME8C
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Init.Data.Nat.Lemmas
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -353,19 +357,11 @@ structure Q8Data (K : Subgroup G) (z i j : G) : Prop where
     x = z * (i * j)
 
 omit [Finite G] in
-theorem conj_eq_self_of_normalizer {K : Subgroup G} {z x : G} (hz : IsUniqueInvolution K z)
-    (hx : x ∈ Subgroup.normalizer (K : Set G)) : x * z * x⁻¹ = z := by
-  have hc : conjSub x K = K := mem_normalizer_iff_conjSub_eq.mp hx
-  have h1 := hz.conj x
-  rw [hc] at h1
-  exact (hz.eq h1).symm
-
-omit [Finite G] in
 theorem conj_of_mem_mem {K : Subgroup G} {z x c : G} (hz : IsUniqueInvolution K z)
     (hx : x ∈ K) (hc : c = 1 ∨ c = z) : x * c * x⁻¹ = c := by
   rcases hc with rfl | rfl
   · exact by group
-  · exact conj_eq_self_of_normalizer hz (Subgroup.le_normalizer hx)
+  · exact Uniform.conj_eq_of_mem_normalizer hz (Subgroup.le_normalizer hx)
 
 omit [Finite G] in
 theorem dComm_mem {K : Subgroup G} {d k : G} (hd : d ∈ Subgroup.normalizer (K : Set G))
@@ -380,7 +376,7 @@ theorem dComm_mul_left {K : Subgroup G} {z d d' k : G} (hz : IsUniqueInvolution 
   have hdc : d * dComm d' k * d⁻¹ = dComm d' k := by
     rcases hc with h1 | h1 <;> rw [h1]
     · group
-    · exact conj_eq_self_of_normalizer hz hd
+    · exact Uniform.conj_eq_of_mem_normalizer hz hd
   calc dComm (d * d') k = d * (d' * k * d'⁻¹) * d⁻¹ * k⁻¹ := by unfold dComm; group
     _ = d * (dComm d' k * k) * d⁻¹ * k⁻¹ := by rw [hc']
     _ = (d * dComm d' k * d⁻¹) * (d * k * d⁻¹ * k⁻¹) := by group
@@ -399,7 +395,7 @@ omit [Finite G] in
 theorem dComm_z {K : Subgroup G} {z d : G} (hz : IsUniqueInvolution K z)
     (hd : d ∈ Subgroup.normalizer (K : Set G)) : dComm d z = 1 := by
   unfold dComm
-  rw [conj_eq_self_of_normalizer hz hd]
+  rw [Uniform.conj_eq_of_mem_normalizer hz hd]
   group
 
 omit [Finite G] in
@@ -412,11 +408,6 @@ theorem dComm_eq_one_iff {d k : G} : dComm d k = 1 ↔ d * k = k * d := by
   · intro h1
     calc d * k * d⁻¹ * k⁻¹ = k * d * d⁻¹ * k⁻¹ := by rw [h1]
       _ = 1 := by group
-
-omit [Finite G] in
-theorem card_zpowers_of_involution {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) :
-    Nat.card (Subgroup.zpowers z) = 2 := by
-  rw [Nat.card_zpowers, orderOf_eq_prime (by rw [pow_two]; exact hz2) hz1]
 
 omit [Finite G] in
 theorem card_zpowers_prod_eq_four {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) :
@@ -670,12 +661,6 @@ theorem dComm_eq_one_of_gens {K : Subgroup G} {z i j x : G} (hQ : Q8Data K z i j
   · rw [dComm_mul_right hQ.inv hQ.inv.mem (K.mul_mem hQ.mem_i hQ.mem_j) hxN
       (hc (i * j) (K.mul_mem hQ.mem_i hQ.mem_j)), dComm_z hQ.inv hxN, hij, one_mul]
 
-theorem fin3_cover : ∀ i j k m : Fin 3, i ≠ j → k ≠ i → k ≠ j → m = i ∨ m = j ∨ m = k := by
-  decide
-
-theorem fin3_third : ∀ i j : Fin 3, i ≠ j → ∃ k : Fin 3, k ≠ i ∧ k ≠ j := by
-  decide
-
 namespace EndHyp
 
 variable {Ω : Set (Subgroup G)} (h : EndHyp Ω)
@@ -724,7 +709,7 @@ theorem exists_not_commute_of_ne (h9 : Perp9 Ω) (hV : ∀ L ∈ Ω, twinSet Ω 
     rw [hVt, Nat.card_zpowers, hord] at h8
     norm_num at h8
   · exact h.not_mem_USet hK hVU
-  · have hbot : oddCoreOf L = ⊥ := TL4.oddCoreOf_eq_bot_of_isPGroup (h.thmD.two L hL)
+  · have hbot : oddCoreOf L = ⊥ := TL4.E3S3O.oddCoreOf_eq_bot_of_two (h.thmD.two L hL)
     have hc : Commutes K L := fun x hx y hy => by
       have hm := hVL (Subgroup.commutator_mem_commutator hx hy)
       rw [hbot, Subgroup.mem_bot] at hm
@@ -1484,10 +1469,10 @@ theorem card_ker_psiHom_le (h9 : Perp9 Ω) (hV : ∀ L ∈ Ω, twinSet Ω L = {L
     intro x hx
     have hxj : dComm (x : G) (e j) = 1 := congrArg Subtype.val (congrArg Prod.fst hx)
     have hxk : dComm (x : G) (e k) = 1 := congrArg Subtype.val (congrArg Prod.snd hx)
-    have hxz : x * z = z * x := isUniqueInvolution_comm hQ.inv x.2
+    have hxz : x * z = z * x := comm_uniqueInvolution hQ.inv x.2
     have hcomm : ∀ m : Fin 3, (x : G) * e m = e m * (x : G) := by
       intro m
-      rcases fin3_cover i j k m hij hik.symm hjk.symm with rfl | rfl | rfl
+      rcases RankThree.PartOne.FIS.PermFacts.fin_three_cases i j k m hij hik.symm hjk.symm with rfl | rfl | rfl
       · rw [hi]
         exact hxz
       · exact dComm_eq_one_iff.mp hxj
@@ -1534,7 +1519,7 @@ theorem conjMat_eq_transvection {e : Fin 3 → G} (he : TL4.E8Basis (zGroup Ω) 
       have e1 : x * e j * x⁻¹ = dComm x (e j) * e j := by unfold dComm; group
       rw [e1, hxj]
     · rw [ite_eq_right hc, zero_add, TL4.e8Coord_single]
-      rcases fin3_cover i j k c hij hik.symm hjk.symm with rfl | rfl | rfl
+      rcases RankThree.PartOne.FIS.PermFacts.fin_three_cases i j k c hij hik.symm hjk.symm with rfl | rfl | rfl
       · have e1 : x * e c * x⁻¹ = dComm x (e c) * e c := by unfold dComm; group
         rw [e1, hxi, one_mul]
       · exact absurd rfl hc
@@ -1556,7 +1541,7 @@ theorem transvection_mem_range (h9 : Perp9 Ω) (hV : ∀ L ∈ Ω, twinSet Ω L 
     (hD8 : Nat.card (zGroup Ω) = 8) {e : Fin 3 → G} (he : TL4.E8Basis (zGroup Ω) e) {i j : Fin 3}
     (hij : i ≠ j) :
     Matrix.SpecialLinearGroup.transvection hij (1 : ZMod 2) ∈ (h.rhoD h9 hV he).range := by
-  obtain ⟨k, hki, hkj⟩ := fin3_third i j hij
+  obtain ⟨k, hki, hkj⟩ := exists_third i j hij
   have hik : i ≠ k := fun e' => hki e'.symm
   have hjk : j ≠ k := fun e' => hkj e'.symm
   have hne1 : ∀ m, e m ≠ 1 := by
@@ -1578,7 +1563,7 @@ theorem transvection_mem_range (h9 : Perp9 Ω) (hV : ∀ L ∈ Ω, twinSet Ω L 
   have hxk : dComm (x : G) (e k) = 1 := congrArg Subtype.val (congrArg Prod.snd hx)
   have hxi : dComm (x : G) (e i) = 1 := by
     rw [dComm_eq_one_iff]
-    exact isUniqueInvolution_comm hQ.inv x.2
+    exact comm_uniqueInvolution hQ.inv x.2
   refine ⟨(x : G), Subtype.ext ?_⟩
   rw [h.rhoD_val, Matrix.SpecialLinearGroup.transvection_coe]
   exact EndHyp.conjMat_eq_transvection he hij hik hjk
@@ -1591,7 +1576,7 @@ theorem rhoD_range (h9 : Perp9 Ω) (hV : ∀ L ∈ Ω, twinSet Ω L = {L})
     (ι := Fin 3) (K := ZMod 2), Subgroup.closure_le]
   rintro _ ⟨t, rfl⟩
   obtain ⟨i, j, hij, c⟩ := t
-  rcases TL4.zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [Matrix.TransvectionStruct.toSpecialLinearGroup_mk,
       Matrix.SpecialLinearGroup.transvection_coeff_zero]
     exact (h.rhoD h9 hV he).range.one_mem
@@ -1613,7 +1598,7 @@ theorem index_zGroup (h9 : Perp9 Ω) (hV : ∀ L ∈ Ω, twinSet Ω L = {L}) {W 
     · exact hu.sq
   obtain ⟨e, he⟩ := TL4.exists_e8Basis hsq hD8
   rw [← h.rhoD_ker h9 hV hCD he, Subgroup.index_ker, h.rhoD_range h9 hV hD8 he,
-    Subgroup.card_top, TL4.card_sl3Two]
+    Subgroup.card_top, Quasithin.E9P2.FinL3.card_sl3]
 
 theorem e8Struct_zGroup (h9 : Perp9 Ω) (hV : ∀ L ∈ Ω, twinSet Ω L = {L}) {W : Subgroup G}
     (hW : W ∈ WSet Ω) (hS3 : MuIsoS3 Ω W) :
@@ -1651,3 +1636,215 @@ theorem false_of_muIsoS3 (h9 : Perp9 Ω) {W : Subgroup G} (hW : W ∈ WSet Ω)
 end EndHyp
 
 end CFSG.ClassicalInvolution.Q3.Sec13
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem e8f_ij_sq {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) :
+    (i * j) * (i * j) = z := by
+  have hzz : z * z = 1 := hQ.inv.sq
+  have hzi : z * i = i * z := by rw [← hQ.sq_i]; group
+  calc (i * j) * (i * j) = i * (j * i) * j := by group
+    _ = i * (z * (i * j)) * j := by rw [hQ.comm]
+    _ = (i * z) * (i * j) * j := by group
+    _ = (z * i) * (i * j) * j := by rw [← hzi]
+    _ = z * (i * i) * (j * j) := by group
+    _ = z := by rw [hQ.sq_i, hQ.sq_j, hzz, one_mul]
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.End18.WFrame
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem ae8ga_q8 {Ω : Set (Subgroup G)} (h : EndHyp Ω) {J : Subgroup G} (hJ : J ∈ Ω)
+    {z : G} (hz : IsUniqueInvolution J z) : ∃ i j : G, Q8Data J z i j := by
+  obtain ⟨i, j, hi, hj, hii, hjj, hji, hNF⟩ :=
+    exists_q8_gen hz (h.isQuatSub_of_mem hJ) (h.card_eq_eight hJ)
+  exact ⟨i, j, hz, hi, hj, hii, hjj, hji, hNF⟩
+
+end CFSG.ClassicalInvolution.Q3.Sec13.End18.WFrame
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem e8f_sq_of_q8 {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) {x : G}
+    (hx : x ∈ K) (hxz : x ∉ Subgroup.zpowers z) : x * x = z := by
+  have hzz : z * z = 1 := hQ.inv.sq
+  have hzi : z * i = i * z := by rw [← hQ.sq_i]; group
+  have hzj : z * j = j * z := by rw [← hQ.sq_j]; group
+  have hww : (i * j) * (i * j) = z := by
+    calc (i * j) * (i * j) = i * (j * i) * j := by group
+      _ = i * (z * (i * j)) * j := by rw [hQ.comm]
+      _ = (i * z) * (i * j) * j := by group
+      _ = (z * i) * (i * j) * j := by rw [← hzi]
+      _ = z * (i * i) * (j * j) := by group
+      _ = z := by rw [hQ.sq_i, hQ.sq_j, hzz, one_mul]
+  have hwz : (i * j) * z = z * (i * j) := by
+    calc (i * j) * z = i * (j * z) := by group
+      _ = i * (z * j) := by rw [← hzj]
+      _ = (i * z) * j := by group
+      _ = (z * i) * j := by rw [← hzi]
+      _ = z * (i * j) := by group
+  rcases hQ.nf x hx with h | h | h | h | h | h | h | h <;> rw [h]
+  · exact absurd (Subgroup.one_mem _) (h ▸ hxz)
+  · exact absurd (Subgroup.mem_zpowers z) (h ▸ hxz)
+  · exact hQ.sq_i
+  · calc z * i * (z * i) = z * (i * z) * i := by group
+      _ = z * (z * i) * i := by rw [← hzi]
+      _ = (z * z) * (i * i) := by group
+      _ = z := by rw [hzz, hQ.sq_i, one_mul]
+  · exact hQ.sq_j
+  · calc z * j * (z * j) = z * (j * z) * j := by group
+      _ = z * (z * j) * j := by rw [← hzj]
+      _ = (z * z) * (j * j) := by group
+      _ = z := by rw [hzz, hQ.sq_j, one_mul]
+  · exact hww
+  · calc z * (i * j) * (z * (i * j)) = z * ((i * j) * z) * (i * j) := by group
+      _ = z * (z * (i * j)) * (i * j) := by rw [hwz]
+      _ = (z * z) * ((i * j) * (i * j)) := by group
+      _ = z := by rw [hzz, hww, one_mul]
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.EndHyp
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G}
+
+omit [Finite G] in
+public theorem e15d2_q8_rel {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) :
+    z * i = i * z ∧ z * j = j * z ∧ j * (z * i) = i * j ∧ i⁻¹ * j * i * j⁻¹ = z ∧
+      j⁻¹ * i * j * i⁻¹ = z := by
+  have hzi : z * i = i * z := by
+    rw [← hQ.sq_i]
+    group
+  have hzj : z * j = j * z := by
+    rw [← hQ.sq_j]
+    group
+  have h2 : j * (z * i) = i * j := by
+    calc j * (z * i) = j * z * i := by group
+      _ = j * (j * j) * i := by rw [hQ.sq_j]
+      _ = (j * j) * (j * i) := by group
+      _ = z * (z * (i * j)) := by rw [hQ.sq_j, hQ.comm]
+      _ = (z * z) * (i * j) := by group
+      _ = i * j := by rw [hQ.inv.sq, one_mul]
+  have hzi' : i⁻¹ * z * i = z := by
+    rw [← hQ.sq_i]
+    group
+  have h3 : i⁻¹ * j * i * j⁻¹ = z := by
+    calc i⁻¹ * j * i * j⁻¹ = i⁻¹ * (j * i) * j⁻¹ := by group
+      _ = i⁻¹ * (z * (i * j)) * j⁻¹ := by rw [hQ.comm]
+      _ = (i⁻¹ * z * i) * j * j⁻¹ := by group
+      _ = z := by rw [hzi']; group
+  have h4 : j⁻¹ * i * j * i⁻¹ = z := by
+    calc j⁻¹ * i * j * i⁻¹ = j⁻¹ * (i * j) * i⁻¹ := by group
+      _ = j⁻¹ * (j * (z * i)) * i⁻¹ := by rw [h2]
+      _ = z := by group
+  exact ⟨hzi, hzj, h2, h3, h4⟩
+
+end CFSG.ClassicalInvolution.Q3.Sec13.EndHyp
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem e18b_commute_of_gens {K : Subgroup G} {z i j c : G} (hQ : Q8Data K z i j)
+    (hcz : c * z = z * c) (hci : c * i = i * c) (hcj : c * j = j * c) :
+    c ∈ Subgroup.centralizer (K : Set G) := by
+  rw [Subgroup.mem_centralizer_iff]
+  intro y hy
+  have hcz' : Commute c z := hcz
+  have hci' : Commute c i := hci
+  have hcj' : Commute c j := hcj
+  have hcy : Commute c y := by
+    rcases hQ.nf y hy with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1 <;> rw [h1]
+    · exact Commute.one_right c
+    · exact hcz'
+    · exact hci'
+    · exact hcz'.mul_right hci'
+    · exact hcj'
+    · exact hcz'.mul_right hcj'
+    · exact hci'.mul_right hcj'
+    · exact hcz'.mul_right (hci'.mul_right hcj')
+  exact hcy.symm.eq
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.EndHyp
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G}
+
+omit [Finite G] in
+public theorem e15d2_center {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) {x : G}
+    (hx : x ∈ K) (hc : ∀ y ∈ K, y * x = x * y) : x = 1 ∨ x = z := by
+  obtain ⟨hzi, -, h2, -, -⟩ := e15d2_q8_rel hQ
+  have hzz := hQ.inv.sq
+  have hnot : ∀ w : G, z * w = w → False := fun w hw =>
+    hQ.inv.ne_one (mul_right_cancel (hw.trans (one_mul w).symm))
+  have e3 : i * (i * j) = z * j := by
+    rw [← mul_assoc, hQ.sq_i]
+  have h5 : i * j * i = j := by
+    calc i * j * i = i * (j * i) := by group
+      _ = i * (z * (i * j)) := by rw [hQ.comm]
+      _ = z * (i * (i * j)) := by rw [← mul_assoc, ← hzi, mul_assoc]
+      _ = z * (z * j) := by rw [e3]
+      _ = j := by rw [← mul_assoc, hzz, one_mul]
+  have e4 : i * (z * (i * j)) = z * (z * j) := by
+    rw [← mul_assoc, ← hzi, mul_assoc, e3]
+  have e5 : z * (i * j) * i = z * j := by
+    rw [mul_assoc, h5]
+  have e6a : i * (z * j) = z * (i * j) := by
+    rw [← mul_assoc i z j, ← hzi, mul_assoc z i j]
+  have e6b : z * j * i = i * j := by
+    rw [mul_assoc z j i, hQ.comm, ← mul_assoc z z (i * j), hzz, one_mul]
+  rcases hQ.nf x hx with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
+  · exact Or.inl h1
+  · exact Or.inr h1
+  · exfalso
+    have h6 := hc j hQ.mem_j
+    rw [h1, hQ.comm] at h6
+    exact hnot _ h6
+  · exfalso
+    have h6 := hc j hQ.mem_j
+    rw [h1, h2, mul_assoc z i j] at h6
+    exact hnot _ h6.symm
+  · exfalso
+    have h6 := hc i hQ.mem_i
+    rw [h1, hQ.comm] at h6
+    exact hnot _ h6.symm
+  · exfalso
+    have h6 := hc i hQ.mem_i
+    rw [h1, e6a, e6b] at h6
+    exact hnot _ h6
+  · exfalso
+    have h6 := hc i hQ.mem_i
+    rw [h1, h5, e3] at h6
+    exact hnot _ h6
+  · exfalso
+    have h6 := hc i hQ.mem_i
+    rw [h1, e4, e5] at h6
+    have h7 : z * j = j := by
+      calc z * j = z * (z * j) := h6.symm
+        _ = (z * z) * j := by group
+        _ = j := by rw [hzz, one_mul]
+    exact hnot _ h7
+
+end CFSG.ClassicalInvolution.Q3.Sec13.EndHyp

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFourOneProof
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineEightB
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSmallPGen
 import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSetup
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.OneSmallSmallPGen
 
 public section
 
@@ -24,31 +25,6 @@ theorem TwelveSixKCtx.V_inf_relPPrimeCore_eq_bot
     (D.centralizer_le₃ hc) (D.t₁_mem hc.data) (D.t₂_mem hc.data) (D.t₃_mem hc.data)
   exact le_bot_iff.mp ((inf_le_inf le_rfl
     (relPPrimeCore_le_xSub hc.ctx.p_prime M H)).trans hVX.le)
-
-private theorem ne_bot_inf_of_isSylowOf_of_three_dvd {O P S : Subgroup G}
-    (hSyl : CFSG.ABGLocalTools.IsSylowOf 3 S P) (hOP : O ≤ P)
-    (hPN : P ≤ Subgroup.normalizer (O : Set G)) (hdvd : 3 ∣ Nat.card O) :
-    S ⊓ O ≠ ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hSylO : CFSG.ABGLocalTools.IsSylowOf 3 (S ⊓ O) O :=
-    hSyl.inf_of_le_normalizer hOP hPN
-  have hk : 0 < (Nat.card O).factorization 3 :=
-    Nat.Prime.factorization_pos_of_dvd Nat.prime_three Nat.card_pos.ne' hdvd
-  intro hbot
-  have h1 : 3 ^ (Nat.card O).factorization 3 = 1 := by
-    rw [← hSylO.card_eq, hbot, Subgroup.card_bot]
-  have h2 : 3 ≤ 3 ^ (Nat.card O).factorization 3 :=
-    Nat.le_self_pow (Nat.pos_iff_ne_zero.mp hk) 3
-  omega
-
-private theorem exists_order_three_centralizing_of_isSylowOf {O P S : Subgroup G}
-    (hSyl : CFSG.ABGLocalTools.IsSylowOf 3 S P) (hOP : O ≤ P)
-    (hPN : P ≤ Subgroup.normalizer (O : Set G)) (hdvd : 3 ∣ Nat.card O) :
-    ∃ r ∈ S ⊓ O, (∀ s ∈ S, s * r = r * s) ∧ orderOf r = 3 :=
-  exists_central_order_three_of_le_normalizer hSyl.isPGroup inf_le_left
-    ((le_inf Subgroup.le_normalizer (hSyl.le.trans hPN)).trans
-      Subgroup.inf_normalizer_le_normalizer_inf)
-    (ne_bot_inf_of_isSylowOf_of_three_dvd hSyl hOP hPN hdvd)
 
 private theorem not_three_dvd_card_of_isElemAbelian_e27 {V O : Subgroup G}
     (hE : IsElemAbelian 3 V) (hVcard : Nat.card V = 27) (hVO : V ⊓ O = ⊥)

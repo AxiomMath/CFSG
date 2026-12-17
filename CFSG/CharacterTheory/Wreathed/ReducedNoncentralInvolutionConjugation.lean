@@ -8,19 +8,6 @@ namespace CFSG.Wreathed.ReducedInvolution
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_map_mulEquiv (γ : G ≃* G) (y : G) :
-    (Subgroup.centralizer {y}).map γ.toMonoidHom = Subgroup.centralizer {γ y} := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' := congrArg γ h
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h'
-  · intro h
-    apply γ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, h]
-
 @[expose] def centralizerEquiv (γ : G ≃* G) (y : G) :
     Subgroup.centralizer {y} ≃* Subgroup.centralizer {γ y} :=
   (Subgroup.equivMapOfInjective _ γ.toMonoidHom γ.injective).trans
@@ -33,7 +20,7 @@ theorem oddCore_centralizer_map (γ : G ≃* G) (y : G) :
     ((CFSG.oddCore (Subgroup.centralizer {y})).map (Subgroup.centralizer {y}).subtype).map
         γ.toMonoidHom =
       (CFSG.oddCore (Subgroup.centralizer {γ y})).map (Subgroup.centralizer {γ y}).subtype := by
-  rw [← oddCore_map_mulEquiv (centralizerEquiv γ y), Subgroup.map_map, Subgroup.map_map]
+  rw [← ComponentClassification.AschbacherTheorem3.map_oddCore_equiv (centralizerEquiv γ y), Subgroup.map_map, Subgroup.map_map]
   congr 1
 
 theorem exists_oddCore_equiv {Q : Type*} [Group Q] (γ : G ≃* G) (y : G) {K : Subgroup G}

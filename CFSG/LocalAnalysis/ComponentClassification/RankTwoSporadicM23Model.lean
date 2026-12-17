@@ -49,26 +49,6 @@ theorem closure_m23Gens : closure (permsA 23 m23Gens) = Blueprint.NativeSporadic
   rw [h]
   rfl
 
-theorem card_m23 : Nat.card ↥Blueprint.NativeSporadic.M23 = 10200960 := by
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq, Nat.card_eq_fintype_card]
-  exact CFSG.M23.M23Group.card_M23
-
-theorem m23_center_eq_bot : center ↥Blueprint.NativeSporadic.M23 = ⊥ := by
-  have : IsSimpleGroup ↥Blueprint.NativeSporadic.M23 :=
-    CFSG.Sporadic.Mathieu.fam_m23_simplicity.2.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥Blueprint.NativeSporadic.M23) with
-    h | h
-  · exact h
-  · exfalso
-    let a : ↥Blueprint.NativeSporadic.M23 := ⟨_, subset_closure (Set.mem_insert _ _)⟩
-    let b : ↥Blueprint.NativeSporadic.M23 :=
-      ⟨_, subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))⟩
-    have ha : a ∈ center ↥Blueprint.NativeSporadic.M23 := h ▸ mem_top a
-    have hab := congrArg (fun x : ↥Blueprint.NativeSporadic.M23 =>
-      ((x : Equiv.Perm (Fin 23)) 0 : ℕ)) (mem_center_iff.mp ha b)
-    revert hab
-    decide
-
 theorem m23AutModel_of (hi : OuterAutomorphisms.inner ↥Blueprint.NativeSporadic.M23 = ⊤) :
     AutModel (Blueprint.NativeSporadic.Carrier .M23) ↥Blueprint.NativeSporadic.M23 ⊤ where
   normal := inferInstance
@@ -91,6 +71,6 @@ theorem census_of_m23Check {sc sp : String} (h : m23Check sc sp = true) :
   simp only [m23Check, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨hslp, hc⟩, hgen⟩, hsize⟩ := h
   exact yCensus17_top_of_check (k := 7) (m := 79695) closure_m23Gens m23PS_lt hslp hc hgen hsize
-    (by rw [card_m23]; norm_num) (by decide)
+    (by rw [Sporadic.Schreier.m23_card]; norm_num) (by decide)
 
 end CFSG.ComponentClassification.RankTwoSporadic.M23

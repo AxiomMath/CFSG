@@ -22,6 +22,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSix
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixComponentsUnitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalTraceZeroAction
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearInvolution
+import CFSG.Shared.RankThree.PartTwo.Census.Carrier.SpinDOdd
 
 public section
 
@@ -88,7 +89,7 @@ private theorem cover_of_range {p d q : ℕ} {G : Type} [Group G] {L : Subgroup 
     rw [MulEquiv.map_eq_one_iff]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   have hker : f.ker ≤ Subgroup.center S := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hSq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hSq
       (MonoidHom.normal_ker ψ).isSubnormal with h | h
     · exfalso
       apply hnt
@@ -173,23 +174,12 @@ section Generic
 variable {K : Type} [Field K] [Fintype K] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V]
 
-private theorem not_le_center_of_isQuasisimple {G : Type} [Group G] {L : Subgroup G}
-    (hL : CFSG.IsQuasisimple ↥L) : ¬ L ≤ Subgroup.center G := by
-  intro h
-  obtain ⟨a, b, hab⟩ := hL.2.2
-  induction a using QuotientGroup.induction_on with | H x => ?_
-  induction b using QuotientGroup.induction_on with | H y => ?_
-  apply hab
-  have : (x : G) * y = y * (x : G) := (Subgroup.mem_center_iff.mp (h x.2) y).symm
-  have h' : x * y = y * x := Subtype.ext this
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h']
-
 private theorem eq_top_of_isQuasisimple {G : Type} [Group G] (hG : CFSG.IsQuasisimple G)
     {L : Subgroup G} (hLn : L.Normal) (hL : CFSG.IsQuasisimple ↥L) : L = ⊤ := by
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hG
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hG
     hLn.isSubnormal with h | h
   · exact h
-  · exact absurd h (not_le_center_of_isQuasisimple hL)
+  · exact absurd h (OddStandard.SmallF3.Omega.sec63PT_not_le_center_of_isQuasisimple hL)
 
 private theorem finite_orthDerived (Q : QuadraticForm K V) : Finite ↥(orthDerived Q) := by
   have : Finite V := Module.finite_of_finite K
@@ -291,16 +281,6 @@ private theorem nonempty_statedProj_equiv_projOrthDerived {ι : Type} [Fintype �
     rw [h1]
     exact hx
 
-private theorem nonempty_ringEquiv_fixedField {K : Type} [Field K] [Fintype K]
-    (d : ValidLieTypeIndex)
-    (hK : Fintype.card K = d.fieldOrder) : Nonempty (K ≃+* ↥d.fixedField) := by
-  have : Finite d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
-  let _ : Fintype d.fixedField := Fintype.ofFinite _
-  have hcard : Fintype.card K = Fintype.card d.fixedField := by
-    rw [← Nat.card_eq_fintype_card (α := d.fixedField), ValidLieTypeIndex.card_fixedField]
-    exact hK
-  exact ⟨FiniteField.ringEquivOfCardEq hcard⟩
-
 theorem exists_mulEquiv_catalogue_statedProj_odd {K : Type} [Field K] [Fintype K] (n : ℕ)
     (hn : 3 ≤ n) (h2 : ringChar K ≠ 2) :
     ∃ (q : PrimePower) (hv : (LieTypeIndex.B n q).Valid), q.card = Fintype.card K ∧
@@ -348,11 +328,6 @@ theorem exists_mulEquiv_catalogue_statedProj_plus {K : Type} [Field K] [Fintype 
       (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid n q hv).symm⟩⟩
   rw [PrimePower.card_def, hcard]
 
-private theorem isChevSimple_statedProj_plus {K : Type} [Field K] [Fintype K] (n : ℕ) (hn : 4 ≤ n) :
-    IsChevSimple (ringChar K) (StatedProj (StatedOmega (StatedQuadPlus n K))) := by
-  obtain ⟨q, hv, -, hqp, ⟨iso⟩⟩ := exists_mulEquiv_catalogue_statedProj_plus (K := K) n hn
-  exact Or.inl ⟨.lie ⟨.D n q, hv⟩, (LieTypeIndex.characteristic_D n q).trans hqp, ⟨iso⟩⟩
-
 theorem exists_mulEquiv_catalogue_statedProj_minus {K : Type} [Field K] [Fintype K] (n : ℕ)
     (hn : 4 ≤ n) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     ∃ (q : PrimePower) (hv : (LieTypeIndex.twistedD n q).Valid), q.card = Fintype.card K ∧
@@ -371,7 +346,7 @@ theorem exists_mulEquiv_catalogue_statedProj_minus {K : Type} [Field K] [Fintype
   obtain ⟨φ⟩ := nonempty_ringEquiv_fixedField (K := K) ⟨.twistedD n q, hv⟩ (by
     simp [ValidLieTypeIndex.fieldOrder, q, hcard])
   have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := n) (by omega)
     (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
   let e1 := statedProjCongr (glCongr φ)
@@ -406,18 +381,18 @@ private theorem large_chev (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
   obtain ⟨-, hcenter, -⟩ :=
     CFSG.RankThree.Classical.orthogonal_high_Witt_derived_quotient_and_odd_lifts hQ
       ⟨T, hT3, hT⟩
-  refine isChevSimple_congr (QuotientGroup.quotientMulEquivOfEq hcenter).symm ?_
+  refine LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' (QuotientGroup.quotientMulEquivOfEq hcenter).symm ?_
   rcases Nat.even_or_odd' (Module.finrank K V) with ⟨n, hn | hn⟩
   ·
     have hn4 : 4 ≤ n := by omega
     rcases CFSG.GroupTheory.WeirSylow.exists_isometry_quadPlus_or_quadMinus Q hQ
       (by omega) hn with ⟨⟨e⟩⟩ | ⟨b, c, hirr, ⟨e⟩⟩
-    · exact isChevSimple_congr
+    · exact LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr'
         (((nonempty_statedProj_equiv_projOrthDerived (coe_quadPlus n K)).some).trans
           (CFSG.RankThree.PartOne.KCOrthogonalDescent.projOrthDerivedEquiv e.toLinearEquiv 1
             (fun v => by rw [Units.val_one, one_mul]; exact e.map_app v)).symm)
-        (isChevSimple_statedProj_plus n hn4)
-    · exact isChevSimple_congr
+        (isChevSimple_statedProj_plus_gen n hn4)
+    · exact LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr'
         (((nonempty_statedProj_equiv_projOrthDerived (coe_quadMinus n K b c)).some).trans
           (CFSG.RankThree.PartOne.KCOrthogonalDescent.projOrthDerivedEquiv e.toLinearEquiv 1
             (fun v => by rw [Units.val_one, one_mul]; exact e.map_app v)).symm)
@@ -426,7 +401,7 @@ private theorem large_chev (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     have hn3 : 3 ≤ n := by omega
     have h2 := ringChar_ne_two_of_odd_finrank hQ hn
     obtain ⟨d, hd0, ⟨e⟩⟩ := CFSG.GroupTheory.WeirSylow.exists_smul_isometry_quadOdd h2 Q hQ hn
-    exact isChevSimple_congr
+    exact LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr'
       (((nonempty_statedProj_equiv_projOrthDerived (coe_quadOdd n K)).some).trans
         (CFSG.RankThree.PartOne.KCOrthogonalDescent.projOrthDerivedEquiv e.toLinearEquiv
           (Units.mk0 d hd0) (fun v => e.map_app v)).symm)
@@ -480,7 +455,7 @@ private theorem case_le_two (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
         (CFSG.RankThree.PartOne.KCOrthogonal.orthDerived_le_orthogonalGroup y.2)
         (CFSG.RankThree.PartOne.KCOrthogonal.dicksonHom_apply_orthDerived_eq_one hQ x.2)
         (CFSG.RankThree.PartOne.KCOrthogonal.dicksonHom_apply_orthDerived_eq_one hQ y.2)
-  refine OmegaAux.not_le_center_of_isQuasisimple hL fun x _ => ?_
+  refine OddStandard.SmallF3.Omega.sec63PT_not_le_center_of_isQuasisimple hL fun x _ => ?_
   rw [Subgroup.mem_center_iff]
   intro y
   exact hcomm y x
@@ -611,7 +586,7 @@ private theorem large_no_a6 (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
       have hev := CFSG.ComponentClassification.UnbalancedCatalog.even_finrank_of_charTwo Q hQ
       rw [hm] at hev
       exact (Nat.not_even_iff_odd.2 ⟨m, rfl⟩) hev
-    have hqo : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+    have hqo : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
     have hq3 : 3 ≤ Nat.card K := by
       obtain ⟨t, ht⟩ := hqo
       omega
@@ -640,12 +615,6 @@ open CFSG.RankThree.Classical2 CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
 namespace A
 
-
-private theorem ringChar_eq_of_card {E : Type} [Field E] [Fintype E] {a b : ℕ} (ha : a.Prime)
-    (h : Fintype.card E = a ^ b) : ringChar E = a := by
-  have : Fact a.Prime := ⟨ha⟩
-  have : CharP E a := charP_of_card_eq_prime_pow h
-  exact ringChar.eq E a
 
 section Cases
 
@@ -682,7 +651,7 @@ private theorem case_three (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hL : CFSG.IsQuasisimple ↥L) :
     OmegaAux.Cover (ringChar K) (Module.finrank K V) (Nat.card K) L := by
   have h2 : ringChar K ≠ 2 := ringChar_ne_two_of_finrank_odd hQ (by rw [hd]; decide)
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have hK2 : Nat.card K ≠ 2 := fun h => absurd (h ▸ hodd) (by decide)
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   by_cases hK3 : Nat.card K = 3
@@ -795,7 +764,7 @@ private theorem case_four_nonsplit_odd (hQ : (QuadraticMap.polarBilin Q).Nondege
     (hno : ¬ ∃ S : Submodule K V, Module.finrank K S = 2 ∧ ∀ x ∈ S, Q x = 0)
     (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal) (hL : CFSG.IsQuasisimple ↥L) :
     OmegaAux.Cover (ringChar K) (Module.finrank K V) (Nat.card K) L := by
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have h2' := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   obtain ⟨δ, hns, -, -, e', -, -, hcomm, hq, -⟩ :=
@@ -846,7 +815,7 @@ private theorem case_five (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hL : CFSG.IsQuasisimple ↥L) :
     OmegaAux.Cover (ringChar K) (Module.finrank K V) (Nat.card K) L := by
   have h2 : ringChar K ≠ 2 := ringChar_ne_two_of_finrank_odd hQ (by rw [hd]; decide)
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have h2' := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   obtain ⟨-, -, e', -, -, hcomm, hq, -⟩ := orthogonal_five_derived hodd Q hQ hd
@@ -876,7 +845,7 @@ private theorem case_six_nonsplit_odd (hQ : (QuadraticMap.polarBilin Q).Nondegen
     (hno : ¬ ∃ T : Submodule K V, Module.finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
     (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal) (hL : CFSG.IsQuasisimple ↥L) :
     OmegaAux.Cover (ringChar K) (Module.finrank K V) (Nat.card K) L := by
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have h2' := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
   have hM : CFSG.IsComponent (L.map (OmegaAux.ιO Q)) := OmegaAux.isComponent_map_ιO Q hL
   obtain ⟨δ, hfact, -, -, e', -, -, hcomm, hq, -⟩ :=
@@ -953,7 +922,7 @@ private theorem case_six_split_odd (hQ : (QuadraticMap.polarBilin Q).Nondegenera
     (hT : ∃ T : Submodule K V, Module.finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
     (L : Subgroup ↥(orthDerived Q)) (hLn : L.Normal) (hL : CFSG.IsQuasisimple ↥L) :
     OmegaAux.Cover (ringChar K) (Module.finrank K V) (Nat.card K) L := by
-  have hodd : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+  have hodd : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
   have h2' := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
   have hqs : CFSG.IsQuasisimple ↥(orthDerived Q) :=
     CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_orthDerived hQ hT
@@ -1239,5 +1208,35 @@ theorem omegaFactorFacts_holds : OmegaFactorFacts := by
   intro K _ _ V _ _ _ Q hQ L hLn hL
   obtain ⟨X, hXg, hXf, hLie, -, f, hf, hk⟩ := (OmegaAux.omega_cover hQ L hLn hL).fact
   exact ⟨X, hXg, hXf, hLie, f, hf, hk⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator
+
+public theorem exists_statedClassicalModel_orth {S : Type} [Group S]
+    (idx : TauCeti.ValidLieTypeIndex)
+    (hor : (∃ r q, idx.1 = .B r q ∧ q.p ≠ 2 ∧ 3 ≤ r) ∨ (∃ r q, idx.1 = .D r q) ∨
+      ∃ r q, idx.1 = .twistedD r q)
+    (e : S ≃* (TauCeti.CFSGIndex.lie idx).Group) :
+    ∃ (t : StatedLieTag) (n f : ℕ), (t = .POmegaOdd ∨ t = .POmegaPlus ∨ t = .POmegaMinus) ∧
+      StatedClassicalModel S t n (lieIndexChar idx.1) f := by
+  obtain ⟨d, hv⟩ := idx
+  rcases hor with ⟨r, q, hd, hq2, hr3⟩ | ⟨r, q, hd⟩ | ⟨r, q, hd⟩
+  · dsimp only at hd
+    subst hd
+    exact ⟨.POmegaOdd, r, q.exponent, Or.inl rfl,
+      CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r q hv hq2 hr3 e⟩
+  · dsimp only at hd
+    subst hd
+    exact ⟨.POmegaPlus, r, q.exponent, Or.inr (Or.inl rfl),
+      CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD r q hv e⟩
+  · dsimp only at hd
+    subst hd
+    exact ⟨.POmegaMinus, r, q.exponent, Or.inr (Or.inr rfl),
+      CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r q hv e⟩
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

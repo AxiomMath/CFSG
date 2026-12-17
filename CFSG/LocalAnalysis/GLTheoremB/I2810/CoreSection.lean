@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 import CFSG.LocalAnalysis.GLTheoremB.I2810.CoreLattice
 import CFSG.LocalAnalysis.GLTheoremB.I2810.InducedAux
 import CFSG.HardMathSupport.Cooperstein.StructureLie.ShapeAbstract
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -92,7 +95,7 @@ theorem outer_rho_proof (h : Setup28 W K S) (hR : Red28 W K S) {a : X} (haS : a 
   let R : Subgroup ↥K := ρK.ker
   let Z : Subgroup ↥(bar W K) := R.map (toBar W K)
   have hRn : R.Normal := MonoidHom.normal_ker ρK
-  have hZn : Z.Normal := Subgroup.Normal.map hRn (toBar W K) InducedAux.toBar_surjective
+  have hZn : Z.Normal := Subgroup.Normal.map hRn (toBar W K) A5Ind.toBar_surj
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hR.quasi hZn with hZ | hZ
   ·
     exfalso
@@ -110,8 +113,8 @@ theorem outer_rho_proof (h : Setup28 W K S) (hR : Red28 W K S) {a : X} (haS : a 
     rw [e, map_mul, hr1, h1, mul_one]
   ·
     have hα : ind c = 1 := by
-      refine InducedAux.aut_eq_one hR.quasi.1.commutator_eq_top hZ (ind c) fun x => ?_
-      obtain ⟨y, rfl⟩ := InducedAux.toBar_surjective x
+      refine aut_eq_one hR.quasi.1.commutator_eq_top hZ (ind c) fun x => ?_
+      obtain ⟨y, rfl⟩ := A5Ind.toBar_surj x
       have hyc : (c : X) * (y : X) * (c : X)⁻¹ ∈ K :=
         (Subgroup.mem_normalizer_iff.1 (hMn c.2) y).1 y.2
       have e1 : ind c (toBar W K y) = toBar W K ⟨(c : X) * y * (c : X)⁻¹, hyc⟩ := by
@@ -149,7 +152,7 @@ theorem rho_isF2Transvection {a : X} {U₁ U₂ : Subgroup X} {P : Type} [AddCom
     have e : (⟨a * (x : X) * a⁻¹ * (x : X)⁻¹, hcomm x⟩ : ↥U₁) =
         ⟨a * (x : X) * a⁻¹, hx' x⟩ * x⁻¹ := rfl
     have h1 := hd.equiv (aM K a) x ⟨a * (x : X) * a⁻¹, hx' x⟩ rfl
-    rw [e, map_mul, map_inv, toAdd_mul, h1, toAdd_ofAdd, toAdd_inv, zmod2_neg]
+    rw [e, map_mul, map_inv, toAdd_mul, h1, toAdd_ofAdd, toAdd_inv, neg_eq_self']
   obtain ⟨u, huU₁, huU₂, htr⟩ := hA.tr
   set p₀ : P := Multiplicative.toAdd (φ ⟨u, huU₁⟩) with hp₀def
   have hp₀ : p₀ ≠ 0 := by
@@ -187,7 +190,7 @@ theorem rho_isF2Transvection {a : X} {U₁ U₂ : Subgroup X} {P : Type} [AddCom
     obtain ⟨v, hv⟩ := hex
     apply hv
     rw [ht, h1]
-    simp [zmod2_add_self]
+    simp [f2_add_self]
   refine ⟨hne1, ?_⟩
   have hspan : commutatorSpace (ρ (aM K a)) = Submodule.span (ZMod 2) {p₀} := by
     apply le_antisymm
@@ -363,7 +366,7 @@ theorem shape_hyps_proof (h : Setup28 W K S) (_hR : Red28 W K S) {a : X} (haS : 
       fun T hT _ haT => by have := hT; exact aM_normal_closure ha2 hKc T haT
     refine ⟨_, ?_, range_eq_closure_conj ρ (aM K a) hgen⟩
     rintro _ ⟨g, -, rfl⟩
-    exact isF2Transvection_conj htr g
+    exact CGT.PushingUpLit.CGT6.isF2Transvection_conj htr g
   · exact fun U hU => rho_irred hts.toSingleFactor hd U hU
   · exact relIndex_map_eq_two ρ (K.subgroupOf (Mof K a)) (aM K a) htr
       (by rw [sup_zpowers_aM_eq_top, top_sup_eq]) hρ

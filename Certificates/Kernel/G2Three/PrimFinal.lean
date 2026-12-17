@@ -6,6 +6,7 @@ public import Certificates.Kernel.G2Three.K7bFinal
 public import CFSG.Certificates.Kernel.G2Three.PrimSound
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87G2ThreeMaxMain
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -16,7 +17,7 @@ open CFSG.KS.Mat3 CFSG.KC.Ord CFSG.KC.Loop CFSG.KC.G2Three Certificates.G2ThreeM
 
 theorem M_eq_dec14 (a : Array ℕ) : M a = dec14 a.toList := by
   ext r c
-  simp only [M, dec14, Matrix.of_apply, bang_eq]
+  simp only [M, dec14, Matrix.of_apply, get!_nat]
 
 theorem gen_lt {k : ℕ} (hk : k < 8) : K7G k = k7bGen K7G k := by
   unfold k7bGen

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcClGen
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.ClassicalInvolution.Orders.OrthogonalCount
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -127,25 +128,6 @@ theorem crossExcCl_card_isometryCore {Q : QuadraticForm K (ι → K)} {Q₀ : (�
     Subgroup.comap_equiv_eq_map_symm (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K) _
   rw [h, key]
   exact Subgroup.card_map_of_injective (MulEquiv.injective _)
-
-theorem crossExcCl_statedOmega_le (Q₀ : (ι → K) → K) :
-    StatedOmega Q₀ ≤ CFSG.MatrixModel.isometryCore Q₀ := by
-  have h : StatedOmega Q₀ = ⁅CFSG.MatrixModel.isometryCore Q₀, CFSG.MatrixModel.isometryCore Q₀⁆ :=
-    rfl
-  rw [h]
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb)
-    (Subgroup.inv_mem _ ha)) (Subgroup.inv_mem _ hb)
-
-theorem crossExcCl_cast_prod {q : ℕ} (hq : 1 ≤ q) (m : ℕ) :
-    ((∏ i ∈ Finset.Icc 1 m, (q ^ (2 * i) - 1) : ℕ) : ℤ) =
-      ∏ i ∈ Finset.Icc 1 m, ((q : ℤ) ^ (2 * i) - 1) := by
-  rw [Nat.cast_prod]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hq)]
-  push_cast
-  ring
 
 variable [Finite K]
 

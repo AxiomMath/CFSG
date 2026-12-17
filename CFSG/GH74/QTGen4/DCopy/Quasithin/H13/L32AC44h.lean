@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32AC44h
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC32h
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC33e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC43h
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -100,7 +101,7 @@ theorem exists_data44_F4 (hN1 : LieSylowOver3) (h29 : Thm14_7_29_F4) (h1222 : St
       have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥H)
           (τ⁻¹ * ⟨t * x * t⁻¹ * x, Setting147.l1H' C.S hc⟩) = 1 := by
         rw [map_mul, map_inv, hτe, inv_mul_cancel]
-      have h3 := hO2T ((mk_pCore_eq_one_iff _).mp h2)
+      have h3 := hO2T ((NF314pt.yo2_mk_one_iff _).mp h2)
       have e : t * x * t⁻¹ * x = (τ : G) * ((τ : G)⁻¹ * (t * x * t⁻¹ * x)) := by group
       rw [e]
       exact T.mul_mem hτT h3

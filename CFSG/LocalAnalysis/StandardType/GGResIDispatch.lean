@@ -150,7 +150,7 @@ theorem ggResI_dispatch_shape (H : GGResIHyp p b ML CL MK CK g h α x)
       simp only [Option.map_some] at h1 h2
       rw [H.hL] at h1 h2
       exact ((ggCartanPair_eq H.hp2 hpK hpL h1.symm h2.symm).1).trans (hCe i j)
-  have hKsym : ∀ i j, Km i j = 0 ↔ Km j i = 0 := fun i j => hFT.apply_eq_zero_iff
+  have hKsym : ∀ i j, Km i j = 0 ↔ Km j i = 0 := fun i j => (hFT.isGeneralizedCartan.zero_comm _ _)
   have hex : ∃ j, j ≠ ib ∧ Km ib j ≠ 0 := by
     have hpath := ggRC_weyl_connected H.hWK none (ψ j₀)
     rcases Relation.ReflTransGen.cases_head hpath with h0 | ⟨c, hc, -⟩

@@ -41,7 +41,7 @@ theorem struct_of_derived_le_layer [Finite G] (cfg : H2Cfg G t v J)
       intro x hx
       refine cfg.mem_kleinV_of_centralizes_derived hx.2 ?_
       intro b hb
-      exact component_commute hM hS₀ hMne x hx.1 b (hJ0S₀ hb)
+      exact ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hM hS₀ hMne x hx.1 b (hJ0S₀ hb)
     exact ⟨hinf, kleinV_le_of_inf_le cfg hF hM hinf⟩
   have hAtMostOne : ∀ M M' : Subgroup G, IsComponent M → IsComponent M' →
       M ≠ S₀ → M' ≠ S₀ → M = M' := by
@@ -63,7 +63,7 @@ theorem struct_of_derived_le_layer [Finite G] (cfg : H2Cfg G t v J)
         intro a ha
         rw [Subgroup.mem_centralizer_iff]
         intro b hb
-        exact (component_commute hS₀ hS₁ hS₁ne.symm a ha b hb).symm
+        exact (ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hS₀ hS₁ hS₁ne.symm a ha b hb).symm
       have h2 : centralizer (S₁ : Set G) ≤ centralizer (kleinV t v : Set G) :=
         Subgroup.centralizer_le hVS₁
       have h3 : centralizer (kleinV t v : Set G) ≤ centralizer ({t} : Set G) :=

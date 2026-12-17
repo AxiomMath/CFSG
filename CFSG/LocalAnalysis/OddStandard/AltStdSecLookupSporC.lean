@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporLocal
 public import CFSG.Monster.B.CTIB.ComponentsSeventeen
 public import CFSG.RankThree.PartOne.SPOR.OuterM
 public import CFSG.YGroups.Y443.Tri.Finiteness
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -65,16 +67,16 @@ theorem noLargeAlt_M
   refine ⟨fun G _ _ hG ⟨e⟩ t ht B hB => ?_, fun G _ _ hG _ ⟨e⟩ α hα2 hα B hB => ?_⟩
   · rintro ⟨m, hm, ⟨eB⟩⟩
     obtain ⟨h41, -⟩ := hMcomp G hG ⟨e⟩ t ht B hB
-    have hz : center B = ⊥ := center_eq_bot_of_alt (by omega) eB
+    have hz : center B = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) eB
     have hq : Nat.card (B ⧸ center B) = Nat.card B :=
       Nat.card_congr
         ((QuotientGroup.quotientMulEquivOfEq hz).trans QuotientGroup.quotientBot).toEquiv
-    rw [hq, card_eq_of_equiv_alt (by omega) eB] at h41
+    rw [hq, card_of_alt (by omega) eB] at h41
     obtain ⟨eG⟩ := RankThree.PartOne.SPOR.mulEquiv_Gmat_of_simple e
     have hM : Nat.card B ∣ Open.monsterOrder := by
       rw [← YGroups.Y443.natCard_Gmat_eq_monsterOrder, ← Nat.card_congr eG.toEquiv]
       exact (Subgroup.card_subgroup_dvd_card B).trans (Subgroup.card_subgroup_dvd_card _)
-    rw [card_eq_of_equiv_alt (by omega) eB] at hM
+    rw [card_of_alt (by omega) eB] at hM
     exact false_of_monster_arith hm h41 hM
   · exact (hα (hMinn G hG ⟨e⟩ α)).elim
 
@@ -107,13 +109,13 @@ theorem fixed_lookup_HN (hHN : HNLocalComponentsInput) (hFour : FourExactOuterIn
         compsSatisfy_perm_ten _ hB''
     obtain ⟨eB⟩ := hBm
     have hz : center (B.map φ.toMonoidHom) = ⊥ :=
-      center_eq_bot_of_alt (by omega)
+      center_eq_bot_of_mulEquiv_alt (by omega)
         ((B.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans eB)
     have hq : Nat.card ((B.map φ.toMonoidHom) ⧸ center (B.map φ.toMonoidHom)) =
         Nat.card (B.map φ.toMonoidHom) :=
       Nat.card_congr
         ((QuotientGroup.quotientMulEquivOfEq hz).trans QuotientGroup.quotientBot).toEquiv
-    rw [hq, Set.mem_singleton_iff, card_eq_of_equiv_alt (by omega)
+    rw [hq, Set.mem_singleton_iff, card_of_alt (by omega)
       ((B.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans eB)] at h1
     have h2 : m.factorial = (10 : ℕ).factorial :=
       (Nat.div_left_inj (d := 2) (Nat.dvd_factorial (by norm_num) (by omega))

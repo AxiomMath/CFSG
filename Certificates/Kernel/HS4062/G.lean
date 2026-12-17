@@ -21,8 +21,6 @@ open CFSG.QuasithinUnique.K1.SporadicPerm
 
 @[expose] noncomputable def hsB : ↥hsP := ⟨hsGen 1, hsGen_mem_P 1 (by norm_num)⟩
 
-theorem mask12 : CFSG.KS.mask 12 = 4095 := by decide +kernel
-
 theorem tab_gen {k : Nat} (hk : k < 2) (g : ↥hsP)
     (hg : (g : Equiv.Perm (Fin 3850)) = hsGen k) :
     (tab 3850 g).toArray = ((List.range 3850).map (pg 12 4095 (CFSG.KD.LQT.C4126.HS.F k))).toArray := by
@@ -37,7 +35,7 @@ theorem tab_gen {k : Nat} (hk : k < 2) (g : ↥hsP)
     rw [← hg]
     rfl
   rw [Fin.cast_mk, e, ← hr, CFSG.KD.LQT.C4126.hsStrong_get hk, CFSG.KC.HeFixK.unpack_getElem! hi,
-    mask12]
+    KC.Co2R3.Snd.mask12]
 
 theorem tabA : (tab 3850 hsA).toArray = TA := by
   rw [tab_gen (k := 0) (by norm_num) hsA rfl, TA, ← Nat.eq_of_beq_eq_true eqA]

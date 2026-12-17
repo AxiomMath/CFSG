@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldCom
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearHigherBModel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryTwoFieldData
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedL34
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -50,7 +52,7 @@ private theorem eq_one_of_commute {S : Type} [Group S] (e : S ≃* projectiveSL 
   have hc : e g ∈ Subgroup.center (projectiveSL 4 K) := Subgroup.mem_center_iff.2 fun y => by
     obtain ⟨x, rfl⟩ := e.surjective y
     rw [← map_mul, ← map_mul, hg x]
-  rw [RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num), Subgroup.mem_bot] at hc
+  rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num), Subgroup.mem_bot] at hc
   exact e.injective (hc.trans (map_one e).symm)
 
 private theorem coreActionKernel_eq_bot {S : Type} [Group S] [Finite S] {F T : Subgroup S}
@@ -113,7 +115,7 @@ private theorem field_case (hK : Nat.card K = 2 ^ 2) {β : MulAut (projectiveSL 
   have hFβ : fixedSubgroup β =
       (fixedSubgroup (fieldAut 4 K σ)).map (conjAut 4 K H).toMonoidHom := by
     rw [← hc]
-    exact ExcSelector.fixedSubgroup_congr _ _
+    exact CatFC.fixedSubgroup_congr_eq _ _
   refine ⟨?_, fun g hg => ?_⟩
   · have := (RankThree.PartOne.simple_nonabelian_range_linearSubfieldInclusion (K := K)
       (n := 4) (by norm_num) k).1
@@ -178,7 +180,7 @@ private theorem graph_case (hK : Nat.card K = 2 ^ 2) (A : GL (Fin 4) K)
     have hch : IsCharacteristicP 2 (fixedSubgroup (conjAut 4 K C * dualAut 4 K)) := by
       rw [hβ]
       exact CatLeafProof.isCharacteristicP_fixed_dualAut (by norm_num) hK le_rfl (by decide)
-    exact CatLeafProof.not_isPComponent_of_isCharacteristicP
+    exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP
       (isCharacteristicP_of_mulEquiv Ψ'.symm hch) P hP
   ·
     obtain rfl : r = 2 := by omega
@@ -308,7 +310,7 @@ theorem fixedA8KernelTrivial_l44 {S : Type} [Group S] [Finite S] (hS : IsSimpleG
           eq_comm, commute_iff_eq]
       have hch := RankTwoClassical.isCharacteristicP_centralizer_of_psl_model
         (hL.statedClassicalModel (by decide)) u hu
-      exact CatLeafProof.not_isPComponent_of_isCharacteristicP
+      exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP
         (isCharacteristicP_of_mulEquiv (MulEquiv.subgroupCongr hFC.symm) hch) _ hT
     ·
       set β := MulAut.congr e q with hβdef
@@ -316,7 +318,7 @@ theorem fixedA8KernelTrivial_l44 {S : Type} [Group S] [Finite S] (hS : IsSimpleG
       have hβo : β ∉ (MulAut.conj : projectiveSL 4 K →* MulAut (projectiveSL 4 K)).range := by
         rintro ⟨y, hy⟩
         refine hin ⟨e.symm y, (MulAut.congr e).injective ?_⟩
-        rw [SeitzReduction.LinearPilot.mulAut_congr_conj, MulEquiv.apply_symm_apply, hy]
+        rw [congr_mulAutConj, MulEquiv.apply_symm_apply, hy]
       have hFq' : EvenPump.autFixed Q = fixedSubgroup q := Subgroup.ext fun l => hFq l
       let Ψ : ↥(EvenPump.autFixed Q) ≃* ↥(fixedSubgroup β) :=
         (MulEquiv.subgroupCongr hFq').trans (CatLeafProof.fixedSubgroupCongrEquiv e q)
@@ -333,7 +335,7 @@ theorem fixedA8KernelTrivial_l44 {S : Type} [Group S] [Finite S] (hS : IsSimpleG
           have hFs' : IsSimpleGroup ↥(EvenPump.autFixed Q) := Ψ.isSimpleGroup
           refine coreActionKernel_eq_bot hFs' (fun g hg => ?_) hTF hT hcard1
           have hg1 : e g = 1 := hCβ (e g) fun y hy => by
-            rw [hβdef, ExcSelector.fixedSubgroup_congr] at hy
+            rw [hβdef, CatFC.fixedSubgroup_congr_eq] at hy
             obtain ⟨x, hx, rfl⟩ := hy
             change e g * e x = e x * e g
             rw [← map_mul, ← map_mul, hg x ((hFq x).2 hx)]

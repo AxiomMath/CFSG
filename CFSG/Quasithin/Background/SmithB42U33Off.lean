@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4G2OffProof
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -128,7 +129,7 @@ theorem offender_exact {B : Subgroup (MulAut ModQ)} (hB : B ≤ (g2QAct (ZMod 2)
   have hcardB : Nat.card B₁ = Nat.card B := by
     rw [hB₁def, Subgroup.card_map_of_injective hcinj, ← hB₀, Subgroup.card_map_of_injective hρ]
   have hfix : Nat.card (fixV (B₁.map ρ)) = Nat.card (fixV B) := by
-    rw [hmap, fixV_map_congr,
+    rw [hmap, H11P.fixV_map_congr,
       Subgroup.card_map_of_injective (f := (ρ g).toMonoidHom) (ρ g).injective]
   have h := offender_exact_sylow hB₁S hB₁ne hB₁c hB₁2
     (by rw [← card_eq_idx hB₁S, hcardB, hfix, ← card_ModQ]; exact hff)
@@ -149,11 +150,11 @@ theorem offender_facts_of_equiv {V : Type} [CommGroup V] [Finite V] (e : V ≃* 
   have hcardB : Nat.card (B.map (MulAut.congr e).toMonoidHom) = Nat.card B :=
     Subgroup.card_map_of_injective hφinj
   have hfix : Nat.card (fixV (B.map (MulAut.congr e).toMonoidHom)) = Nat.card (fixV B) := by
-    rw [fixV_map_congr, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
+    rw [H11P.fixV_map_congr, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
   have hff : Nat.card ModQ ≤ Nat.card (B.map (MulAut.congr e).toMonoidHom) *
       Nat.card (fixV (B.map (MulAut.congr e).toMonoidHom)) := by
     have h0 := hbest ⊥ bot_le
-    rw [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, one_mul] at h0
+    rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul] at h0
     rw [hcardB, hfix, ← Nat.card_congr e.toEquiv]
     exact h0
   have h := offender_exact hle hne (isElemAbelian2_map_congr e hBe) hff

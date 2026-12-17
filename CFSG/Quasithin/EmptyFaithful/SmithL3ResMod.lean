@@ -13,15 +13,6 @@ open CFSG.Open hiding StatedSL
 
 variable {G : Type} [Group G]
 
-theorem isSylowTwoOf_of_le_of_le' {P C A : Subgroup G} (hP : IsSylowTwoOf P A) (hPC : P ≤ C)
-    (hCA : C ≤ A) : IsSylowTwoOf P C := by
-  refine ⟨hPC, hP.2.1, fun hdvd => hP.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P C A hPC hCA
-  have h2 : 2 ∣ P.relIndex A := by
-    rw [← h1]
-    exact Dvd.dvd.mul_right hdvd _
-  exact h2
-
 variable [Finite G]
 
 theorem exists_pointStab {L M SL : Subgroup G} {F : Type} [Field F] [Fintype F]
@@ -87,6 +78,6 @@ theorem exists_pointStab {L M SL : Subgroup G} {F : Type} [Field F] [Fintype F]
     ?_⟩
   intro z hzSL hc k hk
   exact zcentral_of_sum hcard hα hj hM huM hu1 inf_le_left hKu hKu'
-    (isSylowTwoOf_of_le_of_le' hSL hSLK inf_le_left) hzSL (fun k hk => hc k hk.1) k hk
+    (ya7_isSylowTwoOf_restrict hSL hSLK inf_le_left) hzSL (fun k hk => hc k hk.1) k hk
 
 end CFSG.Quasithin.SmithL3Res

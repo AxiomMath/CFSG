@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13813f
 public import CFSG.Quasithin.H13.A6S13813e
 public import CFSG.Quasithin.H13.A6S1388
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.B
 open CFSG.Quasithin.F7 CFSG.Quasithin.CosetGeom
 
 attribute [local instance] commGroupOfFact
-
-theorem A6P.conjSub_eq_of_mem_normalizer {G : Type} [Group G] {N : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (N : Set G)) : conjSub x N = N := by
-  ext z
-  rw [mem_conjSub]
-  have := (Subgroup.mem_normalizer_iff.mp hx (x⁻¹ * z * x))
-  rw [show x * (x⁻¹ * z * x) * x⁻¹ = z by group] at this
-  exact this
 
 namespace Setting4
 
@@ -131,9 +124,9 @@ theorem stab_gen (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz)
   have hxH : (x : G) ∈ H := by rwa [stab_γ₁ hF.amalgamHypV.le₂] at hxst
   have hstab1 : stab (y • γ') = conjSub (x : G) (L ⊔ T) := by
     rw [← hxγ, stab_smul, stab_γ₀ hF.amalgamHypV.le₁]
-  have hHx : conjSub (x : G) H = H := A6P.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hxH)
+  have hHx : conjSub (x : G) H = H := zl_conjSub_eq (Subgroup.le_normalizer hxH)
   have hNx : conjSub (x : G) (conjClosure Uδ H) = conjClosure Uδ H :=
-    A6P.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Uδ H hxH)
+    zl_conjSub_eq (le_normalizer_conjClosure Uδ H hxH)
   have hinf : H ⊓ stab (y • γ') = conjSub (x : G) (S.L1 ⊔ T) := by
     calc H ⊓ stab (y • γ') = conjSub (x : G) H ⊓ conjSub (x : G) (L ⊔ T) := by
           rw [hstab1, hHx]
@@ -229,7 +222,7 @@ theorem false_of_noFour (h13314 : Stmt13_3_14)
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hu₀U) (Subgroup.mem_sup_right h1)
   have h1 : mIdx (F8.Uγ S.V3 H (g : G)) (F8.Dγ S.V3 (fsuV1 T V) H (g : G)) = 1 := by
     have hU2 : IsPGroup 2 ↥(F8.Uγ S.V3 H (g : G)) :=
-      isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
+      LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
     have hidx := HypF98.relIndex_eq_two_pow_mIdx
       (Y := F8.Dγ S.V3 (fsuV1 T V) H (g : G)) hU2
     have hdvd : ((F8.Dγ S.V3 (fsuV1 T V) H (g : G)).subgroupOf

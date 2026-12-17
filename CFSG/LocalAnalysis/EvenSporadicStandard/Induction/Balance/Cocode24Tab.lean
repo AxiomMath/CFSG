@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Data.List.GetD
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -131,12 +133,6 @@ theorem mem_closure_iff_of_spanOK {gs : List (Perm (Fin 24))} {n : ℕ}
     exact tabP_injective hyx ▸ hy
   · exact fun hx => mem_of_mem_spanE _ (fun g hg => Subgroup.subset_closure hg) x hx
 
-theorem natCard_subtype_mem {α : Type*} (l : List α) (h : l.Nodup) :
-    Nat.card {x // x ∈ l} = l.length := by
-  classical
-  have e : {x // x ∈ l} ≃ {x // x ∈ l.toFinset} := Equiv.subtypeEquivRight (by simp)
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup h]
-
 theorem nodup_spanE {gs : List (Perm (Fin 24))} {n : ℕ} (hS : spanOK n (gs.map tabP) = true) :
     (spanE gs).Nodup := by
   obtain ⟨-, hnd, -⟩ := of_decide_eq_true hS
@@ -153,6 +149,6 @@ theorem card_closure_of_spanOK {gs : List (Perm (Fin 24))} {n : ℕ}
     (hS : spanOK n (gs.map tabP) = true) : Nat.card (Subgroup.closure {g | g ∈ gs}) = n := by
   rw [show Nat.card (Subgroup.closure {g | g ∈ gs}) = Nat.card {x // x ∈ spanE gs} from
     Nat.card_congr (Equiv.subtypeEquivRight (mem_closure_iff_of_spanOK hS)),
-    natCard_subtype_mem _ (nodup_spanE hS), length_spanE_of_spanOK hS]
+    Quasithin.AppendixH.H12.Model.card_subtype_mem _ (nodup_spanE hS), length_spanE_of_spanOK hS]
 
 end CFSG.EvenSporadicStandard.Induction.Balance.Cocode24

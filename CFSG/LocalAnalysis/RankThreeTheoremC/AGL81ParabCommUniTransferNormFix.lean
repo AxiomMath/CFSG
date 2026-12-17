@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinData
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockUniBlocks
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommGeneric
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommUniModelCut
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -31,13 +34,6 @@ theorem pow_card_units_eq_one_of_mem_hypScalars [Finite K] {h : UnitaryFieldData
   apply Subtype.ext
   change ((z ^ Nat.card Kˣ : hypSU h r ε) : GL (HypIndex r ε) K) = 1
   rw [Subgroup.coe_pow, hc, ← map_pow, pow_card_eq_one', map_one]
-
-theorem gl_mul_comm_of_subsingleton {ι : Type} [Fintype ι] [DecidableEq ι] [Subsingleton ι]
-    (a b : GL ι K) : a * b = b * a := by
-  ext i j
-  simp only [Units.val_mul, Matrix.mul_apply, Fintype.sum_subsingleton _ i]
-  rw [Subsingleton.elim j i]
-  exact mul_comm _ _
 
 end Scalars
 
@@ -104,7 +100,7 @@ theorem UniCover.exists_big_block (hε : ε ≤ 1) (hI : IsTopCut I t) (hPY : P 
       exact gl_mul_comm_of_subsingleton _ _
     · have hj := hno (some b)
       simp only [IsBigBlock, not_le] at hj
-      exact Lin.commute_of_lt_two hj _ _
+      exact commute_of_lt_two hj _ _
   have h3 := C.toP_mem_pCore_of_mem_ker hε hI hPY hU
   rw [map_commutatorElement, hx', hy'] at h3
   exact ⟨_, h3, rfl⟩
@@ -330,7 +326,7 @@ theorem UniCover.toHat_mem_wSup (hε : ε ≤ 1) (hI : IsTopCut I t) (hPY : P �
     rw [hrange]
     exact (blockSubgroup_normal h hε hI j).map _ (C.toHat_surjective hPY)
   have hG : CFSG.pCore 2 (↥P ⧸ CFSG.pCore 2 ↥P) = ⊥ :=
-    CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' (X := ↥P) 2
+    Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot (G := ↥P) 2
   have hle : φ.range ≤ CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.wSup
       (↥P ⧸ CFSG.pCore 2 ↥P) := by
     rcases blockSub_type h hε j hj with hS | ⟨hjn, hsu⟩
@@ -364,7 +360,7 @@ theorem UniCover.toHat_mem_wSup (hε : ε ≤ 1) (hI : IsTopCut I t) (hPY : P �
           at h3
         have h4 : ((z : hypSU h (t + s) ε) : GL (HypIndex (t + s) ε) K) =
             Matrix.GeneralLinearGroup.scalar (HypIndex (t + s) ε) c := hc
-        rw [h4, coe_scalar_eq_smul_one] at h3
+        rw [h4, scalar_val] at h3
         simpa using h3
       have hz1 : z = 1 := by
         apply Subtype.ext

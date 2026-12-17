@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section165B0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
 
 public section
 
@@ -42,7 +45,7 @@ theorem false_of_kGrp_le_B0
   rw [h121 c.t c.z c.ht c.htM c.hz c.hzM c.hD] at hL
   apply S.cor714_centralizer_ne_top c.hu2
   rw [eq_top_iff]
-  exact hL.trans (Sec164.B0_le_B c)
+  exact hL.trans (Cor166.B0_le_B c)
 
 theorem kGrp_inf_facts (S : ZDSetup X Z M) (c : Ctx16 Z M) {w : X} (hwt : w * c.t = c.t * w) :
     centralizer ({w} : Set X) ⊓ kGrp M c.t ≤ M ⊓ conjugate M c.t ∧
@@ -51,7 +54,7 @@ theorem kGrp_inf_facts (S : ZDSetup X Z M) (c : Ctx16 Z M) {w : X} (hwt : w * c.
   obtain ⟨hKodd, htK, -⟩ := commutator_zpowers_kGrp M S.invariant c.ht
   exact ⟨inf_le_right.trans (Sec164.kGrp_le_D S.invariant c.ht),
     Odd.of_dvd_nat hKodd (card_dvd_of_le inf_le_right),
-    Sec164.mem_normalizer_inf (Sec164.mem_normalizer_centralizer hwt.symm) htK⟩
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_centralizer_singleton hwt.symm) htK⟩
 
 theorem case_16G
     (S : ZDSetup X Z M) (h162 : Lemma162Stmt Z M) (h163 : Lemma163Stmt Z M)

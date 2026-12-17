@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Theta52
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61A7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -66,15 +70,6 @@ theorem mul_self_mem_of_coset {N : Subgroup G} {g w : G} (hgN : g ∈ normalizer
   rw [e1]
   exact N.mul_mem (N.mul_mem ((Subgroup.mem_normalizer_iff.1 hgN _).1 hw) hg2) hw
 
-omit [Finite G] in
-theorem eq_one_of_mem_of_pow_two {N : Subgroup G} (hN : Odd (Nat.card ↥N)) {n : G} (hn : n ∈ N)
-    {a : ℕ} (ha : n ^ (2 ^ a) = 1) : n = 1 := by
-  have h1 : orderOf n ∣ 2 ^ a := orderOf_dvd_of_pow_eq_one ha
-  have h2 : orderOf n ∣ Nat.card ↥N := Subgroup.orderOf_dvd_natCard N hn
-  have hcop : Nat.Coprime (2 ^ a) (Nat.card ↥N) :=
-    Nat.Coprime.pow_left a (Nat.coprime_two_left.2 hN)
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2)
-
 theorem exists_inv_fixed_mem_coset {P N : Subgroup G} {g : G} (hP : IsPGroup 2 ↥P)
     (hN : Odd (Nat.card ↥N)) (hPN : P ≤ normalizer (N : Set G))
     (hgN : g ∈ normalizer (N : Set G)) (hg2 : g * g ∈ N)
@@ -95,7 +90,7 @@ theorem exists_inv_fixed_mem_coset {P N : Subgroup G} {g : G} (hP : IsPGroup 2 �
     rw [← sq, ← pow_mul, hwdef, ← pow_mul]
     have e3 : (2 * k + 1) * (2 * 2 ^ a) = orderOf w₀ * 2 := by rw [hr]; ring
     rw [e3, pow_mul, pow_orderOf_eq_one, one_pow]
-  refine ⟨w, hwN, eq_one_of_mem_of_pow_two hN hw2 hwpow, fun p hp => ?_⟩
+  refine ⟨w, hwN, eq_one_of_mem_odd_of_pow hN hw2 hwpow, fun p hp => ?_⟩
   exact (Commute.pow_right (show Commute p w₀ from hw₀P p hp) _).eq
 
 omit [Finite G] in
@@ -125,18 +120,6 @@ theorem exists_a7Act_conj {J : Subgroup G} (e e' : kBar J ≃* alternatingGroup 
   group
 
 omit [Finite G] in
-theorem isElementaryAbelian_zpowers {v : G} (hv : v * v = 1) :
-    CFSG.IsElementaryAbelian 2 ↥(zpowers v) := by
-  refine C3.Layer1.Back.isElementaryAbelian_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-    exact (Commute.zpow_zpow_self v i j).eq
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    rw [← zpow_add, ← two_mul, zpow_mul]
-    have : v ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hv
-    rw [this, one_zpow]
-
-omit [Finite G] in
 theorem mem_sup_zpowers {H : Subgroup G} {v : G} (hv : v * v = 1)
     (hc : ∀ h ∈ H, h * v = v * h) {g : G} (hg : g ∈ H ⊔ zpowers v) :
     ∃ h ∈ H, g = h ∨ g = h * v := by
@@ -144,7 +127,7 @@ theorem mem_sup_zpowers {H : Subgroup G} {v : G} (hv : v * v = 1)
     intro h hh k hk
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     exact (Commute.zpow_right (show Commute h v from hc h hh) i).eq
-  obtain ⟨h, hh, k, hk, rfl⟩ := S3Theta52.exists_mul_of_mem_sup hc' hg
+  obtain ⟨h, hh, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hc' hg
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
   have hv2 : v ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hv
   obtain ⟨j, hj | hj⟩ := Int.even_or_odd' i
@@ -152,15 +135,6 @@ theorem mem_sup_zpowers {H : Subgroup G} {v : G} (hv : v * v = 1)
     rw [hj, zpow_mul, hv2, one_zpow, mul_one]
   · refine ⟨h, hh, Or.inr ?_⟩
     rw [hj, zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
-theorem isElementaryAbelian_sup_zpowers {H : Subgroup G} (hH : CFSG.IsElementaryAbelian 2 ↥H)
-    {v : G} (hv : v * v = 1) (hc : ∀ h ∈ H, h * v = v * h) :
-    CFSG.IsElementaryAbelian 2 ↥(H ⊔ zpowers v) := by
-  refine S3Theta52.isElementaryAbelian_sup hH (isElementaryAbelian_zpowers hv) ?_
-  intro h hh k hk
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  exact (Commute.zpow_right (show Commute h v from hc h hh) i).eq
 
 omit [Finite G] in
 theorem card_sup_zpowers {H : Subgroup G} {v : G} (hv : v * v = 1) (hvH : v ∉ H)
@@ -183,7 +157,7 @@ theorem card_sup_zpowers {H : Subgroup G} {v : G} (hv : v * v = 1) (hvH : v ∉ 
       exact Subgroup.one_mem _
     · rw [zpow_add, zpow_mul, hv2, one_zpow, one_mul, zpow_one] at hgH
       exact absurd hgH hvH
-  rw [S3Theta52.card_sup_of_commute hc' hinf, Nat.card_zpowers, hord, mul_comm]
+  rw [card_sup_eq_mul hc' hinf, Nat.card_zpowers, hord, mul_comm]
 
 theorem card_inf_le_two_mul {H H' X : Subgroup G} (hle : H' ≤ H)
     (h2 : 2 * Nat.card ↥H' = Nat.card ↥H) :
@@ -200,7 +174,7 @@ theorem card_inf_le_two_mul {H H' X : Subgroup G} (hle : H' ≤ H)
   by_cases hX : H ⊓ X ≤ H'
   · have h3 := Subgroup.card_le_of_le (le_inf hX inf_le_right : H ⊓ X ≤ H' ⊓ X)
     omega
-  · obtain ⟨a, ha, haH'⟩ := IsConcreteLE.not_le_iff_exists.1 hX
+  · obtain ⟨a, ha, haH'⟩ := not_le_iff_exists_mem_notMem.1 hX
     refine S3Theta52.card_le_two_mul_of_cover (a' := a⁻¹) (inv_mem ha) (inf_le_inf_right X hle) ?_
     intro b hb
     by_cases hbH' : b ∈ H'

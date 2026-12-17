@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84A3Ker
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84B1Set
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,7 +16,7 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z g : G} {B
 
 theorem E_inf_OX (hE : Sec8E G t L S z g B E) :
     ∀ e ∈ E, e ∈ oddCoreIn (normalizer (E : Set G)) → e = 1 :=
-  RedAct.inf_of_card_two_pow (k := 8) hE.elem.2 (odd_card_oddCoreIn _)
+  RedAct.inf_of_card_two_pow (k := 8) hE.elem.2 (s888GT3_odd_card_oddCoreIn _)
 
 theorem E_sq (hE : Sec8E G t L S z g B E) {e : G} (he : e ∈ E) : e * e = 1 := by
   rw [← pow_two]
@@ -38,7 +39,7 @@ theorem cent_decomp (F : Sec8T84Base) (hE : Sec8E G t L S z g B E) {c : G}
   have hcmem : c ∈ E ⊔ oddCoreIn (normalizer (E : Set G)) := by
     rw [← hcE]
     exact hc
-  obtain ⟨e, he, o, ho, rfl⟩ := A3.exists_mul_of_comm hEO hcmem
+  obtain ⟨e, he, o, ho, rfl⟩ := exists_mul_of_mem_sup_of_comm hEO hcmem
   have htX := t_mem_X hE
   have h1 : t * e * t⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp htX e).mp he
   have h2 : t * o * t⁻¹ ∈ oddCoreIn (normalizer (E : Set G)) := OX_conj_mem htX ho
@@ -80,7 +81,7 @@ theorem exists_odd_pow_sq_mem_B (F : Sec8T84Base) (hE : Sec8E G t L S z g B E) {
       _ = t * (y * y) := by group
   obtain ⟨b, hb, o, ho, -, hbo⟩ := cent_decomp F hE hyc hyt
   have hodd : Odd (orderOf o) :=
-    Odd.of_dvd_nat (odd_card_oddCoreIn _) (Subgroup.orderOf_dvd_natCard _ ho)
+    Odd.of_dvd_nat (s888GT3_odd_card_oddCoreIn _) (Subgroup.orderOf_dvd_natCard _ ho)
   have hbo_comm : Commute b o := by
     have hOc := (F.hCE G t L S z g B E hE).2 ho
     exact Subgroup.mem_centralizer_iff.mp hOc b (B_le_E hE hb)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth78.ConjAction
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent

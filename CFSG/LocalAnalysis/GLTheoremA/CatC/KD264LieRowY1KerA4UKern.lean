@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4UPsl
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4UBlock
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -78,14 +79,6 @@ theorem isQuasisimple_SL2_field (F : Type) [Field F] [Finite F] (h4 : 4 ≤ Nat.
   obtain ⟨a, ha0, ha2⟩ := exists_sq_ne_one_of_card F h4
   exact ⟨Matrix.SL2.commutator_eq_top ha0 ha2,
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple' ⟨a, ha0, ha2⟩⟩
-
-theorem sq_eq_one_of_mem_center_SL2 (F : Type) [Field F] {c : Matrix.SpecialLinearGroup (Fin 2) F}
-    (hc : c ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) : c ^ 2 = 1 := by
-  obtain ⟨r, hr, hrc⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
-  simp only [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrc, ← map_pow, hr, map_one,
-    Matrix.SpecialLinearGroup.coe_one]
 
 theorem A0U_pow_three (h : UnitaryFieldData p f K) (hdiv : 3 ∣ p ^ f + 1) {ζ : K}
     (hζ : IsPrimitiveRoot ζ 3) : A0U h hdiv hζ ^ 3 = 1 := by
@@ -167,10 +160,10 @@ theorem kerConcl_diagonalU [Finite K] (h : UnitaryFieldData p f K) (hdiv : 3 ∣
     rw [hB'', map_mul, map_mul, map_inv]
   · have eH : Matrix.SpecialLinearGroup (Fin 2) F ≃* ↥(psiU h).range :=
       eSL.trans (MonoidHom.ofInjective (psiU_injective h))
-    exact isQuasisimple_equiv eH (isQuasisimple_SL2_field F hF)
+    exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eH (isQuasisimple_SL2_field F hF)
   · have eH : Matrix.SpecialLinearGroup (Fin 2) F ≃* ↥(psiU h).range :=
       eSL.trans (MonoidHom.ofInjective (psiU_injective h))
-    rw [← card_quotient_center_equiv eH]
+    rw [← card_quot_center_congr eH]
     set a0 := eSL.symm (A0U h hdiv hζ) with ha0def
     have ha3 : a0 ^ 3 = 1 := by
       rw [ha0def, ← map_pow, A0U_pow_three h hdiv hζ, map_one]

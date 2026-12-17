@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Ctx19One
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.RankThree.PartTwo.KFacts.KS166J2A5Alt5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -98,7 +99,7 @@ theorem exists_cyclic_hom_of_le_normalizer {L P : Subgroup G} (hA5 : IsAlt (Bar2
               (QuotientGroup.mk (⟨x, hxL⟩ : ↥L) : Bar2 L) := by group
         _ = y * (QuotientGroup.mk (⟨x, hxL⟩ : ↥L) : Bar2 L) := by rw [h]
     have hq1 : (QuotientGroup.mk (⟨x, hxL⟩ : ↥L) : Bar2 L) = 1 :=
-      CFSG.RankThree.PartTwo.KFacts.KS166.eq_one_of_commute_alt5 e hcomm
+      alt5_center_trivial e hcomm
     have hpc : (⟨x, hxL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L :=
       (QuotientGroup.eq_one_iff _).1 hq1
     obtain ⟨a, ha⟩ := CFSG.pCore_isPGroup (p := 2) (G := ↥L) ⟨_, hpc⟩

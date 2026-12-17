@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BTwoBLocal
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeAInv
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,10 +17,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 section Generic
-
-theorem orderOf_conj_eq_self {G : Type*} [Group G] (g x : G) :
-    orderOf (g * x * g⁻¹) = orderOf x := by
-  simpa [MulAut.conj_apply] using MulEquiv.orderOf_eq (MulAut.conj g) x
 
 end Generic
 
@@ -53,7 +51,7 @@ theorem oPrimeCoreTrivialAt_B_three_of_reps (r : Fin 4 → B)
     obtain ⟨g, hg⟩ := isConj_iff.1 hc
     rw [← gLAPPrimeCoreOf_centralizer_conj g s, hg]
     obtain ⟨d, hd, hinv⟩ := h0
-    have hr : orderOf (r 0) = 3 := by rw [← hg, orderOf_conj_eq_self]; exact hs
+    have hr : orderOf (r 0) = 3 := by rw [← hg, Monster.GMS.orderOf_conj_aux]; exact hs
     exact gLAPPrimeCoreOf_B_eq_bot_of_inverted_by_babyInv_zero hr hd hinv
   have hB : ∀ s : B, orderOf s = 3 → IsConj s (r 1) →
       GLAPPrimeCoreOf 3 (Subgroup.centralizer ({s} : Set B)) = ⊥ := by
@@ -61,7 +59,7 @@ theorem oPrimeCoreTrivialAt_B_three_of_reps (r : Fin 4 → B)
     obtain ⟨g, hg⟩ := isConj_iff.1 hc
     rw [← gLAPPrimeCoreOf_centralizer_conj g s, hg]
     obtain ⟨a, b, haC, hbC, ha, hb, hab⟩ := hK
-    have hr : orderOf (r 1) = 3 := by rw [← hg, orderOf_conj_eq_self]; exact hs
+    have hr : orderOf (r 1) = 3 := by rw [← hg, Monster.GMS.orderOf_conj_aux]; exact hs
     exact gLAPPrimeCoreOf_B_eq_bot_of_three_central_twoB hr h13 haC hbC ha hb hab
   intro s hs
   obtain ⟨i, hi⟩ := hcls s hs

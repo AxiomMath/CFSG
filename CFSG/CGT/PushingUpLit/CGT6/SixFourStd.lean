@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.TheoremA1
 public import CFSG.CGT.Timmesfeld75.StdPair
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

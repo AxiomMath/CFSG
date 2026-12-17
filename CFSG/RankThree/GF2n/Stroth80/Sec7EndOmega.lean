@@ -14,31 +14,6 @@ section OmegaOne
 variable {X : Type} [Group X] [Finite X] {A : Subgroup X}
 
 omit [Finite X] in
-private theorem endgC_conj_one (T : Subgroup X) : conjSubgroup (1 : X) T = T := by
-  ext x
-  simp [mem_conjSubgroup]
-
-omit [Finite X] in
-private theorem endgC_conj_mul (g h : X) (T : Subgroup X) :
-    conjSubgroup (g * h) T = conjSubgroup g (conjSubgroup h T) := by
-  ext x
-  simp only [mem_conjSubgroup]
-  rw [show (g * h)⁻¹ * x * (g * h) = h⁻¹ * (g⁻¹ * x * g) * h by group]
-
-omit [Finite X] in
-private theorem endgC_card (g : X) (T : Subgroup X) :
-    Nat.card (conjSubgroup g T) = Nat.card T :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-omit [Finite X] in
-private theorem endgC_sq_conj (hO : EndOmegaHyp A) {g y : X} (hy : y ∈ conjSubgroup g A) :
-    y * y = 1 := by
-  have h1 : g⁻¹ * y * g ∈ A := mem_conjSubgroup.1 hy
-  have h2 : (g⁻¹ * y * g) * (g⁻¹ * y * g) = 1 := hO.sq _ h1
-  calc y * y = g * ((g⁻¹ * y * g) * (g⁻¹ * y * g)) * g⁻¹ := by group
-    _ = 1 := by rw [h2]; group
-
-omit [Finite X] in
 private theorem endgC_cond (A : Subgroup X) (g h : X) :
     (∀ z ∈ conjSubgroup g A, ∀ y ∈ conjSubgroup (g * h) A, z * y = y * z) ↔
       (∀ z ∈ A, ∀ y ∈ conjSubgroup h A, z * y = y * z) := by
@@ -263,11 +238,6 @@ section OmegaTwo
 variable {X : Type} [Group X] [Finite X] {A : Subgroup X}
 
 omit [Finite X] in
-private theorem endgD_gen_le {g : X} (hg : InOmegaA A g) : conjSubgroup g A ≤ EgenX A := by
-  unfold EgenX
-  exact le_iSup₂_of_le g hg le_rfl
-
-omit [Finite X] in
 private theorem endgD_egen_comm {u : X} (hu : u ∈ EgenX A) {a : X} (ha : a ∈ A) :
     u * a = a * u := by
   have hc : EgenX A ≤ Subgroup.centralizer (A : Set X) := by
@@ -307,12 +277,6 @@ private theorem endgD_exists_ne_one (hA : A ≠ ⊥) (h : X) :
   calc a = h⁻¹ * (h * a * h⁻¹) * h := by group
     _ = 1 := by rw [h1]; group
 
-omit [Finite X] in
-private theorem endgD_conj_commutator (g : X) (K L : Subgroup X) :
-    conjSubgroup g ⁅K, L⁆ = ⁅conjSubgroup g K, conjSubgroup g L⁆ := by
-  unfold conjSubgroup
-  rw [Subgroup.map_commutator]
-
 theorem endg_six_two (hO : EndOmegaHyp A) {g h : X} (hg : InOmegaA A g) (hh : InOmegaA A h)
     {x : X} (hx : x ∈ conjSubgroup g A) (hx1 : x ≠ 1) :
     (∀ y ∈ conjSubgroup h A, x * y = y * x) ∨
@@ -336,7 +300,7 @@ theorem endg_six_two (hO : EndOmegaHyp A) {g h : X} (hg : InOmegaA A g) (hh : In
     by_contra hne1
     exact hcase (a : X) a.2 (fun h3 => hne1 (Subtype.ext h3)) h2.symm
   have hsurj : Function.Surjective f :=
-    ((Nat.bijective_iff_injective_and_card f).2 ⟨hinj, card_conjSubgroup h A⟩).2
+    ((Nat.bijective_iff_injective_and_card f).2 ⟨hinj, natCard_conjSubgroup h A⟩).2
   intro a ha
   obtain ⟨y, hy⟩ := hsurj ⟨a, ha⟩
   have hya : ⁅(y : X), x⁆ = a := congrArg Subtype.val hy
@@ -361,9 +325,9 @@ theorem endg_exists_noncomm (hO : EndOmegaHyp A) (F : OmegaPart1 A)
     unfold EgenX
     exact iSup₂_le fun h hh => le_iSup₂_of_le h (hP h hh) le_rfl
   have hEq : EgenX A = conjSubgroup g (EgenX A) :=
-    Subgroup.eq_of_le_of_card_ge hE (card_conjSubgroup g (EgenX A)).le
+    Subgroup.eq_of_le_of_card_ge hE (natCard_conjSubgroup g (EgenX A)).le
   have hcomm : conjSubgroup g ⁅EgenX A, EgenX A⁆ = ⁅EgenX A, EgenX A⁆ := by
-    rw [endgD_conj_commutator, ← hEq]
+    rw [conjSubgroup_commutator, ← hEq]
   rw [F.six_three hne] at hcomm
   exact hgA hcomm
 

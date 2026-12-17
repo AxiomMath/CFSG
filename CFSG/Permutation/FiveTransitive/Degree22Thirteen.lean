@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Degree22SmallSupport
 public import CFSG.Permutation.FiveTransitive.Degree15FourTuples
 public import Mathlib.CategoryTheory.Action.Concrete
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -35,7 +36,7 @@ private theorem thirteen_cycle_centralizer_card_le
       norm_num) (by
         rw [hcard, hgorder]
         norm_num)
-  have hgsupport : g.support.card = 13 := by
+  have hgsupport : g.supportFinset.card = 13 := by
     rw [← hgcycle.orderOf, hgorder]
   let C : Subgroup P :=
     Subgroup.centralizer ({u} : Set P)
@@ -178,22 +179,22 @@ private theorem thirteen_cycle_centralizer_card_le
     have hwP : w ∈ P :=
       P.mul_mem (P.inv_mem hrP)
         ((((m : M) : L) : C) : P).prop
-    have hrv (x : X) (hx : x ∈ g.support) :
+    have hrv (x : X) (hx : x ∈ g.supportFinset) :
         r x = v x := by
       exact
         Equiv.Perm.ofSubtype_subtypePerm_of_mem
           hinvariant hx
     have hwfixSupport :
-        ∀ x ∈ g.support, w x = x := by
+        ∀ x ∈ g.supportFinset, w x = x := by
       intro x hx
       change r⁻¹ (v x) = x
       rw [← hrv x hx]
       exact r.symm_apply_apply x
-    have hyNotSupport : (y : X) ∉ g.support := by
-      rw [Equiv.Perm.notMem_support]
+    have hyNotSupport : (y : X) ∉ g.supportFinset := by
+      rw [Equiv.Perm.notMem_supportFinset_iff]
       exact y.prop
-    have hzNotSupport : (z : X) ∉ g.support := by
-      rw [Equiv.Perm.notMem_support]
+    have hzNotSupport : (z : X) ∉ g.supportFinset := by
+      rw [Equiv.Perm.notMem_supportFinset_iff]
       exact z.prop
     have hrfixY : r (y : X) = y := by
       exact Equiv.Perm.ofSubtype_apply_of_not_mem
@@ -227,23 +228,23 @@ private theorem thirteen_cycle_centralizer_card_le
       rw [hvfixZ]
       exact hrinvfixZ
     let R : Set X :=
-      (((g.supportᶜ : Finset X) : Set X) \
+      (((g.supportFinsetᶜ : Finset X) : Set X) \
         {(y : X)}) \ {(z : X)}
     have hcompCard :
-        (((g.supportᶜ : Finset X) : Set X)).ncard = 9 := by
+        (((g.supportFinsetᶜ : Finset X) : Set X)).ncard = 9 := by
       rw [Set.ncard_coe_finset, Finset.card_compl,
         hcard, hgsupport]
     have hyComp :
-        (y : X) ∈ ((g.supportᶜ : Finset X) : Set X) := by
+        (y : X) ∈ ((g.supportFinsetᶜ : Finset X) : Set X) := by
       simpa only [Finset.mem_coe, Finset.mem_compl]
         using hyNotSupport
     have hzComp :
-        (z : X) ∈ ((g.supportᶜ : Finset X) : Set X) := by
+        (z : X) ∈ ((g.supportFinsetᶜ : Finset X) : Set X) := by
       simpa only [Finset.mem_coe, Finset.mem_compl]
         using hzNotSupport
     have hzAfterY :
         (z : X) ∈
-          (((g.supportᶜ : Finset X) : Set X) \
+          (((g.supportFinsetᶜ : Finset X) : Set X) \
             {(y : X)}) := by
       refine ⟨hzComp, ?_⟩
       rw [Set.mem_singleton_iff]
@@ -254,28 +255,28 @@ private theorem thirteen_cycle_centralizer_card_le
       have hzRemove :=
         Set.ncard_sdiff_singleton_add_one hzAfterY
       change
-        ((((g.supportᶜ : Finset X) : Set X) \
+        ((((g.supportFinsetᶜ : Finset X) : Set X) \
           {(y : X)}) \ {(z : X)}).ncard = 7
       rw [hcompCard] at hyRemove
       omega
-    have hsupportSubset : (w.support : Set X) ⊆ R := by
+    have hsupportSubset : (w.supportFinset : Set X) ⊆ R := by
       intro x hx
       refine ⟨⟨?_, ?_⟩, ?_⟩
-      · have hxNotSupport : x ∉ g.support := by
+      · have hxNotSupport : x ∉ g.supportFinset := by
           intro hxg
-          exact Equiv.Perm.mem_support.mp hx
+          exact Equiv.Perm.mem_supportFinset_iff.mp hx
             (hwfixSupport x hxg)
         simpa only [Finset.mem_coe, Finset.mem_compl]
           using hxNotSupport
       · rw [Set.mem_singleton_iff]
         intro hxy
         subst x
-        exact Equiv.Perm.mem_support.mp hx hwfixY
+        exact Equiv.Perm.mem_supportFinset_iff.mp hx hwfixY
       · rw [Set.mem_singleton_iff]
         intro hxz
         subst x
-        exact Equiv.Perm.mem_support.mp hx hwfixZ
-    have hwsupport : w.support.card ≤ 7 := by
+        exact Equiv.Perm.mem_supportFinset_iff.mp hx hwfixZ
+    have hwsupport : w.supportFinset.card ≤ 7 := by
       rw [← Set.ncard_coe_finset]
       exact
         (Set.ncard_le_ncard hsupportSubset).trans_eq
@@ -350,7 +351,7 @@ private theorem card_fixedBy_five_of_mem_thirteen_conjugacy_orbit
       norm_num) (by
         rw [hcard, hgorder]
         norm_num)
-  have hgsupport : g.support.card = 13 := by
+  have hgsupport : g.supportFinset.card = 13 := by
     rw [← hgcycle.orderOf, hgorder]
   obtain ⟨q, hq⟩ :=
     isConj_iff.mp
@@ -362,14 +363,14 @@ private theorem card_fixedBy_five_of_mem_thirteen_conjugacy_orbit
           g :=
     congrArg Subtype.val hq
   have hasupport :
-      ((a.1 : P) : Equiv.Perm X).support.card = 13 := by
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card = 13 := by
     calc
-      ((a.1 : P) : Equiv.Perm X).support.card =
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card =
           (((q : P) : Equiv.Perm X) *
             ((a.1 : P) : Equiv.Perm X) *
-            ((q : P) : Equiv.Perm X)⁻¹).support.card :=
-        Equiv.Perm.card_support_conj.symm
-      _ = g.support.card := by rw [hconjPerm]
+            ((q : P) : Equiv.Perm X)⁻¹).supportFinset.card :=
+        Equiv.Perm.card_supportFinset_conj.symm
+      _ = g.supportFinset.card := by rw [hconjPerm]
       _ = 13 := hgsupport
   have hfixedX :
       Fintype.card

@@ -7,6 +7,9 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -69,7 +72,7 @@ theorem walk_factF {blk LB : ℕ → ℕ} {rep : ℕ → G}
     recOK INV nC R = true ∧ el gen rep R = lab u (LB i) := by
   rw [labGoF] at hl
   unfold walkOK at h
-  simp only [andB_iff, orB_iff, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at h
+  simp only [Co1D.andB_iff, Co1D.orB_iff, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at h
   obtain ⟨hrec, hft, hkind, hwalk⟩ := h
   refine ⟨hrec, ?_⟩
   have hn := wLen_lt w
@@ -102,7 +105,7 @@ theorem walk_factF {blk LB : ℕ → ℕ} {rep : ℕ → G}
 theorem labStep_casesF (LB : ℕ → ℕ) (Hs J X w : ℕ) :
     LabF.labStep LB Hs J X w = 0 ∨ LabF.labStep LB Hs J X w = X + 1 := by
   unfold LabF.labStep
-  simp only [brec_eq]
+  simp only [bool_rec_eq]
   split_ifs <;> first | exact Or.inl rfl | exact Or.inr rfl
 
 theorem walk_stepF {blk WT LB : ℕ → ℕ} {INV INV8 L nC nf m Hs : ℕ}
@@ -267,7 +270,7 @@ theorem tree_stepF {blk LB : ℕ → ℕ} {INV nC nf L Hs : ℕ} (hnf : nf < 429
   · exact Or.inr (Or.inr (Or.inl rfl))
   have hLB0 := Nat.eq_of_beq_eq_true hlb
   unfold fTree at htree
-  simp only [andB_iff, Nat.beq_eq, Nat.blt_eq] at htree
+  simp only [Co1D.andB_iff, Nat.beq_eq, Nat.blt_eq] at htree
   obtain ⟨hrR, hfy, hfx, hfc⟩ := htree
   change Good u gen blk LB INV nC nf (mkS (Nat.succ i) (Nat.succ N)) (Nat.succ X) I
   right
@@ -330,10 +333,10 @@ theorem chunk_allF {blk WT LB : ℕ → ℕ} {INV INV8 L nC nf m Hs : ℕ}
               (Bool.rec (motive := fun _ => Nat) 0 I (Nat.blt id m)))))
         (Nat.beq (Nat.land J 1) 1))
     cases hJb : Nat.beq (Nat.land J 1) 1
-    · simp only [strictN_eq]
+    · simp only [KS.Ord.strictN_eqO]
       exact chunk_allF hinv hnf hLB hWT k _ _ _ _
         (tree_stepF u gen hnf (Nat.ne_of_beq_eq_false hJb) h)
-    · simp only [strictN_eq]
+    · simp only [KS.Ord.strictN_eqO]
       exact chunk_allF hinv hnf hLB hWT k _ _ _ _
         (walk_stepF u gen hinv hnf hLB hWT (Nat.eq_of_beq_eq_true hJb) h)
 
@@ -352,7 +355,7 @@ theorem runAll_goodF {blk WT LB : ℕ → ℕ} {INV INV8 L nC nf m Hs : ℕ}
       (runFacts blk WT INV nC L Cs))
       (strictN (LabF.labChunk WT LB Hs C X) (LabF.runLab WT LB Hs Cs))
       (strictN (LceSR.idsChunk WT m C I) (LceSR.runIds WT m Cs))
-    simp only [strictN_eq]
+    simp only [KS.Ord.strictN_eqO]
     exact runAll_goodF hinv hnf hLB hWT Cs _ _ _
       (chunk_allF u gen hinv hnf hLB hWT (Nat.land C 255) (Nat.shiftRight C 8) S X I h)
 
@@ -368,22 +371,22 @@ theorem labOk_sound' (gen : ℕ → G) {blk WT RT ST LB : ℕ → ℕ}
     (hc : LabF.cycOK blk WT LB nf c wid R (LabF.entStk E) = true) :
     bv u (wWord E) (wLen E) = 1 := by
   unfold CFSG.Certificates.LS.LabF.labOk at h
-  obtain ⟨hwords, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hhOK, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnorm, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hinv, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨-, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨-, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnf, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hS0, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hS1, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hX0, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hX1, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hhints, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hlabs, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hids, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hrunF, hrunL⟩ := (andB_iff _ _).1 h
-  have hnf' : nf < 4294967296 := blt_true hnf
+  obtain ⟨hwords, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hhOK, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnorm, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hinv, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨-, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨-, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnf, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS0, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS1, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hX0, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hX1, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hhints, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hlabs, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hids, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hrunF, hrunL⟩ := (Co1D.andB_iff _ _).1 h
+  have hnf' : nf < 4294967296 := lt_of_blt hnf
   have hS0' : S0 = mkS 0 1 := Nat.eq_of_beq_eq_true hS0
   have hS1' : S1 = mkS nf nCa := Nat.eq_of_beq_eq_true hS1
   have hX0' : X0 = 1 := Nat.eq_of_beq_eq_true hX0
@@ -446,8 +449,8 @@ theorem labOk_sound' (gen : ℕ → G) {blk WT RT ST LB : ℕ → ℕ}
   obtain ⟨rep, hrefs⟩ := hF
   rw [cycOKF, entStkF] at hc
   unfold cycOK at hc
-  rw [letB_eq] at hc
-  simp only [andB_iff, Nat.beq_eq, Nat.add_eq] at hc
+  rw [KS.Fi24Net.letB_eq'] at hc
+  simp only [Co1D.andB_iff, Nat.beq_eq, Nat.add_eq] at hc
   obtain ⟨hk2, hwalk, hred⟩ := hc
   have hn := wLen_lt (WT wid)
   have h1 : bv gen (wWord (WT wid)) (wLen (WT wid)) = 1 := (hWT wid hwid).1 hk2

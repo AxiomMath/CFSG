@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonE6Facts
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6CartanRankFour
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -84,7 +86,7 @@ theorem exists_elemAbelian_pow_of_commuting_sl2 {k : ℕ} (c : SL(2, F)) (hcp : 
       apply hψ i
       rw [map_mul, map_mul, ← hϕψ]
       exact Subgroup.mem_centralizer_iff.1 hgc (ψ i B) ⟨B, rfl⟩
-    rw [CFSG.HardMathSupport.Timmesfeld.ComponentBalance.SL2Char2.center_eq_bot, Subgroup.mem_bot] at hcn
+    rw [center_sl_eq_bot, Subgroup.mem_bot] at hcn
     have h3 : p ∣ (Multiplicative.toAdd s).val := by
       have := orderOf_dvd_of_pow_eq_one hcn
       rwa [hord] at this

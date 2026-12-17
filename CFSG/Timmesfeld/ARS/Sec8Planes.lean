@@ -10,11 +10,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G] {R : Set (Subgroup G)}
 
-theorem commuting_sup_of_mem_lambdaSet (hR : IsRootClass R) {Y P : Subgroup G} (hY : Y ∈ R)
-    (hP : P ∈ lambdaSet R Y) : Commuting (Y ⊔ P) (Y ⊔ P) :=
-  Commuting.sup_left (Commuting.sup_right (hR.commuting_self hY) hP.1.2.2)
-    (Commuting.sup_right hP.1.2.2.symm (hR.commuting_self hP.1.1))
-
 namespace LinePlane
 
 section NoPlane
@@ -86,7 +81,7 @@ theorem commuting_or_commutator_eq {X Q : Subgroup G} (hX : X ∈ R) (hYX : Comm
   have hiso := h.noIsolated
   have hnorm : ∀ x ∈ X, conjSub (Y ⊔ P) x = Y ⊔ P := fun x hx =>
     conjSub_sup_eq_of_commuting h hY hP hno hX hY le_sup_left hYX.symm hx
-  have hLab := commuting_sup_of_mem_lambdaSet hR hY hP
+  have hLab := CaseH.commuting_sup_self hR hY hP
   by_cases hXQ : X = Q
   · subst hXQ
     exact Or.inl (hR.commuting_self hX)

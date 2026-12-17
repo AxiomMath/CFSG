@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Sylow
 
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2DihB
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -47,41 +51,12 @@ theorem unip_involution_central {x y : ↥(unipAll F4)} (hx : orderOf x = 4) (hy
   obtain ⟨rfl, rfl⟩ := f4_coords a b a' b' hab hcomm hinv
   exact (ofCoords_comm_central a'' b'' c'' c').symm
 
-theorem mem_normalizer_of_mem_centralizer {L : Type*} [Group L] {H : Subgroup L} {g : L}
-    (hg : g ∈ Subgroup.centralizer (H : Set L)) : g ∈ Subgroup.normalizer H := by
-  have hc : ∀ g' ∈ Subgroup.centralizer (H : Set L), ∀ x ∈ H, g' * x * g'⁻¹ = x := by
-    intro g' hg' x hx
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_centralizer_iff.mp hg' x hx).symm
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => by rw [hc g hg h hh]; exact hh, fun hh => ?_⟩
-  have h1 := hc g⁻¹ (Subgroup.inv_mem _ hg) _ hh
-  have h2 : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
-  rw [h2] at h1
-  rw [h1]
-  exact hh
-
-theorem center_psl34_eq_bot : Subgroup.center S = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have hcent : (x : Equiv.Perm (Fin 42)) ∈
-      Subgroup.centralizer (S : Set (Equiv.Perm (Fin 42))) ⊓ R := by
-    rw [Subgroup.mem_inf]
-    refine ⟨?_, S_le_R x.2⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hx ⟨g, hg⟩)
-  rw [centralizer_S_inf_R, Subgroup.mem_bot] at hcent
-  exact Subtype.ext hcent
-
 theorem resW_l34 :
     ResW fun L _ => CFSG.Assembly.LowTwoRank.StatedClassicalModel L .PSL 3 2 2 := by
   intro L _ _ _ hF Gc _ _ ρ ž Ŝ Kh hin _
   obtain ⟨e⟩ := nonempty_equiv_of_stated L hF
   have hcard : Nat.card L = 20160 := by rw [Nat.card_congr e.toEquiv, card_S]
-  have hZ : Subgroup.center L = ⊥ := center_eq_bot_of_mulEquiv e center_psl34_eq_bot
+  have hZ : Subgroup.center L = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e EvenSporadicStandard.L34Q8.center_S_eq_bot
   have h6 : 2 ^ 6 ∣ Nat.card L := ⟨315, by rw [hcard]; norm_num⟩
   obtain ⟨w, a, b, hw, hwa, hwb, ha, hb, hab, hab4⟩ := exists_dihedral_in_inn hZ h6 hin
   have hw4 : w ^ 4 = 1 := by
@@ -105,7 +80,7 @@ theorem resW_l34 :
     Subgroup.mem_centralizer_iff.mpr fun h hh =>
       Subgroup.mem_centralizer_singleton_iff.mp (hcent hh)
   have hnorm : Subgroup.zpowers w ≤ Subgroup.normalizer (Subgroup.closure ({a, b} : Set L) :
-      Set L) := Subgroup.zpowers_le.mpr (mem_normalizer_of_mem_centralizer hwc)
+      Set L) := Subgroup.zpowers_le.mpr (mem_normalizer_of_mem_centralizer' hwc)
   obtain ⟨V, hV⟩ := (hD.to_sup_of_normal_left' hW hnorm).exists_le_sylow
   have hwV : w ∈ (V : Subgroup L) := hV (Subgroup.mem_sup_right (Subgroup.mem_zpowers w))
   have haV : a ∈ (V : Subgroup L) :=

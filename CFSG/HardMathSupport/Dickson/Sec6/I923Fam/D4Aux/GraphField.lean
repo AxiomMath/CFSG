@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4Aux.Basic
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27D4AmbientFixed
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.D4Aux.Model
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,7 +52,7 @@ theorem noL2Layer_twistedEntrywiseAut_D4_one {ℓ d : ℕ} (hℓ : ℓ.Prime) (h
   have hT' := l2fld_isTypeL2_of_mulEquiv e hT
   have hadm : StatedLieAdmissible .trialityD4 0 ℓ d := ⟨hℓ, hd, rfl⟩
   refine TriD4Aux.not_typeL2_of_order hadm (by decide) (by simp) ?_
-    (center_eq_bot_of_simple ⟨a, b, hab⟩) hr' hT'
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ⟨a, b, hab⟩) hr' hT'
   rw [hcard]
   simp only [lieOrderDivisor, lieOrderNumerator, mul_one]
   ring

@@ -67,9 +67,9 @@ theorem concl822_of_822 (hE213 : AS_E_2_13_I)
           Set (E2.StarQuot (fsuM T L ⊓ ch82I (fsuV T I) h) (ch82I (fsuV T I) h))) := by
     rcases hcases with ⟨-, m, hm, -, ⟨e⟩⟩ | hP | hS
     · exact star_eq_normalizer_of_dihedral_822 hTM hSyl hm e
-    · exact star_eq_normalizer_of_borel_822 hTM hSyl (hBor (one_lt_of_isPSL_822 hP))
+    · exact E2.star_eq_normalizer_of_isBorelIn hTM hSyl (hBor (one_lt_of_isPSL_822 hP))
     · obtain ⟨-, a, ha, -, -, -, hf, -⟩ := hS
-      exact star_eq_normalizer_of_borel_822 hTM hSyl (hBor (by omega))
+      exact E2.star_eq_normalizer_of_isBorelIn hTM hSyl (hBor (by omega))
   have hidx : (pCoreOf 2 (ch82I (fsuV T I) h)).relIndex (fsuV T I) = 2 ^ k := by
     rcases hcases with ⟨rfl, m, hm, -, ⟨e⟩⟩ | hP | hS
     · have hcl := hIC.2.2.2.1

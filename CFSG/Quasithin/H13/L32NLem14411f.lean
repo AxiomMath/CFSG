@@ -14,7 +14,7 @@ variable {G : Type} [Group G] [Finite G] {T L V V₂ : Subgroup G} {g : G}
 
 theorem Ctx.JH (C : Ctx G T L V V₂ g D e) (k : ℕ) :
     lOne L (fsuV1 T V) ⊔ xk D e k ⊔ T ≤ l32nH T V :=
-  sup_le (sup_le L1H (xk_le_H k)) C.TH
+  sup_le (sup_le L14332.lOne_le_l32nH (xk_le_H k)) C.TH
 
 
 theorem M12_eq : M12 = O7 1 ⊔ O7 2 ⊔ P7 := by
@@ -34,8 +34,8 @@ theorem img_J {j k : ℕ} (hj : j = 1 ∨ j = 2) (hjk : (j = 1 ∧ k = 2) ∨ (j
     (hjeq : img8 D e (lOne L (fsuV1 T V) ⊔ T) = M7 j) :
     img8 D e (lOne L (fsuV1 T V) ⊔ xk D e k ⊔ T) = M12 := by
   have hk3 : k < 3 := by omega
-  rw [img8_sup D e (sup_le L1H (xk_le_H k) |>.trans HN) (C.TH.trans HN),
-    img8_sup D e (L1H.trans HN) ((xk_le_H k).trans HN), C.img_L1 hj hjeq, C.img_xk hk3,
+  rw [img8_sup D e (sup_le L14332.lOne_le_l32nH (xk_le_H k) |>.trans HN) (C.TH.trans HN),
+    img8_sup D e (L14332.lOne_le_l32nH.trans HN) ((xk_le_H k).trans HN), C.img_L1 hj hjeq, C.img_xk hk3,
     C.imgT, M12_eq]
   rcases hjk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · rfl

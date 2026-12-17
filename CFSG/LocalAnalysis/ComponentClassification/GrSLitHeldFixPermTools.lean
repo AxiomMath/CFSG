@@ -3,6 +3,15 @@ module
 public import CFSG.Sporadic.SmallOddCore.ClassSimple
 public import CFSG.Sporadic.SuzOddCore.Restrict
 public import CFSG.LieType.Steinberg.CentralExt.SUThree
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,10 +28,6 @@ theorem rep_comp {n : ℕ} {t s : Tab} {g h : Equiv.Perm (Fin n)} (ht : Rep n t 
     (hs : Rep n s h) : Rep n (comp n t s) (g * h) := fun x => by
   rw [TabRep.comp_getElem!, hs x, ht (h x)]
   rfl
-
-theorem tabRep_comp_of_rep {n : ℕ} {t s : Tab} {g h : Equiv.Perm (Fin n)} (ht : Rep n t g)
-    (hs : Rep n s h) : TabRep (comp n t s) (g * h) :=
-  ⟨Array.size_ofFn, rep_comp ht hs⟩
 
 theorem size_wordTabS (m : ℕ) (gs : Array Tab) (w : List ℕ) : (wordTabS m gs w).size = m := by
   cases w with
@@ -61,7 +66,7 @@ theorem tabRep_resGen (hgs : ∀ j < gens.size, Rep n gens[j]! (f j)) :
       TabRep (gens.map (restrictArr L))[j]! (resGen hL hH j) := by
   intro j hj
   have hj' : j < gens.size := by simpa using hj
-  rw [getElem!_map_eq _ _ hj', resGen_of_lt hL hH hj']
+  rw [getElem!_map_of_lt _ _ hj', resGen_of_lt hL hH hj']
   exact hL.tabRep_restrHom _ hH _ (hgs j hj')
 
 theorem range_restrHom_eq :
@@ -91,54 +96,9 @@ theorem enumerates_range_restrHom (hgs : ∀ j < gens.size, Rep n gens[j]! (f j)
 
 end Restrict
 
-theorem injective_of_card_range {G K : Type*} [Group G] [Group K] [Finite G] (f : G →* K)
-    (h : Nat.card f.range = Nat.card G) : Function.Injective f := by
-  have hk := Subgroup.card_ker_mul_card_range f
-  rw [h] at hk
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  have h1 : Nat.card f.ker = 1 := by
-    have : Nat.card f.ker * Nat.card G = 1 * Nat.card G := by rw [hk, one_mul]
-    exact Nat.eq_of_mul_eq_mul_right hpos this
-  rw [← MonoidHom.ker_eq_bot_iff]
-  exact Subgroup.card_eq_one.1 h1
-
 section Klein
 
 variable {G : Type*} [Group G]
-
-theorem zpow_mem_pair_of_sq {d : G} (hd : d * d = 1) (k : ℤ) : d ^ k = 1 ∨ d ^ k = d := by
-  have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  induction k using Int.induction_on with
-  | zero => left; simp
-  | succ i ih =>
-    rw [zpow_add_one]
-    rcases ih with h | h <;> rw [h]
-    · right; simp
-    · left; exact hd
-  | pred i ih =>
-    rw [zpow_sub_one, hdi]
-    rcases ih with h | h <;> rw [h]
-    · right; simp
-    · left; exact hd
-
-theorem mem_zpowers_of_involution {d g : G} (hd : d * d = 1) (hg : g ∈ zpowers d) :
-    g = 1 ∨ g = d := by
-  obtain ⟨k, rfl⟩ := hg
-  exact zpow_mem_pair_of_sq hd k
-
-theorem mem_normalizer_of_commute {H : Subgroup G} {d : G} (h : ∀ g ∈ H, d * g = g * d) :
-    d ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    rw [h g hg, mul_assoc, mul_inv_cancel, mul_one]
-    exact hg
-  · intro hg
-    have hc : Commute d⁻¹ (d * g * d⁻¹) := (Commute.inv_left (h _ hg))
-    have e : g = d⁻¹ * (d * g * d⁻¹) * d := by group
-    rw [e, hc.eq, mul_assoc, inv_mul_cancel, mul_one]
-    exact hg
 
 theorem mem_sup_zpowers_cases {H : Subgroup G} {d : G} (hd : d * d = 1)
     (hdH : d ∈ normalizer (H : Set G)) {g : G} (hg : g ∈ H ⊔ zpowers d) :
@@ -147,7 +107,7 @@ theorem mem_sup_zpowers_cases {H : Subgroup G} {d : G} (hd : d * d = 1)
   have hg' : g ∈ ((H ⊔ zpowers d : Subgroup G) : Set G) := hg
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hnorm] at hg'
   obtain ⟨h, hh, _, ⟨k, rfl⟩, rfl⟩ := hg'
-  rcases zpow_mem_pair_of_sq hd k with hk | hk
+  rcases HarrisLit.Hin.zpow_eq_one_or_eq hd k with hk | hk
   · left
     simp only [hk, mul_one]
     exact hh
@@ -159,45 +119,13 @@ theorem card_sup_zpowers_of_involution [Finite G] {H : Subgroup G} {d : G} (hd :
     Nat.card ↥(H ⊔ zpowers d) = 2 * Nat.card H := by
   have hd1 : d ≠ 1 := fun h => hdH (h ▸ H.one_mem)
   have hord : orderOf d = 2 := orderOf_eq_prime (by rw [pow_two]; exact hd) hd1
-  rw [CFSG.LieType.Steinberg.card_sup_zpowers (mem_normalizer_of_commute hcomm) ?_, hord,
+  rw [CFSG.LieType.Steinberg.card_sup_zpowers (mem_normalizer_of_commutes hcomm) ?_, hord,
     mul_comm]
   intro k hk
-  rcases zpow_mem_pair_of_sq hd k with h | h
+  rcases HarrisLit.Hin.zpow_eq_one_or_eq hd k with h | h
   · exact h
   · rw [h] at hk
     exact absurd hk hdH
-
-theorem closure_comm_of_pairwise {S : Set G} (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ a ∈ closure S, ∀ b ∈ closure S, a * b = b * a := by
-  intro a ha b hb
-  have h1 : ∀ b ∈ S, a * b = b * a := by
-    intro b hb
-    induction ha using Subgroup.closure_induction with
-    | mem c hc => exact hS c hc b hb
-    | one => simp
-    | mul c d _ _ hc hd => rw [mul_assoc, hd, ← mul_assoc, hc, mul_assoc]
-    | inv c _ hc =>
-      rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hc, mul_assoc, mul_inv_cancel, mul_one]
-  induction hb using Subgroup.closure_induction with
-  | mem c hc => exact h1 c hc
-  | one => simp
-  | mul c d _ _ hc hd => rw [← mul_assoc, hc, mul_assoc, hd, mul_assoc]
-  | inv c _ hc =>
-    rw [mul_inv_eq_iff_eq_mul, mul_assoc, hc, ← mul_assoc, inv_mul_cancel, one_mul]
-
-theorem closure_sq_of_pairwise {S : Set G} (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
-    (hsq : ∀ a ∈ S, a * a = 1) : ∀ a ∈ closure S, a * a = 1 := by
-  have hcomm := closure_comm_of_pairwise hS
-  intro a ha
-  induction ha using Subgroup.closure_induction with
-  | mem c hc => exact hsq c hc
-  | one => simp
-  | mul c d hc hd hc2 hd2 =>
-    calc c * d * (c * d) = c * (d * c) * d := by group
-      _ = c * (c * d) * d := by rw [hcomm d hd c hc]
-      _ = c * c * (d * d) := by group
-      _ = 1 := by rw [hc2, hd2, one_mul]
-  | inv c _ hc2 => rw [← mul_inv_rev, hc2, inv_one]
 
 theorem klein_closure [Finite G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
     (hxy : x * y = y * x) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hyx : y ≠ x) :
@@ -209,7 +137,7 @@ theorem klein_closure [Finite G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
       first | rfl | assumption | exact hxy.symm
-  refine ⟨closure_comm_of_pairwise hS, closure_sq_of_pairwise hS fun a ha => ?_, ?_⟩
+  refine ⟨GroupTheory.TwoWeights.closure_comm hS, closure_sq hS fun a ha => ?_, ?_⟩
   · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
     rcases ha with rfl | rfl <;> assumption
   · have hxy' : closure ({x, y} : Set G) = zpowers x ⊔ zpowers y := by
@@ -218,11 +146,11 @@ theorem klein_closure [Finite G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
       rw [Nat.card_zpowers]
       exact orderOf_eq_prime (by rw [pow_two]; exact hx) hx1
     have hyx' : y ∉ zpowers x := fun h => by
-      rcases mem_zpowers_of_involution hx h with h | h
+      rcases mem_zpowers_involution hx h with h | h
       · exact hy1 h
       · exact hyx h
     rw [hxy', card_sup_zpowers_of_involution hy hyx' fun g hg => ?_, hx2]
-    rcases mem_zpowers_of_involution hx hg with rfl | rfl
+    rcases mem_zpowers_involution hx hg with rfl | rfl
     · simp
     · exact hxy.symm
 
@@ -237,8 +165,8 @@ theorem e8_closure [Finite G] {x y z : G} (hx : x * x = 1) (hy : y * y = 1) (hz 
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
     rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
       first | rfl | assumption | exact hxy.symm | exact hxz.symm | exact hyz.symm
-  have hcomm := closure_comm_of_pairwise hS
-  refine ⟨hcomm, closure_sq_of_pairwise hS fun a ha => ?_, ?_⟩
+  have hcomm := GroupTheory.TwoWeights.closure_comm hS
+  refine ⟨hcomm, closure_sq hS fun a ha => ?_, ?_⟩
   · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
     rcases ha with rfl | rfl | rfl <;> assumption
   ·
@@ -249,29 +177,29 @@ theorem e8_closure [Finite G] {x y z : G} (hx : x * x = 1) (hy : y * y = 1) (hz 
       rw [Nat.card_zpowers]
       exact orderOf_eq_prime (by rw [pow_two]; exact hx) hx1
     have hyx' : y ∉ zpowers x := fun h => by
-      rcases mem_zpowers_of_involution hx h with h | h
+      rcases mem_zpowers_involution hx h with h | h
       · exact hy1 h
       · exact hyx h
     have hyc : ∀ g ∈ zpowers x, y * g = g * y := by
       intro g hg
-      rcases mem_zpowers_of_involution hx hg with rfl | rfl
+      rcases mem_zpowers_involution hx hg with rfl | rfl
       · simp
       · exact hxy.symm
     have h4 : Nat.card ↥(zpowers x ⊔ zpowers y) = 4 := by
       rw [card_sup_zpowers_of_involution hy hyx' hyc, hx2]
     have hzB : z ∉ zpowers x ⊔ zpowers y := by
       intro h
-      rcases mem_sup_zpowers_cases hy (mem_normalizer_of_commute hyc) h with h' | ⟨g, hg, hzg⟩
-      · rcases mem_zpowers_of_involution hx h' with h'' | h''
+      rcases mem_sup_zpowers_cases hy (mem_normalizer_of_commutes hyc) h with h' | ⟨g, hg, hzg⟩
+      · rcases mem_zpowers_involution hx h' with h'' | h''
         · exact hz1 h''
         · exact hzx h''
-      · rcases mem_zpowers_of_involution hx hg with rfl | rfl
+      · rcases mem_zpowers_involution hx hg with rfl | rfl
         · exact hzy (by simpa using hzg)
         · exact hzxy hzg
     rw [hxyz, card_sup_zpowers_of_involution hz hzB fun g hg => ?_, h4]
     have hg' : g ∈ closure ({x, y, z} : Set G) := by
       rw [hxyz]
-      exact mem_sup_left hg
+      exact Subgroup.mem_sup_left hg
     exact hcomm z (subset_closure (by simp)) g hg'
 
 end Klein

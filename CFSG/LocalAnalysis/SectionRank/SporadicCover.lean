@@ -57,7 +57,7 @@ theorem odd_cover_one_square_order_bound [Group.IsPerfect E] {ℓ : ℕ} (hℓ :
   obtain ⟨Cℓ⟩ := (inferInstance : Nonempty (Sylow ℓ π.ker))
   have hCℓ := Sylow.card_eq_multiplicity Cℓ
   rw [hpow] at hCℓ
-  simp only [Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self hℓ,
+  simp only [Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self hℓ,
     smul_eq_mul, mul_one] at hCℓ
   obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow ℓ S))
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 Q.isPGroup

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.InvertedAbelian
 import CFSG.GroupTheory.ZpowersSupExponent
 import CFSG.GroupTheory.TwoReflections
 import CFSG.LocalAnalysis.EvenBN.Tits.I21Excl2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -103,23 +104,6 @@ theorem InvPack.map_iff {G H : Type*} [Group G] [Group H] {p m : ℕ} {τ x₁ x
     {f : G →* H} (hf : Function.Injective f) :
     InvPack p m (f τ) (f x₁) (f x₂) (f h) ↔ InvPack p m τ x₁ x₂ h :=
   ⟨InvPack.of_map hf, InvPack.map hf⟩
-
-private theorem mem_sup_zpowers_iff_exists_zpow {G : Type*} [Group G] {a b z : G}
-    (hc : Commute a b) :
-    z ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b ↔ ∃ i j : ℤ, z = a ^ i * b ^ j := by
-  rw [Subgroup.zpowers_eq_closure a, Subgroup.zpowers_eq_closure b,
-    ← Subgroup.closure_union]
-  have hpair : ({a} ∪ {b} : Set G) = {a, b} := by
-    ext x
-    simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_insert_iff]
-  rw [hpair]
-  constructor
-  · intro hz
-    exact CFSG.LocalAnalysis.EvenBN.Tits.I21.Excl.exists_zpow_mul_zpow_of_mem_closure hc hz
-  · rintro ⟨i, j, rfl⟩
-    exact Subgroup.mul_mem _
-      (Subgroup.zpow_mem (Subgroup.closure {a, b}) (Subgroup.subset_closure (by simp)) i)
-      (Subgroup.zpow_mem (Subgroup.closure {a, b}) (Subgroup.subset_closure (by simp)) j)
 
 private theorem inf_zpowers_eq_bot_of_invPack {W : Type} [CommGroup W] [Finite W] {p m : ℕ}
     [Fact p.Prime] {τ x₁ x₂ h : MulAut W} (P : InvPack p m τ x₁ x₂ h) :

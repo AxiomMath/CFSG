@@ -9,6 +9,7 @@ public import CFSG.Open.StatedCenterThree
 public import CFSG.LocalAnalysis.GLTheoremA.S4.FullCover.SUSixCenter
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -47,51 +48,19 @@ theorem exists_mulEquiv_of_listed {i : TauCeti.CFSGIndex} (hM : ListedMultiplier
       · exact (hM i hi D hD ρ hρ hρk hpD hbot).2.1.le)
   exact ⟨f⟩
 
-theorem three_dvd_two_pow_sub_one_of_even {n : ℕ} (h : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨m, rfl⟩ := h
-  have h1 : 2 ^ (m + m) = 4 ^ m := by rw [← two_mul, pow_mul]; norm_num
-  have h2 : 4 ^ m % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  rw [h1]
-  omega
-
-theorem three_dvd_two_pow_add_one_of_odd {n : ℕ} (h : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨m, rfl⟩ := h
-  have h1 : 2 ^ (2 * m + 1) = 2 * 4 ^ m := by rw [pow_succ, pow_mul]; norm_num; ring
-  have h2 : 4 ^ m % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  rw [h1]
-  omega
-
-theorem isQuasisimple_open_of_foundations {G : Type} [Group G] (h : CFSG.IsQuasisimple G) :
-    CFSG.Open.IsQuasisimple G :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
-theorem isQuasisimple_of_mulEquiv_open {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (hG : CFSG.Open.IsQuasisimple G) : CFSG.Open.IsQuasisimple H := by
-  refine ⟨?_, ?_⟩
-  · have h : (commutator G).map e.toMonoidHom = commutator H := by
-      rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective _ e.surjective,
-        ← commutator_def]
-    rw [← h, hG.1, Subgroup.map_top_of_surjective _ e.surjective]
-  · have := hG.2
-    exact (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm.isSimpleGroup
-
 section SL
 
 open TauCeti
 
 theorem isQuasisimple_statedSL_three {K : Type} [Field K] :
     CFSG.Open.IsQuasisimple (StatedSL 3 K) := by
-  have hperf := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect
+  have hperf := ClassicalModels.specialLinear_isPerfect_of_three_le
     (K := K) (n := 3) le_rfl
   obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := K) (n := 3)
     (by norm_num) (Or.inl le_rfl)
   have hq : CFSG.Open.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 3) K) :=
     ⟨hperf.commutator_eq_top, hsimple⟩
-  exact isQuasisimple_of_mulEquiv_open
+  exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K) hq
 
 noncomputable def statedSLThreeEquivCatalog (q : PrimePower) [Fact q.p.Prime]
@@ -128,10 +97,6 @@ section SU
 
 open TauCeti
 
-theorem three_le_card_of_valid_twistedA_two {q : PrimePower}
-    (hv : (LieTypeIndex.twistedA 2 q).Valid) : 3 ≤ q.card :=
-  (((LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1).2 rfl)
-
 theorem card_galoisField_two_mul_exponent (q : PrimePower) [Fact q.p.Prime] :
     Nat.card (GaloisField q.p (2 * q.exponent)) = (q.p ^ q.exponent) ^ 2 := by
   rw [GaloisField.card _ _ (by have := q.exponent_pos; omega), ← pow_mul, mul_comm]
@@ -150,7 +115,7 @@ theorem isQuasisimple_statedSU_three (q : PrimePower) [Fact q.p.Prime]
     omega
   have h := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card
     (card_galoisField_two_mul_exponent q) le_rfl hnq
-  exact ⟨isQuasisimple_open_of_foundations h.1, h.2⟩
+  exact ⟨LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs h.1, h.2⟩
 
 noncomputable def statedSUThreeEquivCatalog (q : PrimePower) [Fact q.p.Prime]
     (hv : (LieTypeIndex.twistedA 2 q).Valid) :

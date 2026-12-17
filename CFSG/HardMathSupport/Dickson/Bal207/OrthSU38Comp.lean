@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.OrthFixedType
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Unit
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -14,16 +16,6 @@ open Polynomial Module QuadraticMap CFSG.RankThree.PartOne CFSG.RankThree.PartOn
   CFSG.LocalAnalysis.ComponentInitial CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.GroupTheory.WeirSylow
 
-theorem factorization_two_of_eq {N a u : ℕ} (hN : N = 2 ^ a * u) (hu : Odd u) :
-    N.factorization 2 = a := by
-  subst hN
-  have hu0 : u ≠ 0 := fun h => by
-    rw [h] at hu
-    exact (by decide : ¬ Odd 0) hu
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hu0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hu.not_two_dvd_nat, add_zero]
-
 theorem factorization_two_of_int_eq {N a : ℕ} {U : ℤ} (hN : (N : ℤ) = 2 ^ a * U) (hU : Odd U)
     (hN0 : 0 < N) : N.factorization 2 = a := by
   have hU0 : 0 ≤ U := by
@@ -33,10 +25,7 @@ theorem factorization_two_of_int_eq {N a : ℕ} {U : ℤ} (hN : (N : ℤ) = 2 ^ 
     have h2 : (0 : ℤ) < N := by exact_mod_cast hN0
     linarith
   obtain ⟨u, rfl⟩ := Int.eq_ofNat_of_zero_le hU0
-  exact factorization_two_of_eq (by exact_mod_cast hN) (by simpa using hU)
-
-theorem factorization_two_su38 : (5515776 : ℕ).factorization 2 = 9 :=
-  factorization_two_of_eq (u := 10773) (by norm_num) (by decide)
+  exact RankThree.GF2n.Smith81.factorization_two_eq_of_odd (by exact_mod_cast hN) (by simpa using hU)
 
 theorem odd_prod_pow_sub_one {c : ℤ} (hc : Even c) (m : ℕ) :
     Odd (∏ i ∈ Finset.Icc 1 m, (c ^ i - 1)) :=
@@ -70,7 +59,7 @@ theorem factorization_two_card_of_odd_center {H : Type*} [Group H] [Finite H]
   have : Finite (H ⧸ Subgroup.center H) :=
     Finite.of_surjective _ (QuotientGroup.mk'_surjective (Subgroup.center H))
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center H),
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hZ.not_two_dvd_nat, add_zero]
 
 section Orders
@@ -143,7 +132,7 @@ theorem factorization_two_card_orthDerived {R : QuadraticForm K W}
     fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
   have h1 := factorization_two_card_orthogonalGroup hR hdim hK
   rw [card_orthogonalGroup_eq_two_mul hR hT, Nat.factorization_mul Nat.card_pos.ne' two_ne_zero,
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two] at h1
+    add_apply, Nat.Prime.factorization_self Nat.prime_two] at h1
   omega
 
 end Orders
@@ -388,7 +377,7 @@ theorem card_fixedFactor_ne [Nontrivial V] (hQ : (polarBilin Q).Nondegenerate) {
     · rw [hZ, center_orthDerived_eq_bot hR hT, Subgroup.card_bot, mul_one, hLF] at hLc
       obtain ⟨m, hm⟩ : ∃ m, s = m + 1 := ⟨s - 1, by omega⟩
       have h1 := factorization_two_card_orthDerived hR hT (m := m) (by omega) hKf
-      rw [hLc, factorization_two_su38] at h1
+      rw [hLc, uni_factorization_su38] at h1
       have he : Even (f * (m * (m + 1))) := (Nat.even_mul_succ_self m).mul_left f
       rw [← h1] at he
       exact (by decide : ¬ Even 9) he
@@ -536,7 +525,7 @@ theorem eq_componentImage_of_card (hK : Nat.card K = 2 ∨ Nat.card K = 8)
     have hcard' : Nat.card (↥(componentImage Q xe (X ^ 2 + X + 1)) ⧸
         Subgroup.center ↥(componentImage Q xe (X ^ 2 + X + 1))) = 5515776 := hcard
     have h9 := factorization_two_card_of_odd_center hZ
-    rw [hcard', factorization_two_su38, Nat.card_congr eL.toEquiv,
+    rw [hcard', uni_factorization_su38, Nat.card_congr eL.toEquiv,
       factorization_two_card_specialBlock hx hh' hKf] at h9
     obtain ⟨hf3, hm3⟩ := eq_three_of_mul_choose_two hf hm2 h9
     subst hf3

@@ -1,8 +1,10 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.LySevenCertificate
 public import CFSG.Sporadic.Ly.OrbitSpec
+import Certificates.Kernel.SporSch.Ly.Seven2189
+public import CFSG.Sporadic.Schreier.LyCheckSeven
+public meta import CFSG.Sporadic.Schreier.LyCheckSeven
 
 public noncomputable section
 
@@ -10,7 +12,6 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.He.Native Matrix
-open CFSG.Sporadic.Th (allIn_eq_true)
 open CFSG.Sporadic.Th.Native (ap)
 
 @[expose] def asArr : Array (Mat × Mat) := aStarArr (powM 5 111 matB 4)
@@ -55,7 +56,7 @@ structure SevenFacts : Prop where
   conjSize : 406875 ≤ conjTree.1.size
 
 theorem sevenFacts : SevenFacts := by
-  have h := ly_seven_certificate
+  have h := CertificateChecks.KernelSporSch.LySvF.facts
   unfold sevenCertificate at h
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨h, hconjSize⟩ := h
@@ -80,10 +81,10 @@ theorem sevenFacts : SevenFacts := by
   refine ⟨hb4, hsize, hinv, fun j h2 h7 => ?_, hvalsSize, hdagLocal, hdagInv, fun k hk => ?_,
     hfix1, hfix2, htree0, hsize0, htree1, hsize1, htree2, hsize2, hvInv, fun p hp => ?_, hconj,
     hconjSize⟩
-  · have := (allIn_eq_true.1 hgens) j h2 h7
+  · have := (KS.PK.mth_allIn_iff.1 hgens) j h2 h7
     rw [Bool.and_eq_true] at this
     exact ⟨option_byteArray_eq_of_beq this.1, this.2⟩
-  · have := (allIn_eq_true.1 hord) k (Nat.zero_le _) hk
+  · have := (KS.PK.mth_allIn_iff.1 hord) k (Nat.zero_le _) hk
     simpa only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] using this
   · have := (Array.all_eq_true'.1 hhp) p hp
     simpa only [beq_iff_eq] using this

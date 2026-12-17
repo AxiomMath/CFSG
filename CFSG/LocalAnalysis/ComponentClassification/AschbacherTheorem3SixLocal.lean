@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixTransport
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -243,7 +245,7 @@ theorem sub_omegaOne (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤)
     have hO₁N : ∀ x ∈ Subgroup.normalizer (G₁ : Set X),
         x ∈ Subgroup.normalizer (O₁ : Set X) := fun x hx => by
       have : (CFSG.oddCore G₁).Characteristic := OddCore.characteristic _
-      exact mem_normalizer_map_of_characteristic _ hx
+      exact mem_normalizer_map_subtype_of_characteristic _ hx
     have hO₁y : rightConjugate O₁ y = O₁ :=
       (rightConjugate_eq_self_iff O₁ y).mpr (hO₁N y hyN)
     have hZV : Z₁ ≤ V := by
@@ -263,7 +265,7 @@ theorem sub_omegaOne (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤)
         rw [Subgroup.map_sup]
         change rightConjugate V y ⊔ O₁ = rightConjugate V y ⊔ rightConjugate O₁ y
         rw [hO₁y]
-      rw [hNy, ← rightConjugate_normalizer] at hN
+      rw [hNy, ← AS81.rightConjugate_normalizer] at hN
       intro m hm
       have hx : y⁻¹ * m * y ∈ G₁ := by
         have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hyN) m).mp hm
@@ -306,7 +308,7 @@ theorem local_step (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤)
       rw [this]
       exact D.inv_mem (D.mul_mem (D.inv_mem hd) hk)
     intro u hu
-    exact mem_normalizer_of_conj_le (hconj u hu) (by
+    exact keyRR_mem_normalizer_of (hconj u hu) (by
       simpa using hconj u⁻¹ (U.inv_mem hu))
   have hUG₁ : U ≤ Subgroup.normalizer (G₁ : Set X) := fun u hu =>
     Subgroup.inf_normalizer_le_normalizer_inf
@@ -330,12 +332,12 @@ theorem local_step (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤)
   set O₁ := (CFSG.oddCore G₁).map G₁.subtype with hO₁
   have hO₁odd : Odd (Nat.card O₁) := by
     rw [hO₁, Subgroup.card_map_of_injective G₁.subtype_injective]
-    exact odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hO₁G₁ : O₁ ≤ G₁ := Subgroup.map_subtype_le _
   have hO₁N : ∀ x ∈ Subgroup.normalizer (G₁ : Set X), x ∈ Subgroup.normalizer (O₁ : Set X) :=
     fun x hx => by
       have : (CFSG.oddCore G₁).Characteristic := OddCore.characteristic _
-      exact mem_normalizer_map_of_characteristic _ hx
+      exact mem_normalizer_map_subtype_of_characteristic _ hx
   have hOD : ∀ o ∈ O₁, ∀ z ∈ D, o * z * o⁻¹ = z := by
     intro o ho z hz
     have h1 : o * z * o⁻¹ * z⁻¹ ∈ O₁ := by
@@ -354,7 +356,7 @@ theorem local_step (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤)
   have hZo : ∀ o ∈ O₁, rightConjugate Z₁ o = Z₁ := by
     intro o ho
     apply (rightConjugate_eq_self_iff Z₁ o).mpr
-    exact mem_normalizer_of_conj_le (fun z hz => by rw [hOD o ho z (hZD hz)]; exact hz)
+    exact keyRR_mem_normalizer_of (fun z hz => by rw [hOD o ho z (hZD hz)]; exact hz)
       (fun z hz => by
         have h := hOD o⁻¹ (O₁.inv_mem ho) z (hZD hz)
         simp only [inv_inv] at h ⊢
@@ -414,7 +416,7 @@ theorem local_step (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤)
         ((rightConjugate D y ⊓ B : Subgroup X) : Set X) := by
       intro x hx
       refine Subgroup.inf_normalizer_le_normalizer_inf ⟨?_, hG₁B hx⟩
-      rw [← rightConjugate_normalizer]
+      rw [← AS81.rightConjugate_normalizer]
       have h1 := rightConjugate_le_rightConjugate (inf_le_right : G₁ ≤ _) y
       rw [hG₁y] at h1
       exact h1 hx

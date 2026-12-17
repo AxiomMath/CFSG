@@ -77,13 +77,13 @@ theorem om4_three_fix [Finite V] {X : Subgroup (MulAut V)} (hX : IsOmegaFourPlus
   have hσc : σ * σ' = σ' * σ := rhoV_injective c (by rw [map_mul, map_mul]; exact hcomm)
   have hz' : c z ≠ 1 := fun h => hz (c.injective (by rw [h, map_one]))
   have hσz : act σ (c z) = c z := by
-    rw [← rhoV_apply_of, hfix _ hsT]
+    rw [← rhoV_apply, hfix _ hsT]
   have hσ'z : act σ' (c z) = c z := by
-    rw [← rhoV_apply_of, hfix _ hs'T]
+    rw [← rhoV_apply, hfix _ hs'T]
   obtain ⟨γ, rfl⟩ := exists_rhoV_eq c hc hgX
   have hγ3 : γ ^ 3 = 1 := rhoV_injective c (by rw [map_pow, map_one]; exact hg3)
   have hγz : act γ (c z) = c z := by
-    rw [← rhoV_apply_of, hgz]
+    rw [← rhoV_apply, hgz]
   have := model_sing_three σ σ' hσ2 hσ'2 hσ1 hσ'1 hσσ' hσc (c z) hz' hσz hσ'z γ hγ3 hγz
   rw [this, map_one]
 
@@ -109,7 +109,7 @@ theorem exists_three_lift {X V : Subgroup G} {g : MulAut V} (hg : g ∈ autOn X 
     (h3 : orderOf g = 3) :
     ∃ (b : G) (hb : b ∈ Subgroup.normalizer (V : Set G)), b ∈ X ∧
       (∃ k : ℕ, orderOf b = 3 ^ k) ∧ conjAct V ⟨b, hb⟩ = g := by
-  obtain ⟨a, haN, haX, rfl⟩ := mem_autOn_iff_exists.mp hg
+  obtain ⟨a, haN, haX, rfl⟩ := FLc.mem_autOn_iff.mp hg
   have hn : orderOf a ≠ 0 := (orderOf_pos a).ne'
   obtain ⟨k, m, hm, hnm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn 3 (by norm_num)
   have hb : a ^ (m * m) ∈ Subgroup.normalizer (V : Set G) := Subgroup.pow_mem _ haN _
@@ -135,7 +135,7 @@ omit [Finite G] in
 theorem conjAct_apply_eq_self {V : Subgroup G} {b z : G} (hb : b ∈ Subgroup.normalizer (V : Set G))
     (hz : z ∈ V) (hbz : z * b = b * z) : conjAct V ⟨b, hb⟩ ⟨z, hz⟩ = ⟨z, hz⟩ := by
   apply Subtype.ext
-  rw [conj_coe_apply]
+  rw [H13.M22F.conjAct_apply_m22f]
   show b * z * b⁻¹ = z
   rw [← hbz]
   group
@@ -170,7 +170,7 @@ theorem not_case1512Six_of_threeElements {T Mc M : Subgroup G} (hd : S152Y.Data 
     ⟨hx.1, hd.h1515.centralizer_le hx.2⟩
   have hcard : Nat.card (autOn M (V154 T Mc M)) =
       Nat.card (autOn (M ⊓ Mc) (V154 T Mc M)) * 3 := by
-    rw [card_autOn_eq_relIndex hd.hMV, card_autOn_eq_relIndex hMcV]
+    rw [AutOn.card_autOn_eq_relIndex hd.hMV, AutOn.card_autOn_eq_relIndex hMcV]
     have e : (M ⊓ Mc) ⊓ Subgroup.centralizer (V154 T Mc M : Set G) =
         M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) :=
       le_antisymm (fun x hx => ⟨hx.1.1, hx.2⟩) (fun x hx => ⟨hCV_le hx, hx.2⟩)
@@ -190,9 +190,9 @@ theorem not_case1512Six_of_threeElements {T Mc M : Subgroup G} (hd : S152Y.Data 
     conjAct_apply_eq_self hb hzZV.2 (Subgroup.mem_centralizer_iff.mp hbC z hzZV.1)
   have hfixT : ∀ t ∈ autOn T (V154 T Mc M), t ⟨z, hzZV.2⟩ = ⟨z, hzZV.2⟩ := by
     intro t ht
-    obtain ⟨s, hsN, hsT, rfl⟩ := mem_autOn_iff_exists.mp ht
+    obtain ⟨s, hsN, hsT, rfl⟩ := FLc.mem_autOn_iff.mp ht
     have hzT : z ∈ Subgroup.centralizer (T : Set G) :=
-      (quasithinOmegaOneCenter_le_center T hzZV.1).2
+      (SzF53B2.B2Base.zb_le_S T hzZV.1).2
     exact conjAct_apply_eq_self hsN hzZV.2 (Subgroup.mem_centralizer_iff.mp hzT s hsT).symm
   have hxM : (x : MulAut (V154 T Mc M)) ∈ autOn M (V154 T Mc M) :=
     A4.autOn_mono inf_le_left x.2

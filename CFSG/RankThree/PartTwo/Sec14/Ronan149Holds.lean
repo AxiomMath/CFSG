@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148MAssembly3
 public import CFSG.RankThree.PartTwo.Sec14.Wales149Direct
 public import CFSG.RankThree.PartTwo.Sec14.Item148ProofForms
 import CFSG.RankThree.PartTwo.Sec13.Item137ProofOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,35 +18,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 section Inv
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G} (hH : g ∈ Subgroup.normalizer (H : Set G))
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [← Sec13.map_conj_eq_iff_mem_normalizer, Subgroup.map_sup,
-    Sec13.map_conj_eq_iff_mem_normalizer.mpr hH, Sec13.map_conj_eq_iff_mem_normalizer.mpr hK]
-
-omit [Finite G] in
-theorem conj_mem_normalizer {X : Subgroup G} {s x : G}
-    (hx : x ∈ Subgroup.normalizer
-      ((X.map (MulAut.conj s⁻¹).toMonoidHom : Subgroup G) : Set G)) :
-    s * x * s⁻¹ ∈ Subgroup.normalizer (X : Set G) := by
-  have key : ∀ m : G, m ∈ X.map (MulAut.conj s⁻¹).toMonoidHom ↔ s * m * s⁻¹ ∈ X := by
-    intro m
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      change s * (s⁻¹ * y * s⁻¹⁻¹) * s⁻¹ ∈ X
-      rwa [show s * (s⁻¹ * y * s⁻¹⁻¹) * s⁻¹ = y by group]
-    · intro hm
-      exact ⟨s * m * s⁻¹, hm, by
-        change s⁻¹ * (s * m * s⁻¹) * s⁻¹⁻¹ = m
-        group⟩
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro n
-  have h1 := hx (s⁻¹ * n * s)
-  rw [key, key] at h1
-  rwa [show s * (s⁻¹ * n * s) * s⁻¹ = n by group,
-    show s * (x * (s⁻¹ * n * s) * x⁻¹) * s⁻¹ = s * x * s⁻¹ * n * (s * x * s⁻¹)⁻¹ by group] at h1
 
 theorem le_normalizer_of_inv (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) {A : Subgroup G}
     (hA : Late.IsE27 A) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) {X : Subgroup G}
@@ -71,12 +45,12 @@ theorem le_normalizer_of_inv (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) {A : S
     intro s hs x hx
     have hsC := hSC hs
     have hxC := hAC hx
-    refine mem_normalizer_sup (hON ?_) ?_
+    refine mem_normalizer_sup_of_mem (hON ?_) ?_
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hsC hxC)
         (Subgroup.inv_mem _ hsC)) (Subgroup.inv_mem _ hxC)
     · rw [commutatorElement_def]
-      refine Subgroup.mul_mem _ (conj_mem_normalizer ?_) (Subgroup.inv_mem _ (hAL X hX hx))
-      exact hAL _ (Sec6.map_conj_mem_thetaComponentsAt (Subgroup.inv_mem _ hsC) hX) hx
+      refine Subgroup.mul_mem _ (conj_mem_normalizer_of_mem_normalizer_map ?_) (Subgroup.inv_mem _ (hAL X hX hx))
+      exact hAL _ (Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer (Subgroup.inv_mem _ hsC) hX) hx
   have hcent : S ⊓ Subgroup.centralizer (A : Set G) ≤ Subgroup.normalizer
       ((pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ X : Subgroup G) : Set G) :=
     fun g hg => hN ⟨hSC hg.1, Subgroup.centralizer_le_normalizer _ hg.2⟩
@@ -123,7 +97,7 @@ theorem item145BotS14_holds
 
 theorem item148NormalS14_holds
     : Item148NormalS14 :=
-  item148NormalS14_of_item148S14 Ronan148M.item148S14_holds
+  item148NormalS14_of_item148S14 CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier
 
 theorem item149S14_holds
     : Sec16.Item149S14 :=
@@ -131,6 +105,6 @@ theorem item149S14_holds
 
 theorem item148SmallS14_holds
     : Item148SmallS14 :=
-  item148SmallS14_of_item148S14 Ronan148M.item148S14_holds
+  item148SmallS14_of_item148S14 CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan149

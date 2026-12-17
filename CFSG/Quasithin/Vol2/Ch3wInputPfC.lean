@@ -23,7 +23,7 @@ theorem lemma319SixShapeD_of_goodC (hB69 : B69Struct) (hB1 : B69One) (hD125 : D1
   have hmp : MinParabolic H T (H ⊓ M) := hD.minParabolic hnff
   have hsq : IsSQTKSub H := isSQTKSub_of_inH hK hs hnab h.inH_H
   have hUe := hconcl.elemAbelian
-  have hUT : conjClosure V H ≤ T := conjClosure_le_T hD h.le_pCore
+  have hUT : conjClosure V H ≤ T := MS09.conjClosure_le_T hD h.le_pCore
   have hRT := h.pCoreOf_le hT
   have hq2 : (2 : WithTop ℚ) ≤ qInt M₀ V h.reduced.2.2.1 := h.q_eq.ge
   have hD125' : D15Proof.D125 H T (conjClosure V H) :=

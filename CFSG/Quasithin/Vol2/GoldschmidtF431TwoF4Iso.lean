@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.RuTypeJ47k
 public import CFSG.Quasithin.Recognition.CertSzZero
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,7 +20,7 @@ theorem card_twoF4N : Nat.card twoF4N = 12288 := by
   have h2 : (titsN.subgroupOf twoF4N).index = 2 :=
     relIndex_extSub (fun hq => tπ_not_mem_D (titsN_le_titsD hq))
   have hle : titsN ≤ twoF4N := le_extSub
-  rw [h2, card_subgroupOf_eq hle, (titsQN_facts).2.2.2] at h
+  rw [h2, natCard_subgroupOf hle, (titsQN_facts).2.2.2] at h
   omega
 
 theorem exists_amalgamIso_of_clause2 {G : Type} [Group G] [Finite G] {H L2 : Subgroup G}
@@ -62,7 +63,7 @@ theorem exists_amalgamIso_of_clause2 {G : Type} [Group G] [Finite G] {H L2 : Sub
         (Subgroup.subgroupOfEquivOfLe twoF4N_le_M)))
     obtain ⟨χ⟩ := hq
     have h20 : Nat.card (oTwoQuot ↥H) = 20 := by
-      rw [Nat.card_congr χ.toEquiv, card_sz_zero_eq_twenty]
+      rw [Nat.card_congr χ.toEquiv, CFSG.Quasithin.card_sz_zero]
     have hd : Nat.card (oTwoQuot ↥H) ∣ Nat.card ↥H := Subgroup.card_quotient_dvd_card _
     rw [h20, Nat.card_congr ψ.toEquiv, card_twoF4N] at hd
     norm_num at hd

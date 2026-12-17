@@ -4,18 +4,11 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.McLaughlin.OddIndex
-
-theorem derivedSeries_eq_top_of_perfect {X : Type} [Group X] (h : Group.IsPerfect X) (n : ℕ) :
-    Subgroup.derivedSeries X n = ⊤ := by
-  induction n with
-  | zero => exact Subgroup.derivedSeries_zero X
-  | succ n ih =>
-    rw [Subgroup.derivedSeries_succ, ih]
-    exact h.commutator_eq_top
 
 theorem map_eq_one_of_solvable {Y : Type} [Group Y] (P : Subgroup Y) [P.Normal]
     (hP : IsPGroup 2 P) (hperf : Group.IsPerfect (Y ⧸ P)) (T : Subgroup Y)

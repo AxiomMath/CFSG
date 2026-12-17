@@ -49,7 +49,7 @@ theorem pp_isSylowOf_map (N : Subgroup X) [N.Normal] (hN : Nat.Coprime 3 (Nat.ca
   have h2 : Nat.card (⊤ : Subgroup (X ⧸ N)) = Nat.card (X ⧸ N) := Subgroup.card_top
   have h3 : (Nat.card N).factorization 3 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hN)
-  rw [h1, h2, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, h3,
+  rw [h1, h2, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, h3,
     add_zero]
 
 omit [Finite X] in
@@ -65,19 +65,6 @@ theorem pp_orderOf_mk (N : Subgroup X) [N.Normal] (hN : Nat.Coprime 3 (Nat.card 
 end Abstract
 
 section ElemAb
-
-theorem isElementaryAbelian_iff {Y : Type*} [Group Y] (p : ℕ) (T : Subgroup Y) :
-    IsElementaryAbelian p T ↔ (∀ x ∈ T, ∀ y ∈ T, x * y = y * x) ∧ ∀ x ∈ T, x ^ p = 1 := by
-  constructor
-  · intro h
-    exact ⟨fun x hx y hy => setLike_mul_comm hx hy,
-      fun x hx => elemPow_eq_one_of_isElementaryAbelian x hx⟩
-  · rintro ⟨hc, hp⟩
-    refine { toIsMulCommutative := ?_, exponent_dvd_p := ?_ }
-    · exact IsMulCommutative.of_setLike_mul_comm fun _ h₁ _ h₂ => hc _ h₁ _ h₂
-    · refine Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr fun x => ?_
-      apply Subtype.ext
-      simpa using hp x x.2
 
 end ElemAb
 
@@ -107,3 +94,23 @@ theorem a5_card_dvd (K : Subgroup Y) (hK : Nonempty (↥K ≃* alternatingGroup 
 end A5
 
 end CFSG.RankThree.PartTwo.Sec21.FF79
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF79.H4
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s35_cqImg_sylow {U As : Subgroup G} (hAs : IsSylowOf 3 As (CenS U)) :
+    IsSylowOf 3 (cqImg U As) ⊤ := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have : (pPrimeCore 3 ↥(CenS U)).Normal := pPrimeCore_normal
+  have hSyl : IsSylowOf 3 (As.subgroupOf (CenS U)) ⊤ := by
+    refine L41.isSylowOf_of_card_p le_top ?_
+    rw [Subgroup.card_top, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAs.1).toEquiv,
+      L41.isSylowOf_card_p hAs]
+  exact pp_isSylowOf_map _ (coprime_pPrimeCore _) hSyl
+
+end CFSG.RankThree.PartTwo.Sec21.FF79.H4

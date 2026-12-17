@@ -29,11 +29,11 @@ theorem mem_A₁sub_sup_Fsub_iff {x : SU52} : x ∈ A₁sub ⊔ Fsub ↔ x ∈ S
       exists_eq_nf_coord hx
     rw [h0] at k₁
     rw [← k₁] at e₁
-    have h1 : g₁ ∈ Fsub := mem_sup_left (mem_sup_left (mem_x₁Sub.2 ⟨0, b₁, rfl, e₁⟩))
+    have h1 : g₁ ∈ Fsub := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_x₁Sub.2 ⟨0, b₁, rfl, e₁⟩))
     have h2 : g₂ * g₃ * g₄ ∈ A₁sub := mul_mem (mul_mem (X₂sub_le_A₁sub (mem_X₂sub.2 ⟨a₂, e₂⟩))
       (X₃sub_le_A₁sub (mem_X₃sub.2 ⟨a₃, e₃⟩))) (X₄sub_le_A₁sub' (mem_X₄sub.2 ⟨a₄, b₄, e₄⟩))
     rw [show g₁ * g₂ * g₃ * g₄ = g₁ * (g₂ * g₃ * g₄) by group]
-    exact mul_mem (mem_sup_right h1) (mem_sup_left h2)
+    exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left h2)
 
 theorem mat_mul_self_two_zero {x : SU52} (hx : x ∈ Ssub) :
     mat (x * x) 2 0 = mat x 2 1 * mat x 1 0 := by
@@ -62,8 +62,8 @@ theorem le_A₁sub_sup_Fsub_or_le_A₂sub {E : Subgroup SU52} (hE : E ≤ Ssub)
     E ≤ A₁sub ⊔ Fsub ∨ E ≤ A₂sub := by
   by_contra hne
   rw [not_or] at hne
-  obtain ⟨x, hxE, hx1⟩ := IsConcreteLE.not_le_iff_exists.1 hne.1
-  obtain ⟨y, hyE, hy2⟩ := IsConcreteLE.not_le_iff_exists.1 hne.2
+  obtain ⟨x, hxE, hx1⟩ := not_le_iff_exists_mem_notMem.1 hne.1
+  obtain ⟨y, hyE, hy2⟩ := not_le_iff_exists_mem_notMem.1 hne.2
   have hxS := hE hxE
   have hyS := hE hyE
   have hx21 : mat x 2 1 ≠ 0 := fun h => hx1 (mem_A₁sub_sup_Fsub_iff.2 ⟨hxS, h⟩)
@@ -150,7 +150,7 @@ theorem inv_mul_mem_commutator_iff {x y : SU52} (hx : x ∈ Ssub) (hy : y ∈ Ss
   exact ⟨fun h => h.2, fun h => ⟨mul_mem hxi hy, h⟩⟩
 
 theorem e₁SU_mem_normalizer_Ssub : e₁SU ∈ normalizer (Ssub : Set SU52) :=
-  Esub_le_normalizer_Ssub (mem_sup_left (mem_zpowers _))
+  Esub_le_normalizer_Ssub (Subgroup.mem_sup_left (mem_zpowers _))
 
 theorem mat_conj_e₁_one_zero (x : SU52) : mat (e₁SU * x * e₁SU⁻¹) 1 0 = F4.ω * mat x 1 0 := by
   have hd : ∀ i, (![1, F4.ω, F4.ω, F4.ω, 1] : Fin 5 → F4) i ≠ 0 := by
@@ -194,7 +194,7 @@ theorem A₁sub_inf_commutator_Ssub : A₁sub ⊓ ⁅Ssub, Ssub⁆ = X₃sub ⊔
   have hv' : a₄ * bar a₄ = b₄ + bar b₄ := hv
   have e' : x = x₃SU a₃ * x₄SU a₄ b₄ hv' := ext_mat (by rw [mat_mul, mat_x₃SU, mat_x₄SU, e])
   rw [e']
-  exact mul_mem (mem_sup_left (x₃SU_mem _)) (mem_sup_right (x₄SU_mem _ _ _))
+  exact mul_mem (Subgroup.mem_sup_left (x₃SU_mem _)) (Subgroup.mem_sup_right (x₄SU_mem _ _ _))
 
 theorem eTorDiag_eq_cases : ∀ i j : Fin 3, eTorDiag i j 1 = eTorDiag i j 0 →
     eTorDiag i j 2 = eTorDiag i j 1 → i = 0 ∧ j = 0 := by
@@ -210,7 +210,7 @@ theorem mem_Ssub_of_conj_mem_commutator {s : SU52} (hs : s ∈ normalizer (Ssub 
     rw [← mat_mul_self_of_lower hl' hl, inv_mul_cancel, mat_one, Matrix.one_apply_eq]
   have hx₂ : x₂SU 1 ∈ Ssub := X₂sub_le_Ssub (x₂SU_mem 1)
   have hx₁ : x₁SU 1 F4.ω one_omega_rel ∈ Ssub :=
-    mem_sup_left (mem_sup_left (mem_sup_left (x₁SU_mem _ _ _)))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (x₁SU_mem _ _ _)))
   have e₂ := ((inv_mul_mem_commutator_iff hx₂ ((mem_normalizer_iff.1 hs _).1 hx₂)).1
     (h _ hx₂)).2
   have e₁ := ((inv_mul_mem_commutator_iff hx₁ ((mem_normalizer_iff.1 hs _).1 hx₁)).1

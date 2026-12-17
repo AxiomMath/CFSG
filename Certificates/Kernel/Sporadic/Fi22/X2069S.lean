@@ -103,3 +103,24 @@ theorem bindsS : Binds 256 9 Fi22SC.S 18 6 Fi22SC.BP fi22ExtSmallStrong #[0, 1, 
 end CertificateChecks.KernelSpor.Fi22X
 
 end
+
+namespace CertificateChecks.KernelSpor.Fi22X
+open CFSG.KC.Enum
+open CFSG.KS
+set_option maxRecDepth 400000
+
+public theorem dLt : allN 256 (fun i => Nat.blt (pg 12 (mask 12) DP i) 3510) = true := by quickRfl
+
+end CertificateChecks.KernelSpor.Fi22X
+
+namespace CertificateChecks.KernelSpor.Fi22E2067
+open CFSG.KC.Enum
+open CFSG.KS
+set_option maxRecDepth 400000
+set_option Elab.async false
+
+public theorem dInj : allN 256 (fun i => allN i (fun j =>
+    Bool.not (Nat.beq (pg 12 (mask 12) Fi22X.DP j) (pg 12 (mask 12) Fi22X.DP i)))) = true := by
+  quickRfl
+
+end CertificateChecks.KernelSpor.Fi22E2067

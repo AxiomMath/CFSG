@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item218ProofM22
 import CFSG.RankThree.PartTwo.Sec12.Item124Bar
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofHeis
 import CFSG.RankThree.PartTwo.KFacts.KS12Moves
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -156,7 +157,7 @@ theorem not_le_normalizer_of_isTripleCover
     have hcZ : (⟨c, hcL⟩ : L) ∈ Subgroup.center L := Subgroup.mem_center_iff.mpr fun l =>
       Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hLC l.2))
     have hc3' : orderOf (⟨c, hcL⟩ : L) = 3 := by rw [Subgroup.orderOf_mk]; exact hc3
-    apply KFacts.not_isMulCommutative_sylow_of_perfect hLperf' hcZ hc3' S₀
+    apply not_isMulCommutative_sylow_of_perfect hLperf' hcZ hc3' S₀
     rw [hS₀]
     refine ⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩
     have hx : ((x : L) : G) ∈ S := Subgroup.mem_subgroupOf.mp x.2
@@ -193,7 +194,7 @@ theorem not_le_normalizer_of_isTripleCover
       have h2 : s⁻¹ * ((s₀⁻¹ * x) * s * (s₀⁻¹ * x)⁻¹) ∈ Q :=
         Q.mul_mem (Q.inv_mem (hSQ hs)) (Q.mul_mem (Q.mul_mem hkQ (hSQ hs)) (Q.inv_mem hkQ))
       have h3 : s⁻¹ * ((s₀⁻¹ * x) * s * (s₀⁻¹ * x)⁻¹) ∈ (⊥ : Subgroup G) := by
-        rw [← Sec12.inf_inSubgroup_theta_eq_bot hQ3 (L := L)]
+        rw [← Sec6.Res611E81.inf_theta_eq_bot hQ3 (L := L)]
         exact ⟨h2, h1⟩
       rw [Subgroup.mem_bot] at h3
       have h4 : (s₀⁻¹ * x) * s * (s₀⁻¹ * x)⁻¹ = s := (inv_mul_eq_one.mp h3).symm

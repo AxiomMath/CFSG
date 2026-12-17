@@ -17,7 +17,7 @@ structure Frame (σ : F ≃+* F) (a b : Fin 3 → Fin 6 → F) : Prop where
 
 variable {a b : Fin 3 → Fin 6 → F}
 
-private theorem herm_sum_right_aux {ι : Type*} (s : Finset ι) (x : Fin 6 → F) (f : ι → Fin 6 → F) :
+public theorem herm_sum_right_aux {ι : Type*} (s : Finset ι) (x : Fin 6 → F) (f : ι → Fin 6 → F) :
     herm σ x (∑ i ∈ s, f i) = ∑ i ∈ s, herm σ x (f i) := by
   exact map_sum (hermL σ x) f s
 
@@ -42,5 +42,21 @@ theorem finrank_span_of_gram {k : ℕ} (v : Fin k → Fin 6 → F)
     (hdet : (Matrix.of fun i j => herm σ (v i) (v j)).det ≠ 0) :
     finrank F (Submodule.span F (Set.range v)) = k := by
   rw [finrank_span_eq_card (linearIndependent_of_gram v hdet), Fintype.card_fin]
+
+end CFSG.RankThree.GF2n.Smith81.S81V
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.S81V
+open CFSG.ClassicalGroups.Unitary
+variable {F : Type} [Field F] {σ : F ≃+* F} {a : Fin 3 → Fin 6 → F} {b : Fin 3 → Fin 6 → F}
+
+public theorem frameBA (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) (i j : Fin 3) :
+    herm σ (b i) (a j) = if i = j then 1 else 0 := by
+  rw [herm_conj σ hσ (a j) (b i), hf.ab j i]
+  by_cases h : i = j
+  · subst h
+    simp
+  · simp [h, Ne.symm h]
 
 end CFSG.RankThree.GF2n.Smith81.S81V

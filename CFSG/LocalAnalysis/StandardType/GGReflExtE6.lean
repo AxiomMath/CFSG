@@ -17,10 +17,6 @@ namespace CFSG.StandardType
 
 open CFSG.ReflExt CFSG.TwoNodeSmall
 
-theorem lr6E6All_of_certificate :
-    LR6E6All :=
-  Certificates.certificate708604
-
 end CFSG.StandardType
 
 end

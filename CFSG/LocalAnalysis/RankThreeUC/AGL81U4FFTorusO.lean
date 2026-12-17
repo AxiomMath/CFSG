@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFTorusAbs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFTorusTr
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFNorm1
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,20 +31,11 @@ theorem charP_two_of_card_pow {F : Type} [Field F] [Finite F] {k : ℕ}
   subst h3
   exact hp
 
-theorem one_le_of_card_pow {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = 2 ^ n) : 1 ≤ n := by
-  by_contra h0
-  have hn : n = 0 := by omega
-  subst hn
-  have h1 : Nat.card F = 1 := by simpa using hF
-  have := Finite.one_lt_card (α := F)
-  omega
-
 theorem torusStepO : TorusStepO := by
   intro V _ _ hV n L D M₀ M₁ hS hO hcount
   have : IsF2Space V := ⟨hV⟩
   obtain ⟨F, hF1, hF2, b, c, hF, hirr, ε', ψ, hψ⟩ := hO
-  have hn : 1 ≤ n := one_le_of_card_pow hF
+  have hn : 1 ≤ n := one_le_of_card_field hF
   have : CharP F 2 := charP_two_of_card_pow hF hn
   obtain ⟨M⟩ := nonempty_normModel hirr hF hn
   have hE : Nat.card M.E = (2 ^ n) ^ 2 := by rw [M.card_E, hF]

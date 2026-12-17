@@ -86,13 +86,13 @@ theorem hasFixedThreePair_of_fieldFactor_ne_one (h : UnitaryFieldData p f K)
     (h3 : 3 ∣ p ^ f + 1) (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2))
     (a : MulAut (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)))
     (ha3 : a ^ 3 = 1)
-    (hσ : primeFormFieldFactor h (isPrimeFormGram_idGL (n := n)) hn hq a ≠ 1) :
+    (hσ : primeFormFieldFactor h (QuasithinUnique.Setup.X5.isPrimeFormGram_one' (n := n)) hn hq a ≠ 1) :
     HasFixedThreePair a := by
   classical
   have hp3 : p ≠ 3 := prime_ne_three_of_dvd h.prime h.one_le h3
   have hfin := h.finite
   have hchar := h.charP
-  set ψ := primeFormFieldFactor h (isPrimeFormGram_idGL (n := n)) hn hq with hψ
+  set ψ := primeFormFieldFactor h (QuasithinUnique.Setup.X5.isPrimeFormGram_one' (n := n)) hn hq with hψ
   set σ : K ≃+* K := ψ a with hσdef
   have hσ3 : σ ^ 3 = 1 := by rw [hσdef, ← map_pow, ha3, map_one]
   have hoσ : orderOf σ = 3 := orderOf_eq_prime hσ3 hσ
@@ -104,7 +104,7 @@ theorem hasFixedThreePair_of_fieldFactor_ne_one (h : UnitaryFieldData p f K)
   refine HasFixedThreePair.of_conj
     (primeFormConjHom h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) M) ?_
   rw [hM]
-  change HasFixedThreePair (primeFormFieldHom h (isPrimeFormGram_idGL (n := n)) σ)
+  change HasFixedThreePair (primeFormFieldHom h (QuasithinUnique.Setup.X5.isPrimeFormGram_one' (n := n)) σ)
   obtain ⟨f', hf'⟩ := hf3
   set q0 : ℕ := p ^ (f / 3) with hq0
   have hf'' : f / 3 = f' := by omega

@@ -44,7 +44,7 @@ private lemma rckIIp_fePSU_dualPair_model {F : Type} [Field F] [Finite F] [CharP
     fePSU_dualPair_iso hc n ψ hψ S hSU hS hodd hε hJε he heε d hd hdeg' hpair hεeq
   let : Field K := hKfield
   have : Finite K := hKfin
-  have hf : 1 ≤ f := fePSU_f_pos hc
+  have hf : 1 ≤ f := ClassicalPosition.fePSU_f_pos hc
   have h4 : 4 ≤ 2 * d * f := by
     calc (4 : ℕ) = (2 * 2) * 1 := by norm_num
       _ ≤ (2 * d) * f := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hdeg') hf
@@ -101,7 +101,7 @@ private lemma rckIIp_fePSU_selfDual_model {F : Type} [Field F] [Finite F] [CharP
   classical
   set d : ℕ := blockDegree (Algebra.adjoin F (Units.val '' S)) e with hd
   have hdeg' : 2 ≤ d := by rw [hd]; exact hdeg
-  have hf : 1 ≤ f := fePSU_f_pos hc
+  have hf : 1 ≤ f := ClassicalPosition.fePSU_f_pos hc
   have h2fd : 2 ≤ f * d := by
     calc (2 : ℕ) = 1 * 2 := by norm_num
       _ ≤ f * d := Nat.mul_le_mul hf hdeg'
@@ -111,7 +111,7 @@ private lemma rckIIp_fePSU_selfDual_model {F : Type} [Field F] [Finite F] [CharP
   have h4fd : 4 ≤ 2 ^ (f * d) := by
     calc (4 : ℕ) = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (f * d) := Nat.pow_le_pow_right (by norm_num) h2fd
-  rcases fePSU_selfDual_iso hc n ψ hψ S hSU hS hodd hε hJε he d hd hdeg' hfix with
+  rcases ClassicalPosition.fePSU_selfDual_classification hc n ψ hψ S hSU hS hodd hε hJε he d hd hdeg' hfix with
     ⟨m, K, hKfield, hKfin, hKcard, hm3, _, ⟨eiso⟩⟩ | ⟨K, hKfield, hKfin, hKcard, ⟨eiso⟩⟩
   · let : Field K := hKfield
     have : Finite K := hKfin

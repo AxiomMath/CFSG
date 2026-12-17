@@ -112,7 +112,7 @@ theorem twThirdLine_e8Five_aux (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fa
     obtain ⟨ψ, hψinj, -, -, hψK⟩ := e8_five_perx K hf hK δ hδ hp hp5 hp7 hΦ L n hnm hnW g0 hg0C
       hg0 hperf hT hx c hh
     obtain ⟨Pt, hPq, hcomm, -⟩ := hψK b hb hne
-    exact not_isSolvable_of_embedding ψ hψinj hPq (hcomm ▸ commutator_le_self' _)
+    exact not_isSolvable_of_embedding ψ hψinj hPq (hcomm ▸ Subgroup.commutator_le_self _)
   exact twThirdLine_of_kernel Φ n g0 hp hconj' 25 (by rw [card_rootFinset_E8]; norm_num) hbound
     hperx
 

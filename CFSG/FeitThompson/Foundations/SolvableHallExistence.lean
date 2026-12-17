@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Foundations.CoprimeAbelianNormalComplements
 import CFSG.FeitThompson.Foundations.LiftHallByNormalComplement
 import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
 import CFSG.FeitThompson.Foundations.HallLiftThroughNormalPi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,10 +17,6 @@ set_option maxSynthPendingDepth 3
 namespace CFSG.FeitThompson
 
 universe u
-
-theorem isMulCommutative_of_mulEquiv {A B : Type*} [Mul A] [Mul B] [IsMulCommutative B]
-    (e : A ≃* B) : IsMulCommutative A :=
-  IsMulCommutative.of_comm fun a b => e.injective (by rw [map_mul, map_mul, mul_comm' (e a) (e b)])
 
 theorem isPiNumber_pow_of_prime {π : Set ℕ} {p d : ℕ} (hp : p.Prime) (hd : 1 ≤ d) (hpπ : p ∈ π) :
     IsPiNumber π (p ^ d) :=
@@ -44,7 +41,7 @@ private theorem exists_isHallSubgroup_aux (π : Set ℕ) (n : ℕ) :
       exists_minimal_normal_ne_bot_nonempty_mulEquiv (G := X)
     obtain ⟨hNnormal, hNbot, -⟩ := minimal_normal_ne_bot_iff.1 hNmin
     have := hNnormal
-    have hNcomm : IsMulCommutative ↥N := isMulCommutative_of_mulEquiv e
+    have hNcomm : IsMulCommutative ↥N := Proofs.isMulComm_of_mulEquiv e
     have hNcard : Nat.card ↥N = p ^ d := by
       have : Fact p.Prime := ⟨hp⟩
       rw [Nat.card_eq_of_bijective e e.bijective]
@@ -64,7 +61,7 @@ private theorem exists_isHallSubgroup_aux (π : Set ℕ) (n : ℕ) :
       have : A.Normal := hNnormal.subgroupOf K
       have eA : ↥A ≃* ↥N := Subgroup.subgroupOfEquivOfLe hNK
       have hAcard : Nat.card ↥A = Nat.card ↥N := Nat.card_congr eA.toEquiv
-      have : IsMulCommutative ↥A := isMulCommutative_of_mulEquiv eA
+      have : IsMulCommutative ↥A := Proofs.isMulComm_of_mulEquiv eA
       have hKcard : Nat.card ↥K = Nat.card ↥N * Nat.card ↥J := by
         rw [hK, natCard_comap_of_surjective (QuotientGroup.mk'_surjective N) J,
           QuotientGroup.ker_mk']

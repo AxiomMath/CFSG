@@ -4,6 +4,7 @@ public import CFSG.LieType.ChevTwo.OppCl.Defs
 import CFSG.RankThree.GF2n.Smith81.TiSylow
 import CFSG.RankThree.GF2n.Stroth80.HeringSec9Lin
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnAut
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -33,7 +34,7 @@ theorem card_le_two_mul_card_of_isElemAbelian_semilinear_two
   have hπ2 : ∀ d : D, π d * π d = 1 := by
     intro d
     rw [← map_mul, hD2 d, map_one]
-  have hcyclicAut : IsCyclic (F ≃+* F) := isCyclic_ringAut F
+  have hcyclicAut : IsCyclic (F ≃+* F) := isCyclic_ringEquiv F
   have hcyclicRange : IsCyclic ↥π.range := Subgroup.isCyclic _
   have hfinAut : Finite (F ≃+* F) :=
     Finite.of_injective (fun e : F ≃+* F => (e : F → F))

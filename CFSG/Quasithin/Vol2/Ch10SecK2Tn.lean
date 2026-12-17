@@ -1,15 +1,14 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2q
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10KH
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
-
-theorem odd_pow_sub_one' {f k : ℕ} (hf : 1 ≤ f) (hk : 1 ≤ k) : Odd ((2 ^ f) ^ k - 1) :=
-  CFSG.Timmesfeld.Orders.odd_pow_sub_one (by omega) (by omega)
 
 theorem odd_part_lt {x k : ℕ} (hx : 2 ≤ x) (hk : 3 ≤ k) :
     (x ^ 2 - 1) * (x ^ k - 1) < (x ^ k) ^ 2 - 1 := by
@@ -31,7 +30,7 @@ theorem card_of_isPSL3 {f : ℕ} (hf : 1 ≤ f) (h : IsPSL 3 2 f X) : ∃ u : �
       3 * u = ((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 - 1)) := by
   have hX := (CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl
   have hA : Odd (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 - 1)) :=
-    (odd_pow_sub_one' hf (by norm_num)).mul (odd_pow_sub_one' hf (by norm_num))
+    (odd_pow_sub_one_two_pow hf (by norm_num)).mul (odd_pow_sub_one_two_pow hf (by norm_num))
   have hI : Finset.Icc 2 (2 + 1) = {2, 3} := by decide
   have e3 : (2 : ℕ) ^ (3 * f) = (2 ^ f) ^ 3 := by rw [← pow_mul, mul_comm]
   rw [ordA, hI, Finset.prod_pair (by norm_num), show 2 * (2 + 1) / 2 = 3 by norm_num] at hX
@@ -56,7 +55,7 @@ theorem card_of_isPSp4 {f : ℕ} (hf : 1 ≤ f) (h : IsPSp4 2 f X) :
   have hX := (CFSG.Timmesfeld.card_statedClassicalModel_two h).2.2.1 rfl
   have hI : Finset.Icc 1 2 = {1, 2} := by decide
   have hg : Nat.gcd 2 (2 ^ f - 1) = 1 := by
-    have := (odd_pow_sub_one' (k := 1) hf le_rfl)
+    have := (odd_pow_sub_one_two_pow (j := 1) hf le_rfl)
     rw [pow_one] at this
     exact (Nat.coprime_two_left).mpr this
   rw [ordBC, hI, Finset.prod_pair (by norm_num), hg, Nat.div_one, mul_one,
@@ -85,13 +84,13 @@ theorem goodLie_two_adic (hG : GoodLie X) : ∃ f u : ℕ, Odd u ∧
   obtain ⟨f, ⟨hf, h⟩ | ⟨hf, h⟩ | ⟨hf, h⟩ | ⟨hf, h⟩⟩ := hG
   · obtain ⟨u, hu, hc, h'⟩ := card_of_isPSL3 hf h
     exact ⟨f, u, hu, Or.inl ⟨hf, hc, h'⟩⟩
-  · exact ⟨f, _, (odd_pow_sub_one' hf (by norm_num)).mul (odd_pow_sub_one' hf (by norm_num)),
+  · exact ⟨f, _, (odd_pow_sub_one_two_pow hf (by norm_num)).mul (odd_pow_sub_one_two_pow hf (by norm_num)),
       Or.inl ⟨hf, card_of_isSL3 h, Or.inl rfl⟩⟩
-  · exact ⟨f, _, (odd_pow_sub_one' (by omega) (by norm_num)).mul
-      (odd_pow_sub_one' (by omega) (by norm_num)),
+  · exact ⟨f, _, (odd_pow_sub_one_two_pow (by omega) (by norm_num)).mul
+      (odd_pow_sub_one_two_pow (by omega) (by norm_num)),
       Or.inr (Or.inl ⟨hf, card_of_isPSp4 (by omega) h, rfl⟩)⟩
-  · exact ⟨f, _, (odd_pow_sub_one' (by omega) (by norm_num)).mul
-      (odd_pow_sub_one' (by omega) (by norm_num)), Or.inr (Or.inr ⟨hf, card_of_isG2 h, rfl⟩)⟩
+  · exact ⟨f, _, (odd_pow_sub_one_two_pow (by omega) (by norm_num)).mul
+      (odd_pow_sub_one_two_pow (by omega) (by norm_num)), Or.inr (Or.inr ⟨hf, card_of_isG2 h, rfl⟩)⟩
 
 theorem false_of_two_adic (hG : GoodLie X) {N v u₀ : ℕ}
     (hX : Nat.card X = N ∨ Nat.card X = 3 * N) (hN : N = 2 ^ v * u₀) (hu₀ : Odd u₀)
@@ -107,10 +106,10 @@ theorem false_of_two_adic (hG : GoodLie X) {N v u₀ : ℕ}
   have key : ∀ k, Nat.card X = 2 ^ (k * f) * u → k * f = v ∧ (u = u₀ ∨ u = 3 * u₀) := by
     intro k hk
     rcases hX with h1 | h1
-    · obtain ⟨e1, e2⟩ := eq_and_eq_of_two_pow_mul hu hu₀ (hk.symm.trans (h1.trans hN))
+    · obtain ⟨e1, e2⟩ := two_pow_mul_odd_eq hu hu₀ (hk.symm.trans (h1.trans hN))
       exact ⟨e1, Or.inl e2⟩
     · have : Nat.card X = 2 ^ v * (3 * u₀) := by rw [h1, hN]; ring
-      obtain ⟨e1, e2⟩ := eq_and_eq_of_two_pow_mul hu hu3 (hk.symm.trans this)
+      obtain ⟨e1, e2⟩ := two_pow_mul_odd_eq hu hu3 (hk.symm.trans this)
       exact ⟨e1, Or.inr e2⟩
   rcases h with ⟨hf, hc, hA | hA⟩ | ⟨hf, hc, hA⟩ | ⟨hf, hc, hA⟩
   · obtain ⟨hv, hu' | hu'⟩ := key 3 hc
@@ -136,7 +135,7 @@ theorem false_of_sl2_order (hG : GoodLie X) {a : ℕ} (ha : 1 ≤ a)
       ((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ k - 1) < (2 ^ a) ^ 2 - 1 := fun f k hf hk hka => by
     rw [← hka, show (2 : ℕ) ^ (k * f) = (2 ^ f) ^ k by rw [← pow_mul, mul_comm]]
     exact odd_part_lt (hx f hf) hk
-  refine false_of_two_adic hG hX rfl (odd_pow_sub_one' ha (by norm_num)) ?_ ?_ ?_
+  refine false_of_two_adic hG hX rfl (odd_pow_sub_one_two_pow ha (by norm_num)) ?_ ?_ ?_
   · intro f hf hv
     have := hlt f 3 hf le_rfl (by omega)
     refine ⟨by omega, by omega, by omega⟩

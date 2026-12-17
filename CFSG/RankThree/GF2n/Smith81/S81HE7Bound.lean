@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotUniqueField
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.MinCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -15,7 +17,7 @@ theorem le_of_card_ge_E7 {X : Type*} [Group X] [Finite X] {F : Subgroup X} [F.No
     (hK : Nat.card K = 2 ^ f) (e : ↥F ≃* adjointGroup .E7 K) {A : Subgroup X}
     (hA : ∀ a ∈ A, a ^ 2 = 1) (hcard : 2 ^ (27 * f) ≤ Nat.card A) : A ≤ F := by
   have hf : 1 ≤ f := SeitzReduction.F4Pilot.one_le_of_natCard_eq_two_pow hK
-  have : Finite K := SeitzReduction.F4Pilot.finite_of_natCard_eq_two_pow hK
+  have : Finite K := finite_of_card_eq_two_pow hK
   obtain ⟨-, Θ, -, -, hker, hinv⟩ :=
     even_E7_E8_exact_inner_field_automorphism_normal_form hf K hK .E7 (Or.inl rfl)
   set β : X →* MulAut (adjointGroup .E7 K) :=
@@ -86,8 +88,8 @@ theorem le_of_card_ge_E7 {X : Type*} [Group X] [Finite X] {F : Subgroup X} [F.No
   obtain ⟨-, hk, -⟩ := even_E7_E8_canonical_field_full_centralizer .E7 (Or.inl rfl) he' K hK'
     (Θ (β a)) hσ
   set σ := Θ (β a) with hσdef
-  have : Finite (fixSubfield σ) := SeitzReduction.F4Pilot.finite_of_natCard_eq_two_pow hk
-  have : CharP (fixSubfield σ) 2 := SeitzReduction.F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have : Finite (fixSubfield σ) := finite_of_card_eq_two_pow hk
+  have : CharP (fixSubfield σ) 2 := charTwo_of_natCard_eq_two_pow hk
   set D : Subgroup (adjointGroup .E7 K) :=
     (((A ⊓ F).subgroupOf F).map e.toMonoidHom).map ψ.toMonoidHom with hD
   have hDfix : D ≤ (fixedFieldInclusion σ).range := by

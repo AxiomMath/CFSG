@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem26A8Cfg
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_mul_mem_centralizer_F4 (h1222 : Stmt12_2_2_F4) :
   set a : ↥V := ⟨v, c.vV⟩ with ha
   set h₀ : MulAut ↥V := A4.actionOn V T hTV ⟨t⁻¹, T.inv_mem ht⟩ with hh₀
   have hh₀A : h₀ ∈ autOn T V := (A4.mem_autOn_iff hTV).mpr ⟨_, rfl⟩
-  have hh₀N := Lem16.autOn_le_normalizer_of_le hLV hTV c.hyp.normalizes hh₀A
+  have hh₀N := autOn_le_normalizer hLV hTV c.hyp.normalizes hh₀A
   have hcard := Lem16.card_orbitIn_apply hh₀N a
   have hw : ((h₀ a : ↥V) : G) = t⁻¹ * v * t := by
     rw [hh₀, A4.actionOn_apply_coe, inv_inv]

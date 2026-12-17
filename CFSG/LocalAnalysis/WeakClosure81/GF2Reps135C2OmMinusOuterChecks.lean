@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmMinusMinorTri
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmMinusOuter
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmMinusWords
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -71,10 +72,6 @@ private theorem map_ite_one_zero (φ : K →+* ZMod 2) (B : Bool) :
     φ (if B then 1 else 0) = if B then 1 else 0 := by
   cases B <;> simp
 
-private theorem ite_add_ite_eq_xor (B C : Bool) :
-    ((if B then 1 else 0) + (if C then 1 else 0) : ZMod 2) = if (B ^^ C) then 1 else 0 := by
-  cases B <;> cases C <;> decide
-
 include hirrQ in
 private theorem omMinus_two_outer_check_case {J : Finset (Fin 3)} {m : ℕ}
     (hJ : ∀ i, i ∈ J ↔ m.testBit i = true) {u : spinGroup (quadMinus 4 K 1 1)} {wu : List ℕ}
@@ -109,7 +106,7 @@ private theorem omMinus_two_outer_check_case {J : Finset (Fin 3)} {m : ℕ}
     ext i j
     rw [Matrix.of_apply, Matrix.of_apply, o8mMinorProd_mat_of_spinAction (h1 i j) hJ,
       o8mMinorProd_mat_of_spinAction (h2 i j) hJ, map_ite_one_zero, map_ite_one_zero,
-      ite_add_ite_eq_xor]
+      ite_xor_zmod]
     rfl
   rw [hM]
   exact o8mBoolMat_det_ne_zero hF

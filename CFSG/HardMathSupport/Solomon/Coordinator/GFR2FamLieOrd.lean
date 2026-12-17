@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieOrd
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
@@ -71,38 +72,6 @@ theorem prime_power_dvd_on {q e : ℕ} (hq : IsPrimePow q) (he : 1 ≤ e) (h : q
   have h8 : e ≤ k * e := Nat.le_mul_of_pos_left e hk
   omega
 
-theorem coprime_of_dvd_sub_one {q G : ℕ} (hq : 2 ≤ q) (hG : G ∣ q - 1) : Nat.Coprime q G := by
-  have h1 : Nat.Coprime (q - 1) ((q - 1) + 1) := by simp
-  rw [show (q - 1) + 1 = q by omega] at h1
-  exact Nat.Coprime.coprime_dvd_right hG h1.symm
-
-theorem coprime_of_dvd_add_one {q G : ℕ} (hG : G ∣ q + 1) : Nat.Coprime q G := by
-  have h1 : Nat.Coprime q (q + 1) := by simp
-  exact Nat.Coprime.coprime_dvd_right hG h1
-
-theorem coprime_of_dvd_pow_sub_one {q G n : ℕ} (hq : 2 ≤ q) (hn : 1 ≤ n) (hG : G ∣ q ^ n - 1) :
-    Nat.Coprime q G := by
-  have h1 : Nat.Coprime (q ^ n - 1) ((q ^ n - 1) + 1) := by simp
-  have hpos : 1 ≤ q ^ n := Nat.one_le_pow _ _ (by omega)
-  rw [show (q ^ n - 1) + 1 = q ^ n by omega] at h1
-  exact Nat.Coprime.coprime_dvd_right hG
-    (Nat.Coprime.coprime_dvd_left (dvd_pow_self q (by omega)) h1.symm)
-
-theorem coprime_of_dvd_pow_add_one {q G n : ℕ} (hn : 1 ≤ n) (hG : G ∣ q ^ n + 1) :
-    Nat.Coprime q G := by
-  have h1 : Nat.Coprime (q ^ n) (q ^ n + 1) := by simp
-  exact Nat.Coprime.coprime_dvd_right hG
-    (Nat.Coprime.coprime_dvd_left (dvd_pow_self q (by omega)) h1)
-
-theorem sub_one_dvd_sq_sub_one (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  exact Nat.sub_one_dvd_pow_sub_one q 2
-
-theorem add_one_dvd_sq_sub_one (q : ℕ) (hq : 1 ≤ q) : q + 1 ∣ q ^ 2 - 1 := by
-  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-  refine ⟨r, ?_⟩
-  have : (r + 1) ^ 2 = (r + 1 + 1) * r + 1 := by ring
-  omega
-
 theorem gen_bound {N G e R q : ℕ} (hq : IsPrimePow q) (he : 1 ≤ e) (hG : Nat.Coprime q G)
     (hmul : G * N = q ^ e * R) (hN : N = onOrd) : q ∈ q20 ∧ e ≤ 9 := by
   have h1 : q ^ e ∣ G * onOrd := ⟨R, by rw [← hN, hmul]⟩
@@ -113,12 +82,12 @@ theorem orderA_ne {n q : ℕ} (hn : 1 ≤ n) (hq : IsPrimePow q) : orderA n q �
   have hq2 := hq.two_le
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hGd : Nat.gcd (n + 1) (q - 1) ∣ q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) :=
-    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one q)).trans
+    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).trans
       (Finset.dvd_prod_of_mem (fun i => q ^ i - 1) hmem)) _
   have hmul : Nat.gcd (n + 1) (q - 1) * orderA n q =
       q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) := Nat.mul_div_cancel' hGd
   have he1 : 1 ≤ n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  obtain ⟨hq20, he⟩ := gen_bound hq he1 (coprime_of_dvd_sub_one hq2 (Nat.gcd_dvd_right _ _))
+  obtain ⟨hq20, he⟩ := gen_bound hq he1 (CFSG.HardMathSupport.Solomon.Coordinator.I1420.coprime_of_dvd_sub_one hq2 (Nat.gcd_dvd_right _ _))
     hmul h
   have hn5 : n ≤ 5 := by
     by_contra hc
@@ -137,7 +106,7 @@ theorem orderTwistedA_ne {n q : ℕ} (hn : 1 ≤ n) (hq : IsPrimePow q) :
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hfac : q + 1 ∣ (fun i => if Even i then q ^ i - 1 else q ^ i + 1) 2 := by
     show q + 1 ∣ (if Even 2 then q ^ 2 - 1 else q ^ 2 + 1)
-    simpa using add_one_dvd_sq_sub_one q (by omega)
+    simpa using l154_dvd_sq_sub_one q (by omega)
   have hGd : Nat.gcd (n + 1) (q + 1) ∣ q ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), (if Even i then q ^ i - 1 else q ^ i + 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans hfac).trans
@@ -145,7 +114,7 @@ theorem orderTwistedA_ne {n q : ℕ} (hn : 1 ≤ n) (hq : IsPrimePow q) :
   have hmul : Nat.gcd (n + 1) (q + 1) * orderTwistedA n q = q ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), (if Even i then q ^ i - 1 else q ^ i + 1) := Nat.mul_div_cancel' hGd
   have he1 : 1 ≤ n * (n + 1) / 2 := Nat.div_pos (by nlinarith) (by norm_num)
-  obtain ⟨hq20, he⟩ := gen_bound hq he1 (coprime_of_dvd_add_one (Nat.gcd_dvd_right _ _)) hmul h
+  obtain ⟨hq20, he⟩ := gen_bound hq he1 (CFSG.HardMathSupport.Solomon.Coordinator.I1420.coprime_of_dvd_add_one (Nat.gcd_dvd_right _ _)) hmul h
   have hn5 : n ≤ 5 := by
     by_contra hc
     push Not at hc
@@ -169,7 +138,7 @@ theorem orderBC_ne {n q : ℕ} (hn : 1 ≤ n) (hq : IsPrimePow q) : orderBC n q 
   have hmul : Nat.gcd 2 (q - 1) * orderBC n q = q ^ (n * n) * ∏ i ∈ Icc 1 n, (q ^ (2 * i) - 1) :=
     Nat.mul_div_cancel' hGd
   have he1 : 1 ≤ n * n := Nat.one_le_iff_ne_zero.2 (by positivity)
-  obtain ⟨hq20, he⟩ := gen_bound hq he1 (coprime_of_dvd_sub_one hq2 (Nat.gcd_dvd_right _ _))
+  obtain ⟨hq20, he⟩ := gen_bound hq he1 (CFSG.HardMathSupport.Solomon.Coordinator.I1420.coprime_of_dvd_sub_one hq2 (Nat.gcd_dvd_right _ _))
     hmul h
   have hn4 : n ≤ 4 := by
     by_contra hc
@@ -197,7 +166,7 @@ theorem orderD_ne {n q : ℕ} (hn : 4 ≤ n) (hq : IsPrimePow q) : orderD n q �
     have : 4 * 3 ≤ n * (n - 1) := Nat.mul_le_mul hn (by omega)
     omega
   obtain ⟨hq20, he⟩ := gen_bound hq he1
-    (coprime_of_dvd_pow_sub_one hq2 (by omega) (Nat.gcd_dvd_right _ _)) hmul h
+    (CFSG.HardMathSupport.Solomon.Coordinator.I1420.coprime_of_dvd_pow_sub_one hq2 (by omega) (Nat.gcd_dvd_right _ _)) hmul h
   have hn4 : n ≤ 4 := by
     by_contra hc
     push Not at hc
@@ -228,7 +197,7 @@ theorem orderTwistedD_ne {n q : ℕ} (hn : 4 ≤ n) (hq : IsPrimePow q) :
     have : 4 * 3 ≤ n * (n - 1) := Nat.mul_le_mul hn (by omega)
     omega
   obtain ⟨hq20, he⟩ := gen_bound hq he1
-    (coprime_of_dvd_pow_add_one (by omega) (Nat.gcd_dvd_right _ _)) hmul h
+    (CFSG.HardMathSupport.Solomon.Coordinator.I1420.coprime_of_dvd_pow_add_one (by omega) (Nat.gcd_dvd_right _ _)) hmul h
   have hn4 : n ≤ 4 := by
     by_contra hc
     push Not at hc
@@ -247,7 +216,7 @@ theorem orderE6_ne {q : ℕ} (hq : IsPrimePow q) : orderE6 q ≠ onOrd := by
   have hGd : Nat.gcd 3 (q - 1) ∣ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 - 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (sub_one_dvd_sq_sub_one q)) _) _
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _) _
   have hmul : Nat.gcd 3 (q - 1) * orderE6 q = q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) *
       (q ^ 6 - 1) * (q ^ 5 - 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -256,7 +225,7 @@ theorem orderE6_ne {q : ℕ} (hq : IsPrimePow q) : orderE6 q ≠ onOrd := by
       (q ^ 2 - 1)) = q ^ 36 * (q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 - 1) * (q ^ 2 - 1) by ring] at this ⊢
     exact this
-  obtain ⟨-, he⟩ := gen_bound hq (by norm_num) (coprime_of_dvd_sub_one hq2 (Nat.gcd_dvd_right _ _))
+  obtain ⟨-, he⟩ := gen_bound hq (by norm_num) (CFSG.HardMathSupport.Solomon.Coordinator.I1420.coprime_of_dvd_sub_one hq2 (Nat.gcd_dvd_right _ _))
     hmul h
   omega
 
@@ -266,7 +235,7 @@ theorem orderTwistedE6_ne {q : ℕ} (hq : IsPrimePow q) : orderTwistedE6 q ≠ o
   have hGd : Nat.gcd 3 (q + 1) ∣ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 + 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (add_one_dvd_sq_sub_one q (by omega))) _) _
+      (l154_dvd_sq_sub_one q (by omega))) _) _
   have hmul : Nat.gcd 3 (q + 1) * orderTwistedE6 q = q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 + 1) *
       (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -275,7 +244,7 @@ theorem orderTwistedE6_ne {q : ℕ} (hq : IsPrimePow q) : orderTwistedE6 q ≠ o
       (q ^ 2 - 1)) = q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 + 1) * (q ^ 2 - 1) by ring] at this ⊢
     exact this
-  obtain ⟨-, he⟩ := gen_bound hq (by norm_num) (coprime_of_dvd_add_one (Nat.gcd_dvd_right _ _))
+  obtain ⟨-, he⟩ := gen_bound hq (by norm_num) (CFSG.HardMathSupport.Solomon.Coordinator.I1420.coprime_of_dvd_add_one (Nat.gcd_dvd_right _ _))
     hmul h
   omega
 
@@ -285,7 +254,7 @@ theorem orderE7_ne {q : ℕ} (hq : IsPrimePow q) : orderE7 q ≠ onOrd := by
   have hGd : Nat.gcd 2 (q - 1) ∣ q ^ 63 * ((q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) *
       (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)) :=
     Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans
-      (sub_one_dvd_sq_sub_one q)) _) _
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) _) _
   have hmul : Nat.gcd 2 (q - 1) * orderE7 q = q ^ 63 * ((q ^ 18 - 1) * (q ^ 14 - 1) *
       (q ^ 12 - 1) * (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1)) := by
     have := Nat.mul_div_cancel' hGd
@@ -294,7 +263,7 @@ theorem orderE7_ne {q : ℕ} (hq : IsPrimePow q) : orderE7 q ≠ onOrd := by
       (q ^ 6 - 1) * (q ^ 2 - 1)) = q ^ 63 * (q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) *
       (q ^ 10 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1) by ring] at this ⊢
     exact this
-  obtain ⟨-, he⟩ := gen_bound hq (by norm_num) (coprime_of_dvd_sub_one hq2 (Nat.gcd_dvd_right _ _))
+  obtain ⟨-, he⟩ := gen_bound hq (by norm_num) (CFSG.HardMathSupport.Solomon.Coordinator.I1420.coprime_of_dvd_sub_one hq2 (Nat.gcd_dvd_right _ _))
     hmul h
   omega
 

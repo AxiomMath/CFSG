@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4YDArith
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4YCRed
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 
 public section
 
@@ -27,7 +28,7 @@ theorem not_weakExc_of_isD4big (hb : CatDistinct.OrderBridge)
   | cyclic p hp => simp [weakExcIndex, excIndex] at hj
   | alternating n hn5 =>
     have h6 : n = 6 ∨ n = 7 := by simpa [weakExcIndex, excIndex] using hj
-    have hc := CatDistinct.card_alternating_of_iso hn5 e'
+    have hc := card_alternating_of_iso hn5 e'
     rw [hc] at h27
     rcases h6 with rfl | rfl <;> norm_num [Nat.factorial] at h27
   | sporadic s =>

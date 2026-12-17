@@ -267,7 +267,7 @@ theorem exists_conjugate_of_map_conjugate {p : ℕ} [hp : Fact p.Prime] {N : Sub
   obtain ⟨k, hk⟩ := hQ.exists_card_eq
   have hfac : (Nat.card M).factorization p = k := by
     rw [hM, hk, Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) Nat.card_pos.ne',
-      Nat.Prime.factorization_pow hp.out, Finsupp.add_apply, Finsupp.single_eq_same,
+      Nat.Prime.factorization_pow hp.out, add_apply, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hN, add_zero]
   have hQM : Nat.card (Q.subgroupOf M) = p ^ (Nat.card M).factorization p := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv, hk, hfac]
@@ -282,7 +282,7 @@ theorem exists_conjugate_of_map_conjugate {p : ℕ} [hp : Fact p.Prime] {N : Sub
   refine ⟨g * (m : G)⁻¹, ?_⟩
   have hP'eq : P' = (P'.subgroupOf M).map M.subtype := by
     rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hle]
-  rw [hP'eq, hm', Subgroup.map_map, ← conjugate_conjugate_eq_mul, ← hQdef]
+  rw [hP'eq, hm', Subgroup.map_map, ← GF2Type.CenterFour.cj_conj_conj, ← hQdef]
   have hQeq : Q = (Q.subgroupOf M).map M.subtype := by
     rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left le_sup_left]
   conv_rhs => rw [hQeq, conjugate, Subgroup.map_map]

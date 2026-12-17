@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.RouteP.Bridge.Defs
 public import CFSG.Certificates.Kernel.Orders.Fi24p.RelsBind
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -35,11 +36,6 @@ theorem any_toNw (w : List (Fin m0 × Bool)) :
 theorem getD_toNw (i : ℕ) : (X0.map toNw).getD i [] = toNw (X0.getD i []) := by
   rw [show ([] : List (ℕ × Bool)) = toNw ([] : List (Fin m0 × Bool)) from rfl, List.getD_map]
 
-theorem flatMap_congr' {α β : Type} {f g : α → List β} {l : List α} (h : ∀ a ∈ l, f a = g a) :
-    l.flatMap f = l.flatMap g := by
-  unfold List.flatMap
-  rw [List.map_congr_left h]
-
 theorem wsQ_eq : wsQ.map (fun (w : List (Fin nG × Bool)) => w.map litI) = relsQ := by
   unfold wsQ relsQ centralWords3
   rw [← x0_letters]
@@ -57,7 +53,7 @@ theorem wsQ_eq : wsQ.map (fun (w : List (Fin nG × Bool)) => w.map litI) = relsQ
       exact lift_lit w
     · rw [getD_toNw, lift_lit]
   · rw [List.map_flatMap]
-    refine flatMap_congr' fun k hk => ?_
+    refine CFSG.flatMap_congr' fun k hk => ?_
     have hk' := List.mem_range.1 hk
     have hz1 : litI (zeta k, false) = -((12 + k : Nat) : Int) := by
       simp [litI, zeta, Fin.ofNat, Nat.mod_eq_of_lt (by omega : 11 + k < 22)]

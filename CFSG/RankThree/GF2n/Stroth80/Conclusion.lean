@@ -122,3 +122,58 @@ variable {G : Type} [Group G]
       StrothConclusion M Q Z B
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80.Tim37
+open CFSG
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G}
+
+omit [Finite G] in
+public theorem card_bar_mul_card_of_le [(Q.subgroupOf M).Normal] {S : Subgroup G} (hQS : Q ≤ S)
+    (hSM : S ≤ M) : Nat.card (bar M Q S) * Nat.card Q = Nat.card S := by
+  have hQM : Q ≤ M := hQS.trans hSM
+  have hle : Q.subgroupOf M ≤ S.subgroupOf M := fun x hx => hQS hx
+  have hS' : Nat.card (S.subgroupOf M) = Nat.card S :=
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSM).toEquiv
+  have hQ' : Nat.card ((Q.subgroupOf M).subgroupOf (S.subgroupOf M)) = Nat.card Q :=
+    (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv).trans
+      (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQM).toEquiv)
+  have h1 := Subgroup.card_ker_mul_card_range
+    ((QuotientGroup.mk' (Q.subgroupOf M)).domRestrict (S.subgroupOf M))
+  rw [MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict, QuotientGroup.ker_mk', hQ',
+    hS'] at h1
+  rw [Nat.mul_comm]
+  exact h1
+
+end CFSG.RankThree.GF2n.Stroth80.Tim37
+
+namespace CFSG.RankThree.GF2n.Smith81.SubCfg
+open CFSG
+open CFSG.RankThree.GF2n
+open CFSG.RankThree.GF2n.Stroth80
+variable {G : Type} [Group G] {H : Subgroup G} {Q : Subgroup G} [(Q.subgroupOf H).Normal]
+
+end CFSG.RankThree.GF2n.Smith81.SubCfg
+
+namespace CFSG.RankThree.GF2n.Stroth80.HS9
+
+public theorem _root_.CFSG.RankThree.GF2n.Smith81.Smith23E1.b2_isSL_iso {X Y : Type} [Group X] [Group Y] {q : ℕ} (e : X ≃* Y)
+    (h : IsSLModel 2 q X) : IsSLModel 2 q Y := by
+  obtain ⟨K, hK, hfin, hcard, ⟨e'⟩⟩ := h
+  exact ⟨K, hK, hfin, hcard, ⟨e.symm.trans e'⟩⟩
+
+end CFSG.RankThree.GF2n.Stroth80.HS9
+
+namespace CFSG.RankThree.GF2n.Smith81.Smith23E1.B8
+open scoped commutatorElement
+open CFSG
+open CFSG.RankThree.GF2n
+open CFSG.RankThree.GF2n.Stroth80
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} [(Q.subgroupOf M).Normal]
+
+omit [Finite G] in
+public theorem bar_mono_le {S T : Subgroup G} (h : S ≤ T) : bar M Q S ≤ bar M Q T :=
+  Subgroup.map_mono fun _ hx => Subgroup.mem_subgroupOf.mpr (h (Subgroup.mem_subgroupOf.mp hx))
+
+end CFSG.RankThree.GF2n.Smith81.Smith23E1.B8

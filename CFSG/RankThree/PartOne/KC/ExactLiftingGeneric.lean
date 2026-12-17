@@ -38,22 +38,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.RankThree.PartOne.KCGeneric
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_of_perfect_of_commutative {Q A : Type*} [Group Q] [Group A]
-    (hP : Group.IsPerfect Q) (hA : ∀ a b : A, a * b = b * a) (φ : Q →* A) : ∀ g, φ g = 1 := by
-  have hφ : (⊤ : Subgroup Q) ≤ φ.ker := by
-    rw [← hP.commutator_eq_top]
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def, hA (φ a) (φ b),
-      mul_inv_cancel_right, mul_inv_cancel]
-  intro g
-  exact MonoidHom.mem_ker.mp (hφ (Subgroup.mem_top g))
 
 theorem endo_eq_of_central_perfect {F Z : Subgroup G} (φ : G →* G) (hF : Group.IsPerfect F)
     (hZ : ∀ z ∈ Z, ∀ g : G, Commute z g) (h : ∀ g ∈ F, φ g * g⁻¹ ∈ Z) :

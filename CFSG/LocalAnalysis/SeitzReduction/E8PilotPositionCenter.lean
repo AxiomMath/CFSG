@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotCentralizerHigh
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneEInner
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneHeightRigidity
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -29,7 +31,7 @@ theorem mem_rootSubgroup_highRoot_of_commute_posUnipotent (hτ : τ = .E6 ∨ τ
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       rw [hg x (heightSeries_le_posUnipotent 1 hx), mul_inv_cancel_right]
   have hg' : g = ⟨u, huC⟩ :=
-    CFSG.ComponentClassification.UnbalancedCatalog.conj_injective center_adjointGroup_eq_bot hgu
+    conj_injective_of_center_bot center_adjointGroup_eq_bot hgu
   have hgU : (g : ModGL τ K) ∈ posUnipotent τ K := by
     rw [hg']
     exact hu
@@ -76,7 +78,7 @@ theorem exists_conj_commute_posUnipotent_of_mem_centralizer [Finite K] [CharP K 
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (adjointGroup τ K) (posUnipotentSylowE τ K) U
   have hU : (U : Subgroup (adjointGroup τ K)) =
       (posUnipotentSylowE τ K : Subgroup (adjointGroup τ K)).map (MulAut.conj g).toMonoidHom := by
-    rw [← hg, coe_smul_sylow_eq_map]
+    rw [← hg, Glauberman.sylow_smul_subgroup_eq_map_conj]
   refine ⟨g, hU, fun u hu => ?_⟩
   have huC : u ∈ adjointGroup τ K := posUnipotent_le_adjointGroup hu
   have hmem : g * ⟨u, huC⟩ * g⁻¹ ∈ (U : Subgroup (adjointGroup τ K)) := by

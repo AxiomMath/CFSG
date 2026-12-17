@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigGoodLeft
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigRestrict
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -102,7 +104,7 @@ theorem wGroup_eq_bot_of_disc (hq : QuasisimpleTwoPartInput)
             F ≤ K ⊓ centralizer (U : Set G) ∧ g⁻¹ * x * g ∈ F ∧
             Relation.ReflTransGen (CommFourIn (K ⊓ centralizer (U : Set G))) E F
         · obtain ⟨g, hg, U, E, F, hU, hUY, hE, hEB, hEK, -, -, hxF, hEF⟩ := hc
-          have hg2 : orderOf (g⁻¹ * x * g) = 2 := by rw [orderOf_inv_mul_mul, hx2]
+          have hg2 : orderOf (g⁻¹ * x * g) = 2 := by rw [orderOf_kconj, hx2]
           have hg1 : g⁻¹ * x * g ≠ 1 := fun h1 => by
             rw [h1, orderOf_one] at hg2
             norm_num at hg2

@@ -10,7 +10,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E7Pa
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E8Pair
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E6Rational
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E7Rational
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
 
 public noncomputable section
 
@@ -141,7 +140,7 @@ theorem E6_universal_fundamental_inner
       rw [← conjSub_map φ c (stdRankOne (e6Datum K) γ), hmap_std]
     have hgF : φ g ∈ Subgroup.normalizer
         ((conjSub (φ c) (stdRankOne (e6AdjDatum K) γ)) : Set ↥(adjointGroup .E6 K)) := by
-      have h := map_mem_normalizer (θ := φ) (J := conjSub c (stdRankOne (e6Datum K) γ)) hg
+      have h := StandardType.mem_normalizer_map_aux (f := φ) (K := conjSub c (stdRankOne (e6Datum K) γ)) hg
       rwa [hF] at h
     have hgoF : Odd (orderOf (φ g)) := by
       have hdvd : orderOf (φ g) ∣ orderOf g := by
@@ -149,7 +148,7 @@ theorem E6_universal_fundamental_inner
         rw [← map_pow, pow_orderOf_eq_one, map_one]
       exact hgo.of_dvd_nat hdvd
     have hres := adjoint_conj_stdRankOne_inner (Or.inl rfl) γ
-      (stdRankOne (e6AdjDatum K) γ) (φ c) (Levi.mem_stdRankOne_e6_iff' hγroot) hgF hgoF
+      (stdRankOne (e6AdjDatum K) γ) (φ c) (OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen hγroot) hgF hgoF
     have hres' : ∃ w ∈ (conjSub c (stdRankOne (e6Datum K) γ)).map φ,
         ∀ x ∈ (conjSub c (stdRankOne (e6Datum K) γ)).map φ,
           φ g * x * φ g⁻¹ = w * x * w⁻¹ := by
@@ -194,7 +193,7 @@ theorem E7_universal_fundamental_inner
       rw [← conjSub_map φ c (stdRankOne (e7Datum K) γ), hmap_std]
     have hgF : φ g ∈ Subgroup.normalizer
         ((conjSub (φ c) (stdRankOne (e7AdjDatum K) γ)) : Set ↥(adjointGroup .E7 K)) := by
-      have h := map_mem_normalizer (θ := φ) (J := conjSub c (stdRankOne (e7Datum K) γ)) hg
+      have h := StandardType.mem_normalizer_map_aux (f := φ) (K := conjSub c (stdRankOne (e7Datum K) γ)) hg
       rwa [hF] at h
     have hgoF : Odd (orderOf (φ g)) := by
       have hdvd : orderOf (φ g) ∣ orderOf g := by
@@ -202,7 +201,7 @@ theorem E7_universal_fundamental_inner
         rw [← map_pow, pow_orderOf_eq_one, map_one]
       exact hgo.of_dvd_nat hdvd
     have hres := adjoint_conj_stdRankOne_inner (Or.inr (Or.inl rfl)) γ
-      (stdRankOne (e7AdjDatum K) γ) (φ c) (Levi.mem_stdRankOne_e7_iff' hγroot) hgF hgoF
+      (stdRankOne (e7AdjDatum K) γ) (φ c) (E7Model.mem_stdRankOne_adj_iff hγroot) hgF hgoF
     have hres' : ∃ w ∈ (conjSub c (stdRankOne (e7Datum K) γ)).map φ,
         ∀ x ∈ (conjSub c (stdRankOne (e7Datum K) γ)).map φ,
           φ g * x * φ g⁻¹ = w * x * w⁻¹ := by

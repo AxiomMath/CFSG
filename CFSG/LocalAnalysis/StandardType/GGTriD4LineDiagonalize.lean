@@ -38,29 +38,12 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
 namespace CFSG.StandardType
-
-private lemma triD4Line_omega_sq_add_omega_add_one {k : Type} [Field k] {ω : k} (hω : ω ^ 3 = 1)
-    (hω1 : ω ≠ 1) : ω ^ 2 + ω + 1 = 0 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by
-    have : (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring
-    rw [this, hω, sub_self]
-  rcases mul_eq_zero.mp h with h1 | h1
-  · exact absurd (sub_eq_zero.mp h1) hω1
-  · exact h1
-
-private lemma triD4Line_three_ne_zero {k : Type} [Field k] {ω : k} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
-    (3 : k) ≠ 0 := by
-  intro h3
-  have hω2 : ω ^ 2 + ω + 1 = 0 := triD4Line_omega_sq_add_omega_add_one hω hω1
-  have hsq : (ω - 1) ^ 2 = 0 := by
-    calc (ω - 1) ^ 2 = ω ^ 2 + ω + 1 - 3 * ω := by ring
-      _ = 0 - 3 * ω := by rw [hω2]
-      _ = 0 := by rw [h3, zero_mul, sub_self]
-  exact hω1 (sub_eq_zero.mp (sq_eq_zero_iff.mp hsq))
 
 private lemma triD4Line_zmod3_injective_of_sum_zero (a : Fin 3 → ZMod 3)
     (hsum : ∑ i, a i = 0) (hne : ∃ i j, a i ≠ a j) : Function.Injective a := by
@@ -74,8 +57,8 @@ theorem triD4Line_exists_conj_diagonal (k : Type) [Field k] (ω : k) (hω : ω ^
     (hω1 : ω ≠ 1) (g : Matrix (Fin 3) (Fin 3) k) (hg : g ^ 3 = 1) (hdet : g.det = 1)
     (hgs : ∀ μ : k, g ≠ Matrix.scalar (Fin 3) μ) :
     ∃ h : Matrix (Fin 3) (Fin 3) k, h.det = 1 ∧ h * g = Matrix.diagonal ![1, ω, ω ^ 2] * h := by
-  have hω2 : ω ^ 2 + ω + 1 = 0 := triD4Line_omega_sq_add_omega_add_one hω hω1
-  have h3 : (3 : k) ≠ 0 := triD4Line_three_ne_zero hω hω1
+  have hω2 : ω ^ 2 + ω + 1 = 0 := kds_quad hω hω1
+  have h3 : (3 : k) ≠ 0 := twThree_ne_zero hω hω1
   have hωpr : IsPrimitiveRoot ω 3 :=
     CFSG.RankThree.PartTwo.Sec4.RonanK432.isPrimitiveRoot_three_of_sq_add_add_one hω2 h3
   obtain ⟨M, a, hM⟩ :=

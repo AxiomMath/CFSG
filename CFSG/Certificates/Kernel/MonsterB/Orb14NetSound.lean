@@ -140,7 +140,7 @@ theorem netOK_spec {W : ℕ} (h : netOK W = true) :
     ∀ p ∈ stg W, Adm p.1 p.2 ∧ p.2 < 2 ^ (1024 - p.1) := by
   intro p hp
   have h' := (allL_iff _ _).1 h p hp
-  simp only [andB_eq_true, Nat.blt_eq, Nat.beq_eq, pw2_eq] at h'
+  simp only [SortTree.andB_true_iff, Nat.blt_eq, Nat.beq_eq, pw2_eq] at h'
   obtain ⟨hs, h0, hb⟩ := h'
   refine ⟨⟨hs, fun q hq => ?_⟩, hb⟩
   have : (p.2 &&& (p.2 <<< p.1)).testBit (q + p.1) = false := by

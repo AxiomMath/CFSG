@@ -95,7 +95,7 @@ theorem exists_w : ∃ (n : X) (hn : n ∈ C.T₁), n ∉ S.data.T ∧ C.π (C.o
     rw [← h] at this
     have hpos : 0 < Nat.card S.data.T := Nat.card_pos
     omega
-  obtain ⟨n, hn, hnT⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨n, hn, hnT⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨n, hn, hnT, ?_⟩
   have hnt : n * S.t * n⁻¹ ≠ S.t := by
     intro h
@@ -106,7 +106,7 @@ theorem exists_w : ∃ (n : X) (hn : n ∈ C.T₁), n ∉ S.data.T ∧ C.π (C.o
     have hle : S.data.T ⊔ zpowers n ≤ C.T₁ := sup_le C.T_le (zpowers_le.mpr hn)
     have heq := S.eq_T_of_le' (C.T₁_p.to_le hle) le_sup_left
       (sup_le S.data.T_le_centralizer (zpowers_le.mpr hnC))
-    exact hnT (heq ▸ mem_sup_right (mem_zpowers n))
+    exact hnT (heq ▸ Subgroup.mem_sup_right (mem_zpowers n))
   have h := C.π_spec (C.ofT₁ hn) 0
   change n * C.e 0 * n⁻¹ = _ at h
   rcases C.conj_t_of_mem_normalizer (C.T₁_le hn) with h1 | h1

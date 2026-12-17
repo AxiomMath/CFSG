@@ -25,10 +25,10 @@ open CFSG CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S10
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6
 
-private theorem exists_act_τ₁_sub_0 : ∃ m : M2, act τ₁ m - m = act σ₂ E00 := by
+public theorem exists_act_τ₁_sub_0 : ∃ m : M2, act τ₁ m - m = act σ₂ E00 := by
   decide +kernel
 
-private theorem act_σ₂_ne_1 : act σ₂ E00 ≠ E00 := by
+public theorem act_σ₂_ne_1 : act σ₂ E00 ≠ E00 := by
   decide +kernel
 
 end CertificateChecks.Batch19952

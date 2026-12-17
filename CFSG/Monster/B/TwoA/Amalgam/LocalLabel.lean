@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Amalgam.CosetGraphRoot
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -30,7 +31,7 @@ theorem rhoV_eq_one_iff
     (hs : cvMul cv0 s = v) (y : vStab v) :
     rhoV θ hs y = 1 ↔ ((y : Shat) : Dfull) ∈ Subgroup.zpowers (clabel v) := by
   rw [rhoV_apply, rho0_apply, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff,
-    mem_zpowers_subtype_iff, clabel_eq_conj hs, mem_zpowers_conj_iff]
+    mem_zpowers_sub, clabel_eq_conj hs, mem_zpowers_conj_iff]
   rfl
 
 @[expose] def nbrLabelS

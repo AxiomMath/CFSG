@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.FFC4Real
 public import CFSG.Quasithin.Background.FFC4Res
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,47 +14,9 @@ namespace FFC
 
 open CFSG.Assembly.LowTwoRank
 
-theorem card_mulAut_le_six {U : Type*} [Group U] [Finite U] (h4 : Nat.card U = 4) :
-    Nat.card (MulAut U) ≤ 6 := by
-  classical
-  have : Fintype U := Fintype.ofFinite U
-  have hthree : Fintype.card {v : U // v ≠ 1} = 3 := by
-    rw [Fintype.card_subtype_compl]
-    have hone : Fintype.card {v : U // v = 1} = 1 := by simp
-    rw [hone, ← Nat.card_eq_fintype_card, h4]
-  let f : MulAut U →* Equiv.Perm {v : U // v ≠ 1} :=
-    { toFun := fun a => Equiv.Perm.subtypePerm a.toEquiv (by intro v; simp)
-      map_one' := by ext v; rfl
-      map_mul' := by intro a b; ext v; rfl }
-  have hf : Function.Injective f := by
-    intro a b hab
-    ext v
-    by_cases hv : v = 1
-    · simp [hv]
-    · exact congrArg Subtype.val (DFunLike.congr_fun hab ⟨v, hv⟩)
-  have h1 := Nat.card_le_card_of_injective f hf
-  have h2 : Nat.card (Equiv.Perm {v : U // v ≠ 1}) = 6 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, hthree]
-    decide
-  omega
-
 theorem card_statedSL_two_two : Nat.card ↥(StatedSL 2 (ZMod 2)) = 6 :=
   (Nat.card_congr (specialLinearGroupEquivStatedSL 2 (ZMod 2)).toEquiv).symm.trans card_sl2_two
 
-theorem isKleinFour_of_card_four {U : Type*} [Group U] (h4 : Nat.card U = 4) (hsq : ∀ u : U, u ^ 2 = 1) :
-    IsKleinFour U := by
-  refine ⟨h4, ?_⟩
-  have hfin : Finite U := Nat.finite_of_card_ne_zero (by omega)
-  have : Nontrivial U := Finite.one_lt_card_iff_nontrivial.1 (by omega)
-  exact (Monoid.exponent_eq_prime_iff Nat.prime_two).2 fun g hg => orderOf_eq_prime (hsq g) hg
-
-
-theorem le_stabSub_of_invariant {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)} {U : Subgroup V}
-    (hinv : ∀ h ∈ H, ∀ u ∈ U, h u ∈ U) : H ≤ stabSub U := by
-  intro h hh u
-  refine ⟨fun hu => ?_, fun hu => hinv h hh u hu⟩
-  have := hinv h⁻¹ (H.inv_mem hh) _ hu
-  simpa using this
 
 theorem exists_natural_s3 {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     {H : Subgroup (MulAut V)} {U : Subgroup V} (hH6 : Nat.card ↥H = 6) (hU4 : Nat.card U = 4)
@@ -60,7 +25,7 @@ theorem exists_natural_s3 {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v
       (FFModel.nat (StatedSL 2 (ZMod 2))).RealizesVia H U ⊥ π := by
   classical
   have hUsq : ∀ u : ↥U, u ^ 2 = 1 := fun u => Subtype.ext (hV u)
-  have hUK : IsKleinFour ↥U := isKleinFour_of_card_four hU4 hUsq
+  have hUK : IsKleinFour ↥U := isKleinFour_of_card_four_sq hU4 hUsq
   have hM4 : Nat.card (Multiplicative (Fin 2 → ZMod 2)) = 4 := by
     rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin 2 → ZMod 2) ≃ (Fin 2 → ZMod 2))]
     simp [Nat.card_eq_fintype_card, ZMod.card]
@@ -71,9 +36,9 @@ theorem exists_natural_s3 {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v
     funext i
     have h20 : (2 : ZMod 2) = 0 := by decide
     simp [h20]
-  have hMK : IsKleinFour (Multiplicative (Fin 2 → ZMod 2)) := isKleinFour_of_card_four hM4 hMsq
+  have hMK : IsKleinFour (Multiplicative (Fin 2 → ZMod 2)) := isKleinFour_of_card_four_sq hM4 hMsq
   obtain ⟨θ⟩ : Nonempty (↥U ≃* Multiplicative (Fin 2 → ZMod 2)) := IsKleinFour.nonempty_mulEquiv
-  have hstab : H ≤ stabSub U := le_stabSub_of_invariant hUinv
+  have hstab : H ≤ stabSub U := le_stabSub_of_forall hUinv
   have hρinj : Function.Injective (resG hstab) := resG_injective hstab hfaith
   have hMA : Nat.card (MulAut ↥U) ≤ 6 := card_mulAut_le_six hU4
   have hρbij : Function.Bijective (resG hstab) :=
@@ -176,7 +141,7 @@ theorem exists_natural_s3 {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v
         show θ ⟨((π γ : ↥H) : MulAut V) (u : V), hu⟩ = natAct Γ γ (m : (FFModel.nat Γ).Amb)
         have h3 : (⟨((π γ : ↥H) : MulAut V) (u : V), hu⟩ : ↥U) = τ γ u := Subtype.ext (hπact γ u)
         rw [h3, hτ, ← hbu']
-  have hπinj : Function.Injective π := injective_of_faithful_sec (FFModel.nat_faithful Γ) hreal
+  have hπinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful Γ) hreal
   exact ⟨π, ⟨hπinj, hπs⟩, hreal⟩
 
 theorem binaryNaturalSL_two_of_s3 {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)

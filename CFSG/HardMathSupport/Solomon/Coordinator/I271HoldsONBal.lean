@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsONLoc
 public import CFSG.HardMathSupport.Solomon.Coordinator.I23_26SCON
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,25 +14,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.RankThree.Native.ONTriple CFSG.Open Subgroup
 open scoped commutatorElement
-
-theorem i271on_fix_of_comm {S : Type*} [Group S] (hcen : Subgroup.center S = ⊥) {σ : MulAut S}
-    {x : S} (h : σ * MulAut.conj x = MulAut.conj x * σ) : σ x = x := by
-  have h1 : MulAut.conj (σ x) = MulAut.conj x := by
-    ext y
-    have := congrArg (fun τ : MulAut S => τ (σ.symm y)) h
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv,
-      MulEquiv.apply_symm_apply] at this
-    simpa [MulAut.conj_apply] using this
-  exact i271on_conj_injective hcen h1
-
-theorem i271on_mem_normalizer {G : Type*} [Group G] {T : Subgroup G} {g : G}
-    (h1 : ∀ t ∈ T, g * t * g⁻¹ ∈ T) (h2 : ∀ t ∈ T, g⁻¹ * t * g ∈ T) :
-    g ∈ Subgroup.normalizer (T : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  refine ⟨h1 t, fun ht => ?_⟩
-  have := h2 _ ht
-  simpa [mul_assoc] using this
 
 section
 
@@ -54,11 +39,11 @@ theorem i271on_R_bot {S : Type} [Group S] [Finite S] (hcen : Subgroup.center S =
   set C : Subgroup S := Subgroup.centralizer ({x} : Set S) with hCdef
   set R : Subgroup (MulAut S) :=
     T ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut S)} : Set (MulAut S)) with hR
-  have hinj := i271on_conj_injective hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hRT : R ≤ T := inf_le_left
   have hfix : ∀ σ ∈ R, σ x = x := by
     intro σ hσ
-    exact i271on_fix_of_comm hcen
+    exact fix_of_commute_conj hcen
       (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hσ).2)
   have hσC : ∀ σ ∈ R, ∀ c ∈ C, σ c ∈ C := by
     intro σ hσ c hc
@@ -142,7 +127,7 @@ theorem i271on_R_bot {S : Type} [Group S] [Finite S] (hcen : Subgroup.center S =
       (MulAut.conj g : MulAut ↥H) ∈ Subgroup.normalizer (T' : Set (MulAut ↥H)) := by
     intro g hg
     have hgE : (g : S) ∈ E := hg
-    refine i271on_mem_normalizer (fun t ht => ?_) (fun t ht => ?_)
+    refine mem_normalizer_of_both (fun t ht => ?_) (fun t ht => ?_)
     · have := hnormT' (g : S) g.2 (hEW hgE) t ht
       simpa using this
     · have hgi : ((g⁻¹ : ↥H) : S) ∈ E := by
@@ -188,11 +173,11 @@ theorem i271on_R_bot {S : Type} [Group S] [Finite S] (hcen : Subgroup.center S =
       have := hτH' y y.2
       rw [mul_inv_eq_iff_eq_mul] at this
       exact this.symm
-    rw [i271on_alt_center e, Subgroup.mem_bot] at hz
+    rw [center_eq_bot_six e, Subgroup.mem_bot] at hz
     have : τ = 1 := congrArg Subtype.val hz
     rw [this, map_one]
   set I : Subgroup (MulAut S) := (MulAut.conj : S →* MulAut S).range with hI
-  have hInorm : I.Normal := i2326o_normal_inner
+  have hInorm : I.Normal := mulAut_conj_range_normal
   have hindex : I.index ≤ 2 := Nat.le_of_dvd (by norm_num) hOut
   have hRinj : ∀ σ ∈ R, σ ∈ I → σ = 1 := fun σ hσ hσI => hinner σ hσ hσI
   rw [eq_bot_iff]
@@ -218,7 +203,7 @@ theorem i271on_R_bot {S : Type} [Group S] [Finite S] (hcen : Subgroup.center S =
       have hne : ∀ τ : MulAut S, τ ∉ I → (QuotientGroup.mk τ : MulAut S ⧸ I) ≠ 1 := by
         intro τ hτ h
         exact hτ ((QuotientGroup.eq_one_iff τ).1 h)
-      have hmk := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.eq_of_ne_one_of_card_le_two hcard
+      have hmk := eq_of_ne_one_of_card_le_two hcard
         (hne σ' hσ'I) (hne σ hσI)
       have h1 : σ⁻¹ * σ' ∈ I := by
         have := (QuotientGroup.eq (a := σ) (b := σ')).1 hmk.symm
@@ -236,7 +221,7 @@ theorem i271on_R_bot {S : Type} [Group S] [Finite S] (hcen : Subgroup.center S =
       simpa [mul_assoc] using this
     have h3 : (MulAut.conj y : MulAut S) * σ * (MulAut.conj y : MulAut S)⁻¹ = σ :=
       (hRσ _ h1).resolve_left h2
-    apply i271on_fix_of_comm hcen
+    apply fix_of_commute_conj hcen
     have : (MulAut.conj y : MulAut S) * σ = σ * MulAut.conj y := by
       rw [mul_inv_eq_iff_eq_mul] at h3
       exact h3
@@ -246,7 +231,7 @@ theorem i271on_R_bot {S : Type} [Group S] [Finite S] (hcen : Subgroup.center S =
     rw [hCdef, Subgroup.mem_centralizer_singleton_iff]
     exact congrArg Subtype.val (hW.1.is_comm.comm (⟨w, hw⟩ : ↥W) ⟨x, hxW⟩)
   have hHWC : H ⊔ W ≤ C := sup_le hHC hWC
-  have h360 : Nat.card H = 360 := i271on_alt_card e
+  have h360 : Nat.card H = 360 := card_six e
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 3)).1 hW.isPGroup
   have hk4 : 4 ≤ k := by
     by_contra hlt

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.RuTypeJ47Sig
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -83,11 +85,6 @@ theorem normBy_conj {d σ : SigmaL2F4} (g : SigmaL2F4) (h : NormBy d σ) :
   rw [conj_pow, ← hk]
   group
 
-theorem conjInv_pow {X : Type*} [Group X] (g x : X) :
-    ∀ n : ℕ, (g⁻¹ * x * g) ^ n = g⁻¹ * x ^ n * g
-  | 0 => by rw [pow_zero, pow_zero, mul_one, inv_mul_cancel]
-  | n + 1 => by rw [pow_succ, conjInv_pow g x n, pow_succ]; group
-
 theorem powOf_ab_of_normBy {d g τ : SigmaL2F4} (hdg : d = g * d0 * g⁻¹) (hτ5 : τ ^ 5 = 1)
     (hτ1 : τ ≠ 1) (hτ : NormBy d τ) :
     PowOfG (g * σa * g⁻¹) τ ∨ PowOfG (g * σb * g⁻¹) τ := by
@@ -96,7 +93,7 @@ theorem powOf_ab_of_normBy {d g τ : SigmaL2F4} (hdg : d = g * d0 * g⁻¹) (hτ
     rw [inv_inv, hdg] at h1
     have e : g⁻¹ * (g * d0 * g⁻¹) * g = d0 := by group
     rwa [e] at h1
-  have h5 : (g⁻¹ * τ * g) ^ 5 = 1 := by rw [conjInv_pow, hτ5]; group
+  have h5 : (g⁻¹ * τ * g) ^ 5 = 1 := by rw [Wreathed.BrauerWong.inv_conj_pow, hτ5]; group
   have h1' : g⁻¹ * τ * g ≠ 1 := fun h => hτ1 (by
     calc τ = g * (g⁻¹ * τ * g) * g⁻¹ := by group
       _ = 1 := by rw [h]; group)
@@ -137,7 +134,7 @@ theorem eq_one_of_comm_of_pow_three {d σ c : SigmaL2F4} (hd : d * d = 1) (hd1 :
     calc g⁻¹ * c * g * d0 = g⁻¹ * (c * (g * d0 * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * d0 * g⁻¹) * c) * g := by rw [hcd]
       _ = d0 * (g⁻¹ * c * g) := by group
-  have hc3' : (g⁻¹ * c * g) ^ 3 = 1 := by rw [conjInv_pow, hc3]; group
+  have hc3' : (g⁻¹ * c * g) ^ 3 = 1 := by rw [Wreathed.BrauerWong.inv_conj_pow, hc3]; group
   have h := eq_one_of_comm_d0_of_pow_three (g⁻¹ * c * g) hc' hc3'
   calc c = g * (g⁻¹ * c * g) * g⁻¹ := by group
     _ = 1 := by rw [h]; group
@@ -181,7 +178,7 @@ theorem not_powOf_conj_of_comm {d σ c : SigmaL2F4} (hd : d * d = 1) (hd1 : d �
     rw [inv_inv, hdg] at h1
     have e : g⁻¹ * (g * d0 * g⁻¹) * g = d0 := by group
     rwa [e] at h1
-  have hg5 : (g⁻¹ * σ * g) ^ 5 = 1 := by rw [conjInv_pow, hσ5]; group
+  have hg5 : (g⁻¹ * σ * g) ^ 5 = 1 := by rw [Wreathed.BrauerWong.inv_conj_pow, hσ5]; group
   have hg1 : g⁻¹ * σ * g ≠ 1 := fun h => hσ1 (by
     calc σ = g * (g⁻¹ * σ * g) * g⁻¹ := by group
       _ = 1 := by rw [h]; group)

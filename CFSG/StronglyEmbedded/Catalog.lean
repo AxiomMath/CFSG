@@ -14,6 +14,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Compat
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem nonempty_mulEquiv_alternatingGroup_five {G : Type*} [Group G] [Finite G]
   obtain ⟨P⟩ : Nonempty (Sylow 5 G) := inferInstance
   have hP : Nat.card P = 5 := by
     rw [Sylow.card_eq_multiplicity, hG, show (60 : ℕ) = 5 * 12 by rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -65,12 +66,6 @@ theorem nonempty_mulEquiv_alternatingGroup_five {G : Type*} [Group G] [Finite G]
       exact Sylow.smul_eq_iff_mem_normalizer.mp (congrArg (fun σ : Equiv.Perm (Sylow 5 G) => σ P) hg)
   exact Glauberman.Dickson.huppert_II_8_25_transitive_degree_six_order_sixty
     (Ω := Sylow 5 G) inferInstance hcard hG
-
-private theorem not_isMulCommutative_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : ∃ a b : G, a * b ≠ b * a) : ¬ IsMulCommutative H := by
-  rintro ⟨hc⟩
-  obtain ⟨a, b, hab⟩ := h
-  exact hab (e.injective (by rw [map_mul, map_mul]; exact hc.comm _ _))
 
 theorem inCatalog_of_isSimpleBenderGroup {X : Type} [Group X] [Finite X]
     [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a) (h : IsSimpleBenderGroup X) :
@@ -120,3 +115,9 @@ theorem inCatalog_of_isSimpleBenderGroup {X : Type} [Group X] [Finite X]
     exact ⟨.lie ⟨_, hv⟩, ⟨e'.trans (Catalog.groupEquivPSU3Model (by omega) hv hP).symm⟩⟩
 
 end CFSG.BenderSuzuki
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

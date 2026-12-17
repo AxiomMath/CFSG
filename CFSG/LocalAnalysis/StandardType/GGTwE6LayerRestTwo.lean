@@ -44,7 +44,7 @@ theorem isChevSimple_graphFixedRootGroup (f : ℕ) (hf : 1 ≤ f) :
   let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, hf⟩
   have hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid := TauCeti.LieTypeIndex.valid_twistedE6 _
   have hK : Nat.card (GaloisField 2 (2 * f)) = q.card ^ TwistTag.E6.order := by
-    rw [TwE6Toral.card_galoisField_two_mul f hf, TauCeti.PrimePower.card_def]
+    rw [LieKnownR2.ExcPos.excU7Cover_card_field f hf, TauCeti.PrimePower.card_def]
     rfl
   obtain ⟨eB⟩ := CFSG.TauCetiBridge.Even.chevalleyBridgesAll.twistedE6 q hv
     (GaloisField 2 (2 * f)) hK (frobQ 2 f) (fun x => by

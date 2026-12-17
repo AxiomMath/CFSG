@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.QuadTorus
 public import CFSG.RankThree.PartOne.KF.SpSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -127,7 +128,7 @@ theorem nonempty_m10Equiv : Nonempty (↥(M10 K) ≃* ↥(StatedSp 3 K)) := by
     (Pi.basisFun K (Fin 3 ⊕ Fin 3))
   have hmem : ∀ g : (stdSympSpace K 3).isom, M g.1 ∈ StatedSp 3 K := fun g => by
     rw [← CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.map_isometryGroup_eq_statedSp]
-    exact Subgroup.mem_map_of_mem _ (LinearMap.BilinForm.mem_isometryGroup_iff.2 g.2)
+    exact Subgroup.mem_map_of_mem _ (LinearMap.mem_isometryGroup_iff.2 g.2)
   let ψ₀ : (stdSympSpace K 3).isom →* StatedSp 3 K :=
     { toFun := fun g => ⟨M g.1, hmem g⟩
       map_one' := Subtype.ext (map_one M)
@@ -141,7 +142,7 @@ theorem nonempty_m10Equiv : Nonempty (↥(M10 K) ≃* ↥(StatedSp 3 K)) := by
     obtain ⟨g, hg, hgA⟩ := hA'
     refine ⟨⟨g, ?_⟩, Subtype.ext hgA⟩
     intro x y
-    exact LinearMap.BilinForm.mem_isometryGroup_iff.1 hg x y
+    exact LinearMap.mem_isometryGroup_iff.1 hg x y
   have hbij : Function.Bijective (ψ₀.comp e₁.toMonoidHom) :=
     ⟨hinj.comp e₁.injective, hsurj.comp e₁.surjective⟩
   exact ⟨MulEquiv.ofBijective _ hbij⟩
@@ -225,19 +226,11 @@ theorem sgnPerm_apply (π : Equiv.Perm (Fin 3)) (s : Fin 3 → Bool) (v : QV K (
   show frobAt s v (π.symm i) = _
   rw [frobAt_apply]
 
-theorem conj_eq_of_intertwine_aux {ι : Type} (g : QV K ι ≃ₗ[K] QV K ι) (x y : ι → (Qext K)ˣ)
-    (h : ∀ w, g (torusEquiv x w) = torusEquiv y (g w)) : g * torusEquiv x * g⁻¹ = torusEquiv y := by
-  refine LinearEquiv.ext fun w => ?_
-  have : g (torusEquiv x (g⁻¹ w)) = torusEquiv y w := by
-    rw [h]
-    simp
-  simpa using this
-
 theorem sgnPerm_conj (hpq : p ∣ Nat.card K + 1) (π : Equiv.Perm (Fin 3)) (s : Fin 3 → Bool)
     (x y : Fin 3 → (Qext K)ˣ) (hx : ∀ i, x i ^ p = 1)
     (hy : ∀ i, y i = if s (π.symm i) then (x (π.symm i))⁻¹ else x (π.symm i)) :
     sgnPerm π s * torusEquiv x * (sgnPerm π s)⁻¹ = torusEquiv y := by
-  refine conj_eq_of_intertwine_aux _ _ _ fun w => ?_
+  refine conj_eq_of_intertwine _ _ _ fun w => ?_
   have hσ : ∀ j, frobQ K (x j : Qext K) = (((x j)⁻¹ : (Qext K)ˣ) : Qext K) := fun j => by
     have h1 := unit_mul_frob_eq_one hpq (hx j)
     rw [Units.val_inv_eq_inv_val]
@@ -463,7 +456,7 @@ theorem pow_card_succ_eq_one_of_mem_sylow (hp : p.Prime) (hp2 : p ≠ 2)
     | succ n => simp [sq]; ring_nf; omega
   have hcop : Nat.Coprime (orderOf u) (Nat.card K - 1) := by
     rw [hk']
-    exact Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).mpr (not_dvd_pred hp hp2 hpq))
+    exact Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).mpr (not_dvd_card_sub_one hp hp2 hpq))
   rw [h2] at h1
   exact orderOf_dvd_iff_pow_eq_one.mp (hcop.dvd_of_dvd_mul_left h1)
 

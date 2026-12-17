@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0Coord
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Omega
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusSixExtract
 public import CFSG.LieType.Multipliers.U42
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -31,11 +32,11 @@ theorem exists_qMinusForm_ne_zero (hts : noTS3 = true) (U : Submodule (ZMod 2) (
   obtain ⟨b, hb, hbe⟩ := exists_bitVec (v 1)
   obtain ⟨c, hc, hce⟩ := exists_bitVec (v 2)
   have h := hts
-  rw [noTS3, allBelow_eq_true] at h
+  rw [noTS3, KS.BfsReplay.allBelow_iff] at h
   have h' := h a ha
-  rw [allBelow_eq_true] at h'
+  rw [KS.BfsReplay.allBelow_iff] at h'
   have h'' := h' b hb
-  rw [allBelow_eq_true] at h''
+  rw [KS.BfsReplay.allBelow_iff] at h''
   have h3 := h'' c hc
   simp only [Bool.or_eq_true, beq_iff_eq, List.any_cons, List.any_nil, Bool.or_false] at h3
   have hsum : ∀ g : Fin 3 → ZMod 2, ∑ i, g i • v i = g 0 • v 0 + g 1 • v 1 + g 2 • v 2 :=
@@ -74,10 +75,10 @@ theorem exists_qMinusForm_ne_zero (hts : noTS3 = true) (U : Submodule (ZMod 2) (
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
       Matrix.tail_cons, one_smul]
     exact h2 _
-  · have hab := xor_lt ha hb
-    have hac := xor_lt ha hc
-    have hbc := xor_lt hb hc
-    have habc := xor_lt hab hc
+  · have hab := Certificates.Kernel.RouteCK.xor_lt64 ha hb
+    have hac := Certificates.Kernel.RouteCK.xor_lt64 ha hc
+    have hbc := Certificates.Kernel.RouteCK.xor_lt64 hb hc
+    have habc := Certificates.Kernel.RouteCK.xor_lt64 hab hc
     have hUa : bitVec a ∈ U := hae ▸ hvU 0
     have hUb : bitVec b ∈ U := hbe ▸ hvU 1
     have hUc : bitVec c ∈ U := hce ▸ hvU 2
@@ -140,7 +141,7 @@ theorem omega_lieModel (hts : noTS3 = true) :
     CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hF (by norm_num) hnq
   exact Or.inl ⟨by decide, ⟨Nat.prime_two, le_rfl, by norm_num, hnq⟩, E, inferInstance,
     inferInstance, hF, ⟨(QuotientGroup.congr _ _ e
-      (CFSG.LieType.Universal.Unitary.map_center_mulEquiv e)).trans
+      (OuterAutomorphisms.center_map_equiv e)).trans
         (QuotientGroup.quotientMulEquivOfEq hZc)⟩⟩
 
 theorem card_ker_dvd_two

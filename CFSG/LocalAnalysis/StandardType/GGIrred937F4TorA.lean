@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGIrred937F4Base
 public import CFSG.LocalAnalysis.StandardType.GGIrred937F4TorAStab
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest3
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -143,7 +144,7 @@ theorem f4ThreeEighteenToral_holds :
               c * y * c⁻¹ = rootDiagUnit Tag.F4 b → ∀ i, b i ^ 3 = 1 := by
           intro c y hy b hb i
           have h : rootDiagUnit Tag.F4 (b ^ 3) = rootDiagUnit Tag.F4 1 := by
-            rw [rootDiagUnit_pow', rootDiagUnit_one, ← hb,
+            rw [SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, ← hb,
               conj_pow_eq_one' c (hA'exp y hy)]
           have := congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective h) i
           simpa using this
@@ -225,7 +226,7 @@ theorem f4ThreeEighteenToral_holds :
           exact conj_pow_eq_one' C (hA'exp (z : ModGL Tag.F4 (AlgebraicClosure K)) hz)
         obtain ⟨z, hz, hzd, hzN⟩ :=
           exists_conj_le_monomial_familyCentralizer_bar (τ := Tag.F4) (p := 3) hℓ3
-            (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) aFam hBle hBfin hBaFam hBexp
+            (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) aFam hBle hBfin hBaFam hBexp
         set n : ModGL Tag.F4 (AlgebraicClosure K) :=
           z * (C * (x : ModGL Tag.F4 (AlgebraicClosure K)) * C⁻¹) * z⁻¹ with hn
         have hxB : C * (x : ModGL Tag.F4 (AlgebraicClosure K)) * C⁻¹ ∈ B :=

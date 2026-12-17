@@ -3,6 +3,11 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13End12
 public import CFSG.ClassicalInvolution.Q3.Sec13EndS3E8
 import CFSG.ClassicalInvolution.Q3.TL4SepTwoD
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Init.Data.Nat.Lemmas
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -45,42 +50,8 @@ section Common
 variable {Ω : Set (Subgroup G)}
 
 omit [Finite G] in
-private theorem deb_zGroup_normal_of (hΩ : ConjInvariant Ω) : (zGroup Ω).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hn' : n ∈ Subgroup.closure {u : G | ∃ L ∈ Ω, IsUniqueInvolution L u} := hn
-  clear hn
-  induction hn' using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨L, hL, hu⟩ := hx
-    exact Subgroup.subset_closure ⟨conjSub g L, hΩ g L hL, hu.conj g⟩
-  | one =>
-    rw [mul_one, mul_inv_cancel]
-    exact (zGroup Ω).one_mem
-  | mul x y _ _ hx hy =>
-    have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [e]
-    exact (zGroup Ω).mul_mem hx hy
-  | inv x _ hx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact (zGroup Ω).inv_mem hx
-
-omit [Finite G] in
 private theorem deb_zGroup_normal (B : DEBase Ω) : (zGroup Ω).Normal :=
   deb_zGroup_normal_of B.hyp.conjInvariant
-
-omit [Finite G] in
-private theorem deb_conjSub_eq_of_normal {X : Subgroup G} (hX : X.Normal) (g : G) :
-    conjSub g X = X := by
-  apply le_antisymm
-  · intro x hx
-    rw [mem_conjSub_iff] at hx
-    have h1 := hX.conj_mem _ hx g
-    rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h1
-  · intro x hx
-    rw [mem_conjSub_iff]
-    have h1 := hX.conj_mem x hx g⁻¹
-    rwa [inv_inv] at h1
 
 omit [Finite G] in
 private theorem deb_zGroup_le_pCore (B : DEBase Ω) : zGroup Ω ≤ pCore 2 G := by
@@ -132,7 +103,7 @@ private theorem deb_exists_not_commute_of_ne (B : DEBase Ω) {K L : Subgroup G} 
     rw [hVt, Nat.card_zpowers, hord] at h8
     norm_num at h8
   · exact deb_not_mem_USet B hK hVU
-  · have hbot : oddCoreOf L = ⊥ := TL4.oddCoreOf_eq_bot_of_isPGroup (B.two L hL)
+  · have hbot : oddCoreOf L = ⊥ := TL4.E3S3O.oddCoreOf_eq_bot_of_two (B.two L hL)
     have hc : Commutes K L := fun x hx y hy => by
       have hm := hVL (Subgroup.commutator_mem_commutator hx hy)
       rw [hbot, Subgroup.mem_bot] at hm
@@ -192,20 +163,13 @@ private theorem deb_mem_zGroup_iff (B : DEBase Ω) {x : G} :
     · exact Subgroup.subset_closure ⟨L, hL, hu⟩
 
 omit [Finite G] in
-private theorem deb_mem_zpowers_involution {K : Subgroup G} {z x : G}
+public theorem deb_mem_zpowers_involution {K : Subgroup G} {z x : G}
     (hz : IsUniqueInvolution K z) (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
   have hxK : x ∈ K := (Subgroup.zpowers_le.mpr hz.mem) hx
   have hxx : x * x = 1 := by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     rw [← zpow_add, show k + k = 2 * k by ring, zpow_mul, zpow_two, hz.sq, one_zpow]
   exact hz.unique x hxK hxx
-
-omit [Finite G] in
-private theorem deb_mem_zpowers_of {z x : G} (h : x = 1 ∨ x = z) :
-    x ∈ Subgroup.zpowers z := by
-  rcases h with rfl | rfl
-  · exact Subgroup.one_mem _
-  · exact Subgroup.mem_zpowers _
 
 private theorem deb_eq_one_or_eq_of_mem_zGroup (B : DEBase Ω) {K : Subgroup G} {z x : G}
     (hz : IsUniqueInvolution K z) (hxD : x ∈ zGroup Ω) (hxK : x ∈ K) : x = 1 ∨ x = z := by
@@ -254,14 +218,6 @@ private theorem deb_dComm_mem_zpowers (B : DEBase Ω) {K : Subgroup G} (hK : K �
     (hz : IsUniqueInvolution K z) {d k : G} (hd : d ∈ zGroup Ω) (hk : k ∈ K) :
     dComm d k ∈ Subgroup.zpowers z :=
   deb_mem_zpowers_of (deb_dComm_eq_one_or B hK hz hd hk)
-
-omit [Finite G] in
-private theorem deb_dComm_mul_left_K {K : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
-    {x y d : G} (hx : x ∈ K) (hc : dComm y d = 1 ∨ dComm y d = z) :
-    dComm (x * y) d = dComm y d * dComm x d := by
-  have hxc := conj_of_mem_mem hz hx hc
-  calc dComm (x * y) d = (x * dComm y d * x⁻¹) * dComm x d := by unfold dComm; group
-    _ = dComm y d * dComm x d := by rw [hxc]
 
 private theorem deb_commute_z_of_le (B : DEBase Ω) {K : Subgroup G} (hK : K ∈ Ω) {z : G}
     (hz : IsUniqueInvolution K z) {P : Subgroup G} (hP : IsPGroup 2 P) (hKP : K ≤ P) {s : G}
@@ -608,16 +564,6 @@ private theorem deb_exists_dComm_eq_hom (B : DEBase Ω) (hD8 : Nat.card (zGroup 
   · rw [hmulD, hmulD, hdz, hdi', hdj', map_mul, map_mul, Subgroup.coe_mul, Subgroup.coe_mul,
       hfz, one_mul]
 
-private theorem deb_centralizes_of_basis {e : Fin 3 → G} (he : TL4.E8Basis (zGroup Ω) e)
-    {x : G} (h1 : ∀ m : Fin 3, x * e m = e m * x) :
-    x ∈ Subgroup.centralizer (zGroup Ω : Set G) := by
-  refine Subgroup.mem_centralizer_iff.mpr fun d hd => ?_
-  obtain ⟨v, rfl⟩ := TL4.exists_e8Coord_eq he hd
-  have hc : ∀ m : Fin 3, Commute x (e m) := fun m => h1 m
-  unfold TL4.e8Coord
-  exact ((((hc 0).pow_right _).mul_right ((hc 1).pow_right _)).mul_right
-    ((hc 2).pow_right _)).symm.eq
-
 private noncomputable def deb_psiHom (B : DEBase Ω) {K : Subgroup G} (hK : K ∈ Ω)
     {z : G} (hz : IsUniqueInvolution K z) {d₁ d₂ : G} (hd₁ : d₁ ∈ zGroup Ω)
     (hd₂ : d₂ ∈ zGroup Ω) : K →* ↥(Subgroup.zpowers z) × ↥(Subgroup.zpowers z) where
@@ -636,10 +582,10 @@ private noncomputable def deb_psiHom (B : DEBase Ω) {K : Subgroup G} (hK : K �
     have ha₂ := deb_dComm_left_mem B hK hz a.2 hd₂
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
     · show dComm ((a * b : K) : G) d₁ = dComm (a : G) d₁ * dComm (b : G) d₁
-      rw [Subgroup.coe_mul, deb_dComm_mul_left_K hz a.2 hb₁]
+      rw [Subgroup.coe_mul, EndHyp.dComm_mul_left_K hz a.2 hb₁]
       rcases hb₁ with e | e <;> rcases ha₁ with e' | e' <;> rw [e, e'] <;> simp
     · show dComm ((a * b : K) : G) d₂ = dComm (a : G) d₂ * dComm (b : G) d₂
-      rw [Subgroup.coe_mul, deb_dComm_mul_left_K hz a.2 hb₂]
+      rw [Subgroup.coe_mul, EndHyp.dComm_mul_left_K hz a.2 hb₂]
       rcases hb₂ with e | e <;> rcases ha₂ with e' | e' <;> rw [e, e'] <;> simp
 
 private theorem deb_card_ker_psiHom_le (B : DEBase Ω) (hD8 : Nat.card (zGroup Ω) = 8)
@@ -652,16 +598,16 @@ private theorem deb_card_ker_psiHom_le (B : DEBase Ω) (hD8 : Nat.card (zGroup �
     intro x hx
     have hxj : dComm (x : G) (e j) = 1 := congrArg Subtype.val (congrArg Prod.fst hx)
     have hxk : dComm (x : G) (e k) = 1 := congrArg Subtype.val (congrArg Prod.snd hx)
-    have hxz : (x : G) * z = z * (x : G) := isUniqueInvolution_comm hQ.inv x.2
+    have hxz : (x : G) * z = z * (x : G) := comm_uniqueInvolution hQ.inv x.2
     have hcomm : ∀ m : Fin 3, (x : G) * e m = e m * (x : G) := by
       intro m
-      rcases fin3_cover i j k m hij hik.symm hjk.symm with rfl | rfl | rfl
+      rcases RankThree.PartOne.FIS.PermFacts.fin_three_cases i j k m hij hik.symm hjk.symm with rfl | rfl | rfl
       · rw [hi]
         exact hxz
       · exact dComm_eq_one_iff.mp hxj
       · exact dComm_eq_one_iff.mp hxk
     have hC : (x : G) ∈ Subgroup.centralizer (zGroup Ω : Set G) :=
-      deb_centralizes_of_basis he (fun m => hcomm m)
+      EndHyp.centralizes_of_basis he (fun m => hcomm m)
     exact deb_eq_one_or_eq_of_centralizes_zGroup B hD8 hK hQ x.2
       (fun d hd => (Subgroup.mem_centralizer_iff.mp hC) d hd)
   have hmem : ∀ x : (deb_psiHom B hK hQ.inv (he.mem j) (he.mem k)).ker,
@@ -685,37 +631,6 @@ private theorem deb_psiHom_surjective (B : DEBase Ω) (hD8 : Nat.card (zGroup Ω
     Function.Surjective (deb_psiHom B hK hQ.inv (he.mem j) (he.mem k)) :=
   surjective_of_card_ker _ (B.card K hK) (card_zpowers_prod_eq_four hQ.inv.sq hQ.inv.ne_one)
     (deb_card_ker_psiHom_le B hD8 hK hQ he hi hij hik hjk)
-
-private theorem deb_conjMat_eq_transvection {e : Fin 3 → G} (he : TL4.E8Basis (zGroup Ω) e)
-    {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) {x : G}
-    (hxN : ∀ y ∈ zGroup Ω, x * y * x⁻¹ ∈ zGroup Ω) (hxj : dComm x (e j) = e i)
-    (hxk : dComm x (e k) = 1) (hxi : dComm x (e i) = 1) :
-    TL4.conjMat he x = (1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) + Matrix.single i j 1 := by
-  have hcol : ∀ c : Fin 3, x * e c * x⁻¹ =
-      TL4.e8Coord e ((if c = j then Pi.single i 1 else 0) + Pi.single c 1) := by
-    intro c
-    by_cases hc : c = j
-    · rw [hc, ite_eq_left rfl, TL4.e8Coord_add he, TL4.e8Coord_single, TL4.e8Coord_single]
-      have e1 : x * e j * x⁻¹ = dComm x (e j) * e j := by unfold dComm; group
-      rw [e1, hxj]
-    · rw [ite_eq_right hc, zero_add, TL4.e8Coord_single]
-      rcases fin3_cover i j k c hij hik.symm hjk.symm with rfl | rfl | rfl
-      · have e1 : x * e c * x⁻¹ = dComm x (e c) * e c := by unfold dComm; group
-        rw [e1, hxi, one_mul]
-      · exact absurd rfl hc
-      · have e1 : x * e c * x⁻¹ = dComm x (e c) * e c := by unfold dComm; group
-        rw [e1, hxk, one_mul]
-  have hcm : ∀ r c, TL4.conjMat he x r c = TL4.e8Inv he (x * e c * x⁻¹) r := by
-    intro r c
-    have h1 := TL4.conj_e8Coord he hxN (Pi.single c 1)
-    rw [TL4.e8Coord_single] at h1
-    rw [h1, TL4.e8Inv_e8Coord he, Matrix.mulVec_single_one]
-    rfl
-  ext r c
-  rw [hcm, hcol c, TL4.e8Inv_e8Coord he]
-  clear hcm hcol hxN hxj hxk hxi
-  revert hij
-  fin_cases i <;> fin_cases j <;> fin_cases r <;> fin_cases c <;> decide
 
 end Common
 
@@ -745,7 +660,7 @@ theorem dEHyp_of_zGroup_eq (h9 : Perp9 Ω) {K : Subgroup G} (hK : K ∈ Ω)
     intro L hL
     obtain ⟨g, hg⟩ := h.thmD.trans K hK L hL
     have hDL : zGroup Ω = eGroup Ω L := by
-      calc zGroup Ω = conjSub g (zGroup Ω) := (deb_conjSub_eq_of_normal hnorm g).symm
+      calc zGroup Ω = conjSub g (zGroup Ω) := (conjSub_eq_self_of_normal hnorm g).symm
         _ = conjSub g (eGroup Ω K) := by rw [hDE]
         _ = eGroup Ω (conjSub g K) := (h.eGroup_conj hK g).symm
         _ = eGroup Ω L := by rw [hg]
@@ -875,7 +790,7 @@ end DEHyp
 private theorem deb_transvection_mem_range {Ω : Set (Subgroup G)} (h : DEHyp Ω)
     {e : Fin 3 → G} (he : TL4.E8Basis (zGroup Ω) e) {i j : Fin 3} (hij : i ≠ j) :
     Matrix.SpecialLinearGroup.transvection hij (1 : ZMod 2) ∈ (h.rhoD he).range := by
-  obtain ⟨k, hki, hkj⟩ := fin3_third i j hij
+  obtain ⟨k, hki, hkj⟩ := exists_third i j hij
   have hik : i ≠ k := fun e' => hki e'.symm
   have hjk : j ≠ k := fun e' => hkj e'.symm
   have hne1 : ∀ m, e m ≠ 1 := by
@@ -895,11 +810,11 @@ private theorem deb_transvection_mem_range {Ω : Set (Subgroup G)} (h : DEHyp Ω
   have hxk : dComm (x : G) (e k) = 1 := congrArg Subtype.val (congrArg Prod.snd hx)
   have hxi : dComm (x : G) (e i) = 1 := by
     rw [dComm_eq_one_iff]
-    exact isUniqueInvolution_comm hQ.inv x.2
+    exact comm_uniqueInvolution hQ.inv x.2
   refine ⟨(x : G), Subtype.ext ?_⟩
   change TL4.conjMat he (x : G) = _
   rw [Matrix.SpecialLinearGroup.transvection_coe]
-  exact deb_conjMat_eq_transvection he hij hik hjk
+  exact EndHyp.conjMat_eq_transvection he hij hik hjk
     (fun y hy => (deb_zGroup_normal (deb_of h)).conj_mem y hy x) hxj hxk hxi
 
 namespace DEHyp
@@ -937,7 +852,7 @@ theorem rhoD_range {e : Fin 3 → G} (he : TL4.E8Basis (zGroup Ω) e) :
     (ι := Fin 3) (K := ZMod 2), Subgroup.closure_le]
   rintro _ ⟨t, rfl⟩
   obtain ⟨i, j, hij, c⟩ := t
-  rcases TL4.zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [Matrix.TransvectionStruct.toSpecialLinearGroup_mk,
       Matrix.SpecialLinearGroup.transvection_coeff_zero]
     exact (h.rhoD he).range.one_mem
@@ -960,7 +875,7 @@ theorem centralizer_zGroup_normal : (Subgroup.centralizer (zGroup Ω : Set G)).N
 theorem index_centralizer_zGroup : (Subgroup.centralizer (zGroup Ω : Set G)).index = 168 := by
   obtain ⟨e, he⟩ := h.exists_basis
   rw [← h.rhoD_ker he, Subgroup.index_ker, h.rhoD_range he, Subgroup.card_top,
-    TL4.card_sl3Two]
+    Quasithin.E9P2.FinL3.card_sl3]
 
 omit [Finite G] in
 theorem exists_conj_involution {L L' : Subgroup G} (hL : L ∈ Ω) (hL' : L' ∈ Ω) {u u' : G}

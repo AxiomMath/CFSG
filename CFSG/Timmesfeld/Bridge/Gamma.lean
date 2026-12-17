@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.CommLambda
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

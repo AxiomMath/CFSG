@@ -32,7 +32,7 @@ theorem lf_bit {q i : ℕ} (hq : q < 15) (hi : i < 36)
   have h := lf_k
   unfold lfOK at h
   rw [liftsKB_eq alOf _ hi] at hl
-  rcases bIf_iff.1 (allN_spec (allN_spec h q hq) i hi) with ⟨-, h1⟩ | ⟨h1, -⟩
+  rcases MonsterExist.ShortKey.bRec_true.1 (allN_spec (allN_spec h q hq) i hi) with ⟨-, h1⟩ | ⟨h1, -⟩
   · exact h1
   · exact absurd (hl.symm.trans h1) (by decide)
 
@@ -59,9 +59,9 @@ theorem d_spec : ∀ kb ∈ kbList, ∀ t < 64, ∀ i < 36, repInS.contains i = 
   have hkv' : kvK T1X.F BT j k = true := (kv_iff' hj hk).2 (by rw [et, ei]; exact hkv)
   have h := dOne_all q hq
   unfold dOne at h
-  simp only [strictB_eq] at h
-  rcases bIf_iff.1 (allN_spec h j hj) with ⟨-, h1⟩ | ⟨h1, -⟩
-  · rcases bIf_iff.1 (allN_spec h1 k hk) with ⟨-, h3⟩ | ⟨h3, -⟩
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  rcases MonsterExist.ShortKey.bRec_true.1 (allN_spec h j hj) with ⟨-, h1⟩ | ⟨h1, -⟩
+  · rcases MonsterExist.ShortKey.bRec_true.1 (allN_spec h1 k hk) with ⟨-, h3⟩ | ⟨h3, -⟩
     · have r := dW_spec t1Of alOf (brow hj) (by omega) hk hq (ty_eq hj) h3
       rw [et, ei] at r
       exact r

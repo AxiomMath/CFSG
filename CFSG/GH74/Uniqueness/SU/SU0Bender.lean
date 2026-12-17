@@ -100,15 +100,4 @@ theorem pPrimeCore_centralizer_eq_bot
   rw [h.centralizer_sylow_eq Q] at hcK
   exact (mem_rootCenter_iff.mp hcK).1
 
-theorem not_isComponent_of_isSolvable {H : Type*} [Group H] [Group.IsSolvable H]
-    (K : Subgroup H) : ¬ CFSG.IsComponent K := by
-  intro hK
-  have hq := hK.1
-  have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hq
-  have h1 := Group.IsSolvable.commutator_lt_top_of_nontrivial ↥K
-  have : Group.IsPerfect ↥K := hq.1
-  have h2 : commutator ↥K = ⊤ := Group.IsPerfect.commutator_eq_top
-  rw [h2] at h1
-  exact lt_irrefl _ h1
-
 end CFSG.GH74.Uniqueness.SU.SU0

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152NPairA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -39,11 +41,11 @@ variable (P : PairStep H U L N B F₁ F₂ X₁ X₂)
 
 include P in
 theorem B_le_normalizer_L : B ≤ Subgroup.normalizer (L : Set G) :=
-  le_normalizer_of_conj fun f hf l hl => P.H_norm_L f (P.B_le hf) l hl
+  CFSG.le_normalizer_of_conj fun f hf l hl => P.H_norm_L f (P.B_le hf) l hl
 
 include P in
 theorem N_abelian : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a := fun _ ha _ hb =>
-  F7.isElemAbelian_comm P.elemAbelian (P.step.1.1 ha) (P.step.1.1 hb)
+  StandardType.a8nr_comm_of_mem P.elemAbelian (P.step.1.1 ha) (P.step.1.1 hb)
 
 include P in
 theorem L_le_N : L ≤ N := P.step.2.2.1.le
@@ -60,14 +62,14 @@ include P in
 theorem Q_le_C₁ : pCoreOf 2 H ≤ cSecIn B L X₁ := by
   intro q hq
   have hq' : q ∈ cSecIn H L N := P.hK ▸ hq
-  obtain ⟨-, hqN⟩ := mem_cSecIn (le_normalizer_of_conj P.H_norm_L) hq'
+  obtain ⟨-, hqN⟩ := mem_cSecIn (CFSG.le_normalizer_of_conj P.H_norm_L) hq'
   exact P.mem_C₁.mpr ⟨P.Q_le_B hq, fun x hx => hqN x (P.X₁_le hx)⟩
 
 include P in
 theorem Q_le_C₂ : pCoreOf 2 H ≤ cSecIn B L X₂ := by
   intro q hq
   have hq' : q ∈ cSecIn H L N := P.hK ▸ hq
-  obtain ⟨-, hqN⟩ := mem_cSecIn (le_normalizer_of_conj P.H_norm_L) hq'
+  obtain ⟨-, hqN⟩ := mem_cSecIn (CFSG.le_normalizer_of_conj P.H_norm_L) hq'
   exact P.mem_C₂.mpr ⟨P.Q_le_B hq, fun x hx => hqN x (P.X₂_le hx)⟩
 
 include P in

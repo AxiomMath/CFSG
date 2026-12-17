@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec5Centralizer
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -11,18 +14,6 @@ open scoped commutatorElement
 variable {G : Type*} [Group G] {R : Set (Subgroup G)}
 
 namespace Sec5
-
-theorem exists_mem_notMem_notMem {V H K : Subgroup G} (hH : ¬ V ≤ H) (hK : ¬ V ≤ K) :
-    ∃ x ∈ V, x ∉ H ∧ x ∉ K := by
-  obtain ⟨h, hhV, hhH⟩ := IsConcreteLE.not_le_iff_exists.1 hH
-  obtain ⟨k, hkV, hkK⟩ := IsConcreteLE.not_le_iff_exists.1 hK
-  by_cases h1 : h ∈ K
-  · by_cases h2 : k ∈ H
-    · refine ⟨h * k, V.mul_mem hhV hkV, fun hm => hhH ?_, fun hm => hkK ?_⟩
-      · simpa using H.mul_mem hm (H.inv_mem h2)
-      · simpa using K.mul_mem (K.inv_mem h1) hm
-    · exact ⟨k, hkV, h2, hkK⟩
-  · exact ⟨h, hhV, hhH, h1⟩
 
 theorem opposite_conjSub_self {B E : Subgroup G} (h : Opposite B E) {e : G} (he : e ∈ E)
     (he1 : e ≠ 1) : Opposite B (conjSub B e) := by
@@ -135,7 +126,7 @@ theorem sup_axis_eq (hΔ : IsWeakTI R Δ) {P E D : Subgroup G} (hP : P ∈ Δ)
     have hdeP : ⁅d, e⁆ ∈ P := hDP ▸ Subgroup.commutator_mem_commutator hd he
     have hcomm : Commute v ⁅d, e⁆ := hV v hv _ (le_gen hP hdeP)
     have hvd : ⁅v * d, e⁆ = 1 := by
-      rw [Plane.commutatorElement_mul_left_of_commute hcomm, hde']
+      rw [Quasithin.F112R.St84.commutatorElement_mul_left_eq hcomm, hde']
       exact hR.mul_self _ hs.1 _ hve
     have hmem := mem_axis_of_commute hR hiso hnd hΩ hΔ hP hE hEΔ
       ((gen Δ).mul_mem hv (le_gen hD hd)) he he1 (commutatorElement_eq_one_iff_mul_comm.1 hvd)

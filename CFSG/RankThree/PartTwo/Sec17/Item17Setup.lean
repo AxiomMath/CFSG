@@ -48,3 +48,35 @@ theorem Sec17Std.eq_of_mem_y0Star {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
   exact this
 
 end CFSG.RankThree.PartTwo.Sec17
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec17.HeadProof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec14
+open CFSG.RankThree.PartTwo.Sec17
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {Y₀ : Subgroup G}
+
+public theorem centralizer_c_le_M (h : Sec17Std G A c L Y₀) :
+    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Y₀ : Set G) :=
+  (ggCentralizer_le_normalizer_zpowers c).trans h.normalizer_c_le
+
+end CFSG.RankThree.PartTwo.Sec17.HeadProof
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof168Steps
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {Y₀ : Subgroup G}
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec17.Proof17Res13.isTwoLocal_normalizer (h : Sec17Std G A c L Y₀) :
+    CFSG.Assembly.IsTwoLocal (Subgroup.normalizer (Y₀ : Set G)) := by
+  have hmem : Subgroup.normalizer (Y₀ : Set G) ∈
+      CFSG.maximalTwoLocalsContaining ((Y₀ ⊔ A : Subgroup G) : Set G) :=
+    h.scriptM_eq ▸ Set.mem_singleton _
+  obtain ⟨P, hP1, hP2, hP⟩ := hmem.1.1
+  exact ⟨P, hP1, hP2, hP⟩
+
+end CFSG.RankThree.PartTwo.Sec17.Proof168Steps

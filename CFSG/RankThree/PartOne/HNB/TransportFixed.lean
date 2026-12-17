@@ -5,6 +5,9 @@ import CFSG.RankThree.PartOne.KS.Lines
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.GroupTheory.SteinbergBMVanishingFullPerfectSupplement
 public import CFSG.RankThree.PartOne.S11c.HNProps
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -56,7 +59,7 @@ theorem KH_inf_center {x : s.X} (hx : x ∈ a.KH.subgroupOf s.X)
         x * ⟨⟨(k : G), a.K_le_H k.2⟩, s.hKX (Subgroup.mem_subgroupOf.mpr k.2)⟩ :=
       Subgroup.mem_center_iff.mp hxc _
     exact congrArg (fun z : s.X => ((z : a.H) : G)) hkX
-  rw [SteinbergBM.center_eq_bot_of_isSimpleGroup a.N.hKnonab, Subgroup.mem_bot] at hcen
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative a.N.hKnonab, Subgroup.mem_bot] at hcen
   have h1 : ((x : a.H) : G) = 1 := congrArg (fun z : a.K => (z : G)) hcen
   exact Subtype.ext (Subtype.ext h1)
 
@@ -102,7 +105,7 @@ theorem mem_CX_iff {y : s.X} : y ∈ s.CX ↔ (y : a.H) * a.cH = a.cH * (y : a.H
 
 theorem psi_coe [Finite G] (h : SteinbergBM.SectionTenSetup G 5 A) (x : s.X) :
     ((s.X.normalizerMonoidHom (s.cN h) x : s.X) : a.H) = a.cH * (x : a.H) * a.cH⁻¹ :=
-  coe_normalizerMonoidHom_apply (s.cN h) x
+  normalizerMonoidHom_val (s.cN h) x
 
 theorem psi_eq_self_iff [Finite G] (h : SteinbergBM.SectionTenSetup G 5 A) (x : s.X) :
     s.X.normalizerMonoidHom (s.cN h) x = x ↔ x ∈ s.CX := by
@@ -202,7 +205,7 @@ theorem isComponent_bar_KH [Finite G] (h : SteinbergBM.SectionTenSetup G 5 A) :
     CFSG.IsComponent ((s.bar a.KH).subgroupOf (fixedSubgroup (s.beta h))) := by
   refine ⟨?_, s.bar_KH_subnormal h⟩
   have : IsSimpleGroup a.K := a.N.hKsimple
-  have hqK : CFSG.IsQuasisimple a.K := isQuasisimple_of_isSimpleGroup a.N.hKnonab
+  have hqK : CFSG.IsQuasisimple a.K := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple a.N.hKnonab
   exact LocalCores.isQuasisimple_of_mulEquiv
     (s.eK.symm.trans (Subgroup.subgroupOfEquivOfLe (s.bar_KH_le_fixed h)).symm) hqK
 

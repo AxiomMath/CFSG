@@ -11,19 +11,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 
 variable {τ : Tag}
 
-theorem corootPair_sum {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {ι : Type*} (s : Finset ι)
-    (c : ι → ℤ) (u : ι → Fin τ.rank → ℤ) :
-    corootPair β (∑ i ∈ s, c i • u i) = ∑ i ∈ s, c i * corootPair β (u i) := by
-  have hp := iform_self_pos_of_isRoot hβ
-  have h1 := corootPair_mul hβ (∑ i ∈ s, c i • u i)
-  have h2 : (∑ i ∈ s, c i * corootPair β (u i)) * iform β β =
-      2 * iform β (∑ i ∈ s, c i • u i) := by
-    rw [iform_finset_sum_right, Finset.sum_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [iform_smul_right, mul_assoc, corootPair_mul hβ]
-    ring
-  exact mul_right_cancel₀ hp.ne' (h1.trans h2.symm)
-
 variable {Ψ : Set (Fin τ.rank → ℤ)} {n : ℕ}
 
 @[expose] def liftCoeff (e : simpleRoots Ψ ≃ Fin n) (x : Fin n → ℤ) :

@@ -40,6 +40,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -50,42 +51,13 @@ open scoped commutatorElement
 
 variable {H : Type} [Group H] [Finite H] {Q Y V V' B : Subgroup H} {ρ t τ l y z v₁ v₂ : H}
 
-omit [Finite H] in
-private theorem mem_closure_pair_invol {a b x : H} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) :
-    x ∈ Subgroup.closure ({a, b} : Set H) ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have ha' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hba : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, ← hab, mul_assoc]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, ha, hb, ha', hba, hab.symm, mul_one, one_mul, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hai, hbi, mul_inv_rev, hab.symm, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact subset_closure (by simp)
-    · exact subset_closure (by simp)
-    · exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
-
 namespace ZJData
 
 variable (h : ZJData Q Y V V' B ρ t τ l y z v₁ v₂)
 include h
 
 omit [Finite H] in
-private theorem tau_ne_one : τ ≠ 1 :=
+public theorem tau_ne_one : τ ≠ 1 :=
   fun hh => h.tau_not_mem_Q (hh.symm ▸ Q.one_mem)
 
 omit [Finite H] in
@@ -280,7 +252,7 @@ theorem centralizer_rho_inf_E :
     intro x hxP
     have hcl : c * x * c⁻¹ ∈ closure ({t, τ} : Set H) := hcjt x hxP
     have hcxE : c * x * c⁻¹ ∈ centralizer (Y : Set H) := h.E_normal (Subgroup.mem_inf.mp hxP).2
-    rw [mem_closure_pair_invol h.t_sq h.tau_sq h.t_tau] at hcl
+    rw [m11_mem_closure_pair_iff h.t_sq h.tau_sq h.t_tau] at hcl
     rcases hcl with h1 | h1 | h1 | h1
     · exact Or.inl h1
     · exact absurd (h1 ▸ hcxE) h.t_not_mem_E

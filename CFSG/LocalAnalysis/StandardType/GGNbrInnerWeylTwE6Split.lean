@@ -8,6 +8,7 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusSylow
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylFrameGen
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylExcPlusLargeF4
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwistedTorus
+import CFSG.Shared.LieType.Chevalley.RankOneGaussian
 
 public section
 
@@ -36,22 +37,6 @@ theorem sylowTorus_recipeR_split {K : Type} [Field K] [Finite K] {n p : ℕ} (hn
   exact (ExcFrames.sylowTorus_twistedE6_one (ℓ := 2) (f := n) Nat.prime_two hn K hK σ hσ
     hp hp5 hpq he).of_mulEquiv e.symm
 
-theorem ggSL2Center_eq_bot_of_charTwo {K : Type} [Field K] [CharP K 2] :
-    Subgroup.center (SL2 K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨r, hr2, hr⟩ := (Matrix.SpecialLinearGroup.mem_center_iff (n := Fin 2) (R := K)).mp hx
-  have hr1 : r = 1 := by
-    have h2 : r ^ 2 = 1 := by simpa using hr2
-    have h : (r - 1) ^ 2 = 0 := by
-      have h3 : (r - 1) ^ 2 = (2 : K) * (1 - r) := by linear_combination h2
-      rw [h3, CharTwo.two_eq_zero, zero_mul]
-    exact sub_eq_zero.mp (sq_eq_zero_iff.mp h)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hr, hr1]
-  exact map_one (Matrix.scalar (Fin 2))
-
 theorem ggSCNoLine_recipeR_split {K : Type} [Field K] [Finite K] {n p : ℕ} (hn : 1 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 2) (hp : p.Prime) (hp5 : 5 ≤ p) (hpn : p ∣ 2 ^ n - 1) (r : ℕ) :
     GGSCNoLine p r (TwE6Delta.RecipeR K n) := by
@@ -77,7 +62,7 @@ theorem ggSCNoLine_recipeR_split {K : Type} [Field K] [Finite K] {n p : ℕ} (hn
     rw [← pow_succ', Nat.sub_add_cancel hp.one_le, ← hs]
     exact pow_orderOf_eq_one s
   have hZ : Disjoint (Subgroup.zpowers s) (Subgroup.center (SL2 k)) := by
-    rw [ggSL2Center_eq_bot_of_charTwo]
+    rw [ComponentClassification.AS81.center_SL2_eq_bot_of_charTwo]
     exact disjoint_bot_right
   refine ggSCNoLine_of_sylowTorus_frameGen hp hp2 (-1) hu s m hs hn' hZ
     (sylowTorus_recipeR_split hn hK hp hp5 hpn) (fun i => ι.comp (TableBF4Two.rho k i))

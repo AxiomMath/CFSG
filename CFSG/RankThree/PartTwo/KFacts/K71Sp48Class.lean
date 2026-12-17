@@ -407,12 +407,6 @@ section Conj
 
 variable {F : Type} [Field F]
 
-theorem coe_statedSp_pow_three {x : StatedSp 2 F} (hx3 : x ^ 3 = 1) :
-    ((x : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) ^ 3 = 1 := by
-  have h := congrArg (fun y : StatedSp 2 F =>
-    ((y : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)) hx3
-  simpa using h
-
 theorem coe_statedSp_ne_one {x : StatedSp 2 F} (hx1 : x ≠ 1) :
     ((x : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) ≠ 1 :=
   fun h => hx1 (Subtype.ext (Units.ext h))

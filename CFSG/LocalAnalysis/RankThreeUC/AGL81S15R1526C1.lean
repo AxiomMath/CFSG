@@ -19,14 +19,6 @@ section SevenElementAux
 
 variable {X : Type} [Group X]
 
-theorem exists_sevenElement_centralizing_aux_conj_mul (g h : X) (H : Subgroup X) :
-    conjSub g (conjSub h H) = conjSub (g * h) H := by
-  unfold conjSub
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [mul_assoc]
-
 theorem exists_sevenElement_centralizing_aux_mem {N : Subgroup X} {e : X} (he : orderOf e = 7)
     {d : ℕ} (hd : ¬ 7 ∣ d) (hN : e ^ d ∈ N) : e ∈ N := by
   have hcop : Nat.Coprime d (orderOf e) := by
@@ -47,7 +39,7 @@ theorem exists_sevenElement_centralizing_aux_inj {I : Subgroup X} {e : X} (he : 
     have hd : (j : ℕ) = (i : ℕ) + ((j : ℕ) - (i : ℕ)) := by omega
     have h1 : conjSub (e ^ (j : ℕ)) I =
         conjSub (e ^ (i : ℕ)) (conjSub (e ^ ((j : ℕ) - (i : ℕ))) I) := by
-      rw [exists_sevenElement_centralizing_aux_conj_mul, ← pow_add, ← hd]
+      rw [mem_normalizer_I_of_odd_order_aux_conj_mul, ← pow_add, ← hd]
     have h3 : conjSub (e ^ (i : ℕ)) (conjSub (e ^ ((j : ℕ) - (i : ℕ))) I) =
         conjSub (e ^ (i : ℕ)) I := by
       rw [← h1, hEq]

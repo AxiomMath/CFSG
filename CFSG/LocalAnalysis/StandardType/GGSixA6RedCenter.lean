@@ -62,8 +62,8 @@ theorem ggA6_center_le
   have hZK : Subgroup.center (ggU t n f).K = ⊥ := by
     rcases ht with rfl | rfl
     · have hn : 2 ≤ n := hadm.2.2.1
-      exact CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := n)
-        (F := GaloisField 2 f) (by omega)
+      exact Timmesfeld.Transvection.center_statedSp_eq_bot (n := n)
+        (K := GaloisField 2 f) (by omega)
     · exact CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .F4) (K := GaloisField 2 f)
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelAutXPerm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueFCSpec
 public import CFSG.Monster.B.Co2.PermArr
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -25,11 +26,6 @@ structure PermFacts (g : ℕ → Equiv.Perm (Fin 3510)) (words : Array (List (�
   b_comm : ∀ i < 10, ∀ j < 10, axB g words i * axB g words j = axB g words j * axB g words i
   act : ∀ k < 10, ∀ i < 10, g k * axB g words i * (g k)⁻¹ = phi (axB g words) (gc[k]!)[i]!
   phi_inj : ∀ v < 1024, ∀ v' < 1024, phi (axB g words) v = phi (axB g words) v' → v = v'
-
-theorem getElem!_map_range {α : Type} [Inhabited α] (f : ℕ → α) {n m : ℕ} (hm : m < n) :
-    ((Array.range n).map f)[m]! = f m := by
-  have hm' : m < (Array.range n).size := by simpa using hm
-  rw [fcGetElem!_map _ _ hm', getElem!_pos (Array.range n) m hm', Array.getElem_range]
 
 theorem rep_axLetterTab {G Ginv : Array (Array ℕ)} {g : ℕ → Equiv.Perm (Fin 3510)}
     (hG : ∀ k < 10, Rep 3510 G[k]! (g k)) (hGi : ∀ k < 10, Rep 3510 Ginv[k]! (g k)⁻¹)
@@ -83,7 +79,7 @@ theorem axPermCheckT_sound {G Ginv : Array (Array ℕ)} {words : Array (List (�
       Rep 3510 (words.map (axWordTab G Ginv))[i]! (axB g words i) := by
     intro i hi
     have hi' : i < words.size := by omega
-    rw [fcGetElem!_map _ _ hi']
+    rw [arr_map_get! _ _ hi']
     exact rep_axWordTab hG hGi _ fun l hl => by have := hLet i hi l hl; omega
   have hP : ∀ m, Rep 3510 (axPhiTab (words.map (axWordTab G Ginv)) m) (phi (axB g words) m) :=
     fun m => rep_axPhiTab hB m (List.range 10) fun i hi => List.mem_range.1 hi

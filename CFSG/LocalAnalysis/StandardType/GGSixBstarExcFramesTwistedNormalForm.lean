@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ToralInner
 public import CFSG.LieType.Chevalley.TwistedE6NormalForm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_normalForm_twistedE6 {K : Type} [Field K] [Finite K] {f : ℕ} (h
       Subgroup.normalizer (graphFixedRootGroup TwistTag.E6 K σ.toRingHom : Set (ModGL _ K)) :=
     rootDiagUnit_mem_normalizer_graphFixedRootGroup hbc'
   have hb3 : b ^ 3 ∈ TableB.TwE6.torus₀ σ.toRingHom :=
-    TwE6Toral.pow_three_mem_torus₀ (TwE6Toral.two_le_two_pow hf) hK hσ hbc
+    TableB.TwE6.cube_mem_torus₀ (two_le_two_pow hf) hK hσ hbc
   have hd3 : rootDiagUnit TwistTag.E6.tag (b ^ 3) ∈ graphFixedRootGroup TwistTag.E6 K σ.toRingHom := by
     obtain ⟨s, hs, hst⟩ := hb3
     rw [← hst]

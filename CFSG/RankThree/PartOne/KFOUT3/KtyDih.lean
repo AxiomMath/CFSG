@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KFOUT3.KtyRestrict
 public import CFSG.RankThree.PartOne.KF.WCtx
 public import CFSG.RankThree.PartOne.KF.D8Module
 public import CFSG.RankThree.PartOne.N1322.Statements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.G
 open scoped commutatorElement
 
 section Finite
-
-theorem exists_conj_sr_dih {n : ℕ} (hn : n = 4 ∨ n = 6 ∨ n = 8) (i j : ZMod n)
-    (h : i.val % 2 = j.val % 2) :
-    ∃ δ : DihedralGroup n, δ * DihedralGroup.sr i * δ⁻¹ = DihedralGroup.sr j := by
-  rcases hn with rfl | rfl | rfl
-  · revert i j; decide
-  · revert i j; decide
-  · revert i j; decide
 
 theorem exists_conj_rep_dih {n : ℕ} (hn : n = 4 ∨ n = 6 ∨ n = 8) (i : ZMod n) :
     ∃ δ : DihedralGroup n, (i.val % 2 = 0 → δ * DihedralGroup.sr 0 * δ⁻¹ = DihedralGroup.sr i) ∧

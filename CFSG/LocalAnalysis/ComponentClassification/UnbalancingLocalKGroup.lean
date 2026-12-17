@@ -20,14 +20,6 @@ theorem isKGroupCat_iff_kGroupOver {X : Type} [Group X] :
     SectionRank.IsKGroupCat X ↔ KGroupOver Blueprint.Catalog X :=
   Iff.rfl
 
-theorem inCatalog_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : InCatalog Y) :
-    InCatalog X :=
-  inCatalog_isoInvariant e h
-
-theorem catalog_of_abelian_simple (S : Type) [Group S] [Finite S] [IsSimpleGroup S]
-    (hcomm : ∀ a b : S, a * b = b * a) : Blueprint.Catalog S :=
-  SectionRank.catalog_containsAbelianSimple S hcomm
-
 variable {C : GroupProp}
 
 theorem kGroupOver_of_mulEquiv

@@ -26,6 +26,8 @@ import CFSG.RankThree.PartTwo.Sec12.Notation
 import CFSG.RankThree.PartTwo.Sec8.Pairs
 import CFSG.RankThree.PartTwo.Sec8.Statements
 import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -49,7 +51,7 @@ theorem isCyclic_of_isPGroup_three_sl2 [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.ca
   set φ := QuotientGroup.mk' (Subgroup.center (SpecialLinearGroup (Fin 2) F))
   have hinj : Function.Injective φ := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk']
-    exact sl2_center_eq_bot
+    exact center_SL2_eq_bot'
   obtain ⟨Q, hQ⟩ := (hP.map φ).exists_le_sylow
   have hQc := CFSG.RankThree.PartTwo.KFacts.isCyclic_sylow_three_psl2 h3 h4 Q
   have hPc : IsCyclic (P.map φ) := Subgroup.isCyclic_of_le hQ
@@ -305,12 +307,6 @@ theorem realThreeOver_torus_sl [CharP F 2] [Finite F] (h4 : 4 ≤ Nat.card F) {Y
     exact sl2Diag_mul_sl2Upper_ne hωne (SL.blockHom_injective i h1).symm
   · rw [hg, ← map_inv, ← map_mul, ← map_mul, sl2Swap_conj_sl2Diag, map_inv]
 
-theorem exists_orderOf_eq_three [Finite F] (h3 : 3 ∣ Nat.card F - 1) :
-    ∃ ω : Fˣ, orderOf ω = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h : 3 ∣ Nat.card Fˣ := by rw [Nat.card_units]; exact h3
-  exact exists_prime_orderOf_dvd_card' 3 h
-
 theorem coprime_three_card_center_sl [Finite F] (h3 : ¬ 3 ∣ m + 1) :
     Nat.Coprime 3 (Nat.card (Subgroup.center (SpecialLinearGroup (Fin (m + 1)) F))) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -488,7 +484,7 @@ theorem three_le_pRank_sl [Finite F] [CharP F 2] {Y : Type} [Group Y] [Finite Y]
     have hq4 : 4 ≤ Nat.card F := by
       rw [hq]
       exact le_self_pow₀ (by norm_num) (by omega)
-    obtain ⟨ω, hω⟩ := exists_orderOf_eq_three hq3
+    obtain ⟨ω, hω⟩ := exists_unit_orderOf_three hq3
     by_cases hm5 : 5 ≤ m
     ·
       let a : Fin m := ⟨0, by omega⟩

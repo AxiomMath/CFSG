@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.HeisenbergRank
 public import CFSG.Assembly.Defs
 public import CFSG.Open.StatedDefs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -88,19 +89,6 @@ private lemma idCom_lift_of_mul_center {U X ι F : Type} [Group U] [Group X] [Fi
         group
     _ = s * j u * s⁻¹ := by rw [hzx]
 
-private lemma idCom_pow_comm {G : Type} [Group G] {z : G}
-    (hz : ∀ g : G, g * z = z * g) (k : ℕ) : ∀ g : G, g * z ^ k = z ^ k * g := by
-  intro g
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ]
-    calc g * (z ^ k * z) = (g * z ^ k) * z := by group
-      _ = (z ^ k * g) * z := by rw [ih]
-      _ = z ^ k * (g * z) := by group
-      _ = z ^ k * (z * g) := by rw [hz g]
-      _ = (z ^ k * z) * g := by group
-
 private lemma idCom_pow_mul {G : Type} [Group G] {s t z : G}
     (hz : ∀ g : G, g * z = z * g) (h : s * t = z * (t * s)) (k : ℕ) :
     s ^ k * t = z ^ k * (t * s ^ k) := by
@@ -112,17 +100,11 @@ private lemma idCom_pow_mul {G : Type} [Group G] {s t z : G}
       _ = z ^ k * (s * (t * s ^ k)) := by
         calc s * (z ^ k * (t * s ^ k))
             = (s * z ^ k) * (t * s ^ k) := by group
-          _ = (z ^ k * s) * (t * s ^ k) := by rw [idCom_pow_comm hz k s]
+          _ = (z ^ k * s) * (t * s ^ k) := by rw [nk_commute_central_pow hz k s]
           _ = z ^ k * (s * (t * s ^ k)) := by group
       _ = z ^ k * ((s * t) * s ^ k) := by group
       _ = z ^ k * ((z * (t * s)) * s ^ k) := by rw [h]
       _ = z ^ (k + 1) * (t * s ^ (k + 1)) := by rw [pow_succ, pow_succ']; group
-
-private lemma idCom_conjTr_smul {F : Type} [Field F] (σ : F ≃+* F) {n : ℕ} (c : F)
-    (A : Matrix (Fin n) (Fin n) F) :
-    Unitary.conjTr σ (c • A) = σ c • Unitary.conjTr σ A := by
-  ext i j
-  simp [Unitary.conjTr, Matrix.map_apply]
 
 private lemma idCom_unitary_mul {F : Type} [Field F] (σ : F ≃+* F) {n : ℕ}
     {A B : Matrix (Fin n) (Fin n) F}
@@ -521,7 +503,7 @@ theorem isGLLift_commute_PSU {F : Type} [Field F] [Finite F] [CharP F 2] {f : �
       have hconj : Unitary.conjTr σ ((s₀ * s₀' : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) =
           σ ζ • Unitary.conjTr σ ((s₀' * s₀ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) := by
         rw [hXY]
-        exact idCom_conjTr_smul σ ζ ((s₀' * s₀ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)
+        exact ClassicalInvolution.ModelFacts.conjTr_smul_eq σ ζ ((s₀' * s₀ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)
       calc Unitary.antidiag n
           = Unitary.conjTr σ ((s₀ * s₀' : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *
               Unitary.antidiag n *

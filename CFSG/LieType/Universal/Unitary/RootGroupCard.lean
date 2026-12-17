@@ -19,25 +19,10 @@ theorem card_rootHom_range [Finite F] {σ : F ≃+* F} (hσ : ∀ c, σ (σ c) =
     (CFSG.AGLEmbedding.P1Lie.rootHom_injective hσ hij hi hj hji)).toEquiv]
   exact Nat.card_congr Multiplicative.toAdd
 
-private theorem longRootHom_injective {σ : F ≃+* F} {n : ℕ} {i : Fin n}
-    (hi : i ≠ Fin.rev i) : Function.Injective (longRootHom σ hi) := by
-  intro c d h
-  have hm := congrArg (fun x : SU σ n => ((x : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) h
-  rw [coe_longRootHom, coe_longRootHom] at hm
-  have h1 : (c.toAdd : traceZero σ) = d.toAdd := by
-    simpa [longRootMatrix_apply hi] using congrFun (congrFun hm i) (Fin.rev i)
-  exact congrArg Multiplicative.ofAdd h1
-
 theorem card_longRootHom_range {σ : F ≃+* F} {n : ℕ} {i : Fin n} (hi : i ≠ Fin.rev i) :
     Nat.card (longRootHom σ hi).range = Nat.card (traceZero σ) := by
   rw [← Nat.card_congr (MonoidHom.ofInjective (longRootHom_injective hi)).toEquiv]
   exact Nat.card_congr Multiplicative.toAdd
-
-private theorem heisenbergMatrix_apply_i_rev {σ : F ≃+* F} {n : ℕ}
-    {i k : Fin n} (hi : i ≠ Fin.rev i) (hik : i ≠ k) (hk : Fin.rev k = k) (a b : F) :
-    heisenbergMatrix σ i k a b i (Fin.rev i) = b := by
-  have hki : k ≠ Fin.rev i := fun h => hik (by rw [← Fin.rev_rev i, ← h, hk])
-  simp [heisenbergMatrix, hi, hik.symm, hki]
 
 private noncomputable def heisenbergParamOfSubgroup {σ : F ≃+* F} {hσ : ∀ c, σ (σ c) = c}
     {n : ℕ} {i k : Fin n} (hi : i ≠ Fin.rev i) (hik : i ≠ k) (hk : Fin.rev k = k)

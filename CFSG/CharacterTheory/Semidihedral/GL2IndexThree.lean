@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.GL2ThreeStructure
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -35,29 +37,6 @@ theorem normalCore_relIndex_one_or_two (C : Subgroup Y) (hC : C.index = 3) :
   have hmul := Subgroup.relIndex_mul_index C.normalCore_le
   rw [hC] at hmul
   rcases hcases with h | h <;> omega
-
-omit [Finite Y] in
-theorem normal_card_two_le_center (N : Subgroup Y) [N.Normal]
-    (hN : Nat.card N = 2) : N ≤ Subgroup.center Y := by
-  obtain ⟨z, hz, huniq⟩ := (Nat.card_eq_two_iff' (1 : N)).mp hN
-  intro x hx
-  apply Subgroup.mem_center_iff.mpr
-  intro g
-  by_cases hxone : x = 1
-  · simp [hxone]
-  have hxne : (⟨x, hx⟩ : N) ≠ 1 := by
-    intro h
-    exact hxone (congrArg Subtype.val h)
-  let y : N := ⟨g * x * g⁻¹, (inferInstance : N.Normal).conj_mem x hx g⟩
-  have hyne : y ≠ 1 := by
-    intro h
-    have hconj : g * x * g⁻¹ = 1 := congrArg Subtype.val h
-    have hmul : g * x = g := by
-      simpa using (mul_inv_eq_iff_eq_mul.mp hconj)
-    exact hxone (mul_left_cancel (hmul.trans (mul_one g).symm))
-  have hyx : y = (⟨x, hx⟩ : N) := (huniq y hyne).trans (huniq _ hxne).symm
-  have hconj : g * x * g⁻¹ = x := congrArg Subtype.val hyx
-  exact mul_inv_eq_iff_eq_mul.mp hconj
 
 omit [Finite Y] in
 theorem central_of_normal_center_eq_zpowers (D : Subgroup Y) [D.Normal]
@@ -119,22 +98,6 @@ theorem map_subgroup_center {H : Type v} [Group H] (e : Y ≃* H)
         (D.map e.toMonoidHom).subtype :=
       congrArg (fun S => S.map (D.map e.toMonoidHom).subtype)
         (Subgroup.map_center_eq f)
-
-omit [Finite Y] in
-theorem subgroupOf_center_map {D C : Subgroup Y} (hDC : D ≤ C) :
-    ((Subgroup.center (D.subgroupOf C)).map (D.subgroupOf C).subtype).map C.subtype =
-      (Subgroup.center D).map D.subtype := by
-  let f : D.subgroupOf C ≃* D := Subgroup.subgroupOfEquivOfLe hDC
-  calc
-    ((Subgroup.center (D.subgroupOf C)).map (D.subgroupOf C).subtype).map C.subtype =
-        (Subgroup.center (D.subgroupOf C)).map
-          (C.subtype.comp (D.subgroupOf C).subtype) := Subgroup.map_map _ _ _
-    _ = (Subgroup.center (D.subgroupOf C)).map
-        (D.subtype.comp f.toMonoidHom) := rfl
-    _ = ((Subgroup.center (D.subgroupOf C)).map f.toMonoidHom).map D.subtype :=
-      (Subgroup.map_map _ _ _).symm
-    _ = (Subgroup.center D).map D.subtype :=
-      congrArg (fun S => S.map D.subtype) (Subgroup.map_center_eq f)
 
 omit [Finite Y] in
 theorem eq_generator_of_mem_zpowers_order_two (z x : Y) (hz : orderOf z = 2)
@@ -201,7 +164,7 @@ theorem centralizer_index_ne_three_of_model_centers
   calc
     (Subgroup.center D).map D.subtype =
         ((Subgroup.center A).map A.subtype).map C.subtype :=
-      (subgroupOf_center_map hDC).symm
+      (map_center_subgroupOf hDC).symm
     _ = (Subgroup.zpowers s).map C.subtype := by rw [hAcenter]
     _ = Subgroup.zpowers t := MonoidHom.map_zpowers _ _
 

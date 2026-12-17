@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutEngineData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.M22Engine
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCOuter2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutConfig
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Sporadic.Mathieu.M22
 
 public section
 
@@ -26,7 +28,7 @@ theorem z_ne_sq_of_complement {G : Type} [Group G] {z : G} {A : Subgroup G} (hz2
     zpowers_le.2 (mem_centralizer_iff.2 fun a ha => mem_centralizer_singleton_iff.1 (hAH ha))
   obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_le_centralizer hzA' hgC
   have hac : a * z = z * a := mem_centralizer_iff.1 (hzA' (Subgroup.mem_zpowers z)) a ha
-  rcases mem_zpowers_involution hz2 hb with hb1 | hbz
+  rcases zpowers_cases hz2 hb with hb1 | hbz
   · rw [hb1, mul_one] at hab
     apply hzA
     rw [← hg, hab]
@@ -76,7 +78,7 @@ theorem false_of_outer_of_rest₃
   have := h.simple
   have hS := card_sylow_eq_two_of_isSporadic h hL
   have hZ : center L = ⊥ := center_eq_bot_of_isSporadic hL
-  have hq : IsSporadic (L ⧸ center L) .M22 := isSporadic_quotient_of_center_eq_bot hZ hL
+  have hq : IsSporadic (L ⧸ center L) .M22 := Co2Std.isSporadic_quotient_of_center_eq_bot hZ hL
   have hcZ : center (L ⧸ center L) = ⊥ := center_eq_bot_of_isSporadic hq
   have hout := innAut_index_dvd_two hq
   obtain ⟨e⟩ := hq

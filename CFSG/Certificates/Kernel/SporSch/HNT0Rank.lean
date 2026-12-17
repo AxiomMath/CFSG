@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.SporSch.HNT0Replay
 public import CFSG.Quasithin.Background.B2Thompson
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -35,7 +37,7 @@ theorem card_le_of_dfs [Finite Γ] (hs : Setting m v adj pr) {Q : Subgroup Γ} {
   intro E hEQ hE
   have hz2 : v z * v z = 1 := (hs.sq z hzm).1
   have hE' : IsElemAbelian 2 (E ⊔ Subgroup.zpowers (v z)) := by
-    refine hE.sup_of_commute (isElemAbelian_zpowers (by rw [sq]; exact hz2)) fun a ha b hb => ?_
+    refine hE.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [sq]; exact hz2)) fun a ha b hb => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (hzQ a (hEQ ha)) k).eq
   have hE'Q : E ⊔ Subgroup.zpowers (v z) ≤ Q := sup_le hEQ (Subgroup.zpowers_le.2 hzmem)

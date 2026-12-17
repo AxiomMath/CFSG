@@ -2,6 +2,8 @@ module
 
 import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Count
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.V
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -166,7 +168,7 @@ theorem E_inv {a : G} (ha : a ∈ L.E) : a⁻¹ = a := inv_eq_of_mul_eq_one_righ
 
 theorem E_le_V : L.E ≤ L.V := le_sup_left
 
-theorem z_mem_V : L.z ∈ L.V := mem_sup_right (mem_zpowers _)
+theorem z_mem_V : L.z ∈ L.V := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem mem_V_iff {x : G} : x ∈ L.V ↔ x ∈ L.E ∨ x * L.z ∈ L.E := by
   constructor
@@ -187,10 +189,10 @@ theorem mem_V_iff {x : G} : x ∈ L.V ↔ x ∈ L.E ∨ x * L.z ∈ L.E := by
         simp [← L.order_z]
       rw [this, mul_assoc, L.z_mul_self, mul_one]; exact he
   · rintro (h | h)
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have : x = (x * L.z) * L.z⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_left h) (inv_mem (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left h) (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem mem_V_iff' {x : G} : x ∈ L.V ↔ x ∈ L.E ∨ ∃ e ∈ L.E, x = e * L.z := by
   rw [L.mem_V_iff]
@@ -237,7 +239,7 @@ theorem card_V : Nat.card L.V = 16 := by
     rw [Subgroup.disjoint_def]
     intro a ha hz
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hz
-    rcases J1Std.zpow_eq_one_or_self L.z_mul_self n with h | h
+    rcases zpow_eq_one_or_eq L.z_mul_self n with h | h
     · exact h
     · exact (L.z_not_mem_E (h ▸ ha)).elim
   have := Nat.card_congr (CFSG.EvenSporadicStandard.mulEquivProdSup hE hd).toEquiv

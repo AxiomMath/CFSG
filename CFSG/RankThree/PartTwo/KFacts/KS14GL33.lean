@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.KS18GL33
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -155,18 +157,13 @@ theorem exists_transvection [Finite V] (hcomm : ∀ a b : V, a * b = b * a)
     have := Nat.le_of_dvd (Nat.pos_of_ne_zero hne) hdvd
     omega
 
-theorem card_SL_two_three : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) = 24 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 2) (by norm_num),
-    Nat.card_zmod, show Finset.Icc 2 2 = ({2} : Finset ℕ) by decide, Finset.prod_singleton]
-  norm_num
-
 theorem ks18GL33 : KS18GL33 := by
   intro V _ _ hV h27 F hF9 X hXF hext
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcomm : ∀ a b : V, a * b = b * a := fun a b =>
     congrArg Subtype.val (hV.1.is_comm.comm ⟨a, Subgroup.mem_top a⟩ ⟨b, Subgroup.mem_top b⟩)
   have hpow : ∀ v : V, v ^ 3 = 1 := fun v => hV.2 v (Subgroup.mem_top v)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3) hcomm hpow
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 3) hcomm hpow
     (n := 3) (by rw [h27]; norm_num)
   have hAut : Nat.card (MulAut V) = 11232 := by
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod,
@@ -175,14 +172,14 @@ theorem ks18GL33 : KS18GL33 := by
   have hX : Nat.card X = 216 := by
     obtain ⟨K, hK, ⟨eK⟩, ⟨eQ⟩⟩ := hext
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup K, Nat.card_congr eQ.toEquiv,
-      Nat.card_congr eK.toEquiv, card_SL_two_three, Nat.card_prod, Nat.card_eq_fintype_card,
+      Nat.card_congr eK.toEquiv, sl23_card, Nat.card_prod, Nat.card_eq_fintype_card,
       Fintype.card_multiplicative, ZMod.card]
   obtain ⟨S⟩ : Nonempty (Sylow 3 X) := inferInstance
   have hS27 : Nat.card (S : Subgroup X) = 27 := by
     rw [Sylow.card_eq_multiplicity, hX]
     have : Nat.factorization 216 3 = 3 := by
       rw [show (216 : ℕ) = 3 ^ 3 * 8 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Nat.Prime.factorization_pow Nat.prime_three, Finsupp.add_apply, Finsupp.single_eq_same,
+        Nat.Prime.factorization_pow Nat.prime_three, add_apply, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
     rw [this]
     norm_num

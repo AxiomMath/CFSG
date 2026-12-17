@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Red
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8L2p
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -67,7 +69,7 @@ theorem sylowFourData_of_checks {X : Type} [Group X] [Finite X] {P : Subgroup X}
         exact hlist u2 hu2
       have hnorm' : w ∈ Subgroup.normalizer
           ((kleinFourOfCommutingInvolutions t s ht hs hc : Subgroup X) : Set X) := by
-        refine mem_normalizer_of_conj_le fun f hf => ?_
+        refine mem_normalizer_of_forall_conj_mem fun f hf => ?_
         rw [hmem] at hf
         rcases hf with h | h | h | h
         · have : w * f * w⁻¹ = (w * t * w⁻¹) * (w * s * w⁻¹) := by rw [h]; group
@@ -91,7 +93,7 @@ theorem normalizer_preserved {X : Type} [Group X] [Finite X] (β : MulAut X) (F 
     obtain ⟨y, rfl⟩ := β.surjective z
     rw [mem_map_iff β y]
     exact (hFiff y).symm
-  have hN := normalizer_map β F
+  have hN := map_normalizer_equiv β F
   rw [hmap] at hN
   intro y
   rw [← mem_map_iff β y, hN]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5bA
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -68,7 +69,7 @@ theorem AutIso.map_toG1_normalizer [Finite G]
   constructor
   · rintro ⟨p, hp, rfl⟩
     refine ⟨?_, (iso.phi1 p).2⟩
-    refine normalizer_of_conj_le fun g hg => ?_
+    refine mem_normalizer_of_forall fun g hg => ?_
     obtain ⟨b, hbK, rfl⟩ := iso.mem_imgG.1 hg
     have hb' : (p : Ah) * (b : Ah) * (p : Ah)⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1
       ((hmem p).1 hp) (b : Ah)).1 hbK
@@ -84,7 +85,7 @@ theorem AutIso.map_toG1_normalizer [Finite G]
       show ((iso.phi1 (iso.phi1.symm ⟨n, hM⟩) : ↥M₁) : G) = n
       rw [MulEquiv.apply_symm_apply]
     refine ⟨p, show p ∈ S from (hmem p).2 ?_, hpn⟩
-    refine normalizer_of_conj_le fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨b', hb', hbb⟩ := iso.mem_imgG.1 ((Subgroup.mem_normalizer_iff.1 hn
       (iso.toG ⟨x, hK hx⟩)).1 (iso.mem_imgG.2 ⟨⟨x, hK hx⟩, hx, rfl⟩))
     have e : iso.toG1 (p * Subgroup.inclusion Bh_le_P1h ⟨x, hK hx⟩ * p⁻¹) =

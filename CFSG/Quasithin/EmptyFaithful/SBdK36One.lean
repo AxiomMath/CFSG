@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Gen
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Model
 public import CFSG.Quasithin.EmptyFaithful.S153IClose
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -18,13 +19,13 @@ theorem O2Z_le_oTwoPhi {G : Type} [Group G] [Finite G] {Y H : Subgroup G} (hYH :
     O2Z Y ≤ oTwoPhi H := by
   have hp3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_imageOTwoQuot hYH hHY
-  have hP' : IsPOnePlusTwo 3 ↥(imageOTwoQuot H Y) := A36B.isPOnePlusTwo_of_mulEquiv φ hP
+  have hP' : IsPOnePlusTwo 3 ↥(imageOTwoQuot H Y) := isPOnePlusTwo_of_mulEquiv φ hP
   have hΦ : frattini ↥(imageOTwoQuot H Y) = Subgroup.center ↥(imageOTwoQuot H Y) :=
     A1c.frattini_eq_center_of_isPOnePlusTwo hP'
   have hNnorm : (imageOTwoQuot H Y).Normal := by
     rw [← Subgroup.normalizer_eq_top_iff]
     have h := imageOTwoQuot_le_normalizer (M := H) (X := H) (Y := Y) le_rfl hHY
-    rw [imageOTwoQuot_self'] at h
+    rw [QA12.imageOTwoQuot_self] at h
     exact top_le_iff.mp h
   intro y hy
   obtain ⟨hyY, hyc⟩ := mem_O2Z_iff.mp hy
@@ -89,7 +90,7 @@ theorem input15336OneCaseOne_proved (h113 : StageLemma14113) : Input15336OneCase
     rw [h1]
     exact convI_eq_one_iff hV ⟨x, hHN x.2⟩
   have hRC : pCoreOf 2 H ≤ Subgroup.centralizer (VZ T M : Set G) := by
-    have hTH : T ≤ Subgroup.normalizer (H : Set G) := F1.le_normalizer_sup hTY hTS
+    have hTH : T ≤ Subgroup.normalizer (H : Set G) := A1a.le_normalizer_sup hTY hTS
     have hTR : T ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
       hTH.trans (normalizer_le_normalizer_pCoreOf 2 H)
     have hYR : Y153 Mc M ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
@@ -101,7 +102,7 @@ theorem input15336OneCaseOne_proved (h113 : StageLemma14113) : Input15336OneCase
       sup_le (hYM.trans hMV) (hTM.trans hMV)
     have hnorm : autOn (Y153 Mc M ⊔ T) (VZ T M) ≤
         Subgroup.normalizer (autOn (pCoreOf 2 H) (VZ T M) : Set (MulAut ↥(VZ T M))) :=
-      autOn_le_normalizer_autOn hYTN hRN hYTR
+      Setup.Lift.autOn_le_normalizer_autOn hYTN hRN hYTR
     rw [hh.autOn_Y153_sup_T h113] at hnorm
     have hbot : autI hV (pCoreOf 2 H) = ⊥ :=
       hS.eq_bot_of_normal_isPGroup hsylbar (autI_mono hV hRM) hnorm

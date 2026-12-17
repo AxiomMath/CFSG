@@ -15,10 +15,6 @@ section Convert
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_of_le_elemAbelian {p : ℕ} {A B : Subgroup G} (hBA : B ≤ A)
-    (hA : IsElemAbelian p A) : IsElemAbelian p B := CFSG.Open.IsElemAbelian.mono hA hBA
-
 theorem exists_elemAbelian_sq_of_two_le_pRank {K : Subgroup G} {p : ℕ} (hp : p.Prime)
     (h : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup ↥K)) :
     ∃ E : Subgroup G, E ≤ K ∧ IsElemAbelian p E ∧ Nat.card E = p ^ 2 := by
@@ -30,7 +26,7 @@ theorem exists_elemAbelian_sq_of_two_le_pRank {K : Subgroup G} {p : ℕ} (hp : p
   obtain ⟨F, hFcard, -, hFE⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp (n := 2)
     (H := (⊥ : Subgroup ↥K)) (L := E₀) (by rw [Subgroup.card_bot]; exact one_dvd _) hdvd bot_le
   refine ⟨F.map K.subtype, Subgroup.map_subtype_le _,
-    CFSG.SectionRank.isElemAbelian_map (isElemAbelian_of_le_elemAbelian hFE hE₀) K.subtype, ?_⟩
+    CFSG.SectionRank.isElemAbelian_map (LocalAnalysis.RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hFE hE₀) K.subtype, ?_⟩
   rw [Subgroup.card_map_of_injective K.subtype_injective, hFcard]
 
 end Convert

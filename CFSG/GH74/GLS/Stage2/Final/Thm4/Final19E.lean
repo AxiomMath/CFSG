@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,19 +16,6 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem zpow_eq_one_or_self {t : G} (ht2 : t ^ 2 = 1) (n : ℤ) : t ^ n = 1 ∨ t ^ n = t := by
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul]
-    simp [ht2]
-  · right
-    rw [hk, zpow_add_one, zpow_mul]
-    simp [ht2]
-
-theorem commute_of_conj_eq {c x : G} (h : c * x * c⁻¹ = x) : x * c = c * x := by
-  calc x * c = (c * x * c⁻¹) * c := by rw [h]
-    _ = c * x := by group
-
 theorem commutator_zpowers_le_centralizer_of_inv {M R : Subgroup G} {t : G} (htM : t ∈ M) (ht2 : t ^ 2 = 1)
     (hRM : ∀ m ∈ M, ∀ x ∈ R, m * x * m⁻¹ ∈ R) (hinv : ∀ x ∈ R, t * x * t⁻¹ = x⁻¹) :
     ⁅M, Subgroup.zpowers t⁆ ≤ Subgroup.centralizer (R : Set G) := by
@@ -35,11 +24,11 @@ theorem commutator_zpowers_le_centralizer_of_inv {M R : Subgroup G} {t : G} (htM
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hτ
-  rcases zpow_eq_one_or_self ht2 n with h1 | h1
+  rcases zpow_sq_eq ht2 n with h1 | h1
   · rw [h1]
     simp
   · rw [h1]
-    apply commute_of_conj_eq
+    apply eq_of_conj_eq
     have hy : g⁻¹ * x * g ∈ R := by simpa using hRM g⁻¹ (M.inv_mem hg) x hx
     have ht' : t⁻¹ * x * t = x⁻¹ := by
       have hz : t⁻¹ * x * t⁻¹⁻¹ ∈ R := hRM t⁻¹ (M.inv_mem htM) x hx
@@ -88,7 +77,7 @@ theorem commutator_le_centralizer_of_cyclic {M R : Subgroup G} (hRM : ∀ m ∈ 
   intro g₁ hg₁ g₂ hg₂
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
-  apply commute_of_conj_eq
+  apply eq_of_conj_eq
   have h := hcomm g₁⁻¹ (M.inv_mem hg₁) g₂⁻¹ (M.inv_mem hg₂) x hx
   simp only [inv_inv] at h
   rw [commutatorElement_def]
@@ -132,7 +121,7 @@ theorem stab_chain_centralizes [Finite G] {p : ℕ} {M P Q U : Subgroup G} {t : 
           = x⁻¹ * ((t * x * t⁻¹) * u * (t * x * t⁻¹)⁻¹) * x := by group
         _ = x⁻¹ * (x * u * x⁻¹) * x := by rw [key]
         _ = u := by group
-    exact (commute_of_conj_eq hc).symm
+    exact (eq_of_conj_eq hc).symm
   have cg_trans : ∀ x y z : G, x⁻¹ * y ∈ Q → y⁻¹ * z ∈ Q → x⁻¹ * z ∈ Q := fun x y z h1 h2 => by
     have h3 := Q.mul_mem h1 h2
     have e : x⁻¹ * y * (y⁻¹ * z) = x⁻¹ * z := by group
@@ -196,7 +185,7 @@ theorem stab_chain_centralizes [Finite G] {p : ℕ} {M P Q U : Subgroup G} {t : 
     rw [Subgroup.commutator_le]
     intro g hg τ hτ
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hτ
-    rcases zpow_eq_one_or_self ht2 n with h1 | h1
+    rcases zpow_sq_eq ht2 n with h1 | h1
     · rw [h1]
       simp
     · rw [h1]

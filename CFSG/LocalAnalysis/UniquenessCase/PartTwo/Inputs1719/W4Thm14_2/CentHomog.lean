@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBin
 public import CFSG.Quasithin.Background.SmithB42SL3Label
 public import CFSG.Quasithin.Background.SmithB42SL3Trace
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -96,14 +97,6 @@ theorem exists_natRep_equiv_id_or_tauSL {F : Type} [Field F] [CharP F 2] {j : �
       MonoidHom.ext fun g => X7a.natRep_tauSL (F := F) F j g]
     exact ⟨Representation.Equiv.refl _⟩
 
-private theorem exists_natRep_cases {F : Type} [Field F] [CharP F 2] {j : ℕ} {ℓ : Bool × Bool}
-    (hℓ : B42SL3.IsSingle ℓ) :
-    ∃ ψ : SL(3, F) →* SL(3, F), (ψ = MonoidHom.id (SL(3, F)) ∨ ψ = X7a.tauSL F) ∧
-      (∀ g, ψ (ψ g) = g) ∧
-      Nonempty ((X7.matRep (X7a.locRep (F := F) F ℓ.1 ℓ.2 j)).Equiv
-        (X7.matRep ((X7a.natRep (F := F) F j).comp ψ))) :=
-  exists_natRep_equiv_id_or_tauSL hℓ
-
 private theorem exists_natural_or_dual {F : Type} [Field F] [CharP F 2] [Fintype F] {f : ℕ}
     (hF : Fintype.card F = 2 ^ f) (_hf : 1 ≤ f) {U : Type} [AddCommGroup U] [Module (ZMod 2) U]
     (ρ : Representation (ZMod 2) SL(3, F) U) {n : ℕ} (bas : Module.Basis (Fin n) (ZMod 2) U)
@@ -119,7 +112,7 @@ private theorem exists_natural_or_dual {F : Type} [Field F] [CharP F 2] [Fintype
   obtain ⟨i₀, hsingle, hrest⟩ := B42SL3.exists_single_pos hS hH
   obtain ⟨e₁⟩ := B42SL3.nonempty_equiv_locRep (F := F) (fun i : Fin f => (a i, b i))
     (fun i => (i : ℕ)) (i₀ := i₀) hrest
-  obtain ⟨ψ, hψ, hψinv, ⟨e₂⟩⟩ := exists_natRep_cases (F := F) (j := (i₀ : ℕ)) hsingle
+  obtain ⟨ψ, hψ, hψinv, ⟨e₂⟩⟩ := exists_natRep_equiv_id_or_tauSL (F := F) (j := (i₀ : ℕ)) hsingle
   obtain ⟨E, hE⟩ := B42SL3.exists_addEquiv_of_sub hF ρ bas hirr W₀ hψinv
     ((e₀.trans e₁).trans e₂)
   obtain ⟨E', hE'⟩ := B42SL3.exists_untwist ρ (i₀ : ℕ) E hE
@@ -228,7 +221,7 @@ theorem false_of_isGraphType_of_homogeneous {W : Type} [CommGroup W] [Finite W]
     · exact Or.inl (by rw [← hJeq, hbot, subOf.map_bot])
     · exact Or.inr (by rw [← hJeq, htop])
   have hIrr : ρ₁.IsIrreducible := by
-    rw [X7.isIrreducible_iff]
+    rw [SL2Modules.isIrreducible_iff]
     refine ⟨by rw [Submodule.nontrivial_iff_ne_bot]; exact hU₁_ne, ?_⟩
     intro S hS
     have hSle : S.map U₁.subtype ≤ U₁ := by

@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.F4FourAux.Layer
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Assembly
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,19 +42,6 @@ theorem localDeltaIn_eq_bot_of_conj_map {M : Type*} [Group M] {p : ℕ} {H D : S
   have hle := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_localDeltaIn_le p (MulAut.conj c).toMonoidHom (MulAut.conj c).injective H D
   rw [hH, h, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj c).injective] at hle
   exact hle
-
-theorem not_isSolvable_of_isQuasisimple {G : Type*} [Group G] (h : CFSG.IsQuasisimple G) :
-    ¬ Group.IsSolvable G := by
-  obtain ⟨hperf, -, a, b, hab⟩ := h
-  have : Nontrivial G := by
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    have hs : ∀ u v : G ⧸ Subgroup.center G, u = v := fun u v => by
-      obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective u
-      obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective v
-      rw [Subsingleton.elim x y]
-    exact hab (hs _ _)
-  exact Group.IsPerfect.not_isSolvable G
 
 section Engine
 
@@ -190,7 +179,7 @@ theorem innerPlaneBalance_of_frames
   have hzc : ∀ h ∈ Subgroup.zpowers (ψA a), ∀ k ∈ Subgroup.zpowers (ψB b), Commute h k := by
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact ((hcomm a b).zpow_left i).zpow_right j
-  obtain ⟨_, ⟨i, hi0⟩, _, ⟨j, hj0⟩, hce⟩ := exists_mul_of_mem_sup_of_commute hzc heE
+  obtain ⟨_, ⟨i, hi0⟩, _, ⟨j, hj0⟩, hce⟩ := s16c1610_mem_sup_of_commute hzc heE
   simp only at hi0 hj0
   rw [← hi0, ← hj0] at hce
   have hi : orderOf (a ^ i) = p := by
@@ -230,7 +219,7 @@ theorem innerPlaneBalance_of_frames
         exact Subgroup.mem_centralizer_singleton_iff.1 (derivedCentralizer_le e hu'Q)
       exact (commute_of_mem_centralizer_twoFrames ψA ψB hA hB hcomm hcycA hcycB hAB hi hj huX hu'X
         hue hu'e).eq
-    exact not_isSolvable_of_isQuasisimple hlayE.1 (hN _ hQN hsol)
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hlayE.1 (hN _ hQN hsol)
   exact fixSub_eq_top_iff.1 (hC _ hXfix hnot)
 
 end Engine

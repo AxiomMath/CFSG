@@ -40,7 +40,7 @@ theorem e3zY_proved : Q3AM.VertexZLeafY := by
   have hne : z ≠ t := fun e => by
     have : IsUniqueInvolution J z := e ▸ hstd.ht
     exact hstd.hJ.2.1 (hnt K hstd.stand.mem J ⟨hstd.hJ.1, z, hstd.hz, this⟩)
-  have helem := T8T.isElemAbelian_closure_three hstd.hz.sq hstd.ht.sq hs.sq hzt hs.comm_z
+  have helem := ConnectedA2.isElemAbelian_closure_triple hstd.hz.sq hstd.ht.sq hs.sq hzt hs.comm_z
     hs.comm_t
   have hts : t ≠ s := fun e => hs.indep (e ▸ Subgroup.subset_closure (by simp))
   have hsz : s ≠ z := fun e => hs.indep (e ▸ Subgroup.subset_closure (by simp))

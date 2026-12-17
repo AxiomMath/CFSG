@@ -9,10 +9,6 @@ namespace CFSG.Certificates.Kernel.PkCV
 
 open Equiv Equiv.Perm CFSG.GH74.GLS.C3.Prop121
 
-theorem m7_ite_true (c : Prop) [Decidable c] (x : Bool) :
-    (if c then x else true) = (!decide c || x) := by
-  by_cases h : c <;> simp [h]
-
 theorem m7_beq (a b : CV 8) : Nat.beq a.1 b.1 = decide (a = b) := by
   rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff, Subtype.ext_iff]
 
@@ -23,7 +19,7 @@ theorem m7AllB_eq (A O E : List (CV 8)) :
     okAll7 (A.map ev) (O.map ev) (E.map ev) = m7AllB A O E := by
   unfold okAll7 okB7 okC7 m7AllB m7BB m7CB
   simp only [forceCL_eq, List.all_map, List.filter_map, Function.comp_def, ev_mul', ev_pow',
-    one_eq_ev, ev_eq_iff, m7_ite_true, ne_eq, decide_not, Bool.not_not, eq22C_eq, powOneC_eq,
+    one_eq_ev, ev_eq_iff, Bool.ite_true_right, ne_eq, decide_not, Bool.not_not, eq22C_eq, powOneC_eq,
     m7_beq, Bool.or_assoc]
 
 theorem m7E_eq (c : CV 8) :

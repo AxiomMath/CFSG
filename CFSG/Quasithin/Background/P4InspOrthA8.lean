@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.P4InspOrthPerm
 public import CFSG.Quasithin.Background.P3OrthoA8Main
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,25 +95,6 @@ theorem p4insporth_perm8Hom_mk (σ : Equiv.Perm (Fin 8)) (x : ↥(permCore 8)) :
     p4insporth_perm8Hom σ (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (p4insporth_permHom 8 σ x) := p4insporth_perm8Lin_mk σ x
 
-theorem p4insporth_exists_not_mem_four (a b c d : Fin 8) :
-    ∃ k : Fin 8, k ≠ a ∧ k ≠ b ∧ k ≠ c ∧ k ≠ d := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin 8)) ⊆ {a, b, c, d} := by
-    intro k _
-    by_cases ha : k = a
-    · simp [ha]
-    by_cases hb : k = b
-    · simp [hb]
-    by_cases hc : k = c
-    · simp [hc]
-    have := h k ha hb hc
-    simp [this]
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({a, b, c, d} : Finset (Fin 8)).card ≤ 4 := Finset.card_le_four
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  omega
-
 theorem p4insporth_perm8Hom_injective : Function.Injective p4insporth_perm8Hom := by
   rw [injective_iff_map_eq_one]
   intro σ hσ
@@ -123,13 +106,13 @@ theorem p4insporth_perm8Hom_injective : Function.Injective p4insporth_perm8Hom :
       ⟨p4insporth_pairVec i j, p4insporth_pairVec_mem i j⟩ ∈ p4insporth_L8 :=
     (Submodule.Quotient.eq _).1 h1
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 h2
-  rcases g12_eq_zero_or_one a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · rw [zero_smul] at ha
     have h3 := sub_eq_zero.1 ha.symm
     exact congrArg Subtype.val h3
   · exfalso
     rw [one_smul] at ha
-    obtain ⟨k, hki, hkj, hks1, hks2⟩ := p4insporth_exists_not_mem_four i j (σ i) (σ j)
+    obtain ⟨k, hki, hkj, hks1, hks2⟩ := exists_ne4 i j (σ i) (σ j)
     have h4 := congrFun (congrArg Subtype.val ha) k
     have h5 : p4insporth_pairVec i j k = 0 := by
       simp [p4insporth_pairVec, hki, hkj]
@@ -153,7 +136,7 @@ theorem p4insporth_ker8 (u : ↥(permCore 8)) :
     Submodule.mem_span_singleton]
   constructor
   · rintro ⟨a, rfl⟩
-    rcases g12_eq_zero_or_one a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · left
       simp
     · right

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.CentQLift
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.LieQHolds
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownComp
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
-
-private theorem solvable_of_card_pow_pow {P : Type*} [Group P] [Finite P] {p q a b : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card P = p ^ a * q ^ b) :
-    Group.IsSolvable P := by
-  have : Fintype P := Fintype.ofFinite P
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card, h])
 
 theorem solvable_of_card_dvd_168 {P : Type*} [Group P] [Finite P] (h : Nat.card P ∣ 168)
     (h84 : Nat.card P ≠ 84) (h168 : Nat.card P ≠ 168) : Group.IsSolvable P := by
@@ -32,22 +27,22 @@ theorem solvable_of_card_dvd_168 {P : Type*} [Group P] [Finite P] (h : Nat.card 
   · exact hsq (by rw [h1]; decide +kernel)
   · exact hsq (by rw [h1]; decide +kernel)
   · exact hsq (by rw [h1]; decide +kernel)
-  · exact solvable_of_card_pow_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 2) (b := 0)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) (a := 2) (b := 0)
       (by rw [h1]; norm_num)
   · exact hsq (by rw [h1]; decide +kernel)
   · exact hsq (by rw [h1]; decide +kernel)
-  · exact solvable_of_card_pow_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 3) (b := 0)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) (a := 3) (b := 0)
       (by rw [h1]; norm_num)
-  · exact solvable_of_card_pow_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 2) (b := 1)
-      (by rw [h1]; norm_num)
-  · exact hsq (by rw [h1]; decide +kernel)
-  · exact hsq (by rw [h1]; decide +kernel)
-  · exact solvable_of_card_pow_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 3) (b := 1)
-      (by rw [h1]; norm_num)
-  · exact solvable_of_card_pow_pow Nat.prime_two Nat.prime_seven (by norm_num) (a := 2) (b := 1)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) (a := 2) (b := 1)
       (by rw [h1]; norm_num)
   · exact hsq (by rw [h1]; decide +kernel)
-  · exact solvable_of_card_pow_pow Nat.prime_two Nat.prime_seven (by norm_num) (a := 3) (b := 1)
+  · exact hsq (by rw [h1]; decide +kernel)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) (a := 3) (b := 1)
+      (by rw [h1]; norm_num)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_seven (by norm_num) (a := 2) (b := 1)
+      (by rw [h1]; norm_num)
+  · exact hsq (by rw [h1]; decide +kernel)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_seven (by norm_num) (a := 3) (b := 1)
       (by rw [h1]; norm_num)
   · exact absurd h1 h84
   · exact absurd h1 h168
@@ -115,13 +110,13 @@ theorem seven_elt_centralizes {S : Type} [Group S] [Finite S] {R : Subgroup S} {
     ext r
     rw [pow_one, hpow, ha7]
     simp
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 7) (n := 1) hσ7
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 7) (n := 1) hσ7
   set H' : Subgroup ↥R := (Subgroup.centralizer ({a} : Set S)).subgroupOf R with hH'
-  have hmH : Nat.card ↥H' = σ.supportᶜ.card := by
+  have hmH : Nat.card ↥H' = σ.supportFinsetᶜ.card := by
     rw [← Nat.card_eq_finsetCard]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun r => ?_)
     simp only [hH', Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-      Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+      Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
     constructor
     · intro h
       exact Subtype.ext (by rw [hσapply, ← h]; simp [mul_assoc])
@@ -154,9 +149,6 @@ theorem seven_elt_centralizes {S : Type} [Group S] [Finite S] {R : Subgroup S} {
 section U33
 
 
-private theorem cq_lieIndexChar_eq (d : TauCeti.LieTypeIndex) : lieIndexChar d = d.characteristic := by
-  cases d <;> simp [lieIndexChar]
-
 private theorem cq_isChevIndexOfChar {d : TauCeti.LieTypeIndex} {q : ℕ} (h : d.characteristic = q) :
     IsChevIndexOfChar q d := by
   unfold IsChevIndexOfChar
@@ -165,18 +157,8 @@ private theorem cq_isChevIndexOfChar {d : TauCeti.LieTypeIndex} {q : ℕ} (h : d
     simpa using h
   · left
     simpa using h
-  · rw [cq_lieIndexChar_eq]
+  · rw [YS08.LieQ.lieIndexChar_eq_characteristic]
     exact h
-
-private theorem not_dvd_6048 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3) (hr7 : r ≠ 7) :
-    ¬ r ∣ 6048 := by
-  intro h
-  have h' : r ∣ 2 ^ 5 * 3 ^ 3 * 7 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hr).1 h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hr).1 h1 with h2 | h2
-    · exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h2))
-    · exact hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1 (hr.dvd_of_dvd_pow h2))
-  · exact hr7 ((Nat.prime_dvd_prime_iff_eq hr (by norm_num)).1 h1)
 
 theorem not_seven_dvd_card_cent_u33 {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     (hnc : ∃ a b : S, a * b ≠ b * a) (d : TauCeti.ValidLieTypeIndex) (hd : d.1.characteristic = 3)

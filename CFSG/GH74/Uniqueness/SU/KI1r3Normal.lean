@@ -5,7 +5,6 @@ public import CFSG.GH74.GLS.C3.Layer2.GenLemmas
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityQDickson
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.GH74.L5U5.ModelsBridge
 public import CFSG.GH74.Statements
@@ -25,11 +24,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_18_b
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -60,7 +61,7 @@ theorem Cfg.exists_E8_above {T : Sylow 2 H} {x : H} (h : Cfg H T x) {A : Subgrou
     intro e he u hu
     have := (Subgroup.mem_inf.mp (hEQ he)).1
     exact (Subgroup.mem_centralizer_iff.mp this u hu).symm
-  have hEU := SU1.IsElemAbelian.sup hEel hel hEcomm
+  have hEU := Open.IsElemAbelian.sup_of_commute hEel hel hEcomm
   refine ⟨E ⊔ A, le_sup_right, hEU, ?_⟩
   have h1 : Nat.card E ≤ Nat.card ↥(E ⊔ A) := Subgroup.card_le_of_le le_sup_left
   omega
@@ -69,7 +70,7 @@ theorem Cfg.normal_elemAb {T : Sylow 2 H} {x : H} (h : Cfg H T x) {A : Subgroup 
     (hA : Open.IsElemAbelian 2 A) (hne : A ≠ ⊥) :
     Nat.card A = 4 ∧ ∃ a ∈ A, x * a * x⁻¹ ≠ a := by
   have hxx := h.mul_self_x
-  obtain ⟨k, hk⟩ := SU1.IsElemAbelian.exists_card Nat.prime_two hA
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hA
   have hA2 : IsPGroup 2 A := by
     have := isElementaryAbelian_of_isElemAbelian hA
     exact IsElementaryAbelian.isPGroup 2 A
@@ -98,9 +99,9 @@ theorem Cfg.normal_elemAb {T : Sylow 2 H} {x : H} (h : Cfg H T x) {A : Subgroup 
     have : IsElementaryAbelian 2 A := isElementaryAbelian_of_isElemAbelian hA
     have hsq := CFSG.GH74.GLS.C3.Layer2.card_le_sq_card_fixed A hxN hx2
     have hCel : Open.IsElemAbelian 2 (A ⊓ centralizer ({x} : Set H)) :=
-      SU1.IsElemAbelian.mono inf_le_left hA
+      RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_left hA
     have hC4 : 4 ≤ Nat.card ↥(A ⊓ centralizer ({x} : Set H)) := by
-      obtain ⟨j, hj⟩ := SU1.IsElemAbelian.exists_card Nat.prime_two hCel
+      obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hCel
       by_contra hlt
       push Not at hlt
       have hj1 : j ≤ 1 := by

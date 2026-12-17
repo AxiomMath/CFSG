@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortGlueSwapBasic
 import CFSG.CGT.Stroth77.Arch76Lemma2Coord
 import CFSG.Quasithin.Background.RonanF57Unitary
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,7 +12,6 @@ namespace CFSG.StandardType.FrameRoute
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.StandardType.FrameRoute.GlueSwap
 open CFSG.CGT.Stroth77.Arch76 (pow_val_add)
-open CFSG.Quasithin.RonanF57 (unitaryFieldData_of_card)
 
 private lemma swp_diag_entry_eq {F : Type} [Field F] {m : ℕ} (hm : 3 ≤ m)
     (U V s : GL (Fin m) F) (e : Fin m → Fˣ) (cc : F) (i j : Fin m) (hij : i ≠ j)
@@ -20,22 +20,22 @@ private lemma swp_diag_entry_eq {F : Type} [Field F] {m : ℕ} (hm : 3 ≤ m)
       Matrix.scalar (Fin m) cc *
         ((U⁻¹ : Matrix (Fin m) (Fin m) F) * (V : Matrix (Fin m) (Fin m) F)))
     (hE : (U⁻¹ : Matrix (Fin m) (Fin m) F) * (V : Matrix (Fin m) (Fin m) F) =
-      TauCeti.diagGL e) :
+      Matrix.GeneralLinearGroup.diagonal e) :
     e i = e j := by
   have hW : ((s⁻¹ * (U⁻¹ * V) * s : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) =
-      TauCeti.diagGL (e ∘ Equiv.swap i j) := by
+      Matrix.GeneralLinearGroup.diagonal (e ∘ Equiv.swap i j) := by
     rw [hs, show ((TauCeti.permutationGL (k := F) (Equiv.swap i j)⁻¹)⁻¹) =
         TauCeti.permutationGL (k := F) (Equiv.swap i j) from by rw [← map_inv]; rfl,
       map_inv]
-    rw [show U⁻¹ * V = TauCeti.diagGL e from by
+    rw [show U⁻¹ * V = Matrix.GeneralLinearGroup.diagonal e from by
       apply Units.ext
       simpa [Units.val_mul, Units.val_inv_eq_inv_val] using hE]
     have h := TauCeti.permutationGL_mul_diagGL_mul_inv (Equiv.swap i j) e
     rw [show (fun i_1 => e ((Equiv.swap i j)⁻¹ i_1)) = (e ∘ Equiv.swap i j) from by
       funext x; simp [Equiv.swap_inv]] at h
     exact congrArg (fun x : GL (Fin m) F => ((x : GL (Fin m) F) : Matrix (Fin m) (Fin m) F)) h
-  have hentry : TauCeti.diagGL (e ∘ Equiv.swap i j) =
-      Matrix.scalar (Fin m) cc * TauCeti.diagGL e := by
+  have hentry : Matrix.GeneralLinearGroup.diagonal (e ∘ Equiv.swap i j) =
+      Matrix.scalar (Fin m) cc * Matrix.GeneralLinearGroup.diagonal e := by
     rw [← hW, hscalar, hE]
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card
     (s := ({i, j} : Finset (Fin m))) (t := Finset.univ)
@@ -44,13 +44,13 @@ private lemma swp_diag_entry_eq {F : Type} [Field F] {m : ℕ} (hm : 3 ≤ m)
   have hkfix : Equiv.swap i j k = k := Equiv.swap_apply_of_ne_of_ne hk.1 hk.2
   have hkentry : e (Equiv.swap i j k) = cc * e k := by
     have h := congrFun (congrFun hentry k) k
-    simpa [TauCeti.diagGL_coe, Matrix.scalar, Matrix.diagonal_mul, hkfix] using h
+    simpa [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.scalar, Matrix.diagonal_mul, hkfix] using h
   have hc1 : cc = 1 := by
     rw [hkfix] at hkentry
     exact (mul_right_cancel₀ (Units.ne_zero (e k))) (by simpa using hkentry.symm)
   have hi : e (Equiv.swap i j i) = cc * e i := by
     have h := congrFun (congrFun hentry i) i
-    simpa [TauCeti.diagGL_coe, Matrix.scalar, Matrix.diagonal_mul] using h
+    simpa [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.scalar, Matrix.diagonal_mul] using h
   rw [Equiv.swap_apply_left, hc1, one_mul] at hi
   exact Units.ext hi.symm
 
@@ -61,13 +61,13 @@ private lemma swp_entry_scalar {G : Type} [Group G] {Bs : Subgroup G}
       ((g : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) = Matrix.diagonal fun _ => c)
     {ζ : Fˣ} (hζ : orderOf ζ = 3) {u : G → Fin m → ZMod 3}
     (hw : ∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-      (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+      (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
       ((φ s' : ↥L) : G) = b⁻¹ * φ s * b)
     (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0)
     {b b' : G} (hb : b ∈ Bs) (hb' : b' ∈ Bs) {P tb tb' s : ↥(unitarySU 2 1 F m)}
-    (htb : (tb : GL (Fin m) F) = TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b))
-    (htb' : (tb' : GL (Fin m) F) = TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b'))
+    (htb : (tb : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b))
+    (htb' : (tb' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b'))
     (hbb' : b' = ((φ P : ↥L) : G) * b * ((φ P : ↥L) : G)⁻¹)
     (U V : GL (Fin m) F) (hU : (tb' : GL (Fin m) F) = U)
     (hV : (P * tb * P⁻¹ : GL (Fin m) F) = V) :
@@ -124,27 +124,27 @@ private lemma swp_entry_eq {G : Type} [Group G] {Bs : Subgroup G}
       ((g : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) = Matrix.diagonal fun _ => c)
     {ζ : Fˣ} (hζ : orderOf ζ = 3) {u : G → Fin m → ZMod 3}
     (hw : ∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-      (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+      (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
       ((φ s' : ↥L) : G) = b⁻¹ * φ s * b)
     (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0)
     {a c : Fin m} {b b' : G} (hb : b ∈ Bs) (hb' : b' ∈ Bs)
-    (hbb' : b' = ((φ (CFSG.SeitzReduction.UnitaryPilot.permSU (unitaryFieldData_of_card hF)
+    (hbb' : b' = ((φ (CFSG.SeitzReduction.UnitaryPilot.permSU (QTwo.qTwoNGB_ufd hF)
       (Equiv.swap a c)) : ↥L) : G) * b *
-      (((φ (CFSG.SeitzReduction.UnitaryPilot.permSU (unitaryFieldData_of_card hF)
+      (((φ (CFSG.SeitzReduction.UnitaryPilot.permSU (QTwo.qTwoNGB_ufd hF)
       (Equiv.swap a c)) : ↥L) : G))⁻¹)
     {i j : Fin m} (hij : i ≠ j) :
     (correctedDiag hdet (ζ := ζ) b' i)⁻¹ * correctedDiag hdet (ζ := ζ) b (Equiv.swap a c i) =
       (correctedDiag hdet (ζ := ζ) b' j)⁻¹ * correctedDiag hdet (ζ := ζ) b (Equiv.swap a c j ) := by
   classical
-  let hU := unitaryFieldData_of_card hF
+  let hU := QTwo.qTwoNGB_ufd hF
   let P : ↥(unitarySU 2 1 F m) := CFSG.SeitzReduction.UnitaryPilot.permSU hU (Equiv.swap a c)
   let g : G := ((φ P : ↥L) : G)
   let tb : ↥(unitarySU 2 1 F m) := correctedDiagSU hF hζ hdet b hb
   let tb' : ↥(unitarySU 2 1 F m) := correctedDiagSU hF hζ hdet b' hb'
   let s : ↥(unitarySU 2 1 F m) := CFSG.SeitzReduction.UnitaryPilot.permSU hU (Equiv.swap i j)
-  let U : GL (Fin m) F := TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b')
-  let V : GL (Fin m) F := TauCeti.diagGL (fun t => correctedDiag hdet (ζ := ζ) b (Equiv.swap a c t))
+  let U : GL (Fin m) F := Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b')
+  let V : GL (Fin m) F := Matrix.GeneralLinearGroup.diagonal (fun t => correctedDiag hdet (ζ := ζ) b (Equiv.swap a c t))
   let e : Fin m → Fˣ := fun t => (correctedDiag hdet (ζ := ζ) b' t)⁻¹ *
     correctedDiag hdet (ζ := ζ) b (Equiv.swap a c t)
   have hV : (P * tb * P⁻¹ : GL (Fin m) F) = V := by
@@ -153,7 +153,7 @@ private lemma swp_entry_eq {G : Type} [Group G] {Bs : Subgroup G}
       ((correctedDiagSU hF hζ hdet b hb : ↥(unitarySU 2 1 F m)) : GL (Fin m) F) *
       (CFSG.SeitzReduction.UnitaryPilot.permSU hU (Equiv.swap a c) : GL (Fin m) F)⁻¹ = _
     rw [show ((correctedDiagSU hF hζ hdet b hb : ↥(unitarySU 2 1 F m)) : GL (Fin m) F) =
-        TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b) from rfl,
+        Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b) from rfl,
       permSU_conj_diagGL hU (Equiv.swap a c) (correctedDiag hdet (ζ := ζ) b)]
     rfl
   obtain ⟨cc, hc⟩ := swp_entry_scalar hF hφker hζ hw hdet hb hb' rfl
@@ -161,13 +161,13 @@ private lemma swp_entry_eq {G : Type} [Group G] {Bs : Subgroup G}
   have hscalar := conj_scalar_eq U V (s : GL (Fin m) F) cc
     (by simpa [Matrix.scalar_apply] using hc)
   have hE : (U⁻¹ : Matrix (Fin m) (Fin m) F) * (V : Matrix (Fin m) (Fin m) F) =
-      TauCeti.diagGL e := by
-    have hEgl : U⁻¹ * V = TauCeti.diagGL e := by
+      Matrix.GeneralLinearGroup.diagonal e := by
+    have hEgl : U⁻¹ * V = Matrix.GeneralLinearGroup.diagonal e := by
       dsimp [U, V, e]
-      rw [show (TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b'))⁻¹ =
-          TauCeti.diagGL (fun t => (correctedDiag hdet (ζ := ζ) b' t)⁻¹) from (map_inv _ _).symm,
+      rw [show (Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b'))⁻¹ =
+          Matrix.GeneralLinearGroup.diagonal (fun t => (correctedDiag hdet (ζ := ζ) b' t)⁻¹) from (map_inv _ _).symm,
         ← map_mul]
-      exact congrArg TauCeti.diagGL (by funext t; simp [Pi.mul_apply])
+      exact congrArg Matrix.GeneralLinearGroup.diagonal (by funext t; simp [Pi.mul_apply])
     rw [← show ((U⁻¹ * V : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) =
       (U⁻¹ : Matrix (Fin m) (Fin m) F) * (V : Matrix (Fin m) (Fin m) F) from by
         simp [Units.val_mul], hEgl]
@@ -203,14 +203,14 @@ private lemma swp_mem_normalizer {G : Type} [Group G] {B Bs : Subgroup G} {x : G
     {φ : ↥(unitarySU 2 1 F m) →* ↥L} (hφs : Function.Surjective φ)
     {ζ : Fˣ} (hζ : orderOf ζ = 3) {u : G → Fin m → ZMod 3}
     (hw : ∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-      (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+      (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
       ((φ s' : ↥L) : G) = b⁻¹ * φ s * b)
     (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0) {a c : Fin m} :
-    ((φ (CFSG.SeitzReduction.UnitaryPilot.permSU (unitaryFieldData_of_card hF)
+    ((φ (CFSG.SeitzReduction.UnitaryPilot.permSU (QTwo.qTwoNGB_ufd hF)
       (Equiv.swap a c)) : ↥L) : G) ∈ Subgroup.normalizer (Bs : Set G) := by
   let P : ↥(unitarySU 2 1 F m) := CFSG.SeitzReduction.UnitaryPilot.permSU
-    (unitaryFieldData_of_card hF) (Equiv.swap a c)
+    (QTwo.qTwoNGB_ufd hF) (Equiv.swap a c)
   let g : G := ((φ P : ↥L) : G)
   have hcomm : Commute g x := by
     have h := Subgroup.mem_centralizer_iff.mp (hLx (φ P).2) x (by simp)
@@ -218,7 +218,7 @@ private lemma swp_mem_normalizer {G : Type} [Group G] {B Bs : Subgroup G} {x : G
     exact h.symm
   have hg : g ^ 2 = 1 := by
     have hsq : P * P = 1 :=
-      permSU_swap_mul_self (unitaryFieldData_of_card hF) (a := a) (c := c)
+      permSU_swap_mul_self (QTwo.qTwoNGB_ufd hF) (a := a) (c := c)
     calc g ^ 2 = (((φ P : ↥L) : G) * ((φ P : ↥L) : G)) := by rw [pow_two]
       _ = ((φ (P * P) : ↥L) : G) := by rw [← Subgroup.coe_mul, ← map_mul]
       _ = 1 := by rw [hsq, map_one]; rfl
@@ -227,14 +227,14 @@ private lemma swp_mem_normalizer {G : Type} [Group G] {B Bs : Subgroup G} {x : G
     obtain ⟨j, hj⟩ := exists_zpow_mul_diag hBs hxBs hker hF hφs hζ hw hdet hb
     let t : ↥(unitarySU 2 1 F m) := correctedDiagSU hF hζ hdet b hb
     let u' : ↥(unitarySU 2 1 F m) := P * t * P⁻¹
-    have hu' : ((u' : GL (Fin m) F) = TauCeti.diagGL
+    have hu' : ((u' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal
         (fun i => correctedDiag hdet (ζ := ζ) b (Equiv.swap a c i))) := by
       dsimp only [u', t]
       show (P : GL (Fin m) F) * ((correctedDiagSU hF hζ hdet b hb : ↥(unitarySU 2 1 F m)) :
         GL (Fin m) F) * (P : GL (Fin m) F)⁻¹ = _
       rw [show ((correctedDiagSU hF hζ hdet b hb : ↥(unitarySU 2 1 F m)) : GL (Fin m) F) =
-          TauCeti.diagGL (correctedDiag hdet (ζ := ζ) b) from rfl,
-        permSU_conj_diagGL (unitaryFieldData_of_card hF) (Equiv.swap a c)
+          Matrix.GeneralLinearGroup.diagonal (correctedDiag hdet (ζ := ζ) b) from rfl,
+        permSU_conj_diagGL (QTwo.qTwoNGB_ufd hF) (Equiv.swap a c)
           (correctedDiag hdet (ζ := ζ) b)]
       rfl
     have hu'_mem : ((φ u' : ↥L) : G) ∈ Bs :=
@@ -268,8 +268,8 @@ theorem exists_swap_of_unitaryModel {G : Type} [Group G] [Finite G] {B Bs : Subg
       ((g : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) = Matrix.diagonal fun _ => c)
     {ζ : Fˣ} (hζ : orderOf ζ = 3) {u : G → Fin m → ZMod 3}
     (hw : ∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-      (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+      (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
       ((φ s' : ↥L) : G) = b⁻¹ * φ s * b)
     (hdet : ¬ 3 ∣ m ∨ ∀ b ∈ Bs, ∑ i, u b i = 0)
     {a c : Fin m} (_hac : a ≠ c) :
@@ -277,11 +277,11 @@ theorem exists_swap_of_unitaryModel {G : Type} [Group G] [Finite G] {B Bs : Subg
       ∀ b ∈ Bs, ∃ k : ZMod 3, ∀ i, u (g * b * g⁻¹) i = u b (Equiv.swap a c i) + k := by
   classical
   let P : ↥(unitarySU 2 1 F m) := CFSG.SeitzReduction.UnitaryPilot.permSU
-    (unitaryFieldData_of_card hF) (Equiv.swap a c)
+    (QTwo.qTwoNGB_ufd hF) (Equiv.swap a c)
   let g : G := ((φ P : ↥L) : G)
   have hg2 : g ^ 2 = 1 := by
     have hsq : P * P = 1 :=
-      permSU_swap_mul_self (unitaryFieldData_of_card hF) (a := a) (c := c)
+      permSU_swap_mul_self (QTwo.qTwoNGB_ufd hF) (a := a) (c := c)
     calc g ^ 2 = (((φ P : ↥L) : G) * ((φ P : ↥L) : G)) := by rw [pow_two]
       _ = ((φ (P * P) : ↥L) : G) := by rw [← Subgroup.coe_mul, ← map_mul]
       _ = 1 := by rw [hsq, map_one]; rfl

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSpJoinReflTypeD
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthWeylOrd
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcWeyl
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrWeylA
+import CFSG.Shared.LieType.Universal.Spin.Roots.TypeD
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -17,30 +19,6 @@ private abbrev ct_od2_Rep (m : ℕ)
     (π : Equiv.Perm (Fin (m + 1))) (s : Fin (m + 1) → ℤ) : Prop :=
   ∀ v, toStdD (m + 1) (weylAction (isFiniteType_cartanD (m + 1)) w v) =
     fun c => s c * toStdD (m + 1) v (π c)
-
-private theorem ct_od2_coxeterMatrixD_eq (r : ℕ) :
-    ggCoxeterMatrixD r = coxeterMatrix (isFiniteType_cartanD r) := by
-  ext i j
-  rw [ggCoxeterMatrixD_apply, ← cartanD_eq r]
-  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
-  by_cases hij : i = j
-  · subst hij
-    rw [ite_eq_left rfl]
-    simp [cartanD, TauCeti.coxeterOrder_four]
-  · rw [ite_eq_right hij]
-    have hsymm : cartanD r j i = cartanD r i j := by
-      rw [cartanD_eq]
-      exact (CartanMatrix.D_isSymm r).apply i j
-    rw [hsymm]
-    have h01 : cartanD r i j = -1 ∨ cartanD r i j = 0 := by
-      rw [cartanD_eq]
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
-      split_ifs <;> omega
-    rcases h01 with h | h
-    · rw [h]
-      simp [TauCeti.coxeterOrder_one]
-    · rw [h]
-      simp [TauCeti.coxeterOrder_zero]
 
 private theorem ct_od2_rep_mul (m : ℕ)
     {w₁ w₂ : (coxeterMatrix (isFiniteType_cartanD (m + 1))).Group}
@@ -247,7 +225,7 @@ private theorem ct_od2_realizes_pure_sign (m : ℕ) (hm : 1 ≤ m) (t : Fin (m +
     rw [htS]
     intro v
     simp [hS]
-  · have hne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hS
+  · have hne : S.Nonempty := Finset.ne_empty_iff_nonempty.mp hS
     have hpos : 0 < S.card := Finset.card_pos.mpr hne
     obtain ⟨b, hbS⟩ := hne
     set T : Finset (Fin (m + 1)) := S.erase b with hTdef
@@ -481,8 +459,8 @@ theorem card_coxeterD_eq (n : ℕ) (hn : 4 ≤ n) :
   have hupper : Nat.card (ggCoxeterMatrixD (m + 1)).Group ≤
       2 ^ m * (m + 1).factorial := by
     simpa using CFSG.StandardType.SpJoinRefl.card_coxeterD_le (m + 1) (by omega)
-  rw [ct_od2_coxeterMatrixD_eq] at hupper
-  rw [ct_od2_coxeterMatrixD_eq]
+  rw [pnd_coxeterMatrixD_eq] at hupper
+  rw [pnd_coxeterMatrixD_eq]
   classical
   let X := Equiv.Perm (Fin (m + 1)) × (Fin m → Bool)
   have hcardX : Nat.card X = 2 ^ m * (m + 1).factorial := by
@@ -593,66 +571,6 @@ private theorem ct_od2_two_pow_fact_ne_twelve (k : ℕ) (hk : 2 ≤ k) :
     norm_num at hbig
     omega
 
-private theorem ct_od2_card_coxeterE6 :
-    Nat.card (CoxeterMatrix.E₆).Group = 51840 := by
-  have hC : GGIntCartan CoxeterMatrix.E₆ (CFSG.Blueprint.Chevalley.Tag.cartan .E6) := by
-    refine ⟨by decide, fun i j hij => ?_⟩
-    fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
-  have hM : CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) = CoxeterMatrix.E₆ :=
-    coxeterMatrix_eq_of_ggIntCartan (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) hC
-  have h : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E6) = 51840 :=
-    CFSG.StandardType.NoOffExc.card_weyl_E6
-  change Nat.card ((CFSG.LieType.RootSystem.coxeterMatrix
-    (CFSG.LieType.Chevalley.isFiniteType_cartan .E6)).Group) = 51840 at h
-  rw [hM] at h
-  exact h
-
-private theorem ct_od2_card_coxeterE7 :
-    Nat.card (CoxeterMatrix.E₇).Group = 2903040 := by
-  have hC : GGIntCartan CoxeterMatrix.E₇ (CFSG.Blueprint.Chevalley.Tag.cartan .E7) := by
-    refine ⟨by decide, fun i j hij => ?_⟩
-    fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
-  have hM : CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E7) = CoxeterMatrix.E₇ :=
-    coxeterMatrix_eq_of_ggIntCartan (CFSG.LieType.Chevalley.isFiniteType_cartan .E7) hC
-  have h : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E7) = 2903040 :=
-    CFSG.StandardType.NoOffExc.card_weyl_E7
-  change Nat.card ((CFSG.LieType.RootSystem.coxeterMatrix
-    (CFSG.LieType.Chevalley.isFiniteType_cartan .E7)).Group) = 2903040 at h
-  rw [hM] at h
-  exact h
-
-private theorem ct_od2_card_coxeterE8 :
-    Nat.card (CoxeterMatrix.E₈).Group = 696729600 := by
-  have hC : GGIntCartan CoxeterMatrix.E₈ (CFSG.Blueprint.Chevalley.Tag.cartan .E8) := by
-    refine ⟨by decide, fun i j hij => ?_⟩
-    fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
-  have hM : CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E8) = CoxeterMatrix.E₈ :=
-    coxeterMatrix_eq_of_ggIntCartan (CFSG.LieType.Chevalley.isFiniteType_cartan .E8) hC
-  have h : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E8) = 696729600 :=
-    CFSG.StandardType.NoOffExc.card_weyl_E8
-  change Nat.card ((CFSG.LieType.RootSystem.coxeterMatrix
-    (CFSG.LieType.Chevalley.isFiniteType_cartan .E8)).Group) = 696729600 at h
-  rw [hM] at h
-  exact h
-
-private theorem ct_od2_card_coxeterF4 :
-    Nat.card (CoxeterMatrix.F₄).Group = 1152 := by
-  have hC : GGIntCartan CoxeterMatrix.F₄ (CFSG.Blueprint.Chevalley.Tag.cartan .F4) := by
-    refine ⟨by decide, fun i j hij => ?_⟩
-    fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
-  have hM : CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) = CoxeterMatrix.F₄ :=
-    coxeterMatrix_eq_of_ggIntCartan (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) hC
-  have h : Nat.card (CFSG.LieType.Chevalley.WeylGroup .F4) = 1152 :=
-    CFSG.Monster.B.Geometry.card_f4WeylGroup
-  change Nat.card ((CFSG.LieType.RootSystem.coxeterMatrix
-    (CFSG.LieType.Chevalley.isFiniteType_cartan .F4)).Group) = 1152 at h
-  rw [hM] at h
-  exact h
-
 theorem card_ne_twelve_of_weyl
     {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)}
     (h : GGWeylReflectionGroup p A) (hG2 : ¬ GGWeylOfType p CoxeterMatrix.G₂ A) : Nat.card ↥A ≠ 12 := by
@@ -698,7 +616,7 @@ theorem card_ne_twelve_of_weyl
     norm_num at h12
   · obtain ⟨e, -⟩ := hT
     have hcard : Nat.card ↥A = 1152 := by
-      rw [← Nat.card_congr e.toEquiv, ct_od2_card_coxeterF4]
+      rw [← Nat.card_congr e.toEquiv, ct_oj_card_coxeterF4]
     rw [hcard] at h12
     norm_num at h12
   · exact absurd hT hG2

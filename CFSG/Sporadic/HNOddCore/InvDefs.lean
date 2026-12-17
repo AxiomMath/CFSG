@@ -1,15 +1,14 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.ExtAction
-public import CFSG.Sporadic.HNOddCore.NatCheck
 public import CFSG.Sporadic.HN.Local.AltInvolutions
-public import Certificates.Certificate2087
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import Certificates.Kernel.Sporadic.OddCore.HN2087
+public import CFSG.Sporadic.HNOddCore.NatCheckInputs
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public noncomputable section
 
@@ -38,9 +37,9 @@ theorem sig6_mem : sig6 ∈ alternatingGroup (Fin 12) := by
   decide
 
 theorem cycleType_of_sq {σ : Perm (Fin 12)} (h : σ ^ 2 = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) : σ.cycleType = Multiset.replicate k 2 := by
-  have h1 := CFSG.Sporadic.HN.Local.involution_cycleType h
-  have h2 : σ.cycleType.sum = σ.support.card := Perm.sum_cycleType σ
+    (hk : σ.supportFinset.card = 2 * k) : σ.cycleType = Multiset.replicate k 2 := by
+  have h1 := cycleType_eq_replicate_two_of_sq_eq_one h
+  have h2 : σ.cycleType.sum = σ.supportFinset.card := Perm.sum_cycleType σ
   rw [h1] at h2
   simp only [Multiset.sum_replicate, smul_eq_mul] at h2
   rw [h1]
@@ -87,18 +86,12 @@ theorem nat_parts :
     InvData.c6Words.size = 10 ∧ InvData.a8Words.size = 6 ∧
     ∀ j < 6, natOK natStrongArr (pinvs 12 natStrongArr) InvData.a8Words[j]! (cyc45 (j + 6)) =
       true := by
-  have h := nat_cert
+  have h := CertificateChecks.KernelSpor.HN2087.natChecks_eq
   unfold natChecks natChecksS at h
   rw [← natStrongArr_eq] at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, fun j hj => allBelowN_spec h10 hj⟩
-
-theorem prep_of_peq_left {n : ℕ} {t u : Array ℕ} {g : Perm (Fin n)} (h : peq n t u = true)
-    (ht : PRep n t g) : PRep n u g := fun x => by
-  have := allBelowN_spec h x.2
-  rw [beq_iff_eq] at this
-  rw [← this, ht x]
 
 theorem natWord_of_natOK
     {w : List ℤ} {a : Array ℕ} {σ : Perm (Fin 12)} (ha : PRep 12 a σ)
@@ -124,10 +117,6 @@ theorem natAllOK_spec {W : Array (List ℤ)} {A : Array (List ℕ)}
   unfold natOK at hj'
   simp only [Bool.and_eq_true] at hj'
   exact ⟨hj'.1, prep_of_peq_left hj'.2 (prep_natWord hj'.1)⟩
-
-theorem thetaJ_hWordH
-    (w : List ℤ) : (thetaJ (hWordH w) : Perm (Fin 12)) = natWord w :=
-  thetaJ_hWord w
 
 @[expose] def t1R : RH := cR
 
@@ -157,14 +146,14 @@ theorem hWordH_t2 :
     hWordH InvData.t2Word = t2H := by
   apply thetaJ.injective
   apply Subtype.ext
-  rw [thetaJ_hWordH, thetaJ_t2H]
+  rw [CFSG.Sporadic.HNSchreier.thetaJ_hWord, thetaJ_t2H]
   exact natWord_of_natOK prep_sig2 nat_parts.1
 
 theorem hWordH_t4 :
     hWordH InvData.t4Word = t4H := by
   apply thetaJ.injective
   apply Subtype.ext
-  rw [thetaJ_hWordH, thetaJ_t4H]
+  rw [CFSG.Sporadic.HNSchreier.thetaJ_hWord, thetaJ_t4H]
   exact natWord_of_natOK prep_sig4 nat_parts.2.1
 
 theorem t2J_eq :

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29B7Aut
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -27,16 +29,6 @@ theorem exists_noncomm (ρ : Iabs →* H) (O : Subgroup Iabs) [O.Normal] (hker :
   rw [MonoidHom.mem_ker, map_mul, map_inv, map_mul, map_mul, hcomm i₁ i₂]
   group
 
-theorem exists_noncomm_of_isQuasisimple {Q : Type} [Group Q] (hQ : IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-
-theorem inv_eq_of_mul_self {d : H} (hd : d * d = 1) : d⁻¹ = d :=
-  inv_eq_of_mul_eq_one_right hd
-
 theorem mem_conjSub' {n x : H} {Q : Subgroup H} : x ∈ conjSub n Q ↔ n⁻¹ * x * n ∈ Q := by
   constructor
   · rintro ⟨a, ha, rfl⟩
@@ -57,7 +49,7 @@ theorem contra_vertical [Finite H] {M : Subgroup H} (hM : IsComponent M) {r : �
   have hperf : Group.IsPerfect ↥M := hM.1.1
   have hDN : D ≤ normalizer (M : Set H) := by
     intro d hd
-    have hdinv : d⁻¹ = d := inv_eq_of_mul_self (hD2 d hd)
+    have hdinv : d⁻¹ = d := CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self (hD2 d hd)
     have hN₂ : IsComponent (conjSub d M) := isComponent_conjSub hM d
     rcases distinct_components_commute hM hN₂ with heq | hbot
     · rw [Subgroup.mem_normalizer_iff]

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldExceptional
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerActor
 public import CFSG.RankThree.PartOne.KC.OrthogonalNoninnerPlaneWiring
 public import CFSG.RankThree.PartOne.KC.SymplecticOrthogonalNoninner
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -88,7 +89,7 @@ theorem noninner_plane_conclusion_of_model {T T₀ : Type*} [Group T] [Group T�
     intro hq3 t htH htp A' hA'le hA'p
     have hA'0 : A'.map φ.toMonoidHom ≤
         B.map φ.toMonoidHom ⊓ Subgroup.centralizer {φ t} := by
-      rw [← map_centralizer_singleton_mulEquiv φ t, ← Subgroup.map_inf _ _ _ φ.injective]
+      rw [← map_centralizer_singleton_eq φ t, ← Subgroup.map_inf _ _ _ φ.injective]
       exact Subgroup.map_mono hA'le
     have hA'0p : IsPGroup p ↥(A'.map φ.toMonoidHom) :=
       hA'p.of_equiv (A'.equivMapOfInjective φ.toMonoidHom φ.injective)
@@ -129,7 +130,7 @@ theorem symplectic_noninner_plane_local_core_product_odd_of_clause
     (fun A₀ hA₀el hA₀card hA₀H => by
       have := hA₀el
       have hcap := card_inf_inner_eq_prime O hr hp hp2 hcyc hA₀card hA₀H
-      obtain ⟨a₀, ha₀A, ha₀H⟩ := IsConcreteLE.not_le_iff_exists.mp hA₀H
+      obtain ⟨a₀, ha₀A, ha₀H⟩ := not_le_iff_exists_mem_notMem.mp hA₀H
       obtain ⟨hpf, -⟩ := noninner_element_data O hp hp2 ha₀A ha₀H
       exact ⟨hcap, hpf, hq2 hpf⟩)
     (fun B₀ A₀ hB₀ _ hA₀el hA₀card hA₀H a ha haH => by

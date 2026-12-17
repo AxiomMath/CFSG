@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614B1Lift
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.L62Situation
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L63Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ theorem l62_hasNormalPComplement_centralizer_of_rank (hT : T29.GL83I291Three)
   obtain ⟨L, hL⟩ :=
     Stroth.Bal3.exists_isComponentOf_of_not_hasPrimeConstraint Nat.prime_three hnc
   have huniq := P614B1.l62_unique_component hNC hQ h hB hL
-  have hO : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) := K2.qs_not_dvd_core
+  have hO : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) := GL83P3L28Red.not_dvd_core
   have hw1 : barMk X w ≠ 1 := by
     intro h1
     have hk : w ∈ primeComplementCore (G := X) 3 := (QuotientGroup.eq_one_iff w).mp h1
@@ -42,7 +43,7 @@ theorem l62_hasNormalPComplement_centralizer_of_rank (hT : T29.GL83I291Three)
     intro hdvd
     have h1 : Nat.card ↥(centralizer ({w} : Set X) ⊓ (barMk X).ker) ∣
         Nat.card ↥(primeComplementCore (G := X) 3) :=
-      Subgroup.card_dvd_of_le (inf_le_right.trans K2.qs_ker.le)
+      Subgroup.card_dvd_of_le (inf_le_right.trans K2.pa_ker.le)
     exact hO (hdvd.trans h1)
   have hcent : CFSG.Open.pRank 3 (centralizer ({barMk X w} : Set (Bar X))) = 2 := by
     rw [hCmap, K2.pRank_map_eq_of_coprime_ker (barMk X) Nat.prime_three hker, hrk]
@@ -108,19 +109,6 @@ theorem eq_one_of_conj_eq_inv {C : Type*} [Group C] (h : CFSG.HasNormalPCompleme
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem map_subtype_centralizer {M : Subgroup G} (w : ↥M) :
-    (centralizer ({w} : Set ↥M)).map M.subtype = M ⊓ centralizer ({(w : G)} : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    exact mem_inf.mpr ⟨c.2, mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hc))⟩
-  · intro hg
-    obtain ⟨hgM, hgw⟩ := mem_inf.mp hg
-    exact ⟨⟨g, hgM⟩, mem_centralizer_singleton_iff.mpr
-      (Subtype.ext (mem_centralizer_singleton_iff.mp hgw)), rfl⟩
-
 theorem centralizer_le_of_inverted (hT : T29.GL83I291Three) (hNC : T29.NoncyclicCentreRank)
     (hQ : KFactThreeComponentsQRank) {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     (hsit : Sit P M x z) (hnα : ¬ HasPrimeConstraint (G := M) 3) {w : G} (hwM : w ∈ M)
@@ -145,7 +133,7 @@ theorem centralizer_le_of_inverted (hT : T29.GL83I291Three) (hNC : T29.Noncyclic
     have hw' : orderOf w' = 3 := by rw [hw'def, Subgroup.orderOf_mk, hw]
     have hrk' : CFSG.Open.pRank 3 (centralizer ({w'} : Set ↥M)) = 2 := by
       rw [← CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.pRank_map_subtype (by norm_num),
-        map_subtype_centralizer, hrk]
+        GLTheoremA.H81.map_subtype_centralizer, hrk]
     have hnpc := l62_hasNormalPComplement_centralizer_of_rank hT hNC hQ hD hnα hw' hrk'
     have htC : (⟨t, htM⟩ : ↥M) ∈ centralizer ({w'} : Set ↥M) :=
       mem_centralizer_singleton_iff.mpr (Subtype.ext htw)

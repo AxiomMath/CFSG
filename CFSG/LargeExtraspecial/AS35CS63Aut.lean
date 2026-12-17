@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.AS35CS63Cases
 public import CFSG.LargeExtraspecial.S8CorBUniv
 public import CFSG.Timmesfeld.Final.Simple
 public import CFSG.LargeExtraspecial.AS35CS63Res
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -152,7 +153,7 @@ theorem smith57Input_of (hL3 : AutL32Input) (hA6 : AutA6Input) :
   have hH2 : IsPGroup 2 ((SmithConf.conjAut ζ).comp F.subtype).range :=
     hF2.of_surjective _ ((SmithConf.conjAut ζ).comp F.subtype).rangeRestrict_surjective
   refine ⟨fun hL => ?_, fun ⟨e⟩ => ?_⟩
-  · have hs : IsSimpleGroup (UZ ζ) := Timmesfeld.isSimpleGroup_of_lieModel hL
+  · have hs : IsSimpleGroup (UZ ζ) := Evidence.isSimpleGroup_of_lieModel hL
     have h := hL3 (UZ ζ) hL _ hH2
     rw [hC.card_map_conjAut hs] at h
     have := hC.hyp.width

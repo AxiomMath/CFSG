@@ -51,13 +51,6 @@ theorem deg_cases {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
   have h2 := neg_two_le_deg hβ
   omega
 
-theorem iform_nsmul_add_nsmul (i j : ℕ) (x y : Fin τ.rank → ℤ) :
-    iform (i • x + j • y) (i • x + j • y) =
-      (i : ℤ) ^ 2 * iform x x + 2 * i * j * iform x y + (j : ℤ) ^ 2 * iform y y := by
-  rw [← natCast_zsmul x i, ← natCast_zsmul y j]
-  simp only [iform_add_left, iform_add_right, iform_smul_left, iform_smul_right, iform_comm y x]
-  ring
-
 theorem exists_special_data {β : Fin τ.rank → ℤ} (hw : ∃ w : WeylGroup τ, β = w • highRoot τ)
     (hneg : β (iθ τ) = -1) :
     IsRoot τ β ∧ IsLongRoot τ β ∧ ∃ w' : WeylGroup τ, w' • highRoot τ = highRoot τ + β ∧
@@ -104,7 +97,7 @@ theorem commPairs_special {β : Fin τ.rank → ℤ} (_hβ : IsRoot τ β) (hlon
   · obtain ⟨hcand, hroot⟩ := mem_commPairs.1 hp
     obtain ⟨⟨h1, h1'⟩, h2, h2'⟩ := mem_commCandidates.1 hcand
     have hle := iform_self_le_highRoot hroot
-    rw [iform_nsmul_add_nsmul, haa, hab, hbb] at hle
+    rw [LieType.Steinberg.Adjoint.iform_nsmul_add_nsmul, haa, hab, hbb] at hle
     obtain ⟨a, b⟩ := p
     simp only at h1 h1' h2 h2' hle
     interval_cases a <;> interval_cases b <;>
@@ -168,18 +161,6 @@ theorem conjSub_canonicalRep_rootSubgroup (w : WeylGroup τ) {γ : Fin τ.rank �
       rootSubgroup τ K (w • γ) :=
   CFSG.RankThree.PartOne.KE.map_conj_rootSubgroup w hγ
 
-theorem exists_ne_zero_ne_one_of_three_le (h3 : 3 ≤ Nat.card K) : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  by_contra! h
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have hsurj : Function.Surjective fun b : Bool => if b then (1 : K) else 0 := by
-    intro s
-    by_cases hs : s = 0
-    · exact ⟨false, by simp [hs]⟩
-    · exact ⟨true, by simp [h s hs]⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  rw [show Nat.card Bool = 2 by simp] at hle
-  omega
-
 theorem commute_Uθ_conjSub_of_deg_zero {p : ModGL τ K} (hp : p ∈ Pθ τ K)
     {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (h0 : β (iθ τ) = 0) :
     ∀ x ∈ Uθ τ K, ∀ y ∈ conjSub p (rootSubgroup τ K β), x * y = y * x := by
@@ -206,7 +187,7 @@ theorem commute_Uθ_conjSub_of_deg_zero {p : ModGL τ K} (hp : p ∈ Pθ τ K)
 theorem exists_M_of_le_Qθ {X₁ X₂ H B : Subgroup (ModGL τ K)} (hco : TwCoords X₁ X₂)
     (hBH : B ≤ H) (hBQ : B ≤ Qθ τ K) (hBX : ¬ B ≤ X₁ ⊔ X₂) :
     ∃ m ∈ H, m ∈ Qθ τ K ∧ heisCoord τ K m ∉ VS (X₁ ⊔ X₂) := by
-  obtain ⟨b, hb, hbX⟩ := IsConcreteLE.not_le_iff_exists.1 hBX
+  obtain ⟨b, hb, hbX⟩ := not_le_iff_exists_mem_notMem.1 hBX
   exact ⟨b, hBH hb, hBQ hb, fun hS => hbX (hco.inj b (hBQ hb) hS)⟩
 
 theorem exists_mem_Rθ_of_mem_VS {X₁ X₂ : Subgroup (ModGL τ K)} (hb : TwBasic X₁ X₂)

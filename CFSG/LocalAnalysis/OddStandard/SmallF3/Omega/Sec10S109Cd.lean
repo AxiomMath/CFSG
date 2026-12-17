@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Cc
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Ca
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Comb5
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10TwoCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -45,10 +47,10 @@ theorem sec10C_exists_weight4_outer [Finite G] (hf : Asc82Facts10) (hb : Asc82Ba
   push Not at hcon
   have hB : secB S L ≤ CFSG.conjugate (L ⊔ centralizer (L : Set G)) g⁻¹ :=
     sec10C_B_le_of_weight4 hφ fun v hv hw => by
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa using hcon v hv hw
   have ht : t ∈ CFSG.conjugate (L ⊔ centralizer (L : Set G)) g⁻¹ := by
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have : g⁻¹ * t * g⁻¹⁻¹ = t * z := by rw [inv_inv]; exact hctx.swap
     rw [this]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right htC) (Subgroup.mem_sup_left hzL)
@@ -57,8 +59,8 @@ theorem sec10C_exists_weight4_outer [Finite G] (hf : Asc82Facts10) (hb : Asc82Ba
   have hrA2 : r ∈ secA2 t r K1 K2 :=
     Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers r))
   rw [← hconj] at hrA2
-  have h1 : g * r * g⁻¹ ∈ secA t S L := mem_conjugate_iff'.mp hrA2
-  have h2 := mem_conjugate_iff'.mp (hA h1)
+  have h1 : g * r * g⁻¹ ∈ secA t S L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hrA2
+  have h2 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (hA h1)
   have hrr : r * r = 1 := by
     have h := pow_orderOf_eq_one r
     rw [hr2] at h
@@ -80,13 +82,13 @@ theorem sec10C_A2_swap [Finite G] (hP5 : Asc82FactPockets5) (hb : Asc82Basic10) 
     have h := pow_orderOf_eq_one t
     rw [hctx.involution] at h
     simpa [pow_two] using h
-  have hQK : secQ K1 K2 ≤ K1 ⊔ K2 := twoCoreIn_le_self (K1 ⊔ K2)
+  have hQK : secQ K1 K2 ≤ K1 ⊔ K2 := twoCoreIn_le (K1 ⊔ K2)
   have hQS : secQ K1 K2 ≤ S := (sec10J_Q_le hP5 hb hctx).trans inf_le_left
   have hQL : secQ K1 K2 ≤ L := (sec10J_Q_le hP5 hb hctx).trans inf_le_right
   have hK2L : K2 ≤ L := hctx.pocket2.2.1.trans inf_le_left
   have hsup := sec10C_sup_normalizes hP5 hpsp hctx
   have htN2 : t ∈ normalizer (K2 : Set G) :=
-    sec10C_mem_normalizer_of_comm fun x hx =>
+    sixH_mem_normalizer_of_comm fun x hx =>
       Subgroup.mem_centralizer_iff.mp htC x (hK2L hx)
   have hSt : ∀ y ∈ S, y * t = t * y := fun y hy =>
     Subgroup.mem_centralizer_singleton_iff.mp (hctx.sylow.1 hy)
@@ -103,19 +105,19 @@ theorem sec10C_A2_swap [Finite G] (hP5 : Asc82FactPockets5) (hb : Asc82Basic10) 
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
     exact (Commute.zpow_right
       (show Commute c r from Subgroup.mem_centralizer_singleton_iff.mp hc.2) n).eq
-  obtain ⟨y, hy, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm1 ha
-  obtain ⟨c, hc, r', hr', rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm2 hy
+  obtain ⟨y, hy, k, hk, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm1 ha
+  obtain ⟨c, hc, r', hr', rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm2 hy
   have hcN1 : c ∈ normalizer (K1 : Set G) := (hsup (hQK hc.1)).1
   have hcL : c ∈ L := hQL hc.1
-  have hc1 : CFSG.conjugate K1 c = K1 := sec10C_conjugate_eq_of_normalizer hcN1
+  have hc1 : CFSG.conjugate K1 c = K1 := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hcN1
   have hcLC : c ∈ L ⊔ centralizer (L : Set G) := Subgroup.mem_sup_left hcL
   have htLC : t ∈ L ⊔ centralizer (L : Set G) := Subgroup.mem_sup_right htC
-  rcases sec10D_eq_one_or_of_mem_zpowers hr2 hr' with h1 | h1 <;>
-    rcases sec10D_eq_one_or_of_mem_zpowers ht2 hk with h2 | h2 <;> rw [h1, h2] at hout ⊢
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hr2 hr' with h1 | h1 <;>
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hk with h2 | h2 <;> rw [h1, h2] at hout ⊢
   · exact (hout (by simpa using hcLC)).elim
   · exact (hout (by simpa using Subgroup.mul_mem _ hcLC htLC)).elim
-  · rw [mul_one, ← sec10C_conjugate_mul, hc1, hrsw]
-  · rw [← sec10C_conjugate_mul, ← sec10C_conjugate_mul, hc1, hrsw,
-      sec10C_conjugate_eq_of_normalizer htN2]
+  · rw [mul_one, ← GF2Type.CenterFour.cj_conj_conj, hc1, hrsw]
+  · rw [← GF2Type.CenterFour.cj_conj_conj, ← GF2Type.CenterFour.cj_conj_conj, hc1, hrsw,
+      CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer htN2]
 
 end CFSG.OddStandard.SmallF3.Omega

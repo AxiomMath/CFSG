@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec85CommOdd
 public import CFSG.RankThree.GF2n.Stroth80.Sec79OmegaFixed
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_braid_pair (E : ElemMatrixIso Q X) (hQ : (polarBilin Q).Nondegene
   have hew₀ : polar Q u ((Q w' * t)⁻¹ • w') = 0 := by
     rw [polar_smul_right_eq, hew, mul_zero]
   have hQw₀ : Q ((Q w' * t)⁻¹ • w') ≠ 0 := by
-    rw [map_smul_eq_sq]
+    rw [ClassicalGroups.Orthogonal.map_smul_eq_sq]
     exact mul_ne_zero (pow_ne_zero 2 (inv_ne_zero hct)) hc
   have hgyL : eichlerG Q u ((Q w' * t)⁻¹ • w') ∈ Lom Q u := eichlerG_mem_Lom hew₀
   have hgbL : eichlerG Q u' w' ∈ Lom Q u' := eichlerG_mem_Lom hfw

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SubgroupLists.SymplecticReducible
 public import CFSG.RankThree.SubgroupLists.SchurCommutant
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -11,8 +12,8 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.K318
 
 open Subgroup Module
-open CFSG.RankThree.SubgroupLists (spForm IsIrreducibleOn orth mem_orth finrank_orth
-  spForm_mulVec gl_mulVec_mul gl_mulVec_inv_mulVec)
+open CFSG.RankThree.SubgroupLists (spForm IsIrreducibleOn orth mem_orth finrank_orth spForm_mulVec
+  gl_mulVec_mul)
 open scoped Matrix
 
 variable {q : ℕ} [Fact q.Prime] {σ : Type} [Fintype σ] [DecidableEq σ]
@@ -72,8 +73,8 @@ theorem eq_neg_one_of_commute {K : Type} [Field K] {P : Subgroup (GL σ K)}
       exact hw
     apply Units.ext
     rw [Units.val_one]
-    exact Matrix.toLin'.injective (LinearMap.ext fun v => by
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hfix, Matrix.one_mulVec])
+    exact Matrix.mulVecLin_injective (LinearMap.ext fun v => by
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hfix, Matrix.one_mulVec])
   · have hneg : ∀ v, (z : Matrix σ σ K) *ᵥ v = -v := by
       intro v
       have hv : v ∈ Vm := by
@@ -82,8 +83,8 @@ theorem eq_neg_one_of_commute {K : Type} [Field K] {P : Subgroup (GL σ K)}
       exact (hmem v).1 hv
     apply Units.ext
     rw [Units.val_neg, Units.val_one]
-    exact Matrix.toLin'.injective (LinearMap.ext fun v => by
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hneg, Matrix.neg_mulVec, Matrix.one_mulVec])
+    exact Matrix.mulVecLin_injective (LinearMap.ext fun v => by
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hneg, Matrix.neg_mulVec, Matrix.one_mulVec])
 
 theorem even_finrank_of_pow_eq_neg_one (hq2 : q ≠ 2) {h : GL σ (ZMod q)}
     (hh : h ^ (q ^ 2 / 2) = -1) {U : Submodule (ZMod q) (σ → ZMod q)}
@@ -103,7 +104,7 @@ theorem even_finrank_of_pow_eq_neg_one (hq2 : q ≠ 2) {h : GL σ (ZMod q)}
     exact Nat.mul_ne_zero (by omega) (by omega)
   let r : U →ₗ[ZMod q] U :=
     (Matrix.toLin' (h : Matrix σ σ (ZMod q))).restrict fun u hu => by
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hU u hu
   have hr1 : ∀ x : U, ((r x : U) : σ → ZMod q) = (h : Matrix σ σ (ZMod q)) *ᵥ (x : σ → ZMod q) :=
     fun _ => rfl
@@ -182,8 +183,8 @@ theorem exists_flag (hq2 : q ≠ 2) {F : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod q)
       exact (hmemW v).1 hvW f hf
     apply Units.ext
     rw [Units.val_one]
-    exact Matrix.toLin'.injective (LinearMap.ext fun v => by
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.one_mulVec, hfix])
+    exact Matrix.mulVecLin_injective (LinearMap.ext fun v => by
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.one_mulVec, hfix])
   have hW2 : finrank (ZMod q) W = 2 := by
     obtain ⟨k, hk⟩ := even_finrank_of_pow_eq_neg_one hq2 hh (hconj h hhF)
     have hpos : finrank (ZMod q) W ≠ 0 := fun h0 => hW0 (Submodule.finrank_eq_zero.1 h0)

@@ -164,7 +164,7 @@ theorem stAt_lt_steps {kS M : Nat} (hk : kS < 128) :
 theorem xPtsK_lt {BP nb t : Nat} (hbD : ∀ t < nb, pg w (mask w) BP t < nD) (hnD : nD ≤ n)
     (hnb : nb ≤ nD) (ht : t < nb + (n - nD)) : xPtsK w (mask w) BP nb nD t < n := by
   unfold xPtsK
-  rw [nIf_eq, blt_dec]
+  rw [KC.SlpM.chk_nIf, blt_dec]
   by_cases h : t < nb
   · simp only [h, decide_true, ↓reduceIte]
     exact Nat.lt_of_lt_of_le (hbD t h) hnD
@@ -185,7 +185,7 @@ theorem idn_of_xPtsK {BP nb g : Nat} (hsz : szOK n w = true) (hnD : nD ≤ n) (h
     rw [← e ⟨_, hb⟩]
     have hx : xPtsK w (mask w) BP nb nD t = pg w (mask w) BP t := by
       unfold xPtsK
-      rw [nIf_eq, blt_dec]
+      rw [KC.SlpM.chk_nIf, blt_dec]
       simp only [ht, decide_true, ↓reduceIte]
     have h2 := hfix t (by omega)
     rw [hx] at h2
@@ -198,7 +198,7 @@ theorem idn_of_xPtsK {BP nb g : Nat} (hsz : szOK n w = true) (hnD : nD ≤ n) (h
     · have hnot : ¬ (nb + (i - nD) < nb) := by omega
       have hx : xPtsK w (mask w) BP nb nD (nb + (i - nD)) = i := by
         unfold xPtsK
-        rw [nIf_eq, blt_dec]
+        rw [KC.SlpM.chk_nIf, blt_dec]
         simp only [hnot, decide_false, Bool.false_eq_true, ↓reduceIte]
         change nD - nb + (nb + (i - nD)) = i
         omega
@@ -224,7 +224,7 @@ theorem dp_letter_of_agree {kS kO nbD BPD : Nat} {PS PSI QS QSI : Nat → Nat}
     exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
   intro l hl
   unfold letterK
-  rw [nIf_eq, blt_dec]
+  rw [KC.SlpM.chk_nIf, blt_dec]
   by_cases h : l < kS
   · simp only [h, decide_true, ↓reduceIte]
     obtain ⟨h1, -⟩ := prep_PS hb hp h

@@ -60,52 +60,23 @@ theorem pcomp_fun_B : pcomp 4060 12 (mask 12) = pcompC 4060 12 (mask 12) :=
 theorem pg_fun_B : pg 12 (mask 12) = rdC 12 (mask 12) :=
   funext fun p => funext fun i => (CFSG.KS.PK.rdC_eq 12 p i).symm
 
-theorem strictB_eqB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem dblB_eq_C (q : Nat) : dblB q = dblBC q := by
   unfold dblB dblBC itemB
-  simp only [strictB_eqB]
+  simp only [CFSG.KS.PF.strictB_eqP]
   unfold CFSG.KC.B45P.RuSyl.dblC dblCB CFSG.KC.LQT.TC.wordP wordPB
     CFSG.KC.B45P.RuSyl.yP yPB CFSG.KC.B45P.RuSyl.cjP cjPB CFSG.KC.B45P.RuSyl.xP xPB
     CFSG.KC.PkPow.ppw ppwB
   rw [pcomp_fun_B, pg_fun_B]
 
-theorem allBlk_ofB {b : Nat} {f : Nat → Bool} :
-    ∀ {len : Nat}, (∀ l < len, f (Nat.add b l) = true) → allBlk b f len = true
-  | 0, _ => rfl
-  | len + 1, h => by
-    show bAnd(f (Nat.add b len), allBlk b f len) = true
-    rw [h len (by omega)]
-    exact allBlk_ofB fun l hl => h l (by omega)
-
 theorem allN12_of {f : Nat → Bool} (h : ∀ d < 12, f d = true) : allN 12 f = true := by
   show bAnd(allBlk 0 f 12, true) = true
-  rw [allBlk_ofB (fun l hl => by simpa using h l hl)]
-
-theorem all12 {P : Nat → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4) (h5 : P 5)
-    (h6 : P 6) (h7 : P 7) (h8 : P 8) (h9 : P 9) (h10 : P 10) (h11 : P 11) : ∀ d < 12, P d := by
-  intro d hd
-  match d, hd with
-  | 0, _ => exact h0
-  | 1, _ => exact h1
-  | 2, _ => exact h2
-  | 3, _ => exact h3
-  | 4, _ => exact h4
-  | 5, _ => exact h5
-  | 6, _ => exact h6
-  | 7, _ => exact h7
-  | 8, _ => exact h8
-  | 9, _ => exact h9
-  | 10, _ => exact h10
-  | 11, _ => exact h11
-
-theorem idK_okB : idK 4060 12 (mask 12) = true := by quickRfl
+  rw [CFSG.KS.Raw.allBlk_of (fun l hl => by simpa using h l hl)]
 
 theorem gensTc_okB : gensTc 4060 12 [A0, A1] [A0I, A1I] = true := by quickRfl
 
 theorem dblBC_of (q : Nat) (h : ∀ d < 12, itemB q d = true) : dblBC q = true := by
   unfold dblBC
-  rw [idK_okB, gensTc_okB]
+  rw [CertificateChecks.KernelSporSch.RuG.idOK, gensTc_okB]
   exact allN12_of h
 
 end CertificateChecks.KernelB45.C260394

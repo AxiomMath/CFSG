@@ -113,22 +113,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint TableB CFSG.Blueprint.Chevalley CFSG.LieT
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24
 
-private theorem ggTwE6BigA4A1_eq_twA_of_dict {lab : LargeEvenLabel} {r f : ℕ}
-    (ht : markTag lab = .PSU) (hc : markChar lab = 2) (hr : markRank lab = r + 1)
-    (hf : markDeg lab = f) (h3 : r ≠ 3) : lab = ⟨.twA, r, f⟩ := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> dsimp only [markTag, markRank, markChar, markDeg] at ht hc hr hf
-  case twA =>
-    obtain rfl := Nat.add_right_cancel hr
-    subst hf
-    rfl
-  case twD =>
-    split_ifs at ht hr;
-      exact absurd (by omega) h3
-  case G2der => exact absurd hc (by decide)
-  case D => split_ifs at ht
-  all_goals exact absurd ht (by decide)
-
 theorem ggTwE6BigA4A1_holds :
     GGTwE6BigA4A1 := by
   intro K _ _ σ hK hσ h hh1 hh3 hdim J hJ
@@ -159,7 +143,7 @@ theorem ggTwE6BigA4A1_holds :
       ↥(rationalComponent D.S.ρ D.S.Γ (rootCharHom D.a) i)
       fun lab' _ _ _ _ _ => lab' = ⟨.twA, 4, 1⟩ :=
     largeEvenMarking_mono
-      (fun lab R _ I F θ h => ggTwE6BigA4A1_eq_twA_of_dict (r := 4) (f := 1)
+      (fun lab R _ I F θ h => SCFourCover.eq_twA_of_dict (r := 4) (f := 1)
         h.1 h.2.2.1 h.2.1 h.2.2.2 (by decide))
       (largeEvenMarking_of_lieModel_centerQuot (Group.isPerfect_def.mp hqs.1) hlie)
   exact largeEvenMarking_of_mulEquiv eJ hmark

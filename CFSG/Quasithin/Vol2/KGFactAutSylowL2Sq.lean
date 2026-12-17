@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalStrong
 public import CFSG.Walter.PSL2Facts.Odd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -45,7 +46,7 @@ theorem dihedral_normalizer_sylow_le {m : ℕ} [NeZero m] (P : Sylow 2 (Dihedral
       | sr j => exact absurd ⟨j, hx⟩ hne
     have h1 := Subgroup.card_dvd_of_le hle
     rw [Nat.card_zpowers, orderOf_r_one, P.card_eq_multiplicity, DihedralGroup.nat_card,
-      Nat.factorization_mul two_ne_zero (NeZero.ne m), Finsupp.add_apply,
+      Nat.factorization_mul two_ne_zero (NeZero.ne m), add_apply,
       Nat.Prime.factorization_self Nat.prime_two, add_comm] at h1
     exact Nat.pow_succ_factorization_not_dvd (NeZero.ne m) Nat.prime_two h1
   have hrot : ∀ k : ZMod m, r k ∈ Subgroup.normalizer (P : Set (DihedralGroup m)) → r k ∈ P := by
@@ -136,7 +137,7 @@ theorem psl2_normalizer_sylow_le {K : Type} [Field K] [Finite K]
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
   have hZ : Nat.card (Subgroup.center ↥P) = 2 :=
     (Nat.card_congr (Subgroup.centerCongr eS).toEquiv).trans
-      (CFSG.Walter.card_center_dihedralGroup h4 (Nat.even_pow.mpr ⟨even_two, by omega⟩))
+      (card_center_dihedral h4 (Nat.even_pow.mpr ⟨even_two, by omega⟩))
   obtain ⟨y, hy1, hyu⟩ := (Nat.card_eq_two_iff' (1 : Subgroup.center ↥P)).mp hZ
   set u : PSL2 K := (((y : ↥P)) : PSL2 K) with hu
   have hu1 : u ≠ 1 := fun h => hy1 (Subtype.ext (Subtype.ext h))
@@ -297,7 +298,7 @@ theorem factL2pSylowFour_holds : FactL2pSylowFour := by
     omega
   have hv : (2 ^ a * S.index).factorization 2 = (4 * w).factorization 2 := by rw [hmul]
   rw [Nat.factorization_mul (by positivity) hidx0, Nat.factorization_mul (by norm_num) hw0,
-    Finsupp.add_apply, Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+    add_apply, add_apply, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hi,
     Nat.factorization_eq_zero_of_not_dvd (by omega : ¬ 2 ∣ w),
     show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.OmegaPlusKb
 public import CFSG.CGT.PushingUpLit.CGT6.OmegaPlusNatSL
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,26 +13,6 @@ open CFSG CFSG.Quasithin CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.CGT6
   CFSG.CGT.PushingUpLit.BHS6
 open scoped commutatorElement
 
-theorem isSubnormal_subgroupOf_map {A B : Type*} [Group A] [Group B] (f : A →* B)
-    {H K : Subgroup A} (hHK : H ≤ K) (h : (H.subgroupOf K).IsSubnormal) :
-    ((H.map f).subgroupOf (K.map f)).IsSubnormal := by
-  have hψ : Function.Surjective (f.subgroupMap K) := f.subgroupMap_surjective K
-  have h' := Subgroup.IsSubnormal.map hψ h
-  have heq : (H.subgroupOf K).map (f.subgroupMap K) = (H.map f).subgroupOf (K.map f) := by
-    ext ⟨y, hy⟩
-    constructor
-    · rintro ⟨z, hz, hzy⟩
-      have : (f z : B) = y := congrArg Subtype.val hzy
-      exact ⟨z, hz, this⟩
-    · intro hyH
-      obtain ⟨x, hx, hxy⟩ := hyH
-      exact ⟨⟨x, hHK hx⟩, hx, Subtype.ext hxy⟩
-  rwa [heq] at h'
-
-
-theorem kgroup_of_surjective {A B : Type} [Group A] [Group B] (hA : CFSG.IsKGroup A) (f : A →* B)
-    (hf : Function.Surjective f) : CFSG.IsKGroup B :=
-  hA.of_surjective f hf
 
 
 variable {V : Type} [CommGroup V]
@@ -57,7 +39,7 @@ theorem natSL_eq_of_ne_bot {X : Subgroup (MulAut V)} {P : Subgroup V} {n : ℕ}
     have h3 : u = 1 := congrArg (fun y : ↥P => (y : V)) h2
     rw [h3]
     exact A.one_mem
-  · obtain ⟨g, hg⟩ := Glue.exists_sl2_mulVec_eq_of_ne_zero hv₀ hv
+  · obtain ⟨g, hg⟩ := exists_SL_mulVec_eq hv₀ hv
     have hxU : ((θ.symm g : ↥X) : MulAut V) (a₀ : V) ∈ P :=
       hinv _ (θ.symm g).2 _ ha₀U
     have h1 : β ⟨((θ.symm g : ↥X) : MulAut V) (a₀ : V), hxU⟩ = β ⟨u, hu⟩ := by
@@ -192,8 +174,8 @@ theorem ginv_cent (G : Subgroup (MulAut V)) (b : MulAut V) :
     GInv (G ⊓ Subgroup.centralizer ({b} : Set (MulAut V))) (fixV (Subgroup.zpowers b)) := by
   intro g hg w hw
   have hbg : b * g = g * b := Subgroup.mem_centralizer_iff.mp hg.2 b rfl
-  apply Quasithin.mem_fixV_zpowers_iff.mpr
-  have h1 : b w = w := Quasithin.mem_fixV_zpowers_iff.mp hw
+  apply Quasithin.mem_fixV_zpowers_iff_apply.mpr
+  have h1 : b w = w := Quasithin.mem_fixV_zpowers_iff_apply.mp hw
   have h2 := congrArg (fun z : MulAut V => z w) hbg
   simp only [MulAut.mul_apply] at h2
   rw [h2, h1]
@@ -208,12 +190,6 @@ theorem mem_ker_cent (g : ↥(G ⊓ Subgroup.centralizer ({b} : Set (MulAut V)))
     exact this.symm
   exact ⟨fun hf => ⟨⟨g.2.1, hgb⟩, hf⟩, fun hf => hf.2⟩
 
-
-omit [Finite V] in
-theorem commutator_subgroupOf_perfect {N Y : Subgroup (MulAut V)} (hYN : Y ≤ N)
-    (hperf : ⁅Y, Y⁆ = Y) : ⁅Y.subgroupOf N, Y.subgroupOf N⁆ = Y.subgroupOf N := by
-  apply Subgroup.map_injective N.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hYN, hperf]
 
 omit [Finite V] in
 theorem barW_perfect {X D : Subgroup (MulAut V)} {W : Subgroup V} (h : GInv X W) (hDX : D ≤ X)
@@ -231,7 +207,7 @@ theorem card_xbar_lt {G : Subgroup (MulAut V)} {b : MulAut V} (hbG : b ∈ G) (h
   have hbk : (⟨b, hbX⟩ : ↥X) ∈ f.ker := by
     rw [mem_ker_resG]
     intro w hw
-    exact Quasithin.mem_fixV_zpowers_iff.mp hw
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mp hw
   have hcard : Nat.card ↥f.range * Nat.card ↥f.ker = Nat.card ↥X := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
@@ -248,7 +224,7 @@ omit [Finite V] in
 theorem isKGroup_xbar {G : Subgroup (MulAut V)} {b : MulAut V} (hG : CFSG.IsKGroup ↥G) :
     CFSG.IsKGroup ↥(resG (G ⊓ Subgroup.centralizer ({b} : Set (MulAut V)))
       (fixV (Subgroup.zpowers b)) (ginv_cent G b)).range :=
-  kgroup_of_surjective (isKGroup_of_le hG inf_le_left)
+  IsKGroup.of_surjective (cbvIsKGroup hG inf_le_left)
     (resG (G ⊓ Subgroup.centralizer ({b} : Set (MulAut V))) (fixV (Subgroup.zpowers b))
       (ginv_cent G b)).rangeRestrict (MonoidHom.rangeRestrict_surjective _)
 

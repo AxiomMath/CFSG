@@ -2,10 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Branch54
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Level55Finkelstein
-public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Section56
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Shape54
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Layer54Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Constrained
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -45,7 +45,7 @@ theorem ds81Lemma54_of_core (hI : HypothesisOne (Carrier .B))
     omega
   have hQne : Q ≠ ⊤ := by
     intro hQ
-    exact centralizer_ne_top_of_simple hS.std.nonabelian hz1 (top_unique (hQ ▸ hQC))
+    exact centralizer_ne_top hS.std.nonabelian hz1 (top_unique (hQ ▸ hQC))
   have hzQ : z ∈ Q := hKQ (mem_centPair_iff.2 ⟨rfl, d.zt_comm.symm⟩)
   have hcat := hS.std.kProper Q (zpowers z) hQne (zpowers_le.2 hzQ) hsimp hnonab
   exact d.false_of_quotient_simple h210 hQC hKQ hnonab hcat

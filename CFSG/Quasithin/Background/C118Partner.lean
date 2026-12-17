@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.C118PartnerB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -13,21 +15,12 @@ section Transport
 
 variable {T G' : Type*} [Group T] [Group G']
 
-theorem isElemAbelian_of_map_injective {f : T →* G'} (hf : Function.Injective f) {A : Subgroup T}
-    (h : CFSG.Open.IsElemAbelian 2 (A.map f)) : CFSG.Open.IsElemAbelian 2 A := by
-  obtain ⟨hc, hp⟩ := isElemAbelian_iff.mp h
-  refine isElemAbelian_iff.mpr ⟨fun a ha b hb => hf ?_, fun a ha => hf ?_⟩
-  · rw [map_mul, map_mul]
-    exact hc _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-  · rw [map_pow, map_one]
-    exact hp _ ⟨a, ha, rfl⟩
-
 theorem isMaxElemAbelian_map_iff {f : T →* G'} (hf : Function.Injective f) {S A : Subgroup T} :
     IsMaxElemAbelian (S.map f) (A.map f) ↔ IsMaxElemAbelian S A := by
   constructor
   · rintro ⟨hle, hel, hmax⟩
     refine ⟨(Subgroup.map_le_map_iff_of_injective hf).mp hle,
-      isElemAbelian_of_map_injective hf hel, fun B hBS hB => ?_⟩
+      KC.FixBoundK.isElemAbelian_of_map hf hel, fun B hBS hB => ?_⟩
     have := hmax (B.map f) (Subgroup.map_mono hBS) (isElemAbelian_map hB f)
     rwa [Subgroup.card_map_of_injective hf, Subgroup.card_map_of_injective hf] at this
   · rintro ⟨hle, hel, hmax⟩
@@ -39,7 +32,7 @@ theorem isMaxElemAbelian_map_iff {f : T →* G'} (hf : Function.Injective f) {S 
       obtain ⟨s, hs, hfs⟩ := hB'S hx
       rw [← hf hfs]
       exact hs
-    have h1 := hmax (B'.comap f) hBS (isElemAbelian_of_map_injective hf (by rw [hmap]; exact hB'))
+    have h1 := hmax (B'.comap f) hBS (KC.FixBoundK.isElemAbelian_of_map hf (by rw [hmap]; exact hB'))
     have h2 : Nat.card B' = Nat.card (B'.comap f) := by
       conv_lhs => rw [← hmap]
       exact Subgroup.card_map_of_injective hf
@@ -59,25 +52,11 @@ theorem thompsonJ_map_of_injective' {f : T →* G'} (hf : Function.Injective f) 
   apply le_antisymm
   · refine thompsonJ_le_of_forall fun A' hA' => ?_
     obtain ⟨A, hA, rfl⟩ := exists_of_isMaxElemAbelian_map hf hA'
-    exact Subgroup.map_mono (maxElem_le_thompsonJ hA)
+    exact Subgroup.map_mono (B6.le_thompsonJ hA)
   · rw [Subgroup.map_le_iff_le_comap]
     refine thompsonJ_le_of_forall fun A hA => ?_
     rw [← Subgroup.map_le_iff_le_comap]
-    exact maxElem_le_thompsonJ ((isMaxElemAbelian_map_iff hf).mpr hA)
-
-theorem map_inf_centralizer {f : T →* G'} (hf : Function.Injective f) (A F : Subgroup T) :
-    (A ⊓ Subgroup.centralizer (F : Set T)).map f =
-      A.map f ⊓ Subgroup.centralizer ((F.map f : Subgroup G') : Set G') := by
-  ext y
-  constructor
-  · rintro ⟨a, ⟨ha, hac⟩, rfl⟩
-    refine ⟨⟨a, ha, rfl⟩, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hac x hx]
-  · rintro ⟨⟨a, ha, rfl⟩, hc⟩
-    refine ⟨a, ⟨ha, Subgroup.mem_centralizer_iff.mpr fun x hx => hf ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_iff.mp hc (f x) ⟨x, hx, rfl⟩
+    exact B6.le_thompsonJ ((isMaxElemAbelian_map_iff hf).mpr hA)
 
 namespace PartnerCore
 
@@ -106,7 +85,7 @@ theorem map (hf : Function.Injective f) (h : PartnerCore S F Z) :
     intro A' hA'
     obtain ⟨A, hA, rfl⟩ := exists_of_isMaxElemAbelian_map hf hA'
     have := (isMaxElemAbelian_map_iff hf).mpr (h.sup_max A hA)
-    rwa [Subgroup.map_sup, map_inf_centralizer hf] at this
+    rwa [Subgroup.map_sup, map_inf_centralizer_of_injective hf] at this
 
 theorem of_map (hf : Function.Injective f) (h : PartnerCore (S.map f) (F.map f) (Z.map f)) :
     PartnerCore S F Z where
@@ -137,7 +116,7 @@ theorem of_map (hf : Function.Injective f) (h : PartnerCore (S.map f) (F.map f) 
   sup_max := by
     intro A hA
     have := h.sup_max (A.map f) ((isMaxElemAbelian_map_iff hf).mpr hA)
-    rw [← map_inf_centralizer hf, ← Subgroup.map_sup] at this
+    rw [← map_inf_centralizer_of_injective hf, ← Subgroup.map_sup] at this
     exact (isMaxElemAbelian_map_iff hf).mp this
 
 end PartnerCore
@@ -215,7 +194,7 @@ theorem of_map (hf : Function.Injective f) (h : NatLike (S.map f) (Q.map f) (V.m
     have := h.V_normal (f s) ⟨s, hs, rfl⟩ (f x) ⟨x, hx, rfl⟩
     rw [← map_inv, ← map_mul, ← map_mul] at this
     exact (Subgroup.mem_map_iff_mem hf).mp this
-  V_elem := isElemAbelian_of_map_injective hf h.V_elem
+  V_elem := KC.FixBoundK.isElemAbelian_of_map hf h.V_elem
   Z_le := (Subgroup.map_le_map_iff_of_injective hf).mp h.Z_le
   Z_central := by
     intro s hs z hz
@@ -272,13 +251,13 @@ theorem map (hf : Function.Injective f) (h : PartnerRep S F V) :
     exact ha
   have := h (Y'.comap f) ⟨A, hA, hYA⟩
   conv_lhs => rw [this]
-  rw [Subgroup.map_sup, map_inf_centralizer hf, hYmap]
+  rw [Subgroup.map_sup, map_inf_centralizer_of_injective hf, hYmap]
 
 theorem of_map (hf : Function.Injective f) (h : PartnerRep (S.map f) (F.map f) (V.map f)) :
     PartnerRep S F V := by
   rintro Y ⟨A, hA, hYA⟩
   have h1 := h (Y.map f) ⟨A.map f, (isMaxElemAbelian_map_iff hf).mpr hA, Subgroup.map_mono hYA⟩
-  rw [← map_inf_centralizer hf, ← Subgroup.map_sup] at h1
+  rw [← map_inf_centralizer_of_injective hf, ← Subgroup.map_sup] at h1
   exact Subgroup.map_injective hf h1
 
 end PartnerRep
@@ -379,7 +358,7 @@ theorem NatLike.normal_top (h : NatLike ⊤ Q₁ V₁ Z₁ q₁) : Q₁.Normal :
 
 theorem NatLike.inf_eq_of_not_le (h₁ : NatLike ⊤ Q₁ V₁ Z₁ q₁) (h₂ : NatLike ⊤ Q₂ V₂ Z₂ q₂)
     (hV : ¬ V₁ ≤ Q₂) : V₁ ⊓ Q₂ = Z₁ ∧ ¬ V₂ ≤ Q₁ := by
-  obtain ⟨w, hw, hwQ⟩ := IsConcreteLE.not_le_iff_exists.mp hV
+  obtain ⟨w, hw, hwQ⟩ := not_le_iff_exists_mem_notMem.mp hV
   have hex : ∃ v ∈ V₂, w * v ≠ v * w := by
     by_contra hall
     push Not at hall
@@ -443,3 +422,15 @@ theorem NatLike.outside (h₁ : NatLike ⊤ Q₁ V₁ Z₁ q₁) (h₂ : NatLike
 end Outside
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.MS93.S51
+
+public theorem baum_map_inj {T G' : Type*} [Group T] [Group G'] {f : T →* G'}
+    (hf : Function.Injective f) (X : Subgroup T) : baum (X.map f) = (baum X).map f := by
+  unfold baum
+  rw [thompsonJ_map_of_injective' hf, omegaOneCenterOf_map_of_injective hf,
+    map_inf_centralizer_of_injective hf]
+
+end CFSG.Quasithin.MS93.S51

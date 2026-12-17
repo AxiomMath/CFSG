@@ -18,12 +18,6 @@ section Action
 
 variable {F : Type} [Field F]
 
-theorem diagSL2_neg_one_eq : diagSL2 (-1 : Fˣ) = (-1 : SL(2, F)) := by
-  apply Subtype.ext
-  rw [coe_diagSL2, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem longSL2_neg_one_eq_longTorus {i j : Fin 4} (hij : i ≠ j) (s t : Bool) :
     (fr F).longSL2 hij s t (-1) = (fr F).longTorus hij s t (-1) := by
   rw [HypFrame.longTorus_apply, diagSL2_neg_one_eq]

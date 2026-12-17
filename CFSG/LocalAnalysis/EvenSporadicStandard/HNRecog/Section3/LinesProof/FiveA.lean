@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.PerpProof
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion3.Conj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SuborbitFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Vert
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,15 +13,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G] {a z p : G}
-
-private theorem lines_orderOf_mul_two {u t : G} (hu : orderOf u = 2) (ht : orderOf t = 2)
-    (hcomm : u * t = t * u) (hne : u * t ≠ 1) : orderOf (u * t) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine orderOf_eq_prime ?_ hne
-  have hu2 : u ^ 2 = 1 := by rw [← pow_orderOf_eq_one, hu]
-  have ht2 : t ^ 2 = 1 := by rw [← pow_orderOf_eq_one, ht]
-  calc (u * t) ^ 2 = u ^ 2 * t ^ 2 := (show Commute u t from hcomm).mul_pow 2
-    _ = 1 := by rw [hu2, ht2, one_mul]
 
 theorem lines_mul_isConj_or (h : IsF5Type a z) (hT5 : TableVFacts p z) (hp : IsConj a p)
     {t : G} (ht : IsConj a t) (hpt : orderOf (p * t) = 2) :
@@ -196,9 +188,9 @@ theorem lines_five_A (hU : U35Facts) (h : IsF5Type a z) (_hnc : ¬ IsConj a z)
       have hcomm_at : a * t = t * a := mem_Gx.mp (mem_Gxy.mp htK).1
       have hcomm_xt : x * t = t * x := mem_Gx.mp (mem_Gxy.mp htK).2
       have hpt2a : orderOf (a * t) = 2 :=
-        lines_orderOf_mul_two h.orderOf_a ht2 hcomm_at (hne_a t htK)
+        fiveE_orderOf_mul_two h.orderOf_a ht2 hcomm_at (hne_a t htK)
       have hpt2x : orderOf (x * t) = 2 :=
-        lines_orderOf_mul_two hxx2 ht2 hcomm_xt (hne_x t htK)
+        fiveE_orderOf_mul_two hxx2 ht2 hcomm_xt (hne_x t htK)
       have hconj_at_xt : IsConj (a * t) (x * t) := by
         by_contra hh
         have hev := hPar.even_of_not_conj x t hxA ht2 htK hh

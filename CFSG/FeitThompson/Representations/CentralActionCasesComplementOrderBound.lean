@@ -29,16 +29,6 @@ theorem isSolvable_zpowers (u : A) : Group.IsSolvable ↥(Subgroup.zpowers u) :=
   push_cast
   rw [← hm, ← hn, ← zpow_add, ← zpow_add, add_comm]
 
-theorem isInvariantSubgroup_of_forall (h : ∀ b : A, ∀ v ∈ N, ρ b v ∈ N) :
-    IsInvariantSubgroup ρ N := by
-  rw [isInvariantSubgroup_iff_forall_map_eq]
-  intro b
-  refine le_antisymm ?_ fun v hv => ⟨ρ b⁻¹ v, h b⁻¹ v hv, ?_⟩
-  · rintro x ⟨v, hv, rfl⟩
-    exact h b v hv
-  · change ρ b (ρ b⁻¹ v) = v
-    rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
-
 theorem quotientAut_comp_subtype_apply {S : Subgroup A} [N.Normal]
     (hN : IsInvariantSubgroup ρ N) (b : ↥S) (x : V ⧸ N) :
     (hN.comp S.subtype).quotientAut b x = hN.quotientAut (b : A) x := by

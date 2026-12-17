@@ -23,14 +23,14 @@ variable {G : Type*} [Group G]
 theorem l2SurvAct_all
     {j : ℕ} (hj : j < 8) : ∃ I cents recs, l2SurvActOK j I cents recs = true := by
   interval_cases j
-  · exact l2SurvAct_check_0
-  · exact l2SurvAct_check_1
-  · exact l2SurvAct_check_2
-  · exact l2SurvAct_check_3
-  · exact l2SurvAct_check_4
-  · exact l2SurvAct_check_5
-  · exact l2SurvAct_check_6
-  · exact l2SurvAct_check_7
+  · exact Certificates.certificate3885
+  · exact Certificates.certificate3886
+  · exact Certificates.certificate3887
+  · exact Certificates.certificate3888
+  · exact Certificates.certificate3889
+  · exact Certificates.certificate3890
+  · exact Certificates.certificate3891
+  · exact Certificates.certificate3892
 
 theorem l2K_all
     {j : ℕ} (hj : j < 8) :

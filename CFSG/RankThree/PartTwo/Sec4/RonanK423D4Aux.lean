@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoDFourAux
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorus2
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeSing
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNFDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -13,29 +17,11 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_conj_eq_map (g b : G) :
-    Subgroup.centralizer ({g * b * g⁻¹} : Set G) =
-      (Subgroup.centralizer ({b} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext k
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hk
-    refine ⟨g⁻¹ * k * g, ?_, ?_⟩
-    · exact (CFSG.RankThree.PartTwo.Sec19.mem_centralizer_conj_iff g b k).1 hk
-    · show g * (g⁻¹ * k * g) * g⁻¹ = k
-      group
-  · rintro ⟨y, hy, rfl⟩
-    rw [CFSG.RankThree.PartTwo.Sec19.mem_centralizer_conj_iff]
-    show g⁻¹ * (g * y * g⁻¹) * g ∈ Subgroup.centralizer ({b} : Set G)
-    have : g⁻¹ * (g * y * g⁻¹) * g = y := by group
-    rw [this]
-    exact hy
-
 theorem derived_centralizer_conj (g b : G) :
     ⁅Subgroup.centralizer ({g * b * g⁻¹} : Set G), Subgroup.centralizer ({g * b * g⁻¹} : Set G)⁆ =
       (⁅Subgroup.centralizer ({b} : Set G), Subgroup.centralizer ({b} : Set G)⁆).map
         (MulAut.conj g).toMonoidHom := by
-  rw [centralizer_conj_eq_map, Subgroup.map_commutator]
+  rw [Assembly.Dichotomy.centralizer_conj_eq, Subgroup.map_commutator]
 
 theorem layer_conj_nonempty (g b : G) :
     Nonempty (↥⁅Subgroup.centralizer ({b} : Set G), Subgroup.centralizer ({b} : Set G)⁆ ≃*
@@ -224,11 +210,11 @@ theorem layer_eq_Asub_of_mem_Bsub
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
     omega
   obtain ⟨hcomm, -⟩ := KS11Lie6Proof.d4ThreeBCent_holds X (2 ^ n) σ P.card P.frob h3 z hz hz3 hz1
-  have hσ3 : σ ^ 3 = 1 := sigma_pow_three σ n P.card P.frob
+  have hσ3 : σ ^ 3 = 1 := Sec19.nf1_sigma_pow_three σ n P.card P.frob
   have hK4 : 4 ≤ Nat.card X := four_le_card_of_cube n P.one_le P.card
   have hAC : (Asub σ : Subgroup (C0 σ)) ≤ Subgroup.centralizer ({z} : Set (C0 σ)) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (Asub_Bsub_commute ha hz)
-  have : Group.IsPerfect ↥(Asub σ) := (RonanKChevTwo.isQuasisimple_d4Short hσ3 hK4).1
+  have : Group.IsPerfect ↥(Asub σ) := (KS11Lie4Proof.isQuasisimple_d4ShortSL2 hσ3 hK4).1
   apply le_antisymm
   · exact Subgroup.commutator_le.2 fun x hx y hy => hcomm x hx y hy
   · calc (Asub σ : Subgroup (C0 σ)) = ⁅Asub σ, Asub σ⁆ := Subgroup.commutator_eq_self.symm
@@ -238,13 +224,13 @@ theorem layerOK_of_mem_Bsub
     (P : D4Par n X σ) {z : C0 σ} (hz : z ∈ Bsub σ) (hz3 : z ^ 3 = 1)
     (hz1 : z ≠ 1) : LayerOK z := by
   have hA := layer_eq_Asub_of_mem_Bsub P hz hz3 hz1
-  have hσ3 : σ ^ 3 = 1 := sigma_pow_three σ n P.card P.frob
+  have hσ3 : σ ^ 3 = 1 := Sec19.nf1_sigma_pow_three σ n P.card P.frob
   have hK4 : 4 ≤ Nat.card X := four_le_card_of_cube n P.one_le P.card
-  have hq := RonanKChevTwo.isQuasisimple_d4Short hσ3 hK4
+  have hq := KS11Lie4Proof.isQuasisimple_d4ShortSL2 hσ3 hK4
   have hc : Subgroup.center ↥(Asub σ) = ⊥ := by
     have := P.charP
     have h := Subgroup.map_center_eq (asubEquiv P)
-    rw [CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot, Subgroup.map_bot] at h
+    rw [center_SL2_eq_bot', Subgroup.map_bot] at h
     exact h.symm
   refine ⟨?_, ?_⟩
   · rw [hA]
@@ -266,19 +252,6 @@ theorem layerOK_of_order_three
     have h := LayerOK.conj (layerOK_of_mem_Bsub P hg hz3 hz1) g⁻¹
     have e : g⁻¹ * (g * b * g⁻¹) * g⁻¹⁻¹ = b := by group
     rwa [e] at h
-
-theorem center_C0_eq_bot
-    (P : D4Par n X σ) : Subgroup.center (C0 σ) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  apply conj_injective_C0 σ n P.one_le P.card P.frob
-  rw [map_one]
-  refine MulEquiv.ext fun y => ?_
-  have h := Subgroup.mem_center_iff.mp hx y
-  show x * y * x⁻¹ = y
-  rw [mul_inv_eq_iff_eq_mul]
-  exact h.symm
 
 end ClassY
 

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Restrict
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Toolkit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,8 +24,6 @@ noncomputable def p2 : (ZMod 2)[X] := X^11 + X^10 + X^6 + X^5 + X^4 + X^2 + 1
 noncomputable def q1 : (ZMod 2)[X] := X^12 + X^14 + X^16 + X^17 + X^18 + X^22 + 1
 
 noncomputable def q2 : (ZMod 2)[X] := X^12 + X^13 + X^17 + X^18 + X^19 + X^21 + 1
-
-theorem two_eq_zero_poly : (2 : (ZMod 2)[X]) = 0 := CharTwo.two_eq_zero
 
 theorem factor_eq : (X - 1) * p1 * p2 = (X ^ 23 - 1 : (ZMod 2)[X]) := by
   unfold p1 p2
@@ -43,12 +44,6 @@ theorem twist2 : X ^ 11 * q2 = p1 + (X ^ 23 - 1) * (X^9 + X^7 + X^6 + X^5 + X + 
   ring
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-omit [Finite V] in
-theorem double_eq_zero (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2)]
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  rw [h2, zero_smul]
 
 noncomputable def toEnd (g : GLV V) : Module.End (ZMod 2) V := (g : V →ₗ[ZMod 2] V)
 
@@ -131,8 +126,8 @@ theorem false_of_invariant_form (hd : Module.finrank (ZMod 2) V = 11)
         intro y
         have h1 := hne ((T - 1) y) ⟨y, rfl⟩
         have h1' : T (T y) - T y = T y - y := by simpa using h1
-        have hb := double_eq_zero (T y)
-        have hy := double_eq_zero y
+        have hb := add_self_V (T y)
+        have hy := add_self_V y
         calc T (T y) = (T (T y) - T y) + T y := by abel
           _ = (T y + T y) - y := by rw [h1']; abel
           _ = - y := by rw [hb, zero_sub]

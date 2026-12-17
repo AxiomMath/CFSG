@@ -67,7 +67,7 @@ theorem smul_mem_parabolicRoots_of_forall
   rcases IsRoot.height_pos_or_neg hroot with h | h
   · exact hker _ ⟨hroot, hkerα⟩ h i hi
   · have hneg : -(w • α) ∈ F4Pilot.toralSetKernel 𝒜 := ⟨IsRoot.neg hroot, fun a ha => by
-      rw [F4Pilot.rootChar_neg_eq_inv, hkerα a ha, inv_one]⟩
+      rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hkerα a ha, inv_one]⟩
     have h' := hker _ hneg (by rw [height_neg]; omega) i hi
     rw [Pi.neg_apply, neg_eq_zero] at h'
     exact h'

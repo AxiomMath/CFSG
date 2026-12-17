@@ -26,7 +26,6 @@ import CFSG.LieType.Chevalley.Braid
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.RootCommutatorData
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.Defs
@@ -80,6 +79,10 @@ import CFSG.RankThree.PartTwo.Sec4.Item424Res2ProofTools
 import CFSG.RankThree.PartTwo.Sec4.Item4Res7ProofPairing
 import Certificates.Certificate17002
 import Certificates.Certificate17951
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -100,42 +103,6 @@ private theorem mem_normalizer_zpowers_of_conj {G : Type*} [Group G] {n z : G} {
       _ = n⁻¹ * (n * g * n⁻¹) * n := by rw [conj_zpow, hm, inv_inv]
       _ = g := by group
 
-private theorem mem_normalizer_zpowers_of_commute {G : Type*} [Group G] {g z : G}
-    (h : Commute g z) : g ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-  mem_normalizer_zpowers_of_conj (k := 1) (by rw [zpow_one, h.eq, mul_inv_cancel_right])
-    (by rw [zpow_one, h.inv_left.eq, inv_mul_cancel_right])
-
-private theorem mem_normalizer_zpowers_of_conj_eq_inv {G : Type*} [Group G] {n z : G}
-    (h : n * z * n⁻¹ = z⁻¹) : n ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-  mem_normalizer_zpowers_of_conj (k := -1) (by rw [zpow_neg_one, h]) (by
-    rw [zpow_neg_one]
-    calc n⁻¹ * z * n = n⁻¹ * z⁻¹⁻¹ * n := by rw [inv_inv]
-      _ = n⁻¹ * (n * z * n⁻¹)⁻¹ * n := by rw [h]
-      _ = z⁻¹ := by group)
-
-private theorem nonempty_centralizer_mulEquiv_conj {G : Type*} [Group G] (n z : G) :
-    Nonempty (Subgroup.centralizer ({z} : Set G) ≃*
-      Subgroup.centralizer ({n * z * n⁻¹} : Set G)) := by
-  have h : (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj n).toMonoidHom =
-      Subgroup.centralizer ({n * z * n⁻¹} : Set G) := by
-    ext g
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-    constructor <;> intro hg
-    · calc g * (n * z * n⁻¹) = n * (n⁻¹ * g * n * z) * n⁻¹ := by group
-        _ = n * z * n⁻¹ * g := by rw [hg]; group
-    · calc n⁻¹ * g * n * z = n⁻¹ * (g * (n * z * n⁻¹)) * n := by group
-        _ = z * (n⁻¹ * g * n) := by rw [hg]; group
-  exact ⟨((Subgroup.centralizer ({z} : Set G)).equivMapOfInjective (MulAut.conj n).toMonoidHom
-    (MulAut.conj n).injective).trans (MulEquiv.subgroupCongr h)⟩
-
-private theorem eq_top_of_le_map_subtype {G : Type*} [Group G] {S : Subgroup G}
-    {M : Subgroup S} (h : S ≤ M.map S.subtype) : M = ⊤ :=
-  eq_top_iff.2 fun g _ => by
-    obtain ⟨m, hm, hmg⟩ := h g.2
-    have hmg' : m = g := Subtype.ext hmg
-    rwa [← hmg']
-
 private theorem isCoatom_normalizer_zpowers {G : Type} [Group G] [IsSimpleGroup G] {q : ℕ}
     (hq : 2 < q) {z t : G} (hSL : Sec4.IsSLThreePiAt (Subgroup.centralizer ({z} : Set G)) q)
     (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1) (ht3 : t ^ 3 ≠ 1) (hcz : Commute t z)
@@ -154,10 +121,6 @@ private theorem isCoatom_normalizer_zpowers {G : Type} [Group G] [IsSimpleGroup 
       (Sec12.Hering129KRes.isQuasisimple_of_isSLThreePiAt hSL hq)
       (exists_sylow_three_center_le_of_isSLThreePiAt hSL).2 hcz htZ hM
     exact hover M hM.le x hxM h1 h2
-
-private theorem three_ne_zero_of_ringChar_ne {K : Type} [Field K] (hK3 : ringChar K ≠ 3) :
-    (3 : K) ≠ 0 := fun h => ((Nat.dvd_prime Nat.prime_three).1
-  ((ringChar.spec K 3).1 (by exact_mod_cast h))).elim CharP.ringChar_ne_one hK3
 
 
 section Model
@@ -187,7 +150,7 @@ private theorem isSLThreePiAt_centralizer (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ 
     exact h2
   obtain ⟨-, hSL⟩ := Sec12.Hering129L.g2_centralizer_threeA hK3 hK4 hS
     (by rw [conj_pow, hz3, mul_one, mul_inv_cancel]) fun h => hz1 (conj_eq_one_iff.1 h)
-  obtain ⟨e⟩ := nonempty_centralizer_mulEquiv_conj n z
+  obtain ⟨e⟩ := gzNo_nonempty_centralizer_conj n z
   exact Sec12.isSLThreePiAt_congr e.symm hSL
 
 private theorem exists_isCoatom_of_overgroup (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.card K)
@@ -208,10 +171,10 @@ private theorem exists_isCoatom_of_overgroup (hK3 : ringChar K ≠ 3) (hK4 : 4 �
     have h' := congrArg Subtype.val h
     rw [Subgroup.coe_pow, Subgroup.coe_one] at h'
     exact one_ne_zero (pinnedX_injective .G2 K gC ((Z_no_three_torsion
-      (three_ne_zero_of_ringChar_ne hK3) _ (X_mem_Zg 1) h').trans (pinnedX_zero .G2 K gC).symm))
+      (three_ne_zero_of_ringChar hK3) _ (X_mem_Zg 1) h').trans (pinnedX_zero .G2 K gC).symm))
   refine ⟨z, hz3, hz1, hSL, isCoatom_normalizer_zpowers (by omega) hSL hz3 hz1 ht3
-    (Subtype.ext hcz) fun M hM x hxM h1 h2 => eq_top_of_le_map_subtype (hover _
-      (fun g hg hgz => ⟨⟨g, hg⟩, hM (mem_normalizer_zpowers_of_commute (Subtype.ext hgz)), rfl⟩)
+    (Subtype.ext hcz) fun M hM x hxM h1 h2 => eq_top_of_le_map (hover _
+      (fun g hg hgz => ⟨⟨g, hg⟩, hM (zElement_mem_normalizer_zpowers_of_commute (Subtype.ext hgz)), rfl⟩)
       (fun g hg => ⟨g, hM hg, rfl⟩) x x.2 ⟨x, hxM, rfl⟩ (fun h => h1 (Subtype.ext h))
       fun h => h2 (Subtype.ext h))⟩
 
@@ -220,7 +183,7 @@ private theorem exists_isCoatom_normalizer (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤
       Sec4.IsSLThreePiAt (Subgroup.centralizer ({z} : Set (adjointGroup .G2 K))) (Nat.card K) ∧
       IsCoatom (Subgroup.normalizer (Subgroup.zpowers z : Set (adjointGroup .G2 K))) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3 := three_ne_zero_of_ringChar_ne hK3
+  have h3 := three_ne_zero_of_ringChar hK3
   rcases Sec11.KS11Lie4Proof.three_dvd_card_sub_one_or_add_one hK3 with hq | hq
   ·
     obtain ⟨ω, hord⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3
@@ -236,7 +199,7 @@ private theorem exists_isCoatom_normalizer (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤
       ⟨⟨_, torusElt_mem_adjointGroup _ _⟩, rfl⟩
     obtain ⟨n, hn⟩ : ∃ n : adjointGroup .G2 K, (n : ModGL .G2 K) = weylElt .G2 K iR 1 :=
       ⟨⟨_, weylElt_mem_adjointGroup _ _⟩, rfl⟩
-    have hnN := mem_normalizer_zpowers_of_conj_eq_inv (n := n) (z := z) (Subtype.ext (show
+    have hnN := GroupTheory.mem_normalizer_zpowers_of_inv (x := n) (y := z) (Subtype.ext (show
         (n : ModGL .G2 K) * z * (n : ModGL .G2 K)⁻¹ = (z : ModGL .G2 K)⁻¹ by
       rw [hn, hz, weylElt_one_mul_torusElt_mul_inv .G2 K iR iR ω]
       refine eq_inv_of_mul_eq_one_left ?_
@@ -273,7 +236,7 @@ private theorem exists_isCoatom_normalizer (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤
           exact congrArg Subtype.val h)))
       (by rw [hz]; exact zr_mem) (by rw [hz]; exact commute_pinnedX_c_zr 1)
       fun H hC _ x hx hxH h1 h2 => adjointGroup_le_of_overgroup_zr hK
-        (exists_ne_zero_ne_one (by omega)) (fun g hg hgz => hC g hg (by rwa [hz])) hx hxH h1
+        (exists_ne_zero_ne_one_of_three_le_card (by omega)) (fun g hg hgz => hC g hg (by rwa [hz])) hx hxH h1
         (by rwa [← hz])
 
 end Model

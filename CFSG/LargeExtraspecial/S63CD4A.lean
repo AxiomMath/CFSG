@@ -125,12 +125,12 @@ theorem d4Q_le_comm : d4Q ≤ zpowers d4z ⊔ ⁅d4Q, d4L⁆ := by
       obtain ⟨l, hl, hrl⟩ := hLEl p.2 hp2
       obtain ⟨-, hrl'⟩ := repE_inv_of_invOK hLEl h6 hp2 hrl
       refine ⟨q⁻¹ * l⁻¹ * (q * l), ?_, repE_mul (repE_mul hrq' hrl') (repE_mul hrq hrl)⟩
-      apply mem_sup_right
+      apply Subgroup.mem_sup_right
       have hc := commutator_mem_commutator (d4Q.inv_mem hq) (d4L.inv_mem hl)
       rw [commutatorElement_def, inv_inv, inv_inv] at hc
       rw [← mul_assoc]
       exact hc
-    · exact ⟨d4z, mem_sup_left (mem_zpowers d4z), repE_z0R⟩
+    · exact ⟨d4z, Subgroup.mem_sup_left (mem_zpowers d4z), repE_z0R⟩
   have hps := exists_mem_of_mem_subProds hys
   intro q hq
   obtain ⟨i, hi, hri⟩ := exists_mem_of_enumOK qGens_hyp h3.1 hq

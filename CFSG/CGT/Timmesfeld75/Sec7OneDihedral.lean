@@ -37,26 +37,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.CGT.Timmesfeld75
 
 variable {G : Type*} [Group G] {d e : G}
-
-theorem dihedral_inv (hd : d * d = 1) (he : e * e = 1) : (d * e)⁻¹ = e * d := by
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right he, inv_eq_of_mul_eq_one_right hd]
-
-theorem dihedral_conj_pow (hd : d * d = 1) (he : e * e = 1) (j : ℕ) :
-    d * (d * e) ^ j * d = ((d * e) ^ j)⁻¹ := by
-  have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  have h1 : d * (d * e) * d⁻¹ = (d * e)⁻¹ := by
-    rw [dihedral_inv hd he, hdi]
-    calc d * (d * e) * d = (d * d) * e * d := by group
-      _ = e * d := by rw [hd, one_mul]
-  have h2 : (d * (d * e) * d⁻¹) ^ j = d * (d * e) ^ j * d⁻¹ := conj_pow
-  rw [h1, hdi, inv_pow] at h2
-  exact h2.symm
 
 theorem dihedral_conj_pow' (hd : d * d = 1) (he : e * e = 1) (j : ℕ) :
     e * (d * e) ^ j * e = ((d * e) ^ j)⁻¹ := by
@@ -75,7 +62,7 @@ theorem dihedral_center_comm (hd : d * d = 1) (he : e * e = 1) {k : ℕ}
   have hz : (d * e) ^ k * (d * e) ^ k = 1 := by rw [← pow_add, ← two_mul]; exact hk
   have hzi : ((d * e) ^ k)⁻¹ = (d * e) ^ k := inv_eq_of_mul_eq_one_right hz
   constructor
-  · have h := dihedral_conj_pow hd he k
+  · have h := mul_pow_mul_eq_inv hd he k
     rw [hzi] at h
     calc d * (d * e) ^ k = d * (d * e) ^ k * (d * d) := by rw [hd, mul_one]
       _ = (d * (d * e) ^ k * d) * d := by group
@@ -99,7 +86,7 @@ theorem dihedral_center_mul_conj (hd : d * d = 1) (he : e * e = 1) {k : ℕ} (ho
   have hzi : (r ^ k)⁻¹ = r ^ k := inv_eq_of_mul_eq_one_right hz
   have hdz : d * r ^ k = r ^ k * d := (dihedral_center_comm hd he hk).1
   have hgd : g * d = d * g⁻¹ := by
-    have h := dihedral_conj_pow hd he (c + 1)
+    have h := mul_pow_mul_eq_inv hd he (c + 1)
     rw [← hg] at h
     calc g * d = d * (d * g * d) := by
           calc g * d = (d * d) * g * d := by rw [hd, one_mul]
@@ -131,7 +118,7 @@ theorem dihedral_center_mul_conj_even (hd : d * d = 1) (he : e * e = 1) {j : ℕ
   obtain ⟨c, hc⟩ := hev
   have hj : j / 2 = c := by omega
   rw [hj, hc]
-  have h := dihedral_conj_pow hd he c
+  have h := mul_pow_mul_eq_inv hd he c
   have hrd : (d * e) ^ c * d = d * ((d * e) ^ c)⁻¹ := by
     calc (d * e) ^ c * d = (d * d) * (d * e) ^ c * d := by rw [hd, one_mul]
       _ = d * (d * (d * e) ^ c * d) := by group
@@ -167,7 +154,7 @@ theorem dihedral_center_mul_mem {S : Set G} (hS : ∀ g x, x ∈ S → g * x * g
 
 theorem dihedral_inv_pow_conj (hd : d * d = 1) (he : e * e = 1) (i : ℕ) :
     d * ((d * e) ^ i)⁻¹ * d = (d * e) ^ i := by
-  have h := dihedral_conj_pow hd he i
+  have h := mul_pow_mul_eq_inv hd he i
   have h2 := congrArg (fun x => x⁻¹) h
   simp only [inv_inv] at h2
   have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd

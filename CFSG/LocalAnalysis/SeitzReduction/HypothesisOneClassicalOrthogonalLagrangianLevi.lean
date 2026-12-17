@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -17,14 +19,6 @@ structure IsLagrangianDisplacement (Q : QuadraticForm K V) (N : V →ₗ[K] V) :
   polar_left : ∀ x y, polar Q (N x) y = polar Q x (N y)
   diag : ∀ x, Q (N x) = polar Q x (N x)
   ker_le : ∀ x, N x = 0 → ∃ y, N y = x
-
-variable (K) in
-theorem vec_add_self_eq_zero [CharP K 2] (x : V) : x + x = 0 := by
-  rw [← two_smul K x, CharTwo.two_eq_zero, zero_smul]
-
-variable (K) in
-theorem vec_sub_eq_add [CharP K 2] (x y : V) : x - y = x + y := by
-  rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (vec_add_self_eq_zero K y)]
 
 @[expose] noncomputable def leviEichler (Q : QuadraticForm K V) (N : V →ₗ[K] V) (u : V) :
     V ≃ₗ[K] V :=
@@ -159,8 +153,8 @@ theorem pair_pow_six : (leviEichler Q N u * leviEichler Q N v) ^ 6 = 1 := by
   rw [show (6 : ℕ) = 3 + 3 from rfl, pow_add, mul_apply_eq_comp]
   change (h ^ 3) ((h ^ 3) x) = x
   have e : (h ^ 3) x = x + ((h ^ 3) x - x) := by abel
-  rw [e, map_add, h3, ← add_sub_assoc, vec_add_self_eq_zero K, zero_sub,
-    neg_eq_of_add_eq_zero_left (vec_add_self_eq_zero K x)]
+  rw [e, map_add, h3, ← add_sub_assoc, omegaInv_add_self K, zero_sub,
+    neg_eq_of_add_eq_zero_left (omegaInv_add_self K x)]
 
 theorem leviPair_pow_three : leviPair Q N u v ^ 3 = 1 := by
   rw [leviPair, ← pow_mul, show 4 * 3 = 6 * 2 from rfl, pow_mul, hL.pair_pow_six hu hv huv,

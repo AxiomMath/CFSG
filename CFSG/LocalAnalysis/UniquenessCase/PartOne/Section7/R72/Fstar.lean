@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.StatementsFive
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.LayerBasic
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Rank13
 import CFSG.GroupTheory.PElementSubgroup
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront07_2
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded pElementSubgroup)
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem pElementSubgroup_top_normal {X : Type} [Group X] (p : ℕ) :
+public theorem pElementSubgroup_top_normal {X : Type} [Group X] (p : ℕ) :
     (pElementSubgroup p (⊤ : Subgroup X)).Normal := by
   refine ⟨fun x hx g => ?_⟩
   have hle : (pElementSubgroup p (⊤ : Subgroup X)).map (MulAut.conj g).toMonoidHom ≤
@@ -26,22 +27,6 @@ private theorem pElementSubgroup_top_normal {X : Type} [Group X] (p : ℕ) :
     rintro _ ⟨y, ⟨-, j, hj⟩, rfl⟩
     exact ⟨Subgroup.mem_top _, j, by rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq, hj]⟩
   exact hle ⟨x, hx, by simp [MulAut.conj_apply]⟩
-
-theorem imageModK_opp_eq_pElementSubgroup {p : ℕ} (hp : p.Prime) (H : Subgroup G) :
-    ImageModK p H (Opp p H) = pElementSubgroup p (⊤ : Subgroup (QuotK7 p H)) := by
-  have htop : (⊤ : Subgroup ↥H).map H.subtype = H := by
-    ext x
-    exact ⟨fun hx => (Subgroup.mem_map.mp hx).elim fun y hy => hy.2 ▸ y.2,
-      fun hx => Subgroup.mem_map.mpr ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩⟩
-  have hmap : pElementSubgroup p H = (pElementSubgroup p (⊤ : Subgroup ↥H)).map H.subtype := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_pElementSubgroup_map hp H.subtype ⊤, htop]
-  have hsub : (pElementSubgroup p H).subgroupOf H = pElementSubgroup p (⊤ : Subgroup ↥H) := by
-    rw [hmap, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-  unfold ImageModK Opp
-  rw [hsub]
-  refine (CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_pElementSubgroup_map hp
-    (QuotientGroup.mk' (CFSG.pPrimeCore p ↥H)) ⊤).trans ?_
-  rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
 
 theorem config_of_sec7Hyp (k : Sec7Core4 G) {D : Data G} {H : Subgroup G}
     (h7 : Sec7Hyp D k.p H) (hM : k.M = D.M) : k.Config H := by
@@ -55,7 +40,7 @@ theorem config_of_sec7Hyp (k : Sec7Core4 G) {D : Data G} {H : Subgroup G}
 theorem generalizedFitting_le_imageModK (k : Sec7Core4 G) {H : Subgroup G} (hH : k.Config H) :
     CFSG.generalizedFitting (QuotK7 k.p H) ≤ ImageModK k.p H (Opp k.p H) := by
   have : Fact k.p.Prime := ⟨k.prime⟩
-  rw [imageModK_opp_eq_pElementSubgroup k.prime H]
+  rw [PartTwo.imageModK_opp_eq_pElementSubgroup k.prime H]
   obtain ⟨hs, -, -, -⟩ := k.isSimpleGroup_generalizedFitting_quotient hH
   have := hs
   have : (pElementSubgroup k.p (⊤ : Subgroup (QuotK7 k.p H))).Normal :=
@@ -110,7 +95,7 @@ theorem imageModK_opp_eq_generalizedFitting (k : Sec7Core4 G) {H : Subgroup G}
       x ∈ CFSG.generalizedFitting (QuotK7 k.p H)) :
     ImageModK k.p H (Opp k.p H) = CFSG.generalizedFitting (QuotK7 k.p H) := by
   refine le_antisymm ?_ (generalizedFitting_le_imageModK k hH)
-  rw [imageModK_opp_eq_pElementSubgroup k.prime H]
+  rw [PartTwo.imageModK_opp_eq_pElementSubgroup k.prime H]
   unfold pElementSubgroup
   refine (Subgroup.closure_le _).2 ?_
   rintro x ⟨-, j, hj⟩
@@ -123,7 +108,7 @@ theorem imageModK_opp_eq_top (k : Sec7Core4 G) {H : Subgroup G} (hH : k.Config H
   obtain ⟨n, hn⟩ := h
   obtain ⟨S⟩ : Nonempty (Sylow k.p (QuotK7 k.p H)) := inferInstance
   have hS : (S : Subgroup (QuotK7 k.p H)) ≤ ImageModK k.p H (Opp k.p H) := by
-    rw [imageModK_opp_eq_pElementSubgroup k.prime H]
+    rw [PartTwo.imageModK_opp_eq_pElementSubgroup k.prime H]
     exact CFSG.le_pElementSubgroup_of_isPGroup k.prime S.isPGroup le_top
   have h1 : (ImageModK k.p H (Opp k.p H)).index ∣ k.p ^ n := by
     rw [← hn]

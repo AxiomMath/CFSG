@@ -6,6 +6,11 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
 import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.CGT.T75P.SylowSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -142,7 +147,7 @@ theorem concA_of_modelBGen {n : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (hSn : S.Norm
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb'p, one_zpow]
   have hCmem : ∀ c ∈ C, ∃ b₀ ∈ B₀, ∃ k : ℕ, k < p ∧ b₀ * b' ^ k = c := by
     intro c hc
-    obtain ⟨b₀, hb₀, y, hy, rfl⟩ := CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hB₀b' hc
+    obtain ⟨b₀, hb₀, y, hy, rfl⟩ := mem_sup_of_comm hB₀b' hc
     obtain ⟨k, hk, rfl⟩ := exists_pow_lt_of_pow_eq_one hp.pos hb'p hy
     exact ⟨b₀, hb₀, k, hk, rfl⟩
   have hCcomm : ∀ c ∈ C, ∀ y ∈ A.map φ, c * y = y * c := by
@@ -202,7 +207,7 @@ theorem concA_of_modelBGen {n : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (hSn : S.Norm
     rw [eq_bot_iff]
     rintro y ⟨hyD, hy⟩
     obtain ⟨b₀, hb₀, _, ⟨a, ha, rfl⟩, hyeq⟩ :=
-      CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hDcomm hyD
+      mem_sup_of_comm hDcomm hyD
     obtain ⟨k, hk, hk'⟩ := exists_pow_lt_of_pow_eq_one hp.pos hb'p hy
     have h := hkey b₀⁻¹ (B₀.inv_mem hb₀) k hk a⁻¹ (A.inv_mem (h1 ha)) fun x => by
       have e : b₀⁻¹ * b' ^ k * φ a⁻¹ = 1 := by
@@ -237,7 +242,7 @@ theorem concA_of_modelBGen {n : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (hSn : S.Norm
         rw [hjψ'] at h
         calc b' * φ j = b' * φ j * b'⁻¹ * b' := by group
           _ = φ j * b' := by rw [h]
-      refine mem_centralizer_sup_of_comm (mem_centralizer_sup_of_comm
+      refine modelB_mem_centralizer_sup (modelB_mem_centralizer_sup
         (fun b hb => (hB₀S b hb _ (hφmem j)))
         (fun _ ha => ?_)) (fun y hy => ?_)
       · obtain ⟨a, ha, rfl⟩ := ha
@@ -263,7 +268,7 @@ theorem concA_of_modelBGen {n : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (hSn : S.Norm
       rw [e]
       exact ⟨j₀, hj₀, rfl⟩
   have hB'N : B' ≤ Subgroup.normalizer (Jφ : Set Ω) := by
-    refine sup_le (sup_le (fun b hb => mem_normalizer_of_forall_comm fun k hk =>
+    refine sup_le (sup_le (fun b hb => modelB_mem_normalizer_of_comm fun k hk =>
       hB₀S b hb k (hJS hk)) (Subgroup.zpowers_le.2 hb'N)) ?_
     rintro _ ⟨a, ha, rfl⟩
     exact Subgroup.le_normalizer_map φ ⟨a, hAN ha, rfl⟩
@@ -279,7 +284,7 @@ theorem concA_of_modelBGen {n : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (hSn : S.Norm
     constructor
     · intro hc
       obtain ⟨c, hcC, _, ⟨a, ha, rfl⟩, rfl⟩ :=
-        CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hCcomm hb
+        mem_sup_of_comm hCcomm hb
       obtain ⟨b₀, hb₀, k, hk, rfl⟩ := hCmem c hcC
       have hj : ∀ j ∈ J, j * (a * (ψ ^ k) j * a⁻¹)⁻¹ ∈ GLAPPrimeCoreOf p J := by
         intro j hj
@@ -299,7 +304,7 @@ theorem concA_of_modelBGen {n : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (hSn : S.Norm
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hb₀)
         (Subgroup.mem_sup_right ⟨a, haA₁, rfl⟩)
     · intro hbD
-      exact centMod_of_mem_centralizer (hDcent hbD)
+      exact Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (hDcent hbD)
   have hEl : GLAPLayer p (Jφ ⊓ Subgroup.centralizer (E : Set Ω)) ≠ ⊥ := by
     rw [hJE]
     exact CFSG.LocalAnalysis.GLTheoremA.I2611.glaPLayer_map_ne_bot hp φ hφ hlay
@@ -307,7 +312,7 @@ theorem concA_of_modelBGen {n : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (hSn : S.Norm
     apply le_antisymm
     · rintro b ⟨hb, hbC⟩
       obtain ⟨c, hcC, _, ⟨a, ha, rfl⟩, rfl⟩ :=
-        CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hCcomm hb
+        mem_sup_of_comm hCcomm hb
       obtain ⟨b₀, hb₀, k, hk, rfl⟩ := hCmem c hcC
       have h := hkey b₀ hb₀ k hk a ha fun x => by
         rw [comm_of_mem_centMod hSn hcore hbC (hφmem x), mul_inv_cancel_right]
@@ -331,7 +336,7 @@ theorem concA_of_modelBGen {n : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (hSn : S.Norm
   have htφ2 : φ t ^ 2 = 1 := by rw [← map_pow, ht2, map_one]
   have hB'T : B' ≤ Subgroup.normalizer ((Subgroup.zpowers (φ t) : Subgroup Ω) : Set Ω) := by
     intro b hb
-    refine mem_normalizer_of_forall_comm fun k hk => ?_
+    refine modelB_mem_normalizer_of_comm fun k hk => ?_
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     exact (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (hB'cent hb)) m).eq
   have h4 : p ^ 2 * p ^ 2 ≤ p ^ (n + 2) := by
@@ -342,7 +347,7 @@ theorem concA_of_modelBGen {n : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (hSn : S.Norm
       hB'N, hcentD⟩,
     fun _ => ⟨E, hEB', hB'el.mono hEB', hEc, hDE, hEl⟩⟩,
     Or.inr ⟨by rw [hB'c]; exact hBn, Subgroup.zpowers (φ t), zpowers_ne_bot_of_ne_one htφ1,
-      isPGroup_two_zpowers_of_sq htφ2, hB'T⟩,
+      GroupTheory.isPGroup_zpowers_of_sq_eq_one htφ2, hB'T⟩,
     by rw [hB'C, hBC], φ t, htφ1, htφ2, fun d hd => ?_, fun j hj => ?_⟩
   · exact Subgroup.mem_centralizer_singleton_iff.1 (hB'cent (hDB' hd))
   · obtain ⟨j', hj', rfl⟩ := hj

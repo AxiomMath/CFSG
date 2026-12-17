@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.St84.Sec4Basic
 
 import CFSG.Quasithin.Recognition.St84.Sec4Local
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -164,7 +165,7 @@ private theorem center_of_reflection (H : X.Sec4Hyp s r) {P W₁ W₂ : Subgroup
 
 private theorem two_mul_le_of_hasB (H : X.Sec4Hyp s r) {i : ℤ} {d : ℕ} (hd : X.HasB i d) :
     2 * d ≤ r := by
-  have hZ2 : IsPGroup 2 (X.Z i) := (pCoreOf_isPGroup' (X.Gi i)).to_le (X.Z_le_Q i)
+  have hZ2 : IsPGroup 2 (X.Z i) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)).to_le (X.Z_le_Q i)
   have hne : X.Z i ≠ ⊥ := X.Z_ne_bot_of i (X.Q_ne_bot H.char i)
   have hfix := X.fixSet_Z i hd
   have hle : X.Z i ≤
@@ -206,9 +207,9 @@ private theorem eq_two_mul_of_hasB (H : X.Sec4Hyp s r) {i : ℤ} {d : ℕ}
   have hKP : X.K ≤ Subgroup.normalizer (X.Qg r : Set G) :=
     (X.K_le_GT.trans (X.GT_le_arcStab 0 r)).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
-  have hW1 : IsPGroup 2 (X.Z i) := (pCoreOf_isPGroup' (X.Gi i)).to_le (X.Z_le_Q i)
+  have hW1 : IsPGroup 2 (X.Z i) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)).to_le (X.Z_le_Q i)
   have hW2 : IsPGroup 2 (X.Z (i + 2 * (d : ℤ))) :=
-    (pCoreOf_isPGroup' (X.Gi (i + 2 * (d : ℤ)))).to_le (X.Z_le_Q _)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (i + 2 * (d : ℤ)))).to_le (X.Z_le_Q _)
   have hK1 : X.K ≤ Subgroup.normalizer (X.Z i : Set G) := fun k hk =>
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr (X.Z_normal i k (X.K_le_Gi i hk))
   have hK2 : X.K ≤ Subgroup.normalizer (X.Z (i + 2 * (d : ℤ)) : Set G) := fun k hk =>

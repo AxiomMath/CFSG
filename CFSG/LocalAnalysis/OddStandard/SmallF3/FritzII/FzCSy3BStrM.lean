@@ -15,12 +15,6 @@ namespace FzCSy3bStr
 
 variable {x₁ x₂ t a b c : G} {Wp F P M₂ M₃ U : Subgroup G}
 
-private theorem fzc_sy3_m_aU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : a ∈ U :=
-  hs.chain.2.2.1 (hs.chain.2.1 (a_mem hs))
-
-private theorem fzc_sy3_m_bU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : b ∈ U :=
-  hs.chain.2.2.1 (b_mem hs)
-
 private theorem fzc_sy3_m_b2t (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) :
     b * b * t ∈ Wp := by
   apply hs.E_le_Wp
@@ -35,8 +29,8 @@ theorem bc_sq (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) :
   have hw₄ : b * b * t ∈ Wp := fzc_sy3_m_b2t hs
   refine ⟨(b * (c * b * c⁻¹ * (a * b)⁻¹) * b⁻¹) * (b * a * b⁻¹ * a⁻¹)
       * (a * (b * b * t) * a⁻¹), ?_, ?_⟩
-  · exact mul_mem (mul_mem (hs.nrm b (fzc_sy3_m_bU hs) _ hw₁) hw₂)
-      (hs.nrm a (fzc_sy3_m_aU hs) _ hw₄)
+  · exact mul_mem (mul_mem (hs.nrm b (fzc_sy3_h_bU hs) _ hw₁) hw₂)
+      (hs.nrm a (fzc_sy3_h_aU hs) _ hw₄)
   · rw [← hct]
     group
 
@@ -47,7 +41,7 @@ theorem bc_a (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) :
   have heq : (b * c) * a * (b * c)⁻¹ * a⁻¹ =
       (b * (c * a * c⁻¹ * a⁻¹) * b⁻¹) * (b * a * b⁻¹ * a⁻¹) := by group
   rw [heq]
-  exact mul_mem (hs.nrm b (fzc_sy3_m_bU hs) _ hca) hba
+  exact mul_mem (hs.nrm b (fzc_sy3_h_bU hs) _ hca) hba
 
 theorem M₂_mem (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) {g : G} :
     g ∈ M₂ ↔ ∃ f ∈ F, g = f ∨ g = f * c := by
@@ -80,7 +74,7 @@ private theorem fzc_sy3_m_card_F [Finite G]
     Nat.card F = 2 * Nat.card Wp := by
   rw [hs.F_eq]
   exact CFSG.GH74.GLS.Stage1.Thm6.Sec13.card_sup_zpowers_sq (sq_mem hs).1
-    (fun q hq => hs.nrm a (fzc_sy3_m_aU hs) q hq) hs.a_notin
+    (fun q hq => hs.nrm a (fzc_sy3_h_aU hs) q hq) hs.a_notin
 
 private theorem fzc_sy3_m_card_P [Finite G]
     (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) :

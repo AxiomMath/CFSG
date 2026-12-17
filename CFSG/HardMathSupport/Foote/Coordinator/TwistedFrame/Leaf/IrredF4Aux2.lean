@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.Basic
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredF4Aux0
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.Leaf.Action
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Opposite
 
 public noncomputable section
 
@@ -65,17 +67,11 @@ theorem exists_root_pow {L : Type} [Field L] [IsAlgClosed L] (m : ℕ) (hm : 2 �
     Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X] at hc
   linear_combination hc
 
-theorem odd_card (hodd : ringChar K ≠ 2) : Odd (Nat.card K) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  rw [Nat.card_eq_fintype_card, hn]
-  exact (hp.eq_two_or_odd'.resolve_left hodd).pow
-
 theorem natCast_card_eq_zero (L : Type) [Field L] [Algebra K L] : ((Nat.card K : ℕ) : L) = 0 := by
   have : Fintype K := Fintype.ofFinite K
   have h : ((Nat.card K : ℕ) : K) = 0 := by
     rw [Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
+    exact Nat.cast_card_eq_zero K
   rw [← map_natCast (algebraMap K L), h, map_zero]
 
 
@@ -106,15 +102,11 @@ theorem sigma_fixed_rational (D : LangLevi Tag.F4 K wF) {x : ModGL Tag.F4 D.L}
     (mem_map_adjointGroup_F4_of_frobenius_fixed D.Fr D.hFr hxh (fixed_conj D hfix))
   exact ⟨x₀, hx₀, hb⟩
 
-theorem exists_radList (τ : Tag) : ∃ l : List (Fin τ.rank → ℤ), l.Nodup ∧
-    ∀ α, α ∈ l ↔ α ∈ parabolicRadicalRoots τ (Jθ τ) :=
-  exists_list_of_finite ((finite_setOf_isRoot τ).subset fun _ h => h.1.1)
-
 theorem exists_rational_Qθ (D : LangLevi Tag.F4 K wF) {y : ModGL Tag.F4 D.L}
     (hy : y ∈ Qθ Tag.F4 D.L) (hfix : Units.map (entrywiseHom D.Fr) y = y) :
     ∃ y₀ ∈ Qθ Tag.F4 K, baseChangeGL (algebraMap K D.L) y₀ = y := by
   classical
-  obtain ⟨l, hl, hlS⟩ := exists_radList Tag.F4
+  obtain ⟨l, hl, hlS⟩ := IrredE6Aux.exists_radList Tag.F4
   have hpos : ∀ α ∈ l, IsRoot Tag.F4 α ∧ 0 < height α := fun α hα => ((hlS α).1 hα).1
   obtain ⟨c, hc⟩ := exists_list_prod_pinnedX_eq D.L (S := parabolicRadicalRoots Tag.F4 (Jθ Tag.F4))
     (fun α hα => hα.1)
@@ -149,7 +141,7 @@ theorem mem_frame_of_rational (D : LangLevi Tag.F4 K wF) {S : Set (Fin Tag.F4.ra
     {x : ModGL Tag.F4 D.L} (hx : x ∈ rootSpan Tag.F4 D.L S) {x₀ : ModGL Tag.F4 K}
     (h0 : x₀ ∈ adjointGroup Tag.F4 K)
     (hb : baseChangeGL (algebraMap K D.L) x₀ = D.g * x * D.g⁻¹) : x₀ ∈ D.frame S := by
-  refine (TwBasicAux.mem_frame_iff D S x₀).2 ⟨h0, ?_⟩
+  refine (LangLevi.frame_mem_iff D S x₀).2 ⟨h0, ?_⟩
   rw [hb]
   have e : D.g⁻¹ * (D.g * x * D.g⁻¹) * D.g = x := by group
   rw [e]
@@ -159,13 +151,13 @@ theorem frame_S₂_le_Lθ (D : LangLevi Tag.F4 K wF) :
     D.frame TwClass.f4Six.S₂ ≤ Lθ Tag.F4 K := by
   intro x hx
   have hUθ : Uθ Tag.F4 K ≤ D.frame TwClass.f4Six.S₁ :=
-    TwBasicAux.rootSubgroup_le_frame D (TwBasicAux.highRoot_mem_S₁ TwClass.f4Six)
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.highRoot_mem_S₁ TwClass.f4Six)
       (Pθ_le_normalizer_Uθ Tag.F4 D.L (parabolicLevi_le_parabolicSubgroup _ D.g_mem))
   have hUneg : Heis.Uneg Tag.F4 K ≤ D.frame TwClass.f4Six.S₁ :=
-    TwBasicAux.rootSubgroup_le_frame D (TwBasicAux.neg_highRoot_mem_S₁ TwClass.f4Six)
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.neg_highRoot_mem_S₁ TwClass.f4Six)
       (Lθ_le_normalizer_Uneg Tag.F4 D.L D.g_mem)
   have hc := TwBasicAux.frame_commute TwClass.f4Six D
-  have hxG : x ∈ adjointGroup Tag.F4 K := ((TwBasicAux.mem_frame_iff D _ x).1 hx).1
+  have hxG : x ∈ adjointGroup Tag.F4 K := ((LangLevi.frame_mem_iff D _ x).1 hx).1
   exact Heis.centralizer_Uθ_inf_centralizer_Uneg_le_Lθ Tag.F4 K hxG
     (fun u hu => (hc u (hUθ hu) x hx).symm) (fun u hu => (hc u (hUneg hu) x hx).symm)
 
@@ -201,7 +193,7 @@ theorem exists_sigmaFixed_pair (D : LangLevi Tag.F4 K wF) {δ₁ δ₂ γ : Fin 
   set q := Nat.card K with hq
   have hq0 : (q : D.L) = 0 := natCast_card_eq_zero D.L
   have hε₁q : ε₁ ^ q = ε₁ := by
-    obtain ⟨k, hk⟩ := odd_card hodd
+    obtain ⟨k, hk⟩ := odd_natCard_of_ringChar_ne_two hodd
     rw [← hq] at hk
     rw [hk, pow_succ, pow_mul, sq, hε₁, one_pow, one_mul]
   obtain ⟨A, hA, hAe⟩ := exists_finset_pow_eq (L := D.L) (q ^ 2) (by nlinarith)
@@ -277,18 +269,6 @@ theorem root1342_mem : root1342 ∈ f4LongList := by decide +kernel
 theorem theta_mem' : highRoot Tag.F4 ∈ f4LongList := by
   rw [← theta_eq]; decide +kernel
 
-theorem commPairs_eq_single' {α β : Fin Tag.F4.rank → ℤ}
-    (h : ∀ p ∈ commCandidates, p.1 • α + p.2 • β ∈ rootFinset .F4 ↔ p = (1, 1)) :
-    commPairs .F4 α β = [(1, 1)] := by
-  classical
-  have hc : ∀ p ∈ commCandidates, decide (IsRoot Tag.F4 (p.1 • α + p.2 • β)) =
-      decide (p = (1, 1)) := fun p hp => by
-    rw [decide_eq_decide, ← mem_rootFinset (τ := Tag.F4)]
-    exact h p hp
-  unfold commPairs
-  rw [List.filter_congr hc]
-  decide
-
 theorem comm_of_commPairs {γ μ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ)
     (hμ : IsRoot Tag.F4 μ) (hne : γ ≠ μ) (hne' : γ ≠ -μ) (hcp : commPairs .F4 γ μ = [(1, 1)]) :
     ∃ N : ℤ, ∀ (R : Type) [CommRing R] (a b : R),
@@ -304,14 +284,14 @@ theorem pair_comm_s2 : ∃ N : ℤ, ∀ (R : Type) [CommRing R] (a b : R),
     pinnedX Tag.F4 R r3 a * pinnedX Tag.F4 R r4 b * pinnedX Tag.F4 R r3 (-a) *
       pinnedX Tag.F4 R r4 (-b) = pinnedX Tag.F4 R (r3 + r4) ((N : R) * a * b) :=
   comm_of_commPairs isRoot_r3 isRoot_r4 (by unfold r3 r4; decide +kernel)
-    (by unfold r3 r4; decide +kernel) (commPairs_eq_single' (by unfold r3 r4; decide +kernel))
+    (by unfold r3 r4; decide +kernel) (Aux5.commPairs_eq_single_of_unique (by unfold r3 r4; decide +kernel))
 
 theorem pair_comm_s2_neg : ∃ N : ℤ, ∀ (R : Type) [CommRing R] (a b : R),
     pinnedX Tag.F4 R (-r3) a * pinnedX Tag.F4 R (-r4) b * pinnedX Tag.F4 R (-r3) (-a) *
       pinnedX Tag.F4 R (-r4) (-b) = pinnedX Tag.F4 R (-(r3 + r4)) ((N : R) * a * b) := by
   obtain ⟨N, hN⟩ := comm_of_commPairs isRoot_neg_r3 isRoot_neg_r4
     (by unfold r3 r4; decide +kernel) (by unfold r3 r4; decide +kernel)
-    (commPairs_eq_single' (by unfold r3 r4; decide +kernel))
+    (Aux5.commPairs_eq_single_of_unique (by unfold r3 r4; decide +kernel))
   refine ⟨N, fun R _ a b => ?_⟩
   have h := hN R a b
   rw [← neg_add] at h
@@ -321,7 +301,7 @@ theorem pair_comm_s1 : ∃ N : ℤ, ∀ (R : Type) [CommRing R] (a b : R),
     pinnedX Tag.F4 R alpha1 a * pinnedX Tag.F4 R root1342 b * pinnedX Tag.F4 R alpha1 (-a) *
       pinnedX Tag.F4 R root1342 (-b) = pinnedX Tag.F4 R (highRoot Tag.F4) ((N : R) * a * b) := by
   obtain ⟨N, hN⟩ := comm_of_commPairs isRoot_alpha1 isRoot_root1342 (by decide +kernel)
-    (by decide +kernel) (commPairs_eq_single' (by decide +kernel))
+    (by decide +kernel) (Aux5.commPairs_eq_single_of_unique (by decide +kernel))
   have e : (alpha1 + root1342 : Fin Tag.F4.rank → ℤ) = highRoot Tag.F4 := by decide +kernel
   refine ⟨N, fun R _ a b => ?_⟩
   rw [← e]

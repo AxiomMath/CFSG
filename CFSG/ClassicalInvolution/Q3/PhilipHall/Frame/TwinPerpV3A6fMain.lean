@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6fE3
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6fW
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6fOut
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6fKer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -94,7 +95,7 @@ theorem v3AE6L_of {n : ℕ} (hP : TL4.TightBelowRPlus 3 n)
   have he2 : ∀ L' ∈ P, ∀ u : Y, IsUniqueInvolution L' u → ∃ Q : Subgroup Y, Q ≤ pSpan P ∧
       (∀ x ∈ pSpan P, ∀ q ∈ Q, x * q * x⁻¹ ∈ Q) ∧ IsPGroup 2 Q ∧ u ∈ Q := by
     intro L' hL' u hu
-    refine ⟨e3 t y h, by rw [hspan]; exact hE₃L, ?_, A6d.isPGroup_two_of_sq_eq_one Z.hE.2,
+    refine ⟨e3 t y h, by rw [hspan]; exact hE₃L, ?_, isPGroup_two_of_sq Z.hE.2,
       hKL hL' hu⟩
     intro x hx' q hq
     rw [hspan] at hx'

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.LangTwisted3ProofPGL3
 public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeSU
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -47,10 +49,6 @@ theorem det_eq_zero_of_row {B : Matrix (Fin 3) (Fin 3) K} (h00 : B 0 0 = 0) (h01
   rw [Matrix.det_fin_three, h00, h01, h02]
   ring
 
-theorem pow_eq_self_of_cube {x : K} (hx : x ^ 3 = 1) {q : ℕ} (hq : q % 3 = 1) : x ^ q = x := by
-  obtain ⟨k, hk⟩ : ∃ k, q = 3 * k + 1 := ⟨q / 3, by omega⟩
-  rw [hk, pow_succ, pow_mul, hx, one_pow, one_mul]
-
 theorem false_of_even_matrix [Finite K] (h : UnitaryFieldData 2 m K) (hm : 2 ^ m % 3 = 1)
     {y S : Matrix (Fin 3) (Fin 3) K} (hyu : (y.map h.bar)ᵀ * y = 1) (hy3 : y ^ 3 = 1)
     (hys : ∀ c : K, y ≠ c • 1) {ν : K} (hS2 : S * S = ν • 1) (hSs : ∀ c : K, S ≠ c • 1)
@@ -67,8 +65,8 @@ theorem false_of_even_matrix [Finite K] (h : UnitaryFieldData 2 m K) (hm : 2 ^ m
     have : 1 ≤ 2 ^ (2 * m) := Nat.one_le_two_pow
     omega
   obtain ⟨ω, hω⟩ := LangTwisted3Proof.exists_primitive_cube_root h3
-  have hω3 : (ω : K) ^ 3 = 1 := LangTwisted3Proof.cube_eq_one_of_sq_add hω
-  have hω1 : (ω : K) ≠ 1 := LangTwisted3Proof.ne_one_of_sq_add hω
+  have hω3 : (ω : K) ^ 3 = 1 := omega_cube hω
+  have hω1 : (ω : K) ≠ 1 := omega_ne_one hω
   have h3K : (3 : K) ≠ 0 := by
     intro h3'
     have : (1 : K) = 0 := by linear_combination h3' - h2
@@ -261,7 +259,7 @@ theorem exists_frame_unitary [Finite K] (h : UnitaryFieldData 2 m K) {A S : GL (
     obtain ⟨Q, hQ, ζ, hζ, c, hc0, hAQ⟩ :=
       LangTwisted3Proof.exists_frame hF hmod hω hg hA3 hAc hS2 hSc hSA
     refine ⟨hmo, Q, (Sec4.mem_glPi_false h).1 hQ, ζ, ?_, c, hc0, hAQ⟩
-    have hω3 := LangTwisted3Proof.cube_eq_one_of_sq_add hω
+    have hω3 := omega_cube hω
     rcases hζ with rfl | rfl
     · exact hω
     · linear_combination (ω : K) * hω3 + hω
@@ -293,9 +291,6 @@ theorem not_mem_center_of_psuConj_ne_one {h : UnitaryFieldData 2 m K} {A : unita
 theorem coe_dZeta {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0) :
     ((dZeta hζ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal ![1, 1, ζ] :=
   LangTwisted3Proof.coe_dOmega _
-
-theorem one_ne_of_sq_add [CharP K 2] {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0) : (1 : K) ≠ ζ :=
-  fun h1 => LangTwisted3Proof.ne_one_of_sq_add hζ h1.symm
 
 theorem eq_scalar_mul_conj {A Q : GL (Fin 3) K} {ζ c : K} (hζ : ζ ^ 2 + ζ + 1 = 0) (hc0 : c ≠ 0)
     (hAQ : (A : Matrix (Fin 3) (Fin 3) K) * Q = Q * diagonal ![c, c, c * ζ]) :
@@ -375,7 +370,7 @@ theorem kf_su3_fix [Finite K] (h : UnitaryFieldData 2 m K) (hm : 2 ≤ m) (A : u
         Matrix.diagonal_apply_eq, Matrix.one_apply_eq] at h3
       rw [← Units.val_pow_eq_pow_val]
       exact h3
-    have hc1 : (c : K) = 1 := LangTwisted3Proof.eq_of_sq_eq_sq_of_charTwo (by rw [hc2, one_pow])
+    have hc1 : (c : K) = 1 := eq_of_sq_eq_sq (by rw [hc2, one_pow])
     have : c = 1 := Units.ext hc1
     apply Subtype.ext
     rw [← hc, this, map_one]
@@ -412,7 +407,7 @@ theorem dZeta_mem (h : UnitaryFieldData 2 m K) (hm : Odd m) {ζ : K} (hζ : ζ ^
     (ζ := Units.mk0 ζ (by
       rintro rfl
       have : (1 : K) = 0 := by linear_combination hζ
-      exact one_ne_zero this)) (LangTwisted3Proof.cube_eq_one_of_sq_add hζ)
+      exact one_ne_zero this)) (omega_cube hζ)
   exact (Sec4.mem_glPi_false h).1 hmem
 
 theorem kf_psu3_fix [Finite K] (h : UnitaryFieldData 2 m K) (hm : 2 ≤ m) (A : unitaryIsom3 h)

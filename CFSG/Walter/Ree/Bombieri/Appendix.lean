@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.Ree.Bombieri.AppCheck
 public import CFSG.Walter.Ree.Defs
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -104,9 +105,6 @@ theorem modEq_of_exponent {b a : ℕ} {σ : K ≃+* K} (hσ : ∀ x, σ x = x ^ 
     exact Units.ext (by simpa using h3)
   have hdvd := (FiniteField.forall_pow_eq_one_iff K _).mp hall
   exact ((Nat.modEq_iff_dvd' hle).mpr hdvd).symm
-
-omit [Fintype K] in
-theorem three_eq_zero : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
 
 theorem checkCase_sound {k b : ℕ} (hK : Fintype.card K = 3 ^ k) {f : F3P} (hf : f.Valid)
     {r : K} (hr : F3P.ev (castThree K) r f = 0) (h : F3P.checkCase f k b = true)
@@ -215,7 +213,7 @@ theorem checkCase_sound {k b : ℕ} (hK : Fintype.card K = 3 ^ k) {f : F3P} (hf 
   ·
     simp only [hσ]
     rw [← pow_add, ← pow_add, ez, ey, hpow, hpow]
-    linear_combination (three_eq_zero (K := K))
+    linear_combination (HardMathSupport.Foote.SPLScalar.three_eq_zero (K := K))
   · simp only [hσ]
     rw [← pow_succ, ← pow_succ, eu]
   · intro h3

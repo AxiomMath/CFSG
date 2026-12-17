@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKMCMain
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_5
 
 public section
 
@@ -9,19 +10,6 @@ namespace CFSG.ComponentClassification.GrSLit
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedGS
 
 namespace HeKMU
-
-private theorem two_mul_card_le_of_lt {X : Type} [Group X] [Finite X] {H H' : Subgroup X}
-    (hle : H ≤ H') {x : X} (hx : x ∈ H') (hxH : x ∉ H) : 2 * Nat.card H ≤ Nat.card H' := by
-  have hne : H.subgroupOf H' ≠ ⊤ := fun h => hxH (by
-    have hmem : (⟨x, hx⟩ : H') ∈ H.subgroupOf H' := h ▸ mem_top _
-    exact hmem)
-  have hidx : (H.subgroupOf H').index ≠ 1 := fun h => hne (index_eq_one.mp h)
-  have hidx0 : (H.subgroupOf H').index ≠ 0 := index_ne_zero_of_finite
-  have h := (H.subgroupOf H').card_mul_index
-  rw [Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv] at h
-  have h2 : 2 ≤ (H.subgroupOf H').index := by omega
-  calc 2 * Nat.card H ≤ (H.subgroupOf H').index * Nat.card H := Nat.mul_le_mul_right _ h2
-    _ = Nat.card H' := by rw [mul_comm, h]
 
 theorem exists_elem_eight_wGroup
     {X : Type} [Group X] [Finite X] {L : Subgroup X} (hset : HeldEndSetting X L) {a u : X}
@@ -52,20 +40,20 @@ theorem exists_elem_eight_wGroup
   have hNc : IsComponent (N.subgroupOf Cu) := HeKP.isComponent_conjugate hMc haCu
   have hNu : N ≤ Cu := by
     intro x hx
-    rw [hN, HeKP.mem_conjugate] at hx
+    rw [hN, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have h := mul_mem (mul_mem (inv_mem haCu) (hMu hx)) haCu
     rwa [show a⁻¹ * (a * x * a⁻¹) * a = x by group] at h
-  have hMN := HeKP.commute_of_components hMu hNu hMc hNc (Ne.symm hne)
+  have hMN := HeKN.commute_of_components hMu hNu hMc hNc (Ne.symm hne)
   have hNM : ∀ x ∈ N, ∀ y ∈ M, x * y = y * x := fun x hx y hy => (hMN y hy x hx).symm
   have hMq : IsQuasisimple ↥M :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hMu) hMc.1
   have hNq : IsQuasisimple ↥N :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hNu) hNc.1
   have haM : ∀ y ∈ M, a * y * a⁻¹ ∈ N := fun y hy => by
-    rw [hN, HeKP.mem_conjugate,
+    rw [hN, ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
       show a * (a * y * a⁻¹) * a⁻¹ = (a * a) * y * (a * a)⁻¹ by group, haa]
     simpa using hy
-  have haN : ∀ x ∈ N, a * x * a⁻¹ ∈ M := fun x hx => HeKP.mem_conjugate.mp hx
+  have haN : ∀ x ∈ N, a * x * a⁻¹ ∈ M := fun x hx => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
   set K := gsFixedLayer L u with hKdef
   have hKL : K ≤ L := (gsFixedLayer_le_inf L u).trans inf_le_left
   have hKau : K ≤ centralizer ({a} : Set X) ⊓ Cu :=
@@ -129,11 +117,11 @@ theorem exists_elem_eight_wGroup
       · exact hz h.symm
     have hF4 : 4 ≤ Nat.card F := by
       have h : 2 * Nat.card (zpowers z₁) ≤ Nat.card F :=
-        two_mul_card_le_of_lt le_sup_left (mem_sup_right (mem_zpowers z₂)) hz₂n
+        card_ge_two_mul_of_lt le_sup_left (Subgroup.mem_sup_right (mem_zpowers z₂)) hz₂n
       omega
     have hE8 : 8 ≤ Nat.card E := by
       have h : 2 * Nat.card F ≤ Nat.card E :=
-        two_mul_card_le_of_lt le_sup_left (mem_sup_right (mem_zpowers w)) fun h => hwM (hFM h)
+        card_ge_two_mul_of_lt le_sup_left (Subgroup.mem_sup_right (mem_zpowers w)) fun h => hwM (hFM h)
       omega
     refine ⟨E, ?_, fun x hx m hm => (mem_centralizer_iff.mp (hEC hx) m hm).symm, hEe, hE8, ?_⟩
     · exact sup_le (hFM.trans hMw) (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourExistenceCyclic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -19,7 +20,7 @@ theorem cyclic_index_two_rank_bound {G : Type u} [Group G] [Finite G]
     · exact Subgroup.normal_of_index_eq_one hone
     · exact Subgroup.normal_of_index_eq_two htwo
   let : H.Normal := hnormal
-  obtain ⟨E, _, hE, hcard⟩ := pRank_witness (by decide : 1 < 2) (⊤ : Subgroup G)
+  obtain ⟨E, _, hE, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank (by decide : 1 < 2) (⊤ : Subgroup G)
   have hpE : IsPGroup 2 E := IsPGroup.of_card hcard
   let : CommGroup E := { (inferInstance : Group E) with mul_comm := @mul_comm' E _ hE.1 }
   have hgeneratorRank : pGeneratorRank 2 E ≤ 2 := by

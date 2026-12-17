@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CZeroOrbitLines
 import CFSG.GroupTheory.FrattiniQuotient
 import CFSG.LocalAnalysis.RankThreeEvenClassification.FrattiniAutomorphismKernel
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,7 +55,7 @@ theorem prime_dvd_card_mulAut_of_isPGroup_two {W : Type*} [Group W] [Finite W]
     have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
     rw [hcard, h4] at hsmall
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hsmall
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (fun a b => hcomm.is_comm.comm a b) hpow hcard
   let φ : MulAut W →* MulAut (W ⧸ frattini W) :=
     CFSG.RankThreeEvenClassification.Helpers.characteristicQuotientAction (frattini W)

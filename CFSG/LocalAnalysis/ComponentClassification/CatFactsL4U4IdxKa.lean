@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4IdxA
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,29 +22,6 @@ theorem conjugate_mul (L : Subgroup G) (g g' : G) :
   congr 1
   ext x
   simp [mul_assoc]
-
-theorem conjugate_one (L : Subgroup G) : conjugate L 1 = L := by
-  ext x
-  simp [conjugate]
-
-theorem exists_mul_of_mem_sup {K L : Subgroup G} (hL : L ≤ normalizer (K : Set G)) {x : G}
-    (hx : x ∈ K ⊔ L) : ∃ k ∈ K, ∃ l ∈ L, k * l = x := by
-  have hKN : K ≤ normalizer (K : Set G) := le_normalizer
-  have hxN : x ∈ normalizer (K : Set G) := (sup_le hKN hL) hx
-  have h1 : (K ⊔ L).subgroupOf (normalizer (K : Set G)) =
-      K.subgroupOf (normalizer (K : Set G)) ⊔ L.subgroupOf (normalizer (K : Set G)) := by
-    apply map_injective (normalizer (K : Set G)).subtype_injective
-    rw [Subgroup.map_sup, map_subgroupOf_eq_of_le (sup_le hKN hL), map_subgroupOf_eq_of_le hKN,
-      map_subgroupOf_eq_of_le hL]
-  have h2 : (⟨x, hxN⟩ : ↥(normalizer (K : Set G))) ∈
-      ((K.subgroupOf (normalizer (K : Set G)) ⊔
-        L.subgroupOf (normalizer (K : Set G)) : Subgroup _) : Set _) := by
-    rw [SetLike.mem_coe, ← h1]
-    exact hx
-  have : (K.subgroupOf (normalizer (K : Set G))).Normal := normal_in_normalizer
-  rw [normal_mul] at h2
-  obtain ⟨k, hk, c, hc, hkc⟩ := h2
-  exact ⟨k, hk, c, hc, congrArg Subtype.val hkc⟩
 
 variable {H : Type} [Group H] [Finite H] (h : Hyp52 H)
 
@@ -128,12 +108,6 @@ theorem conjugate_eq_or {w : H} (hw : w ∈ h.W) :
   exact hxy (by rw [Subsingleton.elim x y])
 
 omit [Finite H] in
-theorem conj_apply_eq {Y : Type*} [Group Y] (φ : MulAut Y) (x : Y) :
-    MulAut.conj (φ x) = φ * MulAut.conj x * φ⁻¹ := by
-  ext y
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
-omit [Finite H] in
 theorem eq_one_of_comm_conj {Y : Type*} [Group Y] (hY : Group.IsPerfect Y) {φ : MulAut Y}
     (hφ : ∀ x : Y, φ * MulAut.conj x = MulAut.conj x * φ) : φ = 1 := by
   apply GH74.KGroups.inducedHom_injective hY
@@ -181,15 +155,15 @@ theorem T_le_of_ne (hKa : conjugate h.K h.a ≠ h.K) (hZJ : center (OddBar h.J) 
     rcases conjugate_eq_or h htW with h1 | h1
     · exact ⟨t, ht, h1, Or.inl rfl⟩
     · refine ⟨t * h.a, mul_mem ht haT, ?_, Or.inr rfl⟩
-      rw [conjugate_mul, h1, ← conjugate_mul, ha2, conjugate_one]
+      rw [conjugate_mul, h1, ← conjugate_mul, ha2, LiteratureLocal.conjugate_one']
   suffices hu : u ∈ h.B by
     rcases hut with rfl | rfl
-    · exact mem_sup_right hu
+    · exact Subgroup.mem_sup_right hu
     · have e : t = t * h.a * h.a⁻¹ := by group
       rw [e]
-      exact mul_mem (mem_sup_right hu) (inv_mem (mem_sup_left (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_right hu) (inv_mem (Subgroup.mem_sup_left (mem_zpowers _)))
   have huW := Idx.mem_W_of_mem_T h huT
-  have huN : u ∈ normalizer (h.K : Set H) := mem_normalizer_of_conjugate_eq huK
+  have huN : u ∈ normalizer (h.K : Set H) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq huK
   have hua : u * h.a = h.a * u := h.comm_a (Idx.mem_S_of_mem_T h huT)
   set Y := GSLit.fixedLayer h.J (Idx.E h t) with hY
   have hYV : Y ≤ h.V := (Idx.fixedLayer_E_le h ht).trans (B5a.fixedLayer_le_V h)
@@ -204,7 +178,7 @@ theorem T_le_of_ne (hKa : conjugate h.K h.a ≠ h.K) (hZJ : center (OddBar h.J) 
     mem_centralizer_singleton_iff.mp (h.J_le (mem_inf.mp ((GSLit.fixedLayer_le_inf h.J _) hy)).1)
   have hYt : ∀ y ∈ Y, t * y = y * t := fun y hy =>
     mem_centralizer_iff.mp (mem_inf.mp ((GSLit.fixedLayer_le_inf h.J _) hy)).2 t
-      (mem_sup_left (mem_zpowers t))
+      (Subgroup.mem_sup_left (mem_zpowers t))
   have hYu : ∀ y ∈ Y, u * y = y * u := by
     intro y hy
     rcases hut with rfl | rfl
@@ -217,7 +191,7 @@ theorem T_le_of_ne (hKa : conjugate h.K h.a ≠ h.K) (hZJ : center (OddBar h.J) 
   have hρinn : ρ.range ≤ (MulAut.conj : OddBar h.K →* MulAut (OddBar h.K)).range := by
     rintro _ ⟨y, rfl⟩
     have hyV : (y : H) ∈ h.K ⊔ conjugate h.K h.a := by rw [h.layer_eq_K]; exact hYV y.2
-    obtain ⟨k, hk, k', hk', hkk'⟩ := exists_mul_of_mem_sup hKaN hyV
+    obtain ⟨k, hk, k', hk', hkk'⟩ := linodd_mem_sup_decomp hKaN hyV
     refine ⟨(QuotientGroup.mk ⟨k, hk⟩ : OddBar h.K), ?_⟩
     have e1 : (inclusion hYN y : ↥(normalizer (h.K : Set H))) =
         ⟨k, le_normalizer hk⟩ * ⟨k', hKaN hk'⟩ := Subtype.ext hkk'.symm

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.StrongPowOrthGen
 public import CFSG.ClassicalInvolution.Balance.StrongPowOrthLift
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,7 +12,6 @@ namespace CFSG.ClassicalInvolution.Balance.StrongBalance.Orth
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal
 open CFSG.Assembly.Dichotomy (involutionOddCore)
 open CFSG.ClassicalInvolution.Balance (fixedGroup mem_fixedGroup)
-open CFSG.ClassicalInvolution.ModelFacts (commutatorElement_mul_central)
 open scoped commutatorElement
 
 section FixLift
@@ -33,7 +33,7 @@ theorem le_map_fixedGroup (θ : K →* Γ) (hker : θ.ker ≤ Subgroup.center K)
     have e₁ : α x = x * (x⁻¹ * α x) := by group
     have e₂ : α y = y * (y⁻¹ * α y) := by group
     rw [e₁, e₂]
-    exact commutatorElement_mul_central (hc x hx) (hc y hy)
+    exact commutatorElement_mul_center (hc x hx) (hc y hy)
   calc N = ⁅N, N⁆ := hNp.symm
     _ = ⁅(N.comap θ).map θ, (N.comap θ).map θ⁆ := by rw [hM]
     _ = (⁅N.comap θ, N.comap θ⁆).map θ := (Subgroup.map_commutator _ _ _).symm
@@ -146,7 +146,7 @@ theorem elemOn_le_map_centralizer [Finite F] [FiniteDimensional F V] {K X : Type
   rw [e1, MonoidHom.comp_id] at hmain
   have : ψ.range.Normal := hψnorm
   have hsub : CFSG.Open.IsSubnormal ψ.range ⊤ :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+    Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
   have hlayer := CFSG.ClassicalInvolution.Balance.le_centralizerLayer_of_isComponentOf hsub hmain
   have hĤC : Ĥ ≤ (Subgroup.centralizer ({d} : Set X)).comap ψ := by
     intro y hy

@@ -12,14 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem y57E_phi_inv {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {y : G}
-    (hy : y ∈ f4Y s) : f3phi s y⁻¹ = (f3phi s y)⁻¹ := by
-  have hmul := y54_phi_mul hH y hy y⁻¹ ((f4Y s).inv_mem hy)
-  have hone : f3phi s (1 : G) = 1 := by simp [f3phi]
-  have h : f3phi s y * f3phi s y⁻¹ = 1 := by
-    rw [← hmul, mul_inv_cancel, hone]
-  exact eq_inv_of_mul_eq_one_right h
-
 theorem y57_caseB_inv (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (htd : c.s.t * c.d ∈ M3 c.s) :
     ∀ m ∈ M3 c.s, c.s.t * m * c.s.t⁻¹ = m⁻¹ := by
   intro m hm

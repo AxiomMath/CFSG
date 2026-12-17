@@ -2,9 +2,10 @@ module
 
 public import CFSG.RankThree.Asc83Table.Reduction
 public import CFSG.RankThree.Asc83Table.PermWords
-public import CFSG.RankThree.Asc83Table.M22Check
 public import CFSG.Assembly.Defs
 public import CFSG.Sporadic.Mathieu.M22
+import Certificates.Kernel.Misc.Perm.M22.Facts
+public import Certificates.Certificate8005
 
 public section
 
@@ -108,7 +109,7 @@ def Bad (g : Equiv.Perm (Fin 22)) : Prop :=
 
 theorem not_bad {g : Equiv.Perm (Fin 22)} (hg : g ∈ NativeSporadic.M22) : ¬ Bad g := by
   rintro ⟨h0, k, hk, l, hl, hx, hy, hc⟩
-  rw [m22_noBad g hg h0 k hk l hl hx hy] at hc
+  rw [CertificateChecks.KernelMisc.M22.facts g hg h0 k hk l hl hx hy] at hc
   exact Bool.noConfusion hc
 
 theorem q8_of_contains : ∀ p q r s : Fin 3,

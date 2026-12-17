@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSymplecticPlaneActions
 public import CFSG.LinearAlgebra.CubeRootBlock
 public import CFSG.Sporadic.Suz.Setup
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -26,7 +27,7 @@ theorem WSL_conj_pow_val (hK : Nat.card K = 2)
   have h3 : T ^ 3 = 1 := by
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one, coe_mkSL]
-    exact SymplecticPlaneActions.pow_three_eq_one_of_sq_add_self_add_one hM
+    exact pow_three_eq_one_of_sq_add_self_add_one hM
   have hflip : (WSL : Matrix.SpecialLinearGroup (Fin 2) K) * T * WSL⁻¹ = T⁻¹ :=
     SymplecticPlaneActions.WSL_conj_mkSL_eq_inv hK hdet hM
   change WSL * T ^ (Multiplicative.toAdd a).val * WSL⁻¹ =

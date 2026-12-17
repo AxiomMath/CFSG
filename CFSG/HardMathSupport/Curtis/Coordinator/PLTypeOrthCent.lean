@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.Coordinator.PLTypeDefs
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.BotCaseKeyForm
 public import CFSG.HardMathSupport.Curtis.Coordinator.PLTypeOrthCentCoord
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public section
 
@@ -19,14 +21,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.UnbalancedCatalog
 open scoped commutatorElement
 open Matrix
-
-theorem mul_mem_of_relIndex_two {G : Type*} [Group G] {Ω O : Subgroup G}
-    (h : Ω.relIndex O = 2) {x y : G} (hx : x ∈ O) (hy : y ∈ O) (hxΩ : x ∉ Ω) (hyΩ : y ∉ Ω) :
-    x * y ∈ Ω := by
-  have h2 : (Ω.subgroupOf O).index = 2 := h
-  have := (Subgroup.mul_mem_iff_of_index_two h2 (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)).mpr
-    (by simp only [Subgroup.mem_subgroupOf]; exact iff_of_false hxΩ hyΩ)
-  exact this
 
 section Reflection
 
@@ -69,13 +63,6 @@ theorem theta_mulVec (e : W ≃ₗ[ZMod 2] (Fin n → ZMod 2))
     MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
   change e ((g : W →ₗ[ZMod 2] W) (e.symm (e x))) = _
   rw [e.symm_apply_apply]
-
-theorem gl_ext' {g h : GL (Fin n) (ZMod 2)}
-    (H : ∀ x, (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x =
-      (h : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) :
-    g = h :=
-  Units.ext (Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, H]))
 
 variable (e : W ≃ₗ[ZMod 2] (Fin n → ZMod 2)) (Q : QuadraticForm (ZMod 2) W)
 
@@ -217,7 +204,7 @@ theorem polarBilin_isAlt {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
 
 theorem orthTransvectionCent_holds : OrthTransvectionCent := by
   intro W _ _ _ Q hQ hidx t ht htv htn
-  obtain ⟨k', hk'⟩ := CFSG.ComponentClassification.CatalogueBAlternatingIsometry.even_finrank _
+  obtain ⟨k', hk'⟩ := even_finrank_of_alt_nondegenerate _
     (polarBilin_isAlt Q) hQ
   obtain ⟨k, hk⟩ : ∃ k, Module.finrank (ZMod 2) W = 2 * k := ⟨k', by omega⟩
   refine ⟨k, hk, ?_⟩

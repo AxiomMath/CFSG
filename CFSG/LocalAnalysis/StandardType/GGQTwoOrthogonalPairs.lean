@@ -18,6 +18,7 @@ public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.Blocks
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.BlockGeneration
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.BlockCast
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitOmBlkCore
+import CFSG.Shared.LocalAnalysis.StandardType.GGTBRowSignedFrameAux
 
 public section
 

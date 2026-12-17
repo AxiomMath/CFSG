@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorBinary
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42TypeListAux
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorTransport
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -21,11 +23,6 @@ section Transport
 
 variable {V : Type} [CommGroup V] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   (θ : V ≃* Multiplicative W)
-
-theorem toAdd_binPsi (φ : MulAut V) (v : V) :
-    binPsi θ φ (Multiplicative.toAdd (θ v)) = Multiplicative.toAdd (θ (φ v)) := by
-  rw [binPsi_apply]
-  simp
 
 theorem irr_map {L : Subgroup (MulAut V)}
     (hirr : ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤)
@@ -99,7 +96,7 @@ theorem sl2_raw
           DeletedAlt n (L.map (binPsi θ).toMonoidHom) (Q.map (binPsi θ).toMonoidHom) θ₀) := by
   classical
   obtain ⟨-, -, -, hq⟩ := FFC.b4hyp_data hHyp
-  have hirrV := Bridge.TypeList.irr_of_isIrrSec hHyp.2.2.2
+  have hirrV := B42Ln.irr_of_isIrrSec hHyp.2.2.2
   set ψ := binPsi θ with hψ
   set L₀ := L.map ψ.toMonoidHom with hL₀
   set A₀ := Q.map ψ.toMonoidHom with hA₀
@@ -121,7 +118,7 @@ theorem sl2_raw
       (eL.symm.trans θL)
   have hα : ∀ x : ↥L₀, α₀ (QuotientGroup.mk x) = θL (eL.symm x) := fun x => rfl
   have hntW : Nontrivial W := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hHyp.2.2.2.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hHyp.2.2.2.1
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)
@@ -135,7 +132,7 @@ theorem sl2_raw
     exact Subgroup.map_mono (hQ.1.trans (le_normalizer_of_b4Hyp hHyp))
   have hoff : Nat.card W ≤ weight (MonoidHom.id (W ≃ₗ[ZMod 2] W)) A₀ := by
     rw [hA₀, weight_map θ Q, ← natCard_eq θ]
-    exact card_le_of_offender hQ
+    exact ASVolI.burnsideB49x_offender_card hQ
   obtain ⟨-, θ₀, hθ₀, halt, hw⟩ := central_quotient_SL2_alternatives_GL hn hF L₀ A₀
     ⟨hntW, fun U hU => irr_map θ hirrV U hU⟩ (isPerfect_of_equiv eL hq.1) α₀ hA1 hAN
     (quad_map θ hQq) hoff

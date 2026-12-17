@@ -12,42 +12,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universa
 
 section GenCox
 
-private theorem exists_weylAction_of_mem_roots {U : Type*} [Group U] (D : UniversalRootDatum U)
-    (hdiv : D.divisible = ∅) {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) :
-    ∃ (w : (coxeterMatrix D.isFiniteType).Group) (i : Fin D.rank),
-      γ = weylAction D.isFiniteType w (Pi.single i 1) := by
-  change γ ∈ roots D.isFiniteType D.divisible at hγ
-  rw [roots, Set.mem_union, Set.mem_ofPred_eq, Set.mem_ofPred_eq] at hγ
-  rcases hγ with ⟨w, i, rfl⟩ | ⟨w, i, hi, rfl⟩
-  · exact ⟨w, i, rfl⟩
-  · rw [hdiv] at hi
-    simp at hi
-
-private theorem ggU_divisible_eq_empty {t : StatedLieTag} {n f : ℕ}
-    (ht : t = .PSL ∨ t = .POmegaPlus ∨ t = .E6 ∨ t = .E7 ∨ t = .E8) :
-    (ggU t n f).D.divisible = ∅ := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl
-  · cases n with
-    | zero => simp only [ggU, lieUniversal]; rfl
-    | succ m => simp only [ggU, lieUniversal]; rfl
-  · by_cases hn : 3 ≤ n
-    · have e : ggU .POmegaPlus n f =
-          ⟨↥(spinGroup (Spin.quadPlus n (GaloisField 2 f))),
-            Spin.plusDatum n (GaloisField 2 f) hn⟩ := by
-        simp only [ggU, lieUniversal, hn, ↓reduceDIte]
-      rw [e]
-      rfl
-    · have e : ggU .POmegaPlus n f = trivialUniversal := by
-        simp only [ggU, lieUniversal, hn, ↓reduceDIte]
-      rw [e]
-      rfl
-  · simp only [ggU, lieUniversal]
-    rfl
-  · simp only [ggU, lieUniversal]
-    rfl
-  · simp only [ggU, lieUniversal]
-    rfl
-
 theorem ggSecFiveGenCoxInput_of_kgPos (hKG : GGSecFiveKGPosInput) : GGSecFiveGenCoxInput := by
   intro G _ _ p B Bs x L D J 𝒦 hcfg hL ι M e hpres h3 X hX hXs
   obtain ⟨t, n, f, ψ, hadm, h3t, hker, hrange, ht, hdvd, hpos⟩ :=

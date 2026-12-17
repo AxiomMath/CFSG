@@ -2,10 +2,15 @@ module
 
 public import CFSG.Sporadic.Bridge.M12
 public import CFSG.Sporadic.Mathieu.M12
-public import Certificates.Certificate17702
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import Certificates.Kernel.KDenseP.CM12
+public import CFSG.HardMathSupport.Dickson.BMRows.M11M12Inputs
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenInputs
+public import CFSG.YGroups.DCE.MaximalB
+public import CFSG.YGroups.Y443.Native.CosetData
+public import CFSG.YGroups.Y443.Native.Image
 
 public section
 
@@ -45,7 +50,7 @@ section Words
 
 theorem m12Check_parts :
     agreeAll m12Pairs = true ∧ EdgeNoncomm.moveCheck m12aW (aV ()) = true := by
-  have h := Certificates.certificate17702
+  have h := CertificateChecks.KernelKDenseP.CM12.c17702
   rw [m12Check, Bool.and_eq_true] at h
   exact h
 
@@ -128,7 +133,7 @@ theorem m12KHom_injective : Function.Injective m12KHom := by
   · exact h
   · exfalso
     have hgen : 0 < TauCeti.Sporadic.m12Presentation.generatorCount := by
-      rw [CFSG.Sporadic.Bridge.M12.generatorCount_eq]; norm_num
+      rw [TauCeti.Sporadic.m12Presentation_generatorCount]; norm_num
     have h0 : m12KHom (PresentedGroup.of ⟨0, hgen⟩) = 1 := by
       rw [← MonoidHom.mem_ker, h]
       exact Subgroup.mem_top _

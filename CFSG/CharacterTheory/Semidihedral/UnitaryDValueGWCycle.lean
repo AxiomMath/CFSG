@@ -46,42 +46,6 @@ namespace CFSG.Semidihedral.UnitaryDValue.GW
 
 variable {X : Type*} [Group X]
 
-theorem mem_closure_pair {a b : X} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
-    {g : X} (hg : g ∈ Subgroup.closure {a, b}) : g = 1 ∨ g = a ∨ g = b ∨ g = a * b := by
-  induction hg using Subgroup.closure_induction with
-  | mem c hc =>
-    rcases hc with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul c d _ _ hc hd =>
-    rcases hc with rfl | rfl | rfl | rfl
-    · simpa using hd
-    · rcases hd with rfl | rfl | rfl | rfl
-      · simp
-      · exact Or.inl ha
-      · exact Or.inr (Or.inr (Or.inr rfl))
-      · exact Or.inr (Or.inr (Or.inl (by rw [← mul_assoc, ha, one_mul])))
-    · rcases hd with rfl | rfl | rfl | rfl
-      · simp
-      · exact Or.inr (Or.inr (Or.inr hab.symm))
-      · exact Or.inl hb
-      · exact Or.inr (Or.inl (by rw [← mul_assoc, ← hab, mul_assoc, hb, mul_one]))
-    · rcases hd with rfl | rfl | rfl | rfl
-      · simp
-      · exact Or.inr (Or.inr (Or.inl (by rw [mul_assoc, ← hab, ← mul_assoc, ha, one_mul])))
-      · exact Or.inr (Or.inl (by rw [mul_assoc, hb, mul_one]))
-      · exact Or.inl (by rw [mul_assoc, ← mul_assoc b, ← hab, mul_assoc, hb, mul_one, ha])
-  | inv c _ hc =>
-    have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-    have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-    rcases hc with rfl | rfl | rfl | rfl
-    · exact Or.inl inv_one
-    · exact Or.inr (Or.inl ha')
-    · exact Or.inr (Or.inr (Or.inl hb'))
-    · refine Or.inr (Or.inr (Or.inr ?_))
-      rw [mul_inv_rev, ha', hb', hab]
-
 theorem commute_of_sq_commute {g c : X} {r : ℕ} (hr : Odd r) (h2 : g ^ 2 * c = c * g ^ 2)
     (hgr : g ^ r * c = c * g ^ r) : g * c = c * g := by
   obtain ⟨j, rfl⟩ := hr

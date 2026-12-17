@@ -35,7 +35,7 @@ theorem fs81Rf_maximal_centralizer_closed {G : Type} [Group G] {C E : Subgroup G
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (Subgroup.mem_centralizer_iff.mp hxc a ha) k)
   have hE'abel : IsElemAbelian 3 E' :=
-    IsElemAbelian.sup_of_commute h.2.1 (isElemAbelian_zpowers hx3) hcomm
+    IsElemAbelian.sup_of_commute h.2.1 (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hx3) hcomm
   have hEq : E' = E := h.2.2 E' hE'C hE'abel le_sup_left
   exact hEq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
 
@@ -154,6 +154,6 @@ theorem fs81_E7_maxElemAb3_card
   have hE₂card : Nat.card E₂ = 3 ^ 7 := by
     rw [hc, Subgroup.card_map_of_injective (MulAut.conj c).injective, hTcard]
   have hAcard : Nat.card A = 3 ^ 7 := by rw [← hcard₂]; exact hE₂card
-  exact ⟨hAcard, e7TwoSelfCentInput (G := G) (K := K) (E := A) hK hZ hA.1 hA.2.1 hAcard⟩
+  exact ⟨hAcard, CFSG.StandardType.FrameRoute.e7TwoSelfCentInput_of_frame (G := G) (K := K) (E := A) hK hZ hA.1 hA.2.1 hAcard⟩
 
 end CFSG.StandardType.FrameRoute

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_1Core
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma24
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,14 +16,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_gLAPPrimeCoreOf_of_mem_normalizer {p : ℕ} {J : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (J : Set G)) {y : G} (hy : y ∈ GLAPPrimeCoreOf p J) :
-    g * y * g⁻¹ ∈ GLAPPrimeCoreOf p J := by
-  obtain ⟨y', hy', rfl⟩ := hy
-  refine ⟨J.normalizerMonoidHom ⟨g, hg⟩ y',
-    map_gLAPPrimeCore_le p (J.normalizerMonoidHom ⟨g, hg⟩) ⟨y', hy', rfl⟩, ?_⟩
-  rfl
 
 theorem mem_centralizerQuot_iff_barAut_eq_one (p : ℕ) {J : Subgroup G}
     (g : ↥(Subgroup.normalizer (J : Set G))) :
@@ -115,7 +108,7 @@ theorem InDelta.map_le_localDeltaIn (hH1 : H1Stmt.{0}) (hp : p.Prime) (h : InDel
     (Subgroup.mem_inf.1 (Subgroup.map_subtype_le _ hcore)).2
   have hx : ((⟨s, hsA⟩ : ↥A) : G) ∈
       GLAPPrimeCoreOf p (A ⊓ Subgroup.centralizer ({((⟨e, heA⟩ : ↥A) : G)} : Set G)) :=
-    inf_glaPPrimeCoreOf_le (H := A ⊓ Subgroup.centralizer ({e} : Set G))
+    Lemma55Ns.inf_gLAPPrimeCoreOf_le (H := A ⊓ Subgroup.centralizer ({e} : Set G))
       (A := X ⊓ Subgroup.centralizer ({e} : Set G)) hp (inf_le_inf_right _ hAX)
       (Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hsA, hsCe⟩, hcore⟩)
   have hpe : (⟨e, heA⟩ : ↥A) ^ p = 1 := Subtype.ext (h.elem.2 e heD)
@@ -137,7 +130,7 @@ theorem InDelta.map_le_localDeltaIn (hH1 : H1Stmt.{0}) (hp : p.Prime) (h : InDel
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hsCe).eq
-  exact inf_glaPPrimeCoreOf_le
+  exact Lemma55Ns.inf_gLAPPrimeCoreOf_le
     (H := ((S ⊔ L).subgroupOf N).map (barAut p L) ⊓
       Subgroup.centralizer ({barAut p L ⟨e, heN⟩} : Set (MulAut (barOf p L))))
     (A := ρ.range ⊓ Subgroup.centralizer ({ρ ⟨e, heA⟩} : Set (MulAut (barOf p L)))) hp
@@ -184,16 +177,6 @@ theorem card_map_barAut {D L : Subgroup G} (hDN : D ≤ Subgroup.normalizer (L :
   rw [← MonoidHom.domRestrict_range]
   exact ((Nat.card_congr (MonoidHom.ofInjective (barAut_injOn_of_kerB_eq_bot hker)).toEquiv).symm
     ).trans (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDN).toEquiv)
-
-omit [Finite G] in
-theorem conj_mem_sup_of_mem_normalizer {S L : Subgroup G} {e : G}
-    (hS : e ∈ Subgroup.normalizer (S : Set G)) (hL : e ∈ Subgroup.normalizer (L : Set G))
-    {t : G} (ht : t ∈ S ⊔ L) : e * t * e⁻¹ ∈ S ⊔ L := by
-  have : S ⊔ L ≤ (S ⊔ L).comap (MulAut.conj e).toMonoidHom := by
-    refine sup_le (fun s hs => ?_) (fun l hl => ?_)
-    · exact (le_sup_left : S ≤ S ⊔ L) ((Subgroup.mem_normalizer_iff.1 hS s).1 hs)
-    · exact (le_sup_right : L ≤ S ⊔ L) ((Subgroup.mem_normalizer_iff.1 hL l).1 hl)
-  exact this ht
 
 omit [Finite G] in
 theorem innerAut_le_map {S L : Subgroup G} :
@@ -244,7 +227,7 @@ theorem not_isCompLocallyBalanced {k : ℕ} {D S L : Subgroup G} (hel : IsElemAb
   rw [IsCompLocallyBalanced, hA] at hbal
   have hE : IsEkIn p k ((D.subgroupOf (Subgroup.normalizer (L : Set G))).map (barAut p L))
       ((D.subgroupOf (Subgroup.normalizer (L : Set G))).map (barAut p L)) :=
-    ⟨le_rfl, isElemAbelian_map (isElemAbelian_subgroupOf hel) _,
+    ⟨le_rfl, SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hel) _,
       (card_map_barAut hDN hker).trans hcard⟩
   have := hbal _ hE _ innerAut_le_map (map_subgroupOf_le_normalizer_map hDS hDN)
   exact hne (le_bot_iff.1 (hle.trans this.le))

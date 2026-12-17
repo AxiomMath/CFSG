@@ -206,17 +206,4 @@ theorem conj_mem_of_mem_closure {Q : Subgroup G} {T : Set G} (hT2 : ∀ t ∈ T,
     have := hx _ (hy q hq)
     simpa [mul_assoc] using this
 
-theorem eq_one_of_isPGroup_of_odd {P : Subgroup G} (hP : IsPGroup 2 P) {x : G} (hx : x ∈ P)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have hdvd : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  rcases i with _ | i
-  · rwa [pow_zero, orderOf_eq_one_iff] at hi
-  · rw [hi, pow_succ] at hodd
-    exact absurd hodd (by simp [Nat.not_odd_iff_even])
-
 end CFSG.Timmesfeld.Bridge.OddTransp

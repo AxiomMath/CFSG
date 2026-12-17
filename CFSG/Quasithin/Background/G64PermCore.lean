@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G64PermAut
 public import CFSG.Quasithin.Background.B4ModelsWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.Quasithin.G64
 open CFSG.Quasithin Equiv Equiv.Perm
 
 variable {V : Type*} [CommGroup V]
-
-omit [CommGroup V] in
-theorem exists_ne_one_of_card_two {M : Type*} [Group M] {A : Subgroup M}
-    (h : Nat.card A = 2) : ∃ w ∈ A, w ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have : A = ⊥ := eq_bot_iff.2 fun y hy => hcon y hy
-  rw [this, Subgroup.card_bot] at h
-  omega
 
 @[expose] noncomputable def swapAut {H : Subgroup (MulAut V)} {n : ℕ} (θ : ↥H ≃* Perm (Fin n))
     (i j : Fin n) : MulAut V :=
@@ -63,7 +55,7 @@ theorem center_relation {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k) (hik : i
     · exact absurd h1 hne
     · exact h1
   rcases eq_one_or_eq_of_card_two (htr i j hij) hu₁ hu₁'
-      (G6.mem_commV_of_mem (Subgroup.mem_zpowers x) ujk) with h1 | h1
+      (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers x) ujk) with h1 | h1
   ·
     exfalso
     have hxu' : x ujk = ujk := mul_inv_eq_one.1 h1
@@ -88,10 +80,10 @@ theorem center_relation {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k) (hik : i
         rw [MulAut.mul_apply]
         group
       have h4 := eq_one_or_eq_of_card_two (htr j k hjk) hu₂ hu₂'
-        (G6.mem_commV_of_mem (Subgroup.mem_zpowers y) (z v))
+        (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers y) (z v))
       have h5 : z v * v⁻¹ ∈ commV (Subgroup.zpowers y) := by
         rw [← hcz]
-        exact G6.mem_commV_of_mem (Subgroup.mem_zpowers z) v
+        exact AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers z) v
       have h6 := eq_one_or_eq_of_card_two (htr j k hjk) hu₂ hu₂' h5
       rw [h3]
       rcases h4 with h4 | h4 <;> rcases h6 with h6 | h6 <;> rw [h4, h6]
@@ -328,9 +320,9 @@ theorem symmetricCore_of_card [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) {H : Subgr
     intro v
     have hv : v ∈ commV H := by rw [hVH]; trivial
     have hle : commV H ≤ φ.range := by
-      refine (G6.commV_mono (le_closure_swapAut θ)).trans (G6.commV_closure_le ?_)
+      refine (H13.Mat.commV_mono_mat (le_closure_swapAut θ)).trans (FixVLat.commV_closure_le ?_)
       rintro _ ⟨i, j, hij, rfl⟩ w
-      have hw := G6.mem_commV_of_mem (Subgroup.mem_zpowers (swapAut θ i j)) w
+      have hw := AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers (swapAut θ i j)) w
       rcases eq_one_or_eq_of_card_two (htr i j hij) (hc i j hij).1 (hc i j hij).2 hw with h1 | h1
       · rw [h1]
         exact Subgroup.one_mem _
@@ -342,7 +334,7 @@ theorem symmetricCore_of_card [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) {H : Subgr
     exact ⟨x, hx⟩
   have hbij : Function.Bijective φ := by
     refine hsurj.bijective_of_nat_card_le ?_
-    rw [Explicit.card_coreMod (by omega), hcard]
+    rw [CGT.PushingUpLit.CGT6.nrec_card_coreMod (by omega), hcard]
   set E : ↥(G6.coreMod n) ≃* V := MulEquiv.ofBijective φ hbij with hE
   refine ⟨θ.symm.toMonoidHom, realizesVia_permModel_bot θ.symm.surjective E fun σ x => ?_⟩
   show prodHom hV2 c (G6.permAct n σ x) = ((θ.symm σ : ↥H) : MulAut V) (prodHom hV2 c x)

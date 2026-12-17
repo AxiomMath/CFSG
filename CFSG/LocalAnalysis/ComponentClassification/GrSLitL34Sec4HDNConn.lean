@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4HDChain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -73,7 +78,7 @@ theorem mem_coreActionKernel_of_sup_eq {K L : Subgroup X} (hLK : L ≤ K)
   rw [coe_mul_of_left_le_normalizer_right L O (hLK.trans (le_normalizer_oddIn (L := K)))] at hk'
   obtain ⟨l, hl, o, ho, rfl⟩ := hk'
   have haO : a ∈ normalizer (O : Set X) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic K (pPrimeCore 2 ↥K) haN
+    normalizer_le_normalizer_map_characteristic K (pPrimeCore 2 ↥K) haN
   have hal : Commute a⁻¹ l :=
     (Commute.inv_left (show Commute a l from (mem_centralizer_singleton_iff.mp (haL hl)).symm))
   have h1 : (l * o)⁻¹ * a⁻¹ * (l * o) * a = o⁻¹ * (a⁻¹ * o * a⁻¹⁻¹) := by
@@ -135,10 +140,10 @@ theorem isThreeConnected_of_normal : IsThreeConnected T := by
   have hR2 : IsPGroup 2 ↥R := hT2.to_le hRT
   have hERR : E ≤ R := hER.trans le_sup_left
   have hRNE : R ≤ normalizer (E : Set X) :=
-    sup_le hRN fun p hp => mem_normalizer_of_commute fun v hv =>
+    sup_le hRN fun p hp => normalizer_of_commute fun v hv =>
       (commute_of_mem_coreActionKernel hT2 (mem_inf.mp hp).1 (mem_inf.mp hp).2
         (mem_inf.mp (hER hv)).1 (mem_inf.mp (hER hv)).2).symm
-  obtain ⟨ζ, hζ, hζ2, hζc⟩ := exists_central_involution hT2 (inf_le_left : T ⊓ K ≤ T)
+  obtain ⟨ζ, hζ, hζ2, hζc⟩ := exists_involution_center hT2 (inf_le_left : T ⊓ K ≤ T)
     (le_normalizer_inf_left hTN) fun hbot => by
       rw [hbot, card_bot] at h1024
       omega
@@ -158,7 +163,7 @@ theorem isThreeConnected_of_normal : IsThreeConnected T := by
       · push Not at hFK
         obtain ⟨x, hxF, hxK⟩ := hFK
         obtain ⟨A', hA'K, hA', hc⟩ := exists_chain_outer e₁ hOut hT2 h1024'
-          (mem_inf.mp hζ).1 hζ2 hζc (mem_sup_left (mem_inf.mp hζ).2)
+          (mem_inf.mp hζ).1 hζ2 hζc (Subgroup.mem_sup_left (mem_inf.mp hζ).2)
           (fun f hf => mem_inf.mpr ⟨hFT hf, hTN (hFT hf)⟩) hF hF8 hxF hxK
         exact ⟨A', hA'K.trans le_sup_left, hA', hc⟩
     exact hAF.trans (hFA'.trans ((abelianConnectedIn_of_normal_elementary hR2 hERR hRNE hEe

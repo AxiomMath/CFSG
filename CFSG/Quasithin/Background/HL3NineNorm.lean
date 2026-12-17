@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HL3NineComm
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupOddBilinear
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -390,7 +391,7 @@ theorem card_ringAut (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
     Nat.card (K ≃+* K) = 2 * n := by
   obtain ⟨-, -, -, -, hcard, -⟩ :=
     finite_field_automorphism_fixed_field_cardinality Nat.prime_two (by omega : 1 ≤ 2 * n)
-      (SU3.card_eq_two_pow hK)
+      (card_eq_two_pow_of_card hK)
   exact hcard
 
 theorem pow_mem_linImg (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {x : MulAut (HMod n K)}
@@ -407,7 +408,7 @@ theorem eq_one_or_eq_bar (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {σ : K 
     (hσ : σ ^ 2 = 1) : σ = 1 ∨ σ = bar n := by
   obtain ⟨fr, hfr, hord, htop, -, -⟩ :=
     finite_field_automorphism_fixed_field_cardinality Nat.prime_two (by omega : 1 ≤ 2 * n)
-      (SU3.card_eq_two_pow hK)
+      (card_eq_two_pow_of_card hK)
   have hmem : σ ∈ Subgroup.zpowers fr := by
     rw [htop]
     exact Subgroup.mem_top σ

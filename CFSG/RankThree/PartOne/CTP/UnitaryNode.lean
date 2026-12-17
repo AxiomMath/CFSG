@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.CTP.UnitaryTransfer
 public import CFSG.RankThree.PartOne.CTP.UnitaryForm
 public import CFSG.RankThree.PartOne.CTP.NodeMatrix
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -273,7 +275,7 @@ theorem unitary_node_lemma (hq : 4 ≤ 2 ^ f) {K₀ : Type} [Field K₀] [Finite
     rcases eigenbasis_or_commutative hr hr3 hpq M (c : K) c.ne_zero hMpm with hd | hcm
     · exact hd
     · exfalso
-      obtain ⟨a, b, hab⟩ := exists_noncomm_sl2 K₀
+      obtain ⟨a, b, hab⟩ := sl2_noncomm K₀
       apply hab
       apply hφ
       rw [map_mul, map_mul]
@@ -287,7 +289,7 @@ theorem unitary_node_lemma (hq : 4 ≤ 2 ^ f) {K₀ : Type} [Field K₀] [Finite
     Group.IsPerfect.ofSurjective (f := ψ.rangeRestrict) (MonoidHom.rangeRestrict_surjective ψ)
   have hnb : ψ.range ≠ ⊥ := by
     intro hb
-    obtain ⟨a, b, hab⟩ := exists_noncomm_sl2 K₀
+    obtain ⟨a, b, hab⟩ := sl2_noncomm K₀
     apply hab
     apply hψinj
     have h1 : ψ a ∈ ψ.range := ⟨a, rfl⟩

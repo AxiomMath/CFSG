@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.ChainKClassEq
 public import CFSG.Certificates.Kernel.SporSch.ChainKOdd
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -204,7 +205,7 @@ theorem cosetClassEq_soundC (hk64 : k ≤ 64) (hnw : n < 2 ^ w) {G₀ : Nat}
           then N / CL.getD i 1 else 0) len 0).trans (Nat.zero_add _))
         congr 1
         funext i s
-        rw [Orb.nIf_eq, beq_dec]
+        rw [KC.SlpM.chk_nIf, beq_dec]
         by_cases hc : ordC n w (mask w) (XL.getD i 0) = mo
         · simp only [hc, decide_true, ↓reduceIte]
           rfl

@@ -115,11 +115,11 @@ theorem fixProp_sup_of_fpf {T V L V₁ Vp H K I : Subgroup G} (hF : HypF918 T V 
   have hHU : H ≤ Subgroup.normalizer ((conjClosure Vp H : Subgroup G) : Set G) :=
     le_normalizer_conjClosure Vp H
   have hIc : conjSub c I ≤ conjClosure Vp H := by
-    rw [← conjSub_eq_of_mem_normalizer (hHU hcH)]
+    rw [← SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hHU hcH)]
     exact conjSub_mono c hIU
   have hV₁c : V₁ ≤ conjSub c I := by
     have h2 := conjSub_mono c hV₁I
-    rwa [conjSub_eq_of_mem_normalizer hcV₁] at h2
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hcV₁] at h2
   have hcKc : ∀ x ∈ K, c⁻¹ * x * c ∈ K := fun x hx => by
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hcK) x).mp hx
     simpa using this

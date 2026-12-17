@@ -34,7 +34,7 @@ theorem fixPlaneGen_symplectic_index
       exact hl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, q, h1, h2, Or.inl rfl⟩))))))
     let e := CFSG.QuasithinUnique.SQTK.typeB2GroupEquivStatedProj q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have : Finite (Cat ⟨.B 2 q, hv⟩) := Finite.of_equiv _ e.symm.toEquiv
     have hrkCat : RankLE2 3 (Cat ⟨.B 2 q, hv⟩) := rankLE2_of_not_exists_cube hp hno
     exact FixPlaneGen.of_mulEquiv e hp
@@ -45,7 +45,7 @@ theorem fixPlaneGen_symplectic_index
     exfalso
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj r q hv hq2 hr3
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have : Finite (Cat ⟨.B r q, hv⟩) := Finite.of_equiv _ e.symm.toEquiv
     have hrkCat : RankLE2 3 (Cat ⟨.B r q, hv⟩) := rankLE2_of_not_exists_cube hp hno
     refine not_rankLE2_three_projectiveSp (r := r) hr3 ?_
@@ -60,7 +60,7 @@ theorem fixPlaneGen_symplectic_index
     have hℓ3 : q.p ≠ 3 := by simpa using hpd.symm
     let e := CFSG.QuasithinUnique.SQTK.typeCGroupEquivStatedProj r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.C r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have : Finite (Cat ⟨.C r q, hv⟩) := Finite.of_equiv _ e.symm.toEquiv
     have hrkCat : RankLE2 3 (Cat ⟨.C r q, hv⟩) := rankLE2_of_not_exists_cube hp hno
     refine not_rankLE2_three_projectiveSp (r := r) hr3 ?_

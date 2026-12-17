@@ -29,7 +29,7 @@ theorem apply_nine_ten_of_mem_a11TwoSetStab (hσS : σ ∈ a11TwoSetStab 9 10)
 
 private lemma card_fixedPoints_a11 (u : alternatingGroup (Fin 11)) :
     Nat.card (Function.fixedPoints (u : Equiv.Perm (Fin 11))) =
-      11 - (u : Equiv.Perm (Fin 11)).support.card := by
+      11 - (u : Equiv.Perm (Fin 11)).supportFinset.card := by
   rw [Nat.card_eq_fintype_card]
   rw [Equiv.Perm.card_fixedPoints, Equiv.Perm.sum_cycleType, Fintype.card_fin]
 
@@ -130,7 +130,7 @@ private lemma exists_threeCycle_centralizer_not_stab (h9 : (σ : Equiv.Perm (Fin
 
 theorem exists_mem_centralizer_not_mem_a11TwoSetStab (hσS : σ ∈ a11TwoSetStab 9 10)
     (hσ : orderOf σ = 3)
-    (hs : (σ : Equiv.Perm (Fin 11)).support.card ≤ 6) :
+    (hs : (σ : Equiv.Perm (Fin 11)).supportFinset.card ≤ 6) :
     ∃ g ∈ Subgroup.centralizer ({σ} : Set (alternatingGroup (Fin 11))),
       g ∉ a11TwoSetStab 9 10 := by
   obtain ⟨h9, h10⟩ := apply_nine_ten_of_mem_a11TwoSetStab hσS hσ
@@ -145,7 +145,7 @@ theorem exists_mem_centralizer_not_mem_a11TwoSetStab (hσS : σ ∈ a11TwoSetSta
 theorem card_support_eq_nine_of_centralizer_le (hσS : σ ∈ a11TwoSetStab 9 10)
     (hσ : orderOf σ = 3)
     (hC : Subgroup.centralizer ({σ} : Set (alternatingGroup (Fin 11))) ≤ a11TwoSetStab 9 10) :
-    (σ : Equiv.Perm (Fin 11)).support.card = 9 := by
+    (σ : Equiv.Perm (Fin 11)).supportFinset.card = 9 := by
   have hσ' : orderOf (σ : Equiv.Perm (Fin 11)) = 3 := by
     rwa [Subgroup.orderOf_coe]
   rcases CFSG.Permutation.card_support_eq_three_or_six_or_nine hσ' with h3 | h6 | h9
@@ -164,7 +164,7 @@ private def sixPointFinset (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
 
 private lemma card_sixPointFinset (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
     (h10 : (σ : Equiv.Perm (Fin 11)) 10 = 10)
-    (hs : (σ : Equiv.Perm (Fin 11)).support.card = 3) : (sixPointFinset h9 h10).card = 6 := by
+    (hs : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 3) : (sixPointFinset h9 h10).card = 6 := by
   rw [sixPointFinset, card_fixedPointsPairFinset, card_fixedPoints_a11, hs]
 
 private noncomputable def sixPointHom (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
@@ -236,7 +236,7 @@ private lemma sixPointPerfect_le_centralizer (h9 : (σ : Equiv.Perm (Fin 11)) 9 
 
 private lemma sixPointPerfect_card (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
     (h10 : (σ : Equiv.Perm (Fin 11)) 10 = 10)
-    (hs : (σ : Equiv.Perm (Fin 11)).support.card = 3) :
+    (hs : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 3) :
     Nat.card (sixPointPerfect (σ := σ) h9 h10) = 360 := by
   have hFcard := card_sixPointFinset (σ := σ) h9 h10 hs
   have : Nontrivial ↥(sixPointFinset h9 h10) :=
@@ -251,7 +251,7 @@ private lemma sixPointPerfect_card (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
 
 private lemma sixPointPerfect_ne_bot (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
     (h10 : (σ : Equiv.Perm (Fin 11)) 10 = 10)
-    (hs : (σ : Equiv.Perm (Fin 11)).support.card = 3) :
+    (hs : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 3) :
     sixPointPerfect (σ := σ) h9 h10 ≠ ⊥ := by
   have hcard := sixPointPerfect_card (σ := σ) h9 h10 hs
   intro hbot
@@ -261,7 +261,7 @@ private lemma sixPointPerfect_ne_bot (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
 
 private lemma sixPointPerfect_perfect (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
     (h10 : (σ : Equiv.Perm (Fin 11)) 10 = 10)
-    (hs : (σ : Equiv.Perm (Fin 11)).support.card = 3) :
+    (hs : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 3) :
     ⁅sixPointPerfect (σ := σ) h9 h10, sixPointPerfect (σ := σ) h9 h10⁆ =
       sixPointPerfect (σ := σ) h9 h10 := by
   have hFcard := card_sixPointFinset (σ := σ) h9 h10 hs
@@ -275,7 +275,7 @@ private lemma sixPointPerfect_perfect (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
 
 private lemma exists_sixPoint_data (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
     (h10 : (σ : Equiv.Perm (Fin 11)) 10 = 10)
-    (hs : (σ : Equiv.Perm (Fin 11)).support.card = 3)
+    (hs : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 3)
     {u : alternatingGroup ↥(sixPointFinset h9 h10)}
     (hu1 : sixPointHom (σ := σ) h9 h10 u ≠ 1) :
     ∃ (y z c : Function.fixedPoints (σ : Equiv.Perm (Fin 11))),
@@ -294,19 +294,19 @@ private lemma exists_sixPoint_data (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
     apply Subtype.ext
     rw [hψu, hw]
     simp
-  have hwF : w.support ⊆ F := by
+  have hwF : w.supportFinset ⊆ F := by
     intro z hz
-    have hz' : z ∈ (Equiv.Perm.ofSubtype (u : Perm ↥F)).support := by
+    have hz' : z ∈ (Equiv.Perm.ofSubtype (u : Perm ↥F)).supportFinset := by
       rwa [show w = Equiv.Perm.ofSubtype (u : Perm ↥F) from rfl] at hz
-    exact ((Equiv.Perm.mem_support_ofSubtype z (u : Perm ↥F)).mp hz').1
-  have hwpos : 0 < w.support.card := by
-    have := Equiv.Perm.one_lt_card_support_of_ne_one hw1
+    exact ((Equiv.Perm.mem_supportFinset_ofSubtype z (u : Perm ↥F)).mp hz').1
+  have hwpos : 0 < w.supportFinset.card := by
+    have := Equiv.Perm.one_lt_card_supportFinset_of_ne_one hw1
     omega
   obtain ⟨y, hy⟩ := Finset.card_pos.mp hwpos
-  have hwy : w y ≠ y := Equiv.Perm.mem_support.mp hy
+  have hwy : w y ≠ y := Equiv.Perm.mem_supportFinset_iff.mp hy
   have hyF : y ∈ F := hwF hy
   let z : X := w y
-  have hzF : z ∈ F := hwF (Equiv.Perm.apply_mem_support.mpr hy)
+  have hzF : z ∈ F := hwF (Equiv.Perm.apply_mem_supportFinset.mpr hy)
   have hzy : z ≠ y := hwy
   have hmemz : z ∈ F.erase y := Finset.mem_erase.mpr ⟨hzy, hzF⟩
   have hFcard : F.card = 6 := card_sixPointFinset (σ := σ) h9 h10 hs
@@ -389,7 +389,7 @@ private lemma exists_conj_apply_nine (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9)
 
 private lemma sixPointPerfect_inf_normalizer_eq_bot
     (h9 : (σ : Equiv.Perm (Fin 11)) 9 = 9) (h10 : (σ : Equiv.Perm (Fin 11)) 10 = 10)
-    (hs : (σ : Equiv.Perm (Fin 11)).support.card = 3)
+    (hs : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 3)
     (N : Subgroup (alternatingGroup (Fin 11))) (hNle : N ≤ a11TwoSetStab 9 10)
     (hCN : Subgroup.centralizer ({σ} : Set (alternatingGroup (Fin 11))) ≤
       Subgroup.normalizer (N : Set (alternatingGroup (Fin 11)))) :
@@ -416,7 +416,7 @@ private lemma sixPointPerfect_inf_normalizer_eq_bot
 
 theorem exists_perfect_inf_eq_bot_of_card_support_eq_three (hσS : σ ∈ a11TwoSetStab 9 10)
     (hσ : orderOf σ = 3)
-    (hs : (σ : Equiv.Perm (Fin 11)).support.card = 3) :
+    (hs : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 3) :
     ∃ P : Subgroup (alternatingGroup (Fin 11)),
       P ≤ a11TwoSetStab 9 10 ⊓ Subgroup.centralizer ({σ} : Set (alternatingGroup (Fin 11))) ∧
       P ≠ ⊥ ∧ ⁅P, P⁆ = P ∧
@@ -453,9 +453,9 @@ private lemma mem_a11TwoSetStab_of_support_nine {c : alternatingGroup (Fin 11)}
     (h9τ : (τ : Equiv.Perm (Fin 11)) 9 = 9) (h10τ : (τ : Equiv.Perm (Fin 11)) 10 = 10)
     (hc_conj : (c : Equiv.Perm (Fin 11)) * (σ : Equiv.Perm (Fin 11)) *
       (c : Equiv.Perm (Fin 11))⁻¹ = (τ : Equiv.Perm (Fin 11)))
-    (hst : (σ : Equiv.Perm (Fin 11)).support.card =
-      (τ : Equiv.Perm (Fin 11)).support.card)
-    (hs9 : (σ : Equiv.Perm (Fin 11)).support.card = 9) :
+    (hst : (σ : Equiv.Perm (Fin 11)).supportFinset.card =
+      (τ : Equiv.Perm (Fin 11)).supportFinset.card)
+    (hs9 : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 9) :
     c ∈ a11TwoSetStab 9 10 := by
   classical
   have hmaps := maps_fixedPoints_of_conj hc_conj
@@ -609,7 +609,7 @@ private lemma exists_conj_mem_stab_of_fixed_four {c : alternatingGroup (Fin 11)}
 
 theorem exists_conj_eq_of_card_support_eq (hσS : σ ∈ a11TwoSetStab 9 10)
     (hτS : τ ∈ a11TwoSetStab 9 10) (hσ : orderOf σ = 3) (hτ : orderOf τ = 3)
-    (hst : (σ : Equiv.Perm (Fin 11)).support.card = (τ : Equiv.Perm (Fin 11)).support.card) :
+    (hst : (σ : Equiv.Perm (Fin 11)).supportFinset.card = (τ : Equiv.Perm (Fin 11)).supportFinset.card) :
     ∃ g ∈ a11TwoSetStab 9 10, g * σ * g⁻¹ = τ := by
   classical
   obtain ⟨h9σ, h10σ⟩ := apply_nine_ten_of_mem_a11TwoSetStab hσS hσ
@@ -629,11 +629,11 @@ theorem exists_conj_eq_of_card_support_eq (hσS : σ ∈ a11TwoSetStab 9 10)
     rw [CFSG.HardMathSupport.RichardWeiss.Proving.cycleType_eq_replicate_three hτ',
       Multiset.sum_replicate, smul_eq_mul] at hsumτ
     omega
-  have hcases : (σ : Equiv.Perm (Fin 11)).support.card = 3 ∨
-      (σ : Equiv.Perm (Fin 11)).support.card = 6 ∨
-      (σ : Equiv.Perm (Fin 11)).support.card = 9 :=
+  have hcases : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 3 ∨
+      (σ : Equiv.Perm (Fin 11)).supportFinset.card = 6 ∨
+      (σ : Equiv.Perm (Fin 11)).supportFinset.card = 9 :=
     CFSG.Permutation.card_support_eq_three_or_six_or_nine hσ'
-  have hsle : (σ : Equiv.Perm (Fin 11)).support.card + 2 ≤ Fintype.card (Fin 11) := by
+  have hsle : (σ : Equiv.Perm (Fin 11)).supportFinset.card + 2 ≤ Fintype.card (Fin 11) := by
     rw [Fintype.card_fin]
     rcases hcases with h | h | h <;> omega
   obtain ⟨c, hc⟩ := isConj_iff.mp
@@ -641,7 +641,7 @@ theorem exists_conj_eq_of_card_support_eq (hσS : σ ∈ a11TwoSetStab 9 10)
   have hc_conj : (c : Equiv.Perm (Fin 11)) * (σ : Equiv.Perm (Fin 11)) *
       (c : Equiv.Perm (Fin 11))⁻¹ = (τ : Equiv.Perm (Fin 11)) := by
     simpa using congrArg (fun x : alternatingGroup (Fin 11) => (x : Equiv.Perm (Fin 11))) hc
-  by_cases hs9 : (σ : Equiv.Perm (Fin 11)).support.card = 9
+  by_cases hs9 : (σ : Equiv.Perm (Fin 11)).supportFinset.card = 9
   · exact ⟨c, mem_a11TwoSetStab_of_support_nine h9σ h10σ h9τ h10τ hc_conj hst hs9, hc⟩
   · have hX4 : 4 ≤ Nat.card (Function.fixedPoints (τ : Equiv.Perm (Fin 11))) := by
       rw [card_fixedPoints_a11, ← hst]

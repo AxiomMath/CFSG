@@ -101,9 +101,6 @@ theorem Q_le_T46 : Q ≤ CFSG.Fischer.T46 := by
 @[expose] noncomputable def wP (u : List (Fin 3)) : Equiv.Perm (Fin 693) :=
   (u.map fun x => permOfArr 693 gsQ[x.val]!).prod
 
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem rep_unpack {p : ℕ} (hp : PP 693 10 p) : Rep 693 (unpack 693 10 p) (permOfArr 693 (unpack 693 10 p)) :=
   rep_of_validA (validA_of (CFSG.KC.Misc.ArrEnum.permB_of_pp hp))
 
@@ -138,7 +135,7 @@ theorem eq_of_beq {p q : ℕ} {x y : Equiv.Perm (Fin 693)} (hp : PP 693 10 p) (h
 theorem cube_ne {u : List (Fin 3)} (hu : cubeBad EQ.G u = true) : wP u ^ 3 ≠ 1 := by
   intro h3
   obtain ⟨hr, hp⟩ := rep_wK u
-  rw [cubeBad, strictB_eq] at hu
+  rw [cubeBad, CFSG.KS.PF.strictB_eqP] at hu
   have hc := (rep_compA hr (rep_compA hr hr))
   rw [compA_PP hp hp, compA_PP hp (hp.mul hp)] at hc
   have hid : Rep 693 (unpack 693 10 (pidn 693 10)) 1 := by
@@ -152,7 +149,7 @@ theorem comm_ne {a b : List (Fin 3)} (hab : commBad EQ.G a b = true) : wP a * wP
   intro hc
   obtain ⟨ha, hpa⟩ := rep_wK a
   obtain ⟨hb, hpb⟩ := rep_wK b
-  rw [commBad, strictB_eq, strictB_eq] at hab
+  rw [commBad, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hab
   have h1 := rep_compA ha hb
   have h2 := rep_compA hb ha
   rw [compA_PP hpa hpb] at h1

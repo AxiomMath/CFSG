@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.SporCov.F2Kit
 public import CFSG.Certificates.Kernel.SporCov.Words
 public import CFSG.Certificates.Kernel.TabMatGrpSound
 public import CFSG.Sporadic.HS.Group
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.KD.SporCov
 
 open CFSG.KC.SporCov CFSG.KC.TabMatGrp CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2
   CFSG.KC.F2W
-
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
 
 variable {G : Type} [Group G]
 
@@ -57,7 +49,7 @@ theorem MatP_mwF (hA : MatP d MA = matOf φ a) (hAi : MatP d MAi = matOf φ a⁻
     rw [wE_nil, matOf_one, one_mul]
   | c :: w, acc => by
     change MatP d (strictN (mulW d (letF MA MAi MB MBi c) acc) (mwF d MA MAi MB MBi w)) = _
-    rw [strictN_eq, MatP_mwF hA hAi hB hBi w, mulW_eq, MatP_mul, MatP_letF hA hAi hB hBi,
+    rw [KC.F2W.strictN_eq, MatP_mwF hA hAi hB hBi w, mulW_eq, MatP_mul, MatP_letF hA hAi hB hBi,
       wE_cons, matOf_mul, mul_assoc]
 
 theorem mwF_lt (MA MAi MB MBi : ℕ) :
@@ -65,7 +57,7 @@ theorem mwF_lt (MA MAi MB MBi : ℕ) :
   | [], _, h => h
   | c :: w, acc, _ => by
     change strictN (mulW d (letF MA MAi MB MBi c) acc) (mwF d MA MAi MB MBi w) < _
-    rw [strictN_eq]
+    rw [KC.F2W.strictN_eq]
     exact mwF_lt MA MAi MB MBi w _ (mulW_eq d _ acc ▸ mulF_lt d _ _)
 
 theorem eqF_model (hφ : Function.Injective φ) (hA : MatP d MA = matOf φ a)
@@ -94,7 +86,7 @@ theorem kitF_sound {d : ℕ} {φ : G →* GL (Fin d) (ZMod 2)} (hφ : Function.I
     ∃ E, k E = true ∧ Model letL E (wE (fF a b)) ∧
       ∀ u, chW letL u = true → wE (fF a b) u = 1 → E u [] = true := by
   unfold kitF at h
-  rw [strictB_eq, strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [KC.SurjK.Pf.strictB_m, KC.SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, hk⟩ := h
   have e1 : MatP d MA * MatP d (powK d MA (Nat.pred eA)) = 1 := by
     rw [← MatP_mul, Nat.eq_of_beq_eq_true h1, MatP_id]
@@ -117,13 +109,6 @@ theorem MatP_seedB {D : VecData} {cs : List Char} {M : ℕ} (hs : D.seedB = Stri
   rw [← bind_sound h, ← hs]
   exact rowsMatrix_rowsOfPayload _ _
 
-private theorem det_ne_of_mul {d : ℕ} {X Y : Matrix (Fin d) (Fin d) (ZMod 2)} (h : X * Y = 1) :
-    X.det ≠ 0 := by
-  intro h0
-  have := congrArg Matrix.det h
-  rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at this
-  exact zero_ne_one this
-
 theorem kitF_J (D : VecData) {csA csB : List Char} {MA MB eA eB : ℕ}
     (hsA : D.seedA = String.ofList csA) (hsB : D.seedB = String.ofList csB)
     (hbA : m1Bind csA D.d MA = true) (hbB : m1Bind csB D.d MB = true)
@@ -134,7 +119,7 @@ theorem kitF_J (D : VecData) {csA csB : List Char} {MA MB eA eB : ℕ}
   have hMB := MatP_seedB hsB hbB
   have hdet : (mA D).det ≠ 0 ∧ (mB D).det ≠ 0 := by
     unfold kitF at h
-    rw [strictB_eq, strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [KC.SurjK.Pf.strictB_m, KC.SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at h
     refine ⟨det_ne_of_mul (Y := MatP D.d (powK D.d MA (Nat.pred eA))) ?_,
       det_ne_of_mul (Y := MatP D.d (powK D.d MB (Nat.pred eB))) ?_⟩
     · rw [← hMA, ← MatP_mul, Nat.eq_of_beq_eq_true h.1, MatP_id]

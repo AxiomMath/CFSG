@@ -15,14 +15,6 @@ structure Wr7 (t : G) (P U : Subgroup G) : Prop where
   t_sq : t ^ 2 = 1
   direct : IsInternalDirect P U (conjSub t U)
 
-private lemma conj_conj_of_sq {t : G} (ht : t ^ 2 = 1) (x : G) :
-    t * (t * x * t⁻¹) * t⁻¹ = x := by
-  have ht' : t * t = 1 := by simpa [pow_two] using ht
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_left ht'
-  rw [htinv]
-  calc t * (t * x * t) * t = (t * t) * x * (t * t) := by group
-    _ = x := by rw [ht']; simp
-
 theorem mem_conjSub_iff' (c : G) (Y : Subgroup G) (x : G) :
     x ∈ conjSub c Y ↔ ∃ y ∈ Y, x = c * y * c⁻¹ := by
   rw [conjSub, Subgroup.mem_map]
@@ -37,21 +29,6 @@ theorem mem_conjSub_iff' (c : G) (Y : Subgroup G) (x : G) :
     rw [hxy]
     change MulAut.conj c y = c * y * c⁻¹
     rw [MulAut.conj_apply]
-
-theorem conjSub_conjSub_of_sq {t : G} (ht : t ^ 2 = 1) (Y : Subgroup G) :
-    conjSub t (conjSub t Y) = Y := by
-  ext x
-  constructor
-  · intro hx
-    rw [mem_conjSub_iff'] at hx
-    obtain ⟨y, hy, hxy⟩ := hx
-    rw [mem_conjSub_iff'] at hy
-    obtain ⟨z, hz, hyz⟩ := hy
-    rw [hxy, hyz, conj_conj_of_sq ht]
-    exact hz
-  · intro hx
-    rw [mem_conjSub_iff']
-    exact ⟨t * x * t⁻¹, ⟨x, hx, rfl⟩, (conj_conj_of_sq ht x).symm⟩
 
 theorem Wr7.le_left {t : G} {P U : Subgroup G} (h : Wr7 t P U) : U ≤ P ∧ conjSub t U ≤ P := by
   constructor
@@ -112,7 +89,7 @@ theorem Wr7.conj_mem {t : G} {P U : Subgroup G} (h : Wr7 t P U) {x : G} (hx : x 
   have heq : t * (u * (t * u₁ * t⁻¹)) * t⁻¹ = (t * u * t⁻¹) * u₁ := by
     calc t * (u * (t * u₁ * t⁻¹)) * t⁻¹
         = (t * u * t⁻¹) * (t * (t * u₁ * t⁻¹) * t⁻¹) := by group
-      _ = (t * u * t⁻¹) * u₁ := by rw [conj_conj_of_sq h.t_sq]
+      _ = (t * u * t⁻¹) * u₁ := by rw [conj_self_apply_of_sq_one h.t_sq]
   rw [heq, hcomm]
   exact h.mul_mem' hu₁ hU'
 
@@ -147,7 +124,7 @@ theorem Wr7.mem_cent {t : G} {P U : Subgroup G} (h : Wr7 t P U) {x : G} :
       rw [hxuv]
       calc t * (u * (t * u₁ * t⁻¹)) * t⁻¹
           = (t * u * t⁻¹) * (t * (t * u₁ * t⁻¹) * t⁻¹) := by group
-        _ = (t * u * t⁻¹) * u₁ := by rw [conj_conj_of_sq h.t_sq]
+        _ = (t * u * t⁻¹) * u₁ := by rw [conj_self_apply_of_sq_one h.t_sq]
     have heq : u * (t * u₁ * t⁻¹) = u₁ * (t * u * t⁻¹) := by
       calc u * (t * u₁ * t⁻¹) = x := hxuv.symm
         _ = t * x * t⁻¹ := hconj.symm
@@ -164,7 +141,7 @@ theorem Wr7.mem_cent {t : G} {P U : Subgroup G} (h : Wr7 t P U) {x : G} :
     have hconj : t * (u * (t * u * t⁻¹)) * t⁻¹ = u * (t * u * t⁻¹) := by
       calc t * (u * (t * u * t⁻¹)) * t⁻¹
           = (t * u * t⁻¹) * (t * (t * u * t⁻¹) * t⁻¹) := by group
-        _ = (t * u * t⁻¹) * u := by rw [conj_conj_of_sq h.t_sq]
+        _ = (t * u * t⁻¹) * u := by rw [conj_self_apply_of_sq_one h.t_sq]
         _ = u * (t * u * t⁻¹) := (h.direct.2.2 u hu _ hU').symm
     have htx : t * (u * (t * u * t⁻¹)) = (u * (t * u * t⁻¹)) * t := by
       have h := congrArg (fun y => y * t) hconj

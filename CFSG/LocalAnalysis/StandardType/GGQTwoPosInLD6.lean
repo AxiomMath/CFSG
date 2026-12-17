@@ -3,11 +3,12 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoD6NormForm
 public import CFSG.LocalAnalysis.StandardType.GGQTwoD6FrameLoc
 public import CFSG.LocalAnalysis.StandardType.GGQTwoD6Group2
-public import Certificates.Certificate712502
 public import CFSG.LocalAnalysis.StandardType.GGQTwoK1OfI1
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAjSetting
 public import CFSG.LocalAnalysis.StandardType.GGQTwoPosInLCells
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.QTwoD6.Assembly
 
 public section
 
@@ -57,7 +58,7 @@ theorem ggQ2_posInL_lineD6_of_linear (hLB : GGLBalanceInput) (hP : GGStdSubPrime
   have hcard : 1440 < Nat.card Aℓ := ggQ2d6_card_AL hS hnb M' (hb := hb) hJ Fr
   intro φ hφ hφu
   have hfixy : φ ⟨y, hyBs⟩ ∈ Subgroup.zpowers (⟨y, hyBs⟩ : ↥Bs) :=
-    ggQ2d6_g1_stable hyBs hu hφu
+    ggQ2xa_x_stable hyBs hu hφu
   have hφlin : ggCoord N Fr.F φ e0 ∈ Submodule.span (ZMod 3) {e0} :=
     ggQ2d6_phi_e0 Fr φ hfixy
   have hφin : ggCoord N Fr.F φ ∈ A := Subgroup.mem_map.mpr ⟨φ, hφ, rfl⟩
@@ -88,7 +89,7 @@ theorem ggQ2_posInL_lineD6_of_linear (hLB : GGLBalanceInput) (hP : GGStdSubPrime
 theorem ggQ2_posInL_lineD6 (hLB : GGLBalanceInput)
     (hP : GGStdSubPrimeInput) (h5 : GGQTwoCentralizerInput) (hxm : GGQTwoXInLNbrModelInput) :
     GGQ2GammaNbrPosInLOn GGQ2SelD6 :=
-  ggQ2_posInL_lineD6_of_linear hLB hP h5 hxm Certificates.certificate712502
+  ggQ2_posInL_lineD6_of_linear hLB hP h5 hxm KD.QTwoD6.qTwoD6_linearCell
 
 end CFSG.StandardType.QTwoD6
 

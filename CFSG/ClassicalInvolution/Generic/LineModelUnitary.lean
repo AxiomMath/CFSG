@@ -389,3 +389,37 @@ theorem unitaryA2Pair_of_diagAction (hK : Nat.card K = (p ^ f) ^ 2) {E P Q : Sub
 end DiagUPair
 
 end CFSG.ClassicalInvolution.Generic
+
+end
+
+namespace CFSG.ClassicalInvolution.Generic
+open scoped MatrixGroups
+variable {G : Type} [Group G] {K' : Type} [Field K'] [Finite K'] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K' p]
+
+public theorem UnitaryA2Pair.nonempty_equiv_right (hK : Nat.card K' = (p ^ f) ^ 2) {E P Q : Subgroup G}
+    (h : UnitaryA2Pair K' p f E P Q) : Nonempty (Phan.Su K' p f 2 ≃* ↥Q) := by
+  obtain ⟨θ, hker, -, hQ, -, -⟩ := h
+  have hinj := Phan.comp_embSUid_injective hK hker 0
+  have hrange : (θ.comp (CFSG.LieType.Steinberg.embSUid
+      (CFSG.LieType.BorelTits.unitaryInvolution K' p f) 0)).range = Q := by
+    rw [MonoidHom.range_comp]
+    exact hQ
+  exact ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)⟩
+
+end CFSG.ClassicalInvolution.Generic
+
+namespace CFSG.ClassicalInvolution.Generic
+open scoped MatrixGroups
+variable {G : Type} [Group G] {K' : Type} [Field K'] [Finite K'] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K' p]
+
+public theorem UnitaryA2Pair.nonempty_equiv_left (hK : Nat.card K' = (p ^ f) ^ 2) {E P Q : Subgroup G}
+    (h : UnitaryA2Pair K' p f E P Q) : Nonempty (Phan.Su K' p f 2 ≃* ↥P) := by
+  obtain ⟨θ, hker, hP, -, -, -⟩ := h
+  have hinj := Phan.comp_embSUid_injective hK hker 2
+  have hrange : (θ.comp (CFSG.LieType.Steinberg.embSUid
+      (CFSG.LieType.BorelTits.unitaryInvolution K' p f) 2)).range = P := by
+    rw [MonoidHom.range_comp]
+    exact hP
+  exact ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)⟩
+
+end CFSG.ClassicalInvolution.Generic

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.T2Interfaces
 public import CFSG.GH74.GLS.Stage4.T2CentSL
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.AutAlternatingFour
 public import CFSG.GH74.GLS.Stage4.T2SL2A
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,16 +18,12 @@ theorem t2oc3_s4_check :
     ∀ r t : Perm (Fin 4), r ^ 3 = 1 → Perm.sign t = -1 → (r * t * r⁻¹ * t⁻¹) ^ 8 = 1 → r = 1 := by
   decide +kernel
 
-theorem t2oc3_card_perm4 : Nat.card (Perm (Fin 4)) = 24 := by
-  rw [Nat.card_perm]
-  norm_num [Nat.card_eq_fintype_card, Nat.factorial]
-
 theorem t2oc3_pow_three {A : Type*} [Group A] (Θ : A →* Perm (Fin 4)) (ρ : A)
     (hρ : Odd (orderOf ρ)) : Θ ρ ^ 3 = 1 := by
   have h1 : orderOf (Θ ρ) ∣ orderOf ρ := orderOf_map_dvd Θ ρ
   have h2 : orderOf (Θ ρ) ∣ 3 * 8 := by
     have := orderOf_dvd_natCard (Θ ρ)
-    rwa [t2oc3_card_perm4] at this
+    rwa [card_perm_four] at this
   have hodd : Odd (orderOf (Θ ρ)) := Odd.of_dvd_nat hρ h1
   have hcop : Nat.Coprime (orderOf (Θ ρ)) 8 := by
     have : Nat.Coprime (orderOf (Θ ρ)) 2 := Nat.coprime_two_right.mpr hodd
@@ -40,7 +37,7 @@ theorem t2oc3_pow_eight {A : Type*} [Group A] (Θ : A →* Perm (Fin 4)) (c : A)
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h2
   have h3 : orderOf (Θ c) ∣ 8 * 3 := by
     have := orderOf_dvd_natCard (Θ c)
-    rwa [t2oc3_card_perm4] at this
+    rwa [card_perm_four] at this
   have hcop : Nat.Coprime (orderOf (Θ c)) 3 := by
     rw [hj]
     exact Nat.Coprime.pow_left j (by norm_num)
@@ -128,7 +125,7 @@ theorem t2oc3_quotAut_injective : Function.Injective (t2oc3_quotAut (SL2 (ZMod 3
         rw [hcomm.mul_pow, ← map_pow, ht3, map_one, one_mul, pow_succ, pow_two, negOne_mul_self,
           one_mul]
       have e3 : t ^ 3 = negOne (ZMod 3) := by rw [← e2, ← e1]
-      exact t2C_negOne_ne_one h2 (e3.symm.trans ht3)
+      exact T2.negOne_ne_one h2 (e3.symm.trans ht3)
   refine MulEquiv.ext fun x => ?_
   exact Matrix.SL2.transvection_induction (fun A => φ A = A) htv
     (fun A B hA hB => by simp only [map_mul, hA, hB]) x

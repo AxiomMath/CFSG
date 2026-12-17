@@ -22,16 +22,7 @@ theorem fourList_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
   let ec : (X ⧸ Subgroup.center X) ≃* (Y ⧸ Subgroup.center Y) :=
     QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
   exact ⟨fourList_congr ec.symm h.1, fun h7 hhat =>
-    h.2.1 (IsAlt.of_mulEquiv ec h7) (IsHat.of_mulEquiv e hhat)⟩
-
-theorem nontrivial_of_isQuasisimple {X : Type*} [Group X] (hq : CFSG.IsQuasisimple X) :
-    Nontrivial X := by
-  obtain ⟨-, -, a, b, hab⟩ := hq
-  by_contra hnt
-  rw [not_nontrivial_iff_subsingleton] at hnt
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (by rw [Subsingleton.elim a b])
+    h.2.1 (isAlt_congr ec h7) (IsHat.of_mulEquiv e hhat)⟩
 
 end Generic
 
@@ -50,16 +41,10 @@ theorem le_normalizer_of_setting (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     (hTK : T ≤ Subgroup.normalizer (K : Set G)) : H ≤ Subgroup.normalizer (K : Set G) := by
   have h := S.hyp
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo h.fsu.sylow hTH
   have hn := lemma_1_2_4_normal h.fsu.qtke h.fsu.simple h.fsu.nonabelian h37 h38 S.hz.1.2 hTsyl
     (cComp_subset_lFamily hTH hK) le_rfl hK fun t ht => hTK ht
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer (le_of_mem_cComp hK)).mp hn
-
-omit [Finite G] in
-theorem conjClosure_T_eq_self {K : Subgroup G}
-    (hTK : T ≤ Subgroup.normalizer (K : Set G)) : conjClosure K T = K :=
-  le_antisymm (conjClosure_le fun _ ht k hk => (Subgroup.mem_normalizer_iff.mp (hTK ht) k).mp hk)
-    (le_conjClosure K T)
 
 theorem reduce_KL1T (h30 : Lemma14_7_30) (h32 : Lemma14_7_32) (S : Setting147 G T L V H)
     {K : Subgroup G} (hK : K ∈ cComp H) :
@@ -68,7 +53,7 @@ theorem reduce_KL1T (h30 : Lemma14_7_30) (h32 : Lemma14_7_32) (S : Setting147 G 
       HypF918 T V L (fsuV1 T V) V (K ⊔ (l1 T L V ⊔ T)) K := by
   obtain ⟨hq, -, S', hF⟩ := h30 G T L V H S K hK
   have hTK := h32 G T L V H S K hK
-  rw [conjClosure_T_eq_self hTK] at S' hF
+  rw [L1295B.conjClosure_eq hTK] at S' hF
   exact ⟨hq, hTK, S', hF⟩
 
 theorem lemma14_7_47_of
@@ -85,7 +70,7 @@ theorem lemma14_7_47_of
   have hL3 := relIndex_l1 h1222 h1332 h1334 S.hyp
   have hSQ := sqtkGroup_of_setting S₀
   obtain ⟨I, hV₁I, hIU, W, hW, hirrU⟩ := exists_isIrrPlusTildeU hF
-  have h4 := (F918_4_fine' hF hSQ (conjClosure_T_eq_self hTK) hV₁I hIU W hW hirrU
+  have h4 := (F918_4_fine' hF hSQ (L1295B.conjClosure_eq hTK) hV₁I hIU W hW hirrU
     hD310 hD391 hI4 hFine).1
   obtain ⟨eA⟩ := L1295B.nonempty_mulEquiv_autIH hF
   obtain ⟨hlist, h7⟩ := fourList_of_mulEquiv ((cStarEquiv K).trans eA) h4
@@ -114,7 +99,7 @@ theorem lemma14_7_47_of
     intro n hn hLie
     have hS5 := (h40 G T L V _ S₀ K hK₀ rfl n hn hLie).1
     obtain ⟨hA5, hodd⟩ := alt5_of_s5 hK₀ (le_normalizer_of_setting h37 h38 S₀ hK₀ hTK)
-      (nontrivial_of_isQuasisimple hq) hS5
+      (LocalCores.isQuasisimple_nontrivial hq) hS5
     exact ⟨(Subgroup.closure_le _).2 fun x hx => hodd x (hl1H₀ (Subgroup.subset_closure hx)) hx.2,
       Or.inr (Or.inl ⟨5, hA5⟩)⟩
   rcases hlist with ⟨n, hn, h | h | h⟩ | ⟨n, hn, h⟩ | ⟨n, hn, h⟩ | h | ⟨n, hn, h⟩ | h | h | h |
@@ -132,7 +117,7 @@ theorem lemma14_7_47_of
   · exact h40' n hn (Or.inr (Or.inr (Or.inr (Or.inl h))))
   ·
     rcases hZ with hb | h3
-    · have hA : IsAlt 6 (cStar K) := IsAlt.of_mulEquiv (hiso hb) h
+    · have hA : IsAlt 6 (cStar K) := isAlt_congr (hiso hb) h
       exact ⟨hl1 _ hA a318Exclusion_alt6, Or.inr (Or.inl ⟨6, hA⟩)⟩
     · exact absurd ⟨hq, h3, h⟩ (hHat6 G T L V _ S₀ K hK₀ rfl)
   · exact h40' n hn (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
@@ -153,7 +138,7 @@ theorem lemma14_7_47_of
     exact ⟨hl1 _ ⟨MulEquiv.refl _⟩ (a318Exclusion_psl52 hP), Or.inl ⟨5, hP⟩⟩
   ·
     rcases hZ with hb | h3
-    · have hA : IsAlt 7 (cStar K) := IsAlt.of_mulEquiv (hiso hb) h
+    · have hA : IsAlt 7 (cStar K) := isAlt_congr (hiso hb) h
       exact ⟨hl1 _ hA a318Exclusion_alt7, Or.inr (Or.inl ⟨7, hA⟩)⟩
     · exact absurd ⟨hq, h3, h⟩ (h7 h)
   ·

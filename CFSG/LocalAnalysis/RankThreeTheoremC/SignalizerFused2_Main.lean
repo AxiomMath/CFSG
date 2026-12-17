@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoConstrained
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCaseSetup
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionCentralizer
 import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1Plane
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -91,21 +95,6 @@ theorem fusedCentral (hc : NoncentralConfig G p P M D U u) (hgen : CentralizerGe
     exact ⟨Tbar, _, hTbar, hred⟩
 
 end NoncentralConfig
-
-theorem exists_normalizer_conj_into_sylow {p : ℕ} [Fact p.Prime] (P : Sylow p G) {N : Subgroup G}
-    (hPN : (P : Subgroup G) ≤ N) {S : Subgroup G} (hSN : S ≤ N) (hS : IsPGroup p S) :
-    ∃ k ∈ N, ∀ s ∈ S, k * s * k⁻¹ ∈ (P : Subgroup G) := by
-  obtain ⟨T, hT⟩ := (hS.comap_subtype (K := N)).exists_le_sylow
-  have hT' : CFSG.ABGLocalTools.IsSylowOf p ((T : Subgroup N).map N.subtype) N := ⟨T, rfl⟩
-  have hPsyl : CFSG.ABGLocalTools.IsSylowOf p (P : Subgroup G) N :=
-    ⟨P.subtype hPN, by rw [Sylow.coe_subtype, Subgroup.map_subgroupOf_eq_of_le hPN]⟩
-  obtain ⟨k, hkN, hk⟩ := hT'.exists_mem_conj hPsyl
-  refine ⟨k, hkN, fun s hs => ?_⟩
-  have hsT : s ∈ (T : Subgroup N).map N.subtype := ⟨⟨s, hSN hs⟩, hT hs, rfl⟩
-  refine (hk (k * s * k⁻¹)).mpr ?_
-  have : k⁻¹ * (k * s * k⁻¹) * k = s := by group
-  rw [this]
-  exact hsT
 
 omit [Finite G] in
 theorem fused_conj_pow_eq_mul_pow {a u w : G} (h1 : a * u * a⁻¹ = w * u) (h2 : a * w = w * a)
@@ -258,7 +247,7 @@ theorem false_of_fused (hc : NoncentralConfig G p P M D U u) (hgen : Centralizer
     obtain ⟨k, hk⟩ := (P.isPGroup.to_le (inf_le_left : R P U ≤ (P : Subgroup G))).exists_card_eq
     exact IsPGroup.of_card (n := k)
       (by rw [hS, Subgroup.card_map_of_injective (MulAut.conj g₀).injective, hk])
-  obtain ⟨c₁, hc₁N, hc₁P⟩ := exists_normalizer_conj_into_sylow P hPN₀ hSN hSp
+  obtain ⟨c₁, hc₁N, hc₁P⟩ := exists_conj_le_sylow_sub P hPN₀ hSN hSp
   set g₁ : G := c₁ * g₀ with hg₁
   have hg₁R : ∀ r ∈ R P U, g₁ * r * g₁⁻¹ ∈ (P : Subgroup G) := fun r hr => by
     have := hc₁P _ ⟨r, hr, rfl⟩
@@ -295,7 +284,7 @@ theorem false_of_fused (hc : NoncentralConfig G p P M D U u) (hgen : Centralizer
   have hCeq : centralizer ((zpowers z : Subgroup G) : Set G) = C₀ := by
     rw [zpowers_eq_closure, centralizer_closure]
   have ht'C : t' ∈ normalizer (C₀ : Set G) := by
-    have := normalizer_le_normalizer_centralizer (zpowers z) ht'N
+    have := normalizer_le_normalizer_CE (zpowers z) ht'N
     rwa [hCeq] at this
   set θ : MulAut C₀ := C₀.normalizerMonoidHom ⟨t', ht'C⟩ with hθ
   have hθc : ∀ x : C₀, ((θ x : C₀) : G) = t' * x * t'⁻¹ := fun x => rfl

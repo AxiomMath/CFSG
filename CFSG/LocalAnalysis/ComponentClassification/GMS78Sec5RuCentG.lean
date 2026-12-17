@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCentA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -64,7 +67,7 @@ theorem centralizer_inf_le_T
   intro x hx
   obtain ⟨hxe, hxA⟩ := mem_inf.mp hx
   rw [hCe e he he1] at hxe
-  obtain ⟨t, ht, l, hl, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer
+  obtain ⟨t, ht, l, hl, rfl⟩ := gmh_exists_mul_of_mem_sup
     (inf_le_right.trans hS.sec3.centralizer_le_normalizer) hxe
   obtain ⟨hA₁card, hA2, -⟩ := hS.facts.sylow hS.sec3
   have hA₁1 : gmsA L T ≠ ⊥ := by
@@ -89,19 +92,6 @@ theorem centralizer_inf_le_T
     rw [← hCa]
     exact ⟨hl, mem_centralizer_singleton_iff.mpr hla⟩
   exact mul_mem ht.1 hlT₁.1
-
-theorem exists_two_ne_one_of_four_le_card {H : Subgroup G} (h : 4 ≤ Nat.card H) :
-    ∃ s₁ ∈ H, ∃ s₂ ∈ H, s₁ ≠ 1 ∧ s₂ ≠ 1 ∧ s₁ ≠ s₂ := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  set S := ((H : Set G).toFinset).erase 1 with hS
-  have hc : 1 < S.card := by
-    rw [show Nat.card H = Nat.card (H : Set G) from rfl, Nat.card_eq_card_toFinset] at h
-    rw [hS, Finset.card_erase_of_mem (by simp)]
-    omega
-  obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.mp hc
-  simp only [hS, Finset.mem_erase, Set.mem_toFinset, SetLike.mem_coe] at hx hy
-  exact ⟨x, hx.2, y, hy.2, hx.1, hy.1, hxy⟩
 
 theorem eq_one_of_mem_T_of_odd (hS : SzR G L T R 1 y d) {x : G}
     (hxT : x ∈ T) (hx : Odd (orderOf x)) : x = 1 := by
@@ -150,7 +140,7 @@ theorem centralizer_gmsA_eq
     obtain ⟨-, -, z, -, hzN, hzR⟩ := exists_mem_normalizer_of_not_isSylowOf hR'2 hnS
     apply hzR
     have hz : (z : G) ∈ normalizer (R : Set G) ⊓ C := by
-      refine mem_inf.mpr ⟨mem_normalizer_of_conj_mem_of_finite fun x hx => ?_, z.2⟩
+      refine mem_inf.mpr ⟨mem_normalizer_of_forall_conj_mem fun x hx => ?_, z.2⟩
       exact (mem_normalizer_iff.mp hzN ⟨x, hRC hx⟩).mp hx
     rw [hNC] at hz
     exact hz
@@ -165,7 +155,7 @@ theorem centralizer_gmsA_eq
     intro q hq
     obtain ⟨c, rfl⟩ := hπs q
     have hcN : (c : G) ∈ normalizer (R : Set G) := by
-      refine mem_normalizer_of_conj_mem_of_finite fun x hx => ?_
+      refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
       have hxC := hRC hx
       have h1 : π (c * ⟨x, hxC⟩ * c⁻¹) ∈ (S : Subgroup (C ⧸ A')) := by
         rw [map_mul, map_mul, map_inv]
@@ -255,7 +245,7 @@ theorem centralizer_gmsA_eq
       exact hD'2 ((even_iff_two_dvd.mp hev).trans h1)
     exact hS.eq_one_of_mem_T_of_odd hxT hodd
   have hT₀el := hS.sec3.isElemAbelian_T₀ hS.foundation
-  obtain ⟨u, hu, w, hw, hu1, hw1, huw⟩ := exists_two_ne_one_of_four_le_card h4.ge
+  obtain ⟨u, hu, w, hw, hu1, hw1, huw⟩ := exists_ne_one_ne_of_four_le h4.ge
   have huw' : u * w ∈ T ⊓ centralizer (L : Set G) := mul_mem hu hw
   have huw1 : u * w ≠ 1 := by
     intro h

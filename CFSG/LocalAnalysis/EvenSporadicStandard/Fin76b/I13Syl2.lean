@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Syl
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,22 +24,6 @@ theorem max_of_odd_relIndex {G : Type*} [Group G] [Finite G] {Θ P₀ : Subgroup
     exact hodd (dvd_trans (dvd_pow_self 2 hne) (h3 ▸ h2))
   rw [hk0, pow_zero] at h3
   exact (relIndex_eq_one.1 h3)
-
-theorem isPGroup_prod {G₁ G₂ : Type*} [Group G₁] [Group G₂] {P₁ : Subgroup G₁}
-    {P₂ : Subgroup G₂} (h₁ : IsPGroup 2 P₁) (h₂ : IsPGroup 2 P₂) :
-    IsPGroup 2 (P₁.prod P₂) := by
-  intro g
-  obtain ⟨k₁, hk₁⟩ := h₁ ⟨g.1.1, g.2.1⟩
-  obtain ⟨k₂, hk₂⟩ := h₂ ⟨g.1.2, g.2.2⟩
-  refine ⟨k₁ + k₂, Subtype.ext (Prod.ext ?_ ?_)⟩
-  · have := congrArg Subtype.val hk₁
-    have h' : g.1.1 ^ 2 ^ k₁ = 1 := by simpa using this
-    show g.1.1 ^ 2 ^ (k₁ + k₂) = 1
-    rw [pow_add, pow_mul, h', one_pow]
-  · have := congrArg Subtype.val hk₂
-    have h' : g.1.2 ^ 2 ^ k₂ = 1 := by simpa using this
-    show g.1.2 ^ 2 ^ (k₁ + k₂) = 1
-    rw [add_comm, pow_add, pow_mul, h', one_pow]
 
 theorem eq_prod_of_max {Γ : Type*} [Group Γ] {Θ₁ Θ₂ : Subgroup Γ} {H : Subgroup (Γ × Γ)}
     (hH : IsPGroup 2 H) (hHΘ : H ≤ Θ₁.prod Θ₂)

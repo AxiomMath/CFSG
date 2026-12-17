@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Aschbacher1976Full.HSBadLocal2
 public import CFSG.GF2Type.Aschbacher1976Full.HSTransStarConj
 public import CFSG.GF2Type.Aschbacher1976Full.HSCruxInterfaces
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -35,16 +36,16 @@ theorem exists_sylow_le_H {z : G} {T : Sylow 2 G} (hTH : (T : Subgroup G) ≤ Hz
   obtain ⟨R, hR⟩ := hP₀.exists_le_sylow
   obtain ⟨h, rfl⟩ := MulAction.exists_smul_eq (↥(Hz z)) S₀ R
   have hmem : ∀ x : ↥(Hz z), x ∈ ((h • S₀ : Sylow 2 ↥(Hz z)) : Subgroup ↥(Hz z)) ↔
-      h⁻¹ * x * h ∈ T₀ := TransStar.mem_smul_sylow_iff (G := ↥(Hz z)) h S₀
+      h⁻¹ * x * h ∈ T₀ := burnsideI25b_mem_smul_sylow (G := ↥(Hz z)) h S₀
   have hhH : (h : G) ∈ Hz z := h.2
-  refine ⟨(h : G) • T, ?_, ?_, (h : G), TransStar.mem_smul_sylow_iff (h : G) T⟩
+  refine ⟨(h : G) • T, ?_, ?_, (h : G), burnsideI25b_mem_smul_sylow (h : G) T⟩
   · intro x hx
     have hx' : (⟨x, hPH hx⟩ : ↥(Hz z)) ∈ P₀ := hx
     have := (hmem _).mp (hR hx')
     have h2 : (h : G)⁻¹ * x * (h : G) ∈ (T : Subgroup G) := this
-    exact (TransStar.mem_smul_sylow_iff (h : G) T x).mpr h2
+    exact (burnsideI25b_mem_smul_sylow (h : G) T x).mpr h2
   · intro x hx
-    have h2 := (TransStar.mem_smul_sylow_iff (h : G) T x).mp hx
+    have h2 := (burnsideI25b_mem_smul_sylow (h : G) T x).mp hx
     have h3 := hTH h2
     have : x = (h : G) * ((h : G)⁻¹ * x * (h : G)) * (h : G)⁻¹ := by group
     rw [this]

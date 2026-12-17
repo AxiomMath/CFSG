@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HeisTorusUDefs
 public import CFSG.LieType.SeitzGeneration.UnitaryHeisGU2
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -322,17 +323,6 @@ theorem ug82_cross_eq_zero {a b : Fin 2 → K} {t t' : K} (ht : t ≠ 0) (h : t 
   simp only [Pi.smul_apply, smul_eq_mul] at h0 h1
   have : t * (a 0 * b 1 - a 1 * b 0) = 0 := by linear_combination b 1 * h0 - b 0 * h1
   exact (mul_eq_zero.1 this).resolve_left ht
-
-theorem ug82_card_map_eq_card_quotient_ker {G H : Type*} [Group G] [Group H] (φ : G →* H)
-    (Y : Subgroup G) : Nat.card (Y.map φ) = Nat.card (Y ⧸ (φ.comp Y.subtype).ker) := by
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange (φ.comp Y.subtype)).toEquiv,
-    MonoidHom.range_comp, Subgroup.range_subtype]
-
-theorem ug82_card_map_eq_of_ker_eq {G H₁ H₂ : Type*} [Group G] [Group H₁] [Group H₂]
-    (φ₁ : G →* H₁) (φ₂ : G →* H₂) (hk : φ₁.ker = φ₂.ker) (Y : Subgroup G) :
-    Nat.card (Y.map φ₁) = Nat.card (Y.map φ₂) := by
-  rw [ug82_card_map_eq_card_quotient_ker φ₁, ug82_card_map_eq_card_quotient_ker φ₂,
-    ← MonoidHom.comap_ker, ← MonoidHom.comap_ker, hk]
 
 theorem su2_le_of_two_homologies (h : UnitaryFieldData ℓ f K)
     (hq : 4 ≤ ℓ ^ f) (he : 5 ≤ (ℓ ^ f + 1) / Nat.gcd 2 (ℓ ^ f + 1))

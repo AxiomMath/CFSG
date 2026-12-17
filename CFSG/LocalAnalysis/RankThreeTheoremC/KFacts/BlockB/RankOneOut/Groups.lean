@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycLie
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -73,31 +75,6 @@ theorem commutator_mem_sup_centralizer {A : Type*} [Group A] {Q : Subgroup A}
   rw [hdecomp]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left q.2) (Subgroup.mem_sup_right hcent)
 
-theorem commutator_mem_range_conj_of_mulEquiv {J P : Type*} [Group J] [Group P] (e : J ≃* P)
-    (hP : ∀ α β : MulAut P, α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : P →* MulAut P).range)
-    (α β : MulAut J) : α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : J →* MulAut J).range := by
-  have h1 := hP (MulAut.congr e α) (MulAut.congr e β)
-  rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul] at h1
-  obtain ⟨p, hp⟩ := h1
-  refine ⟨e.symm p, ?_⟩
-  ext j
-  have h2 := congrArg (fun φ : MulAut P => e.symm (φ (e j))) hp
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-    MulAut.conj_apply] at h2
-  rw [MulAut.conj_apply, ← h2, map_mul, map_mul, map_inv, MulEquiv.symm_apply_apply]
-
-theorem not_three_dvd_two_pow_sub_one {f : ℕ} (hf : Odd f) : ¬ 3 ∣ 2 ^ f - 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  have h4 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h2]
-  omega
-
 theorem commutator_mem_range_conj_projectiveSL_three {K : Type} [Field K] [Finite K]
     (h3 : ¬ 3 ∣ Nat.card K - 1) (α β : MulAut (projectiveSL 3 K)) :
     α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range := by
@@ -113,7 +90,7 @@ theorem commutator_mem_range_conj_projectiveSL_three {K : Type} [Field K] [Finit
 
 theorem not_five_dvd_card_of_psl_three {Y : Type} [Group Y] {f : ℕ} (hf : Odd f)
     (hm : StatedClassicalModel Y .PSL 3 2 f) : ¬ 5 ∣ Nat.card Y := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.AGLEmbedding.ParabAutIrr.exists_equiv_projectiveSL hm
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.SteinbergBY.exists_projectiveSL_of_statedPSL hm
   have hdvd : Nat.card Y ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 3) K) := by
     rw [Nat.card_congr e.toEquiv]
     exact Subgroup.index_dvd_card (scalars 3 K)
@@ -126,13 +103,13 @@ theorem rankOneOut_of_psl_three {A : Type} [Group A] {Q : Subgroup A} [Finite Q]
       ∀ y ∈ Subgroup.normalizer (Q : Set A),
         x * y * x⁻¹ * y⁻¹ ∈ Q ⊔ Subgroup.centralizer (Q : Set A) := by
   refine ⟨not_dvd_card_of_perfect hQ Nat.prime_five (not_five_dvd_card_of_psl_three hf hm), ?_⟩
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.AGLEmbedding.ParabAutIrr.exists_equiv_projectiveSL hm
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.SteinbergBY.exists_projectiveSL_of_statedPSL hm
   have h3 : ¬ 3 ∣ Nat.card K - 1 := by
     rw [hK]
     exact not_three_dvd_two_pow_sub_one hf
   intro x hx y hy
   exact commutator_mem_sup_centralizer hQ
-    (commutator_mem_range_conj_of_mulEquiv e (commutator_mem_range_conj_projectiveSL_three h3))
+    (commutator_mem_inn_of_mulEquiv e (commutator_mem_range_conj_projectiveSL_three h3))
     hx hy
 
 end Groups
@@ -144,7 +121,7 @@ theorem false_of_alternating_five_parabolic {Y : Type} [Group Y] [Finite Y]
     (e : Y ≃* alternatingGroup (Fin 5)) (T J : Subgroup Y) (hT : IsSylowTwoOf T ⊤)
     (hNJ : Subgroup.normalizer (T : Set Y) ≤ J) (hJ : J ≠ Subgroup.normalizer (T : Set Y))
     (hJtop : J ≠ ⊤) : False := by
-  obtain ⟨T', rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨T', rfl⟩ := Quasithin.wj_sylow_of_top hT
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card (GaloisField 2 2) = 4 := by
     rw [GaloisField.card 2 2 (by norm_num)]

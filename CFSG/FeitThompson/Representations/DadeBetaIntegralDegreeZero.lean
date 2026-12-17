@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Representations.DadeMapPreservesGenChars
 import CFSG.FeitThompson.Representations.DadeMapPreservesInnerProduct
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 import CFSG.FeitThompson.Representations.PowerOperationsPreserveVirtualChars
+import CFSG.Shared.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
 
 public section
 
@@ -42,7 +43,7 @@ theorem indClassFun_one_sub_mem_span_Irr (hζS : ζ ∈ indFam H (Irr ↥H \ {1}
   obtain ⟨W, hW⟩ := exists_fdRep_character_eq_of_mem_indFam H (indClassFun_one_mem_indFam H)
   obtain ⟨V, hV⟩ := exists_fdRep_character_eq_of_mem_indFam H
     (indFam_mono H Set.sdiff_subset hζS)
-  exact sub_mem (hW ▸ FDRep.character_mem_span_Irr W) (hV ▸ FDRep.character_mem_span_Irr V)
+  exact sub_mem (hW ▸ InducedCharacterConstruction.fdRepCharacter_mem_span_Irr W) (hV ▸ InducedCharacterConstruction.fdRepCharacter_mem_span_Irr V)
 
 theorem cfInner_indClassFun_one_left_one :
     cfInner (indClassFun H (1 : ↥H → ℂ)) (1 : ↥L → ℂ) = 1 := by

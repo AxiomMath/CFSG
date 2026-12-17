@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeDefs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallFamAltMaxThree
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Three
 import CFSG.LargeExtraspecial.S45QSylow
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.Data.Finite.Perm
 
 public section
 
@@ -28,15 +30,10 @@ theorem card_centralizer_le_nine (e : K ≃* alternatingGroup (Fin 6)) {a : K}
   · intro x y hxy
     exact Subtype.ext (e.injective (congrArg Subtype.val hxy))
 
-omit [Finite K] in
-theorem isSimpleGroup_of_isAltTwoP (hK : IsAltTwoP 3 K) : IsSimpleGroup K := by
-  obtain ⟨e⟩ := hK
-  exact e.symm.isSimpleGroup_congr.1 (alternatingGroup.isSimpleGroup (by simp))
-
 theorem card_le_sixty (hK : IsAltTwoP 3 K) {U : Subgroup K} (hU : U ≠ ⊤) : Nat.card U ≤ 60 := by
   have hc : Nat.card K = 360 := card_of_isAltTwoP_three hK
   have := isSimpleGroup_of_isAltTwoP hK
-  have hdvd := CFSG.LargeExtraspecial.S45Q.card_dvd_factorial_index hU
+  have hdvd := EvenSporadicStandard.Induction.Balance.card_dvd_factorial_index hU
   rw [hc] at hdvd
   have h6 : 6 ≤ U.index := by
     by_contra hlt

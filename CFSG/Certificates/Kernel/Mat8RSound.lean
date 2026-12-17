@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Mat8R
 public import CFSG.Certificates.Kernel.Mat8PSound
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -92,15 +94,6 @@ theorem elemsR_eq (gens : List ℕ) (cap : ℕ) : elemsR gens cap = elemsP gens 
 
 theorem elemsFR_eq (gens : List (List ℕ)) (cap : ℕ) : elemsFR gens cap = elemsF gens cap := by
   rw [elemsFR, elemsF, elemsR_eq]
-
-theorem land_two_pow (b u : ℕ) : b &&& 2 ^ u = if b.testBit u then 2 ^ u else 0 := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  rw [Nat.testBit_and, Nat.testBit_two_pow]
-  by_cases h : u = j
-  · subst h
-    cases hb : b.testBit u <;> simp
-  · cases hb : b.testBit u <;> simp [h]
 
 theorem bitB_eq (b u : ℕ) : bitB b u = b.testBit u := by
   change Nat.blt 0 (b &&& 1 <<< u) = _

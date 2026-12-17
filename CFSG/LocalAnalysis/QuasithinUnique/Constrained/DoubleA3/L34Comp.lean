@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdStep2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.R37A1
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,19 +19,12 @@ section Generic
 variable {G : Type} [Group G]
 
 theorem conjR_conjR_inv (X : Subgroup G) (g : G) : conjR (conjR X g⁻¹) g = X := by
-  have h := BenderBranch.conjugate_conjugate X g⁻¹ g
-  rw [inv_mul_cancel, BenderBranch.conjugate_one] at h
+  have h := H13.A7.conjugate_conjugate_eq_conjugate_mul X g⁻¹ g
+  rw [inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one'] at h
   exact h
 
-theorem conjR_conjR_eq (X : Subgroup G) (g h : G) : conjR (conjR X g) h = conjR X (g * h) :=
-  BenderBranch.conjugate_conjugate X g h
-
 theorem card_conjR (X : Subgroup G) (g : G) : Nat.card ↥(conjR X g) = Nat.card ↥X :=
-  BenderBranch.card_conjugate X g
-
-theorem mem_normalizer_iff_conjR_eq {X : Subgroup G} {g : G} :
-    g ∈ normalizer (X : Set G) ↔ conjR X g = X :=
-  BenderBranch.conjugate_eq_iff_mem_normalizer.symm
+  LocalAnalysis.GorensteinLyons.card_conjugate_wc X g
 
 theorem map_conj_centralizerElem {i j : G} (g : G) (hij : g⁻¹ * i * g = j) :
     (centralizerElem i).map (MulAut.conj g⁻¹).toMonoidHom = centralizerElem j := by
@@ -125,7 +119,7 @@ theorem A3A3K.card_cases (hK : A3A3K T M H S L s x z₁ z₂ K) :
     Nat.card K = 168 ∨ Nat.card K = 360 := by
   rcases hK.K_iso with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · right
-    exact (Nat.card_congr e.toEquiv).trans card_alt6'
+    exact (Nat.card_congr e.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   · left
     have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
     have hF : ringChar (ZMod 7) ≠ 2 := by

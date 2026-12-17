@@ -1,24 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open
-
-theorem eq_one_of_pow_three_of_isPGroup_two {K : Type*} [Group K] {N : Subgroup K}
-    (hN : IsPGroup 2 N) {x : K} (hx : x ∈ N) (hx3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨j, hj⟩ := hN ⟨x, hx⟩
-  have hj' : x ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  have h1 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  have h2 : orderOf x ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hj'
-  have h3 : orderOf x ∣ Nat.gcd 3 (2 ^ j) := Nat.dvd_gcd h1 h2
-  have h4 : Nat.gcd 3 (2 ^ j) = 1 :=
-    Nat.Coprime.pow_right j (by norm_num : Nat.Coprime 3 2)
-  rw [h4] at h3
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
 
 theorem mem_of_zpow_mem_of_pow_three_mem {K : Type*} [Group K] (C : Subgroup K) {g : K}
     (hg3 : g ^ 3 ∈ C) {m : ℤ} (hm : g ^ m ∈ C) (h3 : ¬ (3 : ℤ) ∣ m) : g ∈ C := by
@@ -100,7 +90,7 @@ theorem exists_injective_noncommCoprod_quotient {K : Type*} [Group K] (N : Subgr
     simp
   have h10 : ι a ∈ N := (QuotientGroup.eq_one_iff _).mp h9
   have h11 : ι a = 1 :=
-    eq_one_of_pow_three_of_isPGroup_two hN h10 (by rw [← map_pow, hAp, map_one])
+    RankThree.S4Free.eq_one_of_pow_three hN h10 (by rw [← map_pow, hAp, map_one])
   have ha1 : a = 1 := hι (by rw [h11, map_one])
   rw [Subgroup.mem_bot]
   exact Prod.ext ha1 hc1

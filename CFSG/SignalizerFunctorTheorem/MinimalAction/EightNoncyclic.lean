@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.EightSubgroup
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.Generation
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -20,32 +21,6 @@ private theorem conj_centralizes {N : Subgroup G} (hN : N.Normal) {k : G}
   calc z * (y * k * y⁻¹) = y * ((y⁻¹ * z * y) * k) * y⁻¹ := by group
     _ = y * (k * (y⁻¹ * z * y)) * y⁻¹ := by rw [hk _ hz']
     _ = y * k * y⁻¹ * z := by group
-
-omit [Finite G] in
-private theorem exists_zpow_mul_zpow_of_mem_sup {b d x : G} (hbd : Commute b d)
-    (hx : x ∈ Subgroup.zpowers b ⊔ Subgroup.zpowers d) : ∃ i j : ℤ, x = b ^ i * d ^ j := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      exact ⟨i, 0, by rw [zpow_zero, mul_one]⟩
-    · obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      exact ⟨0, j, by rw [zpow_zero, one_mul]⟩
-  | one => exact ⟨0, 0, by rw [zpow_zero, zpow_zero, mul_one]⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨i, j, rfl⟩ := ihx
-    obtain ⟨k, l, rfl⟩ := ihy
-    refine ⟨i + k, j + l, ?_⟩
-    calc b ^ i * d ^ j * (b ^ k * d ^ l) = b ^ i * (d ^ j * b ^ k) * d ^ l := by
-          simp only [mul_assoc]
-      _ = b ^ i * (b ^ k * d ^ j) * d ^ l := by rw [(hbd.symm.zpow_zpow j k).eq]
-      _ = b ^ (i + k) * d ^ (j + l) := by rw [zpow_add, zpow_add]; simp only [mul_assoc]
-  | inv x _ ih =>
-    obtain ⟨i, j, rfl⟩ := ih
-    refine ⟨-i, -j, ?_⟩
-    rw [mul_inv_rev, ← zpow_neg, ← zpow_neg]
-    exact (hbd.symm.zpow_zpow (-j) (-i)).eq
 
 private theorem card_le_three_mul_card_inf_centralizer {D W : Subgroup G} (hD : IsPGroup 3 D)
     (hW : Nat.card W = 4) (hDW : D ≤ Subgroup.normalizer (W : Set G)) :
@@ -175,7 +150,7 @@ private theorem noncyclic_case_of_isPGroup (h : EightSetting P d W) {D : Subgrou
     exact sup_le (Subgroup.zpowers_le.mpr hbD) (Subgroup.zpowers_le.mpr hdD)
   have hE : IsElemAbelian 3 E := by
     rw [hEdef]
-    refine isElemAbelian_sup (isElemAbelian_zpowers hb3') (isElemAbelian_zpowers hd3) ?_
+    refine HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb3') (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hd3) ?_
     intro a ha c hc
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc

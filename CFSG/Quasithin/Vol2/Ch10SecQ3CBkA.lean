@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -162,19 +163,6 @@ theorem eq_one_of_commute_of_pow (A x : SpecialLinearGroup (Fin 2) F) (hA : A ^ 
     (hAx : A * x = x * A) {k : ℕ} (hx : x ^ 2 ^ k = 1) : x = 1 := by
   by_contra h
   exact hA (sq_eq_one_of_commute A x (sq_eq_one_of_pow x hx) h hAx)
-
-omit [CharP F 2] in
-theorem exists_mulVec_eq (v : Fin 2 → F) (hv : v ≠ 0) :
-    ∃ g : SpecialLinearGroup (Fin 2) F,
-      (g : Matrix (Fin 2) (Fin 2) F).mulVec (Pi.single 0 1) = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := fun h1 => hv (funext fun i => by fin_cases i <;> simp [h0, h1])
-    refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], by simp [Matrix.det_fin_two, h1]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-  · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], by simp [Matrix.det_fin_two, h0]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 omit [CharP F 2] in
 theorem exists_mulVec_eq_single (v : Fin 2 → F) (hv : v ≠ 0) :

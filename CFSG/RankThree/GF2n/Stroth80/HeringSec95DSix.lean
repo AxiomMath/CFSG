@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95CTypeA
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -14,24 +15,6 @@ open scoped commutatorElement Matrix
 namespace HS9
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-theorem statedOmega_isometry95 {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    {f : (ι → K) → K} {g : GL ι K} (hg : g ∈ StatedOmega f) (v : ι → K) :
-    f ((g : Matrix ι ι K) *ᵥ v) = f v := by
-  let I : Subgroup (GL ι K) :=
-    { carrier := {A | ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = f v}
-      one_mem' := fun v => by simp
-      mul_mem' := fun {a b} ha hb v => by
-        simp only [Units.val_mul, ← Matrix.mulVec_mulVec]
-        rw [ha, hb]
-      inv_mem' := fun {a} ha v => by
-        have := ha (((a⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v)
-        simpa [Matrix.mulVec_mulVec, ← Units.val_mul] using this.symm }
-  have hcl : Subgroup.closure {A : GL ι K | ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = f v} ≤ I :=
-    (Subgroup.closure_le I).mpr fun A hA => hA
-  have hg' : g ∈ Subgroup.closure {A : GL ι K | ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = f v} :=
-    Subgroup.commutator_le_self _ hg
-  exact hcl hg' v
 
 section Coord
 
@@ -54,9 +37,9 @@ theorem Coord95.quad_secVec_eq_zero_of_isSingV (C : Coord95 hc t K) (hs : Sec9Hy
       (C.φ ⟨ρ, hρ⟩ : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ secVec C.ψ ⟨b, hbV⟩ :=
     C.hψ ⟨ρ, hρ⟩ ⟨b, hbV⟩ ⟨ρ * b * ρ⁻¹, hρbV⟩ rfl
   have hΩ : C.φ ⟨ρ, hρ⟩ ∈ StatedOmega (StatedQuadPlus 2 K) := C.hφ ▸ ⟨_, rfl⟩
-  have h3 := statedOmega_isometry95 hΩ C.u
+  have h3 := LieType.Steinberg.preserves_of_mem_statedOmega hΩ C.u
   rw [← coe_quadPlus 2 K] at h3
-  rw [h1, h2, hc', Matrix.mulVec_smul, map_smul_eq_sq, h3, C.hQu, mul_zero]
+  rw [h1, h2, hc', Matrix.mulVec_smul, ClassicalGroups.Orthogonal.map_smul_eq_sq, h3, C.hQu, mul_zero]
 
 end Coord
 

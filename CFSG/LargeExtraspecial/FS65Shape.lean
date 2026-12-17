@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.FS65Transfer
 public import CFSG.LargeExtraspecial.AS35CS64Trick
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

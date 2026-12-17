@@ -144,12 +144,12 @@ theorem mulVec_injective (g : GL (Fin 3) F) :
     have hinj : Function.Injective
         (Matrix.toLin' ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) := by
       intro x y hxy
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at hxy
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply] at hxy
       exact mulVec_injective (g : GL (Fin 3) F) hxy
     refine ⟨by rw [← (Submodule.equivMapOfInjective _ hinj L.1).finrank_eq, L.2.1], ?_⟩
     obtain ⟨v, hvL, hv⟩ := L.2.2
     refine ⟨_, Submodule.mem_map_of_mem hvL, ?_⟩
-    rw [Matrix.toLin'_apply, ← gramForm_self_ne_zero_iff (h := unitaryFieldData_of_card hF),
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← gramForm_self_ne_zero_iff (h := unitaryFieldData_of_card hF),
       isometry_of_mem hF, gramForm_self_ne_zero_iff]
     exact hv⟩
 
@@ -159,13 +159,13 @@ theorem lineAct_val (hF : Nat.card F = 9) (g : StatedSU 3 3 F) (L : NonisoLine F
 
 theorem lineAct_one (hF : Nat.card F = 9) (L : NonisoLine F) : lineAct hF 1 L = L :=
   Subtype.ext (by
-    rw [lineAct_val, Subgroup.coe_one, Units.val_one, Matrix.toLin'_one, Submodule.map_id])
+    rw [lineAct_val, Subgroup.coe_one, Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one, Submodule.map_id])
 
 theorem lineAct_mul (hF : Nat.card F = 9) (g g' : StatedSU 3 3 F) (L : NonisoLine F) :
     lineAct hF (g * g') L = lineAct hF g (lineAct hF g' L) :=
   Subtype.ext (by
-    rw [lineAct_val, lineAct_val, lineAct_val, Subgroup.coe_mul, Units.val_mul,
-      Matrix.toLin'_mul, Submodule.map_comp])
+    rw [lineAct_val, lineAct_val, lineAct_val, Subgroup.coe_mul, Units.val_mul]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Submodule.map_comp])
 
 theorem tauLine_lineAct (hF : Nat.card F = 9) (g : StatedSU 3 3 F) (L : NonisoLine F) :
     (tauLine h hF (lineAct hF g L) : StatedSU 3 3 F) = g * tauLine h hF L * g⁻¹ := by
@@ -176,7 +176,7 @@ theorem tauLine_lineAct (hF : Nat.card F = 9) (g : StatedSU 3 3 F) (L : NonisoLi
     exact L.gramForm_gen
   have hmem : ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ L.gen ∈ (lineAct hF g L).1 := by
     rw [lineAct_val]
-    exact ⟨L.gen, L.gen_mem, Matrix.toLin'_apply _ _⟩
+    exact ⟨L.gen, L.gen_mem, Matrix.mulVecLin_apply _ _⟩
   have hne : ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ L.gen ≠ 0 := by
     intro h0
     apply L.gen_ne_zero

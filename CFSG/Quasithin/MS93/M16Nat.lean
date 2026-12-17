@@ -44,7 +44,7 @@ theorem mem_qPt_iff' {g : SL3 F} :
 
 @[expose] def fixer (ρ : SL3 F →* MulAut V) (A : Subgroup V) : Subgroup (SL3 F) where
   carrier := {g | ∀ v ∈ A, ρ g v = v}
-  mul_mem' := fun {g k} hg hk v hv => by rw [rho_mul, hk v hv, hg v hv]
+  mul_mem' := fun {g k} hg hk v hv => by rw [ML3.rho_mul_apply, hk v hv, hg v hv]
   one_mem' := fun v _ => by simp
   inv_mem' := fun {g} hg v hv => by
     have := rho_inv_rho ρ g v
@@ -100,9 +100,9 @@ theorem rootElt21_fix_R (s : F) {r : V}
     Subgroup.mul_mem _ (rootElt_mem_lnStab (by decide) 1) p01_mem_lnStab
   have ht' : ρ (rootElt 0 2 s) y * y⁻¹ ∈ R.map (ρ g).toMonoidHom := by
     have e1 : ρ (g * rootElt 0 2 s * g⁻¹) y = ρ g (ρ (rootElt 0 2 s) (ρ g⁻¹ y)) := by
-      rw [rho_mul, rho_mul]
+      rw [ML3.rho_mul_apply, ML3.rho_mul_apply]
     have e2 : ρ g (ρ (rootElt 0 2 s) (ρ g⁻¹ y)) = ρ (rootElt 0 2 s) y := by
-      rw [← e1, hg, ← rootElt02_mul_rootElt12_eq, rho_mul, h12]
+      rw [← e1, hg, ← rootElt02_mul_rootElt12_eq, ML3.rho_mul_apply, h12]
     have he : ρ (rootElt 0 2 s) y * y⁻¹ = ρ g (ρ (rootElt 0 2 s) (ρ g⁻¹ y) * (ρ g⁻¹ y)⁻¹) := by
       rw [map_mul (ρ g), map_inv (ρ g), rho_rho_inv, e2]
     rw [he]
@@ -142,7 +142,7 @@ theorem ptStab_mem_R {k : SL3 F} (hk : k ∈ (ptStab : Subgroup (SL3 F))) {r : V
     rw [coe_mul_mulVec, hke, ← tor_mulVec_e0 a 1 ha0 one_ne_zero, ← ht, ← coe_mul_mulVec,
       inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
   have hkt : k = t * (t⁻¹ * k) := by group
-  rw [hkt, rho_mul, ptLevi_fix_R h𝒲 hR hN hW2 hl hr]
+  rw [hkt, ML3.rho_mul_apply, ptLevi_fix_R h𝒲 hR hN hW2 hl hr]
   exact rho_mem_commOn02 h𝒲 (tor_mem_ptStab _ _ _ _) (tor_mem_lnStab _ _ _ _) hr
 
 end CharTwo

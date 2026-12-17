@@ -178,8 +178,8 @@ private theorem commutator_mem_pPrimeCore_kSub
   have hEO : A ≤ Subgroup.normalizer (O : Set G) := by
     refine (hAK.trans (Subgroup.le_normalizer (H := K))) |>.trans ?_
     simpa [O, K] using
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := K) (K := CFSG.pPrimeCore 3 ↥K))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := K) (K := CFSG.pPrimeCore 3 ↥K))
   have hER : A ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 (A ⊔ T) : Set G) :=
     (le_sup_left : A ≤ A ⊔ T).trans
       (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 (A ⊔ T))
@@ -343,7 +343,7 @@ theorem HypCGen.isMaxInvariantTwo_pCoreOf
     intro htop
     exact hSR (le_antisymm (Subgroup.subgroupOf_eq_top.mp htop) hRS)
   have : Group.IsNilpotent S := hS.isNilpotent
-  obtain ⟨x, hxN, hxR⟩ := _root_.IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxR⟩ := _root_.exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (R.subgroupOf S) (lt_top_iff_ne_top.mpr hlt))
   have hmapR : (R.subgroupOf S).map S.subtype = R := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hRS]

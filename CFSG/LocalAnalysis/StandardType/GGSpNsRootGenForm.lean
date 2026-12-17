@@ -43,7 +43,6 @@ import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxComp
 import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
 import CFSG.LocalAnalysis.LargeEvenClassification.TopScalarLiftSquare
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldCentralizer
 import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
@@ -66,12 +65,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate11
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate42
@@ -130,7 +126,7 @@ theorem exists_quadraticForm_polarBilin_eq {B : LinearMap.BilinForm F V} (hB : B
   rw [QuadraticMap.polarBilin_apply_apply]
   have h2 : polar ((CFSG.LieType.Universal.Spin.quadPlus m F).comp b.equivFun.toLinearMap) x y =
       polar (CFSG.LieType.Universal.Spin.quadPlus m F) (b.equivFun x) (b.equivFun y) := by
-    simp only [polar, QuadraticMap.comp_apply, LinearEquiv.coe_coe, map_add]
+    simp only [polar, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, map_add]
   rw [h2, ← QuadraticMap.polarBilin_apply_apply,
     ← congr_equivFun_eq_polarBilin_quadPlus b hb, LinearMap.BilinForm.congr_apply,
     LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]

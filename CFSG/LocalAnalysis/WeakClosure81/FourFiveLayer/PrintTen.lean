@@ -6,7 +6,6 @@ import CFSG.Quasithin.Vol2.Ch11SecBRootLiftAux
 import CFSG.Quasithin.Background.RonanE51Two
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.Holt.General.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
@@ -19,7 +18,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -32,14 +30,11 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -51,7 +46,6 @@ public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.Background.RonanE111Defs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
@@ -70,6 +64,11 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.Quasithin.Vol2.Ch6Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -182,7 +181,7 @@ private theorem ten_eight_bot_finish_tenS {Y₁ J₁ : Subgroup G} [Y₁.Normal]
   have hP₁P : P₁ ≤ P := perfectCore_mono le_top
   have hYP₁ : Y₁ ≤ Subgroup.normalizer (P₁ : Set G) := by
     intro y hy
-    apply E1.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro p hp
     have h1 : y * p = p * y := Subgroup.mem_centralizer_iff.mp (hPC (hP₁P hp)) y hy
     have e : y * p * y⁻¹ = p := by
@@ -354,7 +353,7 @@ private theorem ten_eight_succ_setup_tenS {n : ℕ} (ih : TenSInduction_tenS n)
   have := hYn
   have hIH := ih (G ⧸ Y₁) hcardlt (T := T.map π) (A := A.map π) (Y := Y.map π)
     (J := J.map π) (E1.isSylowIn_two_map_top (QuotientGroup.mk'_surjective Y₁) hT)
-    (Subgroup.map_mono hA) (E1.isElemAbelian_map' π hAab) hres' hcomm' hYs
+    (Subgroup.map_mono hA) (SignalizerFunctorTheorem.Quadratic.lift_elem_map π hAab) hres' hcomm' hYs
     (Subgroup.map_mono hTJ) hJY'
   have hπJ₁ := ten_eight_map_top_tenS hY₁solv hT hA hAab hTJ hJ₁ hIH
   have h := Subgroup.comap_map_eq π J₁
@@ -431,7 +430,7 @@ theorem ten_sixS {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T A X Y : Subgroup G}
   have hXbn : Xb.Normal := Subgroup.Normal.map inferInstance π hπs
   have hTb : IsSylowIn 2 (T.map π) ⊤ := E1.isSylowIn_two_map_top hπs hT
   have hAbT : Ab ≤ T.map π := Subgroup.map_mono hA
-  have hAbab : IsElemAbelian 2 Ab := E1.isElemAbelian_map' π hAab
+  have hAbab : IsElemAbelian 2 Ab := SignalizerFunctorTheorem.Quadratic.lift_elem_map π hAab
   have key : Xb ≤ (⨆ K ∈ {K : Subgroup G | E1.IsE 1 ⊤ T A K ∧ Group.IsSolvable ↥K}, K).map π := by
     calc Xb = ⁅Xb, Ab⁆ := hXA.symm
       _ ≤ ⨆ K ∈ {K : Subgroup (G ⧸ Y) | E1.IsE 1 ⊤ (T.map π) Ab K ∧
@@ -513,7 +512,7 @@ private theorem lift_pgroup_sub_hXAge_tenS {T₀ N Y A : Subgroup G}
       ⁅N.subgroupOf (N ⊔ T₀), A.subgroupOf (N ⊔ T₀)⁆ ⊔ Y.subgroupOf (N ⊔ T₀) := by
     apply Subgroup.map_injective (N ⊔ T₀).subtype_injective
     rw [Subgroup.map_subgroupOf_eq_of_le (sup_le hcl hYK), Subgroup.map_sup,
-      E111R.commutator_subgroupOf hNK hAK, Subgroup.map_subgroupOf_eq_of_le hcl,
+      c23ne_subgroupOf_commutator hNK hAK, Subgroup.map_subgroupOf_eq_of_le hcl,
       Subgroup.map_subgroupOf_eq_of_le hYK]
   have h1 : N.subgroupOf (N ⊔ T₀) ≤
       ⁅N.subgroupOf (N ⊔ T₀), A.subgroupOf (N ⊔ T₀)⁆ ⊔ Y.subgroupOf (N ⊔ T₀) := by
@@ -593,7 +592,7 @@ theorem lift_pgroup_subS {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T T₀ N Y A 
     exact hSyl
   have hAT' : A.subgroupOf K ≤ (T ⊓ K).subgroupOf K :=
     Subgroup.subgroupOf_mono K (le_inf hAT hAK)
-  have hAab' : IsElemAbelian 2 (A.subgroupOf K) := ronanE111_isElemAbelian_subgroupOf hAab K
+  have hAab' : IsElemAbelian 2 (A.subgroupOf K) := GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hAab K
   have hYsK : Group.IsSolvable ↥(Y.subgroupOf K) := by
     have := hYs
     exact Group.isSolvable_of_isSolvable_injective
@@ -654,7 +653,7 @@ theorem pgroup_diag_coverP {X T A J C : Subgroup G} [Fintype ↥C] {n : ℕ} (hn
     RonanE111.dimg h.diagComm R ≤
       T ⊔ ⨆ K ∈ {K : Subgroup G | UniquenessCase.UC22.F12.IsEP n ⊤ T A K}, K := by
   have hYJ : YR ≤ J := hYR.trans hRJ
-  have hRN : R ≤ Subgroup.normalizer (YR : Set G) := RonanE111.pg_le_normalizer hYRn
+  have hRN : R ≤ Subgroup.normalizer (YR : Set G) := le_normalizer_of_conj hYRn
   have hNY : RonanE111.wrN h.diagComm T A R ≤
       Subgroup.normalizer (RonanE111.wrY h.diagComm T A YR : Set G) :=
     RonanE111.pg_wrN_le_normalizer_wrY h hRJ hYJ hRN hYE

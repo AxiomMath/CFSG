@@ -39,6 +39,9 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -255,9 +258,9 @@ theorem d4v_conj_d4vA
     d4v K σ b c d' e' f' * d4v K σ 0 0 D E F * (d4v K σ b c d' e' f')⁻¹ =
       d4v K σ 0 0 D E ((D * c + σ (D * c) + σ (σ (D * c))) + E * b + F) := by
   rw [d4v_inv σ hσ, d4v_mul σ hσ, d4v_mul σ hσ]
-  refine d4v_congr σ (by rw [add_zero, add_self_d4]) (by rw [add_zero, add_self_d4])
-    (by rw [add_comm d' D, add_assoc, add_self_d4, add_zero])
-    (by rw [add_comm e' E, add_assoc, add_self_d4, add_zero]) ?_
+  refine d4v_congr σ (by rw [add_zero, add_self_K]) (by rw [add_zero, add_self_K])
+    (by rw [add_comm d' D, add_assoc, add_self_K, add_zero])
+    (by rw [add_comm e' E, add_assoc, add_self_K, add_zero]) ?_
   simp only [mul_zero, map_zero, add_zero, zero_add, add_mul, map_add]
   rw [mul_comm c d']
   linear_combination (d' * c + σ (d' * c) + σ (σ (d' * c)) + e' * b + f') *
@@ -271,7 +274,7 @@ variable {K : Type} [Field K] [CharP K 2] (σ : K ≃+* K) (hσ : ∀ c, σ (σ 
 
 omit [CharP K 2] in
 theorem ringEquiv_cube_d4 (hσ : ∀ c, σ (σ (σ c)) = c) : σ ^ 3 = 1 :=
-  RingEquiv.ext fun c => by rw [ringEquiv_pow_three_apply, hσ]; rfl
+  RingEquiv.ext fun c => by rw [iter_three, hσ]; rfl
 
 omit [CharP K 2] in
 theorem toRingHom_pow_three_d4 (hσ : ∀ c, σ (σ (σ c)) = c) : σ.toRingHom ^ 3 = 1 := by
@@ -380,7 +383,7 @@ theorem weyl_theta_of_commute
   obtain ⟨μ₃, -, h₃⟩ := borel_conj_d4x₆ σ hσ hb
   set n := canonicalRep (coxeterSystem TwistTag.D4.tag) K w with hn
   have hconj : ∀ x : K, n * d4x₆ K x * n⁻¹ = pinnedX TwistTag.D4.tag K (w • trialityRoot 5) x :=
-    fun x => canonicalRep_mul_pinnedX_mul_inv_of_two CharTwo.two_eq_zero w
+    fun x => StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two CharTwo.two_eq_zero w
       (isRoot_trialityRoot' 5) x
   have e1 : ∀ x, b * n * b' * d4x₆ K x * (b * n * b')⁻¹ =
       b * (n * (b' * d4x₆ K x * b'⁻¹) * n⁻¹) * b⁻¹ := fun x => by group
@@ -467,11 +470,11 @@ theorem canonicalRep_conj_d4vA
   have r1 : IsRoot TwistTag.D4.tag (permLattice TwistTag.D4.perm (trialityRoot 3)) := by
     simpa using (isRoot_trialityRoot 3 1).1
   rw [d4v, d4x₂_zero, d4x₃_zero, one_mul, one_mul, d4x₄, coe_trialityOrbitProd, d4x₅, d4x₆, e,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_trialityRoot' 3),
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w r1,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_trialityRoot 3 2).1,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_trialityRoot' 4),
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_trialityRoot' 5)]
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_trialityRoot' 3),
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w r1,
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_trialityRoot 3 2).1,
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_trialityRoot' 4),
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_trialityRoot' 5)]
   simp only [List.ofFn_succ, List.ofFn_zero, List.prod_cons, List.prod_nil]
   rfl
 

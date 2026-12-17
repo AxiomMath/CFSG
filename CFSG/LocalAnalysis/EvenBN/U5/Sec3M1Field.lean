@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1Gam
 public import Mathlib.FieldTheory.Finite.Extension
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -16,18 +17,6 @@ local notation "actΓ" => CFSG.RankThree.PartOne.U5K.Hyp.act
 section Frobenius
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem exists_forall_eq_pow_two_pow (σ : K ≃+* K) : ∃ j : ℕ, ∀ x : K, σ x = x ^ 2 ^ j := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : Algebra (ZMod 2) K := ZMod.algebra K 2
-  let g : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv (f := σ) fun x =>
-    congrArg (fun f : ZMod 2 →+* K => f x)
-      (Subsingleton.elim (σ.toRingHom.comp (algebraMap (ZMod 2) K)) (algebraMap (ZMod 2) K))
-  obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod 2) 2 K g
-  refine ⟨i, fun x => ?_⟩
-  have := hi x
-  rw [Nat.card_zmod] at this
-  exact this
 
 end Frobenius
 
@@ -89,7 +78,7 @@ theorem ringEquiv_eq_one_of_fixes (h : UnitaryFieldData 2 f K) (hf : 3 ≤ f) {�
     σ = 1 := by
   have := h.charP
   have := h.finite
-  obtain ⟨j, hj⟩ := exists_forall_eq_pow_two_pow σ
+  obtain ⟨j, hj⟩ := exists_frob_pow σ
   have hcard : ∀ x : K, x ^ ((2 ^ f) ^ 2) = x := fun x => by
     have := Fintype.ofFinite K
     rw [← h.card_eq_sq, Nat.card_eq_fintype_card]

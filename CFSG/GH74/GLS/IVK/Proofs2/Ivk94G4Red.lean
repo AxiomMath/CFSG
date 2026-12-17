@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4Defs
 public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import CFSG.GH74.GLS.IVK.Statements.Sec4c
 public import CFSG.GH74.GLS.Stage4.T2F1Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -85,7 +87,7 @@ theorem ch6T2F1PrimeGe5_of_leaves_g4_three
       have hfK : f' ∈ N.K₁ ⊔ N.K₂ :=
         t2G_three_elt_mem hSet.le_centralizer (fun c hc x hx => ctx.Kn c hc x hx) P₀ hP₀ hfC' hf3
       have hfzp := t2C_cent_K hSet hRem ctx.Sctx f' hfK hfS
-      rcases t2C_zpowers_cases (t2C_zz hSet) hfzp with h1 | h1
+      rcases zpowers_cases (t2C_zz hSet) hfzp with h1 | h1
       · rw [h1, orderOf_one] at hf'ord; omega
       · rw [h1, hSet.central.1] at hf'ord; omega
     have hr5 : 5 ≤ r := by

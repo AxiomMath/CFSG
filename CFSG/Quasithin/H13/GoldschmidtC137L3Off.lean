@@ -104,11 +104,6 @@ theorem not_strong_of_le_v4M {B : Subgroup (MulAut M)}
   exact lt_irrefl _
 
 omit φ [Finite M] in
-theorem isElemAbelian2_zpowers_gc {s : MulAut M} (hs : s ^ 2 = 1) :
-    IsElemAbelian2 (Subgroup.zpowers s) :=
-  CFSG.Quasithin.StabLat.isElemAbelian2_zpowers hs
-
-omit φ [Finite M] in
 theorem conjAut_zpowers (g t : MulAut M) :
     B1.conjAut g (Subgroup.zpowers t) = Subgroup.zpowers (g * t * g⁻¹) := by
   ext x
@@ -128,14 +123,14 @@ theorem isFFStarOffender_zpowers {t : MulAut M} (htv : t ∈ v4M φ u hu) (ht1 :
   have h2 := v4M_sq φ htv
   have hc : Nat.card (Subgroup.zpowers t) = 2 := card_zpowers_invol h2 ht1
   refine ⟨Subgroup.zpowers_le.2 htv, fun hb => ht1 (Subgroup.zpowers_eq_bot.1 hb),
-    isElemAbelian2_zpowers_gc h2, ?_⟩
+    ASVolI.burnsideK312_AS_zpowers_elem h2, ?_⟩
   intro B hB
   have hdvd : Nat.card B ∣ 2 := by
     rw [← hc]
     exact Subgroup.card_dvd_of_le hB
   rw [card_fixV_zpowers_invol φ h2 ht1, hc]
   rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-  · rw [Subgroup.eq_bot_of_card_eq B h, B1.fixV_bot, Subgroup.card_bot]
+  · rw [Subgroup.eq_bot_of_card_eq B h, S146zU.UF0.fixV_bot, Subgroup.card_bot]
     rw [Subgroup.card_top, card_M φ]
   · have : B = Subgroup.zpowers t :=
       Subgroup.eq_of_le_of_card_ge hB (by rw [hc, h])

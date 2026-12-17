@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,11 +13,6 @@ private theorem sylow_subgroupOf {G : Type} [Group G] {C : Subgroup G} (S : Sylo
     (hS : (S : Subgroup G) ≤ C) :
     ∃ T : Sylow 2 C, ∀ x : C, x ∈ (T : Subgroup C) ↔ (x : G) ∈ (S : Subgroup G) :=
   ⟨S.subtype hS, fun _ => Iff.rfl⟩
-
-private theorem mem_smul_sylow_iff {H : Type} [Group H] (T : Sylow 2 H) (c x : H) :
-    x ∈ ((c • T : Sylow 2 H) : Subgroup H) ↔ c⁻¹ * x * c ∈ (T : Subgroup H) := by
-  rw [Sylow.coe_subgroup_smul, mem_pointwise_smul_iff_inv_smul_mem]
-  rfl
 
 theorem exists_conj_sylow_centralizer {G : Type} [Group G] [Finite G] {z : G} (S₁ S₂ : Sylow 2 G)
     (h₁ : ∀ s ∈ (S₁ : Subgroup G), s * z = z * s) (h₂ : ∀ s ∈ (S₂ : Subgroup G), s * z = z * s) :
@@ -31,7 +27,7 @@ theorem exists_conj_sylow_centralizer {G : Type} [Group G] [Finite G] {z : G} (S
   have hx' : (⟨x, (hmem x).2 (h₁ x hx)⟩ : centralizer ({z} : Set G)) ∈ (T₁ : Subgroup _) :=
     (hT₁ _).2 hx
   have h3 : c * ⟨x, (hmem x).2 (h₁ x hx)⟩ * c⁻¹ ∈ ((c • T₁ : Sylow 2 _) : Subgroup _) := by
-    rw [mem_smul_sylow_iff]
+    rw [cor2Beta_b4_mem_smul]
     simpa [mul_assoc] using hx'
   rw [hc] at h3
   exact (hT₂ _).1 h3
@@ -48,7 +44,7 @@ theorem exists_conj_into_sylow {G : Type} [Group G] [Finite G] {C : Subgroup G} 
   obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
   obtain ⟨c, hc⟩ := exists_smul_eq C T Q
   have h1 : (⟨t, ht⟩ : C) ∈ ((c • T : Sylow 2 C) : Subgroup C) := hc ▸ hQ (mem_zpowers _)
-  rw [mem_smul_sylow_iff] at h1
+  rw [cor2Beta_b4_mem_smul] at h1
   exact ⟨c, c.2, (hT _).1 h1⟩
 
 end CFSG.GH74.GLS.Stage4.Rest.F1Loc

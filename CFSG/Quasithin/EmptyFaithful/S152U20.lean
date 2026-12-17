@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S152U19
 public import CFSG.Quasithin.Vol2.Ch1Residual
 public import CFSG.Quasithin.Background.C2Nine
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,17 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem opResidual_two_oTwoUpper152 (X : Subgroup G) :
-    opResidual 2 (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (opResidual_le 2 _) ?_
-  refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  exact mem_opResidual_of_coprime (Subgroup.subset_closure hx) (Nat.coprime_two_right.mpr hx.2)
-
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian152 {E : Subgroup G} (h : IsElemAbelian 2 E) : IsPGroup 2 E :=
-  CFSG.Open.IsElemAbelian.isPGroup h
 
 theorem pRank_pCoreOf_le_two152 {T Mc : Subgroup G} (hq : quasithinQTFE14Cat G T Mc)
     {H : Subgroup G} (hH : pCoreOf 2 H ≠ ⊥) :
@@ -66,7 +58,7 @@ theorem lemma_15_2_20 (hs : Setting152 T Mc M) (hH : IsHStar T M H) (hI : Hyp152
     (h18 : ∀ I' : Subgroup G, Hyp15215 T Mc M B₀ I' → IsSylowTwoOf (sOf152 T Mc M B₀) I')
     (hU : IsElemAbelian 2 (conjClosure (V154 T Mc M) H)) : Lemma15220Concl T Mc M B₀ I := by
   have hev : CFSG.Assembly.Quasithin.quasithinEvenCharacteristic G := hs.qtfe.qtke.2.1
-  have hTsyl : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_le151 hs.qtfe.sylow le_top
+  have hTsyl : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow le_top
   have hM : quasithinIsMaxTwoLocal Mc := hs.qtfe.mc_max
   have hT2 : IsPGroup 2 T := hs.qtfe.sylow.1
   have hTM : T ≤ M := T_le_M152 hs
@@ -75,13 +67,13 @@ theorem lemma_15_2_20 (hs : Setting152 T Mc M) (hH : IsHStar T M H) (hI : Hyp152
       Lemma115Hyp I (sOf152 T Mc M B₀) Mc z := by
     intro z hz hz1
     have hz2 : z ^ 2 = 1 := sq_eq_one_of_mem_omegaOneCenter T hz
-    have hzcT : z ∈ Subgroup.centralizer (T : Set G) := (quasithinOmegaOneCenter_le_center T hz).2
-    have hzT : z ∈ T := (quasithinOmegaOneCenter_le_center T hz).1
+    have hzcT : z ∈ Subgroup.centralizer (T : Set G) := (SzF53B2.B2Base.zb_le_S T hz).2
+    have hzT : z ∈ T := (SzF53B2.B2Base.zb_le_S T hz).1
     have hzS : z ∈ sOf152 T Mc M B₀ := by
       have h1 : z ∈ omegaOneCenterOf (sOf152 T Mc M B₀) := by
         rw [← hD.h14.zS_eq]
         exact hD.h14.le_zS hz
-      exact C1GN.omegaOneCenterOf_le_self _ h1
+      exact RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ h1
     have hzcS : z ∈ Subgroup.centralizer (sOf152 T Mc M B₀ : Set G) :=
       Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr S_le_T152) hzcT
     have hCM := centralizer_z_le_Mc152 hD hz hz1
@@ -109,7 +101,7 @@ theorem lemma_15_2_20 (hs : Setting152 T Mc M) (hH : IsHStar T M H) (hI : Hyp152
     have hSI : sOf152 T Mc M B₀ ≤ I ⊓ Mc := le_inf (S_le_I152 hD) hSMc
     have hO2 : pCoreOf 2 (I₀ ⊓ Mc) ≤ pCoreOf 2 (I ⊓ Mc) :=
       pCoreOf_le_pCoreOf_of_sylow (inf_le_inf_right Mc hI₀.2) (hT2.to_le S_le_T152) hSI
-        (isSylowTwoOf_restrict hS₀ hSI₀ inf_le_left).2.2
+        (SmithC27.isSylowTwoOf_of_le_of_le'' hS₀ hSI₀ inf_le_left).2.2
     have hxC : x ∈ Subgroup.centralizer (pCoreOf 2 (I₀ ⊓ Mc) : Set G) :=
       Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hO2) hx.2
     have hxI₀ : x ∈ I₀ := hH₀.centralizer_le ⟨hx.1, hxC⟩
@@ -121,7 +113,7 @@ theorem lemma_15_2_20 (hs : Setting152 T Mc M) (hH : IsHStar T M H) (hI : Hyp152
     obtain ⟨z, hz, hz1⟩ := exists_z152 hD
     have hz115 := h115 z hz hz1
     have hVT : V154 T Mc M ≤ T :=
-      (V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ hs.qtfe hs.mf.1.1).2
+      (V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn hs.qtfe hs.mf.1.1).2
     have hVH : V154 T Mc M ≤ H := hVT.trans hH.1.1
     have hUH : conjClosure (V154 T Mc M) H ≤ H :=
       conjClosure_le fun h hh w hw => H.mul_mem (H.mul_mem hh (hVH hw)) (H.inv_mem hh)
@@ -147,14 +139,14 @@ theorem lemma_15_2_20 (hs : Setting152 T Mc M) (hH : IsHStar T M H) (hI : Hyp152
     have hKI : oTwoUpper H ≤ I := (K_le_inf152 hD).trans inf_le_right
     have hUKI : ⁅conjClosure (V154 T Mc M) H, oTwoUpper H⁆ ≤ I := hUKK.trans hKI
     have hUKel : IsElemAbelian 2 (⁅conjClosure (V154 T Mc M) H, oTwoUpper H⁆ : Subgroup G) :=
-      isElemAbelian_mono151 hUKU hU
+      HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hUKU hU
     have hUKH : ⁅conjClosure (V154 T Mc M) H, oTwoUpper H⁆ ≤ H := hUKK.trans (oTwoUpper_le H)
     have hHUK : H ≤ Subgroup.normalizer
         (⁅conjClosure (V154 T Mc M) H, oTwoUpper H⁆ : Subgroup G) := fun g hg =>
-      A4.mem_normalizer_commutator (hHU hg) (hHK hg)
+      mem_normalizer_commutator' (hHU hg) (hHK hg)
     have hUKT : ⁅conjClosure (V154 T Mc M) H, oTwoUpper H⁆ ≤ T := by
       have h1 : ⁅conjClosure (V154 T Mc M) H, oTwoUpper H⁆ ≤ pCoreOf 2 H :=
-        le_pCoreOf_of_le_normalizer 2 hUKH hHUK (isPGroup_of_isElemAbelian152 hUKel)
+        le_pCoreOf_of_le_normalizer 2 hUKH hHUK (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hUKel)
       have h2 : pCoreOf 2 H ≤ T := by
         have := pCoreOf_two_le_sylow H Ts (hTs ▸ hH.1.1)
         rwa [hTs] at this
@@ -185,7 +177,7 @@ theorem lemma_15_2_20 (hs : Setting152 T Mc M) (hH : IsHStar T M H) (hI : Hyp152
         (opResidual_two_oTwoUpper152 H)
     have hcent : ⁅conjClosure (V154 T Mc M) H, oTwoUpper H⁆ ≤
         Subgroup.centralizer (fusionOddCoreOf I : Set G) :=
-      a126_one hKI (opResidual_two_oTwoUpper152 H) hUKI (isPGroup_of_isElemAbelian152 hUKel)
+      a126_one hKI (opResidual_two_oTwoUpper152 H) hUKI (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hUKel)
         hUKcomm (pRank_pCoreOf_le_two152 hs.qtfe hI.inH.2)
         (C2Nine.frattiniIn_eq_bot_of_isElemAbelian hUKel)
     refine eq_bot_iff.mpr fun y hy => ?_

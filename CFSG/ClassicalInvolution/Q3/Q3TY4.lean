@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3WL65
 public import CFSG.ClassicalInvolution.WeakCT.SU4SpinMinusBridge
 public import CFSG.ClassicalInvolution.RouteD.TypeF4Lift
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedDRecognition
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ theorem sl2_gf3_pow_twelve (x : SL(2, GaloisField 3 1)) : x ^ 12 = 1 := by
   have hK : Nat.card (GaloisField 3 1) = 3 := by
     rw [GaloisField.card 3 1 one_ne_zero]
     norm_num
-  obtain ⟨ε⟩ := Q3W.nonempty_ringEquiv_zmod_three hK
+  obtain ⟨ε⟩ := nonempty_ringEquiv_zmod_three hK
   apply (Q3W.slEquiv ε 2).injective
   rw [map_pow, map_one]
   exact Q3W.sl2_pow_twelve _

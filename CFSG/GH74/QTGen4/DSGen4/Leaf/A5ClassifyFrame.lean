@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -162,7 +163,7 @@ theorem exists_elemFrame [Finite G] {P E K : Subgroup G} (hs : IsElemSec K E) (h
   have hcard : Nat.card (↥E ⧸ K.subgroupOf E) = 2 ^ 4 := by
     have : Nat.card (↥E ⧸ K.subgroupOf E) = K.relIndex E := rfl
     rw [this, hc]; norm_num
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
   refine ⟨{
     φ := e.toMonoidHom.comp (QuotientGroup.mk' (K.subgroupOf E))
     M := (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp (actHom hPE hPK)

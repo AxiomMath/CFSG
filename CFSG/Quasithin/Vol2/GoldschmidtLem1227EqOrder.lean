@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B69Num
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -71,7 +72,7 @@ theorem psu_three_two_small {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n) (h : I
 
 theorem psl_three_two_small {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n) (h : IsPSL 3 2 n X)
     (hN : SmallOrder (Nat.card X)) : n = 1 ∧ Nat.card X = 168 := by
-  have h1 := B69.card_psl_three_mul h
+  have h1 := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' h
   have hNle := hN.le
   by_cases hn1 : n = 1
   · subst hn1
@@ -119,7 +120,7 @@ theorem sp4Prime_small {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n) (h : E2.IsS
 theorem psl_three_odd_small {X : Type} [Group X] {p : ℕ} (hp2 : p ≠ 2) (h : IsPSL 3 p 1 X)
     (hN : SmallOrder (Nat.card X)) : False := by
   have hpp : p.Prime := h.1.1
-  have h1 := B69.card_psl_three_mul h
+  have h1 := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' h
   have hNle := hN.le
   rw [pow_one] at h1
   have hp3 : 3 ≤ p := by

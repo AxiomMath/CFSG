@@ -18,13 +18,6 @@ section Matrices
 
 variable {L L' : Type} [Field L] [Field L']
 
-theorem mapSL_HSL (f : L →+* L') (t : Lˣ) :
-    Matrix.SpecialLinearGroup.map f (HSL t) = HSL (Units.map f.toMonoidHom t) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL]
-
 theorem mapSL_nSL (f : L →+* L') (c : Lˣ) :
     Matrix.SpecialLinearGroup.map f (nSL c) = nSL (Units.map f.toMonoidHom c) := by
   apply Subtype.ext

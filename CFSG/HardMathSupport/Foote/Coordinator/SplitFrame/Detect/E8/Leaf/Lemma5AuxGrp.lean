@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.ConjSub
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.RootData
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.NormalForm
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.RootData
 
 public noncomputable section
 
@@ -18,19 +19,6 @@ set_option linter.unusedSectionVars false
 theorem hr7 : (highRoot Tag.E8) 7 = 2 := by
   rw [← theta_eq]
   decide +kernel
-
-theorem isRoot_hr : IsRoot Tag.E8 (highRoot Tag.E8) := isRoot_highRoot Tag.E8
-
-theorem commute_Uθ_rootSubgroup (K : Type) [Field K] {β : Fin Tag.E8.rank → ℤ} (hβ : IsRoot Tag.E8 β)
-    (hd : β 7 = 0 ∨ β 7 = 1) (s t : K) :
-    Commute (pinnedX Tag.E8 K (highRoot Tag.E8) s) (pinnedX Tag.E8 K β t) := by
-  rw [← theta_eq]
-  obtain ⟨hne, hne'⟩ := theta_ne_of_deg β (mem_rootFinset.2 hβ) hd
-  refine Heis.commute_pinnedX_of_commPairs_nil Tag.E8 K (mem_rootFinset.1 theta_mem) hβ hne hne'
-    ?_ s t
-  refine List.eq_nil_iff_forall_not_mem.2 fun p hp => ?_
-  rw [mem_commPairs] at hp
-  exact commCandidates_theta_data β (mem_rootFinset.2 hβ) hd p hp.1 (mem_rootFinset.2 hp.2)
 
 theorem commute_Uθ_conjSub (K : Type) [Field K] {p : ModGL Tag.E8 K} (hp : p ∈ Pθ Tag.E8 K)
     {β : Fin Tag.E8.rank → ℤ} (hβ : IsRoot Tag.E8 β) (hd : β 7 = 0 ∨ β 7 = 1) :
@@ -194,7 +182,7 @@ theorem theta_dichotomy (K : Type) [Field K] {D : Subgroup (ModGL Tag.E8 K)}
     refine ⟨q * m₀ * q⁻¹, ?_, ?_⟩
     · have hm₀mem : m₀ ∈ Uθ Tag.E8 K ⊔ Heis.Uneg Tag.E8 K := by
         have : m₀ ∈ (rootSL2 Tag.E8 K (highRoot Tag.E8)).range := ⟨_, rfl⟩
-        rwa [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_hr] at this
+        rwa [ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_hr] at this
       have h1 : q * m₀ * q⁻¹ ∈ conjSub q (Uθ Tag.E8 K ⊔ Heis.Uneg Tag.E8 K) := by
         rw [mem_conjSub_iff]
         have e : q⁻¹ * (q * m₀ * q⁻¹) * q = m₀ := by group

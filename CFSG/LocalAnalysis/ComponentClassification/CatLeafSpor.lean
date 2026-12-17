@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixA
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixB
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueUSporadic
 public import CFSG.Sporadic.FischerOddCore.Fi24Block
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -23,7 +26,7 @@ theorem oddCore_fixedSubgroup_eq_bot_of_mulAut {S : Type} [Group S] [Finite S] [
     (h : ∀ i : MulAut S, orderOf i = 2 → CFSG.oddCore (centralizer ({i} : Set (MulAut S))) = ⊥)
     {σ : MulAut S} (hσ : orderOf σ = 2) : CFSG.oddCore (fixedSubgroup σ) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hκ := mulAut_conj_injective_of_simple hna
+  have hκ := conj_injective_of_simple hna
   set C := centralizer ({σ} : Set (MulAut S)) with hCdef
   have hconj : ∀ s : S, MulAut.conj (σ s) = σ * MulAut.conj s * σ⁻¹ := by
     intro s
@@ -62,28 +65,14 @@ theorem oddCore_fixedSubgroup_eq_bot_of_mulAut {S : Type} [Group S] [Finite S] [
   have hcore := CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2
     ((OuterAutomorphisms.inner S).subgroupOf C) hN.isSubnormal
   have hC2 : pPrimeCore 2 C = ⊥ := by
-    rw [← Sporadic.HeldB.oddCore_eq_pPrimeCore_two']
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact h σ hσ
   rw [hC2, bot_subgroupOf] at hcore
   let e : fixedSubgroup σ ≃* ((OuterAutomorphisms.inner S).subgroupOf C) :=
     (MonoidHom.ofInjective hφ).trans (MulEquiv.subgroupCongr hrange)
-  apply Sporadic.HeldB.oddCore_eq_bot_of_mulEquiv e
-  rw [Sporadic.HeldB.oddCore_eq_pPrimeCore_two']
+  apply EvenSporadicStandard.Induction.oddCore_eq_bot_of_equiv e
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact hcore
-
-theorem mulAut_oddCore_eq_bot_of_sporadicOddCoreFree {s : TauCeti.SporadicName}
-    (hs : CatalogueU.SporadicOddCoreFree s) {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
-    (hna : ∃ a b : S, a * b ≠ b * a) (e : S ≃* NativeSporadic.Carrier s) (i : MulAut S)
-    (hi : orderOf i = 2) : CFSG.oddCore (centralizer ({i} : Set (MulAut S))) = ⊥ := by
-  have hF := generalizedFitting_mulAut_eq_range hna
-  have hκ := mulAut_conj_injective_of_simple hna
-  let eI : CFSG.generalizedFitting (MulAut S) ≃* S :=
-    (MulEquiv.subgroupCongr hF).trans (MonoidHom.ofInjective hκ).symm
-  have : IsSimpleGroup (CFSG.generalizedFitting (MulAut S)) := eI.isSimpleGroup
-  have hnc : ∃ a b : CFSG.generalizedFitting (MulAut S), a * b ≠ b * a := by
-    obtain ⟨x, y, hxy⟩ := hna
-    exact ⟨eI.symm x, eI.symm y, fun h => hxy (eI.symm.injective (by rw [map_mul, map_mul, h]))⟩
-  exact hs (MulAut S) inferInstance hnc ⟨eI.trans e⟩ i hi
 
 theorem not_isHeldType_of_properFixedComponent_held {S : Type} [Group S] [Finite S]
     [IsSimpleGroup S] (hna : ∃ a b : S, a * b ≠ b * a) (e : S ≃* NativeSporadic.He)
@@ -115,7 +104,7 @@ theorem not_isHeldType_of_properFixedComponent_fi24
     (CTUC_Fi24prime_generalized_Fitting_involution_centralizer_odd_core_trivial
       hF hJ).2 t ht
   have hcore := oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-    (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree hfree hna e) hσ2
+    (HarrisLit.N36.mulAut_oddCore_eq_bot hfree hna e) hσ2
   obtain ⟨hcomp, ⟨eZ⟩⟩ := h.isComponent_of_oddCore hcore
   set L := P.subgroupOf (fixedSubgroup σ) with hLdef
   have hcardL : Nat.card (L ⧸ center L) = 4030387200 := by
@@ -165,7 +154,7 @@ theorem not_isHeldType_of_properFixedComponent_monster (hMinn : MonsterInnerInpu
   have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by
     rw [sq]; exact MulEquiv.ext fun y => h.1 y) hσ1
   have hcore := oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-    (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree oM hna e) hσ2
+    (HarrisLit.N36.mulAut_oddCore_eq_bot oM hna e) hσ2
   obtain ⟨hcomp, ⟨eZ⟩⟩ := h.isComponent_of_oddCore hcore
   set L := P.subgroupOf (fixedSubgroup σ) with hLdef
   have hcardL : Nat.card (L ⧸ center L) = 4030387200 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F4N.CModel
 public import CFSG.Milestones.ASVolI.F45.TitsModel
 public import CFSG.Milestones.ASVolI.F4N.A19
+import Certificates.Kernel.TitsD.Glue
 
 public section
 
@@ -20,15 +21,15 @@ section Model
 
 theorem burnsideF4nC_mem_titsH_iff (y : ↥titsD) :
     (y : Equiv.Perm (Fin 1755)) ∈ titsH ↔ y • (Sum.inl 0 : Vtx) = Sum.inl 0 := by
-  obtain ⟨-, -, -, -, -, hPt, -, -, -⟩ := tits_geometry Certificates.certificate4190
+  obtain ⟨-, -, -, -, -, hPt, -, -, -⟩ := tits_geometry CertificateChecks.KernelTitsD.facts4190
   have h00 : (0 : Fin 1755) ∈ titsLine (0 : Fin 2925) := octGraph_adj_inl_inr.1 hPt.adj
-  rw [← (xdatumD h00).stab1 y, smul_xv_iff', TitsGeo.mem_range_φ1_iff, toPermD_phiD]
+  rw [← (xdatumD h00).stab1 y, F45.smul_xv_iff, TitsGeo.mem_range_φ1_iff, toPermD_phiD]
 
 theorem burnsideF4nC_mem_titsN_iff (y : ↥titsD) :
     (y : Equiv.Perm (Fin 1755)) ∈ titsN ↔ y • (Sum.inr 0 : Vtx) = Sum.inr 0 := by
-  obtain ⟨-, -, -, -, -, hPt, -, -, -⟩ := tits_geometry Certificates.certificate4190
+  obtain ⟨-, -, -, -, -, hPt, -, -, -⟩ := tits_geometry CertificateChecks.KernelTitsD.facts4190
   have h00 : (0 : Fin 1755) ∈ titsLine (0 : Fin 2925) := octGraph_adj_inl_inr.1 hPt.adj
-  rw [← (xdatumD h00).stab2 y, smul_lv_iff', TitsGeo.mem_range_φ2_iff, toPermD_phiD]
+  rw [← (xdatumD h00).stab2 y, F45.smul_lv_iff, TitsGeo.mem_range_φ2_iff, toPermD_phiD]
 
 structure burnsideF4nC_ModelData {α : RankTwoAmalgam.{0}} {Z : Type} [Group Z]
     (c : α.Completion Z) where
@@ -44,7 +45,7 @@ theorem burnsideF4nC_model {E : Type} [Group E] {M₁ M₂ : Subgroup E}
     (hyp : HypF_4_4 .Tits 2 1 ⊤ M₁ M₂) : Nonempty (burnsideF4nC_ModelData (incl M₁ M₂)) := by
   have : Finite E := hyp.finite
   obtain ⟨θ, hθ1, hθ2⟩ := burnsideF45_tits_theta hyp
-  obtain ⟨-, -, -, -, -, hPt, -, hLn, hpoly⟩ := tits_geometry Certificates.certificate4190
+  obtain ⟨-, -, -, -, -, hPt, -, hLn, hpoly⟩ := tits_geometry CertificateChecks.KernelTitsD.facts4190
   have hsup : M₁ ⊔ M₂ = (⊤ : Subgroup E) := hyp.gen
   let θ' : ↥titsD ≃* ↥(⊤ : Subgroup E) :=
     (MulEquiv.subgroupCongr titsH_sup_N.symm).trans (θ.symm.trans (MulEquiv.subgroupCongr hsup))
@@ -112,7 +113,7 @@ theorem burnsideF4nC_md_sq (Md : burnsideF4nC_ModelData c) (y : ↥titsD) :
 
 theorem burnsideF4nC_md_dist (Md : burnsideF4nC_ModelData c) (a b : c.Γ) :
     octGraph.dist (Md.e a) (Md.e b) = c.graph.dist a b :=
-  F45.iso_dist (burnsideF4nC_md_iso Md) a b
+  SimpleGraph.Iso.dist_eq (burnsideF4nC_md_iso Md) a b
 
 theorem burnsideF4nC_smul_inr_iff (y : ↥titsD) (v w : Fin 2925) :
     y • (Sum.inr v : Vtx) = Sum.inr w ↔ (y : Equiv.Perm (Fin 1755)) • titsLine v = titsLine w := by
@@ -384,17 +385,6 @@ end Sets
 section IotaQ
 
 variable {E : Type} [Group E] {M₁ M₂ : Subgroup E}
-
-theorem burnsideF4nC_iota_Qu (hyp : HypF_4_4 .Tits 2 1 ⊤ M₁ M₂) (u : (incl M₁ M₂).Γ) :
-    Qu 2 ⊤ (incl M₁ M₂) u = pCoreOf 2 (stv (incl M₁ M₂) u) := by
-  have hp : Nat.Prime 2 := Nat.prime_two
-  have hm : 3 ≤ GLKind.Tits.m := burnsideF45_three_le_m _
-  have hN : (burnsideF45_setting hyp hp hm).N = ⊤ := by
-    show (⊤ : Subgroup E).comap (toE (incl M₁ M₂)) = ⊤
-    rw [Subgroup.comap_top]
-  refine (burnsideF45_Qu_eq_Qbar hyp hp hm u).trans ?_
-  show pCoreOf 2 ((burnsideF45_setting hyp hp hm).N ⊓ stv (incl M₁ M₂) u) = _
-  rw [hN, top_inf_eq]
 
 end IotaQ
 

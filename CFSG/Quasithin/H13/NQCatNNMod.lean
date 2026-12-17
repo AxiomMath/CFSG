@@ -26,7 +26,7 @@ theorem sort_cases {G₀ X : Subgroup (MulAut V)} (hN : Nat.card ↥X = 9999360)
   have h4 : ∀ π : ↥(StatedSL 4 (ZMod 2)) →* ↥X, Function.Surjective π → False := by
     intro π hπ
     have h1 := Nat.card_le_card_of_surjective π hπ
-    rw [card_statedSL_four_zmod1527d, hN] at h1
+    rw [Open.StatedAPI.card_statedSL_four_zmod_two, hN] at h1
     omega
   have hdir : IsIntDirect (commV X) (fixV X) ⊤ := by
     by_contra hnot
@@ -343,7 +343,7 @@ theorem exists_coord {X : Subgroup (MulAut V)} (hN : Nat.card ↥X = 9999360)
     ∃ ψ : ↥X ≃* SpecialLinearGroup (Fin 5) (ZMod 2),
       ∀ x : ↥X, π₁ (specialLinearGroupEquivStatedSL 5 (ZMod 2) (ψ x)) = x := by
   have hb : Function.Bijective π₁ :=
-    hs.bijective_of_nat_card_le (by rw [card_statedSL_five_zmod1527d, hN])
+    hs.bijective_of_nat_card_le (by rw [Open.StatedAPI.card_statedSL_five_zmod_two, hN])
   let e : SpecialLinearGroup (Fin 5) (ZMod 2) ≃* ↥X :=
     (specialLinearGroupEquivStatedSL 5 (ZMod 2)).trans (MulEquiv.ofBijective π₁ hb)
   exact ⟨e.symm, fun x => e.apply_symm_apply x⟩
@@ -455,11 +455,6 @@ section Wedge
 
 variable {V : Type} [CommGroup V]
 
-theorem apply_mem_fixV {X : Subgroup (MulAut V)} {a : MulAut V}
-    (ha : a ∈ Subgroup.normalizer (X : Set (MulAut V))) {w : V} (hw : w ∈ fixV X) :
-    a w ∈ fixV X :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer ha hw
-
 theorem false_of_extSq [Finite V] {X : Subgroup (MulAut V)} {τ : MulAut V}
     (hN : Nat.card ↥X = 9999360) (hdir : IsIntDirect (commV X) (fixV X) ⊤)
     (hE : SLExteriorTwo X (commV X) ⊥ 5)
@@ -513,7 +508,7 @@ theorem false_of_extSq [Finite V] {X : Subgroup (MulAut V)} {τ : MulAut V}
   have hAA : (A : Matrix (Fin 5) (Fin 5) (ZMod 2)) * ((A⁻¹ : GL (Fin 5) (ZMod 2)) :
       Matrix (Fin 5) (Fin 5) (ZMod 2)) = 1 := by
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  have hdet : (A : Matrix (Fin 5) (Fin 5) (ZMod 2)).det = 1 := SLk.det_eq_one_of_mul_eq_one hAA
+  have hdet : (A : Matrix (Fin 5) (Fin 5) (ZMod 2)).det = 1 := detOne_of_mul_eq_one hAA
   set A' : SpecialLinearGroup (Fin 5) (ZMod 2) := ⟨A, hdet⟩ with hA'
   have hA'inv : ((A'⁻¹ : SpecialLinearGroup (Fin 5) (ZMod 2)) : Matrix (Fin 5) (Fin 5) (ZMod 2)) =
       ((A⁻¹ : GL (Fin 5) (ZMod 2)) : Matrix (Fin 5) (Fin 5) (ZMod 2)) := by
@@ -524,9 +519,9 @@ theorem false_of_extSq [Finite V] {X : Subgroup (MulAut V)} {τ : MulAut V}
     rw [h, hmap, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hA'inv]
   · refine false_of_wedge F hFs ρ hρ τ (fun w hw => ?_) (fun w hw => ?_) α hα A' fun g => ?_
     · rw [hFk] at hw ⊢
-      exact apply_mem_fixV hτX hw
+      exact RonanF918.apply_mem_fixV_of_mem_normalizer hτX hw
     · rw [hFk] at hw ⊢
-      exact apply_mem_fixV (inv_mem hτX) hw
+      exact RonanF918.apply_mem_fixV_of_mem_normalizer (inv_mem hτX) hw
     · rw [h, hmap, hA'inv]
 
 end Wedge
@@ -540,7 +535,7 @@ theorem lem1211NNMod_holds : Lem1211NNMod := by
   obtain ⟨e₀⟩ := hX
   have hN : Nat.card ↥X = 9999360 := by
     rw [Nat.card_congr e₀.toEquiv]
-    exact card_statedSL_five_zmod1527d
+    exact Open.StatedAPI.card_statedSL_five_zmod_two
   obtain ⟨hdir, hcase⟩ := sort_cases hN hP1 hP2
   have hDX : D ≤ X := hDP.trans hP.1
   have hXinv : ∀ (x : ↥D), ∀ {U : Subgroup V}, (∀ h : ↥X, ∀ u ∈ U, (h : MulAut V) u ∈ U) →

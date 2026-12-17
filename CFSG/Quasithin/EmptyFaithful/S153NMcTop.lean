@@ -2,8 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153NBase
 public import CFSG.Quasithin.EmptyFaithful.S153NMcAct
-public import CFSG.Quasithin.EmptyFaithful.S153NMcSimple
 public import CFSG.Quasithin.H13.NQRigidWMGroups
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 

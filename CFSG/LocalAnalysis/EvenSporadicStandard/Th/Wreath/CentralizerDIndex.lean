@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.CentralizerDQuot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndCnt
 public import CFSG.LinearAlgebra.GLInvariantEndSubgroup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.CentralizerANormalizerD
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -127,7 +130,7 @@ theorem ThCyc.b_mem_K1 (H : ThCyc G L R t) (W : ThLocalIn L S A B z) (W2 : ThLoc
     exact ha
   have hbW5 : b ∈ normalizer ((W5 A t : Subgroup G) : Set G) :=
     H.mem_normalizer_W5_of_L W hbL hbA
-  have hbD : b ∈ normalizer (D : Set G) := le_normalizer_of_conj_mem hD.norm hbW5
+  have hbD : b ∈ normalizer (D : Set G) := le_normalizer_of_conj hD.norm hbW5
   have hbV : b ∈ centralizer (omega1 D hD.comm : Set G) :=
     mem_centralizer_iff.2 fun v hv => by
       have h := H.comm_omega1_of_mem_B W W2 hD hb W2.b_mem hv
@@ -156,10 +159,10 @@ theorem ThCyc.centralizer_t_inf_K_le_B (H : ThCyc G L R t) (W : ThLocalIn L S A 
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
     exact mem_centralizer_iff.2 fun l hl =>
       (((show Commute l t from (H.comm_of_mem_L hl.1).symm).zpow_right k).eq)
-  obtain ⟨l, hl, r, hr, hxlr⟩ := exists_mul_of_mem_sup hcomm hxNC
+  obtain ⟨l, hl, r, hr, hxlr⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hcomm hxNC
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
   have hx_eq : x = l * t ^ k := hxlr
-  rcases zpow_eq_one_or_self H.sq_t k with hk | hk
+  rcases rankBound_zpow_cases H.sq_t k with hk | hk
   · rw [hk, mul_one] at hx_eq
     have hx' : x = l := hx_eq
     rw [hx']
@@ -228,14 +231,6 @@ private theorem ThCyc.t_comm_A (H : ThCyc G L R t) (W : ThLocalIn L S A B z) {a 
   have h := H.comm_of_mem_L (W.S_le ((W.mem_A_iff a).1 ha).1)
   calc t * a * t⁻¹ = (a * t) * t⁻¹ := by rw [h]
     _ = a := by group
-
-private theorem ThCyc.t_mem_normalizer_D (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
-    (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) : t ∈ normalizer (D : Set G) :=
-  le_normalizer_of_conj_mem hD.norm (H.t_mem_normalizer W W2 hD)
-
-private theorem ThCyc.t_mem_normalizer_omega1 (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
-    (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) : t ∈ normalizer ((omega1 D hD.comm) : Set G) :=
-  H.normalizer_le_normalizer_omega1 W W2 hD (H.t_mem_normalizer W W2 hD)
 
 private theorem ThCyc.t_inv_conj_mem_D (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) {d : G} (hd : d ∈ D) : t⁻¹ * d * t ∈ D := by
@@ -387,16 +382,6 @@ theorem ThCyc.thV_eq_one_of_mem_A (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
   have ht : t * v * t⁻¹ = v := H.t_comm_A W hv
   rw [thV, ht, ← sq]
   exact W.A_sq v hv
-
-theorem ThCyc.thV_inv (H : ThCyc G L R t) (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b)
-    (hD : DHyp A Aa t D) {v : G} (hv : v ∈ (omega1 D hD.comm)) : thV t v⁻¹ = (thV t v)⁻¹ := by
-  have hv' : v⁻¹ ∈ (omega1 D hD.comm) := ((omega1 D hD.comm)).inv_mem hv
-  have h := H.thV_mul W W2 hD hv' hv
-  rw [inv_mul_cancel, show thV t 1 = 1 by simp [thV]] at h
-  have h' : thV t v⁻¹ * thV t v = 1 := h.symm
-  calc thV t v⁻¹ = (thV t v⁻¹ * thV t v) * (thV t v)⁻¹ := by group
-    _ = 1 * (thV t v)⁻¹ := by rw [h']
-    _ = (thV t v)⁻¹ := one_mul _
 
 theorem ThCyc.mem_K1_iff_commutator_mem_centralizer (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) (h4 : ∀ d ∈ D, d ^ 4 = 1) {κ : G}

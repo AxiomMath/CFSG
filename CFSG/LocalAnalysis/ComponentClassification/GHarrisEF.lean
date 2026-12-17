@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSModel
-public import Certificates.Certificate22604
+public import CFSG.LocalAnalysis.ComponentClassification.GHarrisEFCertInputs
 
 public section
 
@@ -158,25 +158,5 @@ theorem exists_gen_conj_mul_z_E : ∀ w : SE, predE w → w ≠ 1 → w ≠ gen 
 theorem exists_gen_conj_mul_z_F : ∀ w : SE, predF w → w ≠ 1 → w ≠ gen 0 →
     ∃ i : Fin 9, (gen i)⁻¹ * (w * gen 0) * gen i = w := by
   decide +kernel
-
-theorem not_commZ_mixed (e f : SE) (he : O4E e)
-    (heF : ¬ predF e) (hf : O4F f) (hfE : ¬ predE f) : ¬ commZ e f :=
-  Certificates.certificate22604.1 e f he heF hf hfE
-
-theorem commZ_E (e f : SE) (he : predE e) (hf : predE f) :
-    commZ e f :=
-  Certificates.certificate22604.2.1 e f he hf
-
-theorem commZ_F (e f : SE) (he : predF e) (hf : predF f) :
-    commZ e f :=
-  Certificates.certificate22604.2.2.1 e f he hf
-
-theorem gen_E (e : SE) (he : predE e) :
-    O4E e ∨ ∃ u v : SE, O4E u ∧ O4E v ∧ e = u * v :=
-  Certificates.certificate22604.2.2.2.1 e he
-
-theorem gen_F (e : SE) (he : predF e) :
-    O4F e ∨ ∃ u v : SE, O4F u ∧ O4F v ∧ e = u * v :=
-  Certificates.certificate22604.2.2.2.2 e he
 
 end CFSG.ComponentClassification.GHarris.SCert.SE

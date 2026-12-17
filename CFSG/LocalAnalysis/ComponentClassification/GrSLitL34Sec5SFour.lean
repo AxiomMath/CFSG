@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Third510
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +47,7 @@ theorem false_of_four_le_centralizer
     obtain ⟨hbS, hbL⟩ := mem_inf.mp (hBS hb)
     have hbo : orderOf b = 2 := orderOf_eq_prime (by rw [pow_two]; exact hBel.2 b hb) hb1
     obtain ⟨-, b', hb', hb'n⟩ := l34Lemma53_of_inputs hS hU hheld hSol hGW G L t S T hset b
-      hbS hbo (hBK b hb hb1) (mem_sup_left hbL)
+      hbS hbo (hBK b hb hb1) (Subgroup.mem_sup_left hbL)
     have hbt' : b * t = t * b := hZS b hbS
     have hbt : b * t = t ^ (1 : ℤ) * b := by
       rw [zpow_one]
@@ -60,8 +61,8 @@ theorem false_of_four_le_centralizer
     have hb'U : b' ∈ L34UnbalancingSet L t S := by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hb'
       rcases hb' with rfl | rfl
-      · exact ⟨mem_sup_left (hBS hb), hbo, hb'n⟩
-      · refine ⟨mul_mem (mem_sup_left (hBS hb)) (mem_sup_right (mem_zpowers t)), ?_, hb'n⟩
+      · exact ⟨Subgroup.mem_sup_left (hBS hb), hbo, hb'n⟩
+      · refine ⟨mul_mem (Subgroup.mem_sup_left (hBS hb)) (Subgroup.mem_sup_right (mem_zpowers t)), ?_, hb'n⟩
         refine orderOf_eq_prime ?_ ?_
         · rw [pow_two, show b * t * (b * t) = (b * b) * (t * t) by
             rw [mul_assoc, ← mul_assoc t b t, ← hbt']; group,
@@ -110,7 +111,7 @@ theorem false_of_four_le_centralizer
     intro l hl
     have h1 := mem_normalizer_iff.mp (le_normalizer hl)
     have h2 := mem_normalizer_iff.mp
-      (centralizer_normalized_of_mem_normalizer
+      (mem_normalizer_centralizer_of_mem_normalizer
         (normalizer_le_normalizer_oddIn L (le_normalizer hl)))
     rw [mem_normalizer_iff]
     intro h

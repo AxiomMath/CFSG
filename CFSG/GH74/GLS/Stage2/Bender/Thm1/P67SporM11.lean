@@ -2,10 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporSpec
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM11
-public import Certificates.Certificate5190
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67RedAut
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporAbs
 public import CFSG.LocalAnalysis.OddStandard.MathieuInvolutionDefs
+import Certificates.Kernel.SporSch.Mathieu.M11WFacts
+public import Certificates.Data.CF67M11
+public meta import Certificates.Data.CF67M11
 
 public section
 
@@ -25,11 +27,11 @@ theorem triples_false_M11 :
     rcases List.mem_pair.1 hg with rfl | rfl
     · exact m11a.2
     · exact m11b.2
-  have hok : Certificates.CF67.M11.m11CF67OK = true := Certificates.certificate5190
+  have hok : Certificates.CF67.M11.m11CF67OK = true := CertificateChecks.KernelSporSch.M11W.cf67
   obtain ⟨a0, b0, ha0, hb0, hab0, ha01, hb01, hcube, hC⟩ :=
     cf67_data hn m11Certificate hQ m11Certificate_originalSubgroup hgG
       (by norm_num : (3 : ℕ).Prime) hok
-  have hcard : Nat.card ↥NativeSporadic.M11 = 7920 := m11_card
+  have hcard : Nat.card ↥NativeSporadic.M11 = 7920 := CFSG.Sporadic.Mathieu.card_M11
   have hsq : ∀ q : ℕ, q.Prime → Odd q → q ^ 2 ∣ Nat.card ↥NativeSporadic.M11 → q = 3 := by
     intro q hq hodd hd
     rw [hcard] at hd
@@ -64,6 +66,6 @@ theorem noN2_M11 :
   have hcard : Nat.card (MulAut ↥NativeSporadic.M11) ≤ 2 * Nat.card ↥NativeSporadic.M11 := by
     have := m11_mulAut_card
     omega
-  exact NoN2.of_mulEquiv e' (noN2_of_outer_card m11_center_eq_bot' hcard triples_false_M11)
+  exact NoN2.of_mulEquiv e' (noN2_of_outer_card ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot hcard triples_false_M11)
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1

@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.C2E6NativeF4Coxeter
 public import CFSG.Monster.B.Classical.E6Folded
 public import CFSG.Monster.B.Geometry.Census
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Shared.LieType.Chevalley.FoldedWeylIdentification
 
 public noncomputable section
 
@@ -37,12 +39,10 @@ theorem wsmul_one
   rw [OneMemClass.coe_one, one_smul]
   rfl
 
-theorem fin4_cases : ∀ i : Fin 4, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by decide
-
 theorem wsmul_simple
     (i : Fin 4) (v : Fin 6 → ℤ) : wsmul (ncs.simple i) v = E6Folded.r i v := by
   unfold wsmul
-  rw [nativeCoxeterSystem_simple, coe_nativeSimple, TwistTag.orbitReflection, wordProd_smul]
+  rw [nativeCoxeterSystem_simple, coe_nativeSimple, TwistTag.orbitReflection, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rcases fin4_cases i with rfl | rfl | rfl | rfl
   · exact (E6Folded.s_eq_reflect 1 v).symm
   · exact (E6Folded.s_eq_reflect 3 v).symm
@@ -129,7 +129,7 @@ theorem weylPerm_injective :
     Function.Injective weylPerm := by
   have hsurj : Function.Surjective (weylPerm.rangeRestrict) := MonoidHom.rangeRestrict_surjective _
   have hcard : Nat.card NW = Nat.card weylPerm.range := by
-    rw [card_relWeylTwist_E6, range_weylPerm, E6Folded.card_W]
+    rw [HardMathSupport.Curtis.UnitaryLevi.card_relWeylTwist, range_weylPerm, E6Folded.card_W]
   have hbij := (Nat.bijective_iff_surjective_and_card _).2 ⟨hsurj, hcard⟩
   intro w w' h
   exact hbij.1 (Subtype.ext h)

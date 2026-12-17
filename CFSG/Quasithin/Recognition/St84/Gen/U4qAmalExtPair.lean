@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalExtModel
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem eq_bot_of_comap_inl_eq_bot_u4Ext {R : Subgroup (u4ExtGroup h)}
             (SemidirectProduct.inl u * r) := by group
       _ = SemidirectProduct.inl u * r := by
         rw [conj_inl_u4Ext, ← map_inv, ← map_mul, h3, map_one, one_mul]
-  rcases z2_cases_u4Ext r.right with h0 | h0
+  rcases zmodTwo_cases r.right with h0 | h0
   · have hr' : r = SemidirectProduct.inl r.left := by
       conv_lhs => rw [← SemidirectProduct.inl_left_mul_inr_right r]
       rw [h0, map_one, mul_one]

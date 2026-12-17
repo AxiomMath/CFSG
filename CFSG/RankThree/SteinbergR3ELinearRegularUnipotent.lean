@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.SteinbergR3ELinearPointwiseAutomorphisms
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -209,23 +212,6 @@ theorem pow_eq_one_of_commute_proj_regU {p : ℕ} [Fact p.Prime] [CharP k p] [Ne
   rw [← map_pow, proj_eq_one_iff]
   exact pow_char_mem_scalars_of_commute hnp h3
 
-theorem center_projectiveSL_eq_bot (hn : 3 ≤ n) : Subgroup.center (projectiveSL n k) = ⊥ := by
-  have hsimple : IsSimpleGroup (projectiveSL n k) := by
-    have := (CFSG.LinearGroups.linear_projective_simple (K := k) (n := n) (by omega)
-      (Or.inl hn)).2.1
-    exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL n k).symm.isSimpleGroup
-  have hperf : Group.IsPerfect (projectiveSL n k) := by
-    have := CFSG.LinearGroups.linear_projective_perfect (K := k) (n := n) (by omega) (Or.inl hn)
-    exact Group.IsPerfect.ofSurjective
-      (f := (LinearCover.projectiveSpecialLinearEquivProjectiveSL n k).toMonoidHom)
-      (LinearCover.projectiveSpecialLinearEquivProjectiveSL n k).surjective
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (projectiveSL n k)) with h | h
-  · exact h
-  · exfalso
-    have h1 := (commutator_eq_bot_iff_center_eq_top (projectiveSL n k)).2 h
-    rw [Group.IsPerfect.commutator_eq_top] at h1
-    exact top_ne_bot h1
-
 theorem conj_injective_projectiveSL (hn : 3 ≤ n) :
     Function.Injective (MulAut.conj : projectiveSL n k →* MulAut (projectiveSL n k)) := by
   rw [injective_iff_map_eq_one]
@@ -235,7 +221,7 @@ theorem conj_injective_projectiveSL (hn : 3 ≤ n) :
     simp only [MulAut.conj_apply, MulAut.one_apply] at this
     calc y * g = g * y * g⁻¹ * g := by rw [this]
       _ = g * y := by group
-  rw [center_projectiveSL_eq_bot hn, Subgroup.mem_bot] at hgZ
+  rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn, Subgroup.mem_bot] at hgZ
   exact hgZ
 
 theorem smul_regN_strictUpper (c : k) :
@@ -289,7 +275,7 @@ theorem pointwise_mem_conj_centralizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
     · rw [pow_one]
       exact oneAdd_pow_char hnp (smul_regN_strictUpper c)
     · have := hα _ (hcomm_mem _ (huc_comm c))
-      rwa [standard_eq_descendAut, descendAut_proj] at this
+      rwa [SeitzReduction.LinearPilot.std_eq_descendAut, descendAut_proj] at this
   rcases (by omega : ε = 0 ∨ ε = 1) with rfl | rfl
   ·
     have hc : ∀ c : k, M * (σ c • regN n k) = (c • regN n k) * M := by
@@ -415,11 +401,6 @@ theorem pointwise_mem_conj_centralizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
       simpa using this
     exact regN_mul_regN_ne_zero hn3 ((smul_eq_zero.1 h3).resolve_left h2k)
 
-theorem conj_apply_mulAut {G : Type*} [Group G] (s : MulAut G) (x : G) :
-    MulAut.conj (s x) = s * MulAut.conj x * s⁻¹ := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem linear_regular_unipotent_centralizer_normal_prime_complements_trivial {p f : ℕ}
     (hp : p.Prime) (hp3 : 3 < p) (_hf : 1 ≤ f) (hn3 : 3 ≤ n) (hnp : n ≤ p) [Finite k]
     [CharP k p] (_hk : Nat.card k = p ^ f) (B : Subgroup (MulAut (projectiveSL n k)))
@@ -445,7 +426,7 @@ theorem linear_regular_unipotent_centralizer_normal_prime_complements_trivial {p
     intro s hs
     apply hinj
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hs).2
-    rw [conj_apply_mulAut, ← ha, h1, mul_inv_cancel_right]
+    rw [conj_apply_eq, ← ha, h1, mul_inv_cancel_right]
   have hWL : W ≤ L := by
     rintro _ ⟨x, hx, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hB ⟨x, rfl⟩, ?_⟩
@@ -454,7 +435,7 @@ theorem linear_regular_unipotent_centralizer_normal_prime_complements_trivial {p
   have hWnorm : ∀ y ∈ L, ∀ w ∈ W, y * w * y⁻¹ ∈ W := by
     rintro y hy _ ⟨x, hx, rfl⟩
     have hx' : x * u = u * x := Subgroup.mem_centralizer_singleton_iff.1 hx
-    refine ⟨y x, Subgroup.mem_centralizer_singleton_iff.2 ?_, by rw [conj_apply_mulAut]⟩
+    refine ⟨y x, Subgroup.mem_centralizer_singleton_iff.2 ?_, by rw [conj_apply_eq]⟩
     rw [commute_iff_eq, ← hfixu y hy, ← map_mul, ← map_mul, hx']
   have hSnorm : ∀ y ∈ L, ∀ s ∈ S, y * s * y⁻¹ ∈ S := by
     intro y hy s hs
@@ -480,7 +461,7 @@ theorem linear_regular_unipotent_centralizer_normal_prime_complements_trivial {p
     have hpt : ∀ x ∈ C, s x = x := by
       intro x hx
       apply hinj
-      rw [conj_apply_mulAut, hcomm s hs _ ⟨x, hx, rfl⟩, mul_inv_cancel_right]
+      rw [conj_apply_eq, hcomm s hs _ ⟨x, hx, rfl⟩, mul_inv_cancel_right]
     obtain ⟨y, hy, rfl⟩ := pointwise_mem_conj_centralizer (by omega) hn3 hnp s hpt
     exact ⟨y, hy, rfl⟩
   have hSp' : IsPGroup p S := hWp.to_le hSW

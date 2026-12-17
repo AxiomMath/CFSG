@@ -42,12 +42,7 @@ noncomputable def wordK {K : Type} [Field K] [CharP K 2] (d : ℕ) (gens : List 
     (γ : Fin τ.rank → ℤ) : Matrix (Fin d) (Fin d) K :=
   Matrix.of fun i j => if L1.getD i 0 = γ + L1.getD j 0 then 1 else 0
 
-private theorem getD_mem_of_lt {α : Type*} {l : List α} {k : ℕ} (hk : k < l.length) (a : α) :
-    l.getD k a ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
-  exact List.getElem_mem hk
-
-private theorem getD_eq_getElem' {α : Type*} {l : List α} {k : ℕ} (hk : k < l.length) (a : α) :
+public theorem getD_eq_getElem' {α : Type*} {l : List α} {k : ℕ} (hk : k < l.length) (a : α) :
     l.getD k a = l[k] := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
 
@@ -65,7 +60,7 @@ theorem hword_mem
     ∀ word : List ℕ, (∀ k ∈ word, k < Γ.length) → hword (K := K) Γ word ∈ Pθ τ K
   | [], _ => by simp [hword, one_mem]
   | k :: w, hw => by
-    have hγ := hgam _ (getD_mem_of_lt (hw k List.mem_cons_self) 0)
+    have hγ := hgam _ (AGLEmbedding.MaxD2.getD_mem_of_lt (hw k List.mem_cons_self) 0)
     simp only [hword, List.map_cons, List.prod_cons]
     exact mul_mem (pinnedX_mem_Pθ hγ.1 hγ.2 1)
       (hword_mem hgam w fun j hj => hw j (List.mem_cons_of_mem _ hj))
@@ -79,7 +74,7 @@ theorem cvec_conj_param
       ((1 : Matrix (Fin d) (Fin d) K) + t • (nilpMat L1 d γ : Matrix (Fin d) (Fin d) K)).mulVec
         (cvec L1 d q) := by
   classical
-  have hmem : ∀ j : Fin d, L1.getD j 0 ∈ L1 := fun j => getD_mem_of_lt (hlen ▸ j.2) 0
+  have hmem : ∀ j : Fin d, L1.getD j 0 ∈ L1 := fun j => AGLEmbedding.MaxD2.getD_mem_of_lt (hlen ▸ j.2) 0
   funext i
   rw [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec]
   simp only [cvec, Pi.add_apply, Pi.smul_apply, Matrix.mulVec, dotProduct, nilpMat, Matrix.of_apply,
@@ -119,7 +114,7 @@ theorem cvec_conj_gen
     (D : LinkData τ d L1 Γ gens) {k : ℕ} (hk : k < Γ.length) {q : ModGL τ K} (hq : q ∈ Qθ τ K) :
     cvec L1 d (pinnedX τ K (Γ.getD k 0) 1 * q * (pinnedX τ K (Γ.getD k 0) 1)⁻¹) =
       ((toMat d (gens.getD k [])).map (φ2 (K := K))).mulVec (cvec L1 d q) := by
-  rw [cvec_conj_param hτ D.len D.nodup D.deg1 (D.gam _ (getD_mem_of_lt hk 0)) 1 hq]
+  rw [cvec_conj_param hτ D.len D.nodup D.deg1 (D.gam _ (AGLEmbedding.MaxD2.getD_mem_of_lt hk 0)) 1 hq]
   congr 1
   ext i j
   simp only [Matrix.map_apply, toMat, Matrix.of_apply, D.bits k hk, map_add, Matrix.add_apply,

@@ -20,7 +20,7 @@ include hKa in
 theorem center_eq_bot_of_L316 (hN : Blueprint.LieModel ↥(NL hKa) .PSL 3 2 4) :
     center (OddBar h.K) = ⊥ := by
   obtain ⟨eN⟩ := nonempty_NL_equiv hKa
-  obtain ⟨-, F, _, _, hF, ⟨eS⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hN
+  obtain ⟨-, F, _, _, hF, ⟨eS⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hN
   have : Fintype F := Fintype.ofFinite F
   have hcard : Fintype.card F = 16 := by rw [Fintype.card_eq_nat_card, hF]; norm_num
   obtain ⟨-, ⟨eM⟩⟩ := LieType.Steinberg.CentralExt.SLClosed.psl_hopfMultiplier (k := F) (n := 3)

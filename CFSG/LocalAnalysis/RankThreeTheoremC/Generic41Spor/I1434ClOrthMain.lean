@@ -9,6 +9,8 @@ import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -56,7 +58,7 @@ theorem orth_core (hQ : (QuadraticMap.polarBilin Qf).Nondegenerate)
   have hfix : CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup
       (MulAut.congr φ (MulAut.conj x)) =
       Subgroup.centralizer ({φ x} : Set (ProjOrthDerived Qf)) := by
-    rw [congr_conj_eq]
+    rw [ggCongr_conj_eq]
     ext g
     rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup, MulAut.conj_apply,
       mul_inv_eq_iff_eq_mul, Subgroup.mem_centralizer_singleton_iff]
@@ -126,7 +128,7 @@ theorem core_model (hcoe : ⇑Qf = Q₀) (hQ : (QuadraticMap.polarBilin Qf).Nond
   have h3 : LinearMap.ker (Matrix.toLin' ((((e' x : StatedOmega Q₀) : GL ι F) :
       Matrix ι ι F) - 1)) = fixedSpace (xl : (ι → F) ≃ₗ[F] (ι → F)) := by
     ext v
-    rw [LinearMap.mem_ker, mem_fixedSpace, ← h2, toLinEquiv_apply, Matrix.toLin'_apply,
+    rw [LinearMap.mem_ker, mem_fixedSpace, ← h2, toLinEquiv_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
       Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
   rw [h3]
   exact hfixd
@@ -136,15 +138,6 @@ end Model
 section Tags
 
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedLieTag)
-
-theorem prime_pow_eq_two {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (h : ℓ ^ f = 2) :
-    ℓ = 2 ∧ f = 1 := by
-  have h1 : ℓ ∣ 2 := by
-    rw [← h]
-    exact dvd_pow_self ℓ (by omega)
-  have hℓ2 : ℓ = 2 := (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 h1
-  subst hℓ2
-  exact ⟨rfl, Nat.pow_right_injective (le_refl 2) (by simpa using h)⟩
 
 theorem i1434Cl_POmega {K : Type} [Group K] [Finite K] {t : StatedLieTag} {n ℓ f : ℕ}
     (ht : t = .POmegaOdd ∨ t = .POmegaPlus ∨ t = .POmegaMinus)

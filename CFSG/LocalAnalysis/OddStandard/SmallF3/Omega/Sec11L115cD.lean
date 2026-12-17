@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L115cC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGen
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,20 +17,11 @@ variable {G : Type} [Group G]
 @[expose] def Sec11cAdm (t z : G) (D E : Subgroup G) : Prop :=
   zpowers t ⊔ zpowers z ≤ E ∧ E ≤ D ∧ secK0 t z = secKD E ⊔ oddCoreIn (secK0 t z)
 
-theorem sec11c_mem_cent_sup {E F : Subgroup G} {c : G} (hE : c ∈ centralizer (E : Set G))
-    (hF : c ∈ centralizer (F : Set G)) : c ∈ centralizer ((E ⊔ F : Subgroup G) : Set G) := by
-  have hle : E ⊔ F ≤ centralizer ({c} : Set G) := by
-    refine sup_le (fun h hh => ?_) (fun h hh => ?_)
-    · exact Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 hE h hh)
-    · exact Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 hF h hh)
-  exact Subgroup.mem_centralizer_iff.2 (fun h hh =>
-    Subgroup.mem_centralizer_singleton_iff.1 (hle hh))
-
 theorem sec11c_normalizer_D {Q R : Subgroup G} (hQR : R ≤ normalizer (Q : Set G)) {r : G}
     (hr : r ∈ R) : r ∈ normalizer ((centralizer (Q : Set G) ⊓ R : Subgroup G) : Set G) := by
   have key : ∀ s ∈ R, ∀ h ∈ centralizer (Q : Set G) ⊓ R,
       s * h * s⁻¹ ∈ centralizer (Q : Set G) ⊓ R := fun s hs h hh =>
-    ⟨sec11c_conj_cent (hQR hs) hh.1, R.mul_mem (R.mul_mem hs hh.2) (R.inv_mem hs)⟩
+    ⟨HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (hQR hs) hh.1, R.mul_mem (R.mul_mem hs hh.2) (R.inv_mem hs)⟩
   rw [Subgroup.mem_normalizer_iff]
   intro h
   refine ⟨key r hr h, fun hh => ?_⟩
@@ -61,7 +55,7 @@ theorem sec11c_adm_step [Finite G] {t z : G} {K1 K2 : Subgroup G} (hS : Sec11cSp
       have hv : g⁻¹ * (d * g * d⁻¹) ∈ oddCoreIn (secKD E) :=
         hS.inf_le_oddCore hKE
           ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ hgK) (hdK g hgK), hcomm g hgK⟩
-      obtain ⟨c, hc, hdc⟩ := sec11c_fixed_coset hd2 (odd_card_oddCoreIn (secKD E))
+      obtain ⟨c, hc, hdc⟩ := sec11c_fixed_coset hd2 (s888GT3_odd_card_oddCoreIn (secKD E))
         (fun m hm => sec11_conj_mem_oddCoreIn hdKD hm) hv
       have hcN : g⁻¹ * c ∈ oddCoreIn (secK0 t z) := hS.oddCore_le hKE hEQ hc
       have hcK : c ∈ secKD E := by
@@ -77,7 +71,7 @@ theorem sec11c_adm_step [Finite G] {t z : G} {K1 K2 : Subgroup G} (hS : Sec11cSp
           obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
           exact (hcd.zpow_left k))
       have hcKd : c ∈ secKD (E ⊔ zpowers d) :=
-        sec11c_mem_oTwoRes (sec11c_mem_cent_sup (sec11c_oTwoRes_le _ hcK) hcz) hcodd
+        sec11c_mem_oTwoRes (mem_centralizer_sup (PspFrame.oTwoRes_le _ hcK) hcz) hcodd
       have hg' : g = c * (c⁻¹ * g) := by group
       rw [hg']
       refine Subgroup.mul_mem_sup hcKd ?_
@@ -98,7 +92,7 @@ theorem sec11c_adm_max [Finite G] {t z : G} {K1 K2 : Subgroup G} (hS : Sec11cSpl
     by_cases hED : E = D
     · subst hED
       exact hE
-    · obtain ⟨d, hdD, hdN, hdE⟩ := HarrisU33.S4A.exists_mem_normalizer_not_mem hD2
+    · obtain ⟨d, hdD, hdN, hdE⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hD2
         (lt_of_le_of_ne hE.2.1 hED)
       have hE' := sec11c_adm_step hS hD hD2 hE hdD hdN
       have hlt : E < E ⊔ zpowers d := by

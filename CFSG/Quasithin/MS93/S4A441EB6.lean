@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S4A441EB5
 public import CFSG.Quasithin.MS93.S4A441E
 import CFSG.Quasithin.MS93.S4A441XG
 import CFSG.Quasithin.MS93.S4A441NoSec
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,14 +22,6 @@ section Grp
 
 variable {Γ : Type*} [Group Γ]
 
-theorem map_conj_le_centralizer_map {H X : Subgroup Γ} (hX : X ≤ Subgroup.centralizer (H : Set Γ))
-    (g : Γ) : X.map (MulAut.conj g).toMonoidHom ≤
-      Subgroup.centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup Γ) : Set Γ) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨k, hk, rfl⟩
-  rw [← map_mul, Subgroup.mem_centralizer_iff.mp (hX hx) k hk, map_mul]
-
 end Grp
 
 section Vertex
@@ -44,7 +37,7 @@ local notation "𝔄" => SimpleGraph.Adj (GoldAmalgam.treeGraph (puAmalgam h.le)
 theorem uloc_inf_centralizer_ne_bot (hφ : IsSL3FullVia M T L φ) {α β : Vtx 𝔛} (hα : IsMVtx 𝔛 α)
     (hαβ : 𝔄 α β) : Uloc h.le L α ⊓ Subgroup.centralizer (Qv 𝔛 β : Set 𝔘) ≠ ⊥ := by
   obtain ⟨n, hn⟩ := hφ.1
-  have : CharP F 2 := FFC.charP_two_of_card_pow (by rw [Nat.card_eq_fintype_card, hn])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [Nat.card_eq_fintype_card, hn])
   obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc h hφ hα
   have hTs : Qv 𝔛 β ≤ stab 𝔛 α := qv_le_stab_of_adj _ hαβ.symm
   have hβH : ¬ IsMVtx 𝔛 β := by
@@ -119,7 +112,7 @@ theorem false_of_le_dloc (hG6 : S441EndB6) (hH : Hyp40 h φ) (hb : 4 < critDist 
     rw [← htσ]
     exact (adj_smul _ t α _).mpr hσα.symm
   have hdαδ₀ : (puAmalgam h.le).treeGraph.dist α (t • α) = 2 := by
-    have := dist_smul _ t μ α
+    have := PU.dist_smul _ t μ α
     rwa [htμ, hdμα] at this
   have hctν : IsCritical 𝔛 α (t • ν) := by
     rw [← htμ]
@@ -172,9 +165,9 @@ theorem false_of_le_dloc (hG6 : S441EndB6) (hH : Hyp40 h φ) (hb : 4 < critDist 
     rwa [← hγdef, ← hδdef] at this
   have hδ : IsMVtx 𝔛 δ := by
     rw [hδdef]
-    exact (isMVtx_smul _ g _).mpr ((isMVtx_smul _ t α).mpr hα)
+    exact (PU.isMVtx_smul _ g _).mpr ((PU.isMVtx_smul _ t α).mpr hα)
   have hdαδ : (puAmalgam h.le).treeGraph.dist α δ = 2 := by
-    have := dist_smul _ g α (t • α)
+    have := PU.dist_smul _ g α (t • α)
     rwa [hgα, hdαδ₀, ← hδdef] at this
   have hcδ := isCritical_of_not_le_normalizer_sup h hb hcl h3l' hδ hdαδ hn2
   rw [hgeol] at hcδ
@@ -189,8 +182,8 @@ theorem false_of_le_dloc (hG6 : S441EndB6) (hH : Hyp40 h φ) (hb : 4 < critDist 
       (Subgroup.le_centralizer_iff.mp (hXZ.trans (zm_le_centralizer_qv _ h20 hα)))
   have hYc : Uloc h.le L α ⊓ Subgroup.centralizer (Qv 𝔛 γ : Set 𝔘) ≤
       Subgroup.centralizer (stab 𝔛 δ : Set 𝔘) := by
-    have := map_conj_le_centralizer_map hXc s
-    rwa [map_conj_uloc_inf_centralizer h hfull hμ hμσ s, hsμ, hsσ, ← stab_smul, hsα] at this
+    have := map_conj_le_centralizer hXc s
+    rwa [map_conj_uloc_inf_centralizer h hfull hμ hμσ s, hsμ, hsσ, ← PU.stab_smul, hsα] at this
   have hfail' : ∀ g' : 𝔘, ¬ Concl441 h.le L (g' • α) (g' • δ) := by
     obtain ⟨g₁, hg₁μ, hg₁α⟩ := id hconj
     have e0 : g₁⁻¹ • α = μ := by rw [← hg₁μ, inv_smul_smul]
@@ -226,10 +219,10 @@ theorem false_of_le_dloc (hG6 : S441EndB6) (hH : Hyp40 h φ) (hb : 4 < critDist 
     exact dist_geo _ (by omega)
   have hdδε : (puAmalgam h.le).treeGraph.dist δ ε = critDist 𝔛 - 2 := by
     rw [tdist_comm, hεdef, dist_geo_right _ (by omega), hdνδ]
-  have hkα : IsMVtx 𝔛 (k • α) := (isMVtx_smul _ k α).mpr hα
+  have hkα : IsMVtx 𝔛 (k • α) := (PU.isMVtx_smul _ k α).mpr hα
   have hkδ : k • δ = δ := (mem_stab _).mp hk
   have hdkα : (puAmalgam h.le).treeGraph.dist (k • α) δ = 2 := by
-    have := dist_smul _ k α δ
+    have := PU.dist_smul _ k α δ
     rwa [hkδ, hdαδ] at this
   have hcrit : IsCritical 𝔛 (k • α) ε := by
     refine ⟨hkα, ?_, hkZ⟩
@@ -250,7 +243,7 @@ theorem false_of_le_dloc (hG6 : S441EndB6) (hH : Hyp40 h φ) (hb : 4 < critDist 
   have hYk : Uloc h.le L (k • α) ⊓ Subgroup.centralizer (Qv 𝔛 (k • γ) : Set 𝔘) =
       Uloc h.le L α ⊓ Subgroup.centralizer (Qv 𝔛 γ : Set 𝔘) := by
     rw [← map_conj_uloc_inf_centralizer h hfull hα hαγ k]
-    exact map_conj_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer _
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.centralizer_le_normalizer _
       (Subgroup.le_centralizer_iff.mp hYc hk))
   have hZε : ZM 𝔛 lam ≤ Subgroup.centralizer (ZM 𝔛 ε : Set 𝔘) := by
     refine zm_le_centralizer_zm h hlam (ms22_iii _ h20 hb0 hC hcrit).1 ?_

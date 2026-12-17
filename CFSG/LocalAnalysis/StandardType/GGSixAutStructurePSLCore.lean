@@ -14,30 +14,12 @@ section Lift
 
 variable {n : ℕ} {K : Type*} [Field K] [Finite K] [CharP K 2]
 
-theorem odd_card_scalars : Odd (Nat.card (scalars n K)) := by
-  classical
-  have : Fintype (scalars n K) := Fintype.ofFinite _
-  by_contra h
-  rw [Nat.not_odd_iff_even, even_iff_two_dvd, Nat.card_eq_fintype_card] at h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card 2 h
-  obtain ⟨c, -, hc⟩ := x.2
-  have hpow : x ^ Nat.card Kˣ = 1 := by
-    apply Subtype.ext
-    apply Subtype.ext
-    change ((x : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) ^ Nat.card Kˣ = 1
-    rw [hc, ← map_pow (Matrix.scalar (Fin n)), ← Units.val_pow_eq_pow_val, pow_card_eq_one',
-      Units.val_one, map_one]
-  have hdvd := orderOf_dvd_of_pow_eq_one hpow
-  rw [hx] at hdvd
-  exact (Nat.not_even_iff_odd.mpr odd_card_units) (even_iff_two_dvd.mpr hdvd)
-
 theorem eq_one_of_mem_scalars_of_pow {z : SpecialLinearGroup (Fin n) K} (hz : z ∈ scalars n K)
     {a : ℕ} (ha : z ^ 2 ^ a = 1) : z = 1 := by
   have h1 : orderOf z ∣ 2 ^ a := orderOf_dvd_of_pow_eq_one ha
   have h2 : orderOf z ∣ Nat.card (scalars n K) := Subgroup.orderOf_dvd_natCard _ hz
   have hcop : Nat.Coprime (2 ^ a) (Nat.card (scalars n K)) :=
-    Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr odd_card_scalars)
+    Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr SeitzReduction.LinearPilot.odd_card_scalars)
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 theorem exists_lift (Q : Subgroup (projectiveSL n K)) (hQ : IsPGroup 2 Q) :

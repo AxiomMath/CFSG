@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35YLSIrrA
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -35,7 +38,7 @@ theorem polar_center_eq_zero_YL {g₁ g₂ : V ≃ₗ[ZMod 2] V} (hiso₁ : ∀ 
   rcases hg₂ w hw with h | h
   · exact polar_eq_zero_of_tv_YL hiso₂ h hgu₂
   · have h' : g₂ (w + u) = w + u := by
-      rw [map_add, h, hgu₂, add_add_add_comm, add_self_YL, add_zero]
+      rw [map_add, h, hgu₂, add_add_add_comm, f2_add_self, add_zero]
     have h1 := polar_eq_zero_of_tv_YL hiso₂ h' hgu₂
     rw [polar_add_left, hu0, add_zero] at h1
     exact h1
@@ -155,7 +158,7 @@ theorem irred_of_fpf_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
     have hW₁iso : ∀ y ∈ W.map (x : V →ₗ[ZMod 2] V), ∀ y' ∈ W.map (x : V →ₗ[ZMod 2] V),
         polar q y y' = 0 := by
       rintro _ ⟨w, hw, rfl⟩ _ ⟨w', hw', rfl⟩
-      simp only [LinearEquiv.coe_coe]
+      simp only [LinearEquiv.coe_toLinearMap]
       rw [polar_map_YL hxiso]
       exact (OrthoF2.mem_orthogonal_iff_polar.mp (hle hw)) w' hw'
     have hdec : ∀ y : V, ∃ y' ∈ W.map (x : V →ₗ[ZMod 2] V),
@@ -165,7 +168,7 @@ theorem irred_of_fpf_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
           (W.map (x : V →ₗ[ZMod 2] V)).map (x : V →ₗ[ZMod 2] V) := hs12 ▸ Submodule.mem_top
       obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := Submodule.mem_sup.mp hy
       refine ⟨y₁, hy₁, ?_⟩
-      rw [add_comm y₁ y₂, add_assoc, add_self_YL, add_zero]
+      rw [add_comm y₁ y₂, add_assoc, f2_add_self, add_zero]
       exact hy₂
     obtain ⟨a', ha', haa⟩ := hdec a
     obtain ⟨v, -, hgv⟩ := hv
@@ -183,7 +186,7 @@ theorem irred_of_fpf_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
       rcases hval₂ w hw with h | h
       · exact polar_twist_eq_zero_YL hiso₂ hg₂W₁ hg₂W₂ h12 ha' haa hu' huu hgu₂ h
       · have h' : g₂ (w + u) = w + u := by
-          rw [map_add, h, hgu₂, add_add_add_comm, add_self_YL, add_zero]
+          rw [map_add, h, hgu₂, add_add_add_comm, f2_add_self, add_zero]
         have h1 := polar_twist_eq_zero_YL hiso₂ hg₂W₁ hg₂W₂ h12 ha' haa hu' huu hgu₂ h'
         rw [polar_add_left, hu0, add_zero] at h1
         exact h1
@@ -226,7 +229,7 @@ theorem lbarIrred_of_fixFree_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
   have hx3 : x ^ (3 ^ k) = 1 := by rw [← hxk]; exact pow_orderOf_eq_one x
   have hA : ∀ d ∈ D, IsTypeA S.q d 2 := by
     rintro _ ⟨σ, hσ, rfl⟩
-    exact isTypeA_of_mem_DbarAsc_YL hS hσ
+    exact AS35V.isTypeA_of_mem_DbarAsc hS hσ
   have hconj : ∀ d ∈ D, ∃ h ∈ closure D,
       h * ((S.ρ ⟨_, htM⟩ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) * h⁻¹ = d := by
     rintro _ ⟨σ, hσ, rfl⟩

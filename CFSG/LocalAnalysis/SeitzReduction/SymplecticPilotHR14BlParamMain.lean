@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlCoordFixed
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlParamNormal
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualLeviSympChart
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -149,7 +152,7 @@ theorem bParam_polar_sq {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
   have hc1 : c = 1 := by
     have h3 := congrArg Q hc
     rw [CFSG.ClassicalGroups.Orthogonal.map_smul_eq_sq, hw, mul_one, hQx, _root_.sq] at h3
-    exact CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.eq_one_of_mul_self_eq_one_of_charTwo h3
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h3
   have hxw : omegaInvVec hQ hB.1 hB.2.1 = w := by rw [← hc, hc1, one_smul]
   rw [← hxw, polar_omegaInvVec, omegaInvLambda_sq]
 

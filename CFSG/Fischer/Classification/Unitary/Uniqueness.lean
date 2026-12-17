@@ -30,7 +30,7 @@ theorem eq_or_eq_of_muSet_eq_of_tripleAt (hT : TripleAt E d) {c c' : X}
 theorem fib_of_tripleAt {P : Type} {M : LocalModel P} (hT : TripleAt E d)
     (L : LocalPoints M E d) :
     ∀ c ∈ farSet E d, ∀ c' ∈ farSet E d, L.muImg c = L.muImg c' → c' = c ∨ c' = d * c * d :=
-  fun _ hc _ hc' h => eq_or_eq_of_muSet_eq_of_tripleAt hT hc hc' (muSet_eq_of_muImg_eq L h)
+  fun _ hc _ hc' h => eq_or_eq_of_muSet_eq_of_tripleAt hT hc hc' (LocalPoints.muSet_eq_of_muImg_eq L h)
 
 theorem muSet_nonempty_of_tripleAt (hP : Pair X E) (hT : TripleAt E d) (hd : d ∈ E)
     (hne : (LocalClass E d).Nonempty) {c : X} (hc : c ∈ E) (hcd : c * d ≠ d * c) :

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.TitsF48K
 public import CFSG.Certificates.Kernel.TitsDSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -20,21 +21,21 @@ theorem sgR_succ (k kp n j : ℕ) : sgR FA PA LB k kp (n + 1) j =
   change Bool.rec (motive := fun _ => ℕ) (strictN (sgR FA PA LB k kp n (fw 12 PA j))
     (fun y => gp (FA (fw 4 LB j)) y)) (Bool.rec (motive := fun _ => ℕ) kp k (Nat.blt j 512))
     (Nat.beq (fw 4 LB j) 15) = _
-  rw [strictN_eq', nIf_d, nIf_d, beq_d, blt_d]
+  rw [CFSG.KS.PF.strictN_eqP, SlpM.chk_nIf, SlpM.chk_nIf, CFSG.KS.Raw.Orb.beq_dec, CFSG.KS.Raw.Orb.blt_dec]
   by_cases h : fw 4 LB j = 15 <;> simp [h]
 
 theorem fiR_succ (n j v : ℕ) : fiR FAI PA LB (n + 1) j v =
     if fw 4 LB j = 15 then v else fiR FAI PA LB n (fw 12 PA j) (gp (FAI (fw 4 LB j)) v) := by
   change Bool.rec (motive := fun _ => ℕ) (strictN (gp (FAI (fw 4 LB j)) v)
     (fun w => fiR FAI PA LB n (fw 12 PA j) w)) v (Nat.beq (fw 4 LB j) 15) = _
-  rw [strictN_eq', nIf_d, beq_d]
+  rw [CFSG.KS.PF.strictN_eqP, SlpM.chk_nIf, CFSG.KS.Raw.Orb.beq_dec]
   by_cases h : fw 4 LB j = 15 <;> simp [h]
 
 theorem sF_eq (k kp x : ℕ) : sF FA LAY PA LB PS k kp x =
     if x < 1755 then (if layAt LAY x ≤ 6 then x
       else sgR FA PA LB k kp (fw 13 PS x + 1) (fw 13 PS x)) else 8191 := by
   unfold sF
-  rw [strictN_eq', nIf_d, nIf_d, blt_d, ble_d]
+  rw [CFSG.KS.PF.strictN_eqP, SlpM.chk_nIf, SlpM.chk_nIf, CFSG.KS.Raw.Orb.blt_dec, ble_dec]
   by_cases h1 : x < 1755 <;> by_cases h2 : layAt LAY x ≤ 6 <;> simp [h1, h2]
 
 theorem sH_true_eq (kv x : ℕ) : sH FA LAY PA LB PS true kv x =
@@ -42,10 +43,10 @@ theorem sH_true_eq (kv x : ℕ) : sH FA LAY PA LB PS true kv x =
       else if fw 13 PS x < 512 then sgR FA PA LB kv kv (fw 13 PS x + 1) (fw 13 PS x) else 8191)
     else 8191 := by
   unfold sH
-  rw [strictN_eq', nIf_d, nIf_d, nIf_d, blt_d, ble_d]
+  rw [CFSG.KS.PF.strictN_eqP, SlpM.chk_nIf, SlpM.chk_nIf, SlpM.chk_nIf, CFSG.KS.Raw.Orb.blt_dec, ble_dec]
   change (if decide (x < 1755) = true then (if decide (layAt LAY x ≤ 6) = true then x else
     if Nat.blt (fw 13 PS x) 512 = true then _ else 8191) else 8191) = _
-  rw [blt_d]
+  rw [CFSG.KS.Raw.Orb.blt_dec]
   by_cases h1 : x < 1755 <;> by_cases h2 : layAt LAY x ≤ 6 <;> simp [h1, h2]
 
 theorem sH_false_eq (kv x : ℕ) : sH FA LAY PA LB PS false kv x =
@@ -53,18 +54,18 @@ theorem sH_false_eq (kv x : ℕ) : sH FA LAY PA LB PS false kv x =
       else if 512 ≤ fw 13 PS x then sgR FA PA LB kv kv (fw 13 PS x + 1) (fw 13 PS x) else 8191)
     else 8191 := by
   unfold sH
-  rw [strictN_eq', nIf_d, nIf_d, nIf_d, blt_d, ble_d]
+  rw [CFSG.KS.PF.strictN_eqP, SlpM.chk_nIf, SlpM.chk_nIf, SlpM.chk_nIf, CFSG.KS.Raw.Orb.blt_dec, ble_dec]
   change (if decide (x < 1755) = true then (if decide (layAt LAY x ≤ 6) = true then x else
     if Nat.ble 512 (fw 13 PS x) = true then _ else 8191) else 8191) = _
-  rw [ble_d]
+  rw [ble_dec]
   by_cases h1 : x < 1755 <;> by_cases h2 : layAt LAY x ≤ 6 <;> simp [h1, h2]
 
 theorem gpS_eq (a x : ℕ) : gpS a x = if x < 1755 then gp a x else 8191 := by
   unfold gpS
-  rw [nIf_d, blt_d]
+  rw [SlpM.chk_nIf, CFSG.KS.Raw.Orb.blt_dec]
   by_cases h : x < 1755 <;> simp [h]
 
-theorem itP_succ (g : ℕ → ℕ) (m x : ℕ) : itP g (m + 1) x = g (itP g m x) := strictN_eq' _ _
+theorem itP_succ (g : ℕ → ℕ) (m x : ℕ) : itP g (m + 1) x = g (itP g m x) := CFSG.KS.PF.strictN_eqP _ _
 
 theorem itP_zero (g : ℕ → ℕ) (x : ℕ) : itP g 0 x = x := rfl
 
@@ -74,17 +75,17 @@ theorem halfF_sound {ORD PA LB : ℕ} (h : halfF ORD PA LB = true) :
     ∀ i < 1024, (fw 4 LB i = 15 → fw 13 ORD i = if i < 512 then 87 else 133) ∧
       (fw 4 LB i ≠ 15 → 512 ≤ i → 512 ≤ fw 12 PA i) := by
   unfold halfF at h
-  rw [allN_iff'] at h
+  rw [Raw.Orb.allN_iff] at h
   intro i hi
   have h' := h i hi
   clear h
-  simp only [bIf_d, nIf_d, beq_d, blt_d, ble_d] at h'
+  simp only [Raw.Orb.bIf_eq, SlpM.chk_nIf, CFSG.KS.Raw.Orb.beq_dec, CFSG.KS.Raw.Orb.blt_dec, ble_dec] at h'
   by_cases hr : fw 4 LB i = 15 <;> by_cases h5 : i < 512 <;> simp_all
 
 theorem invF_sound {FA FAI : ℕ → ℕ} (h : invF FA FAI = true) :
     ∀ j < 6, ∀ x < 1755, gp (FAI j) (gp (FA j) x) = x := by
   unfold invF at h
-  simp only [allN_iff', strictB_eq', beq_d, decide_eq_true_eq] at h
+  simp only [Raw.Orb.allN_iff, CFSG.KS.PF.strictB_eqP, CFSG.KS.Raw.Orb.beq_dec, decide_eq_true_eq] at h
   exact h
 
 theorem smallF_sound {lp FA : ℕ → ℕ} {PL nG t b1 b2 : ℕ} (h : smallF lp FA PL nG t b1 b2 = true) :
@@ -97,15 +98,15 @@ theorem smallF_sound {lp FA : ℕ → ℕ} {PL nG t b1 b2 : ℕ} (h : smallF lp 
     (∀ k < 5, plK PL 0 k ≠ 0 → ∃ i < 4, lineMap lp (tn1 t nG i) 0 (plK PL 0 k) = true) ∧
     ∀ p < 1755, p ≠ 0 → gp t p = p → ∃ j < 6, gp (FA j) p ≠ p := by
   unfold smallF at h
-  simp only [bAnd_eq', bNotD, Bool.and_eq_true, allN_iff', strictB_eq', beq_d,
+  simp only [Raw.Orb.bAnd_eq, bNotD, Bool.and_eq_true, Raw.Orb.allN_iff, CFSG.KS.PF.strictB_eqP, CFSG.KS.Raw.Orb.beq_dec,
     decide_eq_true_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
   refine ⟨h1, h2, h3, h4, h5, h6, h7, fun k hk hne => ?_, fun p hp hp0 hfix => ?_⟩
   · have h' := h8 k hk
-    rw [bIf_d, ite_eq_right (by simpa using hne)] at h'
+    rw [Raw.Orb.bIf_eq, ite_eq_right (by simpa using hne)] at h'
     exact anyN_iffD.1 h'
   · have h' := h9 p hp
-    rw [bIf_d (decide (p = 0)), ite_eq_right (by simpa using hp0), bIf_d,
+    rw [Raw.Orb.bIf_eq (decide (p = 0)), ite_eq_right (by simpa using hp0), Raw.Orb.bIf_eq,
       ite_eq_left (decide_eq_true hfix)] at h'
     obtain ⟨j, hj, hm⟩ := anyN_iffD.1 h'
     exact ⟨j, hj, by simpa using hm⟩
@@ -120,8 +121,8 @@ theorem witS_sound {nG q0 b1 b2 : ℕ} {s : ℕ → ℕ} {r : List ℕ} {full : 
     (full = true ∧ ∃ a < 1755, ∃ L, 0 < L ∧ ¬ L ∣ 17971200 ∧
       cycFrom (fun y => gp nG (s (gp q0 y))) a (L - 1) (gp nG (s (gp q0 a))) = true) := by
   unfold witS at h
-  simp only [strictB_eq', bAnd_eq', bNotD, blt_d, beq_d, nIf_d] at h
-  rw [bIf_d, bIf_d] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Raw.Orb.bAnd_eq, bNotD, CFSG.KS.Raw.Orb.blt_dec, CFSG.KS.Raw.Orb.beq_dec, SlpM.chk_nIf] at h
+  rw [Raw.Orb.bIf_eq, Raw.Orb.bIf_eq] at h
   split_ifs at h <;>
     simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
       decide_eq_false_iff_not] at h <;>
@@ -142,11 +143,11 @@ theorem rowA_sound {FA FAI : ℕ → ℕ} {LAY ORD PA LB PS nG q0 b1 b2 : ℕ} {
         (fiR FAI PA LB (fw 13 PS (gp nG (fw 13 ORD i)) + 1) (fw 13 PS (gp nG (fw 13 ORD i)))
           (gp nG 87))) r true = true) := by
   unfold rowA at h
-  simp only [strictB_eq', bAnd_eq', blt_d, ble_d, beq_d] at h
-  rw [bIf_d (decide (i < 512))] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Raw.Orb.bAnd_eq, CFSG.KS.Raw.Orb.blt_dec, ble_dec, CFSG.KS.Raw.Orb.beq_dec] at h
+  rw [Raw.Orb.bIf_eq (decide (i < 512))] at h
   constructor
   · intro hi
-    rw [ite_eq_left (decide_eq_true hi), bIf_d] at h
+    rw [ite_eq_left (decide_eq_true hi), Raw.Orb.bIf_eq] at h
     split_ifs at h with h0
     · left
       simp only [Bool.and_eq_true, decide_eq_true_eq] at h h0
@@ -167,11 +168,11 @@ theorem rowB_sound {FA FAI : ℕ → ℕ} {LAY ORD PA LB PS nG q0 b1 b2 : ℕ} {
         (fiR FAI PA LB (fw 13 PS (gp nG (fw 13 ORD i)) + 1) (fw 13 PS (gp nG (fw 13 ORD i)))
           (gp nG 133)) (fw 13 ORD i)) r true = true) := by
   unfold rowB at h
-  simp only [strictB_eq', bAnd_eq', blt_d, ble_d, beq_d] at h
-  rw [bIf_d (decide (512 ≤ i))] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Raw.Orb.bAnd_eq, CFSG.KS.Raw.Orb.blt_dec, ble_dec, CFSG.KS.Raw.Orb.beq_dec] at h
+  rw [Raw.Orb.bIf_eq (decide (512 ≤ i))] at h
   constructor
   · intro hi
-    rw [ite_eq_left (decide_eq_true hi), bIf_d] at h
+    rw [ite_eq_left (decide_eq_true hi), Raw.Orb.bIf_eq] at h
     split_ifs at h with h0
     · left
       simp only [Bool.and_eq_true, decide_eq_true_eq] at h h0
@@ -188,11 +189,11 @@ theorem rowC_sound {FA : ℕ → ℕ} {LAY ORD PA LB PS nG q0 b1 b2 : ℕ} {S1 S
       witS nG q0 b1 b2 (sF FA LAY PA LB PS (fw 13 ORD (S1.getD (i / 16) 0))
         (fw 13 ORD (S2.getD (i % 16) 0))) r true = true := by
   unfold rowC at h
-  simp only [strictB_eq', bAnd_eq'] at h
-  rw [bIf_d] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Raw.Orb.bAnd_eq] at h
+  rw [Raw.Orb.bIf_eq] at h
   split_ifs at h
   · left
-    simp only [Bool.and_eq_true, beq_d, decide_eq_true_eq] at h
+    simp only [Bool.and_eq_true, CFSG.KS.Raw.Orb.beq_dec, decide_eq_true_eq] at h
     exact h
   · exact Or.inr h
 

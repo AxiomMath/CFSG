@@ -29,7 +29,6 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
@@ -44,8 +43,6 @@ public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C2A3Orbits
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -81,16 +78,13 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Shared.LieType.Chevalley.OddF4G2AutomorphismNormalForm
 
 public section
 
@@ -124,10 +118,6 @@ theorem g2_char_ne_one (hK : 4 ≤ Nat.card K) {u : Kˣ} (hu : orderOf u = Nat.c
   have hd' : Nat.card K - 1 ∣ 1 := by exact_mod_cast hd
   have := Nat.le_of_dvd one_pos hd'
   omega
-
-theorem S152T.exists_units_orderOf_eq_card_sub_one [Finite K] : ∃ u : Kˣ, orderOf u = Nat.card K - 1 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  exact ⟨g, by rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units]⟩
 
 end G2Arith
 
@@ -171,7 +161,7 @@ theorem borelCentralizerTrivial_g2 [CharP K 2] (hK : 4 ≤ Nat.card K) :
       Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).1, (Subgroup.mem_inf.1 hx).2⟩
     rw [hUV, Subgroup.mem_bot] at h
     exact Subgroup.mem_bot.2 (Subtype.ext h)
-  obtain ⟨u₀, hu₀⟩ := S152T.exists_units_orderOf_eq_card_sub_one (K := K)
+  obtain ⟨u₀, hu₀⟩ := ReeTag.exists_orderOf_eq_card_sub_one (K := K)
   refine bct_of_opposition hU hV hUV' ?_ ?_ center_adjointGroup_eq_bot ?_
   · intro S hS hUS
     obtain ⟨hp, hi⟩ := isSylowTwoOf_top_iff.mp hS
@@ -181,7 +171,7 @@ theorem borelCentralizerTrivial_g2 [CharP K 2] (hK : 4 ≤ Nat.card K) :
     exact ⟨u, hu, hcoe ▸ hSu⟩
   · rintro δ hUδ hVδ ⟨w, hwU, hw⟩
     have hδA : δ ∈ unipotentPairAut Tag.G2 K := ⟨hUδ, hVδ⟩
-    obtain ⟨a, σ, hδ⟩ := exists_exactNormalAut_zero_eq_of_even_G2 hK hδA
+    obtain ⟨a, σ, hδ⟩ := RankThree.PartTwo.KFacts.even_G2_exists_exactNormalAut_zero_eq hK hδA
     exact eq_one_of_exactNormalAut_inner hδ hwU hw
   · intro u hu hc
     have hu' : (⟨(u : ModGL Tag.G2 K), u.2⟩ : adjointGroup Tag.G2 K) ∈ (nativeData Tag.G2 K).U :=

@@ -49,7 +49,7 @@ theorem center_eq_bot_of_isoLThreePi' {X : Type} [Group X] {p e : ℕ} [Fact p.P
   have hp : p.Prime := Fact.out
   rcases h with ⟨-, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩
   · exact Sec13.Res5Proof.center_eq_bot_of_projSL (n := 3) ⟨hp, he, by norm_num,
-      prod_ne_of_fst_ne (by norm_num), prod_ne_of_fst_ne (by norm_num)⟩ hq φ
+      CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_fst_ne (by norm_num), CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_fst_ne (by norm_num)⟩ hq φ
   · by_cases h2 : p ^ e = 2
     · have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
         (h2 ▸ dvd_pow_self p (by omega))
@@ -60,7 +60,7 @@ theorem center_eq_bot_of_isoLThreePi' {X : Type} [Group X] {p e : ℕ} [Fact p.P
       subst he1
       exact (Sec4.false_of_mulEquiv_projSU_three_two hq φ).elim
     · exact Sec13.Res5Proof.center_eq_bot_of_projSU (n := 3) ⟨hp, he, le_rfl,
-        prod_ne_of_snd_ne h2⟩ hq φ
+        CFSG.RankThree.PartTwo.Sec13.Res5Proof.prod_ne_of_ne h2⟩ hq φ
 
 theorem isSLThreePiAt_of_SL3 {X : Type} [Group X] {n : ℕ} (hn : 0 < n) (hne : Even n)
     (φ : X ≃* SL3 n) : Sec4.IsSLThreePiAt X (2 ^ n) := by

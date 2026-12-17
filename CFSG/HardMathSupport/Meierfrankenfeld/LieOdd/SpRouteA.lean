@@ -15,7 +15,7 @@ variable {K : Type} [Field K]
 
 theorem scalar_sq_eq_one_of_mem_statedSp {r : ℕ} [NeZero r] (c : Kˣ)
     (h : Matrix.GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c ∈ StatedSp r K) : c * c = 1 := by
-  rw [mem_statedSp_iff] at h
+  rw [Open.StatedAPI.mem_statedSp_iff] at h
   have hs : ((Matrix.GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c : GL (Fin r ⊕ Fin r) K) :
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) =
       (c : K) • (1 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) := by
@@ -30,7 +30,7 @@ theorem scalar_sq_eq_one_of_mem_statedSp {r : ℕ} [NeZero r] (c : Kˣ)
 
 theorem neg_scalar_mem_statedSp {r : ℕ} :
     Matrix.GeneralLinearGroup.scalar (Fin r ⊕ Fin r) (-1 : Kˣ) ∈ StatedSp r K := by
-  rw [mem_statedSp_iff]
+  rw [Open.StatedAPI.mem_statedSp_iff]
   have hs : ((Matrix.GeneralLinearGroup.scalar (Fin r ⊕ Fin r) (-1 : Kˣ) :
       GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) =
       ((-1 : Kˣ) : K) • (1 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) := by

@@ -96,17 +96,6 @@ theorem not_nineFourListGroup_of_isCaseIThreeProd {K : Subgroup B} (h : IsCaseIT
 
 end Prod
 
-theorem nineThreeListGroup_of_cfg (h9 : AGL81NineCompetitorQ G) (hS : Setting G) {p : ℕ}
-    {P : Sylow p G} {M H Q : Subgroup G} {K : Subgroup (H ⧸ primeComplementCore (G := H) p)}
-    (hd : AGL81CfgData p P M H Q K) : NineThreeListGroup p K := by
-  have hk := hd.kbar
-  subst hk
-  obtain ⟨H₁, R₁, hesc⟩ := hd.escape
-  have hne : d1KBar p M H ≠ ⊥ := fun h => hd.not_le_X0 (by rw [h]; exact bot_le)
-  exact (h9 (aglGlobal_of_setting hS) p P M H (muAt_of_escape hesc) hd.maxH hd.not_le
-    (exists_component_of_d1KBar_ne_bot hne) Q H hd.base hd.le_H hd.maxH hd.not_le hd.le_H
-    (aglCovers_self H _)).1.list hne
-
 theorem not_hasPrimeConstraint_of_cfg {p : ℕ} [Fact p.Prime] {P : Sylow p G}
     {M H Q : Subgroup G} {K : Subgroup (H ⧸ primeComplementCore (G := H) p)}
     (hd : AGL81CfgData p P M H Q K) : ¬ HasPrimeConstraint (G := H) p := by
@@ -126,7 +115,7 @@ theorem not_three_dvd_card_plusCore (h94 : AGL81NineFourCfg G) (hS : Setting G)
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3
     have hx' : orderOf (x : G) = 3 := by rw [Subgroup.orderOf_coe, hx]
     refine CFSG.SectionRank.le_pRank (by norm_num) (E := Subgroup.zpowers (x : G)) ?_
-      (CFSG.Open.isElemAbelian_zpowers
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one
         (by have h := pow_orderOf_eq_one (x : G); rwa [hx'] at h)) ?_
     · rw [Subgroup.zpowers_le]
       exact x.2

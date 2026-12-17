@@ -19,7 +19,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -32,7 +31,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -41,7 +39,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -49,8 +46,7 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -62,18 +58,12 @@ namespace CFSG.Quasithin.F146Field
 
 namespace Cover
 
-private theorem charP_two_of_card_sq {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = (2 ^ n) ^ 2) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (f := 2 * n) (by
-    rw [← Nat.card_eq_fintype_card, hF, ← pow_mul, mul_comm])
-
 theorem isBenderQuot_of_oddCover_psu {n : ℕ} (hn : 2 ≤ n) {Kb Ks : Type} [Group Kb] [Finite Kb]
     [Group Ks] (hperf : Group.IsPerfect Kb) (π : Kb →* Ks) (hπ : Function.Surjective π)
     (hc : π.ker ≤ Subgroup.center Kb) (ho : ∀ x ∈ π.ker, Odd (orderOf x))
     (hpsu : IsPSU 3 2 n Ks) : IsBenderQuot n Kb := by
   obtain ⟨-, F, iF, iFin, hF, ⟨e⟩⟩ := hpsu
-  have : CharP F 2 := charP_two_of_card_sq hF
+  have : CharP F 2 := StandardType.TwE6FieldCore.charP_two_of_card_sq hF
   set SU := CFSG.Assembly.LowTwoRank.StatedSU 3 (2 ^ n) F with hSU
   set D : Subgroup SU := (CFSG.Assembly.LowTwoRank.StatedScalars (Fin 3) F).subgroupOf SU with hD
   have hDn : D.Normal := by rw [hD]; infer_instance

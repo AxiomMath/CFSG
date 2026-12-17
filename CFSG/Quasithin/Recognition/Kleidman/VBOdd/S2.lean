@@ -71,7 +71,7 @@ theorem s2 :
   apply sup_le
   ·
     intro c hc y hy
-    exact isElemAbelian_comm hYab hy (hWY ((H.s1 C).1 hc))
+    exact StandardType.a8nr_comm_of_mem hYab hy (hWY ((H.s1 C).1 hc))
   ·
     have hZ : Zv z (p (b - 2)) ≤ Vv V (p (b - 3)) :=
       Zv_le_Vv_of_adj C.klein.z_mem hN (SzVB.G₂_le_normalizer_zpowers C.toGeoCtx) hadj1 hσ
@@ -186,7 +186,7 @@ theorem s5 : ∀ y ∈ ballV V 3 (γ₁ G₀ G₁ G₂), ∀ x ∈ Vv V (p (crit
     rw [e]; exact hZW (inv_mem h1)
   have hVQ : ¬ V ≤ pCoreOf 2 (stab (p b)) := fun h =>
     H.crit (h.trans (pCoreOf_stab_le_ballStab_one C.hyp.toAmalgamHyp _))
-  obtain ⟨w, hwV, hwQ⟩ := IsConcreteLE.not_le_iff_exists.mp hVQ
+  obtain ⟨w, hwV, hwQ⟩ := not_le_iff_exists_mem_notMem.mp hVQ
   have hwW : w ∈ conjClosure V G₂ := le_conjClosure V G₂ hwV
   have hwY : w ∈ ballV V 3 (γ₁ G₀ G₁ G₂) := hWY hwW
   have hw2 : w * w = 1 := by
@@ -200,10 +200,10 @@ theorem s5 : ∀ y ∈ ballV V 3 (γ₁ G₀ G₁ G₂), ∀ x ∈ Vv V (p (crit
       have h1 := hW'NY a ha y⁻¹ (inv_mem hy)
       have e1 : y * a * y⁻¹ * a⁻¹ = y * (a * y⁻¹ * a⁻¹) := by group
       rw [e1]; exact mul_mem hy h1
-    have hc := isElemAbelian_comm hYab hwY hmem
+    have hc := StandardType.a8nr_comm_of_mem hYab hwY hmem
     calc w * (y * a * y⁻¹ * a⁻¹) * w⁻¹ = y * a * y⁻¹ * a⁻¹ * w * w⁻¹ := by rw [hc]
       _ = y * a * y⁻¹ * a⁻¹ := by group
-  rcases C.quad_pair_at hα (hYα hy) (hYα hwY) hy2 hw2 (isElemAbelian_comm hYab hy hwY) hq with
+  rcases C.quad_pair_at hα (hYα hy) (hYα hwY) hy2 hw2 (StandardType.a8nr_comm_of_mem hYab hy hwY) hq with
     h | h | h
   · exact hZ y h x hx
   · exact absurd h hwQ
@@ -213,7 +213,7 @@ theorem s5 : ∀ y ∈ ballV V 3 (γ₁ G₀ G₁ G₂), ∀ x ∈ Vv V (p (crit
       have h1 := hW'NW x hx w⁻¹ (inv_mem hwW)
       have e1 : w * x * w⁻¹ * x⁻¹ = w * (x * w⁻¹ * x⁻¹) := by group
       rw [e1]; exact mul_mem hwW h1
-    have hcomm := isElemAbelian_comm hYab hhY (hWY hwx)
+    have hcomm := StandardType.a8nr_comm_of_mem hYab hhY (hWY hwx)
     have ey : y = y * w * w := by rw [mul_assoc, hw2, mul_one]
     have e1 : y * x * y⁻¹ * x⁻¹ = (w * x * w⁻¹ * x⁻¹) * ((y * w) * x * (y * w)⁻¹ * x⁻¹) := by
       calc y * x * y⁻¹ * x⁻¹ = (y * w * w) * x * (y * w * w)⁻¹ * x⁻¹ := by rw [← ey]

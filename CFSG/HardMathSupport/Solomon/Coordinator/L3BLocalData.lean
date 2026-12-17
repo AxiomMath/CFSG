@@ -37,34 +37,6 @@ section Heis
 variable {π : Bool} {p f : ℕ} {K : Type} [Field K] {X : Type} [Group X]
   {φ : X →* GL (Fin 3) K}
 
-theorem l3b_heis_rel {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0) :
-    diagTau hτ * cycThree * (diagTau hτ)⁻¹ =
-      GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0) * cycThree := by
-  set u : Kˣ := Units.mk0 τ hτ0 with hu
-  have hu3 : u ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, hτ, Units.val_one])
-  have h1 := cycThree_pow_conj_diagTau hτ hτ0 1
-  rw [pow_one, mul_one] at h1
-  have hsc : ∀ s : Kˣ, ∀ A : GL (Fin 3) K,
-      A * GeneralLinearGroup.scalar (Fin 3) s = GeneralLinearGroup.scalar (Fin 3) s * A :=
-    fun s A => (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar s A).eq
-  have h2 : cycThree * diagTau hτ =
-      GeneralLinearGroup.scalar (Fin 3) (u ^ 2) * diagTau hτ * cycThree := by
-    calc cycThree * diagTau hτ = cycThree * diagTau hτ * cycThree⁻¹ * cycThree := by group
-      _ = _ := by rw [h1]
-  have hinv : GeneralLinearGroup.scalar (Fin 3) u * GeneralLinearGroup.scalar (Fin 3) (u ^ 2) = 1 := by
-    rw [← map_mul, ← pow_succ', hu3, map_one]
-  have h3 : diagTau hτ * cycThree = GeneralLinearGroup.scalar (Fin 3) u * (cycThree * diagTau hτ) := by
-    rw [h2]
-    calc diagTau hτ * cycThree = (GeneralLinearGroup.scalar (Fin 3) u *
-          GeneralLinearGroup.scalar (Fin 3) (u ^ 2)) * (diagTau hτ * cycThree) := by
-          rw [hinv]; group
-      _ = GeneralLinearGroup.scalar (Fin 3) u * (GeneralLinearGroup.scalar (Fin 3) (u ^ 2) *
-          diagTau hτ * cycThree) := by group
-  calc diagTau hτ * cycThree * (diagTau hτ)⁻¹ =
-      GeneralLinearGroup.scalar (Fin 3) u * (cycThree * diagTau hτ) * (diagTau hτ)⁻¹ := by
-        rw [h3]
-    _ = GeneralLinearGroup.scalar (Fin 3) u * cycThree := by group
-
 
 theorem l3b_exists_heis (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     (hφ : L3Model π p f φ) {τ : K} (hτ : τ ^ 3 = 1) {g : GL (Fin 3) K}
@@ -107,7 +79,7 @@ theorem l3b_heis_data [Finite X] (hK : PiField π p f K) (hq : ModThree π (p ^ 
     rw [map_pow, map_one, h₁, conj_pow, diagTau_pow_three hτ]; group
   have hx₂3 : x₂ ^ 3 = 1 := by
     apply hφ.inj
-    rw [map_pow, map_one, h₂, conj_pow, cycThree_pow_three]; group
+    rw [map_pow, map_one, h₂, conj_pow, RankThree.PartTwo.Sec13.RonanItem137PGL.cycThree_cube]; group
   refine ⟨hE1, hE2, hE3, ?_, ?_⟩
   ·
     intro w hw
@@ -152,7 +124,7 @@ theorem l3b_heis_data [Finite X] (hK : PiField π p f K) (hq : ModThree π (p ^ 
         calc g * diagTau hτ * g⁻¹ * (g * cycThree * g⁻¹) * (g * diagTau hτ * g⁻¹)⁻¹ =
             g * (diagTau hτ * cycThree * (diagTau hτ)⁻¹) * g⁻¹ := by group
           _ = g * (GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0) * cycThree) * g⁻¹ := by
-            rw [l3b_heis_rel hτ hτ0]
+            rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagTau_conj_cycThree hτ hτ0]
           _ = (g * GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0)) * cycThree * g⁻¹ := by
             group
           _ = (GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0) * g) * cycThree * g⁻¹ := by

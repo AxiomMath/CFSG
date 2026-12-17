@@ -8,7 +8,6 @@ public import CFSG.Monster.B.TwoA.Unitary.Semilinear
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Data
 public meta import CFSG.Monster.B.TwoA.Unitary.Orbit1408Data
 public meta import CFSG.Monster.B.TwoA.Unitary.Form
-public meta import CFSG.Monster.B.TwoA.Unitary.PlanesPrelude
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408PointsInputs
 public import Certificates.Certificate3080
 import CFSG.Fischer.F4
@@ -33,20 +32,8 @@ namespace CFSG.Monster.B.TwoA.Unitary
 open CFSG.Fischer
 open CFSG.Monster.B.Classical.UnitarySix (bar)
 
-theorem singVec_ok :
-    ∀ i : Fin 693, singVec i ≠ 0 ∧ hU (singVec i) (singVec i) = 0 :=
-  Certificates.certificate3080.1
-
-theorem singVec_distinct :
-    ∀ i j : Fin 693, ∀ c : F4, singVec i = c • singVec j → i = j :=
-  Certificates.certificate3080.2.1
-
-theorem singLook_ok :
-    ∀ v : V6, v ≠ 0 → hU v v = 0 → v = v (piv v) • singVec (singLook v) :=
-  Certificates.certificate3080.2.2.1
-
 theorem isSingPt_singPt (i : Fin 693) : IsSingPt (singPt i) :=
-  isSingPt_span (singVec_ok i).1 (singVec_ok i).2
+  isSingPt_span (CertificateChecks.Batch3080.singVec_ok i).1 (CertificateChecks.Batch3080.singVec_ok i).2
 
 theorem singPt_injective : Function.Injective singPt := by
   intro i j h
@@ -54,11 +41,11 @@ theorem singPt_injective : Function.Injective singPt := by
     rw [← h]
     exact Submodule.mem_span_singleton_self _
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hi
-  exact singVec_distinct i j c hc.symm
+  exact CertificateChecks.Batch3080.singVec_distinct i j c hc.symm
 
 theorem span_eq_singPt {v : V6} (hv : v ≠ 0) (hvv : hU v v = 0) :
     Submodule.span F4 {v} = singPt (singLook v) := by
-  have e := singLook_ok v hv hvv
+  have e := CertificateChecks.Batch3080.singLook_ok v hv hvv
   have hc : v (piv v) ≠ 0 := by
     intro h0
     rw [h0, zero_smul] at e
@@ -90,15 +77,11 @@ theorem setOf_isSingPt : {P | IsSingPt P} = Set.range singPt := by
   · rintro ⟨i, rfl⟩
     exact isSingPt_singPt i
 
-theorem b6Map_singVec_ok : ∀ (k : Fin 17) (i : Fin 693),
-    b6Map k (singVec i) ≠ 0 ∧ hU (b6Map k (singVec i)) (b6Map k (singVec i)) = 0 :=
-  Certificates.certificate3080.2.2.2
-
 theorem sigmaAct_singPt_slElt
     (k : Fin 17) (i : Fin 693) :
     sigmaAct (singPt i) (slElt k) = singPt (singGen k i) := by
   rw [singPt, sigmaAct_slElt_span, Set.image_singleton, singGen]
-  exact span_eq_singPt (b6Map_singVec_ok k i).1 (b6Map_singVec_ok k i).2
+  exact span_eq_singPt (CertificateChecks.Batch3080.b6Map_singVec_ok k i).1 (CertificateChecks.Batch3080.b6Map_singVec_ok k i).2
 
 theorem PermutesS.inv {x : SigmaU6} (hx : PermutesS x) : PermutesS
     x⁻¹ := by

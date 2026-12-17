@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291P65Rep
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291P65Num
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291P65Plane
 import CFSG.RankThree.PartOne.K1327.Trick
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,14 +46,6 @@ theorem Sb_mono {b b' : G} (h : centralizer ({b} : Set G) ≤ centralizer ({b'} 
 theorem Ub_mono (z : G) {b b' : G}
     (h : centralizer ({b} : Set G) ≤ centralizer ({b'} : Set G)) : Ub Q z b ≤ Ub Q z b' :=
   Submodule.map_mono (Sb_mono Q h)
-
-omit [Finite G] in
-theorem centralizer_le_of_mem_zpowers {b y : G} (hy : y ∈ zpowers b) :
-    centralizer ({b} : Set G) ≤ centralizer ({y} : Set G) := by
-  intro c hc
-  rw [mem_centralizer_singleton_iff] at hc ⊢
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  exact (Commute.zpow_right (show Commute c b from hc) k).eq
 
 theorem rep_sub_one_piV (z : G) (c : ↥Q) :
     ∃ d : ↥Q, (d : G) = z * (c : G) * z⁻¹ * (c : G)⁻¹ ∧
@@ -96,7 +89,7 @@ theorem Ub_le_map_of_conj {z x y g : G} (hg : g * z = z * g)
     rw [hc₀, MulAut.conjNormal_apply]
     simp
   have hcy : (c : G) * (g * x * g⁻¹) = (g * x * g⁻¹) * (c : G) := by
-    have h1 := centralizer_le_of_mem_zpowers hgx hc
+    have h1 := cen_le_of_mem_zpowers hgx hc
     exact mem_centralizer_singleton_iff.mp h1
   have hc₀x : (c₀ : G) ∈ centralizer ({x} : Set G) := by
     rw [mem_centralizer_singleton_iff, hc₀G]
@@ -213,10 +206,10 @@ theorem finrank_range_le_twenty {P : Sylow 5 G} {x z : G} {T : Subgroup G}
         rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hbp hb1,
           orderOf_eq_prime hzp hz1]
       have hzmem : z ∈ zpowers (b.1 : G) := by rw [hzb]; exact mem_zpowers z
-      rw [Ub_eq_bot Q (centralizer_le_of_mem_zpowers hzmem)]
+      rw [Ub_eq_bot Q (cen_le_of_mem_zpowers hzmem)]
       exact bot_le
     · obtain ⟨j, hj⟩ := exists_line_rep hp5 hB hzc hbB hbz
-      exact (Ub_mono Q z (centralizer_le_of_mem_zpowers hj)).trans
+      exact (Ub_mono Q z (cen_le_of_mem_zpowers hj)).trans
         (le_iSup (fun j => Ub Q z (y j)) j)
   have hxz : x ∉ zpowers z := by
     intro h
@@ -228,7 +221,7 @@ theorem finrank_range_le_twenty {P : Sylow 5 G} {x z : G} {T : Subgroup G}
   have hy4 : ∀ j : Fin 5, Module.finrank (ZMod 2) (Ub Q z (y j)) ≤ 4 := by
     intro j
     refine finrank_Ub_le_four Q hB hzc h4 hQT hR32 hsq ?_ ?_
-    · exact mul_mem (mem_sup_left (mem_zpowers x)) (pow_mem (mem_sup_right (mem_zpowers z)) _)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers x)) (pow_mem (Subgroup.mem_sup_right (mem_zpowers z)) _)
     · intro hyz
       apply hxz
       have hyz' : x * z ^ (j : ℕ) ∈ zpowers z := hyz

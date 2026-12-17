@@ -5,6 +5,7 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,31 +18,6 @@ variable {Ω : Type*} [Group Ω]
 
 @[expose] def Fixed3 (H Z : Subgroup Ω) : Prop :=
   ∀ g : Ω, g ^ 3 = 1 → (∀ x, x ∈ H ↔ g * x * g⁻¹ ∈ H) → ∀ z ∈ Z, g * z * g⁻¹ = z
-
-theorem ne_inv_of_orderOf_three {e : Ω} (he : orderOf e = 3) : e ≠ e⁻¹ := by
-  intro h
-  have h2 : e ^ 2 = 1 := by
-    rw [pow_two]
-    calc e * e = e * e⁻¹ := by rw [← h]
-      _ = 1 := mul_inv_cancel e
-  have := orderOf_dvd_of_pow_eq_one h2
-  rw [he] at this
-  norm_num at this
-
-theorem zpow_cases_of_orderOf_three {e y : Ω} (he : orderOf e = 3) (hy : y ∈ Subgroup.zpowers e) :
-    y = 1 ∨ y = e ∨ y = e⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hmod : e ^ (k % 3) = e ^ k := by simpa [he] using zpow_mod_orderOf e k
-  rw [← hmod]
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with h | h | h <;> rw [h]
-  · left; simp
-  · right; left; simp
-  · right; right
-    apply eq_inv_of_mul_eq_one_left
-    rw [← zpow_add_one]
-    have h3 : e ^ 3 = 1 := he ▸ pow_orderOf_eq_one e
-    exact_mod_cast h3
 
 theorem eq_zpowers_of_card_three {Q : Subgroup Ω} (hQ : Nat.card Q = 3) {z : Ω} (hz : z ∈ Q)
     (hz1 : z ≠ 1) : orderOf z = 3 ∧ Q = Subgroup.zpowers z := by
@@ -60,14 +36,7 @@ theorem eq_zpowers_of_card_three {Q : Subgroup Ω} (hQ : Nat.card Q = 3) {z : Ω
 theorem card_three_cases {Q : Subgroup Ω} (hQ : Nat.card Q = 3) {z : Ω} (hz : z ∈ Q) (hz1 : z ≠ 1) :
     orderOf z = 3 ∧ ∀ w ∈ Q, w = 1 ∨ w = z ∨ w = z⁻¹ := by
   obtain ⟨hz3, heq⟩ := eq_zpowers_of_card_three hQ hz hz1
-  exact ⟨hz3, fun w hw => zpow_cases_of_orderOf_three hz3 (heq ▸ hw)⟩
-
-theorem exists_ne_one_of_card_three {Q : Subgroup Ω} (hQ : Nat.card Q = 3) : ∃ z ∈ Q, z ≠ 1 := by
-  by_contra h
-  push Not at h
-  have : Q = ⊥ := (Subgroup.eq_bot_iff_forall Q).2 h
-  rw [this, Subgroup.card_bot] at hQ
-  omega
+  exact ⟨hz3, fun w hw => eq_of_mem_zpowers_three hz3 (heq ▸ hw)⟩
 
 theorem conj_eq_of_cube {g : Ω} {Q : Subgroup Ω} (hQ : Nat.card Q = 3) (hg3 : g ^ 3 = 1)
     (hgQ : ∀ q ∈ Q, g * q * g⁻¹ ∈ Q) {z : Ω} (hz : z ∈ Q) : g * z * g⁻¹ = z := by
@@ -93,7 +62,7 @@ theorem conj_eq_of_cube {g : Ω} {Q : Subgroup Ω} (hQ : Nat.card Q = 3) (hg3 : 
       have h4 : g * (g * (g * z * g⁻¹) * g⁻¹) * g⁻¹ = z := by
         calc g * (g * (g * z * g⁻¹) * g⁻¹) * g⁻¹ = (g * g * g) * z * (g * g * g)⁻¹ := by group
           _ = z := by rw [← pow_three', hg3]; group
-      exact ne_inv_of_orderOf_three hz3 (h4.symm.trans h3)
+      exact ne_inv_of_orderOf_eq_three hz3 (h4.symm.trans h3)
 
 theorem map_conj_three {K : Subgroup Ω} {g : Ω} (hg3 : g ^ 3 = 1) :
     ((K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g).toMonoidHom).map

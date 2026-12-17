@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmbCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSplitTorusMatrices
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -12,47 +16,15 @@ open Subgroup
 open scoped MatrixGroups
 open CFSG.QuasithinUnique.Setup.SL2Modules
 
-theorem gmb_mem_map_conj_iff {G : Type*} [Group G] {S : Subgroup G} {k x : G} :
-    x ∈ S.map (MulAut.conj k).toMonoidHom ↔ k⁻¹ * x * k ∈ S := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 section Even
 
 variable {F : Type*} [Field F]
 
-theorem gmb_eq_one_of_sq_eq_one [CharP F 2] {a : F} (ha : a ^ 2 = 1) : a = 1 := by
-  have h : (a + 1) ^ 2 = 0 := by
-    have : (a + 1) ^ 2 = a ^ 2 + 1 + (a + a) := by ring
-    rw [this, ha, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, add_zero]
-  have h1 : a + 1 = 0 := pow_eq_zero_iff (two_ne_zero) |>.mp h
-  rw [← CharTwo.neg_eq (1 : F)]
-  exact eq_neg_of_add_eq_zero_left h1
-
-theorem gmb_center_sl2_eq_bot [CharP F 2] : Subgroup.center SL(2, F) = ⊥ := by
-  ext A
-  rw [Matrix.SpecialLinearGroup.mem_center_iff, Subgroup.mem_bot]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    rw [Fintype.card_fin] at hr
-    have hr1 := gmb_eq_one_of_sq_eq_one hr
-    apply Subtype.ext
-    rw [← hA, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
-
 noncomputable def gmbPSL2EquivSL2 [CharP F 2] : PSL(2, F) ≃* SL(2, F) :=
-  (QuotientGroup.quotientMulEquivOfEq gmb_center_sl2_eq_bot).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot).trans QuotientGroup.quotientBot
 
 @[expose] def gmbTorusSL2 (F : Type*) [Field F] : Subgroup SL(2, F) :=
   (CFSG.Glauberman.Dickson.splitTorusSLHom F).range
-
-theorem gmb_splitTorus_injective :
-    Function.Injective (CFSG.Glauberman.Dickson.splitTorusSLHom F) := by
-  intro a b h
-  have h00 := congrFun (congrFun (congrArg
-    (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F)) h) 0) 0
-  simp only [CFSG.Glauberman.Dickson.splitTorusSLHom_coe] at h00
-  exact Units.ext (by simpa using h00)
 
 theorem gmb_splitTorus_mem_borel (a : Fˣ) :
     CFSG.Glauberman.Dickson.splitTorusSLHom F a ∈ borelSubgroup F := by
@@ -232,7 +204,7 @@ theorem gmbProp_sl2_charTwo [Finite F] [CharP F 2] (hF : 2 < Nat.card F) :
     (sl2_defining_characteristic_Sylow_normalizer_maximal_Borel (F := F) (p := 2)).2.2.2.2.2.2.2 P
   have hE₁B : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ borelSubgroup F := by
     intro y hy
-    rw [gmb_mem_map_conj_iff, inv_inv] at hy
+    rw [mem_map_conj_iff', inv_inv] at hy
     have := (hgN _).mp (hEN hy)
     rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
   have hE₁ : Odd (Nat.card (E.map (MulAut.conj g⁻¹).toMonoidHom)) := by
@@ -241,16 +213,16 @@ theorem gmbProp_sl2_charTwo [Finite F] [CharP F 2] (hF : 2 < Nat.card F) :
   obtain ⟨c, hcU, hcT⟩ := gmb_exists_conj_le_torus hE₁B hE₁
   refine ⟨(gmbTorusSL2 F).map (MulAut.conj (g * c⁻¹)).toMonoidHom, ?_, ?_⟩
   · intro x hx
-    rw [gmb_mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     have hx₁ : g⁻¹ * x * g ∈ E.map (MulAut.conj g⁻¹).toMonoidHom := by
-      rw [gmb_mem_map_conj_iff, inv_inv, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
+      rw [mem_map_conj_iff', inv_inv, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
       exact hx
     have := hcT _ hx₁
     rwa [show c * (g⁻¹ * x * g) * c⁻¹ = (g * c⁻¹)⁻¹ * x * (g * c⁻¹) by group] at this
   · have hUP : (upperRootGroup F).map (MulAut.conj (g * c⁻¹)).toMonoidHom =
         (P : Subgroup SL(2, F)) := by
       ext x
-      rw [gmb_mem_map_conj_iff, hgP,
+      rw [mem_map_conj_iff', hgP,
         show (g * c⁻¹)⁻¹ * x * (g * c⁻¹) = c * (g⁻¹ * x * g) * c⁻¹ by group]
       constructor
       · intro h

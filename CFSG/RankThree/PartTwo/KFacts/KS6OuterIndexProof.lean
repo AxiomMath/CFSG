@@ -9,6 +9,12 @@ public import CFSG.RankThree.PartTwo.KFacts.AutPSL2OrderThree
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec4.Item47CasesAlt
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -21,30 +27,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 section Cyclic
 
 variable {Q : Type*} [Group Q]
-
-theorem mem_zpowers_of_pow_three_eq_one [IsCyclic Q] {x y : Q} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
-    (hy3 : y ^ 3 = 1) : y ∈ Subgroup.zpowers x := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  by_cases hy1 : y = 1
-  · rw [hy1]
-    exact one_mem _
-  have hox : orderOf x = 3 := orderOf_eq_prime hx3 hx1
-  have hoy : orderOf y = 3 := orderOf_eq_prime hy3 hy1
-  have hfx : IsOfFinOrder x := isOfFinOrder_iff_pow_eq_one.mpr ⟨3, by norm_num, hx3⟩
-  have hfy : IsOfFinOrder y := isOfFinOrder_iff_pow_eq_one.mpr ⟨3, by norm_num, hy3⟩
-  have : Finite (Subgroup.zpowers x) := hfx.finite_zpowers
-  have : Finite (Subgroup.zpowers y) := hfy.finite_zpowers
-  have heq : Subgroup.zpowers y = Subgroup.zpowers x :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by rw [Nat.card_zpowers, Nat.card_zpowers, hox, hoy])
-  rw [← heq]
-  exact Subgroup.mem_zpowers y
-
-theorem exists_lt_three_pow_mul_eq_one {x y : Q} (hx3 : x ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers x) : ∃ k < 3, x ^ k * y = 1 := by
-  obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  obtain ⟨w, hw⟩ : ∃ w : ℤ, (((-z) % 3).toNat : ℤ) + z = 3 * w := ⟨-((-z) / 3), by omega⟩
-  refine ⟨((-z) % 3).toNat, by omega, ?_⟩
-  rw [← zpow_natCast, ← zpow_add, hw, zpow_mul, zpow_ofNat, hx3, one_zpow]
 
 end Cyclic
 
@@ -75,25 +57,10 @@ theorem outThreeCyclic_of_isCyclic (h : IsCyclic (Outer M)) : OutThreeCyclic M :
   have hβ3 : (QuotientGroup.mk β : Outer M) ^ 3 = 1 := by
     rw [← QuotientGroup.mk_pow, hβ, QuotientGroup.mk_one]
   obtain ⟨k, hk, h1⟩ := exists_lt_three_pow_mul_eq_one hα3
-    (mem_zpowers_of_pow_three_eq_one hα3 hα1 hβ3)
+    (mem_zpowers_of_cube_of_cyclic hα3 hα1 hβ3)
   refine ⟨k, hk, ?_⟩
   rw [← QuotientGroup.mk_pow, ← QuotientGroup.mk_mul] at h1
   exact (QuotientGroup.eq_one_iff (N := inner M) _).mp h1
-
-theorem isCyclic_outer_of_normalForm {Γ : Type*} [Group Γ] [IsCyclic Γ] (ψ : Γ →* MulAut M)
-    (h : ∀ α : MulAut M, ∃ (m : M) (γ : Γ), α = MulAut.conj m * ψ γ) :
-    IsCyclic (Outer M) := by
-  refine isCyclic_of_surjective ((QuotientGroup.mk' (inner M)).comp ψ) fun x => ?_
-  induction x using QuotientGroup.induction_on with
-  | H α =>
-    obtain ⟨m, γ, rfl⟩ := h α
-    refine ⟨γ, ?_⟩
-    rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk_mul,
-      (QuotientGroup.eq_one_iff (N := inner M) _).mpr ⟨m, rfl⟩, one_mul]
-
-theorem isCyclic_range {Γ G : Type*} [Group Γ] [Group G] [IsCyclic Γ] (ψ : Γ →* G) :
-    IsCyclic ψ.range :=
-  isCyclic_of_surjective ψ.rangeRestrict ψ.rangeRestrict_surjective
 
 end OutThree
 
@@ -108,14 +75,10 @@ theorem exists_pow_mul_mem_range_pow_three {G : Type*} [CommGroup G] [IsCyclic G
   have : IsCyclic (G ⧸ C) :=
     isCyclic_of_surjective (QuotientGroup.mk' C) (QuotientGroup.mk'_surjective C)
   obtain ⟨k, hk, h1⟩ := exists_lt_three_pow_mul_eq_one (h3 u)
-    (mem_zpowers_of_pow_three_eq_one (h3 u) hu1 (h3 v))
+    (mem_zpowers_of_cube_of_cyclic (h3 u) hu1 (h3 v))
   refine ⟨k, hk, ?_⟩
   rw [← QuotientGroup.mk_pow, ← QuotientGroup.mk_mul] at h1
   exact (QuotientGroup.eq_one_iff _).mp h1
-
-theorem mod_three_eq_one_of_pow_three {r : ℕ} (hr : r ^ 3 % 3 = 1) : r % 3 = 1 := by
-  rw [Nat.pow_mod] at hr
-  rcases (by omega : r % 3 = 0 ∨ r % 3 = 1 ∨ r % 3 = 2) with h | h | h <;> simp [h] at hr ⊢
 
 theorem exists_pow_three_mul_add_one_of_orderOf_eq_three {K : Type*} [Field K] [Finite K]
     {σ : K ≃+* K} (hσ : orderOf σ = 3) (h3 : 3 ∣ Nat.card Kˣ) :
@@ -197,7 +160,7 @@ theorem outThreeCyclic_of_pinned (hnorm : P.inndiag.Normal)
       have hφ3 : φ ^ 3 = 1 := pow_three_eq_one_of_conj (hαeq ▸ hα3)
       have hφ'3 : φ' ^ 3 = 1 := pow_three_eq_one_of_conj (hβeq ▸ hβ3)
       have hmem : (⟨φ', hφ'⟩ : P.field) ∈ Subgroup.zpowers (⟨φ, hφ⟩ : P.field) :=
-        mem_zpowers_of_pow_three_eq_one (Subtype.ext (by simpa using hφ3))
+        mem_zpowers_of_cube_of_cyclic (Subtype.ext (by simpa using hφ3))
           (fun h => hφ1 (congrArg Subtype.val h)) (Subtype.ext (by simpa using hφ'3))
       obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.mp hmem
       have hφz : φ ^ z = φ' := by
@@ -233,11 +196,8 @@ open CFSG.GorensteinWalter CFSG.ComponentClassification.CatalogueSchreierLinearT
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 
-theorem isCyclic_ringEquiv_of_finite (K : Type) [Field K] [Finite K] : IsCyclic (K ≃+* K) :=
-  ringAut_isCyclic
-
 theorem outThreeCyclic_psl2 (K : Type) [Field K] [Finite K] : OutThreeCyclic (PSL2 K) := by
-  have := isCyclic_ringEquiv_of_finite K
+  have := isCyclic_ringEquiv K
   refine outThreeCyclic_of_pinned_cube (stdPinnedPSL2 K) stdPinnedPSL2_stable.normal
     (fun τ hτ3 hτD => ?_) (isCyclic_range _) psl2_inndiag_cube
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -247,7 +207,7 @@ theorem outThreeCyclic_psl2 (K : Type) [Field K] [Finite K] : OutThreeCyclic (PS
 
 theorem outThreeCyclic_psp4Even (F : Type) [Field F] [Finite F] [CharP F 2] :
     OutThreeCyclic (StatedProj (StatedSp 2 F)) := by
-  have := isCyclic_ringEquiv_of_finite F
+  have := isCyclic_ringEquiv F
   exact outThreeCyclic_of_pinned_cube (stdPinnedPSp4Even F) range_conjAut_normal_of_charTwo
     (fun τ hτ3 hτD => isField_psp4Even_of_pow_three_eq_one hτ3 hτD) (isCyclic_range _)
     psp4Even_inndiag_cube
@@ -255,14 +215,14 @@ theorem outThreeCyclic_psp4Even (F : Type) [Field F] [Finite F] [CharP F 2] :
 theorem outThreeCyclic_g2
     (K : Type) [Field K] [Finite K]
     (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.card K) : OutThreeCyclic (adjointGroup Tag.G2 K) := by
-  have := isCyclic_ringEquiv_of_finite K
+  have := isCyclic_ringEquiv K
   exact outThreeCyclic_of_isCyclic
     (isCyclic_outer_of_normalForm (g2FieldHom K) (g2_automorphism_normal_form hK3 hK4).1)
 
 theorem outThreeCyclic_sz {a : ℕ} {K : Type} [Field K]
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) : OutThreeCyclic (suzukiGroup a K) := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
-  have := isCyclic_ringEquiv_of_finite K
+  have := isCyclic_ringEquiv K
   exact outThreeCyclic_of_isCyclic
     (isCyclic_outer_of_normalForm _ (exists_conj_mul_szFieldAut ha hK))
 
@@ -270,7 +230,7 @@ theorem outThreeCyclic_largeRee
     {a : ℕ} {K : Type} [Field K] [Finite K]
     [CharP K CFSG.LieType.Ree.ReeTag.F4.prime] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     OutThreeCyclic (CFSG.LieType.Ree.ReeTag.F4.reeGamma K a) := by
-  have := isCyclic_ringEquiv_of_finite K
+  have := isCyclic_ringEquiv K
   exact outThreeCyclic_of_isCyclic
     (isCyclic_outer_of_normalForm (CFSG.LieType.Ree.ReeTag.F4.reeGammaFieldAutHom K a)
       (largeRee_automorphism_normal_form ha hK).1)
@@ -279,7 +239,7 @@ theorem outThreeCyclic_triality
     {f : ℕ} {K : Type} [Field K] [Finite K]
     {σ : K ≃+* K} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 3) (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     OutThreeCyclic (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  have := isCyclic_ringEquiv_of_finite K
+  have := isCyclic_ringEquiv K
   exact outThreeCyclic_of_isCyclic
     (isCyclic_outer_of_normalForm (fieldActorHom (t := TwistTag.D4) σ)
       (exists_conj_mul_fieldActor hf hK hσ))
@@ -357,7 +317,7 @@ theorem psl3_inndiag_comm_field [Finite K] :
 
 theorem outThreeCyclic_psl3 (K : Type) [Field K] [Finite K] :
     OutThreeCyclic (projectiveSL 3 K) := by
-  have := isCyclic_ringEquiv_of_finite K
+  have := isCyclic_ringEquiv K
   exact outThreeCyclic_of_pinned (stdPinnedPSL 3 K) (stdPinnedPSL_stable (le_refl 3)).normal
     (fun τ hτ3 hτD => isField_of_pow_three_eq_one (le_refl 3) hτ3 hτD) (isCyclic_range _)
     psl3_inndiag_pair psl3_inndiag_comm_field
@@ -375,22 +335,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 open Matrix
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-
-theorem det_pow_succ_eq_one_of_mem {A : GL (Fin 3) K} (hA : A ∈ unitaryIsom3 h) :
-    GeneralLinearGroup.det A ^ (p ^ f + 1) = 1 :=
-  Units.ext (by
-    rw [Units.val_pow_eq_pow_val, GeneralLinearGroup.val_det_apply, Units.val_one]
-    exact det_pow_succ_eq_one hA)
-
-theorem scalar_mem_unitaryIsom3_of_pow {v : Kˣ} (hv : v ^ (p ^ f + 1) = 1) :
-    GeneralLinearGroup.scalar (Fin 3) v ∈ unitaryIsom3 h := by
-  rw [mem_unitaryIsom3, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.diagonal_map (map_zero h.bar), Matrix.diagonal_transpose,
-    Matrix.diagonal_mul_diagonal]
-  have hv' : h.bar (v : K) * v = 1 := by
-    rw [UnitaryFieldData.bar_apply, ← pow_succ, ← Units.val_pow_eq_pow_val, hv, Units.val_one]
-  simp only [hv']
-  exact Matrix.diagonal_one
 
 theorem isInnerAut_psuConj_of_det_eq_pow_three (A : unitaryIsom3 h) {u : Kˣ}
     (hu3 : u ^ 3 = GeneralLinearGroup.det (A : GL (Fin 3) K)) (hun : u ^ (p ^ f + 1) = 1) :
@@ -419,7 +363,7 @@ theorem psu3_inndiag_pair :
   have : IsCyclic (rootsOfUnity (p ^ f + 1) K) := rootsOfUnity.isCyclic K (p ^ f + 1)
   have hU : ∀ A : unitaryIsom3 h,
       GeneralLinearGroup.det (A : GL (Fin 3) K) ∈ rootsOfUnity (p ^ f + 1) K := fun A =>
-    (mem_rootsOfUnity _ _).mpr (det_pow_succ_eq_one_of_mem h A.2)
+    (mem_rootsOfUnity _ _).mpr (det_pow_succ_eq_one_of_mem_unitaryIsom3 h A.2)
   have key : ∀ (A : unitaryIsom3 h) (w : rootsOfUnity (p ^ f + 1) K),
       (w : Kˣ) = GeneralLinearGroup.det (A : GL (Fin 3) K) →
       w ∈ (powMonoidHom 3 : rootsOfUnity (p ^ f + 1) K →* _).range →
@@ -480,7 +424,7 @@ theorem psu3_inndiag_comm_field (hq : 2 < p ^ f) :
     omega
   obtain ⟨s, hs⟩ := exists_pow_three_mul_add_one_of_orderOf_eq_three hτ3 h3K
   set u := GeneralLinearGroup.det (H : GL (Fin 3) K) with hu
-  have hu1 : u ^ (p ^ f + 1) = 1 := det_pow_succ_eq_one_of_mem h H.2
+  have hu1 : u ^ (p ^ f + 1) = 1 := det_pow_succ_eq_one_of_mem_unitaryIsom3 h H.2
   have hdetτ : GeneralLinearGroup.det (Hτ : GL (Fin 3) K) = u⁻¹ ^ (3 * s + 1) := by
     refine Units.ext ?_
     rw [hHτ, GeneralLinearGroup.val_det_apply, coe_glAut, Units.val_pow_eq_pow_val, hu,
@@ -494,7 +438,7 @@ theorem psu3_inndiag_comm_field (hq : 2 < p ^ f) :
 
 theorem outThreeCyclic_psu3 (hq : 2 < p ^ f) : OutThreeCyclic (unitaryPSU h 3) := by
   have := h.finite
-  have := isCyclic_ringEquiv_of_finite K
+  have := isCyclic_ringEquiv K
   exact outThreeCyclic_of_pinned (stdPinnedPSU3 h) (stdPinnedPSU3_stable hq).normal
     (fun τ hτ3 hτD => isField_psu3_of_pow_three_eq_one hq hτ3 hτD) (isCyclic_range _)
     (psu3_inndiag_pair h) (psu3_inndiag_comm_field h hq)
@@ -542,7 +486,7 @@ theorem outThreeCyclic_of_statedSU (hX : CFSG.IsQuasisimple X) {p e : ℕ} [Fact
       CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 3)
         (b := 3) Nat.prime_two Nat.prime_three (by norm_num)
         (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)
-    exact Sec4.false_of_isQuasisimple_of_isSolvable hX
+    exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hX
       (Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective)
 
 theorem outThreeCyclic_of_projSU (hX : CFSG.IsQuasisimple X) {p e : ℕ} [Fact p.Prime]
@@ -553,7 +497,7 @@ theorem outThreeCyclic_of_projSU (hX : CFSG.IsQuasisimple X) {p e : ℕ} [Fact p
   · exfalso
     obtain ⟨rfl, rfl⟩ := eq_two_and_eq_one_of_pow_le_two Fact.out he hq2
     have := Sec13.isSolvable_projSU_two
-    exact Sec4.false_of_isQuasisimple_of_isSolvable hX
+    exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hX
       (Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective)
 
 theorem outThreeCyclic_of_isSLThreePiAt (hX : CFSG.IsQuasisimple X) {p e : ℕ} [Fact p.Prime]
@@ -641,14 +585,6 @@ section Main
 
 variable {X : Type} [Group X] [Finite X] {L : Subgroup X}
 
-theorem thetaQuotMulAut_compAction_eq_conj {d : X} (hdL : d ∈ L)
-    (hd : d ∈ Subgroup.normalizer (L : Set X)) :
-    thetaQuotMulAut L (compAction L ⟨d, hd⟩) =
-      MulAut.conj ((⟨d, hdL⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) := by
-  ext y
-  induction y using QuotientGroup.induction_on with
-  | H y => rfl
-
 theorem mem_sup_thetaQuotCentralizer_of_not_inducesOuterTheta {x : X}
     (hx : x ∈ Subgroup.normalizer (L : Set X)) (hin : ¬ InducesOuterTheta x L) :
     x ∈ L ⊔ thetaQuotCentralizer L := by
@@ -675,23 +611,6 @@ theorem mem_sup_thetaQuotCentralizer_of_not_inducesOuterTheta {x : X}
   rw [show x = (l : X) * ((l : X)⁻¹ * x) by group]
   exact mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right hc)
 
-theorem card_le_three_mul_card_inf_of_forall_pow_mul_mem {G : Type*} [Group G] [Finite G]
-    {F C : Subgroup G} {a : G} (ha : a ∈ F) (h : ∀ b ∈ F, ∃ k < 3, a ^ k * b ∈ C) :
-    Nat.card F ≤ 3 * Nat.card (F ⊓ C : Subgroup G) := by
-  choose k hk hkC using h
-  let φ : F → Fin 3 × (F ⊓ C : Subgroup G) := fun b =>
-    (⟨k b b.2, hk b b.2⟩, ⟨a ^ k b b.2 * b, mul_mem (pow_mem ha _) b.2, hkC b b.2⟩)
-  have hinj : Function.Injective φ := by
-    intro b₁ b₂ hb
-    simp only [φ, Prod.mk.injEq, Fin.mk.injEq] at hb
-    obtain ⟨h1, h2⟩ := hb
-    have h3 := congrArg Subtype.val h2
-    simp only at h3
-    rw [h1] at h3
-    exact Subtype.ext (mul_left_cancel h3)
-  have h := Nat.card_le_card_of_injective φ hinj
-  rwa [Nat.card_prod, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin] at h
-
 theorem ks6OuterIndex_of
     (h47 : Item4_7W) :
     KS6OuterIndex := by
@@ -711,7 +630,7 @@ theorem ks6OuterIndex_of
     exact haC (mem_sup_thetaQuotCentralizer_of_not_inducesOuterTheta haN h')
   have hcyc :=
     outThreeCyclic_of_alt47W hL.2.2 (h47 X hX h3 L hL a (orderOf_eq_prime ha3 ha1) hout)
-  refine card_le_three_mul_card_inf_of_forall_pow_mul_mem haF fun b hbF => ?_
+  refine card_le_three_mul_card_inf_of_pow_mul_mem haF fun b hbF => ?_
   have hbN := hFN hbF
   set Φ := (thetaQuotMulAut L).comp (compAction L) with hΦ
   have hab0 : a * b = b * a := congrArg Subtype.val (hF.1.is_comm.comm ⟨a, haF⟩ ⟨b, hbF⟩)

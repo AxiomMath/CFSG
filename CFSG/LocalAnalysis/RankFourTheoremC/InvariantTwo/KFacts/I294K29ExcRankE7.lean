@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralSevenProved
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesWeyl
 public import CFSG.RankThree.Chevalley.SteinbergBID4A2CharStab
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -80,7 +81,7 @@ theorem exists_toral_conj (K : Type) [Field K] [Finite K] (hK : ¬ 7 ∣ Nat.car
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy'7, one_zpow]
   obtain ⟨c, hcC, hc⟩ := exists_conj_le_monomial_bar (L := AlgebraicClosure K) hℓ7
-    (isAlgebraic_zmod_algebraicClosure_of_finite K (ringChar K)) hBC hBfin hBexp
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K (ringChar K)) hBC hBfin hBexp
   have hn : c * y' * c⁻¹ ∈ monomialSubgroup Tag.E7 (AlgebraicClosure K) :=
     hc y' (Subgroup.mem_zpowers y')
   have hn7 : (c * y' * c⁻¹) ^ 7 = 1 := by rw [conj_pow, hy'7, mul_one, mul_inv_cancel]
@@ -135,7 +136,7 @@ theorem exists_fixed_datum {K : Type} [Field K] [Finite K] {ℓ f : ℕ} [Fact �
       congr 1
       rw [← hq, Nat.card_eq_fintype_card]
       exact FiniteField.pow_card c
-    rw [hΦ, entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [hΦ, entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hn : (g0⁻¹ * Φ g0) * Φ (rootDiagUnit Tag.E7 a) * (g0⁻¹ * Φ g0)⁻¹ =
       rootDiagUnit Tag.E7 a := by
@@ -313,7 +314,7 @@ theorem e7_seven_centralizer_rank (K : Type) [Field K] [Finite K]
   have hEC : E ≤ adjointGroup Tag.E7 L := by
     intro x hx
     obtain ⟨b, -, rfl⟩ := (hEmem x).1 hx
-    exact mul_mem (mul_mem hgC (CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+    exact mul_mem (mul_mem hgC (crossExc_torusGroup_le_adjointGroup
       (rootDiagUnit_mem_torusGroup b))) (inv_mem hgC)
   have hEF : ∀ x ∈ E, Units.map (entrywiseHom Fr) x = x := by
     intro x hx

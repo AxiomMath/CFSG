@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Misc.F2MatGroup
 public import CFSG.Certificates.WordPresentation
 public import CFSG.Sporadic.Bridge.Common
 public import CFSG.Timmesfeld.Moufang.J2Mat
+import CFSG.Certificates.Kernel.Spor.BytesFSound
 
 public section
 
@@ -51,11 +52,6 @@ theorem wordProd_cons {G : Type*} [Group G] (x : ℕ → G) (i : ℕ) (b : Bool)
       (if b then x i else (x i)⁻¹) * CFSG.Sporadic.Bridge.wordProd x w := by
   simp [CFSG.Sporadic.Bridge.wordProd]
 
-theorem wordProd_append {G : Type*} [Group G] (x : ℕ → G) (u v : List (ℕ × Bool)) :
-    CFSG.Sporadic.Bridge.wordProd x (u ++ v) =
-      CFSG.Sporadic.Bridge.wordProd x u * CFSG.Sporadic.Bridge.wordProd x v := by
-  simp [CFSG.Sporadic.Bridge.wordProd]
-
 theorem wordProd_invW {G : Type*} [Group G] (x : ℕ → G) (w : List (ℕ × Bool)) :
     (CFSG.Sporadic.Bridge.wordProd x w)⁻¹ = CFSG.Sporadic.Bridge.wordProd x (invW w) := by
   induction w with
@@ -63,7 +59,7 @@ theorem wordProd_invW {G : Type*} [Group G] (x : ℕ → G) (w : List (ℕ × Bo
   | cons l w ih =>
     obtain ⟨i, b⟩ := l
     have e : invW ((i, b) :: w) = invW w ++ [(i, !b)] := by simp [invW]
-    rw [wordProd_cons, mul_inv_rev, ih, e, wordProd_append]
+    rw [wordProd_cons, mul_inv_rev, ih, e, HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append]
     cases b <;> simp [CFSG.Sporadic.Bridge.wordProd]
 
 theorem coe_wordProd {d : ℕ} {x : ℕ → GL (Fin d) (ZMod 2)} {P Q : ℕ → ℕ}
@@ -124,9 +120,6 @@ theorem relsOK_sound {d : ℕ} {P Q : ℕ → ℕ} {R : List (List (ℕ × Bool)
       · exact Nat.eq_of_beq_eq_true hb
       · exact ih h' v hv
 
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 @[expose] noncomputable def bindGo (k : List ℕ → Bool) (L : List ℕ) : List ℕ → Bool :=
   List.rec (motive := fun _ => List ℕ → Bool) (fun acc => k acc)
     (fun a _ ih acc => strictB a fun a => ih (List.append acc [a])) L
@@ -141,7 +134,7 @@ theorem bindGo_eq (k : List ℕ → Bool) (L : List ℕ) : ∀ acc, bindGo k L a
   | cons a L ih =>
     intro acc
     change strictB a (fun a => bindGo k L (List.append acc [a])) = _
-    rw [strictB_eq, ih]
+    rw [KC.SurjK.Pf.strictB_m, ih]
     simp
 
 theorem bindL_eq (L : List ℕ) (k : List ℕ → Bool) : bindL L k = k L := by

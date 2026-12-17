@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Group.Conj
 public import Mathlib.Algebra.Group.Int.Defs
 public import Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,29 +13,27 @@ section Dihedral
 
 variable {H : Type*} [Group H] {s t : H}
 
-theorem inv_eq_self_of_mul_self (hs : s * s = 1) : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-
 theorem s_mul_zpow (hs : s * s = 1) (ht : t * t = 1) (j : ℤ) :
     s * (t * s) ^ j = (t * s) ^ (-j) * s := by
   have h1 : s * (t * s) * s⁻¹ = (t * s)⁻¹ := by
-    rw [← mul_assoc, mul_inv_cancel_right, mul_inv_rev, inv_eq_self_of_mul_self hs,
-      inv_eq_self_of_mul_self ht]
+    rw [← mul_assoc, mul_inv_cancel_right, mul_inv_rev, inv_eq_of_sq hs,
+      inv_eq_of_sq ht]
   have h2 : s * (t * s) ^ j * s⁻¹ = (t * s) ^ (-j) := by
     rw [← conj_zpow, h1, inv_zpow']
   rw [← h2, inv_mul_cancel_right]
 
 theorem inv_rot_eq (hs : s * s = 1) (ht : t * t = 1) : (t * s)⁻¹ = s * t := by
-  rw [mul_inv_rev, inv_eq_self_of_mul_self hs, inv_eq_self_of_mul_self ht]
+  rw [mul_inv_rev, inv_eq_of_sq hs, inv_eq_of_sq ht]
 
 theorem rot_pow_eq_inv (hs : s * s = 1) (ht : t * t = 1) (n : ℕ) :
     (t * s) ^ n = ((s * t) ^ n)⁻¹ := by
-  rw [← inv_pow, mul_inv_rev, inv_eq_self_of_mul_self hs, inv_eq_self_of_mul_self ht]
+  rw [← inv_pow, mul_inv_rev, inv_eq_of_sq hs, inv_eq_of_sq ht]
 
 theorem t_mul_zpow (hs : s * s = 1) (ht : t * t = 1) (j : ℤ) :
     t * (t * s) ^ j = (t * s) ^ (-j) * t := by
   have h1 : t * (t * s) * t⁻¹ = (t * s)⁻¹ := by
-    rw [inv_eq_self_of_mul_self ht, ← mul_assoc, ht, one_mul,
-      mul_inv_rev, inv_eq_self_of_mul_self hs, inv_eq_self_of_mul_self ht]
+    rw [inv_eq_of_sq ht, ← mul_assoc, ht, one_mul,
+      mul_inv_rev, inv_eq_of_sq hs, inv_eq_of_sq ht]
   have h2 : t * (t * s) ^ j * t⁻¹ = (t * s) ^ (-j) := by
     rw [← conj_zpow, h1, inv_zpow']
   rw [← h2, inv_mul_cancel_right]
@@ -61,7 +60,7 @@ theorem mem_closure_iff (hs : s * s = 1) (ht : t * t = 1) (w : H) :
           rintro a ⟨j, rfl | rfl⟩
           · exact ⟨-j, Or.inl (zpow_neg _ _).symm⟩
           · refine ⟨j, Or.inr ?_⟩
-            rw [mul_inv_rev, inv_eq_self_of_mul_self hs, ← zpow_neg, s_mul_zpow hs ht, neg_neg] }
+            rw [mul_inv_rev, inv_eq_of_sq hs, ← zpow_neg, s_mul_zpow hs ht, neg_neg] }
     have hle : Subgroup.closure {s, t} ≤ E := by
       rw [Subgroup.closure_le]
       intro x hx
@@ -77,3 +76,15 @@ theorem mem_closure_iff (hs : s * s = 1) (ht : t * t = 1) (w : H) :
 end Dihedral
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Lemma36
+universe u
+variable {V : Type u} {H : Type*} [Group H] [MulAction H V] {s : H} {t : H}
+
+public theorem zpow_smul_comm (hs : s * s = 1) (ht : t * t = 1) (j : ℤ) (y : V) :
+    s • (t * s) ^ j • y = (t * s) ^ (-j) • s • y := by
+  rw [← mul_smul, s_mul_zpow hs ht, mul_smul]
+
+end CFSG.Quasithin.Lemma36

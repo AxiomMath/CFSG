@@ -383,7 +383,7 @@ theorem ggOrdPFieldConjPOmegaPlus_of_ne : ∀ (G : Type) [Group G] [Finite G] (p
       ∃ m ∈ Subgroup.normalizer (G₀ : Set G), m⁻¹ * y * m ∈ Subgroup.centralizer (Bs : Set G) := by
   intro G _ _ p Bs G₀ n f
   by_cases hn : 3 ≤ n
-  · rw [ggU_POmegaPlus_eq hn]
+  · rw [ggU_pOmegaPlus hn]
     intro ψ hS hne y hyM hyo hDF hyI
     obtain ⟨⟨hadm, -⟩, -, -, -⟩ := hS.presents
     obtain ⟨-, -, hn4⟩ := hadm
@@ -398,7 +398,7 @@ theorem ggOrdPFieldConjPOmegaPlusRest_of_fourDiagField (h43 : GGOmegaPlusFourDia
     GGOrdPFieldConjPOmegaPlusRest := by
   intro G _ _ p Bs G₀ n f
   by_cases hn : 3 ≤ n
-  · rw [ggU_POmegaPlus_eq hn]
+  · rw [ggU_pOmegaPlus hn]
     intro ψ hS _ _ y hyM hyo hDF hyI
     obtain ⟨⟨hadm, -⟩, -, -, -⟩ := hS.presents
     obtain ⟨-, -, hn4⟩ := hadm

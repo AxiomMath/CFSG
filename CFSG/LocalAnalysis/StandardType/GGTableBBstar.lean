@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNormalizer
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,8 +26,8 @@ theorem inf_centralizer_eq_zpowers_of_elemAbelian {p : ℕ} (hp : p.Prime) {E : 
   have := Fact.mk hp
   have hxC := mem_centralizer_of_le_centralizer hLx
   have hE' : IsElemAbelian p (E ⊓ Subgroup.centralizer (L : Set G)) :=
-    isElemAbelian_mono hE inf_le_left
-  have hcE := hcyc _ inf_le_right (isPGroup_of_isElemAbelian hE')
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hE inf_le_left
+  have hcE := hcyc _ inf_le_right (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE')
   have hle : Subgroup.zpowers x ≤ E ⊓ Subgroup.centralizer (L : Set G) :=
     (Subgroup.zpowers_le).mpr ⟨hxE, hxC⟩
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
@@ -79,11 +82,6 @@ section TwoLift
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isPGroup_two_zpowers {H : Type*} [Group H] {h : H} {k : ℕ} (hk : h ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers h) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 theorem exists_twoSubgroup_of_normalizes {L : Subgroup G} {R : Type} [Group R]
     (θ : L ⧸ Subgroup.center L ≃* R) {E₂ : Subgroup G}
     (hEN : E₂ ≤ Subgroup.normalizer (L : Set G)) {U : Subgroup R} (hU : U ≠ ⊥)
@@ -117,7 +115,7 @@ theorem exists_twoSubgroup_of_normalizes {L : Subgroup G} {R : Type} [Group R]
     rwa [Sylow.coe_mapSurjective] at h
   have hmemP : ∀ h : H, ∀ k : ℕ, h ^ 2 ^ k = 1 → h ∈ (P : Subgroup H) := by
     intro h k hk
-    obtain ⟨Q, hQ⟩ := (isPGroup_two_zpowers hk).exists_le_sylow
+    obtain ⟨Q, hQ⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hk).exists_le_sylow
     have := Sylow.unique_of_normal P hPn
     have hQP : Q = P := Subsingleton.elim Q P
     rw [← hQP]
@@ -203,8 +201,8 @@ theorem card_le_of_bstarBound {p r : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G
     exact Nat.le_of_mul_le_mul_right h hp.pos
   by_contra hcon'
   have hcon := not_le.mp hcon'
-  obtain ⟨e, he⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hE)
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hS.1.1)
+  obtain ⟨e, he⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hS.1.1)
   have hp2 : p ^ 2 * Nat.card βB.range ≤ Nat.card βE.range := by
     have h1 : p ^ (m + 1) < p ^ e := by
       rw [← he, pow_succ, ← hm, mul_comm]
@@ -228,13 +226,13 @@ theorem card_le_of_bstarBound {p r : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G
     exact ⟨⟨b, hBE hb⟩, hlt.le ⟨⟨b, hb⟩, rfl⟩, rfl⟩
   have hBlt : B ≠ E₂ := by
     intro heq
-    obtain ⟨φ, hφE', hφB⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨φ, hφE', hφB⟩ := exists_mem_notMem_of_lt hlt
     obtain ⟨e₀, rfl⟩ := hle hφE'
     apply hφB
     have he₂ : (e₀ : G) ∈ E₂ := ⟨e₀, hφE', rfl⟩
     rw [← heq] at he₂
     exact ⟨⟨e₀, he₂⟩, rfl⟩
-  have hE₂A : IsElemAbelian p E₂ := isElemAbelian_mono hE hE₂E
+  have hE₂A : IsElemAbelian p E₂ := RankThree.PartTwo.Sec5.isElemAbelian_of_le hE hE₂E
   obtain ⟨T, hT, hT2, hE₂T⟩ := exists_twoSubgroup_of_normalizes θ (hE₂E.trans hEN) hU hU2 (by
     intro e₁ he₁ u hu
     obtain ⟨e', he', rfl⟩ := id he₁
@@ -242,10 +240,6 @@ theorem card_le_of_bstarBound {p r : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G
   have hcard := card_le_of_twoLocal hp ⟨T, hT, hT2, rfl⟩ hE₂T hE₂A
   rw [← hS.1.2.1] at hcard
   exact hBlt (Subgroup.eq_of_le_of_card_ge hBE₂ hcard)
-
-omit [Finite G] in
-theorem isElemAbelian_zpowers {p : ℕ} {g : G} (hg : g ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers g) := CFSG.Open.isElemAbelian_zpowers hg
 
 theorem exists_ggBstar_of_card_le {p : ℕ} {B : Subgroup G} (hB : IsElemAbelian p B)
     (hbound : ∀ E : Subgroup G, IsElemAbelian p E → B ≤ E → Nat.card E ≤ p * Nat.card B) :
@@ -261,7 +255,7 @@ theorem exists_ggBstar_of_card_le {p : ℕ} {B : Subgroup G} (hB : IsElemAbelian
     intro a ha c hc
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     exact (Commute.zpow_right (Subgroup.mem_centralizer_iff.mp hg a ha) k)
-  have hgA := isElemAbelian_sup hBs (isElemAbelian_zpowers hgp) hcomm
+  have hgA := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hBs (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hgp) hcomm
   have hle : Bs ≤ Bs ⊔ Subgroup.zpowers g := le_sup_left
   have hc := hmax _ ((Set.Finite.mem_toFinset hfin).mpr ⟨hgA, hBBs.trans hle⟩)
   have heq := Subgroup.eq_of_le_of_card_ge hle hc
@@ -285,5 +279,32 @@ theorem ggBstarInput_of_labels (ha₀ : GGLNoncyclicInput)
     card_le_of_bstarBound hp hS hβ.2.2.2 hnc hL θ hBN h3 hlift hbound hE hBE
 
 end Reduction
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem cI_isElemAbelian {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
+    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
+    (ι : Additive ↥Bs ≃+ V) : IsElemAbelian p Bs := by
+  have hcomm : ∀ a b : Bs, a * b = b * a := by
+    intro a b
+    apply Additive.ofMul.injective
+    apply ι.injective
+    change ι (Additive.ofMul a + Additive.ofMul b) =
+      ι (Additive.ofMul b + Additive.ofMul a)
+    rw [map_add, map_add, add_comm]
+  have hpow : ∀ b : Bs, b ^ p = 1 := by
+    intro b
+    apply Additive.ofMul.injective
+    apply ι.injective
+    rw [ofMul_pow, map_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod p),
+      ZMod.natCast_self, zero_smul, ofMul_one, map_zero]
+  have h := isElemAbelian_range hcomm hpow Bs.subtype
+  rwa [Subgroup.range_subtype] at h
 
 end CFSG.StandardType

@@ -317,10 +317,6 @@ private theorem kerF_rv (t : Fin Tag.F4.rank → ZMod 3) (m : Fin 72) :
   rfl
 
 
-private theorem iform_neg_left' {τ : Tag} (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, CFSG.LieType.Steinberg.Adjoint.iform_smul_left]
-  ring
-
 theorem fixed_cases
     (t : Fin Tag.F4.rank → ZMod 3) (ht : t ≠ 0) {δ : Fin Tag.E6.rank → ℤ}
     (hδ : IsRoot Tag.E6 δ) (hfix : permLattice TwistTag.E6.perm δ = δ) (hk : kerF t δ) :
@@ -329,7 +325,7 @@ theorem fixed_cases
       ∀ β, IsRoot Tag.E6 β → kerF t β → (iform β δ ≠ 0 ∨ iform β α ≠ 0) → β ∈ a2Roots δ α) := by
   classical
   have h22 : ∀ x, IsRoot Tag.E6 x → iform x x = 2 := fun x hx =>
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl)) hx
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hx
   obtain ⟨m, hm⟩ := isRoot_iff_exists_e6RootVec.1 hδ
   subst hm
   have hfm : fixT m = true := (fixT_iff m).2 hfix
@@ -357,7 +353,7 @@ theorem fixed_cases
     have hαr : IsRoot Tag.E6 (e6RootVec a) := isRoot_e6RootVec a
     have hda : iform (e6RootVec m) (e6RootVec a) = -1 := by rw [← ipvT_eq m hfm a]; exact hai
     have hne1 : e6RootVec m ≠ -e6RootVec a := fun h => by
-      rw [h, iform_neg_left', h22 _ hαr] at hda
+      rw [h, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h22 _ hαr] at hda
       omega
     refine ⟨e6RootVec a, ⟨hδ, hαr, ?_, ?_, ?_⟩, (fixT_iff a).1 haf, (kerF_rv t a).2 hak, ?_⟩
     · exact isRoot_add_of_iform_neg hδ hαr hne1 (by rw [hda]; decide)

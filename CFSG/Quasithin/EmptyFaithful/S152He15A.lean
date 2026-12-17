@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153DGen
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -117,34 +119,6 @@ theorem mem_normalizer_of_odd {I L : Subgroup G} {x : G} (hLI : L ≤ I) (hxI : 
   S153D.le_normalizer_of_oTwoUpper_eq hLI (Subgroup.zpowers_le.mpr hxI)
     (oTwoUpper_zpowers_of_odd hxodd) hL (Subgroup.mem_zpowers x)
 
-theorem mem_pCore_iff {L : Subgroup G} (x : ↥L) :
-    x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ pCoreOf 2 L := (CFSG.mem_openPCoreOf_iff x).symm
-
-theorem isElemAbelian_zpowers {x : G} {p : ℕ} (hx : x ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
-
-theorem zpow_mem_eq_one {C : Subgroup G} {x : G} (hx3 : x ^ 3 = 1) (hxC : x ∉ C) {i : ℤ}
-    (hi : x ^ i ∈ C) : x ^ i = 1 := by
-  have h3 : x ^ i = x ^ (i % 3) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod i 3, zpow_add, zpow_mul]
-    have : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx3
-    rw [this, one_zpow, one_mul]
-  rcases (by omega : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2) with h | h | h
-  · rw [h3, h, zpow_zero]
-  · exfalso
-    apply hxC
-    rw [h3, h, zpow_one] at hi
-    exact hi
-  · exfalso
-    apply hxC
-    rw [h3, h] at hi
-    have hi' : x ^ 2 ∈ C := by simpa using hi
-    have e : x ^ 2 * x ^ 2 = x := by
-      calc x ^ 2 * x ^ 2 = x ^ 3 * x := by group
-        _ = x := by rw [hx3, one_mul]
-    rw [← e]
-    exact C.mul_mem hi' hi'
-
 theorem exists_elemAbelian_nine [Finite G] {C L : Subgroup G} {x a : G} (hx3 : x ^ 3 = 1)
     (ha3 : a ^ 3 = 1) (hxC : x ∉ C) (haC : a ∈ C) (haL : a ∉ L) (hLC : L ≤ C)
     (hxa : x * a = a * x) :
@@ -173,7 +147,7 @@ theorem exists_elemAbelian_nine [Finite G] {C L : Subgroup G} {x a : G} (hx3 : x
     (Subgroup.zpowers x) (Subgroup.zpowers a) hcomm
   rw [hdisj, Subgroup.card_bot, mul_one, hcx, hca] at hcard
   refine ⟨Subgroup.zpowers x ⊔ Subgroup.zpowers a,
-    S153D.isElemAbelian_sup_zpowers (isElemAbelian_zpowers hx3) ha3 (fun e he =>
+    LocalAnalysis.GLTheoremB.MovingAround.Lemma1210.join_zpowers_isElemAbelian_gen (isElemAbelian_zpowers hx3) ha3 (fun e he =>
       hcomm e he a (Subgroup.mem_zpowers a)), by rw [hcard], Subgroup.mem_sup_left
       (Subgroup.mem_zpowers x), Subgroup.mem_sup_right (Subgroup.mem_zpowers a), ?_,
     fun H hxH haH => sup_le (Subgroup.zpowers_le.mpr hxH) (Subgroup.zpowers_le.mpr haH)⟩

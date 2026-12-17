@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.QuaternionEight
 public import CFSG.CharacterTheory.Wreathed.NonabelianCentralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -48,7 +49,7 @@ theorem half_difference_neg (l : ℕ) (a : ZMod (4 * l))
       (coordinateEquiv (4 * l) (element (4 * l) a b e * element (4 * l) c d f)).2.1 = 0 ∨
       (coordinateEquiv (4 * l) (element (4 * l) a b e * element (4 * l) c d f)).1 -
       (coordinateEquiv (4 * l) (element (4 * l) a b e * element (4 * l) c d f)).2.1 = (2 * l : ℕ)
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · rw [element_base_mul]
       change (a + c) - (b + d) = 0 ∨ (a + c) - (b + d) = (2 * l : ℕ)
       have heq : (a + c) - (b + d) = (a - b) + (c - d) := by abel
@@ -66,7 +67,7 @@ theorem half_difference_neg (l : ℕ) (a : ZMod (4 * l))
       (coordinateEquiv (4 * l) ((element (4 * l) a b e)⁻¹)).2.1 = 0 ∨
       (coordinateEquiv (4 * l) ((element (4 * l) a b e)⁻¹)).1 -
       (coordinateEquiv (4 * l) ((element (4 * l) a b e)⁻¹)).2.1 = (2 * l : ℕ)
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · rw [element_base_inv]
       change -a - -b = 0 ∨ -a - -b = (2 * l : ℕ)
       have heq : -a - -b = -(a - b) := by abel
@@ -161,7 +162,7 @@ theorem v_eq_original_generators (l : ℕ) :
         rw [element_base_mul] at hp
         have hab : b + (2 * l : ℕ) = a := by linear_combination -h
         simpa only [hab, add_zero] using hp
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · exact hbase
     · have hp := H.mul_mem hbase hz
       simpa only [element_base_mul, add_zero] using hp

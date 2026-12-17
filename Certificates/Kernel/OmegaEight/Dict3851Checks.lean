@@ -79,22 +79,22 @@ theorem hyp_plus : Hyp .plus 0 Qp 64 where
   hI := invP
   hQ := qfP
   ht := rfl
-  kA := (allN_true _ _).1 kAP
-  kB := fun i hi => (allN_true _ _).1 (of_blk8 kBP0 kBP1 kBP2 kBP3 kBP4 kBP5 kBP6 kBP7 i hi)
-  kC := fun i hi => (allN_true _ _).1 (of_blk8 kCP0 kCP1 kCP2 kCP3 kCP4 kCP5 kCP6 kCP7 i hi)
-  kD := (allN_true _ _).1 kDA
-  kE := (allN_true _ _).1 kEP
+  kA := (CFSG.KC.Co1Sub.allN_iff' _ _).1 kAP
+  kB := fun i hi => (CFSG.KC.Co1Sub.allN_iff' _ _).1 (of_blk8 kBP0 kBP1 kBP2 kBP3 kBP4 kBP5 kBP6 kBP7 i hi)
+  kC := fun i hi => (CFSG.KC.Co1Sub.allN_iff' _ _).1 (of_blk8 kCP0 kCP1 kCP2 kCP3 kCP4 kCP5 kCP6 kCP7 i hi)
+  kD := (CFSG.KC.Co1Sub.allN_iff' _ _).1 kDA
+  kE := (CFSG.KC.Co1Sub.allN_iff' _ _).1 kEP
 
 theorem hyp_minus : Hyp .minus 36 Qm 75 where
   hK := kapM
   hI := invM
   hQ := qfM
   ht := rfl
-  kA := (allN_true _ _).1 kAM
-  kB := fun i hi => (allN_true _ _).1 (of_blk8 kBM0 kBM1 kBM2 kBM3 kBM4 kBM5 kBM6 kBM7 i hi)
-  kC := fun i hi => (allN_true _ _).1 (of_blk8 kCM0 kCM1 kCM2 kCM3 kCM4 kCM5 kCM6 kCM7 i hi)
-  kD := (allN_true _ _).1 kDA
-  kE := (allN_true _ _).1 kEM
+  kA := (CFSG.KC.Co1Sub.allN_iff' _ _).1 kAM
+  kB := fun i hi => (CFSG.KC.Co1Sub.allN_iff' _ _).1 (of_blk8 kBM0 kBM1 kBM2 kBM3 kBM4 kBM5 kBM6 kBM7 i hi)
+  kC := fun i hi => (CFSG.KC.Co1Sub.allN_iff' _ _).1 (of_blk8 kCM0 kCM1 kCM2 kCM3 kCM4 kCM5 kCM6 kCM7 i hi)
+  kD := (CFSG.KC.Co1Sub.allN_iff' _ _).1 kDA
+  kE := (CFSG.KC.Co1Sub.allN_iff' _ _).1 kEM
 
 theorem cert3851 : dictCheck .plus = true ∧ dictCheck .minus = true :=
   ⟨dict_sound hyp_plus, dict_sound hyp_minus⟩

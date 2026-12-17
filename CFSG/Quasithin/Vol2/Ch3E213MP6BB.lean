@@ -195,12 +195,12 @@ theorem exists_indep {W : Subgroup (antiSp k)} (hWc : W ≤ antiUnipotentCenter 
     (hW : SpansCenter W) :
     ∃ b c b' c' : k, (uElt 0 b c 0 : antiSp k) ∈ W ∧ (uElt 0 b' c' 0 : antiSp k) ∈ W ∧ b ≠ 0 ∧
       c * b' - c' * b ≠ 0 := by
-  obtain ⟨x, hxW, hxl⟩ := IsConcreteLE.not_le_iff_exists.mp (hW 1 0 (Or.inl one_ne_zero))
+  obtain ⟨x, hxW, hxl⟩ := not_le_iff_exists_mem_notMem.mp (hW 1 0 (Or.inl one_ne_zero))
   obtain ⟨b, c, rfl⟩ := hWc hxW
   have hb : b ≠ 0 := by
     rintro rfl
     exact hxl ⟨c, by rw [mul_zero, mul_one]⟩
-  obtain ⟨y, hyW, hyl⟩ := IsConcreteLE.not_le_iff_exists.mp (hW c b (Or.inr hb))
+  obtain ⟨y, hyW, hyl⟩ := not_le_iff_exists_mem_notMem.mp (hW c b (Or.inr hb))
   obtain ⟨b', c', rfl⟩ := hWc hyW
   refine ⟨b, c, b', c', hxW, hyW, hb, fun hdet => hyl ⟨b' / b, ?_⟩⟩
   have e1 : b' / b * b = b' := div_mul_cancel₀ b' hb

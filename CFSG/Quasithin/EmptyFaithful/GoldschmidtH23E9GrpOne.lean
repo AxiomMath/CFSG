@@ -87,7 +87,7 @@ theorem vZ_mc_eq_vE {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc) (hM :
     have hz : z₀ ∈ vE1516 T Mc M := by
       refine ⟨hz₀V, Subgroup.mem_centralizer_iff.mpr fun j hj => ?_⟩
       have hjT : j ∈ T := (iSup₂_le fun _ hA => hA.1 : thompsonJi T 1 ≤ T) hj
-      exact Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_center T hz₀Z).2 j hjT
+      exact Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz₀Z).2 j hjT
     rw [r.vE] at hz
     obtain ⟨w, hw, hwz⟩ := Subgroup.mem_map.1 hz
     have : w = w₀ := IntMod.val_injective hwz
@@ -98,7 +98,7 @@ theorem vZ_mc_eq_vE {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc) (hM :
     rw [← hteq]
     apply IntMod.val_injective
     rw [← conj_val htN w₀, hw₀val]
-    have := Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_center T hz₀Z).2 t htT
+    have := Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz₀Z).2 t htT
     show t * z₀ * t⁻¹ = z₀
     rw [this]
     group

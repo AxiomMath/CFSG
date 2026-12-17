@@ -9,6 +9,8 @@ import CFSG.HardMathSupport.Timmesfeld.CrossChar.G2LongFrame
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodUntwist
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPReduction
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidRank
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -54,7 +56,7 @@ theorem false_of_sl2_hom {E : Type*} [Field E] [Finite E] (hE : ringChar E = 3)
       (Or.inr (by omega))
   have hKZ := card_of_isLpType_three_three hL
   let φ : SL(2, E) →* T ⧸ Subgroup.center T := (QuotientGroup.mk' (Subgroup.center T)).comp g
-  rcases quasisimple_subnormal_subgroups hq (MonoidHom.normal_ker φ).isSubnormal with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq (MonoidHom.normal_ker φ).isSubnormal with htop | hcen
   ·
     exfalso
     have hcomm : commutator SL(2, E) ≤ g.ker := by
@@ -100,12 +102,6 @@ section Inner
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
   {a : Fin τ.rank → Lˣ}
 
-theorem exists_mem_componentRoots {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (i : KernelComponent χ) :
-    ∃ γ, γ ∈ componentRoots χ i := by
-  obtain ⟨⟨γ, hγ⟩, rfl⟩ := Quotient.exists_rep i
-  exact ⟨γ, hγ, rfl⟩
-
 theorem le_pow_orbit {r e s : ℕ} (hr : 0 < r) (hs : 0 < s) : r ^ e ≤ r ^ (e * s) :=
   Nat.pow_le_pow_right hr (Nat.le_mul_of_pos_right e hs)
 
@@ -135,7 +131,7 @@ theorem noL33_rationalComponent_inner (hL3 : ringChar L = 3) (hq9 : 9 ≤ S.D.q)
     apply Subtype.ext
     simpa using congrArg (fun x : Lˣ => (x : L)) h
   obtain ⟨hfinK, hKcard⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield (L := L) (r := r)
+    HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r)
       (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hperfC := isPerfect_componentRootSpan_of_sq_ne_one (K := fixSubfield σ)
@@ -150,7 +146,7 @@ theorem noL33_rationalComponent_inner (hL3 : ringChar L = 3) (hq9 : 9 ≤ S.D.q)
     (isRootComponent_componentRoots i).neg_mem γ hγ
   have hle : (rootSL2 τ (fixSubfield σ) γ).range ≤
       componentRootSpan (fixSubfield σ) (rootCharHom a) i := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hγr]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hγr]
     exact sup_le (le_iSup₂_of_le γ hγ le_rfl) (le_iSup₂_of_le (-γ) hneg le_rfl)
   let ι : SL(2, ↥(fixSubfield σ)) →* ↥(componentRootSpan (fixSubfield σ) (rootCharHom a) i) :=
     (rootSL2 τ (fixSubfield σ) γ).codRestrict _ (fun A => hle ⟨A, rfl⟩)
@@ -195,11 +191,11 @@ theorem noL33_of_split_frame (hL3 : ringChar L = 3) (hq9 : 9 ≤ S.D.q)
   obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.split_exists_hom S hT i hν hψ hΨ π hπ hr
       hchar he hq
-  obtain ⟨hfinK, hKcard⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield
+  obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card
     (L := L) (r := r) (n := e * componentOrbitLength S.ρ (componentRoots (rootCharHom a) i))
     (Nat.mul_pos he hs0) σQ hσc
   have hperf : Group.IsPerfect SL(ν, ↥(fixSubfield σQ)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=
     le_antisymm (hf2 hperf) hf1
   let g : SL(ν, ↥(fixSubfield σQ)) →* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
@@ -268,7 +264,7 @@ theorem noL33_of_unitary_frame (hL3 : ringChar L = 3) (hq9 : 9 ≤ S.D.q)
     obtain ⟨c', rfl⟩ := eC.surjective c
     exact ⟨c', Subtype.ext hc⟩
   have hg'ker : g'.ker ≤ Subgroup.center ↥(StatedSU ν (r ^ (e * s)) F) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ker_comp_mulEquiv_le_center eC g hgker
+    central_kernel_comp eC g hgker
   have hU : UnitaryFieldData r (e * s) F :=
     ⟨hr, hes, by rw [hFcard, ← pow_mul, mul_comm]⟩
   intro hL
@@ -285,9 +281,9 @@ theorem noL33_rationalComponent_typeA (hL3 : ringChar L = 3) (hq9 : 9 ≤ S.D.q)
   classical
   have hℓp : ringChar L ≠ p :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one hp hap h1
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hpL : ((p : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne hp hℓp
+    famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
   obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ := exists_frame_of_typeA_tag_T_of_prime
     g2LongA2Frame_proved S hp hpL hTp i h2 hn
   obtain ⟨hs0, hs, -⟩ := outer_componentOrbitLength_spec S hT i
@@ -320,15 +316,10 @@ section WeylConj
 
 variable {τ : Tag}
 
-theorem iform_self_eq_two_of_simplyLaced' (hτ : SimplyLacedTag τ) {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) : iform α α = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hα
-  rcases hτ with rfl | rfl | rfl | rfl <;> simpa [Tag.symmetrizer] using hj
-
 theorem corootPair_eq_iform (hτ : SimplyLacedTag τ) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     (v : Fin τ.rank → ℤ) : corootPair β v = iform β v := by
   have h := corootPair_mul hβ v
-  rw [iform_self_eq_two_of_simplyLaced' hτ hβ] at h
+  rw [HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hβ] at h
   linarith
 
 theorem exists_weyl_smul_eq_of_iform_ne_zero (hτ : SimplyLacedTag τ) {Ψ : Set (Fin τ.rank → ℤ)}
@@ -341,8 +332,8 @@ theorem exists_weyl_smul_eq_of_iform_ne_zero (hτ : SimplyLacedTag τ) {Ψ : Set
   have hrβ : rootReflection β ∈
       Subgroup.closure {s : WeylGroup τ | ∃ γ ∈ Ψ, s = rootReflection γ} :=
     Subgroup.subset_closure ⟨β, hβ, rfl⟩
-  have hαα := iform_self_eq_two_of_simplyLaced' hτ hαr
-  have hββ := iform_self_eq_two_of_simplyLaced' hτ hβr
+  have hαα := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hαr
+  have hββ := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hβr
   by_cases heq : α = β
   · exact ⟨1, one_mem _, by rw [one_smul, heq]⟩
   by_cases hneg : α = -β
@@ -448,7 +439,7 @@ theorem exists_untwist_root (hτ : SimplyLacedTag τ) (hT : rootDiagUnit τ a �
   let φ : ModGL τ L →* ModGL τ L := (MulAut.conj g⁻¹).toMonoidHom.comp (iterHom S.D.step s)
   have hφ : ∀ x, φ x = g⁻¹ * iterHom S.D.step s x * g⁻¹⁻¹ := fun x => rfl
   have hlen : ∀ α, IsRoot τ α → iform α α = iform θ θ := fun α hα => by
-    rw [iform_self_eq_two_of_simplyLaced' hτ hα, iform_self_eq_two_of_simplyLaced' hτ hθr]
+    rw [HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hα, HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hθr]
   have hker : kernelRoots (pairChar θ) = {θ, -θ} := kernelRoots_pairChar hθr hlen
   have hθk : θ ∈ kernelRoots (pairChar θ) := by rw [hker]; exact Or.inl rfl
   have hcomp : componentRoots (pairChar θ)
@@ -519,7 +510,7 @@ theorem noL33_rationalComponent_simplyLaced (hτ : SimplyLacedTag τ) (hL3 : rin
       _ = r ^ e := hq
       _ ≤ r ^ (e * s) := le_pow_orbit hr.pos hs0
   obtain ⟨hfinK, hKcard⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield (L := L) (r := r)
+    HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r)
       (n := e * s) (Nat.mul_pos he hs0) σ hσ'
   let ι : SL(2, ↥(fixSubfield σ)) →* SL(2, L) :=
     Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype
@@ -531,7 +522,7 @@ theorem noL33_rationalComponent_simplyLaced (hτ : SimplyLacedTag τ) (hL3 : rin
   have hρmem : ∀ B, rootSL2 τ L θ B ∈ rootSpan τ L {θ, -θ} := by
     intro B
     have h1 : rootSL2 τ L θ B ∈ (rootSL2 τ L θ).range := ⟨B, rfl⟩
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hθr, ← hpair] at h1
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hθr, ← hpair] at h1
     exact h1
   have hpairS : rootSpan τ L {θ, -θ} ≤ rootSpan τ L (componentRoots (rootCharHom a) i) := by
     refine rootSpan_mono fun γ hγ => ?_
@@ -606,8 +597,8 @@ theorem noL33OuterDE_holds :
   have hℓp : ringChar L ≠ p :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one hp hap h1
   have hpL : ((p : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   cases τ with
   | G2 =>
     exact (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.false_of_g2Class_nonAP hp S hpL hTp

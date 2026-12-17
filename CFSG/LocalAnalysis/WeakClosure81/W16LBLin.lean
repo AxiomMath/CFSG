@@ -99,7 +99,7 @@ theorem w16l_false_of_linear {X : Type} [Group X] [Finite X] {B : Subgroup X} {m
       b ∈ Subgroup.normalizer ((CFSG.Quasithin.conjSubgroup B x₀ : Subgroup X) : Set X) →
         b = 1 :=
     hP x₀ ⟨a₀, ha₀, b₀, hb₀, hne₀⟩
-  have hZo : Odd (Nat.card (Subgroup.center X)) := odd_card_center_of_pCore_eq_bot hcore
+  have hZo : Odd (Nat.card (Subgroup.center X)) := GroupTheory.odd_card_center_of_pCore hcore
   have hB2 : IsPGroup 2 B := CFSG.Open.IsElemAbelian.isPGroup hel
   have hdescent := w16l_descent_free hZo hB2 x₀ hfree
   have hVb' : ∀ y : X ⧸ Subgroup.center X,

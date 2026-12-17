@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbStep5C
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveAlpha
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbGold
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbGens
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -32,10 +38,6 @@ namespace IIbData
 
 variable {G : Type} [Group G] [Finite G] {A R T V₀ P : Subgroup G} {g t z₀ a σ c₁ : G}
 
-theorem perm5_odd_invol : ∀ p : Equiv.Perm (Fin 5), p * p = 1 → Equiv.Perm.sign p ≠ 1 →
-    ∃ r : Equiv.Perm (Fin 5), Equiv.Perm.sign r = 1 ∧ r * p * r⁻¹ = Equiv.swap 0 1 := by
-  decide +kernel
-
 theorem mem_A_of_isConj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ P t z₀ a σ c₁)
     {w : G} (hwN : w ∈ normalizer (A : Set G)) (hw2 : w * w = 1) (hwz : IsConj z₀ w) :
     w ∈ A := by
@@ -44,7 +46,7 @@ theorem mem_A_of_isConj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ 
   have hz₀ : z₀ ∈ V₀ := hD.outer.z_mem
   have hz₀1 : z₀ ≠ 1 := hD.outer.z_ne
   by_cases hin : w ∈ A ⊔ centralizer (A : Set G)
-  · obtain ⟨a', ha', k, hk, hak⟩ := exists_mul_of_mem_sup hin
+  · obtain ⟨a', ha', k, hk, hak⟩ := exists_mul_eq_of_mem_sup_centralizer hin
     rw [← hak] at hwz hw2 ⊢
     have hka : k * a' = a' * k := (mem_centralizer_iff.mp hk a' ha').symm
     have hsq : a' * a' * (k * k) = 1 := by
@@ -86,7 +88,7 @@ theorem mem_A_of_isConj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ 
         _ = α * a' * (α⁻¹ * (κ * k * κ⁻¹)) := by rw [h2]
         _ = α * a' * α⁻¹ * (κ * k * κ⁻¹) := by group
     have hvV : α * a' * α⁻¹ * (κ * k * κ⁻¹) ∈ R ⊔ T :=
-      mul_mem (hS.V₀_le hαa) (mem_sup_left hκk)
+      mul_mem (hS.V₀_le hαa) (Subgroup.mem_sup_left hκk)
     have hv0 : α * a' * α⁻¹ * (κ * k * κ⁻¹) ∉ V₀ := by
       intro hv
       have h1 : κ * k * κ⁻¹ ∈ R ⊓ V₀ := by
@@ -103,7 +105,7 @@ theorem mem_A_of_isConj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ 
     have htN : t ∈ normalizer (A : Set G) := hS.outer_mem_normalizer_A hD.outer
     have htout : t ∉ A ⊔ centralizer (A : Set G) := by
       intro ht
-      obtain ⟨a', ha', k, hk, hak⟩ := exists_mul_of_mem_sup ht
+      obtain ⟨a', ha', k, hk, hak⟩ := exists_mul_eq_of_mem_sup_centralizer ht
       apply hS.outer_not_inner hD.outer
       refine ⟨a', ha', fun y hy => ?_⟩
       rw [← hak]
@@ -157,12 +159,12 @@ theorem mem_A_of_isConj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ 
     have htK : t ∈ normalizer (K : Set G) := by
       rw [hK, normalizer_centralizer_eq hS.hyp.standard]
       exact htN
-    have htK1 : t ∉ K := fun h1 => htout (mem_sup_right h1)
+    have htK1 : t ∉ K := fun h1 => htout (Subgroup.mem_sup_right h1)
     have ht2 : t * t = 1 := hD.outer.sq
     have hto : orderOf t = 2 :=
       orderOf_eq_prime (by rw [sq]; exact ht2) (fun h1 => htK1 (h1 ▸ one_mem K))
     have htz : ∀ y ∈ zpowers t, y = 1 ∨ y = t := fun y hy =>
-      eq_one_or_eq_of_mem_zpowers_of_sq ht2 hy
+      mem_zpowers_involution ht2 hy
     have hKt_le : zpowers t ≤ normalizer (K : Set G) := zpowers_le.mpr htK
     have htR : zpowers t ≤ normalizer (R : Set G) := zpowers_le.mpr hD.outer.normR
     have hRK : R ≤ K := hS.sylowR.le
@@ -177,9 +179,9 @@ theorem mem_A_of_isConj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ 
       exact ⟨hRK hy.1, hy.2⟩
     have hct : Nat.card (zpowers t) = 2 := by rw [Nat.card_zpowers, hto]
     have hcKt : Nat.card (K ⊔ zpowers t : Subgroup G) = Nat.card K * 2 := by
-      rw [AS76b.card_sup_eq_mul hKt_le hdisjK, hct]
+      rw [inv_card_sup hKt_le hdisjK, hct]
     have hcRt : Nat.card (R ⊔ zpowers t : Subgroup G) = 4 * 2 := by
-      rw [AS76b.card_sup_eq_mul htR hdisjR, hct, hS.cardR]
+      rw [inv_card_sup htR hdisjR, hct, hS.cardR]
     have hRtKt : R ⊔ zpowers t ≤ K ⊔ zpowers t := sup_le_sup_right hRK _
     have hsyl : IsSylowOf 2 (R ⊔ zpowers t) (K ⊔ zpowers t) := by
       obtain ⟨-, -, hodd⟩ := isSylowOf_iff.mp hS.sylowR
@@ -196,7 +198,7 @@ theorem mem_A_of_isConj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ 
     have hw'Kt : w' ∈ K ⊔ zpowers t := by
       have : w' = t * (t⁻¹ * w') := by group
       rw [this]
-      exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hk₀)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hk₀)
     obtain ⟨c, hc, hcw⟩ := exists_conj_mem_of_isSylowOf hsyl hw'Kt (n := 1)
       (by rw [pow_one, sq]; exact hw'2)
     have hcN : c ∈ normalizer (K : Set G) := (sup_le le_normalizer hKt_le) hc
@@ -208,7 +210,7 @@ theorem mem_A_of_isConj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V₀ 
       apply htK1
       have := mul_mem h2 (inv_mem hk₀)
       rwa [show w' * (t⁻¹ * w')⁻¹ = t by group] at this
-    obtain ⟨r, hr, b, hb, hrb⟩ := exists_mul_of_mem_sup_of_le_normalizer htR hcw
+    obtain ⟨r, hr, b, hb, hrb⟩ := ABGTheoremB.exists_mul_of_mem_sup htR hcw
     rcases htz b hb with hb1 | hb1 <;> rw [hb1] at hrb
     · exact hcwK (by rw [hrb, mul_one]; exact hRK hr)
     obtain ⟨f, hfinj, -, -, -, -, hfR, hft, -, -, -, -⟩ := hD.emb
@@ -243,7 +245,7 @@ theorem exists_root_t (hS : Setting310 A R g T V₀)
     (hD : IIbData A R T V₀ P t z₀ a σ c₁) (hc : IsConj z₀ c₁) :
     ∃ y : G, t ∈ centralizer (rightConjugate A y : Set G) := by
   obtain ⟨f, hfinj, hfrange, hfS0, hfP, hfV0, hfR, hft, hfz, hfa, -, hfc⟩ := hD.emb
-  have htS : t ∈ P ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htS : t ∈ P ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have htX : t ∈ rankTwoX A := by
     have h1 : t ∈ (P ⊔ zpowers t) ⊓ rankTwoX A := by
       rw [← hfS0, ← hft]
@@ -260,7 +262,7 @@ theorem exists_root_t (hS : Setting310 A R g T V₀)
       _ = 1 := by rw [ht2]; group
   have htp : IsConj t p := isConj_iff.mpr ⟨y⁻¹, by rw [hp, inv_inv]⟩
   have hpz : ¬ IsConj z₀ p := fun h1 => hD.not_conj (htp.trans h1.symm)
-  obtain ⟨m, hm⟩ : p ∈ f.range := hfrange ▸ mem_sup_left hyP
+  obtain ⟨m, hm⟩ : p ∈ f.range := hfrange ▸ Subgroup.mem_sup_left hyP
   have hmP : m ∈ IIbSyl.P := by
     have h1 : f m ∈ IIbSyl.P.map f := by rw [hfP, hm]; exact hyP
     obtain ⟨m', hm', he⟩ := h1
@@ -316,7 +318,7 @@ theorem oddCoreIn_centralizer_eq_bot
   have hc := isConj_z₀_c₁ hGold hS hD
   obtain ⟨x₀, hx₀⟩ := conj_ptOf_of_isConj hS hD hc
   obtain ⟨f, hfinj, hfrange, -, hfP, hfV0, hfR, hft, hfz, hfa, -, hfc⟩ := hD.emb
-  obtain ⟨S, hS₁⟩ := Asc76X.exists_sylow_eq_of_isSylowOf_top hD.sylow
+  obtain ⟨S, hS₁⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hD.sylow
   have hzV₀ : z₀ ∈ V₀ := hD.outer.z_mem
   have hz1 : z₀ ≠ 1 := hD.outer.z_ne
   have hz2 : z₀ * z₀ = 1 := hS.mul_self (hS.V₀_le hzV₀)
@@ -362,8 +364,8 @@ theorem oddCoreIn_centralizer_eq_bot
       exact map_mono hS.V₀_le_A
     have hc2 : c₁ * c₁ = 1 := by rw [← hfc, ← map_mul, IIbSyl.c1_facts.2.1, map_one]
     have hc1 : c₁ ≠ 1 := fun h1 => IIbSyl.c1_facts.2.2.1 (hfinj (by rw [hfc, h1, map_one]))
-    exact Relation.EqvGen.rel _ _ ⟨hc2, hc1, hz2, hz1, x₀, hW (mem_sup_right (mem_zpowers c₁)),
-      hW (mem_sup_left (mem_zpowers z₀))⟩
+    exact Relation.EqvGen.rel _ _ ⟨hc2, hc1, hz2, hz1, x₀, hW (Subgroup.mem_sup_right (mem_zpowers c₁)),
+      hW (Subgroup.mem_sup_left (mem_zpowers z₀))⟩
   have hV₀conn : ∀ w ∈ V₀, w ≠ 1 → Relation.EqvGen (CoA A) w z₀ := fun w hw hw1 =>
     Relation.EqvGen.rel _ _ (hcoA (hS.V₀_le_A hw) (hS.mul_self (hS.V₀_le hw)) hw1)
   have hNconn : ∀ k ∈ normalizer (V₀ : Set G), ∀ u : G, Relation.EqvGen (CoA A) u z₀ →
@@ -485,7 +487,7 @@ theorem oddCoreIn_centralizer_eq_bot
     have hc1 : c₁ ≠ 1 := fun h1 => IIbSyl.c1_facts.2.2.1 (hfinj (by rw [hfc, h1, map_one]))
     have hco : orderOf c₁ = 2 := orderOf_eq_prime (by rw [sq]; exact hc2) hc1
     have hcomm := CFSG.StronglyEmbedded.commute_of_mem_sylow_of_fusionStronglyEmbedded hSE S
-      (hS₁ ▸ hD.c₁_mem_S₁) hco (hS₁ ▸ (mem_sup_right (mem_zpowers t)))
+      (hS₁ ▸ hD.c₁_mem_S₁) hco (hS₁ ▸ (Subgroup.mem_sup_right (mem_zpowers t)))
     apply IIbSyl.t_facts.2
     apply hfinj
     rw [map_mul, map_mul, hfc, hft]

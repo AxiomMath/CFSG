@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthPlusModel
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightCommPlus
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightCommFour
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusEightLeviOTwo
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -175,11 +176,11 @@ theorem hmodel_plusZ (hq : 4 ≤ Nat.card K) (ι : plusMz K ≃* plusMz K)
     (plusPair_orth_flip (by decide))).trans stabTwoBar_le_rootLeviBar_plusZ
   have hAB₁ : plusA K ≤ centralizer (B₁ : Set _) := leviFixBar_le_centralizer_of_orth h₁₂
     (plusPair_orth (by decide)) (plusPair_orth (by decide))
-    (orth_flipPair_left (plusPair_orth (by decide))) (orth_flipPair_left (plusPair_orth (by decide)))
+    (orth_flipPair (plusPair_orth (by decide))) (orth_flipPair (plusPair_orth (by decide)))
   have hAB₂ : plusA K ≤ centralizer (B₂ : Set _) := leviFixBar_le_centralizer_of_orth h₁₂
     (plusPair_orth (by decide)) (plusPair_orth_flip (by decide))
-    (orth_flipPair_left (plusPair_orth (by decide)))
-    (orth_flipPair_left (plusPair_orth_flip (by decide)))
+    (orth_flipPair (plusPair_orth (by decide)))
+    (orth_flipPair (plusPair_orth_flip (by decide)))
   have hB₁B₂ : B₁ ≤ centralizer (B₂ : Set _) := leviFixBar_le_centralizer_flip h23 hQ hT
   have hsub : ∀ {X Y : Subgroup (matrixProjectiveDerived (coordinateQuadPlus 4 K))},
       X ≤ centralizer (Y : Set _) →
@@ -188,7 +189,7 @@ theorem hmodel_plusZ (hq : 4 ≤ Nat.card K) (ι : plusMz K ≃* plusMz K)
     rw [mem_centralizer_iff]
     intro y hy
     exact Subtype.ext (mem_centralizer_iff.mp (hXY (mem_subgroupOf.mp hx)) _ (mem_subgroupOf.mp hy))
-  have : IsSimpleGroup SL(2, K) := LinearPilot.isSimpleGroup_specialLinearGroup_two hq
+  have : IsSimpleGroup SL(2, K) := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo hq
   have : Group.IsPerfect SL(2, K) :=
     CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hq
   set εA : (plusA K).subgroupOf (plusMz K) ≃* SL(2, K) :=
@@ -208,9 +209,9 @@ theorem hmodel_plusZ (hq : 4 ≤ Nat.card K) (ι : plusMz K ≃* plusMz K)
     have he : (⟨m, hm⟩ : plusMz K) = ⟨a, hAM ha⟩ * (⟨b₁, hB₁M hb₁⟩ * ⟨b₂, hB₂M hb₂⟩) :=
       Subtype.ext hab
     rw [he]
-    exact mul_mem (mem_sup_left (mem_sup_left (mem_subgroupOf.mpr ha)))
-      (mul_mem (mem_sup_left (mem_sup_right (mem_subgroupOf.mpr hb₁)))
-        (mem_sup_right (mem_subgroupOf.mpr hb₂)))
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_subgroupOf.mpr ha)))
+      (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_subgroupOf.mpr hb₁)))
+        (Subgroup.mem_sup_right (mem_subgroupOf.mpr hb₂)))
   have hcases := map_le_of_simple_of_commute
     (fun N hN => by have := hN; exact IsSimpleGroup.eq_bot_or_eq_top_of_normal N)
     hAp hA1 (hsub hAB₁) (hsub hAB₂) (hsub hB₁B₂) htop ι
@@ -222,7 +223,7 @@ theorem hmodel_plusZ (hq : 4 ≤ Nat.card K) (ι : plusMz K ≃* plusMz K)
       (isHypCoord_coordinateQuadPlus (K := K) (n := 4) 1).symm
       (pairDisjoint_plus (show (0 : Fin 4) ≠ 1 by decide)).swap_right hQ
       (plusPair_orth (show (0 : Fin 4) ≠ 2 by decide))
-      (orth_flipPair_left (plusPair_orth (show (1 : Fin 4) ≠ 2 by decide))) hyA hy1 hyo hSy hSgen
+      (orth_flipPair (plusPair_orth (show (1 : Fin 4) ≠ 2 by decide))) hyA hy1 hyo hSy hSgen
       hRz hRy hRperf
   · have hyB : ((ι x : plusMz K) : matrixProjectiveDerived (coordinateQuadPlus 4 K)) ∈ B₁ :=
       mem_subgroupOf.mp (h ⟨x, hx, rfl⟩)
@@ -257,7 +258,7 @@ theorem le_centralizer_stabTwoBar_of_conj_eq_mul_plus (hset : StandardSetting G 
   have h₁₂ : (plusPair K 0).Orth (flipPair (plusPair K 1)) := plusPair_orth_flip (by decide)
   have h₁₃ : (plusPair K 0).Orth (plusPair K 2) := plusPair_orth (by decide)
   have h₂₃ : (flipPair (plusPair K 1)).Orth (plusPair K 2) :=
-    orth_flipPair_left (plusPair_orth (by decide))
+    orth_flipPair (plusPair_orth (by decide))
   have hz₀ : plusZ K = rootPairElt hQ h₁₂ h₁₃ h₂₃ := rfl
   obtain ⟨l, hl0, hl1⟩ := exists_ne_zero_mul_self_ne_one hq
   have hBperf : ⁅stabTwoBar K 0 1, stabTwoBar K 0 1⁆ = stabTwoBar K 0 1 :=
@@ -395,7 +396,7 @@ theorem exists_conj_eq_mul_forall_le_centralizer_plus_four (hset : SeitzSetting 
   have h₁₂ : (plusPair K 0).Orth (flipPair (plusPair K 1)) := plusPair_orth_flip (by decide)
   have h₁₃ : (plusPair K 0).Orth (plusPair K 2) := plusPair_orth (by decide)
   have h₂₃ : (flipPair (plusPair K 1)).Orth (plusPair K 2) :=
-    orth_flipPair_left (plusPair_orth (by decide))
+    orth_flipPair (plusPair_orth (by decide))
   obtain ⟨l, hl⟩ := exists_units_ne_one (K := K) (by omega : 3 ≤ Nat.card K)
   obtain ⟨hyA, hy1, hyo⟩ := orthTorusElt_mem_plusA (K := K) hl
   obtain ⟨x, z, -, hxz, ⟨hzL, hzl⟩, ⟨hzx, hzl'⟩⟩ := hR5

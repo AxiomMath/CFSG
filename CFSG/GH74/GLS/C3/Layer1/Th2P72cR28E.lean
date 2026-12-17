@@ -176,7 +176,7 @@ theorem case_e (hIG : Stage1.Thm3.Sec5.IG_15_16_ext)
       · refine ⟨y * u, T.mul_mem S.yT (S.QT huQ), ?_, ?_, ?_⟩
         · intro hR
           apply S.yR
-          have hu' : u ∈ P ⊔ Q := mem_sup_right huQ
+          have hu' : u ∈ P ⊔ Q := Subgroup.mem_sup_right huQ
           have := (P ⊔ Q).mul_mem hR ((P ⊔ Q).inv_mem hu')
           have e : y * u * u⁻¹ = y := by group
           rwa [e] at this
@@ -260,7 +260,7 @@ theorem case_e (hIG : Stage1.Thm3.Sec5.IG_15_16_ext)
           _ = t := by rw [S.x2, mul_one]
       rwa [e] at this
   have hxel : ∀ {z : G}, orderOf z = 2 → CFSG.IsElementaryAbelian 2 ↥(zpowers z) := fun h =>
-    Th2.isElementaryAbelian_zpowers_of_orderOf_two h
+    isElementaryAbelian_zpowers_of_orderOf_two h
   have hx2' : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact S.x2) S.x1
   have ht2' : orderOf t = 2 := orderOf_eq_prime (by rw [sq]; exact S.t2) S.t1
   obtain ⟨hVtcard, hVtel⟩ := klein_facts S.x2 S.t2 hxt S.x1 S.t1 (fun h => S.tx h.symm)
@@ -272,7 +272,7 @@ theorem case_e (hIG : Stage1.Thm3.Sec5.IG_15_16_ext)
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hl
       exact (Commute.zpow_zpow (show Commute x t from hxt) m n).eq
   have hPEA : CFSG.IsElementaryAbelian 2 ↥P :=
-    C3.Layer1.Back.isElementaryAbelian_of_forall (fun u hu v hv => S.Pc u hu v hv) (fun u hu => S.Ps u hu)
+    Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => S.Pc u hu v hv) (fun u hu => S.Ps u hu)
   have hcd : CommDisj P Vt := ⟨fun p hp q hq => S.PQc p hp q (hVtQ hq), by
     refine eq_bot_iff.2 fun z hz => ?_
     have : z ∈ P ⊓ Q := ⟨hz.1, hVtQ hz.2⟩

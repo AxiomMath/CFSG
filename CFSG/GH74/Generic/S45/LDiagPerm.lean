@@ -15,10 +15,6 @@ variable {X : Type} [Group X]
 
 abbrev Comp (X : Type) [Group X] : Type := {M : Subgroup X // IsComponent M}
 
-theorem conjSub_one_comp (K : Subgroup X) : conjSub 1 K = K := by
-  ext v
-  simp [conjSub, Subgroup.mem_map]
-
 theorem conjSub_mul_comp (g h : X) (K : Subgroup X) :
     conjSub (g * h) K = conjSub g (conjSub h K) := by
   unfold conjSub

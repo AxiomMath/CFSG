@@ -70,7 +70,7 @@ omit [Finite G] in
 theorem V_le_P : V ≤ P := by
   rw [H.hP]
   refine le_inf H.V_le_Q fun v hv => Subgroup.mem_centralizer_iff.mpr fun a ha => ?_
-  exact comm_of_isElemAbelian H.elemAb ha hv
+  exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian H.elemAb ha hv
 
 end Hyp3
 

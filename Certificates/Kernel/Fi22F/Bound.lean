@@ -5,6 +5,7 @@ public import Certificates.Kernel.Fi22F.WalkChecks
 public import Certificates.Kernel.Fi22F.TabS
 public import Certificates.Kernel.Fi22F.TabH
 public import Certificates.Kernel.Fi22F.Three
+import CFSG.Certificates.Kernel.LceSP.Base
 
 public section
 
@@ -165,7 +166,7 @@ theorem relsLt_spec {ws : List (List (Fin 6 × Bool))} (h : relsLt ws = true) :
   | nil => intro w hw; cases hw
   | cons v ws ih =>
     have h' : andB (Nat.blt v.length 1024) (relsLt ws) = true := h
-    obtain ⟨h1, h2⟩ := (andB_eq' _ _).1 h'
+    obtain ⟨h1, h2⟩ := (Co1D.andB_iff _ _).1 h'
     intro w hw
     rcases List.mem_cons.1 hw with rfl | hw
     · exact Nat.le_of_ble_eq_true h1
@@ -177,8 +178,8 @@ theorem wordsLt_spec {ws : List (List ℕ)} (h : wordsLt ws = true) :
   | nil => intro w hw; cases hw
   | cons v ws ih =>
     have h' : andB (andB (lt6 v) (Nat.blt v.length 1024)) (wordsLt ws) = true := h
-    obtain ⟨h1, h2⟩ := (andB_eq' _ _).1 h'
-    obtain ⟨h3, h4⟩ := (andB_eq' _ _).1 h1
+    obtain ⟨h1, h2⟩ := (Co1D.andB_iff _ _).1 h'
+    obtain ⟨h3, h4⟩ := (Co1D.andB_iff _ _).1 h1
     intro w hw
     rcases List.mem_cons.1 hw with rfl | hw
     · exact ⟨lt6_spec h3, Nat.le_of_ble_eq_true h4⟩
@@ -258,19 +259,19 @@ theorem factsOk_of_lceOk {blk WT RT ST LVs : ℕ → ℕ} {INV INV8 L nC nCl mLV
     (h : lceOk blk WT RT ST LVs INV INV8 L nC nCl mLV a m Hs nR nS nf Cs CCs S0 S1 X0 X1 = true) :
     HO.factsOk blk WT RT ST INV INV8 L nC m Hs nR nS nf S0 S1 Cs = true := by
   unfold lceOk at h
-  obtain ⟨h1, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨h2, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨h3, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨-, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨-, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨h6, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨h7, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨h8, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨h9, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨h10, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨h11, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨h12, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨h13, -⟩ := (andB_eq' _ _).1 h
+  obtain ⟨h1, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h2, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h3, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨-, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨-, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h6, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h7, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h8, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h9, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h10, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h11, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h12, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h13, -⟩ := (Co1D.andB_iff _ _).1 h
   unfold HO.factsOk
   rw [h1, h2, h3, h8, h9, h10, h6, h7, h11, h13, h12]
   rfl
@@ -293,7 +294,7 @@ theorem walk_cen : ∀ (l : List ℕ) (R : ℕ), (∀ g ∈ l, g < 6) →
   intro l R h6 hk
   have hk' : andB (Nat.blt l.length 1024) (CFSG.KC.HOrb.walkTo (sel2 CFSG.KD.FiFS.B) CFSG.KD.FiFS.nf (entW (pos l)) 0 R 0)
     = true := hk
-  obtain ⟨hlen, hwk⟩ := (andB_eq' _ _).1 hk'
+  obtain ⟨hlen, hwk⟩ := (Co1D.andB_iff _ _).1 hk'
   have := hw _ 0 R 0 (by norm_num) hwk
   rw [h0, one_mul, inv_one, mul_one, bval_posW (Nat.le_of_ble_eq_true hlen) h6] at this
   exact this
@@ -418,11 +419,11 @@ theorem xr_val {r : ℕ} (hr : r < 27) :
   obtain ⟨i, w, j, m, R⟩ := pr
   unfold pairOK at h
   dsimp only at h
-  obtain ⟨hX, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨hlen, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨hi, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨hj, h⟩ := (andB_eq' _ _).1 h
-  obtain ⟨hw, h⟩ := (andB_eq' _ _).1 h
+  obtain ⟨hX, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hlen, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hi, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hj, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hw, h⟩ := (Co1D.andB_iff _ _).1 h
   have hi' : i < 6 := Nat.le_of_ble_eq_true hi
   have hj' : j < 6 := Nat.le_of_ble_eq_true hj
   have hw' := lt6_spec hw
@@ -440,7 +441,7 @@ theorem xr_val {r : ℕ} (hr : r < 27) :
   by_cases m1 : m = 1
   · subst m1
     rw [Nat.beq_refl] at h
-    obtain ⟨hij, hwl⟩ := (andB_eq' _ _).1 h
+    obtain ⟨hij, hwl⟩ := (Co1D.andB_iff _ _).1 h
     have hw0 : W = 1 := by
       change (w.map u).prod = 1
       rw [List.length_eq_zero_iff.mp (Nat.eq_of_beq_eq_true hwl)]
@@ -471,7 +472,7 @@ theorem xr_val {r : ℕ} (hr : r < 27) :
     · exact absurd (Nat.eq_of_beq_eq_true hb) m2
   rw [hm2] at h
   have h3 : andB (Nat.beq m 3) (wk (sel2 CFSG.KD.FiFS.B) CFSG.KD.FiFS.nf (walk3 cs i w j) R) = true := h
-  obtain ⟨hm3, h4⟩ := (andB_eq' _ _).1 h3
+  obtain ⟨hm3, h4⟩ := (Co1D.andB_iff _ _).1 h3
   obtain rfl : m = 3 := Nat.eq_of_beq_eq_true hm3
   have hc := walk_cen _ R (by
     intro x hx
@@ -489,7 +490,7 @@ theorem xr_val {r : ℕ} (hr : r < 27) :
 noncomputable def piF : XT →* FG :=
   PresentedGroup.toGroup (f := fun t : Fin 6 => u t.val) (by
     rintro _ ⟨⟨r, hr⟩, rfl⟩
-    rw [bval_map]
+    rw [McLD.bval_map]
     rw [bval_congr (gen' := U) fun k => by
       rw [lift_gF]
       unfold U
@@ -513,9 +514,9 @@ theorem hgen_mem : ∀ h ∈ CFSG.KD.FiFW.hg, V (Ew h.1) ∈ piF.range := by
   have h1 := hgOK_spec hg_ok h hh
   obtain ⟨q, i, w, R⟩ := h
   unfold hgOne at h1
-  obtain ⟨hi, h1⟩ := (andB_eq' _ _).1 h1
-  obtain ⟨h2, h3⟩ := (andB_eq' _ _).1 h1
-  obtain ⟨hw, hq⟩ := (andB_eq' _ _).1 h2
+  obtain ⟨hi, h1⟩ := (Co1D.andB_iff _ _).1 h1
+  obtain ⟨h2, h3⟩ := (Co1D.andB_iff _ _).1 h1
+  obtain ⟨hw, hq⟩ := (Co1D.andB_iff _ _).1 h2
   have hw' := lt6_spec hw
   have hq' := lt6_spec hq
   have hc := walk_cen _ R (by

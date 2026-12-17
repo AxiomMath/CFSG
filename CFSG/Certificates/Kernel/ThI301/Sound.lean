@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.ThI301.Defs
 public import CFSG.Certificates.Kernel.Enum.ZCGlue
 public import Mathlib.GroupTheory.Perm.Fin
 public import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Shared.Init.Data.Bool
+import Mathlib.GroupTheory.Perm.Closure
 
 public section
 
@@ -20,7 +22,7 @@ theorem ncAt_prep {x y yi p : Nat} {X G : Perm (Fin 9)} (h : ncAt x y yi p = tru
     (hX : PRep 9 4 x X) (hy : PRep 9 4 y G) (hyi : PRep 9 4 yi G⁻¹) :
     X * (G * X * G⁻¹) ≠ G * X * G⁻¹ * X := by
   unfold ncAt at h
-  have hne := Nat.ne_of_beq_eq_false (bIf_ft h)
+  have hne := Nat.ne_of_beq_eq_false (MaxD2.bnot_e h)
   intro hc
   apply hne
   have e := congrArg (fun g : Perm (Fin 9) => ((g ⟨p, hp⟩ : Fin 9) : Nat)) hc
@@ -61,7 +63,7 @@ theorem thRange_iff {T : Nat → Nat} {rm lo cnt : Nat} {Y YI : Nat → Nat} :
 @[expose] def rep4 : Perm (Fin 9) := swap 0 1 * swap 2 3 * swap 4 5 * swap 6 7
 
 theorem cycleType_swap {x y : Fin 9} (h : x ≠ y) : (swap x y).cycleType = {2} := by
-  rw [(Perm.isCycle_swap h).cycleType, Perm.card_support_swap h]
+  rw [(Perm.isCycle_swap h).cycleType, Perm.card_supportFinset_swap h]
 
 theorem cycleType_mul_swap {f : Perm (Fin 9)} {x y : Fin 9} (h : x ≠ y)
     (hd : ∀ z, f z = z ∨ swap x y z = z) :
@@ -98,7 +100,7 @@ theorem invol_isConj_rep {X : Perm (Fin 9)} (h2 : X * X = 1) (h1 : X ≠ 1) :
 
 theorem closure_swap_finRotate :
     Subgroup.closure ({swap 0 1, finRotate 9} : Set (Perm (Fin 9))) = ⊤ := by
-  have h := Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 7)) support_finRotate 0
+  have h := Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 7)) supportFinset_finRotate 0
   have e : (finRotate (7 + 2)) 0 = 1 := by decide
   rw [e, Set.pair_comm] at h
   exact h

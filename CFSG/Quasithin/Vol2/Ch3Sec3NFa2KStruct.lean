@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Basic
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2L2Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -52,11 +57,11 @@ theorem mem_normalizer_of_conj_mem' {G : Type} [Group G] [Finite G] {H L : Subgr
   set L' := L.map (MulAut.conj r).toMonoidHom with hL'def
   have hL' : L' ∈ cComp H := by
     have h1 := cComp_map_mulEquiv (MulAut.conj r) hL
-    rwa [map_conj_eq_self_of_mem hr] at h1
+    rwa [map_conj_self_of_mem hr] at h1
   have hne : L ≠ L' := by
     intro h
     apply hrL
-    rw [CFSG.Quasithin.EmptyFaithfulMultiple.mem_normalizer_iff_map_conj]
+    rw [mem_normalizer_iff_map]
     exact h.symm
   have hcomm := L15420.commutator_le_pCoreOf_of_ne hL hL' hne hq hZ
   have hy'L' : r * y * r⁻¹ ∈ L' := ⟨y, hyL, rfl⟩
@@ -101,7 +106,7 @@ theorem mem_normalizer_of_conj_mem' {G : Type} [Group G] [Finite G] {H L : Subgr
     · simpa [inv_pow] using h4
     · simpa using h4
   have h6 : y ∈ pCoreOf 2 L :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.L15420.mem_of_pow_mem_of_pow_mem
+    mem_of_pow_mem_of_pow_mem
       (Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3)) h5
       (by rw [← hy3, pow_orderOf_eq_one]; exact Subgroup.one_mem _)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -194,10 +199,10 @@ theorem kstruct_pre (_h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) (c : A2Cfg G T 
     have h1 : K.map (MulAut.conj t).toMonoidHom ∈ cComp H₀ := map_conj_mem_cComp hK htH
     have h2 : modO2Image H₀ (K.map (MulAut.conj t).toMonoidHom) = modO2Image H₀ K := by
       refine (modO2Image_conj (H := H₀) (L := K) ⟨t, htH⟩).trans ?_
-      refine A38.map_conj_eq_iff.mpr ?_
+      refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr ?_
       rw [Subgroup.normalizer_eq_top_iff.mpr hnorm]
       exact Subgroup.mem_top _
-    exact A38.map_conj_eq_iff.mp (modO2Image_injOn H₀ h1 hK h2)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (modO2Image_injOn H₀ h1 hK h2)
   set Ab' := Ab.map (MulAut.conj tb).toMonoidHom with hAb'
   have hcomm' : ∀ a ∈ Ab, ∀ b ∈ Ab', a * b = b * a := by
     intro a ha b hb
@@ -214,10 +219,10 @@ theorem kstruct_pre (_h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) (c : A2Cfg G T 
     apply htbn
     have h1 : K' = K := by
       rw [hK']
-      exact A38.map_conj_eq_iff.mpr hN
+      exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hN
     have h3' : Ab.map (MulAut.conj (π ⟨t₀, ht₀H⟩)).toMonoidHom = Ab :=
       hK'b.symm.trans (congrArg (modO2Image H₀) h1)
-    exact A38.map_conj_eq_iff.mp h3'
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h3'
   have hs : ∀ s ∈ T, K.map (MulAut.conj s).toMonoidHom = K ∨
       K.map (MulAut.conj s).toMonoidHom = K' := by
     intro s hs
@@ -243,12 +248,12 @@ theorem kstruct_pre (_h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) (c : A2Cfg G T 
     · rintro _ ⟨k, hk, rfl⟩
       exact mem_conjClosure ht₀T' hk
   have hKKb : modO2Image H₀ (K ⊔ K') = Ab ⊔ Ab' := by
-    rw [Lem3313B.img_sup (le_of_mem_cComp hK) (le_of_mem_cComp hK'c), hK'b]
+    rw [L32A.R727.modO2Image_sup (le_of_mem_cComp hK) (le_of_mem_cComp hK'c), hK'b]
   have hYbA : modO2Image H₀ (oTwoUpper H) ≤ Ab ⊔ Ab' := by
     rw [← hKKb]
-    exact Lem3313B.img_mono (hYK.trans hKK.le)
+    exact L32A.modO2Image_mono (hYK.trans hKK.le)
   set Pb := modO2Image H₀ P3 with hPb
-  have hPbY : Pb ≤ modO2Image H₀ (oTwoUpper H) := Lem3313B.img_mono hP3.1
+  have hPbY : Pb ≤ modO2Image H₀ (oTwoUpper H) := L32A.modO2Image_mono hP3.1
   have hPb9 : Nat.card Pb = 9 := by
     rw [← hP3card]
     have hinj : Function.Injective (π.comp (P3.subgroupOf H₀).subtype) := by
@@ -287,11 +292,11 @@ theorem kstruct_pre (_h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) (c : A2Cfg G T 
     have h2 : modO2Image H₀ (K.map (MulAut.conj u).toMonoidHom) = modO2Image H₀ K := by
       refine (modO2Image_conj (H := H₀) (L := K) ⟨u, huH⟩).trans ?_
       rw [hmk]
-      exact A38.map_conj_eq_iff.mpr (Subgroup.one_mem _)
-    exact A38.map_conj_eq_iff.mp (modO2Image_injOn H₀ h1 hK h2)
+      exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.one_mem _)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (modO2Image_injOn H₀ h1 hK h2)
   have hPSL : Nonempty (↥(modO2Image H₀ K') ≃* PSL(2, ZMod q)) := by
     obtain ⟨e₁⟩ := modO2_mulEquiv hK
-    obtain ⟨e₂⟩ := nonempty_mulEquiv_psl_zmod c.q_prime c.model
+    obtain ⟨e₂⟩ := Vol2.Ch10.SecB.psl_two_of_model c.q_prime c.model
     rw [hK'b]
     exact ⟨(Subgroup.equivMapOfInjective Ab (MulAut.conj (π ⟨t₀, ht₀H⟩)).toMonoidHom
       (MulAut.conj (π ⟨t₀, ht₀H⟩)).injective).symm.trans (e₁.symm.trans e₂)⟩
@@ -382,7 +387,7 @@ theorem R_le_normalizer_K (h37 : A37ForSQTKCat)
       omega
     have : Fact q.Prime := ⟨c.q_prime⟩
     have : NeZero q := ⟨c.q_prime.ne_zero⟩
-    obtain ⟨e⟩ := nonempty_mulEquiv_psl_zmod c.q_prime c.model
+    obtain ⟨e⟩ := Vol2.Ch10.SecB.psl_two_of_model c.q_prime c.model
     have hcen : Subgroup.center (PSL(2, ZMod q)) = ⊥ :=
       L2q.center_eq_bot (Nat.card_zmod q) c.q_prime hq5
     rw [eq_bot_iff]

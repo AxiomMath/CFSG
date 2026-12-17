@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Background.SmithD321SQ
 public import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpTwoTwo
 public import CFSG.Quasithin.EmptyFaithful.S14113bFStar
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Quasithin.Background.B5Statement
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -186,19 +190,6 @@ private theorem burnsideB5b_odd_card_map_mk {H : Type*} [Group H] [Finite H] (K 
     Subgroup.mem_map_of_mem K.subtype (hT (Subgroup.mem_zpowers y))
   exact hxP ⟨hx, hle hxT⟩
 
-private theorem burnsideB5b_ker_le_frattini {T Q : Type*} [Group T] [Group Q] (ψ : T →* Q)
-    (hψ : Function.Surjective ψ) (hmin : ∀ H : Subgroup T, H.map ψ = ⊤ → H = ⊤) :
-    ψ.ker ≤ frattini T := by
-  refine le_iInf₂ fun H hH => ?_
-  have hH' : IsCoatom H := hH
-  by_contra hKH
-  have hsup : H ⊔ ψ.ker = ⊤ := hH'.2 _ (left_lt_sup.mpr hKH)
-  refine hH'.1 (hmin H (eq_top_iff.mpr fun q _ => ?_))
-  obtain ⟨t, rfl⟩ := hψ q
-  have ht : t ∈ H ⊔ ψ.ker := hsup ▸ Subgroup.mem_top t
-  rw [← Subgroup.comap_map_eq] at ht
-  exact ht
-
 private theorem burnsideB5b_exists_cover {G : Type} [Group G] [Finite G]
     (hG : CFSG.Quasithin.IsQuotientOfSQTK G) :
     ∃ (Gh : Type) (_ : Group Gh) (_ : Finite Gh) (α : Gh →* G), Function.Surjective α ∧
@@ -220,7 +211,7 @@ private theorem burnsideB5b_exists_cover {G : Type} [Group G] [Finite G]
     have h2 : H.map S₁.subtype = S₁ := hS₁.eq_of_le h1 (Subgroup.map_subtype_le H)
     refine Subgroup.map_injective S₁.subtype_injective ?_
     rw [h2, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hfr : ψ.ker ≤ frattini ↥S₁ := burnsideB5b_ker_le_frattini ψ hψ hmin
+  have hfr : ψ.ker ≤ frattini ↥S₁ := ker_le_frattini_of_forall_map_eq_top ψ hψ hmin
   have hKnil : Group.IsNilpotent ↥ψ.ker := by
     have : Group.IsNilpotent ↥(frattini ↥S₁) := frattini_nilpotent
     exact Group.nilpotent_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hfr)
@@ -312,7 +303,7 @@ private theorem burnsideB5b_lift_component {G Gh : Type} [Group G] [Finite G] [G
   classical
   have hLC : CFSG.IsComponent L :=
     ⟨CFSG.Quasithin.B1Red.isQuasisimple_of_open hL.2.2,
-      CFSG.Quasithin.A3.subnormal_top_iff.mp hL.2.1⟩
+      IsSubnormal.top_iff.mp hL.2.1⟩
   have hLc : L ∈ CFSG.Quasithin.cComp (⊤ : Subgroup G) :=
     CFSG.Quasithin.mem_cComp_top_of_isComponent hLC
   have hsolv : Group.IsSolvable ↥α.ker := by
@@ -398,7 +389,7 @@ private theorem burnsideB5b_lift_component {G Gh : Type} [Group G] [Finite G] [G
   have hLq : CFSG.IsQuasisimple ↥Lh :=
     CFSG.Quasithin.SmithD321.isQuasisimple_of_comm_ker ρ hperf hsimp hnab hcent
   exact ⟨le_top, CFSG.Quasithin.subnormal_of_mem_cComp hLh,
-    CFSG.Quasithin.B1Red.isQuasisimple_to_open hLq⟩
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq⟩
 
 private theorem burnsideB5b_genFitting_map {G Gh : Type} [Group G] [Finite G] [Group Gh] [Finite Gh]
     (α : Gh →* G) (hα : Function.Surjective α)
@@ -442,7 +433,7 @@ private theorem burnsideB5b_genFitting_map {G Gh : Type} [Group G] [Finite G] [G
           CFSG.LocalCores.isQuasisimple_map
             (CFSG.Quasithin.B1Red.isQuasisimple_of_open hLh.2.2) α hker
         exact hEG ▸ le_sSup ⟨le_top, CFSG.Quasithin.A3.subnormal_top_map hα hLh.2.1,
-          CFSG.Quasithin.B1Red.isQuasisimple_to_open hq⟩
+          LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
   rw [hF, hE]
 
 end BurnsideB5b2
@@ -807,7 +798,7 @@ private theorem burnsideB55_nat_case {V : Type} [CommGroup V] {K : Subgroup (Mul
   have hUinv := h.2.2.2.1
   refine ⟨hne, ?_, burnsideB55_isIrrSec_iff.2 ⟨hne, hirr⟩, ?_⟩
   · intro g hg
-    exact B5.mem_stabSub_of_inv (fun w hw => hUinv ⟨g, hg⟩ w hw)
+    exact LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (fun w hw => hUinv ⟨g, hg⟩ w hw)
       (fun w hw => hUinv ⟨g⁻¹, K.inv_mem hg⟩ w hw)
   · rw [eq_bot_iff]
     intro g hg
@@ -832,7 +823,7 @@ private theorem burnsideB55_core {V : Type} [CommGroup V] [Finite V] (hV : ∀ v
   have hO2 : pCoreOf 2 M = ⊥ := B5.o2_G hH
   have hnt : Nontrivial ↥K :=
     CFSG.ComponentClassification.Quasisimple.nontrivial
-      (B1Red.isQuasisimple_to_open (B5.quasi_L hH))
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (B5.quasi_L hH))
   have hKne : K ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot K).1 hnt
   suffices hsec : ∃ W U : Subgroup V, U < W ∧ M ≤ stabSub W ∧ M ≤ stabSub U ∧
       XMod.IsIrrSec ↥K U W ∧ K ⊓ centSec W U = ⊥ ∧ B42ModulePair K W U by
@@ -851,7 +842,7 @@ private theorem burnsideB55_core {V : Type} [CommGroup V] [Finite V] (hV : ∀ v
         exact hKne (by rw [← hfaith]; exact (inf_eq_left.2 hKc).symm)
       obtain ⟨h1, -⟩ := B1More.normal_le_center_genFitting (G := M) (N := M ⊓ centSec W U)
         inf_le_left (fun g hg n hn => ⟨M.mul_mem (M.mul_mem hg hn.1) (M.inv_mem hg),
-          conj_mem_centSec (hMW hg) (hMU hg) hn.2⟩) hq hNK
+          StabLat.conj_mem_centSec (hMW hg) (hMU hg) hn.2⟩) hq hNK
       rw [hF] at h1
       rw [eq_bot_iff, ← hfaith]
       exact fun x hx => ⟨h1 hx, hx.2⟩
@@ -893,56 +884,6 @@ private theorem burnsideB55_core {V : Type} [CommGroup V] [Finite V] (hV : ∀ v
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
         (Or.inr (Or.inl ⟨ZMod 2, inferInstance, inferInstance, hcard, π,
           hI ⟨0, by omega⟩⟩)))))))))))
-
-private theorem burnsideB55_autSec_eq {V : Type*} [CommGroup V] (X : Subgroup (MulAut V))
-    {W U : Subgroup V} (hUW : U ≤ W) :
-    CFSG.ASVolI.ChB.autSec X W U = CFSG.Quasithin.autSec X W U := by
-  ext φ
-  constructor
-  · rintro ⟨g, hgX, hgW, hgU, h⟩
-    rw [CFSG.Quasithin.autSec, CFSG.Quasithin.mem_autQuot]
-    have hK : CFSG.Quasithin.resHom W ⟨g, hgW⟩ ∈ CFSG.Quasithin.stabSub (U.subgroupOf W) := by
-      rw [CFSG.Quasithin.mem_stabSub]
-      intro x
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, CFSG.Quasithin.resHom_apply]
-      exact CFSG.Quasithin.mem_stabSub.1 hgU x
-    refine ⟨⟨CFSG.Quasithin.resHom W ⟨g, hgW⟩, hK⟩,
-      CFSG.Quasithin.mem_autSub.2 ⟨⟨g, hgW⟩, hgX, rfl⟩, ?_⟩
-    apply MulEquiv.ext
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H w =>
-      rw [CFSG.Quasithin.quotHom_mk]
-      exact (h w ⟨g w, (CFSG.Quasithin.mem_stabSub.1 hgW w).2 w.2⟩ rfl).symm
-  · intro hφ
-    obtain ⟨g', hg', rfl⟩ := CFSG.Quasithin.mem_autQuot.1 hφ
-    obtain ⟨g₁, hgX, hg₁⟩ := CFSG.Quasithin.mem_autSub.1 hg'
-    have hK : ∀ x : W, CFSG.Quasithin.resHom W g₁ x ∈ U.subgroupOf W ↔ x ∈ U.subgroupOf W := by
-      intro x
-      have := CFSG.Quasithin.mem_stabSub.1 g'.2 x
-      rw [← hg₁] at this
-      exact this
-    have hgU : (g₁ : MulAut V) ∈ CFSG.Quasithin.stabSub U := by
-      rw [CFSG.Quasithin.mem_stabSub]
-      intro v
-      constructor
-      · intro hv
-        have hvW : v ∈ W := (CFSG.Quasithin.mem_stabSub.1 g₁.2 v).1 (hUW hv)
-        have hmem := (hK ⟨v, hvW⟩).1
-          (by rw [Subgroup.mem_subgroupOf, CFSG.Quasithin.resHom_apply]; exact hv)
-        exact Subgroup.mem_subgroupOf.1 hmem
-      · intro hv
-        have hvW : v ∈ W := hUW hv
-        have hmem := (hK ⟨v, hvW⟩).2 (Subgroup.mem_subgroupOf.2 hv)
-        rw [Subgroup.mem_subgroupOf, CFSG.Quasithin.resHom_apply] at hmem
-        exact hmem
-    refine ⟨g₁, hgX, g₁.2, hgU, ?_⟩
-    intro w w' hw
-    rw [CFSG.Quasithin.quotHom_mk]
-    congr 1
-    apply Subtype.ext
-    rw [← hg₁, CFSG.Quasithin.resHom_apply]
-    exact hw.symm
 
 private theorem burnsideB55_mem_map_subtype {V : Type*} [CommGroup V] {W₀ : Subgroup V}
     (W : Subgroup ↥W₀) (w : ↥W₀) : (w : V) ∈ W.map W₀.subtype ↔ w ∈ W :=
@@ -1198,11 +1139,11 @@ private theorem burnsideB55_transport {V : Type} [CommGroup V] {W₀ : Subgroup 
       exact h3
   ·
     rw [burnsideB55_autSec_map W U hst, burnsideB55_autSec_map W U hL0,
-      burnsideB55_genFitting_map_equiv, burnsideB55_autSec_eq _ hUW', burnsideB55_autSec_eq _ hUW',
+      burnsideB55_genFitting_map_equiv, burnsideB1b_autSec_eq _ hUW', burnsideB1b_autSec_eq _ hUW',
       hF]
   ·
     obtain ⟨B, hBA, hB⟩ := hex
-    rw [← burnsideB55_autSec_eq _ hUW'] at hBA hB
+    rw [← burnsideB1b_autSec_eq _ hUW'] at hBA hB
     refine ⟨B.map (MulAut.congr (burnsideB55_secEquiv W U)).toMonoidHom, ?_, ?_⟩
     · rw [burnsideB55_autSec_map W U hA0]
       exact Subgroup.map_mono hBA
@@ -1317,7 +1258,7 @@ theorem as_B_5_9
   have h57 := CFSG.Quasithin.FFC.b57Input_of hP4 hB51 hA21
     (CFSG.Quasithin.FFC.b57Exc_of hP4 hB51 hA21)
   have hLast := CFSG.Quasithin.SmithB57.b59Last_holds hB51 hB42 hA21
-  have hI16 := CFSG.Quasithin.asI16Cover_of
+  have hI16 := H13.VolI.asI16Cover_holds
   intro V _ _ G hc A L hA hL hAL
   exact CFSG.Quasithin.FFC.B59.asB59_of_inputs hP4 hB51 hB42 hA21 h57 hLast hI16 V G hc A L hA hL hAL
 

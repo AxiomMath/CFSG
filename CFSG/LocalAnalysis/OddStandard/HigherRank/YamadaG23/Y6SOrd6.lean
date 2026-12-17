@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Set5
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrL110A
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,30 +14,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-private lemma mem_sup_zpowers_of_le_normalizer {V : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (hx : x ∈ V ⊔ Subgroup.zpowers g) :
-    ∃ v ∈ V, ∃ i : ℤ, x = v * g ^ i := by
-  let M : Subgroup G := V ⊔ Subgroup.zpowers g
-  have hnorm : M ≤ Subgroup.normalizer (V : Set G) :=
-    sup_le (Subgroup.le_normalizer (H := V)) (Subgroup.zpowers_le.mpr hg)
-  have : (V.subgroupOf M).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hnorm
-  have htop : (⊤ : Subgroup ↥M) =
-      (V.subgroupOf M) ⊔ (Subgroup.zpowers g).subgroupOf M := by
-    rw [← Subgroup.subgroupOf_sup (show V ≤ M from le_sup_left)
-      (show Subgroup.zpowers g ≤ M from le_sup_right), Subgroup.subgroupOf_self]
-  have hxM : (⟨x, hx⟩ : ↥M) ∈ (⊤ : Subgroup ↥M) := Subgroup.mem_top _
-  rw [htop] at hxM
-  obtain ⟨y, hy, z, hz, hyz⟩ :=
-    (Subgroup.mem_sup_of_normal_left (s := V.subgroupOf M)
-      (t := (Subgroup.zpowers g).subgroupOf M) (x := (⟨x, hx⟩ : ↥M))).mp hxM
-  have hy' : (y : G) ∈ V := hy
-  have hz' : (z : G) ∈ Subgroup.zpowers g := hz
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hz'
-  refine ⟨(y : G), hy', i, ?_⟩
-  rw [hi]
-  exact (congrArg Subtype.val hyz).symm
 
 private lemma orderOf_perm3_prod_swap :
     orderOf ((Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 3)),

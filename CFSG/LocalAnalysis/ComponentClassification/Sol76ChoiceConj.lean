@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Transport
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Setting
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76StrongEmb
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -16,7 +17,7 @@ theorem isKleinFour_map_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃*
   refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
   · rw [Subgroup.card_map_of_injective e.injective, hV.card_four]
   · obtain ⟨v, hv, rfl⟩ := hx
-    rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hV hv, map_one]
+    rw [← map_pow, kleinFour_sq hV hv, map_one]
 
 theorem isTwoDisconnected_of_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K')
     (h : IsTwoDisconnected K) : IsTwoDisconnected K' := by
@@ -40,7 +41,7 @@ theorem isTwoDisconnected_of_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K
     (p := fun X Y : Subgroup K => IsKleinFour X ∧ IsKleinFour Y ∧ X ≤ centralizer (Y : Set K))
     (fun X : Subgroup K' => X.map e.symm.toMonoidHom) hadj _ _ hpath
   simp only [Function.onFun] at h1
-  rwa [LocalCores.map_map_symm, LocalCores.map_map_symm] at h1
+  rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv, LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at h1
 
 variable {G G' : Type} [Group G] [Group G'] (φ : G ≃* G')
 
@@ -93,12 +94,12 @@ theorem isKBalanced_map {N : Subgroup G} (h : IsKBalanced N) :
   · constructor
     · rintro ⟨hJ, hJs⟩
       have h1 := isTwoComponentIn_map φ.symm hJ
-      rw [LocalCores.map_map_symm] at h1
+      rw [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at h1
       obtain ⟨i, hi⟩ := (hiff _).mp ⟨h1, map_mem_solomonKStar φ.symm hJs⟩
       refine ⟨i, ?_⟩
       change (K i).map φ.toMonoidHom = J
       rw [hi]
-      simpa using LocalCores.map_map_symm φ.symm J
+      simpa using LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv φ.symm J
     · rintro ⟨i, rfl⟩
       obtain ⟨hKi, hKis⟩ := (hiff (K i)).mpr ⟨i, rfl⟩
       exact ⟨isTwoComponentIn_map φ hKi, map_mem_solomonKStar φ hKis⟩
@@ -139,8 +140,8 @@ theorem kStarComponents_map (N : Subgroup G) :
   · rintro ⟨hJ', hJ's⟩
     refine ⟨J'.map φ.symm.toMonoidHom, ⟨?_, map_mem_solomonKStar φ.symm hJ's⟩, ?_⟩
     · have h1 := isTwoComponentIn_map φ.symm hJ'
-      rwa [LocalCores.map_map_symm] at h1
-    · simpa using LocalCores.map_map_symm φ.symm J'
+      rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at h1
+    · simpa using LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv φ.symm J'
   · rintro ⟨J, ⟨hJ, hJs⟩, rfl⟩
     exact ⟨isTwoComponentIn_map φ hJ, map_mem_solomonKStar φ hJs⟩
 
@@ -165,7 +166,7 @@ theorem isSolomonChoice_map {N : Subgroup G} (h : IsSolomonChoice N) :
   · rw [← map_solomonKStarOf, ← htop G G' φ] at hle
     exact (Subgroup.map_le_map_iff_of_injective φ.injective).mp hle
   · have hN'' : (N'.map φ.symm.toMonoidHom).map φ.toMonoidHom = N' := by
-      simpa using LocalCores.map_map_symm φ.symm N'
+      simpa using LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv φ.symm N'
     have hv' : ¬ solomonKStarOf (N'.map φ.symm.toMonoidHom) ≤ solomonKStarOf (⊤ : Subgroup G) := by
       intro hle
       apply hv

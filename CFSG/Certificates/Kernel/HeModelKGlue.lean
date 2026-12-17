@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.HeModelK
 public import CFSG.Certificates.Kernel.HexaKGlue
 public import CFSG.Certificates.Kernel.HeAutKLoops
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeModelsTests
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -37,14 +40,9 @@ theorem allN_and {N : Nat} {a b : Nat → Bool} (h : allN N (fun j => a j && b j
   exact ⟨List.all_eq_true.2 fun i hi => (h' i (List.mem_range.1 hi)).1,
     List.all_eq_true.2 fun i hi => (h' i (List.mem_range.1 hi)).2⟩
 
-theorem anyN_spec {N : Nat} {f : Nat → Bool} (h : anyN N f = true) : ∃ i < N, f i = true := by
-  rw [anyN_eq] at h
-  obtain ⟨i, hi, e⟩ := List.any_eq_true.1 h
-  exact ⟨i, List.mem_range.1 hi, e⟩
-
 theorem any_map_anyN {α : Type} {N : Nat} {f : Nat → α} {p : α → Bool} {q : Nat → Bool}
     (h : ∀ i < N, p (f i) = q i) (hq : anyN N q = true) : ((List.range N).map f).any p = true := by
-  obtain ⟨i, hi, e⟩ := anyN_spec hq
+  obtain ⟨i, hi, e⟩ := FixBoundK.Pair.fbkP_anyN hq
   exact any_map_intro hi ((h i hi).trans e)
 
 theorem filter_map_length {α : Type} {N : Nat} {f : Nat → α} {p : α → Bool} {q : Nat → Bool}
@@ -93,13 +91,13 @@ theorem all_commN_eq {g x : Nat} {G : Nat → Nat} (hx : PP n w x) (hG : ∀ j <
     ((List.range g).map fun j => unpack n w (G j)).all (commN n (unpack n w x)) =
       allN g fun j => comm n w x (G j) := by
   rw [allN_eq']
-  exact all_map_congr fun j hj => commN_PP hx (hG j (List.mem_range.1 hj))
+  exact all_mapL fun j hj => commN_PP hx (hG j (List.mem_range.1 hj))
 
 theorem _root_.CFSG.KC.BfsPin.PP.pwK {a : Nat} (ha : PP n w a) : ∀ k, PP n w (pw n w a k)
   | 0 => PP.id ha.sz
   | k + 1 => by
     change PP n w (strictN (pw n w a k) fun acc => mul n w a acc)
-    rw [strictN_eq']
+    rw [CFSG.KS.PF.strictN_eqP]
     exact ha.mul (ha.pwK k)
 
 theorem powN_PP {a : Nat} (ha : PP n w a) : ∀ k,
@@ -108,7 +106,7 @@ theorem powN_PP {a : Nat} (ha : PP n w a) : ∀ k,
   | k + 1 => by
     change mulN n (unpack n w a) (powN n (unpack n w a) k) =
       unpack n w (strictN (pw n w a k) fun acc => mul n w a acc)
-    rw [strictN_eq', powN_PP ha k, mulN_PP ha (ha.pwK k)]
+    rw [CFSG.KS.PF.strictN_eqP, powN_PP ha k, mulN_PP ha (ha.pwK k)]
     rfl
 
 theorem normsN_eq {NF g x : Nat} {TF GF : Nat → Nat} (hF : ∀ i < NF, PP n w (TF i))
@@ -117,19 +115,17 @@ theorem normsN_eq {NF g x : Nat} {TF GF : Nat → Nat} (hF : ∀ i < NF, PP n w 
       ((List.range g).map fun k => unpack n w (GF k)) (unpack n w x) = normsK n w NF TF g GF x := by
   unfold normsN normsK
   rw [allN_eq']
-  refine all_map_congr fun k hk => ?_
+  refine all_mapL fun k hk => ?_
   have pk := hG k (List.mem_range.1 hk)
   rw [conjA_PP hx pk, inLN_eq (hx.conjK pk) hF]
-
-theorem shl1 (k : Nat) : Nat.shiftLeft 1 k = 2 ^ k := (Nat.shiftLeft_eq 1 k).trans (Nat.one_mul _)
 
 theorem stabW_eq {k : Nat} (hk : 2 ^ k ≤ 32) (x : Nat) :
     stabW k (unpack 32 w x) = stabWK w k x := by
   unfold stabW stabWK
-  rw [allN_eq', shl1]
+  rw [allN_eq', shl_one]
   refine all_congr_mem fun v hv => ?_
   have hv' := List.mem_range.1 hv
-  rw [unpack_getElem!, ite_eq_left (by omega), blt_eq_decide]
+  rw [WordF.getElem!_unpack, ite_eq_left (by omega), blt_eq_decide]
 
 theorem unipW_eq {k : Nat} (hk : 2 ^ k ≤ 32) (x : Nat) :
     unipW k (unpack 32 w x) = unipWK w k x := by
@@ -137,14 +133,14 @@ theorem unipW_eq {k : Nat} (hk : 2 ^ k ≤ 32) (x : Nat) :
       (List.range (2 ^ k)).all fun v => Nat.beq (pg w (mask w) x v) v := by
     refine all_congr_mem fun v hv => ?_
     have hv' := List.mem_range.1 hv
-    rw [unpack_getElem!, ite_eq_left (by omega), beq_nat]
+    rw [WordF.getElem!_unpack, ite_eq_left (by omega), beq_nat]
   have e2 : ((List.range 32).all fun v => decide (Nat.xor (unpack 32 w x)[v]! v < 2 ^ k)) =
       (List.range 32).all fun v => Nat.blt (Nat.xor (pg w (mask w) x v) v) (2 ^ k) := by
     refine all_congr_mem fun v hv => ?_
     have hv' := List.mem_range.1 hv
-    rw [unpack_getElem!, ite_eq_left hv', blt_eq_decide]
+    rw [WordF.getElem!_unpack, ite_eq_left hv', blt_eq_decide]
   unfold unipW unipWK
-  rw [andB_eq, allN_eq', allN_eq', shl1, e1, e2]
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, allN_eq', allN_eq', shl_one, e1, e2]
 
 theorem uniqEN_of {NX NE NF FB : Nat} {TX TE TF : Nat → Nat}
     (sX : ∀ i < NX, PP n w (TX i)) (sE : ∀ i < NE, PP n w (TE i)) (sF : ∀ i < NF, PP n w (TF i))
@@ -156,7 +152,7 @@ theorem uniqEN_of {NX NE NF FB : Nat} {TX TE TF : Nat → Nat}
   have hb : ∀ i < NX, bitK FB i = Nat.beq (mul n w (TX i) (TX i)) (pidn n w) := by
     intro i hi
     have e := allN_spec hf i hi
-    rw [strictB_eq', strictB_eq', andB_eq, Bool.and_eq_true] at e
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at e
     exact eqB_true e.2
   have hcnt : ∀ i < NX,
       (((List.range NX).map fun i => unpack n w (TX i)).filter fun y =>
@@ -167,7 +163,7 @@ theorem uniqEN_of {NX NE NF FB : Nat} {TX TE TF : Nat → Nat}
     simp only [Nat.zero_add]
     refine filter_map_length fun j hj => ?_
     have pj := sX j hj
-    rw [mulN_PP pj pj, eqA_id_PP (pj.mul pj), commN_PP (sX i hi) pj, hb j hj, andB_eq]
+    rw [mulN_PP pj pj, eqA_id_PP (pj.mul pj), commN_PP (sX i hi) pj, hb j hj, CertificateChecks.KernelCo1B.andB_eq_and]
     rfl
   unfold uniqEN
   refine all_map_intro fun i hi => ?_
@@ -175,10 +171,10 @@ theorem uniqEN_of {NX NE NF FB : Nat} {TX TE TF : Nat → Nat}
   have u := allR_spec hu i hi
   rw [Nat.zero_add] at u
   unfold ueAt at u
-  rw [strictB_eq', hb i hi] at u
+  rw [CFSG.KS.PF.strictB_eqP, hb i hi] at u
   rw [mulN_PP pi pi, eqA_id_PP (pi.mul pi), eqA_id_PP pi, inLN_eq pi sE, inLN_eq pi sF, hcnt i hi,
     ← blt_eq_decide]
-  simp only [orB_eq, notB_eq, Bool.or_assoc] at u ⊢
+  simp only [HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.or_assoc] at u ⊢
   exact u
 
 end CFSG.KC.HeModelK

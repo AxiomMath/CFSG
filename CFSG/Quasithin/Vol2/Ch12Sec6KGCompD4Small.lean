@@ -30,6 +30,8 @@ public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -337,7 +339,7 @@ theorem false_of_autConf_3d4_small {M : Type} [Group M] {f : ℕ} (hf1 : 1 ≤ f
   have := finite_modGL (τ := TwistTag.D4.tag) (K := K)
   set C₀ := graphFixedRootGroup TwistTag.D4 K σ.toRingHom with hC₀
   have hZ : Subgroup.center ↥C₀ = ⊥ := exceptional_fixed_center_trivial TwistTag.D4 K σ
-  have hcj := conj_injective_of_center_eq_bot hZ
+  have hcj := conj_inj_of_center_bot hZ
   have h₀ := h.map e
   obtain ⟨S, hS, hSν⟩ := h₀.sylow
   obtain ⟨g, hg⟩ := exists_map_conj_eq hS (isSylowTwoOf_d4U (σ := σ))

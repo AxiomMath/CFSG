@@ -98,10 +98,6 @@ section Fam
 
 variable {m : ℕ} {K : Type} [Field K]
 
-theorem wordEval_eq_prod_sylowX
-    (x : ℕ → K) (w : Word) :
-    wordEval K x w = (w.map fun f => sylowX K f.1 (polyEval x f.2)).prod := rfl
-
 theorem sylowX_zero
     (r : ℕ) : sylowX K r (0 : K) = 1 := pinnedX_zero _ _ _
 

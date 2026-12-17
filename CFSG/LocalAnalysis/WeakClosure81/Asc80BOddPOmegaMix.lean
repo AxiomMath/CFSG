@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPOmegaMixGen
 import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPOmegaMixCrux
 import CFSG.LieType.SeitzGeneration.RootPairOrthModel
 import CFSG.Mathlib.FieldTheory.Finite.QuadraticZeroMulti
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -24,27 +25,6 @@ omit [Finite K] in
 private lemma eichler_neg_neg (u w : Fin d → K) :
     eichler Q (-u) (-w) = eichler Q u w := by
   simpa using (eichler_smul_left (Q := Q) (-1) u (-w))
-
-omit [Finite K] in
-private lemma matrixProjectiveConjugationHom_apply_eq_of_commute (g : similarityPairs Q)
-    (X : matrixDerived Q)
-    (h : ∀ v, coordinateSemilinearMap g.val (matrixLinearIso (X : GL (Fin d) K) v) =
-      matrixLinearIso (X : GL (Fin d) K) (coordinateSemilinearMap g.val v)) :
-    matrixProjectiveConjugationHom Q g (matrixProjectiveProjection Q X) =
-      matrixProjectiveProjection Q X := by
-  change matrixProjectiveConjugation Q g (matrixProjectiveProjection Q X) = _
-  rw [matrixProjectiveConjugation_mk]
-  congr 1
-  apply Subtype.ext
-  change matrixConjugation g.val (X : GL (Fin d) K) = X
-  apply matrixLinearIso.injective
-  apply LinearEquiv.ext
-  intro v
-  change matrixLinearEquiv (matrixConjugation g.val (X : GL (Fin d) K)) v = _
-  rw [matrixConjugation_vector]
-  have hv := h ((coordinateSemilinearMap g.val).symm v)
-  rw [AddEquiv.apply_symm_apply] at hv
-  exact hv
 
 private lemma finrank_le_four_of_no_singular_zero
     (Bm : (Fin d → K) →ₗ[K] (Fin d → K)) {W : Submodule K (Fin d → K)}
@@ -159,7 +139,7 @@ theorem planeGen_of_mixed_lifts (h2 : (2 : K) ≠ 0) (hnd : Q.polarBilin.Nondege
     intro v
     have hp : polar Q (A v) (A v) = polar Q v v := by
       rw [hAsaA v (A v), hA2' v]
-    rw [polar_self_eq_two_mul, polar_self_eq_two_mul] at hp
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at hp
     exact mul_left_cancel₀ h2 hp
   have hB2' : ∀ v, Bm (Bm v) = β • v := hB2σ
   have hBsa' : ∀ u w, polar Q (Bm u) w = polar Q u (Bm w) := hBsaσ
@@ -269,7 +249,7 @@ theorem planeGen_of_mixed_lifts (h2 : (2 : K) ≠ 0) (hnd : Q.polarBilin.Nondege
       simpa using congrArg (fun f : (Fin d → K) ≃ₗ[K] (Fin d → K) => f v) hXe
     have hfix : matrixProjectiveConjugationHom Q ga (matrixProjectiveProjection Q ⟨X, hX⟩) =
         matrixProjectiveProjection Q ⟨X, hX⟩ := by
-      apply matrixProjectiveConjugationHom_apply_eq_of_commute ga ⟨X, hX⟩
+      apply RankFourTheoremC.PEmpty.ParrottKGGOmPlus.matrixProjectiveConjugationHom_apply_eq_of_commute ga ⟨X, hX⟩
       intro v
       calc coordinateSemilinearMap ga.val (matrixLinearIso (X : GL (Fin d) K) v)
           = a • A (matrixLinearIso (X : GL (Fin d) K) v) := hσa_smul _
@@ -292,7 +272,7 @@ theorem planeGen_of_mixed_lifts (h2 : (2 : K) ≠ 0) (hnd : Q.polarBilin.Nondege
       simpa using congrArg (fun f : (Fin d → K) ≃ₗ[K] (Fin d → K) => f v) hXe
     have hfix : matrixProjectiveConjugationHom Q gb (matrixProjectiveProjection Q ⟨X, hX⟩) =
         matrixProjectiveProjection Q ⟨X, hX⟩ := by
-      apply matrixProjectiveConjugationHom_apply_eq_of_commute gb ⟨X, hX⟩
+      apply RankFourTheoremC.PEmpty.ParrottKGGOmPlus.matrixProjectiveConjugationHom_apply_eq_of_commute gb ⟨X, hX⟩
       intro v
       calc coordinateSemilinearMap gb.val (matrixLinearIso (X : GL (Fin d) K) v)
           = σb (matrixLinearIso (X : GL (Fin d) K) v) := (hσb_coe _).symm

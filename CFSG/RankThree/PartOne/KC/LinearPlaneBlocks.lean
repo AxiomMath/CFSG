@@ -35,24 +35,6 @@ theorem mem_primaryFactors_of_ne_zero {x : Module.End K V} {h : K[X]} (hirr : Ir
   exact hv0 h1.symm
 
 omit [FiniteDimensional K V] in
-theorem aeval_mem_of_stable {x : Module.End K V} {U : Submodule K V} (hU : ∀ u ∈ U, x u ∈ U)
-    (f : K[X]) {y : V} (hy : y ∈ U) : aeval x f y ∈ U := by
-  have hpow : ∀ n : ℕ, (x ^ n) y ∈ U := by
-    intro n
-    induction n with
-    | zero => simpa using hy
-    | succ n ih =>
-      rw [pow_succ', mul_apply_eq_comp]
-      exact hU _ ih
-  induction f using Polynomial.induction_on' with
-  | add p q hp hq =>
-    rw [map_add, LinearMap.add_apply]
-    exact U.add_mem hp hq
-  | monomial n c =>
-    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
-    exact U.smul_mem c (hpow n)
-
-omit [FiniteDimensional K V] in
 theorem aeval_apply_eq_of_agree {x y : Module.End K V} {U : Submodule K V}
     (hx : ∀ u ∈ U, x u ∈ U) (hxy : ∀ u ∈ U, x u = y u) (f : K[X]) {u : V} (hu : u ∈ U) :
     aeval x f u = aeval y f u := by
@@ -88,7 +70,7 @@ theorem natDegree_le_finrank_of_stable {x : Module.End K V} {a : K[X]} (ha : a �
     | _ f =>
       change ((AdjoinRoot.mk a f • y' : primaryComponent x a) : V) ∈ U
       rw [coe_mk_smul_primaryComponent]
-      exact aeval_mem_of_stable hU f hyU
+      exact aeval_apply_mem hU f hyU
   let φ : AdjoinRoot a →ₗ[K] U := LinearMap.codRestrict U ψ hψ
   have hinj : Function.Injective φ := by
     intro e₁ e₂ h12

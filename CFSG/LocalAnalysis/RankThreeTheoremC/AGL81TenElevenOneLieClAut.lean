@@ -35,24 +35,6 @@ open CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs
 
 namespace LieClAut
 
-theorem center_quotient_eq_bot {Q : Type*} [Group Q] (hq : Open.IsQuasisimple Q) :
-    center (Q ⧸ center Q) = ⊥ := by
-  have := hq.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (Q ⧸ center Q)) with h | h
-  · exact h
-  · exfalso
-    have hker : commutator Q ≤ (QuotientGroup.mk' (center Q)).ker := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro a _ b _
-      rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-      exact (mem_center_iff.1 (h ▸ mem_top _) _).symm
-    rw [hq.1] at hker
-    obtain ⟨x, y, hxy⟩ := exists_pair_ne (Q ⧸ center Q)
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-    have h1 : ∀ g : Q, (g : Q ⧸ center Q) = 1 := fun g => hker (mem_top g)
-    exact hxy (by rw [h1 x, h1 y])
-
 variable {X : Type} [Group X] [Finite X]
 
 theorem pRank_mulAut_le (hc : center X = ⊥) (hX : AutThreePowInner X) :
@@ -117,7 +99,7 @@ theorem pRank_top_le_of_autThreePowInner (hq : Open.IsQuasisimple ↥L)
   have hle := CFSG.SectionRank.le_pRank_of_injective (by norm_num)
     (fun a b => hE.1.is_comm.comm a b)
     (fun a => Subtype.ext (hE.2 _ a.2)) hEc φ hφ (le_top : φ.range ≤ ⊤)
-  exact hle.trans (pRank_mulAut_le (center_quotient_eq_bot hq) hX)
+  exact hle.trans (pRank_mulAut_le (HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hq) hX)
 
 theorem pRank_le_of_not_dvd {m : ℕ} (h : ¬ 3 ^ (m + 1) ∣ Nat.card X) :
     Open.pRank 3 (⊤ : Subgroup X) ≤ m := by
@@ -155,7 +137,7 @@ theorem small_autThreePowInner_pRank (h : (∃ n : ℕ, (n = 5 ∨ n = 6 ∨ n =
     refine ⟨CFSG.LocalAnalysis.RankThreeTheoremC.L28.OutThree.autThreePowInner_of_psl_two hM
       (by norm_num) ?_, pRank_le_of_not_dvd (by rw [hcard]; decide)⟩
     rw [hcard, show (168 : ℕ) = 3 ^ 1 * 56 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 56)]
     simp

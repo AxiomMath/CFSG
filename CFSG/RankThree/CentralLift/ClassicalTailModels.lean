@@ -50,7 +50,7 @@ theorem nonempty_statedOmegaMinus_mulEquiv_normTail [Finite K] (hK : ringChar K 
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   have : Fact (∀ r : K, r ^ 2 ≠ -c + b * r) := ⟨fun r h => hirr (-r) (by linear_combination h)⟩
   let T : NormTailData K (QuadraticAlgebra K (-c) b) :=
-    { bar := AlgEquiv.ofRingEquiv (f := starRingAut) fun x => by ext <;> simp
+    { bar := AlgEquiv.ofCommutes (e := starRingAut) fun x => by ext <;> simp
       bar_bar := fun z => star_star z
       exists_eq_of_bar_eq := fun z hz => by
         refine ⟨z.re, ?_⟩

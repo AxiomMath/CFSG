@@ -19,6 +19,7 @@ public import CFSG.RankThree.PartOne.KE.A2Family
 public import CFSG.RankThree.PartOne.KE.A2Shape
 public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
 
 public section
 
@@ -27,17 +28,7 @@ namespace CFSG.StandardType
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint CFSG.Assembly
 
 
-private theorem l6m6_cast_simple {ι : Type*} {M N : CoxeterMatrix ι} (h : M = N) (i : ι) :
-    (Eq.ndrec (motive := fun (N' : CoxeterMatrix ι) => M.Group ≃* N'.Group)
-      (MulEquiv.refl M.Group) h) (M.simple i) = N.simple i := by
-  subst h
-  rfl
-
-private theorem l6m6_E8_cartan_eq : Tag.cartan .E8 = CartanMatrix.E 8 := by
-  change Tag.cartanE 8 = CartanMatrix.E 8
-  exact cartanE_eq 8
-
-private theorem l6m6_E8_symm (i j : Fin Tag.E8.rank) :
+public theorem l6m6_E8_symm (i j : Fin Tag.E8.rank) :
     (CartanMatrix.E 8) i j = (CartanMatrix.E 8) j i := by
   fin_cases i <;> fin_cases j <;> rfl
 
@@ -169,7 +160,7 @@ private theorem l6m6_A_h {p : ℕ} {V : Type*} [AddCommGroup V] [Module (ZMod p)
   rw [Finset.sum_congr rfl (fun k _ => h1 k), ← Int.cast_sum]
   congr 1
   simp only [l6m6_label]
-  exact Finset.sum_congr rfl fun k _ => by rw [l6m6_E8_cartan_eq]
+  exact Finset.sum_congr rfl fun k _ => by rw [RankThree.PartOne.KE.e8_cartan_eq]
 
 private theorem l6m6_A_reflect_left {p : ℕ} {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
     (α : Fin Tag.E8.rank → Module.Dual (ZMod p) V) (i : Fin Tag.E8.rank)
@@ -192,16 +183,16 @@ private theorem l6m6_alpha_H {p : ℕ} {V : Type*} [AddCommGroup V] [Module (ZMo
   rw [Finset.sum_congr rfl (fun k _ => h1 k), ← Int.cast_sum]
   congr 1
   simp only [l6m6_label]
-  exact Finset.sum_congr rfl fun k _ => by rw [l6m6_E8_cartan_eq]
+  exact Finset.sum_congr rfl fun k _ => by rw [RankThree.PartOne.KE.e8_cartan_eq]
 
 @[expose] noncomputable def ggE8Equiv : CoxeterMatrix.E₈.Group ≃* WeylGroup .E8 :=
   Eq.ndrec (motive := fun (N : CoxeterMatrix (Fin 8)) => CoxeterMatrix.E₈.Group ≃* N.Group)
-    (MulEquiv.refl CoxeterMatrix.E₈.Group) CFSG.StandardType.FrameRoute.coxeterE8_eq
+    (MulEquiv.refl CoxeterMatrix.E₈.Group) pnx_hmat_E8
 
 theorem ggE8Equiv_simple (i : Fin 8) :
     ggE8Equiv (CoxeterMatrix.E₈.simple i) = simple .E8 i := by
   unfold ggE8Equiv
-  exact l6m6_cast_simple CFSG.StandardType.FrameRoute.coxeterE8_eq i
+  exact e7Lift_cast_simple pnx_hmat_E8 i
 
 private theorem l6m6_claim1 {p : ℕ} {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
     (h : Fin Tag.E8.rank → V) (α : Fin Tag.E8.rank → Module.Dual (ZMod p) V)

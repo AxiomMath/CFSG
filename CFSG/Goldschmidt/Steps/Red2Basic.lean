@@ -12,19 +12,6 @@ namespace CFSG.Goldschmidt.Red2
 
 open CFSG.Open CFSG.ComponentClassification
 
-theorem goldschmidtSimpleType_of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (h : goldschmidtSimpleType L') : goldschmidtSimpleType L := by
-  unfold goldschmidtSimpleType at h ⊢
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ |
-      ⟨p, f, hp, hodd, hf, h5, h8, ⟨e'⟩⟩ | ⟨k, hk, hcard⟩ | ⟨⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hodd, hf, h5, h8, ⟨e.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨k, hk, (Nat.card_congr e.toEquiv).trans hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans e'⟩))))
-
 variable {G : Type*} [Group G]
 
 theorem conj_eq_of_mul_inv_mem_centralizer {K : Subgroup G} {a t : G}
@@ -143,10 +130,6 @@ theorem exists_mem_inf_mul_inv_mem_centralizer [Finite G] (S : Sylow 2 G) {K : S
   refine ⟨k, ⟨(hTmem k').mp hk'T, hk⟩, ?_⟩
   rw [hxkc, hkc.eq, mul_inv_cancel_right]
   exact hc
-
-theorem component_le_centralizer [Finite G] {K L : Subgroup G} (hK : IsComponentOf K ⊤)
-    (hL : IsComponentOf L ⊤) (hne : K ≠ L) : K ≤ Subgroup.centralizer (L : Set G) :=
-  Subgroup.commutator_eq_bot_iff_le_centralizer.mp (LocalComponents.commute_of_ne K L hK hL hne)
 
 theorem mem_centralizer_sSup {𝒦 : Set (Subgroup G)} {x : G}
     (hx : ∀ K ∈ 𝒦, x ∈ Subgroup.centralizer (K : Set G)) :

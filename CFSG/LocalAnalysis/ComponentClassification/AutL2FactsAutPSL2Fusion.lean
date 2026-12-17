@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisFusion
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisTransport
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -21,11 +24,11 @@ theorem cfAutPSL2Fusion : HarrisLit.AutPSL2FusionInput := by
       centralizer ((T.map Φ.toMonoidHom ⊓ pGammaL2PSLRange F : Subgroup (PGammaL2 F)) :
         Set (PGammaL2 F)) := by
     have := Subgroup.mem_map_of_mem Φ.toMonoidHom hι
-    rwa [map_inf_mulEquiv, map_inf_mulEquiv, map_centralizer_subgroup, map_inf_mulEquiv,
+    rwa [map_equiv_inf, map_equiv_inf, map_centralizer_of_equiv, map_equiv_inf,
       hI] at this
   have hx' : Φ x ∈ (T.map Φ.toMonoidHom ⊓ pGammaL2PSLRange F) ⊔ zpowers (Φ v) := by
     have := Subgroup.mem_map_of_mem Φ.toMonoidHom hx
-    rwa [Subgroup.map_sup, map_inf_mulEquiv, hI, map_zpowers_mulEquiv] at this
+    rwa [Subgroup.map_sup, map_equiv_inf, hI, map_zpowers_mulEquiv] at this
   obtain ⟨k', hk'K, hk'⟩ := hH.fusion hK' hT' hv' hι' (by rwa [MulEquiv.orderOf_eq]) hx'
     (by rwa [MulEquiv.orderOf_eq])
   have hkK : Φ.symm k' ∈ K := (Subgroup.mem_map_equiv).mp hk'K

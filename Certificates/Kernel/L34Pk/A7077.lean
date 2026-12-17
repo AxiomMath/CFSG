@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.L34Pk.A7036
 public import Certificates.Kernel.L34Pk.K7077
 public import Certificates.Kernel.LocalComp.WittCount
+import CFSG.Shared.Quasithin.Recognition.M22UniqueDataInputs
 
 public section
 

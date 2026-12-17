@@ -30,7 +30,7 @@ theorem Ctx.card_QB_pow (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) :
   obtain ⟨g, hg⟩ := hc.conj
   obtain ⟨k, k', hZk, -⟩ := hc.hyp.cp
   refine ⟨k * (2 * n + 1), ?_⟩
-  rw [(Ctx.QB_eq hc hg).2, card_conjSubgroup]
+  rw [(Ctx.QB_eq hc hg).2, natCard_conjSubgroup]
   unfold Width at hw
   rw [hw, hZk, ← pow_mul]
 

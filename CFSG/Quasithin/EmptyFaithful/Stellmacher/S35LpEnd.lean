@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChBase
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,15 +18,6 @@ open CosetGeom F53
 namespace S35.Lp
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_of_forall {U : Subgroup G} {y : G} (h : ∀ u ∈ U, y * u * y⁻¹ ∈ U)
-    (h' : ∀ u ∈ U, y⁻¹ * u * y⁻¹⁻¹ ∈ U) : y ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  refine ⟨fun hu => h u hu, fun hu => ?_⟩
-  have := h' _ hu
-  rwa [inv_inv, show y⁻¹ * (y * u * y⁻¹) * y = u by group] at this
 
 omit [Finite G] in
 @[expose] def normClos (β : Geo H M) (X : Subgroup G) : Subgroup G :=
@@ -86,7 +78,7 @@ theorem normClos_le_normalizer {β : Geo H M} {X U : Subgroup G}
     exact U.mul_mem (hVU h2) hu
   refine (Subgroup.closure_le _).mpr ?_
   rintro _ ⟨g, hg, x, hx, rfl⟩
-  refine mem_normalizer_of_forall (gen g hg x hx) (fun u hu => ?_)
+  refine keyRR_mem_normalizer_of (gen g hg x hx) (fun u hu => ?_)
   have := gen g hg x⁻¹ (X.inv_mem hx) u hu
   have e : (g * x * g⁻¹)⁻¹ = g * x⁻¹ * g⁻¹ := by group
   rw [e]
@@ -108,7 +100,7 @@ theorem end_contra (hS : Sit H M S) {β : Geo H M} (hβ : vtype β = false) {X :
     · exact Std.Vn_le_Wb (Std.dist_eq_two_iff.mpr ⟨α, hα', hρ, h⟩)
   have hUQ : U ≤ Qv β := hUW.trans (Std.Wb_le_Qv hS β)
   have hUs : U ≤ stab α ⊓ stab β :=
-    le_inf (hUQ.trans (Std.Qv_le_stab hS hα')) (hUQ.trans (Ch.Qv_le_stab' β))
+    le_inf (hUQ.trans (Std.Qv_le_stab hS hα')) (hUQ.trans (S29.S29Step5.Qv_le_stab_self β))
   have hne : U ≠ ⊥ := fun h => by
     apply F53.Zv_ne_bot hS.glob.amalg β
     rw [eq_bot_iff, ← h]

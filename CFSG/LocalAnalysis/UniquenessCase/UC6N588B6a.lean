@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B4
 public import CFSG.RankThree.PartOne.K159.AutTits
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
+import CFSG.Mathlib.Algebra.Group.Defs
+import Certificates.Kernel.TitsW.P14973
 
 public section
 
@@ -15,14 +17,6 @@ section Plane
 
 variable {X : Type*} [Group X] {a b : X}
 
-theorem plane_mul_uc6 (hab : a * b = b * a) (i j k l : ℕ) :
-    (a ^ i * b ^ j) * (a ^ k * b ^ l) = a ^ (i + k) * b ^ (j + l) := by
-  have h : b ^ j * a ^ k = a ^ k * b ^ j := ((Commute.pow_pow (show Commute a b from hab).symm j k)).eq
-  calc (a ^ i * b ^ j) * (a ^ k * b ^ l) = a ^ i * (b ^ j * a ^ k) * b ^ l := by
-        simp only [mul_assoc]
-    _ = a ^ (i + k) * b ^ (j + l) := by
-        rw [h]; simp only [pow_add, mul_assoc]
-
 theorem plane_pow_uc6 (hab : a * b = b * a) (i j k : ℕ) :
     (a ^ i * b ^ j) ^ k = a ^ (i * k) * b ^ (j * k) := by
   rw [(Commute.pow_pow (show Commute a b from hab) i j).mul_pow, pow_mul, pow_mul]
@@ -31,13 +25,13 @@ theorem plane_pow_uc6 (hab : a * b = b * a) (i j k : ℕ) :
   carrier := {x | ∃ i j : ℕ, x = a ^ i * b ^ j}
   mul_mem' := by
     rintro _ _ ⟨i, j, rfl⟩ ⟨k, l, rfl⟩
-    exact ⟨i + k, j + l, plane_mul_uc6 hab i j k l⟩
+    exact ⟨i + k, j + l, pw_mul hab i j k l⟩
   one_mem' := ⟨0, 0, by simp⟩
   inv_mem' := by
     rintro _ ⟨i, j, rfl⟩
     refine ⟨4 * i, 4 * j, ?_⟩
     apply inv_eq_of_mul_eq_one_right
-    rw [plane_mul_uc6 hab, show i + 4 * i = 5 * i by ring, show j + 4 * j = 5 * j by ring,
+    rw [pw_mul hab, show i + 4 * i = 5 * i by ring, show j + 4 * j = 5 * j by ring,
       pow_mul, pow_mul, ha, hb, one_pow, one_pow, one_mul]
 
 theorem plane_exp_inj_uc6 (ha : a ^ 5 = 1) (hb : b ^ 5 = 1)
@@ -79,7 +73,7 @@ theorem conj_plane_uc6 (i j : ℕ) :
 theorem conj_plane_tits_uc6 (hab : a * b = b * a) (ha : a ^ 5 = 1) (hb : b ^ 5 = 1)
     (hga : g * a * g⁻¹ = a ^ 3 * b ^ 4) (hgb : g * b * g⁻¹ = a ^ 2 * b ^ 4) (i j : ℕ) :
     g * (a ^ i * b ^ j) * g⁻¹ = a ^ ((3 * i + 2 * j) % 5) * b ^ ((4 * i + 4 * j) % 5) := by
-  rw [conj_plane_uc6, hga, hgb, plane_pow_uc6 hab, plane_pow_uc6 hab, plane_mul_uc6 hab,
+  rw [conj_plane_uc6, hga, hgb, plane_pow_uc6 hab, plane_pow_uc6 hab, pw_mul hab,
     ← pow_eq_pow_mod _ ha, ← pow_eq_pow_mod _ hb]
 
 theorem conj_cube_tits_uc6 (hab : a * b = b * a) (ha : a ^ 5 = 1) (hb : b ^ 5 = 1)
@@ -190,7 +184,7 @@ theorem tits_plane_uc6 :
         a ^ i * b ^ j = a ^ i' * b ^ j' → i = i' ∧ j = j') ∧
       g * a * g⁻¹ = a ^ 3 * b ^ 4 ∧ g * b * g⁻¹ = a ^ 2 * b ^ 4 := by
   obtain ⟨hlA, hlB, hlG, hA5, hB5, hAB, hdist, hga, hgb, -⟩ :=
-    Certificates.certificate14973
+    CertificateChecks.KernelTitsW.P14973.autCheck
   have rA := rep_wordArr_titsT hlA
   have rB := rep_wordArr_titsT hlB
   have rG := rep_wordArr_titsT hlG
@@ -230,7 +224,7 @@ theorem tits_plane_uc6 :
 theorem factorization_card_titsD_uc6 :
     (Nat.card titsD).factorization 5 = 2 := by
   rw [card_titsD, show (17971200 : ℕ) = 5 ^ 2 * 718848 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

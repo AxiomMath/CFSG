@@ -77,6 +77,7 @@ import CFSG.ClassicalInvolution.AschTight.C195Wreath
 import CFSG.ClassicalInvolution.AschTight.Hall196Idx
 import CFSG.ClassicalInvolution.AschTight.Sec7L98J
 import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
+import CFSG.Shared.ClassicalInvolution.ModelFacts.Orth15D4Inner
 
 public section
 
@@ -138,7 +139,7 @@ theorem frameExists_d4 : FrameExistsOnE p f (D4FivePred p f) := by
   obtain ⟨L⟩ := C.exists_lift S
   have htrans : ∀ M ∈ CoreAssembly.conjClass K, ∃ g : G, conjSub g L.K₁ = M := by
     intro M hM
-    rw [← Cover.conjClass_eq_of_mem L.hK₁] at hM
+    rw [← RouteD.conjClass_eq_of_mem L.hK₁] at hM
     exact hM
   have fd : TwinFrameData (CoreAssembly.conjClass K) L.K₁ L.T₁ z L.u L.J L.t := L.frameData S
   have hset : TwinFrameSetting p f (CoreAssembly.conjClass K) L.K₁ L.T₁ L.J z L.u L.t :=
@@ -151,7 +152,7 @@ theorem frameExists_d4 : FrameExistsOnE p f (D4FivePred p f) := by
       thm7 := thm7TypedBelow_of G2D4Models.ih8G2D4_unconditional hBelow
       frame := fd }
   have hH51 : Hyp51 (Subgroup.closure ({z, L.u, L.t} : Set G)) :=
-    twinFrameHyp51_of (T3CII.T3U.twinSmallInner_proved' (p := p))
+    twinFrameHyp51_of (T7K.twinSmallInner_K (p := p))
       (twinSmallOuter_of_d4 (G2D4Models.Twin.twinSmallOuterD4_of_fixLift p
         (fun e => G2D4Models.Twin.d4FixLift_proved (p := p) (f := e))))
       g2d4VertexExcl_proved G _ L.K₁ L.T₁ L.J z L.u L.t hset

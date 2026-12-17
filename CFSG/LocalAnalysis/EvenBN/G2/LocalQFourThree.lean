@@ -73,7 +73,7 @@ theorem exists_map_leviA2_not_comm (d : G2Data L K) (hK4 : Nat.card K = 4) :
     rw [hc, mem_subgroupOf]
     exact mul_mem (mul_mem (mul_mem hp₁ hp₂) (inv_mem hp₁)) (inv_mem hp₂)
   obtain ⟨k, hk⟩ := hc2 ⟨c, hcsb⟩
-  have hc1 : c = 1 := TrialityD4.eq_one_of_mem_oddCore_of_pow_D4 hcO (k := k) (by
+  have hc1 : c = 1 := EvenCatalog.eq_one_of_mem_oddCore_of_two_pow hcO (t := k) (by
     have := congrArg Subtype.val hk
     simpa using this)
   have h1 := congrArg Subtype.val hc1
@@ -157,10 +157,10 @@ theorem qFourSylowPackage_of_cat (h : Setup G L f t) (d : G2Data L K) (hK : Nat.
       have hZK : center ((d.leviA2.subgroupOf (centralizer (d.J₁ : Set G))).map
           (QuotientGroup.mk' (CFSG.oddCore (centralizer (d.J₁ : Set G))))) = ⊥ := by
         rw [← map_center_eq e, hZ, Subgroup.map_bot]
-      have hKbl := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      have hKbl := LieModel.of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hZK).trans QuotientGroup.quotientBot) hKbm
-      have hKcl := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hKbl
-      have hKcl' := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      have hKcl := LieModel.of_mulEquiv e.symm hKbl
+      have hKcl' := LieModel.of_mulEquiv
         (Kc.equivMapOfInjective (MulAut.conj tb).toMonoidHom (MulAut.conj tb).injective) hKcl
       have hKbs := conj_map_leviA2 h d
       refine ⟨hKcc, hKcinf, hKcl, hKcl', ?_, ?_⟩

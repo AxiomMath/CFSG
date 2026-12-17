@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmThreeZ
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmQuot
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65Defs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64FreeLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -35,7 +37,7 @@ theorem XBar.not_top_le {X Y : Subgroup A} (hOY : rankThreePrimeCore p X ≤ Y) 
     change XBar.mk p X (y'⁻¹ * ⟨g, hg⟩) = 1
     rw [map_mul, map_inv, hyπ, inv_mul_cancel]
   have hO' : (((y'⁻¹ * ⟨g, hg⟩ : ↥X)) : A) ∈ rankThreePrimeCore p X := by
-    rw [CFSG.LocalAnalysis.RankThreeTheoremC.rankThreePrimeCore_eq_map_primeComplementCore]
+    rw [RankThreeTheoremC.stepA_primeCore_eq_map]
     exact ⟨_, hker, rfl⟩
   have e : g = ((y' : ↥X) : A) * (((y'⁻¹ * ⟨g, hg⟩ : ↥X)) : A) := by simp
   rw [e]
@@ -71,7 +73,7 @@ theorem XBar.gamma2 (hp : p.Prime) {X Y Q : Subgroup A} (hQp : IsPGroup p (Q.sub
   refine normalizer_le_map_of_gamma hp (primeComplementCore (G := ↥X) p) (XBar.coprime p X) hQp
     (k := 2) ?_ hSb hk
   intro S hSQ hS2
-  refine normalizer_subgroupOf_le S (hΓ2 _ ?_ ?_)
+  refine am_normalizer_le S (hΓ2 _ ?_ ?_)
   · rintro _ ⟨s, hs, rfl⟩
     exact hSQ hs
   · rw [pRank_map_subtype hp.one_lt]
@@ -106,7 +108,7 @@ theorem XBar.gamma1 (hp : p.Prime) {X Y Q : Subgroup A} (hQp : IsPGroup p (Q.sub
   refine normalizer_le_map_of_gamma hp (primeComplementCore (G := ↥X) p) (XBar.coprime p X) hEp
     (k := 1) ?_ (hEmap ▸ hSb) hk
   intro S hSE hS1
-  refine normalizer_subgroupOf_le S (hΓ1 _ hEA hEAel hEAc _ (Subgroup.map_mono hSE) ?_)
+  refine am_normalizer_le S (hΓ1 _ hEA hEAel hEAc _ (Subgroup.map_mono hSE) ?_)
   rw [pRank_map_subtype hp.one_lt]
   exact hS1
 
@@ -248,7 +250,7 @@ theorem XBar.lift_W {X B W : Subgroup A} (_hBX : B ≤ X) (hWX : W ≤ X)
   rw [h0, Subgroup.mem_bot] at hmem
   have hwO : (⟨w, hwX⟩ : ↥X) ∈ primeComplementCore (G := ↥X) p :=
     (QuotientGroup.eq_one_iff _).mp hmem
-  rw [CFSG.LocalAnalysis.RankThreeTheoremC.rankThreePrimeCore_eq_map_primeComplementCore]
+  rw [RankThreeTheoremC.stepA_primeCore_eq_map]
   exact ⟨_, hwO, rfl⟩
 
 theorem XBar.lift_Q0 (hp : p.Prime) {X Q : Subgroup A} (_hQX : Q ≤ X) (hQp : IsPGroup p Q)

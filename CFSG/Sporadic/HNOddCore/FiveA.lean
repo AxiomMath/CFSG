@@ -34,8 +34,4 @@ theorem fFixed_lt : ∀ t < 50, FAData.fFixed.getD t 0 < nPts := by
 theorem fFixed_inj : ∀ s < 50, ∀ t < 50, FAData.fFixed.getD s 0 = FAData.fFixed.getD t 0 → s = t := by
   decide +kernel
 
-theorem toArray_getElem! (l : List ℕ) (i : ℕ) : l.toArray[i]! = l.getD i 0 := by
-  rw [List.getElem!_toArray, List.getD_eq_getElem?_getD, getElem!_def]
-  cases l[i]? <;> rfl
-
 end CFSG.Sporadic.HNOddCore

@@ -7,6 +7,10 @@ public import Certificates.Kernel.Co1B.Tri2045Base
 public import CFSG.Certificates.Kernel.MergeGSound
 public import CFSG.Certificates.Kernel.Spor.CBfsKSound
 public import CFSG.Certificates.Kernel.Spor.CBLevelSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -31,7 +35,7 @@ theorem hG : (twoBStrong.extract 0 2).size = 2 ∧
 
 theorem hGp : ∀ i < 2, ∀ y < 1365, ((twoBStrong.extract 0 2)[i]!)[y]! = pg 11 2047 (RO.S i) y := by
   intro i hi y hy
-  rw [hG.2 i hi, unpack_get' hy]
+  rw [hG.2 i hi, SporSch.unpack_getT hy]
   rfl
 
 theorem mergeCKG_of {n w kG b x Lc S NS TP PP : Nat} {GS RI RU RV A : Nat → Nat}
@@ -43,10 +47,10 @@ theorem mergeCKG_of {n w kG b x Lc S NS TP PP : Nat} {GS RI RU RV A : Nat → Na
     (hc : Nat.beq (mergeCnt n w GS Lc S TP PP A RI RU RV) (timedCnt n Lc TP) = true)
     (hf : finalC n w Lc NS TP A = true) :
     mergeCKG n w kG GS b x Lc S NS RI RU RV TP PP A = true := by
-  obtain ⟨e1, r1⟩ := CFSG.KC.Pack.band_iff.1 h0
-  obtain ⟨e2, r2⟩ := CFSG.KC.Pack.band_iff.1 r1
-  obtain ⟨e3, r3⟩ := CFSG.KC.Pack.band_iff.1 r2
-  obtain ⟨e4, e5⟩ := CFSG.KC.Pack.band_iff.1 r3
+  obtain ⟨e1, r1⟩ := CFSG.band_true.1 h0
+  obtain ⟨e2, r2⟩ := CFSG.band_true.1 r1
+  obtain ⟨e3, r3⟩ := CFSG.band_true.1 r2
+  obtain ⟨e4, e5⟩ := CFSG.band_true.1 r3
   unfold mergeCKG
   rw [e1, e2, e3, e4, e5, hA, CFSG.KS.PackFld.allN_of_forall hs, hT, hc, hf]
 
@@ -72,7 +76,7 @@ theorem merge2 : mergeOK 1365 (twoBStrong.extract 0 2) 0 83
   merge_of kS2 (mergeCKG_of kH2 kA2 M2.all kT2 kC2 kF2)
 
 theorem strong0 {j : Nat} (hj : j < 6) : (twoBStrong[j]!)[0]! = pg 11 (mask 11) (RO.S j) 0 := by
-  rw [strong_facts.2 j hj, unpack_get' (by norm_num)]
+  rw [strong_facts.2 j hj, SporSch.unpack_getT (by norm_num)]
 
 theorem fix_iff {j : Nat} (hj : j < 6) :
     fixesFirst twoBChainBase.toArray twoBStrong[j]! 1 = decide (2 ≤ j) := by
@@ -115,7 +119,7 @@ theorem hst : twoBHSteps.size = 4 ∧ ∀ j < 4, ∀ x < 1365, (twoBHSteps[j]!)[
   have e : ∀ (S : Array (Array Nat)), ∀ j < 4, (#[S[2]!, S[3]!, S[4]!, S[5]!])[j]! = S[j + 2]! := by
     intro S j hj
     interval_cases j <;> rfl
-  rw [e twoBStrong j hj, strong_facts.2 (j + 2) (by omega), unpack_get' hx]
+  rw [e twoBStrong j hj, strong_facts.2 (j + 2) (by omega), SporSch.unpack_getT hx]
   rfl
 
 theorem trees_eq : twoBHTrees = [cbfs 1365 0 twoBHSteps, cbfs 1365 1 twoBHSteps,
@@ -159,27 +163,27 @@ theorem cover : allLt 1365 (fun z => twoBHTrees.any fun L => decide (L.pos[z]! <
   rw [tree_eq, allLt_iff]
   intro z hz
   have h := CFSG.KC.Pack.allN_spec kCov z hz
-  have hp : ∀ t, (recT t).pos[z]! = tPos t z := fun t => ofFn_get (m := 1365) (tPos t) hz
+  have hp : ∀ t, (recT t).pos[z]! = tPos t z := fun t => Fi22LH.ofFn_get' (n := 1365) (tPos t) hz
   have hs : ∀ t, (recT t).pts.size = PD.M t := fun t => Array.size_ofFn
   simp only [List.any_cons, List.any_nil, Bool.or_false, hp, hs, Bool.or_eq_true,
     decide_eq_true_eq]
-  obtain ⟨-, h1⟩ := bif_iff.1 h
+  obtain ⟨-, h1⟩ := CFSG.bif_iff.1 h
   by_cases c0 : tPos 0 z < PD.M 0
   · exact Or.inl c0
   · refine Or.inr ?_
-    have h1 := h1 (by cases e : Nat.blt (tPos 0 z) (PD.M 0); rfl; exact absurd (lt_of_blt e) c0)
-    obtain ⟨-, h2⟩ := bif_iff.1 h1
+    have h1 := h1 (by cases e : Nat.blt (tPos 0 z) (PD.M 0); rfl; exact absurd (CFSG.lt_of_blt e) c0)
+    obtain ⟨-, h2⟩ := CFSG.bif_iff.1 h1
     by_cases c1 : tPos 1 z < PD.M 1
     · exact Or.inl c1
     · refine Or.inr ?_
-      have h2 := h2 (by cases e : Nat.blt (tPos 1 z) (PD.M 1); rfl; exact absurd (lt_of_blt e) c1)
-      obtain ⟨-, h3⟩ := bif_iff.1 h2
+      have h2 := h2 (by cases e : Nat.blt (tPos 1 z) (PD.M 1); rfl; exact absurd (CFSG.lt_of_blt e) c1)
+      obtain ⟨-, h3⟩ := CFSG.bif_iff.1 h2
       by_cases c2 : tPos 2 z < PD.M 2
       · exact Or.inl c2
-      · refine Or.inr (lt_of_blt (h3 ?_))
+      · refine Or.inr (CFSG.lt_of_blt (h3 ?_))
         cases e : Nat.blt (tPos 2 z) (PD.M 2)
         · rfl
-        · exact absurd (lt_of_blt e) c2
+        · exact absurd (CFSG.lt_of_blt e) c2
 
 theorem twoB_prim_check : twoBPrimCheckOf twoBStrong twoBHSteps twoBHTrees twoBSubReps = true := by
   unfold twoBPrimCheckOf

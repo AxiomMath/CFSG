@@ -18,7 +18,7 @@ theorem card_order_five_alt7 {A : Type} [Group A] [Finite A] (e : A ≃* ↥(alt
     constructor
     · intro h5
       apply cycleType_eq_five h5
-      have := Finset.card_le_univ (g : Perm (Fin 7)).support
+      have := Finset.card_le_univ (g : Perm (Fin 7)).supportFinset
       simp only [Fintype.card_fin] at this
       omega
     · intro hc
@@ -86,11 +86,11 @@ theorem i2017_exists_fixed_alt7 {n : ℕ} {s : Finset (Fin n)} (hs : #s = 8)
     have hord : orderOf (((h : ↥(alternatingGroup (Fin n))) : Perm (Fin n))) = 5 := by
       rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe]
       exact h5
-    have hsupp : ((h : ↥(alternatingGroup (Fin n))) : Perm (Fin n)).support ⊆ s := by
+    have hsupp : ((h : ↥(alternatingGroup (Fin n))) : Perm (Fin n)).supportFinset ⊆ s := by
       intro i hi
       by_contra his
-      exact (Equiv.Perm.mem_support.1 hi) (hHs h.1 h.2 i his)
-    have hcard : ((h : ↥(alternatingGroup (Fin n))) : Perm (Fin n)).support.card < 10 := by
+      exact (Equiv.Perm.mem_supportFinset_iff.1 hi) (hHs h.1 h.2 i his)
+    have hcard : ((h : ↥(alternatingGroup (Fin n))) : Perm (Fin n)).supportFinset.card < 10 := by
       have := Finset.card_le_card hsupp
       omega
     exact card_fixed_of_cycleType_five hsupp (cycleType_eq_five hord hcard) hs

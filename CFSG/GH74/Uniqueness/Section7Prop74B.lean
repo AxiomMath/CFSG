@@ -77,13 +77,13 @@ theorem ZDSetup.prop74_of_not_centralizer_le
     have h1 := Subgroup.centralizer_closure (CFSG.OddInversion.invertedSet W z)
     rw [hKW] at h1
     exact Subgroup.centralizer_le_normalizer _ (h1 ▸ hc)
-  have hbase : M ∈ omegaOrbit M R := ⟨1, R.one_mem, conjugate_one M⟩
+  have hbase : M ∈ omegaOrbit M R := ⟨1, R.one_mem, ComponentClassification.LiteratureLocal.conjugate_one' M⟩
   have hsub : omegaOrbit M R ⊆ omegaFix M (W : Set X) := by
     rintro β ⟨ρ, hρ, rfl⟩
     refine h.mem_omegaFix_iff.mpr ⟨⟨ρ, rfl⟩, fun w hw => ?_⟩
     have hρN := hHsW (hRHs hρ)
     have := (Subgroup.mem_normalizer_iff.mp hρN w).mp hw
-    exact mem_conjugate_iff.mpr (hW.le_M this)
+    exact Bender.mem_conjugate_iff_mul_inv.mpr (hW.le_M this)
   refine ⟨hsub, hbase, hcard, hzΓ, ?_, ?_⟩
   ·
     intro β hβ γ hγ hβγ x hx
@@ -122,7 +122,7 @@ theorem ZDSetup.prop74_of_not_centralizer_le
     · obtain ⟨ρ, hρR, hρ⟩ := hzΓ β hβ
       obtain ⟨σ', hσ'R, hσ'⟩ := hβ
       refine ⟨ρ⁻¹, ?_, ?_⟩
-      · rw [← hρ, conjugate_conjugate, mul_inv_cancel, conjugate_one]
-      · exact ⟨σ' * ρ⁻¹, R.mul_mem hσ'R (R.inv_mem hρR), by rw [← hσ', conjugate_conjugate]⟩
+      · rw [← hρ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
+      · exact ⟨σ' * ρ⁻¹, R.mul_mem hσ'R (R.inv_mem hρR), by rw [← hσ', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]⟩
 
 end CFSG.GH74.Uniqueness

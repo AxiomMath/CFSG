@@ -16,7 +16,6 @@ public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporAutHSInputs
 public import Certificates.Data.CFSGNative.HS.Data
 import CFSG.Sporadic.Schreier.Co3ChainUtil
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -26,6 +25,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+public import CFSG.Foundations.Catalog
 
 @[expose] public noncomputable section
 
@@ -77,10 +78,6 @@ def A1 : hsChain.originalSubgroup := ⟨hsGen 1, hsGen_mem 1 (by norm_num)⟩
 
 theorem order_A1 : orderOf (A1 : Equiv.Perm (Fin 3850)) = 5 := hs_word_orders.2.1
 
-theorem orderOf_conj' {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) x
-  rwa [MulAut.conj_apply] at this
-
 theorem A1_ne_conj : A1 ≠ A0 * A1 * A0⁻¹ := by
   intro h
   have h1 : (A0 : Equiv.Perm (Fin 3850)) * A1 * (A0 : Equiv.Perm (Fin 3850))⁻¹ = A1 :=
@@ -97,7 +94,7 @@ theorem A1_ne_conj : A1 ≠ A0 * A1 * A0⁻¹ := by
 
 theorem closure_A0_A1 :
     Subgroup.closure ({A0, A1} : Set hsChain.originalSubgroup) = ⊤ :=
-  CFSG.Sporadic.Mathieu.closure_pair_eq_top hsP_eq_original.symm (hsGen_mem 0 (by norm_num))
+  closure_pair_top hsP_eq_original.symm (hsGen_mem 0 (by norm_num))
     (hsGen_mem 1 (by norm_num))
 
 end SporAutHS

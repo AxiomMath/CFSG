@@ -48,7 +48,7 @@ theorem tau_piece (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) :
     obtain ⟨g, rfl⟩ := proj_surjective 3 k y
     have hfix : conjAut' 3 k (Bgl u) (proj 3 k g) = proj 3 k g := by
       rw [← hBx]
-      exact (mem_c25Fix_zpowers_iff _ _).1 hy
+      exact (GenL3.mem_c25Fix_zpowers _ _).1 hy
     obtain ⟨c, hc⟩ := exists_smul_of_conjAut_fix (Bgl u) g hfix
     rw [coe_Bgl] at hc
     have hc' : (c : k) = 1 ∨ (c : k) = (u : k) ∨ (c : k) = (u : k) * (u : k) := by
@@ -68,7 +68,7 @@ theorem tau_piece (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) :
     show t ^ (e : ℤ) = _
     rw [zpow_natCast, ht, ← map_pow, ← this, map_mul, map_mul, map_inv]
   refine ⟨?_, ?_, ?_⟩
-  · rw [Subgroup.zpowers_le, mem_c25Fix_zpowers_iff, hBx]
+  · rw [Subgroup.zpowers_le, GenL3.mem_c25Fix_zpowers, hBx]
     refine conjAut_proj_eq_of_comm (Bgl u) (tau0 hω) ?_
     rw [coe_Bgl, coe_tau0]
     exact Mm_comm_tauM0 hω

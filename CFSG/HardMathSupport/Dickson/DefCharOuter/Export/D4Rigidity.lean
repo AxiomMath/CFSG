@@ -40,7 +40,7 @@ theorem regularElt_mem_posUnipotent :
   rw [coe_regularElt]
   refine list_prod_mem fun x hx => ?_
   obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
-  exact xUnit_mem_posUnipotent i 1
+  exact SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i 1
 
 theorem rootCoord_regularElt [Finite K] (j : Fin Tag.D4.rank) :
     rootCoord (single_pos j) (regularElt K : ModGL Tag.D4 K) = 1 := by

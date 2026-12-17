@@ -91,24 +91,13 @@ theorem rckCu_baseChangeGL_comp
   · intro y z _ _ h1 h2
     simp only [map_mul, h1, h2]
 
-theorem rckCu_map_le
-    {τ : Tag} {A B : Type} [Field A] [Field B] (f : A →+* B) (T : Set (Fin τ.rank → ℤ)) :
-    (rootSpan τ A T).map (baseChangeGL f) ≤ rootSpan τ B T := by
-  rw [Subgroup.map_le_iff_le_comap]
-  refine iSup₂_le fun γ hγ => ?_
-  rw [rootSubgroup, Subgroup.closure_le]
-  rintro _ ⟨c, rfl⟩
-  show baseChangeGL f (pinnedX τ A γ c) ∈ rootSpan τ B T
-  rw [baseChangeGL_pinnedX]
-  exact pinnedX_mem_rootSpan hγ _
-
 theorem rckCu_incl
     {τ : Tag} {K₁ K₃ : Subfield GGL} (h : K₁ ≤ K₃) {S : Set (Fin τ.rank → ℤ)}
     {g : ModGL τ ↥K₁} (hg : g ∈ rootSpan τ ↥K₁ S) :
     baseChangeGL (Subfield.inclusion h) g ∈ rootSpan τ ↥K₃ S ∧
       baseChangeGL K₃.subtype (baseChangeGL (Subfield.inclusion h) g) =
         baseChangeGL K₁.subtype g := by
-  refine ⟨rckCu_map_le (Subfield.inclusion h) S ⟨g, hg, rfl⟩, ?_⟩
+  refine ⟨LieCore.l10lG1_map_baseChangeGL_rootSpan_le (Subfield.inclusion h) S ⟨g, hg, rfl⟩, ?_⟩
   rw [rckCu_baseChangeGL_comp _ _ hg]
   have e : K₃.subtype.comp (Subfield.inclusion h) = K₁.subtype := RingHom.ext fun _ => rfl
   rw [e]
@@ -144,7 +133,7 @@ theorem rckCu_mem_iff
       exact ⟨K₃, mul_mem (rckCu_map_mono S h13 hy) (rckCu_map_mono S h23 hz)⟩
   · rintro ⟨K, hK⟩
     obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.1 hK
-    exact rckCu_map_le K.1.subtype S ⟨g, hg, rfl⟩
+    exact LieCore.l10lG1_map_baseChangeGL_rootSpan_le K.1.subtype S ⟨g, hg, rfl⟩
 
 @[expose] noncomputable def rckCu_phi
     {τ : Tag} (K : Subfield GGL) (G : Subgroup (ModGL τ ↥K))
@@ -410,7 +399,7 @@ theorem rckCu_spec_img
   · rintro ⟨u, hu, rfl⟩
     obtain ⟨⟨g, hg⟩, hgu⟩ := D.surj K'' hK'' ⟨u, hu⟩
     have hx : baseChangeGL K''.subtype g ∈ RetH τ β :=
-      rckCu_map_le K''.subtype _ ⟨g, hg, rfl⟩
+      LieCore.l10lG1_map_baseChangeGL_rootSpan_le K''.subtype _ ⟨g, hg, rfl⟩
     refine Subgroup.mem_map.2 ⟨⟨baseChangeGL K''.subtype g, hx⟩,
       Subgroup.mem_subgroupOf.2 ⟨g, hg, rfl⟩, ?_⟩
     rw [hθ ⟨_, hx⟩ ⟨K'', hK''⟩ g hg rfl, hgu]

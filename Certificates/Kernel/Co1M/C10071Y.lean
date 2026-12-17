@@ -28,14 +28,12 @@ theorem c71_orbitY : orbitYLitOK = true := by
   rw [c71_W2, c71_isT2f]
   quickRfl
 
-theorem c71_rr27 : rr 27 = unpackR 24 (getL 0 cmRP71 27) := c71_rr (by rw [c71_len]; norm_num)
-
 theorem c71_rr76 : rr 76 = unpackR 24 (getL 0 cmRP71 76) := c71_rr (by rw [c71_len]; norm_num)
 
 theorem c71_outer : outerLitOK = true := by
   have e2 : sIdx[2]! = 76 := rfl
   unfold outerLitOK outerTest Mt
-  rw [e2, c71_rr27, c71_rr76, c71_isT4f]
+  rw [e2, cm_rr27, c71_rr76, c71_isT4f]
   quickRfl
 
 end CertificateChecks.KernelCo1M

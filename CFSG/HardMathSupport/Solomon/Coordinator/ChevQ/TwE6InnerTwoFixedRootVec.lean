@@ -13,9 +13,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 section Cartan
 
-private theorem fg_cartan_self (i : Fin Tag.E6.rank) : Tag.E6.cartan i i = 2 := by
-  fin_cases i <;> rfl
-
 private theorem fg_exists_cartanPair_unit : ∀ β ∈ rootFinset Tag.E6,
     ∃ k, cartanPair Tag.E6 β k = 1 ∨ cartanPair Tag.E6 β k = -1 := by
   decide +kernel
@@ -58,7 +55,7 @@ private theorem fg_step (i : Fin Tag.E6.rank) (γ : Fin Tag.E6.rank → ℤ)
       ring
     simp only [sub_mul, Finset.sum_sub_distrib, ite_mul, zero_mul, Finset.sum_ite_eq',
       Finset.mem_univ, ite_true]
-    rw [e1, cartanPair_reflect, fg_cartan_self]
+    rw [e1, cartanPair_reflect, StandardType.RCKRP.rckIo_cartan_diag_E6]
     push_cast
     linear_combination ((cartanPair Tag.E6 γ i : ℤ) : L) * hCs
 

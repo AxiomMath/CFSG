@@ -103,12 +103,9 @@ theorem m22_wordRows_val (ha : a.val.val = rowsMatrix 22 A) (hb : b.val.val = ro
 
 end Words
 
-private theorem m22_presentation_eq :
-    TauCeti.SporadicName.M22.presentation = TauCeti.Sporadic.m22Presentation := rfl
-
 theorem m22_generatorCount : TauCeti.SporadicName.M22.presentation.generatorCount = 2 := by
-  rw [m22_presentation_eq]
-  exact CFSG.Sporadic.Bridge.M22.generatorCount_eq
+  rw [TauCeti.SporadicName.presentation_M22]
+  exact TauCeti.Sporadic.m22Presentation_generatorCount
 
 theorem m22_closure_presGen :
     Subgroup.closure ({CFSG.Sporadic.Bridge.presGen TauCeti.SporadicName.M22.presentation 0,

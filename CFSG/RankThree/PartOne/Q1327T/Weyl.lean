@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartOne.S12.Hyp
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.PartOne.Census3.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,11 +14,6 @@ namespace CFSG.RankThree.PartOne.Q1327T
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartOne
   CFSG.RankThree.PartOne.Torsion37
-
-theorem nonempty_range_mulEquiv_of_ker_eq {A B₁ B₂ : Type*} [Group A] [Group B₁] [Group B₂]
-    (f₁ : A →* B₁) (f₂ : A →* B₂) (h : f₁.ker = f₂.ker) : Nonempty (f₁.range ≃* f₂.range) :=
-  ⟨((QuotientGroup.quotientKerEquivRange f₁).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq h)).trans (QuotientGroup.quotientKerEquivRange f₂)⟩
 
 variable {G : Type} [Group G] {p : ℕ}
 
@@ -42,8 +40,8 @@ theorem inf_le_P [Finite G] {N P E : Subgroup G} {a : G} (hp : p.Prime)
   rintro e ⟨heE, heN⟩
   have : Fact p.Prime := ⟨hp⟩
   rw [hE] at heE
-  obtain ⟨s, hs, u, hu, hsu⟩ := exists_mul_of_mem_sup_of_commute
-    (K := Subgroup.zpowers a) (L := P) (fun k hk l hl => by
+  obtain ⟨s, hs, u, hu, hsu⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+    (V := Subgroup.zpowers a) (R := P) (fun k hk l hl => by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
       exact ((Commute.zpow_left (haN l (hPN hl)) m)).eq) heE
   have hsN : s ∈ N := by
@@ -64,14 +62,6 @@ theorem mem_torusImage_iff' {E Y : Subgroup G} {φ : MulAut E} :
   · rintro ⟨x, hxY, hx, rfl⟩
     exact ⟨⟨x, hx⟩, hxY, rfl⟩
 
-theorem mem_normalizer_of_forward {H : Subgroup G} {w : G} (h1 : ∀ h ∈ H, w * h * w⁻¹ ∈ H)
-    (h2 : ∀ h ∈ H, w⁻¹ * h * w⁻¹⁻¹ ∈ H) : w ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨h1 h, fun hh => ?_⟩
-  have := h2 _ hh
-  simpa [mul_assoc] using this
-
 section Weyl
 
 variable {N P E : Subgroup G} {a : G}
@@ -85,7 +75,7 @@ theorem mem_normalizer_P [Finite G] (hp : p.Prime) (haN : ∀ n ∈ N, a * n = n
     have huE : u ∈ E := by rw [hE]; exact Subgroup.mem_sup_right hu
     refine inf_le_P hp haN hao ha1 haNot hPN hE ⟨(Subgroup.mem_normalizer_iff.1 hwE u).1 huE, ?_⟩
     exact N.mul_mem (N.mul_mem hw (hPN hu)) (N.inv_mem hw)
-  exact mem_normalizer_of_forward (key w hwN hwE)
+  exact keyRR_mem_normalizer_of (key w hwN hwE)
     (key w⁻¹ (inv_mem hwN) ((Subgroup.normalizer (E : Set G)).inv_mem hwE))
 
 theorem mem_normalizer_E (haN : ∀ n ∈ N, a * n = n * a) (hPN : P ≤ N)
@@ -94,8 +84,8 @@ theorem mem_normalizer_E (haN : ∀ n ∈ N, a * n = n * a) (hPN : P ≤ N)
   have key : ∀ w ∈ N, w ∈ Subgroup.normalizer (P : Set G) → ∀ e ∈ E, w * e * w⁻¹ ∈ E := by
     intro w hw hwP e he
     rw [hE] at he
-    obtain ⟨s, hs, u, hu, rfl⟩ := exists_mul_of_mem_sup_of_commute
-      (K := Subgroup.zpowers a) (L := P) (fun k hk l hl => by
+    obtain ⟨s, hs, u, hu, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+      (V := Subgroup.zpowers a) (R := P) (fun k hk l hl => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
         exact ((Commute.zpow_left (haN l (hPN hl)) m)).eq) he
     have hsw : w * s = s * w := by
@@ -107,7 +97,7 @@ theorem mem_normalizer_E (haN : ∀ n ∈ N, a * n = n * a) (hPN : P ≤ N)
         _ = s * (w * u * w⁻¹) := by group
     rw [this, hE]
     exact Subgroup.mul_mem_sup hs ((Subgroup.mem_normalizer_iff.1 hwP u).1 hu)
-  exact mem_normalizer_of_forward (key w hwN hwP)
+  exact keyRR_mem_normalizer_of (key w hwN hwP)
     (key w⁻¹ (inv_mem hwN) ((Subgroup.normalizer (P : Set G)).inv_mem hwP))
 
 end Weyl
@@ -220,8 +210,8 @@ theorem torusImage_equiv (hp : p.Prime) (haN : ∀ n ∈ N, a * n = n * a) (hao 
       rw [← map_mul, ← map_inv, ← map_mul, h2]
     · intro h e he
       rw [hE] at he
-      obtain ⟨s, hs, u, hu, rfl⟩ := exists_mul_of_mem_sup_of_commute
-        (K := Subgroup.zpowers a) (L := P) (fun k hk l hl => by
+      obtain ⟨s, hs, u, hu, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+        (V := Subgroup.zpowers a) (R := P) (fun k hk l hl => by
           obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
           exact ((Commute.zpow_left (haN l (hPN hl)) m)).eq) he
       have hsw : ((w.1 : ↥N) : G) * s = s * ((w.1 : ↥N) : G) := by
@@ -249,7 +239,7 @@ theorem torusImage_equiv (hp : p.Prime) (haN : ∀ n ∈ N, a * n = n * a) (hao 
         _ = (s * ((w.1 : ↥N) : G)) * u * ((w.1 : ↥N) : G)⁻¹ := by rw [hsw]
         _ = s * (((w.1 : ↥N) : G) * u * ((w.1 : ↥N) : G)⁻¹) := by group
         _ = s * u := by rw [hwuG]
-  obtain ⟨eqv⟩ := nonempty_range_mulEquiv_of_ker_eq αE αQ hker
+  obtain ⟨eqv⟩ := OddStandard.Seitz77.rangeEquiv_of_ker_eq αE αQ hker
   exact ⟨(MulEquiv.subgroupCongr hrE).symm.trans (eqv.trans (MulEquiv.subgroupCongr hrQ))⟩
 
 end Main

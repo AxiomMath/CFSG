@@ -2,6 +2,7 @@ module
 
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -154,8 +155,8 @@ theorem card_centralizer_le_of_orderOf_four {X : Type} [Group X]
     (h : LieModel X .PSL 3 2 2) {x : X} (hx : orderOf x = 4) :
     Nat.card (centralizer ({x} : Set X)) ≤ 16 := by
   obtain ⟨θ⟩ := nonempty_equiv_of_stated X
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl h)
-  rw [card_centralizer_of_equiv θ x, card_centralizer_S]
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h)
+  rw [card_centralizer_congr θ x, card_centralizer_S]
   set s : Equiv.Perm (Fin 42) := ((θ x : S) : Equiv.Perm (Fin 42)) with hs
   have hsS : s ∈ S := (θ x).2
   have hso : orderOf s = 4 := by rw [hs, Subgroup.orderOf_coe, MulEquiv.orderOf_eq, hx]

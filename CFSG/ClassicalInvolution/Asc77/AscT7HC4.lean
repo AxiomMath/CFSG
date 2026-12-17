@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7HC1
 public import CFSG.ClassicalInvolution.Asc77.AscT7HC3
 import CFSG.ClassicalInvolution.Asc77.AscIHSectF
 public import CFSG.ClassicalInvolution.Asc77.AscT7HLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,14 +44,6 @@ theorem exactImg_isUnique (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     (odd_natCard_inf (CFSG.ComponentClassification.OddCore.odd_card ↥(exactLayer Ω c)) _) h1
 
 
-theorem eq_one_of_mem_odd_of_sq {H : Type} [Group H] {N : Subgroup H} (hN : Odd (Nat.card N))
-    {y : H} (hy : y ∈ N) (h2 : y * y = 1) : y = 1 := by
-  by_contra hne
-  have hord : orderOf y = 2 := orderOf_eq_prime (by rw [pow_two]; exact h2) hne
-  have h1 : orderOf y ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hy
-  rw [hord] at h1
-  exact (Nat.not_even_iff_odd.mpr hN) (even_iff_two_dvd.mpr h1)
-
 theorem eq_of_toBar_eq {x y : G} (hx : x ∈ exactLayer Ω c) (hy : y ∈ exactLayer Ω c)
     (hx2 : x * x = 1) (hy2 : y * y = 1) (hxy : x * y = y * x)
     (h : toBar Ω c x hx = toBar Ω c y hy) : x = y := by
@@ -65,7 +59,7 @@ theorem eq_of_toBar_eq {x y : G} (hx : x ∈ exactLayer Ω c) (hy : y ∈ exactL
       _ = x * (x * y) * y := by rw [hxy]
       _ = (x * x) * (y * y) := by group
       _ = 1 := by rw [hx2, hy2, mul_one]
-  have := eq_one_of_mem_odd_of_sq (CFSG.ComponentClassification.OddCore.odd_card _) hw hw2
+  have := eq_one_of_mul_self_of_odd (CFSG.ComponentClassification.OddCore.odd_card _) hw hw2
   have h1 : x⁻¹ * y = 1 := congrArg Subtype.val this
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   rw [hxi] at h1
@@ -206,7 +200,7 @@ theorem layer_orth_six (hTSF : TwinSquareFact p) (hp : p ≠ 2) (hq : 5 ≤ p ^ 
   have hc1' : toBar Ω c c hcE ≠ 1 := by
     intro h
     have hmem : (⟨c, hcE⟩ : ↥E) ∈ N₀ := (QuotientGroup.eq_one_iff _).mp h
-    have := eq_one_of_mem_odd_of_sq hN₀odd hmem (Subtype.ext hc2)
+    have := eq_one_of_mul_self_of_odd hN₀odd hmem (Subtype.ext hc2)
     exact hc1 (congrArg Subtype.val this)
   have hrel' : toBar Ω c t htE = toBar Ω c b hbE * toBar Ω c b' hb'E * toBar Ω c c hcE := by
     have h1 : (⟨t, htE⟩ : ↥E) = ⟨b, hbE⟩ * ⟨b', hb'E⟩ * ⟨c, hcE⟩ := Subtype.ext hrel

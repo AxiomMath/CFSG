@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtL128Quad
 public import CFSG.Quasithin.H13.L32NLem1447a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,13 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin L128A.HatU
 namespace L1447
 
 variable {G : Type} [Group G] [Finite G] {U : Subgroup G}
-
-omit [Finite G] in
-theorem comm_mul_center {q a ζ : G} (hqζ : q * ζ = ζ * q) :
-    q * (a * ζ) * q⁻¹ * (a * ζ)⁻¹ = q * a * q⁻¹ * a⁻¹ := by
-  calc q * (a * ζ) * q⁻¹ * (a * ζ)⁻¹ = q * a * (q⁻¹ * (q * ζ)) * q⁻¹ * ζ⁻¹ * a⁻¹ := by group
-    _ = q * a * (q⁻¹ * (ζ * q)) * q⁻¹ * ζ⁻¹ * a⁻¹ := by rw [hqζ]
-    _ = q * a * q⁻¹ * a⁻¹ := by group
 
 omit [Finite G] in
 theorem comm_mul_mul {q a b : G} (h : (q * b * q⁻¹ * b⁻¹) * a = a * (q * b * q⁻¹ * b⁻¹)) :
@@ -42,12 +38,12 @@ theorem exists_mul_comm (D : HatModelU U) (hZ : Nat.card (centerOf U) = 2)
     intro a ha b hb hab
     have hζ := (D.π_eq_iff a ha b hb).mp hab
     have e : b = a * (a⁻¹ * b) := by group
-    rw [e, comm_mul_center (hqz _ hζ)]
+    rw [e, endU_comm_identity (hqz _ hζ)]
   let f : D.V →+ ZMod 2 :=
     { toFun := fun v => eps (q * σ v * q⁻¹ * (σ v)⁻¹)
       map_zero' := by
         show eps (q * σ 0 * q⁻¹ * (σ 0)⁻¹) = 0
-        rw [hwd _ (hσU 0) 1 U.one_mem (by rw [hσπ, π_one]), eps_eq_zero_iff]
+        rw [hwd _ (hσU 0) 1 U.one_mem (by rw [hσπ, HatModelU.π_one]), eps_eq_zero_iff]
         group
       map_add' := fun v w => by
         show eps (q * σ (v + w) * q⁻¹ * (σ (v + w))⁻¹) =
@@ -86,7 +82,7 @@ theorem exists_mul_comm (D : HatModelU U) (hZ : Nat.card (centerOf U) = 2)
     · have e2 : q * u * q⁻¹ * u⁻¹ ≠ 1 := fun h => by
         rw [h, eps_of_eq_one rfl, eps_eq_zero_iff] at heps
         exact e1 heps
-      exact SteinbergBS.eq_of_card_le_two hZ.le h1 h2 e1 e2
+      exact eq_of_mem_of_card_le_two hZ.le h1 h2 e1 e2
   calc (σ v₀)⁻¹ * q * u = (σ v₀)⁻¹ * (q * u * q⁻¹ * u⁻¹) * u * q := by group
     _ = (σ v₀)⁻¹ * (σ v₀ * u * (σ v₀)⁻¹ * u⁻¹) * u * q := by rw [hc]
     _ = u * ((σ v₀)⁻¹ * q) := by group

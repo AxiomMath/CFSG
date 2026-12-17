@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporRestFi22
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -23,7 +24,7 @@ theorem gLAPPrimeCoreOf_inf_eq_bot_of_lines (hp : p.Prime) {P Q : Subgroup G} (h
     ∀ y ∈ P, orderOf y = p → GLAPPrimeCoreOf p (Subgroup.centralizer ({y} : Set G) ⊓ P) = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   intro y hyP hyo
-  obtain ⟨g, hgP, hgQ⟩ := Co3T.exists_conj_mem_of_full hQP hQ hyP hyo
+  obtain ⟨g, hgP, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ hyP hyo
   have hto : orderOf (g⁻¹ * y * g) = p := by
     have := (MulAut.conj g⁻¹ : G ≃* G).orderOf_eq y
     simpa [MulAut.conj_apply, hyo] using this
@@ -41,16 +42,6 @@ theorem gLAPPrimeCoreOf_inf_eq_bot_of_lines (hp : p.Prime) {P Q : Subgroup G} (h
   rw [hy, ← map_conj_centralizer_inf hk hk' (g⁻¹ * y * g),
     ← map_glaPPrimeCoreOf_of_injective p _ (MulAut.conj g : G ≃* G).injective, ht,
     Subgroup.map_bot]
-
-theorem oPrimeCoreTrivialAt_subgroup_of_inf (P : Subgroup G)
-    (h : ∀ y ∈ P, orderOf y = p → GLAPPrimeCoreOf p (Subgroup.centralizer ({y} : Set G) ⊓ P) = ⊥) :
-    OPrimeCoreTrivialAt p ↥P := by
-  intro x hx
-  have hy := h x x.2 (by rw [Subgroup.orderOf_coe]; exact hx)
-  have hmap := map_glaPPrimeCoreOf_of_injective p P.subtype P.subtype_injective
-    (Subgroup.centralizer ({x} : Set ↥P))
-  rw [map_centralizer_subtype, hy] at hmap
-  exact (Subgroup.map_eq_bot_iff_of_injective _ P.subtype_injective).1 hmap
 
 theorem oPrimeCoreTrivialAt_subgroup_of_mulEquiv {G₀ G₁ : Type*} [Group G₀] [Group G₁]
     {H : Subgroup G₀} {H' : Subgroup G₁} (e : ↥H ≃* ↥H') (h : OPrimeCoreTrivialAt p ↥H') :

@@ -12,16 +12,6 @@ open scoped Pointwise commutatorElement
 variable {G : Type*} [Group G] [Finite G]
 variable {V : Subgroup G}
 
-omit [Finite G] in
-theorem omegaOneCenterOf_isElemAbelian (X : Subgroup G) :
-    IsElemAbelian 2 (omegaOneCenterOf X) := by
-  rw [omegaOneCenterOf, omegaOneOf]
-  refine B2F.isElemAbelian_closure ?_ ?_
-  · rintro a ⟨ha, -⟩ b ⟨hb, -⟩
-    exact Subgroup.mem_centralizer_iff.1 hb.2 a ha.1
-  · rintro a ⟨-, ha2⟩
-    exact ha2
-
 theorem omegaOneCenter_le_center_pCoreOf {H S : Subgroup G}
     (hF : CFSG.QuasithinUnique.CharTwo H) (hS : IsSylowIn 2 S H) :
     omegaOneCenterOf S ≤ centerOf (pCoreOf 2 H) := by
@@ -41,14 +31,14 @@ theorem omegaOneCenter_conjClosure_isElemAbelian {H S : Subgroup G}
   set Z := omegaOneCenterOf S with hZ
   set U := conjClosure Z H with hU
   have hZctr : Z ≤ centerOf (pCoreOf 2 H) := omegaOneCenter_le_center_pCoreOf hF hS
-  have hZab : IsElemAbelian 2 Z := omegaOneCenterOf_isElemAbelian S
+  have hZab : IsElemAbelian 2 Z := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian S
   have hcenterNorm : H ≤ Subgroup.normalizer (centerOf (pCoreOf 2 H) : Set G) :=
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H).trans
       (E3.normalizer_le_normalizer_centerOf (pCoreOf 2 H))
   have hmem : ∀ h ∈ H, ∀ z ∈ Z, h * z * h⁻¹ ∈ centerOf (pCoreOf 2 H) := fun h hh z hz =>
     ((Subgroup.mem_normalizer_iff.1 (hcenterNorm hh)) z).1 (hZctr hz)
   rw [hU, conjClosure]
-  refine B2F.isElemAbelian_closure ?_ ?_
+  refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
   · rintro a ⟨h₁, hh₁, z₁, hz₁, rfl⟩ b ⟨h₂, hh₂, z₂, hz₂, rfl⟩
     exact Subgroup.mem_centralizer_iff.1 (hmem h₂ hh₂ z₂ hz₂).2
       (h₁ * z₁ * h₁⁻¹) (hmem h₁ hh₁ z₁ hz₁).1

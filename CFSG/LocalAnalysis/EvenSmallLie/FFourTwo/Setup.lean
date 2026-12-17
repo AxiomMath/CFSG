@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.StandardForm
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
 public import CFSG.LocalAnalysis.EvenSmallLie.FFourTwo.Griess
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -91,19 +93,6 @@ theorem conj_mem_L {h : G} (hh : h ∈ centralizer ({S.t} : Set G)) {l : G} (hl 
   rw [S.centralizer_t_eq] at hh
   exact (mem_normalizer_iff.1 hh l).1 hl
 
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {x : G} (hx : x ∈ L ⊔ centralizer (L : Set G)) :
-    ∃ l ∈ L, ∃ r ∈ centralizer (L : Set G), l * r = x :=
-  CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
-    (fun a ha _b hb => mem_centralizer_iff.1 hb a ha) hx
-
-theorem congr_conj {A B : Type*} [Group A] [Group B] (ι : A ≃* B) (a : A) :
-    MulAut.congr ι (MulAut.conj a) = MulAut.conj (ι a) := by
-  ext b
-  obtain ⟨a', rfl⟩ := ι.surjective b
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-    MulAut.conj_apply, map_mul, map_inv]
-
 theorem exists_act : ∃ α : centralizer ({S.t} : Set G) →* MulAut (adjointGroup .F4 K),
     (∀ (h : centralizer ({S.t} : Set G)) (l l' : L), (l' : G) = h * l * (h : G)⁻¹ →
       α h (S.π l) = S.π l') ∧
@@ -118,11 +107,11 @@ theorem exists_act : ∃ α : centralizer ({S.t} : Set G) →* MulAut (adjointGr
     · rintro ⟨x, hx⟩
       refine ⟨S.ι.symm x, (MulAut.congr S.ι).injective ?_⟩
       change _ = MulAut.congr S.ι (θ h) at hx
-      rw [congr_conj, MulEquiv.apply_symm_apply, hx]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply, hx]
     · rintro ⟨q, hq⟩
       exact ⟨S.ι q, by
         change MulAut.conj (S.ι q) = MulAut.congr S.ι (θ h)
-        rw [hq, congr_conj]⟩
+        rw [hq, congr_conj_eq]⟩
 
 noncomputable def act : centralizer ({S.t} : Set G) →* MulAut (adjointGroup .F4 K) :=
   S.exists_act.choose
@@ -185,7 +174,7 @@ theorem mem_L_of_pow_three
     have : (⟨h, hh⟩ : centralizer ({S.t} : Set G)) ^ 3 = 1 := Subtype.ext h3
     rw [this, map_one]
   have h2 : ∀ x : Multiplicative (ZMod 2), x ^ 3 = 1 → x = 1 := by decide
-  obtain ⟨l, hl, r, hr, rfl⟩ := exists_mul_of_mem_sup ((hΦ _).1 (h2 _ h1))
+  obtain ⟨l, hl, r, hr, rfl⟩ := exists_mul_eq_of_mem_sup_centralizer ((hΦ _).1 (h2 _ h1))
   have hc : Commute l r := mem_centralizer_iff.1 hr l hl
   have hr3 : r ^ 3 ∈ L := by
     have e : l ^ 3 * r ^ 3 = 1 := by rw [← hc.mul_pow]; exact h3

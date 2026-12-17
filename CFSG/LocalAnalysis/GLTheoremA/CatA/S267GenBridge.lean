@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.PLayer.CenterQuotientAction
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267CenterMultiplier
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I142Abs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267RankAut
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -58,12 +59,12 @@ theorem isQuasisimple_of_map_mk {J : Subgroup Ω} (hJS : J ≤ S) (hperf : ⁅J,
       ↥((J.subgroupOf S).map (QuotientGroup.mk' (Subgroup.center ↥S)))) :
     CFSG.Open.IsQuasisimple ↥J := by
   have hperf₀ : ⁅J.subgroupOf S, J.subgroupOf S⁆ = J.subgroupOf S := by
-    rw [← subgroupOf_commutator hJS hJS, hperf]
+    rw [← subgroupOf_commutator_of_le hJS hJS, hperf]
   have hq₀ : CFSG.Open.IsQuasisimple ↥(J.subgroupOf S) := by
     refine I142.isQuasisimple_of_surj_central
       ((QuotientGroup.mk' (Subgroup.center ↥S)).subgroupMap (J.subgroupOf S))
       (MonoidHom.subgroupMap_surjective _ _) (fun y hy => ?_)
-      (S267.perfect_of_commutator_self_eq hperf₀) hq
+      (commutator_top_of_perfect hperf₀) hq
     have h1 : (QuotientGroup.mk' (Subgroup.center ↥S)) (y : ↥S) = 1 :=
       congrArg Subtype.val (MonoidHom.mem_ker.1 hy)
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
@@ -71,7 +72,7 @@ theorem isQuasisimple_of_map_mk {J : Subgroup Ω} (hJS : J ≤ S) (hperf : ⁅J,
   have e : ↥(J.subgroupOf S) ≃* ↥J :=
     ((J.subgroupOf S).equivMapOfInjective S.subtype S.subtype_injective).trans
       (MulEquiv.subgroupCongr (by rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hJS]))
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hq₀
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hq₀
 
 omit [Finite Ω] in
 theorem isElemAbelian_range {p : ℕ} (hKN : K ≤ Subgroup.normalizer (S : Set Ω))
@@ -96,24 +97,12 @@ namespace GenHyp
 variable {Q : TauCeti.LieTypeIndex → Prop} {p q : ℕ} {S B : Subgroup Ω}
 
 theorem isPerfect (H : GenHyp Q p q S B) : Group.IsPerfect ↥S :=
-  ⟨S267.perfect_of_commutator_self_eq H.perfect⟩
+  ⟨commutator_top_of_perfect H.perfect⟩
 
 theorem le_normalizer (H : GenHyp Q p q S B) (K : Subgroup Ω) :
     K ≤ Subgroup.normalizer (S : Set Ω) := by
   rw [Subgroup.normalizer_eq_top_iff.2 H.normal]
   exact le_top
-
-theorem centModSubgroup_eq (H : GenHyp Q p q S B) :
-    centModSubgroup p S = Subgroup.centralizer (S : Set Ω) := by
-  ext x
-  refine ⟨fun hx => Subgroup.mem_centralizer_iff.2 fun s hs => ?_,
-    fun hx => centMod_iff.1 (centMod_of_mem_centralizer hx)⟩
-  have h := (mem_centModSubgroup.1 hx).2 s hs
-  have hbot : GLAPPrimeCoreOf p S = ⊥ := by
-    unfold GLAPPrimeCoreOf
-    rw [H.core, Subgroup.map_bot]
-  rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h
-  exact h
 
 theorem exists_oddLie (H : GenHyp Q p q S B) :
     ∃ d : TauCeti.ValidLieTypeIndex, d.1.characteristic = q ∧ Q d.1 ∧
@@ -158,7 +147,7 @@ theorem dvd_card_subgroup (H : GenHyp Q p q S B) : p ∣ Nat.card S := by
 
 theorem dvd_card (H : GenHyp Q p q S B) : p ∣ Nat.card (↥S ⧸ Subgroup.center ↥S) := by
   have h := Subgroup.card_commutator_dvd_index_center_pow (G := ↥S)
-  rw [S267.perfect_of_commutator_self_eq H.perfect, Subgroup.card_top] at h
+  rw [commutator_top_of_perfect H.perfect, Subgroup.card_top] at h
   exact H.pPrime.dvd_of_dvd_pow (H.dvd_card_subgroup.trans h)
 
 theorem aut_eq_one_iff (H : GenHyp Q p q S B) (K : Subgroup Ω) (x : ↥K) :

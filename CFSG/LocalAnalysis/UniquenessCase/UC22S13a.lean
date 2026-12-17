@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.ProofsNine
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Diag1
 import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDCentralizerReduction
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -29,53 +30,6 @@ theorem r847Four_of_r847 (D : Data G) (h847 : F08.R847 D) (he : 3 < evenRank G) 
     omega
   · obtain ⟨_, _, _, _, _, he3, _⟩ := h3
     omega
-
-omit [Finite G] in
-private theorem uc22s13a_map_conj_self {M : Subgroup G} {m : G} (hm : m ∈ M) :
-    M.map (MulAut.conj m).toMonoidHom = M := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact M.mul_mem (M.mul_mem hm hy) (M.inv_mem hm)
-  · intro hx
-    exact ⟨m⁻¹ * x * m, M.mul_mem (M.mul_mem (M.inv_mem hm) hx) hm, by group⟩
-
-omit [Finite G] in
-private theorem uc22s13a_map_conj_map_conj (H : Subgroup G) (a b : G) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev]
-  group
-
-omit [Finite G] in
-private theorem uc22s13a_conj_mem_uniqueSet {M X : Subgroup G} (hX : X ∈ uniqueSet M) {m : G}
-    (hm : m ∈ M) : X.map (MulAut.conj m).toMonoidHom ∈ uniqueSet M := by
-  have hmM := uc22s13a_map_conj_self hm
-  refine ⟨?_, fun g hg => ?_⟩
-  · rw [← hmM]
-    exact Subgroup.map_mono hX.1
-  · have hXle : X ≤ M.map (MulAut.conj (m⁻¹ * g)).toMonoidHom := by
-      have h1 := Subgroup.map_mono (f := (MulAut.conj m⁻¹).toMonoidHom) hg
-      rw [uc22s13a_map_conj_map_conj, uc22s13a_map_conj_map_conj, inv_mul_cancel] at h1
-      have h2 : X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
-        ext x
-        simp
-      rwa [h2] at h1
-    have h3 := hX.2 (m⁻¹ * g) hXle
-    rw [show g = m * (m⁻¹ * g) by group, ← uc22s13a_map_conj_map_conj, h3, hmM]
-
-private theorem uc22s13a_ne_two {s r : ℕ} (hs : Odd s) (hrs : r ∣ 2 ^ s - 1) : r ≠ 2 := by
-  rintro rfl
-  have hs0 : s ≠ 0 := by
-    rintro rfl
-    exact (by decide : ¬ Odd 0) hs
-  have h2 : 2 ∣ 2 ^ s := dvd_pow_self 2 hs0
-  have h1 : 1 ≤ 2 ^ s := Nat.one_le_two_pow
-  omega
 
 theorem uc22s13a_thin8_of_isL2_or_isSz {L : Subgroup G} {n : ℕ}
     (hshape : IsL2 (Bar2 L) n ∨ IsSz (Bar2 L) n) : F08.Thin8 L := by
@@ -107,7 +61,7 @@ theorem uc22s13a_not_mem_uniqueSet {D : Data G}
     (hr : r.Prime) (hrs : r ∣ 2 ^ s - 1) {X : Subgroup G} (hXL : X ≤ L) (hXr : Nat.card X = r) :
     X ∉ uniqueSet D.M := by
   have hLM : L ≤ D.M := CFSG.Quasithin.A3.subnormal_le hL.1
-  have hr2 : r ≠ 2 := uc22s13a_ne_two hs hrs
+  have hr2 : r ≠ 2 := uc22ine229_ne_two hs hrs
   obtain ⟨X₀, hX₀L, hX₀r, hX₀N⟩ := uc22s13a_exists_torus hL hLn hshape hs hsn hr hrs
   have hX₀U : X₀ ∉ uniqueSet D.M :=
     not_mem_uniqueSet_of_le_normalizer D Ch h211 h1930 c (by rwa [hX₀r])
@@ -126,7 +80,7 @@ theorem uc22s13a_hyp131_3 {D : Data G} {Ch : Choice2011 G}
     {X : Subgroup G} (hXL : X ≤ L) (hXr : Nat.card X = r) :
     normalizer (X : Set G) ≤ D.M ∧ X ∉ uniqueSet D.M := by
   obtain ⟨p, hp⟩ := hsig
-  exact ⟨h847 L hL X hXL r hr (uc22s13a_ne_two hs hrs) hXr p hp
+  exact ⟨h847 L hL X hXL r hr (uc22ine229_ne_two hs hrs) hXr p hp
       (uc22s13a_thin8_of_isL2_or_isSz hshape),
     uc22s13a_not_mem_uniqueSet h211 h1930 c hL hLn hshape hs hsn hr hrs hXL hXr⟩
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLBLevi
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -34,21 +35,15 @@ section Frattini
 
 variable [Finite G]
 
-theorem isSylowTwoOf_of_le_of_le {S M L : Subgroup G} (hS : IsSylowTwoOf S L) (hSM : S ≤ M)
-    (hML : M ≤ L) : IsSylowTwoOf S M := by
-  have h := CFSG.Quasithin.A4.isSylowTwoOf_iff_maximal.mp hS
-  exact CFSG.Quasithin.A4.isSylowTwoOf_iff_maximal.mpr
-    ⟨hSM, h.2.1, fun R hRM hR hSR => h.2.2 R (hRM.trans hML) hR hSR⟩
-
 theorem frattini {X MZ L S₀ : Subgroup G} (hMZX : MZ ≤ X)
     (hXL : X ≤ Subgroup.normalizer (L : Set G)) (hS₀ : IsSylowTwoOf S₀ L) (hS₀M : S₀ ≤ MZ)
     {m : G} (hm : m ∈ MZ) :
     ∃ l ∈ MZ ⊓ L, ∃ n ∈ MZ ⊓ Subgroup.normalizer (S₀ : Set G), m = l * n := by
   have hmL : m ∈ Subgroup.normalizer (L : Set G) := hXL (hMZX hm)
   have hmM : m ∈ Subgroup.normalizer ((MZ ⊓ L : Subgroup G) : Set G) :=
-    mem_normalizer_inf (Subgroup.le_normalizer hm) hmL
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm) hmL
   have hS₀M' : IsSylowTwoOf S₀ (MZ ⊓ L) :=
-    isSylowTwoOf_of_le_of_le hS₀ (le_inf hS₀M hS₀.1) inf_le_right
+    A5.S2.isSylow_of_le_of_le hS₀ (le_inf hS₀M hS₀.1) inf_le_right
   have hS₁ : IsSylowTwoOf (conjByElt m S₀) (MZ ⊓ L) := by
     have h := isSylowOf_map_injective (p := 2) (MulAut.conj m).toMonoidHom
       (MulAut.conj m).injective (isSylowTwoOf_iff_isSylowOf.1 hS₀M')
@@ -77,7 +72,7 @@ theorem conj_maximal {L S₀ P : Subgroup G} {n : G} (hnL : n ∈ Subgroup.norma
   have hnS' : n⁻¹ ∈ Subgroup.normalizer (S₀ : Set G) := (Subgroup.normalizer _).inv_mem hnS
   have hconjL : conjByElt n L = L := conjByElt_eq_of_mem_normalizer hnL
   have hback : ∀ K : Subgroup G, conjByElt n⁻¹ (conjByElt n K) = K := fun K => by
-    rw [← conjByElt_mul', inv_mul_cancel, conjByElt_one']
+    rw [← conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
   refine ⟨?_, ?_, fun A hPA hAL => ?_⟩
   · rw [← hconjL]
     exact Subgroup.map_mono hPL
@@ -87,7 +82,7 @@ theorem conj_maximal {L S₀ P : Subgroup G} {n : G} (hnL : n ∈ Subgroup.norma
     rw [inv_inv] at h
     exact hSP h
   · have hback' : ∀ K : Subgroup G, conjByElt n (conjByElt n⁻¹ K) = K := fun K => by
-      rw [← conjByElt_mul', mul_inv_cancel, conjByElt_one']
+      rw [← conjByElt_mul', mul_inv_cancel, C2Eleven.conjByElt_one]
     have h1 : P ≤ conjByElt n⁻¹ A := by
       intro x hx
       rw [mem_conjByElt]
@@ -118,10 +113,10 @@ theorem mem_normalizer_of_nonsolvable {X MZ L S₀ : Subgroup G} {P : Fin 2 → 
     n ∈ Subgroup.normalizer (P j : Set G) := by
   have hnL : n ∈ Subgroup.normalizer (L : Set G) := hXL (hMZX hn.1)
   have hnM : n ∈ Subgroup.normalizer ((MZ ⊓ L : Subgroup G) : Set G) :=
-    mem_normalizer_inf (Subgroup.le_normalizer hn.1) hnL
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn.1) hnL
   obtain ⟨hP'L, hSP', hmax'⟩ := conj_maximal hnL hn.2 (hlie.le_L j) (hlie.S_le j) (hlie.maxl j)
   have hback : ∀ K : Subgroup G, conjByElt n⁻¹ (conjByElt n K) = K := fun K => by
-    rw [← conjByElt_mul', inv_mul_cancel, conjByElt_one']
+    rw [← conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
   have hP'ne : conjByElt n (P j) ≠ L := by
     intro h
     apply hlie.ne_L j
@@ -137,7 +132,7 @@ theorem mem_normalizer_of_nonsolvable {X MZ L S₀ : Subgroup G} {P : Fin 2 → 
     · exact absurd h (hlie.ne_L k)
   by_cases hkj : k = j
   · subst hkj
-    exact mem_normalizer_of_conjByElt_eq hPk
+    exact mem_normalizer_of_conjByElt_eq_aux hPk
   · exfalso
     apply hns
     have hMk : MZ ⊓ L ≤ P k := by

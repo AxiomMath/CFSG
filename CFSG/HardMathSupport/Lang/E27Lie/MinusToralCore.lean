@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnCard
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -12,22 +13,6 @@ namespace CFSG.HardMathSupport.Lang.E27Lie
 open Subgroup CFSG.GH74.GLS.Stage2.Bender.Thm1
 
 variable {Y : Type*} [Group Y] [Finite Y]
-
-theorem card_zpowers_sup_zpowers_of_order_three {u₁ u₂ : Y} (hc : u₁ * u₂ = u₂ * u₁)
-    (h₁ : u₁ ^ 3 = 1) (h₁' : u₁ ≠ 1) (h₂ : u₂ ^ 3 = 1) (h₂' : u₂ ∉ zpowers u₁) :
-    Nat.card ↥(zpowers u₁ ⊔ zpowers u₂) = 9 := by
-  have hord : orderOf u₁ = 3 := orderOf_eq_prime h₁ h₁'
-  have hcard : Nat.card ↥(zpowers u₁) = 3 := by rw [Nat.card_zpowers, hord]
-  have hn : ∀ t ∈ zpowers u₁, u₂ * t * u₂⁻¹ ∈ zpowers u₁ := by
-    intro t ht
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ht
-    have : Commute u₂ u₁ := hc.symm
-    rw [(this.zpow_right k).eq, mul_inv_cancel_right]
-    exact zpow_mem_zpowers u₁ k
-  have h3 : u₂ ^ 3 ∈ zpowers u₁ := by rw [h₂]; exact one_mem _
-  have := card_sup_zpowers_of_cube_mem hn h3 h₂'
-  rw [sup_comm] at this
-  rw [sup_comm, this, hcard]
 
 theorem dvd_card_of_torus_lift {φ : MulAut Y} {C : Subgroup Y} (hC : ∀ x, x ∈ C ↔ φ x = x)
     {T : Subgroup Y} {m u₁ u₂ : Y} (hm : ∀ t ∈ T, m * t * m⁻¹ ∈ T) (hm3 : m ^ 3 ∈ T)

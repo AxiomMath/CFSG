@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Simplicity.TitsBits
 public import CFSG.LieType.Simplicity.ReeCells
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -164,21 +165,13 @@ section Fixed
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem eq_zero_or_eq_one_of_card_eq_two (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  have := Fintype.ofFinite K
-  rcases eq_or_ne c 0 with h | h
-  · exact .inl h
-  · right
-    have h1 := FiniteField.pow_card_sub_one_eq_one c h
-    rwa [← Nat.card_eq_fintype_card, hK, show 2 - 1 = 1 from rfl, pow_one] at h1
-
 theorem eq_one_or_eq_eltElement
     (hK : Nat.card K = 2) {α : Root ReeTag.F4.tag}
     {g : adjointGroup ReeTag.F4.tag K} (hg : g ∈ (nativeRootSubgroups ReeTag.F4.tag K).X α) :
     g = 1 ∨ g = (rootOperatorFamily ReeTag.F4.tag).eltElement α 1 := by
   rw [nativeRootSubgroups_X] at hg
   obtain ⟨c, rfl⟩ := (rootOperatorFamily ReeTag.F4.tag).mem_rootSubgroup.1 hg
-  rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
+  rcases eq_zero_or_one_of_card_two hK c with rfl | rfl
   · exact .inl ((rootOperatorFamily ReeTag.F4.tag).eltElement_zero α)
   · exact .inr rfl
 
@@ -223,7 +216,7 @@ theorem closure_of_check
     (h2 : height ((coxeterSystem ReeTag.F4.tag).wordProd ω • α).1 < 0) (w : List Letter)
     (hw : w ∈ L) :
     ∃ w' ∈ L, (rootOperatorFamily ReeTag.F4.tag).eltElement α 1 * evalG K w = evalG K w' := by
-  rw [coe_smul_root, CFSG.LieType.Ree.wordProd_smul, ← root_rootPos α] at h2
+  rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', ← root_rootPos α] at h2
   rw [← root_rootPos α] at h1
   obtain ⟨w', hw', hb⟩ := h (rootPos α) (rootPos_lt α) h1 h2 w hw
   exact ⟨w', hw', (((hasBits_eltElement α).mul (hasBits_evalG w)).eq_iff (hasBits_evalG w')).2 hb⟩
@@ -290,7 +283,7 @@ theorem titsG0_mem_Uminus
   rw [titsG0_eq_evalG, titsG0Word, evalG_cons, evalG_singleton, elt, elt,
     ← eltElement_simpleRoot, ← eltElement_simpleRoot]
   refine mul_mem (eltElement_mem_Uminus ?_ ?_ _) (eltElement_mem_Uminus ?_ ?_ _)
-  all_goals try simp only [coe_smul_root, CFSG.LieType.Ree.wordProd_smul]
+  all_goals try simp only [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   all_goals decide +kernel
 
 omit [Finite K] in
@@ -302,7 +295,7 @@ theorem titsG1_mem_Uminus
     (rootOperatorFamily ReeTag.F4.tag).weylElement_mul_eltElement_mul_inv]
   refine mul_mem (mul_mem (eltElement_mem_Uminus ?_ ?_ _) (eltElement_mem_Uminus ?_ ?_ _))
     (eltElement_mem_Uminus ?_ ?_ _)
-  all_goals try simp only [coe_smul_root, simple_smul, CFSG.LieType.Ree.wordProd_smul]
+  all_goals try simp only [coe_smul_root, simple_smul, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   all_goals decide +kernel
 
 variable [CharP K ReeTag.F4.prime]

@@ -76,11 +76,6 @@ section Main
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian2_zpowers151b {W : Type*} [CommGroup W] {s : MulAut W} (hs : s ^ 2 = 1) :
-    IsElemAbelian2 (Subgroup.zpowers s) :=
-  CFSG.Quasithin.StabLat.isElemAbelian2_zpowers hs
-
 theorem jeq_case_six151b {T M V : Subgroup G} {A₀ : Subgroup (MulAut ↥V)}
     (hV : IsElemAbelian 2 V) (hTM : T ≤ M) (hMN : M ≤ Subgroup.normalizer (V : Set G))
     (hSyl : IsSylowTwoOf T M) (hA0 : A₀ = Jhat (autI hV M))
@@ -192,7 +187,7 @@ theorem jeq_case_six151b {T M V : Subgroup G} {A₀ : Subgroup (MulAut ↥V)}
     have hcard : Nat.card (Subgroup.zpowers a) = 2 := by rw [Nat.card_zpowers, hord]
     have hA2 : IsA2 (autI hV M) (Subgroup.zpowers a) :=
       ⟨Subgroup.zpowers_le.mpr haX, fun h => ha1 (Subgroup.zpowers_eq_bot.mp h),
-        isElemAbelian2_zpowers151b ha2⟩
+        StabLat.isElemAbelian2_zpowers ha2⟩
     have hcub : commSeries (Subgroup.zpowers a) 3 = ⊥ :=
       commSeries_three_eq_bot_of_card_le_four151b hW hA2.2.2 (by omega)
     have hqhat' : (((2 : ℚ) : WithTop ℚ)) ≤ kq (autI hV M) 3 := hqhat.ge
@@ -330,7 +325,7 @@ theorem lemma15113Four_of_cases151b {T Mc M : Subgroup G} (h : quasithinQTFE14Ca
   have hTM : T ≤ M := hM.1.1.2
   have hMN : M ≤ Subgroup.normalizer (V154 T Mc M : Set G) := le_normalizer_V154 T Mc M
   have hTN : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) := hTM.trans hMN
-  have hSyl : IsSylowTwoOf T M := isSylowTwoOf_of_le151 h.sylow hTM
+  have hSyl : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo h.sylow hTM
   have hJ1N : thompsonJi T 1 ≤ Subgroup.normalizer (V154 T Mc M : Set G) :=
     (iSup₂_le fun _ hA => hA.1).trans hTN
   have hJne : autI hV (thompsonJi T 1) ≠ ⊥ := by

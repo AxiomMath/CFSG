@@ -12,6 +12,8 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 public import CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.Bridge
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.BenderSection
 public import CFSG.Blueprint.SourceGeckCorrespondence
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,7 +94,7 @@ theorem eq_of_orderOf_eq_two_of_cyclic_or_quaternion {P : Type} [Group P] [Finit
     (h : IsCyclic P ∨ ∃ r : ℕ, 3 ≤ r ∧ Nonempty (P ≃* QuaternionGroup (2 ^ (r - 2))))
     {x y : P} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
   rcases h with hc | ⟨r, -, ⟨e⟩⟩
-  · exact CFSG.GF2Type.Aschbacher1976Full.LeafUniqueInvolution.eq_of_orderOf_eq_two_of_isCyclic
+  · exact eq_of_orderOf_eq_two_of_cyclic
       hx hy
   · have : NeZero (2 ^ (r - 2)) := ⟨by positivity⟩
     exact CFSG.GF2Type.Aschbacher1976Full.LeafUniqueInvolution.eq_of_orderOf_eq_two_of_quaternion
@@ -269,7 +271,7 @@ theorem inf_centralizer_sup_inf_centralizer_eq_top
     exact even_iff_two_dvd.mpr (h2.trans hdvd)
   have hSEY : fusionStronglyEmbedded (N₀.subgroupOf Y) :=
     stronglyEmbedded_subgroupOf hSE Y hnotY hEven
-  rcases CFSG.Open.Thm.bender_strongly_embedded ↥Y (N₀.subgroupOf Y) hSEY with
+  rcases Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_3 ↥Y (N₀.subgroupOf Y) hSEY with
     hcyc | ⟨M, N, hMnorm, hNnorm, hMNnorm, hMN, hModd, hNodd, hBender⟩
   · exfalso
     obtain ⟨S, hZsubS⟩ := IsPGroup.exists_le_sylow hZsubel.isPGroup
@@ -313,8 +315,8 @@ theorem inf_centralizer_sup_inf_centralizer_eq_top
         rw [pow_one, ← map_pow, hZsubel.2 z hz, map_one]
       have hodd_top : Odd (Nat.card ↥(⊤ : Subgroup (↥Y ⧸ N))) := by
         rw [Subgroup.card_top, ← Subgroup.index_eq_card]; exact hNodd
-      have h1 := eq_one_of_mem_odd_subgroup_of_pow_two_pow (N := (⊤ : Subgroup (↥Y ⧸ N)))
-        hodd_top (c := QuotientGroup.mk' N z) trivial hpow
+      have h1 := eq_one_of_mem_odd (D := (⊤ : Subgroup (↥Y ⧸ N)))
+        hodd_top (x := QuotientGroup.mk' N z) trivial hpow
       exact hzN ((QuotientGroup.eq_one_iff z).mp h1)
     let f : Zsub →* N ⧸ M.subgroupOf N :=
       (QuotientGroup.mk' (M.subgroupOf N)).comp (Subgroup.inclusion hZN)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3T326A
 public import CFSG.Quasithin.Vol2.Ch3T325H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.AutOnBasics
+import CFSG.Shared.Quasithin.Background.F918P6
 
 public section
 
@@ -30,15 +33,15 @@ theorem autOn_conjClosure {Z H : Subgroup G} (hZ : Z ≤ Subgroup.normalizer (U 
       rw [map_mul, map_mul, map_inv, hR]
       exact mem_conjClosure ⟨⟨h, hH hh⟩, hh, rfl⟩ ⟨⟨z, hZ hz⟩, hz, rfl⟩
     intro φ hφ
-    obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hφ
+    obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
     obtain ⟨g', hg', hgg⟩ := hZH hg
     have e : g' = g := Subtype.ext hgg
     rw [← hR, ← e]
     exact hg'
   · refine conjClosure_le fun φ hφ ψ hψ => ?_
-    obtain ⟨h, hh, rfl⟩ := Setup.mem_autOn_iff.1 hφ
-    obtain ⟨z, hz, rfl⟩ := Setup.mem_autOn_iff.1 hψ
-    refine Setup.mem_autOn_iff.2 ⟨h * z * h⁻¹, mem_conjClosure hh hz, ?_⟩
+    obtain ⟨h, hh, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
+    obtain ⟨z, hz, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hψ
+    refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨h * z * h⁻¹, mem_conjClosure hh hz, ?_⟩
     rw [map_mul, map_mul, map_inv]
 
 theorem autOn_conjugate {L : Subgroup G} (hL : L ≤ Subgroup.normalizer (U : Set G)) {s : G}
@@ -48,9 +51,9 @@ theorem autOn_conjugate {L : Subgroup G} (hL : L ≤ Subgroup.normalizer (U : Se
   ext φ
   constructor
   · intro hφ
-    obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hφ
+    obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
     obtain ⟨l, hl, hlg⟩ := Subgroup.mem_map.1 hg
-    refine ⟨conjAct U ⟨l, hL hl⟩, Setup.mem_autOn_iff.2 ⟨⟨l, hL hl⟩, hl, rfl⟩, ?_⟩
+    refine ⟨conjAct U ⟨l, hL hl⟩, CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨l, hL hl⟩, hl, rfl⟩, ?_⟩
     have e : g = ⟨s⁻¹, hs⟩ * ⟨l, hL hl⟩ * (⟨s⁻¹, hs⟩)⁻¹ := by
       apply Subtype.ext
       rw [← hlg]
@@ -58,8 +61,8 @@ theorem autOn_conjugate {L : Subgroup G} (hL : L ≤ Subgroup.normalizer (U : Se
     rw [e, map_mul, map_mul, map_inv]
     rfl
   · rintro ⟨a, ha, rfl⟩
-    obtain ⟨l, hl, rfl⟩ := Setup.mem_autOn_iff.1 ha
-    refine Setup.mem_autOn_iff.2 ⟨⟨s⁻¹, hs⟩ * l * (⟨s⁻¹, hs⟩)⁻¹, ?_, ?_⟩
+    obtain ⟨l, hl, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
+    refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨s⁻¹, hs⟩ * l * (⟨s⁻¹, hs⟩)⁻¹, ?_, ?_⟩
     · refine Subgroup.mem_map.2 ⟨(l : G), hl, ?_⟩
       simp
     · rw [map_mul, map_mul, map_inv]
@@ -144,7 +147,7 @@ theorem irrT [IsMulCommutative ↥(conjClosure V₀ T)] [IsMulCommutative ↥(co
   have hWtop : W = ⊤ := by
     apply Subgroup.map_injective V.subtype_injective
     rw [map_biSup_smul (T_le_NV T V₀), Subgroup.map_subgroupOf_eq_of_le (V₀_le_V T V₀),
-      map_subtype_top]
+      CFSG.map_top_subtype]
   have hVT : orbSup (autOn T VM) (V₀.subgroupOf VM) = V.subgroupOf VM := by
     rw [orbSup_eq_biSup_smul, biSup_smul_eq_of_actCompat (actCompat_autOn_onA T)]
     apply Subgroup.map_injective VM.subtype_injective

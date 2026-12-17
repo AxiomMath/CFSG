@@ -15,20 +15,6 @@ section OrthMatrix
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
   {Q' : QuadraticForm K (ι → K)} {X : Subgroup (GL ι K)}
 
-omit [DecidableEq ι] in
-theorem exists_perp_vector_map_ne_zero (hQ : (polarBilin Q').Nondegenerate)
-    (h3 : 3 ≤ Module.finrank K (ι → K)) {u : ι → K} (hu0 : u ≠ 0) :
-    ∃ w : ι → K, polar Q' u w = 0 ∧ Q' w ≠ 0 := by
-  obtain ⟨s, w₀, hs, hw₀, hsw⟩ := exists_perp_pair_polar_ne_zero hQ h3 hu0
-  by_cases hs0 : Q' s = 0
-  · by_cases hw0 : Q' w₀ = 0
-    · refine ⟨s + w₀, by rw [polar_add_right, hs, hw₀, add_zero], fun h => hsw ?_⟩
-      have h1 := QuadraticMap.map_add Q' s w₀
-      rw [h, hs0, hw0] at h1
-      simpa using h1.symm
-    · exact ⟨w₀, hw₀, hw0⟩
-  · exact ⟨s, hs, hs0⟩
-
 theorem ElemMatrixIso.card_LomGL [Finite K] (E : ElemMatrixIso Q' X)
     (hQ : (polarBilin Q').Nondegenerate) {u : ι → K} (hu : Q' u = 0) (hu0 : u ≠ 0) :
     Nat.card (E.LomGL u) = Nat.card K ^ (Module.finrank K (ι → K) - 2) := by

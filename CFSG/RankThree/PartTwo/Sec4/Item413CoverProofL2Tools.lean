@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.RankThree.PartTwo.KFacts.K72FieldKind
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,16 +31,6 @@ theorem mem_range_toPGL_of_pow_three {K : Type} [Field K] {g : PGL2 K} (hg : g ^
     g ∈ (ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := K)).range := by
   obtain ⟨x, hx⟩ := CFSG.RankThree.PartTwo.KFacts.exists_toPGL_eq_of_pow_three hg
   exact ⟨x, hx⟩
-
-theorem mem_range_conj_of_mem_range_pglAction {K : Type} [Field K] [Finite K] {τ : MulAut (PSL2 K)}
-    (hτ : τ ∈ (pglAction K).range) (hτ3 : τ ^ 3 = 1) :
-    τ ∈ (MulAut.conj : PSL2 K →* MulAut (PSL2 K)).range := by
-  obtain ⟨g, rfl⟩ := hτ
-  have hg3 : g ^ 3 = 1 := by
-    apply Item434CharThree.pglAction_injective K
-    rw [map_pow, hτ3, map_one]
-  obtain ⟨x, rfl⟩ := mem_range_toPGL_of_pow_three hg3
-  exact ⟨x, (pglAction_toPGL K x).symm⟩
 
 theorem pow_three_eq_one_of_commute {e : ℕ} (he : e ≠ 0) {b y : PSL2 (GaloisField 3 e)}
     (hb1 : b ≠ 1) (hb3 : b ^ 3 = 1) (hyb : y * b = b * y) : y ^ 3 = 1 := by
@@ -75,7 +66,7 @@ theorem card_le_three_mul_inf_pglAction {e : ℕ} (he : e ≠ 0)
   have hE'card : Nat.card E' = Nat.card E := by
     rw [← hE'map, Subgroup.card_map_of_injective (f := S.toMonoidHom) S.injective]
   have hE'e : CFSG.Assembly.IsElemAbelian 3 E' :=
-    Item434Kit.isElemAbelian_of_map_injective S.injective (hE'map ▸ hE)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' S.injective (hE'map ▸ hE)
   set ρ : PGammaL2 K →* (K ≃+* K) := SemidirectProduct.rightHom with hρ
   have hcyc : IsCyclic (K ≃+* K) :=
     (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_three K hKc).2
@@ -85,7 +76,7 @@ theorem card_le_three_mul_inf_pglAction {e : ℕ} (he : e ≠ 0)
     obtain ⟨_, y, hy, rfl⟩ := x
     apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one, ← map_pow, hE'e.2 y hy, map_one]
-  have hcardE := Item434Alt.card_eq_card_inf_ker_mul_card_map ρ E'
+  have hcardE := card_eq_card_inf_ker_mul_card_map ρ E'
   have hd := Nat.le_of_dvd (by norm_num) hρ3
   have hle : (E' ⊓ ρ.ker).map S.toMonoidHom ≤ E ⊓ (pglAction K).range := by
     rintro _ ⟨x, ⟨hxE, hxk⟩, rfl⟩

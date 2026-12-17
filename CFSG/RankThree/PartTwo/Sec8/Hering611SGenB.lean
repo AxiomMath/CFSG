@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,44 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec8.Hering611
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem exists_conj_mem_of_isSylow {X B₁ B₂ : Subgroup G} (hle₁ : B₁ ≤ X)
-    (hle₂ : B₂ ≤ X) (hp₁ : IsPGroup 3 B₁) (hp₂ : IsPGroup 3 B₂)
-    (hi₁ : ¬ 3 ∣ (B₁.subgroupOf X).index) (hi₂ : ¬ 3 ∣ (B₂.subgroupOf X).index) :
-    ∃ l ∈ X, ∀ x : G, x ∈ B₂ ↔ l⁻¹ * x * l ∈ B₁ := by
-  have hP₁ : IsPGroup 3 ↥(B₁.subgroupOf X) :=
-    hp₁.of_equiv (Subgroup.subgroupOfEquivOfLe hle₁).symm
-  have hP₂ : IsPGroup 3 ↥(B₂.subgroupOf X) :=
-    hp₂.of_equiv (Subgroup.subgroupOfEquivOfLe hle₂).symm
-  let S₁ : Sylow 3 ↥X := hP₁.toSylow hi₁
-  let S₂ : Sylow 3 ↥X := hP₂.toSylow hi₂
-  obtain ⟨y, hy⟩ := MulAction.exists_smul_eq ↥X S₁ S₂
-  have key : ∀ z : ↥X, z ∈ (S₂ : Subgroup ↥X) ↔
-      ∃ s ∈ (S₁ : Subgroup ↥X), y * s * y⁻¹ = z := by
-    intro z
-    rw [← hy, Sylow.coe_subgroup_smul]
-    exact Iff.rfl
-  refine ⟨y, y.2, fun x => ?_⟩
-  constructor
-  · intro hx
-    obtain ⟨s, hs, hsx⟩ := (key ⟨x, hle₂ hx⟩).mp (Subgroup.mem_subgroupOf.mpr hx)
-    have : s = y⁻¹ * ⟨x, hle₂ hx⟩ * y := by
-      rw [← hsx]
-      group
-    rw [this] at hs
-    exact Subgroup.mem_subgroupOf.mp hs
-  · intro hx
-    have hxX : x ∈ X := by
-      have h3 : (y : G) * ((y : G)⁻¹ * x * y) * (y : G)⁻¹ ∈ X :=
-        X.mul_mem (X.mul_mem y.2 (hle₁ hx)) (X.inv_mem y.2)
-      have : (y : G) * ((y : G)⁻¹ * x * y) * (y : G)⁻¹ = x := by group
-      rwa [this] at h3
-    have hs : (⟨(y : G)⁻¹ * x * y, hle₁ hx⟩ : ↥X) ∈ (S₁ : Subgroup ↥X) :=
-      Subgroup.mem_subgroupOf.mpr hx
-    have := (key ⟨x, hxX⟩).mpr ⟨_, hs, Subtype.ext (by
-      simp only [Subgroup.coe_mul, InvMemClass.coe_inv]
-      group)⟩
-    exact Subgroup.mem_subgroupOf.mp this
 
 theorem exists_mul_mem_normalizer {B N : Subgroup G} (hB : IsPGroup 3 B)
     (hN3 : ¬ 3 ∣ Nat.card N) (hBN : B ≤ Subgroup.normalizer (N : Set G)) {y : G}

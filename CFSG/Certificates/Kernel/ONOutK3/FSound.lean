@@ -3,6 +3,12 @@ module
 public import CFSG.Certificates.Kernel.ONOutK3.NodeSound
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import Certificates.Data.Kernel.ONOutK3.F
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.BenesSound
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -53,36 +59,36 @@ structure FAt (G : Nat → Nat → Nat) (FL FK j : Nat) : Prop where
 
 theorem fAt_of {G : Nat → Nat → Nat} {FL FK j : Nat} (h : fNode G FL FK j = true) : FAt G FL FK j := by
   unfold fNode at h
-  rw [sB] at h
-  obtain ⟨hA, h⟩ := band_t h
-  obtain ⟨hB, h⟩ := band_t h
-  obtain ⟨hC, h⟩ := band_t h
-  obtain ⟨c0, h⟩ := band_t h
-  obtain ⟨c1, h⟩ := band_t h
-  obtain ⟨ht, h⟩ := band_t h
-  obtain ⟨ho, h⟩ := band_t h
-  obtain ⟨hd, h⟩ := band_t h
-  obtain ⟨k1, h⟩ := band_t h
-  obtain ⟨k2, hz⟩ := band_t h
-  refine ⟨bltT hA, bltT hB, bltT hC, fun l hl => ?_, fun e => ?_, fun e => ?_, fun e he => ?_,
-    fun i hi e => ?_, beqT k1, beqT k2, fun e => ?_⟩
+  rw [PackFld.strictB_eqP] at h
+  obtain ⟨hA, h⟩ := KC.Benes.andB_true h
+  obtain ⟨hB, h⟩ := KC.Benes.andB_true h
+  obtain ⟨hC, h⟩ := KC.Benes.andB_true h
+  obtain ⟨c0, h⟩ := KC.Benes.andB_true h
+  obtain ⟨c1, h⟩ := KC.Benes.andB_true h
+  obtain ⟨ht, h⟩ := KC.Benes.andB_true h
+  obtain ⟨ho, h⟩ := KC.Benes.andB_true h
+  obtain ⟨hd, h⟩ := KC.Benes.andB_true h
+  obtain ⟨k1, h⟩ := KC.Benes.andB_true h
+  obtain ⟨k2, hz⟩ := KC.Benes.andB_true h
+  refine ⟨lt_of_blt hA, lt_of_blt hB, lt_of_blt hC, fun l hl => ?_, fun e => ?_, fun e => ?_, fun e he => ?_,
+    fun i hi e => ?_, Nat.eq_of_beq_eq_true k1, Nat.eq_of_beq_eq_true k2, fun e => ?_⟩
   · rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl <;> assumption
-  · have h0 := (bif_t ht).1 (beqTr e)
-    obtain ⟨a1, h0⟩ := band_t h0
-    obtain ⟨a2, a3⟩ := band_t h0
-    exact ⟨beqT a1, beqT a2, beqT a3⟩
-  · have h1 := (bif_t ht).2 (beqF e)
-    rw [sB, sB] at h1
-    obtain ⟨a1, h1⟩ := band_t h1
-    obtain ⟨a2, a3⟩ := band_t h1
-    exact ⟨bltT a1, bltT a2, beqT a3⟩
-  · have h1 := (bif_t ho).2 (beqF e)
-    have h2 := (bif_t h1).1 (bltTr he)
-    rw [sB] at h2
+  · have h0 := (KC.Co2R3.Snd.bif_true ht).1 (beq_t e)
+    obtain ⟨a1, h0⟩ := KC.Benes.andB_true h0
+    obtain ⟨a2, a3⟩ := KC.Benes.andB_true h0
+    exact ⟨Nat.eq_of_beq_eq_true a1, Nat.eq_of_beq_eq_true a2, Nat.eq_of_beq_eq_true a3⟩
+  · have h1 := (KC.Co2R3.Snd.bif_true ht).2 (nbeqF e)
+    rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h1
+    obtain ⟨a1, h1⟩ := KC.Benes.andB_true h1
+    obtain ⟨a2, a3⟩ := KC.Benes.andB_true h1
+    exact ⟨lt_of_blt a1, lt_of_blt a2, Nat.eq_of_beq_eq_true a3⟩
+  · have h1 := (KC.Co2R3.Snd.bif_true ho).2 (nbeqF e)
+    have h2 := (KC.Co2R3.Snd.bif_true h1).1 (blt_t he)
+    rw [PackFld.strictB_eqP] at h2
     exact h2
-  · have := (bif_t (allN_spec hd i hi)).1 (beqTr e)
+  · have := (KC.Co2R3.Snd.bif_true (allN_spec hd i hi)).1 (beq_t e)
     exact Bool.false_ne_true this
-  · have := (bif_t hz).1 (beqTr e)
+  · have := (KC.Co2R3.Snd.bif_true hz).1 (beq_t e)
     exact Bool.false_ne_true this
 
 theorem fClose_spec {G : Nat → Nat → Nat} {FL j r l : Nat} (h : fClose G FL j r l = true)
@@ -91,20 +97,20 @@ theorem fClose_spec {G : Nat → Nat → Nat} {FL j r l : Nat} (h : fClose G FL 
       (fPos r l = 0 ∨ fPar (fRec FL (fPos r l)) < j ∨
         (fPar (fRec FL (fPos r l)) = j ∧ fLab (fRec FL (fPos r l)) ≤ l)) := by
   unfold fClose at h
-  rw [sB, sB] at h
-  obtain ⟨h1, h⟩ := band_t h
-  obtain ⟨h2, h3⟩ := band_t h
-  obtain ⟨e1, e2, e3⟩ := mapK_eq hA hB hC (beqT h2)
-  refine ⟨bltT h1, ?_, ?_⟩
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
+  obtain ⟨h1, h⟩ := KC.Benes.andB_true h
+  obtain ⟨h2, h3⟩ := KC.Benes.andB_true h
+  obtain ⟨e1, e2, e3⟩ := mapK_eq hA hB hC (Nat.eq_of_beq_eq_true h2)
+  refine ⟨lt_of_blt h1, ?_, ?_⟩
   · unfold fStepK map3 TF
     rw [e1, e2, e3]
   · by_cases e0 : fPos r l = 0
     · exact Or.inl e0
-    · have := (bif_t h3).2 (beqF e0)
+    · have := (KC.Co2R3.Snd.bif_true h3).2 (nbeqF e0)
       by_cases e4 : fPar (fRec FL (fPos r l)) < j
       · exact Or.inr (Or.inl e4)
-      · obtain ⟨a, b⟩ := band_t ((bif_t this).2 (bltF e4))
-        exact Or.inr (Or.inr ⟨beqT a, bleT b⟩)
+      · obtain ⟨a, b⟩ := KC.Benes.andB_true ((KC.Co2R3.Snd.bif_true this).2 (blt_false e4))
+        exact Or.inr (Or.inr ⟨Nat.eq_of_beq_eq_true a, KC.Co2R3.Snd.ble_t b⟩)
 
 theorem f_replay {G : Nat → Nat → Nat} {FL FK : Nat} (h : fAll G FL FK = true)
     (hG : ∀ j < 60, ∀ l < 2, fG G l (tA (fRec FL j)) < 2 ^ 18 ∧ fG G l (tB (fRec FL j)) < 2 ^ 18 ∧
@@ -135,8 +141,8 @@ theorem f_replay {G : Nat → Nat → Nat} {FL FK : Nat} (h : fAll G FL FK = tru
     unfold LexLt
     by_cases e : fPar (fRec FL i) < fPar (fRec FL (i + 1))
     · exact Or.inl e
-    · obtain ⟨a, b⟩ := band_t ((bif_t this).2 (bltF e))
-      exact Or.inr ⟨beqT a, bltT b⟩
+    · obtain ⟨a, b⟩ := KC.Benes.andB_true ((KC.Co2R3.Snd.bif_true this).2 (blt_false e))
+      exact Or.inr ⟨Nat.eq_of_beq_eq_true a, lt_of_blt b⟩
   · obtain ⟨p1, p2, p3⟩ := hcl j hj l hl
     refine ⟨p1, p2, ?_⟩
     rcases p3 with e | e | ⟨e1, e2⟩

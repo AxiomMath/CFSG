@@ -4,18 +4,11 @@ public import CFSG.RankThree.Co2.Concrete
 public import Certificates.Certificate3054
 public import Certificates.Certificate16022
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
-public import Certificates.Certificate3138
 public import Certificates.Certificate16000
 
 public noncomputable section
@@ -62,12 +55,6 @@ theorem card_comapCo2 (S : Subgroup Co₂) : Nat.card (comapCo2 S) = Nat.card S 
       left_inv := fun k => Subtype.ext (co2CatalogEquiv.symm_apply_apply k)
       right_inv := fun s => Subtype.ext (co2CatalogEquiv.apply_symm_apply s) }
 
-theorem factorization_card_Co2 : (Nat.card Co₂).factorization 2 = 18 := by
-  rw [CFSG.Sporadic.Co2.card_Co2, show (42305421312000 : ℕ) = 2 ^ 18 * 161382375 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 instance finite_Co2 : Finite Co₂ :=
   Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co2.card_Co2]; norm_num)
 
@@ -78,7 +65,7 @@ theorem nonempty_centralizer_mulEquiv_Cr (z₀ : Co₂) (hz₀1 : z₀ ≠ 1)
   obtain ⟨S, hzS, hzc⟩ := hcen
   have hS' : Nat.card (comapCo2 (S : Subgroup Co₂)) =
       2 ^ (Nat.card (Kstab v0)).factorization 2 := by
-    rw [card_comapCo2, Sylow.card_eq_multiplicity, factorization_card_Co2,
+    rw [card_comapCo2, Sylow.card_eq_multiplicity, LargeExtraspecial.S14.factorization_card_Co2,
       factorization_card_Kstab]
   have hP : ((Sylow.ofCard _ hS' : Sylow 2 (Kstab v0)) : Subgroup (Kstab v0)) =
       comapCo2 (S : Subgroup Co₂) := Sylow.coe_ofCard _ _

@@ -4,6 +4,9 @@ public import CFSG.Sporadic.Th.Recog.Setting
 public import CFSG.Quasithin.Recognition.G23TypeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuGL32
 public import CFSG.Quasithin.Background.A1aFStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -58,35 +61,6 @@ private theorem phi_ne_one (C : ThCore G) {a : ↥Max3.M} (ha : a ≠ 1) : phi C
   apply Subtype.ext
   simpa [phi] using h
 
-private theorem mem_normalizer_of_mapsTo {A : Type*} [Group A] {H : Subgroup A} {g : A}
-    [Finite ↥H] (h : ∀ a ∈ H, g * a * g⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set A) := by
-  let c : H → H := fun a => ⟨g * (a : A) * g⁻¹, h a a.2⟩
-  have hc_inj : Function.Injective c := by
-    intro a b hab
-    apply Subtype.ext
-    have h' : g * (a : A) * g⁻¹ = g * (b : A) * g⁻¹ := congrArg (fun z : H => (z : A)) hab
-    have := congrArg (fun z : A => g⁻¹ * z * g) h'
-    simpa [mul_assoc] using this
-  have hc_surj : Function.Surjective c := Finite.surjective_of_injective hc_inj
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · exact h a
-  · intro ha
-    obtain ⟨b, hb⟩ := hc_surj ⟨g * a * g⁻¹, ha⟩
-    have hb' : (b : A) = a := by
-      have h' : g * (b : A) * g⁻¹ = g * a * g⁻¹ := congrArg (fun z : H => (z : A)) hb
-      have := congrArg (fun z : A => g⁻¹ * z * g) h'
-      simpa [mul_assoc] using this
-    rw [← hb']
-    exact b.2
-
-private theorem normalizer_smul_apply {A : Type*} [Group A] {H : Subgroup A}
-    (n : ↥(Subgroup.normalizer (H : Set A))) (a : H) :
-    ((n • a : H) : A) = (n : A) * (a : A) * (n : A)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe H n a
-
 private theorem mem_normalizer_of_normalizes_E0 (C : ThCore G) {tM : ↥Max3.M}
     {E₀ : Subgroup ↥Max3.M} (hE₀t : ∀ x ∈ E₀, x * tM = tM * x)
     {Y : Type*} [Group Y] (π : CT C tM →* Y) (Ē : Subgroup Y)
@@ -124,29 +98,10 @@ private theorem mem_normalizer_of_normalizes_E0 (C : ThCore G) {tM : ↥Max3.M}
   rw [hEq]
   exact Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr hmem)
 
-private theorem eq_one_or_eq_of_mem_zpowers_of_sq_eq_one {A : Type*} [Group A] {z x : A}
-    (hz : z * z = 1) (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
-  let H : Subgroup A :=
-    { carrier := {1, z}
-      one_mem' := by simp
-      mul_mem' := by
-        intro a b ha hb
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb ⊢
-        rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp [hz]
-      inv_mem' := by
-        intro a ha
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha ⊢
-        rcases ha with rfl | rfl
-        · exact Or.inl (by simp)
-        · exact Or.inr (inv_eq_of_mul_eq_one_right hz) }
-  have hzH : z ∈ H := by simp [H]
-  have hxH : x ∈ H := Subgroup.zpowers_le.mpr hzH hx
-  simpa [H] using hxH
-
 private theorem conj_eq_or_conj_eq_mul_of_commutator_mem_zpowers {A : Type*} [Group A]
     {z q f : A} (hz : z * z = 1) (hc : q * f * q⁻¹ * f⁻¹ ∈ Subgroup.zpowers z) :
     q * f * q⁻¹ = f ∨ q * f * q⁻¹ = z * f := by
-  rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hz hc with h | h
+  rcases mem_zpowers_involution hz hc with h | h
   · left
     have h1 : q * f * q⁻¹ * f⁻¹ = 1 := h
     calc q * f * q⁻¹ = (q * f * q⁻¹ * f⁻¹) * f := by group
@@ -475,7 +430,7 @@ private theorem dvd_index_of_transitive {Y : Type*} [Group Y] [Finite Y] {V : Su
       obtain ⟨n, hnN, hn⟩ := h1 (v : Y) v.2 hv
       refine ⟨⟨n, hnN⟩, ?_⟩
       apply Subtype.ext
-      rw [normalizer_smul_apply]
+      rw [coe_normalizer_smul]
       exact hn
   have hcard_orbit_z : (MulAction.orbit ↥N zV).ncard = 7 := by
     rw [hOrbit_z]
@@ -497,7 +452,7 @@ private theorem dvd_index_of_transitive {Y : Type*} [Group Y] [Finite Y] {V : Su
       ((s • v : ↥V) : Y) = (s : Y) * (v : Y) * (s : Y)⁻¹ := by
     intro s v
     change (((s : ↥N) • v : ↥V) : Y) = ((s : ↥N) : Y) * (v : Y) * ((s : ↥N) : Y)⁻¹
-    rw [normalizer_smul_apply]
+    rw [coe_normalizer_smul]
   have hOrbit_e : MulAction.orbit ↥S eV = {v : ↥V | (v : Y) ≠ 1 ∧ (v : Y) ≠ z₀} := by
     ext v
     constructor
@@ -530,7 +485,7 @@ private theorem dvd_index_of_transitive {Y : Type*} [Group Y] [Finite Y] {V : Su
       have hnS : (⟨n, hnN⟩ : ↥N) ∈ S := by
         rw [MulAction.mem_stabilizer_iff]
         apply Subtype.ext
-        rw [normalizer_smul_apply]
+        rw [coe_normalizer_smul]
         exact hnz
       refine ⟨⟨⟨n, hnN⟩, hnS⟩, ?_⟩
       apply Subtype.ext
@@ -566,7 +521,7 @@ private theorem dvd_index_of_transitive {Y : Type*} [Group Y] [Finite Y] {V : Su
     intro k hk
     rw [MulAction.mem_stabilizer_iff]
     apply Subtype.ext
-    rw [normalizer_smul_apply]
+    rw [coe_normalizer_smul]
     change (k : Y) * z₀ * (k : Y)⁻¹ = z₀
     have hk' : (k : Y) ∈ Subgroup.centralizer (V : Set Y) := by
       change k ∈ (Subgroup.centralizer (V : Set Y)).subgroupOf N at hk
@@ -656,7 +611,7 @@ private theorem g23Two_normalizer {Y : Type*} [Group Y] [Finite Y] {V : Subgroup
   have hpCore_le_K : pCore 2 ↥N ≤ K := by
     have hmap := CFSG.LieType.BorelTits.map_pCore_le 2 θ hθsurj
     have hpCore_bot : pCore 2 (GL (Fin 3) (ZMod 2)) = ⊥ := by
-      rcases CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh.eq_bot_or_eq_top_of_normal
+      rcases ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two.eq_bot_or_eq_top_of_normal
         (pCore 2 (GL (Fin 3) (ZMod 2))) with h | h
       · exact h
       · exfalso

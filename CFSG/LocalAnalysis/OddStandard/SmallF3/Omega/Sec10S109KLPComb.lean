@@ -47,16 +47,6 @@ theorem kl_F_add_0123 : klF 0 + klF 1 + klF 2 + klF 3 = klF 4 := by
   unfold klF
   decide +kernel
 
-theorem kl_isEven_of_weight_two : ∀ v : Fin 5 → ZMod 2, vecWeight v = 2 → IsEvenVec v := by
-  unfold IsEvenVec vecWeight
-  decide +kernel
-
-theorem kl_weight_four_sum :
-    ∀ v : Fin 5 → ZMod 2, vecWeight v = 4 → ∃ x y : Fin 5 → ZMod 2,
-      vecWeight x = 2 ∧ vecWeight y = 2 ∧ v = x + y := by
-  unfold vecWeight
-  decide +kernel
-
 theorem kl_alt_to_v0 : ∀ w : Fin 5 → ZMod 2, vecWeight w = 2 →
     ∃ σ ∈ alternatingGroup (Fin 5), permVec σ w = klV0 := by
   unfold vecWeight permVec klV0
@@ -66,11 +56,6 @@ theorem kl_alt_to_v0 : ∀ w : Fin 5 → ZMod 2, vecWeight w = 2 →
 theorem kl_alt_trans_two : ∀ w w' : Fin 5 → ZMod 2, vecWeight w = 2 → vecWeight w' = 2 →
     ∃ σ ∈ alternatingGroup (Fin 5), permVec σ w = w' := by
   unfold vecWeight permVec
-  simp only [Equiv.Perm.mem_alternatingGroup]
-  decide +kernel
-
-theorem kl_alt_two_trans : ∀ a b c d : Fin 5, a ≠ b → c ≠ d →
-    ∃ σ ∈ alternatingGroup (Fin 5), σ a = c ∧ σ b = d := by
   simp only [Equiv.Perm.mem_alternatingGroup]
   decide +kernel
 
@@ -116,21 +101,21 @@ theorem kl_no_hyperplane (p : (Fin 5 → ZMod 2) → Prop)
     rcases even_weight_cases_five v1 hv1 with h0 | h02 | h04
     · exact absurd (by simpa using h2 0 0 hev0 hev0 (h0 ▸ hn1) (h0 ▸ hn1)) (h0 ▸ hn1)
     · exact ⟨v1, h02, hn1⟩
-    · obtain ⟨x, y, hx, hy, hxy⟩ := kl_weight_four_sum v1 h04
+    · obtain ⟨x, y, hx, hy, hxy⟩ := weight_four_eq_sum_weight_two v1 h04
       by_cases hpx : p x
       · refine ⟨y, hy, fun hpy => hn1 ?_⟩
         rw [hxy]
-        exact h1 x y (kl_isEven_of_weight_two x hx) (kl_isEven_of_weight_two y hy) hpx hpy
+        exact h1 x y (weight_two_even x hx) (weight_two_even y hy) hpx hpy
       · exact ⟨x, hx, hpx⟩
   have hall : ∀ w, vecWeight w = 2 → ¬ p w := by
     intro w hw hpw
     obtain ⟨σ, hσ, hσw⟩ := kl_alt_trans_two w w0 hw hw0
-    exact hnw0 (hσw ▸ h3 σ hσ w (kl_isEven_of_weight_two w hw) hpw)
+    exact hnw0 (hσw ▸ h3 σ hσ w (weight_two_even w hw) hpw)
   have hA : vecWeight ![1, 1, 0, 0, 0] = 2 := by unfold vecWeight; decide +kernel
   have hB : vecWeight ![0, 1, 1, 0, 0] = 2 := by unfold vecWeight; decide +kernel
   have hC : vecWeight (![1, 1, 0, 0, 0] + ![0, 1, 1, 0, 0] : Fin 5 → ZMod 2) = 2 := by
     unfold vecWeight; decide +kernel
-  exact hall _ hC (h2 _ _ (kl_isEven_of_weight_two _ hA) (kl_isEven_of_weight_two _ hB)
+  exact hall _ hC (h2 _ _ (weight_two_even _ hA) (weight_two_even _ hB)
     (hall _ hA) (hall _ hB))
 
 @[expose] def klP : Finset (Fin 5 → ZMod 2) :=

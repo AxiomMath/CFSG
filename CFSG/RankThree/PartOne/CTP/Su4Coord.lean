@@ -29,11 +29,6 @@ theorem conjTr_wittMat_mul (b : Fin 4 → (Fin 4 → K))
   rw [Matrix.mul_apply]
   simpa [conjTr, wittMat, antidiag] using h
 
-theorem antidiag_mul_self : (antidiag 4 : Matrix (Fin 4) (Fin 4) K) * antidiag 4 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [antidiag, Matrix.mul_apply, Fin.sum_univ_four, Fin.rev]
-
 theorem exists_wittConj (b : Fin 4 → (Fin 4 → K))
     (hb : ∀ i j, herm σ (b i) (b j) = if j = Fin.rev i then 1 else 0) :
     ∃ Q : GL (Fin 4) K, conjTr σ (Q : Matrix (Fin 4) (Fin 4) K) * (Q : Matrix (Fin 4) (Fin 4) K) =
@@ -42,7 +37,7 @@ theorem exists_wittConj (b : Fin 4 → (Fin 4 → K))
   have hW := conjTr_wittMat_mul (σ := σ) b hb
   have hdet : (wittMat b).det ≠ 0 := by
     refine Matrix.det_ne_zero_of_left_inverse (B := antidiag 4 * conjTr σ (wittMat b)) ?_
-    rw [Matrix.mul_assoc, hW, antidiag_mul_self]
+    rw [Matrix.mul_assoc, hW, HardMathSupport.U4FF.J_mul_J]
   exact ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero (wittMat b) hdet, hW, wittMat_mulVec_single b⟩
 
 section Conj

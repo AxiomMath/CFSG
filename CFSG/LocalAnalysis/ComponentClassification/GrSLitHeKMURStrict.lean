@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKMURPerfect
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKRStrict
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKMCMain
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSingleRank
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -15,23 +16,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedGS
 namespace HeKMUR
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem mul_pow_eq_inv_mul {u c : X} (huu : u * u = 1) (hcc : c * c = 1) (j : ℕ) :
-    u * (u * c) ^ j = ((u * c) ^ j)⁻¹ * u := by
-  have hux : u * (u * c) = (u * c)⁻¹ * u := by
-    calc u * (u * c) = c := by rw [← mul_assoc, huu, one_mul]
-      _ = (u * c)⁻¹ * u := by
-        rw [mul_inv_rev, inv_mul_cancel_right, inv_eq_of_mul_eq_one_right hcc]
-  generalize u * c = x at hux ⊢
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    calc u * x ^ (j + 1) = (u * x ^ j) * x := by rw [pow_succ, mul_assoc]
-      _ = (x ^ j)⁻¹ * (u * x) := by rw [ih, mul_assoc]
-      _ = (x ^ j)⁻¹ * (x⁻¹ * u) := by rw [hux]
-      _ = (x * x ^ j)⁻¹ * u := by rw [mul_inv_rev, mul_assoc]
-      _ = (x ^ (j + 1))⁻¹ * u := by rw [pow_succ']
 
 theorem false_of_commute
     {L N M : Subgroup X} {a u c w n₀ : X} (hset : HeldEndSetting X L) (ha : orderOf a = 2)
@@ -60,11 +44,11 @@ theorem false_of_commute
       _ = n₀ * c * u := by group
   have hwC : w ∈ centralizer (N : Set X) :=
     mem_centralizer_iff.mpr fun x hx => mem_centralizer_singleton_iff.mp (hNw hx)
-  have hNu : conjugate N u = N := Single.conjugate_eq_of_mem_normalizer
-    (HeZ.centralizer_le_normalizer hstd hwC hw2 (mem_centralizer_singleton_iff.mpr huw))
+  have hNu : conjugate N u = N := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer
+    (HeKN.centralizer_le_normalizer hstd hwC hw2 (mem_centralizer_singleton_iff.mpr huw))
   have hMNu : M ≤ N ⊓ centralizer ({u} : Set X) := le_inf hMN hMu
   have hMNup : IsPComponent 2 (M.subgroupOf (N ⊓ centralizer ({u} : Set X))) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hMNu inf_le_right hMp
+    GSThmB.B5a.isPComponent_subgroupOf_of_le hMNu inf_le_right hMp
   obtain ⟨htype, -⟩ := HeKMC.type_and_pair hset ha hLa hLc hu hMu hMp hne hfix hc
   obtain ⟨n₁, hTA₁, hKM₁, hun⟩ := HeKR.exists_twoA_of_strict hsetN hu.2.1 hw2 huw hNw hNp hMu
     hMp hNu hMNu hMNup hlt htype

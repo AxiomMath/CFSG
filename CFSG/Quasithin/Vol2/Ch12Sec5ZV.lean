@@ -4,13 +4,13 @@ public import CFSG.Quasithin.Vol2.Ch12Sec5Lemmas
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Gl
 public import CFSG.Quasithin.EmptyFaithful.SzN19Par
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.F1Weak
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S141Statements
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -160,10 +160,6 @@ theorem sq_eq_one (x : Multiplicative (Fin 10 → ZMod 2)) : x ^ 2 = 1 := by
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-omit [Finite G] in
-theorem coe_conjAct_apply (g : ↥(Subgroup.normalizer (V : Set G))) (v : ↥V) :
-    ((conjAct V g v : ↥V) : G) = g * v * (g : G)⁻¹ := rfl
-
 theorem card_autOn_sylow (F : Frame125 T L V) {S : Subgroup G}
     (hS : QuasithinUnique.IsSylowTwoOf S L) (hLV : L ≤ Subgroup.normalizer (V : Set G)) :
     Nat.card (autOn S V) = 2 ^ 10 := by
@@ -211,7 +207,7 @@ theorem exists_act_of_upperTri (F : Frame125 T L V)
       ⇑(JonesParshall.wedgeRep u.1))
   have hsub : Set.range Φ ⊆ W := by
     rintro _ ⟨a, rfl⟩
-    obtain ⟨t, ht, htTL, hta⟩ := mem_autOn_iff_exists.mp a.2
+    obtain ⟨t, ht, htTL, hta⟩ := FLc.mem_autOn_iff.mp a.2
     obtain ⟨u', hu', hact⟩ := F.borel t htTL.1
     refine ⟨⟨u', hu'⟩, funext fun x => ?_⟩
     have h := hact (F.e.symm (Multiplicative.ofAdd x)) (conjAct V ⟨t, ht⟩
@@ -225,7 +221,7 @@ theorem exists_act_of_upperTri (F : Frame125 T L V)
   have heq : Set.range Φ = W := Set.eq_of_subset_of_ncard_le hsub hW
   have hmem : ⇑(JonesParshall.wedgeRep u) ∈ Set.range Φ := heq ▸ ⟨⟨u, hu⟩, rfl⟩
   obtain ⟨a, ha⟩ := hmem
-  obtain ⟨t, ht, htTL, hta⟩ := mem_autOn_iff_exists.mp a.2
+  obtain ⟨t, ht, htTL, hta⟩ := FLc.mem_autOn_iff.mp a.2
   refine ⟨t, ht, htTL.1, fun v => ?_⟩
   have h := congrFun ha (Multiplicative.toAdd (F.e v))
   simp only [Φ, ofAdd_toAdd, MulEquiv.symm_apply_apply] at h
@@ -246,7 +242,7 @@ theorem frame125ZV_of (h1222 : Stmt12_2_2) : Frame125ZV := by
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := hH.hyp.irrPlus.2.2.1
   have hS : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     SzN19.isSylowTwoOf_inf_of_normalizes
-      (isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow le_sup_right) le_sup_left
+      (isSylowTwoOf_of_isSylowTwo hH.hyp.sylow le_sup_right) le_sup_left
       hH.hyp.normalizes le_rfl
   apply le_antisymm
   ·
@@ -264,7 +260,7 @@ theorem frame125ZV_of (h1222 : Stmt12_2_2) : Frame125ZV := by
       obtain ⟨t, ht, htT, hact⟩ := exists_act_of_upperTri F hS hLV hu
       have hc : conjAct V ⟨t, ht⟩ v = v := by
         apply Subtype.ext
-        rw [coe_conjAct_apply]
+        rw [Ch4.G2Ru.conjAct_apply_coe]
         change t * g * t⁻¹ = g
         rw [Subgroup.mem_centralizer_iff.1 hgC t htT, mul_inv_cancel_right]
       have h := hact v

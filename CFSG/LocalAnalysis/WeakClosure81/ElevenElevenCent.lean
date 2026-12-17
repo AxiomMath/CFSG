@@ -35,7 +35,7 @@ theorem eleven11_blockZ_le {M V Q U L X : Subgroup G}
   have hzW : z ∈ blockU L := blockZ_le_blockU L hz
   have hzQ : z ∈ Q := eleven11_blockU_le_Q hd hzW
   have hzC : z ∈ Subgroup.centralizer (L : Set G) := hz.2
-  have hzL : z ∈ L := oTwoIn_le L (blockU_le_oTwoIn L hzW)
+  have hzL : z ∈ L := SixThree.oTwoIn_le L (blockU_le_oTwoIn L hzW)
   have hcent : ∀ q ∈ Q, q * z = z * q := by
     intro q hq
     obtain ⟨t, ht, p, hp, rfl⟩ := eleven11_noExotic _ _ _ hd h21 h3 h8 q hq
@@ -95,7 +95,7 @@ theorem eleven11_cent_eq {M V Q U L X : Subgroup G}
   have hexp : ∀ p ∈ Q ⊓ Subgroup.centralizer (L : Set G), p ^ 2 = 1 := by
     intro p hp
     obtain ⟨w, hw, q', hq', hpwq⟩ := eleven11_exists_mul_of_mem_D (hd' i) h8 (hPD hp)
-    have hwL : w ∈ L' i := oTwoIn_le _ (blockU_le_oTwoIn _ hw)
+    have hwL : w ∈ L' i := SixThree.oTwoIn_le _ (blockU_le_oTwoIn _ hw)
     have hcomm : w * q' = q' * w :=
       Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hq').2 w hwL
     have hw2 : w ^ 2 = 1 := ThmOne.pow_two_eq_one_of_mem_blockU hLb'.2.2.1 hw

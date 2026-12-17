@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TriageSU4Torus
 public import CFSG.ClassicalInvolution.RouteD.AllA1
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -106,7 +107,7 @@ theorem le_centralizer_of_torus_lift {a : ℕ} (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f
     (hy : locMk Ω z y = Λ.ψ hp2 (g₁ * su4TorusElt (GaloisField p (2 * f)) p f l hl * g₁⁻¹))
     {N : Subgroup G} (hN : N ∈ centralizingMembers Ω {z}) (hNK₂ : N = K₂ ∨ Commutes N K₂) :
     N ≤ Subgroup.centralizer ({(y : G)} : Set G) := by
-  have hK := card_galoisField_two_mul_eq (p := p) hq
+  have hK := card_K (p := p) hq
   have h4 : 4 ≤ Nat.card (fixedSubfield (GaloisField p (2 * f)) p f) := by
     rw [card_fixedSubfield hK]; omega
   set ψ := Λ.ψ hp2 with hψ

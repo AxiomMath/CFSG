@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22K147Excl
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rk
 import CFSG.Quasithin.Background.E3MParamAttained
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_sl4_mulEquiv_of_lieModel {X : Type} [Group X] {e : ℕ}
     ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ e ∧
       Nonempty (X ≃* Matrix.SpecialLinearGroup (Fin 4) K) := by
   obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ := hS.statedClassicalModel (by decide)
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hc : Subgroup.center (Matrix.SpecialLinearGroup (Fin 4) K) = ⊥ := by
     rw [← LinearFlag.scalars_eq_center, eq_bot_iff]
     rintro A ⟨c, hc, hA⟩
@@ -56,7 +57,7 @@ theorem k14_5SmallFor_l4 : K14_5SmallFor fun L _ e => LieModel L .PSL 4 2 e := b
   have he3 : 3 ≤ e := by omega
   obtain ⟨K, _, _, hK, ⟨ψ⟩⟩ := exists_sl4_mulEquiv_of_lieModel hS
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hKf : Fintype.card K = 2 ^ e := by rw [← Nat.card_eq_fintype_card, hK]
   obtain ⟨W, _, _, _, ⟨θ⟩⟩ := Actor.exists_binModel_of_binary (V := I) fun v => by
     rw [← pow_two]

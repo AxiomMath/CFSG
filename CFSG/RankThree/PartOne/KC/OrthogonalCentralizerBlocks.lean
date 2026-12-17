@@ -2,6 +2,9 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.RankThree.PartOne.KC.OrthogonalPrimaryPairing
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -90,12 +93,6 @@ end Units
 section Basics
 
 variable {K : Type*} [Field K]
-
-theorem irreducible_X_sub_one : Irreducible (X - 1 : K[X]) := by
-  simpa using Polynomial.irreducible_X_sub_C (1 : K)
-
-theorem monic_X_sub_one : (X - 1 : K[X]).Monic := by
-  simpa using monic_X_sub_C (1 : K)
 
 theorem coeff_zero_X_sub_one : (X - 1 : K[X]).coeff 0 = -1 := by
   simp [coeff_X]

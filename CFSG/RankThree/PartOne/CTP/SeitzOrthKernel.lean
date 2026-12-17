@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzOrthPlane
 public import CFSG.RankThree.PartOne.KC.OrthogonalDerivedCentralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,16 +13,6 @@ open Module QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.RankThree.Classica
 open CFSG.RankThree.Classical2 (orthDerived ProjOrthDerived)
 
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem exists_anisotropic_of_nondegenerate (hQ : (polarBilin Q).Nondegenerate) [Nontrivial V] :
-    ∃ a : V, Q a ≠ 0 := by
-  by_contra h
-  push Not at h
-  obtain ⟨u, hu⟩ := exists_ne (0 : V)
-  apply hu
-  apply eq_zero_of_polar_eq_zero hQ
-  intro v
-  rw [polar, h, h, h, sub_zero, sub_zero]
 
 theorem sq_eq_one_of_mem_scalars (hQ : (polarBilin Q).Nondegenerate) [Nontrivial V]
     {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hs : g ∈ scalars K V) :

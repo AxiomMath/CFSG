@@ -22,7 +22,6 @@ public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -39,7 +38,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -50,7 +48,6 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
 
 set_option linter.unusedSectionVars false
 
@@ -61,11 +58,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Lang.D4Three
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
-
-theorem d3f_commute {G : Type*} [Group G] {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 3 E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  have h := hE.1.1.comm ⟨a, ha⟩ ⟨b, hb⟩
-  simpa using congrArg Subtype.val h
 
 variable {K : Type} [Field K] [Finite K]
 

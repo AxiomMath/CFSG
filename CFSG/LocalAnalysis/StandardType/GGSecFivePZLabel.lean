@@ -106,7 +106,7 @@ theorem card_coxeterD_not_dvd_factorial {k m : ℕ} (hm : 5 ≤ m) (hk : m - 1 �
 private lemma not_dvd_factorial_coxeterE7
     {m : ℕ} (hm : m ≤ 8) :
     ¬ Nat.card (CoxeterMatrix.E₇).Group ∣ (m + 1).factorial := by
-  rw [card_coxeterE7_group]
+  rw [OrthF3.ct_od2_card_coxeterE7]
   intro hd
   have hle := Nat.le_of_dvd (Nat.factorial_pos (m + 1)) hd
   have hfac : (m + 1).factorial ≤ Nat.factorial 9 := Nat.factorial_le (by omega)
@@ -116,7 +116,7 @@ private lemma not_dvd_factorial_coxeterE7
 private lemma not_dvd_factorial_coxeterE8
     {m : ℕ} (hm : m ≤ 9) :
     ¬ Nat.card (CoxeterMatrix.E₈).Group ∣ (m + 1).factorial := by
-  rw [card_coxeterE8_group]
+  rw [OrthF3.ct_od2_card_coxeterE8]
   intro hd
   have hle := Nat.le_of_dvd (Nat.factorial_pos (m + 1)) hd
   have hfac : (m + 1).factorial ≤ Nat.factorial 10 := Nat.factorial_le (by omega)

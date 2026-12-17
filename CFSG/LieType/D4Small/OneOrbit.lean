@@ -4,6 +4,8 @@ public import CFSG.LieType.D4Small.WeightBasic
 public import CFSG.LieType.D4Small.Orbits
 public import CFSG.RepresentationTheory.SL2NatSum.ChooseTwo
 public import Mathlib.RepresentationTheory.Invariants
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -16,17 +18,6 @@ attribute [local instance] Fintype.ofFinite Classical.propDecidable
 variable {G : Type*} [Group G] {K : Type*} [Field K] [Finite K] [CharP K 2]
   {X : Type*} [AddCommGroup X] [Module K X] [FiniteDimensional K X]
   (D : D4Datum G K) (ρ : Representation K G X)
-
-theorem odd_natCard_units (K : Type*) [Field K] [Finite K] [CharP K 2] :
-    Odd (Nat.card Kˣ) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hq⟩ := FiniteField.card K 2
-  rw [Nat.card_units, Nat.card_eq_fintype_card, hq]
-  obtain ⟨j, hj⟩ : ∃ j : ℕ, (n : ℕ) = j + 1 :=
-    ⟨(n : ℕ) - 1, by have := n.pos; omega⟩
-  rw [hj, pow_succ]
-  have hp : 1 ≤ 2 ^ j := Nat.one_le_two_pow
-  exact ⟨2 ^ j - 1, by omega⟩
 
 theorem three_le_natCard_units {K : Type*} [Field K] [Finite K] (hK : 4 ≤ Nat.card K) :
     3 ≤ Nat.card Kˣ := by
@@ -43,7 +34,7 @@ private theorem natCast_natCard_units_ne_zero {k : ℕ} (hk0 : 0 < k)
 
 private theorem two_pow_lt_natCard_units (hK : 4 ≤ Nat.card K) {l : ℕ}
     (hl : 2 ^ l ≤ Nat.card Kˣ) : 2 ^ l < Nat.card Kˣ := by
-  have hN := odd_natCard_units K
+  have hN := odd_card_units_of_charTwo K
   have h3 := three_le_natCard_units hK
   rcases Nat.eq_or_lt_of_le hl with h | h
   · exfalso
@@ -328,7 +319,7 @@ private theorem wts_eq_vwt_of_mem
     intro a ha α hα k hk1 hklt hmem
     dsimp only [A] at ha ⊢
     rw [Finset.mem_filter] at ha ⊢
-    exact ⟨hmem, isVWt_of_step (odd_natCard_units K) hα
+    exact ⟨hmem, isVWt_of_step (odd_card_units_of_charTwo K) hα
       (natCast_natCard_units_ne_zero (K := K) (by omega) (by omega)) hb ha.2 rfl
       (hsmall _ hmem)⟩
   have ha₀A : a₀ ∈ A := by
@@ -356,7 +347,7 @@ private theorem wts_eq_swt_of_mem
     intro a ha α hα k hk1 hklt hmem
     dsimp only [A] at ha ⊢
     rw [Finset.mem_filter] at ha ⊢
-    obtain ⟨hSW, hpar⟩ := isSWt_of_step (odd_natCard_units K) hα
+    obtain ⟨hSW, hpar⟩ := isSWt_of_step (odd_card_units_of_charTwo K) hα
       (natCast_natCard_units_ne_zero (K := K) (by omega) (by omega)) hb ha.2.1 rfl
       (hsmall _ hmem)
     exact ⟨hmem, hSW, by rw [hpar]; exact ha.2.2⟩
@@ -371,7 +362,7 @@ private theorem wts_eq_swt_of_mem
     dsimp only [A] at haA
     exact (Finset.mem_filter.mp haA).2
   · rintro ⟨haS, hpar⟩
-    exact isSWt_mem (odd_natCard_units K) (closed_wts D ρ) hb ha₀S ha₀ haS
+    exact isSWt_mem (odd_card_units_of_charTwo K) (closed_wts D ρ) hb ha₀S ha₀ haS
       (by rw [hpar, he])
 
 omit [FiniteDimensional K X] in
@@ -453,7 +444,7 @@ theorem zero_not_mem_wts (hK : 4 ≤ Nat.card K)
     (0 : Fin 4 → ZMod (Nat.card Kˣ)) ∉ wts D ρ := by
   intro h0
   have hsmall : ∀ a ∈ wts D ρ, IsSmallWt a := fun a ha =>
-    isSmallWt_of_closed (odd_natCard_units K) (closed_wts D ρ)
+    isSmallWt_of_closed (odd_card_units_of_charTwo K) (closed_wts D ρ)
       (le_trans (card_wts_le D ρ) hdim) ha
   exact not_wts_eq_singleton_zero D ρ hK hirr hnt
     (wts_eq_singleton_zero_of_zero_mem D ρ hsmall hirr h0)
@@ -583,7 +574,7 @@ theorem wts_classification (hK : 4 ≤ Nat.card K)
         2 * b = 2 ^ l ∧ e < 2 ∧
           ∀ a, a ∈ wts D ρ ↔ IsSWt b a ∧ negCount b a % 2 = e) := by
   have hsmall : ∀ a ∈ wts D ρ, IsSmallWt a := fun a ha =>
-    isSmallWt_of_closed (odd_natCard_units K) (closed_wts D ρ)
+    isSmallWt_of_closed (odd_card_units_of_charTwo K) (closed_wts D ρ)
       (le_trans (card_wts_le D ρ) hdim) ha
   obtain ⟨a₀, ha₀⟩ := wts_nonempty D ρ hnt
   have ha₀zero : a₀ ≠ 0 := fun h => zero_not_mem_wts D ρ hK hirr hnt hdim (h ▸ ha₀)
@@ -613,6 +604,6 @@ theorem wts_classification (hK : 4 ≤ Nat.card K)
       · exact Nat.mod_lt (negCount b a₀) (by norm_num)
       · intro a
         rw [hclass a]
-        exact (swt_neg_parity (odd_natCard_units K) hb e a).symm
+        exact (swt_neg_parity (odd_card_units_of_charTwo K) hb e a).symm
 
 end CFSG.LieType.D4Small.D4Datum

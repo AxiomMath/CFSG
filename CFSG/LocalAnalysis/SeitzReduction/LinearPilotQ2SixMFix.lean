@@ -5,6 +5,8 @@ public import Mathlib.Data.Nat.Prime.Factorial
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Data.Finite.Perm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -67,7 +69,7 @@ theorem inf_centralizer_le_of_commute_of_mul_self [Finite G] {y y' : G} {b : ℕ
   have hUb : Nat.card U = b :=
     card_inf_centralizer_eq_of_mul_self hW hW2 hWc hXW hbig hy hy2 hXy hyW
   have hy'U : y' ∈ normalizer (U : Set G) := by
-    apply mem_normalizer_of_conj_mem_finite
+    apply mem_normalizer_of_forall
     intro u hu
     obtain ⟨huW, huy⟩ := mem_inf.1 hu
     refine mem_inf.2 ⟨(mem_normalizer_iff.1 hy' u).1 huW, ?_⟩
@@ -105,7 +107,7 @@ theorem inf_centralizer_le_of_commute_of_mul_self [Finite G] {y y' : G} {b : ℕ
       simp only [mem_inf]
       tauto
     rw [heq]
-    exact le_normalizer_inf_of_le_normalizer_both
+    exact le_normalizer_inf_of_le
       (le_normalizer_inf_centralizer_singleton_of_comm hXW hXy)
       (le_normalizer_inf_centralizer_singleton_of_comm hXW hXy')
   have hb := hbig _ (inf_le_left.trans inf_le_left) hXU' hne

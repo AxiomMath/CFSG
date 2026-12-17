@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section7Y
 import CFSG.Walter.Transitivity.OddCore
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.NoncyclicAbelianPGroup
 
 public section
 
@@ -196,7 +198,7 @@ theorem card_le_of_le_omegaZ_of_commute
     (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_omegaZ hn) x).mp hx
   set y₁ := g⁻¹ * y * g with hy₁def
   have hy₁N : y₁ ∈ Subgroup.normalizer ((P₀ : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
     have h1 : g * z * g⁻¹ ∈ (P : Subgroup G) := (hPmem _).mpr (by convert hz using 1; group)
     have h2 := (Subgroup.mem_normalizer_iff.mp hyN _).mp h1
     have h3 := (hPmem _).mp h2
@@ -370,7 +372,7 @@ theorem lemma_7_14
       refine eq_bot_iff.mpr fun x hx => ?_
       have hax : a • x = x :=
         (FixedPoints.mem_subgroup (Subgroup.zpowers a) H x).mp hx ⟨a, Subgroup.mem_zpowers a⟩
-      have hcomm := mem_centralizer_of_smul_eq_conj hax
+      have hcomm := Transitivity.mem_centralizer_of_smul_eq hax
       rw [Subgroup.mem_bot]
       by_contra hx1
       exact hall a a.2 (fun h0 => ha1 (Subtype.ext h0)) x x.2
@@ -398,7 +400,7 @@ theorem lemma_7_14
   have hEL : E ≤ L := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hEc x hx e heE)
   have hEH₀ : E ≤ Subgroup.normalizer (H₀ : Set G) :=
-    le_normalizer_inf hEH (hEL.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hEH (hEL.trans Subgroup.le_normalizer)
   have hdisj : Disjoint E H₀ := Subgroup.disjoint_of_coprime_natCard (by
     rw [hEcard]
     exact Nat.Coprime.pow_left _ (hcopH hH₀3))
@@ -449,7 +451,7 @@ theorem lemma_7_14
         have hidx : ¬ p ∣ L₀'.index := fun hd =>
           hL₀'.p_in_pi_of_p_dvd_index ⟨p, hp.out⟩ hd (Or.inr rfl)
         rw [← L₀'.card_mul_index, Nat.factorization_mul Nat.card_pos.ne'
-          Subgroup.index_ne_zero_of_finite, Finsupp.add_apply,
+          Subgroup.index_ne_zero_of_finite, add_apply,
           Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
       rw [hL₀card]
       omega
@@ -469,7 +471,7 @@ theorem lemma_7_14
   have hSgnc : ¬ IsCyclic (Sg : Subgroup G) := fun hc => hEnc (Subgroup.isCyclic_of_le hESg)
   obtain ⟨-, -, hΩSg⟩ := h.lemma_7_8 hp3 c hpq Sg hSgnc
   obtain ⟨-, -, h9Sg, -, -⟩ := h.sylow_facts hp3 c hpq Sg
-  have hL₀s : Group.IsSolvable L₀ := isSolvable_of_le hL₀L hLs
+  have hL₀s : Group.IsSolvable L₀ := isSolvable_of_le_of_isSolvable hL₀L hLs
   have hcore : pPrimeCore p L₀ = ⊥ := by
     set K₀ := (pPrimeCore p L₀).map L₀.subtype with hK₀def
     have hK₀3 : IsPGroup 3 K₀ := by

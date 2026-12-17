@@ -205,7 +205,7 @@ theorem UFrame.four_mul_card_centMod_le (F : UFrame X V hV L) (hle : X ≤ V) {m
     constructor
     · rintro ⟨hv, hv0⟩
       change v ∈ preTil X V hV (fixV (Subgroup.zpowers φ))
-      rw [mem_preTil_iff_of_mem X V hV _ hv, mem_fixV_zpowers]
+      rw [mem_preTil_iff_of_mem X V hV _ hv, ASVolI.ChH.mem_fixV_zpowers]
       change actTil X V hV ⟨m, hms⟩ (mkTil X V hV (IntMod.mk hV ⟨v, hv⟩)) =
         mkTil X V hV (IntMod.mk hV ⟨v, hv⟩)
       rw [actTil_mk, mkTil_eq_iff, actStab_apply_val]
@@ -214,7 +214,7 @@ theorem UFrame.four_mul_card_centMod_le (F : UFrame X V hV L) (hle : X ≤ V) {m
       have hv : v ∈ V := preTil_le X V hV _ h
       refine ⟨hv, ?_⟩
       have h' : v ∈ preTil X V hV (fixV (Subgroup.zpowers φ)) := h
-      rw [mem_preTil_iff_of_mem X V hV _ hv, mem_fixV_zpowers] at h'
+      rw [mem_preTil_iff_of_mem X V hV _ hv, ASVolI.ChH.mem_fixV_zpowers] at h'
       change actTil X V hV ⟨m, hms⟩ (mkTil X V hV (IntMod.mk hV ⟨v, hv⟩)) =
         mkTil X V hV (IntMod.mk hV ⟨v, hv⟩) at h'
       rw [actTil_mk, mkTil_eq_iff, actStab_apply_val] at h'
@@ -226,7 +226,7 @@ theorem UFrame.four_mul_card_centMod_le (F : UFrame X V hV L) (hle : X ≤ V) {m
     refine Nat.card_congr (Equiv.subtypeEquiv e ?_)
     intro w
     show w ∈ fixV (Subgroup.zpowers φ) ↔ F.rho φ (F.vec w) = F.vec w
-    rw [mem_fixV_zpowers, F.rho_vec, F.vec_injective.eq_iff]
+    rw [ASVolI.ChH.mem_fixV_zpowers, F.rho_vec, F.vec_injective.eq_iff]
   have hcentcard : Nat.card (centMod X V m) =
       Nat.card X * Nat.card (fixV (Subgroup.zpowers φ)) := by
     rw [hcent]

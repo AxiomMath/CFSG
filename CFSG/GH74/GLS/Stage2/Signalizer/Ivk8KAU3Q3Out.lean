@@ -9,6 +9,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAU3Real
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3InvType
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Def
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Z7
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -112,7 +114,7 @@ theorem kaU3II3_thm : KAU3II3 := by
             rw [← map_mul, ← map_mul, hcsq, D.negone, map_one]
           have ht1 : θ (D.Ψ c) ≠ 1 := by
             intro h1
-            have hne := u3q3_sl2_neg_one_ne_one h2k
+            have hne := neg_one_ne_one_sl2 h2k
             rcases D.ker c h1 with h2 | h2
             · rw [h2, one_mul] at hcsq
               exact hne hcsq.symm

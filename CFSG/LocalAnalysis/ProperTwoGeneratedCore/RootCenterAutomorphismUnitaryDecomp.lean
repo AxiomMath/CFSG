@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismUnitaryAut
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismData
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismUnitaryKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -76,7 +77,7 @@ omit [CharP K 2] in
 theorem conj_mem_rootCenterAut {r : ProjectiveSpecialUnitaryMatrixGroup J}
     (hr : r ∈ unitaryCoverRoot J hJ) :
     MulAut.conj r ∈ rootCenterAut (unitaryCoverRoot J hJ) (unitaryRootCenter J hJ) := by
-  refine ⟨map_conj_of_mem hr, ?_⟩
+  refine ⟨map_conj_self_of_mem hr, ?_⟩
   rintro _ ⟨z, hz, rfl⟩
   obtain ⟨y, rfl⟩ := hr
   rw [conj_hermitianUnipotentPSU, ← mul_comm_of_fst_eq_zero J hz y, mul_inv_cancel_right]
@@ -170,7 +171,7 @@ theorem mem_unitaryRootCenter_iff {x : ProjectiveSpecialUnitaryMatrixGroup J} :
   · rintro ⟨⟨z, rfl⟩, hc⟩
     refine ⟨z, ?_, rfl⟩
     have hz : z ∈ Subgroup.center (hermitianUnipotentCoord J) := Subgroup.mem_center_iff.2
-      fun w => CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ (by
+      fun w => BenderSuzuki.Converse.hUPSU_injective J hJ (by
         rw [map_mul, map_mul]
         exact (hc _ ⟨w, rfl⟩).symm)
     rwa [center_eq_ker_firstCoord J (2 ^ f) hcard hfixed] at hz
@@ -253,7 +254,7 @@ theorem eq_of_conj_diag_bar_eq {r r' : ProjectiveSpecialUnitaryMatrixGroup J}
     obtain ⟨w, hw, hw1⟩ := exists_conj_diag_bar_apply J hJ y c ε z
     obtain ⟨w', hw', hw'1⟩ := exists_conj_diag_bar_apply J hJ y' c' ε' z
     rw [h, hw'] at hw
-    rw [← hw1, ← hw'1, CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ hw]
+    rw [← hw1, ← hw'1, BenderSuzuki.Converse.hUPSU_injective J hJ hw]
   obtain ⟨o, ho⟩ := exists_fst_eq J (2 ^ f) hcard hfixed 1
   have hcc : c = c' := by
     have h1 := hfst o

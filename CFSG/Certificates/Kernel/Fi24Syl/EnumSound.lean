@@ -9,9 +9,6 @@ namespace CFSG.KS.Fi24Syl
 
 open CFSG.KC.Ord CFSG.KC.Loop CFSG.KC.Fi24Syl CFSG.KS.Ord CFSG.AGLEmbedding.R3 Matrix
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 noncomputable def leaves : List (List ℕ) → ℕ → List ℕ
   | [], acc => [acc]
   | Pi :: Ps, acc => Pi.flatMap fun P => leaves Ps (mul7 acc P)
@@ -29,7 +26,7 @@ theorem enumK_cons (step : ℕ → ℕ → ℕ) (Pi : List ℕ) (Ps : List (List
 theorem innerK_cons (step : ℕ → ℕ → ℕ) (Ps : List (List ℕ)) (acc P : ℕ) (Pi : List ℕ) (st : ℕ) :
     innerK step Ps acc (P :: Pi) st = innerK step Ps acc Pi (enumK step Ps (mul7 acc P) st) := by
   change strictN (mul7 acc P) (fun M => strictN (enumK step Ps M st) (innerK step Ps acc Pi)) = _
-  rw [strictN_eq, strictN_eq]
+  rw [Ord.strictN_eqO, Ord.strictN_eqO]
 
 theorem enumK_add (step : ℕ → ℕ → ℕ) (c : ℕ → ℕ) (hs : ∀ M st, step M st = st + c M) :
     ∀ Ps acc st, enumK step Ps acc st = st + ((leaves Ps acc).map c).sum
@@ -49,7 +46,7 @@ theorem contribK_add (AV La Ha L31 CMa TL T31 T32 T63 R1 N st : ℕ) :
     contribK AV La Ha L31 CMa TL T31 T32 T63 R1 N st =
       st + contribK AV La Ha L31 CMa TL T31 T32 T63 R1 N 0 := by
   unfold contribK
-  simp only [strictN_eq]
+  simp only [Ord.strictN_eqO]
   change st + _ + _ = st + (0 + _ + _)
   omega
 

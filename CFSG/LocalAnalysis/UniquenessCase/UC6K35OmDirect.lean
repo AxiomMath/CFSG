@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K35Holds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.StrongThree
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallOutPPrime
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588E6
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -42,7 +43,7 @@ theorem K35Ω_holds
   K35Ω_of_kfacts CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
     kFactSmallIdent_holds kFactOneLieTorus_holds
     (CFSG.AGLEmbedding.kFactSmallOutPPrime_of_smallIdent kFactSmallIdent_holds)
-    stronglyEmbeddedCyclicOuter_holds CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    stronglyEmbeddedCyclicOuter_holds RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
 
 end Holds
 

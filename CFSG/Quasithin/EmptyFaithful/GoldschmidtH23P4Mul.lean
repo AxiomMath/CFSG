@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -41,32 +43,10 @@ theorem coe_sup_eq_mul_of_mul_comm {H K : Subgroup G} (h : (H : Set G) * K = K *
       exact (H ⊔ K).mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
   rw [this, hD]
 
-theorem inf_mul_eq_mul_inf {H K I : Subgroup G} (hK : K ≤ I) :
-    ((H : Set G) * K) ∩ (I : Set G) = ((H ⊓ I : Subgroup G) : Set G) * K := by
-  ext x
-  constructor
-  · rintro ⟨⟨a, ha, b, hb, rfl⟩, hI⟩
-    refine ⟨a, ⟨ha, ?_⟩, b, hb, rfl⟩
-    have : a * b * b⁻¹ ∈ I := I.mul_mem hI (I.inv_mem (hK hb))
-    simpa using this
-  · rintro ⟨a, ⟨ha, haI⟩, b, hb, rfl⟩
-    exact ⟨⟨a, ha, b, hb, rfl⟩, I.mul_mem haI (hK hb)⟩
-
-theorem inf_mul_eq_mul_inf' {H K I : Subgroup G} (hK : K ≤ I) :
-    ((K : Set G) * H) ∩ (I : Set G) = (K : Set G) * ((H ⊓ I : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨⟨a, ha, b, hb, rfl⟩, hI⟩
-    refine ⟨a, ha, b, ⟨hb, ?_⟩, rfl⟩
-    have : a⁻¹ * (a * b) ∈ I := I.mul_mem (I.inv_mem (hK ha)) hI
-    simpa using this
-  · rintro ⟨a, ha, b, ⟨hb, hbI⟩, rfl⟩
-    exact ⟨⟨a, ha, b, hb, rfl⟩, I.mul_mem (hK ha) hbI⟩
-
 theorem mul_comm_inf_of_le {S Y N : Subgroup G} (h : (S : Set G) * Y = Y * S) (hY : Y ≤ N) :
     ((S ⊓ N : Subgroup G) : Set G) * Y = Y * ((S ⊓ N : Subgroup G) : Set G) := by
-  have h1 := inf_mul_eq_mul_inf (H := S) hY
-  have h2 := inf_mul_eq_mul_inf' (H := S) hY
+  have h1 := mul_inter_of_le (A := S) hY
+  have h2 := mul_inter_of_le' (A := S) hY
   rw [← h1, ← h2, h]
 
 theorem mul_comm_subgroupOf {A B N : Subgroup G} (hA : A ≤ N) (hB : B ≤ N)
@@ -141,24 +121,5 @@ theorem relIndex_eq_card_of_coe_eq_mul {H K U : Subgroup G} (hHU : H ≤ U)
   have : H.relIndex U * Nat.card H = Nat.card K * Nat.card H := by
     rw [h2, h1, mul_comm]
   exact Nat.eq_of_mul_eq_mul_right hpos this
-
-theorem eq_of_isPGroup_two_of_le [Finite G] {S₀ T : Subgroup G} (hle : S₀ ≤ T)
-    (hT : IsPGroup 2 T) (hodd : ¬ 2 ∣ S₀.index) : S₀ = T := by
-  have h1 : S₀.relIndex T ∣ S₀.index := by
-    rw [← Subgroup.relIndex_mul_index hle]
-    exact dvd_mul_right _ _
-  have h2 : S₀.relIndex T ∣ Nat.card T := by
-    rw [← Subgroup.relIndex_mul_card (H := S₀) (K := T)]
-    exact dvd_mul_right _ _
-  obtain ⟨n, hn⟩ := hT.exists_card_eq
-  rw [hn] at h2
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h2
-  have hk0 : k = 0 := by
-    by_contra hk0
-    apply hodd
-    rw [hk] at h1
-    exact (dvd_pow_self 2 hk0).trans h1
-  rw [hk0, pow_zero] at hk
-  exact le_antisymm hle (Subgroup.relIndex_eq_one.mp hk)
 
 end CFSG.Quasithin.H23P4

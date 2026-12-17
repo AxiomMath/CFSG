@@ -25,26 +25,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem mem_centralizerIn_iff_fitting
-    {G : Type u} [Group G]
-    (X : Subgroup G) (s x : G) :
-    x ∈ centralizerIn X s ↔ x ∈ X ∧ s * x * s⁻¹ = x := by
-  constructor
-  · intro hx
-    refine ⟨hx.1, ?_⟩
-    have hcomm : s * x = x * s :=
-      (Subgroup.mem_centralizer_iff.mp hx.2) s (by simp)
-    rw [hcomm]
-    group
-  · rintro ⟨hxX, hxfix⟩
-    refine ⟨hxX, ?_⟩
-    change x ∈ Subgroup.centralizer ({s} : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    have hzs : z = s := by simpa using hz
-    rw [hzs]
-    exact mul_inv_eq_iff_eq_mul.mp (by simpa [mul_assoc] using hxfix)
-
 /-! ## The Sylow `p`-subgroups of the two centralizers
 
 In the cyclic branch we have `U = F(U)·B` with `B = C_U(S)`.  For the
@@ -172,40 +152,6 @@ public theorem qCoreOf_centralizes_pPrimeCore_fittingSubgroup
   rcases Subgroup.mem_map.mp hq with ⟨q0, hq0, rfl⟩
   exact ((hcomm0 p0 q0 hp0 hq0).map φ).symm
 
-/-- In a nilpotent group, the `p`-core and the `p'`-core generate the whole
-group (the Sylow-core decomposition). -/
-public theorem top_le_pCore_sup_pPrimeCore
-    {Q : Type u} [Group Q] [Finite Q] {p : ℕ} [Fact p.Prime]
-    (hQnil : Group.IsNilpotent Q) :
-    (⊤ : Subgroup Q) ≤ pCore p Q ⊔ pPrimeCore p Q := by
-  classical
-  have : Group.IsNilpotent Q := hQnil
-  have hnilTop : Group.IsNilpotent (↥(⊤ : Subgroup Q)) := by
-    exact Group.nilpotent_of_mulEquiv
-      (G := Q) (G' := ↥(⊤ : Subgroup Q))
-      (Subgroup.topEquiv.symm : Q ≃* ↥(⊤ : Subgroup Q))
-  have hTop_le_iSup :
-      (⊤ : Subgroup Q) ≤ ⨆ q : (Nat.card Q).primeFactors.attach, pCore q.1 Q :=
-    normal_nilpotent_le_sup_pCore
-      (G := Q) (N := (⊤ : Subgroup Q)) (hN := inferInstance) hnilTop
-  refine hTop_le_iSup.trans ?_
-  refine iSup_le ?_
-  intro q
-  by_cases hqp : q.1 = p
-  · subst hqp
-    exact le_sup_left
-  · have hqprime : Nat.Prime q.1 := Nat.prime_of_mem_primeFactors q.1.2
-    let : Fact (Nat.Prime q.1) := ⟨hqprime⟩
-    obtain ⟨n, hn⟩ := (pCore_isPGroup (G := Q) (p := q.1)).exists_card_eq
-    have hcop : Nat.Coprime p (Nat.card (pCore q.1 Q)) := by
-      rw [hn]
-      have hpq : p ≠ q.1 := by
-        intro h
-        exact hqp h.symm
-      exact ((Nat.coprime_primes (Fact.out : Nat.Prime p) hqprime).2 hpq).pow_right n
-    exact (le_sSup (s := {K : Subgroup Q | K.Normal ∧ Nat.Coprime p (Nat.card K)})
-      (a := pCore q.1 Q) ⟨inferInstance, hcop⟩).trans le_sup_right
-
 
 
 /-- `F(U) = O_p(U) ⊔ O_{p'}(F(U))` in the ambient group `G`. -/
@@ -297,9 +243,9 @@ public theorem centralizerIn_fittingSubgroupOf_eq_pCore_sup_inter_pPrimeCore
     Subgroup.commute_of_normal_of_disjoint P0 Q0 inferInstance inferInstance hdisj0
   apply le_antisymm
   · intro x hxA
-    have hxF : x ∈ F := (mem_centralizerIn_iff_fitting F t x).mp hxA |>.1
+    have hxF : x ∈ F := (mem_centralizerIn_iff F t x).mp hxA |>.1
     have hxfix : t * x * t⁻¹ = x :=
-      (mem_centralizerIn_iff_fitting F t x).mp hxA |>.2
+      (mem_centralizerIn_iff F t x).mp hxA |>.2
     have hxU : x ∈ U := fittingSubgroupOf_le U hxF
     let xU : U := ⟨x, hxU⟩
     have hxU0 : xU ∈ (F0 : Subgroup U) := by
@@ -335,7 +281,7 @@ public theorem centralizerIn_fittingSubgroupOf_eq_pCore_sup_inter_pPrimeCore
       exact hc.map φ
     have hpA : p ∈ A := hPleC hpP
     have hpFix : t * p * t⁻¹ = p :=
-      (mem_centralizerIn_iff_fitting F t p).mp hpA |>.2
+      (mem_centralizerIn_iff F t p).mp hpA |>.2
     have hpInvFix : t * p⁻¹ * t⁻¹ = p⁻¹ := by
       calc
         t * p⁻¹ * t⁻¹ = (t * p * t⁻¹)⁻¹ := by group
@@ -358,7 +304,7 @@ public theorem centralizerIn_fittingSubgroupOf_eq_pCore_sup_inter_pPrimeCore
         _ = p⁻¹ * x := by rw [hxfix]
         _ = q := hpq'
     have hqA : q ∈ A :=
-      (mem_centralizerIn_iff_fitting F t q).2 ⟨hqF, hqFix⟩
+      (mem_centralizerIn_iff F t q).2 ⟨hqF, hqFix⟩
     have hxsup : x ∈ P ⊔ (A ⊓ Q) := by
       have hm : p * q ∈ P ⊔ (A ⊓ Q) :=
         Subgroup.mul_mem_sup hpP ⟨hqA, hqQ⟩
@@ -431,7 +377,7 @@ public theorem pCore_inf_centralizerIn_fittingSubgroupOf_eq_bot_of_inverted
   have hxC : x ∈ centralizerIn (fittingSubgroupOf U) t :=
     (Subgroup.mem_inf.mp hx).2
   have hxfix : t * x * t⁻¹ = x :=
-    (mem_centralizerIn_iff_fitting (fittingSubgroupOf U) t x).mp hxC |>.2
+    (mem_centralizerIn_iff (fittingSubgroupOf U) t x).mp hxC |>.2
   have hxinv : t * x * t⁻¹ = x⁻¹ := hinv x hxP
   have hxinv_eq : x⁻¹ = x := hxinv.symm.trans hxfix
   have hx2 : x * x = 1 := by
@@ -462,7 +408,7 @@ public theorem centralizerIn_fittingSubgroupOf_card_coprime_of_inverted
     intro X hXA hXp
     have hXF : X ≤ F := hXA.trans (by
       intro x hx
-      exact (mem_centralizerIn_iff_fitting F t x).mp hx |>.1)
+      exact (mem_centralizerIn_iff F t x).mp hx |>.1)
     have hXP : X ≤ P :=
       pSubgroup_le_qCoreOf_of_le_fittingSubgroupOf U p X hXp hXF
     apply le_bot_iff.mp

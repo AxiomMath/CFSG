@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanE68Inn
 public import CFSG.Quasithin.Background.RonanE68Mat
 public import CFSG.Quasithin.Background.RonanE611Sp4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,19 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.ComponentClassification.UnbalancedCatalog.SpC
 section Marking
 
 variable {G : Type} [Group G] {L V W : Subgroup G}
-
-theorem conj_injective_of_center_eq_bot {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have := congrArg (fun α : MulAut X => α x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  rw [hZ] at hc
-  exact hc
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
@@ -42,7 +30,7 @@ theorem isMarkedSp4Root_of_root {n : ℕ} (hK : Nat.card K = 2 ^ n) (hZ : Subgro
     exact Sp4G.emb_mem φ x
   have hY := autSubInduced_sup_eq_range hVN hWV hWL hdec
   have hR := autSubInduced_eq_map_conj hVN hWV hWL hdec
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   refine ⟨fun α ⟨g, hg, h⟩ => ⟨g, ⟨Subgroup.mem_sup_right hg.1, hg.2⟩, h⟩, K, inferInstance,
     inferInstance, inferInstance, hK, ?_⟩
   let e1 : ↥(autSubInduced L (L ⊔ V)) ≃* ↥(MulAut.conj : ↥L →* MulAut ↥L).range :=

@@ -29,13 +29,6 @@ theorem exists_sq_of_two_le_pRank {G : Type*} [Group G] [Finite G] {p : ℕ} (hp
     · obtain ⟨x', -, rfl⟩ := hx
       exact congrArg Subtype.val (show x' ^ p = 1 from Subtype.ext (hE₀.2 x'.1 x'.2))
 
-theorem dvd_add_one_of_dvd_pow_add_one {p q : ℕ} (hp : p.Prime) (h : p ∣ q ^ p + 1) :
-    p ∣ q + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [← ZMod.natCast_eq_zero_iff] at h ⊢
-  push_cast at h ⊢
-  rwa [ZMod.pow_card] at h
-
 end R3c18
 
 end CFSG.Quasithin

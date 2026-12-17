@@ -11,12 +11,12 @@ open Equiv Equiv.Perm Subgroup
 
 theorem w85g_exists_odd_card_support {α : Type} [Fintype α] [DecidableEq α] {τ : Perm α}
     (hτ : τ * τ = 1) (hs : Perm.sign τ = -1) :
-    ∃ j, Odd j ∧ τ.support.card = 2 * j := by
+    ∃ j, Odd j ∧ τ.supportFinset.card = 2 * j := by
   have hτ2 : τ ^ 2 = 1 := by rwa [pow_two]
-  obtain ⟨j, hj⟩ := Equiv.Perm.two_dvd_card_support hτ2
+  obtain ⟨j, hj⟩ := Equiv.Perm.two_dvd_card_supportFinset hτ2
   refine ⟨j, ?_, hj⟩
-  have hfix : Fintype.card α - Fintype.card (Function.fixedPoints τ) = τ.support.card := by
-    have hle : τ.support.card ≤ Fintype.card α := by
+  have hfix : Fintype.card α - Fintype.card (Function.fixedPoints τ) = τ.supportFinset.card := by
+    have hle : τ.supportFinset.card ≤ Fintype.card α := by
       rw [← Equiv.Perm.sum_cycleType]
       exact τ.sum_cycleType_le
     rw [Equiv.Perm.card_fixedPoints, Equiv.Perm.sum_cycleType]
@@ -56,28 +56,28 @@ theorem w85g_nat_card_centralizer_isSwap {n : ℕ} {τ : Perm (Fin n)} (h : τ.I
 theorem w85g_isSwap_of_sign_neg_one_card_le_five {n : ℕ} (hn : n ≤ 5) {τ : Perm (Fin n)}
     (hτ : τ * τ = 1) (hs : Perm.sign τ = -1) : τ.IsSwap := by
   obtain ⟨j, hoddj, hj⟩ := w85g_exists_odd_card_support hτ hs
-  have hle : τ.support.card ≤ n := by simpa using Finset.card_le_univ τ.support
+  have hle : τ.supportFinset.card ≤ n := by simpa using Finset.card_le_univ τ.supportFinset
   obtain ⟨k, hk⟩ := hoddj
   have hj1 : j = 1 := by omega
   rw [hj1, mul_one] at hj
-  exact Equiv.Perm.card_support_eq_two.mp hj
+  exact Equiv.Perm.card_supportFinset_eq_two.mp hj
 
 theorem w85g_exists_two_pairs {α : Type} [Fintype α] [DecidableEq α] {τ : Perm α}
-    (hτ : τ * τ = 1) (h4 : 4 ≤ τ.support.card) :
+    (hτ : τ * τ = 1) (h4 : 4 ≤ τ.supportFinset.card) :
     ∃ a b c d : α, a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
       τ a = b ∧ τ b = a ∧ τ c = d ∧ τ d = c := by
   have hττ : ∀ x, τ (τ x) = x := by
     intro x
     have := congrArg (fun g : Perm α => g x) hτ
     simpa [Equiv.Perm.mul_apply] using this
-  obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < τ.support.card)
-  have hane : τ a ≠ a := (Equiv.Perm.mem_support).mp ha
-  have hb : τ a ∈ τ.support :=
-    (Equiv.Perm.mem_support).mpr (by rw [hττ]; exact Ne.symm hane)
-  have hb_erase : τ a ∈ τ.support.erase a := by
+  obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < τ.supportFinset.card)
+  have hane : τ a ≠ a := (Equiv.Perm.mem_supportFinset_iff).mp ha
+  have hb : τ a ∈ τ.supportFinset :=
+    (Equiv.Perm.mem_supportFinset_iff).mpr (by rw [hττ]; exact Ne.symm hane)
+  have hb_erase : τ a ∈ τ.supportFinset.erase a := by
     rw [Finset.mem_erase]
     exact ⟨hane, hb⟩
-  have hcard : 0 < ((τ.support.erase a).erase (τ a)).card := by
+  have hcard : 0 < ((τ.supportFinset.erase a).erase (τ a)).card := by
     rw [Finset.card_erase_of_mem hb_erase, Finset.card_erase_of_mem ha]
     omega
   obtain ⟨c, hc⟩ := Finset.card_pos.mp hcard
@@ -85,7 +85,7 @@ theorem w85g_exists_two_pairs {α : Type} [Fintype α] [DecidableEq α] {τ : Pe
   obtain ⟨hcb, hc⟩ := hc
   rw [Finset.mem_erase] at hc
   obtain ⟨hca, hcsupp⟩ := hc
-  have hτc : τ c ≠ c := (Equiv.Perm.mem_support).mp hcsupp
+  have hτc : τ c ≠ c := (Equiv.Perm.mem_supportFinset_iff).mp hcsupp
   refine ⟨a, τ a, c, τ c, Ne.symm hane, Ne.symm hca, ?_, Ne.symm hcb, ?_, Ne.symm hτc,
     rfl, hττ a, rfl, hττ c⟩
   · intro h

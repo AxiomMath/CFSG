@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerHW
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerPSpL4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4PSpTU4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Row516NoPSp
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -38,7 +41,7 @@ theorem isSimpleGroup_imJB (hKa : conjugate h.K h.a = h.K) {p f : ℕ}
     (hJ : Blueprint.LieModel (OddBar h.J) .PSL 2 p (2 * f))
     (hc : Nat.card (imJB h) ≤ Nat.card (OddBar h.J)) : IsSimpleGroup ↥(imJB h) := by
   obtain ⟨e⟩ := nonempty_imJB_equiv h hKa hc
-  have : IsSimpleGroup (OddBar h.J) := isSimpleGroup_of_lieModel_psl_two hJ
+  have : IsSimpleGroup (OddBar h.J) := Blueprint.LieModel.isSimpleGroup_psl_two hJ
   have : Nontrivial ↥(imJB h) := e.toEquiv.nontrivial
   exact IsSimpleGroup.isSimpleGroup_of_surjective e.symm.toMonoidHom e.symm.surjective
 
@@ -124,7 +127,7 @@ theorem innerPSp_L4 (h : Hyp52W H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ core
     rw [hZ, mem_bot] at this
     rw [mem_bot]
     simpa using congrArg e₀ this
-  have hsimp : IsSimpleGroup (OddBar h.K) := isSimpleGroup_of_center_eq_bot' h.isQuasisimple_K hZ
+  have hsimp : IsSimpleGroup (OddBar h.K) := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center h.isQuasisimple_K hZ
   by_cases hℓ1 : ℓ = 1
   · subst hℓ1
     refine innerPSpAt_one (exists_ne_comm h.isQuasisimple_K.1.commutator_eq_top)
@@ -186,7 +189,7 @@ theorem innerPSp_U4 (h : Hyp52W H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ core
   have := Fact.mk hs
   obtain ⟨y'', hy''⟩ := exists_prime_orderOf_dvd_card' (G := imJB h) s hsJ
   have hs1 : s ≠ 1 := hs.one_lt.ne'
-  have hsimp : IsSimpleGroup (OddBar h.K) := isSimpleGroup_of_center_eq_bot' h.isQuasisimple_K hZ
+  have hsimp : IsSimpleGroup (OddBar h.K) := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center h.isQuasisimple_K hZ
   by_cases hℓ1 : ℓ = 1
   · subst hℓ1
     refine innerPSpAt_one (exists_ne_comm h.isQuasisimple_K.1.commutator_eq_top)

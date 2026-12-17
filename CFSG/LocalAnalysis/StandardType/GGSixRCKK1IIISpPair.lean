@@ -9,6 +9,11 @@ public import CFSG.Quasithin.EmptyFaithful.S146zRSLB
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.GH74.GLS.Bg.TwoGroups.Lemma21a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -32,7 +37,7 @@ theorem rckSp_pair {m : ℕ} (hm : 3 ≤ m)
         ∀ v ∈ V, y * v * y⁻¹ * v⁻¹ ∈ Subgroup.zpowers r := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hgf2 : ∀ x : GaloisField 2 1, x = 0 ∨ x = 1 := fun x =>
-    CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_one_of_card_two
+    eq_zero_or_eq_one_of_natCard_two
       (by simpa using CFSG.LieType.Catalog.card_galoisField 2 1 (by norm_num)) x
   let F := GaloisField 2 1
   let G := ↥(StatedSp m F)
@@ -99,7 +104,7 @@ theorem rckSp_pair {m : ℕ} (hm : 3 ≤ m)
     omega
   have hlt : A < (spForm m F).perp A :=
     Submodule.lt_of_le_of_finrank_lt_finrank hW (by rw [hfinA, hfin_perp]; omega)
-  obtain ⟨c, hc_perp, hcA⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hlt).2
+  obtain ⟨c, hc_perp, hcA⟩ := (lt_iff_le_and_exists_mem_notMem.mp hlt).2
   have hcne : c ≠ 0 := fun h0 => hcA (by rw [h0]; exact A.zero_mem)
   have hB1c : spB m a₁ c = 0 :=
     ((spForm m F).mem_perp.mp hc_perp) a₁ (Submodule.subset_span (by simp))
@@ -288,8 +293,8 @@ theorem rckSp_pair {m : ℕ} (hm : 3 ≤ m)
       intro x y
       apply Subtype.ext
       push_cast
-      obtain ⟨a₁, ha₁, b₁, hb₁, hx'⟩ := CFSG.Quasithin.CommProd.exists_mul_eq hcommST x.2
-      obtain ⟨a₂, ha₂, b₂, hb₂, hy'⟩ := CFSG.Quasithin.CommProd.exists_mul_eq hcommST y.2
+      obtain ⟨a₁, ha₁, b₁, hb₁, hx'⟩ := mem_sup_of_comm hcommST x.2
+      obtain ⟨a₂, ha₂, b₂, hb₂, hy'⟩ := mem_sup_of_comm hcommST y.2
       rw [← hx', ← hy']
       calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
         _ = a₁ * (a₂ * b₁) * b₂ := by rw [← hcommST a₂ ha₂ b₁ hb₁]
@@ -366,7 +371,7 @@ theorem rckSp_pair {m : ℕ} (hm : 3 ≤ m)
   have hpp : SpPlanePair m F a₁ a₂ b₁ b₂ := ⟨h1, h2, h3, h4, h5, h6⟩
   have hcent : Subgroup.centralizer ({r} : Set G) =
       CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.stabilizer m F A := by
-    rw [← normalizer_zpowers_eq_centralizer_of_orderOf_eq_two horder_r, ← hsp_eq, hAdef]
+    rw [← normalizer_zpowers_eq_centralizer horder_r, ← hsp_eq, hAdef]
     exact normalizer_spAltSiegel_eq_stabilizer hpp
   have hpCore : pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) ≤ sprad A hW := by
     rw [hcent]

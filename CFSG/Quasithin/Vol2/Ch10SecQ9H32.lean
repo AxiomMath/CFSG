@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H30
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -54,7 +56,7 @@ theorem false_of_flag14 {X : Subgroup (Matrix.SpecialLinearGroup (Fin (1 + 4)) (
     exact ⟨⟨φ x, hφS x⟩, Subgroup.mem_subgroupOf.mpr ⟨x, rfl⟩, (hφ₃x x).symm⟩
   have himg : (φ.range.subgroupOf (stabStd 3 1)).map (topH 3 1) = ⊤ :=
     Subgroup.eq_top_of_le_card _ (by
-      rw [card_SL_three_two]
+      rw [E9P2.FinL3.card_sl3]
       exact (card_range_ge φ₃ hker hcard).trans (Subgroup.card_le_of_le hle))
   have he0 : ∀ v ∈ stdE (1 + 4) 1, v ∈ fixN X := fun v hv x hx =>
     smul_eq_of_topB_one (hX1 hx) (topB_eq_one_of_one ⟨x, hX1 hx⟩) hv
@@ -84,7 +86,7 @@ theorem false_of_flag14 {X : Subgroup (Matrix.SpecialLinearGroup (Fin (1 + 4)) (
       (y' * y' * y') * z * (y' * y' * y')⁻¹ by group, hy'3', one_mul, inv_one, mul_one] at h2
   have hNle : (CFSG.pCore 2 ↥X).map φ ≤ o2G φ.range := by
     refine le_o2G φ.range (Subgroup.map_le_range _ _) ?_ (CFSG.pCore_isPGroup.map φ)
-    refine le_normalizer_of_conj ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
     rintro _ ⟨x, rfl⟩ _ ⟨q, hq, rfl⟩
     exact ⟨x * q * x⁻¹, CFSG.pCore_normal.conj_mem q hq x, by rw [map_mul, map_mul, map_inv]⟩
   have hyc' : ∀ z ∈ φ.range, y' * z * y'⁻¹ * z⁻¹ ∈ o2G φ.range := by

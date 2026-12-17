@@ -133,7 +133,7 @@ theorem tr_le_host_M_of_L [Finite G] (hstd : StdLoc b₀ K E Row.D6)
   have hK : B.vec (vM 2) ∈ K := E7Frame.vec_mem_K hB (vM_zero 2)
   have hwv : w₁⁻¹ * B.vec (vM 2) * w₁ = B.vec (vM 2) := by rw [hw₁, wbar1_vM]
   have hxL : B.vec (vM 2) ∈ K.map (MulAut.conj w₁).toMonoidHom :=
-    mem_map_conj.mpr (by rw [hwv]; exact hK)
+    mem_conj_map.mpr (by rw [hwv]; exact hK)
   have hxZ : ((conjModel e w₁ ⟨B.vec (vM 2), hxL⟩ : ↥Om12) : V12 ≃ₗ[ZMod 2] V12) ∈ node 5 := by
     rw [conjModel_vec e hwv hxL hK]
     exact (e_torus hB he).2.2.2.2.2 hK

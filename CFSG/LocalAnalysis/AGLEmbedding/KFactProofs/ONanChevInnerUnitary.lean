@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerPacked
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerProj
 import all CFSG.Fischer.F4
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -302,7 +303,7 @@ theorem pm_mem_normalizer (h : d.Ok) (k : Fin 4) :
 theorem X_mem_normalizer (h : d.Ok) :
     suOf d.X ∈ Subgroup.normalizer
       (((theta h).comp (phiHom h)).range : Set (SUid conj4 n)) := by
-  refine mem_normalizer_of_forall_commute _ ?_
+  refine EvenSporadicStandard.HSStd.Zassenhaus.mem_normalizer_of_forall_commute _ ?_
   rintro _ ⟨a, rfl⟩
   have hmat : d.X * Dm (d.phi (Multiplicative.toAdd a)) =
       Dm (d.phi (Multiplicative.toAdd a)) * d.X :=
@@ -336,16 +337,13 @@ end Construction
 
 end UnitaryData
 
-theorem unitaryFieldData_F4 : UnitaryFieldData 2 1 F4 :=
-  ⟨Nat.prime_two, le_rfl, by rw [Nat.card_eq_fintype_card, F4.card]; norm_num⟩
-
-@[expose] noncomputable def projU (n : ℕ) : SUid conj4 n →* unitaryPSU unitaryFieldData_F4 n :=
-  (unitaryProj unitaryFieldData_F4 n).comp (Subgroup.inclusion (SUid_eq_statedSU card_F4 n).le)
+@[expose] noncomputable def projU (n : ℕ) : SUid conj4 n →* unitaryPSU CFSG.LinearGroups.unitaryFieldData_F4 n :=
+  (unitaryProj CFSG.LinearGroups.unitaryFieldData_F4 n).comp (Subgroup.inclusion (SUid_eq_statedSU Quasithin.H13.Ch9.L34N.card_F4_eq n).le)
 
 theorem projU_surjective (n : ℕ) : Function.Surjective (projU n) := by
   intro y
-  obtain ⟨x, rfl⟩ := unitaryProj_surjective unitaryFieldData_F4 n y
-  exact ⟨⟨(x : GL (Fin n) F4), (SUid_eq_statedSU card_F4 n).ge x.2⟩, rfl⟩
+  obtain ⟨x, rfl⟩ := unitaryProj_surjective CFSG.LinearGroups.unitaryFieldData_F4 n y
+  exact ⟨⟨(x : GL (Fin n) F4), (SUid_eq_statedSU Quasithin.H13.Ch9.L34N.card_F4_eq n).ge x.2⟩, rfl⟩
 
 namespace UnitaryData
 
@@ -354,9 +352,9 @@ variable {n : ℕ} {d : UnitaryData n}
 theorem projU_theta_injective (h : d.Ok) : Function.Injective ((projU n).comp (theta h)) := by
   rw [injective_iff_map_eq_one]
   intro a ha
-  have hmem : Subgroup.inclusion (SUid_eq_statedSU card_F4 n).le (theta h a) ∈
-      unitaryScalars unitaryFieldData_F4 n := by
-    rw [← ker_unitaryProj unitaryFieldData_F4 n]
+  have hmem : Subgroup.inclusion (SUid_eq_statedSU Quasithin.H13.Ch9.L34N.card_F4_eq n).le (theta h a) ∈
+      unitaryScalars CFSG.LinearGroups.unitaryFieldData_F4 n := by
+    rw [← ker_unitaryProj CFSG.LinearGroups.unitaryFieldData_F4 n]
     exact ha
   obtain ⟨c, -, -, hc⟩ := mem_unitaryScalars.mp hmem
   have hent : ∀ i : Fin n, ωpow (ex (Multiplicative.toAdd a) i) = (c : F4) := fun i => by
@@ -371,7 +369,7 @@ theorem projU_theta_injective (h : d.Ok) : Function.Injective ((projU n).comp (t
   exact hv
 
 theorem liftableNormalizerGen_of_ok (hn : 5 ≤ n) (h : d.Ok) :
-    LiftableNormalizerGen (unitaryPSU unitaryFieldData_F4 n) := by
+    LiftableNormalizerGen (unitaryPSU CFSG.LinearGroups.unitaryFieldData_F4 n) := by
   refine liftableNormalizerGen_of_proj_swaps (projU n) (projU_surjective n) (theta h)
     (projU_theta_injective h) (fun i j => suOf (Pm n i.val j.val))
     (fun i j hij => swap_conj₁ h hij) (fun i j hij => swap_conj₂ h hij) (phiHom h)

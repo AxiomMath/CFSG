@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Dickson
 public import CFSG.Quasithin.EmptyFaithful.S146zRSL
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -105,11 +107,6 @@ section Ambient
 
 variable {G : Type*} [Group G]
 
-theorem commutator_eq_top_of_perfect {L : Subgroup G} (h : ⁅L, L⁆ = L) :
-    commutator ↥L = ⊤ := by
-  apply Subgroup.map_injective L.subtype_injective
-  rw [Subgroup.map_subtype_commutator, h, Subgroup.map_top, Subgroup.range_subtype]
-
 theorem not_isSolvable_of_perfect_of_ne_bot [Finite G] {K : Subgroup G} (hK : ⁅K, K⁆ = K)
     (hne : K ≠ ⊥) : ¬ Group.IsSolvable ↥K := by
   intro hs
@@ -148,7 +145,7 @@ theorem false_of_isChi0Block_of_perfect_lt {G : Type} [Group G] [Finite G]
   have hsup : K1.subgroupOf L ⊔ (S ⊓ L).subgroupOf L = ⊤ := by
     rcases hblk.2 with ⟨n, hn, F, _, _, hcard, α, hαs, hαk, -⟩ | ⟨α, hαs, -, -⟩ | ⟨α, hαs, hαk, -⟩
     · exact sup_eq_top_of_lin2 hcard (by omega) α hαs hS'2 hS₁.2.2 (hαk ▸ hker) hKns
-    · exact (false_of_perfect_of_alt3 (commutator_eq_top_of_perfect (perfect_of_mem_cComp hL)) α
+    · exact (false_of_perfect_of_alt3 (H13.Ch4.E443.F4411.commutator_eq_top_of_perfect (perfect_of_mem_cComp hL)) α
         hαs).elim
     · exact sup_eq_top_of_alt5 α hS'2 (hαk ▸ hker) hKns
   have hSK' : (S ⊓ L).subgroupOf L ≤ Subgroup.normalizer (K1.subgroupOf L : Set ↥L) := by
@@ -162,7 +159,7 @@ theorem false_of_isChi0Block_of_perfect_lt {G : Type} [Group G] [Finite G]
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hsup]
     exact sup_le Subgroup.le_normalizer hSK'
   exact not_subnormal_of_mem_cComp hL hK1L hK1ne hK1p
-    (A3.subnormal_trans (A3.subnormal_of_normal hK1L.le hnorm) (subnormal_of_mem_cComp hL))
+    (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hK1L.le hnorm) (subnormal_of_mem_cComp hL))
 
 end S1421
 

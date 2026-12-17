@@ -7,6 +7,9 @@ public import CFSG.Quasithin.EmptyFaithful.S153MTwoK
 public import CFSG.Quasithin.Background.F918C12
 public import CFSG.Quasithin.Background.F918J3
 public import CFSG.Quasithin.Background.F918C8
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -131,7 +134,7 @@ theorem twoSum_sec [Finite G] (hA21 : AsA21SQTKSection) (h56 : AsB56)
   have hqK := S153M.isQuasisimple_subgroupOf hKH hF.K_quasisimple
   have hKn : (K.subgroupOf H ⊔ (K.subgroupOf H).map (MulAut.conj t').toMonoidHom).Normal := by
     rw [hsup]
-    exact S153M.normal_subgroupOf_of_le (K := conjClosure K T) hF.K₀_le_H hF.K₀_normal
+    exact normal_subgroupOf_of_le (Z := conjClosure K T) hF.K₀_le_H hF.K₀_normal
   have hcomm' : ⁅K.subgroupOf H, (K.subgroupOf H).map (MulAut.conj t').toMonoidHom⁆ ≤
       CFSG.pCore 2 ↥H := by
     rw [hmapconj]
@@ -196,7 +199,7 @@ theorem twoSum_sec [Finite G] (hA21 : AsA21SQTKSection) (h56 : AsB56)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hk' : (k : G) ∈ pCoreOf 2 H :=
       CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hF.K_cComp)
-        ((mem_pCore_iff k).1 hk)
+        ((szN4_mem_pCore_iff k).1 hk)
     rw [MonoidHom.mem_ker]
     exact Subtype.ext (hQ _ hk')
   have hsimple : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) :=
@@ -217,7 +220,7 @@ theorem omega4PlusModule_of_autSub_top {W : Type} [CommGroup W] {X : Subgroup (M
     Omega4PlusModule X m := by
   subst hU
   obtain ⟨F, hF, hFin, hcard, hr⟩ := h
-  refine ⟨F, hF, hFin, hcard, FFModel.Realizes.of_autSub (fun g _ => mem_stabSub_top g)
+  refine ⟨F, hF, hFin, hcard, FFModel.Realizes.of_autSub (fun g _ => InternalSec.mem_stabSub_top g)
     (fun g _ u => ?_) bot_le ?_ ?_⟩
   · rw [Subgroup.mem_bot, Subgroup.mem_bot]
     exact map_eq_one_iff g g.injective
@@ -236,12 +239,6 @@ theorem isFFModule_of_isStrongFFModule {W : Type} [CommGroup W] {X : Subgroup (M
     (h : IsStrongFFModule X) : IsFFModule X := by
   obtain ⟨A, hA, hne, hel, hlt⟩ := h
   exact ⟨A, hA, hne, hel, hlt.le⟩
-
-theorem card_psl_lt {n m : ℕ} (h : n < m) : 2 ^ n * (4 ^ n - 1) < 2 ^ m * (4 ^ m - 1) := by
-  have ha : 2 ^ n < 2 ^ m := Nat.pow_lt_pow_right (by norm_num) h
-  have hc : 4 ^ n < 4 ^ m := Nat.pow_lt_pow_right (by norm_num) h
-  have hd : 1 ≤ 4 ^ n := Nat.one_le_pow _ _ (by norm_num)
-  exact Nat.mul_lt_mul'' ha (by omega)
 
 theorem eq_of_isPSL_two_two {X : Type} [Group X] {n m : ℕ} (hn : IsPSL 2 2 n X)
     (hm : IsPSL 2 2 m X) : n = m := by
@@ -406,7 +403,7 @@ theorem case13816L2HatTensor_of
       autIH_eq_map hF hKH
     have hLt : conjAutSub (actH hV₁ hUNI t') ((K.subgroupOf H).map (actH hV₁ hUNI)) =
         ((K.subgroupOf H).map (MulAut.conj t').toMonoidHom).map (actH hV₁ hUNI) :=
-      L2Hat.map_map_conj _ _ _
+      C2A3Orbits.map_conj_map _ _ _
     have hiso : ∀ {m : ℕ} {p e : ℕ}, IsPSL m p e ↥(autIH (fsuV1 T V) I H K) →
         Nonempty ((↥K ⧸ CFSG.pCore 2 ↥K) ≃* ↥(autIH (fsuV1 T V) I H K)) := by
       intro m p e h
@@ -436,7 +433,7 @@ theorem case13816L2HatTensor_of
       have h4' := h4.2.1
       have e : conjAutSub (actH hV₁ hUNI t')⁻¹ (conjAutSub (actH hV₁ hUNI t')
           (autIH (fsuV1 T V) I H K)) = autIH (fsuV1 T V) I H K :=
-        L2Hat.map_conj_inv_map_conj _ _
+        StandardType.ggQ2s08t1c_map_conj_map_conj_inv _ _
       rw [e, hLeq, hLt] at h4'
       exact L2Ten.false_of_sum hV₁ hUN hUV Wm hCKt hCK hW₀V hW₁I fun g hg x hx y hy =>
         L2Ten.comm_mem_of_commV_le hV₁ hUNI hUWI h4' hg hx hy

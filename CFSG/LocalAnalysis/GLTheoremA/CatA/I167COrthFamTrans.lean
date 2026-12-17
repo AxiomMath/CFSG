@@ -19,7 +19,7 @@ open Polynomial Module QuadraticMap CFSG.RankThree.Classical2 CFSG.RankThree.Par
 theorem i167COrth_innerImage_fixed {S T : Type} [Group S] [Group T] (e : S ≃* T) {p : ℕ}
     (hZ : Subgroup.center S = ⊥) {Bb : Subgroup (MulAut S)} (hBb : IsElemAbelian p Bb)
     {β : MulAut S} (hβ : β ∈ Bb) : ∀ a ∈ COrthInnerImage e Bb, (MulAut.congr e β) a = a := by
-  have hinj := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have : IsMulCommutative Bb := hBb.1
   intro a ha
   obtain ⟨s, hs, hes⟩ := Subgroup.mem_map.mp ha

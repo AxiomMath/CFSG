@@ -7,17 +7,15 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
 namespace CFSG.TwoNodeSmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem pks_cartanA_entry (m : ℕ) (i j : Fin m) :
-    CartanMatrix.A m i j =
-      if i = j then 2 else if (i : ℕ) + 1 = (j : ℕ) ∨ (j : ℕ) + 1 = (i : ℕ) then -1 else 0 :=
-  rfl
 
 theorem pks_AN_mod (p N : ℕ) (i j : Fin (N - 1)) (hij : i ≠ j) :
     ((CartanMatrix.A (N - 1) i j : ℤ) : ZMod p) =
@@ -50,9 +48,6 @@ theorem pks_Bn_deg (n : ℕ) (hn3 : 3 ≤ n) (hn5 : n ≤ 5) (x : Fin n) :
     (Finset.univ.filter (fun y : Fin n => y ≠ x ∧ (CoxeterMatrix.B n) x y ≠ 2)).card ≤ 2 := by
   interval_cases n <;> fin_cases x <;> decide
 
-theorem pks_F4_no6 (i j : Fin 4) : (CoxeterMatrix.F₄) i j ≠ 6 := by
-  fin_cases i <;> fin_cases j <;> decide
-
 theorem pks_F4_deg (x : Fin 4) :
     (Finset.univ.filter (fun y : Fin 4 => y ≠ x ∧ (CoxeterMatrix.F₄) x y ≠ 2)).card ≤ 2 := by
   fin_cases x <;> decide
@@ -63,12 +58,6 @@ theorem pks_neg_one_ne_zero (p : ℕ) [Fact p.Prime] : ((-1 : ℤ) : ZMod p) ≠
     have := congrArg (fun x : ZMod p => -x) h
     simp at this
   exact one_ne_zero h1
-
-theorem pks_two_ne_zero (p : ℕ) [Fact p.Prime] (hp3 : 3 ≤ p) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp h
-  have hpgt : 2 < p := by omega
-  exact Nat.not_dvd_of_pos_of_lt (by norm_num) hpgt hdvd
 
 theorem pks_neg_two_ne_zero (p : ℕ) [Fact p.Prime] (hp3 : 3 ≤ p) :
     ((-2 : ℤ) : ZMod p) ≠ 0 := by

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143RB
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -141,20 +144,6 @@ section Gen
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_zpowers_of_commute {a b : G} (h : a * b = b * a) {ξ : G}
-    (hξ : ξ ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b) : ∃ i j : ℤ, ξ = a ^ i * b ^ j := by
-  have hb : b ∈ Subgroup.centralizer (Subgroup.zpowers a : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact ((Commute.zpow_left (show Commute a b from h) k).eq)
-  have hN : Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) :=
-    (Subgroup.zpowers_le.mpr hb).trans (Subgroup.centralizer_le_normalizer _)
-  obtain ⟨n, hn, y, hy, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hN).1 hξ
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact ⟨i, j, rfl⟩
-
 theorem zpowers_le_normalizer_sup_of_commute {a b c : G} (hac : a * c = c * a) (hbc : b * c = c * b) :
     Subgroup.zpowers c ≤
       Subgroup.normalizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) := by
@@ -187,7 +176,7 @@ theorem delta_cases_x {R : Subgroup G} (hR : R ∈ Delta ⊤ (dOf T M) T) :
   have hnorm : ∀ y : G, y * (d * d) * y⁻¹ = d * d → conjSubgroup (dOf T M) y = dOf T M := by
     intro y hy
     rw [hD]
-    exact conjugate_eq_iff_mem_normalizer.mpr (mem_normalizer_zpowers_of_comm c hD hd4 hy)
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (mem_normalizer_zpowers_of_comm c hD hd4 hy)
   have hlV : l⁻¹ * (d * d) * l ∈ VZ T M := by
     have hl' : l⁻¹ ∈ Subgroup.normalizer (VZ T M : Set G) :=
       c.h1281.LT_le_normalizer_VZ (Subgroup.mem_sup_left ((yOfL22 T M).inv_mem hlL))
@@ -211,7 +200,7 @@ theorem delta_cases_x {R : Subgroup G} (hR : R ∈ Delta ⊤ (dOf T M) T) :
         _ = d * d := by group
     have hl_eq : l = (l * x) * x⁻¹ := by group
     calc conjSubgroup (dOf T M) l = conjSubgroup (dOf T M) ((l * x) * x⁻¹) := by rw [← hl_eq]
-      _ = conjSubgroup (conjSubgroup (dOf T M) (l * x)) x⁻¹ := (conjugate_conjugate _ _ _).symm
+      _ = conjSubgroup (conjSubgroup (dOf T M) (l * x)) x⁻¹ := (H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _).symm
       _ = conjSubgroup (dOf T M) x⁻¹ := by rw [hnorm _ hy]
   · right; right
     have hy : (l * x * x) * (d * d) * (l * x * x)⁻¹ = d * d := by
@@ -225,7 +214,7 @@ theorem delta_cases_x {R : Subgroup G} (hR : R ∈ Delta ⊤ (dOf T M) T) :
     calc conjSubgroup (dOf T M) l = conjSubgroup (dOf T M) ((l * x * x) * (x⁻¹ * x⁻¹)) := by
           rw [← hl_eq]
       _ = conjSubgroup (conjSubgroup (dOf T M) (l * x * x)) (x⁻¹ * x⁻¹) :=
-          (conjugate_conjugate _ _ _).symm
+          (H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _).symm
       _ = conjSubgroup (dOf T M) (x⁻¹ * x⁻¹) := by rw [hnorm _ hy]
 
 include c hD hd4 hxL hx3 in
@@ -261,7 +250,7 @@ theorem mem_Xgen_prod {ξ : G} (hξ : ξ ∈ Xgen T M) :
   have h1 := d1_mem_Xgen c hxL hd
   have h2 := d2_mem_Xgen c hxL hd
   have hN := zpowers_le_normalizer_sup_of_commute (hc _ h0 _ h2) (hc _ h1 _ h2)
-  obtain ⟨n, hn, y, hy, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hN).1 hξ'
+  obtain ⟨n, hn, y, hy, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hN).1 hξ'
   obtain ⟨i, j, rfl⟩ := mem_sup_zpowers_of_commute (hc _ h0 _ h1) hn
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   exact ⟨i, j, k, rfl⟩

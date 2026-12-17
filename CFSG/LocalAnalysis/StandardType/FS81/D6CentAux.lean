@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.FS81.StdLoc
 public import CFSG.GroupTheory.IndexThreeCosets
 public import CFSG.LocalAnalysis.StandardType.FS81.D6Inner
 public import CFSG.LocalAnalysis.StandardType.FS81.SplitEAux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -192,7 +194,7 @@ private theorem d6Cube {G : Type} [Group G] [Finite G] {b₀ : G} {K E : Subgrou
     have hxZ : x ∈ Subgroup.centralizer ({b₀} : Set G) ⊓
         Subgroup.centralizer (K : Set G) := hx.2
     rw [← hsupE] at hxE
-    obtain ⟨r, hr, a, ha, hxra⟩ := fs81Sp_mem_sup_of_commute hcomm hxE
+    obtain ⟨r, hr, a, ha, hxra⟩ := exists_mul_of_mem_sup_of_comm hcomm hxE
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hr
     have hrZ : r ∈ Subgroup.centralizer ({b₀} : Set G) ⊓
         Subgroup.centralizer (K : Set G) := by
@@ -235,7 +237,7 @@ private theorem d6Card {G : Type} [Group G] [Finite G] {b₀ : G} {K E : Subgrou
     norm_num at hord
   have hcase : ∀ g ∈ Subgroup.normalizer (B.span : Set G),
       g * b₀ * g⁻¹ = b₀ ∨ g * b₀ * g⁻¹ = b₀⁻¹ :=
-    fun g hg => CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
+    fun g hg => eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
       hb₀ord (hN' g hg) (hx_ne g hg)
   have hmemC : ∀ {g : G}, g * b₀ * g⁻¹ = b₀ → g ∈ C := by
     intro g hg

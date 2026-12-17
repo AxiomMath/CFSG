@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -84,22 +85,6 @@ theorem relIndex_le_of_centralizer_eq {H T Z : Subgroup G} {z₀ : G} (hz₀Z : 
   have := Nat.card_le_card_of_injective f hf
   rw [hS] at this
   exact this
-
-theorem exists_ne_one_mem_center {T Z : Subgroup G} (hT2 : IsPGroup 2 T) (hZT : Z ≤ T)
-    (hZ1 : Z ≠ ⊥) (hTZ : T ≤ Subgroup.normalizer (Z : Set G)) :
-    ∃ z ∈ Z, z ≠ 1 ∧ ∀ t ∈ T, t * z = z * t := by
-  have hTnil : Group.IsNilpotent T := hT2.isNilpotent
-  have hWn : (Z.subgroupOf T).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hZT).mpr hTZ
-  have hWT' : Z.subgroupOf T ≠ ⊥ := by
-    intro hbot
-    apply hZ1
-    rw [← Subgroup.map_subgroupOf_eq_of_le hZT, hbot, Subgroup.map_bot]
-  obtain ⟨⟨w, hw⟩, hw1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hWT')
-  refine ⟨(w : G), Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp hw).1,
-    fun h => hw1 (Subtype.ext (Subtype.ext h)), fun t ht => ?_⟩
-  have := Subgroup.mem_center_iff.mp (Subgroup.mem_inf.mp hw).2 ⟨t, ht⟩
-  simpa using congrArg Subtype.val this
 
 theorem centralizes_of_odd {H T Z : Subgroup G} (hT2 : IsPGroup 2 T)
     (hmax : ∀ Y : Subgroup G, T ≤ Y → Y ≤ H → Y = T ∨ Y = H) (hTH : T ≤ H)

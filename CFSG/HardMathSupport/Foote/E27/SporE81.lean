@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Foote.E27.SporE81Sound
 public import CFSG.HardMathSupport.Foote.E27.SplitIn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
 
 public section
 
@@ -64,7 +66,7 @@ theorem E27Config.false_of_e81_data (h : E27Config X K R T z) (hz : z ∈ K) {G 
   have hP : IsElemAbelian 3 ((R.subgroupOf K).map e.toMonoidHom) :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ _ hRe
   have hP27 : Nat.card ((R.subgroupOf K).map e.toMonoidHom) = 27 := by
-    rw [Subgroup.card_map_of_injective e.injective, card_subgroupOf_of_le hRK, h.card_R]
+    rw [Subgroup.card_map_of_injective e.injective, natCard_subgroupOf hRK, h.card_R]
   have hwP : e ⟨z, hz⟩ ∈ (R.subgroupOf K).map e.toMonoidHom :=
     ⟨⟨z, hz⟩, Subgroup.mem_subgroupOf.mpr h.z_mem, rfl⟩
   obtain ⟨E, hEe, hE81, hwE⟩ := exists_e81_of_mem_e27 hQ hz3 hz1 hgood hP hP27 hwP
@@ -99,7 +101,7 @@ theorem E27Config.false_of_e81Check (h : E27Config X K R T z) (hz : z ∈ K) (D 
   have hRQeq : R' = Q := Subgroup.eq_of_le_of_card_ge hRQ (by rw [hQcard, hRcard, hR])
   subst hRQeq
   refine h.false_of_e81_data hz e (Q := R'.subgroupOf J) (zq := ⟨zq, hQP hzQ⟩) ?_ ?_ ?_ ?_
-  · rw [card_subgroupOf_of_le hQP, hQcard, hord]
+  · rw [natCard_subgroupOf hQP, hQcard, hord]
   · exact Subtype.ext (by simpa using hz3)
   · intro h1
     exact hz1 (congrArg Subtype.val h1)
@@ -112,7 +114,7 @@ theorem E27Config.false_of_e81Check (h : E27Config X K R T z) (hz : z ∈ K) (D 
       hgood s (Subgroup.mem_subgroupOf.mp hsR) hs3' hsz'
     refine ⟨E.subgroupOf J, isElemAbelian_subgroupOf J hEe, ?_,
       Subgroup.mem_subgroupOf.mpr hsE, Subgroup.mem_subgroupOf.mpr hzE⟩
-    rw [card_subgroupOf_of_le hEJ]
+    rw [natCard_subgroupOf hEJ]
     exact hE81
 
 end CFSG.HardMathSupport.Foote.E27

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingDefs
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -12,11 +16,6 @@ open CFSG.ComponentClassification.AschbacherTightEmbedding
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem mem_sylow_smul_iff {p : ℕ} (S : Sylow p G) (a v : G) :
-    v ∈ ((a • S : Sylow p G) : Subgroup G) ↔ a⁻¹ * v * a ∈ (S : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp only [MulAut.smul_def, MulAut.conj_inv_apply]
 
 theorem exists_conj_mem_commute [Finite G] {S : Sylow 2 G} {z : G}
     (hzS : z ∈ (S : Subgroup G)) (hzc : ∀ s ∈ (S : Subgroup G), Commute z s)
@@ -56,10 +55,6 @@ theorem orderOf_mul_of_commute {s t : G} (hs : s * s = 1) (ht : t * t = 1)
     rw [← inv_eq_of_mul_eq_one_left hs]
     exact eq_inv_of_mul_eq_one_right h
 
-theorem isPGroup_zpowers_of_orderOf_two {x : G} (hx : orderOf x = 2) :
-    IsPGroup 2 (Subgroup.zpowers x) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
-
 variable {H : Subgroup G} {z : G}
 
 theorem commute_of_mem_center {S : Sylow 2 G} {z : G} (hzS : z ∈ (S : Subgroup G))
@@ -85,14 +80,14 @@ theorem productUniqueContainment_of_centralProductCentralizer [Finite G]
   · intro hmem
     by_contra hg
     have hfix : (z * t) • (QuotientGroup.mk g : G ⧸ H) = QuotientGroup.mk g :=
-      (smul_mk_eq_mk_iff _ _).mpr hmem
+      (smul_mk_eq_iff _ _).mpr hmem
     let K := MulAction.stabilizer G (QuotientGroup.mk g : G ⧸ H)
     have hSH : (S : Subgroup G) ≤ H := fun s hs =>
       centralizer_le_of_unique huniq (Subgroup.mem_centralizer_singleton_iff.mpr (hzc s hs).eq.symm)
     have hPK : ((g • S : Sylow 2 G) : Subgroup G) ≤ K := by
       intro v hv
       rw [mem_sylow_smul_iff] at hv
-      exact MulAction.mem_stabilizer_iff.mpr ((smul_mk_eq_mk_iff v g).mpr (hSH hv))
+      exact MulAction.mem_stabilizer_iff.mpr ((smul_mk_eq_iff v g).mpr (hSH hv))
     have hx2 := isPGroup_zpowers_of_orderOf_two (orderOf_mul_of_commute hss htt hzt hne)
     obtain ⟨y, hyK, hycomm⟩ := exists_conj_mem_commute hzS hzc (g • S) hPK
       (MulAction.mem_stabilizer_iff.mpr hfix) hx2

@@ -63,7 +63,7 @@ theorem component_le_centralizer {I : Submodule (ZMod 2) V} (hI : Invariant (nor
   rcases CFSG.Quasithin.B113.component_le_or_commutator_eq_bot hyp.component hsubR with h1 | h1
   · rcases CFSG.Quasithin.B113.component_le_or_commutator_eq_bot hyp.component hsubR' with h2 | h2
     · exfalso
-      exact hl₀1 (eq_one_of_centralizes_compl hc (h1 hl₀L).2 (h2 hl₀L).2)
+      exact hl₀1 (eq_one_of_fixes_isCompl hc (h1 hl₀L).2 (h2 hl₀L).2)
     · exact Or.inr h1
   · rcases CFSG.Quasithin.B113.component_le_or_commutator_eq_bot hyp.component hsubR' with h2 | h2
     · exact Or.inl h2

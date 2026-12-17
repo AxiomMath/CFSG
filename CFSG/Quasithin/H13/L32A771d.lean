@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A771b
 public import CFSG.Quasithin.H13.L32A771c
 public import CFSG.Quasithin.H13.L32A773o
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -63,14 +64,14 @@ theorem isL24Section_QH (hu0 : u0 T V = fsuV1 T V) (h13314 : A6.Stmt13_3_14) :
   have hKD : kz T V ≤ Subgroup.normalizer (D : Set G) := by
     intro x hx
     have hxH : x ∈ hz T V := oTwoUpper_le _ hx
-    rw [← conjSub_eq_self_iff, hD, conjSub_inf, conjSub_eq_self_iff.mpr (hHU hxH),
-      ← conjSub_centralizer, conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ hxH)]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, hD, conjSub_inf, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hHU hxH),
+      ← conjSub_centralizer, ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ hxH)]
   have hDV1 : D = fsuV1 T V := by
     rcases hL24.eq_or_eq hV1D inf_le_left hKD with hD1 | hDU
     · exact hD1
     · exfalso
       have h4 := lemma14_7_4_one C.hyp C.h13322 C.hMod h13314 hV2
-      have hg1 : A6.g1 T V = hz T V := normalizer_eq_centralizer_of_card_two hV1
+      have hg1 : A6.g1 T V = hz T V := CFSG.normalizer_eq_centralizer_of_card_two hV1
       rw [hg1] at h4
       have hbot : ⁅V₂, pCoreOf 2 (hz T V)⁆ = ⊥ := by
         rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -91,7 +92,7 @@ theorem isL24Section_QH (hu0 : u0 T V = fsuV1 T V) (h13314 : A6.Stmt13_3_14) :
     change D.relIndex (fsuU T V) = 16
     rw [hDV1, ← hu0]
     exact relIndex_u0 C.hyp C.hMod C.h63
-  refine isL24Section_dual hL24 (fun a ha b hb => F7.isElemAbelian_comm hUe ha hb) hV1 hV1U
+  refine isL24Section_dual hL24 (fun a ha b hb => StandardType.a8nr_comm_of_mem hUe ha hb) hV1 hV1U
     (pCoreOf_le 2 _) (oTwoUpper_le _) ((oTwoUpper_le _).trans (le_normalizer_pCoreOf 2 _))
     (fun q hq u hu => ?_) hrel16
   rw [hU] at hu

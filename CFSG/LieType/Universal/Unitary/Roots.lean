@@ -7,6 +7,9 @@ public import CFSG.LieType.CurtisTits.Reduction
 public import CFSG.LieType.BorelTits.UnitaryForm
 public import CFSG.LieType.Universal.Unitary.Roots.Levels
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -63,7 +66,7 @@ private theorem toStd_sub (n : ℕ) (v w : Fin (n / 2) → ℤ) :
 private theorem toStd_neg (n : ℕ) (v : Fin (n / 2) → ℤ) : toStd n (-v) = -toStd n v :=
   map_neg (toStdLin n) v
 
-private theorem toStd_zsmul (n : ℕ) (c : ℤ) (v : Fin (n / 2) → ℤ) :
+public theorem toStd_zsmul (n : ℕ) (c : ℤ) (v : Fin (n / 2) → ℤ) :
     toStd n (c • v) = c • toStd n v :=
   map_zsmul (toStdLin n) c v
 
@@ -91,14 +94,14 @@ private theorem toStd_single_of_lt (n : ℕ) {k : Fin (n / 2)} (h : k.val + 1 < 
     simp only [Pi.sub_apply, Pi.single_apply, Fin.ext_iff]
     split_ifs <;> omega
 
-private theorem toStd_single_of_even {n : ℕ} (he : Even n) {k : Fin (n / 2)}
+public theorem toStd_single_of_even {n : ℕ} (he : Even n) {k : Fin (n / 2)}
     (h : ¬k.val + 1 < n / 2) : toStd n (Pi.single k 1) = 2 • Pi.single k 1 := by
   funext a
   rw [toStd_apply_of_even he]
   simp only [Pi.smul_apply, Pi.single_apply, Fin.ext_iff, nsmul_eq_mul, Nat.cast_ofNat]
   split_ifs <;> omega
 
-private theorem toStd_single_of_odd {n : ℕ} (he : ¬Even n) {k : Fin (n / 2)}
+public theorem toStd_single_of_odd {n : ℕ} (he : ¬Even n) {k : Fin (n / 2)}
     (h : ¬k.val + 1 < n / 2) : toStd n (Pi.single k 1) = Pi.single k 1 := by
   funext a
   rw [toStd_apply_of_odd he]
@@ -157,7 +160,7 @@ private theorem stdRefl_nsmul {m : ℕ} (k : Fin m) (c : ℕ) (e : Fin m → ℤ
     simp only [Pi.smul_apply]
     ring
 
-private theorem coroot_cartan_of_lt (n : ℕ) {k : Fin (n / 2)} (h : k.val + 1 < n / 2)
+public theorem coroot_cartan_of_lt (n : ℕ) {k : Fin (n / 2)} (h : k.val + 1 < n / 2)
     (v : Fin (n / 2) → ℤ) :
     coroot (cartan n) k v = toStd n v k - toStd n v ⟨k.val + 1, h⟩ := by
   have key : coroot (cartan n) k =
@@ -177,7 +180,7 @@ private theorem coroot_cartan_of_lt (n : ℕ) {k : Fin (n / 2)} (h : k.val + 1 <
       split_ifs <;> omega
   exact LinearMap.congr_fun key v
 
-private theorem coroot_cartan_of_even {n : ℕ} (he : Even n) {k : Fin (n / 2)}
+public theorem coroot_cartan_of_even {n : ℕ} (he : Even n) {k : Fin (n / 2)}
     (h : ¬k.val + 1 < n / 2) (v : Fin (n / 2) → ℤ) :
     coroot (cartan n) k v = toStd n v k := by
   have key : coroot (cartan n) k =
@@ -191,7 +194,7 @@ private theorem coroot_cartan_of_even {n : ℕ} (he : Even n) {k : Fin (n / 2)}
     split_ifs <;> omega
   exact LinearMap.congr_fun key v
 
-private theorem coroot_cartan_of_odd {n : ℕ} (he : ¬Even n) {k : Fin (n / 2)}
+public theorem coroot_cartan_of_odd {n : ℕ} (he : ¬Even n) {k : Fin (n / 2)}
     (h : ¬k.val + 1 < n / 2) (v : Fin (n / 2) → ℤ) :
     coroot (cartan n) k v = 2 * toStd n v k := by
   have key : coroot (cartan n) k =
@@ -236,7 +239,7 @@ private theorem toStd_reflection (n : ℕ) (k : Fin (n / 2)) (v : Fin (n / 2) �
         ring
       · simp [ha]
 
-private theorem weight_apply (n : ℕ) (i : Fin n) (a : Fin (n / 2)) :
+public theorem weight_apply (n : ℕ) (i : Fin n) (a : Fin (n / 2)) :
     weight n i a = (if i.val = a.val then 1 else 0) - (if n - 1 - i.val = a.val then 1 else 0) := by
   unfold weight
   by_cases h : i.val < n / 2
@@ -252,24 +255,20 @@ private theorem weight_apply (n : ℕ) (i : Fin n) (a : Fin (n / 2)) :
       simp only [Pi.zero_apply]
       split_ifs <;> omega
 
-private theorem weight_rev (n : ℕ) (i : Fin n) : weight n (Fin.rev i) = -weight n i := by
+public theorem weight_rev (n : ℕ) (i : Fin n) : weight n (Fin.rev i) = -weight n i := by
   funext a
   rw [Pi.neg_apply, weight_apply, weight_apply, Fin.val_rev]
   split_ifs <;> omega
 
-private theorem weight_lowIdx {n : ℕ} (a : Fin (n / 2)) : weight n (lowIdx a) = Pi.single a 1 := by
+public theorem weight_lowIdx {n : ℕ} (a : Fin (n / 2)) : weight n (lowIdx a) = Pi.single a 1 := by
   funext b
   rw [weight_apply, Pi.single_apply]
   simp only [lowIdx, Fin.ext_iff]
   split_ifs <;> omega
 
-private theorem weight_rev_lowIdx {n : ℕ} (a : Fin (n / 2)) :
+public theorem weight_rev_lowIdx {n : ℕ} (a : Fin (n / 2)) :
     weight n (Fin.rev (lowIdx a)) = -Pi.single a 1 := by
   rw [weight_rev, weight_lowIdx]
-
-private theorem single_comp_swap {m : ℕ} (x p q : Fin m) (c : ℤ) :
-    Pi.single x c ∘ Equiv.swap p q = Pi.single (Equiv.swap p q x) c := by
-  rw [Pi.single_comp_equiv, Equiv.symm_swap]
 
 private theorem weight_comp_swap {n : ℕ} (i : Fin n) (p q : Fin (n / 2))
     (hp : weight n i p = 0) (hq : weight n i q = 0) : weight n i ∘ Equiv.swap p q = weight n i := by
@@ -659,12 +658,6 @@ private theorem conj_eq_of_coe {g x y : SU σ n}
   rw [mul_inv_eq_iff_eq_mul]
   exact Subtype.ext (Units.ext (by simpa only [Subgroup.coe_mul, Units.val_mul] using h))
 
-private theorem middle_unique {p q : Fin n} (hp : Fin.rev p = p) (hq : Fin.rev q = q) : p = q := by
-  have h1 := congrArg Fin.val hp
-  have h2 := congrArg Fin.val hq
-  simp only [Fin.val_rev] at h1 h2
-  exact Fin.ext (by omega)
-
 private theorem conj_mem_rootGroup (g : SU σ n) {π : Equiv.Perm (Fin n)} {d : Fin n → F}
     (hg : ((g : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = signedPerm π d)
     (hπ : ∀ s, π (Fin.rev s) = Fin.rev (π s)) (hd : ∀ s, σ (d s) * d (Fin.rev s) = 1)
@@ -710,7 +703,7 @@ private theorem conj_mem_rootGroup (g : SU σ n) {π : Equiv.Perm (Fin n)} {d : 
   · refine iSup_le fun i => iSup_le fun k => iSup_le fun hi => iSup_le fun hik =>
       iSup_le fun hk => iSup_le fun hw => ?_
     rintro x ⟨a, b, hab, hx⟩
-    have hπk : π k = k := middle_unique (by rw [← hπ, hk]) hk
+    have hπk : π k = k := eq_of_rev_eq (by rw [← hπ, hk]) hk
     have hik' : π i ≠ k := by
       rw [← hπk]
       exact π.injective.ne hik
@@ -1256,19 +1249,11 @@ open CFSG.LieType.BorelTits
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
 
-omit [Fact p.Prime] [CharP F p] in
-private theorem one_lt_pow_of_card (hF : Nat.card F = (p ^ f) ^ 2) : 1 < p ^ f := by
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  rw [hF] at h1
-  by_contra h
-  have : p ^ f ≤ 1 := not_lt.mp h
-  nlinarith [Nat.zero_le (p ^ f)]
-
 private theorem exists_norm_eq (hF : Nat.card F = (p ^ f) ^ 2) {x : F}
     (hx : unitaryInvolution F p f x = x) : ∃ a, unitaryInvolution F p f a * a = x := by
   rcases eq_or_ne x 0 with rfl | hx0
   · exact ⟨0, by simp⟩
-  have hq := one_lt_pow_of_card hF
+  have hq := ClassicalGroups.Unitary.one_lt_pow_of_card hF
   have := Fintype.ofFinite F
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
   have hord : orderOf g = (p ^ f) ^ 2 - 1 := by
@@ -1345,3 +1330,18 @@ theorem exists_isCTGroupDatum (hF : Nat.card F = (p ^ f) ^ 2) (n : ℕ) (hn : 2 
 end Finite
 
 end CFSG.LieType.Universal.Unitary
+
+end
+
+namespace CFSG.LieType.Steinberg.CentralExt.SUClosed
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Unitary
+open scoped commutatorElement
+variable {n : ℕ}
+
+public theorem toStd_even (he : Even n) (v : Fin (n / 2) → ℤ) :
+    toStd n v = Symplectic.toStd (n / 2) v := by
+  unfold Unitary.toStd
+  rw [ite_eq_left he]
+
+end CFSG.LieType.Steinberg.CentralExt.SUClosed

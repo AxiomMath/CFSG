@@ -14,6 +14,7 @@ import CFSG.FeitThompson.Representations.QuotientIrreducibleCharsDegreeSum
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 import CFSG.FeitThompson.Representations.RegularRepresentationContainsIrreducibles
 import CFSG.FeitThompson.Representations.AbelianGroupIrreducibleCharacters
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -30,7 +31,7 @@ variable {L : Type*} [Group L] {K E : Subgroup L}
 theorem mulAut_abelianization_ext {G : Type*} [Group G] {f g : MulAut (Group.Abelianization G)}
     (h : ∀ x : G, f (Group.Abelianization.of x) = g (Group.Abelianization.of x)) : f = g := by
   ext y
-  obtain ⟨x, rfl⟩ := abelianization_of_surjective (H := G) y
+  obtain ⟨x, rfl⟩ := Group.Abelianization.surjective_of (G := G) y
   exact h x
 
 def abelConjHom (K : Subgroup L) [K.Normal] : L →* MulAut (Group.Abelianization ↥K) :=
@@ -121,7 +122,7 @@ theorem inertiaGroup_comp_of [Finite L] [K.Normal] (hKE : K.IsComplement' E)
   rw [mem_inertiaGroup] at heI
   have hinv : ∀ y : Group.Abelianization ↥K, θ (abelConjHom K e⁻¹ y) = θ y := by
     intro y
-    obtain ⟨x, rfl⟩ := abelianization_of_surjective (H := ↥K) y
+    obtain ⟨x, rfl⟩ := Group.Abelianization.surjective_of (G := ↥K) y
     rw [abelConjHom_of]
     have h := congrFun heI x
     rw [conjClassFun_apply] at h
@@ -149,7 +150,7 @@ theorem exists_mem_Irr_indClassFun_mem_Irr_of_centralizer_le_commutator
       Irr.apply_one_eq_one hθ]
   have hlamne : lam ≠ 1 := by
     intro h
-    obtain ⟨g, rfl⟩ := abelianization_of_surjective (H := ↥K) q
+    obtain ⟨g, rfl⟩ := Group.Abelianization.surjective_of (G := ↥K) q
     refine hne ?_
     have hg := congrFun h g
     rw [hlam] at hg
@@ -166,7 +167,7 @@ theorem exists_mem_Irr_indClassFun_mem_Irr_of_centralizer_le_commutator
     refine mem_Irr.2 ⟨W, ?_, hW⟩
     rw [isIrreducible_iff_cfInner_self_eq_one, ← fdRepCharacter_eq W, hW]
     exact hnorm
-  · rw [NormalInducedFamily.indClassFun_one_eq_index_mul, hlam1, mul_one,
+  · rw [indClassFun_apply_one, hlam1, mul_one,
       hKE.symm.index_eq_card]
 
 end CFSG.FeitThompson

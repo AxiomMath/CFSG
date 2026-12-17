@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Split
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearThreeTwo
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,42 +14,6 @@ namespace AQ2
 section Transport
 
 open CFSG.HardMathSupport.Timmesfeld.CrossChar
-
-theorem noNormalPPrime_map_iff {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (hf : Function.Injective f) (L : Subgroup G) {p : ℕ} :
-    NoNormalPPrime p (L.map f) ↔ NoNormalPPrime p L := by
-  constructor
-  · intro h N hNL hNn hcop
-    have hmap : N.map f = ⊥ := by
-      refine h (N.map f) (Subgroup.map_mono hNL) ?_ ?_
-      · rintro _ ⟨y, hy, rfl⟩ _ ⟨x, hx, rfl⟩
-        exact ⟨y * x * y⁻¹, hNn y hy x hx, by simp⟩
-      · rwa [Subgroup.card_map_of_injective hf]
-    exact (Subgroup.map_eq_bot_iff_of_injective N hf).1 hmap
-  · intro h M hML hMn hcop
-    set N : Subgroup G := M.comap f ⊓ L
-    have hNM : N.map f = M := by
-      ext y
-      constructor
-      · rintro ⟨x, hx, rfl⟩
-        exact hx.1
-      · intro hy
-        obtain ⟨x, hxL, rfl⟩ := hML hy
-        exact ⟨x, ⟨hy, hxL⟩, rfl⟩
-    have hNbot : N = ⊥ := by
-      refine h N inf_le_right ?_ ?_
-      · intro y hy x hx
-        refine ⟨?_, L.mul_mem (L.mul_mem hy hx.2) (L.inv_mem hy)⟩
-        have : f y * f x * (f y)⁻¹ ∈ M := hMn (f y) (Subgroup.mem_map_of_mem f hy) (f x) hx.1
-        simpa using this
-      · rwa [← Subgroup.card_map_of_injective hf, hNM]
-    rw [← hNM, hNbot, Subgroup.map_bot]
-
-theorem core_eq_bot_of_noNormalPPrime {K : Type*} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
-    {L : Subgroup K} (h : NoNormalPPrime p L) : CFSG.Open.GLAPPrimeCoreOf p L = ⊥ :=
-  h _ (CFSG.HardMathSupport.Timmesfeld.Balance.gLAPPrimeCoreOf_le_self' L)
-    (fun g hg x hx => CFSG.HardMathSupport.Timmesfeld.Balance.gLAPPrimeCoreOf_conj_mem' g hg x hx)
-    (CFSG.HardMathSupport.Timmesfeld.Balance.coprime_card_gLAPPrimeCoreOf' hp L)
 
 end Transport
 
@@ -158,7 +123,7 @@ theorem noNormalPPrime_three_gl (hE : Nat.card E = 2 ∨ Nat.card E = 4) (m : �
             _ = y * g := by rw [this]
         rw [GeneralLinearGroup.center_eq_range_scalar] at hycenter
         obtain ⟨c, hc⟩ := hycenter
-        have hc1 : c = 1 := units_eq_one_of_card_two h2 c
+        have hc1 : c = 1 := units_eq_one_of_card_eq_two h2 c
         subst hc1
         apply hy1
         exact Subtype.ext (by rw [← hc, map_one]; rfl)
@@ -196,7 +161,7 @@ theorem noNormalPPrime_three_centralizer_gl {n : ℕ} {F : Type} [Field F] [Fini
     NoNormalPPrime 3 (Subgroup.centralizer ({a} : Set (GL (Fin n) F))) := by
   classical
   set x : Module.End F (Fin n → F) := Matrix.toLin' (a : Matrix (Fin n) (Fin n) F)
-  have hpK : ((3 : ℕ) : F) ≠ 0 := CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card
+  have hpK : ((3 : ℕ) : F) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card
     Nat.prime_three (by rw [hF]; norm_num)
   have haeval : Polynomial.aeval x (Polynomial.X ^ 3 - Polynomial.C (1 : F)) = 0 := by
     have hX : x = Matrix.toLinAlgEquiv' (a : Matrix (Fin n) (Fin n) F) :=
@@ -262,7 +227,7 @@ theorem core_free_centralizer_psl_two {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field
         Matrix.SpecialLinearGroup (Fin n) F →* Matrix.GeneralLinearGroup (Fin n) F) := by
     intro A
     have hdet : (A : Matrix (Fin n) (Fin n) F).det = 1 := by
-      have h := congrArg Units.val (units_eq_one_of_card_two hF (Matrix.GeneralLinearGroup.det A))
+      have h := congrArg Units.val (units_eq_one_of_card_eq_two hF (Matrix.GeneralLinearGroup.det A))
       rwa [Matrix.GeneralLinearGroup.val_det_apply] at h
     exact ⟨⟨_, hdet⟩, Units.ext rfl⟩
   let ψ : Matrix.SpecialLinearGroup (Fin n) F ≃* Matrix.ProjectiveSpecialLinearGroup (Fin n) F :=
@@ -331,7 +296,7 @@ theorem isLocallyBalancedAbs_three_two_psl_two {n : ℕ} (hn : 3 ≤ n) {F : Typ
     D.comap (MulAut.conj : Matrix.ProjectiveSpecialLinearGroup (Fin n) F →* _)
   have hEmap : E.map (MulAut.conj : Matrix.ProjectiveSpecialLinearGroup (Fin n) F →* _) = D :=
     Subgroup.map_comap_eq_self hDin
-  have hEel : IsElemAbelian 3 E := isElemAbelian_comap _ hinj hD
+  have hEel : IsElemAbelian 3 E := Timmesfeld.CrossChar.isElemAbelian_comap' _ hinj hD
   have hEcard : Nat.card E = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hEmap, hcard]
     norm_num
@@ -339,7 +304,7 @@ theorem isLocallyBalancedAbs_three_two_psl_two {n : ℕ} (hn : 3 ≤ n) {F : Typ
     congrArg Subtype.val (hEel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hEexp : ∀ x ∈ E, x ^ 3 = 1 := hEel.2
   have h3 : (3 : F) ≠ 0 := by
-    exact_mod_cast CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card Nat.prime_three
+    exact_mod_cast LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card Nat.prime_three
       (by rw [hF]; norm_num)
   have hZ' : ¬ 3 ∣ Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin n) F)) := by
     rw [hZ, Subgroup.card_bot]

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProductCommon
 public import CFSG.LocalAnalysis.EvenBN.Sp4.ProductModelGen
 public import CFSG.LocalAnalysis.EvenBN.Sp4.ProductModelRadical
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -123,11 +126,11 @@ theorem rt_gen {t r : G} {P Q B : Subgroup G} (hP : RtPair t P) (htr : t * r = r
   have hBD : B ≤ D := by
     intro u hu
     obtain ⟨y, hyQ, rfl⟩ := hB u hu
-    exact (hmem _).2 ⟨y, hQP hyQ, mem_sup_left hyQ, rfl⟩
+    exact (hmem _).2 ⟨y, hQP hyQ, Subgroup.mem_sup_left hyQ, rfl⟩
   have hcBD : B.map (MulAut.conj r).toMonoidHom ≤ D := by
     rintro _ ⟨u, hu, rfl⟩
     obtain ⟨y, hyQ, rfl⟩ := hB u hu
-    refine (hmem _).2 ⟨r * y * r⁻¹, hrP y (hQP hyQ), mem_sup_right ⟨y, hyQ, rfl⟩, ?_⟩
+    refine (hmem _).2 ⟨r * y * r⁻¹, hrP y (hQP hyQ), Subgroup.mem_sup_right ⟨y, hyQ, rfl⟩, ?_⟩
     exact rtDl_conj htr y
   obtain ⟨y, hyP, hyH, hy⟩ := (hmem _).1 (sup_le hBD hcBD hxB)
   rw [← hP.dl_inj hyP hx hy]
@@ -156,12 +159,6 @@ theorem rt_cox {r₁ r₂ : G} (h₁ : r₁ * r₁ = 1) (h₂ : r₂ * r₂ = 1)
         rw [mul_assoc (r₁ * r₂ * r₁) r₂ r₂, h₂, mul_one]
     _ = (r₂ * r₁ * r₂ * r₁) * r₂ := by rw [h6]
     _ = (r₂ * r₁ * r₂) * r₁ * r₂ := by group
-
-theorem rt_conj_comm {m p q : G} (h : p * q = q * p) :
-    m * p * m⁻¹ * (m * q * m⁻¹) = m * q * m⁻¹ * (m * p * m⁻¹) := by
-  calc m * p * m⁻¹ * (m * q * m⁻¹) = m * (p * q) * m⁻¹ := by group
-    _ = m * (q * p) * m⁻¹ := by rw [h]
-    _ = m * q * m⁻¹ * (m * p * m⁻¹) := by group
 
 structure RtRoot (t r₁ r₂ : G) (P₁ P₂ R U A : Subgroup G) (a : G) : Prop where
   pair₁ : RtPair t P₁
@@ -453,7 +450,7 @@ theorem rt_card_inf_ge [Finite G] {t : G} {P S : Subgroup G} (hP : RtPair t P)
     exact hP.comm a ha y hy
   have hrange : S ≤ ψ.range := by
     intro g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := diag_exists_mul_of_mem_sup hcomm (hSP hg)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hSP hg)
     obtain ⟨y, hy, rfl⟩ := hb
     exact ⟨(⟨a, ha⟩, ⟨y, hy⟩), rfl⟩
   let S' : Subgroup (P × P) := S.comap ψ
@@ -602,14 +599,6 @@ section Transport
 
 variable {G : Type*} [Group G] {Γ : Type*} [Group Γ]
 
-theorem rt_map_conj (ι : Γ →* G) (H : Subgroup Γ) (g : Γ) :
-    (H.map (MulAut.conj g).toMonoidHom).map ι =
-      (H.map ι).map (MulAut.conj (ι g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
 theorem rt_map_le_sup_conj (ι : Γ →* G) {H₁ H₂ H₃ : Subgroup Γ} {g : Γ}
     (h : H₁ ≤ H₂ ⊔ H₃.map (MulAut.conj g).toMonoidHom) :
     H₁.map ι ≤ H₂.map ι ⊔ (H₃.map ι).map (MulAut.conj (ι g)).toMonoidHom := by
@@ -731,7 +720,7 @@ theorem cross_aux (h : FCHyp L K n φ t)
     exact rt_map_le_sup_conj ι (ProductModel.rootC_le_antiUnipotent_sup i)
   · rw [CU_eq i.swap, pullι, pullι, hwi]
     exact rt_map_le_sup_conj ι (ProductModel.rootC_le_antiUnipotent_sup i.swap)
-  · exact pull_mono φ (ProductModel.rootA_le_antiUnipotent i.swap)
+  · exact pull_mono φ (FullCenter.rootA_le_antiUnipotent i.swap)
   · exact fun x hx => (mem_normalizer_iff.1 (w_facts h i.swap).2.1 x).1 hx
   · rw [pullι, pullι, hwi]
     exact rt_map_le_sup_conj ι (hU.le.trans (sup_le_sup_left inf_le_right _))

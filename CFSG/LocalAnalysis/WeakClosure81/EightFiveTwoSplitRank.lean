@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveTwoSplitDefs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenThirteen
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenFour
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem rk_subgroupOf_eq {V H : Subgroup G} (hVH : V ≤ H) : rk ↥(V.subgroupOf H) = rk ↥V := by
-  unfold rk
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVH).toEquiv]
 
 theorem seven_thirteen_l2 (hRank : L2RootCommutatorRank) {V H E : Subgroup G}
     (h : Hyp711 V H E) {X : Type} [Group X] {φ : ↥(kSub V H E) →* X}
@@ -35,8 +31,8 @@ theorem seven_thirteen_l2 (hRank : L2RootCommutatorRank) {V H E : Subgroup G}
   have hHN : H ≤ Subgroup.normalizer (iSub V H E : Set G) :=
     le_normalizer_of_subgroupOf_normal hIleH (iSub_subgroupOf_normal h.le h.normal)
   have hKN : kSub V H E ≤ Subgroup.normalizer (iSub V H E : Set G) := hKH.trans hHN
-  have hcent := kSub_inf_centralizer_iSub_le_pCoreOf h
-  have hvv : v * v = 1 := elemAbelian_mul_self h.elemAbelian hvV
+  have hcent := centralizer_iSub_le_pCoreOf h
+  have hvv : v * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian hvV
   have hne1 : φ ⟨v, hvK⟩ ≠ 1 := fun h1 => hvJ ((hφ.ker_iff _).mp h1)
   have hrank := hRank G (kSub V H E) (iSub V H E) n hIab hKN hcent X φ hφ hX
     ⟨v, hvK⟩ hvv hne1

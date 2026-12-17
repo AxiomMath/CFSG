@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeAct
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesCore
+import CFSG.Mathlib.Data.Sym.NatCard
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian_3
 
 public section
 
@@ -17,23 +19,9 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
 open scoped IsMulCommutative
 
-private theorem cartanMatrix_E8_transpose : ((CartanMatrix.E 8)).transpose = (CartanMatrix.E 8) := by
-  decide +kernel
-
-private theorem cartanMatrix_E8_symm (i j : Fin Tag.E8.rank) :
-    (CartanMatrix.E 8) i j = (CartanMatrix.E 8) j i := by
-  conv_lhs => rw [← cartanMatrix_E8_transpose]
-  rfl
-
-private theorem cartan_E8_eq : Tag.cartan .E8 = (CartanMatrix.E 8) := by
-  rw [show Tag.cartan .E8 = Tag.cartanE 8 from rfl, CFSG.LieType.Chevalley.cartanE_eq 8]
-
-private theorem symmetrizedCartan_E8_eq : Tag.symmetrizedCartan .E8 = (CartanMatrix.E 8) := by
-  rw [show Tag.symmetrizedCartan .E8 = Tag.cartan .E8 from by decide +kernel, cartan_E8_eq]
-
 private theorem frameCoord_single (p : ℕ) (j i : Fin Tag.E8.rank) :
     ExcFrames.frameCoord .E8 p (Pi.single j 1) i = (((CartanMatrix.E 8) i j : ℤ) : ZMod p) := by
-  rw [ExcFrames.frameCoord, symmetrizedCartan_E8_eq]
+  rw [ExcFrames.frameCoord, l6m8_symmetrizedCartan_E8]
   rw [Finset.sum_eq_single j]
   · simp
   · intro b _ hbj
@@ -47,61 +35,14 @@ private theorem torusAct_simple_E8 {p : ℕ} [NeZero p] (k : Fin Tag.E8.rank)
       s - (ExcFrames.frameCoord .E8 p s k) • Pi.single k 1 := by
   have hsymm : ∀ i j : Fin Tag.E8.rank, Tag.cartan .E8 i j = Tag.cartan .E8 j i := by
     intro i j
-    rw [cartan_E8_eq]
-    exact cartanMatrix_E8_symm i j
+    rw [RankThree.PartOne.KE.e8_cartan_eq]
+    exact l6m6_E8_symm i j
   rw [← TableBExc.torusRefl_eq_torusAct (τ := .E8) (p := p) hsymm k s, TableBExc.torusRefl]
   congr 2
-  rw [ExcFrames.frameCoord, symmetrizedCartan_E8_eq, cartan_E8_eq]
-  exact Finset.sum_congr rfl fun j _ => by rw [cartanMatrix_E8_symm j k]
+  rw [ExcFrames.frameCoord, l6m8_symmetrizedCartan_E8, RankThree.PartOne.KE.e8_cartan_eq]
+  exact Finset.sum_congr rfl fun j _ => by rw [l6m6_E8_symm j k]
 
-private theorem eq_of_mem_X_of_eps_eq {G H : Type} [Group G] [Group H]
-    {Bs X : Subgroup G} (hZ : Subgroup.center ↥X = ⊥) (ε : ↥Bs →* H)
-    (hker : ∀ b, ε b = 1 ↔ (b : G) ∈ Subgroup.centralizer (X : Set G))
-    {b₁ b₂ : ↥Bs} (h₁ : (b₁ : G) ∈ X) (h₂ : (b₂ : G) ∈ X) (he : ε b₁ = ε b₂) : b₁ = b₂ := by
-  have hmem : b₁ * b₂⁻¹ = 1 := by
-    have hx : (((b₁ * b₂⁻¹ : ↥Bs) : G)) ∈ Subgroup.centralizer (X : Set G) := by
-      rw [← hker]
-      simp only [map_mul, map_inv, he, mul_inv_cancel]
-    have hcenter : (⟨((b₁ * b₂⁻¹ : ↥Bs) : G), X.mul_mem h₁ (X.inv_mem h₂)⟩ : ↥X) ∈
-        Subgroup.center ↥X := by
-      rw [Subgroup.mem_center_iff]
-      intro y
-      apply Subtype.ext
-      exact (Subgroup.mem_centralizer_iff.mp hx) (y : G) y.2
-    rw [hZ, Subgroup.mem_bot] at hcenter
-    refine Subtype.ext ?_
-    simpa using congrArg Subtype.val hcenter
-  calc b₁ = b₁ * b₂⁻¹ * b₂ := by group
-    _ = b₂ := by rw [hmem]; simp
-
-private theorem sum_single (n : ℕ) {p : ℕ} (c : Fin n → ZMod p) :
-    (∑ j, c j • (Pi.single j 1 : Fin n → ZMod p)) = c := by
-  funext i
-  rw [Finset.sum_apply, Finset.sum_eq_single i]
-  · simp
-  · intro b _ hbi
-    have h0 : (Pi.single b (1 : ZMod p) : Fin n → ZMod p) i = 0 := by
-      rw [Pi.single_apply, ite_eq_right (Ne.symm hbi)]
-    rw [Pi.smul_apply, h0, smul_zero]
-  · intro h
-    exact absurd (Finset.mem_univ i) h
-
-private theorem eps_sum {G H : Type} [Group G] [Group H] {n : ℕ} {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} [CFSG.IsElementaryAbelian p ↥Bs] (ε : ↥Bs →* H)
-    {ι₀ : Multiplicative (Fin n → ZMod p) →* H}
-    (coordL : Additive ↥Bs →ₗ[ZMod p] (Fin n → ZMod p))
-    (hcoord : ∀ v, ι₀ (Multiplicative.ofAdd (coordL v)) = ε (Additive.toMul v))
-    (bk : Fin n → ↥Bs) (hbk : ∀ j, coordL (Additive.ofMul (bk j)) = Pi.single j 1)
-    (c : Fin n → ZMod p) :
-    ε (Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs))) =
-      ι₀ (Multiplicative.ofAdd c) := by
-  have h1 : coordL (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) = c := by
-    rw [map_sum]
-    simp only [map_smul, hbk]
-    exact sum_single n c
-  rw [← hcoord, h1]
-
-private theorem toMul_sum_mem {G : Type} [Group G] {n : ℕ} {p : ℕ} [Fact p.Prime]
+public theorem toMul_sum_mem {G : Type} [Group G] {n : ℕ} {p : ℕ} [Fact p.Prime]
     {Bs X : Subgroup G} [CFSG.IsElementaryAbelian p ↥Bs] (bk : Fin n → ↥Bs)
     (hbkX : ∀ k, (bk k : G) ∈ X) (c : Fin n → ZMod p) :
     ((Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) : ↥Bs) : G) ∈ X := by
@@ -117,7 +58,7 @@ private theorem toMul_sum_mem {G : Type} [Group G] {n : ℕ} {p : ℕ} [Fact p.P
   obtain ⟨j, rfl⟩ := hy
   exact X.pow_mem (hbkX j) _
 
-private theorem ofMul_eq_sum_of_coord {G H : Type} [Group G] [Group H] {n : ℕ} {p : ℕ}
+public theorem ofMul_eq_sum_of_coord {G H : Type} [Group G] [Group H] {n : ℕ} {p : ℕ}
     [Fact p.Prime] {Bs X : Subgroup G} [CFSG.IsElementaryAbelian p ↥Bs]
     (hZ : Subgroup.center ↥X = ⊥) (ε : ↥Bs →* H)
     (hker : ∀ b, ε b = 1 ↔ (b : G) ∈ Subgroup.centralizer (X : Set G))
@@ -137,39 +78,6 @@ private theorem ofMul_eq_sum_of_coord {G H : Type} [Group G] [Group H] {n : ℕ}
     eq_of_mem_X_of_eps_eq hZ ε hker hx hmem heps.symm
   rw [hxeq]
   simp
-
-private theorem ggAutomizer_apply_of_mem_centralizer {G : Type} [Group G] {Bs X : Subgroup G}
-    {b : ↥Bs} (hb : (b : G) ∈ Subgroup.centralizer (X : Set G)) (ψ : MulAut ↥Bs)
-    (hψ : ψ ∈ ggAutomizer X Bs) : ψ b = b := by
-  have hfix : ∀ ψ ∈ Subgroup.closure (ggInduced X Bs), ψ b = b := by
-    intro ψ hψ
-    induction hψ using Subgroup.closure_induction with
-    | mem ψ hψ =>
-        obtain ⟨g, hgX, -, hgψ⟩ := hψ
-        apply Subtype.ext
-        rw [hgψ b, (Subgroup.mem_centralizer_iff.mp hb) g hgX, mul_inv_cancel_right]
-    | one => rfl
-    | mul x y hx hy ihx ihy => rw [MulAut.mul_apply, ihy, ihx]
-    | inv x hx ih =>
-        have h1 : x⁻¹ (x b) = x⁻¹ b := congrArg (fun y => x⁻¹ y) ih
-        rw [show x⁻¹ (x b) = b by
-          rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]] at h1
-        exact h1.symm
-  rw [ggAutomizer] at hψ
-  exact hfix ψ hψ
-
-private theorem holds_of_eq_subgroup {m N : ℕ} {L' : Type} [Group L']
-    {C : Matrix (Fin N) (Fin N) ℤ} {M : CoxeterMatrix (Fin N)}
-    {A A' : Subgroup (MulAut L')} (h : A = A') (w : GGTorusTorWit m N L' A')
-    (hw : w.Holds C M) : (h.symm ▸ w).Holds C M := by
-  cases h
-  exact hw
-
-private theorem n_of_eq_subgroup {m N : ℕ} {L' : Type} [Group L']
-    {A A' : Subgroup (MulAut L')} (h : A = A') (w : GGTorusTorWit m N L' A') (k : Fin N) :
-    (h.symm ▸ w).n k = w.n k := by
-  cases h
-  rfl
 
 theorem e8Enn_datum
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] [NeZero p] (hp2 : p ≠ 2)
@@ -353,7 +261,7 @@ theorem e8Enn_datum
           group
       _ = φ i (b * x⁻¹) * φ i x := map_mul _ _ _
       _ = (b * x⁻¹) * φ i x := by
-            rw [ggAutomizer_apply_of_mem_centralizer hc_mem (φ i) hφmem]
+            rw [ggAutomizer_fix_of_mem_centralizer hc_mem (φ i) hφmem]
       _ = (b * x⁻¹) * (x * (bk i ^ (ExcFrames.frameCoord .E8 p (coord b) i).val)⁻¹) := by
             rw [hφx]
       _ = b * (bk i ^ (ExcFrames.frameCoord .E8 p (coord b) i).val)⁻¹ := by group
@@ -478,7 +386,7 @@ theorem e8Enn_datum
       rw [ggTDρB_apply, (Subgroup.mem_centralizer_iff.mp hc_mem) (g : G) g.2.1,
         mul_inv_cancel_right]
     have hfixR : (f (κ v) : MulAut ↥Bs) (b * x⁻¹) = b * x⁻¹ :=
-      ggAutomizer_apply_of_mem_centralizer hc_mem _ (f (κ v)).2
+      ggAutomizer_fix_of_mem_centralizer hc_mem _ (f (κ v)).2
     calc ggTDρB X Bs g b
         = ggTDρB X Bs g ((b * x⁻¹) * x) := congrArg _ hb_eq
       _ = ggTDρB X Bs g (b * x⁻¹) * ggTDρB X Bs g x := map_mul _ _ _

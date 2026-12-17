@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.Co1SplitProj
 public import CFSG.GroupTheory.CentralInversionPhaseComplement
+import Certificates.Kernel.SporSch.Co1.Split
 
 public section
 
@@ -17,7 +18,7 @@ theorem split_conj :
     ∀ i < 2, Native.mul (Native.mul (Native.mul (Native.gRows 2) (Native.gRows i))
       (Native.inv (Native.gRows 2))) (Native.inv (Native.gRows i)) =
         Native.eRows (Native.expVec (Data.corrExps.getD i [])) := by
-  have h := split_conj_check
+  have h := CertificateChecks.KernelSporSch.Co1Split.conj
   simp only [Native.splitConjCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.mem_range, bne_iff_ne, ne_eq] at h
   exact ⟨h.1.1.1, h.1.1.2⟩

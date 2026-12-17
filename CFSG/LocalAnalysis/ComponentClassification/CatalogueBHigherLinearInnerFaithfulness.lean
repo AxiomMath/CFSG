@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearAction
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomorphism
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,7 +30,7 @@ theorem slConjugation_eq_one_of_innerDiagonalAction_eq_one
     (hn : 2 ≤ n) (hparameter : 3 ≤ n ∨ 5 ≤ Nat.card K)
     (A : Matrix.GeneralLinearGroup (Fin n) K)
     (hA : innerDiagonalAction n K A = 1) : slConjugation n K A = 1 := by
-  apply CFSG.GorensteinWalter.perfect_central_automorphism_eq
+  apply perfect_central_automorphism_eq
     (sl_perfect n K hn hparameter) (slConjugation n K A)
     (MulEquiv.refl (Matrix.SpecialLinearGroup (Fin n) K))
   intro g

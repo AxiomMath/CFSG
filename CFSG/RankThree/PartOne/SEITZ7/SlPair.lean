@@ -76,7 +76,7 @@ theorem isRoot_of_mem_slRootsA
 theorem slW_smul
     {γ : Fin F4.tag.rank → ℤ} (hγ : γ ∈ slRootsA) : slW • γ ∈ slRootsB := by
   rw [slW, ReeTag.fixedRelElt, ReeTag.list_prod_map_fixedOrbitElement,
-    CFSG.LieType.Ree.wordProd_smul]
+    HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   exact slW_foldr γ hγ
 
 section Pair
@@ -86,8 +86,8 @@ variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 theorem rankOneGroupOne_le_rootSpan
     (hK : Nat.card K = 2 ^ (2 * a + 1)) : rankOneGroupOne K a ≤ rootSpan F4.tag K slSetA := by
   rw [rankOneGroupOne_eq_range hK, largeReeA1Hom_range hK, largeReeA1M]
-  refine sup_le (fun g hg => rootSpan_mono' ?_ (Subgroup.mem_inf.1 hg).1)
-    (fun g hg => rootSpan_mono' ?_ (Subgroup.mem_inf.1 hg).1)
+  refine sup_le (fun g hg => HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset ?_ (Subgroup.mem_inf.1 hg).1)
+    (fun g hg => HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset ?_ (Subgroup.mem_inf.1 hg).1)
   · intro α hα
     rw [F4_fixedOrbitRoots_zero] at hα
     rcases hα with rfl | rfl
@@ -117,7 +117,7 @@ theorem slSubB_le_rootSpan
   have h1 : g ∈ rootSpan F4.tag K slSetA := rankOneGroupOne_le_rootSpan hK hg
   have hS : ∀ α ∈ slSetA, IsRoot F4.tag α := fun α hα => isRoot_of_mem_slRootsA hα
   have h2 := canonicalRep_conj_mem_rootSpan (w := slW) hS h1
-  refine rootSpan_mono' ?_ h2
+  refine HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset ?_ h2
   rintro _ ⟨α, hα, rfl⟩
   exact slW_smul hα
 
@@ -130,11 +130,6 @@ theorem commute_rankOneGroupOne_slSubB
   exact (commute_of_mem_rootSpan (S := slSetA) (T := slSetB)
     (fun α hα β hβ s t => commute_pinnedX_slRoots h2 hα hβ s t)
     (rankOneGroupOne_le_rootSpan hK hx) (slSubB_le_rootSpan hK hy)).eq
-
-theorem rankOneGroupOne_le_reeGamma'
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) : rankOneGroupOne K a ≤ F4.reeGamma K a := by
-  rw [rankOneGroupOne_eq_range hK, largeReeA1Hom_range hK, largeReeA1M]
-  exact sup_le (fun g hg => (Subgroup.mem_inf.1 hg).2) (fun g hg => (Subgroup.mem_inf.1 hg).2)
 
 theorem slSubB_le_reeGamma
     (hK : Nat.card K = 2 ^ (2 * a + 1)) : slSubB K a ≤ F4.reeGamma K a := by

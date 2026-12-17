@@ -14,9 +14,6 @@ namespace CFSG.Monster.B.Max2
 
 open Native Matrix CFSG.Monster.Code
 
-theorem towerCheck_eq_true : towerCheck = true :=
-  Certificates.certificate3049
-
 @[expose] def decMat (rows : Array ℕ) : Matrix (Fin 22) (Fin 22) (ZMod 2) :=
   Matrix.of fun i j => bvec 22 rows[(i : ℕ)]! j
 
@@ -80,7 +77,7 @@ theorem bvec_injective22 {a b : ℕ} (ha : a < 2 ^ 22) (hb : b < 2 ^ 22) (h : bv
 
 theorem tower_parts :
     sizesOK = true ∧ gensOK = true ∧ nodesOK = true ∧ levelsOK = true ∧ shapeOK = true := by
-  have h := towerCheck_eq_true
+  have h := CertificateChecks.Batch3049.towerCheck_eq_true_0
   simp only [towerCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩

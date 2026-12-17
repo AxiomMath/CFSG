@@ -6,8 +6,7 @@ public meta import CFSG.Sporadic.Schreier.Co1ElemThreeData
 public import CFSG.Sporadic.Schreier.Co1TernaryCodeInputs
 public import Certificates.Certificate2149
 public import Certificates.Certificate2133
-public import Certificates.Certificate2150
-public import Certificates.Certificate3024
+import Certificates.Kernel.SporSch.Co1.Tern
 
 public section
 
@@ -103,16 +102,6 @@ theorem mem_T_iff_orthogonal (v : Fin 12 → ZMod 3) : v ∈ T ↔ ∀ w ∈ T, 
     simp only [vecMul_add, vecMul_one, ← vecMul_vecMul, h0, zero_vecMul, add_zero] at this
     exact this
 
-theorem weight_check : ∀ n < 13,
-    (Finset.univ.filter fun b : Fin 6 → ZMod 3 => (tsupp (b ᵥ* R)).card = n).card =
-      weightCount n :=
-  Certificates.certificate2149.1
-
-theorem support_check : sixSupports.card = 132 ∧
-    ∀ F ∈ (Finset.univ : Finset (Fin 12)).powersetCard 5,
-      (sixSupports.filter fun s => F ⊆ s).card = 1 :=
-  Certificates.certificate2149.2
-
 theorem card_subtype_T (p : (Fin 12 → ZMod 3) → Prop) [DecidablePred p] :
     Nat.card {v : T // p v} =
       (Finset.univ.filter fun b : Fin 6 → ZMod 3 => p (b ᵥ* R)).card := by
@@ -122,7 +111,7 @@ theorem card_subtype_T (p : (Fin 12 → ZMod 3) → Prop) [DecidablePred p] :
 theorem card_weight (n : ℕ) : Nat.card {v : T // (tsupp v).card = n} = weightCount n := by
   rw [card_subtype_T (fun v => (tsupp v).card = n)]
   by_cases hn : n < 13
-  · exact weight_check n hn
+  · exact CertificateChecks.KernelSporSch.Co1Tern.weights n hn
   · have h1 : weightCount n = 0 := by
       unfold weightCount
       split_ifs <;> omega
@@ -148,11 +137,11 @@ theorem ncard_sixSupports :
     ext s
     exact mem_sixSupports s
   rw [this, Set.ncard_coe_finset]
-  exact support_check.1
+  exact CertificateChecks.KernelSporSch.Co1Tern.supports.1
 
 theorem existsUnique_sixSupport (F : Finset (Fin 12)) (hF : F.card = 5) :
     ∃! s : Finset (Fin 12), (∃ v ∈ T, s = tsupp v ∧ s.card = 6) ∧ F ⊆ s := by
-  have h := support_check.2 F (Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hF⟩)
+  have h := CertificateChecks.KernelSporSch.Co1Tern.supports.2 F (Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, hF⟩)
   obtain ⟨s, hs⟩ := Finset.card_eq_one.mp h
   have hs' : s ∈ sixSupports.filter fun s => F ⊆ s := by
     rw [hs]

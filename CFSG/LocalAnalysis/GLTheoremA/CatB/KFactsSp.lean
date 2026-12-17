@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.KFactsAbs
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.YS09StdSubFSp6
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVSp82
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -30,12 +34,12 @@ theorem lieIndex_isSp8two {S : Type} [Group S] (h : catalogIs S S8.L84.isSp82) :
 theorem bridge_sp8two {S : Type} [Group S] (h : catalogIs S S8.L84.isSp82) :
     Nonempty (S ≃* StatedSp 4 (ZMod 2)) := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isSp8two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
   rcases CFSG.Models.lieModel_B 4 q hv e with hm | hm
   · rw [h1, h2] at hm
     obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
-    obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (K := K) (by rw [hK]; norm_num)
+    obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (F := K) (by rw [hK]; norm_num)
     exact ⟨e'.trans (statedProjEquivZMod2 φ
       (CFSG.Adapters.RankTwoModelTransports.glCongr_statedSp φ 4))⟩
   · rw [h1, h2] at hm
@@ -45,7 +49,7 @@ theorem nonempty_sp82_equiv :
     Nonempty (StatedSp 4 (ZMod 2) ≃* CFSG.PGLModel.projSp 4 (GaloisField 2 1)) := by
   have : Nat.card (GaloisField 2 1) = 2 := by
     rw [GaloisField.card 2 1 one_ne_zero]; norm_num
-  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (K := GaloisField 2 1) this
+  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two (F := GaloisField 2 1) this
   exact ⟨(statedProjEquivZMod2 φ
     (CFSG.Adapters.RankTwoModelTransports.glCongr_statedSp φ 4)).symm.trans
     (CFSG.RankThree.PartTwo.Sec4.projSpEquivStatedProj 4 (GaloisField 2 1)).symm⟩
@@ -62,10 +66,6 @@ theorem outer_sp82 : ¬ 3 ∣ Nat.card (Outer (StatedSp 4 (ZMod 2))) := by
 
 @[expose] def blk (v : Fin 4 → ZMod 3) : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) (ZMod 2) :=
   pb fun i => Pm (v i)
-
-theorem vec4_eq (v : Fin 4 → ZMod 3) : v = ![v 0, v 1, v 2, v 3] := by
-  funext i
-  fin_cases i <;> rfl
 
 theorem blk_eq (v : Fin 4 → ZMod 3) : blk v = pb ![Pm (v 0), Pm (v 1), Pm (v 2), Pm (v 3)] := by
   unfold blk

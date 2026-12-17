@@ -2,14 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreInsideE6
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreInsideWit
-public import Certificates.Certificate712574
-public import Certificates.Certificate712575
-import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusInsideCode
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreInside
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcTwE6InnerTorus
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusInsideCodeBase
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusInsideImg
 import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusInsideList
+import Certificates.Kernel.ExcIns.Census
 
 public section
 
@@ -30,10 +28,10 @@ theorem excCoreInside_E6_of_census {m : Fin 6} (hm : m = 2 ∨ m = 3)
     · rcases hm with rfl | rfl <;> simp at h5
 
 theorem excCoreInside_E6_two : ExcCoreInside 2 .E6 :=
-  excCoreInside_E6_of_census (Or.inl rfl) ExcRaw.insideCensus_E6_two
+  excCoreInside_E6_of_census (Or.inl rfl) ExcInsK.insideCensus2
 
 theorem excCoreInside_E6_three : ExcCoreInside 3 .E6 :=
-  excCoreInside_E6_of_census (Or.inr rfl) ExcRaw.insideCensus_E6_three
+  excCoreInside_E6_of_census (Or.inr rfl) ExcInsK.insideCensus3
 
 end CFSG.StandardType.GGQ2Frame.ExcPlacement
 

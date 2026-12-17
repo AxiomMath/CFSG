@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.Reduce
 public import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviMain
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -48,10 +50,10 @@ theorem not_27_dvd_card_mulAut_of_parab
     (hidx : ¬ 3 ∣ J.index) : ¬ 27 ∣ Nat.card (MulAut W) := by
   intro h27
   have : Group.IsPerfect W := ⟨hW.1⟩
-  have hX0 := center_centerQuotient_eq_bot hW
+  have hX0 := GLTheoremA.Y10F.center_centerQuot_eq_bot hW
   have h27X : 27 ∣ Nat.card (MulAut (W ⧸ Subgroup.center W)) :=
     h27.trans (card_mulAut_dvd_of_perfect W)
-  obtain ⟨S, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨S, rfl⟩ := Quasithin.wj_sylow_of_top hT
   have hψ : Function.Surjective (QuotientGroup.mk' (Subgroup.center W)) :=
     QuotientGroup.mk'_surjective _
   have hker : (QuotientGroup.mk' (Subgroup.center W)).ker ≤ Subgroup.center W :=
@@ -91,15 +93,15 @@ theorem not_27_dvd_card_mulAut_of_parab
         obtain ⟨dd, hv⟩ := d
         simp only at hd'
         subst hd'
-        obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-        have hc := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+        obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+        have hc := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
         rw [hp, hf] at hc
         exact not_27_dvd_card_mulAut_of_model_psl_seven hX0 hc h27X
       ·
         obtain ⟨dd, hv⟩ := d
         simp only at hd'
         subst hd'
-        obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq
+        obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
         have hc := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
         rw [hp, hf] at hc
         have hNF := nineFreeOver_catalog_psu_three_three hq rfl e

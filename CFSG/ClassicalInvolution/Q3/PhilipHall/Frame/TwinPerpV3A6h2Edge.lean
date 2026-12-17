@@ -34,7 +34,7 @@ theorem edge_corr₂ (hS : AE6Shape K M L L₂ L₃ V) (hkl : k ≠ l)
     ∀ J' ∈ ae6ConjIn (ae6ModelE k l) ae6ModelK, ∃ J ∈ ae6ConjIn (V k ⊓ V l) K, Corr ψ J J' := by
   rintro _ ⟨e', he', rfl⟩
   have hJ'V : conjSub e' ae6ModelK ∈ ae6ConjIn (ae6ModelV k) ae6ModelK := ⟨e', he'.1, rfl⟩
-  have hJ'E : conjSub e' ae6ModelK ≤ ae6ModelE k l := conjSub_le_of_mem he' (ae6ModelK_le_E k l)
+  have hJ'E : conjSub e' ae6ModelK ≤ ae6ModelE k l := A6h1.conjSub_le_of_mem he' (ae6ModelK_le_E k l)
   obtain ⟨J, hJ, hcJ⟩ := hc.2 _ hJ'V
   refine ⟨J, ?_, hcJ⟩
   rw [← shape_members hS hkl]
@@ -62,7 +62,7 @@ theorem edge_corr₁ (hS : AE6Shape K M L L₂ L₃ V) (hkl : k ≠ l)
   rw [← hconj] at hc₂
   have heq : J' = conjSub ((ψ ⟨e * e₀⁻¹, hx.1⟩ : ↥(ae6ModelV k)) : AE6Om) ae6ModelK :=
     Corr.unique hcJ' hc₂ (le_of_mem_conjIn_model hJ'M)
-      (conjSub_le_of_mem (ψ ⟨e * e₀⁻¹, hx.1⟩).2 (ae6ModelK_le k))
+      (A6h1.conjSub_le_of_mem (ψ ⟨e * e₀⁻¹, hx.1⟩).2 (ae6ModelK_le k))
   refine ⟨J', ?_, hcJ'⟩
   rw [heq]
   exact ⟨_, ⟨(ψ ⟨e * e₀⁻¹, hx.1⟩).2, (he ⟨e * e₀⁻¹, hx.1⟩).1 hx.2⟩, rfl⟩

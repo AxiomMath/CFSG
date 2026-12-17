@@ -220,7 +220,7 @@ theorem card_centralizer_mul_card_Z_dvd (hq : Nat.card F % 4 = 1)
     Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hZodd)
       (even_iff_two_dvd.mpr h))
   apply dvd_of_dvd_two_mul h2M
-  rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hZ2, add_zero]
+  rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hZ2, add_zero]
   exact ((two_part_card_centralizer φ hZ hZodd h2 hinv hJ hQ1 hQp).1).trans
     (dvd_mul_left _ _)
 

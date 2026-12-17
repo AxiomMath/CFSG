@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGDefs
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.AutSix
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 
 public section
 
@@ -30,11 +31,6 @@ theorem card_mulAut_alternatingGroup_six_dvd_two_mul :
   · exact ⟨2, by rw [hk]; decide⟩
   · exact ⟨1, by rw [hk]; decide⟩
 
-theorem card_mulAut_alternatingGroup_eq_factorial (n : ℕ) (hn : 5 ≤ n) (hn6 : n ≠ 6) :
-    Nat.card (MulAut (alternatingGroup (Fin n))) = n.factorial := by
-  have hbij := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj n hn hn6
-  rw [← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_perm, Nat.card_fin]
-
 theorem kFactAutAltOrder_holds : KFactAutAltOrder := by
   intro K _ _ n hn ⟨e⟩
   have hc : Nat.card (MulAut K) = Nat.card (MulAut (alternatingGroup (Fin n))) :=
@@ -43,7 +39,7 @@ theorem kFactAutAltOrder_holds : KFactAutAltOrder := by
   by_cases h6 : n = 6
   · subst h6
     exact card_mulAut_alternatingGroup_six_dvd_two_mul
-  · rw [card_mulAut_alternatingGroup_eq_factorial n hn h6]
+  · rw [OddStandard.AltStdSec.SwapPartner.card_mulAut_alternatingGroup n hn h6]
     exact Dvd.intro_left 2 rfl
 
 theorem eq_alternatingGroup_or_top_of_le {n : ℕ} (hn : 2 ≤ n) {H : Subgroup (Perm (Fin n))}

@@ -25,10 +25,6 @@ open CFSG.Open
 
 variable {G : Type} [Group G]
 
-theorem oTwoUpper_oTwoUpper (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun x hx => ?_)
-  exact mem_oTwoUpper_of_odd (Subgroup.subset_closure hx) hx.2
-
 structure Hyp1281Two (G : Type) [Group G] [Finite G] (T M L : Subgroup G) : Prop where
   simple : IsSimpleGroup G
   nonabelian : ∃ a b : G, a * b ≠ b * a
@@ -58,7 +54,7 @@ theorem le_normalizer_yOfL22 (T M : Subgroup G) :
   (le_normalizer_conjClosure _ M).trans (normalizer_le_normalizer_oTwoUpper _)
 
 theorem oTwoUpper_yOfL22 (T M : Subgroup G) : oTwoUpper (yOfL22 T M) = yOfL22 T M :=
-  oTwoUpper_oTwoUpper _
+  S15221.oTwoUpper_idem_eq _
 
 namespace Hyp1421
 

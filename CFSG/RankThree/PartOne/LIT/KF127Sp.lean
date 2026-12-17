@@ -80,7 +80,7 @@ private theorem exists_similitude (hB : B.IsAlt) (hBnd : B.Nondegenerate)
     have h2 : B (g x) (g z) = -B (g z) (g x) := (hB.neg_eq (g z) (g x)).symm
     simp only [mul_apply_eq_comp, e, symplTransvection_apply, map_add, map_smul,
       LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, one_mul, h1, h2] at ht
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
     linear_combination ht
   exact ⟨μ, fun y z => by simpa using hμ y z⟩
 

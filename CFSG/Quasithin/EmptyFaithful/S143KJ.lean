@@ -25,7 +25,7 @@ include c
 
 theorem Counter.phiI_eq_one_iff_mem_rOf {γ : G} (hγ : γ ∈ yOfL22 T M ⊔ uOfL22 T M) :
     phiI c.h1281 ⟨γ, hγ⟩ = 1 ↔ γ ∈ rOf T M := by
-  rw [← MonoidHom.mem_ker, ker_phiI c.h1281 c.nonab c.goodElt, mem_pCore_iff,
+  rw [← MonoidHom.mem_ker, ker_phiI c.h1281 c.nonab c.goodElt, szN4_mem_pCore_iff,
     ← rOf_eq_pCoreOf_sup c]
 
 theorem Counter.yOfL22_le_rOf_sup_zpowers {x : G} (hxL : x ∈ yOfL22 T M) (hx3 : orderOf x = 3) :

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.TMemRuFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBCSylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSOutModel
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -12,12 +13,6 @@ open Subgroup CFSG.Sporadic.RuSchreier CFSG.EvenSporadicStandard.Solomon78
 
 @[expose] noncomputable def tmE : Subgroup (Equiv.Perm (Fin 4060)) :=
   ruP ⊓ centralizer ({ruA0} : Set (Equiv.Perm (Fin 4060)))
-
-theorem factorization_two_29120' : (29120 : ℕ).factorization 2 = 6 := by
-  have h : (29120 : ℕ) = 2 ^ 6 * 455 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem dvd_29120 {n : ℕ} (h64 : 64 ∣ n) (h5 : 5 ∣ n) (h7 : 7 ∣ n) (h13 : 13 ∣ n) :
     29120 ∣ n := by
@@ -80,7 +75,7 @@ theorem ruOutRowModel {D : Subgroup (Equiv.Perm (Fin 4060))}
   have hcl : Subgroup.closure {A, B} = D := Subgroup.eq_of_le_of_card_ge hle hge
   have h2D : twoAdic D = 6 := by
     unfold twoAdic
-    rw [hD, factorization_two_29120']
+    rw [hD, factorization_two_29120]
   have hS64 : Nat.card S = 2 ^ twoAdic D := by
     rw [h2D, hScard]
     norm_num

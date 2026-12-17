@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxCommute
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -116,10 +117,6 @@ private lemma closure_odd_eq_alternating_fin4 :
     rw [Set.mem_ofPred_eq, hp.orderOf]
     decide
 
-private lemma nat_card_alternatingGroup_fin4 : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 private def phiHom {Sig : Subgroup G} (φ : ↥Sig ≃* Equiv.Perm (Fin 4)) :
     Equiv.Perm (Fin 4) →* G :=
   Sig.subtype.comp φ.symm.toMonoidHom
@@ -159,7 +156,7 @@ omit [Finite G] in
 theorem card_oddOrderGrp {Sig : Subgroup G} (φ : ↥Sig ≃* Equiv.Perm (Fin 4)) :
     Nat.card (oddOrderGrp Sig) = 12 := by
   rw [oddOrderGrp_eq_map, Subgroup.card_map_of_injective (phiHom_injective φ),
-    nat_card_alternatingGroup_fin4]
+    card_alternatingGroup_four]
 
 theorem eq_oddOrderGrp_of_card {Sig A : Subgroup G} (φ : ↥Sig ≃* Equiv.Perm (Fin 4))
     (hAS : A ≤ Sig) (hA : Nat.card A = 12) : A = oddOrderGrp Sig := by

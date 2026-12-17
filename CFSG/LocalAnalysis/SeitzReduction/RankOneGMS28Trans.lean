@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.SteinbergBXGMSNormalRootDichotomy
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma314Perm
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,27 +23,10 @@ variable {D : Type*} [Group D]
 
 section Generic
 
-theorem exists_mul_of_mem_sup {W N : Subgroup D} (hWN : W ≤ normalizer (N : Set D)) {x : D}
-    (hx : x ∈ W ⊔ N) : ∃ w ∈ W, ∃ k ∈ N, w * k = x := by
-  have hx' : x ∈ ((W ⊔ N : Subgroup D) : Set D) := hx
-  rw [coe_mul_of_left_le_normalizer_right W N hWN] at hx'
-  obtain ⟨w, hw, k, hk, rfl⟩ := hx'
-  exact ⟨w, hw, k, hk, rfl⟩
-
-theorem eq_one_or_eq_of_mem_zpowers {a r : D} (ha : a * a = 1) (hr : r ∈ zpowers a) :
-    r = 1 ∨ r = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hr
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two, ha]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, zpow_add, hk, zpow_zero, one_mul, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, zpow_add, hk, zpow_one, zpow_mul, h2, one_zpow, mul_one]
-
 theorem conj_eq_of_mem_normalizer_zpowers {a l : D} (ha : a * a = 1) (ha1 : a ≠ 1)
     (hl : l ∈ normalizer ((zpowers a : Subgroup D) : Set D)) : l * a * l⁻¹ = a := by
   have hmem : l * a * l⁻¹ ∈ zpowers a := (mem_normalizer_iff.mp hl a).mp (mem_zpowers a)
-  rcases eq_one_or_eq_of_mem_zpowers ha hmem with h1 | h1
+  rcases mem_zpowers_involution ha hmem with h1 | h1
   · exfalso
     apply ha1
     calc a = l⁻¹ * (l * a * l⁻¹) * l := by group
@@ -106,14 +94,6 @@ theorem exists_odd_of_pow_conj_eq {W : Subgroup D} {g : D} {m : ℕ} (hm : Odd m
     rw [this]
     group
 
-omit [Finite D] in
-theorem exists_isSylowOf_ge {p : ℕ} [Fact p.Prime] {Q K : Subgroup D} (hQK : Q ≤ K)
-    (hQ : IsPGroup p Q) : ∃ S : Subgroup D, IsSylowOf p S K ∧ Q ≤ S := by
-  have hQ' : IsPGroup p (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨S, hS⟩ := hQ'.exists_le_sylow
-  refine ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hQK hx⟩, hS hx, rfl⟩
-
 theorem sup_eq_of_isSylowOf {S H K : Subgroup D} (hS : IsSylowOf 2 S H) (hKH : K ≤ H)
     (hHK : H ≤ normalizer (K : Set D)) (hpow : ∀ x ∈ H, ∃ k : ℕ, x ^ 2 ^ k ∈ K) :
     S ⊔ K = H := by
@@ -146,39 +126,6 @@ theorem sup_eq_of_isSylowOf {S H K : Subgroup D} (hS : IsSylowOf 2 S H) (hKH : K
   rw [hj0, pow_zero] at hj
   exact le_antisymm hSKH (Subgroup.relIndex_eq_one.mp hj)
 
-theorem IsSylowOf.exists_map_conj {p : ℕ} [Fact p.Prime] {S S' K : Subgroup D}
-    (h : IsSylowOf p S K) (h' : IsSylowOf p S' K) :
-    ∃ k ∈ K, S' = S.map (MulAut.conj k).toMonoidHom := by
-  obtain ⟨Q, rfl⟩ := h
-  obtain ⟨Q', rfl⟩ := h'
-  obtain ⟨k, hk⟩ := MulAction.exists_smul_eq K Q Q'
-  refine ⟨k, k.2, ?_⟩
-  rw [← hk]
-  ext x
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hy
-    refine ⟨K.subtype ((MulAut.conj k)⁻¹ • y), ⟨_, hy, rfl⟩, ?_⟩
-    simp [MulAut.smul_def, MulAut.conj_apply, mul_assoc]
-  · rintro ⟨_, ⟨s, hs, rfl⟩, rfl⟩
-    refine ⟨MulAut.conj k s, ?_, ?_⟩
-    · rw [Sylow.coe_subgroup_smul]
-      exact Subgroup.smul_mem_pointwise_smul _ _ _ hs
-    · simp [MulAut.conj_apply]
-
-theorem IsSylowOf.map_conj {p : ℕ} [Fact p.Prime] {S K : Subgroup D} (h : IsSylowOf p S K)
-    {g : D} (hg : g ∈ normalizer (K : Set D)) :
-    IsSylowOf p (S.map (MulAut.conj g).toMonoidHom) K := by
-  rw [isSylowOf_iff] at h ⊢
-  obtain ⟨hSK, hS, hdvd⟩ := h
-  have hKg : K.map (MulAut.conj g).toMonoidHom = K := map_conj_eq_self_iff.mpr hg
-  refine ⟨?_, hS.map _, ?_⟩
-  · rw [← hKg]
-    exact (map_conj_le_map_conj_iff g).mpr hSK
-  · rwa [← hKg, Subgroup.relIndex_map_map,
-      (MonoidHom.ker_eq_bot_iff _).mpr (MulAut.conj g).injective, sup_bot_eq, sup_bot_eq]
-
 theorem commute_of_isPGroup_of_transitive {U S : Subgroup D} {y : D}
     (hSU : S ≤ normalizer (U : Set D)) (hyU : y ∈ normalizer (U : Set D))
     (hyS : y ∈ normalizer (S : Set D))
@@ -207,7 +154,7 @@ theorem commute_of_isPGroup_of_transitive {U S : Subgroup D} {y : D}
     rw [hθa, coe_pow]
     exact hk b b.2
   have hyA : θ ⟨y, hyU⟩ ∈ normalizer (A : Set (MulAut U)) := by
-    refine SteinbergBV.mem_normalizer_of_conj_mem (fun σ hσ => ?_) (fun σ hσ => ?_)
+    refine mem_normalizer_of_both (fun σ hσ => ?_) (fun σ hσ => ?_)
     · obtain ⟨s, hsS, rfl⟩ := mem_map.mp hσ
       refine mem_map.mpr ⟨⟨y, hyU⟩ * s * ⟨y, hyU⟩⁻¹, mem_subgroupOf.mpr ?_, ?_⟩
       · exact (mem_normalizer_iff.mp hyS s).mp (mem_subgroupOf.mp hsS)
@@ -246,7 +193,7 @@ namespace Setup
 
 variable {J R X U P : Subgroup D} {n : ℕ} {t : D}
 
-theorem t_mem_V (hS : Setup J R X U P n t) : t ∈ U ⊔ R := mem_sup_right hS.mem
+theorem t_mem_V (hS : Setup J R X U P n t) : t ∈ U ⊔ R := Subgroup.mem_sup_right hS.mem
 
 theorem mul_self_t (hS : Setup J R X U P n t) : t * t = 1 := by
   rw [← sq]
@@ -264,7 +211,7 @@ theorem eq_zpowers [Finite D] (hS : Setup J R X U P n t) : R = zpowers t :=
 
 theorem eq_one_or_eq_t [Finite D] (hS : Setup J R X U P n t) {r : D} (hr : r ∈ R) : r = 1 ∨ r = t := by
   rw [hS.eq_zpowers] at hr
-  exact eq_one_or_eq_of_mem_zpowers hS.mul_self_t hr
+  exact mem_zpowers_involution hS.mul_self_t hr
 
 theorem inf_eq_bot (hS : Setup J R X U P n t) : U ⊓ R = ⊥ := by
   obtain ⟨-, -, -, -, -, -, ⟨-, -, -, -, -, hUR, -, -⟩⟩ := hS.data
@@ -284,7 +231,7 @@ theorem commute_V (hS : Setup J R X U P n t) {a b : D} (ha : a ∈ U ⊔ R) (hb 
 
 theorem mul_self_U (hS : Setup J R X U P n t) {u : D} (hu : u ∈ U) : u * u = 1 := by
   rw [← sq]
-  exact gms_sq_V hS.data u (mem_sup_left hu)
+  exact gms_sq_V hS.data u (Subgroup.mem_sup_left hu)
 
 theorem mem_or_mul_mem [Finite D] (hS : Setup J R X U P n t) {v : D} (hv : v ∈ U ⊔ R) :
     v ∈ U ∨ v * t ∈ U := by
@@ -297,7 +244,7 @@ theorem mem_or_mul_mem [Finite D] (hS : Setup J R X U P n t) {v : D} (hv : v ∈
     rwa [mul_assoc, hS.mul_self_t, mul_one]
 
 theorem mul_t_mem_V (hS : Setup J R X U P n t) {u : D} (hu : u ∈ U) : u * t ∈ U ⊔ R :=
-  mul_mem (mem_sup_left hu) hS.t_mem_V
+  mul_mem (Subgroup.mem_sup_left hu) hS.t_mem_V
 
 theorem mul_t_notMem_U (hS : Setup J R X U P n t) {u : D} (hu : u ∈ U) : u * t ∉ U := by
   intro hut
@@ -346,7 +293,7 @@ theorem conj_eq_of_action_eq_one [Finite D] (hS : Setup J R X U P n t)
   have hfix : ∀ Q (hQ : Q ∈ gmsRootConjugates (U ⊔ R) R),
       (l : D) ∈ normalizer (Q : Set D) := by
     intro Q hQ
-    rw [← map_conj_eq_self_iff]
+    rw [← ClassicalInvolution.map_conj_eq_iff_mem_normalizer]
     have h1 := congrArg Subtype.val (Equiv.ext_iff.mp hl ⟨Q, hQ⟩)
     rw [gmsRootConjugateAction_apply] at h1
     exact h1
@@ -404,7 +351,7 @@ theorem comm_mul [Finite D] (hS : Setup J R X U P n t) {σ τ : D}
   have e1 : σ * τ * t * (σ * τ)⁻¹ * t =
       σ * (τ * t * τ⁻¹ * t) * σ⁻¹ * (σ * (t * t)⁻¹ * σ⁻¹) * (σ * t * σ⁻¹ * t) := by group
   rw [e1, hS.mul_self_t, inv_one, mul_one, mul_inv_cancel, mul_one, ← hσc, mul_inv_cancel_right]
-  exact hS.commute_V (mem_sup_left hc) (mem_sup_left hc')
+  exact hS.commute_V (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_left hc')
 
 theorem comm_eq_one_iff (hS : Setup J R X U P n t) {τ : D} :
     τ * t * τ⁻¹ * t = 1 ↔ τ * t = t * τ := by
@@ -435,13 +382,13 @@ theorem inf_centralizer_U (hS : Setup J R X U P n t) : P ⊓ centralizer (U : Se
 theorem V_le_tr (hS : Setup J R X U P n t) :
     U ⊔ R ≤ normalizer ((U ⊔ R : Subgroup D) : Set D) ⊓ centralizer (U : Set D) :=
   le_inf le_normalizer fun _ hv => mem_centralizer_iff.mpr fun _ hu =>
-    hS.commute_V (mem_sup_left hu) hv
+    hS.commute_V (Subgroup.mem_sup_left hu) hv
 
 theorem normalizer_V_le_normalizer_tr [Finite D] (hS : Setup J R X U P n t) :
     normalizer ((U ⊔ R : Subgroup D) : Set D) ≤
       normalizer (((normalizer ((U ⊔ R : Subgroup D) : Set D) ⊓ centralizer (U : Set D) :
         Subgroup D)) : Set D) := fun g hg =>
-  SteinbergBV.mem_normalizer_of_conj_mem (fun _ hτ => hS.conj_mem_tr hg hτ) fun _ hτ => by
+  mem_normalizer_of_both (fun _ hτ => hS.conj_mem_tr hg hτ) fun _ hτ => by
     simpa using hS.conj_mem_tr (inv_mem hg) hτ
 
 theorem exists_tr_conj_eq [Finite D] (hS : Setup J R X U P n t)
@@ -483,7 +430,7 @@ theorem exists_tr_conj_eq [Finite D] (hS : Setup J R X U P n t)
     rw [map_mul, map_mul, map_inv]
     exact h1
   have hyS : (g₀ : D) ∈ normalizer (S : Set D) := by
-    refine SteinbergBV.mem_normalizer_of_conj_mem (fun s hs => ?_) (fun s hs => ?_)
+    refine mem_normalizer_of_both (fun s hs => ?_) (fun s hs => ?_)
     · obtain ⟨hsV, hsE⟩ := (hSmem s).mp hs
       refine (hSmem _).mpr ⟨mul_mem (mul_mem hg₀V hsV) (inv_mem hg₀V), ?_⟩
       exact hconjE ⟨s, hsV⟩ ⟨g₀, hg₀V⟩ hsE
@@ -513,7 +460,7 @@ theorem exists_tr_conj_eq [Finite D] (hS : Setup J R X U P n t)
     have h1 : gmsRootConjugateAction (U ⊔ R) R (⟨s, hsV⟩ ^ 2) = 1 := by
       rw [map_pow]
       exact hE2 _ hsE
-    have h3 := hS.conj_eq_of_action_eq_one (⟨s, hsV⟩ ^ 2) h1 a (mem_sup_left ha)
+    have h3 := hS.conj_eq_of_action_eq_one (⟨s, hsV⟩ ^ 2) h1 a (Subgroup.mem_sup_left ha)
     simpa using h3
   have hU2 : 2 ∣ Nat.card U := by
     rw [hUcard]
@@ -536,7 +483,7 @@ theorem exists_tr_conj_eq [Finite D] (hS : Setup J R X U P n t)
     have hmem : (l : D) * t * (l : D)⁻¹ ∈ zpowers (u * t) := by
       rw [← hlR]
       exact ⟨t, hS.mem, by simp [MulAut.conj_apply]⟩
-    rcases eq_one_or_eq_of_mem_zpowers (hS.mul_t_mul_self hu) hmem with h1 | h1
+    rcases mem_zpowers_involution (hS.mul_t_mul_self hu) hmem with h1 | h1
     · exfalso
       apply hS.ne_one
       calc t = (l : D)⁻¹ * ((l : D) * t * (l : D)⁻¹) * (l : D) := by group
@@ -633,7 +580,7 @@ theorem Setup.exists_isV₁ [Finite D] (hS : Setup J R X U P n t) : ∃ V₁, Is
   have hPV := hS.P_le_normalizer_V
   have hTrN := hS.normalizer_V_le_normalizer_tr
   have hMN : Tr ⊔ P ≤ normalizer (Tr : Set D) := sup_le (inf_le_left.trans hTrN) (hPV.trans hTrN)
-  obtain ⟨S₁, hS₁, hPS₁⟩ := exists_isSylowOf_ge (le_sup_right : P ≤ Tr ⊔ P)
+  obtain ⟨S₁, hS₁, hPS₁⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge (le_sup_right : P ≤ Tr ⊔ P)
     (gms_isPGroup_P hS.data)
   have hV₁ := hS₁.inf_of_le_normalizer (le_sup_left : Tr ≤ Tr ⊔ P) hMN
   refine ⟨S₁ ⊓ Tr, ⟨hV₁, le_inf (hS.V_le_P.trans hPS₁) hS.V_le_tr, fun p hp => ?_⟩⟩
@@ -685,7 +632,7 @@ theorem mem_V_of_commute [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J R 
   have hp := (gms_isPGroup_P hS.data).to_sup_of_normal_right' hWp hPW
   have heq := hS.isSylowOf_P.eq_of_le (le_sup_left : P ≤ P ⊔ W)
     (sup_le hPN inf_le_right) hp
-  have hxP : x ∈ P := heq ▸ (mem_sup_right (mem_inf.mpr ⟨hx, hxR⟩) : x ∈ P ⊔ W)
+  have hxP : x ∈ P := heq ▸ (Subgroup.mem_sup_right (mem_inf.mpr ⟨hx, hxR⟩) : x ∈ P ⊔ W)
   rw [← hS.inf_centralizer_U]
   exact mem_inf.mpr ⟨hxP, (mem_inf.mp (hV₁.le_tr hx)).2⟩
 
@@ -719,7 +666,7 @@ theorem exists_conj_eq [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J R X 
     rw [h1, h2, hKcomm k hk, mul_one, ← h3]
   have hTrK : normalizer ((U ⊔ R : Subgroup D) : Set D) ⊓ centralizer (U : Set D) ≤
       normalizer (K : Set D) := fun τ hτ =>
-    SteinbergBV.mem_normalizer_of_conj_mem (hconjK τ hτ) fun k hk => by
+    mem_normalizer_of_both (hconjK τ hτ) fun k hk => by
       simpa using hconjK τ⁻¹ (inv_mem hτ) k hk
   have hpow : ∀ τ ∈ normalizer ((U ⊔ R : Subgroup D) : Set D) ⊓ centralizer (U : Set D),
       ∃ k : ℕ, τ ^ 2 ^ k ∈ K := by
@@ -733,7 +680,7 @@ theorem exists_conj_eq [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J R X 
   have hτ' : τ ∈ V₁ ⊔ K := by
     rw [hsup]
     exact hτ
-  obtain ⟨x, hx, k, hk, hxk⟩ := exists_mul_of_mem_sup (hV₁.sylow.le.trans hTrK) hτ'
+  obtain ⟨x, hx, k, hk, hxk⟩ := gmh_exists_mul_of_mem_sup (hV₁.sylow.le.trans hTrK) hτ'
   refine ⟨x, hx, ?_⟩
   have hkt : k * t * k⁻¹ = t := by
     have h1 := hKcomm k hk
@@ -753,7 +700,7 @@ theorem isSylowOf_sup [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J R X U
     sup_le hV₁.le_normalizer_V hS.P_le_normalizer_V
   have hp : IsPGroup 2 (V₁ ⊔ P : Subgroup D) :=
     hV₁.isPGroup.to_sup_of_normal_left' (gms_isPGroup_P hS.data) hV₁.le_normalizer
-  obtain ⟨S, hS', hVS⟩ := exists_isSylowOf_ge hle hp
+  obtain ⟨S, hS', hVS⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge hle hp
   have hSle : S ≤ V₁ ⊔ P := by
     intro s hs
     have hsV : s ∈ normalizer ((U ⊔ R : Subgroup D) : Set D) := hS'.le hs
@@ -770,14 +717,14 @@ theorem isSylowOf_sup [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J R X U
       calc x⁻¹ * s * t = x⁻¹ * (s * t * s⁻¹) * s := by group
         _ = x⁻¹ * (x * t * x⁻¹) * s := by rw [h1]
         _ = t * (x⁻¹ * s) := by group
-    have hxsS : x⁻¹ * s ∈ S := mul_mem (inv_mem (hVS (mem_sup_left hx))) hs
+    have hxsS : x⁻¹ * s ∈ S := mul_mem (inv_mem (hVS (Subgroup.mem_sup_left hx))) hs
     have hW : IsPGroup 2 (S ⊓ normalizer (R : Set D) : Subgroup D) := hS'.isPGroup.to_le inf_le_left
     have heq := hS.isSylowOf_P.eq_of_le (le_inf ((le_sup_right : P ≤ V₁ ⊔ P).trans hVS) hPN)
       inf_le_right hW
     have hxsP : x⁻¹ * s ∈ P := heq ▸ mem_inf.mpr ⟨hxsS, hxs⟩
     have e : s = x * (x⁻¹ * s) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hx) (mem_sup_right hxsP)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hxsP)
   rwa [le_antisymm hSle hVS] at hS'
 
 theorem exists_torus [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J R X U P n t)
@@ -797,9 +744,9 @@ theorem exists_torus [Finite D] (hV₁ : IsV₁ U R P V₁) (hS : Setup J R X U 
   have hyt : y * t = t * y := (mem_centralizer_iff.mp (hXC (mem_inf.mp hyX).1) t hS.mem).symm
   have hyU : y ∈ normalizer (U : Set D) := (mem_inf.mp hyX).2
   have hyTr : y ∈ normalizer (Tr : Set D) := hS.normalizer_V_le_normalizer_tr hyV
-  obtain ⟨k, hk, hkV₁⟩ := IsSylowOf.exists_map_conj hV₁.sylow (IsSylowOf.map_conj hV₁.sylow hyTr)
+  obtain ⟨k, hk, hkV₁⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hV₁.sylow (ABGTheoremB.isSylowOf_map_conj' hV₁.sylow hyTr)
   have hkyN : k⁻¹ * y ∈ normalizer (V₁ : Set D) := by
-    rw [← map_conj_eq_self_iff, map_conj_mul, hkV₁, ← map_conj_mul, inv_mul_cancel, map_conj_one]
+    rw [← ClassicalInvolution.map_conj_eq_iff_mem_normalizer, map_conj_mul_eq, hkV₁, ← map_conj_mul_eq, inv_mul_cancel, map_conj_one']
   have hc := hS.comm_mem (inv_mem hk)
   obtain ⟨x, hx, hxt⟩ := htr _ hc
   set m := x⁻¹ * k⁻¹ * y with hm

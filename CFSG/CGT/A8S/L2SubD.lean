@@ -1,27 +1,13 @@
 module
 
 public import CFSG.CGT.A8S.L2Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.CGT.A8S.L2
 
 open CFSG.CosetTable CFSG.CGT.A8S.N0
-
-theorem mem_normalizer_of_conj_mem {H : Type*} [Group H] [Finite H] {K : Subgroup H} {x : H}
-    (h : ∀ b ∈ K, x * b * x⁻¹ ∈ K) : x ∈ Subgroup.normalizer (K : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨h b, fun hb => ?_⟩
-  let F : K → K := fun c => ⟨x * c * x⁻¹, h c c.2⟩
-  have hF : Function.Injective F := fun c c' e => Subtype.ext (by
-    have e' : x * (c : H) * x⁻¹ = x * c' * x⁻¹ := congrArg Subtype.val e
-    simpa using e')
-  obtain ⟨c, hc⟩ := Finite.injective_iff_surjective.1 hF ⟨_, hb⟩
-  have e : x * (c : H) * x⁻¹ = x * b * x⁻¹ := congrArg Subtype.val hc
-  have e' : (c : H) = b := by simpa using e
-  rw [← e']
-  exact c.2
 
 abbrev D0 : Subgroup (PG 5 relsN0A8) := Subgroup.normalizer (B0 : Set (PG 5 relsN0A8))
 
@@ -39,8 +25,8 @@ theorem normB0c_of_mem {x : PG 5 relsN0A8} (hx : x ∈ D0) :
 
 theorem mem_D0_of_normB0c {x : PG 5 relsN0A8}
     (h : normB0c (avc x) = true) : x ∈ D0 := by
-  have := finite_pg_relsN0A8
-  refine mem_normalizer_of_conj_mem fun b hb => ?_
+  have := CFSG.CGT.A8S.n0Model_finitePG
+  refine mem_normalizer_of_forall fun b hb => ?_
   simp only [normB0c, List.all_eq_true, List.any_eq_true, Nat.beq_eq] at h
   obtain ⟨s', hs', he⟩ := h _ ((mem_B0_iff b).1 hb)
   obtain ⟨z, hz, rfl⟩ := exists_mem_B0 hs'

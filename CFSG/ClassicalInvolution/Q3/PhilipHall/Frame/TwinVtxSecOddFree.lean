@@ -73,7 +73,7 @@ theorem atMostOne_quot_of_subnormal {H : Subgroup G} (hH : IsSubnormal H ⊤) {�
   set x : ↥H ⧸ M := QuotientGroup.mk' M ⟨τ, hτ⟩ with hx
   have hχx : χ x = QuotientGroup.mk' N τ := hχmk ⟨τ, hτ⟩
   have hHm : H.IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hH
+    IsSubnormal.mathlib hH
       Subgroup.IsSubnormal.top
   have hRm : χ.range.IsSubnormal := by
     rw [hχR]

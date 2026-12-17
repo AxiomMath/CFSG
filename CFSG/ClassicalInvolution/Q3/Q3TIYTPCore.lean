@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3TY11
 public import CFSG.ClassicalInvolution.RouteD.TWZLayer
 public import CFSG.ClassicalInvolution.Q3.Q3OFStmt
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutNorm
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -50,10 +52,6 @@ end Odd
 
 section Member
 
-theorem sl2Three_eq_neg_one_of_sq_eq_one :
-    ∀ s : SL(2, ZMod 3), s * s = 1 → s ≠ 1 → s = -1 := by
-  decide +kernel
-
 theorem equiv_mk_involution_eq_neg_one {N : Subgroup G} {z : G} (hN : IsClassicalMember3 N z)
     (e : N ⧸ classicalInvolutionOddCore N ≃* SL(2, ZMod 3)) :
     e (QuotientGroup.mk (⟨z, hN.mem⟩ : N)) = -1 := by
@@ -68,7 +66,7 @@ theorem equiv_mk_involution_eq_neg_one {N : Subgroup G} {z : G} (hN : IsClassica
   have hne : e (QuotientGroup.mk (⟨z, hN.mem⟩ : N)) ≠ 1 := fun h => by
     rw [h, orderOf_one] at h2
     omega
-  exact sl2Three_eq_neg_one_of_sq_eq_one _ hsq hne
+  exact vc_sl3_invol _ hsq hne
 
 theorem centralizes_of_comm_order_four {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω)
     {N : Subgroup G} (hN : N ∈ centralizingMembers Ω {z})
@@ -156,7 +154,7 @@ theorem hz2 : z * z = 1 := h.setup.cls.isCentralInvolution.sq
 theorem hKT : Commutes K T := h.twin.comm_K T h.twin.mem h.twin.ne
 
 theorem hKz : K ∈ centralizingMembers (conjClass3 K) {z} :=
-  ⟨h.hKΩ, isSubnormal_le h.setup.cls.subnormal⟩
+  ⟨h.hKΩ, IsSubnormal.le h.setup.cls.subnormal⟩
 
 theorem hTz : T ∈ centralizingMembers (conjClass3 K) {z} := h.twin.mem
 
@@ -170,7 +168,7 @@ theorem hO : LocalOddCentralizer3 (conjClass3 K) :=
   localOddCentralizer3_of_lieSystem lieSystemOddCentralizer3_proved h.setup.ih
 
 theorem hnc {b : G} (hb : b ≠ 1) : b ∉ Subgroup.center G := fun hbc =>
-  Balance.not_subset_center_of_ne_one (routeD3_nonabelian h.setup) hb
+  not_subset_center_of_ne_one (routeD3_nonabelian h.setup) hb
     (Set.singleton_subset_iff.mpr hbc)
 
 theorem oddCore_z : involutionOddCore z = ⊥ :=
@@ -192,7 +190,7 @@ theorem u_order (e : TwinElt K T z) : orderOf e.u = 2 :=
   Q3TY.twinElt_orderOf_u3 e h.setup.cls (h.hex K h.hKΩ) h.hKT
 
 theorem z_comm_u (e : TwinElt K T z) : z * e.u = e.u * z :=
-  (e.u_comm_z (isSubnormal_le h.setup.cls.subnormal) (isSubnormal_le h.clsT.subnormal)).symm
+  (e.u_comm_z (IsSubnormal.le h.setup.cls.subnormal) (IsSubnormal.le h.clsT.subnormal)).symm
 
 theorem a_comm_u (e : TwinElt K T z) : e.a * e.u = e.u * e.a := by
   have hc : e.a * e.a' = e.a' * e.a := h.hKT _ e.mem_a _ e.mem_a'
@@ -381,7 +379,7 @@ theorem oddCore_inf_centralizer_t_eq_bot (e : TwinElt K T z)
 theorem inv_t (e : TwinElt K T z) (hJ : J ∈ centralizingMembers (conjClass3 K)
     {z}) (hJK : J ≠ K) (hJT : J ≠ T) (clsJ : IsClassicalMember3 J t) :
     ∀ x ∈ involutionOddCore e.u, t * x * t⁻¹ = x⁻¹ := by
-  have ht2 : t * t = 1 := Q3NT.mul_self_eq_one_of_orderOf_eq_two clsJ.orderOf_eq_two
+  have ht2 : t * t = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf clsJ.orderOf_eq_two
   refine inv_of_fixedPointFree (P := involutionOddCore e.u) ht2 ?_ ?_
   · intro x hx
     exact conj_mem_oddCoreIn (X := Subgroup.centralizer ({e.u} : Set G))
@@ -459,7 +457,7 @@ theorem oddCore_eq_bot (e : TwinElt K T z) (hJ : J ∈ centralizingMembers (conj
     (hα : alphaCore (Subgroup.closure ({z, t} : Set G)) = ⊥) : involutionOddCore e.u = ⊥ := by
   rw [eq_bot_iff]
   intro r hr
-  have ht2 : t * t = 1 := Q3NT.mul_self_eq_one_of_orderOf_eq_two clsJ.orderOf_eq_two
+  have ht2 : t * t = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf clsJ.orderOf_eq_two
   have htz' : t * z = z * t := h.t_comm_z hJ clsJ
   have hα' : alphaCore (Subgroup.closure ({t, z} : Set G)) = ⊥ := by
     rwa [Set.pair_comm]

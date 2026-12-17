@@ -16,7 +16,7 @@ theorem exists_orderOf_nine_alternatingGroup_nine :
     norm_num
   refine ⟨⟨finRotate 9, hmem⟩, ?_⟩
   rw [Subgroup.orderOf_mk, (isCycle_finRotate_of_le (by norm_num)).orderOf,
-    support_finRotate_of_le (by norm_num), Finset.card_univ, Fintype.card_fin]
+    supportFinset_finRotate_of_le (by norm_num), Finset.card_univ, Fintype.card_fin]
 
 theorem card_alternatingGroup_nine_dvd_card {Y : Type} [Group Y] [Finite Y] {I : Subgroup Y}
     (f : ↥I →* alternatingGroup (Fin 9)) (hf : Function.Surjective f) : 181440 ∣ Nat.card Y := by

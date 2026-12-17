@@ -94,7 +94,7 @@ theorem dMinDeg_lower_bounds {L : Type} [Group L] [Finite L] {n : ℕ} :
       exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right hp4 ((2 ^ n) ^ 2 - 1)) (2 ^ (n * 4))
     exact le_dMinDeg_of_ppd hs hp' (by omega) hdvd
   · intro hG2 hn1
-    have hs : IsSimpleGroup L := uc22p22r_lieModel_isSimple_G2 hG2
+    have hs : IsSimpleGroup L := EvenBN.G2.isSimpleGroup_of_lieModel_G2 hG2
     have hcard : Nat.card L = CFSG.Open.ordG2 (2 ^ n) := by
       have hce := hG2.chevalleyExceptionalModel (t := .G2) (by decide)
       simpa using CFSG.Timmesfeld.card_chevalleyExceptionalModel_two hce

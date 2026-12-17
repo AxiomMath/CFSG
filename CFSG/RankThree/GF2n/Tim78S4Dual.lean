@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Index
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.GroupTheory.FiniteAbelian.Duality
 import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,23 +79,7 @@ private theorem sgn_mul_self (Hh : Subgroup G) (u : G) : sgn Hh u * sgn Hh u = 1
   unfold sgn
   split_ifs <;> simp
 
-private theorem commutator_mul_left (y x p : G) :
-    ⁅y * x, p⁆ = y * ⁅x, p⁆ * y⁻¹ * ⁅y, p⁆ := by
-  simp only [commutatorElement_def]; group
-
-private theorem commutator_mul_right (y p p' : G) :
-    ⁅y, p * p'⁆ = ⁅y, p⁆ * (p * ⁅y, p'⁆ * p⁻¹) := by
-  simp only [commutatorElement_def]; group
-
 variable [Finite G]
-
-private theorem index_subgroupOf_eq_two {B Hh : Subgroup G} (hHB : Hh ≤ B)
-    (hH2 : Nat.card Hh * 2 = Nat.card B) : (Hh.subgroupOf B).index = 2 := by
-  have h1 := Subgroup.card_mul_index (Hh.subgroupOf B)
-  have h2 : Nat.card (Hh.subgroupOf B) = Nat.card Hh :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHB).toEquiv
-  rw [h2] at h1
-  exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.trans hH2.symm)
 
 private theorem sgn_mul {B Hh : Subgroup G} (hHB : Hh ≤ B) (hH2 : Nat.card Hh * 2 = Nat.card B)
     {u v : G} (hu : u ∈ B) (hv : v ∈ B) : sgn Hh (u * v) = sgn Hh u * sgn Hh v := by
@@ -120,10 +106,10 @@ theorem exists_inner_of_hyperplane {Q P B Hh : Subgroup G} (hPQ : P ≤ Q)
     rw [← hBc b hb x hx]; group
   have h2 : ∀ z ∈ Q, ∀ p ∈ Q, ∀ p' ∈ Q, ⁅z, p * p'⁆ = ⁅z, p⁆ * ⁅z, p'⁆ :=
     fun z hz p hp p' hp' => by
-      rw [commutator_mul_right, hcen _ (hQQ z hz p' hp') p hp]
+      rw [cmE_mul_right, hcen _ (hQQ z hz p' hp') p hp]
   have h1 : ∀ z ∈ Q, ∀ x ∈ Q, ∀ p ∈ Q, ⁅z * x, p⁆ = ⁅x, p⁆ * ⁅z, p⁆ :=
     fun z hz x hx p hp => by
-      rw [commutator_mul_left, hcen _ (hQQ x hx p hp) z hz]
+      rw [commutatorElement_mul_left', hcen _ (hQQ x hx p hp) z hz]
   have hone : ∀ z ∈ Q, ∀ n ∈ B, ⁅z, n⁆ = 1 := fun z hz n hn =>
     commutatorElement_eq_one_iff_mul_comm.mpr (hBc n hn z hz).symm
   obtain ⟨x, hx⟩ := exists_eq_of_pairing_ker (B.subgroupOf P)

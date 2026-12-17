@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoInvAutWrap
 public import CFSG.CharacterTheory.PSL2Table.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem sl2_mul_self {K : Type} [Field K] (B : SL(2, K)) :
     (B : Matrix (Fin 2) (Fin 2) K) * (B : Matrix (Fin 2) (Fin 2) K) =
       ((B : Matrix (Fin 2) (Fin 2) K) 0 0 + (B : Matrix (Fin 2) (Fin 2) K) 1 1) •
         (B : Matrix (Fin 2) (Fin 2) K) - 1 := by
-  have hdet := det_entries B
+  have hdet := det_two B
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   · linear_combination (-1 : K) * hdet

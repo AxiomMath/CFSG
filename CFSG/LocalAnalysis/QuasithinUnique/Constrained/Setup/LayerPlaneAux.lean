@@ -16,29 +16,6 @@ variable {X : Type*} [Group X]
 theorem finite_linearEquiv [Finite V] : Finite (V ≃ₗ[k] V) :=
   Finite.of_injective (fun f : V ≃ₗ[k] V => (f : V → V)) DFunLike.coe_injective
 
-theorem mem_sup_mul {L A : Subgroup X} (h : A ≤ Subgroup.normalizer (L : Set X)) {g : X}
-    (hg : g ∈ L ⊔ A) : ∃ l ∈ L, ∃ a ∈ A, g = l * a := by
-  have hg' : g ∈ Subgroup.closure ((L : Set X) ∪ (A : Set X)) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]; exact hg
-  clear hg
-  induction hg' using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, A.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, L.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, L.one_mem, 1, A.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨l₁, hl₁, a₁, ha₁, rfl⟩ := hx
-    obtain ⟨l₂, hl₂, a₂, ha₂, rfl⟩ := hy
-    have hc : a₁ * l₂ * a₁⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (h ha₁) l₂).1 hl₂
-    exact ⟨l₁ * (a₁ * l₂ * a₁⁻¹), L.mul_mem hl₁ hc, a₁ * a₂, A.mul_mem ha₁ ha₂, by group⟩
-  | inv x _ hx =>
-    obtain ⟨l, hl, a, ha, rfl⟩ := hx
-    have hc : a⁻¹ * l⁻¹ * a ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.1 (h (A.inv_mem ha)) l⁻¹).1 (L.inv_mem hl)
-      simpa using this
-    exact ⟨a⁻¹ * l⁻¹ * a, hc, a⁻¹, A.inv_mem ha, by group⟩
-
 theorem isInvariant_sup_subgroup {ρ : X →* (V ≃ₗ[k] V)} {H K : Subgroup X} {U : Submodule k V}
     (hH : Offender.IsInvariant ρ H U) (hK : Offender.IsInvariant ρ K U) :
     Offender.IsInvariant ρ (H ⊔ K) U := by
@@ -136,14 +113,14 @@ theorem eq_one_of_commutes {W : Type*} [AddCommGroup W] [Module k W] [Finite W]
       have := congrArg (fun f : W ≃ₗ[k] W => f u) (hH h hh)
       exact this
     show ((n : W →ₗ[k] W) - (LinearMap.id : W →ₗ[k] W)) (h u) = 0
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
     rw [h1, hnu, sub_self]
   rcases hirr U hU with h | h
   · exfalso
     apply hp0
     have : p ∈ U := by
       show ((n : W →ₗ[k] W) - (LinearMap.id : W →ₗ[k] W)) p = 0
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
       rw [hnpp, sub_self]
     rw [h] at this
     exact (Submodule.mem_bot k).1 this
@@ -177,7 +154,7 @@ theorem natCard_le_weight_res [Finite X] [Finite V] (ρ : X →* (V ≃ₗ[k] V)
   have hmaxB : ∀ D : Subgroup ↥B,
       weight (ρ.comp B.subtype) D ≤ weight (ρ.comp B.subtype) ⊤ := by
     intro D
-    rw [weight_comp_subtype, weight_comp_subtype, map_subtype_top]
+    rw [weight_comp_subtype, weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     exact hmax _ (Subgroup.map_subtype_le D)
   have h := restrict_ineq_weak (ρ.comp B.subtype) W hmaxB
     (B := centSub (ρ.comp B.subtype) W) le_rfl

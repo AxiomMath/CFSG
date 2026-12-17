@@ -24,7 +24,7 @@ theorem not_isFFStarOffender_of_tensorPair {V : Type*} [CommGroup V] {H : Subgro
   rintro ⟨hAN, hAne, hAel, hmax⟩
   obtain ⟨e, he⟩ := exists_model hreal
   have hV := hmax ⊥ bot_le
-  rw [Subgroup.card_bot, one_mul, C3.fixV_bot, Subgroup.card_top] at hV
+  rw [Subgroup.card_bot, one_mul, S146zU.UF0.fixV_bot, Subgroup.card_top] at hV
   have hN : A.map (congrHom e) ≤ norm K := by
     have h3 : (Subgroup.normalizer (H : Set (MulAut V))).map (congrHom e) =
         Subgroup.normalizer ((H.map (congrHom e) : Subgroup (MulAut (WM K))) :

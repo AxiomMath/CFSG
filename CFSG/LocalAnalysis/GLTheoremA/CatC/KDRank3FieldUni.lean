@@ -40,7 +40,7 @@ theorem dvd_exponent_of_dvd_outer_primeFormP {p f n : ℕ} {K : Type} [Field K]
   have h2 : D.relIndex ⊤ ∣ 2 * f := by
     rw [Subgroup.relIndex_top_right, ← hker, Subgroup.index_ker,
       MonoidHom.range_eq_top_of_surjective _ hsurj, Subgroup.card_top,
-      card_ringEquiv_eq hp (by have := h.one_le; omega) h.card]
+      RankThree.PartTwo.Sec4.card_ringAut_eq hp (by have := h.one_le; omega) h.card]
   have h3 : ¬ p ∣ (⊤ : Subgroup (MulAut P)).index := by
     rw [Subgroup.index_top]; exact hp.not_dvd_one
   have := dvd_of_dvd_index_chain hID le_top hp h1 h2 h3 hout

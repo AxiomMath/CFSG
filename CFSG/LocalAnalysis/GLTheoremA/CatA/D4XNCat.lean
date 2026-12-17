@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
 public import CFSG.LocalAnalysis.GLTheoremA.S6.InputsAlt72
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4XNArith
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 
 public section
 
@@ -21,7 +23,7 @@ theorem not_weakExc_of_isD4two (hb : CatDistinct.OrderBridge)
   | cyclic p hp => simp [weakExcIndex, excIndex] at hi
   | alternating n hn =>
     have h6 : n = 6 ∨ n = 7 := by simpa [weakExcIndex, excIndex] using hi
-    have hc := CatDistinct.card_alternating_of_iso hn e
+    have hc := card_alternating_of_iso hn e
     rw [hN] at hc
     rcases h6 with rfl | rfl
     · norm_num [Nat.factorial] at hc
@@ -47,7 +49,7 @@ theorem not_weakExc_of_isD4two (hb : CatDistinct.OrderBridge)
         have hn2 : q.card % 2 = 0 := by
           rw [hcard]
           exact Nat.mod_eq_zero_of_dvd (dvd_pow_self 2 (by omega))
-        exact A1_ne q.card hn2 (CatDistinct.two_le_card q) hord.symm
+        exact A1_ne q.card hn2 (card_ge_two q) hord.symm
       · have h9 : q.card % 9 = 4 ∨ q.card % 9 = 7 := by
           simpa [weakExcIndex, excIndex] using hi
         exact A2_ne q.card h9 hord.symm

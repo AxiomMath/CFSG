@@ -78,12 +78,6 @@ section Core
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G}
 
-omit [Fact p.Prime] [Finite G] in
-theorem isOrthTag_ne {d : ℕ} {ε : Bool} {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n : ℕ}
-    (h : IsOrthTag d ε t n) : t ≠ .G2 ∧ t ≠ .trialityD4 := by
-  rcases h with ⟨-, h, -⟩ | ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩ | ⟨-, -, -, h, -⟩ |
-    ⟨-, -, -, h, -⟩ <;> rw [h] <;> exact ⟨nofun, nofun⟩
-
 
 theorem exactMembers_of_layerOrth (hst : AscStand p f Ω K)
     (hOK : oddCoreOf K ≤ Subgroup.centralizer (K : Set G)) {c : G} (hc2 : c * c = 1)
@@ -93,7 +87,7 @@ theorem exactMembers_of_layerOrth (hst : AscStand p f Ω K)
   have hp2 : p ≠ 2 := hst.odd
   have hc2' : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_zpowers_of_sq_eq_one hc2
   obtain ⟨t', n', hT, D, hcard, i, hit, hir⟩ := hY
-  obtain ⟨hG2', hD4'⟩ := isOrthTag_ne hT
+  obtain ⟨hG2', hD4'⟩ := Q3.PhilipHall.Frame.TwinDimTool.orth_ne_g2d4 hT
   have hG2 : D.tag i ≠ .G2 := hit ▸ hG2'
   have hD4 : D.tag i ≠ .trialityD4 := hit ▸ hD4'
   have hexp : D.exp i = f := by
@@ -104,7 +98,7 @@ theorem exactMembers_of_layerOrth (hst : AscStand p f Ω K)
   obtain ⟨M', ⟨M, hMfam, hMY, rfl⟩, hMR⟩ := hRΦ
   obtain ⟨K₀, hK₀tq, rfl⟩ := hMfam
   have hfin : Finite (modelUniv (D.tag i) (D.rank i) p (D.exp i) Fact.out).K :=
-    ModelFacts.finite_modelUniv hp2 Fact.out (ih8_isFundTag_mf (D.isFundTag i)) (D.admissible i)
+    ModelFacts.finite_modelUniv hp2 Fact.out (isFundTag_modelFacts (D.isFundTag i)) (D.admissible i)
   obtain ⟨eR⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 (D.isFundTag i)
     (D.admissible i) hG2 hD4 hR
   have hcardR : Nat.card ↥R = Nat.card SL(2, GaloisField p (D.exp i)) := Nat.card_congr eR.toEquiv

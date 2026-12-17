@@ -35,7 +35,7 @@ omit [CharP K 2] in
 theorem card_szZ (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     Nat.card (szZ a K) = 2 ^ (2 * a + 1) := by
   rw [szZ, Subgroup.card_map_of_injective (MulAut.conj (suzukiWElt a K)).injective]
-  exact CFSG.QuasithinUnique.Setup.Family.card_suzukiZ0 (K := K) hK
+  exact ShultStronglyClosedTI.SuzukiModel.card_suzukiZ0 (K := K) hK
 
 theorem suzukiZ0_mul_self (hK : Nat.card K = 2 ^ (2 * a + 1))
     {z : ↥(suzukiGroup a K)} (hz : z ∈ suzukiZ0 a K) : z * z = 1 := by

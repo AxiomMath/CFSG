@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.StandardType.TitsOvergroupWordsSound
 public import CFSG.LocalAnalysis.StandardType.SimpleOrder5616Overgroup
 public import CFSG.LocalAnalysis.StandardType.SolvableOrSimpleDerivedSylow
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionSeitzExcTits
-public import Certificates.Certificate465005
 public import Certificates.Certificate45
 public import Certificates.Certificate46
 public import Certificates.Certificate47
@@ -44,7 +43,6 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 import CFSG.RankThree.PartOne.CTP.SeitzExcModels
@@ -64,6 +62,8 @@ import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import Certificates.Kernel.TitsOver.Three.Glue
+import CFSG.Shared.Sporadic.Schreier.TitsCert_2
 
 public section
 
@@ -78,7 +78,7 @@ open CFSG.Sporadic.Schreier.Tits (titsD titsDGen titsDArr)
 theorem titsThreeCheck_parts (h : titsThreeCheck () = true) :
     pairCheck pairData = true ∧ checkMemW pairData memWords = true ∧
       ∀ k < 2, Certificates.MaxD2Perm.check (lLocalData k ()) = true := by
-  simp only [titsThreeCheck, Bool.and_eq_true, allBelow_eq_true] at h
+  simp only [titsThreeCheck, Bool.and_eq_true, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨h1, h2, h3⟩
 
@@ -312,7 +312,7 @@ theorem solvableOrSimpleDerived_of_pairP_le (hc : titsThreeCheck () = true)
       (L := pairSide pairData titsS k) (Y := Y) (P := pairP pairData titsS)
       (pairSide_le_pairSide hk) (by rw [hcardM, hcardL]) hsimple hcardL hYM hPY
       (pairP_le_pairSide hpair hmem hk) hP27
-  rcases le_or_le_of_subset_union hcov with h | h
+  rcases ComponentClassification.AschbacherStrongEmbedding.Lemma34.le_or_le_of_subset_union hcov with h | h
   · exact key 0 (by norm_num) h
   · exact key 1 (by norm_num) h
 
@@ -335,7 +335,7 @@ theorem ggSeitzExcTitsThreeInput_holds :
   obtain ⟨e⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv K 2 1
     (CFSG.RankThree.PartOne.CTP.reeTitsModel_tits ⟨hv, he⟩)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc : titsThreeCheck () = true := Certificates.certificate465005
+  have hc : titsThreeCheck () = true := CertificateChecks.KernelTitsOver.Three.titsThree_check
   obtain ⟨hpair, -, -⟩ := titsThreeCheck_parts hc
   obtain ⟨hInv, hP, -, -, -, -, -, -⟩ := pairCheck_parts hpair
   have hS := sound_pairData hInv

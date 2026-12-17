@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Universal.SymplecticExtras.Matrices
 public import CFSG.LargeExtraspecial.A2ModCfgSL
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -11,24 +12,16 @@ open Matrix CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.Symplectic
 
 variable {k : ℕ} {F : Type} [Field F]
 
-theorem mem_statedSp_iff {g : GL (Fin k ⊕ Fin k) F} :
-    g ∈ StatedSp k F ↔ (g : Matrix (Fin k ⊕ Fin k) (Fin k ⊕ Fin k) F)ᵀ * fromBlocks 0 1 (-1) 0 *
-      (g : Matrix (Fin k ⊕ Fin k) (Fin k ⊕ Fin k) F) = fromBlocks 0 1 (-1) 0 :=
-  CFSG.Open.StatedAPI.mem_statedSp_iff
-
-theorem ext_mat {x y : StatedSp k F} (h : SpExtras.mat k F x = SpExtras.mat k F y) : x = y :=
-  SpExtras.mat_injective h
-
 @[expose] noncomputable def upper (S : Matrix (Fin k) (Fin k) F) (hS : Sᵀ = S) : StatedSp k F :=
   ⟨⟨fromBlocks 1 S 0 1, fromBlocks 1 (-S) 0 1, by simp [fromBlocks_multiply],
     by simp [fromBlocks_multiply]⟩, by
-      rw [mem_statedSp_iff]
+      rw [Open.StatedAPI.mem_statedSp_iff]
       simp [fromBlocks_transpose, fromBlocks_multiply, hS]⟩
 
 @[expose] noncomputable def lower (S : Matrix (Fin k) (Fin k) F) (hS : Sᵀ = S) : StatedSp k F :=
   ⟨⟨fromBlocks 1 0 S 1, fromBlocks 1 0 (-S) 1, by simp [fromBlocks_multiply],
     by simp [fromBlocks_multiply]⟩, by
-      rw [mem_statedSp_iff]
+      rw [Open.StatedAPI.mem_statedSp_iff]
       simp [fromBlocks_transpose, fromBlocks_multiply, hS]⟩
 
 @[simp]
@@ -47,11 +40,11 @@ theorem transpose_add_of {S S' : Matrix (Fin k) (Fin k) F} (hS : Sᵀ = S) (hS' 
 
 theorem upper_mul_upper {S S' : Matrix (Fin k) (Fin k) F} (hS : Sᵀ = S) (hS' : S'ᵀ = S') :
     upper S hS * upper S' hS' = upper (S + S') (transpose_add_of hS hS') :=
-  ext_mat (by simp [fromBlocks_multiply, add_comm])
+  RankThree.GF2n.Tim79a.tim79a_spMat_inj (by simp [fromBlocks_multiply, add_comm])
 
 theorem lower_mul_lower {S S' : Matrix (Fin k) (Fin k) F} (hS : Sᵀ = S) (hS' : S'ᵀ = S') :
     lower S hS * lower S' hS' = lower (S + S') (transpose_add_of hS hS') :=
-  ext_mat (by simp [fromBlocks_multiply, add_comm])
+  RankThree.GF2n.Tim79a.tim79a_spMat_inj (by simp [fromBlocks_multiply, add_comm])
 
 theorem add_self_eq_zero [CharP F 2] {ι : Type*} (S : Matrix ι ι F) : S + S = 0 := by
   ext a b
@@ -59,13 +52,13 @@ theorem add_self_eq_zero [CharP F 2] {ι : Type*} (S : Matrix ι ι F) : S + S =
 
 theorem upper_inv [CharP F 2] {S : Matrix (Fin k) (Fin k) F} (hS : Sᵀ = S) :
     (upper S hS)⁻¹ = upper S hS := by
-  refine inv_eq_of_mul_eq_one_right (ext_mat ?_)
+  refine inv_eq_of_mul_eq_one_right (RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_)
   simp only [map_mul, mat_upper, fromBlocks_multiply, map_one]
   simp [← fromBlocks_one, add_self_eq_zero]
 
 theorem lower_inv [CharP F 2] {S : Matrix (Fin k) (Fin k) F} (hS : Sᵀ = S) :
     (lower S hS)⁻¹ = lower S hS := by
-  refine inv_eq_of_mul_eq_one_right (ext_mat ?_)
+  refine inv_eq_of_mul_eq_one_right (RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_)
   simp only [map_mul, mat_lower, fromBlocks_multiply, map_one]
   simp [← fromBlocks_one, add_self_eq_zero]
 
@@ -80,7 +73,7 @@ theorem lower_inv [CharP F 2] {S : Matrix (Fin k) (Fin k) F} (hS : Sᵀ = S) :
         rw [fromBlocks_multiply]
         simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, ← transpose_mul,
           sl_coe_inv_mul_coe, transpose_one, fromBlocks_one]⟩, by
-      rw [mem_statedSp_iff]
+      rw [Open.StatedAPI.mem_statedSp_iff]
       simp only [fromBlocks_transpose, transpose_zero, transpose_transpose,
         fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, Matrix.mul_one,
         Matrix.mul_neg, Matrix.neg_mul, ← transpose_mul, sl_coe_inv_mul_coe, transpose_one,
@@ -94,10 +87,10 @@ theorem mat_leviElt (A : SpecialLinearGroup (Fin k) F) :
 
 @[expose] noncomputable def levi : SpecialLinearGroup (Fin k) F →* StatedSp k F where
   toFun := leviElt
-  map_one' := ext_mat (by
+  map_one' := RankThree.GF2n.Tim79a.tim79a_spMat_inj (by
     simp only [mat_leviElt, map_one, inv_one, Matrix.SpecialLinearGroup.coe_one, transpose_one,
       fromBlocks_one])
-  map_mul' A B := ext_mat (by
+  map_mul' A B := RankThree.GF2n.Tim79a.tim79a_spMat_inj (by
     simp only [map_mul, mat_leviElt, fromBlocks_multiply, _root_.mul_inv_rev,
       Matrix.SpecialLinearGroup.coe_mul, transpose_mul, Matrix.mul_zero, Matrix.zero_mul, add_zero,
       zero_add])
@@ -112,7 +105,7 @@ theorem levi_conj_upper (A : SpecialLinearGroup (Fin k) F) {S : Matrix (Fin k) (
     (hS : Sᵀ = S) (h : ((A : Matrix (Fin k) (Fin k) F) * S * (A : Matrix (Fin k) (Fin k) F)ᵀ)ᵀ =
       (A : Matrix (Fin k) (Fin k) F) * S * (A : Matrix (Fin k) (Fin k) F)ᵀ) :
     levi A * upper S hS * (levi A)⁻¹ = upper _ h := by
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [← map_inv, map_mul, map_mul, mat_levi, mat_levi, mat_upper, mat_upper, inv_inv,
     fromBlocks_multiply, fromBlocks_multiply]
   simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, Matrix.mul_one,
@@ -124,7 +117,7 @@ theorem levi_conj_lower (A : SpecialLinearGroup (Fin k) F) {S : Matrix (Fin k) (
       ((A⁻¹ : SpecialLinearGroup (Fin k) F) : Matrix (Fin k) (Fin k) F)ᵀ * S *
         ((A⁻¹ : SpecialLinearGroup (Fin k) F) : Matrix (Fin k) (Fin k) F)) :
     levi A * lower S hS * (levi A)⁻¹ = lower _ h := by
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [← map_inv, map_mul, map_mul, mat_levi, mat_levi, mat_lower, mat_lower, inv_inv,
     fromBlocks_multiply, fromBlocks_multiply]
   simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, Matrix.mul_one,
@@ -133,7 +126,7 @@ theorem levi_conj_lower (A : SpecialLinearGroup (Fin k) F) {S : Matrix (Fin k) (
 @[expose] noncomputable def jElt : StatedSp k F :=
   ⟨⟨fromBlocks 0 1 (-1) 0, fromBlocks 0 (-1) 1 0, by simp [fromBlocks_multiply, ← fromBlocks_one],
     by simp [fromBlocks_multiply, ← fromBlocks_one]⟩, by
-      rw [mem_statedSp_iff]
+      rw [Open.StatedAPI.mem_statedSp_iff]
       simp [fromBlocks_transpose, fromBlocks_multiply]⟩
 
 @[simp]
@@ -146,7 +139,7 @@ theorem mat_jElt_inv : SpExtras.mat k F jElt⁻¹ = fromBlocks 0 (-1) 1 0 :=
 theorem jElt_conj_of_mat {x y : StatedSp k F} {A B : Matrix (Fin k) (Fin k) F}
     (hx : SpExtras.mat k F x = fromBlocks A 0 0 B) (hy : SpExtras.mat k F y = fromBlocks B 0 0 A) :
     jElt * x * jElt⁻¹ = y := by
-  refine ext_mat ?_
+  refine RankThree.GF2n.Tim79a.tim79a_spMat_inj ?_
   rw [map_mul, map_mul, mat_jElt, mat_jElt_inv, hx, hy, fromBlocks_multiply, fromBlocks_multiply]
   simp
 
@@ -195,7 +188,7 @@ theorem mat_levZ_elemTv {i j : Fin k} (hij : i ≠ j) :
     · subst ha
       simp
     · simp [ha]
-  rw [elemTv, mat_levZ_tv (single_dotProduct_single_of_ne hij), hc, hc,
+  rw [elemTv, mat_levZ_tv (single_dot_single_ne hij), hc, hc,
     ← single_eq_single_vecMulVec_single, ← single_eq_single_vecMulVec_single]
 
 theorem ofNat_two_eq_zero : (2 : F) = 0 := CharTwo.two_eq_zero

@@ -10,10 +10,6 @@ open Matrix CFSG.Open
 
 variable {k : Type} [Field k]
 
-theorem sl2W_conj_sl2Diag (t : kˣ) :
-    (sl2W : SpecialLinearGroup (Fin 2) k) * sl2Diag t * sl2W⁻¹ = sl2Diag t⁻¹ := by
-  rw [sl2W_mul_sl2Diag, mul_assoc, mul_inv_cancel, mul_one]
-
 theorem sl2W_conj_eq_inv_of_transpose {g : SpecialLinearGroup (Fin 2) k}
     (hg : (g : Matrix (Fin 2) (Fin 2) k)ᵀ = (g : Matrix (Fin 2) (Fin 2) k)) :
     (sl2W : SpecialLinearGroup (Fin 2) k) * g * sl2W⁻¹ = g⁻¹ := by
@@ -41,38 +37,6 @@ theorem lam_sl2W_conj_eq_inv_of_transpose (i : Fin r) {g : SpecialLinearGroup (F
         (lam i (sl2W : SpecialLinearGroup (Fin 2) k))⁻¹ = (lam i g)⁻¹ := by
   have h := congrArg (lam i) (sl2W_conj_eq_inv_of_transpose (k := k) hg)
   simpa using h
-
-theorem lam_injective (i : Fin r) :
-    Function.Injective (lam (k := k) i) := by
-  intro g h hgh
-  have hmat : (pairMat (Sum.inl i) (Sum.inr i) (g : Matrix (Fin 2) (Fin 2) k) :
-      Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) =
-      pairMat (Sum.inl i) (Sum.inr i) (h : Matrix (Fin 2) (Fin 2) k) := by
-    simpa only [coe_lam] using congrArg
-      (fun x : StatedSp r k => ((x : GL (Fin r ⊕ Fin r) k) :
-        Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k)) hgh
-  obtain ⟨g00, g01, g10, g11⟩ := pairMat_apply_pair (a := Sum.inl i) (b := Sum.inr i)
-    Sum.inl_ne_inr (g := (g : Matrix (Fin 2) (Fin 2) k))
-  obtain ⟨h00, h01, h10, h11⟩ := pairMat_apply_pair (a := Sum.inl i) (b := Sum.inr i)
-    Sum.inl_ne_inr (g := (h : Matrix (Fin 2) (Fin 2) k))
-  refine Matrix.SpecialLinearGroup.ext _ _ fun a b => ?_
-  have e00 : g 0 0 = h 0 0 := by
-    have := congrFun (congrFun hmat (Sum.inl i)) (Sum.inl i)
-    rw [g00, h00] at this
-    exact this
-  have e01 : g 0 1 = h 0 1 := by
-    have := congrFun (congrFun hmat (Sum.inl i)) (Sum.inr i)
-    rw [g01, h01] at this
-    exact this
-  have e10 : g 1 0 = h 1 0 := by
-    have := congrFun (congrFun hmat (Sum.inr i)) (Sum.inl i)
-    rw [g10, h10] at this
-    exact this
-  have e11 : g 1 1 = h 1 1 := by
-    have := congrFun (congrFun hmat (Sum.inr i)) (Sum.inr i)
-    rw [g11, h11] at this
-    exact this
-  fin_cases a <;> fin_cases b <;> assumption
 
 theorem pi_zpowers_eq_closure (m : ℕ) (ζ : kˣ) :
     Subgroup.pi Set.univ (fun _ : Fin m => Subgroup.zpowers ζ) =
@@ -193,7 +157,7 @@ theorem pow_eq_one_of_mem_map_pi_ite_zpowers {m : ℕ} {ζ : kˣ} {r : ℕ} (hζ
 theorem orderOf_lam (i : Fin r) (g : SpecialLinearGroup (Fin 2) k) :
     orderOf (lam i g) = orderOf g := by
   let f : SpecialLinearGroup (Fin 2) k →* StatedSp r k := lam i
-  have hf : Function.Injective f := lam_injective i
+  have hf : Function.Injective f := UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective i
   exact orderOf_injective f hf g
 
 theorem map_pi_zpowers_torusHom (m : ℕ) (ζ : kˣ) :

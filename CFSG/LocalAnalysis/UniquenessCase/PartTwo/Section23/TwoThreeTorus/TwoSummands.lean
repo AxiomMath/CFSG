@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12c3
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeFourteenFiveApply
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -43,7 +44,7 @@ theorem commV_inf_eq_bot {Y X X' : Subgroup (MulAut W)} {g : MulAut W} (hg : g �
 theorem mul_comm_of_map_conj [Finite W] {Y X X' : Subgroup (MulAut W)} {g : MulAut W}
     (hcomp : IsComponentOf X Y) (hg : g ∈ Y) (hX' : X.map (MulAut.conj g).toMonoidHom = X')
     (hne : X' ≠ X) : ∀ x ∈ X, ∀ y ∈ X', x * y = y * x := by
-  have hcomp' : IsComponentOf X' Y := hX' ▸ CFSG.Quasithin.B113.isComponentOf_conj hcomp hg
+  have hcomp' : IsComponentOf X' Y := hX' ▸ CGT.Foote82.BranchAAux.isComponentOf_conj hcomp hg
   exact CFSG.Quasithin.B69.components_mul_comm_of_ne (V := W) (X := Y) (L := X') (L' := X)
     hcomp' hcomp hne
 
@@ -51,7 +52,7 @@ theorem commV_le_fixV [Finite W] {Y X X' : Subgroup (MulAut W)} {g : MulAut W}
     (hcomp : IsComponentOf X Y) (hg : g ∈ Y) (hX' : X.map (MulAut.conj g).toMonoidHom = X')
     (hne : X' ≠ X) (hsum : IsDirSumOver (conjSet X Y) (fun X₁ => commV X₁)) :
     commV X' ≤ fixV X ∧ commV X ≤ fixV X' := by
-  have hcomp' : IsComponentOf X' Y := hX' ▸ CFSG.Quasithin.B113.isComponentOf_conj hcomp hg
+  have hcomp' : IsComponentOf X' Y := hX' ▸ CGT.Foote82.BranchAAux.isComponentOf_conj hcomp hg
   have hXmem : X ∈ conjSet X Y := s15_T7_mem_conjSet_self X Y
   have hX'mem : X' ∈ conjSet X Y := mem_conjSet_of_map_conj hg hX'
   refine ⟨?_, ?_⟩
@@ -68,7 +69,7 @@ theorem commV_inf_fixV_eq_bot [Finite W] {Y X X' : Subgroup (MulAut W)} {g : Mul
   rw [← le_bot_iff]
   have hle : commV X ⊓ fixV X ≤ fixV X ⊓ fixV X' :=
     le_inf inf_le_right (le_trans inf_le_left hX'fix)
-  have hbot : fixV X ⊓ fixV X' = ⊥ := by rw [← fixV_sup_eq, hfix]
+  have hbot : fixV X ⊓ fixV X' = ⊥ := by rw [← RankThreeUC.fixV_sup_RT, hfix]
   rwa [hbot] at hle
 
 theorem apply_eq_of_apply_mul_eq [Finite W] {Y X X' : Subgroup (MulAut W)} {g : MulAut W}

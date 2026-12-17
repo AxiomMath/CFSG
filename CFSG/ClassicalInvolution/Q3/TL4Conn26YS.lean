@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26E4B
 public import CFSG.ClassicalInvolution.Asc77.AscT8V2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.ClassicalInvolution.Q3.Q3T8E4A
+import CFSG.Shared.ClassicalInvolution.Q3.Q3CLSeven2
 
 public section
 
@@ -30,122 +33,6 @@ open scoped commutatorElement
 section Rel
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
-
-theorem centralizes_of_comm_r_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ : Rep Ω W) {y : G}
-    (hyW : y ∈ W) (hry : ρ.r * y = y * ρ.r) : ∀ x ∈ ρ.R, x * y = y * x := by
-  intro x hx
-  by_cases hxW : x ∈ W
-  · exact c.comm_W x hxW y hyW
-  · have hw : ρ.r⁻¹ * x ∈ W := Q3CL.Thompson.D_inv_mul_mem c.hΩ c.hW ρ.hR ρ.hr hx ρ.hrW hxW
-    have hwy : (ρ.r⁻¹ * x) * y = y * (ρ.r⁻¹ * x) := c.comm_W _ hw y hyW
-    calc x * y = ρ.r * ((ρ.r⁻¹ * x) * y) := by group
-      _ = ρ.r * (y * (ρ.r⁻¹ * x)) := by rw [hwy]
-      _ = (ρ.r * y) * (ρ.r⁻¹ * x) := by group
-      _ = (y * ρ.r) * (ρ.r⁻¹ * x) := by rw [hry]
-      _ = y * x := by group
-
-theorem exists_sq_root_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ : Rep Ω W) {z : G}
-    (hz : IsUniqueInvolution ρ.K z) : ∃ g : G, g ∈ ρ.K ⊓ W ∧ g ∈ ρ.R ∧ g * g = z := by
-  obtain ⟨h1, -, hcyc, h4, -⟩ := Q3CL.Thompson.inf_W_of_mem_D c.hΩ c.hW ρ.hR ρ.hK ρ.hRK
-  have hzKW : z ∈ ρ.K ⊓ W :=
-    Q3CL.Thompson.uniqueInvolution_mem_W c.hΩ c.hW ρ.hK ρ.hR ρ.hRK hz
-  have hzU : z ∈ ρ.R ⊓ W := h1 ▸ hzKW
-  have hU2 : IsPGroup 2 ↥(ρ.R ⊓ W) := (Thompson.isPGroup_of_mem_WSet c.hW).to_inf_right
-  obtain ⟨g, hg, hgg⟩ := T8V.exists_mul_self_eq_of_cyclic (ρ.R ⊓ W) hU2 h4 hzU hz.sq hz.ne_one
-  exact ⟨g, h1 ▸ hg, hg.1, hgg⟩
-
-theorem centralizes_vg_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) (hne : ρ.K ≠ σ.K)
-    (hnot : σ.K ∉ omegaNbr Ω ρ.K) {z v g : G} (hz : IsUniqueInvolution ρ.K z)
-    (hv : IsUniqueInvolution σ.K v) (hg : g ∈ ρ.K ⊓ W) (hgg : g * g = z) :
-    v * g⁻¹ ∈ W ∧ (∀ x ∈ ρ.R, x * (v * g⁻¹) = (v * g⁻¹) * x) ∧
-      (v * g⁻¹) * (v * g⁻¹) = z := by
-  have hvW : v ∈ W :=
-    (Q3CL.Thompson.uniqueInvolution_mem_W c.hΩ c.hW σ.hK σ.hR σ.hRK hv).2
-  have hzW : z ∈ W := (Q3CL.Thompson.uniqueInvolution_mem_W c.hΩ c.hW ρ.hK ρ.hR ρ.hRK hz).2
-  have hyW : v * g⁻¹ ∈ W := W.mul_mem hvW (W.inv_mem hg.2)
-  have h1 : ρ.r * v * ρ.r⁻¹ = z * v := c.conj_involution ρ σ hne hnot hz hv
-  have h2 : ρ.r * g * ρ.r⁻¹ = g⁻¹ := c.conj_inv ρ hg
-  have hzz : z * z = 1 := hz.sq
-  have hgi : g⁻¹ = g * z := by
-    have : g * (g * z) = 1 := by rw [← mul_assoc, hgg, hzz]
-    exact inv_eq_of_mul_eq_one_right this
-  have hgz : g * z = z * g := c.comm_W g hg.2 z hzW
-  have hvg : v * g = g * v := c.comm_W v hvW g hg.2
-  have hvz : v * z = z * v := c.comm_W v hvW z hzW
-  have hvv : v * v = 1 := hv.sq
-  have hrg : ρ.r * g⁻¹ * ρ.r⁻¹ = g := by
-    have : ρ.r * g⁻¹ * ρ.r⁻¹ = (ρ.r * g * ρ.r⁻¹)⁻¹ := by group
-    rw [this, h2, inv_inv]
-  have hcomm : ρ.r * (v * g⁻¹) = (v * g⁻¹) * ρ.r := by
-    have : ρ.r * (v * g⁻¹) * ρ.r⁻¹ = v * g⁻¹ := by
-      calc ρ.r * (v * g⁻¹) * ρ.r⁻¹ = (ρ.r * v * ρ.r⁻¹) * (ρ.r * g⁻¹ * ρ.r⁻¹) := by group
-        _ = (z * v) * g := by rw [h1, hrg]
-        _ = v * (z * g) := by rw [← hvz, mul_assoc]
-        _ = v * g⁻¹ := by rw [hgi, hgz]
-    calc ρ.r * (v * g⁻¹) = (ρ.r * (v * g⁻¹) * ρ.r⁻¹) * ρ.r := by group
-      _ = (v * g⁻¹) * ρ.r := by rw [this]
-  refine ⟨hyW, centralizes_of_comm_r_gen c ρ hyW hcomm, ?_⟩
-  calc (v * g⁻¹) * (v * g⁻¹) = (v * v) * (g⁻¹ * g⁻¹) := by
-        have : g⁻¹ * v = v * g⁻¹ := by
-          rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← hvg]; group
-        calc (v * g⁻¹) * (v * g⁻¹) = v * (g⁻¹ * v) * g⁻¹ := by group
-          _ = v * (v * g⁻¹) * g⁻¹ := by rw [this]
-          _ = (v * v) * (g⁻¹ * g⁻¹) := by group
-    _ = z := by
-      rw [hvv, one_mul]
-      have : g⁻¹ * g⁻¹ = (g * g)⁻¹ := by group
-      rw [this, hgg]
-      exact inv_eq_of_mul_eq_one_right hzz
-
-theorem centralizes_mem_inf_W_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W)
-    (hnbr : σ.K ∈ omegaNbr Ω ρ.K) {g : G} (hg : g ∈ σ.K ⊓ W) : ∀ x ∈ ρ.R, x * g = g * x :=
-  centralizes_of_comm_r_gen c ρ hg.2 (c.centralizes ρ σ hnbr hg)
-
-theorem centralizes_inv_of_nbr_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W)
-    (hnbr : σ.K ∈ omegaNbr Ω ρ.K) {v : G} (hv : IsUniqueInvolution σ.K v) :
-    ∀ x ∈ ρ.R, x * v = v * x := fun _ hx =>
-  Subgroup.mem_centralizer_singleton_iff.mp (rep_le_centralizer_gen c ρ σ (Or.inr hnbr) hv hx)
-
-theorem exists_y_left_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ₁ ρ₂ σ : Rep Ω W) {z₁ v g : G}
-    (hn21 : ρ₁.K ∈ omegaNbr Ω ρ₂.K) (hne : ρ₁.K ≠ σ.K) (hnot : σ.K ∉ omegaNbr Ω ρ₁.K)
-    (hσ₂ : σ.K ∈ omegaNbr Ω ρ₂.K) (hz : IsUniqueInvolution ρ₁.K z₁)
-    (hv : IsUniqueInvolution σ.K v) (hg : g ∈ ρ₁.K ⊓ W) (hgg : g * g = z₁) :
-    ∃ y ∈ W, y * y = z₁ ∧ (∀ x ∈ ρ₁.R, x * y = y * x) ∧ (∀ x ∈ ρ₂.R, x * y = y * x) := by
-  obtain ⟨hyW, hy1, hyy⟩ := centralizes_vg_gen c ρ₁ σ hne hnot hz hv hg hgg
-  refine ⟨v * g⁻¹, hyW, hyy, hy1, fun x hx => ?_⟩
-  have h1 : Commute x v := centralizes_inv_of_nbr_gen c ρ₂ σ hσ₂ hv x hx
-  have h2 : Commute x g := centralizes_mem_inf_W_gen c ρ₂ ρ₁ hn21 hg x hx
-  exact h1.mul_right h2.inv_right
-
-theorem exists_y_both_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ₁ ρ₂ σ : Rep Ω W) {z₁ z₂ v g h : G}
-    (hn12 : ρ₂.K ∈ omegaNbr Ω ρ₁.K) (hn21 : ρ₁.K ∈ omegaNbr Ω ρ₂.K) (hne1 : ρ₁.K ≠ σ.K)
-    (hne2 : ρ₂.K ≠ σ.K) (hnot1 : σ.K ∉ omegaNbr Ω ρ₁.K) (hnot2 : σ.K ∉ omegaNbr Ω ρ₂.K)
-    (hz₁ : IsUniqueInvolution ρ₁.K z₁) (hz₂ : IsUniqueInvolution ρ₂.K z₂)
-    (hv : IsUniqueInvolution σ.K v) (hg : g ∈ ρ₁.K ⊓ W) (hgg : g * g = z₁)
-    (hh : h ∈ ρ₂.K ⊓ W) (hhh : h * h = z₂) :
-    ∃ y ∈ W, y = v * g⁻¹ * h⁻¹ ∧ y * y = z₁ * z₂ ∧ (∀ x ∈ ρ₁.R, x * y = y * x) ∧
-      (∀ x ∈ ρ₂.R, x * y = y * x) := by
-  obtain ⟨hyW1, hy1, -⟩ := centralizes_vg_gen c ρ₁ σ hne1 hnot1 hz₁ hv hg hgg
-  obtain ⟨-, hy2, -⟩ := centralizes_vg_gen c ρ₂ σ hne2 hnot2 hz₂ hv hh hhh
-  have hvW : v ∈ W := (Q3CL.Thompson.uniqueInvolution_mem_W c.hΩ c.hW σ.hK σ.hR σ.hRK hv).2
-  have hgh : Commute g h := c.comm_W g hg.2 h hh.2
-  have hvg : Commute v g := c.comm_W v hvW g hg.2
-  have hvh : Commute v h := c.comm_W v hvW h hh.2
-  have hyW : v * g⁻¹ * h⁻¹ ∈ W := W.mul_mem hyW1 (W.inv_mem hh.2)
-  refine ⟨v * g⁻¹ * h⁻¹, hyW, rfl, ?_, fun x hx => ?_, fun x hx => ?_⟩
-  · rw [T8V.mul_inv_inv_sq hvg hvh hgh, hv.sq, hgg, hhh, one_mul]
-    have i1 : z₁⁻¹ = z₁ := inv_eq_of_mul_eq_one_right hz₁.sq
-    have i2 : z₂⁻¹ = z₂ := inv_eq_of_mul_eq_one_right hz₂.sq
-    rw [i1, i2]
-  · have h1 : Commute x (v * g⁻¹) := hy1 x hx
-    have h2 : Commute x h := centralizes_mem_inf_W_gen c ρ₁ ρ₂ hn12 hh x hx
-    exact h1.mul_right h2.inv_right
-  · have h1 : Commute x (v * h⁻¹) := hy2 x hx
-    have h2 : Commute x g := centralizes_mem_inf_W_gen c ρ₂ ρ₁ hn21 hg x hx
-    have e : v * g⁻¹ * h⁻¹ = (v * h⁻¹) * g⁻¹ := by
-      rw [mul_assoc, mul_assoc, hgh.inv_inv.eq]
-    rw [e]
-    exact h1.mul_right h2.inv_right
 
 end Rel
 
@@ -192,12 +79,12 @@ variable {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {Rd : Subgroup Y} {Sd : Syl
 theorem TightStd8R.z_mem_W (hs : TightStd8R r n Rd Sd z J S R T W t) : z ∈ W :=
   (Q3CL.Thompson.uniqueInvolution_mem_W hs.hyp hs.hW.1 hs.mem
     (Q3CL.T8R.Loc.mem_DSet_of_le_sylow hs.toStd8Core hs.hR.1 hs.hR.2.2)
-    (Q3CL.T3.isSylow2In_of_mem_RSet_of_le hs.hyp hs.mem hs.hR.1 hs.hR.2.1) hs.hz).2
+    (Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.hyp hs.mem hs.hR.1 hs.hR.2.1) hs.hz).2
 
 theorem TightStd8R.t_mem_W (hs : TightStd8R r n Rd Sd z J S R T W t) : t ∈ W :=
   (Q3CL.Thompson.uniqueInvolution_mem_W hs.hyp hs.hW.1 hs.hJ.1
     (Q3CL.T8R.Loc.mem_DSet_of_le_sylow hs.toStd8Core hs.hT.1 hs.hT.2.2)
-    (Q3CL.T3.isSylow2In_of_mem_RSet_of_le hs.hyp hs.hJ.1 hs.hT.1 hs.hT.2.1) hs.ht).2
+    (Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.hyp hs.hJ.1 hs.hT.1 hs.hT.2.1) hs.ht).2
 
 theorem TightStd8R.y_data (hs : TightStd8R r n Rd Sd z J S R T W t) {y : Y} (hyW : y ∈ W)
     (hyR : ∀ x ∈ R, x * y = y * x) (hyT : ∀ x ∈ T, x * y = y * x) :
@@ -222,10 +109,10 @@ theorem TightStd8R.y_data (hs : TightStd8R r n Rd Sd z J S R T W t) {y : Y} (hyW
       _ = z * (t * y) := by rw [hyt]
       _ = (z * t) * y := by group
   · exact comm_mem_oddCoreOf_of_twoGroup (h.twoGroup _ hs.mem)
-      (Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hs.hR.1 hs.hR.2.1) hyN1
+      (Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.mem hs.hR.1 hs.hR.2.1) hyN1
       (fun x hx => (hyR x hx).symm) hk
   · exact comm_mem_oddCoreOf_of_twoGroup (h.twoGroup J hs.hJ.1)
-      (Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hs.hT.1 hs.hT.2.1) hyN2
+      (Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hs.hJ.1 hs.hT.1 hs.hT.2.1) hyN2
       (fun x hx => (hyT x hx).symm) hk
 
 theorem TightStd8R.secImg_J_mem_omegaNbr (hs : TightStd8R r n Rd Sd z J S R T W t) :
@@ -237,7 +124,7 @@ theorem TightStd8R.secImg_J_mem_omegaNbr (hs : TightStd8R r n Rd Sd z J S R T W 
   have hne' := secImg_ne h hs.xMem_K hs.xMem_J hs.hz hs.ht hzt
     (ne_of_mem_omegaNbr hs.noTwins hs.hJ hs.hz hs.ht)
   exact secImg_mem_omegaNbr hs.xMem_K hs.xMem_J
-    (Q3CL.T3.isSylow2In_of_mem_RSet_of_le hs.hyp hs.hJ.1 hs.hT.1 hs.hT.2.1)
+    (Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.hyp hs.hJ.1 hs.hT.1 hs.hT.2.1)
     hs.T_le_centralizer_mul (hs.T_le_centralizer_z.trans hs.large.datum.le_normalizer_core) hne'
 
 theorem TightStd8R.mk_mul_mk_mem_center (_hs : TightStd8R r n Rd Sd z J S R T W t)
@@ -400,7 +287,7 @@ theorem TightStd8R.xMem_rep (hs : TightStd8R r n Rd Sd z J S R T W t)
     calc ρ.r * (z * t) = (ρ.r * (z * t) * ρ.r⁻¹) * ρ.r := by group
       _ = (z * t) * ρ.r := by rw [hconj]
   have haW : z * t ∈ W := W.mul_mem hzW htW
-  have hcR : ∀ x ∈ ρ.R, x * (z * t) = (z * t) * x := centralizes_of_comm_r_gen c ρ haW hra
+  have hcR : ∀ x ∈ ρ.R, x * (z * t) = (z * t) * x := Q3T8.Asc77.T8V.centralizes_of_comm_r c ρ haW hra
   have hav : (z * t) * v = v * (z * t) := c.comm_W _ haW v hvW
   refine ⟨⟨ρ.hK, ?_, ρ.R, ρ.hRK, fun x hx => hcR x hx⟩, fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hcR x hx)⟩
@@ -476,7 +363,7 @@ theorem TightStd8R.dstarConnected_secFam_of_third (hTri : TightSecTriangleR r n)
         exact (ρ i).hRK
       cent := fun i j => by
         rw [← hRE i, ← hzE j]
-        exact rep_le_centralizer_gen hc (ρ i) (ρ j) (hrel i j) (hzz j) }
+        exact Q3T8.Asc77.T8.rep_le_centralizer hc (ρ i) (ρ j) (hrel i j) (hzz j) }
   have hX : ∀ i, XMem Ω (z * t) (![tightCore Rd, J, τ.K] i) :=
     xMem_of_triFrame hΩ h.noTwins hF
   have hne : ∀ i j, i ≠ j → secImg Ω (z * t) (![tightCore Rd, J, τ.K] i) ≠
@@ -518,18 +405,18 @@ theorem TightStd8R.rep_K_eq (hNR : TightSecNoRootR r n) (hTri : TightSecTriangle
   set ρJ := Q3CL.T8R.Loc.stdRepJ hs.toStd8Core with hρJdef
   by_cases h1 : ρ.K ∈ omegaNbr Ω (tightCore Rd) <;> by_cases h2 : ρ.K ∈ omegaNbr Ω J
   · exact hdisc (hs.dstarConnected_secFam_of_third hTri ρ hρK hρJ h1 h2)
-  · obtain ⟨g, hg, -, hgg⟩ := exists_sq_root_gen c ρJ hs.ht
+  · obtain ⟨g, hg, -, hgg⟩ := Q3T8.Asc77.T8V.exists_sq_root c ρJ hs.ht
     obtain ⟨y, hyW, hyy, hyJ, hyK⟩ :=
-      exists_y_left_gen c ρJ ρK ρ hs.hJ (Ne.symm hρJ) h2 h1 hs.ht hv hg hgg
+      Q3T8.Asc77.T8V.exists_y_left c ρJ ρK ρ hs.hJ (Ne.symm hρJ) h2 h1 hs.ht hv hg hgg
     exact hs.no_root_t hNR hdisc hyW hyy hyK hyJ
-  · obtain ⟨g, hg, -, hgg⟩ := exists_sq_root_gen c ρK hs.hz
+  · obtain ⟨g, hg, -, hgg⟩ := Q3T8.Asc77.T8V.exists_sq_root c ρK hs.hz
     obtain ⟨y, hyW, hyy, hyK, hyJ⟩ :=
-      exists_y_left_gen c ρK ρJ ρ hKJ (Ne.symm hρK) h1 h2 hs.hz hv hg hgg
+      Q3T8.Asc77.T8V.exists_y_left c ρK ρJ ρ hKJ (Ne.symm hρK) h1 h2 hs.hz hv hg hgg
     exact hs.no_root_z hNR hdisc hyW hyy hyK hyJ
   · obtain ⟨hX, -⟩ := hs.xMem_rep ρ hρK hρJ h1 h2 hv
-    obtain ⟨g, hg, hgR, hgg⟩ := exists_sq_root_gen c ρK hs.hz
-    obtain ⟨k, hk, hkT, hkk⟩ := exists_sq_root_gen c ρJ hs.ht
-    obtain ⟨y, hyW, hy, hyy, hyK, hyJ⟩ := exists_y_both_gen c ρK ρJ ρ hs.hJ hKJ (Ne.symm hρK)
+    obtain ⟨g, hg, hgR, hgg⟩ := Q3T8.Asc77.T8V.exists_sq_root c ρK hs.hz
+    obtain ⟨k, hk, hkT, hkk⟩ := Q3T8.Asc77.T8V.exists_sq_root c ρJ hs.ht
+    obtain ⟨y, hyW, hy, hyy, hyK, hyJ⟩ := Q3T8.Asc77.T8V.exists_y_both c ρK ρJ ρ hs.hJ hKJ (Ne.symm hρK)
       (Ne.symm hρJ) h1 h2 hs.hz hs.ht hv hg hgg hk hkk
     exact hs.no_root_zt hNR hdisc ρ hX hρK hρJ hv hgR hkT hyW hy hyy hyK hyJ
 
@@ -546,8 +433,8 @@ theorem tightC27_YsmallR_of (hNR : TightSecNoRootR r n) (hTri : TightSecTriangle
         T8.repElt ρ * T8.repElt σ = T8.repElt σ * T8.repElt ρ := by
     intro ρ σ hρ hσ
     by_cases h : ρ.K = σ.K
-    · rw [(repElt_eq_iff_gen c ρ σ).mpr h]
-    · refine (repElt_commute_iff_gen c ρ σ h).mpr ?_
+    · rw [(Q3T8.Asc77.T8.repElt_eq_iff c ρ σ).mpr h]
+    · refine (Q3T8.Asc77.T8.repElt_commute_iff c ρ σ h).mpr ?_
       rcases hρ with h1 | h1 <;> rcases hσ with h2 | h2
       · exact absurd (h1.trans h2.symm) h
       · rw [h1, h2]

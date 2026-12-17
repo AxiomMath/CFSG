@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
 public import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.RankThree.PartTwo.KFacts.KS14SL34
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
 
 public section
 
@@ -17,16 +20,16 @@ section Exponent
 
 theorem factorization_card_SL :
     (Nat.card (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2))).factorization 3 = 3 := by
-  rw [KFacts.KS14.card_SL_three_four]
+  rw [RonanK429F.card_SL3_gf4]
   exact CFSG.RankThree.Asc83Table.factorization_eq_of_eq Nat.prime_three
     (show 60480 = 3 ^ 3 * 2240 by norm_num) (by norm_num)
 
 theorem pow_three_eq_one_of_SL {x : Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)}
     (hx : IsPGroup 3 (Subgroup.zpowers x)) : x ^ 3 = 1 := by
-  have hk := KFacts.L34.card_galoisField_two_two
+  have hk := card_galoisField_two_two
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
-    Nat.finite_of_card_ne_zero (by rw [KFacts.KS14.card_SL_three_four]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [RonanK429F.card_SL3_gf4]; norm_num)
   have hQ : Nat.card (qSub : Subgroup (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2))) =
       3 ^ (Nat.card (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2))).factorization 3 := by
     rw [factorization_card_SL, LinearThreeFourFixedNine.card_qSub hk]
@@ -44,7 +47,7 @@ theorem pow_three_eq_one_of_SL {x : Matrix.SpecialLinearGroup (Fin 3) (GaloisFie
 
 theorem pow_three_eq_one_of_projSL {x : projSL 3 (GaloisField 2 2)}
     (hx : IsPGroup 3 (Subgroup.zpowers x)) : x ^ 3 = 1 := by
-  have hk := KFacts.L34.card_galoisField_two_two
+  have hk := card_galoisField_two_two
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set e := KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2)
   have : Finite (projectiveSL 3 (GaloisField 2 2)) :=
@@ -80,8 +83,8 @@ theorem pow_three_eq_one_of_mulEquiv {H K : Type*} [Group H] [Group K] (e : H �
 theorem isQuasisimple_SL :
     CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) := by
   have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
-  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := isSimpleGroup_projSL
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
+  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := Sec20.isSimpleGroup_projSL_three_galois_four
   refine ⟨hperf, specialLinearQuotientCenterEquiv.isSimpleGroup, ?_⟩
   by_contra hab
   push Not at hab
@@ -96,12 +99,6 @@ theorem isQuasisimple_SL :
   have hcard := Nat.card_congr specialLinearQuotientCenterEquiv.toEquiv
   rw [Nat.card_unique, KFacts.L34.card_projSL] at hcard
   norm_num at hcard
-
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {x : G} {n : ℕ}
-    (hx : x ^ (3 ^ n) = 1) : IsPGroup 3 (Subgroup.zpowers x) := by
-  have hd : orderOf x ∣ 3 ^ n := orderOf_dvd_of_pow_eq_one hx
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hd
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
 
 end Exponent
 
@@ -147,17 +144,6 @@ theorem mem_centralizer_of_commutator_mem {L : Subgroup X} (hL : CFSG.IsQuasisim
   intro y hy
   exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hcen ⟨y, hy⟩)
 
-theorem conj_mem_centralizer {L : Subgroup X} {g c : X}
-    (hg : g ∈ Subgroup.normalizer (L : Set X)) (hc : c ∈ Subgroup.centralizer (L : Set X)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (L : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have hy' : g⁻¹ * y * g ∈ L := (Subgroup.mem_normalizer_iff''.mp hg y).mp hy
-  have h := Subgroup.mem_centralizer_iff.mp hc _ hy'
-  calc y * (g * c * g⁻¹) = g * ((g⁻¹ * y * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * y := by group
-
 theorem mem_centralizer_of_inner_of_mem_centralizer {L I : Subgroup X} (hL : CFSG.IsQuasisimple L)
     (hIL : I ≤ Subgroup.normalizer (L : Set X))
     (hLI : L ≤ I ⊔ Subgroup.centralizer (L : Set X)) {g : X}
@@ -167,8 +153,8 @@ theorem mem_centralizer_of_inner_of_mem_centralizer {L I : Subgroup X} (hL : CFS
   obtain ⟨m, hmL, hm⟩ := hg
   have hIC : I ≤ Subgroup.normalizer ((Subgroup.centralizer (L : Set X) : Subgroup X) : Set X) :=
     fun i hi => Subgroup.mem_normalizer_iff.mpr fun c =>
-      ⟨fun hc => conj_mem_centralizer (hIL hi) hc, fun hc => by
-        have := conj_mem_centralizer (Subgroup.inv_mem _ (hIL hi)) hc
+      ⟨fun hc => conj_mem_centralizer_of_mem_normalizer (hIL hi) hc, fun hc => by
+        have := conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ (hIL hi)) hc
         simpa [mul_assoc] using this⟩
   have hdec : ∀ y ∈ L, ∃ i ∈ I, ∃ c ∈ Subgroup.centralizer (L : Set X), y = i * c := by
     intro y hy
@@ -181,7 +167,7 @@ theorem mem_centralizer_of_inner_of_mem_centralizer {L I : Subgroup X} (hL : CFS
     obtain ⟨i, hi, c, hc, rfl⟩ := hdec y hy
     have hgi : g * i * g⁻¹ = i := by
       rw [(Subgroup.mem_centralizer_iff.mp hgI i hi).symm, mul_inv_cancel_right]
-    have hgc := conj_mem_centralizer hgL hc
+    have hgc := conj_mem_centralizer_of_mem_normalizer hgL hc
     have h1 : m * (i * c) * m⁻¹ * (i * c)⁻¹ = i * ((g * c * g⁻¹) * c⁻¹) * i⁻¹ := by
       rw [← hm (i * c) hy]
       calc g * (i * c) * g⁻¹ * (i * c)⁻¹ = (g * i * g⁻¹) * (g * c * g⁻¹) * c⁻¹ * i⁻¹ := by group
@@ -353,7 +339,7 @@ theorem shape_of_isZ3L34OrHeisSL34 (hW : IsZ3L34OrHeisSL34 W) {N E : Subgroup W}
       _ = 3 := by rw [Nat.card_eq_fintype_card]; rfl
   ·
     have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     have : Group.IsPerfect V :=
       Group.IsPerfect.ofSurjective (f := eV.symm.toMonoidHom) eV.symm.surjective
     have hVN : V ≤ N := le_of_isPerfect_of_isSolvable_quotient hs

@@ -26,6 +26,8 @@ import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigi
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidSetup
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidTheta
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -81,18 +83,6 @@ private theorem nonempty_omega_mulEquiv_proj {σ : Type} [Fintype σ] [Decidable
   ⟨QuotientGroup.quotientBot.symm.trans
     (QuotientGroup.quotientMulEquivOfEq
       (CFSG.SectionRank.EvenCover.statedScalars_subgroupOf_statedOmega_eq_bot hQ₀ hv).symm)⟩
-
-private theorem exists_noncomm_of_isPerfect (G : Type) [Group G] [Nontrivial G]
-    [Group.IsPerfect G] : ∃ x y : G, x * y ≠ y * x := by
-  by_contra hc
-  exact Group.IsPerfect.not_isMulCommutative G ⟨⟨fun x y =>
-    Classical.byContradiction fun hxy => hc ⟨x, y, hxy⟩⟩⟩
-
-private theorem exists_noncomm_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∃ x y : Y, x * y ≠ y * x) : ∃ x y : X, x * y ≠ y * x := by
-  obtain ⟨x, y, hxy⟩ := h
-  refine ⟨e.symm x, e.symm y, fun h' => hxy ?_⟩
-  simpa using congrArg e h'
 
 private theorem card_plus_four {q : ℕ} (hq0 : 0 < q) {K : Type} [Field K] [Finite K]
     [CharP K 2] (hK : Nat.card K = q) {X : Type} [Group X]
@@ -189,7 +179,7 @@ theorem isOmegaPlus_four_facts {q : ℕ} {X : Type} [Group X] (hq : ∃ a : ℕ,
     CFSG.LieType.Universal.Spin.isPerfect_statedOmega_quadPlus (K := K) (n := 4) (by norm_num)
   obtain ⟨iso⟩ := nonempty_omega_mulEquiv_proj
     (CFSG.LieType.Universal.Spin.coe_quadPlus 4 K) (exists_quadPlus_ne_zero 4 (le_refl 4) K)
-  refine ⟨e.isSimpleGroup, exists_noncomm_of_mulEquiv e (exists_noncomm_of_isPerfect _), ?_,
+  refine ⟨e.isSimpleGroup, exists_noncomm_of_mulEquiv e (noncomm_of_perfect_nontrivial _), ?_,
     card_plus_four hq0 hK (e.trans iso)⟩
   have hmodel : CFSG.Open.StatedClassicalModel X .POmegaPlus 4 2 a :=
     ⟨⟨Nat.prime_two, by omega, le_refl 4⟩, K, hF, hfin, hK.trans hqa, ⟨e.trans iso⟩⟩
@@ -211,7 +201,7 @@ theorem isOmegaMinus_four_facts {q : ℕ} {X : Type} [Group X] (hq : ∃ a : ℕ
   obtain ⟨iso⟩ := nonempty_omega_mulEquiv_proj
     (CFSG.LieType.Universal.Spin.coe_quadMinus 4 K b c)
     (exists_quadMinus_ne_zero 4 (le_refl 4) K b c)
-  refine ⟨e.isSimpleGroup, exists_noncomm_of_mulEquiv e (exists_noncomm_of_isPerfect _), ?_,
+  refine ⟨e.isSimpleGroup, exists_noncomm_of_mulEquiv e (noncomm_of_perfect_nontrivial _), ?_,
     card_minus_four hq0 hK hirr (e.trans iso)⟩
   have hmodel : CFSG.Open.StatedClassicalModel X .POmegaMinus 4 2 a :=
     ⟨⟨Nat.prime_two, by omega, le_refl 4⟩, K, hF, hfin, hK.trans hqa, b, c, hirr,

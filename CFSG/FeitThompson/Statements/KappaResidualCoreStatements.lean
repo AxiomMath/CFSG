@@ -57,7 +57,7 @@ theorem natCard_conjBy (Y : Subgroup G) (g : G) : Nat.card ↥(conjBy Y g) = Nat
 
 theorem conjBy_le_conjBy_iff {X Y : Subgroup G} {g : G} :
     conjBy X g ≤ conjBy Y g ↔ X ≤ Y := by
-  simp only [_root_.IsConcreteLE.le_iff, mem_conjBy]
+  simp only [_root_.IsMemLE.le_iff_mem_imp_mem, mem_conjBy]
   refine ⟨fun h x hx => ?_, fun h _ hx => h hx⟩
   have hx' : g * (g⁻¹ * x * g) * g⁻¹ ∈ X := by simpa [mul_assoc] using hx
   simpa [mul_assoc] using h hx'
@@ -116,10 +116,6 @@ theorem IsElementaryAbelianPlane.isMulCommutative (h : IsElementaryAbelianPlane 
 theorem IsElementaryAbelianPlane.mul_comm (h : IsElementaryAbelianPlane p A) {x y : G}
     (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x :=
   congrArg Subtype.val (h.isMulCommutative.is_comm.comm (⟨x, hx⟩ : ↥A) ⟨y, hy⟩)
-
-theorem IsElementaryAbelianPlane.two_mem_elementaryAbelianRanks
-    (h : IsElementaryAbelianPlane p A) : 2 ∈ elementaryAbelianRanks p G :=
-  mem_elementaryAbelianRanks.2 ⟨A, h⟩
 
 @[expose]
 def pCoreOf [Finite G] (p : ℕ) (M : Subgroup G) : Subgroup G := (pCore p ↥M).map M.subtype

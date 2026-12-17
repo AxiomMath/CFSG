@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.LinearSetup
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBenderComponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -186,7 +188,7 @@ theorem caseOne_mem_or_of_centralizes {s : EscapingQuotient z}
   obtain ⟨j, hjR, hjK⟩ := caseOne_exists_mem_centralizer hset hz hesc hJ hzJ hlin hs
   rw [caseOne_component_centralizer_eq hset hz hesc hJ hzJ hlin] at hjK
   have hjJ : j ∈ J := hlin.le hjR
-  rcases eq_one_or_eq_of_mem_zpowers hq.bar_order hjK with h | h
+  rcases involution_zpowers_elements hq.bar_order hjK with h | h
   · left
     rw [inv_mul_eq_one] at h
     exact h ▸ hjJ

@@ -20,7 +20,7 @@ theorem imgM_pPrimeCoreOf_central {K : Subgroup G} (hKM : K ≤ M) (hKq : IsQuas
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Kb : Subgroup (Mb M) := imgM M K with hKb
   set Nb : Subgroup (Mb M) := imgM M (pPrimeCoreOf 2 K) with hNb
-  have hNK : Nb ≤ Kb := imgM_mono (TwoThin.pPrimeCoreOf_le K)
+  have hNK : Nb ≤ Kb := imgM_mono (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K)
   have hnorm : (Nb.subgroupOf Kb).Normal := by
     refine ⟨fun n hn k => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -29,7 +29,7 @@ theorem imgM_pPrimeCoreOf_central {K : Subgroup G} (hKM : K ≤ M) (hKq : IsQuas
     have hk₀' : (k₀ : G) * o * (k₀ : G)⁻¹ ∈ pPrimeCoreOf 2 K :=
       (Subgroup.mem_normalizer_iff.1
         (TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hk₀)) o).1 ho
-    refine mem_imgM_iff.2 ⟨k₀ * ⟨o, hKM (TwoThin.pPrimeCoreOf_le K ho)⟩ * k₀⁻¹, ?_, ?_⟩
+    refine mem_imgM_iff.2 ⟨k₀ * ⟨o, hKM (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K ho)⟩ * k₀⁻¹, ?_, ?_⟩
     · simpa using hk₀'
     · simp only [map_mul, map_inv, hon, hk₀k]
       rfl
@@ -37,9 +37,9 @@ theorem imgM_pPrimeCoreOf_central {K : Subgroup G} (hKM : K ≤ M) (hKq : IsQuas
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNK).toEquiv]
     have h1 : Nat.card Nb ∣ Nat.card ((pPrimeCoreOf 2 K).subgroupOf M) := Subgroup.card_map_dvd _ _
     have h2 : Nat.card ((pPrimeCoreOf 2 K).subgroupOf M) = Nat.card (pPrimeCoreOf 2 K) :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe ((TwoThin.pPrimeCoreOf_le K).trans hKM)).toEquiv
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K).trans hKM)).toEquiv
     rw [h2] at h1
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) h1
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) h1
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hKq hnorm with htop | hcen
   · exfalso
     have hcard : Nat.card (Nb.subgroupOf Kb) = Nat.card ↥Kb := by

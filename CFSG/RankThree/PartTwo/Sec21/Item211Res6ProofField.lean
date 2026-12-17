@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofFieldTools
 public import CFSG.GH74.GLS.IVK.L2.FixedSL
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLRestField
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofDihedralMain
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -26,18 +29,6 @@ theorem two_ne_zero_of_charP {p : ℕ} [Fact p.Prime] [CharP K p] (hp3 : 3 < p) 
   rw [CharP.cast_eq_zero_iff K p] at h'
   have := Nat.le_of_dvd (by norm_num) h'
   omega
-
-theorem zpow_apply_eq_self {Y : Type*} [Group Y] {t : MulAut Y} {y : Y} (h : t y = y) (k : ℤ) :
-    (t ^ k) y = y := by
-  have hmem : t ∈ MulAction.stabilizer (MulAut Y) y := h
-  exact (zpow_mem hmem k : t ^ k ∈ MulAction.stabilizer (MulAut Y) y)
-
-theorem mul_conj_eq_of_apply {Y : Type*} [Group Y] {τ : MulAut Y} {x : Y} (h : τ x = x) :
-    τ * MulAut.conj x = MulAut.conj x * τ := by
-  have e := mul_conj_mul_inv' τ x
-  rw [h] at e
-  calc τ * MulAut.conj x = τ * MulAut.conj x * τ⁻¹ * τ := by group
-    _ = MulAut.conj x * τ := by rw [e]
 
 theorem outerCentConcl_of_field [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp3 : 3 < p)
     {T : Subgroup (MulAut (projectiveSL 3 K))} (hX : xZero ∈ T)
@@ -244,7 +235,7 @@ theorem outerCentConcl_of_field [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] 
       rw [← MulAut.mul_apply, h1, MulAut.mul_apply, hTfix t₁ ht₁ _ ⟨A₀, rfl⟩]
     obtain ⟨A₀', hA₀'⟩ := (hrange A').mp hA'fix
     refine ⟨A₀', ?_⟩
-    rw [hFapp, hFapp, hA₀', mul_conj_mul_inv', hcA]
+    rw [hFapp, hFapp, hA₀', Fischer.mul_conj_mul_inv, hcA]
   ·
     intro Q hQS hQ2 hQn q hq s hs
     obtain ⟨a, rfl⟩ := hQS hq

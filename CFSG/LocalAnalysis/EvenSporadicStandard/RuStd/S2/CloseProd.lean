@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.Defs
 public import CFSG.LieType.SteinbergBRSmallAltSylow
 public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.LieType.Multipliers.U43Bridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.RuStd.S2.Defs
 
 public section
 
@@ -82,7 +84,7 @@ end NonabSimple
 
 theorem card_a6 : Nat.card A6 = 360 := by
   have h : 2 * Nat.card A6 = Nat.factorial 6 :=
-    CFSG.LieType.SteinbergBR.SmallAlt.card_alternating (m := 6) (by norm_num)
+    card_alt_two_mul_factorial (m := 6) (by norm_num)
   rw [show Nat.factorial 6 = 720 by decide] at h
   omega
 
@@ -107,15 +109,6 @@ theorem outer (h : IsA6 A) : IsPGroup 2 (Outer ↥A) := by
     (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e.symm)
 
 end IsA6
-
-theorem u43_simple : IsSimpleGroup U43 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h := CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU
-    (CFSG.LieType.Multipliers.U43.F9) 3 1
-    (by rw [Nat.card_eq_fintype_card, CFSG.LieType.Multipliers.U43.F9.card_eq]; norm_num) 4
-    (by norm_num) (by simp)
-  rw [pow_one] at h
-  exact h
 
 theorem card_u43 : Nat.card U43 = 3265920 := CFSG.LieType.Multipliers.U43.card_X₀
 
@@ -236,7 +229,7 @@ theorem eq_of_le_of_inf_eq_bot (h : ProdSplit N A B) {M : Subgroup G} (hM : M �
 theorem sup_eq (h : ProdSplit N A B) : A ⊔ B = N := by
   refine le_antisymm (sup_le h.le_A h.le_B) fun n hn => ?_
   obtain ⟨a, ha, b, hb, rfl⟩ := h.prod n hn
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
 
 theorem le_of_le (h : ProdSplit N A B) {M : Subgroup G} (hA : A ≤ M) (hB : B ≤ M) : N ≤ M := by
   rw [← h.sup_eq]

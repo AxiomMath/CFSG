@@ -131,3 +131,38 @@ open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.MonsterConv.Perm CFSG.KC.Fi24Net
 end CFSG.KC.RouteP
 
 end
+
+namespace CFSG.KD.RouteP.BridgeCk
+open CFSG.KC.RouteP
+open CFSG.KC
+
+public theorem closeS_succR (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (gens : List Int) (n s : Nat) :
+    closeS NW KA KB gens (n + 1) s = closeS NW KA KB gens n (roundS NW KA KB gens s) := by
+  show CFSG.KC.Loop.strictN (roundS NW KA KB gens s) (closeS NW KA KB gens n) = _
+  generalize roundS NW KA KB gens s = y
+  cases y <;> rfl
+
+end CFSG.KD.RouteP.BridgeCk
+
+namespace CFSG.KD.RouteP.GeomLv
+open CFSG.KC
+open CFSG.KC.RouteP
+
+public theorem closeS_zero (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (gens : List Int) (a : Nat) :
+    closeS NW KA KB gens 0 a = a := rfl
+
+end CFSG.KD.RouteP.GeomLv
+
+namespace CFSG.KD.RouteP.GeomLv
+open CFSG.KC
+open CFSG.KC.Loop
+open CFSG.KC.RouteP
+
+public theorem closeS_one {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {gens : List Int} {n a b c : Nat}
+    (h : Nat.beq (roundS NW KA KB gens a) b = true) (hc : closeS NW KA KB gens n b = c) :
+    closeS NW KA KB gens (n + 1) a = c := by
+  change strictN (roundS NW KA KB gens a) (closeS NW KA KB gens n) = c
+  rw [KS.Ord.strictN_eqO, Nat.eq_of_beq_eq_true h]
+  exact hc
+
+end CFSG.KD.RouteP.GeomLv

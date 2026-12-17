@@ -144,12 +144,6 @@ end E6
 section Cat
 
 
-theorem conj_injective_cat_E6 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.E6 q).Valid) :
-    Function.Injective (MulAut.conj : Cat ⟨TauCeti.LieTypeIndex.E6 q, hv⟩ →*
-      MulAut (Cat ⟨TauCeti.LieTypeIndex.E6 q, hv⟩)) := by
-  obtain ⟨K, _, _, -, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e6 q hv
-  exact conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot)
-
 theorem exists_plane_cat_E6_of_twisted (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.E6 q).Valid) {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
     (h : ∀ (K : Type) [Field K] [Finite K], Nat.card K = q.card → CharP K q.p →
@@ -218,7 +212,7 @@ theorem exists_plane_cat_E6_of_twisted (q : TauCeti.PrimePower)
     exact Ne.symm h3
   have hφ : Function.Injective (ε.symm.toMonoidHom) := ε.symm.injective
   obtain ⟨hE', hc', hR0, hRp, hN⟩ := ((hER.map c hc).comap ι hι hE hR).map _ hφ
-  have hinj := conj_injective_cat_E6 q hv
+  have hinj := CFSG.LieType.SeitzGeneration.conj_injective_cat_E6 q hv
   have hn' : ((E.map c).comap ι).map ε.symm.toMonoidHom ≤
       Subgroup.normalizer ((((R.map c).comap ι).map ε.symm.toMonoidHom : Subgroup _) : Set _) := by
     intro x hx

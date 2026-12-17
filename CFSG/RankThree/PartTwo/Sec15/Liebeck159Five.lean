@@ -23,13 +23,6 @@ variable {G : Type} [Group G] [Finite G]
 
 section Certs
 
-omit [Finite G] in
-private theorem exists_sylow_ge {p : ℕ} [Fact p.Prime] {K P : Subgroup G} (hPK : P ≤ K)
-    (hP : IsPGroup p P) : ∃ R : Subgroup G, CFSG.ABGLocalTools.IsSylowOf p R K ∧ P ≤ R := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(Q : Subgroup ↥K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hPK hx⟩, hQ (show (⟨x, hPK hx⟩ : ↥K) ∈ P.subgroupOf K from hx), rfl⟩
-
 private theorem not_three_dvd_of_not_modNine_two {n m : ℕ}
     (h : ¬ (2 ^ (n * m) % 9 = 1 ∨ 2 ^ (n * m) % 9 = 8)) : ¬ 3 ∣ n := by
   rintro ⟨k, rfl⟩
@@ -90,7 +83,7 @@ theorem false_of_case148Five_data (h138 : Item138N) (h41 : Sec4.Item4_1LargePrim
   have hAN : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer (J : Set G) :=
     fun a ha => ⟨hcN a ha, hAJ ha⟩
-  obtain ⟨P, hP, hAP⟩ := exists_sylow_ge hAN hA3
+  obtain ⟨P, hP, hAP⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hAN hA3
   have hΩ : A ≠ omegaOneThree P :=
     leaf2_omega_ne hRc hcA hAJ hJΔ hn hX hsplit hfield hKLJ hKn hP hAP
   obtain ⟨hmod9, hL9⟩ := leaf2_card_L h138 h41 hRc hnm hL3 hJ hP hAP hΩ hA9 hAeq

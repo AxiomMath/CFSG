@@ -84,27 +84,6 @@ section Main
 
 variable {f : ℕ} {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem scalarsU_le_torus (hU : UnitaryFieldData 2 f K) :
-    scalarsU K f ≤ (torusSU 5 5 K).subgroupOf (unitarySU 2 f K 5) := by
-  intro w hw
-  have hw' : (w : GL (Fin 5) K) ∈ StatedScalars (Fin 5) K := Subgroup.mem_subgroupOf.mp hw
-  obtain ⟨c, hc⟩ := hw'
-  have hdet := ((mem_unitarySU_iff hU).mp w.2).1
-  have hc5 : c ^ 5 = 1 := by
-    rw [← hc] at hdet
-    have h2 : ((Matrix.GeneralLinearGroup.scalar (Fin 5) c : GL (Fin 5) K) :
-        Matrix (Fin 5) (Fin 5) K) = (c : K) • (1 : Matrix (Fin 5) (Fin 5) K) := by
-      simp [Matrix.GeneralLinearGroup.scalar, Matrix.smul_one_eq_diagonal]
-    rw [h2, det_smul_one_five] at hdet
-    exact Units.ext (by simpa using hdet)
-  have h1 : Matrix.GeneralLinearGroup.scalar (Fin 5) c = diagU (fun _ => c) := by
-    apply Units.ext
-    rw [diagU_val]
-    simp [Matrix.GeneralLinearGroup.scalar]
-  rw [Subgroup.mem_subgroupOf, ← hc, h1]
-  exact mem_torusSU_iff.mpr ⟨fun _ => c, fun _ => hc5, by simp [Finset.prod_const, hc5], rfl⟩
-
 variable {G : Type} [Group G] [Finite G] {L A₀ F : Subgroup G}
 
 theorem exists_r12plane (h : Table123Core 5 L A₀ F) (hmodel : RowModel 5 L 12) :

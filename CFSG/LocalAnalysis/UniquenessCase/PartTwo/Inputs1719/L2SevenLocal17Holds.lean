@@ -13,6 +13,9 @@ public import CFSG.Adapters.StatedPSLTwoSeven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.L2SevenLocal17
 public import CFSG.Quasithin.Vol2.Ch10SecBL32O2
 public import CFSG.Quasithin.Vol2.Ch10SecBL32Prod
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -52,11 +55,11 @@ private theorem l32_permutes_of_le_pa {X : Subgroup Γ} (hX : Nat.card X = 3) (h
     rw [hX, CFSG.Quasithin.Vol2.Ch10.SecB.card_U3]
     norm_num
   have hsetcard : Nat.card ↥((X : Set Γ) * (U3 : Set Γ)) = 24 := by
-    have h := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf X U3
+    have h := card_setMul_mul_card_inf X U3
     rw [hX, CFSG.Quasithin.Vol2.Ch10.SecB.card_U3, hinf, Subgroup.card_bot] at h
     omega
   have hsetcard' : Nat.card ↥((U3 : Set Γ) * (X : Set Γ)) = 24 := by
-    have h := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf U3 X
+    have h := card_setMul_mul_card_inf U3 X
     rw [CFSG.Quasithin.Vol2.Ch10.SecB.card_U3, hX, inf_comm, hinf, Subgroup.card_bot] at h
     omega
   have hsetA : (X : Set Γ) * (U3 : Set Γ) = (Pa : Set Γ) := by
@@ -95,11 +98,11 @@ private theorem l32_permutes_of_le_kb {X : Subgroup Γ} (hX : Nat.card X = 3) (h
     norm_num
   have hXPb : X ≤ Pb := by intro x hx; exact (hXKb hx).1
   have hsetcard : Nat.card ↥((X : Set Γ) * (U3 : Set Γ)) = 24 := by
-    have h := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf X U3
+    have h := card_setMul_mul_card_inf X U3
     rw [hX, CFSG.Quasithin.Vol2.Ch10.SecB.card_U3, hinf, Subgroup.card_bot] at h
     omega
   have hsetcard' : Nat.card ↥((U3 : Set Γ) * (X : Set Γ)) = 24 := by
-    have h := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf U3 X
+    have h := card_setMul_mul_card_inf U3 X
     rw [CFSG.Quasithin.Vol2.Ch10.SecB.card_U3, hX, inf_comm, hinf, Subgroup.card_bot] at h
     omega
   have hsetA : (X : Set Γ) * (U3 : Set Γ) = (Pb : Set Γ) := by

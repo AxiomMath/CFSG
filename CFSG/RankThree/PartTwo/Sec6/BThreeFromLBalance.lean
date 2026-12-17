@@ -10,6 +10,10 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -60,36 +64,12 @@ section Chains
 
 variable {M : Type*} [Group M]
 
-theorem isSubnormal_trans {A B C : Subgroup M} (h₁ : CFSG.Open.IsSubnormal A B)
-    (h₂ : CFSG.Open.IsSubnormal B C) : CFSG.Open.IsSubnormal A C :=
-  h₁.trans h₂
-
-theorem isSubnormal_inf {A B : Subgroup M} (h : CFSG.Open.IsSubnormal A B) (K : Subgroup M) :
-    CFSG.Open.IsSubnormal (A ⊓ K) (B ⊓ K) := by
-  have h1 := CFSG.ComponentClassification.Components.chain_map K.subtype
-    (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf h K)
-  simpa only [Subgroup.subgroupOf_map_subtype] using h1
-
-theorem centralizer_subgroupOf_normalizer_normal (P : Subgroup M) :
-    ((Subgroup.centralizer (P : Set M)).subgroupOf (Subgroup.normalizer (P : Set M))).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (Subgroup.centralizer_le_normalizer _)]
-  intro c n hc hn
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro p hp
-  have hp' : n⁻¹ * p * n⁻¹⁻¹ ∈ P :=
-    (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) p).mp hp
-  rw [inv_inv] at hp'
-  have h1 := hc _ hp'
-  calc p * (n * c * n⁻¹) = n * ((n⁻¹ * p * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * p * n)) * n⁻¹ := by rw [h1]
-    _ = n * c * n⁻¹ * p := by group
-
 end Chains
 
 theorem subgroupOf_inf_centralizer {G : Type} [Group G] {H : Subgroup G} {b : G} (hb : b ∈ H) :
     (H ⊓ Subgroup.centralizer ({b} : Set G)).subgroupOf H =
       Subgroup.centralizer ((Subgroup.zpowers (⟨b, hb⟩ : H) : Subgroup H) : Set H) := by
-  rw [centralizer_zpowers_eq]
+  rw [centralizer_zpowers']
   ext x
   simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
   constructor
@@ -97,14 +77,6 @@ theorem subgroupOf_inf_centralizer {G : Type} [Group G] {H : Subgroup G} {b : G}
     exact Subtype.ext hx
   · intro hx
     exact ⟨x.2, congrArg Subtype.val hx⟩
-
-theorem isPGroup_zpowers {Q : Type*} [Group Q] {x : Q} (hx : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  rw [Subgroup.coe_pow, ← hk, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, hx, one_zpow, Subgroup.coe_one]
 
 open CFSG.ComponentClassification CFSG.ComponentClassification.LBalance in
 theorem map_theta_commute {M Q : Type} [Group M] [Finite M] [Group Q] [Finite Q]
@@ -115,13 +87,13 @@ theorem map_theta_commute {M Q : Type} [Group M] [Finite M] [Group Q] [Finite Q]
       a * c = c * a) :
     ∀ t ∈ aschbacherSolvableCore 3 Q, ∀ y : Q, ρ t * ρ y = ρ y * ρ t := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hρN : ρ.range ≤ N := subnormal_le hsn
+  have hρN : ρ.range ≤ N := Open.IsSubnormal.le hsn
   set θQ := aschbacherSolvableCore 3 Q with hθQ
   set Tbar := θQ.map ρ with hTbar
   set O := CFSG.Open.lBalancePrimeCore 3 N with hO
   have hON : O ≤ N := primeCore_le 3 N
   have hNO : N ≤ Subgroup.normalizer (O : Set M) :=
-    Sec4.le_normalizer_of_subgroupOf_normal hON (primeCore_normal 3 N)
+    le_normalizer_of_subgroupOf_normal hON (primeCore_normal 3 N)
   have hTY : Tbar ≤ ρ.range := Subgroup.map_le_range ρ θQ
   have hTsn : CFSG.Open.IsSubnormal Tbar N := by
     refine CFSG.Open.IsSubnormal.step hTY ?_ hsn
@@ -131,7 +103,7 @@ theorem map_theta_commute {M Q : Type} [Group M] [Finite M] [Group Q] [Finite Q]
   have hTO : Tbar ≤ O := by
     have hTN : Tbar ≤ N := hTY.trans hρN
     have h1 : (Tbar.subgroupOf N).IsSubnormal :=
-      Components.mathlib_subnormal_of_chain ((subnormal_subgroupOf_iff hTN).mpr hTsn)
+      Open.IsSubnormal.mathlib ((subnormal_subgroupOf_iff hTN).mpr hTsn)
         Subgroup.IsSubnormal.top
     have h2 : ¬ 3 ∣ Nat.card (Tbar.subgroupOf N) := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTN).toEquiv]
@@ -197,10 +169,10 @@ theorem map_theta_commute {M Q : Type} [Group M] [Finite M] [Group Q] [Finite Q]
       ((QuotientGroup.quotientKerEquivRange ψ).trans (MulEquiv.subgroupCongr hψrange))
   have hOq : CFSG.Open.IsQuasisimple (Q ⧸ θQ) := ⟨hQq.1.commutator_eq_top, hQq.2.1⟩
   have hcomp : CFSG.Open.IsComponentOf (quotientImage 3 N ρ.range) ⊤ := by
-    refine ⟨le_top, ?_, Components.quasisimple_of_equiv e.symm hOq⟩
+    refine ⟨le_top, ?_, Open.IsQuasisimple.of_mulEquiv e.symm hOq⟩
     have hchain : CFSG.Open.IsSubnormal (ρ.range.subgroupOf N) ⊤ :=
       (subnormal_subgroupOf_iff hρN).mpr hsn
-    have hmapped := Components.chain_map (QuotientGroup.mk' (CFSG.pPrimeCore 3 N)) hchain
+    have hmapped := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (QuotientGroup.mk' (CFSG.pPrimeCore 3 N)) hchain
     simpa only [quotientImage,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] using hmapped
   obtain ⟨L, -, hLmin⟩ := Finite.exists_le_minimal
@@ -266,33 +238,33 @@ theorem bThreeProperty_of_three_dvd (hGW : GWLBalanceStatement) {G : Type} [Grou
   set C := Subgroup.centralizer ({b} : Set G) with hC
   have hch1 : CFSG.Open.IsSubnormal Y (X ⊓ C) :=
     (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hYXC).mp
-      (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hYsn)
+      (Open.IsSubnormal.of_mathlib hYsn)
   have hch2 : CFSG.Open.IsSubnormal X H :=
     (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hXH).mp
-      (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hX'.2.1)
-  have hch3 : CFSG.Open.IsSubnormal Y (H ⊓ C) := isSubnormal_trans hch1 (isSubnormal_inf hch2 C)
+      (Open.IsSubnormal.of_mathlib hX'.2.1)
+  have hch3 : CFSG.Open.IsSubnormal Y (H ⊓ C) := Open.IsSubnormal.trans hch1 (Open.IsSubnormal.inf hch2 C)
   set π : H →* H ⧸ CFSG.pPrimeCore 3 H := QuotientGroup.mk' (CFSG.pPrimeCore 3 H) with hπ
   set b' : H := ⟨b, hbH⟩ with hb'
   set ρ : Y →* H ⧸ CFSG.pPrimeCore 3 H := π.comp (Subgroup.inclusion hYH) with hρ
   set P : Subgroup (H ⧸ CFSG.pPrimeCore 3 H) := Subgroup.zpowers (π b') with hP
   set N := Subgroup.normalizer (P : Set (H ⧸ CFSG.pPrimeCore 3 H)) with hN
   have hb'3 : b' ^ 3 = 1 := Subtype.ext (by simpa [b'] using hb3)
-  have hP3 : IsPGroup 3 P := isPGroup_zpowers (by rw [← map_pow, hb'3, map_one])
+  have hP3 : IsPGroup 3 P := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three (by rw [← map_pow, hb'3, map_one])
   have hcen : (Subgroup.centralizer ((Subgroup.zpowers b' : Subgroup H) : Set H)).map π =
       Subgroup.centralizer (P : Set (H ⧸ CFSG.pPrimeCore 3 H)) := by
     rw [centralizer_map_eq_of_pGroup_prime_complement_kernel 3 Nat.prime_three π
-      (QuotientGroup.mk'_surjective _) ?_ _ (isPGroup_zpowers hb'3), MonoidHom.map_zpowers]
+      (QuotientGroup.mk'_surjective _) ?_ _ (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hb'3), MonoidHom.map_zpowers]
     rw [hπ, QuotientGroup.ker_mk']
     exact Sec4.not_three_dvd_card_pPrimeCore
   have hsn : CFSG.Open.IsSubnormal ρ.range N := by
-    have h1 := CFSG.ComponentClassification.Components.chain_map π
+    have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map π
       (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf hch3 H)
     rw [subgroupOf_inf_centralizer hbH, hcen] at h1
     have h2 : ρ.range = (Y.subgroupOf H).map π := by
       rw [hρ, MonoidHom.range_comp, Subgroup.inclusion_range]
     rw [h2]
-    exact isSubnormal_trans h1 (CFSG.Open.IsSubnormal.step
-      (Subgroup.centralizer_le_normalizer _) (centralizer_subgroupOf_normalizer_normal P)
+    exact Open.IsSubnormal.trans h1 (CFSG.Open.IsSubnormal.step
+      (Subgroup.centralizer_le_normalizer _) (centralizer_normal_normalizer P)
       (CFSG.Open.IsSubnormal.refl N))
   have hker : ¬ 3 ∣ Nat.card ρ.ker := by
     have hle : ρ.ker.map (Subgroup.inclusion hYH) ≤ CFSG.pPrimeCore 3 H := by
@@ -305,7 +277,7 @@ theorem bThreeProperty_of_three_dvd (hGW : GWLBalanceStatement) {G : Type} [Grou
     exact Sec4.not_three_dvd_card_pPrimeCore (h.trans (Subgroup.card_dvd_of_le hle))
   have hK : CFSG.Open.lBalanceIsKGroup (H ⧸ CFSG.pPrimeCore 3 H) :=
     lBalanceIsKGroup_of_isKGroup
-      (CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient hH.kGroup _)
+      (IsKGroup.quotient hH.kGroup _)
   obtain ⟨-, -, hGW3⟩ := hGW (H ⧸ CFSG.pPrimeCore 3 H) hK 3 Nat.prime_three P hP3
   have hcomm := map_theta_commute N ρ hsn hYp hYq hY3 hker
     (hGW3 (lBalancePrimeCore_top_quotient H))

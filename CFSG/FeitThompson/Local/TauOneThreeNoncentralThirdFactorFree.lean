@@ -29,6 +29,13 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -42,26 +49,6 @@ open Subgroup CFSG.FeitThompson
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem le_centralizer_of_le_centralizer_symm {A B : Subgroup G}
-    (h : A ≤ centralizer (B : Set G)) : B ≤ centralizer (A : Set G) := by
-  rw [← Subgroup.commutator_eq_bot_iff_le_centralizer] at h ⊢
-  rwa [Subgroup.commutator_comm]
-
-theorem natCard_eq_pow_factorization_of_le_of_le [Finite G] {v : ℕ} (hv : v.Prime)
-    {U K S : Subgroup G} (hUK : U ≤ K) (hKS : K ≤ S)
-    (hU : Nat.card ↥U = v ^ (Nat.card ↥S).factorization v) :
-    Nat.card ↥U = v ^ (Nat.card ↥K).factorization v := by
-  have hdvdK : v ^ (Nat.card ↥S).factorization v ∣ Nat.card ↥K :=
-    hU ▸ Subgroup.card_dvd_of_le hUK
-  have h1 : (Nat.card ↥S).factorization v ≤ (Nat.card ↥K).factorization v :=
-    (Nat.Prime.pow_dvd_iff_le_factorization hv Nat.card_pos.ne').1 hdvdK
-  have h2 : (Nat.card ↥K).factorization v ≤ (Nat.card ↥S).factorization v :=
-    (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2
-      (Subgroup.card_dvd_of_le hKS) v
-  rw [hU]
-  congr 1
-  omega
 
 theorem factorization_natCard_sigmaCore_inf_eq [Finite G] {M L : Subgroup G} {v : ℕ}
     (hv : v.Prime) (hHallG : IsHallPiSubgroup (sigmaPrimes M) (sigmaCore M))
@@ -167,12 +154,12 @@ theorem FNI_tau13_noncentral_third_factor_free
   have hNQZ : normalizer (Q : Set G) ≤ normalizer ((zpowers z : Subgroup G) : Set G) := by
     have : ((zpowers z : Subgroup G).subgroupOf Q).Characteristic :=
       @characteristic_of_isCyclic _ _ _ hQcyc _
-    have h := normalizer_le_normalizer_map_subtype Q ((zpowers z : Subgroup G).subgroupOf Q)
+    have h := normalizer_le_normalizer_map_characteristic Q ((zpowers z : Subgroup G).subgroupOf Q)
     rwa [Subgroup.map_subgroupOf_eq_of_le hZQ] at h
   have hNE₃Z : normalizer (E₃ : Set G) ≤ normalizer ((zpowers z : Subgroup G) : Set G) := by
     have : ((zpowers z : Subgroup G).subgroupOf E₃).Characteristic :=
       @characteristic_of_isCyclic _ _ _ htf.isCyclic_E₃ _
-    have h := normalizer_le_normalizer_map_subtype E₃ ((zpowers z : Subgroup G).subgroupOf E₃)
+    have h := normalizer_le_normalizer_map_characteristic E₃ ((zpowers z : Subgroup G).subgroupOf E₃)
     rwa [Subgroup.map_subgroupOf_eq_of_le hZE₃] at h
   have hEZ : E ≤ normalizer ((zpowers z : Subgroup G) : Set G) :=
     htf.semidirect_E.le_normalizer.trans hNE₃Z
@@ -188,7 +175,7 @@ theorem FNI_tau13_noncentral_third_factor_free
     by_cases hb : ⁅(sigmaCore M ⊓ L : Subgroup G), (M ⊓ L : Subgroup G)⁆ = ⊥
     · have h1 : (sigmaCore M ⊓ L : Subgroup G) ≤ centralizer ((M ⊓ L : Subgroup G) : Set G) :=
         Subgroup.commutator_eq_bot_iff_le_centralizer.1 hb
-      exact le_centralizer_of_le_centralizer_symm
+      exact le_centralizer_comm
         (h1.trans (centralizer_le (SetLike.coe_subset_coe.2 (le_inf hQM hQL))))
     · obtain ⟨hqσL, -⟩ := hcomm hb
       refine hXcent Q (le_inf hQE hQL) ?_
@@ -203,7 +190,7 @@ theorem FNI_tau13_noncentral_third_factor_free
     rw [← hCQ]
     refine le_antisymm (le_inf inf_le_left
       (inf_le_right.trans ((centralizer_le_normalizer _).trans hNQL))) ?_
-    exact le_inf inf_le_left (le_centralizer_of_le_centralizer_symm hQJ)
+    exact le_inf inf_le_left (le_centralizer_comm hQJ)
   have hncM : ∀ g : G, L ≠ CFSG.FeitThompson.conjSubgroup M g := hLnc
   have hCbot : sigmaCore M ⊓ centralizer (E₃ : Set G) = ⊥ := by
     by_contra hCne
@@ -217,7 +204,7 @@ theorem FNI_tau13_noncentral_third_factor_free
       hCS.trans (sigmaCore_le M)
     have hECn : E ≤ normalizer ((sigmaCore M ⊓ centralizer (E₃ : Set G) : Subgroup G) : Set G) :=
       le_normalizer_inf_of_le_normalizer (hEM.trans (le_normalizer_sigmaCore M))
-        ((htf.semidirect_E.le_normalizer).trans (normalizer_le_normalizer_centralizer E₃))
+        ((htf.semidirect_E.le_normalizer).trans (normalizer_le_centralizer_normalizer E₃))
     have hsolvCE : Group.IsSolvable
         ↥((sigmaCore M ⊓ centralizer (E₃ : Set G)) ⊔ E : Subgroup G) :=
       isSolvable_of_le_of_isSolvable (sup_le hCM hEM) hMsolv
@@ -260,14 +247,14 @@ theorem FNI_tau13_noncentral_third_factor_free
       by_contra hpn
       have hccc := FBG_nonconjugate_intersection_prime_centralization h₁ h₂ h₃ G hG01 M L E p
         hsetup hpn hJne P (le_inf hPM hPL) (IsPGroup.of_card (n := 1) (by rw [hPcard, pow_one]))
-      exact hnotcent (le_centralizer_of_le_centralizer_symm
+      exact hnotcent (le_centralizer_comm
         (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hccc))
     have hvσ : v ∈ sigmaPrimes M := isPiSubgroup_iff.1 (isPiSubgroup_sigmaCore M) v
       (Nat.mem_primeFactors.2 ⟨hv, hvU.trans (Subgroup.card_dvd_of_le hUS), Nat.card_pos.ne'⟩)
     have hUsylML : Nat.card ↥U = v ^ (Nat.card ↥(M ⊓ L : Subgroup G)).factorization v := by
       rw [hUcard, hCJ, factorization_natCard_sigmaCore_inf_eq hv hHallG hvσ]
     have hQsylML : Nat.card ↥Q = q ^ (Nat.card ↥(M ⊓ L : Subgroup G)).factorization q :=
-      natCard_eq_pow_factorization_of_le_of_le hq (le_inf hQM hQL) inf_le_left hQcardM
+      card_eq_pow_factorization_of_le hq (le_inf hQM hQL) inf_le_left hQcardM
     exact FBG_tau_one_intersection_asymmetry h₁ h₄ h₅ h₆ G hG02 M L hMc hL hncM p hp hpτ hpτL
       P (le_inf hPM hPL) hPcard q v hq hv Q U ⟨le_inf hQM hQL, hQsylML⟩
       ⟨le_inf hUM hUL, hUsylML⟩ (le_inf (hPE.trans hEQ) (hPE.trans hEU)) hQP hUP hNQL hNUM

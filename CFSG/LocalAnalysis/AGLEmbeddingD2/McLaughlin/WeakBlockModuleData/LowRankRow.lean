@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.ParabolicCover
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TwoPureA6U33
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -28,18 +31,6 @@ open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2 CFSG.Open CFSG.QuasithinUnique
     2 ≤ Open.pRank 3 (⊤ : Subgroup Y)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem center_eq_bot_of_mulEquiv_alt {X : Type*} [Group X] {N : ℕ} (hN : 4 ≤ N)
-    (e : X ≃* alternatingGroup (Fin N)) : Subgroup.center X = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  have hc : e z ∈ Subgroup.center (alternatingGroup (Fin N)) := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro y
-    have := hz (e.symm y)
-    simpa using congrArg e this
-  rw [alternatingGroup.center_eq_bot (by simpa using hN), Subgroup.mem_bot] at hc
-  exact e.injective (by simpa using hc)
 
 theorem clauseO_of_lowRank (hL27 : OutL27) (hK1 : KFactLowRankNineThreeTwo)
     (hK2 : KFactOrthogonalTwoLieRank) {M S L : Subgroup G} (hL : IsWeakSBlock M S L)

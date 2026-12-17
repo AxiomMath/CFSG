@@ -1,9 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecDK
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts2
 public import CFSG.Quasithin.Vol2.Ch11StatementsH
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,9 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecD
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 
 variable {G : Type} [Group G]
-
-theorem card_conjSubgroup (A : Subgroup G) (g : G) : Nat.card (conjSubgroup A g) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -86,7 +83,7 @@ theorem stmt11_5_3_one (hTwo : TwoPointsFact) (h1102 : Stmt11_0_2) (h1003 : Stmt
     obtain ⟨⟨u, hu⟩, hne1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
     exact ⟨u, hu, fun h1 => hne1 (Subtype.ext h1)⟩
   obtain ⟨y₁, hy₁, -, hy₁L⟩ := hpt u₁ hu₁ hu₁1
-  obtain ⟨u₂, hu₂, hu₂P⟩ := IsConcreteLE.not_le_iff_exists.mp (hcon y₁⁻¹ (L.inv_mem hy₁))
+  obtain ⟨u₂, hu₂, hu₂P⟩ := not_le_iff_exists_mem_notMem.mp (hcon y₁⁻¹ (L.inv_mem hy₁))
   have hu₂1 : u₂ ≠ 1 := fun h1 => hu₂P (h1 ▸ Subgroup.one_mem _)
   obtain ⟨y₂, hy₂, hy₂u, hy₂L⟩ := hpt u₂ hu₂ hu₂1
   have hP : conjSubgroup V₁ y₁⁻¹ ≠ conjSubgroup V₁ y₂⁻¹ := by
@@ -100,7 +97,7 @@ theorem stmt11_5_3_one (hTwo : TwoPointsFact) (h1102 : Stmt11_0_2) (h1003 : Stmt
     L = _ := hgen.symm
     _ ≤ conjSubgroup L g := sup_le hy₁L hy₂L
   have hLeq : conjSubgroup L g = L :=
-    (Subgroup.eq_of_le_of_card_ge hLg (le_of_eq (card_conjSubgroup L g))).symm
+    (Subgroup.eq_of_le_of_card_ge hLg (le_of_eq (Sec1217.card_conj1217 L g))).symm
   exact hne ((h1003 G T L I n h).2.2.2.1.2 g (conjSubgroup_eq_iff_mem_normalizer.mp hLeq) hg)
 
 theorem card_V₁ (h1141 : Stmt11_4_1) (h : Hyp11 G T L I n) {V₁ : Subgroup G}
@@ -120,7 +117,7 @@ theorem rParam_ge_of_card {V V₁ L : Subgroup G} {n k : ℕ}
   by_contra hlt
   push Not at hlt
   have hlt' : E3.mQuot V U < k * n := by exact_mod_cast hlt
-  obtain ⟨c, hcU, hcN⟩ := IsConcreteLE.not_le_iff_exists.mp hnc
+  obtain ⟨c, hcU, hcN⟩ := not_le_iff_exists_mem_notMem.mp hnc
   have hUc : U ≤ V ⊓ conjSubgroup V c := fun u hu => ⟨hUV hu, mem_conjSubgroup_iff.mpr (by
     have hcu := Subgroup.mem_centralizer_iff.mp hcU u hu
     have : c * u * c⁻¹ = u := by rw [← hcu]; group
@@ -128,7 +125,7 @@ theorem rParam_ge_of_card {V V₁ L : Subgroup G} {n k : ℕ}
     exact hUV hu)⟩
   obtain ⟨y, -, hy⟩ := hone c hcN
   have hcardU := Subgroup.card_le_of_le (hUc.trans hy)
-  rw [card_conjSubgroup, hV₁] at hcardU
+  rw [Sec1217.card_conj1217, hV₁] at hcardU
   have hcard := E3.card_eq_two_pow_mul hV2 hUV
   rw [hV] at hcard
   have hle : 2 ^ ((k + 1) * n) ≤ 2 ^ (E3.mQuot V U + n) := by

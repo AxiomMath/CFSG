@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -19,44 +20,12 @@ theorem inner_row_of_centralizer {S : Type} [Group S] [Finite S] (hS : IsSimpleG
   obtain ⟨u, rfl⟩ := hin
   obtain ⟨B, hB, hcard⟩ := SeitzReduction.OmegaPilot.exists_component_centralizer_of_conj u hD
   rw [← hcard]
-  exact h u (SeitzReduction.OmegaPilot.orderOf_eq_two_of_conj hS hna hσ) B hB
+  exact h u (SeitzReduction.SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB
 
 theorem false_of_not_mem_range {S : Type} [Group S] {σ : MulAut S}
     (h : ∃ g : S, σ = MulAut.conj g) (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) : False := by
   obtain ⟨g, hg⟩ := h
   exact hout ⟨g, hg.symm⟩
-
-theorem isComponentOf_map_centralizer {S : Type*} [Group S] {t : S}
-    {B : Subgroup ↥(centralizer ({t} : Set S))} (hB : IsComponent B) :
-    Assembly.IsComponentOf (B.map (centralizer ({t} : Set S)).subtype)
-      (centralizer ({t} : Set S)) := by
-  rw [LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf
-    (map_subtype_le B)]
-  have h : (B.map (centralizer ({t} : Set S)).subtype).subgroupOf (centralizer ({t} : Set S)) =
-      B := Subgroup.comap_map_eq_self_of_injective (centralizer ({t} : Set S)).subtype_injective B
-  rw [h]
-  exact hB
-
-theorem card_quotient_center_map_centralizer {S : Type*} [Group S] {t : S}
-    (B : Subgroup ↥(centralizer ({t} : Set S))) :
-    Nat.card (↥(B.map (centralizer ({t} : Set S)).subtype) ⧸
-      center ↥(B.map (centralizer ({t} : Set S)).subtype)) = Nat.card (↥B ⧸ center ↥B) :=
-  (Nat.card_congr (QuotientGroup.congr _ _
-    (B.equivMapOfInjective _ (centralizer ({t} : Set S)).subtype_injective)
-    (Subgroup.map_center_eq _)).toEquiv).symm
-
-theorem card_quotient_center_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hna : ∃ a b : X, a * b ≠ b * a) : Nat.card (X ⧸ center X) = Nat.card X := by
-  have hZ : center X = ⊥ := ComponentClassification.BMCase.center_eq_bot_of_isSimpleGroup hna
-  exact Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
-    QuotientGroup.quotientBot).toEquiv
-
-theorem nonabelian_of_simple_of_card_ne_prime {X : Type*} [Group X] [IsSimpleGroup X]
-    (h : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have : IsMulCommutative X := ⟨⟨fun a b => hc a b⟩⟩
-  exact h ((Group.is_simple_iff_prime_card).1 inferInstance)
 
 theorem exists_conj_of_inner_eq_top {T S : Type*} [Group T] [Group S] (e : T ≃* S)
     (h : ComponentClassification.OuterAutomorphisms.inner S = ⊤) (α : MulAut T) :

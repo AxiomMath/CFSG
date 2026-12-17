@@ -39,9 +39,9 @@ theorem card_le_nine_of_fieldType {K : Type} [Field K] [Finite K]
   have hM3' : (M : Matrix (Fin 6) (Fin 6) K) ^ 3 = Matrix.scalar (Fin 6) (l : K) := by
     rw [← Units.val_pow_eq_pow_val, hM3, Matrix.GeneralLinearGroup.coe_scalar]
   have hxl : aeval x (X ^ 3 - C (l : K) : K[X]) = 0 := by
-    rw [map_sub, map_pow, aeval_X, aeval_C, hx, ← Matrix.toLin'_pow, hM3', sub_eq_zero]
+    rw [map_sub, map_pow, aeval_X, aeval_C, hx, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hM3', sub_eq_zero]
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Module.algebraMap_end_apply, Matrix.scalar_apply]
+    rw [Matrix.mulVecLin_apply, Module.algebraMap_end_apply, Matrix.scalar_apply]
     funext i
     rw [Matrix.mulVec_diagonal]
     rfl
@@ -77,8 +77,8 @@ theorem card_le_nine_of_fieldType {K : Type} [Field K] [Finite K]
   have hcm : ∀ A B : Matrix (Fin 6) (Fin 6) K, A * B = B * A →
       Commute (Matrix.toLin' A) (Matrix.toLin' B) := fun A B h => by
     change Matrix.toLin' A * Matrix.toLin' B = Matrix.toLin' B * Matrix.toLin' A
-    rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul,
-      ← Matrix.toLin'_mul, h]
+    rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, h]
   have hgl : ∀ A B : GL (Fin 6) K, A * B = B * A →
       Commute (Matrix.toLin' (A : Matrix (Fin 6) (Fin 6) K))
         (Matrix.toLin' (B : Matrix (Fin 6) (Fin 6) K)) := fun A B h =>
@@ -90,8 +90,8 @@ theorem card_le_nine_of_fieldType {K : Type} [Field K] [Finite K]
   · intro i j hij
     have h1 := Matrix.toLin'.injective hij
     exact Subtype.ext (Subtype.ext (Units.ext h1))
-  · rw [← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hker i, Units.val_one,
-      Matrix.toLin'_one]
+  · rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hker i, Units.val_one,
+      Matrix.mulVecLin_one]
     rfl
 
 end CFSG.StandardType.Line63.H5

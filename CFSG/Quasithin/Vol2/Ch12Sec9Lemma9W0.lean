@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.E3Lower
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma4Four
 public import CFSG.Quasithin.Vol2.Ch12Sec9Statements
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,46 +30,6 @@ theorem wClos_zero_eq {T V : Subgroup G} (hV2 : IsPGroup 2 V) :
   · refine iSup₂_le fun g hg => ?_
     refine le_iSup₂ (f := fun A (_ : A ∈ E3.gammaSet V 0 T) => A) (CFSG.conjugate V g)
       ⟨hg, g, le_rfl, (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup hV2 g) (le_refl _)).2 rfl⟩
-
-omit [Finite G] in
-theorem exists_two_pow_mem_of_mem_sup {L T : Subgroup G} (hT : IsPGroup 2 T)
-    (hTL : T ≤ Subgroup.normalizer (L : Set G)) {c : G} (hc : c ∈ L ⊔ T) :
-    ∃ k : ℕ, c ^ 2 ^ k ∈ L := by
-  have hc' : c ∈ (L : Set G) * (T : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left L T hTL]
-    exact hc
-  obtain ⟨l, hl, t, ht, rfl⟩ := hc'
-  have key : ∀ m : ℕ, ∃ l' ∈ L, (l * t) ^ m = l' * t ^ m := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, one_mem _, by simp⟩
-    | succ m ih =>
-      obtain ⟨l', hl', h⟩ := ih
-      refine ⟨l' * (t ^ m * l * (t ^ m)⁻¹), mul_mem hl' ?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.1 (hTL (pow_mem ht m)) l).1 hl
-      · rw [pow_succ, h]
-        group
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  have htk : t ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨l', hl', h⟩ := key (2 ^ k)
-  exact ⟨k, by rw [h, htk, mul_one]; exact hl'⟩
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer' (V : Subgroup G) :
-    Subgroup.normalizer (V : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  refine LinearS3.le_normalizer_of_conj_mem fun g hg x hx => ?_
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro v hv
-  have h1 : g⁻¹ * v * g ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) v).1 hv
-    rwa [inv_inv] at this
-  have h2 := hx _ h1
-  calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [h2]
-    _ = g * x * g⁻¹ * v := by group
 
 theorem inf_centralizer_eq_sup_inf_centralizer (h1222 : Stmt12_2_2) {T L V : Subgroup G}
     {n : ℕ} (h : Hyp1281One G T L V n) :
@@ -97,7 +59,7 @@ theorem inf_centralizer_eq_sup_inf_centralizer (h1222 : Stmt12_2_2) {T L V : Sub
   have hEV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hCN : L ⊔ T ≤ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    (le_inf Subgroup.le_normalizer (hEV.trans (normalizer_le_normalizer_centralizer' V))).trans
+    (le_inf Subgroup.le_normalizer (hEV.trans (normalizer_le_normalizer_CE V))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hCO : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (L ⊔ T) :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hCN hC2
@@ -132,7 +94,7 @@ theorem isUniqueM_normalizer_inf_centralizer (h1222 : Stmt12_2_2) (h37 : A37ForS
     rw [hb, Subgroup.card_bot] at this
     have h2 := Nat.one_lt_two_pow (n := n) (by rcases h.n_mem with rfl | rfl | rfl <;> omega)
     omega
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G))
     ⟨T ⊓ Subgroup.centralizer (V : Set G), fun hb => hVne (le_bot_iff.1 (hb ▸ hVP)),
       hyp.sylow.1.to_le inf_le_left, rfl⟩

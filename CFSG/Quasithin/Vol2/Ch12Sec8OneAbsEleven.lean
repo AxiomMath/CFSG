@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsTen
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabEleven
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsNine
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -114,7 +116,7 @@ theorem centralizer_V_le_normalizer_rconj_uA :
   have hgN : g ∈ Subgroup.normalizer (V : Set G) :=
     ((le_sup_left : L ≤ L ⊔ T).trans S.LT_le_normalizer_V) hg.mem
   have hc' : g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-    (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer'' _ hgN) c).mp hc
+    (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer _ hgN) c).mp hc
   exact normalizer_le_normalizer_uA V V₁
     (Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le (S.V₁_le) hc'))
 
@@ -126,7 +128,7 @@ theorem centralizer_V_le_normalizer_rconj_wA :
   have hgN : g ∈ Subgroup.normalizer (V : Set G) :=
     ((le_sup_left : L ≤ L ⊔ T).trans S.LT_le_normalizer_V) hg.mem
   have hc' : g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-    (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer'' _ hgN) c).mp hc
+    (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer _ hgN) c).mp hc
   exact Subgroup.inf_normalizer_le_normalizer_inf
     ⟨normalizer_le_normalizer_uA V V₁
       (Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le (S.V₁_le) hc')),
@@ -223,7 +225,7 @@ theorem eleven_four :
       intro v hv z hz
       exact (Subgroup.mem_centralizer_iff.mp (hCX v hv).2 z
         (rconj_centerOf_le_rconj_wA V V₁ g hz)).symm
-    obtain ⟨v, hv, z, hz, rfl⟩ := exists_eq_mul_of_mem_sup_of_forall_commute hVc heC
+    obtain ⟨v, hv, z, hz, rfl⟩ := exists_mul_of_mem_sup' hVc heC
     have hzU : z ∈ uA V V₁ := by
       have h1 : v⁻¹ * (v * z) ∈ uA V V₁ :=
         (uA V V₁).mul_mem ((uA V V₁).inv_mem (le_uA V V₁ hv))

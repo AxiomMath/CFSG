@@ -108,13 +108,6 @@ section BasisHom
 
 variable {X : Type*} [CommGroup X]
 
-theorem pow_val_add (u : X) (hu : u * u = 1) (a b : ZMod 2) :
-    u ^ (a + b).val = u ^ a.val * u ^ b.val := by
-  have hmod : ∀ n : ℕ, u ^ (n % 2) = u ^ n := by
-    intro n
-    conv_rhs => rw [← Nat.mod_add_div n 2, pow_add, pow_mul, sq, hu, one_pow, mul_one]
-  rw [ZMod.val_add, hmod, pow_add]
-
 def secOf (hX : ∀ x : X, x * x = 1) (u : Fin 4 → X) : G6.coreMod 5 →* X where
   toFun w := ∏ k : Fin 4, u k ^ (crd w k).val
   map_one' := by simp [crd]

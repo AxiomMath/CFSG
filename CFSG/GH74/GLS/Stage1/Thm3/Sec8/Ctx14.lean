@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx10
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx11
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -86,7 +91,7 @@ theorem decomp_e2 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproc
     normalizer_of_normal_subgroupOf hs.Q₁_le_S1 hN₁
   have hx' : x ∈ Qof S K₁ ⊔ Qof S K₂ := by rw [← hS1eq]; exact hxS1
   obtain ⟨a, haQ, b, hbQ, hxab⟩ :=
-    Basic.mem_sup_of_le_normalizer' (hs.Q₁_le_S1.trans hnorm₂) hx'
+    mem_sup_of_normalizer (hs.Q₁_le_S1.trans hnorm₂) hx'
   have ha_comm : ∀ c ∈ Vof S K₁ W₂, a * c = c * a :=
     fun c hc => hs.Q_comm_P hII (Or.inl rfl) a haQ c hc.2
   have hb_comm : ∀ c ∈ Vof S K₂ W₁, b * c = c * b :=
@@ -128,7 +133,7 @@ theorem decomp_e2 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproc
     have h3 : b * a * b⁻¹ * a⁻¹ ∈ Qof S K₁ ⊓ Qof S K₂ := ⟨h1, h2⟩
     rwa [hs.Q_inf_Q hII] at h3
   obtain ⟨c, hc, hcdef⟩ : ∃ c, (c = 1 ∨ c = z) ∧ b * a * b⁻¹ * a⁻¹ = c :=
-    ⟨_, (M.mem_zpowers_of_sq hs.z_sq).1 hcomm_mem, rfl⟩
+    ⟨_, (mem_zpowers_iff_of_mul_self hs.z_sq).1 hcomm_mem, rfl⟩
   have hc2 : c * c = 1 := by
     rcases hc with rfl | rfl
     · simp
@@ -212,9 +217,9 @@ theorem KL_e2 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     exact mul_mem (hV₂A (hmem₁ q₁ hq₁ h1)) (hV₁A (hmem₂ q₂ hq₂ h2))
   ·
     have hcomm₁ : Commute q₁ g₁⁻¹ :=
-      show q₁ * g₁⁻¹ = g₁⁻¹ * q₁ from Basic.cyclic_comm hs.W₁_max.2.1 q₁ hq₁ g₁⁻¹ (inv_mem hg₁)
+      show q₁ * g₁⁻¹ = g₁⁻¹ * q₁ from commute_of_isCyclic hs.W₁_max.2.1 q₁ hq₁ g₁⁻¹ (inv_mem hg₁)
     have hcomm₂ : Commute q₂ g₂⁻¹ :=
-      show q₂ * g₂⁻¹ = g₂⁻¹ * q₂ from Basic.cyclic_comm hs.W₂_max.2.1 q₂ hq₂ g₂⁻¹ (inv_mem hg₂)
+      show q₂ * g₂⁻¹ = g₂⁻¹ * q₂ from commute_of_isCyclic hs.W₂_max.2.1 q₂ hq₂ g₂⁻¹ (inv_mem hg₂)
     have hr₁ : q₁ * g₁⁻¹ ∈ Vof S K₂ W₁ := by
       apply hmem₁ _ (mul_mem hq₁ (inv_mem hg₁))
       rw [hcomm₁.mul_pow, inv_pow, h1, hgz.1, hz1]

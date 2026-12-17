@@ -31,7 +31,7 @@ private theorem f112sl_relIndex_sup_eq_relIndex_inf {G : Type*} [Group G] {N B :
     Subgroup.relIndex_mul_relIndex C N (N ⊔ B) inf_le_left le_sup_left
   have h3 : N.relIndex (N ⊔ B) = C.relIndex B := by
     rw [sup_comm]
-    exact (CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer hB).trans
+    exact (Lin2.relIndex_sup_of_le_normalizer hB).trans
       (Subgroup.inf_relIndex_right N B).symm
   have h4 : 0 < C.relIndex B :=
     Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := C.subgroupOf B))
@@ -304,7 +304,7 @@ theorem f112sl_relIndex_K_P2' {L1 L2 S : Subgroup H}
   have hBnorm : bigB L1 L2 S ≤
       Subgroup.normalizer (f112saP2' L1 L2 S : Set H) := by
     rw [f112saP2']
-    exact F1.le_normalizer_sup (f112sa_bigB_le_normalizer_oTwoRes_right hF.toW)
+    exact A1a.le_normalizer_sup (f112sa_bigB_le_normalizer_oTwoRes_right hF.toW)
       (f112sa_bigB_le_normalizer_X1 hF.toW)
   have h := CFSG.Quasithin.F112W.relIndex_sup_eq_relIndex_inf
     (N := f112saP2' L1 L2 S) (B := bigB L1 L2 S) hBnorm
@@ -827,8 +827,8 @@ theorem f112sl_noCharNormal_BigT_BigW
   have hEα : f112saNalpha L1 L2 S ≤ Subgroup.normalizer (C : Set X.Universal) := by
     have hmap : (C.subgroupOf T).map T.subtype = C :=
       Subgroup.map_subgroupOf_eq_of_le hCT
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := T) (K := C.subgroupOf T)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := T) (K := C.subgroupOf T)
     rw [hmap] at h
     exact (f112saBigT_le_normalizer_Nalpha hF).trans h
   have hX : C ≤ MulAction.stabilizer X.Universal (baseA X) ⊓

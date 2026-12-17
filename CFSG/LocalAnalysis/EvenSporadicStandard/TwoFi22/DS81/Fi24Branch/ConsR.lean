@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Co
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.ConsBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.ConsSelf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.CSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -47,7 +48,7 @@ theorem rData (c : Core4 E t z) :
     exact hzR
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact hzC
-  · rw [card_subgroupOf' hRC, c.jr.card_R]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hRC, c.jr.card_R]
   · intro x hx
     have hxG : (x : G) ∈ Rg t z := Subgroup.mem_subgroupOf.mp hx
     have hsq : (x : G) ^ 2 ∈ Phi2 (Rg t z) :=

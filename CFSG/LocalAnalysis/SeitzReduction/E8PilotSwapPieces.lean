@@ -143,7 +143,7 @@ theorem SwapNeighbourIso.range_fst_sup_range_snd [Finite G] [Finite K] [CharP K 
   refine le_antisymm ((h.range_fst_sup_range_snd_le hJ).trans (h.map_leviPiece hq hJ hJ2).le)
     fun g hg => ?_
   obtain ⟨x, y, rfl⟩ := h.exists_eq_of_mem_pieceCore hq hJ hJ2 hg
-  exact mul_mem (mem_sup_left ⟨x, rfl⟩) (mem_sup_right ⟨y, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left ⟨x, rfl⟩) (Subgroup.mem_sup_right ⟨y, rfl⟩)
 
 theorem SwapNeighbourIso.range_fst_le_pieceCore [Finite G] [Finite K] [CharP K 2]
     (h : SwapNeighbourIso e t N) (hq : 4 ≤ Nat.card K) {J : Finset (Fin (Tag.rank .E8))}

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.E111RMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -35,7 +38,7 @@ theorem e1_data {P S V : Subgroup G} (hVP : V ≤ P) (hSyl : IsSylowIn 2 (S ⊓ 
     intro x hx
     obtain ⟨k, hk⟩ := hR₁p x hx
     obtain ⟨j, hj⟩ := twoResidual_isTwoQuotient P x (hR₁P hx)
-    exact E1.mem_of_pow_mem_of_coprime (a := 2 ^ j) (b := p ^ k)
+    exact mem_of_pow_mem_of_pow_mem (a := 2 ^ j) (b := p ^ k)
       ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2) |>.pow j k)
       (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right hk)
   have hO₂S : O₂ ≤ S ⊓ P := by
@@ -59,9 +62,9 @@ theorem e1_data {P S V : Subgroup G} (hVP : V ≤ P) (hSyl : IsSylowIn 2 (S ⊓ 
       simpa [commutatorElement_def, mul_assoc] using this
     have hR₁V : ⁅R₁, V⁆ ≤ ⁅R, V⁆ ⊔ O₂ := by
       refine Subgroup.commutator_le.mpr fun x hx v hv => ?_
-      obtain ⟨r, hr, z, hz, rfl⟩ := exists_mul_of_mem_sup
+      obtain ⟨r, hr, z, hz, rfl⟩ := SBd8.mem_sup_of_le_normalizer
         (fun w hw => le_normalizer_twoResidual P (hO₂P hw)) (hR₁RO hx)
-      rw [E1.comm_mul_left]
+      rw [commutatorElement_mul_left_eq_conj_mul]
       have hzv : ⁅z, v⁆ ∈ O₂ := by
         have h1 := hO₂n v (hVP hv) z⁻¹ (O₂.inv_mem hz)
         have h2 := O₂.mul_mem hz h1
@@ -74,7 +77,7 @@ theorem e1_data {P S V : Subgroup G} (hVP : V ≤ P) (hSyl : IsSylowIn 2 (S ⊓ 
       (sup_le hR₁V le_sup_right) (hcomm (hRR₁ hx))
     intro x hx
     have hx2 : x ∈ O₂ ⊔ ⁅R, V⁆ := by rw [sup_comm]; exact hRO hx
-    obtain ⟨z, hz, c, hc, rfl⟩ := exists_mul_of_mem_sup
+    obtain ⟨z, hz, c, hc, rfl⟩ := SBd8.mem_sup_of_le_normalizer
       (fun c hc => hPO₂ (hRP (hcR hc))) hx2
     have hzR : z ∈ R := by
       have : z = (z * c) * c⁻¹ := by group

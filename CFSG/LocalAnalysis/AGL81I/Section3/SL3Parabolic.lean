@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherMaximalParabolics
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Par
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSecTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,8 +26,8 @@ theorem isMaxParabolicP_map_iff (f : A ≃* A') {K P : Subgroup A} :
       IsMaxParabolicP p (K.map f.toMonoidHom) (P.map f.toMonoidHom) := by
   refine ⟨CFSG.GH74.GLS.Stage2.Signalizer.Odd87.Transport.isMaxParabolicP_map f p, fun h => ?_⟩
   have h' := CFSG.GH74.GLS.Stage2.Signalizer.Odd87.Transport.isMaxParabolicP_map f.symm p h
-  rwa [CFSG.GH74.GLS.Stage2.Signalizer.Odd87.Transport.map_map_symm,
-    CFSG.GH74.GLS.Stage2.Signalizer.Odd87.Transport.map_map_symm] at h'
+  rwa [map_symm_map_mulEquiv,
+    map_symm_map_mulEquiv] at h'
 
 theorem isMaxParabolicP_of_mulEquiv (e : A ≃* A') (P : Subgroup A) :
     IsMaxParabolicP p (⊤ : Subgroup A) P ↔

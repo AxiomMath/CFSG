@@ -8,24 +8,6 @@ namespace CFSG.OddStandard.SmallF3.HypA2Leaves
 
 open CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.Spin QuadraticMap
 
-theorem cl24_scalar_of_card_three {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 3)
-    (c : K) : c = 0 ∨ c = 1 ∨ c = -1 := by
-  have hcard_units : Nat.card Kˣ = 2 := by
-    rw [Nat.card_units, hK]
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · right
-    have hc2 : c ^ 2 = 1 := by
-      have hpow : (Units.mk0 c hc : Kˣ) ^ Nat.card Kˣ = 1 := pow_card_eq_one'
-      rw [hcard_units] at hpow
-      simpa [Units.val_mk0] using congrArg (fun u : Kˣ => (u : K)) hpow
-    have hfac : (c - 1) * (c + 1) = 0 := by
-      have h2 : (c - 1) * (c + 1) = c ^ 2 - 1 := by ring
-      rw [h2, hc2, sub_self]
-    rcases mul_eq_zero.mp hfac with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (eq_neg_of_add_eq_zero_left h)
-
 private noncomputable def cl24PlusVec {K : Type} [Field K] (a : K) :
     Kˣ × K × K × K × K → (Fin 4 ⊕ Fin 4 → K) :=
   fun p => Sum.elim

@@ -25,14 +25,14 @@ theorem neAt_sound {a b p : Nat} (h : neAt a b p = true) : NeAt a b := by
   unfold neAt at h
   obtain ⟨hlt, hne⟩ := (bAnd_iff _ _).1 h
   refine ⟨p, Nat.blt_eq.mp hlt, fun heq => ?_⟩
-  rw [SporSch.LyLoop.bIf_eqP, ite_eq_left (Nat.beq_eq.mpr heq)] at hne
+  rw [ON.bIfE, ite_eq_left (Nat.beq_eq.mpr heq)] at hne
   cases hne
 
 theorem lhOK_sound {G A AI R : Nat → Nat} {ng h : Nat} (hc : lhOK G A AI R ng h = true) :
     ∃ a ≤ ng, ∃ b ≤ ng, A h = pc (gI G ng a) (gI G ng b) ∧ pc (A h) (AI h) = pid ∧
       cnK (AI h) = true := by
   unfold lhOK at hc
-  simp only [SporSch.LyLoop.strictB_eqB] at hc
+  simp only [CFSG.KC.C690.gcSB] at hc
   obtain ⟨ha, hc⟩ := (bAnd_iff _ _).1 hc
   obtain ⟨hb, hc⟩ := (bAnd_iff _ _).1 hc
   obtain ⟨hA, hc⟩ := (bAnd_iff _ _).1 hc
@@ -59,7 +59,7 @@ theorem nodeOK_sound {NG NP NF : Nat → Nat} {j : Nat} (h : nodeOK NG NP NF j =
       (j = 0 → NG 0 = EL.G 0) ∧
       (j ≠ 0 → ∃ par < j, ∃ l < 16, pc (L.G l) (NG par) = pc (NG j) (L.G l)) := by
   unfold nodeOK at h
-  simp only [SporSch.LyLoop.strictB_eqB] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   obtain ⟨hcn, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hflag, hrest⟩ := (bAnd_iff _ _).1 h
   unfold flagOK at hflag
@@ -101,7 +101,7 @@ theorem witOK_sound {E W : Nat → Nat} {nE i : Nat} (h : witOK E nE W i = true)
         wProd (E i) (E fld(W i, 29, 8191)) fld(W i, 0, 3) fld(W i, 2, 511) fld(W i, 11, 511)
           fld(W i, 20, 511) = BD.NG fld(W i, 42, 4095)) := by
   unfold witOK at h
-  simp only [SporSch.LyLoop.strictB_eqB] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   cases hb : Nat.beq (fld(W i, 0, 3)) 0
   · right
     rw [hb] at h
@@ -124,7 +124,7 @@ theorem witOK_sound {E W : Nat → Nat} {nE i : Nat} (h : witOK E nE W i = true)
 theorem noWit_sound {W : Nat → Nat} {f i : Nat} (h : noWit W f i = false) :
     fld(W i, 0, 3) ≠ 0 ∧ fld(BD.NF fld(W i, 42, 4095), f, 1) = 1 := by
   unfold noWit at h
-  simp only [SporSch.LyLoop.strictB_eqB] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   cases hb : Nat.beq (fld(W i, 0, 3)) 0
   · rw [hb] at h
     refine ⟨Nat.ne_of_beq_eq_false hb, ?_⟩
@@ -146,7 +146,7 @@ theorem cntN_eq (n : Nat) (p : Nat → Bool) : cntN n p = ((List.range n).filter
 theorem sqOK_sound {E SQ RT : Nat → Nat} {tt nR i : Nat} (h : sqOK E SQ RT tt nR i = true) :
     (∃ a < nR, fld(RT a, 0, 8191) = i) ∨ ∃ p < 480, ip (E i) (ip (E i) p) ≠ ip tt p := by
   unfold sqOK at h
-  simp only [SporSch.LyLoop.strictB_eqB] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   cases hb : Nat.beq (fld(SQ i, 0, 1)) 1
   · right
     rw [hb] at h
@@ -166,10 +166,10 @@ theorem rootOK_sound {E RT : Nat → Nat} {nE a : Nat} (h : rootOK E RT nE a = t
     fld(RT a, 0, 8191) < nE ∧
       (fld(RT a, 13, 1) = 1 → E fld(RT a, 0, 8191) = BD.KG fld(RT a, 14, 7)) := by
   unfold rootOK at h
-  simp only [SporSch.LyLoop.strictB_eqB] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   obtain ⟨hlt, hb⟩ := (bAnd_iff _ _).1 h
   refine ⟨Nat.blt_eq.mp hlt, fun h13 => ?_⟩
-  rw [SporSch.LyLoop.bIf_eqP] at hb
+  rw [ON.bIfE] at hb
   rw [ite_eq_left (Nat.beq_eq.mpr h13)] at hb
   exact Nat.eq_of_beq_eq_true hb
 
@@ -178,11 +178,11 @@ theorem q8Row_sound {E RT PR Lg LgI : Nat → Nat} {nL nR : Nat} {withR : Bool} 
     PairFact Lg LgI nL (withR = true ∧ fld(RT a, 13, 1) = 1 ∧ fld(RT b, 13, 1) = 1)
       (E fld(RT a, 0, 8191)) (E fld(RT b, 0, 8191)) := by
   unfold q8Row at h
-  simp only [SporSch.LyLoop.strictB_eqB] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   intro b hb
   have hb' := allN_spec h b hb
   unfold q8Pair at hb'
-  simp only [SporSch.LyLoop.strictB_eqB] at hb'
+  simp only [CFSG.KC.C690.gcSB] at hb'
   set x : Nat := E fld(RT a, 0, 8191) with hx
   set y : Nat := E fld(RT b, 0, 8191) with hy
   set r : Nat := fld(PR a, Nat.mul 96 b, 9903520314283042199192993791) with hr
@@ -195,7 +195,7 @@ theorem q8Row_sound {E RT PR Lg LgI : Nat → Nat} {nL nR : Nat} {withR : Bool} 
   have twin_sound : ∀ s si : Nat, twinOK x y s si r = true → TwinFailK x y s si := by
     intro s si ht
     unfold twinOK at ht
-    simp only [SporSch.LyLoop.strictB_eqB] at ht
+    simp only [CFSG.KC.C690.gcSB] at ht
     obtain ⟨hL1, ht⟩ := (bAnd_iff _ _).1 ht
     obtain ⟨hL2, ht⟩ := (bAnd_iff _ _).1 ht
     obtain ⟨hplt, hne3⟩ := (bAnd_iff _ _).1 ht
@@ -256,12 +256,12 @@ theorem oNodeOK_sound {m : Nat} (h : oNodeOK m = true) :
       (m ≠ 0 → ∃ par < m, ∃ k < 8, pc (TG.G k) (BD.OA par) = pc (BD.OA m) (TG.G k) ∧
         pc (TG.G k) (BD.OB par) = pc (BD.OB m) (TG.G k)) := by
   unfold oNodeOK at h
-  simp only [SporSch.LyLoop.strictB_eqB] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   rw [bAnd_iff] at h
   obtain ⟨hcA, h⟩ := h
   rw [bAnd_iff] at h
   obtain ⟨hcB, h⟩ := h
-  rw [SporSch.LyLoop.bIf_eqP] at h
+  rw [ON.bIfE] at h
   refine ⟨hcA, hcB, ?_, ?_⟩
   · intro hm0
     rw [ite_eq_left (Nat.beq_eq.mpr hm0)] at h
@@ -284,10 +284,10 @@ theorem oDistOK_sound {m : Nat} (h : oDistOK m = true) :
   unfold oDistOK at h
   intro m' hm' hm
   have hh := allN_spec h m' hm'
-  rw [SporSch.LyLoop.bIf_eqP] at hh
+  rw [ON.bIfE] at hh
   rw [ite_eq_left (Nat.blt_eq.mpr hm)] at hh
-  simp only [SporSch.LyLoop.strictB_eqB] at hh
-  rw [SporSch.LyLoop.bIf_eqP] at hh
+  simp only [CFSG.KC.C690.gcSB] at hh
+  rw [ON.bIfE] at hh
   by_cases hb : fld(BD.OD (Nat.add (Nat.mul 24 m) m'), 0, 1) = 0
   · left
     rw [ite_eq_left (Nat.beq_eq.mpr hb)] at hh
@@ -302,10 +302,10 @@ theorem sgOK_sound {m : Nat} (h : sgOK m = true) :
         pc (BD.SG m) (EL.G 1) = pc (EL.G 1) (BD.SG m) ∧
         pc (BD.SG m) (EL.G 2) = pc (EL.G 2) (BD.SG m)) := by
   unfold sgOK at h
-  simp only [SporSch.LyLoop.strictB_eqB] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   rw [bAnd_iff] at h
   obtain ⟨hc, h⟩ := h
-  rw [SporSch.LyLoop.bIf_eqP] at h
+  rw [ON.bIfE] at h
   refine ⟨hc, ?_, ?_⟩
   · intro hf
     have hf' : Nat.div m 2 = 0 := hf
@@ -326,10 +326,10 @@ theorem crOK_sound {CR E : Nat → Nat} {i : Nat} (h : crOK CR E i = true) :
       ((∃ q < 480, ip (E i) (ip (E i) q) ≠ q) ∨ (∃ k < 4, E i = BD.ZT k) ∨
         (NeAt (E i) (EL.G 0) ∧ ∀ l < 8, pc (E i) (L.G l) = pc (L.G l) (E i))) := by
   unfold crOK at h
-  simp only [SporSch.LyLoop.strictB_eqB] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   obtain ⟨hA, hB⟩ := (bAnd_iff _ _).1 h
   refine ⟨?_, ?_⟩
-  · rw [SporSch.LyLoop.bIf_eqP] at hA
+  · rw [ON.bIfE] at hA
     by_cases hb0 : fld(CR i, 0, 1) = 1
     · left
       exact hb0
@@ -338,21 +338,21 @@ theorem crOK_sound {CR E : Nat → Nat} {i : Nat} (h : crOK CR E i = true) :
       rw [bAnd_iff] at hA
       obtain ⟨hlt, hne⟩ := hA
       refine ⟨fld(CR i, 4, 511), Nat.blt_eq.mp hlt, fun heq => ?_⟩
-      rw [SporSch.LyLoop.bIf_eqP] at hne
+      rw [ON.bIfE] at hne
       rw [ite_eq_left (Nat.beq_eq.mpr heq)] at hne
       cases hne
-  · rw [SporSch.LyLoop.bIf_eqP] at hB
+  · rw [ON.bIfE] at hB
     by_cases hb13 : fld(CR i, 13, 1) = 0
     · left
       rw [ite_eq_left (Nat.beq_eq.mpr hb13)] at hB
       rw [bAnd_iff] at hB
       obtain ⟨hlt, hne⟩ := hB
       refine ⟨fld(CR i, 14, 511), Nat.blt_eq.mp hlt, fun heq => ?_⟩
-      rw [SporSch.LyLoop.bIf_eqP] at hne
+      rw [ON.bIfE] at hne
       rw [ite_eq_left (Nat.beq_eq.mpr heq)] at hne
       cases hne
     · rw [ite_eq_right (fun hq => hb13 (Nat.beq_eq.mp hq))] at hB
-      rw [SporSch.LyLoop.bIf_eqP] at hB
+      rw [ON.bIfE] at hB
       by_cases hb23 : fld(CR i, 23, 1) = 0
       · right; left
         rw [ite_eq_left (Nat.beq_eq.mpr hb23)] at hB

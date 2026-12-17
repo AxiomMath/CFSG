@@ -16,13 +16,13 @@ theorem mat4_row0_false (x : E) (h : x.s = false) :
     (mat4 x : Matrix (Fin 4) (Fin 4) F) 0 0 = cF F x.a0 ∧ (mat4 x : Matrix (Fin 4) (Fin 4) F) 0 1 = cF F x.a1 ∧
       (mat4 x : Matrix (Fin 4) (Fin 4) F) 0 2 = 0 ∧ (mat4 x : Matrix (Fin 4) (Fin 4) F) 0 3 = 0 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-    simp [mat4, h, blk4_apply, blkA, mkM, e4_symm_zero, e4_symm_one, e4_symm_two, e4_symm_three]
+    simp [mat4, h, CFSG.GH74.GLS.Stage2.Final.ModelBlock.blk4_entry, blkA, mkM, e4_symm_zero, e4_symm_one, e4_symm_two, e4_symm_three]
 
 theorem mat4_row0_true (x : E) (h : x.s = true) :
     (mat4 x : Matrix (Fin 4) (Fin 4) F) 0 0 = 0 ∧ (mat4 x : Matrix (Fin 4) (Fin 4) F) 0 1 = 0 ∧
       (mat4 x : Matrix (Fin 4) (Fin 4) F) 0 2 = cF F x.a0 ∧ (mat4 x : Matrix (Fin 4) (Fin 4) F) 0 3 = cF F x.a1 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-    simp [mat4, h, blk4_apply, wMat, Matrix.mul_apply, Fin.sum_univ_four, blkA, mkM, e4_symm_zero, e4_symm_one,
+    simp [mat4, h, CFSG.GH74.GLS.Stage2.Final.ModelBlock.blk4_entry, wMat, Matrix.mul_apply, Fin.sum_univ_four, blkA, mkM, e4_symm_zero, e4_symm_one,
       e4_symm_two, e4_symm_three]
 
 theorem isNorm_iff (x : E) : isNorm x = true ↔ x.a0 = 1 ∨ (x.a0 = 0 ∧ x.a1 = 1) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeDim
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -255,7 +256,7 @@ theorem range_prodE_inf_fixV_le :
   rw [Subgroup.mem_inf] at hv
   refine mem_eigE.2 ⟨range_prodE_le_imgT hv.1, ?_⟩
   rw [pow_zero, mul_one]
-  exact mem_fixV_zpowers.1 hv.2
+  exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hv.2
 
 theorem card_range_prodE_of_cfg [Fact p.Prime] (h : ExtraCfg p x y z)
     (hW : ∀ w : W, w * w = 1) (hodd : Odd p) :
@@ -300,7 +301,7 @@ theorem two_pow_le_index_of_cfg [Fact p.Prime] (h : ExtraCfg p x y z)
 omit [Finite W] in
 theorem ker_cHom (z : MulAut W) : (cHom z).ker = fixV (Subgroup.zpowers z) := by
   ext v
-  rw [MonoidHom.mem_ker, mem_fixV_zpowers]
+  rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   exact mul_inv_eq_one
 
 theorem two_pow_le_index_center_of_cfg [Fact p.Prime] (h : ExtraCfg p x y z)
@@ -375,7 +376,7 @@ theorem two_pow_le_index_of_pow_eq_one {p : ℕ} [hp : Fact p.Prime] (hp2 : p �
     group
   have hidx : (fixV (Subgroup.zpowers (σ g))).index =
       (fixV (Subgroup.zpowers (σ q))).index := by
-    rw [hq, map_mul, map_mul, map_inv, index_fixV_conj]
+    rw [hq, map_mul, map_mul, map_inv, HatM22.index_fixV_conj]
   rw [hidx]
   obtain ⟨a, b, e, hqe⟩ := heis_mem_normal_form hzx hzy hc
   set z := ⁅x, y⁆ with hz
@@ -401,9 +402,9 @@ theorem two_pow_le_index_of_pow_eq_one {p : ℕ} [hp : Fact p.Prime] (hp2 : p �
         apply hq1
         rw [hqw, pow_mul, ← hwp, pow_orderOf_eq_one, one_pow]
       have hwp1 : z⁻¹ ^ p = 1 := by rw [inv_pow, hzp1, inv_one]
-      obtain ⟨n, hn⟩ := exists_pow_pow_eq_self_W hwp1 he
+      obtain ⟨n, hn⟩ := exists_pow_pow_eq_self hwp1 he
       have hle : fixV (Subgroup.zpowers (σ q)) ≤ fixV (Subgroup.zpowers (σ z)) := by
-        apply fixV_anti
+        apply LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti
         rw [Subgroup.zpowers_le]
         have h1 : σ z = ((σ q) ^ n)⁻¹ := by
           rw [← map_pow, ← map_inv, hqw, hn, inv_inv]

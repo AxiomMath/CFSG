@@ -47,7 +47,7 @@ theorem quotient_fitting_isQuasisimple (h : A36BHyp X) {K : Subgroup X} (hK : Ke
   have e : X ⧸ CFSG.fittingSubgroup X ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod r) :=
     (QuotientGroup.quotientMulEquivOfEq (hker.trans hKF).symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)
-  exact isQuasisimple_of_mulEquiv e.symm (isQuasisimple_sl2 hr h5)
+  exact LocalCores.isQuasisimple_of_mulEquiv e.symm (isQuasisimple_sl2 hr h5)
 
 theorem relIndex_fitting_radical (h : A36BHyp X) {K : Subgroup X} (hK : KernelSetup X K) :
     (CFSG.fittingSubgroup X).relIndex (CFSG.solvableRadical X) = 2 :=
@@ -71,17 +71,6 @@ theorem fitting_le_commutator_top (hl2 : L2MultiplierFact) (h : A36BHyp X) {K : 
     (fun k hk g => Subgroup.commutator_mem_commutator hk (Subgroup.mem_top g))
     (odd_card_fitting h)
   exact this.ge
-
-theorem mem_of_sq_mem_of_odd_orderOf {N : Subgroup X} {x : X} (hx2 : x ^ 2 ∈ N)
-    (hodd : Odd (orderOf x)) : x ∈ N := by
-  obtain ⟨j, hj⟩ := hodd
-  have h1 : x ^ (2 * j + 1) = 1 := by
-    have := pow_orderOf_eq_one x
-    rwa [hj] at this
-  have h2 : x = (x ^ 2) ^ (j + 1) := by
-    rw [← pow_mul, show 2 * (j + 1) = (2 * j + 1) + 1 by ring, pow_succ, h1, one_mul]
-  rw [h2]
-  exact pow_mem hx2 _
 
 theorem commutator_fitting_top_eq (hl2 : L2MultiplierFact) (h : A36BHyp X) {K : Subgroup X}
     (hK : KernelSetup X K) :

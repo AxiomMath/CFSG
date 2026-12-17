@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Visible.Action
 import CFSG.Monster.Spin.OperatorBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -43,8 +44,6 @@ theorem commForm_surjective : Function.Surjective commForm :=
   (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     (Subspace.dual_finrank_eq).symm).1 commForm_injective
 
-private theorem two_eq_zero_zmod2 : (2 : ZMod 2) = 0 := rfl
-
 theorem spinCoord_eq_mul (x : SpinCoord) : x = ⟨x.s, 0, 0⟩ * ⟨0, x.a, x.δ⟩ := by
   refine SpinCoord.ext ?_ ?_ ?_
   · simp only [SpinCoord.mul_s, pair_zero_right, add_zero]
@@ -56,9 +55,9 @@ theorem conj_spinCoord (b : C) (ε : Cocode) (x : SpinCoord) :
   refine SpinCoord.ext ?_ ?_ ?_
   · simp only [SpinCoord.mul_s, SpinCoord.inv_s, SpinCoord.mul_δ, SpinCoord.inv_δ,
       pair_add_right]
-    linear_combination (pair b ε) * two_eq_zero_zmod2
+    linear_combination (pair b ε) * zmod_two_two
   · simp only [SpinCoord.mul_a, SpinCoord.inv_a]
-    rw [add_right_comm, add_self_C', zero_add]
+    rw [add_right_comm, Code.add_self_C, zero_add]
   · simp only [SpinCoord.mul_δ, SpinCoord.inv_δ]
     rw [add_right_comm, add_self_cocode, zero_add]
 
@@ -68,7 +67,7 @@ theorem exists_conj_of_fix (F : SpinCoord → SpinCoord) (hmul : ∀ x y, F (x *
   have hf : ∀ x y, (F (x * y)).s + (x * y).s = ((F x).s + x.s) + ((F y).s + y.s) := by
     intro x y
     rw [hmul, SpinCoord.mul_s, SpinCoord.mul_s, (hfix y).1, (hfix x).2]
-    linear_combination (pair y.a x.δ) * two_eq_zero_zmod2
+    linear_combination (pair y.a x.δ) * zmod_two_two
   have h1 : F 1 = 1 := by
     have h := hmul 1 1
     rw [one_mul] at h
@@ -109,7 +108,7 @@ theorem exists_conj_of_fix (F : SpinCoord → SpinCoord) (hmul : ∀ x y, F (x *
     (hsplit x).trans (LinearMap.congr_fun hw (x.a, x.δ)).symm
   refine SpinCoord.ext ?_ (hfix x).1 (hfix x).2
   show (F x).s = x.s + pair x.a w.2 + pair w.1 x.δ
-  linear_combination hs - x.s * two_eq_zero_zmod2
+  linear_combination hs - x.s * zmod_two_two
 
 theorem mem_Q_of_conj_eq {s : GL SpinIdx ℚ} (hs : IsDyadicSpinNormalizer s) (q : Q)
     (h : ∀ r : Q, s⁻¹ * (r : GL SpinIdx ℚ) * s = (q : GL SpinIdx ℚ)⁻¹ * r * q) : s ∈ Q := by
@@ -140,9 +139,6 @@ theorem mem_Q_of_conj_eq {s : GL SpinIdx ℚ} (hs : IsDyadicSpinNormalizer s) (q
     rw [mul_inv_eq_iff_eq_mul.1 hM]
     exact Q.mul_mem zU_mem_Q q.2
 
-theorem coordOf_spinEquiv (x : SpinCoord) : coordOf (spinEquiv x) = (x.a, x.δ) := by
-  rw [coordOf, MulEquiv.symm_apply_apply]
-
 theorem conjQ_eq_conj (p : Pvis) (y : SpinCoord)
     (hy : ∀ x, spinEquiv.symm (conjQ p (spinEquiv x)) = y⁻¹ * x * y) (r : Q) :
     conjQ p r = (spinEquiv y)⁻¹ * r * spinEquiv y := by
@@ -172,7 +168,7 @@ theorem mem_Q_of_snd_eq_one (p : Pvis) (hp : p.1.2 = 1) : p.1.1 ∈ Q := by
         (map_mul spinEquiv.symm _ _))
   have hfix : ∀ x : SpinCoord, (spinEquiv.symm (conjQ p (spinEquiv x))).a = x.a ∧
       (spinEquiv.symm (conjQ p (spinEquiv x))).δ = x.δ := fun x => by
-    have h := (hcoord (spinEquiv x)).trans (coordOf_spinEquiv x)
+    have h := (hcoord (spinEquiv x)).trans (Griess.coordOf_spinEquiv x)
     exact ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
   have hz : spinEquiv.symm (conjQ p (spinEquiv SpinCoord.z)) = SpinCoord.z :=
     (congrArg spinEquiv.symm (conjQ_zQ p)).trans (spinEquiv.symm_apply_apply SpinCoord.z)

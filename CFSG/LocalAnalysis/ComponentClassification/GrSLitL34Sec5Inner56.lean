@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inputs56X
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma551
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Sylow
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -217,7 +218,7 @@ theorem wGroup_eq_bot_of_inner (hGWb : GWTwoBalanced G) (hFour : L34CommutatorFo
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hwt.symm))
     exact fun y hy => (mem_centralizer_singleton_iff.mp (hle hy)).symm
   have hwnD : w ∉ zpowers b ⊔ zpowers t := fun h =>
-    hwLt (sup_le (zpowers_le.mpr (mem_sup_left (hYL hbY))) le_sup_right h)
+    hwLt (sup_le (zpowers_le.mpr (Subgroup.mem_sup_left (hYL hbY))) le_sup_right h)
   obtain ⟨hA, hAc⟩ := elemTwo_zpowers_sup hw2 hD hwD hwnD
   have hBw : zpowers t ⊔ Y ≤ centralizer ({w} : Set G) :=
     sup_le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hwt.symm)) hYw

@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,21 +14,6 @@ open scoped commutatorElement
 
 variable {K : Type*} [Group K] {B Q : Subgroup K}
 
-private theorem pow_conj_eq_commutator_pow {x y : K} (hc : Commute ⁅x, y⁆ x) :
-    ∀ n : ℕ, x ^ n * y * (x ^ n)⁻¹ = ⁅x, y⁆ ^ n * y
-  | 0 => by simp
-  | n + 1 => by
-    have ih := pow_conj_eq_commutator_pow hc n
-    have hxy : x * y * x⁻¹ = ⁅x, y⁆ * y := by rw [commutatorElement_def]; group
-    calc x ^ (n + 1) * y * (x ^ (n + 1))⁻¹ = x * (x ^ n * y * (x ^ n)⁻¹) * x⁻¹ := by
-          rw [pow_succ']; group
-      _ = x * (⁅x, y⁆ ^ n * y) * x⁻¹ := by rw [ih]
-      _ = ⁅x, y⁆ ^ n * (x * y * x⁻¹) := by
-          rw [show x * (⁅x, y⁆ ^ n * y) * x⁻¹ = (x * ⁅x, y⁆ ^ n) * y * x⁻¹ by group,
-            ((hc.pow_left n).eq).symm]
-          group
-      _ = ⁅x, y⁆ ^ (n + 1) * y := by rw [hxy, pow_succ, mul_assoc]
-
 private theorem mul_pow_commutator_choose {x y : K} (hx : Commute ⁅y, x⁆ x)
     (hy : Commute ⁅y, x⁆ y) : ∀ n : ℕ, (x * y) ^ n = x ^ n * y ^ n * ⁅y, x⁆ ^ (n.choose 2)
   | 0 => by simp
@@ -35,7 +21,7 @@ private theorem mul_pow_commutator_choose {x y : K} (hx : Commute ⁅y, x⁆ x)
     have ih := mul_pow_commutator_choose hx hy n
     set c := ⁅y, x⁆ with hc
     have hyn : y ^ n * x = c ^ n * x * y ^ n := by
-      have h := pow_conj_eq_commutator_pow (x := y) (y := x) hy n
+      have h := pow_mul_mul_inv_pow_of_commute (x := y) (y := x) hy n
       calc y ^ n * x = (y ^ n * x * (y ^ n)⁻¹) * y ^ n := by group
         _ = c ^ n * x * y ^ n := by rw [h]
     have hcC : Commute (c ^ (n.choose 2)) (x * y) := (hx.pow_left _).mul_right (hy.pow_left _)
@@ -59,7 +45,7 @@ private theorem mul_pow_commutator_choose {x y : K} (hx : Commute ⁅y, x⁆ x)
 
 private theorem commutator_cube_of_commute {x y : K} (hzx : Commute ⁅x, y⁆ x)
     (hx3y : x ^ 3 * y = y * x ^ 3) : ⁅x, y⁆ ^ 3 = 1 := by
-  have h := pow_conj_eq_commutator_pow hzx 3
+  have h := pow_mul_mul_inv_pow_of_commute hzx 3
   rw [show x ^ 3 * y * (x ^ 3)⁻¹ = y by rw [hx3y]; group] at h
   exact mul_right_cancel_iff.mp (by rw [← h, one_mul])
 

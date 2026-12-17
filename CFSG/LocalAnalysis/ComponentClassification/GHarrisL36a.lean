@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL35
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -15,19 +16,6 @@ theorem SCert.SE.gen1_pow_four : SE.gen 1 ^ 4 = 1 := by decide
 theorem SCert.SE.gen1_ne_one : SE.gen 1 ≠ 1 := by decide
 
 theorem SCert.SE.gen1_ne_gen0 : SE.gen 1 ≠ SE.gen 0 := by decide
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers {a b : G} (h1 : b * a * b⁻¹ ∈ zpowers a)
-    (h2 : b⁻¹ * a * b ∈ zpowers a) : b ∈ normalizer (zpowers a : Set G) := by
-  refine mem_normalizer_of_conj (fun w hw => ?_) fun w hw => ?_
-  · obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-    rw [← conj_zpow]
-    exact zpow_mem h1 k
-  · obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-    have := conj_zpow (a := b⁻¹) (b := a) (i := k)
-    rw [inv_inv] at this
-    rw [← this]
-    exact zpow_mem h2 k
 
 namespace GHSylow
 
@@ -66,14 +54,14 @@ theorem isolated_l_mod_z {g : G} (hg : g ∈ D.M)
   have hun : u ∈ normalizer (zpowers D.l : Set G) := by
     have huz : u * D.z = D.z * u := hz u huM
     rcases hc with h | h
-    · refine mem_normalizer_zpowers ?_ ?_
+    · refine m4_mem_normalizer_zpowers ?_ ?_
       · rw [show u * D.l * u⁻¹ = D.l by rw [h]; group]; exact mem_zpowers _
       · rw [show u⁻¹ * D.l * u = D.l by
           calc u⁻¹ * D.l * u = u⁻¹ * (D.l * u) := by group
             _ = u⁻¹ * (u * D.l) := by rw [← h]
             _ = D.l := by group]
         exact mem_zpowers _
-    · refine mem_normalizer_zpowers ?_ ?_
+    · refine m4_mem_normalizer_zpowers ?_ ?_
       · rw [show u * D.l * u⁻¹ = D.l * D.z by
           calc u * D.l * u⁻¹ = D.l * u * D.z * u⁻¹ := by rw [h]
             _ = D.l * (u * D.z) * u⁻¹ := by group
@@ -92,12 +80,12 @@ theorem isolated_l_mod_z {g : G} (hg : g ∈ D.M)
     hlP.to_sup_of_normal_left' huP (zpowers_le.mpr hun)
   have hPM : zpowers D.l ⊔ zpowers u ≤ D.M :=
     sup_le (zpowers_le.mpr D.l_mem_M) (zpowers_le.mpr huM)
-  have hSM : IsSylowOf 2 (D.S : Subgroup G) D.M := (isSylowOf_top D.S).of_le D.S_le_M le_top
+  have hSM : IsSylowOf 2 (D.S : Subgroup G) D.M := (CGT.Higman76.isSylowOf_coe_sylow D.S).of_le D.S_le_M le_top
   obtain ⟨c, hcM, hcP⟩ := exists_conj_le_of_isSylowOf hSM hPM hP
   have hw1 := D.eq_l_of_conj (g := c) hcM
-    (hcP D.l (mem_sup_left (mem_zpowers _))) (Or.inl (by group))
+    (hcP D.l (Subgroup.mem_sup_left (mem_zpowers _))) (Or.inl (by group))
   have hw2 := D.eq_l_of_conj (g := c * g) (mul_mem hcM hg)
-    (hcP u (mem_sup_right (mem_zpowers _))) (Or.inl (by rw [hu]; group))
+    (hcP u (Subgroup.mem_sup_right (mem_zpowers _))) (Or.inl (by rw [hu]; group))
   have hcz : c⁻¹ * D.z * c = D.z := D.z_comm_of_mem_M hcM
   have hu' : u = c⁻¹ * (c * u * c⁻¹) * c := by group
   have hcl : c⁻¹ * D.l * c = D.l ∨ c⁻¹ * D.l * c = D.l * D.z := by

@@ -94,7 +94,7 @@ theorem exists_S5_A (hC : GorensteinHaradaThmCInput) (hO : pPrimeCore 2 Y = ⊥)
       · have hle : (T₀ : Subgroup ↥D.Y1) ≤ E' := hψker ▸ (Subgroup.map_eq_bot_iff _).mp hb'
         have hc := card_le_of_le hle
         rw [T₀.card_eq_multiplicity, hY1, show (3840 : ℕ) = 2 ^ 8 * 15 by norm_num,
-          Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+          Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
           Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
           Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15), hE',
           Nat.card_congr (subgroupOfEquivOfLe D.E_le_Y1).toEquiv, hE] at hc

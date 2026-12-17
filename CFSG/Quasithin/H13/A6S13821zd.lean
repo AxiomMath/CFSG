@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13821zc
 public import CFSG.Quasithin.H13.A6S1372L74i
 public import CFSG.Quasithin.H13.A6S1372L76Y
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -95,7 +96,7 @@ theorem false_of_hat_l24
       have hchar : (CFSG.Open.pCore 2 ↥K).Characteristic := by
         infer_instance
       refine ⟨S.l0_le_L1 hw, ?_, (A6L24.quotPerm_eq_one_iff hKn e g).mp hg⟩
-      exact (hKn.trans (normalizer_le_normalizer_map_of_characteristic
+      exact (hKn.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.Open.pCore 2 ↥K))) g.2
     have hKM : K ≤ Subgroup.normalizer (L : Set G) :=
       (S.le_normalizer_l0_of hH hK h0).trans (S.normalizer_l0_le_M hhat)
@@ -125,7 +126,7 @@ theorem L1_le_of_l24
   by_contra hL1K
   have hKH : K ≤ H := le_of_mem_cComp hK
   obtain ⟨p₀, -, -, hiff, -⟩ := S.exists_p0_l24 h1334 hS hH hK hKn hn hLie e
-  obtain ⟨c, hcp, hcs, hc3, hc1⟩ := A6L24.exists_three p₀
+  obtain ⟨c, hcp, hcs, hc3, hc1⟩ := exists_three p₀
   obtain ⟨k, hkK, hkc⟩ := A6L24.exists_lift hKH hKn e (Perm.mem_alternatingGroup.mpr hcs)
   have hkN := (hiff k).mp (by rw [hkc]; exact hcp)
   have hkM : (k : G) ∈ Subgroup.normalizer (L : Set G) :=

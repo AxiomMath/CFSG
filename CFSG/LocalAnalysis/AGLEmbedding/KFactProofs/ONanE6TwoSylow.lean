@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanE6TwoSylowCheck
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434F42Enum
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.Assembly (IsElemAbelian)
 open CFSG.Blueprint.Chevalley
 open CFSG.RankThree.PartTwo.Sec4.Item434F42 (wordElt wordElt_nil wordElt_cons wordElt_append
   wordElt_mem enum_spec)
-
-theorem getElem!_map' {α β : Type*} [Inhabited α] [Inhabited β] (A : Array α) (f : α → β)
-    {k : ℕ} (hk : k < A.size) : (A.map f)[k]! = f A[k]! := by
-  rw [getElem!_pos (A.map f) k (by simpa using hk), getElem!_pos A k hk]
-  simp
 
 theorem distinctE_spec : ∀ l : List ℕ, distinctE l = true →
     l.Pairwise fun a b => eqE a b = false
@@ -174,7 +170,7 @@ theorem sylow_facts [Finite (adjointGroup Tag.E6 K)] (X : E6SylowData)
   have hgbits : ∀ l < gb.size, HasBitsE (sGen K X l) gb[l]! := by
     intro l hl
     have hl' : l < X.sW.size := by simpa [hgb, sgB] using hl
-    rw [hgb, sgB, getElem!_map' X.sW evalE hl']
+    rw [hgb, sgB, getElem!_map_arr X.sW evalE hl']
     exact hasBitsE_evalG X.sW[l]!
   obtain ⟨hmem, hcard⟩ := enumE_sound hgbits hEnum
   have hLl := enumOKE_letters hEnum

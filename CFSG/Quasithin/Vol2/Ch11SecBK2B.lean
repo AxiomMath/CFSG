@@ -81,7 +81,7 @@ theorem factCentralizerTwo_holds : FactCentralizerTwo := by
   have hW : commV (autOn L V) = ⊤ := by
     rw [Ch10.SecA.commV_autOn_eq hLV, hVL, Subgroup.subgroupOf_self]
   have hZ : (Subgroup.centralizer (L : Set G)).subgroupOf V ≤ fixV (autOn L V) :=
-    fun z hz h hh => SecA.autOn_fixes_cV h hh z hz
+    fun z hz h hh => K7.fix_of_autOn h hh z hz
   have hτZ : ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V,
       SecA.conjV V x hxV z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V :=
     fun z hz => G2Q8.conjV_mem_centralizer hxL hxV hz
@@ -101,7 +101,7 @@ theorem factCentralizerTwo_holds : FactCentralizerTwo := by
         (x₀ := KGNat.vec4 (1 : K) 0 0 0) (fun h => one_ne_zero (congrFun h (.inl 0))) hW hZ hτZ
         hτH hτ2
     · have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-      obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+      obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
       obtain ⟨f, hf⟩ := KGNat.exists_isCoord (G2Q8.lmG K) hπ
       exact BK2.eq_one_of_commute_two hf
         (fun T hT => G2Q8.commutant_g2Derived hc0 hc1 G2Q8.g2Derived_le T hT)

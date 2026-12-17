@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentClassification.FooteLitLBalanceTools
 public import CFSG.RankThree.Chevalley.SteinbergBITrialitySingular
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6Proof
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofSing
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,36 +21,6 @@ open scoped commutatorElement
 
 namespace Res148BD4
 
-theorem le_normalizer_commutator_right {G : Type*} [Group G] (V R : Subgroup G) :
-    R ≤ Subgroup.normalizer ((⁅V, R⁆ : Subgroup G) : Set G) := by
-  have key : ∀ s ∈ R, ∀ y ∈ ⁅V, R⁆, s * y * s⁻¹ ∈ ⁅V, R⁆ := by
-    intro s hs y hy
-    induction hy using Subgroup.closure_induction with
-    | mem y hy =>
-      obtain ⟨x, hx, r, hr, rfl⟩ := hy
-      have e : s * ⁅x, r⁆ * s⁻¹ = ⁅x, s⁆⁻¹ * ⁅x, s * r⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact mul_mem (inv_mem (Subgroup.commutator_mem_commutator hx hs))
-        (Subgroup.commutator_mem_commutator hx (mul_mem hs hr))
-    | one => simp
-    | mul y z _ _ hy hz =>
-      have e : s * (y * z) * s⁻¹ = (s * y * s⁻¹) * (s * z * s⁻¹) := by group
-      rw [e]
-      exact mul_mem hy hz
-    | inv y _ hy =>
-      have e : s * y⁻¹ * s⁻¹ = (s * y * s⁻¹)⁻¹ := by group
-      rw [e]
-      exact inv_mem hy
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key s hs y, fun hy => ?_⟩
-  have h := key s⁻¹ (R.inv_mem hs) _ hy
-  have e : s⁻¹ * (s * y * s⁻¹) * s⁻¹⁻¹ = y := by group
-  rwa [e] at h
-
 theorem commutator_eq_of_quasisimple {G : Type*} [Group G] [Finite G] {R V : Subgroup G}
     (hRq : CFSG.IsQuasisimple R) (hZ : Nat.card (Subgroup.center R) = 3) (hVR : V ≤ R)
     (hV3 : Nat.Coprime 3 (Nat.card V)) (hV1 : V ≠ ⊥) : ⁅V, R⁆ = R := by
@@ -59,7 +30,7 @@ theorem commutator_eq_of_quasisimple {G : Type*} [Group G] [Finite G] {R V : Sub
     rw [← Subgroup.map_subtype_commutator, hP, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hNR : ⁅V, R⁆ ≤ R := (Subgroup.commutator_mono hVR le_rfl).trans hRR.le
   have hnorm : (⁅V, R⁆.subgroupOf R).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNR).2 (le_normalizer_commutator_right V R)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hNR).2 (Subgroup.normalizer_commutator_ge_right V R)
   rcases CFSG.ComponentClassification.FooteLit.le_center_or_eq_top_of_normal hRq hnorm with
     hc | htop
   · exfalso

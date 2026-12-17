@@ -23,7 +23,7 @@ theorem planeGroup_central_eq_one {P : Submodule F (Fin 2 ⊕ Fin 2 → F)} (hP 
   rw [hg] at hr
   obtain ⟨y, ⟨B, rfl⟩, rfl⟩ := hr
   have hc' : g * longBlock F 2 0 B * g⁻¹ ∈ Subgroup.center (StatedSp 2 F) := hc
-  have h1 := Models.SymplecticPairs.mem_center_of_conj_mem_center hc'
+  have h1 := mem_center_of_conj hc'
   have h2 : longBlock F 2 0 B = 1 :=
     Models.SymplecticPairs.eq_one_of_mem_center_of_mem_suppGroup h1
       (Models.SymplecticPairs.isSupp_longBlock _ B) (t := Sum.inl (1 : Fin 2)) (by
@@ -32,10 +32,6 @@ theorem planeGroup_central_eq_one {P : Submodule F (Fin 2 ⊕ Fin 2 → F)} (hP 
           simp at this
         · exact Sum.inl_ne_inr h)
   simp [h2]
-
-theorem longInv_mul_self {n : ℕ} (k : Fin n) : longInv F n k * longInv F n k = 1 := by
-  rw [longInv, ← map_mul]
-  simp
 
 theorem longInv_ne_one (h2 : (2 : F) ≠ 0) {n : ℕ} (k : Fin n) : longInv F n k ≠ 1 := by
   intro h

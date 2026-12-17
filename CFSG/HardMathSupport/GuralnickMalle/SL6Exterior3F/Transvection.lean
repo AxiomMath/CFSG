@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.GuralnickMalle.SL6Exterior3F.Compare
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -31,7 +32,7 @@ lemma natEnd_one : natEnd (1 : GL (Fin 6) K) = 1 := by
   simp [natEnd, Module.End.one_eq_id]
 
 lemma natEnd_mul (g h : GL (Fin 6) K) : natEnd (g * h) = natEnd g * natEnd h := by
-  simp only [natEnd, Units.val_mul, Matrix.toLin'_mul, Module.End.mul_eq_comp]
+  simp only [natEnd, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp]
 
 lemma transvectionPart_one : transvectionPart (1 : GL (Fin 6) K) = 0 := by
   change natEnd 1 - 1 = 0
@@ -279,7 +280,7 @@ theorem card_le_pow_five_of_forall_rank_one (K : Type) [Field K] [Finite K] [Cha
     rw [hab] at h
     have hzero : x (a * b) = 0 := by
       rw [h]
-      exact add_self_eq_zero_of_charP_two (K := K) (W := (Fin 6 → K) →ₗ[K] (Fin 6 → K)) (x b)
+      exact RankThree.GF2n.Smith81.MinuscT.add_self_eq_zero_of_charTwo (K := K) (M := (Fin 6 → K) →ₗ[K] (Fin 6 → K)) (x b)
     have hab1 : a * b = 1 := hx_eq_one (a * b) hzero
     have haa : a * a = 1 := by
       apply Subtype.ext
@@ -445,7 +446,7 @@ theorem card_le_pow_five_of_forall_rank_one (K : Type) [Field K] [Finite K] [Cha
       rw [hab] at h
       have hzero : F (a * b) = 0 := by
         rw [h]
-        exact add_self_eq_zero_of_charP_two (K := K) (W := H) (F b)
+        exact RankThree.GF2n.Smith81.MinuscT.add_self_eq_zero_of_charTwo (K := K) (M := H) (F b)
       have hab1 : a * b = 1 := hF_zero (a * b) hzero
       have haa : a * a = 1 := by
         apply Subtype.ext

@@ -15,24 +15,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
 omit [Fact p.Prime] in
-theorem commutator_mul_central {a b c d : G} (hc : c ∈ Subgroup.center G)
-    (hd : d ∈ Subgroup.center G) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hc' : ∀ g : G, g * c = c * g := fun g => Subgroup.mem_center_iff.mp hc g
-  have hd' : ∀ g : G, g * d = d * g := fun g => Subgroup.mem_center_iff.mp hd g
-  have h1 : a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹ = a * (b * d) * a⁻¹ * (b * d)⁻¹ := by
-    have hcx : c * (b * d) = (b * d) * c := (hc' (b * d)).symm
-    calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-        = a * (c * (b * d)) * c⁻¹ * a⁻¹ * (b * d)⁻¹ := by group
-      _ = a * ((b * d) * c) * c⁻¹ * a⁻¹ * (b * d)⁻¹ := by rw [hcx]
-      _ = a * (b * d) * a⁻¹ * (b * d)⁻¹ := by group
-  have h2 : a * (b * d) * a⁻¹ * (b * d)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-    have hda : d * a⁻¹ = a⁻¹ * d := (hd' a⁻¹).symm
-    calc a * (b * d) * a⁻¹ * (b * d)⁻¹ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-      _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [hda]
-      _ = a * b * a⁻¹ * b⁻¹ := by group
-  rw [commutatorElement_def, commutatorElement_def, h1, h2]
-
-omit [Fact p.Prime] in
 theorem le_of_le_sup_central {N : Subgroup G} [N.Normal] (hNc : N ≤ Subgroup.center G)
     {K M : Subgroup G} (hM : Group.IsPerfect ↥M) (h : M ≤ K ⊔ N) : M ≤ K := by
   have hcomm : ⁅M, M⁆ ≤ K := by
@@ -40,7 +22,7 @@ theorem le_of_le_sup_central {N : Subgroup G} [N.Normal] (hNc : N ≤ Subgroup.c
     intro a ha b hb
     obtain ⟨k₁, hk₁, n₁, hn₁, e₁⟩ := Subgroup.mem_sup_of_normal_right.mp (h ha)
     obtain ⟨k₂, hk₂, n₂, hn₂, e₂⟩ := Subgroup.mem_sup_of_normal_right.mp (h hb)
-    rw [← e₁, ← e₂, commutator_mul_central (hNc hn₁) (hNc hn₂), commutatorElement_def]
+    rw [← e₁, ← e₂, sd_commutator_mul_central (hNc hn₁) (hNc hn₂), commutatorElement_def]
     exact K.mul_mem (K.mul_mem (K.mul_mem hk₁ hk₂) (K.inv_mem hk₁)) (K.inv_mem hk₂)
   rwa [Subgroup.isPerfect_iff.mp hM] at hcomm
 
@@ -58,7 +40,7 @@ theorem conjSub_le_of_le_sup_central {N : Subgroup G} [N.Normal] (hNc : N ≤ Su
     rw [hkey]
     obtain ⟨k₁, hk₁, n₁, hn₁, e₁⟩ := Subgroup.mem_sup_of_normal_right.mp (h (conj_mem_conjSub ha))
     obtain ⟨k₂, hk₂, n₂, hn₂, e₂⟩ := Subgroup.mem_sup_of_normal_right.mp (h (conj_mem_conjSub hb))
-    rw [← e₁, ← e₂, commutator_mul_central (hNc hn₁) (hNc hn₂)]
+    rw [← e₁, ← e₂, sd_commutator_mul_central (hNc hn₁) (hNc hn₂)]
     exact (Subgroup.isPerfect_iff.mp hK).le (Subgroup.commutator_mem_commutator hk₁ hk₂)
   rw [Subgroup.isPerfect_iff.mp hK] at hcomm
   have := conjSub_mono (n := u) hcomm
@@ -72,11 +54,7 @@ theorem conjSub_eq_of_le_sup_central {N : Subgroup G} [N.Normal] (hNc : N ≤ Su
     {K : Subgroup G} (hK : Group.IsPerfect ↥K) (u : G) (h : conjSub u K ≤ K ⊔ N) :
     conjSub u K = K :=
   Subgroup.eq_of_le_of_card_ge (conjSub_le_of_le_sup_central hNc hK u h)
-    (by rw [AscL62.natCard_conjSub])
-
-omit [Finite G] in
-theorem perfect_of_mem (hΩ : HypOmegaMod p f Ω) {K : Subgroup G} (hK : K ∈ Ω) :
-    Group.IsPerfect ↥K := hΩ.isPerfect hK
+    (by rw [NDB.NDBG.card_conjSub])
 
 omit [Finite G] in
 theorem commutes_of_commutator_le_oddCoreOf_of_exact {V K : Subgroup G} (hK : oddCoreOf K = ⊥)
@@ -84,25 +62,6 @@ theorem commutes_of_commutator_le_oddCoreOf_of_exact {V K : Subgroup G} (hK : od
   have h1 : ⁅v, k⁆ ∈ oddCoreOf K := h (Subgroup.commutator_mem_commutator hv hk)
   rw [hK, Subgroup.mem_bot] at h1
   exact commutatorElement_eq_one_iff_mul_comm.mp h1
-
-omit [Fact p.Prime] [Finite G] in
-theorem exists_mul_of_mem_sup_of_commutes {A B : Subgroup G} (h : Commutes A B) {g : G}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, a * b = g}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        rw [mul_assoc a b (a' * b'), ← mul_assoc b a' b', ← h a' ha' b hb]
-        simp only [mul_assoc]
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [mul_inv_rev, h a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)] }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
-  exact hle hg
 
 theorem E187C.exists_commuting_sylow_pair_of
     (hsyl : ∀ {J T : Subgroup G}, J ∈ Ω → T ∈ RSet Ω → T ≤ J → IsSylow2In T J)
@@ -181,13 +140,6 @@ theorem mem_omegaNbr_of_le_centralizer (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : 
   have h8 := hΩ.eight_le_of_mem_RSet hp hR
   exact ⟨hJ, hne, R, hR, hRJ.1, hΩ.le_normalizer_of_le_centralizer hp hq hK hJ hne.symm hz hRJ.1
     hRJ.2.1 (by omega) (hRJ.1.trans hJc)⟩
-
-theorem exists_orderOf_four_of_mem (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {L : Subgroup G}
-    (hL : L ∈ Ω) : ∃ u ∈ L, orderOf u = 4 := by
-  obtain ⟨R, hR, hRL, -⟩ := exists_mem_RSet_ge hL (IsPGroup.of_bot : IsPGroup 2 (⊥ : Subgroup G))
-    bot_le
-  obtain ⟨u, huR, hu⟩ := hΩ.exists_orderOf_eq_four_of_mem_RSet hp hR
-  exact ⟨u, hRL.1 huR, hu⟩
 
 omit [Fact p.Prime] [Finite G] in
 theorem exists_orderOf_four_commute_of_isQuatSub {R : Subgroup G} (h : IsQuatSub R) {x : G}

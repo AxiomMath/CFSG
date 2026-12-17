@@ -52,10 +52,6 @@ open scoped commutatorElement Pointwise
 @[expose] def AschbacherEmbeddingK : Prop :=
   AschbacherEmbeddingFourK ∧ AschbacherEmbeddingFiveK
 
-theorem isKGroup_of_surjective {G Q : Type} [Group G] [Group Q] (hK : CFSG.IsKGroup G)
-    (φ : G →* Q) (hφ : Function.Surjective φ) : CFSG.IsKGroup Q :=
-  hK.of_surjective φ hφ
-
 @[expose] def AschbacherEmbeddingAmbK : Prop :=
   ∀ (G : Type) [Group G] [Finite G], CFSG.IsKGroup G → IsCharacteristicP 2 G →
     ∀ (Y V : Subgroup G), InClassX ↥Y → V.Normal → IsElementaryAbelian 2 V →
@@ -81,7 +77,7 @@ theorem aschbacherEmbeddingAmbK_of_embedding (hE : AschbacherEmbeddingK) (hPlus 
   obtain ⟨-, hTG, hTne, hT2, hYc, hYs, -⟩ :=
     emb_hyp_data (kProper_of_isKGroup' hK) hV hY hP2 hPC hYN hs hU
   have hKp : CFSG.IsKGroup ↥(autOn (⊤ : Subgroup G) V) :=
-    isKGroup_of_surjective hK (ambRhoHat V) (ambRhoHat_surjective V)
+    IsKGroup.of_surjective hK (ambRhoHat V) (ambRhoHat_surjective V)
   have hV2 : ∀ v : ↥V, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hV.2 v v.2)
   have hYU : InClassX ↥(yuHolOf hV (autOn Y V)) := hPlus G V Y hV hY hVY hU
   rcases hY.1.quotient_type with hq | hp
@@ -194,7 +190,7 @@ theorem sixThree_of_VKNat (h : AschbacherSixTwoKNat) {G : Type} [Group G] [Finit
   by_cases hRC : R ≤ Subgroup.centralizer (V : Set G)
   ·
     have hRC' : IsSylowOf 2 R (Subgroup.centralizer (V : Set G)) :=
-      isSylowOf_of_le hRsyl hRC hCC
+      isSylowOf_mono hRsyl hRC hCC
     have hfr : Subgroup.normalizer (R : Set G) ⊔ Subgroup.centralizer (V : Set G) = ⊤ :=
       eq_top_iff.mpr fun g _ => le_normalizer_sup_of_isSylowOf hRC'
         (by rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top g)
@@ -202,7 +198,7 @@ theorem sixThree_of_VKNat (h : AschbacherSixTwoKNat) {G : Type} [Group G] [Finit
     exact ⟨Y, le_rfl, isSubnormal_of_subgroupOf_top hsubC, hX, Or.inl rfl, Or.inl rfl⟩
   ·
     have hRRC : IsSylowOf 2 R (R ⊔ Subgroup.centralizer (V : Set G)) :=
-      isSylowOf_of_le hRsyl le_sup_left (sup_le hRsyl.1 hCC)
+      isSylowOf_mono hRsyl le_sup_left (sup_le hRsyl.1 hCC)
     have hN : Subgroup.normalizer ((R ⊔ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) =
         Subgroup.normalizer (R : Set G) ⊔ Subgroup.centralizer (V : Set G) := by
       refine le_antisymm (fun g hg => ?_) (sup_le ?_ ?_)

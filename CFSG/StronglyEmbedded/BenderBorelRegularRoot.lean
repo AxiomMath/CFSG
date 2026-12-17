@@ -2,6 +2,7 @@ module
 
 public import CFSG.StronglyEmbedded.BenderBorelTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -35,7 +36,7 @@ theorem fusionBenderBorel_of_regular_root
     normalizer_eq_stabilizer_of_regular_compl R a hRle hRne hreg hN
   obtain ⟨P, hP⟩ := exists_sylow_map_eq_of_normal_complement
     hRle hDle hN hdisjoint hsup hRp hodd.not_two_dvd_nat
-  obtain ⟨S, hS⟩ := exists_sylow_map_eq_of_normalizer_le P (by
+  obtain ⟨S, hS⟩ := exists_sylow_eq_map_of_normalizer_le P (by
     rw [hP, hnormalizer])
   have hSR : (S : Subgroup G) = R := hS.trans hP
   apply fusionBenderBorel_of_one_sylow S

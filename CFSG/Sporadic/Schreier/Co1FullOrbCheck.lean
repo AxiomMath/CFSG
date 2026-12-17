@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.Co1FullOrbCheckBase
 
 public import CFSG.Sporadic.Schreier.Co1OrbEnumCheck
 public import Certificates.Data.CFSGNative.Co1.Data
@@ -20,10 +19,6 @@ namespace CFSG.Sporadic.Co1Schreier
 theorem full_orbit_two :
     kOrbit GA (CFSG.Sporadic.SmallF2.toVecD 24 2) = co1X :=
   Certificates.certificate2135.1.1
-
-theorem fullOrb_two_lt {i : ℕ} (hi : i < 98280) :
-    (Native.fullOrb 2).pts[i]! < 2 ^ 24 :=
-  Certificates.certificate2135.1.2 i hi
 
 theorem full_orbits_cover (v : Vec24) :
     ∃ k < 4, v ∈ kOrbit GA (CFSG.Sporadic.SmallF2.toVecD 24 (Native.fullRoot k)) :=

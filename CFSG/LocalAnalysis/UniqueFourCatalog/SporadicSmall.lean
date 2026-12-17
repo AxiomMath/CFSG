@@ -14,8 +14,14 @@ import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocal
 import CFSG.LocalAnalysis.SectionRank.Sporadic.J2Local
 import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Local
 import CFSG.LocalAnalysis.SectionRank.Sporadic.HSLocal
-import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 import CFSG.LocalAnalysis.SectionRank.Sporadic.RuLocal
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import Certificates.Certificate8019
+import Certificates.Data.CFSGNative.SectionRank.HeLocal
+meta import Certificates.Data.CFSGNative.SectionRank.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
 
 public section
 
@@ -65,7 +71,7 @@ theorem Standing4.false_of_M22
 theorem Standing4.false_of_M23
     {G : Type} [Group G] [Finite G] (hS : Standing4 G) (e : G ≃* NativeSporadic.Carrier .M23) :
     False :=
-  hS.false_of_card_cubic e ∅ CFSG.RankThree.PartOne.CTP.card_M23
+  hS.false_of_card_cubic e ∅ Sporadic.Schreier.m23_card
     (fun _ h => by simp at h) cube_free_10200960
 
 theorem Standing4.false_of_M24
@@ -89,7 +95,7 @@ theorem Standing4.false_of_J2
   refine hS.false_of_card_cubic e {3} CFSG.Sporadic.J2.card_J2 ?_ cube_free_604800
   intro r hr hrp hr2
   obtain rfl : r = 3 := by simpa using hr
-  obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+  obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
   exact ⟨x, y, hxy, hc, by norm_num⟩
 
 theorem Standing4.false_of_J4
@@ -111,7 +117,7 @@ theorem Standing4.false_of_HS
   refine hS.false_of_card_cubic e {5} CFSG.Sporadic.HS.card_HS ?_ cube_free_44352000
   intro r hr hrp hr2
   obtain rfl : r = 5 := by simpa using hr
-  obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CFSG.SectionRank.HS_sylow5_cubic_witness
+  obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow5
   exact ⟨x, y, hxy, hc, by norm_num⟩
 
 theorem Standing4.false_of_He
@@ -121,9 +127,9 @@ theorem Standing4.false_of_He
   intro r hr hrp hr2
   simp only [Finset.mem_insert, Finset.mem_singleton] at hr
   rcases hr with rfl | rfl
-  · obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+  · obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     exact ⟨x, y, hxy, hc, by norm_num⟩
-  · obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CFSG.SectionRank.He_sylow7_cubic_witness
+  · obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow7
     exact ⟨x, y, hxy, hc, by norm_num⟩
 
 theorem Standing4.false_of_Ru
@@ -133,9 +139,9 @@ theorem Standing4.false_of_Ru
   intro r hr hrp hr2
   simp only [Finset.mem_insert, Finset.mem_singleton] at hr
   rcases hr with rfl | rfl
-  · obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CFSG.SectionRank.Ru_sylow3_cubic_witness
+  · obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
     exact ⟨x, y, hxy, hc, by norm_num⟩
-  · obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CFSG.SectionRank.Ru_sylow5_cubic_witness
+  · obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow5
     exact ⟨x, y, hxy, hc, by norm_num⟩
 
 theorem Standing4.false_of_J3

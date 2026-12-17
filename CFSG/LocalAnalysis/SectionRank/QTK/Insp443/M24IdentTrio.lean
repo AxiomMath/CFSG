@@ -14,7 +14,7 @@ open Subgroup CFSG.Open CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.M24
 
 variable {L V MK : Subgroup G₀}
 
-private theorem conj_comp (a b : G₀) :
+public theorem conj_comp (a b : G₀) :
     (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom =
       (MulAut.conj (a * b)).toMonoidHom := by
   refine MonoidHom.ext fun x => ?_

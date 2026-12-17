@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SmallIndexBasic
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -69,20 +70,6 @@ theorem exists_four_of_involutions {a b : X} (ha2 : a ^ 2 = 1) (hb2 : b ^ 2 = 1)
       _ = 1 := by rw [hu2, hw2, one_mul]
   exact ⟨hcard, hEcomm, hE2⟩
 
-theorem exists_four_le {T : Subgroup X} (hm : 1 < pRank 2 T) :
-    ∃ E : Subgroup X, E ≤ T ∧ Nat.card E = 4 ∧ Open.IsElemAbelian 2 E := by
-  obtain ⟨E₀, hE₀T, hE₀, hcard⟩ := CFSG.SectionRank.exists_pRank one_lt_two T
-  have h4 : 4 ≤ Nat.card E₀ := by
-    rw [hcard]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ pRank 2 T := Nat.pow_le_pow_right (by norm_num) hm
-  obtain ⟨a, ha, b, hb, ha1, hb1, hba⟩ := exists_two_ne_one h4
-  have hab : a * b = b * a := congrArg Subtype.val (hE₀.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  obtain ⟨hcard4, hel⟩ := exists_four_of_involutions (hE₀.2 a ha) (hE₀.2 b hb) ha1 hb1
-    (Ne.symm hba) hab
-  exact ⟨_, (sup_le (Subgroup.zpowers_le.mpr ha) (Subgroup.zpowers_le.mpr hb)).trans hE₀T,
-    hcard4, hel⟩
-
 theorem le_of_centralizers_le {E O H : Subgroup X} (hcard : Nat.card E = 4)
     (hel : Open.IsElemAbelian 2 E) (hEN : E ≤ Subgroup.normalizer (O : Set X))
     (hodd : Odd (Nat.card O))
@@ -109,7 +96,7 @@ theorem exists_sq_mem_of_lt {M N : Subgroup X} (hMN : M < N) (hN : IsPGroup 2 N)
     exact this
   have : Group.IsNilpotent N := hN.isNilpotent
   have hlt := Group.normalizerCondition_of_isNilpotent M' hM'
-  obtain ⟨y, hyN, hyM⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hyN, hyM⟩ := exists_mem_notMem_of_lt hlt
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hN) y
   have hex : ∃ i : ℕ, y ^ (2 ^ (i + 1)) ∈ M' := by
     rcases k with _ | k
@@ -136,17 +123,5 @@ theorem exists_sq_mem_of_lt {M N : Subgroup X} (hMN : M < N) (hN : IsPGroup 2 N)
   · have : (y ^ (2 ^ i₀)) ^ 2 = y ^ (2 ^ (i₀ + 1)) := by rw [← pow_mul, pow_succ]
     rw [← Subgroup.coe_pow, this]
     exact hi₀
-
-theorem card_eq_two_pow_pRank {E : Subgroup X} (hE : Open.IsElemAbelian 2 E) :
-    Nat.card E = 2 ^ pRank 2 E := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hE2 : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by
-    rw [Subgroup.coe_pow, pow_one, Subgroup.coe_one]; exact hE.2 _ x.2)⟩
-  obtain ⟨k, hk⟩ := hE2.exists_card_eq
-  have h1 : k ≤ pRank 2 E := CFSG.SectionRank.le_pRank one_lt_two le_rfl hE hk
-  have h2 : pRank 2 E ≤ k := CFSG.SectionRank.pRank_le one_lt_two fun F hFE _ => by
-    rw [← hk]
-    exact Subgroup.card_le_of_le hFE
-  rw [hk, le_antisymm h1 h2]
 
 end CFSG.ComponentClassification.AschbacherTheorem3

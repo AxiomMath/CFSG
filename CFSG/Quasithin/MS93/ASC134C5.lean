@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.MS93.ASSL3
 public import CFSG.Quasithin.MS93.ASHyp
 public import CFSG.Quasithin.MS93.ASBlocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Universal.SpecialLinear
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -12,9 +18,6 @@ open CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.Open hiding StatedSL StatedSp
 open CFSG.Assembly.LowTwoRank (StatedSL StatedSp)
 open scoped Pointwise
-
-theorem card_statedSL3_two : Nat.card ↥(StatedSL 3 (ZMod 2)) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_zmod_two
 
 theorem ncard_ne_zero_vec : {v : Fin 3 → ZMod 2 | v ≠ 0}.ncard = 7 := by
   rw [Set.ncard_eq_toFinset_card']
@@ -70,7 +73,7 @@ theorem surjective_comp_of_case8 {G₀ R L : Subgroup G} (h : PUHyp G₀ R L)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set α' := α.comp (Subgroup.inclusion h.L_le) with hα'
   have hq : CFSG.IsQuasisimple ↥(StatedSL 3 (ZMod 2)) :=
-    EmptyFaithfulMultiple.FFL.isQuasisimple_statedSL (m := 2) le_rfl (ZMod 2)
+    Open.StatedAPI.isQuasisimple_statedSL_of_two_le (m := 2) le_rfl (ZMod 2)
   have hq' : CFSG.Open.IsQuasisimple ↥(StatedSL 3 (ZMod 2)) :=
     ⟨Group.isPerfect_def.1 hq.1, hq.2.1⟩
   have hLn : (L.subgroupOf G₀).Normal :=
@@ -81,16 +84,16 @@ theorem surjective_comp_of_case8 {G₀ R L : Subgroup G} (h : PUHyp G₀ R L)
     ext x
     simp [Subgroup.mem_subgroupOf]
   have hN : α'.range.Normal := hrange ▸ Subgroup.Normal.map hLn α hα
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq' α'.range
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq' α'.range
     with hc | ht
   · exfalso
     rw [center_statedSL3_two_eq_bot, le_bot_iff, MonoidHom.range_eq_bot_iff] at hc
     have hLQ : L ≤ pCoreOf 2 G₀ := fun x hx => by
       have h1 : α' ⟨x, hx⟩ = 1 := by rw [hc]; rfl
       have h2 : (⟨x, h.L_le hx⟩ : ↥G₀) ∈ α.ker := h1
-      rw [hker, ← pCoreOf_subgroupOf] at h2
+      rw [hker, ← subgroupOf_pCoreOf_eq] at h2
       exact Subgroup.mem_subgroupOf.mp h2
-    exact h.L_ne_bot (eq_bot_of_perfect_of_isPGroup h.perfect
+    exact h.L_ne_bot (eq_bot_of_perfect_two h.perfect
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G₀).to_le hLQ))
   · exact MonoidHom.range_eq_top.mp ht
 
@@ -113,7 +116,7 @@ theorem isC134Case5_of_case8 {G₀ R L : Subgroup G} (hMS : IsMSPair G₀ R) (hL
   set CV := Vq G₀ L ⊓ Subgroup.centralizer (G₀ : Set G) with hCV
   have hCQ : c134CQ G₀ L = CV := hCML.symm
   have hker := ker_eq_of_case8 hMS hL hG h hα hn
-  have hQ' : α.ker = (pCoreOf 2 G₀).subgroupOf G₀ := hker.trans (pCoreOf_subgroupOf G₀).symm
+  have hQ' : α.ker = (pCoreOf 2 G₀).subgroupOf G₀ := hker.trans (subgroupOf_pCoreOf_eq G₀).symm
   obtain ⟨hMV, -, β, -, hβk, hβeq⟩ := hn
   set vec : ↥(Vq G₀ L) → Fin 3 → ZMod 2 := fun u => Multiplicative.toAdd (β u) 0 with hvec
   have hvec_mul : ∀ u u' : ↥(Vq G₀ L), vec (u * u') = vec u + vec u' := fun u u' => by
@@ -191,7 +194,7 @@ theorem isC134Case5_of_case8 {G₀ R L : Subgroup G} (hMS : IsMSPair G₀ R) (hL
     rw [hG₁sub, hG₁idx]
   have hQidx : α.ker.index = 168 := by
     rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hα, Subgroup.card_top,
-      card_statedSL3_two]
+      Open.StatedAPI.card_statedSL_three_zmod_two]
   have hQG₁ : α.ker ≤ G₁' := fun k hk => by
     rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hk]
     exact Subgroup.one_mem _
@@ -210,9 +213,9 @@ theorem isC134Case5_of_case8 {G₀ R L : Subgroup G} (hMS : IsMSPair G₀ R) (hL
   have hXN : G₀ ⊓ Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (X : Set G) := by
     have h1 : G₀ ⊓ Subgroup.normalizer (R : Set G) ≤
         Subgroup.normalizer ((⁅Vq G₀ L, R⁆ : Subgroup G) : Set G) :=
-      le_normalizer_commutator (inf_le_left.trans hMV) inf_le_right
+      CFSG.le_normalizer_commutator_of (inf_le_left.trans hMV) inf_le_right
     have h2 : G₀ ⊓ Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (CV : Set G) :=
-      inf_le_left.trans (le_normalizer_inf hMV (le_normalizer_centralizer Subgroup.le_normalizer))
+      inf_le_left.trans (le_normalizer_inf' hMV (le_normalizer_centralizer_of_le_normalizer Subgroup.le_normalizer))
     exact fun n hn => Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨h1 hn, h2 hn⟩
   have hNG₁ : N' ≤ G₁' := fun n hn => by
     have hnX : (n : G) * q * (n : G)⁻¹ ∈ X :=
@@ -307,7 +310,7 @@ theorem isC134Case5_of_case8 {G₀ R L : Subgroup G} (hMS : IsMSPair G₀ R) (hL
       Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hz).2 ℓ ℓ.2
     have h2 : ((ℓ : G)⁻¹ * g) * z = z * ((ℓ : G)⁻¹ * g) :=
       Subgroup.mem_centralizer_iff.mp (A4.centerOf_le_centralizer _
-        (A4.omegaOneCenterOf_le_centerOf _ (Subgroup.mem_inf.mp hz).1)) _ hk
+        (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (Subgroup.mem_inf.mp hz).1)) _ hk
     calc g * z = (ℓ : G) * (((ℓ : G)⁻¹ * g) * z) := by group
       _ = (ℓ : G) * (z * ((ℓ : G)⁻¹ * g)) := by rw [h2]
       _ = ((ℓ : G) * z) * ((ℓ : G)⁻¹ * g) := by group

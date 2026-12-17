@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearModelPointStructure
 public import CFSG.CharacterTheory.TwoRankLowerBound.RankTransport
+import CFSG.Mathlib.Algebra.Group.Action.Faithful
+import CFSG.Mathlib.Algebra.Group.Action.Prod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -41,13 +44,13 @@ variable {K : Type u} [Field K] [Finite K] {f : ℕ}
 theorem linearPointAction_psl2 (hcard : Nat.card K = 2 ^ f) :
     LinearPointAction (PSL2MatrixGroup K) (ℙ K (Fin 2 → K)) (2 ^ f) (psl2ProjectiveInfinity K)
       (psl2ProjectiveZero K) (psl2UpperUnipotentSubgroup K) (torus K) := by
-  let : CharP K 2 := charP_two_of_card hcard
+  let : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   have hU : psl2UpperUnipotentSubgroup K ≤ psl2Borel K := psl2UpperUnipotent_le_borel
   refine
     { card_eq := by
         rw [Projectivization.card_of_finrank_two K (Fin 2 → K) (by simp), hcard]
       isMultiplyPretransitive := psl2_projectiveLine_two_pretransitive K
-      ne := infinity_ne_zero
+      ne := QuasithinUnique.Setup.SL2Modules.infinity_ne_zero
       sup_eq_stabilizer := rootGroup_sup_torus
       stabilizer_le_normalizer := (psl2UpperUnipotent_normalizer_eq_borel K).ge
       inf_eq_bot := rootGroup_inf_torus
@@ -165,10 +168,6 @@ theorem of_equiv {Y : Type*} [MulAction G Y] (h : LinearPointAction G X q α β 
   · rw [hsmul, Equiv.symm_apply_apply] at h₁ h₂
     exact h.swap w h₁ h₂
 
-theorem faithfulSMul_of_equiv {Y : Type*} [MulAction G Y] [FaithfulSMul G X] (f : X ≃ Y)
-    (hf : ∀ (g : G) (x : X), f (g • x) = g • f x) : FaithfulSMul G Y :=
-  ⟨fun {g₁ g₂} hg => eq_of_smul_eq_smul fun x => f.injective (by rw [hf, hf, hg])⟩
-
 theorem map {G' Y : Type*} [Group G'] [MulAction G' Y] [Finite G]
     (h : LinearPointAction G X q α β U T) (e : G ≃* G') (f : X ≃ Y)
     (hf : ∀ (g : G) (x : X), f (g • x) = e g • f x) :
@@ -269,10 +268,6 @@ theorem conj [Finite G] (h : LinearPointAction G X q α β U T) (g : G) :
     rw [MulAction.toPerm_apply, MulAction.toPerm_apply, MulAut.conj_apply, smul_smul, smul_smul,
       inv_mul_cancel_right]
 
-theorem faithfulSMul_of_mulEquiv {H : Type*} [Group H] [MulAction H X] [FaithfulSMul H X]
-    (e : H ≃* G) (he : ∀ (g : G) (x : X), g • x = e.symm g • x) : FaithfulSMul G X :=
-  ⟨fun {g₁ g₂} hg => e.symm.injective (eq_of_smul_eq_smul fun x => by rw [← he, ← he, hg])⟩
-
 theorem exists_equiv_quotient (h : LinearPointAction G X q α β U T) :
     ∃ f : X ≃ G ⧸ MulAction.stabilizer G α,
       (∀ (g : G) (x : X), f (g • x) = g • f x) ∧ f α = QuotientGroup.mk 1 := by
@@ -324,7 +319,7 @@ theorem linearPointAction_cosets_of_mulEquiv {G : Type*} [Group G] {K : Type u} 
   have he : ∀ (g : G) (x : ℙ K (Fin 2 → K)), g • x = e.symm.symm g • x := fun _ _ => rfl
   have h := (linearPointAction_psl2 hcard).of_mulEquiv e.symm he
   have hfaith : FaithfulSMul G (ℙ K (Fin 2 → K)) :=
-    LinearPointAction.faithfulSMul_of_mulEquiv e.symm he
+    faithfulSMul_of_mulEquiv e.symm he
   obtain ⟨P, hP⟩ := h.exists_sylow
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G P Q
   have hU : ((psl2UpperUnipotentSubgroup K).map e.symm.toMonoidHom).map
@@ -337,7 +332,7 @@ theorem linearPointAction_cosets_of_mulEquiv {G : Type*} [Group G] {K : Type u} 
   have h' := h.conj g
   rw [hU] at h'
   have hq : 1 < 2 ^ f :=
-    Nat.one_lt_two_pow (BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hcard)
+    Nat.one_lt_two_pow (Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hcard)
   obtain ⟨β, hβ, hβfaith⟩ := h'.exists_quotient (h'.normalizer_eq_stabilizer hq).symm
   exact ⟨_, β, hβ, hβfaith hfaith⟩
 

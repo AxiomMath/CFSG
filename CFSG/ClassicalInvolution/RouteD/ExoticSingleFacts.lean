@@ -55,6 +55,8 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -67,11 +69,6 @@ open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Generic.CoreAssem
 open CFSG.ClassicalInvolution.RouteD.Gaps (fundSet)
 
 variable {p f : ℕ} [Fact p.Prime]
-
-theorem odd_card_galoisField (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) : Odd (Nat.card (GaloisField p f)) := by
-  obtain ⟨hf, hK⟩ := RouteD.card_galoisField_of_four_le (p := p) (f := f) (by omega)
-  rw [hK]
-  exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
 
 section Quotient
 
@@ -188,7 +185,7 @@ theorem centralQuot_minus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m : ℕ}
   exact
     { ker_le := hker
       center_le := fun z hz => spinAction_center_mem_scalars_minus hm4 (minusCoeffs_irr p f) hz
-      perf := fun R hR => commutator_self_eq_of_le (hY.perfR R hR)
+      perf := fun R hR => eq_commutator_of_le (hY.perfR R hR)
       inj := fun R hR r hr h1 => hY.central R hR r hr (hker h1)
       map_mem := (fundCorr_minus hp2 hq hadm).1
       surj := (fundCorr_minus hp2 hq hadm).2 }

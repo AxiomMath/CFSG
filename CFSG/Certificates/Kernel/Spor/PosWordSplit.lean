@@ -30,9 +30,6 @@ open CFSG.KC.Enum CFSG.KS
     Bool :=
   Nat.beq (posFromC n w G wd X) Y
 
-theorem strictN_eq_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem posWordK_eq_from (n w : Nat) (G : Nat → Nat) (wd : List Nat) :
     posWordK n w G wd = posFrom n w G wd (pidn n w) := rfl
 
@@ -40,11 +37,11 @@ theorem posFrom_nil (n w : Nat) (G : Nat → Nat) (acc : Nat) : posFrom n w G []
 
 theorem posFrom_cons (n w : Nat) (G : Nat → Nat) (x : Nat) (wd : List Nat) (acc : Nat) :
     posFrom n w G (x :: wd) acc = posFrom n w G wd (pcomp n w (mask w) acc (G x)) :=
-  strictN_eq_app _ _
+  CFSG.KS.PK.strictN_eq _ _
 
 theorem posFromC_cons (n w : Nat) (G : Nat → Nat) (x : Nat) (wd : List Nat) (acc : Nat) :
     posFromC n w G (x :: wd) acc = posFromC n w G wd (pcompC n w (mask w) acc (G x)) :=
-  strictN_eq_app _ _
+  CFSG.KS.PK.strictN_eq _ _
 
 theorem posFrom_eq_C (n w : Nat) (G : Nat → Nat) :
     ∀ (wd : List Nat) (acc : Nat), posFrom n w G wd acc = posFromC n w G wd acc

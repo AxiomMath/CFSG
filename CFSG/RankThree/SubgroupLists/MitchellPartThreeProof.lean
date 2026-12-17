@@ -18,7 +18,7 @@ theorem mitchellPartThree_of_noFourPair :
     MitchellPartThree := by
   have h4 := mitchellNoFourPair_holds
   intro p _ hp5 G hGS hq hC hirr hZ hneg hU0 t ht g
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_charP (by omega)
+  have h2 : (2 : ZMod p) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP (by omega)
   obtain ⟨k, hk1, hk6, hk⟩ := exists_pow_mul_conj_eq_one_or_neg hp5 hGS hq hZ hneg hU0 ht g
   rcases isThreePair_or_of_pow_eq_one_or_neg h2 ht (conj_isNCInv hGS ht g) hk1 hk6 hk with
     h | h | h
@@ -31,8 +31,5 @@ theorem mitchellPartThree_of_noFourPair :
         (conj_isNCInv hGS ht g) hB with h' | h'
     · exact Or.inl h'
     · exact Or.inr (Or.inl h')
-
-theorem mitchellPartThree_holds : MitchellPartThree :=
-  mitchellPartThree_of_noFourPair
 
 end CFSG.RankThree.SubgroupLists

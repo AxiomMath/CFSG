@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS10Wreath
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,53 +13,6 @@ open CFSG.RankThree.PartTwo.KFacts
 section Generic
 
 variable {W T : Type*} [Group W] [Group T]
-
-theorem card_comap_of_surjective [Finite W] (π : W →* T) (hπ : Function.Surjective π)
-    (H : Subgroup T) : Nat.card (H.comap π) = Nat.card π.ker * Nat.card H := by
-  set φ : H.comap π →* T := π.comp (H.comap π).subtype with hφ
-  have hrange : φ.range = H := by
-    ext t
-    constructor
-    · rintro ⟨w, rfl⟩
-      exact w.2
-    · intro ht
-      obtain ⟨w, rfl⟩ := hπ t
-      exact ⟨⟨w, ht⟩, rfl⟩
-  have hker : Nat.card φ.ker = Nat.card π.ker := by
-    have : φ.ker.map (H.comap π).subtype = π.ker := by
-      ext w
-      constructor
-      · rintro ⟨w', hw', rfl⟩
-        exact hw'
-      · intro hw
-        have hw' : w ∈ H.comap π := by
-          rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hw]
-          exact H.one_mem
-        exact ⟨⟨w, hw'⟩, hw, rfl⟩
-    rw [← this, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-  rw [card_eq_card_ker_mul_card_range φ, hker, hrange]
-
-theorem card_le_card_map_mul [Finite W] (f : W →* T) (H : Subgroup W) :
-    Nat.card H ≤ Nat.card (H.map f) * Nat.card f.ker := by
-  set φ : H →* T := f.comp H.subtype with hφ
-  have hrange : φ.range = H.map f := by rw [hφ, MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card φ.ker ≤ Nat.card f.ker := by
-    have hinj : Function.Injective (fun k : φ.ker => (⟨((k : H) : W), k.2⟩ : f.ker)) := by
-      intro k k' hk
-      have h := congrArg Subtype.val hk
-      exact Subtype.ext (Subtype.ext h)
-    exact Nat.card_le_card_of_injective _ hinj
-  rw [card_eq_card_ker_mul_card_range φ, hrange, mul_comm]
-  exact Nat.mul_le_mul_left _ hker
-
-theorem comap_le_of_le_map (π : W →* T) {K : Subgroup W} (hK : π.ker ≤ K) {J : Subgroup T}
-    (hJ : J ≤ K.map π) : J.comap π ≤ K := by
-  intro w hw
-  obtain ⟨k, hkK, hk⟩ := hJ hw
-  have h1 : k⁻¹ * w ∈ π.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hk, inv_mul_cancel]
-  have h2 := K.mul_mem hkK (hK h1)
-  rwa [mul_inv_cancel_left] at h2
 
 @[expose] def commHom (hcentral : ∀ u w v : W, (u * w * u⁻¹ * w⁻¹) * v = v * (u * w * u⁻¹ * w⁻¹))
     (u : W) : W →* W where
@@ -84,7 +39,7 @@ theorem false_of_center_eq_ker [Finite W] (π : W →* T) (hπ : Function.Surjec
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hkerc : Nat.card π.ker = 3 := by
-    have h1 := card_eq_card_ker_mul_card_range π
+    have h1 := orth_card_eq_ker_mul_range π
     rw [MonoidHom.range_eq_top_of_surjective π hπ, Subgroup.card_top, hT, hW] at h1
     omega
   have hW3 : IsPGroup 3 W := IsPGroup.of_card (n := 4) (by rw [hW]; norm_num)
@@ -114,7 +69,7 @@ theorem false_of_center_eq_ker [Finite W] (π : W →* T) (hπ : Function.Surjec
           exact this
         exact (hfker u w).mp h2
       · exact h1
-    have h1 := card_eq_card_ker_mul_card_range (f u)
+    have h1 := orth_card_eq_ker_mul_range (f u)
     rw [hW, hr3] at h1
     omega
   have hspan : ∀ (K : Subgroup W), π.ker ≤ K → ∀ u₁ u₂ : W, u₁ ∈ K → u₂ ∈ K →
@@ -191,7 +146,7 @@ theorem false_of_center_eq_ker [Finite W] (π : W →* T) (hπ : Function.Surjec
         exact hcommker u₃ w
       rw [← hkerc]
       exact Subgroup.card_le_of_le hle
-    have h1 := card_eq_card_ker_mul_card_range φ
+    have h1 := orth_card_eq_ker_mul_range φ
     rw [hS27, hker] at h1
     nlinarith
   obtain ⟨w, hw, hwker⟩ : ∃ w ∈ (S ⊓ (f u₃).ker : Subgroup W), w ∉ π.ker := by
@@ -216,7 +171,7 @@ theorem commutative_and_pow_three [Finite W] (π : W →* T) (hπ : Function.Sur
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hkerc : Nat.card π.ker = 3 := by
-    have h1 := card_eq_card_ker_mul_card_range π
+    have h1 := orth_card_eq_ker_mul_range π
     rw [MonoidHom.range_eq_top_of_surjective π hπ, Subgroup.card_top, hT, hW] at h1
     omega
   have hσZ : ∀ z : W, (∀ w, z * w = w * z) → ∀ w, σ z * w = w * σ z := by
@@ -275,7 +230,7 @@ theorem commutative_and_pow_three [Finite W] (π : W →* T) (hπ : Function.Sur
     have hrange : p.range ≤ π.ker := by
       rintro _ ⟨w, rfl⟩
       rw [MonoidHom.mem_ker, hp, map_pow, hTexp]
-    have h1 := card_eq_card_ker_mul_card_range p
+    have h1 := orth_card_eq_ker_mul_range p
     have h2 := Subgroup.card_le_of_le hle
     have h3 := Subgroup.card_le_of_le hrange
     rw [hW] at h1
@@ -350,7 +305,7 @@ theorem exists_fixed_not_mem_ker [Finite W] (π : W →* T) (hπ : Function.Surj
     (hτ : ∀ V : Subgroup T, (∀ t ∈ V, τ t ∈ V) → V = ⊥ ∨ V = ⊤) (α : W →* W)
     (hα : ∀ w, α (α (α w)) = w) : ∃ w : W, α w = w ∧ π w ≠ 1 := by
   have hkerc : Nat.card π.ker = 3 := by
-    have h1 := card_eq_card_ker_mul_card_range π
+    have h1 := orth_card_eq_ker_mul_range π
     rw [MonoidHom.range_eq_top_of_surjective π hπ, Subgroup.card_top, hT, hW] at h1
     omega
   obtain ⟨hcomm, hexp⟩ :=

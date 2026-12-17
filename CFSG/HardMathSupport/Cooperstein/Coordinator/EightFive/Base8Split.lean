@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.EightSplit
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.EightFactor
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Base8Fac
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.EightCoprime
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -44,14 +45,14 @@ theorem inf_fixV_zpowers_le_of_commute_on (hV : ∀ v : V, v ^ 2 = 1)
   by_cases hcen : IsCentralSec L Y₀ Y
   · intro c hc
     obtain ⟨hcY, hca⟩ := Subgroup.mem_inf.1 hc
-    rw [mem_fixV_zpowers_iff] at hca ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hca ⊢
     have hab' : a (b c) = b (a c) := by
       have := congrArg (fun g : MulAut V => g c) hab
       simpa only [MulAut.mul_apply] using this
     have hd₀ : b c * c⁻¹ ∈ Y₀ := hcen b hb c hcY
     have hda : a (b c * c⁻¹) = b c * c⁻¹ := by rw [map_mul, map_inv, hab', hca]
     have hdb : b (b c * c⁻¹) = b c * c⁻¹ :=
-      mem_fixV_zpowers_iff.1 (ih₀ ⟨hd₀, mem_fixV_zpowers_iff.2 hda⟩)
+      Quasithin.mem_fixV_zpowers_iff_apply.1 (ih₀ ⟨hd₀, Quasithin.mem_fixV_zpowers_iff_apply.2 hda⟩)
     have hbc : b c = (b c * c⁻¹) * c := (inv_mul_cancel_right _ _).symm
     have hpow : ∀ j : ℕ, (b ^ j) c = (b c * c⁻¹) ^ j * c := by
       intro j
@@ -115,7 +116,7 @@ theorem fixV_zpowers_eq_fixV_on (hn : 8 ≤ n) (hV : ∀ v : V, v ^ 2 = 1)
   have hle : L ≤ MulAction.stabilizer (MulAut V) c := le_of_isThreeCycle_mem ι fun y hy h3y => by
     have hcy : c ∈ fixV (Subgroup.zpowers y) :=
       (fixV_eq_and_commV_eq_of_isThreeCycle_on ι hn hV hι hx hy h3x h3y).1 ▸ hc
-    exact MulAction.mem_stabilizer_iff.2 (mem_fixV_zpowers_iff.1 hcy)
+    exact MulAction.mem_stabilizer_iff.2 (Quasithin.mem_fixV_zpowers_iff_apply.1 hcy)
   exact fun g hg => MulAction.mem_stabilizer_iff.1 (hle hg)
 
 theorem commV_eq_commV_zpowers_on (hn : 8 ≤ n) (hV : ∀ v : V, v ^ 2 = 1)

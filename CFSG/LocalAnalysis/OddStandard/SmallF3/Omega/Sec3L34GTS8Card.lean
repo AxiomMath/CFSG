@@ -28,10 +28,6 @@ theorem slC_conj_I_sq : slC * slI ^ 2 * slC⁻¹ = slI ^ 2 := by decide +kernel
 
 theorem slJ_conj_I : slJ * slI * slJ⁻¹ = slI⁻¹ := by decide +kernel
 
-theorem sl23_card : Nat.card SL23 = 24 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 theorem sl23_rep (g : SL23) :
     ∃ a : Fin 4, ∃ b : Fin 2, ∃ t : Fin 3,
       g = slI ^ (a : ℕ) * slJ ^ (b : ℕ) * slC ^ (t : ℕ) := by

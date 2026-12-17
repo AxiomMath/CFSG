@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S3.Lem34
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

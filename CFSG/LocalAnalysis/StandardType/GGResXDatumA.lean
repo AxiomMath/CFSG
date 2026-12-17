@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTDAutomizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalOddPSubgroupSymmetricFour
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeSymThreePerm
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -158,35 +160,7 @@ theorem GGResXDatumA.three_image_card_ge {G : Type} [Group G] [Finite G]
   exact three_card_ge_of_five_dvd_aut hAp
     (dvd_trans h5 (Subgroup.card_subgroup_dvd_card _))
 
-private lemma l05nTA_coxeter_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M = M.reindex (Equiv.refl ι) := by
-  apply CoxeterMatrix.ext
-  ext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
-
-private lemma l05nTA_odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  rw [pow_succ]
-  have hk : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  exact ⟨2 ^ k - 1, by omega⟩
-
-private lemma l05nTA_odd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n + 1) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  rw [pow_succ]
-  exact ⟨2 ^ k, by omega⟩
-
-private lemma l05nTA_odd_ggTorM {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
-    Odd (ggTorM lab) := by
-  unfold ggTorM
-  split_ifs with h
-  · exact l05nTA_odd_two_pow_add_one hlab.1
-  · exact l05nTA_odd_two_pow_sub_one hlab.1
-
-private lemma l05nTA_weyl_A {n : ℕ} (hn : 1 ≤ n) : GGIsWeylMatrix (CoxeterMatrix.A n) :=
-  Or.inl ⟨n, Equiv.refl _, hn, Or.inl (l05nTA_coxeter_reindex_refl _)⟩
-
-private theorem l05nTA_lin {G : Type} [Group G] [Finite G] {p m N : ℕ} [Fact p.Prime]
+public theorem l05nTA_lin {G : Type} [Group G] [Finite G] {p m N : ℕ} [Fact p.Prime]
     {C : Matrix (Fin N) (Fin N) ℤ} {M : CoxeterMatrix (Fin N)} {Bs X : Subgroup G}
     (hm : Odd m) (hpm : p ∣ m) (hBs : IsElemAbelian p Bs)
     (hS : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs)
@@ -220,7 +194,7 @@ private theorem l05nTA_lin {G : Type} [Group G] [Finite G] {p m N : ℕ} [Fact p
   · rw [hα, AddEquiv.symm_apply_apply, toMul_ofMul]
     exact hFC i j
 
-private theorem l05nTA_datum_of_torData {G : Type} [Group G] [Finite G] {p m N : ℕ} [Fact p.Prime]
+public theorem l05nTA_datum_of_torData {G : Type} [Group G] [Finite G] {p m N : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (hm : Odd m) (hpm : p ∣ m) {C : Matrix (Fin N) (Fin N) ℤ} {Bs X : Subgroup G}
     (hBs : IsElemAbelian p Bs)
     (hS : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs)
@@ -244,7 +218,7 @@ private theorem l05nTA_datum_of_torData {G : Type} [Group G] [Finite G] {p m N :
   refine ⟨Fin N, inferInstance, inferInstance, CoxeterMatrix.A N, C, V, hVadd, hVmod, ι,
     (fun k => ggTDρB X Bs (ggTDnH w hnk k)),
     (fun k => ι (Additive.ofMul (⟨_, hbk k⟩ : ↥Bs))), α, Equiv.refl _,
-    l05nTA_coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl⟩
+    ggHLT_coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl⟩
   intro i
   exact ggIsReflection_of_eq_reflection hp2 ι (hfx i) (ggLin_eq_reflection ι (hfx i) (hlin i))
 
@@ -295,7 +269,18 @@ theorem ggResXDatumA_of_tbTor (hT : GGTBTorAll) (hLift : GGTBTorLiftRows) {G : T
   have hS : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hH.1.2.1.2.2.2
   obtain ⟨lab, hN, hlab, _htag, hrank, hdvd, hdvdM, hTor⟩ := l05nTA_core_L hW hLift hH h
   exact ⟨lab.rank, hrank, hdvd,
-    l05nTA_datum_of_torData hH.1.1.2.2.2.2.2.1.2.1 (l05nTA_odd_ggTorM hlab) hdvdM hBs hS hN
-      (l05nTA_weyl_A (by omega)) (ggIntCartan_A lab.rank) hTor⟩
+    l05nTA_datum_of_torData hH.1.1.2.2.2.2.2.1.2.1 (l05nPlB1_odd_ggTorM hlab) hdvdM hBs hS hN
+      (ggResII_isWeyl_A (by omega)) (ggIntCartan_A lab.rank) hTor⟩
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem l6a_xdatum_of_A {G : Type} [Group G] [Finite G] {p n : ℕ} [Fact p.Prime]
+    {Bs X : Subgroup G} (h : GGResXDatumA p Bs X n) : GGResXDatum p Bs X := by
+  obtain ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, e, hM, hW, hC, hlin, hrefl, hpair, hf, hcl⟩ := h
+  exact ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, hW, hC, hlin, hrefl, hpair, hf, hcl⟩
 
 end CFSG.StandardType

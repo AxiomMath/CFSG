@@ -9,7 +9,6 @@ import CFSG.Adapters.TauCetiExceptional.BridgeTransport
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 
 public section
@@ -24,12 +23,6 @@ section Generic
 private noncomputable def quotCenterEquiv {X S : Type} [Group X] [Group S] (e : X ≃* S) :
     X ⧸ Subgroup.center X ≃* S ⧸ Subgroup.center S :=
   QuotientGroup.congr (Subgroup.center X) (Subgroup.center S) e (Subgroup.map_center_eq e)
-
-private theorem center_eq_bot_of_mulEquiv {X S : Type} [Group X] [Group S] (e : X ≃* S)
-    (h : Subgroup.center S = ⊥) : Subgroup.center X = ⊥ := by
-  have hmap := Subgroup.map_center_eq e
-  rw [h] at hmap
-  exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center X) e.injective).mp hmap
 
 theorem isQuasisimple_map_mulEquiv {E E' : Type} [Group E] [Group E'] (θ : E ≃* E')
     {J' : Subgroup E} (h : CFSG.Assembly.IsQuasisimple ↥J') :
@@ -122,7 +115,7 @@ theorem ne_one_of_isComponentOf {E : Type} [Group E] [Finite E] (θ : E ≃* EC)
       exists_pair_ne (↥(⊥ : Subgroup E) ⧸ Subgroup.center ↥(⊥ : Subgroup E))
     exact hab (Subsingleton.elim a b)
   · have hcenter : Subgroup.center E = ⊥ :=
-      center_eq_bot_of_mulEquiv θ center_EC
+      center_bot_of_mulEquiv θ center_EC
     have hEcard : Nat.card E = ordE6 2 :=
       (Nat.card_congr θ.toEquiv).trans card_EC
     have hQtop : Nat.card (↥L' ⧸ Subgroup.center ↥L') = Nat.card E := by

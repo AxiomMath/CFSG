@@ -18,6 +18,8 @@ import CFSG.LieType.Chevalley.FixedRootCentralizerGeneration
 import CFSG.RankThree.PartOne.TCX.ParabolicConj
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
 import CFSG.HardMathSupport.Timmesfeld.Torality.LangAssembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,8 +28,7 @@ namespace CFSG.StandardType.LieKnownR2.ExcPos
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.Steinberg.Adjoint
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.NonToralCore
-open CFSG.ClassicalInvolution.ModelFacts.Levi (thetaDiag rootChar_thetaDiag rootChar_mul
-  iform_eq_sum_single)
+open CFSG.ClassicalInvolution.ModelFacts.Levi (thetaDiag rootChar_thetaDiag rootChar_mul)
 
 variable {τ : Tag} {K : Type} [Field K]
 
@@ -113,7 +114,7 @@ theorem mem_rootCharStabilizer_of_mem_closure_rootReflection
     obtain ⟨δ, hδ, rfl⟩ := hx
     rw [kernelRoots_rootCharHom] at hδ
     intro v
-    rw [rootReflection_smul hδ.1 v, rootChar_sub, rootChar_zsmul, hδ.2]
+    rw [rootReflection_smul hδ.1 v, rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hδ.2]
     simp
   | one => intro v; rw [one_smul]
   | mul x y _ _ ihx ihy =>
@@ -163,12 +164,12 @@ theorem adjointGroup_inf_normalizer_le_centralizer_thetaDiag_of_smul
   have hmap_inv : (rootSubgroup τ K γ).map (MulAut.conj n⁻¹).toMonoidHom =
       rootSubgroup τ K (highRoot τ) := by
     rw [← hmap]
-    exact CFSG.LieType.Chevalley.map_conj_inv_map_conj
+    exact conj_conj_inv
       (rootSubgroup τ K (highRoot τ)) n
   have hmap_neg_inv : (rootSubgroup τ K (-γ)).map
       (MulAut.conj n⁻¹).toMonoidHom = rootSubgroup τ K (-highRoot τ) := by
     rw [← hmap_neg]
-    exact CFSG.LieType.Chevalley.map_conj_inv_map_conj
+    exact conj_conj_inv
       (rootSubgroup τ K (-highRoot τ)) n
   obtain ⟨hgP, hgNneg⟩ := Subgroup.mem_inf.1 hg
   obtain ⟨hgA, hgNγ⟩ := Subgroup.mem_inf.1 hgP
@@ -333,7 +334,7 @@ theorem smul_eq_self_of_mem_rootCharStabilizer_mul_thetaDiag
   have hx : w • γ - γ ≠ 0 := sub_ne_zero.mpr hne
   have hpos := iform_self_pos hx
   have hz : iform (w • γ - γ) (w • γ - γ) = 0 := by
-    rw [CFSG.ClassicalInvolution.ModelFacts.Levi.iform_eq_sum_single]
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
     refine Finset.sum_eq_zero fun j _ => ?_
     rw [iform_sub_left, hsingle j, sub_self, mul_zero]
   exact (ne_of_gt hpos) hz

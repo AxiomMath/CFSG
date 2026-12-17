@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.ConjugacyExhaustive
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -18,7 +21,7 @@ variable {F : Type} [Field F] [Fintype F] {b : Fˣ} {m : ℕ} {hm : 0 < m} {heve
 
 theorem card_centralExtension_eq :
     Nat.card (CentralExtension F b m hm heven) = m * Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [card_centralExtension F b m hm heven, card_SL_two F, mul_assoc]
+  rw [card_centralExtension F b m hm heven, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F, mul_assoc]
 
 theorem card_isConj_eq {g : CentralExtension F b m hm heven} {c k : ℕ} (hc0 : 0 < c)
     (hc : Nat.card (Subgroup.centralizer {g}) = c)

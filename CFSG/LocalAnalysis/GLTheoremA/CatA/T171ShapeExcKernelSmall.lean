@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcKernel
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTame.SmallField
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -85,7 +90,7 @@ private theorem false_of_rankOne {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
   have : Group.IsSolvable ↥(componentRootSpan ↥(fixSubfield σ) (rootCharHom a) i) :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isSolvable_componentRootSpan_of_rank_one
       hKle i hrank
-  have hsL := CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.exists_unit_sq_ne_one_alg (L := L)
+  have hsL := exists_unit_sq_ne_one_alg (L := L)
   obtain ⟨f, hf1, -, -⟩ :=
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z hnorm hz hsL
   have : Group.IsSolvable ↥(f.range) := Group.isSolvable_of_surjective f.rangeRestrict_surjective
@@ -169,7 +174,7 @@ theorem b2Block_derived_card_center {K : Type} [Field K]
       Group.IsPerfect ↥⁅componentRootSpan K χ i, componentRootSpan K χ i⁆ := by
   obtain ⟨ψ⟩ := exists_mulEquiv_alternating_of_b2Block hK2 i hss hll hsl hΨ
   have hcard : Nat.card ↥⁅componentRootSpan K χ i, componentRootSpan K χ i⁆ = 360 := by
-    rw [Nat.card_congr ψ.toEquiv, CFSG.LargeExtraspecial.S45Q.card_alternatingGroup_six]
+    rw [Nat.card_congr ψ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have : Group.IsPerfect (alternatingGroup (Fin 6)) :=
     ⟨commutator_alternatingGroup_eq_top (by simp)⟩
   have hperf : Group.IsPerfect ↥⁅componentRootSpan K χ i, componentRootSpan K χ i⁆ :=
@@ -216,7 +221,7 @@ private theorem false_of_b2Block {L : Type} [Field L] [IsAlgClosed L] [CharP L 2
   set C := componentRootSpan ↥(fixSubfield σ) (rootCharHom a) i with hC
   set D := ⁅C, C⁆ with hD
   have hDperf : ⁅D, D⁆ = D := Subgroup.isPerfect_iff.1 hperfD
-  have hsL := CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.exists_unit_sq_ne_one_alg (L := L)
+  have hsL := exists_unit_sq_ne_one_alg (L := L)
   have hF : ∀ d : L, σ d = d → d ≠ 0 → d = 1 := by
     intro d hd hd0
     let : Fintype ↥(fixSubfield σ) := Fintype.ofFinite _

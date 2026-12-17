@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.General
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.FStar2
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.StdBareStandard
 public import CFSG.GroupTheory.PRankCoprimeQuotient
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,24 +17,6 @@ open Subgroup CFSG.EvenSporadicStandard.Finkelstein77
   CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977
 
 variable {H : Type} [Group H] [Finite H] {N L : Subgroup H}
-
-private theorem le_of_perfect_of_index_le_two_fin [N.Normal] (hidx : N.index ≤ 2)
-    (hL : Group.IsPerfect ↥L) : L ≤ N := by
-  have hpos : 0 < N.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  rcases (by omega : N.index = 1 ∨ N.index = 2) with h | h
-  · rw [Subgroup.index_eq_one] at h
-    rw [h]
-    exact le_top
-  · have hcard : Nat.card (H ⧸ N) = 2 := by rwa [← Subgroup.index_eq_card]
-    have : IsCyclic (H ⧸ N) := isCyclic_of_prime_card hcard
-    have : IsMulCommutative (H ⧸ N) := IsCyclic.isMulCommutative
-    let f : L →* H ⧸ N := (QuotientGroup.mk' N).comp L.subtype
-    have : Group.IsPerfect f.range := Group.IsPerfect.range f
-    have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-    intro x hx
-    have hfx : f ⟨x, hx⟩ = 1 :=
-      congrArg Subtype.val (Subsingleton.elim (f.rangeRestrict ⟨x, hx⟩) 1)
-    exact (QuotientGroup.eq_one_iff (N := N) x).mp hfx
 
 private theorem le_of_normal_of_ne_bot (hN : FStarSimple N) {M : Subgroup H} (hM : M.Normal)
     (hne : M ≠ ⊥) : N ≤ M := by
@@ -109,7 +92,7 @@ theorem card_sylow_eq_two_of_finkelstein_of_lemma25 (h25 : Asc76Lemma25)
       rw [h, orderOf_one] at hy2
       omega
     have hNn : N.Normal := hN.normal
-    refine (le_of_perfect_of_index_le_two_fin hidx hq.1).trans (le_of_normal_of_ne_bot hN
+    refine (le_of_perfect_of_index_le_two hidx hq.1).trans (le_of_normal_of_ne_bot hN
       (normalClosure_normal) fun h => hy1 ?_)
     have : y ∈ normalClosure ({y} : Set H) := subset_normalClosure rfl
     rw [h] at this

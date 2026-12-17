@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.A
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.A9Centre
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpBridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.TwoCfg
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -43,7 +45,7 @@ theorem alt_arm_two {G : Type} [Group G] [Finite G] {S : Subgroup G} (hSn : S.No
     exfalso
     have hS7 : Nat.card ↥S = 2520 := by
       rw [Nat.card_congr θ.toEquiv]
-      exact card_alt_seven
+      exact card_alt7
     have hMA : Nat.card (MulAut ↥S) = 5040 := by
       rw [Nat.card_congr (MulAut.congr θ).toEquiv]
       exact card_mulAut_alt_seven
@@ -66,7 +68,7 @@ theorem alt_arm_two {G : Type} [Group G] [Finite G] {S : Subgroup G} (hSn : S.No
     set σ : MulAut ↥S := MulAut.conjNormal t with hσdef
     have hσ2 : σ * σ = 1 := by
       refine MulEquiv.ext fun y => ?_
-      exact conjNormal_involutive ht2 y
+      exact conjNormal_conjNormal ht2 y
     have hσ1 : σ ≠ 1 := by
       intro h1
       apply h.t_ne_one

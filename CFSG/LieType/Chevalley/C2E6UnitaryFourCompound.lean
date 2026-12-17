@@ -3,6 +3,7 @@ module
 import all CFSG.Fischer.F4
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourDefs
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -29,20 +30,6 @@ variable {R : Type*} [CommRing R]
     ![0, 0, 1, 0, 0, 0], ![0, -1, 0, 0, 0, 0], ![1, 0, 0, 0, 0, 0]]
 
 @[expose] def pfSigned (x : Fin 6 → R) : R := x 0 * x 5 - x 1 * x 4 + x 2 * x 3
-
-theorem det_fin_four (A : Matrix (Fin 4) (Fin 4) R) : A.det =
-    A 0 0 * (A 1 1 * (A 2 2 * A 3 3 - A 2 3 * A 3 2) - A 1 2 * (A 2 1 * A 3 3 - A 2 3 * A 3 1) +
-      A 1 3 * (A 2 1 * A 3 2 - A 2 2 * A 3 1)) -
-    A 0 1 * (A 1 0 * (A 2 2 * A 3 3 - A 2 3 * A 3 2) - A 1 2 * (A 2 0 * A 3 3 - A 2 3 * A 3 0) +
-      A 1 3 * (A 2 0 * A 3 2 - A 2 2 * A 3 0)) +
-    A 0 2 * (A 1 0 * (A 2 1 * A 3 3 - A 2 3 * A 3 1) - A 1 1 * (A 2 0 * A 3 3 - A 2 3 * A 3 0) +
-      A 1 3 * (A 2 0 * A 3 1 - A 2 1 * A 3 0)) -
-    A 0 3 * (A 1 0 * (A 2 1 * A 3 2 - A 2 2 * A 3 1) - A 1 1 * (A 2 0 * A 3 2 - A 2 2 * A 3 0) +
-      A 1 2 * (A 2 0 * A 3 1 - A 2 1 * A 3 0)) := by
-  rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
-  simp only [Matrix.det_fin_three, Matrix.submatrix_apply]
-  simp [Fin.succAbove, Fin.succ]
-  ring
 
 theorem ext2_mul (A B : Matrix (Fin 4) (Fin 4) R) : ext2 (A * B) = ext2 A * ext2 B := by
   ext p q
@@ -232,3 +219,13 @@ theorem ext2GL_mem_W₀ {g : GL (Fin 4) K} (hg : g ∈ SU) {x : W} (hx : x ∈ W
   rw [T_ext2 hg, hx]
 
 end CFSG.LieType.Chevalley.C2E6Overlap
+
+end
+
+namespace CFSG.LieType.Chevalley.C2E6Std
+open CFSG.LieType.Chevalley.C2E6Overlap
+
+public theorem barHom_bijective : Function.Bijective barHom :=
+  Function.Involutive.bijective (f := barHom) bar_bar
+
+end CFSG.LieType.Chevalley.C2E6Std

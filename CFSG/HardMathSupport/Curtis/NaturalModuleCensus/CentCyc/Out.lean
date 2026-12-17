@@ -9,6 +9,8 @@ import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 import CFSG.RankThree.PartOne.S11d.OddOutPSL2
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIICenter
 public import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Adapters.LinearCatalogStated
 
 public section
 
@@ -20,108 +22,6 @@ open Subgroup
 section Comparable
 
 variable {G : Type} [Group G]
-
-theorem comparable_of_outPChain' {p : ℕ} (J : Subgroup G) [Group.IsPerfect J]
-    (h : OutPChain p (J ⧸ center J)) {P : Subgroup G} (hP : IsPGroup p P)
-    (hPN : P ≤ normalizer (J : Set G)) {u v : G} (hu : u ∈ P) (hv : v ∈ P) :
-    u ∈ zpowers v ⊔ (P ⊓ (J ⊔ centralizer (J : Set G))) ∨
-      v ∈ zpowers u ⊔ (P ⊓ (J ⊔ centralizer (J : Set G))) := by
-  obtain ⟨D, E, hID, hD2, hpE, hD4⟩ := h
-  set ρ := actionOnQuot J with hρ
-  have hρmem : ∀ {a : G} (ha : a ∈ normalizer (J : Set G)),
-      ρ ⟨a, ha⟩ ∈ Inn (J ⧸ center J) ↔ a ∈ J ⊔ centralizer (J : Set G) :=
-    fun ha => actionOnQuot_mem_inner_iff J ha
-  have hpow : ∀ {a : G} (ha : a ∈ P), ∃ k : ℕ, a ^ (p ^ k) = 1 := fun {a} ha => by
-    obtain ⟨k, hk⟩ := hP ⟨a, ha⟩
-    exact ⟨k, congrArg Subtype.val hk⟩
-  have hρpow : ∀ {a : G} (ha : a ∈ P) (k : ℕ), a ^ (p ^ k) = 1 →
-      (ρ ⟨a, hPN ha⟩) ^ (p ^ k) = 1 := fun {a} ha k hk => by
-    rw [← map_pow]
-    have : (⟨a, hPN ha⟩ : normalizer (J : Set G)) ^ (p ^ k) = 1 :=
-      Subtype.ext (by simpa using hk)
-    rw [this, map_one]
-  have hun := hPN hu
-  have hvn := hPN hv
-  obtain ⟨k, hk⟩ := hpow hu
-  obtain ⟨l, hl⟩ := hpow hv
-  have hαD : ∃ k : ℕ, (ρ ⟨u, hun⟩) ^ (p ^ k) ∈ D := ⟨k, by rw [hρpow hu k hk]; exact D.one_mem⟩
-  have hβD : ∃ k : ℕ, (ρ ⟨v, hvn⟩) ^ (p ^ k) ∈ D := ⟨l, by rw [hρpow hv l hl]; exact D.one_mem⟩
-  have hcrit : ∀ {a b : G} (ha : a ∈ P) (hb : b ∈ P) (m : ℤ),
-      ρ ⟨a, hPN ha⟩ * (ρ ⟨b, hPN hb⟩) ^ m ∈ D → a * b ^ m ∈ J ⊔ centralizer (J : Set G) := by
-    intro a b ha hb m hm
-    have hbm : b ^ m ∈ P := P.zpow_mem hb m
-    have hab : a * b ^ m ∈ P := P.mul_mem ha hbm
-    have himg : ρ ⟨a * b ^ m, hPN hab⟩ = ρ ⟨a, hPN ha⟩ * (ρ ⟨b, hPN hb⟩) ^ m := by
-      rw [← map_zpow, ← map_mul]
-      rfl
-    obtain ⟨j, hj⟩ := hpow hab
-    have hinner : ρ ⟨a * b ^ m, hPN hab⟩ ∈ Inn (J ⧸ center J) :=
-      hD2 _ (himg ▸ hm) j (hρpow hab j hj ▸ (Inn _).one_mem)
-    exact (hρmem _).mp hinner
-  have hP' : ∀ {a b : G}, a ∈ P → b ∈ P → ∀ m : ℤ, a * b ^ m ∈ J ⊔ centralizer (J : Set G) →
-      a ∈ zpowers b ⊔ (P ⊓ (J ⊔ centralizer (J : Set G))) := by
-    intro a b ha hb m h1
-    have hbm : b ^ m ∈ P := P.zpow_mem hb m
-    have hab : a * b ^ m ∈ P := P.mul_mem ha hbm
-    have : a = (a * b ^ m) * b ^ (-m) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_right ⟨hab, h1⟩) (mem_sup_left (zpow_mem (mem_zpowers b) _))
-  have hαE := hpE _ hαD
-  have hβE := hpE _ hβD
-  rcases hD4 _ hαE _ hβE hαD hβD with ⟨m, hm⟩ | ⟨m, hm⟩
-  · exact Or.inl (hP' hu hv m (hcrit hu hv m hm))
-  · exact Or.inr (hP' hv hu m (hcrit hv hu m hm))
-
-theorem mem_normalizer_sup_centralizer {L : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (L : Set G)) :
-    g ∈ normalizer ((L ⊔ centralizer (L : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ {g : G}, g ∈ normalizer (L : Set G) → ∀ x : G, x ∈ L ⊔ centralizer (L : Set G) →
-      g * x * g⁻¹ ∈ L ⊔ centralizer (L : Set G) := by
-    intro g hg x hx
-    obtain ⟨j, hj, z, hz, rfl⟩ := (mem_sup_centralizer_iff L).mp hx
-    have h1 : g * j * g⁻¹ ∈ L := ((Subgroup.mem_normalizer_iff.1 hg j).1 hj)
-    have h2 : g * z * g⁻¹ ∈ centralizer (L : Set G) := by
-      refine Subgroup.mem_centralizer_iff.mpr fun i hi => ?_
-      have hi' : g⁻¹ * i * g ∈ L := (Subgroup.mem_normalizer_iff''.1 hg i).1 hi
-      have h := Subgroup.mem_centralizer_iff.1 hz _ hi'
-      calc i * (g * z * g⁻¹) = g * ((g⁻¹ * i * g) * z) * g⁻¹ := by group
-        _ = g * (z * (g⁻¹ * i * g)) * g⁻¹ := by rw [h]
-        _ = g * z * g⁻¹ * i := by group
-    have : g * (j * z) * g⁻¹ = (g * j * g⁻¹) * (g * z * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_left h1) (mem_sup_right h2)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key hg x, fun hx => ?_⟩
-  have hg' : g⁻¹ ∈ normalizer (L : Set G) := (normalizer (L : Set G)).inv_mem hg
-  have := key hg' _ hx
-  simpa [mul_assoc] using this
-
-theorem exists_mul_zpow_of_mem_sup {M : Subgroup G} {f g : G}
-    (hf : f ∈ normalizer (M : Set G)) (hg : g ∈ M ⊔ zpowers f) :
-    ∃ x ∈ M, ∃ m : ℤ, g = x * f ^ m := by
-  have hconj : ∀ (m : ℤ) (y : G), y ∈ M → f ^ m * y * (f ^ m)⁻¹ ∈ M := fun m y hy =>
-    (Subgroup.mem_normalizer_iff.1 ((normalizer (M : Set G)).zpow_mem hf m) y).1 hy
-  let S : Subgroup G :=
-    { carrier := {g | ∃ x ∈ M, ∃ m : ℤ, g = x * f ^ m}
-      one_mem' := ⟨1, M.one_mem, 0, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨x, hx, m, rfl⟩ ⟨y, hy, n, rfl⟩
-        refine ⟨x * (f ^ m * y * (f ^ m)⁻¹), M.mul_mem hx (hconj m y hy), m + n, ?_⟩
-        rw [zpow_add]
-        group
-      inv_mem' := by
-        rintro _ ⟨x, hx, m, rfl⟩
-        refine ⟨f ^ (-m) * x⁻¹ * (f ^ (-m))⁻¹, ?_, -m, ?_⟩
-        · exact hconj (-m) x⁻¹ (M.inv_mem hx)
-        · simp only [mul_inv_rev, zpow_neg, inv_inv]
-          group }
-  have hle : M ⊔ zpowers f ≤ S :=
-    sup_le (fun x hx => ⟨x, hx, 0, by simp⟩)
-      (fun y hy => by
-        obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hy
-        exact ⟨1, M.one_mem, m, by simp⟩)
-  exact hle hg
 
 end Comparable
 
@@ -145,7 +45,7 @@ theorem exists_cyclic_mod_of_outPChain {p : ℕ} {L : Subgroup Y} [Group.IsPerfe
         (L ⊔ centralizer (L : Set Y)) ⊔ zpowers f :=
       sup_le (le_trans inf_le_right le_sup_left) le_sup_right
     exact hle he
-  obtain ⟨x, hx, m, hm⟩ := exists_mul_zpow_of_mem_sup hfM he'
+  obtain ⟨x, hx, m, hm⟩ := mem_sup_zpowers_of_le_normalizer hfM he'
   have hn : 0 < orderOf f := orderOf_pos f
   refine ⟨(m % (orderOf f : ℤ)).toNat, ?_⟩
   have hnn : 0 ≤ m % (orderOf f : ℤ) := Int.emod_nonneg _ (by exact_mod_cast hn.ne')
@@ -194,7 +94,7 @@ theorem outPChain_small {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     obtain ⟨hq, hf⟩ : q.p = 7 ∧ q.exponent = 1 := by
       rw [TauCeti.PrimePower.card_def] at hq7
       exact (Nat.Prime.pow_eq_iff (by norm_num)).1 hq7
-    have hc := CFSG.AGLEmbedding.statedClassicalModel_of_typeA hv (MulEquiv.refl _)
+    have hc := StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv (MulEquiv.refl _)
     exact OutPChain.of_mulEquiv e
       (outPNice_PSL_two_odd hp (by omega) (ℓ := q.p) (by omega) hc).toChain
   · simp only at hdq

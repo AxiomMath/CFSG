@@ -41,41 +41,28 @@ private noncomputable def p9uRMA_D (ε : DVec m) : DVec m ≃ₗ[ZMod 3] DVec m 
 
 private lemma p9uRMA_D_basis (ε : DVec m) (hε : ∀ i, ε i = 1 ∨ ε i = -1) (i : Fin m) :
     p9uRMA_D ε (dBasis m i) = ε i • dBasis m i := by
-  rw [p9uRMA_D, ZS.diagMap_apply_basis, p9uRMA_epsUnit_val ε hε]
+  rw [p9uRMA_D, ZS.wMon_diagMap_apply, p9uRMA_epsUnit_val ε hε]
 
 private lemma p9uRMA_D_inv_basis (ε : DVec m) (hε : ∀ i, ε i = 1 ∨ ε i = -1) (i : Fin m) :
     (p9uRMA_D ε)⁻¹ (dBasis m i) = ε i • dBasis m i := by
   have hmul : p9uRMA_D ε * ZS.diagMap 3 (dBasis m) ((p9uRMA_epsUnit ε)⁻¹) = 1 := by
     rw [p9uRMA_D, ZS.diagMap_mul, mul_inv_cancel, ZS.diagMap_one]
-  rw [inv_eq_of_mul_eq_one_right hmul, ZS.diagMap_apply_basis]
+  rw [inv_eq_of_mul_eq_one_right hmul, ZS.wMon_diagMap_apply]
   simp only [Pi.inv_apply]
   rw [Units.val_inv_eq_inv_val, p9uRMA_epsUnit_inv_val ε hε]
-
-private lemma p9uRMA_sum_basis (v : DVec m) : (∑ i : Fin m, v i • dBasis m i) = v := by
-  conv_rhs => rw [← Module.Basis.sum_repr (dBasis m) v]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Pi.basisFun_repr]
-
-private lemma p9uRMA_one_eq_sum : (1 : DVec m) = ∑ i, dBasis m i := by
-  funext k
-  rw [Finset.sum_apply, Finset.sum_eq_single k]
-  · simp [dBasis, Pi.basisFun_apply]
-  · intro i _ hi
-    simp [dBasis, Pi.basisFun_apply, hi]
-  · intro hk; exact absurd (Finset.mem_univ k) hk
 
 private lemma p9uRMA_D_one (ε : DVec m) (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     p9uRMA_D ε (1 : DVec m) = ε := by
   have h : p9uRMA_D ε (1 : DVec m) = ∑ i, ε i • dBasis m i := by
-    rw [p9uRMA_one_eq_sum, map_sum]
+    rw [p9uRMAP_one_eq_sum, map_sum]
     exact Finset.sum_congr rfl fun i _ => p9uRMA_D_basis ε hε i
-  rw [h]; exact p9uRMA_sum_basis ε
+  rw [h]; exact p9uRMAP_sum_basis ε
 
 private lemma p9uRMA_D_inv_eps (ε : DVec m) (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     (p9uRMA_D ε)⁻¹ ε = 1 := by
   have h : (p9uRMA_D ε)⁻¹ ε = (p9uRMA_D ε)⁻¹ (∑ i, ε i • dBasis m i) := by
     congr 1
-    exact (p9uRMA_sum_basis ε).symm
+    exact (p9uRMAP_sum_basis ε).symm
   rw [h, map_sum]
   simp only [map_smul, p9uRMA_D_inv_basis ε hε, smul_smul]
   have h2 : ∀ i, ε i * ε i = 1 := by
@@ -83,7 +70,7 @@ private lemma p9uRMA_D_inv_eps (ε : DVec m) (hε : ∀ i, ε i = 1 ∨ ε i = -
   trans ∑ i, dBasis m i
   · apply Finset.sum_congr rfl; intro i _
     rw [h2 i, one_smul]
-  · exact p9uRMA_one_eq_sum.symm
+  · exact p9uRMAP_one_eq_sum.symm
 
 private lemma p9uRMA_prod_eps_sq (ε : DVec m) (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     (∏ i, ε i) * (∏ i, ε i) = 1 := by
@@ -458,7 +445,7 @@ theorem qtwoDRMStab_A {m : ℕ} (hm : 5 ≤ m) {ε : DVec m}
 
 private lemma p9uRMA_D_inv_apply (ε : DVec m) (hε : ∀ i, ε i = 1 ∨ ε i = -1) (v : DVec m)
     (i : Fin m) : (p9uRMA_D ε)⁻¹ v i = ε i * v i := by
-  conv_lhs => rw [← p9uRMA_sum_basis v]
+  conv_lhs => rw [← p9uRMAP_sum_basis v]
   rw [map_sum, Finset.sum_apply, Finset.sum_eq_single i]
   · rw [map_smul, p9uRMA_D_inv_basis ε hε, smul_smul, Pi.smul_apply, dBasis, Pi.basisFun_apply,
       Pi.single_eq_same, smul_eq_mul, mul_one, mul_comm]

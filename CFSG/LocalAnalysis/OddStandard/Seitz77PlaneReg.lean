@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Plane
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,29 +82,6 @@ theorem exists_fixed_of_isPGroup {G : Type*} [Group G] {Q W : Subgroup G} (hQ : 
     rw [hsmul] at this
     exact this
 
-theorem conj_mem_centralizer_of_mem_normalizer {G : Type*} [Group G] {E : Subgroup G} {n : G}
-    (hn : n ∈ normalizer (E : Set G)) {c : G} (hc : c ∈ centralizer (E : Set G)) :
-    n * c * n⁻¹ ∈ centralizer (E : Set G) := by
-  rw [mem_centralizer_iff]
-  intro e he
-  have h1 : n⁻¹ * e * n ∈ E := by
-    refine (mem_normalizer_iff.mp hn (n⁻¹ * e * n)).mpr ?_
-    have e' : n * (n⁻¹ * e * n) * n⁻¹ = e := by group
-    rw [e']
-    exact he
-  have h2 := mem_centralizer_iff.mp hc _ h1
-  calc e * (n * c * n⁻¹) = n * ((n⁻¹ * e * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * e * n)) * n⁻¹ := by rw [h2]
-    _ = n * c * n⁻¹ * e := by group
-
-theorem normalizer_le_normalizer_centralizer' {G : Type*} [Group G] (E : Subgroup G) :
-    normalizer (E : Set G) ≤ normalizer (centralizer (E : Set G) : Set G) := fun n hn => by
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨conj_mem_centralizer_of_mem_normalizer hn, fun hc => ?_⟩
-  have := conj_mem_centralizer_of_mem_normalizer (inv_mem hn) hc
-  simpa [mul_assoc] using this
-
 namespace Facts
 
 section Reg
@@ -114,7 +92,7 @@ theorem E_pgroup (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂) (hW :
     IsPGroup 2 (d.E W) ∧ d.E W ≤ centralizer ((d.E W : Subgroup G) : Set G) := by
   obtain ⟨hEP, hEe, -⟩ := F.adj_properties d hR hW
   exact ⟨d.hP.isPGroup.to_le hEP, fun x hx => mem_centralizer_iff.mpr fun y hy =>
-    L34.comm_of_isElemAbelian hEe hy hx⟩
+    LocalAnalysis.RankThreeTheoremC.parity_comm hEe hy hx⟩
 
 theorem regularNormal_le_centralizer (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂)
     (hα : d.Alpha) (hW : W = V₁ ∨ W = V₂) (AS : ASide A d.V W) {X : Subgroup G}
@@ -129,13 +107,13 @@ theorem regularNormal_le_centralizer (F : Facts A) (d : Datum A) (hR : Radicals 
     (fun q hq w hw => (mem_normalizer_iff.mp (hXW q (hQsyl.le hq)) w).mp hw)
   have hCW : ∀ c ∈ centralizer ((d.E W : Subgroup G) : Set G), ∀ w ∈ W, c * w * c⁻¹ = w :=
     fun c hc w hw => by
-      have := mem_centralizer_iff.mp hc w (mem_sup_left hw)
+      have := mem_centralizer_iff.mp hc w (Subgroup.mem_sup_left hw)
       rw [mul_inv_eq_iff_eq_mul]
       exact this.symm
   have hw₀X : ∀ x ∈ X, x * w₀ * x⁻¹ = w₀ := by
     intro x hx
     have hQN : Q ≤ normalizer (centralizer ((d.E W : Subgroup G) : Set G) : Set G) :=
-      fun q hq => normalizer_le_normalizer_centralizer' _ (hX.le_normalizer (hQsyl.le hq))
+      fun q hq => normalizer_le_centralizer_normalizer _ (hX.le_normalizer (hQsyl.le hq))
     rw [← hQC, ← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hQN,
       Set.mem_mul] at hx
     obtain ⟨q, hq, c, hc, rfl⟩ := hx

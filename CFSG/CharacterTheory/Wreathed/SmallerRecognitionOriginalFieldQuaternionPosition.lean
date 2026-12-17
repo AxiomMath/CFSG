@@ -23,18 +23,6 @@ theorem subgroupWreathImage_quaternion_unique
   apply (hunique n hn).1.2
   exact ⟨E.trans (sylowEmbeddedSubgroupEquiv S e.toMonoidHom e.injective A hAS)⟩
 
-theorem two_subgroup_conjugate_into_original_sylow
-    (S : Sylow 2 G) (A : Subgroup G) (hA : IsPGroup 2 A) :
-    ∃ g : G, A.map (MulAut.conj g).toMonoidHom ≤ S := by
-  obtain ⟨T, hAT⟩ := hA.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G T S
-  refine ⟨g, ?_⟩
-  have hmap : (T : Subgroup G).map (MulAut.conj g).toMonoidHom = (S : Subgroup G) := by
-    rw [← hg, Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
-    rfl
-  rw [← hmap]
-  exact Subgroup.map_mono hAT
-
 @[expose] def originalComponentInclusion {G : Type} [Group G]
     (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) (K : Subgroup G) :
     originalComponentPreimage n S e K →* K where

@@ -29,7 +29,7 @@ theorem candP_eqN3M :
   have hsC : sortedK (decE EnN3MC.D EnN3MC.m).keys = true := (Enum.of_enumOK cE_okN3M).2.1
   have hs2 : sortedK (decE EnN3MC2.D EnN3MC2.m).keys = true := (Enum.of_enumOK c2E_okN3M).2.1
   funext m
-  simp only [candFilter, repOK, wN3M, fpowK_eq, mulK_eq, idK_eq,
-    memK_decE_eq hsC (by decide +kernel), memK_decE_eq hs2 (by decide +kernel), candPN3M]
+  simp only [candFilter, repOK, wN3M, fpowK_eq, CFSG.KC.O8.mulK_eq_proved, idK_eq,
+    CFSG.KC.O8.memK_decE_eq_proved hsC (by decide +kernel), CFSG.KC.O8.memK_decE_eq_proved hs2 (by decide +kernel), candPN3M]
 
 end CertificateChecks.KernelO8

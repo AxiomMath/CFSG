@@ -55,7 +55,7 @@ theorem odd_card_of_le_normalizer (h3 : localRank 3 G ≤ 3) {E X : Subgroup G}
       simpa [mul_assoc] using this
   have hloc : IsTwoLocal (Subgroup.normalizer (T : Set G)) := ⟨T, hT1, hT2, rfl⟩
   have hrank : 4 ≤ CFSG.Assembly.pRank 3 (Subgroup.normalizer (T : Set G)) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
       ⟨E, hET, hE, by rw [hE81]; norm_num⟩
   have := pRank_le_localRank hloc
   omega

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatType
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,7 +15,6 @@ namespace CFSG.ComponentClassification.AS81
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions CFSG.Open
 open CFSG.LargeExtraspecial (pointRadical)
 open CFSG.LargeExtraspecial.S2 (perp mem_perp omegaFix)
-open CFSG.LargeExtraspecial.OrthoF2 (zmod2_eq_zero_or_eq_one zmod2_add_self)
 open CFSG.ClassicalGroups.Orthogonal (eichler)
 
 namespace Sec3SHatSq
@@ -26,7 +28,7 @@ noncomputable def projPerp (q : QuadraticForm (ZMod 2) V) (a a₁ : V) : V →�
 
 theorem projPerp_apply (a a₁ x : V) :
     projPerp q a a₁ x = x - polar q x a₁ • a - polar q x a • a₁ := by
-  simp [projPerp, polarBilin_apply_apply]
+  simp [projPerp, polarBilin_apply_apply, polar_comm _ a₁ x, polar_comm _ a x]
 
 variable {a a₁ : V}
 
@@ -115,12 +117,12 @@ theorem eq_of_invariant (ha : q a = 0) (ha₁ : q a₁ = 0) (haa₁ : polar q a 
     (fun u v => β (π u) (π v))
     (fun u u' v => by rw [map_add]; exact hβ _ (hπW u) _ (hπW u') _ (hπW v))
     (fun c u v => by
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul, map_zero, hβ0 _ (hπW v), zero_smul]
       · rw [one_smul, one_smul])
     (fun u v v' => by rw [map_add]; exact hβr _ (hπW u) _ (hπW v) _ (hπW v'))
     (fun c u v => by
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul, map_zero, hβ0' _ (hπW u), zero_smul]
       · rw [one_smul, one_smul])
   let φ : V →ₗ[ZMod 2] V :=
@@ -170,7 +172,7 @@ theorem eq_of_invariant (ha : q a = 0) (ha₁ : q a₁ = 0) (haa₁ : polar q a 
     rw [projPerp_eq_self hu, projPerp_eq_self hv, hc u hu, polar_smul_left, smul_eq_mul] at h
     exact h.symm
   have hc1 : c = 1 := by
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [hβc x₁ hx₁ x₂ hx₂, zero_mul] at h12
       exact absurd h12 (by decide)
     · rfl
@@ -189,7 +191,7 @@ theorem eq_of_invariant (ha : q a = 0) (ha₁ : q a₁ = 0) (haa₁ : polar q a 
       zero_mem' := ⟨W.zero_mem, by rw [hQ0, QuadraticMap.map_zero]⟩
       smul_mem' := by
         rintro c u ⟨hu, hQu⟩
-        rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · rw [zero_smul]
           exact ⟨W.zero_mem, by rw [hQ0, QuadraticMap.map_zero]⟩
         · rw [one_smul]
@@ -210,7 +212,7 @@ theorem eq_of_invariant (ha : q a = 0) (ha₁ : q a₁ = 0) (haa₁ : polar q a 
         intro h
         have h' : x₂ = x₁ := by
           rw [eq_neg_of_add_eq_zero_right h, ZModModule.neg_eq_self]
-        rw [h', hβq x₁ hx₁ x₁ hx₁, QuadraticMap.polar_self, two_smul, zmod2_add_self] at h12
+        rw [h', hβq x₁ hx₁ x₁ hx₁, QuadraticMap.polar_self, two_smul, Quasithin.G11.g12_add_self] at h12
         exact absurd h12 (by decide)
       intro hbot
       have hmem : ∀ u ∈ K, u = 0 := fun u hu => by
@@ -222,7 +224,7 @@ theorem eq_of_invariant (ha : q a = 0) (ha₁ : q a₁ = 0) (haa₁ : polar q a 
       · exact hx₂0 (hmem x₂ ⟨hx₂, h₂⟩)
       refine hx₁₂ (hmem _ ⟨W.add_mem hx₁ hx₂, ?_⟩)
       rw [hQ x₁ hx₁ x₂ hx₂, hne _ _ h₁, hne _ _ h₂, hβq x₁ hx₁ x₂ hx₂, QuadraticMap.map_add q x₁ x₂]
-      linear_combination zmod2_add_self 1
+      linear_combination Quasithin.G11.g12_add_self 1
     · rintro g hg u ⟨hu, hQu⟩
       have hgO := CFSG.LargeExtraspecial.S2.mem_orthogonalGroup_of_mem_omegaFix hg
       exact ⟨CFSG.LargeExtraspecial.S2.apply_mem_perp hgO hg.2 hu, by
@@ -407,7 +409,7 @@ theorem sq_mul_mem_zpowers_z (hZQ : Zs ≤ Q) {e : G} (he : e ∈ Zs) (hez : e �
 
 theorem sq_z_not_mem_zpowers {e : G} (he : e ∈ Zs) (hez : e ∉ zpowers z) : z ∉ zpowers e := by
   intro h
-  rcases Sec3SHat.eq_one_or_eq_of_mem_zpowers (H.sq_mul_self_of_mem_Zs he) h with h1 | h1
+  rcases mem_zpowers_involution (H.sq_mul_self_of_mem_Zs he) h with h1 | h1
   · exact H.z_ne_one h1
   · exact hez (h1 ▸ mem_zpowers z)
 
@@ -431,7 +433,7 @@ theorem sq_mem_Zs_of_ρF_eq_one (hQF : Q₀ ⊔ Q ≤ sec3F (Q₀ ⊔ Q)) (hZQ :
   have hc1 : (s : G) * u * (s : G)⁻¹ * u⁻¹ = 1 := by
     rcases H.xsub.mem_zpowers_z_iff.mp hz with h | h
     · exact h
-    · rcases Sec3SHat.eq_one_or_eq_of_mem_zpowers (H.sq_mul_self_of_mem_Zs he) he' with h' | h'
+    · rcases mem_zpowers_involution (H.sq_mul_self_of_mem_Zs he) he' with h' | h'
       · exact h'
       · exact absurd (by rw [show e = z from h'.symm.trans h]; exact mem_zpowers z) hez
   have h2 : (s : G) * u * (s : G)⁻¹ = u := by
@@ -592,12 +594,12 @@ theorem exists_mem_SHatE (hΩ : omegaGroup H.xsub.q H.xsub.q_nondegenerate ≤ H
           exact H.z_ne_one (h.symm.trans h3)
         have h4 : polar H.xsub.q w (H.xsub.cl u) = 1 := by
           rw [← hcl₀]
-          exact CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_one_of_ne_zero fun h0 =>
+          exact zmod_two_eq_one fun h0 =>
             hc ((H.xsub.polar_cl_eq_zero_iff hw₀U.1 hu.1).mp h0)
         rw [h4, h]
         classical
         simp [indic, H.sq_z_not_mem_zpowers he hez]
-    rw [h1, h2, zmod2_add_self]
+    rw [h1, h2, Quasithin.G11.g12_add_self]
 
 theorem sq_coord_mul_self (hΩ : omegaGroup H.xsub.q H.xsub.q_nondegenerate ≤ H.ρG.range)
     (hQF : Q₀ ⊔ Q ≤ sec3F (Q₀ ⊔ Q))
@@ -812,11 +814,11 @@ theorem mul_self_eq_of_comm_le (hΩ : omegaGroup H.xsub.q H.xsub.q_nondegenerate
   have hsZ : s * s ∈ Zs := H.mul_self_mem_Zs hΩ hQF hZQ he hez hs
   split_ifs with hq0
   · rw [hq0, indic_eq_zero_iff] at h₁ h₂
-    rcases Sec3SHat.eq_one_or_eq_of_mem_zpowers (H.sq_mul_self_of_mem_Zs he) h₁ with h | h
+    rcases mem_zpowers_involution (H.sq_mul_self_of_mem_Zs he) h₁ with h | h
     · exact h
     · rw [h] at h₂
       exact absurd h₂ hez
-  · have hq1 : H.xsub.q w = 1 := CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_one_of_ne_zero hq0
+  · have hq1 : H.xsub.q w = 1 := zmod_two_eq_one hq0
     rw [hq1] at h₁ h₂
     have hn₁ : s * s ∉ zpowers e := fun h => by
       rw [← indic_eq_zero_iff, h₁] at h

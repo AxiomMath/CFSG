@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.TwoGroupCase.FourGroupCentralizer
 public import CFSG.LocalAnalysis.OddStandard.Harada75Count
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -27,18 +29,6 @@ private theorem suz_exists_involution_pow {G : Type*} [Group G] (hG : IsPGroup 2
   refine ⟨2 ^ j, hy2, fun h1 => ?_⟩
   rw [h1, orderOf_one] at hord
   omega
-
-private theorem suz_card_le_of_cover {G : Type*} [Group G] [Finite G] {T U : Subgroup G}
-    (hUT : U ≤ T) {n : ℕ} (x : Fin n → G) (hx : ∀ i, x i ∈ T)
-    (hcov : ∀ t ∈ T, ∃ i, ∃ u ∈ U, t = u * x i) : Nat.card T ≤ n * Nat.card U := by
-  let f : U × Fin n → T := fun p => ⟨p.1 * x p.2, T.mul_mem (hUT p.1.2) (hx p.2)⟩
-  have hf : Function.Surjective f := by
-    rintro ⟨t, ht⟩
-    obtain ⟨i, u, hu, rfl⟩ := hcov t ht
-    exact ⟨(⟨u, hu⟩, i), rfl⟩
-  have h := Nat.card_le_card_of_surjective f hf
-  rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Fin n), Fintype.card_fin] at h
-  rwa [mul_comm] at h
 
 private theorem suz_exists_rep {Q : Type*} [Group Q] {c r : Q}
     (hcov : ∀ s : Q, s ∈ zpowers c ∨ s * r ∈ zpowers c) (T : Subgroup Q) :
@@ -307,7 +297,7 @@ theorem hasSuz_of_centralizer {S : Type} [Group S] [Finite S] (hS : IsPGroup 2 S
     exact Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective E) _
   refine ⟨K, hEK, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hK]
-    exact Subgroup.Normal.comap (FourCentralizer.normal_zpowers_of_central hζc) _
+    exact Subgroup.Normal.comap (zpowers_normal_of_central hζc) _
   · have h1 := suz_card_eq E K
     rw [inf_eq_right.mpr hEK, hKmap, Nat.card_zpowers, hord] at h1
     rw [h1, mul_comm]

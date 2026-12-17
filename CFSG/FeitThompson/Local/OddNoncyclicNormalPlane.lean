@@ -4,6 +4,9 @@ public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
 import CFSG.FeitThompson.Local.CyclicIndexPGroupTorsionPlane
 import CFSG.FeitThompson.Local.NormalSubgroupsOfEveryPrimePowerOrder
 import CFSG.FeitThompson.Foundations.CharacteristicSubgroupInvariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -28,13 +31,6 @@ theorem exists_minimal_noncyclic_normal_le (N : Subgroup P) [N.Normal] (hnc : ¬
   refine ⟨M, hMN, hMnorm, hMnc, fun K hKN hKnorm hKnc => ?_⟩
   rw [hMcard]
   exact Nat.sInf_le ⟨K, hKN, hKnorm, hKnc, rfl⟩
-
-theorem normal_map_subtype_of_characteristic (M : Subgroup P) [M.Normal] (K : Subgroup M)
-    [K.Characteristic] : (K.map M.subtype).Normal := by
-  have h1 : (K.map M.subtype).subgroupOf M = K :=
-    Subgroup.comap_map_eq_self_of_injective M.subtype_injective K
-  have h2 : ((K.map M.subtype).subgroupOf M).Characteristic := by rw [h1]; infer_instance
-  exact normal_of_characteristic_subgroupOf_of_normal (Subgroup.map_subtype_le K)
 
 theorem index_subgroupOf_eq_prime_of_natCard {m : ℕ} (hp : p.Prime) {M A : Subgroup P} (hAM : A ≤ M)
     (hM : Nat.card M = p ^ m) (hA : Nat.card A = p ^ (m - 1)) (hm : 1 ≤ m) :
@@ -100,7 +96,7 @@ theorem exists_normal_le_natCard_eq_prime_sq_of_not_isCyclic [Finite P] (hp : p.
     (hodd : Odd p) (hP : IsPGroup p P) (N : Subgroup P) [N.Normal] (hnc : ¬ IsCyclic N) :
     ∃ E : Subgroup P, E ≤ N ∧ E.Normal ∧ Nat.card E = p ^ 2 := by
   obtain ⟨E, hEN, hEnorm, ⟨f⟩⟩ := exists_normal_le_mulEquiv_pi_of_not_isCyclic hp hodd hP N hnc
-  exact ⟨E, hEN, hEnorm, by rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]⟩
+  exact ⟨E, hEN, hEnorm, by rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]⟩
 
 theorem two_le_elementaryAbelianPRank_of_not_isCyclic [Finite P] (hp : p.Prime) (hodd : Odd p)
     (hP : IsPGroup p P) (hnc : ¬ IsCyclic P) : 2 ≤ elementaryAbelianPRank p P := by

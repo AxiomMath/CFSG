@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323Chief
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,16 +22,9 @@ variable {G : Type} [Group G] {F : Type} [Field F]
 theorem toAdd_coord {k : ℕ} (i : Fin k) (x : Multiplicative (Fin k → Fin 3 → F)) :
     Multiplicative.toAdd (coord i x) = Multiplicative.toAdd x i := rfl
 
-omit [Field F] in
-theorem card_vec [Fintype F] (hF : Fintype.card F = 2) :
-    Nat.card (Multiplicative (Fin 3 → F)) = 8 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_eq_fintype_card, Fintype.card_fun, hF,
-    Fintype.card_fin]
-  norm_num
-
 theorem index_ker_eq [Fintype F] (hF : Fintype.card F = 2) {X : Type} [Group X]
     (f : X →* Multiplicative (Fin 3 → F)) (hf : Function.Surjective f) : f.ker.index = 8 := by
-  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hf, Subgroup.card_top, card_vec hF]
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hf, Subgroup.card_top, natCard_three hF]
 
 section One
 

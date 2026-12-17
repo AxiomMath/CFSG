@@ -97,21 +97,8 @@ theorem toW_1024_mem_octV5 : toW 11 1024 ∈ octV5 := by
   exact toW_mem_maskSub (mem_combos_of_mem (by simp [oct5Basis]))
 
 theorem toW_1024_not_mem_octVz : toW 11 1024 ∉ octVz := by
-  rw [octVz, toW_mem_maskSub_iff_of_lt vz0Basis_lt (show 1024 < 2 ^ 11 by norm_num)]
+  rw [octVz, H153.toW_mem_maskSub_iff vz0Basis_lt (show 1024 < 2 ^ 11 by norm_num)]
   exact not_mem_vz_1024
-
-private theorem mem_fixV_zpowers_iff {V : Type*} [CommGroup V] {a : MulAut V} {x : V} :
-    x ∈ fixV (Subgroup.zpowers a) ↔ a x = x := by
-  constructor
-  · intro hx
-    exact mem_fixV.1 hx a (Subgroup.mem_zpowers a)
-  · intro hx
-    rw [mem_fixV]
-    intro g hg
-    have hle : Subgroup.zpowers a ≤ MulAction.stabilizer (MulAut V) x :=
-      Subgroup.zpowers_le.mpr ((MulAction.mem_stabilizer_iff).2 (by simpa [MulAut.smul_def] using hx))
-    have hg' := hle hg
-    rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at hg'
 
 private theorem imgCd_zpowers_koOne_eq :
     imgCd (Subgroup.zpowers (koPerm 1)) = Subgroup.zpowers (ko11 1) := by
@@ -140,14 +127,14 @@ theorem fixV_imgCd_zpowers_koOne : fixV (imgCd (Subgroup.zpowers (koPerm 1))) = 
   rw [imgCd_zpowers_koOne_eq]
   refine le_antisymm ?_ ?_
   · intro x hx
-    rw [mem_fixV_zpowers_iff] at hx
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hx
     obtain ⟨m, hm, rfl⟩ := toW_surj 11 x
     rw [ko11_toW] at hx
     have heq : actC11 (koArr 1) m = m := toW_inj (actC11_lt (koArr 1) m) hm hx
     rw [octWz]
     exact toW_mem_maskSub ((fix_koOne_iff m hm).1 heq)
   · intro x hx
-    rw [mem_fixV_zpowers_iff]
+    rw [Quasithin.mem_fixV_zpowers_iff_apply]
     rw [octWz, mem_maskSub] at hx
     obtain ⟨m, hm, rfl⟩ := hx
     rw [ko11_toW]

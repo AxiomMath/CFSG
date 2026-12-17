@@ -146,3 +146,14 @@ theorem index_fix_le_mul {F₁ F₂ F : Subgroup (MulAut V)}
     _ ≤ (Fix F₁).index * (Fix F₂).index := Subgroup.index_inf_le
 
 end CFSG.RankThree.PartTwo.Sec18.Item187Proof
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item187Proof
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec18.Item187Proof.mem_fix_iff {V : Type} [Group V] (F : Subgroup (MulAut V)) (v : V) :
+    v ∈ Fix F ↔ ∀ f ∈ F, f v = v :=
+  ⟨fun h f hf => (FixedPoints.mem_subgroup _ _ _).mp h ⟨f, hf⟩,
+    fun h => (FixedPoints.mem_subgroup _ _ _).mpr fun m => h m.1 m.2⟩
+
+end CFSG.RankThree.PartTwo.Sec18.Item187Proof

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.F112Crit.APrime.S3Gamma1
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3RBase
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -71,7 +72,7 @@ private theorem AmalgamS3.conjSub_mem_not_mem_G₁ (hA : AmalgamS3 G₀ G₁ G�
     obtain ⟨g, hgH, hle⟩ := F7.isSylowTwoOf_exists_conj_le hA.hyp.sylow_inf
       (Subgroup.zpowers_le.mpr hxH) hxp
     have hgN : g ∈ Subgroup.normalizer (T : Set G) := hA.inf_le_normalizer_T hgH
-    have hconj : conjSub g T = T := F7.conjSub_eq_of_mem_normalizer hgN
+    have hconj : conjSub g T = T := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hgN
     have hmem : x ∈ conjSub g T := hle (Subgroup.mem_zpowers x)
     rwa [hconj] at hmem
   have hxconj : x ∈ conjSub k T := by
@@ -79,7 +80,7 @@ private theorem AmalgamS3.conjSub_mem_not_mem_G₁ (hA : AmalgamS3 G₀ G₁ G�
     exact mul_mem_conjSub htT
   have hne : conjSub k T ≠ T := by
     intro heq
-    have hkN : k ∈ Subgroup.normalizer (T : Set G) := CosetGeom.mem_normalizer_of_conjSub_eq heq
+    have hkN : k ∈ Subgroup.normalizer (T : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self heq
     have hkH : k ∈ G₁ ⊓ G₂ := by
       have : k ∈ G₂ ⊓ Subgroup.normalizer (T : Set G) := ⟨hk, hkN⟩
       rwa [hA.inf_normalizer_T] at this
@@ -92,7 +93,7 @@ private theorem AmalgamS3.conjSub_mem_not_mem_G₁ (hA : AmalgamS3 G₀ G₁ G�
     rwa [hinf] at hmem
   have hxQ₂' : t ∈ pCoreOf 2 G₂ := by
     have hDt : conjSub k⁻¹ (pCoreOf 2 G₂) = pCoreOf 2 G₂ :=
-      F7.conjSub_eq_of_mem_normalizer ((le_normalizer_pCoreOf 2 G₂) (G₂.inv_mem hk))
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' ((le_normalizer_pCoreOf 2 G₂) (G₂.inv_mem hk))
     have hmem : k⁻¹ * x * k ∈ pCoreOf 2 G₂ := by
       have := mul_mem_conjSub (g := k⁻¹) hxQ₂
       simpa [hDt] using this
@@ -151,7 +152,7 @@ theorem AmalgamS3.relIndex_conjClosure_pCoreOf (hA : AmalgamS3 G₀ G₁ G₂ T 
     intro h
     apply htD
     have hDk : conjSub k⁻¹ D = D :=
-      F7.conjSub_eq_of_mem_normalizer ((Subgroup.normalizer _).inv_mem (hD' hkG₂))
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' ((Subgroup.normalizer _).inv_mem (hD' hkG₂))
     have := mul_mem_conjSub (g := k⁻¹) h
     rwa [hDk, show k⁻¹ * t' * (k⁻¹)⁻¹ = t by rw [ht'def]; group] at this
   have hktkG₁ : k⁻¹ * t * k ∉ G₁ := by
@@ -173,7 +174,7 @@ theorem AmalgamS3.relIndex_conjClosure_pCoreOf (hA : AmalgamS3 G₀ G₁ G₂ T 
     calc conjSub k Q₁ = conjSub k (D ⊔ Subgroup.zpowers t) := by rw [← hQ₁D]
       _ = conjSub k D ⊔ conjSub k (Subgroup.zpowers t) := conjSub_sup k D _
       _ = D ⊔ Subgroup.zpowers t' := by
-        rw [F7.conjSub_eq_of_mem_normalizer (hD' hkG₂)]
+        rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hD' hkG₂)]
         congr 1
         rw [conjSub, MonoidHom.map_zpowers]
         rfl
@@ -271,11 +272,11 @@ theorem AmalgamS3.relIndex_conjClosure_pCoreOf (hA : AmalgamS3 G₀ G₁ G₂ T 
     intro g hg
     rcases hclass_case g hg with ⟨h, hhH, rfl⟩ | ⟨h, hhH, rfl⟩ | ⟨h, hhH, rfl⟩
     · left
-      exact F7.conjSub_eq_of_mem_normalizer (hQ₁N hhH)
+      exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hQ₁N hhH)
     · right; left
-      rw [hKdef, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hQ₁N hhH)]
+      rw [hKdef, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hQ₁N hhH)]
     · right; right
-      rw [hP'def, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hQ₁N hhH)]
+      rw [hP'def, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hQ₁N hhH)]
 
   set x : G := t * t' * t⁻¹ with hxdef
   set y : G := t' * t * t'⁻¹ with hydef
@@ -290,7 +291,7 @@ theorem AmalgamS3.relIndex_conjClosure_pCoreOf (hA : AmalgamS3 G₀ G₁ G₂ T 
     simpa [hydef] using h
   have hPy_ne_Q₁ : conjSub t' Q₁ ≠ Q₁ := by
     intro h
-    have ht'N : t' ∈ Subgroup.normalizer (Q₁ : Set G) := CosetGeom.mem_normalizer_of_conjSub_eq h
+    have ht'N : t' ∈ Subgroup.normalizer (Q₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self h
     have ht'H : t' ∈ H := by
       have : t' ∈ G₂ ⊓ Subgroup.normalizer (Q₁ : Set G) := ⟨ht'G₂, ht'N⟩
       rwa [hNQ] at this
@@ -303,7 +304,7 @@ theorem AmalgamS3.relIndex_conjClosure_pCoreOf (hA : AmalgamS3 G₀ G₁ G₂ T 
         _ = conjSub (k⁻¹ * k) Q₁ := by rw [hKdef, ← conjSub_mul]
         _ = Q₁ := by rw [inv_mul_cancel, conjSub_one]
     have htk' : t * k⁻¹ ∈ Subgroup.normalizer (Q₁ : Set G) := by
-      have := CosetGeom.mem_normalizer_of_conjSub_eq hconj
+      have := SBc13.mem_normalizer_of_conjSub_eq_self hconj
       simpa [ht'def, mul_assoc] using this
     have htN : t ∈ Subgroup.normalizer (Q₁ : Set G) := hQ₁N htH
     have hk'invN : k⁻¹ ∈ Subgroup.normalizer (Q₁ : Set G) := by
@@ -331,7 +332,7 @@ theorem AmalgamS3.relIndex_conjClosure_pCoreOf (hA : AmalgamS3 G₀ G₁ G₂ T 
       (MulEquiv.injective (MulAut.conj (t * k)))
     have hDmap : D.map (MulAut.conj (t * k)).toMonoidHom = D := by
       simpa [conjSub] using
-        F7.conjSub_eq_of_mem_normalizer (hD' (G₂.mul_mem htG₂ hkG₂))
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hD' (G₂.mul_mem htG₂ hkG₂))
     rw [hDmap, h2'] at hmap
     simpa [conjSub] using hmap
   have ht2D : t * t ∈ D := by
@@ -341,7 +342,7 @@ theorem AmalgamS3.relIndex_conjClosure_pCoreOf (hA : AmalgamS3 G₀ G₁ G₂ T 
     simpa [Subgroup.mem_subgroupOf, pow_two] using h
   have ht'2D : t' * t' ∈ D := by
     have h : k * (t * t) * k⁻¹ ∈ D := by
-      have hconj : conjSub k D = D := F7.conjSub_eq_of_mem_normalizer (hD' hkG₂)
+      have hconj : conjSub k D = D := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hD' hkG₂)
       rw [← hconj]
       exact mul_mem_conjSub ht2D
     rwa [show k * (t * t) * k⁻¹ = t' * t' by rw [ht'def]; group] at h
@@ -355,18 +356,18 @@ theorem AmalgamS3.relIndex_conjClosure_pCoreOf (hA : AmalgamS3 G₀ G₁ G₂ T 
     intro hx
     apply ht'D
     have hDt : conjSub t⁻¹ D = D :=
-      F7.conjSub_eq_of_mem_normalizer ((Subgroup.normalizer _).inv_mem (hD' htG₂))
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' ((Subgroup.normalizer _).inv_mem (hD' htG₂))
     have := mul_mem_conjSub (g := t⁻¹) hx
     rwa [hDt, show t⁻¹ * x * (t⁻¹)⁻¹ = t' by rw [hxdef]; group] at this
   have hyD : y ∉ D := by
     intro hy
     apply htD
     have hDt : conjSub t'⁻¹ D = D :=
-      F7.conjSub_eq_of_mem_normalizer ((Subgroup.normalizer _).inv_mem (hD' ht'G₂))
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' ((Subgroup.normalizer _).inv_mem (hD' ht'G₂))
     have := mul_mem_conjSub (g := t'⁻¹) hy
     rwa [hDt, show t'⁻¹ * y * (t'⁻¹)⁻¹ = t by rw [hydef]; group] at this
   have hxyinv : x * y⁻¹ ∈ D :=
-    CFSG.Quasithin.F6.GoldAmL3.mul_inv_mem_of_relIndex_eq_two hDrelP' hxP' hyP' hxD hyD
+    mul_inv_mem_of_relIndex_eq_two hDrelP' hxP' hyP' hxD hyD
   have hy2D : y * y ∈ D := by
     have h : (⟨y, hyP'⟩ : ↥P') ^ 2 ∈ D.subgroupOf P' :=
       Subgroup.sq_mem_of_index_two (H := D.subgroupOf P') (by exact hDrelP') ⟨y, hyP'⟩
@@ -449,8 +450,8 @@ theorem AmalgamS3.relIndex_conjClosure_pCoreOf (hA : AmalgamS3 G₀ G₁ G₂ T 
       rw [← hKdef, hK_eq]
       exact sup_le hDQ₁ (Subgroup.zpowers_le.mpr ht'Q₁)
     have hKeq : conjSub k Q₁ = Q₁ :=
-      Subgroup.eq_of_le_of_card_ge hKleQ₁ (le_of_eq (CosetGeom.card_conjSub k Q₁).symm)
-    have hkN : k ∈ Subgroup.normalizer (Q₁ : Set G) := CosetGeom.mem_normalizer_of_conjSub_eq hKeq
+      Subgroup.eq_of_le_of_card_ge hKleQ₁ (le_of_eq (Loc442Q.card_conjSub_eq k Q₁).symm)
+    have hkN : k ∈ Subgroup.normalizer (Q₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self hKeq
     have hkH : k ∈ H := by
       have : k ∈ G₂ ⊓ Subgroup.normalizer (Q₁ : Set G) := ⟨hkG₂, hkN⟩
       rwa [hNQ] at this
@@ -521,15 +522,15 @@ theorem AmalgamS3.relIndex_conjClosure_pCoreOf (hA : AmalgamS3 G₀ G₁ G₂ T 
       calc conjSub t P = conjSub t D ⊔ conjSub t (Subgroup.zpowers s) := by
             rw [hPdef, conjSub_sup]
         _ = D ⊔ Subgroup.zpowers (t * s * t⁻¹) := by
-            rw [F7.conjSub_eq_of_mem_normalizer (hD' htG₂)]
+            rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hD' htG₂)]
             congr 1
             rw [conjSub, MonoidHom.map_zpowers]
             rfl
         _ ≤ P := sup_le hDP (Subgroup.zpowers_le.mpr hts)
     have hcardP : Nat.card P ≤ Nat.card (conjSub t P) :=
-      le_of_eq (CosetGeom.card_conjSub t P).symm
+      le_of_eq (Loc442Q.card_conjSub_eq t P).symm
     have heq : conjSub t P = P := Subgroup.eq_of_le_of_card_ge hconjP hcardP
-    exact CosetGeom.mem_normalizer_of_conjSub_eq heq
+    exact SBc13.mem_normalizer_of_conjSub_eq_self heq
   have hQN : Q₁ ≤ Subgroup.normalizer (P : Set G) := by
     rw [hQ₁D]
     exact sup_le (hDP.trans Subgroup.le_normalizer) (Subgroup.zpowers_le.mpr htNP)

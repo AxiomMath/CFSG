@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S31Core
 public import CFSG.RankThree.GF2n.Tim78S3Swap
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,7 +15,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem mem_normalizer_sup_of_swap {y : G} (hy2 : y * y = 1) (W : Subgroup G) :
     y ∈ Subgroup.normalizer ((W ⊔ conjSubgroup y W : Subgroup G) : Set G) := by
-  rw [← conjSubgroup_eq_self_iff, conjSubgroup, Subgroup.map_sup]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup, Subgroup.map_sup]
   change conjSubgroup y W ⊔ conjSubgroup y (conjSubgroup y W) = W ⊔ conjSubgroup y W
   rw [← conjSubgroup_mul, hy2, conjSubgroup_one, sup_comm]
 
@@ -62,7 +63,7 @@ theorem not_comm {α β : G} (hα : α ∈ PartTwo.omegaOneSub (conjSubgroup g U
 omit [Finite G] in
 theorem ord' {α β : G} (hα : α ∈ PartTwo.omegaOneSub (conjSubgroup g U)) (hα1 : α ≠ 1)
     (hβ : β ∈ PartTwo.omegaOneSub U) (hβ1 : β ≠ 1) : orderOf (β * α) = 4 := by
-  rw [orderOf_mul_comm']
+  rw [burnsideF4n_orderOf_mul_comm]
   exact K.ord α hα hα1 β hβ hβ1
 
 theorem exists_data31 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) :
@@ -76,7 +77,7 @@ theorem exists_data31 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput
   have P := K.ncpair hα hα1 hnc
   have hαα := K.sq_omega hα
   have hX : α ∈ Subgroup.normalizer ((U ⊔ conjSubgroup α U : Subgroup G) : Set G) := by
-    rw [← conjSubgroup_eq_self_iff, conjSubgroup, Subgroup.map_sup]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup, Subgroup.map_sup]
     change conjSubgroup α U ⊔ conjSubgroup α (conjSubgroup α U) = U ⊔ conjSubgroup α U
     rw [← conjSubgroup_mul, hαα, conjSubgroup_one, sup_comm]
   obtain ⟨x₀, hx₀, he⟩ := P.exists_conj hCen hU
@@ -108,7 +109,7 @@ omit [Finite G] in
 theorem le_normalizer_iSup {N A : Subgroup G} :
     N ≤ Subgroup.normalizer ((⨆ i : ↥N, conjSubgroup (i : G) A : Subgroup G) : Set G) := by
   intro m hm
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   have hle : ∀ b ∈ N, conjSubgroup b (⨆ i : ↥N, conjSubgroup (i : G) A) ≤
       ⨆ i : ↥N, conjSubgroup (i : G) A := by
     intro b hb

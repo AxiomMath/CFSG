@@ -13,16 +13,16 @@ namespace CertificateChecks.Batch3194
 
 open CFSG.EvenSmallLie.UnitarySix.YamadaPar
 
-private theorem wordCheck_eq_true_0 : wordCheck = true := by
+public theorem wordCheck_eq_true_0 : wordCheck = true := by
   decide +kernel
 
-private theorem embedCheck_eq_true_1 : embedCheck = true := by
+public theorem embedCheck_eq_true_1 : embedCheck = true := by
   decide +kernel
 
-private theorem aKerCheck_eq_true_2 : aKerCheck = true := by
+public theorem aKerCheck_eq_true_2 : aKerCheck = true := by
   decide +kernel
 
-private theorem indepCheck_eq_true_3 : indepCheck = true := by
+public theorem indepCheck_eq_true_3 : indepCheck = true := by
   decide +kernel
 
 end CertificateChecks.Batch3194

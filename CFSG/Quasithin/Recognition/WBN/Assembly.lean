@@ -12,15 +12,11 @@ import CFSG.Quasithin.Recognition.WBN.U4Ext
 import CFSG.Quasithin.Recognition.WBN.F4
 import CFSG.Quasithin.Vol2.GoldschmidtF112TD
 import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.Quasithin.WBN
-
-private theorem bigB_le_sup {G : Type} [Group G] (L1 L2 S : Subgroup G) :
-    bigB L1 L2 S ≤ L1 ⊔ L2 ⊔ S :=
-  sup_le (sup_le ((F1.borelOf_le L1 S).trans (le_sup_left.trans le_sup_left))
-    ((F1.borelOf_le L2 S).trans (le_sup_right.trans le_sup_left))) le_sup_right
 
 private theorem sup_bigB_le {G : Type} [Group G] (L1 L2 S : Subgroup G) :
     (L1 ⊔ bigB L1 L2 S) ⊔ (L2 ⊔ bigB L1 L2 S) ≤ L1 ⊔ L2 ⊔ S := by
@@ -44,7 +40,7 @@ private theorem exists_inv_swap {G : Type} [Group G] {L1 L2 S E : Subgroup G}
   obtain ⟨w, hw, hinv⟩ := h
   exact ⟨w, by rwa [← sup_comm L1 L2] at hw, hinv⟩
 
-private theorem exists_inv_of_iso_amalgam {G : Type} [Group G] {L1 L2 S : Subgroup G}
+public theorem exists_inv_of_iso_amalgam {G : Type} [Group G] {L1 L2 S : Subgroup G}
     {P : ∀ (Y : Type) [Group Y], Prop} {m : ℕ}
     (hA : IsAmalgamOfGroup (F112R.f112Amalgam L1 L2 S) P) (hW : AllInvertsByWeyl P m)
     {E : Subgroup G} (hE : E ≤ bigB L1 L2 S) (hm : ∀ e ∈ E, e ^ m = 1) :
@@ -54,14 +50,6 @@ private theorem exists_inv_of_iso_amalgam {G : Type} [Group G] {L1 L2 S : Subgro
     hE.trans (bigB_le_both L1 L2 S)
   obtain ⟨w, hw, hinv⟩ := (hW Y hY T M₁ M₂ hpair).exists_inv_of_iso Φ hE' hm
   exact ⟨w, sup_bigB_le L1 L2 S hw, hinv⟩
-
-theorem exists_inv_of_isAmalgamOfGroup {G : Type} [Group G] {L1 L2 S : Subgroup G}
-    {P : ∀ (Y : Type) [Group Y], Prop} {m : ℕ}
-    (hA : CFSG.Quasithin.IsAmalgamOfGroup (CFSG.Quasithin.F112R.f112Amalgam L1 L2 S) P)
-    (hW : AllInvertsByWeyl P m) {E : Subgroup G} (hE : E ≤ CFSG.Quasithin.bigB L1 L2 S)
-    (hm : ∀ e ∈ E, e ^ m = 1) :
-    ∃ w ∈ L1 ⊔ L2 ⊔ S, ∀ e ∈ E, w * e * w⁻¹ = e⁻¹ :=
-  exists_inv_of_iso_amalgam hA hW hE hm
 
 theorem exists_inv_of_isU4ExtTwo {G : Type} [Group G] {L1 L2 S : Subgroup G} {f : ℕ}
     (hf : 2 ≤ f) (hA : CFSG.Quasithin.IsU4ExtTwo f (CFSG.Quasithin.F112R.f112Amalgam L1 L2 S))
@@ -88,13 +76,13 @@ private theorem wbn_inversion_a5a5
   · exact Or.inr (pCoreOf_inf_centralizer_eq_bot_of_psl3 hH le_rfl h1 h2 h3)
   · refine Or.inl ?_
     intro E hE hmE
-    exact exists_inv_of_isAmalgamOfGroup hSp
+    exact exists_inv_of_iso_amalgam hSp
       (allInvertsByWeyl_sp4 le_rfl
         (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (a := 2) (by norm_num)))
       hE (fun e he => (hmE e he).1)
   · refine Or.inl ?_
     intro E hE hmE
-    exact exists_inv_of_isAmalgamOfGroup hG2
+    exact exists_inv_of_iso_amalgam hG2
       (allInvertsByWeyl_g2 le_rfl
         (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (a := 2) (by norm_num)))
       hE (fun e he => (hmE e he).1)
@@ -116,32 +104,32 @@ private theorem wbn_inversion_l2l2_gen
     · exact Or.inr (pCoreOf_inf_centralizer_eq_bot_of_psl3 hH hf2 h1 h2 h3)
     · refine Or.inl ?_
       intro E hE hmE
-      exact exists_inv_of_isAmalgamOfGroup hSp
+      exact exists_inv_of_iso_amalgam hSp
         (allInvertsByWeyl_sp4 hf2
           (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (a := f2) (by omega)))
         hE (fun e he => (hmE e he).1)
     · refine Or.inl ?_
       intro E hE hmE
-      exact exists_inv_of_isAmalgamOfGroup hG2
+      exact exists_inv_of_iso_amalgam hG2
         (allInvertsByWeyl_g2 hf2
           (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (a := f2) (by omega)))
         hE (fun e he => (hmE e he).1)
   · refine Or.inl ?_
     intro E hE hmE
-    exact exists_inv_of_isAmalgamOfGroup hD4
+    exact exists_inv_of_iso_amalgam hD4
       (allInvertsByWeyl_d4 (by omega : 1 ≤ f2)
         (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (a := f2) (by omega)))
       hE (fun e he => (hmE e he).2)
   · refine Or.inl ?_
     intro E hE hmE
-    exact exists_inv_swap (exists_inv_of_isAmalgamOfGroup hD4
+    exact exists_inv_swap (exists_inv_of_iso_amalgam hD4
       (allInvertsByWeyl_d4 (by omega : 1 ≤ f1)
         (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (a := f1) (by omega)))
       (le_bigB_comm hE) (fun e he => (hmE e he).1))
   · rcases hU4 with hU4 | hU4E
     · refine Or.inl ?_
       intro E hE hmE
-      exact exists_inv_of_isAmalgamOfGroup hU4 (allInvertsByWeyl_u4 hf1) hE
+      exact exists_inv_of_iso_amalgam hU4 (allInvertsByWeyl_u4 hf1) hE
         (fun e he => (hmE e he).1)
     · refine Or.inl ?_
       intro E hE hmE
@@ -149,7 +137,7 @@ private theorem wbn_inversion_l2l2_gen
   · rcases hU4 with hU4 | hU4E
     · refine Or.inl ?_
       intro E hE hmE
-      exact exists_inv_swap (exists_inv_of_isAmalgamOfGroup hU4
+      exact exists_inv_swap (exists_inv_of_iso_amalgam hU4
         (allInvertsByWeyl_u4 hf2) (le_bigB_comm hE) (fun e he => (hmE e he).2))
     · refine Or.inl ?_
       intro E hE hmE
@@ -170,7 +158,7 @@ private theorem wbn_inversion_sz
     (vBig_of_isL2Quot hf2 h2) ⟨f2, h2⟩
   refine Or.inl ?_
   intro E hE hmE
-  exact exists_inv_of_isAmalgamOfGroup hF4
+  exact exists_inv_of_iso_amalgam hF4
     (allInvertsByWeyl_twistedF4 ha
       (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (a := 2 * a + 1) (by omega)))
     hE (fun e he => (hmE e he).1)

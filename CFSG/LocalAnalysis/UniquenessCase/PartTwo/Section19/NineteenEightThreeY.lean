@@ -74,7 +74,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecA11Main
 public import CFSG.Quasithin.Vol2.Ch11SecA14Conj
 public import CFSG.Quasithin.Vol2.Ch11SecAFactsDelta
 public import CFSG.Quasithin.Vol2.Ch11SecAViN13
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD556C
 public import CFSG.Quasithin.Vol2.Ch11SecSMain
 public import CFSG.Quasithin.Vol2.Ch11SecSShape2
@@ -125,7 +124,7 @@ theorem exists_five_elem_of_bar (D : Data G) {f : Bar2 D.M} (hf5 : orderOf f = 5
   obtain ⟨Q, -, hQmap, hQdisj⟩ := UC6S846.exists_lift_pGroup (uc22p21cPi D.M)
     (uc22p21c_pi_surjective D.M) hker2 Nat.prime_five (by norm_num) _ hQb
   have hQcard : Nat.card Q = 5 := by
-    rw [← UC6S846.card_map_of_disjoint_ker (uc22p21cPi D.M) Q hQdisj, hQmap, Nat.card_zpowers,
+    rw [← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint (uc22p21cPi D.M) Q hQdisj, hQmap, Nat.card_zpowers,
       hf5]
   have hfmem : f ∈ Q.map (uc22p21cPi D.M) := by rw [hQmap]; exact Subgroup.mem_zpowers f
   obtain ⟨y₀, hy₀Q, hy₀f⟩ := Subgroup.mem_map.1 hfmem
@@ -169,7 +168,7 @@ theorem exists_five_elem_of_bar (D : Data G) {f : Bar2 D.M} (hf5 : orderOf f = 5
     exact Subgroup.mul_mem _
       (le_sup_left (a := Subgroup.zpowers (y₀ : G)) (Subgroup.zpow_mem_zpowers _ i))
       (le_sup_right (b := pCoreOf 2 D.M) ⟨_, hk, rfl⟩)
-  have hOT : pCoreOf 2 D.M ≤ D.T := uc22p22e_pCoreOf_le_T D
+  have hOT : pCoreOf 2 D.M ≤ D.T := UC22.uc22p22c_pCoreOf_le_T D
   have hperm := ElevenNine.permutes_of_le_sup_pCore D.sylowM hY₀M hMY₀
     (Subgroup.zpowers_le.2 hyY₀) hY₀le
   have hT2 : IsPGroup 2 D.T := (CFSG.ABGLocalTools.isSylowOf_iff.mp D.sylowM).2.1

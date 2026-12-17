@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.InvariantSubgroup
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -26,7 +27,7 @@ theorem isTI_map_mk'_of_odd {T Z : Subgroup Y} [Z.Normal]
         T.map (QuotientGroup.mk' Z)
   have hmap : conjSubgroup (QuotientGroup.mk' Z g) (T.map (QuotientGroup.mk' Z)) =
       (conjSubgroup g T).map (QuotientGroup.mk' Z) :=
-    map_conjSubgroup (QuotientGroup.mk' Z) T g
+    LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75 (QuotientGroup.mk' Z) T g
   rw [hmap]
   have hinf : T.map (QuotientGroup.mk' Z) ⊓ (conjSubgroup g T).map (QuotientGroup.mk' Z) =
       (T ⊓ conjSubgroup g T).map (QuotientGroup.mk' Z) := by

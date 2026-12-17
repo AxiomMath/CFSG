@@ -10,6 +10,7 @@ import CFSG.RankThree.GF2n.Stroth78.Sec2SeventeenT
 import CFSG.RankThree.GF2n.Stroth78.Sec2HyperplaneDual
 import CFSG.RankThree.GF2n.Stroth78.Sec4ThreeLift
 import CFSG.RankThree.GF2n.Stroth78.Sec4ThreeZQ
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -61,7 +62,7 @@ theorem exists_lift_of_odd_order_of_fixes_aVec (S : Setting z E F)
     ∃ h : ↥(H z), (QuotientGroup.mk' ((Q z).subgroupOf (H z))) h = y ∧
       Odd (orderOf (h : G)) ∧ orderOf (h : G) = p ∧ (h : G) * a * (h : G)⁻¹ = a := by
   have hyodd : Odd (orderOf y) := by rw [hy]; exact hoddp
-  obtain ⟨hH, hfh, hhodd⟩ := CFSG.GroupTheory.exists_odd_orderOf_preimage
+  obtain ⟨hH, hfh, hhodd⟩ := exists_odd_orderOf_preimage
     (QuotientGroup.mk' ((Q z).subgroupOf (H z)))
     (QuotientGroup.mk'_surjective ((Q z).subgroupOf (H z))) hyodd
   have hhoddG : Odd (orderOf (hH : G)) := by simpa using hhodd

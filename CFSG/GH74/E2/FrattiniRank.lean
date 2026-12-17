@@ -4,6 +4,8 @@ public import CFSG.GH74.E2.Coprime
 public import CFSG.GH74.E2.Basic
 import CFSG.LocalAnalysis.PreuniquenessRankFour.GeneratorRank
 public import CFSG.GH74.EvenRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.GeneratorRank
 
 public section
 
@@ -39,16 +41,6 @@ theorem two_pow_rank_eq_card_of_exponent_two {Y : Type*} [Group Y] [Finite Y] [I
   exact FiniteField.pow_finrank_eq_natCard 2 (Additive Y)
 
 open CFSG.PreuniquenessRankFour.Helpers in
-theorem card_frattini_quotient_eq_two_pow_rank {X : Type*} [Group X] [Finite X]
-    (hX : IsPGroup 2 X) : Nat.card (X ⧸ frattini X) = 2 ^ Group.rank X := by
-  let : IsMulCommutative (X ⧸ frattini X) := pGroup_frattini_quotient_isMulCommutative 2 hX
-  let : CommGroup (X ⧸ frattini X) := IsMulCommutative.instCommGroup
-  let := pGroup_binary_frattini_quotient_module hX
-  have h2 := twoGroup_frattini_finrank_eq_group_rank hX
-  rw [← h2]
-  exact (FiniteField.pow_finrank_eq_natCard 2 (Additive (X ⧸ frattini X))).symm
-
-open CFSG.PreuniquenessRankFour.Helpers in
 theorem rank_add_le_rank_prod {Q T : Type*} [Group Q] [Finite Q] [Group T] [Finite T]
     (hQ : IsPGroup 2 Q) (hT : IsPGroup 2 T) :
     Group.rank Q + Group.rank T ≤ Group.rank (Q × T) := by
@@ -66,8 +58,8 @@ theorem rank_add_le_rank_prod {Q T : Type*} [Group Q] [Finite Q] [Group T] [Fini
     Prod.ext (pGroup_frattini_quotient_pow_eq_one 2 hQ y.1)
       (pGroup_frattini_quotient_pow_eq_one 2 hT y.2)
   have h1 := two_pow_rank_eq_card_of_exponent_two hY
-  rw [Nat.card_prod, card_frattini_quotient_eq_two_pow_rank hQ,
-    card_frattini_quotient_eq_two_pow_rank hT, ← pow_add] at h1
+  rw [Nat.card_prod, LocalAnalysis.SymplecticFourRankThompson.card_frattini_quotient_eq hQ,
+    LocalAnalysis.SymplecticFourRankThompson.card_frattini_quotient_eq hT, ← pow_add] at h1
   have h2 := Nat.pow_right_injective le_rfl h1
   rw [← h2]
   exact Group.rank_le_of_surjective f hf
@@ -83,7 +75,7 @@ theorem rank_prod_le_rank_sup_add_rank_inf {G : Type*} [Group G] [Finite G] (Q T
     refine le_antisymm ?_ (sup_le ?_ ?_)
     · rintro _ ⟨⟨q, t⟩, rfl⟩
       rw [hπ]
-      exact Subgroup.mul_mem _ (mem_sup_left q.2) (mem_sup_right t.2)
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left q.2) (Subgroup.mem_sup_right t.2)
     · intro q hq
       exact ⟨(⟨q, hq⟩, 1), by rw [hπ]; simp⟩
     · intro t ht

@@ -10,29 +10,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem conjSLn_one (A : SL(n, K)) : conjSLn (1 : GL (Fin n) K) A = A := by
-  apply Subtype.ext
-  rw [coe_conjSLn]
-  simp
-
-theorem conjSLn_mul (M N : GL (Fin n) K) (A : SL(n, K)) :
-    conjSLn (M * N) A = conjSLn M (conjSLn N A) := by
-  apply Subtype.ext
-  rw [coe_conjSLn, coe_conjSLn, coe_conjSLn]
-  simp only [mul_inv_rev, Units.val_mul, Matrix.mul_assoc]
-
-theorem conjSLn_toGL (B A : SL(n, K)) :
-    conjSLn (Matrix.SpecialLinearGroup.toGL B) A = B * A * B⁻¹ := by
-  apply Subtype.ext
-  rw [coe_conjSLn]
-  have h : (((Matrix.SpecialLinearGroup.toGL B)⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      ((B⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) := by
-    rw [← map_inv]
-    rfl
-  rw [h]
-  simp only [Matrix.SpecialLinearGroup.coe_mul]
-  rfl
-
 theorem conjSLn_scalar (u : Kˣ) (A : SL(n, K)) :
     conjSLn (Matrix.GeneralLinearGroup.scalar (Fin n) u) A = A := by
   apply Subtype.ext

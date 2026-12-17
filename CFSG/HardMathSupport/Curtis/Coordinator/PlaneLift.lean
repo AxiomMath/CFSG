@@ -29,7 +29,7 @@ theorem exists_lift_eq [Finite K] {p k : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
     intro g hg hg1
     obtain ⟨g', hg', rfl⟩ := hg
     have h3 : (g' : SpecialLinearGroup (Fin 3) K) ^ 3 = 1 :=
-      ToralReduce.pow_three_eq_one_of_mem_scalars (proj_eq_one_iff.mp hg1)
+      LocalAnalysis.SteinbergCD.scalars_pow_three (proj_eq_one_iff.mp hg1)
     have hpk : (g' : SpecialLinearGroup (Fin 3) K) ^ p ^ k = 1 := by
       have := pow_card_eq_one' (G := ↥P₀) (x := ⟨g', hg'⟩)
       rw [hP₀] at this

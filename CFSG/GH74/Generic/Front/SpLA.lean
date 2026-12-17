@@ -151,7 +151,7 @@ theorem exists_symplectic_conj (h2 : (2 : F) ≠ 0) (t : Matrix (Fin 2 ⊕ Fin 2
   have hf : ∀ v, f (f v) = v := fun v => by
     have : f (f v) = (t * t).mulVec v := by
       show Matrix.toLin' t (Matrix.toLin' t v) = _
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     rw [this, ht, Matrix.one_mulVec]
   have hcompl := involution_isCompl h2 f hf
   set W := LinearMap.ker (f + LinearMap.id) with hWdef
@@ -159,11 +159,11 @@ theorem exists_symplectic_conj (h2 : (2 : F) ≠ 0) (t : Matrix (Fin 2 ⊕ Fin 2
   have hWmem : ∀ v, v ∈ W ↔ t *ᵥ v = -v := by
     intro v
     rw [hWdef, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply, add_eq_zero_iff_eq_neg]
-    simp [f, Matrix.toLin'_apply]
+    simp [f, Matrix.toLin'_apply']
   have hUmem : ∀ v, v ∈ U ↔ t *ᵥ v = v := by
     intro v
     rw [hUdef, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero]
-    simp [f, Matrix.toLin'_apply]
+    simp [f, Matrix.toLin'_apply']
   have hcols : ∀ M N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F,
       (∀ j, M *ᵥ Pi.single j 1 = N *ᵥ Pi.single j 1) → M = N := fun M N h =>
     Matrix.ext fun i j => by
@@ -237,5 +237,34 @@ theorem exists_symplectic_conj (h2 : (2 : F) ≠ 0) (t : Matrix (Fin 2 ⊕ Fin 2
     exact (key i).2
 
 end SpLA
+
+end CFSG.GH74.Generic
+
+end
+
+namespace CFSG.GH74.Generic
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem sp2Form_mulVec_similitude {A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} {μ : F}
+    (hs : Aᵀ * sp2Gram F * A = μ • sp2Gram F) (a b : Fin 2 ⊕ Fin 2 → F) :
+    sp2Form (A *ᵥ a) (A *ᵥ b) = μ * sp2Form a b := by
+  have h1 : ∀ x : Fin 2 ⊕ Fin 2 → F, (A *ᵥ a) ⬝ᵥ x = a ⬝ᵥ (Aᵀ *ᵥ x) := by
+    intro x
+    rw [dotProduct_comm, dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_comm]
+  rw [sp2Form, h1, mulVec_mulVec, mulVec_mulVec, hs, smul_mulVec, dotProduct_smul, smul_eq_mul]
+
+end CFSG.GH74.Generic
+
+namespace CFSG.GH74.Generic
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem sp2Form_adj {A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} {c μ : F}
+    (hAA : A * A = c • 1) (hs : Aᵀ * sp2Gram F * A = μ • sp2Gram F) (u v : Fin 2 ⊕ Fin 2 → F) :
+    c * sp2Form (A *ᵥ u) v = μ * sp2Form u (A *ᵥ v) := by
+  have h := sp2Form_mulVec_similitude hs u (A *ᵥ v)
+  rw [mulVec_mulVec, hAA, smul_mulVec, one_mulVec, sp2Form_smul_right] at h
+  exact h
 
 end CFSG.GH74.Generic

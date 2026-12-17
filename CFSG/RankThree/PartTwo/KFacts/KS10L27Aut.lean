@@ -151,14 +151,6 @@ theorem card_psl2_of_card_three [Finite F] (hF : Nat.card F = 3) : Nat.card (PSL
   rw [psl2_card_formula F ⟨3, 1, Nat.prime_three, by decide, le_rfl, by rw [hF]; norm_num⟩, hF]
   norm_num
 
-theorem card_psl2_27 : Nat.card (PSL2 (GaloisField 3 3)) = 9828 := by
-  have hK : Nat.card (GaloisField 3 3) = 27 := by
-    rw [GaloisField.card 3 3 (by norm_num)]
-    norm_num
-  rw [psl2_card_formula _ ⟨3, 3, Nat.prime_three, by decide, by norm_num, by rw [hK]; norm_num⟩,
-    hK]
-  norm_num
-
 variable [CharP F 3]
 
 theorem isElemAbelian_psl2FourGroup : CFSG.Assembly.IsElemAbelian 2 (psl2FourGroup F) := by

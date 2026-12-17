@@ -2,31 +2,14 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Algebra.Algebra.ZMod
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.Quasithin.SzG11NC
 
 open Polynomial
-
-theorem zmod_two_add_self {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (v : V) :
-    v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
-
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
-theorem smul_left_inj_of_ne_zero {E V : Type} [Field E] [AddCommGroup V] [Module E V] {v : V}
-    (hv : v ≠ 0) {e e' : E} (h : e • v = e' • v) : e = e' := by
-  by_contra hne
-  apply hv
-  have : (e - e') • v = 0 := by rw [sub_smul, h, sub_self]
-  rcases smul_eq_zero.1 this with h0 | h0
-  · exact absurd (sub_eq_zero.1 h0) hne
-  · exact h0
 
 theorem eq_zero_or_one_of_smul_eq {E V : Type} [Field E] [AddCommGroup V] [Module E V] {v : V}
     (hv : v ≠ 0) {κ : E} (h : κ • v = 0 ∨ κ • v = v) : κ = 0 ∨ κ = 1 := by
@@ -37,24 +20,11 @@ theorem eq_zero_or_one_of_smul_eq {E V : Type} [Field E] [AddCommGroup V] [Modul
     have := congrArg (fun w => κ⁻¹ • w) h
     simpa [smul_smul, inv_mul_cancel₀ hne] using this
   · right
-    apply smul_left_inj_of_ne_zero hv
+    apply coeff_eq_of_smul_eq hv
     rw [h, one_smul]
 
-theorem exists_ne_zero_one {E : Type} [Field E] [Finite E] (hE : 2 < Nat.card E) :
-    ∃ κ : E, κ ≠ 0 ∧ κ ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Set.univ : Set E) ⊆ {0, 1} := by
-    intro κ _
-    by_cases h : κ = 0
-    · simp [h]
-    · simp [hcon κ h]
-  have := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_pair zero_ne_one, Set.ncard_univ] at this
-  omega
-
 @[expose] def toAlg {E : Type} [Field E] [Algebra (ZMod 2) E] (σ : E ≃+* E) : E ≃ₐ[ZMod 2] E :=
-  AlgEquiv.ofRingEquiv (f := σ) (fun c => by
+  AlgEquiv.ofCommutes (e := σ) (fun c => by
     have := RingHom.ext_zmod ((σ : E →+* E).comp (algebraMap (ZMod 2) E)) (algebraMap (ZMod 2) E)
     exact congrArg (fun f => f c) this)
 
@@ -116,7 +86,7 @@ theorem exists_common_fix {E : Type} [Field E] [Finite E] [CharP E 2] (hE : 8 �
   classical
   let _ : Algebra (ZMod 2) E := ZMod.algebra E 2
   by_cases hid : ∀ σ ∈ S, ∀ e, σ e = e
-  · obtain ⟨κ, h0, h1⟩ := exists_ne_zero_one (E := E) (by omega)
+  · obtain ⟨κ, h0, h1⟩ := exists_ne_zero_ne_one' (E := E) (by omega)
     exact ⟨κ, h0, h1, fun σ hσ => hid σ hσ κ⟩
   · push Not at hid
     obtain ⟨σ₀, hσ₀S, e₀, he₀⟩ := hid
@@ -184,7 +154,7 @@ theorem E4_cases {E : Type} [Field E] [Finite E] (hE : Nat.card E = 4) (h2 : (2 
   have : Fintype E := Fintype.ofFinite E
   have hcard : Fintype.card E = 4 := by rw [← Nat.card_eq_fintype_card]; exact hE
   have hlt : 2 < Nat.card E := by omega
-  obtain ⟨ω, h0, h1⟩ := exists_ne_zero_one hlt
+  obtain ⟨ω, h0, h1⟩ := exists_ne_zero_ne_one' hlt
   have h3 : ω ^ 3 = 1 := by
     have := FiniteField.pow_card_sub_one_eq_one ω h0
     rwa [hcard] at this

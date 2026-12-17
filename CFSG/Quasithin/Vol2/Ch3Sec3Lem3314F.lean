@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem335
 public import CFSG.Quasithin.Vol2.Ch3Sec3UniqueMax
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -46,7 +47,7 @@ theorem map_conj_of_setup (s : Setup331 G T M L) (h37 : A37ForSQTKCat) (h38 : A3
     intro heq
     apply htn
     have h1 : t⁻¹ ∈ Subgroup.normalizer (L : Set G) :=
-      Ch3Sec3.mem_normalizer_of_map_conj_eq heq.symm
+      mem_normalizer_of_map_conj_eq_self heq.symm
     simpa using inv_mem h1
   have hu' := hmem u hu
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hL1 hLt hu'

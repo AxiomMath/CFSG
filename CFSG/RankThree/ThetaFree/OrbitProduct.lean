@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+public import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_3
 
 public section
 
@@ -42,7 +44,7 @@ theorem le_normalizer_orbitProd (B J : Subgroup X) :
     intro c hc
     rw [orbitProd, (gc_map_comap _).l_sSup]
     exact iSup₂_le fun K hK => le_sSup (map_conj_mem_conjOrbit hK hc)
-  exact fun b hb => Theta.mem_normalizer_of_map_conj_le (key b hb) (key b⁻¹ (inv_mem hb))
+  exact fun b hb => Quasithin.Ch1Sec3.mem_normalizer_of_map_conj_le (key b hb) (key b⁻¹ (inv_mem hb))
 
 variable [Finite X] {B J : Subgroup X}
 
@@ -147,37 +149,6 @@ theorem isPGroup_center_orbitProd (hθ : aschbacherSolvableCore 3 X = ⊥) (hJ :
   exact h.of_equiv ((center (orbitProd B J)).equivMapOfInjective _
     (orbitProd B J).subtype_injective).symm
 
-omit [Finite X] in
-theorem normal_subgroupOf_sup {S V : Subgroup X} (hV : V ≤ normalizer (S : Set X)) :
-    (S.subgroupOf (S ⊔ V)).Normal :=
-  (normal_subgroupOf_iff_le_normalizer le_sup_left).2 (sup_le le_normalizer hV)
-
-omit [Finite X] in
-theorem isPGroup_quotient_sup {S V : Subgroup X} (hV : V ≤ normalizer (S : Set X))
-    (hV3 : IsPGroup 3 V) :
-    haveI := normal_subgroupOf_sup hV
-    IsPGroup 3 ((S ⊔ V : Subgroup X) ⧸ S.subgroupOf (S ⊔ V)) := by
-  have := normal_subgroupOf_sup hV
-  intro q
-  obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective q
-  have ht : (t : X) ∈ (S : Set X) * (V : Set X) := by
-    rw [← coe_mul_of_right_le_normalizer_left S V hV]
-    exact t.2
-  obtain ⟨s, hs, v, hv, hsv⟩ := ht
-  obtain ⟨k, hk⟩ := hV3 ⟨v, hv⟩
-  refine ⟨k, ?_⟩
-  have hte : t = (⟨s, (le_sup_left : S ≤ S ⊔ V) hs⟩ : (S ⊔ V : Subgroup X)) *
-      ⟨v, (le_sup_right : V ≤ S ⊔ V) hv⟩ := Subtype.ext hsv.symm
-  have hs1 : ((⟨s, (le_sup_left : S ≤ S ⊔ V) hs⟩ : (S ⊔ V : Subgroup X)) :
-      (S ⊔ V : Subgroup X) ⧸ S.subgroupOf (S ⊔ V)) = 1 :=
-    (QuotientGroup.eq_one_iff _).2 (mem_subgroupOf.2 hs)
-  have hv1 : (⟨v, (le_sup_right : V ≤ S ⊔ V) hv⟩ : (S ⊔ V : Subgroup X)) ^ 3 ^ k = 1 :=
-    Subtype.ext (by
-      have h := congrArg Subtype.val hk
-      rw [Subgroup.coe_pow, Subgroup.coe_one] at h ⊢
-      exact h)
-  rw [hte, QuotientGroup.mk_mul, hs1, one_mul, ← QuotientGroup.mk_pow, hv1, QuotientGroup.mk_one]
-
 theorem aschbacherSolvableCore_sup_eq_bot (hJ : IsComponent J) {V : Subgroup X}
     (hV : V ≤ normalizer (orbitProd B J : Set X)) (hV3 : IsPGroup 3 V)
     (hZ : IsPGroup 3 (center (orbitProd B J))) :
@@ -185,7 +156,7 @@ theorem aschbacherSolvableCore_sup_eq_bot (hJ : IsComponent J) {V : Subgroup X}
   set S := orbitProd B J with hSdef
   set T : Subgroup X := S ⊔ V with hTdef
   have := normal_subgroupOf_sup hV
-  have hquot := isPGroup_quotient_sup hV hV3
+  have hquot := PartTwo.Sec14.Ronan148H.isPGroup_quotient_sup hV hV3
   obtain ⟨hΘs, hΘc, hΘ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := T) Nat.prime_three
   set Θ := aschbacherSolvableCore 3 T with hΘdef
@@ -215,7 +186,7 @@ theorem aschbacherSolvableCore_sup_eq_bot (hJ : IsComponent J) {V : Subgroup X}
     have hsT : s ∈ T := (le_sup_left : S ≤ T) hs
     exact ⟨⟨s, hsT⟩ * θ * ⟨s, hsT⟩⁻¹, (inferInstance : Θ.Normal).conj_mem θ hθ ⟨s, hsT⟩, rfl⟩
   have hSN : S ≤ normalizer (R : Set X) := fun s hs =>
-    Theta.mem_normalizer_of_map_conj_le (hconj s hs) (hconj s⁻¹ (inv_mem hs))
+    Quasithin.Ch1Sec3.mem_normalizer_of_map_conj_le (hconj s hs) (hconj s⁻¹ (inv_mem hs))
   have hRn : (R.subgroupOf S).Normal := (normal_subgroupOf_iff_le_normalizer hRS).2 hSN
   have hRs : Group.IsSolvable (R.subgroupOf S) := by
     have e : R.subgroupOf S ≃* Θ := (subgroupOfEquivOfLe hRS).trans

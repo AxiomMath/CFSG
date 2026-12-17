@@ -15,12 +15,6 @@ variable {G : Type*} [Group G] [Finite G]
   {B | ∃ g : G, B = conjugate A g ∧ B ≤ S}
 
 omit [Finite G] in
-theorem card_conjugate_eq (A : Subgroup G) (g : G) : Nat.card (conjugate A g) = Nat.card A := by
-  unfold conjugate
-  exact Subgroup.card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom)
-    (MulEquiv.injective (MulAut.conj g⁻¹))
-
-omit [Finite G] in
 theorem exists_sq_ne_one_of_cyclic {A : Subgroup G} (hA : IsCyclic A) (hA4 : 4 ≤ Nat.card A) :
     ∃ a ∈ A, a ^ 2 ≠ 1 := by
   obtain ⟨a, ha⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥A)
@@ -33,9 +27,9 @@ omit [Finite G] in
 theorem conjugate_comm_of_isCyclic {A : Subgroup G} (hA : IsCyclic A) {g x y : G}
     (hx : x ∈ conjugate A g) (hy : y ∈ conjugate A g) : x * y = y * x := by
   have hx' : g * x * g⁻¹ ∈ A :=
-    CFSG.LocalAnalysis.GorensteinLyons.mem_conjugate_iff_conj_mem.mp hx
+    GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx
   have hy' : g * y * g⁻¹ ∈ A :=
-    CFSG.LocalAnalysis.GorensteinLyons.mem_conjugate_iff_conj_mem.mp hy
+    GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hy
   have hc : (⟨g * x * g⁻¹, hx'⟩ : ↥A) * ⟨g * y * g⁻¹, hy'⟩ =
       ⟨g * y * g⁻¹, hy'⟩ * ⟨g * x * g⁻¹, hx'⟩ := mul_comm' _ _
   have hc' : (g * x * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * x * g⁻¹) :=
@@ -59,10 +53,10 @@ theorem tiFamily_conjugates {A S : Subgroup G} (hA : IsCyclic A) (hA2 : IsPGroup
     exact hgS
   · intro R hR s hs
     obtain ⟨g, rfl, hgS⟩ := hR
-    refine ⟨g * s, CFSG.LocalAnalysis.GorensteinLyons.conjugate_conjugate A g s, ?_⟩
+    refine ⟨g * s, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul A g s, ?_⟩
     intro x hx
     have hx : x ∈ conjugate (conjugate A g) s := hx
-    rw [CFSG.LocalAnalysis.GorensteinLyons.mem_conjugate_iff_conj_mem] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have h1 : s * x * s⁻¹ ∈ S := hgS hx
     have h2 := S.mul_mem (S.mul_mem (S.inv_mem hs) h1) hs
     have h3 : s⁻¹ * (s * x * s⁻¹) * s = x := by group
@@ -71,7 +65,7 @@ theorem tiFamily_conjugates {A S : Subgroup G} (hA : IsCyclic A) (hA2 : IsPGroup
   · intro R hR T hT
     obtain ⟨g, rfl, -⟩ := hR
     obtain ⟨h, rfl, -⟩ := hT
-    rw [card_conjugate_eq, card_conjugate_eq]
+    rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
   · intro R hR hbot
     obtain ⟨g, rfl, -⟩ := hR
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -104,7 +98,7 @@ theorem tiFamily_conjugates {A S : Subgroup G} (hA : IsCyclic A) (hA2 : IsPGroup
     · exfalso
       apply hRT
       have h1 : conjugate A h = conjugate (conjugate A (h * g⁻¹)) g := by
-        rw [CFSG.LocalAnalysis.GorensteinLyons.conjugate_conjugate, show h * g⁻¹ * g = h by group]
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show h * g⁻¹ * g = h by group]
       rw [hcase] at h1
       exact h1.symm
     · have hxg' : x ∈ conjugate A g := hxg
@@ -112,10 +106,10 @@ theorem tiFamily_conjugates {A S : Subgroup G} (hA : IsCyclic A) (hA2 : IsPGroup
       have hmem : h * g⁻¹ * (g * x * g⁻¹) * (h * g⁻¹)⁻¹ ∈ A := by
         have e : h * g⁻¹ * (g * x * g⁻¹) * (h * g⁻¹)⁻¹ = h * x * h⁻¹ := by group
         rw [e]
-        exact CFSG.LocalAnalysis.GorensteinLyons.mem_conjugate_iff_conj_mem.mp hxh'
+        exact GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hxh'
       have hy : g * x * g⁻¹ ∈ A ⊓ conjugate A (h * g⁻¹) :=
-        ⟨CFSG.LocalAnalysis.GorensteinLyons.mem_conjugate_iff_conj_mem.mp hxg',
-          CFSG.LocalAnalysis.GorensteinLyons.mem_conjugate_iff_conj_mem.mpr hmem⟩
+        ⟨GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hxg',
+          GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr hmem⟩
       rw [hcase, Subgroup.mem_bot] at hy
       calc x = g⁻¹ * (g * x * g⁻¹) * g := by group
         _ = 1 := by simp [hy]

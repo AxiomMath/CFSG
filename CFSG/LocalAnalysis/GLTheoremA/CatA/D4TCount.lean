@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11d.OrthFixedLayer
 public import CFSG.GF2Type.Smith1979.CaseIIRderFix
 public import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeOrthModel
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 

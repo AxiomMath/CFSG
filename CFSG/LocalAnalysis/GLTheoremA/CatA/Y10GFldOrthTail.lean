@@ -23,7 +23,7 @@ theorem eq_of_component {T : Type} [Group T] [Finite T] {C J I : Subgroup T} {p 
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfect_le_of_solvable_quotient hJC
       hsolv hI.1 (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hI)
   have hsn : CFSG.Open.IsSubnormal I J :=
-    CFSG.LocalAnalysis.GLTheoremB.isSubnormal_of_le_of_le hI.2.1 hIJ hJC
+    Quasithin.A3.subnormal_of_le_of_le hI.2.1 hIJ hJC
   rcases CFSG.Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsn hJs with h0 | h0
   · exact absurd h0 (CFSG.LocalAnalysis.GLTheoremA.glaPComponent_ne_bot' hI)
   · exact h0
@@ -64,3 +64,21 @@ theorem pComponent_quotCenter_equiv {S : Type} [Group S] [Finite S] {K : Type} [
   exact Y10GInnLinFld.nonempty_quotCenter_equiv e
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10GFldOrth
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.Y10GField
+open CFSG.Open
+
+public theorem pComp_eq_commutator {X : Type} [Group X] [Finite X] {p : ℕ} {C I : Subgroup X}
+    (hI : GLAPComponent p C I) (hs : IsSimpleGroup ↥(⁅C, C⁆ : Subgroup X)) : I = ⁅C, C⁆ := by
+  have hJC : (⁅C, C⁆ : Subgroup X) ≤ C := Subgroup.commutator_le_self C
+  have : (⁅C, C⁆.subgroupOf C).Normal :=
+    Subgroup.normal_subgroupOf_of_le_normalizer (Subgroup.normalizer_commutator_ge_left C C)
+  have hsolv : Group.IsSolvable (↥C ⧸ (⁅C, C⁆ : Subgroup X).subgroupOf C) := by
+    have : Group.IsSolvable (↥C ⧸ commutator ↥C) := inferInstance
+    let e := QuotientGroup.quotientMulEquivOfEq (ggCommutator_subgroupOf C)
+    exact Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
+  exact CFSG.LocalAnalysis.GLTheoremA.Y10GFldOrth.FOB.eq_of_component hJC hsolv hs hI
+
+end CFSG.LocalAnalysis.GLTheoremA.Y10GField

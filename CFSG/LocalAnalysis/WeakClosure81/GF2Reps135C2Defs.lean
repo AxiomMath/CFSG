@@ -164,3 +164,42 @@ open scoped commutatorElement Pointwise
     LieModel ↥L .PSU 3 3 1 ∧ G2NaturalDerived L ⊤ ⊥ 1
 
 end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
+open scoped commutatorElement Pointwise Matrix
+open CFSG.LocalAnalysis.WeakClosure81
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem w1369_three_dvd_lend {L : Subgroup (MulAut W)} (hfield : IsField ↥(LEnd L))
+    {φ : ↥(LEnd L)}
+    (hφ3 : φ ^ 3 = 1) (hφ1 : φ ≠ 1) {k : ℕ} (hk : Nat.card ↥(LEnd L) = 2 ^ k) :
+    3 ∣ 2 ^ k - 1 := by
+  let : Field ↥(LEnd L) := hfield.toField
+  have hφ0 : φ ≠ 0 := by
+    intro h0
+    have h1 : (0 : ↥(LEnd L)) = 1 := by
+      have h2 := hφ3
+      rw [h0] at h2
+      simp at h2
+    exact zero_ne_one h1
+  let u := Units.mk0 φ hφ0
+  have hu3 : u ^ 3 = 1 := by
+    apply Units.ext
+    change ((u : ↥(LEnd L)) ^ 3) = 1
+    rw [show (u : ↥(LEnd L)) = φ from Units.val_mk0 hφ0, hφ3]
+  have hu1 : u ≠ 1 := by
+    intro hh
+    apply hφ1
+    have h' : (u : ↥(LEnd L)) = (1 : ↥(LEnd L)) := by rw [hh]; rfl
+    simpa [u] using h'
+  have huord : orderOf u = 3 := orderOf_eq_prime hu3 hu1
+  have hdiv := orderOf_dvd_natCard u
+  rw [huord] at hdiv
+  have hcardU := Nat.card_units (↥(LEnd L))
+  rw [hcardU, hk] at hdiv
+  exact hdiv
+
+end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136

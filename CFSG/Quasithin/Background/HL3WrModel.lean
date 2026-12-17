@@ -243,3 +243,14 @@ end L3Wr
 end H
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H.L3Wr
+
+public theorem det_mat_ne_zero (g : ↥SL32) : (mat g).det ≠ 0 := by
+  have hu : IsUnit (mat g).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp (g : GL (Fin 3) (ZMod 2)).isUnit
+  exact hu.ne_zero
+
+end CFSG.Quasithin.H.L3Wr

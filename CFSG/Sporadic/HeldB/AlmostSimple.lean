@@ -5,6 +5,7 @@ public import CFSG.Sporadic.HeldB.AutModelCore
 public import CFSG.LocalAnalysis.ComponentInitial.OddCoreCorrespondence
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalUnbalanced
 import CFSG.Adapters.WholeGroupLayer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -16,13 +17,6 @@ open CFSG.ComponentClassification CFSG.ComponentClassification.OutcomeLocal
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem centralizer_generalizedFitting_eq_bot
-    (hsimple : IsSimpleGroup (GeneralizedFitting.subgroup X))
-    (hnab : ∃ a b : GeneralizedFitting.subgroup X, a * b ≠ b * a) :
-    Subgroup.centralizer (GeneralizedFitting.subgroup X : Set X) = ⊥ := by
-  rw [← CFSG.generalizedFitting_eq_componentClassification] at hsimple hnab ⊢
-  exact CFSG.Adapters.centralizer_generalizedFitting_eq_bot_of_isSimpleGroup X hsimple hnab
-
 theorem index_generalizedFitting_le_two_of_outer (hOut : Nat.card (Outer NativeSporadic.He) ≤ 2)
     (hsimple : IsSimpleGroup (GeneralizedFitting.subgroup X))
     (hnab : ∃ a b : GeneralizedFitting.subgroup X, a * b ≠ b * a)
@@ -32,7 +26,7 @@ theorem index_generalizedFitting_le_two_of_outer (hOut : Nat.card (Outer NativeS
   have : F.Normal := GeneralizedFitting.normal X
   have hinj : Function.Injective (MulAut.conjNormal : X →* MulAut F) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff,
-      ← centralizer_generalizedFitting_eq_bot hsimple hnab]
+      ← GrSLit.GoldB1.centralizer_fStar_eq_bot hsimple hnab]
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
@@ -42,7 +36,7 @@ theorem index_generalizedFitting_le_two_of_outer (hOut : Nat.card (Outer NativeS
       _ = x * y := by group
   have h1 : Nat.card X ≤ Nat.card (MulAut F) := Nat.card_le_card_of_injective _ hinj
   have h2 : Nat.card (MulAut F) ≤ 2 * Nat.card NativeSporadic.He :=
-    card_mulAut_le_of_equiv hOut θ.symm
+    GH74.GLS.Stage2.Signalizer.Ivk8.mulAut_card_le_of_outer hOut θ.symm
   have h3 : Nat.card NativeSporadic.He = Nat.card F := Nat.card_congr θ.symm.toEquiv
   have h4 := F.card_mul_index
   have hpos : 0 < Nat.card F := Nat.card_pos
@@ -53,7 +47,7 @@ theorem index_generalizedFitting_le_two_of_outer (hOut : Nat.card (Outer NativeS
 
 theorem oddCore_eq_bot_of_mulEquiv' {A B : Type*} [Group A] [Group B]
     (h : CFSG.oddCore B = ⊥) (e : A ≃* B) : CFSG.oddCore A = ⊥ :=
-  oddCore_eq_bot_of_mulEquiv e h
+  EvenSporadicStandard.Induction.oddCore_eq_bot_of_equiv e h
 
 @[expose] def generalizedFittingCentralizerEquiv (s : GeneralizedFitting.subgroup X) :
     Subgroup.centralizer ({s} : Set (GeneralizedFitting.subgroup X)) ≃*
@@ -81,11 +75,11 @@ theorem inner_pPrimeCore_eq_bot_of_outer
     · exact IsPGroup.of_card (n := 1) (by rw [hcard, pow_one])
   let s : F := ⟨t, ht⟩
   have hs2 : orderOf s = 2 := by rw [← Subgroup.orderOf_coe]; exact ht2
-  have hθ2 : orderOf (θ s) = 2 := (@orderOf_mulEquiv_apply _ _ _ Units.instGroup θ s).trans hs2
+  have hθ2 : orderOf (θ s) = 2 := (@equiv_orderOf _ _ _ Units.instGroup θ s).trans hs2
   have hHe := ctbhi_held_inner_involution_centralizers_odd_core.1 (θ s) hθ2
-  rw [← oddCore_eq_pPrimeCore_two'] at hHe
+  rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two] at hHe
   have hF : CFSG.pPrimeCore 2 ↥(F ⊓ Subgroup.centralizer ({t} : Set X)) = ⊥ := by
-    rw [← oddCore_eq_pPrimeCore_two']
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact oddCore_eq_bot_of_mulEquiv' hHe ((generalizedFittingCentralizerEquiv s).symm.trans
       (@centralizerEquiv _ _ _ Units.instGroup θ s))
   have key := (normal_prime_power_index_prime_complement_core 2 hp).2 t

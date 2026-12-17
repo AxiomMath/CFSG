@@ -21,18 +21,6 @@ section TorusCoords
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
 
-omit [IsAlgClosed L] [CharP L 2] in
-theorem rootChar_coordTuple {Δ : Finset (Fin τ.rank → ℤ)}
-    (hΔ : ∀ β ∈ Δ, IsRoot τ β) (c : (Fin τ.rank → ℤ) → Lˣ) (γ : Fin τ.rank → ℤ) :
-    rootChar (coordTuple Δ c) γ = ∏ β ∈ Δ, c β ^ corootPair β γ := by
-  unfold rootChar
-  simp only [coordTuple]
-  rw [prod_zpow_prod_comm Δ Finset.univ c (fun β i => corootPair β (Pi.single i 1)) γ]
-  refine Finset.prod_congr rfl fun β hβ => ?_
-  rw [CFSG.StandardType.LayerCycRoot.corootPair_eq_sum_single (hΔ β hβ) γ]
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-
 omit [CharP L 2] in
 theorem exists_pow_tuple_of_det_eq_four {ι : Type*} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℤ} (hdet : A.det = 4) (d : ι → Lˣ) :
@@ -126,8 +114,8 @@ theorem rootSL2_mem_rootSpan_of_mem {S : Set (Fin τ.rank → ℤ)} {β : Fin τ
     (hβ : IsRoot τ β) (h1 : β ∈ S) (h2 : -β ∈ S) (A : SL2 L) :
     rootSL2 τ L β A ∈ rootSpan τ L S := by
   have h : rootSL2 τ L β A ∈ (rootSL2 τ L β).range := ⟨A, rfl⟩
-  rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ] at h
-  exact sup_le (rootSubgroup_le_rootSpan h1) (rootSubgroup_le_rootSpan h2) h
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at h
+  exact sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem h1) (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem h2) h
 
 omit [IsAlgClosed L] [CharP L 2] in
 theorem rootDiagUnit_coordTuple_mem_rootSpan {Δ : Finset (Fin τ.rank → ℤ)}
@@ -152,7 +140,7 @@ theorem rootDiagUnit_coordTuple_mem_rootSpan {Δ : Finset (Fin τ.rank → ℤ)}
       have hnegβS : -β ∈ S := hneg β (Finset.mem_insert_self β s)
       have hsub' : ∀ γ ∈ s, γ ∈ S := fun γ hγ => hsub γ (Finset.mem_insert_of_mem hγ)
       have hneg' : ∀ γ ∈ s, -γ ∈ S := fun γ hγ => hneg γ (Finset.mem_insert_of_mem hγ)
-      rw [hcoord, rootDiagUnit_mul, ← rootSL2_HSL_eq (hΔ β (Finset.mem_insert_self β s))]
+      rw [hcoord, rootDiagUnit_mul, ← StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (hΔ β (Finset.mem_insert_self β s))]
       exact mul_mem
         (rootSL2_mem_rootSpan_of_mem (hΔ β (Finset.mem_insert_self β s)) hβS hnegβS
           (HSL (c β)))
@@ -195,10 +183,10 @@ theorem exists_rootDiagUnit_coordTuple_of_mem_rootSpan_torus
     obtain ⟨cc, rfl⟩ := hspan γ hγ
     rw [CFSG.LieType.Chevalley.rootChar_sum, CFSG.LieType.Chevalley.rootChar_sum]
     exact Finset.prod_congr rfl fun β hβ => by
-      rw [CFSG.LieType.Chevalley.rootChar_zsmul, CFSG.LieType.Chevalley.rootChar_zsmul, hrootc β hβ]
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hrootc β hβ]
   have hcharz : ∀ γ ∈ S, rootChar (l * (coordTuple Δ c)⁻¹) γ = 1 := by
     intro γ hγ
-    rw [CFSG.LieType.Chevalley.rootChar_mul_tuple, CFSG.LieType.Chevalley.rootChar_inv_apply,
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, HardMathSupport.C14Torus.rootChar_inv_left,
       hchar γ hγ, mul_inv_cancel]
   let z : ModGL τ L := rootDiagUnit τ (l * (coordTuple Δ c)⁻¹)
   have hzS : z ∈ rootSpan τ L S := by

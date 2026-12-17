@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25N5
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25N6
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -434,7 +435,7 @@ theorem a7_false_of_ff3 (h11 : A7C25_11) (hyp : Hyp25A7 Ω K K' W S R R' z t u�
   have hL : IsClassicalMemberU (.sl2 3 1) (crossIn K' a) ⟨z, hzA⟩ :=
     crossIn_isClassicalMember h.hz' (C25V.isUniqueInvolution_le_centralizer h.hz') hconj hzA hiso
   have hlt : Nat.card ↥(Subgroup.centralizer ({a} : Set G)) < Nat.card G :=
-    fs_card_centralizer_lt (exists_noncomm_of_swap h) ha1
+    card_centralizer_lt (exists_noncomm_of_swap h) ha1
   have hbelow : Q3.CIT3Below (Nat.card G) :=
     (citBelowT_three_iff (p := 3) (f := 1) (by norm_num) _).mp (h.hs.stand.below3 1 (by norm_num))
   obtain ⟨ht'a, hzX, a₀, b₀, T, hcases⟩ := typed3 hbelow h hF' hat hzA hL hlt

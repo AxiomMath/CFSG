@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Wreath
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -38,35 +40,10 @@ theorem commute_wreathW_of_commute {S : Type} [Group S] {z : Fin 3 → S} {t e :
       exact het
   exact Subgroup.mem_centralizer_singleton_iff.mp (this hw)
 
-theorem mem_sup_zpowers_of_commute {S : Type} [Group S] {W : Subgroup S} {e : S}
-    (hWe : ∀ w ∈ W, w * e = e * w) {x : S} (hx : x ∈ W ⊔ zpowers e) :
-    ∃ w ∈ W, ∃ k : ℤ, x = w * e ^ k := by
-  have hle : zpowers e ≤ normalizer (W : Set S) := by
-    refine zpowers_le.mpr ?_
-    rw [mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      have h3 : e * y * e⁻¹ = y := by rw [← hWe y hy]; group
-      rw [h3]; exact hy
-    · intro hy
-      have hy' := hWe (e * y * e⁻¹) hy
-      have h1 : e * y = e * (e * y * e⁻¹) := by
-        calc e * y = (e * y * e⁻¹) * e := by group
-          _ = e * (e * y * e⁻¹) := hy'
-      have h2 : y = e * y * e⁻¹ := mul_left_cancel h1
-      rw [h2]; exact hy
-  have hx' : x ∈ ((W : Set S) * (zpowers e : Set S)) := by
-    rw [← coe_mul_of_right_le_normalizer_left _ _ hle]
-    exact hx
-  obtain ⟨w, hw, b, hb, rfl⟩ := hx'
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
-  exact ⟨w, hw, k, rfl⟩
-
 theorem isPGroup_sup_zpowers {S : Type} [Group S] {W : Subgroup S} {e : S} (hW : IsPGroup 3 W)
     (he3 : e ^ 3 = 1) (hWe : ∀ w ∈ W, w * e = e * w) : IsPGroup 3 (W ⊔ zpowers e : Subgroup S) := by
   intro x
-  obtain ⟨w, hw, k, hx⟩ := mem_sup_zpowers_of_commute hWe x.2
+  obtain ⟨w, hw, k, hx⟩ := Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hWe x.2
   obtain ⟨n, hn⟩ := hW ⟨w, hw⟩
   refine ⟨n + 1, Subtype.ext ?_⟩
   have hwn : w ^ (3 ^ n) = 1 := by simpa using congrArg Subtype.val hn
@@ -89,7 +66,7 @@ theorem card_wreathW_eq_eighty_one {S : Type} [Group S] [Finite S] {z : Fin 3 �
   refine le_antisymm ?_ (le_card_wreathW hf)
   let f : ((Fin 3 → ZMod 3) × Fin 3) → wreathW z t := fun p =>
     ⟨vecElt z p.1 * t ^ (p.2 : ℕ),
-      (wreathW z t).mul_mem (mem_sup_left (vecElt_mem_baseA hf p.1))
+      (wreathW z t).mul_mem (Subgroup.mem_sup_left (vecElt_mem_baseA hf p.1))
         ((wreathW z t).pow_mem t_mem_wreathW _)⟩
   have hsurj : Function.Surjective f := by
     intro x
@@ -109,16 +86,9 @@ theorem three_dvd_of_pow_mem {S : Type} [Group S] {A : Subgroup S} {e : S} (he3 
     have : j % 3 = 1 ∨ j % 3 = 2 := by omega
     rcases this with h | h <;> simp [Int.mul_emod, h]
   have : e ^ (j * j) = e := by
-    rw [zpow_eq_zpow_mod_three_of_pow_three he3, hjj, zpow_one]
+    rw [zpow_emod_three he3, hjj, zpow_one]
   rw [← this, zpow_mul]
   exact A.zpow_mem hj j
-
-theorem zpow_eq_one_of_dvd_three {S : Type} [Group S] {e : S} (he3 : e ^ 3 = 1) {j : ℤ}
-    (hj : (3 : ℤ) ∣ j) : e ^ j = 1 := by
-  obtain ⟨l, rfl⟩ := hj
-  rw [zpow_mul]
-  have : e ^ (3 : ℤ) = 1 := by exact_mod_cast he3
-  rw [this, one_zpow]
 
 theorem wreath_prod_flip {S : Type} [Group S] {z : Fin 3 → S} {t e m : S}
     (hf : WreathFacts z t) (he3 : e ^ 3 = 1) (hec : ∀ i, z i * e = e * z i)
@@ -188,7 +158,7 @@ theorem wreath_prod_flip {S : Type} [Group S] {z : Fin 3 → S} {t e m : S}
     rw [this]
     exact (baseA z).mul_mem ((baseA z).inv_mem hclA) hc'aA
   have h3 := three_dvd_of_pow_mem he3 heA heA'
-  have h5 := zpow_eq_one_of_dvd_three he3 h3
+  have h5 := zpow_eq_one_of_cube he3 h3
   rw [h5, mul_one] at h2
   apply ha3
   have hc'v : c' = vecElt z ![2, 1, 1] := by
@@ -230,7 +200,7 @@ theorem wreath_prod_swap {S : Type} [Group S] {z : Fin 3 → S} {t e s : S}
     exact (baseA z).zpow_mem (z_mem_baseA 0) k
   have h3 := three_dvd_of_pow_mem he3 heA hel
   have h4 : z 0 ^ k = 1 := by
-    rw [← hl, ← zpow_mul, zpow_eq_one_of_dvd_three he3 h3]
+    rw [← hl, ← zpow_mul, zpow_eq_one_of_cube he3 h3]
   have h5 : (orderOf (z 0) : ℤ) ∣ k := orderOf_dvd_iff_zpow_eq_one.mpr h4
   rw [orderOf_z hf 0] at h5
   exact hk3 (by exact_mod_cast h5)
@@ -255,7 +225,7 @@ theorem listRow_of_wreath3_prod_gen {S : Type} [Group S] [Finite S] {z : Fin 3 �
   have hQp : IsPGroup 3 (W ⊔ zpowers e : Subgroup S) :=
     isPGroup_sup_zpowers (isPGroup_wreathW hf) he3 hWe
   obtain ⟨k5, hk5⟩ := IsPGroup.iff_card.mp hQp
-  have heQ : e ∈ W ⊔ zpowers e := mem_sup_right (mem_zpowers e)
+  have heQ : e ∈ W ⊔ zpowers e := Subgroup.mem_sup_right (mem_zpowers e)
   have hne : Nat.card (W ⊔ zpowers e : Subgroup S) ≠ 81 := by
     intro h81
     have : W = W ⊔ zpowers e := Subgroup.eq_of_le_of_card_ge hWQ (by rw [h81, hW])
@@ -282,7 +252,7 @@ theorem listRow_of_wreath3_prod_gen {S : Type} [Group S] [Finite S] {z : Fin 3 �
   have : IsMulCommutative (baseA z) := (isElemAbelian_baseA hf).1
   have hc3 : (vecElt z ![1, 1, 1]) ^ 3 = 1 := (isElemAbelian_baseA hf).2 _ (vecElt_mem_baseA hf _)
   refine listRow_of_sylow_center 5 (W ⊔ zpowers e) hQcard hS' fun u huQ huo hucent => ?_
-  obtain ⟨w, hwW, k, hu⟩ := mem_sup_zpowers_of_commute hWe huQ
+  obtain ⟨w, hwW, k, hu⟩ := Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hWe huQ
   have hwcent : ∀ q ∈ wreathW z t, q * w = w * q := by
     intro q hq
     have h1 := hucent q (hWQ hq)
@@ -301,7 +271,7 @@ theorem listRow_of_wreath3_prod_gen {S : Type} [Group S] [Finite S] {z : Fin 3 �
   have hnot : ¬ ((3 : ℤ) ∣ a ∧ (3 : ℤ) ∣ k) := by
     rintro ⟨ha3, hk3⟩
     have : u = 1 := by
-      rw [hu', zpow_eq_one_of_dvd_three hc3 ha3, zpow_eq_one_of_dvd_three he3 hk3, one_mul]
+      rw [hu', zpow_eq_one_of_cube hc3 ha3, zpow_eq_one_of_cube he3 hk3, one_mul]
     rw [this, orderOf_one] at huo
     omega
   obtain ⟨g, hcomm, hn⟩ := hw a k hnot
@@ -322,7 +292,7 @@ theorem listRow_of_wreath3_prod {S : Type} [Group S] [Finite S] {z : Fin 3 → S
   · have hk3 : ¬ (3 : ℤ) ∣ k := fun hk => hnot ⟨ha3, hk⟩
     have hc3 : (vecElt z ![1, 1, 1]) ^ 3 = 1 :=
       (isElemAbelian_baseA hf).2 _ (vecElt_mem_baseA hf _)
-    have hca : vecElt z ![1, 1, 1] ^ a = 1 := zpow_eq_one_of_dvd_three hc3 ha3
+    have hca : vecElt z ![1, 1, 1] ^ a = 1 := zpow_eq_one_of_cube hc3 ha3
     obtain ⟨hcomm, hn⟩ := wreath_prod_swap hf he3 hec heA hs k hk3
     refine ⟨s, ?_, ?_⟩
     · rw [hca, one_mul]; exact hcomm

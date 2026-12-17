@@ -2,8 +2,13 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42Disp
 public import CFSG.Sporadic.Schreier.TitsAutD
-public import Certificates.Certificate260140
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.SporSch.Tits.Central2263
+import Certificates.Kernel.SporSch.Tits.Disp260140
+import Certificates.Kernel.SporSch.Tits.Inv2266
+import Certificates.Kernel.Sporadic.Tits.Final2268
+public import Certificates.Data.SmithB42TitsDisp
 
 public section
 
@@ -18,10 +23,6 @@ namespace B42Tits
 
 open CFSG.Sporadic.Schreier.Tits CFSG.Certificates CFSG.Certificates.Native
   CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native B42Disp
-
-theorem titsDisp_check :
-    titsOrderCheck = true ∧ titsColourCheck = true ∧ titsColourACheck = true :=
-  Certificates.certificate260140
 
 theorem rep_titsPowArr {x : Array ℕ} {σ : Equiv.Perm (Fin 1755)} (hx : Rep 1755 x σ) (k : ℕ) :
     Rep 1755 (titsPowArr x k) (σ ^ k) := by
@@ -43,7 +44,7 @@ theorem rep_titsPowArr {x : Array ℕ} {σ : Equiv.Perm (Fin 1755)} (hx : Rep 17
 
 theorem titsOrder_facts :
     titsCt ^ 13 = 1 ∧ titsCt ≠ 1 ∧ titsCz ^ 13 = 1 ∧ titsCz ≠ 1 := by
-  have h := titsDisp_check.1
+  have h := CertificateChecks.KernelSporSch.TitsDisp.facts.1
   simp only [titsOrderCheck, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hl1, hl2⟩, hl3⟩, hi1⟩, hi2⟩, hi3⟩, hct1⟩, hct13⟩, hcz1⟩, hcz13⟩ := h
   have rct : Rep 1755 titsCtArr titsCt :=
@@ -69,11 +70,6 @@ theorem orderOf_titsCz :
     orderOf titsCz = 13 := by
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
   exact orderOf_eq_prime titsOrder_facts.2.2.1 titsOrder_facts.2.2.2
-
-theorem orderOf_two_zmod_thirteen : orderOf (2 : ZMod 13) = 12 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
 
 @[expose] noncomputable def titsInvPerm (i : ℕ) : Equiv.Perm (Fin 1755) :=
   wordIn 13 titsT (titsInvCert[i]!).2 * (if (titsInvCert[i]!).1 then titsZ else titsTInv) *
@@ -122,8 +118,8 @@ theorem exists_titsInvPerm_eq
     ∃ i < 143, titsInvPerm i = s := by
   have hsQ : s ∈ titsQS.originalSubgroup := by rw [titsQS_facts.2.2.1]; exact hs
   obtain ⟨a, ha, hp⟩ := all5_spec titsS_chainArrays (by norm_num : 0 < 4)
-    titsLocalChains_check.2.1 (by show (finList 1755 titsSBase).length = 5; simp [finList,
-      titsCentral_check.1]) titsClass_check.2 hsQ
+    CertificateChecks.KernelSpor.Tits2268.chains.2.1 (by show (finList 1755 titsSBase).length = 5; simp [finList,
+      CertificateChecks.KernelSporSch.TitsCentral.facts.1]) CertificateChecks.KernelSporSch.TitsInv.part2.2 hsQ
   rw [(eqA_iff (rep_compA ha ha) rep_idA).2 h2,
     (show eqA 1755 a (idA 1755) = false from Bool.eq_false_iff.2 fun e =>
       h1 (eq_of_eqA ha rep_idA e))] at hp
@@ -138,7 +134,7 @@ theorem exists_titsInvPerm_eq
 
 theorem titsInvColour_lt {i : ℕ} (hi : i < 143) :
     titsInvColour[i]! < 31 := by
-  have h := titsDisp_check.2.1
+  have h := CertificateChecks.KernelSporSch.TitsDisp.facts.2.1
   simp only [titsColourCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     decide_eq_true_eq] at h
   obtain ⟨⟨⟨-, hlen⟩, hall⟩, -⟩ := h
@@ -147,7 +143,7 @@ theorem titsInvColour_lt {i : ℕ} (hi : i < 143) :
 
 theorem titsInvColourA_lt {i : ℕ} (hi : i < 143) :
     titsInvColourA[i]! < 3 := by
-  have h := titsDisp_check.2.2
+  have h := CertificateChecks.KernelSporSch.TitsDisp.facts.2.2
   simp only [titsColourACheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     decide_eq_true_eq] at h
   obtain ⟨⟨hlen, hall⟩, -⟩ := h
@@ -159,7 +155,7 @@ theorem titsInvColour_ne
     (hj : j < 143) (hne : titsInvPerm i ≠ titsInvPerm j)
     (hc : titsInvPerm i * titsInvPerm j = titsInvPerm j * titsInvPerm i) :
     titsInvColour[i]! ≠ titsInvColour[j]! := by
-  have h := titsDisp_check.2.1
+  have h := CertificateChecks.KernelSporSch.TitsDisp.facts.2.1
   simp only [titsColourCheck, Bool.and_eq_true] at h
   have h2 := allLt_spec (allLt_spec h.2 hi) hj
   have hij : i ≠ j := fun e => hne (by rw [e])
@@ -178,7 +174,7 @@ theorem titsInvColourA_ne
     (hc : titsInvPerm i * titsInvPerm j = titsInvPerm j * titsInvPerm i)
     (hp : titsInvPerm i * titsInvPerm j = titsInvPerm k) (hcol : titsInvColourA[i]! =
       titsInvColourA[j]!) : (titsInvCert[k]!).1 = false := by
-  have h := titsDisp_check.2.2
+  have h := CertificateChecks.KernelSporSch.TitsDisp.facts.2.2
   simp only [titsColourACheck, Bool.and_eq_true] at h
   have h2 := allLt_spec (allLt_spec h.2 hi) hj
   have hij : i ≠ j := fun e => hne (by rw [e])

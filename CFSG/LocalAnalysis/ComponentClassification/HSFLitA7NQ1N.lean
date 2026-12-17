@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NData
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -117,9 +118,9 @@ theorem Q₁_eq (R : D.Rel) :
   have hmemEv : ∀ {x : X}, x ∈ I.E ⊔ zpowers D.v ↔ x ∈ I.E ∨ D.v⁻¹ * x ∈ I.E :=
     mem_sup_zpowers_iff hv1 D.v_sq_E
   have hw₁N : D.w₁ ∈ normalizer ((I.E ⊔ zpowers D.v : Subgroup X) : Set X) := by
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     rcases hmemEv.mp hx with h | h
-    · exact mem_sup_left ((mem_normalizer_iff.mp (hE D.w₁_mat) x).mp h)
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hE D.w₁_mat) x).mp h)
     · rw [hmemEv]; right
       have hwv : D.w₁ * D.v * D.w₁⁻¹ = (D.v * D.w₁ * D.v⁻¹ * D.w₁⁻¹)⁻¹ * D.v := by group
       have e1 : D.v⁻¹ * (D.w₁ * x * D.w₁⁻¹) =
@@ -130,7 +131,7 @@ theorem Q₁_eq (R : D.Rel) :
         simpa [mul_assoc] using this
       exact mul_mem h2 ((mem_normalizer_iff.mp (hE D.w₁_mat) _).mp h)
   have hw₁sq : D.w₁ ^ 2 ∈ I.E ⊔ zpowers D.v := by
-    rw [R.rel.sq1]; exact mem_sup_left (I.wV_mem _)
+    rw [R.rel.sq1]; exact Subgroup.mem_sup_left (I.wV_mem _)
   have hw₁Ev : D.w₁ ∉ I.E ⊔ zpowers D.v := by
     intro h
     rcases hmemEv.mp h with h' | h'
@@ -169,13 +170,13 @@ theorem Q₁_eq (R : D.Rel) :
     have hvw₂ : D.w₂ * D.v * D.w₂⁻¹ ∈ M := by
       have e1 : D.w₂ * D.v * D.w₂⁻¹ = (D.v * D.w₂ * D.v⁻¹ * D.w₂⁻¹)⁻¹ * D.v := by group
       rw [e1, D.v_w₂, I.wV_inv]
-      exact mul_mem (mem_sup_left (mem_sup_left (I.wV_mem _)))
-        (mem_sup_left (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (I.wV_mem _)))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
     have hw₁w₂ : D.w₂ * D.w₁ * D.w₂⁻¹ ∈ M := by
       have e1 : D.w₂ * D.w₁ * D.w₂⁻¹ = (D.w₁ * D.w₂ * D.w₁⁻¹ * D.w₂⁻¹)⁻¹ * D.w₁ := by group
       rw [e1, R.rel.comm, I.wV_inv]
-      exact mul_mem (mem_sup_left (mem_sup_left (I.wV_mem _))) (mem_sup_right (mem_zpowers _))
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+      exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (I.wV_mem _))) (Subgroup.mem_sup_right (mem_zpowers _))
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨c, a, e, he, rfl⟩ := hMmat x hx
     have e1 : D.w₂ * (D.v ^ (c : ℕ) * D.w₁ ^ (a : ℕ) * e) * D.w₂⁻¹ =
         (D.w₂ * D.v * D.w₂⁻¹) ^ (c : ℕ) * (D.w₂ * D.w₁ * D.w₂⁻¹) ^ (a : ℕ) *
@@ -183,9 +184,9 @@ theorem Q₁_eq (R : D.Rel) :
       rw [conj_pow, conj_pow]; group
     rw [e1]
     exact mul_mem (mul_mem (pow_mem hvw₂ _) (pow_mem hw₁w₂ _))
-      (mem_sup_left (mem_sup_left ((mem_normalizer_iff.mp hw₂E e).mp he)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_left ((mem_normalizer_iff.mp hw₂E e).mp he)))
   have hw₂sq : D.w₂ ^ 2 ∈ M := by
-    rw [R.rel.sq2]; exact mem_sup_left (mem_sup_left (I.wV_mem _))
+    rw [R.rel.sq2]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (I.wV_mem _))
   have hw₂M : D.w₂ ∉ M := by
     intro h
     obtain ⟨c, a, e, he, he'⟩ := hMmat _ h

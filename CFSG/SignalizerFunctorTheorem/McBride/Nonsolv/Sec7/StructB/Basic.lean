@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.RegFam.Fixed
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L62b
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.Lines
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,18 +17,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem exists_pow_mul_eq_mul_pow {X A : Subgroup G} (hAX : A ≤ Subgroup.normalizer (X : Set G))
-    {h a : G} (hh : h ∈ X) (ha : a ∈ A) (k : ℕ) : ∃ h' ∈ X, (h * a) ^ k = h' * a ^ k := by
-  induction k with
-  | zero => exact ⟨1, one_mem X, by simp⟩
-  | succ k ih =>
-    obtain ⟨h', hh', hk⟩ := ih
-    have hconj : a ^ k * h * (a ^ k)⁻¹ ∈ X :=
-      (Subgroup.mem_normalizer_iff.mp (hAX (pow_mem ha k)) h).mp hh
-    refine ⟨h' * (a ^ k * h * (a ^ k)⁻¹), mul_mem hh' hconj, ?_⟩
-    rw [pow_succ, hk, pow_succ]
-    group
-
 theorem le_of_le_sup_of_coprime {p : ℕ} {X A L : Subgroup G} (hA : IsElemAbelian p A)
     (hAX : A ≤ Subgroup.normalizer (X : Set G)) (hL : L ≤ X ⊔ A)
     (hcop : Nat.Coprime p (Nat.card L)) : L ≤ X := by
@@ -37,7 +26,7 @@ theorem le_of_le_sup_of_coprime {p : ℕ} {X A L : Subgroup G} (hA : IsElemAbeli
   obtain ⟨h, hh, a, ha, rfl⟩ := hx'
   have hn : Nat.Coprime p (orderOf (h * a)) :=
     hcop.coprime_dvd_right (Subgroup.orderOf_dvd_natCard L hx)
-  obtain ⟨h', hh', hk⟩ := exists_pow_mul_eq_mul_pow hAX hh ha (orderOf (h * a))
+  obtain ⟨h', hh', hk⟩ := pow_mul_mem_mul_pow hAX hh ha (orderOf (h * a))
   rw [pow_orderOf_eq_one] at hk
   have han : a ^ orderOf (h * a) ∈ X := by
     rw [eq_inv_of_mul_eq_one_right hk.symm]

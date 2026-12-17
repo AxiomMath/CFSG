@@ -26,12 +26,9 @@ theorem barMk_surjective : Function.Surjective (barMk Y) := QuotientGroup.mk'_su
 omit [Finite Y] in
 theorem ker_barMk : (barMk Y).ker = pPrimeCore 2 Y := QuotientGroup.ker_mk' _
 
-theorem odd_card_pPrimeCore (X : Type*) [Group X] [Finite X] : Odd (Nat.card (pPrimeCore 2 X)) :=
-  Nat.coprime_two_left.mp pPrimeCore_coprime_card
-
 theorem odd_card_ker_barMk : Odd (Nat.card (barMk Y).ker) := by
   rw [ker_barMk]
-  exact odd_card_pPrimeCore Y
+  exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore Y
 
 theorem orderOf_barMk {s : Y} (hs : orderOf s = 2) : orderOf (barMk Y s) = 2 := by
   have h2 : s ^ 2 = 1 := by
@@ -44,11 +41,11 @@ theorem orderOf_barMk {s : Y} (hs : orderOf s = 2) : orderOf (barMk Y s) = 2 := 
   have hmem : s ∈ pPrimeCore 2 Y := (QuotientGroup.eq_one_iff s).mp h1
   have hdvd := Subgroup.orderOf_dvd_natCard _ hmem
   rw [hs] at hdvd
-  exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore Y)) (even_iff_two_dvd.mpr hdvd)
+  exact (Nat.not_even_iff_odd.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore Y)) (even_iff_two_dvd.mpr hdvd)
 
 theorem oddCore_barQ : CFSG.Open.componentClassificationOddCore (barQ Y) = ⊥ := by
   rw [← CatalogueBAlternating.primeCore_two_eq_oddCore]
-  exact pPrimeCore_quotient_eq_bot Y
+  exact Uniqueness.pPrimeCore_quotient_pPrimeCore Y
 
 theorem layer_subgroup_eq_layer {H : Type*} [Group H] : Layer.subgroup H = CFSG.layer H :=
   (CFSG.layer_eq_componentClassification H).symm
@@ -192,3 +189,28 @@ theorem pumpup_structure {s : Y} (hs : orderOf s = 2) {Λ J : Subgroup Y}
     (hKT.trans hTc)
 
 end CFSG.GH74.GLS.TwoThin
+
+end
+
+namespace CFSG.GH74.Generic.S45
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem diag_isPCompIn {V B : Subgroup G} (hBV : B ≤ V) (hsub : (B.subgroupOf V).IsSubnormal)
+    (hq : IsQuasisimple ↥B) : IsPCompIn 2 V B := by
+  have hcomp : IsComponent (B.subgroupOf V) :=
+    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hBV).symm hq, hsub⟩
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hCO : Group.IsSolvable (pPrimeCore 2 ↥V) := by
+    apply CFSG.FeitThompson.isSolvable_of_odd_natCard _
+    have := pPrimeCore_coprime_card (p := 2) (G := ↥V)
+    exact (Nat.coprime_two_left.1 this)
+  exact ⟨hBV, isPComponent_of_isComponent_of_not_le 2 hcomp
+    (not_le_of_isComponent_of_isSolvable hcomp hCO)⟩
+
+end CFSG.GH74.Generic.S45

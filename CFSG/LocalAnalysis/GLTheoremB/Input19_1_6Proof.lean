@@ -36,7 +36,7 @@ theorem input19_1_6_proved : Input19_1_6 := by
   have hHcat : CFSG.SectionRank.IsKGroupCat ↥H :=
     CFSG.ComponentClassification.UnbalancingLocal.kGroupOver_of_kProper
       (fun e h => CFSG.SectionRank.catalog_of_mulEquiv e h)
-      (fun S _ _ _ hcomm => CFSG.ComponentClassification.UnbalancingLocal.catalog_of_abelian_simple
+      (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative
         S hcomm) hKcat H hH
   have hKH : GLAPPrimeCoreOf p H ≤ H := Subgroup.map_subtype_le _
   have hKcat' : CFSG.SectionRank.IsKGroupCat ↥(GLAPPrimeCoreOf p H) :=
@@ -53,7 +53,7 @@ theorem input19_1_6_proved : Input19_1_6 := by
     refine (Nat.Prime.coprime_iff_not_dvd hp).2 fun h => hpK (h.trans ?_)
     exact (Subgroup.card_subgroup_dvd_card J).trans (Subgroup.card_quotient_dvd_card _)
   exact CFSG.SignalizerFunctorTheorem.CatalogBridge.catalog_pSubgroupsCyclic
-    CFSG.RankThree.PartOne.SPOR.sporadicHS_outer_le_two
+    CFSG.RankThree.PartOne.SPOR.card_outer_HS_le_two
     CFSG.RankThree.PartOne.SPOR.sporadicOuterOrderLeTwoSimple_holds hp hsimple hnonab hJcat
     hcop P hP
 

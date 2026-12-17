@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T6Fields
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -216,7 +217,7 @@ theorem s6Core_of_parts {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p)
         show Nat.card ↥(R₂ N p ⊔ N.X₁) = p ^ (3 * m + 3 * n)
         rw [hPcard, hm, hn, ← pow_mul, ← pow_mul, ← pow_add]; ring_nf)
       P_card := hPcard
-      P_normH := fun x hx => t6_norm_sup (hHR x hx) (hHX₁ x hx)
+      P_normH := fun x hx => keyRR_fwd (hHR x hx) (hHX₁ x hx)
       X₂_central := by
         intro x hx
         refine t6_comm_sup (fun r hr => ?_) (fun w hw => ?_)
@@ -230,10 +231,10 @@ theorem s6Core_of_parts {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p)
       P₀_pGroup := hP₀p
       F_normB := fun f hf => by
         apply Subgroup.mem_normalizer_fintype
-        exact t6_norm_sup (hFH f hf) (t6_norm_sup (hFR f hf) (hFX₁ f hf))
+        exact keyRR_fwd (hFH f hf) (keyRR_fwd (hFR f hf) (hFX₁ f hf))
       P₀_normP := fun f hf => by
         apply Subgroup.mem_normalizer_fintype
-        exact t6_norm_sup (hFR f (hP₀F hf)) (hFX₁ f (hP₀F hf))
+        exact keyRR_fwd (hFR f (hP₀F hf)) (hFX₁ f (hP₀F hf))
       Sylow_PP₀ := hSyl }
 
 end CFSG.GH74.GLS.Stage4.Rest.T6

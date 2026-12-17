@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTwinOutL4
 public import CFSG.ClassicalInvolution.AschTight.S19KUniStd
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 

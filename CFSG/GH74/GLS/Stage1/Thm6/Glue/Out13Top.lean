@@ -8,6 +8,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Main
 public import CFSG.GH74.GLS.Stage1.Thm6.Adapters13
 public import CFSG.GH74.GLS.Bg.TwoGroups.Bridge13
 public import CFSG.GH74.GLS.Bg.Local.Prop1620
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,7 +64,7 @@ theorem out13_of_std_L2 (hIVK : IVKL2Facts) (hStd : Stage12.Std G) (h3 : pRank 2
   have hle : pRank 2 ↥(Cx x) ≤ 3 := (pRank_Cx_le x).trans h3.le
   have hnorm : Kb.Normal := normal_of_hasL2Model hle hc hm
   have hm' : IsL2Model ↥Kb := isL2Model_of_hasL2Model hm
-  obtain ⟨hx1, hx2⟩ := orderOf_two_aux hx
+  obtain ⟨hx1, hx2⟩ := burnsideF4h_tits_of_orderOf_two hx
   have h3C : 3 ≤ pRank 2 ↥(Cx x) := three_le_pRank_C hIVK.gen hIVK.h12c hx2 hx1 hm'
   have c : Conf12B G x Kb :=
     ⟨hStd.kps.1, hStd.kps.2.1, hx, hc, hnorm, le_antisymm hle h3C⟩
@@ -76,7 +77,7 @@ theorem out13_of_std_A7 (hIVK : IVKA7Facts) (hStd : Stage12.Std G) (h3 : pRank 2
     ∃ (x' : G) (T V S : Subgroup G) (a b y : G), Sec13.Out13 G x' T V S a b y := by
   have hle : pRank 2 ↥(Cx x) ≤ 3 := (pRank_Cx_le x).trans h3.le
   have hnorm : Kb.Normal := normal_of_isA7Model hle hc hm
-  obtain ⟨hx1, hx2⟩ := orderOf_two_aux hx
+  obtain ⟨hx1, hx2⟩ := burnsideF4h_tits_of_orderOf_two hx
   have h3C : 3 ≤ pRank 2 ↥(Cx x) := three_le_pRank_C_A7 hIVK hx2 hx1 hm
   have c : Conf12B G x Kb := ⟨hStd.kps.1, hStd.kps.2.1, hx, hc, hnorm, le_antisymm hle h3C⟩
   exact out13_of_conf12B_A7 hIVK c hm hIV3 h13 (hnonab_of_std hStd)

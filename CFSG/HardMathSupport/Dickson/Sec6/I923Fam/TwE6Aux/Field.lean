@@ -4,6 +4,11 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeTwField
 public import CFSG.RankThree.Chevalley.ExceptionalModelOrderThree
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.LieArith
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Transport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,20 +19,11 @@ open CFSG CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevall
   CFSG.LieType.SeitzGeneration CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Timmesfeld.CrossChar
 
-theorem mulAut_zpow_apply_of_fixed {P : Type} [Group P] {β : MulAut P} {x : P} (h : β x = x)
-    (k : ℤ) : (β ^ k) x = x := by
-  have hn : ∀ n : ℕ, (β ^ n) x = x := mulAut_pow_apply_of_fixed h
-  rcases Int.eq_nat_or_neg k with ⟨n, rfl | rfl⟩
-  · rw [zpow_natCast]
-    exact hn n
-  · rw [zpow_neg, zpow_natCast]
-    exact (MulEquiv.symm_apply_eq _).2 (hn n).symm
-
 theorem fixSubgroup_le_of_mem_zpowers {P : Type} [Group P] {β β' : MulAut P}
     (h : β' ∈ Subgroup.zpowers β) : fixSubgroup β ≤ fixSubgroup β' := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 h
   intro x hx
-  exact mulAut_zpow_apply_of_fixed hx k
+  exact zpow_fix_of hx k
 
 theorem fixSubgroup_eq_of_zpowers_eq {P : Type} [Group P] {β β' : MulAut P}
     (h : Subgroup.zpowers β = Subgroup.zpowers β') : fixSubgroup β = fixSubgroup β' :=
@@ -64,20 +60,20 @@ theorem noL2Layer_fieldActor_twE6 (hO : ComponentClassification.CatLeaf.LieOrder
   obtain ⟨T, hTdef⟩ : ∃ T, fr ^ d = T := ⟨_, rfl⟩
   have hT : ∀ c, T c = c ^ ℓ ^ d := fun c => by
     rw [← hTdef]
-    exact ringAut_pow_apply_of_frobenius hfr d c
+    exact pow_apply_eq_pow_of_frobenius hfr d c
   have hT6 : T ^ (2 * 3) = 1 := by
     rw [← hTdef, ← pow_mul, show d * (2 * 3) = orderOf fr by rw [hord]; ring,
       pow_orderOf_eq_one]
   obtain ⟨ε, hεdef⟩ : ∃ ε, T ^ (3 + 1) = ε := ⟨_, rfl⟩
   have hε : ∀ c, ε c = c ^ ℓ ^ (d * (3 + 1)) := fun c => by
     rw [← hεdef, ← hTdef, ← pow_mul]
-    exact ringAut_pow_apply_of_frobenius hfr _ c
+    exact pow_apply_eq_pow_of_frobenius hfr _ c
   have hε3 : ε ^ 3 = 1 := by
     rw [← hεdef, ← pow_mul, show (3 + 1) * 3 = 2 * 3 * 2 by norm_num, pow_mul, hT6, one_pow]
   obtain ⟨κ, hκdef⟩ : ∃ κ, T ^ 2 = κ := ⟨_, rfl⟩
   have hκ : ∀ c, κ c = c ^ ℓ ^ (2 * d) := fun c => by
     rw [← hκdef, ← hTdef, ← pow_mul, mul_comm]
-    exact ringAut_pow_apply_of_frobenius hfr _ c
+    exact pow_apply_eq_pow_of_frobenius hfr _ c
   have hσ₀ : ∀ c, (fixSubfieldRestrict T κ c : K) = (c : K) ^ ℓ ^ d := fun c => by
     rw [coe_fixSubfieldRestrict, hT]
   obtain ⟨-, hkcard, hJC, hδord, hderived, hsimple, hnc, -⟩ :=
@@ -90,8 +86,8 @@ theorem noL2Layer_fieldActor_twE6 (hO : ComponentClassification.CatLeaf.LieOrder
   have hεo : orderOf ε = 3 := orderOf_eq_prime hε3 hεne
   have hz : Subgroup.zpowers ε = Subgroup.zpowers η := by
     refine le_antisymm (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
-    · exact mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num) hη hε3
-    · exact mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num) hεo
+    · exact mem_zpowers_of_pow_eq_one (by norm_num) hη hε3
+    · exact mem_zpowers_of_pow_eq_one (by norm_num) hεo
         (by rw [← hη]; exact pow_orderOf_eq_one _)
   have hzA : Subgroup.zpowers (fieldActor (t := TwistTag.E6) σ ε) =
       Subgroup.zpowers (fieldActor (t := TwistTag.E6) σ η) := by
@@ -133,7 +129,7 @@ theorem noL2Layer_fieldActor_twE6 (hO : ComponentClassification.CatLeaf.LieOrder
     chevalleyExceptionalModel_twistedE6_of_equiv hℓ hd hcardk σ₀ hσ₀' (e1.trans eJ)
   have hX : LieModel ↥(J.subgroupOf C) .twistedE6 0 ℓ d :=
     Or.inr (Or.inl ⟨rfl, by decide, hM⟩)
-  have hZ : Subgroup.center ↥(J.subgroupOf C) = ⊥ := center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center ↥(J.subgroupOf C) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   exact noL2_of_simple_commutator_fixed (fieldActor (t := TwistTag.E6) σ η) (J.subgroupOf C) hSD
     hs hnab fun r hr => not_typeL2_of_lieModel hO hX.admissible hX (by decide) (by decide) hZ hr
 
@@ -183,7 +179,7 @@ theorem commutator_twistedE6RootGroup {P : Type} [Group P] {p f : ℕ}
   have : Nontrivial ↥(twistedE6RootGroup K σ) := e.toEquiv.nontrivial
   have hZ : Subgroup.center ↥(twistedE6RootGroup K σ) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  exact (isQuasisimple_of_simple (exists_noncomm_of_center_bot hZ)).1
+  exact (Solomon.Coordinator.b3Lie_isQuasisimple_of_simple (exists_ne_comm_of_center_eq_bot hZ)).1
 
 end Perfect
 

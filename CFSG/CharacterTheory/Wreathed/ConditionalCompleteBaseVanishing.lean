@@ -12,31 +12,6 @@ namespace CFSG.Wreathed.ConditionalCompleteBase
 
 open CFSG.Wreathed.ConditionalGeneralBase
 
-theorem base_column_orbit_invariant {m : ℕ} {β : Type*} (c : ZMod m → ZMod m → β)
-    (hsym : ∀ i j, c i j = c j i ∧ c i j = c j (-i - j)) {I J : ZMod m × ZMod m}
-    (hJ : J ∈ MulAction.orbit (dualGroup m) I) : c J.1 J.2 = c I.1 I.2 := by
-  have hswap : ∀ K : ZMod m × ZMod m, c (dualSwap m K).1 (dualSwap m K).2 = c K.1 K.2 :=
-    fun K => (hsym K.1 K.2).1.symm
-  have hrot : ∀ K : ZMod m × ZMod m, c (dualRotation m K).1 (dualRotation m K).2 = c K.1 K.2 :=
-    fun K => (hsym K.1 K.2).2.symm
-  have key : ∀ g ∈ dualGroup m, ∀ K : ZMod m × ZMod m, c (g K).1 (g K).2 = c K.1 K.2 := by
-    intro g hg
-    induction hg using Subgroup.closure_induction'' with
-    | mem x hx =>
-      rcases hx with rfl | rfl
-      · exact hswap
-      · exact hrot
-    | inv_mem x hx =>
-      rcases hx with rfl | rfl
-      · rw [dualSwap_inv]
-        exact hswap
-      · intro K
-        rw [dualRotation_inv, Equiv.Perm.mul_apply, hrot, hrot]
-    | one => exact fun K => rfl
-    | mul x y _ _ hx hy => exact fun K => by rw [Equiv.Perm.mul_apply, hx, hy]
-  obtain ⟨g, rfl⟩ := hJ
-  exact key g.1 g.2 I
-
 theorem neg_natCast_sub_self {m M : ℕ} (hm : m = 2 * M) : -(M : ZMod m) - M = 0 := by
   have h : ((2 * M : ℕ) : ZMod m) = 0 := by
     rw [← hm]

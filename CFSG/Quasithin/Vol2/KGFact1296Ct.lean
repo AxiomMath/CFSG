@@ -19,7 +19,6 @@ public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -31,11 +30,9 @@ public import CFSG.Quasithin.Background.A3Structure36BStarBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B5FinOut
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -46,7 +43,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Statements
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma6One
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -79,7 +78,7 @@ theorem vecMul_transvection {i j : Fin n} (hij : i ≠ j) (f : Fin n → ZMod 2)
 theorem eq_single_of_ne_zero {v : Fin n → ZMod 2} {k : Fin n} (hv : v ≠ 0)
     (h : ∀ j, j ≠ k → v j = 0) : v = Pi.single k 1 := by
   have hk : v k = 1 := by
-    rcases zmod_two_cases (v k) with h0 | h1
+    rcases zmod2_cases (v k) with h0 | h1
     · exfalso
       apply hv
       funext j
@@ -155,7 +154,7 @@ theorem mem_Ct_iff {x : SL₅} :
     have hl : ((x : M₅) *ᵥ Pi.single 0 1) 0 = (Pi.single 4 1 ᵥ* (x : M₅)) 4 := by
       rw [hcol 0, Pi.single_eq_same, one_mul]
     have h1' : ((x : M₅) *ᵥ Pi.single 0 1) 0 = 1 := by
-      rcases zmod_two_cases (((x : M₅) *ᵥ Pi.single 0 1) 0) with h0 | h0
+      rcases zmod2_cases (((x : M₅) *ᵥ Pi.single 0 1) 0) with h0 | h0
       · exfalso
         have hz : (x : M₅) *ᵥ Pi.single 0 1 = 0 := funext fun i => by
           rw [hcol i, ← hl, h0, mul_zero, Pi.zero_apply]
@@ -400,7 +399,7 @@ theorem not_graph_Pone_le_normalizer_Ct :
       Subgroup.normalizer (Ct : Set SL₅) := by
   intro h
   apply not_Pone_le_normalizer_Ct
-  have := map_le_normalizer_map (BinaryParabolic.graphAut 5) h
+  have := map_le_normalizer_map_of_le (BinaryParabolic.graphAut 5) h
   rwa [map_graphAut_map_graphAut, map_graphAut_Ct] at this
 
 end CFSG.Quasithin.H13.KG1296

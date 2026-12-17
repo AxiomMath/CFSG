@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.HardMathSupport.Curtis.Proving.PerfectTwoThree
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -25,7 +26,7 @@ theorem perfect_eq_bot_of_card_dvd_two_pow_mul_nine {G : Type*} [Group G] [Finit
   have hperf : ⁅(⊤ : Subgroup V), (⊤ : Subgroup V)⁆ = ⊤ := by
     apply Subgroup.map_injective (f := V.subtype) Subtype.val_injective
     rw [Subgroup.map_commutator, hmap, hV]
-  have htop := eq_bot_of_perfect_solvable (K := V) ⊤ hperf
+  have htop := eq_bot_of_perfect (K := V) ⊤ hperf
   rw [Subgroup.eq_bot_iff_forall]
   intro x hx
   have hx' : (⟨x, hx⟩ : V) ∈ (⊤ : Subgroup V) := Subgroup.mem_top _

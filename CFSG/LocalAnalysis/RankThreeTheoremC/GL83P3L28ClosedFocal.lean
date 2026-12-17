@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L28ClosedAct
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L28ClosedNorm
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -29,13 +35,6 @@ theorem commutator_le_ker {G A : Type*} [Group G] [CommGroup A] (f : G →* A) :
 
 variable {Y : Type} [Group Y] [Finite Y] {P : Subgroup Y} {x k : Y} {K₁ K₂ Q : Subgroup Y}
   {a b t : Y}
-
-omit [Finite Y] in
-theorem map_conj_one (K : Subgroup Y) : K.map (MulAut.conj (1 : Y)).toMonoidHom = K := by
-  have : (MulAut.conj (1 : Y)).toMonoidHom = MonoidHom.id Y := by
-    ext z
-    simp
-  rw [this, Subgroup.map_id]
 
 namespace SwapData
 
@@ -163,7 +162,7 @@ theorem false_of_swap (hd : ClosedData P x k) (hN : KFactOutThreeNilpotent) : Fa
   have h2 : K₂.map (MulAut.conj t⁻¹).toMonoidHom = K₁ := by
     rw [← sd.t_swap, ← CFSG.RankThreeEvenClassification.Helpers.subgroup_map_conj_mul,
       inv_mul_cancel]
-    exact map_conj_one K₁
+    exact conj_map_one K₁
   have ht : ∀ y : Y, y ∉ D → t⁻¹ * y ∈ D := by
     intro y hy
     have hy' : K₁.map (MulAut.conj y).toMonoidHom ≠ K₁ := fun h =>
@@ -186,8 +185,8 @@ theorem false_of_swap (hd : ClosedData P x k) (hN : KFactOutThreeNilpotent) : Fa
   have hofQ : ∀ (y : Y) (hyQ : y ∈ Q) (hyD : y ∈ D), Group.Abelianization.of (⟨y, hyD⟩ : D) = 1 := by
     intro y hyQ hyD
     rw [sd.q.Q_eq] at hyQ
-    obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := mem_sup_prod (GL83P3L28Aux.le_normalizer_of_comm
-      (zpowers_comm hab)) hyQ
+    obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := mem_sup_prod (q_normalizes_of_comm
+      (zpowers_commute hab)) hyQ
     have h1K : y₁ ∈ K₁ := (zpowers_le.mpr sd.q.a_mem.2) hy₁
     have h2K : y₂ ∈ K₂ := (zpowers_le.mpr sd.q.b_mem.2) hy₂
     have : (⟨y₁ * y₂, hyD⟩ : D) = ⟨y₁, hK₁D h1K⟩ * ⟨y₂, hK₂D h2K⟩ := Subtype.ext rfl
@@ -251,7 +250,7 @@ theorem false_of_swap (hd : ClosedData P x k) (hN : KFactOutThreeNilpotent) : Fa
   have hne2 : Nat.card K₂ ≠ 0 := Nat.card_pos.ne'
   have h5 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three
     (Nat.mul_ne_zero hne1 hne2)).mp hdvd
-  rw [Nat.factorization_mul hne1 hne2, Finsupp.add_apply, hf1, hf2] at h5
+  rw [Nat.factorization_mul hne1 hne2, add_apply, hf1, hf2] at h5
   omega
 
 end SwapData

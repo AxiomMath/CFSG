@@ -11,6 +11,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecD211F
 public import CFSG.LocalAnalysis.WeakClosure81.InFSqPrimeTwoGroup
 public import CFSG.Quasithin.Background.HL3WrNPrime
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.J2Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -128,7 +130,7 @@ theorem mem_pCoreOf_of_mem_centralizer_barSub {D : Data G}
     obtain ⟨e⟩ := isSpor_barSub_of_J2 h c hJ2 hL1
     have : IsSimpleGroup ↥(barSub V₀ V hV L) :=
       (MulEquiv.isSimpleGroup_congr e).mpr CFSG.Sporadic.J2.isSimpleGroup_J2
-    refine CFSG.Quasithin.H13.FiveNorm.center_eq_bot_of_card_not_prime ?_
+    refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_
     rw [(Nat.card_congr e.toEquiv).trans CFSG.Sporadic.J2.card_J2]
     norm_num
   have hφy_center : φ ⟨y, hyL⟩ ∈ Subgroup.center ↥(barSub V₀ V hV L) := by
@@ -305,7 +307,7 @@ theorem exists_index_barSub_pow_two {D : Data G} {V₀ V L : Subgroup G} (h : Hy
   set H : Subgroup (MulAut (Vtil V₀ V hV)) := barSub V₀ V hV (L ⊔ D.T) with hH
   have hHsup : H = K ⊔ S := by
     rw [hH, hK, hS]
-    exact s16c7_barSub_sup V₀ V hV hLstab hTstab
+    exact s16h_uelem_barSub_sup V₀ V hV hLstab hTstab
   have hKH : K ≤ H := by rw [hHsup]; exact le_sup_left
   have hKMbar : K ≤ Mbar D.M V₀ V hV := barSub_mono V₀ V hV hLM
   have hSMbar : S ≤ Mbar D.M V₀ V hV := barSub_mono V₀ V hV hTM
@@ -367,7 +369,7 @@ theorem exists_five_barSub_centralizing_center
   set Y : Subgroup (MulAut (Vtil V₀ V hV)) := barSub V₀ V hV (L ⊔ D.T) with hY
   have hYsup : Y = K ⊔ S := by
     rw [hY, hK, hS]
-    exact s16c7_barSub_sup V₀ V hV hLstab hTstab
+    exact s16h_uelem_barSub_sup V₀ V hV hLstab hTstab
   have hKH : K ≤ Y := by rw [hYsup]; exact le_sup_left
   have hSY : S ≤ Y := by rw [hYsup]; exact le_sup_right
   have hKMbar : K ≤ Mbar D.M V₀ V hV := barSub_mono V₀ V hV hLM
@@ -604,7 +606,7 @@ theorem seventeen_twentyfive
     have hnt : ¬ F08.Thin8 L := by
       intro ht
       have hm3' : Open.pRank 3 L = 2 := by
-        rw [← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+        rw [← SectionRank.pRank_coe_eq_openPRank]
         exact hm3
       have h3 : Open.pRank 3 L ≤ 1 := ht 3 Nat.prime_three (by norm_num)
       rw [hm3'] at h3
@@ -618,7 +620,7 @@ theorem seventeen_twentyfive
       le_antisymm
         (uc22p22v_conjClosure_le ((Subgroup.normal_subgroupOf_iff_le_normalizer
           c.mem_calC.1.le).1 hN) le_rfl)
-        (TwelveTwentyThree.le_conjClosure D.M L)
+        (InS3.Campbell340.le_conjClosure_self D.M L)
     by_cases hV0 : V₀ = ⊥
     · subst hV0
       have hb : bBar (UC22.conjClosure D.M L) D.M ⊥ V c.hyp125.isElemAbelian ≤ 3 := by

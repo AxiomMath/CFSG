@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.GH74.GLS.Stage1.Thm4.L97a
 public import CFSG.GroupTheory.PCore.PrimeCoreImages
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -33,23 +34,10 @@ section Embed
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_centralizer {t c x : G} (hx : x ∈ centralizer ({t} : Set G)) :
-    c * x * c⁻¹ ∈ centralizer ({c * t * c⁻¹} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  calc c * x * c⁻¹ * (c * t * c⁻¹) = c * (x * t) * c⁻¹ := by group
-    _ = c * (t * x) * c⁻¹ := by rw [hx]
-    _ = c * t * c⁻¹ * (c * x * c⁻¹) := by group
-
 theorem oddCore_conj_mem {z g y : G} (hg : g ∈ centralizer ({z} : Set G)) (hy : y ∈ OddCore z) :
     g * y * g⁻¹ ∈ OddCore z := by
   obtain ⟨m, hm, rfl⟩ := hy
   exact ⟨⟨g, hg⟩ * m * ⟨g, hg⟩⁻¹, (pPrimeCore_normal (G := ↥(Cen z))).conj_mem m hm ⟨g, hg⟩, rfl⟩
-
-theorem oddCore_odd_card [Finite G] (z : G) : Odd (Nat.card ↥(OddCore z)) := by
-  have h : Nat.card ↥(OddCore z) = Nat.card ↥(pPrimeCore 2 ↥(Cen z)) :=
-    Subgroup.card_map_of_injective (Cen z).subtype_injective
-  rw [h, ← Nat.coprime_two_left]
-  exact pPrimeCore_coprime_card
 
 @[expose] def oddPart (c z : G) (H : Subgroup G) : Subgroup G :=
   H ⊓ (OddCore z).comap (MulAut.conj c).toMonoidHom
@@ -60,7 +48,7 @@ theorem oddPart_norm {t c z : G} (hc : c * t * c⁻¹ = z) {H : Subgroup G}
   intro h hh y hy
   refine ⟨H.mul_mem (H.mul_mem hh hy.1) (H.inv_mem hh), ?_⟩
   have h1 : c * h * c⁻¹ ∈ centralizer ({z} : Set G) := by
-    have := conj_mem_centralizer (c := c) (hH hh)
+    have := EvenSporadicStandard.HNRecog.Harada.conj_mem_centralizer (r := c) (hH hh)
     rwa [hc] at this
   have hy2 : c * y * c⁻¹ ∈ OddCore z := hy.2
   have h2 := oddCore_conj_mem h1 hy2
@@ -76,12 +64,12 @@ theorem oddPart_odd [Finite G] (c z : G) (H : Subgroup G) : Odd (Nat.card ↥(od
       Nat.card ↥(oddPart c z H) := Subgroup.card_map_of_injective (MulAut.conj c).injective
   have h8 := Subgroup.card_dvd_of_le hle
   rw [h7] at h8
-  exact (oddCore_odd_card z).of_dvd_nat h8
+  exact (Final.Thm6.L2012.odd_card_OddCore z).of_dvd_nat h8
 
 @[expose] def conjCen {t c : G} (z : G) (hc : c * t * c⁻¹ = z) (R : Subgroup G)
     (hR : R ≤ centralizer ({t} : Set G)) : ↥R →* ↥(Cen z) where
   toFun x := ⟨c * (x : G) * c⁻¹, by
-    have := conj_mem_centralizer (c := c) (hR x.2)
+    have := EvenSporadicStandard.HNRecog.Harada.conj_mem_centralizer (r := c) (hR x.2)
     rwa [hc] at this⟩
   map_one' := by ext; simp
   map_mul' a b := by ext; simp [mul_assoc]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.Fitting
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.Seven
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic
 
 public section
 
@@ -28,7 +30,7 @@ theorem exists_primeCoreIn_eq_bot (h : Setting p A θ) {M : Subgroup G}
     exact le_primeCoreIn_pgroup Nat.prime_two (primeCoreIn_le _ M)
       (le_normalizer_primeCoreIn _ Subgroup.le_normalizer)
       (isPGroup_of_coprime_of_support Nat.prime_three Nat.prime_two hsupp
-        (coprime_primeCoreIn Nat.prime_three M))
+        (Quadratic.lift_primeCoreIn_cop Nat.prime_three M))
   have h23 : primeCoreIn ({2}ᶜ : Set ℕ) M ≤ primeCoreIn {3} M := by
     have hsupp : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ Nat.card (primeCoreIn ({2}ᶜ : Set ℕ) M) → ℓ = 2 ∨ ℓ = 3 :=
       fun ℓ hℓ hd => support_two_three h hM.prop.1 (q := 2) (r := 3) (Or.inl ⟨rfl, rfl⟩) ℓ hℓ
@@ -36,11 +38,11 @@ theorem exists_primeCoreIn_eq_bot (h : Setting p A θ) {M : Subgroup G}
     exact le_primeCoreIn_pgroup Nat.prime_three (primeCoreIn_le _ M)
       (le_normalizer_primeCoreIn _ Subgroup.le_normalizer)
       (isPGroup_of_coprime_of_support Nat.prime_two Nat.prime_three hsupp
-        (coprime_primeCoreIn Nat.prime_two M))
+        (Quadratic.lift_primeCoreIn_cop Nat.prime_two M))
   have hY2 : primeCoreIn {2} M ≠ ⊥ := fun hb => hne3 (le_bot_iff.mp (hb ▸ h32))
   have hY3 : primeCoreIn {3} M ≠ ⊥ := fun hb => hne2 (le_bot_iff.mp (hb ▸ h23))
   obtain ⟨⟨E, hECA, hE3, hE9⟩, -⟩ := h.exists_elemAbelian_nine_eight
-  have hEp : IsPGroup 3 E := elementary_abelian_isPGroup 3 E hE3
+  have hEp : IsPGroup 3 E := RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 E hE3
   have hEM : E ≤ M := hECA.trans hCA
   have hEN : ∀ π : Set ℕ, E ≤ Subgroup.normalizer (primeCoreIn π M : Set G) := fun π =>
     hEM.trans (le_normalizer_primeCoreIn π Subgroup.le_normalizer)
@@ -48,7 +50,7 @@ theorem exists_primeCoreIn_eq_bot (h : Setting p A θ) {M : Subgroup G}
     hY3 (hEN {3})
   have hgen := elementary_abelian_centralizer_generation 3 1 Nat.prime_three E
     (primeCoreIn ({3}ᶜ : Set ℕ) M) hE3 (by simp [hE9]) (hEN {3}ᶜ)
-    (coprime_primeCoreIn Nat.prime_three M)
+    (Quadratic.lift_primeCoreIn_cop Nat.prime_three M)
   obtain ⟨S, hS, hSne⟩ : ∃ S ∈ signalizerFunctorEk 3 1 E,
       primeCoreIn ({3}ᶜ : Set ℕ) M ⊓ Subgroup.centralizer (S : Set G) ≠ ⊥ := by
     by_contra hcon
@@ -66,7 +68,7 @@ theorem exists_primeCoreIn_eq_bot (h : Setting p A θ) {M : Subgroup G}
     exact hall S hS
   have hSE : S ≤ E := hS.1
   have hSCA : S ≤ signalizerCommonFixed p 1 A θ := hSE.trans hECA
-  have hSp : IsPGroup 3 S := elementary_abelian_isPGroup 3 S (elementary_abelian_of_le 3 hE3 hSE)
+  have hSp : IsPGroup 3 S := RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 S (elementary_abelian_of_le 3 hE3 hSE)
   have hS0 : S ≠ ⊥ := by
     intro hbot
     have hcard := hS.2
@@ -74,7 +76,7 @@ theorem exists_primeCoreIn_eq_bot (h : Setting p A θ) {M : Subgroup G}
     omega
   have hScomp := compat_of_le_commonFixed Nat.prime_three hSp hSCA
   have hAC : A ≤ Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) :=
-    le_normalizer_centralizer (actor_le_normalizer_of_le_commonFixed hSCA)
+    le_normalizer_centralizer_of (actor_le_normalizer_of_le_commonFixed hSCA)
   have hAcore : ∀ π : Set ℕ, A ≤ Subgroup.normalizer
       ((primeCoreIn π M ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) := fun π =>
     normalizer_inf_of_le A _ _ (le_normalizer_primeCoreIn π hAM) hAC

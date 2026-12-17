@@ -30,7 +30,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf4X
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf5Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6C205
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6Orb
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf8Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C178
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C206
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.LargeFrameExits
@@ -127,7 +126,6 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7LemmaS
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S3Main
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCollapse
-public import CFSG.Foundations
 public import CFSG.GH74.GLS.IVK.L2.TwoAdic
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
@@ -141,11 +139,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Rank
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
+public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf1
 
 public section
 

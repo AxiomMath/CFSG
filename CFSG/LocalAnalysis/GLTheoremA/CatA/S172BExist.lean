@@ -90,7 +90,7 @@ private lemma rotData_notMem_zpowers {Bb : Subgroup ↥(orthDerived Q)} {l : Lis
   have hl := hF.isFrame
   have hpp₁ := hl.pair p₁ hp₁
   intro hmem
-  have hmem' := coe_mem_zpowers_of_mem (K := orthDerived Q) hmem
+  have hmem' := Wreathed.AdaptedBaseFusion.coe_mem_zpowers (K := orthDerived Q) hmem
   refine not_mem_zpowers_of_apply_ne (G := V ≃ₗ[ZMod 2] V) (X := V) (x := p₂.1)
     (torus_pow_three hl _ (hF.mem_torus hd)) (hfull p₂ hp₂) ?_ ?_ hmem'
   · rw [RF.eq_rot]

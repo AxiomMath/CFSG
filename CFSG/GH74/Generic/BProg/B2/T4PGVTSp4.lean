@@ -12,7 +12,6 @@ import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Sp4OutDiag
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Sp4OutField
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 public import CFSG.GH74.AS16.Defs
 public import CFSG.GH74.E2.Components
 public import CFSG.GH74.E2.OddRankG
@@ -25,7 +24,6 @@ public import CFSG.Sporadic.Schreier.J4SOrder
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Max3.Quotient
-public import Certificates.Certificate10091Base
 public import Certificates.Certificate5007
 import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpField
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerLift
@@ -36,6 +34,12 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLAllInvoluti
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFieldOddCore
 import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
 import CFSG.LocalAnalysis.ComponentInitial.ProjectiveOrthogonalLocalComponentSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public import Certificates.Certificate9310
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -56,7 +60,7 @@ theorem Q3Cent.false_of_sl2 {N : Type} [Group N] [Finite N] {H K : Subgroup N} {
   have hsq : ∀ x : ↥K, (x : N) * x = 1 → (x : N) ≠ 1 →
       ((e x : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = -1 := by
     intro x hx2 hx1
-    refine CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (e x) ?_ ?_
+    refine SL2_coe_eq_neg_one_of_sq h2 (e x) ?_ ?_
     · rw [← map_pow, pow_two]
       have : x * x = 1 := Subtype.ext hx2
       rw [this, map_one]
@@ -72,9 +76,9 @@ theorem Q3Cent.false_of_sl2 {N : Type} [Group N] [Finite N] {H K : Subgroup N} {
 theorem q3In_sp4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) : Q3EmptyIn (fun X _ => LieModel X .PSp 2 p f) := by
   intro N _ _ H t L hs htH hH
-  obtain ⟨hadm, F, _, _, hF, ⟨ψ⟩⟩ := stated_of_lieModel_psp hH
+  obtain ⟨hadm, F, _, _, hF, ⟨ψ⟩⟩ := stated_of_lieModel_PSp hH
   have hodd : Odd (Nat.card F) := by rw [hF]; exact (hp.odd_of_ne_two hp2).pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hk : ringChar F ≠ 2 := fun h => h2 (by
     have : CharP F 2 := h ▸ ringChar.charP F
     exact CharTwo.two_eq_zero)
@@ -89,12 +93,12 @@ theorem q3In_sp4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   set Φ : ↥H ≃* StatedProj (StatedSp 2 F) := ψ.trans φ with hΦ
   have hB := isCompIn_centralizer_subgroupOf htH hs.comp
   have hcomp : IsPComponent 2 ((L.subgroupOf H).subgroupOf
-      (centralizer {(⟨t, htH⟩ : ↥H)})) := isPComponent_two_of_isComponent hB.2
+      (centralizer {(⟨t, htH⟩ : ↥H)})) := E2.isPComponent_two_of_component hB.2
   have hmap := isPComponent_map_subgroupOf 2 Φ hB.1 hcomp
   have hMX : (L.subgroupOf H).map Φ.toMonoidHom ≤ centralizer {Φ ⟨t, htH⟩} := by
-    rw [← CFSG.ComponentClassification.CatFactsSp4.map_centralizer_singleton]
+    rw [← map_centralizer_singleton_eq]
     exact Subgroup.map_mono hB.1
-  rw [CFSG.ComponentClassification.CatFactsSp4.map_centralizer_singleton] at hmap
+  rw [map_centralizer_singleton_eq] at hmap
   let eM : ↥L ≃* ↥((L.subgroupOf H).map Φ.toMonoidHom) :=
     (Subgroup.subgroupOfEquivOfLe hLH).symm.trans
       ((L.subgroupOf H).equivMapOfInjective Φ.toMonoidHom Φ.injective)
@@ -148,7 +152,7 @@ theorem q3Out_sp4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
   have hout : α ∉ (MulAut.conj : ↥H →* MulAut ↥H).range :=
     PumpupOutOrders.conjNormal_not_inner hs.faithful htH
   obtain ⟨-, -, K, _, _, hK, ⟨ψ⟩⟩ := CFSG.GH74.Generic.lieModel_psp_data hY
-  have hchar : ringChar K ≠ 2 := CFSG.GH74.Generic.ringChar_ne_two_of_card_eq hp hp2 hK
+  have hchar : ringChar K ≠ 2 := ringChar_ne_two_of_card hp hp2 hK
   have hβ2 : MulAut.congr ψ α * MulAut.congr ψ α = 1 := by rw [← map_mul, hα, map_one]
   have hα1 : α ≠ 1 := fun h => hout ⟨1, by rw [map_one, h]⟩
   have hβ1 : MulAut.congr ψ α ≠ 1 := fun h =>
@@ -177,11 +181,11 @@ theorem q3Out_sp4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     obtain ⟨j, -, hj⟩ := hpsl
     have eQ : (↥L ⧸ center ↥L) ≃* ↥K0 :=
       ((QuotientGroup.quotientMulEquivOfEq hZL).trans QuotientGroup.quotientBot).trans eK.symm
-    exact hs.false_of_psl2 hp hp2 (LieType.CurtisTits.lieModel_of_mulEquiv eQ hj)
+    exact hs.false_of_psl2 hp hp2 (LieModel.of_mulEquiv eQ hj)
   ·
     obtain ⟨e, he, hmodel⟩ := psp4_field_component_model hp hp2 hf hK A σ hAσ hσ2 hσ d hd hKc'
     have hmodelL : LieModel ↥L .PSp 2 p e :=
-      LieType.CurtisTits.lieModel_of_mulEquiv eL.symm hmodel
+      LieModel.of_mulEquiv eL.symm hmodel
     have hcL := CFSG.GH74.card_of_lieModel_PSp (n := 2) (by norm_num) hp2 hmodelL
     have hq3 : 3 ≤ p ^ e := by
       have := hp.two_le

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2SL2B
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.GH74.GLS.Stage4.Rest.ZA
 open CFSG.GH74.GLS.Stage4.Hex CFSG.GH74.GLS.Stage4.Rest.T2
 
 variable {F : Type} [Field F]
-
-theorem two_ne_zero_of_card_odd [Finite F] (hF : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  have := Fintype.ofFinite F
-  apply Ring.two_ne_zero
-  intro hchar
-  have h1 := (FiniteField.even_card_iff_char_two).1 hchar
-  rw [← Nat.card_eq_fintype_card] at h1
-  obtain ⟨k, hk⟩ := hF
-  omega
 
 theorem coe_sq_of_sq_negOne {x : SL2 F} (hx : x * x = negOne F) :
     (x : Matrix (Fin 2) (Fin 2) F) * (x : Matrix (Fin 2) (Fin 2) F) = -1 := by
@@ -67,7 +59,7 @@ theorem entries_of_sq_negOne (h2 : (2 : F) ≠ 0) {x : SL2 F} (hx : x * x = negO
 
 theorem sl2_conj_W_of_sq_negOne [Finite F] (hF : Odd (Nat.card F)) {x : SL2 F}
     (hx : x * x = negOne F) : ∃ g : SL2 F, g * sl2W F * g⁻¹ = x := by
-  have h2 := two_ne_zero_of_card_odd hF
+  have h2 := two_ne_zero_of_odd_card' hF
   obtain ⟨hd, e00⟩ := entries_of_sq_negOne h2 hx
   have hm := coe_sq_of_sq_negOne hx
   have e01 : (x : Matrix (Fin 2) (Fin 2) F) 0 0 * (x : Matrix (Fin 2) (Fin 2) F) 0 1 +

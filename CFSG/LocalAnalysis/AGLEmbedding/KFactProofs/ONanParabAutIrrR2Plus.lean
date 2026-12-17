@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrR2PlusS
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrLin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrOrth
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrTorus
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -47,13 +49,13 @@ theorem autScalarTorus_plusStated (hn : 4 ≤ n)
       rw [← map_pow, ← map_inn_congr (plusProjReindex n)]
       exact ⟨α ^ e, hinn, rfl⟩
     obtain ⟨x, σ, hασ⟩ := exists_conj_mul_plusFieldAut n (by omega) hnd hT hαP hodd hαe
-    obtain ⟨j, hj⟩ := exists_pow_two_of_ringEquiv σ
+    obtain ⟨j, hj⟩ := exists_frob_pow σ
     refine ⟨(plusProjReindex n).symm x, plusStatedAut n σ, 2 ^ j, ?_, fun w => ?_, fun b hb => ?_⟩
     · have hα' : α = MulAut.congr (plusProjReindex n).symm
           (MulAut.congr (plusProjReindex n) α) := by
         ext y
         simp [MulAut.congr_apply]
-      rw [hα', hασ, map_mul, congr_conj]
+      rw [hα', hασ, map_mul, congr_conj_eq]
       rfl
     · rw [hS₁]
       exact plusStatedAut_mem_unipotent_iff n hn3 σ w

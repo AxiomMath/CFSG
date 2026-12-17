@@ -82,7 +82,7 @@ private lemma rckFlagSL_transvection
   have hR : (Matrix.SpecialLinearGroup.toLin'_equiv r : (ι → F) →ₗ[F] (ι → F)) =
       N + 1 := by
     change (Matrix.SpecialLinearGroup.toLin' r : (ι → F) →ₗ[F] (ι → F)) = N + 1
-    rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap, hNr]
+    exact (Matrix.SpecialLinearGroup.toLin'_to_linearMap r).trans hNr
   have hGR : G * Matrix.SpecialLinearGroup.toLin'_equiv r
       = Matrix.SpecialLinearGroup.toLin'_equiv r * G := by
     apply _root_.SpecialLinearGroup.ext
@@ -145,7 +145,8 @@ theorem rckFlagIrredW_SL (m g : ℕ) (_hg : 1 ≤ g) :
       have h : Matrix.toLin' (r : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 g)) - 1
           = N := by
         dsimp only [N]
-        rw [map_sub, Matrix.toLin'_one, Matrix.SpecialLinearGroup.coe_GL_coe_matrix]
+        rw [map_sub, Matrix.toLin'_apply' (1 : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 g)),
+          Matrix.mulVecLin_one, Matrix.SpecialLinearGroup.coe_GL_coe_matrix]
         rfl
       exact (sub_eq_iff_eq_add.mp h)
     obtain ⟨s', hs'⟩ := N.rangeRestrict.exists_rightInverse_of_surjective N.range_rangeRestrict

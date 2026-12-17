@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenOuter
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.Milestones.CT_catalog_nonabelian_type_partition
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpReduce
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpOrders
 
 public section
 
@@ -37,14 +39,14 @@ theorem false_of_outer_evenLie
     have hcard : Nat.card (↥(P.subgroupOf (fixedSubgroup σ)) ⧸
         Open.fusionZStar ↥(P.subgroupOf (fixedSubgroup σ))) = 2520 := by
       rw [Nat.card_congr (eP.trans e7).toEquiv]
-      exact nat_card_alternating_seven
-  · exact lieModel_card_ne_A7 CatLeafProof.lieOrderFormulasInput hadm' hm' hcard
+      exact card_alt7
+  · exact SolMax.lieModel_card_ne_alt_seven CatLeafProof.lieOrderFormulasInput hadm' hm' hcard
   · obtain ⟨e6⟩ := h6
     rw [Nat.card_congr e6.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
       Fintype.card_fin] at hcard
     revert hcard
     decide
-  · exact lieModel_card_ne_A7 CatLeafProof.lieOrderFormulasInput psu_three_three_admissible hU
+  · exact SolMax.lieModel_card_ne_alt_seven CatLeafProof.lieOrderFormulasInput psu_three_three_admissible hU
       hcard
 
 theorem hs7OuterFact_of_inputs

@@ -26,7 +26,7 @@ theorem a11NbrReflGenInput_holds
   have hmod : StatedClassicalModel (L ⧸ Subgroup.center L) .PSL 4 2 3 := hctx.2.1.2.1
   have h7J : 7 ∣ Nat.card J := hctx.2.2.2.1.1
   have hCJ : Bs ⊓ Subgroup.centralizer (J : Set G) ≤ D :=
-    ggA8Nbr_bstar_inf_centralizer_J_le hMp hcfg hInnL hmod hnb
+    a11_bstar_inf_centralizer_J_le hMp hcfg hInnL hmod hnb
   have hJK : J ≤ K' := le_of_ggNbr hLB hcfg.1 hcfg.2.2 h7J hnb
   have hZ : Nat.card ↥(Bs ⊓ K' ⊓ Subgroup.centralizer (K' : Set G)) ≤ 7 := by
     have hle : (Bs ⊓ K' ⊓ Subgroup.centralizer (K' : Set G)) ≤

@@ -5,6 +5,7 @@ public import Certificates.Kernel.AE6F.Final
 public import CFSG.Certificates.Kernel.AE6CoreParse
 public import CFSG.Certificates.Kernel.AE6TriSound
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.TwinFactsQ8Spec
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,8 +20,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.YoshQ CFSG.KC.KGC31P 
   CFSG.Monster.B.Co2.Native CertificateChecks.KernelAE6F
 open CFSG.KC.Child3 (tabP)
 
-theorem hn32 : (360 : Nat) < 2 ^ 32 := by norm_num
-
 theorem gens_ok : ae6Gens () = true := by
   unfold ae6Gens
   rw [List.all_eq_true]
@@ -34,8 +33,8 @@ theorem gens_ok : ae6Gens () = true := by
 
 theorem curtis_sq (l : Nat) : (curtisPerms ()).getD l 1 * (curtisPerms ()).getD l 1 = 1 := by
   by_cases hl : l < 8
-  · apply (CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Twin.sqOneT_iff hn32
-      (rep_toTable hn32 _)).1
+  · apply (CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Twin.sqOneT_iff CFSG.n360_lt
+      (rep_toTable CFSG.n360_lt _)).1
     unfold sqOneT
     rw [gensRG.get, compT_tabN' dims, idT_tabN' dims, tblEq_tabN' dims]
     have hm : RG.getD l (pidn 360 9) ∈ RG := by
@@ -91,7 +90,7 @@ theorem comm_ok : ae6CComm () = true := by
 theorem tab_conj (c x : List Nat) :
     toTable (aeWord (curtisPerms ()) c * aeWord (curtisPerms ()) x * (aeWord (curtisPerms ()) c)⁻¹) =
       tabN 360 9 (pmN 360 9 (pmN 360 9 (awN RG c) (awN RG x)) (invN 360 9 (awN RG c))) := by
-  rw [toTable_mul hn32, toTable_mul hn32, toTable_inv hn32, toTable_aeWord gensRG.get,
+  rw [toTable_mul CFSG.n360_lt, toTable_mul CFSG.n360_lt, toTable_inv CFSG.n360_lt, toTable_aeWord gensRG.get,
     toTable_aeWord gensRG.get, compT_tabN' dims, invT_tabN' dims, compT_tabN' dims]
 
 @[expose] noncomputable def conjL (C : List (List Nat)) : List (Equiv.Perm (Fin 360)) :=

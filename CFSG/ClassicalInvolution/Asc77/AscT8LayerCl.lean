@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8LayerDich
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.ClassicalInvolution.Asc77.AscT8BasicEng
 
 public section
 
@@ -16,27 +18,6 @@ namespace T8
 section Sylow
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-omit [Finite G] in
-theorem isSylow2In_of_le_of_le {P M H : Subgroup G} (h : IsSylow2In P H) (hPM : P ≤ M)
-    (hMH : M ≤ H) : IsSylow2In P M :=
-  ⟨hPM, h.2.1, fun T hTM hT2 hPT => h.2.2 T (hTM.trans hMH) hT2 hPT⟩
-
-omit [Finite G] in
-theorem mem_normalizer_map_hom {H : Type} [Group H] (ψ : G →* H) {R : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (R : Set G)) :
-    ψ y ∈ Subgroup.normalizer ((R.map ψ : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff] at hy ⊢
-  intro h
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨y * r * y⁻¹, (hy r).mp hr, by simp⟩
-  · rintro ⟨r, hr, hrh⟩
-    refine ⟨y⁻¹ * r * y, ?_, ?_⟩
-    · exact (hy (y⁻¹ * r * y)).mpr (by simpa [mul_assoc] using hr)
-    · simp only [map_mul, map_inv]
-      rw [hrh]
-      group
 
 theorem XMem.isSylow2In_layerRes_of_le (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     {x : G} (hx : x * x = 1) {K : Subgroup G} (h : XMem Ω x K) {P : Subgroup G}
@@ -123,7 +104,7 @@ theorem layerImg_omegaNbr (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p
   have htN : (t : G) ∈ Subgroup.normalizer (layerRes x K : Set G) :=
     mem_normalizer_layerRes htK htx
   have htN' := (mem_normalizer_subgroupOf_iff (le_layerJoin ⟨K, hK, rfl⟩)).mp htN
-  exact mem_normalizer_map_hom _ htN'
+  exact soc_mem_normalizer_map _ htN'
 
 theorem layerImg_ne (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) {x : G}
     (hx : x * x = 1) {K J P Q : Subgroup G} (hK : XMem Ω x K) (hJ : XMem Ω x J)
@@ -152,7 +133,7 @@ theorem layerImg_ne (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
       (QuotientGroup.mk' (classicalInvolutionOddCore ↥(layerJoin Ω x)))) := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, hc' a ha b hb]
-  have heq := eq_of_commutes_isSylow2In hPs hQs hcmap
+  have heq := eq_of_commutes_isSylow2InE hPs hQs hcmap
   have h1 := le_of_map_le_of_commutes _ hodd hP1.2.1 hQ1.2.1 hc' heq.ge
   have h2 := le_of_map_le_of_commutes _ hodd hQ1.2.1 hP1.2.1 hc'' heq.le
   have hPY : P ≤ layerJoin Ω x := hPL.1.trans (le_layerJoin ⟨K, hK, rfl⟩)
@@ -246,14 +227,14 @@ theorem exists_oddCore_conj_mem_dComp (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : H
       have hM₂X : XMem Ω x (conjSub ν₁ M₁) := hM₁.conj hΩ hν₁c
       have hM₂b : layerImg Ω x (conjSub ν₁ M₁) = b :=
         (layerImg_conj_of_mem_oddCore hν₁).trans hb'
-      have hdc : dComp Ω (conjSub ν₁ M₁) = dComp Ω K := dComp_eq_of_mem hK.1 hM₂
+      have hdc : dComp Ω (conjSub ν₁ M₁) = dComp Ω K := T7A.dComp_eq_of_mem hK.1 hM₂
       rcases hadj with hc1 | hc2
       · rw [← hM₂b, ← hMc] at hc1
         obtain ⟨m, hm, hmn⟩ := exists_oddCore_conj_omegaNbr hp hq hΩ hx hM₂X hM' hc1
         refine ⟨m⁻¹, (oddCoreOf _).inv_mem hm, ?_⟩
         have h1 := omegaNbr_conj hΩ.conjInvariant hmn m⁻¹
         rw [conjSub_inv_conjSub] at h1
-        have h2 := mem_dComp_of_mem_omegaNbr h1
+        have h2 := T7A.mem_dComp_of_mem_omegaNbr h1
         rwa [hdc] at h2
       · rw [← hM₂b, ← hMc] at hc2
         obtain ⟨m, hm, hmn⟩ := exists_oddCore_conj_omegaNbr hp hq hΩ hx hM' hM₂X hc2

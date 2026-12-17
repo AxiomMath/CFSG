@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -32,12 +36,6 @@ structure ThreeQRel (x : G) (v : Fin 4 → G) (ω : Fin 4 → Fin 4 → ZMod 3) 
   xv : ∀ i, x * v i = v i * x
   comm : ∀ i j, ⁅v i, v j⁆ = x ^ (ω i j).val
   nondeg : ∀ e : Fin 4 → ZMod 3, (∀ j, ∑ i, e i * ω i j = 0) → e = 0
-
-theorem pow_mod_three {g : G} (hg : g ^ 3 = 1) (n : ℕ) : g ^ (n % 3) = g ^ n := by
-  conv_rhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hg, one_pow, one_mul]
-
-theorem zmod3_val_add_one (a : ZMod 3) : (a + 1).val = (a.val + 1) % 3 := by
-  revert a; decide
 
 namespace ThreeQRel
 
@@ -179,11 +177,11 @@ theorem xpow_mul_nf (m : ℕ) (c : ZMod 3) (e : Fin 4 → ZMod 3) :
       (pow_mem (hv 0) _)
   unfold threeNF
   rw [← mul_assoc, h.xpow_comm m hP, mul_assoc, ← pow_add, ZMod.val_add, ZMod.val_natCast,
-    Nat.add_mod_mod, pow_mod_three h.xcube, Nat.add_comm]
+    Nat.add_mod_mod, pow_mod3 h.xcube, Nat.add_comm]
 
 theorem v_mul_vpow (i j : Fin 4) (a : ℕ) :
     v i * v j ^ a = x ^ ((ω i j).val * a) * v j ^ a * v i := by
-  rw [mul_eq_commutator_mul, commutator_pow_right_of_commute
+  rw [mul_eq_commutatorElement_mul, commutator_pow_right_of_commute
     (h.comm_comm (v_mem (x := x) i) (v_mem j) (v_mem j)), h.comm, ← pow_mul]
 
 @[expose] def threeBump (e : Fin 4 → ZMod 3) (i : Fin 4) : Fin 4 → ZMod 3 :=
@@ -203,7 +201,7 @@ theorem v3_mul_nf (c : ZMod 3) (e : Fin 4 → ZMod 3) :
   rw [single_val, single_val, single_val, single_val]
   simp only [show (2 : Fin 4) ≠ 3 by decide, show (1 : Fin 4) ≠ 3 by decide,
     show (0 : Fin 4) ≠ 3 by decide, ite_true, ite_false]
-  rw [pow_mod_three (h.vcube 3), pow_succ']
+  rw [pow_mod3 (h.vcube 3), pow_succ']
   simp only [mul_assoc]
 
 theorem v2_mul_nf (c : ZMod 3) (e : Fin 4 → ZMod 3) :
@@ -214,7 +212,7 @@ theorem v2_mul_nf (c : ZMod 3) (e : Fin 4 → ZMod 3) :
   rw [single_val, single_val, single_val, single_val]
   simp only [show (3 : Fin 4) ≠ 2 by decide, show (1 : Fin 4) ≠ 2 by decide,
     show (0 : Fin 4) ≠ 2 by decide, ite_true, ite_false]
-  rw [pow_mod_three (h.vcube 2)]
+  rw [pow_mod3 (h.vcube 2)]
   calc v 2 * (v 3 ^ (e 3).val * v 2 ^ (e 2).val * v 1 ^ (e 1).val * v 0 ^ (e 0).val *
         x ^ c.val) = (v 2 * v 3 ^ (e 3).val) * v 2 ^ (e 2).val * v 1 ^ (e 1).val *
           v 0 ^ (e 0).val * x ^ c.val := by simp only [mul_assoc]
@@ -230,7 +228,7 @@ theorem v1_mul_nf (c : ZMod 3) (e : Fin 4 → ZMod 3) :
   rw [single_val, single_val, single_val, single_val]
   simp only [show (3 : Fin 4) ≠ 1 by decide, show (2 : Fin 4) ≠ 1 by decide,
     show (0 : Fin 4) ≠ 1 by decide, ite_true, ite_false]
-  rw [pow_mod_three (h.vcube 1)]
+  rw [pow_mod3 (h.vcube 1)]
   have h3 : v 3 ^ (e 3).val ∈ threeQ x v := pow_mem (v_mem 3) _
   calc v 1 * (v 3 ^ (e 3).val * v 2 ^ (e 2).val * v 1 ^ (e 1).val * v 0 ^ (e 0).val *
         x ^ c.val) = (v 1 * v 3 ^ (e 3).val) * v 2 ^ (e 2).val * v 1 ^ (e 1).val *
@@ -255,7 +253,7 @@ theorem v0_mul_nf (c : ZMod 3) (e : Fin 4 → ZMod 3) :
   rw [single_val, single_val, single_val, single_val]
   simp only [show (3 : Fin 4) ≠ 0 by decide, show (2 : Fin 4) ≠ 0 by decide,
     show (1 : Fin 4) ≠ 0 by decide, ite_true, ite_false]
-  rw [pow_mod_three (h.vcube 0)]
+  rw [pow_mod3 (h.vcube 0)]
   have h3 : v 3 ^ (e 3).val ∈ threeQ x v := pow_mem (v_mem 3) _
   have h2 : v 2 ^ (e 2).val ∈ threeQ x v := pow_mem (v_mem 2) _
   calc v 0 * (v 3 ^ (e 3).val * v 2 ^ (e 2).val * v 1 ^ (e 1).val * v 0 ^ (e 0).val *
@@ -378,7 +376,7 @@ theorem exponent_threeQ : Monoid.exponent (threeQ x v) = 3 := by
   ∑ i, e i * ω i j
 
 theorem x_pow_eq_x_pow_val (n : ℕ) : x ^ n = x ^ ((n : ZMod 3).val) := by
-  rw [ZMod.val_natCast, pow_mod_three h.xcube]
+  rw [ZMod.val_natCast, pow_mod3 h.xcube]
 
 theorem comm_nf' (c : ZMod 3) (e : Fin 4 → ZMod 3) (j : Fin 4) :
     ⁅threeNF x v c e, v j⁆ = x ^ (threeForm ω e j).val := by
@@ -430,7 +428,7 @@ theorem coord_mul (g g' : threeQ x v) : h.coord (g * g') = h.coord g + h.coord g
   have e := h.comm_coord (g * g') j
   rw [Subgroup.coe_mul, commutator_mul_left_of_commute (h.comm_comm g'.2 (v_mem j) g.2),
     h.comm_coord, h.comm_coord, ← pow_add] at e
-  rw [← e, threeForm_add, Pi.add_apply, ZMod.val_add, pow_mod_three h.xcube, Nat.add_comm]
+  rw [← e, threeForm_add, Pi.add_apply, ZMod.val_add, pow_mod3 h.xcube, Nat.add_comm]
 
 @[expose] def coordHom : threeQ x v →* Multiplicative (Fin 4 → ZMod 3) where
   toFun g := Multiplicative.ofAdd (h.coord g)

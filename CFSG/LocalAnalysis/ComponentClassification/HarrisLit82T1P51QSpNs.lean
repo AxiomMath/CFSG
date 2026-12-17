@@ -14,7 +14,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsReduction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstruction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -28,7 +27,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -45,6 +43,7 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public noncomputable section
 

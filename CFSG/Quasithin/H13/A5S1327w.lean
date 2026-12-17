@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5S1327l
 public import CFSG.Quasithin.H13.A5S1327o
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ theorem symm (B : TwoBlocks hU H T K₁ K₂) : TwoBlocks hU H T K₂ K₁ where
   swap := by
     obtain ⟨t, ht, htK⟩ := B.swap
     refine ⟨t⁻¹, Subgroup.inv_mem _ ht, ?_⟩
-    rw [← htK, ← S1417.conjAut_mul, inv_mul_cancel]
+    rw [← htK, ← A6.A6Tv.conjAut_mul', inv_mul_cancel]
     exact S1417.conjAut_eq_of_mem (Subgroup.one_mem _)
   nat₁ := B.nat₂
   nat₂ := B.nat₁
@@ -182,7 +183,7 @@ theorem exists_s2a (h331 : Stmt3_3_1) (h5172 : Stmt5_1_7_two)
       (twoResidual_le H).trans hUred.2.1
     have huT : u.val ∈ T ⊓ Subgroup.centralizer (oTwoUpper H : Set G) := by
       refine Subgroup.mem_inf.mpr
-        ⟨(hUO.trans (inf_le_left.trans (pCoreOf_two_le_of_isSylowTwoOf hsyl))) u.val_mem, ?_⟩
+        ⟨(hUO.trans (inf_le_left.trans (F53Push.pCoreOf_le_of_sylow hsyl))) u.val_mem, ?_⟩
       rw [← twoResidual_eq_oTwoUpper']
       exact (mem_fixV_autI hU hLN u).1 hu
     rw [hN, Subgroup.mem_bot] at huT
@@ -270,13 +271,13 @@ theorem exists_s2a (h331 : Stmt3_3_1) (h5172 : Stmt5_1_7_two)
     have : w ∈ commV K₁ ⊓ commV K₂ := ⟨h1, h2⟩
     rwa [B.commV_inf, Subgroup.mem_bot] at this
   have hmap₁ : ∀ w ∈ commV K₁, convI hU t₀ w ∈ commV K₂ := fun w hw => by
-    rw [← ht, ← commV_map_conjAut]
+    rw [← ht, ← AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut]
     exact ⟨w, hw, rfl⟩
   have ht' : B1.conjAut (convI hU t₀)⁻¹ K₂ = K₁ := by
-    rw [← ht, ← S1417.conjAut_mul, inv_mul_cancel]
+    rw [← ht, ← A6.A6Tv.conjAut_mul', inv_mul_cancel]
     exact S1417.conjAut_eq_of_mem (Subgroup.one_mem _)
   have hmap₂ : ∀ w ∈ commV K₂, (convI hU t₀)⁻¹ w ∈ commV K₁ := fun w hw => by
-    rw [← ht', ← commV_map_conjAut]
+    rw [← ht', ← AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut]
     exact ⟨w, hw, rfl⟩
   have hz_val : IntMod.mk hU ⟨S.z, hzU⟩ = a₁ * a₂ := by
     rcases hEfix _ hzU (hV2E S.z_mem_V2).2 with h | h | h | h
@@ -303,11 +304,11 @@ theorem exists_s2a (h331 : Stmt3_3_1) (h5172 : Stmt5_1_7_two)
     have hNT : N ≤ T := inf_le_left
     have hn : (N.subgroupOf T).Normal := by
       refine (Subgroup.normal_subgroupOf_iff_le_normalizer hNT).mpr fun t ht => ?_
-      refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+      refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
       · refine ⟨T.mul_mem (T.mul_mem ht hx.1) (T.inv_mem ht), ?_⟩
-        exact conj_mem_centralizer_of_mem_normalizer (S.T_le_NL ht) hx.2
+        exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (S.T_le_NL ht) hx.2
       · refine ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hx.1) ht, ?_⟩
-        have := conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ (S.T_le_NL ht)) hx.2
+        have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ (S.T_le_NL ht)) hx.2
         rwa [inv_inv] at this
     by_contra hne
     have hne' : N.subgroupOf T ≠ ⊥ := by

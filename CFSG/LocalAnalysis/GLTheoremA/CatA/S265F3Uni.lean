@@ -35,7 +35,7 @@ theorem glaPLayer_ne_bot_of_field_unitary {f : ℕ} (h : UnitaryFieldData 2 f K)
   have hσo : orderOf σ = 3 := orderOf_eq_prime hσ3 hσ1
   have hxo : orderOf x = 3 := orderOf_eq_prime hx3 (fun h0 => hxD (h0 ▸ Subgroup.one_mem _))
   obtain ⟨-, -, -, -, -, N, hN⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h (le_refl 3) hne
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h (le_refl 3) hne
       Nat.prime_three (by norm_num) x hxo σ hσdef hσo
   obtain ⟨M, rfl⟩ := hcD
   obtain ⟨g, hg⟩ : ∃ g : MulAut (primeFormP h (idGram K 3)),

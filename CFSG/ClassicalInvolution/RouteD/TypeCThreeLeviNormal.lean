@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeCThreeLayers
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,14 +18,9 @@ variable {G : Type} [Group G]
 @[expose] def leviNode (M : Subgroup G) (d : G) : Subgroup G :=
   ⁅M ⊓ Subgroup.centralizer ({d} : Set G), M ⊓ Subgroup.centralizer ({d} : Set G)⁆
 
-private theorem commutator_le_self_aux (A : Subgroup G) : ⁅A, A⁆ ≤ A :=
-  Subgroup.commutator_le.mpr fun g₁ h₁ g₂ h₂ => by
-    rw [commutatorElement_def]
-    exact A.mul_mem (A.mul_mem (A.mul_mem h₁ h₂) (A.inv_mem h₁)) (A.inv_mem h₂)
-
 theorem leviNode_le_inf (M : Subgroup G) (d : G) :
     leviNode M d ≤ M ⊓ Subgroup.centralizer ({d} : Set G) :=
-  commutator_le_self_aux _
+  sd_commutator_self_le _
 
 theorem leviNode_le (M : Subgroup G) (d : G) : leviNode M d ≤ M :=
   (leviNode_le_inf M d).trans inf_le_left
@@ -32,10 +28,6 @@ theorem leviNode_le (M : Subgroup G) (d : G) : leviNode M d ≤ M :=
 theorem leviNode_le_centralizer (M : Subgroup G) (d : G) :
     leviNode M d ≤ Subgroup.centralizer ({d} : Set G) :=
   (leviNode_le_inf M d).trans inf_le_right
-
-theorem conjSub_inf (y : G) (A B : Subgroup G) :
-    conjSub y (A ⊓ B) = conjSub y A ⊓ conjSub y B :=
-  Subgroup.map_inf _ _ _ (MulAut.conj y).injective
 
 theorem conjSub_centralizer_singleton (y d : G) :
     conjSub y (Subgroup.centralizer ({d} : Set G)) =
@@ -114,7 +106,7 @@ theorem conjSub_leviNode {M : Subgroup G} {d k y : G} (hd : d ∈ M)
         _ = d * c * m := by rw [mul_assoc]
   have hconj : conjSub y (M ⊓ Subgroup.centralizer ({d} : Set G)) =
       M ⊓ Subgroup.centralizer ({d} : Set G) := by
-    rw [conjSub_inf, hy, conjSub_centralizer_singleton, hcent]
+    rw [Asc77.T3CII.late_conjSub_infE, hy, conjSub_centralizer_singleton, hcent]
   unfold leviNode
   rw [conjSub_commutator, hconj]
 

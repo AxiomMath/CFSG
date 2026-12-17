@@ -72,7 +72,7 @@ theorem burnsideF4m_A42_U5gen {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
       have e : (M₁.subgroupOf Gp).map Gp.subtype = Gp ⊓ M₁ := by
         rw [Subgroup.subgroupOf_map_subtype, inf_comm]
       rw [← e, burnsideF4d_oPPrime_map _ Gp.subtype_injective,
-        burnsideF4j_ctr_map _ Gp.subtype_injective]
+        burnsideF4jb_ctr_map _ Gp.subtype_injective]
     rw [hmap] at hxZ
     obtain ⟨w, hw, rfl⟩ := hxZ
     refine ⟨w, hw, fun h => hyp.z_inv.1 ?_⟩
@@ -136,8 +136,8 @@ theorem burnsideF4m_A42_U5gen {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
     have hGM : Gp ⊓ M₂ = ((H13.Sec53F.Unit.u5LnP h).map Ψ.toMonoidHom).map Gp.subtype := by
       rw [← h2, Subgroup.subgroupOf_map_subtype, inf_comm]
     show ((Ψ (Un.t5Y h) : ↥Gp) : E) ∈ pCoreOf 2 (Gp ⊓ M₂)
-    rw [hGM, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Gp.subtype_injective,
-      CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Ψ.injective]
+    rw [hGM, burnsideB46_pCoreOf_map _ Gp.subtype_injective,
+      burnsideB46_pCoreOf_map _ Ψ.injective]
     exact ⟨Ψ (Un.t5Y h), ⟨Un.t5Y h, htQ, rfl⟩, rfl⟩
   ·
     have hmem : ∀ x : ↥Gp, x ≠ 1 → x * x = 1 →

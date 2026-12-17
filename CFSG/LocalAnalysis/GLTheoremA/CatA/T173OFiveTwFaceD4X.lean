@@ -8,6 +8,7 @@ public import CFSG.LieType.Chevalley.E6FieldGraphFieldPointwiseCentralizer
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6TwoAssembly
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Product
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -58,8 +59,8 @@ theorem rootChar_d4TorusParam_eq_one_of_coord_eq {F : Type} [Field F] (ω : Fˣ)
     intro a b u
     rw [rootChar, rootChar, rootChar, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun i _ => by rw [Pi.mul_apply, mul_zpow]
-  rw [d4TorusParam, hmul, CFSG.LieType.Chevalley.RootTorus.rootChar_mulSingle,
-    CFSG.LieType.Chevalley.RootTorus.rootChar_mulSingle, hv, ← mul_zpow, mul_inv_cancel,
+  rw [d4TorusParam, hmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv,
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, hv, ← mul_zpow, mul_inv_cancel,
     one_zpow]
 
 theorem coe_orbitX_of_card_two {F : Type} [Field F] {σ : F →+* F}
@@ -86,7 +87,7 @@ theorem conj_canonicalRep_xUnit_eq_of_two_eq_zero {F : Type} [Field F]
         (canonicalRep (coxeterSystem TwistTag.E6.tag) F w)⁻¹ =
       pinnedX TwistTag.E6.tag F (w • Pi.single k 1) c := by
   obtain ⟨ε, hε, h⟩ := canonicalRep_conj_xUnit (K := F) w k
-  rw [h, CFSG.LieType.Chevalley.eq_one_of_mul_self_eq_one_of_two_eq_zero h2 hε, one_mul]
+  rw [h, eq_one_of_mul_self_eq_one_char_two h2 hε, one_mul]
 
 theorem pinnedX_d4Beta_mem_parabolicRadical {F : Type} [Field F] (t : F) :
     pinnedX TwistTag.E6.tag F d4Beta t ∈

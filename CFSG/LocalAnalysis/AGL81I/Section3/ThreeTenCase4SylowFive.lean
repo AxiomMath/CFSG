@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenCase4Ext
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenCase3Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -102,7 +104,7 @@ theorem threeTenCase4ExtSylowFiveNontrivialInput_holds :
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, hNcard]
     have h60 : Nat.card (X ⧸ N) = 60 := by
       rw [Nat.card_congr eN.toEquiv]
-      exact natCard_alternatingGroup_fin_five
+      exact card_alternatingGroup_fin_five
     rw [h60]
   have hPcard : Nat.card P = 3 := by
     rw [hP.card_eq, Subgroup.card_top, hXcard]
@@ -214,7 +216,7 @@ theorem threeTenCase4ExtSylowFiveNontrivialInput_holds :
     rfl
   have hcenter_le_fixP : Subgroup.center N ≤ fixSub βP := by
     intro z hz
-    exact mem_fixSub.mpr (CFSG.GroupTheory.mulAut_apply_eq_of_mem_center hZcard βP hz)
+    exact mem_fixSub.mpr (mulAut_apply_eq_of_mem_center hZcard βP hz)
   have hfixP_le_HN : fixSub βP ≤ HN := by
     intro x hx
     rw [hHN_mem]
@@ -245,7 +247,7 @@ theorem threeTenCase4ExtSylowFiveNontrivialInput_holds :
       card_fixSub_eq_two hNcard hβEne ⟨1, by simpa using hβE5⟩
     have hle : Subgroup.center N ≤ fixSub βE := by
       intro z hz
-      exact mem_fixSub.mpr (CFSG.GroupTheory.mulAut_apply_eq_of_mem_center hZcard βE hz)
+      exact mem_fixSub.mpr (mulAut_apply_eq_of_mem_center hZcard βE hz)
     exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, hZcard])).symm
   have hHN_inv : ∀ x : N, x ∈ HN → βE x ∈ HN := by
     intro x hx
@@ -305,7 +307,7 @@ theorem threeTenCase4ExtSylowFiveNontrivialInput_holds :
     · rw [mem_fixSub]
       apply Subtype.ext
       rw [hβHN_apply]
-      exact CFSG.GroupTheory.mulAut_apply_eq_of_mem_center hZcard βE z.2
+      exact mulAut_apply_eq_of_mem_center hZcard βE z.2
     · intro x
       apply Subtype.ext
       rfl

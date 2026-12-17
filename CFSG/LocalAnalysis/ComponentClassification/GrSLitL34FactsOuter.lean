@@ -2,6 +2,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryTransfer
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -9,21 +10,6 @@ namespace CFSG.ComponentClassification.GrSLit.L34Facts
 
 open CFSG Subgroup CFSG.PSL3Four CFSG.ComponentClassification.PSL3Four
 open scoped commutatorElement
-
-theorem commutator_eq_of_simple {X : Type*} [Group X] {C : Subgroup X} [IsSimpleGroup C]
-    (hne : ∃ a b : C, a * b ≠ b * a) : ⁅C, C⁆ = C := by
-  have h1 : commutator ↥C = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥C) with h | h
-    · obtain ⟨a, b, hab⟩ := hne
-      have hm : ⁅a, b⁆ ∈ commutator ↥C := by
-        rw [_root_.commutator_def]
-        exact commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-      exact absurd hm hab
-    · exact h
-  have h2 := map_commutator (⊤ : Subgroup ↥C) ⊤ C.subtype
-  rw [← _root_.commutator_def, h1, ← MonoidHom.range_eq_map, range_subtype] at h2
-  exact h2.symm
 
 theorem not_isPGroup_quot_of_range {M X : Type*} [Group M] [Finite M] [Group X] (φ : M →* X)
     {C : Subgroup X} [IsSimpleGroup C] (hφ : φ.range = C) (h2 : 2 ∣ Nat.card C)
@@ -146,7 +132,7 @@ theorem le_range_of_perfect {J : Subgroup G} {x : G} (hxN : x ∈ normalizer (J 
   have hfix : betaHat J hxN ⁅e, f⁆ = ⁅e, f⁆ := by
     rw [map_commutatorElement, show betaHat J hxN e = e * (e⁻¹ * betaHat J hxN e) by group,
       show betaHat J hxN f = f * (f⁻¹ * betaHat J hxN f) by group,
-      CFSG.SectionRank.commutatorElement_mul_mem_center _ _ he hf]
+      comm_mul_central _ _ he hf]
   obtain ⟨j, hj, hjx⟩ := exists_fixed_lift hxN hx2 hfix
   have hjc : (j : G) ∈ centralizer {x} := by
     apply mem_centralizer_of_conj_eq

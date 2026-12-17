@@ -58,7 +58,7 @@ theorem ggRootCentKGStructTag_PSU_of
     have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 :=
       card_galoisField_two_mul 2 f hf
     have h : UnitaryFieldData 2 f (GaloisField 2 (2 * f)) :=
-      RootDetectSU.unitaryFieldData_two hK hf
+      SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
     obtain ⟨w, hw⟩ := AutPSU.exists_conj_rootU_of_rootInvolution (f := f) (m := m)
       (K := GaloisField 2 (2 * f)) hK hr
     set Θ : AutPSU.PJ h (m + 1) ≃* ψ.range :=

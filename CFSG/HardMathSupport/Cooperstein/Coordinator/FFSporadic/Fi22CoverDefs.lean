@@ -68,11 +68,6 @@ theorem Fi22CoverData.map {S S' : Type*} [Group S] [Group S'] (e : S →* S')
   · simpa only [map_mul] using congrArg e h.nq₁
   · simpa only [map_mul] using congrArg e h.nz
 
-theorem pow_three_of_word {G : Type*} [Monoid G] {g : G} (h : g * (g * g) = 1) :
-    g ^ 3 = 1 := by
-  rw [← h]
-  simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-
 theorem heisCfg_three_three {G : Type*} [Group G] {x₁ x₂ x₃ y₁ y₂ y₃ z : G}
     (hx₁ : x₁ ^ 3 = 1) (hx₂ : x₂ ^ 3 = 1) (hx₃ : x₃ ^ 3 = 1) (hz : z ^ 3 = 1)
     (hzx₁ : x₁ * z = z * x₁) (hzx₂ : x₂ * z = z * x₂) (hzx₃ : x₃ * z = z * x₃)

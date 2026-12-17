@@ -43,7 +43,7 @@ theorem i_7_13_1_pPrime_holds :
   i_7_13_1_pPrime_of CFSG.RankThree.PartOne.TCB.tauCetiCatalogBridge
     fun hp _ _ _ hs hn hc hcop =>
       CFSG.SignalizerFunctorTheorem.CatalogBridge.catalog_pSubgroupsCyclic
-        CFSG.RankThree.PartOne.SPOR.sporadicHS_outer_le_two
+        CFSG.RankThree.PartOne.SPOR.card_outer_HS_le_two
         CFSG.RankThree.PartOne.SPOR.sporadicOuterOrderLeTwoSimple_holds hp hs hn hc hcop
 
 end CFSG.HardMathSupport.Solomon.Coordinator

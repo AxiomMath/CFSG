@@ -7,7 +7,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HL34Class
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HOvOut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.Parts
 public import CFSG.Sporadic.Schreier.J4SSylowBase
-public import Certificates.Certificate27219
+import Certificates.Kernel.HSStd.L34CentGlue
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -45,7 +46,7 @@ theorem false_of_three_cent_l34
       rw [Subgroup.card_map_of_injective hinj] at this
       exact dx.trans this
     exact isConj_r₃_of_dvd hρx hdvd
-  have hab2 : orderOf (a * b) = 2 := orderOf_mul_eq_two ha hb hab hcomm
+  have hab2 : orderOf (a * b) = 2 := GroupTheory.InvolutionHexagon.orderOf_mul_eq_two ha hb hab hcomm
   have hρa := hconj ha da
   have hρb := hconj hb db
   have hρab := hconj hab2 dab
@@ -60,7 +61,7 @@ theorem false_of_three_cent_l34
   obtain ⟨c, hc⟩ := isConj_iff.1 hρa
   have hcomm' : rho H ψ e a * rho H ψ e b = rho H ψ e b * rho H ψ e a := by
     rw [← map_mul, ← map_mul, hcomm]
-  refine hfi34Check_spec (x := c * rho H ψ e b * c⁻¹) Certificates.certificate27219
+  refine hfi34Check_spec (x := c * rho H ψ e b * c⁻¹) CertificateChecks.KernelHSStd.L34C.hfi34_true
     ?_ ?_ ?_ ?_ ⟨?_, ?_⟩
   · rw [← hc]
     calc c * rho H ψ e b * c⁻¹ * (c * rho H ψ e a * c⁻¹) =

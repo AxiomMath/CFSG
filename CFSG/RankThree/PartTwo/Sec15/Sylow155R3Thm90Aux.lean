@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -165,49 +166,6 @@ theorem exists_mul_fixed {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prim
   rw [mul_inv_cancel_left]
   exact h2
 
-theorem fix_of_mem_zpowers {X : Type*} [Group X] (σ : MulAut X) (hσ : σ ^ 3 = 1) {a : X}
-    (ha : a ^ 3 = 1) (h : σ a ∈ Subgroup.zpowers a) : σ a = a := by
-  by_cases ha1 : a = 1
-  · rw [ha1, map_one]
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-  have hord : orderOf a = 3 := orderOf_eq_prime ha ha1
-  have hkm : a ^ (k % 3) = σ a := by
-    have := zpow_mod_orderOf a k
-    rw [hord] at this
-    rw [← hk, ← this]
-    norm_cast
-  have h3 : σ (σ (σ a)) = a := by
-    have := congrArg (fun f : MulAut X => f a) hσ
-    simpa [pow_succ, MulAut.mul_apply] using this
-  have hcases : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hcases with h0 | h1 | h2
-  · rw [h0] at hkm
-    exfalso
-    apply ha1
-    apply σ.injective
-    rw [← hkm, zpow_zero, map_one]
-  · rw [h1, zpow_one] at hkm
-    exact hkm.symm
-  · rw [h2] at hkm
-    have hsa : σ a = a ^ 2 := by rw [← hkm]; norm_cast
-    have hσσ : σ (σ a) = a := by
-      rw [hsa, map_pow, hsa, ← pow_mul]
-      calc a ^ (2 * 2) = a ^ 3 * a := by rw [← pow_succ]
-        _ = a := by rw [ha, one_mul]
-    rw [hσσ] at h3
-    exfalso
-    rw [hsa] at h3
-    apply ha1
-    calc a = a ^ 2 * a⁻¹ := by group
-      _ = a * a⁻¹ := by rw [h3]
-      _ = 1 := mul_inv_cancel a
-
-theorem eq_one_of_pow_three_of_not_dvd {G : Type*} [Group G] {H : Subgroup G}
-    (hH : ¬ 3 ∣ Nat.card H) {g : G} (hg : g ∈ H) (h3 : g ^ 3 = 1) : g = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one h3) with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exact absurd (h ▸ H.orderOf_dvd_natCard hg) hH
-
 theorem not_dvd_card_theta {J : Type} [Group J] {X : Type} [Group X] [Finite X]
     (hq : CFSG.IsQuasisimple (X ⧸ CFSG.pCore 2 X))
     (e : X ⧸ aschbacherSolvableCore 3 X ≃* J) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -259,7 +217,7 @@ theorem not_dvd_card_theta {J : Type} [Group J] {X : Type} [Group X] [Finite X]
   have hz : QuotientGroup.mk' (CFSG.pCore 2 X) (y : X) ∈
       (aschbacherSolvableCore 3 X).map (QuotientGroup.mk' (CFSG.pCore 2 X)) :=
     Subgroup.mem_map_of_mem _ y.2
-  have hpow := CFSG.RankThree.PartTwo.KFacts.KS14.pow_index_eq_one_of_isPerfect
+  have hpow := pow_index_eq_one_of_central_of_perfect
     ((aschbacherSolvableCore 3 X).map (QuotientGroup.mk' (CFSG.pCore 2 X))) hNbcomm (hcent hz)
   rw [hidx, ← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hpow
   have hyo : orderOf (y : X) = p := by rw [Subgroup.orderOf_coe]; exact hy

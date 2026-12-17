@@ -768,7 +768,7 @@ theorem card_le_pow_sub_two_of_normalizes_statedSU_quot
       nlinarith [pow_pos (by norm_num : 0 < 2) j]
     omega
   have hEtNormR : Et ≤ Subgroup.normalizer (R : Set S) :=
-    hEtR.trans (CFSG.Walter.normalizer_le_normalizer_map_of_characteristic K)
+    hEtR.trans (fit3_normalizer_le_of_characteristic K)
   let P : Sylow r Et := default
   let Er : Subgroup S := P.1.map Et.subtype
   have hEr2 : IsPGroup r Er := P.2.1.map Et.subtype

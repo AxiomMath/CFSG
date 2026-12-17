@@ -48,7 +48,7 @@ theorem isCyclic_of_normalizes_regular (ζ : D ≃ₗ[ZMod 2] D) {d₀ : D} (hd�
     · rw [hu, map_zero, LinearMap.zero_apply]
     obtain ⟨j, rfl⟩ := htr u hu
     rw [hcommpow, hfd, map_zero, LinearMap.zero_apply]
-  set I := RingHom.ker f with hI
+  set I := RingHom.ker f.toRingHom with hI
   have hprime : I.IsPrime := by
     rw [Ideal.isPrime_iff]
     refine ⟨?_, ?_⟩

@@ -78,8 +78,8 @@ theorem a10_NJ_le_M (hS : Setting G) (hU0 : FullCoreLocal G) (hX : A10Facts)
     have hzb : Subgroup.zpowers b ≤ J := Subgroup.zpowers_le.mpr hbJ
     have hxb : x ∉ Subgroup.zpowers b := fun h => hxJ (hzb h)
     have hEel : IsElemAbelian 5 (Subgroup.zpowers b ⊔ Subgroup.zpowers x) := by
-      refine CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hb5)
-        (CFSG.Open.isElemAbelian_zpowers hx5) ?_
+      refine CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb5)
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx5) ?_
       rintro a ⟨m, rfl⟩ c ⟨n, rfl⟩
       exact (Commute.zpow_zpow (hxJc b hbJ : Commute b x) m n).eq
     have hEcard : Nat.card (Subgroup.zpowers b ⊔ Subgroup.zpowers x : Subgroup G) = 5 ^ 2 := by

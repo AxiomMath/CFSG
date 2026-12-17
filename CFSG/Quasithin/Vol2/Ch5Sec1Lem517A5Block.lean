@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.E2Three
 public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.Quasithin.Vol2.Ch5ModulesNat
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517A5Frame
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,15 +22,6 @@ section General
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSolvable_of_isAltType_three' {K : Subgroup G} (h : IsAltType K 3) :
-    Group.IsSolvable ↥K := by
-  obtain ⟨α, -, hker, -⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥(CFSG.pCore 2 ↥K) := (CFSG.pCore_isPGroup (p := 2)).isNilpotent
-  have : Group.IsSolvable ↥(alternatingGroup (Fin 3)) := Group.isSolvable_of_comm (by decide)
-  exact Group.isSolvable_of_ker_le_range (CFSG.pCore 2 ↥K).subtype α
-    (by rw [hker, Subgroup.range_subtype])
-
 theorem false_of_isSolvable_subnormal_sup {X T L K : Subgroup G} (hT : IsPGroup 2 T)
     (hTX : T ≤ X) (hL : L ∈ cComp X) (hKX : K ≤ X) (hsub : (K.subgroupOf X).IsSubnormal)
     (hsol : Group.IsSolvable ↥K) (heq : X = K ⊔ T) : False := by
@@ -38,7 +32,7 @@ theorem false_of_isSolvable_subnormal_sup {X T L K : Subgroup G} (hT : IsPGroup 
   set R := CFSG.solvableRadical ↥X with hR
   have hKR : K.subgroupOf X ≤ R := by
     rw [hR, A3.solvableRadical_eq_solvRad_top]
-    exact le_solvRad_of_subnormal (A3.subnormal_top_iff.mpr hsub) hsol'
+    exact le_solvRad_of_subnormal (Open.IsSubnormal.top_iff.mpr hsub) hsol'
   have htop : R ⊔ T.subgroupOf X = ⊤ := by
     rw [eq_top_iff]
     calc (⊤ : Subgroup ↥X) = (K ⊔ T).subgroupOf X := by rw [← heq, Subgroup.subgroupOf_self]
@@ -77,7 +71,7 @@ variable {G : Type} [Group G] [Finite G] {T M L : Subgroup G} {n : ℕ}
 theorem normalizer_le_of_le (h : Hyp5_0_1 G T M L n) (h432 : Stmt4_3_2) {C : Subgroup G}
     (hC : C ≠ ⊥) (hC2 : IsPGroup 2 C) (hLC : L ≤ Subgroup.normalizer (C : Set G)) :
     Subgroup.normalizer (C : Set G) ≤ M := by
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨C, hC, hC2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (C : Set G)))
   have h1 := (h432 G T M L h.simple h.nonabelian h.qtke h.sylow h.maxTwoLocal h.T_le h.maximal
     h.faithful h.L_le h.normal ⟨n, h.two_le, h.lie⟩).1 M' hM' (hLC.trans hle)
@@ -124,7 +118,7 @@ theorem commutator_le_pCoreOf (h : Hyp5_0_1 G T M L n) {V : Subgroup G}
   have hV2 : IsPGroup 2 V := fun v => ⟨1, Subtype.ext (by simpa using hred.2.2.1.2 v v.2)⟩
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (Subgroup.le_normalizer_iff_commutator_le_right.mp hVL)
-    (le_normalizer_commutator_of hLV Subgroup.le_normalizer)
+    (A5.le_normalizer_commutator hLV Subgroup.le_normalizer)
     (hV2.to_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hLV))
 
 theorem pCoreOf_le_centralizer (h : Hyp5_0_1 G T M L n) {V : Subgroup G}
@@ -231,7 +225,7 @@ theorem false_of_isLin2Type {Y : Subgroup G} (F : S5Frame Y W)
     exact hwC h3.2
   have hfix := hβe ⟨x, hxL⟩ ⟨w, hwB⟩ ⟨w, hwB⟩ hxw.symm
   have hc𝕜 : Nat.card 𝕜 = 2 ^ n := by rw [Nat.card_eq_fintype_card, h𝕜]
-  have : CharP 𝕜 2 := charP_two_of_card hc𝕜
+  have : CharP 𝕜 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc𝕜
   have hsq := Vol2.Ch10.SecE.mul_self_eq_one_of_mulVec_eq CharTwo.two_eq_zero
     (α ⟨x, hxL⟩).2 hβw hfix.symm
   have hα : α (⟨x, hxL⟩ * ⟨x, hxL⟩) = 1 := by
@@ -262,7 +256,7 @@ theorem isA5Block (he234 : E2.E23FourStatement) (h432 : Stmt4_3_2) (hR : L2RankO
   have hchar : ∀ C : Subgroup G, C ≤ baum T → C ≠ ⊥ → (C.subgroupOf (baum T)).Characteristic →
       ¬ L ⊔ T ≤ Subgroup.normalizer (C : Set G) := by
     intro C hCS hC hch hLN
-    exact hNS ((normalizer_le_normalizer_of_characteristic hCS hch).trans
+    exact hNS ((CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCS hch).trans
       (h.normalizer_le_of_le h432 hC (h.sylow.1.to_le (hCS.trans inf_le_left))
         (le_sup_left.trans hLN)))
   have hct : CharTwo (L ⊔ T) :=
@@ -272,7 +266,7 @@ theorem isA5Block (he234 : E2.E23FourStatement) (h432 : Stmt4_3_2) (hR : L2RankO
   have hLc : L ∈ cComp (L ⊔ T) := h.maximal.1.2.1
   have hn3 : ¬ IsAltType K 3 := fun h3 =>
     false_of_isSolvable_subnormal_sup h.sylow.1 le_sup_right hLc hKb.1.2.1 hKb.1.2.2
-      (isSolvable_of_isAltType_three' h3) hKT
+      (A5.isSolvable_of_isAltType_three h3) hKT
   have hKc : K ∈ cComp (L ⊔ T) := hKC hn3
   have hKL : K ≤ L := h.le_of_isShort2 hKb.1.1 hKb.1.2.1
   have hKeq : K = L := by
@@ -284,7 +278,7 @@ theorem isA5Block (he234 : E2.E23FourStatement) (h432 : Stmt4_3_2) (hR : L2RankO
   rcases hty with ⟨m, -, hlin⟩ | h3 | h5
   · exact (false_of_isLin2Type F (F.exists_mem_of_sign h.sylow.1 h.T_le_normalizer) hWQ hO2W
       hlin).elim
-  · exact (not_isSolvable_of_mem_cComp hLc (isSolvable_of_isAltType_three' h3)).elim
+  · exact (not_isSolvable_of_mem_cComp hLc (A5.isSolvable_of_isAltType_three h3)).elim
   · exact h5
 
 end Hyp5_0_1

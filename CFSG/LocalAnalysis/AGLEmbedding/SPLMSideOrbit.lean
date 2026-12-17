@@ -3,6 +3,7 @@ module
 public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LocalAnalysis.AGLEmbedding.SPLMSideCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -128,42 +129,6 @@ theorem le_or_commutator_mem {p : ℕ} [Fact p.Prime] {C T X O N : Subgroup G}
     rw [← hV]
     exact inf_le_right
 
-omit [Finite G] in
-theorem mem_map_conj_iff {Λ : Subgroup G} {g x : G} :
-    x ∈ Λ.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ Λ := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {Λ : Subgroup G} {g : G}
-    (h : Λ.map (MulAut.conj g).toMonoidHom = Λ) : g ∈ Subgroup.normalizer (Λ : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h, mem_map_conj_iff]
-    simpa [mul_assoc] using hx
-  · intro hx
-    rw [← h, mem_map_conj_iff] at hx
-    simpa [mul_assoc] using hx
-
-omit [Finite G] in
-theorem conj_mem_normalizer {Λ : Subgroup G} {g n : G}
-    (hn : n ∈ Subgroup.normalizer ((Λ.map (MulAut.conj g⁻¹).toMonoidHom : Subgroup G) : Set G)) :
-    g * n * g⁻¹ ∈ Subgroup.normalizer (Λ : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hn ⊢
-  intro h
-  have h1 := hn (g⁻¹ * h * g)
-  rw [mem_map_conj_iff, mem_map_conj_iff] at h1
-  simp only [inv_inv] at h1
-  have e1 : g * (g⁻¹ * h * g) * g⁻¹ = h := by group
-  have e2 : g * (n * (g⁻¹ * h * g) * n⁻¹) * g⁻¹ = g * n * g⁻¹ * h * (g * n * g⁻¹)⁻¹ := by group
-  rw [e1, e2] at h1
-  exact h1
-
 theorem commute_of_ne {Λ Λ' : Subgroup G} (hΛ : CFSG.IsComponent Λ)
     (hΛ' : CFSG.IsComponent Λ') (hne : Λ' ≠ Λ) : ∀ a ∈ Λ, ∀ b ∈ Λ', a * b = b * a := by
   rcases CFSG.LocalCores.distinct_components_commute hΛ hΛ' with h | h
@@ -241,7 +206,7 @@ theorem le_normalizer_of_components {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {u 
     intro g hg n hn
     obtain ⟨hnC, hnN⟩ := (hmemN n).mp hn
     refine (hmemN _).mpr ⟨C.mul_mem (C.mul_mem hg hnC) (C.inv_mem hg), fun Λ hΛ => ?_⟩
-    exact conj_mem_normalizer
+    exact conj_mem_normalizer_of_mem_normalizer_map
       (hnN _ (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g⁻¹) hΛ))
   rcases le_or_commutator_mem (C := C) (N := N) hTC hNC hXT hXN hT hO hNn hTOn hTX hTO
     hcC hcT hirr with hTN | hcomm
@@ -255,16 +220,16 @@ theorem le_normalizer_of_components {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {u 
   set Λ₂ := Λ₁.map (MulAut.conj t).toMonoidHom with hΛ₂
   have hc₁ : CFSG.IsComponent Λ₁ := CFSG.LocalCores.isComponent_map_mulEquiv _ hΛ
   have hc₂ : CFSG.IsComponent Λ₂ := CFSG.LocalCores.isComponent_map_mulEquiv _ hc₁
-  have hne₁ : Λ₁ ≠ Λ := fun h => htΛ (mem_normalizer_of_map_conj_eq h)
+  have hne₁ : Λ₁ ≠ Λ := fun h => htΛ (mem_normalizer_of_map_conj_eq_self h)
   have hne₂ : Λ₂ ≠ Λ := by
     intro h
     have h2 : t * t ∈ Subgroup.normalizer (Λ : Set G) := by
-      apply mem_normalizer_of_map_conj_eq
+      apply mem_normalizer_of_map_conj_eq_self
       ext x
       have e : t⁻¹ * (t⁻¹ * x * t) * t = (t * t)⁻¹ * x * (t * t) := by group
-      have e1 : x ∈ Λ₂ ↔ t⁻¹ * x * t ∈ Λ₁ := mem_map_conj_iff
-      have e2 : t⁻¹ * x * t ∈ Λ₁ ↔ t⁻¹ * (t⁻¹ * x * t) * t ∈ Λ := mem_map_conj_iff
-      rw [mem_map_conj_iff, ← e, ← e2, ← e1, h]
+      have e1 : x ∈ Λ₂ ↔ t⁻¹ * x * t ∈ Λ₁ := mem_conj_map
+      have e2 : t⁻¹ * x * t ∈ Λ₁ ↔ t⁻¹ * (t⁻¹ * x * t) * t ∈ Λ := mem_conj_map
+      rw [mem_conj_map, ← e, ← e2, ← e1, h]
     obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
     have htk : t ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hodd : (2 : ℕ).Coprime (orderOf t) := by

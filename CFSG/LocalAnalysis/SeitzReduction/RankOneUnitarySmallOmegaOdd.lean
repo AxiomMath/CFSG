@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySmallParity
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryOmegaRegularMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -103,7 +104,7 @@ theorem dvd_ncard_u3Omega_sub_one_of_card_sylow (h : U3Start G L f t T)
       refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun x hx => ?_)
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
       exact ((Commute.zpow_right (hdt d hd) k).eq).symm
-    exact mem_normalizer_sup_of_mem_inf hdA₁ hdtN
+    exact mem_normalizer_sup' hdA₁ hdtN
   have hDY : D ≤ normalizer ((szT₁ L T ⊔ R₂ ⊔ zpowers t : Subgroup G) : Set G) :=
     hDA.trans hNR₁
   have hfin : (u3Omega L T R₂ t).Finite :=

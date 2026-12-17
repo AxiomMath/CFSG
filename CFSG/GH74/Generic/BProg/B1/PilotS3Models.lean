@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B1.PilotS3Facts
 public import CFSG.GH74.Generic.S3.L3Class
 public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -55,8 +56,8 @@ theorem commute_inv_of_commute {z : SL(3, K)}
     (hz : (z : Matrix (Fin 3) (Fin 3) K) * negBlock K 3 0 = negBlock K 3 0 * z) :
     ((z⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) * negBlock K 3 0 =
       negBlock K 3 0 * ((z⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) := by
-  have e1 := coe_inv_mul_coe z
-  have e2 := coe_mul_coe_inv z
+  have e1 := sl_coe_inv_mul z
+  have e2 := sl_coe_mul_inv z
   calc ((z⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) * negBlock K 3 0
       = ((z⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) * negBlock K 3 0 *
           ((z : Matrix (Fin 3) (Fin 3) K) * ((z⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K)) := by
@@ -107,7 +108,7 @@ theorem commutator_mem_longRootGroup (h2 : (2 : K) ≠ 0) {x y : SL(3, K)}
     have h1' := mul_W_of_commute h2 (commute_inv_of_commute hz)
     have h3 : (z : Matrix (Fin 3) (Fin 3) K) * (((z⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) *
         (1 + negBlock K 3 0)) = 1 + negBlock K 3 0 := by
-      rw [← Matrix.mul_assoc, coe_mul_coe_inv, Matrix.one_mul]
+      rw [← Matrix.mul_assoc, sl_coe_mul_inv, Matrix.one_mul]
     rw [h1', Matrix.mul_smul, h1, smul_smul] at h3
     have h4 := congrFun (congrFun h3 2) 2
     simp only [Matrix.smul_apply, smul_eq_mul, hW22] at h4
@@ -249,7 +250,7 @@ theorem thetaUni_ker_le_center (hU : UnitaryFieldData p f K) :
 theorem grpS3_psu (hU : UnitaryFieldData p f K) (hp : p ≠ 2)
     (h5 : 5 ≤ p ^ f) : GrpS3 (fixedSubfield K p f) (StatedProj (StatedSU 3 (p ^ f) K)) := by
   have hK : Nat.card K = (p ^ f) ^ 2 := hU.card_eq_sq
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have hodd : Odd (Nat.card (fixedSubfield K p f)) := odd_natCard_fixedSubfield hK hp
   have hcard : Nat.card (fixedSubfield K p f) = p ^ f := card_fixedSubfield hK
   have hn : (2 : ℕ) ≤ 3 := by norm_num

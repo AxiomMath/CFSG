@@ -4,6 +4,7 @@ public import Certificates.Data.CFSGNative.J1.Prim
 public import Mathlib.Data.Finset.Card
 import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
 import CFSG.Certificates.Kernel.Spor.TBfsSound
+import CFSG.Init.Control.Id
 
 public section
 
@@ -27,16 +28,11 @@ abbrev DSt := Array Bool × Array (Nat × Nat)
 
 @[expose] def initD (k l0 i : Nat) : Array Bool := ((Array.replicate k false).set! l0 true).set! i true
 
-theorem ite_pure_yieldD {β : Type} (q : Prop) [Decidable q] (a b : β) :
-    (if q then (pure (ForInStep.yield a) : Id (ForInStep β)) else pure (ForInStep.yield b)) =
-      pure (ForInStep.yield (if q then a else b)) := by
-  split <;> rfl
-
 theorem derSearch_fold (n k l0 i : Nat) (lab : Array Nat) (imgs : Array (Array Nat)) :
     derSearch n k l0 i lab imgs =
       ((List.range (k + 1)).foldl (fun s _ => round n k lab imgs s) (initD k l0 i, #[])).2.toList := by
   unfold derSearch
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yieldD,
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yield,
     List.forIn_pure_yield_eq_foldl, pure_bind]
   have h1 : ∀ a b : Nat, [a:b].size = b - a := fun a b => by simp [Std.Legacy.Range.size]
   simp only [h1, Nat.sub_zero, ← List.range_eq_range']

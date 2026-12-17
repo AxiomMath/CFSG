@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.EvenSporG24Hex.Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24ModelHex
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -105,20 +106,12 @@ theorem vecCode_lt (v : Vec) : vecCode v < 4 ^ 14 := by
   rw [vecCode_eq]
   exact hor_lt 14 _ fun j _ => gv_lt v j
 
-theorem f4_ext {x y : F4} (h : x.code.val = y.code.val) : x = y := by
-  cases x
-  cases y
-  simp only [F4.mk.injEq]
-  exact Fin.ext h
-
 theorem vecCode_inj {v w : Vec} (h : vecCode v = vecCode w) : v = w := by
   funext i
   have := dig_vecCode v i.isLt
   rw [h, dig_vecCode w i.isLt] at this
   simp only [gv, i.isLt, dite_eq_left] at this
-  exact f4_ext this.symm
-
-theorem code_add : ∀ x y : F4, (x + y).code.val = x.code.val ^^^ y.code.val := by decide
+  exact Quasithin.H.L34Z.f4_eq_of_code this.symm
 
 theorem code_mul : ∀ x y : F4, (x * y).code.val = mulN x.code.val y.code.val := by decide
 
@@ -159,7 +152,7 @@ theorem vecCode_comb {c d : ℕ} (hc : c < 4) (hd : d < 4) (u w : Vec) :
     (by rw [four_pow]; exact Nat.xor_lt_two_pow (scaleD_lt _ _) (scaleD_lt _ _)) fun i hi => ?_
   rw [dig_vecCode _ hi, dig_xor, scaleD_dig _ _ hi, scaleD_dig _ _ hi, dig_vecCode _ hi,
     dig_vecCode _ hi]
-  simp only [gv, hi, dite_eq_left, comb, code_add, code_mul, code_f4, Nat.mod_eq_of_lt hc,
+  simp only [gv, hi, dite_eq_left, comb, Quasithin.H13.Ch9.L34Q.code_val_add, code_mul, code_f4, Nat.mod_eq_of_lt hc,
     Nat.mod_eq_of_lt hd]
 
 theorem map_comb (U W : ℕ) :
@@ -170,7 +163,7 @@ theorem map_comb (U W : ℕ) :
   rw [List.map_flatMap]
   refine List.flatMap_congr fun c hc => ?_
   rw [List.map_filterMap]
-  refine List.filterMap_congr fun d hd => ?_
+  refine List.filterMap_congr rfl fun d hd => ?_
   rw [List.mem_range] at hc hd
   split
   · rfl
@@ -277,7 +270,7 @@ theorem code_sum : ∀ (n : ℕ) (f : Fin n → F4),
     (∑ b, f b).code.val = xorN (fun b => if h : b < n then (f ⟨b, h⟩).code.val else 0) n
   | 0, f => by simp [xorN]; rfl
   | n + 1, f => by
-    rw [Fin.sum_univ_castSucc, code_add, code_sum n, xorN]
+    rw [Fin.sum_univ_castSucc, Quasithin.H13.Ch9.L34Q.code_val_add, code_sum n, xorN]
     congr 1
     · exact xorN_congr n _ _ fun b hb => by simp [hb, Nat.lt_succ_of_lt hb]
     · rw [dite_eq_left (Nat.lt_succ_self n)]
@@ -316,15 +309,8 @@ theorem vecCode_mulVec (j : Fin 16) (E : List ℕ)
 theorem mulP_congr (C : ℕ) {x y : ℕ} (h : ∀ i < 14, dig x i = dig y i) : mulP C x = mulP C y :=
   xorN_congr 14 _ _ fun b hb => by rw [h b hb]
 
-theorem getD_toArray (L : List ℕ) (i : ℕ) : L.toArray.getD i 0 = L.getD i 0 := by
-  simp only [Array.getD, List.size_toArray]
-  split <;> simp_all
-
 theorem getD_take (L : List ℕ) {i m : ℕ} (h : i < m) : (L.take m).getD i 0 = L.getD i 0 := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_take_of_lt h]
-
-theorem getD_drop (L : List ℕ) (m i : ℕ) : (L.drop m).getD i 0 = L.getD (m + i) 0 := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
 
 theorem getD_ilv : ∀ (U W : List ℕ) (k : ℕ), k < U.length → k < W.length →
     (ilv U W).getD (2 * k) 0 = U.getD k 0 ∧ (ilv U W).getD (2 * k + 1) 0 = W.getD k 0

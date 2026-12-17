@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C9Cent
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C9Seven
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private lemma s1611e3_c9centb_frame_commutator_prod {Z S : Type*} [CommGroup Z] [Group S]
-    (hperf : Group.IsPerfect S) :
-    commutator (Z × S × S) =
-      (⊥ : Subgroup Z).prod ((⊤ : Subgroup S).prod (⊤ : Subgroup S)) := by
-  rw [_root_.commutator_def]
-  simp only [← Subgroup.top_prod_top]
-  rw [Subgroup.commutator_prod_prod, Subgroup.commutator_prod_prod]
-  simp only [show ⁅(⊤ : Subgroup Z), ⊤⁆ = ⊥ from commutator_eq_bot Z,
-    show ⁅(⊤ : Subgroup S), ⊤⁆ = ⊤ from hperf.commutator_eq_top]
 
 private lemma s1611e3_c9centb_ker_fst_comp_eq_commutator {A S : Type*} [Group A] [Group S]
     (hperf : Group.IsPerfect S) {F : Subgroup A}
@@ -31,7 +22,7 @@ private lemma s1611e3_c9centb_ker_fst_comp_eq_commutator {A S : Type*} [Group A]
         ((⊤ : Subgroup S).prod (⊤ : Subgroup S)) := by
     rw [_root_.commutator_def, Subgroup.map_commutator,
       Subgroup.map_top_of_surjective e.toMonoidHom e.surjective]
-    exact s1611e3_c9centb_frame_commutator_prod hperf
+    exact s1611e3_commutator_prod hperf
   apply le_antisymm
   · intro x hx
     rw [MonoidHom.mem_ker] at hx
@@ -97,7 +88,7 @@ theorem s1611e3_case9_cent_seven {D : Data G} (h : S1611e3Std D) {V₀ V L : Sub
   have hTb2 : IsPGroup 2 Tb := by
     rw [hTb]
     exact D.sylowM.isPGroup.comap_subtype.map (actTil V₀ V hV)
-  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hrk : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) = 18 :=
     s16t_case9_rk_top D h.h1217 hV hc.setting.hyp151 (s1611e3_nine_v1Sub h9) hc.ne_bot
       h9.2.2.1 h9.2.2.2.1
@@ -117,7 +108,7 @@ theorem s1611e3_case9_cent_seven {D : Data G} (h : S1611e3Std D) {V₀ V L : Sub
   obtain ⟨e⟩ := h9.1
   have hL3 : IsL3 ↥(lBar V₀ V hV L) 1 := h9.2.1
   have hperf : Group.IsPerfect ↥(lBar V₀ V hV L) :=
-    s16c167_isPSL_isPerfect (s16c167_isPSL_of_isL3 hL3)
+    s16h_e3_l3_isPerfect_of_isPSL (s16n9b_isPSL_of_isL3 hL3)
   let F : Subgroup (MulAut (Vtil V₀ V hV)) := Fstar Mb
   let eF : ↥F ≃* Multiplicative (ZMod 7) × ↥(lBar V₀ V hV L) × ↥(lBar V₀ V hV L) := e
   let E : Subgroup (MulAut (Vtil V₀ V hV)) := (commutator ↥F).map F.subtype

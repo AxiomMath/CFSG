@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasBActi
 public import CFSG.Sporadic.SuzOddCore.SmallAut
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -54,7 +58,7 @@ theorem mem_g2ShortParabolicRadical_of_pow_eq_one
   have heq := eq_of_le_of_card_ge (le_sup_left : g2ShortParabolicRadical K ≤ _ ⊔ zpowers w)
     (by rw [hm, hX]; exact Nat.le_of_dvd (by norm_num) hm10)
   rw [heq]
-  exact mem_sup_right (mem_zpowers w)
+  exact Subgroup.mem_sup_right (mem_zpowers w)
 
 end G2
 
@@ -115,7 +119,7 @@ theorem exists_mem_commute_of_quaternion {Q₀ R : Subgroup G}
       exact orderOf_eq_prime (by rw [pow_two]; exact hR u hu) hu1'
     rw [h] at h2
     omega
-  obtain ⟨v, hv, hvu⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨v, hv, hvu⟩ := exists_mem_notMem_of_lt hlt
   have hv1 : v ≠ 1 := fun h => hvu (by rw [h]; exact one_mem _)
   have huv : u * v ≠ 1 := fun h => hvu (by
     rw [eq_inv_of_mul_eq_one_right h]
@@ -141,7 +145,7 @@ theorem exists_mem_commutator_mem [Finite G] {p : ℕ} [Fact p.Prime] {P N₁ N�
   have : ((N₂.subgroupOf P).map (QuotientGroup.mk' (N₁.subgroupOf P))).Normal :=
     hn₂.map _ (QuotientGroup.mk'_surjective _)
   have hne' : (N₂.subgroupOf P).map (QuotientGroup.mk' (N₁.subgroupOf P)) ≠ ⊥ := by
-    obtain ⟨s, hs2, hs1⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne h12 hne)
+    obtain ⟨s, hs2, hs1⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne h12 hne)
     intro hbot
     have h : QuotientGroup.mk' (N₁.subgroupOf P) ⟨s, h2P hs2⟩ ∈
         (N₂.subgroupOf P).map (QuotientGroup.mk' (N₁.subgroupOf P)) := ⟨⟨s, h2P hs2⟩, hs2, rfl⟩
@@ -242,7 +246,7 @@ theorem eq_one_of_mem_centralizer_sec3B (hS : Sec3Suz G A A₁ R g E F x Zs P T 
   have hA₁x : A₁ ≤ centralizer ({x} : Set G) := fun a ha =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (mem_inf.mp hxA₁).2 a ha)
   have hwx : w ∈ centralizer ((zpowers x : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers]
+    rw [centralizer_zpowers']
     exact mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hw x hxB).symm
   have hwA₁ : w ∈ centralizer (A₁ : Set G) := Subgroup.centralizer_le (le_sec3B hA₁x) hw
   have hwR : w ∈ normalizer (R : Set G) :=
@@ -255,7 +259,7 @@ theorem eq_one_of_mem_centralizer_sec3B (hS : Sec3Suz G A A₁ R g E F x Zs P T 
   have hXR := hsyl.eq_of_le le_sup_left (sup_le hsyl.le (zpowers_le.mpr ⟨⟨hwx, hwA₁⟩, hwR⟩)) hX2
   have hwR' : w ∈ R := by
     rw [← hXR]
-    exact mem_sup_right (mem_zpowers w)
+    exact Subgroup.mem_sup_right (mem_zpowers w)
   have hwZ : w ∈ centerIn (sec3B A₁ x) := mem_inf.mpr ⟨hS.R_le hwR', hw⟩
   rw [hS.B_center] at hwZ
   have h3 : orderOf w ∣ 3 := hS'.order_x ▸ orderOf_dvd_of_mem_zpowers hwZ
@@ -360,7 +364,7 @@ theorem card_le_eight_of_le_centralizer_Q
   have hS := hSz.setting
   have hFr := hS.frame
   have hstd := hS.base.hyp.standard
-  have hKt := AS76b.tightlyEmbedded_centralizer hstd
+  have hKt := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hRK : R ≤ centralizer (A : Set G) := hS.sylowR.le
   have hAK : ∀ a ∈ A, a ∈ centralizer (A : Set G) → a = 1 := by
@@ -437,7 +441,7 @@ theorem card_le_eight_of_le_centralizer_Q
       rw [hQ₀, mem_map_iff_mem hfinj, mem_subgroupOf] at h1
       exact h1
     have hc'N : (c' : ModGL .G2 Kf) ∈ normalizer (G2.g2Q0 Kf l : Set (ModGL .G2 Kf)) :=
-      G2.mem_normalizer_of_conj (key c' hcN) fun q hq => by
+      mem_normalizer_of_both (key c' hcN) fun q hq => by
         simpa using key c'⁻¹ (by rw [map_inv]; exact inv_mem hcN) q hq
     have hc'Q := G2.g2ShortParabolicRadical_inf_normalizer_g2Q0_le hKf hl0 ⟨hc'D₀, hc'N⟩
     rw [hQ₀, ← hM.E_eq, ← tr_sup hQC hBCC]
@@ -483,7 +487,7 @@ theorem card_le_eight_of_le_centralizer_Q
     rw [hD.center_D] at hw
     exact centralizer_le_normalizer _ (Subgroup.centralizer_le hQ₀D (mem_inf.mp hw).2)
   have hW64 : Nat.card (Q₀ ⊔ (E ⊓ A) : Subgroup G) = 64 := by
-    have h := card_sup_mul_card_inf hZN
+    have h := card_sup_mul_card_inf_ch62 hZN
     rw [hQZ, Nat.card_zpowers, hz2, hQ₀8, hEA16] at h
     omega
   have hWA : Q₀ ⊔ (E ⊓ A) ≤ A := sup_le hQ₀A inf_le_right
@@ -492,9 +496,9 @@ theorem card_le_eight_of_le_centralizer_Q
   have hKZ : centralizer (A : Set G) ⊓ (E ⊓ A) = ⊥ :=
     eq_bot_iff.mpr fun w hw =>
       mem_bot.mpr (hAK w (mem_inf.mp (mem_inf.mp hw).2).2 (mem_inf.mp hw).1)
-  have hM₁ := card_sup_mul_card_inf (hWA.trans hAN)
+  have hM₁ := card_sup_mul_card_inf_ch62 (hWA.trans hAN)
   rw [hKW, card_bot, mul_one, hW64] at hM₁
-  have hN₁ := card_sup_mul_card_inf ((inf_le_right : E ⊓ A ≤ A).trans hAN)
+  have hN₁ := card_sup_mul_card_inf_ch62 ((inf_le_right : E ⊓ A ≤ A).trans hAN)
   rw [hKZ, card_bot, mul_one, hEA16] at hN₁
   have hidx : (centralizer (A : Set G) ⊔ (E ⊓ A)).relIndex
       (centralizer (A : Set G) ⊔ (Q₀ ⊔ (E ⊓ A))) = 4 := by
@@ -508,7 +512,7 @@ theorem card_le_eight_of_le_centralizer_Q
     exact Nat.eq_of_mul_eq_mul_right hpos (by rw [h]; ring)
   have hSM : S ≤ centralizer (A : Set G) ⊔ (Q₀ ⊔ (E ⊓ A)) := fun s hs => by
     obtain ⟨k, hk, c, hc, rfl⟩ := hdec s hs
-    exact mul_mem (mem_sup_left hk) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hc)
   have hrel : (centralizer (A : Set G) ⊔ (E ⊓ A)).relIndex S ≤ 4 := by
     rw [← hidx]
     exact relIndex_le_of_le_right hSM (by rw [hidx]; norm_num)
@@ -560,8 +564,8 @@ theorem step37_iii
   have hEP : E ≤ P := hSz.P_cE.symm.le.trans inf_le_left
   have hRT : R ≤ T := hFr.R_le_E.trans (hEP.trans hSz.P_le)
   have hRM : R ≤ normalizer (M : Set G) := fun r hr =>
-    mem_normalizer_inf (mem_normalizer_centralizer (hSz.T_Q (hRT hr)))
-      (mem_normalizer_normalizer (centralizer_le_normalizer _ (hRQ₀ hr)))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_centralizer_of_mem_normalizer (hSz.T_Q (hRT hr)))
+      (mem_normalizer_normalizer_of (centralizer_le_normalizer _ (hRQ₀ hr)))
   have hHM : M ⊔ R ≤ normalizer (M : Set G) := sup_le le_normalizer hRM
   have hHQ₀ : M ⊔ R ≤ normalizer (Q₀ : Set G) :=
     sup_le inf_le_right (hRQ₀.trans (centralizer_le_normalizer _))
@@ -582,7 +586,7 @@ theorem step37_iii
     exact hS₂
   exfalso
   have hS₁N : S₁ ≤ normalizer ((S₁ ⊓ M : Subgroup G) : Set G) := fun w hw =>
-    mem_normalizer_inf (le_normalizer hw) (hHM (hS₁.le hw))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hw) (hHM (hS₁.le hw))
   obtain ⟨s, hs, hsQ₀, hsc⟩ := Sec3.exists_mem_commutator_mem hS₁.isPGroup (le_inf hQ₀S₁ hQ₀M)
     inf_le_left heq (hS₁.le.trans hHQ₀) hS₁N
   obtain ⟨r, hr, hr1, hrs⟩ := Sec3.exists_mem_commute_of_quaternion hQ.Q₀_iso hRQ₀
@@ -598,7 +602,7 @@ theorem step37_iii
   have heq' := eq_of_le_of_card_ge (le_sup_left : Q₀ ≤ Q₀ ⊔ zpowers s) (by rw [hQ₀8]; exact h8)
   exact hsQ₀ (by
     rw [heq']
-    exact mem_sup_right (mem_zpowers s))
+    exact Subgroup.mem_sup_right (mem_zpowers s))
 
 end Step37iii
 

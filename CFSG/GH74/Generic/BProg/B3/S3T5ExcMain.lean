@@ -22,7 +22,7 @@ theorem isExcB2_of_center (hF : GenericKnownFacts) {G : Type} [Group G] [Finite 
     (hA : Nonempty (kBar J ⧸ center (kBar J) ≃* alternatingGroup (Fin n)))
     (hZ : center (kBar J) ≠ ⊥) : IsExcB2 (kBar J) := by
   have hq : IsQuasisimple (kBar J) := TwoThin.isQuasisimple_hat hJ
-  have hO : pPrimeCore 2 (kBar J) = ⊥ := CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot ↥J
+  have hO : pPrimeCore 2 (kBar J) = ⊥ := Uniqueness.pPrimeCore_quotient_pPrimeCore ↥J
   have hZ2 : IsPGroup 2 ↥(center (kBar J)) :=
     (isPGroup_two_center_of_subnormal hO Subgroup.IsSubnormal.top).of_equiv
       (Subgroup.centerCongr Subgroup.topEquiv)

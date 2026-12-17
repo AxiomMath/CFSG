@@ -32,6 +32,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelBlockT
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelBlockGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelBlockCommute
 public import CFSG.Quasithin.H13.NQRigidShortTools
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -80,7 +84,7 @@ theorem cpu_short_of_setup
     rw [eq_top_iff]
     intro g _
     obtain ⟨l, hl, s, hs, rfl⟩ := hGLS g
-    exact mul_mem (mem_sup_left hl) (mem_sup_right hs)
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hs)
   have hkerLb : ((QuotientGroup.mk' (CFSG.pCore 2 Γ)).subgroupMap L).ker =
       (CFSG.pCore 2 Γ).subgroupOf L := by
     ext x
@@ -104,7 +108,7 @@ theorem cpu_short_of_setup
     CFSG.QuasithinUnique.Setup.Lift.center_eq_bot_of_odd_central_extension hF hLbq.1
       ((centerQuotEquivOfMulEquiv θ).symm.trans eJ) (Nat.coprime_two_right.mp hcop)
   have hZJ : center (↥L ⧸ (CFSG.pCore 2 Γ).subgroupOf L) = ⊥ := by
-    have h := CFSG.QuasithinUnique.Setup.Lift.center_map_equiv θ
+    have h := center_map_mulEquiv θ
     rw [hZb] at h
     exact (map_eq_bot_iff_of_injective _ θ.injective).mp h
   have hCQ : centralizer (V : Set Γ) = CFSG.pCore 2 Γ := by
@@ -151,7 +155,7 @@ theorem cpu_short_of_setup
     exact (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mp
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hL₀q)
   have : IsSimpleGroup ↥(L.map ρ) := α₀.isSimpleGroup
-  have hZL₀ : center ↥(L.map ρ) = ⊥ := center_eq_bot_of_isSimpleGroup (by
+  have hZL₀ : center ↥(L.map ρ) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (by
     obtain ⟨a, b, hab⟩ := hnc
     exact ⟨α₀.symm a, α₀.symm b, fun h => hab (by simpa using congrArg α₀ h)⟩)
   have hE := eq_one_of_mem_centralizer hO2 hGL hP₀2 hPG hGLP hZL₀
@@ -182,7 +186,7 @@ theorem cpu_short_of_setup
     · rw [← CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ, commutator_comm]
       exact hJV
     · exact (QuotientGroup.quotientMulEquivOfEq hZL₀).trans (QuotientGroup.quotientBot.trans α₀)
-  have hcharTop := charTwo_top_of_isCharacteristicP hchar
+  have hcharTop := CGT.PushingUpLit.Glue.charTwo_top_of_isCharacteristicP hchar
   have hLc : CFSG.QuasithinUnique.Setup.Lift.IsCompList (autOn (⊤ : Subgroup Γ) V) 1
       (fun _ => L.map ρ) := hAut ▸ isCompList_one hcomp hE
   have hout := QuasithinUnique.Setup.Lift.actual_block_production_of_canonical

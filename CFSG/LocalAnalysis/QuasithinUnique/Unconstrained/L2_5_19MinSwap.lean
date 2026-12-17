@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,37 +16,13 @@ section Swap
 
 variable {G : Type} [Group G]
 
-theorem exists_involution_of_isPGroup_ne_bot [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
-    ∃ r ∈ P, r ≠ 1 ∧ r ^ 2 = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.card_eq_one.mp (by simpa using hk))
-  have hdvd : 2 ∣ Nat.card P := by
-    rw [hk]
-    exact dvd_pow_self 2 hk0
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  have hy' : orderOf (y : G) = 2 := by rw [Subgroup.orderOf_coe, hy]
-  refine ⟨y, y.2, ?_, orderOf_dvd_iff_pow_eq_one.mp (by rw [hy'])⟩
-  intro h1
-  rw [h1, orderOf_one] at hy'
-  omega
-
-theorem mem_normalizer_inf' {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  exact (and_congr (hA h) (hB h))
-
 theorem mem_normalizer_conjugate_of {A : Subgroup G} {g s : G}
     (h : s * g * s⁻¹ ∈ Subgroup.normalizer (A : Set G)) :
     g ∈ Subgroup.normalizer ((CFSG.conjugate A s : Subgroup G) : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
   intro x
   have h1 := Subgroup.mem_normalizer_iff.mp h (s * x * s⁻¹)
-  rw [BenderBranch.mem_conjugate_iff, BenderBranch.mem_conjugate_iff]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have e : s * (g * x * g⁻¹) * s⁻¹ = (s * g * s⁻¹) * (s * x * s⁻¹) * (s * g * s⁻¹)⁻¹ := by group
   rw [e]
   exact h1
@@ -79,7 +57,7 @@ theorem exists_central_involution_or_card_le_four [Finite G] {R R2 D : Subgroup 
   set Q : Subgroup G := R2 ⊓ CFSG.conjugate R2 s with hQ
   have hDQ : D ≤ Subgroup.normalizer (Q : Set G) := by
     intro d hd
-    refine mem_normalizer_inf' (hR2D hd) (mem_normalizer_conjugate_of ?_)
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hR2D hd) (mem_normalizer_conjugate_of ?_)
     have hd' : s * d * s⁻¹ ∈ D := by
       have := Subgroup.mem_normalizer_iff.mp hsD d
       exact this.mp hd
@@ -87,15 +65,15 @@ theorem exists_central_involution_or_card_le_four [Finite G] {R R2 D : Subgroup 
   have hss : s * s ∈ Subgroup.normalizer (R2 : Set G) := by
     rw [← pow_two]; exact hR2D hs2
   have hsQ : s ∈ Subgroup.normalizer (Q : Set G) := by
-    rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     have e2 : CFSG.conjugate R2 (s * s) = R2 :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hss
-    rw [hQ, BenderBranch.conjugate_inf, BenderBranch.conjugate_conjugate, e2, inf_comm]
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hss
+    rw [hQ, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, H13.A7.conjugate_conjugate_eq_conjugate_mul, e2, inf_comm]
   have hWQ : D ⊔ Subgroup.zpowers s ≤ Subgroup.normalizer (Q : Set G) :=
     sup_le hDQ ((Subgroup.zpowers_le).mpr hsQ)
   by_cases hQ1 : Q = ⊥
   · left
-    have hconjR : CFSG.conjugate R s = R := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hsR
+    have hconjR : CFSG.conjugate R s = R := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hsR
     have h1 : (CFSG.conjugate R2 s).relIndex R = 2 := by
       have := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj s⁻¹).toMonoidHom) R2 R
         (MulAut.conj s⁻¹).injective
@@ -110,10 +88,10 @@ theorem exists_central_involution_or_card_le_four [Finite G] {R R2 D : Subgroup 
   · right
     have hQW : Q ≤ D ⊔ Subgroup.zpowers s :=
       (inf_le_left.trans (hR2R.trans hRD)).trans le_sup_left
-    have hne := inf_centralizer_ne_bot_of_normalizes hW hQW hWQ hQ1
+    have hne := inf_centralizer_ne_bot_of_normalized hW hQW hWQ hQ1
     have hP2 : IsPGroup 2 ↥(Q ⊓ Subgroup.centralizer ((D ⊔ Subgroup.zpowers s : Subgroup G) :
         Set G)) := hW.to_le (inf_le_left.trans hQW)
-    obtain ⟨r, hr, hr1, hr2⟩ := exists_involution_of_isPGroup_ne_bot hP2 hne
+    obtain ⟨r, hr, hr1, hr2⟩ := exists_involution_of_ne_bot hP2 hne
     have hrQ : r ∈ Q := hr.1
     refine ⟨r, hrQ.1, hr1, hr2, fun w hw => ?_⟩
     exact Subgroup.mem_centralizer_iff.mp hr.2 w hw

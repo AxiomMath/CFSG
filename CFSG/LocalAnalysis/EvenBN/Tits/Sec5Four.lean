@@ -23,7 +23,7 @@ theorem Hyp.mem_centralizer_tSup_iff (hd : d.Hyp) {X : Subgroup (Equiv.Perm (Fin
     rw [mem_centralizer_iff]
     intro y hy
     have hyl : d.lift y ∈ d.liftSub X ⊔ zpowers d.t :=
-      mem_sup_left (mem_liftSub.2 ⟨y, hy, hXD hy, rfl⟩)
+      Subgroup.mem_sup_left (mem_liftSub.2 ⟨y, hy, hXD hy, rfl⟩)
     have h1 := mem_centralizer_iff.1 h _ hyl
     exact ((hd.commute_lift_iff hx (hXD hy)).1 h1.symm).symm
   · intro h
@@ -48,7 +48,7 @@ theorem centralizer_tSup_le (d : Data G) (X : Subgroup (Equiv.Perm (Fin 1755))) 
     centralizer ((d.liftSub X ⊔ zpowers d.t : Subgroup G) : Set G) ≤
       centralizer ({d.t} : Set G) := fun _ hx =>
   mem_centralizer_singleton_iff.2
-    (mem_centralizer_iff.1 hx _ (mem_sup_right (mem_zpowers _))).symm
+    (mem_centralizer_iff.1 hx _ (Subgroup.mem_sup_right (mem_zpowers _))).symm
 
 theorem Hyp.centralizer_B
     (hd : d.Hyp) : centralizer (d.B : Set G) = d.B := by
@@ -64,9 +64,9 @@ theorem Hyp.centralizer_B
       mem_liftSub.2 ⟨_, hρF, hFD hρF, rfl⟩
     rcases hd.eq_lift_or hxC (hFD hρF) with h | h
     · rw [h]
-      exact mem_sup_left hmem
+      exact Subgroup.mem_sup_left hmem
     · rw [h]
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hmem)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hmem)
   · intro x hx
     rw [mem_centralizer_iff]
     intro y hy
@@ -104,9 +104,9 @@ theorem Hyp.centralizer_A
       mem_liftSub.2 ⟨_, hE, hD, rfl⟩
     rcases hd.eq_lift_or hx hD with h | h
     · rw [h]
-      exact mem_sup_left hmem
+      exact Subgroup.mem_sup_left hmem
     · rw [h]
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hmem)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hmem)
   have hcF : ∀ x (hx : x ∈ centralizer (d.A : Set G)),
       (d.ρ ⟨x, d.centralizer_tSup_le _ hx⟩ : Equiv.Perm (Fin 1755)) ∈ Model.hatF := by
     intro x hx
@@ -128,7 +128,7 @@ theorem Hyp.centralizer_A
     · have hxC := d.centralizer_tSup_le _ hx
       have hxF := hcF x hx
       by_cases hD : (d.ρ ⟨x, hxC⟩ : Equiv.Perm (Fin 1755)) ∈ titsD
-      · exact mem_sup_left (hmemA x hxC hD hxF)
+      · exact Subgroup.mem_sup_left (hmemA x hxC hD hxF)
       ·
         have hyx : y⁻¹ * x ∈ centralizer ({d.t} : Set G) := mul_mem (inv_mem hy) hxC
         have hρyx : (d.ρ ⟨y⁻¹ * x, hyx⟩ : Equiv.Perm (Fin 1755)) =
@@ -153,7 +153,7 @@ theorem Hyp.centralizer_A
         have h1 := hmemA _ hyx hyxD hyxF
         have e : x = y * (y⁻¹ * x) := by group
         rw [e]
-        exact mul_mem (mem_sup_right (mem_zpowers y)) (mem_sup_left h1)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers y)) (Subgroup.mem_sup_left h1)
     · rw [zpowers_le]
       refine (hd.mem_centralizer_tSup_iff hED hy).2 ?_
       rw [hy5]

@@ -18,7 +18,7 @@ theorem famF_E7 :
     FamF .E7 := by
   refine famF_of_fAt fun X _ _ _ n p f hp hp2 hX hq z hz => ?_
   obtain ⟨K, _, _, hK, ⟨E⟩⟩ := nonempty_mulEquiv_adjointGroup .E7
-    (GH74.chevalleyExceptionalModel_of_lieModel (t := .E7) (by decide) hX).2
+    (F3FG.lieModel_exceptional (τ := .E7) (by decide) hX).2
   have : Fact p.Prime := ⟨hp⟩
   have hf : f ≠ 0 := by
     rintro rfl

@@ -14,6 +14,7 @@ public import Certificates.Certificate136120
 public import Certificates.Certificate136121
 public import Certificates.Certificate136122
 public import Certificates.Certificate136123
+import Certificates.Kernel.KDenseP.MonFive
 
 public section
 
@@ -82,7 +83,7 @@ theorem fiveReps_twoARep :
     ∀ k < 31, TwoARep
       (FreeGroup.lift (fun i : Fin 9 => gw fiveGens[i.val]!) (wordF 9 (fiveReps[k]!).v)) := by
   intro k hk
-  rw [lift_wordF_eq_rhsW (powEqs_of_relEqs relEqs_all)]
+  rw [lift_wordF_eq_rhsW (CertificateChecks.KernelKDenseP.MonFive.powEqs_ok CertificateChecks.KernelKDenseP.MonFive.rel_ok)]
   exact fiveReps_rhs_twoARep k hk
 
 theorem fiveGen_eight_ne_one :

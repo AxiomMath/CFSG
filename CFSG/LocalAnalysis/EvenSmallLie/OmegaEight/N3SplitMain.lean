@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitPlusEnd
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitMinusEnd
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitInStage1Main
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -16,11 +20,11 @@ variable {G : Type*} [Group G]
 
 theorem sup_zpowers_mul (U : Subgroup G) (t x₀ : G) :
     U ⊔ zpowers (t * x₀) ⊔ zpowers t = U ⊔ zpowers x₀ ⊔ zpowers t := by
-  have ht₁ : t ∈ U ⊔ zpowers x₀ ⊔ zpowers t := mem_sup_right (mem_zpowers t)
-  have hx₁ : x₀ ∈ U ⊔ zpowers x₀ ⊔ zpowers t := mem_sup_left (mem_sup_right (mem_zpowers x₀))
-  have ht₂ : t ∈ U ⊔ zpowers (t * x₀) ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have ht₁ : t ∈ U ⊔ zpowers x₀ ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
+  have hx₁ : x₀ ∈ U ⊔ zpowers x₀ ⊔ zpowers t := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers x₀))
+  have ht₂ : t ∈ U ⊔ zpowers (t * x₀) ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have htx : t * x₀ ∈ U ⊔ zpowers (t * x₀) ⊔ zpowers t :=
-    mem_sup_left (mem_sup_right (mem_zpowers _))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
   have hx₂ : x₀ ∈ U ⊔ zpowers (t * x₀) ⊔ zpowers t := by
     have h1 := mul_mem (inv_mem ht₂) htx
     rwa [inv_mul_cancel_left] at h1
@@ -65,7 +69,7 @@ theorem nsc_of_unique [Finite G] {t : G} {S₀ Q : Subgroup G} (ht2 : t * t = 1)
     A ≤ Q ⊔ zpowers t := by
   have htc' : ∀ x ∈ S₀ ⊔ zpowers t, x * t = t * x := by
     intro x hx
-    obtain ⟨s, hs, e | e⟩ := (mem_sup_zpowers_iff ht2 htc).1 hx <;> rw [e]
+    obtain ⟨s, hs, e | e⟩ := (EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_sup_zpowers_iff ht2 htc).1 hx <;> rw [e]
     · exact htc s hs
     · calc s * t * t = (s * t) * t := rfl
         _ = (t * s) * t := by rw [htc s hs]
@@ -76,14 +80,14 @@ theorem nsc_of_unique [Finite G] {t : G} {S₀ Q : Subgroup G} (ht2 : t * t = 1)
   have hAtle : At ≤ S₀ ⊔ zpowers t := sup_le hA le_sup_right
   have hFt : At = F ⊔ zpowers t := by
     refine le_antisymm (fun x hx => ?_) (sup_le inf_le_left le_sup_right)
-    obtain ⟨s, hs, e | e⟩ := (mem_sup_zpowers_iff ht2 htc).1 (hAtle hx)
+    obtain ⟨s, hs, e | e⟩ := (EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_sup_zpowers_iff ht2 htc).1 (hAtle hx)
     · rw [e] at hx ⊢
-      exact mem_sup_left ⟨hx, hs⟩
+      exact Subgroup.mem_sup_left ⟨hx, hs⟩
     · rw [e] at hx ⊢
       have hsAt : s ∈ At := by
-        have h1 := mul_mem hx (mem_sup_right (mem_zpowers t) : t ∈ At)
+        have h1 := mul_mem hx (Subgroup.mem_sup_right (mem_zpowers t) : t ∈ At)
         rwa [mul_assoc, ht2, mul_one] at h1
-      exact mul_mem (mem_sup_left ⟨hsAt, hs⟩) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left ⟨hsAt, hs⟩) (Subgroup.mem_sup_right (mem_zpowers t))
   have hcAt : Nat.card At = 128 := by
     rw [hAt, card_sup_zpowers ht2 htA htAc, hAc]
   have htF : t ∉ F := fun h => htS (mem_inf.1 h).2
@@ -95,34 +99,34 @@ theorem nsc_of_unique [Finite G] {t : G} {S₀ Q : Subgroup G} (ht2 : t * t = 1)
   have hFn : ∀ s ∈ S₀, ∀ f ∈ F, s * f * s⁻¹ ∈ F := by
     intro s hs f hf
     refine mem_inf.2 ⟨?_, S₀.mul_mem (S₀.mul_mem hs (mem_inf.1 hf).2) (S₀.inv_mem hs)⟩
-    obtain ⟨x, hx, e | e⟩ := (mem_sup_zpowers_iff ht2 htAc).1 (mem_inf.1 hf).1
+    obtain ⟨x, hx, e | e⟩ := (EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_sup_zpowers_iff ht2 htAc).1 (mem_inf.1 hf).1
     · rw [e]
-      exact mem_sup_left (hAn s (mem_sup_left hs) x hx)
+      exact Subgroup.mem_sup_left (hAn s (Subgroup.mem_sup_left hs) x hx)
     · rw [e]
       have h1 : s * (x * t) * s⁻¹ = (s * x * s⁻¹) * t := by
         have hst : s * t = t * s := htc s hs
         calc s * (x * t) * s⁻¹ = s * x * (t * s⁻¹) := by group
-          _ = s * x * (s⁻¹ * t) := by rw [commute_inv_of_commute hst]
+          _ = s * x * (s⁻¹ * t) := by rw [inv_comm_of hst]
           _ = (s * x * s⁻¹) * t := by group
       rw [h1]
-      exact mul_mem (mem_sup_left (hAn s (mem_sup_left hs) x hx)) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left (hAn s (Subgroup.mem_sup_left hs) x hx)) (Subgroup.mem_sup_right (mem_zpowers t))
   have hAtsq : ∀ x ∈ At, x * x = 1 := by
     intro x hx
-    obtain ⟨y, hy, e | e⟩ := (mem_sup_zpowers_iff ht2 htAc).1 hx <;> rw [e]
+    obtain ⟨y, hy, e | e⟩ := (EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_sup_zpowers_iff ht2 htAc).1 hx <;> rw [e]
     · exact hAsq y hy
     · calc y * t * (y * t) = y * (t * y) * t := by group
         _ = y * (y * t) * t := by rw [htAc y hy]
         _ = 1 := by rw [← mul_assoc, hAsq y hy, one_mul, ht2]
   have hAtc : ∀ x ∈ At, ∀ y ∈ At, x * y = y * x := fun x hx y hy =>
-    commute_of_sq_eq_one hAtsq hx hy
+    comm_of_sq hAtsq hx hy
   have hcentF : ∀ s ∈ S₀, (∀ f ∈ F, s * f = f * s) → s ∈ centralizer (A : Set G) := by
     intro s hs hsF
     refine mem_centralizer_iff.2 fun a ha => ?_
-    obtain ⟨y, hy, e | e⟩ := (mem_sup_zpowers_iff ht2 htc).1 (hA ha)
+    obtain ⟨y, hy, e | e⟩ := (EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_sup_zpowers_iff ht2 htc).1 (hA ha)
     · rw [e] at ha ⊢
-      exact (hsF y ⟨mem_sup_left ha, hy⟩).symm
+      exact (hsF y ⟨Subgroup.mem_sup_left ha, hy⟩).symm
     · have hyAt : y ∈ At := by
-        have h1 := mul_mem (mem_sup_left ha : a ∈ At) (mem_sup_right (mem_zpowers t) : t ∈ At)
+        have h1 := mul_mem (Subgroup.mem_sup_left ha : a ∈ At) (Subgroup.mem_sup_right (mem_zpowers t) : t ∈ At)
         rwa [e, mul_assoc, ht2, mul_one] at h1
       rw [e]
       have h2 := hsF y ⟨hyAt, hy⟩
@@ -137,11 +141,11 @@ theorem nsc_of_unique [Finite G] {t : G} {S₀ Q : Subgroup G} (ht2 : t * t = 1)
   have hCSc : ∀ x ∈ CS, x * t = t * x := fun x hx => htc x hx.1
   have hCeq : (S₀ ⊔ zpowers t) ⊓ centralizer (A : Set G) = CS ⊔ zpowers t := by
     refine le_antisymm (fun x hx => ?_) (sup_le (inf_le_inf_right _ le_sup_left)
-      (zpowers_le.2 ⟨mem_sup_right (mem_zpowers t), mem_centralizer_iff.2 fun a ha =>
+      (zpowers_le.2 ⟨Subgroup.mem_sup_right (mem_zpowers t), mem_centralizer_iff.2 fun a ha =>
         (htAc a ha)⟩))
-    obtain ⟨s, hs, e | e⟩ := (mem_sup_zpowers_iff ht2 htc).1 hx.1
+    obtain ⟨s, hs, e | e⟩ := (EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_sup_zpowers_iff ht2 htc).1 hx.1
     · rw [e] at hx ⊢
-      exact mem_sup_left ⟨hs, hx.2⟩
+      exact Subgroup.mem_sup_left ⟨hs, hx.2⟩
     · rw [e] at hx ⊢
       have hsC : s ∈ centralizer (A : Set G) := by
         refine mem_centralizer_iff.2 fun a ha => ?_
@@ -154,7 +158,7 @@ theorem nsc_of_unique [Finite G] {t : G} {S₀ Q : Subgroup G} (ht2 : t * t = 1)
             _ = s * (a * t) := by rw [h2]
             _ = s * a * t := by group
         exact mul_right_cancel h3
-      exact mul_mem (mem_sup_left ⟨hs, hsC⟩) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left ⟨hs, hsC⟩) (Subgroup.mem_sup_right (mem_zpowers t))
   have hcCS : Nat.card CS = 64 := by
     have h1 := card_sup_zpowers ht2 htCS hCSc
     rw [← hCeq, hC] at h1
@@ -162,7 +166,7 @@ theorem nsc_of_unique [Finite G] {t : G} {S₀ Q : Subgroup G} (ht2 : t * t = 1)
   have hFsc : ∀ s ∈ S₀, (∀ f ∈ F, s * f = f * s) → s ∈ F := by
     intro s hs hsF
     have hFCS : F ≤ CS := fun f hf => ⟨(mem_inf.1 hf).2, mem_centralizer_iff.2 fun a ha =>
-      hAtc a (mem_sup_left ha) f (mem_inf.1 hf).1⟩
+      hAtc a (Subgroup.mem_sup_left ha) f (mem_inf.1 hf).1⟩
     have heq : F = CS := Subgroup.eq_of_le_of_card_ge hFCS (by rw [hcF, hcCS])
     rw [heq]
     exact ⟨hs, hcentF s hs hsF⟩

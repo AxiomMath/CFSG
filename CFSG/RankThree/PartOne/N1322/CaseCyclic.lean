@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.N1322.CaseBasic
 public import CFSG.RankThree.PartOne.N1322.CoreData
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -93,7 +94,7 @@ theorem no_refl_normalizing_cyclic (h4 : (4 : K) ≠ 0) {H : Subgroup (GL (Fin 3
   have hw0 : w ≠ 0 := by
     intro h0
     apply hx0
-    have := mulVec_inv_mulVec (g : GL (Fin 3) K) x
+    have := glInv_mulVec (g : GL (Fin 3) K) x
     rw [← hw, h0, Matrix.mulVec_zero] at this
     exact this.symm
   have hgkx : (((g : GL (Fin 3) K) ^ k : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ x = w := by

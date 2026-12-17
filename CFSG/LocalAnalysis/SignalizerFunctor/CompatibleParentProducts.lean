@@ -71,7 +71,7 @@ theorem compatible_parent_product_full_centralizers
     MulDistribMulAction.compHom GroupType internalActor.subtype
   let _internalBaseAction : MulAction internalActor GroupType := _internalAction.toMulAction
   have internal_pgroup : IsPGroup prime internalActor :=
-    (elementary_abelian_isPGroup prime selected (elementary_abelian_of_le prime elementary member.1)).of_equiv
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime selected (elementary_abelian_of_le prime elementary member.1)).of_equiv
       (Subgroup.subgroupOfEquivOfLe member.1).symm
   have internal_fixed : ∀ actorElement : internalActor, actorElement • element = element := by
     intro actorElement

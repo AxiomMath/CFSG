@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Basic
 public import CFSG.ClassicalInvolution.Balance.WeakFrame.Member
 public import CFSG.ClassicalInvolution.Balance.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,9 +16,6 @@ open scoped MatrixGroups
 section Involutions
 
 private def elemT : SL(2, ZMod 3) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two_of]⟩
-
-private theorem sl2Three_sq_one : ∀ s : SL(2, ZMod 3), s * s = 1 → s = 1 ∨ s = -1 := by
-  decide +kernel
 
 private theorem sl2Three_anti : ∀ x y : SL(2, ZMod 3), x * x = -1 → y * y = -1 → y ≠ x →
     y ≠ x * (-1) → (x * y) * (x * y) = -1 ∧ y * x = (x * y) * (-1) := by
@@ -35,22 +33,15 @@ private theorem elemT_cube : elemT ^ 3 = 1 := by decide +kernel
 
 private theorem elemT_neg_cube : (elemT * (-1)) ^ 3 ≠ 1 := by decide +kernel
 
-private theorem sl2Three_neg_ne : (-1 : SL(2, ZMod 3)) ≠ 1 := by decide +kernel
-
-private theorem sl2Three_neg_mul_neg : (-1 : SL(2, ZMod 3)) * (-1) = 1 := by decide +kernel
-
-private theorem sl2Three_neg_central : ∀ s : SL(2, ZMod 3), s * (-1) = (-1) * s := by
-  decide +kernel
-
 theorem exists_anticomm₃ (α : SL(2, ZMod 3) →* SL(2, ZMod 3)) (hα : ∀ s, α (α s) = s)
     (hne : ∃ s, α s ≠ s) : ∃ w : SL(2, ZMod 3), α w = w * (-1) := by
   by_contra hcon
   push Not at hcon
   have hinj : Function.Injective α := fun a b h => by rw [← hα a, ← hα b, h]
   have h1 : α (-1) = -1 := by
-    have hsq : α (-1) * α (-1) = 1 := by rw [← map_mul, sl2Three_neg_mul_neg, map_one]
-    rcases sl2Three_sq_one _ hsq with h | h
-    · exact absurd (hinj (by rw [h, map_one])) sl2Three_neg_ne
+    have hsq : α (-1) * α (-1) = 1 := by rw [← map_mul, neg_one_mul_self, map_one]
+    rcases eq_of_mul_self _ hsq with h | h
+    · exact absurd (hinj (by rw [h, map_one])) sl23_neg_one_ne_one
     · exact h
   have hX : ∀ x : SL(2, ZMod 3), x * x = -1 → α x = x := by
     intro x hx
@@ -68,7 +59,7 @@ theorem exists_anticomm₃ (α : SL(2, ZMod 3) →* SL(2, ZMod 3)) (hα : ∀ s,
         calc (elemT * x * elemT⁻¹) * (elemT * x * elemT⁻¹) = elemT * (x * x) * elemT⁻¹ := by
               group
           _ = elemT * (-1) * elemT⁻¹ := by rw [hx]
-          _ = -1 := by rw [sl2Three_neg_central elemT]; group
+          _ = -1 := by rw [neg_one_central elemT]; group
       have h2 := hX _ hx'
       rw [map_mul, map_mul, map_inv, hX x hx] at h2
       have h3 : α elemT * x = elemT * x * elemT⁻¹ * α elemT := by
@@ -93,8 +84,8 @@ theorem exists_anticomm₃ (α : SL(2, ZMod 3) →* SL(2, ZMod 3)) (hα : ∀ s,
       have hq2 : (q * q) * (q * q) = 1 := by
         calc (q * q) * (q * q) = q ^ 4 := by simp [pow_succ, mul_assoc]
           _ = 1 := hq
-      rcases sl2Three_sq_one (q * q) hq2 with h | h
-      · rcases sl2Three_sq_one q h with h' | h'
+      rcases eq_of_mul_self (q * q) hq2 with h | h
+      · rcases eq_of_mul_self q h with h' | h'
         · rw [h', map_one]
         · rw [h', h1]
       · exact hX q h
@@ -120,7 +111,7 @@ theorem IsClassicalMember3.isCentralInvolution (h : IsClassicalMember3 K z) :
     exact orderOf_dvd_iff_pow_eq_one.mp (by rw [h.orderOf_eq_two])
   central := by
     intro k hk
-    have := CFSG.ClassicalInvolution.isSubnormal_le h.subnormal hk
+    have := IsSubnormal.le h.subnormal hk
     exact (Subgroup.mem_centralizer_singleton_iff.mp this).symm
 
 end Member
@@ -183,7 +174,7 @@ theorem eq_one_or_eq_of_sq [Finite G] (hφ : IsChart3 K φ) (hz : IsCentralInvol
   have h2 : (2 : ZMod 3) ≠ 0 := by decide
   have hx1 : (⟨x, hx⟩ : ↥K) * ⟨x, hx⟩ = 1 := Subtype.ext hsq
   have hφsq : φ ⟨x, hx⟩ * φ ⟨x, hx⟩ = 1 := by rw [← map_mul, hx1, map_one]
-  rcases sl2_sq_eq_one h2 hφsq with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self h2 hφsq with h | h
   · left
     have hmem : (⟨x, hx⟩ : ↥K) ∈ classicalInvolutionOddCore ↥K := by
       rw [← hφ.ker_eq]

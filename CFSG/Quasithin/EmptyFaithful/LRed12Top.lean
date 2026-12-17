@@ -71,7 +71,7 @@ theorem no_excShape (hV : ∀ v : V, v ^ 2 = 1) (hsolv : Group.IsSolvable ↥X)
   have hbJ : b ∈ Jhat X := hAJ hbA
   obtain ⟨g, hgX, j, hjcl, hbj, ⟨n, hjn⟩, hjC⟩ :=
     exists_three_element hV hsolv hO2 hsyl hgen hbJ hb2 hbC
-  have hb'J : g * b * g⁻¹ ∈ Jhat X := conj_mem_Jhat hgX hbJ
+  have hb'J : g * b * g⁻¹ ∈ Jhat X := mem_Jhat_conj hgX hbJ
   have hjJ : j ∈ Jhat X := by
     have : Subgroup.closure ({b, g * b * g⁻¹} : Set (MulAut V)) ≤ Jhat X := by
       rw [Subgroup.closure_le]
@@ -209,7 +209,7 @@ theorem no_excShape (hV : ∀ v : V, v ^ 2 = 1) (hsolv : Group.IsSolvable ↥X)
       rw [Nat.card_zpowers, hzord]; exact ⟨1, rfl⟩
     have h2 := (coprime_decomp hodd hV (W := ⊤) (fun _ _ w _ => Subgroup.mem_top w)).2
     have hw' : w ∈ commSub ⊤ (Subgroup.zpowers z) ⊓ (⊤ ⊓ fixV (Subgroup.zpowers z)) :=
-      ⟨commSub_mono le_top le_rfl hw, Subgroup.mem_top w, mem_fixV_zpowers_iff.mpr hzw⟩
+      ⟨commSub_mono le_top le_rfl hw, Subgroup.mem_top w, mem_fixV_zpowers_iff_apply.mpr hzw⟩
     rw [h2, Subgroup.mem_bot] at hw'
     exact hw'
   have hU4 : rk U ≤ 4 := by
@@ -223,7 +223,7 @@ theorem no_excShape (hV : ∀ v : V, v ^ 2 = 1) (hsolv : Group.IsSolvable ↥X)
   have hUbot : U = ⊥ := (Subgroup.eq_bot_iff_forall _).mpr fun w hw => hfpf w hw (hzU w hw)
   have hfix : commV F ≤ fixV (Subgroup.zpowers z) := commSub_eq_bot_iff.mp hUbot
   exact hz1 (eq_one_of_fix_commV hV hsolv hO2 hzJ fun v hv =>
-    mem_fixV_zpowers_iff.mp (hfix hv))
+    mem_fixV_zpowers_iff_apply.mp (hfix hv))
 
 end Main
 

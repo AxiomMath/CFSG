@@ -44,46 +44,36 @@ public import CFSG.Sporadic.Bridge.BOrder
 public import CFSG.Sporadic.Bridge.BSurjInputs
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.Sporadic.ThSchreier.KernelAut
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import CFSG.Walter.JRFacts
 public import Certificates.Certificate10027
 public import Certificates.Certificate10095
-public import Certificates.Certificate10095Base
 public import Certificates.Certificate10100
 public import Certificates.Certificate10101
 public import Certificates.Certificate10102
-public import Certificates.Certificate10104
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate2051
-public import Certificates.Certificate2053
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate9201
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallInner4
 import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddE6
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+public import CFSG.Sporadic.Co2Schreier.QCheckInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2145
 
 public section
 
@@ -155,7 +145,7 @@ theorem frob_mul_self (hK : Nat.card K = 81) {τ : K ≃+* K} (hτ : ∀ x, τ x
   rwa [sq] at this
 
 theorem ringChar_ne_two_of_card (hK : Nat.card K = 81) : ringChar K ≠ 2 :=
-  CFSG.ComponentClassification.CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K
+  ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K
     (by rw [hK]; decide)
 
 omit [Finite K] in

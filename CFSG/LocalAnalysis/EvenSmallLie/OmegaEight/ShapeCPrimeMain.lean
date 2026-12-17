@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ShapeCPrimeLinear
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ShapeCPrimeTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.CPrime
 open Subgroup Matrix CFSG.EvenSmallLie.UnitarySix.YamadaPar CFSG.EvenSmallLie.OmegaEight.Stage1
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {A : Subgroup G} {g : G}
-    (h : ∀ x ∈ A, g * x * g⁻¹ ∈ A) : g ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 namespace Setting
 
@@ -85,7 +79,7 @@ theorem false_of_setting [Finite G]
     calc n * e * n⁻¹ * (n * e * n⁻¹) = n * (e * e) * n⁻¹ := by group
       _ = 1 := by rw [hS.E_mul_self he]; group
   have htE' : t ∈ E' := by
-    refine hmemE'.2 ⟨t * a, mul_mem t_mem_E (mem_sup_left hS.rad.a_mem_Q), ?_⟩
+    refine hmemE'.2 ⟨t * a, mul_mem t_mem_sup (Subgroup.mem_sup_left hS.rad.a_mem_Q), ?_⟩
     calc n * (t * a) * n⁻¹ = (n * t * n⁻¹) * (n * a * n⁻¹) := by group
       _ = t * a * a := by rw [hnt, hna]
       _ = t := by rw [mul_assoc, hS.rad.Q_mul_self hS.rad.a_mem_Q, mul_one]
@@ -116,7 +110,7 @@ theorem false_of_setting [Finite G]
     obtain ⟨e, he, hex⟩ := hmemE'.1 hx.1
     rw [← hex]
     have hu' : n⁻¹ * u * n ∈ U ⊔ zpowers c := by
-      have := (mem_normalizer_iff.1 (inv_mem hnN) u).1 (mem_sup_left hu)
+      have := (mem_normalizer_iff.1 (inv_mem hnN) u).1 (Subgroup.mem_sup_left hu)
       simpa using this
     have he' := (mem_normalizer_iff.1 (hS.TH_le_normalizer_E hu') e).1 he
     refine hmemE'.2 ⟨_, he', ?_⟩
@@ -148,7 +142,7 @@ theorem false_of_setting [Finite G]
         mul_inv_cancel_right]
       exact mul_mem (hlA u ⟨huE', hu⟩).1 htE'
   have hmE : n⁻¹ * l * n ∈ normalizer (E : Set G) := by
-    refine mem_normalizer_of_conj_mem fun e he => ?_
+    refine mem_normalizer_of_forall fun e he => ?_
     obtain ⟨f, hf, hfe⟩ := hmemE'.1 (hlE' _ (hmemE'.2 ⟨e, he, rfl⟩))
     have h : n⁻¹ * l * n * e * (n⁻¹ * l * n)⁻¹ = f := by
       calc n⁻¹ * l * n * e * (n⁻¹ * l * n)⁻¹ = n⁻¹ * (l * (n * e * n⁻¹) * l⁻¹) * n := by group

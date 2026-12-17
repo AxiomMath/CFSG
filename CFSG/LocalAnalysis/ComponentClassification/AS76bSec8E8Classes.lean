@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E8Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcSub
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bSec8ExcSub
 
 public section
 
@@ -94,30 +96,6 @@ theorem charTwo_e8Reps
   intro x hx
   obtain ⟨hx2, hx1⟩ := involution_e8Reps x hx
   exact EvenOddRadical.charTwo_of_involution (.ordinary .E8) (x := x) hx2 hx1
-
-theorem map_closure_odd_le_e8 {C : Type*} [Group C] (α : MulAut C) (x : C) :
-    (closure {c | c * x = x * c ∧ Odd (orderOf c)}).map α.toMonoidHom ≤
-      closure {c | c * α x = α x * c ∧ Odd (orderOf c)} := by
-  rw [MonoidHom.map_closure]
-  refine closure_mono ?_
-  rintro _ ⟨c, ⟨hc, hodd⟩, rfl⟩
-  refine ⟨?_, ?_⟩
-  · simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, hc, map_mul]
-  · simpa only [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq] using hodd
-
-theorem residualMem_conj_of_witness {C : Type*} [Group C] {x : C} {P : Subgroup C}
-    (hP : IsPGroup 2 P) (hPx : P ≤ closure {c | c * x = x * c ∧ Odd (orderOf c)})
-    (hx : x ∈ ⁅P, P⁆) (g : C) : Exc.ResidualMem (g * x * g⁻¹) := by
-  have hg : g * x * g⁻¹ = MulAut.conj g x := (MulAut.conj_apply g x).symm
-  rw [hg]
-  have h1 : closure {c : C | c * MulAut.conj g x = MulAut.conj g x * c ∧ Odd (orderOf c)} ≤
-      AS76b.oUpperTwo (Exc.cent (MulAut.conj g x)) :=
-    closure_mono fun c hc => ⟨mem_centralizer_singleton_iff.2 hc.1, hc.2⟩
-  have hP' := (map_mono hPx).trans (map_closure_odd_le_e8 (MulAut.conj g) x)
-  refine commutator_le_admResidual_of_isPGroup (hP'.trans (h1.trans le_sup_left)) (hP.map _) ?_
-  rw [← map_commutator]
-  exact mem_map_of_mem _ hx
 
 theorem e8FramePt_eq_prod
     (F : List (Fin Tag.E8.rank → ℤ)) :
@@ -308,18 +286,18 @@ theorem residualMem_e8Reps
   · obtain ⟨g, hg⟩ := isConj_iff.1 cX
     obtain ⟨P, hP, hPx, hxP⟩ := residual_witness_e8_x hm hK
     rw [← hg]
-    exact residualMem_conj_of_witness hP hPx hxP g
+    exact E6Sec8.residualMem_conj_of hP hPx hxP g
   · obtain ⟨g, hg⟩ := isConj_iff.1 cY
     obtain ⟨P, hP, hPx, hxP⟩ := residual_witness_e8_y (K := K)
     rw [← hg]
-    exact residualMem_conj_of_witness hP hPx hxP g
+    exact E6Sec8.residualMem_conj_of hP hPx hxP g
   · obtain ⟨g, hg⟩ := isConj_iff.1 cZ
     obtain ⟨P, hP, hPx, hxP⟩ := residual_witness_e8_z (K := K)
     rw [← hg]
-    exact residualMem_conj_of_witness hP hPx hxP g
+    exact E6Sec8.residualMem_conj_of hP hPx hxP g
   · obtain ⟨g, hg⟩ := isConj_iff.1 cU
     obtain ⟨P, hP, hPx, hxP⟩ := residual_witness_e8_u (K := K)
     rw [← hg]
-    exact residualMem_conj_of_witness hP hPx hxP g
+    exact E6Sec8.residualMem_conj_of hP hPx hxP g
 
 end CFSG.ComponentClassification.RankTwoExceptional.E8

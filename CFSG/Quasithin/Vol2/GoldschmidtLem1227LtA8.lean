@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtSLFam
 public import CFSG.Quasithin.H13.LinearOrders
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtUI
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_2
 
 public section
 
@@ -32,7 +33,7 @@ theorem false_of_alt8 (h : LtHyp G T K Y) (hKH : K ≤ H)
   have := isSimpleGroup_sl_four_zmod_two
   have hnonab := sl_four_zmod_two_nonabelian
   have hν' : Function.Surjective (e8.toMonoidHom.comp ν) := e8.surjective.comp hν
-  obtain ⟨φ, hφs, hk, hS⟩ := exists_phi_sylow h hnonab (SL.isSylowTwoOf_unitriangular
+  obtain ⟨φ, hφs, hk, hS⟩ := exists_phi_sylow h hnonab (E9P2.FinInst.isSylowTwoOf_unitriangular
     (by norm_num : 1 ≤ 4)) (e8.toMonoidHom.comp ν) hν'
   obtain ⟨m, hm, hd, Θ, hΘ⟩ := sl_data h (le_refl 4) (by norm_num) φ hk hS
   obtain ⟨d, hd13, hdN⟩ := hd rfl

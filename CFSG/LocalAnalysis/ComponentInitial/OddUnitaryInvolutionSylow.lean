@@ -48,7 +48,7 @@ theorem exists_fixed_even_sl2 (h : UnitaryFieldData p f K) (hp : p ≠ 2) (hr : 
       ∃ ρ : SpecialLinearGroup (Fin 2) k →* hypPSU h r ε, Even (Nat.card ρ.range) ∧
         ∀ s ∈ ρ.range, α s = s := by
   have := h.finite
-  have hk2 : ringChar h.fixedField ≠ 2 := ringChar_fixedField_ne_two h hp
+  have hk2 : ringChar h.fixedField ≠ 2 := GH74.GLS.Stage2.Signalizer.Ivk8.kaUGOrth_ringChar h hp
   have hK2 : ringChar K ≠ 2 := by
     have : CharP K p := h.charP
     rwa [ringChar.eq K p]

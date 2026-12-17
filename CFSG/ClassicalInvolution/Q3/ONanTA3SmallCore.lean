@@ -36,11 +36,6 @@ theorem oddCoreImg_eq_bot {t : Y} (hno : NoOddNormalAt t) {H : Subgroup Y}
 
 @[expose] def q8List (t a b : Y) : List Y := [1, a, t, t * a, b, b * a, b * t, b * (t * a)]
 
-theorem q8_eq_of_sq_eq_one {w : QuaternionGroup 2} (h1 : w * w = 1) (h2 : w ≠ 1) :
-    w = QuaternionGroup.a 2 := by
-  revert w
-  decide +kernel
-
 theorem q8_cases (w : QuaternionGroup 2) :
     w = QuaternionGroup.a 0 ∨ w = QuaternionGroup.a 1 ∨ w = QuaternionGroup.a 2 ∨
       w = QuaternionGroup.a 3 ∨ w = QuaternionGroup.xa 0 ∨ w = QuaternionGroup.xa 1 ∨
@@ -96,7 +91,7 @@ theorem datum_shape_of_odd {R : Subgroup Y} {S : Sylow 2 R} {t : Y} (hd : TightD
       apply hιinj
       rw [map_mul, hts, ht2, map_one]
     have hs1 : s' ≠ 1 := fun h => ht1 (by rw [← hts, h, map_one])
-    have hw := q8_eq_of_sq_eq_one (w := e s') (by rw [← map_mul, hs2, map_one])
+    have hw := q8_eq_of_sq_eq_one (q := e s') (by rw [← map_mul, hs2, map_one])
       (fun h => hs1 (e.injective (by rw [h, map_one])))
     have : s' = z := by
       rw [hz, ← hw, MulEquiv.symm_apply_apply]

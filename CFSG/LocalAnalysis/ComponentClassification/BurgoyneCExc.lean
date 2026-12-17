@@ -27,7 +27,7 @@ theorem isSolvable_outer_of_exceptional {G : Type} [Group G] {τ : StatedLieTag}
       revert hτ hR
       cases τ <;> decide
     exact (LieType.Chevalley.exceptional_Chevalley_model_Schreier G τ p f hτ'
-      (GH74.chevalleyExceptionalModel_of_lieModel hτ' hL)).1
+      (HarrisLit.T1.F3FG.lieModel_exceptional hτ' hL)).1
 
 theorem burgoynePropC_exceptional (hE3 : BurgoyneExcPropCInput) {X : Type} [Group X] [Finite X]
     (hX : IsM4 X) {τ : StatedLieTag} {n' p' f' : ℕ} (hτ : τ ∈ Burgoyne.oddExceptionalTags)

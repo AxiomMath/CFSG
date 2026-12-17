@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dL5Tits
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dA8Trans
 public import CFSG.GroupTheory.GL52.Simple
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,7 +15,7 @@ namespace K21dL5Proof
 
 noncomputable def slEquivGL5 : SL5 ≃* GL (Fin 5) (ZMod 2) :=
   MulEquiv.ofBijective (Matrix.SpecialLinearGroup.toGL : Matrix.SpecialLinearGroup (Fin 5) (ZMod 2) →* _)
-    CFSG.GroupTheory.GL52.bijective_toGL_G52
+    Literature.GL52.bijective_toGL
 
 theorem card_SL5 : Nat.card SL5 = 2 ^ 10 * 3 ^ 2 * 5 * 7 * 31 := by
   rw [Nat.card_congr slEquivGL5.toEquiv]
@@ -22,7 +24,7 @@ theorem card_SL5 : Nat.card SL5 = 2 ^ 10 * 3 ^ 2 * 5 * 7 * 31 := by
 theorem factorization_card_SL5_two : (Nat.card SL5).factorization 2 = 10 := by
   rw [card_SL5]
   have h1 : (2 ^ 10 * 3 ^ 2 * 5 * 7 * 31 : ℕ) = 2 ^ 10 * 9765 := by norm_num
-  rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (show ¬ (2 ∣ 9765) by norm_num)]
   simp
@@ -30,8 +32,8 @@ theorem factorization_card_SL5_two : (Nat.card SL5).factorization 2 = 10 := by
 theorem factorization_card_SL5_three : (Nat.card SL5).factorization 3 = 2 := by
   rw [card_SL5]
   have h1 : (2 ^ 10 * 3 ^ 2 * 5 * 7 * 31 : ℕ) = 3 ^ 2 * 1085 * 2 ^ 10 := by norm_num
-  rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three,
     Nat.factorization_eq_zero_of_not_dvd (show ¬ (3 ∣ 1085) by norm_num),
     Nat.factorization_eq_zero_of_not_dvd (show ¬ (3 ∣ 2 ^ 10) by norm_num)]
@@ -181,35 +183,17 @@ theorem exists_conj_of_card_nine {G F F' : Subgroup SL5} (hF : F ≤ G) (hF' : F
       rw [← Subgroup.map_map]
     _ = Subgroup.map (MulAut.conj (d : SL5)).toMonoidHom F' := by rw [h4]
 
-theorem map_conj_mul {G : Type} [Group G] (H : Subgroup G) (a b : G) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_inv_conj {G : Type} [Group G] (H : Subgroup G) (q : G) :
-    (H.map (MulAut.conj q).toMonoidHom).map (MulAut.conj q⁻¹).toMonoidHom = H := by
-  rw [← map_conj_mul, inv_mul_cancel]
-  ext x
-  simp
-
-theorem map_conj_of_mem_normalizer {G : Type} [Group G] {H : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj n).toMonoidHom = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.1 hn
-
 theorem concl_of_levi {G E0 E : Subgroup SL5}
     (hG : ∀ d ∈ G, ∃ q ∈ upperSub5, ∃ n ∈ Subgroup.normalizer (E0 : Set SL5), d = q * n)
     (hE0 : E0 ≤ G) (hE0c : Nat.card E0 = 9) (hE : E ≤ G) (hEc : Nat.card E = 9)
     (hc : K21dConcl upperSub5 E0) : K21dConcl upperSub5 E := by
   obtain ⟨d, hdG, hdE⟩ := exists_conj_of_card_nine hE hE0 hEc hE0c
   obtain ⟨q, hq, n, hn, hdqn⟩ := hG d hdG
-  rw [hdqn, map_conj_mul, map_conj_of_mem_normalizer hn] at hdE
+  rw [hdqn, conj_map_mul, map_conj_eq_self hn] at hdE
   have hU : upperSub5.map (MulAut.conj q⁻¹).toMonoidHom = upperSub5 :=
     Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer (upperSub5.inv_mem hq))
   have hE' : E.map (MulAut.conj q⁻¹).toMonoidHom = E0 := by
-    rw [hdE, map_conj_inv_conj]
+    rw [hdE, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   have := hc
   rw [← hU, ← hE'] at this
   exact K21dConcl.of_map (MulAut.conj q⁻¹) this

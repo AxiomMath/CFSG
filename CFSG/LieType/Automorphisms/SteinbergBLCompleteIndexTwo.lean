@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,37 +49,11 @@ section Inner
 
 variable {G : Type*} [Group G]
 
-theorem mulAut_conj_conj (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) :=
-  MulEquiv.ext fun x => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 instance instNormalRangeMulAutConj (G : Type*) [Group G] :
     ((MulAut.conj : G →* MulAut G).range).Normal where
   conj_mem := by
     rintro _ ⟨g, rfl⟩ α
-    exact ⟨α g, (mulAut_conj_conj α g).symm⟩
-
-theorem center_eq_bot_of_simple [IsSimpleGroup G] (h : ∃ x y : G, x * y ≠ y * x) :
-    Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h' | h'
-  · exact h'
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := h
-    have hx : x ∈ Subgroup.center G := h' ▸ Subgroup.mem_top x
-    exact hxy (Subgroup.mem_center_iff.1 hx y).symm
-
-theorem conj_injective_of_center_eq_bot (h : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro g g' e
-  have hc : g'⁻¹ * g ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun x => by
-    have h1 := congrArg (fun α : MulAut G => α x) e
-    simp only [MulAut.conj_apply] at h1
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
-      _ = g'⁻¹ * g * x := by group
-  rw [h, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
+    exact ⟨α g, (Fischer.mul_conj_mul_inv α g).symm⟩
 
 end Inner
 

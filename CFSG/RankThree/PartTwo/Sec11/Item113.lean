@@ -88,18 +88,6 @@ theorem le_normalizer_of_isPGroup_of_le_centralizer (h45 : Sec4.Item4_5) (hG : T
     rw [this]
     exact hy
 
-omit [Finite G] in
-theorem le_centralizer_of_le_normalizer_zpowers {c : G} (hc : orderOf c = 3) {Q : Subgroup G}
-    (hQ : IsPGroup 3 Q) (hQN : Q ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G)) :
-    Q ≤ Subgroup.centralizer ({c} : Set G) := by
-  intro q hq
-  obtain ⟨k, hk⟩ := hQ ⟨q, hq⟩
-  have hk' : q ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : q * c * q⁻¹ ∈ Subgroup.zpowers c :=
-    (Subgroup.mem_normalizer_iff.mp (hQN hq) c).mp (Subgroup.mem_zpowers c)
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact Sec12.commute_of_conj_mem_zpowers hc h1 hk'
-
 theorem mem_sectionCentralizer_of_mem_thetaQuotCentralizer {A L : Subgroup G} {z : G}
     (hzA : z ∈ A) (hz : z ∈ Sec4.thetaQuotCentralizer L) :
     z ∈ Late.sectionCentralizer A L ((aschbacherSolvableCore 3 L).map L.subtype) := by
@@ -136,18 +124,6 @@ theorem mem_theta_of_mem_thetaQuotCentralizer {L : Subgroup G}
         _ = u * x := by group
   rw [hZ, Subgroup.mem_bot, hu, QuotientGroup.eq_one_iff] at hcen
   exact hcen
-
-theorem eq_one_of_mem_theta_of_pow_eq_one {L : Subgroup G} {l : L}
-    (hl : l ∈ aschbacherSolvableCore 3 L) {k : ℕ} (hk : l ^ 3 ^ k = 1) : l = 1 := by
-  have hθ3 : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 L) :=
-    (solvable_prime_complement_core_characterization Nat.prime_three).2.2.1
-  have h1 : orderOf l ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf l ∣ Nat.card (aschbacherSolvableCore 3 L) := by
-    have := Subgroup.orderOf_dvd_natCard _ hl
-    exact this
-  have hcop : Nat.Coprime (3 ^ k) (Nat.card (aschbacherSolvableCore 3 L)) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 theorem commutator_mem_thetaQuotCentralizer {L : Subgroup G}
     (hL : Sec9.IsList1016 (L ⧸ aschbacherSolvableCore 3 L)) {Q : Subgroup G} (hQ : IsPGroup 3 Q)
@@ -292,7 +268,7 @@ theorem item113_of_item111First (h97 : Sec9.Item97) (h112 : Item112) (h45 : Sec4
       rw [← hWs]
       exact ⟨⟨x, hAHW hx⟩, h2, rfl⟩
     exact h3.1
-  have hRC := le_centralizer_of_le_normalizer_zpowers hcord hR3 hRH
+  have hRC := Sec12.le_centralizer_of_isPGroup hcord hR3 hRH
   have hRN : R ≤ Subgroup.normalizer (L : Set G) :=
     le_normalizer_of_isPGroup_of_le_centralizer h45 h.toTheoremFourHyp hc3 hc1 hR3 hRC L
       h.mem_thetaComponentsAt
@@ -314,7 +290,7 @@ theorem item113_of_item111First (h97 : Sec9.Item97) (h112 : Item112) (h45 : Sec4
     obtain ⟨k, hk⟩ := hT3 ⟨_, T.mul_mem (T.mul_mem (T.mul_mem ht hdT') (T.inv_mem ht))
       (T.inv_mem hdT')⟩
     have h3 : (⟨t * d * t⁻¹ * d⁻¹, hlL⟩ : L) = 1 :=
-      eq_one_of_mem_theta_of_pow_eq_one h2 (k := k)
+      eq_one_of_mem_theta_of_pow_eq_one h2 (e := k)
         (Subtype.ext (by simpa using congrArg Subtype.val hk))
     have h4 : t * d * t⁻¹ * d⁻¹ = 1 := congrArg Subtype.val h3
     calc t * d = t * d * t⁻¹ * d⁻¹ * (d * t) := by group
@@ -434,3 +410,21 @@ theorem item113_of_item111First (h97 : Sec9.Item97) (h112 : Item112) (h45 : Sec4
     (Subgroup.subgroupOfEquivOfLe (inf_le_left : R ⊓ Sec4.thetaQuotCentralizer L ≤ R)).surjective
 
 end CFSG.RankThree.PartTwo.Sec11
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec10.Item1014Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec4.Step462UAlphaProof.eq_one_of_mem_of_mem_thetaQuotCentralizer {X : Subgroup G}
+    (hZ : Subgroup.center (X ⧸ aschbacherSolvableCore 3 X) = ⊥) {u : G} (huX : u ∈ X)
+    (huC : u ∈ Sec4.thetaQuotCentralizer X) (hu3 : u ^ 3 = 1) : u = 1 := by
+  have hθ := Sec11.mem_theta_of_mem_thetaQuotCentralizer hZ huX huC
+  have := Sec11.eq_one_of_mem_theta_of_pow_eq_one hθ (e := 1) (Subtype.ext (by simpa using hu3))
+  exact congrArg Subtype.val this
+
+end CFSG.RankThree.PartTwo.Sec10.Item1014Proof

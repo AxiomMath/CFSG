@@ -7,6 +7,12 @@ public import CFSG.GH74.Generic.BProg.B2.PumpupTable
 public import CFSG.GH74.Generic.BProg.B3.L2CompOrders
 public import CFSG.GH74.Generic.S45.LPsl2Cover
 public import CFSG.GH74.Generic.S45.LSporMathA
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.GH74.E2.CompCertsJ3
+import CFSG.GH74.E2.CompCertsMathieu
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.GH74.Generic.Context
 
 public section
 
@@ -70,7 +76,7 @@ theorem false_of_sz8_datum (hm : LieModel S .twistedB2 0 2 3) {yb : MulAut S}
     decide
   have h1 : Nat.card Q ∣ Nat.card π.range := card_dvd_range hker hψ
   have h2 : Nat.card π.range ∣ Nat.card S := Subgroup.card_subgroup_dvd_card π.range
-  have h3 : 3 ∣ 29120 := hX ▸ (L2CompOrders.three_dvd_of_card hcard).trans (h1.trans h2)
+  have h3 : 3 ∣ 29120 := hX ▸ (three_dvd_of_card hcard).trans (h1.trans h2)
   omega
 
 theorem no_subgroup_168 {X : Type} [Group X] [Finite X] (hX : Nat.card X = 504) (hXs : IsSimpleGroup X)
@@ -325,7 +331,7 @@ theorem false_of_center_ne_bot_a7_w {K : Type} [Group K] [Finite K]
     have h3 := psi_eq_one_of_mem_center hker hψ hQs hQn h1
     rw [map_mul, map_inv, map_mul, map_mul] at h3
     exact inv_mul_eq_one.1 h3
-  rw [center_eq_bot_of_simple_nonab hQs hQn, Subgroup.mem_bot] at hzc
+  rw [center_eq_bot_of_simple' hQs hQn, Subgroup.mem_bot] at hzc
   exact hψw hzc
 
 end Covers
@@ -357,44 +363,44 @@ theorem s45Table_proved :
     · exact (hrank ((rankCertified_alternating (by omega)).of_mulEquiv e.symm)).elim
   · rcases hspor with h | h | h | h | h | h | h | h | h
     · exact (false_of_m11_datum h hyb2 hyb1 hdb).elim
-    · exact (hrank (E2.rank3_M12 h)).elim
-    · exact (hrank (E2.rank3_M22 h)).elim
-    · exact (hrank (E2.rank3_M23 h)).elim
+    · exact (hrank (E2.rankCertified_of_isSporadic_M12 h)).elim
+    · exact (hrank (E2.rankCertified_of_isSporadic_M22 h)).elim
+    · exact (hrank (E2.rankCertified_of_isSporadic_M23 h)).elim
     · exact Or.inr h
-    · exact (hrank (E2.rank3_J2 h)).elim
-    · exact (hrank (E2.rank3_J3 h)).elim
+    · exact (hrank (E2.rankCertified_of_isSporadic_J2 h)).elim
+    · exact (hrank (E2.rankCertified_of_isSporadic_J3 h)).elim
     · exact (hrank (rankCertified_of_isSporadic_McL h)).elim
     · exact (hrank (rankCertified_of_isSporadic_Ly h)).elim
   · rcases hrow with ⟨hp2, hm | hm | hm | hm | hm | hm⟩ | ⟨hp2, hmod, hm⟩ | ⟨hp2, hmod, hm⟩ |
       ⟨hmod, hm⟩ | ⟨hmod, hm⟩ | hm | ⟨hp2, hm | hm | hm | hm | hm⟩
     · by_cases hZ1 : center X = ⊥
-      · exact (false_of_l2 hp hp2 hf (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (hTriv hZ1) hm)
+      · exact (false_of_l2 hp hp2 hf (LieModel.of_mulEquiv (hTriv hZ1) hm)
           h5).elim
-      · exact (false_of_center_ne_bot_psl2_w hKp hZ hZ1 hp2 (stated_of_lieModel_PSL hm) hdat).elim
+      · exact (false_of_center_ne_bot_psl2_w hKp hZ hZ1 hp2 (B2.T4.T4OutCore.stated_PSL hm) hdat).elim
     · by_cases hZ1 : center X = ⊥
       · obtain ⟨hXs, hXn'⟩ := hTrivData hZ1
         exact (false_of_l3 hXs hXn' hp2
-          (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (hTriv hZ1) hm) h5).elim
-      · exact (hZ1 (L2CompQuasi.center_eq_bot_of_psl3 hKp hZ hp2 (stated_of_lieModel_PSL hm))).elim
+          (LieModel.of_mulEquiv (hTriv hZ1) hm) h5).elim
+      · exact (hZ1 (L2CompQuasi.center_eq_bot_of_psl3 hKp hZ hp2 (B2.T4.T4OutCore.stated_PSL hm))).elim
     · by_cases hZ1 : center X = ⊥
-      · exact (false_of_u3 hp2 (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (hTriv hZ1) hm) h5).elim
-      · exact (hZ1 (L2CompQuasi.center_eq_bot_of_psu3 hKp hZ hp2 (stated_of_lieModel_PSU hm))).elim
+      · exact (false_of_u3 hp2 (LieModel.of_mulEquiv (hTriv hZ1) hm) h5).elim
+      · exact (hZ1 (L2CompQuasi.center_eq_bot_of_psu3 hKp hZ hp2 (B2.T4.T4OutCore.stated_PSU hm))).elim
     · obtain ⟨-, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psp_data hm
-      exact (hrank ((rankCertified_PSp4 (ringChar_ne_two_of_card_eq hp hp2 hF)).of_mulEquiv
+      exact (hrank ((rankCertified_PSp4 (ringChar_ne_two_of_card hp hp2 hF)).of_mulEquiv
         e.symm)).elim
     · exact (hrank (rankCertified_of_lieModel_G2 hp hp2 hm)).elim
     · exact (rank_3D4_of_lieModel hp hp2 hm hX3).elim
     · obtain ⟨-, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psl_data hm
-      exact (hrank ((rankCertified_PSL4 (ringChar_ne_two_of_card_eq hp hp2 hF)).of_mulEquiv
+      exact (hrank ((rankCertified_PSL4 (ringChar_ne_two_of_card hp hp2 hF)).of_mulEquiv
         e.symm)).elim
     · obtain ⟨-, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psu_data hm
       have hodd : (p ^ f) % 2 = 1 := Nat.odd_iff.1 ((hp.odd_of_ne_two hp2).pow)
       exact (hrank ((rankCertified_PSU4 hF hodd).of_mulEquiv e.symm)).elim
-    · have hp2 : p ≠ 2 := B2.PumpupTableAux.ne_two_of_pow_mod_four hf (Or.inl hmod)
+    · have hp2 : p ≠ 2 := CFSG.ne_two_of_pow_mod_four hf (Or.inl hmod)
       obtain ⟨-, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psl_data hm
-      exact (hrank ((rankCertified_PSL5 (ringChar_ne_two_of_card_eq hp hp2 hF)).of_mulEquiv
+      exact (hrank ((rankCertified_PSL5 (ringChar_ne_two_of_card hp hp2 hF)).of_mulEquiv
         e.symm)).elim
-    · have hp2 : p ≠ 2 := B2.PumpupTableAux.ne_two_of_pow_mod_four hf (Or.inr hmod)
+    · have hp2 : p ≠ 2 := CFSG.ne_two_of_pow_mod_four hf (Or.inr hmod)
       obtain ⟨-, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psu_data hm
       have hodd : (p ^ f) % 2 = 1 := Nat.odd_iff.1 ((hp.odd_of_ne_two hp2).pow)
       exact (hrank ((rankCertified_PSU5 hF hodd).of_mulEquiv e.symm)).elim
@@ -402,7 +408,7 @@ theorem s45Table_proved :
     · exact (false_of_l28_datum hm hXb hyb1 hdb).elim
     · exact (hrank (E2.rank3_L2_16 hm)).elim
     · exact (hrank (E2.rank3_L3_4 hm)).elim
-    · exact (hrank (E2.rank3_U3_4 hm)).elim
+    · exact (hrank (S1IdentTable.rankCertified_u34 hm)).elim
     · exact (false_of_sz8_datum hm hdb).elim
 
 end CFSG.GH74.Generic.BProg.B3.S45TableB

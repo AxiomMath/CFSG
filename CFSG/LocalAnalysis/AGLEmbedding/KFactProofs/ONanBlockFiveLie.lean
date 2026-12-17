@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreeLie
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Adapters.StatedPSLTwoSeven
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -46,13 +49,13 @@ theorem hasE9_or_five_of_small {Y : Type} [Group Y] [Finite Y] (hS : IsSmallTwo 
   · rcases hd with ⟨q, hq7, hd1⟩ | ⟨q, hq3, hd1⟩
     ·
       obtain rfl : idx = .A 1 q := hd1
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hpe : q.p = 7 ∧ q.exponent = 1 := by
         have h7 : q.p ^ q.exponent = 7 := by rw [← TauCeti.PrimePower.card_def]; exact hq7
         exact (Nat.Prime.pow_eq_iff (by norm_num)).1 h7
       rw [hpe.1, hpe.2] at h
       exact Or.inr (Or.inl ⟨1, odd_one,
-        CFSG.QuasithinUnique.Vol2Native.L239.statedClassicalModel_psl_three_two_of_psl_two_seven
+        Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven
           h⟩)
     ·
       obtain rfl : idx = .twistedA 2 q := hd1
@@ -70,7 +73,7 @@ theorem lieFiveParabolic_of (hG2 : LieCyclicG2) :
           HasE9 Y ∨ (∃ f : ℕ, Odd f ∧ StatedClassicalModel Y .PSL 3 2 f) ∨
             Nonempty (Y ≃* alternatingGroup (Fin 5)) := by
   intro Y _ _ hY T J hT hNJ hJ hJtop
-  obtain ⟨T', rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨T', rfl⟩ := Quasithin.wj_sylow_of_top hT
   rcases isClassicalTwoOrG2_cases hY with ⟨t, n, f, ht, h⟩ | hG | hS
   · rcases ht with rfl | rfl | rfl | rfl | rfl
     · exact lieFive_of_model_psl h T' J hNJ hJ hJtop

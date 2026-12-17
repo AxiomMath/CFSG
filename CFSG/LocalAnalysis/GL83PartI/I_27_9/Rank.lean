@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Elem
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -96,7 +98,7 @@ theorem kV_le_alt : kV ≤ alternatingGroup (Fin 4) :=
   sup_le ((Subgroup.zpowers_le).2 sign_kx) ((Subgroup.zpowers_le).2 sign_ky)
 
 theorem isElemAbelian_kV : IsElemAbelian 2 kV := by
-  refine isElemAbelian_sup (isElemAbelian_zpowers kx_sq') (isElemAbelian_zpowers ky_sq') ?_
+  refine IsElemAbelian.sup_of_commute (CFSG.Quasithin.isElemAbelian_zpowers_of_pow_eq_one kx_sq') (CFSG.Quasithin.isElemAbelian_zpowers_of_pow_eq_one ky_sq') ?_
   intro h hh k hk
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
@@ -259,10 +261,10 @@ theorem exists_klein_elem {p : ℕ} [Fact p.Prime] (hp3 : 3 ≤ p) (hn : 4 ≤ F
       exact absurd this (by decide))
     refine ⟨V, E₁ ⊔ Subgroup.zpowers t, hVA, hVne, hVel,
       sup_le hE₁A ((Subgroup.zpowers_le).2 htA),
-      isElemAbelian_sup hE₁el (by rw [hp3'']; exact isElemAbelian_zpowers ht3) hcE,
+      IsElemAbelian.sup_of_commute hE₁el (by rw [hp3'']; exact CFSG.Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht3) hcE,
       sup_le hE₁N ((Subgroup.zpowers_le).2 htN), ?_⟩
     have h1 : (if p = 3 then 1 else 0) = 1 := by simp [hp3'']
-    rw [card_sup_of_commute_of_inf_eq_bot hcE hinf, hcard1, Nat.card_zpowers, hordt, h1,
+    rw [CFSG.Quasithin.H13.S126L26.card_sup_of_comm hcE hinf, hcard1, Nat.card_zpowers, hordt, h1,
       pow_succ, hp3'']
   · refine ⟨V, E₁, hVA, hVne, hVel, hE₁A, hE₁el, hE₁N, ?_⟩
     have h0 : (if p = 3 then 1 else 0) = 0 := by simp [hp3']

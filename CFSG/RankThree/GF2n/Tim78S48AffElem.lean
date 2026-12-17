@@ -4,6 +4,11 @@ public import CFSG.RankThree.GF2n.Tim78S48AffCent
 import CFSG.RankThree.GF2n.Tim78S48AffCnt
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.CGT.Timmesfeld75.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -36,8 +41,8 @@ theorem aC_cent_W (h48 : Hyp48 M B T g)
     (hcent : ∀ c ∈ H.aC g, ∀ y ∈ conjSubgroup g B, c * y = y * c) {c : G} (hc : c ∈ H.aC g) :
     ∀ w ∈ B ⊔ conjSubgroup g B, c * w = w * c := by
   intro w hw
-  obtain ⟨b, hb, z, hz, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun x hx y hy =>
+  obtain ⟨b, hb, z, hz, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun x hx y hy =>
       (H.commute_of_conj_le_M h48.leM y hy x hx).symm) hw
   have h1 : c * b = b * c := (H.center_Q hb (H.aC_le_Q hc)).symm
   calc c * (b * z) = (c * b) * z := by group
@@ -138,8 +143,8 @@ theorem aC_sq_eq_one (h48 : Hyp48 M B T g) (h1 : Phase1 B T g)
   have hcK : ∀ k ∈ kernel48 B T g, c * k = k * c := by
     intro k hk
     have hk' : k ∈ (B ⊔ conjSubgroup g B) ⊔ (T ⊓ conjSubgroup g T) := by rw [← hKform]; exact hk
-    obtain ⟨w, hw, a, ha, rfl⟩ := exists_mul_of_mem_sup
-      (le_normalizer_of_comm fun a ha w hw => comm_of_isElemAbelian hKel (hAK ha) (hWK hw)) hk'
+    obtain ⟨w, hw, a, ha, rfl⟩ := exists_mul_of_sup
+      (shift_le_normalizer_of_comm fun a ha w hw => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hKel (hAK ha) (hWK hw)) hk'
     have hca : c * a = a * c :=
       Subgroup.mem_centralizer_iff.mp (H.T_le_centralizer_P ha.1) c hc.1
     calc c * (w * a) = (c * w) * a := by group
@@ -187,9 +192,9 @@ theorem card_aL (hBgQ : conjSubgroup g B ⊓ Q = ⊥)
     (hcent : ∀ c ∈ H.aC g, ∀ y ∈ conjSubgroup g B, c * y = y * c) :
     Nat.card (H.aC g ⊔ conjSubgroup g B : Subgroup G) = Nat.card (H.aC g) * Nat.card B := by
   have hnorm : H.aC g ≤ Subgroup.normalizer (conjSubgroup g B : Set G) :=
-    le_normalizer_of_comm hcent
-  have h := PartTwo.Sec6.card_sup_mul_card_inf hnorm
-  rw [H.aC_inf_Bg hBgQ, Subgroup.card_bot, mul_one, card_conjSubgroup] at h
+    shift_le_normalizer_of_comm hcent
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hnorm
+  rw [H.aC_inf_Bg hBgQ, Subgroup.card_bot, mul_one, Stroth80.natCard_conjSubgroup] at h
   exact h
 
 theorem relIndex_aL (hBgQ : conjSubgroup g B ⊓ Q = ⊥)
@@ -219,8 +224,8 @@ theorem comm_Q_Bg_mem_aC (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
   by_cases hy1 : y = 1
   · rw [hy1]; simp
   have hxPT : x ∈ P ⊔ T := H.Q_eq_sup ▸ hx
-  obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun t ht p hp =>
+  obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun t ht p hp =>
       (Subgroup.mem_centralizer_iff.mp (H.T_le_centralizer_P ht) p hp).symm) hxPT
   have hyP : y ∈ Subgroup.normalizer (P : Set G) := H.M_le_normalizer_P (h48.leM hy)
   have hxy : ⁅p * t, y⁆ ∈ P := by
@@ -249,8 +254,8 @@ theorem Q_comm_aL (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
       ∃! U, U ∈ classIn B (B ⊔ conjSubgroup g B) ∧ w ∈ U)
     (hcent : ∀ c ∈ H.aC g, ∀ y ∈ conjSubgroup g B, c * y = y * c) {x l : G} (hx : x ∈ Q)
     (hl : l ∈ H.aC g ⊔ conjSubgroup g B) : ⁅x, l⁆ ∈ H.aC g := by
-  obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun y hy c hc => (hcent c hc y hy).symm) hl
+  obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun y hy c hc => (hcent c hc y hy).symm) hl
   have e : ⁅x, c * y⁆ = (x * c * x⁻¹) * ⁅x, y⁆ * c⁻¹ := by
     simp only [commutatorElement_def]; group
   rw [e]
@@ -274,8 +279,8 @@ omit [Finite G] in
 theorem T_comm_aL (h48 : Hyp48 M B T g) {t l : G} (ht : t ∈ T)
     (hcent : ∀ c ∈ H.aC g, ∀ y ∈ conjSubgroup g B, c * y = y * c)
     (hl : l ∈ H.aC g ⊔ conjSubgroup g B) : ⁅l, t⁆ ∈ B := by
-  obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun y hy c hc => (hcent c hc y hy).symm) hl
+  obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun y hy c hc => (hcent c hc y hy).symm) hl
   have hct : c * t = t * c := Subgroup.mem_centralizer_iff.mp (H.T_le_centralizer_P ht) c hc.1
   have e : ⁅c * y, t⁆ = c * ⁅y, t⁆ * c⁻¹ * ⁅c, t⁆ := by
     simp only [commutatorElement_def]; group
@@ -295,8 +300,8 @@ theorem T_inf_centralizer_aL (h48 : Hyp48 M B T g)
     exact ⟨ht, Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hWL) hc⟩
   · rintro ⟨ht, hc⟩
     refine ⟨ht, Subgroup.mem_centralizer_iff.mpr fun l hl => ?_⟩
-    obtain ⟨c, hcC, y, hy, rfl⟩ := exists_mul_of_mem_sup
-      (le_normalizer_of_comm fun y hy c hc => (hcent c hc y hy).symm) hl
+    obtain ⟨c, hcC, y, hy, rfl⟩ := exists_mul_of_sup
+      (shift_le_normalizer_of_comm fun y hy c hc => (hcent c hc y hy).symm) hl
     have hct : c * t = t * c := Subgroup.mem_centralizer_iff.mp (H.T_le_centralizer_P ht) c hcC.1
     have hyt : y * t = t * y := Subgroup.mem_centralizer_iff.mp hc y (Subgroup.mem_sup_right hy)
     calc c * y * t = c * (y * t) := by group
@@ -316,7 +321,7 @@ theorem card_aC (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P)
   have hpart := h1.part_W
   obtain ⟨F, hFB, hF2⟩ := H.exists_hyperplane
   have hCab : ∀ a ∈ H.aC g, ∀ b ∈ H.aC g, a * b = b * a := fun a ha b hb =>
-    comm_of_isElemAbelian (H.aC_elem h48 h1 hcent) ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (H.aC_elem h48 h1 hcent) ha hb
   refine card_eq_mul_relIndex (B := B) (F := F) (P := P) (C := H.aC g) (H.B_le_aC h48)
     H.aC_le_P (fun a ha b hb => H.commutator_mem (H.P_le_Q ha) (H.P_le_Q hb))
     (fun b hb p hp => H.center_Q hb (H.P_le_Q hp)) hCab hFB hF2
@@ -348,8 +353,8 @@ theorem L_comm_Tg (h48 : Hyp48 M B T g) (h1 : Phase1 B T g)
     (hcent : ∀ c ∈ H.aC g, ∀ y ∈ conjSubgroup g B, c * y = y * c) {l t' : G}
     (hl : l ∈ H.aC g ⊔ conjSubgroup g B) (ht' : t' ∈ conjSubgroup g T) :
     ⁅l, t'⁆ ∈ conjSubgroup g B := by
-  obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun y hy c hc => (hcent c hc y hy).symm) hl
+  obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun y hy c hc => (hcent c hc y hy).symm) hl
   have e : ⁅c * y, t'⁆ = c * ⁅y, t'⁆ * c⁻¹ * ⁅c, t'⁆ := by
     simp only [commutatorElement_def]; group
   have h1' : ⁅y, t'⁆ = 1 :=

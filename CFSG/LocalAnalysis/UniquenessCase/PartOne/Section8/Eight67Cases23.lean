@@ -18,7 +18,6 @@ public import CFSG.Blueprint.LieModelAPI
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -32,7 +31,6 @@ public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LieType.Ree.LargeReeInvolutionTwoCentralizers
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Competitor
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafOddB
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenE6
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenTriality
@@ -57,7 +55,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -83,7 +80,6 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C1GNInputs
 public import CFSG.Quasithin.Background.C1GNNotation
@@ -111,7 +107,6 @@ public import CFSG.RankThree.PartTwo.Sec17.Item1721Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item1726Proof
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Certificate8166
 
 public section

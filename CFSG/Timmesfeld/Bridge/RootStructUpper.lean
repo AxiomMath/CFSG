@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.Timmesfeld.Bridge
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-private theorem closure_subtype_preimage_eq_top {N : Subgroup G} {S : Set G}
-    (hgen : Subgroup.closure S = N) : Subgroup.closure (N.subtype ⁻¹' S) = ⊤ := by
-  subst hgen
-  exact Subgroup.closure_preimage_eq_top S
 
 theorem mem_upperCentralSeries_succ_of_forall_mem {N : Subgroup G} {S : Set G} (hSN : S ⊆ N)
     (hgen : Subgroup.closure S = N) {k : ℕ} {x : N}

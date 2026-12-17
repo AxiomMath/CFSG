@@ -10,14 +10,6 @@ open CFSG.Open
 
 variable {X : Type*} [Group X]
 
-theorem isComponentOf_top_map_conj {L : Subgroup X} (hL : IsComponentOf L ⊤) (c : X) :
-    IsComponentOf (L.map (MulAut.conj c).toMonoidHom) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · have h := CFSG.ComponentClassification.Components.chain_map (MulAut.conj c).toMonoidHom hL.2.1
-    rwa [Subgroup.map_top_of_surjective _ (MulAut.conj c).surjective] at h
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
-      (Subgroup.equivMapOfInjective L _ (MulAut.conj c).injective).symm hL.2.2
-
 variable [Finite X]
 
 theorem mem_centralizer_of_centralizes_moving_components (hX : CFSG.pCore 2 X = ⊥)
@@ -53,7 +45,7 @@ theorem mem_centralizer_of_centralizes_moving_components (hX : CFSG.pCore 2 X = 
   have hTL : ∀ L : Subgroup X, IsComponentOf L ⊤ → L ≤ Subgroup.normalizer (T : Set X) →
       ∀ t ∈ T, ∀ y ∈ L, t * y = y * t := by
     intro L hL hLT t ht y hy
-    have h := commutator_eq_bot_of_le_normalizer hL hT hLT
+    have h := LocalAnalysis.GLTheoremB.commutator_eq_bot_of_normalizes hL hT hLT
     have hLC : L ≤ Subgroup.centralizer (T : Set X) :=
       (Subgroup.commutator_eq_bot_iff_le_centralizer).mp h
     exact Subgroup.mem_centralizer_iff.mp (hLC hy) t ht

@@ -55,7 +55,7 @@ theorem plusAnisoFun_single_succ_succ (b c : K) (j : Fin m) (s : Fin (m + 2) ⊕
     (hs : s = .inl j.succ.succ ∨ s = .inr j.succ.succ) :
     plusAnisoFun b c (Pi.single s 1) = Pi.single s 1 := by
   have h0 : ∀ i : Fin m, (i.succ.succ : Fin (m + 2)) ≠ 0 := fun i => fin_succ_succ_ne_zero i
-  have h1 : ∀ i : Fin m, (i.succ.succ : Fin (m + 2)) ≠ 1 := fun i => fin_succ_succ_ne_one i
+  have h1 : ∀ i : Fin m, (i.succ.succ : Fin (m + 2)) ≠ 1 := fun i => Fin.succ_succ_ne_one i
   funext t
   rcases hs with rfl | rfl <;> rcases t with i | i <;> rcases fin_cases_two i with rfl | rfl | ⟨k, rfl⟩
   all_goals simp [Pi.single_apply, (h0 j).symm, (h1 j).symm, Fin.succ_inj]

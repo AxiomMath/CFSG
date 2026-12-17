@@ -4,6 +4,8 @@ public import CFSG.Sporadic.Recognition.McLASSpec
 public import CFSG.Sporadic.SmallOddCore.McLAut
 public import CFSG.Sporadic.SmallOddCore.McLLocal
 public import CFSG.Sporadic.Mathieu.M11
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -86,7 +88,7 @@ theorem nonempty_mulEquiv_m11
     intro k hk
     have hk4 : k < 4 := by rw [hsz] at hk; exact hk
     have e : m11Rest[k]! = restrictArr m11Pts (natArr (mclCentTbl (k + 18))) := by
-      rw [m11Rest, getElem!_map_eq _ _ (by simpa [m11Gens] using hk4), m11Gens,
+      rw [m11Rest, getElem!_map_of_lt _ _ (by simpa [m11Gens] using hk4), m11Gens,
         getElem!_pos _ k (by simpa using hk4), Array.getElem_ofFn]
     rw [e]
     have hg : (gcl k : Equiv.Perm (Fin 275)) = tp 275 (mclCentTbl (k + 18)) := by
@@ -359,7 +361,7 @@ theorem mclP_involution_product_order
   simp only [invProdCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   have hpgi : ∀ l < mclPGTbls.size, Rep 275 mclPGInvTbls[l]! (mclGen l)⁻¹ := fun l hl =>
-    Rep.inv_of_invOK (hD.rep l hl) (allIn_eq_true.1 h3 l (Nat.zero_le _) hl)
+    Rep.inv_of_invOK (hD.rep l hl) (KS.PK.mth_allIn_iff.1 h3 l (Nat.zero_le _) hl)
   have hT : Rep 275 invTab0 (tp 275 invTab0) := rep_tp h1
   obtain ⟨-, -, -, hrows, -⟩ := mcl_involution_centralizers
   obtain ⟨-, -, -, -, -, hcls⟩ := hrows _ List.mem_cons_self
@@ -441,3 +443,20 @@ theorem mcl_inverted_odd_order
     omega
 
 end CFSG.Sporadic.Recognition.McLAS
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+
+public theorem cn_mem_mclFixed (σ : MulAut Blueprint.NativeSporadic.McL)
+    (x : Blueprint.NativeSporadic.McL) :
+    x ∈ CFSG.Sporadic.Recognition.McLAS.mclFixed σ ↔ σ x = x := Iff.rfl
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+
+public theorem cn_mem_fixedSubgroup {G : Type} [Group G] (σ : MulAut G) (x : G) :
+    x ∈ CFSG.Sporadic.Recognition.McLAS.fixedSubgroup σ ↔ σ x = x := Iff.rfl
+
+end CFSG.OddStandard.Solomon75

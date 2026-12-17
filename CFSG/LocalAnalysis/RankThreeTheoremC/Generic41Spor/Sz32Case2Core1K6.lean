@@ -20,10 +20,6 @@ theorem szh1k_pRank_le (L : Subgroup Y) :
   rw [← CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective 5 h5 L.subtype L.subtype_injective ⊤]
   exact CFSG.PreuniquenessRankFour.Helpers.pRank_mono 5 h5 le_top
 
-theorem szh1k_quasisimple {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨hQ.1⟩, hQ.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ⟩
-
 theorem szh1k_central_coprime_eq_one {G : Type*} [Group G] [Finite G]
     (hcore : primeComplementCore (G := G) 5 = ⊥) {z : G} (hz : z ∈ Subgroup.center G)
     (hcop : Nat.Coprime (orderOf z) 5) : z = 1 := by
@@ -56,14 +52,14 @@ theorem szh1_center_bot (hI6103 : KFactI6103Five) (hcat : CFSG.AGLEmbedding.Cata
       hcat L (Subgroup.center ↥L) inferInstance inferInstance
         (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian ↥L hL.2.2)
     obtain ⟨Q, hQ⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal S
-      (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+      (IsSubnormal.mathlib hL.2.1
         Subgroup.IsSubnormal.top)
     have hmem : ∀ x : ↥L, x ∈ (Q : Subgroup ↥L) → (x : Y) ∈ (S : Subgroup Y) := by
       intro x hx
       have hx' : (x : Y) ∈ Subgroup.map L.subtype (Q : Subgroup ↥L) := ⟨x, hx, rfl⟩
       rw [hQ] at hx'
       exact hx'.1
-    rcases hI6103 ↥L (szh1k_quasisimple hL.2.2) hcatL hdvd Q with hr | hnc
+    rcases hI6103 ↥L (RankThree.PartTwo.Sec14.Ronan1422IQB.isQuasisimple_of_open hL.2.2) hcatL hdvd Q with hr | hnc
     · have := hr.trans (szh1k_pRank_le L)
       omega
     · refine hnc (Subgroup.isMulCommutative_closure ?_)

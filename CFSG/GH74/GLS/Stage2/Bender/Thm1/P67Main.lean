@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Fit
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Comp
 public import CFSG.GH74.Generic.Sections
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Prop67
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -61,7 +62,7 @@ theorem prop6_7E_of_cf67 (h : CF67) : Prop6_7E := by
   have hVnorm : V' ≤ normalizer (K : Set ↥N) := hodd_norm V' hVodd
   have hZnorm : Z' ≤ normalizer (K : Set ↥N) := hodd_norm Z' hZodd
   have hCvM : ∀ v : G, v ∈ V → v ≠ 1 → centralizer ({v} : Set G) ≤ M := fun v hvV hv1 =>
-    (cen_le_normalizer_zpowers_aux v).trans (hv v hvV hv1).2.2.2
+    (RankThree.PartTwo.Sec10.Sec10XSteps.centralizer_le_normalizer_zpowers v).trans (hv v hvV hv1).2.2.2
   have hfaith : ∀ v ∈ V', v ≠ 1 → ¬ K ≤ centralizer ({v} : Set ↥N) := by
     intro v hv' hv1 hKv
     apply hKM

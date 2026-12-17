@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorusNorm
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitOmFieldFrame
 public import CFSG.LocalAnalysis.StandardType.GGRootPlaneD4Frame
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -222,7 +223,7 @@ theorem eq_zero_of_coordTorus_pieceSub (hfix : ∀ x, cE x = x → x = 0)
 
 theorem coordTorus_toLinearMap_pow (f : Fin r → Multiplicative (ZMod p)) :
     ((coordTorus Φ hcp a f : V ≃ₗ[K] V) : V →ₗ[K] V) ^ p = 1 := by
-  rw [OmMv.toLinearMap_pow, ← map_pow, ReflInner.pow_eq_one_of_zmod, map_one]
+  rw [OmMv.toLinearMap_pow, ← map_pow, pow_eq_one_of_fin, map_one]
   rfl
 
 variable [CharP K 2] [Finite V] {Q : QuadraticForm K V}

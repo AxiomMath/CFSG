@@ -21,9 +21,6 @@ abbrev CompBar (Δ₁ : Set (Subgroup G)) : Type :=
   ((Subgroup.normalizer (B : Set G)).subgroupOf (gen Δ₁)).map
     (QuotientGroup.mk' (Subgroup.center ↥(gen Δ₁)))
 
-theorem conjSub_conjSub_inv (X : Subgroup G) (g : G) : conjSub (conjSub X g) g⁻¹ = X := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
 theorem commuting_of_le_normalizer (h : Hyp G R) {A A₀ : Subgroup G} (hA : A ∈ R)
     {B X : Subgroup G} (hB : B ∈ lambdaStar R A A₀) (hX : X ∈ leviSet R A A₀)
     (hXB : X ≤ Subgroup.normalizer (B : Set G)) : Commuting X B := by
@@ -93,7 +90,7 @@ theorem stabBar₁_conjSub {B : Subgroup G} (hB : B ∈ lambdaStar R A A₀) (v 
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   constructor
   · intro hw
-    rw [conjSub_mul, conjSub_mul, hw, conjSub_conjSub_inv]
+    rw [conjSub_mul, conjSub_mul, hw, CGT.PushingUpLit.A78.conjSub_conjSub_inv_eq]
   · intro hw
     calc conjSub (conjSub B v) w = conjSub B ((v : G) * ((v : G)⁻¹ * w * v)) := by
           rw [← conjSub_mul]
@@ -134,7 +131,7 @@ theorem conjSub_eq_of_forall_quotMap_le_stabBar₁ {B : Subgroup G} (hB : B ∈ 
   have hYX' : Y = X := by
     have hX' : conjSub X v⁻¹ = X :=
       conjSub_eq_of_mem_comp₂ h hA hAne hA₀ hΔ₁ hΔ₂ hne hX (inv_mem hv)
-    rw [← hX', ← hYX, conjSub_conjSub_inv]
+    rw [← hX', ← hYX, CGT.PushingUpLit.A78.conjSub_conjSub_inv_eq]
   subst hYX'
   exact hY.2.1.2.2.symm
 
@@ -203,7 +200,7 @@ theorem exists_le_stabBar₁_of_isPGroup {U : Subgroup (CompBar Δ₁)} (hU : Is
       exact (Subgroup.mem_subgroupOf.1 hx').2
     have hnil := S.isPGroup.isNilpotent
     obtain ⟨s, hsN, hsQ⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (h := hnil) _ hQlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (h := hnil) _ hQlt)
     obtain ⟨v, hv⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥(gen Δ₁)) (s : _)
     have hsT : ∀ x ∈ T, (s : _) * x * (s : _)⁻¹ ∈ P := by
       intro x hx
@@ -219,7 +216,7 @@ theorem exists_le_stabBar₁_of_isPGroup {U : Subgroup (CompBar Δ₁)} (hU : Is
       obtain ⟨Y, hY, rfl⟩ := hX
       have hY₁ : Y ∈ Δ₁ := by
         have := Sec9.conjSub_mem h hA hAne hA₀ hΔ₁ hX₁ (inv_mem hvV)
-        rwa [conjSub_conjSub_inv] at this
+        rwa [CGT.PushingUpLit.A78.conjSub_conjSub_inv_eq] at this
       rw [LeviQuot.quotMap_conjSub Y v.2]
       rintro _ ⟨y, hy, rfl⟩
       have hyT : y ∈ T := le_iSup₂_of_le

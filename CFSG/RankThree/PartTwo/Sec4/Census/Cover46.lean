@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Witness46
 import CFSG.RankThree.PartTwo.Sec4.Census.FromTheoremThree
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -38,7 +39,7 @@ theorem two_or_le_two_of_isoLThreePi {S : Type} [Group S] [Finite S] (hS : Secti
       exfalso
       have h0 := three_pow_mod_three he
       rcases hpi with ⟨h1, -⟩ | ⟨h2, -⟩ <;> omega
-    · have hp : 3 < p := three_lt_of_prime Fact.out hp2 hp3
+    · have hp : 3 < p := three_lt_of_ne Fact.out hp2 hp3
       by_contra he3
       rcases hpi with ⟨-, ⟨f⟩⟩ | ⟨-, ⟨f⟩⟩
       · exact SectionFourHyp.false_of_three_le_localRank hS f Fact.out hp
@@ -71,7 +72,7 @@ theorem isList46_of_cover {X : Type} [Group X] [Finite X] (hX : SectionFourHyp X
         exfalso
         have h0 := three_pow_mod_three he
         rcases hpi with ⟨h1, -⟩ | ⟨h2, -⟩ <;> omega
-      · exact IsList46.two_SLeps p e (three_lt_of_prime Fact.out hp2 hp3) he
+      · exact IsList46.two_SLeps p e (three_lt_of_ne Fact.out hp2 hp3) he
           (hbd.resolve_left hp2) hsl
   · exact IsList46.four_A6 (htc hA6 (hcen (Or.inl hA6)))
   · exact IsList46.four_A7 (htc hA7 (hcen (Or.inr (Or.inl hA7))))

@@ -7,6 +7,8 @@ public import CFSG.Sporadic.Recognition.LyonsAmalgamGlueMain
 public import CFSG.Sporadic.Recognition.LyonsModelCert
 public import Certificates.Certificate6113
 public import CFSG.Sporadic.Recognition.LyonsModelBorel
+import Certificates.Kernel.LyTr.Tau
+import CFSG.Shared.Certificates.Kernel.LyTr.Tr
 
 public section
 
@@ -35,8 +37,8 @@ theorem LyData.exists_stage_txW_of_certificates' (D : LyData G t ρ) (S : LyStd 
   have hcT : Nat.card Ly0.Tx ≤ 7776 := (D.card_Tx_of_borel S φ hφT).le
   have hcK : Nat.card Ly0.Txy ≤ 3888 := (D.card_Txy_of_borel S φ hφK).le
   obtain ⟨M, hMtx⟩ := Certificates.certificate6113 hcY hcT hcK
-  obtain ⟨k, hk, -⟩ := D.exists_swap_and_mulEquiv_Tr0_of_borel S yOK_of_certificate trCheck_eq_true
-    tauOK_eq_true φ hφY hφT hφK M
+  obtain ⟨k, hk, -⟩ := D.exists_swap_and_mulEquiv_Tr0_of_borel S yOK_of_certificate CertificateChecks.KernelLyBase.trCheck_true
+    CertificateChecks.KernelLyTr.tauOK_of φ hφY hφT hφK M
   exact ⟨φ, hφY, hφT, hφK, M, hMtx, k, hk⟩
 
 end Stage

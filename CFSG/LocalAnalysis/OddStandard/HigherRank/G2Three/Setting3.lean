@@ -122,3 +122,42 @@ end Setting3
     ∀ (s : Setting3 G L) (e : Setting3.Ext s), e.Fact33
 
 end CFSG.OddStandard.HigherRank.G2Three
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y5_J_le_B (s : Setting3 G L) : thompsonSubgroup s.fr.B ≤ s.fr.B :=
+  CFSG.ambientMaxCardThompson_le s.fr.B
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem b₁_mem_A (s : Setting3 G L) : s.fr.b₁ ∈ s.fr.A :=
+  Subgroup.subset_closure (by simp)
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
+
+public theorem s3_z_mem_A : s.fr.z ∈ s.fr.A := by
+  show s.fr.b₁ ^ 2 ∈ s.fr.A
+  exact Subgroup.pow_mem s.fr.A (Subgroup.subset_closure (by simp)) 2
+
+end CFSG.OddStandard.HigherRank.YamadaG23

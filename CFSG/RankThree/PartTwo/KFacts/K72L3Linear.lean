@@ -215,3 +215,38 @@ theorem nonempty_projSL_mulEquiv (n : ℕ) (K : Type*) [Field K] :
       (MulEquiv.subgroupCongr hrange.symm))).symm⟩
 
 end CFSG.RankThree.PartTwo.KFacts
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK429Lie
+open CFSG
+open CFSG.GH74.GLS.IVK (fixedField)
+
+public theorem charP_fixedField_two {F : Type} [Field F] [Finite F] (φ : F ≃+* F) {m : ℕ}
+    (hm : Nat.card (fixedField φ) = 2 ^ m) (_hm1 : 1 ≤ m) : CharP (fixedField φ) 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have := Fintype.ofFinite (fixedField φ)
+  exact charP_of_card_eq_prime_pow (p := 2) (f := m) (by rw [← Nat.card_eq_fintype_card, hm])
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK429Lie
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item424Res3
+
+public theorem center_sl_three_eq_bot {K : Type} [Field K] (hK : Nat.card K % 3 = 2) :
+    Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K) = ⊥ := by
+  rw [eq_bot_iff]
+  intro A hA
+  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
+  rw [Fintype.card_fin] at hr
+  have hr0 : r ≠ 0 := by
+    rintro rfl
+    simp at hr
+  have h1 := KFacts.units_eq_one_of_pow_three_eq_one (K := K) hK (c := Units.mk0 r hr0)
+    (Units.ext (by simpa using hr))
+  have hr1 : r = 1 := by simpa using congrArg Units.val h1
+  rw [Subgroup.mem_bot]
+  ext i j
+  rw [← hrA, hr1]
+  simp
+
+end CFSG.RankThree.PartTwo.Sec4.Item424Res3

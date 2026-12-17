@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3SmallMod
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -182,18 +183,6 @@ end Minimal
 
 section Main
 
-theorem mem_normalizer_of_invariant {G : Type} [Group G] {E U : Subgroup G}
-    (hnorm : ∀ e ∈ E, ∀ u ∈ U, e * u * e⁻¹ ∈ U) {x : G} (hx : x ∈ E) :
-    x ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact hnorm x hx h hh
-  · intro hh
-    have := hnorm x⁻¹ (E.inv_mem hx) _ hh
-    simpa [mul_assoc] using this
-
 theorem exists_minimal_invariant {G : Type} [Group G] [Finite G] {E V : Subgroup G}
     (hV : V ≠ ⊥) (hVinv : ∀ e ∈ E, ∀ v ∈ V, e * v * e⁻¹ ∈ V) :
     ∃ U : Subgroup G, U ≤ V ∧ U ≠ ⊥ ∧ (∀ e ∈ E, ∀ u ∈ U, e * u * e⁻¹ ∈ U) ∧
@@ -252,7 +241,7 @@ theorem inner_inf_eq_bot {S : Type} [Group S] [Finite S] {E : Subgroup (MulAut S
   obtain ⟨U, hUle, hUne, hUnorm, hUirr⟩ := exists_minimal_invariant hVne hCinv
   have hUel : IsElemAbelian 2 U := isElemAbelian_two_of_le hUle
   have hUN : U ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner S := fun x hx => (hUle hx).1.2
-  have hUp : IsPGroup 2 U := isPGroup_of_isElemAbelian hUel
+  have hUp : IsPGroup 2 U := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hUel
   have hcardU := KDRank3SmallMod.card_centralizer_ge_nine hE hEcard hUel hUne hUnorm hUirr
   have h9 : Nat.card ↥(E ⊓ CFSG.ComponentClassification.OuterAutomorphisms.inner S) = 9 := by rw [hE0]; norm_num
   have h9' : 9 ≤ Nat.card ↥(E ⊓ Subgroup.centralizer (U : Set (MulAut S))) := by
@@ -265,7 +254,7 @@ theorem inner_inf_eq_bot {S : Type} [Group S] [Finite S] {E : Subgroup (MulAut S
       rw [heq]
       exact inf_le_right
     exact hUne (h2 U hUp hUN hEN_C)
-  · obtain ⟨b, hbmem, hbN⟩ := IsConcreteLE.not_le_iff_exists.1 hsub
+  · obtain ⟨b, hbmem, hbN⟩ := not_le_iff_exists_mem_notMem.1 hsub
     obtain ⟨hbE, hbC⟩ := hbmem
     have hbN' : b ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner S := fun h => hbN ⟨hbE, h⟩
     have hUC : U ≤ Subgroup.centralizer ({b} : Set (MulAut S)) := by
@@ -273,7 +262,7 @@ theorem inner_inf_eq_bot {S : Type} [Group S] [Finite S] {E : Subgroup (MulAut S
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.1 hbC) u hu
     exact h1 b hbE hbN' U hUp hUne hUN hUC
-      (fun x hx => mem_normalizer_of_invariant hUnorm hx.1)
+      (fun x hx => GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm hUnorm hx.1)
 
 theorem twoSub_eq_bot {S : Type} [Group S] [Finite S] {E : Subgroup (MulAut S)}
     (hE : IsElemAbelian 3 E) (hEcard : Nat.card E = 3 ^ 3) (hnot : ¬ E ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner S)

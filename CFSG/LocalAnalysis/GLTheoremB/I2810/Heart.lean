@@ -42,24 +42,13 @@ theorem ccent_normalizes (_h : Setup28 W K S) {k : X} (hkS : ∀ s ∈ S, ⁅k, 
   rw [SetLike.mem_coe, h1]
   exact S.mul_mem (hkS n hn).1 hn
 
-theorem heart_s3_quot (h : Setup28 W K S) (hR : Red28 W K S) {a : X} (haS : a ∈ S)
-    (hna : a ∉ kerAct W K S) (hS2 : ∀ s ∈ S, s ∈ kerAct W K S ∨ a⁻¹ * s ∈ kerAct W K S)
-    {p : X} (hp : p ∈ K) (hp3 : p ^ 3 = 1) (hpn : p ∉ kerAct W K S)
-    (hpa : a * p * a⁻¹ * p ∈ kerAct W K S) :
-    CFSG.QuasithinUnique.IsSylowTwoOf S (S ⊔ Subgroup.zpowers p) ∧
-      CFSG.QuasithinUnique.CharTwo (S ⊔ Subgroup.zpowers p) ∧
-      pCoreOf 2 (S ⊔ Subgroup.zpowers p) = kerAct W K S ∧
-      Nonempty (↥(S ⊔ Subgroup.zpowers p) ⧸ CFSG.pCore 2 ↥(S ⊔ Subgroup.zpowers p) ≃*
-        Equiv.Perm (Fin 3)) :=
-  HeartQuot.quot_aux h hR haS hna hS2 hp hp3 hpn hpa
-
 theorem heart_s3 (h : Setup28 W K S) (hR : Red28 W K S) {a : X} (haS : a ∈ S)
     (hna : a ∉ kerAct W K S) (hS2 : ∀ s ∈ S, s ∈ kerAct W K S ∨ a⁻¹ * s ∈ kerAct W K S)
     {p : X} (hp : p ∈ K) (hp3 : p ^ 3 = 1) (hpn : p ∉ kerAct W K S)
     (hpa : a * p * a⁻¹ * p ∈ kerAct W K S) :
     (∃ C : Subgroup X, C ≠ ⊥ ∧ IsCharIn C S ∧ p ∈ Subgroup.normalizer (C : Set X)) ∨
       ∀ w ∈ kerAct W K S, ⁅p, w⁆ ∈ vOf W K S := by
-  obtain ⟨hT, hF, hcore, ⟨e⟩⟩ := heart_s3_quot h hR haS hna hS2 hp hp3 hpn hpa
+  obtain ⟨hT, hF, hcore, ⟨e⟩⟩ := HeartQuot.quot_aux h hR haS hna hS2 hp hp3 hpn hpa
   have hpX : p ∈ S ⊔ Subgroup.zpowers p := Subgroup.mem_sup_right (Subgroup.mem_zpowers p)
   rcases GL83.I_28_3_S3_proved X (S ⊔ Subgroup.zpowers p) S hT hF ⟨e⟩ with
     ⟨C, hCS, hC0, hCchar, hXC⟩ | hX3

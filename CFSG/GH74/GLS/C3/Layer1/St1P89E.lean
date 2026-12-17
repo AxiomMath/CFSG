@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.C3.Layer1.St1P89DC
 public import CFSG.GH74.GLS.C3.Layer1.St1P89Mod
 public import CFSG.GH74.GLS.C3.Layer1.St1P89E16
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -264,7 +268,7 @@ theorem Cfg89T.aza_Q1 (c : Cfg89T G T P Q u z x f r s) (sc : Cfg89S G T u S a)
 omit [Finite G] in
 theorem isElemAbelian_conjSub (g : G) {E : Subgroup G} (hE : Open.IsElemAbelian 2 E) :
     Open.IsElemAbelian 2 (conjSub g E) := by
-  rw [isElemAbelian_iff] at hE ⊢
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hE ⊢
   constructor
   · intro y hy y' hy'
     obtain ⟨e, he, rfl⟩ := mem_conjSub.mp hy
@@ -508,17 +512,6 @@ theorem card_le_two_mul_of_relIndex {D C : Subgroup G} (hDC : D ≤ C) (h : D.re
     _ ≤ Nat.card ↥D * 2 := Nat.mul_le_mul_left _ h
     _ = 2 * Nat.card ↥D := by ring
 
-omit [Finite G] in
-theorem isElemAbelian_zpowers {w : G} (hw : w ^ 2 = 1) : Open.IsElemAbelian 2 (zpowers w) := by
-  rw [isElemAbelian_iff]
-  refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
-  · obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    rw [← zpow_add, ← zpow_add, add_comm]
-  · rcases mem_zpowers_of_sq hw ha with rfl | rfl
-    · simp
-    · exact hw
-
 theorem Cfg89T.closing (c : Cfg89T G T P Q u z x f r s) (sc : Cfg89S G T u S a)
     (hQ' : ∀ q ∈ Q, q = 1 ∨ q = u) {C : Subgroup G} (hCS : C ≤ S)
     (hCn : ∀ s' ∈ S, ∀ c' ∈ C, s' * c' * s'⁻¹ ∈ C) (hCel : Open.IsElemAbelian 2 C)
@@ -535,7 +528,7 @@ theorem Cfg89T.closing (c : Cfg89T G T P Q u z x f r s) (sc : Cfg89S G T u S a)
         (Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card T S) Nat.card_pos).ne').trans sc.relIndex_le
     have := card_le_two_mul_of_relIndex hDC h1
     omega
-  have hel_u : Open.IsElemAbelian 2 (zpowers u) := isElemAbelian_zpowers c.u2
+  have hel_u : Open.IsElemAbelian 2 (zpowers u) := Quasithin.isElemAbelian_zpowers151b c.u2
   have hcomm : ∀ d ∈ D, ∀ b ∈ zpowers u, d * b = b * d := by
     intro d hd b hb
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -543,7 +536,7 @@ theorem Cfg89T.closing (c : Cfg89T G T P Q u z x f r s) (sc : Cfg89S G T u S a)
   set E : Subgroup G := D ⊔ zpowers u with hE
   have hEle : E ≤ T := sup_le hDT ((Subgroup.zpowers_le).mpr huT)
   have hEel : Open.IsElemAbelian 2 E :=
-    IsElemAbelian.sup (IsElemAbelian.mono hDC hCel) hel_u hcomm
+    Open.IsElemAbelian.sup_of_commute (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hDC hCel) hel_u hcomm
   have hEle16 : Nat.card ↥E ≤ 16 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hEp : IsPGroup 2 ↥E := c.T_two.of_injective (Subgroup.inclusion hEle) (Subgroup.inclusion_injective hEle)
@@ -560,7 +553,7 @@ theorem Cfg89T.closing (c : Cfg89T G T P Q u z x f r s) (sc : Cfg89S G T u S a)
     · have hCT : C ≤ T := by
         intro c' hc'
         apply sc.T_cent c' (hCS hc')
-        exact (((isElemAbelian_iff.mp hCel).1 c' hc' u hu))
+        exact (((EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hCel).1 c' hc' u hu))
       have hDC' : D = C := le_antisymm hDC (le_inf le_rfl hCT)
       have : Nat.card ↥C ≤ Nat.card ↥E := Subgroup.card_le_of_le (by rw [← hDC']; exact le_sup_left)
       omega
@@ -568,16 +561,16 @@ theorem Cfg89T.closing (c : Cfg89T G T P Q u z x f r s) (sc : Cfg89S G T u S a)
         rw [eq_bot_iff]
         intro g ⟨hgD, hgu⟩
         rw [Subgroup.mem_bot]
-        rcases mem_zpowers_of_sq c.u2 hgu with h | h
+        rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one c.u2 hgu with h | h
         · exact h
         · exact absurd (h ▸ hDC hgD) hu
-      have := card_sup_of_commute hcomm hinf
+      have := card_sup_eq_mul hcomm hinf
       rw [← hE, card_zpowers_two c.u2 c.u_ne] at this
       omega
   have hEcard : Nat.card ↥E = 16 := le_antisymm hEle16 hEge16
   have hEx : ∀ e ∈ E, x * e * x⁻¹ ∈ E := by
     intro e he
-    obtain ⟨d, hd, b, hb, rfl⟩ := mem_sup_of_commute hcomm he
+    obtain ⟨d, hd, b, hb, rfl⟩ := mem_sup_of_comm hcomm he
     have hxd : x * d * x⁻¹ ∈ D := Subgroup.mem_inf.mpr ⟨hCn x hxS d (hDC hd), T.mul_mem (T.mul_mem c.x_mem (hDT hd)) (T.inv_mem c.x_mem)⟩
     have hxb : x * b * x⁻¹ = b := by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -703,7 +696,7 @@ theorem Cfg89T.false_of_small (c : Cfg89T G T P Q u z x f r s) (sc : Cfg89S G T 
   set N := Subgroup.normalizer ((EA c : Subgroup G) : Set G) with hN
   have hAN : EA c ≤ N := Subgroup.le_normalizer
   have hA2 : IsPGroup 2 ↥(EA c) := IsPGroup.of_card (n := 4) (by rw [card_EA]; norm_num)
-  obtain ⟨R, hRN, hAR⟩ := CFSG.ComponentClassification.FooteLit.exists_isSylowOf_ge_of_le hAN hA2
+  obtain ⟨R, hRN, hAR⟩ := Generic.BProg.B2.twoSided_exists_isSylowOf_ge hAN hA2
   have hRcard := hRN.card_eq
   have h7 : 7 ≤ (Nat.card ↥N).factorization 2 :=
     (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').mp hdvd
@@ -717,7 +710,7 @@ theorem Cfg89T.false_of_small (c : Cfg89T G T P Q u z x f r s) (sc : Cfg89S G T 
     omega
   have hRS : Nat.card ↥R ≤ Nat.card ↥S :=
     card_le_of_isSylowOf sc.sylowS (le_top : R ≤ ⊤) hRcard
-  obtain ⟨k, -, hk⟩ := CFSG.ComponentClassification.FooteLit.exists_conj_le_of_isSylowOf sc.sylowS
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 sc.sylowS
     (le_top : R ≤ ⊤) hRN.isPGroup
   have hconjR : conjSub k⁻¹ R ≤ S := by
     intro y hy

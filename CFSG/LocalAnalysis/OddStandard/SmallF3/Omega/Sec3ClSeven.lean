@@ -65,7 +65,7 @@ theorem cl_closureFix_omegaProj_seven :
     rcases mem_piGroup_iff.mp hAAmem with h | h
     · exact h
     · exfalso
-      have hEven := ((exists_mul_self_eq_piOrth_iff hQ₀).mp ⟨A, h⟩).1
+      have hEven := ((aux_exists_mul_self_eq_piOrth_iff hQ₀).mp ⟨A, h⟩).1
       rw [h7] at hEven
       exact (by norm_num : ¬ Even (7 : ℕ)) hEven
   have hA1 : A ≠ 1 := by

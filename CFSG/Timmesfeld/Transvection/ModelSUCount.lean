@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Transvection.ModelSUPerp
 public import CFSG.Timmesfeld.Transvection.ModelSUNormal
 public import CFSG.LinearAlgebra.LinearGroups.QuadraticFrobenius
+import CFSG.Shared.LieType.BorelTits.UnitaryForm_2
 
 public section
 
@@ -52,34 +53,6 @@ theorem natCard_perpPair [Finite F] (hσ : ∀ c, σ (σ c) = c) {a d : Fin m �
     rw [← sq, ← pow_add, Nat.sub_add_cancel hm]
   rw [h2] at h
   exact Nat.eq_of_mul_eq_mul_right (Nat.mul_pos hF hF) h
-
-theorem natCard_add_unitaryInvolution_eq [Finite F] [CharP F 2] {f : ℕ}
-    (hF : Nat.card F = (2 ^ f) ^ 2) {y : F} (hy : unitaryInvolution F 2 f y = y) :
-    Nat.card {c : F // c + unitaryInvolution F 2 f c = y} = 2 ^ f := by
-  classical
-  have := Fintype.ofFinite F
-  obtain ⟨c₀, hc₀⟩ := exists_add_unitaryInvolution_eq hF hy
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  have hf : f ≠ 0 := by
-    rintro rfl
-    rw [hF] at h1
-    norm_num at h1
-  have hq : 2 ≤ 2 ^ f :=
-    calc 2 = 2 ^ 1 := (pow_one 2).symm
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (Nat.one_le_iff_ne_zero.2 hf)
-  have hK : Fintype.card F = (2 ^ f) ^ 2 := by rw [← Nat.card_eq_fintype_card, hF]
-  have hcount := CFSG.LinearGroups.card_pow_eq_self_of_card_eq_sq hq hK
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have e : {c : F // c + unitaryInvolution F 2 f c = y} ≃ {c : F // c ^ 2 ^ f = c} := by
-    refine Equiv.subtypeEquiv (Equiv.addRight c₀) fun c => ?_
-    rw [Equiv.coe_addRight, ← unitaryInvolution_apply F 2 f, map_add]
-    constructor
-    · intro h
-      linear_combination h + hc₀ + (y - c - c₀) * h2
-    · intro h
-      linear_combination h - hc₀ + (c + c₀ - y) * h2
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card]
-  convert hcount
 
 theorem natCard_isoPairs [Finite F] [CharP F 2] {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2)
     (hm : 2 ≤ m) {a d : Fin m → F} (haa : uForm (unitaryInvolution F 2 f) a a = 0)
@@ -148,7 +121,7 @@ theorem exists_finset_injOn_conjSub_map [Finite F] [CharP F 2] (hσ : ∀ c, σ 
   choose γ hγ using hγ
   have key : ∀ p q, conjSub (T.map Φ) (Φ (γ p)) = conjSub (T.map Φ) (Φ (γ q)) → p = q := by
     intro p q h
-    rw [conjSub_map, conjSub_map] at h
+    rw [CaseH.conjSub_map, CaseH.conjSub_map] at h
     have hTp := hT.conjSub (γ p)
     have hTq := hT.conjSub (γ q)
     rw [hγ p] at hTp

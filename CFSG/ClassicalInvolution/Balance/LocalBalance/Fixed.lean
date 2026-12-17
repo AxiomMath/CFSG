@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.Prop311
 public import CFSG.GroupTheory.ThompsonAxB
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,24 +15,6 @@ section Fixed
 
 variable {X : Type*} [Group X]
 
-theorem eq_one_of_mem_of_isPGroup_of_odd {R O : Subgroup X} (hR : IsPGroup 2 R)
-    (hO : Odd (Nat.card O)) {c : X} (hcR : c ∈ R) (hcO : c ∈ O) : c = 1 := by
-  have hodd : Odd (orderOf c) := by
-    have := orderOf_dvd_natCard (⟨c, hcO⟩ : O)
-    rw [← Subgroup.orderOf_coe (⟨c, hcO⟩ : O)] at this
-    exact hO.of_dvd_nat this
-  obtain ⟨k, hk⟩ := hR ⟨c, hcR⟩
-  have h2 : orderOf c ∣ 2 ^ k := by
-    have : orderOf (⟨c, hcR⟩ : R) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-    rwa [← Subgroup.orderOf_coe (⟨c, hcR⟩ : R)] at this
-  obtain ⟨j, hj, hj2⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have : j = 0 := by
-    by_contra hj0
-    rw [hj2] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hj0⟩)
-  rw [this, pow_zero, orderOf_eq_one_iff] at hj2
-  exact hj2
-
 theorem commute_pCore_of_mem_involutionOddCore [Finite X] {f d : X} (hf : orderOf f = 2)
     (hd : d ∈ CFSG.Assembly.Dichotomy.involutionOddCore f) :
     ∀ q ∈ CFSG.pCore 2 X, d * q * d⁻¹ = q := by
@@ -39,7 +23,7 @@ theorem commute_pCore_of_mem_involutionOddCore [Finite X] {f d : X} (hf : orderO
   have hQp : IsPGroup 2 (CFSG.pCore 2 X) := CFSG.pCore_isPGroup
   have hO : d ∈ oddCoreCentralizer (Subgroup.zpowers f) := by
     rwa [← involutionOddCore_eq_oddCoreCentralizer]
-  have hcen := centralizer_zpowers_eq f
+  have hcen := centralizer_zpowers_om f
   have hdC : d ∈ Subgroup.centralizer ({f} : Set X) := by
     rw [← hcen]
     exact oddCoreCentralizer_le_centralizer _ hO

@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Generic.InductionSL2
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -82,9 +85,9 @@ theorem monomial_conj_transvection {n : ℕ} {g : SL(n, F)} {τ : Equiv.Perm (Fi
   refine ⟨αa * αb⁻¹, mul_ne_zero hαa (inv_ne_zero hαb), fun c => ?_⟩
   apply Subtype.ext
   have hMN : (g : Matrix (Fin n) (Fin n) F) * ((g⁻¹ : SL(n, F)) : Matrix (Fin n) (Fin n) F) = 1 :=
-    coe_mul_coe_inv g
+    sl_coe_mul_inv g
   have hNM : ((g⁻¹ : SL(n, F)) : Matrix (Fin n) (Fin n) F) * (g : Matrix (Fin n) (Fin n) F) = 1 :=
-    coe_inv_mul_coe g
+    sl_coe_inv_mul g
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     SpecialLinearGroup.transvection_coe, SpecialLinearGroup.transvection_coe]
   refine Matrix.ext_of_mulVec_single fun k => ?_
@@ -245,20 +248,13 @@ noncomputable abbrev tailBlock (F : Type) [Field F] (k : ℕ) : SL(k, F) →* SL
 theorem tailBlock_injective (F : Type) [Field F] (k : ℕ) : Function.Injective (tailBlock F k) :=
   blockSL_injective _
 
-theorem map_map_conj {G H : Type*} [Group G] [Group H] (φ : G →* H) (g : G) (A : Subgroup G) :
-    (A.map (MulAut.conj g).toMonoidHom).map φ = (A.map φ).map (MulAut.conj (φ g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
 theorem map_tailBlock_mem_longRootSet (h2 : (2 : F) ≠ 0) {k : ℕ} (hk : 2 ≤ k)
     {R : Subgroup SL(k, F)} (hR : R ∈ longRootSet (K := F) hk) :
     R.map (tailBlock F k) ∈ longRootSet (K := F) (by omega : 2 ≤ k + 2) := by
   obtain ⟨g, rfl⟩ := (mem_longRootSet_iff hk).mp hR
   have h1 : (rootSL2 F hk).map (tailBlock F k) = (blockSL F (k + 2) 2 2 (by omega)).range := by
     rw [rootSL2, ← MonoidHom.range_comp, blockSL_comp]
-  rw [map_map_conj, h1]
+  rw [map_map_conj_comm, h1]
   exact longRootSet_conjInvariant (by omega) _ _ ⟨_, isLongRootSL2_range_blockSL h2 (by omega)⟩
 
 theorem tailBlock_commutes_rootSL2 {k : ℕ} (hn : 2 ≤ k + 2) (s : SL(k, F)) (r : SL(2, F)) :

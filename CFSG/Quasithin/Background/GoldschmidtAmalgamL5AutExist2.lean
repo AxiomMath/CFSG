@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5AutExist
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5AutRel
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNSetup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -65,35 +68,16 @@ theorem eq_of_same_action {G Q : Subgroup D} {z : D}
     rw [hy₂, h3] at h₂3
     exact hz1 h₂3
 
-theorem aut_comm_inv {x t : D} (hc : x * t = t * x) : x * t⁻¹ = t⁻¹ * x := by
-  calc x * t⁻¹ = t⁻¹ * (t * x) * t⁻¹ := by group
-    _ = t⁻¹ * (x * t) * t⁻¹ := by rw [hc]
-    _ = t⁻¹ * x := by group
-
 theorem aut_conj_comm_conj {x t g : D} (hc : x * t = t * x) :
     t * (x⁻¹ * g * x) * t⁻¹ = x⁻¹ * (t * g * t⁻¹) * x := by
   have h1 : t * x⁻¹ = x⁻¹ * t := by
     calc t * x⁻¹ = x⁻¹ * (x * t) * x⁻¹ := by group
       _ = x⁻¹ * (t * x) * x⁻¹ := by rw [hc]
       _ = x⁻¹ * t := by group
-  have h2 := aut_comm_inv hc
+  have h2 := comm_inv_of_comm hc
   calc t * (x⁻¹ * g * x) * t⁻¹ = (t * x⁻¹) * g * (x * t⁻¹) := by group
     _ = (x⁻¹ * t) * g * (t⁻¹ * x) := by rw [h1, h2]
     _ = x⁻¹ * (t * g * t⁻¹) * x := by group
-
-theorem aut_commute_of_gens {S : Set D} {τ : D} (h : ∀ g ∈ S, g * τ = τ * g) :
-    ∀ g ∈ Subgroup.closure S, g * τ = τ * g := by
-  have : Subgroup.closure S ≤ Subgroup.centralizer ({τ} : Set D) := by
-    rw [Subgroup.closure_le]
-    intro g hg
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro t ht
-    rw [Set.mem_singleton_iff] at ht
-    rw [ht]
-    exact (h g hg).symm
-  intro g hg
-  have := Subgroup.mem_centralizer_iff.mp (this hg) τ rfl
-  exact this.symm
 
 theorem conj_rR_hom {θ Θ : Tr →* Tr} (h1 : rR * θ rA * rR = Θ rA) (h2 : rR * θ rB * rR = Θ rB)
     (h3 : rR * θ rS * rR = Θ rS) (h4 : θ rR = rR) (h4' : Θ rR = rR) :
@@ -203,7 +187,7 @@ theorem conjHom_rS {t : D} (ht : t ∈ G₁ ⊓ G₂) {θ : Tr →* Tr}
   refine ⟨hq1, ?_⟩
   apply H.emb_injective
   rw [← aRho_conj_embR H.hA H.hAρ _ hq1, map_mul, map_inv, hθ rS, H.emb_rS]
-  have hx' := aut_comm_inv hxt
+  have hx' := comm_inv_of_comm hxt
   have hσ : x * (t * s * t⁻¹) * x = t * s * t⁻¹ := by
     calc x * (t * s * t⁻¹) * x = (x * t) * s * (t⁻¹ * x) := by group
       _ = (t * x) * s * (x * t⁻¹) := by rw [hxt, hx']
@@ -507,7 +491,7 @@ theorem exists_tau : ∃ τ : D, TauRel a b s ρ x y τ ∧ τ ∈ G₁ ⊓ G₂
         _ = τ := by group
     have hu : τ * τ = 1 := by
       have hτ2P : τ * τ ∈ pCoreOf 2 G₁ := (pCoreOf 2 G₁).mul_mem hτP hτP
-      have hτ2T' : τ * τ ∈ G₁' ⊓ G₂' := mul_self_mem_of_relIndex_two H.relIndex_T hτT
+      have hτ2T' : τ * τ ∈ G₁' ⊓ G₂' := mul_self_mem_of_relIndex_eq_two H.relIndex_T hτT
       have hτ2 : τ * τ ∈ pCoreOf 2 G₁' := by
         rw [← pCoreOf_inf_eq_of_relIndex_two H.le₁ H.idx₁]
         exact ⟨hτ2P, hτ2T'.1⟩

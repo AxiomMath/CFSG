@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -30,7 +32,7 @@ theorem exists_mem_inf_normalizer_not_mem {X R : Subgroup G} (hX : IsPGroup 2 X)
   have : Group.IsNilpotent ↥X := hX.isNilpotent
   have hnc : NormalizerCondition ↥X := Group.normalizerCondition_of_isNilpotent (G := ↥X)
   have hlt : RX < Subgroup.normalizer (RX : Set X) := hnc RX hRXlt
-  obtain ⟨x, hxN, hxnotRX⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxnotRX⟩ := exists_mem_notMem_of_lt hlt
   have hxNorm : (x : G) ∈ Subgroup.normalizer (R : Set G) := by
     have hxsub : x ∈ (Subgroup.normalizer (R : Set G)).subgroupOf X := by
       rw [Subgroup.subgroupOf_normalizer_eq hRX]
@@ -66,50 +68,20 @@ theorem pCoreOf_le_of_radical {B R : Subgroup G} (hRB : R ≤ B) (hR : IsPGroup 
   have hPA : P ⊓ (B ⊓ Subgroup.normalizer (R : Set G)) ≤ R := by
     have hn : B ⊓ Subgroup.normalizer (R : Set G) ≤
         Subgroup.normalizer ((P ⊓ (B ⊓ Subgroup.normalizer (R : Set G)) : Subgroup G) : Set G) :=
-      CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ P _
+      SignalizerFunctor.Helpers.normalizer_inf_of_le _ P _
         (inf_le_left.trans hBP) Subgroup.le_normalizer
-    have h := le_pCoreOf_of_normal_pGroup
+    have h := ASVolI.burnsideF4nB_le_pCoreOf
       (inf_le_right : P ⊓ (B ⊓ Subgroup.normalizer (R : Set G)) ≤ B ⊓ Subgroup.normalizer (R : Set G))
       hn (hP2.to_le inf_le_left)
     rwa [hrad] at h
   exact hxR (Subgroup.mul_mem _ hr (hPA ⟨hp, hpA⟩))
 
 omit [Finite G] in
-theorem exists_pow_mem_of_mem_sup {D S : Subgroup G} (hS : IsPGroup 2 S)
-    (hSD : S ≤ Subgroup.normalizer (D : Set G)) {x : G} (hx : x ∈ D ⊔ S) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ D := by
-  have hcoe : ((S ⊔ D : Subgroup G) : Set G) = (S : Set G) * (D : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right S D hSD
-  have hx' : x ∈ ((S ⊔ D : Subgroup G) : Set G) := by
-    rw [sup_comm] at hx
-    exact hx
-  rw [hcoe] at hx'
-  obtain ⟨s, hs, d, hd, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨k, hk⟩ := hS ⟨s, hs⟩
-  have hsk : s ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have key : ∀ n : ℕ, ∃ d' ∈ D, (s * d) ^ n = s ^ n * d' := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, D.one_mem, by simp⟩
-    | succ n ih =>
-      obtain ⟨d', hd', hn⟩ := ih
-      have hs' : s⁻¹ * d' * s ∈ D := by
-        have := (Subgroup.mem_normalizer_iff.mp (hSD (S.inv_mem hs)) d').mp hd'
-        simpa using this
-      refine ⟨(s⁻¹ * d' * s) * d, D.mul_mem hs' hd, ?_⟩
-      rw [pow_succ, hn, pow_succ]
-      group
-  obtain ⟨d', hd', hn⟩ := key (2 ^ k)
-  refine ⟨k, ?_⟩
-  rw [hn, hsk, one_mul]
-  exact hd'
-
-omit [Finite G] in
 theorem isPGroup_inf_sup_centralizer {D Q : Subgroup G} (hQ : IsPGroup 2 Q)
     (hQD : Q ≤ Subgroup.normalizer (D : Set G)) (hD : Unc25G2.CentreTwo D) :
     IsPGroup 2 ↥(D ⊓ (Q ⊔ Subgroup.centralizer (D : Set G))) := by
   have hQC : Q ≤ Subgroup.normalizer ((Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) :=
-    hQD.trans (normalizer_le_normalizer_centralizer D)
+    hQD.trans (normalizer_le_normalizer_CE D)
   have hcoe : ((Q ⊔ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) =
       (Q : Set G) * (Subgroup.centralizer (D : Set G) : Set G) :=
     Subgroup.coe_mul_of_left_le_normalizer_right Q _ hQC
@@ -144,24 +116,6 @@ end Radical
 section Normalizers
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_sup {N X Y : Subgroup G} (hX : N ≤ Subgroup.normalizer (X : Set G))
-    (hY : N ≤ Subgroup.normalizer (Y : Set G)) :
-    N ≤ Subgroup.normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  have key : ∀ n ∈ N, ∀ y ∈ X ⊔ Y, n * y * n⁻¹ ∈ X ⊔ Y := by
-    intro n hn
-    have hle : X ⊔ Y ≤ (X ⊔ Y).comap (MulAut.conj n).toMonoidHom := by
-      refine sup_le (fun x hx => ?_) (fun y hy => ?_)
-      · exact (le_sup_left : X ≤ X ⊔ Y) ((Subgroup.mem_normalizer_iff.mp (hX hn) x).mp hx)
-      · exact (le_sup_right : Y ≤ X ⊔ Y) ((Subgroup.mem_normalizer_iff.mp (hY hn) y).mp hy)
-    intro y hy
-    exact hle hy
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key n hn y, fun h => ?_⟩
-  have := key n⁻¹ (N.inv_mem hn) _ h
-  simpa [mul_assoc] using this
 
 theorem false_of_centralizes {L : Subgroup G} {z : G} (hcomm : ⁅L, Subgroup.zpowers z⁆ = L)
     (hL : L ≠ ⊥) (hz : ∀ x ∈ L, z * x = x * z) : False := by

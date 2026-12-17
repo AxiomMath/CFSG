@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.T6Defs
 public import CFSG.GH74.GLS.IVK.Statements.Sec4b
 public import CFSG.GH74.GLS.Stage4.T2Steps
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -111,7 +112,7 @@ theorem t5_singular {G : Type} [Group G] [Finite G] (N : T2N3 G) (u : G) (h : Ch
       exact Subgroup.pow_mem L hg2 (k + 1)
     have hcomm12 : ∀ a ∈ N.H ⊓ N.K₁, ∀ b ∈ N.H ⊓ N.K₂, a * b = b * a :=
       fun a ha b hb => hHc a ha.1 b hb.1
-    obtain ⟨a, ha, b, hb, hgab⟩ := (mem_sup_iff_of_comm hcomm12 g).1 hgL
+    obtain ⟨a, ha, b, hb, hgab⟩ := (mem_sup_iff_of_comm' hcomm12 g).1 hgL
     have hb1 : b ^ (N.q₂ - 1) = 1 := by
       have h1 := pow_card_eq_one' (G := ↥(N.H ⊓ N.K₂)) (x := ⟨b, hb⟩)
       rw [hc2] at h1

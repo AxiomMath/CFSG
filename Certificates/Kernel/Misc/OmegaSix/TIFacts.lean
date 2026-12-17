@@ -49,7 +49,7 @@ theorem wit_any {X w : ℕ} (h : tiWitK RO X w = true) :
     rw [hel j hj]
     exact invArr_arrF h1 h2
   have hl : (bfsEnum (genA6 ()) 25920).lookup (arrF (recX RO 10 k)) = some k := by
-    have := lookup_of_BInvE T.1 hk
+    have := KC.BfsEnum.lookup_of_inv T.1 hk
     simpa using this
   rw [hinv, hl, Option.getD_some, hel j hj, hel k hk, hsz]
   simp only [Bool.and_eq_true, decide_eq_true_eq]

@@ -47,12 +47,6 @@ theorem actFun_supp {K : Type} [Field K]
   rw [hc ν hν, mul_assoc, hterm]
   ring
 
-theorem mRoots_ne_sRoots1 {β : Fin Tag.E8.rank → ℤ} (h : β ∈ mRoots) : β ∉ sRoots1 := by
-  intro hs
-  have h1 := (Finset.mem_filter.1 h).2.2
-  have h2 := (Finset.mem_filter.1 hs).2.2
-  exact h1 h2
-
 variable (K : Type) [Field K]
 
 theorem lemma3 {H : Subgroup (ModGL Tag.E8 K)} (hX : XS K ≤ H) (hM : MPart K H) :
@@ -130,7 +124,7 @@ theorem lemma3 {H : Subgroup (ModGL Tag.E8 K)} (hX : XS K ≤ H) (hM : MPart K H
   obtain ⟨q, hqH, hqQ, hqc, -⟩ := hW
   have hνr := mem_mRoots.1 hν
   have hνD : ν ∈ Deg1 Tag.E8 := mem_Deg1_E8.2 ⟨hνr.1, hνr.2.1⟩
-  have hq1Q := pinnedX_mem_Qθ_of_mem_Deg1 (K := K) hνD e
+  have hq1Q := TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 (F := K) hνD e
   have hzero : heisCoord Tag.E8 K (q * (pinnedX Tag.E8 K ν e)⁻¹) = 0 := by
     rw [hs.mul q hqQ _ (inv_mem hq1Q), heisCoord_inv hq1Q, hs.pinnedX_deg1 ν hνD e, hqc]
     funext x

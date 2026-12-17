@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public noncomputable section
 
@@ -21,10 +22,6 @@ theorem a6CentreForm_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
   have h1 := h _ (LocalCores.isComponent_map_mulEquiv e hL)
     ⟨(QuotientGroup.congr _ _ eL (Subgroup.map_center_eq eL)).symm.trans eA⟩
   exact h1.of_equiv (Subgroup.centerCongr eL).symm
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem isPGroup_center_SL (F : Type*) [Field F] [Fintype F] [DecidableEq F] :
     IsPGroup 2 (center SL(2, F)) := by
@@ -156,6 +153,6 @@ theorem lieModel_of_a6
     (hm : Blueprint.LieModel (L ⧸ center L) τ n p f) : τ = .PSL ∧ n = 2 ∧ p = 3 ∧ f = 2 := by
   obtain ⟨eA⟩ := hA
   exact lieModel_of_card_360 hadm hp2 hm
-    (by rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_six])
+    (by rw [Nat.card_congr eA.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
 
 end CFSG.ComponentClassification.CatLeafProof

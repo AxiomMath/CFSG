@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZQ1
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -179,7 +180,7 @@ theorem a4_inndiag {ε : ℕ} (hε : ε = 1 ∨ ε = 2) {g : adjointGroup Tag.D4
     rw [hcancel] at h1
     simpa using h1.unique h2
   have : IsCyclic (RingAut K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hcomm : ∀ ρ τ : K ≃+* K, ρ * τ = τ * ρ := fun ρ τ =>
     (IsCyclic.commGroup (α := RingAut K)).mul_comm ρ τ
   have hσ₂₁ : σ₂ = σ₁ := by

@@ -12,10 +12,6 @@ open CFSG.Fischer CFSG.F4.Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native Matrix
 
 attribute [local irreducible] CFSG.F4.Native.uPts ptIdx uVec
 
-private theorem two_zero : (2 : F4) = 0 := by decide
-
-private theorem neg_self' : ∀ a : F4, -a = a := by decide
-
 theorem tvM_conj (u v : W) (hu : hermStd u u = 0) :
     tvM u * tvM v * tvM u = tvM ((tvM u).mulVec v) := by
   rw [Matrix.ext_iff_mulVec]
@@ -26,7 +22,7 @@ theorem tvM_conj (u v : W) (hu : hermStd u u = 0) :
     hermStd_swap v u]
   funext i
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  linear_combination (hermStd x u * u i + hermStd x u * hermStd x v * 0) * two_zero
+  linear_combination (hermStd x u * u i + hermStd x u * hermStd x v * 0) * Fischer.F4.two_eq_zero
 
 theorem tvM_comm (u v : W) (huv : hermStd u v = 0) : tvM u * tvM v = tvM v * tvM u := by
   have hvu : hermStd v u = 0 := by rw [hermStd_swap, huv]; ring
@@ -61,7 +57,7 @@ theorem herm_zero_of_fixed {x u : W} (hx : x ≠ 0) (hxi : hermStd x x = 0)
     have e : hermStd x u • u = c • x - x := by rw [← hcx]; abel
     rw [e]
     funext i
-    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_eq_add_neg, neg_self', add_mul,
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_eq_add_neg, Quasithin.H13.L1442.f4_neg_eq_self, add_mul,
       one_mul]
   have : hermStd x (hermStd x u • u) = hermStd x ((c + 1) • x) := by rw [hu']
   rw [hermStd_smul_right, hermStd_smul_right, hxi, mul_zero] at this
@@ -95,7 +91,7 @@ theorem tvP_conj' (p q : Fin 693) : tvP p * tvP q * tvP p = tvP (tvP p q) := by
   have hw := mulVec_ne_zero (tvGL (uVec p) (uVec_iso ptsFacts p.2)) (uVec_ne_zero ptsFacts q.2)
   rw [tvGL_val] at hw
   obtain ⟨c, hc, hcw⟩ := normV_eq_smul hw
-  rw [hcw, tvM_smul' hc]
+  rw [hcw, Sporadic.Fi22.tvM_smul hc]
 
 theorem tvP_sq (p : Fin 693) : tvP p * tvP p = 1 := by
   rw [tvP, ← map_mul, ← map_one piSU]

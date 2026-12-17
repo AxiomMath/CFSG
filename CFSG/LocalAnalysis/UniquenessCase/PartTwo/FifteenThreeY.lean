@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,9 +27,6 @@ section Apply
 
 variable {D : Data G} {V₀ V L K₀ : Subgroup G}
 
-private theorem s15_Three_le_stabTil (h : Hyp151 D V₀ V L) : D.M ≤ stabTil V₀ V :=
-  le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-
 private theorem s15_Three_conjSubgroup_le {D : Data G} {K : Subgroup G} (hK : K ≤ D.M)
     {m : G} (hm : m ∈ D.M) : conjSubgroup K m ≤ D.M := by
   intro x hx
@@ -36,23 +35,6 @@ private theorem s15_Three_conjSubgroup_le {D : Data G} {K : Subgroup G} (hK : K 
   show (MulAut.conj m⁻¹) k ∈ D.M
   rw [MulAut.conj_apply, inv_inv]
   exact D.M.mul_mem (D.M.mul_mem (D.M.inv_mem hm) (hK hk)) hm
-
-private theorem s15_Three_map_conj_mul {A : Type} [Group A] (H : Subgroup A) (φ ψ : A) :
-    (H.map (MulAut.conj φ).toMonoidHom).map (MulAut.conj ψ).toMonoidHom =
-      H.map (MulAut.conj (ψ * φ)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
-private theorem s15_Three_le_normalizer_of_comm {A : Type} [Group A] {S T : Subgroup A}
-    (h : ∀ x ∈ S, ∀ y ∈ T, x * y = y * x) : S ≤ normalizer (T : Set A) := by
-  refine le_trans ?_ (Subgroup.centralizer_le_normalizer (T : Set A))
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact (h x hx y hy).symm
 
 theorem s15_Three_barSub_conj_eq (hV : IsElemAbelian 2 V) (hMs : D.M ≤ stabTil V₀ V)
     (hK : K₀ ≤ D.M) {m : G} (hm : m ∈ D.M) :
@@ -66,13 +48,6 @@ theorem s15_Three_mem_nBar (hV : IsElemAbelian 2 V) {m : G} :
       actTil V₀ V hV ⟨m, h⟩ ∈ normalizer (barSub V₀ V hV L : Set (MulAut (Vtil V₀ V hV))) := by
   unfold nBar
   exact mem_preBarSub D.M V₀ V hV _
-
-theorem s15_Three_mul_comm_of_commutator_eq_bot {A : Type} [Group A] {S T : Subgroup A}
-    (h : ⁅S, T⁆ = ⊥) : ∀ x ∈ S, ∀ y ∈ T, x * y = y * x := by
-  intro x hx y hy
-  have h1 : ⁅x, y⁆ ∈ ⁅S, T⁆ := Subgroup.commutator_mem_commutator hx hy
-  rw [h, Subgroup.mem_bot] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.1 h1
 
 private theorem s15_Three_barSub_conj_map_eq' (hV : IsElemAbelian 2 V)
     (_hMs : D.M ≤ stabTil V₀ V) {X : Subgroup G} (_hX : X ≤ D.M)
@@ -142,7 +117,7 @@ theorem s15_Three_xbar_comm (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
     barSub V₀ V hV (conjSubgroup K₀ m₁) = barSub V₀ V hV (conjSubgroup K₀ m₂) ∨
       ∀ x ∈ barSub V₀ V hV (conjSubgroup K₀ m₁), ∀ y ∈ barSub V₀ V hV (conjSubgroup K₀ m₂),
         x * y = y * x := by
-  have hMs : D.M ≤ stabTil V₀ V := s15_Three_le_stabTil h
+  have hMs : D.M ≤ stabTil V₀ V := s16h_le_stabTil h
   set g : G := m₂ * m₁⁻¹ with hgdef
   have hg : g ∈ D.M := D.M.mul_mem h₂ (D.M.inv_mem h₁)
   set μ₁ : MulAut (Vtil V₀ V hV) :=
@@ -180,7 +155,7 @@ theorem s15_Three_xbar_comm (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
         have hcomm : ⁅B, barSub V₀ V hV K₀⁆ = ⊥ :=
           hshape.2.2.1.2.2.1 B hBmem (barSub V₀ V hV K₀) hKmem hBeq
         intro x hx y hy
-        exact (s15_Three_mul_comm_of_commutator_eq_bot hcomm y hy x hx).symm
+        exact (mul_comm_of_commutator_bot hcomm y hy x hx).symm
     · right
       have hKB : barSub V₀ V hV K₀ ≤ barSub V₀ V hV L := barSub_mono V₀ V hV hshape.1
       have hBsub : B ≤ barSub V₀ V hV (conjSubgroup L g) := by
@@ -193,7 +168,7 @@ theorem s15_Three_xbar_comm (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
         rw [hcommL] at hmono
         exact le_bot_iff.1 hmono
       intro x hx y hy
-      exact s15_Three_mul_comm_of_commutator_eq_bot hcomm x hx y hy
+      exact mul_comm_of_commutator_bot hcomm x hx y hy
   have hA₁ : (barSub V₀ V hV K₀).map (MulAut.conj μ₁).toMonoidHom =
       barSub V₀ V hV (conjSubgroup K₀ m₁) := by
     rw [hμ₁def]
@@ -208,7 +183,7 @@ theorem s15_Three_xbar_comm (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
     group
   have hA₂ : B.map (MulAut.conj μ₁).toMonoidHom =
       barSub V₀ V hV (conjSubgroup K₀ m₂) := by
-    rw [hB, s15_Three_map_conj_mul, hmun]
+    rw [hB, UC22.uc22p22d_map_conj_map_conj, hmun]
     exact (s15_Three_barSub_conj_eq hV hMs (hshape.1.trans h.le) h₂).symm
   rcases s15_Three_comm_map_conj (MulAut.conj μ₁) hpair with hcase | hcase
   · left
@@ -225,13 +200,13 @@ private theorem s15_Three_comp_normal_xbar (h : Hyp151 D V₀ V L) (hV : IsElemA
   refine iSup₂_le fun m' hm' => ?_
   rcases s15_Three_xbar_comm h hV hshape hm' hm with heq | hcomm
   · rw [heq]; exact Subgroup.le_normalizer
-  · exact s15_Three_le_normalizer_of_comm hcomm
+  · exact q_normalizes_of_comm hcomm
 
-private theorem s15_Three_isQuasisimple_conj (hV : IsElemAbelian 2 V) (h : Hyp151 D V₀ V L)
+public theorem s15_Three_isQuasisimple_conj (hV : IsElemAbelian 2 V) (h : Hyp151 D V₀ V L)
     (hq : CFSG.Open.IsQuasisimple ↥(barSub V₀ V hV K₀)) {m : G} (hm : m ∈ D.M)
     (hK : K₀ ≤ D.M) :
     CFSG.Open.IsQuasisimple ↥(barSub V₀ V hV (conjSubgroup K₀ m)) := by
-  have hMs : D.M ≤ stabTil V₀ V := s15_Three_le_stabTil h
+  have hMs : D.M ≤ stabTil V₀ V := s16h_le_stabTil h
   rw [s15_Three_barSub_conj_eq hV hMs hK hm]
   exact CFSG.Open.IsQuasisimple.of_mulEquiv
     ((barSub V₀ V hV K₀).equivMapOfInjective _ (MulAut.conj _).injective).symm hq
@@ -240,7 +215,7 @@ private theorem s15_Three_xbar_map_conj (h : Hyp151 D V₀ V L) (hV : IsElemAbel
     (hshape : s15Shape D V₀ V hV L K₀) {μ : MulAut (Vtil V₀ V hV)}
     (hμ : μ ∈ Mbar D.M V₀ V hV) :
     (s15XBar D V₀ V hV K₀).map (MulAut.conj μ).toMonoidHom = s15XBar D V₀ V hV K₀ := by
-  have hMs : D.M ≤ stabTil V₀ V := s15_Three_le_stabTil h
+  have hMs : D.M ≤ stabTil V₀ V := s16h_le_stabTil h
   obtain ⟨m₀, hm₀, rfl⟩ := (mem_barSub V₀ V hV D.M μ).1 hμ
   exact s15_Three_iSup_barSub_conj_eq hV hMs (hshape.1.trans h.le) m₀ hm₀
 
@@ -257,13 +232,13 @@ private theorem s15_Three_kbar_normal_lbar (hV : IsElemAbelian 2 V)
   refine iSup₂_le fun Y hY => ?_
   by_cases hYeq : Y = barSub V₀ V hV K₀
   · rw [hYeq]; exact Subgroup.le_normalizer
-  · exact s15_Three_le_normalizer_of_comm
-      (s15_Three_mul_comm_of_commutator_eq_bot
+  · exact q_normalizes_of_comm
+      (mul_comm_of_commutator_bot
         (hshape.2.2.1.2.2.1 Y hY (barSub V₀ V hV K₀) hKmem hYeq))
 
 private theorem s15_Three_lbar_normal_conj (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) :
     ((lBar V₀ V hV L).subgroupOf (⨆ m ∈ D.M, barSub V₀ V hV (conjSubgroup L m))).Normal := by
-  have hMs : D.M ≤ stabTil V₀ V := s15_Three_le_stabTil h
+  have hMs : D.M ≤ stabTil V₀ V := s16h_le_stabTil h
   have hL1 : barSub V₀ V hV (conjSubgroup L (1 : G)) = lBar V₀ V hV L := by
     have hconj : conjSubgroup L (1 : G) = L := by
       rw [conjSubgroup, inv_one, map_one]
@@ -292,13 +267,13 @@ private theorem s15_Three_lbar_normal_conj (h : Hyp151 D V₀ V L) (hV : IsElemA
       ((normalizer _).inv_mem hnorm_inv)
   · have hcommL : ⁅barSub V₀ V hV L, barSub V₀ V hV (conjSubgroup L m)⁆ = ⊥ :=
       (h.commute m hm hmn).1
-    exact s15_Three_le_normalizer_of_comm fun x hx y hy =>
-      (s15_Three_mul_comm_of_commutator_eq_bot hcommL y hy x hx).symm
+    exact q_normalizes_of_comm fun x hx y hy =>
+      (mul_comm_of_commutator_bot hcommL y hy x hx).symm
 
 private theorem s15_Three_conj_normal_Mbar (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) :
     ((⨆ m ∈ D.M, barSub V₀ V hV (conjSubgroup L m)).subgroupOf
       (Mbar D.M V₀ V hV)).Normal := by
-  have hMs : D.M ≤ stabTil V₀ V := s15_Three_le_stabTil h
+  have hMs : D.M ≤ stabTil V₀ V := s16h_le_stabTil h
   have hle : (⨆ m ∈ D.M, barSub V₀ V hV (conjSubgroup L m)) ≤ Mbar D.M V₀ V hV :=
     iSup₂_le fun m hm => barSub_mono V₀ V hV (s15_Three_conjSubgroup_le h.le hm)
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]

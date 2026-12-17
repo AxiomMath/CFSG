@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.HFL3Tw
 public import CFSG.Quasithin.Vol2.Ch11SecE3LieSzLow
 public import CFSG.Quasithin.Vol2.Ch8Sec2L825C
 public import CFSG.Quasithin.Vol2.Ch8Sec2L825I
+import CFSG.Shared.Quasithin.Vol2.Ch7Setup
 
 public section
 
@@ -95,10 +96,10 @@ theorem nParam_eq_of_isSz_82 {Y : Type} [Group Y] [Finite Y] {k : ℕ} (hY : IsS
     {S : Subgroup Y} (hS : QuasithinUnique.IsSylowTwoOf S ⊤) :
     E1.nParam (⊤ : Subgroup Y) = k := by
   have hs : IsSimpleGroup Y := (CFSG.LieType.Simplicity.fam_2b2_simplicity Y 2 k hY).2
-  have hF : CFSG.generalizedFitting Y = ⊤ := generalizedFitting_eq_top_82
+  have hF : CFSG.generalizedFitting Y = ⊤ := ComponentClassification.Sol76.Sig.sig_generalizedFitting_eq_top
   have hL : IsSz k ↥(CFSG.generalizedFitting Y) := by
     rw [hF]
-    exact CFSG.SectionRank.suzukiModel_of_mulEquiv Subgroup.topEquiv hY
+    exact EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv Subgroup.topEquiv hY
   have hFs : IsSimpleGroup ↥(CFSG.generalizedFitting Y) := by
     rw [hF]
     exact Subgroup.topEquiv.isSimpleGroup
@@ -152,7 +153,7 @@ theorem step823L3Div_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQ
   intro G _ _ T L I hyp h731 h821 hc hcase H h k hH hhH hC n hrow hnk
   obtain ⟨hV, hN⟩ := hmod G T L I hyp.fsu
   have hNM := normalizer_fsuV_le_fsuM h37 h38 h39 hyp.fsu hV hN
-  have hLM := isOver_autI_82 hV hNM
+  have hLM := isOver_autI hV hNM
   have hn1 : 1 ≤ n := hrow.1
   have hk : 2 ≤ k := by omega
   obtain ⟨-, hhI, hIC, hZ1, -, hSyl, hMIeq, hker, -, hcases, hVZ, hBor, hA7, -, -, -, -, -,

@@ -21,7 +21,7 @@ theorem hfi34Check_spec
   have hxE : enumR.tabs[kx]! ∈ enumR.tabs := Array.mem_def.2 (getElem!_mem hkx)
   have hxC := mem_centTabs_of_commute hxE hxrep hxr'
   obtain ⟨k, hk, hkx'⟩ := exists_getElem!_of_mem (Array.mem_def.1 hxC)
-  simp only [hfi34Check, allBelow_eq_true] at h
+  simp only [hfi34Check, KS.BfsReplay.allBelow_iff] at h
   have hk' := h k hk
   rw [hkx'] at hk'
   have e1 : (comp 42 enumR.tabs[kx]! enumR.tabs[kx]! == idTab 42) = true :=

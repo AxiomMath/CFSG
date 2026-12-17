@@ -4,6 +4,8 @@ public import CFSG.LieType.SeitzGeneration.HyperPlaneCube
 public import CFSG.RankThree.PartOne.CTP.SeitzField
 public import CFSG.SignalizerFunctorTheorem.ElementaryAbelian
 public import CFSG.RankThree.PartOne.CTP.StrongPClassification
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -57,22 +59,6 @@ section Cube
 
 variable {p : ℕ} [Fact p.Prime] {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} [K.Normal]
 
-omit [Finite Y] in
-theorem conjNormal_injective (hC : Subgroup.centralizer (K : Set Y) = ⊥) :
-    Function.Injective (MulAut.conjNormal : Y →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgC : g ∈ Subgroup.centralizer (K : Set Y) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have h1 := congrArg Subtype.val (DFunLike.congr_fun hg ⟨k, hk⟩)
-    rw [MulAut.conjNormal_apply] at h1
-    change g * k * g⁻¹ = k at h1
-    calc k * g = g * k * g⁻¹ * g := by rw [h1]
-      _ = g * k := by group
-  rw [hC, Subgroup.mem_bot] at hgC
-  exact hgC
-
 theorem card_inf_eq_of_fieldAutData (hC : Subgroup.centralizer (K : Set Y) = ⊥)
     (hnoK : ¬ ∃ E : Subgroup Y, E ≤ K ∧ IsElemAbelian p E ∧ Nat.card E = p ^ 3)
     (hF : FieldAutData K p) {E : Subgroup Y} (hE : IsElemAbelian p E)
@@ -118,7 +104,7 @@ theorem card_inf_eq_of_fieldAutData (hC : Subgroup.centralizer (K : Set Y) = ⊥
       refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hFa.2 x (hF₁F hx)⟩
       have h1 := congrArg Subtype.val (hFa.1.is_comm.comm (⟨a, hF₁F a.2⟩ : F) ⟨b, hF₁F b.2⟩)
       exact h1
-    have hinj := conjNormal_injective (K := K) hC
+    have hinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective (S := K) hC
     have hE' : CFSG.IsElementaryAbelian p (F₁.map (MulAut.conjNormal : Y →* MulAut K)) :=
       (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).mpr
         (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hF₁a _)
@@ -139,7 +125,7 @@ theorem hyperGen_of_fieldAutData (hC : Subgroup.centralizer (K : Set Y) = ⊥)
     (hF : FieldAutData K p) (hP : FixPlaneGen K p) {E : Subgroup Y} (hE : IsElemAbelian p E)
     (hEc : Nat.card E = p ^ 3) : HyperGen p K E := by
   have hp : p.Prime := Fact.out
-  have hinj := conjNormal_injective (K := K) hC
+  have hinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective (S := K) hC
   have hAc := card_inf_eq_of_fieldAutData hC hnoK hF hE hEc
   obtain ⟨x, hxE, hxK⟩ : ∃ x ∈ E, x ∉ K := by
     by_contra hcon

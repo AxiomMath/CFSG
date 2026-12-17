@@ -6,6 +6,7 @@ public import CFSG.Monster.GMS.S365Native
 public import CFSG.Monster.GMS.S365Facts
 public import Certificates.Data.CFSGNative.Co1.S365CentPath
 public import CFSG.Monster.GMS.S365CosetInputs
+import Certificates.Kernel.Co1M.C10043
 
 @[expose] public section
 
@@ -145,19 +146,16 @@ theorem coset_canon4 (x y v : ℕ) :
     rw [toVecD_xor, toVecD_xor, add_assoc (toVecD 24 v) (toVecD 24 x) (toVecD 24 y),
       add_comm (toVecD 24 v) (toVecD 24 x + toVecD 24 y), vec_add_add_right]
 
-theorem xorK_cancel (v k : ℕ) : v ^^^ k ^^^ k = v := by
-  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-
 theorem canon4_xor_two (v : ℕ) : canon4 2 4 (v ^^^ 2) = canon4 2 4 v := by
   unfold canon4
-  rw [xorK_cancel]
+  rw [Nat.xor_xor_cancel_right]
   omega
 
 theorem canon4_xor_four (v : ℕ) : canon4 2 4 (v ^^^ 4) = canon4 2 4 v := by
   unfold canon4
   have e1 : v ^^^ 4 ^^^ 2 = v ^^^ 2 ^^^ 4 := by
     rw [Nat.xor_assoc, Nat.xor_comm 4 2, ← Nat.xor_assoc]
-  rw [xorK_cancel, e1, xorK_cancel]
+  rw [Nat.xor_xor_cancel_right, e1, Nat.xor_xor_cancel_right]
   omega
 
 theorem canon4_xor {v k : ℕ} (hk : k = 0 ∨ k = 2 ∨ k = 4 ∨ k = 6) :
@@ -363,7 +361,7 @@ theorem pat4_iff
 theorem refPair :
     toVecD 24 2 ∈ co1Orbit 0 ∧ toVecD 24 4 ∈ co1Orbit 0 ∧
     toVecD 24 2 + toVecD 24 4 ∈ co1Orbit 0 := by
-  have h := eightCheck_ok
+  have h := CertificateChecks.KernelCo1M.c10043_eight
   simp only [eightCheck, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   obtain ⟨h2, h4, h6, -⟩ := h
   refine ⟨mem_co1Orbit_zero_of_lbl (by norm_num) h2, mem_co1Orbit_zero_of_lbl (by norm_num) h4, ?_⟩

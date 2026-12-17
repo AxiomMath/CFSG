@@ -39,6 +39,7 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3951
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
 
 public section
 
@@ -86,16 +87,6 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K)
 local notation "τ₀" => σ.toRingHom
 local notation "GL" => ModGL TwistTag.D4.tag K
 
-theorem add_of_hom' {H : Type*} [Group H] {P A : Subgroup H} {M : Type*} [AddCommGroup M]
-    (f : Multiplicative M →* P) (X : M → A)
-    (hf : ∀ c : M, ((f (Multiplicative.ofAdd c) : P) : H) = (X c : H)) :
-    ∀ c d : M, X (c + d) = X c * X d := by
-  intro c d
-  apply Subtype.ext
-  have h1 := hf (c + d)
-  rw [ofAdd_add, map_mul, Subgroup.coe_mul, hf c, hf d] at h1
-  exact h1.symm
-
 include hσ3 in
 theorem ox_data
     :
@@ -135,9 +126,9 @@ theorem ox_data
       apply Subtype.ext
       rw [hf c, hf d, h]
     exact Multiplicative.ofAdd.injective (hi h1)
-  exact ⟨⟨add_of_hom' f₁ (trialityX₁ K τ₀) hf₁, add_of_hom' f₂ (trialityX₂ K τ₀) hf₂,
-    add_of_hom' f₃ (trialityX₃ K τ₀) hf₃, add_of_hom' f₄ (trialityX₄ K τ₀) hf₄,
-    add_of_hom' f₅ (trialityX₅ K τ₀) hf₅, add_of_hom' f₆ (trialityX₆ K τ₀) hf₆⟩,
+  exact ⟨⟨add_of_hom f₁ (trialityX₁ K τ₀) hf₁, add_of_hom f₂ (trialityX₂ K τ₀) hf₂,
+    add_of_hom f₃ (trialityX₃ K τ₀) hf₃, add_of_hom f₄ (trialityX₄ K τ₀) hf₄,
+    add_of_hom f₅ (trialityX₅ K τ₀) hf₅, add_of_hom f₆ (trialityX₆ K τ₀) hf₆⟩,
     ⟨mP f₁ (trialityX₁ K τ₀) hf₁, mP f₂ (trialityX₂ K τ₀) hf₂, mP f₃ (trialityX₃ K τ₀) hf₃,
       mP f₄ (trialityX₄ K τ₀) hf₄, mP f₅ (trialityX₅ K τ₀) hf₅, mP f₆ (trialityX₆ K τ₀) hf₆⟩,
     ⟨inj f₁ (trialityX₁ K τ₀) hf₁i hf₁, inj f₂ (trialityX₂ K τ₀) hf₂i hf₂,

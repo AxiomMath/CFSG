@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanFixedThreeIndex
 public import CFSG.Open.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,7 +11,6 @@ namespace CFSG.HardMathSupport.Lang.E6Descent
 
 open CFSG.Blueprint.Multiplier
 open CFSG.Open (griessHopfMultiplier)
-open CFSG.AGLEmbedding.FixedThree (card_mult_zmod)
 open TauCeti
 
 theorem card_hopf_dvd_twelve (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type} [Group K]
@@ -20,7 +20,7 @@ theorem card_hopf_dvd_twelve (hGA : CFSG.Open.GriessAllModelsStatement) {K : Typ
     Nat.card (griessHopfMultiplier K) ∣ 12 := by
   obtain ⟨-, ⟨φ⟩⟩ := hGA K t n p f hm
   rw [Nat.card_congr φ.toEquiv]
-  simp only [generic, exceptional, Nat.card_prod, card_mult_zmod]
+  simp only [generic, exceptional, Nat.card_prod, card_multiplicative_zmod]
   exact (mul_dvd_mul hg he)
 
 theorem card_eq_three_of_dvd_twelve {Z : Type} [Group Z] [Finite Z] (hZ : IsPGroup 3 Z)

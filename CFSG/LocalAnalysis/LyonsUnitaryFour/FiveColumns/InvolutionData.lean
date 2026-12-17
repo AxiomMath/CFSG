@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.FiveColumns.InvolutionCount
 public import CFSG.LocalAnalysis.RankTwoShapes.Homocyclic.CentralizerNorm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -48,18 +49,6 @@ theorem mem_four_of_card {Z : Subgroup G} (hZ : Nat.card Z = 4) {z w : G} (hz : 
     · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
       exact ⟨hz1.symm, hw1.symm, hzw1.symm, fun h => h1 h.symm⟩
   omega
-
-omit [Fintype G] in
-theorem mem_centralizer_zpowers_iff {z g : G} :
-    g ∈ Subgroup.centralizer (Subgroup.zpowers z : Set G) ↔ z * g = g * z := by
-  constructor
-  · intro h
-    exact Subgroup.mem_centralizer_iff.mp h z (Subgroup.mem_zpowers z)
-  · intro h
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact ((Commute.zpow_left h k)).eq
 
 theorem lyons_involution_counts (S : Sylow 2 G) (Z : Subgroup G) (hZS : Z ≤ (S : Subgroup G))
     (hsq : ∀ x ∈ (S : Subgroup G), x * x = 1 ↔ x ∈ Z) (hZcard : Nat.card Z = 4)
@@ -138,25 +127,25 @@ theorem lyons_involution_counts (S : Sylow 2 G) (Z : Subgroup G) (hZS : Z ≤ (S
       exact Subtype.ext h
   ·
     have h := hcnt z hzZ hz1
-    rw [card_centralizer_subgroup_eq] at h
+    rw [card_centralizer_mk] at h
     have hinf : Subgroup.centralizer (Subgroup.zpowers z : Set G) ⊓
         Subgroup.centralizer ({z} : Set G) =
           Subgroup.centralizer (Subgroup.zpowers z : Set G) := by
       apply inf_of_le_left
       intro g hg
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (mem_centralizer_zpowers_iff.mp hg).symm
+      exact (BrauerLinearThree.mem_centralizer_zpowers_iff.mp hg).symm
     rw [hinf] at h
     have hpos : 0 < Nat.card (Subgroup.centralizer (Subgroup.zpowers z : Set G)) := Nat.card_pos
     have h1 := Nat.eq_of_mul_eq_mul_right hpos (h.trans (one_mul _).symm)
     exact_mod_cast h1
   ·
     have h := hcnt w hwZ hw1
-    rw [card_centralizer_subgroup_eq] at h
+    rw [card_centralizer_mk] at h
     have hinf : Subgroup.centralizer (Subgroup.zpowers z : Set G) ⊓
         Subgroup.centralizer ({w} : Set G) = Subgroup.centralizer (Z : Set G) := by
       ext g
-      rw [Subgroup.mem_inf, mem_centralizer_zpowers_iff, Subgroup.mem_centralizer_singleton_iff,
+      rw [Subgroup.mem_inf, BrauerLinearThree.mem_centralizer_zpowers_iff, Subgroup.mem_centralizer_singleton_iff,
         Subgroup.mem_centralizer_iff]
       constructor
       · rintro ⟨hgz, hgw⟩ v hv
@@ -171,11 +160,11 @@ theorem lyons_involution_counts (S : Sylow 2 G) (Z : Subgroup G) (hZS : Z ≤ (S
     exact_mod_cast h
   ·
     have h := hcnt (z * w) hzwZ hzw1
-    rw [card_centralizer_subgroup_eq] at h
+    rw [card_centralizer_mk] at h
     have hinf : Subgroup.centralizer (Subgroup.zpowers z : Set G) ⊓
         Subgroup.centralizer ({z * w} : Set G) = Subgroup.centralizer (Z : Set G) := by
       ext g
-      rw [Subgroup.mem_inf, mem_centralizer_zpowers_iff, Subgroup.mem_centralizer_singleton_iff,
+      rw [Subgroup.mem_inf, BrauerLinearThree.mem_centralizer_zpowers_iff, Subgroup.mem_centralizer_singleton_iff,
         Subgroup.mem_centralizer_iff]
       constructor
       · rintro ⟨hgz, hgzw⟩ v hv

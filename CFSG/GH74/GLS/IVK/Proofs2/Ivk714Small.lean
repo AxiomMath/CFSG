@@ -29,7 +29,7 @@ theorem ivk714_l216 : Ivk714Empty (fun X _ => LieModel X .PSL 2 2 4) := by
 theorem ivk714_u34 : Ivk714Empty (fun X _ => LieModel X .PSU 3 2 2) := by
   intro K _ _ _ hK _ _ h
   have hc := CFSG.GH74.Generic.S1.kl5_card_mul_gcd_psu_three
-    (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hK)
+    (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hK)
   exact ivk714s_false_of_card h (N := 62400) (by norm_num at hc; exact hc) (by decide)
 
 theorem ivk714_sz8 :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7StepsStmt
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailStmt
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -25,21 +26,6 @@ theorem sec7_four_lt_pow_self (m : ℕ) (hm : 4 ≤ m) : 4 * m - 2 < 2 ^ m := by
   | base => norm_num
   | succ k hk ih =>
     rw [pow_succ]
-    omega
-
-theorem sec7_two_lt_pow (m : ℕ) (hm : 3 ≤ m) : 2 * m < 2 ^ m := by
-  induction m, hm using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih =>
-    rw [pow_succ]
-    omega
-
-theorem sec7_two_lt_pow_pred (m : ℕ) (hm : 5 ≤ m) : 2 * m < 2 ^ (m - 1) := by
-  induction m, hm using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih =>
-    have e : k + 1 - 1 = (k - 1) + 1 := by omega
-    rw [e, pow_succ]
     omega
 
 end Arith
@@ -136,7 +122,7 @@ theorem step71Type_of_steps (hV : Step71VanishStatement) (hSec : Step71TypeSecSt
     have h3 := (Nat.pow_le_pow_iff_right hq).mp h2
     have h4 : m ≤ 2 := by
       by_contra h5
-      have := sec7_two_lt_pow m (by omega)
+      have := two_pow_gt_two_mul m (by omega)
       omega
     have h5 : m = 2 := by omega
     subst h5

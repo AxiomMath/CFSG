@@ -17,6 +17,9 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Main
 public import CFSG.GH74.GLS.Stage2.Local.P34S5A
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12Norm
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -29,10 +32,10 @@ open CFSG.Certificates.Kernel.PkEnum CFSG.KS.Ivk8Norm CFSG.KS.Ivk8NormP CFSG.KC.
   CFSG.KS.Raw.Orb CFSG.Sporadic.Schreier CFSG.Certificates CFSG.KS.PK Subgroup
 
 theorem ea_eq : ea = j1A1 :=
-  CFSG.KS.RecGroup.perm_eq_of_rep rep_A rep_j1ATbl
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique rep_A rep_j1ATbl
 
 theorem eb_eq : eb = j1A2 :=
-  CFSG.KS.RecGroup.perm_eq_of_rep rep_B rep_j1BTbl
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique rep_B rep_j1BTbl
 
 theorem aG_mem' (l : Int) : aG l ∈ j1P := by
   unfold aG
@@ -272,10 +275,6 @@ theorem prime_dvd_120 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 120) :
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h)
     · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h)
 
-theorem ordV_certificate_base' {n : ℕ} (hn : 1 ≤ n) (gens : List (Equiv.Perm (Fin n)))
-    (words : List (List ℤ)) {k : ℕ} (base : Vector (Fin n) k) (hbase : base.toList.Nodup)
-    (Sc : List (VP n)) : ordV Sc (certificate hn gens words base hbase).base = ordV Sc base := rfl
-
 @[expose] noncomputable def Q : CFSG.Certificates.RawSchreierDatum 40 :=
   certificate (by decide) (j1Sig.map pkp) [] #v[0, 2] (by decide)
 
@@ -288,7 +287,7 @@ theorem Q_valid : Q.check = true :=
 theorem Q_card : Nat.card Q.originalSubgroup = 120 := by
   rw [← Q.orderCertificate_eq_card Q_valid, orderCertificate_eq_ordV Q j1Strong Q_strong]
   unfold Q
-  rw [ordV_certificate_base', Nat.eq_of_beq_eq_true ch5253_j1_ord]
+  rw [J3.ordV_certificate_base, Nat.eq_of_beq_eq_true ch5253_j1_ord]
 
 theorem Q_mem (g : Equiv.Perm (Fin 40)) :
     g ∈ Q.originalSubgroup ↔ g ∈ (enumV j1Strong #v[0, 2]).map pkp := by
@@ -506,7 +505,7 @@ theorem j1_noP
     intro x hx
     exact hKP (hXK x hx).1
   have hHc : ∀ h ∈ closure S, h * T = T * h ∧ h * X₂ = X₂ * h := fun h hh =>
-    ⟨comm_of_mem_closure hcommS h hh _ hTS, comm_of_mem_closure hcommS h hh _ hX₂S⟩
+    ⟨GroupTheory.TwoWeights.closure_comm hcommS h hh _ hTS, GroupTheory.TwoWeights.closure_comm hcommS h hh _ hX₂S⟩
   have hKmem : ∀ x ∈ j1P, x * T = T * x → x ∈ K := by
     intro x hx hxr
     rw [hKeq]

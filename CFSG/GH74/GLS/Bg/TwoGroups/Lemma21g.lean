@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Bg.TwoGroups.A44Facts4
 public import CFSG.GH74.GLS.Bg.TwoGroups.Lemma21a
 public import CFSG.GH74.GLS.Bg.TwoGroups.Lemma21c
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.GroupTheory.Perm.Closure
 
 public section
 
@@ -34,9 +36,6 @@ theorem card_S4B2 {B : Type} [CommGroup B] (e : B ≃* Z4Z4) : Nat.card (S4B2 e)
     (fun φ => mem_S4B2 e φ)), Nat.card_eq_fintype_card]
   exact card_S4_2
 
-theorem card_perm4 : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]; decide
-
 noncomputable def S4B1_equiv {B : Type} [CommGroup B] (e : B ≃* Z4Z4) :
     S4B1 e ≃* Equiv.Perm (Fin 4) := by
   let f : S4B1 e →* Equiv.Perm (Fin 4) := (rho4B e).comp (S4B1 e).subtype
@@ -55,7 +54,7 @@ noncomputable def S4B1_equiv {B : Type} [CommGroup B] (e : B ≃* Z4Z4) :
       rw [map_one, G96.val_one]; exact h2
     exact Subtype.ext h3
   have hcard : Nat.card (S4B1 e) = Nat.card (Equiv.Perm (Fin 4)) := by
-    rw [card_S4B1, card_perm4]
+    rw [card_S4B1, card_perm_four]
   exact MulEquiv.ofBijective f ((Nat.bijective_iff_injective_and_card f).mpr ⟨hinj, hcard⟩)
 
 noncomputable def S4B2_equiv {B : Type} [CommGroup B] (e : B ≃* Z4Z4) :
@@ -76,13 +75,13 @@ noncomputable def S4B2_equiv {B : Type} [CommGroup B] (e : B ≃* Z4Z4) :
       rw [map_one, G96.val_one]; exact h2
     exact Subtype.ext h3
   have hcard : Nat.card (S4B2 e) = Nat.card (Equiv.Perm (Fin 4)) := by
-    rw [card_S4B2, card_perm4]
+    rw [card_S4B2, card_perm_four]
   exact MulEquiv.ofBijective f ((Nat.bijective_iff_injective_and_card f).mpr ⟨hinj, hcard⟩)
 
 theorem closure_c4_t4 :
     Subgroup.closure ({finRotate 4, Equiv.swap (0 : Fin 4) 1} : Set (Equiv.Perm (Fin 4))) = ⊤ := by
   have h := Equiv.Perm.closure_cycle_adjacent_swap (σ := finRotate 4)
-    (isCycle_finRotate_of_le (by norm_num)) (support_finRotate_of_le (by norm_num)) 0
+    (isCycle_finRotate_of_le (by norm_num)) (supportFinset_finRotate_of_le (by norm_num)) 0
   have e : finRotate 4 0 = 1 := by decide
   rw [e] at h
   exact h
@@ -153,7 +152,7 @@ theorem Sigma4_eq {B : Type} [CommGroup B] (e : B ≃* Z4Z4) (K : Subgroup (MulA
       rw [map_mul, G96.val_mul]; exact h)
   have hfin1 : Finite (S4B1 e) := Nat.finite_of_card_ne_zero (by rw [card_S4B1]; norm_num)
   have hfin2 : Finite (S4B2 e) := Nat.finite_of_card_ne_zero (by rw [card_S4B2]; norm_num)
-  have hKcard : Nat.card K = 24 := by rw [Nat.card_congr eK.toEquiv, card_perm4]
+  have hKcard : Nat.card K = 24 := by rw [Nat.card_congr eK.toEquiv, card_perm_four]
   have hclo : ∀ L : Subgroup (MulAut B), a ∈ L → b ∈ L → K ≤ L := by
     intro L haL hbL k hk
     obtain ⟨p, rfl⟩ := hrange k hk
@@ -184,7 +183,7 @@ theorem IsDd_phi {B : Type} [CommGroup B] (e : B ≃* Z4Z4) {x d : MulAut B}
   obtain ⟨hdA0, hcent, hcard, hsq, hCB1, hCB2⟩ := hd
   have hmem : d ∈ zpowers (iotaB B) ⊔ zpowers (dB e) := by
     rw [← cent_A0_eq e hx, hcent]
-    exact mem_sup_right (mem_zpowers d)
+    exact Subgroup.mem_sup_right (mem_zpowers d)
   rw [mem_iota_dB] at hmem
   obtain ⟨b0, hb0⟩ := exists_notMem_ZB e
   simp only [C4list, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -209,7 +208,7 @@ theorem IsDd_phi {B : Type} [CommGroup B] (e : B ≃* Z4Z4) {x d : MulAut B}
 theorem iv2_2_1_i : IV2_2_1_i := by
   intro B _ ⟨e⟩ x hx d hd
   have hdd := IsDd_phi e hx hd
-  have hdsq : d * d = 1 := hd.2.2.2.1 d (mem_sup_right (mem_zpowers d))
+  have hdsq : d * d = 1 := hd.2.2.2.1 d (Subgroup.mem_sup_right (mem_zpowers d))
   have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hdsq
   have hyin : (phiB e d).1 ∈ [dd, M4.mul dd iota] := by
     rcases hdd with h | h <;> simp [h]

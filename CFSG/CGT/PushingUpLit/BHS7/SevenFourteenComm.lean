@@ -104,7 +104,7 @@ theorem commutator_eq_of_le (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBl
         _ ≤ ⁅E, A⁆ := Subgroup.commutator_mono hFE le_rfl
         _ ≤ oTwoIn E := hle
     exact InClassX.not_isPGroup (Glue.inClassX_of_isBTBlock hF hcharF)
-      ((isPGroup_oTwoIn E).to_le hFle)
+      ((SixThree.isPGroup_oTwoIn E).to_le hFle)
   exact eq_of_le_normalizer_of_not_le_oTwoIn hshort (isSimpleGroup_top_of_isBTBlock hE) hN hnorm
     hnot
 

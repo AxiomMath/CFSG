@@ -5,20 +5,14 @@ public import CFSG.Certificates.Kernel.Spor.TabWords
 import CFSG.Certificates.Kernel.Spor.ChainKGen
 import CFSG.Certificates.Kernel.Spor.ChainFKProof
 import CFSG.Certificates.Kernel.Spor.CbfsFacts
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
 namespace CFSG.KS.CH.GKS
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.CB CFSG.KS.PC CFSG.KS.CH CFSG.ONSchreier.Native
-
-private theorem mapK_eqG (f : Nat → Nat) (q : List Nat) : mapK f q = q.map f := by
-  induction q with
-  | nil => rfl
-  | cons x q ih =>
-    change f x :: mapK f q = _
-    rw [ih]
-    rfl
 
 private theorem listEqK_eqG : ∀ (a b : List Nat), listEqK a b = true → a = b
   | [], [], _ => rfl
@@ -33,32 +27,6 @@ private theorem listEqK_eqG : ∀ (a b : List Nat), listEqK a b = true → a = b
     rw [bAnd_iff] at h
     rw [Nat.eq_of_beq_eq_true h.1, listEqK_eqG a b h.2]
 
-private theorem map_selfG {l : List Nat} {f : Nat → Nat} (h : l.map f = l) :
-    ∀ x ∈ l, f x = x := by
-  induction l with
-  | nil => simp
-  | cons y l ih =>
-    rw [List.map_cons, List.cons.injEq] at h
-    intro x hx
-    rcases List.mem_cons.1 hx with rfl | hx
-    · exact h.1
-    · exact ih h.2 x hx
-
-private theorem parBelow_ofG {m chunks : Nat} {p : Nat → Bool} (h : ∀ i < m, p i = true) :
-    parBelow m chunks p = true := by
-  unfold parBelow
-  rw [List.all_eq_true]
-  intro t ht
-  simp only [List.mem_map, List.mem_range] at ht
-  obtain ⟨c, -, rfl⟩ := ht
-  change allBelowN (m / chunks + 1)
-    (fun k => !(decide (c * (m / chunks + 1) + k < m)) || p (c * (m / chunks + 1) + k)) = true
-  rw [allBelowN_iff']
-  intro k _
-  by_cases hk : c * (m / chunks + 1) + k < m
-  · simp [hk, h _ hk]
-  · simp [hk]
-
 private theorem siftG_zeroG (n : Nat) (POS PAR LAB : Nat → Nat → Nat) (Mr B : Nat → Nat)
     (INV : Nat → Nat → Nat → Nat) (i : Nat) (img : List Nat) :
     siftG n POS PAR LAB Mr B INV 0 i img = listEqK img (List.range n) := rfl
@@ -70,7 +38,7 @@ private theorem siftG_succG (n : Nat) (POS PAR LAB : Nat → Nat → Nat) (Mr B 
         (siftG n POS PAR LAB Mr B INV f (i + 1)
           (mapK (trInvK (PAR i) (LAB i) (INV i) (Mr i) (POS i (List.getD img (B i) 0))) img))
         (Nat.blt (POS i (List.getD img (B i) 0)) (Mr i)) :=
-  strictB_v (POS i (List.getD img (B i) 0)) fun k => Bool.rec (motive := fun _ => Bool) false
+  KC.C690.gcSB (POS i (List.getD img (B i) 0)) fun k => Bool.rec (motive := fun _ => Bool) false
     (siftG n POS PAR LAB Mr B INV f (i + 1) (mapK (trInvK (PAR i) (LAB i) (INV i) (Mr i) k) img))
     (Nat.blt k (Mr i))
 
@@ -85,12 +53,12 @@ private theorem schG_eqG {n nb : Nat} {F FI : Nat → Nat → Nat} {IDX : Nat �
             (POS i (stepX F FI (IDX i) (LEN i) j (PTS i h))))))
         (Nat.blt (POS i (stepX F FI (IDX i) (LEN i) j (PTS i h))) (Mr i)) := by
   unfold schG
-  exact strictB_v _ _
+  exact KC.C690.gcSB _ _
 
 private theorem cbPt_ptG {n m r k : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR LAB : Nat → Nat}
     (h : cbPt n m r STEP PTS POS PAR LAB k = true) : PTS k < n ∧ POS (PTS k) = k := by
   unfold cbPt at h
-  simp only [strictB_v, bAnd_iff] at h
+  simp only [KC.C690.gcSB, bAnd_iff] at h
   exact ⟨Nat.blt_eq.mp h.1, Nat.eq_of_beq_eq_true h.2.1⟩
 
 private theorem trK_lt_nzG {n m r : Nat} {PAR LAB : Nat → Nat} {STEP : Nat → Nat → Nat}
@@ -172,7 +140,7 @@ private theorem levIdx_eqG {n s nb : Nat} {S : Array (Array Nat)} {base : Array 
     exact this.2.1
   · have := ht t (by omega)
     simp only [bAnd_iff] at this
-    rw [bIf_v, ite_eq_left (Nat.blt_eq.mpr htl)] at this
+    rw [ON.bIfE, ite_eq_left (Nat.blt_eq.mpr htl)] at this
     exact Nat.blt_eq.mp this.2.2
   · rw [← cntB_eq]
     exact Nat.eq_of_beq_eq_true h2
@@ -201,7 +169,7 @@ theorem fullChainG_of_checks {n m s nb chunks : Nat} {S : Array (Array Nat)} {ba
     obtain ⟨-, hlt⟩ := levIdx_eqG hS hF hB hi (hidx i hi)
     simp only [Nat.mul_eq] at hj
     unfold stepX
-    rw [nIf_v]
+    rw [nIf_eq]
     by_cases hjl : j < LEN i
     · rw [ite_eq_left (Nat.blt_eq.mpr hjl)]
       exact (hF _ (hlt j hjl) x hx).2.1
@@ -220,7 +188,7 @@ theorem fullChainG_of_checks {n m s nb chunks : Nat} {S : Array (Array Nat)} {ba
     refine ⟨by simp; omega, fun j hj x hx => ?_⟩
     simp only [Nat.mul_eq] at hj
     unfold stepX
-    rw [nIf_v]
+    rw [nIf_eq]
     by_cases hjl : j < LEN i
     · rw [ite_eq_left (Nat.blt_eq.mpr hjl), getElem!_pos _ j (by simp; omega),
         Array.getElem_append_left (by simp; exact hjl)]
@@ -240,7 +208,7 @@ theorem fullChainG_of_checks {n m s nb chunks : Nat} {S : Array (Array Nat)} {ba
     unfold allInvSteps
     rw [getElem!_pos _ i (by simp [hb]; exact hi), Array.getElem_ofFn]
     unfold levInvSteps invX
-    rw [hl, nIf_v]
+    rw [hl, nIf_eq]
     by_cases hjl : j < LEN i
     · rw [ite_eq_left (Nat.blt_eq.mpr hjl), getElem!_pos _ j (by simp; omega),
         Array.getElem_append_left (by simp; exact hjl)]
@@ -346,7 +314,7 @@ theorem fullChainG_of_checks {n m s nb chunks : Nat} {S : Array (Array Nat)} {ba
           ← getElem!_pos img y (by rw [hs]; exact hy), hv y hy, hlev l hln]
         exact trInvApp_eq_nz (hmb l hln) (fun j hj x hx => hinv l hln j hj x hx) (Mr l) _ (ψ y)
           hk' (hψ y hy)
-      · rw [mapK_eqG, List.map_map] at h
+      · rw [PC.mapK_eq, List.map_map] at h
         exact h
   have hschr : ∀ i < nb, cschreierOK LV SV IV (pid n) base true i chunks = true := by
     intro i hi
@@ -444,7 +412,7 @@ theorem fullChainG_of_checks {n m s nb chunks : Nat} {S : Array (Array Nat)} {ba
     rw [hS] at hj
     rw [hb, pfixes_eqG hF hB (Nat.le_refl nb) hj]
     have ht := allN_spec hterm j hj
-    rw [bIf_v] at ht
+    rw [ON.bIfE] at ht
     by_cases hfx : fixesK F B nb j = true
     · rw [ite_eq_left hfx] at ht
       rw [hfx, Bool.not_true, Bool.false_or]

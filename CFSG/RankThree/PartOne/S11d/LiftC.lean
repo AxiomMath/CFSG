@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.FivePlusC
 import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -129,7 +130,7 @@ theorem ambient_two_commutator_lift_c {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hfwd : ∀ a ∈ A, ∀ g ∈ T, a * g * a⁻¹ ∈ T := by
     rintro a ha _ ⟨x, hx, rfl⟩
     exact Subgroup.mem_map.mpr ⟨((⟨a, ha⟩ : A) • x), hT'cinv ⟨a, ha⟩ x hx, rfl⟩
-  refine ⟨T, ?_, ?_, hT'c2.map _, le_normalizer_of_conj_mem_forall hfwd, ?_⟩
+  refine ⟨T, ?_, ?_, hT'c2.map _, le_normalizer_of_forall_conj hfwd, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     exact Subgroup.mem_subgroupOf.mp (hT'M (hT'cle hx))
   · intro h

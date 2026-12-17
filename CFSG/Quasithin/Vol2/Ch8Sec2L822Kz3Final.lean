@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L822R4
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Steps
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822KzHeBranch
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem res822Kz_holds' (h134 : EmptyFaithfulMultiple.Prop134E9He) (h711n : Stmt
   obtain ⟨z, hz1, hzV, hzΩ, hHz, hTz, P, hPX, hP3, hPcard, hcon⟩ :=
     exists_z_prop134_kz h134 hyp h731 h821 hrow h711n h37 h38 h39 h3228 hC58 h317 hH hVH φ hφs hφk
   have hrel : (pCoreOf 2 (twoResidual H)).relIndex (twoResidual H) = 9 := by
-    rw [F6.twoResidual_eq_oTwoUpper H]
+    rw [twoResidual_eq_oTwoUpper_bridge H]
     exact relIndex_oTwoUpper_eq_nine_kz φ hφs hφk
   have hLz : KzLzInput_kz2 :=
     kzLzInput_kz2_holds h711n h3228 (res822ThreeCover_holds' h3228 h711n hF h36 h38) hN1 hN2 hN3
@@ -37,10 +38,10 @@ theorem res822Kz_holds' (h134 : EmptyFaithfulMultiple.Prop134E9He) (h711n : Stmt
     kzStepsRel_kz3_holds h37 h38 h39 h312 hAut h3228 G T L I hyp h731 h821 hc hrow hrowM hnot H hH hVH
       hXi hrel z P Lz hz1 hzV hzΩ hHz hTz hPX hP3 hPcard hcon hLzG hLzT hLzF hA6 hH6
   have hT : IsSylowTwoOf T (Subgroup.centralizer ({z} : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hTz
+    isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hTz
   have hTH : T ≤ H := hH.1.1
   have hXH : twoResidual H ≤ H := by
-    rw [F6.twoResidual_eq_oTwoUpper H]
+    rw [twoResidual_eq_oTwoUpper_bridge H]
     exact oTwoUpper_le H
   obtain ⟨-, hTX, -, p, -, -, -, -, hirr⟩ := hXi
   rcases hcase with hM | ⟨Bq, hHe', hBq, hBqp, hBqT⟩

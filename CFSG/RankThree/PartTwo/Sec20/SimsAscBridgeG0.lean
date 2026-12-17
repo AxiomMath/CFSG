@@ -7,6 +7,11 @@ import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.RankThree.PartTwo.Sec18.Item183NMProofTools
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -27,17 +32,17 @@ theorem le_inSubgroup_pPrimeCore_of_sup_eq {H G₀ U : Subgroup G} (hUH : U ≤ 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set K₀ := inSubgroup (CFSG.pPrimeCore 3) H with hK₀
   have hHK₀ : H ≤ Subgroup.normalizer (K₀ : Set G) :=
-    Res6.le_normalizer_inSubgroup_pPrimeCore 3 H
+    Late.le_normalizer_inSubgroup_pPrimeCore 3 H
   have hK₀H : K₀ ≤ H := Res6.inSubgroup_pPrimeCore_le 3 H
   have hG₀H : G₀ ≤ H := hcov ▸ le_sup_left
   set W := U ⊔ K₀ with hW
   have hWH : W ≤ H := sup_le hUH hK₀H
   have hHW : H ≤ Subgroup.normalizer (W : Set G) := by
     rw [← hcov]
-    refine sup_le (fun g hg => Res6.mem_normalizer_sup (hG₀U hg) (hHK₀ (hG₀H hg))) ?_
+    refine sup_le (fun g hg => mem_normalizer_sup_of_mem (hG₀U hg) (hHK₀ (hG₀H hg))) ?_
     exact (le_sup_right : K₀ ≤ W).trans Subgroup.le_normalizer
   have hWc : Nat.Coprime 3 (Nat.card W) := by
-    have h := Sec6.card_sup_mul_card_inf (X := U) (N := K₀) (hUH.trans hHK₀)
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := U) (N := K₀) (hUH.trans hHK₀)
     have hK₀c := Res6.coprime_card_inSubgroup_pPrimeCore 3 H
     have hc : Nat.Coprime 3 (Nat.card U * Nat.card K₀) := Nat.Coprime.mul_right hU hK₀c
     rw [← h] at hc
@@ -51,11 +56,11 @@ theorem inSubgroup_pPrimeCore_eq_inf {H G₀ : Subgroup G} (hG₀H : G₀ ≤ H)
   apply le_antisymm
   · refine le_inf (Res6.inSubgroup_pPrimeCore_le 3 G₀) ?_
     exact le_inSubgroup_pPrimeCore_of_sup_eq ((Res6.inSubgroup_pPrimeCore_le 3 G₀).trans hG₀H)
-      (Res6.le_normalizer_inSubgroup_pPrimeCore 3 G₀) hcov
+      (Late.le_normalizer_inSubgroup_pPrimeCore 3 G₀) hcov
       (Res6.coprime_card_inSubgroup_pPrimeCore 3 G₀)
   · refine Res6.le_inSubgroup_pPrimeCore inf_le_left ?_ ?_
-    · exact fun g hg => Sec20.mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
-        (Res6.le_normalizer_inSubgroup_pPrimeCore 3 H (hG₀H hg))
+    · exact fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg)
+        (Late.le_normalizer_inSubgroup_pPrimeCore 3 H (hG₀H hg))
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
         (Res6.coprime_card_inSubgroup_pPrimeCore 3 H)
 
@@ -69,12 +74,12 @@ theorem isSylowOf_sup_of_le {p : ℕ} [Fact p.Prime] {V O Q S : Subgroup G}
   have hfac : (Nat.card O).factorization p = (Nat.card (V ⊓ O : Subgroup G)).factorization p := by
     have h := hQ.card_eq.symm.trans hQVO.card_eq
     exact Nat.pow_right_injective hp h
-  have hmul := Sec6.card_sup_mul_card_inf (X := V) (N := O) hVO
+  have hmul := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := V) (N := O) hVO
   have h4 : (Nat.card (V ⊔ O : Subgroup G)).factorization p = (Nat.card V).factorization p := by
     have h := congrArg (fun n => n.factorization p) hmul
     rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-      Finsupp.add_apply, ← hfac] at h
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+      add_apply, ← hfac] at h
     omega
   refine CFSG.ABGLocalTools.isSylowOf_of_card (hS.le.trans le_sup_left) ?_
   rw [hS.card_eq, h4]
@@ -105,22 +110,22 @@ theorem inf_inSubgroup_pPrimeCore_le (hset : Setting204 G A M L N c T i j P) {H 
   set W : Subgroup ↥K := (K ⊓ K₀).subgroupOf K with hWdef
   have hWn : W.Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun k hk => ?_
-    exact Sec20.mem_normalizer_inf_of_mem (Subgroup.le_normalizer hk)
-      (Res6.le_normalizer_inSubgroup_pPrimeCore 3 H (hKH hk))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk)
+      (Late.le_normalizer_inSubgroup_pPrimeCore 3 H (hKH hk))
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hπ
   have hWπ : (W.map π).Normal := hWn.map π (QuotientGroup.mk'_surjective _)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (W.map π) with h | h
   · rintro x ⟨hxK, hxK₀⟩
     have hx : π ⟨x, hxK⟩ ∈ W.map π := ⟨⟨x, hxK⟩, Subgroup.mem_subgroupOf.mpr ⟨hxK, hxK₀⟩, rfl⟩
     rw [h, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
-    exact (CFSG.mem_openPCoreOf_iff _).mpr hx
+    exact (Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hx
   · exfalso
     have hc3 := Res6.orderOf_c_of_setting204 hset
     have hcK : c ∈ K := self_mem_normalClosureIn M c
     have hcO : (⟨c, hcK⟩ : ↥K) ∉ CFSG.pCore 2 ↥K := by
       intro hc
-      exact Res6.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hc3
-        ((CFSG.mem_openPCoreOf_iff _).mpr hc)
+      exact Late.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hc3
+        ((Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hc)
     have hord : orderOf (π ⟨c, hcK⟩) = 3 := by
       have h1 : π ⟨c, hcK⟩ ^ 3 = 1 := by
         rw [← map_pow, show (⟨c, hcK⟩ : ↥K) ^ 3 = 1 from Subtype.ext (by
@@ -158,7 +163,7 @@ theorem pCoreOf_le_of_mem_scriptM (hset : Setting204 G A M L N c T i j P) {X : S
   have hZmem : (CFSG.Open.pCoreOf 2 X ⊔ R : Subgroup G) ∈
       invariantPiSubgroups ⊤ (kTwenty M c ⊔ T) (piOf 2) := by
     refine (mem_invariantPiSubgroups_piOf_iff Nat.prime_two).mpr ⟨le_top, hZ2, fun x hx => ?_⟩
-    exact Res6.mem_normalizer_sup (hXO (hKTX hx))
+    exact mem_normalizer_sup_of_mem (hXO (hKTX hx))
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hx)
   have heq := (mem_maxInvariantPiSubgroups_iff.mp hset.maxInvariant).2 _ hZmem le_sup_right
   exact le_sup_left.trans heq.le
@@ -179,19 +184,19 @@ theorem isSylowOf_sup_inf_normalizer (hset : Setting204 G A M L N c T i j P) {X 
   have hTX : T ≤ X := le_sup_right.trans hKTX
   have hKY : K ≤ Y := Res6.kTwenty_le_yTwenty hset hKX
   have hYRK₀ : Y ⊔ R ≤ Subgroup.normalizer (K₀ : Set G) :=
-    Res6.le_normalizer_inSubgroup_pPrimeCore 3 (Y ⊔ R)
+    Late.le_normalizer_inSubgroup_pPrimeCore 3 (Y ⊔ R)
   have hKK₀ : K ≤ Subgroup.normalizer (K₀ : Set G) := (hKY.trans le_sup_left).trans hYRK₀
   have hKTR : K ⊔ T ≤ Subgroup.normalizer (R : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := hTX.trans (le_normalizer_normalClosureIn X c)
   have hTYR : T ≤ Subgroup.normalizer ((Y ⊔ R : Subgroup G) : Set G) := fun t ht =>
-    Res6.mem_normalizer_sup (hTY ht) (hKTR (Subgroup.mem_sup_right ht))
+    mem_normalizer_sup_of_mem (hTY ht) (hKTR (Subgroup.mem_sup_right ht))
   have hTK₀ : T ≤ Subgroup.normalizer (K₀ : Set G) :=
-    hTYR.trans (Res6.normalizer_le_normalizer_inSubgroup_pPrimeCore 3 (Y ⊔ R))
+    hTYR.trans (Sec18.Item189O3Proof.normalizer_le_normalizer_inSubgroup_pPrimeCore 3 (Y ⊔ R))
   have hDR : D ≤ Subgroup.normalizer (R : Set G) := inf_le_right
   have hTD : T ≤ Subgroup.normalizer (D : Set G) := fun t ht =>
-    Sec20.mem_normalizer_inf_of_mem (hTK₀ ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTK₀ ht)
       (Subgroup.le_normalizer (hKTR (Subgroup.mem_sup_right ht)))
   have hcomm : ∀ d ∈ D, ∀ k ∈ K, k * d * k⁻¹ * d⁻¹ ∈ R := by
     intro d hd k hk
@@ -220,9 +225,9 @@ theorem isSylowOf_sup_inf_normalizer (hset : Setting204 G A M L N c T i j P) {X 
         (R.inv_mem hr)
     exact (Subgroup.mem_normalizer_iff.mp (hDR hd) _).mp hkr
   have hT2 : IsPGroup 2 T := hset.sylow.isPGroup
-  obtain ⟨S', hS', hTS'⟩ := Sec20.exists_isSylowOf_le hT2 (le_sup_right : T ≤ (R ⊔ D) ⊔ T)
+  obtain ⟨S', hS', hTS'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hT2 (le_sup_right : T ≤ (R ⊔ D) ⊔ T)
   have hTRD : T ≤ Subgroup.normalizer ((R ⊔ D : Subgroup G) : Set G) := fun t ht =>
-    Res6.mem_normalizer_sup (hKTR (Subgroup.mem_sup_right ht)) (hTD ht)
+    mem_normalizer_sup_of_mem (hKTR (Subgroup.mem_sup_right ht)) (hTD ht)
   have hRDn : (R ⊔ D) ⊔ T ≤ Subgroup.normalizer ((R ⊔ D : Subgroup G) : Set G) :=
     sup_le Subgroup.le_normalizer hTRD
   have hQsyl := hS'.inf_of_le_normalizer le_sup_left hRDn
@@ -238,7 +243,7 @@ theorem isSylowOf_sup_inf_normalizer (hset : Setting204 G A M L N c T i j P) {X 
       have e : k * q * k⁻¹ = (k * q * k⁻¹ * q⁻¹) * q := by group
       rw [e]
       exact (S' ⊓ (R ⊔ D)).mul_mem (hRQ (hRD q hq.2 k hk)) hq
-    · exact Sec20.mem_normalizer_inf_of_mem (Subgroup.le_normalizer (hTS' ht)) (hTRD ht)
+    · exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hTS' ht)) (hTRD ht)
   have heq : S' ⊓ (R ⊔ D) = R :=
     (mem_maxInvariantPiSubgroups_iff.mp hset.maxInvariant).2 _ hQinv hRQ
   rw [heq] at hQsyl
@@ -288,7 +293,7 @@ theorem pCoreOf_le_inSubgroup_pPrimeCore (H : Subgroup G) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact Res6.le_inSubgroup_pPrimeCore (CFSG.LieType.BorelTits.pCoreOf_le 2 H)
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
-    (Res6.coprime_card_of_isPGroup Nat.prime_three (by norm_num)
+    (coprime_card_of_isPGroup Nat.prime_three (by norm_num)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H))
 
 theorem isSylowOf_pCoreOf_of_minimal (hG₀ : Minimal (CoverYR M X T c) G₀) :
@@ -298,15 +303,15 @@ theorem isSylowOf_pCoreOf_of_minimal (hG₀ : Minimal (CoverYR M X T c) G₀) :
   set R := CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T) with hRdef
   set O := inSubgroup (CFSG.pPrimeCore 3) G₀ with hOdef
   obtain ⟨hRG, hGYR, hcov⟩ := hG₀.prop
-  have hGO : G₀ ≤ Subgroup.normalizer (O : Set G) := Res6.le_normalizer_inSubgroup_pPrimeCore 3 G₀
+  have hGO : G₀ ≤ Subgroup.normalizer (O : Set G) := Late.le_normalizer_inSubgroup_pPrimeCore 3 G₀
   have hOG : O ≤ G₀ := Res6.inSubgroup_pPrimeCore_le 3 G₀
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
-  obtain ⟨S₁, hS₁, hRS₁⟩ := Sec20.exists_isSylowOf_le hR2 (le_sup_left : R ≤ R ⊔ O)
+  obtain ⟨S₁, hS₁, hRS₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hR2 (le_sup_left : R ≤ R ⊔ O)
   have hROn : R ⊔ O ≤ Subgroup.normalizer (O : Set G) :=
     sup_le (hRG.trans hGO) Subgroup.le_normalizer
   have hP₁ := hS₁.inf_of_le_normalizer le_sup_right hROn
   have hRP₁ : R ≤ Subgroup.normalizer ((S₁ ⊓ O : Subgroup G) : Set G) := fun r hr =>
-    Sec20.mem_normalizer_inf_of_mem (Subgroup.le_normalizer (hRS₁ hr)) (hGO (hRG hr))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hRS₁ hr)) (hGO (hRG hr))
   have hH₁ : CoverYR M X T c (G₀ ⊓ Subgroup.normalizer ((S₁ ⊓ O : Subgroup G) : Set G)) := by
     refine ⟨le_inf hRG hRP₁, inf_le_left.trans hGYR, le_antisymm
       (sup_le (inf_le_left.trans hGYR) (Res6.inSubgroup_pPrimeCore_le 3 _)) ?_⟩
@@ -348,7 +353,7 @@ theorem pCoreOf_le_of_minimal (hset : Setting204 G A M L N c T i j P)
   have hGQ := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 G₀
   have hQK₀ : CFSG.Open.pCoreOf 2 G₀ ≤ oThreePrimeYR M X T c :=
     le_inSubgroup_pPrimeCore_of_sup_eq ((CFSG.LieType.BorelTits.pCoreOf_le 2 G₀).trans hGYR) hGQ
-      hcov (Res6.coprime_card_of_isPGroup Nat.prime_three (by norm_num) hQ2)
+      hcov (coprime_card_of_isPGroup Nat.prime_three (by norm_num) hQ2)
   exact le_of_isPGroup_of_le_oThreePrimeYR hset hX hQ2 hQK₀ (hRG.trans hGQ)
 
 theorem eq_top_of_minimal (hset : Setting204 G A M L N c T i j P)
@@ -361,7 +366,7 @@ theorem eq_top_of_minimal (hset : Setting204 G A M L N c T i j P)
   set Q := CFSG.Open.pCoreOf 2 G₀ with hQdef
   set H' := H.map G₀.subtype with hH'def
   obtain ⟨hRG, hGYR, hcov⟩ := hG₀.prop
-  have hGO : G₀ ≤ Subgroup.normalizer (O : Set G) := Res6.le_normalizer_inSubgroup_pPrimeCore 3 G₀
+  have hGO : G₀ ≤ Subgroup.normalizer (O : Set G) := Late.le_normalizer_inSubgroup_pPrimeCore 3 G₀
   have hOG : O ≤ G₀ := Res6.inSubgroup_pPrimeCore_le 3 G₀
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hQ2 : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G₀
@@ -386,7 +391,7 @@ theorem eq_top_of_minimal (hset : Setting204 G A M L N c T i j P)
       have h1 := (R ⊔ O).mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right (O.inv_mem ho))
       rwa [mul_inv_cancel_right] at h1
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hh, hhRO⟩) (Subgroup.mem_sup_right ho)
-  obtain ⟨S, hS, -⟩ := Sec20.exists_isSylowOf_le hQ2 hQV
+  obtain ⟨S, hS, -⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hQ2 hQV
   have hSRO : CFSG.ABGLocalTools.IsSylowOf 2 S (R ⊔ O) := by
     rw [← hVOeq]
     exact isSylowOf_sup_of_le hVO hQsyl hQV hS
@@ -394,7 +399,7 @@ theorem eq_top_of_minimal (hset : Setting204 G A M L N c T i j P)
     CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨le_rfl, hR2, by rw [Subgroup.relIndex_self]; norm_num⟩
   have hRsyl : CFSG.ABGLocalTools.IsSylowOf 2 R (R ⊔ O) :=
     isSylowOf_sup_of_le (hRG.trans hGO) hQsyl hQR hRR
-  obtain ⟨n, hn, hSn⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hRsyl hSRO
+  obtain ⟨n, hn, hSn⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hRsyl hSRO
   have hnG : n ∈ G₀ := (sup_le hRG hOG) hn
   set H'' := H'.map (MulAut.conj n⁻¹).toMonoidHom with hH''def
   have hRH'' : R ≤ H'' := by
@@ -450,19 +455,10 @@ theorem generalizedFitting_eq_of_minimal (hset : Setting204 G A M L N c T i j P)
   have hX2 : CFSG.Assembly.IsTwoLocal X := by
     obtain ⟨Q, hQ, hQ2, hXQ⟩ := hX.1.1
     exact ⟨Q, hQ, hQ2, hXQ⟩
-  exact Sec18.Item183NMProof.generalizedFitting_eq_of_pCoreOf_le hset.charTwoType hX2
+  exact generalizedFitting_eq_of_pCoreOf_le hset.charTwoType hX2
     (hGYR.trans hYRX) ((pCoreOf_le_of_mem_scriptM hset hX).trans hRG)
 
 end SettingCover
-
-theorem eq_top_of_isPerfect_of_isPGroup {Γ : Type*} [Group Γ] [Finite Γ] [Group.IsPerfect Γ]
-    (N : Subgroup Γ) [N.Normal] (h2 : IsPGroup 2 (Γ ⧸ N)) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  have : Nontrivial (Γ ⧸ N) := QuotientGroup.nontrivial_iff.mpr hne
-  have : Group.IsPerfect (Γ ⧸ N) := Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective N)
-  have : Group.IsNilpotent (Γ ⧸ N) := h2.isNilpotent
-  exact Group.IsPerfect.not_isNilpotent (Γ ⧸ N) inferInstance
 
 section Back
 
@@ -487,7 +483,7 @@ theorem coveredByNormalizer_of_coverYR
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hYRY : YR ≤ Subgroup.normalizer (Y : Set G) := sup_le Subgroup.le_normalizer hRY
   have hHK₀ : H ≤ Subgroup.normalizer (K₀ : Set G) :=
-    hHYR.trans (Res6.le_normalizer_inSubgroup_pPrimeCore 3 YR)
+    hHYR.trans (Late.le_normalizer_inSubgroup_pPrimeCore 3 YR)
   have hdec : ∀ x : ↥YR, ∃ y ∈ W, ∃ r ∈ R, ∃ (hy : y ∈ YR) (hr : r ∈ YR),
       π x = π ⟨y, hy⟩ * π ⟨r, hr⟩ := by
     intro x
@@ -560,7 +556,7 @@ theorem coveredByNormalizer_of_coverYR
         rw [this, map_one]
       rw [hra]
       exact Subgroup.one_mem _
-    have htop := eq_top_of_isPerfect_of_isPGroup (Wb.subgroupOf Yb) h2
+    have htop := eq_top_of_isPGroup_quot (Wb.subgroupOf Yb) h2
     intro z hz
     have : (⟨z, hz⟩ : ↥Yb) ∈ Wb.subgroupOf Yb := by rw [htop]; exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp this

@@ -43,21 +43,6 @@ theorem conj_mul_gm (b : Kˣ) (A X : SL2 K) :
   · linear_combination ((A : Matrix (Fin 2) (Fin 2) K) 1 0 * (X : Matrix (Fin 2) (Fin 2) K) 0 1 +
       (A : Matrix (Fin 2) (Fin 2) K) 1 1 * (X : Matrix (Fin 2) (Fin 2) K) 1 1) * hdetA
 
-theorem scalar_of_commute (M : Matrix (Fin 2) (Fin 2) K)
-    (hu : M * (uSL (1 : K) : Matrix (Fin 2) (Fin 2) K) = (uSL (1 : K) : Matrix (Fin 2) (Fin 2) K) * M)
-    (hv : M * (vSL (1 : K) : Matrix (Fin 2) (Fin 2) K) = (vSL (1 : K) : Matrix (Fin 2) (Fin 2) K) * M) :
-    ∃ μ : K, M = μ • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d : K, M = !![a, b; c, d] :=
-    ⟨M 0 0, M 0 1, M 1 0, M 1 1, Matrix.eta_fin_two M⟩
-  have h1 := congrFun (congrFun hu 0) 0
-  have h2 := congrFun (congrFun hu 0) 1
-  have h3 := congrFun (congrFun hv 0) 0
-  simp [coe_uSL, coe_vSL, Matrix.mul_apply, Fin.sum_univ_two] at h1 h2 h3
-  have hd : d = a := by linear_combination -h2
-  refine ⟨a, ?_⟩
-  subst h1; subst h3; subst hd
-  ext i j; fin_cases i <;> fin_cases j <;> simp
-
 theorem gm_sq_scalar (b : Kˣ) (A : SL2 K)
     (h : ∀ X : SL2 K, dconj b (A * dconj b (A * X * A⁻¹) * A⁻¹) = X) :
     ∃ l : K, gm (b : K) (A : Matrix (Fin 2) (Fin 2) K) * gm (b : K) (A : Matrix (Fin 2) (Fin 2) K) =
@@ -78,7 +63,7 @@ theorem gm_sq_scalar (b : Kˣ) (A : SL2 K)
           rw [Matrix.mul_assoc]
       _ = ((X : Matrix (Fin 2) (Fin 2) K) * g) * g := by rw [e2]
       _ = (X : Matrix (Fin 2) (Fin 2) K) * (g * g) := by rw [Matrix.mul_assoc]
-  exact scalar_of_commute (g * g) (hcomm (uSL 1)) (hcomm (vSL 1))
+  exact ClassicalInvolution.G2D4Models.scalar_of_commute_uv (g * g) (hcomm (uSL 1)) (hcomm (vSL 1))
 
 theorem exists_dconj_neg_aux (b : Kˣ) (A : SL2 K) (Y : Matrix (Fin 2) (Fin 2) K)
     (hY : Y * gm (b : K) (A : Matrix (Fin 2) (Fin 2) K) + gm (b : K) (A : Matrix (Fin 2) (Fin 2) K) * Y = 0)

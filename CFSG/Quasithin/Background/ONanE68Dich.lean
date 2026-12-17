@@ -19,11 +19,6 @@ section Dich
 
 variable {G : Type} [Group G] [Finite G] {T M V U K : Subgroup G}
 
-omit [Finite G] in
-theorem cgsIn_mono_left {K H Q : Subgroup G} (hKH : K ≤ H) : cgsIn K Q ≤ cgsIn H Q :=
-  iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ =>
-    inf_le_inf_right _ hKH
-
 theorem block_dichotomy (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Statement G)
     (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) (hKH : K ≤ Subgroup.centralizer (U : Set G))
     (hQN : T ⊓ Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer (K : Set G))
@@ -46,7 +41,7 @@ theorem block_dichotomy (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Stat
   have hcgs : cgsIn K' Q ≤ K' ⊓ M := by
     refine le_inf (iSup_le fun C => iSup_le fun _ => iSup_le fun _ => iSup_le fun _ =>
       inf_le_left) ?_
-    exact (cgsIn_mono_left hK'H).trans ((e6_5_two h hU).1.trans inf_le_right)
+    exact (AGLEmbedding.AscEightFour.cgsIn_mono hK'H).trans ((e6_5_two h hU).1.trans inf_le_right)
   have hO2 : pCoreOf 2 K' ≠ ⊥ := by
     intro h0
     apply h.Q_ne_bot

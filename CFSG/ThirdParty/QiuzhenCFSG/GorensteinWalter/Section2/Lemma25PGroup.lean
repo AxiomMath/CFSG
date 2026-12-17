@@ -21,34 +21,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem lemma25_le_qCoreOf_of_isNormalIn_pGroup
-    {G : Type u} [Group G] [Finite G]
-    (A Q : Subgroup G) (p : ℕ) (_hp : p.Prime)
-    (hQA : Q ≤ A) (hQ : IsNormalIn Q A) (hQp : IsPGroup p Q) :
-    Q ≤ qCoreOf A p := by
-  let : Fact p.Prime := ⟨_hp⟩
-  have hQsub : Q.subgroupOf A ≤ pCore p (↑A) :=
-    le_sSup ⟨Subgroup.normal_subgroupOf_of_le_normalizer (H := A) (N := Q)
-      (le_normalizer_of_isNormalIn hQ),
-      hQp.of_equiv (Subgroup.subgroupOfEquivOfLe hQA).symm⟩
-  have hmap := Subgroup.map_mono (f := A.subtype) hQsub
-  have hQmap : (Q.subgroupOf A).map A.subtype = Q :=
-    Subgroup.map_subgroupOf_eq_of_le hQA
-  simpa [qCoreOf, hQmap] using hmap
-
-private theorem lemma25_oddCoreOf_isNormalIn
-    {G : Type u} [Group G] [Finite G] (A : Subgroup G) :
-    IsNormalIn (oddCoreOf A) A := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨a, _ha, rfl⟩
-    exact a.2
-  · intro a ha x hx
-    rcases Subgroup.mem_map.mp hx with ⟨xA, hxA, rfl⟩
-    refine Subgroup.mem_map.mpr
-      ⟨(⟨a, ha⟩ : ↑A) * xA * (⟨a, ha⟩ : ↑A)⁻¹, ?_, by simp⟩
-    exact (pPrimeCore_normal (p := 2) (G := ↑A)).conj_mem xA hxA ⟨a, ha⟩
-
 private theorem lemma25_prime_odd_of_oddCore_ne_bot_of_fstar_isPGroup
     {G : Type u} [Group G] [Finite G]
     (A : Subgroup G) {p : ℕ} (hp : p.Prime)
@@ -57,7 +29,7 @@ private theorem lemma25_prime_odd_of_oddCore_ne_bot_of_fstar_isPGroup
     Odd p := by
   rcases hp.eq_two_or_odd' with rfl | hpodd
   · have hFleQ : generalizedFittingSubgroupOf A ≤ qCoreOf A 2 :=
-      lemma25_le_qCoreOf_of_isNormalIn_pGroup A
+      le_qCoreOf_of_isNormalIn_pGroup A
         (generalizedFittingSubgroupOf A) 2 Nat.prime_two
         (fstar_generalizedFittingSubgroupOf_le A)
         (fstar_generalizedFittingSubgroupOf_isNormalIn A) hAp

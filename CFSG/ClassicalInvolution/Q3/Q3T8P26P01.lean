@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8ZA3
 public import CFSG.ClassicalInvolution.Q3.Q3EXD4FModel
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabD4
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -35,7 +36,7 @@ theorem invOf_central (hF : D4Facts3) {R : Subgroup (spinGroup (quadPlus 4 𝔽�
     rw [← map_mul, ← map_one e]
     congr 1
     exact Subtype.ext hsq
-  rcases Generic.sl2_sq_eq_one two_ne_zero_three h1 with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self two_ne_zero_gf3 h1 with h | h
   · exfalso
     have : (⟨ζ, hζR⟩ : R) = 1 := e.injective (by rw [h, map_one])
     exact hne (congrArg Subtype.val this)

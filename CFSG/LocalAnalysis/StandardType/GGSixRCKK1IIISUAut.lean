@@ -14,13 +14,8 @@ open CFSG.LocalAnalysis.RankFourTheoremC.AutSU
 
 variable {k : ℕ}
 
-private theorem rckSUa_card : Nat.card SUF = (2 ^ 1) ^ 2 := by
-  show Nat.card (GaloisField 2 (2 * 1)) = (2 ^ 1) ^ 2
-  rw [GaloisField.card 2 (2 * 1) (by norm_num)]
-  norm_num
-
 private theorem rckSUa_fieldData : UnitaryFieldData 2 1 SUF :=
-  ⟨Nat.prime_two, le_refl 1, by rw [rckSUa_card, ← pow_mul, Nat.mul_comm]⟩
+  ⟨Nat.prime_two, le_refl 1, by rw [su_card_sq, ← pow_mul, Nat.mul_comm]⟩
 
 private theorem rckSUa_bar_apply (c : SUF) : rckSUa_fieldData.bar c = SUσ c := by
   rw [UnitaryFieldData.bar_apply, CFSG.LieType.BorelTits.unitaryInvolution_apply]
@@ -29,12 +24,12 @@ private theorem rckSUa_bar_eq : ⇑rckSUa_fieldData.bar = ⇑SUσ :=
   funext rckSUa_bar_apply
 
 private noncomputable def rckSUa_witt (n : ℕ) : GL (Fin n) SUF :=
-  (exists_wittMatrix rckSUa_card n).choose
+  (exists_wittMatrix su_card_sq n).choose
 
 private theorem rckSUa_witt_spec (n : ℕ) :
     conjTr SUσ (rckSUa_witt n : Matrix (Fin n) (Fin n) SUF) *
       (rckSUa_witt n : Matrix (Fin n) (Fin n) SUF) = antidiag n :=
-  (exists_wittMatrix rckSUa_card n).choose_spec
+  (exists_wittMatrix su_card_sq n).choose_spec
 
 private theorem rckSUa_bar_sigma_apply (τ : SUF ≃+* SUF) (x : SUF) :
     SUσ (τ x) = τ (SUσ x) := by
@@ -80,7 +75,7 @@ private theorem rckSUa_mul_eq_of_mul_eq_one {n : ℕ} (A B C D : Matrix (Fin n) 
 private noncomputable def rckSUa_conjSub {n : ℕ} (P : GL (Fin n) SUF)
     (hP : conjTr SUσ (P : Matrix (Fin n) (Fin n) SUF) * (P : Matrix (Fin n) (Fin n) SUF) =
       antidiag n) : SU SUσ n ≃* StatedSU n (2 ^ 1) SUF :=
-  (conjEquiv P hP).trans (MulEquiv.subgroupCongr (SUid_eq_statedSU rckSUa_card n))
+  (conjEquiv P hP).trans (MulEquiv.subgroupCongr (SUid_eq_statedSU su_card_sq n))
 
 private theorem rckSUa_coe_conjSub {n : ℕ} (P : GL (Fin n) SUF)
     (hP : conjTr SUσ (P : Matrix (Fin n) (Fin n) SUF) * (P : Matrix (Fin n) (Fin n) SUF) =
@@ -122,13 +117,13 @@ theorem rckSU_aut (hk : 4 ≤ k) (α : MulAut (SUG k ⧸ Subgroup.center (SUG k)
   let n : ℕ := 2 * m + ε
   have hZ : Subgroup.center (StatedSU n (2 ^ 1) SUF) =
       (StatedScalars (Fin n) SUF).subgroupOf (StatedSU n (2 ^ 1) SUF) :=
-    (isQuasisimple_statedSU_of_card (p := 2) (f := 1) rckSUa_card hn3 hdq).2
+    (isQuasisimple_statedSU_of_card (p := 2) (f := 1) su_card_sq hn3 hdq).2
   let P : GL (Fin n) SUF := rckSUa_witt n
   have hP : conjTr SUσ (P : Matrix (Fin n) (Fin n) SUF) * (P : Matrix (Fin n) (Fin n) SUF) =
       antidiag n := rckSUa_witt_spec n
   let e₀ : SUG n ≃* StatedSU n (2 ^ 1) SUF := rckSUa_conjSub P hP
   have he : Subgroup.map (↑e₀) (Subgroup.center (SUG n)) =
-      Subgroup.center (StatedSU n (2 ^ 1) SUF) := map_center_mulEquiv e₀
+      Subgroup.center (StatedSU n (2 ^ 1) SUF) := ComponentClassification.OuterAutomorphisms.center_map_equiv e₀
   let e : SUG n ⧸ Subgroup.center (SUG n) ≃* StatedProj (StatedSU n (2 ^ 1) SUF) :=
     (QuotientGroup.congr _ _ e₀ he).trans
       (QuotientGroup.quotientMulEquivOfEq hZ)

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7BHyp51
 import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinZ
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,13 +26,13 @@ theorem hzK₃ (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) : IsUniqueIn
   isUniqueInvolution_of_mem_twinSet h.hz h.hK₃
 
 theorem sq₁ (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₁ = z :=
-  T7A.sq_eq_of_orderOf_four h.hz h.hu₁.1 h.hu₁.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hz h.hu₁.1 h.hu₁.2
 
 theorem sq₂ (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) : u₂ * u₂ = z :=
-  T7A.sq_eq_of_orderOf_four h.hzK' h.hu₂.1 h.hu₂.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hzK' h.hu₂.1 h.hu₂.2
 
 theorem sq₃ (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) : u₃ * u₃ = z :=
-  T7A.sq_eq_of_orderOf_four h.hzK₃ h.hu₃.1 h.hu₃.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hzK₃ h.hu₃.1 h.hu₃.2
 
 theorem comm_z₁ (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) : z * u₁ = u₁ * z :=
   e189_commute_of_mem h.hz h.hu₁.1
@@ -42,10 +44,10 @@ theorem comm_z₃ (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) : z * u�
   e189_commute_of_mem h.hzK₃ h.hu₃.1
 
 theorem sq_12 (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) : (u₁ * u₂) * (u₁ * u₂) = 1 :=
-  h.hB.2 _ T7B.mem_closure_fst
+  h.hB.2 _ mem_closure_fst
 
 theorem sq_23 (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) : (u₂ * u₃) * (u₂ * u₃) = 1 :=
-  h.hB.2 _ T7B.mem_closure_thd
+  h.hB.2 _ mem_closure_thd
 
 theorem comm₁₂ (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₂ = u₂ * u₁ :=
   T7B.comm_of_mul_self_eq_one h.sq₁ h.sq₂ h.hz.sq h.comm_z₁ h.sq_12
@@ -66,8 +68,8 @@ theorem eq_13 (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) :
 theorem mem_B_13 (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) :
     u₁ * u₃ ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [h.eq_13]
-  exact Subgroup.mul_mem _ T7B.mem_closure_snd
-    (Subgroup.mul_mem _ T7B.mem_closure_fst T7B.mem_closure_thd)
+  exact Subgroup.mul_mem _ mem_closure_snd
+    (Subgroup.mul_mem _ mem_closure_fst mem_closure_thd)
 
 theorem isElemAbelian_B (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) :
     IsElemAbelian 2 (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) := by
@@ -89,13 +91,6 @@ namespace T7S22
 open scoped commutatorElement
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commute_of_commutator_eq_bot {A B : Subgroup G} (h : ⁅A, B⁆ = ⊥) {x y : G}
-    (hx : x ∈ A) (hy : y ∈ B) : x * y = y * x := by
-  have h1 := Subgroup.commutator_mem_commutator hx hy
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1
 
 theorem mul_ne_one_of_twins {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) {K₁ K₂ : Subgroup G}
     {z a b : G} (hK₁ : K₁ ∈ Ω) (hK₂ : K₂ ∈ Ω) (hne : K₁ ≠ K₂) (hz : IsUniqueInvolution K₁ z)
@@ -123,11 +118,6 @@ theorem mul_ne_one_of_twins {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) {
     rw [this]
     exact K₁.mul_mem (K₁.inv_mem haK) hz.mem
 
-omit [Finite G] in
-theorem le_centralizer_of_classical {K : Subgroup G} {z : G} (hc : IsClassicalMember p f K z) :
-    K ≤ Subgroup.centralizer ({z} : Set G) :=
-  isSubnormal_le hc.subnormal
-
 theorem image_ne_of_pair {B K₁ K₂ : Subgroup G} {z a b : G}
     (hc₁ : IsClassicalMember p f K₁ z) (hc₂ : IsClassicalMember p f K₂ z)
     (hz : IsUniqueInvolution K₁ z) (hB : IsElemAbelian 2 B) (hzB : z ∈ B) (hz1 : z ≠ 1)
@@ -136,8 +126,8 @@ theorem image_ne_of_pair {B K₁ K₂ : Subgroup G} {z a b : G}
   intro heq
   have hzC : z ∈ Subgroup.centralizer ({z} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  have haC : a ∈ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_classical hc₁ haK
-  have hbC : b ∈ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_classical hc₂ hbK
+  have haC : a ∈ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hc₁ haK
+  have hbC : b ∈ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hc₂ hbK
   have hnot := Lemma52Proof.oddQuotMk_not_mem_zpowers hB hzB hz1 hxB hx1 hxz hxC
   have huniq := TwinVertex.isUniqueInvolution_modOdd (c := z) hz hzC
   have hxmem : oddQuotMk z ⟨a * b, hxC⟩ ∈ modOdd z K₁ := by
@@ -151,7 +141,7 @@ theorem image_ne_of_pair {B K₁ K₂ : Subgroup G} {z a b : G}
   have hxsq : oddQuotMk z ⟨a * b, hxC⟩ * oddQuotMk z ⟨a * b, hxC⟩ = 1 := by
     rw [← map_mul]
     have : (⟨a * b, hxC⟩ * ⟨a * b, hxC⟩ : ↥(Subgroup.centralizer ({z} : Set G))) = 1 :=
-      Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hB hxB)
+      Subtype.ext (Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hxB)
     rw [this, map_one]
   rcases huniq.unique _ hxmem hxsq with h | h
   · apply hnot
@@ -170,8 +160,8 @@ theorem eq_or_eq_of_movedByAll {B K₁ K₂ : Subgroup G} {z a b : G} (hq : 5 �
     L = modOdd z K₁ ∨ L = modOdd z K₂ := by
   by_contra hne
   replace hne := not_or.mp hne
-  have haC : a ∈ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_classical hc₁ haK
-  have hbC : b ∈ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_classical hc₂ hbK
+  have haC : a ∈ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hc₁ haK
+  have hbC : b ∈ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hc₂ hbK
   have hK₁c : CFSG.IsComponent (modOdd z K₁) :=
     (CFSG.isComponent_iff_open _).mpr (isComponentOf_modOdd hc₁ hq)
   have hK₂c : CFSG.IsComponent (modOdd z K₂) :=
@@ -184,9 +174,9 @@ theorem eq_or_eq_of_movedByAll {B K₁ K₂ : Subgroup G} {z a b : G} (hq : 5 �
     (Lemma52Proof.oddQuotMk_not_mem_zpowers hB hzB hz1 hxB hx1 hxz hxC)
   apply hy
   have e1 : y * oddQuotMk z ⟨a, haC⟩ = oddQuotMk z ⟨a, haC⟩ * y :=
-    commute_of_commutator_eq_bot hc₁' hyL (oddQuotMk_mem_modOdd haK haC)
+    comm_of_commutator_eq_bot hc₁' hyL (oddQuotMk_mem_modOdd haK haC)
   have e2 : y * oddQuotMk z ⟨b, hbC⟩ = oddQuotMk z ⟨b, hbC⟩ * y :=
-    commute_of_commutator_eq_bot hc₂' hyL (oddQuotMk_mem_modOdd hbK hbC)
+    comm_of_commutator_eq_bot hc₂' hyL (oddQuotMk_mem_modOdd hbK hbC)
   have h1 : oddQuotMk z ⟨a * b, hxC⟩ = oddQuotMk z ⟨a, haC⟩ * oddQuotMk z ⟨b, hbC⟩ := by
     rw [← map_mul]
     rfl
@@ -214,9 +204,9 @@ theorem hyp22Hyp51z (p f : ℕ) [Fact p.Prime] : Hyp22Hyp51z p f := by
   have hc₂ : IsClassicalMember p f K' z := isClassicalMember_of_twin hΩ hK'Ω hzK'
   have hc₃ : IsClassicalMember p f K₃ z := isClassicalMember_of_twin hΩ hK₃Ω hzK₃
   have hBab := h.isElemAbelian_B
-  have hzB : z ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := T7B.mem_closure_snd
-  have hxB12 : u₁ * u₂ ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := T7B.mem_closure_fst
-  have hxB23 : u₂ * u₃ ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := T7B.mem_closure_thd
+  have hzB : z ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := mem_closure_snd
+  have hxB12 : u₁ * u₂ ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := mem_closure_fst
+  have hxB23 : u₂ * u₃ ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := mem_closure_thd
   have hxB13 := h.mem_B_13
   have hC12 : u₁ * u₂ ∈ Subgroup.centralizer ({z} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr

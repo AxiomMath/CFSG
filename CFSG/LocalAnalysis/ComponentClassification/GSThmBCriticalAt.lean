@@ -1,6 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -151,11 +161,11 @@ theorem critical_local_quotient_standard_component_at_of_inputs
   have hA2 : IsPGroup 2 A := hBa2.comap_of_injective (H B).subtype (H B).subtype_injective
   have hA1 : A ≠ ⊥ := by
     obtain ⟨b, hb⟩ := ne_bot_iff_exists_ne_one.mp hB1
-    refine ne_bot_iff_exists_ne_one.mpr ⟨⟨⟨b, hBH b.2⟩, mem_sup_left b.2⟩, ?_⟩
+    refine ne_bot_iff_exists_ne_one.mpr ⟨⟨⟨b, hBH b.2⟩, Subgroup.mem_sup_left b.2⟩, ?_⟩
     intro h
     apply hb
     exact Subtype.ext (congrArg (fun z : A => ((z : H B) : G)) h)
-  have hBA : B.subgroupOf (H B) ≤ A := fun x hx => mem_sup_left hx
+  have hBA : B.subgroupOf (H B) ≤ A := fun x hx => Subgroup.mem_sup_left hx
   have hCA : centralizer ((B ⊔ zpowers a : Subgroup G) : Set G) =
       centralizer ({a} : Set G) ⊓ centralizer (B : Set G) := by
     rw [centralizer_sup_zpowers, inf_comm]
@@ -164,15 +174,15 @@ theorem critical_local_quotient_standard_component_at_of_inputs
   have hTCA : T B ≤ centralizer ((B ⊔ zpowers a : Subgroup G) : Set G) := hCA ▸ hTaB
   have hNA : normalizer ((A : Subgroup (H B)) : Set (H B)) =
       (normalizer ((B ⊔ zpowers a : Subgroup G) : Set G) ⊓ H B).subgroupOf (H B) := by
-    rw [hAdef, normalizer_subgroupOf_eq hBaH, inf_subgroupOf_right]
+    rw [hAdef, Asc76.Sec5.normalizer_subgroupOf hBaH, inf_subgroupOf_right]
   have hTA : (T B).subgroupOf (H B) ≤ normalizer ((A : Subgroup (H B)) : Set (H B)) := by
     rw [hNA]
     intro t ht
-    exact ⟨centralizer_le_normalizer' _ (hTCA ht), t.2⟩
+    exact ⟨centralizer_le_normalizer_set _ (hTCA ht), t.2⟩
   have hYZ : centralizer ((B ⊔ zpowers a : Subgroup G) : Set G) ≤
       normalizer ((B ⊔ zpowers a : Subgroup G) : Set G) ⊓ H B :=
-    le_inf (centralizer_le_normalizer' _) (hCA.le.trans (inf_le_right.trans
-      ((centralizer_le_normalizer' B).trans hHB.ge)))
+    le_inf (centralizer_le_normalizer_set _) (hCA.le.trans (inf_le_right.trans
+      ((centralizer_le_normalizer_set B).trans hHB.ge)))
   have hYZn : ((centralizer ((B ⊔ zpowers a : Subgroup G) : Set G)).subgroupOf
       (normalizer ((B ⊔ zpowers a : Subgroup G) : Set G) ⊓ H B)).Normal := by
     refine ⟨fun y hy z => ?_⟩
@@ -212,11 +222,11 @@ theorem critical_local_quotient_standard_component_at_of_inputs
     rw [hBθ, bot_sup_eq]
   have hNā : normalizer ((zpowers ā : Subgroup _) : Set (↥(H B) ⧸ criticalOddTwoCore ↥(H B))) =
       centralizer ({ā} : Set (↥(H B) ⧸ criticalOddTwoCore ↥(H B))) :=
-    normalizer_zpowers_eq_centralizer hā2
+    normalizer_zpowers_eq hā2
   rw [hθA, hNā] at hLN hLcomp
   have hT2 : 2 ≤ pRank 2 ↥((T B).subgroupOf (H B)) := by
-    rw [pRank_two_congr (subgroupOfEquivOfLe hTH), pRank_two_quotient_pPrimeCore,
-      pRank_two_congr eTJ, ← pRank_two_quotient_pPrimeCore]
+    rw [GH74.GLS.Th2.pRank_two_eq_of_mulEquiv (subgroupOfEquivOfLe hTH), pRank_two_quotient_pPrimeCore,
+      GH74.GLS.Th2.pRank_two_eq_of_mulEquiv eTJ, ← pRank_two_quotient_pPrimeCore]
     exact hJ2
   have hL2 : 2 ≤ pRank 2 ↥L := hrank hT2
   have hiso : ∃ e : ↥L ⧸ center ↥L ≃* ↥J ⧸ CFSG.Open.fusionZStar ↥J,
@@ -282,7 +292,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
     rw [hVEeq, hEB]
     have : (pLayer ↥(H B) 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
     intro h hh
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic (H B) (pLayer ↥(H B) 2)
+    exact normalizer_le_normalizer_map_characteristic (H B) (pLayer ↥(H B) 2)
       (le_normalizer hh)
   have hV'n : ((V B).subgroupOf (H B)).Normal :=
     (normal_subgroupOf_iff_le_normalizer hVH).mpr hHV
@@ -312,7 +322,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
         refine iSup₂_le fun e he => ?_
         intro y hy
         have hyH : y ∈ H B := by
-          rw [UnbalancedLayer.mem_conjugate_iff] at hy
+          rw [SolAltLit.mem_conjugate_iff_conj] at hy
           have h1 := mul_mem (mul_mem (inv_mem (hVH he)) (hTH hy)) (hVH he)
           rwa [show e⁻¹ * (e * y * e⁻¹) * e = y by group] at h1
         refine ⟨⟨y, hyH⟩, ?_, rfl⟩
@@ -320,8 +330,8 @@ theorem critical_local_quotient_standard_component_at_of_inputs
         have heW : θ ⟨e, hVH he⟩ ∈ layer (↥(H B) ⧸ criticalOddTwoCore ↥(H B)) :=
           hWlayer (mem_map_of_mem θ (show (⟨e, hVH he⟩ : H B) ∈ (V B).subgroupOf (H B) from he))
         have hmem : θ ⟨y, hyH⟩ ∈ conjugate L (θ ⟨e, hVH he⟩) := by
-          rw [UnbalancedLayer.mem_conjugate_iff]
-          rw [UnbalancedLayer.mem_conjugate_iff] at hy
+          rw [SolAltLit.mem_conjugate_iff_conj]
+          rw [SolAltLit.mem_conjugate_iff_conj] at hy
           have h1 : (⟨e, hVH he⟩ : H B) * ⟨y, hyH⟩ * (⟨e, hVH he⟩ : H B)⁻¹ =
               ⟨e * y * e⁻¹, hTH hy⟩ := rfl
           rw [← map_mul, ← map_inv, ← map_mul, h1]
@@ -347,7 +357,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
     intro Y hYn hYs
     rw [hVsup]
     exact commutator_map_sup_eq_bot_of_solvable hMH hM hMaH hMa hYn hYs
-  have hTperf : ⁅T B, T B⁆ = T B := commutator_eq_of_isPComponent hTaH hpcT
+  have hTperf : ⁅T B, T B⁆ = T B := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hTaH hpcT
   have hT'perf : ⁅(T B).subgroupOf (H B), (T B).subgroupOf (H B)⁆ = (T B).subgroupOf (H B) := by
     apply map_injective (H B).subtype_injective
     rw [map_commutator, map_subgroupOf_eq_of_le hTH, hTperf]
@@ -396,7 +406,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
       have hThY : ((T B).subgroupOf (H B)).map (MulAut.conj h).toMonoidHom ≤
           (X B).subgroupOf (H B) ⊔ B.subgroupOf (H B) := by
         rintro _ ⟨y, hy, rfl⟩
-        exact (mem_normalizer_iff.mp hhY y).mp (mem_sup_left (hX'eq ▸ mem_sup_left hy))
+        exact (mem_normalizer_iff.mp hhY y).mp (Subgroup.mem_sup_left (hX'eq ▸ Subgroup.mem_sup_left hy))
       have hThperf : ⁅((T B).subgroupOf (H B)).map (MulAut.conj h).toMonoidHom,
           ((T B).subgroupOf (H B)).map (MulAut.conj h).toMonoidHom⁆ =
           ((T B).subgroupOf (H B)).map (MulAut.conj h).toMonoidHom := by
@@ -417,7 +427,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
           rw [← QuotientGroup.eq]
           exact hzy
         rw [show y = z * (z⁻¹ * y) by group, hX'eq]
-        exact mul_mem (mem_sup_left hz) (mem_sup_right hr)
+        exact mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right hr)
       apply mem_normalizer_of_forall_conj_mem
       intro x hx
       have hmap : ((X B).subgroupOf (H B)).map (MulAut.conj h).toMonoidHom ≤
@@ -427,7 +437,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
         refine sup_le hThX ?_
         rintro _ ⟨r, hr, rfl⟩
         rw [hX'eq]
-        exact mem_sup_right ((inferInstance : (pPrimeCore 2 ↥(H B)).Normal).conj_mem r hr h)
+        exact Subgroup.mem_sup_right ((inferInstance : (pPrimeCore 2 ↥(H B)).Normal).conj_mem r hr h)
       exact hmap ⟨x, hx, rfl⟩
   have hNdef : (criticalOddTwoCore ↥(H B)).map (H B).subtype ≤ H B := map_subtype_le _
   have hHN : H B ≤ normalizer (((criticalOddTwoCore ↥(H B)).map (H B).subtype : Subgroup G) :
@@ -456,7 +466,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
       have h1 : (⟨t, htH⟩ : H B) ∈ criticalOddTwoCore ↥(H B) := by
         have h2 : t ∈ (criticalOddTwoCore ↥(H B)).map (H B).subtype := by
           rw [hNeq]
-          exact mem_sup_right h
+          exact Subgroup.mem_sup_right h
         obtain ⟨y, hy, hyt⟩ := h2
         have hy' : y = ⟨t, htH⟩ := Subtype.ext hyt
         rwa [← hy']
@@ -465,12 +475,12 @@ theorem critical_local_quotient_standard_component_at_of_inputs
       exact absurd ht2 (by norm_num)
     have htT : t ∈ normalizer (T B : Set G) := by
       have h1 : t ∈ normalizer ((J ⊓ centralizer (B : Set G) : Subgroup G) : Set G) :=
-        UnbalancedLayer.normalizer_inf_mem (hSX (mem_inf.mp htQ).1).2
-          (CatalogueBPrimeJoin.normalizer_le_normalizer_centralizer B (mem_inf.mp htQ).2)
+        mem_normalizer_inf_of_mem (hSX (mem_inf.mp htQ).1).2
+          (normalizer_le_centralizer_normalizer B (mem_inf.mp htQ).2)
       rw [hT B]
       have : (pLayer ↥(J ⊓ centralizer (B : Set G)) 2).Characteristic :=
         CatalogueBPrimeJoin.pLayer_characteristic
-      exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _ h1
+      exact normalizer_le_normalizer_map_characteristic _ _ h1
     have hcθ : ⁅L, zpowers (θ ⟨t, htH⟩)⁆ = ⊥ := by
       rw [commutator_eq_bot_iff_le_centralizer, UnbalancedLayer.centralizer_zpowers_eq]
       intro x hx
@@ -507,7 +517,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
           (hTH.trans hHR)] at hx
         obtain ⟨w, hw, r, hr, rfl⟩ := Set.mem_mul.mp hx
         rw [hOX]
-        apply mem_sup_left
+        apply Subgroup.mem_sup_left
         have hcw : w⁻¹ * t⁻¹ * w * t ∈ R B := by
           have h1 := hTt (commutator_mem_commutator (inv_mem hw) (inv_mem (mem_zpowers t)))
           rwa [commutatorElement_def, inv_inv, inv_inv] at h1
@@ -522,7 +532,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
     set Tt := B ⊔ zpowers t with hTtdef
     have hTtP : Tt ≤ P := sup_le hBP (zpowers_le.mpr htP)
     have hBTt : B < Tt := lt_of_le_of_ne le_sup_left fun h =>
-      htB (h ▸ mem_sup_right (mem_zpowers t))
+      htB (h ▸ Subgroup.mem_sup_right (mem_zpowers t))
     have hTt1 : Tt ≠ ⊥ := fun h => hB1 (le_bot_iff.mp (h ▸ hBTt.le))
     obtain ⟨hVTH, hVTpc, -, hVTmul, -⟩ := hlarger Tt hTt1 hTtP (Or.inl (card_lt_of_lt hBTt))
     have hTt2 : IsPGroup 2 Tt := hS2.to_le (hTtP.trans (hP.le.trans inf_le_left))
@@ -546,7 +556,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
       exact commutator_le_of_map_eq_bot hVTH hTtHT hc1
     have hc3 : ⁅V Tt, Tt⁆ ≤ Tt := by
       rw [commutator_comm]
-      exact UnbalancedLayer.commutator_le_left_of_le_normalizer (hVTH.trans hHT.le)
+      exact comm_le_of_le_normalizer (hVTH.trans hHT.le)
     have hRTodd : Nat.Coprime 2 (Nat.card (R Tt)) := by
       rw [hR Tt, card_map_of_injective (subtype_injective _)]
       exact pPrimeCore_coprime_card
@@ -556,7 +566,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
     have hVTc : ⁅V Tt, Tt⁆ = ⊥ := le_bot_iff.mp (hRT ▸ le_inf hc2 hc3)
     have hVTC : V Tt ≤ centralizer (Tt : Set G) := commutator_eq_bot_iff_le_centralizer.mp hVTc
     have hVTHB : V Tt ≤ H B := hVTC.trans ((centralizer_le hBTt.le).trans
-      ((centralizer_le_normalizer' B).trans hHB.ge))
+      ((centralizer_le_normalizer_set B).trans hHB.ge))
     have hTtH : Tt ≤ H B := sup_le hBH (zpowers_le.mpr htH)
     set At := Tt.subgroupOf (H B) with hAtdef
     have hAt2 : IsPGroup 2 At := hTt2.comap_of_injective _ (H B).subtype_injective
@@ -565,19 +575,19 @@ theorem critical_local_quotient_standard_component_at_of_inputs
       apply hTt1
       have h1 := congrArg (Subgroup.map (H B).subtype) h
       rwa [map_subgroupOf_eq_of_le hTtH, Subgroup.map_bot] at h1
-    have hBAt : B.subgroupOf (H B) ≤ At := fun x hx => mem_sup_left hx
+    have hBAt : B.subgroupOf (H B) ≤ At := fun x hx => Subgroup.mem_sup_left hx
     have hNAt : normalizer ((At : Subgroup (H B)) : Set (H B)) =
         (normalizer (Tt : Set G) ⊓ H B).subgroupOf (H B) := by
-      rw [hAtdef, normalizer_subgroupOf_eq hTtH, inf_subgroupOf_right]
+      rw [hAtdef, Asc76.Sec5.normalizer_subgroupOf hTtH, inf_subgroupOf_right]
     have hMAt : (V Tt).subgroupOf (H B) ≤ normalizer ((At : Subgroup (H B)) : Set (H B)) := by
       rw [hNAt]
       intro x hx
-      exact ⟨centralizer_le_normalizer' _ (hVTC hx), x.2⟩
+      exact ⟨centralizer_le_normalizer_set _ (hVTC hx), x.2⟩
     have hMAtpc : IsPComponent 2 (((V Tt).subgroupOf (H B)).subgroupOf
         (normalizer ((At : Subgroup (H B)) : Set (H B)))) := by
       rw [hNAt, isPComponent_subgroupOf_subgroupOf_iff' inf_le_right 2 Nat.prime_two]
-      exact isPComponent_subgroupOf_of_le
-        (le_inf (hVTC.trans (centralizer_le_normalizer' _)) hVTHB) (hHT ▸ inf_le_left) hVTpc
+      exact GSThmB.B5a.isPComponent_subgroupOf_of_le
+        (le_inf (hVTC.trans (centralizer_le_normalizer_set _)) hVTHB) (hHT ▸ inf_le_left) hVTpc
     obtain ⟨-, -, -, -, -, -, -, hMcomp, hMO, -⟩ :=
       kGroup_odd_times_two_normalizer_component_transport_of_inputs hS hU hheld hKH
         (B.subgroupOf (H B)) hB2' θ (QuotientGroup.mk'_surjective _) hθker At hAt2 hAt1 hBAt
@@ -589,7 +599,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
         rw [Subgroup.map_eq_bot_iff, hθker]
         exact le_sup_right
       rw [hBθ, bot_sup_eq]
-    rw [hθAt, normalizer_zpowers_eq_centralizer ht2] at hMcomp
+    rw [hθAt, normalizer_zpowers_eq ht2] at hMcomp
     obtain ⟨hTTB, -, hXBT⟩ := hA3 B Tt hB1 hBTt.le hTtP
     have hTTV : T Tt ≤ V Tt := by
       obtain ⟨-, -, h, -, -, -⟩ := two_local_conj_facts hS hU hheld hnonab hK ha hJa hJ hSX hS2
@@ -623,7 +633,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
         intro v hv
         rw [← SetLike.mem_coe, ← hVTmul] at hv
         obtain ⟨x, hx, o, ho, rfl⟩ := Set.mem_mul.mp hv
-        exact mul_mem (mem_sup_left hx) (mem_sup_right ho)
+        exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ho)
       have hOVodd : Nat.Coprime 2 (Nat.card OV) := by
         rw [hOVdef, card_map_of_injective (subtype_injective _)]
         exact pPrimeCore_coprime_card
@@ -709,12 +719,12 @@ theorem critical_local_quotient_standard_component_at_of_inputs
       rintro _ ⟨_, ⟨y, -, rfl⟩, rfl⟩
       have hyLh : ((y : Y₁) : H B) ∈ Lh := (mem_inf.mp y.2).2
       exact mem_inf.mpr ⟨hHB ▸ ((y : Y₁) : H B).2,
-        UnbalancedLayer.mem_normalizer_of_subgroupOf hXH hyLh⟩
+        AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hXH hyLh⟩
     obtain ⟨c, hcL, hcQ⟩ := UnbalancedLayer.exists_conjugate_le_of_sylow hQsyl hS₁GL hS₁G2
     have hsS : (((s : Y₁) : H B) : G) ∈ S₁G := ⟨_, ⟨s, hs, rfl⟩, rfl⟩
     have htQ : c⁻¹ * (((s : Y₁) : H B) : G) * c ∈ S ⊓ normalizer (B : Set G) := by
       apply hcQ
-      rw [UnbalancedLayer.mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       rwa [show c * (c⁻¹ * (((s : Y₁) : H B) : G) * c) * c⁻¹ = (((s : Y₁) : H B) : G) by group]
     have hcH : c ∈ H B := hHB ▸ (mem_inf.mp hcL).1
     have htH : c⁻¹ * (((s : Y₁) : H B) : G) * c ∈ H B :=
@@ -753,7 +763,7 @@ theorem critical_local_quotient_standard_component_at_of_inputs
     have hCd : conjugate (centralizer ({θ ⟨c⁻¹ * (((s : Y₁) : H B) : G) * c, htH⟩} :
         Set (↥(H B) ⧸ criticalOddTwoCore ↥(H B)))) d⁻¹ =
         centralizer ({u} : Set (↥(H B) ⧸ criticalOddTwoCore ↥(H B))) := by
-      rw [← UnbalancedLayer.centralizer_zpowers_eq, conjugate_centralizer, conjugate_zpowers,
+      rw [← UnbalancedLayer.centralizer_zpowers_eq, OddStandard.ChengHeld.conjugate_centralizer, GSThmB.conjugate_zpowers',
         hθt, ← UnbalancedLayer.centralizer_zpowers_eq]
       congr 2
       group

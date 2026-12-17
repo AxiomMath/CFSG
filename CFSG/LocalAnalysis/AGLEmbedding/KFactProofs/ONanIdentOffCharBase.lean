@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.GenericTargetFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.AltBeta
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.KFactLinThreeCore
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_4
 
 public section
 
@@ -15,64 +16,16 @@ section Generic
 
 variable {K : Type*} [Group K] [Finite K] {p : ℕ}
 
-omit [Finite K] in
-theorem mem_normalizer_zpowers_of_commute {x k : K} (hk : k * x = x * k) :
-    k ∈ Subgroup.normalizer (Subgroup.zpowers x : Set K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hc : ∀ n : ℤ, k * x ^ n * k⁻¹ = x ^ n := by
-    intro n
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Commute.zpow_right (show Commute k x from hk) n).eq
-  constructor
-  · intro hh
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [hc n]
-    exact hh
-  · intro hh
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have hcomm : Commute k (x ^ n) := Commute.zpow_right (show Commute k x from hk) n
-    have hh' : h = x ^ n := by
-      calc h = k⁻¹ * (k * h * k⁻¹) * k := by group
-        _ = k⁻¹ * x ^ n * k := by rw [← hn]
-        _ = x ^ n := by rw [hcomm.inv_left.eq, inv_mul_cancel_right]
-    rw [hh']
-    exact Subgroup.zpow_mem_zpowers x n
-
 theorem mem_glbCore_of_commute (hp : p.Prime) {E : Subgroup K} (hE : IsElemAbelian p E) {x k : K}
     (hx : x ∈ E) (hx1 : x ≠ 1) (hk : k * x = x * k) : k ∈ GLBCore p 1 E := by
   have : Fact p.Prime := ⟨hp⟩
   have hoc : orderOf x = p := orderOf_eq_prime (hE.2 x hx) hx1
-  exact normalizer_zpowers_le_glbCore hp hx hoc (mem_normalizer_zpowers_of_commute hk)
-
-omit [Finite K] in
-theorem isPGroup_of_isElemAbelian {E : Subgroup K} (hE : IsElemAbelian p E) : IsPGroup p E :=
-  CFSG.Open.IsElemAbelian.isPGroup hE
-
-omit [Finite K] in
-theorem isElemAbelian_closure {S : Set K} (hcomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
-    (hpow : ∀ x ∈ S, x ^ p = 1) : IsElemAbelian p (Subgroup.closure S) := by
-  have hc : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-    have hS : S ⊆ Subgroup.centralizer S := fun x hx y hy => hcomm y hy x hx
-    have h1 : Subgroup.closure S ≤ Subgroup.centralizer S :=
-      (Subgroup.closure_le_centralizer_centralizer S).trans (Subgroup.centralizer_le hS)
-    intro x hx y hy
-    have h2 : x ∈ Subgroup.centralizer (Subgroup.closure S : Set K) := by
-      rw [Subgroup.centralizer_closure]
-      exact h1 hx
-    exact (Subgroup.mem_centralizer_iff.mp h2 y hy).symm
-  refine ⟨IsMulCommutative.of_comm fun a b => Subtype.ext (hc a a.2 b b.2), fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hpow x hx
-  | one => simp
-  | mul x y hx hy ihx ihy =>
-    rw [(show Commute x y from hc x hx y hy).mul_pow, ihx, ihy, one_mul]
-  | inv _ _ ih => rw [inv_pow, ih, inv_one]
+  exact normalizer_zpowers_le_glbCore hp hx hoc (Quasithin.F6.mem_normalizer_zpowers_of_commute hk)
 
 theorem glbCore_eq_top_of_mulEquiv {L : Type*} [Group L] [Finite L] (hp : p.Prime) (e : K ≃* L)
     {E : Subgroup L} (hE : IsPGroup p E) (hcore : GLBCore p 1 E = ⊤) (T : Sylow p K) :
     GLBCore p 1 (T : Subgroup K) = ⊤ := by
-  have h := map_glbCore_le hp 1 e.symm E
+  have h := KFactProofs.Fi22Five.glbCore_map_le hp 1 e.symm E
   rw [hcore, Subgroup.map_top_of_surjective _ e.symm.surjective, top_le_iff] at h
   exact glbCore_eq_top_of_pGroup hp 1 (hE.map e.symm.toMonoidHom) h T
 
@@ -164,6 +117,6 @@ theorem glbCore_eq_top_of_seitz (hS : KFactSeitzRankTwo) {K : Type} [Group K] [F
     intro k _
     obtain ⟨k', hk', hk'e⟩ := Subgroup.mem_map.mp (hle (Subgroup.mem_top (e k)))
     exact e.injective hk'e ▸ hk'
-  exact glbCore_eq_top_of_mulEquiv hp (MulEquiv.refl K) (isPGroup_of_isElemAbelian hE₀el) hcore T
+  exact glbCore_eq_top_of_mulEquiv hp (MulEquiv.refl K) (IsElemAbelian.isPGroup hE₀el) hcore T
 
 end CFSG.AGLEmbedding

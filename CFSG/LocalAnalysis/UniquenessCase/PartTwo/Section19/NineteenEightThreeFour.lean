@@ -78,7 +78,7 @@ theorem s19_one_le_pRank_of_five_mem_pi (D : Data G) {V₀ V : Subgroup G} {p : 
     ⟨hxM, hxC⟩
   refine CFSG.SectionRank.le_pRank (p := 5) (H := D.M ⊓ centralizer ({z} : Set G))
     (E := Subgroup.zpowers ((x : ↥(centModInM D V₀ z)) : G)) (by norm_num)
-    (Subgroup.zpowers_le.2 hmem) (CFSG.Open.isElemAbelian_zpowers (p := 5) ?_) ?_
+    (Subgroup.zpowers_le.2 hmem) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 5) ?_) ?_
   · rw [← hxord]
     exact pow_orderOf_eq_one _
   · rw [Nat.card_zpowers, hxord, pow_one]

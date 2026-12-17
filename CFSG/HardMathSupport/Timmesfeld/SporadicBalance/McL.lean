@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Plane
 public import CFSG.Sporadic.Recognition.McLASCert
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -19,7 +21,7 @@ theorem card_centralizer_eq_card_inf {K M : Type*} [Group K] [Group M] (P : Subg
       Nat.card ↥(P ⊓ Subgroup.centralizer ({((e y : P) : M)} : Set M)) := by
   set f : K →* M := P.subtype.comp e.toMonoidHom with hf
   have hinj : Function.Injective f := P.subtype_injective.comp e.injective
-  have hc := map_inf_centralizer_of_injective f hinj ⊤ y
+  have hc := map_inf_centralizer_singleton f hinj ⊤ y
   have hrange : (⊤ : Subgroup K).map f = P := by
     rw [← MonoidHom.range_eq_map, hf, MonoidHom.range_comp,
       MonoidHom.range_eq_top_of_surjective _ e.surjective, ← MonoidHom.range_eq_map,
@@ -75,10 +77,10 @@ theorem card_centralizer_order_five_McL
   rcases hall w hw with h | h
   · obtain ⟨c, hc⟩ := isConj_iff.1 h
     left
-    rw [← c₁, ← hc, card_centralizer_conj]
+    rw [← c₁, ← hc, natCard_centralizer_conj]
   · obtain ⟨c, hc⟩ := isConj_iff.1 h
     right
-    rw [← c₂, ← hc, card_centralizer_conj]
+    rw [← c₂, ← hc, natCard_centralizer_conj]
 
 theorem card_isPGroup_three_le_McL
     (w : NativeSporadic.McL) (hw : (orderOf w).Prime) (hdvd : orderOf w ∣ 40)
@@ -140,10 +142,10 @@ theorem noOuterFixesCentralizer_McL :
   obtain ⟨x₁, x₂, o₁, o₂, c₁, c₂, -, hall⟩ := mcl_two_classes_order_three_of_certificate
   rcases hall s hs with h | h
   · obtain ⟨c, hc⟩ := isConj_iff.1 h
-    rw [← card_centralizer_conj c s, hc, c₁] at hdvd
+    rw [← natCard_centralizer_conj c s, hc, c₁] at hdvd
     norm_num at hdvd
   · obtain ⟨c, hc⟩ := isConj_iff.1 h
-    rw [← card_centralizer_conj c s, hc, c₂] at hdvd
+    rw [← natCard_centralizer_conj c s, hc, c₂] at hdvd
     norm_num at hdvd
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance

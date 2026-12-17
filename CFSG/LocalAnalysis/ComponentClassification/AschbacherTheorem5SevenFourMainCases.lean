@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Seven
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainAlpha
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainConfig
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -46,7 +52,7 @@ theorem factor_odd_normal_eq_bot (hyp : Hyp61 G D r Abar) (k : Fin r) :
   have hO'n : O'.Normal := by
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
     intro y _
-    apply AschbacherTheorem3.mem_normalizer_map_of_characteristic
+    apply mem_normalizer_map_subtype_of_characteristic
     rw [Subgroup.normalizer_eq_top_iff.mpr hAn]
     exact Subgroup.mem_top y
   have hO'odd : Odd (Nat.card O') := by
@@ -75,12 +81,12 @@ theorem conj_mem_normalizer_factor {Abar : Fin 2 → Subgroup (D ⧸ aschbacherT
   obtain ⟨l, hl⟩ := hyp.hperm x⁻¹ (Subgroup.inv_mem _ hx) i
   have hl' : (aschbacherThm5Preimage D (Abar l)).map (MulAut.conj x).toMonoidHom =
       aschbacherThm5Preimage D (Abar i) := by
-    rw [← hl, ← map_conj_mul, mul_inv_cancel]
+    rw [← hl, ← conj_map_mul, mul_inv_cancel]
     ext z
     simp
   have key : (aschbacherThm5Preimage D (Abar i)).map (MulAut.conj (x * y * x⁻¹)).toMonoidHom =
       aschbacherThm5Preimage D (Abar i) := by
-    rw [map_conj_mul, map_conj_mul, hl, hyall l, hl']
+    rw [conj_map_mul, conj_map_mul, hl, hyall l, hl']
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr key
 
 namespace FieldHyps
@@ -116,8 +122,8 @@ theorem false_of_le_normalizer (hin : SectionSevenBase) (hC : Counterexample G D
   have htLr : t ∈ aschbacherThm5Preimage (rightConjugate D g) (conjFactors D Abar g m) ⊓
       Subgroup.centralizer ({r} : Set G) :=
     ⟨htm, Subgroup.mem_centralizer_singleton_iff.mpr hrt.symm⟩
-  obtain ⟨T, hT, htT'⟩ := exists_isSylowOf_le (Subgroup.zpowers_le.mpr htLr)
-    (isPGroup_zpowers_two (k := 1) (by rw [pow_one, ← hF.two]; exact pow_orderOf_eq_one t))
+  obtain ⟨T, hT, htT'⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge (Subgroup.zpowers_le.mpr htLr)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, ← hF.two]; exact pow_orderOf_eq_one t))
   have htT : t ∈ T := htT' (Subgroup.mem_zpowers t)
   set N₀ := (aschbacherThm5Preimage (rightConjugate D g) (conjFactors D Abar g m) ⊓
     Subgroup.centralizer ({r} : Set G)) ⊓
@@ -218,14 +224,14 @@ theorem false_of_not_dihedral (hin : SectionSevenBase) (hC : Counterexample G D 
     fun k => not_dihedral_conjFactor (hnd k) g
   have hrY : r ∈ aschbacherThm5Preimage D (Abar 0) ⊓ Subgroup.centralizer ({t} : Set G) :=
     ⟨hrA, Subgroup.mem_centralizer_singleton_iff.mpr hrt⟩
-  obtain ⟨R, hR, hrR'⟩ := exists_isSylowOf_le (Subgroup.zpowers_le.mpr hrY)
-    (isPGroup_zpowers_two (k := 1) (by rw [pow_one, ← hr2]; exact pow_orderOf_eq_one r))
+  obtain ⟨R, hR, hrR'⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hrY)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, ← hr2]; exact pow_orderOf_eq_one r))
   have hrR : r ∈ R := hrR' (Subgroup.mem_zpowers r)
   have htX : t ∈ aschbacherThm5Preimage (rightConjugate D g) (conjFactors D Abar g m) ⊓
       Subgroup.centralizer ({r} : Set G) :=
     ⟨htm, Subgroup.mem_centralizer_singleton_iff.mpr hrt.symm⟩
-  obtain ⟨T, hT, htT'⟩ := exists_isSylowOf_le (Subgroup.zpowers_le.mpr htX)
-    (isPGroup_zpowers_two (k := 1) (by rw [pow_one, ← hF.two]; exact pow_orderOf_eq_one t))
+  obtain ⟨T, hT, htT'⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge (Subgroup.zpowers_le.mpr htX)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, ← hF.two]; exact pow_orderOf_eq_one t))
   have htT : t ∈ T := htT' (Subgroup.mem_zpowers t)
   have hRL : ¬ R ≤ Subgroup.normalizer
       ((aschbacherThm5Preimage (rightConjugate D g) (conjFactors D Abar g m) : Subgroup G) :
@@ -281,14 +287,14 @@ theorem false_of_not_dihedral (hin : SectionSevenBase) (hC : Counterexample G D 
   apply hd hC t g r hF.mem hF.two hF.not_mem hF.norm hnd hr2 hrt (preimage_le D _ hrA) ?_ ?_
     hrnorm
   · intro k
-    rcases fin_two_cases hii' k with h | h
+    rcases mem_planes hii' k with h | h
     · rw [h]
       exact cross_factor_centralizes D Abar hC.hyp.hcomm 0 1 hii' r hrA'
     · rw [h]
       exact cross_factor_centralizes D Abar hC.hyp.hcomm 1 0 hii'.symm r hrA
   · intro k
     apply (centralizes_conj_iff D Abar g k t).mp
-    rcases fin_two_cases hjm k with h | h
+    rcases mem_planes hjm k with h | h
     · rw [h]
       exact cross_factor_centralizes _ (conjFactors D Abar g) hC'.hyp.hcomm j m hjm t htm
     · rw [h]

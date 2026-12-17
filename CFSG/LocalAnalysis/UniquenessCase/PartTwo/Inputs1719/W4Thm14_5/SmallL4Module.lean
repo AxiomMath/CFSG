@@ -10,6 +10,7 @@ import CFSG.LieType.SpecialLinear.BinaryDescent.Descent
 import CFSG.LieType.SpecialLinear.ExteriorModel.WeightRank
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
 public import CFSG.LieType.SpecialLinear.BinaryDescent.Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

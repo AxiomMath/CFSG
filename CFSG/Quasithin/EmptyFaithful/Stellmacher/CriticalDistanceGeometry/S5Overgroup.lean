@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasFin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -46,19 +48,19 @@ theorem klein_overgroup_D0 (R : Subgroup (Perm (Fin 5))) (hRP : R ≤ D0) (hR : 
     (fun x hx y hy => (hmem _).mpr (R.mul_mem ((hmem _).mp hx) ((hmem _).mp hy)))
     (fun x hx => by have := hR2 x ((hmem _).mp hx); rwa [pow_two] at this)
   rcases hcl with h | h
-  · refine ⟨alternatingGroup (Fin 5), ?_, Or.inl card_alt5, ?_⟩
+  · refine ⟨alternatingGroup (Fin 5), ?_, Or.inl card_alternatingGroup_fin_five, ?_⟩
     · intro x hx
       have := T0fin_even x (h ▸ (hmem x).mpr hx)
       exact Perm.mem_alternatingGroup.mpr this
-    · have h60 : 60 ∣ Nat.card (alternatingGroup (Fin 5) ⊔ D0 :) := card_alt5 ▸ Subgroup.card_dvd_of_le le_sup_left
+    · have h60 : 60 ∣ Nat.card (alternatingGroup (Fin 5) ⊔ D0 :) := card_alternatingGroup_fin_five ▸ Subgroup.card_dvd_of_le le_sup_left
       have h8 : 8 ∣ Nat.card (alternatingGroup (Fin 5) ⊔ D0 :) := D0_card ▸ Subgroup.card_dvd_of_le le_sup_right
       have h120 : Nat.card (alternatingGroup (Fin 5) ⊔ D0 :) ∣ 120 :=
-        card_perm5 ▸ Subgroup.card_subgroup_dvd_card _
+        card_perm_five ▸ Subgroup.card_subgroup_dvd_card _
       have hpos : 0 < Nat.card (alternatingGroup (Fin 5) ⊔ D0 :) := Nat.card_pos
       have h120' : Nat.card (alternatingGroup (Fin 5) ⊔ D0 :) = 120 := by
         have := Nat.le_of_dvd (by norm_num) h120
         omega
-      exact Subgroup.eq_top_of_card_eq _ (by rw [card_perm5]; exact h120')
+      exact Subgroup.eq_top_of_card_eq _ (by rw [card_perm_five]; exact h120')
   · refine ⟨Subgroup.centralizer {swap (0 : Fin 5) 2}, ?_, Or.inr card_centralizer_swap, ?_⟩
     · intro x hx
       have := That0fin_comm x (h ▸ (hmem x).mpr hx)
@@ -114,8 +116,8 @@ theorem exists_overgroup_of_klein (P R : Subgroup (Perm (Fin 5))) (hP : Nat.card
     have h1 := Subgroup.relIndex_mul_index hRK
     have h2 := R.card_mul_index
     have h3 := (K'.map φ).card_mul_index
-    rw [hR, card_perm5] at h2
-    rw [card_perm5] at h3
+    rw [hR, card_perm_five] at h2
+    rw [card_perm_five] at h3
     show ¬ 2 ∣ R.relIndex (K'.map φ)
     rw [Subgroup.card_map_of_injective hφinj] at h3
     rcases hK'c with h | h <;> rw [h] at h3

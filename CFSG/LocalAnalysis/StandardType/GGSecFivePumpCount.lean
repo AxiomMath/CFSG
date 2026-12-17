@@ -33,7 +33,8 @@ theorem ggDk_card_bstar_ge {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Sub
   have : Module.Finite (ZMod p) V := Module.Finite.of_finite
   obtain ⟨h, α, hP⟩ :=
     SpJoinRefl.exists_cartan_pairing_D hp2 (ggRouteCfg_noTransvection hcfg) hk hW hind ιV
-  have hkV := SpJoinRefl.le_finrank_of_cartanD hp2 (by omega) h α hP
+  have hkV := SpJoinRefl.le_finrank_of_cartanD hp2 (by omega) (h ∘ Fin.rev) (α ∘ Fin.rev)
+    fun i j => by simp only [Function.comp_apply, hP, Matrix.submatrix_apply, Fin.rev_rev]
   have hcardV : Nat.card Bs = p ^ Module.finrank (ZMod p) V := by
     rw [card_eq_of_ggLin ιV, Module.natCard_eq_pow_finrank (K := ZMod p) (V := V), Nat.card_zmod]
   exact hcardV ▸ Nat.pow_le_pow_right hp.pos hkV
@@ -53,9 +54,9 @@ theorem ggDk_card_bstar_bounds
   obtain ⟨-, -, -, hTBc⟩ := hTB
   obtain ⟨-, -, -, -, hcyc⟩ := hcfg.1.1.1.2.2.2.2.2.2.1
   have hE : IsElemAbelian p (Bs ⊓ Subgroup.centralizer (L : Set G)) :=
-    TableB.isElemAbelian_mono hBs inf_le_left
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs inf_le_left
   have hCp : Nat.card ↥(Bs ⊓ Subgroup.centralizer (L : Set G)) ≤ p :=
-    TableB.card_le_of_isCyclic hp.pos (hcyc _ inf_le_right (TableB.isPGroup_of_isElemAbelian hE))
+    TableB.card_le_of_isCyclic hp.pos (hcyc _ inf_le_right (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE))
       hE.2
   have hup : Nat.card Bs ≤ p ^ ((ggU t n f).D.rank + 1) := by
     rw [pow_succ]

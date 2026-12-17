@@ -104,21 +104,12 @@ theorem langSetup_tame_of_prime (S : LangSetup τ L p₀) (hp : p.Prime) (hpL : 
     (h1 : rootDiagUnit τ a ≠ 1) (i : KernelComponent (rootCharHom a)) :
     CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) ∨
       Group.IsSolvable (rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   cases hk : twistKind S.ρ (rootCharHom a) i with
   | inner => exact langSetup_tame_inner_of_prime S hp hsmall hT hTp h1 i hk
   | suN => exact langSetup_tame_suN_of_prime S hp hpL hT hTp i hk
   | twoD => exact Or.inl (langSetup_tame_twoD_of_prime S hp hpL hT hTp h1 i hk)
   | exc => exact Or.inl (langSetup_tame_exc_of_prime S hp hpL hT hTp h1 i hk)
-
-theorem langSetup_hTame_of_prime (S : LangSetup τ L p₀) (hp : p.Prime) (hpL : (p : L) ≠ 0)
-    (hsmall : τ = .G2 → 5 ≤ p ∨ 4 ≤ S.D.q)
-    {a : Fin τ.rank → Lˣ} (hT : rootDiagUnit τ a ∈ S.D.torus) (hap : ∀ i, a i ^ p = 1)
-    (h1 : rootDiagUnit τ a ≠ 1) :
-    ∀ i : KernelComponent (rootCharHom a),
-      CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) ∨
-        Group.IsSolvable (rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
-  fun i => langSetup_tame_of_prime S hp hpL hsmall hT hap h1 i
 
 end Main
 

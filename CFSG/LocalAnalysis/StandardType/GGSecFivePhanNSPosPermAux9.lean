@@ -12,31 +12,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universa
 
 open scoped MatrixGroups
 
-theorem ggNSPosPA7_ggIsUnitaryMat_pow {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
-    {A : GL (Fin n) K} (hA : ggIsUnitaryMat (p := 2) (f := f) A) (k : ℕ) :
-    ggIsUnitaryMat (p := 2) (f := f) (A ^ k) := by
-  induction k with
-  | zero =>
-      rw [pow_zero]
-      unfold ggIsUnitaryMat
-      rw [Units.val_one, conjTr_one (σ := unitaryInvolution K 2 f), Matrix.mul_one]
-  | succ k ih =>
-      rw [pow_succ]
-      exact ggNSPosPA_ggIsUnitaryMat_mul ih hA
-
-theorem ggNSPosPA7_induces_mul {G : Type} [Group G] {K : Type} [Field K] [Finite K] [CharP K 2]
-    {f n : ℕ} {ψ : Su K 2 f n →* G} {b c : G} {g h : GL (Fin n) K}
-    (hb : GGInducesUnitary (p := 2) (f := f) ψ b g)
-    (hc : GGInducesUnitary (p := 2) (f := f) ψ c h) :
-    GGInducesUnitary (p := 2) (f := f) ψ (b * c) (g * h) := by
-  refine ⟨ggNSPosPA_ggIsUnitaryMat_mul hb.1 hc.1, fun x => ?_⟩
-  obtain ⟨y, hy, hby⟩ := hc.2 x
-  obtain ⟨z, hz, hbz⟩ := hb.2 y
-  refine ⟨z, ?_, ?_⟩
-  · rw [hz, hy]
-    group
-  · rw [show b * c * ψ x * (b * c)⁻¹ = b * (c * ψ x * c⁻¹) * b⁻¹ by group, hby, hbz]
-
 theorem ggNSPosPA7_induces_pow {G : Type} [Group G] {K : Type} [Field K] [Finite K] [CharP K 2]
     {f n : ℕ} {ψ : Su K 2 f n →* G} {b : G} {g : GL (Fin n) K}
     (hind : GGInducesUnitary (p := 2) (f := f) ψ b g) (k : ℕ) :
@@ -49,7 +24,7 @@ theorem ggNSPosPA7_induces_pow {G : Type} [Group G] {K : Type} [Field K] [Finite
       rw [Units.val_one, conjTr_one (σ := unitaryInvolution K 2 f), Matrix.mul_one]
   | succ k ih =>
       rw [pow_succ, pow_succ]
-      exact ggNSPosPA7_induces_mul ih hind
+      exact ggNSPosPE_induces_mul ih hind
 
 theorem ggNSPosPA7_lift_pow_eq_scalar {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
     {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ} {ψ : Su K 2 f n →* G}
@@ -60,7 +35,7 @@ theorem ggNSPosPA7_lift_pow_eq_scalar {G : Type} [Group G] [Finite G] {p : ℕ} 
   have hind := ggNSPosPA_lift_induces hd s
   have hbp : (s : G) ^ p = 1 := h.bstar.2.1.2 s s.2
   have hzU : ggIsUnitaryMat (p := 2) (f := f) ((ggNSPosPA_lift hd s) ^ p) :=
-    ggNSPosPA7_ggIsUnitaryMat_pow hind.1 p
+    ggNSPosPF_ggIsUnitaryMat_pow hind.1 p
   have hzt : ∀ x : Su K 2 f n,
       ψ ⟨(ggNSPosPA_lift hd s) ^ p * (x : GL (Fin n) K) *
           ((ggNSPosPA_lift hd s) ^ p)⁻¹, InnerDiagSU.conj_mem_SUid hzU x.2⟩ = ψ x := by
@@ -113,13 +88,13 @@ theorem ggNSPosPA7_diagUnits_mul {K : Type} [Field K] {n : ℕ} {g1 g2 : GL (Fin
     (h1 : g1 ∈ TauCeti.diagonalTorus K n) (h2 : g2 ∈ TauCeti.diagonalTorus K n)
     (h12 : g1 * g2 ∈ TauCeti.diagonalTorus K n) :
     ggNSPosPA_diagUnits h12 = ggNSPosPA_diagUnits h1 * ggNSPosPA_diagUnits h2 := by
-  apply TauCeti.diagGL_injective
+  apply Matrix.GeneralLinearGroup.diagonal_injective
   rw [ggNSPosPA_diagGL_diagUnits, map_mul, ggNSPosPA_diagGL_diagUnits, ggNSPosPA_diagGL_diagUnits]
 
 theorem ggNSPosPA7_diagUnits_one {K : Type} [Field K] {n : ℕ}
     (h1 : (1 : GL (Fin n) K) ∈ TauCeti.diagonalTorus K n) :
     ggNSPosPA_diagUnits h1 = 1 := by
-  apply TauCeti.diagGL_injective
+  apply Matrix.GeneralLinearGroup.diagonal_injective
   rw [ggNSPosPA_diagGL_diagUnits, map_one]
 
 @[expose] noncomputable def ggNSPosPA7_ratioHom {G : Type} [Group G] [Finite G] {p : ℕ}
@@ -149,7 +124,7 @@ theorem ggNSPosPA7_diagUnits_one {K : Type} [Field K] {n : ℕ}
         rw [Units.val_mul, hd1, hd2, Matrix.diagonal_mul_diagonal]⟩
     have hprod_ind : GGInducesUnitary (p := 2) (f := f) ψ (((s * t : ↥Bs) : G))
         (ggNSPosPA_lift hd s * ggNSPosPA_lift hd t) := by
-      have hh := ggNSPosPA7_induces_mul (ψ := ψ)
+      have hh := ggNSPosPE_induces_mul (ψ := ψ)
         (ggNSPosPA_lift_induces hd s) (ggNSPosPA_lift_induces hd t)
       simpa only [Subgroup.coe_mul] using hh
     have hunits : ggNSPosPA_diagUnits (ggNSPosPA_mem_diagonalTorus_of_isDiag hprod_diag) =
@@ -255,7 +230,7 @@ theorem ggNSPosPA7_fixed_iff {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : S
   obtain ⟨w, hwGL, hconj⟩ := ggNSPosPA7_conj_formula (ψ := ψ) hd τ⁻¹ s
   let d : Fin n → Kˣ := ggNSPosPA_liftUnits hd s
   let u : Fin n → Kˣ := fun i => d (τ⁻¹ i) * (d i)⁻¹
-  have hw_diag : (w : GL (Fin n) K) = TauCeti.diagGL u := by
+  have hw_diag : (w : GL (Fin n) K) = Matrix.GeneralLinearGroup.diagonal u := by
     rw [hwGL, ← ggNSPosPA_diagGL_liftUnits hd s,
       ggNSPosPA_permSU_inv_eq_permutationGL τ,
       TauCeti.permutationGL_mul_diagGL_mul_inv]
@@ -368,8 +343,8 @@ theorem ggNSPosPA7_ratioHom_range_card {G : Type} [Group G] [Finite G] {p : ℕ}
       omega
     rw [hsum]
   let t : Su K 2 f n :=
-    ⟨TauCeti.diagGL (fun i => ζ ^ (v i)), ggNSPosPA_diag_mem_SUid hζp hζq hv⟩
-  have ht_coe : (t : GL (Fin n) K) = TauCeti.diagGL (fun i => ζ ^ (v i)) := rfl
+    ⟨Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (v i)), ggNSPosPA_diag_mem_SUid hζp hζq hv⟩
+  have ht_coe : (t : GL (Fin n) K) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (v i)) := rfl
   have ht_diag : ∃ d : Fin n → K, (t : GL (Fin n) K) = Matrix.diagonal d ∧ ∀ i, d i ^ p = 1 := by
     refine ⟨fun i => (ζ : K) ^ (v i), ?_, ?_⟩
     · rw [ht_coe, ggNSPosPA_coe_diagGL]
@@ -386,7 +361,7 @@ theorem ggNSPosPA7_ratioHom_range_card {G : Type} [Group G] [Finite G] {p : ℕ}
     (by simpa using ht_ind) a b
   have hunits : ggNSPosPA_diagUnits (ggNSPosPA_mem_diagonalTorus_of_isDiag h2diag) =
       (fun i : Fin n => ζ ^ (v i)) := by
-    apply TauCeti.diagGL_injective
+    apply Matrix.GeneralLinearGroup.diagonal_injective
     rw [ggNSPosPA_diagGL_diagUnits]
   have hratio2 : ggNSPosPA_ratioOfUnits (fun i : Fin n => ζ ^ (v i)) a b = ζ ^ 2 := by
     unfold ggNSPosPA_ratioOfUnits

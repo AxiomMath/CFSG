@@ -8,6 +8,10 @@ import CFSG.Certificates.Kernel.Fi22LH.Maps
 import CFSG.Certificates.Kernel.Fi22LH.Prim
 import CFSG.Certificates.Kernel.Fi22LH.Acc
 import Mathlib.Data.Fintype.EquivFin
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -16,10 +20,6 @@ namespace CFSG.KS.Fi22LH
 open CFSG.Sporadic.Fi22.Native CFSG.Sporadic.Th.Native CFSG.Perm.Native CFSG.KS.TW CFSG.KC.Enum
 
 variable {D : LHData}
-
-theorem getElem!_map' {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β) {i : Nat}
-    (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
 
 theorem tabDec_of_lt {n none : Nat} {f : Nat → Nat} (h : ∀ x < n, f x < none) :
     tabDec n none f = Array.ofFn (n := n) fun x => UInt32.ofNat (f x.val) := by
@@ -35,8 +35,8 @@ theorem rootW_spec {R X : Nat → Nat} {lb rq : Nat} (hr : rootW R X lb rq = tru
       bfsT (fun h l => ent (R (ent lb l)) (fd (X h) 0 4095)) 351 (fun x => ent rq x)
         (fun k => fd (X k) 12 511) (fun k => fd (X k) 21 511) 351 = true := by
   unfold rootW rootK at hr
-  rw [strictB_eq] at hr
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hr
+  rw [KC.C690.gcSB] at hr
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hr
   obtain ⟨h1, h2, h3, h4, h5⟩ := hr
   exact ⟨h1, h2, h3, h4, h5⟩
 
@@ -48,7 +48,7 @@ theorem root_himg (hO : OrbOK) (h : LHChecks D) {S : Array Nat} {X : Nat → Nat
         ent (D.R (ent lbn l)) (fd (X k) 0 4095) < 3510 := by
   intro k _ hx l hl
   have hl' : ent lbn l < 3510 := (incK_spec hinc).2 l hl
-  rw [getElem!_map' _ _ (by omega), ← hSj l hl]
+  rw [getElem!_map_lt _ _ (by omega), ← hSj l hl]
   exact (tauAll_TR hO h _ hl').2 _ hx
 
 theorem rootTree_gen (hO : OrbOK) (h : LHChecks D) {S : Array Nat} {X : Nat → Nat} {lb rq : Nat}
@@ -87,14 +87,14 @@ theorem rootTreeOK_gen (hO : OrbOK) (h : LHChecks D) {S : Array Nat} {X : Nat �
   rw [hdec] at he
   have hP1 : ∀ k < 351, ent rq (fd (X k) 0 4095) = k := by
     unfold posK at hpos
-    rw [bAnd_eq, Bool.and_eq_true] at hpos
+    rw [KC.C690.gcBA, Bool.and_eq_true] at hpos
     exact fun k hk => Nat.eq_of_beq_eq_true (allN_iff.1 hpos.1 k hk)
   unfold rootTreeOK
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Array.all_eq_true]
   refine ⟨⟨⟨by rw [Array.size_map, hS]; rfl, ?_⟩, ?_⟩, ?_⟩
   · rw [allIn_iff]
     intro l hl
-    rw [beq_iff_eq, getElem!_map' _ _ (by omega)]
+    rw [beq_iff_eq, getElem!_map_lt _ _ (by omega)]
   · exact treeOK_of (by decide) (by decide) (by decide) (by decide) (by decide) h0 himg hpos
       hbfs he
   · intro j hj
@@ -106,8 +106,8 @@ theorem rootTreeOK_gen (hO : OrbOK) (h : LHChecks D) {S : Array Nat} {X : Nat �
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Array.size_ofFn]
     have hpk := hpts k hk
     rw [ap_ofFn (g := fun x => if ent rq x = 4095 then none32 else UInt32.ofNat (ent rq x)) hpk]
-    rw [hP1 k hk, ite_eq_right (by omega), toNat_ofNat32 (by omega),
-      ap_ofFn (g := fun k => UInt32.ofNat (fd (X k) 0 4095)) hk, toNat_ofNat32 (by omega)]
+    rw [hP1 k hk, ite_eq_right (by omega), toNat_ofNat_lt (by omega),
+      ap_ofFn (g := fun k => UInt32.ofNat (fd (X k) 0 4095)) hk, toNat_ofNat_lt (by omega)]
     exact ⟨hk, rfl⟩
 
 theorem c_rootTree0 (hO : OrbOK) (h : LHChecks D) :
@@ -133,20 +133,20 @@ theorem swapK_spec {R C QA QB : Nat → Nat} {u lb0 lb1 u0 u1 : Nat}
       (∀ j < 351, (sb (QB u0)).testBit (ent u (ent lb0 j)) = true) ∧
       (∀ j < 351, (sb (QA u1)).testBit (ent u (ent lb1 j)) = true) := by
   unfold swapK at hs
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at hs
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at hs
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := hs
   refine ⟨h1, h2, h3, h4, fun k hk hk0 => ?_, fun x hx => ?_, h7, h8, fun j hj => ?_,
     fun j hj => ?_⟩
   · have := allN_iff.1 h5 k hk
-    rw [bIf_eq, beq_false hk0, ite_eq_right (by simp), strictB_eq] at this
+    rw [ON.bIfE, nbeqF hk0, ite_eq_right (by simp), KC.C690.gcSB] at this
     exact Nat.eq_of_beq_eq_true this
   · have := allN_iff.1 h6 x hx
     rw [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
     exact this
-  · rw [strictB_eq] at h9
+  · rw [KC.C690.gcSB] at h9
     have := allN_iff.1 h9 j hj
     rwa [memB_eq] at this
-  · rw [strictB_eq] at h10
+  · rw [KC.C690.gcSB] at h10
     have := allN_iff.1 h10 j hj
     rwa [memB_eq] at this
 
@@ -163,7 +163,7 @@ theorem clos_himg (hO : OrbOK) (h : LHChecks D) : ∀ k < 3510, fd (D.C k) 0 409
       ent (D.R (nbK l)) (fd (D.C k) 0 4095) < 3510 := by
   intro k _ hx l hl
   have hb := nbK_lt hl
-  rw [getElem!_map' _ _ (by change l < 6; exact hl), nfpBase_get l hl, ← tauAll_get hb]
+  rw [getElem!_map_lt _ _ (by change l < 6; exact hl), nfpBase_get l hl, ← tauAll_get hb]
   exact (tauAll_TR hO h _ hb).2 _ hx
 
 theorem clos_facts (hO : OrbOK) (h : LHChecks D) :
@@ -177,7 +177,7 @@ theorem clos_facts (hO : OrbOK) (h : LHChecks D) :
     (by decide) (by decide) (by decide) (by decide) hroot (clos_himg hO h) hpos hbfs
   have hP1 : ∀ k < 3510, fd (D.C (fd (D.C k) 0 4095)) 27 4095 = k := by
     unfold posK at hpos
-    rw [bAnd_eq, Bool.and_eq_true] at hpos
+    rw [KC.C690.gcBA, Bool.and_eq_true] at hpos
     exact fun k hk => Nat.eq_of_beq_eq_true (allN_iff.1 hpos.1 k hk)
   obtain ⟨-, htr⟩ := bfsT_facts (n := 3510) (by decide) hpos hbfs fun k hk l hl =>
     (clos_himg hO h k hk (hpts k hk) l hl).2
@@ -221,10 +221,6 @@ theorem commTree_eq1 (hO : OrbOK) (h : LHChecks D) :
   commTree_eq_of (tauAll_TR hO h) lhData1_size (fun j hj => (h.lb1 j hj).symm)
     (walk_rest h.walkB).2.1 (walk_rest h.walkB).2.2 h.commY
 
-theorem ofFn_get' {n : Nat} (f : Nat → Nat) {k : Nat} (hk : k < n) :
-    (Array.ofFn (n := n) fun i => f i.val)[k]! = f k := by
-  rw [getElem!_pos _ k (by rw [Array.size_ofFn]; exact hk), Array.getElem_ofFn]
-
 theorem commTreeOK_gen (hO : OrbOK) (h : LHChecks D) {S : Array Nat} {X : Nat → Nat} {lb cq : Nat}
     (hS : S.size = 351) (hSj : ∀ j < 351, ent lb j = S[j]!) (hinc : incK lb = true)
     (hc : commK D.R X lb cq = true) :
@@ -248,7 +244,7 @@ theorem commTreeOK_gen (hO : OrbOK) (h : LHChecks D) {S : Array Nat} {X : Nat �
   refine ⟨⟨⟨⟨by rw [Array.size_ofFn]; rfl, by rw [Array.size_ofFn]; rfl⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [ofFn_get' (n := 351) (fun k => fd (X k) 30 4095) (by decide), ho0]
     rfl
-  · rw [allIn_lo]
+  · rw [PK.mth_allIn_iff]
     intro k hk1 hk2
     obtain ⟨t1, ⟨j, hj, t2⟩, t3⟩ := hfacts k (by omega) hk2
     have hp : fd (X k) 42 511 < 351 := by omega

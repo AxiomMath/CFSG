@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K1214.PGroupCyclic
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.S2Transfer
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_noncentral_order_three624 {P : Type*} [Group P] [Finite P]
   have hcop : Nat.Coprime (orderOf (b : P)) (S : Subgroup P).index := by
     rw [hb']
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hidx
-  have h1 := CFSG.CGT.PushingUpLit.CGT6.Diag.S2.central_eq_one_of_abelian_index hperf hbc hcop
+  have h1 := central_eq_one_of_abelian_index hperf hbc hcop
   rw [h1, orderOf_one] at hb'
   omega
 
@@ -119,21 +120,6 @@ theorem exists_elemAbelian27_of_elements624 {X : Type*} [Group X] {x y z : X}
     exact (hxz.zpow_zpow i j).eq
   · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact (hyz.zpow_zpow i j).eq
-
-theorem mem_zpowers_of_ne_one624 {X : Type*} [Group X] {x c : X} (hx : orderOf x = 3)
-    (hc : c ∈ Subgroup.zpowers x) (hc1 : c ≠ 1) : x ∈ Subgroup.zpowers c := by
-  have hc3 : c ^ 3 = 1 := by
-    obtain ⟨i, rfl⟩ := hc
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx, pow_orderOf_eq_one,
-      one_zpow]
-  have hco : orderOf c = 3 := orderOf_eq_prime hc3 hc1
-  have hle : Subgroup.zpowers c ≤ Subgroup.zpowers x := Subgroup.zpowers_le.mpr hc
-  have : Finite (Subgroup.zpowers x) :=
-    Nat.finite_of_card_ne_zero (by rw [Nat.card_zpowers, hx]; norm_num)
-  have heq : Subgroup.zpowers c = Subgroup.zpowers x :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Nat.card_zpowers, Nat.card_zpowers, hx, hco])
-  rw [heq]
-  exact Subgroup.mem_zpowers x
 
 theorem exists_orderOf_three_mem_centralizer624 {X : Type*} [Group X] [Finite X] {C Y : Subgroup X}
     (hYC : Y ≤ Subgroup.normalizer (C : Set X)) (hY : IsPGroup 3 Y) (h3 : 3 ∣ Nat.card C) :

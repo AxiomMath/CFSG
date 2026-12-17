@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588C3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -31,13 +33,6 @@ theorem not_isSolvable_of_simple {Q : Type*} [Group Q] (hS : IsSimpleGroup Q)
     (commutator_eq_top_of_simple hS hnc)
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem sup_eq_top_of_map_eq_top {P K : Subgroup X} [P.Normal]
-    (h : K.map (QuotientGroup.mk' P) = ⊤) : K ⊔ P = ⊤ := by
-  have h1 := Subgroup.comap_map_eq (QuotientGroup.mk' P) K
-  rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at h1
-  exact h1.symm
 
 omit [Finite X] in
 theorem le_of_map_eq_bot {P K : Subgroup X} [P.Normal]
@@ -98,12 +93,6 @@ theorem isSolvable_fittingSubgroupOf_top :
   exact Group.isSolvable_of_surjective
     (f := ((CFSG.fittingSubgroup ↥(⊤ : Subgroup X)).equivMapOfInjective _
       (⊤ : Subgroup X).subtype_injective).toMonoidHom) (MulEquiv.surjective _)
-
-omit [Finite X] in
-theorem isSubnormal_of_isComponentOf_top {K : Subgroup X} (hK : IsComponentOf K ⊤) :
-    K.IsSubnormal := by
-  have h := hK.2.1.map (f := (⊤ : Subgroup X).subtype) fun x => ⟨⟨x, mem_top x⟩, rfl⟩
-  rwa [subgroupOf_map_subtype, inf_top_eq] at h
 
 theorem quasisimple_or_centralizer_le {r : ℕ} {P : Subgroup X} [P.Normal]
     (hPs : Group.IsSolvable P) (hPr : Nat.Coprime r (Nat.card P)) (hS : IsSimpleGroup (X ⧸ P))

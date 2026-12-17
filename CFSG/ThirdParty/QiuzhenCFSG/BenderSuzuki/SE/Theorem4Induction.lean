@@ -318,7 +318,7 @@ public theorem IsStronglyEmbedded.theorem4bProposition63
       apply iSup_congr
       intro q
       simpa only [Subgroup.conjBy] using
-        section11_conjBy_eq_of_mem_normalizer (hP₀norm q)
+        conjBy_eq_of_mem_normalizer_local (hP₀norm q)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     constructor

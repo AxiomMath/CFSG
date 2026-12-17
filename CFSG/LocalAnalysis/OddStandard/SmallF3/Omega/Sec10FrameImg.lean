@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Frame
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Lemma32
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Conj
@@ -20,7 +19,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 

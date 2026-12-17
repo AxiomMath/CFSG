@@ -18,22 +18,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem pCoreOf_ne_bot_of_charTwo {K : Subgroup G} (hK : CharTwo K) (hne : K ≠ ⊥) :
-    pCoreOf 2 K ≠ ⊥ := by
-  intro h
-  apply hne
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : x ∈ K ⊓ Subgroup.centralizer (pCoreOf 2 K : Set G) := by
-    refine ⟨hx, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    have hy' : y ∈ pCoreOf 2 K := hy
-    rw [h, Subgroup.mem_bot] at hy'
-    rw [hy']
-    simp
-  have h2 := hK h1
-  rwa [h] at h2
-
 theorem lemma_1_2_7_one (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
     (hnab : ∃ a b : G, a * b ≠ b * a) (h37 : A37ForSQTK) (h39 : A39ForSQTK)
     {T L H : Subgroup G} (hT : quasithinIsSylowTwo T) (hL : quasithinIsMaximalLocal T L)
@@ -89,7 +73,7 @@ theorem lemma_1_2_7_three (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
   have hFL₀ : CharTwo (conjClosure L (S : Subgroup G)) :=
     A4.charTwo_of_subnormal (A3.subnormal_of_normal hL₀M
       (Subgroup.normal_subgroupOf_iff_le_normalizer hL₀M |>.mpr (hnorm M' hM'))) hFM'
-  have hO₂ := pCoreOf_ne_bot_of_charTwo hFL₀ hL₀ne
+  have hO₂ := H13.pCoreOf_ne_bot_of_charTwo hFL₀ hL₀ne
   have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (conjClosure L (S : Subgroup G)) : Set G)) :=
     ⟨_, hO₂, pCoreOf_isPGroup 2 _, rfl⟩
   have hM'le : M' ≤ Subgroup.normalizer (conjClosure L (S : Subgroup G) : Set G) := hnorm M' hM'

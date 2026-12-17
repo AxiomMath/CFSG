@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.F4FourSL2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,8 +13,7 @@ open scoped MatrixGroups
 namespace E6CartanRankFourAux
 
 open CFSG.HardMathSupport.Timmesfeld.FieldBonus.Orth (c3 u1 c3_pow_three c3_ne_one c3_pow_commute_u1)
-open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
-  (orderThreeHom pow_three_eq_one_of_multiplicative_zmod)
+open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3 (orderThreeHom)
 
 section Group
 

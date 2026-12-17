@@ -2,7 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.DoubleCoverLift
 public import CFSG.Sporadic.SmallOddCore.HS
-public import Certificates.Certificate25552
+import Certificates.Kernel.HS3850.CoverFacts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.CoverData
 
 public section
 
@@ -72,7 +73,7 @@ theorem coverWitness {l c ρ : Table} (hl : coverMemOK l = true) (hc : coverMemO
   obtain ⟨rl, rli, hlP⟩ := coverMemOK_spec hl
   obtain ⟨rc, rci, hcP⟩ := coverMemOK_spec hc
   obtain ⟨rρ, rρi⟩ := coverPermOK_spec hρ
-  exact ⟨⟨tp 3850 l, hlP⟩, ⟨tp 3850 c, hcP⟩, (tblEq_iff_eq
+  exact ⟨⟨tp 3850 l, hlP⟩, ⟨tp 3850 c, hcP⟩, (KS.Tbl.tblEq_iff_eq
     (Rep.compT (Rep.compT (Rep.compT rl rρ) rli) rρi) (rep_conjT rc rci rep_coverX)).1 h⟩
 
 end Spec
@@ -83,7 +84,7 @@ section Datum
 theorem coverE8Datum :
     E8Datum coverXPerm (coverNPerm * coverXPerm * coverNPerm⁻¹)
       (coverNPerm * (coverNPerm * coverXPerm * coverNPerm⁻¹) * coverNPerm⁻¹) coverNPerm := by
-  obtain ⟨⟨h1, h2, h3, h4, h5, h6⟩, -⟩ := Certificates.certificate25552
+  obtain ⟨⟨h1, h2, h3, h4, h5, h6⟩, -⟩ := KD.HS3850.facts25552
   have hX := rep_coverX
   have hN := rep_coverN
   have hNi : Rep 3850 coverNInv coverNPerm⁻¹ := Rep.inv_of_invOK hN h1
@@ -98,10 +99,10 @@ theorem coverE8Datum :
     have h' := (tblEq_idT_iff (by norm_num) hX).2 h
     simp [coverXNeOK, h'] at h2
   · rw [pow_two]
-    exact (tblEq_iff_eq hXX (Rep.idT (by norm_num))).1 h3
+    exact (KS.Tbl.tblEq_iff_eq hXX (Rep.idT (by norm_num))).1 h3
   · exact (commTT_iff hX hX2).1 h4
   · exact (commTT_iff hX hX3).1 h5
-  · exact (tblEq_iff_eq (rep_conjT hN hNi hX3) (Rep.compT hX hX2)).1 h6
+  · exact (KS.Tbl.tblEq_iff_eq (rep_conjT hN hNi hX3) (Rep.compT hX hX2)).1 h6
 
 theorem cover_datum :
     ∃ a₁ a₂ a₃ n : hsP, E8Datum a₁ a₂ a₃ n ∧
@@ -111,7 +112,7 @@ theorem cover_datum :
       (∃ l c : hsP, (l : Equiv.Perm (Fin 3850)) * tp 3850 rho3 * (l : Equiv.Perm (Fin 3850))⁻¹ *
         (tp 3850 rho3)⁻¹ = (c : Equiv.Perm (Fin 3850)) * (a₁ : Equiv.Perm (Fin 3850)) *
           (c : Equiv.Perm (Fin 3850))⁻¹) := by
-  obtain ⟨-, ⟨hl2, hc2, hρ2, he2⟩, ⟨hl3, hc3, hρ3, he3⟩⟩ := Certificates.certificate25552
+  obtain ⟨-, ⟨hl2, hc2, hρ2, he2⟩, ⟨hl3, hc3, hρ3, he3⟩⟩ := KD.HS3850.facts25552
   refine ⟨⟨coverXPerm, coverXPerm_mem⟩,
     ⟨coverNPerm, coverNPerm_mem⟩ * ⟨coverXPerm, coverXPerm_mem⟩ * ⟨coverNPerm, coverNPerm_mem⟩⁻¹,
     ⟨coverNPerm, coverNPerm_mem⟩ * (⟨coverNPerm, coverNPerm_mem⟩ * ⟨coverXPerm, coverXPerm_mem⟩ *

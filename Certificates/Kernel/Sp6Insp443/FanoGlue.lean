@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Sp6Insp443.SixGlue
 public import Certificates.Kernel.Sp6Insp443.Fano
 public import CFSG.Certificates.Kernel.Sp6Insp443.FanoSound
+import CFSG.Init.Core
 
 public section
 
@@ -29,9 +30,6 @@ theorem memIs_iff {S c g : Nat} {b : Bool} (h : memIs S c g b = true) :
     · rw [ite_eq_left hb] at h
       exact absurd h Bool.false_ne_true
     · exact ⟨fun h' => absurd h' hm, fun h' => absurd h' hb⟩
-
-theorem bIf_not_iff {b : Bool} : bIf(b, false, true) = true ↔ b = false := by
-  cases b <;> decide
 
 theorem fanoB_facts {P S c : Nat} (h : fanoB P S c = true) :
     ∃ y : Nat → Equiv.Perm (Fin 36), (∀ j < c, PRep 36 6 (laneK (36 * 6) P j) (y j)) ∧
@@ -83,7 +81,7 @@ theorem fanoTest_of
   rw [← sp6Q_originalSubgroup] at hg
   obtain ⟨c, hcH, hc⟩ := wordNK_prep (by norm_num) prepOne prepGen prepGenInv genMem _ h1
   rw [Nat.eq_of_beq_eq_true h2] at hc
-  have hci := prep_inv_of_permOK h3 hc
+  have hci := Suz27216.suzPrep_inv h3 hc
   obtain ⟨x, hxp, hxsq, hxc, hspW⟩ := fanoB_facts h6
   obtain ⟨a, hap, hasq, hac, hspA⟩ := fanoB_facts h9
   have hws := forall₂_of_tabsPK h4 (by rw [← lenT_eq]; exact Nat.eq_of_beq_eq_true h5) hxp
@@ -139,7 +137,7 @@ theorem fanoTest_of
     unfold fanoKH at h
     simp only [Orb.strictB_eq, Orb.bAnd_eq, Bool.and_eq_true] at h
     rw [← hmemK p hp hp8 (hspA d hd) (laneK_shr _ _ _), memIs_iff (Orb.allN_iff.1 h.2.2.1 d hd),
-      bIf_not_iff]
+      CFSG.bNot_true]
   have hHm : ∀ m < 64, ∀ p, 0 < p → p < 8 → (mprod x m 6 ∈ H p ↔
       bsum (fanoRows t) m p = false) := by
     intro m hm p hp hp8
@@ -147,14 +145,14 @@ theorem fanoTest_of
     unfold fanoKH at h
     simp only [Orb.strictB_eq, Orb.bAnd_eq, Bool.and_eq_true] at h
     rw [← hmemH p hp hp8 (hspW m hm) (laneK_shr _ _ _),
-      memIs_iff (Orb.allN_iff.1 h.2.2.2.1 m hm), bIf_not_iff]
+      memIs_iff (Orb.allN_iff.1 h.2.2.2.1 m hm), CFSG.bNot_true]
   have hKa : ∀ i < 3, ∀ p, 0 < p → p < 8 → (a i ∈ K p ↔ dot3 (Nat.shiftLeft 1 i) p = false) := by
     intro i hi p hp hp8
     have h := hk p hp hp8
     unfold fanoKH at h
     simp only [Orb.strictB_eq, Orb.bAnd_eq, Bool.and_eq_true] at h
     rw [← hmemK p hp hp8 (hap i hi) (laneK_shr _ _ _),
-      memIs_iff (Orb.allN_iff.1 h.2.2.2.2.1 i hi), bIf_not_iff]
+      memIs_iff (Orb.allN_iff.1 h.2.2.2.2.1 i hi), CFSG.bNot_true]
   have hHw : ∀ j < 6, ∀ p, 0 < p → p < 8 → (x j ∈ H p ↔
       ((fanoRows t).getD j 0).testBit p = false) := by
     intro j hj p hp hp8
@@ -162,7 +160,7 @@ theorem fanoTest_of
     unfold fanoKH at h
     simp only [Orb.strictB_eq, Orb.bAnd_eq, Bool.and_eq_true] at h
     rw [← hmemH p hp hp8 (hxp j hj) (laneK_shr _ _ _),
-      memIs_iff (Orb.allN_iff.1 h.2.2.2.2.2 j hj), bIf_not_iff]
+      memIs_iff (Orb.allN_iff.1 h.2.2.2.2.2 j hj), CFSG.bNot_true]
   have hfanoP : ∀ {Y YI j : Nat} {y : Equiv.Perm (Fin 36)}, PRep 36 6 Y y → PRep 36 6 YI y⁻¹ →
       fanoG t Y YI j = true →
         FanoP (Subgroup.closure (Set.range fun i : Fin 3 => a i)) K H y := by
@@ -212,7 +210,7 @@ theorem fanoTest_of
       simp only [Bool.and_eq_true] at hgj
       obtain ⟨hpj, hfg⟩ := hgj
       have hxj := prep_of_imageList (chainC4.2.2.2.1 j (by rw [hlen4]; exact hj))
-      have hxji := prep_inv_of_permOK hpj hxj
+      have hxji := Suz27216.suzPrep_inv hpj hxj
       have hY := prep_pcomp (by norm_num) hc (prep_pcomp (by norm_num) hxj hci)
       have hYI := prep_pcomp (by norm_num) hc (prep_pcomp (by norm_num) hxji hci)
       have e1 : c * (sp6CentGens4.getD j 1 * c⁻¹) = c * sp6CentGens4.getD j 1 * c⁻¹ := by group
@@ -224,11 +222,11 @@ theorem fanoTest_of
     · have hq' := Orb.allN_iff.1 h14 q hq
       simp only [Bool.and_eq_true] at hq'
       obtain ⟨-, -, -, hperm, -, hfg⟩ := hq'
-      exact hfanoP hy (prep_inv_of_permOK hperm hy) hfg
+      exact hfanoP hy (Suz27216.suzPrep_inv hperm hy) hfg
   have hum : F.uM.getD t 0 < 2 ^ 6 := Nat.blt_eq.mp h11
   have hr4 := prepRep (i := 3) (by norm_num)
   have hux : mprod x (F.uM.getD t 0) 6 = c * (sp6InvReps.getD 3 1 * c⁻¹) := by
-    refine SporSch.MOC.prep_unique (hspW _ hum) ?_
+    refine Suz27216.suzPrep_eq (hspW _ hum) ?_
     rw [Nat.eq_of_beq_eq_true h12]
     exact prep_pcomp (by norm_num) hc (prep_pcomp (by norm_num) hr4 hci)
   have hK : ∀ g ∈ sp6Q.originalSubgroup,
@@ -243,12 +241,12 @@ theorem fanoTest_of
       rw [fixK_eq (hspW s hs), hsz, fixC_conj, ← fixK_eq (hspW _ hum)]
       exact Nat.eq_of_beq_eq_true hfu
     have h13s := Orb.allN_iff.1 h13 s hs
-    rw [Orb.bIf_eq, ite_eq_left (by rw [Nat.beq_eq]; exact hfs), bIf_not_iff] at h13s
+    rw [Orb.bIf_eq, ite_eq_left (by rw [Nat.beq_eq]; exact hfs), CFSG.bNot_true] at h13s
     obtain ⟨q, hq, hqs⟩ : ∃ q < 28, (F.nM.getD t []).getD q 0 = s := by
       by_contra hne
       push Not at hne
       have : allN 28 (fun q => bIf(Nat.beq ((F.nM.getD t []).getD q 0) s, false, true)) = true :=
-        Orb.allN_iff.2 fun q hq => bIf_not_iff.2 (Bool.eq_false_iff.2 fun h =>
+        Orb.allN_iff.2 fun q hq => CFSG.bNot_true.2 (Bool.eq_false_iff.2 fun h =>
           hne q hq (Nat.eq_of_beq_eq_true h))
       rw [this] at h13s
       exact Bool.noConfusion h13s
@@ -257,12 +255,12 @@ theorem fanoTest_of
     obtain ⟨-, hlet, hword, hperm, hlane, -⟩ := hq'
     obtain ⟨nq, hnqH, hnq⟩ := wordNK_prep (by norm_num) prepOne prepGen prepGenInv genMem _ hlet
     rw [Nat.eq_of_beq_eq_true hword] at hnq
-    have hnqi := prep_inv_of_permOK hperm hnq
+    have hnqi := Suz27216.suzPrep_inv hperm hnq
     have hlq : PRep 36 6 (laneK (36 * 6) (F.sW.getD t 0) s)
         (nq * (mprod x (F.uM.getD t 0) 6 * nq⁻¹)) := by
       rw [← hqs, Nat.eq_of_beq_eq_true hlane]
       exact prep_pcomp (by norm_num) hnq (prep_pcomp (by norm_num) (hspW _ hum) hnqi)
-    have hgu := (SporSch.MOC.prep_unique (hspW s hs) hlq).symm.trans hsz
+    have hgu := (Suz27216.suzPrep_eq (hspW s hs) hlq).symm.trans hsz
     rw [hux] at hgu
     set r := sp6InvReps.getD 3 1
     have hcomm : c⁻¹ * (nq⁻¹ * g) * c * r = r * (c⁻¹ * (nq⁻¹ * g) * c) := by

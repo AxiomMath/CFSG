@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1417Natural
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,27 +14,9 @@ namespace A6L74
 
 variable {Γ : Type*} [Group Γ]
 
-theorem eq_or_of_mem_zpowers_three {z y : Γ} (hz : z ^ 3 = 1) (hy : y ∈ Subgroup.zpowers z) :
-    y = 1 ∨ y = z ∨ y = z⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h3 : z ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hz]
-  have hk : z ^ k = z ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
-  rw [hk]
-  obtain h | h | h : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  · left
-    rw [h, zpow_zero]
-  · right; left
-    rw [h, zpow_one]
-  · right; right
-    rw [h, eq_inv_iff_mul_eq_one, ← zpow_add_one]
-    rw [show (2 : ℤ) + 1 = 3 by norm_num, h3]
-
 theorem conj_eq_of_mem_zpowers {σ z : Γ} (hσ : σ ^ 3 = 1) (hz : z ^ 3 = 1) (hz1 : z ≠ 1)
     (h : σ * z * σ⁻¹ ∈ Subgroup.zpowers z) : σ * z * σ⁻¹ = z := by
-  rcases eq_or_of_mem_zpowers_three hz h with h1 | h1 | h1
+  rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers hz h with h1 | h1 | h1
   · exfalso
     apply hz1
     have e : z = σ⁻¹ * (σ * z * σ⁻¹) * σ := by group
@@ -83,10 +66,6 @@ theorem sup_zpowers_eq_of_card [Finite Γ] {K : Subgroup Γ} (hK : Nat.card K = 
   · rw [hm']
     norm_num
 
-theorem SL2_exists_three : ∃ x : S1417.SL2, x ^ 3 = 1 ∧ x ≠ 1 := by decide
-
-theorem SL2_exists_two : ∃ t : S1417.SL2, t ^ 2 = 1 ∧ t ≠ 1 := by decide
-
 theorem SL2_cube : ∀ y x : S1417.SL2, y ^ 3 = 1 → x ^ 3 = 1 → x ≠ 1 →
     y = 1 ∨ y = x ∨ y = x⁻¹ := by decide
 
@@ -100,7 +79,7 @@ theorem SL2_gen : ∀ t x y : S1417.SL2, t ^ 2 = 1 → t ≠ 1 → x ^ 3 = 1 →
 theorem exists_three_of_equiv {K L : Subgroup Γ} (e : ↥L ≃* S1417.SL2)
     (hK3 : ∀ k ∈ K, k ^ 3 = 1) (hLK : ∀ y ∈ L, y ^ 3 = 1 → y ∈ K) :
     ∃ d ∈ L, d ∈ K ∧ d ^ 3 = 1 ∧ d ≠ 1 ∧ ∀ y ∈ L, y ∈ K → y = 1 ∨ y = d ∨ y = d⁻¹ := by
-  obtain ⟨x, hx3, hx1⟩ := SL2_exists_three
+  obtain ⟨x, hx3, hx1⟩ := CFSG.Quasithin.S1417.SL2_exists_cube
   have hd3 : ((e.symm x : ↥L) : Γ) ^ 3 = 1 := by
     have h : (e.symm x) ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
     simpa using congrArg Subtype.val h

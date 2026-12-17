@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofCross
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -92,15 +96,15 @@ theorem cross_of_diagonal {G : Type} [Group G] [Finite G] (X : Subgroup G) (y : 
       · rw [inducedAutHom_eq_congr X e' e]
         exact descendAut_congr_mem_linearAutGroup hK h3.2 _ hτ
       · by_cases hq : 2 < p ^ f
-        · exact (false_of_center (e.symm.trans e') (center_unitaryPSU_three hK hq)
+        · exact (false_of_center (e.symm.trans e') (KFacts.center_unitaryPSU_three_eq_bot hK hq)
             (center_SL_three_ne_bot h3.2)).elim
         · have hq2 : p ^ f = 2 := by
-            have := two_le_pow_of_unitaryFieldData hK
+            have := UnitaryHigher.two_le_q hK
             omega
           have h1 := Nat.card_congr (e.symm.trans e').toEquiv
-          rw [card_unitaryPSU_three_two hK hq2, card_SL_three] at h1
+          rw [card_unitaryPSU_three_two hK hq2, CFSG.RankThree.PartTwo.Sec21.Item223CensusResProof.card_SL_three] at h1
           have h2 := sl3Poly_lt (q := 2) le_rfl
-            (show 2 < Nat.card K' by have := four_le_card h3.2; omega)
+            (show 2 < Nat.card K' by have := four_le_card_of_three_dvd h3.2; omega)
           norm_num at h2
           omega
       · exact ((isEmpty_SL_three_equiv_unitarySU (K := K') hK).false (e'.symm.trans e)).elim
@@ -120,11 +124,11 @@ theorem cross_of_diagonal {G : Type} [Group G] [Finite G] (X : Subgroup G) (y : 
     refine ⟨fun K _ _ hK e hy => ?_, fun K _ _ hK e hy => ?_,
       fun p f K _ hK h3' e hy => ?_, fun p f K _ hK hq h3' e hy => ?_⟩
     · exact ((isEmpty_projectiveSL_three_equiv_unitaryPSU hK hK' h3).false (e.symm.trans e')).elim
-    · exact (false_of_center (e'.symm.trans e) (center_unitaryPSU_three hK' hq')
+    · exact (false_of_center (e'.symm.trans e) (KFacts.center_unitaryPSU_three_eq_bot hK' hq')
         (center_SL_three_ne_bot hK)).elim
     · rw [inducedAutHom_eq_congr X e' e]
       exact congr_mem_psuConj_range hK hK' h3' h3 hq' _ hτ
-    · exact (false_of_center (e'.symm.trans e) (center_unitaryPSU_three hK' hq')
+    · exact (false_of_center (e'.symm.trans e) (KFacts.center_unitaryPSU_three_eq_bot hK' hq')
         (center_unitarySU_three_ne_bot hK h3')).elim
   | @su3 p' f' K' _ hK' hq' h =>
     obtain ⟨e', hx, hτ, hni⟩ := h
@@ -139,14 +143,14 @@ theorem cross_of_diagonal {G : Type} [Group G] [Finite G] (X : Subgroup G) (y : 
         (center_unitarySU_three_ne_bot hK' h3)).elim
     · exact ((isEmpty_SL_three_equiv_unitarySU (K := K) hK').false (e.symm.trans e')).elim
     · by_cases hq : 2 < p ^ f
-      · exact (false_of_center (e.symm.trans e') (center_unitaryPSU_three hK hq)
+      · exact (false_of_center (e.symm.trans e') (KFacts.center_unitaryPSU_three_eq_bot hK hq)
           (center_unitarySU_three_ne_bot hK' h3)).elim
       · have hq2 : p ^ f = 2 := by
-          have := two_le_pow_of_unitaryFieldData hK
+          have := UnitaryHigher.two_le_q hK
           omega
         have h1 := Nat.card_congr (e.symm.trans e').toEquiv
-        rw [card_unitaryPSU_three_two hK hq2, card_unitarySU_three' hK'] at h1
-        have h2 := su3Poly_lt (q := 2) le_rfl hq'
+        rw [card_unitaryPSU_three_two hK hq2, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hK'] at h1
+        have h2 := su3Poly_lt (x := 2) le_rfl hq'
         norm_num at h2
         omega
     · rw [inducedAutHom_eq_congr X e' e]

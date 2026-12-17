@@ -16,28 +16,11 @@ open CFSG.ComponentClassification.HarrisLit.T1.SporRow (allTags mem_allTags lieS
   prod_pos_of_prime factorization_prod_of_mem)
 open CFSG.ComponentClassification.GSThmB.QPUSpor (exists_eq_of_prime_dvd_prod)
 
-theorem inChev2_of_lieModel_psl_two_five {Y : Type} [Group Y]
-    (h : Blueprint.LieModel Y .PSL 2 5 1) : GH74.GLS.InChev2 Y := by
-  rcases h with ⟨-, hc⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hc
-    obtain ⟨e5⟩ := ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five K
-      (.inr (by rw [hK]; norm_num))
-    exact Or.inl ⟨.PSL, 2, 2, ⟨Nat.prime_two, by norm_num, le_rfl, by decide, by decide⟩,
-      StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five (e.trans e5)⟩
-  all_goals exact absurd h0 (by norm_num)
-
 theorem lieModel_statedProj_sl_three_two :
     Blueprint.LieModel (StatedProj (StatedSL 3 (ZMod 2))) .PSL 3 2 1 :=
   .inl ⟨by simp [Blueprint.classicalTags], ⟨Nat.prime_two, le_rfl, by norm_num, by decide,
     by decide⟩, ZMod 2, inferInstance, inferInstance, by rw [Nat.card_zmod]; norm_num,
     ⟨MulEquiv.refl _⟩⟩
-
-theorem inChev2_of_lieModel_psl_two_seven {Y : Type} [Group Y]
-    (h : Blueprint.LieModel Y .PSL 2 7 1) : GH74.GLS.InChev2 Y := by
-  obtain ⟨e1⟩ := GH74.KGroups.L27.equiv_of_lieModel h
-  obtain ⟨e2⟩ := GH74.KGroups.L27.equiv_of_lieModel3 lieModel_statedProj_sl_three_two
-  exact Or.inl ⟨.PSL, 3, 1, ⟨Nat.prime_two, le_rfl, by norm_num, by decide, by decide⟩,
-    Blueprint.LieModel.of_mulEquiv (e2.trans e1.symm) lieModel_statedProj_sl_three_two⟩
 
 @[expose] def admB : StatedLieTag → ℕ → ℕ → ℕ → Bool
   | .PSL, n, p, f => decide (2 ≤ n) && !(n == 2 && p ^ f == 2) && !(n == 2 && p ^ f == 3)

@@ -12,18 +12,12 @@ open CFSG Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem isComponentOf_map_of_injective {C C' : Type} [Group C] [Group C'] (f : C →* C')
-    (hf : Function.Injective f) {L F : Subgroup C} (h : Assembly.IsComponentOf L F) :
-    Assembly.IsComponentOf (L.map f) (F.map f) :=
-  ⟨Subgroup.map_mono h.1, assembly_isSubnormal_map f h.2.1,
-    assembly_isQuasisimple_of_equiv (L.equivMapOfInjective f hf) h.2.2⟩
-
 theorem not_smallType_of_map_eq {C C' X' : Type} [Group C] [Group C'] [Group X'] (ψ : C →* C')
     (hψ : Function.Injective ψ) (ι : X' →* C') (hι : Function.Injective ι) {F : Subgroup C}
     {X : Subgroup X'} (hF : F.map ψ = X.map ι)
     (hX : ∀ M : Subgroup X', Assembly.IsComponentOf M X → ¬ SmallType M) {L : Subgroup C}
     (hL : Assembly.IsComponentOf L F) : ¬ SmallType L := by
-  have hL' := isComponentOf_map_of_injective ψ hψ hL
+  have hL' := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dps2_comp_map ψ hψ hL
   rw [hF] at hL'
   have hM := isComponentOf_comap_of_injective ι hι hL'
   have hLr : L.map ψ ≤ ι.range := hL'.1.trans (Subgroup.map_le_range _ _)
@@ -67,7 +61,7 @@ theorem odd_inner_diagonal_not_smallType (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .
   have hgG : baseChangeGL ι (g : ModGL τ K) ∈ adjointGroup τ Lc := hHG ⟨g, g.2, rfl⟩
   have hxG : x ∈ adjointGroup τ Lc :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift τ Lc b).1
-  have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ b := baseChangeGL_rootDiagUnit ι a
+  have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ b := SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup τ K,
       x * baseChangeGL ι (h : ModGL τ K) * x⁻¹ = baseChangeGL ι (α h : ModGL τ K) := by
     intro h

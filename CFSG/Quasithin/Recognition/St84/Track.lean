@@ -158,7 +158,7 @@ theorem fixSet_trichotomy (hT : Γ.IsTree)
     · exact Or.inr (Or.inl hempty)
     · right
       right
-      obtain ⟨i₀, hi₀⟩ := Set.nonempty_iff_ne_empty.2 hempty
+      obtain ⟨i₀, hi₀⟩ := Set.ne_empty_iff_nonempty.1 hempty
       obtain ⟨c, hc, hcle⟩ :=
         Int.exists_least_of_bdd (P := fun z => z ∈ T.fixSet U)
           ⟨a, fun z hz => (hb z hz).1⟩ ⟨i₀, hi₀⟩

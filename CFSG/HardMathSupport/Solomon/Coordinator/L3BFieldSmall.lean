@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BFieldPSU
 import CFSG.RankThree.PartTwo.KFacts.K71SU3Field
 import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartTwo.KFacts CFSG.GH74.GLS.IVK Matrix CFSG.Open
-
-theorem conj_eq_one_iff_mem_center {G : Type*} [Group G] {x : G} :
-    MulAut.conj x = 1 ↔ x ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have := congrArg (fun a : MulAut G => a g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h g]
-    group
 
 theorem l3bUfix_core_small {K : Type} [Field K] (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K}
     (hσ : orderOf σ = 3) {f₀ : ℕ} (hf : 3 = 3 * f₀)

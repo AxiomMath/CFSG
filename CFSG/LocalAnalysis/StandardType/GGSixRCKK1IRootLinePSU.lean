@@ -15,15 +15,6 @@ open Matrix CFSG.Assembly CFSG.LieType.Universal CFSG.LieType.Universal.Unitary
   CFSG.LieType.RootSystem CFSG.LieType.BorelTits
 open CFSG.Open (StatedLieTag StatedLieAdmissible)
 
-private theorem rckRLpsu_longRootHom_injective {F : Type} [Field F] {σ : F ≃+* F} {n : ℕ}
-    {i : Fin n} (hi : i ≠ Fin.rev i) : Function.Injective (longRootHom σ hi) := by
-  intro a b hab
-  have h := congrArg (fun g : SU σ n => mat σ n g i (Fin.rev i)) hab
-  rw [mat_apply, mat_apply, coe_longRootHom, coe_longRootHom, longRootMatrix, longRootMatrix] at h
-  simp only [Matrix.add_apply, Matrix.one_apply_ne hi, zero_add,
-    Matrix.single_apply_same] at h
-  exact Multiplicative.toAdd.injective (Subtype.ext h)
-
 private theorem rckRLpsu_longTorus_mul_longRootHom {F : Type} [Field F] {σ : F ≃+* F}
     (_hσ : ∀ c, σ (σ c) = c) {n : ℕ} {b : Fin n} (hb : b ≠ Fin.rev b) {ζ : traceZero σ}
     (hζ : (ζ : F) ≠ 0) {e : F} (he : σ e = e) (he0 : e ≠ 0)
@@ -169,7 +160,7 @@ private theorem rckRLpsu_scalars_maxHeight {F : Type} [Field F] [Finite F] [Char
     constructor
     · intro a b hab
       have h2 : scHom a = scHom b :=
-        rckRLpsu_longRootHom_injective hrev (by
+        Unitary.longRootHom_injective hrev (by
           have := congrArg (fun g : (rootDatum hF n).rootGroup γ₀ =>
             (g : SU (unitaryInvolution F 2 f) n)) hab
           simpa only [hφapply] using this)

@@ -29,18 +29,6 @@ theorem isSylowIn_top_map {H H' : Type} [Group H] [Group H'] [Finite H] (f : H �
   apply h1
   exact hd.trans (Subgroup.index_map_dvd T hf)
 
-theorem isElemAbelian_map_hom {H H' : Type} [Group H] [Group H'] (f : H →* H') {p : ℕ}
-    {A : Subgroup H} (h : IsElemAbelian p A) : IsElemAbelian p (A.map f) :=
-  CFSG.Open.IsElemAbelian.map h _
-
-theorem isElemAbelian_of_map_injective' {H H' : Type} [Group H] [Group H'] {f : H →* H'}
-    (hf : Function.Injective f) {p : ℕ} {A : Subgroup H} (h : IsElemAbelian p (A.map f)) :
-    IsElemAbelian p A := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have := h.1.is_comm.comm ⟨f x, x, x.2, rfl⟩ ⟨f y, y, y.2, rfl⟩
-    exact hf (by simpa [map_mul] using congrArg Subtype.val this)
-  · exact hf (by simpa [map_pow] using h.2 (f x) ⟨x, hx, rfl⟩)
-
 omit [Finite G] in
 theorem isElemAbelian_subgroupOf {Q A : Subgroup G} (_hAQ : A ≤ Q) {p : ℕ}
     (h : IsElemAbelian p A) : IsElemAbelian p (A.subgroupOf Q) :=
@@ -180,7 +168,7 @@ theorem local_witness {p : ℕ} (hW : WitnessL2 p) {T A Q D : Subgroup G} {z : G
     exact Subgroup.mem_subgroupOf.mpr (hATQ (Subgroup.mem_subgroupOf.mp ha))
   set AH : Subgroup (↥Q ⧸ Y) := AQ.map π with hAH
   have hAHT : AH ≤ TH := Subgroup.map_mono hAQ'
-  have hAHab : IsElemAbelian 2 AH := isElemAbelian_map_hom π (isElemAbelian_subgroupOf hAQ hAab)
+  have hAHab : IsElemAbelian 2 AH := GH74.QTGen4.Recog.G23.P7.HFactsAux.isElemAbelian_map π (isElemAbelian_subgroupOf hAQ hAab)
   have hAH1 : AH ≠ ⊥ := by
     intro hbot
     apply hAD

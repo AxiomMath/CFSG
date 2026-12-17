@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36D
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33R
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,28 +45,6 @@ theorem conj_mem_oddGen_centralizer {v g x : X}
     rw [h]
     exact inv_mem hy
 
-theorem exists_pow_odd_of_odd_map {G P : Type*} [Group G] [Finite G] [Group P] (f : G →* P)
-    (x : G) (hodd : Odd (orderOf (f x))) :
-    ∃ k : ℕ, Odd (orderOf (x ^ k)) ∧ f (x ^ k) = f x := by
-  obtain ⟨a, c, hc, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  have hy : Odd (orderOf (x ^ 2 ^ a)) := by
-    have h1 : (x ^ 2 ^ a) ^ c = 1 := by rw [← pow_mul, ← hord, pow_orderOf_eq_one]
-    exact hc.of_dvd_nat (orderOf_dvd_of_pow_eq_one h1)
-  have hcop : Nat.Coprime (2 ^ a) (orderOf (f x)) :=
-    Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hodd)
-  obtain ⟨d, hd⟩ := exists_pow_eq_self_of_coprime hcop
-  refine ⟨2 ^ a * d, ?_, ?_⟩
-  · rw [pow_mul]
-    exact hy.of_dvd_nat (orderOf_pow_dvd d)
-  · rw [pow_mul, map_pow, map_pow, hd]
-
-theorem sign_eq_one_of_odd_orderOf {α : Type*} [Fintype α] [DecidableEq α] {π : Perm α}
-    (h : Odd (orderOf π)) : Perm.sign π = 1 := by
-  obtain ⟨k, hk⟩ := h
-  have h1 : Perm.sign π ^ orderOf π = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rw [hk, pow_succ, pow_mul, Int.units_sq, one_pow, one_mul] at h1
-  exact h1
-
 variable {M : Subgroup X} {r : ℕ} {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin r)}
   {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin r)}
 
@@ -77,7 +56,7 @@ theorem mem_alternatingGroup_of_mem_oddGen {C : Subgroup X}
   | mem z hz =>
     intro hzN
     rw [Perm.mem_alternatingGroup]
-    refine sign_eq_one_of_odd_orderOf ?_
+    refine CGT.PushingUpLit.BHS.sign_eq_one_of_odd_orderOf ?_
     have h1 : Odd (orderOf (⟨z, hzN⟩ : ↥(normalizer (M : Set X)))) := by
       rw [Subgroup.orderOf_mk]
       exact hz.2
@@ -115,7 +94,7 @@ theorem IsPermAction.exists_lift_oddCentGen (hρ : IsPermAction θ ρ) [Finite X
       rw [hρ.apply_of_mem hr x, hx]
     let f : ↥M →* Perm (Fin r) := ρ.comp (Subgroup.inclusion le_normalizer)
     have hfx : f x = π := hρx
-    obtain ⟨k, hk, hfk⟩ := exists_pow_odd_of_odd_map f x (by rw [hfx]; exact hodd)
+    obtain ⟨k, hk, hfk⟩ := exists_odd_pow_map_eq f x (by rw [hfx]; exact hodd)
     refine ⟨((x ^ k : ↥M) : X), (x ^ k).2, mem_oddGen ?_ ?_, ?_⟩
     · rw [Subgroup.coe_pow]
       exact pow_mem hxa k
@@ -139,7 +118,7 @@ theorem IsPermAction.exists_lift_oddCentGen (hρ : IsPermAction θ ρ) [Finite X
 theorem IsPermAction.exists_four_involution (hρ : IsPermAction θ ρ) [Finite X] (hr : 9 ≤ r)
     {s : X} (hs : s ∈ normalizer (M : Set X)) (hs2 : s * s = 1) :
     ∃ (e : X) (he : e ∈ M), e ∈ oddGen (centralizer ({s} : Set X)) ∧ e * e = 1 ∧
-      (ρ ⟨e, le_normalizer he⟩).support.card = 4 := by
+      (ρ ⟨e, le_normalizer he⟩).supportFinset.card = 4 := by
   classical
   have hσ2 : ρ ⟨s, hs⟩ * ρ ⟨s, hs⟩ = 1 := by
     rw [← map_mul, show (⟨s, hs⟩ : ↥(normalizer (M : Set X))) * ⟨s, hs⟩ = 1 from
@@ -183,7 +162,7 @@ theorem IsPermAction.exists_four_involution (hρ : IsPermAction θ ρ) [Finite X
   exact orderOf_eq_one_iff.mp h1
 
 theorem not_mem_oddGen_of_four [Finite X] {e : X}
-    (he : e ∈ normalizer (M : Set X)) (he2 : e * e = 1) (h4 : (ρ ⟨e, he⟩).support.card = 4)
+    (he : e ∈ normalizer (M : Set X)) (he2 : e * e = 1) (h4 : (ρ ⟨e, he⟩).supportFinset.card = 4)
     (hCN : centralizer ({e} : Set X) ≤ normalizer (M : Set X)) :
     e ∉ oddGen (centralizer ({e} : Set X)) := by
   classical
@@ -192,7 +171,7 @@ theorem not_mem_oddGen_of_four [Finite X] {e : X}
     rw [hσdef, ← map_mul, show (⟨e, he⟩ : ↥(normalizer (M : Set X))) * ⟨e, he⟩ = 1 from
       Subtype.ext he2, map_one]
   let K : Subgroup X :=
-    { carrier := {y | ∃ hy : y ∈ normalizer (M : Set X), ∀ x ∈ σ.support, ρ ⟨y, hy⟩ x = x}
+    { carrier := {y | ∃ hy : y ∈ normalizer (M : Set X), ∀ x ∈ σ.supportFinset, ρ ⟨y, hy⟩ x = x}
       mul_mem' := by
         rintro y₁ y₂ ⟨h₁, k₁⟩ ⟨h₂, k₂⟩
         refine ⟨mul_mem h₁ h₂, fun x hx => ?_⟩
@@ -211,7 +190,7 @@ theorem not_mem_oddGen_of_four [Finite X] {e : X}
   have hle : oddGen (centralizer ({e} : Set X)) ≤ K := by
     refine (closure_le _).mpr ?_
     rintro y ⟨hyC, hyo⟩
-    show ∃ hy : y ∈ normalizer (M : Set X), ∀ x ∈ σ.support, ρ ⟨y, hy⟩ x = x
+    show ∃ hy : y ∈ normalizer (M : Set X), ∀ x ∈ σ.supportFinset, ρ ⟨y, hy⟩ x = x
     refine ⟨hCN hyC, fun x hx => ?_⟩
     have hyσ : ρ ⟨y, hCN hyC⟩ * σ = σ * ρ ⟨y, hCN hyC⟩ := by
       rw [hσdef, ← map_mul, ← map_mul]
@@ -222,16 +201,16 @@ theorem not_mem_oddGen_of_four [Finite X] {e : X}
       exact hyo
     exact apply_eq_of_odd_commute hσ2 h4.le hyσ (h1.of_dvd_nat (orderOf_map_dvd ρ _)) hx
   intro hmem
-  obtain ⟨h, k⟩ : ∃ hy : e ∈ normalizer (M : Set X), ∀ x ∈ σ.support, ρ ⟨e, hy⟩ x = x :=
+  obtain ⟨h, k⟩ : ∃ hy : e ∈ normalizer (M : Set X), ∀ x ∈ σ.supportFinset, ρ ⟨e, hy⟩ x = x :=
     hle hmem
-  obtain ⟨x, hx⟩ := Finset.card_pos.mp (by omega : 0 < σ.support.card)
-  exact (Perm.mem_support.mp hx) (k x hx)
+  obtain ⟨x, hx⟩ := Finset.card_pos.mp (by omega : 0 < σ.supportFinset.card)
+  exact (Perm.mem_supportFinset_iff.mp hx) (k x hx)
 
 theorem IsPermAction.mem_oddGen_of_eight (hρ : IsPermAction θ ρ) [Finite X] (hr : 4 ≤ r)
     {H : Subgroup X} (hMH : M ≤ H)
     (hker : ∀ g ∈ H, g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g))
     {v : X} (hvN : v ∈ normalizer (M : Set X)) (hvH : v ∈ H) (hv2 : v * v = 1)
-    (hvA : ρ ⟨v, hvN⟩ ∈ alternatingGroup (Fin r)) (h8 : 8 ≤ (ρ ⟨v, hvN⟩).support.card) :
+    (hvA : ρ ⟨v, hvN⟩ ∈ alternatingGroup (Fin r)) (h8 : 8 ≤ (ρ ⟨v, hvN⟩).supportFinset.card) :
     v ∈ oddGen (centralizer ({v} : Set X)) := by
   have hσ2 : ρ ⟨v, hvN⟩ * ρ ⟨v, hvN⟩ = 1 := by
     rw [← map_mul, show (⟨v, hvN⟩ : ↥(normalizer (M : Set X))) * ⟨v, hvN⟩ = 1 from

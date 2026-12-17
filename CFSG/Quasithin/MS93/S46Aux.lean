@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4AM
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -123,9 +124,9 @@ theorem exists_inv_index_two {X L Q K₀ K' : Subgroup 𝔾} [Finite ↥(K' ⊔ 
       have : k * a * k⁻¹ = a := by rw [hK'c k hk a haK']; group
       rwa [this] at ha
   have hXc : X ≤ Subgroup.normalizer ((⁅K', Q⁆ : Subgroup 𝔾) : Set 𝔾) := by
-    refine le_normalizer_of_map_conj_le fun x hx => ?_
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hXK' hx),
-      map_conj_eq_of_mem_normalizer (hXQ hx)]
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun x hx => ?_
+    rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXK' hx),
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXQ hx)]
   have hXK₁ : X ≤ Subgroup.normalizer (K₁ : Set 𝔾) :=
     (le_inf hXK₀ hXc).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hK'X : ⁅K', X⁆ ≤ K₁ := by
@@ -192,7 +193,7 @@ theorem exists_inv_index_two {X L Q K₀ K' : Subgroup 𝔾} [Finite ↥(K' ⊔ 
     intro x hx
     have hxK' : x ∈ K' := (hK'X.trans hK₁K') hx
     exact ⟨⟨x, hxK'⟩, hH₁ (Subgroup.mem_subgroupOf.mpr (hK'X hx)), rfl⟩
-  · rw [Subgroup.relIndex, PU.map_subtype_subgroupOf]
+  · rw [Subgroup.relIndex, map_subtype_subgroupOf_eq]
     exact hH2
   · intro x hx
     have hxK' : x ∈ K' := (hK'X.trans hK₁K') hx

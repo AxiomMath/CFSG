@@ -16,7 +16,7 @@ theorem exists_conj_mem_of_card {G : Type*} [Group G] {L S : Subgroup G} [Finite
   have : Fact p.Prime := ⟨hp⟩
   have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero p)
   have hfac : (Nat.card L).factorization p = k := by
-    rw [hL, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
+    rw [hL, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, add_apply,
       hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
       add_zero]
   have hS' : Nat.card (S.subgroupOf L) = p ^ (Nat.card L).factorization p := by
@@ -41,29 +41,6 @@ theorem exists_conj_mem_of_card {G : Type*} [Group G] {L S : Subgroup G} [Finite
   have h1 : (g * y * g⁻¹ : L) ∈ S.subgroupOf L := hmem
   rw [mem_subgroupOf] at h1
   simpa [y, mul_assoc] using h1
-
-theorem mem_closure_pair {G : Type*} [Group G] {a b x : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) (hx : x ∈ closure ({a, b} : Set G)) :
-    x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have ha' : ∀ y : G, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hba' : ∀ y : G, b * (a * y) = a * (b * y) := fun y => by
-    rw [← mul_assoc, ← hab, mul_assoc]
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;> rw [hx, hy] <;>
-      simp [mul_assoc, ha, hb, ha', hba', hab.symm]
-  | inv x _ hx =>
-    rcases hx with hx | hx | hx | hx <;> rw [hx]
-    · simp
-    · exact Or.inr (Or.inl (inv_eq_of_mul_eq_one_right ha))
-    · exact Or.inr (Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hb)))
-    · refine Or.inr (Or.inr (Or.inr ?_))
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb, ← hab]
 
 variable {n : ℕ}
 

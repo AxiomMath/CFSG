@@ -2,6 +2,9 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.LocalAnalysis.ComponentClassification.FixedCommutingProduct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,14 +18,6 @@ open scoped commutatorElement
 section General
 
 variable {G : Type*} [Group G]
-
-theorem mem_fixedSubgroup_iff {a : MulAut G} {x : G} : x ∈ fixedSubgroup a ↔ a x = x :=
-  Iff.rfl
-
-theorem apply_mem_center (a : MulAut G) {z : G} (hz : z ∈ center G) : a z ∈ center G :=
-  mem_center_iff.mpr fun g => by
-    obtain ⟨y, rfl⟩ := a.surjective g
-    rw [← map_mul, ← map_mul, mem_center_iff.mp hz y]
 
 @[expose] def centralDisplacement (a : MulAut G) {T : Subgroup G}
     (hT : ∀ x ∈ T, x⁻¹ * a x ∈ center G) : T →* G where
@@ -62,7 +57,7 @@ theorem centralDisplacement_apply (a : MulAut G) {T : Subgroup G}
   (centralNorm hK a).ker.map K.subtype
 
 @[expose] def centralDifference {K : Subgroup G} (hK : K ≤ center G) (a : MulAut G) : K →* G :=
-  centralDisplacement a fun _ hk => mul_mem (inv_mem (hK hk)) (apply_mem_center a (hK hk))
+  centralDisplacement a fun _ hk => mul_mem (inv_mem (hK hk)) (mulAut_mem_center a (hK hk))
 
 @[expose] def differenceImage {K : Subgroup G} (hK : K ≤ center G) (a : MulAut G) :
     Subgroup G :=
@@ -164,12 +159,6 @@ theorem not_sylow_map_le_of_mem [Finite G] {p : ℕ} [Fact p.Prime] {H Z : Subgr
   subst hg
   exact hxZ (hR (mem_map_of_mem _ (hQ (mem_zpowers _))))
 
-theorem exists_odd_pow_orderOf_eq_two_pow [Finite G] (z : G) :
-    ∃ m : ℕ, Odd m ∧ ∃ n : ℕ, orderOf (z ^ m) = 2 ^ n := by
-  obtain ⟨n, m, hm, h⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos z).ne'
-  refine ⟨m, hm, n, ?_⟩
-  rw [orderOf_pow_of_dvd hm.pos.ne' (Dvd.intro_left _ h.symm), h, Nat.mul_div_cancel _ hm.pos]
-
 theorem pow_ne_one_of_odd {y : G} {n : ℕ} (hy : y ^ 2 ^ n = 1) (hy1 : y ≠ 1) {m : ℕ}
     (hm : Odd m) : y ^ m ≠ 1 := by
   intro h
@@ -225,7 +214,7 @@ theorem squareImage_le_range_centralNorm :
   rintro _ ⟨f, rfl⟩
   refine ⟨⟨f, f.2.1⟩, ?_⟩
   change (f : G) * a f = (f : G) ^ 2
-  rw [mem_fixedSubgroup_iff.mp f.2.2, sq]
+  rw [ComponentClassification.CatFC.nfdc_mem_fixedSubgroup.mp f.2.2, sq]
 
 theorem differenceImage_le_normKernel_of (ha : ∀ x, a (a x) = x) (hKa : ∀ k ∈ K, a k ∈ K) :
     differenceImage hK a ≤ normKernel hK a := by
@@ -293,7 +282,7 @@ theorem fixedPerfectLift (hπ : Function.Surjective π) (hK : π.ker ≤ center 
       _ = ⁅x * (x⁻¹ * a x), y * (y⁻¹ * a y)⁆ := by rw [mul_inv_cancel_left, mul_inv_cancel_left]
       _ = ⁅x, y⁆ := by
         rw [commutator_mul_center_left _ _ _ (hdisp x hx),
-          commutator_mul_center_right _ _ _ (hdisp y hy)]
+          commutatorElement_mul_of_mem_center _ _ _ (hdisp y hy)]
   have hmap : ⁅D, D⁆.map π = P := by
     rw [map_commutator, map_comap_eq_self_of_surjective hπ, commutator_eq_self]
   have hsup : ⁅D, D⁆ ⊔ π.ker = D := by
@@ -316,7 +305,7 @@ theorem not_sylow_le_ker_of_even [Finite L] (hπ : Function.Surjective π)
     rw [hmap]
     exact s.2
   obtain ⟨y, hy, hys⟩ := mem_map.mp hsmem
-  obtain ⟨m, hm, n, hn⟩ := exists_odd_pow_orderOf_eq_two_pow y
+  obtain ⟨m, hm, n, hn⟩ := exists_odd_pow_two_pow y
   have hs2 : (s : S) ^ 2 ^ 1 = 1 := by
     rw [pow_one, ← hs, ← orderOf_coe, pow_orderOf_eq_one]
   have hs1 : (s : S) ≠ 1 := by
@@ -392,12 +381,12 @@ theorem exists_fixedImageHom (hπ : Function.Surjective π) (ha : ∀ x, a (a x)
   · rintro ⟨y, hy, hyc⟩
     have hyT : y ∈ T := by
       change α (π y) = π y
-      rw [← hcomm, mem_fixedSubgroup_iff.mp hy]
+      rw [← hcomm, ComponentClassification.CatFC.nfdc_mem_fixedSubgroup.mp hy]
     have hc : c = πT ⟨y, hyT⟩ := Subtype.ext hyc.symm
     rw [hc, hθ]
     have hδ : δ ⟨y, hyT⟩ = 1 := Subtype.ext (by
       change y⁻¹ * a y = 1
-      rw [mem_fixedSubgroup_iff.mp hy, inv_mul_cancel])
+      rw [ComponentClassification.CatFC.nfdc_mem_fixedSubgroup.mp hy, inv_mul_cancel])
     rw [hδ, map_one]
 
 theorem fixedImage_normal (hK : π.ker ≤ center L) (hπ : Function.Surjective π)
@@ -462,7 +451,7 @@ theorem exists_fixed_two_element [Finite L] (hπ : Function.Surjective π)
   have hvI : inclusion hVC v ∈ θ.ker := hθv
   rw [hθ, mem_subgroupOf] at hvI
   obtain ⟨z, hz, hzv⟩ := hvI
-  obtain ⟨m, hm, n, hn⟩ := exists_odd_pow_orderOf_eq_two_pow z
+  obtain ⟨m, hm, n, hn⟩ := exists_odd_pow_two_pow z
   have hvS : (v : S) ≠ 1 := fun h => hv1 (Subtype.ext h)
   obtain ⟨e, he⟩ := hV v
   have hve : (v : S) ^ 2 ^ e = 1 := by

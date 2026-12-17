@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.D4RigidLinear
 public import CFSG.LieType.Universal.Spin.Chevalley.Plus
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -49,7 +50,6 @@ theorem spinAction_longTorus_apply {i j : Fin 4} (hij : i ≠ j) (s t : Bool) (�
 theorem ne01 : (0 : Fin 4) ≠ 1 := by decide
 theorem ne10 : (1 : Fin 4) ≠ 0 := by decide
 theorem ne12 : (1 : Fin 4) ≠ 2 := by decide
-theorem ne21 : (2 : Fin 4) ≠ 1 := by decide
 theorem ne23 : (2 : Fin 4) ≠ 3 := by decide
 theorem ne32 : (3 : Fin 4) ≠ 2 := by decide
 
@@ -75,11 +75,11 @@ theorem commute_xr_u0 (a c : F) : Commute (xr F a) (u0 F c) :=
   (fr F).commute_longRoot_longRoot_left ne12 ne10 true false false a c
 
 theorem commute_xr_u1 (a c : F) : Commute (xr F a) (u1 F c) := by
-  have h : xr F a = (fr F).longRoot ne21 false true (.ofAdd (-a)) := by
+  have h : xr F a = (fr F).longRoot zsna_two_ne_one false true (.ofAdd (-a)) := by
     unfold xr
     rw [HypFrame.longRoot_swap]
   rw [h]
-  exact ((fr F).commute_longRoot_longRoot_right ne01 ne21 true true false c (-a)).symm
+  exact ((fr F).commute_longRoot_longRoot_right ne01 zsna_two_ne_one true true false c (-a)).symm
 
 theorem commute_xr_u2 (a c : F) : Commute (xr F a) (u2 F c) :=
   ((fr F).commute_longRoot_longRoot_right ne32 ne12 true false true c a).symm
@@ -309,12 +309,6 @@ theorem spinAction_comm {g u : spinGroup (quadPlus 4 F)} (h : Commute g u) (v : 
       spinAction (quadPlus 4 F) u (spinAction (quadPlus 4 F) g v) := by
   rw [← mul_apply_eq_comp, ← map_mul, h.eq, map_mul, mul_apply_eq_comp]
 
-theorem two_ne_zero_of_charP {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) : (2 : F) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp
-    ((CharP.cast_eq_zero_iff F p 2).mp h'))
-
 theorem exists_xr_of_fixesFrame {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) {c : Fˣ}
     (hc2 : (c : F) ^ 2 ≠ 1) (h : FixesFrame β) (a : F) : ∃ b : F, β (xr F a) = xr F b := by
   have hNp : β (xr F a) ^ p = 1 := by rw [← map_pow, xr_pow_char, map_one]
@@ -339,7 +333,7 @@ theorem exists_xr_of_fixesFrame {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p �
       have := spinAction_comm (h.comm_Tb c a) v
       rwa [coe_spinAction_Tb] at this)
     (by rw [← map_pow, hNp, map_one])
-  refine ⟨b, eq_of_spinAction_eq_of_pow hp2 (two_ne_zero_of_charP hp2) ?_ hNp (xr_pow_char b)⟩
+  refine ⟨b, eq_of_spinAction_eq_of_pow hp2 (RankThree.PartOne.Census3.two_ne_zero_of_charP hp2) ?_ hNp (xr_pow_char b)⟩
   refine LinearEquiv.ext fun v => ?_
   rw [hb v, ← coe_spinAction_xr b]
 

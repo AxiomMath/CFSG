@@ -93,7 +93,7 @@ theorem isResPerp_map {qA : QuadraticForm K A} (ht : t ≤ r)
   have hgw : g.symm w ∈ tailFlag K A r t := by
     rw [← hgF] at hw
     obtain ⟨y, hy, rfl⟩ := hw
-    rwa [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    rwa [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
   rw [← g.apply_symm_apply w, TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg]
   exact hperp _ hgw
 

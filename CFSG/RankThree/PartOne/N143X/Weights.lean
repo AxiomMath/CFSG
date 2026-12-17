@@ -386,17 +386,17 @@ theorem card_centralizer_involution_dvd {S : Type} [Fintype S] [DecidableEq S] (
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hct := Equiv.Perm.cycleType_of_pow_prime_eq_one (σ := ν) (p := 2) h2
   obtain ⟨m, hm⟩ : ∃ m, ν.cycleType = Multiset.replicate m 2 := ⟨_, hct⟩
-  have hsum : ν.support.card = 2 * m := by
+  have hsum : ν.supportFinset.card = 2 * m := by
     rw [← Equiv.Perm.sum_cycleType, hm, Multiset.sum_replicate]
     simp [mul_comm]
   have hfixcard : (Finset.univ.filter fun x => ν x = x).card ≤ 1 :=
     Finset.card_le_one.2 fun x hx y hy => hfix x y (by simpa using hx) (by simpa using hy)
-  have hcomp : ν.support.card + (Finset.univ.filter fun x => ν x = x).card = Fintype.card S := by
+  have hcomp : ν.supportFinset.card + (Finset.univ.filter fun x => ν x = x).card = Fintype.card S := by
     have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset S))
       (fun x => ν x ≠ x)
-    simpa [Equiv.Perm.support, add_comm] using this
+    simpa [Equiv.Perm.supportFinset, add_comm] using this
   have hm4 : m ≤ 4 := by
-    have := Finset.card_le_univ ν.support
+    have := Finset.card_le_univ ν.supportFinset
     omega
   have hfact : (Fintype.card S - ν.cycleType.sum).factorial = 1 := by
     rw [Nat.factorial_eq_one, Equiv.Perm.sum_cycleType]

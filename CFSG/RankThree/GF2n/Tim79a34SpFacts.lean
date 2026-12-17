@@ -82,7 +82,7 @@ theorem statedSp_two_not_perfect {F : Type} [Field F] [Finite F] (hF : Nat.card 
     rfl
   have h3 : Nat.card (StatedSp 2 F) = 720 := by
     rw [Nat.card_congr (CFSG.SignalizerFunctorTheorem.NonLocal.spTwoTwoEquiv hF).toEquiv,
-      CFSG.RankThree.PartOne.KCSpComm.card_sympFour]
+      Quasithin.H13.U43.card_sympFour]
   omega
 
 theorem isSimpleGroup_statedSp_of_card_two {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F]
@@ -92,7 +92,7 @@ theorem isSimpleGroup_statedSp_of_card_two {n : ℕ} (hn : 3 ≤ n) {F : Type} [
       (Or.inr (Or.inr ⟨hF, hn⟩))
   exact MulEquiv.isSimpleGroup
     (CFSG.Monster.Existence.Compat.statedProjEquivOfBot (StatedSp n F)
-      (CFSG.Monster.Existence.Compat.statedScalars_eq_bot hF)).symm
+      (LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hF)).symm
 
 theorem commutator_statedSp_eq_top {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 2) : commutator (StatedSp n F) = ⊤ :=

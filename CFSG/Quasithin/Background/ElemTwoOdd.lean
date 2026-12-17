@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBMQD32SmallOddRepresentation
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -136,24 +137,6 @@ theorem eq_one_of_mul_self (hp2 : Odd p) {P : Subgroup X} (hP : IsPGroup p P) {w
   have h3 := pow_gcd_eq_one.mpr ⟨h2, hk'⟩
   rwa [hcop.gcd_eq_one, pow_one] at h3
 
-theorem mem_normalizer_of_conj_le {H : Subgroup X} {m : X} (h : ∀ a ∈ H, m * a * m⁻¹ ∈ H) :
-    m ∈ Subgroup.normalizer (H : Set X) := by
-  have hle : H.map (MulAut.conj m).toMonoidHom ≤ H := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  have heq : H.map (MulAut.conj m).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj m).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨h a, fun ha => ?_⟩
-  rw [← heq] at ha
-  obtain ⟨b, hb, hba⟩ := ha
-  have : b = a := by
-    have h1 : m * b * m⁻¹ = m * a * m⁻¹ := hba
-    simpa using h1
-  rwa [← this]
-
 omit [Finite X] in
 theorem centralizes_of_selfCentralizing (hp2 : Odd p) {P A : Subgroup X} (hP : IsPGroup p P)
     (hPA : P ≤ Subgroup.normalizer (A : Set X))
@@ -210,7 +193,7 @@ theorem centralizer_le_of_maximal (hp : p.Prime) (hp2 : Odd p) {P E : Subgroup X
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨⟨hAP, hPA, hEA, hAc⟩, hmax⟩ := hA
   by_contra hnot
-  obtain ⟨c, ⟨hcP, hcC⟩, hcA⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨c, ⟨hcP, hcC⟩, hcA⟩ := not_le_iff_exists_mem_notMem.mp hnot
   let Y : Subgroup X :=
     { carrier := {y | (y ∈ P ∧ y ∈ Subgroup.centralizer (A : Set X)) ∧
         ∀ g ∈ P, y * g * y⁻¹ * g⁻¹ ∈ A}
@@ -252,7 +235,7 @@ theorem centralizer_le_of_maximal (hp : p.Prime) (hp2 : Odd p) {P E : Subgroup X
   have hNC : ∀ {V : Subgroup X} {g : X}, g ∈ Subgroup.normalizer (V : Set X) →
       g ∈ Subgroup.normalizer ((Subgroup.centralizer (V : Set X) : Subgroup X) : Set X) := by
     intro V g hg
-    refine mem_normalizer_of_conj_le fun c hc => ?_
+    refine mem_normalizer_of_forall_conj_mem fun c hc => ?_
     rw [Subgroup.mem_centralizer_iff] at hc ⊢
     intro v hv
     have hv' : g⁻¹ * v * g ∈ V := by
@@ -265,7 +248,7 @@ theorem centralizer_le_of_maximal (hp : p.Prime) (hp2 : Odd p) {P E : Subgroup X
   have hNY : ∀ g, g ∈ Subgroup.normalizer (P : Set X) → g ∈ Subgroup.normalizer (A : Set X) →
       g ∈ Subgroup.normalizer (Y : Set X) := by
     intro g hgP hgA
-    refine mem_normalizer_of_conj_le fun y hy => ⟨⟨(Subgroup.mem_normalizer_iff.mp hgP y).mp
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ⟨⟨(Subgroup.mem_normalizer_iff.mp hgP y).mp
       hy.1.1, (Subgroup.mem_normalizer_iff.mp (hNC hgA) y).mp hy.1.2⟩, fun h hh => ?_⟩
     have hh' : g⁻¹ * h * g ∈ P := by
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hgP) h).mp hh
@@ -452,13 +435,13 @@ theorem centralizer_le_of_maximal (hp : p.Prime) (hp2 : Odd p) {P E : Subgroup X
     exact hle hb'
   have hBadm : Adm P E B := by
     refine ⟨sup_le hAP ((Subgroup.zpowers_le).mpr hxP), fun g hg => ?_, fun e he => ?_, ?_⟩
-    · refine mem_normalizer_of_conj_le (hconjB g
+    · refine mem_normalizer_of_forall_conj_mem (hconjB g
         (fun a ha => (Subgroup.mem_normalizer_iff.mp (hPA hg) a).mp ha) ?_)
       have h1 := hxY.2 g hg
       have e1 : g * x * g⁻¹ = (x * g * x⁻¹ * g⁻¹)⁻¹ * x := by group
       rw [e1]
       exact B.mul_mem (Subgroup.mem_sup_left (A.inv_mem h1)) hxB
-    · refine mem_normalizer_of_conj_le (hconjB e
+    · refine mem_normalizer_of_forall_conj_mem (hconjB e
         (fun a ha => (Subgroup.mem_normalizer_iff.mp (hEA he) a).mp ha) ?_)
       rcases hex e he with h | h
       · have e1 : e * x * e⁻¹ = x * (x⁻¹ * (e * x * e⁻¹)) := by group
@@ -535,9 +518,9 @@ theorem exists_elemAbelian_of_faithful (hp : p.Prime) (hp2 : p ≠ 2) {P E : Sub
   have : Fact p.Prime := ⟨hp⟩
   have hodd : Odd p := hp.odd_of_ne_two hp2
   have hbot : Adm P E ⊥ :=
-    ⟨bot_le, fun g _ => mem_normalizer_of_conj_le fun a ha => by
+    ⟨bot_le, fun g _ => mem_normalizer_of_forall_conj_mem fun a ha => by
       rw [Subgroup.mem_bot] at ha ⊢; rw [ha]; group,
-      fun g _ => mem_normalizer_of_conj_le fun a ha => by
+      fun g _ => mem_normalizer_of_forall_conj_mem fun a ha => by
       rw [Subgroup.mem_bot] at ha ⊢; rw [ha]; group,
       fun a ha b hb => by rw [Subgroup.mem_bot] at ha hb; rw [ha, hb]⟩
   obtain ⟨A, -, hAmax⟩ := Finite.exists_le_maximal (p := Adm P E) hbot

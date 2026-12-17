@@ -15,7 +15,7 @@ open Certificates.KernelTower CFSG.OddStandard.AltStdSmall4.Tower
 theorem wGS_zero : l16 wGS 0 = 64 := by decide +kernel
 
 theorem ch36409_cz : czOK 8192 (slSD 1) (slSD 3) 0 92 = true := by
-  have h := allFrom_two ch36409_cz0 ch36409_cz1
+  have h := Certificates.KernelTower.slAllFrom_two ch36409_cz0 ch36409_cz1
   exact h
 
 theorem ch36409_cm1' : cmOK 8192 (wm slSM slAC) 64 (slSD 0) (slSD 1) (slSD 3) (slSD 4) (l16 wGS 1)
@@ -32,13 +32,13 @@ theorem ch36409_lvl2' : allB 6 (fun r1 => lvl2At (wm slSM slAC) 64 (slSD 0) (slS
 
 theorem ch36409_lvl3 : allFrom 0 672 (fun r2 => lvl3At (wm slSM slAC) 64 (slSD 0) (slSD 4) (slSD 8)
     208 (slSD 12) (slSD 14) (slSD 15) (slSD 17) 16128 (slSD (Nat.add 24 r2)) r2) = true := by
-  have h := allFrom_two ch36409_lvl3_0 ch36409_lvl3_1
+  have h := Certificates.KernelTower.slAllFrom_two ch36409_lvl3_0 ch36409_lvl3_1
   exact h
 
 theorem ch36409_r3 : allFrom 0 16128 slR3 = true := by
-  have h₁ := allFrom_two ch36409_r3_0 ch36409_r3_1
-  have h₂ := allFrom_two ch36409_r3_2 ch36409_r3_3
-  have h := allFrom_two h₁ h₂
+  have h₁ := Certificates.KernelTower.slAllFrom_two ch36409_r3_0 ch36409_r3_1
+  have h₂ := Certificates.KernelTower.slAllFrom_two ch36409_r3_2 ch36409_r3_3
+  have h := Certificates.KernelTower.slAllFrom_two h₁ h₂
   exact h
 
 theorem search_sl (α : MulAut (Grp slS)) (hα : α (subModel_sl.decW 64) = subModel_sl.decW 64) :

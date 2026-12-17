@@ -100,62 +100,6 @@ private theorem typeP_complement_eq_bot_of_left_eq
     simpa [hdisj.eq_bot] using huInf
   · exact bot_le
 
-private theorem section12ComplementIn_isComplement'_subgroupOf
-    {G : Type u} [Group G] [Finite G]
-    {M MF U : Subgroup G}
-    (hcomp : section12ComplementIn M MF U)
-    [hMFNormal : (MF.subgroupOf M).Normal] :
-    (U.subgroupOf M).IsComplement' (MF.subgroupOf M) := by
-  rcases hcomp with ⟨hMFM, hUM, hsup, hdisj⟩
-  have hsup_local : U.subgroupOf M ⊔ MF.subgroupOf M = ⊤ := by
-    calc
-      U.subgroupOf M ⊔ MF.subgroupOf M = (U ⊔ MF).subgroupOf M := by
-        symm
-        exact Subgroup.subgroupOf_sup (A := U) (A' := MF) (B := M) hUM hMFM
-      _ = ⊤ := by
-        rw [sup_comm, hsup]
-        simp
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxU hxMF
-    apply Subtype.ext
-    exact hdisj.le_bot ⟨by simpa [Subgroup.mem_subgroupOf] using hxMF,
-      by simpa [Subgroup.mem_subgroupOf] using hxU⟩
-  · simpa [hsup_local] using
-      (Subgroup.mul_normal (U.subgroupOf M) (MF.subgroupOf M)).symm
-
-private theorem section12ComplementIn_left_isHall_of_right_hall
-    {G : Type u} [Group G] [Finite G]
-    {M H R : Subgroup G}
-    (hcomp : section12ComplementIn M H R)
-    (hHnormal : (H.subgroupOf M).Normal)
-    (hRHallOf : section16HallSubgroupOf R M) :
-    IsHallSubgroup (subgroupPrimeSet H) (H.subgroupOf M) := by
-  classical
-  let : (H.subgroupOf M).Normal := hHnormal
-  have hcomp' : (R.subgroupOf M).IsComplement' (H.subgroupOf M) :=
-    section12ComplementIn_isComplement'_subgroupOf (M := M) (MF := H) (U := R) hcomp
-  rcases hcomp with ⟨hHM, _hRM, _hsup, _hdisj⟩
-  rcases hRHallOf with ⟨hRM, hRHall⟩
-  refine isHallSubgroup_of (G := M) (π := subgroupPrimeSet H)
-    (H := H.subgroupOf M) ?_ ?_
-  · intro p hpH
-    have hcardH : Nat.card (H.subgroupOf M) = Nat.card H :=
-      natCard_subgroupOf_eq H M hHM
-    simpa [subgroupPrimeSet, hcardH] using hpH
-  · intro p hpH hpidxH
-    have hpRcard : p.val ∣ Nat.card (R.subgroupOf M) := by
-      simpa [hcomp'.index_eq_card] using hpidxH
-    have hpRπ : p ∈ subgroupPrimeSet R :=
-      hRHall.p_in_pi_of_p_dvd_card p hpRcard
-    have hpHcard : p.val ∣ Nat.card (H.subgroupOf M) := by
-      have hcardH : Nat.card (H.subgroupOf M) = Nat.card H :=
-        natCard_subgroupOf_eq H M hHM
-      simpa [subgroupPrimeSet, hcardH] using hpH
-    have hpRidx : p.val ∣ (R.subgroupOf M).index := by
-      simpa [hcomp'.symm.index_eq_card] using hpHcard
-    exact (hRHall.p_in_pi_of_p_dvd_index p hpRidx) hpRπ
-
 private theorem ambientDerivedSubgroup_le_subgroupCentralizerIn_of_typeP
     {G : Type u} [Group G] [Finite G]
     {M MF U W1 W2 : Subgroup G}
@@ -170,18 +114,18 @@ private theorem ambientDerivedSubgroup_le_subgroupCentralizerIn_of_typeP
   let D : Subgroup G := ambientDerivedSubgroup M
   rcases hMF.1 with ⟨hMFM, hMFNormalM, _hMFnil, _hMFHallM⟩
   have hDleM : D ≤ M := by
-    simpa [D] using section12_ambientDerivedSubgroup_le (G := G) (E := M)
+    simpa [D] using section15_ambientDerived_le (G := G) (M := M)
   have hM_le_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMFM).1 hMFNormalM
   have hMFNormalD : (MF.subgroupOf D).Normal := by
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hcompDU.1).2
       (hDleM.trans hM_le_norm_MF)
   have hU'leU : ambientDerivedSubgroup U ≤ U :=
-    section12_ambientDerivedSubgroup_le (G := G) (E := U)
+    section15_ambientDerived_le (G := G) (M := U)
   have hU'leM2 :
       ambientDerivedSubgroup U ≤ section16SecondDerivedSubgroup M := by
     simpa [D, section16SecondDerivedSubgroup] using
-      section12_ambientDerivedSubgroup_mono (G := G) hUleD
+      section10_ambientDerivedSubgroup_le_of_le (G := G) hUleD
   have hU'leFit : ambientDerivedSubgroup U ≤ section8FittingSubgroup M := by
     have hU'leJoin : ambientDerivedSubgroup U ≤ MF ⊔ subgroupCentralizerIn M MF :=
       hU'leM2.trans hM2le
@@ -249,7 +193,7 @@ private theorem typeP_ambientDerived_nilpotentNormalHallIn_of_le_centralizer
   rcases hMF.1 with ⟨_hMFM, _hMFnormM, hMFnil, _hMFHallM⟩
   let D : Subgroup G := ambientDerivedSubgroup M
   have hDleM : ambientDerivedSubgroup M ≤ M :=
-    section12_ambientDerivedSubgroup_le (G := G) (E := M)
+    section15_ambientDerived_le (G := G) (M := M)
   have hDnormal : (D.subgroupOf M).Normal := by
     simpa [D] using (section12_normalIn_ambientDerivedSubgroup (G := G) (E := M)).2
   have hDnil : Group.IsNilpotent D := by
@@ -264,8 +208,8 @@ private theorem typeP_ambientDerived_nilpotentNormalHallIn_of_le_centralizer
     rw [← hUD_eq_D]
     exact hsupNil
   have hDHall : IsHallSubgroup (subgroupPrimeSet D) (D.subgroupOf M) :=
-    section12ComplementIn_left_isHall_of_right_hall
-      (M := M) (H := D) (R := W1)
+    sourceTypeP_left_isHall_of_right_hall
+      (M := M) (H := D) (K := W1)
       (by simpa [D] using hcompMW1) hDnormal hW1hall
   exact ⟨by simpa [D] using hDleM, hDnormal, hDnil, hDHall⟩
 

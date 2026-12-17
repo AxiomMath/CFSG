@@ -2,19 +2,13 @@ module
 
 public import CFSG.RankThree.PartTwo.J2Residue.ConfigFacts
 import CFSG.RankThree.PartTwo.J2Residue.LinAlg
+import CFSG.Shared.RankThree.PartTwo.Sec3.Item321
 
 public section
 
 namespace CFSG.RankThree.PartTwo.J2Residue
 
 open CFSG
-
-theorem isPGroup_zpowers_of_mul_self {Γ : Type*} [Group Γ] {t : Γ} (ht : t * t = 1) :
-    IsPGroup 2 (Subgroup.zpowers t) := by
-  have hdvd : orderOf t ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ht)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem natCast_ne_zero_of_lt {r n : ℕ} (hn0 : 0 < n) (hn : n < r) : (n : ZMod r) ≠ 0 := by
   rw [Ne, ZMod.natCast_eq_zero_iff]
@@ -59,21 +53,6 @@ theorem subgroupOf_ne_bot {H Y : Subgroup G} (hH : H ≠ ⊥) (hHY : H ≤ Y) :
   rw [hbot, Subgroup.mem_bot] at hmem
   exact h1 (congrArg Subtype.val hmem)
 
-theorem mem_normalizer_subgroupOf {Y S : Subgroup G} {n : G} (hnY : n ∈ Y)
-    (hnS : n ∈ Subgroup.normalizer (S : Set G)) :
-    (⟨n, hnY⟩ : ↥Y) ∈ Subgroup.normalizer ((S.subgroupOf Y : Subgroup ↥Y) : Set ↥Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simpa using Subgroup.mem_normalizer_iff.mp hnS s
-
-theorem centralizer_le_normalizer_zpowers (d : G) :
-    Subgroup.centralizer ({d} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) := by
-  intro g hg
-  apply Subgroup.centralizer_le_normalizer
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  exact hg
-
 theorem omegaZOf_pCoreOf_facts [Finite G] {LB Y : Subgroup G}
     (hU : CFSG.Open.pCoreOf 2 LB ≠ ⊥) (hLBY : LB ≤ Y)
     (hYLB : Y ≤ Subgroup.normalizer (LB : Set G)) :
@@ -87,6 +66,6 @@ theorem omegaZOf_pCoreOf_facts [Finite G] {LB Y : Subgroup G}
     fun z hz => ((mem_omegaZOf_iff _).mp hz).1
   exact ⟨omegaZOf_pCoreOf_ne_bot hU, (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 LB).to_le hle,
     hle, hle.trans ((CFSG.LieType.BorelTits.pCoreOf_le 2 LB).trans hLBY),
-    le_normalizer_omegaZOf_pCoreOf hYLB⟩
+    Sec20.Res4.le_normalizer_omegaZOf_of_le_normalizer hYLB⟩
 
 end CFSG.RankThree.PartTwo.J2Residue

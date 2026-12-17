@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ClR2E0
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ClR3
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

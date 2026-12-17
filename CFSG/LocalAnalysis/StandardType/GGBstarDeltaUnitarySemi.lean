@@ -222,7 +222,7 @@ theorem card_le_mul_card_inf_inndiagU [Finite K] [CharP K 2] (hd : 3 ≤ d)
     rw [e1, ← Subgroup.card_map_of_injective Eh.subtype_injective, Subgroup.subgroupOf_map_subtype,
       inf_comm]
   have hrange : Nat.card F.range ≤ p := by
-    have : IsCyclic (K ≃+* K) := AutPSU.isCyclic_ringEquiv (K := K)
+    have : IsCyclic (K ≃+* K) := Quasithin.H11.isCyclic_ringEquiv (F := K)
     obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := F.range)
     have hgp : g ^ p = 1 := by
       obtain ⟨⟨e, he⟩, hge⟩ := g.2

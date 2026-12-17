@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerSimple
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -11,14 +13,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator
 @[expose] def DefCharGoodPlus {S : Type*} [Group S] (β : MulAut S) : Prop :=
   (IsSimpleGroup (fixSubgroup β) ∧ ∃ a b : fixSubgroup β, a * b ≠ b * a) ∨
     CFSG.Open.GLAPPrimeCoreOf 3 (fixSubgroup β) = ⊥
-
-private theorem transfer_exists_noncomm {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hnc : ∃ a b : H, a * b ≠ b * a) : ∃ a b : G, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hnc
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  have h' := congrArg e h
-  simp only [map_mul, MulEquiv.apply_symm_apply] at h'
-  exact h'
 
 private theorem transfer_glaPPrimeCoreOf_eq_bot {S T : Type*} [Group S] [Group T] (p : ℕ)
     (H : Subgroup S) (K : Subgroup T) (e : H ≃* K)
@@ -42,7 +36,7 @@ theorem defCharGoodPlus_of_equiv {S T : Type*} [Group S] [Group T] [Finite S] [F
     {β : MulAut S} {γ : MulAut T} (e : fixSubgroup β ≃* fixSubgroup γ) :
     DefCharGoodPlus γ → DefCharGoodPlus β := by
   rintro (⟨hs, hnc⟩ | h)
-  · exact Or.inl ⟨e.isSimpleGroup, transfer_exists_noncomm e hnc⟩
+  · exact Or.inl ⟨e.isSimpleGroup, nonabelian_of_mulEquiv e hnc⟩
   · exact Or.inr (transfer_glaPPrimeCoreOf_eq_bot 3 (fixSubgroup β) (fixSubgroup γ) e h)
 
 theorem defCharGoodPlus_conj {S : Type*} [Group S] [Finite S] (ε β : MulAut S) :

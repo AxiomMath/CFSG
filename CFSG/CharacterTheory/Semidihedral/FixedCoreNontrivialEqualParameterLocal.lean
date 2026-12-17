@@ -4,6 +4,13 @@ public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParamete
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterProjective
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialDGroup
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -75,14 +82,14 @@ theorem card_ker_κ (h : EqualParameterData G t s₀ d d₁ J p f F κ F' φ) :
 theorem card_comap_κ (h : EqualParameterData G t s₀ d d₁ J p f F κ F' φ)
     (Y : Subgroup (Equiv.Perm (Omega F))) (hY : Y ≤ coordinateD F) :
     Nat.card (Y.comap κ) = Nat.card Y * (Nat.card ((N t).map (C t).subtype) * 2) := by
-  rw [UnitaryBranch.card_comap_of_le_range κ Y (h.range_κ ▸ hY), h.card_ker_κ]
+  rw [card_comap_eq κ Y (h.range_κ ▸ hY), h.card_ker_κ]
 
 omit [Finite G] in
 theorem mem_of_pow_eq_one_of_mem_sup {Q Z : Subgroup G} {q : ℕ} [Fact q.Prime]
     (hQ : IsPGroup q Q) (hZ : Nat.Coprime q (Nat.card Z)) [Finite Z]
     (hZQ : ∀ z ∈ Z, ∀ u ∈ Q, z * u = u * z) {v : G} (hv : v ∈ Q ⊔ Z) {a : ℕ}
     (hva : v ^ q ^ a = 1) : v ∈ Q := by
-  obtain ⟨u, hu, z, hz, rfl⟩ := exists_mul_of_mem_sup (fun u hu z hz => (hZQ z hz u hu).symm) hv
+  obtain ⟨u, hu, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu z hz => (hZQ z hz u hu).symm) hv
   obtain ⟨b, hb⟩ := hQ ⟨u, hu⟩
   have hub : u ^ q ^ b = 1 := by simpa using congrArg Subtype.val hb
   have hcomm : Commute u z := (hZQ z hz u hu).symm
@@ -119,7 +126,7 @@ theorem mem_coordinateG_iff (h : EqualParameterData G t s₀ d d₁ J p f F κ F
       sup_le le_sup_right ((Subgroup.zpowers_le.mpr hL.t_mem).trans le_sup_left)
     exact (J ⊔ (N t).map (C t).subtype).mul_mem (Subgroup.mem_sup_left hjJ) (hle hker)
   · intro hc
-    obtain ⟨j, hj, b, hb, hjb⟩ := exists_mul_of_mem_sup hL.JB_comm hc
+    obtain ⟨j, hj, b, hb, hjb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hL.JB_comm hc
     have hjC : j ∈ C t := hL.J_le hj
     have hbC : b ∈ C t := hL.B_le hb
     have hκb : κ ⟨b, hbC⟩ = 1 := (h.mem_ker_κ_iff ⟨b, hbC⟩).mpr (Subgroup.mem_sup_left hb)
@@ -137,7 +144,7 @@ theorem κ_s₀ (h : EqualParameterData G t s₀ d d₁ J p f F κ F' φ) :
     have h1 := hL.commute_B_of_mem_sup hs hb
     have h2 := hL.s_inv b hb
     rw [h1, mul_inv_cancel_right] at h2
-    exact hb1' (eq_one_of_mul_self_eq_one_of_odd (hL.B_odd b hb)
+    exact hb1' (eq_one_of_odd_of_mul_self (hL.B_odd b hb)
       (by calc b * b = b⁻¹ * b := by rw [← h2]
             _ = 1 := inv_mul_cancel b))
   refine ⟨fun hG => hnot ((h.mem_coordinateG_iff _).mp hG), ?_⟩
@@ -161,7 +168,7 @@ theorem mem_J_of_pow_eq_one (h : EqualParameterData G t s₀ d d₁ J p f F κ F
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp).mp (orderOf_dvd_of_pow_eq_one hxa)
     rw [hk]
     exact h.odd.pow
-  obtain ⟨j, hj, b, hb, rfl⟩ := exists_mul_of_mem_sup hL.JB_comm (hL.odd_mem x hxC hodd)
+  obtain ⟨j, hj, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hL.JB_comm (hL.odd_mem x hxC hodd)
   have hpg : IsPGroup p (Subgroup.zpowers (j * b)) := by
     refine IsPGroup.of_card_dvd_pow (n := a) ?_
     rw [Nat.card_zpowers]
@@ -198,7 +205,7 @@ theorem factorization_card_C (h : EqualParameterData G t s₀ d d₁ J p f F κ 
       exact hp.one_lt.ne' (Nat.dvd_one.mp this)
   rw [h.card_C, show 2 * Nat.card ((N t).map (C t).subtype) * p ^ f * ((p ^ f) ^ 2 - 1) =
     p ^ f * (2 * Nat.card ((N t).map (C t).subtype) * ((p ^ f) ^ 2 - 1)) by ring]
-  exact UnitaryBranch.factorization_prime_pow_mul hp hm
+  exact factorization_pow_mul hp hm
 
 theorem injOn_κ_of_coprime (h : EqualParameterData G t s₀ d d₁ J p f F κ F' φ)
     {X : Subgroup G}
@@ -245,7 +252,7 @@ theorem commute_of_mem_ker (h : EqualParameterData G t s₀ d d₁ J p f F κ F'
     (hz : z ∈ (N t).map (C t).subtype ⊔ Subgroup.zpowers t) {u : G} (hu : u ∈ J) :
     z * u = u * z := by
   have hL := h.localData
-  obtain ⟨b, hb, k, hk, rfl⟩ := exists_mul_of_mem_sup (fun b hb k hk => by
+  obtain ⟨b, hb, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun b hb k hk => by
     rcases hL.zpowers_t_cases k hk with hk1 | hkt
     · rw [hk1, mul_one, one_mul]
     · rw [hkt]; exact Subgroup.mem_centralizer_singleton_iff.mp (hL.B_le hb)) hz
@@ -326,14 +333,14 @@ theorem mem_normalizer_sylow_iff (h : EqualParameterData G t s₀ d d₁ J p f F
   constructor
   · intro hcN
     have hκN : κ c ∈ Subgroup.normalizer (X : Set (Equiv.Perm (Omega F))) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       rintro _ ⟨u, hu, rfl⟩
       refine ⟨c * u * c⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
       exact (Subgroup.mem_normalizer_iff.mp hcN (u : G)).mp hu
     exact fixed_of_mem_normalizer_of_isPGroup hp h.odd h.card_F hXD hXp hX1 hx₀ hκN
   · intro hcx
     have hκN := mem_normalizer_of_fixes hp h.card_F hXD hXp hXcard hx₀ (h.range_κ ▸ ⟨c, rfl⟩) hcx
-    refine mem_normalizer_of_conj_mem fun u hu => ?_
+    refine mem_normalizer_of_forall fun u hu => ?_
     have huC : u ∈ C t := hQC hu
     have hconjX : κ (c * ⟨u, huC⟩ * c⁻¹) ∈ X := by
       rw [map_mul, map_mul, map_inv]

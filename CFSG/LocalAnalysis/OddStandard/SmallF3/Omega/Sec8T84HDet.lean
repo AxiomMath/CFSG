@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFMonoOmega
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Det
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFMonoDef
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -94,12 +95,12 @@ theorem hH2_mul_self (fr : NFrame Q (Fin 6) c) : hH2 fr * hH2 fr = 1 := by
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma t84h_repr_sub (fr : NFrame Q (Fin 6) c) (a b j : Fin 6) :
     fr.b.repr (fr.b a - fr.b b) j = (if a = j then 1 else 0) - (if b = j then 1 else 0) := by
-  simp only [map_sub, Module.Basis.repr_self, Finsupp.sub_apply, Finsupp.single_apply]
+  simp only [map_sub, Module.Basis.repr_self, sub_apply, Finsupp.single_apply, @eq_comm _ j]
 
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma t84h_repr_add (fr : NFrame Q (Fin 6) c) (a b j : Fin 6) :
     fr.b.repr (fr.b a + fr.b b) j = (if a = j then 1 else 0) + (if b = j then 1 else 0) := by
-  simp only [map_add, Module.Basis.repr_self, Finsupp.add_apply, Finsupp.single_apply]
+  simp only [map_add, Module.Basis.repr_self, add_apply, Finsupp.single_apply, @eq_comm _ j]
 
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma t84h_linearIndependent_of_pivot {ι : Type} [Fintype ι]
@@ -110,12 +111,12 @@ private lemma t84h_linearIndependent_of_pivot {ι : Type} [Fintype ι]
   rw [Fintype.linearIndependent_iff]
   intro a ha j
   have h := congrArg (fun x => fr.b.repr x (p j)) ha
-  simp only [map_zero, Finsupp.zero_apply] at h
+  simp only [map_zero, zero_apply] at h
   have hsum : fr.b.repr (∑ i, a i • v i) (p j) = a j := by
     rw [map_sum]
     simp only [map_smul]
-    rw [Finset.sum_apply']
-    simp only [Finsupp.smul_apply, smul_eq_mul]
+    rw [_root_.sum_apply]
+    simp only [smul_apply, smul_eq_mul]
     rw [Finset.sum_eq_single j]
     · rw [hdiag j, mul_one]
     · intro i _ hij
@@ -124,18 +125,6 @@ private lemma t84h_linearIndependent_of_pivot {ι : Type} [Fintype ι]
       exact absurd (Finset.mem_univ j) hj
   rw [hsum] at h
   exact h
-
-private lemma t84h_card_le_finrank {ι : Type} [Fintype ι] {v : ι → V}
-    (hv : LinearIndependent (ZMod 3) v) {W : Submodule (ZMod 3) V} (hW : ∀ i, v i ∈ W) :
-    Fintype.card ι ≤ Module.finrank (ZMod 3) W := by
-  have hle : Submodule.span (ZMod 3) (Set.range v) ≤ W := by
-    rw [Submodule.span_le]
-    rintro _ ⟨i, rfl⟩
-    exact hW i
-  calc Fintype.card ι
-      = Module.finrank (ZMod 3) (Submodule.span (ZMod 3) (Set.range v)) :=
-        (finrank_span_eq_card hv).symm
-    _ ≤ Module.finrank (ZMod 3) W := Submodule.finrank_mono hle
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem hH1_invDim (fr : NFrame Q (Fin 6) c) : invDim (hH1 fr) = 3 := by
@@ -150,7 +139,7 @@ theorem hH2_invDim (fr : NFrame Q (Fin 6) c) : invDim (hH2 fr) = 3 := by
         fr.b ((Equiv.swap 4 5) i) := by
     intro i
     rw [hg, hH2]
-    exact ffMono_basis fr (Equiv.swap 4 5) {1, 3} i
+    exact NFrame.permOrth_mul_signChange_basis fr (Equiv.swap 4 5) {1, 3} i
   have hg0 : (g : V ≃ₗ[ZMod 3] V) (fr.b 0) = fr.b 0 := by
     rw [hgb 0]; simp [Equiv.swap_apply_def]
   have hg1 : (g : V ≃ₗ[ZMod 3] V) (fr.b 1) = -fr.b 1 := by
@@ -192,14 +181,14 @@ theorem hH2_invDim (fr : NFrame Q (Fin 6) c) : invDim (hH2 fr) = 3 := by
     · intro i j hij
       fin_cases i <;> fin_cases j <;> simp_all
   have hoff_le : 3 ≤ Module.finrank (ZMod 3) (commSp g) := by
-    have h := t84h_card_le_finrank hoff_li (W := commSp g) (fun i => by
+    have h := sec4F_card_le_finrank hoff_li (W := commSp g) (fun i => by
       fin_cases i
       · simpa using h1
       · simpa using h3
       · simpa using h45)
     simpa using h
   have hon_le : 3 ≤ Module.finrank (ZMod 3) (fixSp g) := by
-    have h := t84h_card_le_finrank hon_li (W := fixSp g) (fun i => by
+    have h := sec4F_card_le_finrank hon_li (W := fixSp g) (fun i => by
       fin_cases i
       · simpa using h0
       · simpa using h2

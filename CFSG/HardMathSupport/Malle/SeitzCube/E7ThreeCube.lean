@@ -15,8 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Malle.Proving
 open scoped Matrix
 
-theorem symmetrizer_E7 : ∀ i, Tag.E7.symmetrizer i i = 1 := fun i => by simp [Tag.symmetrizer]
-
 section Main
 
 
@@ -51,7 +49,7 @@ theorem twistedCubeE7_three : TwistedCubeE7 fun q p => orderOf ((q : ℕ) : ZMod
     (by decide +kernel) (by decide +kernel) (by decide +kernel) iform_e7Gamma₁₂ iform_e7Gamma₁₃
     iform_e7Gamma₂₃ hw₁ hw₂ hw₃
   have hEfix : E ≤ twistFix .E7 Fr (canonicalRep (coxeterSystem Tag.E7) L w) := fun x hx =>
-    mem_twistFix.2 ⟨torusGroup_le_adjointGroup' (hEt hx).1, (hEt hx).2⟩
+    mem_twistFix.2 ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hEt hx).1, (hEt hx).2⟩
   exact ⟨canonicalRep (coxeterSystem Tag.E7) L w, canonicalRep_mem_adjointGroup _ L w, E, R,
     hEfix, hRt, hEab, hEc, hRne, hRp, fun x hx => hRn x (hEt hx).1 (hEfix hx)⟩
 

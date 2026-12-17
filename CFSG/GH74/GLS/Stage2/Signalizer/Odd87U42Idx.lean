@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSp4Kind
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -42,27 +43,17 @@ theorem exists_threeCycle_of_sylow {Ω : Type} [Fintype Ω] [DecidableEq Ω] (h�
   simpa using this
 
 
-theorem fac3 (a b : ℕ) (hb : ¬ 3 ∣ b) : (3 ^ a * b).factorization 3 = a := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hb0 : b ≠ 0 := fun h => hb (h ▸ dvd_zero 3)
-  rw [Nat.factorization_def _ Nat.prime_three, Nat.multiplicity_mul (pow_ne_zero a (by norm_num)) hb0,
-      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hb, add_zero]
-
-theorem fac3_25920 : (25920 : ℕ).factorization 3 = 4 := by
-  have e : (25920 : ℕ) = 3 ^ 4 * 320 := by norm_num
-  rw [e]; exact fac3 4 320 (by norm_num)
-
 theorem fac3_fact9 : (Nat.factorial 9).factorization 3 = 4 := by
   have e : Nat.factorial 9 = 3 ^ 4 * 4480 := by decide
-  rw [e]; exact fac3 4 4480 (by norm_num)
+  rw [e]; exact factorization_three_pow_mul 4 4480 (by norm_num)
 
 theorem fac3_fact10 : (Nat.factorial 10).factorization 3 = 4 := by
   have e : Nat.factorial 10 = 3 ^ 4 * 44800 := by decide
-  rw [e]; exact fac3 4 44800 (by norm_num)
+  rw [e]; exact factorization_three_pow_mul 4 44800 (by norm_num)
 
 theorem fac3_fact11 : (Nat.factorial 11).factorization 3 = 4 := by
   have e : Nat.factorial 11 = 3 ^ 4 * 492800 := by decide
-  rw [e]; exact fac3 4 492800 (by norm_num)
+  rw [e]; exact factorization_three_pow_mul 4 492800 (by norm_num)
 
 theorem no_small_index_of_card_25920 {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
     (hcard : Nat.card Y = 25920) (M : Subgroup Y) (hM : M ≠ ⊤) : 11 < M.index := by
@@ -121,7 +112,7 @@ theorem no_small_index_of_card_25920 {Y : Type} [Group Y] [Finite Y] [IsSimpleGr
       · exact fac3_fact11
     obtain ⟨P⟩ : Nonempty (Sylow 3 R) := inferInstance
     have hPcard : Nat.card (P : Subgroup R) = 3 ^ 4 := by
-      rw [P.card_eq_multiplicity, hRcard, fac3_25920]
+      rw [P.card_eq_multiplicity, hRcard, factorization_three_25920]
     let P' : Subgroup (Perm Ω) := (P : Subgroup R).map R.subtype
     have hP'card : Nat.card P' = 3 ^ ((Nat.card (Perm Ω)).factorization 3) := by
       rw [Nat.card_perm, hΩ', hv]

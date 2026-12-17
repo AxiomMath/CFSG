@@ -26,13 +26,7 @@ theorem height_labelWt_bounds (a : Label .G2) :
   · obtain ⟨p, hp, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) hγ
     have : ∀ p < 12, -5 ≤ height (τ := .G2) (rt p) ∧ height (τ := .G2) (rt p) ≤ 5 := by
       decide +kernel
-    exact this p (by rw [len_roots] at hp; exact hp)
-
-theorem height_add {τ : Tag} (v w : Fin τ.rank → ℤ) : height (v + w) = height v + height w := by
-  simp [height, Finset.sum_add_distrib]
-
-theorem height_nsmul {τ : Tag} (k : ℕ) (v : Fin τ.rank → ℤ) : height (k • v) = k * height v := by
-  simp [height, ← Finset.mul_sum]
+    exact this p (by rw [LieType.Steinberg.RankTwo.g2CommRoot_length] at hp; exact hp)
 
 theorem posRoot_fix {γ : Fin (Tag.rank .G2) → ℤ} (hγ : IsRoot .G2 γ)
     (hpos : 0 < height γ) (c : K) :
@@ -53,7 +47,7 @@ theorem posRoot_fix {γ : Fin (Tag.rank .G2) → ℤ} (hγ : IsRoot .G2 γ)
     by_contra hne
     obtain ⟨k, hk, hwt⟩ := F.elt_weight_shift ⟨γ, hγ⟩ c a _ (sub_ne_zero.2 hne)
     have h1 := congrArg height hwt
-    rw [height_add, height_nsmul] at h1
+    rw [LieType.Chevalley.height_add, LieType.Chevalley.height_nsmul] at h1
     change height (labelWt .G2 a) = height (τ := .G2) (rt 7) + k * height γ at h1
     rw [ht7] at h1
     have : (1 : ℤ) ≤ k := by exact_mod_cast hk
@@ -62,14 +56,14 @@ theorem posRoot_fix {γ : Fin (Tag.rank .G2) → ℤ} (hγ : IsRoot .G2 γ)
     rw [e, coordAt_eq h10, coordAt_eq h10]
     induction x using Finsupp.induction_linear with
     | zero => simp
-    | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply]
+    | add x y hx hy => rw [map_add, add_apply, hx, hy, add_apply]
     | single b r =>
-      rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, Finsupp.smul_apply]
+      rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_apply]
       congr 1
       by_contra hne
       obtain ⟨k, hk, hwt⟩ := F.elt_weight_shift ⟨γ, hγ⟩ c _ b (sub_ne_zero.2 hne)
       have h1 := congrArg height hwt
-      rw [height_add, height_nsmul] at h1
+      rw [LieType.Chevalley.height_add, LieType.Chevalley.height_nsmul] at h1
       change height (τ := .G2) (rt 10) = height (labelWt .G2 b) + k * height γ at h1
       rw [ht10] at h1
       have : (1 : ℤ) ≤ k := by exact_mod_cast hk
@@ -154,7 +148,7 @@ theorem posRoot_mem_omega7 {γ : Fin (Tag.rank .G2) → ℤ} (hγ : IsRoot .G2 �
     simpa using h2 x
   · intro c'
     obtain ⟨p, hp, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) hγ
-    have hp12 : p < 12 := by rwa [len_roots] at hp
+    have hp12 : p < 12 := by rwa [LieType.Steinberg.RankTwo.g2CommRoot_length] at hp
     have hpmem : p ∈ ({0, 1, 3, 4, 7, 8} : Finset ℕ) := ht_pos_aux p hp12 hpos
     have hc := commute_Xp_pos7 (K := K) hpmem
     have hx : xPar (rootOperatorFamily .G2) (rt p) c ∈ Xp K p :=

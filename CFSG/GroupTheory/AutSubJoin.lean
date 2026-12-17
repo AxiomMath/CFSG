@@ -28,7 +28,7 @@ theorem autSub_finset_sup {U : Subgroup W} {Y : Subgroup (MulAut W)}
   | insert H s hH ih =>
     intro hle hst
     rw [Finset.sup_insert, Finset.sup_insert,
-      CFSG.CGT.PushingUpLit.BHS.autSub_sup ((hle H (Finset.mem_insert_self H s)).trans hst)
+      SmithD37.autSub_sup_b ((hle H (Finset.mem_insert_self H s)).trans hst)
         ((Finset.sup_le fun K hK => hle K (Finset.mem_insert_of_mem hK)).trans hst)]
     rw [ih (fun K hK => hle K (Finset.mem_insert_of_mem hK)) hst]
 

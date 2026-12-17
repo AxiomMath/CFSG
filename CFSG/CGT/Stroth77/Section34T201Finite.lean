@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Stroth77.Section34T201Mats
 public import CFSG.CGT.Stroth77.Section34T201Natural
 import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -231,12 +232,10 @@ private theorem omega_eq (q : ℕ) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [omegaMat, Type200.k, Matrix.diagonal]
 
-private theorem two_zmod : (2 : ZMod 2) = 0 := rfl
-
 private theorem red_omega (q : ℕ) : red (omegaMat (Type200.k (q + 2))) = 0 := by
   rw [omega_eq]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [red_apply, pow_succ, two_zmod]
+  fin_cases i <;> fin_cases j <;> simp [red_apply, pow_succ, CFSG.two_eq_zero_zmod2]
 
 private theorem uvM_omega (q : ℕ) :
     Type200.uvM * omegaMat (Type200.k (q + 2)) =
@@ -319,25 +318,25 @@ private theorem red_ρo : red !![1, 0, -4; 0, 0, -1; 0, 1, -1] = Oρ := by decid
 private theorem red_uvM201 (q : ℕ) : red (Type201.uvM (q + 2)) = Fuv := by
   rw [uvM201_eq]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [red_apply, Fuv, pow_succ, two_zmod] <;> decide
+  fin_cases i <;> fin_cases j <;> simp [red_apply, Fuv, pow_succ, CFSG.two_eq_zero_zmod2] <;> decide
 
 private theorem red_tM201 (q : ℕ) : red (Type201.tM (q + 2)) = Ft := by
   rw [tM201_eq]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [red_apply, Ft, pow_succ, two_zmod]
+  fin_cases i <;> fin_cases j <;> simp [red_apply, Ft, pow_succ, CFSG.two_eq_zero_zmod2]
   decide
 
 private theorem red_uvo201 (q : ℕ) :
     red !![-3, 4, 4; -1, 1, 4 * (2 ^ (q + 2)) ^ 2 + 6 * 2 ^ (q + 2) + 2;
       -1, 2 * 2 ^ (q + 2) + 2, 1] = Ouv := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [red_apply, Ouv, pow_succ, two_zmod] <;> decide
+  fin_cases i <;> fin_cases j <;> simp [red_apply, Ouv, pow_succ, CFSG.two_eq_zero_zmod2] <;> decide
 
 private theorem red_to201 (q : ℕ) :
     red !![1, 0, -8 * 2 ^ (q + 2) - 4; 1, 2 * 2 ^ (q + 2) - 1, -2 * 2 ^ (q + 2) - 2;
       0, 0, -2 * 2 ^ (q + 2) - 1] = Ot := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [red_apply, Ot, pow_succ, two_zmod]
+  fin_cases i <;> fin_cases j <;> simp [red_apply, Ot, pow_succ, CFSG.two_eq_zero_zmod2]
   decide
 
 private abbrev CondB (ε : Matrix (Fin 3) (Fin 3) (ZMod 2)) : Prop :=

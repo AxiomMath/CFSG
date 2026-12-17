@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section14Defs
 public import CFSG.GH74.Uniqueness.Section5Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,7 +44,7 @@ theorem weak149_reduction {M V S : Subgroup X} {u : X}
   have hCM : C ≤ M := fun h hh => ((hC h).1 hh).1
   have hconj : S ≤ conjugate C g := by
     intro x hx
-    rw [mem_conjugate_iff, hC]
+    rw [Bender.mem_conjugate_iff_mul_inv, hC]
     refine ⟨M.mul_mem (M.mul_mem hgM (hS.le hx)) (M.inv_mem hgM), ?_⟩
     have e : g * x * g⁻¹ * (g * u * g⁻¹) * (g * x * g⁻¹)⁻¹ * (g * u * g⁻¹)⁻¹ =
         g * (x * u * x⁻¹ * u⁻¹) * g⁻¹ := by group
@@ -84,18 +85,6 @@ theorem weak149_exists_action {N S V : Subgroup X} [(V.subgroupOf S).Normal]
         (s : X)⁻¹ * ((n : X) * s * (n : X)⁻¹ * (s : X)⁻¹)⁻¹ * (s : X)⁻¹⁻¹ := by group
     rw [e]
     exact h1
-
-omit [Finite X] in
-theorem weak149_eq_one_of_mem {S K : Subgroup X} (hS : IsPGroup 2 S) (hK : Odd (Nat.card K))
-    {k : X} (hkK : k ∈ K) (hkS : k ∈ S) : k = 1 := by
-  obtain ⟨m, hm⟩ := IsPGroup.iff_orderOf.1 hS ⟨k, hkS⟩
-  have h1 : orderOf k = 2 ^ m := by simpa using hm
-  have h2 : orderOf k ∣ Nat.card K := by simpa using orderOf_dvd_natCard (⟨k, hkK⟩ : K)
-  rcases Nat.eq_zero_or_pos m with rfl | hm0
-  · simpa using h1
-  · exfalso
-    have : 2 ∣ Nat.card K := (dvd_pow_self 2 hm0.ne').trans (h1 ▸ h2)
-    exact (Nat.not_even_iff_odd.2 hK) (even_iff_two_dvd.2 this)
 
 theorem weak149_core {M V S K : Subgroup X} {u : X} {n : ℕ} (hF : Frob149Stmt)
     (hVn : ∀ g ∈ M, ∀ v ∈ V, g * v * g⁻¹ ∈ V) (hVS : V ≤ S)
@@ -183,7 +172,7 @@ theorem weak149_core {M V S K : Subgroup X} {u : X} {n : ℕ} (hF : Frob149Stmt)
     rw [injective_iff_map_eq_one]
     intro k hk
     rw [hφ, QuotientGroup.eq_one_iff, mem_subgroupOf] at hk
-    exact Subtype.ext (weak149_eq_one_of_mem hS.isPGroup hKodd k.2 hk)
+    exact Subtype.ext (uc22pws_eq_one_of_mem_inf hS.isPGroup hKodd k.2 hk)
   have hK'card : Nat.card φ.range = 2 ^ n - 1 := by
     rw [← hKcard]
     exact (Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv).symm

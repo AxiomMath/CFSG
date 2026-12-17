@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.B2Thompson
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Background.D2Params
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -152,7 +154,7 @@ theorem autI_eq_map_convHom {K A : Subgroup G} (hA : A ≤ Subgroup.normalizer (
 
 theorem card_autI_eq {A : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : Set G)) :
     Nat.card (autI hV A) = (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A :=
-  card_autOn_eq_relIndex hA
+  AutOn.card_autOn_eq_relIndex hA
 
 theorem card_autI_mul_card_inf {A : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : Set G)) :
     Nat.card (autI hV A) * Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set G)) = Nat.card A := by
@@ -364,70 +366,9 @@ section Commuting
 
 variable {A B : Subgroup G}
 
-private theorem comm_of_mem_closure {S : Set G} (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) {x y : G}
-    (hx : x ∈ Subgroup.closure S) (hy : y ∈ Subgroup.closure S) : x * y = y * x := by
-  have h1 : ∀ z ∈ Subgroup.closure S, ∀ b ∈ S, z * b = b * z := by
-    intro z hz b hb
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer {b} := by
-      rw [Subgroup.closure_le]
-      intro a ha
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff] at hh
-      subst hh
-      exact (hS a ha h hb).symm
-    exact ((Subgroup.mem_centralizer_iff.mp (hle hz)) b rfl).symm
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer {y} := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    exact h1 h hy a ha
-  exact ((Subgroup.mem_centralizer_iff.mp (hle hx)) y rfl).symm
-
-private theorem pow_two_eq_one_of_mem_closure {S : Set G}
-    (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) (h2 : ∀ a ∈ S, a ^ 2 = 1) {x : G}
-    (hx : x ∈ Subgroup.closure S) : x ^ 2 = 1 := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact h2 x hx
-  | one => exact one_pow 2
-  | mul x y hx hy ihx ihy =>
-    rw [Commute.mul_pow (comm_of_mem_closure hS hx hy) 2, ihx, ihy, mul_one]
-  | inv x hx ih => rw [inv_pow, ih, inv_one]
-
-theorem isElemAbelian_closure {S : Set G} (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
-    (h2 : ∀ a ∈ S, a ^ 2 = 1) : IsElemAbelian 2 (Subgroup.closure S) :=
-  ⟨⟨⟨fun x y => Subtype.ext (comm_of_mem_closure hS x.2 y.2)⟩⟩,
-    fun _ hx => pow_two_eq_one_of_mem_closure hS h2 hx⟩
-
 theorem isElemAbelian_sup_of_commute (hA : IsElemAbelian 2 A) (hB : IsElemAbelian 2 B)
     (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsElemAbelian 2 (A ⊔ B) :=
   CFSG.Open.IsElemAbelian.sup_of_commute hA hB h
-
-theorem relIndex_sup_eq_of_le_normalizer' {D T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (D : Set G)) : D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
-
-theorem card_sup_mul_card_inf_of_commute (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have hBN : B ≤ Subgroup.normalizer (A : Set G) := by
-    refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    intro b hb
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    exact h a ha b hb
-  have h1 := relIndex_sup_eq_of_le_normalizer' hBN
-  have h2 := Subgroup.relIndex_mul_card A (B ⊔ A)
-  have h3 := Subgroup.relIndex_mul_card A B
-  have h4 : A ⊓ (B ⊔ A) = A := inf_of_le_left le_sup_right
-  rw [h4, h1] at h2
-  rw [sup_comm] at h2
-  rw [← h2, ← h3, inf_comm]
-  ring
 
 end Commuting
 
@@ -450,29 +391,6 @@ theorem normalizer_le_normalizer_centralizer (S : Subgroup G) :
   refine ⟨fun hc => key g hg c hc, fun hc => ?_⟩
   simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hc
 
-theorem le_normalizer_inf {S A B : Subgroup G}
-    (hA : S ≤ Subgroup.normalizer (A : Set G)) (hB : S ≤ Subgroup.normalizer (B : Set G)) :
-    S ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp (hA hg) x,
-    Subgroup.mem_normalizer_iff.mp (hB hg) x]
-
-theorem le_normalizer_centralizer {S V : Subgroup G}
-    (h : S ≤ Subgroup.normalizer (V : Set G)) :
-    S ≤ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
-  h.trans (normalizer_le_normalizer_centralizer V)
-
-theorem isPGroup_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) : IsPGroup 2 E :=
-  CFSG.Open.IsElemAbelian.isPGroup hE
-
-theorem isElemAbelian_comm {E : Subgroup G} (hE : IsElemAbelian 2 E) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-theorem isElemAbelian_mono {E F : Subgroup G} (hFE : F ≤ E) (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
 theorem eq_sup_of_forall_exists_mul {H N C : Subgroup G} (hN : N ≤ H) (hC : C ≤ H)
     (h : ∀ x ∈ H, ∃ n ∈ N, ∃ c ∈ C, x = n * c) : H = N ⊔ C := by
   refine le_antisymm (fun x hx => ?_) (sup_le hN hC)
@@ -491,21 +409,272 @@ theorem mem_normalizer_iff_cjSub_eq {g : G} {K : Subgroup G} :
     intro x
     rw [← mem_cjSub, h]
 
-theorem le_normalizer_sup {S A B : Subgroup G} (hA : S ≤ Subgroup.normalizer (A : Set G))
-    (hB : S ≤ Subgroup.normalizer (B : Set G)) : S ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro g hg
-  have hA' := mem_normalizer_iff_cjSub_eq.1 (hA hg)
-  have hB' := mem_normalizer_iff_cjSub_eq.1 (hB hg)
-  rw [mem_normalizer_iff_cjSub_eq]
-  have h : cjSub g (A ⊔ B) = cjSub g A ⊔ cjSub g B := Subgroup.map_sup _ _ _
-  rw [h, hA', hB']
-
-theorem le_centralizer_self {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    V ≤ Subgroup.centralizer (V : Set G) := fun x hx =>
-  Subgroup.mem_centralizer_iff.mpr fun v hv => by
-    have := hV.1
-    exact setLike_mul_comm hv hx
-
 end B2F
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.E5
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.S152S.mem_normalizer_of_cjSub_eq_self {g : G} {X : Subgroup G} (h : cjSub g X = X) :
+    g ∈ Subgroup.normalizer (X : Set G) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  constructor
+  · intro hx
+    have h1 : g * x * g⁻¹ ∈ cjSub g X := by rw [mem_cjSub]; simpa [mul_assoc] using hx
+    rwa [h] at h1
+  · intro hx
+    rw [← h, mem_cjSub] at hx
+    simpa [mul_assoc] using hx
+
+end CFSG.Quasithin.E5
+
+namespace CFSG.Quasithin.C124
+open CFSG.Open
+open CFSG.LieType.BorelTits
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_pCoreOf_of_reduced {X V : Subgroup G} (hred : IsTwoReducedIn X V) :
+    V ≤ pCoreOf 2 X :=
+  le_pCoreOf_of_le_normalizer 2 hred.1 hred.2.1 (G92.isPGroup_two_of_elem hred.2.2.1)
+
+end CFSG.Quasithin.C124
+
+namespace CFSG.Quasithin.C126.A5
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.C124.L2.autI_le_normalizer_of_le_normalizer {H K V : Subgroup G} (hV : IsElemAbelian 2 V)
+    (hK : H ≤ Subgroup.normalizer (K : Set G)) :
+    autI hV H ≤ Subgroup.normalizer (autI hV K : Set (MulAut (IntMod V hV))) := by
+  intro φ hφ
+  obtain ⟨g, hgH, rfl⟩ := (mem_autI hV).1 hφ
+  refine Subgroup.mem_normalizer_fintype fun n hn => ?_
+  obtain ⟨k, hkK, rfl⟩ := (mem_autI hV).1 hn
+  refine (mem_autI hV).2 ⟨g * k * g⁻¹, ?_, by simp [map_mul, map_inv]⟩
+  have := (Subgroup.mem_normalizer_iff.1 (hK hgH) (k : G)).1 hkK
+  simpa using this
+
+end CFSG.Quasithin.C126.A5
+
+namespace CFSG.Quasithin.H13.KG4413
+open CFSG.Quasithin
+open scoped Pointwise
+variable {Γ : Type} [Group Γ] [Finite Γ]
+
+omit [Finite Γ] in
+public theorem _root_.CFSG.Quasithin.H13.U3.GC137.cjSub_one_gc (K : Subgroup Γ) : cjSub 1 K = K := by
+  ext x
+  rw [mem_cjSub]
+  simp
+
+end CFSG.Quasithin.H13.KG4413
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecB
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem autI_zpowers {V : Subgroup G} (hV : IsElemAbelian 2 V) {a : G}
+    (ha : a ∈ Subgroup.normalizer (V : Set G)) :
+    autI hV (Subgroup.zpowers a) = Subgroup.zpowers (convI hV ⟨a, ha⟩) := by
+  ext φ
+  rw [mem_autI hV, Subgroup.mem_zpowers_iff]
+  constructor
+  · rintro ⟨g, hg, rfl⟩
+    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hg
+    refine ⟨k, ?_⟩
+    rw [← map_zpow]
+    congr 1
+    exact Subtype.ext (by simpa using hk)
+  · rintro ⟨k, rfl⟩
+    exact ⟨⟨a, ha⟩ ^ k, Subgroup.mem_zpowers_iff.mpr ⟨k, by simp⟩, map_zpow _ _ _⟩
+
+end CFSG.Quasithin.Vol2.Ch11.SecB
+
+namespace CFSG.Quasithin.C126.Nat
+open CFSG.Open
+open CFSG.Quasithin
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G] [Finite G] {V : Subgroup G} (hV : IsElemAbelian 2 V)
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.H13.autI_commutator_ch615 {A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : Set G))
+    (hB : B ≤ Subgroup.normalizer (V : Set G)) :
+    autI hV ⁅A, B⁆ = ⁅autI hV A, autI hV B⁆ := by
+  have hAB : ⁅A, B⁆ ≤ Subgroup.normalizer (V : Set G) :=
+    Subgroup.commutator_le.2 fun a ha b hb => by
+      rw [commutatorElement_def]
+      exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hA ha) (hB hb))
+        (Subgroup.inv_mem _ (hA ha))) (Subgroup.inv_mem _ (hB hb))
+  unfold autI
+  rw [← Subgroup.map_commutator]
+  congr 1
+  apply Subgroup.map_injective (Subgroup.normalizer (V : Set G)).subtype_injective
+  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
+    Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hAB]
+
+end CFSG.Quasithin.C126.Nat
+
+namespace CFSG.Quasithin.S152N
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem cjSub_commutator (g : G) (X Y : Subgroup G) :
+    cjSub g ⁅X, Y⁆ = ⁅cjSub g X, cjSub g Y⁆ :=
+  Subgroup.map_commutator _ _ _
+
+end CFSG.Quasithin.S152N
+
+namespace CFSG.Quasithin.H13.U3
+open Subgroup
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem cjSub_eq_self {V : Subgroup G} {n : G} (hn : n ∈ normalizer (V : Set G)) :
+    cjSub n V = V :=
+  B2F.mem_normalizer_iff_cjSub_eq.1 hn
+
+end CFSG.Quasithin.H13.U3
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecF.C10P4F
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.H13.U3.GC137.autI_le_normalizer_autI_gc {V A B : Subgroup G} (hel : IsElemAbelian 2 V)
+    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
+    autI hel A ≤ Subgroup.normalizer (autI hel B : Set (MulAut (IntMod V hel))) := by
+  have key : ∀ g : Subgroup.normalizer (V : Set G), (g : G) ∈ A →
+      ∀ ψ ∈ autI hel B, convI hel g * ψ * (convI hel g)⁻¹ ∈ autI hel B := by
+    intro g hgA ψ hψ
+    obtain ⟨h, hhB, rfl⟩ := (mem_autI hel).1 hψ
+    rw [← map_inv, ← map_mul, ← map_mul]
+    refine convI_mem_autI hel ?_ _
+    exact (Subgroup.mem_normalizer_iff.mp (hAB hgA) h).mp hhB
+  intro φ hφ
+  obtain ⟨g, hgA, rfl⟩ := (mem_autI hel).1 hφ
+  rw [Subgroup.mem_normalizer_iff]
+  intro ψ
+  refine ⟨key g hgA ψ, fun h => ?_⟩
+  have := key g⁻¹ (A.inv_mem hgA) _ h
+  rwa [map_inv, inv_inv, ← mul_assoc, ← mul_assoc, inv_mul_cancel, one_mul, mul_assoc,
+    inv_mul_cancel, mul_one] at this
+
+end CFSG.Quasithin.Vol2.Ch10.SecF.C10P4F
+
+namespace CFSG.Quasithin.H13.C23
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_normalizer_centerOf {Q : Subgroup G} {x : G}
+    (hx : x ∈ Subgroup.normalizer (Q : Set G)) :
+    x ∈ Subgroup.normalizer (centerOf Q : Set G) :=
+  mem_normalizer_inf_of_mem hx (B2F.normalizer_le_normalizer_centralizer Q hx)
+
+end CFSG.Quasithin.H13.C23
+
+namespace CFSG.Quasithin.E6
+open CFSG.Open
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {V : Subgroup G} (hV : IsElemAbelian 2 V)
+
+omit [Finite G] in
+public theorem card_autI {K : Subgroup G} (hK : K ≤ Subgroup.normalizer (V : Set G)) :
+    Nat.card ↥(autI hV K) = (K ⊓ Subgroup.centralizer (V : Set G)).relIndex K := by
+  rw [autI_eq_autOn]
+  exact AutOn.card_autOn_eq_relIndex hK
+
+end CFSG.Quasithin.E6
+
+namespace CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
+open CFSG.Quasithin
+open CFSG.Open
+
+public theorem isPGroup_autI {G : Type} [Group G] {V : Subgroup G} (hV : IsElemAbelian 2 V)
+    {K : Subgroup G} (hK : IsPGroup 2 K) : IsPGroup 2 (autI hV K) := by
+  unfold autI
+  refine IsPGroup.map ?_ _
+  exact hK.comap_of_injective (Subgroup.normalizer (V : Set G)).subtype
+    (Subgroup.normalizer (V : Set G)).subtype_injective
+
+end CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
+
+namespace CFSG.Quasithin.F6.GoldAmLab7
+variable {D : Type*} [Group D] [Finite D]
+
+omit [Finite D] in
+public theorem mem_normalizer_of_cjSub_eq {g : D} {X : Subgroup D} (h : cjSub g X = X) :
+    g ∈ Subgroup.normalizer (X : Set D) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  constructor
+  · intro hx
+    have : g * x * g⁻¹ ∈ cjSub g X := by
+      rw [mem_cjSub]
+      simpa [mul_assoc] using hx
+    rwa [h] at this
+  · intro hx
+    rw [← h, mem_cjSub] at hx
+    simpa [mul_assoc] using hx
+
+end CFSG.Quasithin.F6.GoldAmLab7
+
+namespace CFSG.Quasithin.C1Pack
+open CFSG.Open
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pCoreOf_autI_eq_bot {X V : Subgroup G} (hV : IsElemAbelian 2 V) (hred : IsTwoReducedIn X V) :
+    pCoreOf 2 (autI hV X) = ⊥ := by
+  have hXN : X ≤ Subgroup.normalizer (V : Set G) := hred.2.1
+  have hQX : pCoreOf 2 (autI hV X) ≤ autI hV X := CFSG.LieType.BorelTits.pCoreOf_le 2 _
+  have hDX : preI hV X hXN (pCoreOf 2 (autI hV X)) ≤ X := preI_le hV
+  have key : ∀ x ∈ X, ∀ d ∈ preI hV X hXN (pCoreOf 2 (autI hV X)),
+      x * d * x⁻¹ ∈ preI hV X hXN (pCoreOf 2 (autI hV X)) := by
+    intro x hx d hd
+    obtain ⟨hdX, hdQ⟩ := (mem_preI hV).1 hd
+    refine (mem_preI hV).2 ⟨X.mul_mem (X.mul_mem hx hdX) (X.inv_mem hx), ?_⟩
+    have hx' : convHom hV X hXN ⟨x, hx⟩ ∈ autI hV X := convI_mem_autI hV hx (hXN hx)
+    have hnorm := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (autI hV X) hx'
+    have h1 := (Subgroup.mem_normalizer_iff.1 hnorm _).1 hdQ
+    have e : convHom hV X hXN ⟨x * d * x⁻¹, X.mul_mem (X.mul_mem hx hdX) (X.inv_mem hx)⟩ =
+        convHom hV X hXN ⟨x, hx⟩ * convHom hV X hXN ⟨d, hdX⟩ * (convHom hV X hXN ⟨x, hx⟩)⁻¹ := by
+      rw [← map_inv, ← map_mul, ← map_mul]
+      rfl
+    rw [e]
+    exact h1
+  have hDn : X ≤ Subgroup.normalizer (preI hV X hXN (pCoreOf 2 (autI hV X)) : Set G) := by
+    intro x hx
+    rw [Subgroup.mem_normalizer_iff]
+    intro y
+    refine ⟨fun hy => key x hx y hy, fun hy => ?_⟩
+    have := key x⁻¹ (X.inv_mem hx) _ hy
+    simpa [mul_assoc] using this
+  have h2 : ∀ d ∈ preI hV X hXN (pCoreOf 2 (autI hV X)),
+      ∃ k : ℕ, d ^ 2 ^ k ∈ Subgroup.centralizer (V : Set G) := by
+    intro d hd
+    obtain ⟨hdX, hdQ⟩ := (mem_preI hV).1 hd
+    obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (autI hV X)
+      ⟨convHom hV X hXN ⟨d, hdX⟩, hdQ⟩
+    refine ⟨k, ?_⟩
+    have h1 : (convHom hV X hXN ⟨d, hdX⟩) ^ 2 ^ k = 1 := congrArg Subtype.val hk
+    rw [← map_pow] at h1
+    exact (convI_eq_one_iff hV ⟨d ^ 2 ^ k, hXN (X.pow_mem hdX _)⟩).1 h1
+  have hDC := hred.2.2.2 _ hDX hDn h2
+  have h3 : autI hV (preI hV X hXN (pCoreOf 2 (autI hV X))) = pCoreOf 2 (autI hV X) :=
+    autI_preI hV hQX
+  rw [← h3]
+  exact autI_eq_bot_of_le_centralizer hV hDC
+
+end CFSG.Quasithin.C1Pack

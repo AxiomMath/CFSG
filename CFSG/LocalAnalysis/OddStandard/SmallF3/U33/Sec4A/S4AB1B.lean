@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AB1A
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,56 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
-
-omit [Finite G] in
-theorem pt_eq_one_or_sq_of_mem_zpowers {w x : G} (hw : orderOf w = 4) (hx : x ∈ zpowers w)
-    (hxx : x * x = 1) : x = 1 ∨ x = w ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h1 : w ^ (k + k) = 1 := by
-    rw [zpow_add]
-    exact hxx
-  have h2 : (4 : ℤ) ∣ k + k := by
-    have := (orderOf_dvd_iff_zpow_eq_one (x := w) (i := k + k)).mpr h1
-    rwa [hw] at this
-  obtain ⟨m, hm⟩ : ∃ m : ℤ, k = 2 * m := ⟨(k + k) / 4, by omega⟩
-  have hs : (w ^ 2) ^ 2 = 1 := by
-    rw [← pow_mul]
-    have := pow_orderOf_eq_one w
-    rwa [hw] at this
-  have hsm : (w ^ 2) ^ m = (w ^ 2) ^ (m % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv m 2]
-    rw [zpow_add, zpow_mul]
-    have h3 : (w ^ 2) ^ (2 : ℤ) = 1 := by
-      rw [zpow_two, ← pow_two]
-      exact hs
-    rw [h3, one_zpow, mul_one]
-  have hwk : w ^ k = (w ^ 2) ^ m := by
-    rw [hm, zpow_mul]
-    simp
-  rw [hwk, hsm]
-  rcases Int.emod_two_eq_zero_or_one m with h0 | h0
-  · left
-    rw [h0]
-    simp
-  · right
-    rw [h0]
-    simp
-
-omit [Finite G] in
-theorem pt_commutator_mul {p₁ p₂ u₁ u₂ : G} (h₁₁ : Commute p₁ u₁) (h₁₂ : Commute p₁ u₂)
-    (h₂₁ : Commute p₂ u₁) (h₂₂ : Commute p₂ u₂) (h₁₂' : Commute p₁ p₂) :
-    ⁅p₁ * u₁, p₂ * u₂⁆ = ⁅u₁, u₂⁆ := by
-  have hc : Commute p₁ (p₂ * u₂) := h₁₂'.mul_right h₁₂
-  have hcomm1 : Commute p₁ ⁅u₁, p₂ * u₂⁆ := by
-    rw [commutatorElement_def]
-    exact ((h₁₁.mul_right hc).mul_right h₁₁.inv_right).mul_right hc.inv_right
-  rw [commutatorElement_mul_left_eq_conj_mul, hc.commutator_eq, mul_one, hcomm1.eq,
-    mul_inv_cancel_right]
-  have hcomm2 : Commute p₂ ⁅u₁, u₂⁆ := by
-    rw [commutatorElement_def]
-    exact ((h₂₁.mul_right h₂₂).mul_right h₂₁.inv_right).mul_right h₂₂.inv_right
-  rw [commutatorElement_mul_right_eq_mul_conj, h₂₁.symm.commutator_eq, one_mul, hcomm2.eq,
-    mul_inv_cancel_right]
 
 theorem pt_center (h : Ctx0 t L S x₁ x₂ lam rho) :
     (twoCore t ⊔ wreathGrp x₁ x₂ lam) ⊓
@@ -222,7 +174,7 @@ theorem pt_invol (h : Ctx0 t L S x₁ x₂ lam rho) :
     rw [hp1, one_mul]
     exact hu
   · right
-    rw [hp1, ← mul_assoc, t_mul_self h.hyp, one_mul]
+    rw [hp1, ← mul_assoc, S4B.p12a_hyp_t_sq h.hyp, one_mul]
     exact hu
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4A

@@ -2,7 +2,10 @@ module
 
 public import CFSG.Blueprint.NativeSporadic
 public import CFSG.Sporadic.Mathieu.Simple
-public import CFSG.Sporadic.Mathieu.M24Cert
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Sporadic.Mathieu
+public import Certificates.Data.CFSGNative.Mathieu.M24
+public meta import Certificates.Data.CFSGNative.Mathieu.M24
 
 public section
 
@@ -37,7 +40,7 @@ theorem rep_m24b : Rep 24 m24Data.tB m24b := by
   decide
 
 theorem m24_hyp : Hyp NativeSporadic.M24 m24Data m24a m24b :=
-  ⟨by norm_num, closure_pair_eq_top m24_eq _ _, rep_m24a, rep_m24b, m24_check⟩
+  ⟨by norm_num, closure_pair_top m24_eq _ _, rep_m24a, rep_m24b, CertificateChecks.KernelSpor.Mathieu.m24⟩
 
 theorem card_M24 : Nat.card NativeSporadic.M24 = 244823040 := by
   rw [card_eq m24_hyp]
@@ -52,3 +55,30 @@ theorem fam_m24_simplicity :
   exact ⟨inferInstance, h.toNontrivial, h⟩
 
 end CFSG.Sporadic.Mathieu
+
+end
+
+namespace CFSG.Monster.Schur
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Mathieu
+open CFSG.Sporadic.Mathieu.Native
+
+public theorem rep_a_inv : CFSG.Sporadic.Th.Rep 24 m24Data.tA (m24a⁻¹) := by
+  unfold CFSG.Sporadic.Th.Rep
+  decide
+
+end CFSG.Monster.Schur
+
+namespace CFSG.RankThree.PartTwo.Sec21.Hering214
+open CFSG.Blueprint
+open scoped commutatorElement
+
+public theorem factorization_three_card_m24 :
+    (Nat.card NativeSporadic.M24).factorization 3 = 3 := by
+  rw [CFSG.Sporadic.Mathieu.card_M24,
+    show (244823040 : ℕ) = 3 ^ 3 * 9067520 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+
+end CFSG.RankThree.PartTwo.Sec21.Hering214

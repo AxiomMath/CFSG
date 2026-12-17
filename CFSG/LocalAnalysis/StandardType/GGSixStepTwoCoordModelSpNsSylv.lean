@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSpNsFrame
+import CFSG.Mathlib.RingTheory.ZMod.Torsion
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -19,7 +21,7 @@ theorem galExp_le_galSigns (hζ : AdjoinRoot.root g ^ p = 1)
     (hprim : IsPrimitiveRoot (AdjoinRoot.root g) p) :
     CoordSL.galExp g hζ ≤ galSigns p (Nat.card K) := by
   rintro u ⟨σ, hσ⟩
-  have : Finite (AdjoinRoot g) := CoordSL.finite_adjoinRoot
+  have : Finite (AdjoinRoot g) := AGLEmbedding.ToralCensus.finite_adjoinRoot
   obtain ⟨ℓ, hℓ⟩ := CharP.exists K
   have hℓp : ℓ.Prime := (CharP.char_is_prime_or_zero K ℓ).resolve_right
     (CharP.char_ne_zero_of_finite K ℓ)
@@ -48,14 +50,6 @@ theorem galExp_le_galSigns (hζ : AdjoinRoot.root g ^ p = 1)
       Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, h3])
     rw [hu]
     exact (galSigns p (Nat.card K)).pow_mem hv i
-
-omit [Finite K] in
-theorem root_pow_val_ne_one (hprim : IsPrimitiveRoot (AdjoinRoot.root g) p) {a : ZMod p}
-    (ha : a ≠ 0) : AdjoinRoot.root g ^ a.val ≠ 1 := by
-  intro h
-  apply ha
-  have h1 := (hprim.pow_eq_one_iff_dvd _).mp h
-  rw [← ZMod.natCast_zmod_val a, (ZMod.natCast_eq_zero_iff _ _).mpr h1]
 
 omit [Finite K] in
 theorem sd_sylvester [Finite K] (hζ : AdjoinRoot.root g ^ p = 1)
@@ -123,11 +117,11 @@ theorem block_sylvester (hbt : NsBlockType g p D c) (hζ : AdjoinRoot.root g ^ p
       apply e.injective
       rw [LinearEquiv.apply_symm_apply, sd_e_pow he, LinearEquiv.apply_symm_apply]
     have h0' : f' = 0 := sd_sylvester hζ hprim hab h0 fun y => by
-      simp only [hf', LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [hf', LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [hsymm, hf, sd_e_pow he]
     refine LinearMap.ext fun x => ?_
     have h1 := LinearMap.congr_fun h0' (e x)
-    simp only [hf', LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [hf', LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearMap.zero_apply, LinearEquiv.map_eq_zero_iff] at h1
     rw [h1, LinearMap.zero_apply]
   · set m1 : ZMod p := ((-1 : (ZMod p)ˣ) : ZMod p) with hm1
@@ -145,7 +139,7 @@ theorem block_sylvester (hbt : NsBlockType g p D c) (hζ : AdjoinRoot.root g ^ p
         f' (AdjoinRoot.root g ^ b.val * x, (AdjoinRoot.root g ^ (p - 1)) ^ b.val * y) =
           (AdjoinRoot.root g ^ a.val * (f' (x, y)).1,
           (AdjoinRoot.root g ^ (p - 1)) ^ a.val * (f' (x, y)).2) := fun x y => by
-      simp only [hf', LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [hf', LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [hsymm, hf, pr_e_pow he]
     have h₁₁ : (LinearMap.fst K _ _ ∘ₗ f' ∘ₗ LinearMap.inl K _ (AdjoinRoot g)) = 0 :=
       sd_sylvester hζ hprim hab h0 fun x => by
@@ -191,7 +185,7 @@ theorem block_sylvester (hbt : NsBlockType g p D c) (hζ : AdjoinRoot.root g ^ p
         (by rw [Prod.snd_add, e₂₁, e₂₂, add_zero]; rfl)
     refine LinearMap.ext fun x => ?_
     have h1 := LinearMap.congr_fun hzero (e x)
-    simp only [hf', LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [hf', LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearMap.zero_apply, LinearEquiv.map_eq_zero_iff] at h1
     rw [h1, LinearMap.zero_apply]
 

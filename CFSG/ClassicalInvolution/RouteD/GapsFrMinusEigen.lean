@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.RouteD.GapsFrBEigen
 public import CFSG.ClassicalInvolution.RouteD.GapsFrSpin
 public import CFSG.ClassicalInvolution.RouteD.GapsFrLie
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.ClassicalInvolution.RouteD.GapsFrSpin
 
 public section
 
@@ -73,7 +75,7 @@ theorem eigen_of_commute_conj_rootSL2 (h2 : (2 : K) ≠ 0) (F₀ : HypFrame Q m)
     · exact Frame.f₂_mem_span _
     · exact Frame.e₂_mem_span _
 
-private theorem hyp_relations {g : V ≃ₗ[K] V} (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
+public theorem hyp_relations {g : V ≃ₗ[K] V} (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     (hg2 : g * g = 1) {e f : V} (he : Q e = 0) (hf : Q f = 0) (hef : polar Q e f = 1)
     {a b c d : K} (hge : g e = a • e + b • f) (hgf : g f = c • e + d • f) :
     a * b = 0 ∧ c * d = 0 ∧ a * d + b * c = 1 ∧ a * a + b * c = 1 ∧ a * b + b * d = 0 ∧
@@ -122,60 +124,6 @@ private theorem hyp_relations {g : V ≃ₗ[K] V} (hgO : g ∈ TauCeti.Quadratic
   exact ⟨R1, R2, R3, by linear_combination e1, by linear_combination e2,
     by linear_combination e3, by linear_combination e4⟩
 
-private theorem rootSL2_preserves_span (F₀ : HypFrame Q m) {a b : ℕ} (ha : a < m) (hb : b < m)
-    (hab : a ≠ b) {y : spinGroup Q} (hy : y ∈ rootSL2 F₀ a b ha hb hab true false) :
-    (∀ v ∈ Submodule.span K {F₀.vec ⟨a, ha⟩ true, F₀.vec ⟨b, hb⟩ true},
-      spinAction Q y v ∈ Submodule.span K {F₀.vec ⟨a, ha⟩ true, F₀.vec ⟨b, hb⟩ true}) ∧
-    (∀ v ∈ Submodule.span K {F₀.vec ⟨a, ha⟩ true, F₀.vec ⟨b, hb⟩ true},
-      spinAction Q y⁻¹ v ∈ Submodule.span K {F₀.vec ⟨a, ha⟩ true, F₀.vec ⟨b, hb⟩ true}) := by
-  have hij : (⟨a, ha⟩ : Fin m) ≠ ⟨b, hb⟩ := fun h => hab (congrArg Fin.val h)
-  set U := Submodule.span K {F₀.vec ⟨a, ha⟩ true, F₀.vec ⟨b, hb⟩ true} with hU
-  let Pres : Subgroup (spinGroup Q) :=
-    { carrier := {y | (∀ v ∈ U, spinAction Q y v ∈ U) ∧ (∀ v ∈ U, spinAction Q y⁻¹ v ∈ U)}
-      mul_mem' := fun {x y} hx hy => by
-        refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-        · rw [map_mul, mul_apply_eq_comp]
-          exact hx.1 _ (hy.1 v hv)
-        · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
-          exact hy.2 _ (hx.2 v hv)
-      one_mem' := ⟨fun v hv => by simpa using hv, fun v hv => by simpa using hv⟩
-      inv_mem' := fun {x} hx => ⟨hx.2, fun v hv => by simpa using hx.1 v hv⟩ }
-  have he : F₀.vec ⟨a, ha⟩ true ∈ U := Submodule.subset_span (by simp)
-  have he' : F₀.vec ⟨b, hb⟩ true ∈ U := Submodule.subset_span (by simp)
-  have hroot1 : ∀ (c : K), ∀ v ∈ U,
-      spinAction Q (F₀.longRoot hij true false (.ofAdd c)) v ∈ U := by
-    intro c v hv
-    obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hv
-    rw [HypFrame.spinAction_longRoot]
-    simp only [polar_add_left, polar_smul_left, smul_eq_mul, HypFrame.polar_vec_vec, hij,
-      Ne.symm hij, false_and, ite_false]
-    simp
-    exact add_mem hv (Submodule.smul_mem _ _ he)
-  have hroot2 : ∀ (c : K), ∀ v ∈ U,
-      spinAction Q (F₀.longRoot hij.symm true false (.ofAdd c)) v ∈ U := by
-    intro c v hv
-    obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hv
-    rw [HypFrame.spinAction_longRoot]
-    simp only [polar_add_left, polar_smul_left, smul_eq_mul, HypFrame.polar_vec_vec, hij,
-      Ne.symm hij, false_and, ite_false]
-    simp
-    exact add_mem hv (Submodule.smul_mem _ _ he')
-  have hrange : rootSL2 F₀ a b ha hb hab true false ≤ Pres := by
-    unfold rootSL2
-    rw [longSL2_range_eq_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨x, rfl⟩
-      obtain ⟨c, rfl⟩ := Multiplicative.ofAdd.surjective x
-      refine ⟨hroot1 c, fun v hv => ?_⟩
-      rw [← map_inv, ← ofAdd_neg]
-      exact hroot1 (-c) v hv
-    · rintro _ ⟨x, rfl⟩
-      obtain ⟨c, rfl⟩ := Multiplicative.ofAdd.surjective x
-      refine ⟨hroot2 c, fun v hv => ?_⟩
-      rw [← map_inv, ← ofAdd_neg]
-      exact hroot2 (-c) v hv
-  exact hrange hy
-
 end Eigen
 
 section Classify
@@ -184,7 +132,7 @@ open CFSG.LieType.Universal.Spin.Twisted
 
 variable {F : Type} [Field F] {b c : F} {n : ℕ}
 
-private theorem minusVec_ne_zero (b c : F) (i : Fin (n - 1)) (u : Bool) :
+public theorem minusVec_ne_zero (b c : F) (i : Fin (n - 1)) (u : Bool) :
     minusVec n (K := F) i u ≠ 0 := by
   intro h
   have h1 := polar_minusVec_minusVec n b c i i u (!u)
@@ -240,33 +188,7 @@ section Frame
 
 variable (b c)
 
-private theorem eq_zero_of_polar_frame
-    (hQ : (polarBilin (quadMinus n F b c)).Nondegenerate) {y : Vm n F}
-    (he : ∀ i : Fin (n - 1), polar (quadMinus n F b c) y (minusVec n i true) = 0)
-    (hf : ∀ i : Fin (n - 1), polar (quadMinus n F b c) y (minusVec n i false) = 0)
-    (hp : ∀ t : Fin 2, polar (quadMinus n F b c) y (planeVec n (Pi.single t 1)) = 0) :
-    y = 0 := by
-  refine hQ.1 y fun z => ?_
-  have hz : polarBilin (quadMinus n F b c) y = 0 := by
-    refine (Pi.basisFun F (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)).ext fun c' => ?_
-    rcases c' with i | i | t
-    · have e : (Pi.basisFun F (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)) (.inl i) =
-          minusVec n i true := by simp [Pi.basisFun_apply, minusVec, eVec]
-      rw [e]
-      simpa [polarBilin_apply_apply] using he i
-    · have e : (Pi.basisFun F (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)) (.inr (.inl i)) =
-          minusVec n i false := by simp [Pi.basisFun_apply, minusVec, fVec]
-      rw [e]
-      simpa [polarBilin_apply_apply] using hf i
-    · have e : (Pi.basisFun F (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)) (.inr (.inr t)) =
-          planeVec n (Pi.single t 1) := by
-        funext v
-        rcases v with i' | i' | t' <;> simp [Pi.basisFun_apply, planeVec, Pi.single_apply]
-      rw [e]
-      simpa [polarBilin_apply_apply] using hp t
-  simpa using LinearMap.congr_fun hz z
-
-private theorem eq_of_polar_frame
+public theorem eq_of_polar_frame
     (hQ : (polarBilin (quadMinus n F b c)).Nondegenerate) {x y : Vm n F}
     (he : ∀ i : Fin (n - 1), polar (quadMinus n F b c) x (minusVec n i true) =
       polar (quadMinus n F b c) y (minusVec n i true))
@@ -282,7 +204,7 @@ private theorem eq_of_polar_frame
 
 end Frame
 
-private theorem polar_apply_of_eig {g : Vm n F ≃ₗ[F] Vm n F}
+public theorem polar_apply_of_eig {g : Vm n F ≃ₗ[F] Vm n F}
     (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup (quadMinus n F b c)) {l : F} (hl : l * l = 1)
     {z : Vm n F} (hz : g z = l • z) (v : Vm n F) :
     polar (quadMinus n F b c) (g v) z = l * polar (quadMinus n F b c) v z := by
@@ -330,38 +252,6 @@ private theorem eq_H0_of_polar (hQ : (polarBilin (quadMinus n F b c)).Nondegener
         polar_minusVec_planeVec n b c, hp t]
       simp
   exact sub_eq_zero.mp hy
-
-private theorem h0_algebra (h2 : (2 : F) ≠ 0) {a b c d : F}
-    (R1 : a * b = 0) (R3 : a * d + b * c = 1) (R4 : a * a + b * c = 1)
-    (R5 : a * b + b * d = 0) (R6 : c * a + d * c = 0) :
-    (b = 0 ∧ c = 0 ∧ d = a ∧ (a = 1 ∨ a = -1)) ∨ (a = 0 ∧ d = 0 ∧ b ≠ 0 ∧ b * c = 1) := by
-  by_cases hb : b = 0
-  · left
-    subst hb
-    have h4 : a * a = 1 := by simpa using R4
-    have ha0 : a ≠ 0 := fun h => by rw [h] at h4; simp at h4
-    have hd : d = a := by
-      have h3 : a * d = 1 := by simpa using R3
-      have : a * d = a * a := h3.trans h4.symm
-      exact mul_left_cancel₀ ha0 this
-    have hc : c = 0 := by
-      have : c * (2 * a) = 0 := by rw [hd] at R6; linear_combination R6
-      rcases mul_eq_zero.mp this with h | h
-      · exact h
-      · exact absurd h (mul_ne_zero h2 ha0)
-    refine ⟨rfl, hc, hd, ?_⟩
-    have : (a - 1) * (a + 1) = 0 := by linear_combination h4
-    rcases mul_eq_zero.mp this with h | h
-    · left; linear_combination h
-    · right; linear_combination h
-  · right
-    have ha : a = 0 := (mul_eq_zero.mp R1).resolve_right hb
-    subst ha
-    have hd : d = 0 := by
-      have : b * d = 0 := by simpa using R5
-      exact (mul_eq_zero.mp this).resolve_left hb
-    subst hd
-    exact ⟨rfl, rfl, hb, by simpa using R3⟩
 
 private theorem h0_data (h2 : (2 : F) ≠ 0) (hQ : (polarBilin (quadMinus n F b c)).Nondegenerate)
     (h0 : 0 < n - 1) {g : Vm n F ≃ₗ[F] Vm n F}
@@ -455,7 +345,7 @@ private theorem eq_smul_of_eig (hQ : (polarBilin (quadMinus n F b c)).Nondegener
   · rw [polar_apply_of_eig hgO hεε (hz i false), polar_smul_left, smul_eq_mul]
   · rw [polar_apply_of_eig hgO hεε (hA t), polar_smul_left, smul_eq_mul]
 
-private theorem not_antidiag {g : Vm n F ≃ₗ[F] Vm n F} (hg2 : g * g = 1) {a b' : ℕ} (ha : a < n - 1)
+public theorem not_antidiag {g : Vm n F ≃ₗ[F] Vm n F} (hg2 : g * g = 1) {a b' : ℕ} (ha : a < n - 1)
     (hb : b' < n - 1) (hab : a ≠ b') {ε bb cc : F}
     (hεε : ε * ε = 1) (hbb : bb ≠ 0) (hbc : bb * cc = 1)
     (hge : g (minusVec n ⟨a, ha⟩ true) = bb • minusVec n ⟨a, ha⟩ false)

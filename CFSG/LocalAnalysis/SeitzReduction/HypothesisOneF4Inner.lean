@@ -22,13 +22,6 @@ theorem conj_inv_mem_oddCentralizer {C : Type*} [Group C] {t h u : C} (hh : h * 
   rw [show u * h⁻¹ * u⁻¹ = MulAut.conj u h⁻¹ from rfl, MulEquiv.orderOf_eq, orderOf_inv]
   exact hho
 
-theorem prod_zpow_eq_zpow_sum {G ι : Type*} [CommGroup G] (s : Finset ι) (f : ι → ℤ) (a : G) :
-    ∏ i ∈ s, a ^ f i = a ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, ih, zpow_add]
-
 @[expose] def f4Pairing (m γ : Fin Tag.F4.rank → ℤ) : ℤ := ∑ i, m i * γ i
 
 variable {K : Type} [Field K]
@@ -36,7 +29,7 @@ variable {K : Type} [Field K]
 theorem rootChar_zpow (w : Kˣ) (m γ : Fin Tag.F4.rank → ℤ) :
     rootChar (fun i => w ^ m i) γ = w ^ f4Pairing m γ := by
   simp only [rootChar, f4Pairing, ← zpow_mul]
-  exact prod_zpow_eq_zpow_sum _ _ _
+  exact StandardType.LayerCycCoroot.prod_zpow_eq_zpow_sum _ _ _
 
 theorem zpow_ne_one_of_charTwo [CharP K 2] {w : Kˣ} (hw : w ≠ 1) {n : ℤ}
     (hn : n = 1 ∨ n = -1 ∨ n = 2 ∨ n = -2) : w ^ n ≠ 1 := by

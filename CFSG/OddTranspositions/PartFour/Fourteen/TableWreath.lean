@@ -114,7 +114,7 @@ theorem not_isPGroup_quotient_layer_of_l2Wreath {G : Type} [Group G] [Finite G]
     ¬ IsPGroup 2 (G ⧸ CFSG.layer G) := by
   intro hP
   have hmap : (CFSG.layer G).map e.toMonoidHom = CFSG.layer (L2Wreath f n) :=
-    CFSG.WholeGroup.layer_map_mulEquiv e
+    Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e
   exact l2Wreath_not_isPGroup_quotient_layer_of_three_le hf hn
     (hP.of_equiv (QuotientGroup.congr _ _ e hmap))
 

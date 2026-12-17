@@ -9,10 +9,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.InvCent
 
 open Subgroup
 
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 set_option synthInstance.maxSize 4096 in
 private theorem alt5_involutions_conj_aux :
     ∀ x y : alternatingGroup (Fin 5), x ≠ 1 → y ≠ 1 → x * x = 1 → y * y = 1 →

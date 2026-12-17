@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.KSubTDistinct
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenA
 import CFSG.GroupTheory.InnerNormalizedAutomorphisms
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BAct
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -100,11 +102,6 @@ theorem not_l28_of_u4_or_u5 {R : Type} [Group R] [Finite R] (h1 : catalogIs R S1
   · have c2 := CatDistinct.card_isU5two hb ⟨i, hi, ⟨e⟩⟩
     omega
 
-private theorem catalogIs_of_equiv {X Y : Type} [Group X] [Group Y] {Q : TauCeti.CFSGIndex → Prop}
-    (e : X ≃* Y) (h : catalogIs X Q) : catalogIs Y Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
 private theorem false_of_noncentral_commutator {S B T : Subgroup Ω} {x : Ω} {D K : Subgroup Ω}
@@ -138,7 +135,7 @@ private theorem false_of_noncentral_commutator {S B T : Subgroup Ω} {x : Ω} {D
   obtain ⟨s, hs1, hsT⟩ := exists_conj_mem_two_subgroup hS6 (T.map ψ) hT2 h4
   obtain ⟨hsimple, hnonab⟩ := chev_pSimple_simple_nonabelian Nat.prime_three cfg.comp
   have := hsimple
-  have hZ : Subgroup.center (PSimple 3 S) = ⊥ := chev_center_eq_bot_of_simple_nonabelian hnonab
+  have hZ : Subgroup.center (PSimple 3 S) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   set T₀ : Subgroup (PSimple 3 S) :=
     (T.map ψ).comap (MulAut.conj : PSimple 3 S →* MulAut (PSimple 3 S)) with hT₀
   have hT₀2 : IsPGroup 2 T₀ := CFSG.InnerNormalizedAutomorphisms.isPGroup_comap_conj hZ hT2
@@ -157,7 +154,7 @@ private theorem false_of_noncentral_commutator {S B T : Subgroup Ω} {x : Ω} {D
     set φB : ↥B →* MulAut (PSimple 3 S) := ψ.comp B.subtype with hφB
     have hrange : φB.range = B.map ψ := by
       ext a
-      simp [hφB, MonoidHom.mem_range, Subgroup.mem_map]
+      simp [hφB, Subgroup.mem_map]
     have hmul := Subgroup.card_ker_mul_card_range φB
     rw [hrange] at hmul
     have hker : Nat.card φB.ker ≤ 3 := by
@@ -191,7 +188,7 @@ private theorem false_of_noncentral_commutator {S B T : Subgroup Ω} {x : Ω} {D
     (ψ d) hαA hα1 _ hN
   obtain ⟨e⟩ := nonempty_pSimple_equiv_chevTransfer Nat.prime_three (hSN d) hap hJ
   have hLN : catalogIs (PSimple 3 (chevTransfer 3 S K)) S10.isL2eight :=
-    catalogIs_of_equiv e (catalogIs_imp (fun i hi => hi) hL)
+    I2018.catalogIs_congr' e (catalogIs_imp (fun i hi => hi) hL)
   exact not_l28_of_u4_or_u5 hLN hKU
 
 theorem qsFamDL28_of_cf28_rank (hC : CF28) : QSFamDL28 := by
@@ -210,11 +207,8 @@ theorem qsFamDL28_of_cf28_rank (hC : CF28) : QSFamDL28 := by
   · have := hmaxE E hEel
     omega
 
-theorem qsFamDL28_of_cf28 (hC : CF28) : QSFamDL28 :=
-  qsFamDL28_of_cf28_rank hC
-
 theorem qsFamD_of_cf28_of_qsFamF3 (hC : CF28) (h : QSFamF3) : QSFamD :=
-  qsFamD_of_L28_of_qsFamF3 (qsFamDL28_of_cf28 hC) h
+  qsFamD_of_L28_of_qsFamF3 (CFSG.LocalAnalysis.GLTheoremA.S265D.qsFamDL28_of_cf28_rank hC) h
 
 end Main
 

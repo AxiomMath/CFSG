@@ -24,7 +24,7 @@ theorem perfect_normal_image_eq_bot_or_eq
   let : Group.IsPerfect I :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   rcases Quasisimple.perfect_subnormal_eq_bot_or_eq_top hB I
-      (Components.chain_of_mathlib_subnormal (inferInstance : I.Normal).isSubnormal) with
+      (Open.IsSubnormal.of_mathlib (inferInstance : I.Normal).isSubnormal) with
       hbot | htop
   · left
     have h := congrArg (Subgroup.map (B.map f).subtype) hbot
@@ -74,8 +74,8 @@ theorem pComponent_eq_left_or_right_factor (p : ℕ) (L : Subgroup (X × Y))
   · right
     have hBfull : B.map q = L.map q := by
       conv_rhs => rw [hjoin, Subgroup.map_sup, hAbot, bot_sup_eq]
-    exact (hminimal B hBL (Components.chain_of_mathlib_subnormal hBsub) hBfull).symm
+    exact (hminimal B hBL (Open.IsSubnormal.of_mathlib hBsub) hBfull).symm
   · left
-    exact (hminimal A hAL (Components.chain_of_mathlib_subnormal hAsub) hAfull).symm
+    exact (hminimal A hAL (Open.IsSubnormal.of_mathlib hAsub) hAfull).symm
 
 end CFSG.ComponentClassification.CatalogueBProjectiveInvolutionProduct

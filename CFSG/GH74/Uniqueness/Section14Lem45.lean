@@ -89,7 +89,7 @@ theorem lemma145a
         refine Nat.mul_ne_zero (Nat.mul_ne_zero (by positivity) (by omega)) Nat.card_pos.ne')).mpr
         h1 s
       rw [Nat.factorization_mul (Nat.mul_ne_zero (by positivity) (by omega)) Nat.card_pos.ne',
-        Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hsA, zero_add] at h2
+        add_apply, Nat.factorization_eq_zero_of_not_dvd hsA, zero_add] at h2
       exact h2
   have hQs1 : Qs ≠ ⊥ := by
     intro hbot
@@ -106,7 +106,7 @@ theorem lemma145a
     simpa using this
   have hQsg : Qs ≤ conjugate (centralizer (zHull Z M : Set X)) g := by
     intro x hx
-    rw [mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv]
     have := (mem_normalizer_iff.mp (M_le_normalizer_C0 h hg) x).mp (hQsC0.le hx)
     exact this
   obtain ⟨e, he, heg⟩ := exists_mul_mem_normalizer_of_isSylowOf hs hQsC0 hQsg
@@ -131,10 +131,10 @@ theorem lemma145b
     apply le_antisymm
     · intro x hx
       obtain ⟨y, hy, d, hd, rfl⟩ := lemma145a S h12 h131 h hQ hr hdvd hprim x hx
-      exact mul_mem (mem_sup_right hy) (mem_sup_left hd)
+      exact mul_mem (Subgroup.mem_sup_right hy) (Subgroup.mem_sup_left hd)
     · exact sup_le inf_le_left (C0_le_M S)
   have hDN : c.D ≤ normalizer (C0 : Set X) := (inf_le_left : c.D ≤ M).trans (M_le_normalizer_C0 h)
-  have hprod := card_sup_mul_card_inf' hDN
+  have hprod := Walter.W67.Sec52.card_sup_mul_card_inf hDN
   rw [← hMeq, inf_comm, D_inf_C0 S h hQ] at hprod
   let C0' : Subgroup ↥M := C0.subgroupOf M
   have hC0'n : C0'.Normal := by

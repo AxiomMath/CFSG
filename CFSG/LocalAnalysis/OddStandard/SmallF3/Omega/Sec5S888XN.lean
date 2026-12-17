@@ -11,15 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {X : Type} [Group X] {V : Subgroup X} {W : Fin 4 → Subgroup X}
 
-private lemma xn_mem_conjugate_iff {Y : Type*} [Group Y] {A : Subgroup Y} {g x : Y} :
-    x ∈ CFSG.conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [h] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
 theorem strongly_closed_in_normalizer [Finite X] (hS : PlaneSys V W) (hpar : PlaneParity V W)
     (hC : ∀ y ∈ normalizer (V : Set X), y * y = 1 → y ∈ centralizer (V : Set X) → y ∈ V)
     (h518 : ∀ (E : Subgroup X) (n : ℕ), ActsElemAb V E →
@@ -30,7 +21,7 @@ theorem strongly_closed_in_normalizer [Finite X] (hS : PlaneSys V W) (hpar : Pla
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rintro u hu ⟨k, hk⟩
   have hu2 : u * u = 1 := by
-    have hkm : k * u * k⁻¹ ∈ V := xn_mem_conjugate_iff.mp hk
+    have hkm : k * u * k⁻¹ ∈ V := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hk
     have h := hS.sq _ hkm
     have e : (k * u * k⁻¹) * (k * u * k⁻¹) = k * (u * u) * k⁻¹ := by group
     rw [e] at h

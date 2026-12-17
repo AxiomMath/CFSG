@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KDBase
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HSFLitL2Model
 
 public section
 
@@ -182,12 +183,6 @@ theorem exists_conj_d8 {u : (ZMod 8)ˣ} {b : ZMod 8} (hb : dbit8 b = 1) (h2 : af
     ∃ ρ ∈ R8, ρ * aff8 u b * ρ⁻¹ = d8 := by
   obtain ⟨v, c, hv, h⟩ := conj_d8_of_odd u b hb h2
   exact ⟨_, ⟨v, c, hv, rfl⟩, h⟩
-
-theorem conj_k8_odd : ∀ u b, dbit8 b = 1 → aff8 u b * k8 * (aff8 u b)⁻¹ ≠ k8 := by
-  intro u b
-  simp only [aff8_inv, aff8_mul, k8]
-  revert u b
-  decide
 
 theorem not_comm_k8 {u : (ZMod 8)ˣ} {b : ZMod 8} (hb : dbit8 b = 1) :
     aff8 u b * k8 ≠ k8 * aff8 u b := by

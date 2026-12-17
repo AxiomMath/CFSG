@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverRanks
 public import CFSG.Sporadic.Bridge.J3Surj
 public import Certificates.Certificate8095
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -169,11 +170,11 @@ theorem E16Datum.exists_lift (h : E16Datum a₁ a₂ a₃ a₄ n) (hφ : Functio
   have F3 : ⁅b₄, b₁ * b₂ * k⁆ = ⁅b₃, b₄⁆ := by
     have := hconj b₃ b₄ Z34
     rwa [← hb₄def, hmb₄] at this
-  rw [commutator_mul_central_right Zk, commutator_mul_right_of_central Z22,
+  rw [commutator_mul_central_right Zk, commutatorElement_mul_right_of_mem_center Z22,
     commutatorElement_self, mul_one, ← commutatorElement_inv] at F1
-  rw [commutator_mul_central_right Zk, commutator_mul_right_of_central Z32,
+  rw [commutator_mul_central_right Zk, commutatorElement_mul_right_of_mem_center Z32,
     ← commutatorElement_inv, ← commutatorElement_inv b₂ b₃, E3, E1] at F2
-  rw [commutator_mul_central_right Zk, commutator_mul_right_of_central Z42,
+  rw [commutator_mul_central_right Zk, commutatorElement_mul_right_of_mem_center Z42,
     ← commutatorElement_inv, ← commutatorElement_inv b₂ b₄, E3, E2, E1] at F3
   set Z := Subgroup.center J
   set α : Z := ⟨_, Z12⟩
@@ -365,12 +366,9 @@ theorem e16Datum_of_check {M V : Type} {O : Ops M V} {p d : ℕ} (Sp : OpsSpec O
     have := Sp.toMat_of_conjOK wH wX₄ (Sp.mul_wf wX wX₂) hconj
     rwa [Sp.toMat_mul wX wX₂] at this
 
-theorem j3_e16_check : e16Check (ops2 80) j3E16Data = true :=
-  Certificates.certificate8095
-
 theorem j3_e16Datum :
     ∃ a₁ a₂ a₃ a₄ n : NativeSporadic.J3, E16Datum a₁ a₂ a₃ a₄ n :=
-  e16Datum_of_check (spec2 80) j3E16Data j3_e16_check
+  e16Datum_of_check (spec2 80) j3E16Data Certificates.certificate8095
 
 end Native
 

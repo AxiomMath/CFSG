@@ -11,16 +11,12 @@ namespace CFSG.RankThree.PartOne.MultRes
 open CFSG.SectionRank CFSG.SectionRank.Native CFSG.Blueprint CFSG.RankThree.PartOne.Mult
 open scoped commutatorElement
 
-theorem co1_mult_check :
-    (ops2 24).squareCheck co1MultData = true :=
-  Certificates.certificate14996
-
 theorem Co1_sylow7_square_witness :
     ∃ x y h : NativeSporadic.Co1,
       x ^ 7 = 1 ∧ y ^ 7 = 1 ∧ x * y = y * x ∧
       Nat.card (Subgroup.closure ({x, y} : Set NativeSporadic.Co1)) = 7 ^ 2 ∧
       h * x * h⁻¹ = x ^ 3 * y ^ 5 ∧ h * y * h⁻¹ = x ^ 1 * y ^ 0 :=
-  (spec2 24).square_of_check co1MultData co1_mult_check
+  (spec2 24).square_of_check co1MultData Certificates.certificate14996
 
 theorem sporadicKernelTrivial_co1_seven :
     SporadicKernelTrivial .Co1 7 := by

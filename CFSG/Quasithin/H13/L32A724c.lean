@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A724b
 public import CFSG.Quasithin.H13.L32AS4e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem lemma14_7_25_case_i (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ
     SM.exists_core_fix hρ hiso hcLl D.theta_c3 D.theta_c
   have hlH : (l : G) ∈ H := mem_h_of_mem_normalizer C D ((D.ll l).mp hl)
   have hc'L1 : ((l * ⟨c, D.c_L⟩ * l⁻¹ : ↥L) : G) ∈ L32A.l1 T L V := by
-    have := conj_mem_of_mem_normalizer (C.l1_normal hlH) D.c_mem
+    have := conj_mem_of_mem_normalizer' (C.l1_normal hlH) D.c_mem
     simpa using this
   have h1 : c * s₁ * c⁻¹ * s₁⁻¹ ∈ L32A.sL T L V ⊓ pCoreOf 2 (oTwoUpper H) :=
     comm_mem_p_of_mem_l1 C D D.c_mem hs₁

@@ -33,9 +33,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHe
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ2Pair
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Recognition.CertTrialityCheckInputs
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -49,6 +47,17 @@ public import Certificates.Kernel.SporSch.Th.Key2311
 public import Certificates.Kernel.SporSch.Th.Orb2315
 public import Certificates.Kernel.SporSch.Th.Plane2320
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 

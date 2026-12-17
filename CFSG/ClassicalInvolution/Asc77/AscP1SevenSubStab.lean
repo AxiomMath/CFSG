@@ -41,25 +41,6 @@ theorem exists_rep_of_mem_muDelta {q : ↥(muGroup Ω W)} (hq : q ∈ muDelta Ω
   obtain ⟨K, hK, hRK⟩ := exists_isSylow2In_of_mem_RSet hR.1
   exact ⟨⟨K, R, r, hK, hR, hRK, hr, hrW⟩, hxr.symm⟩
 
-omit [Finite G] in
-theorem sq_eq_involution_of_orderOf_four {K : Subgroup G} {z y : G} (hz : IsUniqueInvolution K z)
-    (hyK : y ∈ K) (hy4 : orderOf y = 4) : y * y = z := by
-  have hy4' : y ^ 4 = 1 := by
-    have := pow_orderOf_eq_one y
-    rwa [hy4] at this
-  have hsq : (y * y) * (y * y) = 1 := by
-    rw [← hy4']
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  have hne : y * y ≠ 1 := by
-    intro h
-    have h2 : y ^ 2 = 1 := by rw [pow_two]; exact h
-    have := orderOf_dvd_of_pow_eq_one h2
-    rw [hy4] at this
-    omega
-  rcases hz.unique (y * y) (K.mul_mem hyK hyK) hsq with h | h
-  · exact absurd h hne
-  · exact h
-
 namespace Ctx
 
 variable (c : Ctx p f Ω W)

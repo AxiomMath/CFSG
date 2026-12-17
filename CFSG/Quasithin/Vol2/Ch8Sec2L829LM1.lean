@@ -47,8 +47,8 @@ theorem oTwoUpper_subgroup_map_le (A : Subgroup X) :
 theorem map_oTwoUpper_top_eq {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
     (ψ : A →* B) (hψ : Function.Surjective ψ) :
     (oTwoUpper (⊤ : Subgroup A)).map ψ = oTwoUpper (⊤ : Subgroup B) := by
-  rw [← CFSG.Quasithin.Vol2.Ch10.SecE.twoResidual_eq_oTwoUpper,
-    ← CFSG.Quasithin.Vol2.Ch10.SecE.twoResidual_eq_oTwoUpper, B6.twoResidual_map_top hψ]
+  rw [← twoResidual_eq_oTwoUpper',
+    ← twoResidual_eq_oTwoUpper', B6.twoResidual_map_top hψ]
 
 theorem exists_lift_rotation {A : Type} [Group A] [Finite A] {m : ℕ} (hm : m.Prime)
     (hm2 : m ≠ 2) (ψ : A →* DihedralGroup m) (hψ : Function.Surjective ψ) :
@@ -224,7 +224,7 @@ theorem l3M22Solv_of (hmod : StmtFSUModule) (h711n : Stmt7_1_1_normal) (h825 : S
     E2.twoResidual_eq_pCore hpp hp2 hquot
   have hO : oTwoUpper (⊤ : Subgroup (↥H ⧸ CFSG.Open.pCore 2 ↥H)) =
       CFSG.Open.pCore p (↥H ⧸ CFSG.Open.pCore 2 ↥H) := by
-    rw [← CFSG.Quasithin.Vol2.Ch10.SecE.twoResidual_eq_oTwoUpper]
+    rw [← twoResidual_eq_oTwoUpper']
     exact hOt
   have hHIT : H = ch82I (fsuV T I) h ⊔ T := H_eq_ch82I_sup_T_829 hmod hyp hH hC
   have hIH : ch82I (fsuV T I) h ≤ H := by

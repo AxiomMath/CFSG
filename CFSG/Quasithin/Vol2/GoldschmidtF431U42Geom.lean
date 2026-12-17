@@ -74,16 +74,13 @@ theorem image_lineSet {g : P45} {gL : PL} (hg : RepL gL g) {l : List ℕ} (hl : 
     rw [← hpq]
     exact (hg.2 ⟨p, hl p hp⟩).symm
 
-theorem chkLines_spec : chkLines = true :=
-  Certificates.certificate4161.2.1
-
 theorem lines_spec :
     lnTab.length = 27 ∧ lnTab.getD 0 [] = L0 ∧
     (∀ l ∈ lnTab, l.length = 5 ∧ ∀ p ∈ l, p < 45) ∧
     (∀ l ∈ lnTab, ∀ k < 2, ∃ l' ∈ lnTab, sameSet (imgSet (genL k) l) l' = true) ∧
     (∀ k < 27, sameSet (imgSet (evalW (wlW.getD k [])) L0) (lnTab.getD k []) = true) ∧
     (∀ i < 27, ∀ j < 27, i = j ∨ sameSet (lnTab.getD i []) (lnTab.getD j []) = false) := by
-  have h := chkLines_spec
+  have h := Certificates.chkLines_true
   simp only [chkLines, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     List.any_eq_true, decide_eq_true_eq, and_assoc, Bool.or_eq_true, Bool.not_eq_true'] at h
   exact h
@@ -99,9 +96,6 @@ theorem lnTab_lt {k : ℕ} (hk : k < 27) :
 theorem L0_lt : ∀ p ∈ L0, p < 45 := by
   have := lnTab_lt (k := 0) (by norm_num)
   rwa [lines_spec.2.1] at this
-
-theorem chkP_spec : chkP = true :=
-  Certificates.certificate4161.2.2.1
 
 theorem gen_line_stable {j : ℕ} (hj : j < 2) {k : ℕ} (hk : k < 27) :
     ∃ k' < 27, gP j '' lnS k = lnS k' := by

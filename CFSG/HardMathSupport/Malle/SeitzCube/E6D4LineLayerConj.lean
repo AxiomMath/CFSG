@@ -79,7 +79,7 @@ theorem phi3_torus_adjust {Fr : Ω →+* Ω} {q : ℕ} (hFr : ∀ c, Fr c = c ^ 
       rootChar a (CFSG.RankThree.Lattice.e6T3W • v) *
         rootChar b (CFSG.RankThree.Lattice.e6T3W • v) := fun v => by
     have h := ha v
-    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, rootChar_sub, rootChar_zsmul,
+    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, rootChar_sub, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
       zpow_natCast, mul_inv_eq_iff_eq_mul, hM] at h
     rw [h, mul_comm]
   refine ⟨rootDiagUnit Tag.E6 a, rootDiagUnit_mem_torusGroup a, ?_⟩

@@ -19,8 +19,8 @@ theorem u43OuterOdd : U43OuterOdd := by
   have : Group.IsPerfect U := hq.1
   have hSC : CFSG.Assembly.LowTwoRank.StatedClassicalModel
       (U ⧸ Subgroup.center U) .PSU 4 3 1 :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel
-      (t := .PSU) (n := 4) (p := 3) (f := 1) (by decide) hmodel
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
+      (τ := .PSU) (n := 4) (p := 3) (f := 1) (by decide) hmodel
   obtain ⟨hdvdT, -⟩ :=
     CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
       (T := U ⧸ Subgroup.center U) (τ := .PSU) (n := 4) (ℓ := 3) (f := 1)

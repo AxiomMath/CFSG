@@ -420,7 +420,7 @@ theorem ggE0_rigid_generators {G : Type} [Group G] [Finite G] {U : Type} [Group 
           (f := (MulAut.conj g⁻¹).toMonoidHom) (MulAut.conj g⁻¹).injective).2
           hctx.l_isComponentOf_inf
         rw [CFSG.centralizer_inter_map,
-          CFSG.LocalAnalysis.ComponentInitial.map_conj_eq_of_mem_normalizer hgN] at h
+          LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgN] at h
         exact h
       · rw [CFSG.GroupTheory.centralizer_map_conj g⁻¹ L,
           ← Subgroup.map_inf Bs (Subgroup.centralizer (L : Set G))
@@ -434,12 +434,12 @@ theorem ggE0_rigid_generators {G : Type} [Group G] [Finite G] {U : Type} [Group 
             (isNeighborOf_of_ggNbr hctx.stdSub hnbr)).1
         have hKinf : IsComponentOf K
             (ggG0 p B x L D J ⊓ Subgroup.centralizer ({y} : Set G)) :=
-          CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hKc
+          IsComponentOf.of_le_of_le hKc
             (le_inf (le_ggG0_of_ggNbr hnbr) hKc.1) inf_le_right
         have h := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff
           (f := (MulAut.conj g⁻¹).toMonoidHom) (MulAut.conj g⁻¹).injective).2 hKinf
         rw [CFSG.centralizer_inter_map,
-          CFSG.LocalAnalysis.ComponentInitial.map_conj_eq_of_mem_normalizer hgN] at h
+          LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgN] at h
         exact h
       · rw [CFSG.GroupTheory.centralizer_map_conj g⁻¹ K,
           ← Subgroup.map_inf Bs (Subgroup.centralizer (K : Set G))

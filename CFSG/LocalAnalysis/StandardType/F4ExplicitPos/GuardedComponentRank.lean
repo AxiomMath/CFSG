@@ -60,7 +60,7 @@ theorem f4_guarded_rationalComponent_root_rank
     rcases (Nat.dvd_prime hp).1 hd with h | h
     · omega
     · exact hp2 h.symm
-  have hTp : rootDiagUnit .F4 a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit .F4 a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard =
         compRank (componentRoots (rootCharHom a) i) *

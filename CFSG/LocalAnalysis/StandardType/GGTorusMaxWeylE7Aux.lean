@@ -170,21 +170,11 @@ private def tmW7_mulVec7 (c : Fin Tag.E7.rank → Fin Tag.E7.rank → ℤ)
     v (tmW7_idx 4) * c (tmW7_idx 4) a + v (tmW7_idx 5) * c (tmW7_idx 5) a +
     v (tmW7_idx 6) * c (tmW7_idx 6) a
 
-private theorem tmW7_reflect_add {τ : Tag} (i : Fin τ.rank) (u v : Fin τ.rank → ℤ) :
-    reflect τ i (u + v) = reflect τ i u + reflect τ i v := by
-  ext a
-  simp only [reflect, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mul_add,
-    Finset.sum_add_distrib, Pi.single_apply]
-  by_cases h : a = i
-  · simp [h]
-    ring
-  · simp [h]
-
 private def tmW7_reflectHom {τ : Tag} (i : Fin τ.rank) :
     (Fin τ.rank → ℤ) →+ (Fin τ.rank → ℤ) where
   toFun := reflect τ i
   map_zero' := by simp [reflect]
-  map_add' := tmW7_reflect_add i
+  map_add' := LieType.Steinberg.Adjoint.reflect_add i
 
 private theorem tmW7_reflectHom_apply {τ : Tag} (i : Fin τ.rank) (v : Fin τ.rank → ℤ) :
     tmW7_reflectHom i v = reflect τ i v := rfl

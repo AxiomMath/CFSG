@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Families
 public import CFSG.RankThree.PartOne.CTP.AltGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -69,35 +72,10 @@ theorem exists_conj_embedding_alt {K : Type*} [Group K] (Ls : Subgroup K) [Ls.No
 
 section Helpers
 
-theorem mem_sup_of_commute' {X : Type*} [Group X] {A B : Subgroup X}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : X} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, A.one_mem, y, hy, (one_mul y).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a1, ha1, b1, hb1, rfl⟩ := hx
-    obtain ⟨a2, ha2, b2, hb2, rfl⟩ := hy
-    refine ⟨a1 * a2, A.mul_mem ha1 ha2, b1 * b2, B.mul_mem hb1 hb2, ?_⟩
-    have := h a2 ha2 b1 hb1
-    calc a1 * b1 * (a2 * b2) = a1 * (b1 * a2) * b2 := by group
-      _ = a1 * (a2 * b1) * b2 := by rw [this]
-      _ = a1 * a2 * (b1 * b2) := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := h a ha b hb
-    rw [mul_inv_rev]
-    exact (Commute.inv_inv (this : a * b = b * a)).eq.symm
-
 theorem isThreeCycle_swap_mul_swap_of_ne {V : Type*} [DecidableEq V] [Fintype V] {x y z : V}
     (hxy : x ≠ y) (hyz : y ≠ z) (hxz : x ≠ z) : (swap x y * swap y z).IsThreeCycle := by
   have hnd : [x, y, z].Nodup := by simp [hxy, hyz, hxz]
-  rw [← card_support_eq_three_iff, Equiv.Perm.support_swap_mul_swap hnd]
+  rw [← card_supportFinset_eq_three_iff, Equiv.Perm.supportFinset_swap_mul_swap hnd]
   simp [hxy, hyz, hxz]
 
 theorem one_le_pRank_zpowers {G : Type*} [Group G] [Finite G] {r : G} (hr : orderOf r = 3) :
@@ -116,34 +94,13 @@ theorem one_le_pRank_zpowers {G : Type*} [Group G] [Finite G] {r : G} (hr : orde
       rw [← zpow_natCast, ← zpow_natCast r 3, ← zpow_mul, ← zpow_mul, mul_comm]
     rw [this, ← hr, pow_orderOf_eq_one, one_zpow]
 
-theorem mem_normalizer_zpowers {X : Type*} [Group X] {y r : X}
-    (h1 : y * r * y⁻¹ ∈ Subgroup.zpowers r) (h2 : y⁻¹ * r * y ∈ Subgroup.zpowers r) :
-    y ∈ Subgroup.normalizer ((Subgroup.zpowers r : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have : y * r ^ k * y⁻¹ = (y * r * y⁻¹) ^ k := (conj_zpow).symm
-    rw [this]
-    exact Subgroup.zpow_mem _ h1 k
-  · intro hh
-    have : h = (y⁻¹ * (y * h * y⁻¹) * y) := by group
-    rw [this]
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have e : y⁻¹ * (y * h * y⁻¹) * y = (y⁻¹ * r * y) ^ k := by
-      rw [← hk]
-      simpa using (conj_zpow (a := y⁻¹) (b := r) (i := k)).symm
-    rw [e]
-    exact Subgroup.zpow_mem _ h2 k
-
 end Helpers
 
 
 section Main
 
 theorem exists_disjoint_threeCycles (n : ℕ) (hn : 6 ≤ n) :
-    ∃ a b : Perm (Fin n), a.IsThreeCycle ∧ b.IsThreeCycle ∧ Disjoint a.support b.support := by
+    ∃ a b : Perm (Fin n), a.IsThreeCycle ∧ b.IsThreeCycle ∧ Disjoint a.supportFinset b.supportFinset := by
   classical
   let p : ℕ → Fin n := fun i => if h : i < n then ⟨i, h⟩ else ⟨0, by omega⟩
   have hp : ∀ i, i < n → (p i : ℕ) = i := fun i hi => by simp [p, hi]
@@ -162,7 +119,7 @@ theorem exists_disjoint_threeCycles (n : ℕ) (hn : 6 ≤ n) :
     isThreeCycle_swap_mul_swap_of_ne h01 h12 h02, isThreeCycle_swap_mul_swap_of_ne h34 h45 h35, ?_⟩
   have hnd1 : [p 0, p 1, p 2].Nodup := by simp [h01, h12, h02]
   have hnd2 : [p 3, p 4, p 5].Nodup := by simp [h34, h45, h35]
-  rw [Equiv.Perm.support_swap_mul_swap hnd1, Equiv.Perm.support_swap_mul_swap hnd2,
+  rw [Equiv.Perm.supportFinset_swap_mul_swap hnd1, Equiv.Perm.supportFinset_swap_mul_swap hnd2,
     Finset.disjoint_left]
   intro v hv hv'
   simp only [Finset.mem_insert, Finset.mem_singleton] at hv hv'
@@ -180,7 +137,7 @@ theorem exists_conj_two_mem_sylow {X : Type*} [Group X] [Finite X] (P : Sylow 3 
   have hQ : IsPGroup 3 ↥(Subgroup.zpowers q1 ⊔ Subgroup.zpowers q2) := by
     rw [IsPGroup.iff_orderOf]
     rintro ⟨g, hg⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute' hcomm hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hg
     have hab : Commute a b := hcomm a ha b hb
     have h3 : (a * b) ^ 3 = 1 := by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -242,7 +199,7 @@ theorem gammaCore_eq_top_of_alt {X : Type} [Group X] [Finite X] {K : Subgroup X}
   have hq12 : q1 * q2 = q2 * q1 := by
     apply hinj
     rw [map_mul, map_mul, hq1, hq2]
-    exact (Equiv.Perm.Disjoint.commute (disjoint_iff_disjoint_support.mpr hab0)).eq
+    exact (Equiv.Perm.Disjoint.commute (disjoint_iff_disjoint_supportFinset.mpr hab0)).eq
   obtain ⟨g, hg1, hg2⟩ := exists_conj_two_mem_sylow P hq1o hq2o hq12
   set r1 : X := g * q1 * g⁻¹ with hr1
   set r2 : X := g * q2 * g⁻¹ with hr2
@@ -252,11 +209,11 @@ theorem gammaCore_eq_top_of_alt {X : Type} [Group X] [Finite X] {K : Subgroup X}
   have he1 : e r1 = a' := by rw [hr1, map_mul, map_mul, hq1, map_inv]
   have he2 : e r2 = b' := by rw [hr2, map_mul, map_mul, hq2, map_inv]
   have ha'3 : a'.IsThreeCycle := by
-    rw [ha', ← card_support_eq_three_iff, card_support_conj, ha0.card_support]
+    rw [ha', ← card_supportFinset_eq_three_iff, card_supportFinset_conj, ha0.card_supportFinset]
   have hb'3 : b'.IsThreeCycle := by
-    rw [hb', ← card_support_eq_three_iff, card_support_conj, hb0.card_support]
+    rw [hb', ← card_supportFinset_eq_three_iff, card_supportFinset_conj, hb0.card_supportFinset]
   have hdis : Disjoint a' b' :=
-    Equiv.Perm.Disjoint.conj (disjoint_iff_disjoint_support.mpr hab0) σ
+    Equiv.Perm.Disjoint.conj (disjoint_iff_disjoint_supportFinset.mpr hab0) σ
   have hr1o : orderOf r1 = 3 := by rw [← orderOf_injective e hinj, he1]; exact ha'3.orderOf
   have hr2o : orderOf r2 = 3 := by rw [← orderOf_injective e hinj, he2]; exact hb'3.orderOf
   have hmemΓ : ∀ r : X, r ∈ (P : Subgroup X) → orderOf r = 3 → ∀ y : X,
@@ -265,7 +222,7 @@ theorem gammaCore_eq_top_of_alt {X : Type} [Group X] [Finite X] {K : Subgroup X}
     intro r hr hro y h1 h2
     refine Subgroup.subset_closure ⟨Subgroup.mem_top y, Subgroup.zpowers r,
       (Subgroup.zpowers_le).mpr hr, one_le_pRank_zpowers hro, ?_⟩
-    exact mem_normalizer_zpowers h1 h2
+    exact mem_normalizer_zpowers_of_conj614 h1 h2
   set Γ := gammaCore 3 1 ⊤ (P : Subgroup X) with hΓ
   have hN : ∀ r : X, r ∈ (P : Subgroup X) → orderOf r = 3 → ∀ k ∈ alternatingGroup (Fin n),
       k * e r = e r * k → k ∈ Γ.map e := by
@@ -284,16 +241,16 @@ theorem gammaCore_eq_top_of_alt {X : Type} [Group X] [Finite X] {K : Subgroup X}
     refine ⟨y, hmemΓ r hr hro y ?_ ?_, hy⟩
     · rw [h1]; exact Subgroup.mem_zpowers r
     · rw [h2]; exact Subgroup.mem_zpowers r
-  have hcard6 : (a'.support ∪ b'.support).card ≤ 6 := by
-    calc (a'.support ∪ b'.support).card ≤ a'.support.card + b'.support.card :=
+  have hcard6 : (a'.supportFinset ∪ b'.supportFinset).card ≤ 6 := by
+    calc (a'.supportFinset ∪ b'.supportFinset).card ≤ a'.supportFinset.card + b'.supportFinset.card :=
           Finset.card_union_le _ _
-      _ = 6 := by rw [ha'3.card_support, hb'3.card_support]
-  have hfree : ∃ r : Fin n, r ∉ a'.support ∧ r ∉ b'.support := by
+      _ = 6 := by rw [ha'3.card_supportFinset, hb'3.card_supportFinset]
+  have hfree : ∃ r : Fin n, r ∉ a'.supportFinset ∧ r ∉ b'.supportFinset := by
     by_contra hcon
     push Not at hcon
-    have hsub : (Finset.univ : Finset (Fin n)) ⊆ a'.support ∪ b'.support := by
+    have hsub : (Finset.univ : Finset (Fin n)) ⊆ a'.supportFinset ∪ b'.supportFinset := by
       intro r _
-      by_cases h1 : r ∈ a'.support
+      by_cases h1 : r ∈ a'.supportFinset
       · exact Finset.mem_union_left _ h1
       · exact Finset.mem_union_right _ (hcon r h1)
     have := Finset.card_le_card hsub
@@ -301,8 +258,8 @@ theorem gammaCore_eq_top_of_alt {X : Type} [Group X] [Finite X] {K : Subgroup X}
     omega
   have hAlt : alternatingGroup (Fin n) ≤ Γ.map e :=
     CFSG.RankThree.PartOne.CTP.Alt.alternatingGroup_le_of_two_supports
-      (disjoint_iff_disjoint_support.mp hdis) (by rw [ha'3.card_support])
-      (by rw [hb'3.card_support]) hfree
+      (disjoint_iff_disjoint_supportFinset.mp hdis) (by rw [ha'3.card_supportFinset])
+      (by rw [hb'3.card_supportFinset]) hfree
       (fun k hk hkc => by
         have := hN r1 hg1 hr1o k hk (by rw [he1]; exact hkc)
         exact this)
@@ -318,10 +275,10 @@ theorem gammaCore_eq_top_of_alt {X : Type} [Group X] [Finite X] {K : Subgroup X}
   by_cases hx : e x ∈ alternatingGroup (Fin n)
   · exact hAltΓ x hx
   ·
-    obtain ⟨c, hc⟩ : a'.support.Nonempty := by
-      rw [← Finset.card_pos, ha'3.card_support]; norm_num
-    have h1 := (ha'3.eq_swap_mul_swap_iff_mem_support (a := c)).mpr hc
-    obtain ⟨hc1, hc2⟩ := List.nodup_cons.mp (ha'3.nodup_iff_mem_support.mpr hc)
+    obtain ⟨c, hc⟩ : a'.supportFinset.Nonempty := by
+      rw [← Finset.card_pos, ha'3.card_supportFinset]; norm_num
+    have h1 := (ha'3.eq_swap_mul_swap_iff_mem_supportFinset (a := c)).mpr hc
+    obtain ⟨hc1, hc2⟩ := List.nodup_cons.mp (ha'3.nodup_iff_mem_supportFinset.mpr hc)
     obtain ⟨hc3, -⟩ := List.nodup_cons.mp hc2
     simp only [List.mem_cons, not_or, List.not_mem_nil, or_false] at hc1 hc3
     set d := a' c with hd

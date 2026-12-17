@@ -39,7 +39,7 @@ theorem exists_closure_pair (S : Finset G) (hG : ∀ g ∈ S, g ^ 3 = 1) (h1 : (
       ∀ χ ∈ S, χ ∈ Subgroup.closure ({χ₁, χ₂} : Set G) := by
   by_cases hS : S = ∅
   · exact ⟨1, 1, Or.inl rfl, Or.inl rfl, by simp [hS]⟩
-  obtain ⟨χ₁, hχ₁⟩ := Finset.nonempty_iff_ne_empty.mpr hS
+  obtain ⟨χ₁, hχ₁⟩ := Finset.ne_empty_iff_nonempty.mp hS
   have hzp : ∀ χ₂ : G, Subgroup.zpowers χ₁ ≤ Subgroup.closure ({χ₁, χ₂} : Set G) := by
     intro χ₂
     rw [Subgroup.zpowers_eq_closure]

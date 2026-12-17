@@ -7,6 +7,7 @@ public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -62,7 +63,7 @@ theorem kF418ModelOn_L3Two : KF418ModelOn (fun X _ => IsLThreeNotDvd X) := by
     refine exists_bound_of_hom (MulAut.congr e').toMonoidHom (MulAut.congr e').injective
       (linearAutGroup 3 F) ?_ ?_ ?_
     · intro x
-      rw [MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj]
+      rw [MulEquiv.coe_toMonoidHom, congr_mulAutConj]
       exact KFacts.innAut_le_linearAutGroup 3 F ⟨e' x, rfl⟩
     · intro σ hσ
       exact pow_three_mem_linearAutGroup Nat.prime_two hk hFcard h3k
@@ -77,11 +78,11 @@ theorem kF418ModelOn_L3Two : KF418ModelOn (fun X _ => IsLThreeNotDvd X) := by
     let φ' : MulAut X →* MulAut (projectiveSL 3 F) :=
       (descendAut 3 F).comp (MulAut.congr e').toMonoidHom
     have hφ' : Function.Injective φ' :=
-      Sec4.descendAut_three_injective.comp (MulAut.congr e').injective
+      Quasithin.F6.G22M12Ident.descendAut_injective_three.comp (MulAut.congr e').injective
     refine exists_bound_of_hom φ' hφ' (linearAutGroup 3 F) ?_ ?_ ?_
     · intro x
       simp only [φ', MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-      rw [KFacts.congr_mulAutConj, KFacts.descendAut_conj]
+      rw [congr_mulAutConj, KFacts.descendAut_conj]
       exact KFacts.innAut_le_linearAutGroup 3 F ⟨_, rfl⟩
     · intro σ hσ
       exact pow_three_mem_linearAutGroup Nat.prime_two hk hF h3k
@@ -130,7 +131,7 @@ theorem kF418ModelOn_G2Two : KF418ModelOn (fun X _ => IsGTwoNotDvd X) := by
     obtain ⟨τ, hτ, -⟩ := KFacts.g2_order_three_field_descent hK3 hK4 hα hα'
     exact h3f (KFacts.eq_frobenius_pow_of_orderOf_eq_three Nat.prime_two hf1 hK hτ).1
   · intro F hF hFi
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (Sec4.isPGroup_of_isElemAbelian hF)
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hF)
     have hk2 : k ≤ 2 := (Sec4.le_pRank_of_le_inner (MulEquiv.refl _) hF hFi hk).trans
       (Sec21.g2EvenThreeRankTwo X f hX)
     rw [hk]

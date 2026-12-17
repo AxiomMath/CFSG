@@ -110,8 +110,8 @@ theorem eq_of_gsWeakCorr_self {a : G} {J K : Subgroup G} (h : GrSLit.GSWeakCorr 
   have hJK := Foote5.SolMax.sup_conjugate_eq_of_fixedLayer ha ha rfl hJa hJpc hKa hKpc
     ⟨ha, hJa, hJpc⟩ hbN hbO hTK
     ((UnbalancedGS.gsFixedLayer_le_inf _ a).trans (inf_le_left.trans le_sup_left))
-  rw [UnbalancedCorr.conjugate_eq_self_of_le_centralizer hJa,
-    UnbalancedCorr.conjugate_eq_self_of_le_centralizer hKa, sup_idem, sup_idem] at hJK
+  rw [StandardType.GGPumpup.conjugate_eq_of_le_centralizer hJa,
+    StandardType.GGPumpup.conjugate_eq_of_le_centralizer hKa, sup_idem, sup_idem] at hJK
   exact hJK.symm
 
 theorem gsIsoCorr_of_gsWeakCorr {a b : G} {J K : Subgroup G} (h : GrSLit.GSWeakCorr a J b K)
@@ -123,7 +123,7 @@ theorem gsIsoCorr_of_gsWeakCorr {a b : G} {J K : Subgroup G} (h : GrSLit.GSWeakC
   have hTK' : UnbalancedGS.gsFixedLayer J b ≤ K := by
     rw [hKa, sup_idem] at hTK
     exact hTK
-  have haN : a ∈ normalizer (K : Set G) := UnbalancedLayer.mem_normalizer_of_conjugate_eq hKa
+  have haN : a ∈ normalizer (K : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hKa
   have haD : a ∈ UnbalancedLayer.coreActionKernel (UnbalancedGS.gsFixedLayer J b) :=
     GSLit.mem_coreActionKernel_of_le_centralizer
       ((UnbalancedGS.gsFixedLayer_le_inf J b).trans (inf_le_left.trans hJa))
@@ -225,7 +225,7 @@ theorem footeGSMaximalRepresentative_of_rankIncrease (hRI : FooteRankIncrease) :
       hSsyl b K hb hbP hC (fun h => hno ⟨K, gsIsoCorr_of_gsWeakCorr hC h.1 h.2⟩)
     have hae : a ≠ e := by
       rintro rfl
-      exact hK'a (UnbalancedCorr.conjugate_eq_self_of_le_centralizer hC'.2.2.2.2.2.1)
+      exact hK'a (StandardType.GGPumpup.conjugate_eq_of_le_centralizer hC'.2.2.2.2.2.1)
     have hle := hmax _ (hstep e K' hC' hae)
     rw [← centralizer_inf_normalizer_inf_coreActionKernel,
       ← centralizer_inf_normalizer_inf_coreActionKernel] at hlt
@@ -275,7 +275,7 @@ theorem gsWeakCorr_reverse_of_gsIsoCorr {a b : G} {J K : Subgroup G}
     Subgroup.eq_of_le_of_card_ge (le_sup_right.trans hKK.le)
       (Subgroup.card_map_of_injective (MulAut.conj a⁻¹).injective).ge
   obtain ⟨ha, hb, hab, hJa, hJp, hKb, hKp, -, -, -⟩ := hW
-  have haN : a ∈ normalizer (K : Set G) := UnbalancedLayer.mem_normalizer_of_conjugate_eq hKa
+  have haN : a ∈ normalizer (K : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hKa
   have haD : a ∈ UnbalancedLayer.coreActionKernel (UnbalancedGS.gsFixedLayer J b) :=
     GSLit.mem_coreActionKernel_of_le_centralizer
       ((UnbalancedGS.gsFixedLayer_le_inf J b).trans (inf_le_left.trans hJa))
@@ -403,7 +403,7 @@ theorem exists_isomorphicFamily_of_rankIncrease (hGA : TBLit.GriessMultipliersAl
     hrank2 hJa hJF
   exact ⟨GrSLit.gsForwardFamily J, z₀, s₀, Y₀,
     GrSLit.isomorphicFamily_forwardFamily_of_B2Setting hset hJO, hY₀z.1, hs₀, hzs₀,
-    ⟨hY₀z.2.1, hY₀z.2.2⟩, ⟨Y₀, hJY, 1, (UnbalancedLayer.conjugate_one Y₀).symm⟩, hY₀s⟩
+    ⟨hY₀z.2.1, hY₀z.2.2⟩, ⟨Y₀, hJY, 1, (LiteratureLocal.conjugate_one' Y₀).symm⟩, hY₀s⟩
 
 @[expose] def FooteIsomorphicFamilySwapExclusion : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (t : G) (L : Subgroup G), FooteMinimal G →

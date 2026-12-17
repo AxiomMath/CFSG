@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatMaxSwap
 public import CFSG.CGT.PushingUpLit.BHS.SymNatOrbitsCount
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -46,7 +47,7 @@ theorem coreAct_eq_iff (σ : Perm (Fin d)) (v : ↥(coreMod d)) :
   constructor
   · intro h x
     have hx := congrArg (fun u => vcoord u (σ x)) h
-    simp only [vcoord_coreAct, perm_inv_apply_self] at hx
+    simp only [vcoord_coreAct, bk_inv_apply] at hx
     simp only [mem_vsupp]
     rw [hx]
   · intro h
@@ -54,7 +55,7 @@ theorem coreAct_eq_iff (σ : Perm (Fin d)) (v : ↥(coreMod d)) :
     rw [vcoord_coreAct]
     have h1 : σ⁻¹ i ∈ vsupp v ↔ i ∈ vsupp v := by
       have := mem_setStab.1 h (σ⁻¹ i)
-      rw [perm_apply_inv_self] at this
+      rw [evenb_apply_inv_self] at this
       exact this.symm
     simp only [mem_vsupp] at h1
     generalize vcoord v (σ⁻¹ i) = a at h1 ⊢

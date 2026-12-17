@@ -6,6 +6,9 @@ public import CFSG.Quasithin.EmptyFaithful.SBc3List
 public import CFSG.Quasithin.EmptyFaithful.S153D57
 public import CFSG.Quasithin.EmptyFaithful.T1515dA
 public import CFSG.Quasithin.SteinbergCCPerfectCentralization
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -63,29 +66,6 @@ theorem exists_equiv_of_ker_eq {A B C : Type*} [Group A] [Group B] [Group C] (f 
   exact ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm.trans
     ((QuotientGroup.quotientMulEquivOfEq hk).trans (QuotientGroup.quotientKerEquivOfSurjective g hg))⟩
 
-theorem normal_perfect_eq_alt8 {K : Subgroup (Equiv.Perm (Fin 8))} (hn : K.Normal)
-    (hperf : commutator ↥K = ⊤) (hbot : K ≠ ⊥) : K = alternatingGroup (Fin 8) := by
-  have hle : K ≤ alternatingGroup (Fin 8) := by
-    intro k hk
-    have hker := Group.Abelianization.commutator_le_ker
-      ((Equiv.Perm.sign : Equiv.Perm (Fin 8) →* ℤˣ).comp K.subtype)
-    have hmem : (⟨k, hk⟩ : ↥K) ∈ commutator ↥K := by rw [hperf]; trivial
-    have := hker hmem
-    simpa [Equiv.Perm.mem_alternatingGroup] using this
-  have hsimple : IsSimpleGroup (alternatingGroup (Fin 8)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  have hKn : (K.subgroupOf (alternatingGroup (Fin 8))).Normal := hn.subgroupOf _
-  rcases hsimple.eq_bot_or_eq_top_of_normal (K.subgroupOf (alternatingGroup (Fin 8))) with h | h
-  · exfalso
-    apply hbot
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hle hx⟩ : ↥(alternatingGroup (Fin 8))) ∈ K.subgroupOf (alternatingGroup (Fin 8)) := hx
-    rw [h, Subgroup.mem_bot] at this
-    have := congrArg Subtype.val this
-    simpa using this
-  · exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp h)
-
 end Helpers
 
 section B51
@@ -112,9 +92,9 @@ theorem b51Hyp_of_K_le (hYW : Y ≤ Subgroup.normalizer (W : Set G)) (hLY : L �
     exact le_bot_iff.1 this
   have hF : quasithinGenFitting J = K :=
     quasithinGenFitting_eq_of_two_pow hKJ (fun y hy l hl => hKn y (hJX hy) l hl)
-      (B1Red.isQuasisimple_to_open hq) (fun y hy => hX2 y (hJX hy)) hQ
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) (fun y hy => hX2 y (hJX hy)) hQ
   have hZ : centerOf J ≤ K := hF ▸ centerOf_le_quasithinGenFitting J
-  exact ⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hKJ, hQ, (ffJ_ffJ _).symm⟩
+  exact ⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hKJ, hQ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm⟩
 
 end B51
 
@@ -248,7 +228,7 @@ theorem eq_comm_of_normal_quasisimple (θ : ↥X ≃* Equiv.Perm (Fin 8)) (hKX :
     rw [theta_mem_alt θ k hkX, ← hA]
     exact Subgroup.mem_map_of_mem θ.toMonoidHom (show (⟨k, hkX⟩ : ↥X) ∈ N from hk)
   · intro hk
-    have hkX : k ∈ X := commutator_le_self X hk
+    have hkX : k ∈ X := B5FinS8.commutator_le_self' X hk
     have hmem : θ ⟨k, hkX⟩ ∈ Kθ := by rw [hA]; exact (theta_mem_alt θ k hkX).1 hk
     obtain ⟨c, hc, hcθ⟩ := Subgroup.mem_map.1 hmem
     have : c = ⟨k, hkX⟩ := θ.injective hcθ
@@ -269,7 +249,7 @@ theorem ker_UI_eq_ker_UL (c : Ctx15332 T Mc M V₁ V₂ Yp I L t) (hpre : Preamb
   have hsyl : IsSylowTwoOf (Sgp153 T V₁) I := c25.facts.toFacts153.sylow
   have hUIc : UI153 T I ≤ centerOf (pCoreOf 2 I) :=
     (conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2 c25.ctx.charTwo
-      (SBc3.omegaOneCenter_le_Sgp153 hh)).1
+      (SBc5.omegaOneCenter_le_Sgp hh)).1
   have hOCUI : pCoreOf 2 I ≤ Subgroup.centralizer (UI153 T I : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun u hu =>
       (Subgroup.mem_centralizer_iff.mp (hUIc hu).2 x hx).symm
@@ -311,7 +291,7 @@ theorem comm_UL_eq (c : Ctx15332 T Mc M V₁ V₂ Yp I L t) : ⁅UL153 T I L, L�
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hLleI.trans hIUL)
   refine le_antisymm hULL ?_
   have hN : ∀ k ∈ I, ∀ n ∈ ⁅UL153 T I L, L⁆, k * n * k⁻¹ ∈ ⁅UL153 T I L, L⁆ := fun k hk n hn =>
-    (Subgroup.mem_normalizer_iff.mp (S153H.mem_normalizer_commutator (hIUL hk) (hIL hk)) n).mp hn
+    (Subgroup.mem_normalizer_iff.mp (cf_mem_normalizer_commutator (hIUL hk) (hIL hk)) n).mp hn
   have h2 : ⁅⁅L, UI153 T I⁆, L⁆ ≤ ⁅UL153 T I L, L⁆ := by
     rw [Subgroup.commutator_comm L (UI153 T I)]
   have h3 := SteinbergCC.commutator_le_of_perfect_mod hLleI hUIle hN (Subgroup.isPerfect_iff.2 hperf) h2
@@ -391,7 +371,7 @@ theorem input32One_of_b51 (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16CoverA8)
       (InternalSec.autOn_normal_of hIL) hqa
   have hsqI : SQTKGroup ↥I := sqtkGroup_of_pCoreOf_ne_bot hh.hyp.qtfe.qtke hh.hyp.qtfe.simple
     hh.hyp.qtfe.nonabelian c25.ctx.inH.1.2
-  have hSQL : SQTKGroup ↥L := B5.sqtk_of_le hsqI hLleI
+  have hSQL : SQTKGroup ↥L := InternalSec.sqtkGroup_mono hsqI hLleI
   have hker : IsPGroup 2 ↥(L ⊓ Subgroup.centralizer (UL153 T I L : Set G)) :=
     (pCoreOf_isPGroup 2 I).to_le fun x hx => by
       have hx' : x ∈ I ⊓ Subgroup.centralizer (UL153 T I L : Set G) := ⟨hLleI hx.1, hx.2⟩
@@ -412,16 +392,16 @@ theorem input32One_of_b51 (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16CoverA8)
     exact InternalSec.commV_autOn_eq_top hLUL hcomm
   have hV : ∀ v : ↥(UL153 T I L), v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hUe.2 v v.2)
   have hS : IsSylowTwoOf (autOn (Sgp153 T V₁) (UL153 T I L)) (autOn I (UL153 T I L)) :=
-    Setup.isSylowTwoOf_autOn hsyl hIUL
+    AutOn.isSylowTwoOf_autOn hsyl hIUL
   have hV₂card : Nat.card ↥(V₂.subgroupOf (UL153 T I L)) = 4 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hV₂UL).toEquiv]
     exact D.card₂
   have hSV₂ : ∀ s ∈ autOn (Sgp153 T V₁) (UL153 T I L), ∀ v ∈ V₂.subgroupOf (UL153 T I L),
       s v ∈ V₂.subgroupOf (UL153 T I L) := by
     intro s hs v hv
-    obtain ⟨g, hgS, rfl⟩ := Setup.mem_autOn_iff.1 hs
+    obtain ⟨g, hgS, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hs
     rw [Subgroup.mem_subgroupOf] at hv ⊢
-    rw [InternalSec.coe_conjAct_apply]
+    rw [H13.Ch4.G2Ru.conjAct_apply_coe]
     exact (Subgroup.mem_normalizer_iff.mp (Hyp153.Sgp153_le_normalizer_V₂ hh.hyp D hgS) _).mp hv
   obtain ⟨g, hgYp, hgodd, v₀, hv₀, hgv₀⟩ := exists_odd_acting h113 c
   have hgL : g ∈ L := c.c27.Yp_le hgYp
@@ -429,12 +409,12 @@ theorem input32One_of_b51 (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16CoverA8)
   have hgV₂ : g ∈ Subgroup.normalizer (V₂ : Set G) :=
     Hyp15310.Yp_le_normalizer_V₂ hh c25.facts.case_two.2 hgYp
   have hyK : conjAct (UL153 T I L) ⟨g, hgN⟩ ∈ autOn L (UL153 T I L) :=
-    Setup.mem_autOn_iff.2 ⟨⟨g, hgN⟩, hgL, rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨g, hgN⟩, hgL, rfl⟩
   have hyV₂ : ∀ v ∈ V₂.subgroupOf (UL153 T I L),
       conjAct (UL153 T I L) ⟨g, hgN⟩ v ∈ V₂.subgroupOf (UL153 T I L) := by
     intro v hv
     rw [Subgroup.mem_subgroupOf] at hv ⊢
-    rw [InternalSec.coe_conjAct_apply]
+    rw [H13.Ch4.G2Ru.conjAct_apply_coe]
     exact (Subgroup.mem_normalizer_iff.mp hgV₂ _).mp hv
   have hodd : Odd (orderOf (conjAct (UL153 T I L) ⟨g, hgN⟩)) := by
     have hd : orderOf (conjAct (UL153 T I L) ⟨g, hgN⟩) ∣ orderOf g := by
@@ -444,7 +424,7 @@ theorem input32One_of_b51 (h51 : AsB51) (hI16 : AsI16Cover) (hA8 : AsI16CoverA8)
   have hnt2 : ∃ v ∈ V₂.subgroupOf (UL153 T I L), conjAct (UL153 T I L) ⟨g, hgN⟩ v ≠ v := by
     refine ⟨⟨v₀, hV₂UL hv₀⟩, Subgroup.mem_subgroupOf.2 hv₀, fun h => hgv₀ ?_⟩
     have := congrArg Subtype.val h
-    rwa [InternalSec.coe_conjAct_apply] at this
+    rwa [H13.Ch4.G2Ru.conjAct_apply_coe] at this
   have hyfix := fpf_of_odd_line32 hV hV₂card hyV₂ hodd hnt2
   exact orthogonal_of_b51 h51 hI16 hA8 hV (V₂.subgroupOf (UL153 T I L)) _ θ hS hcommV hB hV₂card hSV₂
     (hKX ▸ hyK) hyV₂ hyfix

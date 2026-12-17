@@ -91,7 +91,7 @@ theorem twentySeven_dvd_fixedSubgroup_twistedE6RootGroup_of_diag' {ℓ f : ℕ} 
       exact pow_eq_self_of_mod_eq_one hβo hj
     have hconj : Nat.card (fixedSubgroup (β ^ r)) =
         Nat.card (fixedSubgroup (fieldActor (t := TwistTag.E6) σ ε)) :=
-      card_fixedSubgroup_eq_of_intertwine
+      LocalAnalysis.UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine
         (ψ : twistedE6RootGroup K σ ≃* twistedE6RootGroup K σ) (β ^ r) _ fun x => by
           have h := congrArg (fun g : MulAut (twistedE6RootGroup K σ) => g (ψ x)) hψ
           simpa [MulAut.mul_apply] using h.symm
@@ -128,7 +128,7 @@ theorem twentySeven_dvd_fixedSubgroup_derivedCentralQuotient_of_diag (hD : Twist
   rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr e α]
   refine twentySeven_dvd_fixedSubgroup_twistedE6RootGroup_of_diag hD hℓ hf K hK σ hσ
     (MulAut.congr e α) (by rw [← map_pow, hα3, map_one]) fun hin =>
-      hα ((congr_mem_inner_iff e α).mp hin)
+      hα ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
 
 theorem twentySeven_dvd_fixedSubgroup_twistedE6_model_of_diag (hD : TwistedE6DiagCase)
     {ℓ f : ℕ} {G : Type} [Group G] (hG : ChevalleyExceptionalModel G .twistedE6 ℓ f)
@@ -139,6 +139,6 @@ theorem twentySeven_dvd_fixedSubgroup_twistedE6_model_of_diag (hD : TwistedE6Dia
   rw [← CFSG.HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr e α]
   exact twentySeven_dvd_fixedSubgroup_twistedE6RootGroup_of_diag hD hℓ hf K hK σ hσ
     (MulAut.congr e α) (by rw [← map_pow, hα3, map_one]) fun hin =>
-      hα ((congr_mem_inner_iff e α).mp hin)
+      hα ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
 
 end CFSG.HardMathSupport.Lang.Coordinator

@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.Spor.F3Lane
 public import CFSG.F3.ConjSpec
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Char
+import CFSG.Init.Prelude
 
 public section
 
@@ -88,69 +91,6 @@ theorem spreadE_testBit {d : Nat} (hd : 0 < d) (nb i : Nat) :
 theorem lt_two_of_testBit {s : Nat} (h : ∀ i, 1 ≤ i → s.testBit i = false) : s < 2 := by
   have := Nat.lt_pow_two_of_testBit s (n := 1) (fun i hi => h i hi)
   simpa using this
-
-theorem testBit_spread {d : Nat} (hd : 0 < d) {y : Nat} (hy : y < 2 ^ d) (k : Nat) (hk : k < d) :
-    ∀ (b S : Nat), (∀ i, S.testBit i = true → d ∣ i) →
-      (S * y).testBit (d * b + k) = (S.testBit (d * b) && y.testBit k) := by
-  intro b
-  induction b with
-  | zero =>
-    intro S hS
-    have hS0 : S % 2 ^ d < 2 := lt_two_of_testBit fun i hi => by
-      rw [Nat.testBit_mod_two_pow]
-      by_cases hid : i < d
-      · have : ¬ S.testBit i = true := fun h => by
-          obtain ⟨q, hq⟩ := hS i h
-          rcases q with _ | q
-          · omega
-          · have : d ≤ i := by rw [hq]; exact Nat.le_mul_of_pos_right _ (by omega)
-            omega
-        simp [hid, this]
-      · simp [hid]
-    have e : S * y = 2 ^ d * (S / 2 ^ d * y) + S % 2 ^ d * y := by
-      conv_lhs => rw [← Nat.div_add_mod S (2 ^ d)]
-      ring
-    have hlt : S % 2 ^ d * y < 2 ^ d := by
-      rcases (by omega : S % 2 ^ d = 0 ∨ S % 2 ^ d = 1) with h | h <;> rw [h] <;> omega
-    rw [Nat.mul_zero, Nat.zero_add, e, Nat.testBit_two_pow_mul_add _ hlt, ite_eq_left hk]
-    have h0 : S.testBit 0 = decide (S % 2 ^ d = 1) := by
-      have : S.testBit 0 = (S % 2 ^ d).testBit 0 := by
-        rw [Nat.testBit_mod_two_pow]
-        simp [hd]
-      rw [this]
-      rcases (by omega : S % 2 ^ d = 0 ∨ S % 2 ^ d = 1) with h | h <;> rw [h] <;> rfl
-    rw [h0]
-    rcases (by omega : S % 2 ^ d = 0 ∨ S % 2 ^ d = 1) with h | h <;> rw [h] <;> simp
-  | succ b ih =>
-    intro S hS
-    have e : S * y = 2 ^ d * (S / 2 ^ d * y) + S % 2 ^ d * y := by
-      conv_lhs => rw [← Nat.div_add_mod S (2 ^ d)]
-      ring
-    have hS0 : S % 2 ^ d < 2 := lt_two_of_testBit fun i hi => by
-      rw [Nat.testBit_mod_two_pow]
-      by_cases hid : i < d
-      · have : ¬ S.testBit i = true := fun h => by
-          obtain ⟨q, hq⟩ := hS i h
-          rcases q with _ | q
-          · omega
-          · have : d ≤ i := by rw [hq]; exact Nat.le_mul_of_pos_right _ (by omega)
-            omega
-        simp [hid, this]
-      · simp [hid]
-    have hlt : S % 2 ^ d * y < 2 ^ d := by
-      rcases (by omega : S % 2 ^ d = 0 ∨ S % 2 ^ d = 1) with h | h <;> rw [h] <;> omega
-    have hS' : ∀ i, (S / 2 ^ d).testBit i = true → d ∣ i := by
-      intro i hi
-      rw [Nat.testBit_div_two_pow] at hi
-      have := hS _ hi
-      exact (Nat.dvd_add_right (dvd_refl d)).1 (by rw [Nat.add_comm]; exact this)
-    have h1 : ¬ d * (b + 1) + k < d := by
-      have := Nat.le_mul_of_pos_right d (by omega : 0 < b + 1)
-      omega
-    have e1 : d * (b + 1) + k - d = d * b + k := by rw [Nat.mul_succ]; omega
-    rw [e, Nat.testBit_two_pow_mul_add _ hlt, ite_eq_right h1, e1, ih _ hS']
-    rw [Nat.testBit_div_two_pow]
-    rfl
 
 theorem spread_bits {d nb : Nat} (hd : 0 < d) (X : Nat) (j i : Nat) :
     (Nat.land (Nat.shiftRight X j) (spreadE d nb)).testBit i = true → d ∣ i := by
@@ -424,28 +364,9 @@ noncomputable def dg (c : Char) : Nat :=
 noncomputable def entsOf (cs : List Char) : List Nat :=
   (cs.filter fun c => !wsChar c).map dg
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem beq_char (c d : Char) : (c == d) = (c.toNat == d.toNat) :=
-  Bool.eq_iff_iff.mpr (by rw [beq_iff_eq, beq_iff_eq]; exact Char.toNat_inj.symm)
-
-theorem nbeq (a b : Nat) : Nat.beq a b = (a == b) := by
-  cases h : Nat.beq a b
-  · exact (Bool.eq_false_iff.mpr fun e => by rw [beq_iff_eq] at e; subst e; simp at h).symm
-  · rw [Nat.eq_of_beq_eq_true h]
-    simp
-
-theorem bIf_eq (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = (c && t || !c && e) := by
-  cases c <;> cases t <;> cases e <;> rfl
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> cases b <;> rfl
-
 theorem wsK_eq (c : Char) : wsK c.toNat = wsChar c := by
   unfold wsK wsChar
-  simp only [bIf_eq, nbeq, beq_char]
+  simp only [boolRec_eqS, nbeq_eq, beq_char]
   have e1 : (' ' : Char).toNat = 32 := rfl
   have e2 : ('\t' : Char).toNat = 9 := rfl
   have e3 : ('\n' : Char).toNat = 10 := rfl
@@ -492,13 +413,13 @@ theorem entK_eq (c : Char) : entK c.toNat = dg c := by
 theorem entOK_spec {L : V} {k e : Nat} (h : entOK L k e = true) :
     L.p.testBit k = decide (e % 3 = 1) ∧ L.m.testBit k = decide (e % 3 = 2) := by
   unfold entOK at h
-  rw [strictB_eq', bAnd_eq, Bool.and_eq_true] at h
+  rw [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   have e1 : Nat.mod e 3 = e % 3 := rfl
   rw [e1] at h1 h2
   constructor
-  · cases hb : L.p.testBit k <;> rw [hb] at h1 <;> simp_all [nbeq]
-  · cases hb : L.m.testBit k <;> rw [hb] at h2 <;> simp_all [nbeq]
+  · cases hb : L.p.testBit k <;> rw [hb] at h1 <;> simp_all [nbeq_eq]
+  · cases hb : L.m.testBit k <;> rw [hb] at h2 <;> simp_all [nbeq_eq]
 
 theorem seedBody_spec {N : Nat} {L : V} : ∀ (cs : List Char) (k : Nat),
     seedBody N L cs k = true → N ≤ k + (entsOf cs).length ∧
@@ -511,7 +432,7 @@ theorem seedBody_spec {N : Nat} {L : V} : ∀ (cs : List Char) (k : Nat),
       bIf(wsK c, seedBody N L cs k,
         bIf(Nat.blt k N, bAnd(entOK L k (entK c), seedBody N L cs (Nat.succ k)),
           seedBody N L cs (Nat.succ k)))) = true at h
-    rw [strictB_eq', wsK_eq] at h
+    rw [KC.C690.gcSB, wsK_eq] at h
     cases hw : wsChar ch <;> rw [hw] at h
     · have e : entsOf (ch :: cs) = dg ch :: entsOf cs := by
         simp [entsOf, hw]
@@ -524,7 +445,7 @@ theorem seedBody_spec {N : Nat} {L : V} : ∀ (cs : List Char) (k : Nat),
             exact Bool.noConfusion hb
         obtain ⟨a, -⟩ := seedBody_spec cs (k + 1) h
         refine ⟨by simp; omega, fun idx hi hk' => absurd hk' (by omega)⟩
-      · rw [bAnd_eq, Bool.and_eq_true] at h
+      · rw [KC.C690.gcBA, Bool.and_eq_true] at h
         obtain ⟨a, b⟩ := seedBody_spec cs (k + 1) h.2
         refine ⟨by simp; omega, fun idx hi hk' => ?_⟩
         rcases idx with _ | idx
@@ -549,14 +470,14 @@ theorem seedHead_spec {N : Nat} {L : V} : ∀ cs : List Char, seedHead N L cs = 
     · have hne : (ch != '\n') = true := by
         rw [bne, beq_char]
         have : ('\n' : Char).toNat = 10 := rfl
-        rw [this, ← nbeq, hb]
+        rw [this, ← nbeq_eq, hb]
         rfl
       rw [List.dropWhile_cons_of_pos (p := fun x => x != '\n') hne]
       exact seedHead_spec cs h
     · have hne : (ch != '\n') = false := by
         rw [bne, beq_char]
         have : ('\n' : Char).toNat = 10 := rfl
-        rw [this, ← nbeq, hb]
+        rw [this, ← nbeq_eq, hb]
         rfl
       rw [List.dropWhile_cons_of_neg (p := fun x => x != '\n') (by simp [hne])]
       exact h
@@ -615,13 +536,6 @@ theorem rowsOf_seed {d : Nat} {L : V} {cs : List Char} (h : seedK d L cs = true)
           List.getElem?_eq_getElem hidx, Option.getD_some]
       · simp [hj]
 
-theorem eqM_self {d : Nat} {X : Array V} (h : X.size = d) : eqM d X X = true := by
-  unfold eqM
-  simp only [h, beq_self_eq_true, Bool.true_and]
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  intro i _
-  simp [V.beq]
-
 theorem unlane_inj {d : Nat} {X Y : V} (hXp : X.p < 2 ^ (d * d)) (hXm : X.m < 2 ^ (d * d))
     (hYp : Y.p < 2 ^ (d * d)) (hYm : Y.m < 2 ^ (d * d)) (h : unlane d X = unlane d Y) : X = Y := by
   have hb : ∀ k < d * d, (blk d X (k / d)) = (blk d Y (k / d)) := by
@@ -669,3 +583,12 @@ theorem powM_unlane {d : Nat} (hd : 0 < d) {I : V} (hI : idM d = unlane d I) (X 
 end CFSG.KS.F3L
 
 end
+
+namespace CFSG.KS.F3152
+open CFSG.F3.Native
+open CFSG.KS.F3L
+
+public theorem rowsWF_unlane {L : V} (h : L.wf = true) : RowsWF (unlane 77 L) :=
+  RowsWF.of_canonM (canonM_unlane 77 h)
+
+end CFSG.KS.F3152

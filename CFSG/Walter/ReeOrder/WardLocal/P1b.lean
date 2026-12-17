@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.WardLocal.P1
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
 
 public section
 

@@ -54,10 +54,10 @@ theorem e6QTwoSixFrameAct_perm (hK : Nat.card K = 4) {Q : GL (Fin 6) K}
       ((USixTwo.permGLSU hK τ : GL (Fin 6) K))⁻¹ = (diagHom 6 (σ ∘ ⇑τ.symm) : GL (Fin 6) K) := by
     have hcoe : (USixTwo.permGLSU hK τ : GL (Fin 6) K) = TauCeti.permutationGL (k := K) τ :=
       USixTwo.coe_permGLSU hK τ
-    have hdiag : (diagHom 6 σ : GL (Fin 6) K) = TauCeti.diagGL σ := Units.ext (by
-      rw [coe_diagHom, TauCeti.diagGL_coe])
-    have hdiag' : (diagHom 6 (σ ∘ ⇑τ.symm) : GL (Fin 6) K) = TauCeti.diagGL (σ ∘ ⇑τ.symm) :=
-      Units.ext (by rw [coe_diagHom, TauCeti.diagGL_coe])
+    have hdiag : (diagHom 6 σ : GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal σ := Units.ext (by
+      rw [coe_diagHom, Matrix.GeneralLinearGroup.coe_diagonal_apply])
+    have hdiag' : (diagHom 6 (σ ∘ ⇑τ.symm) : GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal (σ ∘ ⇑τ.symm) :=
+      Units.ext (by rw [coe_diagHom, Matrix.GeneralLinearGroup.coe_diagonal_apply])
     rw [hcoe, hdiag, hdiag']
     rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix (TauCeti.permutationGL (k := K) τ) τ.symm
       (TauCeti.permutationGL_coe τ) σ]

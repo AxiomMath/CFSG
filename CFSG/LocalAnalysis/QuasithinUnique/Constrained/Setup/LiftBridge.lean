@@ -120,10 +120,28 @@ theorem toUnits_normalizer {L A : Subgroup (W ≃ₗ[k] W)}
 theorem natCard_toUnits (L : Subgroup (W ≃ₗ[k] W)) : Nat.card ↥(toUnits L) = Nat.card ↥L :=
   Nat.card_congr (toUnitsEquiv L).toEquiv
 
-theorem isElementaryAbelian_of_equiv {p : ℕ} {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.IsElementaryAbelian p B) : CFSG.IsElementaryAbelian p A :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e.symm h
-
 end Units
+
+end CFSG.QuasithinUnique.Setup.Lift
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.Lift
+open CFSG.QuasithinUnique
+open scoped MatrixGroups LinearAlgebra.Projectivization commutatorElement
+variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
+
+public theorem forall_toUnits_iff (A₀ : Subgroup (W ≃ₗ[ZMod 2] W)) (w : W) :
+    (∀ a ∈ toUnits A₀, a.val w = w) ↔ ∀ b ∈ A₀, b w = w := by
+  constructor
+  · intro h b hb
+    have hmem : (unitsEquiv (ZMod 2) W).symm b ∈ toUnits A₀ := by
+      show unitsEquiv (ZMod 2) W ((unitsEquiv (ZMod 2) W).symm b) ∈ A₀
+      rw [MulEquiv.apply_symm_apply]
+      exact hb
+    have := h _ hmem
+    rwa [← unitsEquiv_apply, MulEquiv.apply_symm_apply] at this
+  · intro h a ha
+    exact h _ ha
 
 end CFSG.QuasithinUnique.Setup.Lift

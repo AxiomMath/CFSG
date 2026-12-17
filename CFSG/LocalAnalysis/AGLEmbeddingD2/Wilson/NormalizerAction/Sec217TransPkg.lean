@@ -10,31 +10,6 @@ open Subgroup CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type*} [Group G]
 
-theorem normalizer_zpowers_of_conj_mem [Finite G] {g c : G} (h : g * c * g⁻¹ ∈ zpowers c) :
-    g ∈ Subgroup.normalizer ((zpowers c : Subgroup G) : Set G) := by
-  have hle : (zpowers c).map (MulAut.conj g).toMonoidHom ≤ zpowers c := by
-    rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    have : (MulAut.conj g).toMonoidHom (c ^ n) = (g * c * g⁻¹) ^ n := by
-      simp [MulAut.conj_apply, conj_zpow]
-    rw [this]
-    exact Subgroup.zpow_mem _ h n
-  have heq := Subgroup.eq_of_le_of_card_ge hle (by
-    rw [Nat.card_congr (Subgroup.equivMapOfInjective _ (MulAut.conj g).toMonoidHom
-      (MulAut.conj g).injective).toEquiv])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact hle ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h2 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      simpa using h2
-    exact this ▸ hy
-
 set_option maxHeartbeats 1000000 in
 theorem isTransvectionOn_of_action {A D E' : Subgroup G} [Finite A]
     (hDA : D ≤ A) (hEA : E' ≤ A) (hcard : Nat.card A ≤ Nat.card ↥(D ⊔ E'))

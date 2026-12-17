@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item219LieProofD4A
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

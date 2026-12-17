@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalSylowPrimeExclusion
 public import CFSG.LocalAnalysis.SignalizerFunctor.HallProductWeakClosureSylow
 public import CFSG.LocalAnalysis.SignalizerFunctor.WeakClosureConjugation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -69,7 +70,7 @@ theorem incomplete_abelian_hall_product_weak_closure_contradiction (kernel : Sub
   classical
   have parent_coprime := incomplete_hall_product_parent_coprime datum
   have factor_coprime := parent_coprime.of_dvd_right (Subgroup.card_dvd_of_le datum.factor_le)
-  have actor_pgroup := elementary_abelian_isPGroup prime actor datum.elementary
+  have actor_pgroup := RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor datum.elementary
   have first_escape : ¬ factor ≤ (⊥ : Subgroup GroupType) := fun contained =>
     incomplete_hall_product_factor_nontrivial datum (le_bot_iff.mp contained)
   obtain ⟨firstActor, first_member, first_nontrivial⟩ := generated_fixed_subgroup_escape prime (rank + 1) datum.prime_prime

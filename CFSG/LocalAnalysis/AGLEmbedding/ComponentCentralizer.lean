@@ -22,22 +22,6 @@ theorem not_isPGroup_two_quotient_center {Q : Type*} [Group Q] [Finite Q]
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ
   exact hab ((IsCyclic.isMulCommutative (α := Q ⧸ Subgroup.center Q)).is_comm.comm a b)
 
-theorem le_center_of_normal_of_isPGroup_two {Q : Type*} [Group Q] [Finite Q]
-    (hQ : Open.IsQuasisimple Q) {N : Subgroup Q} (hN : N.Normal) (h2 : IsPGroup 2 N) :
-    N ≤ Subgroup.center Q := by
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  have hNm : (N.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
-    hN.map _ (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (N.map (QuotientGroup.mk' (Subgroup.center Q))) with hbot | htop
-  · rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
-    exact hbot
-  · exfalso
-    apply not_isPGroup_two_quotient_center hQ
-    have hmap : IsPGroup 2 (N.map (QuotientGroup.mk' (Subgroup.center Q))) := h2.map _
-    rw [htop] at hmap
-    exact hmap.of_equiv Subgroup.topEquiv
-
 theorem le_centralizer_of_forall_commutator_mem {Y : Type*} [Group Y] [Finite Y]
     {A N₀ S₀ L : Subgroup Y} (hL : IsComponentOf L ⊤) (hLN : L ≤ N₀) (hS : IsPGroup 2 S₀)
     (hNS : N₀ ≤ Subgroup.normalizer (S₀ : Set Y))

@@ -7,6 +7,9 @@ public import CFSG.Timmesfeld.Transvection.ModelSpGen
 public import CFSG.Timmesfeld.ARS.CaseMSpPlane
 public import CFSG.CGT.PushingUpLit.BHS.SymNatOrbitsSL
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -331,12 +334,6 @@ theorem conjAd_mul_Ad_mul_inv (hcard3 : Nat.card F = 3) (h2 : (2 : F) ≠ 0) (h3
     apply Subtype.ext
     rfl
 
-theorem three_eq_zero_of_card_eq_three [Finite F] (hcard3 : Nat.card F = 3) : (3 : F) = 0 := by
-  have hFintype : Fintype F := Fintype.ofFinite F
-  have hq : Fintype.card F = 3 := by rwa [← Nat.card_eq_fintype_card]
-  have h := Nat.cast_card_eq_zero F
-  rwa [hq] at h
-
 theorem sp4_sup_eq_top [Finite F] (h2 : (2 : F) ≠ 0) (hcard : 3 ≤ Nat.card F) (B B' : SL(2, F))
     (hB : (B : Matrix (Fin 2) (Fin 2) F) * B = -1)
     (hB' : (B' : Matrix (Fin 2) (Fin 2) F) * B' = -1) :
@@ -352,7 +349,7 @@ theorem sp4_sup_eq_top [Finite F] (h2 : (2 : F) ≠ 0) (hcard : 3 ≤ Nat.card F
     rw [hh, hh']
     exact toral_sup_eq_top ι hι'
   · by_cases hcard3 : Nat.card F = 3
-    · have h3 : (3 : F) = 0 := three_eq_zero_of_card_eq_three hcard3
+    · have h3 : (3 : F) = 0 := three_eq_zero_of_card hcard3
       obtain ⟨h, d, hd, hh⟩ := exists_conj_Ad hι B hB
       obtain ⟨h', d', hd', hh'⟩ := exists_conj_Ad hι B' hB'
       let c : SL(2, F) := conjAd d hd * h
@@ -578,7 +575,7 @@ theorem sp4_gen [Finite F] (h2 : (2 : F) ≠ 0) (hcard : 3 ≤ Nat.card F)
     simpa [mul_assoc] using this
   have hA₁ : longBlock F 2 k A * longBlock F 2 k A * (longInv F 2 k)⁻¹ ∈
       Subgroup.center (StatedSp 2 F) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (longBlock F 2 k A * longBlock F 2 k A * (longInv F 2 k)⁻¹) * g⁻¹ =
         a * a * x⁻¹ := by
       rw [← hae, hA, hxg]
@@ -587,7 +584,7 @@ theorem sp4_gen [Finite F] (h2 : (2 : F) ≠ 0) (hcard : 3 ≤ Nat.card F)
     exact hsq
   have hA₂ : longBlock F 2 (Fin.rev k) A' * longBlock F 2 (Fin.rev k) A' * (longInv F 2 k)⁻¹ ∈
       Subgroup.center (StatedSp 2 F) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (longBlock F 2 (Fin.rev k) A' * longBlock F 2 (Fin.rev k) A' *
         (longInv F 2 k)⁻¹) * g⁻¹ = a' * a' * x⁻¹ := by
       rw [← hae', hA', hxg]

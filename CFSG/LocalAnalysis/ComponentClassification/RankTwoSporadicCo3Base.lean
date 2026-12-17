@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo3CheckBase
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjWY
 public import CFSG.Sporadic.Schreier.Co3Order
 public import CFSG.Sporadic.Schreier.Co3Faithful
@@ -67,6 +66,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.Monster.Code.Weights
 public import CFSG.Sporadic.SmallOddCore.CentSpec
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Shared.Sporadic.Co3
 
 @[expose] public section
 
@@ -79,19 +79,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 theorem co3InP_iff (a : Array ℕ) (g : Equiv.Perm (Fin 276)) (h : Rep 276 a g) :
     co3InP a = true ↔ g ∈ co3P :=
   siftA_iff_mem_originalSubgroup co3ChainArrays (by norm_num) co3Order_check.1 h
-
-theorem co3P_center_eq_bot : center ↥co3P = ⊥ := by
-  have : IsSimpleGroup ↥co3P :=
-    @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co3.isSimpleGroup_Co3 co3PermEquiv.symm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥co3P) with h | h
-  · exact h
-  · exfalso
-    let _ : CommGroup ↥co3P :=
-      { (inferInstance : Group ↥co3P) with
-        mul_comm := fun a b => mem_center_iff.mp (h ▸ mem_top b) a }
-    have hp := IsSimpleGroup.prime_card (α := ↥co3P)
-    rw [card_co3P] at hp
-    exact absurd hp (by norm_num)
 
 theorem co3AutModel :
     AutModel (Blueprint.NativeSporadic.Carrier .Co3) ↥co3P (co3P.subgroupOf co3P) :=

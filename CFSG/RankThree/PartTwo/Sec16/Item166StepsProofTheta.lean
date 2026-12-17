@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 import CFSG.RankThree.PartOne.S9.MinTwoAction.LiftingSelectedBase
 import CFSG.RankThree.OddKernel.SimpleQuotient
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.CharacterTheory.Semidihedral.Principal.TrivialCoreTorusSubgroupsSupport
 
 public section
 
@@ -29,45 +31,6 @@ variable {G : Type*} [Group G]
     (MulEquiv.subgroupCongr (Subgroup.characteristic_iff_map_eq.mp hD σ))
   map_one' := MulEquiv.ext fun _ => Subtype.ext rfl
   map_mul' _ _ := MulEquiv.ext fun _ => Subtype.ext rfl
-
-theorem exists_mul_mem_normalizer_of_sylow [Finite G] {p : ℕ} [Fact p.Prime] {A V : Subgroup G}
-    (P : Sylow p A) (hP : (P : Subgroup A).map A.subtype = V) {j : G}
-    (hj : j ∈ Subgroup.normalizer (A : Set G)) :
-    ∃ c ∈ A, c * j ∈ Subgroup.normalizer (V : Set G) := by
-  have hVA : V ≤ A := hP ▸ Subgroup.map_subtype_le _
-  have hPV : (P : Subgroup A) = V.subgroupOf A := by
-    rw [← hP, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective A.subtype_injective]
-  have hAnorm : ∀ x ∈ A, j * x * j⁻¹ ∈ A := fun x hx =>
-    (Subgroup.mem_normalizer_iff.mp hj x).mp hx
-  set V₁ := V.map (MulAut.conj j).toMonoidHom with hV₁
-  have hV₁A : V₁ ≤ A := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact hAnorm v (hVA hv)
-  have hV₁card : Nat.card (V₁.subgroupOf A) = Nat.card (P : Subgroup A) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hV₁A).toEquiv, hV₁,
-      Subgroup.card_map_of_injective (MulAut.conj j).injective, ← hP,
-      Subgroup.card_map_of_injective A.subtype_injective]
-  let S₁ : Sylow p A := Sylow.ofCard (V₁.subgroupOf A) (by
-    rw [hV₁card, Sylow.card_eq_multiplicity])
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq A S₁ P
-  refine ⟨c, c.2, ?_⟩
-  have hsub : ∀ v ∈ V, ((c : G) * j) * v * ((c : G) * j)⁻¹ ∈ V := by
-    intro v hv
-    have hmem : (⟨j * v * j⁻¹, hV₁A ⟨v, hv, rfl⟩⟩ : A) ∈ (S₁ : Subgroup A) := by
-      change _ ∈ V₁.subgroupOf A
-      rw [Subgroup.mem_subgroupOf]
-      exact ⟨v, hv, rfl⟩
-    have hmem' : MulAut.conj c • (⟨j * v * j⁻¹, hV₁A ⟨v, hv, rfl⟩⟩ : A) ∈
-        ((c • S₁ : Sylow p A) : Subgroup A) := by
-      rw [Sylow.coe_subgroup_smul]
-      exact Subgroup.smul_mem_pointwise_smul _ _ _ hmem
-    rw [hc, hPV, Subgroup.mem_subgroupOf] at hmem'
-    simp only [MulAut.smul_def, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv] at hmem'
-    have he : ((c : G) * j) * v * ((c : G) * j)⁻¹ = c * (j * v * j⁻¹) * (c : G)⁻¹ := by
-      group
-    rw [he]
-    exact hmem'
-  exact Sec3.mem_normalizer_of_forall_conj_mem hsub
 
 end Generic
 
@@ -318,7 +281,7 @@ theorem false_of_noncentral_pCore [Group.IsPerfect H]
     exact ⟨s, ⟨s, hs, rfl⟩, congrArg Subtype.val hsz⟩
   obtain ⟨y₀, hy₀N, hy₀⟩ := hψsurjN t
   have hy₀NA : y₀ ∈ Subgroup.normalizer (NA : Set H) := by
-    apply Sec3.mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.mp hx
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
@@ -326,7 +289,7 @@ theorem false_of_noncentral_pCore [Group.IsPerfect H]
       rw [map_mul, map_mul, map_inv, hy₀]
       exact (Subgroup.mem_normalizer_iff.mp htN _).mp hx1
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hy₀N hx2) (Subgroup.inv_mem _ hy₀N)
-  obtain ⟨c, hc, hyAh⟩ := exists_mul_mem_normalizer_of_sylow P rfl hy₀NA
+  obtain ⟨c, hc, hyAh⟩ := Semidihedral.Principal.exists_mul_mem_normalizer_of_sylow P rfl hy₀NA
   set y := c * y₀ with hydef
   have hyN : y ∈ Subgroup.normalizer (Q : Set H) := mul_mem hc.2 hy₀N
   have hψc : ψ c ∈ Z := hc.1
@@ -423,7 +386,7 @@ theorem false_of_noncentral_pCore [Group.IsPerfect H]
       intro d₁ d₂ h
       have h' := congrArg (fun w : ↥(Q ⊓ Subgroup.centralizer {(x : H)}) => (w : H)) h
       exact Subtype.ext (Subtype.ext (Subtype.ext h'))
-    exact (CFSG.RankThree.OddKernel.pRank_le_of_injective hq.out.one_lt g hg).trans
+    exact (ComponentClassification.FooteLit.pRank_le_pRank_of_injective hq.out.one_lt g hg).trans
       (hloc Q hQq x hx1 hx2)
   set β : MulAut D := ρD ⟨y, hyN⟩ with hβ
   have hyAh' : ∀ x ∈ Ah, y * x * y⁻¹ ∈ Ah := fun x hx =>
@@ -663,7 +626,7 @@ theorem pRank_inf_centralizer_le_two {G : Type} [Group G] [Finite G] (hG : Theor
     rw [this]
     exact hu2.map K.subtype
   have hu1 : (u : G) ≠ 1 := fun h => hu (Subtype.ext h)
-  have h1 := CFSG.RankThree.OddKernel.pRank_le_of_injective hq.one_lt g hg
+  have h1 := ComponentClassification.FooteLit.pRank_le_pRank_of_injective hq.one_lt g hg
   have h2 := CFSG.RankThree.PartOne.Lifting36.pRank_centralizer_le_localRank hq QG hu2G
     (Subgroup.mem_zpowers (u : G)) hu1
   have h3 := hG.localRank_lt q hq hq3
@@ -680,7 +643,7 @@ end Steps166
 
 theorem step166Theta_of (h2 : Step166ThetaTwo) : Step166Theta := by
   intro G _ _ hG X K hK n hn
-  have : Group.IsPerfect ↥K := isPerfect_of_mem_thetaComponentsIn hK
+  have : Group.IsPerfect ↥K := Sec18.isPerfect_of_mem_thetaComponentsIn189 hK
   exact Steps166.pCore_two_eq_of_odd hn (h2 G hG X K hK n hn)
     fun q hq hq3 Q hQ u hu hu2 => Steps166.pRank_inf_centralizer_le_two hG K hq hq3 Q u hu hu2
 

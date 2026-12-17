@@ -68,7 +68,7 @@ theorem outPNice_trialityD4 {p : ℕ} (hp : p.Prime) {X : Type} [Group X] {f : �
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm'
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .D4 Nat.prime_two hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, hcyc, hord, -, -, ⟨E⟩⟩ :=
     even_triality_exact_automorphism_normal_form hf1 K hcard σ' hσ'

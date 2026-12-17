@@ -369,7 +369,8 @@ theorem mem_range_slGL {g : LinearMap.GeneralLinearGroup k (Fin n → k)}
     (hg : LinearMap.det (g : Module.End k (Fin n → k)) = 1) : g ∈ (slGL n k).range := by
   obtain ⟨A, rfl⟩ := Matrix.GeneralLinearGroup.toLin.surjective g
   have hA : (A : Matrix (Fin n) (Fin n) k).det = 1 := by
-    rw [← LinearMap.det_toLin']
+    rw [← Matrix.det_mulVecLin]
+
     exact hg
   exact ⟨⟨A, hA⟩, Units.ext rfl⟩
 

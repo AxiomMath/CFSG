@@ -66,7 +66,7 @@ theorem pWitness (hb : List.Forall₂ MRep base baseG) (hbX : ∀ g ∈ baseG, g
   obtain ⟨b, hbE, hbZ⟩ := Set.not_subset.mp hEZ
   have hbC : b ∈ X ⊓ Subgroup.centralizer {x} :=
     Subgroup.mem_inf.mpr ⟨hEX hbE, Subgroup.mem_centralizer_singleton_iff.mpr
-      (comm_of_isElemAbelian hE hbE hxE)⟩
+      (LocalAnalysis.RankThreeTheoremC.parity_comm hE hbE hxE)⟩
   by_cases h₁ : ∀ y ∈ s₁.map (entryG (dagG baseG glob)), b * y = y * b
   · by_cases h₂ : ∀ y ∈ s₂.map (entryG (dagG baseG glob)), b * y = y * b
     · exact absurd (hZ b hbC h₁ h₂) hbZ

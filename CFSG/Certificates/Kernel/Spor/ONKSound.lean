@@ -4,6 +4,10 @@ public import CFSG.Certificates.Kernel.Spor.ONVecLib
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.PWord
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Char
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -180,10 +184,10 @@ private theorem digits_run (L : List Char) (R : Nat) : ∀ r j p m, L.length = j
     · have hj1 : j < 154 := Nat.blt_eq.mp hb
       dsimp only at h
       cases h1 : Nat.beq (trit (Char.toNat L[j])) 1 <;> rw [h1] at h
-      · have h1' : trit (Char.toNat L[j]) ≠ 1 := PackFld.false_of_beq h1
+      · have h1' : trit (Char.toNat L[j]) ≠ 1 := nbeq_ne h1
         dsimp only at h
         cases h2 : Nat.beq (trit (Char.toNat L[j])) 2 <;> rw [h2] at h
-        · have h2' : trit (Char.toNat L[j]) ≠ 2 := PackFld.false_of_beq h2
+        · have h2' : trit (Char.toNat L[j]) ≠ 2 := nbeq_ne h2
           exact step p m (hsame p 1 hp (fun x => h1' x.2)) (hsame m 2 hm (fun x => h2' x.2)) h
         · have h2' : trit (Char.toNat L[j]) = 2 := Nat.eq_of_beq_eq_true h2
           dsimp only at h
@@ -213,7 +217,7 @@ theorem digitsK_sound {cs : List Char} {R : Nat} (h : digitsK cs R = true) :
   have e1 : vP R = v.p := by
     rw [hR]
     change (v.p ||| v.m <<< 256) &&& mask 256 = v.p
-    rw [PackFld.mask_eq]
+    rw [Raw.Orb.mask_eq']
     apply Nat.eq_of_testBit_eq
     intro k
     rw [Nat.testBit_and, Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one]
@@ -239,22 +243,9 @@ private noncomputable def dg (c : Char) : Nat :=
 private noncomputable def entsOf (cs : List Char) : List Nat :=
   (cs.filter fun c => !CFSG.F3.Native.wsChar c).map dg
 
-private theorem beq_char (c d : Char) : (c == d) = (c.toNat == d.toNat) :=
-  Bool.eq_iff_iff.mpr (by rw [beq_iff_eq, beq_iff_eq]; exact Char.toNat_inj.symm)
-
-private theorem nbeq (a b : Nat) : Nat.beq a b = (a == b) := by
-  cases h : Nat.beq a b
-  · exact (Bool.eq_false_iff.mpr fun e => by rw [beq_iff_eq] at e; subst e; simp at h).symm
-  · rw [Nat.eq_of_beq_eq_true h]
-    simp
-
-private theorem bIf_eq (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = (c && t || !c && e) := by
-  cases c <;> cases t <;> cases e <;> rfl
-
 private theorem wsK_eq (c : Char) : wsK c.toNat = CFSG.F3.Native.wsChar c := by
   unfold wsK CFSG.F3.Native.wsChar
-  simp only [bIf_eq, nbeq, beq_char]
+  simp only [boolRec_eqS, nbeq_eq, beq_char]
   have e1 : (' ' : Char).toNat = 32 := rfl
   have e2 : ('\t' : Char).toNat = 9 := rfl
   have e3 : ('\n' : Char).toNat = 10 := rfl
@@ -346,29 +337,17 @@ private theorem colsHead_spec {C : Nat → Nat} : ∀ cs : List Char, colsHead C
     · have hne : (ch != '\n') = true := by
         rw [bne, beq_char]
         have : ('\n' : Char).toNat = 10 := rfl
-        rw [this, ← nbeq, hb]
+        rw [this, ← nbeq_eq, hb]
         rfl
       rw [List.dropWhile_cons_of_pos (p := fun x => x != '\n') hne]
       exact colsHead_spec cs h
     · have hne : (ch != '\n') = false := by
         rw [bne, beq_char]
         have : ('\n' : Char).toNat = 10 := rfl
-        rw [this, ← nbeq, hb]
+        rw [this, ← nbeq_eq, hb]
         rfl
       rw [List.dropWhile_cons_of_neg (p := fun x => x != '\n') (by simp [hne])]
       exact h
-
-private theorem bit_eq (x j : Nat) : bit x j = x.testBit j := by
-  unfold bit
-  have e : Nat.land (Nat.shiftRight x j) 1 = x / 2 ^ j % 2 := by
-    change (x >>> j) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [e, Nat.testBit_eq_decide_div_mod_eq, nbeq]
-  cases h : decide (x / 2 ^ j % 2 = 1)
-  · simp at h
-    simp [h]
-  · simp at h
-    simp [h]
 
 private theorem colEnt_spec {C : Nat → Nat} {i j e : Nat} (hj : j < 154)
     (h : colEnt C (i * 154 + j) e = true) :
@@ -381,17 +360,17 @@ private theorem colEnt_spec {C : Nat → Nat} {i j e : Nat} (hj : j < 154)
       (Nat.beq (e % 3) 1) (bit (vP (C ((i * 154 + j) % 154))) ((i * 154 + j) / 154)),
     Bool.rec (motive := fun _ => Bool) (Bool.not (Nat.beq (e % 3) 2))
       (Nat.beq (e % 3) 2) (bit (vM (C ((i * 154 + j) % 154))) ((i * 154 + j) / 154))) = true at h
-  rw [hi, hm, bAnd_iff, bit_eq, bit_eq] at h
+  rw [hi, hm, bAnd_iff, bit_testBit, bit_testBit] at h
   obtain ⟨h1, h2⟩ := h
   constructor
   · cases hb : (vP (C j)).testBit i <;> rw [hb] at h1
     · have : Nat.beq (e % 3) 1 = false := by simpa using h1
-      have := PackFld.false_of_beq this
+      have := nbeq_ne this
       simp [this]
     · simp [Nat.eq_of_beq_eq_true h1]
   · cases hb : (vM (C j)).testBit i <;> rw [hb] at h2
     · have : Nat.beq (e % 3) 2 = false := by simpa using h2
-      have := PackFld.false_of_beq this
+      have := nbeq_ne this
       simp [this]
     · simp [Nat.eq_of_beq_eq_true h2]
 
@@ -413,10 +392,10 @@ theorem colsK_sound {C : Nat → Nat} {cs : List Char} (h : colsK C cs = true) :
   obtain ⟨-, hp, hm⟩ := hc
   have hp' : vP (C j) < 2 ^ 154 := by
     have := Nat.blt_eq.mp hp
-    rwa [PackFld.shl_eq, Nat.one_mul] at this
+    rwa [PF.shl_eq, Nat.one_mul] at this
   have hm' : vM (C j) < 2 ^ 154 := by
     have := Nat.blt_eq.mp hm
-    rwa [PackFld.shl_eq, Nat.one_mul] at this
+    rwa [PF.shl_eq, Nat.one_mul] at this
   rw [getElem!_pos _ j (by simp [transpose, hj]), Array.getElem_map]
   unfold wOfK transpose
   rw [Array.getElem_ofFn]
@@ -466,7 +445,7 @@ theorem colsK_sound {C : Nat → Nat} {cs : List Char} (h : colsK C cs = true) :
 theorem bits_sound {Y : Nat} (h : canon Y = true) {t : Nat} (ht : t < 154) :
     (wOfK Y).bitP t = bit (vP Y) t ∧ (wOfK Y).bitM t = bit (vM Y) t := by
   have _ := h
-  rw [bit_eq, bit_eq]
+  rw [bit_testBit, bit_testBit]
   exact bit_ofV (vOf Y) (by omega)
 
 theorem canon_sound {X : Nat} (h : canon X = true) : canon154 (wOfK X) = true := canon154_vOf h
@@ -532,9 +511,6 @@ private theorem encW_lt : ∀ w : List Int, (∀ l ∈ w, l ≠ 0 ∧ l.natAbs �
     simp only [encW, List.length_cons, Nat.pow_succ]
     have : encL l * 16 ^ w.length ≤ 15 * 16 ^ w.length := Nat.mul_le_mul_right _ (by omega)
     omega
-
-private theorem shr4 (W k : Nat) : W >>> (4 * k) = W / 16 ^ k := by
-  rw [Nat.shiftRight_eq_div_pow, Nat.pow_mul]
 
 private theorem decW_congr {W W' : Nat} : ∀ L, (∀ k < L, (W >>> (4 * k)) % 16 = (W' >>> (4 * k)) % 16) →
     CFSG.KS.Words.decW W L = CFSG.KS.Words.decW W' L

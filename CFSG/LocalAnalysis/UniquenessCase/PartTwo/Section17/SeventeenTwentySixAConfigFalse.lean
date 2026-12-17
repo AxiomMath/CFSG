@@ -53,7 +53,7 @@ theorem config17_26a_II_relIndex
     exact inf_pCoreOf_sup_conj_eq hAel hATI h2rk hO1
   have hBrel : B.relIndex A = 2 := by
     rw [hBeq, E3.relIndex_eq_two_pow
-      (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hAel),
+      (G92.isPGroup_two_of_elem hAel),
       mQuot_nVSub_eq_one hAel hO1]
     norm_num
   have hAH : A ≤ H := hAT.trans le_sup_right

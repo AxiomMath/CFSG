@@ -49,15 +49,15 @@ theorem QB_conj (g : G) (B : Subgroup G) : QB (conjSubgroup g B) = conjSubgroup 
 
 omit [Finite G] in
 theorem Ctx.conj_Q_eq (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) : conjSubgroup m Q = Q :=
-  conjSubgroup_eq_self_iff.mpr (hc.hyp.Q_normal.2 hm)
+  LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.hyp.Q_normal.2 hm)
 
 omit [Finite G] in
 theorem Ctx.conj_Z_eq (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) : conjSubgroup m Z = Z :=
-  conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hm)
+  LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.hyp.Z_normal.2 hm)
 
 omit [Finite G] in
 theorem Ctx.conj_M_eq (_hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) : conjSubgroup m M = M := by
-  rw [conjSubgroup_eq_self_iff]
+  rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   exact (Subgroup.mem_normalizer_iff.mpr fun x => by
     constructor
     · intro hx; exact M.mul_mem (M.mul_mem hm hx) (M.inv_mem hm)
@@ -86,7 +86,7 @@ omit [Finite G] in
 theorem Ctx.LB_conj (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M) :
     LB M Q (conjSubgroup m B) = conjSubgroup m (LB M Q B) := by
   unfold LB
-  rw [QB_conj, conjSubgroup_sup', conjSubgroup_inf, hc.conj_Q_eq hm, hc.conj_M_eq hm]
+  rw [QB_conj, Tim77.conjSubgroup_sup_t77, conjSubgroup_inf, hc.conj_Q_eq hm, hc.conj_M_eq hm]
 
 @[expose] def CNtGrp (M L B Z : Subgroup G) (t : G) (hL : L ≤ M)
     (hZ : M ≤ Subgroup.normalizer (Z : Set G)) : Subgroup G where
@@ -140,5 +140,112 @@ theorem GenByB.conj_of_mem {M Q B : Subgroup G} (h : GenByB M Q B) {m : G} (hm :
     (X : Subgroup (GL ι K)) (R V Z N : Subgroup G) : Prop :=
   ∃ φ : R →* GL ι K, φ.range = X ∧ φ.ker = N.subgroupOf R ∧
     SectionAct K R V Z φ (fun g => (g : Matrix ι ι K))
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+public theorem tsm_mem_bar {G : Type} [Group G] [Finite G] {M Q : Subgroup G}
+    [(Q.subgroupOf M).Normal] {S : Subgroup G} {ℓ : Mbar M Q} (hℓ : ℓ ∈ bar M Q S) :
+    ∃ t : ↥M, (t : G) ∈ S ∧ (QuotientGroup.mk t : Mbar M Q) = ℓ := by
+  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hℓ
+  exact ⟨x, Subgroup.mem_subgroupOf.mp hx, rfl⟩
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G} [(Q.subgroupOf M).Normal] [Finite G]
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.RankThree.GF2n.Stroth80.S714
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} [(Q.subgroupOf M).Normal]
+
+omit [Finite G] in
+public theorem exists_of_mem_bar {S : Subgroup G} {g : Mbar M Q} (hg : g ∈ bar M Q S) :
+    ∃ m : ↥M, (m : G) ∈ S ∧ (QuotientGroup.mk m : Mbar M Q) = g := by
+  obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hg
+  exact ⟨m, Subgroup.mem_subgroupOf.mp hm, rfl⟩
+
+end CFSG.RankThree.GF2n.Stroth80.S714
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G}
+
+omit [Finite G] in
+public theorem Ctx.conj_le_of_commute (hc : Ctx M Q Z B)
+    (horth : ∀ m ∈ M, (∀ x ∈ conjSubgroup m B, ∀ y ∈ B, x * y = y * x) →
+      conjSubgroup m B ≤ B ⊔ Z)
+    {m₁ m₂ : G} (hm₁ : m₁ ∈ M) (hm₂ : m₂ ∈ M)
+    (hcomm : ∀ x ∈ conjSubgroup m₂ B, ∀ y ∈ conjSubgroup m₁ B, x * y = y * x) :
+    conjSubgroup m₂ B ≤ conjSubgroup m₁ B ⊔ Z := by
+  have hm : m₁⁻¹ * m₂ ∈ M := M.mul_mem (M.inv_mem hm₁) hm₂
+  have he : conjSubgroup m₁ (conjSubgroup (m₁⁻¹ * m₂) B) = conjSubgroup m₂ B := by
+    rw [← conjSubgroup_mul, mul_inv_cancel_left]
+  have h1 : conjSubgroup (m₁⁻¹ * m₂) B ≤ B ⊔ Z := by
+    refine horth _ hm fun x hx y hy => ?_
+    have hx' : m₁ * x * m₁⁻¹ ∈ conjSubgroup m₂ B := by
+      rw [← he, mem_conjSubgroup]
+      simpa [mul_assoc] using hx
+    have hy' : m₁ * y * m₁⁻¹ ∈ conjSubgroup m₁ B := by
+      rw [mem_conjSubgroup]
+      simpa [mul_assoc] using hy
+    have h2 := hcomm _ hx' _ hy'
+    have h3 : m₁ * (x * y) * m₁⁻¹ = m₁ * (y * x) * m₁⁻¹ := by
+      calc m₁ * (x * y) * m₁⁻¹ = (m₁ * x * m₁⁻¹) * (m₁ * y * m₁⁻¹) := by group
+        _ = (m₁ * y * m₁⁻¹) * (m₁ * x * m₁⁻¹) := h2
+        _ = m₁ * (y * x) * m₁⁻¹ := by group
+    simpa using h3
+  have h2 : conjSubgroup m₁ (conjSubgroup (m₁⁻¹ * m₂) B) ≤ conjSubgroup m₁ (B ⊔ Z) :=
+    Subgroup.map_mono h1
+  rwa [he, Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hm₁] at h2
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G} {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
+
+omit [Finite K] in
+public theorem Ctx.orth_aux (hc : Ctx M Q Z B)
+    (horth : ∀ m ∈ M, (∀ x ∈ conjSubgroup m B, ∀ y ∈ B, x * y = y * x) →
+      conjSubgroup m B ≤ B ⊔ Z)
+    (h : GlobalModelData M Q Z γ M₀) {p p' : M₀.E} {m₁ m₂ : G} (hm₁ : m₁ ∈ M) (hm₂ : m₂ ∈ M)
+    (hp0 : p ≠ 0) (hp : p ∈ M₀.img (conjSubgroup m₁ B)) (hp' : p' ∈ M₀.img (conjSubgroup m₂ B))
+    (hnp : ∀ c : K, p' ≠ c • p) : M₀.B p p' ≠ 0 := by
+  intro h0
+  have hc₁ := hc.conj_of_mem hm₁
+  have hc₂ := hc.conj_of_mem hm₂
+  obtain ⟨b₁, -, -, hB₁, -, -⟩ := hc₁.dictB h
+  obtain ⟨b₂, -, -, hB₂, -, -⟩ := hc₂.dictB h
+  obtain ⟨s₁, rfl⟩ := (hB₁ p).mp hp
+  obtain ⟨s₂, rfl⟩ := (hB₂ p').mp hp'
+  have hs₁ : s₁ ≠ 0 := fun h' => hp0 (by rw [h', zero_smul])
+  have hs₂ : s₂ ≠ 0 := fun h' => hnp 0 (by rw [h', zero_smul, zero_smul])
+  have h12 : M₀.B b₁ b₂ = 0 := by
+    simpa only [map_smul, LinearMap.smul_apply, smul_eq_mul, mul_eq_zero, hs₁, hs₂, false_or]
+      using h0
+  have hcomm : ∀ x ∈ conjSubgroup m₂ B, ∀ y ∈ conjSubgroup m₁ B, x * y = y * x := by
+    rw [M₀.commute_iff h.reg hc₂.le hc₁.le]
+    intro e he f hf
+    obtain ⟨t₂, rfl⟩ := (hB₂ e).mp he
+    obtain ⟨t₁, rfl⟩ := (hB₁ f).mp hf
+    simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, Tim79.QuadModel.B_comm b₂ b₁, h12,
+      neg_zero, mul_zero]
+  have hle := Gl37.img_le_of_le_sup_Z h hc₁.le (hc.conj_le_of_commute horth hm₁ hm₂ hcomm)
+  obtain ⟨r, hr⟩ := (hB₁ _).mp (hle hp')
+  exact hnp (r * s₁⁻¹) (by rw [hr, smul_smul, mul_assoc, inv_mul_cancel₀ hs₁, mul_one])
 
 end CFSG.RankThree.GF2n.Stroth80

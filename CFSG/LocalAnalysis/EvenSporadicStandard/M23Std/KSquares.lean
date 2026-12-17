@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.NOne
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem sq_mem_F [Finite G] (h : OneClassData L z t)
   have hE := (phiv_eq_one_iff h D hkk).1 hphi
   obtain ⟨f, hf, b, hb, hfb⟩ :=
     exists_mul_of_mem_sup_of_le_centralizer (zpowers_le_centralizer_of_le h D.F_le) hE
-  rcases mem_zpowers_involution h.z_mul_self hb with hb1 | hbz
+  rcases zpowers_cases h.z_mul_self hb with hb1 | hbz
   · rw [hfb, hb1, mul_one]
     exact hf
   · exfalso

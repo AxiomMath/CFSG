@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.ComponentDirectProduct
 public import CFSG.Quasithin.Background.GoldschmidtE23Blocks
 public import CFSG.GroupTheory.OrbitClosureSubgroupOf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenEighteenBound
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -336,7 +337,7 @@ theorem preDeltaMap_ker_eq_pCore (L : Subgroup G) (A : Subgroup (Bar2 L)) :
   rw [preDeltaMap_ker L A]
   ext z
   rw [Subgroup.mem_comap, Subgroup.mem_subgroupOf]
-  exact (CFSG.mem_openPCoreOf_iff (Subgroup.inclusion (preDelta_le L A) z)).symm
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (Subgroup.inclusion (preDelta_le L A) z)).symm
 
 theorem preDelta_eq_perfDelta_sup_pCore (L : Subgroup G) (A : Subgroup (Bar2 L))
     (hAlt : IsAlt ↥A 5) :
@@ -346,7 +347,7 @@ theorem preDelta_eq_perfDelta_sup_pCore (L : Subgroup G) (A : Subgroup (Bar2 L))
   have hperfA : Group.IsPerfect ↥A := by
     obtain ⟨eA⟩ := hAlt
     have : Group.IsPerfect ↥(alternatingGroup (Fin 5)) :=
-      ⟨CFSG.GroupTheory.AlternatingFive.commutator_eq_top⟩
+      ⟨commutator_alt_five⟩
     exact Group.IsPerfect.ofSurjective (f := eA.symm.toMonoidHom) eA.symm.surjective
   have : Group.IsPerfect ↥A := hperfA
   set P := preDelta L A with hPdef
@@ -455,7 +456,7 @@ theorem isAlt_imageBar2_perfDelta (D : Data G) {L : Subgroup G} (hL : L ∈ calC
     rw [imageBar2, Subgroup.map_eq_bot_iff]
     intro z hz
     exact (QuotientGroup.eq_one_iff z).mpr
-      ((CFSG.mem_openPCoreOf_iff z).mp (hOleO2H (Subgroup.mem_subgroupOf.mp hz)))
+      ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff z).mp (hOleO2H (Subgroup.mem_subgroupOf.mp hz)))
   have himageP : imageBar2 H P = K := by
     rw [hPdef, preDelta_eq_perfDelta_sup_pCore L A hAlt,
       imageBar2_sup hQH (hOleO2H.trans hO2HleH), hO2image, sup_bot_eq]
@@ -478,13 +479,13 @@ theorem isAlt_imageBar2_perfDelta (D : Data G) {L : Subgroup G} (hL : L ∈ calC
       have hz2 : Subgroup.inclusion hPH z ∈ CFSG.pCore 2 ↥H :=
         (QuotientGroup.eq_one_iff _).mp hz1
       rw [Subgroup.mem_subgroupOf]
-      exact (CFSG.mem_openPCoreOf_iff (Subgroup.inclusion hPH z)).mpr hz2
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (Subgroup.inclusion hPH z)).mpr hz2
     · intro hz
       apply Subtype.ext
       show bar2Incl hPH z = 1
       rw [bar2Incl, MonoidHom.comp_apply]
       exact (QuotientGroup.eq_one_iff _).mpr
-        ((CFSG.mem_openPCoreOf_iff (Subgroup.inclusion hPH z)).mp
+        ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (Subgroup.inclusion hPH z)).mp
           (Subgroup.mem_subgroupOf.mp hz))
   have hOleKer : (CFSG.Open.pCoreOf 2 L).subgroupOf P ≤ fP.ker := by
     intro z hz
@@ -560,7 +561,7 @@ theorem isQuasisimple_imageBar2_perfDelta (D : Data G) {L : Subgroup G}
     CFSG.IsQuasisimple ↥(imageBar2 (memberDelta D L A) (perfDelta L A)) := by
   obtain ⟨eK⟩ := isAlt_imageBar2_perfDelta D hL A hAlt
   have hq5 : CFSG.Open.IsQuasisimple ↥(alternatingGroup (Fin 5)) :=
-    CFSG.CGT.PushingUpLit.BHS.isQuasisimple_alternatingGroup (by norm_num)
+    TwelveThirteen.isQuasisimple_alternatingGroup (by norm_num)
   exact (CFSG.Quasithin.A3.isQuasisimple_iff_open).mpr (hq5.of_mulEquiv eK)
 
 
@@ -669,7 +670,7 @@ theorem commute_imageBar2_perfDelta_conj (D : Data G) {L : Subgroup G} (hL : L �
       rw [show ((⁅xsH, ysH⁆ : ↥H) : G) = ⁅(xs : G), (ys : G)⁆ from
         map_commutatorElement H.subtype xsH ysH]
       exact hO2M_H hmemM
-    exact (CFSG.mem_openPCoreOf_iff (⁅xsH, ysH⁆)).mp hmemG
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⁅xsH, ysH⁆)).mp hmemG
   have hmain : ⁅bar2Incl hQsH xs, bar2Incl hQtH ys⁆ = 1 := by
     have h1 : bar2Incl hQsH xs = (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) xsH := rfl
     have h2 : bar2Incl hQtH ys = (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) ysH := rfl
@@ -787,7 +788,7 @@ theorem gap17_19_A5Members (D : Data G) (V₀ V : Subgroup G) :
     simp at h5
   have hKL2 : IsL2 ↥K 2 := by
     obtain ⟨eK⟩ := isAlt_imageBar2_perfDelta D hL A hAlt
-    exact CFSG.Quasithin.H13.A5.lieModel_of_alternating_five eK
+    exact OddStandard.Seitz77.lieModel_of_alt eK
   have hT12 : IsPGroup 2 T1 := by
     have hT2H : IsPGroup 2 ↥(D.T.subgroupOf H) :=
       IsPGroup.of_equiv D.sylowM.isPGroup

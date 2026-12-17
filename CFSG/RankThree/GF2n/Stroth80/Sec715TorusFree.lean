@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec715OrthTorus
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupFixedCard
 public import CFSG.RankThree.GF2n.Stroth80.NonsingularPerp
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupSwap
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -140,11 +142,6 @@ theorem smul_mem_fixedSub_of_normalizer {S : Set Γ} {g : Γ}
 end ModuleFacts
 
 omit [Finite K] [CharP K 2] in
-theorem finrank_quadPlus_space : Module.finrank K (Fin n ⊕ Fin n → K) = 2 * n := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
-  ring
-
-omit [Finite K] [CharP K 2] in
 theorem exists_gom_swap (hn : 2 ≤ n) (P : HypPair (quadPlus n K)) :
     ∃ w : Gom (quadPlus n K), w.app P.e = P.f ∧ w.app P.f = P.e :=
   exists_gom_pair (nondegenerate_polarBilin_quadPlus n K)
@@ -186,7 +183,7 @@ theorem torus_smul_fixed (hn : 3 ≤ n) (P : HypPair (quadPlus n K)) {s : K} (hs
     (hτx : torusG hn P hs • x = x) : torusG hn P hs • g • x = g • x := by
   have hQ := nondegenerate_polarBilin_quadPlus n K
   obtain ⟨c, hc0, hc⟩ := exists_app_eq_smul_of_mem_normalizer_Lom hQ
-    (by rw [finrank_quadPlus_space]; omega) P.Q_e P.e_ne_zero
+    (by rw [finrank_ambient]; omega) P.Q_e P.e_ne_zero
     ((Subgroup.normalizer _).inv_mem hg)
   have hmem := torus_comm_mem_Lom hn P hs hc0 hc
   have h1 : (g⁻¹ * torusG hn P hs * g⁻¹⁻¹ * (torusG hn P hs)⁻¹) • torusG hn P hs • x = x := by
@@ -211,7 +208,7 @@ theorem torus_not_trivial (hn : 4 ≤ n)
   have hQ := nondegenerate_polarBilin_quadPlus n K
   have hfin : FiniteDimensional K (Fin n ⊕ Fin n → K) := inferInstance
   obtain ⟨b₁, hb₁e, hQb₁⟩ := exists_nonsingular_perp hQ
-    (by rw [finrank_quadPlus_space]; omega) P.e_ne_zero
+    (by rw [finrank_ambient]; omega) P.e_ne_zero
   obtain ⟨b, hbf, hbe, hQb, -⟩ := exists_perp_eichlerG_eq (e := P.f) (f := P.e) (w := b₁) P.Q_e
     (by rw [P.polar_fe]; exact one_ne_zero) hb₁e
   have hQb0 : (quadPlus n K) b ≠ 0 := by rw [hQb]; exact hQb₁

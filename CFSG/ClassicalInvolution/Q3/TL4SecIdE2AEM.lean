@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.AE.PermElt
 public import CFSG.ClassicalInvolution.Q3.AE.Twins
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.TL4.SecIdE2
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 
 variable {n : ℕ}
-
-theorem eq_ofVec_mul_ofPerm (a : Wr n) : a = ofVec a.vec * ofPerm a.perm := by
-  refine Wr.ext (funext fun i => ?_) ?_
-  · show a.vec i = a.vec i + 0
-    rw [add_zero]
-  · show a.perm = 1 * a.perm
-    rw [one_mul]
 
 theorem ofVec_conj_embed (ι : Fin 4 ↪ Fin n) (w : Fin n → ZMod 2) (a : Wr 4) :
     ofVec w * embed ι a * (ofVec w)⁻¹ = embed ι (ofVec (w ∘ ι) * a * (ofVec (w ∘ ι))⁻¹) := by
@@ -28,7 +22,7 @@ theorem ofVec_conj_embed (ι : Fin 4 ↪ Fin n) (w : Fin n → ZMod 2) (a : Wr 4
     · obtain ⟨i, rfl⟩ := hx
       rw [embedVec_apply, embed_vec, embedVec_apply, embed_perm, embedPerm_symm_apply]
     · rw [embedVec_of_not_mem ι _ hx, embed_vec, embedVec_of_not_mem ι _ hx, embed_perm,
-        embedPerm_symm_of_not_mem ι _ hx, add_zero, zmod_two_add_self]
+        embedPerm_symm_of_not_mem ι _ hx, add_zero, zmod2_add_self]
   · show 1 * embedPerm ι a.perm * 1⁻¹ = embedPerm ι (1 * a.perm * 1⁻¹)
     simp only [one_mul, inv_one, mul_one]
 
@@ -97,7 +91,7 @@ theorem exists_normalizing_embed (ι κ : Fin 4 ↪ Fin n) {p q : Fin n} (hpq : 
   · rintro _ ⟨a, ha, rfl⟩
     refine ⟨_, local_swap_kList i₁ i₂ hi _ ⟨hw1, hw0⟩ a ha, ?_⟩
     rw [← ofVec_conj_embed, ← hcs, ← ofPerm_conj_embed hc]
-    conv_rhs => rw [eq_ofVec_mul_ofPerm v]
+    conv_rhs => rw [PhilipHall.Frame.TwinPerpV3.A6S.CertB.eq_ofVec_mul_ofPerm v]
     group
 
 theorem exists_normalizing_memBar (hn : 5 ≤ n) {α β : Finset (Fin n)} (h : α.card = 4)
@@ -139,10 +133,5 @@ theorem exists_normalizing_memBar_of_comm (hn : 5 ≤ n) {α β : Finset (Fin n)
   refine ⟨v, hv, hvv, fun a ha => ?_⟩
   rw [show v * a * v⁻¹ = a by rw [← hcomm a ha v hv]; group]
   exact ha
-
-theorem comm_memBar_twin (α : Finset (Fin n)) (h : α.card = 4) :
-    ∀ x ∈ memBar α h true, ∀ y ∈ memBar α h false, x * y = y * x := by
-  rintro _ ⟨a, ha, rfl⟩ _ ⟨a', ha', rfl⟩
-  rw [← map_mul, ← map_mul, comm_memK_memKStar (emb α h) a ha a' ha']
 
 end CFSG.ClassicalInvolution.Q3.TL4.SecIdE2

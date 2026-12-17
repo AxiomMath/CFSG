@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviHom
 public import CFSG.LieType.Steinberg.Isogeny.E6
 public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParF2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,18 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CF
   CFSG.StandardType.GGHalf CFSG.Timmesfeld.LieEmbed CFSG.LieType.Steinberg.Adjoint
   CFSG.LieType.Steinberg.Minuscule CFSG.LieType.Steinberg.Isogeny
   CFSG.EvenSmallLie.UnitarySix.YamadaPar
-
-private theorem e6ae_xr_mul_self
-    (β : Fin Tag.E6.rank → ℤ) : xr β * xr β = 1 := by
-  apply Subtype.ext
-  show pinnedX .E6 F2 β 1 * pinnedX .E6 F2 β 1 = (1 : ModGL .E6 F2)
-  rw [← pinnedX_add]
-  rw [show (1 : F2) + 1 = 0 by rw [one_add_one_eq_two, gf2_two], pinnedX_zero]
-
-private theorem e6ae_xr_inv
-    (β : Fin Tag.E6.rank → ℤ) : (xr β)⁻¹ = xr β := by
-  rw [inv_eq_iff_mul_eq_one]
-  exact e6ae_xr_mul_self β
 
 private noncomputable def e6ae_b : Module.Basis (Fin e6Data.d) (ZMod 2) (Fin e6Data.d →₀ ZMod 2) :=
   Finsupp.basisSingleOne
@@ -38,10 +27,10 @@ private theorem e6ae_digVec_apply (c : ℕ) (i : Fin e6Data.d) :
   by_cases _h : 2 ≤ c ∧ c / 2 - 1 < e6Data.d
   · rw [dite_eq_left _h, dite_eq_left _h]
     rw [CharTwo.neg_eq, one_pow, one_smul, Finsupp.single_apply]
-    by_cases hi : (⟨c / 2 - 1, _h.2⟩ : Fin e6Data.d) = i
-    · rw [ite_eq_left hi, ite_eq_left (congrArg Fin.val hi).symm]
-    · rw [ite_eq_right hi, ite_eq_right (fun hv => hi (Fin.ext hv).symm)]
-  · rw [dite_eq_right _h, dite_eq_right _h, Finsupp.zero_apply]
+    by_cases hi : i = (⟨c / 2 - 1, _h.2⟩ : Fin e6Data.d)
+    · rw [ite_eq_left hi, ite_eq_left (congrArg Fin.val hi)]
+    · rw [ite_eq_right hi, ite_eq_right (fun hv => hi (Fin.ext hv))]
+  · rw [dite_eq_right _h, dite_eq_right _h, zero_apply]
 
 private noncomputable def e6ae_matE (k : ℕ) : Matrix (Fin e6Data.d) (Fin e6Data.d) (ZMod 2) :=
   fun i j =>
@@ -588,19 +577,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CF
   CFSG.StandardType.GGHalf CFSG.Timmesfeld.LieEmbed CFSG.LieType.Steinberg.Adjoint
   CFSG.LieType.Steinberg.Minuscule CFSG.LieType.Steinberg.Isogeny
   CFSG.EvenSmallLie.UnitarySix.YamadaPar
-
-private theorem e6ae_conj_mem_closure {G : Type*} [Group G] {s : Set G} {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ s, g * x * g⁻¹ ∈ H) : ∀ x ∈ Subgroup.closure s, g * x * g⁻¹ ∈ H := by
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy => exact h y hy
-  | one => simp
-  | mul y z hy hz ihy ihz =>
-    rw [show g * (y * z) * g⁻¹ = (g * y * g⁻¹) * (g * z * g⁻¹) by group]
-    exact H.mul_mem ihy ihz
-  | inv y hy ihy =>
-    rw [show g * y⁻¹ * g⁻¹ = (g * y * g⁻¹)⁻¹ by group]
-    exact H.inv_mem ihy
 
 end CFSG.StandardType.GGSixE6Two
 

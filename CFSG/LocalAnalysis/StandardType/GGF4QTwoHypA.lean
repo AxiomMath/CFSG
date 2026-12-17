@@ -21,7 +21,6 @@ public import CFSG.CGT.PushingUpLit.Glue.ClassXBasic
 public import CFSG.CGT.PushingUpLit.Glue.RadicalSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512DeltaA
@@ -29,10 +28,6 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 import CFSG.GroupTheory.PCore.Transport
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
@@ -43,6 +38,10 @@ import CFSG.LocalAnalysis.WeakClosure81.SixSix
 import CFSG.Quasithin.Recognition.GoldschmidtFan86Hyp
 import CFSG.Quasithin.Recognition.GoldschmidtFan86UnivStab
 import CFSG.Timmesfeld.Moufang.Three
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -62,7 +61,7 @@ theorem center_eq_bot_of_f4EndMarking
   obtain ⟨R, _, I, F, -, -, θ, hPl, hm⟩ := largeEvenRawDatum_exists hraw
   have hmod := CFSG.LocalAnalysis.GLTheoremA.I161aNames.lieModel_models_of_blueprint hm
   obtain ⟨-, ⟨e⟩⟩ :=
-    CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement R _ _ _ _ hmod
+    CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement R _ _ _ _ hmod
   have hlab := hP lab hPl
   have hcard : Nat.card (CFSG.Open.griessHopfMultiplier R) = 1 := by
     rw [Nat.card_congr e.toEquiv]
@@ -109,7 +108,7 @@ theorem le_normalizer_of_sstar_markingA {G : Type} [Group G] [Finite G] {B : Sub
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (le_refl 1) hK
   exact UnitTB.exists_noncyclic_of_torusLift Nat.prime_three (show 2 ≤ (r + 1) / 2 by omega) hL θ
-    (TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (r + 1) K)
+    (TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (r + 1) K)
       (TwoThree.ggTorusLift_two hK2 (by omega)))
 
 theorem ffNotWeaklyClosed_of_conj {G : Type} [Group G] {y : G}
@@ -206,7 +205,7 @@ theorem exists_torus_of_markingA {G : Type} [Group G] [Finite G] {M : Subgroup G
   have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (le_refl 1) hK
-  have hlift := TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (r + 1) K)
+  have hlift := TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (r + 1) K)
     (TwoThree.ggTorusLift_two hK2 (by omega))
   obtain ⟨U, E, hU, hU2, hEU, hE, hEcard, -⟩ := hlift M (ggQuotHom θ)
     (ggQuotHom_surjective θ) (by rw [ker_ggQuotHom]) hL
@@ -257,9 +256,9 @@ theorem le_normalizer_of_isComponentOf_cyclic {G : Type} [Group G] [Finite G] {b
     Subgroup.centralizer ({b} : Set G) ≤ Subgroup.normalizer (M : Set G) := by
   intro g hg
   have hcomp' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_conj hcomp g
-  rw [map_conj_eq_of_mem hg] at hcomp'
+  rw [ggRCS_map_conj_eq_of_mem hg] at hcomp'
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute hcomp' hcomp with h | h
-  · exact mem_normalizer_iff_map_conj.mpr h
+  · exact sz32b_mem_normalizer_iff_map.mpr h
   · exfalso
     obtain ⟨S, hSM, hSp, hSnc⟩ := hnc
     have hle : M.map (MulAut.conj g).toMonoidHom ≤ Subgroup.centralizer (M : Set G) :=

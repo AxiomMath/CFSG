@@ -111,7 +111,7 @@ omit [Finite K] [CharP K 2] in
 theorem card_center_linBlockSL_eq {I : Set ℕ} (a : Fin n) :
     Nat.card (Subgroup.center ↥(linBlockSL K n I a)) =
       Nat.card (scalars (linBlockLen n I a) K) := by
-  have h := LeviBlock.map_center_mulEquiv (slEquivToGLRange (K := K) (linBlockLen n I a))
+  have h := center_map_mulEquiv (slEquivToGLRange (K := K) (linBlockLen n I a))
   rw [← h, Subgroup.card_map_of_injective
     (f := (slEquivToGLRange (K := K) (linBlockLen n I a)).toMonoidHom)
     (slEquivToGLRange (K := K) (linBlockLen n I a)).injective,
@@ -166,7 +166,7 @@ theorem exists_levi_section_linear (hn : 1 ≤ n) (I : Set ℕ) (a : Fin n)
   have hθ' : Function.Surjective θ' :=
     ((QuotientGroup.mk'_surjective _).comp (blockHom_surjective I a)).comp eY.symm.surjective
   have : IsSimpleGroup (blockQuot K n I a) := hX.2
-  have hsec := S622IsSimpleSection.of_surjective θ' hθ' (LeviBlock.exists_noncomm_centerQuotient hX)
+  have hsec := S622IsSimpleSection.of_surjective θ' hθ' (HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hX)
   refine ⟨ρ'.range, θ'.ker.map ρ'.range.subtype, ?_, hsec, ?_, ?_⟩
   · rintro _ ⟨y, rfl⟩
     exact ⟨((y : ↥(blockPre K n I a)) : ↥(flagStabilizer n K I)).1,

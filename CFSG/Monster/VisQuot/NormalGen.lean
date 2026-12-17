@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.VisQuot.Image
 public import CFSG.Monster.VisQuot.Words
+import CFSG.Shared.Monster.CodeAut.BridgeData
 
 public noncomputable section
 
@@ -146,8 +147,8 @@ theorem signH_mem_commutator_of_span {x : Fin 24 → ZMod 2}
     obtain ⟨p, hp, j, rfl⟩ := hx
     obtain ⟨q, hq⟩ : ∃ q : AutPerm, (q : Equiv.Perm (Fin 24)) = p := by
       rcases hp with rfl | rfl
-      · exact ⟨pAAut, pA_eq_bridgePA⟩
-      · exact ⟨pBAut, pB_eq_bridgePB⟩
+      · exact ⟨pAAut, pA_eq⟩
+      · exact ⟨pBAut, pB_eq⟩
     convert commutatorElement_mem (signH (bC j)) (permHomH q) using 1
     rw [commutatorElement_signH]
     exact signH_congr (by

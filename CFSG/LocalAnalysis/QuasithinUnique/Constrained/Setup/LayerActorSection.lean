@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorSection1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorLayer
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -34,7 +35,7 @@ theorem mem_subOf {I : Submodule (ZMod 2) W} {v : V} :
 
 theorem apply_mem_subOf {I : Submodule (ZMod 2) W} {x : MulAut V}
     (hx : ∀ u ∈ I, binPsi θ x u ∈ I) {v : V} (hv : v ∈ subOf θ I) : x v ∈ subOf θ I := by
-  rw [mem_subOf, ← binPsi_toAdd]
+  rw [mem_subOf, ← B42L2.toAdd_binPsi]
   exact hx _ hv
 
 @[expose] def restrictAut (I : Subgroup V) (x : MulAut V) (h : ∀ v ∈ I, x v ∈ I)
@@ -112,11 +113,6 @@ section Facts
 variable {V : Type} [CommGroup V] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   (θ : V ≃* Multiplicative W) {L A : Subgroup (MulAut V)} {I : Submodule (ZMod 2) W}
 
-theorem range_comp_of_surjective {G₁ G₂ G₃ : Type*} [Group G₁] [Group G₂] [Group G₃]
-    (f : G₂ →* G₃) (e : G₁ →* G₂) (he : Function.Surjective e) : (f.comp e).range = f.range := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 he]
-  exact (MonoidHom.range_eq_map f).symm
-
 theorem range_tauW_L
     (hAn : A.map (binPsi θ).toMonoidHom ≤
       Subgroup.normalizer ((L.map (binPsi θ).toMonoidHom : Subgroup (W ≃ₗ[ZMod 2] W)) :
@@ -130,7 +126,7 @@ theorem range_tauW_L
       linToMulAut.comp ((actOn (L.map (binPsi θ).toMonoidHom) (A.map (binPsi θ).toMonoidHom) I
         hAn hI (L.map (binPsi θ).toMonoidHom) le_sup_left).comp
           (mapEquiv (binPsi θ) L).toMonoidHom) := MonoidHom.ext fun x => rfl
-  rw [h1, MonoidHom.range_comp, range_comp_of_surjective _ _ (mapEquiv (binPsi θ) L).surjective]
+  rw [h1, MonoidHom.range_comp, bmDPS_range_comp_eq_of_surjective _ _ (mapEquiv (binPsi θ) L).surjective]
 
 theorem range_tauW_A
     (hAn : A.map (binPsi θ).toMonoidHom ≤
@@ -145,7 +141,7 @@ theorem range_tauW_A
       linToMulAut.comp ((actOn (L.map (binPsi θ).toMonoidHom) (A.map (binPsi θ).toMonoidHom) I
         hAn hI (A.map (binPsi θ).toMonoidHom) le_sup_right).comp
           (mapEquiv (binPsi θ) A).toMonoidHom) := MonoidHom.ext fun x => rfl
-  rw [h1, MonoidHom.range_comp, range_comp_of_surjective _ _ (mapEquiv (binPsi θ) A).surjective]
+  rw [h1, MonoidHom.range_comp, bmDPS_range_comp_eq_of_surjective _ _ (mapEquiv (binPsi θ) A).surjective]
 
 end Facts
 
@@ -226,12 +222,12 @@ theorem irrSection_of_componentSection {L A : Subgroup (MulAut V)} {I : Submodul
     · intro h l hl
       have h1 := h (binPsi θ l) ⟨l, hl, rfl⟩
       change binPsi θ l (Multiplicative.toAdd (θ (v : V))) = Multiplicative.toAdd (θ (v : V)) at h1
-      rw [binPsi_toAdd] at h1
+      rw [B42L2.toAdd_binPsi] at h1
       exact θ.injective (Multiplicative.toAdd.injective h1)
     · intro h l' hl'
       obtain ⟨l, hl, rfl⟩ := hl'
       show binPsi θ l (Multiplicative.toAdd (θ (v : V))) = Multiplicative.toAdd (θ (v : V))
-      rw [binPsi_toAdd, h l hl]
+      rw [B42L2.toAdd_binPsi, h l hl]
   ·
     intro x v
     show Multiplicative.ofAdd (Submodule.Quotient.mk _) =
@@ -243,7 +239,7 @@ theorem irrSection_of_componentSection {L A : Subgroup (MulAut V)} {I : Submodul
     rw [resSub_apply]
     show Multiplicative.toAdd (θ ((x : MulAut V) (v : V))) =
       binPsi θ (x : MulAut V) (Multiplicative.toAdd (θ (v : V)))
-    rw [binPsi_toAdd]
+    rw [B42L2.toAdd_binPsi]
   ·
     have hWnt : Nontrivial (↥I ⧸ fixIn (L.map (binPsi θ).toMonoidHom) I) := by
       by_contra hcon
@@ -316,7 +312,7 @@ theorem irrSection_of_componentSection {L A : Subgroup (MulAut V)} {I : Submodul
     simp only [resSub_apply] at h3
     change binPsi θ (x : MulAut V) (Multiplicative.toAdd (θ (v : V))) =
       Multiplicative.toAdd (θ (v : V)) at h3
-    rw [binPsi_toAdd] at h3
+    rw [B42L2.toAdd_binPsi] at h3
     exact θ.injective (Multiplicative.toAdd.injective h3)
 
 theorem irreducibleSectionProp : X1.IrreducibleSectionProp := by
@@ -330,13 +326,13 @@ theorem irreducibleSectionProp : X1.IrreducibleSectionProp := by
     intro h
     apply hne
     apply Subgroup.map_injective hinj
-    rw [map_commutator_mulEquiv, h, Subgroup.map_bot]
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.Transport.map_commutator, h, Subgroup.map_bot]
   obtain ⟨I, hcs⟩ := Final.component_section hL' hA'.1 hA'.2.2.1 hA'.2.1 hA'.2.2.2.1
     hA'.2.2.2.2 hne'
   refine ⟨?_, ?_, irrSection_of_componentSection θ hcs⟩
   · exact (map_le_normalizer_iff (binPsi θ)).1 hcs.A_norm
   · apply Subgroup.map_injective hinj
-    rw [map_commutator_mulEquiv]
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.Transport.map_commutator]
     exact hcs.L_perf
 
 end Main

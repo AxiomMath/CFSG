@@ -62,7 +62,7 @@ theorem false_of_codim3 (h1222 : Stmt12_2_2) (h12210 : Stmt12_2_10)
   have hMV : autOn M V = autOn L V := S125L6a.autOn_normalizer_eq h12210 hH.hyp F
   have ha₀ : conjAct V ⟨g, hgN⟩ ∈ autOn L V := by
     rw [← hMV]
-    exact mem_autOn_iff_exists.mpr ⟨g, hgN, hg.1, rfl⟩
+    exact FLc.mem_autOn_iff.mpr ⟨g, hgN, hg.1, rfl⟩
   set a : ↥(autOn L V) := ⟨_, ha₀⟩ with ha_def
   have ha1 : a ≠ 1 := by
     intro h
@@ -90,7 +90,7 @@ theorem false_of_codim3 (h1222 : Stmt12_2_2) (h12210 : Stmt12_2_10)
       rw [pow_succ, Subgroup.coe_mul, MulAut.mul_apply, hfixa u hu, ih u hu]
   have hU'le : ∀ b : ↥(autOn L V), (∀ u ∈ U', (b : MulAut ↥V) u = u) →
       U' ≤ fixV (V := ↥V) (Subgroup.zpowers (b : MulAut ↥V)) := fun b hb u hu =>
-    S125L6a.mem_fixV_zpowers_iff.2 (hb u hu)
+    mem_fixV_zpowers_iff_apply.2 (hb u hu)
   have hcard128 : ∀ b : ↥(autOn L V), (∀ u ∈ U', (b : MulAut ↥V) u = u) →
       128 ≤ Nat.card (fixV (V := ↥V) (Subgroup.zpowers (b : MulAut ↥V))) := fun b hb => by
     rw [show (128 : ℕ) = 2 ^ 7 by norm_num, ← hU'c]
@@ -108,7 +108,7 @@ theorem false_of_codim3 (h1222 : Stmt12_2_2) (h12210 : Stmt12_2_10)
       have hj := S125L5a.fixV_j1 F
       rw [← hc, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, S125L6a.fixV_conj,
         ← hUeq] at hj
-      obtain ⟨l, hlV, hlL, hlc⟩ := mem_autOn_iff_exists.mp c.2
+      obtain ⟨l, hlV, hlL, hlc⟩ := FLc.mem_autOn_iff.mp c.2
       apply hCM
       intro x hx
       have hx' : l * x * l⁻¹ ∈ Subgroup.centralizer (F.V6 : Set G) := by
@@ -152,7 +152,7 @@ theorem false_of_codim3 (h1222 : Stmt12_2_2) (h12210 : Stmt12_2_10)
           Matrix (Fin 5) (Fin 5) (ZMod 2)) *ᵥ Multiplicative.toAdd (F.e v) =
             Multiplicative.toAdd (F.e v) := by
       intro v
-      rw [S125L6a.mem_fixV_zpowers_iff]
+      rw [mem_fixV_zpowers_iff_apply]
       have h1 := S125L5a.fix_iff F (F.γ b) v
       rw [MulEquiv.symm_apply_apply] at h1
       exact h1

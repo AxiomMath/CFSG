@@ -42,7 +42,7 @@ theorem outAbelian_sp4 {q : PrimePower} (hv : (LieTypeIndex.B 2 q).Valid) (hq2 :
   obtain ⟨Fr, hFr, hord, hzp, -, -⟩ :=
     finite_field_automorphism_fixed_field_cardinality Nat.prime_two hm1 hK
   obtain ⟨-, -, -, -, hcyc, -⟩ := SpChain.exceptionalAut_structure hm1 hFr hord hzp
-  exact commutator_le_inner_of_isCyclic (isCyclic_outer_of_mulEquiv e hcyc)
+  exact HardMathSupport.Dickson.Sec6.I1431.t6outreef4_commutator_le_inner (KDRank3SmallF3.isCyclic_outer_of_equiv e hcyc)
 
 theorem outAbelian_g2 {q : PrimePower} (hv : (LieTypeIndex.G2 q).Valid) (hq2 : q.p = 2) :
     OutAbelianAt ⟨.G2 q, hv⟩ := by
@@ -59,8 +59,8 @@ theorem outAbelian_g2 {q : PrimePower} (hv : (LieTypeIndex.G2 q).Valid) (hq2 : q
   have hcard := card_ringAut_and_isCyclic Nat.prime_two K hK
   have : Finite (RingAut K) := Nat.finite_of_card_ne_zero (by rw [hcard.1]; omega)
   have := hcard.2
-  exact commutator_le_inner_of_isCyclic
-    (isCyclic_outer_of_mulEquiv e (isCyclic_outer_of_hom Θ hker))
+  exact HardMathSupport.Dickson.Sec6.I1431.t6outreef4_commutator_le_inner
+    (KDRank3SmallF3.isCyclic_outer_of_equiv e (isCyclic_outer_of_hom Θ hker))
 
 theorem outAbelian_reeF4 {m : ℕ} (hv : (LieTypeIndex.reeF4 m).Valid) : OutAbelianAt ⟨.reeF4 m, hv⟩ := by
   have hM : LieModel (CFSGIndex.lie ⟨.reeF4 m, hv⟩).Group .twistedF4 0 2 (2 * m + 1) :=
@@ -80,7 +80,7 @@ theorem outAbelian_reeF4 {m : ℕ} (hv : (LieTypeIndex.reeF4 m).Valid) : OutAbel
   obtain ⟨-, -, -, hcyc, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha K hK'
   have : Finite (CFSGIndex.lie ⟨.reeF4 m, hv⟩).Group := hX.1
   have : Finite (ReeTag.F4.reeGamma K a) := Finite.of_equiv _ E.toEquiv
-  exact commutator_le_inner_of_isCyclic (isCyclic_outer_of_mulEquiv E hcyc)
+  exact HardMathSupport.Dickson.Sec6.I1431.t6outreef4_commutator_le_inner (KDRank3SmallF3.isCyclic_outer_of_equiv E hcyc)
 
 end OutAbelian
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaF2Tri
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaF2Ring
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

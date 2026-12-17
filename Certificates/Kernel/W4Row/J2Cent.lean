@@ -132,7 +132,7 @@ theorem mem_of_elemAbelian_card_sixteen
     CFSG.Open.IsElemAbelian.sup_of_commute
       ⟨⟨⟨fun a b => Subtype.ext (hB'comm a a.2 b b.2)⟩⟩,
         fun x hx => by rw [pow_two]; exact hB'sq x hx⟩
-      (CFSG.Open.isElemAbelian_zpowers hz2) hzc'
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz2) hzc'
   have hleR : B' ⊔ Subgroup.zpowers z ≤ j2R :=
     sup_le hB'R (Subgroup.zpowers_le.2 hzR)
   have hrank := j2_rank_R ((B' ⊔ Subgroup.zpowers z).subgroupOf j2R)
@@ -196,7 +196,7 @@ theorem j2_conj_B_sylow
       (∀ x ∈ B', x * x = 1) ∧ (∀ x ∈ B', ∀ y ∈ B', x * y = y * x) ∧
       Nat.card B' = 16 := by
   obtain ⟨g, hgR, hgsy⟩ := exists_conj_mem_Sy (a := 8) (m := 4725) hM.Sy_le
-    (by rw [hM.card_Sy]; norm_num) (by rw [card_j2R]; norm_num) (by decide) hBR hsq
+    (by rw [hM.card_Sy]; norm_num) (by rw [J2Five.card_j2R]; norm_num) (by decide) hBR hsq
   refine ⟨g, B.map (MulAut.conj g).toMonoidHom, hgR, rfl, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨b, hb, rfl⟩
     exact hgsy b hb

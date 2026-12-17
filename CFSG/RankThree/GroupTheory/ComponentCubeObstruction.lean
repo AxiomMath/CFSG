@@ -7,6 +7,14 @@ import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 import CFSG.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantConjugacy
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -18,11 +26,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem pow_orderOf_eq_one_of_mem_zpowers {v w : G} (hw : w ∈ zpowers v) :
-    w ^ orderOf v = 1 := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hw
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_orderOf_eq_one, one_zpow]
-
 theorem card_sup_zpowers_of_disjoint {q : ℕ} {W : Subgroup G} {v : G}
     (hvW : v ∈ centralizer (W : Set G)) (hWc : IsMulCommutative W) (hWq : ∀ w ∈ W, w ^ q = 1)
     (hv : orderOf v = q) (hdisj : W ⊓ zpowers v = ⊥) :
@@ -30,7 +33,7 @@ theorem card_sup_zpowers_of_disjoint {q : ℕ} {W : Subgroup G} {v : G}
       IsMulCommutative (W ⊔ zpowers v : Subgroup G) ∧ ∀ w ∈ W ⊔ zpowers v, w ^ q = 1 := by
   have hle : zpowers v ≤ normalizer (W : Set G) := zpowers_le.2 (centralizer_le_normalizer _ hvW)
   refine ⟨?_, PGroups.isMulCommutative_sup_zpowers hWc hvW, fun w hw => ?_⟩
-  · rw [CentralCover.card_sup_eq_mul_of_le_normalizer hle hdisj, Nat.card_zpowers, hv]
+  · rw [inv_card_sup hle hdisj, Nat.card_zpowers, hv]
   · have hw' : w ∈ (W : Set G) * (zpowers v : Set G) := by
       rw [← coe_mul_of_right_le_normalizer_left W _ hle]
       exact hw
@@ -39,7 +42,7 @@ theorem card_sup_zpowers_of_disjoint {q : ℕ} {W : Subgroup G} {v : G}
     have hcomm : Commute a (v ^ n) :=
       (show Commute a v from (mem_centralizer_iff.1 hvW a ha)).zpow_right n
     rw [hcomm.mul_pow, hWq a ha, one_mul, ← hv]
-    exact pow_orderOf_eq_one_of_mem_zpowers (zpow_mem (mem_zpowers v) n)
+    exact pow_orderOf_of_mem (zpow_mem (mem_zpowers v) n)
 
 theorem conj_mem_centralizer_map_conj_iff {L : Subgroup G} {g x : G} :
     g * x * g⁻¹ ∈ centralizer ((L.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ↔
@@ -63,23 +66,7 @@ theorem conj_mem_centralizer_map_conj_iff {L : Subgroup G} {g x : G} :
       _ = g * (x * l) * g⁻¹ := by rw [h1]
       _ = g * x * g⁻¹ * (g * l * g⁻¹) := by group
 
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa using h
-
 variable [Finite G]
-
-theorem zpowers_inf_eq_bot_of_not_mem {q : ℕ} (hq : q.Prime) {v : G} (hv : orderOf v = q)
-    {S : Subgroup G} (hvS : v ∉ S) : zpowers v ⊓ S = ⊥ := by
-  have hdvd : Nat.card (zpowers v ⊓ S : Subgroup G) ∣ q := by
-    rw [← hv, ← Nat.card_zpowers]
-    exact Subgroup.card_dvd_of_le inf_le_left
-  rcases hq.eq_one_or_self_of_dvd _ hdvd with h1 | hq'
-  · exact Subgroup.card_eq_one.mp h1
-  · exfalso
-    have heq : zpowers v ⊓ S = zpowers v :=
-      Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hq', Nat.card_zpowers, hv])
-    exact hvS ((le_of_eq heq.symm).trans inf_le_right (mem_zpowers v))
 
 theorem coprime_and_two_dvd_card_of_two_subgroup {U : Subgroup G} (hU : U ≠ ⊥)
     (hU2 : IsPGroup 2 U) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
@@ -137,17 +124,17 @@ theorem mem_centralizer_of_conjugate_components (hL : IsComponent L)
     hxc (conj_mem_centralizer_map_conj_iff.1 h)
   have hx₂c : g₂ * x * g₂⁻¹ ∉ centralizer (K₂ : Set G) := fun h =>
     hxc (conj_mem_centralizer_map_conj_iff.1 h)
-  have hx₁o : orderOf (g₁ * x * g₁⁻¹) = 3 := by rw [orderOf_conj_eq, hxo]
-  have hx₂o : orderOf (g₂ * x * g₂⁻¹) = 3 := by rw [orderOf_conj_eq, hxo]
+  have hx₁o : orderOf (g₁ * x * g₁⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux, hxo]
+  have hx₂o : orderOf (g₂ * x * g₂⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux, hxo]
   have hW₁L : zpowers z ≤ L := zpowers_le.2 hzL
   have hW₁C : zpowers z ≤ centralizer (L : Set G) := zpowers_le.2 hzc
-  have hW₁q : ∀ w ∈ zpowers z, w ^ 3 = 1 := fun w hw => hz ▸ pow_orderOf_eq_one_of_mem_zpowers hw
+  have hW₁q : ∀ w ∈ zpowers z, w ^ 3 = 1 := fun w hw => hz ▸ pow_orderOf_of_mem hw
   have hxW₁ : x ∈ centralizer (zpowers z : Set G) := by
     rw [mem_centralizer_iff]
     intro w hw
     exact (mem_centralizer_iff.1 (hW₁C hw) x hxL).symm
   have hd₂ : zpowers z ⊓ zpowers x = ⊥ := by
-    rw [eq_bot_iff, ← zpowers_inf_eq_bot_of_not_mem Nat.prime_three hxo hxc]
+    rw [eq_bot_iff, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot Nat.prime_three hxo hxc]
     exact fun y hy => ⟨hy.2, hW₁C hy.1⟩
   obtain ⟨hW₂card, hW₂c, hW₂q⟩ :=
     card_sup_zpowers_of_disjoint hxW₁ inferInstance hW₁q hxo hd₂
@@ -158,7 +145,7 @@ theorem mem_centralizer_of_conjugate_components (hL : IsComponent L)
     intro w hw
     exact (mem_centralizer_iff.1 (hW₂K₁ hw) _ hx₁K).symm
   have hd₃ : (zpowers z ⊔ zpowers x) ⊓ zpowers (g₁ * x * g₁⁻¹) = ⊥ := by
-    rw [eq_bot_iff, ← zpowers_inf_eq_bot_of_not_mem Nat.prime_three hx₁o hx₁c]
+    rw [eq_bot_iff, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot Nat.prime_three hx₁o hx₁c]
     exact fun y hy => ⟨hy.2, hW₂K₁ hy.1⟩
   obtain ⟨hW₃card, hW₃c, hW₃q⟩ := card_sup_zpowers_of_disjoint hx₁W₂ hW₂c hW₂q hx₁o hd₃
   have hW₃K₂ : zpowers z ⊔ zpowers x ⊔ zpowers (g₁ * x * g₁⁻¹) ≤ centralizer (K₂ : Set G) :=
@@ -169,7 +156,7 @@ theorem mem_centralizer_of_conjugate_components (hL : IsComponent L)
     intro w hw
     exact (mem_centralizer_iff.1 (hW₃K₂ hw) _ hx₂K).symm
   have hd₄ : (zpowers z ⊔ zpowers x ⊔ zpowers (g₁ * x * g₁⁻¹)) ⊓ zpowers (g₂ * x * g₂⁻¹) = ⊥ := by
-    rw [eq_bot_iff, ← zpowers_inf_eq_bot_of_not_mem Nat.prime_three hx₂o hx₂c]
+    rw [eq_bot_iff, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot Nat.prime_three hx₂o hx₂c]
     exact fun y hy => ⟨hy.2, hW₃K₂ hy.1⟩
   obtain ⟨hW₄card, hW₄c, hW₄q⟩ := card_sup_zpowers_of_disjoint hx₂W₃ hW₃c hW₃q hx₂o hd₄
   have hcard : Nat.card (zpowers z ⊔ zpowers x ⊔ zpowers (g₁ * x * g₁⁻¹) ⊔
@@ -211,17 +198,17 @@ theorem orderOf_ne_of_conjugate_components (hL : IsComponent L)
     hyc (conj_mem_centralizer_map_conj_iff.1 h)
   have hy₂c : g₂ * y * g₂⁻¹ ∉ centralizer (K₂ : Set G) := fun h =>
     hyc (conj_mem_centralizer_map_conj_iff.1 h)
-  have hy₁o : orderOf (g₁ * y * g₁⁻¹) = q := by rw [orderOf_conj_eq, hyo]
-  have hy₂o : orderOf (g₂ * y * g₂⁻¹) = q := by rw [orderOf_conj_eq, hyo]
+  have hy₁o : orderOf (g₁ * y * g₁⁻¹) = q := by rw [Monster.GMS.orderOf_conj_aux, hyo]
+  have hy₂o : orderOf (g₂ * y * g₂⁻¹) = q := by rw [Monster.GMS.orderOf_conj_aux, hyo]
   have hW₁L : zpowers y ≤ L := zpowers_le.2 hyL
-  have hW₁q : ∀ w ∈ zpowers y, w ^ q = 1 := fun w hw => hyo ▸ pow_orderOf_eq_one_of_mem_zpowers hw
+  have hW₁q : ∀ w ∈ zpowers y, w ^ q = 1 := fun w hw => hyo ▸ pow_orderOf_of_mem hw
   have hW₁K₁ : zpowers y ≤ centralizer (K₁ : Set G) := hW₁L.trans c01
   have hy₁W₁ : g₁ * y * g₁⁻¹ ∈ centralizer (zpowers y : Set G) := by
     rw [mem_centralizer_iff]
     intro w hw
     exact (mem_centralizer_iff.1 (hW₁K₁ hw) _ hy₁K).symm
   have hd₂ : zpowers y ⊓ zpowers (g₁ * y * g₁⁻¹) = ⊥ := by
-    rw [eq_bot_iff, ← zpowers_inf_eq_bot_of_not_mem hq hy₁o hy₁c]
+    rw [eq_bot_iff, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot hq hy₁o hy₁c]
     exact fun w hw => ⟨hw.2, hW₁K₁ hw.1⟩
   obtain ⟨hW₂card, hW₂c, hW₂q⟩ := card_sup_zpowers_of_disjoint hy₁W₁ inferInstance hW₁q hy₁o hd₂
   have hW₂K₂ : zpowers y ⊔ zpowers (g₁ * y * g₁⁻¹) ≤ centralizer (K₂ : Set G) :=
@@ -232,7 +219,7 @@ theorem orderOf_ne_of_conjugate_components (hL : IsComponent L)
     intro w hw
     exact (mem_centralizer_iff.1 (hW₂K₂ hw) _ hy₂K).symm
   have hd₃ : (zpowers y ⊔ zpowers (g₁ * y * g₁⁻¹)) ⊓ zpowers (g₂ * y * g₂⁻¹) = ⊥ := by
-    rw [eq_bot_iff, ← zpowers_inf_eq_bot_of_not_mem hq hy₂o hy₂c]
+    rw [eq_bot_iff, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot hq hy₂o hy₂c]
     exact fun w hw => ⟨hw.2, hW₂K₂ hw.1⟩
   obtain ⟨hW₃card, hW₃c, hW₃q⟩ := card_sup_zpowers_of_disjoint hy₂W₂ hW₂c hW₂q hy₂o hd₃
   have hcard : Nat.card (zpowers y ⊔ zpowers (g₁ * y * g₁⁻¹) ⊔
@@ -295,12 +282,6 @@ theorem mem_center_iff_coe_mem_centralizer {K : Subgroup G} {x : K} :
     exact congrArg Subtype.val (h ⟨y, hy⟩)
   · intro h y
     exact Subtype.ext (h y y.2)
-
-omit [Finite G] in
-theorem coe_mem_normalizer_map {K : Subgroup G} {U : Subgroup K} {x : K}
-    (hx : x ∈ normalizer (U : Set K)) :
-    (x : G) ∈ normalizer ((U.map K.subtype : Subgroup G) : Set G) :=
-  le_normalizer_map K.subtype (mem_map_of_mem K.subtype hx)
 
 structure CubeObstructionHyp (K : Subgroup G) : Prop where
   isComponent : IsComponent K
@@ -425,7 +406,7 @@ theorem localRank_large_eq_zero {q : ℕ} (hq : q.Prime) (hq3 : 3 < q) : localRa
 theorem one_le_pRank_center : 1 ≤ Assembly.pRank 3 (center K) := by
   obtain ⟨z, hzc, hz⟩ := h.exists_center_orderOf_three
   exact SectionRank.le_pRank (by norm_num) (zpowers_le.2 hzc)
-    ⟨inferInstance, fun w hw => hz ▸ pow_orderOf_eq_one_of_mem_zpowers hw⟩
+    ⟨inferInstance, fun w hw => hz ▸ pow_orderOf_of_mem hw⟩
     (by rw [Nat.card_zpowers, hz, pow_one])
 
 theorem pRank_center_le_three : Assembly.pRank 3 (center K) ≤ 3 := by
@@ -565,19 +546,6 @@ theorem exists_automizer_three : ∃ V : Subgroup (K ⧸ center K), V ≠ ⊥ �
 
 end CubeObstructionHyp
 
-omit [Finite G] in
-theorem map_conj_map_conj (H : Subgroup G) (g h : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      H.map (MulAut.conj (h * g)).toMonoidHom :=
-  (RankThreeEvenClassification.Helpers.subgroup_map_conj_mul H h g).symm
-
-omit [Finite G] in
-theorem map_conj_inv_map_conj (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [map_conj_map_conj, inv_mul_cancel]
-  ext x
-  simp
-
 theorem pRank_center_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
     {p : ℕ} (hp : 1 < p) (e : A ≃* B) :
     Assembly.pRank p (center A) = Assembly.pRank p (center B) := by
@@ -608,11 +576,11 @@ theorem cubeObstructionHyp_of_triple {L L₁ L₂ : Subgroup G} (hL : IsComponen
              center_isPGroup := hZ3
              localRank_three := hrank3
              localRank_large := hrankq }
-    · rw [hL₁, map_conj_inv_map_conj]
+    · rw [hL₁, conj_conj_inv]
       exact fun h => h01 (hL₁ ▸ h).symm
-    · rw [hL₁, map_conj_map_conj, inv_mul_cancel_right, ← hL₁, ← hL₂]
+    · rw [hL₁, Subgroup.map_conj_map_conj, inv_mul_cancel_right, ← hL₁, ← hL₂]
       exact h12
-    · rw [hL₁, map_conj_inv_map_conj, map_conj_map_conj, inv_mul_cancel_right, ← hL₂]
+    · rw [hL₁, conj_conj_inv, Subgroup.map_conj_map_conj, inv_mul_cancel_right, ← hL₂]
       exact h02
   · refine { isComponent := hL₂ ▸ hcomp g₂
              exists_conj := ⟨g₂⁻¹, g₁ * g₂⁻¹, ?_, ?_, ?_⟩
@@ -620,16 +588,12 @@ theorem cubeObstructionHyp_of_triple {L L₁ L₂ : Subgroup G} (hL : IsComponen
              center_isPGroup := hZ3
              localRank_three := hrank3
              localRank_large := hrankq }
-    · rw [hL₂, map_conj_inv_map_conj]
+    · rw [hL₂, conj_conj_inv]
       exact fun h => h02 (hL₂ ▸ h).symm
-    · rw [hL₂, map_conj_map_conj, inv_mul_cancel_right, ← hL₁, ← hL₂]
+    · rw [hL₂, Subgroup.map_conj_map_conj, inv_mul_cancel_right, ← hL₁, ← hL₂]
       exact fun h => h12 h.symm
-    · rw [hL₂, map_conj_inv_map_conj, map_conj_map_conj, inv_mul_cancel_right, ← hL₁]
+    · rw [hL₂, conj_conj_inv, Subgroup.map_conj_map_conj, inv_mul_cancel_right, ← hL₁]
       exact h01
-
-theorem pRank_coe_eq_assembly_pRank {X : Type*} [Group X] [Finite X] (p : ℕ) (H : Subgroup X) :
-    CFSG.pRank p H = Assembly.pRank p H :=
-  (SectionRank.pRank_eq_open_pRank_top p H).trans (SectionRank.pRank_eq_pRank_top_subgroup H).symm
 
 theorem three_component_orbit_local_central_cube_obstruction
     (hθ : aschbacherSolvableCore 3 G = ⊥) (he : twoLocalOddRank G ≤ 3)
@@ -699,20 +663,20 @@ theorem three_component_orbit_local_central_cube_obstruction
   have hLh := hhyp L (Or.inl rfl)
   have hs : CFSG.pRank 3 (center K) = CFSG.pRank 3 (center L) := by
     obtain ⟨a, -, rfl⟩ := hK
-    rw [pRank_coe_eq_assembly_pRank, pRank_coe_eq_assembly_pRank]
+    rw [SectionRank.pRank_coe_eq_openPRank, SectionRank.pRank_coe_eq_openPRank]
     exact (pRank_center_eq_of_mulEquiv (by norm_num)
       (L.equivMapOfInjective _ (MulAut.conj a⁻¹).injective)).symm
   have hsK : CFSG.pRank 3 (center K) = Assembly.pRank 3 (center K) :=
-    pRank_coe_eq_assembly_pRank 3 (center K)
+    SectionRank.pRank_coe_eq_openPRank 3 (center K)
   obtain ⟨-, hsimple, hnonab⟩ := h.isComponent.1
   refine ⟨h.center_ne_bot, h.center_isPGroup, hsimple, hnonab, QuotientGroup.ker_mk' _, hs, ?_,
     ?_, ?_, fun q hq hq3 => h.localRank_large_eq_zero hq hq3, fun U hU hU2 =>
     ⟨fun r hr hrd => h.prime_dvd_card_normalizer hU hU2 hr hrd,
       fun x hx hx3 => h.mem_center_of_pow_three_eq_one hU hU2 hx hx3⟩,
     fun V hV hV2 => ?_, h.exists_automizer_three⟩
-  · rw [pRank_coe_eq_assembly_pRank]
+  · rw [SectionRank.pRank_coe_eq_openPRank]
     exact hLh.one_le_pRank_center
-  · rw [pRank_coe_eq_assembly_pRank]
+  · rw [SectionRank.pRank_coe_eq_openPRank]
     exact hLh.pRank_center_le_three
   · rw [h.localRank_three_eq, ← hsK, hs]
   · obtain ⟨hex, hstr, hprime⟩ := h.two_lift hV hV2
@@ -750,12 +714,6 @@ theorem normalizes_of_noncentral_three_element (hθ : aschbacherSolvableCore 3 G
     simp⟩
   obtain ⟨U, hU, hU2, x, hxN, hx3, hxZ⟩ := hwit hZne hZ3
   exact hxZ ((hloc U hU hU2).2 x hxN hx3)
-
-theorem ker_comp_mk'_center {L T : Type*} [Group L] [Group T] (e : L ⧸ center L ≃* T) :
-    (e.toMonoidHom.comp (QuotientGroup.mk' (center L))).ker = center L := by
-  ext x
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
 
 theorem ne_bot_of_coe_eq_four {K : Type*} [Group K] {U : Subgroup K} {u₁ u₂ u₃ : K}
     (hU : (U : Set K) = {1, u₁, u₂, u₃}) (hu₁ : u₁ ≠ 1) : U ≠ ⊥ := by

@@ -59,18 +59,6 @@ theorem k37GAct_eq_one_iff (K : Subgroup X) [K.Normal] (hperf : commutator ↥K 
     show quotientCenterAut' ↥K (MulAut.conjNormal x) = 1
     rw [h1, map_one]
 
-theorem k37G_inf_centralizer_eq_bot {K E S : Subgroup X} (hs : K37Setting X K E S) :
-    E ⊓ Subgroup.centralizer (K : Set X) = ⊥ := by
-  by_contra hBC
-  obtain ⟨⟨e, he⟩, he1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hBC
-  have he1' : e ≠ 1 := fun h1 => he1 (Subtype.ext h1)
-  have hKcent : K ≤ Subgroup.centralizer ({e} : Set X) := by
-    intro k hk
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subgroup.mem_centralizer_iff.mp he.2 k hk
-  exact hs.not_le (hKcent.trans
-    (CFSG.LocalAnalysis.AGL81TheoremCD.Section15.K35.centralizer_le_gamma hs.elem he.1 he1'))
-
 theorem k37G_exists_lift {K E S : Subgroup X} (hs : K37Setting X K E S)
     (hout : ¬ 3 ∣ Nat.card (Outer (↥K ⧸ Subgroup.center ↥K))) {e : X} (he : e ∈ E) :
     ∃ k : ↥K, (k : X)⁻¹ * e ∈ Subgroup.centralizer (K : Set X) := by

@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.Spor.RecGroup
 import CFSG.Certificates.Kernel.BfsPinAlg
 import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -34,26 +36,11 @@ theorem PR.beq {x y : Nat} {σ τ : Equiv.Perm (Fin n)} (hx : PR n w x σ) (hy :
   · intro h
     have e := Nat.eq_of_beq_eq_true h
     subst e
-    exact perm_eq_of_rep hx.2 hy.2
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hx.2 hy.2
   · intro h
     subst h
     rw [eq_of_rep_eq hx.1 hy.1 hx.2 hy.2]
     exact Nat.beq_refl _
-
-theorem bIf_ne {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
-theorem bIf_or {a b : Bool} (h : bIf(a, true, b) = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
-theorem bAnd_and {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a
-  · exact (Bool.false_ne_true h).elim
-  · exact ⟨rfl, h⟩
 
 theorem evW_rep (hsz : szOK n w = true) {L : Nat → Nat} {g : Nat → Equiv.Perm (Fin n)}
     (hL : ∀ l, PR n w (L l) (g l)) (ws : List Nat) : PR n w (evW n w L ws) (ws.map g).prod := by
@@ -79,7 +66,7 @@ theorem movesP_sound (hsz : szOK n w = true) {u : Nat} {σ : Equiv.Perm (Fin n)}
   intro e
   rw [e] at h3
   have := (h3.beq (PR.one hsz)).2 rfl
-  rw [bIf_ne h] at this
+  rw [MaxD2.bnot_e h] at this
   exact absurd this (by decide)
 
 theorem wit1P_sound (hsz : szOK n w = true) {x : Nat} {ξ : Equiv.Perm (Fin n)}
@@ -89,7 +76,7 @@ theorem wit1P_sound (hsz : szOK n w = true) {x : Nat} {ξ : Equiv.Perm (Fin n)}
   induction hh with
   | nil => exact (Bool.false_ne_true h).elim
   | @cons a α hs hsP ha _ ih =>
-    rcases bIf_or h with h1 | h1
+    rcases MaxD2.bor_e h with h1 | h1
     · exact ⟨α, List.mem_cons_self .., movesP_sound hsz (hx.pc ((ha.pc hx).pc ha)) h1⟩
     · obtain ⟨b, hb, hne⟩ := ih h1
       exact ⟨b, List.mem_cons_of_mem _ hb, hne⟩
@@ -101,7 +88,7 @@ theorem wit2In_sound (hsz : szOK n w = true) {x y : Nat} {ξ η : Equiv.Perm (Fi
   induction hh with
   | nil => exact (Bool.false_ne_true h).elim
   | @cons b β hs hsP hb _ ih =>
-    rcases bIf_or h with h1 | h1
+    rcases MaxD2.bor_e h with h1 | h1
     · exact ⟨β, List.mem_cons_self .., movesP_sound hsz (hy.pc ((hb.pc hx).pc hb)) h1⟩
     · obtain ⟨c, hc, hne⟩ := ih h1
       exact ⟨c, List.mem_cons_of_mem _ hc, hne⟩
@@ -114,7 +101,7 @@ theorem wit2Q_sound (hsz : szOK n w = true) {x : Nat} {ξ : Equiv.Perm (Fin n)}
   induction ha with
   | nil => exact (Bool.false_ne_true h).elim
   | @cons a α as asP ha' _ ih =>
-    rcases bIf_or h with h1 | h1
+    rcases MaxD2.bor_e h with h1 | h1
     · rw [PF.strictB_eqP] at h1
       obtain ⟨b, hb, hne⟩ := wit2In_sound hsz hx (hx.pc ((ha'.pc hx).pc ha')) hh h1
       exact ⟨α, List.mem_cons_self .., b, hb, hne⟩
@@ -133,7 +120,7 @@ theorem chkKP_at (hsz : szOK n w = true) {c ci cnt : Nat} {T : Nat → Nat}
   have hx : PR n w (pc n w c (pc n w (T i) ci)) (γ * τ * γ⁻¹) := by
     rw [mul_assoc]
     exact hc.pc (hT.pc hci)
-  rcases bIf_or hi' with h1 | h1
+  rcases MaxD2.bor_e hi' with h1 | h1
   · exact Or.inl (wit1P_sound hsz hx hh h1)
   · exact Or.inr (wit2Q_sound hsz hx hh hh h1)
 
@@ -161,19 +148,19 @@ theorem hOK_sound (hsz : szOK n w = true) {L : Nat → Nat} {g : Nat → Equiv.P
   have he := PR.one (n := n) (w := w) hsz
   unfold hOK at h
   simp only [PF.strictB_eqP] at h
-  obtain ⟨h1, h⟩ := bAnd_and h
-  obtain ⟨h2, h⟩ := bAnd_and h
-  obtain ⟨h3, h⟩ := bAnd_and h
-  obtain ⟨h4, h⟩ := bAnd_and h
-  obtain ⟨h5, h⟩ := bAnd_and h
-  obtain ⟨h6, h⟩ := bAnd_and h
-  obtain ⟨h7, h⟩ := bAnd_and h
-  obtain ⟨h8, h9⟩ := bAnd_and h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h4, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h5, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h6, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h7, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h8, h9⟩ := SporSch.Pf.band_t h
   have ne : ∀ {x y : Nat} {σ τ : Equiv.Perm (Fin n)}, PR n w x σ → PR n w y τ →
       neP x y = true → σ ≠ τ := by
     intro x y σ τ hx hy hn e
     have := (hx.beq hy).2 e
-    rw [bIf_ne hn] at this
+    rw [MaxD2.bnot_e hn] at this
     exact absurd this (by decide)
   exact ⟨((hA.pc hA).beq he).1 h1, ((hB.pc hB).beq he).1 h2, ((hC.pc hC).beq he).1 h3,
     ((hA.pc hB).beq (hB.pc hA)).1 h4, ((hA.pc hC).beq (hC.pc hA)).1 h5,
@@ -182,7 +169,7 @@ theorem hOK_sound (hsz : szOK n w = true) {L : Nat → Nat} {g : Nat → Equiv.P
 theorem conjOK_sound (hsz : szOK n w = true) {c ci t e : Nat} {γ γ' τ ε : Equiv.Perm (Fin n)}
     (hc : PR n w c γ) (hci : PR n w ci γ') (ht : PR n w t τ) (he : PR n w e ε)
     (h : conjOK n w c ci t e = true) : γ' = γ⁻¹ ∧ γ * τ * γ⁻¹ = ε := by
-  obtain ⟨h1, h2⟩ := bAnd_and h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   have e1 : γ * γ' = 1 := ((hc.pc hci).beq (PR.one hsz)).1 h1
   have e2 : γ' = γ⁻¹ := eq_inv_of_mul_eq_one_right e1
   refine ⟨e2, ?_⟩

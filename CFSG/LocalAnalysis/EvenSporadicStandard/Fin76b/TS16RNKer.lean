@@ -83,10 +83,10 @@ theorem cent_W_split {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G} 
   have hszS : s * z ∈ S := mul_mem hs hzS
   have hgenW1 : s * s ∈ W := by
     rw [hW]
-    exact mem_sup_left (subset_closure (Set.mem_insert _ _))
+    exact Subgroup.mem_sup_left (subset_closure (Set.mem_insert _ _))
   have hgenW2 : s * z ∈ W := by
     rw [hW]
-    exact mem_sup_left (subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
+    exact Subgroup.mem_sup_left (subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
   have hEW : E ≤ W := by
     rw [hW]
     exact le_sup_right
@@ -227,7 +227,7 @@ theorem cent_W_split {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G} 
           rw [hng]
           exact hg
         rw [← hng]
-        exact mem_sup_left (Subgroup.mem_inf.2 ⟨hn, hnC⟩)
+        exact Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨hn, hnC⟩)
       · have hnC : n ∈ centralizer (W : Set G) := by
           have hn_eq : n = g * t⁻¹ := by
             rw [← hns, h]
@@ -237,8 +237,8 @@ theorem cent_W_split {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G} 
         have hgnt : g = n * t := by
           rw [← hns, h]
         rw [hgnt]
-        exact mul_mem (mem_sup_left (Subgroup.mem_inf.2 ⟨hn, hnC⟩))
-          (mem_sup_right (mem_zpowers t))
+        exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨hn, hnC⟩))
+          (Subgroup.mem_sup_right (mem_zpowers t))
     · exact sup_le inf_le_right (zpowers_le.2 htW)
 
 end CFSG.EvenSporadicStandard.Fin76b

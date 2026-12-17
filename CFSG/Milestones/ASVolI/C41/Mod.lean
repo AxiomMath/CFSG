@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGNatComm
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -9,26 +10,6 @@ namespace CFSG.ASVolI
 open CFSG.Open
 
 variable {F : Type} [Field F]
-
-theorem burnsideC41b_commutant (T : (Fin 3 → F) →+ (Fin 3 → F))
-    (hT : ∀ (γ : ↥(StatedSL 3 F)) (x : Fin 3 → F),
-      T (((γ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec x) =
-        ((γ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec (T x)) :
-    ∃ c : F, ∀ x, T x = c • x :=
-  CFSG.Quasithin.Vol2.KGNat.commutant_statedSL (by norm_num) T fun γ x => by
-    rw [CFSG.Quasithin.Vol2.KGNat.linModelNat_lin, CFSG.Quasithin.Vol2.KGNat.linModelNat_lin]
-    exact hT γ x
-
-theorem burnsideC41b_exists_transvection (i j : Fin 3) (hij : i ≠ j) (t : F) :
-    ∃ γ : ↥(StatedSL 3 F),
-      ((γ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = Matrix.transvection i j t :=
-  ⟨CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F
-    ⟨Matrix.transvection i j t, Matrix.det_transvection_of_ne i j hij t⟩, rfl⟩
-
-theorem burnsideC41b_transvection_mulVec (i j : Fin 3) (t : F) (x : Fin 3 → F) :
-    (Matrix.transvection i j t).mulVec x = x + Pi.single i (t * x j) := by
-  simp only [Matrix.transvection, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec]
-  rfl
 
 theorem burnsideC41b_eq_top_of_invariant (S : AddSubgroup (Fin 3 → F))
     (hS : ∀ (γ : ↥(StatedSL 3 F)) (x : Fin 3 → F), x ∈ S →
@@ -39,7 +20,7 @@ theorem burnsideC41b_eq_top_of_invariant (S : AddSubgroup (Fin 3 → F))
     intro y hy j hyj i hij s
     obtain ⟨γ, hγ⟩ := burnsideC41b_exists_transvection i j hij (s / y j)
     have h1 := hS γ y hy
-    rw [hγ, burnsideC41b_transvection_mulVec, div_mul_cancel₀ s hyj] at h1
+    rw [hγ, transvection_mulVec', div_mul_cancel₀ s hyj] at h1
     have h2 := S.sub_mem h1 hy
     rwa [add_sub_cancel_left] at h2
   obtain ⟨j, hj⟩ : ∃ j, x j ≠ 0 := by
@@ -62,14 +43,6 @@ theorem burnsideC41b_eq_top_of_invariant (S : AddSubgroup (Fin 3 → F))
   intro v _
   rw [← Finset.univ_sum_single v]
   exact AddSubgroup.sum_mem S fun i _ => hall i (v i)
-
-theorem burnsideC41b_eq_one_of_mulVec {g : GL (Fin 3) F}
-    (h : ∀ x : Fin 3 → F, (g : Matrix (Fin 3) (Fin 3) F).mulVec x = x) : g = 1 := by
-  have hm : (g : Matrix (Fin 3) (Fin 3) F) = 1 := by
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_one]
-    exact LinearMap.ext fun x => by rw [Matrix.toLin'_apply, h x, LinearMap.id_apply]
-  exact Units.ext hm
 
 theorem burnsideC41b_eq_one_of_pow_two_pow [Fintype F] {n : ℕ} (hF : Fintype.card F = 2 ^ n)
     {d : F} {m : ℕ} (h : d ^ (2 ^ m) = 1) : d = 1 := by
@@ -120,7 +93,7 @@ theorem burnsideC41b_smul_of_normalizes (θ θ' : (Fin 3 → F) →+ (Fin 3 → 
       rw [← hγ₁, hθθ', hθθ'] at h
       exact h.symm
     rw [hTapp, hTapp, hγ₁, ← Matrix.mulVec_smul, hγ₂, hγ₂γ]
-  obtain ⟨d, hd⟩ := burnsideC41b_commutant T hT
+  obtain ⟨d, hd⟩ := Quasithin.Vol2.Ch10.V1C.A319.commutant_SL3 T hT
   have hθc : ∀ u, θ (c • u) = d • θ u := by
     intro u
     have h := hd (θ u)

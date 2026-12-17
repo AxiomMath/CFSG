@@ -26,7 +26,7 @@ theorem exists_injective_G2_split_any (K : Type) [Field K] [Finite K] {d : ℕ}
     MonoidHom.pi fun i =>
       ι.comp (Pi.evalMonoidHom (fun _ : Fin 2 => Multiplicative (ZMod d)) i)
   have hπ₂ : Function.Injective π₂ := fun x y h => funext fun i => hι (congrFun h i)
-  have hle : torusGroup .G2 K ≤ adjointGroup .G2 K := torusGroup_le_adjointGroup'
+  have hle : torusGroup .G2 K ≤ adjointGroup .G2 K := RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
   refine ⟨(Subgroup.inclusion hle).comp (φ.toMonoidHom.comp π₂), ?_⟩
   exact (Subgroup.inclusion_injective hle).comp (φ.injective.comp hπ₂)
 
@@ -151,7 +151,7 @@ theorem chevTwoOuterFixesPair_G2_three :
       omega
     exact FixesIndepPair.of_mulEquiv θ
       (fixesPair_adjointG2_three hf2 K hK2 (α := MulAut.congr θ α)
-        (by rw [← map_pow, hαp, map_one]) ((congr_mem_inner_iff θ α).not.2 hα))
+        (by rw [← map_pow, hαp, map_one]) ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).not.2 hα))
   | A _ _ => exact absurd hF (by simp [LieIndexG2])
   | twistedA _ _ => exact absurd hF (by simp [LieIndexG2])
   | B _ _ => exact absurd hF (by simp [LieIndexG2])

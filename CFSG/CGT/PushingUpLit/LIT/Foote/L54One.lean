@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L54Basic
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L55Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -76,7 +78,7 @@ theorem part_one_core (hA : FooteTheoremA) {z₀ : G} (hz₀ : ZData J z₀) (ht
     L54.isElemAbelian_sup hBlk₁.isElemAbelian_blockU hBlk₂.isElemAbelian_blockU hcommUU
   have htV : ∀ v ∈ V, y * v * y⁻¹ ∈ V := by
     intro v hv
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute hcommUU).1 hv
+    obtain ⟨a, ha, b, hb, rfl⟩ := (reduce_mem_sup_of_commute hcommUU).1 hv
     have h1 : y * a * y⁻¹ ∈ blockU B₂ := by
       rw [hU₂, mem_rightConjugate_iff]
       have e : y * (y * a * y⁻¹) * y⁻¹ = a := by
@@ -98,7 +100,7 @@ theorem part_one_core (hA : FooteTheoremA) {z₀ : G} (hz₀ : ZData J z₀) (ht
     hyC (Subgroup.mem_centralizer_singleton_iff.2 (hEy e he))
   have hEC : ∀ e ∈ E, e ≠ 1 → Subgroup.centralizer ({e} : Set G) ≤ rightConjugate M h := by
     intro e he he1
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_commute hcommUU).1 (hEV he)
+    obtain ⟨a, ha, b, hb, hab⟩ := (reduce_mem_sup_of_commute hcommUU).1 (hEV he)
     obtain ⟨c₃, hc₃, hX1, hX2⟩ := hth.exists_notin_g h B₁ B₂
     refine c.centralizer_le_of_centralizes_g h he1 (twoElem_of_mul_self (by
       have := hEel.2 e he
@@ -122,7 +124,7 @@ theorem part_one_core (hA : FooteTheoremA) {z₀ : G} (hz₀ : ZData J z₀) (ht
       _ = a * b * z := by group
   have hEN : E ≤ Subgroup.normalizer (J : Set G) :=
     c.lemma_5_3 hA hz₀ hEM hEel hE4 hh hEC
-  obtain ⟨u, hu, -, -, hu1, -, -⟩ := exists_two_ne_one (W := E) (by omega)
+  obtain ⟨u, hu, -, -, hu1, -, -⟩ := sec53n_two_ne_one (W := E) (by omega)
   have hu2 : u * u = 1 := by simpa [pow_two] using hEel.2 u hu
   obtain ⟨a, haU, hau, k, hk, hak⟩ := hA G J c.block u (hEN hu) (twoElem_of_mul_self hu2)
     (by rw [hu2]; exact Subgroup.one_mem _)

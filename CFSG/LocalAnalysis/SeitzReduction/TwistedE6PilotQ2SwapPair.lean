@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapPair
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -145,7 +146,7 @@ theorem two_pow_dvd_card_centralizer_of_sq_eq_one_of_one_le {f : ℕ} (hf : 1 �
   obtain ⟨σE, rfl⟩ := exists_ringEquiv_toRingHom_eq σ
   obtain ⟨g, hg⟩ := exists_conj_mem_twistedE6ClassReps_of_frameReduction hf hK
     (fun c => hσ c) (twistedE6FrameReduction hf hK (fun c => hσ c)) hx hx1
-  rw [← E6Pilot.card_centralizer_conj g x]
+  rw [← natCard_centralizer_conj g x]
   rcases hg with h | h | h
   · have hs : g * x * g⁻¹ = stdRepC (apply_apply_eq hK hσ) 0 := Subtype.ext h
     rw [hs]
@@ -175,7 +176,7 @@ theorem two_pow_dvd_card_fixedSubgroup_twistedE6_of_one_le (hf : 1 ≤ f)
   by_cases hin : θ ∈ (MulAut.conj : graphFixedRootGroup TwistTag.E6 K σ →*
       MulAut (graphFixedRootGroup TwistTag.E6 K σ)).range
   · obtain ⟨x, rfl⟩ := hin
-    rw [swapFixedSubgroup_conj_eq_centralizer]
+    rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     have hx1 : x ≠ 1 := by
       rintro rfl
       exact hθ1 (map_one _)

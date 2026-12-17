@@ -2,7 +2,6 @@
 module
 
 public import CFSG.YGroups.Model233F.RawChain
-public import CFSG.YGroups.CosetAction233Base
 public import Certificates.Data.CFSGNative.YGroups.Model233FData
 public import CFSG.YGroups.Model233FInputs
 public import Certificates.Certificate10101

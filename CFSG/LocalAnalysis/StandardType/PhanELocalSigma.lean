@@ -24,7 +24,7 @@ theorem sgv_sgv (hK : Nat.card K = (2 ^ f) ^ 2) (v : Fin n → K) :
 theorem mem_sgS {U : Submodule K (Fin n → K)} {v : Fin n → K} :
     v ∈ sgS K f n U ↔ sgv K f n v ∈ U := Iff.rfl
 
-private theorem pls2_sgS_eq_map (hK : Nat.card K = (2 ^ f) ^ 2)
+public theorem pls2_sgS_eq_map (hK : Nat.card K = (2 ^ f) ^ 2)
     (U : Submodule K (Fin n → K)) :
     sgS K f n U = U.map (sgv K f n) := by
   ext v
@@ -267,3 +267,15 @@ theorem exists_sg_trace (hK : Nat.card K = (2 ^ f) ^ 2) {a : K} (ha : sg K f a =
 end CFSG.ClassicalInvolution.Phan.PhanE
 
 end
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Flag
+open CFSG.ClassicalInvolution.Phan.PhanE
+variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2]
+
+public theorem q2cFNC_sg_sq (hK : Nat.card K = (2 ^ f) ^ 2) :
+    (sg K f : K ≃+* K) ^ 2 = 1 := by
+  ext a
+  change sg K f (sg K f a) = a
+  rw [sg_sg hK]
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Flag

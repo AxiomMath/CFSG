@@ -218,3 +218,36 @@ public theorem hypothesis_5_2_statement_subset
     hypothesis_5_2_e_subset hsub h52e⟩
 
 end CFSG.Section5
+
+end
+
+namespace CFSG.Section5
+universe u
+
+end CFSG.Section5
+
+namespace CFSG.Section5
+
+public theorem degree_zero_combo_mem_integerSpanOn_punctured_pf58
+    {H : Type*} [Group H] [Finite H]
+    {S : Finset (Section1.ClassFunction H)}
+    {X ψ : Section1.ClassFunction H}
+    (m n : ℕ)
+    (hXspan : integerSpan S X)
+    (hψspan : integerSpan S ψ)
+    (hdegX : Section1.degree X = (n : ℂ))
+    (hdegψ : Section1.degree ψ = (m : ℂ)) :
+    integerSpanOn S puncturedSet (((m : ℂ) • X) - ((n : ℂ) • ψ)) := by
+  refine ⟨integerSpan_sub
+      (integerSpan_zsmul (S := S) (φ := X) (m : ℤ) hXspan)
+      (integerSpan_zsmul (S := S) (φ := ψ) (n : ℤ) hψspan), ?_⟩
+  rw [Section1.supportedOn_iff]
+  intro g hg
+  have hg1 : g = 1 := by simpa [puncturedSet] using hg
+  subst hg1
+  have hX1 : X 1 = (n : ℂ) := by simpa [Section1.degree_apply] using hdegX
+  have hψ1 : ψ 1 = (m : ℂ) := by simpa [Section1.degree_apply] using hdegψ
+  simp [hX1, hψ1, sub_eq_add_neg]
+  ring
+
+end CFSG.Section5

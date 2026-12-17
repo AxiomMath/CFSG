@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4Mod
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitStmts
 public import CFSG.Quasithin.Background.HMathieuStatements
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -64,17 +66,6 @@ section Transport
 
 variable {W M : Type} [CommGroup W] [CommGroup M] (e : W ≃* M)
 
-theorem congr_apply_eq (a : MulAut W) (w : W) : MulAut.congr e a (e w) = e (a w) := by
-  simp [MulAut.congr_apply]
-
-theorem fixV_map_congr (A : Subgroup (MulAut W)) :
-    fixV (A.map (MulAut.congr e).toMonoidHom) = (fixV A).map e.toMonoidHom :=
-  fixV_map_congr_equiv e A
-
-theorem commV_map_congr (A : Subgroup (MulAut W)) :
-    commV (A.map (MulAut.congr e).toMonoidHom) = (commV A).map e.toMonoidHom :=
-  commV_map_congr_equiv e A
-
 theorem isElemAbelian2_map_congr {A : Subgroup (MulAut W)} (hA : IsElemAbelian2 A) :
     IsElemAbelian2 (A.map (MulAut.congr e).toMonoidHom) := by
   constructor
@@ -113,12 +104,12 @@ theorem offender_transport [Finite W] {X L₀ : Subgroup (MulAut W)}
   have hff : Nat.card M ≤ Nat.card (A.map (MulAut.congr e).toMonoidHom) *
       Nat.card (fixV (A.map (MulAut.congr e).toMonoidHom)) := by
     have h0 := hbest ⊥ bot_le
-    rw [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, one_mul] at h0
-    rw [Subgroup.card_map_of_injective hφinj, fixV_map_congr,
+    rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul] at h0
+    rw [Subgroup.card_map_of_injective hφinj, H11P.fixV_map_congr,
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, ← Nat.card_congr e.toEquiv]
     exact h0
   have h := hO _ hle hne (isElemAbelian2_map_congr e hAe) hff
-  rw [commV_map_congr, fixV_map_congr] at h
+  rw [commV_map_congr, H11P.fixV_map_congr] at h
   exact Subgroup.map_injective (f := e.toMonoidHom) e.injective h
 
 end Transport
@@ -147,7 +138,7 @@ theorem map_congr_eq_of_equivariant {M : Type} [CommGroup M] (e : W ≃* M) {Γ 
     intro γ
     ext m
     obtain ⟨w, rfl⟩ := e.surjective m
-    rw [congr_apply_eq, hρ]
+    rw [spinAt_congr_apply, hρ]
   ext y
   rw [hĤ]
   constructor
@@ -212,12 +203,6 @@ theorem mem_map_g2Derived_iff {M : Type} [Group M] (ρ : ↥(quasithinG2 K) →*
 
 end Realization
 
-theorem charP_two_of_natCard_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem b46OffenderCommEqFix_of (hcov : G2NaturalCover) (hnorm : G2DerivedNormalizerZorn)
     (hoff : G2OffenderZorn) : B46OffenderCommEqFix := by
   intro W _ _ hW X L₀ _ hXN _ hcomm hnat A hA
@@ -225,7 +210,7 @@ theorem b46OffenderCommEqFix_of (hcov : G2NaturalCover) (hnorm : G2DerivedNormal
   · rw [hZ] at hnat
     obtain ⟨K, _, _, hK, hR⟩ := hnat
     have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
-    have := charP_two_of_natCard_two hK2
+    have := charP_two_of_card_two hK2
     obtain ⟨π, β, hβ⟩ := (realizes_iff _ L₀ ⊤ ⊥).1 hR
     let e : W ≃* (FFModel.zornQ (quasithinG2 K)).Mod :=
       realizeEquiv (D := FFModel.zornQ ⁅quasithinG2 K, quasithinG2 K⁆) hβ
@@ -235,7 +220,7 @@ theorem b46OffenderCommEqFix_of (hcov : G2NaturalCover) (hnorm : G2DerivedNormal
       (fun γ => ⟨γ.1, Subgroup.commutator_le_self _ γ.2⟩) (realizeEquiv_zornQ hβ) _
       (mem_map_g2Derived_iff (g2QAct K))
   · obtain ⟨K, _, _, hK2, hR⟩ := hWeyl
-    have := charP_two_of_natCard_two hK2
+    have := charP_two_of_card_two hK2
     obtain ⟨π, β, hβ⟩ := (realizes_iff _ L₀ ⊤ ⊥).1 hR
     let e : W ≃* (zornO0Model (quasithinG2 K)).Mod :=
       realizeEquiv (D := zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆) hβ

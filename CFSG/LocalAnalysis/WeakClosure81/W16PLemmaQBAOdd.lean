@@ -42,7 +42,7 @@ theorem exists_coboundary_of_odd_relIndex (q : CfgLemmaQ M V₀ V h C) {τ : G} 
     have hcentV₀ : V₀ ≤ Subgroup.centralizer ({τ} : Set G) := by
       intro a ha
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact B2F.isElemAbelian_comm q.hyp.h6.elemAbelian (q.hyp.h6.le ha) hτ
+      exact RankThreeTheoremC.parity_comm q.hyp.h6.elemAbelian (q.hyp.h6.le ha) hτ
     have hcentN : N ≤ Subgroup.centralizer ({τ} : Set G) := by
       intro b hb
       rw [Subgroup.mem_centralizer_singleton_iff]

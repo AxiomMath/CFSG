@@ -24,7 +24,7 @@ theorem brauer_linear_three_involution_centralizer_of_principal_block
     let : Fintype F := Fintype.ofFinite F
     have hc : ((Nat.card F : ℕ) : F) = 0 := by
       rw [Nat.card_eq_fintype_card]
-      exact FiniteField.cast_card_eq_zero F
+      exact Nat.cast_card_eq_zero F
     obtain ⟨k, hk⟩ := hp.odd_of_ne_two hp2
     rw [hF, hk] at hc
     push_cast at hc

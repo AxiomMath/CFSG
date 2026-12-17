@@ -44,11 +44,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossP
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelativePairInputs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C623c
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588C5
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.G2Relaxed
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -65,31 +63,26 @@ public import CFSG.RankThree.PartOne.RF4.FinalSec66
 public import CFSG.RankThree.PartOne.S11d.OddOutPSL2
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import CFSG.Sporadic.Suz
-public import Certificates.Certificate125502
-public import Certificates.Certificate13635
 public import Certificates.Certificate13636
-public import Certificates.Certificate13636Base
 public import Certificates.Certificate13696
-public import Certificates.Certificate19760
-public import Certificates.Certificate19761
-public import Certificates.Certificate19800
 public import Certificates.Certificate19954
 public import Certificates.Certificate41505
 public import Certificates.Certificate41506
 public import Certificates.Certificate41507
-public import Certificates.Certificate41508
-public import Certificates.Certificate6109
 public import Certificates.Certificate8000
 public import Certificates.Certificate9415
-public import Certificates.Certificate9550
-public import Certificates.Certificate9551
-public import Certificates.Certificate9552
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveData
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.ElevenCheckDefs
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.ElevenRotCheckDefs
+public import CFSG.Sporadic.Recognition.LyonsAS44McLInputs
+public import Certificates.Data.TitsFiveLocal
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeInputs
+public meta import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeInputs
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -104,7 +97,7 @@ theorem r8_105_at_holds {G : Type} [Group G] [Finite G] {D : Data G} (hSg : Sigm
     (h8103 : R8103At D L P p n) : R8105At D L P n :=
   r8_105_at_of_inputs kU45Lines_holds kU45CentP_holds kU45GenRank_holds kU45AutOdd_holds
     kU45Radical_holds kU45BorelOrders_holds kSuzukiL2_holds
-    (kU3Ident_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds UCK.k32_holds) kU3Mult_holds
+    (kU3Ident_holds AGLEmbedding.kFactCatalogSchreier UCK.k32_holds) kU3Mult_holds
     kU3Facts_holds kU45Syl3_holds UCK.k332ThreeAb_holds hSg h61 hH h8103
 
 theorem r8_105_holds {G : Type} [Group G] [Finite G] {D : Data G} (hSg : SigmaStd D)

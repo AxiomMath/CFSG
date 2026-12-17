@@ -88,12 +88,12 @@ theorem suTorusStmt_holds (hσ : ∀ c, σ (σ c) = c) : SUTorusStmt σ m := by
       (σ (uForm σ d x) * uForm σ a y + σ (uForm σ v x) * uForm σ v' y) * h2
   obtain ⟨g, hg⟩ := CFSG.StandardType.GGOppRadSpU.exists_SU_of_isometry σ hσ (Matrix.toLin' M)
     (fun x y => by
-      rw [suForm_β_eq_uForm, suForm_β_eq_uForm, Matrix.toLin'_apply, Matrix.toLin'_apply, hiso])
-    (by rw [LinearMap.toMatrix'_toLin', hdet])
+      rw [suForm_β_eq_uForm, suForm_β_eq_uForm, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hiso])
+    (by rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, hdet])
   have hgx : ∀ x, suMat σ m g *ᵥ x = M *ᵥ x := by
     intro x
     have h := hg x
-    rw [CFSG.LieType.BorelTits.natRep_apply, Matrix.toLin'_apply] at h
+    rw [CFSG.LieType.BorelTits.natRep_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h
     rw [suMat_apply]
     exact h
   refine ⟨g, ?_, ?_, ?_, ?_⟩

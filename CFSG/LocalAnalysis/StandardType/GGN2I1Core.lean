@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE27CU6Nine
 import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE27CU6Cube
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I107GSurvBr
 import CFSG.LocalAnalysis.GLTheoremA.CatB.U48Fix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +34,7 @@ theorem ggN2I1_core {R : Type} [Group R] [Finite R]
   have hKfcard2 : Nat.card Kf = 2 := by
     rw [hKfcard]
     norm_num
-  obtain ⟨φ⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_ringEquiv_zmod_two hKfcard2
+  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two hKfcard2
   have eR : R ≃* CFSG.AGLEmbedding.Om8 :=
     e0.trans (CFSG.LocalAnalysis.GLTheoremA.CatB.statedProjEquivZMod2 φ
       (CFSG.LocalAnalysis.GLTheoremA.CatB.glCongr_statedOmega_plus φ 4))

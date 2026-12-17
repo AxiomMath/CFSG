@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.AutProdLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,7 +21,7 @@ theorem card_centralizer_quotient_le {Y : Type*} [Group Y] [Finite Y] (Z : Subgr
     rw [QuotientGroup.range_mk']
     exact le_top
   have hP : Nat.card P = Nat.card C * Nat.card Z := by
-    have h := card_comap_eq_of_le_range q C hrange
+    have h := card_comap_eq q C hrange
     rw [hker] at h
     simpa only [P] using h
   have hmem : ∀ z ∈ P, z * c * z⁻¹ * c⁻¹ ∈ Z := by

@@ -76,15 +76,6 @@ theorem isSemi_comp {B D : B6} (hB : IsLin B) (hD : IsSemi D) (hDv : D.Valid) :
   have hx := B6.app_lt hDv v
   rw [B6.app_comp, B6.app_comp, hD v hv, hB _ (wV_lt _ hx), hB _ hx]
 
-theorem sign_eq_one_of_odd {α : Type} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
-    (h : Odd (orderOf σ)) : Equiv.Perm.sign σ = 1 := by
-  have h1 : (Equiv.Perm.sign σ) ^ orderOf σ = 1 := by
-    rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h2 | h2
-  · exact h2
-  · rw [h2, h.neg_one_pow] at h1
-    exact absurd h1 (by decide)
-
 theorem no_normal_three {α : Type} [Fintype α] [DecidableEq α] (hα : Fintype.card α = 6)
     {N : Subgroup (Equiv.Perm α)} (hN : N.Normal) (h3 : IsPGroup 3 N) : N = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

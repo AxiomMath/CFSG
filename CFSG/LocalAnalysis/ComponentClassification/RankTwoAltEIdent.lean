@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltEInd
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltEPerm
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCarmichael
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,8 +44,6 @@ theorem zero_notMem_range_betaE : (0 : Fin (n + 1)) ∉ Set.range (betaE n) := b
   have h1 := congrArg Fin.val hi
   simp only [Fin.val_castSucc, Fin.val_last] at h1
   exact absurd h1 i.2.ne
-
-theorem apply_inv_eqE {α : Type*} (σ : Perm α) (x : α) : σ (σ⁻¹ x) = x := by simp
 
 abbrev InQ {n : ℕ} (z : Fin (n + 1)) : Prop :=
   (z : ℕ) ≠ 1 ∧ (z : ℕ) ≠ 2 ∧ (z : ℕ) ≠ 3 ∧ (z : ℕ) ≠ n
@@ -118,7 +117,7 @@ theorem sq_viaEmbeddingHom_c45_mul (hn : 6 ≤ n) :
   have h0N : x0 ≠ Fin.last n := fun h => by have := congrArg Fin.val h; omega
   rw [show Fin.castSucc (l4 hn) = x4 from rfl, show Fin.castSucc (l5 hn) = x5 from rfl,
     swap_mul_swap_mul_swap_mul_swap_eq h40 h50]
-  exact PresentationLocal.swap_mul_swap_sq_eq_one h45 h4N h50.symm h0N
+  exact swap_mul_swap_sq h45 h4N h50.symm h0N
 
 end Letters
 
@@ -318,19 +317,19 @@ theorem mem_movedSet_of_fix (h32 : Lemma32) {p : Fin (n + 1)}
   set rD : Perm (Fin (n + 1)) := ((ψD y : alternatingGroup (Fin (n + 1))) : Perm (Fin (n + 1)))
     with hrD
   by_contra hpM
-  have hsub : rD.support ⊆ Finset.univ \ movedSet (np.fE hn ψD) := fun z hz =>
+  have hsub : rD.supportFinset ⊆ Finset.univ \ movedSet (np.fE hn ψD) := fun z hz =>
     Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, fun hzM =>
-      (mem_support.mp hz) (np.fix_of_mem_R hn ψD hc hy hzM)⟩
+      (mem_supportFinset_iff.mp hz) (np.fix_of_mem_R hn ψD hc hy hzM)⟩
   have hc4 : (Finset.univ \ movedSet (np.fE hn ψD)).card = 4 := by
     rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin,
       hcard, hS]
     omega
   have h4 := four_le_card_support_of_mul_self_eq_one h1 h2 hs
   have heq := Finset.eq_of_subset_of_card_le hsub (by omega)
-  have hpS : p ∈ rD.support := by
+  have hpS : p ∈ rD.supportFinset := by
     rw [heq]
     exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hpM⟩
-  exact (mem_support.mp hpS) (hp y (np.le_B hy))
+  exact (mem_supportFinset_iff.mp hpS) (hp y (np.le_B hy))
 
 theorem fix_zero_of_fix {p : Fin (n + 1)}
     (hp : ∀ y : np.DW hn, (y : G) ∈ rightConjugate A g →
@@ -442,11 +441,11 @@ theorem exists_tau (h32 : Lemma32) {p : Fin (n + 1)}
         have h2 := congrArg (np.fE hn ψD) h1
         rw [hfx, map_one] at h2
         exact hc'3.ne_one h2
-      have hsupp : (x : Perm {i : Fin n // InS i}).support.card ≤ 5 := by
-        have hsub : (x : Perm {i : Fin n // InS i}).support ⊆
+      have hsupp : (x : Perm {i : Fin n // InS i}).supportFinset.card ≤ 5 := by
+        have hsub : (x : Perm {i : Fin n // InS i}).supportFinset ⊆
             Finset.univ.erase (sZero (by omega)) := fun s hs =>
-          Finset.mem_erase.mpr ⟨fun h => (mem_support.mp hs) (h ▸ hxs), Finset.mem_univ _⟩
-        calc (x : Perm {i : Fin n // InS i}).support.card ≤
+          Finset.mem_erase.mpr ⟨fun h => (mem_supportFinset_iff.mp hs) (h ▸ hxs), Finset.mem_univ _⟩
+        calc (x : Perm {i : Fin n // InS i}).supportFinset.card ≤
               (Finset.univ.erase (sZero (n := n) (by omega))).card := Finset.card_le_card hsub
           _ = 5 := by
               rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, hS]
@@ -524,15 +523,15 @@ theorem exists_relabel (h32 : Lemma32) :
     · set s := τ.symm ⟨σ⁻¹ z, hw⟩ with hs
       have hτs : ((τ s : {y // y ∈ movedSet (np.fE hn ψD)}) : Fin (n + 1)) = σ⁻¹ z := by
         rw [hs, apply_symm_apply]
-      have hz : z = Fin.castSucc s.1 := by rw [← hστ s, hτs, apply_inv_eqE]
+      have hz : z = Fin.castSucc s.1 := by rw [← hστ s, hτs, perm_apply_inv_self]
       rw [← hτs, ofSubtype_apply_coe, permCongr_apply, symm_apply_apply, hστ, hz,
         show Fin.castSucc s.1 = Fin.castSuccEmb s.1 from rfl, viaEmbeddingHom_apply_image,
         ofSubtype_apply_coe]
       rfl
     · have hzQ : ¬ InQ z := by
         have := hσQ _ hw
-        rwa [apply_inv_eqE] at this
-      rw [ofSubtype_apply_of_not_mem _ hw, apply_inv_eqE]
+        rwa [perm_apply_inv_self] at this
+      rw [ofSubtype_apply_of_not_mem _ hw, perm_apply_inv_self]
       by_cases hzn : (z : ℕ) = n
       · rw [viaEmbeddingHom_apply_of_notMem]
         rintro ⟨i, hi⟩
@@ -549,9 +548,9 @@ theorem exists_relabel (h32 : Lemma32) :
     have hw : σ⁻¹ z ∈ movedSet (np.fE hn ψD) := by
       by_contra hw
       have := hσQ _ hw
-      rw [apply_inv_eqE] at this
+      rw [perm_apply_inv_self] at this
       exact this hz
-    rw [np.fix_of_mem_R hn ψD hc hy hw, apply_inv_eqE]
+    rw [np.fix_of_mem_R hn ψD hc hy hw, perm_apply_inv_self]
   ·
     rw [hψD', Perm.mul_apply, Perm.mul_apply, hσinvp]
     constructor

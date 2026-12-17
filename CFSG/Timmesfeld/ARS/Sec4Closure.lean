@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.ARS.Sec4Lines
 public import CFSG.Timmesfeld.ARS.Sec3Commuting
 public import CFSG.Timmesfeld.ARS.Sec3Collinear
 public import CFSG.Timmesfeld.ARS.Sec3Special
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

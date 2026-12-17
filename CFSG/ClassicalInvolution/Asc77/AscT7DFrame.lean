@@ -29,8 +29,8 @@ theorem eq_or_eq_mul_of_orderOf_four {K : Subgroup G} {z b₁ b₂ : G}
     (hz : IsUniqueInvolution K z) (hWab : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) (h₁ : b₁ ∈ K ⊓ W)
     (h₂ : b₂ ∈ K ⊓ W) (o₁ : orderOf b₁ = 4) (o₂ : orderOf b₂ = 4) :
     b₂ = b₁ ∨ b₂ = z * b₁ := by
-  have s₁ : b₁ * b₁ = z := T7A.sq_eq_of_orderOf_four hz h₁.1 o₁
-  have s₂ : b₂ * b₂ = z := T7A.sq_eq_of_orderOf_four hz h₂.1 o₂
+  have s₁ : b₁ * b₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz h₁.1 o₁
+  have s₂ : b₂ * b₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz h₂.1 o₂
   have hc : b₂ * b₁⁻¹ = b₁⁻¹ * b₂ := hWab b₂ h₂.2 b₁⁻¹ (W.inv_mem h₁.2)
   have hsq : (b₂ * b₁⁻¹) * (b₂ * b₁⁻¹) = 1 := by
     calc (b₂ * b₁⁻¹) * (b₂ * b₁⁻¹) = b₂ * (b₁⁻¹ * b₂) * b₁⁻¹ := by group
@@ -52,7 +52,7 @@ theorem FrameEps.unique {K K' : Subgroup G} {z s s' j ε₁ ε₂ : G} (hz : IsU
   obtain ⟨b₁, b₁', hb₁, hb₁', o₁, o₁', hf₁, rfl⟩ := h₁
   obtain ⟨b₂, b₂', hb₂, hb₂', o₂, o₂', hf₂, rfl⟩ := h₂
   have hzW : z ∈ W := by
-    rw [← T7A.sq_eq_of_orderOf_four hz hb₁.1 o₁]
+    rw [← Uniform.U4.mul_self_eq_of_orderOf_four hz hb₁.1 o₁]
     exact W.mul_mem hb₁.2 hb₁.2
   have hz2 : z * z = 1 := hz.sq
   have hzb₁ : z * b₁ = b₁ * z := hWab z hzW b₁ hb₁.2
@@ -127,8 +127,8 @@ theorem frame_fixed (c : Thompson.Ctx p f Ω W) (ρ ρ' ρ₃ : Thompson.Rep Ω 
       ρ.r * (u₁ * j) * ρ.r⁻¹ = u₁ * j ∧ ρ'.r * (u₁ * j) * ρ'.r⁻¹ = u₁ * j ∧
       ρ₃.r * (u₁ * j) * ρ₃.r⁻¹ = u₁ * j := by
   have hWab := c.comm_W
-  have hbb : b * b = z := T7A.sq_eq_of_orderOf_four hz hb.1 ob
-  have hb'b' : b' * b' = z := T7A.sq_eq_of_orderOf_four hz' hb'.1 ob'
+  have hbb : b * b = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hb.1 ob
+  have hb'b' : b' * b' = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' hb'.1 ob'
   have hz2 : z * z = 1 := hz.sq
   have hjW : j ∈ ρ₃.K ⊓ W :=
     Thompson.uniqueInvolution_mem_W c.hp c.hq c.hΩ c.hW ρ₃.hK ρ₃.hR ρ₃.hRK hj

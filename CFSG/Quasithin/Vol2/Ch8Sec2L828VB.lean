@@ -49,7 +49,7 @@ private theorem sylow822VB_card_two_of_dihedral {X : Type} [Group X] [Finite X] 
       rintro ⟨c, hc⟩
       obtain ⟨d, hd⟩ := hm
       omega
-    rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) hm0, add_apply,
       Nat.Prime.factorization_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hodd]
   rw [hT.card_eq]
   unfold CFSG.QuasithinUnique.twoPart
@@ -84,7 +84,7 @@ private theorem sylow822VB_core {G : Type} [Group G] [Finite G]
   have : Finite (CFSG.Quasithin.E2.StarQuot M J) := CFSG.Quasithin.E2P.finite_starQuot M J
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTsyl : CFSG.QuasithinUnique.IsSylowTwoOf (CFSG.Quasithin.E2.star M J (T ⊓ J)) ⊤ := by
-    have h1 := CFSG.Quasithin.E2P.isSylowTwoOf_map_hom hSyl (CFSG.Quasithin.E2P.starMap M J)
+    have h1 := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hSyl (CFSG.Quasithin.E2P.starMap M J)
     rw [MonoidHom.range_eq_top.mpr (CFSG.Quasithin.E2P.starMap_surjective M J)] at h1
     exact h1
   have hdvd : ¬ 2 ∣ (CFSG.Quasithin.E2.star M J (T ⊓ J)).index := by

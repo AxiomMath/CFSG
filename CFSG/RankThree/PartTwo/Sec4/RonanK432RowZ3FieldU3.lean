@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL3OuterUni
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432R2
 import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofCross
 import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 
 public section
 
@@ -96,9 +99,9 @@ theorem not_autWeaklyClosed_of_field_U [Finite K] (hPi : PiField false p f K) (h
       diagUnits_pow_eq_one (by rw [← hζ]; exact pow_orderOf_eq_one ζ)]
     rfl
   have hR : IsPGroup 3 (Subgroup.zpowers (unitaryProj h 3 X)) :=
-    isPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hXN, map_one])
+    a6vi_isPGroup_zpowers (by rw [← map_pow, hXN, map_one])
   have hZ : Subgroup.center (unitaryPSU h 3) = ⊥ :=
-    CFSG.RankThree.PartTwo.Sec21.Item223CensusResProof.center_unitaryPSU_three h hq2
+    KFacts.center_unitaryPSU_three_eq_bot h hq2
   obtain ⟨s, hs⟩ := r2_exists_conj_fixes hZ hσ hout hw hR
   have hfix := hs (unitaryProj h 3 X) (Subgroup.mem_zpowers _)
   have hD' : MulAut.conj s * σ * (MulAut.conj s)⁻¹ ∉ (psuConj h).range := by
@@ -150,9 +153,9 @@ theorem outerRow_projSU_three_two_pow_of_three_dvd {n : ℕ} (hn : 1 ≤ n) (hod
       rw [GaloisField.card 2 (2 * n) (by omega)]
       change 2 ^ (2 * n) = (2 ^ n) ^ 2
       rw [← pow_mul, mul_comm]⟩
-  have hq : ModThree false (2 ^ n) := two_pow_mod_three_of_odd (Nat.odd_iff.mpr hodd)
+  have hq : ModThree false (2 ^ n) := two_pow_mod_three_odd (Nat.odd_iff.mpr hodd)
   have h4 : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hr : 2 ^ (n / 3) % 3 = 2 := two_pow_mod_three_of_odd (Nat.odd_iff.mpr (by omega))
+  have hr : 2 ^ (n / 3) % 3 = 2 := two_pow_mod_three_odd (Nat.odd_iff.mpr (by omega))
   obtain ⟨e⟩ := nonempty_unitaryPSU_mulEquiv_projSU hPi.unitary
   exact OuterRow.of_mulEquiv e
     (outerRow_unitaryPSU_three_of_frobenius hPi.unitary hPi hq (by omega) (by omega)

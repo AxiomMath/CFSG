@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKOmegaPlusSix
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKOuterSix
 public import CFSG.Adapters.StatedClassicalOrders
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -75,7 +76,7 @@ theorem SumOfNatShape.small_cases_of_not_sixteen_dvd_card
     obtain ⟨hEven, K, hF, hFin, hK, ⟨e⟩⟩ := hOP
     let : Field K := hF
     let : Finite K := hFin
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) hK
     have hK2 : Nat.card K = 2 := by simpa using hK
     have hcard : Nat.card ↥L =
         Nat.card (StatedProj (StatedOmega (StatedQuadPlus (n / 2) K))) := Nat.card_congr e.toEquiv
@@ -114,7 +115,7 @@ theorem SumOfNatShape.small_cases_of_not_sixteen_dvd_card
     obtain ⟨hEven, K, hF, hFin, b, c, hK, hirr, ⟨e⟩⟩ := hOM
     let : Field K := hF
     let : Finite K := hFin
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) hK
     have hK2 : Nat.card K = 2 := by simpa using hK
     have hcard : Nat.card ↥L =
         Nat.card (StatedProj (StatedOmega (StatedQuadMinus (n / 2) K b c))) :=
@@ -170,7 +171,7 @@ theorem SumOfNatShape.sl3_of_card_eq_168
       norm_num [Nat.factorial]
     omega
   ·
-    have hn5 : 5 ≤ n := s16k_five_le_of_isAlt hq hAlt
+    have hn5 : 5 ≤ n := s16h_five_le_of_isAlt hq hAlt
     have hcard : Nat.card ↥L = n.factorial / 2 := s15k_six_alt_card hAlt (by omega)
     have h5 : (5 : ℕ) ∣ Nat.card ↥L := by
       rw [hcard]
@@ -209,7 +210,7 @@ theorem SumOfNatShape.alt_seven_of_card_eq_2520
       norm_num [Nat.factorial]
     omega
   ·
-    have hn5 : 5 ≤ n := s16k_five_le_of_isAlt hq hAlt
+    have hn5 : 5 ≤ n := s16h_five_le_of_isAlt hq hAlt
     have hcard := s15k_six_alt_card hAlt (by omega : 2 ≤ n)
     have h2 : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) (by omega)
     have hmul := Nat.mul_div_cancel' h2

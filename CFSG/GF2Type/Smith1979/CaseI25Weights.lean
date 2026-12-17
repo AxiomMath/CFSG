@@ -7,6 +7,9 @@ public import Mathlib.Algebra.Field.ZMod
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.RingTheory.IntegralDomain
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Nat.ModEq
+import CFSG.Mathlib.Algebra.Module.Submodule.Range
+import CFSG.Mathlib.RingTheory.Idempotents
 
 public section
 
@@ -220,34 +223,6 @@ section Idempotents
 
 variable {ι : Type*} {k M : Type*} [Ring k] [AddCommGroup M] [Module k M]
 
-theorem iSupIndep_range_of_orthogonalIdempotents {p : ι → Module.End k M}
-    (hp : OrthogonalIdempotents p) : iSupIndep fun i => LinearMap.range (p i) := by
-  rw [iSupIndep_def]
-  intro i
-  rw [Submodule.disjoint_def]
-  intro x hx hx'
-  have hle : (⨆ j, ⨆ (_ : j ≠ i), LinearMap.range (p j)) ≤ LinearMap.ker (p i) := by
-    refine iSup₂_le fun j hj => ?_
-    rintro _ ⟨z, rfl⟩
-    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, hp.ortho (Ne.symm hj)]
-    rfl
-  have h0 : p i x = 0 := hle hx'
-  obtain ⟨y, rfl⟩ := hx
-  have hidem : p i (p i y) = p i y := by
-    rw [← mul_apply_eq_comp, (hp.idem i).eq]
-  calc p i y = p i (p i y) := hidem.symm
-    _ = 0 := h0
-
-theorem iSup_range_eq_top_of_sum_eq_one [Fintype ι] {p : ι → Module.End k M}
-    (h : ∑ i, p i = 1) : ⨆ i, LinearMap.range (p i) = ⊤ := by
-  rw [eq_top_iff]
-  intro v _
-  have hv : v = ∑ i, p i v := by
-    have := congrArg (fun f : Module.End k M => f v) h
-    simpa [LinearMap.sum_apply] using this.symm
-  rw [hv]
-  exact Submodule.sum_mem _ fun i _ => Submodule.mem_iSup_of_mem i ⟨v, rfl⟩
-
 end Idempotents
 
 theorem finrank_eq_sum_range {k M ι : Type*} [Field k] [AddCommGroup M] [Module k M]
@@ -378,18 +353,6 @@ end Decomposition
 
 section Even
 
-theorem even_of_two_pow_modEq_one {d : ℕ} (h : 2 ^ d ≡ 1 [MOD 3]) : Even d := by
-  by_contra hodd
-  rw [Nat.not_even_iff_odd] at hodd
-  obtain ⟨j, rfl⟩ := hodd
-  have h4 : 4 ^ j ≡ 1 [MOD 3] := by
-    simpa using Nat.ModEq.pow j (show 4 ≡ 1 [MOD 3] by decide)
-  have h2 : 2 ^ (2 * j + 1) ≡ 2 [MOD 3] := by
-    calc 2 ^ (2 * j + 1) = 4 ^ j * 2 := by rw [pow_succ, pow_mul]; norm_num
-      _ ≡ 1 * 2 [MOD 3] := h4.mul_right 2
-      _ = 2 := one_mul 2
-  exact absurd (h2.symm.trans h) (by decide)
-
 variable {A : Type*} [Group A]
 
 theorem even_finrank_of_no_fixed (hA : ∀ a : A, a ^ 3 = 1) {W : Type*} [AddCommGroup W]
@@ -492,7 +455,7 @@ theorem map_weightSpace (hA : ∀ a : A, a ^ 3 = 1) {b : V ≃ₗ[ZMod 2] V} {σ
     · obtain ⟨h, hh, rfl⟩ := Subgroup.mem_map.mp hh'
       show ρ (σ h) (b v) = b v
       rw [hb, hv.1 h hh]
-    · rw [LinearEquiv.coe_coe, hT, hv.2, map_zero]
+    · rw [LinearEquiv.coe_toLinearMap, hT, hv.2, map_zero]
   · intro hw
     rw [mem_weightSpace_iff ρ hA] at hw
     refine ⟨b.symm w, ?_, b.apply_symm_apply w⟩

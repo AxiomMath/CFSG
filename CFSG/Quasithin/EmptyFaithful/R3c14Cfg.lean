@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c11L3b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,16 +42,16 @@ theorem ElData.map {T V H : Subgroup X} {ζ : MulAut X} (φ : X ≃* X') (h : El
   TV := by
     intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := ht
-    exact (R3c11.mem_normalizer_map_equiv_iff φ V t₀).mpr (h.TV ht₀)
+    exact (mem_normalizer_map_mulEquiv φ V t₀).mpr (h.TV ht₀)
   VH := Subgroup.map_mono h.VH
   HV := by
     intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := ht
-    exact (R3c11.mem_normalizer_map_equiv_iff φ V t₀).mpr (h.HV ht₀)
+    exact (mem_normalizer_map_mulEquiv φ V t₀).mpr (h.HV ht₀)
   TH := by
     intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := ht
-    exact (R3c11.mem_normalizer_map_equiv_iff φ H t₀).mpr (h.TH ht₀)
+    exact (mem_normalizer_map_mulEquiv φ H t₀).mpr (h.TH ht₀)
   y3 := by
     obtain ⟨y, hyH, hy3, hyn⟩ := h.y3
     refine ⟨φ y, ⟨y, hyH, rfl⟩, by rw [← map_pow, hy3, map_one], fun hall => hyn fun v hv => ?_⟩
@@ -86,7 +87,7 @@ theorem ElConfig.map (φ : X ≃* X') (h : ElConfig X) : ElConfig X' := by
 theorem ElConfig.of_sylow [Finite X] {T₀ : Subgroup X} (hT₀ : IsSylowTwoOf T₀ ⊤) (h : ElConfig X) :
     ∃ (V H : Subgroup X) (ζ : MulAut X), ElData T₀ V H ζ := by
   obtain ⟨T, V, H, ζ, hT, hd⟩ := h
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hT hT₀
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hT hT₀
   subst hg
   exact ⟨_, _, _, hd.map (MulAut.conj g)⟩
 

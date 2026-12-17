@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2011Frat
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012NFModel
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012NFOuter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -17,35 +19,14 @@ theorem inf_sup_zpowers {K₁ K₂ : Subgroup Y} {w : Y} (hw₂ : w ∈ normaliz
   apply le_antisymm
   · rintro x ⟨hx₁, hx⟩
     refine ⟨hx₁, ?_⟩
-    rcases mem_sup_zpowers_cases' hw₂ hw2 hx with h | ⟨n, hn, hxn⟩
+    rcases sec126_mem_sup_zpowers hw₂ hw2 hx with h | ⟨n, hn, hxn⟩
     · exact h
     · exfalso
       apply hwK
       have : w = n⁻¹ * x := by rw [hxn]; group
       rw [this]
-      exact Subgroup.mul_mem _ (mem_sup_right (K₂.inv_mem hn)) (mem_sup_left hx₁)
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (K₂.inv_mem hn)) (Subgroup.mem_sup_left hx₁)
   · exact inf_le_inf_left _ le_sup_left
-
-theorem le_normalizer_of_commute {K₁ K₂ : Subgroup Y} (hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) :
-    K₂ ≤ normalizer (K₁ : Set Y) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have : b * h * b⁻¹ = h := by
-      have := hcomm h hh b hb
-      calc b * h * b⁻¹ = (b * h) * b⁻¹ := rfl
-        _ = (h * b) * b⁻¹ := by rw [this]
-        _ = h := by group
-    rw [this]; exact hh
-  · intro hh
-    have hc := hcomm _ hh b hb
-    have : h = b * h * b⁻¹ := by
-      calc h = b⁻¹ * ((b * h * b⁻¹) * b) := by group
-        _ = b⁻¹ * (b * (b * h * b⁻¹)) := by rw [hc]
-        _ = b * h * b⁻¹ := by group
-    rwa [← this] at hh
 
 theorem quot_iso_of_pgl {K₁ K₂ : Subgroup Y} {w : Y} {q : ℕ}
     (hZ : (center ↥K₂).map K₂.subtype = K₁ ⊓ K₂)
@@ -55,7 +36,7 @@ theorem quot_iso_of_pgl {K₁ K₂ : Subgroup Y} {w : Y} {q : ℕ}
     (X : Subgroup Y) (hX₁ : K₁ ≤ X) (hX₂ : K₂ ⊔ zpowers w ≤ X) (hX : X ≤ K₁ ⊔ (K₂ ⊔ zpowers w)) :
     ∃ _ : (K₁.subgroupOf X).Normal, IVK.IsPGL2 (↥X ⧸ K₁.subgroupOf X) (fun r => r = q) := by
   have hY2N : K₂ ⊔ zpowers w ≤ normalizer (K₁ : Set Y) :=
-    sup_le (le_normalizer_of_commute hcomm) (zpowers_le.2 hw₁)
+    sup_le (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm) (zpowers_le.2 hw₁)
   have hXN : X ≤ normalizer (K₁ : Set Y) := hX.trans (sup_le Subgroup.le_normalizer hY2N)
   have hN : (K₁.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hX₁).2 hXN
   obtain ⟨hn, F₀, hF₀, hFin₀, hF₀q, ⟨e₀⟩⟩ := hpgl

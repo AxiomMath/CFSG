@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenLift6
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -36,7 +38,7 @@ theorem mem_of_pow_three_of_two_element {K : Subgroup G} {q k y : G}
     rw [h2, ← map_pow]
     have : (⟨q, hq⟩ : ↥N) ^ 2 ^ m = 1 := Subtype.ext (by simpa using hqm)
     rw [this, map_one]
-  exact Subgroup.mem_subgroupOf.1 ((QuotientGroup.eq_one_iff _).1 (eq_one_of_pow_three h3 h4))
+  exact Subgroup.mem_subgroupOf.1 ((QuotientGroup.eq_one_iff _).1 (eq_one_of_pow_three_of_pow_two_pow h3 h4))
 
 section CV
 
@@ -163,7 +165,7 @@ theorem eq_top_of_isPGroup_quotient (N : Subgroup ↥(Khat s d x)) [N.Normal]
     have h1 : (QuotientGroup.mk k : ↥(Khat s d x) ⧸ N) ^ 3 = 1 := by
       rw [← QuotientGroup.mk_pow, hk, QuotientGroup.mk_one]
     obtain ⟨m, hm⟩ := hN (QuotientGroup.mk k)
-    exact (QuotientGroup.eq_one_iff k).1 (eq_one_of_pow_three h1 hm)
+    exact (QuotientGroup.eq_one_iff k).1 (eq_one_of_pow_three_of_pow_two_pow h1 hm)
   have hK : Khat s d x ≤ N.map (Khat s d x).subtype := by
     refine conjClosure_le fun a ha z hz => ?_
     have hmem : a * z * a⁻¹ ∈ Khat s d x := mem_conjClosure ha hz

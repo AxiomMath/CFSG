@@ -23,8 +23,8 @@ theorem GMSLeechCentralizer.card_centralizer
 
 private theorem factorization_two :
     (2 ^ 46 * 1982582476875 : ℕ).factorization 2 = 46 := by
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num
 

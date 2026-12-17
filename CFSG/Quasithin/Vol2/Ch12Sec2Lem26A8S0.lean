@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitAltNatural
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -33,10 +34,6 @@ theorem mem_stabU {u : G6.PermMod 8} {γ : alternatingGroup (Fin 8)} :
 @[expose, reducible] noncomputable def act8 : MulAction (alternatingGroup (Fin 8)) (G6.PermMod 8) :=
   MulAction.compHom (G6.PermMod 8) ((G6.permAct 8).comp (alternatingGroup (Fin 8)).subtype)
 
-theorem card_alt_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem card_wt {k : ℕ} (hk : k = 2 ∨ k = 6) :
     Nat.card {x : G6.PermMod 8 // wtP x = k} = 28 := by
   have e : {x : G6.PermMod 8 // wtP x = k} ≃ {x : ↥(G6.coreMod 8) // wtP (x : G6.PermMod 8) = k} :=
@@ -67,7 +64,7 @@ theorem card_stabU {u : G6.PermMod 8} (hu : wtP u = 2 ∨ wtP u = 6) :
   have h := MulAction.card_orbit_mul_card_stabilizer_eq_card_group
     (alternatingGroup (Fin 8)) u
   rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card,
-    card_alt_eight, hst] at h
+    card_alt8, hst] at h
   have h2 : Nat.card (MulAction.orbit (alternatingGroup (Fin 8)) u) = 28 := by
     rw [horb]
     exact card_wt hu
@@ -262,9 +259,6 @@ theorem wtP_u0 : wtP u0 = 2 := by decide +kernel
 theorem wtP_q0 : wtP q0 = 2 := by decide +kernel
 
 theorem q0_ne_u0 : q0 ≠ u0 := by decide +kernel
-
-theorem permAct_allOnes (σ : Perm (Fin 8)) : G6.permAct 8 σ (G6.allOnes 8) = G6.allOnes 8 :=
-  rfl
 
 theorem exists_conj_S0 {S : Subgroup (alternatingGroup (Fin 8))} (hS : S ≤ stabU u0)
     (hc : Nat.card S = 16) : ∃ n ∈ stabU u0, ∀ s, s ∈ S ↔ n * s * n⁻¹ ∈ S0 := by

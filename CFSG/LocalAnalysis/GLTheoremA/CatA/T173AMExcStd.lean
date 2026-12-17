@@ -4,6 +4,8 @@ public import CFSG.Open.GLADefs
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265QTrans
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMExcBase
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMExcComm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,7 +18,7 @@ theorem uexc_std_map {p : ℕ} (hp : p.Prime) {Ω Ω' : Type} [Group Ω] [Finite
     (hkc : π.ker ≤ Subgroup.centralizer (S : Set Ω)) (hstd : GLAStdSubPre p B x S D K) :
     GLAStdSubPre p (B.map π) (π x) (S.map π) (D.map π) (K.map π) := by
   obtain ⟨hDB, hDel, hDcard, hxD, hKlay, hKcomp, hDK⟩ := hstd
-  have hDp : IsPGroup p D := isPGroup_of_isElemAbelian hDel
+  have hDp : IsPGroup p D := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hDel
   have hDN : D ≤ Subgroup.normalizer (S : Set Ω) := fun g _ => by
     rw [Subgroup.normalizer_eq_top_iff.2 hS]
     exact Subgroup.mem_top g
@@ -57,7 +59,7 @@ theorem uexc_std_map {p : ℕ} (hp : p.Prime) {Ω Ω' : Type} [Group Ω] [Finite
       have hKker : π.ker ≤ Subgroup.centralizer (K : Set Ω) :=
         hkc.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hKS))
       have hcK : c ∈ Subgroup.centralizer (K : Set Ω) :=
-        uexc_centralizer_of_map π (uexc_commutator_self hKq.1) hKker hc₂K
+        uexc_centralizer_of_map π (commutator_self_eq_of_commutator_eq_top hKq.1) hKker hc₂K
       have hcD : c ∈ D := by
         rw [hDK]
         exact ⟨hcB, hcK⟩

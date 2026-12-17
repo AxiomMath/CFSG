@@ -4,6 +4,9 @@ import CFSG.Quasithin.Vol2.Ch8Sec2L829S9Mat
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4D1L3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.Finite.Basic.MatOrders9
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -11,23 +14,9 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup Matrix
 
-private theorem s16h_e3_l3_orders9 : ∀ a b c d e f g h i : ZMod 2,
-    (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 →
-    (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)) ^ 4 = 1 ∨
-      (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)) ^ 3 = 1 ∨
-      (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)) ^ 7 = 1 := by
-  decide
-
-private theorem s16h_e3_l3_mat_orders (M : Matrix (Fin 3) (Fin 3) (ZMod 2))
-    (h : M.det = 1) : M ^ 4 = 1 ∨ M ^ 3 = 1 ∨ M ^ 7 = 1 := by
-  have := s16h_e3_l3_orders9 (M 0 0) (M 0 1) (M 0 2) (M 1 0) (M 1 1) (M 1 2)
-    (M 2 0) (M 2 1) (M 2 2)
-  rw [← Matrix.eta_fin_three M] at this
-  exact this h
-
 private theorem s16h_e3_l3_orders (g : SL3F2) :
     g ^ 4 = 1 ∨ g ^ 3 = 1 ∨ g ^ 7 = 1 := by
-  have h := s16h_e3_l3_mat_orders (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) g.property
+  have h := s16h_mat_orders (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) g.property
   rcases h with h | h | h
   · exact Or.inl (Subtype.ext (by simpa using h))
   · exact Or.inr (Or.inl (Subtype.ext (by simpa using h)))
@@ -74,7 +63,7 @@ theorem s16h_e3_l3_parabolic_of_sylow {X : Type} [Group X] [Finite X] (hX : IsSL
   have hS'card : Nat.card S' = 8 := by
     rw [Subgroup.card_map_of_injective e.injective, hS8]
   have hSLcard : Nat.card SL3F2 = 168 := by
-    simpa only [SL3F2] using CFSG.Quasithin.H13.L829N.s9_card_SL3_F2
+    simpa only [SL3F2] using E9P2.FinL3.card_sl3
   have hS'p : IsPGroup 2 S' := IsPGroup.map hS e.toMonoidHom
   have hS'syl : CFSG.QuasithinUnique.IsSylowTwoOf S' ⊤ := by
     refine ⟨le_top, hS'p, ?_⟩

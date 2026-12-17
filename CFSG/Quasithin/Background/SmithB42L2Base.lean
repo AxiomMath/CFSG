@@ -14,7 +14,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
@@ -25,8 +24,10 @@ public import CFSG.Quasithin.Background.B5FinOut
 public import CFSG.Quasithin.Background.B5Models
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Quasithin.Background.B4HypCore
 
 public section
 
@@ -57,36 +58,11 @@ theorem weight_eq_of_quadratic (hV : ∀ v : V, v ^ 2 = 1) {G : Subgroup (MulAut
   rw [← hFw]
   exact hq F hF hFq
 
-theorem le_normalizer_of_b4HypCore {G L : Subgroup (MulAut V)} (h : B4HypCore G L) :
-    G ≤ Subgroup.normalizer (L : Set (MulAut V)) := by
-  obtain ⟨hL, -, -⟩ := h
-  subst hL
-  exact le_normalizer_quasithinGenFitting G
-
 theorem le_normalizer_of_b4Hyp {G L : Subgroup (MulAut V)} (h : B4Hyp G L) :
     G ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
   le_normalizer_of_b4HypCore h.core
 
-theorem card_le_of_offender {G A : Subgroup (MulAut V)} (hA : IsFFStarOffender G A) :
-    Nat.card V ≤ Nat.card A * Nat.card (fixV A) := by
-  have h := hA.2.2.2 ⊥ bot_le
-  rwa [B1.card_bot_mul_card_fixV] at h
-
 end Weight
-
-theorem center_sl2_eq_bot {F : Type*} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hr1 : r = 1 := by
-    have h0 : (r - 1) ^ 2 = 0 := by linear_combination hr - (r - 1) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h0)
-  subst hr1
-  ext1
-  rw [Matrix.SpecialLinearGroup.coe_one, ← hrA, map_one]
 
 theorem exists_sl2_of_model {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) {f : ℕ}
     (h : StatedClassicalModel (X ⧸ Subgroup.center X) .PSL 2 2 f) :
@@ -100,7 +76,7 @@ theorem exists_sl2_of_model {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) 
   let e₁ : X ≃* X ⧸ Subgroup.center X :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   let e₂ : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
-    (QuotientGroup.quotientMulEquivOfEq center_sl2_eq_bot).trans QuotientGroup.quotientBot
+    (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot).trans QuotientGroup.quotientBot
   exact ⟨K, hK, inferInstance, hcardK,
     ⟨(e₁.trans e).trans ((projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans e₂)⟩⟩
 

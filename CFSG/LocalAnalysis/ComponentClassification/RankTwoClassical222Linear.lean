@@ -19,7 +19,7 @@ theorem exists_det_one_conj_eq_smul (N : Matrix ι ι K) (hN : N * N = 0) {l : K
       (d : Matrix ι ι K) * N * ((d⁻¹ : GL ι K) : Matrix ι ι K) = l • N := by
   classical
   set Nl := Matrix.toLin' N with hNl
-  have hNl2 : Nl ∘ₗ Nl = 0 := by rw [hNl, ← Matrix.toLin'_mul, hN, map_zero]
+  have hNl2 : Nl ∘ₗ Nl = 0 := by rw [hNl, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN, Matrix.mulVecLin_zero]
   obtain ⟨r, b, hb1, hb2⟩ := exists_basis_sq_eq_zero Nl hNl2
   generalize finrank K (LinearMap.range Nl) = ℓ at b hb1 hb2
   obtain ⟨μ, hμ⟩ := isSquare_of_charTwo' l
@@ -62,11 +62,11 @@ theorem exists_det_one_conj_eq_smul (N : Matrix ι ι K) (hN : N * N = 0) {l : K
       by_cases h : i = j
       · subst h
         simp
-      · simp [h, Ne.symm h]
+      · simp [h]
     rw [hdiag, Matrix.det_diagonal, Fintype.prod_sum_type, Fintype.prod_sum_type,
       ← mul_assoc, ← Finset.prod_mul_distrib]
     simp [dv, inv_mul_cancel₀ hμ0]
-  · have hN' : N = LinearMap.toMatrix' Nl := by rw [hNl, LinearMap.toMatrix'_toLin']
+  · have hN' : N = LinearMap.toMatrix' Nl := by rw [hNl, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
     rw [hDinv, hN', ← LinearMap.toMatrix'_comp, ← LinearMap.toMatrix'_comp, ← map_smul]
     congr 1
     refine b.ext fun k => ?_
@@ -254,7 +254,7 @@ theorem commutant_of_sq_eq_zero {N X : Matrix ι ι K} (hN : N * N = 0) (hN0 : N
     ∃ c d : K, X = c • 1 + d • N := by
   classical
   set Nl := Matrix.toLin' N with hNl
-  have hNl2 : Nl ∘ₗ Nl = 0 := by rw [hNl, ← Matrix.toLin'_mul, hN, map_zero]
+  have hNl2 : Nl ∘ₗ Nl = 0 := by rw [hNl, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN, Matrix.mulVecLin_zero]
   obtain ⟨r, b, hb1, hb2⟩ := exists_basis_sq_eq_zero Nl hNl2
   have hcard : Fintype.card ι = 2 * finrank K (LinearMap.range Nl) + r := by
     have h := Module.finrank_eq_card_basis b
@@ -265,7 +265,7 @@ theorem commutant_of_sq_eq_zero {N X : Matrix ι ι K} (hN : N * N = 0) (hN0 : N
     intro h
     apply hN0
     rw [Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
-    rw [← LinearMap.toMatrix'_toLin' N, ← hNl, h, map_zero]
+    rw [← Matrix.toMatrix'_mulVecLin N, ← Matrix.toLin'_apply', ← hNl, h, map_zero]
   generalize finrank K (LinearMap.range Nl) = ℓ at b hb1 hb2 hcard hℓ0
   let φ : Matrix ι ι K ≃ₐ[K] Matrix (Fin ℓ ⊕ (Fin ℓ ⊕ Fin r)) (Fin ℓ ⊕ (Fin ℓ ⊕ Fin r)) K :=
     Matrix.toLinAlgEquiv'.trans (LinearMap.toMatrixAlgEquiv b)
@@ -274,8 +274,10 @@ theorem commutant_of_sq_eq_zero {N X : Matrix ι ι K} (hN : N * N = 0) (hN0 : N
     simp only [φ, AlgEquiv.trans_apply, LinearMap.toMatrixAlgEquiv_apply,
       Matrix.toLinAlgEquiv'_apply, Basis.coord_apply]
   have hcoord : ∀ k k' : Fin ℓ ⊕ (Fin ℓ ⊕ Fin r), b.coord k (b k') = if k' = k then 1 else 0 :=
-    fun k k' => by rw [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
-  have hNv : ∀ v, N *ᵥ v = Nl v := fun v => by rw [hNl, Matrix.toLin'_apply]
+    fun k k' => by
+      rw [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+      exact if_congr eq_comm rfl rfl
+  have hNv : ∀ v, N *ᵥ v = Nl v := fun v => by rw [hNl, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   set B := φ X with hB
   have hS : ∀ k k' : Fin ℓ ⊕ (Fin ℓ ⊕ Fin r), b.coord k' (b k) = 0 →
       b.coord k' (Nl (b k)) = 0 → ∀ S, (∀ m m', S m m' =
@@ -402,7 +404,7 @@ theorem conj_unipGL_eq {M : GL ι K}
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hEv, hEv, Matrix.mulVec_smul, map_smul,
       h2, smul_zero, zero_smul, Matrix.zero_mulVec]
   have hMN : (M : Matrix ι ι K) = 1 + N := by rw [hNdef, add_sub_cancel]
-  have hneg : -(N * E) = N * E := neg_eq_of_add_eq_zero_right (matrix_add_self (N * E))
+  have hneg : -(N * E) = N * E := neg_eq_of_add_eq_zero_right (matrix_add_self_wedge (N * E))
   have hconj : ((unipGL E hEE 1 * M * (unipGL E hEE 1)⁻¹ : GL ι K) : Matrix ι ι K) =
       (M : Matrix ι ι K) + (E * N + N * E) := by
     rw [Units.val_mul, Units.val_mul, coe_unipGL, one_smul]
@@ -430,7 +432,7 @@ theorem autAlpha_linear : AutAlpha .linear := by
   intro G _ _ A D hD _ hZ _ p hp
   cases D with
   | linear n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨ℓ, -, M, hpM, hM2, -⟩ := hp
     have hMsq : M ^ 2 = 1 := by rw [← hM2]; exact pow_orderOf_eq_one M
     have hE := sub_one_mul_self hMsq
@@ -456,7 +458,7 @@ theorem deltaCentral_alpha_linear (D : ClassicalModel A) (hD : D.family = .linea
     DeltaCentral A p (D.alpha p) := by
   cases D with
   | linear n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨ℓ, hp2, M, hpM, hM2, -⟩ := hp
     have hp2' : p ^ 2 = 1 := by rw [← hp2]; exact pow_orderOf_eq_one p
     have hMsq : M ^ 2 = 1 := by rw [← hM2]; exact pow_orderOf_eq_one M

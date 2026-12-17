@@ -71,7 +71,7 @@ private theorem posSemidef_adjMatrix_add_nine [DecidableEq V]
       (hB.eigenvalues j - 9) := by
     refine Module.End.hasEigenvalue_of_hasEigenvector (x := ⇑(hB.eigenvectorBasis j)) ?_
     refine ⟨?_, hne⟩
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec] at he
     rw [sub_smul, ← he]
     abel

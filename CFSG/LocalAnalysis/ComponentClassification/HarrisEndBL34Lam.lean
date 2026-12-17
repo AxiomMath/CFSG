@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Fuse
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -8,31 +9,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools HarrisEnd
 open Standing.Setup42
-
-theorem EndB.exists_mem_normalizer_of_ne {G : Type*} [Group G] [Finite G] {H P : Subgroup G}
-    (hP : IsPGroup 2 P) (hHP : H ≤ P) (hne : H ≠ P) :
-    ∃ y ∈ P, y ∈ normalizer (H : Set G) ∧ y ∉ H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hlt : H.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hne (le_antisymm hHP fun x hx => ?_)
-    have : (⟨x, hx⟩ : P) ∈ H.subgroupOf P := h ▸ mem_top _
-    exact this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := P) _ hlt
-  obtain ⟨y₀, hy₀N, hy₀H⟩ := IsConcreteLE.exists_of_lt hnc
-  refine ⟨y₀, y₀.2, ?_, hy₀H⟩
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact (mem_normalizer_iff.mp hy₀N ⟨x, hHP hx⟩).mp (show (⟨x, hHP hx⟩ : P) ∈ H.subgroupOf P
-      from hx)
-  · intro hx
-    have hxP : x ∈ P := by
-      have h1 : (y₀ : G)⁻¹ * (y₀ * x * (y₀ : G)⁻¹) * y₀ ∈ P :=
-        mul_mem (mul_mem (inv_mem y₀.2) (hHP hx)) y₀.2
-      rwa [show (y₀ : G)⁻¹ * (y₀ * x * (y₀ : G)⁻¹) * y₀ = x by group] at h1
-    exact (mem_normalizer_iff.mp hy₀N ⟨x, hxP⟩).mpr hx
 
 theorem EndB.exists_conj_of_two_group {G : Type*} [Group G] [Finite G] {Q : Subgroup G}
     (hQ : IsPGroup 2 Q) {g b : G} (hg2 : g ^ 2 = 1) (hgQ : g ∉ Q)
@@ -51,7 +27,7 @@ theorem EndB.exists_conj_of_two_group {G : Type*} [Group G] [Finite G] {Q : Subg
     rwa [hginv, show g * (g * q * g) * g = (g * g) * q * (g * g) by group, hgg, one_mul,
       mul_one] at h1
   have hP : IsPGroup 2 ↥(Q ⊔ zpowers g) :=
-    IsPGroup.to_sup_of_normal_left' hQ (EndB.isPGroup_zpowers_of_sq hg2) hgN
+    IsPGroup.to_sup_of_normal_left' hQ (GroupTheory.isPGroup_zpowers_of_sq_eq_one hg2) hgN
   set H := closure ({b, g} : Set G) with hH
   have hgH : g ∈ H := subset_closure (by simp)
   have hbH : zpowers b ≤ H := zpowers_le.mpr (subset_closure (by simp))
@@ -59,8 +35,8 @@ theorem EndB.exists_conj_of_two_group {G : Type*} [Group G] [Finite G] {Q : Subg
     rw [hH, closure_le]
     intro y hy
     rcases hy with rfl | rfl
-    · exact mem_sup_left hbQ
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left hbQ
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
   have hmemH : ∀ y ∈ H, y = 1 ∨ y = b ∨ y = g ∨ y = b * g := fun y hy =>
     mem_closure_pair hb2 hg2 hbg hy
   have hq₀ : ∃ q₀ ∈ Q, q₀ ∉ zpowers b := by
@@ -72,7 +48,7 @@ theorem EndB.exists_conj_of_two_group {G : Type*} [Group G] [Finite G] {Q : Subg
   obtain ⟨q₀, hq₀Q, hq₀b⟩ := hq₀
   have hHne : H ≠ Q ⊔ zpowers g := by
     intro h
-    have hq₀H : q₀ ∈ H := h ▸ mem_sup_left hq₀Q
+    have hq₀H : q₀ ∈ H := h ▸ Subgroup.mem_sup_left hq₀Q
     rcases hmemH q₀ hq₀H with h1 | h1 | h1 | h1
     · exact hq₀b (h1 ▸ one_mem _)
     · exact hq₀b (h1 ▸ mem_zpowers b)
@@ -81,7 +57,7 @@ theorem EndB.exists_conj_of_two_group {G : Type*} [Group G] [Finite G] {Q : Subg
       have : g = b⁻¹ * q₀ := by rw [h1]; group
       rw [this]
       exact mul_mem (inv_mem hbQ) hq₀Q
-  obtain ⟨y, hyP, hyN, hyH⟩ := EndB.exists_mem_normalizer_of_ne hP hHP hHne
+  obtain ⟨y, hyP, hyN, hyH⟩ := exists_mem_normalizer_sub hP hHP hHne
   have hconjH : y * g * y⁻¹ ∈ H := (mem_normalizer_iff.mp hyN g).mp hgH
   have key : ∃ q ∈ Q, q * g * q⁻¹ = y * g * y⁻¹ ∧ (q ∈ H → y ∈ H) := by
     rcases (EndB.mem_sup_zpowers_iff hQg hg2Q).mp hyP with h | h
@@ -123,7 +99,7 @@ theorem exists_lambda_Q (hL : LLayer hs π)
   have htQ : hs.setup.tBar i j ∉ pCore 2 (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) := by
     intro h
     obtain ⟨-, hrtS⟩ := hL.rho_t_facts
-    exact hrtS ((hL.rho_mem_S_iff _).mpr (mem_sup_right h))
+    exact hrtS ((hL.rho_mem_S_iff _).mpr (Subgroup.mem_sup_right h))
   have hQn : (pCore 2 (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))).Normal := pCore_normal
   obtain ⟨q, hqQ, hqB, hq⟩ := EndB.exists_conj_of_two_group pCore_isPGroup hs.tBar_sq htQ
     (fun q hq => hQn.conj_mem q hq _) hs.betaBar_sq hs.betaBar_mem_pCore
@@ -150,7 +126,7 @@ theorem exists_conj_zt_of_Q (hL : LLayer hs π)
   have hβM : w ^ (orderOf w / 2) * t ^ i * z ^ j ∈
       centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X) :=
     mem_centralizer_singleton_iff.mpr rfl
-  have htS : t ∈ S := hs.setup.T_le (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htS : t ∈ S := hs.setup.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have hzt : (QuotientGroup.mk ⟨z, hzM⟩ : MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) *
       hs.setup.tBar i j = hs.setup.tBar i j * QuotientGroup.mk ⟨z, hzM⟩ :=
     EndB.mk_comm hzM htM (hs.setup.z_comm htS).symm

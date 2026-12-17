@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ElementaryCore
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaMixedBalance
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaSignalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -12,42 +14,6 @@ open scoped commutatorElement
 namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u
-
-theorem card_join_of_commuting_disjoint {G : Type u} [Group G]
-    (first second : Subgroup G)
-    (hcommute : ∀ left ∈ first, ∀ right ∈ second, Commute left right)
-    (hdisjoint : Disjoint first second) :
-    Nat.card (first ⊔ second : Subgroup G) = Nat.card first * Nat.card second := by
-  let productHom := first.subtype.noncommCoprod second.subtype
-    (fun left right => hcommute left left.property right right.property)
-  have hrange : productHom.range = first ⊔ second := by
-    apply le_antisymm
-    · rintro element ⟨⟨left, right⟩, rfl⟩
-      exact Subgroup.mul_mem_sup left.property right.property
-    · apply sup_le
-      · intro element helement
-        refine ⟨(⟨element, helement⟩, 1), ?_⟩
-        change element * (1 : G) = element
-        exact mul_one element
-      · intro element helement
-        refine ⟨(1, ⟨element, helement⟩), ?_⟩
-        change (1 : G) * element = element
-        exact one_mul element
-  have hinjective : Function.Injective productHom := by
-    apply (MonoidHom.ker_eq_bot_iff productHom).mp
-    apply bot_unique
-    rintro ⟨left, right⟩ hmem
-    have heq : (left : G) * (right : G) = 1 := MonoidHom.mem_ker.mp hmem
-    obtain ⟨hleft, hright⟩ := Subgroup.disjoint_iff_mul_eq_one.mp hdisjoint
-      left.property right.property heq
-    exact Subgroup.mem_bot.mpr (Prod.ext (Subtype.ext hleft) (Subtype.ext hright))
-  have hrestrictionInjective : Function.Injective productHom.rangeRestrict := by
-    intro firstPair secondPair heq
-    exact hinjective (congrArg Subtype.val heq)
-  have hcard := Nat.card_congr (MulEquiv.ofBijective productHom.rangeRestrict
-    ⟨hrestrictionInjective, productHom.rangeRestrict_surjective⟩).toEquiv
-  rw [hrange, Nat.card_prod] at hcard
-  exact hcard.symm
 
 theorem elementary_line_card {G : Type u} [Group G] (prime : ℕ) (hprime : prime.Prime)
     (actor : Subgroup G) (hab : IsElemAbelian prime actor)
@@ -105,7 +71,7 @@ theorem rank_three_actor_complementary_plane {G : Type u} [Group G] [Finite G]
       have hpositive : 0 < prime ^ 2 := Nat.pow_pos hprime.pos
       nlinarith [hprime.two_le]
     omega
-  obtain ⟨third, hthird, hthirdOutside⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hpairLe hpairNe)
+  obtain ⟨third, hthird, hthirdOutside⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hpairLe hpairNe)
   have hthirdOutsideFirst : third ∉ Subgroup.zpowers first :=
     fun hmem => hthirdOutside (Subgroup.mem_sup_left hmem)
   let plane := Subgroup.zpowers first ⊔ Subgroup.zpowers third
@@ -167,7 +133,7 @@ theorem theta_mixed_balance_of_rank_three_local_planes {G : Type u} [Group G] [F
       thetaCoreOf prime (Subgroup.centralizer ({first} : Set G))
     have hlocalLe := theta_mixed_commutator_le_local_alpha prime hprime plane
       (Subgroup.centralizer ({second} : Set G))
-      (hplaneLe.trans (commutative_plane_le_element_centralizer actor hab.1 second hsecond))
+      (hplaneLe.trans (abelian_actor_le_element_centralizer actor hab.1 second hsecond))
       first hfirstPlane hfirstNe
     have hlocalTheta := hlocal second hsecond hsecondNe plane hplaneLe hplaneCard
     have hcommutatorLe : ⁅intersection, plane⁆ ≤
@@ -199,7 +165,7 @@ theorem thetaActorSignalizer_of_rank_three_local_planes {G : Type u} [Group G] [
     CFSG.Open.IsSolvableSignalizerFunctor prime actor
       (thetaActorSignalizer prime actor) := by
   apply thetaActorSignalizer_isSolvableSignalizerFunctor prime hprime actor hab.1
-    (isElemAbelian_isPGroup prime actor hab)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor hab)
   intro first hfirst hfirstNe second hsecond hsecondNe
   exact theta_mixed_balance_of_rank_three_local_planes prime hprime actor hab hactorCard hlocal
     first second hfirst hsecond hfirstNe hsecondNe

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOInnerNF
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4Fix
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4Tri
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOThree
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointAction (Points pointM
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.O
 open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat signMat_mul_self
-  commute_signMat_iff mul_conj_mul_inv commute_compInd_compl)
+  commute_signMat_iff commute_compInd_compl)
 
 variable {K : Type} [Field K]
 
@@ -188,7 +189,7 @@ theorem sign_false_three (hK : ringChar K ≠ 2) (h3 : Nat.card K = 3) {J : Fins
   obtain ⟨y', h', hy'e⟩ := h.exists_commute hee het
   have hfix : y' e = e := by
     apply h'.inj
-    rw [← mul_conj_mul_inv, ← hy'e, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← hy'e, mul_inv_cancel_right]
   have hMc : 3 ≤ ({a, b} : Finset (Fin (2 * 4)))ᶜ.card := by
     rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem (by simp [hab]),
       Finset.card_singleton]

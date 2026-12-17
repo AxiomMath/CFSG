@@ -29,7 +29,7 @@ theorem corrN_conjSub (A E : Subgroup G) (t g : G) :
   simp only [Set.mem_ofPred_eq, Set.mem_image]
   constructor
   · rintro ⟨x, hx, f, hf, rfl⟩
-    rw [← conjSub_sup_eq_sup] at hx
+    rw [← RankThree.PartOne.D4RC.rcc_conjSub_sup] at hx
     obtain ⟨x₀, hx₀, rfl⟩ := hx
     obtain ⟨f₀, hf₀, rfl⟩ := hf
     refine ⟨x₀ * f₀ * x₀⁻¹, ⟨x₀, hx₀, f₀, hf₀, rfl⟩, ?_⟩
@@ -37,7 +37,7 @@ theorem corrN_conjSub (A E : Subgroup G) (t g : G) :
     group
   · rintro ⟨_, ⟨x₀, hx₀, f₀, hf₀, rfl⟩, rfl⟩
     refine ⟨g * x₀ * g⁻¹, ?_, g * f₀ * g⁻¹, conj_mem_conjSub g hf₀, ?_⟩
-    · rw [← conjSub_sup_eq_sup]
+    · rw [← RankThree.PartOne.D4RC.rcc_conjSub_sup]
       exact conj_mem_conjSub g hx₀
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
@@ -51,7 +51,7 @@ theorem conj (S : TriangleSetting Δ A E B t) (g : G) :
   cls := S.cls
   iso := S.iso
   tri := ⟨S.cls.root.conjSub_mem S.tri.memA g, S.cls.root.conjSub_mem S.tri.memE g,
-    S.cls.root.conjSub_mem S.tri.memB g, fun h => S.tri.ne (conjSub_injective g h),
+    S.cls.root.conjSub_mem S.tri.memB g, fun h => S.tri.ne (CaseH.conjSub_injective g h),
     S.tri.comm.conjSub g, S.tri.oppA.conj g, S.tri.oppB.conj g⟩
   sq := by
     calc g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
@@ -66,7 +66,7 @@ omit [Group G] in
 theorem conj_mem_sup {G : Type*} [Group G] {A E B : Subgroup G} {t : G}
     (htY : t ∈ A ⊔ E ⊔ B) (g : G) :
     g * t * g⁻¹ ∈ conjSub A g ⊔ conjSub E g ⊔ conjSub B g := by
-  rw [← conjSub_sup_eq_sup, ← conjSub_sup_eq_sup]
+  rw [← RankThree.PartOne.D4RC.rcc_conjSub_sup, ← RankThree.PartOne.D4RC.rcc_conjSub_sup]
   exact conj_mem_conjSub g htY
 
 variable (S : TriangleSetting Δ A E B t)
@@ -213,7 +213,7 @@ theorem corrN_le_of_sup_eq [Finite G] (S : TriangleSetting Δ A E B t) (htY : t 
     intro y hy k hk
     refine ⟨?_, Subgroup.mul_mem _ (Subgroup.mul_mem _ hy hk.2) (Subgroup.inv_mem _ hy)⟩
     have h1 : conjSub (corrN A E t ⊔ corrN A' E' t') y = corrN A E t ⊔ corrN A' E' t' := by
-      rw [conjSub_sup_eq_sup, conjSub_corrN hy, conjSub_corrN (hX ▸ hy)]
+      rw [RankThree.PartOne.D4RC.rcc_conjSub_sup, conjSub_corrN hy, conjSub_corrN (hX ▸ hy)]
     rw [← h1]
     exact conj_mem_conjSub y hk.1
   have hK := eq_bot_of_isPGroup S.cls S.iso S.tri.memA S.tri.memE S.tri.oppA hK2 inf_le_right hKn

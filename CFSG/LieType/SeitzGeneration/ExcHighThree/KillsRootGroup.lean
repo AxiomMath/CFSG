@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Torality.LangAssembly
 public import CFSG.HardMathSupport.Malle.SeitzCube.LandingE7
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsLeaf
 public import CFSG.RankThree.PartOne.KE.E7FourHI
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -316,7 +317,7 @@ theorem reflection_mem_stab {L : Type} [Field L] {ι : Type} (a : ι → Fin τ.
     rootReflection γ ∈ rootCharStabilizerSubgroup (a i) := by
   rw [mem_rootCharStabilizerSubgroup]
   intro v
-  rw [rootReflection_smul hγ v, rootChar_sub, rootChar_zsmul, hχ i]
+  rw [rootReflection_smul hγ v, rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hχ i]
   simp
 
 theorem closure_refl_stab {L : Type} [Field L] {ι : Type} (a : ι → Fin τ.rank → Lˣ)
@@ -330,11 +331,6 @@ theorem closure_refl_stab {L : Type} [Field L] {ι : Type} (a : ι → Fin τ.ra
   | one => exact one_mem _
   | mul x y _ _ hx hy => exact mul_mem hx hy
   | inv x _ hx => exact inv_mem hx
-
-theorem neg_mem_familyKernel {L : Type} [Field L] {ι : Type} (a : ι → Fin τ.rank → Lˣ)
-    {γ : Fin τ.rank → ℤ} (hγ : γ ∈ familyKernel a) : -γ ∈ familyKernel a := by
-  refine ⟨CFSG.LieType.Chevalley.IsRoot.neg hγ.1, fun i => ?_⟩
-  rw [show -γ = (-1 : ℤ) • γ by simp, rootChar_zsmul, hγ.2 i, one_zpow]
 
 theorem add_mem_familyKernel {L : Type} [Field L] {ι : Type} (a : ι → Fin τ.rank → Lˣ)
     {β γ : Fin τ.rank → ℤ} (hβ : β ∈ familyKernel a) (hγ : γ ∈ familyKernel a)
@@ -378,30 +374,6 @@ theorem image_eq_of_mem_stab (S : Set (Fin τ.rank → ℤ)) (g : WeylGroup τ)
   · intro hβ
     exact ⟨g⁻¹ • β, h2 β hβ, smul_inv_smul g β⟩
 
-theorem rootSpan_mono' {L : Type} [Field L] {S T : Set (Fin τ.rank → ℤ)} (h : S ⊆ T) :
-    rootSpan τ L S ≤ rootSpan τ L T := by
-  unfold rootSpan
-  exact iSup₂_le fun α hα =>
-    le_iSup₂_of_le (f := fun β (_ : β ∈ T) => rootSubgroup τ L β) α (h hα) le_rfl
-
-theorem rootSpan_le_adjoint' {L : Type} [Field L] (S : Set (Fin τ.rank → ℤ)) :
-    rootSpan τ L S ≤ adjointGroup τ L := by
-  unfold rootSpan
-  refine iSup₂_le fun α _ => ?_
-  unfold rootSubgroup
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨c, rfl⟩
-  exact pinnedX_mem_adjointGroup α c
-
-theorem familyGroup_le_adjoint {L : Type} [Field L] {ι : Type} (a : ι → Fin τ.rank → Lˣ) :
-    familyGroup (K := L) a ≤ adjointGroup τ L := by
-  unfold familyGroup
-  exact sup_le CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup' (rootSpan_le_adjoint' _)
-
-theorem rootDiagUnit_mul_rootDiagUnit {L : Type} [Field L] (a b : Fin τ.rank → Lˣ) :
-    rootDiagUnit τ a * rootDiagUnit τ b = rootDiagUnit τ (a * b) :=
-  Units.ext (rootDiag_mul_rootDiag a b)
-
 theorem familyGroup_comm {L : Type} [Field L] {ι : Type} (a : ι → Fin τ.rank → Lˣ) (i : ι)
     {m : ModGL τ L} (hm : m ∈ familyGroup (K := L) a) :
     m * rootDiagUnit τ (a i) = rootDiagUnit τ (a i) * m := by
@@ -413,7 +385,7 @@ theorem familyGroup_comm {L : Type} [Field L] {ι : Type} (a : ι → Fin τ.ran
       obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hy
       rw [Subgroup.mem_centralizer_iff]
       intro h hh
-      rw [Set.mem_singleton_iff.1 hh, rootDiagUnit_mul_rootDiagUnit, rootDiagUnit_mul_rootDiagUnit,
+      rw [Set.mem_singleton_iff.1 hh, StandardType.MpStdE6.rootDiagUnit_mul, StandardType.MpStdE6.rootDiagUnit_mul,
         mul_comm]
     · unfold rootSpan
       refine iSup₂_le fun α hα => ?_
@@ -453,7 +425,7 @@ theorem canonicalRep_closure_mem_familyGroup {L : Type} [Field L] [IsAlgClosed L
       · exact neg_mem_familyKernel a hγ
     have hle : torusGroup τ L ⊔ rootSpan τ L {γ, -γ} ≤ familyGroup (K := L) a := by
       unfold familyGroup
-      exact sup_le_sup_left (rootSpan_mono' hsub) _ |>.trans (by rfl)
+      exact sup_le_sup_left (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset hsub) _ |>.trans (by rfl)
     exact hle (CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3.canonicalRep_rootReflection_mem (k := L) hγ.1)
   | one =>
     rw [canonicalRep_one]
@@ -473,12 +445,6 @@ theorem canonicalRep_closure_mem_familyGroup {L : Type} [Field L] [IsAlgClosed L
       group
     rw [hQ]
     exact mul_mem (inv_mem (hTM hk)) (inv_mem hx)
-
-theorem card_eq_pow_ringChar (K : Type) [Field K] [Finite K] :
-    ∃ e : ℕ, 1 ≤ e ∧ Nat.card K = ringChar K ^ e := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K (ringChar K)
-  exact ⟨(n : ℕ), n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
 
 theorem rootChar_frob_of_conj {L : Type} [Field L] [IsAlgClosed L] {p e : ℕ} [Fact p.Prime]
     [CharP L p] (b : Fin τ.rank → Lˣ) (w : WeylGroup τ)

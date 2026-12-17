@@ -18,20 +18,6 @@ section Polar
 
 variable {K : Type} [Field K]
 
-theorem cayleyPolar_add_left (x y z : quasithinZorn K) :
-    cayleyPolar (x + y) z = cayleyPolar x z + cayleyPolar y z := by
-  simp only [cayleyPolar_eq, Fin.sum_univ_three, Prod.fst_add, Prod.snd_add, Pi.add_apply]
-  ring
-
-theorem cayleyPolar_add_right (x y z : quasithinZorn K) :
-    cayleyPolar x (y + z) = cayleyPolar x y + cayleyPolar x z := by
-  simp only [cayleyPolar_eq, Fin.sum_univ_three, Prod.fst_add, Prod.snd_add, Pi.add_apply]
-  ring
-
-theorem cayleyPolar_comm (x y : quasithinZorn K) : cayleyPolar x y = cayleyPolar y x := by
-  simp only [cayleyPolar_eq, Fin.sum_univ_three]
-  ring
-
 theorem cayleyPolar_smul_right (x y : quasithinZorn K) (t : K) :
     cayleyPolar x (t • y) = t * cayleyPolar x y := by
   simp only [cayleyPolar_eq, Fin.sum_univ_three, Prod.smul_fst, Prod.smul_snd, Pi.smul_apply,
@@ -52,10 +38,6 @@ variable {K : Type} [Field K]
 
 @[expose] def zornPair (ℓ : K →+ ZMod 2) (x y : Multiplicative (quasithinZorn K)) : ZMod 2 :=
   ℓ (cayleyPolar (Multiplicative.toAdd x) (Multiplicative.toAdd y))
-
-theorem mem_zornO0 {x : Multiplicative (quasithinZorn K)} :
-    x ∈ zornO0 K ↔ cayleyTr (Multiplicative.toAdd x) = 0 :=
-  Iff.rfl
 
 theorem zornPair_mul_left (ℓ : K →+ ZMod 2) (x y z : Multiplicative (quasithinZorn K)) :
     zornPair ℓ (x * y) z = zornPair ℓ x z + zornPair ℓ y z := by

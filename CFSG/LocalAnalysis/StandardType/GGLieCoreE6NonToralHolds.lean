@@ -87,7 +87,7 @@ theorem exists_rootChar_addHom {p : ℕ} (hp : p.Prime) {b : Fin τ.rank → Kˣ
       exact hb1 (funext fun i => not_not.mp (h i))
     have h1 : μ (Pi.single i 1) = 0 := by rw [h0]; rfl
     have h2 : rootChar b (Pi.single i 1) = 1 := (hker _).2 h1
-    rw [CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_single] at h2
+    rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h2
     exact hi h2
   · intro u k h v
     have hζeq : ζ ^ (χ (u • v)) = ζ ^ ((k : ℤ) * χ v) := by
@@ -282,10 +282,10 @@ theorem ggLieE6NonToralNoA8_of_isAlgebraic_of_weyl
   set y : ModGL Tag.E6 L := rootDiagUnit Tag.E6 a * v with hydef
   have hyG : y ∈ adjointGroup Tag.E6 L := by
     rw [hydef]
-    exact (CFSG.RankThree.Classical2.torusGroup_le_adjointGroup_of_field (τ := Tag.E6)
+    exact (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (τ := Tag.E6)
       (K := L)) (rootDiagUnit_mem_torusGroup a) |> fun h => mul_mem h (hJ₁G hvJ₁)
   have hda3 : (rootDiagUnit Tag.E6 a) ^ 3 = 1 := by
-    rw [← CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_pow',
+    rw [← SmallExcC12.rootDiagUnit_pow_eq,
       show a ^ 3 = 1 from funext fun i => ha3 i, rootDiagUnit_one]
   have hda15 : (rootDiagUnit Tag.E6 a) ^ 15 = 1 := by
     rw [show 15 = 3 * 5 by norm_num, pow_mul, hda3, one_pow]
@@ -395,7 +395,7 @@ theorem ggLieE6NonToralNoA8_of_isAlgebraic_of_weyl
       have h := conj_pow (i := 5) (a := m⁻¹) (b := v)
       simpa only [inv_inv, hv5, mul_one, inv_mul_cancel] using h
     have hdb : rootDiagUnit Tag.E6 (b ^ 5) = 1 := by
-      rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_pow']
+      rw [SmallExcC12.rootDiagUnit_pow_eq]
       exact hdb5
     have hdb' : rootDiagUnit Tag.E6 (b ^ 5) = rootDiagUnit Tag.E6 1 := by
       rw [hdb, rootDiagUnit_one]
@@ -448,7 +448,7 @@ theorem ggLieE6NonToralNoA8_of_isAlgebraic_of_weyl
         simpa only [inv_inv] using (conj_pow (i := 2) (a := m⁻¹) (b := v)).symm
       _ = (rootDiagUnit Tag.E6 b) ^ 2 := by rw [hcv]
       _ = rootDiagUnit Tag.E6 (b ^ 2) := by
-          rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_pow']
+          rw [SmallExcC12.rootDiagUnit_pow_eq]
   let Afam : Fin 2 → Fin Tag.E6.rank → Lˣ := ![a, b ^ 2]
   let Bfam : Fin 2 → Fin Tag.E6.rank → Lˣ := ![a, b]
   obtain ⟨w, hw⟩ :=

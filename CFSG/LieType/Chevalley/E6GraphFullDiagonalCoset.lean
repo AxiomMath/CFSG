@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Chevalley.E6GraphInnerCosetExhaustion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -14,17 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Fou
 section Generic
 
 variable {M : Type*} [Group M] {G : Subgroup M}
-
-theorem exists_mul_pow_eq {g z : M} (hg : g ∈ G) (hz : z ∈ Subgroup.normalizer (G : Set M))
-    (n : ℕ) : ∃ c ∈ G, (g * z) ^ n = c * z ^ n := by
-  induction n with
-  | zero => exact ⟨1, G.one_mem, by rw [pow_zero, pow_zero, one_mul]⟩
-  | succ n ih =>
-    obtain ⟨c, hc, e⟩ := ih
-    refine ⟨c * (z ^ n * g * (z ^ n)⁻¹),
-      G.mul_mem hc ((Subgroup.mem_normalizer_iff.1 (pow_mem hz n) g).1 hg), ?_⟩
-    rw [pow_succ, e, pow_succ]
-    group
 
 theorem exists_conj_eq_conj_mul_of_odd {H : Type*} [Group H] {x η : MulAut H} (hη : η * η = 1)
     (hα : (x * η) ^ 2 = 1) {m : ℕ} (hm : Odd m) {c : H} (hx : x ^ m = MulAut.conj c) :
@@ -102,25 +94,11 @@ theorem inner_case {P t : M} (ht : t ∈ G) {η : MulAut G} (hη : ∀ g : G, (�
     change (g * ((c : M) * P) * g⁻¹) * h * (g * ((c : M) * P) * g⁻¹)⁻¹ = _
     rw [hgc]
 
-theorem mem_normalizer_of_mul_self {P : M} (hPP : P * P = 1)
-    (hPG : ∀ g ∈ G, P * g * P⁻¹ ∈ G) : P ∈ Subgroup.normalizer (G : Set M) := by
-  refine Subgroup.mem_normalizer_iff.2 fun g => ⟨hPG g, fun h => ?_⟩
-  have hPinv : P⁻¹ = P := (eq_inv_of_mul_eq_one_left hPP).symm
-  have := hPG _ h
-  rwa [show P * (P * g * P⁻¹) * P⁻¹ = g by
-    rw [hPinv]
-    calc P * (P * g * P) * P = (P * P) * g * (P * P) := by group
-      _ = g := by rw [hPP, one_mul, mul_one]] at this
-
 end Generic
 
 section Transport
 
 variable {C G : Type*} [Group C] [Group G]
-
-theorem congr_conj (ψ : C ≃* G) (c : C) : MulAut.congr ψ (MulAut.conj c) = MulAut.conj (ψ c) :=
-  MulEquiv.ext fun g => by
-    simp [MulAut.congr_apply]
 
 theorem transport_conj (ψ : C ≃* G) {α β : MulAut C} (h : ∃ φ : MulAut C, φ * α * φ⁻¹ = β) :
     ∃ φ : MulAut G, φ * MulAut.congr ψ α * φ⁻¹ = MulAut.congr ψ β := by
@@ -175,12 +153,6 @@ theorem nonempty_ringHom_of_card {f : ℕ} (hf : 1 ≤ f) {k K : Type} [Field k]
         g * rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σ u) *
           (diagramMap TwistTag.E6 K * h * (diagramMap TwistTag.E6 K)⁻¹) *
             (g * rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σ u))⁻¹
-
-theorem odd_two_pow_sub_one {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f - 1) := by
-  have h1 := Nat.one_le_two_pow (n := f)
-  have h2 : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
-  rw [Nat.odd_iff]
-  omega
 
 section Cases
 
@@ -298,14 +270,14 @@ theorem ordinary_full
     have hd := (root_diagonal_conjugation TwistTag.E6.tag k a).2.2
     have hwm : (g * rootDiagUnit TwistTag.E6.tag a) ^ (2 ^ f - 1) ∈
         adjointGroup TwistTag.E6.tag k := by
-      obtain ⟨c, hc, e⟩ := exists_mul_pow_eq hg hd (2 ^ f - 1)
+      obtain ⟨c, hc, e⟩ := mul_pow_mem_of_normalizes hg hd (2 ^ f - 1)
       have ha : a ^ (2 ^ f - 1) = 1 := funext fun i => by
         rw [Pi.pow_apply, Pi.one_apply, ← hk, ← Nat.card_units k]
         exact pow_card_eq_one'
       rw [e, rootDiagUnit_pow, ha, rootDiagUnit_one, mul_one]
       exact hc
     exact conj_of_odd_diag hPP ht hη hexh hfaith (mul_mem (Subgroup.le_normalizer hg) hd)
-      (odd_two_pow_sub_one hf) hwm hα hα2
+      (odd_two_pow_sub_one' hf) hwm hα hα2
   refine ⟨ht, η, hη, hinv, fun Θ hΘ => isOrdinaryDiagGraph_iff k Θ hΘ, hnc, fun G _ e => ?_⟩
   have hZ : Subgroup.center (adjointGroup TwistTag.E6.tag k) = ⊥ := center_adjointGroup_eq_bot
   let ψ₀ : adjointGroup TwistTag.E6.tag k ≃* AdjointQuotient TwistTag.E6.tag k :=
@@ -386,7 +358,7 @@ theorem twisted_full
       (compatDiag_perm u)
     have hwm : (g * rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σE.toRingHom u)) ^ 3 ∈
         graphFixedRootGroup TwistTag.E6 K σE.toRingHom := by
-      obtain ⟨c, hc, e⟩ := exists_mul_pow_eq hg hd 3
+      obtain ⟨c, hc, e⟩ := mul_pow_mem_of_normalizes hg hd 3
       rw [e]
       exact mul_mem hc (hmem3 u)
     exact conj_of_odd_diag hPP ht hη hexh hfaith (mul_mem (Subgroup.le_normalizer hg) hd)
@@ -464,7 +436,7 @@ theorem twisted_full
     have h2 : (Φ.symm α) ^ 2 = 1 := by rw [← map_pow, hα2, map_one]
     have hn : ∀ c, Φ.symm α ≠ MulAut.conj c := fun c hc => by
       apply hα ((ψ₀.trans e.symm) c)
-      rw [← congr_conj, ← hc, MulEquiv.apply_symm_apply]
+      rw [← congr_conj_eq, ← hc, MulEquiv.apply_symm_apply]
     rcases hclass _ h2 hn with h | h
     · have := transport_conj (ψ₀.trans e.symm) h
       rw [MulEquiv.apply_symm_apply] at this

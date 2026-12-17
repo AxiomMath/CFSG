@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalOmega
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28SUInput
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -24,17 +26,17 @@ theorem gElt_eps (heps : epsOK tzc gW = true) {j : ℕ} (hj : j < 4) :
   have h := epsOK_spec heps j hj
   rw [← gInv_eq M hj]
   have hv : Valid (mulCode (mulCode (wordCode gW[j]!) tzc) (wordCode (gW[j]!).reverse)) :=
-    valid_mulCode (valid_mulCode (valid_wordCode _) valid_tzc) (valid_wordCode _)
+    valid_mulCode (valid_mulCode (valid_wordCode _) Certificates.Kernel.CertF8.valid_tzc) (valid_wordCode _)
   have hrho : M.rho (gElt M j * zE M * gInv M j) =
       decode (mulCode (mulCode (wordCode gW[j]!) tzc) (wordCode (gW[j]!).reverse)) :=
-    M.rho_mul_code (valid_mulCode (valid_wordCode _) valid_tzc) (valid_wordCode _)
-      (M.rho_mul_code (valid_wordCode _) valid_tzc (rho_gElt M j) (rho_zE M)) (rho_gInv M j)
+    M.rho_mul_code (valid_mulCode (valid_wordCode _) Certificates.Kernel.CertF8.valid_tzc) (valid_wordCode _)
+      (M.rho_mul_code (valid_wordCode _) Certificates.Kernel.CertF8.valid_tzc (rho_gElt M j) (rho_zE M)) (rho_gInv M j)
   by_cases hj2 : j % 2 = 1
   · rw [ite_eq_left hj2] at h ⊢
-    exact (M.eq_iff_codes hv (valid_mulCode valid_tzc valid_tzc) hrho
-      (M.rho_mul_code valid_tzc valid_tzc (rho_zE M) (rho_zE M))).2 h
+    exact (M.eq_iff_codes hv (valid_mulCode Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc) hrho
+      (M.rho_mul_code Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc (rho_zE M) (rho_zE M))).2 h
   · rw [ite_eq_right hj2] at h ⊢
-    exact (M.eq_iff_codes hv valid_tzc hrho (rho_zE M)).2 h
+    exact (M.eq_iff_codes hv Certificates.Kernel.CertF8.valid_tzc hrho (rho_zE M)).2 h
 
 theorem zE_sq : zE M * zE M = (zE M)⁻¹ :=
   eq_inv_of_mul_eq_one_left ((pow_three' (zE M)).symm.trans (zE_pow_three M))
@@ -97,7 +99,7 @@ theorem not_cen_of_inv {x : adjointGroup .G2 K} (hx : Inv M x) : ¬ Cen M x := b
 theorem cen_or_inv {s : adjointGroup .G2 K} (hs : s ∈ SX M) : Cen M s ∨ Inv M s := by
   have h : s * zE M * s⁻¹ ∈ Subgroup.zpowers (zE M) :=
     (Subgroup.mem_normalizer_iff.mp hs (zE M)).mp (Subgroup.mem_zpowers _)
-  rcases mem_zpowers_cases (zE_pow_three M) h with h1 | h1 | h1
+  rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers (zE_pow_three M) h with h1 | h1 | h1
   · exfalso
     apply zE_ne_one M
     have e : zE M = s⁻¹ * (s * zE M * s⁻¹) * s := by group
@@ -123,7 +125,7 @@ theorem mem_VX_iff {x : adjointGroup .G2 K} : x ∈ VX M ↔ Cen M x := by
 theorem VX_le_SX : VX M ≤ SX M := by
   intro x hx
   have hc := (mem_VX_iff M).mp hx
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall
   intro y hy
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   have e : x * zE M ^ k * x⁻¹ = (x * zE M * x⁻¹) ^ k := by rw [conj_zpow]
@@ -183,12 +185,12 @@ theorem hElt_zero : hElt M 0 = gElt M 0 := rfl
 theorem hElt_one : hElt M 1 = gElt M 1 * gElt M 0 * (gElt M 1)⁻¹ := by
   rw [← gInv_eq M (by norm_num : 1 < 4)]
   show M.wordElt (gW[1]! ++ gW[0]! ++ (gW[1]!).reverse) = _
-  rw [wordElt_append, wordElt_append]
+  rw [G28Model.wordElt_append, G28Model.wordElt_append]
   rfl
 
 theorem hElt_two : hElt M 2 = gElt M 1 * gElt M 1 := by
   show M.wordElt (gW[1]! ++ gW[1]!) = _
-  rw [wordElt_append]
+  rw [G28Model.wordElt_append]
   rfl
 
 theorem hElt_three : hElt M 3 = gElt M 2 := rfl
@@ -196,18 +198,18 @@ theorem hElt_three : hElt M 3 = gElt M 2 := rfl
 theorem hElt_four : hElt M 4 = gElt M 1 * gElt M 2 * (gElt M 1)⁻¹ := by
   rw [← gInv_eq M (by norm_num : 1 < 4)]
   show M.wordElt (gW[1]! ++ gW[2]! ++ (gW[1]!).reverse) = _
-  rw [wordElt_append, wordElt_append]
+  rw [G28Model.wordElt_append, G28Model.wordElt_append]
   rfl
 
 theorem hElt_five : hElt M 5 = gElt M 3 * (gElt M 1)⁻¹ := by
   rw [← gInv_eq M (by norm_num : 1 < 4)]
   show M.wordElt (gW[3]! ++ (gW[1]!).reverse) = _
-  rw [wordElt_append]
+  rw [G28Model.wordElt_append]
   rfl
 
 theorem hElt_six : hElt M 6 = gElt M 1 * gElt M 3 := by
   show M.wordElt (gW[1]! ++ gW[3]!) = _
-  rw [wordElt_append]
+  rw [G28Model.wordElt_append]
   rfl
 
 theorem mem_HG {k : ℕ} (hk : k < 7) : hElt M k ∈ HG M :=
@@ -305,7 +307,7 @@ theorem conj_g1_mem_HG : ∀ x ∈ HG M, gElt M 1 * x * (gElt M 1)⁻¹ ∈ HG M
   exact hle ⟨x, hx, rfl⟩
 
 theorem g1_mem_normalizer_HG : gElt M 1 ∈ Subgroup.normalizer (HG M : Set (adjointGroup .G2 K)) :=
-  mem_normalizer_of_conj_le (conj_g1_mem_HG M)
+  mem_normalizer_of_forall (conj_g1_mem_HG M)
 
 theorem key_cosets : ∀ s ∈ PX M, s ∈ HG M ∨ (gElt M 1)⁻¹ * s ∈ HG M := by
   have h0 := mem_HG (M := M) (k := 0) (by norm_num)

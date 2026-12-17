@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModToolModel
 public import CFSG.Quasithin.EmptyFaithful.SzF53MZa
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasFin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -98,7 +99,7 @@ theorem kleinAt_sup_eq : kleinAt 3 ⊔ kleinAt 4 = alternatingGroup (Fin 5) := b
   have d60 : 60 ∣ Nat.card K := by
     have h12 : 12 ∣ Nat.card K := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) d4 d3
     exact Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h12 d5
-  have hcardA : Nat.card (alternatingGroup (Fin 5)) = 60 := F53.card_alt5
+  have hcardA : Nat.card (alternatingGroup (Fin 5)) = 60 := card_alternatingGroup_fin_five
   apply Subgroup.eq_of_le_of_card_ge hle
   rw [hcardA]
   exact Nat.le_of_dvd Nat.card_pos d60

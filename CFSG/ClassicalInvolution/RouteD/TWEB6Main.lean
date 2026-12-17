@@ -56,6 +56,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -83,7 +85,7 @@ theorem twinBCase_six (hΩall : HypOmegaModAll p f) (hP4 : Ih8G2D4 p f)
     rcases Nat.eq_zero_or_pos f with rfl | h
     · simpa using S.five
     · exact h
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hΩ : InClass p f (𝒞 K) := S.inClass
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   have h2 : (2 : GaloisField p f) ≠ 0 :=
@@ -101,7 +103,7 @@ theorem twinBCase_six (hΩall : HypOmegaModAll p f) (hP4 : Ih8G2D4 p f)
   obtain ⟨W₀, hW₀⟩ := id hKβ
   have hnKβ : ¬ Commutes K β := not_commutes_of_linearBlockStandardPair hW₀
   have hMz : M ∈ centralizingMembers (𝒞 K) {z} :=
-    mem_centralizingMembers_of_commutes hMΩ S.cls.mem (commutes_symm hKM)
+    mem_centralizingMembers_of_commutes hMΩ S.cls.mem (Commutes.symm hKM)
   have hMK : M ≠ K := fun h => not_commutes_self_of_mem hΩ hKΩ (by rw [h] at hKM; exact hKM)
   have hMT : M ≠ T := fun h => hMnon (fun N hN hNM => by
     rw [h]; exact hT.comm_T N hN (by rw [← h]; exact hNM))
@@ -136,11 +138,11 @@ theorem twinBCase_six (hΩall : HypOmegaModAll p f) (hP4 : Ih8G2D4 p f)
   have hJ'L : IsLayerMember c J' := ⟨hJ'z, hJ'K, fun hle =>
     hJ'T (c.eq_of_locImg_le_Q₁ hJ'z hTz hle hTQ.le)⟩
   obtain ⟨e'⟩ := exists_twinElt hw clsJ' (S.exact M hMΩ) (S.exact J' hJ'Ω)
-    (odd_natCard_galoisField S.odd S.five)
+    (odd_card_galoisField S.odd S.five)
   obtain ⟨nd, h0, h1⟩ := exists_dnodes_of_pair_odd (by norm_num : 5 ≤ 6) c hsingle hshape hβ ht
     hKβ hMΩ hKM hβM
   have hnodeW : ∀ a : Fin 6, nd.J a ∈ centralizingMembers (𝒞 K) {w} := fun a =>
-    mem_centralizingMembers_of_commutes (nd.mem a) hw.mem (commutes_symm (nd.commK a))
+    mem_centralizingMembers_of_commutes (nd.mem a) hw.mem (Commutes.symm (nd.commK a))
   have hneJ' : ∀ a : Fin 6, nd.J a ≠ J' := by
     intro a h
     obtain ⟨b, hab⟩ : ∃ b : Fin 6, DNodes.Adj a b := by
@@ -152,8 +154,8 @@ theorem twinBCase_six (hΩall : HypOmegaModAll p f) (hP4 : Ih8G2D4 p f)
     rw [← h] at this
     exact nd.not_commutes_of_adj hab this
   have hnodeu : ∀ a : Fin 6, nd.J a ∈ centralizingMembers (𝒞 K) {e'.u} := fun a =>
-    e'.mem_centralizingMembers_u (nd.mem a) (commutes_symm (nd.commK a))
-      (commutes_symm (hJ'.comm_T (nd.J a) (hnodeW a) (hneJ' a)))
+    e'.mem_centralizingMembers_u (nd.mem a) (Commutes.symm (nd.commK a))
+      (Commutes.symm (hJ'.comm_T (nd.J a) (hnodeW a) (hneJ' a)))
   have hY1 := twinYP1On_large_proved (p := p) (f := f) S.odd S.five hΩall hP4 hH hcls
   have hY2 := twinYTypeOn_large_proved (p := p) (f := f) S.odd S.five hΩall hP4 hH hcls
   have hP1' := hY1 G hnab M w hSM .POmegaOdd 6 hrow hlarge hshapeM J' hJ'M clsJ' e'

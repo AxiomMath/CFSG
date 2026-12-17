@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.W67.Lemma21
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,10 +13,6 @@ namespace CFSG.Walter.W67
 open scoped MatrixGroups Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_lt_of_ne_top {M : Subgroup G} (hM : M ≠ ⊤) : Nat.card M < Nat.card G := by
-  rw [← Subgroup.card_top (G := G)]
-  exact Subgroup.card_lt_of_lt (lt_top_iff_ne_top.mpr hM)
 
 theorem Hyp.sylow_of_subgroup (h : Hyp G) {M : Subgroup G}
     (hM : ∃ S : Sylow 2 G, (S : Subgroup G) ≤ M) (P : Sylow 2 M) :
@@ -163,7 +163,7 @@ theorem Hyp.exists_normal_index_two_of_case1 {X : Type} [Group X] [Finite X] (h 
   have hd : Subgroup.zpowers j ⊓ M = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers hj hx.1 with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hj hx.1 with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hx.2) hJM
   obtain ⟨hcard, -⟩ := card_sup_mul_card_inf_of_commute _ _ hc
@@ -207,7 +207,7 @@ theorem Hyp.sylow_of_quotient (hN : Odd (Nat.card N)) (P : Sylow 2 (G ⧸ N)) :
   have hQN : (Q : Subgroup G) ⊓ N = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    exact eq_one_of_odd_of_isPGroup Q.isPGroup hx.1
+    exact eq_one_of_odd_of_mem Q.isPGroup hx.1
       (Odd.of_dvd_nat hN (Subgroup.orderOf_dvd_natCard _ hx.2))
   have eQ := mapQuotientEquiv N hQN
   have hab := h.abelian_sylow Q

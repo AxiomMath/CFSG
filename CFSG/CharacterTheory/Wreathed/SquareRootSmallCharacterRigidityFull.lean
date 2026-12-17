@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigidityIntrinsicDetection
 public import CFSG.CharacterTheory.Wreathed.ConditionalGlobalDegrees
 public import CFSG.CharacterTheory.Wreathed.ReciprocalDegreeExclusion
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public noncomputable section
 namespace CFSG.Wreathed.SquareRootSmallCharacterRigidity
@@ -122,7 +124,7 @@ theorem actual_root_square_root_character_rigidity
     ζ hζ θ hθ rfl
   have hA := (hAsection.2 v hv).2 α β η σ χ δ e₀ hPsave
   let chI : basis.index → BlocksIrr G := fun ψ =>
-    ⟨(basis.representation ψ).character, CFSG.BlockBasics.basis_character_mem_irr basis ψ⟩
+    ⟨(basis.representation ψ).character, GL2Columns.label_mem_blocksIrr basis ψ⟩
   let A := chI (α e₀)
   let B := chI (α iB)
   let D := chI (α iD)

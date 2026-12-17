@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSpBasic
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Intrinsic
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -194,12 +195,6 @@ theorem nilL_apply (v : StatedSp n K) (z : Fin n ⊕ Fin n → K) :
     nilL v z = mat n K v *ᵥ z - z := by
   rw [nilL, Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
 
-theorem form_sub_left (a b w : Fin n ⊕ Fin n → K) : form (a - b) w = form a w - form b w := by
-  simp [form, sub_dotProduct]
-
-theorem form_sub_right (w a b : Fin n ⊕ Fin n → K) : form w (a - b) = form w a - form w b := by
-  simp [form, Matrix.mulVec_sub, dotProduct_sub]
-
 variable {v : StatedSp n K}
 
 theorem mulVec_mulVec_self (hv : v * v = 1) (z : Fin n ⊕ Fin n → K) :
@@ -219,13 +214,13 @@ theorem nilL_nilL [CharP K 2] (hv : v * v = 1) (z : Fin n ⊕ Fin n → K) :
 
 theorem form_nilL_left (hv : v * v = 1) (z w : Fin n ⊕ Fin n → K) :
     form (nilL v z) w = form z (nilL v w) := by
-  rw [nilL_apply, nilL_apply, form_sub_left, form_sub_right]
+  rw [nilL_apply, nilL_apply, HardMathSupport.Meierfrankenfeld.LieOdd.form_sub_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_sub_right]
   congr 1
   rw [← form_mulVec v (mat n K v *ᵥ z) w, mulVec_mulVec_self hv]
 
 theorem form_nilL_nilL [CharP K 2] (hv : v * v = 1) (z w : Fin n ⊕ Fin n → K) :
     form (nilL v z) (nilL v w) = 0 := by
-  rw [form_nilL_left hv, nilL_nilL hv, form_zero_right]
+  rw [form_nilL_left hv, nilL_nilL hv, HardMathSupport.Meierfrankenfeld.LieOdd.form_zero_right]
 
 theorem form_nilL_comm [CharP K 2] (hv : v * v = 1) (z w : Fin n ⊕ Fin n → K) :
     form z (nilL v w) = form w (nilL v z) := by
@@ -237,7 +232,7 @@ theorem mem_fixSpace_iff_nilL {z : Fin n ⊕ Fin n → K} : z ∈ fixSpace v ↔
 theorem quad_add [CharP K 2] (hv : v * v = 1) (z w : Fin n ⊕ Fin n → K) :
     form (z + w) (nilL v (z + w)) = form z (nilL v z) + form w (nilL v w) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  rw [map_add, form_add_left, form_add_right, form_add_right, form_nilL_comm hv z w]
+  rw [map_add, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_nilL_comm hv z w]
   linear_combination form w (nilL v z) * h2
 
 theorem quad_smul (c : K) (z : Fin n ⊕ Fin n → K) :
@@ -260,10 +255,6 @@ theorem quad_smul (c : K) (z : Fin n ⊕ Fin n → K) :
 
 theorem mem_quadKer [CharP K 2] (hv : v * v = 1) {z : Fin n ⊕ Fin n → K} :
     z ∈ quadKer hv ↔ form z (nilL v z) = 0 := Iff.rfl
-
-theorem finrank_ambient : Module.finrank K (Fin n ⊕ Fin n → K) = 2 * n := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
-  ring
 
 theorem finrank_quadKer [Finite K] [CharP K 2] (hv : v * v = 1) :
     2 * n ≤ Module.finrank K (quadKer hv) + 1 := by
@@ -344,10 +335,10 @@ theorem exists_quad_pair [Finite K] [CharP K 2] (hv : v * v = 1) (hn : 3 ≤ n)
       form f₁ (nilL v f₂) ≠ 0 ∧ form f₁ f₂ = 0 := by
   obtain ⟨f₁, f₂, h₁, h₂, ha⟩ := exists_quad_pair_aux hv hn hiso
   refine ⟨f₁, f₂ + (-(form f₁ f₂ / form f₁ (nilL v f₂))) • nilL v f₂, h₁, ?_, ?_, ?_⟩
-  · rw [quad_add hv, h₂, quad_smul, nilL_nilL hv, form_zero_right, mul_zero, add_zero]
+  · rw [quad_add hv, h₂, quad_smul, nilL_nilL hv, HardMathSupport.Meierfrankenfeld.LieOdd.form_zero_right, mul_zero, add_zero]
   · rw [map_add, map_smul, nilL_nilL hv, smul_zero, add_zero]
     exact ha
-  · rw [form_add_right, form_smul_right, neg_mul, div_mul_cancel₀ _ ha, add_neg_cancel]
+  · rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, neg_mul, div_mul_cancel₀ _ ha, add_neg_cancel]
 
 end Pair
 
@@ -438,11 +429,6 @@ theorem commute_longBlock_of_fix {w : StatedSp n K} {k : Fin n}
   commute_suppGroup_compl (by rw [← range_longBlock]; exact ⟨T, rfl⟩)
     (mem_suppGroup_compl_of_fix h₁ h₂)
 
-theorem parClosed_coords_union (i j : Fin n) : ParClosed (coords i ∪ coords j) := by
-  rintro a (ha | ha)
-  · exact Or.inl (parClosed_coords i a ha)
-  · exact Or.inr (parClosed_coords j a ha)
-
 theorem longBlock_mem_suppGroup (k : Fin n) (T : SL(2, K)) :
     longBlock K n k T ∈ suppGroup (coords k) := by
   rw [← range_longBlock]
@@ -476,7 +462,7 @@ theorem commute_longBlock_two_of_swap {w : StatedSp n K} {i j : Fin n} (hij : i 
     · rw [h₄]
       exact hPi _ _ (by rw [hPcol]; simp)
   have hw' : P⁻¹ * w ∈ suppGroup (coords i ∪ coords j)ᶜ := by
-    rw [mem_suppGroup_iff (parClosed_coords_union i j).compl]
+    rw [mem_suppGroup_iff (ClassicalInvolution.Models.SymplecticPairs.parClosed_union_coords i j).compl]
     intro t ht r
     rw [Set.mem_compl_iff, not_not] at ht
     rw [mat_apply_eq_mulVec, hfix t ht, Pi.single_apply, Matrix.one_apply]
@@ -529,12 +515,12 @@ theorem exists_conj_fix_or_swap [Finite K] [CharP K 2] {m : ℕ}
   generalize hadef : form f₁ (nilL v f₂) = a at hsym ha0 hl hl₁
   obtain ⟨b, hb, hb₁, hb₂, hb₃, hb₄⟩ := exists_symplectic_basis_two (m := m + 1)
     f₂ (a⁻¹ • (f₁ + nilL v f₁)) (f₂ + nilL v f₂) (a⁻¹ • f₁)
-    (by rw [form_smul_right, form_add_right, ho', hsym, zero_add, inv_mul_cancel₀ ha0])
+    (by rw [form_smul_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, ho', hsym, zero_add, inv_mul_cancel₀ ha0])
     (by rw [form_smul_right, form_add_left, ho', hl, zero_add, inv_mul_cancel₀ ha0])
-    (by rw [form_add_right, form_self, hq₂, add_zero])
+    (by rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_self, hq₂, add_zero])
     (by rw [form_smul_right, ho', mul_zero])
     (by
-      rw [form_smul_left, form_add_left, form_add_right, form_add_right, ho, hadef, hl₁, hll]
+      rw [form_smul_left, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, ho, hadef, hl₁, hll]
       linear_combination a⁻¹ * a * h2)
     (by rw [form_smul_left, form_smul_right, form_add_left, form_self, hl₁₁, add_zero,
       mul_zero, mul_zero])

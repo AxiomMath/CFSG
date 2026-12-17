@@ -7,6 +7,11 @@ public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Frame
 public import CFSG.Quasithin.EmptyFaithful.S151bModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -15,30 +20,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem s16h_finite_mulAut : Finite (MulAut W) := by
-  classical
-  exact Finite.of_injective (fun f : MulAut W => (f : W → W))
-    (fun f g h => MulEquiv.ext (congrFun h))
-
-omit [Finite W] in
-private theorem s16h_normalizer_le_stabSub_commSub {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (commSub ⊤ L) := by
-  rw [mem_stabSub]
-  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
-    (normalizer (L : Set (MulAut W))).inv_mem hg
-  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
-  intro u
-  constructor
-  · intro hu
-    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b hnorminv (g u) hu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b hnorm u hu
 
 omit [Finite W] in
 private lemma s16h_card_isAlt5 {L : Subgroup (MulAut W)} (hL : IsAlt ↥L 5) :
@@ -49,7 +30,7 @@ private lemma s16h_card_isAlt5 {L : Subgroup (MulAut W)} (hL : IsAlt ↥L 5) :
 private lemma s16h_card_sylow_four {P H : Subgroup (MulAut W)}
     (hP : CFSG.QuasithinUnique.IsSylowTwoOf P H) (hH : Nat.card ↥H = 60) :
     Nat.card ↥P = 4 := by
-  have := s16h_finite_mulAut (W := W)
+  have := instFiniteMulAut_cFSG (V := W)
   have : Finite ↥P := Subtype.finite
   have : Finite ↥H := Subtype.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -72,21 +53,6 @@ private lemma s16h_card_sylow_four {P H : Subgroup (MulAut W)}
     omega
 
 omit [Finite W] in
-private theorem s16h_eq_of_mul_eq_mul_of_inf_bot {A B : Subgroup W} (h : A ⊓ B = ⊥)
-    {u u' v v' : W} (hu : u ∈ A) (hu' : u' ∈ B) (hv : v ∈ A) (hv' : v' ∈ B)
-    (hmul : u * u' = v * v') : u = v ∧ u' = v' := by
-  have h1 : v⁻¹ * u = v' * u'⁻¹ := by
-    calc v⁻¹ * u = v⁻¹ * (u * u') * u'⁻¹ := by group
-      _ = v⁻¹ * (v * v') * u'⁻¹ := by rw [hmul]
-      _ = v' * u'⁻¹ := by group
-  have hmem : v⁻¹ * u ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem hv) hu, by rw [h1]; exact B.mul_mem hv' (B.inv_mem hu')⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  have huv : u = v := (inv_mul_eq_one.mp hmem).symm
-  subst huv
-  exact ⟨rfl, mul_left_cancel hmul⟩
-
-omit [Finite W] in
 private theorem s16h_eq_three {A B C : Subgroup W} (hA : A ⊓ (B ⊔ C) = ⊥)
     (hB : B ⊓ C = ⊥) {a0 a1 a2 b0 b1 b2 : W}
     (ha0 : a0 ∈ A) (ha1 : a1 ∈ B) (ha2 : a2 ∈ C)
@@ -94,25 +60,10 @@ private theorem s16h_eq_three {A B C : Subgroup W} (hA : A ⊓ (B ⊔ C) = ⊥)
     (h : a0 * a1 * a2 = b0 * b1 * b2) : a0 = b0 ∧ a1 = b1 ∧ a2 = b2 := by
   have h1 : a0 * (a1 * a2) = b0 * (b1 * b2) := by
     rw [← mul_assoc, ← mul_assoc, h]
-  obtain ⟨h0, h12⟩ := s16h_eq_of_mul_eq_mul_of_inf_bot hA ha0 (mul_mem_sup ha1 ha2)
+  obtain ⟨h0, h12⟩ := s1611e3_eq_of_mul_eq_mul_of_inf_bot hA ha0 (mul_mem_sup ha1 ha2)
     hb0 (mul_mem_sup hb1 hb2) h1
-  obtain ⟨h1', h2'⟩ := s16h_eq_of_mul_eq_mul_of_inf_bot hB ha1 ha2 hb1 hb2 h12
+  obtain ⟨h1', h2'⟩ := s1611e3_eq_of_mul_eq_mul_of_inf_bot hB ha1 ha2 hb1 hb2 h12
   exact ⟨h0, h1', h2'⟩
-
-omit [Finite W] in
-private theorem s16h_nat_card {L : Subgroup (MulAut W)} {J : Subgroup W}
-    (hJ : AlternatingNatural L J ⊥ 5) : Nat.card ↥J = 16 := by
-  obtain ⟨π, hπ⟩ := hJ
-  obtain ⟨f, hfs, hfk, -⟩ := CFSG.Quasithin.FFC.RealizesVia.secMap
-    (D := FFModel.altDn 5) CFSG.Quasithin.FFC.altDn_ker_five hπ
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    intro u hu
-    exact Subtype.ext (Subgroup.mem_bot.1 ((hfk u).1 hu))
-  have hcard : Nat.card ↥J = Nat.card ↥(FFModel.altDn 5).sec :=
-    Nat.card_congr (Equiv.ofBijective f ⟨hinj, hfs⟩)
-  rw [hcard]
-  exact CFSG.Quasithin.FFC.card_coreMod_five
 
 omit [Finite W] in
 private lemma s16h_iSup_fin_three (I : Fin 3 → Subgroup W) :
@@ -127,18 +78,6 @@ private lemma s16h_iSup_fin_three (I : Fin 3 → Subgroup W) :
     · exact le_trans le_sup_left le_sup_left
     · exact le_trans le_sup_right le_sup_left
     · exact le_sup_right
-
-omit [Finite W] in
-private lemma s16h_iSup_ne_zero (I : Fin 3 → Subgroup W) :
-    (⨆ (j : Fin 3) (_ : j ≠ 0), I j) = I 1 ⊔ I 2 := by
-  refine le_antisymm ?_ ?_
-  · refine iSup₂_le fun j hj => ?_
-    fin_cases j
-    · exact absurd rfl hj
-    · exact le_sup_left
-    · exact le_sup_right
-  · exact sup_le (le_iSup₂ (f := fun j (_ : j ≠ 0) => I j) 1 (by decide))
-      (le_iSup₂ (f := fun j (_ : j ≠ 0) => I j) 2 (by decide))
 
 private lemma s16h_zpow_fix {g z : MulAut W} {v : W} (hg : orderOf g = 3) (hgv : g v = v)
     (hz : z ∈ zpowers g) : z v = v := by
@@ -268,7 +207,7 @@ theorem s16h_e3_a5_good_vector {X L L' T : Subgroup (MulAut W)} {U U' : Subgroup
     have hgX₀ : g ∈ X₀ := (Subgroup.mem_inf.mp hg).2
     have hgN : g ∈ normalizer (L : Set (MulAut W)) := (Subgroup.mem_inf.mp hgX₀).2
     rw [F.u_eq]
-    exact s16h_normalizer_le_stabSub_commSub hgN
+    exact s16h_zresGroup_commSub_stab hgN
   let actU : ↥T₀ →* MulAut ↥U :=
     (CFSG.Quasithin.resHom U).comp (Subgroup.inclusion hT₀_stab)
   let : MulAction ↥T₀ ↥U := MulAction.compHom ↥U actU
@@ -326,7 +265,7 @@ theorem s16h_e3_a5_good_vector {X L L' T : Subgroup (MulAut W)} {U U' : Subgroup
   have ha_eq : b0 * b1 * b2 = a := by
     rw [hb0b1, ha01a2]
   have hA : I 0 ⊓ (I 1 ⊔ I 2) = ⊥ := by
-    rw [← s16h_iSup_ne_zero I]
+    rw [← s16h_e3_iSup_ne_zero I]
     exact le_bot_iff.mp (by simpa [bot_sup_eq] using hind 0)
   have hB : I 1 ⊓ I 2 = ⊥ := by
     have hle : I 2 ≤ ⊥ ⊔ ⨆ (j : Fin 3) (_ : j ≠ 1), I j := by
@@ -478,8 +417,8 @@ theorem s16h_e3_a5_good_vector {X L L' T : Subgroup (MulAut W)} {U U' : Subgroup
     exact ((show Commute y y' from hy'y').zpow_zpow m n).eq
   have hEel : IsElemAbelian 3 (zpowers y ⊔ zpowers y') :=
     (CFSG.Open.IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers (p := 3) hyy'_pow3)
-      (CFSG.Open.isElemAbelian_zpowers (p := 3) hy''_pow3) hcommE)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) hyy'_pow3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) hy''_pow3) hcommE)
   have hinfE : zpowers y ⊓ zpowers y' = ⊥ := by
     refine le_bot_iff.mp ?_
     intro z hz

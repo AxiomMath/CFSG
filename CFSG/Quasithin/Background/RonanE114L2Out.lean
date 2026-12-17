@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1Out2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,7 +20,7 @@ theorem psl2_fix_outer_involution_three (hodd : IsOddPrimePower (Nat.card F))
       DihedralGroup ((Nat.card F - 1) / 2)) := by
   classical
   set L := (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range with hLdef
-  have hL2 : L.index = 2 := index_psl2Range hodd
+  have hL2 : L.index = 2 := GH72.pgl2_index_range_toPGL hodd
   have : L.Normal := Subgroup.normal_of_index_eq_two hL2
   have hFodd : Odd (Nat.card F) := by
     obtain ⟨p, n, -, hpodd, -, hc⟩ := hodd

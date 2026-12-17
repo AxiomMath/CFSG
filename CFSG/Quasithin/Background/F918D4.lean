@@ -7,46 +7,9 @@ public section
 
 namespace CFSG.Quasithin
 
-private theorem l3_eq_one_of_central (γ : L3.Γ) (hγ : ∀ δ : L3.Γ, γ * δ = δ * γ) : γ = 1 := by
-  obtain ⟨c, hc0, hcim⟩ := L3.invol_center L3.x12 L3.x12_invol
-  have hcγ : L3.act γ c = c := by
-    have hc : c ∈ L3.cim L3.x12 := by rw [hcim]; simp
-    obtain ⟨v, -, hv⟩ := Finset.mem_image.mp hc
-    have hv' : L3.act L3.x12 v - v = c := hv
-    have h1 : L3.act γ c ∈ L3.cim L3.x12 := by
-      refine Finset.mem_image.mpr ⟨L3.act γ v, Finset.mem_univ _, ?_⟩
-      show L3.act L3.x12 (L3.act γ v) - L3.act γ v = L3.act γ c
-      rw [← hv', L3.act_sub, ← L3.act_mul, ← L3.act_mul, hγ]
-    rw [hcim] at h1
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h1
-    rcases h1 with h0 | h0
-    · exfalso
-      apply hc0
-      have := L3.act_inv_act γ c
-      rw [h0, L3.act_zero] at this
-      exact this.symm
-    · exact h0
-  apply L3.act_injective
-  intro v
-  by_cases hv : v = 0
-  · rw [hv, L3.act_zero]
-  · obtain ⟨δ, rfl⟩ := L3.act_trans c v hc0 hv
-    rw [← L3.act_mul, hγ, L3.act_mul, hcγ]
-
 section Cover
 
 variable {W : Type} [CommGroup W]
-
-private theorem commSub_eq_xmodCommOf (L : Subgroup (MulAut W)) (V : Subgroup W) :
-    commSub V L = XMod.commOf ↥L V := by
-  unfold commSub XMod.commOf
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x, hx, w, hw, rfl⟩
-    exact ⟨⟨x, hx⟩, w, hw, rfl⟩
-  · rintro ⟨a, l, hl, rfl⟩
-    exact ⟨a, a.2, l, hl, rfl⟩
 
 private theorem l3Data_faithful {L : Subgroup (MulAut W)} {U Z : Subgroup W} (D : L3Data L U Z)
     {l : MulAut W} (hl : l ∈ L) (h : ∀ u ∈ U, l u = u) : l = 1 := by
@@ -105,29 +68,12 @@ private theorem cover_natAut (hinv : ∀ x ∈ L, ∀ v ∈ V, x v ∈ V)
     BinaryNaturalSL (autSub L V) ⊤ (fixV (autSub L V)) 3 1 := by
   obtain ⟨K, hK, hfin, hc, hr⟩ := hnat
   refine ⟨K, hK, hfin, hc, ?_⟩
-  have hst := B1.le_stabSub_of_invariant hinv
+  have hst := le_stabSub_of_forall hinv
   have h1 := FFC.B59.realizes_comap hst hfaith hr
   have hC : (V ⊓ fixV L).comap V.subtype = fixV (autSub L V) := by
     rw [← map_subtype_fixV_autSub hst]
     exact Subgroup.comap_map_eq_self_of_injective V.subtype_injective _
   rwa [hC] at h1
-
-private theorem commV_autSub_eq_top (hst : L ≤ stabSub V) (hcomm : commSub V L = V) :
-    commV (autSub L V) = ⊤ := by
-  have key : commSub V L ≤ (commV (autSub L V)).map V.subtype := by
-    rw [commSub, Subgroup.closure_le]
-    rintro _ ⟨x, hx, w, hw, rfl⟩
-    exact ⟨resHom V ⟨x, hst hx⟩ ⟨w, hw⟩ * ⟨w, hw⟩⁻¹, Subgroup.subset_closure
-      ⟨_, mem_autSub.mpr ⟨⟨x, hst hx⟩, hx, rfl⟩, ⟨w, hw⟩, rfl⟩, rfl⟩
-  rw [eq_top_iff]
-  intro v _
-  have hv : (v : W) ∈ commSub V L := by
-    rw [hcomm]
-    exact v.2
-  obtain ⟨c, hc, hcv⟩ := key hv
-  have : c = v := Subtype.ext hcv
-  rw [← this]
-  exact hc
 
 variable [Finite W]
 
@@ -206,7 +152,7 @@ theorem cover_commSub_involution {W : Type} [CommGroup W] [Finite W] (hexp : ∀
     (hZ : Nat.card ↥(V ⊓ fixV L) = 2) (l : MulAut W) (hl : l ∈ L) (h1 : l ≠ 1) (h2 : l ^ 2 = 1) :
     Nat.card ↥(commSub V (Subgroup.zpowers l)) = 4 ∧
       commSub V (Subgroup.zpowers l) = V ⊓ fixV (Subgroup.zpowers l) := by
-  have hst := B1.le_stabSub_of_invariant hinv
+  have hst := le_stabSub_of_forall hinv
   have hfaith : ∀ g ∈ L, (∀ v ∈ V, g v = v) → g = 1 := fun g hg h =>
     cover_faithful hexp L V hinv hcomm hnat hZ g hg h
   have hl'L : resHom V ⟨l, hst hl⟩ ∈ autSub L V := mem_autSub.mpr ⟨⟨l, hst hl⟩, hl, rfl⟩
@@ -240,7 +186,7 @@ theorem cover_normalizer_stab {W : Type} [CommGroup W] [Finite W] (hexp : ∀ w 
     (hZ : Nat.card ↥(V ⊓ fixV L) = 2) (g : MulAut W)
     (hgL : ∀ x : MulAut W, x ∈ L ↔ g * x * g⁻¹ ∈ L) (hgV : ∀ v : W, g v ∈ V ↔ v ∈ V) :
     ∃ l ∈ L, ∀ v ∈ V, g v = l v := by
-  have hst := B1.le_stabSub_of_invariant hinv
+  have hst := le_stabSub_of_forall hinv
   have hfaith : ∀ g ∈ L, (∀ v ∈ V, g v = v) → g = 1 := fun g hg h =>
     cover_faithful hexp L V hinv hcomm hnat hZ g hg h
   obtain ⟨D⟩ := (cover_natAut hinv hnat hfaith).toL3Coord
@@ -263,7 +209,7 @@ theorem cover_normalizer_stab {W : Type} [CommGroup W] [Finite W] (hexp : ∀ w 
       · rw [map_mul, map_mul, map_inv, hyφ]
         group
   obtain ⟨y, hy, hyg⟩ := mem_autSub.mp (Vol2.Ch10.SecD.mem_of_normalizes D
-    (commV_autSub_eq_top hst ((commSub_eq_xmodCommOf L V).trans hcomm)) hx)
+    (insp5a_sec_comm hst ((commSub_eq_xmodCommOf L V).trans hcomm)) hx)
   refine ⟨y, hy, fun v hv => ?_⟩
   exact (congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : W)) hyg).symm
 

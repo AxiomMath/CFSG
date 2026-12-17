@@ -26,14 +26,6 @@ open scoped commutatorElement
 theorem quotCenterHom_mk {K : Type*} [Group K] (α : MulAut K) (x : K) :
     quotCenterHom K α (x : K ⧸ center K) = ((α x : K) : K ⧸ center K) := rfl
 
-theorem center_eq_bot_of_simple {Q : Type*} [Group Q] [IsSimpleGroup Q] [Group.IsPerfect Q] :
-    center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Q) with h | h
-  · exact h
-  · have : IsMulCommutative Q := ⟨⟨fun a b => mem_center_iff.mp (h ▸ mem_top b) a⟩⟩
-    have : Subsingleton Q := Group.IsPerfect.subsingleton_of_isMulCommutative
-    exact absurd this (not_subsingleton Q)
-
 theorem isGoldTypeI_quotient_center {K : Type*} [Group K] (hI : IsGoldTypeI K)
     (hZ : center (K ⧸ center K) = ⊥) : IsGoldTypeI (K ⧸ center K) := by
   let eQ : (K ⧸ center K) ⧸ center (K ⧸ center K) ≃* K ⧸ center K :=

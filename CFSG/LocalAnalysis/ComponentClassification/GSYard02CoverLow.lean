@@ -47,7 +47,7 @@ theorem coverLow_holds :
     have h8 := card_le_two_of_le_cyclic hEZ hE.2
     rw [hEcard] at h8
     norm_num at h8
-  obtain ⟨x, hxE, hxZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨x, hxE, hxZ⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hx2 : x ^ 2 = 1 := hE.2 x hxE
   have hxbar1 : (x : Q ⧸ center Q) ≠ 1 := fun h => hxZ ((QuotientGroup.eq_one_iff x).mp h)
   have hxbar2 : (x : Q ⧸ center Q) ^ 2 = 1 := by
@@ -63,7 +63,7 @@ theorem coverLow_holds :
     CFSG.GH74.Generic.genericKnownFacts_of_griess
       CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hE2 : CFSG.GH74.E2.E2ComponentFacts := CFSG.GH74.E2.e2ComponentFacts
-  rcases CFSG.Assembly.LowTwoRank.rank_two_isomorphism_types (Q ⧸ center Q) hQ.2.2 h2eq with
+  rcases Milestones.lr_rank_two_isomorphism_types (Q ⧸ center Q) hQ.2.2 h2eq with
     ⟨p, f, hp, hp2, -, hPSL2⟩ | ⟨p, f, hp, hp2, -, hPSL3⟩ | ⟨p, f, hp, hp2, -, hPSU3⟩ |
       hPSU322 | hA7 | hM11
   ·

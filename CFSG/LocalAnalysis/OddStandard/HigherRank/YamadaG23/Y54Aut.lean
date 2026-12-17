@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YF3A1
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrCE0
 public import CFSG.GF2Type.Aschbacher1976Full.HSGL3
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -13,26 +14,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private lemma isE_three_comm {A : Type} [Group A] (hA : IsE 3 A) : ∀ a b : A, a * b = b * a := by
-  have : IsMulCommutative (⊤ : Subgroup A) := hA.1.1
-  intro a b
-  exact congrArg Subtype.val (mul_comm' (⟨a, Subgroup.mem_top a⟩ : ↥(⊤ : Subgroup A))
-    ⟨b, Subgroup.mem_top b⟩)
-
-private lemma exists_ne_three {F : Type} [Finite F] (hcard : 4 ≤ Nat.card F) (x y z : F) :
-    ∃ w : F, w ≠ x ∧ w ≠ y ∧ w ≠ z := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hcard' : 4 ≤ Fintype.card F := by rwa [Fintype.card_eq_nat_card]
-  have h3 : ({x, y, z} : Finset F).card ≤ 3 := Finset.card_le_three
-  have hsne : ({x, y, z} : Finset F) ≠ ⊤ := by
-    intro h
-    have hc : ({x, y, z} : Finset F).card = Fintype.card F := by rw [h]; simp
-    omega
-  obtain ⟨w, hw⟩ := SetLike.exists_notMem_of_ne_top ({x, y, z} : Finset F) hsne
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hw
-  exact ⟨w, hw.1, hw.2.1, hw.2.2⟩
 
 private def linearEquivToMulAut {F : Type} [CommGroup F] [Module (ZMod 2) (Additive F)]
     (E : Additive F ≃ₗ[ZMod 2] Additive F) : MulAut F where
@@ -46,38 +27,6 @@ private def linearEquivToMulAut {F : Type} [CommGroup F] [Module (ZMod 2) (Addit
 private lemma linearEquivToMulAut_apply {F : Type} [CommGroup F] [Module (ZMod 2) (Additive F)]
     (E : Additive F ≃ₗ[ZMod 2] Additive F) (x : F) :
     linearEquivToMulAut E x = (E (Additive.ofMul x)).toMul := rfl
-
-private lemma exists_basis_pair {A : Type*} [AddCommGroup A] [Module (ZMod 2) A]
-    (hfin : Module.finrank (ZMod 2) A = 3) {a b : A} (ha : a ≠ 0) (hb : b ≠ 0)
-    (hab : a ≠ b) : ∃ B : Basis (Fin 3) (ZMod 2) A, B 0 = a ∧ B 1 = b := by
-  have hli2 : LinearIndependent (ZMod 2) ![a, b] := by
-    rw [LinearIndependent.pair_iff' ha]
-    intro c
-    have hc : c = 0 ∨ c = 1 := by
-      have h : c.val = 0 ∨ c.val = 1 := by have := c.val_lt; omega
-      rcases h with h | h
-      · left; exact (ZMod.val_eq_zero c).mp h
-      · right
-        rw [← ZMod.natCast_zmod_val c, h]
-        norm_num
-    rcases hc with rfl | rfl
-    · simpa using (Ne.symm hb)
-    · simpa using hab
-  have hproper : Submodule.span (ZMod 2) (Set.range ![a, b]) < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    have h1 : Module.finrank (ZMod 2) ↥(Submodule.span (ZMod 2) (Set.range ![a, b])) = 2 := by
-      rw [finrank_span_eq_card hli2]; simp
-    rw [htop] at h1
-    have : Module.finrank (ZMod 2) A = 2 := by simpa using h1
-    omega
-  obtain ⟨c, -, hc⟩ := _root_.IsConcreteLE.exists_of_lt hproper
-  have hli3 : LinearIndependent (ZMod 2) (Fin.snoc ![a, b] c) :=
-    LinearIndependent.finSnoc hli2 hc
-  have hcard : Fintype.card (Fin 3) = Module.finrank (ZMod 2) A := by simp [hfin]
-  refine ⟨basisOfLinearIndependentOfCardEqFinrank hli3 hcard, ?_, ?_⟩
-  · simp
-  · simp
 
 private theorem mulAut_trans2 {F : Type} [Group F] (hF : IsE 3 F) {a b a' b' : F}
     (ha : a ≠ 1) (hb : b ≠ 1) (hab : a ≠ b) (ha' : a' ≠ 1) (hb' : b' ≠ 1) (hab' : a' ≠ b') :
@@ -113,7 +62,7 @@ private theorem mulAut_trans2 {F : Type} [Group F] (hF : IsE 3 F) {a b a' b' : F
   · rw [linearEquivToMulAut_apply, ← hB0, Basis.equiv_apply, Equiv.refl_apply, hB0']; rfl
   · rw [linearEquivToMulAut_apply, ← hB1, Basis.equiv_apply, Equiv.refl_apply, hB1']; rfl
 
-private theorem mulAut_trans1 {F : Type} [Group F] (hF : IsE 3 F) {a a' : F}
+public theorem mulAut_trans1 {F : Type} [Group F] (hF : IsE 3 F) {a a' : F}
     (ha : a ≠ 1) (ha' : a' ≠ 1) : ∃ α : MulAut F, α a = a' := by
   have : Finite F := Nat.finite_of_card_ne_zero (by rw [hF.2]; norm_num)
   have hcard : 4 ≤ Nat.card F := by rw [hF.2]; norm_num

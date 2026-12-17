@@ -10,17 +10,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 open Finset
 
-theorem dPerm_apply_apply (d : ℕ) (σ : Equiv.Perm (Fin d)) (v : DVec d) (j : Fin d) :
-    dPerm d σ v j = v (σ.symm j) := by
-  have h : dPerm d σ = LinearEquiv.funCongrLeft (ZMod 3) (ZMod 3) σ.symm := by
-    refine (dBasis d).ext' fun i => ?_
-    rw [dPerm_apply]
-    funext j
-    simp only [Pi.basisFun_apply, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
-      Pi.single_apply, Equiv.symm_apply_eq]
-  rw [h]
-  rfl
-
 @[expose] noncomputable def dFlip (d : ℕ) (A : Finset (Fin d)) : DVec d ≃ₗ[ZMod 3] DVec d :=
   LinearEquiv.piCongrRight fun i =>
     if i ∈ A then LinearEquiv.neg (ZMod 3) else LinearEquiv.refl (ZMod 3) (ZMod 3)
@@ -140,7 +129,7 @@ theorem four_mul_choose_le_card_orbit {d : ℕ} {v : DVec d} (hk2 : 2 ≤ (dVecS
     set w := dPerm d σ v with hw
     have hwT : dVecSupp w = T := by
       ext j
-      rw [mem_dVecSupp, hw, dPerm_apply_apply, ← hσ, Finset.mem_map_equiv, mem_dVecSupp]
+      rw [mem_dVecSupp, hw, qtwoDB32_dPerm_eval, ← hσ, Finset.mem_map_equiv, mem_dVecSupp]
     have hwO : w ∈ MulAction.orbit (dEven d) v :=
       mem_orbit_of_mem_dEven (dPerm_mem_dEven d σ) (MulAction.mem_orbit_self v)
     obtain ⟨a, ha, b, hb, hab⟩ := one_lt_card.1 (by omega : 1 < T.card)

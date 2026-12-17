@@ -3,6 +3,9 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515.Core
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -12,19 +15,6 @@ open CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L514
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T515ab
 
 variable {Γ : Type*} [Group Γ]
-
-theorem mem_lcal_mono {X Y J : Subgroup Γ} (hJ : J ∈ lcal Y) (hJX : J ≤ X) (hXY : X ≤ Y) :
-    J ∈ lcal X := by
-  obtain ⟨-, hsub, hs, hnc⟩ := mem_lcal_iff.mp hJ
-  refine mem_lcal_iff.mpr ⟨hJX, ?_, hs, hnc⟩
-  have heq : (J.subgroupOf Y).comap (Subgroup.inclusion hXY) = J.subgroupOf X := by
-    ext t
-    rfl
-  exact heq ▸ hsub.comap (Subgroup.inclusion hXY)
-
-theorem ne_bot_of_not_isMulCommutative {F : Subgroup Γ} (hnc : ¬ IsMulCommutative F) : F ≠ ⊥ := by
-  rintro rfl
-  exact hnc inferInstance
 
 variable [Finite Γ]
 
@@ -64,7 +54,7 @@ theorem eq_bot_of_isSolvable_of_normalized {G N : Subgroup Γ} (hsol : sol G = �
       have hJN : J ≤ N := fun x hx => by
         have : (⟨x, hx⟩ : ↥J) ∈ (N ⊓ J).subgroupOf J := by rw [h]; trivial
         exact (Subgroup.mem_inf.mp this).1
-      exact not_isSolvable_of_not_isMulCommutative hjnc (isSolvable_of_le hJN hs)
+      exact not_isSolvable_of_isSimpleGroup hjnc (isSolvable_of_le_of_isSolvable hJN hs)
   refine eq_bot_iff.mpr fun n hn => ?_
   have hn' : n ∈ G ⊓ Subgroup.centralizer (kOf G : Set Γ) := by
     refine Subgroup.mem_inf.mpr ⟨kOf_le G (hNK hn), ?_⟩
@@ -85,13 +75,6 @@ variable {A G J : Subgroup Γ}
 theorem orbitClosure_le_of_mem_lcal (hAG : A ≤ Subgroup.normalizer (G : Set Γ))
     (hsol : sol G = ⊥) (hJ : J ∈ lcal G) : orbitClosure J A ≤ G :=
   (orbitClosure_le_kOf hAG hsol hJ).trans (kOf_le G)
-
-theorem kOf_le_normalizer_orbitClosure (hAG : A ≤ Subgroup.normalizer (G : Set Γ))
-    (hsol : sol G = ⊥) (hJ : J ∈ lcal G) :
-    kOf G ≤ Subgroup.normalizer (orbitClosure J A : Set Γ) := by
-  rw [← (isDirectPair_orbitClosure_outsideOrbit hAG hsol hJ).sup_eq]
-  exact sup_le Subgroup.le_normalizer
-    ((outsideOrbit_le_centralizer hAG hsol hJ).trans (Subgroup.centralizer_le_normalizer _))
 
 theorem sol_orbitClosure_eq_bot (hAG : A ≤ Subgroup.normalizer (G : Set Γ)) (hsol : sol G = ⊥)
     (hJ : J ∈ lcal G) : sol (orbitClosure J A) = ⊥ :=
@@ -151,7 +134,7 @@ theorem eq_bot_of_le_centralizer_of_mem_conjOrbit (hAG : A ≤ Subgroup.normaliz
   have hfL : f ∈ orbitClosure J A := smear_le_orbitClosure J A (hFL hf)
   have hfA : f ∈ Subgroup.centralizer (A : Set Γ) := smear_le_centralizer J A (hFL hf)
   rw [← hdp.sup_eq] at hfL
-  obtain ⟨e, he, l, hl, hel⟩ := (mem_sup_iff_of_commute hdp.commute).mp hfL
+  obtain ⟨e, he, l, hl, hel⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hdp.commute).mp hfL
   have hfE := Subgroup.mem_centralizer_iff.mp (hFE hf)
   have hec : ∀ y ∈ E, y * e = e * y := by
     intro y hy

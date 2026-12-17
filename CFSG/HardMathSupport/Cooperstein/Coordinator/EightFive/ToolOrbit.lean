@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ToolCount
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Lift
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Statement
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,23 +18,16 @@ section Orbits
 
 variable {Ω : Type*} {E : Subgroup (Perm Ω)}
 
-theorem mem_orbit_iff_perm {x y : Ω} : y ∈ orbit E x ↔ ∃ g ∈ E, g x = y := by
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨g, g.2, rfl⟩
-  · rintro ⟨g, hg, rfl⟩
-    exact ⟨⟨g, hg⟩, rfl⟩
-
 theorem apply_mem_orbit_iff {g : Perm Ω} (hg : g ∈ E) {x y : Ω} :
     g y ∈ orbit E x ↔ y ∈ orbit E x := by
   constructor
   · intro h
-    obtain ⟨h', hh', hh'y⟩ := mem_orbit_iff_perm.1 h
-    refine mem_orbit_iff_perm.2 ⟨g⁻¹ * h', E.mul_mem (E.inv_mem hg) hh', ?_⟩
-    rw [Perm.mul_apply, hh'y, perm_inv_apply_apply]
+    obtain ⟨h', hh', hh'y⟩ := mem_orbit_perm_iff.1 h
+    refine mem_orbit_perm_iff.2 ⟨g⁻¹ * h', E.mul_mem (E.inv_mem hg) hh', ?_⟩
+    rw [Perm.mul_apply, hh'y, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
   · intro h
-    obtain ⟨h', hh', rfl⟩ := mem_orbit_iff_perm.1 h
-    exact mem_orbit_iff_perm.2 ⟨g * h', E.mul_mem hg hh', rfl⟩
+    obtain ⟨h', hh', rfl⟩ := mem_orbit_perm_iff.1 h
+    exact mem_orbit_perm_iff.2 ⟨g * h', E.mul_mem hg hh', rfl⟩
 
 theorem isPretransitive_of_forall_mem_orbit {i₀ : Ω} (h : ∀ j, j ∈ orbit E i₀) :
     IsPretransitive E Ω :=
@@ -51,7 +46,7 @@ theorem exists_pair_of_card_orbit_eq_two {p : Ω} (h : Nat.card (orbit E p) = 2)
   obtain ⟨q, hq, hqp⟩ := Set.exists_ne_of_one_lt_ncard
     (by rw [← Nat.card_coe_set_eq, h]; norm_num : 1 < (orbit E p).ncard) p
   refine ⟨q, hqp, fun g hg => ?_⟩
-  have hgp : g p ∈ orbit E p := mem_orbit_iff_perm.2 ⟨g, hg, rfl⟩
+  have hgp : g p ∈ orbit E p := mem_orbit_perm_iff.2 ⟨g, hg, rfl⟩
   have hgq : g q ∈ orbit E p := (apply_mem_orbit_iff hg).2 hq
   rcases eq_of_mem_of_ncard_le hfin h2 (mem_orbit_self p) hq (Ne.symm hqp) hgp with h1 | h1 <;>
     rcases eq_of_mem_of_ncard_le hfin h2 (mem_orbit_self p) hq (Ne.symm hqp) hgq with h3 | h3
@@ -99,9 +94,9 @@ theorem card_orbit_le_card_orbit {m n : ℕ} (ι : Fin m ↪ Fin n) {E : Subgrou
     Nat.card (orbit E (ι i)) ≤ Nat.card (orbit B i) := by
   have key : ∀ y : orbit E (ι i), ∃ j : orbit B i, ι j = y := by
     rintro ⟨y, hy⟩
-    obtain ⟨g, hg, rfl⟩ := mem_orbit_iff_perm.1 hy
+    obtain ⟨g, hg, rfl⟩ := mem_orbit_perm_iff.1 hy
     obtain ⟨b, hb, hbg⟩ := hEB g hg
-    exact ⟨⟨b i, mem_orbit_iff_perm.2 ⟨b, hb, rfl⟩⟩, hbg i⟩
+    exact ⟨⟨b i, mem_orbit_perm_iff.2 ⟨b, hb, rfl⟩⟩, hbg i⟩
   choose f hf using key
   exact Nat.card_le_card_of_injective f fun y₁ y₂ h =>
     Subtype.ext ((hf y₁).symm.trans (by rw [h, hf]))

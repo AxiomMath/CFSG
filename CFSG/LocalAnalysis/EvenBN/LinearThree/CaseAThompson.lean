@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseAClose
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseACloseGen2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -12,33 +15,6 @@ open CFSG.ABGLocalTools (IsSylowOf isSylowOf_iff)
 open CFSG.OddStandard.Seitz77
 open CFSG.LocalAnalysis.ComponentInitial.FieldFourCover (unipAll)
 open CFSG.GH74.GLS.Bg.Thompson (IsExtremalIn)
-
-theorem two_mul_lt_two_pow {f : ℕ} (hf : 3 ≤ f) : 2 * f < 2 ^ f := by
-  induction f, hf using Nat.le_induction with
-  | base => norm_num
-  | succ n hn ih =>
-    have : 2 ≤ 2 ^ n := by
-      calc 2 = 2 ^ 1 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
-    rw [pow_succ]
-    omega
-
-theorem card_centralizer_conj_eq {G : Type} [Group G] (t x : G) :
-    Nat.card ↥(centralizer ({x⁻¹ * t * x} : Set G)) = Nat.card ↥(centralizer ({t} : Set G)) := by
-  have : centralizer ({x⁻¹ * t * x} : Set G) =
-      (centralizer ({t} : Set G)).map (MulAut.conj x⁻¹).toMonoidHom := by
-    ext z
-    rw [mem_map_conj_iff, inv_inv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    constructor
-    · intro hz
-      calc x * z * x⁻¹ * t = x * (z * (x⁻¹ * t * x)) * x⁻¹ := by group
-        _ = x * ((x⁻¹ * t * x) * z) * x⁻¹ := by rw [hz]
-        _ = t * (x * z * x⁻¹) := by group
-    · intro hz
-      calc z * (x⁻¹ * t * x) = x⁻¹ * (x * z * x⁻¹ * t) * x := by group
-        _ = x⁻¹ * (t * (x * z * x⁻¹)) * x := by rw [hz]
-        _ = x⁻¹ * t * x * z := by group
-  rw [this, card_map_conj]
 
 theorem card_le_four_of_mul_self {M N : Type*} [Group M] [IsCyclic M] [Finite M] [Group N]
     [Finite N] (hN : Nat.card N = 2) (R : Subgroup (M × N)) (hR : ∀ r ∈ R, r * r = 1) :
@@ -161,7 +137,7 @@ theorem false_of_le_normalizer [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b �
   have hsyl : IsSylowOf 2 (T ⊓ centralizer ({y} : Set G)) (centralizer ({y} : Set G)) :=
     isSylowOf_iff.2 hext
   have hcardP : Nat.card ↥(T ⊓ centralizer ({y} : Set G)) = Nat.card d.P := by
-    rw [hsyl.card_eq, d.P_isSylow_centralizer.card_eq, hy, card_centralizer_conj_eq]
+    rw [hsyl.card_eq, d.P_isSylow_centralizer.card_eq, hy, card_centralizer_inv_mul_mul_eq]
   have hP : 2 * (2 ^ f) ^ 3 ≤ Nat.card d.P := by
     have hVle : d.V ≤ d.P := inf_le_left
     obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hVle
@@ -249,7 +225,7 @@ theorem le_normalizer_of_ne (hf3 : 3 ≤ f) {V₁ V₂ Vi : Subgroup G}
   have hS₁N := C.S₁_le
   obtain ⟨δ, hδT, hδN, hδnot, hδsq⟩ := exists_normalizing_sq_mem hT hST hne
   set W' := W.map (MulAut.conj δ).toMonoidHom with hW'
-  have hW'e : IsElemAbelian 2 W' := isElemAbelian_map_conj' hWe δ
+  have hW'e : IsElemAbelian 2 W' := ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hWe δ
   have hW'c : Nat.card W' = q ^ 4 := by rw [hW', card_map_conj, hWc]
   have hW'2 : ∀ x ∈ W', x * x = 1 := fun x hx => by rw [← sq]; exact hW'e.2 x hx
   have hW'S₁ : W' ≤ C.S₁ := by
@@ -284,7 +260,7 @@ theorem le_normalizer_of_ne (hf3 : 3 ≤ f) {V₁ V₂ Vi : Subgroup G}
     obtain ⟨s, hsW', hsS₀⟩ := Set.not_subset.mp hnot
     have hbound := C.card_le_of_centralizes hψt C.isPGroup_S₁ le_rfl hS₁N (hW'S₁ hsW') hsS₀
       (B := W' ⊓ C.S₀) inf_le_right (fun x hx => hW'2 x hx.1)
-      (fun x hx => comm_of_isElemAbelian hW'e hsW' hx.1)
+      (fun x hx => RankThreeTheoremC.parity_comm hW'e hsW' hx.1)
     have hcard := C.card_le_card_inf_mul hψt C.isPGroup_S₁ le_rfl hS₁N hW'S₁
     have hr := hrange4 W' (hW'S₁.trans hS₁N) hW'2
     rw [hW'c] at hcard
@@ -375,7 +351,7 @@ theorem le_normalizer_of_ne (hf3 : 3 ≤ f) {V₁ V₂ Vi : Subgroup G}
       obtain ⟨b, hbB, hbS⟩ := Set.not_subset.mp hnot
       have hbound := C.card_le_of_centralizes hψt hShp hS₁Sh hShN (hBSh hbB) hbS
         (B := B ⊓ C.S₀) inf_le_right (fun x hx => hB2 x hx.1)
-        (fun x hx => comm_of_isElemAbelian hBe hbB hx.1)
+        (fun x hx => RankThreeTheoremC.parity_comm hBe hbB hx.1)
       have hcard := C.card_le_card_inf_mul hψt hShp hS₁Sh hShN hBSh
       have hr := hrange4 B (hBSh.trans hShN) hB2
       rw [hBc] at hcard
@@ -408,7 +384,7 @@ theorem le_normalizer_of_ne (hf3 : 3 ≤ f) {V₁ V₂ Vi : Subgroup G}
     have hBSh : W.map (MulAut.conj x).toMonoidHom ≤ Sh := by
       rintro _ ⟨y, hy, rfl⟩
       exact (hxN y).1 (hS₁Sh (C.S₀_le (C.W_le hy)))
-    rcases helem _ hBSh (isElemAbelian_map_conj' hWe x) (by rw [card_map_conj, hWc]) with h1 | h1
+    rcases helem _ hBSh (ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hWe x) (by rw [card_map_conj, hWc]) with h1 | h1
     · apply hxnot
       refine hS₁Sh (C.mem_S₁_of_mem_normalizer hT hST hxT
         (Subgroup.mem_normalizer_fintype fun y hy => ?_))

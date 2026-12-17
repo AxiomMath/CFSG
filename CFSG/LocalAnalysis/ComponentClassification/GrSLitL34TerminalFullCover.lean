@@ -10,6 +10,7 @@ public import CFSG.GH74.GLS.C3.Layer1.St1RigOrd
 import CFSG.LocalAnalysis.ComponentClassification.Walter86.GLSPumpupFoote
 import CFSG.RankThree.PartOne.SPOR.Final
 import CFSG.GH74.GLS.C3.Layer1.St1RigMain
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_twoTerminal_same_full_cover
   have hCT : CFSG.ComponentClassification.GrSLit.L34ProperFixedCenterTrivial :=
     l34ProperFixedCenterTrivial_of_inputs
         CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds
-        CFSG.EvenSporadicStandard.centralTwoBound gls3OddLieAutComponentsInput_holds
+        CFSG.EvenSporadicStandard.centralTwoBound SeitzReduction.gls3OddLieAutComponentsInput
         evenLieExcOuterL34Input_holds suzDoubleCoverL34Input_holds
   have hPFS : CFSG.ComponentClassification.GrSLit.L34ProperFixedSimpleRank :=
     CFSG.ComponentClassification.GrSLit.l34ProperFixedSimpleRank_holds
@@ -72,7 +73,7 @@ theorem exists_twoTerminal_same_full_cover
         obtain ⟨⟨e⟩, hidxnext⟩ :=
           CFSG.ComponentClassification.GrSLit.L34GM.step_of_gsWeakCorr hS hCT hPFS hKProper
             hcorr (hNoncentral _ hstep.2.1.1) htypeprev hidxprev
-        exact ⟨hidxnext, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e htypeprev⟩
+        exact ⟨hidxnext, Blueprint.LieModel.of_mulEquiv e htypeprev⟩
   have hchain : ∀ (t : X) (L : Subgroup X),
       Relation.ReflTransGen
         (fun c d : X × Subgroup X => CFSG.GH74.GLS.PumpUpLT 2 c.1 c.2 d.1 d.2)
@@ -104,7 +105,7 @@ theorem exists_twoTerminal_same_full_cover
   have hILoL : CFSG.GH74.GLS.IsILo 2 t L :=
     CFSG.GH74.GLS.C3.Layer1.PumpRigid.LongPumpUp.isILo_right hlong
   have hperf : ⁅L, L⁆ = L :=
-    CFSG.ComponentClassification.UnbalancedCorr.commutator_eq_of_isPComponent
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn
       hILoL.2.2.1 hILoL.2.2.2
   have hcenter16 : Nat.card ↥(Subgroup.center (↥L ⧸ CFSG.pPrimeCore 2 ↥L)) = 16 :=
     (CFSG.ComponentClassification.GrSLit.L34GM.card_center_of_index hperf htypeL).mp hidxL

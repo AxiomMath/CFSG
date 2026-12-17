@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofSp4
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofSpFrame
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofSpFreeL
 import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -25,12 +26,12 @@ variable {K : Type} [Field K]
 
 theorem mem_statedSp_iff_mem_gramGroup {g : GL V₄ K} :
     g ∈ StatedSp 2 K ↔ g ∈ gramGroup (gramStd K) := by
-  rw [Item228Census2Proof.mem_statedSp_iff_gram, mem_gramGroup]
+  rw [LieType.SteinbergBR.EvenSp.mem_statedSp_iff', mem_gramGroup]
   rfl
 
 theorem sq_eq_one_of_scalar_mem_statedSp {u : Kˣ}
     (hu : GeneralLinearGroup.scalar V₄ u ∈ StatedSp 2 K) : u ^ 2 = 1 := by
-  have h := Item228Census2Proof.mem_statedSp_iff_gram.mp hu
+  have h := LieType.SteinbergBR.EvenSp.mem_statedSp_iff'.mp hu
   rw [GeneralLinearGroup.coe_scalar] at h
   have h' := congrArg (fun M : Matrix V₄ V₄ K => M (Sum.inl 0) (Sum.inr 0)) h
   simp [Matrix.scalar_apply, Matrix.fromBlocks] at h'
@@ -199,12 +200,6 @@ theorem centData_statedSp [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) {
       rw [e]
     · rw [ker_mk_conj, ker_mk_iotaPlane]
 
-theorem three_ne_zero_galoisField {p e : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) :
-    (3 : GaloisField p e) ≠ 0 := by
-  intro h
-  have := (CharP.cast_eq_zero_iff (GaloisField p e) p 3).mp (by exact_mod_cast h)
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_three).mp this)
-
 end Item228Census5Proof
 
 open Item228Census3Proof Item228Census5Proof
@@ -214,7 +209,7 @@ theorem pSp4OddCentThree_holds : PSp4OddCentThree := by
   have hp' : p.Prime := Fact.out
   set K := GaloisField p 1
   have hKc : Nat.card K = p := by rw [GaloisField.card p 1 one_ne_zero, pow_one]
-  have h2 : (2 : K) ≠ 0 := Item228Census2Proof.two_ne_zero_galoisField (by omega)
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two (by omega)
   have h3 : (3 : K) ≠ 0 := three_ne_zero_galoisField (by omega)
   set G := StatedSp 2 K with hG
   have hZ4 : ∀ u : Kˣ, GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) u ∈ G → u ^ 4 = 1 := by

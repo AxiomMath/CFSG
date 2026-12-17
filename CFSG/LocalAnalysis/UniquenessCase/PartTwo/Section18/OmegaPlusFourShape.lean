@@ -18,6 +18,8 @@ public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.SL2Pair
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsC
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Defs
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -47,7 +49,7 @@ theorem isU4_of_isSUn_four {X : Type} [Group X] {n : ℕ} (h : IsSUn X 4 n) : Is
     · rw [h0, mul_zero, pow_zero] at hcard'
       exact absurd hcard' (Finite.one_lt_card).ne'
     · exact h0
-  have hchar : CharP K 2 := uc22p22d_charP_two (by omega) hcard'
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hcard'
   have hbot := CFSG.Quasithin.H13.F431.Un.statedScalars_inf_eq_bot (f := n) hcard
   let eP : StatedProj (StatedSU 4 (2 ^ n) K) ≃* ↥(StatedSU 4 (2 ^ n) K) :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
@@ -75,7 +77,7 @@ theorem not_isSimpleGroup_of_isOmegaPlus_four {X : Type} [Group X] {k : ℕ}
     · rw [h0, pow_zero] at hKcard
       exact absurd hKcard (Finite.one_lt_card).ne'
     · exact h0
-  have hchar : CharP K 2 := uc22p22d_charP_two hk hKcard
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two hk hKcard
   let eP := quadPlusTwoProjEquiv K
   intro hs
   have hsΩ : IsSimpleGroup ↥(StatedOmega (StatedQuadPlus 2 K)) :=
@@ -102,8 +104,8 @@ theorem not_isSimpleGroup_of_isOmegaPlus_four {X : Type} [Group X] {k : ℕ}
         _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk2
     obtain ⟨eΩ⟩ := uc22p22d_omegaPlus4_equiv (F := K) h4
     have : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) K) :=
-      CFSG.RankThree.PartTwo.KFacts.nontrivial_sl2 K
-    exact CFSG.LocalAnalysis.EvenBN.TwoF4.not_isSimpleGroup_of_equiv_prod
+      nontrivial_sl2 K
+    exact not_isSimpleGroup_of_equiv_prod
       ((e.trans eP).trans eΩ.symm) hs
 
 theorem isSolvable_statedOmega_quadPlus_two {K : Type} [Field K] [Finite K]
@@ -161,7 +163,7 @@ theorem nontrivial_of_isOmegaPlus_four {X : Type} [Group X] [Finite X] {f : ℕ}
     · rw [h0, pow_zero] at hKcard
       exact absurd hKcard (Finite.one_lt_card).ne'
     · exact h0
-  have hchar : CharP K 2 := uc22p22d_charP_two hf hKcard
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two hf hKcard
   let eP := quadPlusTwoProjEquiv K
   have hΩnt : Nontrivial ↥(StatedOmega (StatedQuadPlus 2 K)) := by
     rcases Nat.lt_or_ge f 2 with hf1 | hf2
@@ -185,7 +187,7 @@ theorem nontrivial_of_isOmegaPlus_four {X : Type} [Group X] [Finite X] {f : ℕ}
           _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
       obtain ⟨eΩ⟩ := uc22p22d_omegaPlus4_equiv (F := K) h4
       have : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) K) :=
-        CFSG.RankThree.PartTwo.KFacts.nontrivial_sl2 K
+        nontrivial_sl2 K
       have : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) K ×
           Matrix.SpecialLinearGroup (Fin 2) K) := inferInstance
       exact eΩ.symm.nontrivial
@@ -225,7 +227,7 @@ theorem isOmegaPlus_barSub_cong_aux {D : Data G} {V₀ V : Subgroup G} {p : ℕ}
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
-  have hchar : CharP K 2 := uc22p22d_charP_two (by omega) hK
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hK
   have := hchar
   let g1 := quadPlusTwoProjEquiv K
   obtain ⟨eSL1⟩ := uc22p22d_omegaPlus4_equiv (F := K) h4
@@ -233,7 +235,7 @@ theorem isOmegaPlus_barSub_cong_aux {D : Data G} {V₀ V : Subgroup G} {p : ℕ}
       Matrix.SpecialLinearGroup (Fin 2) K × Matrix.SpecialLinearGroup (Fin 2) K :=
     e0.trans (g1.trans eSL1.symm)
   have hSL2simple : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) :=
-    CFSG.Quasithin.Vol2.Ch10.HeL.sl2_isSimpleGroup h4
+    isSimpleGroup_SL_two_of_charTwo h4
   have hprodnt : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) K ×
       Matrix.SpecialLinearGroup (Fin 2) K) := inferInstance
   have hm3bar : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup
@@ -258,7 +260,7 @@ theorem isOmegaPlus_barSub_cong_aux {D : Data G} {V₀ V : Subgroup G} {p : ℕ}
       simp [MonoidHom.inl, MonoidHom.inr]
   have hnotSimpleXbar : ¬ IsSimpleGroup
       ↥(barSub V₀ V h125.isElemAbelian X) :=
-    CFSG.LocalAnalysis.EvenBN.TwoF4.not_isSimpleGroup_of_equiv_prod eSL
+    not_isSimpleGroup_of_equiv_prod eSL
   have hsimple_quotient (hs : IsSimpleGroup (Bar2 X)) :
       IsSimpleGroup ↥(barSub V₀ V h125.isElemAbelian X) := by
     obtain ⟨ψ, hψ⟩ := hmapX
@@ -300,7 +302,7 @@ theorem isOmegaPlus_barSub_cong_aux {D : Data G} {V₀ V : Subgroup G} {p : ℕ}
               L.map (MulAut.conj x⁻¹).toMonoidHom from rfl]
           rw [TwelveTwentyThree.barSub_map_conj h125.isElemAbelian hLS
             ((stabTil V₀ V).inv_mem hxS), hbot, Subgroup.map_bot]
-        have hsup := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c7_barSub_sup V₀ V
+        have hsup := s16h_uelem_barSub_sup V₀ V
           h125.isElemAbelian hLS hKS
         rw [hXeq, hsup, hbot, hKbot, sup_bot_eq]
       have hsub : Subsingleton ↥(barSub V₀ V h125.isElemAbelian X) := by
@@ -328,10 +330,10 @@ theorem isOmegaPlus_barSub_cong_aux {D : Data G} {V₀ V : Subgroup G} {p : ℕ}
     have hqsub : CFSG.Open.IsQuasisimple
         ↥((barSub V₀ V h125.isElemAbelian L).subgroupOf
           (barSub V₀ V h125.isElemAbelian X)) :=
-      CFSG.Goldschmidt.G37.open_isQuasisimple_of_mulEquiv
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hLbarLe).symm hqLbar
     have hCq : CFSG.Open.IsQuasisimple ↥C :=
-      CFSG.Goldschmidt.G37.open_isQuasisimple_of_mulEquiv (eSL.subgroupMap
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (eSL.subgroupMap
         ((barSub V₀ V h125.isElemAbelian L).subgroupOf
           (barSub V₀ V h125.isElemAbelian X))) hqsub
     have hnc : ∃ a b : Matrix.SpecialLinearGroup (Fin 2) K, a * b ≠ b * a :=
@@ -410,10 +412,42 @@ theorem isOmegaPlus_barSub_cong {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L 
     Subgroup.isPerfect_iff.mpr (isPerfect_conjClosure_of_perfect h.hL.1.2.1)
   have hLsubX : CFSG.Open.IsSubnormal L (conjClosure D.M L) := by
     obtain ⟨-, -, hC⟩ := conjSetOf_subset_calC_conjClosure h.hL.1
-    exact (hC L (self_mem_conjSetOf D.M L)).1
+    exact (hC L (PartOne.Section8.mem_conjSetOf_self D.M L)).1
   generalize hXdef : conjClosure D.M L = X at hO hconcl hXS hXsub hperf hLsubX ⊢
   exact isOmegaPlus_barSub_cong_aux h.hyp125 X hXS hXsub hperf h.hL.1 hLsubX hconcl hO
 
 end Certified
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18
+open CFSG.Open
+open Subgroup
+open CFSG.Quasithin
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem Mbar_le_normalizer_barSub_conjClosure {D : Data G} {V₀ V : Subgroup G} {p : ℕ}
+    {L : Subgroup G} (h : Hyp18 D V₀ V p L) :
+    Mbar D.M V₀ V h.hyp125.isElemAbelian ≤
+      Subgroup.normalizer (barSub V₀ V h.hyp125.isElemAbelian (UC22.conjClosure D.M L) :
+        Set (MulAut (Vtil V₀ V h.hyp125.isElemAbelian))) := by
+  have hV : IsElemAbelian 2 V := h.hyp125.isElemAbelian
+  intro φ hφ
+  obtain ⟨g, hg, rfl⟩ := (mem_barSub V₀ V hV D.M φ).1 hφ
+  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
+  have hgN : (g : G) ∈ Subgroup.normalizer (UC22.conjClosure D.M L : Set G) :=
+    CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThree.le_normalizer_conjClosure
+      D.M L hg
+  have hXmap : (UC22.conjClosure D.M L).map (MulAut.conj (g : G)).toMonoidHom =
+      UC22.conjClosure D.M L :=
+    Subgroup.mem_normalizer_iff_map_conj_eq.1 hgN
+  have h := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c7_barSub_map_conj V₀ V hV g.2
+    (UC22.conjClosure D.M L)
+  rw [hXmap] at h
+  exact h.symm
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.SchreierLemmas.MooreCosets
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.Sporadic.SchreierLemmas
 variable {G : Type*} [Group G]
 
 @[expose] def mooreOfChain (s : ℕ → G) (j : ℕ) : G := if j = 1 then s 0 * s 1 else s 0 * s j
-
-theorem sq_of_comm {x y : G} (hx : x * x = 1) (hy : y * y = 1) (h : x * y = y * x) :
-    (x * y) ^ 2 = 1 := by
-  rw [pow_two]
-  calc x * y * (x * y) = x * (y * x) * y := by group
-    _ = x * (x * y) * y := by rw [h]
-    _ = (x * x) * (y * y) := by group
-    _ = 1 := by rw [hx, hy, one_mul]
 
 theorem moore_of_chain {D : Set G} (hsq : ∀ x ∈ D, x * x = 1)
     (hcube : ∀ x ∈ D, ∀ y ∈ D, x * y ≠ y * x → (x * y) ^ 3 = 1)

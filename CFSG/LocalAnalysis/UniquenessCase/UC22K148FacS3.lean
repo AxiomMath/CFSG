@@ -12,6 +12,7 @@ import CFSG.HardMathSupport.U4FF.SmallGL
 import CFSG.Mathlib.GroupTheory.PermCommute
 import TauCeti.GroupTheory.Perm.FinThree.Basic
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Basis
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -167,7 +168,7 @@ theorem factorData_of_mulEquiv_perm_three [Finite G] [Finite V] (hρ : Function.
     refine CFSG.perm_eq_one_of_forall_commute (by simp) fun τ => ?_
     obtain ⟨w, rfl⟩ := e.surjective τ
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz w]
-  obtain ⟨b, hbH, hbQ⟩ : ∃ b ∈ H, b ∉ Q := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQH fun h => by
+  obtain ⟨b, hbH, hbQ⟩ : ∃ b ∈ H, b ∉ Q := exists_mem_notMem_of_lt (lt_of_le_of_ne hQH fun h => by
     rw [h] at hQ3
     omega)
   obtain ⟨x, hxQ, hx1⟩ := (Subgroup.bot_or_exists_ne_one Q).resolve_left fun h => by

@@ -35,8 +35,4 @@ theorem seitzThreeSec441NoninnerTwo_holds_of_certs :
   · exact seitzG2NoninnerTwo d p hp hp2 hpd hex E hE hc ⟨hout, hp3, hG, hc2⟩
   · exact seitzReeF4NoninnerTwo d p hp hp2 hpd hex E hE hc ⟨hout, hp3, hR⟩
 
-theorem seitzThreeSec441NoninnerTwo_holds :
-    SeitzThreeSec441NoninnerTwo := by
-  exact seitzThreeSec441NoninnerTwo_holds_of_certs
-
 end CFSG.RankThree.PartTwo.Sec19

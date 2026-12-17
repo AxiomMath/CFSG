@@ -40,7 +40,7 @@ theorem nonempty_WData_of_standard_row (hnonab : ∃ a b : G, a * b ≠ b * a)
     card := hWc
     lt := hEW
     t_not_mem := htW
-    t_norm := hNW (le_normalizer (mem_sup_right (mem_zpowers _)))
+    t_norm := hNW (le_normalizer (Subgroup.mem_sup_right (mem_zpowers _)))
     fix := hfix
     comm_mem := ?_
     comm_onto := ?_

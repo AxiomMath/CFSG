@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.M3BFib.Lanes
 public import CFSG.Certificates.Kernel.M3BFib.SubstClosed
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -22,22 +26,9 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF
   Lp.length = 12 ∧ (∀ r ∈ Lp, GoodRow r) ∧
     ∀ a b : Fin 12, vz (Lp.getD a 0) b = if b < a then B a b else 0
 
-theorem cast_mod3 (n : ℕ) : (((n % 3 : ℕ)) : ZMod 3) = (n : ZMod 3) := ZMod.natCast_mod n 3
-
 theorem dig3_getD (x : ℕ) {k : ℕ} (hk : k < 12) : (dig3 x).getD k 0 = (dig x).getD k 0 % 3 := by
   rw [dig3_eq, List.getD_eq_getElem _ _ (by rw [List.length_map, dig_length]; exact hk),
     List.getElem_map, List.getD_eq_getElem _ _ (by rw [dig_length]; exact hk)]
-
-theorem getD_mem_lt {l : List ℕ} {m : ℕ} (h : ∀ a ∈ l, a < m) (hm : 0 < m) (k : ℕ) : l.getD k 0 < m := by
-  by_cases hk : k < l.length
-  · rw [List.getD_eq_getElem _ _ hk]
-    exact h _ (List.getElem_mem _)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    exact hm
-
-theorem getD_mem {α : Type} {l : List α} {d : α} {k : ℕ} (hk : k < l.length) : l.getD k d ∈ l := by
-  rw [List.getD_eq_getElem _ _ hk]
-  exact List.getElem_mem _
 
 theorem lane_vm (u P : List ℕ) (hu : u.length = 12) (hu3 : ∀ a ∈ u, a < 3) (hP : P.length = 12)
     (hg : ∀ p ∈ P, GoodRow p) (k : Fin 12) :
@@ -128,7 +119,7 @@ theorem zpre_lt {ds : List ℕ} (h : ∀ d ∈ ds, d < 3) (m : ℕ) : ∀ d ∈ 
   rw [← List.getD_eq_getElem _ 0 hl, zpre_getD]
   split_ifs
   · norm_num
-  · exact getD_mem_lt h (by norm_num) l
+  · exact getD_lt_of h (by norm_num) l
 
 theorem upDiag_spec : ∀ (gs : List (List ℕ)) (k : ℕ),
     (upDiag gs k).1.length = gs.length ∧ (upDiag gs k).2.length = gs.length ∧
@@ -183,7 +174,7 @@ theorem compK_sound {B : Fin 12 → Fin 12 → ZMod 3} {Lp : List ℕ} (hL : LpO
     obtain ⟨r, hr, rfl⟩ := hd
     rw [List.mem_map] at hr
     obtain ⟨s, _, rfl⟩ := hr
-    exact getD_mem_lt (dig3_lt s) (by norm_num) b
+    exact getD_lt_of (dig3_lt s) (by norm_num) b
   have hMTg : ∀ p ∈ MT, GoodRow p := by
     intro p hp
     obtain ⟨b, hb, rfl⟩ := List.getElem_of_mem hp
@@ -224,13 +215,13 @@ theorem compK_sound {B : Fin 12 → Fin 12 → ZMod 3} {Lp : List ℕ} (hL : LpO
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hp
     rw [hU1] at hj
     rw [← List.getD_eq_getElem _ 0 (by rw [hU1]; exact hj), (hU3 j hj).1]
-    have hg := hGlt (Gd.getD j []) (getD_mem hj)
+    have hg := hGlt (Gd.getD j []) (q125m_mem_getD hj)
     exact goodRow_enc (by rw [zpre_length, hg.1]) (zpre_lt hg.2 _)
   have hUv : ∀ j l : Fin 12, vz ((upDiag Gd 0).1.getD j 0) l =
       if j < l then betaC 12 B (vz (D'.1.getD j 0)) (vz (D'.1.getD l 0)) else 0 := by
     intro j l
     have hj : (j : ℕ) < Gd.length := by rw [hGd1]; exact j.isLt
-    have hg := hGlt (Gd.getD j []) (getD_mem hj)
+    have hg := hGlt (Gd.getD j []) (q125m_mem_getD hj)
     rw [(hU3 j hj).1, vz_enc (by rw [zpre_length, hg.1]) (zpre_lt hg.2 _), zpre_getD, ← hGv j l]
     by_cases h : j < l
     · rw [ite_eq_right (by omega), ite_eq_left h]
@@ -278,7 +269,7 @@ theorem compK_sound {B : Fin 12 → Fin 12 → ZMod 3} {Lp : List ℕ} (hL : LpO
       push_cast
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [getD_map_lt (d := 0) (by rw [hul]; exact j.isLt),
-        ch2_cast (getD_mem_lt hu3 (by norm_num) _), hUd j]
+        ch2_cast (getD_lt_of hu3 (by norm_num) _), hUd j]
     have s3 : ((dot u (dig (vm u (upDiag Gd 0).1)) : ℕ) : ZMod 3) =
         ∑ j : Fin 12, ∑ l : Fin 12, if j < l then ((u.getD j 0 : ℕ) : ZMod 3) *
           ((u.getD l 0 : ℕ) : ZMod 3) * betaC 12 B (vz (D'.1.getD j 0)) (vz (D'.1.getD l 0))

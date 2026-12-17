@@ -98,7 +98,7 @@ theorem exists_conj_sup_of_isSylowOf [Finite G] {C U T B : Subgroup G} (hU : IsS
       (B ⊔ T).map (MulAut.conj c⁻¹).toMonoidHom < C := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨c, hcC, hc⟩ := hU.exists_mem_conj hT
-  refine ⟨c, hcC, fun u hu => ⟨c * u * c⁻¹, mem_sup_right ((hc _).2 (by simpa [mul_assoc]
+  refine ⟨c, hcC, fun u hu => ⟨c * u * c⁻¹, Subgroup.mem_sup_right ((hc _).2 (by simpa [mul_assoc]
     using hu)), by simp [mul_assoc]⟩, lt_of_le_of_ne ?_ fun h => ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
@@ -487,7 +487,7 @@ theorem statedSp_two_perfect_odd_isCyclic [Finite k] [CharP k 2] (T : Sylow 2 (S
       (r := 2) (K := k)).1 _ hU
   have hne : SymplecticHigher.borelCuts k ((B ⊔ T).map (MulAut.conj c⁻¹).toMonoidHom) ≠ ∅ :=
     fun h => hlt.ne (hiff.1 h)
-  obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.2 hne
+  obtain ⟨i, hi⟩ := Set.ne_empty_iff_nonempty.1 hne
   obtain ⟨hi1, hi2⟩ := SymplecticHigher.borelCuts_le _ i hi
   have hd : i = 1 ∨ i = 2 := by omega
   have hMi : (B ⊔ T).map (MulAut.conj c⁻¹).toMonoidHom ≤ stabilizer 2 k (flag 2 k i) :=

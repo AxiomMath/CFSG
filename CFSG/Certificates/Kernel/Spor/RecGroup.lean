@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.TabWords
 public import Mathlib
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -110,43 +112,22 @@ theorem mem_closure_iff_of_right_record (h0 : 0 < cnt) (hx0 : x 0 = 1)
         rw [e]
         exact mul_mem (ih p hp (by omega)) (subset_closure ⟨j, hj, rfl⟩)
 
-theorem card_of_mem_iff {H : Subgroup G} (hmem : ∀ y, y ∈ H ↔ ∃ i < cnt, x i = y)
-    (hinj : ∀ a < cnt, ∀ b < cnt, x a = x b → a = b) : Nat.card H = cnt := by
-  classical
-  have e : (H : Set G) = ((Finset.range cnt).image x : Set G) := by
-    ext y
-    simp [hmem y]
-  have hc : Nat.card H = Nat.card ↥((Finset.range cnt).image x : Set G) := by
-    rw [← e]
-    rfl
-  rw [hc, Nat.card_coe_set_eq, Set.ncard_coe_finset, Finset.card_image_of_injOn,
-    Finset.card_range]
-  intro a ha b hb hab
-  exact hinj a (by simpa using ha) b (by simpa using hb) hab
-
 theorem card_closure_of_left_record (h0 : 0 < cnt) (hx0 : x 0 = 1)
     (htree : ∀ i, 0 < i → i < cnt → ∃ p < i, ∃ j < k, x i = g j * x p)
     (hcl : ∀ i < cnt, ∀ j < k, ∃ q < cnt, x q = g j * x i)
     (hinj : ∀ a < cnt, ∀ b < cnt, x a = x b → a = b) :
     Nat.card (closure (g '' {j | j < k})) = cnt :=
-  card_of_mem_iff (mem_closure_iff_of_left_record h0 hx0 htree hcl) hinj
+  card_of_tab (mem_closure_iff_of_left_record h0 hx0 htree hcl) hinj
 
 theorem card_closure_of_right_record (h0 : 0 < cnt) (hx0 : x 0 = 1)
     (htree : ∀ i, 0 < i → i < cnt → ∃ p < i, ∃ j < k, x i = x p * g j)
     (hcl : ∀ i < cnt, ∀ j < k, ∃ q < cnt, x q = x i * g j)
     (hinj : ∀ a < cnt, ∀ b < cnt, x a = x b → a = b) :
     Nat.card (closure (g '' {j | j < k})) = cnt :=
-  card_of_mem_iff (mem_closure_iff_of_right_record h0 hx0 htree hcl) hinj
+  card_of_tab (mem_closure_iff_of_right_record h0 hx0 htree hcl) hinj
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MulH
   CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
-
-theorem perm_eq_of_rep {n : ℕ} {P : Table} {σ τ : Equiv.Perm (Fin n)} (hσ : Rep n P σ)
-    (hτ : Rep n P τ) : σ = τ := by
-  ext ⟨i, hi⟩
-  have h1 := hσ i hi
-  rw [hτ i hi, idx_of_lt σ hi, idx_of_lt τ hi] at h1
-  exact h1.symm
 
 theorem eq_of_rep_eq {n w p q : ℕ} {σ : Equiv.Perm (Fin n)}
     (hp : canonK n w (mask w) (n * w) p = true) (hq : canonK n w (mask w) (n * w) q = true)
@@ -183,7 +164,7 @@ theorem penumLeft_closure {n w k cnt cap : ℕ} {G GI T PL POS SRT SRI : ℕ →
   simp only [CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hh
   obtain ⟨hc0, -, hT0, -⟩ := hh
   have hT0' : T 0 = pidn n w := Nat.eq_of_beq_eq_true hT0
-  have sp := fun i (hi : i < cnt) => penumPt_specH (hp i hi)
+  have sp := fun i (hi : i < cnt) => PEnum.penumPt_spec (hp i hi)
   have hid : Rep n (tabT (unpack n w (pidn n w))) (1 : Equiv.Perm (Fin n)) := by
     rw [← CFSG.KC.BfsPin.idA_eq hn, ← idT_tabT]
     exact Rep.idT hn32
@@ -205,21 +186,21 @@ theorem penumLeft_closure {n w k cnt cap : ℕ} {G GI T PL POS SRT SRI : ℕ →
     intro i hi
     simp only [x, dite_eq_left hi]
     exact (hex i hi).choose_spec
-  have hx0 : x 0 = 1 := perm_eq_of_rep (hx 0 hc0) (by rw [hT0']; exact hid)
+  have hx0 : x 0 = 1 := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hx 0 hc0) (by rw [hT0']; exact hid)
   have htree : ∀ i, 0 < i → i < cnt → ∃ p < i, ∃ j < k, x i = g j * x p := by
     intro i hpos hi
     obtain ⟨h1, h2, h3, -⟩ := (sp i hi).2.1 (by omega)
-    refine ⟨_, h1, _, h2, perm_eq_of_rep (hx i hi) ?_⟩
+    refine ⟨_, h1, _, h2, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hx i hi) ?_⟩
     rw [h3]
     exact hstep _ (by omega) _ h2 _ (hx _ (by omega))
   have hcl : ∀ i < cnt, ∀ j < k, ∃ q < cnt, x q = g j * x i := by
     intro i hi j hj
     obtain ⟨h1, h2, -⟩ := (sp i hi).2.2.1 j hj
-    refine ⟨_, h1, perm_eq_of_rep (hx _ h1) ?_⟩
+    refine ⟨_, h1, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hx _ h1) ?_⟩
     rw [h2]
     exact hstep i hi j hj _ (hx i hi)
   have hinjT : ∀ a < cnt, ∀ b < cnt, T a = T b → a = b :=
-    inj_of_sortH (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2.2
+    inj_of_sort (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2.2
   have hinj : ∀ a < cnt, ∀ b < cnt, x a = x b → a = b := by
     intro a ha b hb e
     refine hinjT a ha b hb (eq_of_rep_eq (sp a ha).1 (sp b hb).1 (hx a ha) ?_)

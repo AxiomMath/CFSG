@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGOrthKStructEquivAux
 public import CFSG.LocalAnalysis.StandardType.GGOrthKStructInduces
 public import CFSG.LocalAnalysis.StandardType.GGHalfTorusFrame
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermGen
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

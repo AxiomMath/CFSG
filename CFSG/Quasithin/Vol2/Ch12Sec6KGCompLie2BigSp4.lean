@@ -249,7 +249,7 @@ theorem invAt_sp4 [Finite F] [CharP F 2] {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf
   MulEquiv.ofBijective (proj 2 F)
     ⟨by
       rw [← MonoidHom.ker_eq_bot_iff, CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.ker_proj]
-      exact CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot 2,
+      exact SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot 2,
       CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.proj_surjective⟩
 
 end Sp4
@@ -295,6 +295,6 @@ theorem false_of_autConf_psp4 {M : Type} [Group M] {f : ℕ} (hf : 3 ≤ f)
     have h1 := card_of_isPSL34 h34
     rw [← Nat.card_congr e.toEquiv, hcard] at h1
     exact ordBC_two_ne h8 h1
-  exact not_autConf_of_at isSylowTwoOf_projUnipotent_two (n4At_sp4 hF4) h34 hCB hInv (h.map e)
+  exact not_autConf_of_at ASVolI.burnsideAut_c5Sp4_isSylow (n4At_sp4 hF4) h34 hCB hInv (h.map e)
 
 end CFSG.Quasithin.H13.S126C

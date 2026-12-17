@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch6Sec2Lem4Six
 public import CFSG.Quasithin.Vol2.Ch11SecD556A
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7QF
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7W8
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -39,7 +42,7 @@ theorem res627QL24_of
     rw [h0, Subgroup.card_bot] at hU4
     omega
   have hVab := h.toHyp611.isElemAbelian
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hVab
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hVab
   have hU2 : IsPGroup 2 U := hV2.to_le inf_le_left
   have hV16 : Nat.card V = 16 := by
     rw [h.natural.card_eq]
@@ -62,7 +65,7 @@ theorem res627QL24_of
     a31.trans ((oTwoUpper_le _).trans inf_le_right)
   have hDNV : D ≤ Subgroup.normalizer (V : Set G) := hDL.trans h.toHyp611.L_le_normalizer
   have hDNH : D ≤ Subgroup.normalizer (H : Set G) := fun d hd =>
-    mem_normalizer_centralizer_ch62 (hDNU hd)
+    mem_normalizer_centralizer_of_mem_normalizer (hDNU hd)
   have hDNUH : D ≤ Subgroup.normalizer (UH : Set G) := fun d hd =>
     mem_normalizer_conjClosure_ch62 (hDNV hd) (hDNH hd)
   have hD3 : ∀ d ∈ D, d ^ 3 = 1 := by
@@ -97,8 +100,8 @@ theorem res627QL24_of
   have hO2X : pCoreOf 2 X = ⊥ := pCoreOf_range_actQuot_eq_bot hO2t
   set As := (A.subgroupOf H).map ρ with hAs
   have hAab : IsElemAbelian 2 A := a16 ▸ isElemAbelian_conjSubgroup627 hVab g
-  have hA16 : Nat.card A = 16 := by rw [a16, card_conjSubgroup, hV16]
-  have hUH2 : IsPGroup 2 UH := B2F.isPGroup_of_isElemAbelian a9
+  have hA16 : Nat.card A = 16 := by rw [a16, S153E.card_conjSubgroup153, hV16]
+  have hUH2 : IsPGroup 2 UH := G92.isPGroup_two_of_elem a9
   have hsq : ∀ q : Q, q ^ 2 = 1 := by
     intro q
     induction q using QuotientGroup.induction_on with
@@ -142,7 +145,7 @@ theorem res627QL24_of
   have hb53 := b53Hyp_ffJ627 ρ hSQH hYX hO2Y
   have hJne : ffJ (cenOdd627 X) ≠ ⊥ := by
     intro h0
-    have h1 := B6.le_ffJ hoffY
+    have h1 := B19.le_ffJ hoffY
     rw [h0] at h1
     exact hoffY.2.1 (le_bot_iff.mp h1)
   have h1 := b56Case1_cenOdd627 hoffY hAs4 huniq (hB56 Q hsq _ hJne hb53)
@@ -230,7 +233,7 @@ theorem res627QL24_of
   have hAK : A ≤ K := fun a ha => (hmemK a (a20 ha)).mpr (hAL ⟨⟨a, a20 ha⟩, ha, rfl⟩)
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := by
     intro x hx
-    refine mem_normalizer_of_conj_mem627 fun k hk => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun k hk => ?_
     have hkH := hKH hk
     have hxk : x * k * x⁻¹ ∈ H := H.mul_mem (H.mul_mem hx hkH) (H.inv_mem hx)
     rw [hmemK _ hxk]
@@ -241,7 +244,7 @@ theorem res627QL24_of
     exact (Subgroup.mem_normalizer_iff.mp (hNLsH x hx) _).mp ((hmemK k hkH).mp hk)
   have hDK : D ≤ Subgroup.normalizer (K : Set G) := by
     intro d' hd'
-    refine mem_normalizer_of_conj_mem627 fun k hk => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun k hk => ?_
     have hkH := hKH hk
     have hdk : d' * k * d'⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (hDNH hd') k).mp hkH
     rw [hmemK _ hdk, ← hconjρ d' _ k hkH hdk]
@@ -336,7 +339,7 @@ theorem res627QL24_of
         have h3 : 2 ∣ ((R.subgroupOf H) ⊔ ρ.ker).index := e ▸ h2
         exact h3.trans (Subgroup.index_dvd_of_le le_sup_left)
     have hSsyl : IsSylowTwoOf (Rs ⊓ Ls) Ls :=
-      RankOneRecog.isSylowTwoOf_inf_of_subnormal hRsyl hLsX (SBc3.isSubnormal_subgroupOf hsnL)
+      RankOneRecog.isSylowTwoOf_inf_of_subnormal hRsyl hLsX (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hsnL)
     refine false_of_centralize627 hHUH hHU hHDUH hHDU hKH hAK a34 fun d' hd' => ?_
     show (∀ q ∈ commV ((K.subgroupOf H).map ρ), ρ' ⟨d', (le_sup_right : D ≤ HD) hd'⟩ q = q) ∧
       ∀ x ∈ (K.subgroupOf H).map ρ, ρ' ⟨d', (le_sup_right : D ≤ HD) hd'⟩ * x =
@@ -344,7 +347,7 @@ theorem res627QL24_of
     rw [hKs]
     set δ := ρ' ⟨d', (le_sup_right : D ≤ HD) hd'⟩ with hδ
     have hδR : δ ∈ Subgroup.normalizer (Rs : Set (MulAut Q)) := by
-      refine mem_normalizer_of_conj_mem627 (S := Rs) ?_
+      refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (H := Rs) ?_
       rintro _ ⟨⟨r₀, hr₀H⟩, hr₀R, rfl⟩
       have hr₀R' : r₀ ∈ R := hr₀R
       have hdr : d' * r₀ * d'⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp (hDR d' hd') r₀).mp hr₀R'

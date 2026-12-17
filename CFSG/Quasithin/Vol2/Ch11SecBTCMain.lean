@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBTCSteps2
 public import CFSG.Quasithin.Vol2.Ch11SecBDerived35
 public import CFSG.Quasithin.Vol2.Ch11SecBTCIso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -52,10 +55,10 @@ theorem derivedTwoComponents_of (hSL2 : ∀ (k : ℕ) (F : Type) [Field F] [Fini
   have hOK : pCoreOf 2 K ≤ kerIn X H := hJ ▸
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_subnormal 2
       (subnormal_of_mem_cComp hKc)
-  have hKJ : K ⊓ kerIn X H ≤ pCoreOf 2 K := hJ ▸ inf_pCoreOf_le_pCoreOf hKH
+  have hKJ : K ⊓ kerIn X H ≤ pCoreOf 2 K := hJ ▸ U3.inf_pCoreOf_le_pCoreOf_of_le hKH
   obtain ⟨ε⟩ := nonempty_mulEquiv_star hKH hOK hKJ e
   obtain ⟨hZ0, hdvd0⟩ := hSL2 k F hFc hk2
-  have hZ := center_eq_bot_of_mulEquiv ε hZ0
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv ε hZ0
   obtain ⟨S, hS, hMK⟩ := hBor
   have hS' : IsSylowTwoOf (S.subgroupOf (E2.star X H K)) ⊤ := by
     refine ⟨le_top, hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm, ?_⟩
@@ -92,9 +95,9 @@ theorem derivedTwoComponents_of (hSL2 : ∀ (k : ℕ) (F : Type) [Field F] [Fini
   have htH : t ∈ H := hTH htT
   have hK'c : cjSub t K ∈ cComp H := by
     have := cComp_map_mulEquiv (MulAut.conj t) hKc
-    rwa [map_conj_eq_self_of_mem_normalizer (Subgroup.le_normalizer htH)] at this
+    rwa [map_conj_eq_self (Subgroup.le_normalizer htH)] at this
   have hne : E2.star X H (cjSub t K) ≠ E2.star X H K := fun h =>
-    htK (mem_normalizer_of_map_conj_eq (eq_of_star_eq hXH hJs hK'c hKc h))
+    htK (mem_normalizer_of_map_conj_eq_self (eq_of_star_eq hXH hJs hK'c hKc h))
   have hcomm : ⁅E2.star X H (cjSub t K), E2.star X H K⁆ = ⊥ :=
     (CFSG.LocalCores.distinct_components_commute (isComponent_star hXH hJs hRJ hK'c)
       (isComponent_star hXH hJs hRJ hKc)).resolve_left hne
@@ -104,7 +107,7 @@ theorem derivedTwoComponents_of (hSL2 : ∀ (k : ℕ) (F : Type) [Field F] [Fini
     refine mem_star_of_mem_sup hXH (le_of_mem_cComp hK'c) ?_ hdtH
     have : t * d * t⁻¹ ∈ (K ⊔ kerIn X H).map (MulAut.conj t).toMonoidHom := ⟨d, hdKJ, rfl⟩
     rwa [Subgroup.map_sup,
-      map_conj_eq_self_of_mem_normalizer (le_normalizer_kerIn X H htH)] at this
+      map_conj_eq_self (le_normalizer_kerIn X H htH)] at this
   have hdt2 : π ⟨t * d * t⁻¹, hdtH⟩ ∈ E2.star X H K :=
     mem_star_of_mem_sup hXH hKH (Subgroup.zpowers_le.mpr hdKJ hmem) hdtH
   have h1 := eq_one_of_mem_of_commutator_eq_bot hZ hcomm hdt2 hdt1

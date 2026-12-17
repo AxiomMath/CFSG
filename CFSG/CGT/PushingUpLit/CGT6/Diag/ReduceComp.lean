@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Amb
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -64,26 +65,6 @@ section Layer
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem exists_component_noncomm {Y : Subgroup X} (hYq : IsQuasisimple Y) (hYL : Y ≤ layer X) :
-    ∃ K : Subgroup X, IsComponent K ∧ ⁅Y, K⁆ ≠ ⊥ := by
-  by_contra h
-  push Not at h
-  have hle : layer X ≤ Subgroup.centralizer (Y : Set X) := by
-    refine sSup_le fun K hK => ?_
-    have := h K hK
-    rw [Subgroup.commutator_comm] at this
-    exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp this
-  have hYC : Y ≤ Subgroup.centralizer (Y : Set X) := hYL.trans hle
-  obtain ⟨-, -, a, b, hab⟩ := hYq
-  apply hab
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  apply Subtype.ext
-  exact (Subgroup.mem_centralizer_iff.mp (hYC a'.2) b' b'.2).symm
-
-omit [Finite X] in
 theorem le_of_centralizes {Y K K' : Subgroup X} (hYp : Group.IsPerfect Y) (hKK' : ⁅K, K'⁆ = ⊥)
     (hY : Y ≤ K ⊔ K') (hYK' : ⁅Y, K'⁆ = ⊥) : Y ≤ K := by
   have hKK'' : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a := fun a ha b hb =>
@@ -93,7 +74,7 @@ theorem le_of_centralizes {Y K K' : Subgroup X} (hYp : Group.IsPerfect Y) (hKK' 
     hYp hY ?_ ?_ ?_
   · exact inf_le_left.trans le_sup_right
   · intro z hz d hd
-    obtain ⟨a, ha, b, hb, rfl⟩ := (Nine7.mem_sup_iff_of_comm hKK').1 hd
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commutator_eq_bot hKK').1 hd
     have h1 : z * a = a * z := (hKK'' a ha z hz.1).symm
     have h2 : z * b = b * z := (Subgroup.mem_centralizer_iff.mp hz.2 b hb).symm
     calc z * (a * b) = (z * a) * b := by group
@@ -101,7 +82,7 @@ theorem le_of_centralizes {Y K K' : Subgroup X} (hYp : Group.IsPerfect Y) (hKK' 
       _ = a * (b * z) := by rw [h2]
       _ = a * b * z := by group
   · intro y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := (Nine7.mem_sup_iff_of_comm hKK').1 (hY hy)
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commutator_eq_bot hKK').1 (hY hy)
     refine ⟨a, ha, b, ⟨hb, ?_⟩, rfl⟩
     show b ∈ Subgroup.centralizer (K' : Set X)
     rw [Subgroup.mem_centralizer_iff]

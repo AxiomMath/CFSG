@@ -12,6 +12,8 @@ public import CFSG.LinearAlgebra.F3ConnectedPairingScalar
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGlobExc
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGlobOrthIndex
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGlobOrthOrbit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 namespace CFSG.StandardType.QTwo
@@ -144,7 +146,7 @@ theorem qTwoGlobLin_slpm {m : ℕ} (hm : 5 ≤ m)
   let : Module.Finite (ZMod 3) U := Module.Finite.of_finite
   let z := LinearEquiv.det (LinearEquiv.neg (ZMod 3) : ↥U ≃ₗ[ZMod 3] ↥U)
   have hz : z = 1 ∨ z = -1 := by
-    rcases CFSG.LinearAlgebra.zmod_three_eq_one_or_neg_one
+    rcases omm_sign_eq
       (z : ZMod 3) (Units.ne_zero z) with h | h
     · exact Or.inl (Units.ext h)
     · exact Or.inr (Units.ext h)

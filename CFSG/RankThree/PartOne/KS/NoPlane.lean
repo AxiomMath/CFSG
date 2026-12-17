@@ -43,7 +43,7 @@ theorem four_lt_of_prime_of_three_lt {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : 4 
     norm_num at hp
 
 theorem noPlaneAut_M11 : NoPlaneAut (Carrier .M11) :=
-  noPlaneAut_of_outer_le (N := 7920) (k := 2) CFSG.Sporadic.Schreier.m11_card
+  noPlaneAut_of_outer_le (N := 7920) (k := 2) CFSG.Sporadic.Mathieu.card_M11
     CFSG.Sporadic.Schreier.at_m11_schreier.1 fun p hp hp3 =>
       ⟨by omega, by
         have := not_sq_dvd_two_pow_three_pow_mul (a := 4) (b := 2) (m := 55) (B := 7) hp hp3
@@ -52,7 +52,7 @@ theorem noPlaneAut_M11 : NoPlaneAut (Carrier .M11) :=
         exact this⟩
 
 theorem noPlaneAut_M12 : NoPlaneAut (Carrier .M12) :=
-  noPlaneAut_of_outer_le (N := 95040) (k := 4) CFSG.Sporadic.Schreier.m12_card
+  noPlaneAut_of_outer_le (N := 95040) (k := 4) CFSG.Sporadic.Mathieu.card_M12
     CFSG.Sporadic.Schreier.at_m12_schreier.1 fun p hp hp3 =>
       ⟨four_lt_of_prime_of_three_lt hp hp3, by
         have := not_sq_dvd_two_pow_three_pow_mul (a := 6) (b := 3) (m := 55) (B := 7) hp hp3
@@ -61,7 +61,7 @@ theorem noPlaneAut_M12 : NoPlaneAut (Carrier .M12) :=
         exact this⟩
 
 theorem noPlaneAut_M22 : NoPlaneAut (Carrier .M22) :=
-  noPlaneAut_of_outer_le (N := 443520) (k := 4) CFSG.Sporadic.Schreier.m22_card
+  noPlaneAut_of_outer_le (N := 443520) (k := 4) CFSG.Sporadic.Mathieu.card_M22
     CFSG.Sporadic.Schreier.at_m22_schreier.1 fun p hp hp3 =>
       ⟨four_lt_of_prime_of_three_lt hp hp3, by
         have := not_sq_dvd_two_pow_three_pow_mul (a := 7) (b := 2) (m := 385) (B := 19) hp hp3
@@ -79,7 +79,7 @@ theorem noPlaneAut_M23 : NoPlaneAut (Carrier .M23) :=
         exact this⟩
 
 theorem noPlaneAut_M24 : NoPlaneAut (Carrier .M24) :=
-  noPlaneAut_of_outer_le (N := 244823040) (k := 4) CFSG.Sporadic.Schreier.m24_card
+  noPlaneAut_of_outer_le (N := 244823040) (k := 4) CFSG.Sporadic.Mathieu.card_M24
     CFSG.Sporadic.Schreier.at_m24_schreier.1 fun p hp hp3 =>
       ⟨four_lt_of_prime_of_three_lt hp hp3, by
         have := not_sq_dvd_two_pow_three_pow_mul (a := 10) (b := 3) (m := 8855) (B := 94) hp hp3

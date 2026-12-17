@@ -2,6 +2,13 @@ module
 
 public import CFSG.Certificates.Kernel.D4QK.TwinSound
 public import CFSG.Certificates.Kernel.S63K.ConjTreeSound
+import CFSG.Init.Data.List.Control
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -93,15 +100,15 @@ theorem matchP_push {c : ℕ} {s : IStateP} (hP : ∀ i < N, P i < 2 ^ 576)
   obtain ⟨hsz, hpts, hpsz, hpairs, hseen⟩ := hs
   refine ⟨by simp [hsz], fun i hi => ?_, by simp; omega, fun i hi => ?_, seen_ins hP hinj hseen hc⟩
   · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · rw [push_lt _ _ (by omega)]
+    · rw [get!_push_lt _ _ (by omega)]
       exact hpts i hi
-    · rw [← hsz, push_size, hsz]
+    · rw [← hsz, get!_push_eq, hsz]
   · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | hi
-    · rw [push_lt _ _ (by omega)]
+    · rw [get!_push_lt _ _ (by omega)]
       exact hpairs i hi
     · have e : i = s.2.2.size := by omega
       subst e
-      rw [push_size, show 1 + s.2.2.size = c by omega]
+      rw [get!_push_eq, show 1 + s.2.2.size = c by omega]
 
 theorem rowP_succ (F : ℕ → ℕ → ℕ) (h k l c : ℕ) :
     bfsRowK F P PAR LAB W ng h (k + 1) l c =
@@ -117,8 +124,8 @@ theorem rowP_succ (F : ℕ → ℕ → ℕ) (h k l c : ℕ) :
         nat_lit 0),
         nIf(bAnd(Nat.beq w c, bAnd(Nat.beq (P c) y, bAnd(Nat.beq (PAR c) h, Nat.beq (LAB c) l))),
           bfsRowK F P PAR LAB W ng h k (Nat.succ l) (Nat.succ c), nat_lit 0))) = _
-  simp only [CFSG.KS.SporSch.M24.MatL.strictN_eq, CFSG.KS.SporSch.M24.MatL.nIf_eq,
-    CFSG.KS.SporSch.M24.MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
+  simp only [KS.QMdlK.strictN_q, nIf_eq,
+    C690.gcBA, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
   rfl
 
 theorem rowP_mono (F : ℕ → ℕ → ℕ) (h : ℕ) :
@@ -149,8 +156,8 @@ theorem runP_succ (F : ℕ → ℕ → ℕ) (cap fuel h c : ℕ) :
       strictN (bfsRowK F P PAR LAB W ng h ng (nat_lit 0) c) fun c' =>
         nIf(Nat.beq c' (nat_lit 0), nat_lit 0,
           bfsRunK F P PAR LAB W ng cap fuel (Nat.succ h) c'), c) = _
-  simp only [CFSG.KS.SporSch.M24.MatL.strictN_eq, CFSG.KS.SporSch.M24.MatL.nIf_eq,
-    CFSG.KS.SporSch.M24.MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
+  simp only [KS.QMdlK.strictN_q, nIf_eq,
+    C690.gcBA, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
 
 theorem runP_mono (F : ℕ → ℕ → ℕ) (cap : ℕ) :
     ∀ fuel h c, bfsRunK F P PAR LAB W ng cap fuel h c ≠ 0 →
@@ -279,10 +286,10 @@ theorem bfsPl_of_K {gs : Array (Array ℕ)} {S : ℕ → ℕ} (hng : gs.size = n
     bfsPl gs = (List.range (N - 1)).map fun i => (PAR (1 + i), LAB (1 + i)) := by
   have hb := h
   unfold gtPinK at hb
-  rw [bAnd_eq', Bool.and_eq_true] at hb
+  rw [C690.gcBA, Bool.and_eq_true] at hb
   have hk := hb.1
   unfold bfsK at hk
-  simp only [bAnd_eq', Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hk
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hk
   obtain ⟨hN, hP0, -, -, hd, hr⟩ := hk
   obtain ⟨hP, hinj⟩ := bfsDistK_sound hd
   have hroot : oneR = unpackR 24 (P 0) := by rw [hP0, idM_eq, oneR_eq]
@@ -290,7 +297,7 @@ theorem bfsPl_of_K {gs : Array (Array ℕ)} {S : ℕ → ℕ} (hng : gs.size = n
   have hm := runP_replay (W := W) hng hg hN hP hinj (N + 1) 0 1 _ (by omega) hs
     (fun i h0 hi => absurd hi (by omega)) hr
   rw [bfsPl_eq_run]
-  have e := eq_ofFn (toIP (runP gs (withHP (((∅ : Std.HashMap (Array ℕ) Unit).insert oneR ()),
+  have e := ctr_eq_ofFn (toIP (runP gs (withHP (((∅ : Std.HashMap (Array ℕ) Unit).insert oneR ()),
     #[oneR], #[]) 0))).2.2 (fun i => (PAR (1 + i), LAB (1 + i))) (N - 1) (by have := hm.psize; omega)
     (fun i hi => hm.pairs i (by omega))
   change (toIP _).2.2.toList = _

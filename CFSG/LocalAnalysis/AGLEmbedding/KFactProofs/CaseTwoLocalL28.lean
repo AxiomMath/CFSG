@@ -34,7 +34,7 @@ theorem exists_conj_of_card_nine {P : Type*} [Group P] [Finite P] (hP : Nat.card
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h3 : 3 ^ (Nat.card P).factorization 3 = 9 := by
     rw [hP, show (504 : ℕ) = 3 ^ 2 * 56 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rfl
@@ -57,7 +57,7 @@ theorem card_sylow_three {K : Type} [Group K] [Finite K] (ε₀ : K ≃* G8) (T 
   have hK : Nat.card K = 504 := by rw [Nat.card_congr ε₀.toEquiv, card_G8]
   have hf : Nat.factorization (Nat.card K) 3 = 2 := by
     rw [hK, show (504 : ℕ) = 3 ^ 2 * 56 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [Sylow.card_eq_multiplicity, hf]
@@ -106,3 +106,41 @@ theorem kFactCaseTwoLocalL28 : KFactCaseTwoLocalL28 := by
     exact (hdata T).isSolvable_normalizer
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenNineOneThree
+open CFSG.AGLEmbedding
+open CFSG.AGLEmbedding.KFactProofs.L28Local
+open CFSG.Quasithin.F6.L28Res
+
+public theorem exists_orderOf_nine {K : Type} [Group K] [Finite K] (ε₀ : K ≃* G8) (S : Sylow 3 K) :
+    ∃ s ∈ (S : Subgroup K), orderOf s = 9 := by
+  have hE : Nat.card ((S : Subgroup K).map ε₀.toMonoidHom) = 9 := by
+    rw [← card_sylow_three ε₀ S]
+    exact (Nat.card_congr (ε₀.subgroupMap (S : Subgroup K)).toEquiv).symm
+  obtain ⟨g, hg⟩ := exists_conj_of_card_nine card_G8 hE card_T0
+  have hy : g⁻¹ * g9 * g ∈ (S : Subgroup K).map ε₀.toMonoidHom := by
+    rw [hg, show g * (g⁻¹ * g9 * g) * g⁻¹ = g9 by group]
+    exact Subgroup.mem_zpowers g9
+  obtain ⟨s, hs, hse⟩ := hy
+  refine ⟨s, hs, ?_⟩
+  have h1 : orderOf s = orderOf (ε₀ s) := (orderOf_injective ε₀.toMonoidHom ε₀.injective s).symm
+  have h2 : orderOf (g⁻¹ * g9 * g) = orderOf g9 := by
+    have := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective g9
+    simpa [MulAut.conj_apply] using this
+  rw [h1, show ε₀ s = g⁻¹ * g9 * g from hse, h2, orderOf_g9]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TenNineOneThree
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenNineOneThree
+open CFSG.AGLEmbedding
+open CFSG.AGLEmbedding.KFactProofs.L28Local
+open CFSG.Quasithin.F6.L28Res
+
+public theorem exists_orderOf_nine_of_isCaseTwoGroup {K : Type} [Group K] [Finite K]
+    (hK : IsCaseTwoGroup 3 K) (S : Sylow 3 K) : ∃ s ∈ (S : Subgroup K), orderOf s = 9 := by
+  obtain ⟨ε₀⟩ := nonempty_equiv_G8 hK
+  exact exists_orderOf_nine ε₀ S
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TenNineOneThree

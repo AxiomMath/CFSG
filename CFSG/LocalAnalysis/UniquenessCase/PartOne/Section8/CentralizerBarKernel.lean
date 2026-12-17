@@ -28,7 +28,7 @@ theorem inf_centralizerBar_le_pCore_of_center_bar2
     intro q
     obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective _ q
     have hcommL : ⁅(⟨z, hzL⟩ : ↥L), l⁆ ∈ CFSG.pCore 2 ↥L := by
-      rw [← CFSG.mem_openPCoreOf_iff]
+      rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
       exact hzcomm (l : G) l.2
     have hcomm : ⁅π (⟨z, hzL⟩ : ↥L), π l⁆ = 1 := by
       rw [← map_commutatorElement]
@@ -36,6 +36,6 @@ theorem inf_centralizerBar_le_pCore_of_center_bar2
     exact (commutatorElement_eq_one_iff_mul_comm.mp hcomm).symm
   rw [hZ, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff] at hcen
-  exact (CFSG.mem_openPCoreOf_iff (⟨z, hzL⟩ : ↥L)).mpr hcen
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨z, hzL⟩ : ↥L)).mpr hcen
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

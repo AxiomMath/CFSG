@@ -8,10 +8,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecF
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique Equiv
 
-theorem a0_orderOf : orderOf CFSG.QuasithinUnique.A5.Delta5.a0 = 5 :=
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  orderOf_eq_prime (by decide) (by decide)
-
 theorem cThree_orderOf : orderOf SecE.cThree = 3 :=
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   orderOf_eq_prime (by decide) (by decide)
@@ -80,7 +76,7 @@ theorem exists_orderOf_eq_three_conjugate (h113 : ASInputs.AS_C_1_13)
   have hLC : L ≤ Subgroup.centralizer (CFSG.conjugate L t : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
   have hzt : t⁻¹ * z₀ * t ∈ CFSG.conjugate L t := by
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hz₀L
   refine ⟨t⁻¹ * z₀ * t, hzt, ?_, ?_, ?_⟩
   · rw [← hz₀o]

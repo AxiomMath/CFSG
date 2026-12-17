@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectIU3EvenTools
 import CFSG.RankThree.PartTwo.Sec19.Census194.RankOne
 import CFSG.Open.PGLModelStated
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -38,7 +40,7 @@ theorem inspect189U3Even : Inspect189U3Even := by
   have hJx : ∀ c : X, (c : Y) * x * (c : Y)⁻¹ ∈ Subgroup.zpowers x →
       (c : Y)⁻¹ * x * c ∈ Subgroup.zpowers x → c ∈ J.subgroupOf X := fun c h1 h2 =>
     Subgroup.mem_subgroupOf.2
-      (Subgroup.mem_sup_right ⟨c.2, mem_normalizer_zpowers_of_conj_mem189 h1 h2⟩)
+      (Subgroup.mem_sup_right ⟨c.2, mem_normalizer_zpowers_of_conj h1 h2⟩)
   have hJc : ∀ c : X, c * y = y * c → c ∈ J.subgroupOf X := fun c hc => by
     have hc' : (c : Y) * x = x * c := congrArg Subtype.val hc
     refine hJx c ?_ ?_

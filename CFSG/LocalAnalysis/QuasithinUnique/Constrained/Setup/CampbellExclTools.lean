@@ -20,7 +20,7 @@ theorem cj_thompsonJ_eq [Finite G] {D : Subgroup G} {a : G} (hD : cj D a = D) :
     have h1 : IsMaxElemAbelian D (cj A a) := by
       have := isMaxElemAbelian_cj a hA
       rwa [hD] at this
-    have h2 : cj A a ≤ thompsonJ D := maxElem_le_thompsonJ h1
+    have h2 : cj A a ≤ thompsonJ D := B6.le_thompsonJ h1
     rw [mem_cj]
     have : a⁻¹ * x * a⁻¹⁻¹ ∈ cj A a := by
       rw [mem_cj]; simpa [mul_assoc] using hx
@@ -96,10 +96,10 @@ theorem Hone_le_of_mem_not_Mnorm {J : Subgroup G} (hTJ : thompsonJ (S : Subgroup
   have hne : ℓ ≠ ρ d • ℓ := fun e => hdM ((mem_Mnorm_iff hℓ).mpr e.symm)
   refine Hone_le_of_sup_core_eq_top hTJ (h.sup_core_eq_top hne ?_ ?_)
   · rw [← hℓ, ← hmapA]
-    exact Subgroup.map_mono fun a ha => hTJ (maxElem_le_thompsonJ hA ha)
+    exact Subgroup.map_mono fun a ha => hTJ (B6.le_thompsonJ hA ha)
   · rw [rootGrp_smul_eq_map, ← hℓ, ← hmapA]
     rintro _ ⟨u, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨d * a * d⁻¹, J.mul_mem (J.mul_mem hdJ (hTJ (maxElem_le_thompsonJ hA ha)))
+    exact ⟨d * a * d⁻¹, J.mul_mem (J.mul_mem hdJ (hTJ (B6.le_thompsonJ hA ha)))
       (J.inv_mem hdJ), by simp [map_mul, map_inv]⟩
 
 open scoped commutatorElement in

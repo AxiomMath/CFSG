@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.OrderReductions.FixedPairSylow
 public import CFSG.Assembly.OrderReductions.PrimePart
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

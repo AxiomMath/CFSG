@@ -16,10 +16,6 @@ open CFSG.StandardType CFSG.Open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Che
 
 section TwShort
 
-private theorem ggRhoRho (γ : Fin (Tag.rank .E6) → ℤ) : rho (rho γ) = γ := by
-  ext j
-  fin_cases j <;> rfl
-
 private theorem ggHeightRho (γ : Fin (Tag.rank .E6) → ℤ) : height (rho γ) = height γ := by
   rw [height, height, rho, permLattice]
   exact Equiv.sum_comp rhoPerm.symm γ
@@ -176,7 +172,7 @@ private theorem ggPhiPinnedX_rho
     ggPhi .twistedE6 f (pinnedX (langTag .twistedE6) GGL (rho a) d) =
       pinnedX (langTag .twistedE6) GGL a (d ^ 2 ^ f) := by
   rw [ggPhi_pinnedX_twistedE6 f (γ := rho a) (isRoot_rho ha), ggPermLatticeRho (rho a),
-    ggRhoRho]
+    TwistedE6.rho_rho]
 
 private theorem ggFrobPair
     (f : ℕ) {a : Fin (Tag.rank .E6) → ℤ} (ha : IsRoot .E6 a)
@@ -265,7 +261,7 @@ theorem ggTwDescent_short
   · exact Subgroup.mul_mem_sup (e6Data_valid.xm_mem_rootGroup (GaloisField 2 (2 * f)) a c)
       (e6Data_valid.xm_mem_rootGroup (GaloisField 2 (2 * f)) (rho a) (frobQ 2 f c))
   · rw [map_mul, ggTwSigma_xm f ha c, ggTwSigma_xm f (isRoot_rho ha) (frobQ 2 f c),
-      ggRhoRho, frobQ_frobQ 2 f hf]
+      TwistedE6.rho_rho, frobQ_frobQ 2 f hf]
     exact hcxm.eq.symm
   · rw [map_mul, ggTwPsi_xm f ha c, ggTwPsi_xm f (isRoot_rho ha) (frobQ 2 f c)]
     exact hcy

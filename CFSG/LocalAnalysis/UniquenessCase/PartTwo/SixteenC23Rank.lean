@@ -12,13 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem c23_pRank_top_le_two {H : Type} [Group H] [Finite H] {p : ℕ} (_hp : p.Prime)
-    (h : ¬ p ^ 3 ∣ Nat.card H) : CFSG.Open.pRank p (⊤ : Subgroup H) ≤ 2 := by
-  refine csSup_le ⟨0, ⊥, le_top, CFSG.Open.isElemAbelian_bot p, by simp⟩ ?_
-  rintro k ⟨E, -, -, hE⟩
-  by_contra hk
-  exact h ((pow_dvd_pow p (by omega : 3 ≤ k)).trans (hE ▸ Subgroup.card_subgroup_dvd_card E))
-
 theorem c23_evenRank_eq_three (D : Data G) (hx : DataExt D) (h115 : F11.R115 D) (h127 : R127 D)
     (h1217 : R1217 D) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hS : Sect16 D V₀ V L hV)
@@ -36,7 +29,7 @@ theorem c23_evenRank_eq_three (D : Data G) (hx : DataExt D) (h115 : F11.R115 D) 
   obtain ⟨e, -⟩ := s15_Three_barImage_equiv (D := D) (V₀ := V₀) (V := V) hV hMs
   have hcard : Nat.card (F11.MBar11 D.M V₀ V) = Nat.card (Mbar D.M V₀ V hV) :=
     Nat.card_congr e.toEquiv
-  have h2 := c23_pRank_top_le_two (H := F11.MBar11 D.M V₀ V) hp (by rw [hcard]; exact hnd)
+  have h2 := RankThree.PartTwo.Census.pRank_le_two_of_not_dvd (H := F11.MBar11 D.M V₀ V) hp (by rw [hcard]; exact hnd)
   have h3 := hx.three_le p hpσ
   refine le_antisymm ?_ D.standing.rank
   by_contra h

@@ -82,8 +82,8 @@ theorem D₃_conj_X₄_mem_Y (_h : d.Hyp) {u a : G} (hu : u ∈ d.D₃) (ha : a 
 
 theorem R_le_cenMod (h : d.Hyp) : d.R ≤ cenMod d.Y d.X₄ := by
   refine sup_le (fun s hs => ⟨h.S_le_normalizer_Y hs, fun a ha => ?_⟩)
-    (zpowers_le.2 ⟨h.R_le_normalizer_Y (mem_sup_right (mem_zpowers _)), fun a ha => ?_⟩)
-  · exact h.F_le_Y (S_comm_mod_F hs (mem_sup_left ha))
+    (zpowers_le.2 ⟨h.R_le_normalizer_Y (Subgroup.mem_sup_right (mem_zpowers _)), fun a ha => ?_⟩)
+  · exact h.F_le_Y (S_comm_mod_F hs (Subgroup.mem_sup_left ha))
   · have hat : a * d.t = d.t * a := h.t_comm_of_mem_L (d.pull_le_L _ ha)
     have e : d.t * a * d.t⁻¹ * a⁻¹ = 1 := by
       rw [← hat]

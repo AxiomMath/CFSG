@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F9Sixteen
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -271,7 +272,7 @@ theorem ρ_eq_one_of_normal_pgroup [Finite W] (h : IsChiefPair X N₀ N₁) (hh 
       _ = s.ρ x w := by rw [hw _ hp']
   have hFne : F ≠ ⊥ := by
     intro hF
-    obtain ⟨g, hgN₁, hgN₀⟩ := _root_.IsConcreteLE.exists_of_lt h.lt
+    obtain ⟨g, hgN₁, hgN₀⟩ := _root_.exists_mem_notMem_of_lt h.lt
     have hW : Nontrivial W := ⟨⟨s.cl ⟨g, hgN₁⟩, 0, fun h0 => hgN₀ ((cl_eq_zero_iff s ⟨g, hgN₁⟩).mp h0)⟩⟩
     let : MulAction ↥P W := MulAction.compHom W (s.ρ.comp (Subgroup.inclusion hPX))
     have hmod := hP.card_modEq_card_fixedPoints (α := W)
@@ -302,10 +303,6 @@ theorem ρ_eq_one_of_normal_pgroup [Finite W] (h : IsChiefPair X N₀ N₁) (hh 
     refine LinearEquiv.ext fun w => ?_
     have hw : w ∈ F := by rw [hF]; trivial
     exact hw p hp
-
-private theorem relIndex_ne_zero' (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  unfold Subgroup.relIndex
-  exact Subgroup.index_ne_zero_of_finite
 
 theorem finrank_range_le_mIdx [Finite W] (hh : SecHyp X N₀ N₁) (s : SecRep X N₀ N₁ W)
     {A Z₀ : Subgroup G} (hA : IsPGroup 2 ↥A) (hN₁A : N₁ ≤ A) (hZ₀ : Z₀ ≤ N₀) (c : ↥X) :
@@ -349,11 +346,11 @@ theorem finrank_range_le_mIdx [Finite W] (hh : SecHyp X N₀ N₁) (s : SecRep X
     rfl
   have hidx : ψ.ker.index ≤ (C.subgroupOf N₁).index := by
     refine Nat.le_of_dvd ?_ (Subgroup.index_dvd_of_le hker)
-    exact Nat.pos_of_ne_zero (relIndex_ne_zero' C N₁)
+    exact Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero C N₁)
   have h1 : ψ.ker.index = 2 ^ Module.finrank (ZMod 2) (LinearMap.range f) := by
     rw [Subgroup.index_ker, hcard]
   have h2 : (C.subgroupOf N₁).index ≤ C.relIndex A := by
-    have := Subgroup.relIndex_le_of_le_right hN₁A (relIndex_ne_zero' C A)
+    have := Subgroup.relIndex_le_of_le_right hN₁A (Stroth.s1_relIndex_ne_zero C A)
     exact this
   have h3 : C.relIndex A = 2 ^ mIdx A C := HypF98.relIndex_eq_two_pow_mIdx hA
   rw [h1] at hidx

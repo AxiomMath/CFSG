@@ -55,7 +55,7 @@ theorem not_sixteen_dvd_card_centralizer (σ : Perm (Fin 10)) (h5 : σ ^ 5 = 1) 
     rw [hm, Multiset.sum_replicate, smul_eq_mul]
   have hle : σ.cycleType.sum ≤ 10 := by
     rw [Equiv.Perm.sum_cycleType]
-    simpa using Finset.card_le_univ σ.support
+    simpa using Finset.card_le_univ σ.supportFinset
   have hm01 : m = 0 ∨ m = 1 := by omega
   rw [Equiv.Perm.nat_card_centralizer]
   rcases hm01 with rfl | rfl

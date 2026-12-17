@@ -91,7 +91,7 @@ theorem card_le_add_of_forall [Finite G] {K T C : Subgroup G}
 
 theorem nonempty_of_closure_eq {S : Set G} {Z : Subgroup G} (h : closure S = Z)
     (hZ : Nat.card Z ≠ 1) : S.Nonempty := by
-  rw [Set.nonempty_iff_ne_empty]
+  rw [← Set.ne_empty_iff_nonempty]
   rintro rfl
   rw [Subgroup.closure_empty] at h
   rw [← h, card_bot] at hZ

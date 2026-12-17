@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.SmithTypeE.E8.E23aStd
 public import CFSG.GF2Type.SmithTypeE.E8.IdentLift
 public import CFSG.LargeExtraspecial.S14SMHLevi
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.GF2Type.SmithTypeE.E8.ModFacts
 
 public section
 
@@ -30,24 +32,9 @@ variable {G : Type} [Group G] [Finite G]
     (∀ c ∈ cent2 t u ⊓ S.M, ∀ p ∈ P, c * p * c⁻¹ ∈ P) → IsPGroup 2 P → P ≤ S.QG)
 
 omit [Finite G] in
-theorem commute_conj_iff_E8 (g a b : G) :
-    Commute (g * a * g⁻¹) (g * b * g⁻¹) ↔ Commute a b := by
-  constructor
-  · intro h
-    simp only [Commute, SemiconjBy] at h ⊢
-    calc a * b = g⁻¹ * ((g * a * g⁻¹) * (g * b * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * b * g⁻¹) * (g * a * g⁻¹)) * g := by rw [h]
-      _ = b * a := by group
-  · intro h
-    simp only [Commute, SemiconjBy] at h ⊢
-    calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-      _ = g * (b * a) * g⁻¹ := by rw [h]
-      _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
-
-omit [Finite G] in
 theorem conj_mem_cent2_iff_E8 (g : G) {t u x : G} :
     g * x * g⁻¹ ∈ cent2 (g * t * g⁻¹) (g * u * g⁻¹) ↔ x ∈ cent2 t u := by
-  rw [mem_cent2, mem_cent2, commute_conj_iff_E8, commute_conj_iff_E8]
+  rw [mem_cent2, mem_cent2, commute_conj_iff_L6, commute_conj_iff_L6]
 
 omit [Finite G] in
 theorem conj_mem_QG_iff_E8 (S : Setting G) {g : G} (hg : g ∈ S.M) {x : G} :
@@ -87,7 +74,7 @@ theorem E23aConcl.of_conj (S : Setting G) {t u g : G} (hg : g ∈ S.M)
       exact mem_inf.mpr ⟨(conj_mem_QG_iff_E8 S hg).mp hxQ', (conj_mem_cent2_iff_E8 g).mp hxH'⟩
   let e : ↥(S.QG ⊓ cent2 t u) ≃* ↥(S.QG ⊓ cent2 (g * t * g⁻¹) (g * u * g⁻¹)) :=
     (Subgroup.equivMapOfInjective _ f.toMonoidHom f.injective).trans (MulEquiv.subgroupCongr hE)
-  refine ⟨CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv e.symm h1,
+  refine ⟨RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e.symm h1,
     (Nat.card_congr e.toEquiv).trans h2, fun q hq => ?_, fun c hcH hcM hcq => ?_,
     fun P hPH hPn hP2 => ?_⟩
   ·
@@ -313,7 +300,7 @@ theorem mem_QG_of_centralizes_std (h34a : SmithE8E34a) [IsSimpleGroup G] (hw : S
     rw [e] at this
     exact this.symm
   have h1 := eq_one_of_fix_V0 hg hfix
-  exact mem_QG_of_acts hcM hAc fun v => by rw [h1, rep_one_apply]
+  exact mem_QG_of_acts hcM hAc fun v => by rw [h1, F.rep_one_apply]
 
 theorem le_QG_of_normal_std (h34a : SmithE8E34a) (h34b : SmithE8E34b) (hLoc : SmithE8LocalInput)
     [IsSimpleGroup G] (hw : S.width = 28) (hU : LieModel S.Mbar .E7 0 2 1)
@@ -351,7 +338,7 @@ theorem le_QG_of_normal_std (h34a : SmithE8E34a) (h34b : SmithE8E34b) (hLoc : Sm
     have hrD : pinnedElt .E7 γ (1 : ZMod 2) ∈ perpLevi .E7 (ZMod 2) := pinnedElt_mem_perpLevi hγ 1
     obtain ⟨hrt, hru⟩ := (commute_xT_xTn_iff _).mpr hrD
     obtain ⟨y, hyM, -, -, hyt, hyu, hψy⟩ := exists_lift h34a h34b hLoc hw hU h5 ht hu htM huM htQ
-      htu hψt hψu (isRootInvol_pinnedElt hγ.1) hrt hru
+      htu hψt hψu (F.isRootInvol_pinnedElt hγ.1) hrt hru
     have hyH : y ∈ cent2 t u ⊓ S.M := mem_inf.mpr ⟨mem_cent2.mpr ⟨hyt, hyu⟩, hyM⟩
     have hypy : y * p * y⁻¹ ∈ P := hPn y hyH p hpP
     have hypyM : y * p * y⁻¹ ∈ S.M := S.M.mul_mem (S.M.mul_mem hyM hpM) (S.M.inv_mem hyM)

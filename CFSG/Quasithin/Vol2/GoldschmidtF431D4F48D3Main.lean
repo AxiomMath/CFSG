@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4F48D3Holds
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4D3Geom
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4F48Concl
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public noncomputable section
 
@@ -24,7 +25,7 @@ variable
 
 include hD' in
 theorem d3_card_dvd : Nat.card d3Setting.Yb ∣ f48Order3 := by
-  have hc : Nat.card D = 211341312 := card_trialityGroup8
+  have hc : Nat.card D = 211341312 := CertificateChecks.KernelD4.card8078
   have h := card_d3Setting_Yb_dvd hD'
   rw [hc] at h
   exact h

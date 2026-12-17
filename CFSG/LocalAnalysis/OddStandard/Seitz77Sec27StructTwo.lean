@@ -1,21 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27StructBase
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.OddStandard.Seitz77
 
 open Subgroup CFSG CFSG.Blueprint CFSG.LocalCores
-
-theorem lieModel_of_alt {Y : Type} [Group Y]
-    (e : Y ≃* alternatingGroup (Fin 5)) : LieModel Y .PSL 2 2 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
-  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
-    (GaloisField 2 2) (Or.inl (by rw [hK]; norm_num))
-  exact Or.inl ⟨by decide, ⟨Nat.prime_two, by norm_num, by decide⟩, GaloisField 2 2,
-    inferInstance, inferInstance, hK, ⟨e.trans e5.symm⟩⟩
 
 variable {N : Type} [Group N] [Finite N] {X : Subgroup N} {t : N}
 
@@ -63,7 +55,7 @@ theorem le_zpowers_of_centralizer_X (c : Local27 N X t)
       ⟨w.1.2, mem_centralizer_singleton_iff.2 hwt⟩
     have hw1' : (w.1 : N) ≠ 1 := fun h => hw1 (Subtype.ext (Subtype.ext h))
     have hwt' : (w.1 : N) = t := by
-      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self htt (hM hwM) with h | h
+      rcases mem_zpowers_involution htt (hM hwM) with h | h
       · exact absurd h hw1'
       · exact h
     intro g hg
@@ -543,7 +535,7 @@ theorem swap_case (c : Local27 N X t)
       have hu : t * (s : N) * t⁻¹ ∈ S₂ := hs₁ s s.2
       have hE : (s : N) * (t * (s : N) * t⁻¹) ∈ layer N := by
         rw [← hT.sup_eq]
-        exact Subgroup.mul_mem _ (mem_sup_left s.2) (mem_sup_right hu)
+        exact Subgroup.mul_mem _ (Subgroup.mem_sup_left s.2) (Subgroup.mem_sup_right hu)
       refine ⟨mem_centralizer_singleton_iff.2 ?_, hE⟩
       have hcomm : (s : N) * (t * s * t⁻¹) = (t * s * t⁻¹) * s := hT.comm s s.2 _ hu
       have h3 : t * (t * (s : N) * t⁻¹) = s * t := by

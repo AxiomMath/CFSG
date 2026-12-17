@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
 public import CFSG.Quasithin.EmptyFaithful.S152Y22
 public import CFSG.Quasithin.EmptyFaithful.SBc14Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,15 +14,6 @@ namespace CFSG.Quasithin.FixR
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.F7 CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_map_conj {Q : Subgroup G} {g x : G} :
-    x ∈ Q.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ Q := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 theorem frattini_two {C Q : Subgroup G} (hQ : IsSylowTwoOf Q C) {n : G}
     (hn : n ∈ Subgroup.normalizer (C : Set G)) :
@@ -35,24 +29,12 @@ theorem frattini_two {C Q : Subgroup G} (hQ : IsSylowTwoOf Q C) {n : G}
   intro y
   have key : ∀ x : G, n⁻¹ * x * n ∈ Q ↔ c⁻¹ * x * c ∈ Q := fun x => by
     have := SetLike.ext_iff.mp hc x
-    rwa [mem_map_conj, mem_map_conj] at this
+    rwa [mem_conj_map, mem_conj_map] at this
   have h1 := key (n * y * n⁻¹)
   have e1 : n⁻¹ * (n * y * n⁻¹) * n = y := by group
   have e2 : c⁻¹ * (n * y * n⁻¹) * c = (c⁻¹ * n) * y * (c⁻¹ * n)⁻¹ := by group
   rw [e1, e2] at h1
   exact h1
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {W N : Subgroup G} (hWN : W ≤ Subgroup.normalizer (N : Set G)) {x : G}
-    (hx : x ∈ W ⊔ N) : ∃ w ∈ W, ∃ n ∈ N, w * n = x := by
-  have hle : W ⊔ N ≤ Subgroup.normalizer (N : Set G) := sup_le hWN Subgroup.le_normalizer
-  have hNn : (N.subgroupOf (W ⊔ N)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr hle
-  have hx' : (⟨x, hx⟩ : ↥(W ⊔ N)) ∈ W.subgroupOf (W ⊔ N) ⊔ N.subgroupOf (W ⊔ N) := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-    exact Subgroup.mem_top _
-  obtain ⟨w, hw, n, hn, hwn⟩ := Subgroup.mem_sup_of_normal_right.mp hx'
-  exact ⟨w, hw, n, hn, congrArg Subtype.val hwn⟩
 
 section Ker
 
@@ -63,10 +45,6 @@ theorem oTwoUpper_le_kerAct
     (hab : ∀ k ∈ oTwoUpper H, ∀ k' ∈ oTwoUpper H, k * k' * k⁻¹ * k'⁻¹ ∈ pCoreOf 2 (oTwoUpper H)) :
     oTwoUpper H ≤ SBc14.kerAct (oTwoUpper H) (pCoreOf 2 (oTwoUpper H)) := fun k hk =>
   SBc14.mem_kerAct.mpr ⟨le_normalizer_pCoreOf 2 (oTwoUpper H) hk, fun k' hk' => hab k hk k' hk'⟩
-
-theorem pCoreOf_oTwoUpper_le (H : Subgroup G) : pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 H := by
-  rw [S152Y.pCoreOf_eq_inf_of_normalizer (oTwoUpper_le H) (le_normalizer_oTwoUpper H)]
-  exact inf_le_right
 
 theorem inf_kerAct_le_pCoreOf (hT : IsSylowTwoOf T H)
     (hab : ∀ k ∈ oTwoUpper H, ∀ k' ∈ oTwoUpper H, k * k' * k⁻¹ * k'⁻¹ ∈ pCoreOf 2 (oTwoUpper H)) :
@@ -83,7 +61,7 @@ theorem inf_kerAct_le_pCoreOf (hT : IsSylowTwoOf T H)
   have hOkA : O ≤ kA := (pCoreOf_le 2 K).trans hKkA
   set C := H ⊓ kA with hC
   have hHC : H ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_inf151 Subgroup.le_normalizer (SBc14.le_normalizer_kerAct hHK hHO)
+    le_normalizer_inf' Subgroup.le_normalizer (SBc14.le_normalizer_kerAct hHK hHO)
   have hKC : K ≤ C := le_inf hKH hKkA
   set D := T ⊓ kA with hD
   have hDC : D ≤ C := le_inf (inf_le_left.trans hT.le) inf_le_right
@@ -103,7 +81,7 @@ theorem inf_kerAct_le_pCoreOf (hT : IsSylowTwoOf T H)
     have hcH : c ∈ T ⊔ K := by
       rw [sup_comm, C1Pack12.oTwoUpper_sup_eq_of_sylow hT]
       exact hc.1
-    obtain ⟨t, htT, k, hkK, rfl⟩ := exists_mul_of_mem_sup (hT.le.trans hHK) hcH
+    obtain ⟨t, htT, k, hkK, rfl⟩ := mem_sup_prod (hT.le.trans hHK) hcH
     refine ⟨t, ⟨htT, ?_⟩, k, hkK, rfl⟩
     have h1 : t * k * k⁻¹ ∈ kA := kA.mul_mem hc.2 (kA.inv_mem (hKkA hkK))
     simpa using h1
@@ -156,7 +134,7 @@ theorem isSylowTwoOf_pCoreOf_kerAct (hTH : IsSylowTwoOf T H) (hTΓ : IsSylowTwoO
     hΓK.trans (normalizer_le_normalizer_pCoreOf 2 _)
   have hΓC : Γ ≤ Subgroup.normalizer
       ((Γ ⊓ SBc14.kerAct (oTwoUpper H) (pCoreOf 2 (oTwoUpper H)) : Subgroup G) : Set G) :=
-    le_normalizer_inf151 Subgroup.le_normalizer (SBc14.le_normalizer_kerAct hΓK hΓO)
+    le_normalizer_inf' Subgroup.le_normalizer (SBc14.le_normalizer_kerAct hΓK hΓO)
   have h1 := F7.isSylowTwoOf_inf_normal hTΓ inf_le_left (hTΓ.le.trans hΓC)
   have h2 : T ⊓ (Γ ⊓ SBc14.kerAct (oTwoUpper H) (pCoreOf 2 (oTwoUpper H))) = pCoreOf 2 H := by
     refine le_antisymm ?_ ?_
@@ -176,7 +154,7 @@ theorem exists_mul_mem_normalizer (hTH : IsSylowTwoOf T H) (hTΓ : IsSylowTwoOf 
     hΓK.trans (normalizer_le_normalizer_pCoreOf 2 _)
   have hΓC : Γ ≤ Subgroup.normalizer
       ((Γ ⊓ SBc14.kerAct (oTwoUpper H) (pCoreOf 2 (oTwoUpper H)) : Subgroup G) : Set G) :=
-    le_normalizer_inf151 Subgroup.le_normalizer (SBc14.le_normalizer_kerAct hΓK hΓO)
+    le_normalizer_inf' Subgroup.le_normalizer (SBc14.le_normalizer_kerAct hΓK hΓO)
   exact frattini_two (isSylowTwoOf_pCoreOf_kerAct hTH hTΓ hHΓ hΓK hab) (hΓC hn)
 
 end Ker

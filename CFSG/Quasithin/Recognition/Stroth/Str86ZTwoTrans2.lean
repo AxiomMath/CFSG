@@ -160,7 +160,7 @@ theorem str86_card_z2_le_sq
   have hcase := str86_caseI_basics hF hSB h1 hB2 hVL2 hZI
   have hZ2bot : Z2 L1 L2 S ⊓ Subgroup.centralizer
       ((L2 ⊔ Q2 L1 L2 S : Subgroup G) : Set G) = ⊥ := hcase.2.2.1
-  obtain ⟨g, hgL1, hgborel⟩ := _root_.IsConcreteLE.exists_of_lt (F1.lt_borelOf hR)
+  obtain ⟨g, hgL1, hgborel⟩ := _root_.exists_mem_notMem_of_lt (F1.lt_borelOf hR)
   have hgB : g ∉ bigB L1 L2 S := by
     intro h
     apply hgborel
@@ -177,7 +177,7 @@ theorem str86_card_z2_le_sq
       have hBbig : borelOf L2 S ≤ bigB L1 L2 S :=
         (le_sup_right : borelOf L2 S ≤ borelOf L1 S ⊔ borelOf L2 S).trans le_sup_left
       exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hx).1, hSB (hBbig hx)⟩
-  obtain ⟨h, hhL2, hhborel⟩ := _root_.IsConcreteLE.exists_of_lt (F1.lt_borelOf hR.symm)
+  obtain ⟨h, hhL2, hhborel⟩ := _root_.exists_mem_notMem_of_lt (F1.lt_borelOf hR.symm)
   have hhN : h ∉ Subgroup.normalizer (S : Set G) := by
     intro hN
     apply hhborel

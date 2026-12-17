@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Tits83.Section3C
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -430,7 +431,7 @@ theorem lemma312 (hT : T.Normalized) {g y : G} (hg : g ∈ T.U 0) (hy : y ∈ T.
       rw [← hX, ← hgydec, hconj, hgydec]
     have hcancel := congrArg (fun z => (a'⁻¹ * b)⁻¹ * z * e⁻¹) h3
     simpa [mul_assoc] using hcancel
-  obtain ⟨x, hx, hx1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (T.ne_bot 1)
+  obtain ⟨x, hx, hx1⟩ := exists_ne_one_of_ne_bot (T.ne_bot 1)
   have hxv : x * v = v * x := by
     have h := congrArg (fun z => z * x) (key x hx)
     simpa [mul_assoc] using h

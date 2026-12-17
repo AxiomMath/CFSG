@@ -8,6 +8,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GH74.GLS.Basic
 public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -16,15 +18,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.SimsBaumann
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.GH74.GLS
 
 variable {X : Type} [Group X] [Finite X]
-
-private theorem sbidx2_exists_pow_mem_oResidual {Y : Type} [Group Y] [Finite Y] (x : Y) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ oResidual 2 Y := by
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  refine ⟨k, Subgroup.subset_closure ?_⟩
-  show Nat.Coprime (orderOf (x ^ 2 ^ k)) 2
-  rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) ⟨m, hn⟩, hn,
-    Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm.coprime_two_right
 
 private theorem sbidx2_card_le {G : Type} [Group G] [Finite G] {m : ℕ} (hm5 : 5 ≤ m)
     (hm6 : m ≠ 6) (N : Subgroup G) [N.Normal] (e : N ≃* alternatingGroup (Fin m))
@@ -92,7 +85,7 @@ theorem sup_normal_of_equiv_alt {m : ℕ} (hm : m = 5 ∨ m = 7)
   have hidx : (oResidual 2 (X ⧸ CFSG.pCore 2 X)).index ≤ 2 :=
     sbidx2_index_le_two (by omega) (by omega) _ e
       (CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot (H := X) (p := 2))
-      fun g => sbidx2_exists_pow_mem_oResidual g
+      fun g => sbkgrp_exists_pow_mem_oResidual g
   have hmap : (oResidual 2 X).map (QuotientGroup.mk' (CFSG.pCore 2 X)) =
       oResidual 2 (X ⧸ CFSG.pCore 2 X) :=
     Stage1.Thm6.Prod.map_oResidual _ (QuotientGroup.mk'_surjective _) Nat.prime_two
@@ -136,7 +129,7 @@ private noncomputable def sbidx2_projSLEquiv (F : Type) [Field F] [CharP F 2] :
         rw [MonoidHom.mem_ker] at hA ⊢
         exact congrArg Subtype.val hA
       rw [Matrix.SpecialLinearGroup.toPGL_ker,
-        CFSG.CGT.PushingUpLit.CGT6.sl2_center_eq_bot] at h
+        center_sl_eq_bot] at h
       exact h,
      by
       rintro ⟨x, hx⟩

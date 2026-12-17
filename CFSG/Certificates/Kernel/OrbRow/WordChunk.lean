@@ -19,7 +19,7 @@ theorem posWord_rec_canon {G : ℕ → ℕ} :
   | [], _, _, h => h
   | l :: wd, hG, acc, h => by
     change canonK n w (mask w) (n * w) (strictN (pcomp n w (mask w) acc (G l)) _) = true
-    rw [strictN_apply]
+    rw [CFSG.KS.PF.strictN_eqP]
     exact posWord_rec_canon wd (fun l' hl' => hG l' (List.mem_cons_of_mem _ hl')) _
       (canonK_pcomp h (hG l List.mem_cons_self))
 
@@ -59,7 +59,7 @@ theorem posWordK_chunks {m : ℕ} (hsz : szOK n w = true) {F : ℕ → ℕ}
       (ik.map fun j => ((W.getD j []).map σ).prod).prod := by
     rw [List.map_flatten, List.prod_flatten, List.map_map, List.map_map]
     rfl
-  refine canon_eq_of_prep (g := ((ik.map fun j => W.getD j []).flatten.map σ).prod)
+  refine ThreeChain.code_eq_of_prep (g := ((ik.map fun j => W.getD j []).flatten.map σ).prod)
     (posWordK_canon hsz fun j _ => posWordK_canon hsz fun l hl => hc l (hget j l hl))
     (posWordK_canon hsz fun l hl => hc l (hflat l hl)) ?_
     (posWordK_rep hn hw fun l hl => hσ l (hflat l hl))

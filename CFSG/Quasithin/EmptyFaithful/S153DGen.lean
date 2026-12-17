@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure38Basic
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -47,7 +48,7 @@ theorem le_normalizer_of_oTwoUpper_eq {I X L : Subgroup G} (hLI : L ≤ I) (hXI 
     rintro x ⟨hxX, hxodd⟩
     have hxI : x ∈ I := hXI hxX
     by_contra hxn
-    have hne : L.map (MulAut.conj x).toMonoidHom ≠ L := fun h => hxn (A38.map_conj_eq_iff.mp h)
+    have hne : L.map (MulAut.conj x).toMonoidHom ≠ L := fun h => hxn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
     obtain ⟨a, b, hab, hs⟩ := Set.ncard_eq_two.mp h2
     have hLs : L ∈ conjSubgroupsBy I L := mem_conjSubgroupsBy_self
     have h1s := map_conj_mem_conjSubgroupsBy hxI hLs
@@ -67,58 +68,9 @@ theorem le_normalizer_of_oTwoUpper_eq {I X L : Subgroup G} (hLI : L ≤ I) (hXI 
         congr 1
         ext y
         simp [pow_two, MulAut.conj_apply, mul_assoc]
-      exact A38.map_conj_eq_iff.mp (e.trans hσσ)
+      exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (e.trans hσσ)
     exact hxn (mem_normalizer_of_sq_mem hxodd hsq)
 
-
-theorem isElemAbelian_sup_zpowers {p : ℕ} {E : Subgroup G} {z : G} (hE : IsElemAbelian p E)
-    (hz : z ^ p = 1) (hc : ∀ e ∈ E, e * z = z * e) :
-    IsElemAbelian p (E ⊔ Subgroup.zpowers z) := by
-  have := hE.1
-  have hcz : ∀ e ∈ E, ∀ k : ℤ, e * z ^ k = z ^ k * e := fun e he k =>
-    ((Commute.zpow_left (show Commute z e from (hc e he).symm) k)).symm.eq
-  have hconj : ∀ e ∈ E, z * e * z⁻¹ = e := fun e he => by
-    rw [← hc e he]; group
-  have hconj' : ∀ e ∈ E, z⁻¹ * e * z = e := fun e he => by
-    rw [mul_assoc, hc e he, ← mul_assoc, inv_mul_cancel, one_mul]
-  have hzn : Subgroup.zpowers z ≤ Subgroup.normalizer (E : Set G) := by
-    rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
-    intro e
-    refine ⟨fun he => ?_, fun he => ?_⟩
-    · rw [hconj e he]; exact he
-    · have h1 := hconj' _ he
-      have h2 : z⁻¹ * (z * e * z⁻¹) * z = e := by group
-      rw [h2] at h1
-      exact h1.symm ▸ he
-  have hmul := Subgroup.coe_mul_of_right_le_normalizer_left E (Subgroup.zpowers z) hzn
-  have hmem : ∀ x ∈ E ⊔ Subgroup.zpowers z, ∃ e ∈ E, ∃ k : ℤ, x = e * z ^ k := by
-    intro x hx
-    have hx' : x ∈ (↑(E ⊔ Subgroup.zpowers z) : Set G) := hx
-    rw [hmul] at hx'
-    obtain ⟨e, he, w, hw, rfl⟩ := Set.mem_mul.mp hx'
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    exact ⟨e, he, k, rfl⟩
-  have hEcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥E) ⟨b, hb⟩)
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨e, he, k, hk⟩ := hmem a a.2
-    obtain ⟨e', he', l, hl⟩ := hmem b b.2
-    apply Subtype.ext
-    change (a : G) * b = b * a
-    rw [hk, hl]
-    have h1 : e * z ^ k * (e' * z ^ l) = e * e' * (z ^ k * z ^ l) := by
-      calc e * z ^ k * (e' * z ^ l) = e * (z ^ k * e') * z ^ l := by group
-        _ = e * (e' * z ^ k) * z ^ l := by rw [← hcz e' he' k]
-        _ = e * e' * (z ^ k * z ^ l) := by group
-    have h2 : e' * z ^ l * (e * z ^ k) = e' * e * (z ^ l * z ^ k) := by
-      calc e' * z ^ l * (e * z ^ k) = e' * (z ^ l * e) * z ^ k := by group
-        _ = e' * (e * z ^ l) * z ^ k := by rw [← hcz e he l]
-        _ = e' * e * (z ^ l * z ^ k) := by group
-    rw [h1, h2, hEcomm e he e' he', ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨e, he, k, rfl⟩ := hmem x hx
-    have hcomm : Commute e (z ^ k) := hcz e he k
-    rw [hcomm.mul_pow, hE.2 e he, one_mul, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-      zpow_natCast, hz, one_zpow]
 
 theorem three_le_pRank_of_acts [Finite G] {X L E : Subgroup G} (hLX : L ≤ X)
     (hn : (L.subgroupOf X).Normal) (hEX : E ≤ X) (hE : IsElemAbelian 3 E)
@@ -231,7 +183,7 @@ theorem three_le_pRank_of_acts [Finite G] {X L E : Subgroup G} (hLX : L ≤ X)
       have := hE.2 (x : G) (Subgroup.mem_subgroupOf.mp hx)
       simpa using this
   have hSea : IsElemAbelian 3 (E' ⊔ Subgroup.zpowers z') :=
-    isElemAbelian_sup_zpowers hE'ea hz'3 (fun e he => hz'cen e (hP he))
+    LocalAnalysis.GLTheoremB.MovingAround.Lemma1210.join_zpowers_isElemAbelian_gen hE'ea hz'3 (fun e he => hz'cen e (hP he))
   have hS_le : E' ⊔ Subgroup.zpowers z' ≤ (P : Subgroup ↥X) :=
     sup_le hP ((Subgroup.zpowers_le).mpr hz'P)
   have hS3 : IsPGroup 3 ↥(E' ⊔ Subgroup.zpowers z') := P.isPGroup.to_le hS_le

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIClose
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -64,12 +65,6 @@ section Chart
 
 variable {G : Type} [Group G] [Finite G] {F : Type} [Field F] [Finite F]
 
-theorem sl2_sq_cases (hodd : Odd (Nat.card F)) {x : SL(2, F)} (hx : x * x = 1) :
-    x = 1 ∨ x = -1 := by
-  have h2 : (2 : F) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd
-  exact CFSG.Semidihedral.OddFieldSL2.eq_one_or_minusIdentity_of_inv_eq_self F h2 x
-    (inv_eq_of_mul_eq_one_right hx)
-
 theorem chart_apply_z (hodd : Odd (Nat.card F)) {K : Subgroup G} {z : G}
     (hz : IsUniqueInvolution K z) {φ : ↥K →* SL(2, F)}
     (hφk : ∀ x : ↥K, φ x = 1 ↔ x ∈ classicalInvolutionOddCore ↥K) :
@@ -83,7 +78,7 @@ theorem chart_apply_z (hodd : Odd (Nat.card F)) {K : Subgroup G} {z : G}
     rw [← map_mul]
     have : (⟨z, hz.mem⟩ : ↥K) * ⟨z, hz.mem⟩ = 1 := Subtype.ext hz.sq
     rw [this, map_one]
-  rcases sl2_sq_cases hodd h2 with h | h
+  rcases ComponentClassification.HarrisLit.T1.S74.L38.sl2_eq_one_or_eq_neg_one hodd h2 with h | h
   · exact absurd h h1
   · exact h
 
@@ -143,7 +138,7 @@ theorem exists_sq_data (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f 
     {s : G} (hs : s ∈ K ⊔ K') (hs2 : s * s = 1) (hs1 : s ≠ 1) (hsz : s ≠ z) :
     ∃ (k : G) (hk : k ∈ K) (k' : G) (hk' : k' ∈ K'), s = k * k' ∧
       φ ⟨k, hk⟩ * φ ⟨k, hk⟩ = -1 ∧ φ' ⟨k', hk'⟩ * φ' ⟨k', hk'⟩ = -1 := by
-  have hodd := odd_natCard_galoisField hp hq
+  have hodd := odd_card_galoisField hp hq
   have hcomm := hΩ.comm_le_oddCore_of_twin hK hK' hne.symm hz hz'
   have hc : ∀ x ∈ K, ∀ y ∈ K', ⁅x, y⁆ ∈ oddCoreOf K ∧ ⁅x, y⁆ ∈ oddCoreOf K' := fun x hx y hy =>
     hcomm (Subgroup.commutator_mem_commutator hx hy)
@@ -202,8 +197,8 @@ theorem exists_sq_data (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f 
     have hk'1 : φ' ⟨k', hk'⟩ * φ' ⟨k', hk'⟩ = 1 := by
       rw [hφ'c] at hφ'c1
       exact inv_eq_one.mp hφ'c1
-    obtain ⟨e, he, hkO⟩ := exists_mul_mem_oddCore hodd hz hφk hk (sl2_sq_cases hodd hk1)
-    obtain ⟨e', he', hk'O⟩ := exists_mul_mem_oddCore hodd hz' hφ'k hk' (sl2_sq_cases hodd hk'1)
+    obtain ⟨e, he, hkO⟩ := exists_mul_mem_oddCore hodd hz hφk hk (ComponentClassification.HarrisLit.T1.S74.L38.sl2_eq_one_or_eq_neg_one hodd hk1)
+    obtain ⟨e', he', hk'O⟩ := exists_mul_mem_oddCore hodd hz' hφ'k hk' (ComponentClassification.HarrisLit.T1.S74.L38.sl2_eq_one_or_eq_neg_one hodd hk'1)
     have hKK' : k * k' ∈ K ⊔ K' := Subgroup.mul_mem _ (Subgroup.mem_sup_left hk)
       (Subgroup.mem_sup_right hk')
     have hzk' : z * k' = k' * z := hzc k' (Subgroup.mem_sup_right hk')
@@ -290,7 +285,7 @@ theorem exists_conj_of_involutions_sup_mod (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hs : s ∈ K ⊔ K') (hs2 : s * s = 1) (hs1 : s ≠ 1) (hsz : s ≠ z) (hs' : s' ∈ K ⊔ K')
     (hs'2 : s' * s' = 1) (hs'1 : s' ≠ 1) (hs'z : s' ≠ z) :
     ∃ m ∈ K ⊔ K', m * s * m⁻¹ = s' := by
-  have hodd := odd_natCard_galoisField hp hq
+  have hodd := odd_card_galoisField hp hq
   obtain ⟨φ, hφs, hφk⟩ := hΩ.exists_chart hK
   obtain ⟨φ', hφ's, hφ'k⟩ := hΩ.exists_chart hK'
   have hcomm := hΩ.comm_le_oddCore_of_twin hK hK' hne.symm hz hz'

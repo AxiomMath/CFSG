@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Orbits
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Generation
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -95,12 +96,12 @@ variable [CharP K 2]
 omit [CharP K 2] in
 theorem miyamotoI2Hom_mem_I2_sup_N2 (a₀ : Kˣ) :
     miyamotoI2Hom h a₀ ∈ miyamotoI2 h ⊔ miyamotoN2 h :=
-  mem_sup_left ⟨a₀, rfl⟩
+  Subgroup.mem_sup_left ⟨a₀, rfl⟩
 
 omit [CharP K 2] in
 theorem rootB_mem_I2_sup_N2 {l : K} (hl : h.bar l = l) :
     miyamotoXGL h 0 l 0 0 ∈ miyamotoI2 h ⊔ miyamotoN2 h :=
-  mem_sup_right (miyamotoRootB_le_N2 h ⟨l, hl, rfl⟩)
+  Subgroup.mem_sup_right (miyamotoRootB_le_N2 h ⟨l, hl, rfl⟩)
 
 theorem exists_I2_conj_scalar (γ : Kˣ) (a c d : K) :
     ∃ g ∈ miyamotoI2 h ⊔ miyamotoN2 h, ∃ d' : K,
@@ -135,7 +136,7 @@ theorem exists_conj_normal_involution {a c d : K} (hac : a ≠ 0 ∨ c ≠ 0)
   rcases hac with ha | hc
   · exact key ha htr
   · obtain ⟨g, hg, d', e⟩ := key (a := c) (c := a) (d := d) hc (by linear_combination htr)
-    exact ⟨miyamotoR2 K * g, mul_mem (mem_sup_right (miyamotoR2_mem_N2 h)) hg, d',
+    exact ⟨miyamotoR2 K * g, mul_mem (Subgroup.mem_sup_right (miyamotoR2_mem_N2 h)) hg, d',
       conj_conj_eq (miyamotoR2_conj_A2 h a c d) e⟩
 
 theorem exists_conj_normal_noninvolution {ω₀ : K} (hω₀ : ω₀ + h.bar ω₀ = 1) {a c d : K}
@@ -171,7 +172,7 @@ theorem exists_conj_normal_noninvolution {ω₀ : K} (hω₀ : ω₀ + h.bar ω�
     linear_combination hω₀ + this + h2
   have hμ' : h.bar ((Units.mk0 μ hμ0 : Kˣ) : K) = (Units.mk0 μ hμ0 : Kˣ) := hμ
   refine ⟨g₁ * miyamotoIHom h (1, Units.mk0 μ hμ0) * g₂ * miyamotoXGL h 0 (ω₀ + μ ^ 2 * c₁) 0 0,
-    mul_mem (mul_mem (mul_mem hg₁ (mem_sup_right (miyamotoIHom_one_mem_N2 h hμ'))) hg₂)
+    mul_mem (mul_mem (mul_mem hg₁ (Subgroup.mem_sup_right (miyamotoIHom_one_mem_N2 h hμ'))) hg₂)
       (rootB_mem_I2_sup_N2 h hl), d₂, ?_⟩
   have e₁' : g₁⁻¹ * miyamotoXGL h a 0 c d * g₁ = miyamotoXGL h 1 0 c₁ d₁ := by
     rw [e₁]
@@ -202,7 +203,7 @@ theorem miyamotoI2_sup_N2_le_normalizer :
     miyamotoI2 h ⊔ miyamotoN2 h ≤ normalizer (miyamotoA2 h : Set (GL (Fin 4) K)) ⊓
       normalizer (miyamotoZ h : Set (GL (Fin 4) K)) := by
   have hle : miyamotoI2 h ⊔ miyamotoN2 h ≤ normalizer (miyamotoA2 h : Set (GL (Fin 4) K)) :=
-    fun g hg => ((miyamotoA2_sup_levi_le h) (mem_sup_right hg)).2
+    fun g hg => ((miyamotoA2_sup_levi_le h) (Subgroup.mem_sup_right hg)).2
   exact le_inf hle (hle.trans (normalizer_A2_le_normalizer_Z h))
 
 theorem exists_I2_sup_N2_conj_mod_Z {x y : GL (Fin 4) K} (hx : x ∈ miyamotoA2 h)

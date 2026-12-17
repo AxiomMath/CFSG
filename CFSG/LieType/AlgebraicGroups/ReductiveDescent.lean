@@ -2,7 +2,7 @@ module
 
 public import TauCeti.Algebra.AlgebraicGroup.Reductive.Basic
 public import TauCeti.Algebra.AlgebraicGroup.Unipotent.Reduced
-public import TauCeti.Algebra.AlgebraicGroup.Smooth.AlgebraicallyClosed
+public import TauCeti.Algebra.AlgebraicGroup.Smooth.PerfectField
 public import TauCeti.Algebra.AlgebraicGroup.Representation.JordanDecomposition.Naturality
 public import CFSG.LieType.AlgebraicGroups.UnipotentCentralExtension
 public import CFSG.LieType.AlgebraicGroups.UnipotentFinitePoints
@@ -157,7 +157,7 @@ theorem normalUnipotentFree_baseChange_of_reductive {H : TauCeti.FiniteTypeCommH
     have hredSmooth : TauCeti.smoothCommHopfAlgProperty (AlgebraicClosure k₀)
         (TauCeti.FiniteTypeCommHopfAlgCat.quotient
           (TauCeti.FiniteTypeCommHopfAlgCat.baseChange (K := AlgebraicClosure k₀) H) I).obj :=
-      (TauCeti.smoothCommHopfAlgProperty_iff_isReduced_of_isAlgClosed
+      (TauCeti.smoothCommHopfAlgProperty_iff_isReduced_of_perfectField
         (AlgebraicClosure k₀)
         (TauCeti.FiniteTypeCommHopfAlgCat.quotient
           (TauCeti.FiniteTypeCommHopfAlgCat.baseChange (K := AlgebraicClosure k₀) H) I).obj).2 hred

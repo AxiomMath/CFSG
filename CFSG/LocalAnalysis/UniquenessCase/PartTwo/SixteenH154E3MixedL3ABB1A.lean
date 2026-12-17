@@ -42,7 +42,7 @@ theorem s16h_e3_l3_two_rank_normalizer_W
     4 ≤ rk ↥(commSub (commSub (⊤ : Subgroup (Vtil ⊥ V h.hyp151.isElemAbelian))
       (lBar ⊥ V h.hyp151.isElemAbelian L)) (Subgroup.zpowers τ)) := by
   have hpow : ∀ w : Vtil ⊥ V h.hyp151.isElemAbelian, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian
+    s15_LP_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian
   have hL3' : s16h_H5L3Sum (lBar ⊥ V h.hyp151.isElemAbelian L)
       (commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L))
       (commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓

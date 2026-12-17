@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,12 +12,6 @@ open CFSG.LieType.BorelTits Module
 section Transvection
 
 variable {F V H : Type*} [Field F] [AddCommGroup V] [Module F V] [Group H]
-
-theorem eq_zero_or_eq_one_of_card_eq_two (hF : Nat.card F = 2) (c : F) : c = 0 ∨ c = 1 := by
-  obtain ⟨y, -, hy'⟩ := (Nat.card_eq_two_iff' (0 : F)).1 hF
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · exact Or.inr ((hy' c hc).trans (hy' 1 one_ne_zero).symm)
 
 theorem one_add_one_of_card_eq_two (hF : Nat.card F = 2) : (1 : F) + 1 = 0 := by
   rcases eq_zero_or_eq_one_of_card_eq_two hF (1 + 1) with h | h

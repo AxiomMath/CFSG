@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S31TJ
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrFrattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,7 +21,7 @@ theorem coprime3_elt_C (h : FF84Sec3 b L B b₁ b₂) {a : G} (ha : a ∈ CenS L
     (hm : ¬ 3 ∣ m) (hn : a ^ m = 1) : a ∈ Opp 3 (Cen b) := by
   obtain ⟨i, z, hz, rfl⟩ := mem_C_decomp h ha
   have hcomm : Commute (b ^ i) z :=
-    (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (Opp_le 3 _ hz)) i).symm
+    (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (FF79.L14.Opp_le 3 _ hz)) i).symm
   rw [hcomm.mul_pow, ← zpow_natCast, ← zpow_mul] at hn
   have h1 : b ^ (i * (m : ℤ)) ∈ Subgroup.zpowers b ⊓ Opp 3 (Cen b) := by
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_zpowers_iff.2 ⟨_, rfl⟩, ?_⟩
@@ -101,46 +104,6 @@ theorem Opp3_Cen_b₁ (hZ : Nat.card (Subgroup.center L) ∣ 2) (h : FF84Sec3 b 
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 omit [Finite G] in
-theorem eq_one_of_two_pow_odd {c : G} {k m : ℕ} (hk : c ^ (2 ^ k) = 1) (hm : c ^ m = 1)
-    (hodd : Odd m) : c = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) m := by
-    refine Nat.Coprime.pow_left k ?_
-    refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 ?_
-    intro h2
-    exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h2)
-  have := pow_gcd_eq_one.2 ⟨hk, hm⟩
-  rwa [hcop, pow_one] at this
-
-omit [Finite G] in
-theorem mem_Nor_of_conj_closed {N : Subgroup G} {j : G} (h1 : ∀ n ∈ N, j * n * j⁻¹ ∈ N)
-    (h2 : ∀ n ∈ N, j⁻¹ * n * j ∈ N) : j ∈ Nor N := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h1 n, fun hn => ?_⟩
-  have := h2 _ hn
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem conj_mem_sup {A B : Subgroup G} {j : G} (hA : ∀ a ∈ A, j * a * j⁻¹ ∈ A)
-    (hB : ∀ c ∈ B, j * c * j⁻¹ ∈ B) : ∀ n ∈ A ⊔ B, j * n * j⁻¹ ∈ A ⊔ B := by
-  intro n hn
-  rw [Subgroup.sup_eq_closure] at hn ⊢
-  induction hn using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact Subgroup.subset_closure (Or.inl (hA x hx))
-    · exact Subgroup.subset_closure (Or.inr (hB x hx))
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have : j * (x * y) * j⁻¹ = (j * x * j⁻¹) * (j * y * j⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    have : j * x⁻¹ * j⁻¹ = (j * x * j⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ hx
-
-omit [Finite G] in
 theorem conj_mem_comm {Q : Subgroup G} {j : G} (hj : j ∈ Nor Q) :
     ∀ n ∈ ⁅Q, Q⁆, j * n * j⁻¹ ∈ ⁅Q, Q⁆ := by
   have hle : ⁅Q, Q⁆ ≤ Subgroup.comap (MulAut.conj j).toMonoidHom ⁅Q, Q⁆ := by
@@ -205,7 +168,7 @@ theorem Z_X_bot (hF : LemmaF) (hA8 : A8TJStmt) (hZ : Nat.card (Subgroup.center L
       rw [P.conj hjN htN]
       exact (Subgroup.mem_normalizer_iff.1 (hKT hj.2) (θ t)).1 ht.2
     intro j hj
-    exact mem_Nor_of_conj_closed (key j hj)
+    exact S4.mem_nor_of_forward (key j hj)
       (fun t ht => by simpa using key j⁻¹ (Subgroup.inv_mem _ hj) t ht)
   have hXN : Opp 3 (Cen b) ≤ Nor (preL P T) := fun x hx =>
     mem_Nor_of_comm (fun w hw =>
@@ -237,7 +200,7 @@ theorem Z_X_bot (hF : LemmaF) (hA8 : A8TJStmt) (hZ : Nat.card (Subgroup.center L
     obtain ⟨k, hk⟩ := pgroup_elt hQ2 hcQ
     have hcm : (x * u * x⁻¹ * u⁻¹) ^ Nat.card (Opp 3 (Cen b)) = 1 :=
       orderOf_dvd_iff_pow_eq_one.1 (Subgroup.orderOf_dvd_natCard _ hc)
-    have h1 := eq_one_of_two_pow_odd hk hcm hodd
+    have h1 := eq_one_of_two_pow hk hcm hodd
     have h2 : x * u * x⁻¹ = u := mul_inv_eq_one.1 h1
     exact mul_inv_eq_iff_eq_mul.1 h2
   obtain ⟨Q, hQdef⟩ : ∃ Q, Q = Op 2 (Nor (preL P T)) := ⟨_, rfl⟩
@@ -248,7 +211,7 @@ theorem Z_X_bot (hF : LemmaF) (hA8 : A8TJStmt) (hZ : Nat.card (Subgroup.center L
     exact Q.mul_mem (Q.mul_mem (Q.mul_mem ha hc) (Q.inv_mem ha)) (Q.inv_mem hc))
   obtain ⟨N, hNdef⟩ : ∃ N, N = Q ⊓ CenS (Opp 3 (Cen b)) ⊔ ⁅Q, Q⁆ := ⟨_, rfl⟩
   have hNQ : N ≤ Q := hNdef ▸ sup_le hQ₁Q hcommQ
-  have hNn : (N.subgroupOf Q).Normal := normal_subgroupOf_of_conj hNQ (fun q hq m hm => by
+  have hNn : (N.subgroupOf Q).Normal := res822_subgroupOf_normal hNQ (fun q hq m hm => by
     have hmQ := hNQ hm
     have e : q * m * q⁻¹ = ⁅q, m⁆ * m := by simp only [commutatorElement_def]; group
     rw [e]
@@ -267,12 +230,12 @@ theorem Z_X_bot (hF : LemmaF) (hA8 : A8TJStmt) (hZ : Nat.card (Subgroup.center L
       have hxq : Commute x q := Subgroup.mem_centralizer_iff.1 hqC x hx
       exact ((hxj.mul_right hxq).mul_right hxj.inv_right).eq
     have hjiQ : j⁻¹ ∈ Nor Q := Subgroup.inv_mem _ hjQ
-    have f1 := conj_mem_sup (A := Q ⊓ CenS (Opp 3 (Cen b))) (B := ⁅Q, Q⁆)
+    have f1 := keyRR_fwd (X := Q ⊓ CenS (Opp 3 (Cen b))) (X' := ⁅Q, Q⁆)
       (hQ₁c j hj.1 hjQ) (conj_mem_comm hjQ)
-    have f2 := conj_mem_sup (A := Q ⊓ CenS (Opp 3 (Cen b))) (B := ⁅Q, Q⁆)
+    have f2 := keyRR_fwd (X := Q ⊓ CenS (Opp 3 (Cen b))) (X' := ⁅Q, Q⁆)
       (hQ₁c j⁻¹ (L.inv_mem hj.1) hjiQ) (conj_mem_comm hjiQ)
     rw [← hNdef] at f1 f2
-    exact mem_Nor_of_conj_closed f1 (fun n hn => by simpa using f2 n hn)
+    exact S4.mem_nor_of_forward f1 (fun n hn => by simpa using f2 n hn)
   have hfpf : ∀ x ∈ Q, (∃ n ∈ N, b₁ * x * b₁⁻¹ = x * n) → x ∈ N := by
     intro x hx hxn
     obtain ⟨u, hu, n', hn', rfl⟩ := B_coprime_quot 2 Q N b₁ hQ2 hNQ hNn (hJQ b₁ hb₁J)
@@ -301,7 +264,7 @@ theorem Z_X_bot (hF : LemmaF) (hA8 : A8TJStmt) (hZ : Nat.card (Subgroup.center L
   have hm : x ^ Nat.card (Opp 3 (Cen b)) = 1 :=
     orderOf_dvd_iff_pow_eq_one.1 (Subgroup.orderOf_dvd_natCard _ hx)
   rw [Subgroup.mem_bot]
-  exact eq_one_of_two_pow_odd hk hm hodd
+  exact eq_one_of_two_pow hk hm hodd
 
 theorem Z_center (hZ : Nat.card (Subgroup.center L) ∣ 2) (h : FF84Sec3 b L B b₁ b₂)
     (hX : Opp 3 (Cen b) = ⊥) : Subgroup.center L = ⊥ := by

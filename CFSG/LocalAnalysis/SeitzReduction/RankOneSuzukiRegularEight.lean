@@ -91,7 +91,7 @@ theorem false_of_card_range_eq_168_of_card_sylow
     rw [hyu, hpow] at hy2
     have hyA : y ^ 2 ∈ szA₁ (szT₁ L T) := hc.sq_mem_szA₁ ha hKa hy
     have hw : (n : G) * y * (n : G)⁻¹ ∈ szT₁ L T ⊔ zpowers t :=
-      (mem_normalizer_iff.mp hnT _).mp (mem_sup_left hy)
+      (mem_normalizer_iff.mp hnT _).mp (Subgroup.mem_sup_left hy)
     obtain ⟨-, hv2⟩ := hc.sq_mem_and_v_sq ha hKa ht ht2 htT hw
     rw [← hy2, hxv _ hyA, hzero x n c hxv, hc.v_mul_szA₁ ha hKa (hnA₁ n _ hyA) hcA,
       add_sub_cancel_right,

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78.BenderTIBasic
 public import CFSG.CGT.PushingUpLit.A78G0.TorusK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -13,30 +15,6 @@ open CFSG.Timmesfeld.ARS CFSG.CGT.PushingUpLit.A78 CFSG.CGT.PushingUpLit.A78Sp4
 section Generic
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem isSylowOf_of_mem_normalizer {R C : Subgroup X} (hRC : R ≤ C) (hR : IsPGroup 2 R)
-    (h : ∀ x ∈ C, x ∈ Subgroup.normalizer (R : Set X) → (∃ k : ℕ, x ^ 2 ^ k = 1) → x ∈ R) :
-    IsSylowOf 2 R C := by
-  have hR' : IsPGroup 2 (R.subgroupOf C) := hR.comap_subtype
-  obtain ⟨S, hS⟩ := exists_sylow_eq_of_forall_mem_normalizer hR' (fun x hx hx2 => by
-    have hxN : (x : X) ∈ Subgroup.normalizer (R : Set X) := by
-      rw [Subgroup.mem_normalizer_iff] at hx ⊢
-      intro r
-      constructor
-      · intro hr
-        have := (hx ⟨r, hRC hr⟩).1 (Subgroup.mem_subgroupOf.2 hr)
-        exact Subgroup.mem_subgroupOf.1 this
-      · intro hr
-        have hrC : r ∈ C := by
-          have h1 : (x : X)⁻¹ * ((x : X) * r * (x : X)⁻¹) * x ∈ C :=
-            C.mul_mem (C.mul_mem (C.inv_mem x.2) (hRC hr)) x.2
-          simpa [mul_assoc] using h1
-        have := (hx ⟨r, hrC⟩).2 (Subgroup.mem_subgroupOf.2 hr)
-        exact Subgroup.mem_subgroupOf.1 this
-    exact Subgroup.mem_subgroupOf.2 (h x x.2 hxN (by
-      obtain ⟨k, hk⟩ := hx2
-      exact ⟨k, by simpa using congrArg Subtype.val hk⟩)))
-  exact ⟨S, by rw [hS, Subgroup.map_subgroupOf_eq_of_le hRC]⟩
 
 end Generic
 

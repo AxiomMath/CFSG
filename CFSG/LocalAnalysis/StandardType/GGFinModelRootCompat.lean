@@ -20,16 +20,6 @@ private theorem ggReidx_F4_aux
     ggLangReidx (ggRank_untw (Or.inl rfl) n f) β = β :=
   rfl
 
-private theorem ggReidx_E6_aux
-    (n f : ℕ) (β : Fin (ggU .E6 n f).D.rank → ℤ) :
-    ggLangReidx (ggRank_untw (Or.inr (Or.inl rfl)) n f) β = β :=
-  rfl
-
-private theorem ggReidx_E7_aux
-    (n f : ℕ) (β : Fin (ggU .E7 n f).D.rank → ℤ) :
-    ggLangReidx (ggRank_untw (Or.inr (Or.inr (Or.inl rfl))) n f) β = β :=
-  rfl
-
 private theorem ggReidx_E8_aux
     (n f : ℕ) (β : Fin (ggU .E8 n f).D.rank → ℤ) :
     ggLangReidx (ggRank_untw (Or.inr (Or.inr (Or.inr rfl))) n f) β = β :=

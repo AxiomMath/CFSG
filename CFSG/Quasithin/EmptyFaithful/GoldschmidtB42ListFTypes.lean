@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtB42ListFAux
 public import CFSG.Quasithin.EmptyFaithful.SBc3List
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -11,21 +14,6 @@ namespace CFSG.Quasithin.B42ListF
 open CFSG.Assembly.LowTwoRank
 
 variable {X Y : Type} [Group X] [Group Y]
-
-theorem isPSL3_of_equiv {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n)
-    (hK : Nat.card K = 2 ^ n) (e : X ≃* StatedProj (StatedSL 3 K)) : IsPSL 3 2 n X :=
-  ⟨⟨Nat.prime_two, hn, by norm_num, fun h => absurd (congrArg Prod.fst h) (by norm_num),
-    fun h => absurd (congrArg Prod.fst h) (by norm_num)⟩, K, inferInstance, inferInstance, hK,
-    ⟨e⟩⟩
-
-theorem isPSL3_of_cover (hY : CFSG.IsQuasisimple Y)
-    (cq : X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y) {K : Type} [Field K] [Finite K]
-    {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) (e : Y ≃* StatedSL 3 K) :
-    IsPSL 3 2 n (X ⧸ Subgroup.center X) := by
-  obtain ⟨eY⟩ := lred3_cq_stated hY (StatedSL 3 K)
-    (lred3_simple_statedProj_sl (by norm_num) (Or.inl le_rfl)) e.symm.toMonoidHom
-    e.symm.surjective
-  exact isPSL3_of_equiv hn hK (cq.trans eY)
 
 theorem isPSU33_of_cover
     (hY : CFSG.IsQuasisimple Y) (cq : X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y)
@@ -49,7 +37,7 @@ theorem isPSU33_of_cover
 theorem isAlt_of_cover (hY : CFSG.IsQuasisimple Y)
     (cq : X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y) {m : ℕ} (hm : 5 ≤ m)
     (e : Y ≃* ↥(alternatingGroup (Fin m))) : IsAlt m (X ⧸ Subgroup.center X) := by
-  obtain ⟨eY⟩ := lred3_cq_simple hY (CFSG.Quasithin.Vol2.Ch10.SecA.isSimpleGroup_alt hm)
+  obtain ⟨eY⟩ := lred3_cq_simple hY (QuasithinUnique.Bridge.alt_isSimple hm)
     e.symm.toMonoidHom e.symm.surjective
   exact ⟨cq.trans eY⟩
 
@@ -91,7 +79,7 @@ theorem list_of_b56
   rcases hl with ⟨n, K, _, _, hK, ⟨e⟩⟩ | ⟨n, K, _, _, hK, ⟨e⟩⟩ | ⟨n, K, _, _, hK, ⟨e⟩⟩ |
     ⟨n, K, _, _, hK, ⟨e⟩⟩ | hA6 | hA7 | hhat | ⟨K, _, _, hK, ⟨e⟩⟩ | hS4 | hS5
   ·
-    have hn1 := R3c2.one_le_of_natCard_eq_two_pow hK
+    have hn1 := one_le_of_card_field hK
     by_cases hn : 2 ≤ n
     · exact Or.inl ⟨n, hn, isPSL2_of_cover hX hO2 hY cq hn hK e⟩
     · exfalso
@@ -104,7 +92,7 @@ theorem list_of_b56
         CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two K, hK2]
       norm_num
   ·
-    have hn1 := R3c2.one_le_of_natCard_eq_two_pow hK
+    have hn1 := one_le_of_card_field hK
     have h3 := isPSL3_of_cover hY cq hn1 hK e
     by_cases hn : 2 ≤ n
     · right; left; right; exact ⟨n, hn, h3⟩
@@ -112,7 +100,7 @@ theorem list_of_b56
       subst hn'
       right; right; right; right; left; exact h3
   ·
-    have hn1 := R3c2.one_le_of_natCard_eq_two_pow hK
+    have hn1 := one_le_of_card_field hK
     by_cases hn : 2 ≤ n
     · right; left; left; right; left; exact ⟨n, hn, isPSp4_of_cover hX hO2 hY cq hn hK e⟩
     · exfalso
@@ -120,7 +108,7 @@ theorem list_of_b56
       subst hn'
       exact R3c2.not_isQuasisimple_statedSp_two (by simpa using hK) e hY
   ·
-    have hn1 := R3c2.one_le_of_natCard_eq_two_pow hK
+    have hn1 := one_le_of_card_field hK
     by_cases hn : 2 ≤ n
     · right; left; left; right; right; exact ⟨n, hn, isG2_of_cover hG2 hX hO2 cq hn hK e⟩
     · exfalso

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Sp43K.GlueCard
 public import CFSG.Certificates.Kernel.Sp43KGrpFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -164,7 +165,7 @@ theorem four : ∃ a ∈ Mk 4, a ^ 3 = 1 ∧ a ≠ 1 ∧ ∃ U : Subgroup G, U �
       ofT n ∈ normalizer (zpowers a : Set G) := by
     intro n n' hn hn' hnn hc
     rw [Subgroup.zpowers_eq_closure]
-    apply mem_normalizer_of_conj (s := {a})
+    apply mem_normalizer_closure (A := {a})
     rintro k rfl
     rw [← ofT_conjT hn hn' hp hnn]
     rcases hc with hc | hc

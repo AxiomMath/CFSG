@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.B3Defs
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -60,12 +63,6 @@ theorem vecOfNat_xor (a b : ℕ) : vecOfNat n (a ^^^ b) = vecOfNat n a * vecOfNa
 
 @[expose] def popPar (n m : ℕ) : Bool :=
   ((List.range n).map (fun i => if m.testBit i then 1 else 0)).sum % 2 == 0
-
-theorem list_sum_range (f : ℕ → ℕ) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]; simp
 
 theorem vecOfNat_mem_U0 (m : ℕ) : vecOfNat n m ∈ U0 n ↔ popPar n m = true := by
   have h1 : vecOfNat n m ∈ U0 n ↔ ∑ i, (vecOfNat n m).val i = 0 := by
@@ -195,20 +192,6 @@ theorem vecOfNat_injective {a b : ℕ} (ha : a < 2 ^ n) (hb : b < 2 ^ n)
       ⟨fun a b h => Fin.ext (vecOfNat_injective a.isLt b.isLt h), by simp [card_U]⟩)
 
 theorem vecEquiv_apply (m : Fin (2 ^ n)) : vecEquiv n m = vecOfNat n m.val := rfl
-
-theorem length_filter_range (q : ℕ → Bool) (n : ℕ) :
-    ((List.range n).filter q).length = ∑ i ∈ Finset.range n, if q i = true then 1 else 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.filter_append, List.length_append, ih, Finset.sum_range_succ]
-    by_cases h : q n = true <;> simp [h]
-
-theorem card_subtype_range (N : ℕ) (q : ℕ → Bool) :
-    Nat.card {m : Fin N // q m.val = true} = ((List.range N).filter q).length := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.card_filter,
-    length_filter_range]
-  exact Fin.sum_univ_eq_sum_range (fun i => if q i = true then 1 else 0) N
 
 theorem vecOfNat_inv (m : ℕ) : (vecOfNat n m)⁻¹ = vecOfNat n m := by
   ext i

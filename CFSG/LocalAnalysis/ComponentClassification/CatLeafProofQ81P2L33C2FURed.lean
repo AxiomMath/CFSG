@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2L
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUAllInvolutions
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenAllInvolutionFourGroup
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenPSLGraph
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public noncomputable section
 
@@ -14,12 +15,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupEvenCanonical
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.ComponentClassification.UnbalancedCatalog
-
-theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] : CFSG.oddCore X = pPrimeCore 2 X := by
-  unfold CFSG.oddCore pPrimeCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
 
 theorem pPrimeCore_eq_bot_of_normal {X : Type*} [Group X] [Finite X]
     (hX : pPrimeCore 2 X = ⊥) (M : Subgroup X) [M.Normal] : pPrimeCore 2 ↥M = ⊥ := by
@@ -54,7 +49,7 @@ theorem pPrimeCore_fixed_eq_bot (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 2))
   have : Finite (MulAut (PU h n)) := EvenCatalog.finite_mulAut_primeFormP h
   have h0 := even_unitary_all_involution_full_centralizer_odd_core h hC hn hq
     (H := ⊤) le_top β (mem_top β) hβ
-  rw [oddCore_eq_pPrimeCore_two] at h0
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two] at h0
   have hM := pPrimeCore_eq_bot_of_normal h0
     ((inner (PU h n)).subgroupOf (⊤ ⊓ centralizer {β}))
   have hcj := UnbalancingLocal.EvenUnitaryComponents.conj_injective_primeFormP h hC hn
@@ -120,7 +115,7 @@ theorem exists_isometry_order_three {k : Type} [Field k] [CharP k 2]
       _ = 0 := by rw [← hab, haa, Matrix.zero_mul]
   · refine Units.ext ?_
     rw [Units.val_pow_eq_pow_val, Units.val_mul, hAm, hBm, Units.val_one]
-    exact pow_three_of_rel FourGroupEvenCanonical.matrix_add_self haa hbb haba hbab
+    exact cube_eq_one FourGroupEvenCanonical.matrix_add_self haa hbb haba hbab
 
 theorem exists_fixed_order_three_of_bar (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 2))
     (β : MulAut (PU h n)) (hβ : orderOf β = 2)
@@ -129,7 +124,7 @@ theorem exists_fixed_order_three_of_bar (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f 
   have hC : IsPrimeFormGram (1 : GL (Fin n) K) := isPrimeFormGram_one
   obtain ⟨-, -, C₀, hC₀, hcase₀, -, -, -, -, ⟨θ, -, hθβ⟩, -⟩ :=
     even_unitary_antiunitary_involution_descent h hC hn hq β hβ hbar
-  have := UnitaryFieldTransfer.fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have h11 : (1 : h.fixedField) + 1 = 0 := CharTwo.add_self_eq_zero 1
   obtain ⟨Cl, hCl, g, hg, hg1, hg3⟩ : ∃ Cl : GL (Fin n) h.fixedField,
       (Cl : Matrix (Fin n) (Fin n) h.fixedField).map h.fixedField.subtype = C₀ ∧

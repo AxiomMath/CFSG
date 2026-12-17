@@ -42,25 +42,15 @@ theorem mem_ker_toImg (hKI : K ≤ I) (k : ↥K) :
   · intro h
     exact Subtype.ext h
 
-omit [Finite G] in
-theorem mem_pCore_two_iff {X : Subgroup G} (x : ↥X) :
-    x ∈ CFSG.pCore 2 ↥X ↔ (x : G) ∈ pCoreOf 2 X := (CFSG.mem_openPCoreOf_iff x).symm
-
-theorem inf_pCoreOf_le_pCoreOf (hKI : K ≤ I) : K ⊓ pCoreOf 2 I ≤ pCoreOf 2 K := by
-  have hp : IsPGroup 2 (pCoreOf 2 I) := pCoreOf_isPGroup 2 I
-  refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun x hx => ?_) (hp.to_le inf_le_right)
-  exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer hx, le_normalizer_pCoreOf 2 I (hKI hx)⟩
-
 theorem pCore_le_ker_toD (hKI : K ≤ I) (hK : IsSubnormal K I) :
     CFSG.pCore 2 ↥K ≤ (toD hKI).ker := by
   intro x hx
   rw [MonoidHom.mem_ker, toD_eq_one_iff]
-  have h1 : (x : G) ∈ pCoreOf 2 K := (mem_pCore_two_iff x).mp hx
+  have h1 : (x : G) ∈ pCoreOf 2 K := (szN4_mem_pCore_iff x).mp hx
   have h2 : (x : G) ∈ pCoreOf 2 I := A4.pCoreOf_le_of_subnormal 2 hK h1
   obtain ⟨y, hy, hyx⟩ := h2
   have : y = ⟨x, hKI x.2⟩ := Subtype.ext hyx
-  exact F6.pCore_le_pPrimeCore (this ▸ hy)
+  exact RankThree.PartTwo.Sec15.pCore_two_le_pPrimeCore_three (this ▸ hy)
 
 theorem pCore_le_ker_toImg (hKI : K ≤ I) (hK : IsSubnormal K I) :
     CFSG.pCore 2 ↥K ≤ (toImg hKI).ker := by
@@ -91,9 +81,9 @@ theorem exists_odd_pow_mem_pCore_K (hKI : K ≤ I)
     (hk : toD hKI k = 1) : ∃ m : ℕ, Odd m ∧ k ^ m ∈ CFSG.pCore 2 ↥K := by
   obtain ⟨m, hm, hmQ⟩ := exists_odd_pow_mem_pCore_I hsyl ((toD_eq_one_iff hKI k).mp hk)
   refine ⟨m, hm, ?_⟩
-  rw [mem_pCore_two_iff]
+  rw [szN4_mem_pCore_iff]
   have h1 : (k : G) ^ m ∈ pCoreOf 2 I := ⟨_, hmQ, rfl⟩
-  exact inf_pCoreOf_le_pCoreOf hKI ⟨(k ^ m).2, h1⟩
+  exact C24Pf.inf_pCoreOf_le hKI ⟨(k ^ m).2, h1⟩
 
 end Gold14610
 

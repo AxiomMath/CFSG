@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S3bConj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

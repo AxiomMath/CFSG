@@ -20,6 +20,7 @@ import CFSG.FeitThompson.OddOrder.SigmaHallSubgroupNormalizer
 import CFSG.FeitThompson.Representations.ZeroFixedSpacePrimeComplementCentralizes
 import CFSG.FeitThompson.Representations.CoprimePrimeAutFixedConjugacyClasses
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -149,7 +150,7 @@ theorem FTS_exceptional_sylow_abelian
   have hq : q.Prime := Nat.prime_of_mem_primeFactors hqmem
   have hqσ : q ∈ sigmaPrimes M := isPiSubgroup_iff.1 (isPiSubgroup_sigmaCore M) q hqmem
   have hqp : q ≠ p := fun h => hc.notMem_sigmaPrimes (h ▸ hqσ)
-  obtain ⟨g, hgN, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 hNP
+  obtain ⟨g, hgN, hgM⟩ := not_le_iff_exists_mem_notMem.1 hNP
   have hgPeq : MulAut.conj g⁻¹ • P = P := mem_normalizer_iff_conj_smul_eq.1 (inv_mem hgN)
   have hAMg : A ≤ conjBy M g := fun a ha =>
     mem_conjBy.2 (hPM ((mem_normalizer_iff.1 hgN a).1 (hc.le_of_A ha)))
@@ -241,7 +242,7 @@ theorem FTS_exceptional_sylow_abelian
   obtain ⟨m, -, hmeq⟩ := exists_mem_map_conj_eq_of_le hPM hQ.1 hPcard hQ.2
   have e : ↥P ≃* ↥Q := hmeq ▸ P.equivMapOfInjective ((MulAut.conj m : G ≃* G) : G →* G)
     (MulAut.conj m).injective
-  exact isMulCommutative_of_mulEquiv e.symm
+  exact isMulComm_of_mulEquiv e.symm
 
 end
 

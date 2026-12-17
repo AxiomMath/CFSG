@@ -83,7 +83,7 @@ private lemma conjugate_map_weaklyClosed {G X : Type} [Group G] [Group X]
   let W' : Subgroup ↥H := W.subgroupOf H
   have hWS_conj : CFSG.conjugate W (h : G) ≤ S := by
     intro y hy
-    rw [mem_conjugate_iff'] at hy
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
     have hyH : y ∈ H := by
       have hyW : (h : G) * y * (h : G)⁻¹ ∈ W := hy
       have : y = (h : G)⁻¹ * ((h : G) * y * (h : G)⁻¹) * (h : G) := by group
@@ -91,7 +91,7 @@ private lemma conjugate_map_weaklyClosed {G X : Type} [Group G] [Group X]
       exact H.mul_mem (H.mul_mem (H.inv_mem h.2) (hWH hyW)) h.2
     let u : ↥H := ⟨y, hyH⟩
     have hmem_conj : π u ∈ CFSG.conjugate (W'.map π) (π h) := by
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have heq : π h * π u * (π h)⁻¹ = π (h * u * h⁻¹) := by
         simp only [map_mul, map_inv]
       rw [heq]

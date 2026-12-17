@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnAut
 public import CFSG.GH74.GLS.Stage2.OddAut.Lin3Cyc
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 
 public section
 
@@ -15,11 +17,6 @@ section Lift
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
 
-theorem eq_scalar_of_conjAut_eq_one (hn : 3 ≤ n) {A : GL (Fin n) K} (h : conjAut n K A = 1) :
-    ∃ c : Kˣ, Matrix.GeneralLinearGroup.scalar (Fin n) c = A := by
-  obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one hn A 1 (by simpa using h)
-  exact ⟨c, hc⟩
-
 omit [Finite K] in
 theorem scalar_eq_one {u : Kˣ} (hn : 0 < n)
     (h : Matrix.GeneralLinearGroup.scalar (Fin n) u = (1 : GL (Fin n) K)) : u = 1 := by
@@ -28,16 +25,6 @@ theorem scalar_eq_one {u : Kˣ} (hn : 0 < n)
   simp only [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq,
     Units.val_one, Matrix.one_apply_eq] at h2
   exact Units.ext h2
-
-omit [Finite K] in
-theorem units_eq_one_of_pow_eq_one {r : ℕ} (hr : r.Prime) (hrK1 : ¬ r ∣ Nat.card K - 1) {u : Kˣ}
-    (hu : u ^ r = 1) : u = 1 := by
-  have hcop : Nat.Coprime r (Nat.card Kˣ) := by
-    rw [Nat.card_units]
-    exact (Nat.Prime.coprime_iff_not_dvd hr).2 hrK1
-  have h1 : orderOf u ∣ r := orderOf_dvd_of_pow_eq_one hu
-  have h2 : orderOf u ∣ Nat.card Kˣ := orderOf_dvd_natCard u
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 theorem lifts_commute (hn : 3 ≤ n) {r : ℕ} (hr : r.Prime) (hrK1 : ¬ r ∣ Nat.card K - 1)
     {x y : GL (Fin n) K} (hxy : conjAut n K x * conjAut n K y = conjAut n K y * conjAut n K x)

@@ -146,7 +146,7 @@ theorem orbitsIn_pos_D4 :
     (((rootList TwistTag.D4.tag).filter fun γ => decide (0 < height γ)).toFinset)
     (fun γ => by simp [mem_rootList]) (fun γ hγ => hγ.1)
     (fun γ hγ => ⟨hγ.1.permLattice TwistTag.D4.cartan_perm, by
-      rw [height_permLattice]; exact hγ.2⟩)
+      rw [ToralSign.height_permLattice]; exact hγ.2⟩)
   rw [key]
   decide +kernel
 
@@ -189,7 +189,7 @@ theorem card_fixed_fieldActor_D4 (σ : K ≃+* K) (hσ3 : ∀ c, σ (σ (σ c)) 
     Subgroup.card_map_of_injective (baseChangeGL_injective _)]
   have hσ₀ : (fixSubfieldRestrict σ σ).toRingHom = RingHom.id (fixSubfield σ) :=
     RingHom.ext fun c => Subtype.ext (by
-      rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, coe_fixSubfieldRestrict]
+      rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, coe_fixSubfieldRestrict]
       exact c.2)
   rw [hσ₀]
   exact card_graphFixedRootGroup_D4_id

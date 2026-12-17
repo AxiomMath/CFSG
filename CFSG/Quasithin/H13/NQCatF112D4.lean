@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCatD4Center
 public import CFSG.Quasithin.H13.NQCatG24Split
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem perfectCore_le_of_parabolicFacts {P Q N : Subgroup G} (hF : ParabolicFac
   have hPD : P ≤ Subgroup.normalizer (D : Set G) :=
     hPN.trans (normalizer_le_normalizer_perfectCore N)
   have hDQ : ¬ D ≤ Q := fun hle => hN ((isSolvable_iff_perfectCore_eq_bot N).2
-    (G24Split.eq_bot_of_perfect_of_isPGroup (perfectCore_perfect N) (hF.pGroup.to_le hle)))
+    (eq_bot_of_perfect_of_isPGroup (perfectCore_perfect N) (hF.pGroup.to_le hle)))
   rcases hF.levi with hCQ | ⟨hQ, T, _, g, hT, hg, hker⟩
   · exact absurd (hDC.trans hCQ) hDQ
   have hQC : Q ≤ C := by

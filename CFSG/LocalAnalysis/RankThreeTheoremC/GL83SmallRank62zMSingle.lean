@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH2Rank
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zMSylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62xLift
 import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma52
 
 public section
 
@@ -62,7 +64,7 @@ theorem k631m_faithful {f : ℕ} (hf : f.Prime) {J P N : Subgroup G} (hJ : ⁅J,
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, commutatorElement_def]
       group
     rw [e]
-    refine Subgroup.mem_inf.mpr ⟨k631m_conj_mem (hNJ (J.inv_mem hgJ)) hcj, ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨conj_mem_of_mem_normalizer' (hNJ (J.inv_mem hgJ)) hcj, ?_⟩
     have hcJ : ⁅g, (j : G)⁻¹⁆ ∈ J := by
       simp only [commutatorElement_def]
       exact J.mul_mem (J.mul_mem (J.mul_mem hgJ hj1) (J.inv_mem hgJ)) (J.inv_mem hj1)
@@ -125,7 +127,7 @@ theorem k631m_single_component {f : ℕ} (hSch : CatalogueRelativeB.CatalogueSch
   have hKa' : CFSG.Open.IsKGroup ↥(centralizer ({a} : Set G)) := fun K L _ _ hs _ =>
     hKa K (L.subgroupOf K) hs
   obtain ⟨𝒞, hC1, hC2, -, hC4⟩ := input18_3_4_of_schreier hSch G (centralizer ({a} : Set G)) hKa' f
-    hf (zpowers u) hEX (k631b_isElemAbelian_zpowers hu) J₀ hJ₀
+    hf (zpowers u) hEX (GLTheoremA.idiag_elemAbelian_zpowers hu) J₀ hJ₀
   have hsingle : ∀ L ∈ 𝒞, ∀ L' ∈ 𝒞, L = L' := by
     intro L hL L' hL'
     obtain ⟨e, he, rfl⟩ := hC4 L hL L' hL'
@@ -141,7 +143,7 @@ theorem k631m_single_component {f : ℕ} (hSch : CatalogueRelativeB.CatalogueSch
     rw [Set.not_nonempty_iff_eq_empty] at hemp
     subst hemp
     simp only [Set.mem_empty_iff_false, iSup_false, iSup_bot, le_bot_iff] at hJ₀le
-    exact k631m_ne_bot hJ₀ hJ₀le
+    exact MovingAround.glaPComponent_ne_bot' hJ₀ hJ₀le
   obtain ⟨J, hJmem⟩ := hne
   have hJle : (⨆ L ∈ 𝒞, L) ≤ J := iSup₂_le fun L hL => (hsingle L hL J hJmem).le
   have hJC : GLAPComponent f (centralizer ({a} : Set G)) J := hC1 J hJmem

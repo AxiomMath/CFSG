@@ -1,18 +1,13 @@
 module
 
 public import CFSG.Certificates.Kernel.Hall82K.SoundBase
+import CFSG.Init.Core
 
 public section
 
 namespace CFSG.KC.Hall82K
 
 open CFSG.ComponentClassification.AS81.Hexa CFSG.CGT.Hall82
-
-theorem bitN_ite (m k : ℕ) : bitN m k = if m.testBit k = true then 1 else 0 := by
-  have h := bitN_mul m k 1
-  have e : Nat.mul (bitN m k) 1 = bitN m k := Nat.mul_one _
-  rw [e] at h
-  exact h
 
 theorem testBit_eq_of_bitN {m k m' k' : ℕ} (h : bitN m k = bitN m' k') :
     m.testBit k = m'.testBit k' := by
@@ -23,7 +18,7 @@ theorem testBit_eq_of_bitN {m k m' k' : ℕ} (h : bitN m k = bitN m' k') :
 theorem hallQ0_eq_testBit (hq0 : q0BridgeK = true) (k : Fin 64) :
     hallQ0 k = q0K.testBit k.val := by
   have h := beqB_eq_true.1 (allN_iff.1 hq0 k.val k.2)
-  rw [nbeq_iff, bitN_eq_one_iff] at h
+  rw [beq_eq_true, bitN_eq_one_iff] at h
   exact Bool.eq_iff_iff.2 h
 
 theorem q0_xor_iso (hq0 : q0BridgeK = true) {y : Fin 64 → Fin 64}
@@ -50,7 +45,7 @@ theorem rowK_bit (hqt : qtBridgeK = true) {i j a x : ℕ} (ha : a < 64) (hx : x 
     (h : q0K.testBit (x ^^^ a) = q0K.testBit (Nat.xor (Nat.shiftLeft 1 i) (Nat.shiftLeft 1 j))) :
     (rowK i j a).testBit x = true := by
   have hl : bitN (Nat.land (Nat.shiftRight qtK (Nat.shiftLeft a 6)) fullK) x =
-      bitN q0K (x ^^^ a) := nbeq_iff.1 (allN_iff.1 (allN_iff.1 hqt a ha) x hx)
+      bitN q0K (x ^^^ a) := beq_eq_true.1 (allN_iff.1 (allN_iff.1 hqt a ha) x hx)
   have hr : rowK i j a = Nat.land (Nat.shiftRight qtK (Nat.shiftLeft a 6)) fullK ^^^
       (1 - bitN q0K (Nat.xor (Nat.shiftLeft 1 i) (Nat.shiftLeft 1 j))) * fullK := rfl
   rw [hr, Nat.testBit_xor, testBit_eq_of_bitN hl, h, bitN_ite]
@@ -192,7 +187,7 @@ theorem inWK_bit : ∀ v < 64, inWK v = true → bitN wK v = 1 := by decide +ker
 
 theorem inWK_mem (hw : wBridgeK = true) (v : Fin 64) (h : inWK v.val = true) : InHallW v := by
   have hb := beqB_eq_true.1 (allN_iff.1 hw v.val v.2)
-  rw [memL_iff, nbeq_iff] at hb
+  rw [memL_iff, beq_eq_true] at hb
   exact hb.2 (inWK_bit v.val v.2 h)
 
 theorem wclosed : ∀ a ∈ hallWList, ∀ b ∈ hallWList, a ^^^ b ∈ hallWList := by decide +kernel
@@ -219,7 +214,7 @@ theorem reducible_of_checks (hidx : idxBridgeK = true) (hq0 : q0BridgeK = true)
   have hne0 : (y (bF 0)).val ≠ 0 := fun h0 => (bF_facts 0 (by norm_num)).1 (hnz _ (Fin.ext h0))
   have r0 : srchK 5 (y (bF 0)).val = true := by
     rcases bor_eq_true.1 (hred _ (Nat.one_le_iff_ne_zero.2 hne0) (hl 0)) with h | h
-    · rw [nbeq_iff, bitN_eq_one_iff, hq00] at h
+    · rw [beq_eq_true, bitN_eq_one_iff, hq00] at h
       exact absurd h (by decide)
     · exact h
   have r1 := srch_step hidx (n := 4) r0 (hl 1)
@@ -297,7 +292,7 @@ theorem reducible_of_checks (hidx : idxBridgeK = true) (hq0 : q0BridgeK = true)
   have hwi : wInvK (codeL y) = true := by
     rcases bor_eq_true.1 hleaf with h | h
     · exact h
-    · rw [bnot_eq_true, band_eq_true.2 ⟨hgood, band_eq_true.2 ⟨hgood2, hgood3⟩⟩] at h
+    · rw [bNot_true, band_eq_true.2 ⟨hgood, band_eq_true.2 ⟨hgood2, hgood3⟩⟩] at h
       exact absurd h (by decide)
   have hwi' : inWK (apL (codeL y) 3) = true ∧ inWK (apL (codeL y) 5) = true ∧
       inWK (apL (codeL y) 56) = true := by

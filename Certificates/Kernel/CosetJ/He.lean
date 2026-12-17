@@ -21,11 +21,11 @@ theorem rels₃ : hePiRelsH₃.map encW = CFSG.KBRoute.CJHe3.rels := by decide +
 theorem card_le : Finite (PG 8 hePiRels) ∧ Nat.card (PG 8 hePiRels) ≤ 4030387200 := by
   have h0 := CJHe0.t1
   unfold CFSG.KBRoute.CJHe0.T1.ok at h0
-  have h1 := CJHe1.t1
+  have h1 := CFSG.KBRoute.CJHe1.t1
   unfold CFSG.KBRoute.CJHe1.T1.ok at h1
-  have h2 := CJHe2.t1
+  have h2 := CFSG.KBRoute.CJHe2.t1
   unfold CFSG.KBRoute.CJHe2.T1.ok at h2
-  have h3 := CJHe3.t1
+  have h3 := CFSG.KBRoute.CJHe3.t1
   unfold CFSG.KBRoute.CJHe3.T1.ok at h3
   have c3 := card_le_of_tableOk hePiRelsH₃ rels₃ h3 (by decide) CFSG.KBRoute.CJHe3.top rfl
   have i2 := genSub_index_le_of_tableOk hePiRelsH₂ rels₂ h2 (by decide) CFSG.KBRoute.CJHe2.top

@@ -4,6 +4,11 @@ public import CFSG.Quasithin.EmptyFaithful.FLc4ZDiag
 public import CFSG.Quasithin.Background.FLc5Restrict
 public import CFSG.Quasithin.Background.C2PushThree
 public import CFSG.Quasithin.Background.FLcP0Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.BorelTits.Basic_3
 
 public section
 
@@ -16,35 +21,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_conjClosure_of_le5 {Z H X : Subgroup G}
-    (hZ : X ≤ Subgroup.normalizer (Z : Set G)) (hH : X ≤ Subgroup.normalizer (H : Set G)) :
-    X ≤ Subgroup.normalizer (conjClosure Z H : Set G) := by
-  have key : ∀ x ∈ X, ∀ y ∈ conjClosure Z H, x * y * x⁻¹ ∈ conjClosure Z H := by
-    intro x hx y hy
-    induction hy using Subgroup.closure_induction with
-    | mem y hy =>
-      obtain ⟨h, hh, z, hz, rfl⟩ := hy
-      have h1 : x * h * x⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (hH hx) h).mp hh
-      have h2 : x * z * x⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp (hZ hx) z).mp hz
-      have := mem_conjClosure h1 h2
-      simpa [mul_assoc] using this
-    | one => simp
-    | mul y y' _ _ ihy ihy' => simpa [mul_assoc] using (conjClosure Z H).mul_mem ihy ihy'
-    | inv y _ ih => simpa [mul_assoc] using (conjClosure Z H).inv_mem ih
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact key x hx y
-  · intro hy
-    have := key x⁻¹ (X.inv_mem hx) _ hy
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem isPGroup_two_of_sq {X : Subgroup G} (h : ∀ x ∈ X, x ^ 2 = 1) : IsPGroup 2 ↥X := fun x =>
-  ⟨1, by simpa using Subtype.ext (h x x.2)⟩
 
 theorem z2_le_q1 {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G} (hc : Ctx15128 T Mc M Z₁ Z₂ V₁ V₂ L) :
     Z₂ ≤ q1_1516 Mc Z₁ := by
@@ -69,7 +45,7 @@ theorem z2_le_q1 {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G} (hc : Ctx15128 T Mc
     Subgroup.centralizer_le_normalizer _ hx.1
   have hZ₁Q : Z₁ ≤ q1_1516 Mc Z₁ :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hZ₁M hZ₁N
-      (isPGroup_two_of_sq (hS.z1_isElemAbelian hq hM).2)
+      (OddStandard.Solomon75.isPGroup_two_of_sq (hS.z1_isElemAbelian hq hM).2)
   obtain ⟨t, htT, htS⟩ : ∃ t ∈ T, t ∉ s1516 T Z₁ := by
     by_contra hcon
     push Not at hcon
@@ -88,7 +64,7 @@ theorem z2_le_q1 {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G} (hc : Ctx15128 T Mc
   have h2 : t * y * t⁻¹ ∈ Z₁ ⊔ Z₂ := by
     rw [hS.vE_sup_small hsmall]
     exact conj_mem_vE1516 hTM htT (hS.z2_le hy)
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_comm4 hcomm h2
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm h2
   have hbV₂ : b ∈ V₂ := hZ₂V₂ hb
   have hbV₁ : b ∈ V₁ := by
     have h3 : b = a⁻¹ * (t * y * t⁻¹) := by rw [hab]; group
@@ -134,7 +110,7 @@ theorem centralizerU_isPGroup {T Mc Z₁ Z₂ L : Subgroup G} (hF : Facts15128 T
     (conjAct (uOf1527 Z₂ L)).comp (Subgroup.inclusion hF.LU)
   have hθ : ∀ (l : ↥L) (v : ↥(uOf1527 Z₂ L)),
       ((θ l v : ↥(uOf1527 Z₂ L)) : G) = (l : G) * v * (l : G)⁻¹ := fun l v =>
-    FLc.conjAct_coe (hF.LU l.2) v
+    SimsF5.tr_conjAct_apply (hF.LU l.2) v
   have hθmem : ∀ l : ↥L, θ l ∈ ρ.range := fun l => by
     obtain ⟨g, hg⟩ := hrange (θ l) (FLc.mem_autOn_iff.2 ⟨l, hF.LU l.2, l.2, rfl⟩)
     exact ⟨g, hg⟩
@@ -169,51 +145,6 @@ theorem centralizerU_isPGroup {T Mc Z₁ Z₂ L : Subgroup G} (hF : Facts15128 T
         _ = v := by group
   exact FLc.kernel_isPGroup (by omega) α₀ hα₀s hker hsimple
 
-omit [Finite G] in
-theorem mul_pow_mem_of_normalizing {L Q : Subgroup G} (hQL : Q ≤ Subgroup.normalizer (L : Set G))
-    {l q : G} (hl : l ∈ L) (hq : q ∈ Q) (m : ℕ) : ∃ l' ∈ L, (l * q) ^ m = l' * q ^ m := by
-  induction m with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    have hqm : q ^ m ∈ Q := Q.pow_mem hq m
-    have h1 : q ^ m * l * (q ^ m)⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (hQL hqm) l).1 hl
-    refine ⟨l' * (q ^ m * l * (q ^ m)⁻¹), L.mul_mem hl' h1, ?_⟩
-    rw [pow_succ, h]
-    group
-
-theorem centralizer_le_pCore_of_kernel {L Q U : Subgroup G}
-    (hQL : Q ≤ Subgroup.normalizer (L : Set G)) (hLQU : L ⊔ Q ≤ Subgroup.normalizer (U : Set G))
-    (hker : IsPGroup 2 ↥(L ⊓ Subgroup.centralizer (U : Set G))) (hQ : IsPGroup 2 ↥Q) :
-    (L ⊔ Q) ⊓ Subgroup.centralizer (U : Set G) ≤ pCoreOf 2 (L ⊔ Q) := by
-  have hXN : L ⊔ Q ≤ Subgroup.normalizer (((L ⊔ Q) ⊓ Subgroup.centralizer (U : Set G) : Subgroup G) :
-      Set G) := fun x hx =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx,
-      normalizer_le_normalizer_centralizer U (hLQU hx)⟩
-  have hX2 : IsPGroup 2 ↥((L ⊔ Q) ⊓ Subgroup.centralizer (U : Set G)) := by
-    rintro ⟨x, hxLQ, hxC⟩
-    have hxLQ' : x ∈ ((L ⊔ Q : Subgroup G) : Set G) := hxLQ
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left L Q hQL] at hxLQ'
-    obtain ⟨l, hl, q, hq, hlq⟩ := hxLQ'
-    obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 hQ
-    obtain ⟨l', hl', hpow⟩ := mul_pow_mem_of_normalizing hQL hl hq (Nat.card ↥Q)
-    have hq1 : q ^ Nat.card ↥Q = 1 := by
-      have : (⟨q, hq⟩ : ↥Q) ^ Nat.card ↥Q = 1 := pow_card_eq_one'
-      exact congrArg Subtype.val this
-    have hlq' : l * q = x := hlq
-    rw [hq1, mul_one, hlq'] at hpow
-    have hmem : x ^ Nat.card ↥Q ∈ L ⊓ Subgroup.centralizer (U : Set G) :=
-      ⟨by rw [hpow]; exact hl', Subgroup.pow_mem _ hxC _⟩
-    obtain ⟨k, hk⟩ := hker ⟨_, hmem⟩
-    have h1 : (x ^ Nat.card ↥Q) ^ 2 ^ k = 1 := by
-      have := congrArg Subtype.val hk
-      simpa using this
-    refine ⟨a + k, Subtype.ext ?_⟩
-    have h2 : x ^ 2 ^ (a + k) = 1 := by
-      rw [← h1, ← pow_mul, ha, pow_add]
-    simpa using h2
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hXN hX2
-
 theorem offender_transfer_group {U V₀ Q : Subgroup G} (hUe : IsElemAbelian 2 U)
     (hVe : IsElemAbelian 2 V₀) (hUV : U ≤ V₀) (hQU : Q ≤ Subgroup.normalizer (U : Set G))
     (hfaith : ∀ q ∈ Q, (∀ u ∈ U, q * u = u * q) → ∀ v ∈ V₀, q * v = v * q)
@@ -231,7 +162,7 @@ theorem offender_transfer_group {U V₀ Q : Subgroup G} (hUe : IsElemAbelian 2 U
     obtain ⟨q, hqN, hqQ, hqσ⟩ := FLc.mem_autOn_iff.1 (hAQ hσ)
     refine ⟨⟨q * (w : G) * q⁻¹, (Subgroup.mem_normalizer_iff.1 (hQU hqQ) w).1 w.2⟩, ?_⟩
     apply Subtype.ext
-    rw [← hqσ, FLc.conjAct_coe hqN]
+    rw [← hqσ, SimsF5.tr_conjAct_apply hqN]
     rfl
   have hfaith' : ∀ σ ∈ A, (∀ w : ↥U, σ (ι w) = ι w) → σ = 1 := by
     intro σ hσ h1
@@ -240,14 +171,14 @@ theorem offender_transfer_group {U V₀ Q : Subgroup G} (hUe : IsElemAbelian 2 U
       intro u hu
       have h2 := congrArg (fun x : ↥V₀ => (x : G)) (h1 ⟨u, hu⟩)
       rw [← hqσ] at h2
-      simp only [FLc.conjAct_coe hqN] at h2
+      simp only [SimsF5.tr_conjAct_apply hqN] at h2
       have h3 : q * u * q⁻¹ = u := h2
       calc q * u = (q * u * q⁻¹) * q := by group
         _ = u * q := by rw [h3]
     ext v
     rw [← hqσ]
     show ((conjAct V₀ ⟨q, hqN⟩ v : ↥V₀) : G) = ((1 : MulAut ↥V₀) v : ↥V₀)
-    rw [FLc.conjAct_coe hqN, MulAut.one_apply]
+    rw [SimsF5.tr_conjAct_apply hqN, MulAut.one_apply]
     have h4 := hfaith q hqQ hqU v v.2
     calc q * (v : G) * q⁻¹ = ((v : G) * q) * q⁻¹ := by rw [h4]
       _ = v := by group
@@ -259,11 +190,11 @@ theorem offender_transfer_group {U V₀ Q : Subgroup G} (hUe : IsElemAbelian 2 U
     have hqU : q ∈ Subgroup.normalizer (U : Set G) := hQU hqQ
     refine FLc.mem_autOn_iff.2 ⟨q, hqU, hqQ, ?_⟩
     ext w
-    rw [FLc.conjAct_coe hqU]
+    rw [SimsF5.tr_conjAct_apply hqU]
     have h1 := hσ w
     rw [← hqσ] at h1
     have h2 := congrArg (fun x : ↥V₀ => (x : G)) h1
-    simp only [FLc.conjAct_coe hqN] at h2
+    simp only [SimsF5.tr_conjAct_apply hqN] at h2
     exact h2.symm
   exact ⟨B, hBQ, hBQ.trans hX' |> fun h => h, hBne, hBab, hBmax⟩
 
@@ -297,10 +228,10 @@ theorem input15128OffenderTransfer_holds : Input15128OffenderTransfer := by
       calc z * s = (s * z * s⁻¹) * s := by rw [this]
         _ = s * z := by group)
   have hSU : s1516 T Z₁ ≤ Subgroup.normalizer (uOf1527 Z₂ L : Set G) :=
-    le_normalizer_conjClosure_of_le5 hSZ2 hSN
+    le_normalizer_conjClosure_of_le15129 hSZ2 hSN
   have hLQU : L ⊔ q1_1516 Mc Z₁ ≤ Subgroup.normalizer (uOf1527 Z₂ L : Set G) :=
     sup_le hF.LU (hQS.trans hSU)
-  have hU2 : IsPGroup 2 ↥(uOf1527 Z₂ L) := isPGroup_two_of_sq hU.2
+  have hU2 : IsPGroup 2 ↥(uOf1527 Z₂ L) := OddStandard.Solomon75.isPGroup_two_of_sq hU.2
   have hUP : uOf1527 Z₂ L ≤ pCoreOf 2 (L ⊔ q1_1516 Mc Z₁) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hULQ hLQU hU2
   have hPQ : pCoreOf 2 (L ⊔ q1_1516 Mc Z₁) ≤ q1_1516 Mc Z₁ :=
@@ -352,7 +283,7 @@ theorem input15128OffenderTransfer_holds : Input15128OffenderTransfer := by
     exact Subgroup.mem_centralizer_iff.1 (hV₀C hv) q hqP
   obtain ⟨B, hBQ, hBoff⟩ := offender_transfer_group hU hV hUV (hQS.trans hSU) hfaith hAQ hAoff
     (autOn (L ⊔ s1516 T Z₁) (uOf1527 Z₂ L))
-    (FLc.autOn_mono' (hQS.trans le_sup_right)) |> fun h => h
+    (SBc17.autOn_mono_left (hQS.trans le_sup_right)) |> fun h => h
   exact ⟨hU, B, hBQ, hBoff⟩
 
 end CFSG.Quasithin

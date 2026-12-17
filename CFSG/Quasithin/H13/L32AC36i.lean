@@ -5,6 +5,9 @@ public import CFSG.Quasithin.H13.L32AC50h
 public import CFSG.Quasithin.Background.H16TwoM22
 public import CFSG.Quasithin.H13.L32AC36b
 public import CFSG.Quasithin.H13.L32AC36f
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -110,7 +113,7 @@ theorem false_of_m22_core
   have hTN := Setting147.T_le_N_l1 S h1332
   have hTKn : T ≤ Subgroup.normalizer (K : Set G) := hTH.trans hKnH
   have hXN : l1 T L V ⊔ T ≤ Subgroup.normalizer (X : Set G) :=
-    sup_le (le_sup_left.trans Subgroup.le_normalizer) fun t ht => mem_normalizer_sup'' (hTN ht)
+    sup_le (le_sup_left.trans Subgroup.le_normalizer) fun t ht => mem_normalizer_sup_of_mem (hTN ht)
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hTKn ht⟩)
   have hO2NK : pCoreOf 2 NK ≤ pCoreOf 2 (l1 T L V ⊔ T) := by
     have h1 : pCoreOf 2 NK ≤ T ⊓ K := pCoreOf_le_of_isSylowTwoOf hTKNK
@@ -190,7 +193,7 @@ theorem false_of_m22_core
   have hup := CFSG.Quasithin.H.Mathieu.card_fixMod_le_of_pCoreOf_le h16 hcode hNcL hNcard' hO2R
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   obtain ⟨hVe, hV8, -, hV12, -⟩ := hMod G T L V S.hyp.hyp S.hyp.fsu
-  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => isElemAbelian_comm hVe ha hb
+  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hVe ha hb
   have hV4 : (fsuV1 T V).relIndex V = 4 := by
     have h1 := Subgroup.relIndex_mul_card (fsuV1 T V) V
     rw [inf_eq_left.mpr (inf_le_left : fsuV1 T V ≤ V), hV8, hV12] at h1

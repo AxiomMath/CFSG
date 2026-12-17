@@ -254,9 +254,9 @@ theorem pRank_pCore_quotient_le_two (hK : CFSG.QuasithinUnique.quasithinIsQTKECa
   rw [pRank_top_subtype]
   refine (CFSG.SectionRank.pRank_mono hq.one_lt le_top).trans ?_
   have : (CFSG.Open.pCore 2 M).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  rw [CFSG.SectionRank.pRank_quotient_two_group _ (CFSG.LieType.BorelTits.pCore_isPGroup 2) hq hq2,
+  rw [H13.Ch4.CentK.pRank_quotient_two_top _ (CFSG.LieType.BorelTits.pCore_isPGroup 2) hq hq2,
     pRank_top_subtype]
-  exact pRank_le_two_of_isTwoLocal_cat hK hM hq hq2
+  exact pRank_le_two_of_isTwoLocal hK hM hq hq2
 
 theorem pow_eq_one_of_odd_of_relIndex {X : Subgroup G} {p : ℕ} (hXp : (pCoreOf 2 X).relIndex X = p)
     {x : G} (hx : x ∈ X) (hodd : Odd (orderOf x)) : x ^ p = 1 := by

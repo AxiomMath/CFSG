@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7CF24J0
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7CF24Grp
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7SuzCSMain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Sporadic.SuzOddCore.SmallAut
 
 public section
 
@@ -42,7 +44,7 @@ theorem sq_eq_one_of_inv
     (α : MulAut L) (hα : α * α = 1) (q₀ : L →* suzM) (hq₀ : Function.Surjective q₀)
     {a : Equiv.Perm (Fin 1782)} (ha : a ∈ suzT)
     (hQα : ∀ x, ((q₀ (α x) : suzM) : Equiv.Perm (Fin 1782)) = a * q₀ x * a⁻¹) : a * a = 1 := by
-  apply suzAutModel.inj (a * a) (suzT.mul_mem ha ha)
+  apply HardMathSupport.Dickson.LocalTwoBalance.suz_autModel.inj (a * a) (suzT.mul_mem ha ha)
   intro p hp
   obtain ⟨x, hx⟩ := hq₀ ⟨p, hp⟩
   have h1 := hQα (α x)
@@ -74,7 +76,7 @@ theorem exists_model
   have hσ : ∀ x, σ (q₀ x) = q₀ (α x) := fun x => by
     simp only [hσd, hq₀, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.trans_apply,
       MulEquiv.symm_apply_apply, QuotientGroup.mk'_apply, hαb, QuotientGroup.congr_mk]
-  obtain ⟨a, haT, ha⟩ := suzAutModel.surj σ
+  obtain ⟨a, haT, ha⟩ := HardMathSupport.Dickson.LocalTwoBalance.suz_autModel.surj σ
   have hQα : ∀ x, ((q₀ (α x) : suzM) : Equiv.Perm (Fin 1782)) = a * q₀ x * a⁻¹ :=
     fun x => by rw [← hσ, ha]
   have ha2 := sq_eq_one_of_inv α hα q₀ hq₀s haT hQα
@@ -142,7 +144,7 @@ theorem exists_model
         exact ⟨fun h => ⟨h.2, h.1⟩, fun h => ⟨h.2, h.1⟩⟩) K F hF hKF hKc
     have hBcard : Nat.card ((K.map (suzM.subtype.comp q)).subgroupOf (invE i) ⧸
         center ((K.map (suzM.subtype.comp q)).subgroupOf (invE i))) = 20160 := by
-      rw [card_quotient_center_equiv (subgroupOfEquivOfLe hKC),
+      rw [card_quotient_center_congr (subgroupOfEquivOfLe hKC),
         card_map_quotient_center _ hQker hKq, hK]
     interval_cases i
     · refine ⟨q, hqs, hqk, ?_⟩

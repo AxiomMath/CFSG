@@ -18,6 +18,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8YC7
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T01
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T02
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26TH01
+import CFSG.ClassicalInvolution.Q3.Q3CLWylA
 
 public section
 
@@ -114,7 +115,7 @@ theorem frame_rep_le_cenZ (hs : Std8 Ω K J S R T W z t) (F : T8YY.FrameData Ω 
   have c := Q3CL.T8.ctxOf (T8.partIHyp_of_std8 hs) hs.hW.1
   intro r hr
   rw [T8.mem_cenZ_iff, zt_eq_frame F]
-  exact T8YY.commute_frame_prod_of_mem_DSet c F.ρ F.hadj F.hclos F.hz (F.ρ i).hR hr 0 1
+  exact Q3CL.Wyl.commute_frame_prod_of_mem_DSet c F.ρ F.hadj F.hclos F.hz (F.ρ i).hR hr 0 1
 
 theorem frame_xMem (hs : Std8 Ω K J S R T W z t) (F : T8YY.FrameData Ω W K J z t)
     (i : Fin 4) : T8.XMem Ω (z * t) (F.ρ i).K := by

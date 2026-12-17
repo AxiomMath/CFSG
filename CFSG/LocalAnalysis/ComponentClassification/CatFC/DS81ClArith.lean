@@ -38,39 +38,12 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
 namespace CFSG.ComponentClassification.CatFC.DS81.ClArith
-
-theorem two_pow_mod_of_two_pow_eleven {p : ℕ} (hp : 2 ^ 11 % p = 1) (m : ℕ) :
-    2 ^ m % p = 2 ^ (m % 11) % p := by
-  conv_lhs => rw [← Nat.div_add_mod m 11, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod, hp, one_pow, Nat.one_mod_eq_one.mpr (by
-    rintro rfl; simp at hp), one_mul, Nat.mod_mod]
-
-theorem dvd_two_pow_sub_one_iff_mod {p : ℕ} (m : ℕ) : p ∣ 2 ^ m - 1 ↔ 1 % p = 2 ^ m % p :=
-  (Nat.modEq_iff_dvd' (Nat.one_le_two_pow)).symm
-
-theorem twentythree_dvd_two_pow_sub_one_iff (m : ℕ) : 23 ∣ 2 ^ m - 1 ↔ 11 ∣ m := by
-  rw [dvd_two_pow_sub_one_iff_mod, two_pow_mod_of_two_pow_eleven (by norm_num) m,
-    Nat.dvd_iff_mod_eq_zero]
-  have h := Nat.mod_lt m (by norm_num : 0 < 11)
-  generalize m % 11 = r at h ⊢
-  interval_cases r <;> decide
-
-theorem eightynine_dvd_two_pow_sub_one_iff (m : ℕ) : 89 ∣ 2 ^ m - 1 ↔ 11 ∣ m := by
-  rw [dvd_two_pow_sub_one_iff_mod, two_pow_mod_of_two_pow_eleven (by norm_num) m,
-    Nat.dvd_iff_mod_eq_zero]
-  have h := Nat.mod_lt m (by norm_num : 0 < 11)
-  generalize m % 11 = r at h ⊢
-  interval_cases r <;> decide
-
-theorem not_twentythree_dvd_two_pow_add_one (m : ℕ) : ¬ 23 ∣ 2 ^ m + 1 := by
-  rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, two_pow_mod_of_two_pow_eleven (by norm_num) m]
-  have h := Nat.mod_lt m (by norm_num : 0 < 11)
-  generalize m % 11 = r at h ⊢
-  interval_cases r <;> decide
 
 theorem not_eightynine_dvd_two_pow_add_one (m : ℕ) : ¬ 89 ∣ 2 ^ m + 1 := by
   rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, two_pow_mod_of_two_pow_eleven (by norm_num) m]

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212C
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Nat
 public import CFSG.Quasithin.Background.B5FinS8Core
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,13 +30,10 @@ theorem heartAdd_apply (x : ↥(evenWeight 8)) :
     heartAdd x = (B5FinWedge.wedgeEquiv4 (ZMod 2)).symm (B5FinS8.qform (x : Fin 8 → ZMod 2)) :=
   rfl
 
-theorem mem_evenWeight {m : ℕ} {x : Fin m → ZMod 2} : x ∈ evenWeight m ↔ ∑ i, x i = 0 :=
-  AddMonoidHom.mem_ker
-
 theorem heartAdd_surjective : Function.Surjective heartAdd := by
   intro t
   obtain ⟨x, hx, hxq⟩ := B5FinS8.exists_qform_eq ((B5FinWedge.wedgeEquiv4 (ZMod 2)) t)
-  refine ⟨⟨x, mem_evenWeight.mpr hx⟩, ?_⟩
+  refine ⟨⟨x, C124.mem_evenWeight_iff'.mpr hx⟩, ?_⟩
   rw [heartAdd_apply]
   change (B5FinWedge.wedgeEquiv4 (ZMod 2)).symm (B5FinS8.qform x) = t
   rw [hxq, LinearEquiv.symm_apply_apply]
@@ -45,7 +46,7 @@ theorem const_iff (x : Fin 8 → ZMod 2) :
 theorem heartAdd_ker : heartAdd.ker = constWeight 8 := by
   ext x
   rw [AddMonoidHom.mem_ker, heartAdd_apply, LinearEquiv.map_eq_zero_iff]
-  rw [B5FinS8.qform_eq_zero_iff _ (mem_evenWeight.mp x.2)]
+  rw [B5FinS8.qform_eq_zero_iff _ (C124.mem_evenWeight_iff'.mp x.2)]
   change _ ↔ ∀ i j, (x : Fin 8 → ZMod 2) i = (x : Fin 8 → ZMod 2) j
   rw [const_iff]
 
@@ -63,19 +64,9 @@ theorem heartEquiv_perm (σ : alternatingGroup (Fin 8)) (x : ↥(evenWeight 8)) 
         (heartEquiv (QuotientAddGroup.mk x)) := by
   rw [heartEquiv_mk, heartEquiv_mk]
   have h := B5FinS8.qHom_alt σ (Multiplicative.ofAdd (x : Fin 8 → ZMod 2))
-    ((G6.mem_coreMod).2 (mem_evenWeight.mp x.2))
+    ((G6.mem_coreMod).2 (C124.mem_evenWeight_iff'.mp x.2))
   have h' := congrArg Multiplicative.toAdd h
   exact h'
-
-theorem extSqAct_one_right (γ : ↥(StatedSL 4 (ZMod 2))) :
-    extSqAct (ZMod 2) 4 γ 1 = 1 := by
-  simp [extSqAct]
-
-theorem alpha_injective : Function.Injective B5FinS8.alpha := by
-  intro σ τ h
-  apply B5FinS8.alphaHom_bijective.1
-  have h1 := congrArg B5FinS8.slEquiv h
-  simpa [B5FinS8.alpha] using h1
 
 theorem natAct_one {m : ℕ} (Γ : Subgroup (Matrix.GeneralLinearGroup (Fin m) (ZMod 2))) (g : ↥Γ) :
     natAct Γ g 1 = 1 := by
@@ -111,7 +102,7 @@ theorem exists_act_L {l : G} (hl : l ∈ L) :
     ∃ a ∈ perfectCore (L ⊓ H), ∀ v ∈ ⁅reducedAggregate (L ⊔ T), L⁆, l * v * l⁻¹ = a * v * a⁻¹ := by
   have hLHO : perfectCore (L ⊓ H) ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     ((perfectCore_le _).trans inf_le_left).trans (le_normalizer_pCoreOf 2 L)
-  obtain ⟨a, ha, o, ho, rfl⟩ := (mem_sup_of_le_normalizer hLHO).mp (c.L_le hl)
+  obtain ⟨a, ha, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hLHO).mp (c.L_le hl)
   refine ⟨a, ha, fun v hv => ?_⟩
   have hov : o * v = v * o :=
     (Subgroup.mem_centralizer_iff.mp (c.pCoreOf_le_centralizer_V c.pCoreOf_L_le ho) v hv).symm
@@ -123,7 +114,7 @@ theorem exists_act_sup {y : G} (hy : y ∈ perfectCore (L ⊓ H) ⊔ pCoreOf 2 I
   have hRN : pCoreOf 2 I ≤ Subgroup.normalizer (perfectCore (L ⊓ H) : Set G) :=
     c.hypC28.le_M.trans c.LH_normal
   rw [sup_comm] at hy
-  obtain ⟨r, hr, a, ha, rfl⟩ := (mem_sup_of_le_normalizer hRN).mp hy
+  obtain ⟨r, hr, a, ha, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hRN).mp hy
   refine ⟨a, ha, fun v hv => ?_⟩
   have hav : a * v * a⁻¹ ∈ ⁅reducedAggregate (L ⊔ T), L⁆ := by
     have hLHN : perfectCore (L ⊓ H) ≤
@@ -354,7 +345,7 @@ theorem L_le_normalizer_V :
   have hRN : L ⊔ T ≤ Subgroup.normalizer (reducedAggregate (L ⊔ T) : Set G) := by
     rw [← c.omega_eq]
     exact (le_normalizer_pCoreOf 2 _).trans (normalizer_le_normalizer_omegaOneCenterOf _)
-  exact fun l hl => mem_normalizer_commutator (hRN (Subgroup.mem_sup_left hl))
+  exact fun l hl => mem_normalizer_commutator' (hRN (Subgroup.mem_sup_left hl))
     (Subgroup.le_normalizer hl)
 
 theorem slExteriorTwo_of_alt
@@ -395,7 +386,7 @@ theorem slExteriorTwo_of_alt
   unfold SLExteriorTwo
   rw [c.autOn_eq le_rfl c.L_le_normalizer_V hAV]
   exact T4213N.realizes_of_equiv hAV (FFModel.extSq (ZMod 2) 4) (fun _ => trivial)
-    (fun _ => Subgroup.mem_bot) T4213N.extSqAct_one_right (B5FinS8.alpha.comp α₀)
+    (fun _ => Subgroup.mem_bot) S125Nat.extSqAct_one (B5FinS8.alpha.comp α₀)
     (B5FinS8.alpha_surjective.comp hα₀) hker f hfeq
 
 end Conf4212

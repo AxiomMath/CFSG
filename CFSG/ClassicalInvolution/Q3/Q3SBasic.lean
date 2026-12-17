@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -8,16 +9,6 @@ namespace CFSG.ClassicalInvolution.Q3
 
 open CFSG.Open CFSG.ClassicalInvolution
 open scoped MatrixGroups
-
-theorem sl2Three_eq_of_mul_self_eq_one :
-    ∀ a b : SL(2, ZMod 3), a * a = 1 → b * b = 1 → a ≠ 1 → b ≠ 1 → a = b := by
-  decide +kernel
-
-theorem sl2Three_exists_orderOf_three : ∃ g : SL(2, ZMod 3), orderOf g = 3 := by
-  have h : ∃ g : SL(2, ZMod 3), g ^ 3 = 1 ∧ g ≠ 1 := by decide +kernel
-  obtain ⟨g, hg3, hg1⟩ := h
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact ⟨g, orderOf_eq_prime hg3 hg1⟩
 
 theorem sl2Three_exists_orderOf_four : ∃ g : SL(2, ZMod 3), orderOf g = 4 := by
   have h : ∃ g : SL(2, ZMod 3), g ^ 2 ≠ 1 ∧ g ^ 4 = 1 := by decide +kernel
@@ -33,7 +24,7 @@ variable {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} {z : Y}
 omit [Finite Y] in
 theorem IsClassicalMember3.le_centralizer (h : IsClassicalMember3 L z) :
     L ≤ Subgroup.centralizer ({z} : Set Y) :=
-  isSubnormal_le h.subnormal
+  IsSubnormal.le h.subnormal
 
 omit [Finite Y] in
 theorem IsClassicalMember3.mul_eq {x : Y} (h : IsClassicalMember3 L z) (hx : x ∈ L) :
@@ -76,7 +67,7 @@ theorem IsClassicalMember3.eq_of_orderOf_eq_two (h : IsClassicalMember3 L z) {x 
     rw [hw] at this
     exact absurd this (by decide)
   have heq : ψ x' = ψ z' := by
-    refine sl2Three_eq_of_mul_self_eq_one _ _ ?_ ?_ (hne x' hx') (hne z' hz')
+    refine sl23_sq_unique _ _ ?_ ?_ (hne x' hx') (hne z' hz')
     · rw [← map_mul, hsq x' hx', map_one]
     · rw [← map_mul, hsq z' hz', map_one]
   have hker : x'⁻¹ * z' ∈ classicalInvolutionOddCore L :=

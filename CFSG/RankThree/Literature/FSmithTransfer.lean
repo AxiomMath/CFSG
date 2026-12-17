@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -21,11 +22,6 @@ variable {H : Subgroup G} (ϕ : H →* Multiplicative (ZMod 2)) (a : G)
   if h : (Quotient.out X)⁻¹ * a * Quotient.out X ∈ H then ϕ ⟨_, h⟩ else 1
 
 variable {a}
-
-theorem smul_mk_eq_iff {x : G} : a • (x : G ⧸ H) = x ↔ x⁻¹ * a * x ∈ H := by
-  rw [MulAction.Quotient.smul_mk, QuotientGroup.eq, smul_eq_mul]
-  have e : (a * x)⁻¹ * x = (x⁻¹ * a * x)⁻¹ := by group
-  rw [e, inv_mem_iff]
 
 theorem tau_mk {x : G} (hx : x⁻¹ * a * x ∈ H) : tau ϕ a (x : G ⧸ H) = ϕ ⟨_, hx⟩ := by
   obtain ⟨h, hh⟩ : ∃ h : H, Quotient.out (x : G ⧸ H) = x * h := by
@@ -69,7 +65,7 @@ theorem transfer_eq_prod_fixed [Finite G] [Fintype (G ⧸ H)] [DecidableEq (G �
     rw [Quotient.mk''_eq_mk, Quotient.eq, orbitRel_apply]
   have hmem : (Quotient.out (Quotient.out q))⁻¹ * a * Quotient.out (Quotient.out q) ∈ H ↔
       a • Quotient.out q = Quotient.out q := by
-    rw [← smul_mk_eq_iff, QuotientGroup.out_eq']
+    rw [← smul_coe_eq_iff, QuotientGroup.out_eq']
   by_cases hX₀ : a • Quotient.out q = Quotient.out q
   · have hper : Function.minimalPeriod (fun x => a • x) (Quotient.out q) = 1 :=
       Function.minimalPeriod_eq_one_iff_isFixedPt.mpr hX₀
@@ -151,12 +147,12 @@ theorem even_card_of_involution {α : Type*} [DecidableEq α] {s : Finset α} (�
   have h2 : τ ^ 2 = 1 := by
     ext x
     simp [τ, pow_two, hinv x x.2]
-  have hsupp : τ.support = Finset.univ := by
+  have hsupp : τ.supportFinset = Finset.univ := by
     ext x
-    simp only [Equiv.Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     intro h
     exact hne x x.2 (congrArg Subtype.val h)
-  have h := Equiv.Perm.two_dvd_card_support h2
+  have h := Equiv.Perm.two_dvd_card_supportFinset h2
   rw [hsupp, Finset.card_univ, Fintype.card_coe] at h
   exact even_iff_two_dvd.mpr h
 
@@ -171,7 +167,7 @@ theorem eq_one_of_forall_smul_eq (hz : z ≠ 1)
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective X
   have hc : ∀ f ∈ F, (x * z * x⁻¹) * f = f * (x * z * x⁻¹) := by
     intro f hf
-    have h1 := smul_mk_eq_iff.mp (hX f hf)
+    have h1 := smul_coe_eq_iff.mp (hX f hf)
     have h2 := mem_centralizer_singleton_iff.mp h1
     calc x * z * x⁻¹ * f = x * (z * (x⁻¹ * f * x)) * x⁻¹ := by group
       _ = x * ((x⁻¹ * f * x) * z) * x⁻¹ := by rw [h2]
@@ -188,7 +184,7 @@ theorem eq_one_of_forall_smul_eq (hz : z ≠ 1)
 
 theorem smul_one_coset {h : G} (hh : h ∈ centralizer ({z} : Set G)) :
     h • ((1 : G) : G ⧸ centralizer ({z} : Set G)) = ((1 : G) : G ⧸ centralizer ({z} : Set G)) := by
-  rw [smul_mk_eq_iff, inv_one, one_mul, mul_one]
+  rw [smul_coe_eq_iff, inv_one, one_mul, mul_one]
   exact hh
 
 theorem tau_one_coset (ha : a ∈ centralizer ({z} : Set G)) :
@@ -205,7 +201,7 @@ theorem tau_smul_of_commute {w : G} (hw : w * a = a * w) {X : G ⧸ centralizer 
     (hX : a • X = X) : a • w • X = w • X ∧ tau ϕ a (w • X) = tau ϕ a X := by
   refine ⟨by rw [smul_smul, ← hw, mul_smul, hX], ?_⟩
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective X
-  have h0 : y⁻¹ * a * y ∈ centralizer ({z} : Set G) := smul_mk_eq_iff.mp hX
+  have h0 : y⁻¹ * a * y ∈ centralizer ({z} : Set G) := smul_coe_eq_iff.mp hX
   have e : (w * y)⁻¹ * a * (w * y) = y⁻¹ * a * y := by
     have hwa : w⁻¹ * a * w = a := by rw [mul_assoc, ← hw, inv_mul_cancel_left]
     calc (w * y)⁻¹ * a * (w * y) = y⁻¹ * (w⁻¹ * a * w) * y := by group
@@ -227,7 +223,7 @@ theorem tau_smul_of_conj_eq {e y : G} (he : e⁻¹ * a * e = a * z)
     rw [e1]
     exact mul_mem ha hz
   rw [MulAction.Quotient.smul_mk, smul_eq_mul]
-  refine ⟨smul_mk_eq_iff.mpr h1, ?_⟩
+  refine ⟨smul_coe_eq_iff.mpr h1, ?_⟩
   rw [tau_mk ϕ h1, tau_mk ϕ ha]
   have : (⟨_, h1⟩ : centralizer ({z} : Set G)) = ⟨_, ha⟩ * ⟨_, hz⟩ := Subtype.ext e1
   rw [this, map_mul, hϕz, mul_one]
@@ -304,12 +300,12 @@ theorem exists_pairing [Finite G] (hz : z ≠ 1) (hz2 : z * z = 1)
             _ = Y := hfix
       exact horb Y hY (eq_one_of_forall_smul_eq hz hCF hall)
     · obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective Y
-      have ha0 : y⁻¹ * a * y ∈ centralizer ({z} : Set G) := smul_mk_eq_iff.mp haY
-      have hz0 : y⁻¹ * z * y ∈ centralizer ({z} : Set G) := smul_mk_eq_iff.mp (hzY _ hY)
+      have ha0 : y⁻¹ * a * y ∈ centralizer ({z} : Set G) := smul_coe_eq_iff.mp haY
+      have hz0 : y⁻¹ * z * y ∈ centralizer ({z} : Set G) := smul_coe_eq_iff.mp (hzY _ hY)
       have hc₁0 : y⁻¹ * c₁ * y ∈ centralizer ({z} : Set G) :=
-        smul_mk_eq_iff.mp (hcase c₁ hc₁F hc₁a _ hY)
+        smul_coe_eq_iff.mp (hcase c₁ hc₁F hc₁a _ hY)
       have hc₂0 : y⁻¹ * c₂ * y ∈ centralizer ({z} : Set G) :=
-        smul_mk_eq_iff.mp (hcase c₂ hc₂F hc₂a _ hY)
+        smul_coe_eq_iff.mp (hcase c₂ hc₂F hc₂a _ hY)
       have hϕz : ϕ ⟨_, hz0⟩ = 1 := by
         have e2 : y⁻¹ * z * y = (y⁻¹ * c₁ * y) * (y⁻¹ * c₂ * y) * (y⁻¹ * c₁ * y)⁻¹ *
             (y⁻¹ * c₂ * y)⁻¹ := by

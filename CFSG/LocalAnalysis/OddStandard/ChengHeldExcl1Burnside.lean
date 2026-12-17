@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl1Pi
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl1Tools
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec2Img
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSetupConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,12 +29,12 @@ theorem Chart4.not_isConj_q_pi_of_field_zero
     rw [← pow_two]; exact orderOf_dvd_iff_pow_eq_one.1 (by simp [d.q_ord])
   have hπX : c.pi ∈ d.X := d.S_le_X c.mem.1
   have hX : IsSylowOf 2 d.X (⊤ : Subgroup G) := c.X_sylow_G_of_facts hα h hP hQ
-  have hmemX₂ : ∀ x, x ∈ CFSG.conjugate d.X g ↔ g * x * g⁻¹ ∈ d.X := fun x => mem_conjugate_iff
+  have hmemX₂ : ∀ x, x ∈ CFSG.conjugate d.X g ↔ g * x * g⁻¹ ∈ d.X := fun x => ASVolI.ChIJK.burnsideI2BN_mem_conjugate
   have hX₂syl : IsSylowOf 2 (CFSG.conjugate d.X g) (⊤ : Subgroup G) := by
     have := isSylowOf_conjugate hX g
     have htop : CFSG.conjugate (⊤ : Subgroup G) g = ⊤ := by
       ext x
-      simp [mem_conjugate_iff]
+      simp [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     rwa [htop] at this
   have hHX : (d.X ⊓ centralizer ({c.pi} : Set G) : Subgroup G) ≤ d.X := inf_le_left
   have hHX₂ : (d.X ⊓ centralizer ({c.pi} : Set G) : Subgroup G) ≤ CFSG.conjugate d.X g :=
@@ -42,7 +43,7 @@ theorem Chart4.not_isConj_q_pi_of_field_zero
     card_le_two_mul_centralizer hqcomm hqq (c.cj_pi_of_X hα h hP hQ hk)
   have hcard₂ : Nat.card (CFSG.conjugate d.X g) ≤
       2 * Nat.card ↥(d.X ⊓ centralizer ({c.pi} : Set G)) := by
-    rw [card_conjugate]
+    rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
     exact hcard
   have h1 : d.X ≤ normalizer ((d.X ⊓ centralizer ({c.pi} : Set G) : Subgroup G) : Set G) :=
     le_normalizer_of_card_le_two_mul hHX hcard

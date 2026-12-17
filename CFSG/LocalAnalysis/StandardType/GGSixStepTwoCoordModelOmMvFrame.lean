@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.S11d.LieCentralizerBlock
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerOrth
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -94,7 +95,7 @@ variable [NeZero p] {cE : D ≃ₗ[K] D}
       CoordSpNs.torD_apply, CoordSpNs.torD_apply, toAdd_mul, extC_add]
     congr 2
     funext i
-    rw [Pi.add_apply, CoordSL.pow_val_add hcp, mul_apply_eq_comp]
+    rw [Pi.add_apply, pow_val_add_of_pow_eq_one hcp, mul_apply_eq_comp]
 
 theorem coordHom_apply (a : Fin r → Fin s) (hcp : cE ^ p = 1) (t : Fin r → ZMod p)
     (d : Fin s → D) (w : κ → K) :
@@ -119,18 +120,6 @@ variable {K : Type} [Field K] {D V : Type} [AddCommGroup D] [Module K D] [AddCom
 @[expose] def Active (Φ : ((Fin s → D) × (κ → K)) ≃ₗ[K] V) (A : Subgroup (V ≃ₗ[K] V))
     (i : Fin s) : Prop :=
   ∃ b ∈ A, ∃ y : D, b (Φ (Pi.single i y, 0)) ≠ Φ (Pi.single i y, 0)
-
-theorem orthDerived_le_O (Q : QuadraticForm K V) :
-    orthDerived Q ≤ TauCeti.QuadraticMap.orthogonalGroup Q := by
-  refine Subgroup.commutator_le.mpr fun g hg h hh => ?_
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hg hh) (inv_mem hg)) (inv_mem hh)
-
-theorem powE_apply {c : D →ₗ[K] D} {cE : D ≃ₗ[K] D} (hcE : ∀ x, cE x = c x) (m : ℕ) (x : D) :
-    (cE ^ m) x = (c ^ m) x := by
-  induction m generalizing x with
-  | zero => simp
-  | succ m ih => rw [CoordSpNs.pow_apply_succ, ih, hcE, pow_succ', mul_apply_eq_comp]
 
 theorem pow_fix_eq_zero [Fact p.Prime] {cE : D ≃ₗ[K] D} (hcp : cE ^ p = 1)
     (hfix : ∀ x, cE x = x → x = 0) {m : ZMod p} (hm : m ≠ 0) {y : D}
@@ -349,3 +338,31 @@ end Frame
 end OmMv
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Monster.B.Geometry
+
+public theorem ggIntCartan_parMatrix {ι : Type} (M : CoxeterMatrix ι) (C : Matrix ι ι ℤ)
+    (T : Set ι) (h : GGIntCartan M C) :
+    GGIntCartan (parMatrix M T) (C.submatrix Subtype.val Subtype.val) := by
+  constructor
+  · intro i
+    exact h.1 i.val
+  · intro i j hij
+    exact h.2 i.val j.val (fun hh => hij (Subtype.ext hh))
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.SpCoord
+open CFSG
+open Multiplicative
+variable {p : ℕ} {k : ℕ}
+
+public theorem rk1All_sgnAut_self (i : Fin k) (f : Fin k → Multiplicative (ZMod p)) :
+    sgnAut i f i = (f i)⁻¹ := by
+  rw [sgnAut_apply, Function.update_self]
+
+end CFSG.StandardType.SpCoord

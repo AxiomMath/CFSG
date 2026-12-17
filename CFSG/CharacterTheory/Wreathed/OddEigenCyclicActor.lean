@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.OddEigenCyclicActorSupport
 public import CFSG.CharacterTheory.Wreathed.BrauerWongOmega
 public import CFSG.CharacterTheory.Wreathed.SplitCyclicActor
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ theorem odd_eigensubgroup_cyclic_actor_centralizer_has_quaternion_factorization
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hAK : A ≤ Subgroup.normalizer (K : Set G) :=
-    hAE.trans (BrauerWong.normalizer_le_normalizer_centralizer E)
+    hAE.trans (normalizer_le_centralizer_normalizer E)
   have hKAbot : K ⊓ A = ⊥ := centralizer_inf_eq_bot E A hE hEodd hAc hAcard a haA ha2 hinv
   let H := K ⊔ A
   have hKH : K ≤ H := le_sup_left

@@ -71,28 +71,6 @@ private theorem diagSL3_pow {Ω : Type} [Field Ω] (d : Fin 3 → Ωˣ)
   rw [Matrix.SpecialLinearGroup.coe_pow, coe_diagSL3, coe_diagSL3, Matrix.diagonal_pow]
   congr 1
 
-private theorem frobE6_pinnedX {Ω : Type} [Field Ω] {Fr : Ω →+* Ω}
-    (γ : Fin Tag.E6.rank → ℤ) (c : Ω) :
-    frobE6 Fr (pinnedX Tag.E6 Ω γ c) = pinnedX Tag.E6 Ω γ (Fr c) := by
-  refine Units.ext ?_
-  change entrywiseHom Fr (pinnedX Tag.E6 Ω γ c : Module.End Ω (RootModule Tag.E6 Ω)) =
-    (pinnedX Tag.E6 Ω γ (Fr c) : Module.End Ω (RootModule Tag.E6 Ω))
-  exact entrywise_pinnedX Fr γ c
-
-private theorem frobE6_mem_rootSpan {Ω : Type} [Field Ω] {Fr : Ω →+* Ω}
-    {S : Set (Fin Tag.E6.rank → ℤ)} {u : ModGL Tag.E6 Ω}
-    (hu : u ∈ rootSpan Tag.E6 Ω S) :
-    frobE6 Fr u ∈ rootSpan Tag.E6 Ω S := by
-  rw [rootSpan_eq_closure] at hu ⊢
-  induction hu using Subgroup.closure_induction with
-  | mem x hx =>
-      obtain ⟨γ, hγ, c, rfl⟩ := hx
-      rw [frobE6_pinnedX]
-      exact Subgroup.subset_closure ⟨γ, hγ, Fr c, rfl⟩
-  | one => simp
-  | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
-  | inv x _ hx => rw [map_inv]; exact inv_mem hx
-
 end Helpers
 
 theorem a2BlockSplitInput_holds :

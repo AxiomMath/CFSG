@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,43 +10,9 @@ namespace CFSG.ComponentClassification.AS81.Qbar
 
 open Subgroup
 
-theorem derivedSeries_add_le {H : Type*} [Group H] {S : Subgroup H} {a : ℕ}
-    (ha : Subgroup.derivedSeries H a ≤ S) (b : ℕ) :
-    Subgroup.derivedSeries H (a + b) ≤ (Subgroup.derivedSeries S b).map S.subtype := by
-  induction b with
-  | zero =>
-    rw [add_zero, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, range_subtype]
-    exact ha
-  | succ b ih =>
-    rw [← add_assoc, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, map_commutator]
-    exact commutator_mono ih ih
-
 section Regular
 
 variable {W : Type*} [Group W]
-
-theorem mem_of_commute_of_transitive {C : Subgroup (MulAut W)}
-    (hCab : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a)
-    (htrans : ∀ x y : W, x ≠ 1 → y ≠ 1 → ∃ c ∈ C, c x = y)
-    {φ : MulAut W} (hφ : ∀ c ∈ C, φ * c = c * φ) : φ ∈ C := by
-  by_cases hW : ∃ x₀ : W, x₀ ≠ 1
-  · obtain ⟨x₀, hx₀⟩ := hW
-    have hφx : φ x₀ ≠ 1 := fun h => hx₀ ((MulEquiv.map_eq_one_iff φ).mp h)
-    obtain ⟨c₀, hc₀, hc₀x⟩ := htrans x₀ (φ x₀) hx₀ hφx
-    have key : φ = c₀ := by
-      refine MulEquiv.ext fun y => ?_
-      by_cases hy : y = 1
-      · rw [hy, map_one, map_one]
-      obtain ⟨d, hd, rfl⟩ := htrans x₀ y hx₀ hy
-      have h1 : φ (d x₀) = d (φ x₀) := by
-        rw [← MulAut.mul_apply, hφ d hd, MulAut.mul_apply]
-      rw [h1, ← hc₀x, ← MulAut.mul_apply, ← MulAut.mul_apply, hCab d hd c₀ hc₀]
-    rw [key]
-    exact hc₀
-  · push Not at hW
-    have : φ = 1 := MulEquiv.ext fun y => by rw [hW y, map_one, MulAut.one_apply]
-    rw [this]
-    exact one_mem C
 
 theorem derivedSeries_two_le_ker {H : Type*} [Group H] {C : Subgroup (MulAut W)}
     (hC : IsCyclic C) (htrans : ∀ x y : W, x ≠ 1 → y ≠ 1 → ∃ c ∈ C, c x = y)
@@ -76,12 +43,6 @@ theorem derivedSeries_two_le_ker {H : Type*} [Group H] {C : Subgroup (MulAut W)}
   intro a ha b hb
   rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def,
     hCab _ (hρC a ha) _ (hρC b hb), mul_inv_cancel_right, mul_inv_cancel]
-
-theorem isSolvable_mulAut_of_card_le_four [Finite W] (hW : Nat.card W ≤ 4) :
-    Group.IsSolvable (MulAut W) := by
-  have : Group.IsSolvable (Equiv.Perm W) := Equiv.Perm.isSolvable hW
-  exact Group.isSolvable_of_isSolvable_injective (f := MulAut.toPerm W) fun a b h =>
-    MulEquiv.ext fun x => congrArg (fun e : Equiv.Perm W => e x) h
 
 end Regular
 

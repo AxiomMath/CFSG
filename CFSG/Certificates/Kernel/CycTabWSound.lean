@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.CycTabW
 public import CFSG.Certificates.Kernel.CycTabSound
+import CFSG.Init.Core
 
 public section
 
@@ -24,7 +25,7 @@ theorem tabOKW_spec {w TT i : Nat} {F : Nat → Nat} (h : tabOKW n w TT i F = tr
       fgW w TT (2 * i * n + fgW w TT ((2 * i + 1) * n + y.val)) = y.val := by
     intro y
     have := H y.val y.isLt
-    rw [brec_and, brec_and] at this
+    rw [bAnd_eq_true, bAnd_eq_true] at this
     simp only [Nat.beq_eq, Nat.blt_eq] at this
     exact ⟨this.1, this.2.1, this.2.2⟩
   refine ⟨?_, ?_⟩
@@ -68,7 +69,7 @@ theorem onesOKW_spec {w TT : Nat} : ∀ {RS : List (List Nat)}, onesOKW n w TT R
   | v :: RS, h => by
     change Bool.rec (motive := fun _ => Bool) false (onesOKW n w TT RS)
       (eqOKW n w TT v fun x => x) = true at h
-    rw [brec_and] at h
+    rw [bAnd_eq_true] at h
     intro u hu
     rcases List.mem_cons.1 hu with rfl | hu
     · exact h.1

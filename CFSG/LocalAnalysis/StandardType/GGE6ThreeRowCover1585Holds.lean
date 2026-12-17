@@ -40,35 +40,6 @@ private local instance (priority := high) ltrcov_decEqDatum : DecidableEq GGKacD
         else isFalse (by intro h; injection h with _ h2' _; exact h2 h2')
       else isFalse (by intro h; injection h with h1' _ _; exact h1 h1')
 
-theorem ltrcov_three_dvd (n : ℕ) : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  induction n with
-  | zero => left; norm_num
-  | succ n ih =>
-    rcases ih with h | h
-    · right
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k + 1, ?_⟩
-      rw [pow_succ]; omega
-    · left
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k - 1, ?_⟩
-      rw [pow_succ]; omega
-
-private theorem ltrcov_rank_zero {lab : LargeEvenLabel} (hΛ : LargeEvenInLambda2 lab)
-    (htag : lab.tag = .E6 ∨ lab.tag = .twE6) : lab.rank = 0 := by
-  rcases htag with h | h
-  · unfold LargeEvenInLambda2 at hΛ; rw [h] at hΛ; exact hΛ.2
-  · unfold LargeEvenInLambda2 at hΛ; rw [h] at hΛ; exact hΛ.2
-
-private theorem ltrcov_label_eq {lab : LargeEvenLabel} (hΛ : LargeEvenInLambda2 lab)
-    (htag : lab.tag = .E6 ∨ lab.tag = .twE6) : lab = ⟨lab.tag, 0, lab.n⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  have hr : r = 0 := ltrcov_rank_zero hΛ htag
-  subst hr
-  rfl
-
 private theorem ltrcov_shape_lab {n : ℕ} {o : GGKacOrbit} {tag : LargeEvenLieTag} {rank k : ℕ}
     (h : ggKacShapeLabel n o.lab = (tag, rank, k)) (htag : tag ≠ .C) (hdvd : n ∣ o.lab.n) :
     o.lab = ⟨tag, rank, k * n⟩ := by
@@ -87,33 +58,6 @@ private theorem ltrcov_shape_lab {n : ℕ} {o : GGKacOrbit} {tag : LargeEvenLieT
     subst h1
     subst h2
     rw [hnmul]
-
-theorem ggKacTable_shape_transfer {T : GGKacType} {tw : Bool} {n n₀ : ℕ}
-    (hshape : (↑((ggKacTable T tw 3 n).map (GGKacDatum.shape n)) :
-        Multiset (Multiset (LargeEvenLieTag × ℕ × ℕ) × ℕ × ℕ)) =
-      ↑((ggKacTable T tw 3 n₀).map (GGKacDatum.shape n₀)))
-    {D : GGKacDatum} (hD : D ∈ ggKacTable T tw 3 n) {o : GGKacOrbit}
-    (ho : o ∈ D.orbits) :
-    ∃ D' ∈ ggKacTable T tw 3 n₀, ∃ o' ∈ D'.orbits,
-      ggKacShapeLabel n o.lab = ggKacShapeLabel n₀ o'.lab := by
-  have hmem : GGKacDatum.shape n D ∈
-      (↑((ggKacTable T tw 3 n).map (GGKacDatum.shape n)) :
-        Multiset (Multiset (LargeEvenLieTag × ℕ × ℕ) × ℕ × ℕ)) :=
-    Multiset.mem_coe.mpr (List.mem_map.mpr ⟨D, hD, rfl⟩)
-  rw [hshape] at hmem
-  obtain ⟨D', hD'mem, hD'eq⟩ := List.mem_map.mp (Multiset.mem_coe.mp hmem)
-  have hshapeOrb : ggKacShapeLabel n o.lab ∈
-      (↑(D.orbits.map (fun o => ggKacShapeLabel n o.lab)) :
-        Multiset (LargeEvenLieTag × ℕ × ℕ)) :=
-    Multiset.mem_coe.mpr (List.mem_map.mpr ⟨o, ho, rfl⟩)
-  have hfst : (↑(D.orbits.map (fun o => ggKacShapeLabel n o.lab)) :
-        Multiset (LargeEvenLieTag × ℕ × ℕ)) =
-      ↑(D'.orbits.map (fun o => ggKacShapeLabel n₀ o.lab)) := by
-    have h := congrArg Prod.fst hD'eq
-    simpa [GGKacDatum.shape] using h.symm
-  rw [hfst] at hshapeOrb
-  obtain ⟨o', ho', heqo⟩ := List.mem_map.mp (Multiset.mem_coe.mp hshapeOrb)
-  exact ⟨D', hD'mem, o', ho', heqo.symm⟩
 
 @[expose] def ltrcov_shapes : Bool → ℕ → List (LargeEvenLieTag × ℕ × ℕ)
   | false, 2 => [(.A, 1, 1), (.A, 4, 1), (.A, 2, 1), (.A, 2, 3), (.A, 5, 1), (.D, 4, 1),
@@ -544,14 +488,14 @@ theorem ggE6Three_rows_of_datum
   have hJmem := hpair.2.2
   have hn : 1 ≤ n := hΛL.1
   have hlabL_eq : (⟨t, r, n⟩ : LargeEvenLabel) = ⟨t, 0, n⟩ :=
-    ltrcov_label_eq hΛL htagL
+    ltqE6c_label_eq hΛL htagL
   rcases htagL with hE6 | hTw
   · subst hE6
     obtain ⟨T, tw, hTtw, hDmem⟩ := hValid
     have hgt : ggKacTypeOfLabel (⟨.E6, r, n⟩ : LargeEvenLabel) = some (.E6, false) := rfl
     rw [hgt] at hTtw
     cases Option.some.inj hTtw
-    rcases ltrcov_three_dvd n with h3 | h3
+    rcases ltqS1_three_dvd n with h3 | h3
     · have hclass := ltrcov_orbit_false2 hn hDmem ho hdvd h3
       exact ltrcov_rows_of_JLabel hpair
         (ltrcov_extract_false2 hn hlabL_eq hJmem hoeq hclass)
@@ -563,7 +507,7 @@ theorem ggE6Three_rows_of_datum
     have hgt : ggKacTypeOfLabel (⟨.twE6, r, n⟩ : LargeEvenLabel) = some (.E6, true) := rfl
     rw [hgt] at hTtw
     cases Option.some.inj hTtw
-    rcases ltrcov_three_dvd n with h3 | h3
+    rcases ltqS1_three_dvd n with h3 | h3
     · have hclass := ltrcov_orbit_true2 hn hDmem ho hdvd h3
       exact ltrcov_rows_of_JLabel hpair
         (ltrcov_extract_true2 hn hlabL_eq hJmem hoeq hclass)
@@ -635,7 +579,7 @@ theorem ggE6ThreeRowCover1585_of_B
   have htagL : t = .E6 ∨ t = .twE6 := hpair.2.1
   have hJmem := hpair.2.2
   have hpairKac : GGKacExcPair ⟨t, r, n⟩ 3 :=
-    ⟨by norm_num, by norm_num, ltrcov_three_dvd n,
+    ⟨by norm_num, by norm_num, ltqS1_three_dvd n,
       htagL.elim (fun h => by rw [h]; exact Or.inl rfl)
         (fun h => by rw [h]; exact Or.inr (Or.inl rfl))⟩
   obtain ⟨D, hValid, o, ho, hqs, hdvd, hΛo, hHasO⟩ :=

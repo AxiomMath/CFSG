@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Chev2StarDef
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rh
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FermatNotDvd
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,13 +15,6 @@ open CFSG.LocalAnalysis.RankThreeUC (uniqueSet mem_uniqueSet_of_le normalizer_le
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_M_of_forall_conj_mem (D : Data G) {E : Subgroup G} (hEU : E ∈ uniqueSet D.M)
-    {g : G} (hg : ∀ e ∈ E, g⁻¹ * e * g ∈ D.M) : g ∈ D.M := by
-  have hle : E ≤ D.M.map (MulAut.conj g).toMonoidHom := fun e he =>
-    ⟨g⁻¹ * e * g, hg e he, by simp [MulAut.conj_apply, mul_assoc]⟩
-  rw [← CFSG.RankThreeCoreUniqueness.Helpers.maxTwoLocal_self_normalizing D.M D.maxLocal]
-  exact mem_normalizer_iff_map_conj_eq.mpr (hEU.2 g hle)
 
 theorem mem_M_of_mem_sup_of_mem_centralizer (D : Data G) {K E : Subgroup G}
     (hE_NK : E ≤ normalizer (K : Set G)) (hEcomm : IsMulCommutative ↥E)

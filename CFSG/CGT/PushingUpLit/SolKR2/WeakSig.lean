@@ -11,8 +11,12 @@ public import CFSG.CGT.PushingUpLit.SolKR2.WeakEnd
 import CFSG.CGT.T75N.BenderCenter
 import CFSG.CGT.T75N.UnitaryTwoGen
 import CFSG.Timmesfeld.Moufang.Three
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -21,21 +25,11 @@ namespace CFSG.CGT.PushingUpLit.SolKR2
 open CFSG CFSG.Open CFSG.RankThree.GF2n.Tim78
 open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup BenderCenterInput
   UnitaryTwoGenerationInput)
-open CFSG.RankThree.GF2n (conjSubgroup_mul conjSubgroup_one conjSubgroup_eq_self_iff
-  card_conjSubgroup exists_mul_of_mem_sup le_normalizer_of_comm)
+open CFSG.RankThree.GF2n (conjSubgroup_mul conjSubgroup_one)
 open CFSG.CGT.Timmesfeld75 (conjSubgroup_inj conj_mem_conjSubgroup)
 open CFSG.RankThree.PartTwo (omegaOneSub omegaOneSub_le)
 
 variable {G : Type} [Group G]
-
-theorem elemAbelian_comm {E : Subgroup G} (hE : IsElemAbelian 2 E) :
-    ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem elemAbelian_sq {E : Subgroup G} (hE : IsElemAbelian 2 E) : ∀ x ∈ E, x * x = 1 :=
-  fun x hx => by
-    have := hE.2 x hx
-    rwa [sq] at this
 
 structure F0Facts (B : Subgroup G) (g m x : G) : Prop where
   card_C0 : Nat.card ↥(sC0 B g x) = 4
@@ -162,14 +156,6 @@ theorem sA0_eq_of_same_F0 (d : R2StarData h g m α x) {s s' f : G} (hs : s ∈ s
   rw [mul_inv_eq_one.mp h4]
 
 
-theorem mul_three_eq_one {hh : G} (h3 : hh ^ 3 = 1) : hh * hh * hh = 1 := by
-  rw [← pow_three']
-  exact h3
-
-theorem sq_eq_inv_of_pow_three {hh : G} (h3 : hh ^ 3 = 1) : hh * hh = hh⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one]
-  exact mul_three_eq_one h3
-
 theorem conj_conj_conj_eq {hh : G} (h3 : hh ^ 3 = 1) (X : Subgroup G) :
     conjSubgroup hh (conjSubgroup hh (conjSubgroup hh X)) = X := by
   ext z
@@ -182,12 +168,6 @@ theorem conjSubgroup_le_of_norm {k : G} {X E : Subgroup G} (hn : ∀ e ∈ E, k 
     (hX : X ≤ E) : conjSubgroup k X ≤ E := fun z hz => by
   have := hn _ (hX (mem_conjSubgroup.mp hz))
   rwa [show k * (k⁻¹ * z * k) * k⁻¹ = z by group] at this
-
-theorem comm_of_conj_comm {k a b : G}
-    (h : (k * a * k⁻¹) * (k * b * k⁻¹) = (k * b * k⁻¹) * (k * a * k⁻¹)) : a * b = b * a :=
-  calc a * b = k⁻¹ * ((k * a * k⁻¹) * (k * b * k⁻¹)) * k := by group
-    _ = k⁻¹ * ((k * b * k⁻¹) * (k * a * k⁻¹)) * k := by rw [h]
-    _ = b * a := by group
 
 theorem hh_fix_S {hh : G} (F : F0Facts B g m x) (T : TorusFacts B g x hh) {s : G}
     (hs : s ∈ sS B g m x) (hfix : hh * s * hh⁻¹ = s) : s = 1 := by
@@ -202,7 +182,7 @@ theorem hh_fix_S {hh : G} (F : F0Facts B g m x) (T : TorusFacts B g x hh) {s : G
 
 theorem conj_sC0_eq [Finite G] {hh : G} (d : R2StarData h g m α x)
     (T : TorusFacts B g x hh) : conjSubgroup hh (sC0 B g x) = sC0 B g x := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [card_conjSubgroup])
+  refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup])
   intro z hz
   have := hh_norm_C0 d T (mem_conjSubgroup.mp hz)
   rwa [show hh * (hh⁻¹ * z * hh) * hh⁻¹ = z by group] at this
@@ -210,9 +190,9 @@ theorem conj_sC0_eq [Finite G] {hh : G} (d : R2StarData h g m α x)
 theorem sV_decomp (F : F0Facts B g m x) {v : G} (hv : v ∈ sV B g m x) :
     ∃ c ∈ sC0 B g x, ∃ f ∈ sF0 B g m x, v = c * f := by
   have hN : sF0 B g m x ≤ Subgroup.normalizer (sC0 B g x : Set G) :=
-    le_normalizer_of_comm fun f hf c hc =>
-      elemAbelian_comm F.elem_E f (sF0_le_sE hf) c (sV_le_sE F (sC0_le_sV hc))
-  exact exists_mul_of_mem_sup hN hv
+    shift_le_normalizer_of_comm fun f hf c hc =>
+      Quasithin.SimsF5.atElem_comm F.elem_E f (sF0_le_sE hf) c (sV_le_sE F (sC0_le_sV hc))
+  exact exists_mul_of_sup hN hv
 
 theorem hh_norm_V {hh : G} (d : R2StarData h g m α x) (F : F0Facts B g m x)
     (T : TorusFacts B g x hh) {v : G} (hv : v ∈ sV B g m x) : hh * v * hh⁻¹ ∈ sV B g m x := by
@@ -223,9 +203,9 @@ theorem hh_norm_V {hh : G} (d : R2StarData h g m α x) (F : F0Facts B g m x)
 
 theorem card_sV (F : F0Facts B g m x) : Nat.card ↥(sV B g m x) = 16 := by
   have hcomm : ∀ a ∈ sC0 B g x, ∀ b ∈ sF0 B g m x, a * b = b * a := fun a ha b hb =>
-    elemAbelian_comm F.elem_E a (sV_le_sE F (sC0_le_sV ha)) b (sF0_le_sE hb)
+    Quasithin.SimsF5.atElem_comm F.elem_E a (sV_le_sE F (sC0_le_sV ha)) b (sF0_le_sE hb)
   show Nat.card ↥(sC0 B g x ⊔ sF0 B g m x) = 16
-  rw [card_sup_of_commute hcomm (sC0_inf_sF0 F), F.card_C0, F.card_F0]
+  rw [card_sup_eq_mul hcomm (sC0_inf_sF0 F), F.card_C0, F.card_F0]
 
 theorem sV_le_cent_C1 (d : R2StarData h g m α x) :
     sV B g m x ≤ Subgroup.centralizer (sC1 B g x : Set G) := by
@@ -265,7 +245,7 @@ theorem lc_member [Finite G] (d : R2StarData h g m α x) (F : F0Facts B g m x)
     IsSig B (L ⊓ sV B g m x) ∧ Nat.card ↥(L ⊓ sV B g m x) = 4 := by
   obtain ⟨c, hc, hcC0⟩ := F.exists_C1_not_C0
   refine lc_generic (IsSig B) (fun Q Q' hQ hQ' => ?_) (fun Q k hQ => hQ.conj k)
-    (fun Q hQ => IsSig.card h hQ) (elemAbelian_comm F.elem_E) F.card_E hLE hL
+    (fun Q hQ => IsSig.card h hQ) (Quasithin.SimsF5.atElem_comm F.elem_E) F.card_E hLE hL
     sC0_le_sV F.card_C0 (sV_le_sE F) (card_sV F) hLC0
     (fun e he => F.comm_C1_E c hc e he) (fun e he hce => F.cent_E c hc hcC0 e he hce)
     (fun v hv => Subgroup.mem_centralizer_iff.mp (sV_le_cent_C1 d hv) c hc) hcov
@@ -289,7 +269,7 @@ theorem sup3_le_cent_A1 (h : R2 M B) {hh : G} (T : TorusFacts B g x hh)
   · exact Subgroup.mem_centralizer_iff.mpr fun u hu => hcomm1 u hu a (hA1h ha)
   · have ha' : hh⁻¹ * (hh⁻¹ * a * hh) * hh ∈ sA0 B m :=
       mem_conjSubgroup.mp (mem_conjSubgroup.mp ha)
-    have hsq := sq_eq_inv_of_pow_three T.pow_three
+    have hsq := mul_self_eq_inv_of_cube T.pow_three
     have e : hh * a * hh⁻¹ = hh⁻¹ * (hh⁻¹ * a * hh) * hh :=
       calc hh * a * hh⁻¹ = (hh⁻¹)⁻¹ * a * hh⁻¹ := by group
         _ = (hh * hh)⁻¹ * a * (hh * hh) := by rw [hsq]
@@ -335,7 +315,7 @@ theorem hh_norm_N (d : R2StarData h g m α x) (T : TorusFacts B g x hh) {n : G}
 
 theorem hh_norm_S2 (d : R2StarData h g m α x) (T : TorusFacts B g x hh) {s : G}
     (hs : s ∈ sS2 B g x) : hh * s * hh⁻¹ ∈ sS2 B g x := by
-  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_mem_sup (sC1_le_normalizer_N hCen hU d) hs
+  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_sup (sC1_le_normalizer_N hCen hU d) hs
   have e : hh * (n * c) * hh⁻¹ = (hh * n * hh⁻¹) * (hh * c * hh⁻¹) := by group
   rw [e]
   exact (sS2 B g x).mul_mem (sN_le_sS2 (hh_norm_N hCen hU d T hn))
@@ -344,7 +324,7 @@ theorem hh_norm_S2 (d : R2StarData h g m α x) (T : TorusFacts B g x hh) {s : G}
 theorem cent_N_of_not_mem (d : R2StarData h g m α x) {s : G} (hs : s ∈ sS2 B g x)
     (hsN : s ∉ sN B g x) {n : G} (hn : n ∈ sN B g x) (hsn : s * n = n * s) :
     n ∈ sC0 B g x := by
-  obtain ⟨n₁, hn₁, c, hc, rfl⟩ := exists_mul_of_mem_sup (sC1_le_normalizer_N hCen hU d) hs
+  obtain ⟨n₁, hn₁, c, hc, rfl⟩ := exists_mul_of_sup (sC1_le_normalizer_N hCen hU d) hs
   have hcN : c ∉ sC0 B g x := fun hc0 => hsN ((sN B g x).mul_mem hn₁ (sC0_le_sN hc0))
   refine Inner.cent_C d.data31 hCen hU hc hcN hn ?_
   have h1 : n * n₁ = n₁ * n := Inner.N_comm d.data31 hCen hU hn hn₁
@@ -355,8 +335,8 @@ theorem cent_N_of_not_mem (d : R2StarData h g m α x) {s : G} (hs : s ∈ sS2 B 
 
 theorem hh_norm_S (d : R2StarData h g m α x) (F : F0Facts B g m x) (T : TorusFacts B g x hh)
     {s : G} (hs : s ∈ sS B g m x) : hh * s * hh⁻¹ ∈ sS B g m x := by
-  have hSc := elemAbelian_comm F.elem_S
-  have hSsq := elemAbelian_sq F.elem_S
+  have hSc := Quasithin.SimsF5.atElem_comm F.elem_S
+  have hSsq := Quasithin.SimsF5.atElem_sq F.elem_S
   have hinv : ∀ z ∈ conjSubgroup hh (sS B g m x), hh⁻¹ * z * hh ∈ sS B g m x :=
     fun z hz => mem_conjSubgroup.mp hz
   have hE'S2 : conjSubgroup hh (sS B g m x) ≤ sS2 B g x := fun z hz => by
@@ -390,7 +370,7 @@ theorem hh_norm_S (d : R2StarData h g m α x) (F : F0Facts B g m x) (T : TorusFa
     (fun n hn => Inner.N_sq d.data31 hCen hU hn) (sS2_le_normalizer_N hCen hU d) F.card_N
     F.card_S2 F.card_C0 sS_le_sS2 hSsq F.S_inf_N F.card_S
     (fun s hs hsN n hn hsn => cent_N_of_not_mem hCen hU d hs hsN hn hsn) sN_le_sS2 hE'S2 hE'c
-    hE'2 (by rw [card_conjSubgroup]; exact F.card_S) hne
+    hE'2 (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup]; exact F.card_S) hne
   have : hh * s * hh⁻¹ ∈ conjSubgroup hh (sS B g m x) := by
     rw [mem_conjSubgroup, show hh⁻¹ * (hh * s * hh⁻¹) * hh = s by group]
     exact hs
@@ -443,7 +423,7 @@ theorem conj_sA0_ne (d : R2StarData h g m α x) (F : F0Facts B g m x)
 theorem sA0_comm_conj (d : R2StarData h g m α x) (F : F0Facts B g m x)
     (T : TorusFacts B g x hh) :
     ∀ a ∈ sA0 B m, ∀ b ∈ conjSubgroup hh (sA0 B m), a * b = b * a :=
-  fun a ha b hb => elemAbelian_comm F.elem_E a (sA0_le_sE F ha) b
+  fun a ha b hb => Quasithin.SimsF5.atElem_comm F.elem_E a (sA0_le_sE F ha) b
     (conj_sA0_le_sE hCen hU d F T hb)
 
 theorem card_L (d : R2StarData h g m α x) (F : F0Facts B g m x) (T : TorusFacts B g x hh) :
@@ -452,16 +432,16 @@ theorem card_L (d : R2StarData h g m α x) (F : F0Facts B g m x) (T : TorusFacts
   have hs1 : IsSig B (conjSubgroup hh (sA0 B m)) := hs0.conj hh
   have hinf : sA0 B m ⊓ conjSubgroup hh (sA0 B m) = ⊥ :=
     IsSig.inf_eq_bot h hs0 hs1 (conj_sA0_ne hCen hU d F T).symm
-  rw [card_sup_of_commute (sA0_comm_conj hCen hU d F T) hinf, IsSig.card h hs0,
+  rw [card_sup_eq_mul (sA0_comm_conj hCen hU d F T) hinf, IsSig.card h hs0,
     IsSig.card h hs1]
 
 
 theorem hh_norm_E (d : R2StarData h g m α x) (F : F0Facts B g m x) (T : TorusFacts B g x hh)
     {e : G} (he : e ∈ sE B g m x) : hh * e * hh⁻¹ ∈ sE B g m x := by
   have hN : sF0 B g m x ≤ Subgroup.normalizer (sS B g m x : Set G) :=
-    le_normalizer_of_comm fun f hf s hs =>
-      elemAbelian_comm F.elem_E f (sF0_le_sE hf) s (sS_le_sE hs)
-  obtain ⟨s, hs, f, hf, rfl⟩ := exists_mul_of_mem_sup hN he
+    shift_le_normalizer_of_comm fun f hf s hs =>
+      Quasithin.SimsF5.atElem_comm F.elem_E f (sF0_le_sE hf) s (sS_le_sE hs)
+  obtain ⟨s, hs, f, hf, rfl⟩ := exists_mul_of_sup hN he
   have e1 : hh * (s * f) * hh⁻¹ = (hh * s * hh⁻¹) * (hh * f * hh⁻¹) := by group
   rw [e1, hh_cent_F0 T hf]
   exact (sE B g m x).mul_mem (sS_le_sE (hh_norm_S hCen hU d F T hs)) (sF0_le_sE hf)
@@ -492,7 +472,7 @@ theorem exists_triple (d : R2StarData h g m α x) (F : F0Facts B g m x)
   obtain ⟨a, ha, s, hs, rfl⟩ := F.exists_A0_of_F0 f hf
   refine ⟨s * f, ha, ?_⟩
   have hs1 : hh * s * hh⁻¹ ∈ sS B g m x := hh_norm_S hCen hU d F T hs
-  have hnorm := norm_identity (elemAbelian_comm F.elem_S) T.pow_three
+  have hnorm := norm_identity (Quasithin.SimsF5.atElem_comm F.elem_S) T.pow_three
     (fun s hs => hh_norm_S hCen hU d F T hs) (fun s hs hfix => hh_fix_S F T hs hfix) hs
   have e1 : hh * (s * f) * hh⁻¹ = (hh * s * hh⁻¹) * f := by
     calc hh * (s * f) * hh⁻¹ = (hh * s * hh⁻¹) * (hh * f * hh⁻¹) := by group
@@ -502,9 +482,9 @@ theorem exists_triple (d : R2StarData h g m α x) (F : F0Facts B g m x)
     calc hh * ((hh * s * hh⁻¹) * f) * hh⁻¹
         = (hh * (hh * s * hh⁻¹) * hh⁻¹) * (hh * f * hh⁻¹) := by group
       _ = (hh * (hh * s * hh⁻¹) * hh⁻¹) * f := by rw [hh_cent_F0 T hf]
-  have hff : f * f = 1 := elemAbelian_sq F.elem_F0 f hf
+  have hff : f * f = 1 := Quasithin.SimsF5.atElem_sq F.elem_F0 f hf
   have hfs1 : f * (hh * s * hh⁻¹) = (hh * s * hh⁻¹) * f :=
-    elemAbelian_comm F.elem_E f (sF0_le_sE hf) _ (sS_le_sE hs1)
+    Quasithin.SimsF5.atElem_comm F.elem_E f (sF0_le_sE hf) _ (sS_le_sE hs1)
   rw [e2, e1]
   generalize hs1def : hh * s * hh⁻¹ = s1 at hnorm hfs1 ⊢
   generalize hs2def : hh * s1 * hh⁻¹ = s2 at hnorm ⊢
@@ -533,8 +513,8 @@ theorem L_inf_C0 (d : R2StarData h g m α x) (F : F0Facts B g m x) (T : TorusFac
   obtain ⟨hlL, hlC⟩ := Subgroup.mem_inf.mp hl
   rw [Subgroup.mem_bot]
   have hnorm : conjSubgroup hh (sA0 B m) ≤ Subgroup.normalizer (sA0 B m : Set G) :=
-    le_normalizer_of_comm fun b hb a ha => (sA0_comm_conj hCen hU d F T a ha b hb).symm
-  obtain ⟨a, ha, b', hb', rfl⟩ := exists_mul_of_mem_sup hnorm hlL
+    shift_le_normalizer_of_comm fun b hb a ha => (sA0_comm_conj hCen hU d F T a ha b hb).symm
+  obtain ⟨a, ha, b', hb', rfl⟩ := exists_mul_of_sup hnorm hlL
   obtain ⟨s, hs, f, hf, hsf, hne⟩ := sA0_decomp F ha
   have hb : hh⁻¹ * b' * hh ∈ sA0 B m := mem_conjSubgroup.mp hb'
   obtain ⟨t, ht, f', hf', htf, -⟩ := sA0_decomp F hb
@@ -544,8 +524,8 @@ theorem L_inf_C0 (d : R2StarData h g m α x) (F : F0Facts B g m x) (T : TorusFac
       _ = (hh * t * hh⁻¹) * (hh * f' * hh⁻¹) := by group
       _ = (hh * t * hh⁻¹) * f' := by rw [hh_cent_F0 T hf']
   have ht' : hh * t * hh⁻¹ ∈ sS B g m x := hh_norm_S hCen hU d F T ht
-  have hSc := elemAbelian_comm F.elem_S
-  have hEc := elemAbelian_comm F.elem_E
+  have hSc := Quasithin.SimsF5.atElem_comm F.elem_S
+  have hEc := Quasithin.SimsF5.atElem_comm F.elem_E
   have hl2 : a * b' = (s * (hh * t * hh⁻¹)) * (f * f') := by
     rw [hsf, hb'eq]
     have hft : f * (hh * t * hh⁻¹) = (hh * t * hh⁻¹) * f :=
@@ -563,7 +543,7 @@ theorem L_inf_C0 (d : R2StarData h g m α x) (F : F0Facts B g m x) (T : TorusFac
     rw [this]
     exact (sS B g m x).mul_mem ((sS B g m x).inv_mem hss) hlS
   rw [F.S_inf_F0, Subgroup.mem_bot] at hff'
-  have hff : f * f = 1 := elemAbelian_sq F.elem_F0 f hf
+  have hff : f * f = 1 := Quasithin.SimsF5.atElem_sq F.elem_F0 f hf
   have hf'f : f' = f := by
     rw [eq_inv_of_mul_eq_one_right hff']
     exact inv_eq_of_mul_eq_one_right hff
@@ -579,7 +559,7 @@ theorem L_inf_C0 (d : R2StarData h g m α x) (F : F0Facts B g m x) (T : TorusFac
       rw [hl2, hff', mul_one]
     rw [this]
     exact hlC
-  have hs2 : s * s = 1 := elemAbelian_sq F.elem_S s hs
+  have hs2 : s * s = 1 := Quasithin.SimsF5.atElem_sq F.elem_S s hs
   have hcomm_N : hh * s * hh⁻¹ * s⁻¹ ∈ sN B g x := by
     have e : hh * s * hh⁻¹ * s⁻¹ = s * (hh * s * hh⁻¹) := by
       rw [inv_eq_of_mul_eq_one_right hs2]
@@ -642,7 +622,7 @@ theorem sup3_eq_L (d : R2StarData h g m α x) (F : F0Facts B g m x) (T : TorusFa
       sA0 B m ⊔ conjSubgroup hh (sA0 B m) ⊔ conjSubgroup hh (conjSubgroup hh (sA0 B m)) :=
   eq_of_card_sixteen le_sup_left
     (sup_le (sup_le (sA0_le_sE F) (conj_sA0_le_sE hCen hU d F T)) (conj2_sA0_le_sE hCen hU d F T))
-    (sC0_le_sV.trans (sV_le_sE F)) (elemAbelian_comm F.elem_E) F.card_E F.card_C0
+    (sC0_le_sV.trans (sV_le_sE F)) (Quasithin.SimsF5.atElem_comm F.elem_E) F.card_E F.card_C0
     (card_L hCen hU d F T) (sup3_inf_C0 hCen hU d T hcomm1)
 
 theorem conj2_sA0_le_L (d : R2StarData h g m α x) (F : F0Facts B g m x)
@@ -720,10 +700,10 @@ theorem F0_isSig_of_Z (d : R2StarData h g m α x) (F : F0Facts B g m x) (T : Tor
     rw [hc1, one_mul]
     exact hf
   have hZcomm : ∀ a ∈ sC0 B g x, ∀ b ∈ Z, a * b = b * a := fun a ha b hb =>
-    elemAbelian_comm F.elem_E a (sV_le_sE F (sC0_le_sV ha)) b (sV_le_sE F (hZV hb))
+    Quasithin.SimsF5.atElem_comm F.elem_E a (sV_le_sE F (sC0_le_sV ha)) b (sV_le_sE F (hZV hb))
   have hV_eq : sC0 B g x ⊔ Z = sV B g m x := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le sC0_le_sV hZV) ?_
-    rw [card_sup_of_commute hZcomm (by rw [inf_comm]; exact hZC), F.card_C0, hZcard, card_sV F]
+    rw [card_sup_eq_mul hZcomm (by rw [inf_comm]; exact hZC), F.card_C0, hZcard, card_sV F]
   have hcomm1 : ∀ a ∈ conjSubgroup (x * g) (omegaTwoSub B),
       ∀ b ∈ conjSubgroup z0 (omegaTwoSub B), a * b = b * a := by
     by_contra hnc
@@ -892,7 +872,7 @@ theorem R2StarData.exists_torusFacts (d : R2StarData h g m α x) :
     rwa [Subgroup.coe_pow, Subgroup.coe_one] at h2
   refine ⟨k, hk3, hk1', hKX hk, hKC hk, fun c hc hkc => hfC k hk hk1' c hc hkc, ?_⟩
   intro s hs hsN
-  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_mem_sup (sC1_le_normalizer_N hCen hU d) hs
+  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_sup (sC1_le_normalizer_N hCen hU d) hs
   have hkn : k * n * k⁻¹ ∈ sN B g x := (X_conj_N_iff hCen hU d (hKX hk) n).mpr hn
   have hkc : k * c * k⁻¹ * c⁻¹ ∈ sN B g x := by
     have e : k * c * k⁻¹ * c⁻¹ =

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS14MultJ2
 public import CFSG.RankThree.OddKernel.ComponentRanks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,11 +17,6 @@ open scoped Pointwise
 open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2 (GJ okA keyPts eltOf rep_eltOf eq_of_rep rep_mul
   rep_pow rep_conj commute_of_commA subOf gElt subOf_eq_closure_gElt card_subOf okA_spec card_GJ
   rep_one)
-
-theorem pow_eq_one_of_mem_zpowers {H : Type*} [Group H] {g a : H} {n : ℕ} (hg : g ^ n = 1)
-    (ha : a ∈ Subgroup.zpowers g) : a ^ n = 1 := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
 
 section Witness
 
@@ -99,7 +96,7 @@ theorem yE_pow_five : yE ^ 5 = 1 := by
     · exact hxy.symm
     · rfl
   have hcomm : ∀ a b : GJ, a ∈ P → b ∈ P → a * b = b * a := fun a b ha hb =>
-    commute_of_mem_closure hgen ha hb
+    closure_comm hgen ha hb
   have hy25 : y ^ 25 = 1 := by
     have h1 := pow_card_eq_one' (G := ↥P) (x := ⟨y, hyP⟩)
     rw [hcard] at h1

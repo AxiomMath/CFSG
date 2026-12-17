@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniqueFourCatalog.Glue
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Star36a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +23,7 @@ theorem frob4P_core_le_of_sylow (hU : uniqueFourUnique G) {M : Subgroup G}
     (hPM : (P : Subgroup G) ≤ M) : GLBCore p 2 (P : Subgroup G) ≤ M := by
   have : Fact p.Prime := ⟨hp.1.1⟩
   obtain ⟨Q, hQM, hQΓ⟩ :=
-    CFSG.LocalAnalysis.UniqueFourCatalog.exists_sylow_le_of_uniqueFour hU hM hp
+    UC6.exists_sylow_le_of_sigma hU hM hp
   exact uc22p22q_gamma_two_of_exists (uc22p22q_isSylowOf_of_sylow Q hQM) hQΓ
     (uc22p22q_isSylowOf_of_sylow P hPM)
 
@@ -113,7 +114,7 @@ theorem frob4P_frobLocal (hS : Standing4 G) (hU : uniqueFourUnique G) (S : Setup
   · exact (by omega : 3 ≤ 4).trans (hrank.trans
       (CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp hPle))
   · intro h
-    exact hH.not_le (by rw [← centralizer_zpowers_eq] at h; exact h)
+    exact hH.not_le (by rw [← centralizer_zpowers'] at h; exact h)
   · rw [inf_eq_left.2 hPcent]
     omega
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL43Hard
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -39,27 +41,6 @@ theorem le_normalizer_of_maxPSubgroup {p : ℕ} {C R U : Subgroup G}
     have := R.mul_mem (R.mul_mem (R.inv_mem hr) h1) hr
     simpa [mul_assoc] using this
 
-theorem ggNormalizer_le_normalizer_centralizer (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hh s hs
-    have hs' : g⁻¹ * s * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg s).mp hs
-    have h1 := hh _ hs'
-    calc s * (g * h * g⁻¹) = g * ((g⁻¹ * s * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * s * g)) * g⁻¹ := by rw [h1]
-      _ = g * h * g⁻¹ * s := by group
-  · intro hh s hs
-    have hs' : g * s * g⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hg s).mp hs
-    have h1 := hh _ hs'
-    calc s * h = g⁻¹ * ((g * s * g⁻¹) * (g * h * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * h * g⁻¹) * (g * s * g⁻¹)) * g := by rw [h1]
-      _ = h * s := by group
-
 theorem le_normalizer_zpowers_of_le {S U : Subgroup G} {d : G} (hd : d ∈ S)
     (hU : U ≤ Subgroup.centralizer (S : Set G)) :
     U ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) := by
@@ -93,8 +74,8 @@ theorem ggFieldCaseInput_of_inputs (hTBM : GGTableBModuleInput) (h43 : GGL43Inpu
     intro b hb
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
-    exact mul_comm_of_isElemAbelian hBs hc.1 hb
-  obtain ⟨U, hUp, hBsU, hUC, hUmax⟩ := exists_maxPSubgroup_of_le (isPGroup_of_isElemAbelian hBs)
+    exact Open.IsElemAbelian.comm hBs hc.1 hb
+  obtain ⟨U, hUp, hBsU, hUC, hUmax⟩ := exists_maxPSubgroup_of_le (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs)
     hBsC
   have hsetup : GGL45Setup p Bs X U := ⟨hUC, hUp, hUmax, hBsU⟩
   have hd : d ∈ D ⊓ B₁ := hK.1 ▸ Subgroup.mem_zpowers d
@@ -111,7 +92,7 @@ theorem ggFieldCaseInput_of_inputs (hTBM : GGTableBModuleInput) (h43 : GGL43Inpu
   obtain ⟨R, hRp, hUR, hRM, hRmax⟩ := exists_maxPSubgroup_of_le (H := Subgroup.normalizer
     (B₁ : Set G)) hUp (hUC.trans (Subgroup.centralizer_le_normalizer _))
   have hRU : R ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_of_maxPSubgroup (hRM.trans (ggNormalizer_le_normalizer_centralizer B₁)) hRp hUR
+    le_normalizer_of_maxPSubgroup (hRM.trans (normalizer_le_centralizer_normalizer B₁)) hRp hUR
       hUC hUmax
   have hrep := h47 G p B Bs x L D J X B₂ d y K U U₁ hS hL46 R hRp hRM hRmax hUR
   obtain ⟨⟨S, hSR⟩, -, -⟩ := ggL47 hRp hRmax hUR hRU hU₁.2.1 hab hJU hΩ₁ le_rfl hrep

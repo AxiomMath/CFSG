@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SurjKChain
 public import Certificates.Data.CFSGNative.Bridge.SurjD
 public import CFSG.Certificates.Kernel.VecKRegs
+import CFSG.Init.Prelude
 
 public section
 
@@ -13,14 +14,6 @@ open CFSG.Sporadic.Bridge.SurjD.Native CFSG.Sporadic.SmallF2.Native CFSG.Sporadi
 open CFSG.KS (lget)
 
 variable {d n : Nat} {p : Nat → Nat}
-
-theorem strictN_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem lget_eq : ∀ (L : List Nat) (k : Nat), lget L k = L.getD k 0
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, k + 1 => lget_eq L k
 
 theorem real_ext (hP : VPts d n p) {T T' : Table} {N : Nat} (h : Realizes d n p T N)
     (h' : Realizes d n p T' N) : T = T' := by
@@ -43,7 +36,7 @@ theorem real_word (hP : VPts d n p) (F : Int → Nat) (L : Int → Table) :
     have e1 : wordT n L (z :: w) = (wordT n L w).map fun t => (L z)[t.toNat]! := by
       unfold wordT
       rfl
-    have e2 : wordRF d F (z :: w) = mulF d (wordRF d F w) (F z) := strictN_app _ _
+    have e2 : wordRF d F (z :: w) = mulF d (wordRF d F w) (F z) := CFSG.KC.F2W.strictN_eq _ _
     rw [e1, e2]
     have hw := real_word hP F L w fun y hy => h y (List.mem_cons_of_mem z hy)
     have hz := h z List.mem_cons_self
@@ -56,9 +49,6 @@ theorem real_word (hP : VPts d n p) (F : Int → Nat) (L : Int → Table) :
     obtain ⟨q1, q2⟩ := hw.2 i hi
     obtain ⟨p1, p2⟩ := hz.2 _ q1
     exact ⟨p1, by rw [p2, q2, vmF_mulF]⟩
-
-theorem rec_ifN' (c : Bool) (t e : Nat) : (Bool.rec (motive := fun _ => Nat) e t c) = cond c t e := by
-  cases c <;> rfl
 
 theorem wordChecks_of_real (hP : VPts d n p) {S : Spec} {G : Array Table} {LMf : Nat → Nat}
     (hG : ∀ l < G.size, Realizes d n p G[l]! (LMf l)) {α β : Table} {NA NB : Nat}
@@ -113,7 +103,7 @@ theorem wordChecks_of_real (hP : VPts d n p) {S : Spec} {G : Array Table} {LMf :
     intro z hz0 hzm
     unfold imgF imgLetter
     have hb : Nat.blt 0 z.natAbs = true := by simp [Nat.blt_eq]; omega
-    simp only [rec_ifN', hb]
+    simp only [rec_ifN, hb]
     by_cases h : 0 < z
     · have e : (z - 1).toNat = z.natAbs - 1 := by omega
       simp only [h, decide_true, _root_.Bool.cond_true, ite_true, e]

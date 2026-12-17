@@ -120,7 +120,7 @@ theorem exists_unitary_pin (hT : rootDiagUnit τ ta ∈ S.D.torus)
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp

@@ -80,14 +80,6 @@ private theorem exists_commutator_mem_of_isPGroup' {P U Z : Subgroup G} (hP : Is
       exact h.symm
     exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff ⁅u, (⟨p, hp⟩ : P)⁆).mp h2)
 
-private theorem blockU_le_blockQ_aux (J : Subgroup G) : blockU J ≤ blockQ J :=
-  Subgroup.le_normalizer_iff_commutator_le_left.mp (C1.le_normalizer_blockQ J)
-
-omit [Finite G] in
-private theorem le_normalizer_blockZ_aux (J : Subgroup G) :
-    J ≤ Subgroup.normalizer (blockZ J : Set G) := fun _ hg =>
-  C1.mem_normalizer_blockZ (Subgroup.le_normalizer hg)
-
 omit [Finite G] in
 private theorem blockZ_le_centralizer_aux (J : Subgroup G) :
     blockZ J ≤ Subgroup.centralizer (J : Set G) := inf_le_right
@@ -137,13 +129,13 @@ theorem IsFooteBlock.commutator_blockU_blockQ_le (hJ : IsFooteBlock H J) :
     ⁅blockU J, blockQ J⁆ ≤ blockZ J := by
   have hQp : IsPGroup 2 (blockQ J) := C1.blockQ_isPGroup J
   have hJQ : J ≤ Subgroup.normalizer (blockQ J : Set G) := C1.le_normalizer_blockQ J
-  have hQJ : blockQ J ≤ J := C1.blockQ_le J
+  have hQJ : blockQ J ≤ J := Setup.Campbell.blockQ_le_self J
   have hUQ : blockU J ≤ blockQ J := blockU_le_blockQ_aux J
   have hJU : J ≤ Subgroup.normalizer (blockU J : Set G) := C1.le_normalizer_blockU J
   have hUJ : blockU J ≤ J := blockU_le_self J
-  have hZU : blockZ J ≤ blockU J := blockZ_le_blockU J
+  have hZU : blockZ J ≤ blockU J := Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J
   have hZJ : blockZ J ≤ Subgroup.centralizer (J : Set G) := blockZ_le_centralizer_aux J
-  have hJZ : J ≤ Subgroup.normalizer (blockZ J : Set G) := le_normalizer_blockZ_aux J
+  have hJZ : J ≤ Subgroup.normalizer (blockZ J : Set G) := Quasithin.H13.le_normalizer_blockZ' J
   have hQc : ∀ g ∈ J, ∀ q ∈ blockQ J, g⁻¹ * q * g ∈ blockQ J := fun g hg q hq => by
     simpa using Subgroup.le_normalizer_iff.mp hJQ g⁻¹ (J.inv_mem hg) q hq
   obtain ⟨W, hW⟩ := exists_subgroup_comm_mem (blockU J) (blockZ J) (hUJ.trans hJZ)
@@ -183,7 +175,7 @@ theorem IsFooteBlock.commutator_mem_blockZ (hJ : IsFooteBlock H J) {u v : G}
 theorem IsFooteBlock.sq_mem_blockZ (hJ : IsFooteBlock H J) {u : G} (hu : u ∈ blockU J) :
     u ^ 2 ∈ blockZ J := by
   have hUJ : blockU J ≤ J := blockU_le_self J
-  have hZU : blockZ J ≤ blockU J := blockZ_le_blockU J
+  have hZU : blockZ J ≤ blockU J := Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J
   have hJU : J ≤ Subgroup.normalizer (blockU J : Set G) := C1.le_normalizer_blockU J
   have hUp : IsPGroup 2 (blockU J) :=
     (C1.blockQ_isPGroup J).to_le (blockU_le_blockQ_aux J)
@@ -238,7 +230,7 @@ theorem IsFooteBlock.sq_mem_blockZ (hJ : IsFooteBlock H J) {u : G} (hu : u ∈ b
 theorem IsFooteBlock.commutator_le_blockU (hJ : IsFooteBlock H J) {R : Subgroup G}
     (_hRJ : R ≤ Subgroup.normalizer (J : Set G)) (hc : ⁅R, J⁆ ≤ blockQ J) :
     ⁅J, R⁆ ≤ blockU J := by
-  have hQJ : blockQ J ≤ J := C1.blockQ_le J
+  have hQJ : blockQ J ≤ J := Setup.Campbell.blockQ_le_self J
   have hJU : J ≤ Subgroup.normalizer (blockU J : Set G) := C1.le_normalizer_blockU J
   have key : ∀ r ∈ R, ∀ l ∈ J, r * l * r⁻¹ * l⁻¹ ∈ blockU J := fun r hr =>
     C1.commutator_mem_of_noTwoQuotient (L := J) (M := blockQ J) (N := blockU J) hJ.residual
@@ -257,9 +249,9 @@ theorem IsFooteBlock.commutator_blockU_le_blockZ (hJ : IsFooteBlock H J) {R : Su
     (hR : IsPGroup 2 R) (hRJ : R ≤ Subgroup.normalizer (J : Set G)) (hc : ⁅R, J⁆ ≤ blockQ J) :
     ⁅blockU J, R⁆ ≤ blockZ J := by
   have hUJ : blockU J ≤ J := blockU_le_self J
-  have hZU : blockZ J ≤ blockU J := blockZ_le_blockU J
+  have hZU : blockZ J ≤ blockU J := Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J
   have hJU : J ≤ Subgroup.normalizer (blockU J : Set G) := C1.le_normalizer_blockU J
-  have hJZ : J ≤ Subgroup.normalizer (blockZ J : Set G) := le_normalizer_blockZ_aux J
+  have hJZ : J ≤ Subgroup.normalizer (blockZ J : Set G) := Quasithin.H13.le_normalizer_blockZ' J
   have hUp : IsPGroup 2 (blockU J) :=
     (C1.blockQ_isPGroup J).to_le (blockU_le_blockQ_aux J)
   have hRU : R ≤ Subgroup.normalizer (blockU J : Set G) := fun r hr =>
@@ -307,13 +299,13 @@ theorem IsFooteBlock.le_centralizer_or_blockU_le (hJ : IsFooteBlock H J) {A : Su
     (hAJ : A ≤ J) (hJA : J ≤ Subgroup.normalizer (A : Set G)) :
     A ≤ Subgroup.centralizer (J : Set G) ∨ blockU J ≤ A := by
   have hUJ : blockU J ≤ J := blockU_le_self J
-  have hZU : blockZ J ≤ blockU J := blockZ_le_blockU J
+  have hZU : blockZ J ≤ blockU J := Quasithin.H13.Ch4.G2Ru.blockZ_le_blockU J
   have hJU : J ≤ Subgroup.normalizer (blockU J : Set G) := C1.le_normalizer_blockU J
   have hZJ : blockZ J ≤ Subgroup.centralizer (J : Set G) := blockZ_le_centralizer_aux J
   have hAn : (A.subgroupOf J).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hAJ).mpr hJA
   have hAbn : ((A.subgroupOf J).map (QuotientGroup.mk' (CFSG.pCore 2 ↥J))).Normal :=
     hAn.map _ (QuotientGroup.mk'_surjective _)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hJ.quasisimple
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hJ.quasisimple
     ((A.subgroupOf J).map (QuotientGroup.mk' (CFSG.pCore 2 ↥J))) with hcen | htop
   ·
     have hAJQ : ⁅A, J⁆ ≤ blockQ J := by
@@ -357,10 +349,10 @@ theorem IsFooteBlock.le_centralizer_or_blockU_le (hJ : IsFooteBlock H J) {A : Su
       have hB2 : ⁅⁅⁅A, J⁆, J⁆, J⁆ = ⊥ :=
         Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (hB1.trans hZJ)
       have hB3 : ⁅⁅A, J⁆, J⁆ = ⊥ :=
-        CFSG.ComponentClassification.Asc76.Sec5.commutator_eq_bot_of_commutator_commutator_eq_bot
+        commutator_eq_bot_of_commutator_commutator_eq_bot
           (IsFooteBlock.commutator_eq hJ) hB2
       have hB4 : ⁅A, J⁆ = ⊥ :=
-        CFSG.ComponentClassification.Asc76.Sec5.commutator_eq_bot_of_commutator_commutator_eq_bot
+        commutator_eq_bot_of_commutator_commutator_eq_bot
           (IsFooteBlock.commutator_eq hJ) hB3
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hB4
     ·

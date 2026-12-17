@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLHeart
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.TypeScriptLModels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,12 +17,6 @@ open scoped commutatorElement
 section Faithful
 
 variable {m : ℕ}
-
-theorem single_add_single_eq_one {i k j : Fin m} (h : (Pi.single i (1 : ZMod 2) +
-    Pi.single k (1 : ZMod 2) : Fin m → ZMod 2) j = 1) : j = i ∨ j = k := by
-  by_contra hcon
-  push Not at hcon
-  simp [hcon.1, hcon.2] at h
 
 theorem perm_eq_one_of_pair_fixed (hm : 3 ≤ m) (σ : Equiv.Perm (Fin m))
     (h : ∀ i k : Fin m, i ≠ k → permCoord σ (Pi.single i 1 + Pi.single k 1) =
@@ -101,12 +96,9 @@ section Model
 
 variable {m : ℕ}
 
-theorem mem_evenWeight_iff_sum {x : Fin m → ZMod 2} : x ∈ evenWeight m ↔ ∑ i, x i = 0 := by
-  simp only [evenWeight, AddMonoidHom.mem_ker, AddMonoidHom.mk'_apply]
-
 @[expose] def sumZeroEquivEvenWeight (m : ℕ) : sumZero m ≃+ evenWeight m where
-  toFun x := ⟨x.1, mem_evenWeight_iff_sum.mpr x.2⟩
-  invFun y := ⟨y.1, mem_evenWeight_iff_sum.mp y.2⟩
+  toFun x := ⟨x.1, Quasithin.C124.mem_evenWeight_iff'.mpr x.2⟩
+  invFun y := ⟨y.1, Quasithin.C124.mem_evenWeight_iff'.mp y.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl

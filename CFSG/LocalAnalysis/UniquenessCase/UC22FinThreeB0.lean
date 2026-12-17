@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22i
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,22 +13,6 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 namespace P22fin3
-
-theorem three_dvd_of_five_dvd {n : ℕ} (h : 5 ∣ 2 ^ n - 1) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨g, hg⟩ : ∃ g, Nat.gcd n 4 = g := ⟨_, rfl⟩
-  have h5 : 5 ∣ 2 ^ g - 1 := by
-    rw [← hg, ← Nat.pow_sub_one_gcd_pow_sub_one]
-    exact Nat.dvd_gcd h (by norm_num)
-  have hg4 : g ∣ 4 := hg ▸ Nat.gcd_dvd_right n 4
-  have h4 : g = 4 := by
-    have hle : g ≤ 4 := Nat.le_of_dvd (by norm_num) hg4
-    interval_cases g <;> simp_all
-  have h2 : Nat.gcd n 2 = 2 :=
-    Nat.gcd_eq_right ((show 2 ∣ 4 by norm_num).trans (h4 ▸ hg ▸ Nat.gcd_dvd_left n 4))
-  have h3 := Nat.gcd_dvd_left (2 ^ n - 1) (2 ^ 2 - 1)
-  rw [Nat.pow_sub_one_gcd_pow_sub_one, h2] at h3
-  norm_num at h3
-  exact h3
 
 theorem seven_le_of_dvd_card_B0 (D : Data G) {Ch : Choice2011 G} (c : Ctx21 D Ch) (hn : 1 ≤ c.n)
     (h3 : ¬ 3 ∣ Nat.card c.B0) {r : ℕ} (hr : r.Prime) (hrB : r ∣ Nat.card c.B0) : 7 ≤ r := by

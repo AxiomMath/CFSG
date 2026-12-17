@@ -125,10 +125,6 @@ theorem coreMod_six_five : ∀ m : PermMod 6, m ∈ coreMod 6 →
   simp only [mem_coreMod]
   decide
 
-theorem allOnes_six_mem : allOnes 6 ∈ coreMod 6 := by
-  rw [mem_coreMod]
-  decide
-
 theorem ev2_01_mem : ev2 0 1 ∈ coreMod 6 := by
   rw [mem_coreMod]
   decide
@@ -138,8 +134,6 @@ theorem ev2_01_mul_self : ev2 0 1 * ev2 0 1 = 1 := by decide
 theorem ev2_01_five : Multiplicative.toAdd (ev2 0 1) 5 = 0 := by decide
 
 theorem allOnes_six_five : Multiplicative.toAdd (allOnes 6) 5 = 1 := rfl
-
-theorem zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem orderOf_allOnes_six : orderOf (allOnes 6) = 2 := orderOf_eq_prime (by decide) (by decide)
 

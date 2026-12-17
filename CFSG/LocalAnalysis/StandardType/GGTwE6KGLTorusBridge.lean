@@ -12,7 +12,7 @@ namespace CFSG.StandardType.SCFourCover
 
 open CFSG CFSG.Assembly CFSG.Blueprint TableB
 
-private theorem labelAll_torusLift_five {lab : LargeEvenLabel} {r : ℕ} (hr : 5 ≤ r)
+public theorem labelAll_torusLift_five {lab : LargeEvenLabel} {r : ℕ} (hr : 5 ≤ r)
     (h : LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift 3 r R) :
     LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift 3 5 R := fun Q hQ =>
   largeEvenRawDatum_mono (fun _ _ _ _ hq => ⟨hq.1, ggTorusLift_mono Nat.prime_three hq.2 hr⟩)

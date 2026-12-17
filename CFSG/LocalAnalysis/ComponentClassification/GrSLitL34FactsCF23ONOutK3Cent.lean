@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutK3Enum
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312J2Perf
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.ONOutK3.FOk
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -39,7 +42,7 @@ section Basic
 theorem f_parts : treeOK 60 2 fStep base3 fPar fLab fIm = true ∧ fIm.size = 60 ∧
     distinctOK 60 fIm = true ∧ fClosedOK = true ∧ fNoZOK = true ∧ fFixOK = true ∧
     fCommOK = true := by
-  have h := f_check
+  have h := CertificateChecks.KernelSpor.ONK3.f_ok
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
@@ -231,7 +234,7 @@ theorem cent_mem {x : Pv} (hx : x ∈ CM) (hσ : sigmaPv x = x) : x ∈ F0 ∨ z
     exact eElt_mem_F0 j hj
   · right
     have hzf : zfIm[j]! = pAct3 (zP * eElt j) base3 := by
-      rw [zfIm, getElem!_map' _ _ (by rw [f_parts.2.1]; exact hj), fIm_spec j hj,
+      rw [zfIm, getElem!_map_of_lt _ _ (by rw [f_parts.2.1]; exact hj), fIm_spec j hj,
         map3_zArr (valid3_pAct3 _ valid3_base3), pAct3_mul]
     have he : zP * eElt j = x := eq_of_pAct3 (by rw [← hzf, h, mIm_spec k hk, hkx])
     rw [← he, inv_mul_cancel_left]

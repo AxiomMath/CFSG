@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75AhatDataSylow
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5Defs
+import CFSG.Shared.GH74.GLS.Basic_2
 
 public section
 
@@ -69,7 +70,7 @@ theorem two_le_pRank_top_doubleCover {K : Type} [Group K] [Finite K] {m : ℕ} (
         _ = a * (a * b) * b := by rw [← hab]
         _ = (a * a) * (b * b) := by group
         _ = 1 := by rw [ha, hb, one_mul]
-  exact SectionRank.le_pRank (by norm_num) le_top (isElemAbelian_of_sq hsq)
+  exact SectionRank.le_pRank (by norm_num) le_top (LocalAnalysis.EvenBN.Tits.N.node10_isElemAbelian_of_sq hsq)
     (by rw [card_kleinSub ha hb hab ha1 hb1 hne]; norm_num)
 
 theorem two_le_pRank_comp {H A : Subgroup X} (hn8 : 8 ≤ n) (hA : Sec5Comp X n H A) :
@@ -85,33 +86,15 @@ theorem two_le_pRank_comp {H A : Subgroup X} (hn8 : 8 ≤ n) (hA : Sec5Comp X n 
     rwa [← MonoidHom.range_eq_map, Subgroup.range_subtype] at this
   omega
 
-omit [Finite X] in
-theorem oddCore_eq (Y : Type*) [Group Y] :
-    CFSG.Open.aschbacherThm5OddCore Y = pPrimeCore 2 Y := by
-  unfold CFSG.Open.aschbacherThm5OddCore CFSG.pPrimeCore
-  congr 1
-  ext K
-  exact and_congr_right fun _ => Nat.coprime_two_left.symm
-
-omit [Finite X] in
-theorem core_eq (D : Subgroup X) : CFSG.Open.aschbacherThm5Core D = pPrimeCoreOf 2 D := by
-  unfold CFSG.Open.aschbacherThm5Core pPrimeCoreOf
-  rw [oddCore_eq]
-
 @[expose] def bar (D L : Subgroup X) : Subgroup (D ⧸ CFSG.Open.aschbacherThm5OddCore D) :=
   (L.subgroupOf D).map (QuotientGroup.mk' (CFSG.Open.aschbacherThm5OddCore D))
-
-omit [Finite X] in
-theorem mem_pPrimeCoreOf_iff' {D : Subgroup X} (x : D) :
-    (x : X) ∈ pPrimeCoreOf 2 D ↔ x ∈ pPrimeCore 2 ↥D :=
-  Subgroup.mem_map_iff_mem D.subtype_injective
 
 omit [Finite X] in
 theorem preimage_bar {D L : Subgroup X} (hLD : L ≤ D) :
     CFSG.Open.aschbacherThm5Preimage D (bar D L) = L ⊔ pPrimeCoreOf 2 D := by
   unfold CFSG.Open.aschbacherThm5Preimage bar
   rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.map_sup,
-    Subgroup.map_subgroupOf_eq_of_le hLD, ← core_eq]
+    Subgroup.map_subgroupOf_eq_of_le hLD, ← PU3.Thm5.core_eq]
   rfl
 
 omit [Finite X] in
@@ -122,7 +105,7 @@ theorem bar_commute {D L L' : Subgroup X}
   obtain ⟨a, ha, rfl⟩ := hx
   obtain ⟨b, hb, rfl⟩ := hy
   have h1 : (a * b * a⁻¹ * b⁻¹ : D) ∈ CFSG.Open.aschbacherThm5OddCore D := by
-    rw [oddCore_eq, ← mem_pPrimeCoreOf_iff']
+    rw [PU3.Thm5.oddCore_eq, ← mem_pPrimeCoreOf_iff']
     exact hc a ha b hb
   have h3 := (QuotientGroup.eq_one_iff _).mpr h1
   rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
@@ -153,7 +136,7 @@ theorem nonempty_quot_mulEquiv_bar {D L : Subgroup X} (hLD : L ≤ D)
   have hker : φ.ker = pPrimeCore 2 L := by
     ext m
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, oddCore_eq]
+      QuotientGroup.eq_one_iff, PU3.Thm5.oddCore_eq]
     have e1 : Subgroup.inclusion hLD m ∈ pPrimeCore 2 ↥D ↔ (m : X) ∈ pPrimeCoreOf 2 D :=
       (mem_pPrimeCoreOf_iff' (Subgroup.inclusion hLD m)).symm
     rw [e1, ← mem_pPrimeCoreOf_iff' m]

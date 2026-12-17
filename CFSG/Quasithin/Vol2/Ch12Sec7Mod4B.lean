@@ -133,12 +133,6 @@ theorem blkHom_injective
 
 end BlkHom
 
-theorem card_F4 : Fintype.card F4 = 4 := F4.card
-
-theorem card_GL2_F4 : Nat.card (Matrix.GeneralLinearGroup (Fin 2) F4) = 180 := by
-  rw [Matrix.card_GL_field, card_F4]
-  decide
-
 theorem gm6_nodup : gm6.Nodup :=
   cert_gmList_nodup.map_on fun _ _ _ _ h => toB6_injective h
 
@@ -174,7 +168,7 @@ theorem normalizer_Vt_equiv
       C.cB a ∈ gm6 ∧ presv pt1 (C.cB a) = true := fun a ha =>
     (mem_autOn_inf_normalizer hC pt1_lt a).1 ha
   have hinj := blkHom_injective C hH
-  have hbij := hinj.bijective_of_nat_card_le (by rw [card_GL2_F4, card_N hC])
+  have hbij := hinj.bijective_of_nat_card_le (by rw [card_GL_F4, card_N hC])
   exact ⟨MulEquiv.ofBijective (blkHom C hH) hbij⟩
 
 end CFSG.Quasithin.H13.S127.Mod

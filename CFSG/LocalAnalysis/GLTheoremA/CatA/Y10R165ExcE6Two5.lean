@@ -69,7 +69,7 @@ private theorem not_dvd_card_center_e6_two {F : Type} [Field F] [Finite F] [Char
     have h1 : p ∣ 3 := h.trans (Nat.gcd_dvd_left 3 (2 ^ n - 1))
     exact h3 ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h1)
 
-private theorem adjoint_rootGroup_eq_subgroupOf_e6 {K : Type} [Field K] [Finite K]
+public theorem adjoint_rootGroup_eq_subgroupOf_e6 {K : Type} [Field K] [Finite K]
     {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E6 γ) :
     CFSG.LieType.Steinberg.Adjoint.rootGroup (rootOperatorFamily .E6) K γ =
       (rootSubgroup .E6 K γ).subgroupOf (adjointGroup .E6 K) := by

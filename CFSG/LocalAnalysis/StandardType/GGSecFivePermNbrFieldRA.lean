@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylInputHolds
 import CFSG.GH74.Generic.S1.RCard
 import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldUnitary
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -16,10 +17,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly
 open CFSG.Open
-
-private theorem prime_three_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : 3 ≤ p := by
-  have := hp.two_le
-  omega
 
 private theorem prime_dvd_pow_sub_one_of_not_dvd {p q : ℕ} (hp : p.Prime) (hq0 : 1 ≤ q)
     (hpq : ¬ p ∣ q) : p ∣ q ^ (p - 1) - 1 := by
@@ -41,22 +38,6 @@ private theorem prime_dvd_pow_sub_one_of_not_dvd {p q : ℕ} (hp : p.Prime) (hq0
     rw [Nat.cast_sub hpos, Nat.cast_pow, Nat.cast_one]
   rw [← hnat] at hz
   exact Int.natCast_dvd_natCast.mp hz
-
-private theorem ggLabelIso_eq_of_tagA_or_twA {lab lab' : LargeEvenLabel}
-    (h : GGLabelIso lab lab') (ht : lab.tag = .A ∨ lab.tag = .twA)
-    (ht' : lab'.tag = .A ∨ lab'.tag = .twA) : lab = lab' := by
-  obtain ⟨t, r, m⟩ := lab
-  obtain ⟨t', r', m'⟩ := lab'
-  simp only [GGLabelIso] at h ht ht' ⊢
-  rcases h with h | ⟨hBC, -, -, -⟩ | h | h | h | h | h | h
-  · exact h
-  · rcases ht with rfl | rfl <;> simp at hBC
-  · rcases ht with rfl | rfl <;> simp at h
-  · rcases ht' with rfl | rfl <;> simp at h
-  · rcases ht with rfl | rfl <;> simp at h
-  · rcases ht' with rfl | rfl <;> simp at h
-  · rcases ht with rfl | rfl <;> simp at h
-  · rcases ht' with rfl | rfl <;> simp at h
 
 private theorem prime_dvd_card_projectiveSL_of_rank_le {F : Type} [Field F] [Finite F]
     {n p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) (hn : 3 ≤ n) (hle : p ≤ n + 1)
@@ -95,13 +76,13 @@ private theorem prime_dvd_card_of_hasLabel_unitary_le {H : Type} [Group H] {p r 
   let : Field F := hField
   let : Finite F := hFinite
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 e F :=
-    unitaryFieldData_of_card he hF
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field he hF
   have hp2e : ¬ p ∣ 2 ^ e := by
     intro h
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
   have hq : p ∣ (2 ^ e) ^ (p - 1) - 1 :=
     prime_dvd_pow_sub_one_of_not_dvd hp Nat.one_le_two_pow hp2e
-  have hcardSU := CFSG.GH74.Generic.S1.rcard_card_statedSU hU (n := r + 1)
+  have hcardSU := LocalAnalysis.UniquenessCase.PartOne.Section8.int_card_statedSU hU (n := r + 1)
     (by exact Nat.succ_le_succ (Nat.zero_le r))
   have hqZ : (p : ℤ) ∣ (((2 ^ e : ℕ) : ℤ) ^ (p - 1) - 1) := by
     have hpos2 : 1 ≤ (2 ^ e) ^ (p - 1) := Nat.one_le_pow _ _ (Nat.two_pow_pos e)
@@ -111,7 +92,7 @@ private theorem prime_dvd_card_of_hasLabel_unitary_le {H : Type} [Group H] {p r 
     rw [← hcast]
     exact_mod_cast hq
   have hpSU : p ∣ Nat.card (StatedSU (r + 1) (2 ^ e) F) := by
-    have hp3 : 3 ≤ p := prime_three_le hp hp2
+    have hp3 : 3 ≤ p := three_le_of_odd_prime hp hp2
     have hmem : p - 1 ∈ Finset.Icc 2 (r + 1) :=
       Finset.mem_Icc.2 ⟨Nat.le_sub_one_of_lt (Nat.lt_of_succ_le hp3),
         by simpa using Nat.sub_le_sub_right hle 1⟩
@@ -194,7 +175,7 @@ private theorem perm_label_eq_of_split {J : Type} [Group J] {n e a q : ℕ}
     (hhasO : GGHasLabel ⟨tK, a - 1, q⟩ (J ⧸ Subgroup.center J))
     (hJ : GGHasLabel ⟨t, n - 2, e⟩ (J ⧸ Subgroup.center J)) : tK = t ∧ q = e := by
   have hiso := hrig _ _ _ hΛO hΛJ hhasO hJ
-  have heq := ggLabelIso_eq_of_tagA_or_twA hiso htK ht
+  have heq := l05nQK_iso_eq_of_tag hiso htK ht
   exact ⟨by simpa using congrArg LargeEvenLabel.tag heq,
     by simpa using congrArg LargeEvenLabel.n heq⟩
 
@@ -206,7 +187,7 @@ private theorem false_of_label_iso_rank_one {J : Type} [Group J] {n e q : ℕ}
     (hhasO : GGHasLabel (⟨.A, 1, q⟩ : LargeEvenLabel) (J ⧸ Subgroup.center J))
     (hJ : GGHasLabel ⟨t, n - 2, e⟩ (J ⧸ Subgroup.center J)) : False := by
   have hiso := hrig _ _ _ hΛO hΛJ hhasO hJ
-  have heq := ggLabelIso_eq_of_tagA_or_twA hiso (Or.inl rfl) ht
+  have heq := l05nQK_iso_eq_of_tag hiso (Or.inl rfl) ht
   have hrank : (1 : ℕ) = n - 2 := by
     simpa using congrArg LargeEvenLabel.rank heq
   exact absurd hrank (by omega)
@@ -220,7 +201,7 @@ private theorem false_of_label_iso_nonSplit {J : Type} [Group J] {p n e N q : �
     (hhasO : GGHasLabel ⟨tO, N / p - 1, p * q⟩ (J ⧸ Subgroup.center J))
     (hJ : GGHasLabel ⟨t, n - 2, e⟩ (J ⧸ Subgroup.center J)) : False := by
   have hiso := hrig _ _ _ hΛO hΛJ hhasO hJ
-  have heq := ggLabelIso_eq_of_tagA_or_twA hiso htO ht
+  have heq := l05nQK_iso_eq_of_tag hiso htO ht
   have hrank : N / p - 1 = n - 2 := by
     simpa using congrArg LargeEvenLabel.rank heq
   rw [hN] at hrank
@@ -266,7 +247,7 @@ theorem GGSecFiveRouteCfg.permNbr_field_of_RA {G : Type} [Group G] [Finite G] {p
   have htransport : ∀ {lab : LargeEvenLabel},
       GGHasLabel lab (↥(J.subgroupOf K) ⧸ Subgroup.center ↥(J.subgroupOf K)) →
       GGHasLabel lab (↥J ⧸ Subgroup.center ↥J) := fun h =>
-    ggHasLabel_of_mulEquiv
+    ggTP_hasLabel_of_mulEquiv
       (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
         (Subgroup.map_center_eq _)) h
   rcases hRA' with ⟨a, ds, hsum, hne, hlen, hmem, hbr⟩ | ⟨hge2, hcardA, hbr⟩

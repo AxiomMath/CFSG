@@ -107,7 +107,7 @@ theorem lemma_J33
   have hcard : Nat.card (MulAction.orbit (Ls s) M.z) = 455 := by
     rw [Nat.card_congr (MulAction.orbitEquivQuotientStabilizer (Ls s) M.z), hstab]
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (M.S1.subgroupOf (Ls s))
-    rw [M.card_Ls hs hs1, card_subgroupOf_of_le hS1L, M.card_S1] at h
+    rw [M.card_Ls hs hs1, GH74.GLS.TwoThin.card_subgroupOf_eq hS1L, M.card_S1] at h
     omega
   have h1 : Nat.card {u : G // IsConj M.z u ∧ u * s = s * u} = 455 := by
     rw [← hcard, horb]

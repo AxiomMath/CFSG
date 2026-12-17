@@ -16,6 +16,9 @@ import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec13.Item134Dichotomy
 import CFSG.RankThree.PartTwo.Sec14.Item143DescProofW
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148DTwoDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +43,7 @@ theorem eq_of_le_of_isPerfect {a : G} {K K' J : Subgroup G} (hK : K ∈ thetaCom
       (Sec6.commutator_le_theta_of_ne_mem_thetaComponentsAt hK hK' hne)
   rw [(Subgroup.isPerfect_iff).mp hJp] at h1
   have hs : Group.IsSolvable ↥J := by
-    have := (Sec6.theta_solvable_and_not_dvd C).1
+    have := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime C).1
     exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h1)
   have : Nontrivial ↥J := (Subgroup.nontrivial_iff_ne_bot J).mpr hJ
   exact Group.IsPerfect.not_isSolvable ↥J hs
@@ -55,7 +58,7 @@ theorem mem_normalizer_of_normalizes_lB {A L : Subgroup G} {c a : G} (h : Sec14S
   have hres := Item148HJ.lB_eq_residual h hB hc
   have hJp : Group.IsPerfect ↥(lB A B) := by
     rw [hres]
-    exact Item148HJ.isPerfect_inSubgroup_perfectResidual _
+    exact PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hJ : lB A B ≠ ⊥ := by
     obtain ⟨-, hd1⟩ := hc.ne_one hB h.isE27'
     obtain ⟨hdL, -⟩ := hc.2.2.2.2
@@ -64,7 +67,7 @@ theorem mem_normalizer_of_normalizes_lB {A L : Subgroup G} {c a : G} (h : Sec14S
     intro hbot
     rw [hbot, Subgroup.mem_bot] at hdJ
     exact hd1 hdJ
-  refine eq_of_le_of_isPerfect (Sec6.map_conj_mem_thetaComponentsAt hg hK) hK ?_ hBK hJp hJ
+  refine eq_of_le_of_isPerfect (Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hg hK) hK ?_ hBK hJp hJ
   rw [← hgB]
   exact Subgroup.map_mono hBK
 
@@ -90,7 +93,7 @@ theorem exists_isLBConfig_of_twelve (h134 : Item134) (h48 : Sec4.Item4_8) {A L :
     solvable_prime_complement_core_characterization (H := ↥Lb) Nat.prime_three
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hdS hSd
   have hKd : K ∈ thetaComponentsAt 3 d := by
-    rw [← thetaComponentsAt_congr (p := 3) (centralizer_singleton_eq_of_zpowers_eq hda)]
+    rw [← thetaComponentsAt_congr (p := 3) (centralizer_eq_of_zpowers_eq hda)]
     exact hKmem.1
   rcases h134 G A b Lb hdata hJ d hdA hd1 ⟨_, hS⟩ K hKd (hres ▸ hBK) with
     ⟨-, -, hΩ1⟩ | ⟨-, -, -, -, -, -, hΩ'⟩ | ⟨-, hWd, hΩeq, -⟩
@@ -188,7 +191,7 @@ theorem exists_isLBConfig_of_twelve (h134 : Item134) (h48 : Sec4.Item4_8) {A L :
       have h2 := hD.2
       omega
   have hc' := hc.map (MulAut.conj (w₂ * w₁⁻¹))
-  rw [Sec13.map_conj_eq_of_mem_normalizer hwN, hBw] at hc'
+  rw [map_conj_eq_of_mem_normalizer' hwN, hBw] at hc'
   exact ⟨_, _, _, hc'⟩
 
 
@@ -288,7 +291,7 @@ theorem le_delta_of_on (hS2 : ONTripleGenE27) (h134 : Item134) (h48 : Sec4.Item4
   set E := (A.subgroupOf K).map π with hEdef
   have hE : Late.IsE27 E := by
     refine ⟨CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π _
-      (isElemAbelian_subgroupOf hA.1), ?_⟩
+      (LocalAnalysis.RankThreeTheoremC.glue618_isElemAbelian_subgroupOf hA.1), ?_⟩
     rw [hEdef, card_map_eq_of_ker148 fun x hx hx1 => hπinj x (Subtype.ext (by
       simpa using hA.1.2 _ hx)) hx1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv,
       hA.2]
@@ -335,7 +338,7 @@ theorem le_delta_of_on (hS2 : ONTripleGenE27) (h134 : Item134) (h48 : Sec4.Item4
     ·
       have hJp : Group.IsPerfect ↥J := by
         rw [hres]
-        exact Item148HJ.isPerfect_inSubgroup_perfectResidual _
+        exact PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
       have hJp' : Group.IsPerfect ↥(J.subgroupOf K) :=
         Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hDK).symm.toMonoidHom)
           (MulEquiv.surjective _)
@@ -370,7 +373,7 @@ theorem le_delta_of_on (hS2 : ONTripleGenE27) (h134 : Item134) (h48 : Sec4.Item4
       have hd'1' : d' ≠ 1 := (hc'.ne_one hD hA).2
       obtain ⟨-, htc, -, -⟩ := residual_facts h415 hJ2 hdL' hd'1' ⟨S', hdS', hSd'⟩
       rw [← hres] at htc
-      have h1080 := Sec13.card_eq_of_isTripleCover_six htc
+      have h1080 := Res7DescFix.card_eq_of_isTripleCover_a6 htc
       have hJcard := Subgroup.card_eq_card_quotient_mul_card_subgroup
         (aschbacherSolvableCore 3 ↥J)
       rw [h1080] at hJcard
@@ -412,7 +415,7 @@ theorem le_delta_of_on (hS2 : ONTripleGenE27) (h134 : Item134) (h48 : Sec4.Item4
         exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hj heJ)
           (Subgroup.inv_mem _ hj)) (Subgroup.inv_mem _ heJ)
       exact hjθ (Desc143X.residual_inf_le_theta h hD hc' hJN
-        (Sec6.theta_solvable_and_not_dvd K).2 ⟨h5, hθmem⟩)
+        (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).2 ⟨h5, hθmem⟩)
   set J := (⨆ (D : Subgroup G) (_ : IsHyperplane A D ∧ a ∈ D), lB A D) ⊔
     inSubgroup (aschbacherSolvableCore 3) K with hJdef
   have hKJ : K ≤ J := by
@@ -436,7 +439,7 @@ theorem le_delta_of_on (hS2 : ONTripleGenE27) (h134 : Item134) (h48 : Sec4.Item4
   · have hθO : inSubgroup (aschbacherSolvableCore 3) K ≤
         pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) := by
       rw [Sec6.theta_eq_inf_of_mem_thetaComponentsAt hK]
-      exact inf_le_right.trans (inSubgroup_theta_le_pPrimeCoreOf _)
+      exact inf_le_right.trans (Ronan148B.PS.inSubgroup_theta_le _)
     have hmem := sup_pPrimeCoreOf_mem_scriptQ (LB := lB A) hA h.maximal_isElemAbelian ha
     exact hθO.trans (le_sup_left.trans (le_delta hmem.1 hmem.2))
 

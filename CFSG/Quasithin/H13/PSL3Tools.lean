@@ -19,24 +19,6 @@ variable {F : Type*} [Field F]
   (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj n F).symm.trans
     (QuotientGroup.quotientMulEquivOfEq (scalars_eq_center (n := n) (K := F)).symm)
 
-theorem transvection_commutator {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k)
-    (hik : i ≠ k) (s t : F) :
-    SpecialLinearGroup.transvection hij s * SpecialLinearGroup.transvection hjk t *
-        (SpecialLinearGroup.transvection hij s)⁻¹ * (SpecialLinearGroup.transvection hjk t)⁻¹ =
-      SpecialLinearGroup.transvection hik (s * t) := by
-  rw [SpecialLinearGroup.transvection_inv, SpecialLinearGroup.transvection_inv]
-  apply Subtype.ext
-  change (SpecialLinearGroup.transvection hij s : Matrix (Fin n) (Fin n) F) *
-      (SpecialLinearGroup.transvection hjk t : Matrix (Fin n) (Fin n) F) *
-      (SpecialLinearGroup.transvection hij (-s) : Matrix (Fin n) (Fin n) F) *
-      (SpecialLinearGroup.transvection hjk (-t) : Matrix (Fin n) (Fin n) F) =
-      (SpecialLinearGroup.transvection hik (s * t) : Matrix (Fin n) (Fin n) F)
-  simp only [SpecialLinearGroup.transvection_coe, mul_add, add_mul,
-    mul_one, one_mul, single_mul_single_same, single_mul_single_of_ne _ _ _ _ hjk.symm,
-    single_mul_single_of_ne _ _ _ _ hij.symm, single_mul_single_of_ne _ _ _ _ hik.symm]
-  simp only [zero_mul, add_zero, mul_neg, neg_mul, neg_neg, ← single_neg]
-  abel
-
 theorem transvection_mul_transvection_pow_three [CharP F 2] {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
     (SpecialLinearGroup.transvection hij (1 : F) * SpecialLinearGroup.transvection hij.symm 1) ^ 3
       = 1 := by
@@ -106,11 +88,11 @@ theorem le_projUpperTriangular_of_not_three_dvd [CharP F 2] {D : Subgroup (proje
     have hcoef : (c a : F) * (c b : F)⁻¹ * ((c b : F) * (c a : F)⁻¹) = 1 := by
       field_simp
     rw [hcoef] at hconj
-    have hT := transvection_mem_unitriangular (K := F) hab ((c b : F) * (c a : F)⁻¹)
+    have hT := QuasithinUnique.K1.transvection_mem_unitriangular (K := F) hab ((c b : F) * (c a : F)⁻¹)
     set g := b₁ * signedPermutation 3 F w * b₂ with hg
     set u := b₂⁻¹ * SpecialLinearGroup.transvection hab' ((c b : F) * (c a : F)⁻¹) * b₂ with hu
     have huU : u ∈ unitriangular 3 F := by
-      have h1 := conj_mem_unitriangular (inv_mem hb₂) hT
+      have h1 := conj_mem_unitriangular_ch615 (inv_mem hb₂) hT
       rwa [inv_inv] at h1
     have hlow : proj 3 F (b₁ * SpecialLinearGroup.transvection hwab 1 * b₁⁻¹) ∈ D := by
       have h1 : b₁ * SpecialLinearGroup.transvection hwab 1 * b₁⁻¹ = g * u * g⁻¹ := by
@@ -119,7 +101,7 @@ theorem le_projUpperTriangular_of_not_three_dvd [CharP F 2] {D : Subgroup (proje
       rw [h1, map_mul, map_mul, map_inv]
       exact mul_mem (mul_mem hx (hUD ⟨u, huU, rfl⟩)) (inv_mem hx)
     have hup : proj 3 F (b₁ * SpecialLinearGroup.transvection hwab.symm 1 * b₁⁻¹) ∈ D :=
-      hUD ⟨_, conj_mem_unitriangular hb₁ (transvection_mem_unitriangular (K := F) hba 1), rfl⟩
+      hUD ⟨_, conj_mem_unitriangular_ch615 hb₁ (QuasithinUnique.K1.transvection_mem_unitriangular (K := F) hba 1), rfl⟩
     set M := SpecialLinearGroup.transvection hwab (1 : F) *
       SpecialLinearGroup.transvection hwab.symm 1 with hM
     set y := proj 3 F (b₁ * M * b₁⁻¹) with hy

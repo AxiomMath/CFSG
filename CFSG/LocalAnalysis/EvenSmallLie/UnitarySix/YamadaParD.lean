@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParDCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParH1
+import Certificates.Kernel.UnitarySix.DW
 
 public section
 
@@ -128,19 +129,13 @@ theorem ext5_smul (a : ZMod 2) (C : Fin 5 → Mat8) : ext5 (a • C) = a • ext
 
 theorem toVec_dFb (v : ℕ) : toVec (13 * 64) (dFb v) = dF (toVec (5 * 64) v) := by
   rw [dFb, toVec_packBlks]
-  simp only [dF, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquiv_symm_apply,
+  simp only [dF, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquiv_symm_apply,
     blocksEquiv_apply]
   congr 1
   ext1 k
   rw [toMat_dBlock]
   refine dBlockM_congr (fun s hs => ?_) k
   rw [ext5, dite_eq_left hs, ← toMat_unpackBlk 5 v ⟨s, hs⟩]
-
-theorem toMat_transpose_mulVec (n m : ℕ) (A : Array ℕ) (e : Fin n → ZMod 2) :
-    (toMat n m A)ᵀ *ᵥ e = ∑ c : Fin n, e c • toVec m (A.getD c 0) := by
-  ext i
-  simp only [mulVec, dotProduct, transpose_apply, toMat_apply, Finset.sum_apply, Pi.smul_apply,
-    toVec, smul_eq_mul, mul_comm]
 
 theorem blocksOf_packBlks (k : ℕ) (f : ℕ → Array ℕ) :
     blocksOf k (toVec (k * 64) (packBlks k f)) = fun s : Fin k => toMat 8 8 (f s) := by
@@ -171,21 +166,21 @@ theorem exists_dCols {C : Fin 5 → Mat8}
     · exact toMat_zero8
   have h1 : dF (vecOf 5 C) = toVec (13 * 64) dTarget := by
     rw [hT]
-    simp only [dF, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquiv_apply, blocksOf_vecOf,
+    simp only [dF, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquiv_apply, blocksOf_vecOf,
       blocksEquiv_symm_apply]
     congr 1
     ext1 k
     exact hC k
   have h2 : dF (toVec (5 * 64) dY0) = toVec (13 * 64) dTarget := by
     rw [← toVec_dFb]
-    have := y0Check_eq_true
+    have := CertificateChecks.Batch3192.y0Check_eq_true_1
     rw [y0Check, beq_iff_eq] at this
     rw [this]
   have h3 : toMat (13 * 64) (5 * 64) (linBits (5 * 64) (13 * 64) dFb) *ᵥ
       (vecOf 5 C - toVec (5 * 64) dY0) = 0 := by
     rw [toMat_linBits_mulVec dFb dF (fun j => by rw [toVec_dFb, toVec_two_pow]), map_sub, h1, h2]
     exact sub_self _
-  obtain ⟨e, he⟩ := exists_eq_mulVec_of_certCheckWith dCheckW_eq_true h3
+  obtain ⟨e, he⟩ := exists_eq_mulVec_of_certCheckWith CertificateChecks.KernelU6.dCheckW_true h3
   refine ⟨e, ?_⟩
   rw [sub_eq_iff_eq_add, toMat_transpose_mulVec] at he
   have := congrArg (blocksOf 5) he
@@ -296,3 +291,25 @@ theorem exists_candidate (φ : Fin 4 → Mat8) (lam : Fin 2 → Fin 4 → Fin 4 
   · exact Submodule.zero_mem _
 
 end CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+end
+
+namespace CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+public theorem mat8_add_self (x : Mat8) : x + x = 0 := by
+  ext a b
+  simp only [Matrix.add_apply, Matrix.zero_apply]
+  generalize x a b = c
+  revert c; decide
+
+end CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+namespace CFSG.EvenSmallLie.UnitarySix.YamadaN2
+open Matrix
+open CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+public theorem eq_of_add_eq_zero8 {X Y : Mat8} (h : X + Y = 0) : X = Y := by
+  have := congrArg (· + Y) h
+  simpa [add_assoc, YamadaPar.mat8_add_self] using this
+
+end CFSG.EvenSmallLie.UnitarySix.YamadaN2

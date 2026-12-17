@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Final.ModelTransport
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 public import CFSG.GH74.GLS.Stage2.Final.ModelSpData
 public import CFSG.GH74.GLS.Stage2.Final.ModelDisjoint
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -69,15 +70,6 @@ theorem rhoQ_nc {a b : F} (h : a ^ 2 + b ^ 2 = -1) :
   simp [coe_rhoQ_a_one, quatI, sc2, Matrix.GeneralLinearGroup.coe_scalar,
     Matrix.scalar_apply] at this
 
-theorem isPGroup_q8q8 : IsPGroup 2 (CFSG.GH74.Filter.ClassicalOdd.Q8 × CFSG.GH74.Filter.ClassicalOdd.Q8) := by
-  apply IsPGroup.of_card (n := 6)
-  rw [Nat.card_prod]
-  have : Nat.card (QuaternionGroup 2) = 8 := by
-    rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-  change Nat.card (QuaternionGroup 2) * Nat.card (QuaternionGroup 2) = 2 ^ 6
-  rw [this]
-  norm_num
-
 theorem odd_index_Nsub [Finite F] (M : ModelData F) (h2 : (2 : F) ≠ 0)
     (h : ∃ m, Odd m ∧ Nat.card ↥M.K4 = 2 * Nat.card ↥(Dsub M) * m) : Odd (Nsub M).index := by
   obtain ⟨m, hm, hcard⟩ := h
@@ -97,7 +89,7 @@ theorem exists_sylow_center_of_quat [Finite F] (M : ModelData F) (h2 : (2 : F) �
     ∃ S : Sylow 2 (PG M), (Subgroup.center ↥(S : Subgroup (PG M))).map
       (S : Subgroup (PG M)).subtype = Subgroup.zpowers (yP M) :=
   exists_sylow_center M h2 (odd_index_Nsub M h2 hodd) (rhoQ hab) hH (rhoQ_irr hab h2)
-    (rhoQ_nc hab) isPGroup_q8q8
+    (rhoQ_nc hab) Generic.BProg.B2.PumpupTableTwoInv.isPGroup_q8_prod
 
 theorem rhoQ_mem_H2_lin {a b : F} (h : a ^ 2 + b ^ 2 = -1) (g : CFSG.GH74.Filter.ClassicalOdd.Q8) :
     rhoQ h g ∈ (ModelData.lin F).H2 := by
@@ -128,16 +120,16 @@ theorem modelCenter : ModelCenter := by
   obtain ⟨hp, hp2, -, hcases⟩ := hGs
   rcases hcases with hS | ⟨-, hL⟩ | ⟨-, hU⟩
   · obtain ⟨hf, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psp_unpack hS
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
     obtain ⟨a, b, hab, hH⟩ := ModelSp.exists_rho_sp h2
     obtain ⟨S₁, hS₁⟩ := exists_sylow_center_of_quat (ModelData.sp F) h2 (ModelSp.odd_index_sp h2)
       hab hH
     exact sylow_center_transport (e.trans (ModelSp.spEquiv F)) S₁ (yP _) (orderOf_yP _ h2)
       ((centerIs_iff _ _).1 hS₁) S'
   · obtain ⟨hf, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psl_unpack hL
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
     obtain ⟨a, b, hab⟩ := (CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.odd_field_two_dimensional_quaternion_matrices
-      (ringChar_ne_two_of_two_ne_zero h2)).1
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2)).1
     obtain ⟨S₁, hS₁⟩ := exists_sylow_center_of_quat (ModelData.lin F) h2 (ModelOrd.odd_index_lin F h2)
       hab (rhoQ_mem_H2_lin hab)
     exact sylow_center_transport (show Gs ≃* PG (ModelData.lin F) from e) S₁ (yP _)
@@ -148,7 +140,7 @@ theorem modelCenter : ModelCenter := by
     have : CharP F p := by
       have := Fintype.ofFinite F
       exact charP_of_card_eq_prime_pow (f := 2 * f) (by rw [← Nat.card_eq_fintype_card]; exact hF')
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF'
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF'
     obtain ⟨a, b, hab, hH⟩ := exists_rhoQ_uni hF hp2
     obtain ⟨S₁, hS₁⟩ := exists_sylow_center_of_quat (ModelData.uni hF) h2
       (ModelOrd.odd_index_uni hF hp2) hab hH

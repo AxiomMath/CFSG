@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusWeyl
+import CFSG.Mathlib.Data.Fintype.Parity
 
 public section
 
@@ -67,21 +68,6 @@ theorem weylAction_simple_omExtWt {n j : ℕ} (hn : 2 ≤ n) (hj : j + 3 ≤ n) 
   rw [show omExtWt n j = omFromStdD2 n (fun a => if a.val ≤ j then (1 : ℤ) else 0) from rfl,
     weylAction_simple_omFromStdD2 hn _ k, c2slomqoe_stdReflD_indicator hj hk]
 
-private theorem c2slomqoe_prod_spSgnOn {n : ℕ} (T : Finset (Fin n)) :
-    ∏ a, spSgnOn T a = (-1 : ℤ) ^ T.card := by
-  rw [show (∏ a, spSgnOn T a) = ∏ a, (if a ∈ T then (-1 : ℤ) else 1) from
-    Finset.prod_congr rfl (fun a _ => rfl)]
-  rw [Fintype.prod_ite_mem, Finset.prod_const]
-
-private theorem c2slomqoe_prod_spSgnOn_eq_one {n : ℕ} {T : Finset (Fin n)} (hT : Even T.card) :
-    ∏ a, spSgnOn T a = 1 := by
-  rw [c2slomqoe_prod_spSgnOn, hT.neg_one_pow]
-
-private theorem c2slomqoe_even_card_pair {α : Type*} [DecidableEq α] {a b : α} (h : a ≠ b) :
-    Even ({a, b} : Finset α).card := by
-  rw [Finset.card_insert_of_notMem (by simpa using h), Finset.card_singleton]
-  exact ⟨1, rfl⟩
-
 private theorem c2slomqoe_spSgnOn_empty {n : ℕ} (x : Fin n) :
     spSgnOn (∅ : Finset (Fin n)) x = 1 := by
   simp [spSgnOn]
@@ -100,7 +86,7 @@ private theorem c2slomqoe_spSgnOn_pair_right {n : ℕ} {a b : Fin n} (hab : a �
     spSgnOn ({a, b} : Finset (Fin n)) b = -1 := by
   simp [spSgnOn, Ne.symm hab]
 
-private theorem c2slomqoe_exists_orbit {n j : ℕ} (hn : 2 ≤ n) (π : Equiv.Perm (Fin n))
+public theorem c2slomqoe_exists_orbit {n j : ℕ} (hn : 2 ≤ n) (π : Equiv.Perm (Fin n))
     (T : Finset (Fin n)) (hT : Even T.card) :
     ∃ w : (coxeterMatrix (isFiniteType_cartanD n)).Group,
       toStdD n (weylAction (isFiniteType_cartanD n) w (omExtWt n j)) =
@@ -108,7 +94,7 @@ private theorem c2slomqoe_exists_orbit {n j : ℕ} (hn : 2 ≤ n) (π : Equiv.Pe
   have ht : SpIsSign (fun a => spSgnOn T (π a)) := fun a => spIsSign_spSgnOn T (π a)
   have hprod : ∏ a, spSgnOn T (π a) = 1 := by
     rw [Equiv.prod_comp π (spSgnOn T)]
-    exact c2slomqoe_prod_spSgnOn_eq_one hT
+    exact ompOrb_prod_spSgnOn_eq_one hT
   obtain ⟨w, hw⟩ := exists_omRealizes_of_even hn π ht hprod
   refine ⟨w, ?_⟩
   have key := hw (omExtWt n j)
@@ -187,9 +173,9 @@ theorem exists_four_orbit_omExtWt {n j : ℕ} (hn : 5 ≤ n) (hj1 : 1 ≤ j) (hj
       intro i
       fin_cases i <;> simp only [TA]
       · exact ⟨0, rfl⟩
-      · exact c2slomqoe_even_card_pair h1l
+      · exact ompOrb_even_card_pair h1l
       · exact ⟨0, rfl⟩
-      · exact c2slomqoe_even_card_pair hjl
+      · exact ompOrb_even_card_pair hjl
     have hex : ∀ i, ∃ w, toStdD n (weylAction (isFiniteType_cartanD n) w (omExtWt n j)) =
         fun a => 2 * dA i a := fun i => c2slomqoe_exists_orbit hn2 (πA i) (TA i) (hTA i)
     have hd0 : ∀ i, dA i i0 = 1 := by
@@ -227,9 +213,9 @@ theorem exists_four_orbit_omExtWt {n j : ℕ} (hn : 5 ≤ n) (hj1 : 1 ≤ j) (hj
       intro i
       fin_cases i <;> simp only [TB]
       · exact ⟨0, rfl⟩
-      · exact c2slomqoe_even_card_pair h0l
-      · exact c2slomqoe_even_card_pair hjl
-      · exact c2slomqoe_even_card_pair h0j
+      · exact ompOrb_even_card_pair h0l
+      · exact ompOrb_even_card_pair hjl
+      · exact ompOrb_even_card_pair h0j
     have hex : ∀ i, ∃ w, toStdD n (weylAction (isFiniteType_cartanD n) w (omExtWt n j)) =
         fun a => 2 * dB i a := fun i => c2slomqoe_exists_orbit hn2 (πB i) (TB i) (hTB i)
     have hB0v : ∀ i, dB i i0 = ![1, -1, 1, -1] i := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzPS8Sylow
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -46,7 +48,7 @@ theorem act_up (a b : F4) (X : Matrix (Fin 2) (Fin 2) F4) :
     act (up a, up b) X = !![X 0 0 + a * X 1 0, X 0 1 + a * X 1 1 - b * (X 0 0 + a * X 1 0);
       X 1 0, X 1 1 - b * X 1 0] := by
   have hb : ((up b)⁻¹ : SL(2, F4)) = ⟨!![1, -b; 0, 1], by simp [Matrix.det_fin_two_of]⟩ := by
-    apply sl2_ext <;> simp [sl2_inv_00, sl2_inv_01, sl2_inv_10, sl2_inv_11]
+    apply ext_entries <;> simp [sl2_inv_00, sl2_inv_01, inv_lower_left, sl2_inv_11]
   have hu : ((up a : SL(2, F4)) : Matrix (Fin 2) (Fin 2) F4) = !![1, a; 0, 1] := rfl
   unfold act
   simp only [hb, hu]
@@ -139,7 +141,7 @@ theorem coe_inv_sl2 (g : SL(2, F4)) :
   fin_cases i <;> fin_cases j
   · exact sl2_inv_00 g
   · exact sl2_inv_01 g
-  · exact sl2_inv_10 g
+  · exact inv_lower_left g
   · exact sl2_inv_11 g
 
 theorem act_BB {b : Pr} (hb : b ∈ BB) (X : Matrix (Fin 2) (Fin 2) F4) :
@@ -182,7 +184,7 @@ section Diag
 
 @[expose] noncomputable def diagFst : ↥BB →* F4ˣ where
   toFun b := Units.mk0 ((b : Pr).1 0 0) (fun h0 => by
-    have := sl2_diag_mul (mem_BB_iff.mp b.2).1
+    have := diag_mul_diag (mem_BB_iff.mp b.2).1
     rw [h0, zero_mul] at this
     exact zero_ne_one this)
   map_one' := by
@@ -190,11 +192,11 @@ section Diag
     simp
   map_mul' b b' := by
     ext
-    simp [sl2_mul_00, (mem_BB_iff.mp b'.2).1]
+    simp [apply_zero_zero_mul, (mem_BB_iff.mp b'.2).1]
 
 @[expose] noncomputable def diagSnd : ↥BB →* F4ˣ where
   toFun b := Units.mk0 ((b : Pr).2 0 0) (fun h0 => by
-    have := sl2_diag_mul (mem_BB_iff.mp b.2).2
+    have := diag_mul_diag (mem_BB_iff.mp b.2).2
     rw [h0, zero_mul] at this
     exact zero_ne_one this)
   map_one' := by
@@ -202,7 +204,7 @@ section Diag
     simp
   map_mul' b b' := by
     ext
-    simp [sl2_mul_00, (mem_BB_iff.mp b'.2).2]
+    simp [apply_zero_zero_mul, (mem_BB_iff.mp b'.2).2]
 
 @[expose] noncomputable def diagPair : ↥BB →* F4ˣ × F4ˣ := diagFst.prod diagSnd
 
@@ -214,8 +216,8 @@ theorem ker_diagPair : diagPair.ker = UU.subgroupOf BB := by
   ext b
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, mem_UU_iff, mem_U_iff, mem_U_iff]
   obtain ⟨h1, h2⟩ := mem_BB_iff.mp b.2
-  have d1 := sl2_diag_mul h1
-  have d2 := sl2_diag_mul h2
+  have d1 := diag_mul_diag h1
+  have d2 := diag_mul_diag h2
   constructor
   · intro h
     have e1 : (b : Pr).1 0 0 = 1 := by
@@ -318,7 +320,7 @@ theorem UU_le_Y2' : UU.subgroupOf BB ≤ Y2' := by
   exact MonoidHom.ker_le_comap _ _
 
 theorem relIndex_Y1' : (UU.subgroupOf BB).relIndex Y1' = 3 := by
-  rw [relIndex_eq_relIndex_map diagPair UU_le_Y1' (fun k hk h1 => by
+  rw [relIndex_eq_map diagPair UU_le_Y1' (fun k hk h1 => by
       rw [← ker_diagPair]
       exact h1)]
   have h1 : (UU.subgroupOf BB).map diagPair = ⊥ :=
@@ -328,7 +330,7 @@ theorem relIndex_Y1' : (UU.subgroupOf BB).relIndex Y1' = 3 := by
   rw [h1, h2, Subgroup.relIndex_bot_left, card_Q1]
 
 theorem relIndex_Y2' : (UU.subgroupOf BB).relIndex Y2' = 3 := by
-  rw [relIndex_eq_relIndex_map diagPair UU_le_Y2' (fun k hk h1 => by
+  rw [relIndex_eq_map diagPair UU_le_Y2' (fun k hk h1 => by
       rw [← ker_diagPair]
       exact h1)]
   have h1 : (UU.subgroupOf BB).map diagPair = ⊥ :=
@@ -442,8 +444,8 @@ theorem mem_Y2_iff_act {b : Pr} (hb : b ∈ BB) :
     b ∈ Y2 ↔ ∀ X ∈ Vone, act b X - X ∈ Fsp := by
   rw [mem_Y2_iff]
   obtain ⟨hb1, hb2⟩ := mem_BB_iff.mp hb
-  have d1 := sl2_diag_mul hb1
-  have d2 := sl2_diag_mul hb2
+  have d1 := diag_mul_diag hb1
+  have d2 := diag_mul_diag hb2
   constructor
   · rintro ⟨-, hac⟩ X hX
     have hX1 := mem_Vone_iff.mp hX

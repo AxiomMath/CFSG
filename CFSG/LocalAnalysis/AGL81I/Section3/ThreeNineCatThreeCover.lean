@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.QuasiHigh5UnitaryEight
 public import CFSG.LieType.SeitzGeneration.QuasiHigh5E6CoverTw
 import CFSG.Adapters.LinearCatalogStated
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverSLThree46
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -186,19 +187,9 @@ theorem isSLType_three_four_of_cover
         (by norm_num) hπ hC hoddπ
     exact ⟨s, hs⟩
   obtain ⟨φ⟩ := CFSG.RankThree.PartTwo.Sec4.Census.nonempty_mulEquiv_of_odd_splitting hodd hZ e'
-    (CFSG.RankThree.PartTwo.Sec4.Census.card_scalars_dvd_three (Or.inl ⟨hF4, rfl⟩)) hsplit
+    (RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (Or.inl ⟨hF4, rfl⟩)) hsplit
   exact ⟨F, inferInstance, inferInstance, by rw [hF4]; norm_num,
     ⟨φ.trans (CFSG.RankThree.PartTwo.Sec4.statedSLEquiv 3 F)⟩⟩
-
-private theorem primePower_two_of_card_eq {q : PrimePower} {k : ℕ} (h : q.card = 2 ^ k) :
-    q.p = 2 ∧ q.exponent = k := by
-  have hq' : q.p ^ q.exponent = 2 ^ k := by rw [← PrimePower.card_def, h]
-  have hp2 : q.p = 2 := by
-    have h1 : q.p ∣ 2 ^ k := hq' ▸ dvd_pow_self q.p q.exponent_pos.ne'
-    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow h1)
-  refine ⟨hp2, ?_⟩
-  rw [hp2] at hq'
-  exact Nat.pow_right_injective (le_refl 2) hq'
 
 @[expose] def IsCrossCoverResidualIndex : LieTypeIndex → Prop
   | .twistedA r q => q.p = 2 ∧ q.exponent = 1 ∧ 3 ∣ r + 1 ∧ 5 ≤ r

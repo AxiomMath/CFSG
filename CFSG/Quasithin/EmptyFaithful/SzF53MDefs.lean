@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151Statements
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512DeltaA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,13 +94,11 @@ theorem edgeAct_mul (σ τ : Perm (Fin 5)) (z : Fin 10 → ZMod 2) :
 
 @[expose] def canon (y : Fin 10 → ZMod 2) : Fin 10 → ZMod 2 := fun k => y k + y 9
 
-private theorem two_eq_zero_zmod2 : (2 : ZMod 2) = 0 := by decide
-
 theorem canon_add_smul_J (y : Fin 10 → ZMod 2) (l : ZMod 2) :
     canon (fun k => y k + l) = canon y := by
   funext k
   simp only [canon]
-  linear_combination l * two_eq_zero_zmod2
+  linear_combination l * zmod_two_two
 
 private theorem embed_nine : ∀ c : Fin 4 → ZMod 2, embed c 9 = 0 := by decide +kernel
 
@@ -240,3 +239,48 @@ theorem naturalSn_five_iff {F L X : Subgroup G} [(L.subgroupOf X).Normal] :
   naturalSn_iff_isModelSec (Or.inr rfl)
 
 end CFSG.Quasithin.F53Mod
+
+end
+
+namespace CFSG.Quasithin.F53Push
+open CFSG.Quasithin.F53Mod
+open Equiv
+
+public theorem fixW_anti {n : ℕ} (M : Model n) {B₁ B₂ : Subgroup (Perm (Fin n))} (h : B₁ ≤ B₂) :
+    fixW M B₂ ≤ fixW M B₁ := fun _ hw b hb => hw b (h hb)
+
+end CFSG.Quasithin.F53Push
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.E8
+open CFSG.Quasithin.F53Mod
+open scoped commutatorElement
+open Equiv
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem act_one_apply (w : orth.W) : orth.act (1 : Perm (Fin 5)) w = w := by
+  rw [map_one]; rfl
+
+end CFSG.Quasithin.F53.Stellmacher.S35.E8
+
+namespace CFSG.Quasithin.Kleidman.F53Hss36
+open Equiv
+open CFSG.Quasithin.F53Mod
+
+public theorem _root_.CFSG.Quasithin.Kleidman.F53Hss36.toAdd_act' (g : Perm (Fin 5)) (w : nat.W) :
+    Multiplicative.toAdd (nat.act g w) = CFSG.Quasithin.F53Mod.natAct g (Multiplicative.toAdd w) := rfl
+
+end CFSG.Quasithin.Kleidman.F53Hss36
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.E8
+open CFSG.Quasithin.F53Mod
+open scoped commutatorElement
+open Equiv
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem act_mul_apply' (a b : Perm (Fin 5)) (w : orth.W) :
+    orth.act (a * b) w = orth.act a (orth.act b w) := by
+  rw [map_mul]; rfl
+
+end CFSG.Quasithin.F53.Stellmacher.S35.E8

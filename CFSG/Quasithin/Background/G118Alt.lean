@@ -84,29 +84,6 @@ theorem g118_exists_E9_alt {n : ℕ} (hn : n = 6 ∨ n = 8) :
     exact alt_E9_aux 8 _ _ h1 h2 (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide)
 
-theorem g118_center_alt_five : Subgroup.center ↥(alternatingGroup (Fin 5)) = ⊥ := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center ↥(alternatingGroup (Fin 5))) with h | h
-  · exact h
-  · exfalso
-    have h1 : swap (0 : Fin 5) 1 * swap 0 2 ∈ alternatingGroup (Fin 5) := by
-      rw [Equiv.Perm.mem_alternatingGroup]
-      decide
-    have h2 : swap (0 : Fin 5) 3 * swap 0 4 ∈ alternatingGroup (Fin 5) := by
-      rw [Equiv.Perm.mem_alternatingGroup]
-      decide
-    have hmem : (⟨_, h1⟩ : ↥(alternatingGroup (Fin 5))) ∈
-        Subgroup.center ↥(alternatingGroup (Fin 5)) := by
-      rw [h]
-      exact Subgroup.mem_top _
-    have := Subgroup.mem_center_iff.1 hmem ⟨_, h2⟩
-    have h3 := congrArg Subtype.val this
-    have h4 : (swap (0 : Fin 5) 3 * swap 0 4) * (swap 0 1 * swap 0 2) ≠
-        (swap 0 1 * swap 0 2) * (swap 0 3 * swap 0 4) := by decide
-    exact h4 h3
-
 theorem g118_exists_S3_alt_five :
     ∃ s t : alternatingGroup (Fin 5), t * t = 1 ∧ t ≠ 1 ∧ s ^ 3 = 1 ∧ s ≠ 1 ∧
       t * s * t⁻¹ = s⁻¹ := by

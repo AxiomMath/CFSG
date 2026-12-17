@@ -2,6 +2,9 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma111a
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,14 +12,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 
 open Subgroup Matrix
 open scoped commutatorElement
-
-theorem exists_finset_card_four {F : Type} [Finite F] (h4 : 4 ≤ Nat.card F) :
-    ∃ s : Finset F, s.card = 4 := by
-  have : Fintype F := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card] at h4
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by simpa using h4)
-  exact ⟨t, ht⟩
 
 section
 
@@ -35,7 +30,7 @@ theorem commutator_mul_central {G : Type*} [Group G] (a b c d : G) (hc : ∀ x, 
 theorem sl2_eq_top_of_sup_center (h4 : 4 ≤ Nat.card F) (N : Subgroup (SpecialLinearGroup (Fin 2) F))
     [N.Normal] (hN : N ⊔ center (SpecialLinearGroup (Fin 2) F) = ⊤) : N = ⊤ := by
   have hperf : Group.IsPerfect (SpecialLinearGroup (Fin 2) F) :=
-    CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four h4)
+    CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_finset_four h4)
   have hc : commutator (SpecialLinearGroup (Fin 2) F) ≤ N := by
     rw [commutator_def, Subgroup.commutator_le]
     intro g₁ _ g₂ _
@@ -159,33 +154,6 @@ section Neg
 
 variable {F : Type} [Field F]
 
-theorem charP_of_natCard_eq [Finite F] {p n : ℕ} (hp : p.Prime) (hF : Nat.card F = p ^ n) :
-    CharP F p := by
-  have : Fintype F := Fintype.ofFinite F
-  have : Fact p.Prime := ⟨hp⟩
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card]; exact hF)
-
-theorem two_ne_zero_of_card_eq [Finite F] {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^ n) :
-    (2 : F) ≠ 0 := by
-  intro h
-  have := charP_of_natCard_eq hp hF
-  have h2' : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff F p] at h2'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2')
-
-theorem sl2_neg_one_comm (g : SpecialLinearGroup (Fin 2) F) : g * (-1) = (-1) * g := by
-  simp
-
-theorem sl2_neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : SpecialLinearGroup (Fin 2) F) ≠ 1 := by
-  intro h
-  have := congrArg (fun g : SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp at this
-  apply h2
-  linear_combination -this
-
-theorem sl2_neg_one_mul_self : (-1 : SpecialLinearGroup (Fin 2) F) * (-1) = 1 := by
-  simp
-
 @[expose] def weylElt (F : Type) [Field F] : SpecialLinearGroup (Fin 2) F :=
   ⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two]⟩
 
@@ -200,8 +168,6 @@ theorem weylElt_mul_self : weylElt F * weylElt F = -1 := by
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 end Neg
-
-theorem zmod_three_sq_add_one_ne_zero : ∀ c : ZMod 3, c * c + 1 ≠ 0 := by decide
 
 section Main
 
@@ -220,7 +186,7 @@ theorem natMod_neg_one {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card
   have h2F : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
   set z : SpecialLinearGroup (Fin 2) F := -1 with hz
   have hTT : ∀ x, ρ z (ρ z x) = x := fun x => by
-    rw [← mul_apply_eq_comp, ← map_mul, hz, sl2_neg_one_mul_self, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, hz, neg_one_mul_neg_one_sl2, map_one]
     rfl
   set Vp : Submodule (ZMod p) V := LinearMap.ker (ρ z - LinearMap.id) with hVp
   set Vm : Submodule (ZMod p) V := LinearMap.ker (ρ z + LinearMap.id) with hVm
@@ -249,12 +215,12 @@ theorem natMod_neg_one {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card
       show ρ z x = x
       exact (sub_eq_zero.1 hy).symm
     have : ρ z = ρ 1 := by rw [hall, map_one]
-    exact sl2_neg_one_ne_one h2F (hρ this)
+    exact neg_one_ne_one_sl2 h2F (hρ this)
   have hVm1 : 1 ≤ Module.finrank (ZMod p) Vm := Submodule.one_le_finrank_iff.2 hVm_ne
   have hinv : ∀ g, ∀ w ∈ Vm, ρ g w ∈ Vm := by
     intro g w hw
     rw [hmemVm] at hw ⊢
-    have hg : g * z = z * g := sl2_neg_one_comm g
+    have hg : g * z = z * g := mul_neg_one_comm g
     calc ρ z (ρ g w) = ρ (z * g) w := by rw [map_mul]; rfl
       _ = ρ (g * z) w := by rw [hg]
       _ = ρ g (ρ z w) := by rw [map_mul]; rfl
@@ -311,7 +277,7 @@ theorem natMod_neg_one {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card
       rw [add_smul, ← h2', h1, one_smul]
       exact neg_add_cancel w₀
     have hcc : c * c + 1 = 0 := (smul_eq_zero.1 h3).resolve_right hw₀
-    exact zmod_three_sq_add_one_ne_zero c hcc
+    exact zmod_three_mul_self_add_one_ne_zero c hcc
 
 end Main
 

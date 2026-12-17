@@ -4,6 +4,9 @@ public import CFSG.GH74.Filter.Witness
 public import CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedTools
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerSylowBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -65,7 +68,7 @@ theorem quatRep_scalar_aux {F : Type*} [Field F] (ρ : Q8 →* Matrix (Fin 2) (F
     apply hinj
     rw [map_mul, map_mul, h]
     exact (scalar_commute c (fun _ => Commute.all _ _) (ρ x)).eq
-  rcases quaternion_center g hcomm with rfl | rfl
+  rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g hcomm with rfl | rfl
   · refine ⟨map_one _, Or.inl ?_⟩
     have := congrFun (congrFun h 0) 0
     simpa using this.symm
@@ -166,6 +169,59 @@ theorem zChar_pow_imp {F : Type*} [Field F] {u : Fˣ} {N m : ℕ} [NeZero N] (hN
 
 theorem exists_units_orderOf {F : Type*} [Field F] [Finite F] {d : ℕ} (hd : d ∣ Nat.card F - 1) :
     ∃ u : Fˣ, orderOf u = d :=
-  CFSG.BrauerLinearThree.exists_orderOf_eq_of_dvd_natCard (by rwa [Nat.card_units])
+  exists_orderOf_eq_of_dvd_natCard (by rwa [Nat.card_units])
 
 end CFSG.GH74.Filter.ClassicalOdd
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.PumpupTableTwoInv
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.Filter.ClassicalOdd
+
+public theorem isPGroup_q8_prod : IsPGroup 2 (Q8 × Q8) := by
+  refine IsPGroup.of_card (n := 6) ?_
+  rw [Nat.card_prod, Nat.card_eq_fintype_card, QuaternionGroup.card]
+  norm_num
+
+end CFSG.GH74.Generic.BProg.B2.PumpupTableTwoInv
+
+namespace CFSG.GH74.L5U5
+open CFSG.GH74
+open CFSG.GH74.Filter
+open CFSG.GH74.Filter.ClassicalOdd
+
+public theorem q8Frattini_a_two : q8Frattini (QuaternionGroup.a 2) = 1 := by decide
+
+end CFSG.GH74.L5U5
+
+namespace CFSG.GH74.L5U5
+open CFSG.GH74
+open CFSG.GH74.Filter
+open CFSG.GH74.Filter.ClassicalOdd
+
+public theorem V4_sq : ∀ a : V4, a ^ 2 = 1 := by decide
+
+end CFSG.GH74.L5U5
+
+namespace CFSG.GH74.Generic.S1.Exo
+open CFSG.GH74.Filter.ClassicalOdd
+
+public theorem q8_ne_one (g : Q8) (hg : g ≠ 1) :
+    g = QuaternionGroup.a 2 ∨ g * g = QuaternionGroup.a 2 := by
+  revert g; decide
+
+end CFSG.GH74.Generic.S1.Exo
+
+namespace CFSG.GH74.L5U5
+open CFSG.GH74
+open CFSG.GH74.Filter
+open CFSG.GH74.Filter.ClassicalOdd
+
+public theorem q8Frattini_eq_one_of_central (g : Q8) (hg : ∀ x, g * x = x * g) : q8Frattini g = 1 := by
+  rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g hg with rfl | rfl
+  · exact map_one _
+  · exact q8Frattini_a_two
+
+end CFSG.GH74.L5U5

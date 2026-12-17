@@ -185,8 +185,8 @@ theorem ringEquiv_eq_of_involutive [Finite F] [CharP F 2] {σ τ : F ≃+* F}
       ρ (algebraMap (ZMod 2) F x) = algebraMap (ZMod 2) F x := fun ρ x =>
     congrArg (fun f : ZMod 2 →+* F => f x)
       (Subsingleton.elim ((ρ : F →+* F).comp (algebraMap (ZMod 2) F)) (algebraMap (ZMod 2) F))
-  let σ' : F ≃ₐ[ZMod 2] F := AlgEquiv.ofRingEquiv (f := σ) (hmap σ)
-  let τ' : F ≃ₐ[ZMod 2] F := AlgEquiv.ofRingEquiv (f := τ) (hmap τ)
+  let σ' : F ≃ₐ[ZMod 2] F := AlgEquiv.ofCommutes (e := σ) (hmap σ)
+  let τ' : F ≃ₐ[ZMod 2] F := AlgEquiv.ofCommutes (e := τ) (hmap τ)
   have : Fintype (F ≃ₐ[ZMod 2] F) := Fintype.ofFinite _
   have hsq : ∀ (ρ : F ≃ₐ[ZMod 2] F), (∀ x, ρ (ρ x) = x) → ρ ^ 2 = 1 := fun ρ hρ => by
     ext x

@@ -344,7 +344,7 @@ theorem sq_mem_centralizer_of_isSylowOf
       apply Subtype.ext
       exact Subgroup.mem_centralizer_iff.mp hu_pow_cent (y : G) y.2
     have hXsimple : IsSimpleGroup X := hX
-    rw [Walter.center_eq_bot_of_isSimpleGroup (G := X) hXnonab, Subgroup.mem_bot] at hcenter
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot (G := X) hXnonab, Subgroup.mem_bot] at hcenter
     exact congrArg Subtype.val hcenter
   have hu2 : IsPGroup 2 (Subgroup.zpowers (u : G)) := by
     refine IsPGroup.of_card_dvd_pow (p := 2) (n := m) ?_

@@ -20,17 +20,11 @@ section CubeRoot
 
 variable {K : Type} [Field K] {σ : K →+* K} {F : Subfield K} {d μ : Kˣ}
 
-private theorem rel_cube (H : FrameHyp σ F d μ) : (d : K) ^ 3 = 1 := by
-  simpa using congrArg Units.val H.d3
-
 private theorem rel_quad (H : FrameHyp σ F d μ) : (d : K) ^ 2 + d + 1 = 0 := by
   have h1 : ((d : K) - 1) * ((d : K) ^ 2 + d + 1) = 0 := by
     linear_combination rel_cube H
   have h2 : (d : K) - 1 ≠ 0 := fun h => H.d_ne (Units.ext (sub_eq_zero.mp h))
   exact (mul_eq_zero.mp h1).resolve_left h2
-
-private theorem rel_sigma_mu (H : FrameHyp σ F d μ) : σ (μ : K) = (d : K) ^ 2 * μ := by
-  linear_combination ((d : K) ^ 2) * H.sm - (σ (μ : K)) * rel_cube H
 
 private theorem rel_sig1 (H : FrameHyp σ F d μ) {z : K} (hz : σ z = z) :
     σ ((μ : K) * z) = (d : K) ^ 2 * ((μ : K) * z) := by

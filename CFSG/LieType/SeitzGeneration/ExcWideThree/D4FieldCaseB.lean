@@ -146,13 +146,13 @@ theorem exists_graphField_D4 {ℓ f e : ℕ} [Fact ℓ.Prime] {K : Type} [Field 
   ·
     exfalso
     subst hε0
-    rw [d4Graph_zero, mul_one] at hβ₀eq
+    rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hβ₀eq
     have hσ₁T := eq_T_or_sq_of_cube hK hf hef T hT σ₁ hσ₁3 hσ₁1
     rcases eq_or_sq_of_mem_powers hT3 hσ hσ₁T with hs | hs
     · obtain ⟨g₂, a₂, hα2⟩ := sq_conj_mul_exactNormalAut g a σ
       rw [← hα] at hα2
       obtain ⟨g₃, a₃, hprod⟩ := normalForm_mul g₁ g₂ a₁ a₂ σ₁ (σ ^ 2) 0
-      simp only [d4Graph_zero, mul_one] at hprod
+      simp only [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hprod
       rw [← hβ₀eq, ← hα2] at hprod
       have hsig : σ₁ * σ ^ 2 = 1 := by rw [hs, ← pow_succ']; exact hσ3
       rw [hsig, ← rootDiagAut_eq_normalAut] at hprod
@@ -161,7 +161,7 @@ theorem exists_graphField_D4 {ℓ f e : ℕ} [Fact ℓ.Prime] {K : Type} [Field 
       rw [eq_inv_of_mul_eq_one_left h1]
       exact Subgroup.inv_mem _ (Subgroup.pow_mem _ (Subgroup.mem_zpowers α) 2)
     · obtain ⟨g₃, a₃, hprod⟩ := normalForm_mul g₁ g a₁ a σ₁ σ 0
-      simp only [d4Graph_zero, mul_one] at hprod
+      simp only [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hprod
       rw [← hβ₀eq, ← hα] at hprod
       have hsig : σ₁ * σ = 1 := by rw [hs, ← pow_succ]; exact hσ3
       rw [hsig, ← rootDiagAut_eq_normalAut] at hprod

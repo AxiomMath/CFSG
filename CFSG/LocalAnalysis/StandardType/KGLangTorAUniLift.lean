@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeInner
 import CFSG.LocalAnalysis.StandardType.GGL45TGSU
 import CFSG.Assembly.GL83StatedBridge
 import CFSG.LocalAnalysis.GLTheoremA.CatA.FQMat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -23,13 +24,6 @@ private theorem kgLangTorAUniAux_map_pow_frob {d n : ℕ} {F : Type} [Field F] [
     M.map (· ^ 2 ^ n) = M.map ⇑(iterateFrobenius F 2 n) := by
   ext i j
   simp [Matrix.map_apply, iterateFrobenius_def]
-
-private theorem kgLangTorAUniAux_coe_scalar_mul {d : ℕ} {F : Type} [Field F] (c : Fˣ)
-    (x : GL (Fin d) F) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin d) c * x : GL (Fin d) F) :
-      Matrix (Fin d) (Fin d) F) = (c : F) • (x : Matrix (Fin d) (Fin d) F) := by
-  rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.smul_eq_diagonal_mul]
 
 private theorem kgLangTorAUniAux_transpose_map_smul {d : ℕ} {F : Type} [Field F]
     (σ : F →+* F) (c : F) (M : Matrix (Fin d) (Fin d) F) :
@@ -52,7 +46,7 @@ theorem kgLangTorA_gu_scalar_mul {d n : ℕ} {F : Type} [Field F] [Finite F]
     rw [mul_pow, hμq, ← pow_mul]
     have hexp : (2 ^ n + 1) * 2 ^ n = (2 ^ n) ^ 2 + 2 ^ n := by ring
     rw [hexp, pow_add, hcard, ← pow_succ']
-  · rw [kgLangTorAUniAux_coe_scalar_mul, kgLangTorAUniAux_map_pow_frob,
+  · rw [scalarGL_mul_coe, kgLangTorAUniAux_map_pow_frob,
       kgLangTorAUniAux_transpose_map_smul, iterateFrobenius_def,
       Matrix.smul_mul, Matrix.mul_smul, smul_smul,
       ← kgLangTorAUniAux_map_pow_frob (B : Matrix (Fin d) (Fin d) F), hμ, smul_smul]
@@ -81,7 +75,7 @@ theorem kgLangTorA_uni_scalar {d n : ℕ} {F : Type} [Field F] [Finite F]
     {M : Subgroup.normalizer (LargeEvenSUGroup (Fin d) F (2 ^ n) : Set (GL (Fin d) F))}
     (hM : TableB.projConj (LargeEvenSUGroup (Fin d) F (2 ^ n)) M = 1) :
     (M : GL (Fin d) F) ∈ LargeEvenScalars (Fin d) F := by
-  exact TableBUE.mem_scalars_of_projConj_eq_one (unitaryFieldData_of_card hn hF) hF hd hdq
+  exact TableBUE.mem_scalars_of_projConj_eq_one (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF) hF hd hdq
     (Nat.minFac_prime (n := 2 ^ n + 1) (by have := Nat.one_le_two_pow (n := n); omega))
     (Nat.minFac_dvd _) hM
 
@@ -95,7 +89,7 @@ theorem kgLangTorA_uni_field {d n p : ℕ} {F : Type} [Field F] [Finite F]
         (fun g g' => ((g' : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) =
           ((g : GL (Fin d) F) : Matrix (Fin d) (Fin d) F).map σ) f₀ := by
   have hd1 : 1 ≤ d := by omega
-  let h : UnitaryFieldData 2 n F := unitaryFieldData_of_card hn hF
+  let h : UnitaryFieldData 2 n F := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF
   obtain ⟨σ, hσc⟩ := RecipeFieldSU.congr_field_eq h hd1 hf₀
   refine ⟨σ, ?_, ?_⟩
   · have hinj : Function.Injective
@@ -216,7 +210,7 @@ theorem kgLangTorA_uni_semifixed {d n : ℕ} {F : Type} [Field F] [Finite F]
     (hcomm : f₀ * x = x * f₀) :
     ∃ c : Fˣ, Matrix.GeneralLinearGroup.map (σ : F →+* F) B =
       Matrix.GeneralLinearGroup.scalar (Fin d) c * B := by
-  let h : UnitaryFieldData 2 n F := unitaryFieldData_of_card hn hF
+  let h : UnitaryFieldData 2 n F := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF
   have hBnorm : B ∈ Subgroup.normalizer
       (LargeEvenSUGroup (Fin d) F (2 ^ n) : Set (GL (Fin d) F)) :=
     TableBUE.gu_subset_normalizer h hB

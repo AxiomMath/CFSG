@@ -12,15 +12,6 @@ open CFSG.ComponentClassification.CatalogueBSmallRee (reeGamma_G2_simple)
 
 namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
 
-theorem card_reeGamma_G2
-    {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.prime]
-    (hK : Nat.card K = 3 ^ (2 * a + 1)) :
-    Nat.card (ReeTag.G2.reeGamma K a) =
-      (3 ^ (2 * a + 1)) ^ 3 * ((3 ^ (2 * a + 1)) ^ 3 + 1) * (3 ^ (2 * a + 1) - 1) := by
-  obtain ⟨w₀, hw₀, -⟩ := weyl_longest_element ReeTag.G2.tag
-  obtain ⟨-, -, -, -, -, -, -, -, -, h, -⟩ := small_Ree_Borel_coset_Sylow_action a K hK w₀ hw₀
-  rw [h, mul_right_comm]
-
 theorem nonLocalized_smallRee_of_ne
     {a : ℕ} (_ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
     [CharP K ReeTag.G2.prime] (hK : Nat.card K = 3 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime)

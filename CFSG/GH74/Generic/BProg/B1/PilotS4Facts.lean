@@ -38,10 +38,6 @@ theorem isSplit_jtHyp {G : Type} [Group G] [Finite G] (J : JT.JTHyp G) (hp2 : J.
   · exact ⟨J.iso.symm x, J.iso.symm y, fun hc => hxy (by simpa using congrArg J.iso hc)⟩
   · exact Nat.card_congr J.iso.toEquiv
 
-theorem reeTitsModel_of_lieModel {X : Type} [Group X] {n p f : ℕ}
-    (h : LieModel X .twistedG2 n p f) : ReeTitsModel X .twistedG2 p f :=
-  (CFSG.Blueprint.LieModel.reeTitsModel h (by decide)).2
-
 section Ree
 
 
@@ -84,7 +80,7 @@ theorem ree_model_data' {T : Type} [Group T] {f : ℕ} (h : ReeTitsModel T .twis
 
 theorem splitGrp_of_qShape4 {Kt : Type} [Group Kt] (h : QShape4 Kt) : ∃ n, SplitGrp n Kt := by
   obtain ⟨f, hf⟩ := h
-  obtain ⟨a, K, _, _, _, ha, hK, ⟨e⟩⟩ := ree_model_data' (reeTitsModel_of_lieModel hf)
+  obtain ⟨a, K, _, _, _, ha, hK, ⟨e⟩⟩ := ree_model_data' (ComponentClassification.RankTwoOddLie.reeTitsModel_of_lieModel hf)
   exact ⟨_, (splitGrp_reeGamma ha hK).map_equiv e.symm⟩
 
 theorem center_of_qShape4 {Kt : Type} [Group Kt] (h : QShape4 Kt) :

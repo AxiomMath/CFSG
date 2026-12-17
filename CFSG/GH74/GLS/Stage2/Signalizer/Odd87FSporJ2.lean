@@ -4,7 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSpor
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Model
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Spec
 public import CFSG.Sporadic.SmallOddCore.J2
-public import Certificates.Certificate5165
+import Certificates.Kernel.J2F3.Facts
+import Certificates.Kernel.SporSch.Pair.J2Fib
+public import Certificates.Data.Odd87F3J2
+public meta import Certificates.Data.Odd87F3J2
 
 public section
 
@@ -22,11 +25,11 @@ theorem j2_F3S :
   obtain ⟨-, -, -, hrows, -⟩ := ctuc_j2_all_involution_fixed_subgroups_odd_core_trivial
   have hQ : ValidSchreier j2Chain := j2Chain_valid.1
   have hTss : levelTables j2Chain = j2Tss :=
-    CFSG.ComponentClassification.J2Cover.levelTables_eq j2ChainArrays
+    CFSG.ComponentClassification.J2Cover.levelTables_eq CertificateChecks.KernelSporSch.PJ2Fib.arrs
       (chainCheckFacts PairJ2.chain_check.1)
   have hNG : j2Chain.orderCertificate = 604800 := by
     rw [j2Chain.orderCertificate_eq_card hQ, ← j2P_eq_original, card_j2P]
-  have hall : j2F3OK = true := Certificates.certificate5165
+  have hall : j2F3OK = true := CertificateChecks.KernelJ2F3.f3OK
   simp only [j2F3OK, Bool.and_eq_true] at hall
   obtain ⟨⟨⟨hperm, h0⟩, h1⟩, h2⟩ := hall
   rw [List.all_eq_true] at hperm

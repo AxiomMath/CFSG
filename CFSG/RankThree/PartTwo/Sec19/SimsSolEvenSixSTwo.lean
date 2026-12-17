@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixSP
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenLen2
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTypes
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -21,7 +22,7 @@ theorem Rc_eq_one_or_eq (hR : Nat.card ↥(Rc X) ≤ 2) {r : G} (hr : r ∈ Rc X
     (hρ : ρ ∈ Rc X) : ρ = 1 ∨ ρ = r := by
   by_cases h1 : ρ = 1
   · exact Or.inl h1
-  · exact Or.inr (congrArg Subtype.val (eq_of_card_le_two (a := (⟨ρ, hρ⟩ : ↥(Rc X)))
+  · exact Or.inr (congrArg Subtype.val (eq_of_ne_one_of_card_le_two (a := (⟨ρ, hρ⟩ : ↥(Rc X)))
       (b := ⟨r, hr⟩) hR (fun h => h1 (congrArg Subtype.val h))
       (fun h => hr1 (congrArg Subtype.val h))))
 
@@ -281,7 +282,7 @@ theorem sixTwo_exists_inv :
     Subgroup.mem_centralizer_iff.2 hrc⟩)
   have hrZ : r ∈ H4b.centerP x := Subgroup.mem_inf.2 ⟨hrP, Subgroup.mem_centralizer_iff.2 hrc⟩
   have hlr : barLen (Multiplicative.toAdd (D.piQ ⟨r, hrQ⟩)) ≠ 2 := by
-    rw [SixTwoAux.piQ_eq_one_of_mem_Rc D hrQ hr, toAdd_one, H2.barLen_zero]
+    rw [SixTwoAux.piQ_eq_one_of_mem_Rc D hrQ hr, toAdd_one, CFSG.RankThree.PartTwo.Sec19.SolEven.H4b.barLen_zero']
     norm_num
   obtain ⟨k, hkK, hkQ⟩ : ∃ k ∈ CGOf x, k * r * k⁻¹ ∉ CFSG.Open.pCoreOf 2 M := by
     by_contra hcon
@@ -433,7 +434,7 @@ theorem notMem_W_of_sup_eq_T2 (hZ1 : Nat.card ↥(blockZ X) = 1) : x ∉ blockU 
         rw [this, map_one]
       rw [h2, toAdd_one] at hπw
       have h3 := congrArg barLen hπw
-      rw [H2.barLen_zero, SixS.barLen_barInd_pair hij] at h3
+      rw [CFSG.RankThree.PartTwo.Sec19.SolEven.H4b.barLen_zero', SixS.barLen_barInd_pair hij] at h3
       omega
     · exact h1
   have hcW : (w : G) * t * (w : G)⁻¹ * t⁻¹ ∈ blockU X := by
@@ -577,7 +578,7 @@ theorem exists_E0_of_sup_eq_T2 :
   obtain ⟨t, htP, htQ, -, htc, r, hrR, hr1, hcomm, -, hPQ⟩ :=
     D.exists_inv_of_sup_eq_T2 hR2 hsurj hx hij hπ hK h
   obtain ⟨htM, hθ⟩ := CFSG.RankThree.PartTwo.Sec19.SolEven.Cfg.PiData.sixTwo_theta_eq_swap hR2 h htP htQ
-  obtain ⟨g, hgK, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 hK
+  obtain ⟨g, hgK, hgM⟩ := not_le_iff_exists_mem_notMem.1 hK
   set P : Subgroup G := CFSG.Open.pCoreOf 2 (CGOf x) with hP
   set Qs : Subgroup G := CFSG.Open.pCoreOf 2 M with hQs
   set B : Subgroup G := P ⊓ Qs with hB

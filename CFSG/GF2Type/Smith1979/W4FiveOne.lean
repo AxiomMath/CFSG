@@ -3,6 +3,13 @@ module
 public import CFSG.GF2Type.Smith1979.W4FiveQ
 public import CFSG.LargeExtraspecial.S4SevenA6
 public import CFSG.LargeExtraspecial.S5OneMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -87,7 +94,7 @@ theorem false_of_not_le_w4 (P : PairData S g) (hCE : CentralExtInput.{u}) (hIrr 
   have hK : Nat.card (LmodN S g P.t ⊓ imgR H.conj_mem P.t P.X₂ : Subgroup _) ≤
       Nat.card (S.Lbar g ⊓ P.X₂ : Subgroup S.O) :=
     card_LmodN_inf_le_w4 P.A₁ hCE hIrr H hNo C Q hw
-  have : Finite (Vt S g P.t ≃ₗ[ZMod 2] Vt S g P.t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g P.t ≃ₗ[ZMod 2] Vt S g P.t) := finite_linEquiv
   by_cases hVt : V S g P.t ≤ S.Qa g
   · have h4 : 4 ≤ Nat.card (LmodN S g P.t) := P.A₁.four_le_card_LmodN hIrr H hNo C Q hVt
     have hKR : imgR H.conj_mem P.t P.X₂ = RmodN S g P.t :=
@@ -116,7 +123,7 @@ theorem card_Lbar_le_w4 (P : PairData S g) (hCE : CentralExtInput.{u}) (hIrr : I
     ((P.A₁.hyp45q hIrr H hNo C Q).2 hVt).1
   have hle : LmodN S g P.t ≤ LmodN S g P.t ⊓ imgR H.conj_mem P.t P.X₂ :=
     le_inf le_rfl (by rw [hKR]; exact LmodN_le_RmodN P.t_mem_Lbar)
-  have : Finite (Vt S g P.t ≃ₗ[ZMod 2] Vt S g P.t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g P.t ≃ₗ[ZMod 2] Vt S g P.t) := finite_linEquiv
   rw [card_Lbar_eq H.conj_mem P.t_mem_Lbar]
   exact Nat.mul_le_mul_left _ ((card_le_of_le hle).trans hK)
 
@@ -128,9 +135,9 @@ theorem exists_mul_w4 (P : PairData S g) (hCE : CentralExtInput.{u}) (hIrr : Irr
   have h2 : Nat.card (S.Lbar g) ≤ Nat.card (S.Lbar g ⊓ Nbar S g P.τ : Subgroup S.O) *
       Nat.card (S.Lbar g ⊓ P.X₁ : Subgroup S.O) :=
     card_Lbar_le_w4 P.swap hCE hIrr H hNo C Q hw hVτ
-  have h3 := card_mul_card_le_of_inf_eq_bot inf_le_left inf_le_left
+  have h3 := Quasithin.SimsE2.Dih.card_mul_card_le inf_le_left inf_le_left
     (P.Lbar_inf_Nbar_inf_eq_bot hIrr H hNo C Q)
-  have h4 := card_mul_card_le_of_inf_eq_bot inf_le_left inf_le_left (P.Lbar_inf_inf_eq_bot H)
+  have h4 := Quasithin.SimsE2.Dih.card_mul_card_le inf_le_left inf_le_left (P.Lbar_inf_inf_eq_bot H)
   have hpos : 0 < Nat.card (S.Lbar g) := Nat.card_pos
   set L := Nat.card (S.Lbar g)
   set a := Nat.card (S.Lbar g ⊓ Nbar S g P.t : Subgroup S.O)
@@ -195,7 +202,7 @@ theorem exists_conj_fix_w4 (P : PairData S g) (hCE : CentralExtInput.{u}) (hIrr 
       push Not at hcon
       exact hφ0 (LinearMap.ext hcon)
     have hv1 : φ v = 1 :=
-      (CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_zero_or_eq_one _).resolve_left hv
+      (A2Mod.zmodTwo_eq_zero_or_one _).resolve_left hv
     have := hs₁v v
     rw [hs1, LinearEquiv.transvection.apply, hv1, one_smul] at this
     have h0 : ((aV P.τ_mem_Lbar : Vt S g P.τ) : S.Qt) = 0 := by
@@ -221,8 +228,8 @@ theorem commute_of_mem_sup_w4 (P : PairData S g) (hCE : CentralExtInput.{u}) (hI
     (g * S.z * g⁻¹) * ((k : G) * g * S.z * ((k : G) * g)⁻¹) =
       ((k : G) * g * S.z * ((k : G) * g)⁻¹) * (g * S.z * g⁻¹) := by
   have hN : P.X₁ ≤ normalizer (P.X₂ : Set S.O) := fun x hx =>
-    mem_normalizer_of_forall_commute fun y hy => P.comm hx hy
-  obtain ⟨x₁, hx₁, x₂, hx₂, hk'⟩ := exists_mul_of_mem_sup hN hk
+    mem_normalizer_of_commutes fun y hy => P.comm hx hy
+  obtain ⟨x₁, hx₁, x₂, hx₂, hk'⟩ := mem_sup_of_normalizer hN hk
   obtain ⟨s, hs, hs1, hfix⟩ := exists_conj_fix_w4 P hCE hIrr H hNo C Q hw hVt hVτ hx₁
   have he : S.ρ k * s * (S.ρ k)⁻¹ = x₁ * s * x₁⁻¹ := by
     rw [hk']
@@ -279,9 +286,9 @@ theorem map_sup_eq_w4 (P : PairData S g) (hCE : CentralExtInput.{u}) (hIrr : Irr
       P.X₂.map (MulAut.conj (S.ρ k)).toMonoidHom := fun h => P.ne (hinj h)
   rw [Subgroup.map_sup]
   rcases eq_or_eq_of_norm_w4 P hCE hIrr H hNo C Q hw hVt hVτ
-      (isComponentOf_map_conj P.comp₁ hkM) (norm_map_conj P.norm₁ k) with h₁ | h₁ <;>
+      (CGT.Foote82.BranchAAux.isComponentOf_conj P.comp₁ hkM) (norm_map_conj P.norm₁ k) with h₁ | h₁ <;>
     rcases eq_or_eq_of_norm_w4 P hCE hIrr H hNo C Q hw hVt hVτ
-      (isComponentOf_map_conj P.comp₂ hkM) (norm_map_conj P.norm₂ k) with h₂ | h₂
+      (CGT.Foote82.BranchAAux.isComponentOf_conj P.comp₂ hkM) (norm_map_conj P.norm₂ k) with h₂ | h₂
   · exact absurd (h₁.trans h₂.symm) hne
   · rw [h₁, h₂]
   · rw [h₁, h₂, sup_comm]
@@ -298,7 +305,7 @@ theorem exists_cl_eq_w4 (P : PairData S g) (hCE : CentralExtInput.{u}) (hIrr : I
   have hLY : S.Lbar g ≤ P.X₁ ⊔ P.X₂ := by
     intro s hs
     obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := exists_mul_w4 P hCE hIrr H hNo C Q hw hVt hVτ hs
-    exact mul_mem (mem_sup_left hs₁.2) (mem_sup_right hs₂.2)
+    exact mul_mem (Subgroup.mem_sup_left hs₁.2) (Subgroup.mem_sup_right hs₂.2)
   obtain ⟨T, hT, hLT⟩ := exists_isSylowTwoIn_ge hLY (S4.isPGroup_Lbar S haQ)
   have hTN : T ≤ normalizer (S.Lbar g : Set S.O) :=
     S4.le_normalizer_of_weaklyClosed C.weaklyClosed hT.isPGroup (hT.le.trans hYM) hLT
@@ -313,7 +320,7 @@ theorem exists_cl_eq_w4 (P : PairData S g) (hCE : CentralExtInput.{u}) (hIrr : I
     have hl' : (S.ρ (j⁻¹ * k))⁻¹ * l * S.ρ (j⁻¹ * k) ∈ S.Lbar g := (mem_Lbar_mul_iff S _ g).mp hl
     have hmem : S.ρ k * ((S.ρ (j⁻¹ * k))⁻¹ * l * S.ρ (j⁻¹ * k)) * (S.ρ k)⁻¹ ∈
         T.map (MulAut.conj (S.ρ k)).toMonoidHom := by
-      rw [mem_map_conj_iff]
+      rw [mem_map_conj_iff']
       have e : (S.ρ k)⁻¹ * (S.ρ k * ((S.ρ (j⁻¹ * k))⁻¹ * l * S.ρ (j⁻¹ * k)) * (S.ρ k)⁻¹) *
           S.ρ k = (S.ρ (j⁻¹ * k))⁻¹ * l * S.ρ (j⁻¹ * k) := by group
       rw [e]
@@ -328,7 +335,7 @@ theorem exists_cl_eq_w4 (P : PairData S g) (hCE : CentralExtInput.{u}) (hIrr : I
   have heq := C.weaklyClosed _ (j⁻¹ * k).2 hjk
   have hnorm : S.ρ (j⁻¹ * k) ∈ normalizer (S.Lbar g : Set S.O) := by
     rw [Lbar_mul S (j⁻¹ * k)] at heq
-    exact mem_normalizer_of_map_conj_eq heq
+    exact mem_normalizer_of_map_conj_eq' heq
   have hfix := fix_of_mem_normalizer H hnorm
   refine ⟨j, hj ▸ hcY, ?_⟩
   rw [← ρ_cl_conj_z S k haQ, ← ρ_cl_conj_z S j haQ]
@@ -350,7 +357,7 @@ theorem pairData_false_w4 (P : PairData S g) (hCE : CentralExtInput.{u}) (hIrr :
     obtain ⟨j, hjY, hj⟩ := exists_cl_eq_w4 P hCE hIrr H hNo C Q hw hVt hVτ k
     rw [hj, S.polar_cl_eq_zero_iff H.conj_mem (conj_mem_QG' S j.2 H.conj_mem)]
     exact commute_of_mem_sup_w4 P hCE hIrr H hNo C Q hw hVt hVτ j hjY
-  apply cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  apply Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   refine S.q_nondegenerate.1 _ fun v => ?_
   rw [QuadraticMap.polarBilin_apply_apply]
   have hv : v ∈ Submodule.span (ZMod 2) (conjCl S g) := by

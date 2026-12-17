@@ -149,7 +149,7 @@ theorem eq_zero_of_Theta_eq_zero [CharP K 2] (h34 : Stroth34Statement) {n : ℕ}
       rw [S.pi_comm hyH hQav]
       rw [← hzw] at hfix
       exact hfix
-    have h2 : ⁅y, a * v⁆ ∈ Z := (M₀.π_ker _ ((CFSG.RankThree.GF2n.Stroth80.HS9.SetupW.comm_mem_Q hc) hyH.1 hQav)).mp h1
+    have h2 : ⁅y, a * v⁆ ∈ Z := (M₀.π_ker _ ((Ctx.comm_mem_Q_left hc) hyH.1 hQav)).mp h1
     have h3 : ⁅y, v⁆ ∈ Z := (Ctx.mem_CN.mp hy.2).2 v hv
     have hZn : ∀ g ∈ M, ∀ z ∈ Z, g * z * g⁻¹ ∈ Z := fun g hg z hz =>
       (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hg) z).mp hz

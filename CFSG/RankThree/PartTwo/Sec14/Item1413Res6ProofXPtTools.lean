@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res2ProofTools
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res8ProofTypeOne
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -26,7 +28,7 @@ theorem odd_card_centralizer_of_two {X : Type} [Group X] [Finite X] {e : ℕ}
       ∃ w ∈ Subgroup.normalizer (E : Set X), w * y₀ * w⁻¹ = y₁)
     {x : X} (hx : x ∈ E) (hx1 : x ≠ 1) :
     ¬ 2 ∣ Nat.card (Subgroup.centralizer ({x} : Set X)) := by
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have := hK.finite
   have : Finite (Matrix.ProjGenLinGroup (Fin 3) K) := by
     unfold Matrix.ProjGenLinGroup
@@ -53,7 +55,7 @@ theorem odd_card_centralizer_of_two {X : Type} [Group X] [Finite X] {e : ℕ}
     (hcube _ ⟨x, hx, rfl⟩ hψx1)
   have hcard : Nat.card (Subgroup.centralizer ({x} : Set X)) =
       Nat.card (Subgroup.centralizer ({ψ x} : Set (projImage (slPi π 3 (2 ^ e) K)))) := by
-    rw [← CFSG.RankThree.PartTwo.map_centralizer_singleton ψ x,
+    rw [← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv ψ x,
       Subgroup.card_map_of_injective ψ.injective]
   rw [← hcard] at hdvd
   have hodd : ¬ 2 ∣ 3 * qSubPi π (2 ^ e) ^ 2 := by
@@ -82,7 +84,7 @@ theorem eq_bot_of_isPGroup_two_of_hess {X : Type} [Group X] [Finite X] {E : Subg
   have : Nontrivial ↥E := by
     rw [← Finite.one_lt_card_iff_nontrivial, hE9]
     norm_num
-  have hV3 : ¬ 3 ∣ Nat.card V := Proof1413Res3.not_three_dvd_of_isPGroup_two hV2
+  have hV3 : ¬ 3 ∣ Nat.card V := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hV2
   have hle := PartOne.KE8F.le_iSup_hyperplane_centralizers hEV hV3
   rw [eq_bot_iff]
   refine hle.trans (iSup₂_le fun B hB => ?_)

@@ -22,6 +22,8 @@ public import Certificates.Data.Asch54SporFi22Pair
 public import CFSG.Monster.B.Fischer.PinnedChain
 public import CFSG.Sporadic.FischerOddCore.Fi22Cent
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi22.X2069Final
 
 public section
 
@@ -38,11 +40,7 @@ open CertificateChecks.KernelSpor.A54F22
 theorem prep_eq {p q : ℕ} {g h : Equiv.Perm (Fin 3510)} (hp : PRep 3510 12 p g)
     (hq : PRep 3510 12 q h) (e : Nat.beq p q = true) : g = h := by
   rw [Nat.eq_of_beq_eq_true e] at hp
-  exact prep_unique hp hq
-
-theorem prep_c {p q : ℕ} {g h : Equiv.Perm (Fin 3510)} (hp : PRep 3510 12 p g)
-    (hq : PRep 3510 12 q h) : PRep 3510 12 (Fi22X.c p q) (g * h) :=
-  prep_pcomp (by norm_num) hp hq
+  exact Suz27216.suzPrep_eq hp hq
 
 theorem mem_P_of {p : ℕ}
     {g : Equiv.Perm (Fin 3510)} (hg : PRep 3510 12 p g) (hc : Fi22X.cn p = true)
@@ -82,7 +80,7 @@ theorem cnM : Fi22X.cn M = true :=
   (bAnd_iff (Fi22X.cn M) (permOK 3510 12 (mask 12) (3510 * 12) M M) |>.1 mInv).1
 
 theorem mP_mul_self : mP * mP = 1 := by
-  have e : mP = mP⁻¹ := prep_unique prep_M.1 prep_M.2
+  have e : mP = mP⁻¹ := Suz27216.suzPrep_eq prep_M.1 prep_M.2
   calc mP * mP = mP * mP⁻¹ := by rw [← e]
     _ = 1 := mul_inv_cancel mP
 
@@ -173,7 +171,7 @@ theorem card_A0 :
     Nat.card A0 = 17694720 := by
   have hOS : (SA.extract 0 11).size ≤ SA.size := by simp
   have hext : (SA.extract 0 11).size = 11 := by simp [SA]
-  have h := CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (n := 3510) (by norm_num) BF_nodup
+  have h := CFSG.EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 3510) (by norm_num) BF_nodup
     (O := SA.extract 0 11) (S := SA) (chunks := 1) (by norm_num) hOS
     (fun i hi => by
       rw [getElem!_pos SA i (by simp [SA] at hi ⊢; omega), getElem!_pos _ i hi]
@@ -239,7 +237,7 @@ theorem u_mul_mP_mem :
 
 theorem mP_conj_T : ∀ x ∈ fi22OuterT, mP * x * mP⁻¹ ∈ fi22OuterT := by
   rw [fi22OuterT_eq_closure]
-  refine conj_mem_of_forall_mem_closure ?_
+  refine CFSG.EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens ?_
   rintro _ ⟨k, hk, rfl⟩
   rw [← fi22OuterT_eq_closure, mP_inv, mul_assoc]
   exact mem_T_of (prep_c prep_M.1 (prep_c (prep_TS hk) prep_M.1))
@@ -248,7 +246,7 @@ theorem mP_conj_T : ∀ x ∈ fi22OuterT, mP * x * mP⁻¹ ∈ fi22OuterT := by
 theorem mP_conj_A0 :
     ∀ x ∈ A0, mP * x * mP⁻¹ ∈ A0 := by
   rw [A0_eq]
-  refine conj_mem_of_forall_mem_closure ?_
+  refine CFSG.EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens ?_
   rintro _ ⟨k, hk, rfl⟩
   rw [← A0_eq]
   by_cases h9 : k < 9
@@ -317,8 +315,6 @@ theorem facts75338 :
 theorem prep_gR {j : ℕ} (hj : j < 26) : PRep 3510 12 (R j) (gR j) ∧ PRep 3510 12 (RI j) (gR j)⁻¹ :=
   prep_perm ((bAnd_iff _ _).1 (allN_spec slpPerm j hj)).2
 
-theorem line_eq {L : ℕ} : fi22CentArr L = unpack 3510 12 (Fi22CentT.L L) := Fi22E2065.cent_eq
-
 theorem gR_mem : ∀ j < 26, gR j ∈ A0 ⊔ fi22H 1 := by
   obtain ⟨hb0, hb1⟩ := bAnd_iff (allN 2 (fun k => Nat.beq (R k) (A54F22X.F k)))
     (allN 9 (fun k => Nat.beq (R (Nat.add 2 k)) (Fi22CentT.L (Nat.add 19 k)))) |>.1 slpBind
@@ -341,7 +337,7 @@ theorem gR_mem : ∀ j < 26, gR j ∈ A0 ⊔ fi22H 1 := by
       have hL : 19 + (j - 2) < 306 := by omega
       have hc : PRep 3510 12 (Fi22CentT.L (19 + (j - 2))) (fi22CentPerm (19 + (j - 2))) := by
         have hr := rep_fi22CentPerm hL
-        rw [line_eq] at hr
+        rw [CertificateChecks.KernelSpor.Fi22E2065.cent_eq] at hr
         exact prep_of_rep hr
       rw [prep_eq (prep_gR hj).1 hc h]
       refine Subgroup.mem_sup_right ?_
@@ -392,11 +388,6 @@ theorem P_le_sup :
     exact hmem _
   · rw [prep_eq (hg hk2) (hw _ hl1) he1]
     exact hmem _
-
-open Certificates in
-open CFSG.Monster.B.Fischer CFSG.Sporadic.FischerOddCore CFSG.LocalAnalysis.WeakClosure81.Asch54Fi22 in
-theorem facts75339 : fi22P ≤ A0 ⊔ fi22H 1 :=
-  P_le_sup
 
 end CertificateChecks.KernelSpor.A54F22G
 

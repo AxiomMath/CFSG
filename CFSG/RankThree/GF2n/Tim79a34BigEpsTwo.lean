@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79a34BigEpsCore
 public import CFSG.RankThree.GF2n.Tim79a34BigEpsKQ
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -279,7 +281,7 @@ theorem bigEpsTwo_in_Wbar [Finite G] {M V Q P H B : Subgroup G} (hc : MinCex M V
     have hβ : psiElt ψ β ∈ (P ⊓ wOf V H) ⊔ B := by
       rw [hPB]
       exact psiElt_mem ψ β
-    obtain ⟨f', hf', b, hb, hfb⟩ := exists_mul_of_mem_sup hcomm hβ
+    obtain ⟨f', hf', b, hb, hfb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hβ
     obtain ⟨x, hx⟩ := exists_psiElt ψ (Subgroup.mem_inf.mp hf').2
     refine ⟨x, (hcfg.mem_P x).mp (by rw [hx]; exact (Subgroup.mem_inf.mp hf').1), b, hb, ?_⟩
     rw [hx, hfb]

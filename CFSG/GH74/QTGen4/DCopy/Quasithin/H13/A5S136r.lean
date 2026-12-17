@@ -26,7 +26,7 @@ theorem false_of_L34_F4
     False := by
   have hS : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := isSimpleGroup_of_isPSL34 hL
   have hperf : Group.IsPerfect (↥K ⧸ CFSG.pCore 2 ↥K) := (isQuasisimple_of_isPSL34 hL).1
-  have hF := S.hypF918_sup_F4 h1323 h1336 h24 hK hKn hKM (L1295B.isQuasisimple_of_simple hperf hS)
+  have hF := S.hypF918_sup_F4 h1323 h1336 h24 hK hKn hKM (isQuasisimple_of_perfect_of_isSimpleGroup hperf hS)
   have hHz := S.sup_mem_Hz_F4 h1336 hK hKM
   have hTK := S.T_le_normalizer_of_G1_F4 h1336 hKn
   have hSQ : SQTKGroup ↥(K ⊔ (S.L1 ⊔ T)) := by

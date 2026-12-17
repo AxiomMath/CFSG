@@ -39,3 +39,23 @@ theorem short_centralizer_generated_quotient_simple :
   exact ⟨inferInstance, h1, h2, short_centralizer_quotient_sylow_two.2.1⟩
 
 end CFSG.Monster.B
+
+end
+
+namespace CFSG.Monster.B.GeneratedPerfectCover
+open CFSG.Monster
+open scoped commutatorElement
+
+public theorem commutator_Cbar : commutator Cbar = ⊤ := by
+  obtain ⟨-, -, hs, -⟩ := short_centralizer_generated_quotient_simple
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Cbar) with h | h
+  · exfalso
+    obtain ⟨a, b, hab⟩ := ComponentClassification.BMCase.exists_mul_ne_mul_Cbar
+    have hc : ⁅a, b⁆ ∈ commutator Cbar := by
+      rw [commutator_def]
+      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
+    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
+    exact hab hc
+  · exact h
+
+end CFSG.Monster.B.GeneratedPerfectCover

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S36TiT
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36TiHyp
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36Ab
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36Gen
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.Quasithin
 open CFSG.RankThree.PartTwo.Sec21.FF79 (IsElemAb)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem S36_isPGroup_map {H K : Type} [Group H] [Group K] (f : H →* K) {P : Subgroup H}
-    (hP : IsPGroup 2 P) : IsPGroup 2 (P.map f) := by
-  intro g
-  obtain ⟨x, hx, hxg⟩ := Subgroup.mem_map.1 g.2
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have h1 : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have h2 : (g : K) = f x := hxg.symm
-  rw [Subgroup.coe_pow, Subgroup.coe_one, h2, ← map_pow, h1, map_one]
 
 theorem S36_isPGroup_comap {H K : Type} [Group H] [Group K] (f : H →* K)
     (hf : Function.Injective f) {P : Subgroup K} (hP : IsPGroup 2 P) :
@@ -149,7 +140,7 @@ theorem S36_A9_transport (hA9 : A9CentralizerStmt) {L : Subgroup G}
     · rw [Subgroup.mem_comap, map_mul, map_mul, map_inv]
       exact hconjQ
     · simp [hwn']
-  · exact S36_isPGroup_map L.subtype (S36_isPGroup_comap φ hφinj hQp)
+  · exact le_isPGroup_map L.subtype (S36_isPGroup_comap φ hφinj hQp)
   · exact S36_ext_fwd L.subtype Subtype.val_injective hQLext
   · exact ⟨(A'.comap φ).map L.subtype, Subgroup.map_mono (Subgroup.comap_mono hA'Q'),
       S36_elemAb_map L.subtype Subtype.val_injective hAL⟩
@@ -162,7 +153,7 @@ theorem S36_A9_transport (hA9 : A9CentralizerStmt) {L : Subgroup G}
         Subtype.ext (S36_comm_of_cen (Subgroup.mem_inf.1 hxK).1)
       exact ⟨S36_mem_cen_of (by rw [← map_mul, ← map_mul, hzx]), hφA x⟩
     have hR'p : IsPGroup 2 ((R.comap L.subtype).map φ) :=
-      S36_isPGroup_map φ (S36_isPGroup_comap L.subtype Subtype.val_injective hRp)
+      le_isPGroup_map φ (S36_isPGroup_comap L.subtype Subtype.val_injective hRp)
     have hR'N : (((R.comap L.subtype).map φ).subgroupOf (Cen (φ ⟨s, hsL⟩) ⊓ A8s)).Normal := by
       constructor
       intro n hn g

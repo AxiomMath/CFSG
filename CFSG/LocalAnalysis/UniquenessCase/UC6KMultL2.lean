@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6DispMult
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,7 +32,7 @@ theorem kMultL2_holds : KMultL2 := by
     rw [hcenQ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hc
     exact hc
   have e' : J ⧸ center J ≃* PSL(2, F) := (QuotientGroup.quotientMulEquivOfEq hCN).trans φ
-  have hdvd := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess (S := PSL(2, F))
+  have hdvd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess (S := PSL(2, F))
     ⟨hq.1⟩ e'
   have hcard : Fintype.card F = r ^ 2 := by rw [← Nat.card_eq_fintype_card, hFq]
   have h25 : 5 ≤ Fintype.card F := by

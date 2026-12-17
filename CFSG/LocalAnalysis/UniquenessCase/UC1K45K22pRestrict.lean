@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45K22pDefs
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantActions
 public import CFSG.HardMathSupport.Solomon.Coordinator.B0TSylow
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -111,13 +113,6 @@ theorem commAct_invariant (σ : MulAut M) {x : M} (hx : x ∈ commAct σ) :
   have := ((commAct_isInvariant σ).invariant ⟨σ, Subgroup.mem_zpowers σ⟩ x).mp hx
   simpa using this
 
-theorem map_eq_of_pointwise_invariant (σ : MulAut M) (L : Subgroup M)
-    (h : ∀ x ∈ L, σ x ∈ L) : L.map σ.toMonoidHom = L := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rw [Subgroup.map_le_iff_le_comap]
-    exact h
-  · rw [Subgroup.card_map_of_injective σ.injective]
-
 theorem commAct_map_eq (σ : MulAut M) :
     (commAct σ).map σ.toMonoidHom = commAct σ :=
   map_eq_of_pointwise_invariant σ (commAct σ) (fun _ hx => commAct_invariant σ hx)
@@ -153,7 +148,7 @@ theorem good_restrict {p : ℕ} {σ : MulAut M} (hGood : Good p M σ) {L : Subgr
     let : Fact q.Prime := ⟨hq⟩
     obtain ⟨Q, hQfix⟩ : ∃ Q : Sylow q M, ∀ x ∈ (Q : Subgroup M), σ x = x :=
       hGood.fixesSylow q hq hq2 hqp
-    obtain ⟨Q', hQ'⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_sylow_inf_normal Q L
+    obtain ⟨Q', hQ'⟩ := exists_sylow_inf_normal Q L
     refine ⟨Q', ?_⟩
     intro y hy
     apply Subtype.ext

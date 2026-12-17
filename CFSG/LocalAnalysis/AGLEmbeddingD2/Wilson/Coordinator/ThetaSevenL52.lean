@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.Facts
 public import CFSG.Literature.GL52
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res4ProofL52
 public import CFSG.Quasithin.H13.A7Nat1233ModAbs
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -27,7 +28,7 @@ theorem thetaCent_gl52
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     have := congrArg e h
     simpa using this
-  · have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := CFSG.Quasithin.H13.A7.isSimpleGroup_GL_three_two_four
+  · have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     have : IsSimpleGroup K := e.isSimpleGroup
     refine aschbacherSolvableCore_eq_bot_of_simple_complement h3 hK hsup ?_
     have hcard : Nat.card K = 168 := by

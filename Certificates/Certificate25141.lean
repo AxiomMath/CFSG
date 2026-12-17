@@ -22,7 +22,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.J4Std.DataMod in
-theorem certificate25141 : chkTriple = true := CertificateChecks.Batch25141.chkTriple_true
-
 end Certificates

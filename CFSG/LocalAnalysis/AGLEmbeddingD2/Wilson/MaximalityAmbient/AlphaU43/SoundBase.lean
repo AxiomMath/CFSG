@@ -3,6 +3,7 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Aut
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res6ProofU43
+import Certificates.Kernel.U43Mod.Glue3962
 
 @[expose] public section
 
@@ -64,7 +65,7 @@ theorem outer_not_fix_of_claim (hclaim : ∀ l < 4, ClassClaim l) {b : X₀} (hb
     have := DFunLike.congr_fun hτ2 x
     simpa [pow_two] using this
   have hsq : a * a = 1 := by
-    refine centralizer_trivial autFacts (a * a) ?_
+    refine centralizer_trivial CertificateChecks.KernelU43Aut3962.autFacts3962 (a * a) ?_
     rintro _ ⟨x, rfl⟩
     have h1 : psi x = a * (a * psi x * a⁻¹) * a⁻¹ := by
       rw [← hae, ← hae, hττ]

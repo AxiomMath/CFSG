@@ -4,6 +4,14 @@ public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.GroupAction.Quotient
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -27,7 +35,7 @@ theorem commutator_eq_bot_of_pGroup (hV : ∀ v : V, v ^ 2 = 1) {X A P : Subgrou
   have hYX : Y ≤ P := Subgroup.le_normalizer_iff_commutator_le_left.mp hAP
   have hYp : IsPGroup p ↥Y := hPp.to_le hYX
   have hAnY : ∀ a ∈ A, ∀ y ∈ Y, a * y * a⁻¹ ∈ Y := fun a ha y hy => conj_mem_commutator ha hy
-  have hAY : A ≤ Subgroup.normalizer (Y : Set (MulAut V)) := le_normalizer_of_conj hAnY
+  have hAY : A ≤ Subgroup.normalizer (Y : Set (MulAut V)) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hAnY
   have hcop : Nat.Coprime (Nat.card ↥A) (Nat.card ↥P) := by
     obtain ⟨a, ha⟩ := hA2.exists_card_eq
     obtain ⟨b, hb⟩ := hPp.exists_card_eq
@@ -39,7 +47,7 @@ theorem commutator_eq_bot_of_pGroup (hV : ∀ v : V, v ^ 2 = 1) {X A P : Subgrou
   set G₀ := Y ⊔ A with hG₀def
   have hG₀n : ∀ x ∈ G₀, ∀ y ∈ Y, x * y * x⁻¹ ∈ Y := by
     intro x hx y hy
-    obtain ⟨y', hy', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAY).1 hx
+    obtain ⟨y', hy', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAY).1 hx
     have e : y' * a * y * (y' * a)⁻¹ = y' * (a * y * a⁻¹) * y'⁻¹ := by group
     rw [e]
     exact Y.mul_mem (Y.mul_mem hy' (hAnY a ha y hy)) (Y.inv_mem hy')
@@ -98,7 +106,7 @@ theorem commutator_eq_bot_of_pGroup (hV : ∀ v : V, v ^ 2 = 1) {X A P : Subgrou
   have hcG₀ : ⁅y, a⁆ ∈ G₀ := Subgroup.mem_sup_left hcY
   have hJ_c : resHom W (⟨⁅y, a⁆, hst hcG₀⟩ : stabSub W) ∈ ffJ (autSub G₀ W) := by
     have h1 : resHom W (⟨a, hst haG₀⟩ : stabSub W) ∈ ffJ (autSub G₀ W) :=
-      B6.le_ffJ hAoff (mem_autSub.2 ⟨⟨a, hst haG₀⟩, ha, rfl⟩)
+      B19.le_ffJ hAoff (mem_autSub.2 ⟨⟨a, hst haG₀⟩, ha, rfl⟩)
     have hysG : resHom W (⟨y, hst hyG₀⟩ : stabSub W) ∈ autSub G₀ W :=
       mem_autSub.2 ⟨⟨y, hst hyG₀⟩, hyG₀, rfl⟩
     have h2 := (Subgroup.mem_normalizer_iff.1 (B6.le_normalizer_ffJ (autSub G₀ W) hysG)
@@ -123,7 +131,7 @@ theorem commutator_eq_bot_of_pGroup (hV : ∀ v : V, v ^ 2 = 1) {X A P : Subgrou
   have hc6one : ⁅y, a⁆ ^ 6 = 1 := by
     have hQ2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G₀
     obtain ⟨k, hk⟩ := hQ2 ⟨_, hc6Q⟩
-    exact B19Aux.eq_one_of_odd_orderOf_of_pow (hYodd _ hc6Y) (congrArg Subtype.val hk)
+    exact eq_one_of_odd_orderOf (hYodd _ hc6Y) (congrArg Subtype.val hk)
   obtain ⟨i, hi⟩ := hYp ⟨⁅y, a⁆, hcY⟩
   have hpi : ⁅y, a⁆ ^ p ^ i = 1 := congrArg Subtype.val hi
   have hnd : ¬ p ∣ 6 := by
@@ -167,7 +175,7 @@ theorem commutator_eq_bot_of_nilpotent (hV : ∀ v : V, v ^ 2 = 1) {X A R : Subg
   set P' : Subgroup (MulAut V) := (P : Subgroup ↥R).map R.subtype with hP'
   have hP'p : IsPGroup p ↥P' := P.isPGroup.map _
   have hAP' : A ≤ Subgroup.normalizer (P' : Set (MulAut V)) := by
-    refine le_normalizer_of_conj fun a ha x hx => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun a ha x hx => ?_
     obtain ⟨y, hy, rfl⟩ := hx
     have hyR : a * (y : MulAut V) * a⁻¹ ∈ R :=
       (Subgroup.mem_normalizer_iff.mp (hAR ha) y).mp y.2
@@ -232,17 +240,6 @@ theorem commute_of_sq_eq_one {K R : Subgroup G} {a : G} (ha : a ^ 2 = 1)
   calc a * k = a * k * a⁻¹ * a := by group
     _ = k * a := by rw [h1]
 
-theorem eq_one_of_perfect {K Q : Type*} [Group K] [Group Q] (hK : Group.IsPerfect K)
-    (g : K →* Q) (hg : ∀ x y, g x * g y = g y * g x) (x : K) : g x = 1 := by
-  have hle : commutator K ≤ g.ker := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hg a b
-  rw [Group.isPerfect_def] at hK
-  rw [hK] at hle
-  exact hle (Subgroup.mem_top x)
-
 theorem comm_mem_ker_of_central {K : Subgroup G} {Q : Type*} [Group Q] {a : G}
     (hperf : ⁅K, K⁆ = K) (haK : ∀ k ∈ K, a * k * a⁻¹ ∈ K) (f : ↥K →* Q)
     (hcen : ∀ (k : G) (hk : k ∈ K),
@@ -284,58 +281,11 @@ section Dichotomy
 
 variable {G : Type*} [Group G]
 
-private theorem map_conj_eq_of_mem {H : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj y).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hy h).1 hh
-  · intro hx
-    refine ⟨y⁻¹ * x * y, (Subgroup.mem_normalizer_iff.1 hy _).2 ?_, ?_⟩
-    · simpa [mul_assoc] using hx
-    · simp [MulAut.conj_apply, mul_assoc]
-
-private theorem mem_normalizer_of_map_eq {H : Subgroup G} {y : G}
-    (h : H.map (MulAut.conj y).toMonoidHom = H) : y ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : y * x * y⁻¹ ∈ H.map (MulAut.conj y).toMonoidHom := ⟨x, hx, rfl⟩
-    rwa [h] at this
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨x', hx', he⟩ := hx
-    have : x' = x := by simpa [MulAut.conj_apply] using he
-    rwa [← this]
-
-theorem mem_normalizer_commutator {H₁ H₂ : Subgroup G} {y : G}
-    (h₁ : y ∈ Subgroup.normalizer (H₁ : Set G)) (h₂ : y ∈ Subgroup.normalizer (H₂ : Set G)) :
-    y ∈ Subgroup.normalizer ((⁅H₁, H₂⁆ : Subgroup G) : Set G) :=
-  mem_normalizer_of_map_eq (by
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem h₁, map_conj_eq_of_mem h₂])
-
-theorem le_normalizer_of_commute {J R : Subgroup G} (hJR : ∀ j ∈ J, ∀ r ∈ R, j * r = r * j) :
-    R ≤ Subgroup.normalizer (J : Set G) := fun r hr =>
-  Subgroup.mem_normalizer_iff.mpr fun x => by
-    constructor
-    · intro hx
-      have e : r * x * r⁻¹ = x := by rw [← hJR x hx r hr]; group
-      rwa [e]
-    · intro hx
-      have h := hJR _ hx r hr
-      have e : x = r * x * r⁻¹ := by
-        calc x = r⁻¹ * ((r * x * r⁻¹) * r) := by group
-          _ = r⁻¹ * (r * (r * x * r⁻¹)) := by rw [h]
-          _ = r * x * r⁻¹ := by group
-      rw [e]
-      exact hx
-
 theorem le_of_le_sup_of_perfect {K J R : Subgroup G} (hperf : ⁅K, K⁆ = K)
     (hJR : ∀ j ∈ J, ∀ r ∈ R, j * r = r * j) (hR : Group.IsSolvable ↥R) (hK : K ≤ J ⊔ R) :
     K ≤ J := by
   set H := J ⊔ R with hH
-  have hRJ : R ≤ Subgroup.normalizer (J : Set G) := le_normalizer_of_commute hJR
+  have hRJ : R ≤ Subgroup.normalizer (J : Set G) := le_normalizer_of_elementwise_commute hJR
   have hHJ : H ≤ Subgroup.normalizer (J : Set G) := sup_le (Subgroup.le_normalizer) hRJ
   set N : Subgroup ↥H := J.subgroupOf H with hN
   have hNn : N.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hHJ
@@ -344,7 +294,7 @@ theorem le_of_le_sup_of_perfect {K J R : Subgroup G} (hperf : ⁅K, K⁆ = K)
   have hρs : Function.Surjective ρ := by
     intro q
     obtain ⟨⟨h, hh⟩, rfl⟩ := QuotientGroup.mk'_surjective N q
-    obtain ⟨j, hj, r, hr, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hRJ).1 hh
+    obtain ⟨j, hj, r, hr, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hRJ).1 hh
     refine ⟨⟨r, hr⟩, ?_⟩
     rw [hρ, MonoidHom.comp_apply, hφ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq]
@@ -454,7 +404,7 @@ theorem ffJ_dichotomy (hV : ∀ v : V, v ^ 2 = 1) {X K R : Subgroup (MulAut V)}
     rw [hNdef, Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp (hKX.trans hXJ)
   have hKN : K ≤ Subgroup.normalizer (N : Set (MulAut V)) := fun k hk =>
-    mem_normalizer_commutator (hXK (hKX hk)) (hXJ (hKX hk))
+    mem_normalizer_commutator' (hXK (hKX hk)) (hXJ (hKX hk))
   have hNn : (N.subgroupOf K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).mpr hKN
   have hMn : ((N.subgroupOf K).map f).Normal := hNn.map f hf
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ hMn with hM | hM
@@ -476,7 +426,7 @@ theorem ffJ_dichotomy (hV : ∀ v : V, v ^ 2 = 1) {X K R : Subgroup (MulAut V)}
     left
     have hoffK : ∀ A, IsFFStarOffender X A → ∀ a ∈ A, ∀ k ∈ K, a * k = k * a := by
       intro A hA a ha
-      have haJ : a ∈ J := B6.le_ffJ hA ha
+      have haJ : a ∈ J := B19.le_ffJ hA ha
       have haK : ∀ k ∈ K, a * k * a⁻¹ ∈ K := fun k hk =>
         (Subgroup.mem_normalizer_iff.mp (hXK (hA.1 ha)) k).mp hk
       have hcen : ∀ (k : MulAut V) (hk : k ∈ K),

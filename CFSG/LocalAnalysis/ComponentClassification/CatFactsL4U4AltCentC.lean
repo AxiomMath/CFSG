@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AltCentA
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -26,7 +27,7 @@ theorem card_cycleType_le_two {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7) {π : P
     (hdvd : n.factorial / 2 ∣ Nat.card (centralizer ({π} : Set (Perm (Fin (n + 4)))))) :
     Multiset.card π.cycleType = 1 ∨ Multiset.card π.cycleType = 2 := by
   rw [Idx.card_centralizer_inv hπ2 hπ1] at hdvd
-  have hct := Idx.cycleType_eq_replicate hπ2
+  have hct := cycleType_involution hπ2
   have hk0 : Multiset.card π.cycleType ≠ 0 := by
     intro h0
     apply hπ1
@@ -41,19 +42,19 @@ theorem card_cycleType_le_two {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 7) {π : P
 theorem exists_dt {m : ℕ} {π : Perm (Fin m)} (hπ2 : π * π = 1)
     (hk : Multiset.card π.cycleType = 2) :
     ∃ i j k l : Fin m, [i, j, k, l].Nodup ∧ π = swap i j * swap k l ∧
-      π.support = {i, j, k, l} := by
+      π.supportFinset = {i, j, k, l} := by
   classical
-  have hct := Idx.cycleType_eq_replicate hπ2
-  have hsupp : π.support.card = 4 := by
+  have hct := cycleType_involution hπ2
+  have hsupp : π.supportFinset.card = 4 := by
     rw [← sum_cycleType, hct, hk]
     simp
   have hπ2' : ∀ a, π (π a) = a := fun a => by
     rw [← Perm.mul_apply, hπ2, Perm.one_apply]
-  obtain ⟨i, hi⟩ := Finset.card_pos.mp (by omega : 0 < π.support.card)
+  obtain ⟨i, hi⟩ := Finset.card_pos.mp (by omega : 0 < π.supportFinset.card)
   set j := π i with hj
-  have hij : i ≠ j := fun h => (mem_support.mp hi) h.symm
-  have hjs : j ∈ π.support := mem_support.mpr (by rw [hj, hπ2']; exact hij)
-  have hrest : 0 < ((π.support.erase i).erase j).card := by
+  have hij : i ≠ j := fun h => (mem_supportFinset_iff.mp hi) h.symm
+  have hjs : j ∈ π.supportFinset := mem_supportFinset_iff.mpr (by rw [hj, hπ2']; exact hij)
+  have hrest : 0 < ((π.supportFinset.erase i).erase j).card := by
     rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨Ne.symm hij, hjs⟩),
       Finset.card_erase_of_mem hi]
     omega
@@ -61,7 +62,7 @@ theorem exists_dt {m : ℕ} {π : Perm (Fin m)} (hπ2 : π * π = 1)
   simp only [Finset.mem_erase] at hk'
   obtain ⟨hkj, hki, hks⟩ := hk'
   set l := π k with hl
-  have hkl : k ≠ l := fun h => (mem_support.mp hks) h.symm
+  have hkl : k ≠ l := fun h => (mem_supportFinset_iff.mp hks) h.symm
   have hli : l ≠ i := by
     intro h
     apply hkj
@@ -74,8 +75,8 @@ theorem exists_dt {m : ℕ} {π : Perm (Fin m)} (hπ2 : π * π = 1)
     exact this
   have hn : [i, j, k, l].Nodup := by
     simp [hij, Ne.symm hki, Ne.symm hli, Ne.symm hkj, Ne.symm hlj, hkl]
-  have hls : l ∈ π.support := mem_support.mpr (by rw [hl, hπ2']; exact hkl)
-  have hseq : π.support = {i, j, k, l} := by
+  have hls : l ∈ π.supportFinset := mem_supportFinset_iff.mpr (by rw [hl, hπ2']; exact hkl)
+  have hseq : π.supportFinset = {i, j, k, l} := by
     symm
     apply Finset.eq_of_subset_of_card_le
     · intro x hx
@@ -87,7 +88,7 @@ theorem exists_dt {m : ℕ} {π : Perm (Fin m)} (hπ2 : π * π = 1)
   refine ⟨i, j, k, l, hn, ?_, hseq⟩
   obtain ⟨hdi, hdj, hdk, hdl, hdF⟩ := dt_apply (π := swap i j * swap k l) rfl hn
   ext a
-  by_cases ha : a ∈ π.support
+  by_cases ha : a ∈ π.supportFinset
   · rw [hseq] at ha
     simp only [Finset.mem_insert, Finset.mem_singleton] at ha
     rcases ha with rfl | rfl | rfl | rfl
@@ -97,7 +98,7 @@ theorem exists_dt {m : ℕ} {π : Perm (Fin m)} (hπ2 : π * π = 1)
     · rw [hdl, hl, hπ2']
   · have hfix : π a = a := by
       by_contra h
-      exact ha (mem_support.mpr h)
+      exact ha (mem_supportFinset_iff.mpr h)
     rw [hfix]
     rw [hseq] at ha
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha

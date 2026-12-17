@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.CTP.SuAut
 public import CFSG.RankThree.PartOne.CTP.Su4Pair
 public import CFSG.RankThree.PartOne.CTP.EdgeGeneric
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -14,22 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open scoped MatrixGroups
 
 section Numerics
-
-theorem unitaryInvolution_eq_self_of_pow_eq_one {K : Type} [Field K] [Finite K] [CharP K 2]
-    {f p : ℕ}
-    (hpq : p ∣ 2 ^ f - 1) {l : K} (hl : l ^ p = 1) : unitaryInvolution K 2 f l = l := by
-  rw [unitaryInvolution_apply]
-  obtain ⟨m, hm⟩ := hpq
-  have h1 : l ^ (2 ^ f - 1) = 1 := by rw [hm, pow_mul, hl, one_pow]
-  have hpos : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  calc l ^ 2 ^ f = l ^ (2 ^ f - 1 + 1) := by rw [Nat.sub_add_cancel hpos]
-    _ = l := by rw [pow_succ, h1, one_mul]
-
-theorem sq_sub_one_eq (q : ℕ) (hq : 1 ≤ q) : q ^ 2 - 1 = (q + 1) * (q - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
-  simp only [Nat.add_sub_cancel]
-  rw [Nat.sub_eq_of_eq_add]
-  ring
 
 theorem card_su_two_lt_card_sl_two {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hq : 4 ≤ 2 ^ f) (hK : Nat.card K = (2 ^ f) ^ 2) :
@@ -111,20 +97,20 @@ theorem su_edge_pair (hf : 2 ≤ f) (θ : SUid (unitaryInvolution K 2 f) 4 →* 
     rw [orderOf_injective φA hφA, htA, hKA]
   have hordB : orderOf (φB (tB ^ (2 ^ f + 1))) = 2 ^ f - 1 := by
     have hdvd : 2 ^ f + 1 ∣ orderOf tB := by
-      rw [htB, hKB, sq_sub_one_eq _ (by omega)]
+      rw [htB, hKB, CFSG.ClassicalGroups.Unitary.sq_sub_one_eq _ (by omega)]
       exact ⟨2 ^ f - 1, rfl⟩
     rw [orderOf_injective φB hφB, orderOf_pow_of_dvd (by omega) hdvd, htB, hKB,
-      sq_sub_one_eq _ (by omega)]
+      CFSG.ClassicalGroups.Unitary.sq_sub_one_eq _ (by omega)]
     exact Nat.mul_div_cancel_left _ (by omega)
   obtain ⟨eA, heAE, hAcen, ⟨yB, hyB, hyBne⟩, -, hAord⟩ := hE.exists_centralizing hp
   obtain ⟨eB, heBE, hBcen, ⟨yA, hyA, hyAne⟩, -, hBord⟩ := hE.symm.exists_centralizing hp
   have hXA : eA ∈ Subgroup.normalizer (θ.range : Set G) := by
     rw [← hAB]
-    exact mem_normalizer_sup (le_normalizer_of_dec hE.decA heAE)
+    exact mem_normalizer_sup' (le_normalizer_of_dec hE.decA heAE)
       (le_normalizer_of_dec hE.decB heAE)
   have hXB : eB ∈ Subgroup.normalizer (θ.range : Set G) := by
     rw [← hAB]
-    exact mem_normalizer_sup (le_normalizer_of_dec hE.decA heBE)
+    exact mem_normalizer_sup' (le_normalizer_of_dec hE.decA heBE)
       (le_normalizer_of_dec hE.decB heBE)
   have heApow : eA ^ p = 1 := by rw [← hAord]; exact pow_orderOf_eq_one eA
   have heBpow : eB ^ p = 1 := by rw [← hBord]; exact pow_orderOf_eq_one eB

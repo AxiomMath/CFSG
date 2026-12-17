@@ -32,14 +32,11 @@ theorem omegaOne_map_of_injective' {K : Type*} [Group K] {f : K →* H} (hf : Fu
   · rintro ⟨x, ⟨hx, hxp⟩, rfl⟩
     exact ⟨⟨x, hx, rfl⟩, by rw [← map_pow, hxp, map_one]⟩
 
-theorem omegaOne_le' (p : ℕ) (T : Subgroup H) : omegaOne p T ≤ T :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
 theorem omegaOne_subgroupOf' (p : ℕ) {T Y : Subgroup H} (hT : T ≤ Y) :
     omegaOne p (T.subgroupOf Y) = (omegaOne p T).subgroupOf Y := by
   apply Subgroup.map_injective Y.subtype_injective
   rw [← omegaOne_map_of_injective' Y.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hT,
-    Subgroup.map_subgroupOf_eq_of_le ((omegaOne_le' p T).trans hT)]
+    Subgroup.map_subgroupOf_eq_of_le ((LocalAnalysis.UniquenessCase.PartOne.Section8.omegaOne_le_self p T).trans hT)]
 
 variable [Finite H] {p : ℕ} [Fact p.Prime]
 
@@ -67,7 +64,7 @@ theorem card_le_card_omegaOne_of_quotient (hO : ¬ p ∣ Nat.card O) {P₀ : Sub
   have hRp : IsPGroup p R := fun g => ⟨1, Subtype.ext (by simpa using hR g g.2)⟩
   have h1 := card_le_card_omegaOne hPbar hRp hR
   rw [Sec1511.omegaOne_map_mk' hP₀.2.1 hO,
-    Sec1511.card_map_mk' ((hP₀.2.1).to_le (omegaOne_le' p P₀)) hO] at h1
+    Sec1511.card_map_mk' ((hP₀.2.1).to_le (LocalAnalysis.UniquenessCase.PartOne.Section8.omegaOne_le_self p P₀)) hO] at h1
   exact h1
 
 end Lift
@@ -100,7 +97,7 @@ theorem false_of_rank_four (hp : p.Prime) {X M₀ P : Subgroup G} (hXM : X ≤ M
   have h2 := card_omegaOne_le_card_omegaOne hP' hP₁p
   rw [omegaOne_subgroupOf' p hP.1, hΩ₁] at h2
   have h3 : Nat.card ((omegaOne p P).subgroupOf M₀) = Nat.card (omegaOne p P) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe ((omegaOne_le' p P).trans hP.1)).toEquiv
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe ((LocalAnalysis.UniquenessCase.PartOne.Section8.omegaOne_le_self p P).trans hP.1)).toEquiv
   rw [h3, hΩ] at h2
   have h4 := h1.trans h2
   have h5 : p ^ 3 < p ^ 4 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
@@ -137,7 +134,7 @@ theorem kf159Z_of_rank (h155 : Node155) (hrank : CenterRankFour) : KF159Z := by
   have hXC : X ≤ Subgroup.centralizer ({x} : Set G) := (mem_thetaComponentsAt_iff.1 hXx).1
   have hXtop : X ≠ ⊤ := by
     intro htop
-    exact EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hx1
+    exact HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hx1
       (eq_top_iff.2 (htop ▸ hXC))
   have hKX : CFSG.IsKGroup ↥X := hKP X hXtop
   have hQq : CFSG.IsQuasisimple (↥X ⧸ aschbacherSolvableCore p ↥X) :=

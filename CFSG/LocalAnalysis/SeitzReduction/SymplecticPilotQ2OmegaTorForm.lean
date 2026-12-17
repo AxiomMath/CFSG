@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaTorEmbed
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlModelLevi
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Torus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -286,7 +287,7 @@ theorem exists_fixedPair_or_fpf [Finite K] (hK : Nat.card K = 2) (hj : 2 ≤ j) 
         spBForm j v (mat N K s *ᵥ v) = 1 ∧ spBForm j w (mat N K s *ᵥ w) = 1 ∧
         spBForm j w v = 0 ∧ spBForm j w (mat N K s *ᵥ v) = 0) := by
   have h01 : ∀ c : K, c ≠ 0 → c = 1 := fun c hc =>
-    (eq_zero_or_eq_one_of_natCard_two hK c).resolve_left hc
+    (eq_zero_or_eq_one_of_card hK c).resolve_left hc
   by_cases hA : ∃ v v' : Fin N ⊕ Fin N → K, IsFVec j v ∧ IsFVec j v' ∧ mat N K s *ᵥ v = v ∧
       mat N K s *ᵥ v' = v' ∧ spBForm j v v' ≠ 0
   · obtain ⟨v, v', hv, hv', h1, h2, h3⟩ := hA
@@ -352,8 +353,8 @@ theorem exists_fixedPair_or_fpf [Finite K] (hK : Nat.card K = 2) (hj : 2 ≤ j) 
         abel
       have hne : f i ≠ 0 := fun h => by
         simpa [hf] using congrFun h (Sum.inr ⟨i.val, by omega⟩)
-      rcases eq_zero_or_eq_one_of_natCard_two hK (spBForm j (f i) (S *ᵥ v)) with h1 | h1 <;>
-        rcases eq_zero_or_eq_one_of_natCard_two hK (spBForm j (f i) v) with h2 | h2 <;>
+      rcases eq_zero_or_eq_one_of_card hK (spBForm j (f i) (S *ᵥ v)) with h1 | h1 <;>
+        rcases eq_zero_or_eq_one_of_card hK (spBForm j (f i) v) with h2 | h2 <;>
         rw [h1, h2] at e <;> simp only [zero_smul, one_smul, zero_add, add_zero] at e
       · exact absurd e hne
       · simp [e]

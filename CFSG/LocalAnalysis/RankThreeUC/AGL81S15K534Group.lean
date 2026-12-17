@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -12,23 +14,6 @@ section Center
 
 variable {L : Type*} [Group L]
 
-theorem isPerfect_of_isQuasisimple (hq : CFSG.Open.IsQuasisimple L) : Group.IsPerfect L :=
-  Group.isPerfect_def.mpr hq.1
-
-theorem pow_three_eq_one_of_mem_center (hZ : Nat.card (Subgroup.center L) = 3) {z : L}
-    (hz : z ∈ Subgroup.center L) : z ^ 3 = 1 := by
-  have h := pow_card_eq_one' (G := Subgroup.center L) (x := ⟨z, hz⟩)
-  rw [hZ] at h
-  simpa using congrArg Subtype.val h
-
-theorem exists_mem_center_ne_one (hZ : Nat.card (Subgroup.center L) = 3) :
-    ∃ z ∈ Subgroup.center L, z ≠ 1 := by
-  by_contra h
-  have hbot : Subgroup.center L = ⊥ :=
-    (Subgroup.eq_bot_iff_forall _).mpr fun z hz => by_contra fun hne => h ⟨z, hz, hne⟩
-  rw [hbot, Subgroup.card_bot] at hZ
-  omega
-
 theorem mem_center_cases (hZ : Nat.card (Subgroup.center L) = 3) {z : L}
     (hz : z ∈ Subgroup.center L) (hz1 : z ≠ 1) {w : L} (hw : w ∈ Subgroup.center L) :
     w = 1 ∨ w = z ∨ w = z ^ 2 := by
@@ -36,7 +21,7 @@ theorem mem_center_cases (hZ : Nat.card (Subgroup.center L) = 3) {z : L}
   have : Finite (Subgroup.center L) := Nat.finite_of_card_ne_zero (by omega)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hz3 : (⟨z, hz⟩ : Subgroup.center L) ^ 3 = 1 :=
-    Subtype.ext (pow_three_eq_one_of_mem_center hZ hz)
+    Subtype.ext (cover_cube_center hZ hz)
   have hz1' : (⟨z, hz⟩ : Subgroup.center L) ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
   have hord : orderOf (⟨z, hz⟩ : Subgroup.center L) = 3 := orderOf_eq_prime hz3 hz1'
   have htop : Subgroup.zpowers (⟨z, hz⟩ : Subgroup.center L) = ⊤ := by
@@ -54,16 +39,6 @@ theorem mem_center_cases (hZ : Nat.card (Subgroup.center L) = 3) {z : L}
   · exact Or.inr (Or.inl (by simpa using hwa.symm))
   · exact Or.inr (Or.inr hwa.symm)
 
-theorem eq_top_of_sup_center_eq_top_aux1 (n n' z z' : L) (hz : z ∈ Subgroup.center L)
-    (hz' : z' ∈ Subgroup.center L) : ⁅n * z, n' * z'⁆ = ⁅n, n'⁆ := by
-  have hc : ∀ a c : L, c ∈ Subgroup.center L → ⁅c, a⁆ = 1 := fun a c hc =>
-    Commute.commutator_eq (Subgroup.mem_center_iff.mp hc a).symm
-  have hc' : ∀ a c : L, c ∈ Subgroup.center L → ⁅a, c⁆ = 1 := fun a c hc =>
-    Commute.commutator_eq (Subgroup.mem_center_iff.mp hc a)
-  rw [commutatorElement_mul_left_eq_conj_mul, hc _ _ hz, commutatorElement_mul_right_eq_mul_conj,
-    hc' _ _ hz']
-  simp
-
 theorem eq_top_of_sup_center_eq_top (hq : CFSG.Open.IsQuasisimple L) {N : Subgroup L}
     (h : N ⊔ Subgroup.center L = ⊤) : N = ⊤ := by
   have hle : commutator L ≤ N := by
@@ -73,7 +48,7 @@ theorem eq_top_of_sup_center_eq_top (hq : CFSG.Open.IsQuasisimple L) {N : Subgro
     have hg' : g' ∈ N ⊔ Subgroup.center L := h ▸ Subgroup.mem_top g'
     obtain ⟨n, hn, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hg
     obtain ⟨n', hn', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hg'
-    rw [eq_top_of_sup_center_eq_top_aux1 n n' z z' hz hz', commutatorElement_def]
+    rw [ggComm_mul_central n n' z z' hz hz', commutatorElement_def]
     exact N.mul_mem (N.mul_mem (N.mul_mem hn hn') (N.inv_mem hn)) (N.inv_mem hn')
   rw [hq.1] at hle
   exact top_le_iff.mp hle

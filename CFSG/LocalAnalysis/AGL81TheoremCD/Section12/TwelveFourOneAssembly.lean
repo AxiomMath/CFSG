@@ -28,7 +28,6 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFourCentWASeven
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFourNormW
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFourFinalCaseSixSpor
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFourFinalCaseTwo
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TenFifteenKFacts
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveThreeData
@@ -143,7 +142,7 @@ private theorem witness_of_twelveThreeData
     have hphase : CFSG.AGLEmbedding.TwoLocalPhaseThree M H := h.twoLocalPhaseThree
     have hK : CFSG.Open.IsKGroup ↥M :=
       CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper
-        (@CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top G _ _ h.cstar.simple
+        (@RankThreeEvenClassification.Helpers.twoLocal_ne_top G _ _ h.cstar.simple
           h.cstar.nonab M h.maxLocal.1)
     have hD2 : CFSG.AGLEmbeddingD2.NoXBlockFor G :=
       noXBlockFor_of_standingGen h1 h2 h25 h.cstar.toStandingGen

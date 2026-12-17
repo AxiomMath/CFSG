@@ -23,11 +23,11 @@ open TableBSymp
 variable {K : Type} [Field K] {m : ℕ}
 
 theorem diagGL_pairedUnits_map (σ : K ≃+* K) {u : Fin m → Kˣ} (hu : ∀ i, σ (u i : K) = u i) :
-    ((TauCeti.diagGL (pairedUnits u) : GL (Fin m ⊕ Fin m) K) :
+    ((Matrix.GeneralLinearGroup.diagonal (pairedUnits u) : GL (Fin m ⊕ Fin m) K) :
         Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K).map σ =
-      ((TauCeti.diagGL (pairedUnits u) : GL (Fin m ⊕ Fin m) K) :
+      ((Matrix.GeneralLinearGroup.diagonal (pairedUnits u) : GL (Fin m ⊕ Fin m) K) :
         Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) := by
-  rw [TauCeti.diagGL_coe, Matrix.diagonal_map (map_zero σ)]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_map (map_zero σ)]
   congr 1
   funext x
   rcases x with i | i

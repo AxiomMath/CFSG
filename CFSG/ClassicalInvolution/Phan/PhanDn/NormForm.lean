@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Anisotropic.Embed
 public import CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalHermitianBlock
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
 public import CFSG.LieType.BorelTits.Families
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -35,17 +36,17 @@ variable {F K : Type} [Field F] [Field K] [Algebra F K]
 variable {σ : K ≃+* K}
 
 @[expose] noncomputable def normTailData (E : QuadExt F K σ) : NormTailData F K where
-  bar := AlgEquiv.ofRingEquiv (f := σ) E.fix
+  bar := AlgEquiv.ofCommutes (e := σ) E.fix
   bar_bar z := by
-    rw [AlgEquiv.ofRingEquiv_apply, AlgEquiv.ofRingEquiv_apply]
+    rw [AlgEquiv.ofCommutes_apply, AlgEquiv.ofCommutes_apply]
     exact E.isUnitary.invol z
   exists_eq_of_bar_eq z hz := by
     refine E.exists_of_fix z ?_
-    rwa [AlgEquiv.ofRingEquiv_apply] at hz
+    rwa [AlgEquiv.ofCommutes_apply] at hz
 
 @[simp] theorem normTailData_bar (E : QuadExt F K σ) (x : K) :
     (normTailData E).bar x = σ x := by
-  rw [normTailData, AlgEquiv.ofRingEquiv_apply]
+  rfl
 
 @[expose] noncomputable def normQuad (E : QuadExt F K σ) : QuadraticForm F K :=
   normForm (normTailData E)
@@ -146,7 +147,7 @@ theorem polar_Qn_single_one_eq (E : QuadExt F K σ) {n : ℕ} (k : Fin n) (x : F
 
 theorem Qn_polarBilin_nondegenerate [CharP K 2] (E : QuadExt F K σ) (n : ℕ) :
     (polarBilin (Qn E n)).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   funext i
   by_contra hi
   exact hi ((normQuad_polarBilin_nondegenerate E).1 (v i) fun y => by

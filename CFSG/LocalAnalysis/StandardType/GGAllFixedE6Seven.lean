@@ -39,12 +39,12 @@ theorem ggFixedSubgroup_isSolvable_of_recipe_E6Seven
     obtain ⟨g, hg⟩ := hinner ha
     refine ⟨eR g, ?_⟩
     rw [← hg]
-    exact (mulAut_congr_conj eR g).symm
+    exact (congr_conj_eq eR g).symm
   let A : Subgroup (adjointGroup .E6 K) := E'.comap (MulAut.conj :
     adjointGroup .E6 K →* MulAut (adjointGroup .E6 K))
   have hconj : Function.Injective (MulAut.conj : adjointGroup .E6 K →*
       MulAut (adjointGroup .E6 K)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot center_adjointGroup_eq_bot
+    conj_injective_of_center_bot center_adjointGroup_eq_bot
   have hAmap : A.map (MulAut.conj : adjointGroup .E6 K →*
       MulAut (adjointGroup .E6 K)) = E' := Subgroup.map_comap_eq_self hE'range
   have hA : IsElemAbelian 7 A := (hE.map (MulAut.congr eR).toMonoidHom).comap hconj

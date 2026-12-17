@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelConj
 public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelOrder3
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 

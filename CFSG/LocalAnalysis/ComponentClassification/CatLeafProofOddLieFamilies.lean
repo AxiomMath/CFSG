@@ -72,7 +72,7 @@ theorem oddLieCentralQuotient_of_E6_involution
     {α : MulAut J} (hα : orderOf α = 2) {Kc : Subgroup (fixedSubgroup α)} (hKc : IsComponent Kc) :
     OddLieCentralQuotient p Kc := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LieType.Chevalley.nonempty_mulEquiv_adjointGroup .E6
-    ((GH74.chevalleyExceptionalModel_of_lieModel (t := .E6) (by decide) hm).2 :
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (τ := .E6) (by decide) hm).2 :
       UntwistedChevalleyModel J .E6 (p ^ f))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα

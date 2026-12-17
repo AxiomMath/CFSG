@@ -13,8 +13,6 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
   CFSG.Sporadic.RuSchreier CFSG.Sporadic.Schreier.Co3.Native CFSG.ClassicalInvolution.J3Data
   CFSG.ClassicalInvolution.J3Groups CFSG.KS.CentReg
 
-theorem ab_ok : ∀ h < 2, isInvA 20520 abArr[h]! abInv[h]! = true := isInvAB
-
 theorem sChain_ok : rawChainOK 20520 (sStrong.extract 0 4) sStrong sBase sDeriv 4 = true ∧
     rawOrbitSizes 20520 sStrong sBase = [128, 1, 1] := by
   refine ⟨?_, sSizes⟩
@@ -44,8 +42,6 @@ theorem centK : Nat.card K = 1920 ∧ (∀ g ∈ K, g * pa = pa * g) ∧
 theorem uFacts : K ≤ Subgroup.normalizer (U : Set (Equiv.Perm (Fin 20520))) ∧ Nat.card U = 32 ∧
     ∀ g ∈ K, (∀ u ∈ U, g * u = u * g) → g ∈ U :=
   ⟨kNorm, uCard, kCentU⟩
-
-theorem coverS : ∀ s ∈ S, orderOf s = 2 → ∃ c ∈ P, s = c * pa * c⁻¹ := coverS'
 
 end CertificateChecks.KernelSpor.J3CGlue
 

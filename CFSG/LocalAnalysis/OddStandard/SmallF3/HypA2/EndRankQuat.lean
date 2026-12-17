@@ -17,11 +17,11 @@ theorem false_of_rank_two (hRk : RankTwoStd) {G : Type} [Group G] [Finite G] {x 
   rcases hRk G hY.setting.nonab hY.setting.kProper Y hY.standard h with
       ⟨n, hn, e⟩ | h | h | h | h | h
   · exact hY.setting.notCat (Or.inr (Or.inl ⟨n, by omega, e⟩))
-  · exact hY.setting.notCat (CFSG.GH74.catalog_of_isSporadic h)
-  · exact hY.setting.notCat (CFSG.GH74.catalog_of_isSporadic h)
-  · exact hY.setting.notCat (CFSG.GH74.catalog_of_isSporadic h)
-  · exact hY.setting.notCat (CFSG.GH74.catalog_of_isSporadic h)
-  · exact hY.setting.notCat (CFSG.GH74.catalog_of_isSporadic h)
+  · exact hY.setting.notCat (EvenSporadicStandard.Induction.catalog_of_isSporadic h)
+  · exact hY.setting.notCat (EvenSporadicStandard.Induction.catalog_of_isSporadic h)
+  · exact hY.setting.notCat (EvenSporadicStandard.Induction.catalog_of_isSporadic h)
+  · exact hY.setting.notCat (EvenSporadicStandard.Induction.catalog_of_isSporadic h)
+  · exact hY.setting.notCat (EvenSporadicStandard.Induction.catalog_of_isSporadic h)
 
 theorem false_of_quaternion (hQ : ∀ (G : Type) [Group G] [Finite G] (L : Subgroup G),
     CFSG.OddStandard.StandardSetting G L → ∀ (S : Sylow 2 (Subgroup.centralizer (L : Set G))) (r :
@@ -38,6 +38,6 @@ theorem false_of_quaternion (hQ : ∀ (G : Type) [Group G] [Finite G] (L : Subgr
   rcases hQ G Y hstd S r hr e with h | h
   · exact hY.setting.notCat
       (CFSG.ComponentClassification.HarrisLit.catalog_of_oddLieType h)
-  · exact hY.setting.notCat (CFSG.GH74.catalog_of_isSporadic h)
+  · exact hY.setting.notCat (EvenSporadicStandard.Induction.catalog_of_isSporadic h)
 
 end CFSG.OddStandard.SmallF3.HypA2

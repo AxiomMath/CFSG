@@ -81,7 +81,7 @@ theorem TriFrame.le_normalizer_alpha (hF : TriFrame Ω M x R) (hp : p ≠ 2) (hq
     · exact hxB i
     · exact hxB j
   have hMi : IsSubnormal (M i) (Subgroup.centralizer ({x i} : Set G)) :=
-    T7A.isSubnormal_centralizer hΩ (hF.mem i) (hF.inv i)
+    AscE184Sect.isSubnormal_member hΩ (hF.mem i) (hF.inv i)
   have hOle : oddCoreOf (Subgroup.centralizer ({x i} : Set G)) ≤ Subgroup.normalizer (α₀ : Set G) :=
     oddCoreOf_centralizer_le_normalizer hB hB8 (hxB i) h3
   have hxj : x j ∈ trivialOnQuot (M i) :=
@@ -90,7 +90,7 @@ theorem TriFrame.le_normalizer_alpha (hF : TriFrame Ω M x R) (hp : p ≠ 2) (hq
   obtain ⟨h, hh, n, hn, rfl⟩ := cover_centralizer (isPGroup_zpowers_of_sq_eq_one (hF.sq j)) hxj k hk
   have hhM : h ∈ M i := hh.1
   have hhx : h ∈ Subgroup.centralizer ({x j} : Set G) := hh.2
-  have hhy : h ∈ Subgroup.centralizer ({x i} : Set G) := isSubnormal_le hMi hhM
+  have hhy : h ∈ Subgroup.centralizer ({x i} : Set G) := IsSubnormal.le hMi hhM
   have hhA : h ∈ Subgroup.centralizer ((Subgroup.closure ({x i, x j} : Set G) : Subgroup G) :
       Set G) := by
     rw [Subgroup.mem_centralizer_iff]

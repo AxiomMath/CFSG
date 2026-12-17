@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.G2Aux.Arith
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldG2Eight
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7Proof
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -30,7 +31,7 @@ theorem sl2Eight_eq_one_of_commute {K : Type} [Field K] [Finite K] (hK : Nat.car
     rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK]
     norm_num
   have hfac : (Nat.card (SL2 K)).factorization 7 = 1 := by
-    rw [hSL, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hSL, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num : Nat.Prime 7),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 72)]
   let Q : Sylow 7 (SL2 K) := Sylow.ofCard D (by rw [hDcard, hfac, pow_one])
@@ -40,7 +41,7 @@ theorem sl2Eight_eq_one_of_commute {K : Type} [Field K] [Finite K] (hK : Nat.car
     refine ⟨1, Subtype.ext ?_⟩
     simp only [Subgroup.coe_pow, Subgroup.coe_one, pow_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hB7, one_zpow]
-  obtain ⟨P, hP⟩ := exists_conj_le_sylow' Q _ hE
+  obtain ⟨P, hP⟩ := exists_conj_le_sylow_of_isPGroup Q _ hE
   have hmem : P * B * P⁻¹ ∈ D := by
     have h1 : P * B * P⁻¹ ∈ (Subgroup.zpowers B).map (MulAut.conj P).toMonoidHom :=
       ⟨B, Subgroup.mem_zpowers B, rfl⟩

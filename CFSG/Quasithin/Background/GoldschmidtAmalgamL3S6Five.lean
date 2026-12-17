@@ -52,7 +52,7 @@ theorem false_of_sixteen_five (h16 : Nat.card (conjClosure V B) = 16)
   have n35 : p 3 ≠ p 5 := hp5.ne (i := 3) (j := 5) (by omega) (by omega)
   have n02 : p 0 ≠ p 2 := hp5.ne (i := 0) (j := 2) (by omega) (by omega)
   have hV0 : Vv V (p 0) = V := by rw [hp0]; exact Vv_γ₀ h.natural.reduced.2.1
-  obtain ⟨v, hvV, hvn⟩ := IsConcreteLE.not_le_iff_exists.1 hcrit
+  obtain ⟨v, hvV, hvn⟩ := not_le_iff_exists_mem_notMem.1 hcrit
   have hv0 : v ∈ Vv V (p 0) := by rw [hV0]; exact hvV
   have hvB : v ∈ ballStab 5 (p 0) := h.Vv_le_ballStab_A hb ht0 hv0
   have hv5 : v ∈ stab (p 5) := ballStab_le_stab_of_dist_le (n := 5)
@@ -68,7 +68,7 @@ theorem false_of_sixteen_five (h16 : Nat.card (conjClosure V B) = 16)
   set c : D := v * w * v⁻¹ * w⁻¹ with hc
   have hcP : IsPair z V (p 5) (p 4) c := h.isPair_comm a45.symm hμ h4μ.symm hkv5 hkv4 hvn hwV hw1
   have hc1 : c ≠ 1 := h.isPair_ne_one ht5 hcP
-  obtain ⟨g, hg, hg2⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨g, hg, hg2⟩ := not_le_iff_exists_mem_notMem.mp
     (hF (p 4) (p 3) (p 2) ht3 a34.symm a23.symm n24.symm)
   have hg4 : g ∈ stab (p 4) := ballStab_le_stab 1 _ hg.1
   have hg3 : g ∈ stab (p 3) := ballStab_le_stab 1 _ hg.2
@@ -145,7 +145,7 @@ theorem false_of_sixteen_five (h16 : Nat.card (conjClosure V B) = 16)
         hI1 (p 2) (p 1) (kg • p 1) ht2 a12.symm hgadj hgne.symm (Subgroup.mem_inf.mpr ⟨hcV1, hcV2⟩)
       exact h.isPair_not_mem_Vv h16 ht1 a12 hc12 hc2
     ·
-      obtain ⟨q, hq2, hq3⟩ := IsConcreteLE.not_le_iff_exists.mp
+      obtain ⟨q, hq2, hq3⟩ := not_le_iff_exists_mem_notMem.mp
         (h.not_ballStab_le_of_left a23 ht2)
       have hq2s : q ∈ stab (p 2) := ballStab_le_stab 1 _ hq2
       have hq3s : q ∈ stab (p 3) := ballStab_le_stab_of_dist_le (n := 1)

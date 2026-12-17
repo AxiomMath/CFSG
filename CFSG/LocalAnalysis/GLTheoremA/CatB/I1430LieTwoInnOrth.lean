@@ -77,7 +77,7 @@ theorem mem_inner_of_mem_innAutDerived_omegaPlus {S : Type} [Group S] [Finite S]
   let := hfinite
   obtain ⟨-, -, -, hinner⟩ := KD264Lie.matrixModel_facts_pomegaPlus hG0 hn hK e
   let θ := coordinatePlusWitnessEquiv K e
-  exact (CFSG.Sporadic.FischerOddCore.congr_mem_inner_iff θ α).1
+  exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).1
     (hinner p hp hp2 (MulAut.congr θ α) ((mem_innAutDerived_congr θ).2 hα)
       (by rw [← map_pow, hαp, map_one]))
 
@@ -92,7 +92,7 @@ theorem mem_inner_of_mem_innAutDerived_omegaMinus {S : Type} [Group S] [Finite S
   have hn1 : 1 ≤ n := by omega
   obtain ⟨-, -, -, hinner⟩ := KD264Lie.matrixModel_facts_pomegaMinus hG0 hK hn1 b c hirr e
   let θ := coordinateMinusWitnessEquiv K hn1 b c e
-  exact (CFSG.Sporadic.FischerOddCore.congr_mem_inner_iff θ α).1
+  exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).1
     (hinner p hp hp2 (MulAut.congr θ α) ((mem_innAutDerived_congr θ).2 hα)
       (by rw [← map_pow, hαp, map_one]))
 

@@ -9,11 +9,6 @@ namespace CFSG.Quasithin.EmptyFaithfulMultiple
 
 open CFSG.Open CFSG.Quasithin
 
-private theorem dualGrp_sq_eq_one {V : Type*} [CommGroup V] (φ : DualGrp V) : φ ^ 2 = 1 := by
-  refine DualGrp.ext fun v => ?_
-  have h : ∀ x : Multiplicative (ZMod 2), x ^ 2 = 1 := by decide
-  exact h (φ v)
-
 private theorem index_fixV_zpowers_le {V : Type*} [CommGroup V] [Finite V] (t : MulAut V) :
     (fixV (Subgroup.zpowers t)).index ≤ Nat.card (commV (Subgroup.zpowers t)) := by
   let φ : V →* V :=

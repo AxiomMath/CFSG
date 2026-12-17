@@ -1,28 +1,13 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.CentralCoefficientTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 open scoped Classical Pointwise
 
 namespace CFSG.TwoRankLowerBound.Helpers
-
-theorem relativeCentralizer_mem_iff {group : Type*} [Group group]
-    (primary intermediate : Subgroup group) (hcontains : primary ≤ intermediate) (element : intermediate) :
-    element ∈ Subgroup.centralizer (primary.subgroupOf intermediate : Set intermediate) ↔
-      element.val ∈ Subgroup.centralizer (primary : Set group) := by
-  constructor
-  · intro hmember
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro member hmemberPrimary
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hmember
-      (⟨member, hcontains hmemberPrimary⟩ : intermediate) hmemberPrimary)
-  · intro hmember
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro member hmemberPrimary
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hmember member.val hmemberPrimary
 
 theorem centralCoefficientTransport_subgroupOf_coeff {group : Type*} [Group group]
     (ring : Subring ℂ) {subgroup intermediate : Subgroup group} (hcontains : subgroup ≤ intermediate)
@@ -51,7 +36,7 @@ theorem relative_brauer_projection_transport {group : Type*} [Group group] [Fint
           value.val.coeff element.val else 0 := by
   intro element
   rw [centralCoefficientTransport_subgroupOf_coeff, centralNormalizerCoefficientProjection_coeff,
-    relativeCentralizer_mem_iff primary intermediate hprimary]
+    centralizer_subgroupOf_iff primary intermediate hprimary]
 
 theorem centralNormalizerCoefficientProjection_tower {group : Type*} [Group group] [Fintype group]
     (ring : Subring ℂ) (primary larger intermediate smaller : Subgroup group)

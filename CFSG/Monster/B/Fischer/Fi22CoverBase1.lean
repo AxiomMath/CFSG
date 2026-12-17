@@ -7,6 +7,8 @@ public import CFSG.Monster.B.Fischer.Fi22Local
 public import CFSG.Certificates.NativeSchreierEnum
 public import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22Outer
+import Certificates.Kernel.Sporadic.Fi22.C3150
+import Certificates.Kernel.Sporadic.Fi22.F1Outer
 
 @[expose] public noncomputable section
 
@@ -44,17 +46,17 @@ theorem rep_fi22OuterZ :
 
 theorem fi22OuterTPointsNat_lt :
     ∀ x ∈ fi22OuterTPointsNat, x < 3510 :=
-  fi22Outer_check.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelSpor.Fi22F1O.facts3038.2.2.2.2.2.2.2.1
 
 theorem fi22T_facts : ChainCheckFacts 3510
     ((fi22OuterStrong3510 4).extract 0 fi22OuterTGenCount) (fi22OuterStrong3510 4)
     #[0, 1, 2, 3, 6, 4] (fi22WordsArr fi22OuterTGenCount 13 fi22OuterTDerivations) 4 :=
-  chainCheckFacts fi22Local_check.2.2.1
+  chainCheckFacts CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.1
 
 theorem fi22TLev_size {i : ℕ} (hi : i < 6) :
     (lev 3510 (fi22OuterStrong3510 4) #[0, 1, 2, 3, 6, 4] i).pts.size =
       [1024, 32, 4, 1, 1, 1][i]! := by
-  have h := fi22Local_check.2.2.2.1
+  have h := CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.2.1
   rw [rawOrbitSizes] at h
   rw [← h, lev]
   have hi' : i < (rawLevels 3510 (fi22OuterStrong3510 4) #[0, 1, 2, 3, 6, 4]).size := by
@@ -94,7 +96,7 @@ theorem fi22TProd_surj
     {g : Equiv.Perm (Fin 3510)} (hg : g ∈ fi22OuterT) :
     ∃ x, fi22TProd x = g := by
   obtain ⟨a, ha, b, hb, c, hc, h⟩ := fi22OuterChainT_arrays.exists_prod3 (by norm_num)
-    fi22Local_check.2.2.1 (by rw [fi22OuterChainT_baseCount]; norm_num) (fun i hi3 hi6 => by
+    CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.1 (by rw [fi22OuterChainT_baseCount]; norm_num) (fun i hi3 hi6 => by
       rw [fi22OuterChainT_baseCount] at hi6
       rw [fi22TLev_size hi6]
       interval_cases i <;> rfl) hg

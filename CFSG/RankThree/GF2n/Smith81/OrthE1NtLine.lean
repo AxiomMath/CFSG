@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Smith81.OrthE1LemmaCData
 import CFSG.RankThree.GF2n.Smith81.OrthE1Small
 import CFSG.RankThree.GF2n.Smith81.OrthE1LemmaC
 import CFSG.RankThree.GF2n.Stroth80.Sec5NatScalarsPlusTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -24,26 +27,6 @@ section Transfer
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t : G}
 
-omit [Finite G] in
-theorem xpre_le_rt (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B) :
-    E1Xpre M Q B t ≤ Rt M (LB M Q B) t :=
-  sup_le (Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)) (hc.Q_le_Rt ht)
-
-theorem exists_ne_zero_one_of_four_le {K' : Type} [Field K'] [Finite K'] (h : 4 ≤ Nat.card K') :
-    ∃ c : K', c ≠ 0 ∧ c ≠ 1 := by
-  by_contra hne
-  push Not at hne
-  have hsurj : Function.Surjective (fun b : Bool => if b then (1 : K') else 0) := by
-    intro c
-    by_cases h0 : c = 0
-    · exact ⟨false, by simp [h0]⟩
-    · exact ⟨true, by simp [hne c h0]⟩
-  have h1 := Nat.card_le_card_of_surjective _ hsurj
-  have h2 : Nat.card Bool = 2 := by rw [Nat.card_eq_fintype_card, Fintype.card_bool]
-  omega
-
 theorem natural_transfer_core (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
     {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] {K' : Type} [Field K'] [Finite K']
     (hK' : Nat.card K' = Nat.card Z) {f' : (ι → K') → K'}
@@ -61,7 +44,7 @@ theorem natural_transfer_core (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
   have hc := hH.ctx
   have ht : t ∈ LB M Q B := hH.mem
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := Stroth80.aux_Z_le_Vt
   have hRH : Rt M (LB M Q B) t ≤ H0 M Z := hc.Rt_le_H0 t
   have hRV : Rt M (LB M Q B) t ≤ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
     hc.Rt_normalizes_Vt ht
@@ -196,10 +179,10 @@ theorem natural_transfer (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
     have hs : (s : G) ∈ E1Xpre M Q B t ⊔ Nt M (LB M Q B) t := by
       rw [sup_comm, hsup]
       exact s.2
-    obtain ⟨x, hx, n, hn, hsxn⟩ := exists_mul_of_sup_of_le_normalizer'
+    obtain ⟨x, hx, n, hn, hsxn⟩ := mem_sup_decomp
       (fun r hr => rt_le_normalizer_nt M (LB M Q B) t (hXR hr)) hs
     have hxR : x ∈ Rt M (LB M Q B) t := hXR hx
-    have hnR : n ∈ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M (LB M Q B) t hn
+    have hnR : n ∈ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M (LB M Q B) t hn
     have hφn : φ' ⟨n, hnR⟩ = 1 := by
       rw [← MonoidHom.mem_ker, hφ'k, Subgroup.mem_subgroupOf]
       exact hNtCN ▸ hn
@@ -296,7 +279,7 @@ theorem e1NaturalK_of (hN : E1NaturalStatement) (hSplit : RtSplitStatement)
     have : Nonempty (Fin 2 ⊕ Fin 2) := ⟨Sum.inl 0⟩
     obtain ⟨σ, c, hact⟩ := NtLine.natural_transfer hH AM hNtCN hsup hinf hK'
       (addCommutantScalar_statedOmegaPlus_two
-        (NtLine.exists_ne_zero_one_of_four_le (by omega))) hnat
+        (LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one (by omega))) hnat
     refine ⟨c, ?_⟩
     have hf : (fun v : Fin 2 ⊕ Fin 2 → AM.K => σ (StatedQuadPlus 2 K' (σ.symm ∘ v))) =
         StatedQuadPlus 2 AM.K := by
@@ -311,7 +294,7 @@ theorem e1NaturalK_of (hN : E1NaturalStatement) (hSplit : RtSplitStatement)
     have : Nonempty (Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2) := ⟨Sum.inr (Sum.inr 0)⟩
     obtain ⟨σ, c, hact⟩ := NtLine.natural_transfer hH AM hNtCN hsup hinf hK'
       (addCommutantScalar_statedOmegaMinus (m := 2) le_rfl hirr) hnat
-    refine ⟨σ b, σ c', irreducible_map σ hirr, c, ?_⟩
+    refine ⟨σ b, σ c', ClassicalInvolution.Upgrade.irreducible_map σ hirr, c, ?_⟩
     have hf : (fun v : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → AM.K =>
         σ (StatedQuadMinus 2 K' b c' (σ.symm ∘ v))) = StatedQuadMinus 2 AM.K (σ b) (σ c') := by
       funext v
@@ -348,7 +331,7 @@ theorem ntLine_of (hNt : StrothNtStatement) (hNK : E1NaturalKStatement) (hS1 : S
   have hU := fun g => ((hKF1 AM.K hK4 AM.S h8 hhyp _ hTS h4).2.2.1 g).mp
   have hline := NtLine.phi_line hH AM hNtCN hCt hU D
   have hRH : Rt M (LB M Q B) t ≤ H0 M Z := hc.Rt_le_H0 t
-  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M (LB M Q B) t
+  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M (LB M Q B) t
   have hNH : Nt M (LB M Q B) t ≤ H0 M Z := hNR.trans hRH
   have hQN : Q ≤ Nt M (LB M Q B) t := smith23E1_Q_le_Nt hc ht
   refine ⟨D.β, D.betaProps, ?_, hline, ?_⟩

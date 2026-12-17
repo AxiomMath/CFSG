@@ -4,6 +4,9 @@ public import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzGroup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB1Group
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Transport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -17,7 +20,7 @@ theorem factorization_two_card_SzB :
     (Nat.card SzB).factorization 2 = 6 := by
   rw [card_SzB]
   have h : (29120 : ℕ) = 2 ^ 6 * 455 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -38,11 +41,11 @@ theorem card_centK0 {x : Equiv.Perm (Fin 4060)} (hx : x ∈ K0) (h2 : orderOf x 
     rw [hCP, Sylow.card_eq_multiplicity, factorization_two_card_SzB]
     norm_num
   have h1 : Nat.card ↥(Subgroup.centralizer ({x'} : Set K0)) = 64 := by
-    rw [← card_centralizer_equiv e x']
+    rw [← OddTranspositions.PartThree.card_centralizer_mulEquiv e x']
     exact hP
   have h2 : K0 ⊓ Subgroup.centralizer ({x} : Set (Equiv.Perm (Fin 4060))) =
       (Subgroup.centralizer ({x'} : Set K0)).map K0.subtype := by
-    rw [map_centralizer_subtype_eq]
+    rw [map_subtype_centralizer]
   rw [h2, Subgroup.card_map_of_injective K0.subtype_injective]
   exact h1
 

@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83RqRoot
 import CFSG.GroupTheory.DedekindNormalizer
 import CFSG.Timmesfeld.RankOne.Basic
 import CFSG.Quasithin.Vol2.Ch10SecQ3CQ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -188,7 +191,7 @@ theorem exists_reflection_mem_sup
     intro x hx
     have hxK : m⁻¹ * x * m ∈ t.K := by
       have h := hx
-      rw [hK₁def, mem_map_conj_iff] at h
+      rw [hK₁def, mem_map_conj_iff'] at h
       exact h
     have hxN : m⁻¹ * x * m ∈ N := hKN hxK
     have hx' : x = m * (m⁻¹ * x * m) * m⁻¹ := by group
@@ -215,9 +218,9 @@ theorem exists_reflection_mem_sup
     · exact hK₁N.trans Subgroup.le_normalizer
     · exact hK₁Gw.trans (le_normalizer_pCoreOf 2 _)
   have hPK : P ⊓ t.K = ⊥ :=
-    CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS.inf_eq_bot_of_odd hP2 t.hHall.2.1
+    inf_eq_bot_of_two hP2 t.hHall.2.1
   have hPK₁ : P ⊓ K₁ = ⊥ :=
-    CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS.inf_eq_bot_of_odd hP2 hK₁odd
+    inf_eq_bot_of_two hP2 hK₁odd
   have hGwK : t.Gw (b - 1) b = R' ⊔ t.K := by
     rw [hR'def]
     exact t.Gw_eq_sup hfr (by omega)
@@ -235,11 +238,11 @@ theorem exists_reflection_mem_sup
   have hsup : P ⊔ t.K = P ⊔ K₁ := by
     have h1 : P ⊔ t.K = N ⊓ t.Gw (b - 1) b := by
       rw [hPdef, hGwK, sup_comm (N ⊓ R') t.K, sup_comm R' t.K]
-      exact (CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer (S := t.K) (T := R')
+      exact (inf_sup_eq_sup_inf_of_le (S := t.K) (T := R')
         (U := N) hKN ((t.K_le_Gw (b - 1) b).trans (le_normalizer_pCoreOf 2 _))).symm
     have h2 : P ⊔ K₁ = N ⊓ t.Gw (b - 1) b := by
       rw [hPdef, hGwK₁, sup_comm (N ⊓ R') K₁, sup_comm R' K₁]
-      exact (CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer (S := K₁) (T := R')
+      exact (inf_sup_eq_sup_inf_of_le (S := K₁) (T := R')
         (U := N) hK₁N (hK₁Gw.trans (le_normalizer_pCoreOf 2 _))).symm
     rw [h1, h2]
   obtain ⟨n, hnP, hn⟩ :=
@@ -294,7 +297,7 @@ theorem exists_reflection_mem_sup
   have hzGw : z ∈ t.Gw b (b + 1) := by
     rw [hz_eq]
     exact (t.Gw b (b + 1)).mul_mem
-      (_root_.IsConcreteLE.le_iff.mp (pCoreOf_le 2 (t.Gw b (b + 1))) hzR)
+      (_root_.IsMemLE.le_iff_mem_imp_mem.mp (pCoreOf_le 2 (t.Gw b (b + 1))) hzR)
       ((t.Gw b (b + 1)).inv_mem hsGw)
   have hzK : z ∈ normalizer (t.K : Set G) := by
     rw [hzdef]

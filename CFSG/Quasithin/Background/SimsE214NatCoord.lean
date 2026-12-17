@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SimsE2Defs
 public import CFSG.Quasithin.Background.G2SL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -61,7 +64,7 @@ theorem le_normalizer_coordSub {I : Subgroup Γ} (hIP : I ≤ Subgroup.normalize
     refine (mem_coordSub φ).2 ⟨hmx, fun l hl => ?_⟩
     rw [hφe ⟨m, hm⟩ ⟨x, hx⟩ ⟨m * x * m⁻¹, hmx⟩ rfl]
     simp only [toAdd_ofAdd, hx0 l hl, smul_zero]
-  exact fun m hm => B6.mem_normalizer_of_forall_mem (key m hm)
+  exact fun m hm => r5e_mem_normalizer_of_conj (key m hm)
     (fun x hx => by simpa using key m⁻¹ (I.inv_mem hm) x hx)
 
 theorem isSumOfNaturalSections_of_coord {I Z J : Subgroup Γ} (hZP : Z ≤ P) (hJI : J ≤ I)
@@ -247,12 +250,6 @@ theorem exists_equiv_mem_Rg_iff {X : Type} [Group X] [Finite X] {F : Type} [Fiel
   · rintro ⟨t', ht', he⟩
     rwa [θ₁.injective he] at ht'
 
-theorem e12_mul_e21_ne {F : Type} [Field F] :
-    e12 (1 : F) * e21 1 ≠ e21 1 * e12 1 := by
-  intro h
-  have h00 := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two] at h00
-
 theorem comm_of_mem_Rg {F : Type} [Field F] {a b : SL(2, F)} (ha : a ∈ Rg F) (hb : b ∈ Rg F) :
     a * b = b * a := by
   obtain ⟨x, rfl⟩ := mem_Rg.1 ha
@@ -261,10 +258,10 @@ theorem comm_of_mem_Rg {F : Type} [Field F] {a b : SL(2, F)} (ha : a ∈ Rg F) (
 
 theorem mem_Rg_of_lower_left_eq_zero {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
     {A : SL(2, F)} (hA : A.1 1 0 = 0) : A ∈ Rg F := by
-  have hdet := det_eq_one' A
+  have hdet := entries_det A
   rw [hA, mul_zero, sub_zero] at hdet
   have ha : A.1 0 0 = 1 := by
-    rcases eq_zero_or_one_of_card_two hF (A.1 0 0) with h | h
+    rcases eq_zero_or_eq_one_of_natCard_two hF (A.1 0 0) with h | h
     · rw [h, zero_mul] at hdet
       exact absurd hdet zero_ne_one
     · exact h

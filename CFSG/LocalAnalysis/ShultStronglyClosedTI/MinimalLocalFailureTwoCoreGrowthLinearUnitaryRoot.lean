@@ -41,7 +41,7 @@ theorem unitary_projective_root_square_one_iff (J : HermitianForm 3 K)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
     (z : hermitianUnipotentCoord J) :
     (hermitianUnipotentPSU J hJ z) ^ 2 = 1 ↔ z.1.1 = 0 := by
-  have hinj := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  have hinj := Converse.hUPSU_injective J hJ
   constructor
   · intro h
     apply (unitary_coordinate_square_one_iff J z).mp
@@ -69,7 +69,7 @@ theorem unitary_projective_root_involution_iff (J : HermitianForm 3 K)
   · rintro ⟨hfirst, hsecond⟩
     refine ⟨hfirst, ?_⟩
     intro h
-    have hz : z = 1 := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+    have hz : z = 1 := Converse.hUPSU_injective J hJ
       (h.trans (map_one (hermitianUnipotentPSU J hJ)).symm)
     exact hsecond (congrArg (fun w : hermitianUnipotentCoord J => w.1.2) hz)
 

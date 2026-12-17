@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item1413Res7ProofLift
 import CFSG.RankThree.PartTwo.Sec14.Item1413Res3ProofPoints
 import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res6ProofXPt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,7 +33,7 @@ theorem not_transOn_of_l3
   obtain ⟨hEe, hE9, htr⟩ := Proof1413Res6.hess_of_l3_point hD haL h9 hAa hQ
   have hp2 : p ≠ 2 := by omega
   have hCN : Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
-    centralizer_le_normalizer_of_three_dvd h' (Proof1413Res3.three_dvd_card_of_card_inf h9)
+    centralizer_le_normalizer_of_three_dvd h' (three_dvd_card_L h9)
   have hXC : xA A ≤ Subgroup.centralizer ({a} : Set G) :=
     (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hD.mem_A))
   have hS : ∀ ab ∈ (A.subgroupOf L).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L)),
@@ -48,8 +50,8 @@ theorem not_transOn_of_l3
       exists_sylow_thetaPre hA3 (le_normalizer_thetaPre hD hAa hab) h2
     have hSL : S ≤ L := hSΘ.trans (thetaPre_le L ab)
     have hSq : S ∈ scriptQ A (lB A) := mem_scriptQ_of_point h142 h'
-      (hSL.trans (hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers a)))
-      (Proof1413Res5.not_three_dvd_of_two hS2) hAS
+      (hSL.trans (hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers a)))
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS2) hAS
     exact ⟨S, ⟨⟨hSq, hSL.trans hD.le_centralizer⟩, (isPiSubgroup_piOf_iff Nat.prime_two S).mpr hS2⟩,
       s, hsS, (mem_thetaPre_iff.mp (hSΘ hsS)).2, hs1⟩
   obtain ⟨a₁, ha₁, ha₁1, a₂, ha₂, ha₂n⟩ := Res8Hess.exists_pair_of_card_nine hEe hE9
@@ -87,8 +89,8 @@ theorem theta_sup_xA_mem_scriptQ (h142 : Item142AllS14) {A L : Subgroup G} {a : 
     rw [sup_comm]
     exact (isPiSubgroup_piCompl_iff Nat.prime_three _).mp
       (isPiSubgroup_piCompl_sup
-        ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (Proof1413Res5.not_three_dvd_pCoreOf _))
-        ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (Sec6.theta_solvable_and_not_dvd L).2)
+        ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (Sec17.PropU.not_three_dvd_card_pPrimeCoreOf _))
+        ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2)
         hXθ)
   have hAC : A ≤ Subgroup.centralizer (A : Set G) :=
     Subgroup.le_centralizer_iff_isMulCommutative.mpr hA27.1.1
@@ -97,8 +99,8 @@ theorem theta_sup_xA_mem_scriptQ (h142 : Item142AllS14) {A L : Subgroup G} {a : 
   have hAθ : A ≤ Subgroup.normalizer
       ((inSubgroup (aschbacherSolvableCore 3) L : Subgroup G) : Set G) :=
     hD.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta L)
-  exact ⟨mem_scriptQ_of_point h142 h' (hZa.trans (centralizer_singleton_le_normalizer_zpowers a))
-    hZ3 (le_normalizer_sup hAθ hAX), hZa⟩
+  exact ⟨mem_scriptQ_of_point h142 h' (hZa.trans (ggCentralizer_le_normalizer_zpowers a))
+    hZ3 (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAθ hAX), hZa⟩
 
 end Proof1413Res7
 
@@ -121,7 +123,7 @@ theorem claim1411NonsolvXPointL3R_of_res7
       fun V hV2 hVL hAV => le_theta_of_two he hiso hEe hE9 htr hV2 hVL hAV
     obtain ⟨hZq, -⟩ := theta_sup_xA_mem_scriptQ h142All h'
     have hZYq : (inSubgroup (aschbacherSolvableCore 3) La ⊔ xA A) ⊓ Y ∈ scriptQ A (lB A) :=
-      mem_scriptQ_of_le hZq inf_le_left (le_normalizer_inf hZq.1.2.2 hY.2)
+      mem_scriptQ_of_le hZq inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hZq.1.2.2 hY.2)
     have hle : ∀ U ∈ scriptQPiStar A (lB A) Y (piOf 2),
         U ≤ (inSubgroup (aschbacherSolvableCore 3) La ⊔ xA A) ⊓ Y := fun U hU =>
       le_inf (le_theta_sup_xA h142All hbot h' hAa hL2

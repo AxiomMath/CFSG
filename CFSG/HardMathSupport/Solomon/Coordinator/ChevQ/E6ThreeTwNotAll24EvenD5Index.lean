@@ -17,16 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassificat
 
 set_option linter.unusedSectionVars false
 
-theorem nonempty_ringEquiv_fixedField_idx {K : Type} [Field K] [Fintype K]
-    (d : ValidLieTypeIndex)
-    (hK : Fintype.card K = d.fieldOrder) : Nonempty (K ≃+* ↥d.fixedField) := by
-  have : Finite d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
-  let _ : Fintype d.fixedField := Fintype.ofFinite _
-  have hcard : Fintype.card K = Fintype.card d.fixedField := by
-    rw [← Nat.card_eq_fintype_card (α := d.fixedField), ValidLieTypeIndex.card_fixedField]
-    exact hK
-  exact ⟨FiniteField.ringEquivOfCardEq hcard⟩
-
 theorem exists_twistedD_of_statedProj_minus {K : Type} [Field K] [Fintype K] (n : ℕ) (hn : 4 ≤ n)
     {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     ∃ (q : PrimePower) (hv : (LieTypeIndex.twistedD n q).Valid), q.p = ringChar K ∧
@@ -41,10 +31,10 @@ theorem exists_twistedD_of_statedProj_minus {K : Type} [Field K] [Fintype K] (n 
   obtain ⟨b₀, c₀, hirr₀, ⟨eT⟩⟩ :=
     CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
       n q hv
-  obtain ⟨φ⟩ := nonempty_ringEquiv_fixedField_idx (K := K) ⟨.twistedD n q, hv⟩ (by
+  obtain ⟨φ⟩ := LieComp.OmegaAux.C.nonempty_ringEquiv_fixedField (K := K) ⟨.twistedD n q, hv⟩ (by
     simp [ValidLieTypeIndex.fieldOrder, q, hcard])
   have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := n) (by omega)
     (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
   let e1 := statedProjCongr (glCongr φ)

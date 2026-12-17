@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4X11Conf
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4X81Conf
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X11R
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.ComponentClassification.GSThmB
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 namespace X11
-
-theorem card_of_lieModel_psl_two_nine {X : Type} [Group X]
-    (h : Blueprint.LieModel X .PSL 2 3 2) : Nat.card X = 360 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_nine (h.statedClassicalModel (by decide))
 
 theorem card_le_eight_of_le {X : Type} [Group X] [Finite X] {J D : Subgroup X} (hDJ : D ≤ J)
     (hD : IsPGroup 2 D) (hJ : Nat.card (↥J ⧸ pPrimeCore 2 ↥J) = 360) : Nat.card D ≤ 8 := by
@@ -75,7 +72,7 @@ theorem x11Conf {d : Data H₁} {v : H} (hst : d.Stage7 v)
     exact Subgroup.card_le_of_le hT'
   have hD : Nat.card h.D ≤ 8 :=
     X11.card_le_eight_of_le inf_le_right
-      ((Six.isPGroup_S h.toHyp52).to_le inf_le_left) (X11.card_of_lieModel_psl_two_nine hJ)
+      ((Hyp52.isPGroup_S_aux h.toHyp52).to_le inf_le_left) (X11.card_of_lieModel_psl_two_nine hJ)
   rw [hcardT, hTP, hst.card_P] at hRle
   exact hRle.trans hD
 

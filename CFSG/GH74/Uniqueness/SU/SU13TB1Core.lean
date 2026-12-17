@@ -70,14 +70,6 @@ theorem le_oc_of_normal_odd {X N : Subgroup G} (hNX : N ≤ X) (hN : ∀ g ∈ X
   have hle : N.subgroupOf X ≤ CFSG.pPrimeCore 2 ↥X := le_sSup ⟨hnorm, hcop⟩
   exact hle (Subgroup.mem_subgroupOf.mpr hx)
 
-theorem oddCore_eq_pPrimeCore (X : Type) [Group X] [Finite X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  apply le_antisymm
-  · refine sSup_le fun N hN => ?_
-    exact le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  · have hn : (CFSG.pPrimeCore 2 X).Normal := CFSG.pPrimeCore_normal
-    exact le_sSup ⟨hn, Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (G := X) (p := 2))⟩
-
 theorem eq_oc_mul_centralizer_of_quaternion {X T : Subgroup G} {z : G} (hz : orderOf z = 2)
     (hT : IsSylowIn X T) (hzT : z ∈ T)
     (hquat : ∃ e : ℕ, 1 ≤ e ∧ Nonempty (↥T ≃* QuaternionGroup (2 ^ e))) :

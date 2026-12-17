@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32AC44b
 public import CFSG.Quasithin.Background.SmithB42SL3Key
 public import CFSG.Quasithin.Background.SmithB42SL3Base
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -136,16 +139,6 @@ theorem coe_mul_coe (g h : SL(3, F)) :
       ((g * h : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) := rfl
 
 omit [CharP F 2] in
-theorem coe_inv_mul_coe (g : SL(3, F)) :
-    ((g⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) * (g : Matrix (Fin 3) (Fin 3) F) = 1 :=
-  congrArg (fun x : SL(3, F) => (x : Matrix (Fin 3) (Fin 3) F)) (inv_mul_cancel g)
-
-omit [CharP F 2] in
-theorem coe_mul_coe_inv (g : SL(3, F)) :
-    (g : Matrix (Fin 3) (Fin 3) F) * ((g⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = 1 :=
-  congrArg (fun x : SL(3, F) => (x : Matrix (Fin 3) (Fin 3) F)) (mul_inv_cancel g)
-
-omit [CharP F 2] in
 theorem ext_of_mulVec {g h : SL(3, F)}
     (H : ∀ v, (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v = (h : Matrix (Fin 3) (Fin 3) F) *ᵥ v) :
     g = h := by
@@ -153,14 +146,6 @@ theorem ext_of_mulVec {g h : SL(3, F)}
   ext i j
   have := congrFun (H (Pi.single j 1)) i
   simpa [mulVec_single_one] using this
-
-omit [CharP F 2] in
-theorem eq_one_of_mulVec {g : SL(3, F)} (h : ∀ v, (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v = v) :
-    g = 1 := by
-  apply Subtype.ext
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [mulVec_single_one, Matrix.one_apply, Pi.single_apply, eq_comm] using this
 
 end Twist
 
@@ -202,11 +187,11 @@ theorem exists_semilinear_of_aut {f : ℕ} (hf : 2 ≤ f) (hF : Fintype.card F =
           left_inv := fun v => by
             show ((g⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ
               ((g : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v
-            rw [mulVec_mulVec, coe_inv_mul_coe, one_mulVec]
+            rw [mulVec_mulVec, slCoeInvMul, one_mulVec]
           right_inv := fun v => by
             show (g : Matrix (Fin 3) (Fin 3) F) *ᵥ
               (((g⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v
-            rw [mulVec_mulVec, coe_mul_coe_inv, one_mulVec] }
+            rw [mulVec_mulVec, slCoeMulInv, one_mulVec] }
       map_one' := LinearEquiv.ext fun v => one_mulVec v
       map_mul' := fun g h => LinearEquiv.ext fun v => by
         show ((g * h : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
@@ -241,7 +226,7 @@ theorem exists_semilinear_of_aut {f : ℕ} (hf : 2 ≤ f) (hF : Fintype.card F =
         rw [Subgroup.coe_pow, Subgroup.coe_one, ← e, ← map_pow, pow_two, rootE0_mul_self hr,
           map_one] }
   have hirr : ρ.IsIrreducible := by
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+    rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
     refine ⟨inferInstance, fun M hM => ?_⟩
     rcases eq_bot_or_eq_top M.toAddSubgroup (fun g v hv => by
       obtain ⟨g', rfl⟩ := α.surjective g

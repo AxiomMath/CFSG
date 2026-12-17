@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S13a
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront13
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate3119
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ShapeDisjoint
@@ -74,8 +73,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21c
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront07
 public import CFSG.LocalAnalysis.UniquenessCase.UCKPAutQuot
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C31Steps
@@ -98,7 +95,6 @@ public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.EmptyFaithful.T1531InspStmt
 public import CFSG.Quasithin.H13.J4Classes
 public import CFSG.Quasithin.H13.J4Core
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.CertTwoLocalPair
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Hyp
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86UnivStab
@@ -156,6 +152,10 @@ import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 import CFSG.RankThree.PartOne.S11d.LieFieldTransfer
 import CFSG.RankThree.PartOne.S11d.ThreeCompEasy
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+public import Certificates.Certificate7014
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -190,7 +190,7 @@ theorem uc22s13xc_center_eq_bot_of_isU3_quot
         ((CFSG.LieType.Steinberg.CentralExt.griessHopfMultiplierCongr e₀).trans eM).toEquiv,
       Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
   have hgcd : Nat.gcd 3 (2 ^ n + 1) = 1 :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 (uc22p2121d_not_three_dvd_two_pow_add_one hn)
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 (not_three_dvd_two_pow_add_one_of_even hn)
   have hdvd := CFSG.ClassicalInvolution.Q3.TL4.E3S3M.natCard_center_dvd hX'
     (MulEquiv.refl (X ⧸ Subgroup.center X))
   rw [hcard, hgcd] at hdvd
@@ -300,9 +300,9 @@ theorem uc22s13xc_not_isL2_of_psl_two_odd {X : Type} [Group X] {p f n : ℕ} (hp
   have hB : Nat.card X = ordA 1 (2 ^ n) := by
     simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using hL.card_eq_lieOrd (by norm_num)
   have hP : 2 * ordA 1 (p ^ f) = p ^ f * ((p ^ f) ^ 2 - 1) :=
-    UC6.N588.two_mul_ordA_one (hp.odd_of_ne_two hp2).pow
+    ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two hp2).pow
   have hN : ordA 1 (2 ^ n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [UC6.N588.ordA_one_eq]
+    rw [ComponentClassification.GSThmB.Cov.ordA_one_formula]
     have hgcd : Nat.gcd 2 (2 ^ n - 1) = 1 :=
       Nat.coprime_two_left.mpr (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one hn1)
     rw [hgcd, Nat.div_one]
@@ -314,10 +314,10 @@ theorem uc22s13xc_not_isSz_of_psl_two_odd {X : Type} [Group X] {p f n : ℕ} (hp
   have hA : Nat.card X = ordA 1 (p ^ f) := by
     simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using h.card_eq_lieOrd (by norm_num)
   have hP : 2 * ordA 1 (p ^ f) = p ^ f * ((p ^ f) ^ 2 - 1) :=
-    UC6.N588.two_mul_ordA_one (hp.odd_of_ne_two hp2).pow
+    ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two hp2).pow
   have h3 : 3 ∣ 2 * Nat.card X := by
     rw [hA, hP]
-    exact CFSG.GH74.GLS.TwoThin.three_dvd_mul_sq_sub_one _
+    exact CFSG.three_dvd_mul_sq_sub_one _
   exact CFSG.LocalAnalysis.EvenBN.GMSK.not_three_dvd_card_of_lieModel_twistedB2 hSz
     ((by norm_num : Nat.Coprime 3 2).dvd_of_dvd_mul_left h3)
 
@@ -360,7 +360,7 @@ theorem uc22s13xc_notAmong_of_isPowTwo
         calc 2 = 2 ^ 1 := by norm_num
           _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
       exact absurd hU (uc22s13xc_not_isU3_of_psl_two_odd hp hp2 h5 hm hk2)
-    · have hpow : p ^ f = q ^ 1 := CFSG.GH74.GLS.EvenSelP.pow_eq_of_lieModel hp hp2 hq hq2 hm hodd
+    · have hpow : p ^ f = q ^ 1 := ComponentClassification.GSThmB.Catalog7Std.Om8.pow_eq_of_lieModel_psl_two hp hp2 hq hq2 hm hodd
       rw [pow_one] at hpow
       exact Or.inr ⟨q, hq, hpow ▸ h5, hodd⟩
     · exact Or.inl hJ

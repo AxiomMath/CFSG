@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightSwapPlus
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourMain
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapGen
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,7 +38,7 @@ theorem plusFourSwapTriple_of_levi (hlevi : PlusFourLeviInput) (hq : 4 ≤ Nat.c
     {o k l : Fin 4} (hok : o ≠ k) (hol : o ≠ l) (hkl : k ≠ l) : ∃ x, x ≠ 1 ∧
       x ∈ plusOverlap (K := K) o k ∧ x ∈ plusOverlap (K := K) o l ∧
         x ∈ plusOverlap (K := K) k l := by
-  obtain ⟨j, hjo, hjk, hjl⟩ := exists_ne_ne_ne_fin (by norm_num) o k l
+  obtain ⟨j, hjo, hjk, hjl⟩ := exists_ne_three (by norm_num) o k l
   have hne : pairTorus (K := K) j ≠ ⊥ :=
     ne_bot_of_one_lt_card (by rw [card_pairTorus]; omega)
   obtain ⟨⟨x, hx⟩, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
@@ -92,9 +96,9 @@ theorem false_of_swapRow_omega_plus_four (hset : SeitzSetting G L) {f : ℕ}
           FlipOn (Ψ a) (Ψ b) (perfectCore (modelToG e (pairPerp (K := K) a) ⊓
             centralizer (modelToG e (pairTorus (K := K) b) : Set G))))
     (hP : SwapPairExclusion (matrixProjectiveDerived (coordinateQuadPlus 4 K))) : False := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   set X : Fin 4 → Subgroup G := fun k => modelToG e (pairTorus (K := K) k) with hXdef
   set D : Fin 4 → Subgroup G := fun k => modelToG e (pairPerp (K := K) k) with hDdef
   have hdata : ∀ k : Fin 4, X k ≤ L ∧ t ∈ centralizer (X k : Set G) ∧
@@ -119,7 +123,7 @@ theorem false_of_swapRow_omega_plus_four (hset : SeitzSetting G L) {f : ℕ}
     (fun k => (hdata k).1) (fun k => (hdata k).2.2.1) (fun k => (hdata k).2.2.2.1)
     (fun k => (hdata k).2.2.2.2) hgenL
     (fun a b hab => UnitaryPilot.modelToG_mono e (pairTorus_le_pairPerp hab))
-    (hdich Ψ hinj hrange) (exists_ne_ne_fin (by norm_num))
+    (hdich Ψ hinj hrange) (exists_ne_ne (by norm_num))
     (fun a b c hab hac hbc => by
       rw [hO', hO', ← UnitaryPilot.modelToG_sup]
       exact UnitaryPilot.modelToG_mono e (hgen.le_sup a b c hab hac hbc))

@@ -226,7 +226,7 @@ theorem mem_M_of_commutator_mem_inf (c : Ctx147 D L n r p A X B R)
     exact Subgroup.mem_map.mpr ⟨⟨y, hRiKle hy⟩, hRQ hyK, rfl⟩
   have hY₀Sylow : CFSG.ABGLocalTools.IsSylowOf 7 Y₀ K := ⟨Q, rfl⟩
   have hFr : U ⊔ Ri ≤ K ⊔ Subgroup.normalizer (Y₀ : Set G) :=
-    (uc22p22t_frattini_sup hKH hHK hY₀Sylow).trans
+    (AGL81C.frattini_le_sup_normalizer hKH hHK hY₀Sylow).trans
       (sup_le le_sup_left (le_trans inf_le_right le_sup_right))
   have hvN : v ∈ K ⊔ Subgroup.normalizer (Y₀ : Set G) := hFr (Subgroup.mem_sup_left hvU)
   refine (show K ⊔ Subgroup.normalizer (Y₀ : Set G) ≤ D.M from sup_le ?_ ?_) hvN

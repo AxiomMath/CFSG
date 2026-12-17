@@ -79,3 +79,29 @@ theorem hs_not_comm :
   exact mul_ne_mul_of_orderOf_commutator hc (by norm_num) h'
 
 end CFSG.Sporadic.SmallOddCore
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd
+open Subgroup
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.NativeSporadic
+
+public theorem card_mulAut_of_isSporadic_hs
+    {Y : Type} [Group Y] (h : IsSporadic Y .HS) :
+    Nat.card (MulAut Y) = 88704000 := by
+  obtain ⟨e₀⟩ := h
+  have e : Y ≃* NativeSporadic.HS := e₀
+  obtain ⟨-, -, -, -, hcard⟩ := CFSG.Sporadic.SmallOddCore.hs_full_automorphism_model
+  have eP : Y ≃* CFSG.Sporadic.Schreier.hsP := e.trans CFSG.Sporadic.Schreier.hsPermEquiv
+  rw [Nat.card_congr (MulAut.congr eP).toEquiv, hcard]
+
+end CFSG.EvenSporadicStandard.HSStd
+
+namespace CFSG.QuasithinUnique.Id2519.SporHS
+open CFSG.Blueprint
+open CFSG.Sporadic.SmallOddCore
+open scoped commutatorElement
+
+end CFSG.QuasithinUnique.Id2519.SporHS

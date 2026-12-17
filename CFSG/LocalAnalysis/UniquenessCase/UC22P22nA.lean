@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,46 +58,11 @@ theorem uc22p22na_twoReduced_iSup_conj {M T Z : Subgroup G}
     exact (Subgroup.mem_centralizer_iff.1 (hZ hz) x hx.1).symm
   · exact fun x hx => Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hZV) hx.2
 
-omit [Finite G] in
-theorem uc22p22na_le_sylow_of_normal {M T V : Subgroup G}
-    (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) (hVM : V ≤ M) (hMV : M ≤ normalizer (V : Set G))
-    (hV : IsPGroup 2 V) : V ≤ T := by
-  obtain ⟨Q, hQ⟩ := hT.exists_sylow_eq_subgroupOf
-  have : (V.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hVM).2 hMV
-  have hV' : IsPGroup 2 (V.subgroupOf M) := hV.comap_subtype
-  intro v hv
-  have h : (⟨v, hVM hv⟩ : M) ∈ (Q : Subgroup M) := hV'.le_sylow_of_normal Q hv
-  rwa [hQ] at h
-
-theorem uc22p22na_le_T_of_inCalV (D : Data G) {V : Subgroup G} (hV : InCalV D.M V) : V ≤ D.T :=
-  uc22p22na_le_sylow_of_normal D.sylowM hV.2.1 hV.2.2.1
-    fun g => ⟨1, Subtype.ext (by simpa using hV.2.2.2.2 (g : G) g.2)⟩
-
-theorem uc22p22na_inf_center_ne_bot {T V : Subgroup G} (hT : IsPGroup 2 T) (hVT : V ≤ T)
-    (hTV : T ≤ normalizer (V : Set G)) (hV : V ≠ ⊥) :
-    V ⊓ (T ⊓ centralizer (T : Set G)) ≠ ⊥ := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (V.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hTV
-  have hne : V.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hV
-    rw [← Subgroup.map_subgroupOf_eq_of_le hVT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ centralizer (T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ V ⊓ (T ⊓ centralizer (T : Set G)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 theorem uc22p22na_twoReduced_of_irr (D : Data G) {V : Subgroup G} (hV : InCalV D.M V)
     (hirr : IrrOn D.M V) : TwoReduced D.M V := by
   have hMV : D.M ≤ normalizer (V : Set G) := hV.2.2.1
   obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1
-    (uc22p22na_inf_center_ne_bot D.sylowM.isPGroup (uc22p22na_le_T_of_inCalV D hV)
+    (inf_center_ne_bot' D.sylowM.isPGroup (uc22p22na_le_T_of_inCalV D hV)
       (D.sylowM.le.trans hMV) hV.1)
   have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
   intro K hKM hMK _ ⟨n, hn⟩

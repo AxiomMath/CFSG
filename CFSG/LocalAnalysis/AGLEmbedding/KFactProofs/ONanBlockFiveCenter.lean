@@ -1,15 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIICenter
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.AGLEmbedding.BlockCyc
 
 open CFSG.Blueprint.Multiplier (generic exceptional genericOrders exceptionalOrders)
-
-theorem card_multiplicative_zmod (n : ℕ) : Nat.card (Multiplicative (ZMod n)) = n := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
 
 theorem not_five_dvd_card_center_of_alt_five {A : Type} [Group A]
     [Finite A] [Group.IsPerfect A] (e : A ⧸ Subgroup.center A ≃* alternatingGroup (Fin 5)) :

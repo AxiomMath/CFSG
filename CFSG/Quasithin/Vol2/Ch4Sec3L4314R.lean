@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L43Steps
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4312Lev
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -364,13 +365,13 @@ theorem mem_pCoreOf_of_centralizes {k : G} (hkK : k ∈ K)
   have h2 : (⟨k, hkK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := by
     rw [← s.modO2.2]
     exact h1
-  exact (mem_pCoreOf_iff' _).mpr h2
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
 
 theorem pCoreOf_K_le_P₀ : pCoreOf 2 K ≤ ((radE0 F).comap α).map K.subtype := by
   intro x hx
   have hxK : x ∈ K := pCoreOf_le 2 K hx
   refine mem_P₀.mpr ⟨hxK, ?_⟩
-  have h1 : (⟨x, hxK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := (mem_pCoreOf_iff' ⟨x, hxK⟩).mp hx
+  have h1 : (⟨x, hxK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨x, hxK⟩).mp hx
   rw [← s.modO2.2] at h1
   rw [MonoidHom.mem_ker.mp h1]
   exact (radE0 F).one_mem
@@ -504,7 +505,7 @@ theorem H_le_normalizer_U (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : L
   have hgQ : g ∈ Subgroup.normalizer ((q4311 I K : Subgroup G) : Set G) := by
     rw [← s.pCoreOf_K_eq h135 hR hC h37 h38 h39]
     exact normalizer_le_normalizer_pCoreOf 2 K hgK
-  exact mem_normalizer_inf hgQ (A4.mem_normalizer_centralizer hgQ)
+  exact mem_normalizer_inf hgQ (RankThree.GF2n.mem_normalizer_centralizer hgQ)
 
 theorem sup_inf_centralizer_U_le (h135 : AsC135Three) (hR : L2RankOneSylowFact)
     (hC : LemmaC53C56Six) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) :
@@ -524,7 +525,7 @@ theorem sup_inf_centralizer_U_le (h135 : AsC135Three) (hR : L2RankOneSylowFact)
       obtain ⟨k, hk, x, hx, h⟩ := h1
       exact ⟨k, hk, x, hx, h⟩
     obtain ⟨b, hb⟩ := hS2 ⟨x, hx⟩
-    obtain ⟨k', hk', hpow⟩ := exists_pow_eq_mul_of_mem_normalizer (hSK hx) hk (2 ^ b)
+    obtain ⟨k', hk', hpow⟩ := pow_mul_mem_coset (hSK hx) hk (2 ^ b)
     have hxb : x ^ (2 ^ b) = 1 := by
       have h1 := congrArg Subtype.val hb
       simpa using h1
@@ -544,7 +545,7 @@ theorem sup_inf_centralizer_U_le (h135 : AsC135Three) (hR : L2RankOneSylowFact)
   have hUN : K ⊔ S ≤ Subgroup.normalizer ((u4311 I K : Subgroup G) : Set G) :=
     hKSH.trans (s.H_le_normalizer_U h135 hR hC h37 h38 h39)
   have hXN : K ⊔ S ≤ Subgroup.normalizer (X : Set G) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (A4.mem_normalizer_centralizer (hUN hg))
+    mem_normalizer_inf (Subgroup.le_normalizer hg) (RankThree.GF2n.mem_normalizer_centralizer (hUN hg))
   have hle := le_pCoreOf_of_le_normalizer 2 inf_le_left hXN hX2
   rwa [s.pCoreOf_sup_eq h135 hR hC h37 h38 h39] at hle
 
@@ -557,7 +558,7 @@ theorem mem_q4311_of_isPGroup (h135 : AsC135Three) (hR : L2RankOneSylowFact)
     obtain ⟨a, ha⟩ := hc2
     obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one ha)
     exact IsPGroup.of_card (by rw [Nat.card_zpowers, hb])
-  obtain ⟨S', hS', hcS'⟩ := exists_isSylowTwoOf_ge (Subgroup.zpowers_le.mpr hcH) hz2
+  obtain ⟨S', hS', hcS'⟩ := Loc442Q.exists_sylowTwo_ge (Subgroup.zpowers_le.mpr hcH) hz2
   obtain ⟨h, hh, rfl⟩ := (s.sk.base.isSylowTwoOf_S_H hR hC h37 h38 h39).exists_conj hS'
   obtain ⟨x, hx, hxc⟩ := hcS' (Subgroup.mem_zpowers c)
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hxc
@@ -588,7 +589,7 @@ theorem le_normalizer_P₀ :
     (⟨s.K₂_le_K hk, s.K₂_le_centralizer hk⟩ : k ∈ K ⊓ Subgroup.centralizer (ZS : Set G)))
     fun x hx => ?_
   exact mem_normalizer_inf (s.sk.S_le_normalizer hx)
-    (A4.mem_normalizer_centralizer (s.T_le_normalizer_ZS hx.1))
+    (RankThree.GF2n.mem_normalizer_centralizer (s.T_le_normalizer_ZS hx.1))
 
 theorem P₀_le_sup (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37ForSQTK)
     (h38 : A38ForSQTK) (h39 : A39ForSQTK) :
@@ -599,7 +600,7 @@ theorem P₀_le_sup (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 : A37Fo
   have hq : (⟨k, s.K₂_le_K hk⟩ : ↥K)⁻¹ * ⟨x, hxK⟩ ∈ CFSG.pCore 2 ↥K := by
     rw [← s.modO2.2, MonoidHom.mem_ker, map_mul, map_inv, hkα, inv_mul_cancel]
   have hqS : k⁻¹ * x ∈ T ⊓ H :=
-    s.sk.pCoreOf_K_le_S hR hC h37 h38 h39 ((mem_pCoreOf_iff' _).mpr hq)
+    s.sk.pCoreOf_K_le_S hR hC h37 h38 h39 ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hq)
   have e : x = k * (k⁻¹ * x) := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hqS)
@@ -616,7 +617,7 @@ theorem pCoreOf_K₂_le_P₀ : pCoreOf 2 K₂ ≤ ((radE0 F).comap α).map K.sub
   have hxK₂ : x ∈ K₂ := pCoreOf_le 2 K₂ hx
   have h1 : (⟨x, hxK₂⟩ : ↥K₂) ∈ s.levi.ker := by
     rw [s.ker_levi]
-    exact (mem_pCoreOf_iff' _).mp hx
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp hx
   refine mem_P₀.mpr ⟨s.K₂_le_K hxK₂, ?_⟩
   rw [← s.coe_αK₂ ⟨x, hxK₂⟩, ← slE_stE0Equiv]
   exact ⟨_, ⟨_, h1, rfl⟩, rfl⟩

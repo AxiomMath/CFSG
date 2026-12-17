@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KF.RankGL
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Outer
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Exclusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -74,7 +75,7 @@ theorem card_le_eight_L3 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {W : Type} [Co
     obtain ⟨n, rfl⟩ := hKprime k
     simp
   have hperfSL : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   obtain ⟨D⟩ := exists_coverData3 hp hp2 hperf hodd hKp e
   have hkerodd : Odd (Nat.card D.φ.ker) :=
     odd_card_of_pow_three fun g => Subtype.ext (by simpa using center_cube (D.ker_central g.1 g.2))
@@ -160,7 +161,7 @@ theorem card_le_eight_U3 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {W : Type} [Co
     have hcT : Nat.card (T.subgroupOf Lb) ≤ 4 := by
       refine card_le_of_lifts φ hkerc hkerodd 4
         (fun T' hT' => card_le_four_of_det_one h2 (H := StatedSU 3 (p ^ 1) K)
-          (fun x hx => CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU hx) T' hT')
+          (fun x hx => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hx) T' hT')
         (T.subgroupOf Lb) (fun x _ => MonoidHom.mem_range.2 (hφs x)) (fun x hx => ?_)
         (fun x hx y hy => ?_)
       · exact Subtype.ext (hB2' _ (hTB hx))
@@ -264,11 +265,6 @@ theorem thirteen_dvd_card_psl_three_three {K : Type} [Field K] [Finite K] (hK : 
   rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by norm_num), hK]
   decide
 
-theorem orderOf_two_zmod_13 : orderOf (2 : ZMod 13) = 12 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 variable [Finite V]
 
 omit [Finite V] in
@@ -304,7 +300,7 @@ theorem false_of_oddL3 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Γ A L : Subgro
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hX
   obtain ⟨hAN, hAel, hAcard, hirr⟩ := exists_mulaut_data
     (fun γ hγ l hl => h.H_normal γ hγ l hl) h.A_le h.A_elem h.A_card h.H_irr
-  have hW : ∀ w : Multiplicative V, w * w = 1 := mul_self_eq_one_multiplicative
+  have hW : ∀ w : Multiplicative V, w * w = 1 := H13.NQBlock.multiplicative_mul_self
   have hq := isQuasisimple_toMulSub h.L_comp.2.2
   have : Nontrivial (Multiplicative V) := hirr.1
   have hmod : StatedClassicalModel (CQ (toMulSub L)) .PSL 3 p 1 := model_PSL_toMulSub hmod0
@@ -322,7 +318,7 @@ theorem false_of_oddL3 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Γ A L : Subgro
       thirteen_dvd_card_psl_three_three hKp
     have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
     have h1 := orderOf_two_le_finrank_of_dvd_card_quotient e (p := 13) (by norm_num) h13
-    rw [orderOf_two_zmod_13] at h1
+    rw [orderOf_two_zmod_thirteen] at h1
     omega
   · have hp5 : 5 ≤ p := by
       have := hp.two_le
@@ -349,7 +345,7 @@ theorem oddU3_reduce {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Γ A L : Subgroup
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hX
   obtain ⟨hAN, hAel, hAcard, hirr⟩ := exists_mulaut_data
     (fun γ hγ l hl => h.H_normal γ hγ l hl) h.A_le h.A_elem h.A_card h.H_irr
-  have hW : ∀ w : Multiplicative V, w * w = 1 := mul_self_eq_one_multiplicative
+  have hW : ∀ w : Multiplicative V, w * w = 1 := H13.NQBlock.multiplicative_mul_self
   have hq := isQuasisimple_toMulSub h.L_comp.2.2
   have : Nontrivial (Multiplicative V) := hirr.1
   have hmod : StatedClassicalModel (CQ (toMulSub L)) .PSU 3 p 1 := model_PSU_toMulSub hmod0

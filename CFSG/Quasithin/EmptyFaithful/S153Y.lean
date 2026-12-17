@@ -64,7 +64,7 @@ theorem exists_central_mem_autOn_Rc (h113 : StageLemma14113) (h : Hyp153 G T Mc 
     h.hyp14117.le_inf.trans (le_normalizer_pCoreOf 2 (Mc ⊓ M))
   have hnorm : autOn T (VZ T M) ≤
       Subgroup.normalizer (autOn (pCoreOf 2 (Mc ⊓ M)) (VZ T M) : Set (MulAut (VZ T M))) :=
-    autOn_le_normalizer_autOn hTMV (hRM.trans h.le_normalizer) hTn
+    Setup.Lift.autOn_le_normalizer_autOn hTMV (hRM.trans h.le_normalizer) hTn
   obtain ⟨z, hzR, hz1, hzc⟩ := exists_ne_one_mem_center_of_normalized hsyl.2.1 hRle hRne hnorm
   have hzr : z = r := (hrz z (hRle hzR) hzc).resolve_left hz1
   exact ⟨r, hrT, hr1, hzr ▸ hzR, hrinv⟩
@@ -263,7 +263,7 @@ theorem lemma_15_3_7_pCore (h113 : StageLemma14113) (h : Hyp153 G T Mc M) :
     have hKn : Y153 Mc M ⊔ T ≤ Subgroup.normalizer (K : Set G) := le_normalizer_pCoreOf 2 _
     have hnorm : autOn (Y153 Mc M ⊔ T) (VZ T M) ≤
         Subgroup.normalizer (autOn K (VZ T M) : Set (MulAut (VZ T M))) :=
-      autOn_le_normalizer_autOn (hYT.trans hMN) hKN hKn
+      Setup.Lift.autOn_le_normalizer_autOn (hYT.trans hMN) hKN hKn
     rw [h.autOn_Y153_sup_T h113] at hnorm
     have hbot : autI hV K = ⊥ :=
       hS.eq_bot_of_normal_isPGroup hsyl (autI_mono hV hKM) hnorm
@@ -273,7 +273,7 @@ theorem lemma_15_3_7_pCore (h113 : StageLemma14113) (h : Hyp153 G T Mc M) :
     have hCT : C ≤ T := inf_le_left
     have hTn : T ≤ Subgroup.normalizer (C : Set G) :=
       fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hg, B2F.le_normalizer_centralizer hMN (h.T_le hg)⟩
+        ⟨Subgroup.le_normalizer hg, B6.le_normalizer_centralizer hMN (h.T_le hg)⟩
     have hYn : Y153 Mc M ≤ Subgroup.normalizer (C : Set G) := by
       intro y hy
       rw [Subgroup.mem_normalizer_iff]

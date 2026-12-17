@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34SpRad
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -10,38 +12,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem bigDirect_conj_mem_sup {S T : Subgroup G} {r : G} (hS : ∀ s ∈ S, r * s * r⁻¹ ∈ S ⊔ T)
-    (hT : ∀ t ∈ T, r * t * r⁻¹ ∈ S ⊔ T) : ∀ x ∈ S ⊔ T, r * x * r⁻¹ ∈ S ⊔ T := by
-  intro x hx
-  have hle : S ⊔ T ≤ (S ⊔ T).comap (MulAut.conj r).toMonoidHom :=
-    sup_le (fun s hs => Subgroup.mem_comap.mpr (hS s hs))
-      (fun t ht => Subgroup.mem_comap.mpr (hT t ht))
-  exact hle hx
-
-theorem bigDirect_conj_mem_commutator {P M : Subgroup G}
-    (hM : M ≤ Subgroup.normalizer (P : Set G)) :
-    ∀ m ∈ M, ∀ z ∈ ⁅P, P⁆, m * z * m⁻¹ ∈ ⁅P, P⁆ := by
-  intro m hm
-  have hle : ⁅P, P⁆ ≤ (⁅P, P⁆ : Subgroup G).comap (MulAut.conj m).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro x hx y hy
-    rw [Subgroup.mem_comap]
-    show m * ⁅x, y⁆ * m⁻¹ ∈ ⁅P, P⁆
-    have hx' : m * x * m⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp (hM hm) x).mp hx
-    have hy' : m * y * m⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp (hM hm) y).mp hy
-    have e : m * ⁅x, y⁆ * m⁻¹ = ⁅m * x * m⁻¹, m * y * m⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator hx' hy'
-  intro z hz
-  exact hle hz
-
-theorem bigDirect_P_le_M [Finite G] {M V Q P H : Subgroup G} (hc : MinCex M V Q P H) : P ≤ M := by
-  refine hc.P_le_Q.trans ?_
-  rw [hc.hQ]
-  exact (inSubgroup_pCore_two M).2.1
 
 theorem bigDirect_conj_invariant {Q P F R A : Subgroup G} {e : G}
     (hRQ : ∀ r ∈ R, ∃ r' ∈ R, ∃ k ∈ Q, e⁻¹ * r * e = r' * k)
@@ -86,14 +56,14 @@ theorem bigDirect_inf_sup_le [Finite G] {M V Q P H : Subgroup G} (hc : MinCex M 
     intro r hr y hy
     obtain ⟨hy1, hy2⟩ := Subgroup.mem_inf.mp hy
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-    · exact bigDirect_conj_mem_sup (fun s hs => Subgroup.mem_sup_left (hRF r hr s hs))
+    · exact conj_mem_sup_of (fun s hs => Subgroup.mem_sup_left (hRF r hr s hs))
         (fun t ht => by rw [hRV r hr t ht]; exact Subgroup.mem_sup_right ht) y hy1
-    · exact bigDirect_conj_mem_sup (fun s hs => Subgroup.mem_sup_left (hRFe r hr s hs))
+    · exact conj_mem_sup_of (fun s hs => Subgroup.mem_sup_left (hRFe r hr s hs))
         (fun t ht => by rw [hRV r hr t ht]; exact Subgroup.mem_sup_right ht) y hy2
   intro x hx
   by_contra hxV
   obtain ⟨hxU, hxU'⟩ := Subgroup.mem_inf.mp hx
-  obtain ⟨f, hf, v, hv, rfl⟩ := exists_mul_of_mem_sup hcomm hxU
+  obtain ⟨f, hf, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hxU
   have hfS : f ∈ S₁ := by
     have := S₁.mul_mem hx (S₁.inv_mem (hVS hv))
     simpa using this
@@ -115,7 +85,7 @@ theorem bigDirect_inf_sup_le [Finite G] {M V Q P H : Subgroup G} (hc : MinCex M 
     have : Fe ⊔ V = conjSubgroup e (F ⊔ V) := by
       rw [conjSubgroup_sup_eq_sup, hV]
     rw [this]
-    exact card_conjSubgroup e _
+    exact Stroth80.natCard_conjSubgroup e _
   have heq : F ⊔ V = Fe ⊔ V := Subgroup.eq_of_le_of_card_ge hUU' hcard.le
   exact hnle (le_sup_left.trans heq.ge)
 

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.TwD5ReflMat
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5ReflCheck
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Transfer
 public import CFSG.LocalAnalysis.StandardType.FS81.N7MainRecOut
+import Certificates.Kernel.TwD5ReflK.All
 
 public section
 
@@ -100,7 +101,7 @@ theorem glHom_ggAutomizer_eq_oE6_one {G : Type} [Group G]
     rw [hcard]
     norm_num
   obtain ⟨ε, hε, hX⟩ :=
-    t5MatMain_of_refl t5ReflAll_holds ((ggAutomizer ⊤ B.span).map B.glHom) hS hgt
+    t5MatMain_of_refl KD.TwD5RAll.t5ReflAll_of_checks ((ggAutomizer ⊤ B.span).map B.glHom) hS hgt
   have hε1 : ε = 1 := by
     let v : Coords (5 + 1) := fun _ => 1
     have hv : v ≠ 0 := by

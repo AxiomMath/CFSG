@@ -4,7 +4,7 @@ public import CFSG.RankThree.Co2.Classes
 public import CFSG.RankThree.Co2.CrConj
 public import CFSG.Certificates.Kernel.Co2Syl.Words
 public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import CFSG.RankThree.Co2.ClassesCert
+public import CFSG.RankThree.Co2.ClassFacts
 
 public noncomputable section
 

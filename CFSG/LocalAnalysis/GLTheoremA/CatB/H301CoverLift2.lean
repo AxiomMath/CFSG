@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301CoverLift1
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Lift6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -47,7 +49,7 @@ theorem nonempty_sporCfgCore_cover {p : ℕ} {row : Row} (hcov : I301ARowCover r
   have hRt2 : IsPGroup 2 Rt := cfg.hR.1.1
   obtain ⟨Rl, hRl2, hRlmap, hRlinj⟩ := CatB.exists_pSubgroup_lift Nat.prime_two π hk2 hRt2
     (by rw [MonoidHom.range_eq_top.2 hπ]; exact le_top)
-  have hBt : IsPGroup p Bt := isPGroup_of_isElemAbelian cfg.hB.1
+  have hBt : IsPGroup p Bt := RankThreeTheoremC.isPGroup_of_openIsElemAbelian cfg.hB.1
   have hBtN : Bt ≤ Subgroup.normalizer ((Rl.map π : Subgroup (PQuot p L)) : Set (PQuot p L)) := by
     rw [hRlmap]
     exact cfg.hBN
@@ -66,7 +68,7 @@ theorem nonempty_sporCfgCore_cover {p : ℕ} {row : Row} (hcov : I301ARowCover r
   have hLx : L ≤ cx x := hL.1
   have hRimg : lImg p L R = Rt := by rw [lImg_map_subtype]; exact hRlmap
   have hBimg : lImg p L B₁ = Bt := by rw [lImg_map_subtype]; exact hWlmap
-  have hRsub : R.subgroupOf L = Rl := subgroupOf_map_subtype' Rl
+  have hRsub : R.subgroupOf L = Rl := EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq Rl
   obtain ⟨hB₁e, hB₁c⟩ := CatB.map_subtype_isElemAbelian_card π hWlmap hWlinj cfg.hB.1
   have hB₁card : Nat.card B₁ = p ^ (row.rank - 1) := hB₁c.trans cfg.hB.2
   let eR : R ≃* Rt := (Rl.equivMapOfInjective L.subtype L.subtype_injective).symm.trans
@@ -110,7 +112,7 @@ theorem nonempty_sporCfgCore_cover {p : ℕ} {row : Row} (hcov : I301ARowCover r
     Subgroup.mem_centralizer_iff.2 fun b hb => Subgroup.mem_centralizer_singleton_iff.1 (hB₁x hb)
   set Bs : Subgroup G := Subgroup.zpowers x ⊔ B₁ with hBsdef
   have hBse : IsElemAbelian p Bs :=
-    S8.L89.isElemAbelian_sup (isElemAbelian_zpowers' hxp) hB₁e (Subgroup.zpowers_le.2 hxC)
+    S8.L89.isElemAbelian_sup (idiag_elemAbelian_zpowers hxp) hB₁e (Subgroup.zpowers_le.2 hxC)
   have hrank4 := S8.L89.four_le_rank row
   have hBscard : Nat.card Bs = p ^ row.rank := by
     rw [card_zpowers_sup hp hx hxB hB₁x, hB₁card, ← pow_succ']
@@ -142,14 +144,14 @@ theorem nonempty_sporCfgCore_cover {p : ℕ} {row : Row} (hcov : I301ARowCover r
     rw [card_zpowers_sup hp hx hxd (Subgroup.zpowers_le.2 hdx), Nat.card_zpowers,
       orderOf_eq_prime hdp hd1, sq]
   have hDBs : D ≤ Bs := sup_le le_sup_left (le_sup_of_le_right (Subgroup.zpowers_le.2 hdB))
-  have hDe : IsElemAbelian p D := isElemAbelian_mono hBse hDBs
+  have hDe : IsElemAbelian p D := MovingAround.l1110_isElemAbelian_of_le hBse hDBs
   have hxD : x ∈ D := Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
   have hCD : Subgroup.centralizer (D : Set G) = cx x ⊓ cx d := centralizer_zpowers_sup x d
   have hLD : L ⊓ Subgroup.centralizer (D : Set G) = L ⊓ cx d := by
     rw [hCD, ← inf_assoc, inf_eq_left.2 hLx]
   have hdlp : dl ^ p = 1 := Subtype.ext (by simpa using hdp)
-  have hdlpg : IsPGroup p (Subgroup.zpowers dl) := isPGroup_zpowers_of_pow_eq_one hdlp
-  have hdpg : IsPGroup p (Subgroup.zpowers d) := isPGroup_zpowers_of_pow_eq_one hdp
+  have hdlpg : IsPGroup p (Subgroup.zpowers dl) := ggIsPGroup_zpowers hdlp
+  have hdpg : IsPGroup p (Subgroup.zpowers d) := ggIsPGroup_zpowers hdp
   have hdlN : dl ∈ Subgroup.normalizer (Rl : Set ↥L) := hWlN hdlW
   set Cl : Subgroup ↥L := Subgroup.centralizer ({dl} : Set ↥L) with hCldef
   set Il : Subgroup ↥L := GLAPLayer p Cl with hIldef
@@ -297,7 +299,7 @@ theorem nonempty_sporCfgCore_cover {p : ℕ} {row : Row} (hcov : I301ARowCover r
         exact glaPLayer_le_self' _ |>.trans inf_le_right
       refine hKBcfgN.trans ?_
       have hn : (P.subgroupOf (cfgN x R)).Normal := by
-        rw [hPdef, pCoreOf, subgroupOf_map_subtype']
+        rw [hPdef, pCoreOf, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
         exact CFSG.pCore_normal
       exact (Subgroup.normal_subgroupOf_iff_le_normalizer hPN).1 hn
     exact (hMax.2.2.2 P (hPN.trans inf_le_left) hP2 hKBP hRP).symm
@@ -342,7 +344,7 @@ theorem nonempty_sporCfgCore_cover {p : ℕ} {row : Row} (hcov : I301ARowCover r
     obtain ⟨zl, hzZ, hZ0eq, hz2⟩ := exists_eq_zpowers_of_card_two hZ0lcard
     have hzR : zl ∈ Rl := hzZ.1.1
     have hzC : zl ∈ Cl := hzZ.1.2
-    have hz2g : IsPGroup 2 (Subgroup.zpowers zl) := isPGroup_zpowers_of_pow_eq_one hz2
+    have hz2g : IsPGroup 2 (Subgroup.zpowers zl) := ggIsPGroup_zpowers hz2
     have hWsub : (L ⊓ (Subgroup.centralizer (D : Set G) ⊓
         Subgroup.centralizer (centerOf (cfgR0 R D) : Set G))).subgroupOf L =
         Cl ⊓ Subgroup.centralizer ({zl} : Set ↥L) := by
@@ -376,7 +378,7 @@ theorem nonempty_sporCfgCore_cover {p : ℕ} {row : Row} (hcov : I301ARowCover r
       exact hKimg
     have hzKl : zl ∈ Subgroup.normalizer (Kl : Set ↥L) := by
       refine HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer ?_
-      exact S10.mem_normalizer_inf_of
+      exact mem_normalizer_inf_of
         (HardMathSupport.Solomon.UniquenessMaximal.Sec7.le_normalizer_glaPLayer p Cl hzC)
         (Subgroup.le_normalizer (Subgroup.le_normalizer hzR))
     have hKlN : Kl ≤ Subgroup.normalizer (Rl : Set ↥L) :=

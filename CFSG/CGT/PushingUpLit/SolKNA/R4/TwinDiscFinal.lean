@@ -40,7 +40,7 @@ theorem settingR_nonTwin (s : SettingR r n R S t₀ K K' z u J t W) {J'' : Subgr
   have hΩ := s.core.hyp
   refine ⟨s.core, s.disc, ⟨{ hf with hJ := hJ'', ht := hz'', htu := ?_ }, s.data.hW, s.data.hzW,
     hz''W⟩, s.huW⟩
-  exact wSet_comm hΩ s.data.hW z'' hz''W u s.huW
+  exact Q3CL.Thompson.commutes_of_mem_WSet hΩ s.data.hW z'' hz''W u s.huW
 
 theorem settingR_twin (s : SettingR r n R S t₀ K K' z u J t W) {L L' R₁ R₂ : Subgroup Y}
     (hL : L ∈ twinSet (CoreAssembly.conjClass (tightCore R)) K)
@@ -58,8 +58,8 @@ theorem settingR_twin (s : SettingR r n R S t₀ K K' z u J t W) {L L' R₁ R₂
   have hJL : J ∈ omegaOfSet Ω (twinSet Ω L) := by rw [htwL]; exact hf.hJ
   have hxL : x ∈ L := hR₁.1 hx
   have hyL' : y ∈ L' := hR₂.1 hy
-  have hxx : x * x = z := T7A.sq_eq_of_orderOf_four hzL hxL hx4
-  have hyy : y * y = z := T7A.sq_eq_of_orderOf_four hzL' hyL' hy4
+  have hxx : x * x = z := Uniform.U4.mul_self_eq_of_orderOf_four hzL hxL hx4
+  have hyy : y * y = z := Uniform.U4.mul_self_eq_of_orderOf_four hzL' hyL' hy4
   have hcxy : x * y = y * x := hc x hx y hy
   have hxyxy : (x * y) * (x * y) = 1 := by
     calc (x * y) * (x * y) = x * (y * x) * y := by group
@@ -91,7 +91,7 @@ theorem settingR_twin (s : SettingR r n R S t₀ K K' z u J t W) {L L' R₁ R₂
       huz := huz
       hJ := hJL
       ht := hf.ht
-      htu := wSet_comm hΩ s.data.hW t s.data.htW (x * y) hxyW }
+      htu := Q3CL.Thompson.commutes_of_mem_WSet hΩ s.data.hW t s.data.htW (x * y) hxyW }
   exact ⟨s.core, s.disc, ⟨hfr, s.data.hW, s.data.hzW, s.data.htW⟩, hxyW⟩
 
 end Frames

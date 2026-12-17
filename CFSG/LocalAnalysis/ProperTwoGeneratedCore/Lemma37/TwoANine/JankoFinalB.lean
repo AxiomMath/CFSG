@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFinalBLines
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,8 +22,8 @@ theorem false_of_transvection (h : Hyp fr) (p12 : JankoProp12 fr) (hW : JankoFin
   obtain ⟨r, hrN, hrp, hrs, hrodd⟩ := exists_mem_normalizer_W_comm_p h hW hp
   have hZ : W ⊓ centralizer (W : Set G) = zpowers p ⊔ zpowers σ := by
     rw [center_W_eq h p12 hW, hp, hσ, sup_comm]
-  have hσZ : σ ∈ W ⊓ centralizer (W : Set G) := hZ ▸ mem_sup_right (mem_zpowers σ)
-  have hpZ : p ∈ W ⊓ centralizer (W : Set G) := hZ ▸ mem_sup_left (mem_zpowers p)
+  have hσZ : σ ∈ W ⊓ centralizer (W : Set G) := hZ ▸ Subgroup.mem_sup_right (mem_zpowers σ)
+  have hpZ : p ∈ W ⊓ centralizer (W : Set G) := hZ ▸ Subgroup.mem_sup_left (mem_zpowers p)
   have hpσ : p * σ = σ * p := mem_centralizer_iff.mp hσZ.2 p hpZ.1
   have hbot : zpowers p ⊓ zpowers σ = ⊥ := by
     rw [hσ, inf_comm, ← le_bot_iff, ← hW.E_inf_S, ← hp]
@@ -31,9 +32,9 @@ theorem false_of_transvection (h : Hyp fr) (p12 : JankoProp12 fr) (hW : JankoFin
     intro hrσ
     apply hrs
     have hrC : r ∈ centralizer (zpowers σ : Set G) := by
-      rw [centralizer_zpowers]
+      rw [centralizer_zpowers']
       exact mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp hrσ)
-    rw [hσ, centralizer_zpowers] at hrC
+    rw [hσ, centralizer_zpowers'] at hrC
     rw [mem_centralizer_singleton_iff.mp hrC, mul_inv_cancel_right]
   have hmem : r * σ * r⁻¹ ∈ zpowers p ⊔ zpowers σ := hZ ▸ conj_mem_center hrN hσZ
   obtain ⟨u, huN, hup, huσ⟩ : ∃ u ∈ normalizer (W : Set G),
@@ -59,7 +60,7 @@ theorem false_of_jankoFinalW (h : Hyp fr) (p12 : JankoProp12 fr) (hW : JankoFina
   obtain ⟨g₁, hg₁N, hg₁s, hg₁p, hg₁odd⟩ := exists_mem_normalizer_W_ne h hW hp hp3
   have hZ : W ⊓ centralizer (W : Set G) = zpowers s ⊔ zpowers p := by
     rw [center_W_eq h p12 hW, hp]
-  have hpZ : p ∈ W ⊓ centralizer (W : Set G) := hZ ▸ mem_sup_right (mem_zpowers p)
+  have hpZ : p ∈ W ⊓ centralizer (W : Set G) := hZ ▸ Subgroup.mem_sup_right (mem_zpowers p)
   have hsp : s * p = p * s := (mem_centralizer_iff.mp (s_mem_center h hW).2 p hpZ.1).symm
   have hbot : zpowers s ⊓ zpowers p = ⊥ := by
     rw [← le_bot_iff, ← hW.E_inf_S, ← hp]

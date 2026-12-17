@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSp
 public import CFSG.LieType.SeitzGeneration.SpFourScope
 public import CFSG.RankThree.PartTwo.Sec4.E27.FixStandard
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,7 +25,7 @@ section Main
 theorem fixPlaneGen_sp4_three {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 4 ≤ f)
     (hK : Nat.card K = 2 ^ f) : FixPlaneGen (StatedProj (StatedSp 2 K)) 3 := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : NeZero (2 : ℕ) := ⟨by norm_num⟩
   have hpodd : Odd 3 := by decide
@@ -94,7 +95,7 @@ theorem fixPlaneGen_sp4_three {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 4 
       apply hinjΦ
       rw [map_pow, map_one]
       exact hAa.2 _ hx
-    have hclos := closure_centralizers_spFour_three h3k (exists_ne_zero_one (by omega))
+    have hclos := closure_centralizers_spFour_three h3k (exists_ne_zero_ne_one_of_three_le_card (by omega))
       hcomm0 hexp0 hA0c
     intro x hx
     obtain ⟨g, rfl⟩ := hx

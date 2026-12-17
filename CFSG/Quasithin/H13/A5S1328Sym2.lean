@@ -25,7 +25,7 @@ theorem centralizer_le_of_isUniqueM {Y M : Subgroup G} (hM : IsUniqueM Y M) {x :
     rw [Nat.card_zpowers, pow_one]
     exact orderOf_eq_prime hx2 hx1
   have hloc : IsTwoLocal (Subgroup.normalizer (P : Set G)) := ⟨P, hP1, hP2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hCN : Subgroup.centralizer ({x} : Set G) ≤ Subgroup.normalizer (P : Set G) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, hP, MonoidHom.map_zpowers]

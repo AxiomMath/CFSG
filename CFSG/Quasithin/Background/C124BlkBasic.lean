@@ -115,13 +115,6 @@ theorem map_blkVal_commV {L : Subgroup G} (hL : L ≤ Subgroup.normalizer (V : S
 
 variable {L : Subgroup G}
 
-theorem blockU_le (L : Subgroup G) : blockU L ≤ L := by
-  rw [blockU, Subgroup.commutator_le]
-  intro g hg h hh
-  have hgL : g ∈ L := C1.blockQ_le L hg
-  rw [commutatorElement_def]
-  exact L.mul_mem (L.mul_mem (L.mul_mem hgL hh) (L.inv_mem hgL)) (L.inv_mem hh)
-
 theorem conj_mem_commutator (hL : L ≤ Subgroup.normalizer (V : Set G)) {ℓ a : G} (hℓ : ℓ ∈ L)
     (ha : a ∈ ⁅V, L⁆) : ℓ * a * ℓ⁻¹ ∈ ⁅V, L⁆ := by
   have h : V.map (MulAut.conj ℓ).toMonoidHom = V :=
@@ -143,7 +136,7 @@ variable {G : Type} [Group G] [Finite G] {V : Subgroup G} (hV : IsElemAbelian 2 
 theorem ker_starHom_eq_pCore (hL : L ≤ Subgroup.normalizer (V : Set G))
     (hker : pCoreOf 2 L = L ⊓ Subgroup.centralizer (V : Set G)) :
     (starHom hV L hL).ker = CFSG.pCore 2 ↥L := by
-  rw [ker_starHom, ← hker, pCoreOf_eq_map_pCore, Subgroup.subgroupOf,
+  rw [ker_starHom, ← hker, C2A3Orbits.pCoreOf_eq_map_pCore, Subgroup.subgroupOf,
     Subgroup.comap_map_eq_self_of_injective L.subtype_injective]
 
 end Ker

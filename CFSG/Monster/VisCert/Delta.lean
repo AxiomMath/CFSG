@@ -26,9 +26,6 @@ theorem natCard_cocode : Nat.card Cocode = 4096 := by
   rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, finrank_cocode]
   norm_num
 
-theorem add_self_cocode (δ : Cocode) : δ + δ = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem exists_pair_eq_one {a : C} (ha : a ≠ 0) : ∃ δ, pair a δ = 1 := by
   obtain ⟨δ, hδ⟩ : ∃ δ, pair a δ ≠ 0 := by
     by_contra h
@@ -49,7 +46,7 @@ theorem pair_shiftδ {a : C} (ha : a ≠ 0) : pair a (shiftδ a) = 1 := by
 @[expose] def shiftMap (p : C × Cocode) : C × Cocode := (p.1, p.2 + shiftδ p.1)
 
 theorem shiftMap_shiftMap (p : C × Cocode) : shiftMap (shiftMap p) = p := by
-  simp only [shiftMap, add_assoc, add_self_cocode, add_zero]
+  simp only [shiftMap, add_assoc, CFSG.Monster.Spin.add_self_cocode, add_zero]
 
 theorem shiftMap_injective : Function.Injective shiftMap := fun p q h => by
   rw [← shiftMap_shiftMap p, h, shiftMap_shiftMap]
@@ -211,3 +208,26 @@ theorem twoΩCls_mem_frameDelta : twoΩCls ∈ frameDelta := by
   exact (coordinate_frame_mod_two_fiber.2.2.1 ⟨u, hu.1⟩ h) hu.2
 
 end CFSG.Monster.VisCert
+
+end
+
+namespace CFSG.Monster.AxisCount.Baby
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.VisCert
+
+public theorem natCard_L2 : Nat.card L2 = 2 ^ 24 := by
+  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, finrank_L2]
+
+end CFSG.Monster.AxisCount.Baby
+
+namespace CFSG.Monster.Tri.Leech
+open CFSG.Monster
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.VisCert
+
+public theorem qL_eq_zero_of_mem_shortSet {x : L2} (hx : x ∈ shortSet) : qL x = 0 :=
+  shortSet_subset_singular hx
+
+end CFSG.Monster.Tri.Leech

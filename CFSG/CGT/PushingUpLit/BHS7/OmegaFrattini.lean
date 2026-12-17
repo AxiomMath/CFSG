@@ -96,7 +96,7 @@ theorem exists_baumG_mul (h : MinCex G T) {x : Γ} (hx : x ∈ G) :
   have hcG : c ∈ G := hBG hc
   rw [baum_conjSub] at hcb
   refine ⟨c, hc, c⁻¹ * x, ⟨G.mul_mem (G.inv_mem hcG) hx, ?_⟩, by group⟩
-  apply BHS.mem_normalizer_of_conjSub_eq
+  apply FourOneTools.mem_normalizer_of_conjSub_eq
   rw [A1b.conjSub_mul, hcb, ← A1b.conjSub_mul, inv_mul_cancel, A1b.conjSub_one]
 
 theorem baumG_le_sup (h : MinCex G T) :

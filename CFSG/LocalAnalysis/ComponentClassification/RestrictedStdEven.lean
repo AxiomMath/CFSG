@@ -11,14 +11,6 @@ namespace CFSG.ComponentClassification.RestrictedStd
 
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.GSThmB
 
-theorem statedClassicalModel_of_lieModel_PSL {X : Type} [Group X] {n p f : ℕ}
-    (h : LieModel X .PSL n p f) : StatedClassicalModel X .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
-theorem statedClassicalModel_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (ht : t ∈ classicalTags) (h : LieModel X t n p f) : StatedClassicalModel X t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h ht
-
 theorem exists_coordinateG_of_statedClassicalModel' {X : Type} [Group X] {ℓ e : ℕ}
     (h : StatedClassicalModel X .PSL 2 ℓ e) :
     ℓ.Prime ∧ 1 ≤ e ∧ 4 ≤ ℓ ^ e ∧ ∃ (K : Type) (_ : Field K) (_ : Finite K),
@@ -38,10 +30,10 @@ theorem exists_selector_source {A : Type} [Group A] {L : Subgroup A} (hs : Small
         Nonempty (L ⧸ center L ≃* alternatingGroup (Fin 7)) ∨
         StatedClassicalModel (L ⧸ center L) .PSL 3 2 2) := by
   rcases hs with ⟨p, f, hp, hp2, hf, -, hm, -⟩ | ⟨h7, -⟩ | h34
-  · exact ⟨p, f, hp, hp2, hf, Or.inl (statedClassicalModel_of_lieModel_PSL hm)⟩
+  · exact ⟨p, f, hp, hp2, hf, Or.inl (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm)⟩
   · exact ⟨3, 1, Nat.prime_three, by decide, le_rfl, Or.inr (Or.inl h7)⟩
   · exact ⟨3, 1, Nat.prime_three, by decide, le_rfl,
-      Or.inr (Or.inr (statedClassicalModel_of_lieModel_PSL h34))⟩
+      Or.inr (Or.inr (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h34))⟩
 
 variable {A : Type} [Group A] [Finite A] {W : Subgroup A} [W.Normal]
   (hWs : IsSimpleGroup W) (hWnab : ∃ x y : W, x * y ≠ y * x)
@@ -53,7 +45,7 @@ include hWs hWnab hCW ha hLW hL hs
 
 theorem gsRestricted_even_psl_two {e : ℕ} (hm : LieModel W .PSL 2 2 e) : GSRestricted W := by
   obtain ⟨hℓ, he, hK4, K, _, _, hK, ⟨φ⟩⟩ :=
-    exists_coordinateG_of_statedClassicalModel' (statedClassicalModel_of_lieModel_PSL hm)
+    exists_coordinateG_of_statedClassicalModel' (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm)
   have := Fact.mk hℓ
   obtain ⟨hev, -, σ, -, -, -, ρK, -, -, -, -, c, -, -, -, -, -, -, -, -, -, -, -, -, hL0c, hL0m,
     -⟩ :=
@@ -68,12 +60,12 @@ theorem gsRestricted_even_psl_two {e : ℕ} (hm : LieModel W .PSL 2 2 e) : GSRes
     UnbalancingLocal.small_standard_source_projective_linear_two_field_parameters_stated hm'
   have he2 : e / 2 = 2 := by
     rcases hs with ⟨p, f, -, hp2, -, -, hpm, -⟩ | ⟨h7', -⟩ | h34'
-    · rcases hpar p f hp2 (statedClassicalModel_of_lieModel_PSL hpm) with
+    · rcases hpar p f hp2 (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hpm) with
         ⟨⟨hodd, -⟩, -⟩ | ⟨⟨-, hg, -⟩, -⟩
       · exact absurd hodd (by decide)
       · exact hg
     · exact (h7.false h7'.some).elim
-    · exact (h34 (statedClassicalModel_of_lieModel_PSL h34')).elim
+    · exact (h34 (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h34')).elim
   have he4 : e = 4 := by
     obtain ⟨k, rfl⟩ := hev
     omega
@@ -83,7 +75,7 @@ theorem gsRestricted_even_psl_two {e : ℕ} (hm : LieModel W .PSL 2 2 e) : GSRes
 theorem gsRestricted_even_psl {n e : ℕ} (hn : 3 ≤ n) (he : 1 ≤ e) (hm : LieModel W .PSL n 2 e)
     (hWalt : ∀ m : ℕ, 5 ≤ m → IsEmpty (W ≃* alternatingGroup (Fin m))) : GSRestricted W := by
   obtain ⟨p, f, hp, hp2, hf, hsrc⟩ := exists_selector_source hs
-  obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ := statedClassicalModel_of_lieModel_PSL hm
+  obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   obtain ⟨ρ₀, -, -, -, -, -, -, c₀, hrows⟩ :=
     OutcomeLocal.faithful_even_higher_linear_socle_small_source_involution_selector hWs hWnab hCW
       ha hLW hL hp hp2 hf hsrc hWalt hn he hK
@@ -104,7 +96,7 @@ theorem gsRestricted_even_psl {n e : ℕ} (hn : 3 ≤ n) (he : 1 ≤ e) (hm : Li
 theorem gsRestricted_even_psp {r e : ℕ} (hm : LieModel W .PSp r 2 e) : GSRestricted W := by
   obtain ⟨p, f, hp, hp2, hf, hsrc⟩ := exists_selector_source hs
   obtain ⟨⟨-, he, hr, hne⟩, K, _, _, hK, ⟨φ⟩⟩ :=
-    statedClassicalModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   have := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
     he hK
   have hre : ¬ (r = 2 ∧ e = 1) := fun ⟨hr2, he1⟩ => hne (by rw [hr2, he1]; rfl)

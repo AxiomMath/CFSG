@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NLift
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -30,7 +33,7 @@ theorem fixed_comm_of_defect {π : G →* H} (hk : ∀ g : G, π g = 1 → g ∈
   have hk2 : x'⁻¹ * ρ a x' ∈ Subgroup.center G := hk _ (by rw [map_mul, map_inv, hx' a]; simp)
   have e1 : ρ a x = x * (x⁻¹ * ρ a x) := by group
   have e2 : ρ a x' = x' * (x'⁻¹ * ρ a x') := by group
-  rw [map_commutatorElement, e1, e2, comm_mul_central_left hk1, comm_mul_central_right hk2]
+  rw [map_commutatorElement, e1, e2, StandardType.TwoLocalAt.commutatorElement_mul_center_left hk1, StandardType.TwoLocalAt.commutatorElement_mul_center_right hk2]
 
 theorem mem_fixA_map_iff {π : G →* H} {ρ : A →* MulAut G} {σ : A →* MulAut H}
     (hc : ∀ (a : A) (x : G), π (ρ a x) = σ a (π x)) {y : H} (hy : y ∈ π.range) :
@@ -70,7 +73,7 @@ theorem exists_perfect_core_map [Finite G] (π : G →* H) (n : ℕ) :
     by_cases hM : ⁅M, M⁆ = M
     · exact ⟨M, le_rfl, hM, rfl⟩
     · have hle : ⁅M, M⁆ ≤ M :=
-        Subgroup.commutator_le.2 (fun a ha b hb => commutatorElement_mem_of ha hb)
+        Subgroup.commutator_le.2 (fun a ha b hb => commutatorElement_mem ha hb)
       have hlt : ⁅M, M⁆ < M := lt_of_le_of_ne hle hM
       have hcard : Nat.card (⁅M, M⁆ : Subgroup G) < n := by
         rw [← hMn]
@@ -150,7 +153,7 @@ theorem sigma_of_quasisimple_mod_center (_hL : IsQuasisimple L) (ρ : A →* Mul
     rw [← hc a w, hwfix]
   have hL2 : GLALayer (fixA σ) ≤ GLALayer ((fixA ρ).map π) := by
     refine GLALayer_le_of fun K hK => ?_
-    have hKperf : ⁅K, K⁆ = K := comm_self_eq_of_commutator_top hK.2.2.1
+    have hKperf : ⁅K, K⁆ = K := commutator_self_eq_of_commutator_eq_top hK.2.2.1
     have hKle : K ≤ (fixA ρ).map π := by
       have h1 : ⁅K, K⁆ ≤ ⁅fixA σ, fixA σ⁆ := Subgroup.commutator_mono hK.1 hK.1
       rw [hKperf] at h1

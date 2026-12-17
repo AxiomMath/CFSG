@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec7One
 public import CFSG.CGT.Timmesfeld75.SLTransvectionOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +53,7 @@ theorem Sec6Ctx.false_of_normD_pair (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63)
       rw [hw]
       exact orderOf_dvd_iff_pow_eq_one.1 h4
     have hmem : (x * y) ^ 4 ∈ T := pow_mem_of_pow_image_eq_one h4'
-    have hsq : (x * y) ^ 4 * (x * y) ^ 4 = 1 := elemAbelian_mul_self hTab hmem
+    have hsq : (x * y) ^ 4 * (x * y) ^ 4 = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hmem
     have h8 : (x * y) ^ 8 = 1 := by
       rw [show (8 : ℕ) = 4 + 4 from rfl, pow_add]
       exact hsq
@@ -125,7 +126,7 @@ theorem Sec6Ctx.pow_four_mem_of_fixed (h1 : Sec4NoA) (h63 : Sec63) (hc : Sec6Ctx
     have h2' : (⟨a, ha⟩ : ↥T) = 1 := φ.injective (h1'.trans φ.map_one.symm)
     exact ha1 (congrArg Subtype.val h2')
   obtain ⟨t, htT, hat⟩ := (mem_commSub_iff hTab (by rw [pow_two]; exact hc2) hc'.2).1 hac
-  have hct : ⁅c, t⁆ ∈ T := comm_mem_of_mem_normalizer hc'.2 htT
+  have hct : ⁅c, t⁆ ∈ T := commutator_mem_of_normalizes hc'.2 htT
   have hcomm := toAdd_phi_comm hcompat hcH hc'.2 htT hct
   have haeq : (⟨a, ha⟩ : ↥T) = ⟨⁅c, t⁆, hct⟩ := Subtype.ext hat
   rw [← haeq] at hcomm

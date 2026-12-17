@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_StructAct
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27QuotientIndex
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,10 +26,6 @@ theorem le_normalizer_of_normal {K B : Subgroup Y} (hK : K.Normal) :
     B ≤ Subgroup.normalizer (K : Set Y) := fun g _ => by
   rw [Subgroup.normalizer_eq_top_iff.2 hK]
   exact Subgroup.mem_top g
-
-omit [Finite Y] in
-theorem isKGroup_of_le (hY : CFSG.Open.IsKGroup Y) (H : Subgroup Y) : CFSG.Open.IsKGroup ↥H :=
-  CFSG.KCore.KGroupNonab.subgroup CFSG.Assembly.inCatalog_isoInvariant hY H
 
 theorem exists_stable_two_subgroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K B : Subgroup Y}
     (h : KHyp p K B) (hBN : B ≤ Subgroup.normalizer (K : Set Y)) {S : Type} [Group S]
@@ -62,7 +59,7 @@ theorem exists_stable_two_subgroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K B
     have hkT : (k : Y) ∈ T := Subgroup.mem_subgroupOf.1 hk
     exact (Subgroup.mem_normalizer_iff.1 (hBT b.2) (k : Y)).1 hkT
   refine ⟨T', (hT2.comap_subtype).map πK, ?_, ?_⟩
-  · obtain ⟨t, htT, ht2⟩ := exists_orderOf_two_of_isPGroup hT2 hTne
+  · obtain ⟨t, htT, ht2⟩ := exists_orderOf_eq_two_of_isPGroup hT2 hTne
     have hk2 : orderOf (⟨t, hTK htT⟩ : ↥K) = 2 := by
       rw [← ht2, ← Subgroup.orderOf_coe]
     have hkc := not_mem_center_of_orderOf_two hp hp2 h hk2
@@ -100,8 +97,8 @@ theorem card_range_ge {p : ℕ} (hp : p.Prime) {K B : Subgroup Y} (h : KHyp p K 
   have : Fact p.Prime := ⟨hp⟩
   have hperf : Group.IsPerfect ↥K := Group.isPerfect_def.mpr h.qs.1
   have hmul := card_range_kd264Rho_mul hperf hBN e
-  obtain ⟨c, hcc⟩ := exists_card_eq_pow_of_isElemAbelian hp
-    (isElemAbelian_mono h.elem (inf_le_left : B ⊓ Subgroup.centralizer (K : Set Y) ≤ B))
+  obtain ⟨c, hcc⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp
+    (MovingAround.l1110_isElemAbelian_of_le h.elem (inf_le_left : B ⊓ Subgroup.centralizer (K : Set Y) ≤ B))
   have hc2 : c ≤ 2 := by
     by_contra hc3
     push Not at hc3
@@ -161,7 +158,7 @@ theorem kConcl_of_good_element_of_cTwo {p : ℕ} (hp : p.Prime) {K B : Subgroup 
       _ = p * p ^ 2 := by rw [hFcard, hker, hCcard]
       _ = p ^ 3 := by ring
   have hFtB : Ft ≤ B := Subgroup.map_subtype_le _
-  exact ⟨Ft, hFtB, isElemAbelian_mono h.elem hFtB, hFtcard,
+  exact ⟨Ft, hFtB, MovingAround.l1110_isElemAbelian_of_le h.elem hFtB, hFtcard,
     kd264LiftGood_holds hp Y K B hBN S e F hFA hFgood⟩
 
 theorem kConcl_of_good_element {p : ℕ} (hp : p.Prime) {K B : Subgroup Y} (h : KHyp p K B)

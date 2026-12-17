@@ -33,7 +33,7 @@ theorem two_le_of_natural_sl2_of_case1 {J : Subgroup (MulAut W)} (hc1 : B56Case1
       omega
     · simpa using hK
   have h6 : Nat.card ↥(StatedSL 2 K) = 6 := by
-    rw [card_statedSL_two1527d, hKcard]
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hKcard]
     norm_num
   have hsolv : Group.IsSolvable ↥(StatedSL 2 K) := by
     refine CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two ?_

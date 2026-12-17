@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreB1ZStar
 public import CFSG.StronglyEmbedded.DihedralSylowNoStrongEmbedding
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -13,20 +14,15 @@ section Quotient
 
 variable {H : Type*} [Group H] {N K : Subgroup H} [N.Normal]
 
-theorem mk_mem_map_mk'_iff (hNK : N ≤ K) (h : H) :
-    (h : H ⧸ N) ∈ K.map (QuotientGroup.mk' N) ↔ h ∈ K := by
-  rw [← QuotientGroup.mk'_apply, ← Subgroup.mem_comap, Subgroup.comap_map_eq,
-    QuotientGroup.ker_mk', sup_eq_left.mpr hNK]
-
 theorem fusionStronglyEmbedded_map_mk' [Finite H] (hNK : N ≤ K) (hK : K ≠ ⊤) {k : H}
     (hk : k ∈ K) (hkN : k ∉ N) (hkk : k * k ∈ N)
     (hfus : ∀ y h : H, y ∈ K → y ∉ N → y * y ∈ N → h * y * h⁻¹ ∈ K → h ∈ K) :
     fusionStronglyEmbedded (K.map (QuotientGroup.mk' N)) := by
   refine ⟨fun htop => hK ?_, ?_, fun g hg => ?_⟩
-  · refine eq_top_iff.mpr fun h _ => (mk_mem_map_mk'_iff hNK h).mp ?_
+  · refine eq_top_iff.mpr fun h _ => (mem_map_mk'_iff hNK h).mp ?_
     rw [htop]
     exact Subgroup.mem_top _
-  · have h2 : orderOf (⟨(k : H ⧸ N), (mk_mem_map_mk'_iff hNK k).mpr hk⟩ :
+  · have h2 : orderOf (⟨(k : H ⧸ N), (mem_map_mk'_iff hNK k).mpr hk⟩ :
         K.map (QuotientGroup.mk' N)) = 2 := by
       rw [Subgroup.orderOf_mk]
       refine orderOf_eq_prime ?_ fun h1 => hkN ((QuotientGroup.eq_one_iff k).mp h1)
@@ -46,10 +42,10 @@ theorem fusionStronglyEmbedded_map_mk' [Finite H] (hNK : N ≤ K) (hK : K ≠ �
       rw [← Subgroup.coe_mul, ← pow_two, ← hw, pow_orderOf_eq_one, Subgroup.coe_one]
     rw [← hy] at hwK hwK' hw1 hww
     rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, inv_inv] at hwK'
-    refine hg ((mk_mem_map_mk'_iff hNK h).mpr (hfus y h ((mk_mem_map_mk'_iff hNK y).mp hwK)
+    refine hg ((mem_map_mk'_iff hNK h).mpr (hfus y h ((mem_map_mk'_iff hNK y).mp hwK)
       (fun hyN => hw1 ((QuotientGroup.eq_one_iff y).mpr hyN))
       ((QuotientGroup.eq_one_iff _).mp (by rw [QuotientGroup.mk_mul]; exact hww)) ?_))
-    rw [← mk_mem_map_mk'_iff hNK, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
+    rw [← mem_map_mk'_iff hNK, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
       QuotientGroup.mk_inv]
     exact hwK'
 

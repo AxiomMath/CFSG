@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item419Res2ProofCensus
 import CFSG.RankThree.PartTwo.Sec4.Item426A6Outer
 import CFSG.RankThree.PartTwo.Sec21.Item22Tools
 import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
 
 public section
 
@@ -52,7 +54,7 @@ theorem fixSub_conj_eq_centralizer {X : Type*} [Group X] (x : X) :
 theorem center_projSU_four_eq_bot {n : ℕ} (hn : 1 ≤ n) :
     Subgroup.center (projSU 4 2 n) = ⊥ := by
   have := Sec21.isSimpleGroup_projSU (m := 4) (n := n) le_rfl hn
-  refine Res419Two.center_eq_bot_of_simple ?_
+  refine EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card ?_
   rw [Sec19.Step1911Proof.card_projSU_four hn]
   have hq : 2 ≤ 2 ^ n := by
     calc 2 = 2 ^ 1 := by norm_num

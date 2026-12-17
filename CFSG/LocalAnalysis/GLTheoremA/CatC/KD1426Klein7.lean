@@ -3,17 +3,13 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426Klein
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264AltRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264Orbit
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 open Equiv CFSG.Open CFSG.LocalAnalysis.GLTheoremA.KD264Orbit CFSG.LocalAnalysis.GLTheoremA.KD264Rank
 
 namespace CFSG.LocalAnalysis.GLTheoremA.KD1426Klein
-
-theorem conj_mul_swap (δ : Perm (Fin 7)) (p q r s : Fin 7) :
-    δ * (swap p q * swap r s) * δ⁻¹ = swap (δ p) (δ q) * swap (δ r) (δ s) := by
-  calc δ * (swap p q * swap r s) * δ⁻¹ = (δ * swap p q * δ⁻¹) * (δ * swap r s * δ⁻¹) := by group
-    _ = swap (δ p) (δ q) * swap (δ r) (δ s) := by rw [conj_swap, conj_swap]
 
 theorem conj_mem_kleinSub {x y z f : Fin 7} (h : Distinct4 x y z f) {δ : Perm (Fin 7)}
     (hf : δ f = f) (hx : δ x = x ∨ δ x = y ∨ δ x = z) (hy : δ y = x ∨ δ y = y ∨ δ y = z)
@@ -105,7 +101,7 @@ theorem klein7 (D : Subgroup (alternatingGroup (Fin 7))) (hD : IsElemAbelian 3 D
   have hinj : Function.Injective (alternatingGroup (Fin 7)).subtype :=
     (alternatingGroup (Fin 7)).subtype_injective
   have hPel : IsElemAbelian 3 (D.map (alternatingGroup (Fin 7)).subtype) :=
-    isElemAbelian_map hinj hD
+    KD264Gen.isElemAbelian_map hinj hD
   have hPcard : Nat.card (D.map (alternatingGroup (Fin 7)).subtype) = 9 := by
     rw [Subgroup.card_map_of_injective hinj, hcard]
   obtain ⟨-, hex⟩ := orbit_pCycles (n := 7) Nat.prime_three (le_refl 3)

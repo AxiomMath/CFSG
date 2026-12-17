@@ -22,7 +22,7 @@ theorem s16h_e3_l3_commSub_top_eq_fixV_of_central
   have hbot : commSub (commSub (⊤ : Subgroup W) L) (Subgroup.zpowers τ) = ⊥ := by
     rw [commSub_eq_bot_iff]
     intro u hu
-    rw [mem_fixV_zpowers]
+    rw [ASVolI.ChH.mem_fixV_zpowers]
     exact hτC u hu
   rw [← hsplit, commSub_sup_left, hbot, bot_sup_eq]
 

@@ -67,8 +67,8 @@ theorem exists_hom_sup_of_normalizes (hNT : T ≤ normalizer (N : Set G))
     (φN : N →* Y) (φT : T →* Y)
     (hagree : ∀ g (hN : g ∈ N) (hT : g ∈ T), φN ⟨g, hN⟩ = φT ⟨g, hT⟩)
     (hconj : ∀ (t : T) (n : N), φT t * φN n * (φT t)⁻¹ = φN (conjAutOfNormalizer hNT t n)) :
-    ∃ φ : ↥(N ⊔ T) →* Y, (∀ n : N, φ ⟨n, mem_sup_left n.2⟩ = φN n) ∧
-      (∀ t : T, φ ⟨t, mem_sup_right t.2⟩ = φT t) := by
+    ∃ φ : ↥(N ⊔ T) →* Y, (∀ n : N, φ ⟨n, Subgroup.mem_sup_left n.2⟩ = φN n) ∧
+      (∀ t : T, φ ⟨t, Subgroup.mem_sup_right t.2⟩ = φT t) := by
   let ρ : T →* MulAut N := conjAutOfNormalizer hNT
   let ψ : N ⋊[ρ] T →* Y := SemidirectProduct.lift φN φT (fun t => by
     ext n
@@ -90,7 +90,7 @@ theorem exists_hom_sup_of_normalizes (hNT : T ≤ normalizer (N : Set G))
     · rintro _ ⟨x, rfl⟩
       obtain ⟨n, t⟩ := x
       rw [hm]
-      exact mul_mem (mem_sup_left n.2) (mem_sup_right t.2)
+      exact mul_mem (Subgroup.mem_sup_left n.2) (Subgroup.mem_sup_right t.2)
     · intro g hg
       rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left N T hNT] at hg
       obtain ⟨n, hn, t, ht, rfl⟩ := hg
@@ -116,14 +116,14 @@ theorem exists_hom_sup_of_normalizes (hNT : T ≤ normalizer (N : Set G))
     MonoidHom.liftOfRightInverse_comp_apply _ _ _ _ x
   refine ⟨φ0.comp (MulEquiv.subgroupCongr hrange.symm).toMonoidHom, ?_, ?_⟩
   · intro n
-    have : (MulEquiv.subgroupCongr hrange.symm) ⟨n, mem_sup_left n.2⟩ =
+    have : (MulEquiv.subgroupCongr hrange.symm) ⟨n, Subgroup.mem_sup_left n.2⟩ =
         m.rangeRestrict (SemidirectProduct.inl n) := by
       apply Subtype.ext
       simp only [MulEquiv.subgroupCongr_apply, MonoidHom.coe_rangeRestrict, hm1]
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
     rw [this, hφ0, hψ1]
   · intro t
-    have : (MulEquiv.subgroupCongr hrange.symm) ⟨t, mem_sup_right t.2⟩ =
+    have : (MulEquiv.subgroupCongr hrange.symm) ⟨t, Subgroup.mem_sup_right t.2⟩ =
         m.rangeRestrict (SemidirectProduct.inr t) := by
       apply Subtype.ext
       simp only [MulEquiv.subgroupCongr_apply, MonoidHom.coe_rangeRestrict, hm2]
@@ -134,8 +134,8 @@ theorem exists_hom_sup_of_normalizes' (hNT : T ≤ normalizer (N : Set G))
     (φN : N →* Y) (φT : T →* Y)
     (hagree : ∀ g (hN : g ∈ N) (hT : g ∈ T), φN ⟨g, hN⟩ = φT ⟨g, hT⟩)
     (hconj : ∀ (t : T) (n : N), φT t * φN n * (φT t)⁻¹ = φN (conjAutOfNormalizer hNT t n)) :
-    ∃ φ : ↥(T ⊔ N) →* Y, (∀ n : N, φ ⟨n, mem_sup_right n.2⟩ = φN n) ∧
-      (∀ t : T, φ ⟨t, mem_sup_left t.2⟩ = φT t) := by
+    ∃ φ : ↥(T ⊔ N) →* Y, (∀ n : N, φ ⟨n, Subgroup.mem_sup_right n.2⟩ = φN n) ∧
+      (∀ t : T, φ ⟨t, Subgroup.mem_sup_left t.2⟩ = φT t) := by
   obtain ⟨φ, h1, h2⟩ := exists_hom_sup_of_normalizes hNT φN φT hagree hconj
   refine ⟨φ.comp (MulEquiv.subgroupCongr (sup_comm T N)).toMonoidHom, fun n => ?_, fun t => ?_⟩
   · exact h1 n
@@ -217,18 +217,5 @@ theorem ofInjective_symm_apply_self {H : Type*} [Group H] {g : G →* H}
     (hg : Function.Injective g) (x : G) (h : g x ∈ g.range) :
     (MonoidHom.ofInjective hg).symm ⟨g x, h⟩ = x :=
   hg (by rw [MonoidHom.apply_ofInjective_symm])
-
-theorem closure_eq_top_of_le_closure {H : Subgroup G} {S : Set G} (hSH : S ⊆ H)
-    (hS : H ≤ closure S) : closure {x : H | (x : G) ∈ S} = ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  have hle : closure S ≤ (closure {x : H | (x : G) ∈ S}).map H.subtype := by
-    rw [closure_le]
-    intro y hy
-    exact ⟨⟨y, hSH hy⟩, subset_closure hy, rfl⟩
-  obtain ⟨z, hz, hzx⟩ := hle (hS x.2)
-  have : z = x := Subtype.ext hzx
-  subst this
-  exact hz
 
 end CFSG.ClassicalInvolution.Phan

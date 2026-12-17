@@ -2,10 +2,13 @@ module
 
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.AltSocle.AltHeartModel
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.AltSocle.NaturalSection
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CommutatorFixed
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairFacts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.AbstractGroup
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.AltBigVector
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -48,7 +51,7 @@ theorem exists_bigVector_of_alt' [Finite G]
   set U : Subgroup G := ⁅V, L⁆ with hU
   obtain ⟨hSLn, -⟩ := hpr.weakSBlock_asc81bHyp h86 hL
   have hfacts := hpr.blockV_facts h86 hL
-  have hVe : IsElemAbelian 2 V := CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _
+  have hVe : IsElemAbelian 2 V := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hΩV : Quasithin.omegaOneCenterOf S ≤ V := hfacts.2.2.1.le.trans inf_le_left
   have hVS : V ≤ S :=
     (QuasithinUnique.Setup.omegaOneCenterOf_le _).trans hfacts.2.1
@@ -57,9 +60,9 @@ theorem exists_bigVector_of_alt' [Finite G]
   have hSV : S ≤ Subgroup.normalizer (V : Set G) := Proving.le_normalizer_blockV S L
   have hUV : U ≤ V := commutator_le_of_le_normalizer hLV
   have hSU : S ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_commutator_of_normalizes hSV hSLn
+    le_normalizer_commutator_of hSV hSLn
   have hLU : L ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_of_forall_conj_mem fun ℓ hℓ y hy => conj_mem_commutator hLV hy hℓ
+    le_normalizer_of_forall_conj fun ℓ hℓ y hy => conj_mem_commutator hLV hy hℓ
   have hmov : ¬ L ≤ Subgroup.centralizer (Quasithin.omegaOneCenterOf S : Set G) := fun h =>
     hL.not_le_normalizer (by
       have hH : L ≤ H := by
@@ -78,7 +81,7 @@ theorem exists_bigVector_of_alt' [Finite G]
     exact this.symm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨x, hxU, hx1, hxS⟩ :=
-    TightPairAndPureRank.exists_ne_one_mem_centralizer_of_pGroup
+    exists_ne_one_mem_centralizer_of_pGroup
       (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 H)
       (hUV.trans hVS) hSU hU1
   have hx2 : x ^ 2 = 1 := hVe.2 x (hUV hxU)

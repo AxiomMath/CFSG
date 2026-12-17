@@ -461,3 +461,46 @@ variable {G : Type} [Group G] [Finite G]
 end Props
 
 end CFSG.LocalAnalysis.EvenBN.Tits.N
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.N.Nd11
+open Subgroup
+open CFSG.Open
+open CFSG.LocalAnalysis.EvenBN.Tits
+open CFSG.LocalAnalysis.EvenBN.Tits.Data
+open scoped Pointwise commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
+
+public theorem z0_mem_Pe (h07 : Node07 d) (h08 : Node08 d z₀) : z₀ ∈ Pe11 d := by
+  obtain ⟨y, hy⟩ := h07.1
+  obtain ⟨-, -, -, hgen, -⟩ := h08
+  rw [hgen y hy]
+  exact Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
+
+end CFSG.LocalAnalysis.EvenBN.Tits.N.Nd11
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.N.Nd11
+open Subgroup
+open CFSG.LocalAnalysis.EvenBN.Tits
+open CFSG.LocalAnalysis.EvenBN.Tits.Data
+open scoped Pointwise commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {d : Data G}
+
+public theorem P1_le_P : P1 d ≤ d.s56P := inf_le_left
+
+end CFSG.LocalAnalysis.EvenBN.Tits.N.Nd11
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.N.P5
+open Subgroup
+open CFSG.LocalAnalysis.EvenBN.Tits
+open scoped Pointwise commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
+
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.Tits.N.P6b.Z_le_V (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) : Zz d z₀ ≤ d.s56V :=
+  sup_le (zpowers_le.2 (hd.s56_E_le_V h49 hd.s56_z_mem_E)) (zpowers_le.2 hz.mem_V)
+
+end CFSG.LocalAnalysis.EvenBN.Tits.N.P5

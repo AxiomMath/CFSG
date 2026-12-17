@@ -35,7 +35,7 @@ theorem ascTwelveEightEmptyW_of_inputs_AS_tim_split_at3
   ascTwelveEightEmptyW_of_inputs_AS hC h5_11 h5_13
       (fun G _ _ => WeakClosure81.w3Lem86_1_of_split_inputs_at3
           (WeakClosure81.w3Lem711Alt_subgroups_of_inputs hTI hGen hA6 hCore hList
-              WeakClosure81.SzExcl.sevenSevenTwoInput_forall hIn) hRU
+              WeakClosure81.SzExcl.sevenSevenTwoInput_holds hIn) hRU
           (WeakClosure81.l2RootCommutatorRank_of_irreducible hL2) hfact (h85three G) (hsh G)) h88
       h93
       (CFSG.CGT.Timmesfeld75.node_final_rest

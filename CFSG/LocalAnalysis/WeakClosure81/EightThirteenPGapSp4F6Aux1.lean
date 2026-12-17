@@ -110,10 +110,10 @@ private theorem wcgaps6_leviSp_mul_tau_mul_inv (A : GL (Fin 2) F)
 private theorem wcgaps6_torus_mul_Z_mul_inv (t : Fin 2 → Fˣ) (b c : F) :
     torusHom t * wcgaps6Z b c * (torusHom t)⁻¹ =
       wcgaps6Z ((t 0 : F) ^ 2 * b) ((t 0 : F) * (t 1 : F) * c) := by
-  rw [show torusHom t = leviSp (TauCeti.diagGL t) from rfl, wcgaps6Z]
+  rw [show torusHom t = leviSp (Matrix.GeneralLinearGroup.diagonal t) from rfl, wcgaps6Z]
   rw [wcgaps6_leviSp_mul_tau_mul_inv]
   refine tau_congr _ _ ?_
-  rw [TauCeti.diagGL_coe, diagonal_transpose]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_transpose]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [sym2] <;> ring
 

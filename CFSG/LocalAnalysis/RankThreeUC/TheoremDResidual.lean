@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDThompson
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDReductions
 import CFSG.LocalAnalysis.RankThreeUC.TIModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem normalizer_le_of_characteristic_global (hS : StandingGen G) (hp : IsWitn
     (hC1 : C ≠ ⊥) (hCT : C ≤ T) (hC : (C.subgroupOf T).Characteristic)
     (h2 : 2 ≤ CFSG.Open.pRank p (normalizer (C : Set G))) : normalizer (T : Set G) ≤ M :=
   hw.normalizer_le_of_two_le_pRank_normalizer hS hp hT hC1 hCT
-    (CFSG.RankThree.PartOne.Sec15Final.normalizer_le_normalizer_of_characteristic hCT hC) h2
+    (normalizer_le_normalizer_of_characteristic_subgroupOf hCT hC) h2
 
 theorem normalizer_le_of_isTI (hw : IsWitnessGen p P M) {T V : Subgroup G}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) (hV2 : IsPGroup 2 V)

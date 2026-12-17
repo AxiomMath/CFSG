@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5Chi
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5ChiCls
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -110,7 +111,7 @@ theorem chiLab_map_conj {ζ : GaloisField 2 n} {d₁ d₂ : G} {C S : Subgroup G
   have hN : ∀ {d : G} {a b : ZMod (2 ^ n - 1)}, g⁻¹ * d * g = d₁ ^ a.val * d₂ ^ b.val →
       d ∈ normalizer ((S.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
     intro d a b hd
-    rw [← map_equiv_normalizer_eq S (MulAut.conj g), mem_map_conj_iff, hd]
+    rw [← map_equiv_normalizer_eq S (MulAut.conj g), mem_map_conj_iff', hd]
     exact mul_mem (pow_mem hS₁ _) (pow_mem hS₂ _)
   refine (hβ.conj hn hζ hS₁ hS₂ h₁ h₂).chiLab_eq_cls hn hζ (hN h₁) (hN h₂) fun hle => hCS ?_
   exact (map_le_map_iff_of_injective (MulAut.conj g).injective).mp hle

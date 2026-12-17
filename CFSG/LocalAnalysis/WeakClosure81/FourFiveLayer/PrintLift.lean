@@ -536,12 +536,12 @@ private theorem lift_in_sup_liftP [Finite G] {n : ℕ} (hn : 1 ≤ n) {T T₀ N 
   have hAT₀' : A.subgroupOf (N ⊔ T₀) ≤ T₀.subgroupOf (N ⊔ T₀) :=
     Subgroup.subgroupOf_mono (N ⊔ T₀) hAT₀
   have hAab' : IsElemAbelian 2 (A.subgroupOf (N ⊔ T₀)) :=
-    ronanE111_isElemAbelian_subgroupOf hAab _
+    GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hAab _
   have hT₀A' : ∀ t ∈ T₀.subgroupOf (N ⊔ T₀), ∀ a ∈ A.subgroupOf (N ⊔ T₀), t * a = a * t :=
     fun t ht a ha => Subtype.ext (hT₀A _ (Subgroup.mem_subgroupOf.mp ht) _
       (Subgroup.mem_subgroupOf.mp ha))
   have hDperf : ⁅N.subgroupOf (N ⊔ T₀), N.subgroupOf (N ⊔ T₀)⁆ = N.subgroupOf (N ⊔ T₀) := by
-    rw [E111R.commutator_subgroupOf hNK hNK, hperf]
+    rw [c23ne_subgroupOf_commutator hNK hNK, hperf]
   have hDT₀' : N.subgroupOf (N ⊔ T₀) ⊔ T₀.subgroupOf (N ⊔ T₀) = ⊤ := by
     apply Subgroup.map_injective (f := (N ⊔ T₀).subtype) (N ⊔ T₀).subtype_injective
     rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hNK,

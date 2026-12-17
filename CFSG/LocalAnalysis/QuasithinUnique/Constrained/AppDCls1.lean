@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDMax
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -78,7 +79,7 @@ theorem G_spec {A : Subgroup G} (hA : IsMaxElemAbelian S A) :
     have huC : u ∈ Subgroup.centralizer (A : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro a ha
-      have hcomm : a * (u * d) = (u * d) * a := B2F.isElemAbelian_comm hA.2.1 ha hq.1
+      have hcomm : a * (u * d) = (u * d) * a := LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hq.1
       have h1 : (a * u * a⁻¹) * (a * d * a⁻¹) = u * d := by
         calc (a * u * a⁻¹) * (a * d * a⁻¹) = a * (u * d) * a⁻¹ := by group
           _ = u * d := by rw [hcomm]; group
@@ -102,7 +103,7 @@ theorem G_spec {A : Subgroup G} (hA : IsMaxElemAbelian S A) :
     (m.card_eq_Q C hA).trans C.card_Q
   have hf := card_mul_fix_le (C.P.im A) (C.P.im_elemAbelian hA.2.1).1
     (C.P.im_elemAbelian hA.2.1).2
-  have hX1 := B2F.card_sup_mul_card_inf_of_commute
+  have hX1 := card_sup_mul_card_inf_of_comm
     (A := C.U ⊓ Subgroup.centralizer (A : Set G)) (B := blockD S L)
     (fun u hu d hd => C.U_comm_D hu.1 hd)
   have hinf : (C.U ⊓ Subgroup.centralizer (A : Set G)) ⊓ blockD S L = ⊥ := by

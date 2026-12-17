@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27Shape
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -94,14 +96,14 @@ theorem odd_card_ker_piH27 : Odd (Nat.card H.piH27.ker) := by
     (Sy ⊓ Wt).subgroupOf (normalizer ((Sy ⊓ Wt : Subgroup G) : Set G)) with hK
   have hKL : K ≤ KW27 (Sy ⊓ Wt) := fun y hy =>
     mem_subgroupOf.mpr (mem_centralizer_iff.mpr fun z hz =>
-      L34.comm_of_isElemAbelian (hS.elem_inf_Wt hSy hWt) hz (mem_subgroupOf.mp hy))
+      LocalAnalysis.RankThreeTheoremC.parity_comm (hS.elem_inf_Wt hSy hWt) hz (mem_subgroupOf.mp hy))
   have h1 : Nat.card (pi27 (Sy ⊓ Wt)).ker = Nat.card K *
       Nat.card (CFSG.oddCore (Nbar27 (Sy ⊓ Wt))) := card_ker_qPi K
   have h2 : (pi27 (Sy ⊓ Wt)).ker = H.piH27.ker.comap (QuotientGroup.mk' (KW27 (Sy ⊓ Wt))) := by
     ext x
     rfl
   have h3 : Nat.card (pi27 (Sy ⊓ Wt)).ker = Nat.card (KW27 (Sy ⊓ Wt)) * Nat.card H.piH27.ker := by
-    rw [h2, card_comap_of_surjective_s27 (QuotientGroup.mk'_surjective _), QuotientGroup.ker_mk']
+    rw [h2, natCard_comap_of_surjective (QuotientGroup.mk'_surjective _), QuotientGroup.ker_mk']
   have h4 := Subgroup.relIndex_mul_card K (KW27 (Sy ⊓ Wt))
   rw [inf_eq_left.mpr hKL] at h4
   have hr : K.relIndex (KW27 (Sy ⊓ Wt)) = (Sy ⊓ Wt).relIndex
@@ -124,16 +126,16 @@ theorem odd_card_ker_piH27 : Odd (Nat.card H.piH27.ker) := by
           Nat.card H.piH27.ker) := by
         rw [← h4]
         ring
-  exact (odd_card_oddCore_s27 (G := Nbar27 (Sy ⊓ Wt))).of_dvd_nat
+  exact (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := Nbar27 (Sy ⊓ Wt))).of_dvd_nat
     ⟨(Sy ⊓ Wt).relIndex (centralizer ((Sy ⊓ Wt : Subgroup G) : Set G)), by rw [h5]; ring⟩
 
 theorem ker_piH27 : H.piH27.ker = CFSG.oddCore (Hh27 (Sy ⊓ Wt)) := by
-  refine le_antisymm (le_oddCore_of_normal_odd inferInstance H.odd_card_ker_piH27) ?_
+  refine le_antisymm (ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance H.odd_card_ker_piH27) ?_
   have hQn : ((CFSG.oddCore (Hh27 (Sy ⊓ Wt))).map H.piH27).Normal :=
     Subgroup.Normal.map inferInstance _ H.piH27_surjective
   have hQodd : Odd (Nat.card ((CFSG.oddCore (Hh27 (Sy ⊓ Wt))).map H.piH27)) :=
-    (odd_card_oddCore_s27 (G := Hh27 (Sy ⊓ Wt))).of_dvd_nat (Subgroup.card_map_dvd _ _)
-  have hle := le_oddCore_of_normal_odd hQn hQodd
+    (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := Hh27 (Sy ⊓ Wt))).of_dvd_nat (Subgroup.card_map_dvd _ _)
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hQn hQodd
   rw [oddCore_qPi_bot _] at hle
   intro x hx
   have : H.piH27 x ∈ (CFSG.oddCore (Hh27 (Sy ⊓ Wt))).map H.piH27 := ⟨x, hx, rfl⟩
@@ -188,7 +190,7 @@ theorem disjoint_Xh_ker : Disjoint H.piHP.range H.piH27.ker := by
         rw [h1]
         trivial
       exact mem_subgroupOf.mp this
-    have hcard : Nat.card ↥H.piHP.range = 60 := (Nat.card_congr e.toEquiv).trans s27_nat_card_alt5
+    have hcard : Nat.card ↥H.piHP.range = 60 := (Nat.card_congr e.toEquiv).trans card_alternatingGroup_fin_five
     have hdvd := Subgroup.card_dvd_of_le hle
     rw [hcard] at hdvd
     have hodd := H.odd_card_ker_piH27
@@ -203,7 +205,7 @@ theorem mod27 : Mod27 (Ntil27 (Sy ⊓ Wt)) H.X27 := by
   have hRW : R ≤ Sy ⊓ Wt := hS.W_le_inf_Wt hSy hWt
   have hWc : Nat.card ↥(Sy ⊓ Wt) = 2 ^ 8 := hS.card_inf_Wt hSy hWt
   obtain ⟨κ, ρ, hρinj, hρ⟩ := exists_gl_rep (W := ↥(Sy ⊓ Wt))
-    (fun a b => Subtype.ext (L34.comm_of_isElemAbelian hWab a.2 b.2))
+    (fun a b => Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hWab a.2 b.2))
     (fun a => Subtype.ext (by
       have := hWab.2 a.1 a.2
       rwa [sq] at this)) hWc (alpha27 (Sy ⊓ Wt)) (alpha27_injective _)
@@ -242,7 +244,7 @@ theorem mod27 : Mod27 (Ntil27 (Sy ⊓ Wt)) H.X27 := by
         exact hinv _ hx _ ((hU₀mem w₀).mp hw₀)
       exact ⟨w₁, (hU₀mem w₁).mpr h2, hw₁G⟩
     have hcardU := invariant_card_of_trans (W := Sy ⊓ Wt) (R := R) (P := P) (U := Ug) (t := t)
-      hRW (fun a ha b hb => L34.comm_of_isElemAbelian hWab ha hb) hWc hRc
+      hRW (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hWab ha hb) hWc hRc
       (fun w hw => hS.t_conj_mem_inf_Wt hSy hWt hw)
       (fun w hw hwt => by
         rw [← hS.inf_Wt_inf_centralizer_t hSy hWt]

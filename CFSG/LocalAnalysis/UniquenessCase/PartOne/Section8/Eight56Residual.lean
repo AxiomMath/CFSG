@@ -18,6 +18,13 @@ import CFSG.LocalAnalysis.GL83PartI.I_24_3.CoverCentre
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.List
 import CFSG.LieType.Simplicity.ExceptionalConverse
 import CFSG.RankThree.PartOne.Mult.Exceptional
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -48,15 +55,6 @@ theorem r857_of_parts {G : Type} [Group G] [Finite G] {D : Data G}
     (hList : R857List D) (hMoreover : R857Moreover D) (hCover : R857Cover D) : R857 D :=
   fun L Q P h => ⟨hList L Q P h, hMoreover L Q P h, hCover L Q P h⟩
 
-private theorem res_mem_uniqueSet_of_inU {G : Type} [Group G] {M X : Subgroup G}
-    (h : UC6.InU M X) : X ∈ CFSG.LocalAnalysis.RankThreeUC.uniqueSet M := by
-  refine ⟨h.1, ?_⟩
-  intro k hk
-  have hk' : X ≤ CFSG.Open.uniqueFourConj k⁻¹ M := by
-    simpa [CFSG.Open.uniqueFourConj] using hk
-  have hconj := h.2 k⁻¹ hk'
-  simpa [CFSG.Open.uniqueFourConj] using hconj
-
 theorem r862_of_inputs {G : Type} [Group G] [Finite G] {D : Data G}
     (h63 : UC6.R6_3 D) (h859 : R859 D) (h861 : R861 D) : R862 D := by
   intro L Q P hcex
@@ -69,7 +67,7 @@ theorem r862_of_inputs {G : Type} [Group G] [Finite G] {D : Data G}
   refine ⟨fun X hX g hg => ?_, fun X hXP hN => ?_⟩
   · exact exists_mem_conj_forall_of_centralizer_transport h63 hLM hcex.sylowQ hcex.le
       hcex.sylowP hLrank hcex.gamma hPL h61 hX hg
-  · exact res_mem_uniqueSet_of_inU
+  · exact mem_uniqueSet_of_inU
       (inU_of_normalizer_le_of_centralizer_transport h63 hLM hcex.sylowQ hcex.le hcex.sylowP
         hLrank hcex.gamma hPL h61 hXP hN)
 
@@ -162,8 +160,6 @@ theorem sylow_three_noncomm_of_perfect_of_center {X : Type} [Group X] [Finite X]
     ∀ E : Subgroup A, E ≤ (S : Subgroup A) → Nat.card ↥E = 3 →
       ∃ n ∈ normalizer ((S : Subgroup A) : Set A), ∃ e ∈ E, n * e * n⁻¹ ∉ E
 
-private theorem res_no_sqrt_neg_one : ∀ r : ZMod 3, r * r + 1 ≠ 0 := by decide
-
 open CFSG.RankThree.Asc83Table in
 theorem sylowThreeLinesMoved_of_witness {A : Type} [Group A] [Finite A] (a b t : A)
     (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab : Commute a b) (ha1 : a ≠ 1)
@@ -198,7 +194,7 @@ theorem sylowThreeLinesMoved_of_witness {A : Type} [Group A] [Finite A] (a b t :
     rwa [E.closure_range] at h
   intro S
   obtain ⟨hEA, hS9⟩ := e9_sylow E hcard S
-  obtain ⟨-, hcube⟩ := isElementaryAbelian_iff.mp hEA
+  obtain ⟨-, hcube⟩ := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hEA
   refine ⟨hS9, hcube, ?_⟩
   obtain ⟨g, hg⟩ := exists_sylow_eq_map (e9_card_sylow E hcard) S
   intro E' hE'S hE'3
@@ -247,7 +243,7 @@ theorem sylowThreeLinesMoved_of_witness {A : Type} [Group A] [Finite A] (a b t :
     rwa [hord] at this
   have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd (k * k + 1) 3).mpr hdvd
   push_cast at hz
-  exact res_no_sqrt_neg_one _ hz
+  exact zmod_three_mul_self_add_one_ne_zero _ hz
 
 private theorem res_linesMoved_of_equiv {A B : Type} [Group A] [Finite A] [Group B] (e : A ≃* B)
     (a b t : B) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab : Commute a b) (ha1 : a ≠ 1)
@@ -361,19 +357,6 @@ theorem threeCoverSylowQuot_M22 :
   exact CFSG.RankThree.Asc83Table.factorization_eq_of_eq Nat.prime_three
     (by norm_num : 443520 = 3 ^ 2 * 49280) (by norm_num)
 
-private theorem res_exponent_eq_three {P : Type} [Group P] (hexp : ∀ g : P, g ^ 3 = 1)
-    (hnt : Nat.card P ≠ 1) : Monoid.exponent P = 3 := by
-  have hdvd : Monoid.exponent P ∣ 3 := Monoid.exponent_dvd_of_forall_pow_eq_one hexp
-  rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h | h
-  · exfalso
-    apply hnt
-    have h1 : ∀ g : P, g = 1 := fun g => by
-      have := Monoid.pow_exponent_eq_one g
-      rwa [h, pow_one] at this
-    have : Subsingleton P := ⟨fun a b => (h1 a).trans (h1 b).symm⟩
-    exact Nat.card_of_subsingleton (1 : P)
-  · exact h
-
 private theorem res_cube_eq_one_of_linesMoved {X : Type} [Group X] [Finite X]
     (hZ : Nat.card (Subgroup.center X) = 3)
     (hA : SylowThreeLinesMoved (X ⧸ Subgroup.center X)) (S : Sylow 3 X) :
@@ -395,7 +378,7 @@ private theorem res_cube_eq_one_of_linesMoved {X : Type} [Group X] [Finite X]
     fun a ha b hb => congrArg Subtype.val
       (mul_comm' (⟨a, ha⟩ : (Sb : Subgroup (X ⧸ Z))) ⟨b, hb⟩)
   have hE : CFSG.IsElementaryAbelian 3 (Sb : Subgroup (X ⧸ Z)) :=
-    (CFSG.RankThree.Asc83Table.isElementaryAbelian_iff).2 ⟨hab, hc1⟩
+    (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall).2 ⟨hab, hc1⟩
   let c := CFSG.RankThree.CentralExtension.cubeClassHom hπ hZc (Sb : Subgroup (X ⧸ Z))
   have hcone : c.ker = ⊤ := by
     by_contra hne
@@ -465,7 +448,7 @@ theorem threeCoverSylow_of_quotientData {X : Type} [Group X] [Finite X]
     have hXc : Nat.card X = Nat.card (X ⧸ Z) * 3 := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Z, hZ]
     have hXf : (Nat.card X).factorization 3 = 3 := by
-      rw [hXc, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply, hf,
+      rw [hXc, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply, hf,
         Nat.Prime.factorization_self Nat.prime_three]
     rw [Sylow.card_eq_multiplicity S, hXf]
     norm_num
@@ -478,7 +461,7 @@ theorem threeCoverSylow_of_quotientData {X : Type} [Group X] [Finite X]
   have hext := CFSG.RankThree.PartTwo.isExtraspecialPGroup_of_card_eq_pow_three S.isPGroup hexp
     (by rw [hcard]; norm_num) hnc
   exact isExtraspecialExpP_of_isHeisThree
-    ⟨hext, hcard, res_exponent_eq_three hexp (by rw [hcard]; norm_num)⟩
+    ⟨hext, hcard, exponent_eq_three hexp (by rw [hcard]; norm_num)⟩
 
 theorem threeCoverSylowExtraspecial_holds :
     ∀ (X : Type) [Group X] [Finite X], (IsA6Z3 X ∨ IsA7Z3 X ∨ IsM22Z3 X) →
@@ -663,20 +646,6 @@ private theorem rsodd_card_dvd_hopf {X J : Type} [Group X] [Finite X] [Group J]
     ((e : X ⧸ M →* J).comp (QuotientGroup.mk' M)) hs (by rw [hk]; exact hM)
   rwa [hk] at h
 
-private theorem rsodd_center_eq_bot {L : Type} [Group L] [Finite L]
-    (hq : CFSG.Open.IsQuasisimple L) (hs : IsSimpleGroup L) : Subgroup.center L = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-  · exact h
-  · exfalso
-    have hc : ∀ a b : L, a * b = b * a := fun a b => by
-      have ha : a ∈ Subgroup.center L := by rw [h]; exact Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.1 ha b).symm
-    have : Group.IsPerfect L := ⟨hq.1⟩
-    have : Nontrivial L := CFSG.ComponentClassification.Quasisimple.nontrivial hq
-    have : Group.IsSolvable L := Group.isSolvable_of_comm hc
-    exact Group.IsPerfect.not_isSolvable L inferInstance
-
 private theorem rsodd_of_model_center (hGA : GriessAllModelsStatement) {X : Type} [Group X]
     [Finite X] (hq : CFSG.Open.IsQuasisimple X) {t : StatedLieTag} {n p f r : ℕ} (hn : n ≠ 0)
     (hm : LieModel (X ⧸ Subgroup.center X) t n p f) (hr : r.Prime) (hr3 : 3 < r)
@@ -685,7 +654,7 @@ private theorem rsodd_of_model_center (hGA : GriessAllModelsStatement) {X : Type
       ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
         ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
   have hq' : CFSG.IsQuasisimple X := CFSG.Quasithin.A3.isQuasisimple_iff_open.2 hq
-  have hd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hq'
+  have hd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hq'
     (hm.statedClassicalModel_of_ne_zero hn)
   rcases CFSG.RankThree.PartOne.prime_dvd_table hr hr3 (hrZ.trans hd) with
     ⟨h1, h2, -⟩ | ⟨h1, h2, -⟩
@@ -995,7 +964,7 @@ theorem isExtraspecialExpP_sylow_of_ex27 {N : Type} [Group N] [Finite N] {x y : 
     (by rw [hcard]; norm_num) hnc
   have hH : IsExtraspecialExpP 3 1 ↥P₀ :=
     isExtraspecialExpP_of_isHeisThree
-      ⟨hext, hcard, res_exponent_eq_three hexp (by rw [hcard]; norm_num)⟩
+      ⟨hext, hcard, exponent_eq_three hexp (by rw [hcard]; norm_num)⟩
   have hsyl : Nat.card P₀ = 3 ^ (Nat.card N).factorization 3 := by
     rw [hN, hcard]
     norm_num
@@ -1019,25 +988,6 @@ private theorem res_sl3_comm : ⁅resX, resY⁆ = resZ := by
         rw [res_sl3_xy]
     _ = resZ := by group
 
-private theorem res_center_sl3 :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = ⊥ := by
-  have cube_one : ∀ r : ZMod 3, r ^ 3 = 1 → r = 1 := by decide
-  ext A
-  rw [Subgroup.mem_bot, Matrix.SpecialLinearGroup.mem_center_iff]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have h1 : r = 1 := cube_one r (by simpa using hr)
-    subst h1
-    apply Subtype.ext
-    rw [← hA]
-    simp
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
-
-private theorem res_card_sl3 : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = 5616 := by
-  rw [Matrix.card_SL_field 3]
-  norm_num [ZMod.card, Fin.prod_univ_three]
-
 theorem sylow_isExtraspecialExpP_of_l33 :
     ∀ (Y : Type) [Group Y] [Finite Y], LieModel Y .PSL 3 3 1 →
       ∀ S : Sylow 3 Y, IsExtraspecialExpP 3 1 ↥(S : Subgroup Y) := by
@@ -1047,7 +997,7 @@ theorem sylow_isExtraspecialExpP_of_l33 :
     (by rw [Nat.card_zmod]; norm_num) h
   have e2 : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3) ≃*
       Matrix.SpecialLinearGroup (Fin 3) (ZMod 3) :=
-    (QuotientGroup.quotientMulEquivOfEq res_center_sl3).trans QuotientGroup.quotientBot
+    (QuotientGroup.quotientMulEquivOfEq center_SL3_three).trans QuotientGroup.quotientBot
   refine isExtraspecialExpP_sylow_of_ex27 (x := resX) (y := resY) (by decide +kernel)
     (by decide +kernel) ?_ ?_ ?_ ?_ (e1.trans e2) S
   · rw [res_sl3_comm]
@@ -1056,7 +1006,7 @@ theorem sylow_isExtraspecialExpP_of_l33 :
     exact (by decide +kernel : resZ * resY = resY * resZ)
   · rw [res_sl3_comm]
     decide +kernel
-  · rw [res_card_sl3]
+  · rw [card_specialLinearGroup_fin_three_zmod_three]
     exact CFSG.RankThree.Asc83Table.factorization_eq_of_eq Nat.prime_three
       (show 5616 = 3 ^ 3 * 208 by norm_num) (by norm_num)
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1432Fi24
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -44,23 +45,6 @@ theorem exists_elemAbelian_le_of_le {X : Type} [Group X] [Finite X] {p : ℕ} [F
   exact CFSG.LocalAnalysis.GLTheoremB.exists_le_isElemAbelian_card hE (n := r)
     (by rw [hm]; exact pow_dvd_pow p hrm)
 
-private theorem comm_of_elemAbelian_r {X : Type} [Group X] {p : ℕ} {E : Subgroup X}
-    (hE : IsElemAbelian p E) {x y : X} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := by
-  have := hE.1
-  have := congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : E) ⟨y, hy⟩)
-  simpa using this
-
-theorem isElemAbelian_map_equiv {X Y : Type} [Group X] [Group Y] {p : ℕ} (φ : X ≃* Y)
-    {E : Subgroup X} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map φ.toMonoidHom) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨_, x, hx, rfl⟩ := a
-    obtain ⟨_, y, hy, rfl⟩ := b
-    show φ x * φ y = φ y * φ x
-    rw [← map_mul, ← map_mul, comm_of_elemAbelian_r hE hx hy]
-  · rintro _ ⟨x, hx, rfl⟩
-    show φ x ^ p = 1
-    rw [← map_pow, hE.2 x hx, map_one]
-
 theorem elemRank_of_modCheckV {M V : Type} [Inhabited M] {O : Ops M V} {c d : ℕ}
     (Sp : OpsSpec O c d) {sA sB : String} {nregs : ℕ} {prog : List Op}
     {m : NMod} {tops : List Pc} {tidx : List ℕ} {s : ℕ} {orb : List (ℕ × ℕ)}
@@ -72,7 +56,7 @@ theorem elemRank_of_modCheckV {M V : Type} [Inhabited M] {O : Ops M V} {c d : �
   obtain ⟨D, hn, -, -⟩ := spec_of_modCheckV Sp h
   have hcard : Nat.card (D.span.map ψ.toMonoidHom) = 3 ^ m.basis.length := by
     rw [Subgroup.card_map_of_injective ψ.injective, D.card_span Nat.prime_three, hn]
-  obtain ⟨F, -, hF, hFc⟩ := exists_elemAbelian_le_of_le (isElemAbelian_map_equiv ψ
+  obtain ⟨F, -, hF, hFc⟩ := exists_elemAbelian_le_of_le (T123CB.isElemAbelian_map ψ
     (isElemAbelian_span_spec D)) (r := r) (by rw [hcard]; exact Nat.pow_le_pow_right (by norm_num) hr)
   exact ⟨F, hF, hFc⟩
 
@@ -116,7 +100,7 @@ theorem i1017FiTwoFourRank_holds : I1017FiTwoFourRank := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi24Prime
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi24Prime
   let ψ0 : NativeSporadic.Carrier .Fi24Prime ≃*
       (certMonoid 3 781 NativeSporadic.Fi24primeSeed1 NativeSporadic.Fi24primeSeed2)ˣ :=
     MulEquiv.refl _
@@ -132,7 +116,7 @@ theorem i1017FiTwoFourCoverRank_holds : I1017FiTwoFourCoverRank := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi24Prime
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi24Prime
   let ψ0 : NativeSporadic.Carrier .Fi24Prime ≃*
       (certMonoid 3 781 NativeSporadic.Fi24primeSeed1 NativeSporadic.Fi24primeSeed2)ˣ :=
     MulEquiv.refl _

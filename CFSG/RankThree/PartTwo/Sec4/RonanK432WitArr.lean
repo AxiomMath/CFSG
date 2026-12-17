@@ -7,16 +7,13 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Data.Array
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
 
 open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Fischer CFSG.RankThree.Native
-
-theorem getElem!_map_arr {α β : Type*} [Inhabited α] [Inhabited β] (A : Array α) (f : α → β)
-    {k : ℕ} (hk : k < A.size) : (A.map f)[k]! = f A[k]! := by
-  rw [getElem!_pos _ k (by simpa using hk), Array.getElem_map, getElem!_pos A k hk]
 
 theorem wordA_rep_mem {n : ℕ} {S : Array (Array ℕ)} {K : Subgroup (Equiv.Perm (Fin n))} {j : ℕ}
     (hj : j ≤ S.size) (hv : ∀ k < S.size, validA n S[k]! = true)

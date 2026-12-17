@@ -40,7 +40,7 @@ theorem outerFixedOrderBoundAt_E6 : OuterFixedOrderBoundAt .E6 := by
         QuotientGroup.quotientBot)
     have hβp : MulAut.congr θ α ^ p = 1 := by rw [← map_pow, hαp, map_one]
     have hβout : MulAut.congr θ α ∉ inner (adjointGroup Tag.E6 F) :=
-      fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+      fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
     rw [← card_fixedSubgroup_congr θ α]
     exact E6_adjoint_outer_fixed_order hadm.1 hadm.2.1 F hFcard hp hp2 hdiv' _ hβp hβout
   · exact absurd ht (by decide)

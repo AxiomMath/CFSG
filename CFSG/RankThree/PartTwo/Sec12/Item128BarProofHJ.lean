@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item134Residual
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,7 +44,7 @@ theorem exists_sylow_le_centralizer {A K : Subgroup G} (hA : CFSG.Assembly.IsEle
       K.mul_mem (K.mul_mem hnK hx'.2) (K.inv_mem hnK)⟩
   have hn'3 : n' ^ 3 ^ k = 1 := Subtype.ext (by simpa using hn3)
   have hQ3 : IsPGroup 3 (Subgroup.zpowers n' ⊔ E : Subgroup K) :=
-    (isPGroup_zpowers_of_pow hn'3).to_sup_of_normal_right' hE3 hnE
+    (Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hn'3).to_sup_of_normal_right' hE3 hnE
   set Q : Subgroup K := Subgroup.zpowers n' ⊔ E with hQ
   have hQC : Q ≤ Subgroup.centralizer ({c'} : Set K) := by
     refine sup_le (Subgroup.zpowers_le.mpr ?_) ?_
@@ -230,7 +233,7 @@ theorem mem_zpowers_of_forall_mem_theta (h415 : Sec4.Item4_15) {K L₀ : Subgrou
   have h1 : (y'⁻¹ * z ^ m) ^ 3 ^ (1 + j) = 1 :=
     Sec13.pow_three_pow_mul_eq_one ((hyz.zpow_right m).inv_left) (by rw [inv_pow, hy'3, inv_one])
       (by rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hzj, one_zpow])
-  have h2 := Sec13.eq_one_of_pow_three_pow_of_not_dvd hθp hθ h1
+  have h2 := eq_one_of_mem_of_pow_three_pow hθp hθ h1
   rw [inv_mul_eq_one] at h2
   have h3 : y = c ^ m := by simpa [hy', hz] using congrArg Subtype.val h2
   rw [h3]

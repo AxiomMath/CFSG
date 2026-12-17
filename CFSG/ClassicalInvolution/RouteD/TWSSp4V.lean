@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.SCRTwinGenSp4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -95,7 +96,7 @@ theorem sp4_not_centralizes [Finite F] (h2 : (2 : F) ≠ 0)
     simpa [mul_assoc] using this
   have hA₁ : longBlock F 2 k A * longBlock F 2 k A * (longInv F 2 k)⁻¹ ∈
       Subgroup.center (StatedSp 2 F) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (longBlock F 2 k A * longBlock F 2 k A * (longInv F 2 k)⁻¹) * g⁻¹ =
         a * a * x⁻¹ := by
       rw [← hae, hA, hxg]
@@ -104,7 +105,7 @@ theorem sp4_not_centralizes [Finite F] (h2 : (2 : F) ≠ 0)
     exact hsq
   have hA₂ : longBlock F 2 (Fin.rev k) A' * longBlock F 2 (Fin.rev k) A' * (longInv F 2 k)⁻¹ ∈
       Subgroup.center (StatedSp 2 F) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (longBlock F 2 (Fin.rev k) A' * longBlock F 2 (Fin.rev k) A' *
         (longInv F 2 k)⁻¹) * g⁻¹ = a' * a' * x⁻¹ := by
       rw [← hae', hA', hxg]

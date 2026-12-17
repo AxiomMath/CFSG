@@ -223,7 +223,7 @@ private theorem s168e3_sp4_sigma_mem_of_realization
       have : Fact p.Prime := ⟨hp⟩
       intro hdvd
       obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
-      have hx2 : x ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV x
+      have hx2 : x ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV x
       have hp2dvd : p ∣ 2 := hx ▸ orderOf_dvd_iff_pow_eq_one.mpr hx2
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hp2dvd)
     have hfixM : ∀ x : W, x ≠ 1 → ∃ B : Subgroup ↥D.M, IsPGroup p B ∧ ¬ IsCyclic ↥B ∧

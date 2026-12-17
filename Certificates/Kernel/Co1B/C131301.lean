@@ -11,6 +11,10 @@ import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Co1BTriSortSound
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylData
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.String.Defs
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
 
 public section
 
@@ -24,16 +28,6 @@ open CFSG.KC.Co1BS0 CFSG.KC.Co1BSpin CFSG.KC.Co1B CFSG.KC.Co1F2 CFSG.KC.F2W CFSG
 
 local notation "U" => unpackR 24
 
-theorem isEmpty_ofList (p : List Char) : (String.ofList p).isEmpty = p.isEmpty := by
-  cases p with
-  | nil => rfl
-  | cons c p =>
-    simp only [List.isEmpty_cons]
-    rw [Bool.eq_false_iff]
-    intro h
-    have h2 := congrArg String.toList (String.isEmpty_iff.1 h)
-    simp at h2
-
 theorem parseNats_ofList (cs : List Char) (h : goodNl cs = true) :
     parseNats (String.ofList cs) = (numsNl cs).toArray := by
   unfold parseNats numsNl
@@ -45,7 +39,7 @@ theorem parseNats_ofList (cs : List Char) (h : goodNl cs = true) :
   congr 1
   have hf : ((fun t : String => !t.isEmpty) ∘ String.ofList) = fun p : List Char => !p.isEmpty := by
     funext p
-    simp only [Function.comp_apply, isEmpty_ofList]
+    simp only [Function.comp_apply, CFSG.ofList_isEmpty]
   rw [hf]
   refine List.map_congr_left fun p hp => ?_
   obtain ⟨hp1, hp2⟩ := List.mem_filter.1 hp
@@ -85,8 +79,8 @@ theorem pairsOf_toArray (l : List Nat) : pairsOf l.toArray = (pairsL l).toArray 
   · simp [pairsL_length]
   · intro i h1 h2
     simp only [Array.getElem_ofFn, List.getElem_toArray]
-    rw [pairsL_get l i (by simpa using h2), CFSG.KC.Co1BPair.get!_toArray,
-      CFSG.KC.Co1BPair.get!_toArray]
+    rw [pairsL_get l i (by simpa using h2), CFSG.arr_get,
+      CFSG.arr_get]
 
 @[expose] noncomputable def opsN : List Nat := numsNl OT.chars
 
@@ -118,7 +112,7 @@ theorem L_eq : L () = Array.ofFn (n := 3) fun j => Array.ofFn (n := nS) fun i =>
   have h : L () = Array.ofFn (n := 3) fun j => Array.ofFn (n := nS) fun i =>
       (parseNats LStr)[j.val * nS + i.val]! := rfl
   rw [h, LT.eq, parseNats_ofList _ goods.2.2]
-  simp only [CFSG.KC.Co1BPair.get!_toArray]
+  simp only [CFSG.arr_get]
   rfl
 
 theorem L_get {j i : Nat} (hj : j < 3) (hi : i < nS) : ((L ())[j]!)[i]! = LN.getD (j * nS + i) 0 := by
@@ -135,7 +129,7 @@ theorem opsK_sound {R : Nat → Nat} : ∀ {l : List (Nat × Nat)} {t : Nat}, op
     obtain ⟨h1, h⟩ := andB_true h
     obtain ⟨h2, h⟩ := andB_true h
     obtain ⟨h3, h4⟩ := andB_true h
-    rw [strictB_eq'] at h4
+    rw [CFSG.KC.SurjK.Pf.strictB_m] at h4
     intro s hs
     cases s with
     | zero => exact ⟨Eq.mp Nat.blt_eq h1, Eq.mp Nat.blt_eq h2, beq_of_eqK h3⟩
@@ -153,7 +147,7 @@ theorem parK_sound {LG : Nat → Nat} : ∀ {l : List (Nat × Nat)} {i : Nat}, p
     change andB (orB (Nat.beq i 0) (andB (Nat.blt o.1 i) (andB (Nat.blt o.2 3)
       (Nat.beq (LG (Nat.add (Nat.mul o.2 nSK) o.1)) i)))) (strictB (Nat.succ i) (parK LG l)) = true at h
     obtain ⟨h1, h2⟩ := andB_true h
-    rw [strictB_eq'] at h2
+    rw [CFSG.KC.SurjK.Pf.strictB_m] at h2
     intro s hs hne
     cases s with
     | zero =>
@@ -184,7 +178,7 @@ theorem leftK_sound {R E LG : Nat → Nat} : ∀ {l : List Nat} {t : Nat}, leftK
     obtain ⟨h1, h⟩ := andB_true h
     obtain ⟨h0, h⟩ := andB_true h
     obtain ⟨h2, h3⟩ := andB_true h
-    rw [strictB_eq'] at h3
+    rw [CFSG.KC.SurjK.Pf.strictB_m] at h3
     intro s hs
     cases s with
     | zero => exact ⟨Eq.mp Nat.blt_eq h1, Nat.eq_of_beq_eq_true h0, beq_of_eqK h2⟩
@@ -193,8 +187,6 @@ theorem leftK_sound {R E LG : Nat → Nat} : ∀ {l : List Nat} {t : Nat}, leftK
       have := leftK_sound h3 s (by simpa using hs)
       rw [List.getElem_cons_succ, e]
       exact this
-
-theorem mulU (A B : Nat) : mul (U A) (U B) = U (mulWK A B) := mul_unpackW A B
 
 theorem opsF : (pairsL opsN).length = 1153 ∧ opsK RG (pairsL opsN) 0 = true := by
   have h := kOps
@@ -253,7 +245,7 @@ theorem bRows_eq : bRows () = U (RG 1) := by
 
 theorem biRows_eq : biRows () = U (RG 2) := by
   have h : biRows () = mul (bRows ()) (bRows ()) := rfl
-  rw [h, bRows_eq, mulU, invF.2]
+  rw [h, bRows_eq, mul_unpackWK, invF.2]
 
 theorem toArray_map_push (f : Nat → Array Nat) (n : Nat) :
     (((List.range n).map f).toArray).push (f n) = ((List.range (n + 1)).map f).toArray := by
@@ -275,13 +267,14 @@ theorem regs_build : ∀ n ≤ 1153, buildN #[aRows (), bRows (), biRows ()]
     rw [buildN]
     rw [regs_build n (by omega)]
     have hsz : (((List.range (n + 3)).map fun k => U (RG k)).toArray).size = n + 3 := by simp
-    rw [hsz, Nat.add_sub_cancel, ops_eq]
+    simp only [hsz, Nat.add_sub_cancel]
+    rw [ops_eq]
     have hl := opsF.1
     have hn' : n < (pairsL opsN).length := by omega
     rw [getElem!_pos (pairsL opsN).toArray n (by simpa using hn'), List.getElem_toArray]
     obtain ⟨h1, h2, h3⟩ := opsK_sound opsF.2 n hn'
     simp only [Nat.zero_add] at h1 h2 h3
-    rw [get!_map_range _ h1, get!_map_range _ h2, mulU, ← h3]
+    rw [get!_map_range _ h1, get!_map_range _ h2, mul_unpackWK, ← h3]
     exact toArray_map_push (fun k => U (RG k)) (n + 3)
 
 theorem regsM_eq : regsM () = ((List.range 1156).map fun k => U (RG k)).toArray := by
@@ -298,19 +291,18 @@ theorem genM_eq {j : Nat} (hj : j < 3) : genM j = U (GK RG j) := by
   · exact get!_map_range _ (by decide)
   · exact get!_map_range _ (by decide)
 
-theorem one_eq' : one = U oneK := one_eq
-
 theorem elts_build : ∀ n ≤ nS - 1, buildN #[one]
     (fun acc i => mul (genM ((par ())[i]!).2) (acc[((par ())[i]!).1]!)) n =
       ((List.range (n + 1)).map fun k => U (EG k)).toArray
   | 0, _ => by
-    rw [buildN, one_eq', ← beq_of_eqK kE0]
+    rw [buildN, CFSG.KC.Co1B.one_eq, ← beq_of_eqK kE0]
     rfl
   | n + 1, hn => by
     rw [buildN]
     rw [elts_build n (by omega)]
     have hsz : (((List.range (n + 1)).map fun k => U (EG k)).toArray).size = n + 1 := by simp
-    rw [hsz, par_eq]
+    simp only [hsz]
+    rw [par_eq]
     have hl := parF.1
     have hn' : n + 1 < (pairsL parN).length := by
       rw [hl]
@@ -318,7 +310,7 @@ theorem elts_build : ∀ n ≤ nS - 1, buildN #[one]
       omega
     rw [getElem!_pos (pairsL parN).toArray (n + 1) (by simpa using hn'), List.getElem_toArray]
     obtain ⟨h1, h2, h3⟩ := par131S (n + 1) hn' (by omega)
-    rw [genM_eq h2, get!_map_range _ h1, mulU, ← h3]
+    rw [genM_eq h2, get!_map_range _ h1, mul_unpackWK, ← h3]
     exact toArray_map_push (fun k => U (EG k)) (n + 1)
 
 theorem eltsM_eq : eltsM () = ((List.range nS).map fun k => U (EG k)).toArray := by
@@ -338,9 +330,9 @@ theorem sortF : (∀ t < nS - 1, EG (SG t) < EG (SG (t + 1))) ∧ (∀ t < nS, S
   unfold sortK at h
   obtain ⟨h1, h⟩ := andB_true h
   obtain ⟨h2, h3⟩ := andB_true h
-  refine ⟨fun t ht => Eq.mp Nat.blt_eq (allN_true' h1 t ht), fun t ht => Eq.mp Nat.blt_eq
-    (allN_true' h2 t ht), fun i hi => ?_⟩
-  have := Eq.mp Nat.blt_eq (allN_true' h3 i hi)
+  refine ⟨fun t ht => Eq.mp Nat.blt_eq (CFSG.KC.Co1F2.ctAllN_spec h1 t ht), fun t ht => Eq.mp Nat.blt_eq
+    (CFSG.KC.Co1F2.ctAllN_spec h2 t ht), fun i hi => ?_⟩
+  have := Eq.mp Nat.blt_eq (CFSG.KC.Co1F2.ctAllN_spec h3 i hi)
   have e : Nat.shiftLeft 1 576 = 2 ^ 576 := by
     change 1 <<< 576 = _
     rw [Nat.shiftLeft_eq, Nat.one_mul]
@@ -420,7 +412,7 @@ theorem tabMul_spec : ∀ a < nS, ∀ b < nS, tabMul (par ()) (L ()) a b < nS �
     rw [tabMul]
     by_cases h0 : a = 0
     · subst h0
-      rw [dite_eq_right (Nat.not_lt_zero _), beq_of_eqK kE0, ← one_eq', one_mul']
+      rw [dite_eq_right (Nat.not_lt_zero _), beq_of_eqK kE0, ← CFSG.KC.Co1B.one_eq, one_mul']
       exact ⟨hb, rfl⟩
     · have hpa : a < (pairsL parN).length := by rw [parF.1]; exact ha
       obtain ⟨h1, h2, h3⟩ := par131S a hpa h0
@@ -446,14 +438,14 @@ theorem tabMul_spec : ∀ a < nS, ∀ b < nS, tabMul (par ()) (L ()) a b < nS �
         rw [this, Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hc]
       rw [hd, hm] at hvE
       refine ⟨hv, ?_⟩
-      rw [← hvE, ← mulU, hcE, ← mul_assoc', mulU, ← h3]
+      rw [← hvE, ← mul_unpackWK, hcE, ← mul_assoc', mul_unpackWK, ← h3]
 
 theorem comm_iff {a b : Nat} (ha : a < nS) (hb : b < nS) :
     (tabMul (par ()) (L ()) a b == tabMul (par ()) (L ()) b a) =
       eqK (mulWK (EG a) (EG b)) (mulWK (EG b) (EG a)) := by
   obtain ⟨h1, e1⟩ := tabMul_spec a ha b hb
   obtain ⟨h2, e2⟩ := tabMul_spec b hb a ha
-  rw [← beq_unpack, ← mulU, ← mulU, ← e1, ← e2]
+  rw [← beq_unpack, ← mul_unpackWK, ← mul_unpackWK, ← e1, ← e2]
   apply Bool.eq_iff_iff.2
   rw [beq_iff_eq, beq_iff_eq]
   exact ⟨fun h => h ▸ rfl, fun h => U_inj h1 h2 h⟩
@@ -464,8 +456,8 @@ theorem cube_iff {a : Nat} (ha : a < nS) :
   obtain ⟨h2, e2⟩ := tabMul_spec a ha _ h1
   have hc : cubeK EG a = eqK (mulWK (EG a) (mulWK (EG a) (EG a))) oneK := by
     unfold cubeK
-    rw [strictB_eq']
-  rw [hc, ← beq_unpack, ← mulU, ← mulU, ← e1, ← e2, ← beq_of_eqK kE0]
+    rw [CFSG.KC.SurjK.Pf.strictB_m]
+  rw [hc, ← beq_unpack, ← mul_unpackWK, ← mul_unpackWK, ← e1, ← e2, ← beq_of_eqK kE0]
   apply Bool.eq_iff_iff.2
   simp only [bne_iff_ne, ne_eq, Bool.not_eq_true', beq_eq_false_iff_ne]
   exact ⟨fun h e => h (U_inj h2 (by decide) e), fun h e => h (e ▸ rfl)⟩
@@ -476,8 +468,8 @@ theorem wit_count {a : Nat} (ha : a < nS) (h : witK EG WG a = true) :
   have hk : ∀ k < 81, witAt WG a k < nS ∧ (k ≠ 0 → witAt WG a (k - 1) < witAt WG a k) ∧
       eqK (mulWK (EG a) (EG (witAt WG a k))) (mulWK (EG (witAt WG a k)) (EG a)) = true := by
     intro k hk
-    have h' := allN_true' h k hk
-    rw [strictB_eq'] at h'
+    have h' := CFSG.KC.Co1F2.ctAllN_spec h k hk
+    rw [CFSG.KC.SurjK.Pf.strictB_m] at h'
     obtain ⟨h1, h⟩ := andB_true h'
     obtain ⟨h2, h3⟩ := andB_true h
     refine ⟨Eq.mp Nat.blt_eq h1, fun hk0 => ?_, h3⟩
@@ -532,7 +524,7 @@ theorem comm_conj131 {b c : Nat} (hb : b < nS) (h : cj131K EG c b = true)
     (ih : ∀ p < b, p ≠ 0 → cubeK EG p = true → 81 ≤ tabComm (par ()) (L ()) nS p) :
     81 ≤ tabComm (par ()) (L ()) nS b := by
   unfold cj131K at h
-  rw [strictB_eq', strictB_eq', strictB_eq'] at h
+  rw [CFSG.KC.SurjK.Pf.strictB_m, CFSG.KC.SurjK.Pf.strictB_m, CFSG.KC.SurjK.Pf.strictB_m] at h
   generalize Nat.land c 32767 = p at h
   generalize Nat.land (Nat.shiftRight c 15) 32767 = k at h
   generalize Nat.shiftRight c 30 = k' at h
@@ -551,16 +543,16 @@ theorem comm_conj131 {b c : Nat} (hb : b < nS) (h : cj131K EG c b = true)
   have hk : k < nS := Eq.mp Nat.blt_eq h3
   have hk' : k' < nS := Eq.mp Nat.blt_eq h4
   have hp : p < nS := by omega
-  have e5 : mul (U (EG k)) (U (EG k')) = one := by rw [mulU, one_eq']; exact beq_of_eqK h5
-  have e6 : mul (U (EG k')) (U (EG k)) = one := by rw [mulU, one_eq']; exact beq_of_eqK h6
+  have e5 : mul (U (EG k)) (U (EG k')) = one := by rw [mul_unpackWK, CFSG.KC.Co1B.one_eq]; exact beq_of_eqK h5
+  have e6 : mul (U (EG k')) (U (EG k)) = one := by rw [mul_unpackWK, CFSG.KC.Co1B.one_eq]; exact beq_of_eqK h6
   have e7 : mul (U (EG b)) (U (EG k)) = mul (U (EG k)) (U (EG p)) := by
-    rw [mulU, mulU]
+    rw [mul_unpackWK, mul_unpackWK]
     exact beq_of_eqK h7
   have hB : U (EG b) = mul (mul (U (EG k)) (U (EG p))) (U (EG k')) := by
     rw [← e7, mul_assoc', e5, mul_one131]
   have canc : ∀ A B, mul (U (EG k')) (mul (U (EG k)) (mul (U A) (U B))) = mul (U A) (U B) := by
     intro A B
-    rw [← mul_assoc', e6, mulU, one_mul']
+    rw [← mul_assoc', e6, mul_unpackWK, one_mul']
   let φ := fun y => tabMul (par ()) (L ()) (tabMul (par ()) (L ()) k y) k'
   have hφ : ∀ y < nS, φ y < nS ∧ U (EG (φ y)) = mul (mul (U (EG k)) (U (EG y))) (U (EG k')) := by
     intro y hy
@@ -585,10 +577,10 @@ theorem comm_conj131 {b c : Nat} (hb : b < nS) (h : cj131K EG c b = true)
     have hyS := List.mem_range.1 hy1
     rw [comm_iff hp hyS] at hy2
     have hc : mul (U (EG p)) (U (EG y)) = mul (U (EG y)) (U (EG p)) := by
-      rw [mulU, mulU]
+      rw [mul_unpackWK, mul_unpackWK]
       exact beq_of_eqK hy2
     refine List.mem_filter.2 ⟨List.mem_range.2 (hφ y hyS).1, ?_⟩
-    rw [comm_iff hb (hφ y hyS).1, ← beq_unpack, ← mulU, ← mulU, (hφ y hyS).2, hB, beq_iff_eq]
+    rw [comm_iff hb (hφ y hyS).1, ← beq_unpack, ← mul_unpackWK, ← mul_unpackWK, (hφ y hyS).2, hB, beq_iff_eq]
     simp only [mul_assoc']
     rw [canc, canc, ← mul_assoc' (U (EG p)) (U (EG y)), hc]
     simp only [mul_assoc']
@@ -612,9 +604,9 @@ theorem kill_cl : ∀ a < nS, orB (Nat.beq a 0) (orB (notB (cubeK EG a))
         (Bool.rec (motive := fun _ => Bool) (cj131K EG (CJG a) a) (witK EG WG a)
           (Nat.beq (CJG a) 0))) = true := by
     intro lo n h h1 h2
-    have := allN_true' h (a - lo) (by omega)
+    have := CFSG.KC.Co1F2.ctAllN_spec h (a - lo) (by omega)
     have e : Nat.add lo (a - lo) = a := Nat.add_sub_cancel' h1
-    rw [strictB_eq', e] at this
+    rw [CFSG.KC.SurjK.Pf.strictB_m, e] at this
     exact this
   have hK : ∀ c < 20, kill131K EG WG CJG (1024 * c) (if c = 19 then 227 else 1024) = true := by
     intro c hc
@@ -654,7 +646,7 @@ theorem c131301 : CFSG.Sporadic.Co1.S0.co1S0Check () = true := by
   have hn : nS = 19683 := rfl
   have hinv : invOK () = true := by
     unfold invOK
-    rw [bRows_eq, biRows_eq, mulU, invF.1, one_eq']
+    rw [bRows_eq, biRows_eq, mul_unpackWK, invF.1, CFSG.KC.Co1B.one_eq]
     exact beq_self_eq_true _
   have hshape : shapeOK () = true := by
     unfold shapeOK
@@ -718,7 +710,7 @@ theorem c131301 : CFSG.Sporadic.Co1.S0.co1S0Check () = true := by
       rw [this, Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hi]
     rw [hd, hm] at hvE
     refine ⟨hv, ?_⟩
-    rw [genM_eq hj, E_get hi, E_get hv, mulU, hvE]
+    rw [genM_eq hj, E_get hi, E_get hv, mul_unpackWK, hvE]
     exact beq_self_eq_true _
   have hdist : distinctOK () = true := by
     unfold distinctOK

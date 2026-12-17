@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L123aVec
 public import CFSG.GH74.GLS.LU.Local.Core2
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -20,7 +22,7 @@ theorem sec123_card_D [Finite G] {φ₁ φ₂ : (Fin 5 → ZMod 2) → G} {V₁ 
     Nat.card ↥((V₁ ⊓ centralizer ({h} : Set G)) ⊔ (V₂ ⊓ centralizer ({h} : Set G))) = 64 := by
   have hc : ∀ a ∈ V₁ ⊓ centralizer ({h} : Set G), ∀ b ∈ V₂ ⊓ centralizer ({h} : Set G),
       a * b = b * a := fun a ha b hb => hcomm a ha.1 b hb.1
-  have key := CFSG.GH74.GLS.LU.Local.card_sup_mul_card_inf_of_commute hc
+  have key := card_sup_mul_card_inf_of_forall_commute hc
   have hbot : (V₁ ⊓ centralizer ({h} : Set G)) ⊓ (V₂ ⊓ centralizer ({h} : Set G)) = ⊥ := by
     refine le_bot_iff.mp ?_
     rw [← hinf]
@@ -40,8 +42,8 @@ theorem sec123_E7 [Finite G] {D : Subgroup G} (hD : CFSG.Open.IsElemAbelian 2 D)
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (show Commute a s from hDs a ha) i).eq
   refine ⟨CFSG.Open.IsElemAbelian.sup_of_commute hD
-    (CFSG.Open.isElemAbelian_zpowers (x := s) (p := 2) (by rw [sq]; exact hs)) hcomm, ?_⟩
-  have key := CFSG.GH74.GLS.LU.Local.card_sup_mul_card_inf_of_commute hcomm
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (x := s) (p := 2) (by rw [sq]; exact hs)) hcomm, ?_⟩
+  have key := card_sup_mul_card_inf_of_forall_commute hcomm
   have hbot : D ⊓ zpowers s = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).mpr ?_
     rintro x ⟨hxD, hxs⟩

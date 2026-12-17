@@ -14,8 +14,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 
 attribute [local irreducible] nbr nbrC vtab vtabs aPts wPts trips aIdx vIdx cells p1 cellReps deck
 
-theorem pr_val (u : Fin 8991) : (pr u).1 = u.1 % 2997 := rfl
-
 @[expose] def admTC (S : Set (Fin 8991)) : Prop :=
   ∃ v ∈ S, 2835 ≤ (pr v).1 ∧ ∀ w ∈ S, w ≠ v → (pr w).1 < 2835
 
@@ -70,7 +68,7 @@ theorem admTC_of_triC {x y z : Fin 8991} (h : triC nbrC x y z = true) : admTC {x
     · exact absurd rfl hne
 
 theorem triangulableBy_Γc : TriangulableBy Γc admTC := by
-  obtain ⟨_, _, _, _, _, h⟩ := cover_elim_check
+  obtain ⟨_, _, _, _, _, h⟩ := CertificateChecks.KernelSpor.L2CG.elim_true
   exact CFSG.KC.RankElim.triangulableBy_of_ok (fun _ _ _ h => admTC_of_triC h) h
 
 @[expose] noncomputable def Fp : Subgroup F := MulAction.stabilizer F pt

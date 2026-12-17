@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.TwistDce3.Words
 public import CFSG.Certificates.Kernel.TwistDce2.Walk
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.KC.TwDce2 hiding evP isOne tStep posStep walkRun walkOK recOK foldStep
 open CFSG.KC.TwDce3 CFSG.KC.YModel CFSG.Certificates.CosetEnumeration
 open CFSG.Certificates.TwDce.Words hiding evP_eq isOne_spec wsMk_spec wsFail_lt dN1_lt dN2_lt
 open CFSG.Certificates.TwDce.Core hiding wsBad_fail
-open CFSG.Certificates.TwDce2.Words hiding evP_eq isOne_spec
+open CFSG.Certificates.TwDce2.Words hiding isOne_spec
 open CFSG.Certificates.TwDce2.Walk hiding val_one2 val_eq_of_isOne2 step_core2 tStep_spec
   posStep_mk posStep_fail foldl_fail posStep_spec walk_list wR2 walkRun_eq walk_core walkOK_spec
 open CFSG.Certificates.TwDce3.Words
@@ -138,11 +139,11 @@ theorem tStep_spec (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x c
   cases fwd
   all_goals
     unfold tStep at hf ⊢
-    simp only [sW_eq, brec_eq, ↓reduceIte, Bool.false_eq_true] at hf ⊢
+    simp only [sW_eq, bool_rec_eq, ↓reduceIte, Bool.false_eq_true] at hf ⊢
     split_ifs at hf ⊢ with hc
     swap
     · exact absurd hf (by rw [wsBad_fail]; norm_num)
-    simp only [kandB_iff] at hc
+    simp only [KC.KDenseP.rpAnd] at hc
     obtain ⟨hfr, hfa, hk, hS, hT', h1⟩ := hc
     have hR := hH _ (Nat.blt_eq.mp hfr)
     have hfa' : dKind (RD (hNat J 20)) < 3 := Nat.blt_eq.mp hfa
@@ -170,7 +171,7 @@ theorem posStep_mk (r w pos : ℕ) (back : Bool) (s a : ℕ) :
       else if Nat.beq (wAt w pos) 14 = true then eStep INVM RD RW r (wsK s) a (wsJ s) back
       else tStep PB F INVM BS NB NT PSF PSB RD RW RA r (wsK s) a (wsJ s)
         (if back = true then Nat.beq (wAt w pos) 13 else Nat.beq (wAt w pos) 12) := by
-  simp only [posStep, sW_eq, brec_eq]
+  simp only [posStep, sW_eq, bool_rec_eq]
 
 theorem posStep_fail (r w pos : ℕ) (back : Bool) {st : WS} (h : wsFail st.1 = 1) :
     wsFail (posStep PB F INVM BS NB NT PSF PSB RD RW RA r w pos back st).1 = 1 := by
@@ -340,7 +341,7 @@ theorem walkRun_eq (r w a n : ℕ) (back : Bool) (st : WS) :
                 (posStep PB F INVM BS NB NT PSF PSB RD RW RA r w
                   (Bool.rec (motive := fun _ => Nat) (Nat.add a (Nat.sub (Nat.sub n 1) j))
                     (Nat.sub a (Nat.sub (Nat.sub n 1) j)) back) back (s', x')))) := rfl
-        rw [e0, sW_eq, sW_eq, brec_eq]
+        rw [e0, sW_eq, sW_eq, bool_rec_eq]
         rfl
       rw [e, ih (by omega), show n - (j + 1) = n - 1 - j by omega,
         show n - j = n - 1 - j + 1 by omega, List.range'_succ]
@@ -375,15 +376,15 @@ theorem walk_core (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x c)
       (Nat.blt c 14) = true) :
     (dKind d = 2 ∧ CE H (X (dN1 d) * val x (RW r) * t) (X (dN2 d) * val x (RA r))) ∨
     (dKind d = 3 ∧ CE H (X (dN1 d)) (X (dN2 d) * val x (RW r))) := by
-  rw [brec_eq] at h
+  rw [bool_rec_eq] at h
   by_cases h14 : Nat.blt c 14 = true
-  · rw [ite_eq_left h14, kandB_iff, brec_eq] at h
+  · rw [ite_eq_left h14, KC.KDenseP.rpAnd, bool_rec_eq] at h
     obtain ⟨hk2, h⟩ := h
     left
     refine ⟨Nat.eq_of_beq_eq_true hk2, ?_⟩
     by_cases h12 : Nat.beq c 12 = true
     · rw [ite_eq_left h12] at h
-      simp only [kandB_iff] at h
+      simp only [KC.KDenseP.rpAnd] at h
       obtain ⟨hkf, hkb, h1f, h1b⟩ := h
       rw [hv12 (Nat.eq_of_beq_eq_true h12)] at key
       rw [← Nat.eq_of_beq_eq_true hkf, ← Nat.eq_of_beq_eq_true hkb,
@@ -391,7 +392,7 @@ theorem walk_core (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x c)
         val_eq_of_isOne3 hinv hone hRA gb (by norm_num) h1b]
       exact key
     · rw [ite_eq_right h12] at h
-      simp only [kandB_iff] at h
+      simp only [KC.KDenseP.rpAnd] at h
       obtain ⟨h13, hkb, hkf, h1b, h1f⟩ := h
       rw [hv13 (Nat.eq_of_beq_eq_true h13)] at key
       rw [← Nat.eq_of_beq_eq_true hkb, ← Nat.eq_of_beq_eq_true hkf,
@@ -399,7 +400,7 @@ theorem walk_core (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x c)
         val_eq_of_isOne3 hinv hone hRA gf (by norm_num) h1f]
       exact ce_flip_inv key
   · rw [ite_eq_right h14] at h
-    simp only [kandB_iff] at h
+    simp only [KC.KDenseP.rpAnd] at h
     obtain ⟨h14', hk3, hkf, hkb, h1⟩ := h
     right
     refine ⟨Nat.eq_of_beq_eq_true hk3, ?_⟩
@@ -431,7 +432,7 @@ theorem walkOK_spec (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x 
     (dKind d = 2 ∧ CE H (X (dN1 d) * val x (RW r) * t) (X (dN2 d) * val x (RA r))) ∨
     (dKind d = 3 ∧ CE H (X (dN1 d)) (X (dN2 d) * val x (RW r))) := by
   unfold walkOK at h
-  simp only [sB_eq, walkRun_eq, kandB_iff] at h
+  simp only [sB_eq, walkRun_eq, KC.KDenseP.rpAnd] at h
   obtain ⟨hh0, hg, hff, hfb, -, h⟩ := h
   obtain ⟨hL, hlt, hwv⟩ := hWD _ (land4095_lt J)
   generalize WD (Nat.land J 4095) = w at hL hlt hwv hg hff hfb h

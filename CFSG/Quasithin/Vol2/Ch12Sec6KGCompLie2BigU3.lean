@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.L32ACSkPfU3
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherRankOneRoot
 public import CFSG.RankThree.CentralLiftU.HypRankOne
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.OrderSylow
 
 public section
 
@@ -284,7 +285,7 @@ theorem false_of_autConf_psu3 {M : Type} [Group M] {f : ℕ} (hf : 3 ≤ f)
     have h1 := card_of_isPSL34 h34
     rw [← Nat.card_congr e'.toEquiv, hcard] at h1
     exact ordTwistedA_two_ne h8 h1
-  exact not_autConf_of_at (isSylowTwoOf_u3 hU) (n4At_u3 hU (by omega)) h34 (cbAt_psu3 hU)
+  exact not_autConf_of_at (Vol2.Ch11.SecD.BK10.U3.isSylowTwoOf_hyp hU) (n4At_u3 hU (by omega)) h34 (cbAt_psu3 hU)
     (invAt_psu3 hU hf) (h.map e')
 
 end CFSG.Quasithin.H13.S126C

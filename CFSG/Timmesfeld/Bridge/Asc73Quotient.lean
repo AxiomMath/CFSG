@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.Asc73Central
 public import CFSG.Timmesfeld.Bridge.InvolutionSet
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,20 +17,6 @@ open CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Connectivity
       ∀ d ∈ D, BenderSuzuki.IsStronglyEmbeddedOrder (compStab hN d)
 
 variable {G : Type} [Group G] {D : Set G}
-
-theorem mem_zpowers_of_mul_self {x y : G} (hx : x * x = 1) :
-    y ∈ Subgroup.zpowers x ↔ y = 1 ∨ y = x := by
-  constructor
-  · intro hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-    · left
-      rw [← two_mul, zpow_mul, zpow_two, hx, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, zpow_two, hx, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 theorem not_mem_of_mem_center (hdisc : Disconnected D) {x : G} (hxc : x ∈ Subgroup.center G) :
     x ∉ D := by
@@ -131,7 +119,7 @@ theorem false_of_mem_center (hS : SchurNarrowInput) [Finite G] (hN : IsNormalSet
   have hsurj : Function.Surjective φ := QuotientGroup.mk'_surjective _
   have hkerφ : ∀ g, φ g = 1 ↔ g ∈ Subgroup.zpowers x := fun g => QuotientGroup.eq_one_iff g
   have hker : ∀ g, φ g = 1 → g = 1 ∨ g = x := fun g h =>
-    (mem_zpowers_of_mul_self hxx).1 ((hkerφ g).1 h)
+    (mem_zpowers_sq hxx).1 ((hkerφ g).1 h)
   have hφ1 : ∀ d ∈ D, φ d ≠ 1 := fun d hd h1 => by
     rcases hker d h1 with h | h
     · exact hD.ne_one hd h
@@ -194,7 +182,7 @@ theorem false_of_mem_center (hS : SchurNarrowInput) [Finite G] (hN : IsNormalSet
       obtain ⟨n, hn⟩ := S.isPGroup ⟨y, hy⟩
       exact hsq y n (by simpa using congrArg Subtype.val hn)
     refine not_mem_commutator_of_sylow_commute hxc hx2 S (fun a ha b hb => ?_) hxG
-    exact (commute_iff_mul_sq_eq_one (hS2 a ha) (hS2 b hb)).2
+    exact (commute_iff_sq_eq_one (hS2 a ha) (hS2 b hb)).2
       (by rw [pow_two]; exact hS2 _ ((S : Subgroup G).mul_mem ha hb))
   ·
     obtain ⟨w, hw2, hwK, hwc⟩ := hS G x hK hxc hx2 hxG M N hMn hNn hMNn hMN hModd hNodd hSzU

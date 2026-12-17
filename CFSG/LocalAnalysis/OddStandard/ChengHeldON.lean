@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldONPerm
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldONRelators
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,16 +12,6 @@ open CFSG.ONSchreier CFSG.Blueprint
 
 namespace ONSylow
 
-theorem exists_sylow_of_mulEquiv {Γ G P : Type*} [Group Γ] [Group G] [Group P] [Finite P]
-    (e : G ≃* P) (S : Sylow 2 P) (f : Γ ≃* ↥(S : Subgroup P)) :
-    ∃ R : Sylow 2 G, Nonempty (Γ ≃* ↥(R : Subgroup G)) := by
-  have : Finite G := Finite.of_equiv _ e.symm.toEquiv
-  have hS : Function.Surjective e.symm.toMonoidHom := e.symm.surjective
-  have eK : ↥(S : Subgroup P) ≃* ↥(S.mapSurjective hS : Subgroup G) :=
-    (Subgroup.equivMapOfInjective _ _ e.symm.injective).trans
-      (MulEquiv.subgroupCongr (Sylow.coe_mapSurjective hS S).symm)
-  exact ⟨S.mapSurjective hS, ⟨f.trans eK⟩⟩
-
 theorem exists_sylow_onT32Chain :
     ∃ R : Sylow 2 NativeSporadic.ON,
       Nonempty (↥onT32Chain.originalSubgroup ≃* ↥(R : Subgroup NativeSporadic.ON)) := by
@@ -29,7 +20,7 @@ theorem exists_sylow_onT32Chain :
   have e4 : onT ≃* ↥(onTSylow : Subgroup Pv) :=
     (Subgroup.subgroupOfEquivOfLe onT_le).symm.trans
       (MulEquiv.subgroupCongr onTSylow_coe.symm)
-  exact exists_sylow_of_mulEquiv onEquivPv onTSylow (e3.trans e4)
+  exact exists_sylow_of_equiv onEquivPv onTSylow (e3.trans e4)
 
 end ONSylow
 

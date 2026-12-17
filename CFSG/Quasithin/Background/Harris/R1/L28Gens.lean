@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.CertF8
 public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.Quasithin.Background.Harris.R1.D4VertWords
+public import CFSG.Shared.Quasithin.Recognition.CertF8
 
 public section
 
@@ -114,12 +115,8 @@ namespace CFSG.Quasithin.Background.Harris.R1
 
 open CFSG.Quasithin CFSG.Quasithin.Background.Harris.R1.L28Gens
 
-theorem card_GF8 : Nat.card GF8 = 2 ^ 3 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
 @[expose] noncomputable def fieldIso : GF8 ≃+* GaloisField 2 3 :=
-  CFSG.ClassicalModels.finiteFieldEquivGaloisField GF8 2 3 (by norm_num) card_GF8
+  CFSG.ClassicalModels.finiteFieldEquivGaloisField GF8 2 3 (by norm_num) GH74.KGroups.L28.card_GF8
 
 @[expose] noncomputable def psiIso : Matrix.ProjectiveSpecialLinearGroup (Fin 2) GF8 ≃*
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 3) :=

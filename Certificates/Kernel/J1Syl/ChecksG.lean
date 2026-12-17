@@ -26,15 +26,12 @@ open CFSG.KC.Enum CFSG.KS.PEnum CFSG.Sporadic.J1.Sylow.Native CertificateChecks.
 
 theorem fMov8D_ok : fMov8D = true := by quickRfl
 
-private theorem strictB_eqG (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem slice_of {L N s : Nat} {p : Nat → Bool}
     (h : ∀ d < L, Nat.add (Nat.mul s L) d < N → p (Nat.add (Nat.mul s L) d) = true) :
     slice L N s p = true := by
   unfold slice
   refine CFSG.KS.PackFld.allN_of_forall fun d hd => ?_
-  rw [strictB_eqG]
+  rw [CFSG.KS.PackFld.strictB_eqP]
   show bIf(Nat.blt (Nat.add (Nat.mul s L) d) N, p (Nat.add (Nat.mul s L) d), true) = true
   cases hb : Nat.blt (Nat.add (Nat.mul s L) d) N
   · rfl

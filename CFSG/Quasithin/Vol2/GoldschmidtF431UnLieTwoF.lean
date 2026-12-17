@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLieTwoC
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public noncomputable section
 

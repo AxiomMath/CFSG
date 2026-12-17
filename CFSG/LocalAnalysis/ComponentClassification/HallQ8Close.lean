@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HallQ8Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -58,17 +60,6 @@ theorem pow_two_pow_cy (h : Q8Cfg D c) {e : ℕ} (he : 3 ≤ e) {v : G} (hv : v 
     · rw [h1, e1]
   exact eq_cy_or_inv h (pow_mem hv _) hsq
 
-omit [Finite G] in
-theorem conj_pow' (v a : G) (n : ℕ) : (a⁻¹ * v * a) ^ n = a⁻¹ * v ^ n * a := by
-  have := conj_pow (a := a⁻¹) (b := v) (i := n)
-  simpa using this
-
-omit [Finite G] in
-theorem orderOf_conj' (v a : G) : orderOf (a⁻¹ * v * a) = orderOf v := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj a⁻¹) v
-  rw [MulAut.conj_apply, inv_inv] at h
-  exact h
-
 theorem claim3_pow (h : Q8Cfg D c) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) (hDS : D ≤ S)
     {e : ℕ} (he : 3 ≤ e) {v a : G} (hv : v ∈ zpowers c) (hord : orderOf v = 2 ^ e)
     (hwS : a⁻¹ * v * a ∈ S) :
@@ -78,7 +69,7 @@ theorem claim3_pow (h : Q8Cfg D c) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) (hD
   set w := a⁻¹ * v * a with hw
   set yw := w ^ (2 ^ (e - 2)) with hyw
   have hTh : Th c yw := by
-    rw [hyw, hw, conj_pow']
+    rw [hyw, hw, LocalAnalysis.GLTheoremB.MovingAround.Lemma118T.conj_pow_eq]
     rcases pow_two_pow_cy h he hv hord with e1 | e1
     · rw [e1]
       exact Th_conj Th_cy a
@@ -109,7 +100,7 @@ theorem claim3_close (h : Q8Cfg D c) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) (
       have h3 := hc.inv_right
       rw [inv_inv] at h3
       exact h3
-  have hword : orderOf w = 2 ^ e := by rw [hw, orderOf_conj', hord]
+  have hword : orderOf w = 2 ^ e := by rw [hw, GF2Type.CenterFour.orderOf_conj_eq', hord]
   have hw2 : w * w ≠ 1 := by
     intro h1
     have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h1)
@@ -123,7 +114,7 @@ theorem claim3_close (h : Q8Cfg D c) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) (
   have hcj := zpowers_cjS (v := v) (a := a) (w := w) rfl
   have hDN : D ≤ normalizer ((cjS (zpowers v) a : Subgroup G) : Set G) := by
     rw [hcj]
-    exact le_normalizer_of_norm hnorm
+    exact le_normalizer_zpowers hnorm
   have := lemmaW h hS hDS hVD hSV hDN
   rw [hcj] at this
   exact this (mem_zpowers w)
@@ -159,7 +150,7 @@ theorem claim3 (h : Q8Cfg D c) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) (hDS : 
     rcases h.dih _ hD2 with h1 | ⟨h1, -⟩
     · exact h1
     · exfalso
-      have hword : orderOf w = 2 ^ (e + 1) := by rw [hw, orderOf_conj', hord]
+      have hword : orderOf w = 2 ^ (e + 1) := by rw [hw, GF2Type.CenterFour.orderOf_conj_eq', hord]
       have h2 : orderOf w ∣ 4 := orderOf_dvd_of_pow_eq_one (by
         rw [show (4 : ℕ) = 2 + 2 by rfl, pow_add, sq]
         rw [show w * w * (w * w) = 1 from h1])

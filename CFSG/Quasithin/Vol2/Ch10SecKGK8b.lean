@@ -13,30 +13,12 @@ namespace C10KG
 
 variable (a : ℕ) {K : Type} [Field K] [CharP K 2]
 
-omit [CharP K 2] in
-theorem det_suzukiS_eq_one (u v : K) : (suzukiS a u v).det = 1 := by
-  rw [← Matrix.det_transpose, Matrix.det_of_isUpperTriangular]
-  · simp [suzukiS, Fin.prod_univ_four]
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [suzukiS]
-
-omit [CharP K 2] in
-variable (K) in
-theorem suzukiW_mul_suzukiW : suzukiW K * suzukiW K = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [suzukiW, Matrix.mul_apply, Fin.sum_univ_four]
-
 theorem suzukiS_mulVec_add (u v : K) (x : Fin 4 → K) : suzukiS a u v *ᵥ x + x =
     ![0, u * x 0, v * x 0 + u ^ 2 ^ (a + 1) * x 1,
       suzukiN a u v * x 0 + (u ^ (2 ^ (a + 1) + 1) + v) * x 1 + u * x 2] := by
   ext i
   fin_cases i <;> simp [suzukiS, dotProduct, Fin.sum_univ_four] <;> ring_nf <;>
     simp [CharTwo.two_eq_zero]
-
-omit [CharP K 2] in
-theorem suzukiW_mulVec (x : Fin 4 → K) : suzukiW K *ᵥ x = ![x 3, x 2, x 1, x 0] := by
-  ext i
-  fin_cases i <;> simp [suzukiW, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
 
 theorem sz_mem_of_ne {T : Set (Fin 4 → K)} (hadd : ∀ x ∈ T, ∀ y ∈ T, x + y ∈ T)
     (hS : ∀ u v : K, ∀ x ∈ T, suzukiS a u v *ᵥ x ∈ T) (hW : ∀ x ∈ T, suzukiW K *ᵥ x ∈ T)
@@ -61,7 +43,7 @@ theorem sz_mem_of_ne {T : Set (Fin 4 → K)} (hadd : ∀ x ∈ T, ∀ y ∈ T, x
             ext i
             fin_cases i <;> simp [h0, h1, h2, h3])
           refine step0 _ (hW x hx) ?_
-          rw [suzukiW_mulVec]
+          rw [SecB.C10P34.mulVec_W]
           simpa using h3
         · refine ⟨x 2, x 3, ?_, h2⟩
           convert hx using 1
@@ -83,7 +65,7 @@ theorem sz_mem_of_ne {T : Set (Fin 4 → K)} (hadd : ∀ x ∈ T, ∀ y ∈ T, x
     fin_cases i <;> simp [hy₂]
   have he₁ : ∀ c : K, ![c, 0, 0, 0] ∈ T := fun c => by
     have := hW _ (he₄ c)
-    rwa [suzukiW_mulVec] at this
+    rwa [SecB.C10P34.mulVec_W] at this
   have h110 : ∀ c : K, ![c, c, 0, c] ∈ T := fun c => by
     have := hS 1 0 _ (he₁ c)
     convert this using 1
@@ -127,10 +109,10 @@ theorem factK8b_holds : FactK8b := by
     have hadd : ∀ x ∈ T, ∀ y ∈ T, x + y ∈ T := fun x hx y hy => S.mul_mem hx hy
     have hS : ∀ u v : K, ∀ x ∈ T, suzukiS a u v *ᵥ x ∈ T := fun u v x hx =>
       hSinv ⟨GeneralLinearGroup.mkOfDetNeZero (suzukiS a u v)
-        (by rw [C10KG.det_suzukiS_eq_one]; exact one_ne_zero),
+        (by rw [Blueprint.det_suzukiS]; exact one_ne_zero),
         Subgroup.subset_closure (Or.inl ⟨u, v, rfl⟩)⟩ _ hx
     have hW : ∀ x ∈ T, suzukiW K *ᵥ x ∈ T := fun x hx =>
-      hSinv ⟨⟨suzukiW K, suzukiW K, C10KG.suzukiW_mul_suzukiW K, C10KG.suzukiW_mul_suzukiW K⟩,
+      hSinv ⟨⟨suzukiW K, suzukiW K, Blueprint.suzukiW_mul_self K, Blueprint.suzukiW_mul_self K⟩,
         Subgroup.subset_closure (Or.inr (Or.inr rfl))⟩ _ hx
     have hX0 : Multiplicative.toAdd m₀ ≠ 0 := fun h0 => hm₀1 (Subtype.ext (by
       change m₀ = 1

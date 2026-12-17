@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBModuleNotation
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 

@@ -32,21 +32,16 @@ theorem colK_get1 (R : List Nat) (o : Nat) {k : Nat} (hk : k < 27) :
   rw [colK_get R o 1 hk]
   rfl
 
-theorem beq_false_of_ne {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 theorem three_of (R : List Nat) (hR : RegsOK 140 threeRegs R) (h : threeK R = true) :
     threeOK = true := by
   have hK := CertificateChecks.KernelSporSch.J4Real.hK
   unfold threeK at h
   simp only [slpB_forceB_eq] at h
   unfold threeT at h
-  obtain ⟨h0, h⟩ := andB_parts h
-  obtain ⟨hcl, h⟩ := andB_parts h
-  obtain ⟨hinv, h⟩ := andB_parts h
-  obtain ⟨hne, hcj⟩ := andB_parts h
+  obtain ⟨h0, h⟩ := KernelCo1M.cm72_andB h
+  obtain ⟨hcl, h⟩ := KernelCo1M.cm72_andB h
+  obtain ⟨hinv, h⟩ := KernelCo1M.cm72_andB h
+  obtain ⟨hne, hcj⟩ := KernelCo1M.cm72_andB h
   have pE : ∀ k < 27, PairOK (eP k) (getN 0 (colK R 70 0) k) (getN 0 (colK R 70 1) k) := by
     intro k hk
     rw [colK_get0 R 70 hk, colK_get1 R 70 hk]
@@ -79,7 +74,7 @@ theorem three_of (R : List Nat) (hR : RegsOK 140 threeRegs R) (h : threeK R = tr
     by_cases hkl : k = l
     · subst hkl
       simp
-    · have hb : Nat.beq k l = false := beq_false_of_ne hkl
+    · have hb : Nat.beq k l = false := CFSG.KC.SlpM.chk_beq_false hkl
       rw [hb] at h1
       have h2 : neK rm (getN 0 (colK R 70 0) k) (getN 0 (colK R 70 0) l) = true := h1
       rw [slpB_neOK (pE k hk).1.1 (pE l hl).1.1, (pE k hk).1.2, (pE l hl).1.2, h2]
@@ -89,7 +84,7 @@ theorem three_of (R : List Nat) (hR : RegsOK 140 threeRegs R) (h : threeK R = tr
     by_cases hk0 : k = 0
     · subst hk0
       simp
-    · have hb : Nat.beq k 0 = false := beq_false_of_ne hk0
+    · have hb : Nat.beq k 0 = false := CFSG.KC.SlpM.chk_beq_false hk0
       rw [hb] at h1
       have h2 : Nat.beq (mulJ c rm (mulJ c rm (getN 0 (colK R 110 0) k) (getN 0 (colK R 70 0) k))
           (getN 0 (colK R 110 1) k)) CE = true := h1
@@ -104,9 +99,6 @@ theorem threeOK_ok : threeOK = true := by
   have h := c12610run
   rw [slpB_forceB_eq] at h
   exact three_of threeR c12610_regs h
-
-open CFSG.AGLEmbeddingD2.Wilson.NormalizerAction in
-theorem c12610 : threeOK = true := threeOK_ok
 
 end CertificateChecks.KernelJ4Gam
 

@@ -38,15 +38,6 @@ theorem largeEvenEntrywise_of_forall_eq {f : K → K} (hf : f 0 = 0) (hfx : ∀ 
   rw [LargeEvenEntrywise, Finsupp.linearCombination_single, hmap, ← map_smul,
     Finsupp.smul_single, smul_eq_mul, mul_one]
 
-theorem ringEquiv_apply_eq_of_card_two (hK : Nat.card K = 2) (σ : K ≃+* K) (x : K) : σ x = x := by
-  rcases eq_or_ne x 0 with h0 | h0
-  · rw [h0, map_zero]
-  · have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-    have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK
-    have e : Units.mk0 x h0 = 1 := Subsingleton.elim _ _
-    have hx1 : x = 1 := by simpa using congrArg Units.val e
-    rw [hx1, map_one]
-
 theorem chevFieldImage_eq_one_of_card_two (hK : Nat.card K = 2) (H : Subgroup (LargeEvenChevGL A K))
     {φ : MulAut (LargeEvenCenterQuot H)} (hφ : φ ∈ LargeEvenChevFieldImage A K H) : φ = 1 := by
   obtain ⟨σ, hσ⟩ := hφ
@@ -61,7 +52,7 @@ theorem chevID_closure_eq_inn_of_card_two (hK : Nat.card K = 2)
       (MulAut.conj : LargeEvenCenterQuot H →* MulAut (LargeEvenCenterQuot H)).range := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
   have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK
-  refine le_antisymm (fun φ hφ => chevIDImage_subset_inn_of_subsingleton H hφ) ?_
+  refine le_antisymm (fun φ hφ => GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two H hφ) ?_
   rintro _ ⟨x, rfl⟩
   exact conj_mem_chevIDImage H x
 

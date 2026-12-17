@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.SplitQuotient
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.FiveColumns.LocalQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,10 +12,6 @@ namespace CFSG.LyonsUnitaryFour
 section Helpers
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_zpowers_eq_centralizer_singleton (z : G) :
-    Subgroup.centralizer (Subgroup.zpowers z : Set G) = Subgroup.centralizer ({z} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem natCard_map_of_injective_comp_subtype {M : Type*} [Group M] (H : Subgroup G)
     (f : G →* M) (hf : Function.Injective (f.comp H.subtype)) :
@@ -65,7 +63,7 @@ theorem unitary_four_exists_third_central {T : Type} [Group T]
     (U : Sylow 2 T) (hSU : Nonempty ((S : Subgroup G) ≃* (U : Subgroup T))) (z : G) :
     ∃ w ∈ (Subgroup.center (S : Subgroup G)).map (S : Subgroup G).subtype, w ≠ 1 ∧ w ≠ z := by
   obtain ⟨-, -, -, -, hZcard⟩ := unitary_four_sylow_structure hT S U hSU
-  apply exists_third_mem_four _ z
+  apply exists_mem_ne_ne _ z
   rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
   exact hZcard
 
@@ -87,7 +85,7 @@ theorem lyons_order_fifteen_local_data [IsSimpleGroup G] (hnonab : ∃ a b : G, 
         π ⟨v, hSC (Subgroup.map_subtype_le _ hv)⟩ =
           π ⟨v', hSC (Subgroup.map_subtype_le _ hv')⟩ → v = v') := by
   classical
-  have hCC := centralizer_zpowers_eq_centralizer_singleton z
+  have hCC := centralizer_zpowers_om z
   obtain ⟨hKodd, hinj, hnormal, -, h, hh5, hsup, hinf, hcenter, hfix, hfree, -, -⟩ :=
     lyons_order_fifteen_involution_centralizer_split_quotient hnonab hT S U hSU hd hzZ hz1 _ rfl
   obtain ⟨hcard64, hZcomm, -, hZcard, -⟩ :=

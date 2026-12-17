@@ -14,17 +14,10 @@ namespace S143
 
 namespace InspW2
 
-theorem fusionOddCore_eq_pPrimeCore (X : Type*) [Group X] :
-    fusionOddCore X = CFSG.pPrimeCore 2 X := by
-  unfold fusionOddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 theorem oddCoreIn_eq_map {G : Type*} [Group G] (H : Subgroup G) :
     oddCoreIn H = (CFSG.pPrimeCore 2 ↥H).map H.subtype := by
   unfold oddCoreIn
-  rw [fusionOddCore_eq_pPrimeCore]
+  rw [EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
 
 section OddCore
 

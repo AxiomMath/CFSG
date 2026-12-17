@@ -7,6 +7,7 @@ import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F48.Small.G2d
 public import CFSG.Milestones.ASVolI.F48.Small.Tits
 public import CFSG.Milestones.ASVolI.F4N.L11
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -23,7 +24,7 @@ theorem burnsideF423s_five {κ : GLKind} {p f : ℕ} {E : Type} [Group E] {Gp M�
     (hyp : HypF_4_4 κ p f Gp M₁ M₂) (hGp : Gp = ⊤) (hκ : κ = .G2d ∨ κ = .Tits) {Y : Type} [Group Y]
     (β : Cpl M₁ M₂ Y) (hβ : β.IsFaithful) (hs : β.IsSmall κ.m) :
     Amalgam.Completion.IsQuasiEquivalent β.toCompletion (incl M₁ M₂).toCompletion := by
-  have hF := burnsideF4n_facts46All as_F_4_6
+  have hF := burnsideF4k_facts46All as_F_4_6
   have hι := burnsideF4b_IotaSmall_of hF as_F_4_5
   have h48c : F48Concl κ p f Gp M₁ M₂ := by
     rcases hκ with rfl | rfl

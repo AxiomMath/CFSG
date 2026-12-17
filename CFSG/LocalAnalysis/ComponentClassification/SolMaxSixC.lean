@@ -7,22 +7,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxEightPerm
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxEightB
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNineE32End
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxEightK
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ComponentClassification.SolMax
 
 open CFSG Subgroup Equiv
-
-private theorem eq_of_mem_zpowers_of_orderOf_eq_two {X : Type} [Group X] {t y : X}
-    (ht : orderOf t = 2) (hy : y ∈ zpowers t) (hyo : orderOf y = 2) : y = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, ht] at hyo ⊢
-  simp only [Nat.cast_ofNat] at hyo ⊢
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · rw [h, zpow_zero, orderOf_one] at hyo
-    exact absurd hyo (by norm_num)
-  · rw [h, zpow_one]
 
 theorem signalizerNineEightLiftInput_of_perm_unique (hP : EightLiftPermInput)
     (hL2 : SignalizerNineTwoPointCentralizerUniqueInput) (h33 : Sol78.BalanceLemmaInput)
@@ -44,7 +35,7 @@ theorem signalizerNineEightLiftInput_of_perm_unique (hP : EightLiftPermInput)
     exact absurd hto (by norm_num)
   have hQ2' : Nat.card Q = 2 := by rw [hQt, Nat.card_zpowers, hto]
   have hQu : ∀ y ∈ Q, orderOf y = 2 → y = t := fun y hy hyo =>
-    eq_of_mem_zpowers_of_orderOf_eq_two hto (hQt ▸ hy) hyo
+    eq_of_mem_zpowers_involution hto (hQt ▸ hy) hyo
   have hK2 : ∀ P : Subgroup X, P ≤ H ⊓ UnbalancedLayer.coreActionKernel M → IsPGroup 2 P →
       Nat.card P ≤ 2 := by
     intro P hPK hP2
@@ -71,7 +62,7 @@ theorem signalizerNineEightLiftInput_of_perm_unique (hP : EightLiftPermInput)
     rcases hf2 with h | h <;> rw [h]
     · exact one_mul 1
     · exact ht2
-  have hσ8 : (ρ ⟨s, hsN⟩).support.card = 8 :=
+  have hσ8 : (ρ ⟨s, hsN⟩).supportFinset.card = 8 :=
     card_support_eq_eight_of_mem_alternatingGroup hρs2 h5 hsA
   have hτσ : ρ ⟨f, hfN⟩ * ρ ⟨s, hsN⟩ = ρ ⟨s, hsN⟩ * ρ ⟨f, hfN⟩ := by
     rw [← map_mul, ← map_mul]

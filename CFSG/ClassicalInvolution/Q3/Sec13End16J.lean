@@ -113,19 +113,6 @@ theorem natCard_zGroup_eq_sixtyFour_of_frame
   have hD64 : Nat.card (zGroup Ω) = 64 := by omega
   exact ⟨hD64, by omega, hiff.mp rfl⟩
 
-omit [Finite G] in
-private theorem e16j_comm_of_unique {K : Subgroup G} {q : G} (hq : IsUniqueInvolution K q)
-    {x : G} (hx : x ∈ K) : x * q = q * x := by
-  have hy : x * q * x⁻¹ ∈ K := K.mul_mem (K.mul_mem hx hq.mem) (K.inv_mem hx)
-  have hsq : x * q * x⁻¹ * (x * q * x⁻¹) = 1 := by
-    calc x * q * x⁻¹ * (x * q * x⁻¹) = x * (q * q) * x⁻¹ := by group
-      _ = 1 := by rw [hq.sq]; group
-  rcases hq.unique _ hy hsq with h1 | h1
-  · have h2 : x * q = x := mul_inv_eq_one.mp h1
-    exact absurd (mul_left_cancel (h2.trans (mul_one x).symm)) hq.ne_one
-  · calc x * q = x * q * x⁻¹ * x := by group
-      _ = q * x := by rw [h1]
-
 private theorem e16j_injective_of_card {A B : Type*} [Group A] [Group B] [Finite A]
     (f : A →* B) (h : Nat.card A = Nat.card f.range) : Function.Injective f := by
   have h1 := Subgroup.card_mul_index f.ker
@@ -379,7 +366,7 @@ private theorem e16j_ae5_false {P : Set (Subgroup G)} (h : EndHyp Ω) (h9 : Perp
       have hrg : (I.φ.comp (M.subgroupOf (pSpan P)).subtype).range
           = (M.subgroupOf (pSpan P)).map I.φ := by
         ext y
-        simp [MonoidHom.mem_range, Subgroup.mem_map]
+        simp [Subgroup.mem_map]
       rw [hrg, hlabM, AE.natCard_memBar (le_refl 5), hcardM]
     set gP : pSpan P := ⟨(g0 : G), le_pSpan hMP hgM⟩ with hgP
     have hx0mem : I.φ gP ∈ AE.memBar β hβ b' := by
@@ -456,7 +443,7 @@ theorem le_centralizer_of_mem_normalizer
       have hRC : R ≤ Subgroup.centralizer ({e * Q.1} : Set G) := by
         intro x hx
         have hxe : x * e = e * x := Subgroup.mem_centralizer_singleton_iff.mp (hcR hx)
-        have hxq : x * Q.1 = Q.1 * x := e16j_comm_of_unique hRr hx
+        have hxq : x * Q.1 = Q.1 * x := comm_uniqueInvolution hRr hx
         rw [Subgroup.mem_centralizer_singleton_iff]
         calc x * (e * Q.1) = (x * e) * Q.1 := by rw [mul_assoc]
           _ = (e * x) * Q.1 := by rw [hxe]
@@ -545,27 +532,6 @@ private theorem e16j_normalizer_iff_image {Ω P : Set (Subgroup G)} {n : ℕ} (h
     have heq := StarHyp.aeIdent_map_injective hΩ hP I hc hL hmap
     exact mem_normalizer_iff_conjSub_eq.mpr heq
 
-omit [Finite G] in
-private theorem e16j_mem_normalizer_of_le {R : Subgroup G} {x : G}
-    (hRC : R ≤ Subgroup.centralizer ({x} : Set G)) : x ∈ Subgroup.normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hc : ∀ r ∈ R, x * r = r * x := fun r hr =>
-    (Subgroup.mem_centralizer_singleton_iff.mp (hRC hr)).symm
-  constructor
-  · intro hy
-    have e1 : x * y * x⁻¹ = y := by rw [hc y hy, mul_inv_cancel_right]
-    rw [e1]
-    exact hy
-  · intro hy
-    have e1 : x⁻¹ * (x * y * x⁻¹) * x = x * y * x⁻¹ := by
-      calc x⁻¹ * (x * y * x⁻¹) * x = x⁻¹ * ((x * y * x⁻¹) * x) := by group
-        _ = x⁻¹ * (x * (x * y * x⁻¹)) := by rw [hc _ hy]
-        _ = x * y * x⁻¹ := by group
-    have e2 : y = x⁻¹ * (x * y * x⁻¹) * x := by group
-    rw [e2, e1]
-    exact hy
-
 theorem e16j_mem_sigma_iff [hh : Fact (EndHyp Ω)] [hh9 : Fact (Perp9 Ω)]
     (c : Sit16 Ω K K' W z u e g) (h13 : zGroup Ω ≠ eGroup Ω K)
     {bf : zGroup Ω → zGroup Ω → ZMod 2} (hbf : IsEndForm Ω bf) (heD : e ∈ zGroup Ω)
@@ -578,7 +544,7 @@ theorem e16j_mem_sigma_iff [hh : Fact (EndHyp Ω)] [hh9 : Fact (Perp9 Ω)]
     have heN : e ∈ Subgroup.normalizer (R : Set G) := (hbf.spec R hR p hp ⟨e, heD⟩).mp hb
     exact le_centralizer_of_mem_normalizer c hh.out hh9.out h13 hR heN
   · intro hRC
-    exact ⟨hpS, (hbf.spec R hR p hp ⟨e, heD⟩).mpr (e16j_mem_normalizer_of_le hRC)⟩
+    exact ⟨hpS, (hbf.spec R hR p hp ⟨e, heD⟩).mpr (u1cb1_c_mem hRC)⟩
 
 omit [Finite G] in
 private theorem e16j_psi_inv {P : Set (Subgroup G)} (I : AEIdent P 6)
@@ -984,7 +950,7 @@ theorem exists_two_sections [hh : Fact (EndHyp Ω)] [h9 : Fact (Perp9 Ω)]
   have h : EndHyp Ω := hh.out
   have h9' : Perp9 Ω := h9.out
   have hΩ : HypOmegaGen Ω := h.thmD.hyp
-  have hDN : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant hΩ.conjInvariant
+  have hDN : (zGroup Ω).Normal := deb_zGroup_normal_of hΩ.conjInvariant
   have hzD : z ∈ zGroup Ω := Subgroup.subset_closure ⟨K, c.twin.mem, c.twin.isInv⟩
   have heD : e ∈ zGroup Ω := (u_mem_zGroup c h h9' h13).2
   have heN : e ∈ Subgroup.normalizer (K : Set G) := by

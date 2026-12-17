@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourCentralizerT
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.PSL2
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 namespace CFSG
 end CFSG

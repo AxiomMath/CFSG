@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaRadicalCore
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
 
 public section
 
@@ -8,20 +10,6 @@ namespace CFSG.StandardType.LieKnownR2.POmega.Radical
 
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal
   CFSG.LieType.Universal.Spin
-
-private theorem irr_exists_two_ne {n : ℕ} (hn : 4 ≤ n) (i j : Fin n) :
-    ∃ k l : Fin n, k ≠ i ∧ k ≠ j ∧ l ≠ i ∧ l ≠ j ∧ k ≠ l := by
-  classical
-  have h2 : ({i, j} : Finset (Fin n)).card ≤ 2 := by
-    simpa using Finset.card_insert_le i ({j} : Finset (Fin n))
-  have hs : 1 < (({i, j} : Finset (Fin n))ᶜ).card := by
-    rw [Finset.card_compl, Fintype.card_fin]
-    omega
-  obtain ⟨k, hk, l, hl, hkl⟩ := Finset.one_lt_card.mp hs
-  rw [Finset.mem_compl] at hk hl
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hk hl
-  exact ⟨k, l, fun h => hk (Or.inl h), fun h => hk (Or.inr h),
-    fun h => hl (Or.inl h), fun h => hl (Or.inr h), hkl⟩
 
 private theorem irr_polarNondegOn_siegelW {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P')
@@ -182,7 +170,7 @@ theorem siegelW_irreducible_quadPlus {n : ℕ} (hn : 4 ≤ n) {F : Type} [Field 
       X = ⊥ ∨ X = siegelW (Spin.quadPlus n F) ((Spin.plusFrame n F (by omega)).vec j t)
         ((Spin.plusFrame n F (by omega)).vec i s) ((Spin.plusFrame n F (by omega)).vec j (!t))
         ((Spin.plusFrame n F (by omega)).vec i (!s)) := by
-  obtain ⟨k, l, hki, hkj, hli, hlj, hkl⟩ := irr_exists_two_ne hn i j
+  obtain ⟨k, l, hki, hkj, hli, hlj, hkl⟩ := exists_two hn i j
   exact irr_irreducible_frame (Spin.plusFrame n F (by omega)) hij s t hki hkj hli hlj hkl
     (Spin.nondegenerate_polarBilin_quadPlus n F)
 
@@ -206,7 +194,7 @@ theorem siegelW_irreducible_quadMinus_ge_five {n : ℕ} (hn : 5 ≤ n) {F : Type
         ((Spin.Twisted.minusFrame n b c).toHypFrame.vec i s)
         ((Spin.Twisted.minusFrame n b c).toHypFrame.vec j (!t))
         ((Spin.Twisted.minusFrame n b c).toHypFrame.vec i (!s)) := by
-  obtain ⟨k, l, hki, hkj, hli, hlj, hkl⟩ := irr_exists_two_ne (n := n - 1) (by omega) i j
+  obtain ⟨k, l, hki, hkj, hli, hlj, hkl⟩ := exists_two (n := n - 1) (by omega) i j
   exact irr_irreducible_frame (Spin.Twisted.minusFrame n b c).toHypFrame hij s t
     hki hkj hli hlj hkl (Spin.nondegenerate_polarBilin_quadMinus_of_finite n F hirr)
 

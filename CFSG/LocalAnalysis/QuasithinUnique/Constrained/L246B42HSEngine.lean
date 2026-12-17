@@ -9,29 +9,6 @@ namespace CFSG.QuasithinUnique.Bridge.HSExcl
 open CFSG.Quasithin CFSG.QuasithinUnique.Setup CFSG.QuasithinUnique.Setup.X1
   CFSG.QuasithinUnique.Setup.Family
 
-theorem exists_mem_of_index_two {A : Type*} [Group A] [Finite A] {N B : Subgroup A}
-    (hN : N.index ≤ 2) (hB : 4 ≤ Nat.card B) : ∃ x ∈ B, x ≠ 1 ∧ x ∈ N := by
-  by_contra hcon
-  push Not at hcon
-  have hbot : B ⊓ N = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    by_contra hx1
-    exact hcon x hx.1 hx1 hx.2
-  have hinj : Function.Injective (fun x : B => (QuotientGroup.mk (x : A) : A ⧸ N)) := by
-    intro x y hxy
-    have h1 : (x : A)⁻¹ * (y : A) ∈ N := by
-      have := QuotientGroup.eq.1 hxy
-      exact this
-    have h2 : (x : A)⁻¹ * (y : A) ∈ B := B.mul_mem (B.inv_mem x.2) y.2
-    have h3 : (x : A)⁻¹ * (y : A) ∈ B ⊓ N := ⟨h2, h1⟩
-    rw [hbot, Subgroup.mem_bot, inv_mul_eq_one] at h3
-    exact Subtype.ext h3
-  have hle := Nat.card_le_card_of_injective _ hinj
-  have hcard : Nat.card (A ⧸ N) = N.index := rfl
-  rw [hcard] at hle
-  omega
-
 section Trans
 
 variable {G : Type*} [Group G] {S : Type*} [Group S]

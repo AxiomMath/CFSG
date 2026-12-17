@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRemTableBLExc3
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLExcReduction
 public import CFSG.LocalAnalysis.StandardType.GGTableBThreeTBE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBThreeTBTwE6
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -94,7 +95,7 @@ theorem card_le_of_center_two (hKd : UnitaryFieldData 2 n F) (hpq : 3 ∣ 2 ^ n 
   obtain ⟨U, E, hU, hU2, hEU, hE, hEc⟩ :=
     exists_twoLocal_three_of_quot hKd hpq (ggQuotHom θ) (ggQuotHom_surjective θ) h2
   set C : Subgroup G := Bs ⊓ Subgroup.centralizer (K : Set G) with hCdef
-  have hC : CFSG.Open.IsElemAbelian 3 C := CFSG.StandardType.TableB.isElemAbelian_mono hBs
+  have hC : CFSG.Open.IsElemAbelian 3 C := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs
     inf_le_left
   have hCf : ∀ g ∈ C, ∀ k : ↥K, K.subtype k * g = g * K.subtype k := fun g hg k =>
     Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hg).2 k k.2
@@ -346,7 +347,7 @@ theorem nbrU63_stepTwo
         TableBUD.mem_primeFormUnitary_of_pow_eq_one hKd hpq (by norm_num)
           (TableBUD.mem_guSet_of_mem_primeFormUnitary hKd hyu) (c := (c : F))
           (by rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar,
-            TableBUD.scalar_mul_eq_smul]) hc
+            scalar_mul_eq_smul_mat]) hc
       have hy''A : TableB.projConj (unitarySU 2 n F 6) ⟨GeneralLinearGroup.scalar (Fin 6) c * y',
           hy''N⟩ ∈ Ab := by
         have : (⟨GeneralLinearGroup.scalar (Fin 6) c * y', hy''N⟩ :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.T4L5Count
 public import CFSG.GH74.Generic.BProg.B2.WeakSigGen
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -61,8 +62,8 @@ theorem exists_perm_of_negCount {ε η : Fin 5 → F} (hε : ∀ i, ε i * ε i 
     rw [this, hjm]
   · have hni := e.extendSubtype_not_mem j hjm
     rw [hij] at hni
-    rcases eq_one_or_neg_one (hη i) with h1 | h1
-    · rcases eq_one_or_neg_one (hε j) with h2 | h2
+    rcases sign_cases (hη i) with h1 | h1
+    · rcases sign_cases (hε j) with h2 | h2
       · rw [h1, h2]
       · exact absurd h2 hjm
     · exact absurd h1 hni
@@ -179,7 +180,7 @@ theorem exists_conj_mem_of_model (h2 : (2 : F) ≠ 0) (S N : Subgroup (GL (Fin 5
   have : Fintype ↥E := Fintype.ofFinite _
   obtain ⟨B, ρ, hBN, hρπ, hρd⟩ := hlift E hEab
   have hDv : CFSG.IsElementaryAbelian 2 ↥(Subgroup.zpowers v) := by
-    refine WeakSigGen.isElementaryAbelian_of_forall ?_ ?_
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall ?_ ?_
     · intro a ha b hb
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
@@ -383,7 +384,7 @@ theorem coe_sgnGL (ε : Fin 5 → F) (hε : ∀ i, ε i * ε i = 1) :
 
 theorem negCount_stdSign (h2 : (2 : F) ≠ 0) {k : ℕ} (hk : k ≤ 5) : negCount (stdSign (F := F) k) = k := by
   unfold negCount stdSign
-  have hne : (1 : F) ≠ -1 := fun h => neg_one_ne_one h2 h.symm
+  have hne : (1 : F) ≠ -1 := fun h => neg_one_ne_one_of_two h2 h.symm
   have : (Finset.univ.filter fun i : Fin 5 => (if i.val < k then (-1 : F) else 1) = -1) =
       Finset.univ.filter fun i : Fin 5 => i.val < k := by
     ext i
@@ -412,7 +413,7 @@ theorem exists_conj_std_of_model (h2 : (2 : F) ≠ 0) (S N : Subgroup (GL (Fin 5
       g * v * g⁻¹ = π ⟨sgnGL (stdSign (F := F) k) (stdSign_sq k), hstd k hk⟩ := by
   classical
   have hDv : CFSG.IsElementaryAbelian 2 ↥(Subgroup.zpowers v) := by
-    refine WeakSigGen.isElementaryAbelian_of_forall ?_ ?_
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall ?_ ?_
     · intro a ha b hb
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb

@@ -42,7 +42,6 @@ public import CFSG.Adapters.TauCetiExceptional.BridgeTransport
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -57,7 +56,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLocal
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Basic
 public import CFSG.Quasithin.Background.B1Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8

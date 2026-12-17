@@ -48,7 +48,7 @@ theorem s168e3_d5_false_of_27 {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemA
       g ∈ Subgroup.normalizer ((lBar V₀ V hV L : Subgroup (MulAut (Vtil V₀ V hV))) :
         Set (MulAut (Vtil V₀ V hV))) :=
     fun g hg => Subgroup.mem_normalizer_iff_map_conj_eq.2 (lBar_conj_eq_of_s15_eq_one hs hg)
-  obtain ⟨K, hK, hcard⟩ := s168e3_d5_abstract_of_27 (s15_Infra_vtil_sq_eq_one V₀ V hV) hLn hE
+  obtain ⟨K, hK, hcard⟩ := s168e3_d5_abstract_of_27 (s15_LP_vtil_sq_eq_one V₀ V hV) hLn hE
     hwtop hrk hW ht2 ht1 hind h27
   obtain ⟨L', hset', -, hconc', hs'⟩ := s16e_d5_rechoice D hV c.setting.hyp16 ht ht2 ht1 htr hK
   rw [hcard] at hs'
@@ -71,7 +71,7 @@ theorem s168e3_d5_case168_8 {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbe
       g ∈ Subgroup.normalizer ((lBar V₀ V hV L : Subgroup (MulAut (Vtil V₀ V hV))) :
         Set (MulAut (Vtil V₀ V hV))) :=
     fun g hg => Subgroup.mem_normalizer_iff_map_conj_eq.2 (lBar_conj_eq_of_s15_eq_one hs hg)
-  obtain ⟨hcard, hF⟩ := s168e3_d5_fitting_of_lt_27 (s15_Infra_vtil_sq_eq_one V₀ V hV) hW hLn hE
+  obtain ⟨hcard, hF⟩ := s168e3_d5_fitting_of_lt_27 (s15_LP_vtil_sq_eq_one V₀ V hV) hW hLn hE
     hwtop hrk hind hlt
   refine ⟨?_, ?_, ?_⟩
   · have hfb : fstarBar D.M V₀ V hV = lBar V₀ V hV L := by

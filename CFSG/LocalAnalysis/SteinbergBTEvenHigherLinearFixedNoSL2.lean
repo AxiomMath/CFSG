@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SteinbergBTEvenSymplecticFixedNoSL2
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleExclusions
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleGraph
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public noncomputable section
 
@@ -14,9 +19,6 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearField
 open CFSG.ComponentClassification.CatalogueBAlternatingIsometry
 open CFSG.ComponentClassification CFSG.ComponentClassification.OutcomeLocal
 open CFSG.ClassicalGroups.UnitaryFlag
-
-theorem finite_mulAut {P : Type*} [Group P] [Finite P] : Finite (MulAut P) :=
-  Finite.of_injective (fun χ : MulAut P => (χ : P → P)) DFunLike.coe_injective
 
 variable {A : Type} [Group A] {W : Subgroup A} {a : A} {L : Subgroup A}
   {n e : ℕ} {K : Type} [Field K]
@@ -41,7 +43,7 @@ theorem linear_fixed_field_orderOf_four [Finite A] (ha : orderOf a = 2)
   set β := fieldAut n K σ with hβ
   set N := (subfieldConj n σ).range with hNdef
   have hCAimg : (centralizer {a}).map ρ = ρ.range ⊓ centralizer {ρ a} :=
-    SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+    map_centralizer_single ρ hinj a
   have hW : W.map ρ = OuterAutomorphisms.inner (projectiveSL n K) := map_eq_range_conj φ hρW
   have hWle : OuterAutomorphisms.inner (projectiveSL n K) ≤ ρ.range := hW ▸ map_le_range ρ W
   have hCWimg : (W ⊓ centralizer {a}).map ρ =
@@ -49,7 +51,7 @@ theorem linear_fixed_field_orderOf_four [Finite A] (ha : orderOf a = 2)
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ)
       (OuterAutomorphisms.inner (projectiveSL n K) ⊓ centralizer {ρ a}) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rwa [hCWimg] at this
   have hY : (OuterAutomorphisms.inner (projectiveSL n K) ⊓ centralizer {ρ a}).map
       (MulAut.conj χ⁻¹).toMonoidHom =
@@ -62,7 +64,7 @@ theorem linear_fixed_field_orderOf_four [Finite A] (ha : orderOf a = 2)
       (OuterAutomorphisms.inner (projectiveSL n K) ⊓ centralizer {β}) := by
     have := isComponentOf_map_conj hL₁ χ⁻¹
     rwa [hY] at this
-  have : Finite (MulAut (projectiveSL n K)) := finite_mulAut
+  have : Finite (MulAut (projectiveSL n K)) := finite_mulAut_82
   have hL₀N : CFSG.Assembly.IsComponentOf L₀ N := by
     refine isComponentOf_of_normal_of_comm (le_inf hNinn hNC)
       (fun y hy => mem_normalizer_of_normal_subgroupOf hNC hNnormal hy.2) ?_ hL₀
@@ -121,13 +123,13 @@ theorem linear_fixed_graph_field_orderOf_four [Finite A] (ha : orderOf a = 2)
   have hρa' : ρ a = χ * β * χ⁻¹ := by rw [hρa, hH]
   have hW : W.map ρ = OuterAutomorphisms.inner (projectiveSL n K) := map_eq_range_conj φ hρW
   have hWle : OuterAutomorphisms.inner (projectiveSL n K) ≤ ρ.range := hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ =
       OuterAutomorphisms.inner (projectiveSL n K) ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ)
       (OuterAutomorphisms.inner (projectiveSL n K) ⊓ centralizer {ρ a}) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rwa [hCWimg] at this
   have hY : (OuterAutomorphisms.inner (projectiveSL n K) ⊓ centralizer {ρ a}).map
       (MulAut.conj χ⁻¹).toMonoidHom =
@@ -140,7 +142,7 @@ theorem linear_fixed_graph_field_orderOf_four [Finite A] (ha : orderOf a = 2)
       (OuterAutomorphisms.inner (projectiveSL n K) ⊓ centralizer {β}) := by
     have := isComponentOf_map_conj hL₁ χ⁻¹
     rwa [hY] at this
-  have : Finite (MulAut (projectiveSL n K)) := finite_mulAut
+  have : Finite (MulAut (projectiveSL n K)) := finite_mulAut_82
   have hL₀N : CFSG.Assembly.IsComponentOf L₀ N := by
     refine isComponentOf_of_normal_of_comm (le_inf hNinn hNC)
       (fun y hy => mem_normalizer_of_normal_subgroupOf hNC hNnormal hy.2) ?_ hL₀

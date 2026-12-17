@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsL44Std
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsKinds
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsStd
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,10 +13,6 @@ open Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.ABGLocalTools
 open CFSG.EvenSmallLie.UnitarySix.YamadaEnd (msigma sigmaSL pstd)
 open scoped MatrixGroups
-
-theorem card_SL_four_two : Nat.card SL(4, ZMod 2) = 20160 := by
-  rw [card_SL_eq (by norm_num), Nat.card_eq_fintype_card, ZMod.card]
-  decide
 
 theorem l44Input_of_extend
     (hext : ∀ (F : Type) [Field F] [Finite F] [CharP F 2], Nat.card F = 4 →

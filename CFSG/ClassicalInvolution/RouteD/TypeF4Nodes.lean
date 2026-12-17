@@ -17,11 +17,6 @@ open scoped MatrixGroups commutatorElement
 
 section PerfectLift
 
-theorem commutator_self_le {H : Type*} [Group H] (S : Subgroup H) : ⁅S, S⁆ ≤ S :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact S.mul_mem (S.mul_mem (S.mul_mem ha hb) (S.inv_mem ha)) (S.inv_mem hb)
-
 theorem exists_perfect_lift {Y : Type*} [Group Y] {O : Subgroup Y} [O.Normal]
     (hO : O ≤ Subgroup.center Y) {S : Subgroup (Y ⧸ O)} (hS : S ≤ ⁅S, S⁆) :
     ∃ A : Subgroup Y, A ≤ ⁅A, A⁆ ∧ A.map (QuotientGroup.mk' O) = S := by
@@ -31,7 +26,7 @@ theorem exists_perfect_lift {Y : Type*} [Group Y] {O : Subgroup Y} [O.Normal]
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective O) S
   have hmapA : (⁅T, T⁆).map π = S := by
     rw [Subgroup.map_commutator, hmapT]
-    exact le_antisymm (commutator_self_le S) hS
+    exact le_antisymm (Subgroup.commutator_le_self S) hS
   refine ⟨⁅T, T⁆, ?_, hmapA⟩
   have hTA : T ≤ ⁅T, T⁆ ⊔ O := by
     intro a ha
@@ -165,7 +160,7 @@ theorem exists_nodes_typeF4 [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {Ω : 
             Models.SymplecticPairs.coords 2) : Subgroup (StatedSp 3 F)).subtype) =
         (shortBlock F h12).range.map d.ψ := by
       rw [← Subgroup.map_map, Subgroup.subgroupOf_map_subtype,
-        inf_eq_left.mpr (Models.SymplecticPairs.shortBlock_range_le_suppGroup h12)]
+        inf_eq_left.mpr (SymplecticPairs.shortBlock_range_le h12)]
     rw [e1, e2] at hW₂
     exact symplecticBlockStandardPair_of_locImg_perfect hp2 hq hP1 hLY hj₁Y hLperf hj₁perf (W := W₂)
       (by
@@ -177,8 +172,8 @@ theorem exists_nodes_typeF4 [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {Ω : 
     · exact hKc L hLY hLrange
     · exact hKc j₁ hj₁Y hj₁range
     · exact hKc j₂ hj₂Y hj₂range
-  · exact le_antisymm (commutator_self_le _) hj₁perf
-  · exact le_antisymm (commutator_self_le _) hj₂perf
+  · exact le_antisymm (Subgroup.commutator_le_self _) hj₁perf
+  · exact le_antisymm (Subgroup.commutator_le_self _) hj₂perf
   · exact hcommL₂
   · exact hlin
   · exact hsymp

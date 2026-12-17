@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.ClassicalInvolution.Q3.Q3WLift
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,11 +16,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3W
 open CFSG.ClassicalInvolution.Models CFSG.ClassicalInvolution.Models.Transfer
   CFSG.ClassicalInvolution.WeakCT
 open scoped MatrixGroups commutatorElement
-
-theorem nonempty_ringEquiv_zmod_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) :
-    Nonempty (K ≃+* ZMod 3) := by
-  have := Fintype.ofFinite K
-  exact ⟨FiniteField.ringEquivOfCardEq (by rw [← Nat.card_eq_fintype_card, hK, ZMod.card])⟩
 
 @[expose] noncomputable def slEquiv {K K' : Type} [Field K] [Field K'] (e : K ≃+* K') (m : ℕ) :
     SL(m, K) ≃* SL(m, K') where

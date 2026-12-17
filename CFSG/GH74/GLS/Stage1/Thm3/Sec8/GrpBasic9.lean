@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.Models
+import CFSG.Shared.GH74.GLS.Bg.TwoGroups.Models
 
 public section
 
@@ -14,10 +15,6 @@ theorem two_eq_zero_F4 : (2 : F4) = 0 := CharP.cast_eq_zero F4 2
 
 theorem add_self_F4 (x : F4) : x + x = 0 := by
   rw [← two_mul, two_eq_zero_F4, zero_mul]
-
-theorem card_F4 : Nat.card F4 = 4 := by
-  have := GaloisField.card 2 2 (by norm_num)
-  simpa using this
 
 theorem ut3_sq (x : UT3 F4) : x * x = ⟨0, 0, x.a * x.b⟩ := by
   rw [UT3.mul_def]

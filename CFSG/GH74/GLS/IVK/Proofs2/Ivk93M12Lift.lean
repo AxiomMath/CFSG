@@ -13,27 +13,14 @@ namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12
 
 open Subgroup CFSG CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
 
-theorem odd_orderOf_of_mem_pPrimeCore' {H : Type} [Group H] [Finite H] {o : H}
-    (ho : o ∈ pPrimeCore 2 H) : Odd (orderOf o) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf o ∣ Nat.card (pPrimeCore 2 H) := by
-    rw [← Subgroup.orderOf_mk o ho]
-    exact orderOf_dvd_natCard _
-  exact Odd.of_dvd_nat (Nat.coprime_two_left.mp pPrimeCore_coprime_card) h1
-
 section Extract
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
 
-theorem m12_data' (hctx : Stage2Ctx G z Kind.m12 S) : Stage1M12 G z S := by
-  have hd := hctx.data
-  cases hd with
-  | m12 h => exact h
-
 theorem barShape_of_ctx (hctx : Stage2Ctx G z Kind.m12 S) :
     BarShape (CentralizerBar z) (toBar z ⟨z, mem_Cen_self z⟩) := by
   classical
-  have h := m12_data' hctx
+  have h := Stage2.Final.L26.m12_data hctx
   have hz2 : orderOf z = 2 := hctx.orderOf_z
   have hz2' : orderOf (⟨z, mem_Cen_self z⟩ : ↥(Cen z)) = 2 := by
     rw [← Subgroup.orderOf_coe]; exact hz2

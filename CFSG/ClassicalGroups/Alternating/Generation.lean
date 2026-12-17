@@ -18,14 +18,6 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : BilinForm K 
 theorem isAlt_restrict (hB : B.IsAlt) (W : Submodule K V) : (B.restrict W).IsAlt :=
   fun x => hB x
 
-private theorem gl_inv_apply_apply (g : LinearMap.GeneralLinearGroup K V) (x : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) x) = x :=
-  CFSG.LinearGroups.generalLinearGroup_inv_apply_apply g x
-
-private theorem gl_apply_inv_apply (g : LinearMap.GeneralLinearGroup K V) (x : V) :
-    (g : V →ₗ[K] V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) = x :=
-  CFSG.LinearGroups.generalLinearGroup_apply_inv_apply g x
-
 section Extension
 
 variable {H W : Submodule K V}
@@ -105,7 +97,7 @@ private def restrictGL {W : Submodule K V} (g : LinearMap.GeneralLinearGroup K V
     LinearMap.GeneralLinearGroup K W where
   val := (g : V →ₗ[K] V).restrict hg
   inv := ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V).restrict hg'
-  val_inv := LinearMap.ext fun x => Subtype.ext (gl_apply_inv_apply g x)
+  val_inv := LinearMap.ext fun x => Subtype.ext (gl_apply_inv_apply' g x)
   inv_val := LinearMap.ext fun x => Subtype.ext (gl_inv_apply_apply g x)
 
 private theorem mem_closure_of_fix_pair_of_le [FiniteDimensional K V] (hB : B.IsAlt)

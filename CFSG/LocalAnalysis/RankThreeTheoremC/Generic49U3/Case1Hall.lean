@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Index
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -43,26 +45,6 @@ private theorem hall_two_p {L T : Subgroup G} {p : ℕ} (hp : p.Prime) (hTL : T 
     have := hH.p_in_pi_of_p_dvd_index ⟨q, hq⟩ hdvd
     exact ⟨fun h2 => this (Or.inl (Subtype.ext h2)), fun hpq => this (Or.inr (Subtype.ext hpq))⟩
 
-omit [Finite G] in
-private theorem exists_isSylowOf_ge {p : ℕ} [Fact p.Prime] {K U : Subgroup G} (hUK : U ≤ K)
-    (hU : IsPGroup p U) : ∃ S : Subgroup G, IsSylowOf p S K ∧ U ≤ S := by
-  have hU' : IsPGroup p (U.subgroupOf K) := hU.comap_subtype
-  obtain ⟨Q, hQ⟩ := hU'.exists_le_sylow
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, ?_⟩
-  intro u hu
-  exact ⟨⟨u, hUK hu⟩, hQ (by simpa [Subgroup.mem_subgroupOf] using hu), rfl⟩
-
-private theorem eq_pow_mul_pow_of_prime_dvd' {n p q : ℕ} (hn : n ≠ 0) (hpq : p ≠ q)
-    (h : ∀ r : ℕ, r.Prime → r ∣ n → r = p ∨ r = q) :
-    n = p ^ n.factorization p * q ^ n.factorization q := by
-  conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn]
-  rw [Finsupp.prod_of_support_subset _ (s := {p, q}) ?_ _ (fun _ _ => pow_zero _),
-    Finset.prod_pair hpq]
-  intro r hr
-  rw [Nat.support_factorization] at hr
-  have := h r (Nat.prime_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hr)
-  simpa using this
-
 private theorem mul_eq_of_two_p {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {K₀ Y S : Subgroup G}
     (hπ : ∀ q : ℕ, q.Prime → q ∣ Nat.card K₀ → q = 2 ∨ q = p)
     (hY : IsSylowOf 2 Y K₀) (hS : IsSylowOf p S K₀) :
@@ -71,7 +53,7 @@ private theorem mul_eq_of_two_p {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {K₀ Y
   have hp : p.Prime := Fact.out
   have hcardK : Nat.card K₀ = Nat.card Y * Nat.card S := by
     rw [hY.card_eq, hS.card_eq]
-    exact eq_pow_mul_pow_of_prime_dvd' Nat.card_pos.ne' (Ne.symm hp2) hπ
+    exact eq_pow_mul_pow_of_prime_dvd Nat.card_pos.ne' (Ne.symm hp2) hπ
   have hcop : Nat.Coprime (Nat.card Y) (Nat.card S) := by
     rw [hY.card_eq, hS.card_eq]
     exact Nat.Coprime.pow _ _ ((Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2))
@@ -119,7 +101,7 @@ theorem exists_permutable_conj_sylow {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
   obtain ⟨a, ha⟩ := hY.isPGroup.exists_card_eq
   obtain ⟨b, hb⟩ := hUp.exists_card_eq
   have hcardT : Nat.card ↥(Y ⊔ U) ∣ Nat.card Y * Nat.card U := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hUY
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hUY
     exact ⟨Nat.card ↥(Y ⊓ U), h.symm⟩
   have hT2p : ∀ q : ℕ, q.Prime → q ∣ Nat.card ↥(Y ⊔ U) → q = 2 ∨ q = p := by
     intro q hq hdvd
@@ -131,7 +113,7 @@ theorem exists_permutable_conj_sylow {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
   obtain ⟨K₀, hK₀L, hTK₀, hK₀π, hK₀idx⟩ := hall_two_p hp hTL hT2p hLsolv
   have hYK₀ : Y ≤ K₀ := le_sup_left.trans hTK₀
   have hUK₀ : U ≤ K₀ := le_sup_right.trans hTK₀
-  obtain ⟨S, hSK₀, hUS⟩ := exists_isSylowOf_ge hUK₀ hUp
+  obtain ⟨S, hSK₀, hUS⟩ := UniquenessCase.PartTwo.sylowOf_ge hUK₀ hUp
   have hYsyl : IsSylowOf 2 Y K₀ := hY.of_le hYK₀ hK₀L
   have hSL : IsSylowOf p S L := by
     rw [isSylowOf_iff] at hSK₀ ⊢

@@ -22,7 +22,7 @@ theorem eq_of_isComponent_le {Γ : Type*} [Group Γ] [Finite Γ] {N C L : Subgro
     have hperf : ⁅C, C⁆ = C := (Subgroup.isPerfect_iff).1 hq.1
     have hle : ⁅C, C⁆ ≤ ⁅C, L⁆ := Subgroup.commutator_mono le_rfl hCL
     rw [h, le_bot_iff, hperf] at hle
-    exact ne_bot_of_isQuasisimple hq hle
+    exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq hle
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {p f : ℕ} {x : V ≃ₗ[K] V}
@@ -40,7 +40,7 @@ theorem blockModel_fixedLayer_component (hQ : (polarBilin Q).Nondegenerate)
   have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V))
     fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
   have hCi := hC i
-  have hnb : C i ≠ ⊥ := ne_bot_of_isQuasisimple hCi.1
+  have hnb : C i ≠ ⊥ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hCi.1
   have hlist : FixedLayerListed Q x := by
     by_contra hnl
     apply hnb

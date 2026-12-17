@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.MS93.S46I469Loc
 public import CFSG.Quasithin.MS93.S46I469Crit
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -93,7 +98,7 @@ theorem usup_le_range_sup_zloc (hb : 2 < critDist (puAmalgam h.le))
     rw [Usup, zv_of_isMVtx _ hγ] at this
     exact this (Subgroup.commutator_mem_commutator hx hw)
   have hZlZ : Zloc h.le L α ≤ ZH 𝔛 β := zloc_le_zh h hfull hα hαβ
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α
   set X := (R ⊔ Zloc h.le L α) ⊓ Uloc h.le L α with hXdef
   have hXU : X ≤ Usup 𝔛 α β := fun u hu => mem_usup_of_commute h hφ h464 hsq hα hαβ hu.2
     fun t ht => (Subgroup.mem_centralizer_iff.mp (zh_le_centralizer _ β
@@ -116,12 +121,12 @@ theorem usup_le_range_sup_zloc (hb : 2 < critDist (puAmalgam h.le))
   · exfalso
     apply hnot
     intro r hr
-    obtain ⟨u, hu, ζ, hζ, hre⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨u, hu, ζ, hζ, hre⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha b hb' => commute_zh h (h464 α β hα hαβ ha) (hZlZ hb'))
       (show r ∈ Usup 𝔛 α β ⊔ Zloc h.le L α by
         rw [← zh_eq_usup_sup_zloc h hφ h464 hsq hα hαβ]; exact hRZ hr)
     have huX : u ∈ X := by
-      refine ⟨?_, usup_le_uloc' h hfull hα hαβ hu⟩
+      refine ⟨?_, usup_le_uloc h hfull hα hαβ hu⟩
       have e : u = r * ζ⁻¹ := by rw [hre, mul_inv_cancel_right]
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hr)
@@ -155,7 +160,7 @@ theorem range_eq_usup (hb : 2 < critDist (puAmalgam h.le))
   have hZlZ : Zloc h.le L α ≤ ZH 𝔛 β := zloc_le_zh h hfull hα hαβ
   have hcomm : ∀ a ∈ ZH 𝔛 β, ∀ b ∈ ZH 𝔛 β, a * b = b * a := fun a ha b hb' =>
     commute_zh h ha hb'
-  have : Finite ↥(stab 𝔛 α) := finite_stab h hα
+  have : Finite ↥(stab 𝔛 α) := S310.finite_stab_of_isMVtx h hα
   have hZs : ZH 𝔛 β ≤ stab 𝔛 α := (zh_le_zm _ hαβ).trans
     ((zm_le_qv_self _ hα h.critDist_pos).trans (qv_le_stab _ α))
   have : Finite ↥(ZH 𝔛 β) := finite_of_le_stab h hα hZs
@@ -220,7 +225,7 @@ theorem exists_commutator_not_mem_zloc (hb : 2 < critDist (puAmalgam h.le))
   apply h466b
   refine le_trans ?_ (zloc_le_stabCenter' h hfull hα)
   have hZn := stab_le_normalizer_puTrans h.le (S4A.Zq_normal h) α
-  refine commutator_iSup₂_le_of (fun ρ hρ => ?_) (fun ρ hρ => ?_)
+  refine I467.commutator_biSup_le_of (fun ρ hρ => ?_) (fun ρ hρ => ?_)
   · have hρ' : (puAmalgam h.le).treeGraph.dist α ρ ≤ 2 := hρ
     rw [Subgroup.commutator_le]
     intro x hx w hw
@@ -290,7 +295,7 @@ theorem mem_centerOf_of_commutator_mem_zloc (hb4 : critDist (puAmalgam h.le) = 4
       have e : ⁅x, g⁆ = x * (g * x⁻¹ * g⁻¹) := by rw [commutatorElement_def]; group
       rw [e]
       exact Subgroup.mul_mem _ hxVβ h1
-    have hcV : ⁅x, g⁆ ∈ Vv 𝔛 α := vv_le_vv_of_adj h hα hαβ hcβ
+    have hcV : ⁅x, g⁆ ∈ Vv 𝔛 α := I467.vv_adj_le_vv h hα hαβ hcβ
     have hcomm : ⁅x, g⁆⁻¹ * ⁅x, g * w * g⁻¹⁆ = ⁅x, g * w * g⁻¹⁆ * ⁅x, g⁆⁻¹ :=
       commute_commutator_vv h h463 hb hα hxV hgV (Subgroup.inv_mem _ hcV)
     rw [conj_commutatorElement_eq hcomm]
@@ -383,7 +388,7 @@ theorem mem_centerOf_of_commutator_mem_zloc (hb4 : critDist (puAmalgam h.le) = 4
     rwa [hgeo1] at this
   have hKQ : ¬ ZM 𝔛 α' ≤ Qv 𝔛 α := (ms22_iii _ h20 hb0 hC hc').2.2
   have hA : stab 𝔛 α ≤ Subgroup.normalizer (B₀ : Set 𝔘) :=
-    le_normalizer_of_map_conj_le fun g hg => by
+    AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => by
       rintro _ ⟨b, hb', rfl⟩
       exact hBconj g hg b hb'
   have hL := commutator_ltil_le_of_commutator_le h hfull hα hαβ hA (stab_le_normalizer_zm _ α)

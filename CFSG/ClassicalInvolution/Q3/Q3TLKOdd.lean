@@ -43,7 +43,7 @@ theorem sqTrichotomy3_odd :
   have hn3 : 3 ≤ 3 := le_rfl
   have he : 1 ≤ 1 := le_rfl
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hdim : Module.finrank (GaloisField 3 1)
       (Fin 3 ⊕ Fin 3 ⊕ Unit → GaloisField 3 1) = 7 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
@@ -60,7 +60,7 @@ theorem sqTrichotomy3_odd :
     oddDatum 3 (GaloisField 3 1)⟩
   intro X _ θ hθs hθk R R' R₂ hR hR' hR₂ hne x x' x₂ hx hx2 hx1 hx' hx'2 hx'1 hxx' hx₂ hx₂2 hx₂1
     α hα4 hαR hαR' hαR₂
-  exact spin_sq_trichotomy3 odd_gf3 card_gf3 (nondegenerate_polarBilin_quadOdd 3 _ h2)
+  exact spin_sq_trichotomy3 Quasithin.Ch3E213M.OLB.odd_card_gf3 card_gf3 (nondegenerate_polarBilin_quadOdd 3 _ h2)
     (range_spinAction_quadOdd h2 hn3) (centerScalar_quadOdd h2 hn3) hZ3 (by omega)
     (fun F₁ F₂ h => by
       have := Asc77.finrank_eq_eight_of_proj hodd F₁ F₂ h

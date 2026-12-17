@@ -3,11 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflDom
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRanks
 import CFSG.LocalAnalysis.StandardType.GGTableBExcSmall
@@ -17,6 +15,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRanksTwF4
 import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallTits
 import CFSG.LocalAnalysis.StandardType.GGTwF4SUThreeRank
 import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestVac
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -24,23 +23,15 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly TableB
 
-private theorem crsl_three_dvd_two_pow_add_one {n : ℕ} (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h : 2 ^ (2 * k + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * k + 1) = x at h ⊢
-  omega
-
 private theorem crsl_split_of_odd {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (ht : lab.tag = .twB2 ∨ lab.tag = .twF4) : LargeEvenSplit 3 lab := by
   obtain ⟨t, l, n⟩ := lab
   dsimp only at ht hlab ⊢
   rcases ht with rfl | rfl
   · exact Or.inr (Or.inl ⟨fun h => h, (fun h => nomatch h),
-      crsl_three_dvd_two_pow_add_one hlab.2.2.1⟩)
+      three_dvd_two_pow_add_one hlab.2.2.1⟩)
   · exact Or.inr (Or.inl ⟨fun h => h, (fun h => nomatch h),
-      crsl_three_dvd_two_pow_add_one hlab.2.2.1⟩)
+      three_dvd_two_pow_add_one hlab.2.2.1⟩)
 
 private theorem crsl_split_of_one {lab : LargeEvenLabel} (h : lab.n = 1) : LargeEvenSplit 3 lab :=
   Or.inr (Or.inr (Or.inr ⟨h, rfl⟩))

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGDepEFrame
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeDepAssembly
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeIndepDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepED4PackDefs
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 

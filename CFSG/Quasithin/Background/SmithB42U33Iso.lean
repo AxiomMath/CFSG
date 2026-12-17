@@ -23,7 +23,7 @@ namespace CFSG.Quasithin.B42U33
 
 open CFSG.Open CFSG.Quasithin H13 H13.Orbit JonesParshall CFSG.Assembly.LowTwoRank
 open CFSG.Quasithin.HatA6 (le_of_b4Hyp le_normalizer_of_b4Hyp inf_centralizer_le_of_b4Hyp
-  fixV_eq_bot_of_b4Hyp card_le_pow_of_le_closure index_le_of_offender)
+  fixV_eq_bot_of_b4Hyp card_le_pow_of_le_closure)
 
 theorem nonempty_equiv_g2Derived
     {X : Type} [Group X] (hX : B42TypeU33 X) : Nonempty (X ≃* ↥(g2Derived (ZMod 2))) := by
@@ -255,7 +255,7 @@ theorem card_V
   obtain ⟨r, m, hr, -, -, hmr, l, -, hle⟩ := short_generation hHyp hP hA.1 hA.2.1 hA.2.2.1
   have h1 := card_le_pow_of_le_closure (fixV_eq_bot_of_b4Hyp hHyp) l hle
   have hup : Nat.card V ≤ 2 ^ 6 := by
-    refine h1.trans ((Nat.pow_le_pow_left (index_le_of_offender hA) m).trans ?_)
+    refine h1.trans ((Nat.pow_le_pow_left (QuasithinUnique.B42A57.index_fixV_le hA) m).trans ?_)
     rw [hr, ← pow_mul]
     exact Nat.pow_le_pow_right (by norm_num) (by rw [mul_comm]; exact hmr)
   obtain ⟨k, hk⟩ : ∃ k, Nat.card V = 2 ^ k :=
@@ -269,3 +269,18 @@ theorem card_V
 end B4
 
 end CFSG.Quasithin.B42U33
+
+end
+
+namespace CFSG.Quasithin.MS93.S4A.F
+open CFSG.Quasithin
+open scoped Matrix
+variable {X : Type} [CommGroup X] [Finite X]
+
+omit [Finite X] in
+public theorem dualGrp_sq (f : DualGrp X) : f ^ 2 = 1 := by
+  refine DualGrp.ext fun x => ?_
+  have h : ∀ m : Multiplicative (ZMod 2), m ^ 2 = 1 := by decide
+  exact h (f x)
+
+end CFSG.Quasithin.MS93.S4A.F

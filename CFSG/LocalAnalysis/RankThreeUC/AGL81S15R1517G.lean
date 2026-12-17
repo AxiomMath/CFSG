@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1517Defs
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.OraclesAt
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,66 +16,14 @@ section GLevel
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pRank_normalizer_le_one_aux_ne_bot {Q : Subgroup G} (h : 1 ≤ CFSG.Open.pRank 3 Q) :
-    Q ≠ ⊥ := by
-  rintro rfl
-  have h0 : CFSG.Open.pRank 3 (⊥ : Subgroup G) ≤ 0 :=
-    CFSG.SectionRank.pRank_le (by norm_num) (fun E hE _ => by
-      rw [le_bot_iff.mp hE]
-      simp)
-  omega
-
-theorem pRank_normalizer_le_one_aux_order9 {X : Type} [Group X] [Finite X] {Q : Subgroup X}
-    (hQ : 2 ≤ CFSG.Open.pRank 3 Q) : ∃ E ≤ Q, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  obtain ⟨E, hEQ, hE, hcard⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) Q
-  have hdvd : 3 ^ 2 ∣ Nat.card E := hcard ▸ pow_dvd_pow 3 hQ
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := E) 3 hdvd
-  have hle : K.map E.subtype ≤ E := Subgroup.map_subtype_le K
-  refine ⟨K.map E.subtype, hle.trans hEQ, CFSG.Open.IsElemAbelian.mono hE hle, ?_⟩
-  rw [Subgroup.card_map_of_injective E.subtype_injective, hK]
-  norm_num
-
 theorem pRank_normalizer_le_one_aux_gamma {M E : Subgroup G}
     (hstrong3 : CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 M) (hEM : E ≤ M)
     (hE : IsElemAbelian 3 E) : rankThreeGamma 1 3 E ≤ M := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine sSup_le ?_
   rintro N ⟨Q, hQE, hQ1, rfl⟩
-  exact hstrong3.normalizer_le (pRank_normalizer_le_one_aux_ne_bot hQ1)
+  exact hstrong3.normalizer_le (UniquenessCase.PartOne.Section8.k89ooy_ne_bot_of_one_le_pRank hQ1)
     (hE.mono hQE).isPGroup (hQE.trans hEM)
-
-theorem pRank_normalizer_le_one_aux_maxTwoLocal {L : Subgroup G} (hL : IsTwoLocal L) :
-    ∃ H : Subgroup G, rankThreeIsMaxTwoLocal H ∧ L ≤ H := by
-  classical
-  obtain ⟨M, ⟨hM, hLM⟩, hmax⟩ := Set.exists_max_image {K : Subgroup G | IsTwoLocal K ∧ L ≤ K}
-    (fun K => Nat.card K) (Set.toFinite _) ⟨L, hL, le_rfl⟩
-  refine ⟨M, ⟨hM, fun H hH hMH => ?_⟩, hLM⟩
-  exact (Subgroup.eq_of_le_of_card_ge hMH (hmax H ⟨hH, hLM.trans hMH⟩)).symm
-
-omit [Finite G] in
-theorem pRank_normalizer_le_one_aux_char {S K : Subgroup G} (hKS : K ≤ S)
-    (hchar : (K.subgroupOf S).Characteristic) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (K : Set G) := by
-  intro g hg
-  let φ := S.normalizerMonoidHom ⟨g, hg⟩
-  have hfixed := Subgroup.characteristic_iff_map_eq.mp hchar φ
-  intro x
-  constructor
-  · intro hx
-    have hxS : x ∈ S := hKS hx
-    have hxK : (⟨x, hxS⟩ : S) ∈ K.subgroupOf S := hx
-    have himage : φ ⟨x, hxS⟩ ∈ (K.subgroupOf S).map φ.toMonoidHom :=
-      Subgroup.mem_map.mpr ⟨⟨x, hxS⟩, hxK, rfl⟩
-    rw [hfixed] at himage
-    change ((φ ⟨x, hxS⟩ : S) : G) ∈ K at himage
-    exact himage
-  · intro hx
-    have hxS : x ∈ S := (hg x).mpr (hKS hx)
-    have hxK : φ ⟨x, hxS⟩ ∈ K.subgroupOf S := hx
-    rw [← hfixed] at hxK
-    obtain ⟨y, hy, heq⟩ := Subgroup.mem_map.mp hxK
-    have hyx : y = ⟨x, hxS⟩ := φ.injective heq
-    simpa only [hyx, Subgroup.mem_subgroupOf, SetLike.mem_coe] using hy
 
 theorem pRank_normalizer_le_one_aux_setup_gen {M T : Subgroup G} {T₁ T₂ : Subgroup ↥M}
     (ctx : S15CtxGen G M T T₁ T₂) {Ti : Subgroup ↥M} (hne : Ti ≠ ⊥) (hle : Ti ≤ T.subgroupOf M)
@@ -89,8 +38,8 @@ theorem pRank_normalizer_le_one_aux_setup_gen {M T : Subgroup G} {T₁ T₂ : Su
     hne ((Subgroup.map_eq_bot_iff_of_injective Ti M.subtype_injective).mp h)
   have hloc : IsTwoLocal (Subgroup.normalizer ((Ti.map M.subtype : Subgroup G) : Set G)) :=
     ⟨Ti.map M.subtype, hne', ctx.sylow.isPGroup.to_le hCT, rfl⟩
-  obtain ⟨H, hH, hNH⟩ := pRank_normalizer_le_one_aux_maxTwoLocal hloc
-  have hTN := pRank_normalizer_le_one_aux_char hCT hCchar
+  obtain ⟨H, hH, hNH⟩ := Section12.NonTI.exists_max_above hloc
+  have hTN := normalizer_le_normalizer_of_characteristic hCT hCchar
   have hmap : (Subgroup.normalizer (Ti : Set ↥M)).map M.subtype ≤
       Subgroup.normalizer ((Ti.map M.subtype : Subgroup G) : Set G) :=
     Subgroup.le_normalizer_map (H := Ti) M.subtype

@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.Suz2301
 public import CFSG.Certificates.Kernel.Fi22Snd.Rows
 public import Certificates.Data.CFSGNative.Schreier.Refine
 import CFSG.Certificates.Kernel.Fi22Snd.Colour
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -23,23 +27,20 @@ theorem colOf_get {n X Q v : Nat} (hv : v < n) : (colOf n X Q)[v]! = xg X (rk Q 
 
 theorem unpack11_get {n B x : Nat} (hx : x < n) :
     (unpack n 11 B)[x]! = pg (nat_lit 11) (nat_lit 2047) B x := by
-  rw [CFSG.KS.Raw.Orb.unpack_get hx]
+  rw [KS.SporSch.unpack_getT hx]
   rfl
-
-theorem unpack_size (n w P : Nat) : (unpack n w P).size = n := by
-  simp [unpack]
 
 theorem bindK_sound {n G B : Nat} (h : bindK n G B = true) : unpack n 12 G = unpack n 11 B := by
   have he := CFSG.KC.Pack.allN_spec h
-  refine Array.ext (by rw [unpack_size, unpack_size]) fun x h1 h2 => ?_
-  have hx : x < n := by rwa [unpack_size] at h1
+  refine Array.ext (by rw [KS.SporSch.RuOrbKS.unpack_sizeR, KS.SporSch.RuOrbKS.unpack_sizeR]) fun x h1 h2 => ?_
+  have hx : x < n := by rwa [KS.SporSch.RuOrbKS.unpack_sizeR] at h1
   rw [← getElem!_pos _ x h1, ← getElem!_pos _ x h2, unpack12_get hx, unpack11_get hx]
   exact Nat.eq_of_beq_eq_true (he x hx)
 
 theorem xg_strictMono {K X Q n : Nat} (htab : tabOK n K X Q = true) {a b : Nat} (hab : a < b)
     (hb : b < K) : xg X a < xg X b := by
   unfold tabOK at htab
-  obtain ⟨h1, -⟩ := CFSG.KC.Pack.band_iff.1 htab
+  obtain ⟨h1, -⟩ := band_true.1 htab
   have hs := CFSG.KC.Pack.allN_spec h1
   induction b with
   | zero => omega
@@ -52,7 +53,7 @@ theorem xg_strictMono {K X Q n : Nat} (htab : tabOK n K X Q = true) {a b : Nat} 
 
 theorem rk_lt {K X Q n : Nat} (htab : tabOK n K X Q = true) {v : Nat} (hv : v < n) : rk Q v < K := by
   unfold tabOK at htab
-  obtain ⟨-, h2⟩ := CFSG.KC.Pack.band_iff.1 htab
+  obtain ⟨-, h2⟩ := band_true.1 htab
   exact Nat.le_of_ble_eq_true (CFSG.KC.Pack.allN_spec h2 v hv)
 
 private def fvK (x k : Nat) : Nat := x / 2 ^ (64 * k) % 2 ^ 64
@@ -285,12 +286,12 @@ private theorem hasF_cons {m : Nat} {b : Nat → Nat} {x : Nat} (hx : HasF m b (
       simp
 
 private theorem xg_lt (X k : Nat) : xg X k < 2 ^ 48 := by
-  have h : xg X k = X / 2 ^ (48 * k) % 2 ^ 48 := CFSG.KC.Pack.fld_eq X (48 * k) 48
+  have h : xg X k = X / 2 ^ (48 * k) % 2 ^ 48 := fld_eq_mod X (48 * k) 48
   rw [h]
   exact Nat.mod_lt _ (Nat.two_pow_pos 48)
 
 private theorem vg_eq (C v : Nat) : vg C v = fvK C (v + 1) :=
-  CFSG.KC.Pack.fld_eq C (64 * (v + 1)) 64
+  fld_eq_mod C (64 * (v + 1)) 64
 
 private theorem startK_lt (X Q T v : Nat) : startK X Q T v < pM :=
   Nat.mod_lt _ (by rw [pM_eq]; norm_num)
@@ -392,8 +393,8 @@ private theorem ordOK_facts {n Q O : Nat} (h : ordOK n Q O = true) :
     (∀ i < n, rg O i < n) ∧ (∀ i < n - 1, rk Q (rg O i) ≤ rk Q (rg O (i + 1))) ∧
       ∀ q < n, ∃ i < n, rg O i = q := by
   unfold ordOK at h
-  obtain ⟨h1, h'⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h3⟩ := CFSG.KC.Pack.band_iff.1 h'
+  obtain ⟨h1, h'⟩ := band_true.1 h
+  obtain ⟨h2, h3⟩ := band_true.1 h'
   refine ⟨fun i hi => Nat.le_of_ble_eq_true (CFSG.KC.Pack.allN_spec h1 i hi),
     fun i hi => Nat.le_of_ble_eq_true (CFSG.KC.Pack.allN_spec h2 i hi), fun q hq => ?_⟩
   have e := Nat.eq_of_beq_eq_true h3
@@ -408,44 +409,6 @@ private theorem ordOK_facts {n Q O : Nat} (h : ordOK n Q O = true) :
   rcases foldr_or_testBit (rg O) q _ _ hb with h | ⟨i, hi, e⟩
   · simp at h
   · exact ⟨i, List.mem_range.1 hi, e⟩
-
-private theorem range_map_perm {d : Nat} {π : Nat → Nat} (hlt : ∀ j < d, π j < d)
-    (hon : ∀ i < d, ∃ j < d, π j = i) : List.Perm ((List.range d).map π) (List.range d) := by
-  have himg : (Finset.range d).image π = Finset.range d := by
-    ext i
-    simp only [Finset.mem_image, Finset.mem_range]
-    constructor
-    · rintro ⟨j, hj, rfl⟩
-      exact hlt j hj
-    · intro hi
-      exact hon i hi
-  have hinj : Set.InjOn π (Finset.range d) :=
-    Finset.injOn_of_card_image_eq (by rw [himg])
-  have hnd : ((List.range d).map π).Nodup :=
-    List.Nodup.map_on (fun a ha b hb e => hinj (by simpa using ha) (by simpa using hb) e)
-      List.nodup_range
-  refine (List.perm_ext_iff_of_nodup hnd List.nodup_range).2 fun i => ?_
-  simp only [List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    exact hlt j hj
-  · exact hon i
-
-private theorem pairwise_le_of_adj {d : Nat} {g : Nat → Nat}
-    (h : ∀ j, j + 1 < d → g j ≤ g (j + 1)) : ((List.range d).map g).Pairwise (· ≤ ·) := by
-  have hm : ∀ i j, i ≤ j → j < d → g i ≤ g j := by
-    intro i j hij hj
-    induction j with
-    | zero =>
-      have : i = 0 := by omega
-      rw [this]
-    | succ j ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 (Nat.lt_succ_of_le hij) with hij' | rfl
-      · exact Nat.le_trans (ih (by omega) (by omega)) (h j hj)
-      · exact Nat.le_refl _
-  rw [List.pairwise_map]
-  exact List.pairwise_lt_range.imp_of_mem fun {i j} _ hj hij =>
-    hm i j (Nat.le_of_lt hij) (List.mem_range.1 hj)
 
 private theorem xg_mono {K X Q n : Nat} (htab : tabOK n K X Q = true) {a b : Nat} (hab : a ≤ b)
     (hb : b < K) : xg X a ≤ xg X b := by
@@ -490,9 +453,9 @@ private theorem codesK_eq (n X Q T O : Nat) (W : Nat → Nat) :
       (fun h w => stepW (onesK n) (Nat.mul (onesK n) 4398046511103) (Nat.mul (onesK n) 4194303)
         (W w) (xg X (rk Q w) + 1) h) (startVec n X Q T 5) := by
   unfold codesK
-  simp only [CFSG.KC.Pack.strictN_eq]
+  simp only [KS.QMdlK.strictN_q]
   rw [CFSG.KC.Pack.foldN_eq, List.foldl_map]
-  exact CFSG.KC.Pack.foldr_rev (fun j s => stepW (onesK n) (Nat.mul (onesK n) 4398046511103)
+  exact KS.PK.foldr_rev_eq_foldl (fun j s => stepW (onesK n) (Nat.mul (onesK n) 4398046511103)
     (Nat.mul (onesK n) 4194303) (W (rg O j)) (xg X (rk Q (rg O j)) + 1) s) n _
 
 private theorem sigCode_singleton (a y : Nat) :
@@ -578,10 +541,6 @@ theorem round_sound {n d K X Q X' Q' T O : Nat} {R M S W : Nat → Nat} (hn : n 
     rw [h]
   rw [e1, e2, e3, e4, e5, ← hrr, hvg, hv2, sigCode_eq_foldl, e6, List.foldl_map, pM_eq]
 
-theorem set_get_eq {c : Array Nat} {p x : Nat} (hp : p < c.size) : (c.set! p x)[p]! = x := by
-  rw [getElem!_pos _ p (by simpa using hp)]
-  simp [Array.set!]
-
 theorem set_get_ne {c : Array Nat} {p q x : Nat} (hq : q < c.size) (hpq : p ≠ q) :
     (c.set! p x)[q]! = c[q]! := by
   rw [getElem!_pos _ q (by simpa using hq), getElem!_pos c q hq]
@@ -596,7 +555,7 @@ theorem indiv_sound {n X Q X' Q' p j : Nat} (h : ∀ v < n, indivOK X Q X' Q' p 
   rw [e]
   by_cases hvp : v = p
   · subst hvp
-    rw [Nat.beq_refl, set_get_eq (by rw [colOf_size]; exact hv)]
+    rw [Nat.beq_refl, set_self (by rw [colOf_size]; exact hv)]
     rfl
   · have hb : Nat.beq v p = false := by
       cases e' : Nat.beq v p

@@ -18,17 +18,6 @@ section Transfer
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {H : Subgroup G}
 
-theorem eq_of_mk_primeComplementCore_eq [Fact p.Prime] {R : Subgroup G} (hR : IsPGroup p R)
-    {a b : H} (ha : (a : G) ∈ R) (hb : (b : G) ∈ R)
-    (hab : QuotientGroup.mk' (primeComplementCore (G := H) p) a =
-      QuotientGroup.mk' (primeComplementCore (G := H) p) b) : a = b := by
-  have h1 : ((a⁻¹ * b : H) : G) ∈ R ⊓ GLBPrimeCore p H := by
-    refine ⟨?_, (mem_glbPrimeCore_iff_mk_eq_one _).mpr ?_⟩
-    · simpa using R.mul_mem (R.inv_mem ha) hb
-    · rw [map_mul, map_inv, hab, inv_mul_cancel]
-  rw [inf_eq_bot_of_isPGroup Fact.out hR (glbPrimeCore_coprime p H), Subgroup.mem_bot] at h1
-  exact inv_mul_eq_one.mp (Subtype.ext h1)
-
 theorem exists_lift_mem_normalizer_map [Fact p.Prime] {M R : Subgroup G}
     (hNM : GLBPrimeCore p H ≤ M) (hRH : R ≤ H) (hR : IsPGroup p R)
     {x : H ⧸ primeComplementCore (G := H) p}
@@ -100,14 +89,6 @@ theorem card_quotient_eq_of_forall_map {M : Subgroup G} {n : ℕ}
   rw [Nat.card_congr e.toEquiv]
   refine hS U (Subgroup.map_mono (Subgroup.subgroupOf_mono H hL)) V' this ⟨e a, e b, fun h => ?_⟩
   exact hab (e.injective (by rw [map_mul, map_mul, h]))
-
-omit [Finite G] in
-private theorem commutator_subgroupOf_eq_of_le {A B : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) :
-    ⁅A, B⁆.subgroupOf H = ⁅A.subgroupOf H, B.subgroupOf H⁆ := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le
-      ((Subgroup.commutator_mono hA hB).trans (A3.commutator_self_le H))]
 
 theorem exists_perfect_of_forall_map [Fact p.Prime] {M R : Subgroup G}
     (hNM : GLBPrimeCore p H ≤ M) (hRH : R ≤ H) (hR : IsPGroup p R) {A : Type} [Group A]
@@ -181,7 +162,7 @@ theorem exists_perfect_of_forall_map [Fact p.Prime] {M R : Subgroup G}
   ·
     refine le_glbPrimeCore_of_map_eq_bot
       ((Subgroup.commutator_mono (hJH i) (hJH j)).trans (A3.commutator_self_le H)) ?_
-    rw [commutator_subgroupOf_eq_of_le (hJH i) (hJH j), Subgroup.map_commutator, hJmap, hJmap,
+    rw [commutator_subgroupOf_insp (hJH i) (hJH j), Subgroup.map_commutator, hJmap, hJmap,
       hJbc i j hij]
   ·
     have hle : (R.subgroupOf H).map π ≤ ((⨆ i, J i).subgroupOf H).map π := by
@@ -266,7 +247,7 @@ theorem exists_a15Data_of (hL : KFactA15Local) {G : Type} [Group G] [Finite G]
     (hNT _ a15τ_mem_normalizer).1 (hNT _ a15τ_mem_normalizer).2
   have hcR : ∀ i, ((c' i : H) : G) ∈ R := fun i => Subgroup.mem_subgroupOf.mp (hc'R i)
   have hinj : ∀ {a b : H}, (a : G) ∈ R → (b : G) ∈ R → π a = π b → a = b :=
-    fun ha hb hab => eq_of_mk_primeComplementCore_eq hRp ha hb hab
+    fun ha hb hab => AGLEmbeddingD2.eq_of_mk_eq_of_mem hRp ha hb hab
   have hlift : ∀ {t y z : H} {g a b : alternatingGroup (Fin 15)}, π t = ψ g →
       (t : G) ∈ Subgroup.normalizer (R : Set G) → (y : G) ∈ R → (z : G) ∈ R → π y = ψ a →
       π z = ψ b → g * a * g⁻¹ = b → (t : G) * y * (t : G)⁻¹ = z := by

@@ -7,6 +7,10 @@ import CFSG.GroupTheory.CommutingProductFixedSubgroup
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -109,17 +113,6 @@ theorem eq_iSup_inf_of_isSylowOf {p : ℕ} [Fact p.Prime] (C : Fin 3 → Subgrou
   (isSylowOf_iSup_inf_of_commuting C hcomm hT).eq_of_le
     (iSup_le fun _ => inf_le_left) hT.le hT.isPGroup
 
-omit [Finite X] in
-private theorem card_dvd_card_of_le {H K : Subgroup X} (h : H ≤ K) :
-    Nat.card H ∣ Nat.card K := by
-  have hc := Subgroup.card_subgroup_dvd_card (H.subgroupOf K)
-  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv] at hc
-
-private theorem pRank_coe_eq_openPRank' (p : ℕ) (H : Subgroup X) :
-    CFSG.pRank p ↥H = CFSG.Open.pRank p H :=
-  (CFSG.SectionRank.pRank_eq_open_pRank_top p ↥H).trans
-    (CFSG.SectionRank.pRank_eq_pRank_top_subgroup H).symm
-
 private theorem isCyclic_of_pRank_le_one' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {L S : Subgroup X} (hSL : S ≤ L) (hS : IsPGroup p S) (hr : CFSG.pRank p ↥L ≤ 1) :
     IsCyclic S := by
@@ -136,7 +129,7 @@ private theorem isCyclic_of_pRank_le_one' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   have hcard : Nat.card (E.map S.subtype) = p ^ 2 := by
     rw [Subgroup.card_map_of_injective S.subtype_injective, hEcard]
   have h2 := CFSG.SectionRank.le_pRank hp.one_lt hEL hEab hcard
-  rw [pRank_coe_eq_openPRank' p L] at hr
+  rw [UniqueFourCatalog.groupPRank_eq_pRank p L] at hr
   omega
 
 theorem omegaOnePSub_structure {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (C : Fin 3 → Subgroup X)
@@ -156,7 +149,7 @@ theorem omegaOnePSub_structure {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (C : Fin
   have hTi_cyclic : ∀ i, IsCyclic ↥(T ⊓ C i) := by
     intro i
     refine isCyclic_of_pRank_le_one' hp hp2 inf_le_right (hTi i).isPGroup ?_
-    rw [pRank_coe_eq_openPRank' p (C i), hrank i]
+    rw [UniqueFourCatalog.groupPRank_eq_pRank p (C i), hrank i]
   have hT_comm : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a := by
     have hle : T ≤ centralizer (T : Set X) := by
       rw [hTsplit]
@@ -225,7 +218,7 @@ theorem omegaOnePSub_structure {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (C : Fin
   let A₃ : Subgroup X := A₂ ⊔ zpowers (z 2)
   have hA1 : IsElemAbelian p A₁ ∧ Nat.card A₁ = p ^ 1 := by
     have h := isElemAbelian_sup_zpowers (p := p) (A := (⊥ : Subgroup X)) (C := C 0)
-      (e := z 0) (a := 0) hp (CFSG.SectionRank.isElemAbelian_bot p)
+      (e := z 0) (a := 0) hp (UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p)
       (by rw [pow_zero]; exact Subgroup.card_bot) bot_le (hzmem 0).2 (hzord 0)
       (hz_noncentral 0)
     simpa [A₁] using h

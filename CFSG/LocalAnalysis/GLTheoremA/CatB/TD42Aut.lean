@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.Open.LocalVocabulary
 public import CFSG.RankThree.PartOne.KS.PKit
 public import CFSG.RankThree.PartOne.KS.PKitLines
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,25 +19,13 @@ local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
 namespace TD42
 
-theorem conj_injective {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hc : x ∈ Subgroup.center X := Subgroup.mem_center_iff.mpr fun y => by
-    have h1 := congrArg (fun f : MulAut X => f y) hx
-    change x * y * x⁻¹ = y at h1
-    calc y * x = x * y * x⁻¹ * x := by rw [h1]
-      _ = x * y := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
 theorem card_outer (hZ : Subgroup.center lineGroup = ⊥) {n : ℕ}
     (hT : Nat.card lineGroup = n) (hA : Nat.card (MulAut lineGroup) = 3 * n) (hn : 0 < n) :
     Nat.card (Outer lineGroup) = 3 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Inn lineGroup)
   have h2 : Nat.card (Inn lineGroup) = n := by
     rw [← hT]
-    exact (Nat.card_congr (MonoidHom.ofInjective (conj_injective hZ)).toEquiv).symm
+    exact (Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).toEquiv).symm
   rw [h2, hA] at h1
   have : Nat.card (Outer lineGroup) * n = 3 * n := h1.symm
   exact Nat.eq_of_mul_eq_mul_right hn this
@@ -102,7 +91,7 @@ theorem exists_inner_of_card_nine (hZ : Subgroup.center lineGroup = ⊥)
   refine ⟨s, ?_, ?_, ?_⟩
   · rintro rfl
     exact he1 (by rw [← hs, map_one])
-  · apply conj_injective hZ
+  · apply conj_injective_of_center_bot hZ
     rw [map_pow, hs, map_one]
     exact hE.2 _ e.2
   · rw [hs]

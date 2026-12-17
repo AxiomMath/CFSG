@@ -33,8 +33,8 @@ import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -142,7 +142,7 @@ theorem twoCore_inf_eq_bot_and_sup_eq
   obtain ⟨F, _, _, hF2, ⟨φ⟩⟩ :=
     exists_mulEquiv_adjointGroup_of_ggHasLabel_E6 hlab
   have : CharP F 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by rw [hF2]; norm_num)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hF2]; norm_num)
   obtain ⟨S, hS, htS, ht2, hcS⟩ := hY.syl
   have htY : t ∈ Y := hS.1 htS
   obtain ⟨c, hc⟩ := exists_conj_eq_pinnedElt_of_isSylow2In φ hS htY ht2 hcS
@@ -191,7 +191,7 @@ theorem twoCore_inf_eq_bot_and_sup_eq
     intro y hy q hq
     exact hQ1normH y (hLH hy) q hq
   have hcardQ1sup : Nat.card ↥(Q1 ⊔ L) = Nat.card Q1 * Nat.card L := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := Q1) (B := L) hQ1normQ1
     rw [hQ1L, Subgroup.card_bot, mul_one] at h
     exact h
@@ -236,7 +236,7 @@ theorem twoCore_inf_eq_bot_and_sup_eq
     intro y hy q hq
     exact hQnormH y (hLH hy) q hq
   have hcardH : Nat.card H = Nat.card Q * Nat.card L := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := Q) (B := L) hQnormQ
     rw [hQsupL, hQL, Subgroup.card_bot, mul_one] at h
     exact h

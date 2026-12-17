@@ -15,11 +15,11 @@ private lemma ggQ2s08cm_repr_mono {V : Type} [AddCommGroup V] [Module (ZMod 3) V
     b.repr (g v) (σ k) = b.repr v k * δ k := by
   conv_lhs => rw [← b.sum_repr v]
   simp only [map_sum, map_smul, hg, Module.Basis.repr_self, Finsupp.smul_single,
-    Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply, smul_eq_mul]
+    FunLike.coe_sum, Finset.sum_apply, Finsupp.single_apply, smul_eq_mul]
   rw [Finset.sum_eq_single k]
   · simp [mul_comm]
   · intro x _ hx
-    rw [ite_eq_right (fun h => hx (σ.injective h))]
+    rw [ite_eq_right (σ.injective.ne hx).symm]
   · intro hk
     exact absurd (Finset.mem_univ k) hk
 

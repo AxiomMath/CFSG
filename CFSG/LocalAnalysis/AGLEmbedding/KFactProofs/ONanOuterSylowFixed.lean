@@ -71,7 +71,7 @@ theorem mem_inner_of_lie_model (hLie : LieOrderFormulasInput) (hb : OuterFixedOr
     rw [← hSsyl]
     exact Subgroup.card_dvd_of_le hSle
   have hnumK : (lieOrderNumerator t n (ℓ ^ f)).factorization p = (Nat.card K).factorization p := by
-    rw [← hcard, Nat.factorization_mul Nat.card_pos.ne' hdiv0, Finsupp.add_apply,
+    rw [← hcard, Nat.factorization_mul Nat.card_pos.ne' hdiv0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hdiv, add_zero]
   rcases hb K t n ℓ f hadm hmodel ht p hp hp2 hdiv hD4 α hαp hα with
     ⟨f₀, hf, hfix⟩ | ⟨ht4, hp3, hfix⟩

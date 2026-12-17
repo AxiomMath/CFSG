@@ -110,12 +110,6 @@ theorem glMat_iota_lower (c : k) :
     simp [iotaMat, CFSG.LocalAnalysis.ComponentInitial.coe_sl2Lower]
 
 omit [CharP k 2] in
-theorem glMat_mul_antiSp (x y : antiSp k) :
-    glMat ((x * y : antiSp k) : GL (Fin 4) k) =
-      glMat (x : GL (Fin 4) k) * glMat (y : GL (Fin 4) k) :=
-  rfl
-
-omit [CharP k 2] in
 theorem corner_matrix_comm (G : Matrix (Fin 4) (Fin 4) k) (t c : k)
     (h00 : G 0 0 = 0) (h10 : G 1 0 = 0) (h20 : G 2 0 = 0) (h30 : G 3 0 = t)
     (r0 : G 0 0 * t = 0) (r1 : G 0 1 * t = 0) (r2 : G 0 2 * t = 0) (r3 : G 0 3 * t = 1) :
@@ -208,7 +202,7 @@ theorem exists_sl2_le_of_orbit {Y : Subgroup (antiSp k)} (hY : rootLong k ≤ Y)
       ⟨μ / t ^ 2, div_mul_cancel₀ _ (pow_ne_zero 2 ht0)⟩
     have e1 : g * uElt 0 0 c 0 = iota (sl2Lower k μ) * g := by
       apply antiSp_ext
-      rw [glMat_mul_antiSp, glMat_mul_antiSp, glMat_uElt, glMat_iota_lower, ← hcμ]
+      rw [LocalAnalysis.EvenBN.Sp4.ProductModel.glMat_coe_mul, LocalAnalysis.EvenBN.Sp4.ProductModel.glMat_coe_mul, glMat_uElt, glMat_iota_lower, ← hcμ]
       exact hcomm c
     have hι : iota (sl2Lower k μ) = g * uElt 0 0 c 0 * g⁻¹ := by
       rw [e1, mul_inv_cancel_right]

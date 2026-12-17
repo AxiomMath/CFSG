@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Out
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43OutCheck
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Interfaces
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.U43Mod.InvGlue
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -227,7 +230,7 @@ theorem rep_tGens (hf : AutFacts) :
       rw [List.getElem_append_left (by simpa using hjp)]
       simp
     rw [e1, e2]
-    exact rep_pGens j hjp
+    exact CertificateChecks.KernelU43Inv.rep_pGens' j hjp
   · have hjp' : pGens.length ≤ j := by omega
     have hjq : j - pGens.length < tExtraWords.length := by omega
     have e1 : tGens[j]! = wordTab8 tExtraWords[j - pGens.length] := by
@@ -288,7 +291,7 @@ theorem smallN_conj {r : Gp} (c : (Nrm : Subgroup Gp)) (hs : SmallP r) :
   have e : ((c : Gp) * r * (c : Gp)⁻¹) * (n * ((c : Gp) * r * (c : Gp)⁻¹) * n⁻¹) =
       (c : Gp) * (r * (((c : Gp)⁻¹ * n * (c : Gp)) * r * ((c : Gp)⁻¹ * n * (c : Gp))⁻¹)) *
         (c : Gp)⁻¹ := by group
-  rw [e, orderOf_conj']
+  rw [e, Monster.GMS.orderOf_conj_aux]
   exact hs _ hn'
 
 theorem small_to_perm (e : (Nrm : Subgroup Gp) ≃* MulAut X₀)

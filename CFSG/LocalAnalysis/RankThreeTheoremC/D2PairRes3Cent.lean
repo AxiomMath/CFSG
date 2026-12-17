@@ -16,26 +16,6 @@ open CFSG.Open CFSG.PreuniquenessRankFour.Helpers
 
 variable {Y : Type*} [Group Y]
 
-theorem normalizer_le_normalizer_centralizer_res3 (L : Subgroup Y) :
-    Subgroup.normalizer (L : Set Y) ≤
-      Subgroup.normalizer (Subgroup.centralizer (L : Set Y) : Set Y) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).mp
-    (Subgroup.normal_subgroupOf_centralizer_normalizer _)
-
-theorem pow_mem_mul_of_mem_normalizer {L : Subgroup Y} {r l : Y}
-    (hr : r ∈ Subgroup.normalizer (L : Set Y)) (hl : l ∈ L) (n : ℕ) :
-    ∃ l' ∈ L, (r * l) ^ n = r ^ n * l' := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', hn⟩ := ih
-    have hinv : r⁻¹ * l' * r ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hr) l').mp hl'
-      simpa using this
-    refine ⟨(r⁻¹ * l' * r) * l, L.mul_mem hinv hl, ?_⟩
-    rw [pow_succ, hn, pow_succ]
-    group
-
 theorem commutative_of_central_by_three [Finite Y] {D N₀ : Subgroup Y} (hN₀D : N₀ ≤ D)
     (hN₀c : ∀ n ∈ N₀, ∀ d ∈ D, n * d = d * n) (h3 : ∀ d ∈ D, ∃ k : ℕ, d ^ 3 ^ k ∈ N₀)
     (hab : ∀ T : Subgroup Y, T ≤ D → IsPGroup 3 T → ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11R
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,9 +33,9 @@ theorem basis2 : (D.basis 2 : G) = u₁ := rfl
 
 theorem basis3 : (D.basis 3 : G) = d * u₁ * d⁻¹ := rfl
 
-theorem kv_e0 : D.kv ![1, 0, 0, 0] = z := by rw [D.kv_vec]; simp [zv1]
+theorem kv_e0 : D.kv ![1, 0, 0, 0] = z := by rw [D.kv_vec]; simp [CFSG.val_one2]
 
-theorem kv_e1 : D.kv ![0, 1, 0, 0] = d * z * d⁻¹ := by rw [D.kv_vec]; simp [zv1]
+theorem kv_e1 : D.kv ![0, 1, 0, 0] = d * z * d⁻¹ := by rw [D.kv_vec]; simp [CFSG.val_one2]
 
 theorem kv_ZS_mul {x : G} (hx : x ∈ ch6ZS T L V) (c₂ c₃ : ZMod 2) :
     ∃ a b : ZMod 2, x * (u₁ ^ c₂.val * (d * u₁ * d⁻¹) ^ c₃.val) = D.kv ![a, b, c₂, c₃] := by
@@ -78,7 +79,7 @@ theorem isMat_v {v : G} (hv : v ∈ V) : ∃ i, D.IsMat v (vhatCh611 i) := by
   have hzV : z ∈ V := ZS_le_V D.zS
   have hz'V : d * z * d⁻¹ ∈ V := ZS_le_V D.z'_mem
   have hfix : ∀ x ∈ V, v * x * v⁻¹ = x := fun x hx => by
-    rw [B2F.isElemAbelian_comm hV hv hx, mul_inv_cancel_right]
+    rw [LocalAnalysis.RankThreeTheoremC.parity_comm hV hv hx, mul_inv_cancel_right]
   have c0 : A.col 0 = ![1, 0, 0, 0] := D.col0_of_mem_H hvH hA
   have c1 : A.col 1 = ![0, 1, 0, 0] := by
     apply D.kv_injective
@@ -88,11 +89,11 @@ theorem isMat_v {v : G} (hv : v ∈ V) : ∃ i, D.IsMat v (vhatCh611 i) := by
   obtain ⟨b, e, hbe⟩ := D.kv_ZS_mul (D.vuc v hv _ hu₂U) 0 1
   have c2 : A.col 2 = ![a, c, 1, 0] := by
     apply D.kv_injective
-    rw [D.kv_col hA, D.basis2, ← hac, zv1, zv0, pow_one, pow_zero, mul_one]
+    rw [D.kv_col hA, D.basis2, ← hac, val_one2, val_zero2, pow_one, pow_zero, mul_one]
     group
   have c3 : A.col 3 = ![b, e, 0, 1] := by
     apply D.kv_injective
-    rw [D.kv_col hA, D.basis3, ← hbe, zv1, zv0, pow_one, pow_zero, one_mul]
+    rw [D.kv_col hA, D.basis3, ← hbe, val_one2, val_zero2, pow_one, pow_zero, one_mul]
     group
   have hAeq : A = vYCh611 a b c e := by
     obtain ⟨y0, y1, y2, y3⟩ := vY_cols a b c e
@@ -104,7 +105,7 @@ theorem isMat_v {v : G} (hv : v ∈ V) : ∃ i, D.IsMat v (vhatCh611 i) := by
     · exact c3.trans y3.symm
   obtain ⟨h1, h2⟩ := D.isMat_conj_d hA
   have hprod := D.isMat_mul (D.isMat_mul hA h1) h2
-  have hone := D.orbit_prod (X := V) (fun a ha b hb => B2F.isElemAbelian_comm hV ha hb)
+  have hone := D.orbit_prod (X := V) (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb)
     (D.hyp.data.le_normalizer D.dL) (fun x hx hdx => D.dV x hx hdx) hv
   rw [hone] at hprod
   have hrel := D.isMat_unique hprod D.isMat_one
@@ -155,13 +156,13 @@ theorem isMat_t {t : G} (ht : t ∈ T) : ∃ x, D.IsMat t (uniCh611 x) := by
   have hb : b = 1 := by
     rcases hz b with rfl | rfl
     · exfalso
-      rw [zv0, pow_zero, mul_one] at hab
+      rw [val_zero2, pow_zero, mul_one] at hab
       rcases hz a with rfl | rfl
-      · rw [zv0, pow_zero] at hab
+      · rw [val_zero2, pow_zero] at hab
         apply hz'1
         have := congrArg (fun y => t⁻¹ * y * t) hab
         simpa [mul_assoc] using this
-      · rw [zv1, pow_one] at hab
+      · rw [val_one2, pow_one] at hab
         apply hz'z
         have h1 : t * z * t⁻¹ = z := by
           rw [← Subgroup.mem_centralizer_iff.mp htH z D.zZ, mul_inv_cancel_right]
@@ -170,12 +171,12 @@ theorem isMat_t {t : G} (ht : t ∈ T) : ∃ x, D.IsMat t (uniCh611 x) := by
     · rfl
   have c1 : A.col 1 = ![a, 1, 0, 0] := by
     apply D.kv_injective
-    rw [D.kv_col hA, D.basis1, hab, hb, D.kv_vec, zv0, zv1]
+    rw [D.kv_col hA, D.basis1, hab, hb, D.kv_vec, val_zero2, val_one2]
     group
   obtain ⟨a', b', hab'⟩ := D.kv_ZS_mul (D.u₁T t ht) 1 0
   have c2 : A.col 2 = ![a', b', 1, 0] := by
     apply D.kv_injective
-    rw [D.kv_col hA, D.basis2, ← hab', zv1, zv0, pow_one, pow_zero, mul_one]
+    rw [D.kv_col hA, D.basis2, ← hab', val_one2, val_zero2, pow_one, pow_zero, mul_one]
     group
   set c := A.col 3 with hc
   obtain ⟨A', hA'⟩ := D.exists_isMat (hCh611_le_normalizer_u T L V ((hCh611 T).inv_mem htH))

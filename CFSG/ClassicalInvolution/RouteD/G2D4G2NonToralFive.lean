@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2TorusFive
 public import CFSG.ClassicalInvolution.RouteD.G2D4G2NonToral7
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -54,7 +55,7 @@ theorem adjointGroup_le_sup_t_m0_five (hodd : Odd (Nat.card F)) (h5 : Nat.card F
       (adjointGroup Tag.G2 F ⊓ Subgroup.centralizer
         ({rootDiagUnit Tag.G2 b * (g2ChartA F WSL * g2ChartB F WSL)} :
           Set (ModGL Tag.G2 F))) := by
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have h4 : 4 ≤ Nat.card F := by omega
   have hneg := exists_neg_one_square_five h5
   have hneg1 : (-1 : Fˣ) ≠ 1 := fun h =>
@@ -212,7 +213,7 @@ theorem exists_conj_t_m0_to_sign (hodd : Odd (Nat.card F)) (h5 : Nat.card F = 5)
   set c₀ : Fˣ := Units.mk0 r₀ hr₀0 with hc₀
   set c₁ : Fˣ := Units.mk0 r₁ hr₁0 with hc₁
   set s : ModGL Tag.G2 F := rootDiagUnit Tag.G2 (g2tup c₀ c₁) with hs
-  have hsT : s ∈ torusGroup Tag.G2 F := g2_rootDiagUnit_mem_torusGroup _
+  have hsT : s ∈ torusGroup Tag.G2 F := RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _
   have hsb : s * s = rootDiagUnit Tag.G2 b := by
     rw [hs, rootDiagUnit_g2tup_mul]
     congr 1
@@ -265,12 +266,12 @@ theorem centralizer_sup_eq_top_g2_five (hodd : Odd (Nat.card F)) (h5 : Nat.card 
     (hz1' : z' ≠ 1) (hne : z ≠ z') (hcomm : z * z' = z' * z) (hT : ¬ ToralPair z z') :
     Subgroup.centralizer ({z} : Set ↥(adjointGroup Tag.G2 F)) ⊔
       Subgroup.centralizer ({z'} : Set ↥(adjointGroup Tag.G2 F)) = ⊤ := by
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have hneg1 : (-1 : Fˣ) ≠ 1 := fun h =>
     Ring.neg_one_ne_one_of_char_ne_two hK2 (by simpa using congrArg Units.val h)
   obtain ⟨a, ha⟩ : ∃ a : Fin Tag.G2.rank → Fˣ, a = ![-1, 1] := ⟨_, rfl⟩
   obtain ⟨hasq, hane, -⟩ := g2_toral_data_a1 (F := F) hodd ha
-  have hda : rootDiagUnit Tag.G2 a ∈ torusGroup Tag.G2 F := g2_rootDiagUnit_mem_torusGroup a
+  have hda : rootDiagUnit Tag.G2 a ∈ torusGroup Tag.G2 F := RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 a
   have hdK : rootDiagUnit Tag.G2 a ∈ adjointGroup Tag.G2 F :=
     (mem_toralCentralizer.mp (torusGroup_le_toralCentralizer a hda)).1
   set d₁ : ↥(adjointGroup Tag.G2 F) := ⟨_, hdK⟩ with hd₁

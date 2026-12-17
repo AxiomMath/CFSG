@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.AS91Sec5ToddDefs
 public import CFSG.Quasithin.H13.AS91Sec3Delta
 public import CFSG.Quasithin.H13.AS91Sec3Dual
 public import Certificates.Certificate89019
+import CFSG.Shared.Monster.Code.Bits_2
+import CFSG.Shared.Quasithin.H13.AS91Sec3Base
 
 public section
 
@@ -113,23 +115,10 @@ private theorem card_annOf_inf_smul {σ : S24} (hσ : σ ∈ M24g) {l k : Finset
   rw [annOf_smul hσ hl, annOf_smul hσ hk, ← Subgroup.map_inf _ _ _ (MulEquiv.injective _)]
   exact Subgroup.card_map_of_injective (MulEquiv.injective _)
 
-private theorem toddPopc_eq (k a : ℕ) : Native.toddPopc k a = popc k a := by
-  induction k generalizing a with
-  | zero => rfl
-  | succ k ih => simp only [Native.toddPopc, popc, ih]
-
 private theorem toddEven_iff (k a : ℕ) :
     Native.toddEven k a = true ↔ ((popc k a : ℕ) : ZMod 2) = 0 := by
   rw [Native.toddEven, toddPopc_eq, ZMod.natCast_eq_zero_iff_even, Nat.even_iff]
   simp
-
-private theorem octFun_maskFin_toW (o m : ℕ) :
-    octFun (maskFin o) (toW 11 m) = ((popc 24 (o &&& actM liftECols m) : ℕ) : ZMod 2) := by
-  rw [octFun_def, toAdd_toW, liftE_bvec, ← bvec_dotProduct]
-  simp only [dotProduct, bvec_apply, maskFin]
-  rw [Finset.sum_filter]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  by_cases h : o.testBit i = true <;> simp [h]
 
 private theorem toddOct_iff (o m : ℕ) :
     Native.toddOct o m = true ↔ octFun (maskFin o) (toW 11 m) = 0 := by
@@ -138,38 +127,6 @@ private theorem toddOct_iff (o m : ℕ) :
 
 private theorem toddOrth_iff (u m : ℕ) :
     Native.toddOrth u m = true ↔ ((popc 11 (u &&& m) : ℕ) : ZMod 2) = 0 := toddEven_iff 11 _
-
-private theorem img_eq_permM {a : Array ℕ} {σ : Equiv.Perm (Fin 24)} (h : RepT a σ) (x : ℕ) :
-    Native.img a x = permM a x := by
-  have hasarr : HasArr σ a := fun i => (h i).symm
-  have hlt : permM a x < 2 ^ 24 := by
-    refine actM_lt (cs := permCols a) (fun c hc => ?_) x
-    simp only [permCols, List.mem_map, List.mem_range] at hc
-    obtain ⟨j, hj, rfl⟩ := hc
-    have hj' : a[j]! < 24 := by
-      have h1 := h ⟨j, hj⟩
-      simp only at h1
-      rw [h1]
-      exact (σ ⟨j, hj⟩).2
-    exact Nat.pow_lt_pow_right (by norm_num) hj'
-  apply bvec_inj (img_lt h x) hlt
-  rw [← permWord_bvec hasarr x]
-  funext i
-  have key : (Native.img a x).testBit i = x.testBit ((σ⁻¹ i : Fin 24) : ℕ) := by
-    rw [Bool.eq_iff_iff, testBit_img]
-    constructor
-    · rintro ⟨i', hi', hx, hai⟩
-      have h1 := h ⟨i', hi'⟩
-      simp only at h1
-      have h2 : σ ⟨i', hi'⟩ = i := Fin.ext (h1.symm.trans hai)
-      have h3 : (σ⁻¹ i : Fin 24) = ⟨i', hi'⟩ := by rw [← h2]; simp
-      rw [h3]
-      exact hx
-    · intro hx
-      refine ⟨((σ⁻¹ i : Fin 24) : ℕ), (σ⁻¹ i).2, hx, ?_⟩
-      rw [h (σ⁻¹ i)]
-      simp
-  simp only [bvec_apply, permWord, Function.comp_apply, key]
 
 private theorem toddAct_eq {a : Array ℕ} {σ : Equiv.Perm (Fin 24)} (h : RepT a σ) (m : ℕ) :
     Native.toddAct a m = act11 a m := by
@@ -205,31 +162,23 @@ private theorem card_annOf_toFinset_map (os : List ℕ) :
 
 section Spec
 
-private theorem toddCheck_true : Native.toddCheck () = true :=
-  Certificates.certificate89019
-
 private theorem toddUniqCheck_true :
     Native.toddUniqCheck () = true := by
-  have h := toddCheck_true
+  have h := Certificates.certificate89019
   simp only [Native.toddCheck, Bool.and_eq_true] at h
   exact h.1.1
 
 private theorem toddIntCheck_true :
     Native.toddIntCheck () = true := by
-  have h := toddCheck_true
+  have h := Certificates.certificate89019
   simp only [Native.toddCheck, Bool.and_eq_true] at h
   exact h.1.2
 
 private theorem toddSextCheck_true :
     Native.toddSextCheck () = true := by
-  have h := toddCheck_true
+  have h := Certificates.certificate89019
   simp only [Native.toddCheck, Bool.and_eq_true] at h
   exact h.2
-
-private theorem getElem!_toddActTab (a : Array ℕ) {w : ℕ} (hw : w < 2048) :
-    ((Array.range 2048).map (Native.toddAct a))[w]! = Native.toddAct a w := by
-  rw [getElem!_pos _ _ (by simpa using hw)]
-  simp
 
 private theorem toddKerT_iff {u w : ℕ} (hw : w < 2048) :
     Native.toddKerT (Native.toddActTabs ()) u w = true ↔
@@ -240,7 +189,7 @@ private theorem toddKerT_iff {u w : ℕ} (hw : w < 2048) :
   refine and_congr Iff.rfl ?_
   rw [List.forall_mem_map]
   refine forall₂_congr fun a _ => ?_
-  rw [getElem!_toddActTab a hw]
+  rw [KC.M24G.tab_getElem! a hw]
 
 private theorem toddUniq_spec {u : ℕ} (hu0 : 0 < u)
     (hu : u < 2048) :

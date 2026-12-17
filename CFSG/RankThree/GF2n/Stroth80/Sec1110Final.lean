@@ -99,7 +99,7 @@ theorem sectionAct_on_complement {ι : Type} [Fintype ι] [DecidableEq ι]
     exact hg_mk w
   refine ⟨?_, hZnorm, e.trans ψ, ?_⟩
   · intro r hr
-    exact conjSubgroup_eq_self_iff.mp (hWinv r hr)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hWinv r hr)
   · intro s v w hw
     have hψw := hψ s ⟨(v : G), hWX₄ v.2⟩ ⟨(w : G), hWX₄ w.2⟩ (by simpa using hw)
     simpa [MulEquiv.trans_apply, he_mk] using hψw
@@ -182,7 +182,7 @@ theorem caseVICore_of_chain_final
         exact hr
       exact mem_conjSubgroup.mp hm
     have hnorm : conjSubgroup (x⁻¹ * r * x) X₂ = X₂ :=
-      conjSubgroup_eq_self_iff.mpr (hnorm₂ hxrx)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hnorm₂ hxrx)
     calc conjSubgroup r W
         = conjSubgroup r (conjSubgroup x X₂) := rfl
       _ = conjSubgroup (r * x) X₂ := conjSubgroup_conjSubgroup r x X₂

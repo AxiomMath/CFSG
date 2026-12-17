@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest2Toral
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzCubeOrthTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,7 +68,7 @@ theorem e7_conj_into_frame_five_elem (hpq : 5 ∣ Nat.card K + 1)
   have hp5p : (5 : ℕ).Prime := Nat.prime_five
   have hord := orderOf_eq_two_of_dvd_add_one hp5p (by norm_num) hpq
   have hpK : ¬ 5 ∣ Nat.card K := not_dvd_card_of_dvd_add_one hp5p hpq
-  have hpq1 := not_dvd_pred_of_dvd_add_one hp5p (by norm_num) hpq
+  have hpq1 := not_dvd_card_sub_one hp5p (by norm_num) hpq
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨m, hℓ, hm⟩ := FiniteField.card K (ringChar K)
   have hK : Nat.card K = ringChar K ^ (m : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hm
@@ -164,7 +167,7 @@ theorem e7_conj_into_frame_five_elem (hpq : 5 ∣ Nat.card K + 1)
     obtain ⟨⟨a, s⟩, he, rfl⟩ := hlift ε hε
     have hs : s ∈ E₂ := ⟨(a, s), he, rfl⟩
     have hψe : ψ (a, s) = ρ a * Ψ s := rfl
-    rw [hψe, ExcHigh.map_conj_mul, ← map_conj_map Ψ s U, hUn s hs]
+    rw [hψe, map_conj_mul_eq, ← k330c_map_conj_map Ψ s U, hUn s hs]
     exact map_conj_eq_of_commute _ _ (by
       rintro _ ⟨u, -, rfl⟩
       exact hcomm a u)
@@ -228,7 +231,7 @@ theorem e8_conj_into_frame_seven_elem (hpq : 7 ∣ Nat.card K + 1)
   have hodd := odd_card_of_seven_dvd_add_one hpq
   have hord := orderOf_eq_two_of_dvd_add_one hp7 (by norm_num) hpq
   have hpK : ¬ 7 ∣ Nat.card K := not_dvd_card_of_dvd_add_one hp7 hpq
-  have hpq1 := not_dvd_pred_of_dvd_add_one hp7 (by norm_num) hpq
+  have hpq1 := not_dvd_card_sub_one hp7 (by norm_num) hpq
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨m, hℓ, hm⟩ := FiniteField.card K (ringChar K)
   have hK : Nat.card K = ringChar K ^ (m : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hm
@@ -298,7 +301,7 @@ theorem e8_conj_into_frame_seven_elem (hpq : 7 ∣ Nat.card K + 1)
     refine normalizesRGroup_of_map_conj g ⟨U.map Ψ, hV0, hUp.map Ψ, ?_⟩
     rintro ε hε
     obtain ⟨e, he, rfl⟩ := hlift ε hε
-    rw [← map_conj_map Ψ e U, hUn e he]
+    rw [← k330c_map_conj_map Ψ e U, hUn e he]
   obtain ⟨x, hx⟩ := exists_spin_conj_frameGroup_elem hodd hn3 (k := 4) (by norm_num) ιstd hp7
     (by norm_num) hpl hord E' hE'comm hE'ea.2 hNS
   refine ⟨Ψ x * g, ?_⟩
@@ -319,7 +322,7 @@ theorem hyperGen_adjoint_E8_two_seven (K : Type) [Field K] [Finite K] (hpq : 7 �
     (hN : ¬ NormalizesRGroup (ringChar K) E₀) : HyperGen 7 ⊤ E₀ := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨Ψ, hker, hrange⟩ := exists_psi_D8_E8_of_family (exists_e8D8_family K)
-  have hpq1 : ¬ 7 ∣ Nat.card K - 1 := not_dvd_pred_of_dvd_add_one (by norm_num) (by norm_num) hpq
+  have hpq1 : ¬ 7 ∣ Nat.card K - 1 := not_dvd_card_sub_one (by norm_num) (by norm_num) hpq
   exact hyperGen_of_two_conj (⨆ k, e8D8Chain K k) (e8FrameGroup K) (weylWordElt .E8 K e8Word)
     e8FrameGroup_le_d8 e8FrameGroup_le_conj_d8
     (fun M hX hn => eq_top_of_e8D8Chain_le_of_conj_le M hX hn)

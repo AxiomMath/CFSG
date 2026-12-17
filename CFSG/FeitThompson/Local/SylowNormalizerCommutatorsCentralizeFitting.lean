@@ -16,6 +16,7 @@ import CFSG.FeitThompson.Local.SelfCentralizingAbelianSylowConstraint
 import CFSG.FeitThompson.Foundations.SolvableSubgroupSolvable
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 import CFSG.FeitThompson.Local.SylowNormalizerNotCentralizing
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson
 
@@ -97,7 +98,7 @@ theorem commutator_eq_bot_of_le_commutator_inf_of_le_mixedFitting_inf [Finite G]
     rw [hcard1, hcard2, hk]
     exact Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd hp).2 hNp)
   have hmain := commutator_eq_bot_of_le_commutator_of_coprime hoddX hrank hDcomm hcop
-  rw [commutator_subgroupOf hP₀X' hNX, Subgroup.subgroupOf_eq_bot] at hmain
+  rw [rcs_commutator_subgroupOf hP₀X' hNX, Subgroup.subgroupOf_eq_bot] at hmain
   have hle : ⁅P₀, N⁆ ≤ X :=
     (Subgroup.commutator_mono hP₀X' hNX).trans (Subgroup.commutator_le_self X)
   have h2 := disjoint_iff.1 hmain

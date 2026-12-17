@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.LocalComp.Fi24TwoB.F15027
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -26,9 +28,9 @@ theorem inRegs_ofFn {m : Nat} {X : Nat → Nat} {SK : List Nat}
   have hg : ∀ i < m, (Array.ofFn (n := m) fun i => unpack 504 9 (X i.val))[i]! = unpack 504 9 (X i) :=
     fun i hi => by rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
   refine inRegs_regIndex_of_inj (fun a ha b hb e => ?_) (k := j) (by simpa using hj)
-    (by rw [hg j hj]) (by rw [hg j hj]; exact eqA_refl _ _)
+    (by rw [hg j hj]) (by rw [hg j hj]; exact CFSG.KC.B0SuzK.eqA_self _ _)
   simp only [Array.size_ofFn] at ha hb
-  rw [hg a ha, hg b hb, keyA_unpack key_lt, keyA_unpack key_lt] at e
+  rw [hg a ha, hg b hb, keyA_unpack CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime.fi24NKey_lt, keyA_unpack CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime.fi24NKey_lt] at e
   exact keysSK_spec hk a ha b hb e
 
 theorem inRegs_pts {i : Nat} (hi : i < 4096) :
@@ -40,15 +42,11 @@ theorem inRegs_pts {i : Nat} (hi : i < 4096) :
 @[expose] def Tl : Array (Array (Array Nat)) :=
   (Array.range 3).map fun o => fi24Conjs (fi24NOrbTrees.map fi24KdTreeElts)[o]! fi24NOrbReps[o]!
 
-theorem map_get {α β : Type} [Inhabited α] [Inhabited β] {f : α → β} {a : Array α} {i : Nat}
-    (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
-
 theorem tl_get' {o : Nat} (ho : o < 3) :
     Tl[o]! = fi24Conjs (fi24KdTreeElts fi24NOrbTrees[o]!) fi24NOrbReps[o]! := by
   unfold Tl
-  rw [map_get (by simpa using ho), getElem!_pos (Array.range 3) o (by simpa using ho),
-    Array.getElem_range, map_get (by simpa [fi24NOrbTrees] using ho)]
+  rw [CFSG.KC.M24G.map_get! (by simpa using ho), getElem!_pos (Array.range 3) o (by simpa using ho),
+    Array.getElem_range, CFSG.KC.M24G.map_get! (by simpa [fi24NOrbTrees] using ho)]
 
 theorem tl0 : Tl[0]! = (Array.ofFn (n := 1700 + 1) fun i => unpack 504 9 (Fi24BX.X 0 i.val)) ∧
     ∀ i < 1700 + 1, Cn 504 9 (Fi24BX.X 0 i) := by
@@ -107,7 +105,7 @@ theorem tl_size : Tl.size = 3 := by simp [Tl]
 theorem inRegs_tl {o j : Nat} (ho : o < 3) (hj : j < Fi24BQ.NM o) :
     inRegs 504 fi24NKey Tl[o]! (Tl.map (regIndex 504 fi24NKey))[o]! (unpack 504 9 (Fi24BX.X o j)) =
       true := by
-  rw [map_get (by rw [tl_size]; exact ho), (tl_get ho).1]
+  rw [CFSG.KC.M24G.map_get! (by rw [tl_size]; exact ho), (tl_get ho).1]
   exact inRegs_ofFn (tl_get ho).2.2 hj
 
 theorem elts_foldl :
@@ -160,7 +158,7 @@ theorem tree_valid {N NS TF : Nat} {X : Nat → Nat} {tree : Array Nat} (htree :
   have hst := steps_of (n := 504) (w := 9) (r := 5) (N := N) (wt := 16) (NS := NS) (CH := 20) hN hS
   intro i hi
   have hi' : i < N := by rw [htree] at hi; simpa [unpack] using hi
-  rw [htree, Fi24C.unpack_get' hi']
+  rw [htree, SporSch.unpack_getT hi']
   exact (hst i hi').1
 
 theorem trees_valid {o : Nat} (ho : o < 3) :

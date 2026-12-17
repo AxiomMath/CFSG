@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.ThmU.Centralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.ThmU.TwoGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -66,7 +67,7 @@ theorem false_of_commuting_bad_pair [Finite G] (hLB : LayerBalanceAt G)
   obtain ⟨hRi, hRinv⟩ := swap_package hLB hglaub hB hz hS hM hPyc hPB hPz hzP
   obtain ⟨hR'i, hR'inv⟩ := swap_package hLB hglaub hB hz hS' hM' hPy'c hPB hPz hzP
   have hyN : y ∈ normalizer (M : Set G) :=
-    mem_normalizer_of_centralizes fun m hm =>
+    normalizer_of_commute fun m hm =>
       (Subgroup.mem_centralizer_singleton_iff.1 (hS.isCompIn.1 hm)).symm
   have hyR : y ∈ P ⊓ normalizer (M : Set G) := ⟨hyP, hyN⟩
   have hy'notR : y' ∉ P ⊓ normalizer (M : Set G) := by
@@ -79,7 +80,7 @@ theorem false_of_commuting_bad_pair [Finite G] (hLB : LayerBalanceAt G)
     apply hy'notR
     refine ⟨hy'P, ?_⟩
     rw [← hEq]
-    exact mem_normalizer_of_centralizes (M := M') fun m hm =>
+    exact normalizer_of_commute (J := M') fun m hm =>
       (Subgroup.mem_centralizer_singleton_iff.1 (hS'.isCompIn.1 hm)).symm
   have hM'neCj : M' ≠ cj z M := by
     intro hEq
@@ -90,7 +91,7 @@ theorem false_of_commuting_bad_pair [Finite G] (hLB : LayerBalanceAt G)
       rw [cj_centralizer_singleton z y', hzy'conj]
     have h2 : cj z M' ≤ centralizer ({y'} : Set G) := h1 ▸ cj_mono z hS'.isCompIn.1
     rw [hEq, cj_cj_of_mul_self hS.x_mul_self M] at h2
-    exact mem_normalizer_of_centralizes (M := M) fun m hm =>
+    exact normalizer_of_commute (J := M) fun m hm =>
       (Subgroup.mem_centralizer_singleton_iff.1 (h2 hm)).symm
   have hCjM'neM : cj z M' ≠ M := by
     intro hEq

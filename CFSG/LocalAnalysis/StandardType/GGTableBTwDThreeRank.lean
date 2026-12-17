@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwDThreeHerm
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeThree
 public import CFSG.RankThree.PartOne.LIT.RankMatrix
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -29,7 +31,7 @@ theorem cast_ne_zero_of_ne_two (h : UnitaryFieldData 2 n K) (hp : p.Prime) (hp2 
 
 theorem coprime_two_pow_add_one (hp : p.Prime) (hn : 1 ≤ n) (hpq : p ∣ 2 ^ n - 1) :
     Nat.Coprime p (2 ^ n + 1) := by
-  have hp2 : p ≠ 2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hn hpq
   rw [Nat.Prime.coprime_iff_not_dvd hp]
   intro hd'
   have h1 : p ∣ 2 ^ n + 1 - (2 ^ n - 1) := Nat.dvd_sub hd' hpq
@@ -45,7 +47,7 @@ theorem card_le_pow_half_of_unitary_gl (h : UnitaryFieldData 2 n K) (hp : p.Prim
     (hU : ∀ g ∈ E,
       ((g : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ * (g : Matrix (Fin d) (Fin d) K) = 1) :
     Nat.card E ≤ p ^ (d / 2) := by
-  have hp2 : p ≠ 2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one h.one_le hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one h.one_le hpq
   have : Finite (E.map (glAut (Fin d) K)) :=
     Finite.of_equiv E (E.equivMapOfInjective (glAut (Fin d) K) glAut_injective).toEquiv
   set B : (Fin d → K) →ₗ[K] (Fin d → K) →ₛₗ[h.bar] K :=
@@ -111,7 +113,7 @@ theorem card_le_of_subset_unitaryConj [Finite K] (h : UnitaryFieldData 2 n K) (h
     have hAμ' : ((A : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ * (A : Matrix (Fin d) (Fin d) K) =
         μ • 1 := by rw [hbar]; exact hAμ
     have hBu : Bm ∈ U := by
-      rw [hUdef, TableB.mem_unitGroup, hBm, TableB.coe_scalar_mul, TableB.transpose_map_smul,
+      rw [hUdef, TableB.mem_unitGroup, hBm, TableB.coe_scalar_mul, adj_smul,
         Matrix.smul_mul, Matrix.mul_smul, hAμ', smul_smul, smul_smul, UnitaryFieldData.bar_apply,
         ← hl]
       have hinv : ((l⁻¹ : Kˣ) : K) * (l : K) = 1 := Units.inv_mul l

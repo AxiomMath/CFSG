@@ -40,7 +40,7 @@ theorem solvable_or_of_stronglyEmbeddedSolvable (k : Sec7Core4 G) (h5 : 5 ≤ k.
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.standing.kProper hH.ne_top
   exact hS k.p hp h5 _
-    (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH (CFSG.pPrimeCore k.p ↥H))
+    (Open.IsKGroup.quotient hKH (CFSG.pPrimeCore k.p ↥H))
     (CFSG.pPrimeCore_quotient_eq_bot hp) (k.two_le_pRank_quotient_pPrimeCore hH) _
     (k.isStronglyPEmbedded_map_quotient_pPrimeCore hH) (k.not_coverHasLargeTwoLocal h3 hH h75)
 

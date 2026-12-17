@@ -73,7 +73,7 @@ theorem leviAt_hypPSU (h : UnitaryFieldData 2 f K) {r : ℕ} (hr : 1 ≤ r) (hε
   have hfin : I₀.Finite := (Set.finite_Icc 1 r).subset hI₀
   obtain ⟨I, rfl⟩ : ∃ I : Finset ℕ, (↑I : Set ℕ) = I₀ := ⟨hfin.toFinset, hfin.coe_toFinset⟩
   have hIne : I.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     apply hne
     rw [Finset.coe_empty, flagStabilizer_empty] at hJ

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.BlueprintB2Reduced
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.TwoReduced
 public import CFSG.Quasithin.H13.StatementsFSU
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,47 +18,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Blueprint CFSG.Quasithin.H13
 variable {G : Type} [Group G]
 
 section Membership
-
-theorem mem_sup_of_comm {s t : Subgroup G} (hc : ∀ a ∈ s, ∀ b ∈ t, a * b = b * a) {x : G} :
-    x ∈ s ⊔ t ↔ ∃ y ∈ s, ∃ z ∈ t, y * z = x := by
-  constructor
-  · intro hx
-    rw [Subgroup.sup_eq_closure] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with hx | hx
-      · exact ⟨x, hx, 1, t.one_mem, mul_one x⟩
-      · exact ⟨1, s.one_mem, x, hx, one_mul x⟩
-    | one => exact ⟨1, s.one_mem, 1, t.one_mem, one_mul 1⟩
-    | mul x y _ _ hx' hy' =>
-      obtain ⟨y1, hy1, z1, hz1, rfl⟩ := hx'
-      obtain ⟨y2, hy2, z2, hz2, rfl⟩ := hy'
-      refine ⟨y1 * y2, s.mul_mem hy1 hy2, z1 * z2, t.mul_mem hz1 hz2, ?_⟩
-      have h := hc y2 hy2 z1 hz1
-      have e : y1 * y2 * (z1 * z2) = y1 * (y2 * z1) * z2 := by group
-      rw [e, h]
-      group
-    | inv x _ hx' =>
-      obtain ⟨y, hy, z, hz, rfl⟩ := hx'
-      refine ⟨y⁻¹, s.inv_mem hy, z⁻¹, t.inv_mem hz, ?_⟩
-      have h := hc y hy z hz
-      calc y⁻¹ * z⁻¹ = (z * y)⁻¹ := by rw [mul_inv_rev]
-        _ = (y * z)⁻¹ := by rw [h]
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact Subgroup.mul_mem_sup hy hz
-
-theorem subgroupOf_normal_of_comm {N S : Subgroup G} (hN : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) :
-    (S.subgroupOf N).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hn' : (n : G) ∈ S := Subgroup.mem_subgroupOf.1 hn
-  have hc : (g : G) * (n : G) = (n : G) * (g : G) := hN _ g.2 _ n.2
-  rw [Subgroup.mem_subgroupOf]
-  have e : ((g * n * g⁻¹ : ↥N) : G) = (n : G) := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [hc]
-    group
-  rw [e]
-  exact hn'
 
 def XEquivariant (X : Subgroup G) {J K C D : Subgroup G} [(C.subgroupOf J).Normal]
     [(D.subgroupOf K).Normal] (f : ↥J ⧸ C.subgroupOf J ≃* ↥K ⧸ D.subgroupOf K) : Prop :=
@@ -114,7 +75,7 @@ theorem secEquiv {X M S N K0 : Subgroup G} (hMN : M ≤ N) (hSN : S ≤ N) (hNMS
     intro q
     obtain ⟨n, rfl⟩ := QuotientGroup.mk_surjective q
     obtain ⟨m, hm, s, hs, hms⟩ :=
-      (mem_sup_of_comm (fun a ha b hb => hcN a (hMN ha) b (hSN hb))).1 (hNMS n.2)
+      (mem_sup_of_forall_commute (fun a ha b hb => hcN a (hMN ha) b (hSN hb))).1 (hNMS n.2)
     refine ⟨⟨m, hm⟩, ?_⟩
     rw [hφapply, QuotientGroup.eq, Subgroup.mem_subgroupOf]
     have e : ((Subgroup.inclusion hMN ⟨m, hm⟩ : ↥N))⁻¹ * n = (⟨s, hSN hs⟩ : ↥N) := by
@@ -181,7 +142,7 @@ theorem isIrrPlusIn_of_le {X A A' Y I : Subgroup G}
     exact hs
   have hJdec : ∀ x ∈ J, ∃ c ∈ conjClosure I Y, ∃ d ∈ Ca', c * d = x := by
     intro x hx
-    refine (mem_sup_of_comm ?_).1 (hJP hx)
+    refine (mem_sup_of_forall_commute ?_).1 (hJP hx)
     intro a ha b hb
     exact hA' a (hWA' ha) b (hCa'A' hb)
   have hJA' : J ≤ A' := by
@@ -221,7 +182,7 @@ theorem isIrrPlusIn_of_le {X A A' Y I : Subgroup G}
     ext x
     constructor
     · intro hx
-      obtain ⟨i, hi, c, hc, rfl⟩ := (mem_sup_of_comm (fun a ha b hb =>
+      obtain ⟨i, hi, c, hc, rfl⟩ := (mem_sup_of_forall_commute (fun a ha b hb =>
         hA' a (hIA.trans hAA' ha) b ((hCaA.trans hAA') hb))).1 hx.1
       have hiCa' : i ∈ Ca' := by
         have := Ca'.mul_mem hx.2 (Ca'.inv_mem (hCaCa' hc))
@@ -239,7 +200,7 @@ theorem isIrrPlusIn_of_le {X A A' Y I : Subgroup G}
     (Subgroup.mem_normalizer_iff.1 (hXJ hx) k).1 hk
   have hXK2 : ∀ x ∈ X, ∀ k ∈ I ⊔ Ca', x * k * x⁻¹ ∈ I ⊔ Ca' := by
     intro x hx k hk
-    obtain ⟨i, hi, c, hc, rfl⟩ := (mem_sup_of_comm (fun a ha b hb =>
+    obtain ⟨i, hi, c, hc, rfl⟩ := (mem_sup_of_forall_commute (fun a ha b hb =>
       hA' a (hIA.trans hAA' ha) b (hCa'A' hb))).1 hk
     have e' : x * (i * c) * x⁻¹ = (x * i * x⁻¹) * (x * c * x⁻¹) := by group
     rw [e']
@@ -288,7 +249,7 @@ theorem isPrimeReduced_subgroupOf_of_isTwoReducedIn {H V : Subgroup G}
     have hg := (Subgroup.mem_normalizer_iff.1 (hHN g.2) (n : G)).1 hn
     simpa [Subgroup.coe_mul, Subgroup.coe_inv] using hg⟩
   refine (CFSG.Quasithin.isPrimeReduced_iff_forall 2).2 ⟨hnorm, ?_, ?_⟩
-  · refine (CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff).2 ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
+  · refine (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall).2 ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
     · exact Subtype.ext (hcomm _ (Subgroup.mem_subgroupOf.1 ha) _ (Subgroup.mem_subgroupOf.1 hb))
     · exact Subtype.ext (by
         rw [Subgroup.coe_pow, Subgroup.coe_one]
@@ -331,15 +292,6 @@ theorem isPrimeReduced_subgroupOf_of_isTwoReducedIn {H V : Subgroup G}
     have hc : (v : G) * (y : G) = (y : G) * (v : G) :=
       Subgroup.mem_centralizer_iff.1 (hD'C (Subgroup.mem_map.2 ⟨y, hy, rfl⟩)) v hv'
     exact Subtype.ext hc
-
-theorem le_reducedAggregate_of_isTwoReducedIn {H V : Subgroup G}
-    (hV : CFSG.Quasithin.IsTwoReducedIn H V) : V ≤ reducedAggregate H := by
-  have hmem : V.subgroupOf H ∈ primeReducedFamily ↥H 2 :=
-    isPrimeReduced_subgroupOf_of_isTwoReducedIn hV
-  have hle : V.subgroupOf H ≤ primeReducedAggregate ↥H 2 := le_sSup hmem
-  intro x hx
-  have hxH : (⟨x, hV.1 hx⟩ : ↥H) ∈ V.subgroupOf H := Subgroup.mem_subgroupOf.2 hx
-  exact ⟨_, hle hxH, rfl⟩
 
 end Reduced
 

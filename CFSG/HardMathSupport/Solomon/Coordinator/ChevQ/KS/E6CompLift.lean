@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.CTP.SeitzField
 import CFSG.HardMathSupport.Dickson.I271.Support.OuterTransport
 import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Export
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 
 public section
 
@@ -16,10 +17,6 @@ namespace KSFourU
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.HardMathSupport.Dickson.I271
 open scoped commutatorElement
-
-theorem fixedSubgroup_eq_fixSubgroup {G : Type} [Group G] (α : MulAut G) :
-    CFSG.RankThree.PartOne.CTP.fixedSubgroup α = fixSubgroup α :=
-  Subgroup.ext fun _ => Iff.rfl
 
 theorem liftComp_quasisimple_iso {X : Type} [Group X] [Finite X] {K : Subgroup X} {a : X}
     (ha : a ∈ Subgroup.normalizer (K : Set X)) {J₁ : Subgroup ↥K}
@@ -45,7 +42,7 @@ theorem liftComp_quasisimple_iso {X : Type} [Group X] [Finite X] {K : Subgroup X
   have hQ₁' : CFSG.Open.IsQuasisimple ↥J₁ :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2 hQ₁
   let e₂ : ↥J₁ ≃* ↥(J₁.map K.subtype) := J₁.equivMapOfInjective K.subtype K.subtype_injective
-  refine ⟨CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₂ hQ₁', ?_⟩
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂ hQ₁', ?_⟩
   obtain ⟨e₃⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_centralQuotient_mulEquiv
       hQ₁'.1 (π.subgroupMap J₁) (MonoidHom.subgroupMap_surjective π J₁) hcov

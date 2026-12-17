@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -67,16 +68,6 @@ theorem dlt_dlt {S : Subgroup G} (hSc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
     _ = w * (w * v) * u := by rw [hvw]
     _ = (w * w) * v * u := by group
     _ = v * u := by rw [← sq, hw2, one_mul]
-
-theorem conj_pow_mem {S : Subgroup G} {y : G} (hyS : ∀ s ∈ S, y * s * y⁻¹ ∈ S) (n : ℕ) :
-    ∀ s ∈ S, y ^ n * s * (y ^ n)⁻¹ ∈ S := by
-  induction n with
-  | zero => intro s hs; simpa using hs
-  | succ n ihn =>
-    intro s hs
-    have := hyS _ (ihn s hs)
-    rw [pow_succ']
-    simpa [mul_assoc] using this
 
 theorem dlt_iterate_mem {S : Subgroup G} (hSc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) {y : G}
     (hyS : ∀ s ∈ S, y * s * y⁻¹ ∈ S) (n : ℕ) :

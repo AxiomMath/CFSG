@@ -18,23 +18,6 @@ open scoped Pointwise
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem sec5fb_mem_fixSub_iff (hQ : Q.Nondegenerate) {s : OGroup Q} (hss : s * s = 1)
-    (p : ↥(omegaGroup hQ)) :
-    p ∈ fixSub (omegaConj hQ s) ↔ (p : OGroup Q) ∈ (blockHom hss).range := by
-  rw [mem_fixSub_iff, range_blockHom hQ hss, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have hcoe : s * (p : OGroup Q) * s⁻¹ = (p : OGroup Q) := by
-      rw [← coe_omegaConj hQ s p, h]
-    have hsp : s * (p : OGroup Q) = (p : OGroup Q) * s := by
-      have h' := congrArg (fun x => x * s) hcoe
-      rwa [mul_assoc, inv_mul_cancel, mul_one] at h'
-    exact hsp.symm
-  · intro hp
-    apply Subtype.ext
-    rw [coe_omegaConj]
-    rw [← hp, mul_assoc, mul_inv_cancel, mul_one]
-
 theorem sec5fb_geom_of_E16 (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     (hsgn : quadSign Q = -1) {s : OGroup Q} (hss : s * s = 1) (hs1 : invDim s = 1)
     {E : Subgroup (OGroup (Q.restrict (fixSp s)))}
@@ -101,21 +84,21 @@ theorem sec5fb_geom_of_E16 (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
     obtain ⟨a, ha, hax⟩ := Subgroup.mem_map.mp hx
     exact Subgroup.mem_map.mpr ⟨a, hEsub ha, hax⟩
   have hπ0P : π₀ ∈ fixSub (omegaConj hQ s) := by
-    rw [sec5fb_mem_fixSub_iff hQ hss π₀]
+    rw [mem_fixSub_omegaConj_iff hQ hss π₀]
     rw [range_blockHom hQ hss, Subgroup.mem_centralizer_singleton_iff, hπ0coe]
     exact (Subgroup.mem_center_iff.mp (piOrth_mem_center (Q := Q)) s).symm
   have hKP : K ≤ fixSub (omegaConj hQ s) := by
     intro k hk
     rw [hKeq, Subgroup.mem_subgroupOf] at hk
     obtain ⟨a, ha, hak⟩ := Subgroup.mem_map.mp hk
-    rw [sec5fb_mem_fixSub_iff hQ hss k]
+    rw [mem_fixSub_omegaConj_iff hQ hss k]
     exact MonoidHom.mem_range.mpr ⟨(a, 1), hak⟩
   have hKnormal : ∀ p ∈ fixSub (omegaConj hQ s), ∀ k ∈ K, p * k * p⁻¹ ∈ K := by
     intro p hp k hk
     rw [hKeq, Subgroup.mem_subgroupOf] at hk ⊢
     obtain ⟨a, ha, hak⟩ := Subgroup.mem_map.mp hk
     obtain ⟨q, hq⟩ := (show (p : OGroup Q) ∈ (blockHom hss).range from
-      (sec5fb_mem_fixSub_iff hQ hss p).mp hp)
+      (mem_fixSub_omegaConj_iff hQ hss p).mp hp)
     have hak' : blockHom hss (a, 1) = (k : OGroup Q) := hak
     refine Subgroup.mem_map.mpr ⟨q.1 * a * q.1⁻¹,
       (omegaGroup_normal hR).conj_mem a ha q.1, ?_⟩
@@ -149,7 +132,7 @@ theorem sec5fb_geom_of_E16 (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
     rw [hĒeq]
     exact (hEab.1.map φW).subgroupOf (omegaGroup hQ)
   have hzpEl : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers π₀) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 2) (x := π₀) (by rw [pow_two]; exact hπ0_2)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) (x := π₀) (by rw [pow_two]; exact hπ0_2)
   have hcomm : ∀ a ∈ Ē, ∀ b ∈ Subgroup.zpowers π₀, a * b = b * a := by
     intro a _ b hb
     rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two horder0).mp hb with rfl | rfl
@@ -218,7 +201,7 @@ theorem sec5fb_geom_of_E16 (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
   let e := MonoidHom.ofInjective (blockHom_injective hss)
   have hmemP : ∀ p : ↥(fixSub (omegaConj hQ s)),
       (p : OGroup Q) ∈ (blockHom hss).range :=
-    fun p => (sec5fb_mem_fixSub_iff hQ hss p).mp p.2
+    fun p => (mem_fixSub_omegaConj_iff hQ hss p).mp p.2
   let ε : ↥(fixSub (omegaConj hQ s)) →* OGroup (Q.restrict (commSp s)) :=
     (MonoidHom.snd _ _).comp (e.symm.toMonoidHom.comp
       (((omegaGroup hQ).subtype.comp (fixSub (omegaConj hQ s)).subtype).codRestrict

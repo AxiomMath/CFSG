@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -17,16 +21,6 @@ theorem sixteen_dvd_two_pow_pow {e k : ℕ} (h : 4 ≤ e * k) : 16 ∣ (2 ^ e) ^
   rw [← pow_mul]
   exact (pow_dvd_pow 2 h : 2 ^ 4 ∣ 2 ^ (e * k))
 
-theorem two_le_of_three_le_two_pow {e : ℕ} (h : 3 ≤ 2 ^ e) : 2 ≤ e := by
-  by_contra hlt
-  have : e ≤ 1 := by omega
-  have : 2 ^ e ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) this
-  omega
-
-theorem six_le_tri {n : ℕ} (h : 3 ≤ n) : 6 ≤ n * (n + 1) / 2 := by
-  rw [Nat.le_div_iff_mul_le (by norm_num)]
-  nlinarith
-
 theorem sixteen_dvd_of_pow_dvd {e N a : ℕ} (hN : 4 ≤ e * N) (h : (2 ^ e) ^ N ∣ a) : 16 ∣ a :=
   (sixteen_dvd_two_pow_pow hN).trans h
 
@@ -36,7 +30,7 @@ theorem sixteen_dvd_card_A {r : ℕ} {q : TauCeti.PrimePower}
   have hv' := (TauCeti.LieTypeIndex.valid_iff _).1 hv
   simp only [TauCeti.LieTypeIndex.inStandardRange_iff,
     TauCeti.LieTypeIndex.isDuplicateRepresentative_iff, TauCeti.PrimePower.card_def] at hv'
-  have hmodel := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv (MulEquiv.refl _)
+  have hmodel := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv (MulEquiv.refl _)
   rw [hq] at hmodel
   have hcard : Nat.card (CatGroup ⟨TauCeti.LieTypeIndex.A r q, hv⟩) = ordA r (2 ^ q.exponent) := by
     simpa using (CFSG.Timmesfeld.card_statedClassicalModel_two hmodel).1 rfl

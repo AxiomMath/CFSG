@@ -41,22 +41,6 @@ theorem kernelWeylGroup_le_iSup :
   exact Subgroup.mem_iSup_of_mem _ (mul_mem (mul_mem hw
     (rootReflection_mem_componentWeylGroup hβ)) (inv_mem hw))
 
-theorem rootReflection_commute
-    {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hγ : IsRoot τ γ)
-    (h : iform β γ = 0) : Commute (rootReflection β) (rootReflection γ) := by
-  have e := rootReflection_smul_root (rootReflection β) hγ
-  rw [rootReflection_smul_of_iform_eq_zero hβ h, rootReflection_inv hβ] at e
-  calc rootReflection β * rootReflection γ =
-      rootReflection β * rootReflection γ * rootReflection β * rootReflection β := by
-        rw [mul_assoc _ (rootReflection β), rootReflection_mul_self hβ, mul_one]
-    _ = rootReflection γ * rootReflection β := by rw [← e]
-
-theorem iform_eq_zero_of_ne_class {i j : KernelComponent χ} (hij : i ≠ j) {β γ : Fin τ.rank → ℤ}
-    (hβ : β ∈ componentRoots χ i) (hγ : γ ∈ componentRoots χ j) : iform β γ = 0 := by
-  obtain ⟨hβk, hβi⟩ := hβ
-  obtain ⟨hγk, hγj⟩ := hγ
-  exact iform_eq_zero_of_mk_ne (α := ⟨β, hβk⟩) (β := ⟨γ, hγk⟩) (by rw [hβi, hγj]; exact hij)
-
 theorem commute_of_mem_componentWeylGroup
     {i j : KernelComponent χ} (hij : i ≠ j)
     {x y : WeylGroup τ} (hx : x ∈ componentWeylGroup (componentRoots χ i))
@@ -193,10 +177,6 @@ theorem existsUnique_mul_of_mem_charStabilizer
   rw [h, hmem]
   group
 
-theorem isElementaryAbelian_of_mulEquiv {p : ℕ} {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : CFSG.IsElementaryAbelian p H) : CFSG.IsElementaryAbelian p G :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e.symm h
-
 theorem sign_kernel_positive_Weyl_component_representatives
     (τ : Tag)
     (χ : Multiplicative (Fin τ.rank → ℤ) →* ℤˣ) :
@@ -223,6 +203,6 @@ theorem sign_kernel_positive_Weyl_component_representatives
     rw [hcard]
     exact Subgroup.index_eq_one.2 (Subgroup.subgroupOf_eq_top.2 (hGFE h).le)
   · obtain ⟨h1, h2⟩ := hD4 h
-    exact ⟨by rw [hcard]; exact h1, isElementaryAbelian_of_mulEquiv kernelPosStabilizerMulEquiv h2⟩
+    exact ⟨by rw [hcard]; exact h1, Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm kernelPosStabilizerMulEquiv h2⟩
 
 end CFSG.LieType.Chevalley

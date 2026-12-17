@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.TwoA.Amalgam.OrderThree
 public import CFSG.Monster.B.TwoA.Amalgam.OrderThreeTTCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -89,7 +91,7 @@ theorem eq_one_of_rhoV_eq_one
     have e2 := iv.injective (Subtype.ext (SemidirectProduct.inl_injective e))
     exact congrArg Subtype.val e2
   have hz := (H5 y).1 ⟨mem_vStab.1 y.2, hfix⟩
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf (orderOf_clabel v) hz with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_clabel v) hz with h | h
   · exact Subtype.ext (Subtype.ext h)
   · exfalso
     have hyS : (y : Shat) = clabelS v := Subtype.ext h

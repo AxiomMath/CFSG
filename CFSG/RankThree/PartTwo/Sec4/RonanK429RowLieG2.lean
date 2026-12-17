@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieD4
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieTypeCard
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieArithG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,16 +19,6 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem eq_one_of_isPGroup_two_of_pow_three {P : Subgroup G} (hP : IsPGroup 2 P) {y : G}
-    (hy : y ∈ P) (hy3 : y ^ 3 = 1) : y = 1 := by
-  obtain ⟨j, hj⟩ := hP ⟨y, hy⟩
-  have hj' : y ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  have hd : orderOf y ∣ Nat.gcd 3 (2 ^ j) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hy3) (orderOf_dvd_of_pow_eq_one hj')
-  have hg : Nat.gcd 3 (2 ^ j) = 1 := Nat.Coprime.pow_right j (by norm_num : Nat.Coprime 3 2)
-  rw [hg, Nat.dvd_one, orderOf_eq_one_iff] at hd
-  exact hd
-
 theorem quot_pCore_facts {J : Type*} [Group J] [Group.IsPerfect J] {k : J} (hk1 : k ≠ 1)
     (hk3 : k ^ 3 = 1) :
     Group.IsPerfect (J ⧸ CFSG.pCore 2 J) ∧ Nontrivial (J ⧸ CFSG.pCore 2 J) := by
@@ -37,33 +30,12 @@ theorem quot_pCore_facts {J : Type*} [Group J] [Group.IsPerfect J] {k : J} (hk1 
   have hk : k ∈ CFSG.pCore 2 J := by
     rw [← QuotientGroup.eq_one_iff]
     exact Subsingleton.elim _ _
-  exact hk1 (eq_one_of_isPGroup_two_of_pow_three CFSG.pCore_isPGroup hk hk3)
+  exact hk1 (S4Free.eq_one_of_pow_three CFSG.pCore_isPGroup hk hk3)
 
 end Group
 
 section G2
 
-
-theorem isSimpleGroup_adjointGroup_of_perfect' (τ : Tag) (k : Type) [Field k] [Finite k]
-    (hperf : Group.IsPerfect (adjointGroup τ k)) : IsSimpleGroup (adjointGroup τ k) := by
-  have hnc := (opposite_simple_root_noncommutativity τ k).2.2.1
-  have : Nontrivial (adjointGroup τ k) := by
-    obtain ⟨a, b, hab⟩ := hnc
-    exact ⟨⟨a * b, b * a, hab⟩⟩
-  have hZ : Subgroup.center (adjointGroup τ k) = ⊥ := center_adjointGroup_eq_bot
-  refine IsSimpleGroup.mk fun M hM => ?_
-  by_cases hbot : M = ⊥
-  · exact Or.inl hbot
-  · right
-    have hnot : ¬ M ≤ Subgroup.center (adjointGroup τ k) := by
-      rw [hZ]
-      exact fun h => hbot (le_bot_iff.1 h)
-    have hsolv := (noncentral_normal_solvable_quotient τ k M hnot).2.1
-    by_contra htop
-    have : Nontrivial (adjointGroup τ k ⧸ M) := by
-      rw [← not_subsingleton_iff_nontrivial, QuotientGroup.subsingleton_iff]
-      exact htop
-    exact Group.IsPerfect.not_isSolvable _ hsolv
 
 theorem g2Excl429 : G2Excl429 := by
   intro k _ _ m hk hm G _ _ C J ⟨eC⟩ hJC hJperf hsub htype
@@ -107,7 +79,7 @@ theorem g2Excl429 : G2Excl429 := by
       rw [hk]
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
-    have hCs : IsSimpleGroup (adjointGroup .G2 k) := isSimpleGroup_adjointGroup_of_perfect' .G2 k
+    have hCs : IsSimpleGroup (adjointGroup .G2 k) := Ronan148L.isSimpleGroup_adjointGroup_of_isPerfect .G2 k
       (CFSG.LieType.Steinberg.Adjoint.isPerfect_g2_of_three_le_card k hk3)
     have hCs' : IsSimpleGroup C := eC.isSimpleGroup
     have hJC' : J = C := eq_of_subnormal_of_le_simple hJC le_rfl hsub hCs' hJnt
@@ -121,7 +93,7 @@ theorem g2Excl429 : G2Excl429 := by
       · exact h
       · exfalso
         have hkN : (⟨k₀, hk₀J⟩ : J) ∈ CFSG.pCore 2 J := h ▸ Subgroup.mem_top _
-        exact hk₀1' (eq_one_of_isPGroup_two_of_pow_three CFSG.pCore_isPGroup hkN hk₀3')
+        exact hk₀1' (S4Free.eq_one_of_pow_three CFSG.pCore_isPGroup hkN hk₀3')
     have hcardQ : Nat.card (J ⧸ CFSG.pCore 2 J) = CFSG.Open.ordG2 (2 ^ m) := by
       have e1 : (J ⧸ CFSG.pCore 2 J) ≃* J :=
         (QuotientGroup.quotientMulEquivOfEq hN).trans QuotientGroup.quotientBot

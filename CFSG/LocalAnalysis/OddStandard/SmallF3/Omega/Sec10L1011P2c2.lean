@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1011P2b1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1011P2b2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1011P2c1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +26,7 @@ theorem sec1011_phi_zero (hs : Sec1011Setup t L S z φ) : φ 0 = 1 := by
 theorem sec1011_B_sq (hs : Sec1011Setup t L S z φ) : ∀ b ∈ secB S L, b * b = 1 := by
   intro b hb
   obtain ⟨v, hv, rfl⟩ := (hs.hperm.2.2.1 b).1 hb
-  rw [← hs.hperm.1 v v hv hv, sec1011_vec_add_self, sec1011_phi_zero hs]
+  rw [← hs.hperm.1 v v hv hv, inv_add_self_fin, sec1011_phi_zero hs]
 
 theorem sec1011_sq_mem_of_relIndex_le_two [Finite G] {H N : Subgroup G}
     (hle : H.relIndex N ≤ 2) {x : G} (hx : x ∈ N) : x ^ 2 ∈ H := by

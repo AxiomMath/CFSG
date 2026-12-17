@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecA15Kind
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch11SecA15Block
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -50,20 +52,20 @@ theorem not_concl443TwoI (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2) (h : Hy
   rintro ⟨-, ⟨k, hk, hX⟩ | hX | hX | ⟨e⟩ | ⟨e⟩ | ⟨-, hZ, ⟨e⟩⟩ | hX, -⟩
   ·
     obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hX
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hX
     have ψ := φ.trans
       (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm
     refine card_quot_ne_SL2 hG2 h1102 h (m := k) (by omega) ?_
     rw [Nat.card_congr ψ.toEquiv, card_PSL_two hK, card_SL_two hK]
   ·
     refine card_quot_ne hG2 h1102 h (N := 168) (by norm_num) ?_
-    rw [card_of_isPSL (k := 3) (p := 2) (e := 1) (by norm_num)
-      (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hX)]
+    rw [Ch4.L4314Row.card_of_isPSL (k := 3) (p := 2) (e := 1) (by norm_num)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hX)]
     decide
   ·
     refine card_quot_ne_SL42 hG2 h1102 h ?_
-    rw [card_of_isPSL (k := 4) (p := 2) (e := 1) (by norm_num)
-      (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hX)]
+    rw [Ch4.L4314Row.card_of_isPSL (k := 4) (p := 2) (e := 1) (by norm_num)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hX)]
     decide
   ·
     refine card_quot_ne hG2 h1102 h (N := 360) (by norm_num) ?_
@@ -80,7 +82,7 @@ theorem not_concl443TwoI (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2) (h : Hy
     decide
   ·
     exact card_quot_ne hG2 h1102 h (N := 6048) (by norm_num) (card_of_isPSU_three
-      (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hX))
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hX))
 
 omit [Finite G] in
 theorem conjSubgroupsBy_eq_singleton {X : Subgroup G} (hX : X ≤ Subgroup.normalizer (L : Set G)) :
@@ -107,7 +109,7 @@ theorem not_orth4213 (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2) (h : Hyp11 
     (M V : Subgroup G) : ¬ Orth4213 G M L V := by
   rintro ⟨-, hX, -⟩
   obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hX
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hX
   have ψ := φ.trans
     (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm
   refine card_quot_ne_SL2 hG2 h1102 h (m := 2) (by omega) ?_

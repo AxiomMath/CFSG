@@ -12,11 +12,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] {D : Ch6Notation G}
 
-theorem card_conjBy' (m : G) (A : Subgroup G) : Nat.card ↥(conjBy m A) = Nat.card ↥A := by
-  unfold BNPair.conjBy
-  exact (Nat.card_congr (Subgroup.equivMapOfInjective A (MulAut.conj m⁻¹).toMonoidHom
-    (MulAut.conj m⁻¹).injective).toEquiv).symm
-
 @[expose] noncomputable def conjByEquiv (m : G) (A : Subgroup G) : ↥(conjBy m A) ≃* ↥A :=
   (Subgroup.equivMapOfInjective A (MulAut.conj m⁻¹).toMonoidHom (MulAut.conj m⁻¹).injective).symm
 

@@ -21,20 +21,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-private theorem s16h_H5_row_L3_three_cent_seven_triv {A L : Subgroup (MulAut W)} {t : MulAut W}
-    (hc : s16h_H5Cfg A L t)
-    (h : s16h_H5L3Sum L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) 3)
-    (hZ : commSub ⊤ L ⊓ fixV L ≠ ⊥)
-    (hd2 : rk ↥(commSub ⊤ L ⊓ fixV L) ≤ 2) :
-    ∀ g ∈ autSub (A ⊓ normalizer (L : Set (MulAut W))) (commSub ⊤ L),
-      g ∈ Subgroup.centralizer (autSub L (commSub ⊤ L) : Set (MulAut ↥(commSub ⊤ L))) →
-      g ^ 7 = 1 → g = 1 := by
-  intro g hg hgc hg7
-  by_cases hn : ∀ u : ↥(commSub ⊤ L), g u * u⁻¹ ∈ fixV (autSub L (commSub ⊤ L))
-  · obtain ⟨-, -, -, -, -, -, hfaith⟩ := s16h_L3_res_algebra hc h.1
-    exact hfaith g hg hn
-  · exact (hn (s16h_H5_row_L3_three_central_seven_triv hc h hZ hd2 g hg hgc hg7)).elim
-
 theorem s16h_H5_row_L3_three_seven_rank {A L : Subgroup (MulAut W)} {t : MulAut W}
     (hc : s16h_H5Cfg A L t)
     (h : s16h_H5L3Sum L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) 3)
@@ -71,7 +57,7 @@ theorem s16h_H5_row_L3_three_seven_rank {A L : Subgroup (MulAut W)} {t : MulAut 
       simpa using hxker
     have hx7 : (x : MulAut ↥(commSub ⊤ L)) ^ 7 = 1 := hEab'.2 x x.2
     exact Subtype.ext (by
-      simpa using s16h_H5_row_L3_three_cent_seven_triv hc h hZ hd2
+      simpa using s16h_H5_row_L3_three_central_seven_eq_one hc h hZ hd2
         (x : MulAut ↥(commSub ⊤ L)) (hEAN x.2) hxc hx7)
   have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hker
   have hM : Nat.card (MulAut ↥(autSub L (commSub ⊤ L))) ∣ 336 :=

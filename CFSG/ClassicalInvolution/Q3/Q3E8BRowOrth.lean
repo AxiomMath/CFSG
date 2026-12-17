@@ -18,8 +18,7 @@ open CFSG.ClassicalInvolution.RouteD.Gaps (fundSet)
 open CFSG.ClassicalInvolution.ModelFacts.E8D8 (framePlus frameOdd frameMinus framePlus_eq
   frameOdd_eq frameMinus_eq framePlus_coprime frameOdd_coprime frameMinus_coprime framePlus_pos
   card_frame_plus_eq card_frame_plus_six card_fundSet_mul)
-open CFSG.ClassicalInvolution.ModelFacts.TG3 (spinCtx3_odd spinCtx3_plus spinCtx3_minus
-  natCard_galoisField_three odd_natCard_galoisField_three two_ne_zero_three)
+open CFSG.ClassicalInvolution.ModelFacts.TG3 (spinCtx3_odd spinCtx3_plus spinCtx3_minus)
 open CFSG.ClassicalInvolution.RouteD (conjSub_mem_fundamentalSubgroups modelUniv_POmegaPlus_eq
   nonempty_fund_odd nonempty_fund_plus nonempty_fund_minus)
 open CFSG.ClassicalInvolution.Q3.Q3W.EX (Central3 central3_of_ctx3)
@@ -297,7 +296,7 @@ theorem card_fund12_mul3 :
         2 * Nat.card (OFrame (quadPlus 6 𝔽₃)) := by
     intro M hM
     subst hM
-    exact card_fund_mul_of_central3 odd_natCard_galoisField_three hC
+    exact card_fund_mul_of_central3 Quasithin.Ch3E213M.OLB.odd_card_gf3 hC
   exact key _ (modelUniv_POmegaPlus_eq (p := 3) (f := 1) hn3)
 
 theorem d8_false_odd3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaOdd n 3 1)
@@ -309,10 +308,10 @@ theorem d8_false_odd3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaOdd n 3 1)
     (hm : m * Nat.card (TauCeti.QuadraticMap.orthogonalGroup (detQ (K := GaloisField 3 1))) =
       2 * Nat.card (OFrame (quadPlus 6 (GaloisField 3 1)))) : False := by
   have hn3 : 3 ≤ n := hadm.2.2.1
-  have hodd := odd_natCard_galoisField_three
-  have h2 := two_ne_zero_three
-  have hcard : Nat.card 𝔽₃ = 3 ^ 1 := by rw [natCard_galoisField_three]; norm_num
-  have hq3 : 3 ≤ Nat.card 𝔽₃ := by rw [natCard_galoisField_three]
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 := two_ne_zero_gf3
+  have hcard : Nat.card 𝔽₃ = 3 ^ 1 := by rw [Q3Z.natCard_galoisField_three]; norm_num
+  have hq3 : 3 ≤ Nat.card 𝔽₃ := by rw [Q3Z.natCard_galoisField_three]
   have : Finite (spinGroup (quadOdd n 𝔽₃)) := EB.finite_spin_odd hadm
   have hC := EB.central3_odd hadm
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 3 := ⟨n - 3, by omega⟩
@@ -338,9 +337,9 @@ theorem d8_eq_plus3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaPlus n 3 1)
       2 * Nat.card (OFrame (quadPlus 6 (GaloisField 3 1)))) : n = 8 := by
   have hn4 : 4 ≤ n := hadm.2.2
   have hn3 : 3 ≤ n := by omega
-  have hodd := odd_natCard_galoisField_three
-  have hcard : Nat.card 𝔽₃ = 3 ^ 1 := by rw [natCard_galoisField_three]; norm_num
-  have hq3 : 3 ≤ Nat.card 𝔽₃ := by rw [natCard_galoisField_three]
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have hcard : Nat.card 𝔽₃ = 3 ^ 1 := by rw [Q3Z.natCard_galoisField_three]; norm_num
+  have hq3 : 3 ≤ Nat.card 𝔽₃ := by rw [Q3Z.natCard_galoisField_three]
   have : Finite (spinGroup (quadPlus n 𝔽₃)) := EB.finite_spin_plus hadm hn3
   have hC := EB.central3_plus hadm hn3
   have key : ∀ M : LieUniversal, M = ⟨spinGroup (quadPlus n 𝔽₃), plusDatum n 𝔽₃ hn3⟩ →
@@ -366,11 +365,11 @@ theorem d8_false_minus3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaMinus n 3 1
     (hm : m * Nat.card (TauCeti.QuadraticMap.orthogonalGroup (detQ (K := GaloisField 3 1))) =
       2 * Nat.card (OFrame (quadPlus 6 (GaloisField 3 1)))) : False := by
   have hn4 : 4 ≤ n := hadm.2.2
-  have hodd := odd_natCard_galoisField_three
-  have h2 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 := two_ne_zero_gf3
   have hirr := minusCoeffs_irr 3 1
-  have hcard : Nat.card 𝔽₃ = 3 ^ 1 := by rw [natCard_galoisField_three]; norm_num
-  have hq3 : 3 ≤ Nat.card 𝔽₃ := by rw [natCard_galoisField_three]
+  have hcard : Nat.card 𝔽₃ = 3 ^ 1 := by rw [Q3Z.natCard_galoisField_three]; norm_num
+  have hq3 : 3 ≤ Nat.card 𝔽₃ := by rw [Q3Z.natCard_galoisField_three]
   have : Finite (spinGroup (quadMinus n 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2)) :=
     EB.finite_spin_minus hadm
   have hC := EB.central3_minus hadm

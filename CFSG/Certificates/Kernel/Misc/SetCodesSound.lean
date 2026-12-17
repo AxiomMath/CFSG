@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Misc.SetCodes
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Check3Inputs
 import CFSG.Certificates.Kernel.Misc.PermClosSound
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
@@ -14,9 +15,6 @@ open CFSG.KS (mask)
 open CFSG.KS.Raw (unpack)
 open CFSG.KC.Misc.Clos (allN_iff anyN_iff)
 open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
-
-theorem unpack_getElem! {n w P i : ℕ} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
 theorem testBit_maskK (L w s x : ℕ) :
     Nat.testBit (maskK L w s) x = true ↔ ∃ q < L, pg w (mask w) s q = x := by
@@ -58,7 +56,7 @@ theorem mapsInto_unpack {L w P s s' : ℕ} (hlt : ∀ q < L, pg w (mask w) s q <
     mapsInto (unpack 315 w P) (unpack L w s) (unpack L w s') = intoK L w P s (maskK L w s') := by
   rw [Bool.eq_iff_iff, mapsInto, all_unpack, intoK, allN_iff]
   refine forall₂_congr fun q hq => ?_
-  rw [unpack_getElem! (hlt q hq), contains_unpack]
+  rw [KS.SporSch.unpack_getT (hlt q hq), contains_unpack]
 
 variable {F : Array (Array ℕ)} {m L w : ℕ} {SC : ℕ → ℕ}
 

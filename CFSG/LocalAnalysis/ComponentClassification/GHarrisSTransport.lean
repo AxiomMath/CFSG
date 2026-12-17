@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSFacts
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSModel
+import Certificates.Kernel.Census.Small.C22600
 
 public section
 
@@ -58,7 +59,7 @@ theorem exists_conj_invRep_G {u : G} (hu : u ∈ (D.S : Subgroup G))
   obtain ⟨s, rfl⟩ := D.exists_toG hu
   have hs2 : s * s = 1 := D.toG_injective (by rw [map_mul, hu2, map_one])
   have hs1 : s ≠ 1 := fun h => hu1 (by rw [h, map_one])
-  obtain ⟨i, c, hc⟩ := SE.exists_conj_invRep s hs2 hs1
+  obtain ⟨i, c, hc⟩ := CertificateChecks.KernelCensus.C22600.conjRep s hs2 hs1
   exact ⟨i, (D.exists_conj_S_iff s _).mpr ⟨c, hc⟩⟩
 
 theorem card_centralizer_invRep_G (i : Fin 9) :

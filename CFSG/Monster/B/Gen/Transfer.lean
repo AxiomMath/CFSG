@@ -37,31 +37,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Monster.B
 
 variable {G : Type*} [Group G]
-
-theorem dihedral_conj {a b : G} (ha : a * a = 1) (hb : b * b = 1) {k : ℕ}
-    (hk : (a * b) ^ (2 * k + 1) = 1) : (a * b) ^ k * a * ((a * b) ^ k)⁻¹ = b := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have hac : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-    rw [mul_inv_rev, ha', hb', ← mul_assoc, ha, one_mul]
-  have hack : a * (a * b) ^ k * a⁻¹ = ((a * b) ^ k)⁻¹ := by
-    have h := map_pow (MulAut.conj a) (a * b) k
-    rw [MulAut.conj_apply, MulAut.conj_apply, hac, inv_pow] at h
-    exact h
-  have h1 : (a * b) ^ k * a = a * ((a * b) ^ k)⁻¹ := by
-    rw [← hack, ha', ← mul_assoc, ← mul_assoc, ha, one_mul]
-  have h2 : ((a * b) ^ k)⁻¹ * ((a * b) ^ k)⁻¹ = a * b := by
-    have h : (a * b) ^ (2 * k) * (a * b) = 1 := by
-      rw [← pow_succ]
-      exact hk
-    rw [← mul_inv_rev, ← pow_add, ← two_mul, inv_eq_of_mul_eq_one_right h]
-  rw [h1, mul_assoc, h2, ← mul_assoc, ha, one_mul]
 
 theorem eq_top_of_transfer {J H : Subgroup G} {τ x w : G}
     (hS : Subgroup.closure (insert τ (J : Set G)) = ⊤)
@@ -74,8 +56,8 @@ theorem eq_top_of_transfer {J H : Subgroup G} {τ x w : G}
   have hx'2 : (τ⁻¹ * x * τ) * (τ⁻¹ * x * τ) = 1 := by
     calc (τ⁻¹ * x * τ) * (τ⁻¹ * x * τ) = τ⁻¹ * (x * x) * τ := by group
       _ = 1 := by rw [hx]; group
-  have h1 := dihedral_conj hx hw hk
-  have h2 := dihedral_conj hw hx'2 hl
+  have h1 := dihedral_conj_pow hx hw hk
+  have h2 := dihedral_conj_pow hw hx'2 hl
   have hσH : (w * (τ⁻¹ * x * τ)) ^ l * (x * w) ^ k ∈ H :=
     H.mul_mem (H.pow_mem (H.mul_mem hwH (hJH hx'J)) _) (H.pow_mem (H.mul_mem (hJH hxJ) hwH) _)
   have hσ : ((w * (τ⁻¹ * x * τ)) ^ l * (x * w) ^ k) * x *

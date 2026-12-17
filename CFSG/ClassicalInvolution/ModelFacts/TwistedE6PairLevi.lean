@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.TwistedE6PairStab
 public import CFSG.ClassicalInvolution.ModelFacts.TwistedLeviDescent
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem iform_eq_zero_of_rootChar_pairDiagE6_eq_one {δ : Fin (Tag.rank .E6) →
     rw [← zpow_natCast, ← zpow_mul, mul_comm]
     norm_cast
   have h2 : ((-1 : kˣ) ^ iform δ σ * c ^ iform thetaE6 σ) ^ 2 = 1 := by rw [h]; simp
-  rw [mul_pow, neg_one_zpow_sq', one_mul, hpow] at h2
+  rw [mul_pow, neg_one_zpow_sq, one_mul, hpow] at h2
   have hy : iform thetaE6 σ = 0 := by
     have := eq_zero_of_zpow_eq_one' hc (m := 2 * iform thetaE6 σ) (N := 8) (by
       rw [abs_le]; omega) h2

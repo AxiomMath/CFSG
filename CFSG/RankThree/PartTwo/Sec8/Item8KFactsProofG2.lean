@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Item83ProofDefs
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofG2
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofTwist
 import CFSG.RankThree.PartTwo.Sec8.Item86Res2ProofIndep
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -46,7 +48,7 @@ theorem eq_one_of_mem_g2LongSL2_of_mem_g2ShortSL2 {F : Type} [Field F] [CharP F 
     rw [map_mul, map_mul, hw, MulEquiv.apply_symm_apply]
     exact Subtype.ext (g2Short_commute_g2Long (m := ((eM A : g2LongSL2 F) : adjointGroup .G2 F))
       hyS (eM A).2).symm
-  rw [Item86ResProof.center_specialLinearGroup_two_eq_bot, Subgroup.mem_bot] at hwc
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at hwc
   have : (⟨y, hyM⟩ : g2LongSL2 F) = 1 := by
     rw [← MulEquiv.apply_symm_apply eM ⟨y, hyM⟩, ← hw, hwc, map_one]
   exact congrArg Subtype.val this

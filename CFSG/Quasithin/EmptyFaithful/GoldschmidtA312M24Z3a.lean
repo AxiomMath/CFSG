@@ -66,7 +66,7 @@ theorem Z3_ne_top : Z3 ≠ ⊤ := by
   decide +kernel
 
 theorem y3_pow : y3 ^ 5 = 1 := by
-  apply eq_of_tab_eq (n := 24)
+  apply KC.ConjCount.eq_of_tab (n := 24)
   rw [tab_pow_L, tab_y3, tab_one_L]
   decide +kernel
 

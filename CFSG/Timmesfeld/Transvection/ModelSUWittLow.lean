@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.ModelSULowSpan
 import CFSG.Timmesfeld.Transvection.AssembleModelSU
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -107,7 +108,7 @@ private theorem exists_suMat_apply_rev_eq_zero_of_exists [CharP F 2] (hσ : ∀ 
     rwa [hv]
   have he0 : e ≠ 0 := by
     rw [he]
-    exact single_one_ne_zero _
+    exact LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _
   have hvv : uForm σ v v = 0 := by
     rw [hv]
     exact (uForm_mulVec σ g x₀ x₀).trans (hS x₀ hx₀S x₀ hx₀S)

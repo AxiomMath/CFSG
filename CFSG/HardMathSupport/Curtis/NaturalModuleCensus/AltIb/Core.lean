@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatchGlue
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubPrime
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.EvenCentre
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,7 +60,7 @@ theorem exists_perfect_core {L : Subgroup Y} {p : ℕ} (hp : p.Prime)
     intro w hw
     have h1 : w ∈ (L ⊔ Subgroup.centralizer (L : Set Y) : Subgroup Y) := hWL hw
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _
-      (ToralCensus.le_normalizer_centralizer L)] at h1
+      (le_normalizer_cent L)] at h1
     obtain ⟨l, hl, c, hc, rfl⟩ := h1
     have hlA : l ∈ A := by
       refine ⟨hl, ?_⟩
@@ -75,7 +76,7 @@ theorem exists_perfect_core {L : Subgroup Y} {p : ℕ} (hp : p.Prime)
   have heL : e ∈ L := (hEW he).2
   have h1 : e ∈ (perfectJoin A ⊔ Subgroup.centralizer (L : Set Y) : Subgroup Y) := hWV heW
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _
-    (hVL.trans (ToralCensus.le_normalizer_centralizer L))] at h1
+    (hVL.trans (le_normalizer_cent L))] at h1
   obtain ⟨v, hv, c, hc, rfl⟩ := h1
   have hcL : c ∈ L := by
     have := L.mul_mem (L.inv_mem (hVL hv)) heL
@@ -259,7 +260,7 @@ theorem exists_quasisimple_lift {L J : Subgroup Y} (hP : IsParabolicTwo L J)
     exact (CFSG.ComponentClassification.PerfectCentralQuotient.equivalence ψ hψs hψc).isSimpleGroup
   set X : Subgroup Y := W.map L.subtype with hX
   have hXW : ↥X ≃* ↥W := (W.equivMapOfInjective L.subtype L.subtype_injective).symm
-  refine ⟨X, ?_, Subgroup.map_subtype_le W, CFSG.ComponentClassification.Components.quasisimple_of_equiv hXW hQW, ?_, ?_⟩
+  refine ⟨X, ?_, Subgroup.map_subtype_le W, Open.IsQuasisimple.of_mulEquiv hXW hQW, ?_, ?_⟩
   · rintro _ ⟨w, hw, rfl⟩
     exact hWJ w hw
   · have hXL : X.subgroupOf L = W := Subgroup.comap_map_eq_self_of_injective L.subtype_injective W

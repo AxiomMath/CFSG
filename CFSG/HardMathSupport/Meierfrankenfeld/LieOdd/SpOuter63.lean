@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.SpTwoRank
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.SpDetSquare
 import CFSG.ClassicalGroups.Symplectic.Simple
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -75,14 +76,6 @@ theorem finrank_perpPair (W : Submodule K (Fin r ⊕ Fin r → K)) (e f : Fin r 
   rw [h3, Submodule.finrank_map_subtype_eq]
   omega
 
-theorem form_similitude {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {μ : K}
-    (h : aᵀ * gram K r * a = μ • gram K r) (u v : Fin r ⊕ Fin r → K) :
-    form (a *ᵥ u) (a *ᵥ v) = μ * form u v := by
-  unfold form
-  rw [Matrix.mulVec_mulVec, ← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec,
-    Matrix.mulVec_mulVec, ← Matrix.mul_assoc, h, Matrix.smul_mulVec, dotProduct_smul,
-    smul_eq_mul]
-
 section Pair
 
 variable (h2 : (2 : K) ≠ 0) {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K}
@@ -100,7 +93,7 @@ theorem exists_adapted_pair (haa : ∀ w, a *ᵥ (a *ᵥ w) = w)
     refine eq_bot_iff.2 fun x hx => ?_
     refine (Submodule.mem_bot K).2 (hWn x hx fun y hy => ?_)
     have h := hform x y
-    rw [hcon x hx, hcon y hy, form_neg_left, form_neg_right, neg_neg] at h
+    rw [hcon x hx, hcon y hy, form_neg_left, ClassicalInvolution.Balance.StrongBalance.Sp.form_neg_right, neg_neg] at h
     have : (2 : K) * form x y = 0 := by linear_combination h
     exact (mul_eq_zero.1 this).resolve_left h2
   set e := x + a *ᵥ x with he
@@ -139,7 +132,7 @@ theorem perpPair_inv (hform : ∀ u v, form (a *ᵥ u) (a *ᵥ v) = -form u v)
     rw [hae, hx.2.1] at h
     simpa using h
   · have h := hform x f
-    rw [haf, hx.2.2, form_neg_right] at h
+    rw [haf, hx.2.2, ClassicalInvolution.Balance.StrongBalance.Sp.form_neg_right] at h
     have h' : form (a *ᵥ x) f = 0 := by
       have : -form (a *ᵥ x) f = 0 := by simpa using h
       exact neg_eq_zero.1 this
@@ -583,16 +576,10 @@ open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective mat_apply)
 
 variable [Finite K] [CharP K 3]
 
-omit [Finite K] in
-theorem two_ne_zero_char_three : (2 : K) ≠ 0 := by
-  intro h
-  have h' := (CharP.cast_eq_zero_iff K 3 2).mp (by exact_mod_cast h)
-  exact absurd (Nat.le_of_dvd (by norm_num) h') (by norm_num)
-
 theorem eq_zero_or_one_or_neg_one (hK : Nat.card K = 3) (x : K) : x = 0 ∨ x = 1 ∨ x = -1 := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_char_three
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charThree
   have h01 : (0 : K) ≠ 1 := zero_ne_one
   have h0m : (0 : K) ≠ -1 := by
     intro h; exact one_ne_zero (neg_eq_zero.1 h.symm)
@@ -620,7 +607,7 @@ theorem outer_involution_inverts_order_five (hK : Nat.card K = 3)
     ∃ x : StatedProj (StatedSp 3 K), orderOf x = 5 ∧ ψ x = x⁻¹ := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have : NeZero (3 : ℕ) := ⟨by norm_num⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_char_three
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charThree
   have hK1 : Nat.card K = 3 ^ 1 := by rw [pow_one]; exact hK
   obtain ⟨A, σ, hσ⟩ := exists_conjAut_fieldAut (by norm_num : (3 : ℕ) ≠ 2) hK1
     (by norm_num : 2 ≤ 3) ψ

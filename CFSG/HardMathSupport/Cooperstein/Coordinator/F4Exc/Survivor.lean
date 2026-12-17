@@ -131,7 +131,7 @@ theorem survivor_fixed_bound {m : ℕ} {ρ : Representation k (adjointGroup Tag.
     exact this
   · have h1 : (fixSub ρ A).map β.toLinearMap = fixSub (bcRep k (m26Phi K j)) A := by
       ext w
-      simp only [Submodule.mem_map, CFSG.Quasithin.SmithCurtis.mem_fixSub, LinearEquiv.coe_coe]
+      simp only [Submodule.mem_map, CFSG.Quasithin.SmithCurtis.mem_fixSub, LinearEquiv.coe_toLinearMap]
       constructor
       · rintro ⟨v, hv, rfl⟩ a ha
         rw [← hβ, hv a ha]

@@ -11,6 +11,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129KSub
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KY5
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KYa
 public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13SetupAt_2
 
 public section
 
@@ -102,7 +103,7 @@ theorem gap129ClaimEX_of_hess (hN : Sec11.Item1134E27N) (hST : Sec21.Item1134E27
       · exact Or.inr ⟨h2, ⟨ePC.trans f⟩⟩
     · right
       have hS4 : SectionFourHyp (Y ⧸ aschbacherSolvableCore 3 Y) :=
-        Hering129L.sectionFourHyp_quot_of_mem_thetaComponentsAt h1 hstd.toTheoremFourHyp hx1 hYx
+        Hering129C.sectionFourHyp_quot h1 hstd.toTheoremFourHyp hx1 hYx
       have hGD : IsG2D4 (Y ⧸ aschbacherSolvableCore 3 Y) r 3 :=
         Or.inr ⟨rfl, hr, ⟨ePC.trans ee⟩⟩
       exact ⟨r, hr, Hering129L.p_eq_two_of_sectionFourHyp_d4 hS4 hGD, ⟨ePC.trans ee⟩⟩

@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res4ProofTen
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofRank
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res6ProofFieldTop
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -29,7 +30,7 @@ theorem step148Rank_of_res8
     le_of_mem_thetaComponentsIn hP.2.2.2.2.2.1
   have hKY' : K ≤ Y := hKY.trans inf_le_left
   have hKΔ : K = deltaZero A (lB A) K := hP.2.2.2.2.2.2.1
-  have hKX : K ≤ deltaZero A (lB A) Y := hKΔ.le.trans (deltaZero_mono148 hKY')
+  have hKX : K ≤ deltaZero A (lB A) Y := hKΔ.le.trans (deltaZero_mono hKY')
   by_cases hbad : ∃ _ : Lift148Field A Y e he K J, J = Y ∧
       ¬ img148 A Y J ≤ img148 A Y (deltaZero A (lB A) Y)
   · obtain ⟨hF, hJY, hnot⟩ := hbad

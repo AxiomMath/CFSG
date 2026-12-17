@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4L4Nat
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4L4IsPSL
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Main
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenMain
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -34,7 +35,7 @@ theorem j4L4Inner_of_overgroups
     simp only [hB₁, Subgroup.mem_subgroupOf]
     exact Subgroup.mem_normalizer_iff.1 (hTB hsT) (b : Y)
   have hPB : P0 ≤ Subgroup.normalizer ((B₁.map (ψ : ↥N →* J) : Subgroup J) : Set J) := by
-    rw [map_normalizer_equiv, ← hψ]
+    rw [CFSG.Quasithin.J4Loc.map_normalizer_equiv, ← hψ]
     exact Subgroup.map_mono hSB
   have hA8 : HasA8 B := alt8_of_isPSL hPSL
   have hA8₁ : HasA8 B₁ := by

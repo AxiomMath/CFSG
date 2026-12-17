@@ -73,12 +73,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -88,6 +85,7 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -186,21 +184,16 @@ section Spin
 
 variable {e : ℕ}
 
-theorem commutator_self_eq' {G : Type} [Group G] {R : Subgroup G} (h : R ≤ ⁅R, R⁆) :
-    ⁅R, R⁆ = R :=
-  le_antisymm (Subgroup.commutator_le.mpr fun _ ha _ hb =>
-    R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)) h
-
 theorem clique_map_of_central {X Y : Type} [Group X] [Group Y] (π : X →* Y)
     (hker : π.ker ≤ Subgroup.center X) {A B S : Subgroup X} (hpA : ⁅A, A⁆ = A)
     (hpB : ⁅B, B⁆ = B) (hpS : ⁅S, S⁆ = S) (hAB : A ≠ B) (hAS : A ≠ S) (hBS : B ≠ S)
     (cAB : Commutes A B) (cAS : Commutes A S) :
     A.map π ≠ B.map π ∧ A.map π ≠ S.map π ∧ B.map π ≠ S.map π ∧
       Commutes (A.map π) (B.map π) ∧ Commutes (A.map π) (S.map π) :=
-  ⟨fun h => hAB (ModelFacts.eq_of_map_eq_of_isPerfect π hker hpA hpB h),
-    fun h => hAS (ModelFacts.eq_of_map_eq_of_isPerfect π hker hpA hpS h),
-    fun h => hBS (ModelFacts.eq_of_map_eq_of_isPerfect π hker hpB hpS h),
-    ih8_commutes_map π cAB, ih8_commutes_map π cAS⟩
+  ⟨fun h => hAB (StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker hpA hpB h),
+    fun h => hAS (StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker hpA hpS h),
+    fun h => hBS (StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker hpB hpS h),
+    RouteD.commutes_map π cAB, RouteD.commutes_map π cAS⟩
 
 theorem noThree_odd3 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
     (hadm : StatedLieAdmissible .POmegaOdd 3 p e)
@@ -211,9 +204,9 @@ theorem noThree_odd3 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
   have hperf : Gaps.FundPerfect .POmegaOdd (modelUniv .POmegaOdd 3 p e Fact.out).D :=
     Gaps.fundPerfect_modelUniv hp2 trivial hadm (by omega)
   have hcorr := fundCorr_odd hp2 hq hadm
-  have hpA : ⁅A, A⁆ = A := commutator_self_eq' (hperf A hA)
-  have hpB : ⁅B, B⁆ = B := commutator_self_eq' (hperf B hB)
-  have hpS : ⁅S, S⁆ = S := commutator_self_eq' (hperf S hS)
+  have hpA : ⁅A, A⁆ = A := eq_commutator_of_le (hperf A hA)
+  have hpB : ⁅B, B⁆ = B := eq_commutator_of_le (hperf B hB)
+  have hpS : ⁅S, S⁆ = S := eq_commutator_of_le (hperf S hS)
   obtain ⟨n01, n02, n12, c01, c02⟩ := clique_map_of_central
     (spinAction (quadOdd 3 (GaloisField p e))) (ker_spinAction_le_center _) hpA hpB hpS hAB hAS hBS
     cAB cAS
@@ -234,9 +227,9 @@ theorem noThree_minus4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
   have hperf : Gaps.FundPerfect .POmegaMinus (modelUniv .POmegaMinus 4 p e Fact.out).D :=
     Gaps.fundPerfect_modelUniv hp2 trivial hadm (by omega)
   have hcorr := fundCorr_minus hp2 hq hadm
-  have hpA : ⁅A, A⁆ = A := commutator_self_eq' (hperf A hA)
-  have hpB : ⁅B, B⁆ = B := commutator_self_eq' (hperf B hB)
-  have hpS : ⁅S, S⁆ = S := commutator_self_eq' (hperf S hS)
+  have hpA : ⁅A, A⁆ = A := eq_commutator_of_le (hperf A hA)
+  have hpB : ⁅B, B⁆ = B := eq_commutator_of_le (hperf B hB)
+  have hpS : ⁅S, S⁆ = S := eq_commutator_of_le (hperf S hS)
   obtain ⟨n01, n02, n12, c01, c02⟩ := clique_map_of_central
     (spinAction (quadMinus 4 (GaloisField p e) (minusCoeffs p e).1 (minusCoeffs p e).2))
     (ker_spinAction_le_center _) hpA hpB hpS hAB hAS hBS cAB cAS
@@ -251,7 +244,7 @@ theorem noThree_minus4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
   · exfalso
     obtain ⟨F₀, rfl, rfl⟩ := h₀
     obtain ⟨F₁, rfl, rfl⟩ := h₁
-    exact hNo F₀ F₁ (span_le_perp_of_negSpace hodd horth)
+    exact hNo F₀ F₁ (Gaps.span_le_perp_of_orth hodd horth)
   · exact heq
 
 end Spin

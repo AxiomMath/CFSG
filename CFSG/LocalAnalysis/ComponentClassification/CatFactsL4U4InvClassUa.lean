@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OddUnitaryInvolutionSylowInner
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -74,7 +75,7 @@ theorem exists_frame_of_norm_eq_one (h : UnitaryFieldData p f K) (hp : p ≠ 2)
   rw [coe_unitaryOfHyp] at horth hsepP hsepM hAA'
   have hc : IsCompl (eigenPlus l (mulVecLin (A : Matrix (HypIndex 2 0) (HypIndex 2 0) K)))
       (eigenMinus l (mulVecLin (A : Matrix (HypIndex 2 0) (HypIndex 2 0) K))) :=
-    isCompl_ker_sub_one_ker_add_one (two_ne_zero_of_odd h hp) (invSMulOp_mul_self hl0 hAA')
+    isCompl_ker_sq_one (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp) (invSMulOp_mul_self hl0 hAA')
   have hdim := Submodule.finrank_add_eq_of_isCompl hc
   rw [finrank_hypIndex_fun] at hdim
   have hP : ∀ v ∈ eigenPlus l (mulVecLin (A : Matrix (HypIndex 2 0) (HypIndex 2 0) K)),

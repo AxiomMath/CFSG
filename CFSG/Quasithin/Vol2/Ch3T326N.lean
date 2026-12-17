@@ -91,26 +91,26 @@ theorem autSub_map_le_autOn (hU : U ≤ VM) :
         (T325.congrHom (Subgroup.subgroupOfEquivOfLe hU)) ≤ autOn X U := by
   rintro _ ⟨φ, hφ, rfl⟩
   obtain ⟨h, hhD, rfl⟩ := mem_autSub.mp hφ
-  obtain ⟨g, hgX, hg⟩ := Setup.mem_autOn_iff.mp hhD
+  obtain ⟨g, hgX, hg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hhD
   have hgU : (g : G) ∈ Subgroup.normalizer (U : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro n
     by_cases hn : n ∈ VM
     · have h1 := mem_stabSub.mp h.2 ⟨n, hn⟩
-      rw [← hg, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Setup.coe_conjAct_apply] at h1
+      rw [← hg, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, F95gens_conjAct_apply] at h1
       exact h1.symm
     · refine iff_of_false (fun h' => hn (hU h')) (fun h' => hn ?_)
       exact (Subgroup.mem_normalizer_iff.mp g.2 n).mpr (hU h')
-  refine Setup.mem_autOn_iff.mpr ⟨⟨(g : G), hgU⟩, hgX, ?_⟩
+  refine CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨(g : G), hgU⟩, hgX, ?_⟩
   ext u
-  rw [T325.congrHom_apply, Setup.coe_conjAct_apply]
+  rw [T325.congrHom_apply, F95gens_conjAct_apply]
   change _ = (((h : MulAut ↥VM) ((Subgroup.subgroupOfEquivOfLe hU).symm u : ↥VM)) : G)
-  rw [← hg, Setup.coe_conjAct_apply]
+  rw [← hg, F95gens_conjAct_apply]
   rfl
 
 theorem qhatOf_autOn_le_autSub [Finite G] (hU : U ≤ VM) :
     qhatOf (autOn X U) ≤ qhatOf (autSub (autOn X VM) (U.subgroupOf VM)) :=
-  (kq_le_kq_of_le216 (autSub_map_le_autOn hU) 3).trans
+  (kq_le_of_leE (autSub_map_le_autOn hU) 3).trans
     (T325.kq_map_congr_le (Subgroup.subgroupOfEquivOfLe hU) _ 3)
 
 end Restrict
@@ -175,7 +175,7 @@ theorem qhat_U (h316 : Theorem316Statement) (hA37 : Vol2Native.A37ForSQTKCat)
     change (CFSG.conjugate (CFSG.conjugate U t) t⁻¹).subgroupOf VM = _
     rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
   have hgT : conjAct VM ⟨t, hTW ht⟩ ∈ autOn T VM :=
-    Setup.mem_autOn_iff.mpr ⟨⟨t, hTW ht⟩, ht, rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨t, hTW ht⟩, ht, rfl⟩
   obtain ⟨A, hA, hAT, hUA⟩ :=
     exists_qhatStar_commSub_ne_bot hsyl (by exact_mod_cast hq) hsup' hgT hgU
   have hAU : A ≤ stabSub (U.subgroupOf VM) := by
@@ -189,8 +189,8 @@ theorem qhat_U (h316 : Theorem316Statement) (hA37 : Vol2Native.A37ForSQTKCat)
       rwa [MulAut.inv_apply_self] at h1
     · exact hacts A hA a ha w
   have hAY : A ≤ autOn (conjClosure L T ⊔ T) VM := fun a ha => by
-    obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.mp (hAT ha)
-    exact Setup.mem_autOn_iff.mpr ⟨g, Subgroup.mem_sup_right hg, rfl⟩
+    obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp (hAT ha)
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨g, Subgroup.mem_sup_right hg, rfl⟩
   have h1 := qhatOf_autSub_le_of_qhatStar hexp hA hAY hAU hUA
   have h2 := qhatOf_autOn_le_autSub (X := conjClosure L T ⊔ T) hUVM
   exact_mod_cast h2.trans h1

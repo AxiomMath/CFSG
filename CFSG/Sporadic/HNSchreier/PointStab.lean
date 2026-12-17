@@ -6,7 +6,6 @@ public import CFSG.Sporadic.HNSchreier.Order
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCoverPerm
 public import Certificates.Certificate2096
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 

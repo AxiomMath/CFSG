@@ -19,17 +19,6 @@ theorem d321e_conj_conj_inv (g : MulAut W) (X : Subgroup (MulAut W)) :
     conjAutSub g (conjAutSub g⁻¹ X) = X := by
   simpa using conjAutSub_inv_conjAutSub X g⁻¹
 
-theorem d321e_perm_Lt
-    (hperm : ∀ g ∈ M, conjAutSub g L = L ∨ conjAutSub g L = conjAutSub t L) (htM : t ∈ M)
-    (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W))) {m : MulAut W} (hm : m ∈ M)
-    (hmL : conjAutSub m L = L) : conjAutSub m (conjAutSub t L) = conjAutSub t L := by
-  rcases hperm (m * t) (M.mul_mem hm htM) with h | h
-  · exfalso
-    apply htL
-    rw [d321a_conjAutSub_mul] at h
-    exact d321a_mem_normalizer_iff.mpr (d321a_conjAutSub_inj (h.trans hmL.symm))
-  · rwa [d321a_conjAutSub_mul] at h
-
 theorem d321e_normal
     (hperm : ∀ g ∈ M, conjAutSub g L = L ∨ conjAutSub g L = conjAutSub t L) (htM : t ∈ M)
     (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W))) :
@@ -135,7 +124,7 @@ theorem d321e_core
   have hVU : V ≤ commV L := d321e_V_le_commV hVL
   have hU0comm : U₀ ≤ commV L := by
     refine hU0le _ fun m hm v hv => ?_
-    exact d321a_commV_stable (Subgroup.mem_inf.mp hm).2 (hVU hv)
+    exact LRed4.commV_invariant_of_normalizer (Subgroup.mem_inf.mp hm).2 (hVU hv)
   have hU0L : ∀ l ∈ L, ∀ u ∈ U₀, l u ∈ U₀ := by
     intro l hl u hu
     have hlP : l ∈ M ⊓ Subgroup.normalizer (L : Set (MulAut W)) :=
@@ -190,21 +179,16 @@ theorem d321e_Lt_le_normalizer (hcomm : ⁅L, conjAutSub t L⁆ = ⊥) :
   exact hLc.trans (Subgroup.centralizer_le_normalizer _)
 
 theorem d321e_Mp_le_stab (hstd : D3Std M Mp T L V) : Mp ≤ stabSub V :=
-  le_stabSub_of_forall_mem fun x hx w hw => hstd.hyp.irr.2.1 ⟨x, hx⟩ w hw
-
-theorem d321e_T_le_normalizer (hstd : D3Std M Mp T L V) :
-    T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
-  rw [hstd.hyp.Mp_eq]
-  exact le_normalizer_conjClosure L T
+  RonanD34.leStab_of_inv fun x hx w hw => hstd.hyp.irr.2.1 ⟨x, hx⟩ w hw
 
 theorem d321e_Mp_le_stab_orbSup (hstd : D3Std M Mp T L V) : Mp ≤ stabSub (orbSup T V) := by
-  refine le_stabSub_of_forall_mem fun x hx w hw => ?_
+  refine RonanD34.leStab_of_inv fun x hx w hw => ?_
   have key : orbSup T V ≤ (orbSup T V).comap x.toMonoidHom := by
     refine orbSup_le fun s hs => ?_
     rintro _ ⟨v, hv, rfl⟩
     show x (s v) ∈ orbSup T V
     have hx' : s⁻¹ * x * s ∈ Mp :=
-      (Subgroup.mem_normalizer_iff''.mp (d321e_T_le_normalizer hstd hs) x).mp hx
+      (Subgroup.mem_normalizer_iff''.mp (n2_hTX hstd hs) x).mp hx
     have h1 : x (s v) = s ((s⁻¹ * x * s) v) := by simp [MulAut.mul_apply]
     rw [h1]
     exact map_le_orbSup hs ⟨_, (d321e_Mp_le_stab hstd hx' v).2 hv, rfl⟩
@@ -312,14 +296,6 @@ private theorem kq_map_congr_leE [Finite V] [Finite V'] (X : Subgroup (MulAut V)
     kq (X.map (congrHomE e)) k ≤ kq X k :=
   kq_map_mulAutCongr_le e X k
 
-private theorem kq_le_of_leE [Finite V] {X G : Subgroup (MulAut V)} (h : G ≤ X) (k : ℕ) :
-    kq X k ≤ kq G k := by
-  rcases hx : kq G k with _ | r
-  · exact le_top
-  · have hr : kq G k ≤ (r : WithTop ℚ) := by rw [hx]; exact le_rfl
-    obtain ⟨A, hA, hAk, hAr⟩ := kq_le_iff.mp hr
-    exact kq_le_iff.mpr ⟨A, ⟨hA.1.trans h, hA.2⟩, hAk, hAr⟩
-
 end CongrE
 
 section Transport
@@ -391,19 +367,6 @@ section Main
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
   {t : MulAut W}
 
-theorem d321e_perm (hL38 : D3L38) (hstd : D3Std M Mp T L V)
-    (htT : t ∈ T) (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W)))
-    (hMp : Mp = L ⊔ conjAutSub t L) :
-    ∀ g ∈ M, conjAutSub g L = L ∨ conjAutSub g L = conjAutSub t L := by
-  obtain ⟨hA38, hcomm, -, -⟩ := hL38 W M Mp T L V hstd t htT htL hMp
-  have hLs : IsSimpleGroup ↥L := Vol2Native.L122A.isSimpleGroup_of_a38Types hA38
-  have hnab : ∃ a b : ↥L, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := hstd.hyp.quasi.2.2
-    obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-    exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-  exact fun g hg => d321a_perm hLs hnab hcomm hMp hstd.hyp.Mp_normal hg
-
 theorem d3Std_restrict_U_gen (hL38 : D3L38)
     (hstd : D3Std M Mp T L V) (htT : t ∈ T) (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W)))
     (hMp : Mp = L ⊔ conjAutSub t L) (htriv : ∀ v ∈ V, ∀ g ∈ conjAutSub t L, g v = v)
@@ -418,7 +381,7 @@ theorem d3Std_restrict_U_gen (hL38 : D3L38)
   have hLtN := d321e_Lt_le_normalizer hcomm
   have hnt := d321e_nontriv hstd hMp htriv hLtN
   have n : D36Norm M Mp T L V t := ⟨hstd, d321e_lt htT htriv hnt, htT, htL, hMp, htriv⟩
-  have hperm := d321e_perm hL38 hstd htT htL hMp
+  have hperm := d321d_perm hL38 hstd htT htL hMp
   have hTM : T ≤ M := hD.sylow.1
   have hLM : L ≤ M := le_of_mem_cComp hD.comp
   have hLMp : L ≤ Mp := by rw [hMp]; exact le_sup_left
@@ -436,9 +399,9 @@ theorem d3Std_restrict_U_gen (hL38 : D3L38)
   have hLtcUT : conjAutSub t L ≤ centSub (commSub (orbSup T V) L) := fun y hy =>
     mem_centSub.mpr fun u hu => mem_fixV.mp (hUfix (hUTU hu)) y hy
   have hLUT : L ≤ stabSub (commSub (orbSup T V) L) := fun _ hg =>
-    mem_stabSub_commSub (d321e_Mp_le_stab_orbSup hstd (hLMp hg)) (Subgroup.le_normalizer hg)
+    d321h_stab_commSub (d321e_Mp_le_stab_orbSup hstd (hLMp hg)) (Subgroup.le_normalizer hg)
   have hSUT : T ⊓ Subgroup.normalizer (L : Set (MulAut W)) ≤ stabSub (commSub (orbSup T V) L) :=
-    fun _ hg => mem_stabSub_commSub (le_stabSub_orbSup T V hg.1) hg.2
+    fun _ hg => d321h_stab_commSub (le_stabSub_orbSup T V hg.1) hg.2
   have hMpUT : Mp ≤ stabSub (commSub (orbSup T V) L) := by
     rw [hMp]
     exact sup_le hLUT (hLtcUT.trans (centSub_le_stabSub _))
@@ -450,7 +413,7 @@ theorem d3Std_restrict_U_gen (hL38 : D3L38)
   have hG : ∀ g ∈ Mp ⊔ T, g ∈ stabSub (commSub (orbSup T V) L) → ∃ l ∈ L,
       ∃ s ∈ T ⊓ Subgroup.normalizer (L : Set (MulAut W)),
         ∀ x ∈ commSub (orbSup T V) L, g x = l (s x) := fun g hg hgX =>
-    d321e_decomp (d321e_T_le_normalizer hstd) hMpUT hK1UT
+    d321e_decomp (n2_hTX hstd) hMpUT hK1UT
       (d321e_T_stab_le hL38 n hSUT htUT) hg hgX
   set U := commV L with hUdef
   set ML := M ⊓ Subgroup.normalizer (L : Set (MulAut W)) with hML
@@ -461,15 +424,15 @@ theorem d3Std_restrict_U_gen (hL38 : D3L38)
   have hMLL : ML ≤ Subgroup.normalizer (L : Set (MulAut W)) := inf_le_right
   have hSL : S ≤ Subgroup.normalizer (L : Set (MulAut W)) := inf_le_right
   have hST : S ≤ T := inf_le_left
-  have hMLs : ML ≤ stabSub U := d321a_le_stabSub_of_inv fun x hx w hw =>
-    d321a_commV_stable (Subgroup.mem_inf.mp hx).2 hw
+  have hMLs : ML ≤ stabSub U := RonanD34.leStab_of_inv fun x hx w hw =>
+    LRed4.commV_invariant_of_normalizer (Subgroup.mem_inf.mp hx).2 hw
   have hLs : L ≤ stabSub U := hLML.trans hMLs
   have hSs : S ≤ stabSub U := hSML.trans hMLs
   have hK1 : ∀ a ∈ Mp, ∃ l ∈ L, ∀ u ∈ U, a u = l u := by
     intro a ha
     rw [hMp] at ha
     exact exists_mem_of_mem_sup_of_le_centSub hLtN hLtcU a ha
-  have hMps : Mp ≤ stabSub U := d321a_le_stabSub_of_inv fun a ha u hu => by
+  have hMps : Mp ≤ stabSub U := RonanD34.leStab_of_inv fun a ha u hu => by
     obtain ⟨l, hl, hal⟩ := hK1 a ha
     rw [hal u hu]
     exact (mem_stabSub.mp (hLs hl) u).2 hu
@@ -513,7 +476,7 @@ theorem d3Std_restrict_U_gen (hL38 : D3L38)
   have hVirr : XMod.IsIrrPlus ↥(autSub L U) (V.subgroupOf U) :=
     (hMpAC.isIrrPlus_map_iff U.subtype_injective (V.subgroupOf U)).mp
       (by rw [hmapV]; exact hD.irr.2)
-  have hTn := d321e_T_le_normalizer hstd
+  have hTn := n2_hTX hstd
   have hSMp : S ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := hST.trans hTn
   have hWT : ∀ s ∈ T, ∀ w ∈ orbSup T V, s • w ∈ orbSup T V := fun s hs w hw =>
     mem_orbSup_of_mem_map hs hw

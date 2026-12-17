@@ -98,7 +98,7 @@ theorem exists_ff_13820a
     have hchar : (CFSG.Open.pCore 2 ↥S.X13820).Characteristic := by
       infer_instance
     have hHO : H ≤ Subgroup.normalizer ((pCoreOf 2 S.X13820 : Subgroup G) : Set G) :=
-      hHX.trans (normalizer_le_normalizer_map_of_characteristic (CFSG.Open.pCore 2 ↥S.X13820))
+      hHX.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.Open.pCore 2 ↥S.X13820))
     exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans (P.le_L1.trans hL1H)) hHO
       (pCoreOf_isPGroup 2 _)
   obtain ⟨s, hsH, ⟨e₂, hs2⟩, hsc, hsK⟩ := A6S20.exists_two_part (le_normalizer_pCoreOf 2 H)

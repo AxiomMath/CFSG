@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverClassical
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverSporadic
 public import CFSG.Quasithin.Background.KnownMultTypes
 import CFSG.Adapters.StatedPSLTwoNine
+import CFSG.Shared.Sporadic.J4
 
 public section
 
@@ -31,10 +32,6 @@ theorem a36Case2List_of_alt (hX : CFSG.IsQuasisimple X) (h3 : Nat.card (Subgroup
       (CFSG.SectionRank.alternating_small_odd_cover_bound (by norm_num) (by norm_num) π hπ hC
         hodd).1 (Or.inr rfl)).elim
 
-theorem alternating_six_of_psl_two_nine {S : Type} [Group S]
-    (h : StatedClassicalModel S .PSL 2 3 2) : Nonempty (S ≃* alternatingGroup (Fin 6)) :=
-  CFSG.Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine h
-
 theorem a36Case2List_of_odd
     (hX : CFSG.IsQuasisimple X) (h3 : Nat.card (Subgroup.center X) = 3)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -46,7 +43,7 @@ theorem a36Case2List_of_odd
     · subst hp3
       rcases hf with rfl | rfl
       · exact absurd (by norm_num : ((2 : ℕ), 3 ^ 1) = (2, 3)) h.1.2.2.2.2
-      · exact Or.inr (Or.inl ⟨hX, h3, alternating_six_of_psl_two_nine h⟩)
+      · exact Or.inr (Or.inl ⟨hX, h3, Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine h⟩)
     · have hp5 : 3 < p := by
         have := hp.two_le
         omega
@@ -127,7 +124,7 @@ theorem a36Case2List_of_sporadic
   · exact (false_of_odd_cover_trivial h3 e fun π hπ hC hodd =>
       CFSG.SectionRank.J2_perfect_odd_cover_trivial π hπ hC hodd).elim
   · exact (false_of_odd_cover_trivial h3 e fun π hπ hC hodd =>
-      CFSG.SectionRank.J4_perfect_odd_cover_trivial CFSG.SectionRank.j4OrderHyp π hπ hC
+      CFSG.SectionRank.J4_perfect_odd_cover_trivial RankThree.OddKernel.j4OrderHyp π hπ hC
         hodd).elim
   · exact (false_of_odd_cover_trivial h3 e fun π hπ hC hodd =>
       CFSG.SectionRank.HS_perfect_odd_cover_trivial π hπ hC hodd).elim

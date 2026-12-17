@@ -54,7 +54,7 @@ theorem perfectCore_eq_bot_of_subnormal_lt [Finite G] {L X N : Subgroup G} (hL :
     (hN : IsSubnormal N L) (hlt : N < L) : perfectCore N = ⊥ := by
   by_contra hne
   exact not_subnormal_of_mem_cComp hL ((perfectCore_le N).trans_lt hlt) hne
-    (perfectCore_perfect N) (A3.subnormal_trans (A3.subnormal_perfectCore hN)
+    (perfectCore_perfect N) (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_perfectCore hN)
       (subnormal_of_mem_cComp hL))
 
 theorem le_solvRad_of_subnormal_lt [Finite G] {L X M : Subgroup G} (hL : L ∈ cComp X)
@@ -83,7 +83,7 @@ theorem cComp_self_eq_singleton [Finite G] {L X : Subgroup G} (hL : L ∈ cComp 
     by_contra hKL
     have hlt : K < L := lt_of_le_of_ne (le_of_mem_cComp hK) hKL
     exact not_subnormal_of_mem_cComp hL hlt (ne_bot_of_mem_cComp hK) (perfect_of_mem_cComp hK)
-      (A3.subnormal_trans (subnormal_of_mem_cComp hK) (subnormal_of_mem_cComp hL))
+      (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (subnormal_of_mem_cComp hK) (subnormal_of_mem_cComp hL))
   · intro hK
     rw [Set.mem_singleton_iff] at hK
     rw [hK]
@@ -174,7 +174,7 @@ theorem cComp_mem_of_le [Finite G] {X H L : Subgroup G} (hL : L ∈ cComp X) (hL
 theorem cComp_mem_of_subnormal {X H K : Subgroup G} (hH : IsSubnormal H X) (hK : K ∈ cComp H) :
     K ∈ cComp X := by
   refine ⟨ne_bot_of_mem_cComp hK, perfect_of_mem_cComp hK,
-    A3.subnormal_trans (subnormal_of_mem_cComp hK) hH, fun K' hK'K hK'ne hK'perf hK'sub => ?_⟩
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (subnormal_of_mem_cComp hK) hH, fun K' hK'K hK'ne hK'perf hK'sub => ?_⟩
   have hK'H : IsSubnormal K' H :=
     A3.subnormal_of_le_of_le hK'sub (hK'K.le.trans (le_of_mem_cComp hK)) (A3.subnormal_le hH)
   exact not_subnormal_of_mem_cComp hK hK'K hK'ne hK'perf hK'H
@@ -239,3 +239,84 @@ theorem cComp_subset_lFamily [Finite G] {T H : Subgroup G} (hTH : T ≤ H) :
   cComp_mem_of_le hL le_sup_left (sup_le (le_of_mem_cComp hL) hTH)
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.A312S
+variable {Γ : Type} [Group Γ] [Finite Γ]
+
+public theorem _root_.CFSG.Quasithin.A312Ru.not_isSolvable_join {S B : Subgroup Γ} (hB : B ∈ lFamily S) :
+    ¬ Group.IsSolvable ↥(B ⊔ S) := fun _ =>
+  not_isSolvable_of_mem_cComp hB
+    (Group.isSolvable_of_isSolvable_injective
+      (f := Subgroup.inclusion (le_of_mem_cComp hB : B ≤ B ⊔ S))
+      (Subgroup.inclusion_injective _))
+
+end CFSG.Quasithin.A312S
+
+namespace CFSG.Quasithin.H13.NQS134
+open Subgroup
+open CFSG.Open
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.H13.L32A.exists_mem_cComp_726 {H : Subgroup G} (hH : ¬ Group.IsSolvable ↥H) :
+    ∃ K : Subgroup G, K ∈ cComp H := by
+  have hne : perfectCore H ≠ ⊥ := fun h => hH ((isSolvable_iff_perfectCore_eq_bot H).mpr h)
+  obtain ⟨K, hK⟩ := (Set.toFinite
+    {K : Subgroup G | K ≠ ⊥ ∧ perfectCore K = K ∧ IsSubnormal K H}).exists_minimal
+    ⟨perfectCore H, hne, perfectCore_eq_self_of_perfect (perfectCore_perfect H),
+      A3.subnormal_perfectCore (IsSubnormal.refl H)⟩
+  exact ⟨K, mem_cComp_iff_minimal.mpr hK⟩
+
+end CFSG.Quasithin.H13.NQS134
+
+namespace CFSG.Quasithin.H13.L32A.C
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_cComp_of_le_of_le {H X K : Subgroup G} (hK : K ∈ cComp H) (hKX : K ≤ X)
+    (hXH : X ≤ H) : K ∈ cComp X :=
+  ⟨hK.1, hK.2.1, A3.subnormal_of_le_of_le hK.2.2.1 hKX hXH, fun J hJK hJ1 hJp hJX =>
+    hK.2.2.2 J hJK hJ1 hJp (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_le_of_le hJX hJK.le hKX)
+      hK.2.2.1)⟩
+
+end CFSG.Quasithin.H13.L32A.C
+
+namespace CFSG.Quasithin.S151TC
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_cComp_sup_of_normalizer {K R H : Subgroup G} (hK : K ∈ cComp H)
+    (hRK : R ≤ Subgroup.normalizer (K : Set G)) : K ∈ cComp (K ⊔ R) := by
+  obtain ⟨hne, hperf, hsub, hmin⟩ := hK
+  refine ⟨hne, hperf, ?_, fun K' hK'K hK'ne hK'perf hK'sub => ?_⟩
+  · exact IsSubnormal.step le_sup_left (Subgroup.normal_subgroupOf_of_le_normalizer
+      (_root_.sup_le (fun x hx => Subgroup.le_normalizer hx) hRK)) (IsSubnormal.refl _)
+  · exact hmin K' hK'K hK'ne hK'perf
+      (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_le_of_le hK'sub hK'K.le le_sup_left) hsub)
+
+end CFSG.Quasithin.S151TC
+
+namespace CFSG.Quasithin.F146Field.Case2b
+open CFSG.Open
+open CFSG.Quasithin
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_cComp_sup_of_normalizes {X R : Subgroup G} (hK : X ∈ cComp X)
+    (hR : R ≤ Subgroup.normalizer (X : Set G)) : X ∈ cComp (X ⊔ R) := by
+  obtain ⟨hne, hperf, -, hmin⟩ := hK
+  have hnorm : X ⊔ R ≤ Subgroup.normalizer (X : Set G) := sup_le Subgroup.le_normalizer hR
+  refine ⟨hne, hperf, A3.subnormal_of_normal le_sup_left
+    ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hnorm), ?_⟩
+  intro K' hlt hK'ne hK'perf hsub
+  exact hmin K' hlt hK'ne hK'perf (A3.subnormal_of_le_of_le hsub hlt.le le_sup_left)
+
+end CFSG.Quasithin.F146Field.Case2b

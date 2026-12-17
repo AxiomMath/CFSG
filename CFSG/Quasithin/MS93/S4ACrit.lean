@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S4ABasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -15,71 +18,11 @@ section Counting
 
 variable {G : Type*} [Group G]
 
-theorem relIndex_mul_card_inf (H K : Subgroup G) :
-    H.relIndex K * Nat.card ↥(H ⊓ K) = Nat.card ↥K := by
-  rw [← Subgroup.subgroupOf_map_subtype, Subgroup.card_map_of_injective K.subtype_injective,
-    mul_comm]
-  exact (H.subgroupOf K).card_mul_index
-
-theorem le_normalizer_of_le_centralizer {H N : Subgroup G}
-    (h : H ≤ Subgroup.centralizer (N : Set G)) : H ≤ Subgroup.normalizer (N : Set G) :=
-  h.trans (Subgroup.centralizer_le_normalizer _)
-
-theorem mem_centralizer_sup_iff {H K : Subgroup G} {x : G} :
-    x ∈ Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) ↔
-      x ∈ Subgroup.centralizer (H : Set G) ∧ x ∈ Subgroup.centralizer (K : Set G) := by
-  constructor
-  · intro hx
-    exact ⟨Subgroup.centralizer_le (fun y hy => le_sup_left (a := H) hy) hx,
-      Subgroup.centralizer_le (fun y hy => le_sup_right (b := K) hy) hx⟩
-  · rintro ⟨hH, hK⟩
-    have hle : H ⊔ K ≤ Subgroup.centralizer ({x} : Set G) := by
-      refine sup_le (fun y hy => ?_) (fun y hy => ?_)
-      · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact (Subgroup.mem_centralizer_iff.mp hH y hy)
-      · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact (Subgroup.mem_centralizer_iff.mp hK y hy)
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hy))
-
-theorem card_sup_of_commute {H K : Subgroup G} (hc : K ≤ Subgroup.centralizer (H : Set G))
-    (hHK : H ⊓ K = ⊥) : Nat.card ↥(H ⊔ K) = Nat.card ↥H * Nat.card ↥K := by
-  have hHN : H ≤ Subgroup.normalizer (K : Set G) :=
-    le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp hc)
-  have hset : ((H ⊔ K : Subgroup G) : Set G) = (H : Set G) * (K : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right H K hHN
-  let f : ↥H × ↥K → ↥(H ⊔ K) := fun p => ⟨(p.1 : G) * p.2,
-    Subgroup.mul_mem _ (le_sup_left (a := H) p.1.2) (le_sup_right (b := K) p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-      have hab' : (a : G) * b = a' * b' := congrArg Subtype.val hab
-      have h1 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-        calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-          _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [hab']
-          _ = b' * (b : G)⁻¹ := by group
-      have hmem : (a' : G)⁻¹ * a ∈ H ⊓ K :=
-        ⟨H.mul_mem (H.inv_mem a'.2) a.2, h1 ▸ K.mul_mem b'.2 (K.inv_mem b.2)⟩
-      rw [hHK, Subgroup.mem_bot] at hmem
-      have ha : a = a' := Subtype.ext (by
-        have := congrArg (fun y => (a' : G) * y) hmem
-        simpa using this)
-      have hb : b = b' := Subtype.ext (by
-        rw [ha] at hab'
-        exact mul_left_cancel hab')
-      rw [ha, hb]
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ (H : Set G) * (K : Set G) := hset ▸ hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod, Nat.card_congr (Equiv.ofBijective f hf)]
-
 theorem relIndex_sup_eq_of_le {U W Q : Subgroup G} [Finite ↥U] [Finite ↥W] (hWQ : W ≤ Q)
     (hc : W ≤ Subgroup.centralizer (U : Set G)) (hUW : U ⊓ W = ⊥) :
     Q.relIndex (U ⊔ W) = Q.relIndex U := by
   have hUN : U ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp hc)
+    le_normalizer_of_le_centralizer' (Subgroup.le_centralizer_iff.mp hc)
   have hset : ((U ⊔ W : Subgroup G) : Set G) = (U : Set G) * (W : Set G) :=
     Subgroup.coe_mul_of_left_le_normalizer_right U W hUN
   have hinf : Q ⊓ (U ⊔ W) = (Q ⊓ U) ⊔ W := by
@@ -92,8 +35,8 @@ theorem relIndex_sup_eq_of_le {U W Q : Subgroup G} [Finite ↥U] [Finite ↥W] (
         simpa using this
       exact Subgroup.mul_mem _ (le_sup_left (a := Q ⊓ U) ⟨huQ, hu⟩) (le_sup_right (b := W) hw)
     · exact sup_le (inf_le_inf_left _ le_sup_left) (le_inf hWQ le_sup_right)
-  have h1 := relIndex_mul_card_inf Q (U ⊔ W)
-  have h2 := relIndex_mul_card_inf Q U
+  have h1 := Subgroup.relIndex_mul_card Q (U ⊔ W)
+  have h2 := Subgroup.relIndex_mul_card Q U
   rw [hinf, card_sup_of_commute (hc.trans (Subgroup.centralizer_le inf_le_right))
     (by rw [eq_bot_iff]; exact (inf_le_inf_right _ inf_le_right).trans hUW.le),
     card_sup_of_commute hc hUW] at h1
@@ -160,7 +103,7 @@ theorem commutator_zm_eq_uloc {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
   · rw [zm_eq_uloc_sup_zloc h hfull hδ]
     have hUK : ⁅Uloc h.le L δ, K⁆ ≤ Uloc h.le L δ :=
       Subgroup.le_normalizer_iff_commutator_le_left.mp
-        (hK.trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) δ))
+        (hK.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) δ))
     have hZab : ZM _ δ ≤ Subgroup.centralizer (ZM (puAmalgam h.le) δ : Set _) :=
       (Subgroup.le_centralizer_iff_isMulCommutative).mpr
         (isElemAbelian_zm _ h.hyp20 h.critDist_pos hδ).1
@@ -173,9 +116,9 @@ theorem commutator_zm_eq_uloc {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
     · rw [(Subgroup.commutator_eq_bot_iff_le_centralizer).mpr
         (hZc.trans (Subgroup.centralizer_le hK))]
       exact bot_le
-    · exact le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp
+    · exact le_normalizer_of_le_centralizer' (Subgroup.le_centralizer_iff.mp
         (hUK.trans hUab))
-    · exact le_normalizer_of_le_centralizer (hZc.trans (Subgroup.centralizer_le
+    · exact le_normalizer_of_le_centralizer' (hZc.trans (Subgroup.centralizer_le
         (fun x hx => (hUK.trans (puTrans_le_stab h.le _ δ)) hx)))
   · exact Subgroup.commutator_mono (uloc_le_zm h hfull hδ) le_rfl
 

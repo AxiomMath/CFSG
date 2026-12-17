@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubHypW
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,11 +51,11 @@ theorem a_mem_S : h.a ∈ h.S := by
   obtain ⟨P₀, hP₀⟩ := h.S_sylow
   have hle : (P₀ : Subgroup M) ≤ (zpowers h.a ⊔ h.S).subgroupOf M := by
     rw [hP₀]
-    exact fun y hy => mem_subgroupOf.mpr (mem_sup_right (mem_subgroupOf.mp hy))
+    exact fun y hy => mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_subgroupOf.mp hy))
   have heq : (zpowers h.a ⊔ h.S).subgroupOf M = (P₀ : Subgroup M) :=
     P₀.maximal_isPGroup.eq_of_ge hR.comap_subtype hle
   have h1 : (⟨h.a, haM⟩ : M) ∈ (zpowers h.a ⊔ h.S).subgroupOf M :=
-    mem_subgroupOf.mpr (mem_sup_left (mem_zpowers h.a))
+    mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_zpowers h.a))
   rw [heq, hP₀] at h1
   exact mem_subgroupOf.mp h1
 
@@ -74,7 +75,7 @@ theorem B_le_S : h.B ≤ h.S := h.B_le_P.trans h.P_le_S
 
 theorem S_inf_oddCore_eq_bot : h.S ⊓ (pPrimeCore 2 h.J).map h.J.subtype = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine eq_bot_of_isPGroup_two_of_coprime (h.isPGroup_S.to_le inf_le_left) ?_
+  refine eq_bot_of_isPGroup_of_coprime (h.isPGroup_S.to_le inf_le_left) ?_
   have hc : Nat.Coprime 2 (Nat.card ↥((pPrimeCore 2 h.J).map h.J.subtype)) := by
     rw [Subgroup.card_map_of_injective h.J.subtype_injective]
     exact CFSG.pPrimeCore_coprime_card
@@ -108,3 +109,25 @@ instance B_subgroupOf_T_normal : (h.B.subgroupOf h.T).Normal :=
 end Hyp52W
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.Hyp52W
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedLayer
+open scoped Pointwise
+variable {H : Type} [Group H] [Finite H] (h : Hyp52W H)
+
+public theorem a_not_mem_B : h.a ∉ h.B := by
+  intro haB
+  have hax : h.a ∈ conjugate h.B h.x := by
+    rw [SolAltLit.mem_conjugate_iff_conj, h.x_comm_a, mul_inv_cancel_right]
+    exact haB
+  have := h.inf_conjugate_x ▸ mem_inf.mpr ⟨haB, hax⟩
+  have h1 : h.a = 1 := mem_bot.mp this
+  have h2 := h.orderOf_a
+  rw [h1, orderOf_one] at h2
+  exact absurd h2 (by norm_num)
+
+end CFSG.ComponentClassification.GSThmB.Hyp52W

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolK.PermCore
 public import CFSG.CGT.PushingUpLit.BHS.AltCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -34,7 +35,7 @@ theorem alt_cocycle_coboundary (hn : Odd n) (h5 : 5 ≤ n)
     have : vcoord (c 1) k + vcoord (c 1) k = 0 := CharTwo.add_self_eq_zero _
     rw [← h'] at this
     exact this
-  choose τ hτA hτo using fun i : Fin n => exists_alt_apply_eq h3 o i
+  choose τ hτA hτo using fun i : Fin n => exists_alt_map h3 o i
   let T : Fin n → alternatingGroup (Fin n) := fun i => ⟨τ i, hτA i⟩
   have hTo : ∀ i, (T i : Perm (Fin n)) o = i := hτo
   let hA : ↥(stabAlt o) → alternatingGroup (Fin n) := fun h =>
@@ -196,7 +197,7 @@ theorem exists_equivariant_section {W : Type*} [CommGroup W] (hW : ∀ w : W, w 
     have := hom_stabAlt_eq_one o hW χ h
     have h' : act (hA h) b₀ * b₀⁻¹ = 1 := this
     exact mul_inv_eq_one.1 h'
-  choose τ hτA hτo using fun i : Fin n => exists_alt_apply_eq h3 o i
+  choose τ hτA hτo using fun i : Fin n => exists_alt_map h3 o i
   let T : Fin n → alternatingGroup (Fin n) := fun i => ⟨τ i, hτA i⟩
   have hTo : ∀ i, (T i : Perm (Fin n)) o = i := hτo
   let Y : Fin n → W := fun i => act (T i) b₀

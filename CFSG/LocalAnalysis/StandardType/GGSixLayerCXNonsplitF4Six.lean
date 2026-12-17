@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitF4Three
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicSix
 public import CFSG.RankThree.Chevalley.SteinbergBUF4A2Sextic
 public import CFSG.LieType.Universal.Unitary.Comparison
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,7 +25,7 @@ theorem card_unitarySL3 {L : Type} [Field L] [Finite L] [CharP L 2] {f : ℕ}
   have hσ' : σ = CFSG.LieType.BorelTits.unitaryInvolution L 2 f := RingEquiv.ext fun b => by
     rw [hσ, CFSG.LieType.BorelTits.unitaryInvolution_apply]
   subst hσ'
-  rw [← CFSG.RankThree.PartOne.D4RC.rcl_card_statedSU_three hL,
+  rw [← SectionRank.OddCover.card_statedSU_three hL,
     ← CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hL 3]
   refine Nat.card_congr
     { toFun := fun A => ⟨Matrix.SpecialLinearGroup.toGL A.1,
@@ -78,7 +79,7 @@ theorem dvd_card_of_isComponentOf_phiSix {K : Type} [Field K] [Finite K] [CharP 
     {x₁ : adjointGroup .F4 K} (hx₁p : orderOf x₁ = p) {X : Subgroup (adjointGroup .F4 K)}
     (hX : IsComponentOf X (Subgroup.centralizer {x₁})) : p ∣ Nat.card X := by
   classical
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow K
+  obtain ⟨f, hf, hK⟩ := spHomTriv_card K
   obtain ⟨F, hF⟩ := exists_frobenius_pow K
   set Ω := AlgebraicClosure K with hΩ
   have hεw : ((-1 : ℤ) = 1 ∧ f4PhiSix = f4Coxeter ^ 4 ∧

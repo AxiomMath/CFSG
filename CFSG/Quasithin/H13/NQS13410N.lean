@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.NQS13410M
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -11,9 +15,6 @@ open scoped IsMulCommutative
 
 theorem l3_stab_fix : ∀ v w : L3.Vec, v ≠ 0 →
     (∀ γ : L3.Γ, L3.act γ v = v → L3.act γ w = w) → w = 0 ∨ w = v := by decide +kernel
-
-theorem l3_trans : ∀ v w : L3.Vec, v ≠ 0 → w ≠ 0 → ∃ γ : L3.Γ, L3.act γ v = w := by
-  decide +kernel
 
 theorem l3_fix_all : ∀ w : L3.Vec, (∀ γ : L3.Γ, L3.act γ w = w) → w = 0 := by decide +kernel
 
@@ -69,7 +70,7 @@ theorem eq_one_or_eq_self (f : ↥X → ↥X)
     · rcases hpt x with h | h
       · exact h
       · rw [h, hx]
-    · obtain ⟨γ, hγ⟩ := l3_trans (C.c x₁) (C.c x) (C.c_ne_zero hx₁) (C.c_ne_zero hx)
+    · obtain ⟨γ, hγ⟩ := L3.act_trans (C.c x₁) (C.c x) (C.c_ne_zero hx₁) (C.c_ne_zero hx)
       obtain ⟨g, hgK, hg⟩ := C.image_K γ
       have hgx : conjAct X g x₁ = x := C.c_inj (by rw [C.equiv, hg, hγ])
       have h1 := hf g hgK x₁
@@ -98,11 +99,11 @@ theorem eq_bot_or_eq {Y : Subgroup G} (hYX : Y ≤ X) (hKY : K ≤ normalizer (Y
   · rw [show x = 1 from congrArg Subtype.val hx1]
     exact one_mem _
   have hy1' : (⟨y, hYX hyY⟩ : ↥X) ≠ 1 := fun h => hy1 (congrArg Subtype.val h)
-  obtain ⟨γ, hγ⟩ := l3_trans _ _ (C.c_ne_zero hy1') (C.c_ne_zero hx1)
+  obtain ⟨γ, hγ⟩ := L3.act_trans _ _ (C.c_ne_zero hy1') (C.c_ne_zero hx1)
   obtain ⟨g, hgK, hg⟩ := C.image_K γ
   have hgx : conjAct X g ⟨y, hYX hyY⟩ = ⟨x, hx⟩ := C.c_inj (by rw [C.equiv, hg, hγ])
   have h1 := congrArg Subtype.val hgx
-  rw [A5.conjAct_val] at h1
+  rw [M22F.conjAct_apply_m22f] at h1
   have h2 : x = (g : G) * y * (g : G)⁻¹ := h1.symm
   rw [h2]
   exact (mem_normalizer_iff.mp (hKY hgK) y).mp hyY
@@ -116,12 +117,12 @@ variable {K U I : Subgroup G}
 theorem le_normalizer_sup_of (hIU : I ≤ normalizer (U : Set G)) {N : Subgroup G}
     (hNU : N ≤ normalizer (U : Set G)) (hNI : N ≤ normalizer (I : Set G)) :
     N ≤ normalizer ((U ⊔ I : Subgroup G) : Set G) :=
-  A5.le_normalizer_of_forall_conj_mem fun k hk x hx => by
-    obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hIU hx
+  CFSG.le_normalizer_of_conj fun k hk x hx => by
+    obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer hIU hx
     have e : k * (a * b) * k⁻¹ = (k * a * k⁻¹) * (k * b * k⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp (hNU hk) a).mp ha))
-      (mem_sup_right ((mem_normalizer_iff.mp (hNI hk) b).mp hb))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hNU hk) a).mp ha))
+      (Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hNI hk) b).mp hb))
 
 theorem conj_eq_or_eq_mul (C : L3Coords K U) (hUI : U ⊓ I = ⊥)
     (hIU : I ≤ normalizer (U : Set G)) (φ : ↥U ≃* ↥I)
@@ -133,7 +134,7 @@ theorem conj_eq_or_eq_mul (C : L3Coords K U) (hUI : U ⊓ I = ⊥)
   classical
   have hdec : ∀ u : ↥U, ∃ a : ↥U, ∃ b : ↥U, d * (φ u : G) * d⁻¹ = a * φ b := by
     intro u
-    obtain ⟨a, ha, b, hb, hab⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hIU (hdI _ (φ u).2)
+    obtain ⟨a, ha, b, hb, hab⟩ := SBd8.mem_sup_of_le_normalizer hIU (hdI _ (φ u).2)
     exact ⟨⟨a, ha⟩, φ.symm ⟨b, hb⟩, by rw [hab, MulEquiv.apply_symm_apply]⟩
   choose α β hαβ using hdec
   have huniq : ∀ {a a' b b' : ↥U}, (a : G) * φ b = a' * φ b' → a = a' ∧ b = b' := by
@@ -146,9 +147,9 @@ theorem conj_eq_or_eq_mul (C : L3Coords K U) (hUI : U ⊓ I = ⊥)
     have hgu : (g : G) * u * (g : G)⁻¹ ∈ U := (mem_normalizer_iff.mp g.2 u).mp u.2
     have hgβ : (g : G) * (β u : G) * (g : G)⁻¹ ∈ U :=
       (mem_normalizer_iff.mp g.2 (β u)).mp (β u).2
-    have hcu : conjAct U g u = ⟨g * u * (g : G)⁻¹, hgu⟩ := Subtype.ext (A5.conjAct_val U g u)
+    have hcu : conjAct U g u = ⟨g * u * (g : G)⁻¹, hgu⟩ := Subtype.ext (M22F.conjAct_apply_m22f U g u)
     have hw : (α u : G) * (φ (β u) : G) ∈ U ⊔ I :=
-      mul_mem (mem_sup_left (α u).2) (mem_sup_right (φ (β u)).2)
+      mul_mem (Subgroup.mem_sup_left (α u).2) (Subgroup.mem_sup_right (φ (β u)).2)
     have key : ((conjAct U g (α u) : ↥U) : G) * (φ (conjAct U g (β u)) : G) =
         α (conjAct U g u) * φ (β (conjAct U g u)) := by
       rw [← hαβ, hcu, hφ g hgK u hgu]
@@ -156,8 +157,8 @@ theorem conj_eq_or_eq_mul (C : L3Coords K U) (hUI : U ⊓ I = ⊥)
           (d * g * d⁻¹) * (d * (φ u : G) * d⁻¹) * (d * g * d⁻¹)⁻¹ := by group
       rw [e1, hαβ u, hdK g hgK _ hw]
       have hcβ : conjAct U g (β u) = ⟨g * (β u : G) * (g : G)⁻¹, hgβ⟩ :=
-        Subtype.ext (A5.conjAct_val U g (β u))
-      rw [hcβ, hφ g hgK (β u) hgβ, A5.conjAct_val]
+        Subtype.ext (M22F.conjAct_apply_m22f U g (β u))
+      rw [hcβ, hφ g hgK (β u) hgβ, M22F.conjAct_apply_m22f]
       group
     obtain ⟨h1, h2⟩ := huniq key
     exact ⟨h1.symm, h2.symm⟩
@@ -209,7 +210,7 @@ theorem exists_conj_phi (C : L3Coords K U) (hUI : U ⊓ I = ⊥)
   have hdW : d ∈ normalizer ((U ⊔ I : Subgroup G) : Set G) :=
     mul_mem (inv_mem (hKW hk)) haW
   have hdI : ∀ i ∈ I, d * i * d⁻¹ ∈ U ⊔ I := fun i hi =>
-    (mem_normalizer_iff.mp hdW i).mp (mem_sup_right hi)
+    (mem_normalizer_iff.mp hdW i).mp (Subgroup.mem_sup_right hi)
   have hdN : d ∈ normalizer (K : Set G) := mul_mem (inv_mem (le_normalizer hk)) haK
   have hCW : ∀ c ∈ K, c ∈ centralizer (U : Set G) →
       c ∈ centralizer ((U ⊔ I : Subgroup G) : Set G) := by

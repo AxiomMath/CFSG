@@ -274,7 +274,7 @@ public theorem CFSG.corollary_12_9_c
     have hQ_E_inv : IsInvariant PUnit.{1} E (Q.subgroupOf E) :=
       ⟨fun _ _ => ⟨id, id⟩⟩
     -- Embed Q.subgroupOf E into a Hall π₁₂-subgroup of ↥E, then conjugate to E₁₂.subgroupOf E
-    rcases proposition_1_5_b hE_solv hcopE π12 (Q.subgroupOf E) hQ_E_pi12 hQ_E_inv with
+    rcases CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup hE_solv hcopE π12 (Q.subgroupOf E) hQ_E_pi12 hQ_E_inv with
       ⟨H_E, hH_E_hall, _, hQ_E_le_H⟩
     rcases exists_conj_eq_of_isHallSubgroup_of_solvable hE_solv hH_E_hall hHallE12 with
       ⟨e : E, he⟩
@@ -329,7 +329,7 @@ public theorem CFSG.corollary_12_9_c
     have hQe_E12_inv : IsInvariant PUnit.{1} E₁₂
         ((Q.map (MulAut.conj eG).toMonoidHom).subgroupOf E₁₂) :=
       ⟨fun _ _ => ⟨id, id⟩⟩
-    rcases proposition_1_5_b hE12_solv hcopE12 π1
+    rcases CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup hE12_solv hcopE12 π1
       ((Q.map (MulAut.conj eG).toMonoidHom).subgroupOf E₁₂) hQe_E12_pi1 hQe_E12_inv with
       ⟨H_E12, hH_E12_hall, _, hQe_E12_le_H⟩
     rcases exists_conj_eq_of_isHallSubgroup_of_solvable hE12_solv hH_E12_hall hHallE1 with

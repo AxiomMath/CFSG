@@ -79,7 +79,7 @@ private theorem lieQ_layer_comm {p : ℕ} (hp : p.Prime) {G : Type} [Group G] [F
   exfalso
   have hJ' : CFSG.Open.GLAPComponent p X J := hJ
   have hq := isQuasisimple_pQuot_of_glaPComponent hp hJ'
-  have := isQuasisimple_nontrivial hq
+  have := ComponentClassification.Quasisimple.nontrivial hq
   have hQc : ∀ a b : PQuot p J, a * b = b * a := by
     intro a b
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a

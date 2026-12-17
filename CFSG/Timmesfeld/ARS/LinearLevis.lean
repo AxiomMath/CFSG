@@ -198,7 +198,7 @@ theorem toStd_smul_sroot_add (c d : ℤ) (i j : Fin m) :
     toStd m (c • sroot i + d • sroot j) =
       c • (Pi.single i.castSucc 1 - Pi.single i.succ 1) +
         d • (Pi.single j.castSucc 1 - Pi.single j.succ 1) := by
-  rw [CFSG.LieType.Steinberg.SL.toStd_add, toStd_smul, toStd_smul, toStd_single, toStd_single]
+  rw [SpecialLinear.toStd_add, toStd_smul, toStd_smul, toStd_single, toStd_single]
 
 theorem mem_of_mem_pairRoots_adj (F : Type) [Field F] {i j : Fin m} (hij : j.val = i.val + 1)
     {γ : Fin m → ℤ} (hγ : γ ∈ pairRoots (SpecialLinear.rootDatum m F) i j) :
@@ -368,13 +368,13 @@ open CFSG.LieType.Steinberg.SL in
 theorem x_sroot_add {i j : Fin m} (hij : j.val = i.val + 1) (c : F) :
     x m F (sroot i + sroot j) c = tv i.castSucc j.succ c := by
   rw [x_eq (castSucc_ne_succ_of_val hij) (by
-    rw [toStd_add, toStd_single, toStd_single, castSucc_eq_succ_of_val hij]; abel), tv_of_ne]
+    rw [SpecialLinear.toStd_add, toStd_single, toStd_single, castSucc_eq_succ_of_val hij]; abel), tv_of_ne]
 
 open CFSG.LieType.Steinberg.SL in
 theorem x_neg_sroot_add {i j : Fin m} (hij : j.val = i.val + 1) (c : F) :
     x m F (-(sroot i + sroot j)) c = tv j.succ i.castSucc c := by
   rw [x_eq (castSucc_ne_succ_of_val hij).symm (by
-    rw [toStd_neg, toStd_add, toStd_single, toStd_single, castSucc_eq_succ_of_val hij]; abel),
+    rw [toStd_neg, SpecialLinear.toStd_add, toStd_single, toStd_single, castSucc_eq_succ_of_val hij]; abel),
     tv_of_ne]
 
 end Param

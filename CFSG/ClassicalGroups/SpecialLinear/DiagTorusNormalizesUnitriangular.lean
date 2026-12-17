@@ -24,6 +24,6 @@ theorem diagTorus_le_normalizer_unitriangular :
     diagTorus n F ≤ Subgroup.normalizer (LinearFlag.unitriangular n F : Set (SpecialLinearGroup (Fin n) F)) := by
   rw [Subgroup.le_set_normalizer_iff]
   intro D hD u hu
-  exact LinearFlag.conj_mem_unitriangular (diagTorus_le_upperTriangular hD) hu
+  exact Quasithin.H13.conj_mem_unitriangular_ch615 (diagTorus_le_upperTriangular hD) hu
 
 end CFSG

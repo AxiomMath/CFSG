@@ -29,18 +29,6 @@ theorem frame_mem_L_of_pow_three (c : Ctx82E3 D)
     (CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.k3Out_holds c.Lbar hON)
     hON hP x hxP hx3
 
-theorem frame_pow_three_of_mem_inf_L (c : Ctx82E3 D)
-    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
-    ∀ x ∈ P ⊓ c.L, x ^ 3 = 1 :=
-  c.pow_three_eq_one_of_mem_inf_L_of_onan hON hP
-
-theorem frame_card_zSub (c : Ctx82E3 D)
-    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
-    Nat.card ↥(zSub P c.L) = 3 :=
-  c.card_inf_centralizer_of_onan hON hP
-
 theorem frame_centralizer_card (c : Ctx82E3 D)
     (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
     {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) {e : G}
@@ -541,7 +529,7 @@ theorem exists_admissible_of_card_nine {c : Ctx82E3 D} {P : Subgroup G}
     have hnormal_f : Subgroup.zpowers f ≤ Subgroup.normalizer (E : Set G) :=
       Subgroup.zpowers_le.mpr hf_norm
     have hAea : IsElemAbelian 3 (E ⊔ Subgroup.zpowers f) := by
-      refine hE.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hf3) ?_
+      refine hE.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hf3) ?_
       intro a ha b hb
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       have hcomm : a * f = f * a := Subgroup.mem_centralizer_singleton_iff.mp (hE_le_Cf ha)

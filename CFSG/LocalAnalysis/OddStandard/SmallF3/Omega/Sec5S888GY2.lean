@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888GY1
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -48,7 +52,7 @@ theorem goldschmidtYoshidaCount_holds :
     intro x hx
     rw [hV₀eq, Subgroup.mem_inf] at hx
     exact ⟨hx.1, Subgroup.mem_centralizer_singleton_iff.2
-      (comm_of_mem hV'c hx.2 huk)⟩
+      (szb_comm_of_isMulComm hV'c hx.2 huk)⟩
   have hCV₂ : V ⊓ centralizer ({u} : Set Y) ≤ V₂ := by
     intro x hx
     rw [Subgroup.mem_inf] at hx
@@ -67,7 +71,7 @@ theorem goldschmidtYoshidaCount_holds :
       have hcV : e * u * e⁻¹ * u⁻¹ ∈ V := by
         have h := commHom_mem hVcomm huN ⟨e, he⟩
         simpa [commHom_apply, commutatorElement_def] using h
-      have hu_inv : u⁻¹ = u := inv_eq_of_sq hu2
+      have hu_inv : u⁻¹ = u := inv_self_of_sq hu2
       have hu_mul : u * u = 1 := by simpa [pow_two] using hu2
       have hc8 : u * (e * u * e⁻¹ * u⁻¹) * u⁻¹ = (e * u * e⁻¹ * u⁻¹)⁻¹ := by
         rw [hu_inv]
@@ -78,7 +82,7 @@ theorem goldschmidtYoshidaCount_holds :
           rw [show (e * u * e⁻¹ * u)⁻¹ = u⁻¹ * e * u⁻¹ * e⁻¹ by group, hu_inv]
         rw [hL, hR]
       have hcinv : (e * u * e⁻¹ * u⁻¹)⁻¹ = e * u * e⁻¹ * u⁻¹ :=
-        inv_eq_of_sq (hVe.2 _ hcV)
+        inv_self_of_sq (hVe.2 _ hcV)
       have hccomm : (e * u * e⁻¹ * u⁻¹) * u = u * (e * u * e⁻¹ * u⁻¹) := by
         conv_lhs => rw [← hc8.trans hcinv]
         group
@@ -110,7 +114,7 @@ theorem goldschmidtYoshidaCount_holds :
     have h1 : V₂.relIndex V = (V₀.comap (commHom hVcomm huN)).index :=
       congrArg Subgroup.index hsub
     rw [h1, Subgroup.index_comap]
-    exact Subgroup.relIndex_le_of_le_right hrange (relIndex_ne_zero_of_finite V₀ _)
+    exact Subgroup.relIndex_le_of_le_right hrange (relIndex_ne_zero_of_finite' V₀ _)
   refine ⟨V₀, V₂, g, hlt, hV₂V, hCV₂, hV₀C, hV₂g, hinter, ?_⟩
   exact Nat.mul_le_mul_right _ hindex
 

@@ -14,6 +14,8 @@ public import Mathlib.RingTheory.Polynomial.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Init.Core
+import Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -359,22 +361,15 @@ theorem Rep.red3 {x B n L M15 : ℕ} {P : (ZMod 3)[X]} (h : Rep x B n P) (hB : B
 
 open CFSG.KC.Loop
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
   cases y <;> rfl
-
-theorem bAnd_eq {a b : Bool} :
-    Bool.rec (motive := fun _ => Bool) false b a = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
 
 theorem normK_succ (sk G M15 ML n N : ℕ) : normK sk G M15 ML (n + 1) N =
     if N >>> sk = 0 then N else normK sk G M15 ML n (red3 M15 ((N &&& ML) + (N >>> sk) * G)) := by
   change strictN (N >>> sk) (fun H => Bool.rec (motive := fun _ => Nat)
     (strictN (red3 M15 (Nat.add (Nat.land N ML) (Nat.mul H G))) (normK sk G M15 ML n)) N
       (Nat.beq H 0)) = _
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   by_cases h : N >>> sk = 0
   · rw [ite_eq_left h, h]
     rfl
@@ -399,7 +394,7 @@ theorem powR_succ (sk G M15 ML fuel a e j acc : ℕ) :
   change strictN (mulK sk G M15 ML fuel acc acc) (fun sq =>
       strictN (Bool.rec (motive := fun _ => Nat) sq (mulK sk G M15 ML fuel sq a)
         (Nat.blt 0 (e &&& (1 <<< j)))) (powR sk G M15 ML fuel a e j)) = _
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   by_cases h : e / 2 ^ j % 2 = 1
   · rw [ite_eq_left h]
     have hb : Nat.blt 0 (e &&& (1 <<< j)) = true := by
@@ -562,7 +557,7 @@ theorem Env.rep_of_checks (E : Env k G M15 ML f) {w : ℕ}
 theorem setup_env {F : ℕ} (hs : setupK k F G M15 ML = true) :
     Env k G M15 ML (decL F) ∧ (decL F).coeff k ≠ 0 := by
   unfold setupK at hs
-  simp only [bAnd_eq] at hs
+  simp only [band_true] at hs
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hs
   have hk1 : 1 < k := by rwa [Nat.blt_eq] at h1
   have hk2 : k < 16384 := by rwa [Nat.blt_eq] at h2

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Recognition.L34AmalgamIsoFactor
 public import Certificates.Certificate7080
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.LocalComp.WittA7040
 
 public section
 
@@ -9,26 +12,11 @@ namespace CFSG.Quasithin.L34Amalgam
 
 open MulAction CFSG.ComponentClassification.WittDesign CFSG.Quasithin.Asc94
 
-theorem crd_presF : ∀ x : Fin 16, presF (tab (crd x)) = true :=
-  Certificates.certificate7080.1
-
-theorem fix_A1 :
-    ∀ y : Fin 22, y ≠ 0 → y ≠ 1 → ∃ x : Fin 16, (tab (crd x)).getD y.val 0 ≠ y :=
-  Certificates.certificate7080.2.1
-
-theorem fix_A2 : ∀ y : Fin 22, y ∉ m22HexadL →
-    ∃ s ∈ a2W, (wtab genTL genTiL s).getD y.val 0 ≠ y :=
-  Certificates.certificate7080.2.2.1
-
-theorem count_A1_A2 :
-    (Finset.univ.filter fun x : Fin 16 => fixesF (tab (crd x)) = true).card = 4 :=
-  Certificates.certificate7080.2.2.2
-
 theorem barA1_le_ptHex :
     barA1 ≤ m22PtHexStab := by
   rintro _ ⟨x, rfl⟩
   rw [mem_ptHex_iff_tab, show (0 : ℕ) = (0 : Fin 22).val from rfl, tab_getD]
-  exact ⟨(crd_facts x).1, crd_presF x⟩
+  exact ⟨(CertificateChecks.KernelLC.Witt.crd_facts x).1, CertificateChecks.Batch7080.crd_presF_0 x⟩
 
 theorem mem_barA2_of_a2W {s : String} (hs : s ∈ a2W) :
     evalW gen (word s) ∈ barA2 := by
@@ -48,24 +36,7 @@ theorem card_barA1_inf_barA2 :
     obtain ⟨x, hx⟩ := h1
     exact ⟨⟨x, by rw [fixesF_tab, hx]; exact h2⟩, Subtype.ext hx⟩
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_eq_fintype_card, Fintype.card_subtype,
-    count_A1_A2]
-
-theorem card_sup_mul_card_inf_of_le_normalizer' {G : Type*} [Group G] {X N : Subgroup G}
-    (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) =
-      Nat.card X * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hXN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
+    CertificateChecks.Batch7080.count_A1_A2_3]
 
 theorem card_barA1_sup_barA2 :
     Nat.card ↥(barA1 ⊔ barA2) = 64 := by
@@ -78,26 +49,14 @@ theorem card_barA1_sup_barA2 :
     · intro he
       have := conj_mem_barA2 (m22PtHexStab.inv_mem (barA1_le_ptHex hg)) he
       rwa [show g⁻¹ * (g * e * g⁻¹) * g⁻¹⁻¹ = e by group] at this
-  have h := card_sup_mul_card_inf_of_le_normalizer' hle
+  have h := card_sup_mul_card_inf_of_normalizes hle
   rw [card_barA1_inf_barA2, card_barA1, card_barA2] at h
   omega
-
-theorem le_or_le_of_subset_union {G : Type*} [Group G] {K A B : Subgroup G}
-    (h : ∀ x ∈ K, x ∈ A ∨ x ∈ B) : K ≤ A ∨ K ≤ B := by
-  by_contra hc
-  rw [not_or] at hc
-  obtain ⟨x, hxK, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hc.1
-  obtain ⟨y, hyK, hyB⟩ := IsConcreteLE.not_le_iff_exists.mp hc.2
-  have hxB := (h x hxK).resolve_left hxA
-  have hyA := (h y hyK).resolve_right hyB
-  rcases h (x * y) (K.mul_mem hxK hyK) with hA | hB
-  · exact hxA (by simpa using A.mul_mem hA (A.inv_mem hyA))
-  · exact hyB (by simpa using B.mul_mem (B.inv_mem hxB) hB)
 
 theorem eq_A1_or_A2
     {K : Subgroup M22} (hK : K ≤ barB) (h2 : ∀ x ∈ K, x * x = 1)
     (hc : Nat.card K = 16) : K = barA1 ∨ K = barA2 := by
-  rcases le_or_le_of_subset_union (K := K) (A := barA1) (B := barA2)
+  rcases le_or_le_of_forall_mem_or (K := K) (A := barA1) (B := barA2)
     (fun x hx => mem_A1_or_A2 (hK hx) (h2 x hx)) with h | h
   · exact Or.inl (Subgroup.eq_of_le_of_card_ge h (by rw [card_barA1, hc]))
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge h (by rw [card_barA2, hc]))
@@ -108,7 +67,7 @@ theorem mem_ptHex_of_normalizes
   rw [M22Witt.mem_m22PtHexStab_iff]
   refine ⟨(mem_m22TwoStab_iff.mp hn).1, fun y hy => ?_⟩
   by_contra hny
-  obtain ⟨s, hs, hne⟩ := fix_A2 _ hny
+  obtain ⟨s, hs, hne⟩ := CertificateChecks.Batch7080.fix_A2_2 _ hny
   have h1 := hN _ (mem_barA2_of_a2W hs) y hy
   apply hne
   rw [wtab_eq, tab_getD]
@@ -129,7 +88,7 @@ theorem mem_two_of_normalizes
   have hn0 : (n : Equiv.Perm (Fin 22)) 1 ≠ 0 := fun h => by
     rw [← h0] at h
     exact absurd ((n : Equiv.Perm (Fin 22)).injective h) (by decide)
-  obtain ⟨x, hx⟩ := fix_A1 _ hn0 h1
+  obtain ⟨x, hx⟩ := CertificateChecks.Batch7080.fix_A1_1 _ hn0 h1
   have h := hN (crd x) ⟨x, rfl⟩
   have hfix := (mem_m22TwoStab_iff.mp (barA1_le_two h)).2
   apply hx
@@ -140,11 +99,6 @@ theorem mem_two_of_normalizes
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.mul_apply] at this
     exact this
   exact Equiv.Perm.inv_eq_iff_eq.mp h1'
-
-theorem mem_smul_sylow {G : Type*} [Group G] {p : ℕ} {P : Sylow p G} {g x : G} :
-    x ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * x * g ∈ (P : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
 
 abbrev bS1 : Subgroup ↥m22TwoStab :=
   (barA1 ⊔ barA2).subgroupOf m22TwoStab
@@ -181,7 +135,7 @@ theorem exists_conj_P1
   have hmem : ∀ x ∈ F, ((g⁻¹ * x * g : ↥m22TwoStab) : M22) ∈ barA1 ⊔ barA2 := by
     intro x hx
     have h := hFS hx
-    rw [← hg, mem_smul_sylow] at h
+    rw [← hg, Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff] at h
     exact h
   set K : Subgroup M22 := (F.map (MulAut.conj g⁻¹).toMonoidHom).map m22TwoStab.subtype with hK
   have hKmem : ∀ y : M22, y ∈ K ↔ ∃ x ∈ F, ((g⁻¹ * x * g : ↥m22TwoStab) : M22) = y := by
@@ -281,7 +235,7 @@ theorem exists_conj_P2
   have hmem : ∀ x ∈ F, ((g⁻¹ * x * g : ↥m22PtHexStab) : M22) ∈ barA1 ⊔ barA2 := by
     intro x hx
     have h := hFS hx
-    rw [← hg, mem_smul_sylow] at h
+    rw [← hg, Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff] at h
     exact h
   set K : Subgroup M22 := (F.map (MulAut.conj g⁻¹).toMonoidHom).map m22PtHexStab.subtype
     with hK

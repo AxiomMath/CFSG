@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Enc
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Enc
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7LatticeInputs
 public import Certificates.Certificate4058
-public import Certificates.Certificate4058Base
 
 public section
 
@@ -139,5 +138,36 @@ theorem overgroups_A7 {Y : Subgroup P7} (hDY : D7 ≤ Y) (hY : ∀ y ∈ Y, Perm
   refine ⟨i, by simpa [latGens] using hi, ?_⟩
   have hget : latGens.getD i [] = G := by rw [List.getD_eq_getElem _ _ hi, hiG]
   rw [hYG, Z, hget]
+
+end CFSG.QuasithinUnique.Vol2Native.A312L.Seven
+
+end
+
+namespace CFSG.Quasithin.H23P4
+open Equiv
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Vol2Native.A312L.Seven
+
+public theorem card_lat_a7 {i : ℕ} (hi : i < 12) :
+    Nat.card (Z i) = [8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520].getD i 0 := by
+  have hG : latGens.getD i [] ∈ latGens := by
+    rw [List.getD_eq_getElem _ _ (by simpa [latGens] using hi)]
+    exact List.getElem_mem _
+  rw [Z, card_closure_of_closedH rawIsEnc7 _ depth (List.all_eq_true.mp closed_lat _ hG)]
+  have hi' : i < latGens.length := by simpa [latGens] using hi
+  have h2 : (latGens.map (fun G => (elts G).size)).getD i 0 = (elts (latGens.getD i [])).size := by
+    rw [List.getD_eq_getElem _ _ (by simpa using hi'), List.getD_eq_getElem _ _ hi',
+      List.getElem_map]
+  show (elts (latGens.getD i [])).size = _
+  rw [← h2, sizes_lat]
+
+end CFSG.Quasithin.H23P4
+
+namespace CFSG.QuasithinUnique.Vol2Native.A312L.Seven
+
+public theorem card_D7 : Nat.card D7 = 8 := by
+  have hG : dGens ∈ latGens := by simp [latGens]
+  have := Quasithin.H23P4.card_lat_a7 (i := 0) (by norm_num)
+  simpa [Z, D7, latGens] using this
 
 end CFSG.QuasithinUnique.Vol2Native.A312L.Seven

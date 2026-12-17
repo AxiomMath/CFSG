@@ -3,22 +3,11 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.CentPsuChain
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.CentFpf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.CentDefs
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg
-
-private lemma k330c_three_ne_zero {F : Type*} [Field F] {ω : F} (hω3 : ω ^ 3 = 1)
-    (hω1 : ω ≠ 1) : (3 : F) ≠ 0 := by
-  have hsum : (1 : F) + ω + ω ^ 2 = 0 := by
-    have h : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by
-      rw [show (ω - 1) * (1 + ω + ω ^ 2) = ω ^ 3 - 1 by ring, hω3, sub_self]
-    exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hω1)
-  intro h30
-  have hsq : (ω - 1) ^ 2 = 0 := by
-    rw [show (ω - 1) ^ 2 = (1 + ω + ω ^ 2) - 3 * ω by ring, hsum, h30]
-    ring
-  exact hω1 (sub_eq_zero.mp (sq_eq_zero_iff.mp hsq))
 
 private lemma k330c_eq_zero_of_mem_inf_ker {F : Type*} [Field F] {V : Type*} [AddCommGroup V]
     [Module F V] (g r : V ≃ₗ[F] V) (W : Submodule F V)
@@ -44,7 +33,7 @@ theorem psu_no_e9c7 {F : Type*} [Field F] [Finite F] {V : Type*} [AddCommGroup V
     (x y r : V ≃ₗ[F] V) (hx : x ∈ U) (hy : y ∈ U) : ¬ E9C7Rel x y r := by
   classical
   rintro ⟨hx1, hy1, hxy1, hxy21, hx3, hy3, hr1, hr7, hxy, hxr, hyr⟩
-  have h3 : (3 : F) ≠ 0 := k330c_three_ne_zero hω3 hω1
+  have h3 : (3 : F) ≠ 0 := frame_three_ne_zero hω3 hω1
   have hcomm : Commute x y := hxy
   have hxyU : x * y ∈ U := U.mul_mem hx hy
   have hy2U : y ^ 2 ∈ U := U.pow_mem hy 2

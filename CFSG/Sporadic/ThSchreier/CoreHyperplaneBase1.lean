@@ -3,7 +3,6 @@ module
 
 public import CFSG.Sporadic.ThSchreier.CoreHyperplaneBase
 
-public import CFSG.Sporadic.ThSchreier.NoTransvectionBase1
 public import CFSG.Sporadic.ThSchreier.Max3AutBase1
 public import Mathlib
 public import CFSG.Blueprint.NativeSporadic

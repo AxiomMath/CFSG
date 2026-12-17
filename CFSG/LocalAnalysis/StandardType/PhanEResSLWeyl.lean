@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEResSLRoots
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -61,7 +62,7 @@ private theorem hmbSL_signedPermutation_one [CharP Fld 2] {m : ℕ} :
     Matrix.SpecialLinearGroup.coe_one, LinearFlag.permMatrix_apply, Matrix.one_apply]
   by_cases h : a = b <;> simp [h]
 
-private theorem hmbSL_weylSign_eq_one [CharP Fld 2] {m : ℕ} (s t : Fin (m + 1)) :
+public theorem hmbSL_weylSign_eq_one [CharP Fld 2] {m : ℕ} (s t : Fin (m + 1)) :
     CFSG.LieType.Universal.SpecialLinear.weylSign (R := Fld) s t = 1 := by
   have h : CFSG.LieType.Universal.SpecialLinear.weylSign (R := Fld) s t *
       CFSG.LieType.Universal.SpecialLinear.weylSign (R := Fld) s t = 1 :=

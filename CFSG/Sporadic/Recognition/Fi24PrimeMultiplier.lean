@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.Fi24PrimeMultiplierInputs
 public import CFSG.Sporadic.Recognition.PresentedWords
 public import CFSG.Sporadic.Recognition.YCoverSection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

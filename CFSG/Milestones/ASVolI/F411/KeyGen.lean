@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Milestones.ASVolI.F411.SwapRed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Milestones.ASVolI.F4Reductions
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -55,7 +58,7 @@ theorem burnsideF411_pCoreOf_eq_of_key [Finite E] {p : ℕ} [Fact p.Prime] {Gp M
         ((M₁ ⊓ M₂).inv_mem hr')) ((M₁ ⊓ M₂).inv_mem hb.2)
     have hle : pCoreOf p M ⊓ (Gp ⊓ (M₁ ⊓ M₂)) ≤ pCoreOf p (Gp ⊓ (M₁ ⊓ M₂)) := by
       refine burnsideF411_le_pCoreOf inf_le_right ?_ (hRp.to_le inf_le_left)
-      refine burnsideF411_le_normalizer fun z hz s hs => ⟨?_, ?_⟩
+      refine le_normalizer_of_conj fun z hz s hs => ⟨?_, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.mp (hMN (hM hz.2)) s).mp hs.1
       · exact (Gp ⊓ (M₁ ⊓ M₂)).mul_mem ((Gp ⊓ (M₁ ⊓ M₂)).mul_mem hz hs.2)
           ((Gp ⊓ (M₁ ⊓ M₂)).inv_mem hz)
@@ -64,7 +67,7 @@ theorem burnsideF411_pCoreOf_eq_of_key [Finite E] {p : ℕ} [Fact p.Prime] {Gp M
   · refine burnsideF411_le_pCoreOf (le_inf hRG (burnsideF411_pCoreOf_le M)) ?_ hRp
     exact inf_le_right.trans hMN
   · exact burnsideF411_le_pCoreOf ((burnsideF411_pCoreOf_le _).trans inf_le_right)
-      (burnsideF411_le_normalizer_pCoreOf_inf p hN M) (burnsideF411_pCoreOf_isPGroup _)
+      (burnsideF4b_le_normalizer_pCoreOf p hN M) (burnsideF411_pCoreOf_isPGroup _)
 
 theorem burnsideF411_map_pCoreOf_self {H : Subgroup E} (p : ℕ) (φ : ↥H →* E)
     (hφ : Function.Injective φ) (hr : φ.range = H) :
@@ -89,17 +92,6 @@ theorem burnsideF411_ctr_ne_bot [Finite E] {p : ℕ} [Fact p.Prime] {H : Subgrou
       congrArg Subtype.val (Subgroup.mem_center_iff.mp z.2 ⟨h, hh⟩)⟩
   rw [hbot, Subgroup.mem_bot] at hzc
   exact Subtype.ext (Subtype.ext hzc)
-
-theorem burnsideF411_parabolics_sup {p : ℕ} {Gp B P₁ P₂ : Subgroup E}
-    (hP : IsLieParabolics p Gp B P₁ P₂) : P₁ ⊔ P₂ = Gp := by
-  obtain ⟨-, hne, -, hmax⟩ := hP
-  obtain ⟨-, hP₁Gp, hP₁ne, hP₁max⟩ := (hmax P₁).mpr (Or.inl rfl)
-  obtain ⟨-, hP₂Gp, -, hP₂max⟩ := (hmax P₂).mpr (Or.inr rfl)
-  have h21 : ¬ P₂ ≤ P₁ := fun h =>
-    hP₁ne (hP₂max P₁ (lt_of_le_of_ne h fun h' => hne h'.symm) hP₁Gp)
-  refine hP₁max _ (lt_of_le_of_ne le_sup_left fun h => h21 ?_) (sup_le hP₁Gp hP₂Gp)
-  rw [h]
-  exact le_sup_right
 
 theorem burnsideF411_pCoreOf_borel_ne_bot [Finite E] {p : ℕ} [Fact p.Prime]
     {Gp B P₁ P₂ : Subgroup E} (hP : IsLieParabolics p Gp B P₁ P₂) : pCoreOf p B ≠ ⊥ := by
@@ -133,7 +125,7 @@ theorem burnsideF411_swap_of_center [Finite E] {p : ℕ} [Fact p.Prime] {Gp M₁
   classical
   intro χ₁ χ₂ hχ₁ _ hr₁ hr₂ hagree
   exfalso
-  have hsup := burnsideF411_parabolics_sup hP
+  have hsup := burnsideF4j_parabolics_gen hP
   have hUne := burnsideF411_pCoreOf_borel_ne_bot hP
   set Bh : Subgroup E := M₁ ⊓ M₂ with hBh
   set U : Subgroup E := pCoreOf p (Gp ⊓ Bh) with hU
@@ -184,7 +176,7 @@ theorem burnsideF411_swap_of_center [Finite E] {p : ℕ} [Fact p.Prime] {Gp M₁
     have hBU : Bh ≤ Subgroup.normalizer (U : Set E) := by
       rw [← hB]
       exact burnsideF411_le_normalizer_pCoreOf Bh
-    refine burnsideF411_le_normalizer fun y hy s hs => burnsideF411_mem_ctr.mpr ⟨?_, ?_⟩
+    refine le_normalizer_of_conj fun y hy s hs => burnsideF411_mem_ctr.mpr ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (hBU hy) s).mp (burnsideF411_mem_ctr.mp hs).1
     · intro u hu
       have hu' : y⁻¹ * u * y ∈ U := by
@@ -214,7 +206,7 @@ theorem burnsideF411_swap_of_center [Finite E] {p : ℕ} [Fact p.Prime] {Gp M₁
     obtain ⟨x, hx, rfl⟩ := hz
     exact ⟨Subgroup.inclusion inf_le_left x, hx, rfl⟩
   have hM₂Z : M₂ ≤ Subgroup.normalizer (Z : Set E) := by
-    refine burnsideF411_le_normalizer fun y hy s hs => ?_
+    refine le_normalizer_of_conj fun y hy s hs => ?_
     rw [← hr₁] at hy
     obtain ⟨m, rfl⟩ := hy
     obtain ⟨x, hxZ, rfl⟩ := hZφ s hs

@@ -6,6 +6,10 @@ public import CFSG.FeitThompson.Representations.PairedFieldArrayValueCover
 public import CFSG.FeitThompson.Representations.ActualTypeICrossedControl
 public import CFSG.FeitThompson.Representations.DadePacketInverseNormBound
 public import CFSG.FeitThompson.Local.TwoCoreMixedSaturationMeasure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.FeitThompson.Representations.DadeMapRestrictsInductionTI
+import CFSG.Shared.FeitThompson.Statements.SigmaNormalizerTauStatements
 
 namespace CFSG.FeitThompson
 
@@ -23,22 +27,11 @@ universe u
 
 variable {G : Type*} [Group G]
 
-theorem prep03_hallCoreIn_eq' (M : Subgroup G) :
-    CFSG.FeitThompson.Prep03.hallCoreIn M = hallCoreIn M := (rfl)
-
 theorem prep05_hallCoreOf_eq [Finite G] (M : Subgroup G) :
     CFSG.FeitThompson.Prep05.hallCoreOf M = hallCoreIn M := (rfl)
 
 theorem sigR_eq [Finite G] : (CFSG.FeitThompson.Prep03.sigR : G → Subgroup G) = sigCoreSignalizer :=
   funext _root_.CFSG.FeitThompson.Proofs.prep03_sigR_eq_sigCoreSignalizer
-
-theorem natCard_mul_relIndex [Finite G] {H M : Subgroup G} (h : H ≤ M) :
-    Nat.card ↥H * H.relIndex M = Nat.card ↥M := by
-  rw [Subgroup.relIndex, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv,
-    Subgroup.card_mul_index]
-
-theorem isClassFun_of_mem_classFun' {f : G → ℂ} (h : f ∈ classFun G) : IsClassFun f :=
-  isClassFun_iff.2 fun x g => mem_classFun.1 h _ _ (isConj_iff.2 ⟨x⁻¹, by group⟩)
 
 theorem normal_hallCoreIn_subgroupOf (M : Subgroup G) :
     ((hallCoreIn M).subgroupOf M).Normal :=
@@ -93,7 +86,7 @@ theorem one_sub_le_re_cfInner_rho
     (by rw [calLEnum_mk, hφ1, index_hallCore_eq_relIndex])
     (by rw [range_calLEnum]; exact hnt)
     (two_mul_index_add_one_le hbd)
-  rw [coherentImage_coherentDadeHom hν ⟨φ, hφ⟩, natCard_hallCore_eq, index_hallCore_eq_relIndex] at key
+  rw [coherentImage_coherentDadeHom hν ⟨φ, hφ⟩, Proofs.TypeIISupport.natCard_hallCore_eq_natCard_hallCoreIn, index_hallCore_eq_relIndex] at key
   rw [rho_def]
   exact key
 
@@ -130,9 +123,6 @@ theorem coe_cyclicTIset (W₁ W₂ : Subgroup G) :
     cyclicTIset W₁ W₂ = ((W₁ ⊔ W₂ : Subgroup G) : Set G) \ ((W₁ : Set G) ∪ (W₂ : Set G)) := by
   ext z; rw [mem_cyclicTIset]; simp [not_or]
 
-theorem satSet_eq_conjugatesOfSet (A : Set G) : satSet A = Group.conjugatesOfSet A := by
-  rw [conjugatesOfSet_eq_iUnion_image_conj_inv]; rfl
-
 def exceptionSet (S T W₁ W₂ : Subgroup G) : Set G :=
   satSet ((hallCoreIn S : Set G) \ {1}) ∪ satSet ((hallCoreIn T : Set G) \ {1})
     ∪ satSet (cyclicTIset W₁ W₂)
@@ -168,7 +158,7 @@ theorem measure_exceptionSet_le
     have hd := hcfgS.disjoint_cyclicTIset_conj hg'
     rw [Set.disjoint_iff_inter_eq_empty, coe_cyclicTIset] at hd
     refine Eq.trans (congrArg _ ?_) hd
-    exact Set.image_congr' fun x => by simp only [MulAut.conj_apply, inv_inv]
+    exact Set.image_congr' rfl fun x => by simp only [MulAut.conj_apply, inv_inv]
   have hmain := two_core_mixed_saturation_measure (G := G)
     (P := hallCoreIn S) (S := S) (Q := hallCoreIn T) (T := T) (W₁ := W₁) (W₂ := W₂)
     (u := Nat.card ↥U) (v := Nat.card ↥V) (p := p) (q := q)
@@ -206,7 +196,7 @@ theorem typeI_data
       obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h2, -⟩ := h₃ G hamb M hM hMI
       rwa [_root_.CFSG.FeitThompson.Proofs.hallIndFamily_eq_calLFam] at h2
     exact Set.one_lt_ncard_iff_nontrivial.1 (by omega)
-  refine ⟨by rwa [prep03_hallCoreIn_eq', sigR_eq] at hD, hIrr', hnt, hk1, he1, hbd, ?_,
+  refine ⟨by rwa [Proofs.prep03_hallCoreIn_eq, sigR_eq] at hD, hIrr', hnt, hk1, he1, hbd, ?_,
     ν, (_root_.CFSG.FeitThompson.Proofs.isCoherentDade_iff_isCoherentOn M ν).2 hν,
     φ, by rwa [_root_.CFSG.FeitThompson.Proofs.hallIndFamily_eq_calLFam] at hφ, hφ1⟩
   intro f hf
@@ -317,7 +307,7 @@ theorem main
     simp only [Pi.sub_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h0
     exact (sub_eq_zero.1 h0).symm
   have hge := one_le_sq_norm_of_eq_array h₄ h₅ G hG hsetup hdata
-    (isClassFun_of_mem_classFun' hχcf) hsigns hval
+    (isClassFun_of_mem_classFun hχcf) hsigns hval
   have hup := re_cfInner_rho_le G hD (exceptionSet S T W₁ W₂) hχcf hχone hge
   have hlow : 1 - ((hallCoreIn M).relIndex M : ℝ) / (Nat.card ↥(hallCoreIn M) : ℝ)
       ≤ (cfInner (rho M χ) (rho M χ)).re := by
@@ -366,15 +356,6 @@ namespace CFSG.FeitThompson.Proofs
 public section
 
 universe u
-
-theorem FBG_opposite_supporting_kernel_norm_bound
-    (h₁ : _root_.CFSG.FeitThompson.Statements.FBG_type_II_supporting_maximal_configuration.{u})
-    (h₂ : _root_.CFSG.FeitThompson.Statements.FCH_actual_paired_support_saturation.{u})
-    (h₃ : _root_.CFSG.FeitThompson.Statements.FCH_type_I_frobenius_coherent_family.{u})
-    (h₄ : _root_.CFSG.FeitThompson.Statements.FCH_type_p_action_kernel_ratio.{u})
-    (h₅ : _root_.CFSG.FeitThompson.Statements.FNI_type_p_elementary_core_structure.{u}) :
-    _root_.CFSG.FeitThompson.Statements.FBG_opposite_supporting_kernel_norm_bound.{u} :=
-  CFSG.FeitThompson.OppositeSupportingKernelNormBound.main.{u} h₁ h₂ h₃ h₄ h₅
 
 end
 

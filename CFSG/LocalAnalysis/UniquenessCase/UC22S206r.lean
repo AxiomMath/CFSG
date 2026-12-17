@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P20r
 import CFSG.LocalAnalysis.UniquenessCase.UC22S206q
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20p
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeK1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Sporadic.J4
 
 public section
 
@@ -65,7 +67,7 @@ theorem uc22s206r_center_alt8 {W : Type} [Group W] [Finite W] (hW : commutator W
   set η : W →* alternatingGroup (Fin (6 + 2)) :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center W))
   have hηs : Function.Surjective η := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : η.ker = Subgroup.center W := uc22p20r_ker_comp e
+  have hker : η.ker = Subgroup.center W := SectionRank.center_eq_ker_of_mulEquiv e
   have h1 := CFSG.Alternating.Multipliers.card_ker_eq_one_of_odd (m := 6) (by norm_num) η hηs
     hker.le (by rw [hker]; exact hodd)
   rw [hker] at h1
@@ -83,7 +85,7 @@ theorem uc22s206r_center_psl52 (hN : uc22p20rNativeGriess) {W : Type} [Group W] 
     simp only [Nat.card_prod, Nat.card_congr (Multiplicative.toAdd : _ ≃ _), Nat.card_zmod]
     change Nat.gcd 5 (2 ^ 1 - 1) * 1 * (1 * 1) = 1
     norm_num
-  have hdvd := uc22p20r_card_center_dvd_hopf (MulEquiv.refl (W ⧸ Subgroup.center W))
+  have hdvd := StandardType.l05nL4s_card_center_dvd_hopfMultiplier (MulEquiv.refl (W ⧸ Subgroup.center W))
   rw [hM, Nat.dvd_one] at hdvd
   exact Subgroup.card_eq_one.mp hdvd
 
@@ -96,7 +98,7 @@ theorem uc22s206r_center_m24
     hS
   set π : W →* CFSG.Blueprint.NativeSporadic.Carrier .M24 :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center W))
-  have hker : π.ker = Subgroup.center W := uc22p20r_ker_comp e
+  have hker : π.ker = Subgroup.center W := SectionRank.center_eq_ker_of_mulEquiv e
   have hodd' : Odd (Nat.card π.ker) := by rw [hker]; exact hodd
   have h : π.ker = ⊥ := CFSG.SectionRank.M24_perfect_odd_cover_trivial π
     (e.surjective.comp (QuotientGroup.mk'_surjective _)) hker.le hodd'
@@ -111,7 +113,7 @@ theorem uc22s206r_center_j4
     hS
   set π : W →* CFSG.Blueprint.NativeSporadic.Carrier .J4 :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center W))
-  have hker : π.ker = Subgroup.center W := uc22p20r_ker_comp e
+  have hker : π.ker = Subgroup.center W := SectionRank.center_eq_ker_of_mulEquiv e
   have hodd' : Odd (Nat.card π.ker) := by rw [hker]; exact hodd
   have h : π.ker = ⊥ := CFSG.SectionRank.J4_perfect_odd_cover_trivial
     CFSG.RankThree.OddKernel.j4OrderHyp π (e.surjective.comp (QuotientGroup.mk'_surjective _))

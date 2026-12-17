@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.Common
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.PSLCore
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

@@ -12,26 +12,6 @@ open SemidirectProduct
 variable {L : Type} [Group L] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   {ρ : L →* LGL 2 W} {A : Subgroup L} {Z : Submodule (ZMod 2) W}
 
-theorem w16l_mem_zHat_iff {x : VGL ρ} :
-    x ∈ zHat ρ Z ↔ ∃ z ∈ Z, x = SemidirectProduct.inl (Multiplicative.ofAdd z) := by
-  rw [zHat, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hxy⟩
-    refine ⟨Multiplicative.toAdd y, ?_, hxy.symm⟩
-    rw [Multiplicative.mem_toSubgroup] at hy
-    simpa using hy
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨Multiplicative.ofAdd z, by rwa [Multiplicative.mem_toSubgroup], rfl⟩
-
-theorem w16l_mem_aHatL_iff {x : VGL ρ} :
-    x ∈ aHatL ρ A ↔ ∃ a ∈ A, x = SemidirectProduct.inr a := by
-  rw [aHatL, Subgroup.mem_map]
-  constructor
-  · rintro ⟨a, ha, h⟩
-    exact ⟨a, ha, h.symm⟩
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨a, ha, rfl⟩
-
 theorem w16l_conj_inl (l : L) (z : W) :
     MulAut.conj (SemidirectProduct.inr l : VGL ρ)
         (SemidirectProduct.inl (Multiplicative.ofAdd z) : VGL ρ) =
@@ -64,7 +44,7 @@ theorem w16l_map_conj_zHat (l : L) :
     (zHat ρ Z).map (MulAut.conj (SemidirectProduct.inr l : VGL ρ)).toMonoidHom =
       zHat ρ (Z.map ((ρ l : W ≃ₗ[ZMod 2] W) : W →ₗ[ZMod 2] W)) := by
   ext x
-  simp only [Subgroup.mem_map, w16l_mem_zHat_iff]
+  simp only [Subgroup.mem_map, w16l_mem_zHat]
   constructor
   · rintro ⟨y, ⟨z, hz, rfl⟩, hxy⟩
     exact ⟨ρ l z, Submodule.mem_map_of_mem hz, hxy.symm.trans (w16l_conj_inl l z)⟩
@@ -76,7 +56,7 @@ theorem w16l_map_conj_aHatL (l : L) :
     (aHatL ρ A).map (MulAut.conj (SemidirectProduct.inr l : VGL ρ)).toMonoidHom =
       aHatL ρ (A.map (MulAut.conj l).toMonoidHom) := by
   ext x
-  simp only [Subgroup.mem_map, w16l_mem_aHatL_iff]
+  simp only [Subgroup.mem_map, w16l_mem_aHatL]
   constructor
   · rintro ⟨y, ⟨a, ha, rfl⟩, hxy⟩
     exact ⟨MulAut.conj l a, Subgroup.mem_map_of_mem _ ha,
@@ -98,7 +78,7 @@ theorem w16l_mem_conjSubgroup_a1L_iff (hA : LiftHyp ρ A Z) (l : L) {x : VGL ρ}
       ∃ z ∈ Z, ∃ a ∈ A,
         x = (SemidirectProduct.inl (Multiplicative.ofAdd (ρ l z)) : VGL ρ) *
             SemidirectProduct.inr (MulAut.conj l a) := by
-  rw [CFSG.Quasithin.mem_conjSubgroup_iff, LiftHyp.mem_a1L_iff hA]
+  rw [CFSG.Quasithin.mem_conjSubgroup_iff, w16l_mem_a1L_iff hA]
   constructor
   · rintro ⟨z, hz, a, ha, h⟩
     refine ⟨z, hz, a, ha, ?_⟩
@@ -239,18 +219,6 @@ theorem w16l_conj_a1L_inl (z w : W) (a : L) :
   congr 1
   abel
 
-theorem w16l_le_normalizer_of_conj_mem {G : Type*} [Group G] {H K : Subgroup G}
-    (h : ∀ x ∈ K, ∀ y ∈ H, x * y * x⁻¹ ∈ H) : K ≤ Subgroup.normalizer (H : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact h x hx y
-  · intro hy
-    have hx' : x⁻¹ ∈ K := K.inv_mem hx
-    have hmem := h x⁻¹ hx' (x * y * x⁻¹) hy
-    rwa [show x⁻¹ * (x * y * x⁻¹) * (x⁻¹)⁻¹ = y by group] at hmem
-
 theorem w16l_card_zHat : Nat.card (zHat ρ Z) = Nat.card Z := by
   rw [zHat]
   rw [Subgroup.card_map_of_injective SemidirectProduct.inl_injective]
@@ -282,7 +250,7 @@ theorem w16l_zHat_le_ker :
     zHat ρ Z ≤ (SemidirectProduct.rightHom : VGL ρ →* L).ker := by
   intro x hx
   rw [MonoidHom.mem_ker]
-  obtain ⟨z, hz, rfl⟩ := w16l_mem_zHat_iff.mp hx
+  obtain ⟨z, hz, rfl⟩ := w16l_mem_zHat.mp hx
   simp
 
 theorem w16l_mul_self_eq_one (w : W) :

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census424Rest.McL
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res6ProofU43
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res2ProofEightG2
 import CFSG.RankThree.PartTwo.Sec6.BThreeCensusOrders
+import CFSG.Models.PGLOrders
 
 public section
 
@@ -38,7 +39,7 @@ theorem noType424At3_U43 :
     Coordinator.CoverCent.NoType424At3 (projSU 4 3 1) := by
   have : Finite (projSU 4 3 1) :=
     Nat.finite_of_card_ne_zero
-      (by rw [Sec6.BThreeCensus.card_projSU_four_three]; norm_num)
+      (by rw [PGLModel.card_projSU_four_three]; norm_num)
   intro s hs hHas
   rw [Item424Res2.fixSub_conj_eq_centralizer_singleton] at hHas
   exact Sec11.KS11Lie3Proof.not_hasType424_of_isCharacteristicP

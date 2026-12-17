@@ -105,19 +105,4 @@ theorem map_centralizer_conjEmbed (e : L ≃* StatedSp N K) {c : G} (hc : c ∈ 
 
 end Embed
 
-theorem card_centralizer_conj_two {X : Type*} [Group X] (d m : X) :
-    Nat.card (centralizer ({d * m * d⁻¹} : Set X)) = Nat.card (centralizer ({m} : Set X)) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj d⁻¹).toEquiv fun y => ?_)
-  simp only [mem_centralizer_singleton_iff, MulAut.conj_apply, MulEquiv.toEquiv_eq_coe,
-    MulEquiv.coe_toEquiv]
-  constructor
-  · intro h
-    calc d⁻¹ * y * d⁻¹⁻¹ * m = d⁻¹ * (y * (d * m * d⁻¹)) * d := by group
-      _ = d⁻¹ * ((d * m * d⁻¹) * y) * d := by rw [h]
-      _ = m * (d⁻¹ * y * d⁻¹⁻¹) := by group
-  · intro h
-    calc y * (d * m * d⁻¹) = d * ((d⁻¹ * y * d⁻¹⁻¹) * m) * d⁻¹ := by group
-      _ = d * (m * (d⁻¹ * y * d⁻¹⁻¹)) * d⁻¹ := by rw [h]
-      _ = d * m * d⁻¹ * y := by group
-
 end CFSG.SeitzReduction.SymplecticPilot

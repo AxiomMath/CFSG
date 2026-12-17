@@ -93,7 +93,7 @@ theorem odd_linear_graph_field_involution_fixed_p_components
   obtain ⟨hMquasi, ⟨eM⟩⟩ := hfull ell hell M hM
   let eL := L.equivMapOfInjective e.toMonoidHom e.injective
   exact ⟨CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv eL (CatalogueBAlternating.quasisimple_iff_native.mp hMquasi)),
+    (Open.IsQuasisimple.of_mulEquiv eL (CatalogueBAlternating.quasisimple_iff_native.mp hMquasi)),
     ⟨eL.trans eM⟩⟩
 
 end

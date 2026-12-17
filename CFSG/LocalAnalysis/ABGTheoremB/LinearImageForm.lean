@@ -6,6 +6,9 @@ import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
 import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 import CFSG.LocalAnalysis.ABGTheoremB.V5Tools
 import CFSG.LocalAnalysis.ABGTheoremB.IV2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -20,52 +23,12 @@ section General
 
 variable {H : Type*} [Group H]
 
-private theorem lif_mem_normalizer_of_conj_mem [Finite H] {J : Subgroup H} {g : H}
-    (h : ∀ y ∈ J, g * y * g⁻¹ ∈ J) : g ∈ Subgroup.normalizer (J : Set H) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 private theorem lif_mem_normalizer_of_mem_centralizer [Finite H] {J : Subgroup H} {g : H}
     (hg : g ∈ Subgroup.centralizer (J : Set H)) : g ∈ Subgroup.normalizer (J : Set H) := by
-  apply lif_mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   rw [← (Subgroup.mem_centralizer_iff.mp hg) y hy, mul_inv_cancel_right]
   exact hy
-
-private theorem lif_normalizer_le_normalizer_map [Finite H] {Y : Subgroup H} (A : Subgroup Y)
-    [hA : A.Characteristic] :
-    Subgroup.normalizer (Y : Set H) ≤
-      Subgroup.normalizer ((A.map Y.subtype : Subgroup H) : Set H) := by
-  intro g hg
-  apply lif_mem_normalizer_of_conj_mem
-  rintro _ ⟨a, ha, rfl⟩
-  have hfix := hA.fixed (Subgroup.normalizerMonoidHom Y ⟨g, hg⟩)
-  have hmem : a ∈ Subgroup.comap (Subgroup.normalizerMonoidHom Y ⟨g, hg⟩).toMonoidHom A := by
-    rw [hfix]
-    exact ha
-  refine ⟨_, hmem, ?_⟩
-  change (((Subgroup.normalizerMonoidHom Y ⟨g, hg⟩) a : Y) : H) = g * a * g⁻¹
-  rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-
-private theorem lif_normal_of_commutator_le {K : Subgroup H} (hK : commutator H ≤ K) :
-    K.Normal := by
-  refine ⟨fun k hk g => ?_⟩
-  have hc : g * k * g⁻¹ * k⁻¹ ∈ K := hK (Subgroup.commutator_mem_commutator
-    (Subgroup.mem_top g) (Subgroup.mem_top k))
-  have h := K.mul_mem hc hk
-  rwa [inv_mul_cancel_right] at h
-
-private theorem lif_isSylowOf_map [Finite H] {p : ℕ} [Fact p.Prime] {N : Subgroup H} [N.Normal]
-    {A B : Subgroup H} (h : IsSylowOf p A B) :
-    IsSylowOf p (A.map (QuotientGroup.mk' N)) (B.map (QuotientGroup.mk' N)) := by
-  rw [isSylowOf_iff] at h ⊢
-  obtain ⟨hAB, hA, hdvd⟩ := h
-  refine ⟨Subgroup.map_mono hAB, hA.map _, fun hdvd' => hdvd ?_⟩
-  rw [← Subgroup.relIndex_comap, QuotientGroup.comap_map_mk'] at hdvd'
-  exact hdvd'.trans (Subgroup.relIndex_dvd_of_le_left _ le_sup_right)
 
 private theorem lif_commute_of_dihedral {Y : Subgroup H} {m : ℕ} (e : Y ≃* DihedralGroup m)
     {p : ℕ} (hp : Odd p) {a b : H} (ha : a ∈ Y) (hb : b ∈ Y) {i j : ℕ} (hai : a ^ p ^ i = 1)
@@ -109,20 +72,13 @@ section Linear
 variable {H : Type} [Group H] [Finite H] {F : Type} [Field F] [Finite F]
   {ι : H →* PGammaL2 F} {L E : Subgroup H} {S : Sylow 2 H}
 
-omit [Finite F] in
-private theorem lif_nonempty_comap_inl_mulEquiv {A : Subgroup (PGammaL2 F)}
-    (hA : A ≤ pGammaL2PGLRange F) :
-    Nonempty (A.comap (SemidirectProduct.inl : PGL2 F →* PGammaL2 F) ≃* A) :=
-  ⟨((A.comap SemidirectProduct.inl).equivMapOfInjective _ SemidirectProduct.inl_injective).trans
-    (MulEquiv.subgroupCongr (Subgroup.map_comap_eq_self hA))⟩
-
 private theorem lif_isCyclic_of_le_linearCore (hd : IsLinearDecomposition ι L E S)
     {T : Subgroup H} (hT : IsKleinFour T) {K : Subgroup H}
     (hKT : T ≤ Subgroup.normalizer (K : Set H)) (hK : Odd (Nat.card K))
     (hKL₀ : K ≤ linearCore ι) : IsCyclic K := by
   have hF := hd.isOddPrimePower_card
   have hTL : T ≤ L := by
-    obtain ⟨P, hTP⟩ := (CFSG.ABGDGroups.isPGroup_two_of_isKleinFour hT).exists_le_sylow
+    obtain ⟨P, hTP⟩ := (isPGroup_two hT).exists_le_sylow
     exact hTP.trans (hd.sylow_le P)
   have hKL₀' : K.map ι ≤ pGammaL2PSLRange F := Subgroup.map_le_iff_le_comap.mpr hKL₀
   have hTPGL : T.map ι ≤ pGammaL2PGLRange F := by
@@ -140,8 +96,8 @@ private theorem lif_isCyclic_of_le_linearCore (hd : IsLinearDecomposition ι L E
   set T₁ := (T.map ι).comap (SemidirectProduct.inl : PGL2 F →* PGammaL2 F)
   have hKPGL : K.map ι ≤ pGammaL2PGLRange F :=
     hKL₀'.trans CFSG.ABGDGroups.pGammaL2PSLRange_le_pGLRange
-  obtain ⟨eK⟩ := lif_nonempty_comap_inl_mulEquiv hKPGL
-  obtain ⟨eT⟩ := lif_nonempty_comap_inl_mulEquiv hTPGL
+  obtain ⟨eK⟩ := ABGDGroups.nonempty_comap_inl_mulEquiv hKPGL
+  obtain ⟨eT⟩ := ABGDGroups.nonempty_comap_inl_mulEquiv hTPGL
   let eK' : K ≃* K.map ι := K.equivMapOfInjective ι hd.injective
   let eT' : T ≃* T.map ι := T.equivMapOfInjective ι hd.injective
   have hK₁J : K₁ ≤ (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range := by
@@ -443,21 +399,21 @@ private theorem lif_main (hd : IsLinearDecomposition ι L E S) {p : ℕ} [Fact p
     have hQ₀Y : Q₀ ≤ Y := fun y hy => ⟨Subgroup.mem_sup_left hy.1.1, hy.1.2⟩
     have hYN : Y ≤ Subgroup.normalizer (Q₀ : Set H) := by
       intro g hg
-      apply lif_mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       rintro y ⟨⟨hyL, hyx⟩, k, hk⟩
       refine ⟨⟨hL₀n.conj_mem y hyL g, ?_⟩, k, ?_⟩
       · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg.2 hyx) (Subgroup.inv_mem _ hg.2)
       · rw [conj_pow, hk, mul_one, mul_inv_cancel]
     have hQ₀O : Q₀ ≤ pCoreIn p Y := V56.le_pCoreIn hQ₀Y hYN hQ₀p
     have hLDn : (linearCore ι ⊔ D).Normal :=
-      lif_normal_of_commutator_le (hd.commutator_le_linearCore.trans le_sup_left)
+      normal_of_commutator_le (hd.commutator_le_linearCore.trans le_sup_left)
     have hCN : Subgroup.centralizer ({x} : Set H) ≤ Subgroup.normalizer (Y : Set H) := by
       intro g hg
       refine Subgroup.inf_normalizer_le_normalizer_inf ⟨?_, Subgroup.le_normalizer hg⟩
       rw [Subgroup.normalizer_eq_top]
       exact Subgroup.mem_top g
     have hYO : Subgroup.normalizer (Y : Set H) ≤ Subgroup.normalizer (pCoreIn p Y : Set H) :=
-      lif_normalizer_le_normalizer_map (CFSG.pCore p Y)
+      zjc_normalizer_le_normalizer_map (CFSG.pCore p Y)
     have hPEN : P ⊓ E ≤ Subgroup.normalizer (pCoreIn p Y : Set H) :=
       inf_le_right.trans (hEx.trans (hCN.trans hYO))
     have hQp : IsPGroup p (pCoreIn p Y ⊔ P ⊓ E : Subgroup H) :=
@@ -537,7 +493,7 @@ theorem linearImageForm_of_maximal (hσ : σ.IsValid) (hII : σ.ChapterIIFacts)
     rw [hπdef, QuotientGroup.ker_mk']
     apply (Subgroup.disjoint_of_coprime_natCard _).eq_bot
     rw [hTK4.card_four, show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact (Nat.coprime_two_left.mpr (odd_card_oddCore K)).pow_left 2
+    exact (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K)).pow_left 2
   have hTbar : IsKleinFour ((σ.T.subgroupOf K).map π) :=
     CFSG.ABGDGroups.isKleinFour_map_of_inf_ker_eq_bot π hTK4 hTO
   have hTD : (σ.T.subgroupOf K).map π ≤ (σ.D.subgroupOf K).map π :=
@@ -584,7 +540,7 @@ theorem linearImageForm_of_maximal (hσ : σ.IsValid) (hII : σ.ChapterIIFacts)
   have hCbar : (Subgroup.centralizer ((σ.T.subgroupOf K : Subgroup K) : Set K)).map π =
       Subgroup.centralizer (((σ.T.subgroupOf K).map π : Subgroup _) : Set _) :=
     CFSG.Semidihedral.Local.map_centralizer_eq_of_coprime 2 (CFSG.oddCore K)
-      (odd_card_oddCore K).not_two_dvd_nat _ (CFSG.ABGDGroups.isPGroup_two_of_isKleinFour hTK4)
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K).not_two_dvd_nat _ (isPGroup_two hTK4)
   have hCK : (Subgroup.centralizer ((σ.T.subgroupOf K : Subgroup K) : Set K)).map K.subtype =
       σ.C ⊓ K := by
     ext g
@@ -619,8 +575,8 @@ theorem linearImageForm_of_maximal (hσ : σ.IsValid) (hII : σ.ChapterIIFacts)
       (U.subgroupOf K).map π ≤ Q → Q = (U.subgroupOf K).map π := by
     intro Q hQ hDQ hUQ
     have hYodd : Odd (Nat.card (Q.comap π)) := by
-      rw [hπdef, card_comap_mk']
-      exact (odd_card_oddCore K).mul (odd_card_of_isPGroup hσ.p_ne_two hQ)
+      rw [hπdef, HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk]
+      exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K).mul (odd_card_of_isPGroup hσ.p_ne_two hQ)
     have hDY : σ.D.subgroupOf K ≤ Subgroup.normalizer ((Q.comap π : Subgroup K) : Set K) :=
       (Subgroup.map_le_iff_le_comap.mp hDQ).trans (Subgroup.le_normalizer_comap π)
     have hUY : U.subgroupOf K ≤ Q.comap π := Subgroup.map_le_iff_le_comap.mp hUQ

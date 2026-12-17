@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Low
 public import CFSG.RankThree.Chevalley.ExceptionalModelOrderThree
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,12 +16,6 @@ open CFSG.LieType.Chevalley (graphFixedRootGroup even_triality_exact_automorphis
 open scoped commutatorElement
 
 set_option linter.unusedSectionVars false
-
-theorem t6outtrid4_commutator_le_ker {G A : Type*} [Group G] [Group A] (Θ : G →* A)
-    (hA : ∀ a b : A, a * b = b * a) : commutator G ≤ Θ.ker := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm.2 (hA _ _)]
 
 section Core
 
@@ -42,7 +37,7 @@ theorem t6outtrid4_commutator_le_range {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
         odd_triality_exact_automorphism_normal_form hp h2 hf K hK σ hσ
       exact ⟨Θ, hker, hcyc⟩
   rw [← hker]
-  exact t6outtrid4_commutator_le_ker Θ fun a b => hcyc.isMulCommutative.is_comm.comm a b
+  exact CFSG.excres_commutator_le_ker Θ fun a b => hcyc.isMulCommutative.is_comm.comm a b
 
 theorem t6outtrid4_isInnerAut_of_mem_innAutDerived {P : Type} [Group P] {n p f : ℕ}
     (hm : LieModel P .trialityD4 n p f) {τ : MulAut P} (hτ : τ ∈ innAutDerived P) :

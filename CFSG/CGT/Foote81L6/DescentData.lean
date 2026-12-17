@@ -1,21 +1,13 @@
 module
 
 public import CFSG.CGT.Foote81L6.DescentCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.CGT.Foote81L6
 
 open Subgroup DihedralGroup
-
-theorem orderOf_mul_eq_two_of_comm {G : Type*} [Group G] {u v : G} (hu : u * u = 1)
-    (hv : v * v = 1) (huv : u * v = v * u) (hne : u * v ≠ 1) : orderOf (u * v) = 2 := by
-  refine orderOf_eq_prime ?_ hne
-  rw [sq]
-  calc u * v * (u * v) = u * (v * u) * v := by group
-    _ = u * (u * v) * v := by rw [huv]
-    _ = (u * u) * (v * v) := by group
-    _ = 1 := by rw [hu, hv, one_mul]
 
 theorem orderOf_ne_four_of_mul_self_eq_one {G : Type*} [Group G] {g : G} (h : g * g = 1) :
     orderOf g ≠ 4 := by
@@ -84,7 +76,7 @@ theorem exists_lift_involution {xb : G ⧸ D.descM O} (hx : xb ∈ D.A.map ρ) (
         have hya : y = D.a := congrArg Subtype.val this
         have : ρ y = 1 := by
           rw [hya, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-          exact mem_sup_right (mem_zpowers _)
+          exact Subgroup.mem_sup_right (mem_zpowers _)
         rw [this, orderOf_one] at hx2
         omega
     · have hrr : (r i : DihedralGroup (2 ^ (k + 2))) * r i = zc (k + 2) := by
@@ -94,7 +86,7 @@ theorem exists_lift_involution {xb : G ⧸ D.descM O} (hx : xb ∈ D.A.map ρ) (
       apply hxa
       have hρa : ρ D.a = 1 := by
         rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-        exact mem_sup_right (mem_zpowers _)
+        exact Subgroup.mem_sup_right (mem_zpowers _)
       rcases r_mul_self_eq_zc_iff.1 hrr with h2 | h2
       · have : (⟨y, hy⟩ : ↥D.A) = D.eA.symm (r ((2 ^ k : ℕ) : ZMod (2 ^ (k + 2)))) := by
           rw [MulEquiv.eq_symm_apply, h, h2]

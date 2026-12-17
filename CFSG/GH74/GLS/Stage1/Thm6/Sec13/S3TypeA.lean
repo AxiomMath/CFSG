@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Y
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Orbit
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Models5
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.ExtB
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 

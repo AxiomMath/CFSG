@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P20i
 public import CFSG.Quasithin.Background.C2Coprime
 public import CFSG.GroupTheory.ComponentCovering
 public import CFSG.RankThree.PartOne.S12.Equivariance
+import CFSG.Shared.Open.Defs_8
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIVa
 public import CFSG.Dihedral.Glauberman.DicksonMaxCases
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -104,7 +105,7 @@ theorem sup_eq_top_psl2_25 {Y : Type} [Group Y] [Finite Y] (hY : IsPSL 2 5 2 Y)
     have : Group.IsSolvable ↥B₁ :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion le_sup_left)
         (Subgroup.inclusion_injective (le_sup_left : B₁ ≤ B₁ ⊔ B₂))
-    exact Dickson.not_isSolvable_alt_five
+    exact not_isSolvable_alternatingGroup_five
       (Group.isSolvable_of_isSolvable_injective (f := a₁.symm.toMonoidHom) a₁.symm.injective)
   · exact eq_top_of_map_eq_top e htop
   · exfalso

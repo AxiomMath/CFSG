@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthEightBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -184,7 +185,7 @@ theorem not_isPlusType_fixedSpace_of_two (hK : Nat.card K = 8) (hx : OddOrderIso
 theorem three_dvd_natCard_orthogonalGroup_fixed (hK : Nat.card K = 8)
     (hx : OddOrderIsometry Q 3 x) (h4 : 4 ≤ finrank K (fixedSpace x)) :
     3 ∣ Nat.card (TauCeti.QuadraticMap.orthogonalGroup (Q.comp (fixedSpace x).subtype)) := by
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   obtain ⟨a, ha⟩ := hx.even_finrank_fixed
   have hW : finrank K (fixedSpace x) = 2 * (a - 1 + 1) := by omega
   exact three_dvd_natCard_orthogonalGroup hK hx.polarBilin_fixed_nondegenerate hW
@@ -220,7 +221,7 @@ theorem fixes_fixedSpace_two_of_mem_orthDerived (hK : Nat.card K = 8)
     (hpar : IsPlusType Q ↔ Even (finrank K V / 2)) (h2 : finrank K (fixedSpace x) = 2)
     {g : V ≃ₗ[K] V} (hgM : g ∈ isometryCentralizer Q x) (hgΩ : g ∈ orthDerived Q) {k : ℕ}
     (hk : Nat.Coprime 3 k) (hgk : g ^ k = 1) : ∀ w ∈ fixedSpace x, g w = w := by
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   obtain ⟨Rep, hRep⟩ := hx.exists_orbitRepresentatives
   have hQW := hx.polarBilin_fixed_nondegenerate
   have hcard := natCard_orthogonalGroup_two_minus hK hQW h2
@@ -239,7 +240,7 @@ theorem fixes_fixedSpace_two_of_commute (hK : Nat.card K = 8) (hx : OddOrderIsom
     (hgk : g ^ k = 1)
     (hcomm : ∀ U ∈ supportedBlock Q x (X - 1), U ^ 3 = 1 → g * U = U * g) :
     ∀ w ∈ fixedSpace x, g w = w := by
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   have hQW := hx.polarBilin_fixed_nondegenerate
   have hcard := natCard_orthogonalGroup_two_minus hK hQW h2
     (not_isPlusType_fixedSpace_of_two hK hx hpar h2)
@@ -270,7 +271,7 @@ theorem fixes_fixedSpace_of_commute_derived (hK : Nat.card K = 8) (hx : OddOrder
     (hg : g ∈ isometryCentralizer Q x)
     (hcomm : ∀ f ∈ supportedFixedDerived Q x, g * f = f * g) :
     ∀ w ∈ fixedSpace x, g w = w := by
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   refine F106.OddRadOrth.fixes_of_commute_listed hx hQ h3 ?_ hg fun f hf v => ?_
   · rintro (⟨-, h⟩ | ⟨-, h | h⟩) <;> omega
   · exact congrArg (fun e : V ≃ₗ[K] V => e v) (hcomm f hf)

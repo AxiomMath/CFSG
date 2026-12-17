@@ -66,53 +66,6 @@ private theorem w1369_commSub_sup_left (A B : Subgroup W) (X : Subgroup (MulAut 
   exact h
 
 omit [Finite W] in
-private theorem w1369_commSub_fixV_self (L : Subgroup (MulAut W)) :
-    commSub (fixV L) L = ⊥ :=
-  commSub_eq_bot_iff.mpr le_rfl
-
-omit [Finite W] in
-private theorem w1369_stableUnder_fixV (L : Subgroup (MulAut W)) : StableUnder L (fixV L) :=
-  fun l hl v hv => by rw [mem_fixV.mp hv l hl]; exact hv
-
-omit [Finite W] in
-private theorem w1369_stableUnder_sup {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊔ B) := by
-  intro x hx u hu
-  rw [Subgroup.sup_eq_closure] at hu ⊢
-  refine Subgroup.closure_induction (p := fun u _ => x u ∈ Subgroup.closure (A ∪ B : Set W))
-    ?_ ?_ ?_ ?_ hu
-  · rintro u (huA | huB)
-    · exact Subgroup.subset_closure (Or.inl (hA x hx u huA))
-    · exact Subgroup.subset_closure (Or.inr (hB x hx u huB))
-  · rw [map_one]; exact Subgroup.one_mem _
-  · intro a b _ _ ha hb; rw [map_mul]; exact Subgroup.mul_mem _ ha hb
-  · intro a _ ha; rw [map_inv]; exact Subgroup.inv_mem _ ha
-
-omit [Finite W] in
-private theorem w1369_stableUnder_inf {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊓ B) :=
-  fun x hx u hu => Subgroup.mem_inf.mpr ⟨hA x hx u hu.1, hB x hx u hu.2⟩
-
-omit [Finite W] in
-private theorem w1369_stableUnder_Wd (L : Subgroup (MulAut W)) : StableUnder L (Wd L) := by
-  intro l hl c hc
-  change c ∈ commSub (⊤ : Subgroup W) L at hc
-  change l c ∈ commSub (⊤ : Subgroup W) L
-  refine Subgroup.closure_induction (p := fun c _ => l c ∈ commSub ⊤ L) ?_ ?_ ?_ ?_ hc
-  · rintro _ ⟨y, hy, u, -, rfl⟩
-    refine Subgroup.subset_closure
-      ⟨l * y * l⁻¹, L.mul_mem (L.mul_mem hl hy) (L.inv_mem hl), l u, trivial, ?_⟩
-    show (l * y * l⁻¹) (l u) * (l u)⁻¹ = l (y u * u⁻¹)
-    simp only [MulAut.mul_apply, MulAut.inv_apply_self, map_mul, map_inv]
-  · rw [map_one]; exact Subgroup.one_mem _
-  · intro a b _ _ ha hb; rw [map_mul]; exact (commSub ⊤ L).mul_mem ha hb
-  · intro a _ ha; rw [map_inv]; exact (commSub ⊤ L).inv_mem ha
-
-omit [Finite W] in
-private theorem w1369_stableUnder_Cd (L : Subgroup (MulAut W)) : StableUnder L (Cd L) :=
-  w1369_stableUnder_inf (w1369_stableUnder_Wd L) (w1369_stableUnder_fixV L)
-
-omit [Finite W] in
 private theorem w1369_Wd_map_of_normalizer {L : Subgroup (MulAut W)} {t : MulAut W}
     (ht : t ∈ Subgroup.normalizer (L : Set (MulAut W))) :
     (Wd L).map t.toMonoidHom = Wd L := by
@@ -124,35 +77,12 @@ private theorem w1369_Wd_map_of_normalizer {L : Subgroup (MulAut W)} {t : MulAut
   exact h3.symm
 
 omit [Finite W] in
-private theorem w1369_map_fixV_of_normalizer {L : Subgroup (MulAut W)} {t : MulAut W}
-    (ht : t ∈ Subgroup.normalizer (L : Set (MulAut W))) :
-    (fixV L).map t.toMonoidHom = fixV L := by
-  apply le_antisymm
-  · rintro v ⟨w, hw, rfl⟩
-    simp only [mem_fixV] at hw ⊢
-    intro l hl
-    have hmem : t⁻¹ * l * t ∈ L := (Subgroup.mem_normalizer_iff''.mp ht l).mp hl
-    have h1 : (t⁻¹ * l * t) w = w := hw _ hmem
-    calc l (t w) = t ((t⁻¹ * l * t) w) := by
-          simp only [MulAut.mul_apply, MulAut.apply_inv_self]
-      _ = t w := by rw [h1]
-  · intro v hv
-    refine Subgroup.mem_map.mpr ⟨t⁻¹ v, ?_, by simp⟩
-    simp only [mem_fixV] at hv ⊢
-    intro l hl
-    have hmem : t * l * t⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp ht l).mp hl
-    have h1 : (t * l * t⁻¹) v = v := hv _ hmem
-    calc l (t⁻¹ v) = t⁻¹ ((t * l * t⁻¹) v) := by
-          simp only [MulAut.mul_apply, MulAut.inv_apply_self]
-      _ = t⁻¹ v := by rw [h1]
-
-omit [Finite W] in
 private theorem w1369_Cd_map_of_normalizer {L : Subgroup (MulAut W)} {t : MulAut W}
     (ht : t ∈ Subgroup.normalizer (L : Set (MulAut W))) :
     (Cd L).map t.toMonoidHom = Cd L := by
   rw [show Cd L = Wd L ⊓ fixV L from rfl,
     Subgroup.map_inf (Wd L) (fixV L) t.toMonoidHom t.injective,
-    w1369_Wd_map_of_normalizer ht, w1369_map_fixV_of_normalizer ht]
+    w1369_Wd_map_of_normalizer ht, Quasithin.d321d_map_fixV ht]
 
 private theorem w1369_Wd_eq_iSup_irrSet (hw2 : ∀ w : W, w ^ 2 = 1)
     {Y : Subgroup (MulAut W)} {t : MulAut W} {L : Subgroup (MulAut W)} (c : Ctx136 Y t L) :
@@ -215,7 +145,7 @@ private theorem w1369_Wd_eq_iSup_irrSet (hw2 : ∀ w : W, w ^ 2 = 1)
     _ = commSub ((⨆ I ∈ irrSet L, I) ⊔ fixV L) L := by rw [hspan]
     _ = commSub (⨆ I ∈ irrSet L, I) L ⊔ commSub (fixV L) L :=
           w1369_commSub_sup_left _ _ _
-    _ = commSub (⨆ I ∈ irrSet L, I) L := by rw [w1369_commSub_fixV_self, sup_bot_eq]
+    _ = commSub (⨆ I ∈ irrSet L, I) L := by rw [w1369_commSub_fixV_bot, sup_bot_eq]
     _ = ⨆ I ∈ irrSet L, I := by
       refine le_antisymm (commSub_le_of_invariant (w1369_stableUnder_biSup_irrSet L)) ?_
       refine iSup₂_le fun I hI => ?_
@@ -231,7 +161,7 @@ private theorem w1369_irr_to_sect (L : Subgroup (MulAut W)) {I : Subgroup W}
     calc I = commSub I L := hI.1.symm
       _ ≤ commSub (⊤ : Subgroup W) L := commSub_mono le_top le_rfl
   have hstableI : StableUnder L I := hI.2.2.1
-  have hstableC : StableUnder L (Cd L) := w1369_stableUnder_Cd L
+  have hstableC : StableUnder L (Cd L) := w1369_cd_stable L
   have hstableIC : StableUnder L (I ⊔ Cd L) := w1369_stableUnder_sup hstableI hstableC
   have hinf : I ⊓ Cd L = I ⊓ fixV L := by
     rw [show Cd L = Wd L ⊓ fixV L from rfl, ← inf_assoc, inf_eq_left.mpr hIW]
@@ -404,16 +334,6 @@ theorem irr_section_stable (_hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W
       StableUnder (Subgroup.zpowers t) (J i) ∧ 1 ≤ tcost t L (J i)) ∧
     (∀ i, J i ⊓ (Cd L ⊔ ⨆ (j : Fin r) (_ : j ≠ i), J j) ≤ Cd L) ∧
     (Cd L ⊔ ⨆ i, J i) = Wd L ∧ (∑ i, tcost t L (J i)) ≤ 3
-
-omit [Finite W] in
-private theorem w1369_component_ne_bot {Y : Subgroup (MulAut W)} {L : Subgroup (MulAut W)}
-    (hL : IsComponentOf L Y) : L ≠ ⊥ := by
-  rw [← Subgroup.nontrivial_iff_ne_bot]
-  have := hL.2.2.2
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (↥L ⧸ Subgroup.center ↥L)
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (congrArg QuotientGroup.mk h)⟩
 
 theorem fix_decomp (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulAut W}
     {L : Subgroup (MulAut W)} (c : Ctx136 Y t L)

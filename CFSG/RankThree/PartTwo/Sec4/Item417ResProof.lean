@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem412
 import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 import CFSG.RankThree.PartTwo.Sec11.Item119Used
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -75,13 +76,13 @@ theorem card_eq_or_field (hG : SectionFourHyp G) {L : Subgroup G} (hLq : IsQuasi
   have hcA : c ∈ A := by
     have : c ∈ A ⊓ Subgroup.centralizer (L : Set G) := hAc ▸ Subgroup.mem_zpowers c
     exact this.1
-  have hN : SectionFourHyp N := sectionFourHyp_subgroup hG N
+  have hN : SectionFourHyp N := Census.sectionFourHyp_subgroup hG N
   set L' : Subgroup N := L.subgroupOf N with hL'def
   have hL'n : L'.Normal := Subgroup.normal_in_normalizer
   let eL : L' ≃* L := Subgroup.subgroupOfEquivOfLe hLN
   have hLq' : IsQuasisimple L' := LocalCores.isQuasisimple_of_mulEquiv eL.symm hLq
   have hA' : Maximal (fun B : Subgroup N => CFSG.Assembly.IsElemAbelian 3 B) (A.subgroupOf N) :=
-    Sec11.maximal_subgroupOf_of_le (fun B hB hAB => hA.eq_of_ge hB hAB) hA.prop hAL
+    Sec13.RonanStep131b.maximal_subgroupOf_of_le (fun B hB hAB => hA.eq_of_ge hB hAB) hA.prop hAL
   have hcardA : Nat.card (A.subgroupOf N) = Nat.card A :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv
   have h27' : 27 ≤ Nat.card (A.subgroupOf N) := hcardA ▸ h27
@@ -107,7 +108,7 @@ theorem card_eq_or_field (hG : SectionFourHyp G) {L : Subgroup G} (hLq : IsQuasi
     · exact Or.inr (hfield σ hσ hσf)
     · exact Or.inr (hfield σ hσ hσf)
   · have hiso' : ∃ (p e : ℕ) (_ : Fact p.Prime), 1 ≤ e ∧ IsoLThreePi L' p e :=
-      ⟨p, e, hp, he, isoLThreePi_congr eL hiso⟩
+      ⟨p, e, hp, he, Sec14.isoLThreePi_of_mulEquiv148 eL hiso⟩
     rcases rank3II_4_12 N hN L' hL'n hiso' hLq' (A.subgroupOf N) hA' h27' _ hc3' hAc' with
       ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, σ, hσ, hσf, -⟩
     · exact Or.inl (hcardA ▸ h)
@@ -133,7 +134,7 @@ theorem item4_17SL3Pi_of (hGA : CFSG.ComponentClassification.TBLit.GriessMultipl
   have hL' : IsSLThreePiAt ↥L (p ^ e) ∨ IsoLThreePi ↥L p e := by
     rcases h with h | h
     · exact Or.inl (isSLThreePiAt_congr eθ.symm h)
-    · exact Or.inr (isoLThreePi_congr eθ.symm h)
+    · exact Or.inr (Sec14.isoLThreePi_of_mulEquiv148 eθ.symm h)
   have hq' := hq
   obtain ⟨hAmax, hcard, hAc, hc3, hE, hEA, -⟩ := hq'
   have h27 : 27 ≤ Nat.card A := hE.2 ▸ Subgroup.card_le_of_le hEA

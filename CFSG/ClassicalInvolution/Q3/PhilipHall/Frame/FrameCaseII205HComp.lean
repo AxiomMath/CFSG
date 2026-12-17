@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NMClass
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,15 +13,6 @@ open CFSG.ClassicalInvolution.Q3
 open scoped commutatorElement
 
 section Generic
-
-theorem center_eq_bot_of_nonabelian' {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center Q := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 theorem component_nontrivial {H : Type} [Group H] [Finite H] {L : Subgroup H}
     (hL : CFSG.IsComponent L) : Nontrivial L := by
@@ -145,7 +137,7 @@ theorem autOddFree_of_surj_simple {L Q : Type} [Group L] [Finite L] [Group Q] [F
       intro q
       obtain ⟨y, rfl⟩ := hψ q
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz y]
-    have hc : Subgroup.center Q = ⊥ := center_eq_bot_of_nonabelian' hnab
+    have hc : Subgroup.center Q = ⊥ := center_eq_bot_of_nonabelian hnab
     rw [hc, Subgroup.mem_bot] at hzQ
     exact hzQ
   have hkereq : ψ.ker = Subgroup.center L := le_antisymm hker_le hcen

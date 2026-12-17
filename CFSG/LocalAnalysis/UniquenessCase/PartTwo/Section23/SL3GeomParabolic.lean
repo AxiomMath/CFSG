@@ -121,8 +121,8 @@ private theorem Ztil_eq_imgTil_Z {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D
     (hnat : CFSG.Quasithin.BinaryNaturalSL (c.H hV) ⊤ ⊥ 3 (CFSG.Open.pRank 2 D.Z)) :
     c.Ztil hV = imgTil (⊥ : Subgroup G) c.V hV D.Z := by
   have himgcard : Nat.card (imgTil (⊥ : Subgroup G) c.V hV D.Z) = Nat.card D.Z := by
-    rw [imgTil, Subgroup.card_map_of_injective (mkTil_injective_bot c.V hV)]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (uc22p22v_le_conjClosure c.N D.Z)).toEquiv
+    rw [imgTil, Subgroup.card_map_of_injective (PartTwo.c23a_bridgep_mkTil_bot_injective c.V hV)]
+    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (InS3.Campbell340.le_conjClosure_self c.N D.Z)).toEquiv
   exact (Subgroup.eq_of_le_of_card_ge (imgTil_Z_le_Ztil c hV hm hSLH hnat) (by
     rw [c.card_Ztil hV, himgcard])).symm
 
@@ -299,7 +299,7 @@ theorem imgTil_W_le_line {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
     obtain ⟨g, hgX, rfl⟩ := hK
     rintro _ ⟨z, hzZ, rfl⟩
     have hgL : (g : G) ∈ c.L := c.hX.1.2.1 hgX
-    have hzV : z ∈ c.V := uc22p22v_le_conjClosure c.N D.Z hzZ
+    have hzV : z ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z hzZ
     refine (mem_preTil (⊥ : Subgroup G) c.V hV _).2
       ⟨actStab (⊥ : Subgroup G) c.V hV ⟨(g : G), c.L_le_stabTil hgL⟩
         (CFSG.Quasithin.IntMod.mk hV ⟨z, hzV⟩), ?_, ?_⟩
@@ -347,7 +347,7 @@ theorem mem_conjSubgroup_of_phiL_smul {D : Data G} {Ch : Choice2011 G}
     w ∈ CFSG.Quasithin.conjSubgroup D.Z x⁻¹ := by
   have hval : actStab (⊥ : Subgroup G) c.V hV ⟨(x : G), c.L_le_stabTil x.2⟩ v =
       CFSG.Quasithin.IntMod.mk hV ⟨w, hwV⟩ :=
-    mkTil_injective_bot c.V hV (by
+    PartTwo.c23a_bridgep_mkTil_bot_injective c.V hV (by
       rw [← Ctx23L.phiL_apply_mkTil c hV x v]
       exact h)
   have hw_eq : w = (x : G) * v.val * (x : G)⁻¹ := by
@@ -492,7 +492,7 @@ private theorem commutator_mem_Z_of_mem_line {D : Data G} {Ch : Choice2011 G}
   rw [hZ, mem_imgTil] at hq
   obtain ⟨x, hxZ, hxeq⟩ := hq
   have hx : x = CFSG.Quasithin.IntMod.mk hV ⟨⁅w, (t : G)⁆, hcommV⟩ :=
-    mkTil_injective_bot c.V hV hxeq
+    PartTwo.c23a_bridgep_mkTil_bot_injective c.V hV hxeq
   rw [hx] at hxZ
   exact hxZ
 

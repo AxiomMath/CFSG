@@ -59,7 +59,7 @@ theorem exists_fixed_elemAbelian_of_cover [Finite Cov] [Finite L]
     rw [h2, inv_mul_cancel]
   have hkey' : ∀ y, ψ' (β' (ψ'⁻¹ y)) = τ y := fun y => congrArg (fun f : Cov →* Cov => f y) hkey
   refine ⟨(E.map ψ'⁻¹.toMonoidHom).map Φ.toMonoidHom, ?_,
-    isElemAbelian_map_of_injective _ (isElemAbelian_map_of_injective _ hEab), ?_⟩
+    SignalizerFunctorTheorem.Quadratic.lift_elem_map _ (SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hEab), ?_⟩
   · rintro _ ⟨_, ⟨e, he, rfl⟩, rfl⟩
     show β (Φ (ψ'⁻¹ e)) = Φ (ψ'⁻¹ e)
     have h1 : β' (ψ'⁻¹ e) = ψ'⁻¹ e := by

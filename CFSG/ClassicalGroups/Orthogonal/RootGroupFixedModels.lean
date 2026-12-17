@@ -35,3 +35,47 @@ theorem isMinus_quadMinus {m : ℕ} (hm : 1 ≤ m) {b c : K}
     omega
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public lemma bmsdm_minus_two_no_singular_pair
+    (f : ℕ) (β γ : GaloisField 2 f)
+    (hirr : ∀ s : GaloisField 2 f, s ^ 2 + β * s + γ ≠ 0)
+    (x y : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → GaloisField 2 f)
+    (hx : (Spin.quadMinus 2 (GaloisField 2 f) β γ) x = 0)
+    (hy : (Spin.quadMinus 2 (GaloisField 2 f) β γ) y = 0)
+    (hpol : QuadraticMap.polar (Spin.quadMinus 2 (GaloisField 2 f) β γ) x y = 0) :
+    ¬ LinearIndependent (GaloisField 2 f) ![x, y] := by
+  intro hLI
+  set T : Submodule (GaloisField 2 f)
+      (Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → GaloisField 2 f) :=
+    Submodule.span (GaloisField 2 f) ({x, y} : Set _) with hTdef
+  have hrange : Set.range ![x, y] = ({x, y} : Set _) := by
+    ext z
+    constructor
+    · rintro ⟨i, rfl⟩
+      fin_cases i <;> simp
+    · intro hz
+      rcases hz with rfl | rfl
+      · exact ⟨0, by simp⟩
+      · exact ⟨1, by simp⟩
+  have hfinT : Module.finrank (GaloisField 2 f) T = 2 := by
+    rw [hTdef, ← hrange, finrank_span_eq_card hLI]
+    simp
+  have hsing : ∀ w ∈ T, (Spin.quadMinus 2 (GaloisField 2 f) β γ) w = 0 := by
+    intro w hw
+    rw [hTdef, Submodule.mem_span_pair] at hw
+    obtain ⟨a, b, rfl⟩ := hw
+    rw [QuadraticMap.map_add (Spin.quadMinus 2 (GaloisField 2 f) β γ),
+      QuadraticMap.map_smul, QuadraticMap.map_smul, hx, hy,
+      QuadraticMap.polar_smul_left, QuadraticMap.polar_smul_right, hpol]
+    simp
+  have hminus := CFSG.ClassicalGroups.Orthogonal.isMinus_quadMinus (K := GaloisField 2 f)
+    (m := 2) (b := β) (c := γ) (by norm_num) hirr
+  obtain ⟨u, hu, hune⟩ := hminus.noTS T hfinT
+  exact hune (hsing u hu)
+
+end CFSG.StandardType.ClassicalPosition

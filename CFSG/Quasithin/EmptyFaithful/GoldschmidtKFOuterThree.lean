@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFExpThree
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFComp
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,7 +42,7 @@ theorem KFHyp.exists_mem_X_not_mem_L (h : KFHyp T Mc M V₁ V₂ Yp I L t X τ f
     rwa [h2] at h1
   have hy3' : (⟨y, hyY⟩ : ↥Yp) ^ 3 = 1 := Subtype.ext (by simp [← hy3])
   obtain ⟨g, hg⟩ := CFSG.RankThree.Asc83Table.exists_map_conj_le hcard
-    (isPGroup_zpowers_of_cube hy3')
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hy3')
   have hyX : ((MulAut.conj g) (⟨y, hyY⟩ : ↥Yp) : ↥Yp) ∈ X.subgroupOf Yp :=
     hg ⟨_, Subgroup.mem_zpowers _, rfl⟩
   have hyX' : (g : G) * y * (g : G)⁻¹ ∈ X := hyX

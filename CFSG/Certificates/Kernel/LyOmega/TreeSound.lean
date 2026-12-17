@@ -9,6 +9,9 @@ import CFSG.Certificates.Kernel.LyOmega.TreeCoreMul
 import CFSG.Certificates.Kernel.LyOmega.TreeCoreLeaf
 public import CFSG.Certificates.Kernel.LyOmega.Defs
 public import Mathlib.Data.Nat.Bitwise
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -22,10 +25,6 @@ open CFSG.KC.LyOm CFSG.KC.Ord CFSG.KC.LL CFSG.KC.Loop
 namespace TreePf
 
 open CFSG.KS.LyOm.SB1
-
-private theorem bAnd2 {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
 
 private theorem canonM1_bit {e : ℕ} (he : e < 49728) : canonM1.testBit (3 * e) = true := by
   have h1 : canonM1 = CFSG.KS.Ord.pk 3 49728 (fun _ => 1) := by
@@ -71,7 +70,7 @@ private theorem canon3_sound {x : ℕ} (h : canon3 x = true) : ∀ e < 49728, x 
   · rw [h1] at hb; simp at hb
   · rw [h1] at hb; simp at hb
 
-private theorem canonRange' {KX : ℕ → ℕ} {b₀ c : ℕ} (h : canonRange KX b₀ c = true) :
+public theorem canonRange' {KX : ℕ → ℕ} {b₀ c : ℕ} (h : canonRange KX b₀ c = true) :
     ∀ b, b₀ ≤ b → b < b₀ + c → ∀ e < 49728, KX b / 2 ^ (3 * e) % 8 < 5 := by
   intro b hb1 hb2
   unfold canonRange at h
@@ -80,7 +79,7 @@ private theorem canonRange' {KX : ℕ → ℕ} {b₀ c : ℕ} (h : canonRange KX
   rw [e] at this
   exact canon3_sound this
 
-private theorem treeRange' {C : Consts} {KX PT : ℕ → ℕ} {G0 G1 n b₀ c : ℕ}
+public theorem treeRange' {C : Consts} {KX PT : ℕ → ℕ} {G0 G1 n b₀ c : ℕ}
     (h : treeRange C KX PT G0 G1 n b₀ c = true) :
     ∀ b, b₀ ≤ b → b < b₀ + c → treeLeaf C KX PT G0 G1 n b = true := by
   intro b hb1 hb2
@@ -89,18 +88,18 @@ private theorem treeRange' {C : Consts} {KX PT : ℕ → ℕ} {G0 G1 n b₀ c : 
   have e : Nat.add b₀ (b - b₀) = b := by change b₀ + (b - b₀) = b; omega
   rwa [e] at this
 
-private theorem sortChunk' {KX SG : ℕ → ℕ} {n k₀ c : ℕ} (h : sortChunk KX SG n k₀ c = true) :
+public theorem sortChunk' {KX SG : ℕ → ℕ} {n k₀ c : ℕ} (h : sortChunk KX SG n k₀ c = true) :
     ∀ k, k₀ ≤ k → k < k₀ + c → getRec SG 20 k < n ∧ getRec SG 20 (k + 1) < n ∧
       getRec KX 2331 (getRec SG 20 k) < getRec KX 2331 (getRec SG 20 (k + 1)) := by
   intro k hk1 hk2
   have hm : c ≤ 64 * (Nat.add (Nat.shiftRight c (nat_lit 6)) 1) := by
     change c ≤ 64 * (Nat.shiftRight c 6 + 1)
-    rw [shr6]; omega
+    rw [shiftRight_one_eq_six]; omega
   have key := allBelow_spec h hm (k - k₀) (by omega)
   have e : Nat.add k₀ (k - k₀) = k := by change k₀ + (k - k₀) = k; omega
   dsimp only at key
   rw [e] at key
-  simp only [letB_eq, bAnd_eq, Bool.and_eq_true, blt_iff, Nat.succ_eq_add_one] at key
+  simp only [SporSch.HNXP.letB_eq', KC.C690.gcBA, Bool.and_eq_true, blt_eq_true, Nat.succ_eq_add_one] at key
   exact ⟨key.1, key.2.1, key.2.2⟩
 
 
@@ -113,14 +112,14 @@ private theorem consts3 {C : Consts} (hC : constsOK C = true) :
       (∀ q < 7, ∀ l < 7, C.MASK7 / 2 ^ (12 * (111 * q + l)) % 2 ^ 12 = 2 ^ 12 - 1) ∧
       (∀ q < 7, ∀ l < 7, C.ONE7 / 2 ^ (12 * (111 * q + l)) % 2 ^ 12 = if q = l then 1 else 0) := by
   unfold CFSG.KC.LyOm.constsOK at hC
-  obtain ⟨-, hC⟩ := bAnd2 hC
-  obtain ⟨-, hC⟩ := bAnd2 hC
-  obtain ⟨-, hC⟩ := bAnd2 hC
-  obtain ⟨-, hC⟩ := bAnd2 hC
-  obtain ⟨-, hC⟩ := bAnd2 hC
-  obtain ⟨-, hC⟩ := bAnd2 hC
-  obtain ⟨hONE, hC⟩ := bAnd2 hC
-  obtain ⟨hMASK, hMS⟩ := bAnd2 hC
+  obtain ⟨-, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨-, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨-, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨-, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨-, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨-, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨hONE, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨hMASK, hMS⟩ := SporSch.Pf.band_t hC
   refine ⟨hMS, ?_, ?_⟩
   · rw [Nat.eq_of_beq_eq_true hMASK]
     decide +kernel
@@ -199,7 +198,7 @@ private theorem rec_of_getRec (PT : ℕ → ℕ) (b r : ℕ) (hr : r < 64) :
     getRec PT 21 (64 * b + r) = recL PT b r := by
   rw [getRec_eq]
   unfold recL
-  rw [fldW_eq]
+  rw [SporSch.HNXP.fldW_eq]
   have e1 : (64 * b + r) / 64 = b := by omega
   have e2 : (64 * b + r) % 64 = r := by omega
   rw [e1, e2, Nat.mul_comm r]
@@ -207,12 +206,12 @@ private theorem rec_of_getRec (PT : ℕ → ℕ) (b r : ℕ) (hr : r < 64) :
 
 private theorem recL_lt (PT : ℕ → ℕ) (b r : ℕ) : recL PT b r < 2 ^ 21 := by
   unfold recL
-  rw [fldW_eq]
+  rw [SporSch.HNXP.fldW_eq]
   exact Nat.mod_lt _ (Nat.two_pow_pos _)
 
 private theorem par_eq (PT : ℕ → ℕ) (b r : ℕ) (hr : r < 64) :
     fldW (getRec PT 21 (64 * b + r)) 0 20 = parL PT b r := by
-  rw [rec_of_getRec PT b r hr, fldW_eq]
+  rw [rec_of_getRec PT b r hr, SporSch.HNXP.fldW_eq]
   unfold parL
   change _ = recL PT b r &&& (2 ^ 20 - 1)
   rw [Nat.and_two_pow_sub_one_eq_mod]
@@ -220,7 +219,7 @@ private theorem par_eq (PT : ℕ → ℕ) (b r : ℕ) (hr : r < 64) :
 
 private theorem lab_eq (PT : ℕ → ℕ) (b r : ℕ) (hr : r < 64) :
     fldW (getRec PT 21 (64 * b + r)) 20 1 = labL PT b r := by
-  rw [rec_of_getRec PT b r hr, fldW_eq]
+  rw [rec_of_getRec PT b r hr, SporSch.HNXP.fldW_eq]
   unfold labL
   change _ = recL PT b r >>> 20
   rw [Nat.shiftRight_eq_div_pow]
@@ -344,7 +343,7 @@ private theorem label_case {C : Consts} (hC : constsOK C = true) {KX PT : ℕ �
   push_cast
   ring
 
-private theorem treeLeaf' {C : Consts} (hC : constsOK C = true) {KX PT : ℕ → ℕ} {G0 G1 n b r : ℕ}
+public theorem treeLeaf' {C : Consts} (hC : constsOK C = true) {KX PT : ℕ → ℕ} {G0 G1 n b r : ℕ}
     (hG0 : LCanon 12 111 111 G0) (hG1 : LCanon 12 111 111 G1)
     (hK : ∀ j < n, ∀ e < 777, getRec KX 2331 j / 2 ^ (3 * e) % 8 < 5) (hKb : KX b < 2 ^ 196608)
     (h : treeLeaf C KX PT G0 G1 n b = true) (hr : r < 64) (hi0 : 0 < 64 * b + r)
@@ -356,19 +355,19 @@ private theorem treeLeaf' {C : Consts} (hC : constsOK C = true) {KX PT : ℕ →
           bigM (if fldW (getRec PT 21 (64 * b + r)) 20 1 = 0 then G0 else G1) =
           M * keyM (getRec KX 2331 (64 * b + r)) := by
   unfold treeLeaf at h
-  simp only [letB_eq] at h
+  simp only [SporSch.HNXP.letB_eq'] at h
   have hch : ∀ r' < 64, 0 < 64 * b + r' → 64 * b + r' < n → isChild n (64 * b + r') = true := by
     intro r' _ h1 h2
     unfold isChild
-    rw [blt_iff.2 h1, blt_iff.2 h2]
+    rw [blt_eq_true.2 h1, blt_eq_true.2 h2]
   have hw := leafCmp_walk h
   have hpar : ∀ r' < 64, isChild n (64 * b + r') = true → parL PT b r' < n := by
     intro r' hr' hc
     have := (hw r' hr' hc).1
     have : 64 * b + r' < n := by
       unfold isChild at hc
-      obtain ⟨-, h2⟩ := bAnd2 hc
-      exact blt_iff.1 h2
+      obtain ⟨-, h2⟩ := SporSch.Pf.band_t hc
+      exact blt_eq_true.1 h2
     omega
   obtain ⟨hp, hmask, h0, h1⟩ := hw r hr (hch r hr hi0 hin)
   rw [par_eq PT b r hr, lab_eq PT b r hr]
@@ -408,33 +407,6 @@ private theorem treeLeaf' {C : Consts} (hC : constsOK C = true) {KX PT : ℕ →
 end Leaf
 
 end TreePf
-
-theorem canonRange_sound {KX : ℕ → ℕ} {b₀ c : ℕ} (h : canonRange KX b₀ c = true) :
-    ∀ b, b₀ ≤ b → b < b₀ + c → ∀ e < 49728, KX b / 2 ^ (3 * e) % 8 < 5 :=
-  TreePf.canonRange' h
-
-theorem treeLeaf_sound {C : Consts} (hC : constsOK C = true) {KX PT : ℕ → ℕ} {G0 G1 n b r : ℕ}
-    (hG0 : LCanon 12 111 111 G0) (hG1 : LCanon 12 111 111 G1)
-    (hK : ∀ j < n, ∀ e < 777, getRec KX 2331 j / 2 ^ (3 * e) % 8 < 5) (hKb : KX b < 2 ^ 196608)
-    (h : treeLeaf C KX PT G0 G1 n b = true) (hr : r < 64) (hi0 : 0 < 64 * b + r)
-    (hin : 64 * b + r < n) :
-    fldW (getRec PT 21 (64 * b + r)) 0 20 < 64 * b + r ∧
-      firstCols (keyM (getRec KX 2331 (64 * b + r))) = 1 ∧
-      ∃ M : Matrix (Fin 7) (Fin 7) (ZMod 5),
-        keyM (getRec KX 2331 (fldW (getRec PT 21 (64 * b + r)) 0 20)) *
-          bigM (if fldW (getRec PT 21 (64 * b + r)) 20 1 = 0 then G0 else G1) =
-          M * keyM (getRec KX 2331 (64 * b + r)) :=
-  TreePf.treeLeaf' hC hG0 hG1 hK hKb h hr hi0 hin
-
-theorem treeRange_sound {C : Consts} {KX PT : ℕ → ℕ} {G0 G1 n b₀ c : ℕ}
-    (h : treeRange C KX PT G0 G1 n b₀ c = true) :
-    ∀ b, b₀ ≤ b → b < b₀ + c → treeLeaf C KX PT G0 G1 n b = true :=
-  TreePf.treeRange' h
-
-theorem sortChunk_sound {KX SG : ℕ → ℕ} {n k₀ c : ℕ} (h : sortChunk KX SG n k₀ c = true) :
-    ∀ k, k₀ ≤ k → k < k₀ + c → getRec SG 20 k < n ∧ getRec SG 20 (k + 1) < n ∧
-      getRec KX 2331 (getRec SG 20 k) < getRec KX 2331 (getRec SG 20 (k + 1)) :=
-  TreePf.sortChunk' h
 
 end CFSG.KS.LyOm
 

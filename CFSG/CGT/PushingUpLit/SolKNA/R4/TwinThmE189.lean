@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmE189Red
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmE189Sec
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -31,7 +33,7 @@ theorem MinCex.e189_false_of_swap (hr : 4 ≤ r) (hNo : NoQ16E4) (c : MinCex r �
   have hK : K ∈ Ω := c.stand.mem
   have hAΩ : ∀ L ∈ Ω, AEmpty Ω L :=
     aEmpty_forall_of_transitive hΩ.conjInvariant (e18_3 G Ω K S R W H c) c.stand.aEmpty
-  have hHn : Nat.card H < Nat.card G := natCard_lt_of_ne_top c.proper
+  have hHn : Nat.card H < Nat.card G := card_lt_of_ne_top c.proper
   have hlt : Nat.card Y < Nat.card G := lt_of_le_of_lt (Subgroup.card_le_of_le hYH) hHn
   have hT : Thm1RTwinInO2 r (Nat.card G) := thm1RTwinInO2_of_below hr hNo c.stand.ih.twin
   have hconjY : ∀ y : Y, conjSub (y : G) K ≤ Y := fun y => by
@@ -53,13 +55,13 @@ theorem MinCex.e189_false_of_swap (hr : 4 ≤ r) (hNo : NoQ16E4) (c : MinCex r �
     rintro g _ ⟨y, rfl⟩
     exact ⟨g * y, conjSub_mul _ _ _⟩
   have hΦ : HypOmegaGen (restrictFamily Ω Y) := hypOmegaGen_restrict hΩ Y
-  have hΛ : HypOmegaGen Λ := TwinThmEW.hypOmegaGen_of_sub hΦ hΛsub hΛc
+  have hΛ : HypOmegaGen Λ := PhilipHall.Frame.hypOmegaGen_sub hΦ hΛsub hΛc
   have hq := fun L (hL : L ∈ Λ) => quat_restrict c.stand.quat Y L (hΛsub hL)
   have h2 := fun L (hL : L ∈ Λ) => TwinThmE.two_restrict c.stand.two Y L (hΛsub hL)
   have hA : ∀ L ∈ Λ, AEmpty Λ L :=
     TwinThmEW.aEmpty_of_sub hΦ hΛsub fun L hL => by
       obtain ⟨L₀, hL₀, hL₀Y, rfl⟩ := hL
-      exact TwinThmEW.AEmpty.restrict hΩ hL₀Y (hAΩ L₀ hL₀)
+      exact C25J.aEmpty_restrict_gen hΩ hL₀Y (hAΩ L₀ hL₀)
   have hgen : (⨆ L ∈ Λ, L) = ⊤ := by
     have hmapΛ : (⨆ L ∈ Λ, L).map Y.subtype = ⨆ L ∈ Λ, L.map Y.subtype := by
       rw [Subgroup.map_iSup]
@@ -116,7 +118,7 @@ theorem e18_9_of (hr : 4 ≤ r) (hNo : NoQ16E4) (h7 : E18_7 r) : E18_9 r := by
     have := hz.conj h⁻¹
     simpa [ht] using this
   have hzt' : z * t = t * z := hzt
-  have ha2 : (z * t) * (z * t) = 1 := mul_involution_of_commute hz.sq ht2 hzt'
+  have ha2 : (z * t) * (z * t) = 1 := mul_self_of_commute hz.sq ht2 hzt'
   have ha1 : z * t ≠ 1 := by
     intro h1
     apply htz
@@ -126,7 +128,7 @@ theorem e18_9_of (hr : 4 ≤ r) (hNo : NoQ16E4) (h7 : E18_7 r) : E18_9 r := by
     fixesUniqueCoset_of_centralizer_le hzH (h7 G Ω K S R W H c z hz.ne_one hz.sq hzH)
   have htH : t ∈ H := hzH (Subgroup.mem_centralizer_singleton_iff.mpr hzt'.symm)
   by_cases hnorm : conjSub t K = K
-  · rcases TwinThmEW.e189_caseA hΩ hK hJ hz hJt htz hzt' hnorm with ⟨g, hg⟩ | hperp
+  · rcases TwinThmE.e189_caseA hΩ hK hJ hz hJt htz hzt' hnorm with ⟨g, hg⟩ | hperp
     · have e : g * t * g⁻¹ = (g * h⁻¹) * z * (g * h⁻¹)⁻¹ := by rw [ht]; group
       rw [← hg, e]
       exact fixesUniqueCoset_conj hzfix _

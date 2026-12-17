@@ -6,6 +6,10 @@ import CFSG.Goldschmidt.Steps.G3aBorel
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.Walter.Bender1970.S2.PGroup
 public import CFSG.Goldschmidt.StatementsG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -513,32 +517,17 @@ section Image
 variable {A : Subgroup G}
 
 omit [Finite G] in
-theorem subgroupOf_inf' (H K L : Subgroup G) :
-    (H ⊓ K).subgroupOf L = H.subgroupOf L ⊓ K.subgroupOf L := by
-  ext x; simp [Subgroup.mem_subgroupOf]
-
-omit [Finite G] in
-theorem card_subgroupOf_of_le {X L : Subgroup G} (h : X ≤ L) :
-    Nat.card (X.subgroupOf L) = Nat.card X :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
-omit [Finite G] in
 theorem card_img_mul (M : Subgroup G) (hM : M ≤ Subgroup.normalizer (A : Set G)) :
     Nat.card ((M.subgroupOf (Subgroup.normalizer (A : Set G))).map A.normalizerMonoidHom) *
       Nat.card (M ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) = Nat.card M := by
   rw [← Subgroup.relIndex_ker]
   have h := Subgroup.relIndex_mul_card (H := A.normalizerMonoidHom.ker)
     (K := M.subgroupOf (Subgroup.normalizer (A : Set G)))
-  rw [Subgroup.normalizerMonoidHom_ker, ← subgroupOf_inf',
-    card_subgroupOf_of_le hM,
-    card_subgroupOf_of_le (inf_le_right.trans hM), inf_comm] at h
+  rw [Subgroup.normalizerMonoidHom_ker, ← inf_subgroupOf',
+    LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hM,
+    LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_right.trans hM), inf_comm] at h
   rw [Subgroup.normalizerMonoidHom_ker]
   exact h
-
-omit [Finite G] in
-theorem normalizerMonoidHom_apply (x : Subgroup.normalizer (A : Set G)) (a : A) :
-    ((A.normalizerMonoidHom x a : A) : G) = (x : G) * a * (x : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe A x a
 
 end Image
 
@@ -570,7 +559,7 @@ theorem exists_twoSubgroup_sz8
     set c := Nat.card (K ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) with hc
     have hcN : Nat.card N = 56 * c := by
       have := Subgroup.index_mul_card ((K ⊓ Subgroup.centralizer (A : Set G)).subgroupOf N)
-      rw [h56, card_subgroupOf_of_le hCN] at this
+      rw [h56, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hCN] at this
       exact this.symm
     have hc0 : c ≠ 0 := Nat.card_pos.ne'
     have hcardP : Nat.card P = 2 ^ (c.factorization 2 + 3) := by
@@ -580,7 +569,7 @@ theorem exists_twoSubgroup_sz8
         rw [show (56 : ℕ) = 2 ^ 3 * 7 by norm_num, Nat.factorization_mul (by norm_num)
           (by norm_num), Nat.Prime.factorization_pow Nat.prime_two]
         simp [Nat.factorization_eq_zero_of_not_dvd]
-      rw [Finsupp.add_apply, h56f, add_comm]
+      rw [add_apply, h56f, add_comm]
     have hPC : P ⊓ Subgroup.centralizer (A : Set G) ≤ K ⊓ Subgroup.centralizer (A : Set G) :=
       inf_le_inf_right _ (hPN.trans inf_le_left)
     obtain ⟨b, hb⟩ := (hP2.to_le (inf_le_left :
@@ -610,7 +599,7 @@ theorem exists_twoSubgroup_sz8
     obtain ⟨u₁, hu₁, w, hw, rfl⟩ := hu'
     have hpK : p ∈ K := (hPN hp).1
     have hpA : p ∈ NA := (hPN hp).2
-    have hAK2 : IsPGroup 2 (A ⊓ K : Subgroup G) := (isPGroup_of_isElemAbelian hA).to_le inf_le_left
+    have hAK2 : IsPGroup 2 (A ⊓ K : Subgroup G) := (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hA).to_le inf_le_left
     have hPnorm : P ≤ Subgroup.normalizer ((A ⊓ K : Subgroup G) : Set G) := fun x hx =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨(hPN hx).2, Subgroup.le_normalizer (hPN hx).1⟩
     have hT2 := hP2.to_sup_of_normal_right' hAK2 hPnorm
@@ -791,7 +780,7 @@ theorem false_of_sz8Cover_semiregular (h210 : S_G210) (hA : IsElemAbelian 2 A) {
   have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute W B₀ hcommWB).2
   rw [hdec] at hset
   have hφapp : ∀ (x : NA) (u : A), ((φ x u : A) : G) = (x : G) * u * (x : G)⁻¹ :=
-    fun x u => normalizerMonoidHom_apply x u
+    fun x u => normalizerMonoidHom_val x u
   refine false_of_transvection (V := A) (fun u w => hA.1.is_comm.comm u w) hsqV
     (a₀ := ⟨a₀, ha₀W.1⟩) (B₀ := B₀.subgroupOf A) ?_ ?_ ?_ (s := φ ⟨y, hyN⟩) ?_ ?_ ?_ ?_
     (Y := ((K ⊓ NA).subgroupOf NA).map φ) ?_ ?_ (Q := (P.subgroupOf NA).map φ) ?_ hP8 ?_ ?_
@@ -814,7 +803,7 @@ theorem false_of_sz8Cover_semiregular (h210 : S_G210) (hA : IsElemAbelian 2 A) {
       rw [Subgroup.mem_subgroupOf, Subgroup.coe_mul, ← hwc, ← mul_assoc]
       have : w * w = 1 := by simpa [sq] using hA.2 w hw.1
       rw [this, one_mul]; exact hc
-  · rw [card_subgroupOf_of_le hB₀A]; exact hB8
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hB₀A]; exact hB8
   ·
     intro b hb
     rw [Subgroup.mem_subgroupOf] at hb ⊢
@@ -853,7 +842,7 @@ theorem false_of_sz8Cover_semiregular (h210 : S_G210) (hA : IsElemAbelian 2 A) {
     have h2 : K ⊓ NA ⊓ Subgroup.centralizer (A : Set G) = K ⊓ Subgroup.centralizer (A : Set G) := by
       rw [inf_assoc, inf_of_le_right (Subgroup.centralizer_le_normalizer _)]
     have h3 := Subgroup.index_mul_card ((K ⊓ Subgroup.centralizer (A : Set G)).subgroupOf (K ⊓ NA))
-    rw [h56, card_subgroupOf_of_le (inf_le_inf_left _ (Subgroup.centralizer_le_normalizer _))]
+    rw [h56, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_inf_left _ (Subgroup.centralizer_le_normalizer _))]
       at h3
     rw [h2, ← h3] at h1
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
@@ -1040,7 +1029,7 @@ theorem false_of_sz8Cover
     have hy'K := hnormK _ hy'A hy'W
     have hy'Z : x * y * x⁻¹ ∈ Subgroup.normalizer (Z₀ : Set G) :=
       Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨hy'A, hy'K⟩, GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup K hy'K⟩
+        ⟨hy'A, hy'K⟩, normalizer_le_centralizer_normalizer K hy'K⟩
     obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hZ₀ne
     have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
     obtain ⟨w, hwW, hwZ⟩ : ∃ w ∈ W, w ∉ Z₀ := by

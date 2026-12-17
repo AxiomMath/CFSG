@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.Helpers
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupGlobal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,12 +15,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Near
 open Thm210
 
 variable {Γ : Type*} [Group Γ] {p : ℕ} {A G J : Subgroup Γ}
-
-theorem Thm210.mem_normalizer_commutator {H₁ H₂ : Subgroup Γ} {g : Γ}
-    (h₁ : g ∈ Subgroup.normalizer (H₁ : Set Γ)) (h₂ : g ∈ Subgroup.normalizer (H₂ : Set Γ)) :
-    g ∈ Subgroup.normalizer ((⁅H₁, H₂⁆ : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h₁ h₂ ⊢
-  rw [Subgroup.map_commutator, h₁, h₂]
 
 theorem Thm210.commutator_inf_centralizer_eq_bot [Finite Γ] {R : Subgroup Γ} [IsMulCommutative R]
     (hp : p.Prime) (hAR : A ≤ Subgroup.normalizer (R : Set Γ)) (hA : IsPGroup p A)
@@ -77,19 +73,8 @@ theorem Thm210.commutator_inf_centralizer_eq_bot [Finite Γ] {R : Subgroup Γ} [
   rw [h1]
   exact Subgroup.one_mem _
 
-theorem Thm210.commutator_le_of_normalizes {H Q : Subgroup Γ}
-    (hQH : Q ≤ Subgroup.normalizer (H : Set Γ)) : ⁅H, Q⁆ ≤ H := by
-  refine Subgroup.commutator_le.mpr fun x hx a ha => ?_
-  have h1 := (Subgroup.mem_normalizer_iff.mp (hQH ha) x⁻¹).mp (inv_mem hx)
-  have := mul_mem hx h1
-  simpa [commutatorElement_def, mul_assoc] using this
-
 theorem SemisimpleAction.isPGroup (h : SemisimpleAction p A G) : IsPGroup p A :=
-  CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A h.elemAbelian
-
-theorem SemisimpleAction.coprime_card_of_le (h : SemisimpleAction p A G) {X : Subgroup Γ}
-    (hXG : X ≤ G) : Nat.Coprime p (Nat.card X) :=
-  Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hXG) h.nearPSolvable.1
+  RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A h.elemAbelian
 
 section Finite
 
@@ -98,7 +83,7 @@ variable [Finite Γ]
 theorem SemisimpleAction.commutator_fProd_le
     (h : SemisimpleAction p A G) :
     ⁅fProd A G, A⁆ ≤ fProd A G :=
-  commutator_le_of_normalizes h.admits_fProd
+  comm_le_of_le_normalizer h.admits_fProd
 
 theorem SemisimpleAction.commutator_fProd_le_group
     (h : SemisimpleAction p A G) :
@@ -110,9 +95,9 @@ theorem SemisimpleAction.admits_commutator_fProd
     Admits (cenIn G A ⊔ A) ⁅fProd A G, A⁆ := by
   refine sup_le (fun d hd => ?_) (fun a ha => ?_)
   · have hdK : d ∈ kProd A G := h.cenIn_le_kProd hd
-    refine mem_normalizer_commutator (h.kProd_le_normalizer hdK) ?_
+    refine mem_normalizer_commutator' (h.kProd_le_normalizer hdK) ?_
     exact Subgroup.centralizer_le_normalizer (A : Set Γ) (Subgroup.mem_inf.mp hd).2
-  · exact mem_normalizer_commutator (h.admits_fProd ha) (Subgroup.le_normalizer ha)
+  · exact mem_normalizer_commutator' (h.admits_fProd ha) (Subgroup.le_normalizer ha)
 
 theorem SemisimpleAction.commutator_fProd_inf_cenIn
     (h : SemisimpleAction p A G) :

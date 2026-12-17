@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KE6.Tw6Core
 public import CFSG.RankThree.PartOne.KE.E8FiveData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -12,9 +14,9 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.RankThree.GroupTheory CFSG.RankThree.LocalRank CFSG.RankThree.PartOne
   CFSG.ComponentClassification.OuterAutomorphisms
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-open CFSG.RankThree.PartOne.KE (twistedTorusOf mem_twistedTorusOf conj_injective_of_center_eq_bot
-  exists_ne_one_ker_of_card_sq twE6Emb twE6Emb_injective twE6Emb_mem)
-open CFSG.RankThree.PartOne.KE.CTTorus (rootChar_one rootChar_mul rootChar_pow_eq_one)
+open CFSG.RankThree.PartOne.KE (twistedTorusOf mem_twistedTorusOf twE6Emb twE6Emb_injective
+  twE6Emb_mem)
+open CFSG.RankThree.PartOne.KE.CTTorus (rootChar_one rootChar_pow_eq_one)
 open CFSG.RankThree.Classical2 (torusRootKernel torusRootKernel_rootDiagUnit twistE6)
 open scoped Matrix MatrixGroups Pointwise
 
@@ -40,7 +42,7 @@ theorem e6_tw_six_I_trivial {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Field K] 
     exceptional_fixed_center_trivial TwistTag.E6 K σ
   have hIntinj : Function.Injective
       (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   obtain ⟨g0, hg0C, hg0, hperf, hconj⟩ := tw6_frame K hf hK σ hσ hp hp3 hpq L
   set A₀ : Subgroup (twistedE6RootGroup K σ) :=
     A.comap (MulAut.conj : twistedE6RootGroup K σ →* MulAut (twistedE6RootGroup K σ)) with hA₀
@@ -82,8 +84,8 @@ theorem e6_tw_six_I_trivial {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Field K] 
     let χ : A₀ →* Lˣ :=
       { toFun := fun q => rootChar (β q) α
         map_one' := by rw [hβone]; exact rootChar_one α
-        map_mul' := fun q q' => by rw [hβmul]; exact rootChar_mul _ _ α }
-    refine exists_ne_one_ker_of_card_sq hp hA₀card χ fun q => ?_
+        map_mul' := fun q q' => by rw [hβmul]; exact ClassicalInvolution.ModelFacts.Levi.rootChar_mul _ _ α }
+    refine exists_ne_one_ker hp hA₀card χ fun q => ?_
     have h1 : rootDiagUnit Tag.E6 (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hpow q q.2)

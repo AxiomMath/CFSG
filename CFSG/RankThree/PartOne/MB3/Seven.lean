@@ -12,6 +12,7 @@ import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 public import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -175,7 +176,7 @@ theorem false_of_large_prime (hCVD : CoreVanishingDichotomy) {G : Type} [Group G
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
     intro x hx
     have hxC : x ∈ Subgroup.centralizer ({r} : Set G) := (hE'le hx).2
-    rw [← SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at *
+    rw [← centralizer_singleton_eq_centralizer_zpowers] at *
     exact hxC
   have h3le : 3 ≤ localRank q G :=
     Sec9Excl.le_localRank_of_normalizes hq1 hU hU2 hE'.1 hE'.2 hE'card

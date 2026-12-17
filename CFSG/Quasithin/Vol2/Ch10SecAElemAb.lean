@@ -41,30 +41,14 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecA
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem nonempty_mulEquiv_pi_of_sq_eq_one {W : Type*} [CommGroup W] [Finite W]
-    (h2 : ∀ w : W, w ^ 2 = 1) {d : ℕ} (hcard : Nat.card W = 2 ^ d) :
-    Nonempty (W ≃* Multiplicative (Fin d → ZMod 2)) := by
-  let _ : Module (ZMod 2) (Additive W) := AddCommGroup.zmodModule fun a => by
-    change Additive.ofMul ((Additive.toMul a) ^ 2) = 0
-    rw [h2]
-    rfl
-  have hfin : Module.finrank (ZMod 2) (Additive W) = d := by
-    have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive W)
-    rw [Nat.card_zmod] at h
-    have hW : Nat.card (Additive W) = Nat.card W := rfl
-    rw [hW, hcard] at h
-    exact (Nat.pow_right_injective (le_refl 2) h).symm
-  have hfin' : Module.finrank (ZMod 2) (Additive W) =
-      Module.finrank (ZMod 2) (Fin d → ZMod 2) := by
-    rw [hfin, Module.finrank_fin_fun]
-  exact ⟨AddEquiv.toMultiplicativeRight (LinearEquiv.ofFinrankEq _ _ hfin').toAddEquiv⟩
 
 @[expose] noncomputable def mulAutPiEquivLinearEquiv (d : ℕ) :
     MulAut (Multiplicative (Fin d → ZMod 2)) ≃*
@@ -91,11 +75,37 @@ theorem nonempty_mulEquiv_pi_of_sq_eq_one {W : Type*} [CommGroup W] [Finite W]
 theorem card_mulAut_of_sq_eq_one {W : Type*} [CommGroup W] [Finite W]
     (h2 : ∀ w : W, w ^ 2 = 1) {d : ℕ} (hcard : Nat.card W = 2 ^ d) :
     Nat.card (MulAut W) = Nat.card (GL (Fin d) (ZMod 2)) := by
-  obtain ⟨e⟩ := nonempty_mulEquiv_pi_of_sq_eq_one h2 hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_vec h2 hcard
   exact Nat.card_congr ((MulAut.congr e).trans (mulAutPiEquivGL d)).toEquiv
 
-theorem card_GL_three_two : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field]
-  simp [Fin.prod_univ_three]
-
 end CFSG.Quasithin.Vol2.Ch10.SecA
+
+end
+
+namespace CFSG.ASVolI.ChIJK.RuType.BridgeOne
+
+public theorem mulAutPiEquivGL_symm_apply (d : ℕ) (γ : GL (Fin d) (ZMod 2))
+    (x : Multiplicative (Fin d → ZMod 2)) :
+    (CFSG.Quasithin.Vol2.Ch10.SecA.mulAutPiEquivGL d).symm γ x =
+      Multiplicative.ofAdd ((γ : Matrix (Fin d) (Fin d) (ZMod 2)).mulVec
+        (Multiplicative.toAdd x)) := by
+  simp [CFSG.Quasithin.Vol2.Ch10.SecA.mulAutPiEquivGL,
+    CFSG.Quasithin.Vol2.Ch10.SecA.mulAutPiEquivLinearEquiv,
+    LinearMap.GeneralLinearGroup.generalLinearEquiv]
+
+end CFSG.ASVolI.ChIJK.RuType.BridgeOne
+
+namespace CFSG.ASVolI.ChIJK.RuType.BridgeOne
+
+public theorem mulAutPiEquivGL_mulVec (d : ℕ) (φ : MulAut (Multiplicative (Fin d → ZMod 2)))
+    (v : Fin d → ZMod 2) :
+    ((CFSG.Quasithin.Vol2.Ch10.SecA.mulAutPiEquivGL d φ : GL (Fin d) (ZMod 2)) :
+      Matrix (Fin d) (Fin d) (ZMod 2)).mulVec v =
+        Multiplicative.toAdd (φ (Multiplicative.ofAdd v)) := by
+  have h := mulAutPiEquivGL_symm_apply d (CFSG.Quasithin.Vol2.Ch10.SecA.mulAutPiEquivGL d φ)
+    (Multiplicative.ofAdd v)
+  rw [MulEquiv.symm_apply_apply] at h
+  rw [h]
+  rfl
+
+end CFSG.ASVolI.ChIJK.RuType.BridgeOne

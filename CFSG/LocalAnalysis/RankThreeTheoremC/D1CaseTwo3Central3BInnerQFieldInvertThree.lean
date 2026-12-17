@@ -58,11 +58,6 @@ private theorem twist_check : ∀ g : G8, ∀ i : Bool,
   · exact twist_check_true_false g h
   · exact twist_check_true_true g h
 
-private theorem frob_pow_three : frob ^ 3 = 1 := by
-  refine MulEquiv.ext fun x => ?_
-  simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply]
-  exact frobF_frobF_frobF x
-
 private theorem exists_twist (φ : MulAut G8) (hφ : ¬ ∃ y : G8, φ = MulAut.conj y) :
     ∃ g : G8, ∃ i : Bool, ∀ x, φ x = twist g i x := by
   have : Finite (MulAut G8) := finite_mulAut
@@ -102,7 +97,7 @@ private theorem exists_twist (φ : MulAut G8) (hφ : ¬ ∃ y : G8, φ = MulAut.
   have hk3 : frob ^ k = frob ^ (k % 3) := by
     have hk' : k = 3 * (k / 3) + k % 3 := by omega
     conv_lhs => rw [hk', zpow_add, zpow_mul]
-    rw [show frob ^ (3 : ℤ) = 1 from by exact_mod_cast frob_pow_three, one_zpow, one_mul]
+    rw [show frob ^ (3 : ℤ) = 1 from by exact_mod_cast KFactProofs.L28Local.frob_pow_three, one_zpow, one_mul]
   have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
   rcases hr with h | h | h
   · exact absurd ⟨g, by rw [hφeq, hk3, h, zpow_zero, one_mul]⟩ hφ

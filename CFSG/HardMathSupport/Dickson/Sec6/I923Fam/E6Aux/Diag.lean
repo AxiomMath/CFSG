@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.E6Aux.DiagComm
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeField
 public import CFSG.LocalAnalysis.ComponentClassification.InnAutDerived
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -68,7 +69,7 @@ theorem prod_zpow_monomial {G : Type*} [CommGroup G] {r : ℕ} (M : Matrix (Fin 
   simp only [h1]
   rw [Finset.prod_comm]
   refine Finset.prod_congr rfl fun j _ => ?_
-  rw [zpow_finsetSum]
+  rw [zpow_finset_sum]
 
 theorem e6Phi_monomialHom (t : Fin Tag.E6.rank → Kˣ) :
     e6Phi K (monomialHom (G := Kˣ) Tag.E6.cartan.transpose t) = (∏ j, t j ^ e6M j) ^ 3 := by
@@ -200,11 +201,6 @@ section Main
 
 
 variable (K : Type) [Field K] [Finite K]
-
-theorem commutator_adjointGroup_e6 : commutator (adjointGroup Tag.E6 K) = ⊤ := by
-  have : Group.IsPerfect (adjointGroup Tag.E6 K) :=
-    (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K).1
-  exact Group.IsPerfect.commutator_eq_top
 
 theorem rootDiagAutHom_range_le_commutator_e6 :
     (rootDiagAutHom Tag.E6 K).range ≤ commutator (MulAut (adjointGroup Tag.E6 K)) := by

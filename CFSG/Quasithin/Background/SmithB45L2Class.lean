@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45L2Outer
 public import CFSG.Quasithin.Background.SmithB42L2Sl2
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -119,9 +120,9 @@ omit [Finite V] in
 theorem repOf_isIrreducible (θ : V ≃* Multiplicative W) {L : Subgroup (MulAut V)}
     (θL : ↥L ≃* SL(2, F)) (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup V) ⊤) :
     (repOf θ θL).IsIrreducible := by
-  have hirrV := CFSG.QuasithinUnique.Bridge.TypeList.irr_of_isIrrSec hirr
+  have hirrV := B42Ln.irr_of_isIrrSec hirr
   have hntW : Nontrivial W := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hirr.1
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)
@@ -184,7 +185,7 @@ theorem twoF_class_of_offender {L : Subgroup (MulAut V)}
   set A₀ := A.map (binPsi θ).toMonoidHom with hA₀
   have : CFSG.IsElementaryAbelian 2 ↥A₀ := (isElemAbelian2_iff_map θ A).1 hA
   have : CFSG.IsElementaryAbelian 2 ↥(toUnits A₀) :=
-    isElementaryAbelian_of_equiv (toUnitsEquiv A₀) inferInstance
+    H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm (toUnitsEquiv A₀) inferInstance
   have hcard : Nat.card ↥(toUnits A₀) = Nat.card A := by
     rw [natCard_toUnits, hA₀, Subgroup.card_map_of_injective (binPsi θ).injective]
   have hA1' : toUnits A₀ ≠ ⊥ := by
@@ -205,3 +206,20 @@ theorem twoF_class_of_offender {L : Subgroup (MulAut V)}
 end Offender
 
 end CFSG.Quasithin.B45L2
+
+end
+
+namespace CFSG.Quasithin.SmithD37
+open CFSG.QuasithinUnique.Setup.SL2Modules
+open CFSG.Quasithin.B45L2
+open scoped MatrixGroups
+variable {V : Type} [CommGroup V] [Finite V] {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W] {F : Type} [Field F] [Fintype F] [CharP F 2] {L : Subgroup (MulAut V)}
+
+omit [Finite V] [Finite W] [Fintype F] [CharP F 2] in
+public theorem repOf_ne_one (θ : V ≃* Multiplicative W) (θL : ↥L ≃* SL(2, F)) :
+    ∃ g, repOf θ θL g ≠ 1 := by
+  have hne : (uElt (1 : F) : SL(2, F)) ≠ 1 := fun h =>
+    one_ne_zero (uElt_injective (h.trans uElt_zero.symm))
+  exact ⟨uElt 1, fun h => hne (repOf_injective θ θL (h.trans (map_one _).symm))⟩
+
+end CFSG.Quasithin.SmithD37

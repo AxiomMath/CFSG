@@ -51,41 +51,31 @@ public import Certificates.Certificate1020
 public import Certificates.Certificate1022
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
 public import Certificates.Certificate3022
 public import Certificates.Certificate3023
-public import Certificates.Certificate3024
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate3032
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -93,12 +83,7 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -110,22 +95,13 @@ public import Certificates.Certificate3080
 public import Certificates.Certificate3081
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3122
@@ -143,7 +119,6 @@ public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
-public import Certificates.Certificate10069
 public import Certificates.Certificate10070
 public import Certificates.Certificate16001
 public import Certificates.Certificate16003
@@ -163,6 +138,8 @@ public import Certificates.Certificate16042
 public import Certificates.Certificate16951
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -178,10 +155,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem inv_conj_eq_of_conj_eq {h a b : G} (e : h * a * h⁻¹ = b) : h⁻¹ * b * h = a := by
-  rw [← e]
-  group
-
 theorem commutator_conj_eq_of_fix_or_swap {g k p q : G}
     (hg : (g * p * g⁻¹ = p ∧ g * q * g⁻¹ = q) ∨ (g * p * g⁻¹ = q ∧ g * q * g⁻¹ = p))
     (hk : (k * p * k⁻¹ = p ∧ k * q * k⁻¹ = q) ∨ (k * p * k⁻¹ = q ∧ k * q * k⁻¹ = p)) :
@@ -191,10 +164,10 @@ theorem commutator_conj_eq_of_fix_or_swap {g k p q : G}
     group
   rw [e]
   rcases hg with ⟨g1, g2⟩ | ⟨g1, g2⟩ <;> rcases hk with ⟨k1, k2⟩ | ⟨k1, k2⟩
-  · rw [inv_conj_eq_of_conj_eq k1, inv_conj_eq_of_conj_eq g1, k1, g1]
-  · rw [inv_conj_eq_of_conj_eq k2, inv_conj_eq_of_conj_eq g2, k2, g1]
-  · rw [inv_conj_eq_of_conj_eq k1, inv_conj_eq_of_conj_eq g2, k2, g2]
-  · rw [inv_conj_eq_of_conj_eq k2, inv_conj_eq_of_conj_eq g1, k1, g2]
+  · rw [inv_conj_of_conj k1, inv_conj_of_conj g1, k1, g1]
+  · rw [inv_conj_of_conj k2, inv_conj_of_conj g2, k2, g1]
+  · rw [inv_conj_of_conj k1, inv_conj_of_conj g2, k2, g2]
+  · rw [inv_conj_of_conj k2, inv_conj_of_conj g1, k1, g2]
 
 theorem le_centralizer_of_fix_or_swap {P : Subgroup G} (hP : ⁅P, P⁆ = P) {p q : G}
     (h : ∀ g ∈ P, (g * p * g⁻¹ = p ∧ g * q * g⁻¹ = q) ∨ (g * p * g⁻¹ = q ∧ g * q * g⁻¹ = p)) :
@@ -355,7 +328,7 @@ open CFSG.Blueprint CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Amalg
 theorem false_of_le_centralizer_isConj_xhatS
     {P : Subgroup Shat} (h17 : 17 ∣ Nat.card P) {z : Shat} (hz : IsConj z xhatS)
     (hP : P ≤ centralizer {z}) : False := by
-  obtain ⟨φ⟩ := centralizer_equiv_of_isConj hz
+  obtain ⟨φ⟩ := nonempty_centralizer_mulEquiv_of_isConj hz
   have h1 := card_dvd_of_le hP
   rw [Nat.card_congr φ.toEquiv, natCard_centralizer_xhatS] at h1
   exact absurd (h17.trans h1) (by norm_num)
@@ -427,7 +400,7 @@ theorem clabelS_eq_of_le_centralizer
       (a := clabelS v) (b := clabelS w) (z := clabelS u)
       ⟨hmemR (Commute.refl _) hcvw.symm, hmemC hFv⟩ ⟨hmemR hcvw (Commute.refl _), hmemC hFw⟩
       ⟨hmemR hcu hcu', hmemC hu⟩ (clabelS_ne_one v) (clabelS_ne_one w)
-      (hL v w hvw).2.2.1.symm (clabelS_mul_clabelS w) with hz | hz | hz | hz
+      (hL v w hvw).2.2.1.symm (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS w) with hz | hz | hz | hz
   · exact clabelS_ne_one u hz
   · exact (hL v u h).2.2.1 hz
   · exact (hL w u h').2.2.1 hz
@@ -453,7 +426,7 @@ theorem classFact_rankS_twoC
   have h17 : 17 ∣ Nat.card F := by
     rw [hFcard]
     norm_num
-  have hFR : F ≤ R := commutator_self_le R
+  have hFR : F ≤ R := Subgroup.commutator_le_self R
   have : Fact (Nat.Prime 17) := ⟨by norm_num⟩
   have := hFs
   have hPF : ⁅F, F⁆ = F := commutator_eq_self_of_isSimpleGroup_of_dvd (p := 17) h17
@@ -470,7 +443,7 @@ theorem classFact_rankS_twoC
   have hFw : F ≤ centralizer {clabelS w} := le_centralizer_right_of_le hFR
   have hcvw := (hL v w hvw).2.2.2
   have hvw1 : clabelS v * clabelS w ≠ 1 := fun h => (hL v w hvw).2.2.1
-    ((inv_eq_of_mul_eq_one_right (clabelS_mul_clabelS w)).symm.trans
+    ((inv_eq_of_mul_eq_one_right (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS w)).symm.trans
       (inv_eq_of_mul_eq_one_left h))
   refine ⟨F, hPF, hFR.trans hRC, fun y hy hyx hy2 hy1 hyx' => ?_⟩
   have hrx : rankS (clabelS v * clabelS w) = 2158 := rank_clabelS_mul_of_dist_three hvw

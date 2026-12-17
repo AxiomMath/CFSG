@@ -245,7 +245,7 @@ theorem exists_fixedCore_component_sp {G : Type} [Group G] [Finite G] {n : ℕ} 
       have hU : CFSG.IsQuasisimple (matUnitary hT) :=
         CFSG.LocalCores.isQuasisimple_of_mulEquiv e6.symm hqU
       have hSfU : Sf' j₀ = matUnitary hT :=
-        le_antisymm hSfle (le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hU) le_rfl
+        le_antisymm hSfle (le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hU) le_rfl
           hderj.choose_spec)
       refine ⟨fun g hg _ => hSfU ▸ hg, fun g hg hgc => ?_, Or.inl ⟨hSfU, by omega, fun h => ?_⟩,
         ?_⟩
@@ -257,7 +257,7 @@ theorem exists_fixedCore_component_sp {G : Type} [Group G] [Finite G] {n : ℕ} 
           obtain ⟨y', rfl⟩ := eU.surjective y
           rw [← map_mul, ← map_mul]
           exact congrArg eU (Subtype.ext (hgc y' y'.2).symm)
-        rw [CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot, Subgroup.mem_bot] at hz
+        rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at hz
         have h1 : (⟨g, hg⟩ : ↥(Sf' j₀)) = 1 := eU.injective (by rw [hz, map_one])
         exact congrArg Subtype.val h1
       · have := congrArg Prod.fst h
@@ -289,9 +289,9 @@ theorem exists_fixedCore_component_sp {G : Type} [Group G] [Finite G] {n : ℕ} 
       have hqS : CFSG.IsQuasisimple ↥⁅matUnitary hT, matUnitary hT⁆ :=
         CFSG.LocalCores.isQuasisimple_of_mulEquiv eS hqc
       have hSfeq : Sf' j₀ = ⁅matUnitary hT, matUnitary hT⁆ := by
-        refine le_antisymm ?_ (le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hqS)
+        refine le_antisymm ?_ (le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqS)
           (Subgroup.commutator_le_self _) hderj.choose_spec)
-        rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple hqj]
+        rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqj]
         exact Subgroup.commutator_mono hSfle hSfle
       let eA : ↥(Sf' j₀) ≃* alternatingGroup (Fin 6) :=
         (MulEquiv.subgroupCongr hSfeq).trans (eS.symm.trans E6)
@@ -450,7 +450,7 @@ theorem fieldFive_sp {G : Type} [Group G] [Finite G] {n : ℕ} {F : Type} [Field
     exact bot_le
   have hZ1 : ∀ g : StatedSp n F, ((1 : G), g) ∈ ggConjPairs ψ → g = 1 := fun g hg => by
     have h := mem_center_of_mem_ggConjPairs_one hinj hg
-    rwa [CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot, Subgroup.mem_bot] at h
+    rwa [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at h
   have hpow : ∀ e ∈ D, ∀ s : StatedSp n F, (e, s) ∈ ggConjPairs ψ → s ^ 5 = 1 := by
     intro e he s hs
     refine hZ1 _ ?_
@@ -502,7 +502,7 @@ theorem fieldFive_sp {G : Type} [Group G] [Finite G] {n : ℕ} {F : Type} [Field
   have hFD' := hFD.comap (StatedSp n F).subtype (Subgroup.subtype_injective _) hle
   rw [hAD, comap_adjCent_map_sp SD] at hFD'
   have hJG : IsComponentOf J ((Subgroup.centralizer (SD : Set (StatedSp n F))).map ψ) := by
-    have h1 := CFSG.LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hL.2.1
+    have h1 := IsSubnormal.inf hL.2.1
       (Subgroup.centralizer (D : Set G))
     have h2 : ψ.range ⊓ Subgroup.centralizer {x} ⊓ Subgroup.centralizer (D : Set G) =
         ψ.range ⊓ Subgroup.centralizer (D : Set G) := by
@@ -511,7 +511,7 @@ theorem fieldFive_sp {G : Type} [Group G] [Finite G] {n : ℕ} {F : Type} [Field
     rw [h2, range_inf_centralizer_eq_spOf hinj hDs] at h1
     exact isComponentOf_of_isSubnormal_of_isComponentOf hJ h1
   obtain ⟨⟨c, hcπ, hSc⟩, hJeq⟩ := LayerPDiv.exists_eq_map_of_isComponentOf ψ hker le_rfl
-    (by rw [Subgroup.subgroupOf_self]; infer_instance) (ggCommutator_self_le _) _ hFD'.1
+    (by rw [Subgroup.subgroupOf_self]; infer_instance) (Subgroup.commutator_le_self _) _ hFD'.1
     hFD'.2.1 hFD'.2.2.1 hFD'.2.2.2.1 hJG
   set S := (coreOf π hτ Sf c).map (Units.map Φ.toMonoidHom) with hSdef
   have hSq : CFSG.IsQuasisimple S := hFD.2.2.1 ⟨c, hcπ, hSc⟩
@@ -632,7 +632,7 @@ theorem fieldFive_sp {G : Type} [Group G] [Finite G] {n : ℕ} {F : Type} [Field
         LinNonsplit.eq_one_of_mul_scalar_sub_one hα1 (by rw [coe_coordHom]; exact h2)
       exact coordHom_injOn hτ hπ (Subgroup.mem_inf.mp hγ).2 (Subgroup.one_mem _)
         (by rw [hg1, map_one])
-    obtain ⟨a₁, a₂, haa⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hSq
+    obtain ⟨a₁, a₂, haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hSq
     have h1 : a₁ = 1 := by
       obtain ⟨γ, hγ, hγa⟩ := a₁.2
       apply Subtype.ext
@@ -658,7 +658,7 @@ theorem ggFieldFiveNbrTag_PSp : GGFieldFiveNbrTag .PSp := by
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     exact hker.trans
-      (CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := GaloisField 2 1) n).le
+      (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := GaloisField 2 1) n).le
   exact FieldFiveSp.fieldFive_sp hF hinj hDel hDcard
     (fun d hd => LayerPDiv.exists_mem_ggConjPairs_sp (F := GaloisField 2 1) hrk ψ hker
       (hDdiag d hd)) hxD hL hLmark hJ

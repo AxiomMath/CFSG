@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2SwapGen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2SwapFrame
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -29,7 +30,7 @@ theorem perfectCore_inf_sup_eq {A Xb Db : Subgroup Y} (hXab : ∀ x ∈ Xb, ∀ 
         (Subgroup.commutator_le.2 fun x hx y hy => mul_mem (mul_mem (mul_mem hx hy)
           (inv_mem hx)) (inv_mem hy))) ?_
       exact (Subgroup.commutator_mono inf_le_right inf_le_right).trans
-        (F4Pilot.commutator_sup_le_of_comm_of_le_normalizer hXab hXN)
+        (shift_commutator_sup_le hXab hXN)
     have hpc := CFSG.Quasithin.perfectCore_perfect H
     rw [← hpc]
     exact (Subgroup.commutator_mono (perfectCore_le H) (perfectCore_le H)).trans hcomm
@@ -213,21 +214,21 @@ theorem swapTriangleFrame_of_planes (hQ : (polarBilin Q).Nondegenerate)
   have hC : ∀ b, centralizer (X.map (MulAut.conj (g b)).toMonoidHom : Set _) =
       X.map (MulAut.conj (g b)).toMonoidHom ⊔ D.map (MulAut.conj (g b)).toMonoidHom := by
     intro b
-    rw [← F4Pilot.map_centralizer_mulEquiv, hXdef, hW.centralizer_anisoTorusOf hQ hT,
+    rw [← map_centralizer_tri, hXdef, hW.centralizer_anisoTorusOf hQ hT,
       Subgroup.map_sup]
   have hcommX : ∀ b, ∀ x ∈ X.map (MulAut.conj (g b)).toMonoidHom,
       ∀ y ∈ X.map (MulAut.conj (g b)).toMonoidHom, x * y = y * x := by
     intro b x hx y hy
     have hle : X.map (MulAut.conj (g b)).toMonoidHom ≤
         centralizer (X.map (MulAut.conj (g b)).toMonoidHom : Set _) := by
-      rw [← F4Pilot.map_centralizer_mulEquiv]
+      rw [← map_centralizer_tri]
       exact map_mono hW.anisoTorusOf_le_centralizer_self
     exact mem_centralizer_iff.1 (hle hy) x hx
   have hNX : ∀ b, X.map (MulAut.conj (g b)).toMonoidHom ≤
       normalizer (D.map (MulAut.conj (g b)).toMonoidHom : Set _) := by
     intro b
     refine le_trans ?_ (centralizer_le_normalizer _)
-    rw [← F4Pilot.map_centralizer_mulEquiv]
+    rw [← map_centralizer_tri]
     exact map_mono hW.anisoTorusOf_le_centralizer_pairPerpOf
   have hP0 : pairSet v 0 = {p, p'} := rfl
   have hP1 : pairSet v 1 = {r, r'} := rfl
@@ -245,7 +246,7 @@ theorem swapTriangleFrame_of_planes (hQ : (polarBilin Q).Nondegenerate)
           center (H.map (MulAut.conj x).toMonoidHom) = ⊥ := by
     intro x H h
     have e := H.equivMapOfInjective (MulAut.conj x).toMonoidHom (MulAut.conj x).injective
-    exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e h.1, F4Pilot.center_eq_bot_congr e h.2⟩
+    exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e h.1, center_eq_bot_congr e h.2⟩
   have hq01 : CFSG.IsQuasisimple (fixVecBar Q (pairSet v 0 ∪ pairSet v 1)) ∧
       center (fixVecBar Q (pairSet v 0 ∪ pairSet v 1)) = ⊥ := by
     rw [hP0, hP1, Set.insert_union, Set.singleton_union]
@@ -301,7 +302,7 @@ theorem swapTriangleFrame_of_planes (hQ : (polarBilin Q).Nondegenerate)
   have hgen := hO.fixVecBar_sup_eq_top hQ hT P hPe hPf
   refine ⟨g, hXD, fun a b hab => ?_, ⟨projHom Q E₂, hq1, fun a b hab => ?_⟩, ?_⟩
   · rw [hov a b hab]
-    exact ⟨isSimpleGroup_of_isQuasisimple_of_center_eq_bot (hqs a b hab).1 (hqs a b hab).2,
+    exact ⟨GH74.GLS.LU.Local.isSimpleGroup_of_center_bot (hqs a b hab).1 (hqs a b hab).2,
       (hqs a b hab).2⟩
   · rw [hov a b hab]
     exact ⟨E₂, mem_subgroupOf.2 (hE₂fix a b), rfl⟩

@@ -12,7 +12,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
 import CFSG.RankThree.PartOne.KC.UnitaryPrimaryAlgebra
 
@@ -495,7 +494,7 @@ theorem radicalOutcome_of_isWreathTransposition (hZ : Subgroup.center Y = ⊥) {
     intro h1
     have h11 := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) F =>
       ((g : Matrix (Fin 2) (Fin 2) F) 1 1)) h1
-    simp [coe_weylElt, coe_lowerElt, Matrix.mul_apply, Fin.sum_univ_two] at h11
+    simp [coe_weylElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.mul_apply, Fin.sum_univ_two] at h11
   have hTilde : RadicalOutcome (WreathSym (Matrix.SpecialLinearGroup (Fin 2) F) m)
       ((Tilde (i := i) (j := j) (L := Matrix.SpecialLinearGroup (Fin 2) F) (m := m) b :
         ↥(Ksub (i := i) (j := j) (L := Matrix.SpecialLinearGroup (Fin 2) F) (m := m))) :

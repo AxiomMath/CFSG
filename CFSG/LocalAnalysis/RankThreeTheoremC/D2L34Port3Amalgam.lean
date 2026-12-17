@@ -28,7 +28,7 @@ theorem d2L34BetaConf3_false
     rintro _ ⟨w, hw, rfl⟩
     exact (Subgroup.mem_subgroupOf.mp (hc.esc.primeComplementCore_le_inf hw)).2
   have hT₀M : pCoreOf 2 (H ⊓ M) ≤ M :=
-    (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 (H ⊓ M)).trans inf_le_right
+    (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 (H ⊓ M)).trans inf_le_right
   have hUM : U ≤ M := hU.2.2.1.trans (sup_le hWM hT₀M)
   have hmeet : (U ⊔ Y) ⊓ (U ⊔ Q) = U := by
     rcases hYpar.eq_or_eq (le_inf le_sup_left le_sup_left) inf_le_left with h | h

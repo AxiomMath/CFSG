@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B4ModelsWitness
 public import CFSG.Quasithin.Background.G64SymSec
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Quasithin.Background.B1Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -95,7 +96,7 @@ theorem sixteen_le_card_of_altDn_five [Finite V] {K : Subgroup (MulAut V)} {U Z 
   have h1 : Nat.card (↥(FFModel.altDn 5).sec ⧸
       (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec) = 16 := by
     rw [Nat.card_congr d5Rep]
-    exact Explicit.card_coreMod (n := 5) (by norm_num)
+    exact CGT.PushingUpLit.CGT6.nrec_card_coreMod (k := 5) (by norm_num)
   rw [← h1]
   exact Nat.card_le_card_of_surjective β hβs
 
@@ -109,13 +110,13 @@ theorem card_mul_card_fixV_lt_of_altDn_five {V : Type} [CommGroup V] [Finite V]
   obtain ⟨π, hπ⟩ : ∃ π : ↥(alternatingGroup (Fin 5)) →* ↥K,
       (FFModel.altDn 5).RealizesVia K (commV K) ⊥ π := hR
   have hπi : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (G64.altDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (altDn_faithful_of_five_le (by norm_num)) hπ
   have hπs : Function.Surjective π := hπ.1
   set U := commV K with hUdef
   set W := fixV A with hWdef
   have hK60 : Nat.card K = 60 := by
     rw [← Nat.card_congr (Equiv.ofBijective π ⟨hπi, hπs⟩)]
-    exact SteinbergCB.nat_card_alternating_five
+    exact card_alternatingGroup_fin_five
   have hA4 : Nat.card A ≤ 4 := by
     have hp : IsPGroup 2 ↥A := fun a =>
       ⟨1, Subtype.ext (by simpa using hA2.2 (a : MulAut V) a.2)⟩

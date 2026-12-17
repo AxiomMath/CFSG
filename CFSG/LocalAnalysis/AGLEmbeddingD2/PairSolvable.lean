@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.PerfectCore
 import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 import CFSG.LocalAnalysis.AGLEmbedding.LemmaBGlue
 import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -22,15 +23,15 @@ theorem false_of_isSolvable (h : AGLPair p M H R) (h84 : Asc81bEightFour)
     (hD2 : NoXBlockFor G) (hM : Group.IsSolvable M) : False := by
   have hodd := h.oddCore_le_centralizer h84 hD2
   have hSp : IsPGroup 2 (barM M (pCoreOf 2 H)) :=
-    isPGroup_barM (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 H)
+    HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 H)
   have hle : barM M (pCoreOf 2 H) ≤ CFSG.pCore 2 (↥M ⧸ CFSG.pCore 2 ↥M) :=
     le_pCore_of_le_centralizer_components hSp
       (fun L hL => (no_component_of_isSolvable hM L hL).elim) fun l hl => by
         by_cases hl2 : l = 2
-        · rw [hl2, pCore_quotient_pCore_eq_bot']
+        · rw [hl2, Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot]
           exact Subgroup.le_centralizer_iff.mp bot_le
         · exact Subgroup.le_centralizer_iff.mp ((pCore_le_pPrimeCore_two hl hl2).trans hodd)
-  rw [pCore_quotient_pCore_eq_bot'] at hle
+  rw [Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot] at hle
   have hSQ : pCoreOf 2 H ≤ pCoreOf 2 M := fun s hs => by
     have hmem : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨s, h.twoCore_le hs⟩ ∈
         barM M (pCoreOf 2 H) :=

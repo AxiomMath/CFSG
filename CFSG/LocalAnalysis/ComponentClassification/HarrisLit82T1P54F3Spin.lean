@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54F3Twin
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54DA
 public import CFSG.LieType.Steinberg.CentralExt.SpinSevenThree
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54F3Raw
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.ClassicalInvolution.SolvableCase.SL2Three
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -13,23 +16,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.P54.F3
 open CFSG Subgroup CliffordAlgebra Assembly.LowTwoRank CFSG.LieType.Universal.Spin
   CFSG.ClassicalGroups.Orthogonal
 open scoped MatrixGroups
-
-theorem nonempty_sl2_equiv_zmod_three {F : Type*} [Field F] [Finite F] (hF : Nat.card F = 3) :
-    Nonempty (SL(2, F) ≃* SL(2, ZMod 3)) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := Fintype.ofFinite F
-  have hcard : Fintype.card F = Fintype.card (ZMod 3) := by
-    rw [← Nat.card_eq_fintype_card, hF, ZMod.card]
-  let σ := FiniteField.ringEquivOfCardEq hcard
-  exact ⟨{ toFun := Matrix.SpecialLinearGroup.map σ.toRingHom
-           invFun := Matrix.SpecialLinearGroup.map σ.symm.toRingHom
-           left_inv := fun A => by
-             ext i j
-             simp [Matrix.SpecialLinearGroup.map_apply_coe]
-           right_inv := fun A => by
-             ext i j
-             simp [Matrix.SpecialLinearGroup.map_apply_coe]
-           map_mul' := (Matrix.SpecialLinearGroup.map σ.toRingHom).map_mul }⟩
 
 theorem mem_center_of_coe_eq_neg_one {K : Type*} [Field K] {V : Type*} [AddCommGroup V]
     [Module K V] {Q : QuadraticForm K V} {t : spinGroup Q} (ht : (t : CliffordAlgebra Q) = -1) :
@@ -87,7 +73,7 @@ theorem rawF3_of_frame (hm : 3 ≤ m) (hK3 : Nat.card K = 3)
       centralizer {F.longSL2 hij true true (-1)} := by
     rw [hx]
     exact T1.centralizer_mul_of_mem_center htZ
-  obtain ⟨eK⟩ := nonempty_sl2_equiv_zmod_three hK3
+  obtain ⟨eK⟩ := ClassicalInvolution.nonempty_mulEquiv_sl2Three_of_natCard_eq_three hK3
   have h₂C := T1.range_longSL2_le_centralizer F hij true false
   have h₂s := isSubnormal_range_longSL2_of_odd F hij hodd hrange true false
   rw [hCt] at h₂C h₂s
@@ -139,7 +125,7 @@ theorem rowBThree :
     decide
   have h2 : (2 : K) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K hodd
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : CharP K 3 := LieType.BorelTits.charP_of_natCard_eq (f := 1) (by rw [hK3, pow_one])
+  have : CharP K 3 := SectionRank.charP_of_natCard_eq_pow (f := 1) (by rw [hK3, pow_one])
   have : Finite (spinGroup (quadOdd n K)) :=
     LieType.Steinberg.finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadOdd (n := n) h2)
   obtain ⟨hβs, -, hβk⟩ := spinToStatedProj_quadOdd h2 hn
@@ -162,7 +148,7 @@ theorem rowBThree :
     rw [h1, map_one, orderOf_one] at ht
     exact absurd ht (by norm_num)
   have ht' : (t' : CliffordAlgebra (quadOdd n K)) = -1 := by
-    rcases eq_one_or_eq_of_mem_zpowers hz2 ht'Z with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz2 ht'Z with h1 | h1
     · exact absurd h1 ht'1
     · rw [h1, spinGroup.coe_negOne]
   have hZodd : ∀ x ∈ center (spinGroup (quadOdd n K)),

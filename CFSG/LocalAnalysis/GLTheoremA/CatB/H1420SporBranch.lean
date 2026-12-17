@@ -19,7 +19,7 @@ private theorem prime_mul_dvd_sporOrd {S : Type} [Group S] [Finite S]
     (hβ1 : β ≠ 1) {J : Subgroup S} (hJ : J ≤ fixSubgroup β) :
     p * Nat.card (PSimple p J) ∣ sporOrd t := by
   have : Fact p.Prime := ⟨hp⟩
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 := hOut S hS hnab t ⟨e⟩
   obtain ⟨x, rfl, hxp⟩ := exists_conj_of_pow hp hp2 hcen hout β hβp
   have hx1 : x ≠ 1 := fun h => hβ1 (by rw [h, map_one])

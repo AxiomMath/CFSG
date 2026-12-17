@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -69,7 +74,7 @@ theorem eq_of_act_eq_of_mem_K (hKC : K ≤ C)
   have h4 : (⟨k₁, h₁⟩ : ↥K)⁻¹ * ⟨k₂, h₂⟩ ∈ pPrimeCore 2 ↥K := by
     rw [← QuotientGroup.eq]
     exact h3
-  exact Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨K.mul_mem (K.inv_mem h₁) h₂, h4⟩
+  exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨K.mul_mem (K.inv_mem h₁) h₂, h4⟩
 
 end Act
 
@@ -192,7 +197,7 @@ theorem B_inf_inn [Finite G] :
     exact H.sylowP
   have hSyl : IsSylowOf 2 (((T ⊓ K).subgroupOf (centralizer ({x} : Set G))).map
       (Back.actHom H.KN)) (innAut (kBar K)) := by
-    have := isSylowOf_map_hom (Back.actHom H.KN) hSylK
+    have := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (Back.actHom H.KN) hSylK
     rwa [map_actHom_K H.KC H.KN] at this
   have hPT : (T ⊓ K).subgroupOf (centralizer ({x} : Set G)) ≤
       T.subgroupOf (centralizer ({x} : Set G)) := fun a ha =>
@@ -223,7 +228,7 @@ theorem sylow_Pbar [Finite G] : IsSylowOf 2 (H.B ⊓ innAut (kBar K)) (innAut (k
       inf_eq_left.2 H.P_le_C, inf_eq_left.2 H.KC]
     exact H.sylowP
   rw [H.B_inf_inn]
-  have := isSylowOf_map_hom (Back.actHom H.KN) hSylK
+  have := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (Back.actHom H.KN) hSylK
   rwa [map_actHom_K H.KC H.KN] at this
 
 include H in
@@ -236,7 +241,7 @@ theorem fiber_mem_Q {t t' : G} (ht : t ∈ T) (ht' : t' ∈ T) (h : act H.KN t =
 include H in
 theorem mem_normalizer_P [Finite G] {t : G} (ht : t ∈ T) :
     t ∈ normalizer ((T ⊓ K : Subgroup G) : Set G) :=
-  P34.mem_normalizer_of_conj_le (fun a ha =>
+  uc611_fus_mem_normalizer_of_conj_le (fun a ha =>
     ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) ha.1) ht, by
       simpa using H.KN t⁻¹ (H.T_le_C (T.inv_mem ht)) a ha.2⟩)
 
@@ -245,7 +250,7 @@ theorem mem_PQ_iff [Finite G] {t : G} :
     t ∈ (T ⊓ K) ⊔ H.Q ↔ ∃ p ∈ T ⊓ K, ∃ q ∈ H.Q, t = p * q := by
   constructor
   · intro ht
-    exact Back.exists_mul_of_mem_sup_of_commute (fun p hp q hq => H.P_comm_Q hp hq) ht
+    exact exists_mul_of_mem_sup_of_comm (fun p hp q hq => H.P_comm_Q hp hq) ht
   · rintro ⟨p, hp, q, hq, rfl⟩
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hq)
 
@@ -318,9 +323,9 @@ theorem mem_PQf_iff [Finite G] {t : G} (ht : t ∈ T) :
       intro a ha b hb
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hb
       exact (Commute.zpow_right (show Commute a (act H.KN f) from (H.act_f_comm_Pbar ha).symm) j).eq
-    obtain ⟨a, ha, b, hb, hab⟩ := Back.exists_mul_of_mem_sup_of_commute hcomm h
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm h
     obtain ⟨p, hp, hpa⟩ := (H.mem_B_inf_inn).1 ha
-    rcases mem_zpowers_of_mul_self hαα hb with rfl | rfl
+    rcases mem_zpowers_involution hαα hb with rfl | rfl
     ·
       rw [mul_one] at hab
       have hq := H.fiber_mem_Q ht hp.1 (by rw [hpa, hab])

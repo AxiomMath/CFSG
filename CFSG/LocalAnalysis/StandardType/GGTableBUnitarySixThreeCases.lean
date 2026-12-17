@@ -58,7 +58,7 @@ theorem exists_unitary_of_gu {M : GL (Fin d) K} (hM : M ∈ LargeEvenGUSet (Fin 
   refine ⟨(Units.mk0 u₀ hu₀0)⁻¹, ?_⟩
   rw [mem_primeFormUnitary]
   simp only [idGram, Units.val_one, Matrix.mul_one, Units.val_mul,
-    GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul, Units.val_inv_eq_inv_val, Units.val_mk0]
+    GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat, Units.val_inv_eq_inv_val, Units.val_mk0]
   have hmap : (u₀⁻¹ • (M : Matrix (Fin d) (Fin d) K)).map h.bar =
       h.bar u₀⁻¹ • (M : Matrix (Fin d) (Fin d) K).map h.bar := by
     ext i j
@@ -218,7 +218,7 @@ theorem fieldType_or_heis (hK : Nat.card K = (2 ^ n) ^ 2) (hpq : 3 ∣ 2 ^ n + 1
     have hvN : v ∈ NN := by rw [hvM]; exact NN.mul_mem hsN (hN hM)
     refine ⟨hvN, mem_primeFormUnitary_of_pow_eq_one h hpq (by norm_num) hM (c := (c : K)) ?_ hv3,
       ?_⟩
-    · rw [hvM, Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul]
+    · rw [hvM, Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat]
     · have e : (⟨v, hvN⟩ : NN) = ⟨_, hsN⟩ * ⟨M, hN hM⟩ := Subtype.ext hvM
       rw [e, map_mul, TableB.projConj_of_scalar _ ⟨c, rfl⟩, one_mul]
       exact hMA

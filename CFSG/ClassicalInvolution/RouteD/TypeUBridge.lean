@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeULocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem map_tailBlockU_mem_longRootSetU (h2 : (2 : K) ≠ 0) {k : ℕ} (hk : 2 �
     rw [rootSU2, ← MonoidHom.range_comp]
     exact congrArg MonoidHom.range
       (blockEmb_comp (K := K) (p := p) (f := f) (by omega) (by omega))
-  rw [map_map_conj, h1]
+  rw [map_map_conj_comm, h1]
   have hT : (blockEmb K p f (k + 2) 2 2 (by omega)).range =
       LcU K p f (⟨{⟨2, by omega⟩, ⟨3, by omega⟩}, by
         rw [Finset.card_pair]

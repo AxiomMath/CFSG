@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.P34RealCfg
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Normal
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Layer
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,24 +19,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_equiv_of_isSylowOf {N A B : Subgroup G} (hA : IsSylowOf 2 A N)
-    (hB : IsSylowOf 2 B N) : Nonempty (↥A ≃* ↥B) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S₁, hS₁⟩ := hA.exists_sylow_eq_subgroupOf
-  obtain ⟨S₂, hS₂⟩ := hB.exists_sylow_eq_subgroupOf
-  let e : ↥(S₁ : Subgroup ↥N) ≃* ↥(S₂ : Subgroup ↥N) := Sylow.equiv S₁ S₂
-  let eA : ↥(A.subgroupOf N) ≃* ↥A := Subgroup.subgroupOfEquivOfLe hA.le
-  let eB : ↥(B.subgroupOf N) ≃* ↥B := Subgroup.subgroupOfEquivOfLe hB.le
-  exact ⟨eA.symm.trans ((MulEquiv.subgroupCongr hS₁.symm).trans
-    (e.trans ((MulEquiv.subgroupCongr hS₂).trans eB)))⟩
-
-theorem factorization_two_mul_odd {a b : ℕ} (ha : a ≠ 0) (hb : Odd b) :
-    (a * b).factorization 2 = a.factorization 2 := by
-  have hb0 : b ≠ 0 := hb.pos.ne'
-  have hb2 : b.factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by rw [← even_iff_two_dvd, Nat.not_even_iff_odd]; exact hb)
-  rw [Nat.factorization_mul ha hb0, Finsupp.add_apply, hb2, add_zero]
 
 theorem exists_sylow_centralizing {C K : Subgroup G} (hKN : ∀ c ∈ C, ∀ k ∈ K, c * k * c⁻¹ ∈ K)
     {f : G} (hfC : f ∈ C) (hf2 : orderOf f = 2)
@@ -76,7 +64,7 @@ theorem exists_real34 {x : G} {K : Subgroup G} (hyp : P34.Prop34Hyp G x K) {f : 
     intro c hc k hk
     have hK' : IsPCompIn 2 (centralizer ({x} : Set G)) (K.map (MulAut.conj c).toMonoidHom) := by
       have := Stage1.Thm2.Recip.isPCompIn_map_conj hyp.comp c
-      rwa [map_conj_eq_self_of_mem hc] at this
+      rwa [ggRCS_map_conj_eq_of_mem hc] at this
     have heq := hyp.unique _ hK'
     have hmem : c * k * c⁻¹ ∈ K.map (MulAut.conj c).toMonoidHom :=
       ⟨k, hk, by simp [MulAut.conj_apply]⟩
@@ -106,7 +94,7 @@ theorem exists_real34 {x : G} {K : Subgroup G} (hyp : P34.Prop34Hyp G x K) {f : 
   have hx2g : IsPGroup 2 ↥(zpowers x) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx2, pow_one])
   have hPf : IsPGroup 2 ↥(P ⊔ zpowers f) := by
-    refine hP2.to_sup_of_normal_left' hf2g (P34.W_le_normalizer_of fun w hw a ha => ?_)
+    refine hP2.to_sup_of_normal_left' hf2g (W_le_normalizer_of fun w hw a ha => ?_)
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
     have : f ^ j * a * (f ^ j)⁻¹ = a := by
       have hc : Commute (f ^ j) a := (Commute.zpow_left (show Commute f a from hPc a ha) j)
@@ -117,7 +105,7 @@ theorem exists_real34 {x : G} {K : Subgroup G} (hyp : P34.Prop34Hyp G x K) {f : 
   have hPfC : P ⊔ zpowers f ≤ centralizer ({x} : Set G) :=
     sup_le (hPK.trans hKC) ((zpowers_le).2 hfC)
   have hK2 : IsPGroup 2 ↥((P ⊔ zpowers f) ⊔ zpowers x) := by
-    refine hPf.to_sup_of_normal_left' hx2g (P34.W_le_normalizer_of fun w hw a ha => ?_)
+    refine hPf.to_sup_of_normal_left' hx2g (W_le_normalizer_of fun w hw a ha => ?_)
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
     have hax : Commute x a := (mem_centralizer_singleton_iff.1 (hPfC ha)).symm
     have hc : Commute (x ^ j) a := hax.zpow_left j
@@ -168,7 +156,7 @@ theorem exists_real34 {x : G} {K : Subgroup G} (hyp : P34.Prop34Hyp G x K) {f : 
     obtain ⟨Q₀, hQ₀, hQ₀shape⟩ := hyp.sylowQ
     have hCN : centralizer ({x} : Set G) ≤ normalizer ((CMK (centralizer ({x} : Set G)) K : Subgroup G) : Set G) := by
       intro g hg
-      refine P34.mem_normalizer_of_conj_le (fun a ha => ?_)
+      refine uc611_fus_mem_normalizer_of_conj_le (fun a ha => ?_)
       have := CMK_conj hKN (Subgroup.inv_mem _ hg) ha
       simpa using this
     have hQsyl : IsSylowOf 2 H.Q (CMK (centralizer ({x} : Set G)) K) :=

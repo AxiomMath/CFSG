@@ -273,6 +273,4 @@ theorem lt_snoc {P : ℕ → Prop} {n : ℕ} (h : ∀ i, i < n → P i) (hn : P 
   · exact h i hi
   · exact hn
 
-theorem lt_zero' {P : ℕ → Prop} : ∀ i, i < 0 → P i := fun _ hi => absurd hi (Nat.not_lt_zero _)
-
 end Certificates.Kernel.AS91K468

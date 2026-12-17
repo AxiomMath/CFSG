@@ -178,8 +178,8 @@ theorem elementary_le_of_model {E : Subgroup G} (hEL : E ≤ L) (hE : IsElementa
   have : IsElementaryAbelian 2 (E.subgroupOf L) := IsElementaryAbelian.subgroupOf hEL
   have hE'e : IsElementaryAbelian 2 E' := IsElementaryAbelian.map _
   obtain ⟨h64, heq⟩ := card_le_of_elementary hb hnd hV
-    (fun x hx y hy => mul_comm_of_isElementaryAbelian hE'e hx hy)
-    (fun x hx => mul_self_of_isElementaryAbelian hE'e hx)
+    (fun x hx y hy => Sporadic.LySchreier.ea_comm hE'e hx hy)
+    (fun x hx => Sporadic.LySchreier.ea_sq hE'e hx)
   refine ⟨hcard ▸ h64, fun h => ?_⟩
   obtain ⟨W, hW, hd, hWE⟩ := heq (hcard.trans h)
   exact ⟨W, hW, hd, by rw [hEq, hWE]⟩

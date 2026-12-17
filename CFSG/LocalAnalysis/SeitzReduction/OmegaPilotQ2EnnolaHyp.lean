@@ -63,9 +63,6 @@ theorem polar_quadPlus_eq_sum (u u' : Fin m ⊕ Fin m → F) :
   rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-theorem quadPlus_single (s : Fin m ⊕ Fin m) : quadPlus m F (Pi.single s 1) = 0 := by
-  rcases s with k | k <;> simp [quadPlus_apply, Pi.single_apply]
-
 theorem polar_quadPlus_single (l l' : Fin m ⊕ Fin m) :
     polar (quadPlus m F) (Pi.single l 1) (Pi.single l' 1) = if l' = Sum.swap l then 1 else 0 := by
   rw [polar_quadPlus_eq_sum, Finset.sum_eq_single l']
@@ -106,7 +103,7 @@ theorem exists_gl_of_hypBasis (w : Fin m ⊕ Fin m → Fin m ⊕ Fin m → F)
   change StatedQuadPlus m F (P *ᵥ v) = StatedQuadPlus m F v
   rw [hPv, ← coe_quadPlus]
   conv_rhs => rw [eq_sum_smul_single v]
-  refine quad_sum_smul_eq_of_gram _ _ _ _ (fun l => by rw [hQ, quadPlus_single])
+  refine quad_sum_smul_eq_of_gram _ _ _ _ (fun l => by rw [hQ, LocalAnalysis.GLTheoremA.K155XOr.orth_quadPlus_single])
     (fun l l' _ => by rw [hB, polar_quadPlus_single]) v
 
 theorem inv_mul_mul_eq_of_eigen {ι : Type*} [Fintype ι] [DecidableEq ι] (P M D : GL ι F)

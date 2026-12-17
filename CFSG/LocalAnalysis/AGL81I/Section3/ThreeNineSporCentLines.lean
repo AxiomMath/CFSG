@@ -1,8 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporOrder
-public import Certificates.Certificate1322010
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2Lines
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.CoreD2K.Co3Cent.Glue
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -10,8 +12,7 @@ namespace CFSG.LocalAnalysis.AGL81I.Section3.SporCent
 
 open CFSG.Open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
   CFSG.AGLEmbedding.FusD2 Certificates.CoreD2Perm
-open CFSG.AGLEmbedding.CoreD2 (gs_rep rep_map_words mem_of_central card_closure_pair_of_pow
-  wordVal_mem_of)
+open CFSG.AGLEmbedding.CoreD2 (gs_rep rep_map_words card_closure_pair_of_pow wordVal_mem_of)
 open Certificates.FusD2Perm (powT wordT)
 
 section Group
@@ -66,14 +67,14 @@ theorem centralizers_eq_top_Co3
     (hA : IsElemAbelian 5 A) (hc : Nat.card A = 5 ^ 2) (Y : Subgroup K)
     (hY : ∀ y ∈ A, y ≠ 1 → Subgroup.centralizer {y} ≤ Y) : Y = ⊤ := by
   obtain ⟨e₁⟩ := hK
-  obtain ⟨E, hEc, hE⟩ := Certificates.certificate1322010
+  obtain ⟨E, hEc, hE⟩ := CertificateChecks.KernelCoreD2K.Co3Cent.exists_cent_gens_co3P
   refine eq_top_of_mulEquiv_cent Nat.prime_five
     (e₁.trans CFSG.Sporadic.Schreier.Co3.co3PermEquiv) hEc ?_
     (fun B hBE hBe hBc => (hE B hBE hBe hBc).elim fun _ hΓ => eq_top_of_cent_gens hΓ.1 hΓ.2)
     A hA hc Y hY
   rw [← Nat.card_congr CFSG.Sporadic.Schreier.Co3.co3PermEquiv.toEquiv,
     CFSG.Sporadic.Co3.card_Co3]
-  exact factorization_eq_of_pow_dvd Nat.prime_five (by norm_num) (by norm_num) (by norm_num)
+  exact factorization_eq_of_dvd Nat.prime_five (by norm_num) (by norm_num) (by norm_num)
 
 end CFSG.LocalAnalysis.AGL81I.Section3.SporCent
 
@@ -91,7 +92,7 @@ theorem false_of_co3
   have hcK : Nat.card ↥K = 495766656000 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Co3.card_Co3
   refine h.false_of_centralizers_eq_top
-    (SporCent.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)) ?_
+    (ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)) ?_
     (SporCent.centralizers_eq_top_Co3 ↥K ⟨e⟩)
   rw [Nat.card_congr (equivalence e).toEquiv,
     show Nat.card (Outer (CFSG.Blueprint.NativeSporadic.Carrier .Co3)) = 1 from

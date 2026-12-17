@@ -2,7 +2,8 @@ module
 
 public import CFSG.Sporadic.SuzOddCore.CTIFirst
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M23L34Gen
-public import Certificates.Certificate27140
+import Certificates.Kernel.Sporadic.OddCore.Suz27140
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzDBridgeCheck
 
 public section
 
@@ -56,7 +57,7 @@ theorem tabRep_suzDWordTab {aT aI bT bI : Tab} {u v : Equiv.Perm (Fin 42)} (hu :
 
 
 theorem suzD_lieModel : LieModel ↥suzD .PSL 3 2 2 := by
-  have h := Certificates.certificate27140
+  have h := CertificateChecks.KernelSpor.SuzD.check27140
   simp only [suzDBridgeCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.mem_range] at h
   obtain ⟨⟨⟨⟨⟨hsa, hsb⟩, hia⟩, hib⟩, hrels⟩, hgens⟩ := h

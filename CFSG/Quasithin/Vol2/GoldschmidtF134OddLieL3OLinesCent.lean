@@ -29,21 +29,6 @@ theorem eq_of_card_eq_prime [Finite G] {p : ℕ} [hp : Fact p.Prime] {U V : Subg
   have h2 : U ⊓ V = V := Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [hc, hV])
   rw [← h1, h2]
 
-theorem centralizer_map_equiv (φ : G ≃* G) (H : Subgroup G) :
-    Subgroup.centralizer ((H.map φ.toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.centralizer (H : Set G)).map φ.toMonoidHom := by
-  ext g
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h k hk
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h _ (Subgroup.mem_map.2 ⟨k, hk, rfl⟩)
-  · intro h k hk
-    obtain ⟨k', hk', rfl⟩ := Subgroup.mem_map.1 hk
-    have := congrArg φ (h k' hk')
-    simpa using this
-
 end Generic
 
 section Torus

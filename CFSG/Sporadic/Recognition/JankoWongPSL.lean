@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongPGL
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,7 +83,7 @@ theorem core_of_embedding (hF : IsOddPrimePower (Nat.card F)) {ι : K →* PGamm
     exact Nat.mul_div_cancel' (Dvd.dvd.mul_left (dvd_trans (by norm_num)
       (eight_dvd_sq_sub_one hqodd)) _)
   have hq8 : Nat.card F % 8 = 3 ∨ Nat.card F % 8 = 5 := by
-    apply PGLStep.mod_eight_of_two_part hqodd
+    apply mod_eight_of_two_part hqodd
     intro h
     apply h8
     rw [← hKcard, hLcard]
@@ -133,7 +135,7 @@ theorem core_of_embedding (hF : IsOddPrimePower (Nat.card F)) {ι : K →* PGamm
     rw [Nat.card_congr eC.toEquiv, DihedralGroup.nat_card]
   have hcent : κ.range ⊓ Subgroup.centralizer ({κ t} : Set K) =
       (⊤ ⊓ Subgroup.centralizer ({t} : Set (PSL2 F))).map κ := by
-    rw [CFSG.ABGDGroups.map_inf_centralizer_of_injective κ hκinj ⊤ t,
+    rw [map_inf_centralizer_singleton κ hκinj ⊤ t,
       ← MonoidHom.range_eq_map]
   have hcardC : Nat.card (κ.range ⊓ Subgroup.centralizer ({κ t} : Set K) : Subgroup K) =
       2 * m := by

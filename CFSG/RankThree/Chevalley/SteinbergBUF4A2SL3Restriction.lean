@@ -319,10 +319,10 @@ theorem canonicalRep_negOne_conj_xUnit
         (canonicalRep (coxeterSystem Tag.F4) M w₀)⁻¹ = xUnit Tag.F4 M k c := by
   have h2 : (2 : M) = 0 := CharTwo.two_eq_zero
   constructor
-  · rw [← pinnedX_single, canonicalRep_mul_pinnedX_mul_inv_of_two h2 w₀ (isRoot_single _ k), hw,
+  · rw [← pinnedX_single, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w₀ (isRoot_single _ k), hw,
       pinnedX_neg_single]
   · rw [← pinnedX_neg_single,
-      canonicalRep_mul_pinnedX_mul_inv_of_two h2 w₀ (isRoot_neg_single _ k), hw, neg_neg,
+      StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w₀ (isRoot_neg_single _ k), hw, neg_neg,
       pinnedX_single]
 
 theorem canonicalRep_negOne_conj_mem

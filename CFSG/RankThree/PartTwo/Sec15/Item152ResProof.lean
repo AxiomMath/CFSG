@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec15.Item152ConfAProofTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -31,11 +32,11 @@ theorem le_deltaZero_of_tData (hA : Late.IsE27 A) (hbot : ∃ B, IsHyperplane A 
   set U := ⁅N, A⁆ with hU
   have hT := hTd.mem_t
   have hAN : A ≤ Subgroup.normalizer (N : Set G) :=
-    Late.le_normalizer_inf hT.prop.1.1.1.2.2
-      (hPd.norm_p.trans (Sec6.normalizer_le_normalizer_normalizer P))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hT.prop.1.1.1.2.2
+      (hPd.norm_p.trans (normalizer_le_normalizer_normalizer P))
   have hUN : U ≤ N := Subgroup.le_normalizer_iff_commutator_le_left.mp hAN
   have hAU : A ≤ Subgroup.normalizer (U : Set G) :=
-    Sec14.le_normalizer_commutator hAN Subgroup.le_normalizer
+    le_normalizer_commutator_of hAN Subgroup.le_normalizer
   have hTK : T ≤ K := le_sup_left.trans hKd.le_k
   have hPK : P ≤ K := le_sup_right.trans hKd.le_k
   have hUK : U ≤ K := hUN.trans (inf_le_left.trans hTK)

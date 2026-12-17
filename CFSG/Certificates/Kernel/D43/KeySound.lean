@@ -20,9 +20,9 @@ theorem canon_of_bits {X : Nat} (h0 : vP X &&& vM X = 0) (hp : vP X < 2 ^ 154)
   unfold canon
   simp only [PackFld.strictB_eqP, bAnd_iff]
   refine ⟨by rw [show Nat.land (vP X) (vM X) = 0 from h0]; rfl, ?_, ?_⟩
-  · rw [PackFld.shl_eq, Nat.one_mul]
+  · rw [PF.shl_eq, Nat.one_mul]
     exact Nat.blt_eq.mpr hp
-  · rw [PackFld.shl_eq, Nat.one_mul]
+  · rw [PF.shl_eq, Nat.one_mul]
     exact Nat.blt_eq.mpr hm
 
 theorem vneg_bits {X : Nat} (hc : canon X = true) : vP (vneg X) = vM X ∧ vM (vneg X) = vP X := by

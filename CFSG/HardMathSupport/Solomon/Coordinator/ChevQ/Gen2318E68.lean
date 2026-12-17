@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.ExcOrder
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -41,57 +46,13 @@ theorem center_eq_bot_of_E68 (hGA : CFSG.Open.GriessAllModelsStatement) {Y : Typ
       ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E6 q, hv⟩ ⟨rfl, rfl⟩
       (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨.E6 q, hv⟩).Group)
     rw [hq2, hqe] at hm
-    have h := center_dvd_table hGA (isQuasisimple_of_open_aux hq) e hm
+    have h := center_dvd_table hGA (Quasithin.B1Red.isQuasisimple_of_open hq) e hm
     have h1 : (genericOrders .E6 0 2 3).1 * (genericOrders .E6 0 2 3).2 *
         ((exceptionalOrders .E6 0 2 3).1 * (exceptionalOrders .E6 0 2 3).2) = 1 := by
       decide
     rw [h1] at h
     exact Subgroup.eq_bot_of_card_eq _ (Nat.dvd_one.1 h)
   | _ => exact absurd hd (by simp [IsE6EightIndex])
-
-theorem conj_eq_one_mem_center {G : Type*} [Group G] {g : G}
-    (h : (MulAut.conj g : MulAut G) = 1) : g ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have hx : g * x * g⁻¹ = x := congrArg (fun φ : MulAut G => φ x) h
-  have hx' : g * x = x * g := by
-    calc g * x = (g * x * g⁻¹) * g := by group
-      _ = x * g := by rw [hx]
-  exact hx'.symm
-
-theorem conj_injective_of_center_eq_bot {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have h := conj_eq_one_mem_center hg
-  rw [hZ, Subgroup.mem_bot] at h
-  exact h
-
-theorem isElemAbelian_sup_of_comm {Ω : Type*} [Group Ω] {p : ℕ} {P Q : Subgroup Ω}
-    (hP : IsElemAbelian p P) (hQ : IsElemAbelian p Q)
-    (hc : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) : IsElemAbelian p (P ⊔ Q) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx, u, hu, hxu⟩ := i224_mem_sup_of_comm hc a.2
-    obtain ⟨x', hx', u', hu', hxu'⟩ := i224_mem_sup_of_comm hc b.2
-    apply Subtype.ext
-    change (a : Ω) * b = b * a
-    rw [hxu, hxu']
-    have e1 : ∀ s ∈ P, ∀ t ∈ P, s * t = t * s := fun s hs t ht =>
-      congrArg Subtype.val (hP.1.is_comm.comm ⟨s, hs⟩ ⟨t, ht⟩)
-    have e2 : ∀ s ∈ Q, ∀ t ∈ Q, s * t = t * s := fun s hs t ht =>
-      congrArg Subtype.val (hQ.1.is_comm.comm ⟨s, hs⟩ ⟨t, ht⟩)
-    calc x * u * (x' * u') = x * (u * x') * u' := by group
-      _ = x * (x' * u) * u' := by rw [← hc x' hx' u hu]
-      _ = (x * x') * (u * u') := by group
-      _ = (x' * x) * (u' * u) := by rw [e1 x hx x' hx', e2 u hu u' hu']
-      _ = x' * (x * u') * u := by group
-      _ = x' * (u' * x) * u := by rw [hc x hx u' hu']
-      _ = x' * u' * (x * u) := by group
-  · obtain ⟨x, hx, u, hu, rfl⟩ := i224_mem_sup_of_comm hc hy
-    have hxp : x ^ p = 1 := hP.2 x hx
-    have hup : u ^ p = 1 := hQ.2 u hu
-    have e1 : Commute x u := hc x hx u hu
-    rw [e1.mul_pow, hxp, hup, one_mul]
 
 theorem two_local_card_le {X : Type} [Group X] [Finite X] {E D P : Subgroup X} {k₁ k₂ : ℕ}
     (hE : IsElemAbelian 3 E) (hD : IsElemAbelian 3 D)
@@ -100,9 +61,9 @@ theorem two_local_card_le {X : Type} [Group X] [Finite X] {E D P : Subgroup X} {
     (hP : P ≠ ⊥) (hP2 : IsPGroup 2 ↥P)
     (h1 : Nat.card E = 3 ^ k₁) (h2 : Nat.card D = 3 ^ k₂) :
     k₁ + k₂ ≤ GLATwoLocalRank 3 X := by
-  have hTel : IsElemAbelian 3 (E ⊔ D) := isElemAbelian_sup_of_comm hE hD hc
+  have hTel : IsElemAbelian 3 (E ⊔ D) := IsElemAbelian.sup_of_commute hE hD hc
   have hTcard : Nat.card ↥(E ⊔ D) = 3 ^ (k₁ + k₂) := by
-    rw [i224_card_sup hc hd, h1, h2, pow_add]
+    rw [card_sup_of_comm hc hd, h1, h2, pow_add]
   have hTN : E ⊔ D ≤ Subgroup.normalizer (P : Set X) := sup_le hEN hDN
   exact le_glaTwoLocalRank_of_le_normalizer (p := 3) (by norm_num) hP hP2 hTel hTN hTcard
 
@@ -142,20 +103,6 @@ theorem three_dvd_of_zpow_mem {X : Type*} [Group X] {K : Subgroup X} {b : X} (hb
         _ = (k * k) * (c * c) := by group
     rw [hb, hc2, inv_mul_cancel_left]
     exact Subgroup.mul_mem _ hc hc
-
-theorem zpow_eq_one_of_three_dvd {X : Type*} [Group X] {b : X} (hb3 : b ^ 3 = 1) {j : ℤ}
-    (h : (3 : ℤ) ∣ j) : b ^ j = 1 := by
-  obtain ⟨m, rfl⟩ := h
-  have hb3' : b ^ (3 : ℤ) = 1 := by simpa using hb3
-  rw [zpow_mul, hb3', one_zpow]
-
-theorem mem_center_of_mem_centralizer {X : Type*} [Group X] {K : Subgroup X} {x : X}
-    (hxK : x ∈ K) (hx : x ∈ Subgroup.centralizer (K : Set X)) :
-    (⟨x, hxK⟩ : ↥K) ∈ Subgroup.center ↥K := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  apply Subtype.ext
-  exact Subgroup.mem_centralizer_iff.1 hx (g : X) g.2
 
 theorem gen2318Index_of_E62 {d : TauCeti.LieTypeIndex} (h : IsE62Index d) : Gen2318Index d := by
   cases d with
@@ -224,7 +171,7 @@ theorem rank_bound_of_fixed {X : Type} [Group X] [Finite X] {K B : Subgroup X} {
     rw [actHom_mk] at hs
     have hm : K.normalizerMonoidHom ⟨b, hbN⟩ (eKS.symm h.1) = eKS.symm h.1 := hπinj _ _ hs
     have hc := congrArg Subtype.val hm
-    rw [coe_normalizerMonoidHom] at hc
+    rw [actN_mk_coe] at hc
     rw [hψ]
     exact hc
   have hbcomm : ∀ h : ↥H, b * ψ h = ψ h * b := by
@@ -259,9 +206,9 @@ theorem rank_bound_of_fixed {X : Type} [Group X] [Finite X] {K B : Subgroup X} {
   have hDel : IsElemAbelian 3 D := i271_isElemAbelian_of_le hBel hDB
   have hC'el : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set X)) :=
     i271_isElemAbelian_of_le hBel inf_le_left
-  obtain ⟨c₀, hc₀⟩ := i271_exists_card_eq Nat.prime_three hC'el
+  obtain ⟨c₀, hc₀⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hC'el
   have hpc : CFSG.Open.pRank 3 (B ⊓ Subgroup.centralizer (K : Set X)) = c₀ :=
-    i271_pRank_eq Nat.prime_three hC'el hc₀
+    LocalBalance.pRank_eq_of_card Nat.prime_three hC'el hc₀
   have hb1 : b ≠ 1 := by
     intro h
     apply hbnot 1 K.one_mem
@@ -282,7 +229,7 @@ theorem rank_bound_of_fixed {X : Type} [Group X] [Finite X] {K B : Subgroup X} {
     rw [Subgroup.mem_bot]
     exact zpow_eq_one_of_three_dvd hb3 h3
   have hDcard : Nat.card D = 3 ^ (c₀ + 1) := by
-    have h := i224_card_sup hcommZC hzC
+    have h := card_sup_of_comm hcommZC hzC
     rw [hD, h, hzcard, hc₀, pow_succ']
   have hDN : D ≤ Subgroup.normalizer ((P.map ψ : Subgroup X) : Set X) := by
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
@@ -331,9 +278,9 @@ theorem rank_bound_of_fixed {X : Type} [Group X] [Finite X] {K B : Subgroup X} {
     have h0 := (Subgroup.eq_bot_iff_forall _).1 hZ _ hcentral
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val h0
-  obtain ⟨k₁, hk₁⟩ := i271_exists_card_eq Nat.prime_three hEel
+  obtain ⟨k₁, hk₁⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hEel
   have hk₁4 : 4 ≤ k₁ := by
-    have h := i271_pRank_eq Nat.prime_three hEel hk₁
+    have h := LocalBalance.pRank_eq_of_card Nat.prime_three hEel hk₁
     omega
   have hcount := two_local_card_le hEX_el hDel hEX_comm hEX_inter hEX_N hDN hPX_ne hPX2
     (k₁ := k₁) (k₂ := c₀ + 1) (hEX_card.trans hk₁) hDcard
@@ -354,10 +301,10 @@ theorem gamma_input {S : Type} [Group S] [Finite S] (A : Subgroup (MulAut S))
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hιinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot hcenS
+    conj_injective_of_center_bot hcenS
   have hA0el : IsElemAbelian 3 ((MulAut.conj : S →* MulAut S).range ⊓ A) :=
     i271_isElemAbelian_of_le hAel inf_le_right
-  obtain ⟨m, hm⟩ := i271_exists_card_eq Nat.prime_three hA0el
+  obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hA0el
   have hmul := Subgroup.relIndex_mul_card ((MulAut.conj : S →* MulAut S).range) A
   rw [hm, hAcard] at hmul
   have hm4 : 4 ≤ m := by
@@ -435,7 +382,7 @@ theorem gamma_input {S : Type} [Group S] [Finite S] (A : Subgroup (MulAut S))
   obtain ⟨EH, hEH⟩ : ∃ EH : Subgroup (MulAut ↥H), EH = G'.map (MulAut.conj : ↥H →* MulAut ↥H) :=
     ⟨_, rfl⟩
   have hEHcard : Nat.card EH = 3 ^ 4 := by
-    rw [hEH, Subgroup.card_map_of_injective (conj_injective_of_center_eq_bot hHcen), hG'card]
+    rw [hEH, Subgroup.card_map_of_injective (conj_injective_of_center_bot hHcen), hG'card]
   have hEHel : IsElemAbelian 3 EH := by
     rw [hEH]
     exact CFSG.SectionRank.isElemAbelian_map hG'el MulAut.conj
@@ -547,7 +494,7 @@ theorem E68OutThree_holds :
       show eG.symm g * x * (eG.symm g)⁻¹ = α x
       apply eG.injective
       rw [hαx, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-    obtain ⟨n, hn⟩ := i271_exists_card_eq Nat.prime_three hA
+    obtain ⟨n, hn⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hA
     let f := Ψ.comp A.subtype
     have hker_le : f.ker ≤ (MulAut.conj : S →* MulAut S).range.subgroupOf A := by
       intro α hα
@@ -651,7 +598,7 @@ theorem gen2318E68Outer_of_inputs (hGA : CFSG.Open.GriessAllModelsStatement)
       have h2 : (QuotientGroup.mk (k * ⟨x, hx⟩ * k⁻¹ : ↥K) : ↥K ⧸ Subgroup.center ↥K) =
           QuotientGroup.mk (K.normalizerMonoidHom ⟨b, hbN⟩ ⟨x, hx⟩) := h1
       have h3 := congrArg Subtype.val (hπinj _ _ h2)
-      rw [coe_normalizerMonoidHom] at h3
+      rw [actN_mk_coe] at h3
       exact h3
     calc x * ((k : X)⁻¹ * b) = (k : X)⁻¹ * ((k : X) * x * (k : X)⁻¹) * b := by group
       _ = (k : X)⁻¹ * (b * x * b⁻¹) * b := by rw [key]

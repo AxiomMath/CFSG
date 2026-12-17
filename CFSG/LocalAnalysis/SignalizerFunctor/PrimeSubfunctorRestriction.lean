@@ -43,7 +43,7 @@ theorem signalizer_prime_subfunctor_restriction
       ((le_of_eq (signalizer_value_common_fixed prime rank actor values conditions.balanced member).symm)
         |>.trans inf_le_left |>.trans Subgroup.le_normalizer) common_normalized
   have hull_restriction := ambient_fixed_normalized_prime_hull_restriction prime prime_prime actor
-    target restrictedTarget (elementary_abelian_isPGroup prime actor elementary) inf_le_left
+    target restrictedTarget (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) inf_le_left
     target_normalized restricted_normalized (conditions.coprime selected member)
     (conditions.solvable selected member) restricted_fixed_normalized primes
   have original_hull := signalizer_prime_value_eq_fixed_hull prime rank prime_prime actor elementary

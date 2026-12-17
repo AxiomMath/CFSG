@@ -103,7 +103,7 @@ public theorem hkt_burnside_iv51_prepared_minimal_choice_of_minimal_choice
   have hPN_card : Nat.card (PN : Subgroup N) = Nat.card (S : Subgroup Q) := by
     have hSN_card : Nat.card (SN : Subgroup N) = Nat.card (S : Subgroup Q) := by
       simpa [SN, Sylow.coe_subtype] using
-        (natCard_subgroupOf_eq (H := (S : Subgroup Q)) (K := N) hS_le_N)
+        (rankThree_card_subgroupOf_eq (H := (S : Subgroup Q)) (K := N) hS_le_N)
     calc
       Nat.card (PN : Subgroup N) = Nat.card (SN : Subgroup N) := by
         rw [Sylow.card_eq_multiplicity PN, Sylow.card_eq_multiplicity SN]
@@ -227,7 +227,7 @@ public theorem hkt_burnside_iv51_first_growth_subgroup_of_minimal_choice
   have hD_card_lt_E : Nat.card Dsub < Nat.card Esub := by
     have hcardD_eq : Nat.card Dsub = Nat.card D_S := by
       exact (by simpa [Dsub, D_S, Ssub] using
-        (natCard_subgroupOf_eq (H := Dsub) (K := Ssub) hD_le_Ssub).symm)
+        (rankThree_card_subgroupOf_eq (H := Dsub) (K := Ssub) hD_le_Ssub).symm)
     have hcardNS_eq : Nat.card Esub = Nat.card NS := by
       exact (by simpa [Esub, NS, Ssub] using
         (Subgroup.card_map_of_injective (K := NS) (f := Ssub.subtype) Ssub.subtype_injective))
@@ -301,7 +301,7 @@ public theorem hkt_burnside_iv51_second_growth_subgroup_of_minimal_choice
   have hD_card_lt_Estar : Nat.card Dsub < Nat.card Estar := by
     have hcardD_eq : Nat.card Dsub = Nat.card D_T := by
       exact (by simpa [D_T, Tstar] using
-        (natCard_subgroupOf_eq (H := Dsub) (K := Tstar) hD_le_Tstar).symm)
+        (rankThree_card_subgroupOf_eq (H := Dsub) (K := Tstar) hD_le_Tstar).symm)
     have hcardNT_eq : Nat.card Estar = Nat.card NT := by
       exact (by simpa [Estar, NT, Tstar] using
         (Subgroup.card_map_of_injective (K := NT) (f := Tstar.subtype) Tstar.subtype_injective))

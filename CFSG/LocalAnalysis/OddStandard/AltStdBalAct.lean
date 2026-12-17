@@ -173,7 +173,7 @@ theorem mem_sup_of_signHom_eq_one (h : Setting G L n) (d : Cyc L Q z)
     exact ⟨hK, hC⟩
   have : (c' : G) = ((c' : G) * (l : G)⁻¹) * l := by group
   rw [this]
-  exact mul_mem (mem_sup_right hQ) (mem_sup_left l.2)
+  exact mul_mem (Subgroup.mem_sup_right hQ) (Subgroup.mem_sup_left l.2)
 
 theorem mem_sup_iff (h : Setting G L n) (d : Cyc L Q z) (e : L ≃* alternatingGroup (Fin n))
     {c : G} (hcC : c ∈ centralizer ({z} : Set G)) :
@@ -221,3 +221,26 @@ theorem mem_sup_iff_mul (d : Cyc L Q z) {c : G} : c ∈ L ⊔ Q ↔ ∃ l ∈ L,
 end Index
 
 end CFSG.OddStandard.AltStdBal
+
+end
+
+namespace CFSG.OddStandard.AltStdSmall4
+open Subgroup
+open Equiv
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ} {θ : L ≃* alternatingGroup (Fin n)}
+
+omit [Finite G] in
+public theorem rho_conj_eq (θ : L ≃* alternatingGroup (Fin n)) (hn : 8 ≤ n) {x : G}
+    (hx : x ∈ normalizer (L : Set G)) (a b : L) (hab : (b : G) = x * a * x⁻¹) :
+    AltStdBal.rho θ hn ⟨x, hx⟩ * (θ a : Perm (Fin n)) * (AltStdBal.rho θ hn ⟨x, hx⟩)⁻¹ =
+      (θ b : Perm (Fin n)) := by
+  have h1 := AltStdBal.rho_conj θ hn ⟨x, hx⟩ (θ a)
+  have h2 : (⟨x * ((θ.symm (θ a) : L) : G) * x⁻¹,
+      (mem_normalizer_iff.mp hx _).mp (θ.symm (θ a)).2⟩ : L) = b := by
+    apply Subtype.ext
+    simp [hab]
+  rw [h2] at h1
+  exact h1
+
+end CFSG.OddStandard.AltStdSmall4

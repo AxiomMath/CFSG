@@ -108,7 +108,7 @@ theorem chain_twin_data_seven3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
   have hΩ := c.hΩ
   have hm4 : 4 ≤ 7 := by norm_num
   have cq := ctx_centralQuot3 hm4
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hdim : 13 ≤ Module.finrank (GaloisField 3 1) (Vm 7 (GaloisField 3 1)) := by
     rw [finrank_minus 3 1 7 (by omega)]
@@ -119,7 +119,7 @@ theorem chain_twin_data_seven3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < 7 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have a23 : DNodes3.Adj (⟨2, by omega⟩ : Fin (7 - 1)) ⟨3, by omega⟩ := by fr_idx
   have a34 : DNodes3.Adj (⟨3, by omega⟩ : Fin (7 - 1)) ⟨4, by omega⟩ := by fr_idx
   have a35 : DNodes3.Adj (⟨3, by omega⟩ : Fin (7 - 1)) ⟨5, by omega⟩ := by fr_idx
@@ -147,7 +147,7 @@ theorem chain_twin_data_seven3 (c : Q3TC.TCtx3 .POmegaMinus 7 Ω K z)
   obtain ⟨xM, hxM⟩ := hΩ.classical M hMΩ
   obtain ⟨cM⟩ := c.exists_ctx_member hsingle hMΩ hxM
   have hmemM : ∀ a : Fin (7 - 1), nd.J a ∈ centralizingMembers Ω {xM} := fun a =>
-    mem_centralizingMembers_of_commutes (nd.mem a) hxM.mem (commutes_symm (nd.commK a))
+    mem_centralizingMembers_of_commutes (nd.mem a) hxM.mem (Commutes.symm (nd.commK a))
   have hnb : ∀ a : Fin (7 - 1), ∃ b : Fin (7 - 1), DNodes3.Adj a b := by
     rintro ⟨a, ha⟩
     have : a < 6 := ha

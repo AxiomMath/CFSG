@@ -44,8 +44,8 @@ theorem engine (S : Setting146 G T M) (c19 : Conc14619 T M)
   have hK := cK.hKc
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
-  have hUp : IsPGroup 2 (uOfL22 T M) := isPGroup_of_isElemAbelian hUab
-  have hEp : IsPGroup 2 E := isPGroup_of_isElemAbelian hEab
+  have hUp : IsPGroup 2 (uOfL22 T M) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
+  have hEp : IsPGroup 2 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab
   have hUKU : U₁ ⊔ U₂ ≤ uOfL22 T M := sup_le cK.hU₁U cK.hU₂U
   have hHU : mcOf T ≤ Subgroup.normalizer (uOfL22 T M : Set G) := le_normalizer_conjClosure _ _
   have hUN : uOfL22 T M ≤ Subgroup.normalizer (Zz : Set G) := S.conjClosure_le_normalizer_Z hG
@@ -77,9 +77,9 @@ theorem engine (S : Setting146 G T M) (c19 : Conc14619 T M)
     · exfalso
       apply hne
       have : conjSub s⁻¹ (conjSub s Kp) = conjSub s⁻¹ K := by rw [h]
-      rw [conjSub_conjSub_inv, conjSub_eq_of_mem_normalizer (Subgroup.inv_mem _ cK.hsK)] at this
+      rw [conjSub_conjSub_inv, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ cK.hsK)] at this
       exact this
-    · exact mem_normalizer_of_conjSub_eq h
+    · exact SBc13.mem_normalizer_of_conjSub_eq_self h
   set X₀ : Subgroup G := K ⊔ Subgroup.zpowers s with hX₀
   have hX₀Kp : X₀ ≤ Subgroup.normalizer (Kp : Set G) :=
     sup_le hnormKp_K (Subgroup.zpowers_le.mpr hs_Kp)
@@ -101,9 +101,9 @@ theorem engine (S : Setting146 G T M) (c19 : Conc14619 T M)
   have hX₀W : X₀ ≤ Subgroup.normalizer (W : Set G) := le_normalizer_conjClosure A₁ X₀
   have hX₀WZ : X₀ ≤ Subgroup.normalizer ((W ⊔ Zz : Subgroup G) : Set G) := by
     intro x hx
-    apply mem_normalizer_of_conjSub_eq
-    rw [conjSub_sup, conjSub_eq_of_mem_normalizer (hX₀W hx),
-      conjSub_eq_of_mem_normalizer (hX₀Z hx)]
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
+    rw [conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hX₀W hx),
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hX₀Z hx)]
   have hcases := cK.submodule_cases S (W := W ⊔ Zz) le_sup_right (sup_le hWUK (cK.hSec.le.trans le_sup_left))
     (le_sup_left.trans hX₀WZ)
   have hsWZ : s ∈ Subgroup.normalizer ((W ⊔ Zz : Subgroup G) : Set G) :=
@@ -118,11 +118,11 @@ theorem engine (S : Setting146 G T M) (c19 : Conc14619 T M)
       rw [this] at hA₁c
       simp at hA₁c
     · exfalso
-      have := conjSub_eq_of_mem_normalizer hsWZ
+      have := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hsWZ
       rw [h] at this
       exact cK.conjSub_ne this
     · exfalso
-      have h1 := conjSub_eq_of_mem_normalizer hsWZ
+      have h1 := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hsWZ
       rw [h] at h1
       have h2 : conjSub s U₂ = conjSub s U₁ := by rw [h1, ← cK.hU₂]
       exact cK.ne_U₂ ((conjSub_inj s).mp h2).symm
@@ -156,8 +156,8 @@ theorem engine (S : Setting146 G T M) (c19 : Conc14619 T M)
   have hA₁E : A₁ ≤ E := by
     rw [hA₁, hE]; exact conjSub_mono g (Z_le_conjClosure_VZ T M (mcOf T))
   have hUKc : ∀ x ∈ U₁ ⊔ U₂, ∀ y ∈ U₁ ⊔ U₂, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm hUab (hUKU hx) (hUKU hy)
-  have hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => isElemAbelian_comm hEab hx hy
+    StandardType.a8nr_comm_of_mem hUab (hUKU hx) (hUKU hy)
+  have hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hEab hx hy
   have hpair := relIndex_eq_of_commutator_le (X := U₁ ⊔ U₂) (Y := E) (C := A₁) hEab hA₁c
     (Subgroup.commutator_le.mpr fun w hw e he => by
       rw [commutatorElement_def]; exact hcomm w hw e he)

@@ -1,17 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.OrthFin
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 
 open Equiv Equiv.Perm
-
-private lemma pow_mod_two {C : Type*} [Group C] {y : C} (hy : y * y = 1) (n : ℕ) :
-    y ^ (n % 2) = y ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 2]
-  rw [pow_add, pow_mul, pow_two, hy, one_pow, mul_one]
 
 theorem exists_pi {G : Type} [Group G] {K M : Subgroup G}
     (hcomm : ∀ x ∈ M, ∀ y ∈ M, x * y = y * x) (hsq : ∀ x ∈ M, x * x = 1)
@@ -34,7 +30,7 @@ theorem exists_pi {G : Type} [Group G] {K M : Subgroup G}
     rw [← Finset.prod_mul_distrib]
     apply Finset.prod_congr rfl
     intro i _
-    rw [Pi.add_apply, ZMod.val_add, pow_mod_two (hx i), pow_add]
+    rw [Pi.add_apply, ZMod.val_add, Harada.pow_mod_two (hx i), pow_add]
   have hpiM_single : ∀ i : Fin 5, piM (Pi.single i 1) = x i := by
     intro i
     show (∏ j, x j ^ ((Pi.single i (1 : ZMod 2) : Fv5) j).val) = x i

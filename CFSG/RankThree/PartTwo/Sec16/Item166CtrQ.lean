@@ -17,40 +17,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
 
-omit [Finite G] in
-private theorem commutator_zpowers_le_of_forall {K N : Subgroup G} {d : G}
-    (hdN : d ∈ Subgroup.normalizer (N : Set G))
-    (h : ∀ x ∈ K, ⁅x, d⁆ ∈ N) :
-    ⁅K, Subgroup.zpowers d⁆ ≤ N := by
-  have key : ∀ t ∈ Subgroup.zpowers d, t ∈ Subgroup.normalizer (N : Set G) ∧
-      ∀ x ∈ K, ⁅x, t⁆ ∈ N := by
-    intro t ht
-    rw [Subgroup.zpowers_eq_closure] at ht
-    induction ht using Subgroup.closure_induction with
-    | mem y hy =>
-        rw [Set.mem_singleton_iff] at hy
-        subst y
-        exact ⟨hdN, h⟩
-    | one =>
-        exact ⟨Subgroup.one_mem _, fun x _ => by
-          rw [commutatorElement_one_right]
-          exact N.one_mem⟩
-    | mul a b ha hb iha ihb =>
-        refine ⟨Subgroup.mul_mem _ iha.1 ihb.1, fun x hx => ?_⟩
-        rw [commutatorElement_mul_right_eq_mul_conj,
-          show ⁅x, a⁆ * a * ⁅x, b⁆ * a⁻¹ = ⁅x, a⁆ * (a * ⁅x, b⁆ * a⁻¹) by group]
-        exact N.mul_mem (iha.2 x hx)
-          ((Subgroup.mem_normalizer_iff.mp iha.1 ⁅x, b⁆).mp (ihb.2 x hx))
-    | inv a ha iha =>
-        refine ⟨Subgroup.inv_mem _ iha.1, fun x hx => ?_⟩
-        have hxa : ⁅a, x⁆ ∈ N := by
-          have h1 := N.inv_mem (iha.2 x hx)
-          rwa [commutatorElement_inv] at h1
-        rw [commutatorElement_inv_right]
-        simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ iha.1) ⁅a, x⁆).mp hxa
-  rw [Subgroup.commutator_le]
-  exact fun x hx t ht => (key t ht).2 x hx
-
 private theorem le_normalizer_y0_of_mem_scriptQ (h : Sec17Std G A c L Y₀) {S : Subgroup G}
     (hS2 : IsPGroup 2 S) (hSQ : S ∈ scriptQ A (lB A)) :
     S ≤ Subgroup.normalizer (Y₀ : Set G) := by
@@ -293,7 +259,7 @@ private theorem exists_centralizer_of_not_le (h : Sec17Std G A c L Y₀)
     exact (Subgroup.inf_normalizer_le_normalizer_inf (H := Q ⊔ S)
       (K := Subgroup.normalizer (S : Set G))) ⟨h1, h2⟩
   have hcommK : ⁅K, Subgroup.zpowers c⁆ ≤ S :=
-    commutator_zpowers_le_of_forall hcS fun x hx =>
+    ggQ2x_commutator_zpowers_le hcS fun x hx =>
       commutatorElement_mem_of_mem_sup h hJ h1523 hcS hQ0S hSY x (hKW hx)
   have hR3 : IsPGroup 3 (Subgroup.zpowers c) :=
     IsPGroup.of_card (n := 1)

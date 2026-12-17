@@ -6,6 +6,12 @@ public import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 public import CFSG.RankThree.PartOne.S12.AmbientTransport
 public import CFSG.RankThree.PartOne.S12.ModelTransport
 public import CFSG.RankThree.PartOne.CTP.ExtB
+import CFSG.Mathlib.Algebra.Group.Even
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Open.PGLModelStated
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item22Sec7
 
 public section
 
@@ -15,19 +21,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp projOmegaMinus)
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedSL specialLinearGroupEquivStatedSL)
 open CFSG.RankThree.PartOne (CentrallyLThree CTTorusCondition chainAdj ExtCurtisTitsA
   ExtCurtisTitsCThreeSp ExtCurtisTitsBThree ExtCurtisTitsCThreeU)
-
-theorem two_le_of_pos_of_even {m : ℕ} (hm0 : 0 < m) (hm : Even m) : 2 ≤ m := by
-  obtain ⟨k, rfl⟩ := hm
-  omega
-
-theorem three_dvd_two_pow_sub_one_of_even {m : ℕ} (hm : Even m) : 3 ∣ 2 ^ m - 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  have h := Nat.sub_dvd_pow_sub_pow 4 1 k
-  have h4 : (4 : ℕ) ^ k = 2 ^ (k + k) := by
-    rw [← two_mul, pow_mul]
-    norm_num
-  rw [one_pow, h4, show (4 : ℕ) - 1 = 3 by norm_num] at h
-  exact h
 
 theorem statedClassicalModel_psl_of_mulEquiv_projSL {X : Type} [Group X] {n a : ℕ} (hn : 2 ≤ n)
     (ha : 1 ≤ a) (hna : n = 2 → 2 ≤ a) (e : X ≃* projSL n (GaloisField 2 a)) :
@@ -46,15 +39,15 @@ theorem statedClassicalModel_psl_of_mulEquiv_projSL {X : Type} [Group X] {n a : 
     have := h4 h.1
     omega
   · exact ((CFSG.Adapters.RankTwoModelTransports.statedProjEquivMapMk (StatedSL n _)).trans
-      (MulEquiv.subgroupCongr (PartOne.projImage_statedSL_eq_projSL n _))).symm
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL n _))).symm
 
 theorem statedClassicalModel_psp_of_mulEquiv_projSp {X : Type} [Group X] {a : ℕ} (ha : 2 ≤ a)
     (e : X ≃* projSp 2 (GaloisField 2 a)) : StatedClassicalModel X .PSp 2 2 a :=
-  PartOne.statedClassicalModel_of_equiv e.symm (statedClassicalModel_projSp_two ha)
+  Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm (statedClassicalModel_projSp_two ha)
 
 theorem statedClassicalModel_psu_of_mulEquiv_projSU {X : Type} [Group X] {a : ℕ} (ha : 1 ≤ a)
     (e : X ≃* projSU 4 2 a) : StatedClassicalModel X .PSU 4 2 a :=
-  PartOne.statedClassicalModel_of_equiv e.symm (statedClassicalModel_projSU le_rfl ha)
+  Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm (statedClassicalModel_projSU le_rfl ha)
 
 variable {G : Type} [Group G]
 
@@ -73,10 +66,6 @@ theorem sup_three_eq_iSup {α : Type*} [CompleteLattice α] (K : Fin 3 → α) :
   · exact le_sup_left.trans le_sup_left
   · exact le_sup_right.trans le_sup_left
   · exact le_sup_right
-
-theorem vec_three_eq {α : Type*} (K : Fin 3 → α) : ![K 0, K 1, K 2] = K := by
-  funext i
-  fin_cases i <;> rfl
 
 theorem chainAdj_fin_three {i j : Fin 3} (h : chainAdj i j) :
     (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1) := by
@@ -102,17 +91,6 @@ theorem IsChainSystem.commuting {r : ℕ} {E : Subgroup G} {K : Fin r → Subgro
 theorem IsChainSystem.commuting_zero_two {E : Subgroup G} {K : Fin 3 → Subgroup G}
     (hK : IsChainSystem 3 E K) : K 0 ≤ Subgroup.centralizer (K 2 : Set G) ∧ K 0 ⊓ K 2 = ⊥ :=
   hK.commuting (by decide) (by unfold chainAdj; decide)
-
-theorem relIndex_inf_eq_of_card_eq [Finite G] {E C : Subgroup G} {k : ℕ}
-    (h : Nat.card E = k * Nat.card (E ⊓ C : Subgroup G)) : (E ⊓ C).relIndex E = k := by
-  have h1 := Subgroup.relIndex_mul_card (E ⊓ C) E
-  rw [inf_of_le_left (inf_le_left : E ⊓ C ≤ E)] at h1
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans h)
-
-theorem IsChainSystem.ctTorusCondition [Finite G] {r : ℕ} {E : Subgroup G}
-    {K : Fin r → Subgroup G} (hK : IsChainSystem r E K) : CTTorusCondition 3 E K :=
-  ⟨fun i => ⟨hK.split i, relIndex_inf_eq_of_card_eq (hK.index i)⟩, fun i j hij =>
-    relIndex_inf_eq_of_card_eq (by rw [hK.index₂ i j hij]; norm_num)⟩
 
 theorem IsChainSystem.center_eq_bot [Finite G] {r : ℕ} {E : Subgroup G}
     {K : Fin r → Subgroup G} (hK : IsChainSystem r E K) (i : Fin r)
@@ -146,7 +124,7 @@ theorem curtisTitsRankThree_A_of (hA : ExtCurtisTitsA) (hm0 : 0 < m) (hm : Even 
     (h01 : IsSLThree (K 0 ⊔ K 1) m) (h12 : IsSLThree (K 1 ⊔ K 2) m) :
     Nonempty ((⨆ i, K i : Subgroup G) ⧸ Subgroup.center (⨆ i, K i : Subgroup G) ≃*
       projSL 4 (GaloisField 2 m)) := by
-  have hm2 := two_le_of_pos_of_even hm0 hm
+  have hm2 := two_le_of_even hm0 hm
   have hadj : ∀ i j : Fin 3, chainAdj i j → CentrallyLThree m ↥(K i ⊔ K j) := by
     intro i j h
     rcases chainAdj_fin_three h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -157,7 +135,7 @@ theorem curtisTitsRankThree_A_of (hA : ExtCurtisTitsA) (hm0 : 0 < m) (hm : Even 
     · rw [sup_comm]
       exact centrallyLThree_of_isSLThree (by omega) h12
   have hmod := (PartOne.extCurtisTitsA_ambient hA (I := ⨆ i, K i) le_rfl hm2 Nat.prime_three
-    (three_dvd_two_pow_sub_one_of_even hm) (isElementaryAbelian_of_isElemAbelian hK.elem) hK.le
+    (three_dvd_two_pow_sub_one_of_even hm) (StandardType.ggIsElementaryAbelian hK.elem) hK.le
     (le_iSup K) rfl
     (fun i => statedClassicalModel_psl_of_mulEquiv_projSL le_rfl (by omega) (fun _ => hm2)
       (hK2 i).some)
@@ -170,16 +148,16 @@ theorem curtisTitsRankThree_Sp_of (hSp : ExtCurtisTitsCThreeSp) (hm0 : 0 < m) (h
     (h12 : Nonempty ((K 1 ⊔ K 2 : Subgroup G) ≃* projSp 2 (GaloisField 2 m))) :
     Nonempty ((⨆ i, K i : Subgroup G) ⧸ Subgroup.center (⨆ i, K i : Subgroup G) ≃*
       projSp 3 (GaloisField 2 m)) := by
-  have hm2 := two_le_of_pos_of_even hm0 hm
+  have hm2 := two_le_of_even hm0 hm
   have hpsl : ∀ i, StatedClassicalModel ↥(K i) .PSL 2 2 m := fun i =>
     statedClassicalModel_psl_of_mulEquiv_projSL le_rfl (by omega) (fun _ => hm2) (hK2 i).some
   have hmod : StatedClassicalModel ↥(⨆ i, K i) .PSp 3 2 m :=
     PartOne.extCurtisTitsCThreeSp_ambient hSp hm2 Nat.prime_three
-      (three_dvd_two_pow_sub_one_of_even hm) (isElementaryAbelian_of_isElemAbelian hK.elem)
+      (three_dvd_two_pow_sub_one_of_even hm) (StandardType.ggIsElementaryAbelian hK.elem)
       hK.le (le_iSup K 0) (le_iSup K 1) (le_iSup K 2) (sup_three_eq_iSup K) (hpsl 0) (hpsl 1)
       (hpsl 2) hK.commuting_zero_two (centrallyLThree_of_isSLThree (by omega) h01)
       (statedClassicalModel_psp_of_mulEquiv_projSp hm2 h12.some)
-      (by rw [vec_three_eq K]; exact hK.ctTorusCondition)
+      (by rw [WeierstrassCurve.Jacobian.fin3_def K]; exact hK.ctTorusCondition)
   have hZ := hK.center_eq_bot 0
     (CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp _ _ _ _ hmod)
   obtain ⟨e⟩ := PartOne.projSp_of_statedClassicalModel hmod
@@ -194,10 +172,10 @@ theorem curtisTitsRankThree_B_of (hB : ExtCurtisTitsBThree) (hm0 : 0 < m) (hm : 
     ∃ b c : GaloisField 2 m, (∀ s : GaloisField 2 m, s ^ 2 + b * s + c ≠ 0) ∧
       Nonempty ((⨆ i, K i : Subgroup G) ⧸ Subgroup.center (⨆ i, K i : Subgroup G) ≃*
         projOmegaMinus 3 (GaloisField 2 m) b c) := by
-  have hm2 := two_le_of_pos_of_even hm0 hm
+  have hm2 := two_le_of_even hm0 hm
   have hmod : StatedClassicalModel ↥(⨆ i, K i) .POmegaMinus 4 2 m :=
     PartOne.extCurtisTitsBThree_ambient hB hm2 Nat.prime_three
-      (three_dvd_two_pow_sub_one_of_even hm) (isElementaryAbelian_of_isElemAbelian hK.elem)
+      (three_dvd_two_pow_sub_one_of_even hm) (StandardType.ggIsElementaryAbelian hK.elem)
       hK.le (le_iSup K 0) (le_iSup K 1) (le_iSup K 2) (sup_three_eq_iSup K)
       (statedClassicalModel_psl_of_mulEquiv_projSL le_rfl (by omega) (fun _ => hm2) h0.some)
       (statedClassicalModel_psl_of_mulEquiv_projSL le_rfl (by omega) (fun _ => hm2) h1.some)
@@ -205,7 +183,7 @@ theorem curtisTitsRankThree_B_of (hB : ExtCurtisTitsBThree) (hm0 : 0 < m) (hm : 
         h2.some)
       hK.commuting_zero_two (centrallyLThree_of_isSLThree (by omega) h01)
       (statedClassicalModel_psu_of_mulEquiv_projSU (by omega) h12.some)
-      (by rw [vec_three_eq K]; exact hK.ctTorusCondition) hstd
+      (by rw [WeierstrassCurve.Jacobian.fin3_def K]; exact hK.ctTorusCondition) hstd
   have hZ := hK.center_eq_bot 0
     (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaMinus _ _ _ _
       hmod).2
@@ -220,10 +198,10 @@ theorem curtisTitsRankThree_U_of (hU : ExtCurtisTitsCThreeU) (hm0 : 0 < m) (hm :
     (hstd : ¬ E ⊓ K 2 ≤ Subgroup.centralizer (K 1 : Set G)) :
     Nonempty ((⨆ i, K i : Subgroup G) ⧸ Subgroup.center (⨆ i, K i : Subgroup G) ≃*
       projSU 6 2 m) := by
-  have hm2 := two_le_of_pos_of_even hm0 hm
+  have hm2 := two_le_of_even hm0 hm
   exact PartOne.projSU_of_statedClassicalModel
     (PartOne.extCurtisTitsCThreeU_ambient hU hm2 Nat.prime_three
-      (three_dvd_two_pow_sub_one_of_even hm) (isElementaryAbelian_of_isElemAbelian hK.elem)
+      (three_dvd_two_pow_sub_one_of_even hm) (StandardType.ggIsElementaryAbelian hK.elem)
       hK.le (le_iSup K 0) (le_iSup K 1) (le_iSup K 2) (sup_three_eq_iSup K)
       (statedClassicalModel_psl_of_mulEquiv_projSL le_rfl (by omega) (fun _ => by omega)
         h0.some)
@@ -232,7 +210,7 @@ theorem curtisTitsRankThree_U_of (hU : ExtCurtisTitsCThreeU) (hm0 : 0 < m) (hm :
       (statedClassicalModel_psl_of_mulEquiv_projSL le_rfl (by omega) (fun _ => hm2) h2.some)
       hK.commuting_zero_two (centrallyLThree_of_isSLThree (by omega) h01)
       (statedClassicalModel_psu_of_mulEquiv_projSU (by omega) h12.some)
-      (by rw [vec_three_eq K]; exact hK.ctTorusCondition) hstd)
+      (by rw [WeierstrassCurve.Jacobian.fin3_def K]; exact hK.ctTorusCondition) hstd)
 
 end Cases
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.AS16.E2.Rank3
 public import CFSG.GH74.AS16.E2.Data
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -169,7 +170,7 @@ theorem not_isCompIn_conj_centralizer (he : Assembly.evenRank G ≤ 2) {L : Subg
   obtain ⟨E, hEL, hE3, hEcard⟩ := hE
   have hconjmem : ∀ x : G, x ∈ L → g⁻¹ * x * g ∈ conjugate L g := by
     intro x hx
-    rw [AS16.mem_conjugate_iff']
+    rw [OddStandard.SmallF3.Omega.mem_conjugate_iff]
     have : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rw [this]
     exact hx
@@ -201,7 +202,7 @@ theorem Cfg.isStandard (h : Cfg G T z L) (hterm : GLS.IsTerminalPair 2 z L)
     (hZ : center ↥L = ⊥) (hL3 : Local3Sub L) : IsStandardSubgroup L :=
   AS16.isStandardSubgroup_of_terminal h.pair.isQuasisimple h.pair.orderOf_eq
     h.pair.mem_centralizer (fun t htL ht2 => hterm.2.2.2 t ht2 htL)
-    (not_isCompIn_conj_centralizer h.quasithin h.pair.isQuasisimple (center_trivial hZ)
+    (not_isCompIn_conj_centralizer h.quasithin h.pair.isQuasisimple (eq_one_of_mem_centralizer_of_center_eq_bot hZ)
       hL3.elemAb9 hL3.exists3)
 
 theorem Cfg.lNormal (h : Cfg G T z L) : AS16.LNormal z L := by

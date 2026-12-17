@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C4Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -238,12 +239,6 @@ section Irreducible
 
 variable {F : Type} [Field F]
 
-theorem transvection_mulVec {i j : Fin 3} (hij : i ≠ j) (b : F) (v : Fin 3 → F) :
-    (SpecialLinearGroup.transvection hij b : Matrix (Fin 3) (Fin 3) F).mulVec v =
-      v + Pi.single i (b * v j) := by
-  rw [SpecialLinearGroup.transvection_coe, add_mulVec, one_mulVec, single_mulVec]
-  rfl
-
 theorem eq_top_of_transvection_invariant (X : AddSubgroup (Fin 3 → F))
     (hX : ∀ (i j : Fin 3) (hij : i ≠ j) (b : F) (v : Fin 3 → F), v ∈ X →
       (SpecialLinearGroup.transvection hij b : Matrix (Fin 3) (Fin 3) F).mulVec v ∈ X)
@@ -253,7 +248,7 @@ theorem eq_top_of_transvection_invariant (X : AddSubgroup (Fin 3 → F))
       Pi.single i (b * u j) ∈ X := by
     intro i j hij b u hu
     have h1 := X.sub_mem (hX i j hij b u hu) hu
-    rwa [transvection_mulVec, add_sub_cancel_left] at h1
+    rwa [transvection_mulVec_hom, add_sub_cancel_left] at h1
   obtain ⟨j, hj⟩ : ∃ j, v j ≠ 0 := by
     by_contra h
     push Not at h

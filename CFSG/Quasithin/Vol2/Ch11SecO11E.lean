@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A7Perm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -41,15 +43,6 @@ theorem card_dvd_of_le_presSub {α : Type*} [Fintype α] [DecidableEq α] (p : �
   rwa [← Nat.card_congr (MonoidHom.ofInjective (Perm.subtypeCongrHom_injective p)).toEquiv,
     Nat.card_prod, Nat.card_perm, Nat.card_perm] at h1
 
-theorem eq_top_of_not_dvd_factorial {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (H : Subgroup G) (h : ¬ Nat.card G ∣ H.index.factorial) : H = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with h0 | h0
-  · exfalso
-    apply h
-    have := H.index_normalCore_dvd_factorial_index
-    rwa [h0, Subgroup.index_bot] at this
-  · exact top_le_iff.mp (h0 ▸ H.normalCore_le)
-
 theorem fin7_forall {P : Fin 7 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4)
     (h5 : P 5) (h6 : P 6) : ∀ x, P x := by
   intro x
@@ -63,14 +56,6 @@ abbrev PstdA : Subgroup G7 := Pstd.subgroupOf (alternatingGroup (Fin 7))
 @[expose] def g1A : G7 := ⟨g1, Pstd_le_alt g1_mem⟩
 
 theorem g1A_mem : g1A ∈ PstdA := Subgroup.mem_subgroupOf.mpr g1_mem
-
-theorem card_range_jA : Nat.card jA.range = 360 := by
-  have : Nontrivial ↥pts6 := by
-    rw [← Fintype.one_lt_card_iff_nontrivial, card_pts6]
-    norm_num
-  rw [← Nat.card_congr (MonoidHom.ofInjective jA_injective).toEquiv, nat_card_alternatingGroup,
-    Nat.card_eq_fintype_card, card_pts6]
-  rfl
 
 theorem smul_eq_apply {Y : Subgroup G7} (y : Y) (x : Fin 7) :
     y • x = ((y : G7) : Perm (Fin 7)) x := rfl
@@ -171,7 +156,7 @@ theorem preserves_45 {Y : Subgroup G7} (hP : PstdA ≤ Y) (hY : Nat.card Y = 120
       have h := (Y.subgroupOf jA.range).index_mul_card
       rw [hH, card_range_jA] at h
       omega
-    have htop := eq_top_of_not_dvd_factorial (Y.subgroupOf jA.range)
+    have htop := eq_top_of_not_dvd_factorial_index (Y.subgroupOf jA.range)
       (by rw [card_range_jA, hi]; decide)
     rw [htop, Subgroup.card_top, card_range_jA] at hH
     norm_num at hH

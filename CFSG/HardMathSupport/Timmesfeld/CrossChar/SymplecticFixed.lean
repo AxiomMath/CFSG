@@ -4,6 +4,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 public import CFSG.RankThree.PartOne.KC.UnitaryGoodSpecial
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 

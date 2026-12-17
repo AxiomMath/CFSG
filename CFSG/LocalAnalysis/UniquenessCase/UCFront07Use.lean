@@ -25,7 +25,7 @@ theorem R77E2_of_R77 (D : Data G) (h : R77 D) : R77E2 D := by
   intro _ p hp hp2 hsp r hr hr2 hrσ E hEM hEel hEcard h2
   have hab : ⁅E, E⁆ = ⊥ := Subgroup.commutator_self_eq_bot_iff.2 hEel.1
   refine h p (D.sig_prime p hp).1 hp2 hsp r hr hr2 hrσ E hEM
-    (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_isPGroup r E hEel) (fun hcyc => ?_)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup r E hEel) (fun hcyc => ?_)
     hEel.2 (by rw [hab, Subgroup.commutator_bot_left]) h2 (Or.inr (Or.inl ?_))
   · have := hcyc
     obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := E)

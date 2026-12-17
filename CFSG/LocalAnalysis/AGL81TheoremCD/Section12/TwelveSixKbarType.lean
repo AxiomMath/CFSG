@@ -26,7 +26,7 @@ private theorem center_eq_bot_of_kbar_psp43
   have hO : CFSG.pCore 2 (modTwoCore (kSub p M H)) = ⊥ :=
     CFSG.RankThree.PartTwo.Sec15.F153L3C2.quot_pCore_two_eq_bot (kSub p M H)
   have hodd : Odd (Nat.card (Subgroup.center (modTwoCore (kSub p M H)))) :=
-    CFSG.RankThree.PartTwo.Sec15.F153L3C2.odd_card_center_of_pCore_eq_bot hO
+    Quasithin.SteinbergCD.odd_card_center_of_pCore_eq_bot hO
   exact hCov (modTwoCore (kSub p M H)) hK.2.2.1 hodd hS
 
 theorem TwelveSixKCtx.kbar_type
@@ -49,7 +49,7 @@ theorem TwelveSixKCtx.kbar_type
   · refine ⟨hp, hK, ?_⟩
     rcases htypes with hL27 | hPSp | hSp6 | hA9 | hA10 | hA11
     · exact (hc.false_of_kbar_l227 D hKH hK kFactL227AutE27_holds hL27).elim
-    · exact Or.inl (LieModel.of_quotient_center
+    · exact Or.inl (GH74.E2.lieModel_of_center_bot
         (center_eq_bot_of_kbar_psp43 hK hCov hPSp) hPSp)
     · exact (hEx G M p Q H d L₁ L₂ L₃ n₁ n₂ n₃ hyp hK (Or.inl hSp6)).elim
     · exact Or.inr (nonempty_alt9_of_quot_center hK.2.2.1 hA9)

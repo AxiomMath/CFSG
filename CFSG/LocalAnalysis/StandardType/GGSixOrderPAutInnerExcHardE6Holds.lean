@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExcHardF4
 public import Certificates.Certificate1952
 public import Certificates.Certificate3951
 public import Certificates.Certificate13604
-public import Certificates.Certificate13724
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.StandardType.GGOrdPToralLang
 import CFSG.LocalAnalysis.StandardType.GGExcElemToralE6
@@ -17,7 +16,6 @@ public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
-public import Certificates.Certificate7233Base
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.MPart
 import CFSG.HardMathSupport.Lang.AnisoE6.CatBridge
@@ -28,6 +26,8 @@ import CFSG.RankThree.PartOne.KE.D4LayerAlgebraic
 import CFSG.RankThree.PartOne.KE.E8NineData
 import CFSG.RankThree.PartOne.KE.NativeCyclicMain
 import CFSG.RankThree.PartOne.KF4.EvenDescent
+import CFSG.Mathlib.Data.ZMod.Defs
+public import CFSG.HardMathSupport.Timmesfeld.Steinberg.PrimeChar
 
 public section
 
@@ -44,7 +44,7 @@ theorem exists_isElemAbelian_card_eq_of_conj_into_range {F C : Type*} [Group F] 
     {g : C} (hg : ∀ x ∈ A, g * x * g⁻¹ ∈ φ.range) :
     ∃ B : Subgroup F, IsElemAbelian p B ∧ Nat.card B = Nat.card A := by
   set A' : Subgroup C := A.map (MulAut.conj g).toMonoidHom with hA'map
-  have hAel : IsElemAbelian p A' := isElemAbelian_map _ hA
+  have hAel : IsElemAbelian p A' := ExcFrames.isElemAbelian_map_frame _ hA
   have hle : A' ≤ φ.range := by
     rintro _ ⟨x, hx, rfl⟩
     exact hg x hx
@@ -58,7 +58,7 @@ theorem ggOrdPToralMax_of_conj_into_range {F C : Type*} [Group F] [Group C] {p :
     (hconj : ∀ A : Subgroup C, IsElemAbelian p A → ∃ g : C, ∀ x ∈ A, g * x * g⁻¹ ∈ φ.range)
     (h : GGOrdPToralMax F p) : GGOrdPToralMax C p := by
   intro u hu
-  obtain ⟨g, hg⟩ := hconj (Subgroup.zpowers u) (isElemAbelian_zpowers hu)
+  obtain ⟨g, hg⟩ := hconj (Subgroup.zpowers u) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu)
   obtain ⟨v, hv, hvp⟩ : ∃ v : F, φ v = g * u * g⁻¹ ∧ v ^ p = 1 := by
     have hmem : g * u * g⁻¹ ∈ φ.range := hg u (Subgroup.mem_zpowers u)
     obtain ⟨v, hv⟩ := hmem
@@ -70,7 +70,7 @@ theorem ggOrdPToralMax_of_conj_into_range {F C : Type*} [Group F] [Group C] {p :
   have hEcard : Nat.card (E.map φ) = Nat.card E :=
     Subgroup.card_map_of_injective hφ
   refine ⟨(E.map φ).map (MulAut.conj g⁻¹).toMonoidHom,
-    isElemAbelian_map _ (isElemAbelian_map _ hEel), ⟨_, ⟨v, hvE, hv⟩, ?_⟩, ?_⟩
+    ExcFrames.isElemAbelian_map_frame _ (ExcFrames.isElemAbelian_map_frame _ hEel), ⟨_, ⟨v, hvE, hv⟩, ?_⟩, ?_⟩
   · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     group
   · intro A hA
@@ -90,7 +90,7 @@ theorem ggOrdPToralMax_adjointE6_five
       Nat.card A ≤ Nat.card (TableBExc.torusPow .E6 K 5) := by
     intro A hA
     have he : orderOf ((Nat.card K : ℕ) : ZMod 5) = 1 := by
-      rw [orderOf_eq_one_iff, TableBExc.cast_eq_one_of_dvd_sub_one (Nat.card_pos) h5]
+      rw [orderOf_eq_one_iff, cast_eq_one_of_dvd_sub_one (Nat.card_pos) h5]
     have hrank := rankLE_E6 (K := K) (p := 5) (e := 1) Nat.prime_five (by norm_num) he
     have hdeg : degCount .E6 1 = 6 := by decide
     have hVcard : Nat.card (TableBExc.torusPow .E6 K 5) = 5 ^ 6 :=
@@ -109,7 +109,7 @@ theorem ggOrdPToralMax_adjointE6_three_of_F4
     {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 2)
     (hF4 : GGOrdPToralMax (adjointGroup .F4 K) 3) : GGOrdPToralMax (adjointGroup .E6 K) 3 := by
   refine OrdPInnerExc.ggOrdPToralMax_of_conj_into_range
-    (ExcHighThree.embE6F4_injective K) ?_ hF4
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.embE6F4_inj K) ?_ hF4
   intro A hA
   exact ExcHighThree.conj_into_fixE6_two K hK (fun x hx => hA.2 x hx)
 
@@ -162,7 +162,7 @@ theorem ggOrdPToralE6RestHard_of_F4
           (fun x hx => hA'.2 x hx)
         obtain ⟨B, hBel, hBcard⟩ :=
           OrdPInnerExc.exists_isElemAbelian_card_eq_of_conj_into_range
-            (ExcHighThree.embE6F4_injective (GaloisField 2 f)) hA' hg
+            (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.embE6F4_inj (GaloisField 2 f)) hA' hg
         rw [← hBcard]
         exact not_le.mp fun hle => hno ⟨B, hBel, hle⟩
       obtain ⟨A, hAel, hAc⟩ := hA

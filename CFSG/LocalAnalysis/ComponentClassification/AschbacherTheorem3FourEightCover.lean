@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightLocal
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -204,8 +205,8 @@ theorem comm_mul (e : Elem47 G T S Q H g y) {w : X} (hwS : w ∈ S) (hwG : w ∈
 omit [Finite X] in
 theorem conj_comm_eq {w r : X} (hw2 : w ^ 2 = 1) (hc2 : (r⁻¹ * (w⁻¹ * r * w)) ^ 2 = 1) :
     w⁻¹ * (r⁻¹ * (w⁻¹ * r * w)) * w = r⁻¹ * (w⁻¹ * r * w) := by
-  have hw' : w⁻¹ = w := Elem47.inv_eq_of_sq hw2
-  have hc' := Elem47.inv_eq_of_sq hc2
+  have hw' : w⁻¹ = w := sq_eq_one_inv hw2
+  have hc' := sq_eq_one_inv hc2
   have e1 : w⁻¹ * (r⁻¹ * (w⁻¹ * r * w)) * w = w⁻¹ * r⁻¹ * w⁻¹ * r * (w * w) := by group
   have e2 : w * w = 1 := by rw [← pow_two, hw2]
   have e3 : w⁻¹ * r⁻¹ * w⁻¹ * r = (r⁻¹ * (w⁻¹ * r * w))⁻¹ := by
@@ -219,7 +220,7 @@ theorem sq_mul_comm_eq (e : Elem47 G T S Q H g y) {w : X} (hwS : w ∈ S) (hwG :
     ∃ z ∈ (T ⊔ rightConjugate T g) ⊓ G, r ^ 2 * (r⁻¹ * (w⁻¹ * r * w)) = z * (w⁻¹ * z * w) := by
   obtain ⟨t, -, z, hz, htw⟩ := exists_conj_eq_mul e hwS hwG hwW hr
   refine ⟨z, hz, ?_⟩
-  have hw' : w⁻¹ = w := Elem47.inv_eq_of_sq hw2
+  have hw' : w⁻¹ = w := sq_eq_one_inv hw2
   have hc : r⁻¹ * (w⁻¹ * r * w) ∈ (T ⊔ rightConjugate T g) ⊓ G :=
     comm_mem_Z_of_mem_G e hwS hwG hwW hr.1 hr.2
   have hb : w⁻¹ * z * w ∈ (T ⊔ rightConjugate T g) ⊓ G := conj_mem_Z e hwS hz
@@ -244,7 +245,7 @@ theorem sq_mul_comm_eq (e : Elem47 G T S Q H g y) {w : X} (hwS : w ∈ S) (hwG :
       _ = w * r * z * (w * r * z) := by rw [hw']; group
       _ = 1 := hsq
   have h3 : r ^ 2 * c = (b * z)⁻¹ := eq_inv_of_mul_eq_one_left (by rw [mul_assoc] at h2 ⊢; exact h2)
-  rw [h3, mul_inv_rev, Elem47.inv_eq_of_sq (sq_Z e hz), Elem47.inv_eq_of_sq (sq_Z e hb), hzb]
+  rw [h3, mul_inv_rev, sq_eq_one_inv (sq_Z e hz), sq_eq_one_inv (sq_Z e hb), hzb]
 
 theorem conj_eq_inv_of_centralizes (e : Elem47 G T S Q H g y) {w : X} (hwS : w ∈ S)
     (hwG : w ∈ G) (hwW : w ∉ rightConjugate T y ⊔ (T ⊔ rightConjugate T g)) (hw2 : w ^ 2 = 1)

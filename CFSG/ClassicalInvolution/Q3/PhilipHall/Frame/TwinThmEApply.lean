@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEDefs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscData
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscThmE
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

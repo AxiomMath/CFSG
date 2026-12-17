@@ -117,3 +117,38 @@ theorem centerQuotientHom_injective (G : Type*) [Group G] [Group.IsPerfect G] :
   exact Subgroup.mem_bot.mpr (onCenterQuotient_eq_one_imp automorphism hmem)
 
 end CFSG.ComponentClassification.PerfectAutomorphisms
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.GL3Excl
+
+public theorem exists_hom_mulAut_of_perfect {G Q : Type*} [Group G] [Group Q] {K W : Subgroup G}
+    [Group.IsPerfect K] (hWN : W ≤ Subgroup.normalizer (K : Set G))
+    (e : (K ⧸ Subgroup.center K) ≃* Q) :
+    ∃ θ : W →* MulAut Q, ∀ g : W, θ g = 1 → ∀ x ∈ K, (g : G) * x = x * g := by
+  refine ⟨(MulAut.congr e).toMonoidHom.comp
+    ((CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom K).comp
+      (K.normalizerMonoidHom.comp (Subgroup.inclusion hWN))), fun g hg x hx => ?_⟩
+  have h1 : Subgroup.inclusion hWN g ∈ K.normalizerMonoidHom.ker := by
+    rw [MonoidHom.mem_ker]
+    apply CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective K
+    apply (MulAut.congr e).injective
+    rw [map_one, map_one]
+    simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] using hg
+  rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf,
+    Subgroup.mem_centralizer_iff] at h1
+  exact (h1 x hx).symm
+
+end CFSG.LocalAnalysis.UniquenessCase.GL3Excl
+
+namespace CFSG.ComponentClassification.GMS78
+open Subgroup
+open CFSG.ComponentClassification.PerfectAutomorphisms
+
+public theorem onCenterQuotient_conj {X : Type*} [Group X] (y : X) :
+    onCenterQuotient (MulAut.conj y) = MulAut.conj (QuotientGroup.mk' (center X) y) := by
+  ext q
+  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (center X) q
+  rw [onCenterQuotient_apply_mk, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
+
+end CFSG.ComponentClassification.GMS78

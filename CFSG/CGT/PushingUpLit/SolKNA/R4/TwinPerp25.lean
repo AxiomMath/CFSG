@@ -25,15 +25,6 @@ section Engine
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K K' W : Subgroup G}
   {S : Sylow 2 G} {R R' : Subgroup G} {z t u₁ u₂ : G}
 
-omit [Finite G] in
-theorem conjSub_le_of_mem {S X : Subgroup G} {s : G} (hs : s ∈ S) (hX : X ≤ S) :
-    conjSub s X ≤ S := by
-  intro x hx
-  have h1 : s⁻¹ * x * s ∈ X := mem_conjSub_iff.mp hx
-  have h2 := S.mul_mem (S.mul_mem hs (hX h1)) (S.inv_mem hs)
-  have e : s * (s⁻¹ * x * s) * s⁻¹ = x := by group
-  rwa [e] at h2
-
 theorem conjSub_sup_eq (h : Hyp25 Ω K K' W S R R' z t u₁ u₂) {s : G}
     (hs : s ∈ (S : Subgroup G)) : conjSub s (R ⊔ R') = R ⊔ R' := by
   have hΩ : HypOmegaGen Ω := h.std.1.stand.hyp
@@ -42,8 +33,8 @@ theorem conjSub_sup_eq (h : Hyp25 Ω K K' W S R R' z t u₁ u₂) {s : G}
   have hne : conjSub s R ≠ conjSub s R' := fun e => T7ER.ne_of_hyp25 h (conjSub_injective s e)
   have e : conjSub s (R ⊔ R') = conjSub s R ⊔ conjSub s R' := Subgroup.map_sup _ _ _
   rw [e]
-  rcases h.hRS _ h1 (conjSub_le_of_mem hs h.hR.2.2) with e1 | e1 <;>
-    rcases h.hRS _ h2 (conjSub_le_of_mem hs h.hR'.2.2) with e2 | e2
+  rcases h.hRS _ h1 (Asc77.conjSub_le_of_mem hs h.hR.2.2) with e1 | e1 <;>
+    rcases h.hRS _ h2 (Asc77.conjSub_le_of_mem hs h.hR'.2.2) with e2 | e2
   · exact absurd (e1.trans e2.symm) hne
   · rw [e1, e2]
   · rw [e1, e2, sup_comm]
@@ -246,7 +237,7 @@ theorem hom_eq_one_of_sylow {Ω : Set (Subgroup G)} {K : Subgroup G}
     have hker : J' ≤ f.ker := by
       refine hgen2 J' hJ' f.ker (fun x hx hx2 => ?_)
       obtain ⟨V, hV, hxV⟩ := IsSylow2In.exists_ge hx2 (Subgroup.zpowers_le.mpr hx)
-      obtain ⟨c, -, hc⟩ := CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen.exists_conjSub_eq_of_isSylow2In
+      obtain ⟨c, -, hc⟩ := Asc77.Thompson.exists_conj_of_isSylow2In
         hP hV
       have hxV' : x ∈ conjSub c (conjSub (g₁ * g₂⁻¹) R) := hc ▸ hxV (Subgroup.mem_zpowers x)
       rw [mem_conjSub_iff] at hxV'
@@ -278,7 +269,7 @@ theorem exists_hyp25_of_hyp23 (hOdd : CFSG.oddCore G = ⊥) (hCen : Subgroup.cen
   have hzS : ∀ s ∈ (S : Subgroup G), s * z = z * s := by
     intro s hs'
     have h1 : conjSub s R ∈ RSet Ω := Q3.Q3CL.Thompson.conjSub_mem_RSet hΩ hR.1 s
-    have h2 : conjSub s R ≤ (S : Subgroup G) := conjSub_le_of_mem hs' hR.2.2
+    have h2 : conjSub s R ≤ (S : Subgroup G) := Asc77.conjSub_le_of_mem hs' hR.2.2
     have hconj : s * z * s⁻¹ ∈ conjSub s R := conj_mem_conjSub hzR
     have hsq : (s * z * s⁻¹) * (s * z * s⁻¹) = 1 := by
       calc (s * z * s⁻¹) * (s * z * s⁻¹) = s * (z * z) * s⁻¹ := by group

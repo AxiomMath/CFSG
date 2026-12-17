@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ2OmegaSelect
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ2OrthogonalSmall
 import CFSG.GroupTheory.IsComponentOfMap
 public import Certificates.Certificate7050Base
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -56,26 +57,6 @@ theorem q2OmegaPlusBlockChoice_holds : Q2OmegaPlusBlockChoice := by
   obtain ⟨hεP, hεall, hsup, hCε, hmd, hEcard, ⟨e⟩, -, -⟩ := hrest
   exact ⟨ε, hεall ε hεP, m, E, hEfield, hEfin, hEchar, e, hCε, hmd, hEcard⟩
 
-theorem q2Plus_actor_mem {G : Type} [Group G] {Bs L : Subgroup G}
-    {R : Type} [Group R] (θ : ↥L ⧸ Subgroup.center ↥L ≃* R)
-    (hN : Bs ≤ Subgroup.normalizer (L : Set G)) {I : Set (MulAut R)}
-    (hact : ∀ b ∈ Bs, ∃ φ ∈ I,
-      LargeEvenInduces θ (fun l l' : ↥L => (l' : G) = b⁻¹ * l * b) φ)
-    (b : ↥Bs) : ggInducedAut θ (ggGamma L hN b) ∈ I := by
-  obtain ⟨φ, hφI, hφ⟩ := hact ((b : G)⁻¹) (Bs.inv_mem b.2)
-  have hEq : ggInducedAut θ (ggGamma L hN b) = φ := by
-    ext r
-    obtain ⟨z, rfl⟩ := θ.surjective r
-    induction z using QuotientGroup.induction_on with
-    | H l =>
-      rw [ggInducedAut_apply]
-      exact (hφ l (ggGamma L hN b l) (by
-        dsimp only
-        rw [ggGamma_coe]
-        group)).symm
-  rw [hEq]
-  exact hφI
-
 theorem q2_orthogonalPlus_high_of_blockChoice (hsel : Q2OmegaPlusBlockChoice)
     (G : Type) [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G) (x : G)
     (L D J : Subgroup G) (hcfg : GGConfig p B Bs x L D J) (_hInner : GGInnerDiagOn Bs L)
@@ -106,7 +87,7 @@ theorem q2_orthogonalPlus_high_of_blockChoice (hsel : Q2OmegaPlusBlockChoice)
   let : Field F := hFfield
   let : Finite F := hFfin
   have : Fintype F := Fintype.ofFinite F
-  have hcharF : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFcard
+  have hcharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   let : CharP F 2 := hcharF
   let Φ : QuadraticForm F (Fin d ⊕ Fin d → F) :=
     (TableBOrth.qPlusForm F d).copy (LargeEvenQPlus F d)
@@ -148,7 +129,7 @@ theorem q2_orthogonalPlus_high_of_blockChoice (hsel : Q2OmegaPlusBlockChoice)
     intro a ha
     obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp ha
     obtain ⟨b, rfl⟩ := hz
-    exact q2Plus_actor_mem θL hNL hact b
+    exact Q2Exceptional.inducedAut_mem_of_marked_action θL hNL hact b
   have hscal : (LargeEvenScalars (Fin d ⊕ Fin d) F).subgroupOf
       (LargeEvenOmega ⇑Φ) = ⊥ := by
     rw [hΦcoe]
@@ -159,7 +140,7 @@ theorem q2_orthogonalPlus_high_of_blockChoice (hsel : Q2OmegaPlusBlockChoice)
       (m := d) (K := F) (by omega)
   have hconj : Function.Injective
       (MulAut.conj : ↥(LargeEvenOmega ⇑Φ) →* MulAut ↥(LargeEvenOmega ⇑Φ)) :=
-    (MonoidHom.ker_eq_bot_iff _).mp (CFSG.GroupTheory.ker_conj_eq_center.trans hZ)
+    (MonoidHom.ker_eq_bot_iff _).mp (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj.trans hZ)
   let e : ↥(LargeEvenOmega ⇑Φ) ≃* LargeEvenProj (LargeEvenOmega ⇑Φ) :=
     TableBOrth.projMkEquiv hscal
   obtain ⟨σ, hσcomm, hσact⟩ :=
@@ -229,7 +210,7 @@ theorem q2_orthogonalPlus_high_of_blockChoice (hsel : Q2OmegaPlusBlockChoice)
       (Subgroup.centralizer ({s} : Set ↥(LargeEvenOmega ⇑Φ))) := by
     have hcomp : CFSG.Open.IsComponentOf C
         ((ggAutFixedSubgroup v).map e.symm.toMonoidHom) :=
-      CFSG.isComponentOf_map_mulEquiv e.symm hJ0comp
+      LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e.symm hJ0comp
     rw [hfixmap] at hcomp
     exact hcomp
   let eJL : ↥J ≃* ↥(J.subgroupOf L) := (Subgroup.subgroupOfEquivOfLe hJL).symm

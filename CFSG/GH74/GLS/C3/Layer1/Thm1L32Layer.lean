@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cLayer
 public import CFSG.GH74.GLS.IVK.Lifted.PGLQuot
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31cEnv
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -33,7 +36,7 @@ theorem exists_unique_twoComponent {A Y₁ : Type} [Group A] [Finite A] [Group Y
       rw [this.commutator_eq_top] at h1
       exact lt_irrefl _ h1
     · rw [← Subgroup.map_commutator, commutator_self_of_isTwoComponent' hL']
-    · exact (Components.mathlib_subnormal_of_chain hL'.1 Subgroup.IsSubnormal.top).map hρ
+    · exact (Open.IsSubnormal.mathlib hL'.1 Subgroup.IsSubnormal.top).map hρ
   obtain ⟨L, hL, -, -, hquo⟩ := exists_twoComponent_of_surj ρ hρ hodd S hS hSna
   refine ⟨L, hL, himg L hL, hquo, fun L' hL' => ?_⟩
   have h1 : L' ≤ L := TwoComponentSubnormal.le_of_odd_kernel_map_le ρ hρ hodd L' L hL' hL.1
@@ -105,7 +108,7 @@ theorem layer_data {x f : G} {K : Subgroup G}
       exact Subtype.ext (Subtype.ext h1)
     exact Odd.of_dvd_nat hkodd (Subgroup.card_dvd_of_injective ι hι)
   have hcoreL₀ : pPrimeCore 2 ↥L₀ = ρL.ker :=
-    pPrimeCore_eq_ker_of_odd ρL hρL hkoddL (pPrimeCore_eq_bot_of_simple hS hSna)
+    pPrimeCore_eq_ker_of_odd ρL hρL hkoddL (Stage2.Bender.Thm2.L102.pPrimeCore_eq_bot_of_simple hS hSna)
   let eΛ₀ : ↥L₀ ≃* ↥(L₀.map H₀.subtype) :=
     Subgroup.equivMapOfInjective L₀ H₀.subtype H₀.subtype_injective
   refine ⟨L₀.map H₀.subtype, TwoThin.isPCompIn_two_iff.2 ⟨hΛH₀.trans hH₀W, hΛW⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -318,7 +321,7 @@ theorem layer_L2 {x f : G} {K : Subgroup G}
     (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F₀)).range
   have hSn : S.Normal := Glauberman.Dickson.MaxSubfield.toPGL_range_normal hoddpp h3
   have hSq : CFSG.IsQuasisimple ↥S := ComponentClassification.CatalogueBLinearTwo.pglPSLRange_quasisimple F₀ h3
-  have hSna : ∃ a b : ↥S, a * b ≠ b * a := exists_noncomm_of_quasisimple hSq
+  have hSna : ∃ a b : ↥S, a * b ≠ b * a := PumpCalc.exists_noncomm_of_isQuasisimple' hSq
   let eS : GorensteinWalter.PSL2 F₀ ≃* ↥S :=
     MonoidHom.ofInjective Matrix.ProjectiveSpecialLinearGroup.toPGL_injective
   have hSs : IsSimpleGroup ↥S := by
@@ -358,21 +361,6 @@ end L2Case
 
 
 section A7Case
-
-theorem eq_bot_or_eq_top_of_isSubnormal {Q : Type*} [Group Q] [IsSimpleGroup Q] {J : Subgroup Q}
-    (hJ : J.IsSubnormal) : J = ⊥ ∨ J = ⊤ := by
-  induction hJ with
-  | top => exact Or.inr rfl
-  | step lower upper hle hup hnorm ih =>
-    rcases ih with h | h
-    · left
-      exact eq_bot_iff.2 (h ▸ hle)
-    · rw [h] at hnorm
-      have hN : lower.Normal := ⟨fun n hn g => by
-        have h1 : (⟨n, trivial⟩ : ↥(⊤ : Subgroup Q)) ∈ lower.subgroupOf ⊤ := hn
-        have h2 := hnorm.conj_mem _ h1 ⟨g, trivial⟩
-        exact h2⟩
-      exact IsSimpleGroup.eq_bot_or_eq_top_of_normal lower
 
 theorem perfect_subnormal_eq_commutator {Ω : Type*} [Group Ω] (hA : IsSimpleGroup ↥(_root_.commutator Ω))
     (J : Subgroup Ω) (hJ : J ≠ ⊥) (hp : ⁅J, J⁆ = J) (hs : J.IsSubnormal) : J = _root_.commutator Ω := by
@@ -458,7 +446,7 @@ theorem layer_A7 {x f : G} {K : Subgroup G}
     exact alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin])
   have hAna : ∃ a b : ↥(_root_.commutator (Equiv.Perm (Fin 5))), a * b ≠ b * a := by
     rw [alternatingGroup.commutator_perm_eq h5]
-    exact alt5_exists_noncomm
+    exact RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   have : (_root_.commutator (Equiv.Perm (Fin 5))).Normal := inferInstance
   obtain ⟨Λ, hΛ, hΛK, hlay, ⟨eΛ⟩, hcen, himg, hΛW, hΛc⟩ :=
     layer_data hKC hKN hfC hf2 e (_root_.commutator (Equiv.Perm (Fin 5))) hAs hAna

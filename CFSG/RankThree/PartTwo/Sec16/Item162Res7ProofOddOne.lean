@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item162Res7ProofOdd
 public import CFSG.RankThree.PartTwo.Sec16.Item166Res4ProofOmg
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res7ProofXPt
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +33,7 @@ theorem step162UJOddOne_of_item148R
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h' : Sec14Std G A c' L' := Proof1413.sec14Std_at h.toSec14Std hc' hL'
   apply hna
-  rw [← KFacts.KS14.centralizer_eq_of_zpowers_eq hce]
+  rw [← centralizer_singleton_eq_of_zpowers_eq hce]
   by_cases hPGL : Sec8.IsZ3PGLThreePi (lBarA c' L' A)
   ·
     have hc'A : c' ∈ A := (zpowers_mem_omegaA_iff.mp hc').1

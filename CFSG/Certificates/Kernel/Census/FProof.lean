@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Census.SoundProof
 public import Certificates.Data.Kernel.Census.PackedF
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -49,7 +51,7 @@ theorem get_map_or {regs : Array Nat} (i : Nat) :
     (regs.map (unpackP n w))[i]! = unpackP n w regs[i]! ∨
       ((regs.map (unpackP n w))[i]! = #[] ∧ regs[i]! = 0) := by
   by_cases hi : i < regs.size
-  · exact Or.inl (map_get _ _ hi)
+  · exact Or.inl (arr_map_get! _ _ hi)
   · right
     rw [getElem!_neg (regs.map (unpackP n w)) i (by simpa using hi), getElem!_neg regs i hi]
     exact ⟨rfl, rfl⟩
@@ -120,11 +122,6 @@ theorem pslpIdx_spec : ∀ (k : Nat) (prog : List (Nat × Nat)), pslpIdxOK k pro
       simp only [List.getD_cons_succ]
       omega
 
-theorem extract_get {R : Array Nat} {m i : Nat} (hm : m ≤ R.size) (hi : i < m) :
-    (R.extract 0 m)[i]! = R[i]! := by
-  rw [getElem!_pos _ i (by simp; omega), getElem!_pos R i (by omega), Array.getElem_extract]
-  simp only [Nat.zero_add]
-
 end CFSG.KC.Census.SP
 
 namespace CFSG.KC.Census
@@ -144,7 +141,7 @@ theorem pslpOK_eq_proved {n w : Nat} {gs : Array Nat} {prog : List (Nat × Nat)}
   refine forall_congr' fun k => ?_
   rw [List.mem_range]
   refine imp_congr_right fun hk => ?_
-  rw [SP.map_get _ _ hk, SP.validA_unpack hw (hg' k hk)]
+  rw [arr_map_get! _ _ hk, SP.validA_unpack hw (hg' k hk)]
 
 theorem pinXL_slpRegs_proved {n w P : Nat} {gs : Array Nat} {prog : List (Nat × Nat)}
     (hn : n < 2 ^ 32) (hw : n ≤ 2 ^ w) (hg : gs.toList.all (canon1 n w) = true)
@@ -161,11 +158,11 @@ theorem pinXL_slpRegs_proved {n w P : Nat} {gs : Array Nat} {prog : List (Nat ×
     obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hx
     have hk' : k < (pslpRegs n w gs prog).size := by simpa using hk
     refine ⟨k, List.mem_range.2 hk', ?_⟩
-    rw [SP.map_get _ _ hk', SP.eqA_unpack hP (SP.canon_get c k hk'), getElem!_pos _ k hk']
+    rw [arr_map_get! _ _ hk', SP.eqA_unpack hP (SP.canon_get c k hk'), getElem!_pos _ k hk']
     simpa using h
   · rintro ⟨k, hk, h⟩
     have hk' := List.mem_range.1 hk
-    rw [SP.map_get _ _ hk', SP.eqA_unpack hP (SP.canon_get c k hk')] at h
+    rw [arr_map_get! _ _ hk', SP.eqA_unpack hP (SP.canon_get c k hk')] at h
     refine ⟨(pslpRegs n w gs prog)[k]!, ?_, h⟩
     rw [getElem!_pos _ k hk']
     exact Array.getElem_mem_toList hk'
@@ -214,7 +211,7 @@ theorem pslpRegs_eq_of_steps_proved {n w : Nat} {gs R : Array Nat} {prog : List 
         rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
       rw [hgt] at hid
       have hm : 2 * gs.size + t ≤ R.size := by omega
-      rw [SP.extract_get hm hid.1, SP.extract_get hm hid.2]
+      rw [collAux_extract_get hm hid.1, collAux_extract_get hm hid.2]
       apply Array.ext
       · simp
         omega

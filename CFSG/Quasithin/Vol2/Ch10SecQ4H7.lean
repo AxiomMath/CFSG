@@ -39,7 +39,7 @@ theorem obl10_2_1E4HStar_of (h56 : AsB56) (hF : SecG.G64CommTransvFact) (h331 : 
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp
       (commutator_conjugate_eq_bot h113 h37 hyp h2 ⟨hb1, hb2⟩ ht htn)
   have hct : t⁻¹ * t₁ * t ∈ CFSG.conjugate L t := by
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using ht₁.2
   have hc : (t⁻¹ * t₁ * t) * t₁ = t₁ * (t⁻¹ * t₁ * t) :=
     Subgroup.mem_centralizer_iff.mp (hLC ht₁.2) _ hct
@@ -58,7 +58,7 @@ theorem obl10_2_1E4HStar_of (h56 : AsB56) (hF : SecG.G64CommTransvFact) (h331 : 
     have h1 : t⁻¹ * v₁ * t = v₁ := by rw [← hval, h]; rfl
     have hmem : v₁ ∈ fsuUL T L I ⊓ CFSG.conjugate (fsuUL T L I) t := by
       refine Subgroup.mem_inf.mpr ⟨hv₁, ?_⟩
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have h2 : t * v₁ * t⁻¹ = v₁ := by
         calc t * v₁ * t⁻¹ = t * (t⁻¹ * v₁ * t) * t⁻¹ := by rw [h1]
           _ = v₁ := by group
@@ -67,7 +67,7 @@ theorem obl10_2_1E4HStar_of (h56 : AsB56) (hF : SecG.G64CommTransvFact) (h331 : 
     rw [fsuUL_inf_conjugate_eq_bot h37 h38 hyp h2 ht htn] at hmem
     exact hv₁1 hmem
   rcases hF _ IntMod.sq_eq_one _ _ h61 hcard hconc (autI hUe T)
-      (Setup.isSylowTwoOf_autOn hTsyl hHU) (C10E4.centreI hUe)
+      (AutOn.isSylowTwoOf_autOn hTsyl hHU) (C10E4.centreI hUe)
       (C10E4.commV_zpowers_transvI hUe hR ht₁H hv₁H hv₁1 htr ht₁C) g hgG hcomm hmove with
     ⟨X, hTX, hXlt, x, hxX, hx3⟩ | ⟨y, hyG, hy2, hy3, hy1, hodd⟩
   · right

@@ -4,6 +4,7 @@ public import Certificates.Kernel.Co2Census.HPRepK
 public import Certificates.Kernel.Co2Census.HPDefs
 public import Certificates.Kernel.Co2Census.Fibre
 public import Certificates.Kernel.Co2Census.SpinG
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -129,9 +130,9 @@ theorem fib_hp_eq (hz : Z0 < 2 ^ 484) {QK : ℕ → ℕ}
     rw [hQK e he]
     exact repK_cElt he n
   unfold fcK
-  rw [strictN_eq', strictN_eq']
+  rw [CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq]
   by_cases hs : s0Cond n nr nc comm = true
-  · rw [ite_eq_left hs, strictN_eq', strictN_eq', strictN_eq', strictN_eq', length_filter_range]
+  · rw [ite_eq_left hs, CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq, CFSG.len_filter_range]
     unfold fcOK at hok
     rw [hs, Bool.not_true, Bool.false_or] at hok
     unfold s0Cond at hs

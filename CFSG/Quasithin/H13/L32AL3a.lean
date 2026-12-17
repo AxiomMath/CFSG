@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
 public import CFSG.Quasithin.H13.L32AL2x
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,26 +45,6 @@ theorem congr_trans {W' : Type*} [Group W'] {F : Type} [Field F] (e : W' ≃* VM
     MulAut.congr (e.trans k) f = k * MulAut.congr e f * k⁻¹ :=
   MulEquiv.ext fun _ => rfl
 
-theorem exists_mul_of_mem_sup {M : Type*} [Group M] {N S : Subgroup M}
-    (hSN : S ≤ Subgroup.normalizer (N : Set M)) {x : M} (hx : x ∈ N ⊔ S) :
-    ∃ n ∈ N, ∃ s ∈ S, x = n * s := by
-  let P : Subgroup M :=
-    { carrier := {x | ∃ n ∈ N, ∃ s ∈ S, x = n * s}
-      mul_mem' := by
-        rintro _ _ ⟨n₁, hn₁, s₁, hs₁, rfl⟩ ⟨n₂, hn₂, s₂, hs₂, rfl⟩
-        exact ⟨n₁ * (s₁ * n₂ * s₁⁻¹),
-          N.mul_mem hn₁ ((Subgroup.mem_normalizer_iff.mp (hSN hs₁) n₂).mp hn₂), s₁ * s₂,
-          S.mul_mem hs₁ hs₂, by group⟩
-      one_mem' := ⟨1, N.one_mem, 1, S.one_mem, by group⟩
-      inv_mem' := by
-        rintro _ ⟨n, hn, s, hs, rfl⟩
-        exact ⟨s⁻¹ * n⁻¹ * s⁻¹⁻¹,
-          (Subgroup.mem_normalizer_iff.mp (hSN (S.inv_mem hs)) _).mp (N.inv_mem hn), s⁻¹,
-          S.inv_mem hs, by group⟩ }
-  have hle : N ⊔ S ≤ P := sup_le (fun n hn => ⟨n, hn, 1, S.one_mem, by group⟩)
-    (fun s hs => ⟨1, N.one_mem, s, hs, by group⟩)
-  exact hle hx
-
 variable {G : Type} [Group G] [Finite G] {T L V K W : Subgroup G} {t₀ : G}
 
 namespace TopCtx
@@ -95,7 +76,7 @@ theorem IsModel.exists_normalized (Y : X.IsModel π β) :
       h = n * s := by
     intro h hh
     rw [← X.img_K₀_sup_T] at hh
-    refine exists_mul_of_mem_sup (fun s hs => ?_) hh
+    refine exists_mul_of_sup (fun s hs => ?_) hh
     rw [Subgroup.mem_normalizer_iff]
     intro n
     constructor

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1Omega
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -127,7 +128,7 @@ theorem card_alternatingGroup_nine_eq :
     exact absurd h (by decide)
   · intro σ hσ h2 h4
     exfalso
-    have hσσ : σ * σ = 1 := mul_self_eq_one_of_orderOf_eq_two hσ
+    have hσσ : σ * σ = 1 := mul_self_of_orderOf_eq_two hσ
     have hσ1 : σ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hσ; exact absurd hσ (by decide)
     have hord : orderOf (σ : Perm (Fin 9)) = 2 := by rwa [Subgroup.orderOf_coe]
     rcases cycleType_of_orderOf_eq_two hord (mem_alternatingGroup.mp σ.2) with h | h

@@ -46,7 +46,7 @@ private theorem exists_root_add_core {K : Type*} [Group K] {Δ : UniversalRootDa
     rw [hdiv]
     exact hv
   obtain ⟨β, hβ⟩ : (ggKGCentRoots Δ ψ D).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h0
     have hbot : ggKGCentRootSpan Δ ψ D = ⊥ := by simp [ggKGCentRootSpan, h0]
     rw [hbot, Subgroup.map_bot, le_bot_iff] at hJR

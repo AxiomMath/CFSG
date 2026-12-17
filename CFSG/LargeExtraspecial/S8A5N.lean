@@ -2,12 +2,12 @@ module
 
 public import CFSG.LargeExtraspecial.S8A5MA
 public import CFSG.LargeExtraspecial.S8A5LE
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -73,7 +73,7 @@ theorem exists_not_comm_le_of_good (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
         (w : S.Qt ≃ₗ[ZMod 2] S.Qt) y = y := by
     intro w hw y hy
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hcon w hw y hy)
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul] at hc
       exact (sub_eq_zero.mp hc.symm)
     · exfalso
@@ -166,12 +166,12 @@ theorem inf_commSpace_conj_eq (D : Std H C ht ht1 hVQ) {x w : S.O}
     have huσ' := huσ
     rw [hσc] at huσ'
     obtain ⟨v₀, hv₀, rfl⟩ := huσ'
-    simp only [LinearEquiv.coe_coe] at huw ⊢
+    simp only [LinearEquiv.coe_toLinearMap] at huw ⊢
     rw [inv_apply_apply_O]
     refine Submodule.mem_inf.mpr ⟨hv₀, ?_⟩
     rw [hσ'c]
     refine ⟨v₀, hv₀, ?_⟩
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [coe_mul_apply, coe_mul_apply, huw, inv_apply_apply_O]
 
 theorem false_of_finrank_inf_fixSpace_eq_one (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)

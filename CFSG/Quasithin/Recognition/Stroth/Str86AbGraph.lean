@@ -129,7 +129,7 @@ theorem str86_vertex_basics {L1 L2 S : Subgroup G} {k m : ℕ}
     obtain ⟨hxG, hxδ⟩ := CosetGeom.mem_stab.mp hx
     obtain ⟨-, -, -, -, hV2⟩ := str86_vertex_smul hI ⟨x, hxG⟩ δ δ
     rw [hxδ] at hV2
-    exact CosetGeom.mem_normalizer_of_conjSub_eq hV2.symm
+    exact SBc13.mem_normalizer_of_conjSub_eq_self hV2.symm
   · intro δ
     constructor
     · intro hδ
@@ -211,7 +211,7 @@ theorem str86_isPGroup_Vv {L1 L2 S : Subgroup G} {k m : ℕ}
   obtain ⟨g, rfl⟩ := CosetGeom.exists_smul_eq_γ₀ hδ
   rw [CosetGeom.Vv_smul_γ₀ hI.critHypN.normalizes g]
   have hQ2S : Q2 L1 L2 S ≤ S := F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hI.hF.toW)
-  exact F7.isPGroup_conjSub (hI.hF.1.h1.pgroup.to_le ((omegaOneCenterOf_le _).trans hQ2S))
+  exact F7.isPGroup_conjSub (hI.hF.1.h1.pgroup.to_le ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans hQ2S))
 
 theorem str86_le_pCoreOf_of_dist_lt {L1 L2 S : Subgroup G}
     {k m : ℕ} {F : Type} [Field F] [Finite F] (hI : Str86AbHyp L1 L2 S k m F) :
@@ -256,7 +256,7 @@ theorem str86_one_le_critB {L1 L2 S : Subgroup G} {k m : ℕ}
   have h := CosetGeom.pCoreOf_stab_le_ballStab_one hc.amalgam
     (γ₀ (L1 ⊔ L2 ⊔ S) (P2 L1 L2 S) (P1 L1 L2 S))
   rw [h0] at h
-  exact (omegaOneCenterOf_le _).trans h
+  exact (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans h
 
 theorem Str86CritPath.smul {L1 L2 S : Subgroup G} {k m : ℕ}
     {F : Type} [Field F] [Finite F] (hI : Str86AbHyp L1 L2 S k m F)

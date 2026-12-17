@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGL45E67Toral
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeNonToralEmbed
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeNonToralClauses
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToral
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -180,7 +181,7 @@ private theorem algebraicClosure_facts {K : Type} [Field K] [Finite K] [CharP K 
   refine ⟨hchar, ?_, ?_⟩
   · rw [ringChar.eq (AlgebraicClosure K) 2]
     norm_num
-  · exact isAlgebraic_zmod_algebraicClosure_of_finite K 2
+  · exact OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
 
 theorem ggL45E6NonToralThreeCent_holds :
     GGL45E6NonToralThreeCent := by

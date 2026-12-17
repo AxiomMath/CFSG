@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Co2Smith.GlNJG2
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
 public import CFSG.Sporadic.Co2Smith.GlNJKCompl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -53,7 +54,7 @@ theorem exists_NJComp [Finite G] [IsSimpleGroup G] (hz : orderOf z = 2)
   set P : Subgroup NG := (centralizer ({z} : Set G)).subgroupOf NG
   set K0 : Subgroup NG := (Q0G φ).subgroupOf NG
   have hcop : Nat.Coprime P.index (Nat.card V) := by
-    rw [index_NH φ hz hφz, card_subgroupOf_eq le_normalizer, card_JGc]
+    rw [index_NH φ hz hφz, natCard_subgroupOf le_normalizer, card_JGc]
     norm_num
   have hVK : V ⊓ K0 = ⊥ := by
     rw [eq_bot_iff]
@@ -101,7 +102,7 @@ theorem exists_NJComp [Finite G] [IsSimpleGroup G] (hz : orderOf z = 2)
         apply Subtype.ext
         rw [Subgroup.coe_mul, ← map_mul, ← hjq, hyx]
       rw [hx']
-      exact mul_mem (mem_sup_left hjV) (mem_sup_right hqK)
+      exact mul_mem (Subgroup.mem_sup_left hjV) (Subgroup.mem_sup_right hqK)
   obtain ⟨D, -, hVD, hsupD⟩ :=
     CFSG.GroupTheory.abelian_normal_coprime_index_complement_lifting V P K0 hcop hVK hsup
   refine ⟨D.map NG.subtype, ⟨?_, ?_, ?_⟩⟩

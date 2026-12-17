@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXSpin
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBFinal
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutLift
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public noncomputable section
 
@@ -163,7 +164,7 @@ theorem exists_cover8 (hp2 : p ≠ 2)
       (∀ x, socleHom K hq hsimple hnab (α x) = θ.symm (pi8 F x)) ∧ Function.Surjective α ∧
         center (K ⧸ pPrimeCore 2 K) = (center (Sp8 F)).map α := by
   have hK : ringChar F ≠ 2 :=
-    CFSG.ClassicalInvolution.ModelFacts.OrthAut.ringChar_ne_two_of_ne_two (F := F) hp2
+    LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2
   set β : Sp8 F →* (rhoZ K).range := (GeneralizedFitting.subgroup (rhoZ K).range).subtype.comp
     (θ.symm.toMonoidHom.comp (pi8 F)) with hβ
   have hβr : β.range = (liftHom K).range := by

@@ -32,8 +32,8 @@ theorem adj_cycVert (hl : C.length = 12) (n : ℕ) : G.Adj (cycVert C n) (cycVer
 
 theorem cycVert_inj (hC : C.IsCycle) (hl : C.length = 12) {m n : ℕ}
     (h : cycVert C m = cycVert C n) : m % 12 = n % 12 :=
-  hC.getVert_injOn' (by simp only [Set.mem_ofPred_eq]; omega)
-    (by simp only [Set.mem_ofPred_eq]; omega) h
+  hC.getVert_injOn' (by simp only [Set.mem_Iio]; omega)
+    (by simp only [Set.mem_Iio]; omega) h
 
 theorem exists_cycVert (hl : C.length = 12) {u : V} (hu : u ∈ C.support) :
     ∃ n < 12, cycVert C n = u := by

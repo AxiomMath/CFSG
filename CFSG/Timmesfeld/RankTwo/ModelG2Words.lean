@@ -118,3 +118,25 @@ theorem g2Cm_mem_above (i : Fin 6) (s : K) (j : Fin 6) (t : K) :
 end G2
 
 end CFSG.Timmesfeld.RankTwo
+
+end
+
+namespace CFSG.Timmesfeld.ARS.CaseH.Coords
+open scoped commutatorElement
+open CFSG.Timmesfeld.RankTwo
+
+public theorem single_one_eq : (Pi.single (1 : Fin 2) 1 : Fin 2 → ℤ) = hexRoot 0 := by
+  funext k
+  fin_cases k <;> decide
+
+end CFSG.Timmesfeld.ARS.CaseH.Coords
+
+namespace CFSG.Timmesfeld.ARS.CaseH.Coords
+open scoped commutatorElement
+open CFSG.Timmesfeld.RankTwo
+
+public theorem single_zero_eq : (Pi.single (0 : Fin 2) 1 : Fin 2 → ℤ) = hexRoot 5 := by
+  funext k
+  fin_cases k <;> decide
+
+end CFSG.Timmesfeld.ARS.CaseH.Coords

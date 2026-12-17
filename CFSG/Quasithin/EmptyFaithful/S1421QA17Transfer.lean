@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ThompsonIndexTwo
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,26 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique
 namespace S1421QA17
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_of_inf_normalizer_le {P S : Subgroup G} (hP : IsPGroup 2 P) (hSP : S ≤ P)
-    (hN : P ⊓ Subgroup.normalizer (S : Set G) ≤ S) : S = P := by
-  by_contra hne
-  have hIPlt : S.subgroupOf P < ⊤ := by
-    refine lt_top_iff_ne_top.2 fun htop => hne ?_
-    refine le_antisymm hSP fun x hx => ?_
-    have : (⟨x, hx⟩ : P) ∈ S.subgroupOf P := by rw [htop]; trivial
-    exact Subgroup.mem_subgroupOf.mp this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent (G := P)
-  have hlt : S.subgroupOf P < Subgroup.normalizer ((S.subgroupOf P : Subgroup P) : Set P) :=
-    hnc _ hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  have hxNorm : (x : G) ∈ Subgroup.normalizer (S : Set G) := by
-    have hxsub : x ∈ (Subgroup.normalizer (S : Set G)).subgroupOf P := by
-      rw [Subgroup.subgroupOf_normalizer_eq hSP]
-      exact hxN
-    exact Subgroup.mem_subgroupOf.mp hxsub
-  exact hxnot (Subgroup.mem_subgroupOf.mpr (hN ⟨x.2, hxNorm⟩))
 
 theorem isSylowTwoOf_inf_centralizer {T : Subgroup G} (hT : IsPGroup 2 T) {z j : G}
     (hN : ∀ g ∈ Subgroup.normalizer ((T ⊓ Subgroup.centralizer ({j} : Set G) : Subgroup G) :
@@ -47,7 +28,7 @@ theorem isSylowTwoOf_inf_centralizer {T : Subgroup G} (hT : IsPGroup 2 T) {z j :
   by_contra hPC
   have hne : ¬ P ⊓ Subgroup.normalizer (C : Set G) ≤ C := fun hle =>
     hPC (le_of_eq (eq_of_inf_normalizer_le hP hCP hle).symm)
-  obtain ⟨x, ⟨hxP, hxN⟩, hxC⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨x, ⟨hxP, hxN⟩, hxC⟩ := not_le_iff_exists_mem_notMem.mp hne
   have hCz : C ≤ Subgroup.centralizer ({z} : Set G) := fun c hc =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hN c (Subgroup.le_normalizer hc))
   have hP' : P ⊓ Subgroup.normalizer (C : Set G) ⊓ Subgroup.centralizer ({z} : Set G) ≤ C :=

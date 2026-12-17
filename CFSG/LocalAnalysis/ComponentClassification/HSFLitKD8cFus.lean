@@ -15,17 +15,6 @@ open KD7 KD8ab L2K
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
 
-theorem card_H8_le : Nat.card H8 ≤ 32 := by
-  have hs : Function.Surjective (fun p : (ZMod 8)ˣ × ZMod 8 =>
-      (⟨aff8 p.1 p.2, aff8_mem_H8 p.1 p.2⟩ : H8)) := by
-    rintro ⟨g, u, b, rfl⟩
-    exact ⟨(u, b), rfl⟩
-  calc Nat.card H8 ≤ Nat.card ((ZMod 8)ˣ × ZMod 8) := Nat.card_le_card_of_surjective _ hs
-    _ = 32 := by
-      rw [Nat.card_prod, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
-        ZMod.card_units_eq_totient, ZMod.card]
-      decide
-
 omit [Finite X] in
 theorem card_T_le (C : A.CaseKD) : Nat.card A.T ≤ 64 := by
   rw [A.card_T_eq, C.card_K]
@@ -77,8 +66,6 @@ theorem not_conjTo_of_card_gt (C : A.CaseKD) {h : X} {P : Subgroup X} (hP : IsPG
   omega
 
 variable {C : A.CaseKD} (S : KDBase A C)
-
-theorem dy_pow_four : ∀ e : ZMod 8, dbit8 e = 0 → (d8 * aff8 (-1) e) ^ 4 ≠ 1 := by decide
 
 include S in
 theorem not_conjTo_of_pow_four {h : X} {P : Subgroup X} (hP : IsPGroup 2 P)

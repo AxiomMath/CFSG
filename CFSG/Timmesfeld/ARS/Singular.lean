@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.ARS.Sec8Regular
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.Timmesfeld.ARS.Sec3Plane
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

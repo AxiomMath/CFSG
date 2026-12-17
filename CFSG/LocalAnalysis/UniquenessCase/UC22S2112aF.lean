@@ -28,7 +28,7 @@ theorem isL2Odd_of_thin_of_isChev (hO : LieOrderFormulasInput) (hThin : PartTwo.
     IsL2Odd (Bar2 L) p := by
   obtain ⟨hsimple, hlist⟩ := PartTwo.s13_list_bar hThin D hL hthin
   have : IsSimpleGroup (Bar2 L) := hsimple
-  obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 (uc22p21k_center_eq_bot hL.2.2)
+  obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2)
   obtain ⟨t, n, f, hadm, hm⟩ := hch
   have hm' : LieModel (Bar2 L) t n p f := hm.of_mulEquiv e
   have hodd : OddLieType (Bar2 L) := ⟨t, n, p, f, hp, hp2, hadm, hm'⟩
@@ -57,7 +57,7 @@ theorem isL2Odd_of_thin_of_isChev (hO : LieOrderFormulasInput) (hThin : PartTwo.
     by_contra hc
     exact hK (Bar2 L) t n p f r hp2 (by tauto) hadm hm' hr17
   have hpeq : p ^ f = r := by
-    have h := CFSG.GH74.GLS.EvenSelP.pow_eq_of_lieModel hp hp2 hr hr2 hm' hmr
+    have h := ComponentClassification.GSThmB.Catalog7Std.Om8.pow_eq_of_lieModel_psl_two hp hp2 hr hr2 hm' hmr
     rwa [pow_one] at h
   have hf0 : f ≠ 0 := by
     rintro rfl

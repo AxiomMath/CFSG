@@ -23,7 +23,7 @@ theorem char2L3U3_twoD (hF : L3U3Facts) {τ : Tag}
   exfalso
   have := ssTw_finite_rationalComponent S i
   obtain ⟨hnin, h4, hcard⟩ := twoD_kind_unpack hk
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases h5 : 5 ≤ compRank (componentRoots (rootCharHom a) i)
   · exact not_l3u3_twoD_high hF S hT hap h1 i h5 hcard hnin hL
   · have hr : compRank (componentRoots (rootCharHom a) i) = 4 := by omega
@@ -38,7 +38,7 @@ theorem char2L3U3_exc (hF : L3U3Facts) {τ : Tag}
   exfalso
   have := ssTw_finite_rationalComponent S i
   obtain ⟨hnin, h⟩ := exc_kind hk
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases h with ⟨h6, h72⟩ | ⟨h4, h24, -⟩
   · rcases hτ with rfl | hτ'
     · have hle := compRank_le_rank (componentRoots (rootCharHom a) i)

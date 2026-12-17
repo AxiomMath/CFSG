@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item49OddChar
 public import CFSG.RankThree.PartTwo.Sec21.Implications
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -31,11 +34,6 @@ theorem mem_thetaQuotCentralizer_iff {Y : Subgroup G} {g : G} :
   · rintro ⟨hg, h⟩
     exact ⟨⟨g, hg⟩, h, rfl⟩
 
-theorem thetaQuotCentralizer_le_normalizer (Y : Subgroup G) :
-    thetaQuotCentralizer Y ≤ Subgroup.normalizer (Y : Set G) := by
-  rintro _ ⟨⟨g, hg⟩, -, rfl⟩
-  exact hg
-
 theorem barHom_of_mem {Y : Subgroup G} {g : G} (hgY : g ∈ Y) :
     barHom Y ⟨g, Subgroup.le_normalizer hgY⟩ =
       MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 Y) ⟨g, hgY⟩) :=
@@ -56,7 +54,7 @@ theorem not_le_thetaQuotCentralizer {Y U : Subgroup G} (hq : IsQuasisimple (lBar
     rw [QuotientGroup.eq] at h2
     refine ⟨_, (aschbacherSolvableCore 3 Y).inv_mem h2, ?_⟩
     simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv,
-      normalizerMonoidHom_apply_coe, commutatorElement_def]
+      CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom, commutatorElement_def]
     group
   rw [hYU] at hle
   have htop : aschbacherSolvableCore 3 Y = ⊤ := by
@@ -132,7 +130,7 @@ theorem exists_actsVia_of_mem (hε : ε.range ≤ projImage (slPi π 3 (p ^ f) K
 theorem exists_actsVia_of_mem_sup (hε : ε.range ≤ projImage (slPi π 3 (p ^ f) K)) {g : G}
     (hg : g ∈ Y ⊔ thetaQuotCentralizer Y) : ∃ l ∈ slPi π 3 (p ^ f) K, ActsVia Y ε g l := by
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left Y _
-    (thetaQuotCentralizer_le_normalizer Y)] at hg
+    (Sec12.thetaQuotCentralizer_le_normalizer' Y)] at hg
   obtain ⟨y, hy, k, hk, rfl⟩ := hg
   obtain ⟨l, hl, hyl⟩ := exists_actsVia_of_mem hε hy
   exact ⟨l, hl, by simpa using hyl.mul (actsVia_one_of_mem ε hk)⟩
@@ -217,27 +215,6 @@ theorem IsBarModel.isPerfect (h : IsBarModel Y π p f K ε) [Group.IsPerfect (lB
     Group.IsPerfect (projImage (slPi π 3 (p ^ f) K)) :=
   h.range_eq ▸ Group.IsPerfect.range ε
 
-theorem mulAut_eq_one_of_central {Q : Type*} [Group Q] [hQ : Group.IsPerfect Q] (φ : MulAut Q)
-    (h : ∀ x, x⁻¹ * φ x ∈ Subgroup.center Q) : φ = 1 := by
-  let δ : Q →* Subgroup.center Q :=
-    { toFun := fun x => ⟨x⁻¹ * φ x, h x⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        ext
-        have hc := Subgroup.mem_center_iff.1 (h x) y⁻¹
-        change (x * y)⁻¹ * φ (x * y) = x⁻¹ * φ x * (y⁻¹ * φ y)
-        calc (x * y)⁻¹ * φ (x * y) = y⁻¹ * (x⁻¹ * φ x) * φ y := by simp [mul_assoc]
-          _ = x⁻¹ * φ x * y⁻¹ * φ y := by rw [hc]
-          _ = x⁻¹ * φ x * (y⁻¹ * φ y) := by simp [mul_assoc] }
-  have hker : commutator Q ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
-  rw [hQ.commutator_eq_top] at hker
-  ext x
-  have hx : δ x = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top x))
-  have := congrArg Subtype.val hx
-  simp only [OneMemClass.coe_one] at this
-  rw [MulAut.one_apply]
-  exact (inv_mul_eq_one.1 this).symm
-
 omit [Finite G] in
 theorem isBarModel_projImage (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (h2 : 2 < p ^ f)
     (e : lBar Y ≃* projImage (slPi π 3 (p ^ f) K)) :
@@ -271,7 +248,7 @@ theorem isBarModel_slPi [Group.IsPerfect (lBar Y)] (hK : PiField π p f K)
       Subgroup.range_subtype]
     rfl
   faithful := fun φ hφ => by
-    refine mulAut_eq_one_of_central φ fun z => ?_
+    refine Sec15.Sylow155R1.mulAut_eq_one_of_central φ fun z => ?_
     have h1 := hφ z
     simp only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype,
       MulEquiv.coe_toMonoidHom] at h1
@@ -283,28 +260,6 @@ theorem isBarModel_slPi [Group.IsPerfect (lBar Y)] (hK : PiField π p f K)
     apply Subtype.ext
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
     exact (commute_of_mem_statedScalars hs (e w : GL (Fin 3) K))
-
-theorem isSolvable_slPi_false_of_eq_two (hK : PiField false p f K) (h2 : p ^ f = 2) :
-    Group.IsSolvable (slPi false 3 (p ^ f) K) := by
-  have hp : p.Prime := hK.prime
-  have hp2 : p = 2 := by
-    rcases Nat.prime_two.eq_one_or_self_of_dvd p ⟨p ^ (f - 1), by
-      rw [← pow_succ', Nat.sub_add_cancel hK.one_le, h2]⟩ with h | h
-    · exact absurd h hp.one_lt.ne'
-    · exact h
-  have hf1 : f = 1 := by
-    rw [hp2] at h2
-    exact Nat.pow_right_injective le_rfl (show 2 ^ f = 2 ^ 1 by rw [h2, pow_one])
-  subst hp2 hf1
-  have hU := hK.unitary
-  have := hK.finite
-  have hcard := CFSG.RankThree.CentralLiftU.card_statedSU_three_two hU rfl
-  have := Fintype.ofFinite (StatedSU 3 (2 ^ 1) K)
-  have hsolv : Group.IsSolvable (StatedSU 3 (2 ^ 1) K) :=
-    CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 3) (b := 3)
-      Nat.prime_two Nat.prime_three (by norm_num)
-      (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)
-  exact hsolv
 
 theorem two_lt_of_ne (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     (h : ¬ (π = false ∧ p ^ f = 2)) : 2 < p ^ f := by
@@ -322,7 +277,7 @@ theorem two_lt_of_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {X : T
     (hX : IsQuasisimple X) (e : X ≃* slPi π 3 (p ^ f) K) : 2 < p ^ f := by
   refine two_lt_of_ne hK hq fun ⟨hπ, h2⟩ => ?_
   subst hπ
-  have hsolv := isSolvable_slPi_false_of_eq_two hK h2
+  have hsolv := Sec13.isSolvable_slPi_two hK h2
   have : Group.IsPerfect X := hX.1
   have := CFSG.LocalCores.isQuasisimple_nontrivial hX
   exact Group.IsPerfect.not_isSolvable X
@@ -333,7 +288,7 @@ theorem two_lt_of_projImage (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {
     2 < p ^ f := by
   refine two_lt_of_ne hK hq fun ⟨hπ, h2⟩ => ?_
   subst hπ
-  have hsolv := isSolvable_slPi_false_of_eq_two hK h2
+  have hsolv := Sec13.isSolvable_slPi_two hK h2
   have h1 : Group.IsSolvable (projImage (slPi false 3 (p ^ f) K)) :=
     Group.isSolvable_of_surjective (projOf_surjective (slPi false 3 (p ^ f) K))
   have : Group.IsPerfect X := hX.1
@@ -396,7 +351,7 @@ theorem le_sup_thetaQuotCentralizer_of_odd
   intro u hu
   obtain ⟨⟨u', hu'N⟩, hmem₀, rfl⟩ := hUO hu
   have hmem : φ ⟨u', hu'N⟩ ∈ O := Subgroup.mem_comap.mp hmem₀
-  have : Finite (Outer (lBar Y)) := Item49OddChar.finite_outer _
+  have : Finite (Outer (lBar Y)) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer _
   have hcop : Nat.Coprime (Nat.card O) (Nat.card U) := by
     obtain ⟨n, hn⟩ := hU2.exists_card_eq
     rw [hn]

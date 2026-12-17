@@ -35,9 +35,9 @@ noncomputable abbrev imgD (Rd L : Subgroup Y) (a : Y) :
     secImg (CoreAssembly.conjClass (tightCore Rd)) a M
 
 noncomputable abbrev sig (Rd : Subgroup Y) {a s : Y} (hs : s ∈ Subgroup.centralizer ({a} : Set Y))
-    (hW : (orbW Rd a).map (secAct (conjInvariant_conjClass (tightCore Rd)) hs).toMonoidHom =
+    (hW : (orbW Rd a).map (secAct (Asc77.conjInvariant_conjClass (tightCore Rd)) hs).toMonoidHom =
       orbW Rd a) : MulAut ↥(orbW Rd a) :=
-  actW (conjInvariant_conjClass (tightCore Rd)) hs hW
+  actW (Asc77.conjInvariant_conjClass (tightCore Rd)) hs hW
 
 section Cit3
 

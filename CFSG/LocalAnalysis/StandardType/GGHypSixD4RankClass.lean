@@ -23,16 +23,16 @@ theorem omFixDim_of_gl_conj (B : GL (Fin (2 * 4)) K) {w y : Om8 K}
   have e : omRep w = (matrixLinearIso B).toLinearMap * omRep y *
       (matrixLinearIso B⁻¹).toLinearMap := by
     refine LinearMap.ext fun v => ?_
-    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe, matrixLinearIso_apply, omRep_apply]
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap, matrixLinearIso_apply, omRep_apply]
     rw [h, Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   rw [omFixDim, omFixDim, e]
   refine fixDim_conj ?_ ?_
   · refine LinearMap.ext fun v => ?_
-    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe, matrixLinearIso_apply,
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap, matrixLinearIso_apply,
       Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec,
       one_apply_eq_self]
   · refine LinearMap.ext fun v => ?_
-    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe, matrixLinearIso_apply,
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap, matrixLinearIso_apply,
       Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec,
       one_apply_eq_self]
 

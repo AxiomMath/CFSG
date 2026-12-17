@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Lem44
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -137,7 +143,7 @@ theorem lemma45 (h : M45 O FA SD z S K₁ K₂) (hA : H4A O z S K₁ K₂) {t : 
       _ = 1 := by rw [this]; group
   have htC : t ∈ centralizer ({z} : Set G) := h.S_syl.1 htS
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  have hzt : z * t = t * z := (centralizer_comm htC).symm
+  have hzt : z * t = t * z := (commute_t_of_mem_C htC).symm
   have htnot := h.not_mem_ZsK' ht2 ht1 htne
   have hP₁pg : IsPGroup 2 ↥(S ⊓ K₁) := h.S_pgroup.to_inf_left
   have hex : ∃ y ∈ S ⊓ K₁, y ∉ zpowers z := by
@@ -153,14 +159,14 @@ theorem lemma45 (h : M45 O FA SD z S K₁ K₂) (hA : H4A O z S K₁ K₂) {t : 
     (fun x hx hx2 => h.inv_comp (Or.inl rfl) hx.2 hx2) hy hyz
   have hu₁S : u₁ ∈ S := hu₁mem.1
   have hu₁K : u₁ ∈ K₁ := hu₁mem.2
-  have hu₁P : u₁ ∈ Pm S K₁ K₂ := ⟨hu₁S, mem_sup_left hu₁K⟩
+  have hu₁P : u₁ ∈ Pm S K₁ K₂ := ⟨hu₁S, Subgroup.mem_sup_left hu₁K⟩
   obtain ⟨u₂, hu₂⟩ : ∃ u₂, u₂ = t * u₁ * t := ⟨_, rfl⟩
   have hu₂K : u₂ ∈ K₂ := by
     have : u₁ ∈ cj K₂ t := by rw [hI.2]; exact hu₁K
     have h1 := mem_cj.1 this
     rw [hu₂]; simpa [htinv] using h1
   have hu₂S : u₂ ∈ S := by rw [hu₂]; exact mul_mem (mul_mem htS hu₁S) htS
-  have hu₂P : u₂ ∈ Pm S K₁ K₂ := ⟨hu₂S, mem_sup_right hu₂K⟩
+  have hu₂P : u₂ ∈ Pm S K₁ K₂ := ⟨hu₂S, Subgroup.mem_sup_right hu₂K⟩
   have hu₂2 : u₂ * u₂ = z := by
     rw [hu₂]
     calc t * u₁ * t * (t * u₁ * t) = t * (u₁ * (t * t) * u₁) * t := by group
@@ -215,7 +221,7 @@ theorem lemma45 (h : M45 O FA SD z S K₁ K₂) (hA : H4A O z S K₁ K₂) {t : 
       (h.S_pgroup.to_inf_left (K := secCent (K₁ ⊔ K₂) (O (K₁ ⊔ K₂)))).to_inf_left
     have huniq : ∀ x ∈ Qm O S K₁ K₂ ⊓ centralizer ({t} : Set G), x * x = 1 → x = 1 ∨ x = z :=
       fun x hx hx2 => h.unique_inv_D htC (Or.inl rfl) hD₁ (h.Q_mem_secCent_comp hx.1 (Or.inl rfl))
-        (centralizer_comm (h.Q_le_C hx.1)) (Subgroup.mem_centralizer_singleton_iff.1 hx.2) hx2
+        (commute_t_of_mem_C (h.Q_le_C hx.1)) (Subgroup.mem_centralizer_singleton_iff.1 hx.2) hx2
     obtain ⟨w, hw, hw2⟩ := exists_sq_eq_of_unique_inv hpg huniq hy hyz'
     exact hnosq w hw.2 hw2
   have hDS : Qm O S K₁ K₂ ⊔ zpowers t ≤ S := sup_le Q_le_S (zpowers_le.2 htS)
@@ -234,12 +240,12 @@ theorem lemma45 (h : M45 O FA SD z S K₁ K₂) (hA : H4A O z S K₁ K₂) {t : 
   have hMc : ∀ m ∈ zpowers z, ∀ d ∈ Qm O S K₁ K₂ ⊔ zpowers t, m * d = d * m := by
     intro m hm d hd
     have hdC : d ∈ centralizer ({z} : Set G) := h.S_syl.1 (hDS hd)
-    rcases (mem_zpowers_of_sq h.z_sq).1 hm with rfl | rfl
+    rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 hm with rfl | rfl
     · simp
-    · exact (centralizer_comm hdC).symm
+    · exact (commute_t_of_mem_C hdC).symm
   obtain ⟨y, hyQ, hyz2, hyc⟩ := exists_mem_comm_mod hDpg le_sup_left hMc hDn hex'
-  have hytz : y * t * y⁻¹ * t⁻¹ ∈ zpowers z := hyc t (mem_sup_right (Subgroup.mem_zpowers t))
-  rcases (mem_zpowers_of_sq h.z_sq).1 hytz with h1 | h1
+  have hytz : y * t * y⁻¹ * t⁻¹ ∈ zpowers z := hyc t (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
+  rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 hytz with h1 | h1
   · apply hyz2
     apply hCQ
     refine ⟨hyQ, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩

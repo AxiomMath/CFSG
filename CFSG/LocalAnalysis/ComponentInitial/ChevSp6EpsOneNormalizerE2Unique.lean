@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerLagBasic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public noncomputable section
 
@@ -49,7 +50,7 @@ theorem exists_conj_mem_unitriangularGL {W : Subgroup (GL (Fin 3) (ZMod 2))}
     IsPGroup.of_card (n := 3) (by rw [card_unitriangularGL]; norm_num)
   have hidx : (unitriangularGL 3 (ZMod 2)).index = 21 := by
     have := (unitriangularGL 3 (ZMod 2)).card_mul_index
-    rw [card_unitriangularGL, card_glThree] at this
+    rw [card_unitriangularGL, card_gl32] at this
     omega
   let S : Sylow 2 (GL (Fin 3) (ZMod 2)) := hU.toSylow (by rw [hidx]; norm_num)
   obtain ⟨P, hWP⟩ := hW.exists_le_sylow

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassCascade
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassD4
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneEClasses
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -63,12 +65,6 @@ theorem mem_frameWalkSublists {l S : List ℕ} (h : S.Sublist l) : S ∈ frameWa
   | slnil => simp [frameWalkSublists]
   | cons a _ ih => exact List.mem_append_left _ ih
   | cons_cons a _ ih => exact List.mem_append_right _ (List.mem_map_of_mem ih)
-
-theorem frameWalk_eq_one_of_mul_self {K : Type} [Field K] [CharP K 2] {η : K} (h : η * η = 1) :
-    η = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (η - 1) * (η - 1) = 0 := by linear_combination h + (1 - η) * h2
-  exact sub_eq_zero.1 (mul_self_eq_zero.1 this)
 
 theorem frameWalk_sq_eq_one_of_orderOf_conj {G : Type*} [Group G]
     (hZ : Subgroup.center G = ⊥) {t : G} (ht : orderOf (MulAut.conj t) = 2) :
@@ -136,7 +132,7 @@ theorem frameProdConj_map_reflect [CharP K 2] (j : Fin τ.rank) {F : List (Fin �
   simp only [mul_one] at h'
   rw [h', List.map_map]
   refine congrArg List.prod (List.map_congr_left fun σ hσ => ?_)
-  rw [frameWalk_eq_one_of_mul_self (hη σ (hF σ hσ))]
+  rw [RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (hη σ (hF σ hσ))]
   rfl
 
 theorem frameProdConj_d4 [CharP K 2] (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)

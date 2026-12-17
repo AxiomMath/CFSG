@@ -102,7 +102,7 @@ theorem pieceDichotomy_of_fieldNeighbourIso2E6_Y (hf : 1 ≤ f) (hK : Nat.card K
   rw [hpiece, Subgroup.map_map]
   refine pieceDichotomy_map_of_isSimpleGroup ?_ _
     (subsystemGroup TwistTag.E6.tag K C2E6Std.setD).subtype ?_ ?_
-  · exact CFSG.SeitzReduction.commutator_subgroupOf_eq_self hle (commutator_relLevi_eq hA3 {1})
+  · exact commutator_subgroupOf_self hle (commutator_relLevi_eq hA3 {1})
   · rw [(MonoidHom.ker_eq_bot_iff _).2 (subtype_injective _)]
     exact bot_le
   · rw [map_subgroupOf_eq_of_le hle]

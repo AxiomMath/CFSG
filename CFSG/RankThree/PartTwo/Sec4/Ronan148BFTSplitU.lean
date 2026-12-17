@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148BFTFrameU
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 

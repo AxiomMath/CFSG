@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S33SpF2
 public import CFSG.Quasithin.MS93.S33I
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -54,7 +56,7 @@ theorem pre_zm_props (h : PUHyp M T L) {γ : Vtx (puAmalgam h.le)}
     exact hZρ.trans (qv_le_stab_of_adj _ hρadj.symm)
   have hEim := imM_pre h.le hZS
   have hEA := isElemAbelian_zm _ h20 hb hc.1
-  refine ⟨pre_comm h.le (isMulCommutative_subgroup_iff.mp hEA.1), pre_sq h.le hEA.2, ?_, ?_, hEim⟩
+  refine ⟨pre_comm h.le (wsup_isMulCommutative_iff.mp hEA.1), pre_sq h.le hEA.2, ?_, ?_, hEim⟩
   ·
     have hd2 : 0 < (puAmalgam h.le).treeGraph.dist γ (baseA _) := by rw [hd]; exact hb
     have hadj : (puAmalgam h.le).treeGraph.Adj γ (geo _ γ (baseA _) 1) := adj_geo_one _ hd2
@@ -65,7 +67,7 @@ theorem pre_zm_props (h : PUHyp M T L) {γ : Vtx (puAmalgam h.le)}
       rw [SimpleGraph.dist_comm, dist_geo_right _ (show 1 ≤ _ from hd2), hd]
       omega
     have hUM : Uq M T L ≤ M := Uq_le h.L_le
-    rw [← imM_le_imM_iff h.le (commutator_le_of_le hUM (pre_le h.le _)),
+    rw [← imM_le_imM_iff h.le (commutator_le_M hUM (pre_le h.le _)),
       imM_commutator h.le hUM (pre_le h.le _), hEim]
     refine (Subgroup.commutator_mono (imM_mono h.le (Uq_le_Z0q h.L_le)) le_rfl).trans ?_
     rw [← puAmalgam.zm_baseA, Subgroup.commutator_comm]
@@ -74,14 +76,14 @@ theorem pre_zm_props (h : PUHyp M T L) {γ : Vtx (puAmalgam h.le)}
     obtain ⟨e', he', rfl⟩ := (mem_pre_iff' h.le).1 he
     have hmem : (puAmalgam h.le).ofA e' ∈ Qv _ (baseA (puAmalgam h.le)) := by
       rw [← qv_inf_centralizer_puTrans h (PU.isMVtx_baseA _) hρadj,
-        puTrans_baseA h.le (uq_subgroupOf_normal h)]
+        puTrans_baseA h.le (S36.Uq_normal h)]
       refine ⟨hZρ he', Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
       obtain ⟨u, hu, rfl⟩ := hx
       have h1 := Subgroup.mem_centralizer_iff.mp hcU u (Subgroup.mem_subgroupOf.mp hu)
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext h1
-    rw [puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le, ofA_mem_imM_iff] at hmem
+    rw [puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le, S512N.ofA_mem_imM_iff] at hmem
     exact hmem
 
 variable (h : PUHyp M T L) (hα : Function.Surjective α) (hβ : Function.Surjective β)

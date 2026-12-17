@@ -22,12 +22,12 @@ public import CFSG.GH74.Uniqueness.Prop38
 public import CFSG.GH74.Uniqueness.Setup
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -42,16 +42,6 @@ open scoped Matrix
 namespace Basis3
 
 variable {G : Type} [Group G] {k : ℕ}
-
-theorem vec_nsmul (B : Basis3 G k) (m : ℕ) (e : Coords k) : B.vec (m • e) = B.vec e ^ m := by
-  induction m with
-  | zero => rw [zero_nsmul, pow_zero, B.vec_zero]
-  | succ m ih => rw [succ_nsmul, B.vec_add, ih, pow_succ]
-
-theorem vec_smul_single (B : Basis3 G k) (c : ZMod 3) (i : Fin k) :
-    B.vec (c • Pi.single i 1) = B.b i ^ c.val := by
-  rw [show c • (Pi.single i 1 : Coords k) = c.val • Pi.single i 1 by
-    rw [← Nat.cast_smul_eq_nsmul (ZMod 3), ZMod.natCast_zmod_val], B.vec_nsmul, B.vec_single]
 
 theorem vec_mem_of_zero {n : ℕ} (B : Basis3 G (n + 1)) {K : Subgroup G}
     (hK : ∀ i : Fin (n + 1), i ≠ 0 → B.b i ∈ K) {e : Coords (n + 1)} (he : e 0 = 0) :
@@ -127,15 +117,6 @@ theorem conj_b_of_mulVec_single {k : ℕ} (B : Basis3 G k) {φ : MulAut ↥B.spa
   rw [← B.vec_smul_single, ← hcoord, B.vec_coords, hg]
   rfl
 
-theorem mem_normalizer_zpowers_of_conj {a g : G} (h : g * a * g⁻¹ ∈ Subgroup.zpowers a) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : (Subgroup.zpowers a).map (MulAut.conj g).toMonoidHom ≤ Subgroup.zpowers a := by
-    rw [Subgroup.map_le_iff_le_comap, Subgroup.zpowers_le, Subgroup.mem_comap]
-    exact h
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-
 omit [Finite G] in
 theorem mem_centralizer_of_fix {n : ℕ} (B : Basis3 G (n + 1)) {b₀ : G} (hb0 : B.b 0 = b₀)
     {φ : MulAut ↥B.span} {g : G} (hg : ∀ b : ↥B.span, ((φ b : ↥B.span) : G) = g * b * g⁻¹)
@@ -170,7 +151,7 @@ theorem stab_mem_realized {n : ℕ} (B : Basis3 G (n + 1)) {b₀ : G} (hb0 : B.b
   obtain ⟨φ, g, hgN, hg, rfl⟩ := B.exists_of_mem_xg hx
   obtain ⟨c, hc⟩ := hxi
   have hgi : g ∈ Subgroup.normalizer (Subgroup.zpowers (B.b i) : Set G) := by
-    refine mem_normalizer_zpowers_of_conj ?_
+    refine CFSG.mem_normalizer_zpowers_of_conj_mem ?_
     rw [B.conj_b_of_mulVec_single hg hc]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _
   exact (B.mem_realized_iff _ _).mpr
@@ -202,7 +183,7 @@ theorem exists_xg_moves_e0 {n : ℕ} (B : Basis3 G (n + 1)) {b₀ : G} (hb0 : B.
   have hmem : g * b₀ * g⁻¹ ∈ Subgroup.zpowers b₀ := by
     rw [himg]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers b₀) _
-  exact mem_normalizer_zpowers_of_conj hmem
+  exact CFSG.mem_normalizer_zpowers_of_conj_mem hmem
 
 omit [Finite G] in
 theorem fix_preserves_A {n : ℕ} (B : Basis3 G (n + 1)) {b₀ : G} {K : Subgroup G}
@@ -395,3 +376,13 @@ theorem oddCoreTransvAt_twD7 : OddCoreTransvAt Row.twD7 := by
 end CFSG.StandardType.FrameRoute.FS81
 
 end
+
+namespace CFSG.StandardType.FrameRoute.FS81
+
+public theorem _root_.CFSG.StandardType.FrameRoute.FS81.Basis3.vec_smul' {G : Type} [Group G] {k : ℕ} (B : Basis3 G k)
+    (c : ZMod 3) (u : Coords k) : B.vec (c • u) = B.vec u ^ c.val := by
+  rw [show c • u = c.val • u by
+    rw [← Nat.cast_smul_eq_nsmul (ZMod 3), ZMod.natCast_zmod_val]]
+  exact B.vec_nsmul c.val u
+
+end CFSG.StandardType.FrameRoute.FS81

@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.HNLocalZ
 public import Certificates.Data.Kernel.HNMultK
 public import CFSG.Certificates.Kernel.J4Hub.BlockSound
 public import CFSG.Certificates.Kernel.HNLocalSound
+import CFSG.Certificates.Kernel.HNLocal.Gat
 
 public section
 
@@ -23,7 +24,7 @@ theorem treeSum_add (XC TD MSF : Nat → Nat) (N M L H CM3 RM GA GB GFC lo a : N
       treeSum XC TD MSF N M L H CM3 RM GA GB GFC lo a +
         CFSG.KC.Loop.strictN (treeSum XC TD MSF N M L H CM3 RM GA GB GFC (lo + a) b)
           (fun s => Nat.add s (treeLeaf XC TD MSF N M L H CM3 RM GA GB GFC (Nat.add (lo + a) b)))
-    rw [CFSG.KS.J4Hub.strictN_eq', CFSG.KS.J4Hub.strictN_eq', treeSum_add XC TD MSF N M L H CM3 RM
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, treeSum_add XC TD MSF N M L H CM3 RM
       GA GB GFC lo a b]
     have e : Nat.add lo (a + b) = Nat.add (lo + a) b := by
       show lo + (a + b) = lo + a + b
@@ -70,9 +71,6 @@ theorem relWRange_of {RB : Nat → Nat} {mul : Nat → Nat → Nat} {L ONE : Nat
   rw [relWRange_add, h1, h2]
   rfl
 
-theorem letB_eq' (y : Nat) (k : Nat → Bool) : letB y k = k y := by
-  cases y <;> rfl
-
 theorem cen_of {mul vm : Nat → Nat → Nat} {PC RP TG : Nat → Nat} {np ONE RM n k M idx : Nat}
     (h1 : cen mul vm PC RP TG np ONE RM n (k + 1) M idx = true)
     (h2 : cen mul vm PC RP TG np ONE RM n (k + 1) (mul M (PC k)) (idx + 1 <<< k) = true) :
@@ -81,7 +79,7 @@ theorem cen_of {mul vm : Nat → Nat → Nat} {PC RP TG : Nat → Nat} {np ONE R
       (letB (mul M (PC k)) (fun M' => cen mul vm PC RP TG np ONE RM n (Nat.succ k) M'
         (Nat.add idx (Nat.shiftLeft (nat_lit 1) k))))
       (cen mul vm PC RP TG np ONE RM n (Nat.succ k) M idx) = true
-  rw [letB_eq', show cen mul vm PC RP TG np ONE RM n (Nat.succ k) M idx = true from h1]
+  rw [KS.HNLocal.CenPf.letB_eq, show cen mul vm PC RP TG np ONE RM n (Nat.succ k) M idx = true from h1]
   exact h2
 
 theorem zcen_of {mul vm : Nat → Nat → Nat} {PC TG : Nat → Nat} {RM Z EV n k M idx : Nat}
@@ -92,39 +90,12 @@ theorem zcen_of {mul vm : Nat → Nat → Nat} {PC TG : Nat → Nat} {RM Z EV n 
       (letB (mul M (PC k)) (fun M' => zcen mul vm PC TG RM Z EV n (Nat.succ k) M'
         (Nat.add idx (Nat.shiftLeft (nat_lit 1) k))))
       (zcen mul vm PC TG RM Z EV n (Nat.succ k) M idx) = true
-  rw [letB_eq', show zcen mul vm PC TG RM Z EV n (Nat.succ k) M idx = true from h1]
+  rw [KS.HNLocal.CenPf.letB_eq, show zcen mul vm PC TG RM Z EV n (Nat.succ k) M idx = true from h1]
   exact h2
-
-theorem allBelow_of {m : Nat} {f : Nat → Bool} (h : ∀ i < m, f i = true) :
-    ∀ hi, CFSG.KC.Loop.allBelow m hi f = true
-  | 0 => rfl
-  | j + 1 => by
-    have inner : ∀ c, Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-        bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft j 6) l), ih2)) c =
-          true := by
-      intro c
-      induction c with
-      | zero => rfl
-      | succ l ihl =>
-        show bAnd(bIf(Nat.blt (Nat.add (Nat.shiftLeft j 6) l) m, f (Nat.add (Nat.shiftLeft j 6) l),
-          true), Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-            bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft j 6) l), ih2)) l) =
-          true
-        rw [ihl]
-        cases hb : Nat.blt (Nat.add (Nat.shiftLeft j 6) l) m with
-        | false => rfl
-        | true =>
-          have hf := h _ (Nat.le_of_ble_eq_true hb)
-          show Bool.rec (motive := fun _ => Bool) false true (f (Nat.add (Nat.shiftLeft j 6) l)) = true
-          rw [hf]
-    show bAnd(Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-        bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft j 6) l), ih2)) 64,
-      CFSG.KC.Loop.allBelow m j f) = true
-    rw [inner 64, allBelow_of h j]
 
 theorem sortRange_of {XC SD : Nat → Nat} {N M lo n : Nat}
     (h : ∀ i < n, sortLeaf XC SD N M (lo + i) = true) : sortRange XC SD N M lo n = true :=
-  allBelow_of h _
+  KC.HeB.allBelow_of h _
 
 theorem sortRange_join {XC SD : Nat → Nat} {N M lo a b : Nat}
     (h1 : sortRange XC SD N M lo a = true) (h2 : sortRange XC SD N M (lo + a) b = true) :

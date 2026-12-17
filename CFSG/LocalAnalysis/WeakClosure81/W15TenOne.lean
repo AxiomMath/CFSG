@@ -28,7 +28,7 @@ theorem le_M (hI : NamedInputs15 G) (hS : Std15 G)
     refine lt_top_iff_ne_top.2 fun htop => hPM fun x hx => ?_
     have h1 : (⟨x, hx⟩ : ↥P) ∈ M.subgroupOf P := htop ▸ Subgroup.mem_top _
     exact h1
-  obtain ⟨g, hgN, hgA⟩ := _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨g, hgN, hgA⟩ := _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hgM : (g : G) ∉ M := fun hm => hgA hm
   have hle : conjSubgroup V₀ (g : G) ≤ M := by
     intro y hy
@@ -63,7 +63,7 @@ theorem exists_mul_mem_inf (hI : NamedInputs15 G) (hS : Std15 G)
     E3.isPGroup_conjSubgroup (hP.sylow.isPGroup.to_le inf_le_left) g⁻¹
   obtain ⟨c, hc, hcle⟩ := E3.exists_le_conj_of_isSylowIn hPK hcon hp
   have heq : conjSubgroup A g⁻¹ = conjSubgroup A c :=
-    Subgroup.eq_of_le_of_card_ge hcle (by rw [E3.card_conjSubgroup, E3.card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hcle (by rw [S153E.card_conjSubgroup153, S153E.card_conjSubgroup153])
   have hnA : conjSubgroup A (g⁻¹ * c⁻¹) = A := by
     rw [← conjSubgroup_conjSubgroup, heq, conjSubgroup_conjSubgroup, mul_inv_cancel,
       conjSubgroup_one]

@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreTorus
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinement
 public import CFSG.CharacterTheory.Semidihedral.Principal.ConfinedOddFactorTorusOrbit
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -70,8 +72,8 @@ theorem actual_field_factor_one_fixed_odd_core_gives_six_element_torus_character
   have hsC : s ∈ C t := hSC hsS
   have hts : t ≠ s := fun h => hst h.symm
   have hG : ∀ U : Subgroup G, U.index ≠ 2 :=
-    PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab
-  have : Group.IsPerfect G := StationaryLayerCover.isPerfect_of_nonabelian hGnonab
+    CFSG.index_ne_two_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := isPerfect_of_simple hGnonab
   have hcov' := EscapingLocalEigensubgroups.all_stationary_covers_give_original_layer_coverage t s
     hcov
   obtain ⟨W, hWmem, hWcyc, hWcard, hDVAW, hA₀K, hSA₀, d, hdK, hdD, hd4, hd2, -, hdA, hdW, hdx⟩ :=

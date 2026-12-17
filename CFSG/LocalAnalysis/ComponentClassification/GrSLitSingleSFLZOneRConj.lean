@@ -73,7 +73,7 @@ theorem false_of_commute_conj_mem_coreActionKernel (hMax : MaximalTwoComponentIn
     rwa [GSLit.fixedLayer_zpowers] at h1
   have hJ'C : conjugate J g ≤ centralizer ({b} : Set X) := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := mem_centralizer_singleton_iff.mp (hJa hx)
     rw [mem_centralizer_singleton_iff, hb]
     calc x * (g⁻¹ * a * g) = g⁻¹ * ((g * x * g⁻¹) * a) * g := by group
@@ -91,7 +91,7 @@ theorem false_of_commute_conj_mem_coreActionKernel (hMax : MaximalTwoComponentIn
     have hn := hCaN hc'
     rw [mem_normalizer_iff]
     intro x
-    rw [mem_conjugate_iff, mem_conjugate_iff, mem_normalizer_iff.mp hn (g * x * g⁻¹),
+    rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj, mem_normalizer_iff.mp hn (g * x * g⁻¹),
       show g * c * g⁻¹ * (g * x * g⁻¹) * (g * c * g⁻¹)⁻¹ = g * (c * x * c⁻¹) * g⁻¹ by group]
   have hFJ' : F ≤ conjugate J g := le_of_le_sup_oddIn (hFJ.trans inf_le_right) hJ'C hCJ' hFp
     (hFle.trans (sup_comm _ _).le)
@@ -106,8 +106,8 @@ theorem false_of_commute_conj_mem_coreActionKernel (hMax : MaximalTwoComponentIn
   have hJO : J ≤ oddIn J := by
     have h := sup_le hFO (le_refl (oddIn J))
     rwa [hFsup] at h
-  exact GrS4.not_odd_card_of_isPComponent hJa hJc
-    ((UnbalancedCorr.odd_card_map_pPrimeCore J).of_dvd_nat (card_dvd_of_le hJO))
+  exact HeDB.not_odd_card hJa hJc
+    ((UnbalancedGS.odd_card_map_pPrimeCore_two J).of_dvd_nat (card_dvd_of_le hJO))
 
 theorem false_of_conj_mem_coreActionKernel (hMax : MaximalTwoComponentInput)
     (hFixL : SolomonFixedLayerStep) {a : X} {J W K : Subgroup X}
@@ -139,8 +139,8 @@ theorem false_of_conj_mem_coreActionKernel (hMax : MaximalTwoComponentInput)
     intro h
     apply hgK
     have h1 : conjugate K g = conjugate (conjugate K (g * y)) y⁻¹ := by
-      rw [UnbalancedLayer.conjugate_conjugate, mul_inv_cancel_right]
-    rw [h1, h, Single.conjugate_eq_of_mem_normalizer (inv_mem hyN)]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_right]
+    rw [h1, h, CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (inv_mem hyN)]
   ·
     rw [e]
     have h1 := UnbalancedLayer.conj_mem_coreActionKernel (inv_mem hyN) hbK

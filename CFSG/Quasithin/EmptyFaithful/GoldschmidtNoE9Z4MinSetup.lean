@@ -9,14 +9,6 @@ namespace CFSG.Quasithin.NoE9Z4MinGrp
 
 variable {G : Type*} [Group G]
 
-theorem exists_involution_of_card_two {Z : Subgroup G} (hZ : Nat.card Z = 2) :
-    ∃ z ∈ Z, z ≠ 1 ∧ ∀ g ∈ Z, g = 1 ∨ g = z := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (1 : Z)).mp hZ
-  refine ⟨y, y.2, fun h => hy (Subtype.ext h), fun g hg => ?_⟩
-  by_cases h1 : g = 1
-  · exact Or.inl h1
-  · exact Or.inr (congrArg Subtype.val (huniq ⟨g, hg⟩ fun h => h1 (congrArg Subtype.val h)))
-
 theorem exists_basis_of_card_four {V Z : Subgroup G} {z : G} (hZV : Z ≤ V) (hV4 : Nat.card V = 4)
     (hZ : Nat.card Z = 2) (hz : z ∈ Z) (hz1 : z ≠ 1) :
     ∃ v ∈ V, v ∉ Z ∧ ∀ x ∈ V, x = 1 ∨ x = z ∨ x = v ∨ x = v * z := by

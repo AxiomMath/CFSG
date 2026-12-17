@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K713SAbelian
 public import CFSG.LocalAnalysis.GL83PartI.I713.Extension
 import CFSG.Goldschmidt.Steps.Sec82PGroup
 import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,24 +16,13 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K713S
 open CFSG.Open CFSG.ComponentClassification.OuterAutomorphisms Subgroup
 open scoped commutatorElement
 
-theorem isPerfect_of_simple_nonabelian' {K : Type*} [Group K] [IsSimpleGroup K]
-    (hnonab : ∃ a b : K, a * b ≠ b * a) : _root_.commutator K = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (_root_.commutator K) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ _root_.commutator K :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rwa [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-  · exact h
-
 theorem commutator_inner_eq {K : Type*} [Group K] [IsSimpleGroup K]
     (hnonab : ∃ a b : K, a * b ≠ b * a) : ⁅inner K, inner K⁆ = inner K := by
   have h := Subgroup.map_commutator (H₁ := (⊤ : Subgroup K)) (H₂ := (⊤ : Subgroup K))
     (f := (MulAut.conj : K →* MulAut K))
   have htop : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = (⊤ : Subgroup K) := by
     rw [← _root_.commutator_def]
-    exact isPerfect_of_simple_nonabelian' hnonab
+    exact commutator_eq_top_of_simple hnonab
   rw [htop] at h
   have hmap : (⊤ : Subgroup K).map (MulAut.conj : K →* MulAut K) = inner K := by
     rw [ComponentClassification.OuterAutomorphisms.inner, MonoidHom.range_eq_map]
@@ -56,7 +48,7 @@ theorem outLift_of_card_outer_lt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : T
     (hrank : pRank p (⊤ : Subgroup K) ≤ 1) (hOut : Nat.card (Outer K) < p ^ 2) :
     OutLift p K := by
   have : Fact p.Prime := ⟨hp⟩
-  have hZ : Subgroup.center K = ⊥ := GL83.I713.center_eq_bot_of_simple hnonab
+  have hZ : Subgroup.center K = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   obtain ⟨S⟩ : Nonempty (Sylow p (MulAut K)) := inferInstance
   refine outLift_of_split hp S ?_
   set N : Subgroup (MulAut K) := inner K with hN
@@ -94,7 +86,7 @@ theorem outLift_of_card_outer_lt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : T
   have hVN : ¬ V ≤ N := by
     intro hVN
     have hV : IsElemAbelian p V :=
-      (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff).2 ⟨hVcomm, hVexp⟩
+      (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff).2 ⟨hVcomm, hVexp⟩
     have h2 := CFSG.SectionRank.le_pRank hp.one_lt hVN hV hVcard
     have hinn : pRank p N = pRank p (⊤ : Subgroup K) := by
       rw [hN, CFSG.SectionRank.pRank_eq_pRank_top_subgroup,
@@ -119,7 +111,7 @@ theorem outLift_of_card_outer_lt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : T
     have h1 := relIndex_mul_relIndex P (P ⊔ zpowers y) S le_sup_left hPR
     rw [hd] at h1
     have ha : P.relIndex (P ⊔ zpowers y) ≠ 1 := fun h =>
-      hyP (relIndex_eq_one.1 h (mem_sup_right (mem_zpowers y)))
+      hyP (relIndex_eq_one.1 h (Subgroup.mem_sup_right (mem_zpowers y)))
     have hb : (P ⊔ zpowers y).relIndex S = 1 := by
       rcases (Nat.prime_mul_iff.1 (h1 ▸ hp)) with ⟨_, hb1⟩ | ⟨_, ha1⟩
       · exact hb1

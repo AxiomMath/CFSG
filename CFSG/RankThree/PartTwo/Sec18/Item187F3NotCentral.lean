@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item187RLemma
 public import CFSG.RankThree.PartTwo.Sec18.Item187F2OTwoFiveSup
 import CFSG.RankThree.PartTwo.Sec18.SylowPlane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,14 +16,6 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-private theorem f3_mul_mem_of_normalizer {K : Subgroup G} {g k : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) (hk : k ∈ K) : g * k * g⁻¹ ∈ K :=
-  (Subgroup.mem_normalizer_iff.mp hg k).mp hk
-
-private theorem f3_inv_mul_mem_of_normalizer {K : Subgroup G} {g k : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) (hk : k ∈ K) : g⁻¹ * k * g ∈ K :=
-  (Subgroup.mem_normalizer_iff''.mp hg k).mp hk
-
 private def f3CommSubgroup (K Q : Subgroup G) (c : G)
     (hK : K ≤ Subgroup.normalizer (Q : Set G)) : Subgroup G where
   carrier := {g | g ∈ K ∧ ⁅g, c⁆ ∈ Q}
@@ -30,11 +23,11 @@ private def f3CommSubgroup (K Q : Subgroup G) (c : G)
   mul_mem' := fun {a b} ha hb => by
     refine ⟨mul_mem ha.1 hb.1, ?_⟩
     rw [show ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ by simp only [commutatorElement_def]; group]
-    exact mul_mem (f3_mul_mem_of_normalizer (hK ha.1) hb.2) ha.2
+    exact mul_mem (conj_mem_of_mem_normalizer' (hK ha.1) hb.2) ha.2
   inv_mem' := fun {a} ha => by
     refine ⟨inv_mem ha.1, ?_⟩
     rw [show ⁅a⁻¹, c⁆ = a⁻¹ * (⁅a, c⁆)⁻¹ * a by simp only [commutatorElement_def]; group]
-    exact f3_inv_mul_mem_of_normalizer (hK ha.1) (inv_mem ha.2)
+    exact conj_inv_mem_of_mem_normalizer (hK ha.1) (inv_mem ha.2)
 
 private def f3NormCentralizer (K Q : Subgroup G) : Subgroup G where
   carrier := {z | z ∈ Subgroup.normalizer (Q : Set G) ∧ ∀ g ∈ K, ⁅g, z⁆ ∈ Q}
@@ -42,11 +35,11 @@ private def f3NormCentralizer (K Q : Subgroup G) : Subgroup G where
   mul_mem' := fun {z w} hz hw => by
     refine ⟨mul_mem hz.1 hw.1, fun g hg => ?_⟩
     rw [show ⁅g, z * w⁆ = ⁅g, z⁆ * (z * ⁅g, w⁆ * z⁻¹) by simp only [commutatorElement_def]; group]
-    exact mul_mem (hz.2 g hg) (f3_mul_mem_of_normalizer hz.1 (hw.2 g hg))
+    exact mul_mem (hz.2 g hg) (conj_mem_of_mem_normalizer' hz.1 (hw.2 g hg))
   inv_mem' := fun {z} hz => by
     refine ⟨inv_mem hz.1, fun g hg => ?_⟩
     rw [show ⁅g, z⁻¹⁆ = z⁻¹ * (⁅g, z⁆)⁻¹ * z by simp only [commutatorElement_def]; group]
-    exact f3_inv_mul_mem_of_normalizer hz.1 (inv_mem (hz.2 g hg))
+    exact conj_inv_mem_of_mem_normalizer hz.1 (inv_mem (hz.2 g hg))
 
 end Helpers
 
@@ -82,25 +75,25 @@ theorem MinCex.not_commutator_oTwoFive_le (h1812 : Item181_2) (h184 : Item184_1)
   have hF2 : ∀ p ∈ oTwoFive X, ⁅p, c⁻¹⁆ ∈ CFSG.Open.pCoreOf 2 X := by
     intro p hp
     rw [show ⁅p, c⁻¹⁆ = c⁻¹ * (⁅p, c⁆)⁻¹ * c by simp only [commutatorElement_def]; group]
-    exact f3_inv_mul_mem_of_normalizer hcQ (inv_mem (hF1 p hp))
+    exact conj_inv_mem_of_mem_normalizer hcQ (inv_mem (hF1 p hp))
   have hHW : ∀ x ∈ CFSG.Open.pCoreOf 2 (H ⊓ M), ∀ y ∈ oTwoFive X,
       ⁅⁅x, c⁆, y⁆ ∈ CFSG.Open.pCoreOf 2 X := by
     intro x hxS y hyP
     have hxN : x ∈ Subgroup.normalizer (CFSG.Open.pCoreOf 2 X : Set G) := hXQ (hSX hxS)
     have hyN : y ∈ Subgroup.normalizer (CFSG.Open.pCoreOf 2 X : Set G) := hXQ (hPX hyP)
     have hy2 : x⁻¹ * (c⁻¹ * y * c) * x ∈ oTwoFive X :=
-      f3_inv_mul_mem_of_normalizer (hXP (hSX hxS)) (f3_inv_mul_mem_of_normalizer hcP hyP)
+      conj_inv_mem_of_mem_normalizer (hXP (hSX hxS)) (conj_inv_mem_of_mem_normalizer hcP hyP)
     have key : ⁅⁅x, c⁆, y⁆ = y * (⁅y⁻¹, c⁻¹⁆ *
         (x * ⁅(x⁻¹ * (c⁻¹ * y * c) * x)⁻¹, c⁆ * x⁻¹)) * y⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [key]
-    exact f3_mul_mem_of_normalizer hyN (mul_mem (hF2 y⁻¹ (inv_mem hyP))
-      (f3_mul_mem_of_normalizer hxN (hF1 _ (inv_mem hy2))))
+    exact conj_mem_of_mem_normalizer' hyN (mul_mem (hF2 y⁻¹ (inv_mem hyP))
+      (conj_mem_of_mem_normalizer' hxN (hF1 _ (inv_mem hy2))))
   have hSc : ∀ x ∈ CFSG.Open.pCoreOf 2 (H ⊓ M), ⁅x, c⁆ ∈ CFSG.Open.pCoreOf 2 X := by
     intro x hxS
     have hxc : ⁅x, c⁆ ∈ CFSG.Open.pCoreOf 2 (H ⊓ M) := by
       rw [show ⁅x, c⁆ = x * (c * x⁻¹ * c⁻¹) by simp only [commutatorElement_def]; group]
-      exact mul_mem hxS (f3_mul_mem_of_normalizer hcS (inv_mem hxS))
+      exact mul_mem hxS (conj_mem_of_mem_normalizer' hcS (inv_mem hxS))
     have hxcP : ⁅x, c⁆ ∈ oTwoFive X :=
       mem_oTwoFive_of_commutator_mem hsol hπ (hSX hxc) (fun y hy => hHW x hxS y hy)
     exact MinCex.oTwoFive_inf_S hX (Subgroup.mem_inf.mpr ⟨hxcP, hxc⟩)

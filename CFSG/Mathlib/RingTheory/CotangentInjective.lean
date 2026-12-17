@@ -158,12 +158,12 @@ theorem injective_of_cotangent_injective {A : Type u} {R : Type v}
 theorem injective_of_cotangent_injective_at {k : Type*} [Field k] {A : Type u} {R : Type v}
     [CommRing A] [CommRing R] [Algebra k A] [Algebra k R] [IsDomain A] [IsNoetherianRing A]
     [IsRegularRing R] (f : A →ₐ[k] R) (x : R →ₐ[k] k)
-    (hf : ∀ a ∈ RingHom.ker (x.comp f), f a ∈ RingHom.ker x ^ 2 →
-      a ∈ RingHom.ker (x.comp f) ^ 2) :
+    (hf : ∀ a ∈ RingHom.ker (x.comp f).toRingHom, f a ∈ RingHom.ker x.toRingHom ^ 2 →
+      a ∈ RingHom.ker (x.comp f).toRingHom ^ 2) :
     Function.Injective f := by
   classical
-  set m := RingHom.ker x with hm
-  set n := RingHom.ker (x.comp f) with hn
+  set m := RingHom.ker x.toRingHom with hm
+  set n := RingHom.ker (x.comp f).toRingHom with hn
   have hnm : n = m.comap (f : A →+* R) := by
     ext a
     simp [n, m, RingHom.mem_ker]
@@ -192,6 +192,7 @@ theorem injective_of_cotangent_injective_at {k : Type*} [Field k] {A : Type u} {
     refine Ideal.mul_mem_right _ _ ?_
     rw [IsLocalization.AtPrime.to_map_mem_maximal_iff (Localization.AtPrime m) m]
     refine RingHom.mem_ker.mpr ?_
+    simp only [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom]
     rw [map_sub, map_mul, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply, hc,
       div_mul_cancel₀ _ hs, sub_self]
   have hcot : ∀ α ∈ maximalIdeal (Localization.AtPrime n),
@@ -242,8 +243,8 @@ theorem eq_zero_of_cotangent_injective_at_of_forall_apply_eq_zero {k : Type*} [F
     [IsAlgClosed k] {A : Type u} {R : Type v} [CommRing A] [CommRing R] [Algebra k A] [Algebra k R]
     [IsDomain A] [IsNoetherianRing A] [IsRegularRing R] [Algebra.FiniteType k R] [IsReduced R]
     (f : A →ₐ[k] R) (x : R →ₐ[k] k)
-    (hf : ∀ a ∈ RingHom.ker (x.comp f), f a ∈ RingHom.ker x ^ 2 →
-      a ∈ RingHom.ker (x.comp f) ^ 2)
+    (hf : ∀ a ∈ RingHom.ker (x.comp f).toRingHom, f a ∈ RingHom.ker x.toRingHom ^ 2 →
+      a ∈ RingHom.ker (x.comp f).toRingHom ^ 2)
     {p : A} (hp : ∀ y : R →ₐ[k] k, y (f p) = 0) : p = 0 := by
   refine injective_of_cotangent_injective_at f x hf ?_
   rw [map_zero]
@@ -251,21 +252,22 @@ theorem eq_zero_of_cotangent_injective_at_of_forall_apply_eq_zero {k : Type*} [F
 
 theorem pointDerivation_eq_zero_of_mem_sq {k R : Type*} [Field k] [CommRing R] [Algebra k R]
     (x : R →ₐ[k] k) (D : R →ₗ[k] k) (hD : ∀ a b, D (a * b) = x a * D b + x b * D a)
-    {r : R} (hr : r ∈ RingHom.ker x ^ 2) : D r = 0 := by
+    {r : R} (hr : r ∈ RingHom.ker x.toRingHom ^ 2) : D r = 0 := by
   rw [pow_two] at hr
   refine Submodule.mul_induction_on (C := fun r => D r = 0) hr (fun a ha b hb => ?_)
     (fun a b ha hb => by rw [map_add, ha, hb, add_zero])
-  rw [hD, RingHom.mem_ker.mp ha, RingHom.mem_ker.mp hb, zero_mul, zero_mul, add_zero]
+  rw [hD, show x a = 0 from RingHom.mem_ker.mp ha, show x b = 0 from RingHom.mem_ker.mp hb,
+    zero_mul, zero_mul, add_zero]
 
 theorem cotangent_injective_of_forall_pointDerivation {k A R : Type*} [Field k] [CommRing A]
     [CommRing R] [Algebra k A] [Algebra k R] (f : A →ₐ[k] R) (x : R →ₐ[k] k)
     (hsurj : ∀ D : A →ₗ[k] k, (∀ a b, D (a * b) = x (f a) * D b + x (f b) * D a) →
       ∃ D' : R →ₗ[k] k, (∀ a b, D' (a * b) = x a * D' b + x b * D' a) ∧
         D = D' ∘ₗ f.toLinearMap) :
-    ∀ a ∈ RingHom.ker (x.comp f), f a ∈ RingHom.ker x ^ 2 → a ∈ RingHom.ker (x.comp f) ^ 2 := by
+    ∀ a ∈ RingHom.ker (x.comp f).toRingHom, f a ∈ RingHom.ker x.toRingHom ^ 2 → a ∈ RingHom.ker (x.comp f).toRingHom ^ 2 := by
   intro a ha hfa
   set y := x.comp f with hy
-  set n := RingHom.ker y with hn
+  set n := RingHom.ker y.toRingHom with hn
   by_contra ha2
   have hv : n.toCotangent ⟨a, ha⟩ ≠ 0 := fun h => ha2 ((n.toCotangent_eq_zero _).mp h)
   obtain ⟨ℓ, hℓ⟩ : ∃ ℓ : Module.Dual k n.Cotangent, ℓ (n.toCotangent ⟨a, ha⟩) ≠ 0 := by
@@ -303,7 +305,7 @@ theorem cotangent_injective_of_forall_pointDerivation {k A R : Type*} [Field k] 
     show ℓ (n.toCotangent (Q a)) = _
     congr 2
     apply Subtype.ext
-    simp [Q, RingHom.mem_ker.mp ha]
+    simp [Q, show y a = 0 from RingHom.mem_ker.mp ha]
   have h2 : D a = 0 := by
     rw [hDD', LinearMap.comp_apply, AlgHom.toLinearMap_apply]
     exact pointDerivation_eq_zero_of_mem_sq x D' hD' hfa

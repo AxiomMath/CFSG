@@ -19,7 +19,7 @@ theorem pg_mapB {w nb l s G t : Nat} (ht : t < nb) :
   set v : Nat → Nat := fun t =>
     nIf(Nat.blt l t, pg w (mask w) s (pg w (mask w) G t), nat_lit 0) with hv
   have hvl : ∀ t, v t < 2 ^ w := fun t => by
-    simp only [hv, nIf_eq]
+    simp only [hv, KC.SlpM.chk_nIf]
     split
     · exact PF.pg_lt _ _ _
     · exact Nat.two_pow_pos w
@@ -44,9 +44,9 @@ theorem pg_mapB {w nb l s G t : Nat} (ht : t < nb) :
   have e : mapB w (mask w) nb l s G = (List.range nb).foldl
       (fun acc t => Nat.lor acc (Nat.shiftLeft (v t) (Nat.mul w t))) 0 := by
     unfold mapB
-    rw [strictN_eq, foldUp_eq]
+    rw [QMdlK.strictN_q, foldUp_eq]
   rw [e, PF.pg_of_fld (key nb) (by simp only [ht, ↓reduceIte]; exact hvl t)]
-  simp only [ht, ↓reduceIte, hv, nIf_eq, blt_dec, decide_eq_true_eq]
+  simp only [ht, ↓reduceIte, hv, KC.SlpM.chk_nIf, blt_dec, decide_eq_true_eq]
 
 theorem bi_mapB {n w nb l s G : Nat} {b : Nat → Fin n} {σ γ : Equiv.Perm (Fin n)}
     (hs : PRep n w s σ) (hG : BI n w nb (l + 1) G b γ) :
@@ -77,7 +77,7 @@ theorem walkT_succ_pos (f : Nat) {h : Nat} (hh : 0 < h) (G : Nat) :
         (rpar w (mask w) (n * w) R h) G) (fun G' => mapB w (mask w) nb l
           (letterK PS PSI kS (stAt T (rlab n (n * w) R h))) G')) := rfl
   rw [e, beq_zero_false hh]
-  exact strictN_eq _ _
+  exact QMdlK.strictN_q _ _
 
 theorem walkIT_succ_pos (f : Nat) {k : Nat} (hk : 0 < k) (G : Nat) :
     walkIT n w (mask w) (n * w) nb PS PSI kS T R l (f + 1) k G =
@@ -88,7 +88,7 @@ theorem walkIT_succ_pos (f : Nat) {k : Nat} (hk : 0 < k) (G : Nat) :
         (invLetterK PS PSI kS (stAt T (rlab n (n * w) R k))) G)
         (walkIT n w (mask w) (n * w) nb PS PSI kS T R l f (rpar w (mask w) (n * w) R k))) := rfl
   rw [e, beq_zero_false hk]
-  exact strictN_eq _ _
+  exact QMdlK.strictN_q _ _
 
 include hpar
 
@@ -278,7 +278,7 @@ theorem schreierOK_of_schB (hn : 0 < n) (hk : kS < 128) (hbl : ∀ t < nb, base[
   change CFSG.Monster.B.Co2.Native.schreierOK n (rawLevels n S base) base i (rawSteps n S base i)
     (lev n S base i) chunks = true
   unfold CFSG.Monster.B.Co2.Native.schreierOK
-  apply parLt_of_forall
+  apply CFSG.KC.Fi22Snd.parLt_of_all
   intro h hh
   rw [allLt_iff]
   intro j hj

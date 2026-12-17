@@ -27,25 +27,21 @@ theorem toM_npowN (n : ℕ) (A : NMat) (hA : WF n A) : ∀ k, toM n (npowN n A k
   | 0 => by rw [npowN, idN_spec, pow_zero]
   | k + 1 => by rw [npowN, toM_nmul n _ _ (npowN_length n A k) hA, toM_npowN n A hA k, pow_succ]
 
-theorem getD_mem_of_lt {α : Type*} {l : List α} {d : α} {i : ℕ} (hi : i < l.length) : l.getD i d ∈ l := by
-  rw [List.getD_eq_getElem _ _ hi]
-  exact List.getElem_mem hi
-
 theorem rel_sound {n : ℕ} {T : List NMat} {E : List (List ℕ)} (h : kRel n T E = true) (hT : ∀ s ∈ T, WF n s) :
     ∀ i < T.length, ∀ j < T.length,
       (toM n (T.getD i []) * toM n (T.getD j [])) ^ ((E.getD i []).getD j 0) = 1 := by
   intro i hi j hj
   simp only [kRel, List.all_eq_true, List.mem_range] at h
-  have hmi := hT _ (getD_mem_of_lt (d := []) hi)
-  have hmj := hT _ (getD_mem_of_lt (d := []) hj)
+  have hmi := hT _ (getD_mem_listT (d := []) hi)
+  have hmj := hT _ (getD_mem_listT (d := []) hj)
   have hA := wf_nmul n _ _ hmi.1 hmj
   rw [← toM_nmul n _ _ hmi.1 hmj, ← toM_npowN n _ hA.1, isOneN_sound (h i hi j hj)]
 
 theorem extra_sound {n : ℕ} {T : List NMat} (h : kExtra n T = true) (hT : ∀ s ∈ T, WF n s) (h3 : 3 < T.length) :
     (toM n (T.getD 2 []) * toM n (T.getD 1 []) * toM n (T.getD 2 []) * toM n (T.getD 3 [])) ^ 3 = 1 := by
-  have m1 := hT _ (getD_mem_of_lt (d := []) (show 1 < T.length by omega))
-  have m2 := hT _ (getD_mem_of_lt (d := []) (show 2 < T.length by omega))
-  have m3 := hT _ (getD_mem_of_lt (d := []) h3)
+  have m1 := hT _ (getD_mem_listT (d := []) (show 1 < T.length by omega))
+  have m2 := hT _ (getD_mem_listT (d := []) (show 2 < T.length by omega))
+  have m3 := hT _ (getD_mem_listT (d := []) h3)
   have r1 := wf_nmul n _ _ m2.1 m1
   have r2 := wf_nmul n _ _ r1.1.1 m2
   have r3 := wf_nmul n _ _ r2.1.1 m3
@@ -78,7 +74,7 @@ theorem gen_sound {n : ℕ} {T : List NMat} {V : List KPair} {tab : List (List �
     refine ⟨⟨w.1, w.2⟩, ?_⟩
     rw [← toM_nmul n s s w.1 ⟨w.1, w.2⟩, i, idN_spec]
   have hSi : ∀ s < T.length, toM n (T.getD s []) * toM n (T.getD s []) = 1 := fun s hs =>
-    (hSf _ (getD_mem_of_lt hs)).2
+    (hSf _ (getD_mem_listT hs)).2
   let gu : ℕ → owEm_GL n := fun s => if hs : s < T.length then owEm_unit _ (hSi s hs) else 1
   let H : Subgroup (owEm_GL n) := Subgroup.closure {g : owEm_GL n | ∃ s < T.length, (g : Mat n) = toM n (T.getD s [])}
   have hguv : ∀ s < T.length, (gu s : Mat n) = toM n (T.getD s []) := fun s hs => by simp [gu, hs, owEm_unit]
@@ -130,7 +126,7 @@ theorem pword_sound {n : ℕ} (G : List KPair) (hG : ∀ q ∈ G, ∃ u : owEm_G
   | [], v, _ => ⟨1, one_mem _, by simp [pword]⟩
   | g :: w, v, hw => by
     have hg := hw g (by simp)
-    have hq : G.getD g kP0 ∈ G := getD_mem_of_lt hg
+    have hq : G.getD g kP0 ∈ G := getD_mem_listT hg
     obtain ⟨u, hu⟩ := hG _ hq
     obtain ⟨m, hm, e⟩ := pword_sound G hG w (nmv (mat n (G.getD g kP0)) v) (fun g' h' => hw g' (by simp [h']))
     refine ⟨m * u, mul_mem hm (Subgroup.subset_closure ⟨_, hq, hu⟩), ?_⟩
@@ -242,7 +238,7 @@ theorem tfix_sound {n : ℕ} {T : List NMat} {b : List ℕ} (h : (T.all fun s =>
       (u : Mat n) *ᵥ vecN n b = vecN n b := by
   refine closure_fix _ _ ?_
   rintro u ⟨s, hs, e⟩
-  have hm : T.getD s [] ∈ T := getD_mem_of_lt hs
+  have hm : T.getD s [] ∈ T := getD_mem_listT hs
   rw [e, ← vecN_nmv n _ (hT _ hm), of_decide_eq_true (List.all_eq_true.mp h _ hm)]
 
 end CFSG.StandardType.ZS.HSMK

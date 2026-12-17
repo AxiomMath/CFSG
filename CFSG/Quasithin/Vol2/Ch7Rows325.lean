@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverModel
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import Certificates.Certificate7022
 public import Certificates.Certificate7067
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,17 +24,6 @@ open CFSG.Assembly.LowTwoRank (StatedSL StatedSp specialLinearGroupEquivStatedSL
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem commutator_eq_top_of_surjective {A B : Type*} [Group A] [Group B] {f : A →* B}
-    (hf : Function.Surjective f) (h : commutator A = ⊤) : commutator B = ⊤ := by
-  have h1 := map_commutator_eq f
-  rw [h, ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.mpr hf] at h1
-  rw [_root_.commutator_def]
-  exact h1.symm
-
-theorem commutator_eq_top_of_perfect {L : Subgroup G} (h : ⁅L, L⁆ = L) : commutator ↥L = ⊤ := by
-  apply Subgroup.map_injective L.subtype_injective
-  rw [Subgroup.map_subtype_commutator, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem commutator_statedSp_ne_top
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
@@ -70,16 +60,12 @@ section Restrict
 
 variable {L V I : Subgroup G}
 
-theorem coe_conjAct_apply_val (V : Subgroup G) (g : ↥(Subgroup.normalizer (V : Set G)))
-    (v : ↥V) : ((conjAct V g v : ↥V) : G) = g * v * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g v
-
 theorem autOn_mem_subgroupOf (hLI : L ≤ Subgroup.normalizer (I : Set G)) :
     ∀ a ∈ autOn L V, ∀ u ∈ I.subgroupOf V, a u ∈ I.subgroupOf V := by
   intro a ha u hu
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
   rw [Subgroup.mem_subgroupOf] at hu ⊢
-  rw [coe_conjAct_apply_val]
+  rw [M22F.conjAct_apply_m22f]
   exact (Subgroup.mem_normalizer_iff.mp (hLI (Subgroup.mem_subgroupOf.mp hx)) _).mp hu
 
 theorem exists_conj_ne (hC : I ⊓ Subgroup.centralizer (L : Set G) = ⊥) (hI : I ≠ ⊥) :
@@ -112,14 +98,14 @@ theorem realizes_section [Finite G] {D : FFModel} (hIV : I ≤ V)
   have hr₀ : ∀ (x : ↥(Subgroup.normalizer (V : Set G)))
       (hx : x ∈ L.subgroupOf (Subgroup.normalizer (V : Set G))) (y : ↥I),
       ((r₀ ⟨conjAct V x, Subgroup.mem_map_of_mem _ hx⟩ y : ↥I) : G) = x * y * (x : G)⁻¹ :=
-    fun x _ y => coe_conjAct_apply_val V x ⟨(y : G), hIV y.2⟩
+    fun x _ y => M22F.conjAct_apply_m22f V x ⟨(y : G), hIV y.2⟩
   have hmaps : ∀ a, r₀ a ∈ autOn L I := by
     rintro ⟨a, ha⟩
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
     have hxL : (x : G) ∈ L := Subgroup.mem_subgroupOf.mp hx
     refine Subgroup.mem_map.mpr ⟨⟨x, hLI hxL⟩, Subgroup.mem_subgroupOf.mpr hxL, ?_⟩
     refine MulEquiv.ext fun y => Subtype.ext ?_
-    rw [coe_conjAct_apply_val]
+    rw [M22F.conjAct_apply_m22f]
     exact (hr₀ x hx y).symm
   let r₁ : ↥(autOn L V) →* ↥(autOn L I) := r₀.codRestrict _ hmaps
   have hsurj : Function.Surjective r₁ := by
@@ -132,7 +118,7 @@ theorem realizes_section [Finite G] {D : FFModel} (hIV : I ≤ V)
     apply Subtype.ext
     refine MulEquiv.ext fun y => Subtype.ext ?_
     change ((r₀ ⟨conjAct V ⟨x, hLV hxL⟩, Subgroup.mem_map_of_mem _ hxV'⟩ y : ↥I) : G) = _
-    rw [hr₀ _ hxV', coe_conjAct_apply_val]
+    rw [hr₀ _ hxV', M22F.conjAct_apply_m22f]
   let r : ↥(autOn L V) ≃* ↥(autOn L I) :=
     MulEquiv.ofBijective r₁ (hsurj.bijective_of_nat_card_le hcard)
   exact FFModel.realizes_of_equiv hU j r (fun _ _ => rfl) h
@@ -212,7 +198,7 @@ theorem row711Sp4Pair_of_325
           map_one' := Subtype.ext (map_one _)
           map_mul' := fun a b => Subtype.ext (map_mul (conjAct (conjClosure I T))
             ⟨a, hLV a.2⟩ ⟨b, hLV b.2⟩) }
-      refine commutator_eq_top_of_surjective (f := f) ?_ (commutator_eq_top_of_perfect hperf)
+      refine commutator_eq_top_of_surjective (f := f) ?_ (commutator_top_of_perfect hperf)
       rintro ⟨a, ha⟩
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
       exact ⟨⟨x, Subgroup.mem_subgroupOf.mp hx⟩, rfl⟩

@@ -2,17 +2,16 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Ctx
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Split
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 variable {Ω : Type*} [Group Ω] {p : ℕ} {B L : Subgroup Ω}
-
-theorem i224_conj_mem_of_normalizer {a l : Ω} (ha : a ∈ Subgroup.normalizer (L : Set Ω))
-    (hl : l ∈ L) : a⁻¹ * l * a ∈ L := by
-  have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (L : Set Ω)).inv_mem ha) l).1 hl
-  simpa using this
 
 theorem i224_mem_cj_self {g x : Ω} (hx : x ∈ L) : g * x * g⁻¹ ∈ i224Cj g L := by
   rw [mem_i224Cj]
@@ -102,11 +101,11 @@ theorem i224_hyp1 [Finite Ω] (hc : I224Ctx p B L) {c : Ω} (hcB : c ∈ B)
           _ ≤ (p * Nat.card F) * Nat.card R' := Nat.mul_le_mul_right _ hF.2
           _ = p * (Nat.card F * Nat.card R') := by ring
       have haN := hnormA a ha
-      have hy'L : a⁻¹ * y * a ∈ L := i224_conj_mem_of_normalizer haN hy.1
+      have hy'L : a⁻¹ * y * a ∈ L := inv_conj_mem_L haN hy.1
       have hy'C : a⁻¹ * y * a ∈ Subgroup.centralizer (F : Set Ω) := by
         rw [Subgroup.mem_centralizer_iff]
         intro f hf
-        have c1 : Commute f a := i224_elem_comm hc.elem (hAB (hF.1 hf)) (hAB ha)
+        have c1 : Commute f a := Open.IsElemAbelian.comm hc.elem (hAB (hF.1 hf)) (hAB ha)
         have c2 : Commute f y := Subgroup.mem_centralizer_iff.1 hy.2 f hf
         exact ((c1.inv_right.mul_right c2).mul_right c1).eq
       obtain ⟨n, hnW, hn, -⟩ := i224_norm_elt hc hRB hAR hF.1 (hcardR F hF.2) hy
@@ -168,7 +167,7 @@ theorem i224_hyp1 [Finite Ω] (hc : I224Ctx p B L) {c : Ω} (hcB : c ∈ B)
         exact Subgroup.mul_mem _ (Subgroup.le_normalizer (i224_mem_cj_self hy.1))
           (Subgroup.centralizer_le_normalizer ((i224Cj c L : Subgroup Ω) : Set Ω) hz₂C)
       refine mem_i224Adm.2 ⟨L.mul_mem (L.mul_mem hy.1 hxL) (L.inv_mem hy.1), n * q * n⁻¹,
-        ⟨W.mul_mem (W.mul_mem hnW hq.1) (W.inv_mem hnW), i224_conj_mem_centralizer hnN' hq.2⟩, ?_⟩
+        ⟨W.mul_mem (W.mul_mem hnW hq.1) (W.inv_mem hnW), conj_mem_centralizer_of_mem_normalizer hnN' hq.2⟩, ?_⟩
       have hcx : x * z₁ = z₁ * x := hz₁ x (mem_i224Cj.2 (by simpa using hxL))
       have hxn : y * x * y⁻¹ = n * x * n⁻¹ := by
         rw [hn']
@@ -177,7 +176,7 @@ theorem i224_hyp1 [Finite Ω] (hc : I224Ctx p B L) {c : Ω} (hcB : c ∈ B)
           _ = y * z₁ * x * (y * z₁)⁻¹ := by group
       have : (y * x * y⁻¹)⁻¹ * (n * q * n⁻¹) = n * (x⁻¹ * q) * n⁻¹ := by rw [hxn]; group
       rw [this]
-      exact i224_conj_mem_centralizer hnN hxq
+      exact conj_mem_centralizer_of_mem_normalizer hnN hxq
     have hLN : L ≤ Subgroup.normalizer (M : Set Ω) := by
       refine hc.gen.trans (iSup₂_le fun F hF y hy => ?_)
       refine Subgroup.mem_normalizer_iff.2 fun x => ⟨fun hx => step2 F hF y hy x hx, fun hx => ?_⟩
@@ -228,7 +227,7 @@ theorem i224_omega [Finite Ω] (hc : I224Ctx p B L) : i224K B L ≤ i224W p B (i
   have hAB : A ≤ B := inf_le_left
   obtain ⟨C, hCB, hAC, hAsup, -⟩ := i224_exists_complement hc.elem hAB
   have : Fintype ↥C := Fintype.ofFinite _
-  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => i224_elem_comm hc.elem hx hy
+  have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy => Open.IsElemAbelian.comm hc.elem hx hy
   have hKconj : ∀ b ∈ B, ∀ x ∈ i224K B L, b * x * b⁻¹ ∈ i224K B L :=
     fun b hb x hx => i224K_conj hb hx
   have hWconj : ∀ b ∈ B, ∀ w ∈ W, b * w * b⁻¹ ∈ W :=
@@ -246,7 +245,7 @@ theorem i224_omega [Finite Ω] (hc : I224Ctx p B L) : i224K B L ≤ i224W p B (i
   have hperf : ∀ i, ⁅Lf i, Lf i⁆ = Lf i := by
     intro i
     have := Subgroup.map_commutator (f := (MulAut.conj (i : Ω)).toMonoidHom) L L
-    rw [i224_perfect hc.quasi] at this
+    rw [AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hc.quasi] at this
     exact this.symm
   have hcjK : ∀ b ∈ B, ∃ i : ↥C, i224Cj b L = Lf i := by
     intro b hb

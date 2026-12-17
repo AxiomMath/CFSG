@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma45d
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -39,12 +40,6 @@ theorem isTwoComponentIn_iff {G : Type*} [Group G] [Finite G] {J A : Subgroup G}
   · rintro ⟨hsub, hq⟩
     exact ⟨hJA, hsub, isTwoQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hJA) hq⟩
 
-theorem pPrimeCore_eq_bot_of_isSubnormal {G : Type*} [Group G] [Finite G]
-    (hG : pPrimeCore 2 G = ⊥) {J : Subgroup G} (hJ : J.IsSubnormal) : pPrimeCore 2 ↥J = ⊥ := by
-  have h := Walter.map_pPrimeCore_le_of_isSubnormal hJ
-  rw [hG, le_bot_iff, map_eq_bot_iff_of_injective _ J.subtype_injective] at h
-  exact h
-
 theorem isTwoComponent_iff_isComponent {G : Type*} [Group G] [Finite G]
     (hG : pPrimeCore 2 G = ⊥) (J : Subgroup G) : IsTwoComponent J ↔ IsComponent J := by
   constructor
@@ -65,3 +60,28 @@ theorem twoLayer_eq_layer {G : Type*} [Group G] [Finite G] (hG : pPrimeCore 2 G 
   exact isTwoComponent_iff_isComponent hG J
 
 end CFSG.ComponentClassification.HarrisLit
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.L35
+open CFSG
+open Subgroup
+open scoped commutatorElement
+
+public theorem isTwoComponentIn_map_of_injective {G H : Type*} [Group G] [Group H] (ι : G →* H)
+    (hι : Function.Injective ι) {J A : Subgroup G} (h : IsTwoComponentIn J A) :
+    IsTwoComponentIn (J.map ι) (A.map ι) := by
+  refine ⟨map_mono h.1, ?_, isTwoQuasisimple_of_mulEquiv (J.equivMapOfInjective ι hι) h.2.2⟩
+  let eA : ↥A ≃* ↥(A.map ι) := A.equivMapOfInjective ι hι
+  have hmap : (J.subgroupOf A).map eA.toMonoidHom = (J.map ι).subgroupOf (A.map ι) := by
+    ext y
+    rw [mem_map, mem_subgroupOf]
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨x, hx, rfl⟩
+    · rintro ⟨x, hx, hxy⟩
+      exact ⟨⟨x, h.1 hx⟩, hx, Subtype.ext hxy⟩
+  rw [← hmap]
+  exact h.2.1.map eA.surjective
+
+end CFSG.ComponentClassification.HarrisLit.L35

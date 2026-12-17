@@ -6,6 +6,7 @@ public import Certificates.Data.Kernel.SporLatOrbP
 public import CFSG.Certificates.Kernel.SporLatOrbNSound
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtThreeDLocKer
 import Mathlib.Data.List.Sort
+import CFSG.Init.GetElem
 
 public section
 

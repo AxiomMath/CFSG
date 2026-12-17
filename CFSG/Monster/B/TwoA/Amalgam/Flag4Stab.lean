@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.TwoA.Amalgam.OrthWitt
 public import CFSG.Monster.B.TwoA.Amalgam.Kernels
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -109,7 +111,7 @@ theorem map_p4Proj_mul
     (a b : P4) (W : Submodule (ZMod 2) V8) :
     W.map (p4Proj (a * b) : V8 →ₗ[ZMod 2] V8) =
       (W.map (p4Proj b : V8 →ₗ[ZMod 2] V8)).map (p4Proj a : V8 →ₗ[ZMod 2] V8) := by
-  rw [map_mul, Subgroup.coe_mul, map_mul_linearEquiv]
+  rw [map_mul, Subgroup.coe_mul, map_coe_mul]
 
 theorem map_p4Proj_one
     (W : Submodule (ZMod 2) V8) :
@@ -123,7 +125,7 @@ theorem map_p4Proj_mem
     X.map (p4Proj g : V8 →ₗ[ZMod 2] V8) ∈ singularSubspaces qForm k := by
   refine ⟨by rw [LinearEquiv.finrank_map_eq]; exact hX.1, ?_⟩
   rintro _ ⟨x, hx, rfl⟩
-  rw [LinearEquiv.coe_coe, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup (p4Proj g).2]
+  rw [LinearEquiv.coe_toLinearMap, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup (p4Proj g).2]
   exact hX.2 x hx
 
 theorem exists_p4_map_eq

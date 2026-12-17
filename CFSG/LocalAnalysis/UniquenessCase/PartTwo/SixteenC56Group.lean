@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.NumberTheory.Multiplicity
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -77,32 +79,11 @@ private theorem mulAut_eq_one_of_pow_eq_one_of_fixes {X : Type*} [Group X] [Fini
   rw [← hj, map_zpow, haa]
   rfl
 
-private theorem relIndex_sup_eq_relIndex_of_normal {G : Type*} [Group G] [Finite G]
-    (N P : Subgroup G) [N.Normal] : P.relIndex (N ⊔ P) = P.relIndex N := by
-  have h1 := Subgroup.relIndex_mul_card P (N ⊔ P)
-  have h2 := Subgroup.relIndex_mul_card N (N ⊔ P)
-  have h3 := Subgroup.relIndex_mul_card N P
-  have h4 := Subgroup.relIndex_mul_card P N
-  have h5 : N.relIndex (N ⊔ P) = N.relIndex P := Subgroup.relIndex_sup_left P N
-  rw [inf_eq_left.mpr (le_sup_right : P ≤ N ⊔ P)] at h1
-  rw [inf_eq_left.mpr (le_sup_left : N ≤ N ⊔ P), h5] at h2
-  rw [inf_comm] at h4
-  have hpos : 0 < N.relIndex P * Nat.card (N ⊓ P : Subgroup G) := by
-    rw [h3]
-    exact Nat.card_pos
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  calc P.relIndex (N ⊔ P) * (N.relIndex P * Nat.card (N ⊓ P : Subgroup G))
-      = P.relIndex (N ⊔ P) * Nat.card P := by rw [h3]
-    _ = N.relIndex P * Nat.card N := by rw [h1, h2]
-    _ = P.relIndex N * (N.relIndex P * Nat.card (N ⊓ P : Subgroup G)) := by
-        rw [← h4]
-        ring
-
 private theorem sylow_inf_normal {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {N : Subgroup G} [N.Normal] (P : Sylow p G) :
     ∃ T : Sylow p N, (T : Subgroup N).map N.subtype = (P : Subgroup G) ⊓ N := by
   have hdvd : P.relIndex N ∣ P.index := by
-    rw [← relIndex_sup_eq_relIndex_of_normal N P]
+    rw [← ABGLocalTools.relIndex_sup_eq_relIndex_of_normal N P]
     exact Subgroup.relIndex_dvd_index_of_le le_sup_right
   have hpm : ¬ p ∣ (P.comap N.subtype).index := by
     rw [Subgroup.comap_subtype]

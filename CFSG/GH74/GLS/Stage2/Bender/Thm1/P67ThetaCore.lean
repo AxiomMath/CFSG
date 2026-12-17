@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Core
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67InnerTools
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,7 +16,7 @@ variable {Y : Type} [Group Y]
 
 theorem isElementaryAbelian_subgroupOf {M : Type*} [Group M] {r : ℕ} {V B : Subgroup M}
     (hVB : V ≤ B) (hVe : IsElementaryAbelian r V) : IsElementaryAbelian r (V.subgroupOf B) :=
-  isElementaryAbelian_of_injective' (p := r)
+  RankThree.Chevalley.isElementaryAbelian_of_injective (p := r)
     (Subgroup.subgroupOfEquivOfLe hVB).toMonoidHom (Subgroup.subgroupOfEquivOfLe hVB).injective
 
 theorem conj_range_normal : ((MulAut.conj : Y →* MulAut Y).range).Normal := by
@@ -45,7 +46,7 @@ theorem planeOverGroup_inf_centralizer_le_normalizer (hcen : Subgroup.center Y =
       Subgroup.normalizer (Z : Set (MulAut Y)) := by
   obtain ⟨-, -, hVe, -, -, -, -, -, hcomm⟩ := h2
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   have : ((MulAut.conj : Y →* MulAut Y).range).Normal := conj_range_normal
   rintro b ⟨hbB, hbc⟩
   obtain ⟨i, hi, w, hw, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hbB

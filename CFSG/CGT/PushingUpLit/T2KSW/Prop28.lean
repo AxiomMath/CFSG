@@ -7,6 +7,7 @@ import CFSG.CGT.PushingUpLit.T2KSW.TransvCent
 import CFSG.Sporadic.Bridge.M22
 import CFSG.Sporadic.Mathieu.M24
 import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,20 +27,12 @@ theorem false_of_perfect_ne_bot_of_solvable {G : Type*} [Group G] {L : Subgroup 
     rw [h1, Subgroup.map_top, Subgroup.range_subtype]
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial ↥L).ne h2
 
-theorem eq_bot_of_perfect_of_pairwise_comm {G : Type*} [Group G] {L : Subgroup G}
-    (hperf : ⁅L, L⁆ = L) (hcomm : ∀ x ∈ L, ∀ y ∈ L, x * y = y * x) : L = ⊥ := by
-  have : ⁅L, L⁆ ≤ ⊥ := Subgroup.commutator_le.2 fun x hx y hy => by
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact hcomm x hx y hy
-  rw [hperf] at this
-  exact le_bot_iff.1 this
-
 theorem card_isSylowOf_top_eq_two_pow {G : Type*} [Group G] [Finite G] {T : Subgroup G}
     (hT : IsSylowOf 2 T ⊤) {a r : ℕ} (hr : Odd r) (hG : Nat.card G = 2 ^ a * r) :
     Nat.card T = 2 ^ a := by
   have h := hT.card_eq
   rw [Subgroup.card_top, hG, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hr.pos.ne',
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by simpa using hr.not_two_dvd_nat), add_zero] at h
   exact h
 
@@ -74,7 +67,7 @@ theorem list_false
   · by_cases hm3 : 3 ≤ m
     · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
       obtain ⟨-, hEc⟩ := hstd.of_psl hm3 K hK e
-      exact hL1 (eq_bot_of_perfect_of_pairwise_comm hperf
+      exact hL1 (eq_bot_of_perfect_of_comm hperf
         (comm_of_le_centralizer_transv (by omega) K hK e hEc hLE))
     · have hm2 : m = 2 := by omega
       subst hm2

@@ -12,13 +12,6 @@ open CFSG.Quasithin.HatM22 CFSG.CharacterTheory.SteinbergBY CFSG.CharacterTheory
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-private theorem matrix_eq_of_mulVec_eq {M M' : Matrix (Fin 6) (Fin 6) FieldFour}
-    (h : ∀ x : Fin 6 → FieldFour, M.mulVec x = M'.mulVec x) : M = M' := by
-  have hL : Matrix.toLin' M = Matrix.toLin' M' := LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
-    exact h x
-  exact Matrix.toLin'.injective hL
-
 private def omegaScalar (ψ : V ≃ₗ[ZMod 2] (Fin 6 → FieldFour)) : V ≃ₗ[ZMod 2] V where
   toFun v := ψ.symm (ω • ψ v)
   invFun v := ψ.symm ((ω * ω) • ψ v)
@@ -60,7 +53,7 @@ private theorem central_of_centralizes {Γ : Subgroup (V ≃ₗ[ZMod 2] V)} [Fin
   have hW : Nat.card (Multiplicative V) = 2 ^ 12 := by
     rw [CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.natCard_multiplicative, hd]
   have hW2 : ∀ w : Multiplicative V, w ^ 2 = 1 := fun w => by
-    rw [pow_two]; exact CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.mul_self_eq_one_multiplicative w
+    rw [pow_two]; exact H13.NQBlock.multiplicative_mul_self w
   let ρ : ↥N →* MulAut (Multiplicative V) :=
     (CFSG.Quasithin.G11.linEquivMulAut.toMonoidHom).comp (Γ.subtype.comp N.subtype)
   have hρ : Function.Injective ρ :=
@@ -174,7 +167,7 @@ theorem g112Concl13Mod_of_N {Γ : Subgroup (V ≃ₗ[ZMod 2] V)} [Finite V]
         M = ((((Fm k : ↥hatM22Γ₀)) : Matrix.GeneralLinearGroup (Fin 6) FieldFour) :
           Matrix (Fin 6) (Fin 6) FieldFour) := by
     intro k M hM
-    apply matrix_eq_of_mulVec_eq
+    apply H13.AS91.matrix_eq_of_mulVec
     intro x
     have h1 := hM (ψ.symm x)
     have h2 := hFm k (ψ.symm x)

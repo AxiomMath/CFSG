@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.ML3Sec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,11 +13,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Matrix
 open scoped commutatorElement
 
 variable {𝔾 : Type} [Group 𝔾] {F : Type} [Field F]
-
-theorem conj_comm (g x w : 𝔾) : ⁅g * x * g⁻¹, w⁆ = g * ⁅x, g⁻¹ * w * g⁆ * g⁻¹ := by
-  rw [conj_commutatorElement]
-  congr 1
-  group
 
 theorem conj_mem_centralizer_of {V : Subgroup 𝔾} {g d : 𝔾} (hV : ∀ v ∈ V, g⁻¹ * v * g ∈ V)
     (hd : d ∈ Subgroup.centralizer (V : Set 𝔾)) :
@@ -86,7 +84,7 @@ theorem exists_conj {v : Fin 3 → F} (hv : v ≠ 0) :
 
 theorem conj_mem_XW (l : ↥L) (hl : toSL3 α l ∈ (ptStab : Subgroup (SL3 F))) {z : 𝔾}
     (hz : z ∈ ⁅X, W⁆) : (l : 𝔾) * z * (l : 𝔾)⁻¹ ∈ ⁅X, W⁆ :=
-  conj_mem_commutator (fun x hx => S.stab l hl x hx) (fun _ hw => S.conj_mem_W l hw) hz
+  conj_mem_commutator_VL (fun x hx => S.stab l hl x hx) (fun _ hw => S.conj_mem_W l hw) hz
 
 theorem coordU_mem_pt0 {x : 𝔾} (hx : x ∈ X) : S.NU.coord x ∈ pt0 := by
   have h : S.NU.coord x ∈ fixN (ptLevi : Subgroup (SL3 F)) := by
@@ -154,7 +152,7 @@ theorem coordZ_comm_conj [Finite F] (S : Setup17 L Z W U K X α false) (l : ↥L
   obtain ⟨a, ha⟩ : ∃ a : F, S.NZ.coord ⁅x, (l : 𝔾)⁻¹ * w * (l : 𝔾)⁆ = a • ![1, 0, 0] :=
     ⟨_, eq_smul_e0_of_mem_pt0 (S.coordZ_comm_pt0 hx hw')⟩
   refine ⟨a, ?_⟩
-  rw [conj_comm, S.NZ.coord_conj l hc, ha, natAct_false, Matrix.mulVec_smul]
+  rw [commutator_conj_left, S.NZ.coord_conj l hc, ha, natAct_false, Matrix.mulVec_smul]
 
 end Setup17
 
@@ -178,9 +176,9 @@ theorem conj_comm_of_mem_C (l : ↥L) {c w : 𝔾} (hc : c ∈ C) (hw : w ∈ W)
     rw [commutatorElement_def]
     group
   have hw' := S.conj_mem_W l hw
-  rw [conj_commutatorElement, hlc,
+  rw [conj_comm_eq, hlc,
     comm_mul_left S.ZU S.UW (S.NU.le (hZC hz)) (S.NU.le hc) hw',
-    commutatorElement_eq_one_iff_mul_comm.mpr (commute_of_commutator_eq_bot S.ZW hz hw'),
+    commutatorElement_eq_one_iff_mul_comm.mpr (comm_of_commutator_eq_bot S.ZW hz hw'),
     mul_one]
 
 theorem comm_eq_one_of_mem_C {c : 𝔾} (hc : c ∈ C) (T : AddSubgroup (Fin 3 → F))
@@ -189,7 +187,7 @@ theorem comm_eq_one_of_mem_C {c : 𝔾} (hc : c ∈ C) (T : AddSubgroup (Fin 3 �
   by_contra h1
   have hHL : ∀ l : ↥L, ∀ h ∈ Subgroup.closure {z | ∃ w ∈ W, ⁅c, w⁆ = z},
       (l : 𝔾) * h * (l : 𝔾)⁻¹ ∈ Subgroup.closure {z | ∃ w ∈ W, ⁅c, w⁆ = z} := fun l h hh => by
-    refine conj_mem_closure (fun s hs => ?_) hh
+    refine fiveInv_conj_closure (fun s hs => ?_) hh
     obtain ⟨w', hw', rfl⟩ := hs
     rw [S.conj_comm_of_mem_C hZC hCL l hc hw']
     exact Subgroup.subset_closure ⟨_, S.conj_mem_W l hw', rfl⟩
@@ -483,7 +481,7 @@ theorem conclusions [CharP F 2] [Finite F] :
       have hHL : ∀ l : ↥L, ∀ h ∈ Subgroup.closure {z | ∃ u ∈ U, ⁅u, w⁆ = z},
           (l : 𝔾) * h * (l : 𝔾)⁻¹ ∈ Subgroup.closure {z | ∃ u ∈ U, ⁅u, w⁆ = z} := by
         intro l h hh
-        refine conj_mem_closure (fun s hs => ?_) hh
+        refine fiveInv_conj_closure (fun s hs => ?_) hh
         obtain ⟨u, hu, rfl⟩ := hs
         have hd := S.comm_L_mem_centralizer hZC hCL l hw
         have hdW : ⁅(l : 𝔾), w⁆ ∈ W := by
@@ -493,7 +491,7 @@ theorem conclusions [CharP F 2] [Finite F] :
         have he : (l : 𝔾) * w * (l : 𝔾)⁻¹ = ⁅(l : 𝔾), w⁆ * w := by
           rw [commutatorElement_def]
           group
-        rw [conj_commutatorElement, he, comm_mul_right S.ZW S.UW hu' hdW hw,
+        rw [conj_comm_eq, he, comm_mul_right S.ZW S.UW hu' hdW hw,
           commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_centralizer_iff.mp hd _ hu'),
           one_mul]
         exact Subgroup.subset_closure ⟨_, hu', rfl⟩
@@ -517,7 +515,7 @@ theorem ms17i_holds : MS17i := by
   intro 𝔾 _ F _ _ n hF L Z W U C X α hα hZ hU hZC hCL hLW hZU hZW hUW hXU hgen hstab hlevi hne
     hcard
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF'
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'
   let S : Setup17 L Z W U C X α false :=
     { NZ := NatSec.ofIsSum hZ
       NU := NatSec.ofIsSum hU

@@ -20,6 +20,7 @@ import Mathlib.Tactic.TypeStar
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Invariant
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Quotient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Core
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 namespace CFSG
 end CFSG
@@ -234,13 +235,13 @@ variable [IsMulCommutative H] [Subgroup.FiniteIndex H]
     { smul := smulQD
       one_smul := by
         intro q
-        refine Quotient.inductionOn' q (fun T => ?_)
+        refine Quotient.inductionOn q (fun T => ?_)
         change smulQD (1 : A) (Quotient.mk'' T) = Quotient.mk'' T
         simp [smulQD]
         rfl
       mul_smul := by
         intro a b q
-        refine Quotient.inductionOn' q (fun T => ?_)
+        refine Quotient.inductionOn q (fun T => ?_)
         change smulQD (a * b) (Quotient.mk'' T) = smulQD a (smulQD b (Quotient.mk'' T))
         simp [smulQD, mul_smul]
         rfl }
@@ -263,7 +264,7 @@ lemma smul_smul_quotientDiff (a : A) (g : G) (q : H.QuotientDiff) :
       (Subgroup.instMulActionQuotientDiff (H := H) (G := G)).smul (a • g)
         ((mulActionQuotientDiff (G := G) (A := A) (H := H)).smul a q) := by
   classical
-  refine Quotient.inductionOn' q (fun T => ?_)
+  refine Quotient.inductionOn q (fun T => ?_)
   -- Unfold both actions on representatives and use the corresponding commutation on transversals.
   have hT :
       a • (op (g⁻¹ : G) • T) = op ((a • g)⁻¹ : G) • (a • T) := by
@@ -529,3 +530,49 @@ public lemma exists_conj_eq_of_isComplement'
 end Subgroup
 
 end HallConjugacyComplements
+
+section
+
+public lemma CFSG.normal_pSubgroup_le_of_isHallSubgroup_of_prime_mem
+    {G : Type*} [Group G] [Finite G] {π : Set Nat.Primes}
+    {H N : Subgroup G} [N.Normal] {p : ℕ} [Fact p.Prime]
+    (hNp : IsPGroup p N) (hHall : IsHallSubgroup π H)
+    (hp_mem : (⟨p, Fact.out⟩ : Nat.Primes) ∈ π) :
+    N ≤ H := by
+  classical
+  let PH : Sylow p H := Classical.choice (Sylow.nonempty (p := p) (G := H))
+  let Psub : Subgroup G := (PH : Subgroup H).map H.subtype
+  have hPsub_p : IsPGroup p Psub := by
+    simpa [Psub] using
+      (IsPGroup.map (p := p) (H := (PH : Subgroup H)) PH.isPGroup H.subtype)
+  have hp_not_dvd_Hindex : ¬ p ∣ H.index := by
+    intro hp_dvd
+    exact (hHall.p_in_pi_of_p_dvd_index ⟨p, Fact.out⟩ hp_dvd) hp_mem
+  have hp_not_dvd_PHindex : ¬ p ∣ (PH : Subgroup H).index := PH.not_dvd_index
+  have hp_not_dvd_Psubindex : ¬ p ∣ Psub.index := by
+    have hidx : Psub.index = (PH : Subgroup H).index * H.index := by
+      simpa [Psub] using (Subgroup.index_map_subtype (K := (PH : Subgroup H)))
+    rw [hidx]
+    exact Nat.Prime.not_dvd_mul Fact.out hp_not_dvd_PHindex hp_not_dvd_Hindex
+  let S : Sylow p G := IsPGroup.toSylow (p := p) hPsub_p hp_not_dvd_Psubindex
+  have hS_le_H : (S : Subgroup G) ≤ H := by
+    intro x hx
+    change x ∈ Psub at hx
+    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
+    exact y.2
+  obtain ⟨Q, hNQ⟩ := IsPGroup.exists_le_sylow (p := p) hNp
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q S
+  have hN_le_gQ : N ≤ ((g • Q : Sylow p G) : Subgroup G) := by
+    intro n hn
+    rw [Sylow.coe_subgroup_smul]
+    refine (Subgroup.mem_pointwise_smul_iff_inv_smul_mem (a := MulAut.conj g)
+      (S := (Q : Subgroup G)) (x := n)).2 ?_
+    have hconj : g⁻¹ * n * g ∈ N := by
+      simpa using ((inferInstance : N.Normal).conj_mem n hn g⁻¹)
+    have hQ : g⁻¹ * n * g ∈ (Q : Subgroup G) := hNQ hconj
+    simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hQ
+  have hN_le_S : N ≤ (S : Subgroup G) := by
+    simpa [hg] using hN_le_gQ
+  exact le_trans hN_le_S hS_le_H
+
+end

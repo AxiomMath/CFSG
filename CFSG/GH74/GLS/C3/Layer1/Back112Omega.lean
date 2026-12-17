@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Back93
 public import CFSG.GH74.GLS.C3.Layer1.BackConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,7 +42,7 @@ theorem mem_omegaOneT {T : Subgroup G} {u : G} (hT : u ∈ T) (hu : u * u = 1) :
 theorem omegaZ_le (W : Subgroup G) : omegaZ W ≤ W := fun _ he => he.1
 
 theorem omegaZ_isElementaryAbelian (W : Subgroup G) : CFSG.IsElementaryAbelian 2 ↥(omegaZ W) :=
-  isElementaryAbelian_of_forall (fun _ hu _ hv => hu.2.1 _ hv.1) (fun _ hu => hu.2.2)
+  Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun _ hu _ hv => hu.2.1 _ hv.1) (fun _ hu => hu.2.2)
 
 theorem omegaZ_conj {W : Subgroup G} {n : G} (hn : n ∈ normalizer (W : Set G)) {e : G}
     (he : e ∈ omegaZ W) : n⁻¹ * e * n ∈ omegaZ W := by
@@ -67,7 +68,7 @@ theorem omegaOneT_weakly_closed [Finite G] (T : Subgroup G) (g : G)
     | mem w hw =>
       have hwW : w ∈ omegaOneT T := Subgroup.subset_closure hw
       have h1 : g⁻¹ * w * g ∈ conjugate (omegaOneT T) g := by
-        rw [mem_conjugate_iff']
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         have e : g * (g⁻¹ * w * g) * g⁻¹ = w := by group
         rw [e]; exact hwW
       refine mem_omegaOneT (hg h1) ?_
@@ -82,14 +83,14 @@ theorem omegaOneT_weakly_closed [Finite G] (T : Subgroup G) (g : G)
       rw [e]; exact (omegaOneT T).inv_mem ha
   have hle : conjugate (omegaOneT T) g ≤ omegaOneT T := by
     intro v hv
-    have h1 := hind _ (mem_conjugate_iff'.1 hv)
+    have h1 := hind _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hv)
     have e : g⁻¹ * (g * v * g⁻¹) * g = v := by group
     rw [e] at h1; exact h1
-  exact Subgroup.eq_of_le_of_card_ge hle (card_conjugate' _ g).ge
+  exact Subgroup.eq_of_le_of_card_ge hle (Stage1.Thm3.Sec8.conjugate_card _ g).ge
 
 theorem weakly_closed_self [Finite G] (T : Subgroup G) (g : G) (hg : conjugate T g ≤ T) :
     conjugate T g = T :=
-  Subgroup.eq_of_le_of_card_ge hg (card_conjugate' _ g).ge
+  Subgroup.eq_of_le_of_card_ge hg (Stage1.Thm3.Sec8.conjugate_card _ g).ge
 
 theorem sup_zpowers_isElementaryAbelian {E : Subgroup G} (hE : CFSG.IsElementaryAbelian 2 ↥E) {u : G}
     (hu2 : u * u = 1) (hc : ∀ e ∈ E, e * u = u * e) :
@@ -112,9 +113,9 @@ theorem sup_zpowers_isElementaryAbelian {E : Subgroup G} (hE : CFSG.IsElementary
       rw [← zpow_add, ← two_mul, zpow_mul]
       simp
     rw [this, h2, one_zpow]
-  refine isElementaryAbelian_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
-  · obtain ⟨e, he, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm ha
-    obtain ⟨e', he', q', hq', rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hb
+  refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
+  · obtain ⟨e, he, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm ha
+    obtain ⟨e', he', q', hq', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hb
     calc e * q * (e' * q') = e * (q * e') * q' := by group
       _ = e * (e' * q) * q' := by rw [(hcomm e' he' q hq).symm]
       _ = (e * e') * (q * q') := by group
@@ -122,7 +123,7 @@ theorem sup_zpowers_isElementaryAbelian {E : Subgroup G} (hE : CFSG.IsElementary
       _ = e' * (e * q') * q := by group
       _ = e' * (q' * e) * q := by rw [hcomm e he q' hq']
       _ = e' * q' * (e * q) := by group
-  · obtain ⟨e, he, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm ha
+  · obtain ⟨e, he, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm ha
     calc e * q * (e * q) = e * (q * e) * q := by group
       _ = e * (e * q) * q := by rw [← hcomm e he q hq]
       _ = (e * e) * (q * q) := by group

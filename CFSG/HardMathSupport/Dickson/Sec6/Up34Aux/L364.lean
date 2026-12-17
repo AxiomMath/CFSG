@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Aux.Descent
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Aux.L364Ord
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Aux.L364Core
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Narrow
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -35,7 +36,7 @@ theorem up34L364NotInnDiag_holds : Up34L364NotInnDiag := by
     have hφ3 : φ ^ 3 = 1 := by
       refine MulEquiv.ext fun p => ?_
       obtain ⟨y, rfl⟩ := hπ p
-      rw [← Up34L364.pow_apply_intertwine π β φ hαψ 3 y, hβ3, MulAut.one_apply,
+      rw [← intertwine_pow π β φ hαψ 3 y, hβ3, MulAut.one_apply,
         MulAut.one_apply]
     have hφ1 : φ ≠ 1 := by
       intro h1

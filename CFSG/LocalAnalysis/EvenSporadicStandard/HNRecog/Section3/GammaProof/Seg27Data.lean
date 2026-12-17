@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -29,7 +30,7 @@ omit [Finite G] in
 theorem gamma_seg27_fill (H : GammaHyps a z) {b y : G} (hb : IsConj a b) (hy : y ∈ orb2A a b) :
     (∃ c₀ ∈ orb6A a b, (b * c₀) ^ 3 = y) ∧ (∃ c₁ ∈ orb6A a y, (y * c₁) ^ 3 = b) ∧
       ∃ L : Subgroup G, L ≤ Gxy b y ∧ IsShapeZ2TimesSym 6 ↥L := by
-  have hy' : y ∈ orb2A b b := (gamma_orb2A_eq hb b).symm ▸ hy
+  have hy' : y ∈ orb2A b b := (AutGamma.orb2A_rep hb b).symm ▸ hy
   have hT : TableIVFacts b z := H.hT4 b z hb (IsConj.refl z)
   have hF5b : IsF5Type b z := isF5Type_of_isConj H.h hb (IsConj.refl z)
   have hyb' : IsConj b y := (gamma_isConj_iff hb y).2 hy.1
@@ -39,7 +40,7 @@ theorem gamma_seg27_fill (H : GammaHyps a z) {b y : G} (hb : IsConj a b) (hy : y
   have hc₀mem : c₀ ∈ orb6A a b :=
     ⟨hb.trans hc₀base.1, hord₀, by rw [hcube₀]; exact hy.1⟩
   have hb' : b ∈ orb2A a y := H.orb2A_symm hb hy
-  have hb'' : b ∈ orb2A y y := (gamma_orb2A_eq hy.1 y).symm ▸ hb'
+  have hb'' : b ∈ orb2A y y := (AutGamma.orb2A_rep hy.1 y).symm ▸ hb'
   have hT' : TableIVFacts y z := H.hT4 y z hy.1 (IsConj.refl z)
   have hF5y : IsF5Type y z := isF5Type_of_isConj H.h hy.1 (IsConj.refl z)
   have hyb'' : IsConj y b := hy.1.symm.trans hb

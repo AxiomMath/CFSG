@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28ShapeShear
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43E9Core
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -87,7 +89,7 @@ theorem l28iv_prop34S (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 
     obtain ⟨m, hm⟩ := P.isPGroup ⟨w, hw⟩
     have hwm : w ^ (3 ^ m) = 1 := congrArg Subtype.val hm
     have h1 : w * u * w⁻¹ ∈ zpowers u := by
-      refine mem_zpowers_of_isCyclic_of_pow_three hTcyc huT (hTN w hw u huT) hu1 hu3 ?_
+      refine mem_zpowers_of_isCyclic hTcyc huT (hTN w hw u huT) hu1 hu3 ?_
       rw [conj_pow, hu3, mul_one, mul_inv_cancel]
     have h2 := CFSG.LocalAnalysis.RankThreeTheoremC.p34_conj_eq_of_pow hu1 hu3 hwm h1
     calc w * u = (w * u * w⁻¹) * w := by group
@@ -122,9 +124,9 @@ theorem l28iv_prop34S (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 
         rw [h9d] at this
         simpa using this
       rcases hd' with h | h | h
-      · exact absurd (mem_zpowers_of_isCyclic_of_pow_three hTcyc huT haT hu1 hu3
+      · exact absurd (mem_zpowers_of_isCyclic hTcyc huT haT hu1 hu3
           (by rw [orderOf_eq_one_iff.mp h, one_pow])) hau
-      · exact absurd (mem_zpowers_of_isCyclic_of_pow_three hTcyc huT haT hu1 hu3
+      · exact absurd (mem_zpowers_of_isCyclic hTcyc huT haT hu1 hu3
           (by rw [← h]; exact pow_orderOf_eq_one a)) hau
       · exact h
     have hTa : T = zpowers a := by
@@ -154,7 +156,7 @@ theorem l28iv_prop34S (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 
       (mem_centralizer_iff.mpr fun z hz => (hcomm t ht z hz).symm)
   have hTc9 : Nat.card T = 9 := by rw [hT, Nat.card_zpowers, ht₀]
   have hcardTZ : Nat.card ↥(T ⊔ Z) = 9 * Nat.card Z := by
-    have h := e9_card_sup_mul_card_inf hTNZ
+    have h := nfCard_sup_mul_card_inf hTNZ
     rw [hTZ, Subgroup.card_bot, mul_one, hTc9] at h
     exact h
   have hy1 : y ≠ 1 := fun h => hyout (h ▸ one_mem _)
@@ -170,7 +172,7 @@ theorem l28iv_prop34S (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 
         Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h, Nat.card_zpowers, hyo])
       exact hyout ((heq ▸ inf_le_right : zpowers y ≤ T ⊔ Z) (mem_zpowers y))
   have hcardyTZ : Nat.card ↥(zpowers y ⊔ (T ⊔ Z)) = 3 * Nat.card ↥(T ⊔ Z) := by
-    have h := e9_card_sup_mul_card_inf (zpowers_le.mpr (hTZN y hyP))
+    have h := nfCard_sup_mul_card_inf (zpowers_le.mpr (hTZN y hyP))
     rw [hyzp, Subgroup.card_bot, mul_one, Nat.card_zpowers, hyo] at h
     exact h
   have hcardle := l28iv_card_le hS hU0 hE1 hp hM hgen hJ
@@ -329,7 +331,7 @@ theorem l28iv_prop34S (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 
       rw [hw3, ← pow_mul, show 3 ^ (kZ - 1) * 3 = 3 ^ kZ by
         rw [← pow_succ]; congr 1; omega, ← hz₀o, pow_orderOf_eq_one]
     have hw3x : w ^ 3 ∈ zpowers x :=
-      mem_zpowers_of_isCyclic_of_pow_three hZc hxZ (pow_mem hwZ 3) hx1 hx3 hw33
+      mem_zpowers_of_isCyclic hZc hxZ (pow_mem hwZ 3) hx1 hx3 hw33
     exact hw31 (hkey w hwP hwc hw3x)
   have hZc9 : Nat.card Z = 9 := by rw [hkZ, show kZ = 2 by omega]; norm_num
   have hux : u * x = x * u := hcomm u huT x hxZ
@@ -359,8 +361,8 @@ theorem l28iv_prop34S (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 
           exact orderOf_dvd_iff_pow_eq_one.mp h1
         have hc33 : (c ^ 3) ^ 3 = 1 := by rw [← pow_mul]; exact hc9
         have hc3x : c ^ 3 ∈ zpowers x :=
-          mem_zpowers_of_isCyclic_of_pow_three hZc hxZ (pow_mem hcZ 3) hx1 hx3 hc33
-        exact hcx (mem_zpowers_of_isCyclic_of_pow_three hZc hxZ hcZ hx1 hx3
+          mem_zpowers_of_isCyclic hZc hxZ (pow_mem hcZ 3) hx1 hx3 hc33
+        exact hcx (mem_zpowers_of_isCyclic hZc hxZ hcZ hx1 hx3
           (hkey c hcP hac hc3x))
       exact Subgroup.mul_mem_sup hau hcx
     · refine sup_le (zpowers_le.mpr (mem_l28Z_of_comm huT.1 fun a ha => hucen a ha))
@@ -383,7 +385,7 @@ theorem l28iv_prop34S (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 
   refine ⟨⟨hPC, hZPcard, ?_, ?_⟩, hcardP, T ⊔ Z, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro t ht ht3
     rw [hZPeq]
-    exact mem_sup_left (mem_zpowers_of_isCyclic_of_pow_three hTcyc huT ht hu1 hu3 ht3)
+    exact Subgroup.mem_sup_left (mem_zpowers_of_isCyclic hTcyc huT ht hu1 hu3 ht3)
   · intro w hw hw3 hwZ
     by_cases hwTZ : w ∈ T ⊔ Z
     · exact absurd ((hZPiff w).mpr ⟨hwTZ, hw3⟩) hwZ

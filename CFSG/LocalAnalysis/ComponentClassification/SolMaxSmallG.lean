@@ -23,7 +23,7 @@ theorem le_coreActionKernel_of_exact_pump_seven [Finite X] {M Je X₀ : Subgroup
     (haN : a ∈ normalizer (M : Set X)) (ha2 : a * a = 1) (hj : j ∈ Je)
     (haj : a * j⁻¹ ∈ UnbalancedLayer.coreActionKernel Je)
     (hjs : ((χ ((⟨j, hj⟩ : ↥Je) : ↥Je ⧸ pPrimeCore 2 ↥Je) : alternatingGroup β) :
-      Perm β).support.card ≤ 4)
+      Perm β).supportFinset.card ≤ 4)
     (hodd : Odd (Nat.card X₀)) (hX₀N : X₀ ≤ normalizer (M : Set X))
     (hX₀O : X₀ ≤ (pPrimeCore 2 (centralizer ({a} : Set X))).map
       (centralizer ({a} : Set X)).subtype)
@@ -48,7 +48,7 @@ theorem le_coreActionKernel_of_exact_pump_seven [Finite X] {M Je X₀ : Subgroup
   obtain ⟨τ, hτk, ψ, hψ⟩ := exists_image_equiv (le_refl 7) (by omega) (by omega) θM hρ hJeN hres
     hJeperf hβ χ hne (Or.inr ⟨t, htN, htt, hJeM, hJeC, hJepc⟩)
   have hfixτ : ∀ (c : X) (hcN : c ∈ normalizer (M : Set X)),
-      c ∈ UnbalancedLayer.coreActionKernel Je → ∀ v ∉ τ.support, ρ ⟨c, hcN⟩ v = v :=
+      c ∈ UnbalancedLayer.coreActionKernel Je → ∀ v ∉ τ.supportFinset, ρ ⟨c, hcN⟩ v = v :=
     fun c hcN hcK => apply_eq_of_mem_cak_of_image hJeN (by omega) ψ hψ hcN hcK
   have htfix := hfixτ t htN (mem_coreActionKernel_of_le_centralizer hJeC)
   have hjN : j ∈ normalizer (M : Set X) := hJeN hj
@@ -61,7 +61,7 @@ theorem le_coreActionKernel_of_exact_pump_seven [Finite X] {M Je X₀ : Subgroup
     change a = a * j⁻¹ * j
     group
   have hρj := hψ ⟨j, hj⟩
-  have hsupj : (ρ ⟨j, hjN⟩).support.card ≤ 4 := by
+  have hsupj : (ρ ⟨j, hjN⟩).supportFinset.card ≤ 4 := by
     have h1 := card_support_of_le_fixAlt (le_refl 7) hτk le_rfl hβ (χ.symm.trans ψ)
       (χ ((⟨j, hj⟩ : ↥Je) : ↥Je ⧸ pPrimeCore 2 ↥Je))
     have h2 : (χ.symm.trans ψ) (χ ((⟨j, hj⟩ : ↥Je) : ↥Je ⧸ pPrimeCore 2 ↥Je)) =
@@ -69,9 +69,9 @@ theorem le_coreActionKernel_of_exact_pump_seven [Finite X] {M Je X₀ : Subgroup
       change ψ (χ.symm (χ _)) = _
       rw [MulEquiv.symm_apply_apply]
     rw [h2, hρj] at h1
-    change (ρ ⟨j, hjN⟩).support.card = _ at h1
+    change (ρ ⟨j, hjN⟩).supportFinset.card = _ at h1
     omega
-  by_cases h5 : 5 ≤ r - (ρ ⟨a, haN⟩).support.card
+  by_cases h5 : 5 ≤ r - (ρ ⟨a, haN⟩).supportFinset.card
   · exact hρ.le_coreActionKernel_of_fix haN ha2 h5 hX₀N hX₀O
   have ha2' : ρ ⟨a, haN⟩ ^ 2 = 1 := by
     rw [← map_pow]
@@ -79,31 +79,31 @@ theorem le_coreActionKernel_of_exact_pump_seven [Finite X] {M Je X₀ : Subgroup
       rw [Subgroup.coe_pow, sq]
       exact ha2)
     rw [this, map_one]
-  have hev : 2 ∣ (ρ ⟨a, haN⟩).support.card := Perm.two_dvd_card_support ha2'
-  have hle : (ρ ⟨a, haN⟩).support.card ≤ r := by
-    simpa using (ρ ⟨a, haN⟩).support.card_le_univ
-  set F₀ := τ.supportᶜ \ (ρ ⟨j, hjN⟩).support with hF₀def
-  have hF₀fix : F₀ ⊆ (ρ ⟨a, haN⟩).supportᶜ := by
+  have hev : 2 ∣ (ρ ⟨a, haN⟩).supportFinset.card := Perm.two_dvd_card_supportFinset ha2'
+  have hle : (ρ ⟨a, haN⟩).supportFinset.card ≤ r := by
+    simpa using (ρ ⟨a, haN⟩).supportFinset.card_le_univ
+  set F₀ := τ.supportFinsetᶜ \ (ρ ⟨j, hjN⟩).supportFinset with hF₀def
+  have hF₀fix : F₀ ⊆ (ρ ⟨a, haN⟩).supportFinsetᶜ := by
     intro v hv
     rw [hF₀def, Finset.mem_sdiff, Finset.mem_compl] at hv
-    rw [Finset.mem_compl, Perm.notMem_support, hsplit, Perm.mul_apply,
-      Perm.notMem_support.mp hv.2, hgfix v hv.1]
+    rw [Finset.mem_compl, Perm.notMem_supportFinset_iff, hsplit, Perm.mul_apply,
+      Perm.notMem_supportFinset_iff.mp hv.2, hgfix v hv.1]
   have hF₀card : 3 ≤ F₀.card := by
-    have h1 : τ.supportᶜ.card - (ρ ⟨j, hjN⟩).support.card ≤ F₀.card := by
+    have h1 : τ.supportFinsetᶜ.card - (ρ ⟨j, hjN⟩).supportFinset.card ≤ F₀.card := by
       rw [hF₀def]
       exact Finset.le_card_sdiff _ _
-    have h2 : τ.supportᶜ.card = 7 := by
+    have h2 : τ.supportFinsetᶜ.card = 7 := by
       rw [Finset.card_compl, Fintype.card_fin]
       exact hτk
     omega
-  have hcompl : (ρ ⟨a, haN⟩).supportᶜ.card = r - (ρ ⟨a, haN⟩).support.card := by
+  have hcompl : (ρ ⟨a, haN⟩).supportFinsetᶜ.card = r - (ρ ⟨a, haN⟩).supportFinset.card := by
     rw [Finset.card_compl, Fintype.card_fin]
-  have hF₀eq : F₀ = (ρ ⟨a, haN⟩).supportᶜ := by
+  have hF₀eq : F₀ = (ρ ⟨a, haN⟩).supportFinsetᶜ := by
     refine Finset.eq_of_subset_of_card_le hF₀fix ?_
     obtain ⟨m, hm⟩ := hrodd
     obtain ⟨q, hq⟩ := hev
     omega
-  have hmoved : ∀ v ∈ τ.support, v ∈ (ρ ⟨a, haN⟩).support := by
+  have hmoved : ∀ v ∈ τ.supportFinset, v ∈ (ρ ⟨a, haN⟩).supportFinset := by
     intro v hv
     by_contra hva
     have h1 : v ∈ F₀ := by
@@ -111,14 +111,14 @@ theorem le_coreActionKernel_of_exact_pump_seven [Finite X] {M Je X₀ : Subgroup
       exact Finset.mem_compl.mpr hva
     rw [hF₀def, Finset.mem_sdiff, Finset.mem_compl] at h1
     exact h1.1 hv
-  have hXfix : ∀ (x : X) (hx : x ∈ X₀), ∀ v ∈ τ.support, ρ ⟨x, hX₀N hx⟩ v = v :=
+  have hXfix : ∀ (x : X) (hx : x ∈ X₀), ∀ v ∈ τ.supportFinset, ρ ⟨x, hX₀N hx⟩ v = v :=
     fun x hx v hv => hρ.apply_eq_of_mem_oddCore haN ha2 hX₀N hX₀O hx v (hmoved v hv)
   have hcommt : ∀ (x : X) (hx : x ∈ X₀),
       ρ ⟨t, htN⟩ * ρ ⟨x, hX₀N hx⟩ = ρ ⟨x, hX₀N hx⟩ * ρ ⟨t, htN⟩ := by
     intro x hx
     have hd : Perm.Disjoint (ρ ⟨t, htN⟩) (ρ ⟨x, hX₀N hx⟩) := by
       intro v
-      by_cases hv : v ∈ τ.support
+      by_cases hv : v ∈ τ.supportFinset
       · exact Or.inr (hXfix x hx v hv)
       · exact Or.inl (htfix v hv)
     exact hd.commute.eq
@@ -142,7 +142,7 @@ theorem le_coreActionKernel_of_exact_pump_seven [Finite X] {M Je X₀ : Subgroup
     refine mem_of_conj_mem hodd htt htX htK (fun y hy hyt => ?_) hx ?_
     · refine hmemK y (hX₀N hy) (Equiv.ext fun v => ?_)
       rw [Perm.one_apply]
-      by_cases hv : v ∈ τ.support
+      by_cases hv : v ∈ τ.supportFinset
       · exact hXfix y hy v hv
       · exact hfixτ y (hX₀N hy) (hY y hy hyt) v hv
     · have hxN := hX₀N hx

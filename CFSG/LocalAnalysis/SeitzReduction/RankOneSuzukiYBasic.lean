@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndingsTransfer
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiCoordsAut
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiStartBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -114,8 +115,8 @@ theorem relIndex_sup_zpowers_eq_two_of_mul_self_mem {G : Type*} [Group G] {W : S
     {g : G} (hgW : g ∉ W) (hgN : g ∈ normalizer (W : Set G)) (hg2 : g * g ∈ W) :
     W.relIndex (W ⊔ zpowers g) = 2 := by
   rw [relIndex_eq_two_iff]
-  refine ⟨g, mem_sup_right (mem_zpowers g), fun b hb => ?_⟩
-  obtain ⟨w, hw, z, hz, rfl⟩ := Endings.exists_mul_eq_of_mem_sup (zpowers_le.mpr hgN) hb
+  refine ⟨g, Subgroup.mem_sup_right (mem_zpowers g), fun b hb => ?_⟩
+  obtain ⟨w, hw, z, hz, rfl⟩ := linodd_mem_sup_decomp (zpowers_le.mpr hgN) hb
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
   have hpow : ∀ j : ℤ, g ^ (2 * j) ∈ W := fun j => by
     rw [zpow_mul, zpow_two]

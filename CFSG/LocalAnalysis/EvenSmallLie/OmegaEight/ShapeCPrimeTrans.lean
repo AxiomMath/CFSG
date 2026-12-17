@@ -123,7 +123,7 @@ theorem false_of_translation
       have h := mul_mem (hn _ h1 hq1) (hn _ h2 hq2)
       convert h using 1
       refine Equiv.ext fun v => ?_
-      simp only [Equiv.coe_addRight, Equiv.Perm.coe_mul, Function.comp_apply, toVec_xor]
+      simp only [Equiv.coe_addRight, Equiv.Perm.coe_mul, Function.comp_apply, KC.O8.DickPf.dtoVec_xor]
       abel
     exact hS.false_of_good_translation (Nat.xor_lt_two_pow (n := 6) h1 h2) h0 hv hb hsum
 

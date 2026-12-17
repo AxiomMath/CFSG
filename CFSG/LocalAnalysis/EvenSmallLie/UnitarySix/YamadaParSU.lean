@@ -1,7 +1,8 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParSUCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParModel
+import Certificates.Kernel.UnitarySix.SU42Card
+public import Certificates.Certificate3195Base
 
 public section
 
@@ -21,6 +22,6 @@ theorem SU42b_eq_suClosure : SU42b = Certificates.suClosure := by
     · exact Or.inr (Units.ext (h.trans (coe_genGL 1).symm))
 
 theorem card_SU42b : Nat.card SU42b = 25920 := by
-  rw [SU42b_eq_suClosure, card_suClosure_eq]
+  rw [SU42b_eq_suClosure, CertificateChecks.KernelU6.card_suClosure]
 
 end CFSG.EvenSmallLie.UnitarySix.YamadaPar

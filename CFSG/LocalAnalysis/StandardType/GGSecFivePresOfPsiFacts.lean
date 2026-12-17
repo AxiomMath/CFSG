@@ -34,7 +34,7 @@ variable {D}
 
 theorem ggSimpleRootGroupsRigid_of_rigid (h : GGRootGroupsRigid D) : GGSimpleRootGroupsRigid D := by
   intro i w hw
-  exact h (Pi.single i 1) (single_mem_roots i) w hw
+  exact h (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) w hw
 
 theorem ggWeyl_eq_one_of_fixes_simple {w : GGWeyl D}
     (h : ∀ i : Fin D.rank, weylAction D.isFiniteType w (Pi.single i 1) = Pi.single i 1) : w = 1 := by

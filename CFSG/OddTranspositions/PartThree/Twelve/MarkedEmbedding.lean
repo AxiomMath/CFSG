@@ -11,7 +11,6 @@ import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Timmesfeld.Bridge.Asc72Triangle
 import CFSG.Timmesfeld.Bridge.OddLocalDefs
 
@@ -214,10 +213,10 @@ theorem exists_semilinear_of_bilin_eq [Finite K] [CharP K 2] [CharP L 2] [Finite
   have hsum : ∀ u, Φ u = ∑ i, σ (bas.repr u i) • φ (bas i) := fun u => rfl
   have hadd : ∀ u u', Φ (u + u') = Φ u + Φ u' := by
     intro u u'
-    simp only [hsum, map_add, Finsupp.add_apply, add_smul, Finset.sum_add_distrib]
+    simp only [hsum, map_add, add_apply, add_smul, Finset.sum_add_distrib]
   have hsmul : ∀ (a : K) u, Φ (a • u) = σ a • Φ u := by
     intro a u
-    simp only [hsum, map_smul, Finsupp.smul_apply, smul_eq_mul, map_mul, mul_smul,
+    simp only [hsum, map_smul, _root_.smul_apply, smul_eq_mul, map_mul, mul_smul,
       Finset.smul_sum]
   have hpair : ∀ u x, Q x = 1 → b (Φ u) (φ x) = σ (polar Q u x) := by
     intro u x hx

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TC6F
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -73,7 +74,7 @@ variable (X : Ctx9 G z)
 
 theorem x_mul_x : X.L.e9.x * X.L.e9.x = 1 := by
   rw [← pow_two]
-  exact sq_eq_one_of_orderOf_eq_two X.L.e9.x_ord
+  exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf X.L.e9.x_ord
 
 theorem x_inv : X.L.e9.x⁻¹ = X.L.e9.x := inv_eq_of_mul_eq_one_right X.x_mul_x
 
@@ -132,7 +133,7 @@ theorem Y0_ne_bot : X.Y0 ≠ ⊥ := by
   have hlat := lattice_card X.hz X.L.e X.l X.L.m (N := ⁅X.Y, X.Y⁆) X.Y'_le_Y
     (fun c hc n hn => X.conj_Y' hc hn)
   have hb : (⁅X.Y, X.Y⁆ ⊓ zpowers X.L.e.s₂ : Subgroup G) = ⊥ :=
-    inf_zpowers_eq_bot X.L.e.s₂_ord X.s₂_not_mem_Y'
+    sec34S_inf_zpowers X.L.e.s₂_ord X.s₂_not_mem_Y'
   rw [hb, Subgroup.card_bot, h, Subgroup.card_bot] at hlat
   have h1 : Nat.card (⁅X.Y, X.Y⁆ : Subgroup G) = 1 := by simpa using hlat
   exact X.Y'_ne_bot (Subgroup.eq_bot_of_card_eq _ h1)
@@ -154,7 +155,7 @@ theorem conj_Y0 {g : G} (hg' : ∀ n ∈ ⁅X.Y, X.Y⁆, g * n * g⁻¹ ∈ ⁅X
 theorem Y0_inf_s₂ : X.Y0 ⊓ zpowers X.L.e.s₂ = ⊥ := by
   rw [eq_bot_iff]
   intro u hu
-  have hb := inf_zpowers_eq_bot X.L.e.s₂_ord X.s₂_not_mem_Y'
+  have hb := sec34S_inf_zpowers X.L.e.s₂_ord X.s₂_not_mem_Y'
   have : u ∈ (⁅X.Y, X.Y⁆ ⊓ zpowers X.L.e.s₂ : Subgroup G) :=
     mem_inf.mpr ⟨(mem_inf.mp (mem_inf.mp hu).1).1, (mem_inf.mp hu).2⟩
   rw [hb] at this

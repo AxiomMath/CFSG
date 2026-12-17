@@ -279,7 +279,7 @@ theorem unitary_realized_involution_fixed (J : HermitianForm 3 K) (f : ℕ) (hf 
     have e3 := hθθ (ψ (centralCoord J 1 hone))
     rw [e1, e2] at e3
     have e4 : b * b = 1 :=
-      congrArg (fun z : hermitianUnipotentCoord J => z.1.2) (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ e3)
+      congrArg (fun z : hermitianUnipotentCoord J => z.1.2) (BenderSuzuki.Converse.hUPSU_injective J hJ e3)
     have htwo : (2 : K) = 0 := CharTwo.two_eq_zero
     have e5 : (b + 1) * (b + 1) = 0 := by linear_combination e4 + (b + 1) * htwo
     exact CharTwo.add_eq_zero.mp (mul_self_eq_zero.mp e5)

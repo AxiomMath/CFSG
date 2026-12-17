@@ -85,7 +85,7 @@ theorem mem_S₃_of_comm_mem_S₁ {x : G} (hx : x ∈ h.S₄) (hc : ∀ y ∈ h.
     intro w w' y hw hw' hy
     have h1 := h.comm_S₄_S₄_mem hw hy
     have h2 := h.comm_S₄_S₄_mem hw' hy
-    rw [commutatorElement_mul_left_eq, mem_centralizer_iff.1 (h.S₂_le_centralizer_S₄ h2) w hw,
+    rw [commutatorElement_mul_left_eq_conj_mul, mem_centralizer_iff.1 (h.S₂_le_centralizer_S₄ h2) w hw,
       mul_inv_cancel_right, h.r1c_mul (h.S₂_le_R₁ h2) (h.S₂_le_R₁ h1) rfl, add_comm]
   have hzero : ∀ {w y : G}, w ∈ h.S₃ → y ∈ h.S₄ → h.r1c ⁅w, y⁆ .i10 = 0 := by
     intro w y hw hy
@@ -178,11 +178,11 @@ theorem mem_S₃_sup_B2_of_comm_mem_B1 {q : G} (hq : q ∈ d.Q4)
   rw [coe_mul_of_left_le_normalizer_right _ _ (h.S₄_le_Kp.trans d.Kp_le_normalizer_B2),
     Set.mem_mul] at hqQ
   obtain ⟨v, hv, b, hb, rfl⟩ := hqQ
-  refine mul_mem (mem_sup_left (h.mem_S₃_of_comm_mem_S₁ hv fun y hy => ?_)) (mem_sup_right hb)
+  refine mul_mem (Subgroup.mem_sup_left (h.mem_S₃_of_comm_mem_S₁ hv fun y hy => ?_)) (Subgroup.mem_sup_right hb)
   have hby : ⁅b, y⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2
     (mem_centralizer_iff.1 (d.B2_le_centralizer_S₄ hb) y hy).symm
   have h1 := hc y (d.S₄_le_Q4.trans d.Q4_le_B4 hy)
-  rw [commutatorElement_mul_left_eq, hby, mul_one, mul_inv_cancel] at h1
+  rw [commutatorElement_mul_left_eq_conj_mul, hby, mul_one, mul_inv_cancel] at h1
   rw [one_mul] at h1
   have h2 := h.comm_S₄_S₄_mem hv hy
   exact d.mem_S₁_of_mem_B1 h1 (commutatorElement_eq_one_iff_mul_comm.2
@@ -190,7 +190,7 @@ theorem mem_S₃_sup_B2_of_comm_mem_B1 {q : G} (hq : q ∈ d.Q4)
 
 theorem comm_comm_t_inv_mem_B1 {x : G} (hx : x ∈ d.B4) (hc : ∀ y ∈ d.B4, ⁅x, y⁆ ∈ d.B1)
     {y : G} (hy : y ∈ d.B4) : ⁅⁅x, h.t⁆⁻¹, y⁆ ∈ d.B1 := by
-  have htK : h.t ∈ h.Kp := h.P_sup_Tsyl_le_J_Kp.2 (mem_sup_right h.t_mem_Tsyl)
+  have htK : h.t ∈ h.Kp := h.P_sup_Tsyl_le_J_Kp.2 (Subgroup.mem_sup_right h.t_mem_Tsyl)
   have hy' := d.conj_Kp_mem_B4 (inv_mem htK) hy
   have h1 := (mem_normalizer_iff.1 (d.Kp_le_normalizer_B1 htK) _).1 (hc _ hy')
   have hv : ⁅x, h.t⁆⁻¹ ∈ d.B4 := inv_mem (d.Q4_le_B4 hx.2.2.2.2)
@@ -218,7 +218,7 @@ theorem mem_B3_of_comm_mem_B1 {x : G} (hx : x ∈ d.B4) (hc : ∀ y ∈ d.B4, �
     exact hb)
   have hqc : ∀ y ∈ d.B4, ⁅w⁻¹ * x, y⁆ ∈ d.B1 := by
     intro y hy
-    rw [commutatorElement_mul_left_eq]
+    rw [commutatorElement_mul_left_eq_conj_mul]
     refine mul_mem ((mem_normalizer_iff.1 (centralizer_le_normalizer _
       (d.B4_le_centralizer_B1 (inv_mem hwB))) _).1 (hc y hy)) ?_
     rw [← commutatorElement_inv]

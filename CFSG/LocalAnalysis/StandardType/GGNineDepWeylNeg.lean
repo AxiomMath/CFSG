@@ -38,14 +38,6 @@ private theorem ggNineDepWeylNegAux_matE_mulVec_single {n : ℕ}
   simp only [ggNineDepWeylNegAux_matE, Matrix.col_apply]
   split_ifs <;> simp_all [eq_comm]
 
-private theorem ggNineDepWeylNegAux_list_prod_mem {G : Type*} [Group G] (S : Subgroup G)
-    {L : List G} (h : ∀ g ∈ L, g ∈ S) : L.prod ∈ S := by
-  induction L with
-  | nil => exact S.one_mem
-  | cons a L ih =>
-      rw [List.prod_cons]
-      exact S.mul_mem (h a (by simp)) (ih fun g hg => h g (by simp [hg]))
-
 private theorem ggNineDepWeylNegAux_neg_mem {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     {n : ℕ} (z : Fin n → U) (β : Fin n → Module.Dual (ZMod 3) U)
     (hz : LinearIndependent (ZMod 3) z)
@@ -88,7 +80,7 @@ private theorem ggNineDepWeylNegAux_neg_mem {U : Type} [AddCommGroup U] [Module 
     exact congrArg (fun f : U →ₗ[ZMod 3] (Fin n → ZMod 3) => f v) hlm
   let c : U ≃ₗ[ZMod 3] U := ((List.finRange n).map s).prod
   have hc_mem : c ∈ ggQ2WeylOf z β := by
-    refine ggNineDepWeylNegAux_list_prod_mem _ (fun g hg => ?_)
+    refine Subgroup.list_prod_mem _ (fun g hg => ?_)
     obtain ⟨i, _, rfl⟩ := List.mem_map.mp hg
     exact hs_mem i
   have hbridge : ∀ L : List (Fin n), ∀ v,

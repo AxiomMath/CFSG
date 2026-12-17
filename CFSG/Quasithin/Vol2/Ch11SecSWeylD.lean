@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecSWeylC
 public import CFSG.Quasithin.Vol2.Ch11SecB23Two
 public import CFSG.Quasithin.Vol2.Ch11SecSWeylB
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -98,7 +100,7 @@ theorem part2_sl3 {Q : Type} [Group Q] [Finite Q] (hK : Nat.card K = 2 ^ 2)
   have hK4 : ∃ s : Finset K, s.card = 4 := exists_finset_card_four (by omega)
   obtain ⟨P0, hP0⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
   have hU₀ : QuasithinUnique.IsSylowTwoOf (unitriangular 3 K) ⊤ :=
-    hP0 ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P0
+    hP0 ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P0
   have h₀ := linear_three_residual_of_cover ⟨2, hK⟩ (MonoidHom.id _) Function.surjective_id
     (by rw [MonoidHom.ker_id]; exact bot_le)
   simp only [Subgroup.map_id] at h₀
@@ -118,7 +120,7 @@ theorem part2_sl3 {Q : Type} [Group Q] [Finite Q] (hK : Nat.card K = 2 ^ 2)
   have hN : ∀ X : Subgroup Q, X.Normal → ⁅X, X⁆ = X → X ≠ ⊥ → X = ⊤ := fun X hXn hXp hX1 =>
     eq_top_of_normal_of_equiv e (fun Y hYn hYp hY1 => eq_top_of_normal_SL3 hYn hYp hY1) hXn hXp
       hX1
-  have hcardQ : Nat.card Q = 60480 := by rw [Nat.card_congr e.toEquiv, card_SL3_four hK']
+  have hcardQ : Nat.card Q = 60480 := by rw [Nat.card_congr e.toEquiv, card_SL_three_four hK']
   have hinf : (Q3 K 0).map φ.symm.toMonoidHom ⊓ (Q3 K 1).map φ.symm.toMonoidHom ≤
       Subgroup.normalizer (S : Set Q) := by
     rw [← Subgroup.map_inf_eq _ _ _ φ.symm.injective, inf_eq_of_covBy (covBy_Q3 0) (covBy_Q3 1)
@@ -151,7 +153,7 @@ theorem part2_sl3 {Q : Type} [Group Q] [Finite Q] (hK : Nat.card K = 2 ^ 2)
       · exact inf_le_left
       · exact inf_le_right)
     (by
-      rw [Subgroup.zpowers_le, dInf_map_equiv, dInf_eq_perfectCore]
+      rw [Subgroup.zpowers_le, dInf_map_equiv, QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore']
       exact ⟨_, hd1, rfl⟩)
     (by
       rw [Subgroup.zpowers_le]

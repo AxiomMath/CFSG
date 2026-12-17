@@ -5,6 +5,8 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CrossSL2
 import CFSG.RankThree.PartTwo.Sec13.F135LastFourCube
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -25,13 +27,6 @@ theorem sec5c3q_finite_end [FiniteDimensional (ZMod 3) V] :
 theorem sec5c3q_apply_apply {t : Module.End (ZMod 3) V} (ht : t * t = 1) (v : V) :
     t (t v) = v := by
   rw [← mul_apply_eq_comp, ht, one_apply_eq_self]
-
-theorem sec5c3q_neg_sub_self (v : V) : -v - v = v := by
-  have h2 : (-1 - 1 : ZMod 3) = 1 := by decide
-  calc -v - v = (-1 : ZMod 3) • v - (1 : ZMod 3) • v := by simp
-    _ = ((-1 : ZMod 3) - 1) • v := by rw [sub_smul]
-    _ = (1 : ZMod 3) • v := by rw [h2]
-    _ = v := one_smul _ _
 
 theorem sec5c3q_range_sub_one {t : Module.End (ZMod 3) V} (ht : t * t = 1) :
     LinearMap.range (t - 1) = LinearMap.ker (t + 1) := by
@@ -171,7 +166,7 @@ theorem sec5c3q_no_anticomm {E : Type} [AddCommGroup E] [Module (ZMod 3) E]
 theorem sec5c3q_no_sqrt_neg_one {E : Type} [AddCommGroup E] [Module (ZMod 3) E]
     [FiniteDimensional (ZMod 3) E] (hE : finrank (ZMod 3) E = 3)
     {u : Module.End (ZMod 3) E} (hu : u * u = -1) : False := by
-  have hev := CFSG.RankThree.PartTwo.Sec13.F135Last.l10b_even_of_sq_eq_neg_one u hu
+  have hev := l10b_even_of_sq_eq_neg_one u hu
   rw [hE] at hev
   exact absurd hev (by decide)
 

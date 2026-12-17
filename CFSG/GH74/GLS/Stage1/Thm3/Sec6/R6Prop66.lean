@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Abs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,7 +61,7 @@ theorem comm_Pof_Qof (hM : M.M4 (pPrimeCoreOf 2) InducesFAut SDp z S K₁ K₂) 
   have hS : ⁅p, q⁆ ∈ S := by
     rw [commutatorElement_def]
     exact S.mul_mem (S.mul_mem (S.mul_mem hp.1 hq.1) (S.inv_mem hp.1)) (S.inv_mem hq.1)
-  have hbot : S ⊓ pPrimeCoreOf 2 K = ⊥ := M.inf_eq_bot_of_pgroup_odd hM.S_pgroup (hM.core K hK).odd
+  have hbot : S ⊓ pPrimeCoreOf 2 K = ⊥ := RankThree.OddKernel.inf_eq_bot_of_odd hM.S_pgroup (hM.core K hK).odd
   have h1 : ⁅p, q⁆ ∈ S ⊓ pPrimeCoreOf 2 K := ⟨hS, hOK⟩
   rw [hbot, Subgroup.mem_bot] at h1
   simp only [commutatorElement_def] at h1
@@ -71,8 +74,8 @@ theorem Qof_inf_le_Qm (hM : M.M4 (pPrimeCoreOf 2) InducesFAut SDp z S K₁ K₂)
     (hx1 : x ∈ Qof S K₁) (hx2 : x ∈ Qof S K₂) : x ∈ M.Qm (pPrimeCoreOf 2) S K₁ K₂ := by
   have hxS : x ∈ S := hx1.1
   have hxC : x ∈ centralizer ({z} : Set G) := hM.S_syl.1 hxS
-  refine ⟨hxS, M.mem_normalizer_of_both (fun y hy => hM.C_norm_K hxC hy)
-    (fun y hy => hM.C_norm_K' hxC hy), M.mem_normalizer_of_both (fun y hy => hM.C_norm_OK hxC hy)
+  refine ⟨hxS, mem_normalizer_of_both (fun y hy => hM.C_norm_K hxC hy)
+    (fun y hy => hM.C_norm_K' hxC hy), mem_normalizer_of_both (fun y hy => hM.C_norm_OK hxC hy)
     (fun y hy => ?_), ?_⟩
   · have := hM.C_norm_OK ((centralizer ({z} : Set G)).inv_mem hxC) hy
     simpa using this

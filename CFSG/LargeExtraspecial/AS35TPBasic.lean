@@ -33,8 +33,6 @@ theorem commute_of_mem_Qa {g x : G} (hx : x ∈ S.Qa g) :
     x * (g * S.z * g⁻¹) = g * S.z * g⁻¹ * x :=
   (S.conjBy g).z_comm_QG hx
 
-theorem isPGroup_Qa (g : G) : IsPGroup 2 (S.Qa g) := (S.conjBy g).isPGroup_QG
-
 end AS35T
 
 variable [Finite G]

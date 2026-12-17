@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeE7
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -196,10 +197,6 @@ theorem card_fix_two_torusWord_le {τ : Tag} {p : ℕ} [Fact p.Prime] (ω₁ ω�
     exact ⟨h 0, h 1⟩
 
 local instance tableBExcThreeFactE8 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
-theorem cartan_symm_E8 : ∀ i j : Fin Tag.E8.rank, Tag.E8.cartan i j = Tag.E8.cartan j i := by
-  have h : ∀ i j : Fin 8, decide (Tag.cartanE 8 i j = Tag.cartanE 8 j i) = true := by decide
-  exact fun i j => of_decide_eq_true (h i j)
 
 @[expose] def nfWordE8 (a b c d : ℕ) : List (Fin Tag.E8.rank) :=
   (List.replicate a wordE8G0).flatten ++ (List.replicate b wordE8G1).flatten ++
@@ -570,5 +567,19 @@ end TableBExc.Three
 theorem ggE8ThreeToralRankInput_holds :
     GGE8ThreeToralRankInput :=
   fun _ _ _ _ h3 => TableBExc.Three.ggExcToralRankInput_E8_three h3
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem excToralRankInput_E8_of_dvd {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
+    (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K - 1) :
+    GGExcToralRankInput .E8 K p := by
+  by_cases hp3 : p = 3
+  · subst hp3
+    exact TableBExc.Three.ggExcToralRankInput_E8_three hpq
+  · exact ggExcToralRankInput_E8_of_ne_three hp hp2 hp3 hpq
 
 end CFSG.StandardType

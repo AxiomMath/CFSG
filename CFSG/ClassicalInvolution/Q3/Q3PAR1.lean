@@ -88,12 +88,6 @@ theorem chain_product_centralizes_F3 {K N K₂ : Subgroup X} {z w : X}
     _ = (F.ι 1 a * z) * w := by rw [hzB]
     _ = F.ι 1 a * (z * w) := mul_assoc _ _ _
 
-theorem nonempty_ringEquiv_zmod_three {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) :
-    Nonempty (F ≃+* F3) := by
-  have := Fintype.ofFinite F
-  exact ⟨FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, hF, ZMod.card])⟩
-
 theorem chain_product_centralizes3 {K N K₂ : Subgroup X} {z w : X}
     (hz : IsClassicalMember3 K z) (hw : IsClassicalMember3 K₂ w) (hKK₂ : Generic.Commutes K K₂)
     (h1 : ∃ W, LinearBlockStandardPair (GaloisField 3 1) W K N)
@@ -102,7 +96,7 @@ theorem chain_product_centralizes3 {K N K₂ : Subgroup X} {z w : X}
   have hcard : Nat.card (GaloisField 3 1) = 3 := by
     rw [GaloisField.card 3 1 one_ne_zero]
     norm_num
-  obtain ⟨e⟩ := nonempty_ringEquiv_zmod_three hcard
+  obtain ⟨e⟩ := Q3W.nonempty_ringEquiv_F3 hcard
   intro m hm
   rw [Subgroup.mem_centralizer_iff]
   intro g hg

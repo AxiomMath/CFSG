@@ -42,6 +42,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -203,27 +204,6 @@ section Core
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-theorem sq_eq_one_of_card_le_two {H : Subgroup Q} (hH : Nat.card H ≤ 2) {z : Q} (hz : z ∈ H) :
-    z ^ 2 = 1 := by
-  have h := pow_card_eq_one' (G := ↥H) (x := ⟨z, hz⟩)
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have hz' : (⟨z, hz⟩ : ↥H) ^ 2 = 1 := by
-    rcases (by omega : Nat.card H = 1 ∨ Nat.card H = 2) with h1 | h2
-    · rw [h1, pow_one] at h
-      rw [h, one_pow]
-    · rwa [h2] at h
-  exact congrArg Subtype.val hz'
-
-theorem eq_of_ne_one_of_card_le_two {H : Subgroup Q} (hH : Nat.card H ≤ 2) {a b : Q}
-    (ha : a ∈ H) (hb : b ∈ H) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  by_contra hab
-  have hinj : Function.Injective (![⟨1, H.one_mem⟩, ⟨a, ha⟩, ⟨b, hb⟩] : Fin 3 → ↥H) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [Subtype.ext_iff, eq_comm]
-  have := Nat.card_le_card_of_injective _ hinj
-  simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  omega
-
 omit [Finite Q] in
 theorem commutator_mul_right {x u u' : Q} (hu' : ⁅x, u'⁆ ∈ Subgroup.center Q) :
     ⁅x, u * u'⁆ = ⁅x, u⁆ * ⁅x, u'⁆ := by
@@ -326,7 +306,7 @@ theorem comm_of_z4c (hZ2 : Nat.card (Subgroup.center Q) ≤ 2) (e : ↥N ≃* Z4
   classical
   set O := N.comap (QuotientGroup.mk' (Subgroup.center Q)) with hO
   set Z := Subgroup.center Q with hZ
-  have hz2 : ∀ z ∈ Z, z ^ 2 = 1 := fun z hz => sq_eq_one_of_card_le_two hZ2 hz
+  have hz2 : ∀ z ∈ Z, z ^ 2 = 1 := fun z hz => s16h_H5E8_sq_eq_one_of_mem_of_card_le_two hZ2 hz
   have hzc : ∀ z ∈ Z, ∀ g : Q, g * z = z * g := fun z hz => Subgroup.mem_center_iff.1 hz
   have hcomm : ∀ x ∈ O, ∀ y ∈ O, ⁅x, y⁆ ∈ Z := by
     intro x hx y hy
@@ -453,7 +433,7 @@ theorem comm_of_z4c (hZ2 : Nat.card (Subgroup.center Q) ≤ 2) (e : ↥N ≃* Z4
     · exact ⟨u, hu, by rwa [hb'], by rwa [hb'], by rwa [hb'], by rwa [hb']⟩
     · refine ⟨u * (⟨y₀, hy₀⟩ : ↥O)⁻¹, ?_, ?_⟩
       · have hux : ⁅x₀, (u : Q)⁆ ≠ 1 := by rwa [Ne, commutatorElement_eq_one_iff_mul_comm]
-        have heq : ⁅x₀, (u : Q)⁆ = ⁅x₀, y₀⁆ := eq_of_ne_one_of_card_le_two hZ2
+        have heq : ⁅x₀, (u : Q)⁆ = ⁅x₀, y₀⁆ := eq_of_card_le_two hZ2
           (hcomm x₀ hx₀ u u.2) (hcomm x₀ hx₀ y₀ hy₀) hux hxy₀
         have hinv : ⁅x₀, y₀⁻¹⁆ = ⁅x₀, y₀⁆⁻¹ := by
           have h1 := commutator_mul_right (x := x₀) (u := y₀) (hcomm x₀ hx₀ _ (O.inv_mem hy₀))
@@ -492,7 +472,7 @@ theorem comm_of_z4c (hZ2 : Nat.card (Subgroup.center Q) ≤ 2) (e : ↥N ≃* Z4
           _ = y * (x₀ * y) := by rw [mul_assoc]
       · simp only [Subgroup.coe_mul]
         have hyz' : ⁅(y : Q), y₀⁆ ≠ 1 := by rwa [Ne, commutatorElement_eq_one_iff_mul_comm]
-        have heq : ⁅x₀, y₀⁆ = ⁅(y : Q), y₀⁆ := eq_of_ne_one_of_card_le_two hZ2
+        have heq : ⁅x₀, y₀⁆ = ⁅(y : Q), y₀⁆ := eq_of_card_le_two hZ2
           (hcomm x₀ hx₀ y₀ hy₀) (hcomm y y.2 y₀ hy₀) hxy₀ hyz'
         have h1 : ⁅x₀ * (y : Q), y₀⁆ = 1 := by
           rw [commutator_mul_left (hcomm y y.2 y₀ hy₀), heq, ← sq, hz2 _ (hcomm y y.2 y₀ hy₀)]
@@ -564,7 +544,7 @@ theorem inf_center_eq_bot_of_z4c (hZ2 : Nat.card (Subgroup.center Q) ≤ 2) (e :
   classical
   set O := N.comap (QuotientGroup.mk' (Subgroup.center Q)) with hO
   set Z := Subgroup.center Q with hZ
-  have hz2 : ∀ z ∈ Z, z ^ 2 = 1 := fun z hz => sq_eq_one_of_card_le_two hZ2 hz
+  have hz2 : ∀ z ∈ Z, z ^ 2 = 1 := fun z hz => s16h_H5E8_sq_eq_one_of_mem_of_card_le_two hZ2 hz
   have hzc : ∀ z ∈ Z, ∀ g : Q, g * z = z * g := fun z hz => Subgroup.mem_center_iff.1 hz
   have hab := comm_of_z4c hZ2 e (hM₀ ht) ht7 htN
   have hZO : Z ≤ O := fun z hz => by

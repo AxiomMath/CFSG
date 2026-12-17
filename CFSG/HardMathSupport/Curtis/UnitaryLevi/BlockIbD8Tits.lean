@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwoSpin
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviBorel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -218,7 +219,7 @@ theorem three_mem_perfectJoin_of_model_d8 {X : Type} [Group X] [Finite X]
     obtain ⟨ρ, -, hU, hL⟩ := SpinPlus.rankOne (K := F) hn3 i
     have hpar := SpinPlus.isParametrization (K := F) hn3
     rw [rankOne_eq_range_of_sl2 hpar hU hL]
-    exact (Subgroup.card_range_dvd ρ).trans (by rw [card_sl2, hF2]; norm_num)
+    exact (Subgroup.card_range_dvd ρ).trans (by rw [card_specialLinearGroup_two, hF2]; norm_num)
   · intro i j hij hA
     exact commutes_rankOne_of_cartan_eq_zero hB.extras hij hA
   · intro i j hij hA

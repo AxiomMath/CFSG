@@ -99,7 +99,7 @@ theorem rootSubgroup_commute
     x * y = y * x := by
   obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hx
   obtain ⟨d, rfl⟩ := mem_rootSubgroup.1 hy
-  exact (commute_pinnedX_of_not_isRoot hα hβ hne hne' h c d).eq
+  exact (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hα hβ hne hne' h c d).eq
 
 theorem isPGroup_rootSubgroup_sup
     (h2 : (2 : E) = 0) {β : Fin TwistTag.E6.tag.rank → ℤ}

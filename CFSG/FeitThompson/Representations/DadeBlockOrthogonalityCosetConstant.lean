@@ -124,7 +124,7 @@ theorem cfInner_resClassFun_sub_eq_zero (hD : IsDadeData L A R)
     (U := U) (U₁ := U₁) hη).map_sub_mem_span_signedRootBlock hθ hχ hψ
   have h0 : cfInner Ψ (indClassFun L (χ - ψ)) = 0 := by
     rw [← hind]
-    refine cfInner_eq_zero_of_mem_span_of_mem_span (A := {Ψ}) ?_
+    refine CoherentJoin.cfInner_eq_zero_of_mem_span_of_mem_span (A := {Ψ}) ?_
       (Submodule.mem_span_singleton_self _) hspan
     intro u hu v hv
     rw [Set.mem_singleton_iff] at hu

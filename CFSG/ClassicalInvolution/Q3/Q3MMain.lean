@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3PBal
 public import CFSG.ClassicalInvolution.Q3.Q3MApp
 public import CFSG.ClassicalInvolution.Q3.Q3MEnd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -21,8 +23,8 @@ theorem three_decomp {X : Type} [Group X] {T D N : Subgroup X} {z : X}
       ∃ u ∈ (Subgroup.centralizer ({z} : Set X) ⊓ N) ⊓ T,
         ∃ v ∈ (Subgroup.centralizer ({z} : Set X) ⊓ N) ⊓ D, c = u * v := by
   intro c hc ⟨k, hk⟩
-  obtain ⟨t, ht, d, hd, hcd⟩ := exists_mul_of_mem_sup hcomm (hNTD hc.2)
-  obtain ⟨t₀, ht₀, d₀, hd₀, hzd⟩ := exists_mul_of_mem_sup hcomm (hNTD hzN)
+  obtain ⟨t, ht, d, hd, hcd⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hNTD hc.2)
+  obtain ⟨t₀, ht₀, d₀, hd₀, hzd⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hNTD hzN)
   have hzc : z * c = c * z := Subgroup.mem_centralizer_iff.mp hc.1 z (Set.mem_singleton z)
   have hc' : t * d * (t₀ * d₀) = t₀ * d₀ * (t * d) := by
     rw [hcd, hzd] at hzc
@@ -69,11 +71,11 @@ theorem solvableMemberSplit_proved : SolvableMemberSplit := by
         _ = n * (d * (n⁻¹ * t * n)) * n⁻¹ := by rw [h1]
         _ = n * d * n⁻¹ * t := by group
     exact ⟨hc, N.mul_mem (N.mul_mem hn hd.2) (N.inv_mem hn)⟩
-  have hNsub : IsSubnormal N ⊤ := isSubnormal_of_normal_subgroupOf le_top inferInstance
+  have hNsub : IsSubnormal N ⊤ := Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hZ2 : ∀ x ∈ T ⊓ D, ∃ j : ℕ, x ^ (2 ^ j) = 1 :=
     central_two_group hO hNsub hTN hcommTD hNTD
   have hzN : z ∈ N := hL hzL
-  have hLCz : L ≤ Subgroup.centralizer ({z} : Set X) := isSubnormal_le hz.subnormal
+  have hLCz : L ≤ Subgroup.centralizer ({z} : Set X) := IsSubnormal.le hz.subnormal
   have hzD : z ∉ D := by
     intro hzD
     apply hTz
@@ -102,7 +104,7 @@ theorem solvableMemberSplit_proved : SolvableMemberSplit := by
     kz_lemma φ hφs hφodd hzL2 hzL1 hzLc (M := D.subgroupOf L)
       (fun h => hzD (Subgroup.mem_subgroupOf.mp h)) x hx
   have hLCg : IsSubnormal L (Subgroup.centralizer ({z} : Set X) ⊓ N) := by
-    have := isSubnormal_inf hz.subnormal N
+    have := IsSubnormal.inf hz.subnormal N
     rwa [inf_eq_left.mpr hL] at this
   have hclaim : ∃ x : L, (x : X) ∈ T ∧ φ x ^ 2 ≠ 1 := by
     by_contra hno

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.F134Orders
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,13 +15,6 @@ open CFSG.Walter.J1 CFSG.Walter.J1Props
 section Janko
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_commute (g a b : G) (hab : a * b = b * a) :
-    g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹) := by
-  calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-    _ = g * (b * a) * g⁻¹ := by rw [hab]
-    _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
 
 theorem janko_not_commute_t (h : JankoHyp₀ G) {y s : G} (hy : orderOf y = 3) (hs : s * s = 1)
     (hs1 : s ≠ 1) (hst : s ≠ h.t) (hsc : s * h.t = h.t * s) (hyt : y * h.t = h.t * y)
@@ -74,10 +70,10 @@ theorem janko_not_commute_four (h : JankoHyp₀ G) {y s₁ s₂ : G} (hy : order
       _ = g⁻¹ * (g * s₂ * g⁻¹) * g := by rw [hg, he]
       _ = s₂ := by group
   · rw [← hg]
-    exact conj_commute g s₂ s₁ hc.symm
+    exact dec_conj_commute g s₂ s₁ hc.symm
   · rw [← hg]
-    exact conj_commute g y s₁ hy1
-  · exact conj_commute g y s₂ hy2
+    exact dec_conj_commute g y s₁ hy1
+  · exact dec_conj_commute g y s₂ hy2
 
 theorem janko_mul_self_of_sylow (h : JankoHyp₀ G) (S : Sylow 2 G) {x : G}
     (hx : x ∈ (S : Subgroup G)) : x * x = 1 := by
@@ -218,7 +214,7 @@ theorem janko_mem_normalizer (h : JankoHyp₀ G) (hG : Nat.card G = 175560) {U B
     have : orderOf s₁ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hsq s₁ hs₁V)
     rw [← hc] at this
     norm_num at this
-  obtain ⟨s₂, hs₂V, hs₂⟩ := IsConcreteLE.exists_of_lt hz
+  obtain ⟨s₂, hs₂V, hs₂⟩ := exists_mem_notMem_of_lt hz
   have hs₂1 : s₂ ≠ 1 := fun he => hs₂ (he ▸ Subgroup.one_mem _)
   have hs₁₂ : s₁ ≠ s₂ := fun he => hs₂ (he ▸ Subgroup.mem_zpowers _)
   have hyc := Subgroup.mem_centralizer_iff.mp (hcent hyB)
@@ -226,37 +222,6 @@ theorem janko_mem_normalizer (h : JankoHyp₀ G) (hG : Nat.card G = 175560) {U B
     (hab U hU hUi s₁ hs₁V.1 s₂ hs₂V.1) (hyc s₁ hs₁V).symm (hyc s₂ hs₂V).symm
 
 end Janko
-
-theorem card_walterJ1' : Nat.card CFSG.Open.walterJ1 = 175560 := by
-  rw [CFSG.Walter.J1Props.J1_card]
-  norm_num
-
-theorem mem_map_subgroupOf_iff' {A G : Type*} [Group A] [Group G] {L K : Subgroup A}
-    (ψ : ↥L ≃* G) (m : ↥L) : ψ m ∈ (K.subgroupOf L).map ψ.toMonoidHom ↔ (m : A) ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_subgroupOf]
-
-theorem conj_pow_odd_inv {A : Type*} [Group A] {x y : A} (hxy : x * y * x⁻¹ = y⁻¹) (k : ℕ) :
-    x ^ (2 * k + 1) * y * (x ^ (2 * k + 1))⁻¹ = y⁻¹ := by
-  have h2 : x ^ 2 * y * (x ^ 2)⁻¹ = y := by
-    have hinv : x * y⁻¹ * x⁻¹ = y := by
-      rw [show x * y⁻¹ * x⁻¹ = (x * y * x⁻¹)⁻¹ by group, hxy, inv_inv]
-    calc x ^ 2 * y * (x ^ 2)⁻¹ = x * (x * y * x⁻¹) * x⁻¹ := by rw [sq]; group
-      _ = y := by rw [hxy, hinv]
-  have hk : ∀ k : ℕ, x ^ (2 * k) * y * (x ^ (2 * k))⁻¹ = y := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      calc x ^ (2 * (k + 1)) * y * (x ^ (2 * (k + 1)))⁻¹ =
-            x ^ 2 * (x ^ (2 * k) * y * (x ^ (2 * k))⁻¹) * (x ^ 2)⁻¹ := by
-              rw [show 2 * (k + 1) = 2 + 2 * k by ring, pow_add]
-              group
-        _ = y := by rw [ih, h2]
-  calc x ^ (2 * k + 1) * y * (x ^ (2 * k + 1))⁻¹ =
-        x * (x ^ (2 * k) * y * (x ^ (2 * k))⁻¹) * x⁻¹ := by
-          rw [pow_succ']
-          group
-    _ = y⁻¹ := by rw [hk k, hxy]
 
 theorem j1_local
     (A : Type) [Group A] [Finite A] (L B U : Subgroup A) (y g : A)
@@ -284,15 +249,15 @@ theorem j1_local
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBL).toEquiv] at hqB
     have hyw : orderOf (ε ⟨y, hyL⟩) = 3 := by
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hy]
-    have hN := janko_mem_normalizer jankoHyp₀ card_walterJ1' hUw hUwi
+    have hN := janko_mem_normalizer jankoHyp₀ CFSG.Walter.J1Props.card_walterJ1 hUw hUwi
       (Subgroup.map_mono (Subgroup.subgroupOf_mono L hUB)) hBw
-      ((mem_map_subgroupOf_iff' ε ⟨y, hyL⟩).2 hyB) hyw
+      ((mem_map_subgroupOf_iff ε ⟨y, hyL⟩).2 hyB) hyw
     intro u hu
     have huw : ε ⟨u, hU.1 hu⟩ ∈ (U.subgroupOf L).map ε.toMonoidHom :=
-      (mem_map_subgroupOf_iff' ε _).2 hu
+      (mem_map_subgroupOf_iff ε _).2 hu
     have h1 := (Subgroup.mem_normalizer_iff.mp hN _).1 huw
     rw [← map_inv, ← map_mul, ← map_mul] at h1
-    exact (mem_map_subgroupOf_iff' ε _).1 h1
+    exact (mem_map_subgroupOf_iff ε _).1 h1
   let φ : MulAut ↥L := L.normalizerMonoidHom ⟨g, hgL⟩
   obtain ⟨s, hs⟩ := J3_aut (MulAut.congr ε φ)
   set X : A := ((ε.symm s : ↥L) : A) with hXdef
@@ -366,7 +331,7 @@ theorem j1_local
     obtain ⟨a, m, hm, ham⟩ := Nat.exists_eq_two_pow_mul_odd hX0
     obtain ⟨j, rfl⟩ := hm
     set z := X ^ (2 * j + 1)
-    have hz : z * y * z⁻¹ = y⁻¹ := conj_pow_odd_inv h1 j
+    have hz : z * y * z⁻¹ = y⁻¹ := pow_odd_inv h1 j
     have hz2 : IsPGroup 2 (Subgroup.zpowers z) := by
       refine IsPGroup.of_card (n := a) ?_
       rw [Nat.card_zpowers, orderOf_pow' X (by omega), ham,
@@ -377,7 +342,7 @@ theorem j1_local
       Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ hXU _)
     have hsup2 : IsPGroup 2 (Subgroup.zpowers z ⊔ U : Subgroup A) :=
       hz2.to_sup_of_normal_right' hU.2.1 hzN
-    have hle := CFSG.Quasithin.P134.le_of_isSylowTwoOf hU le_sup_right (sup_le hzL hU.1) hsup2
+    have hle := H13.NQCore.le_of_sylowTwo hU le_sup_right (sup_le hzL hU.1) hsup2
     have hzU : z ∈ U := hle (Subgroup.mem_sup_left (Subgroup.mem_zpowers z))
     have hyU' : y ∈ U := by
       have hmem : z * (y * z⁻¹ * y⁻¹) ∈ U := U.mul_mem hzU (hyU _ (U.inv_mem hzU))

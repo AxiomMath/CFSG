@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Background.B19Basic
 public import CFSG.Quasithin.Background.B1NaturalL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -42,7 +48,7 @@ theorem exists_tvBlock [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Φ : Subgroup (Mu
   set H := Φ ⊔ Subgroup.zpowers t with hHdef
   have htH : t ∈ H := (le_sup_right : Subgroup.zpowers t ≤ H) (Subgroup.mem_zpowers t)
   have hΦH : Φ ≤ H := le_sup_left
-  have hmem : ∀ h ∈ H, h ∈ Φ ∨ h * t ∈ Φ := fun h hh => mem_or_mul_mem_of_mem_sup hsq htΦ hh
+  have hmem : ∀ h ∈ H, h ∈ Φ ∨ h * t ∈ Φ := fun h hh => g119_mem_or_mul_mem_of_sup_zpowers hsq htΦ hh
   have hHΦ : ∀ h ∈ H, ∀ f ∈ Φ, h * f * h⁻¹ ∈ Φ := by
     intro h hh f hf
     rcases hmem h hh with h1 | h1
@@ -58,7 +64,7 @@ theorem exists_tvBlock [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Φ : Subgroup (Mu
       Q = ⊥ := by
     intro Q hQH hQn hQp
     have hQΦ : ∀ y ∈ Q, y ∈ Φ → y = 1 := fun y hyQ hyΦ =>
-      eq_one_of_isPGroup_of_odd hQp hΦodd hyQ hyΦ
+      eq_one_of_mem_of_isPGroup_of_odd hQp hΦodd hyQ hyΦ
     have hQconj : ∀ h ∈ H, ∀ q ∈ Q, h * q * h⁻¹ ∈ Q := by
       intro h hh q hq
       have := hQn.conj_mem ⟨q, hQH hq⟩ hq ⟨h, hh⟩
@@ -93,7 +99,7 @@ theorem exists_tvBlock [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Φ : Subgroup (Mu
     have hf2 : (q * t) * (q * t) = 1 := by
       calc (q * t) * (q * t) = (q * t * q) * t := by group
         _ = 1 := by rw [hqtq, hsq]
-    have hqt1 : q * t = 1 := eq_one_of_sq_of_odd hΦodd hqt hf2
+    have hqt1 : q * t = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hΦodd hqt hf2
     have htq : t = q⁻¹ := eq_inv_of_mul_eq_one_right hqt1
     obtain ⟨f, hf, hft⟩ := hnt
     apply hft
@@ -139,13 +145,13 @@ theorem exists_tvBlock [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Φ : Subgroup (Mu
         _ = t * (t * (f * t * f⁻¹)) * (f * t * f⁻¹) := by rw [hts]
         _ = (t * t) * ((f * t * f⁻¹) * (f * t * f⁻¹)) := by group
         _ = 1 := by rw [hsq, hs2, one_mul]
-    have hu1 : t * (f * t * f⁻¹) = 1 := eq_one_of_sq_of_odd hΦodd huΦ hu2
+    have hu1 : t * (f * t * f⁻¹) = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hΦodd huΦ hu2
     apply hneq
     rw [eq_inv_of_mul_eq_one_right hu1, htinv]
   have hF : ⁅Φ, Subgroup.zpowers t⁆ ≤ H₁ ⊓ Φ := by
     rw [Subgroup.commutator_le]
     intro f hf a ha
-    rcases eq_one_or_eq_of_mem_zpowers hsq ha with h | h
+    rcases mem_zpowers_involution hsq ha with h | h
     · rw [h, commutatorElement_one_right]
       exact (H₁ ⊓ Φ).one_mem
     · rw [h, commutatorElement_def]
@@ -214,7 +220,7 @@ theorem exists_tvBlock [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Φ : Subgroup (Mu
         group
       rw [e]
       exact H₁.mul_mem (hconjH₁ _ (Φ.mul_mem hg hf₀)) (H₁.inv_mem (hconjH₁ g hg))
-    rcases eq_of_mem_zpowers_three hx3 hgx with h | h | h
+    rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers hx3 hgx with h | h | h
     · exfalso
       apply hx1
       have := congrArg (fun z => g⁻¹ * z * g) h
@@ -269,7 +275,7 @@ theorem exists_tvBlock [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Φ : Subgroup (Mu
     exact orderOf_eq_prime (by rw [pow_two]; exact hsq) ht1
   have hGeq : Subgroup.zpowers x ⊔ Subgroup.zpowers t = H₁ := by
     have h3 : 3 ∣ Nat.card ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers t) :=
-      (card_zpowers_eq_three hx3 hx1) ▸ Subgroup.card_dvd_of_le le_sup_left
+      (card_zpowers_of_cube_one hx3 hx1) ▸ Subgroup.card_dvd_of_le le_sup_left
     have h2 : 2 ∣ Nat.card ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers t) :=
       hcardt ▸ Subgroup.card_dvd_of_le le_sup_right
     have h6 : 6 ∣ Nat.card ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers t) :=
@@ -298,3 +304,39 @@ theorem exists_tvBlock [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Φ : Subgroup (Mu
     exact ⟨e⟩
 
 end CFSG.Quasithin.B19
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem kgLangS1EExcE6EvenAux_center {K R : Type} [Group K] [Finite K] [Group R]
+    (θ : K ⧸ Subgroup.center K ≃* R)
+    (hdvd : ∀ ψ : K →* R, Function.Surjective ψ → ψ.ker ≤ Subgroup.center K →
+      Nat.card ψ.ker ∣ 3) (A : Subgroup (MulAut K)) (hA : IsElemAbelian 3 A) :
+    (∀ z ∈ Subgroup.center K, z ^ 3 = 1) ∧ (∀ α ∈ A, ∀ z ∈ Subgroup.center K, α z = z) := by
+  let ψ : K →* R := θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K))
+  have hψs : Function.Surjective ψ := θ.surjective.comp (QuotientGroup.mk'_surjective _)
+  have hψker : ψ.ker = Subgroup.center K := by
+    ext x
+    rw [MonoidHom.mem_ker]
+    constructor
+    · intro hx
+      have hx' : (QuotientGroup.mk x : K ⧸ Subgroup.center K) = 1 := by
+        apply θ.injective
+        rw [map_one]
+        exact hx
+      exact (QuotientGroup.eq_one_iff x).mp hx'
+    · intro hx
+      show θ (QuotientGroup.mk x) = 1
+      rw [(QuotientGroup.eq_one_iff x).mpr hx, map_one]
+  have hZ : Nat.card (Subgroup.center K) ∣ 3 := by
+    have h := hdvd ψ hψs (le_of_eq hψker)
+    rwa [hψker] at h
+  refine ⟨fun z hz => ?_, fun α hα z hz => kgLangS1EExcE6EvenAux_fix_center hZ α (hA.2 α hα) z hz⟩
+  have h1 : orderOf (⟨z, hz⟩ : Subgroup.center K) ∣ 3 := (orderOf_dvd_natCard _).trans hZ
+  have h2 : (⟨z, hz⟩ : Subgroup.center K) ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.mp h1
+  simpa using congrArg Subtype.val h2
+
+end CFSG.StandardType

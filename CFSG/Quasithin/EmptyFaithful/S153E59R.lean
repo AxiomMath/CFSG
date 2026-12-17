@@ -50,7 +50,7 @@ theorem relIndex_centralizer_T :
   obtain ⟨L₁, L₂, tb, s₁, s₂, τ, a₁, a₂, hS, hF, -, -⟩ := S153E.exists_bar_model cx
   have hT8 : Nat.card ↥(autI cx.c.hyp.elemAbelian T) = 8 :=
     hS.card_T cx.c.hyp.isSylowTwoOf_autI
-  rw [← card_autOn_eq_relIndex (S153E.T_le_N cx)]
+  rw [← AutOn.card_autOn_eq_relIndex (S153E.T_le_N cx)]
   exact hT8
 
 include cx in

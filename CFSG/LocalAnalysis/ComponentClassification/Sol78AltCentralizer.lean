@@ -37,26 +37,13 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
 namespace CFSG.ComponentClassification.Sol78
 
 open Equiv Equiv.Perm Subgroup
-
-theorem card_le_factorial_index {H : Type*} [Group H] [Finite H] [IsSimpleGroup H]
-    {K : Subgroup H} (hK : K ≠ ⊤) : Nat.card H ≤ K.index.factorial := by
-  have hcore : K.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal K.normalCore with h | h
-    · exact h
-    · exfalso
-      have h1 := K.normalCore_le
-      rw [h] at h1
-      exact hK (top_le_iff.mp h1)
-  have hinj : Function.Injective (MulAction.toPermHom H (H ⧸ K)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hcore]
-  calc Nat.card H ≤ Nat.card (Perm (H ⧸ K)) := Nat.card_le_card_of_injective _ hinj
-    _ = K.index.factorial := by rw [Nat.card_perm]; rfl
 
 theorem le_index_of_mulEquiv_alternating {H : Type*} [Group H] [Finite H] {m : ℕ} (hm : 5 ≤ m)
     (e : H ≃* alternatingGroup (Fin m)) {K : Subgroup H} (hK : K ≠ ⊤) : m ≤ K.index := by

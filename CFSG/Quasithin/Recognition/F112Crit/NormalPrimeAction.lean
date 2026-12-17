@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -9,18 +10,6 @@ namespace CFSG.Quasithin.F112Crit
 namespace NormalPrimeAction
 
 variable {Γ : Type*} [Group Γ] {p : ℕ} {s c : Γ} {k : ℤ}
-
-theorem conj_zpow_eq (hs : s * c * s⁻¹ = c ^ k) (j : ℤ) : s * c ^ j * s⁻¹ = c ^ (k * j) := by
-  rw [← conj_zpow, hs, ← zpow_mul]
-
-theorem pow_conj (hs : s * c * s⁻¹ = c ^ k) (n : ℕ) :
-    s ^ n * c * (s ^ n)⁻¹ = c ^ (k ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have e : s ^ (n + 1) * c * (s ^ (n + 1))⁻¹ = s * (s ^ n * c * (s ^ n)⁻¹) * s⁻¹ := by
-      rw [pow_succ']; group
-    rw [e, ih, conj_zpow_eq hs, pow_succ']
 
 theorem zpow_eq_self_of_dvd (hc : orderOf c = p) (h : (p : ℤ) ∣ k - 1) : c ^ k = c := by
   have h1 : c ^ (k - 1) = 1 := orderOf_dvd_iff_zpow_eq_one.mp (by rw [hc]; exact h)

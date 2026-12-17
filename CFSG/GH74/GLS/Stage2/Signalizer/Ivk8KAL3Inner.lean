@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL3Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL3Aut
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3GraphThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -140,26 +144,6 @@ theorem kaL3_fix_block [Finite F] (h2 : (2 : F) ≠ 0)
         mul_div_cancel₀ _ hd]
   rw [hA, map_mul, conjAut_scalar, one_mul, map_one, mul_one]
 
-theorem kaL3_isCyclic_of_le {K : Type} [Group K] {A B : Subgroup K} [IsCyclic ↥B] (h : A ≤ B) :
-    IsCyclic ↥A := by
-  have : IsCyclic ↥(A.subgroupOf B) := inferInstance
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe h).toMonoidHom
-    fun a => ⟨(Subgroup.subgroupOfEquivOfLe h).symm a,
-      (Subgroup.subgroupOfEquivOfLe h).apply_symm_apply a⟩
-
-theorem kaL3_two_ne_zero [Finite F] (h : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  intro h2
-  have : Fintype F := Fintype.ofFinite F
-  have hc : ((2 : ℕ) : F) = 0 := by exact_mod_cast h2
-  have hdvd : ringChar F ∣ 2 := (ringChar.spec F 2).mp hc
-  have hp : ringChar F = 2 := by
-    have hpr : (ringChar F).Prime := CharP.prime_ringChar F
-    exact (Nat.prime_dvd_prime_iff_eq hpr Nat.prime_two).mp hdvd
-  have h0 : Fintype.card F % 2 = 0 := FiniteField.even_card_iff_char_two.mp hp
-  rw [← Nat.card_eq_fintype_card] at h0
-  have h1 := Nat.odd_iff.mp h
-  omega
-
 theorem ka_fixSub_conj_eq_centralizer {Y : Type} [Group Y] (u : Y) :
     fixSub (MulAut.conj u) = centralizer ({u} : Set Y) := by
   ext x
@@ -192,7 +176,7 @@ variable {F : Type} [Field F] [Finite F]
 
 theorem kaL3_inner_five (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F) :
     KAAll (MulAut.conj (tInv : projectiveSL 3 F)) := by
-  have h2 : (2 : F) ≠ 0 := kaL3_two_ne_zero hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have h4 : 4 ≤ Nat.card F := by omega
   have hq : CFSG.IsQuasisimple SL(2, F) := isQuasisimple_sl2c h4
   have hbq : CFSG.IsQuasisimple ↥(blockSub : Subgroup (projectiveSL 3 F)) :=
@@ -201,7 +185,7 @@ theorem kaL3_inner_five (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F) :
   have : Group.IsPerfect SL(2, F) := hq.1
   have hperfΩ : Group.IsPerfect ↥((bSL : SL(2, F) →* SL(3, F)).range) :=
     Group.IsPerfect.range bSL
-  refine ka_all_of_torus_fix (ka_conj_injective_of_center_bot center_projectiveSL_three_eq_bot)
+  refine ka_all_of_torus_fix (conj_inj_of_center_bot center_projectiveSL_three_eq_bot)
     (fixSub (MulAut.conj (tInv : projectiveSL 3 F))) (blockSub : Subgroup (projectiveSL 3 F))
     le_rfl (fun c hc _ => hc) (by rw [hfixSub]; exact blockSub_le_centralizer)
     (fun x hx => kaL3_mem_normalizer_blockSub h2 (by rwa [hfixSub] at hx))
@@ -232,18 +216,6 @@ end Block
 section InnerThree
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem kaL3_eq_one_or_neg_of_card_three (hK : Nat.card F = 3) {x : F} (hx : x ≠ 0) :
-    x = 1 ∨ x = -1 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h1 : x ^ Fintype.card F = x := FiniteField.pow_card x
-  rw [← Nat.card_eq_fintype_card, hK] at h1
-  have h2 : x * (x * x - 1) = 0 := by linear_combination h1
-  have h3 : x * x = 1 := by
-    rcases mul_eq_zero.mp h2 with h | h
-    · exact absurd h hx
-    · linear_combination h
-  exact mul_self_eq_one_iff.mp h3
 
 theorem kaL3_blockSub_gen_odd (hK : Nat.card F = 3) :
     Subgroup.closure {x : projectiveSL 3 F | x ∈ (blockSub : Subgroup (projectiveSL 3 F)) ∧
@@ -304,7 +276,7 @@ theorem kaL3_blockSub_O_p (hK : Nat.card F = 3) {p : ℕ} (hp : p.Prime) (hp2 : 
         have hd : orderOf (⟨x, hx⟩ : ↥M) ∣ p ^ m := orderOf_dvd_of_pow_eq_one hm
         rw [Subgroup.orderOf_mk] at hd
         exact Odd.of_dvd_nat ((hp.odd_of_ne_two hp2).pow) hd
-      have h2 : (2 : F) ≠ 0 := kaL3_two_ne_zero (by rw [hK]; decide)
+      have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' (by rw [hK]; decide)
       have hx2 : orderOf x = 2 := by
         have h' : x = tInv := h
         rw [h']
@@ -321,9 +293,9 @@ theorem kaL3_blockSub_O_p (hK : Nat.card F = 3) {p : ℕ} (hp : p.Prime) (hp2 : 
 
 theorem kaL3_centralizer_blockSub_three (hK : Nat.card F = 3) {y : projectiveSL 3 F}
     (hy : ∀ s ∈ (blockSub : Subgroup (projectiveSL 3 F)), y * s = s * y) : y = 1 ∨ y = tInv := by
-  have h2 : (2 : F) ≠ 0 := kaL3_two_ne_zero (by rw [hK]; decide)
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' (by rw [hK]; decide)
   obtain ⟨g, rfl⟩ := proj_surjective 3 F y
-  have hZ : scalars 3 F = ⊥ := fl3g_scalars_eq_bot_of_card_three hK
+  have hZ : scalars 3 F = ⊥ := Quasithin.F420.scalars_three_eq_bot hK
   have hcomm : ∀ B : SL(2, F), (g : Matrix (Fin 3) (Fin 3) F) *
       ((bSL B : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) =
       ((bSL B : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) * g := by
@@ -343,12 +315,12 @@ theorem kaL3_centralizer_blockSub_three (hK : Nat.card F = 3) {y : projectiveSL 
     rw [h] at hdet
     simp at hdet
   have hgs : (g : Matrix (Fin 3) (Fin 3) F) 2 2 = 1 := by
-    rcases kaL3_eq_one_or_neg_of_card_three hK hs with h | h
+    rcases eq_one_or_eq_neg_one_of_card_three hK hs with h | h
     · rw [h] at hdet
       linear_combination hdet
     · rw [h] at hdet
       linear_combination hdet
-  rcases kaL3_eq_one_or_neg_of_card_three hK hs with h | h
+  rcases eq_one_or_eq_neg_one_of_card_three hK hs with h | h
   · left
     have : g = 1 := by
       apply Subtype.ext
@@ -365,10 +337,10 @@ theorem kaL3_centralizer_blockSub_three (hK : Nat.card F = 3) {y : projectiveSL 
 
 theorem kaL3_inner_three (hK : Nat.card F = 3) :
     KAAll (MulAut.conj (tInv : projectiveSL 3 F)) := by
-  have h2 : (2 : F) ≠ 0 := kaL3_two_ne_zero (by rw [hK]; decide)
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' (by rw [hK]; decide)
   have hfixSub := ka_fixSub_conj_eq_centralizer (tInv : projectiveSL 3 F)
-  have hZ : scalars 3 F = ⊥ := fl3g_scalars_eq_bot_of_card_three hK
-  refine ka_all_of_X0_bot (ka_conj_injective_of_center_bot center_projectiveSL_three_eq_bot)
+  have hZ : scalars 3 F = ⊥ := Quasithin.F420.scalars_three_eq_bot hK
+  refine ka_all_of_X0_bot (conj_inj_of_center_bot center_projectiveSL_three_eq_bot)
     (blockSub : Subgroup (projectiveSL 3 F)) ?_ (kaL3_blockSub_gen_odd hK) ?_ ?_
   · rw [hfixSub]
     exact blockSub_le_centralizer
@@ -393,7 +365,7 @@ theorem kaL3_inner_three (hK : Nat.card F = 3) :
         _ = s * x := by rw [h4, one_mul]
     rw [eq_bot_iff]
     intro x hx
-    have hxodd : Odd (orderOf x) := ka_odd_of_mem_pGroup hp hp2 hXp hx
+    have hxodd : Odd (orderOf x) := odd_orderOf_of_isPGroup hp hp2 hXp hx
     rcases kaL3_centralizer_blockSub_three hK (fun s hs => hc x hx s hs) with h | h
     · rw [Subgroup.mem_bot]
       exact h
@@ -412,7 +384,7 @@ theorem kaL3_inner_three (hK : Nat.card F = 3) :
     obtain ⟨c, hc⟩ := kaL3_fix_block h2 (fun A σ h => semiSL_fix_of_center_bot A σ hZ h) hodd' hβ
       (fun r hr => hfix r hr)
     have hc2 : c ^ 2 = 1 := by
-      have := kaL3_eq_one_or_neg_of_card_three hK c.ne_zero
+      have := eq_one_or_eq_neg_one_of_card_three hK c.ne_zero
       apply Units.ext
       rcases this with h | h <;> simp [h]
     have he2 : e ^ 2 = 1 := by

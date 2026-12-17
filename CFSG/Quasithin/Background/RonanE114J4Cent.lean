@@ -35,6 +35,7 @@ public import CFSG.Quasithin.H13.QRCBenderPairModel
 public import CFSG.Quasithin.SteinbergCCPrimeWitness
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BC
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BD
+import CFSG.Shared.Sporadic.J4_3
 
 public section
 
@@ -62,7 +63,7 @@ theorem nParam_mulAut_M22_le_two :
 theorem nParam_centralizer_z0_le_two :
     E1.nParam (Subgroup.centralizer ({eta uJ 11 1131} : Set J)) ≤ 2 := by
   have hM := j4Facts.mat
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J j4Facts]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ j4Facts]; norm_num)
   have hz : eta uJ 11 1131 ∈ Eg uJ 11 := eta_mem_Eg 11 le_rfl 1131
   have hz1 : eta uJ 11 1131 ≠ 1 := by
     intro h

@@ -85,7 +85,7 @@ theorem smithE8E33_of_clauses {S : Setting G} (hw : S.width = 28)
     have h := isometry8 hφ.1 (φ.symm u) (φ.symm v)
     rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply] at h
     rw [h]
-    simp only [QuadraticMap.polar, comp_apply, LinearEquiv.coe_coe, map_add]
+    simp only [QuadraticMap.polar, comp_apply, LinearEquiv.coe_toLinearMap, map_add]
   exact smithE8E33_of_model (twoRankMbar8_of_equiv ψ) hw hφ.1 hφ.2.2.1 hiso g hxM hxQ
 
 theorem smithE8E33_of (I : Inputs10) (hAS : AschbacherSmithWideInput) : SmithE8E33 := by

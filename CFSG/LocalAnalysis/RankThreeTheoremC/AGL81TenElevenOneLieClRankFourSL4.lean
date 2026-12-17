@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLieClRankFourSL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -189,7 +190,7 @@ theorem kFactOuterThreeRankFourRestSL_of_sl4 (h : KFactOuterThreeRankFourRestSL4
       (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 K)
   obtain ⟨α, hαH, hαk, hαn⟩ := hα
   exact LieClAut.exists_rankFour_psl (m := 4) (by norm_num) hpow (e'.trans b.symm) hc hinn hαH
-    hαk hαn (TorusE27.slE4 hω) (TorusE27.projSlE4_injective hω hω1) SpE27.pow_three_eq_one
+    hαk hαn (TorusE27.slE4 hω) (TorusE27.projSlE4_injective hω hω1) pow_three_multiplicative_fin_three
     SpE27.card_e27 (fun τ hτ a => TorusE27.map_slE4 hω hω1 τ hτ a)
 
 theorem kFactTenElevenOneLieAutRes_of_rankFourSL4

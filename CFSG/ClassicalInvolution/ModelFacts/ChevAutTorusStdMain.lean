@@ -38,7 +38,7 @@ theorem mem_roots_of_chain (hA : TauCeti.IsFiniteType A) (L : List (Fin r)) :
     have h3 : reflection A i (reflFun A i γ) = γ := by
       rw [← reflection_eq_reflFun]
       have := congrArg (fun f : Module.End ℤ (Fin r → ℤ) => f γ)
-        (reflection_mul_self (hA.apply_self i))
+        (reflection_mul_self (hA.isGeneralizedCartan.diag i))
       simpa using this
     rwa [h3] at h2
 
@@ -309,7 +309,7 @@ theorem toral_std_E6 {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) (hq : 
   have hfin := finite_minGroup e6Data_valid F
   exact toral_ambient_std (p := p) hS (1 : Fin 6) (liftsToNormalFormStd_E6 F) hp2 hq
     (by show 0 < 6; norm_num) (fun k => isLongest_single_E6 rfl _ k) cartanE6_nb'
-    cartanE6_offDiag θE6 (θE6_mem_roots F) θE6_pair (by decide) (hC_E6 F) ψ hψ σ hσ2 hσr k₀
+    TauCetiBridge.Twisted.cartan_E6_off θE6 (θE6_mem_roots F) θE6_pair (by decide) (hC_E6 F) ψ hψ σ hσ2 hσr k₀
     (fun j hj s => H2 j hj _ ((hS.H_iff j _).2 ⟨s, rfl⟩)) H1
 
 theorem toral_std_E7 {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) (hq : 5 ≤ Nat.card F)

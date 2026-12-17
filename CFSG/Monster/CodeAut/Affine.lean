@@ -3,19 +3,14 @@ module
 public import CFSG.Monster.Code.Weights
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Monster.Code
 
 open Finset
-
-private theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  fin_cases c
-  · exact .inl rfl
-  · exact .inr rfl
-
-private theorem zmod2_eq_one {c : ZMod 2} (h : c ≠ 0) : c = 1 := (zmod2_cases c).resolve_left h
 
 private theorem val_add_of_imp : ∀ a b : ZMod 2, (a ≠ 0 → b ≠ 0) → (a + b).val = b.val - a.val := by
   decide
@@ -38,7 +33,7 @@ theorem eq_of_supp_subset_of_hammingNorm_le {e f : Fin 24 → ZMod 2}
   funext i
   have := congrFun h1 i
   simp only [Pi.add_apply, Pi.zero_apply] at this
-  rcases zmod2_cases (e i) with h2 | h2 <;> rcases zmod2_cases (f i) with h3 | h3 <;>
+  rcases CFSG.zmod2_cases (e i) with h2 | h2 <;> rcases CFSG.zmod2_cases (f i) with h3 | h3 <;>
     rw [h2, h3] at this ⊢ <;> (exact absurd this (by decide))
 
 theorem mul_eq_zero_iff_supp {d z : Fin 24 → ZMod 2} : d * z = 0 ↔ ∀ i, z i ≠ 0 → d i = 0 := by
@@ -53,16 +48,6 @@ theorem mul_eq_zero_iff_supp {d z : Fin 24 → ZMod 2} : d * z = 0 ↔ ∀ i, z 
     by_cases hz : z i = 0
     · rw [hz, mul_zero]
     · rw [h i hz, zero_mul]
-
-theorem word_add_self (x : Fin 24 → ZMod 2) : x + x = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  rcases zmod2_cases (x i) with h | h <;> rw [h] <;> rfl
-
-theorem word_mul_self (d : Fin 24 → ZMod 2) : d * d = d := by
-  funext i
-  simp only [Pi.mul_apply]
-  rcases zmod2_cases (d i) with h | h <;> rw [h] <;> rfl
 
 variable {d : Fin 24 → ZMod 2}
 
@@ -92,7 +77,7 @@ theorem Ω_add_mem_CJc (hd : d ∈ C) : Ω + d ∈ CJc d := by
   refine ⟨C.add_mem Ω_mem_C hd, fun i hi => ?_⟩
   by_contra h
   apply hi
-  simp only [Pi.add_apply, Ω, zmod2_eq_one h]
+  simp only [Pi.add_apply, Ω, zmod_two_eq_one h]
   rfl
 
 theorem Ω_add_apply_of_eq_zero {i : Fin 24} (hi : d i = 0) : (Ω + d) i = 1 := by
@@ -206,7 +191,7 @@ private theorem finrank_comap_mulD (hd : d ∈ C) (hw : hammingNorm d = 8) :
     intro z ⟨hz, hz'⟩
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hz'
     rw [Submodule.mem_bot]
-    rcases zmod2_cases c with rfl | rfl
+    rcases CFSG.zmod2_cases c with rfl | rfl
     · exact zero_smul _ _
     · exfalso
       rw [SetLike.mem_coe, LinearMap.mem_ker, mulD_apply, one_smul, word_mul_self] at hz
@@ -306,12 +291,12 @@ private theorem bijective_of_sum_chi {S : Type*} [Fintype S] [DecidableEq S]
           funext k
           have := congrFun hx k
           simp only [Pi.add_apply, Pi.zero_apply] at this
-          rcases zmod2_cases (lab i k) with h1 | h1 <;> rcases zmod2_cases (x k) with h2 | h2 <;>
+          rcases CFSG.zmod2_cases (lab i k) with h1 | h1 <;> rcases CFSG.zmod2_cases (x k) with h2 | h2 <;>
             rw [h1, h2] at this ⊢ <;> (exact absurd this (by decide))
         · rintro rfl
           funext k
           simp only [Pi.add_apply, Pi.zero_apply]
-          rcases zmod2_cases (lab i k) with h1 | h1 <;> rw [h1] <;> rfl
+          rcases CFSG.zmod2_cases (lab i k) with h1 | h1 <;> rw [h1] <;> rfl
       by_cases hx : lab i = x
       · rw [ite_eq_left hx, ite_eq_left (this.2 hx), one_mul]
       · rw [ite_eq_right hx, ite_eq_right (mt this.1 hx), zero_mul]

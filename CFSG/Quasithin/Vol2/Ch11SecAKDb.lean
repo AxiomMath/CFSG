@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts15
 public import CFSG.Quasithin.Background.SmithB42G2Id
 public import CFSG.Quasithin.Background.A3Structure312Iso
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -26,9 +27,9 @@ theorem isG2_quot_center {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n
     (hK : Nat.card K = 2 ^ n) :
     IsG2 2 n (↥⁅quasithinG2 K, quasithinG2 K⁆ ⧸
       Subgroup.center ↥⁅quasithinG2 K, quasithinG2 K⁆) := by
-  have := B42G2Id.charP_two_of_card hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨c, hc0, hc1⟩ :=
-    B42G2Id.exists_ne_zero_ne_one_of_three_le (K := K) (hK ▸ B42G2Id.three_le_two_pow hn)
+    exists_ne_zero_ne_one_of_three_le (K := K) (hK ▸ B42G2Id.three_le_two_pow hn)
   have hc : ⁅quasithinG2 K, quasithinG2 K⁆ = cayleyGroup K := by
     rw [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup,
       cayley_commutator_eq hc0 hc1]

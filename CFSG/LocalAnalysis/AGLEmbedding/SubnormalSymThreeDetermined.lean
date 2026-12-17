@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CZeroDefs
 import CFSG.LocalAnalysis.AGLEmbedding.CZeroBasic
 import CFSG.GroupTheory.SubnormalJoin
 import CFSG.RankThree.PartTwo.Late.Uniqueness
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,11 +18,6 @@ namespace SymThreeDetermined
 theorem perm3_conj_inv (a t : Equiv.Perm (Fin 3)) (ha : a ^ 3 = 1) (ht : t ^ 2 = 1) (ht1 : t ≠ 1) :
     t * a * t⁻¹ = a⁻¹ := by
   revert a t
-  decide
-
-theorem perm3_cube_mul (a b : Equiv.Perm (Fin 3)) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) :
-    (a * b) ^ 3 = 1 := by
-  revert a b
   decide
 
 theorem perm3_cube_or (x : Equiv.Perm (Fin 3)) :
@@ -70,7 +66,7 @@ theorem cube_of_mem_oUpperTwo {T : Subgroup Y} (e : ↥T ≃* Equiv.Perm (Fin 3)
   | one => exact ⟨T.one_mem, one_pow 3⟩
   | mul x y _ _ hx hy =>
     refine ⟨T.mul_mem hx.1 hy.1, ?_⟩
-    have h := perm3_cube_mul (e ⟨x, hx.1⟩) (e ⟨y, hy.1⟩)
+    have h := perm_three_mul_cube (e ⟨x, hx.1⟩) (e ⟨y, hy.1⟩)
       (by rw [← map_pow, show (⟨x, hx.1⟩ : ↥T) ^ 3 = 1 from Subtype.ext (by simpa using hx.2),
         map_one])
       (by rw [← map_pow, show (⟨y, hy.1⟩ : ↥T) ^ 3 = 1 from Subtype.ext (by simpa using hy.2),
@@ -188,7 +184,7 @@ theorem eq_of_oUpperTwo_eq_symThree {Y : Type} [Group Y] [Finite Y] (hO : CFSG.p
       have : x = (x * t₂⁻¹) * t₂ := by group
       rw [this]
       exact mul_mem h1 h2
-  have hsW : s ∈ T₁ ⊔ T₂ := mul_mem (mem_sup_left ht₁T) (mem_sup_right ht₂T)
+  have hsW : s ∈ T₁ ⊔ T₂ := mul_mem (Subgroup.mem_sup_left ht₁T) (Subgroup.mem_sup_right ht₂T)
   have hs₂W : zpowers s₂ ≤ T₁ ⊔ T₂ := (zpowers_le).mpr (pow_mem hsW m)
   have hWsn : (T₁ ⊔ T₂).IsSubnormal := CFSG.GroupTheory.isSubnormal_sup hs₁ hs₂
   have hZsn : (zpowers s₂).IsSubnormal := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHSSym.Coxeter
 public import Mathlib.GroupTheory.Perm.Cycle.Factors
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -13,22 +17,11 @@ section Swaps
 
 variable {α : Type*} [DecidableEq α]
 
-theorem eq_swap_of_apply_ne {σ : Perm α} (hσ : σ.IsSwap) {x : α} (hx : σ x ≠ x) :
-    σ = swap x (σ x) := by
-  obtain ⟨a, b, hab, rfl⟩ := hσ
-  by_cases h1 : x = a
-  · subst h1
-    simp
-  · by_cases h2 : x = b
-    · subst h2
-      simp [swap_comm]
-    · exact absurd (swap_apply_of_ne_of_ne h1 h2) hx
-
 theorem apply_eq_of_commute_of_ne {σ τ : Perm α} (hσ : σ.IsSwap) (hτ : τ.IsSwap)
     (hcomm : σ * τ = τ * σ) (hne : σ ≠ τ) {x : α} (hx : σ x ≠ x) : τ x = x := by
   by_contra hτx
-  have e1 := eq_swap_of_apply_ne hσ hx
-  have e2 := eq_swap_of_apply_ne hτ hτx
+  have e1 := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap hσ hx
+  have e2 := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap hτ hτx
   have hpq : σ x ≠ τ x := fun h => hne (by rw [e1, e2, h])
   have hcx : σ (τ x) = τ (σ x) := by
     have := congrArg (fun f : Perm α => f x) hcomm
@@ -50,28 +43,21 @@ theorem exists_apply_ne_and_apply_eq {σ τ : Perm α} (hσ : σ.IsSwap) (hτ : 
     · exact ⟨b, by simpa using hab, hb⟩
     · exfalso
       apply hne
-      have e := eq_swap_of_apply_ne hτ ha
+      have e := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap hτ ha
       have hbτ : swap a (τ a) b ≠ b := by rw [← e]; exact hb
       have : b = τ a := by
         by_contra hbp
         exact hbτ (swap_apply_of_ne_of_ne (Ne.symm hab) hbp)
       rw [e, ← this]
 
-theorem swap_mul_comm_of_fixes {τ : Perm α} {w a : α} (hw : τ w = w) (ha : τ a = a) :
-    swap w a * τ = τ * swap w a := by
-  have h := swap_apply_apply τ w a
-  rw [hw, ha] at h
-  calc swap w a * τ = (τ * swap w a * τ⁻¹) * τ := by rw [← h]
-    _ = τ * swap w a := by group
-
 theorem swap_mul_swap_pow_three {p q r : α} (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) :
     (swap p q * swap q r) ^ 3 = 1 :=
-  CFSG.CGT.PushingUpLit.BHSSym.pow_three_of_braid (swap_mul_self p q) (swap_mul_self q r)
+  pow_three_of_braid (swap_mul_self p q) (swap_mul_self q r)
     (CFSG.Permutation.SymmetricCoxeter.swap_braid hpq hpr hqr)
 
 theorem eq_swap_of_apply_ne_of_apply_ne {σ : Perm α} (hσ : σ.IsSwap) {p q : α} (hpq : p ≠ q)
     (hp : σ p ≠ p) (hq : σ q ≠ q) : σ = swap p q := by
-  have e := eq_swap_of_apply_ne hσ hp
+  have e := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap hσ hp
   have : q = σ p := by
     by_contra hqp
     have hq' : swap p (σ p) q ≠ q := by rw [← e]; exact hq
@@ -129,7 +115,7 @@ theorem exists_swap_completion {k : ℕ} (hk : 2 ≤ k) {t : ℕ → Perm α}
   obtain ⟨w', hw'⟩ : ∃ w', w' = t (k - 1) w := ⟨_, rfl⟩
   have hvw : t (k - 1) = swap w w' := by
     rw [hw']
-    exact eq_swap_of_apply_ne hv hw1
+    exact HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap hv hw1
   have hw'w : w' ≠ w := by rw [hw']; exact hw1
   have hwa : w ≠ a := fun h => hw1 (by rw [h]; exact hfixa (k - 1) (by omega))
   have hwb : w ≠ b := fun h => hw1 (by rw [h]; exact hfixb (k - 1) (by omega))
@@ -144,7 +130,7 @@ theorem exists_swap_completion {k : ℕ} (hk : 2 ≤ k) {t : ℕ → Perm α}
   · rw [hcab]
     exact swap_mul_swap_pow_three hwa hwb hab
   · intro i hi
-    refine swap_mul_comm_of_fixes ?_ (hfixa i (by omega))
+    refine swap_mul_comm_of_fix ?_ (hfixa i (by omega))
     by_cases hik : i = k - 2
     · rw [hik]
       exact hw2
@@ -173,7 +159,7 @@ theorem commute_of_chain_three {u v w s : Perm α} (hu : u.IsSwap) (hv : v.IsSwa
   have hsq : s q = q := apply_eq_of_commute_of_ne hw hs hsw.symm hswne.symm hq2
   have hvpq : v = swap p q := eq_swap_of_apply_ne_of_apply_ne hv hpq hp2 hq1
   rw [hvpq]
-  exact (swap_mul_comm_of_fixes hsp hsq).symm
+  exact (swap_mul_comm_of_fix hsp hsq).symm
 
 end Swaps
 
@@ -193,15 +179,15 @@ theorem mem_of_involution {B : Subgroup (Perm α)} {π : Perm α} (hπ : π * π
       have hcomm : Commute c π := self_mem_cycle_factors_commute hc
       have hc2 : c * c = 1 := by
         ext x
-        by_cases hx : x ∈ c.support
+        by_cases hx : x ∈ c.supportFinset
         · have h1 : c x = π x := hcyc.2 x hx
-          have hcx : c x ∈ c.support := apply_mem_support.2 hx
+          have hcx : c x ∈ c.supportFinset := apply_mem_supportFinset.2 hx
           have h2 : c (c x) = π (c x) := hcyc.2 _ hcx
           have h3 := congrArg (fun f : Perm α => f x) hπ
           simp only [Perm.mul_apply, Perm.one_apply] at h3 ⊢
           rw [h2, h1]
           exact h3
-        · have : c x = x := notMem_support.1 hx
+        · have : c x = x := notMem_supportFinset_iff.1 hx
           simp [Perm.mul_apply, this]
       have hcsw : c.IsSwap := by
         have h1 : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hc2)
@@ -209,7 +195,7 @@ theorem mem_of_involution {B : Subgroup (Perm α)} {π : Perm α} (hπ : π * π
           rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
           · exact absurd (orderOf_eq_one_iff.1 h) hcyc.1.ne_one
           · exact h
-        rw [← card_support_eq_two, ← hcyc.1.orderOf]
+        rw [← card_supportFinset_eq_two, ← hcyc.1.orderOf]
         exact hord
       refine hB c hcsw hcomm ?_
       rintro rfl

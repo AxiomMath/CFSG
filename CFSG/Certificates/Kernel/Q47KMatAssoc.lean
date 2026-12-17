@@ -5,6 +5,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Tactic.Linarith
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -12,16 +13,10 @@ namespace CFSG.KC.Q47K
 
 open CFSG.ComponentClassification.AS81.Q47
 
-theorem listSum_range47 (f : Nat → Nat) : ∀ n, ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i
-  | 0 => rfl
-  | n + 1 => by
-    rw [List.range_succ, List.map_append, List.sum_append, listSum_range47 f n, Finset.sum_range_succ]
-    simp
-
 theorem matMul_get47 {d p : Nat} (a b : List Nat) {e : Nat} (he : e < d * d) :
     (matMul d p a b)[e]! = (∑ k ∈ Finset.range d, a[e / d * d + k]! * b[k * d + e % d]!) % p := by
   unfold matMul
-  rw [getElem!_pos _ e (by simpa using he), List.getElem_map, List.getElem_range, listSum_range47]
+  rw [getElem!_pos _ e (by simpa using he), List.getElem_map, List.getElem_range, list_sum_range]
 
 theorem matMul_length (d p : Nat) (a b : List Nat) : (matMul d p a b).length = d * d := by
   simp [matMul]

@@ -51,7 +51,7 @@ theorem normalizer_eq_of_isMaxTwoLocal {M : Subgroup G} (hM : IsMaxTwoLocalSubgr
         le_sSup (show K.subgroupOf M ∈ {K : Subgroup M | K.Normal ∧ IsPGroup 2 K} from
           ⟨hKn, hKp.comap_subtype⟩)
       exact h1 hx
-    exact (CFSG.mem_openPCoreOf_iff ⟨x, hKM hx⟩).2 hxK
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨x, hKM hx⟩).2 hxK
   have hPM' : P ≤ M := hPM ▸ Subgroup.le_normalizer
   have hPn : (P.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hPM').2 (le_of_eq hPM)

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeRestMult
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeRestOuter
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeRestTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -189,7 +191,7 @@ theorem ggEndNodeEltAdm_four_five (hK : Nat.card K = (2 ^ 1) ^ 2) {d : ℕ} (hd 
     rw [hmap']
     rintro _ ⟨_, ⟨b, hb, rfl⟩, rfl⟩
     have e : MulAut.conj (cR b) = (MulAut.congr cR).toMonoidHom (MulAut.conj b) :=
-      (congr_conj cR b).symm
+      (congr_mulAutConj cR b).symm
     change MulAut.conj (cR b) ∈ _
     rw [e]
     exact Subgroup.le_normalizer_map _ ⟨MulAut.conj b, hAU ⟨b, hb, rfl⟩, rfl⟩
@@ -198,7 +200,7 @@ theorem ggEndNodeEltAdm_four_five (hK : Nat.card K = (2 ^ 1) ^ 2) {d : ℕ} (hd 
   have hWcard : 27 ≤ Nat.card W := by
     rw [hW, card_diagVec hdiag', hcard']
     exact h3
-  obtain ⟨ω, hω3, hω1⟩ := exists_omega hK4
+  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_unit hK4
   obtain ⟨-, hωinv, -, -, -⟩ := omega_facts hω3 hω1
   have hbot : (LargeEvenScalars (Fin d) K).subgroupOf (unitarySU 2 1 K d) = ⊥ :=
     suScalars_eq_bot_four hK hd3

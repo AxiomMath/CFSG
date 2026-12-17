@@ -3,10 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AutG2OrderThree
 public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
-public import CFSG.HardMathSupport.Lang.Proving.SylowMapFixed
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldAction
 import CFSG.RankThree.PartTwo.KFacts.K72Centralizer
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -82,7 +82,7 @@ theorem exists_moved_abelian_of_sl2_field
   have hφ : φ ^ 3 = 1 := by
     change (CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut (Fin 2) F σ) ^ 3 = 1
     rw [← map_pow, ← hσ, pow_orderOf_eq_one, map_one]
-  obtain ⟨S, hS⟩ := CFSG.HardMathSupport.Lang.Proving.exists_sylow_map_eq_of_pow_three φ hφ
+  obtain ⟨S, hS⟩ := exists_sylow_map_eq_of_pow_three φ hφ
   have hstable : ∀ a ∈ (S : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)),
       Matrix.SpecialLinearGroup.map σ.toRingHom a ∈ (S : Subgroup _) := by
     intro a ha

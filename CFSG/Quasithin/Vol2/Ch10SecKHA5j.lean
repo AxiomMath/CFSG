@@ -15,12 +15,12 @@ theorem noSL25In_l3odd {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) 
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
   have hchar : CharP F p :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp le_rfl hF
-  have h2 : (2 : F) ≠ 0 := Lin2.two_ne_zero_of_charP hp hp2
-  have hE' : IsElemAbelian 2 (E.map e.toMonoidHom) := Lin2.isElemAbelian_map' hE _
+  have h2 : (2 : F) ≠ 0 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2
+  have hE' : IsElemAbelian 2 (E.map e.toMonoidHom) := LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hE _
   have hc : Nat.card (E.map e.toMonoidHom) = Nat.card E :=
     Lin2.card_map_of_inf_ker_eq_bot E _ fun x _ hx => e.injective (by rw [map_one] at *; exact hx)
   have h4 := Lin2.card_le_four_of_stated_proj h2 (CFSG.Assembly.LowTwoRank.StatedSL 3 F)
-    (fun x hx => Lin2.det_eq_one_of_mem_statedSL hx) hE'
+    (fun x hx => H13.det_eq_one_of_mem_statedSL_ch615 hx) hE'
   omega
 
 theorem noSL25In_u3odd {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -30,13 +30,13 @@ theorem noSL25In_u3odd {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) 
   have hchar : CharP F p :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
       (k := 2) (by norm_num) (by rw [hF]; ring)
-  have h2 : (2 : F) ≠ 0 := Lin2.two_ne_zero_of_charP hp hp2
-  have hE' : IsElemAbelian 2 (E.map e.toMonoidHom) := Lin2.isElemAbelian_map' hE _
+  have h2 : (2 : F) ≠ 0 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2
+  have hE' : IsElemAbelian 2 (E.map e.toMonoidHom) := LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hE _
   have hc : Nat.card (E.map e.toMonoidHom) = Nat.card E :=
     Lin2.card_map_of_inf_ker_eq_bot E _ fun x _ hx => e.injective (by rw [map_one] at *; exact hx)
   have h4 := Lin2.card_le_four_of_stated_proj h2
     (CFSG.Assembly.LowTwoRank.StatedSU 3 (p ^ 1) F)
-    (fun x hx => Lin2.det_eq_one_of_mem_statedSU hx) hE'
+    (fun x hx => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hx) hE'
   omega
 
 theorem noSL25In_sl3odd {X : Type} [Group X] [Finite X] {s : Bool} {p : ℕ} (hp : p.Prime)
@@ -47,21 +47,21 @@ theorem noSL25In_sl3odd {X : Type} [Group X] [Finite X] {s : Bool} {p : ℕ} (hp
     have hchar : CharP F p :=
       CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
         (k := 2) (by norm_num) hF
-    have h2 : (2 : F) ≠ 0 := Lin2.two_ne_zero_of_charP hp hp2
+    have h2 : (2 : F) ≠ 0 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2
     have := A5.G3.card_le_four_of_embedding h2
       ((CFSG.Assembly.LowTwoRank.StatedSU 3 p F).subtype.comp e.toMonoidHom)
       ((CFSG.Assembly.LowTwoRank.StatedSU 3 p F).subtype_injective.comp e.injective)
-      (fun x => Lin2.det_eq_one_of_mem_statedSU (e x).2) hE
+      (fun x => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (e x).2) hE
     omega
   · obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
     have hchar : CharP F p :=
       CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
         (k := 1) le_rfl (by rw [hF, pow_one])
-    have h2 : (2 : F) ≠ 0 := Lin2.two_ne_zero_of_charP hp hp2
+    have h2 : (2 : F) ≠ 0 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2
     have := A5.G3.card_le_four_of_embedding h2
       ((CFSG.Assembly.LowTwoRank.StatedSL 3 F).subtype.comp e.toMonoidHom)
       ((CFSG.Assembly.LowTwoRank.StatedSL 3 F).subtype_injective.comp e.injective)
-      (fun x => Lin2.det_eq_one_of_mem_statedSL (e x).2) hE
+      (fun x => H13.det_eq_one_of_mem_statedSL_ch615 (e x).2) hE
     omega
 
 theorem noSL25In_hat7 {X : Type} [Group X] [Finite X]

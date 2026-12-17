@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CDPhi
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

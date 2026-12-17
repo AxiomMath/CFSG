@@ -6,6 +6,9 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.E7FrameProd
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7Two
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7TwoSevenDescent
 import CFSG.LieType.AlgebraicGroups.ConvolutionPoints
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public noncomputable section
 
@@ -94,14 +97,14 @@ theorem e7FrameCore_le_frameSpan {L : Type} [Field L] [IsAlgClosed L] :
   have hrange : ∀ j : Fin 7, (rootSL2 Tag.E7 L (frameE7Root j)).range ≤ frameSpan L := fun j =>
     le_iSup (fun k : Fin 7 => (rootSL2 Tag.E7 L (frameE7Root k)).range) j
   obtain ⟨i, rfl | rfl⟩ := eq_e7Frame_of_mem_kernelRoots hα
-  · exact (le_sup_left.trans (range_rootSL2_of_isRoot (K := L)
+  · exact (le_sup_left.trans (ComponentClassification.ExcSelector.range_rootSL2_eq (K := L)
       (e7Frame_isRoot i)).symm.le).trans (hrange i)
-  · exact (le_sup_right.trans (range_rootSL2_of_isRoot (K := L)
+  · exact (le_sup_right.trans (ComponentClassification.ExcSelector.range_rootSL2_eq (K := L)
       (e7Frame_isRoot i)).symm.le).trans (hrange i)
 
 theorem e7FrameCore_le_adjointGroup {L : Type} [Field L] :
     e7FrameCore L ≤ adjointGroup Tag.E7 L :=
-  sup_le CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+  sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (rootSpan_le_adjointGroup L _)
 
 theorem canonicalRep_mem_e7FrameCore_of_closure {L : Type} [Field L] {y : WeylGroup Tag.E7}
@@ -138,8 +141,8 @@ theorem canonicalRep_mem_e7FrameCore_of_closure {L : Type} [Field L] {y : WeylGr
     show canonicalRep (coxeterSystem Tag.E7) L (rootReflection α) ∈ e7FrameCore L
     have hn := canonicalRep_rootReflection_mem (τ := Tag.E7) (K := L) hα.1
     have hsub : rootSubgroup Tag.E7 L α ⊔ rootSubgroup Tag.E7 L (-α) ≤ e7FrameCore L :=
-      sup_le ((rootSubgroup_le_rootSpan (τ := Tag.E7) (K := L) hα).trans le_sup_right)
-        ((rootSubgroup_le_rootSpan (τ := Tag.E7) (K := L)
+      sup_le ((Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := Tag.E7) (K := L) hα).trans le_sup_right)
+        ((Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := Tag.E7) (K := L)
           (neg_mem_kernelRoots_e7FrameChar hα)).trans le_sup_right)
     exact (sup_le le_sup_left hsub) hn
   exact (Subgroup.closure_le R).2 (fun r hr => hgen r hr) hy
@@ -192,7 +195,7 @@ theorem mem_e7FrameGroup_of_frameSpan_four {K L : Type} [Field K] [Field L] [Alg
   have hFY : Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K L) (y : ModGL Tag.E7 K)) =
       baseChangeGL (algebraMap K L) (y : ModGL Tag.E7 K) := by
     have e : Fr.comp (algebraMap K L) = algebraMap K L := RingHom.ext fun b => hFrK b
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, e]
   rw [← frameProd_range] at hy
   obtain ⟨x, hx⟩ := hy
@@ -273,7 +276,7 @@ theorem e7_frameDatum_three (K : Type) [Field K] [Finite K]
       rw [← hty]
       exact mul_mem (mul_mem hzS htS) (inv_mem hzS)
     refine mem_e7FrameGroup_of_frameSpan_four Fr (fun c => ?_)
-      (fun c hc => RankThree.PartOne.KE.mem_range_algebraMap_of_pow_card_eq ((hFr c).symm.trans hc))
+      (fun c hc => Chevalley.mem_range_algebraMap_of_pow_card_eq ((hFr c).symm.trans hc))
       (by rw [pow_succ, hy3, one_mul]) hyS
     rw [hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
 
@@ -430,13 +433,13 @@ theorem hyperGen_prod_of_disjoint {A B : Type*} [Group A] [Group B] (hp : p.Prim
   have hE₂ : IsElemAbelian p (E.map (MonoidHom.snd A B)) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE _
   have hE₂c : Nat.card (E.map (MonoidHom.snd A B)) = p ^ 3 := by
-    rw [card_map_eq_of_disjoint_ker _ hdis, hEc]
+    rw [card_map_of_disjoint_ker _ hdis, hEc]
   have hAH : ∀ a : A, ((a, 1) : A × B) ∈ hyperClosure p ⊤ E := by
     intro a
     have hle : ((⊥ : Subgroup A).comap (MonoidHom.fst A B)).relIndex E ≤ p := by
       rw [Subgroup.relIndex_comap, Subgroup.relIndex_bot_left]
       exact hA _ hE₁
-    obtain ⟨F, hFE, hF, hFD⟩ := exists_hyperplane_le_of_relIndex_le hp hle hEc
+    obtain ⟨F, hFE, hF, hFD⟩ := E6ThreeInner.exists_hyperplane_le_aux hp hle hEc
     refine Subgroup.subset_closure ⟨Subgroup.mem_top _, F, hFE, hF, fun f hf => ?_⟩
     have h1 : f.1 = 1 := by
       have := hFD hf
@@ -490,7 +493,7 @@ theorem range_le_hyperClosure_of_hom_of_disjoint {X : Type*} [Group X] [Finite X
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE).toEquiv
   have hcardE' : Nat.card E' = p ^ 3 := by
-    rw [← card_map_eq_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
+    rw [← card_map_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
   have hmapE : E'.map Ψ = E := by
     have h1 : E'.map Ψ = (E'.map Ψ').map Ψ.range.subtype := by
       rw [Subgroup.map_map]
@@ -520,13 +523,13 @@ theorem hyperGen_of_two_conj_disjoint (X R₀ R₁ : Subgroup G) (n : G)
   set E' := E.map (MulAut.conj n⁻¹).toMonoidHom with hE'def
   have hE'X : E' ≤ X := by
     have := Subgroup.map_mono (f := (MulAut.conj n⁻¹).toMonoidHom) hEnX
-    rwa [map_conj_map_conj_inv] at this
+    rwa [map_conj_inv_map_conj_eq] at this
   have hE'a : IsElemAbelian p E' :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hEa _
   have hE'c : Nat.card E' = p ^ 3 := by
     rw [hE'def, Subgroup.card_map_of_injective (MulAut.conj n⁻¹).injective, hEc]
   have hE'n : E'.map (MulAut.conj n).toMonoidHom = E := by
-    have := map_conj_map_conj_inv n⁻¹ E
+    have := map_conj_inv_map_conj_eq n⁻¹ E
     rwa [inv_inv] at this
   have hE'R : Disjoint E' R₀ := by
     rw [Subgroup.disjoint_def]
@@ -960,7 +963,7 @@ theorem hyperGen_E7_of_frame {K : Type} [Field K] [Finite K] (hK3 : Nat.card K %
       exact disjoint_map_conj n hdb
     have h := hyperGen_conj n⁻¹ (hyperGen_E7_of_frame_disjoint hK3 hcube hE' hE'a hE'c hd0 hd1)
     have hE₀ : (E.map (MulAut.conj n).toMonoidHom).map (MulAut.conj n⁻¹).toMonoidHom = E :=
-      map_conj_map_conj_inv n E
+      map_conj_inv_map_conj_eq n E
     rwa [hE₀] at h
   rcases exists_frame_pair hEa hEc with ⟨h0, h1⟩ | ⟨h0, h2⟩ | ⟨h1, h2⟩ | ⟨h3, h4⟩ | ⟨h5, h6⟩
   · exact hyperGen_E7_of_frame_disjoint hK3 hcube hE hEa hEc h0 h1

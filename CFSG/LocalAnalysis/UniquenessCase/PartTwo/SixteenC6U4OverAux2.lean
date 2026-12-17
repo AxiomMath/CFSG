@@ -7,6 +7,8 @@ public import CFSG.Quasithin.H13.U4ParPointStable
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bSU4Hyp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsNinePointStab
 public import CFSG.ClassicalGroups.Unitary.ComponentBorelUnitary
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront07
 
 public section
 
@@ -156,13 +158,6 @@ private theorem s16c6_map_conj_eq_top_iff {G : Type} [Group G] (g : G) {A : Subg
   · intro htop
     rw [htop, Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective]
 
-private theorem s16c6_map_conj_le_iff {G : Type} [Group G] (g : G) {A B : Subgroup G} :
-    A.map (MulAut.conj g).toMonoidHom ≤ B.map (MulAut.conj g).toMonoidHom ↔ A ≤ B := by
-  constructor
-  · intro hle
-    exact (Subgroup.map_le_map_iff_of_injective (MulAut.conj g).injective).mp hle
-  · exact Subgroup.map_mono
-
 theorem s16c6_model (hm : 2 ≤ m) {P X R : Subgroup (hypSU h 2 0)}
     (hP : IsParabolicTwo (hypSU h 2 0) P) (hX : X = F07.DerInf P)
     (hL2 : IsL2 (Bar2 X) (2 * m)) (hXR : X ≤ R) : R = ⊤ ∨ R ≤ P := by
@@ -170,7 +165,7 @@ theorem s16c6_model (hm : 2 ≤ m) {P X R : Subgroup (hypSU h 2 0)}
   obtain ⟨S, hS⟩ := hP
   have hSyl : IsSylowTwoOf (hypUnitriangular h 2 0) ⊤ := isSylowTwoOf_hypUnitriangular h
   have hSsyl : IsSylowTwoOf (S : Subgroup (hypSU h 2 0)) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   obtain ⟨g, -, hg⟩ := IsSylowTwoOf.exists_conj hSsyl hSyl
   have hB : hypBorel h 2 0 ≤ P.map (MulAut.conj g).toMonoidHom := by
     have hNB : hypBorel h 2 0 =

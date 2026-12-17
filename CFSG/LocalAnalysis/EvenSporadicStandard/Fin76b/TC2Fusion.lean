@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Cover
 public import CFSG.GroupTheory.QuasiDihedralFusion.SemidihedralModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -70,7 +72,7 @@ theorem t_mem_of_maximal {S : Subgroup G} (hS2 : IsPGroup 2 S)
     hS2.to_sup_of_normal_right' ht2 (hSt.trans (centralizer_le_normalizer _))
   have := hSmax _ hS2' (sup_le hSC (zpowers_le.2 hC)) le_sup_left
   rw [← this]
-  exact mem_sup_right (mem_zpowers t)
+  exact Subgroup.mem_sup_right (mem_zpowers t)
 
 include h in
 theorem fusion_of_dihedral (hzt : ∃ y : G, y * z * y⁻¹ = z * t) (hW : WFacts L t E)
@@ -195,7 +197,7 @@ theorem fusion_of_semidihedral (hzt : ∃ y : G, y * z * y⁻¹ = z * t) {S : Su
         obtain ⟨x, rfl⟩ := f.surjective y
         rw [← map_mul, ← map_mul, ha x]
       rw [CFSG.Semidihedral.center_eq_zpowers n hn] at hmem
-      rcases mem_zpowers_sq_eq_one hzz hmem with h1 | h1
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hzz hmem with h1 | h1
       · exact absurd (f.injective (h1.trans (map_one f).symm)) ha1
       · exact h1
     have htS1 : tS ≠ 1 := fun h1 => h.cfg.t_ne (congrArg Subtype.val h1)

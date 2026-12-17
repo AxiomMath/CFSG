@@ -10,13 +10,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem oddCore_characteristic_of (H : Type*) [Group H] : (CFSG.oddCore H).Characteristic := by
-  refine Subgroup.characteristic_iff_le_comap.2 fun φ => sSup_le fun N hN => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  refine le_sSup ⟨hN.1.map _ φ.surjective, ?_⟩
-  rw [Subgroup.card_map_of_injective φ.injective]
-  exact hN.2
-
 @[expose] def autQuot (H : Type*) [Group H] (N : Subgroup H) [N.Normal] [hN : N.Characteristic] :
     MulAut H →* MulAut (H ⧸ N) where
   toFun α := QuotientGroup.congr N N α (Subgroup.characteristic_iff_map_eq.mp hN α)
@@ -36,8 +29,8 @@ theorem autQuot_mk (H : Type*) [Group H] (N : Subgroup H) [N.Normal] [N.Characte
 
 theorem eq_one_of_autQuot_eq_one [Finite G] {I : Subgroup G} (hI : IsQuasisimple I)
     (hs : IsSimpleGroup (↥I ⧸ oddCore ↥I)) {α : MulAut ↥I}
-    (h : (haveI := oddCore_characteristic_of ↥I; autQuot ↥I (oddCore ↥I) α) = 1) : α = 1 := by
-  have : (oddCore ↥I).Characteristic := oddCore_characteristic_of ↥I
+    (h : (haveI := HigherRank.YamadaG23.lit_oddCore_characteristic ↥I; autQuot ↥I (oddCore ↥I) α) = 1) : α = 1 := by
+  have : (oddCore ↥I).Characteristic := HigherRank.YamadaG23.lit_oddCore_characteristic ↥I
   have hcen : center ↥I = oddCore ↥I := center_eq_oddCore_of_simple hI hs
   have hz : ∀ x : ↥I, x⁻¹ * α x ∈ center ↥I := by
     intro x
@@ -70,7 +63,7 @@ theorem exists_aut_embedding [Finite G] {I : Subgroup G} (hI : IsQuasisimple I)
     (hs : IsSimpleGroup (↥I ⧸ oddCore ↥I)) {Y : Subgroup G}
     (hYN : Y ≤ normalizer (I : Set G)) (hYC : Y ⊓ centralizer (I : Set G) = ⊥) :
     ∃ ρ : ↥Y →* MulAut (↥I ⧸ oddCore ↥I), Function.Injective ρ := by
-  have : (oddCore ↥I).Characteristic := oddCore_characteristic_of ↥I
+  have : (oddCore ↥I).Characteristic := HigherRank.YamadaG23.lit_oddCore_characteristic ↥I
   let c : ↥Y →* MulAut ↥I := I.normalizerMonoidHom.comp (Subgroup.inclusion hYN)
   refine ⟨(autQuot ↥I (oddCore ↥I)).comp c, ?_⟩
   rw [injective_iff_map_eq_one]

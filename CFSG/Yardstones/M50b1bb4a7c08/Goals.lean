@@ -14,10 +14,6 @@ theorem pfTablesRest :
   ⟨PhilipHall.Frame.Twin1711.TtK.sp1_proved, PhilipHall.Frame.Twin1711.Om1.om1_proved,
     PhilipHall.Frame.Twin1711.Om2.om2_proved, PhilipHall.Frame.Twin1711.Om2.om2p_proved⟩
 
-theorem model1524Twin3Om :
-    TL4.Model1524Twin3Om :=
-  CFSG.ClassicalInvolution.Q3.TL4.E3S3O.model1524Twin3Om_proved
-
 theorem thmCLeafE8E64 : ThmCLeafE8E64 :=
   TC.Thin.cLeafE8E64_proved (TC.Thin.PackIH 3)
 

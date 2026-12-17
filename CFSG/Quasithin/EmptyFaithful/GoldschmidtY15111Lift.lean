@@ -54,13 +54,6 @@ theorem mem_perfectCore_of_map_pPrimeCore {x : I} (hx : x ^ 3 = 1)
 
 
 
-omit [Finite I] in
-theorem commutator_eq_self_of_perfect' {K : Subgroup I} (hK : Group.IsPerfect K) : ⁅K, K⁆ = K := by
-  have h := congrArg (Subgroup.map K.subtype) hK.commutator_eq_top
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
 end Y15111
 
 end CFSG.Quasithin

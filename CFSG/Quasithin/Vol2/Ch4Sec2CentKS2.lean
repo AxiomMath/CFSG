@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Comm
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,20 +14,6 @@ open CFSG.Assembly.LowTwoRank Matrix CFSG.Open CFSG.QuasithinUnique CFSG.Quasith
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_pCoreOf_iff_mem_pCore_centKS2 {X : Subgroup G} (x : ↥X) :
-    (x : G) ∈ pCoreOf 2 X ↔ x ∈ CFSG.pCore 2 ↥X :=
-  Subgroup.mem_map_iff_mem X.subtype_injective
-
-omit [Finite G] in
-private theorem mem_sup_of_right_le_normalizer_centKS2 {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have h : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left A B hB] at h
-  obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.mp h
-  exact ⟨a, ha, b, hb, hab.symm⟩
 
 theorem exists_hom_modO2 {H K : Subgroup G} (hKH : K ≤ H)
     (hKN : H ≤ Subgroup.normalizer (K : Set G)) {F : Type} [Field F]
@@ -53,10 +41,10 @@ theorem exists_hom_modO2 {H K : Subgroup G} (hKH : K ≤ H)
     intro k
     have h1 : ψ k = 1 ↔ (k : G) ∈ pCoreOf 2 H :=
       (QuotientGroup.eq_one_iff (Subgroup.inclusion hKH k)).trans
-        (mem_pCoreOf_iff_mem_pCore_centKS2 (Subgroup.inclusion hKH k)).symm
+        (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (Subgroup.inclusion hKH k)).symm
     have h2 : α k = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
       rw [← MonoidHom.mem_ker, hker]
-      exact (mem_pCoreOf_iff_mem_pCore_centKS2 k).symm
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k).symm
     have h3 : (k : G) ∈ pCoreOf 2 H ↔ (k : G) ∈ pCoreOf 2 K := by
       rw [← hcore]
       exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩
@@ -140,7 +128,7 @@ theorem exists_decomp_cComp (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
   have hyK : y ∈ K ⊔ sSup S := by
     rw [← hcc]
     exact hYc hy
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_right_le_normalizer_centKS2 (sSup_le hSN) hyK
+  obtain ⟨a, ha, b, hb, hab⟩ := SBd8.mem_sup_of_le_normalizer (sSup_le hSN) hyK
   exact ⟨a, ha, b, hb, hab⟩
 
 end CFSG.Quasithin.H13.Ch4.CentK

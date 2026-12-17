@@ -193,7 +193,7 @@ theorem exists_short_nine (hf : 1 ≤ f) (hℓ3 : ℓ ≠ 3) (hK : Nat.card K = 
     · rw [h, inv_inv, add_comm]
   obtain ⟨t, ht⟩ := mem_range_algebraMap_of_pow_card_eq (k := K) htK
   set t' : orbitField TwistTag.D4 K σ.toRingHom KS11Lie4Proof.d4Outer :=
-    ⟨t, mem_orbitField_outer hσ3 t⟩ with ht'
+    ⟨t, KS11Lie4Proof.mem_orbitField_d4Outer hσ3 t⟩ with ht'
   set C := companionSL2 t' with hC
   refine ⟨⟨orbitRankOneHom TwistTag.D4 K σ.toRingHom KS11Lie4Proof.d4Outer C,
     range_orbitRankOneHom_le (t := TwistTag.D4) (K := K) (σ := σ.toRingHom)

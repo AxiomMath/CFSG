@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7RWe
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7RRk
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Walter.W67.W1Basic
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 

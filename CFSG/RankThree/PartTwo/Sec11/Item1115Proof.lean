@@ -6,6 +6,12 @@ public import CFSG.RankThree.PartTwo.Sec11.RFactsK
 public import CFSG.RankThree.PartTwo.KFacts.KS44Transport
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Transitivity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -110,7 +116,7 @@ theorem commute_pow_three_pow {w : G} (hw : ∃ k : ℕ, w ^ 3 ^ k = 1) :
   | succ v ih =>
     intro s hws h
     have hws3 : w ∈ Subgroup.normalizer (Subgroup.zpowers (s ^ 3) : Set G) := by
-      apply Sec10.mem_normalizer_zpowers_of_conj_mem
+      apply mem_normalizer_zpowers
       obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp
         ((Subgroup.mem_normalizer_iff.mp hws s).mp (Subgroup.mem_zpowers s))
       refine Subgroup.mem_zpowers_iff.mpr ⟨i, ?_⟩
@@ -168,8 +174,8 @@ omit [Finite G] in
 theorem commute_of_mem_closure_pair {y z u v : G} (hyz : y * z = z * y)
     (hu : u ∈ Subgroup.closure ({y, z} : Set G)) (hv : v ∈ Subgroup.closure ({y, z} : Set G)) :
     u * v = v * u := by
-  obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hyz hu
-  obtain ⟨k, l, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hyz hv
+  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hyz hu
+  obtain ⟨k, l, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hyz hv
   have hc : Commute y z := hyz
   exact ((Commute.zpow_zpow_self y i k).mul_right (hc.zpow_zpow i l)).mul_left
     ((hc.symm.zpow_zpow j k).mul_right (Commute.zpow_zpow_self z j l))
@@ -183,27 +189,11 @@ theorem card_closure_pair_le_mul {y z : G} (hyz : y * z = z * y) :
       (Subgroup.zpowers_le.mpr hzK p.2.2)⟩
   have hf : Function.Surjective f := by
     rintro ⟨w, hw⟩
-    obtain ⟨m, n, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hyz hw
+    obtain ⟨m, n, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hyz hw
     exact ⟨(⟨y ^ m, Subgroup.zpow_mem_zpowers y m⟩, ⟨z ^ n, Subgroup.zpow_mem_zpowers z n⟩), rfl⟩
   calc Nat.card (Subgroup.closure ({y, z} : Set G)) ≤
         Nat.card (Subgroup.zpowers y × Subgroup.zpowers z) := Nat.card_le_card_of_surjective f hf
     _ = orderOf y * orderOf z := by rw [Nat.card_prod, Nat.card_zpowers, Nat.card_zpowers]
-
-omit [Finite G] in
-theorem inv_pow_mul_pow_mem {V : Subgroup G} {w v : G}
-    (hw : w ∈ Subgroup.normalizer (V : Set G)) (hv : v ∈ V) (n : ℕ) :
-    (w ^ n)⁻¹ * (w * v) ^ n ∈ V := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have e : (w ^ (n + 1))⁻¹ * (w * v) ^ (n + 1) =
-        w⁻¹ * ((w ^ n)⁻¹ * (w * v) ^ n) * w * v := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    refine V.mul_mem ?_ hv
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hw) _).mp ih
-    rwa [inv_inv] at this
 
 theorem card_closure_le_mul_card_inf {V : Subgroup G} {y₁ y₂ : G} (hy : y₁ * y₂ = y₂ * y₁)
     {N : ℕ} (hN0 : 0 < N) (hN : y₂ ^ N ∈ V) {m : ℕ} (hm : (y₂ ^ m)⁻¹ * y₁ ∈ V) :
@@ -222,7 +212,7 @@ theorem card_closure_le_mul_card_inf {V : Subgroup G} {y₁ y₂ : G} (hy : y₁
     ⟨y₂ ^ (p.1 : ℕ) * p.2, Subgroup.mul_mem _ (Subgroup.pow_mem _ hy₂ _) p.2.2.2⟩
   have hf : Function.Surjective f := by
     rintro ⟨z, hz⟩
-    obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hy hz
+    obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hy hz
     set t : ℤ := (m : ℤ) * i + j with ht
     have hNz : (0 : ℤ) < N := by exact_mod_cast hN0
     have ht0 : 0 ≤ t % N := Int.emod_nonneg _ hNz.ne'
@@ -248,32 +238,6 @@ theorem card_closure_le_mul_card_inf {V : Subgroup G} {y₁ y₂ : G} (hy : y₁
         Nat.card_le_card_of_surjective f hf
     _ = N * Nat.card (V ⊓ V' : Subgroup G) := by
       rw [Nat.card_prod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-omit [Finite G] in
-theorem le_normalizer_map_conj {P K : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (P : Set G)) (hPK : P ≤ Subgroup.normalizer (K : Set G)) :
-    P ≤ Subgroup.normalizer ((K.map (MulAut.conj n).toMonoidHom : Subgroup G) : Set G) := by
-  intro q hq
-  have hq' : n⁻¹ * q * n ∈ P := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) q).mp hq
-    rwa [inv_inv] at this
-  have hK : K.map (MulAut.conj (n⁻¹ * q * n)).toMonoidHom = K :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hPK hq')
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  change (K.map (MulAut.conj n).toMonoidHom).map (MulAut.conj q).toMonoidHom = _
-  rw [map_conj_map_conj]
-  have e : q * n = n * (n⁻¹ * q * n) := by group
-  rw [e, ← map_conj_map_conj, hK]
-
-theorem sec11K_map_conj' {L : Subgroup G} {n : G} (hn : n ∈ Subgroup.normalizer (L : Set G))
-    (a : G) :
-    sec11K L (MulAut.conj n a) = (sec11K L a).map (MulAut.conj n).toMonoidHom := by
-  unfold sec11K
-  rw [GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective _
-    (MulAut.conj n).injective]
-  congr 1
-  have hL : L.map (MulAut.conj n).toMonoidHom = L := Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj n).injective, map_centralizer_singleton, hL]
 
 end Cyclic
 
@@ -363,7 +327,7 @@ theorem exists_mul_of_mem (h : MhoHyp r s x a) {y : G}
 theorem mem_closure_pow_of_commute (h : MhoHyp r s x a) {w : G} (hw : w ∈ Subgroup.zpowers r)
     {v : G} (hv : v ∈ Subgroup.closure ({s, x} : Set G)) (hwv : w * v = v * w) :
     v ∈ Subgroup.closure ({s ^ orderOf w, x ^ orderOf w} : Set G) := by
-  obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x hv
+  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x hv
   have hw3 := exists_pow_three_pow_of_mem_zpowers h.pow_r hw
   have hws : w ∈ Subgroup.normalizer (Subgroup.zpowers s : Set G) :=
     Subgroup.zpowers_le.mpr h.r_mem_normalizer_s hw
@@ -553,29 +517,6 @@ section Data
 variable {G : Type} [Group G] [Finite G]
 variable {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R Y : Subgroup G} {d x s r g : G}
 
-omit [Finite G] in
-theorem A_le_R [Finite G] (h : Sec9.Hyp91 G A c L a R) : A ≤ R := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  set K := Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
-    Subgroup.normalizer (A : Set G) with hK
-  have hAe := h.mem_partTwoF.1
-  have hcomm : ∀ y ∈ A, ∀ z ∈ A, y * z = z * y := fun y hy z hz =>
-    congrArg Subtype.val (hAe.1.is_comm.comm ⟨y, hy⟩ ⟨z, hz⟩)
-  have hAK : A ≤ K := by
-    refine le_inf (fun y hy => Subgroup.centralizer_le_normalizer _ ?_) Subgroup.le_normalizer
-    rw [← GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (hcomm y hy c h.mem_A)
-  have hA3 : IsPGroup 3 A := fun y => ⟨1, Subtype.ext (by simpa using hAe.2 y y.2)⟩
-  have hN : (Subgroup.comap K.subtype A).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAK).mpr inf_le_right
-  obtain ⟨Q, hQ⟩ := h.isSylowOf_inf
-  have hle := @IsPGroup.le_sylow_of_normal 3 K _ _ hN (hA3.comap_subtype (K := K)) Q
-  intro y hy
-  have h1 : (⟨y, hAK hy⟩ : K) ∈ (Q : Subgroup K) := hle (Subgroup.mem_subgroupOf.mpr hy)
-  have h2 : y ∈ (Q : Subgroup K).map K.subtype := ⟨_, h1, rfl⟩
-  rw [hQ] at h2
-  exact h2.1
-
 theorem d_mem (h : Sec11Data G A c L a R Y d x s r g) : d ∈ A ∧ d ∈ L ∧ d ^ 3 = 1 := by
   have hd : d ∈ A ⊓ L := by
     rw [h.inf_eq]
@@ -585,7 +526,7 @@ theorem d_mem (h : Sec11Data G A c L a R Y d x s r g) : d ∈ A ∧ d ∈ L ∧ 
 theorem d_mem_zpowers_x (h : Sec11Data G A c L a R Y d x s r g) : d ∈ Subgroup.zpowers x := by
   obtain ⟨hdA, hdL, -⟩ := d_mem h
   rw [← h.inf_L_eq]
-  exact ⟨A_le_R h.toHyp91 hdA, hdL⟩
+  exact ⟨le_R_of_hyp91 h.toHyp91 hdA, hdL⟩
 
 theorem orderOf_c_d (h : Sec11Data G A c L a R Y d x s r g) : orderOf c = 3 ∧ orderOf d = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -612,14 +553,14 @@ theorem mem_normalizer_zpowers_s (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R
     {y : G} (hy : y ∈ R) : y ∈ Subgroup.normalizer (Subgroup.zpowers s : Set G) := by
   have hRL := (Item1116Proof.le_centralizer_and_normalizer h45 h).2
   rw [← h.inf_centralizer_eq]
-  exact Item1116Proof.mem_normalizer_inf (Subgroup.le_normalizer hy)
+  exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
     (Sec6.normalizer_le_normalizer_thetaQuotCentralizer L (hRL hy))
 
 theorem mem_normalizer_zpowers_x (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s r g)
     {y : G} (hy : y ∈ R) : y ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
   have hRL := (Item1116Proof.le_centralizer_and_normalizer h45 h).2
   rw [← h.inf_L_eq]
-  exact Item1116Proof.mem_normalizer_inf (Subgroup.le_normalizer hy) (hRL hy)
+  exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy) (hRL hy)
 
 theorem not_commute_a_x (h : Sec11Data G A c L a R Y d x s r g) : a * x ≠ x * a := by
   intro hax
@@ -668,7 +609,7 @@ theorem commutator_le_V (h : Sec11Data G A c L a R Y d x s r g) (hrg : r * g = g
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with hy | hy | hy | hy <;> rw [hy]
     exacts [hRV hrR, hgV, Subgroup.le_normalizer hsV, Subgroup.le_normalizer hxV]
-  refine (Subgroup.commutator_mono hPT hPT).trans (commutator_closure_le ?_ ?_)
+  refine (Subgroup.commutator_mono hPT hPT).trans (commutator_le_of_gens ?_ ?_)
   · rw [Subgroup.closure_le]
     exact hTN
   · have hrg' : ⁅r, g⁆ = 1 := by rw [commutatorElement_eq_one_iff_mul_comm, hrg]
@@ -683,17 +624,17 @@ theorem commutator_le_V (h : Sec11Data G A c L a R Y d x s r g) (hrg : r * g = g
         exact V.one_mem
       · rw [hy, hz, hrg']
         exact V.one_mem
-      · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hsV)
-      · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hxV)
+      · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hsV)
+      · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hxV)
     · rcases hz with hz | hz | hz | hz
       · rw [hy, hz, hgr']
         exact V.one_mem
       · rw [hy, hz, commutatorElement_self]
         exact V.one_mem
-      · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hsV)
-      · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hxV)
-    · exact commutator_mem_of_mem_left (by rw [hy]; exact hsV) hzN
-    · exact commutator_mem_of_mem_left (by rw [hy]; exact hxV) hzN
+      · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hsV)
+      · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hxV)
+    · exact commutator_mem_of_left (by rw [hy]; exact hsV) hzN
+    · exact commutator_mem_of_left (by rw [hy]; exact hxV) hzN
 
 theorem comm_s_a_mem (h113 : Item113) (h : Sec11Data G A c L a R Y d x s r g) :
     s * a * s⁻¹ * a⁻¹ ∈ Subgroup.zpowers c := by
@@ -734,7 +675,7 @@ theorem c_mem_commutator (h113 : Item113) (h : Sec11Data G A c L a R Y d x s r g
     mem_zpowers_of_orderOf_dvd (Subgroup.mem_zpowers c) hz
       (by rw [hc3, orderOf_eq_prime hz3 hz1])
   have hsP : s ∈ sec11P R g := le_sup_left (a := R) (Item1116Proof.mem_R h).2.2
-  have haP : a ∈ sec11P R g := le_sup_left (a := R) (A_le_R h.toHyp91 h.a_mem)
+  have haP : a ∈ sec11P R g := le_sup_left (a := R) (le_R_of_hyp91 h.toHyp91 h.a_mem)
   have hzP : s * a * s⁻¹ * a⁻¹ ∈ ⁅sec11P R g, sec11P R g⁆ :=
     Subgroup.commutator_mem_commutator hsP haP
   exact Subgroup.zpowers_le.mpr hzP hcz
@@ -751,7 +692,7 @@ theorem d_mem_commutator (h : Sec11Data G A c L a R Y d x s r g)
   have hj0 : j ≠ 0 := by
     rintro rfl
     apply h.g_not_mem
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     rw [hij, pow_zero, mul_one]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers c) i
   have hcP : c ∈ sec11P R g := le_sup_left (a := R) (c_mem_of_hyp91 h.toHyp91)
@@ -782,7 +723,7 @@ theorem d_mem_commutator (h : Sec11Data G A c L a R Y d x s r g)
 theorem mem_closure_c_d (h : Sec11Data G A c L a R Y d x s r g) {y : G}
     (hy : y ∈ Subgroup.closure ({s, x} : Set G)) (hy3 : y ^ 3 = 1) :
     y ∈ Subgroup.closure ({c, d} : Set G) := by
-  obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x hy
+  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x hy
   have hc : Commute (s ^ i) (x ^ j) := Commute.zpow_zpow h.commute_s_x i j
   have h1 : (s ^ i) ^ 3 * (x ^ j) ^ 3 = 1 := by
     rw [← hc.mul_pow]
@@ -865,10 +806,10 @@ theorem normalizer_P_le_d (h113 : Item113) (h117 : Item117)
     Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.le_normalizer hp)) hn
   have hc : (Subgroup.zpowers d).map (MulAut.conj (p⁻¹ * n)).toMonoidHom =
       Subgroup.zpowers c := by
-    rw [← map_conj_map_conj, hpD, map_conj_map_conj, inv_mul_cancel, map_one]
+    rw [← Subgroup.map_conj_map_conj, hpD, Subgroup.map_conj_map_conj, inv_mul_cancel, map_one]
     ext y
     simp
-  have hPc := le_normalizer_map_conj hpN hPd
+  have hPc := ggQ2_trivialLine_conj_normalizer hpN hPd
   rw [hc] at hPc
   exact h.g_not_mem
     (hPc ((le_sup_right : Subgroup.zpowers g ≤ sec11P R g) (Subgroup.mem_zpowers g)))
@@ -896,7 +837,7 @@ theorem not_yNotField (h45 : Sec4.Item4_5) (h113 : Item113)
   have ha3 : a ^ 3 = 1 := hAe.2 a h.a_mem
   have hc3 : c ^ 3 = 1 := hAe.2 c h.mem_A
   have hac : a * c = c * a := congrArg Subtype.val (hAe.1.is_comm.comm ⟨a, h.a_mem⟩ ⟨c, h.mem_A⟩)
-  have hRc := le_centralizer_of_le_normalizer_zpowers (orderOf_c_d h).1 h.isSylowOf.isPGroup
+  have hRc := Sec12.le_centralizer_of_isPGroup (orderOf_c_d h).1 h.isSylowOf.isPGroup
     h.isSylowOf.le
   have hsR := (Item1116Proof.mem_R h).2.2
   have hsc : s * c = c * s := Subgroup.mem_centralizer_singleton_iff.mp (hRc hsR)
@@ -961,15 +902,15 @@ theorem not_yNotField (h45 : Sec4.Item4_5) (h113 : Item113)
     le_antisymm (Subgroup.zpowers_le.mpr hau_mem) (Subgroup.zpowers_le.mpr he_mem)
   have hcent : Subgroup.centralizer ({e} : Set G) =
       Subgroup.centralizer ({u * a * u⁻¹} : Set G) := by
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, ← hzp,
-      ← GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [centralizer_singleton_eq_centralizer_zpowers, ← hzp,
+      ← centralizer_singleton_eq_centralizer_zpowers]
   have hYu : Y.map (MulAut.conj u).toMonoidHom ∈ thetaComponentsAt 3 e := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj u) h.mem_thetaComponentsAt_Y
     rw [thetaComponentsAt_eq_thetaComponentsIn, MulAut.conj_apply] at h1
     rw [thetaComponentsAt_eq_thetaComponentsIn, hcent]
     exact h1
   have hKeq : sec11K L e = (sec11K L a).map (MulAut.conj u).toMonoidHom := by
-    rw [← sec11K_map_conj' huL a]
+    rw [← ChooseG.sec11K_map_conj huL a]
     unfold sec11K
     rw [hcent, MulAut.conj_apply]
   have hKY : sec11K L e ≤ Y.map (MulAut.conj u).toMonoidHom := by
@@ -989,7 +930,7 @@ theorem not_yNotField (h45 : Sec4.Item4_5) (h113 : Item113)
       _ = 1 := by rw [h2]; group
   have hYeq :=
     PartOne.EmbeddingFixedResidual.eq_of_perfect_le_of_mem_thetaComponentsAt Nat.prime_three
-      hYe hYu hK1 (Sec6.isPerfect_inSubgroup_perfectResidual _) hKe hKY
+      hYe hYu hK1 (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) hKe hKY
   have hfu := KFacts.InducesStdKind.map (MulAut.conj u).toMonoidHom Y
     (KFacts.thetaQuotMap_iff_of_injective _ (MulAut.conj u).injective Y) hf
   have hcu : (MulAut.conj u).toMonoidHom c = c := by
@@ -1015,3 +956,19 @@ section Main
 end Main
 
 end CFSG.RankThree.PartTwo.Sec11
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec11.Item1119Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R : Subgroup G} {Y : Subgroup G} {d : G} {x : G} {s : G} {r : G} {g : G}
+
+public theorem R_le_centralizer_c (h : Sec11Data G A c L a R Y d x s r g) :
+    R ≤ Subgroup.centralizer ({c} : Set G) :=
+  Sec12.le_centralizer_of_isPGroup (Item1115Proof.orderOf_c_d h).1 h.isSylowOf.isPGroup
+    h.isSylowOf.le
+
+end CFSG.RankThree.PartTwo.Sec11.Item1119Proof

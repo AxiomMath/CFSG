@@ -8,6 +8,10 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2214d
 import CFSG.LocalAnalysis.UniquenessCase.UC1K337
 import CFSG.GH74.KGroups.CoverEven
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NearPSU3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -49,15 +53,8 @@ theorem uc22s13c_inner_of_isU3 {M K : Subgroup G} (hK : K ∈ calC M)
   have hyr' : (⟨y, hy⟩ : ↥M) ^ r = 1 := Subtype.ext (by simpa using hyr)
   refine uc22s13c_mem_sup_of_inner hKn hy ?_
   obtain ⟨e⟩ := PartTwo.s13_bar_equiv hK
-  refine uc22p2214_out_mem_of_congr e.symm (uc22p2214_inner_of_prime_U3 hU hr hrn ?_)
+  refine mem_range_conj_of_congr e.symm (uc22p2214_inner_of_prime_U3 hU hr hrn ?_)
   rw [← map_pow, ← map_pow, ← map_pow, hyr', map_one, map_one, map_one]
-
-theorem uc22s13c_dvd_two_pow_two_mul_sub_one {q m : ℕ} (h : q ∣ 2 ^ m + 1) :
-    q ∣ 2 ^ (2 * m) - 1 := by
-  have h1 : 2 ^ (2 * m) - 1 = (2 ^ m + 1) * (2 ^ m - 1) := by
-    rw [← Nat.sq_sub_sq, one_pow, ← pow_mul, mul_comm m 2]
-  rw [h1]
-  exact dvd_mul_of_dvd_left h _
 
 theorem uc22s13c_three_lt_minFac {m k : ℕ} (hk : m = 2 ^ k) (hm2 : 2 ≤ m) :
     (Nat.minFac (2 ^ m + 1)).Prime ∧ 3 < Nat.minFac (2 ^ m + 1) ∧
@@ -105,17 +102,17 @@ theorem uc22s13c_not_isU3 (D : Data G) (hH : Hyp131 D) (h846 : F08.R846 D)
     · exact absurd hthin (PartTwo.S17.not_thin8_of_isU3 hU₀)
     · exact h
   have hm2 : 2 ≤ m := PartTwo.s13_two_le_of_isU3 hU
-  have hr7 : 7 ≤ r := PartTwo.s13_seven_le_of_dvd hs hr hrs
+  have hr7 : 7 ≤ r := seven_le_of_prime_dvd_two_pow_sub_one hs hr hrs
   have hr2 : r ≠ 2 := by omega
   obtain ⟨hq, hq3, hqd⟩ := uc22s13c_three_lt_minFac hk hm2
   set q := Nat.minFac (2 ^ m + 1)
   have hKn : (K.subgroupOf D.M).Normal := hH.normal K hK
   have hse : CFSG.RankThree.PartOne.IsStronglyPEmbedded q D.M :=
     h846 K hK m (uc22p22d_isSU3_of_isU3 hK.2.2 hU) q hq hq3 hqd
-  have hNY := PartTwo.s13_normalizer_map_conj_le g
+  have hNY := normalizer_map_conj_le g
     (hH.uniq L hL n hshape s hs hsn r hr hrs X hXL hXr).1
   have hYr : Nat.card ↥(X.map (MulAut.conj g).toMonoidHom) = r :=
-    (PartTwo.s13_card_map_conj X g).trans hXr
+    (card_map_mulAutConj X g).trans hXr
   have hin : X.map (MulAut.conj g).toMonoidHom ≤ K ⊔ cMStar D.M K := by
     intro y hy
     have hyr : y ^ r = 1 := by
@@ -130,7 +127,7 @@ theorem uc22s13c_not_isU3 (D : Data G) (hH : Hyp131 D) (h846 : F08.R846 D)
   have hqK : q ∣ Nat.card ↥(barImage D.M K) := by
     rw [hcard]
     exact (CFSG.SignalizerFunctorTheorem.CatalogBridge.prime_dvd_card_psu3_iff (by omega) hq
-      (by omega)).2 (Or.inr (Or.inl (uc22s13c_dvd_two_pow_two_mul_sub_one hqd)))
+      (by omega)).2 (Or.inr (Or.inl (dvd_two_pow_double_sub_one hqd)))
   have hrK : r ∣ Nat.card ↥(barImage D.M K) :=
     PartTwo.s13_r_dvd_card_bar D hq (by omega) hse hr hr2 hYM hYr hg hNY hK hin hqK
   have hrK' : r ∣ Nat.card (Bar2 K) := by

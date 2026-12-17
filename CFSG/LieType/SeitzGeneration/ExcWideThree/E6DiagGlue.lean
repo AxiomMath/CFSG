@@ -10,6 +10,8 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6Heisenberg
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiag
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagAssembly
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -65,7 +67,7 @@ theorem e6_normalized_of_fixedRoot
     (fun k l hk hl hkl => absurd (by omega : k = l) hkl) (fun _ => by simpa using hw) {β}
     (fun _ => Set.mem_singleton _)
   have hvU : v ∈ U := by
-    rw [hU, ← rootSpan_singleton]
+    rw [hU, ← Quasithin.SmithCurtis.Chev.rootSpan_singleton]
     exact hvspan
   have hvRL : v ∈ RL := ⟨hvU, hvF⟩
   have hg0F : entrywiseFrobGL Tag.E6 L (ringChar K) e D.g0 = D.g0 * n := by
@@ -73,7 +75,7 @@ theorem e6_normalized_of_fixedRoot
   have huLad : D.g0 * v * D.g0⁻¹ ∈ adjointGroup Tag.E6 L := by
     refine mul_mem (mul_mem D.hg0C ?_) (inv_mem D.hg0C)
     have := rootSpan_le_adjointGroup (τ := Tag.E6) (K := L) ({β} : Set (Fin Tag.E6.rank → ℤ))
-    exact this (by rw [rootSpan_singleton]; exact hvU)
+    exact this (by rw [Quasithin.SmithCurtis.Chev.rootSpan_singleton]; exact hvU)
   have hFv : entrywiseFrobGL Tag.E6 L (ringChar K) e v = n⁻¹ * v * n := by
     have h1 : n * entrywiseFrobGL Tag.E6 L (ringChar K) e v * n⁻¹ = v := by
       have := hvF
@@ -819,7 +821,7 @@ theorem exists_e6HeisenbergFrame {K : Type} [Field K] [Finite K] (hK3 : ringChar
     rw [hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
   have hFix : Units.map (entrywiseHom Fr) (baseChangeGL ι₀ (g₁ : ModGL Tag.E6 K)) =
       baseChangeGL ι₀ (g₁ : ModGL Tag.E6 K) := by
-    rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hpq : Nat.Coprime 3 (ℓ ^ (f : ℕ)) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2
@@ -830,7 +832,7 @@ theorem exists_e6HeisenbergFrame {K : Type} [Field K] [Finite K] (hK3 : ringChar
   obtain ⟨w', z, hz, hu, hga', hT⟩ := E6Heis.lang_step_single (L := L) (ℓ := ℓ) (f : ℕ) f.pos hpq
     (inv_mem hc₂) a ha3 hga hFix
   have hzC : z ∈ adjointGroup Tag.E6 L :=
-    sup_le torusGroup_le_adjointGroup' (rootSpan_le_adjointGroup L _) hz
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _) hz
   have hg0C : c₂⁻¹ * z ∈ adjointGroup Tag.E6 L := mul_mem (inv_mem hc₂) hzC
   obtain ⟨u, b', hu', hconj⟩ := E6Heis.exists_rootSpan_conj_form a b w (m := z) hz
   have hg₂' : (c₂⁻¹ * z)⁻¹ * baseChangeGL ι₀ (g₂ : ModGL Tag.E6 K) * (c₂⁻¹ * z) =
@@ -1025,7 +1027,7 @@ theorem exists_twE6HeisenbergFrame (ℓ f : ℕ) (hℓ : ℓ.Prime) (hℓ3 : ℓ
   obtain ⟨w', z, hz, hu, hga', hT⟩ :=
     E6Heis.lang_step_single_tw (L := L) (ℓ := ℓ) f hf (inv_mem hc₂) a ha3 hga hFix
   have hzC : z ∈ adjointGroup TwistTag.E6.tag L :=
-    sup_le torusGroup_le_adjointGroup' (rootSpan_le_adjointGroup L _) hz
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _) hz
   have hg0C : c₂⁻¹ * z ∈ adjointGroup TwistTag.E6.tag L := mul_mem (inv_mem hc₂) hzC
   obtain ⟨u, b', hu', hconj⟩ := E6Heis.exists_rootSpan_conj_form a b w (m := z) hz
   have hg₂' : (c₂⁻¹ * z)⁻¹ * baseChangeGL ι₀ (g₂ : ModGL TwistTag.E6.tag K) * (c₂⁻¹ * z) =
@@ -1144,7 +1146,7 @@ theorem rootChar_eq_one_iff_dvd {L : Type} [Field L] {ω : Lˣ} (hω : IsPrimiti
     (v : Fin Tag.E6.rank → ℤ) :
     rootChar a v = 1 ↔ (3 : ℤ) ∣ ∑ i, v i * (k i : ℤ) := by
   have h1 : rootChar a v = ω ^ (∑ i, v i * (k i : ℤ)) := by
-    rw [rootChar, ← prod_zpow_eq_zpow_sum_of_group]
+    rw [rootChar, ← prodZpowSum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [hak i, ← zpow_natCast, ← zpow_mul, mul_comm]
   rw [h1]

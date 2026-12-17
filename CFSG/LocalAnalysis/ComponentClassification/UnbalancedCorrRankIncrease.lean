@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCRankGap
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitEverySource
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSwapReplacement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -73,7 +75,7 @@ theorem swapped_fixed_source_replacement {a b e : G} {J L M : Subgroup G}
   obtain ⟨heL, heLa, hLe, hLae, hTeHbe, hTepc, hTeV, hVE, -, -, φTe, -⟩ :=
     UGSChain.core_trivial_orbit_fixed_layer_containment hb he hab hbe hLb hL hKe
   have heK : e ∈ normalizer ((L ⊔ conjugate L a : Subgroup G) : Set G) :=
-    mem_normalizer_sup heL heLa
+    mem_normalizer_sup' heL heLa
   obtain ⟨hWTU, -, -, -, -, hWV, hWcl⟩ :=
     correspondence_nested_fixed_layer_normal_closure h1 he hbe heJ heK hJe hKe
       rfl rfl rfl rfl
@@ -128,7 +130,7 @@ theorem swapped_fixed_source_replacement {a b e : G} {J L M : Subgroup G}
     have hq2 := UGSChain.map_mk_eq_of_sup_pPrimeCore hLaHb hLa
       (gsFixedLayer_sup_map_pPrimeCore he hLaq heLa hLae)
     rw [hTeq] at hq1
-    exact hne (UGSChain.eq_of_subgroupOf_eq hLaHb hLb
+    exact hne (subgroupOf_injective_of_le hLaHb hLb
       (pComponent_eq_of_map_eq hLa hL (hq2.trans hq1.symm)))
   refine ⟨hMne, fun hiso => hMne ?_⟩
   have hMaM : conjugate M a ≤ M := le_sup_right.trans hiso.2.1.le

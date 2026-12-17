@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H7
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H6
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -14,26 +18,12 @@ variable {n : ℕ}
 theorem smul_eq_mulVec' (g : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) (v : Fin n → ZMod 2) :
     g • v = (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v := rfl
 
-theorem ext_mulVec {g h : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)}
-    (hgh : ∀ x, (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x =
-      (h : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) : g = h := by
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  have := congrFun (hgh (Pi.single j 1)) i
-  simpa [mulVec_single_one] using this
-
 theorem mulVec_inv_of_mulVec {g : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)}
     {x y : Fin n → ZMod 2} (h : (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x = y) :
     ((g⁻¹ : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ y =
       x := by
   rw [← h, mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
     Matrix.SpecialLinearGroup.coe_one, one_mulVec]
-
-theorem mulVec_ne_zero (g : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) {x : Fin n → ZMod 2}
-    (hx : x ≠ 0) : (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x ≠ 0 := by
-  intro h
-  apply hx
-  rw [← mulVec_inv_of_mulVec h, mulVec_zero]
 
 abbrev stabV (v : Fin n → ZMod 2) : Subgroup (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) :=
   MulAction.stabilizer _ v
@@ -52,7 +42,7 @@ theorem card_stabV_four {v : Fin 4 → ZMod 2} (hv : v ≠ 0) : Nat.card (stabV 
     ext w
     constructor
     · rintro ⟨g, rfl⟩
-      exact mulVec_ne_zero g hv
+      exact B412.mulVec_ne_zero g hv
     · intro hw
       obtain ⟨g, hg⟩ := exists_mulVec_eq hv hw
       exact ⟨g, hg⟩
@@ -103,7 +93,7 @@ theorem conj_trv (g : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) (u w : Fin n �
     refine ⟨u, h, ?_⟩
     rw [inv_eq_iff_mul_eq_one, trv_mul_trv]
     convert trv_zero w
-    exact add_self_vec u
+    exact inv_add_self_fin u
 
 theorem elV_le_stabV (w : Fin n → ZMod 2) : elV w ≤ stabV w := by
   rintro _ ⟨u, h, rfl⟩

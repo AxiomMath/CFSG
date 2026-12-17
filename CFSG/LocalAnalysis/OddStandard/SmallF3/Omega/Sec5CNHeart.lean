@@ -35,18 +35,10 @@ theorem sec5cn_heart_of {φ : (Fin 8 → ZMod 2) → G} {A H : Subgroup G}
     rw [Subgroup.mem_bot, inv_mul_eq_one] at h1
     exact ⟨v, hv, h1⟩
 
-theorem sec5cn_isEvenVec_zero : IsEvenVec (0 : Fin 8 → ZMod 2) := by
-  simp [IsEvenVec]
-
-theorem sec5cn_isEvenVec_add {v w : Fin 8 → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp only [Pi.add_apply, Finset.sum_add_distrib, hv, hw, add_zero]
-
 variable {φ : (Fin 8 → ZMod 2) → G} {A : Subgroup G}
 
 theorem Sec5CNHeart.zero (h : Sec5CNHeart φ A) : φ 0 = 1 :=
-  (h.eq_one 0 sec5cn_isEvenVec_zero).mpr (Or.inl rfl)
+  (h.eq_one 0 sec5b_isEvenVec_zero).mpr (Or.inl rfl)
 
 theorem Sec5CNHeart.sq (h : Sec5CNHeart φ A) {v : Fin 8 → ZMod 2} (hv : IsEvenVec v) :
     φ v * φ v = 1 := by
@@ -119,11 +111,11 @@ theorem sec5cn_exists_ab {KK : Subgroup G} {z : G} (h : Sec5CNHeart φ A)
   have evB : IsEvenVec (sec5cnVec {0, 2}) := hB.1
   refine ⟨φ (sec5cnVec {0, 1}), φ (sec5cnVec {0, 2}), (hK _).mpr ⟨_, hA, rfl⟩,
     (hK _).mpr ⟨_, hB, rfl⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have := h.ne_of evA sec5cn_isEvenVec_zero e1 e2
+  · have := h.ne_of evA sec5b_isEvenVec_zero e1 e2
     rwa [h.zero] at this
   · rw [hz]
     exact h.ne_of evA hzE a1 a2
-  · have := h.ne_of evB sec5cn_isEvenVec_zero f1 f2
+  · have := h.ne_of evB sec5b_isEvenVec_zero f1 f2
     rwa [h.zero] at this
   · rw [hz]
     exact h.ne_of evB hzE b1 b2
@@ -160,10 +152,10 @@ theorem sec5cn_exists_a1 {PP : Subgroup G} {z t : G} (h : Sec5CNHeart φ A)
     rw [hz]
     exact h.sq hzE
   have hu₁1 : φ (sec5cnVec {4, 5}) ≠ 1 := by
-    have := h.ne_of evC sec5cn_isEvenVec_zero e1 e2
+    have := h.ne_of evC sec5b_isEvenVec_zero e1 e2
     rwa [h.zero] at this
   have hu₂1 : φ (sec5cnVec {4, 6}) ≠ 1 := by
-    have := h.ne_of evD sec5cn_isEvenVec_zero f1 f2
+    have := h.ne_of evD sec5b_isEvenVec_zero f1 f2
     rwa [h.zero] at this
   have hu₁z : φ (sec5cnVec {4, 5}) ≠ z := by
     rw [hz]
@@ -173,7 +165,7 @@ theorem sec5cn_exists_a1 {PP : Subgroup G} {z t : G} (h : Sec5CNHeart φ A)
     exact h.ne_of evD hzE b1 b2
   have hu₁₂1 : φ (sec5cnVec {4, 5}) * φ (sec5cnVec {4, 6}) ≠ 1 := by
     rw [← h.mul _ _ evC evD]
-    have := h.ne_of (sec5cn_isEvenVec_add evC evD) sec5cn_isEvenVec_zero
+    have := h.ne_of (sec5cn_isEvenVec_add evC evD) sec5b_isEvenVec_zero
       (by simpa using c1) (by simpa using c2)
     rwa [h.zero] at this
   have hu₁₂z : φ (sec5cnVec {4, 5}) * φ (sec5cnVec {4, 6}) ≠ z := by

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.WeakModules
 public import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
 public import CFSG.LocalAnalysis.RankThreeUC.Section12.NonTISigmaPrimeRank.NonTISigmaPrimeRank
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

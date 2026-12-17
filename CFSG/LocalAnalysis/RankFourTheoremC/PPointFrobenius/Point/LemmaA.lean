@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Point.Kx
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Critical
 import CFSG.LocalAnalysis.RankThreeTheoremC.PSLTwoPElements
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Point.Data
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.PSLTwoPElements
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -58,31 +61,6 @@ theorem pt_keyF (hG : FrobGlobal G) (hloc : CFSG.AGLEmbedding.D1Local p P M) {r 
     CFSG.PreuniquenessRankFour.Helpers.normalizer_le_weakCore r hDF (by omega) (by omega)
   have hNM : Subgroup.normalizer (D : Set G) ≤ M := hN.trans hcoreM
   exact hK₀ (hKD.trans hNM)
-
-private theorem isSimpleGroup_psl_pt {q m : ℕ} [Fact q.Prime] (hq5 : 5 ≤ q) (hm : 3 ≤ m) :
-    IsSimpleGroup PSL(2, GaloisField q m) := by
-  refine Matrix.ProjectiveSpecialLinearGroup.rank_two_simple ?_
-  rw [GaloisField.card q m (by omega)]
-  have h := Nat.pow_le_pow_right (by omega : q > 0) (by omega : 1 ≤ m)
-  rw [Nat.pow_one] at h
-  omega
-
-private theorem commutator_eq_self_psl_pt {H : Type} [Group H] {q m : ℕ} [Fact q.Prime]
-    (hq5 : 5 ≤ q) (hm : 3 ≤ m) {L : Subgroup H} (e : L ≃* PSL(2, GaloisField q m)) :
-    ⁅L, L⁆ = L := by
-  have : IsSimpleGroup PSL(2, GaloisField q m) := isSimpleGroup_psl_pt hq5 hm
-  have : IsSimpleGroup L := e.isSimpleGroup
-  rw [← Subgroup.isPerfect_iff, Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with h | h
-  · exfalso
-    obtain ⟨l, hl1⟩ := exists_ne (1 : L)
-    refine hl1 (Subtype.ext (eq_one_of_commute_of_mulEquiv_psl_two e l.2 fun g hg => ?_))
-    have hmem : ⁅(⟨g, hg⟩ : L), l⁆ ∈ commutator L := by
-      rw [_root_.commutator_def]
-      exact commutator_mem_commutator (mem_top _) (mem_top _)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact congrArg Subtype.val hmem
-  · exact h
 
 private theorem commutator_eq_bot_of_pt [Fact p.Prime] (hG : FrobGlobal G)
     (hloc : CFSG.AGLEmbedding.D1Local p P M) {n : ℕ} (hp5 : 5 ≤ p) (hn : 3 ≤ n)

@@ -13,9 +13,6 @@ namespace J2Cz
 
 open QM
 
-theorem linePerm_conj (p : QM) : linePerm (MulAut.conj p) = 1 :=
-  Equiv.ext fun j => (linePerm_eq (conj_x p j)).trans (Perm.one_apply j).symm
-
 theorem eq_one_of_conj_mem_L0 {p : QM} (hp : MulAut.conj p ∈ L0) : MulAut.conj p = 1 := by
   refine aut_ext fun j => ?_
   rw [hp j.succ, linePerm_conj, Perm.one_apply, MulAut.one_apply]

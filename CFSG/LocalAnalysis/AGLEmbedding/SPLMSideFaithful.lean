@@ -3,6 +3,7 @@ module
 public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.AGLEmbedding.SPLMSideRankSix
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,21 +12,6 @@ namespace CFSG.AGLEmbedding.SPLMSide
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_mem_centralizer {Λ : Subgroup G} {g v : G}
-    (hg : g ∈ Subgroup.normalizer (Λ : Set G)) (hv : v ∈ Subgroup.centralizer (Λ : Set G)) :
-    g * v * g⁻¹ ∈ Subgroup.centralizer (Λ : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hv ⊢
-  intro y hy
-  have hy' : g⁻¹ * y * g ∈ Λ := by
-    have := (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * y * g)).mpr
-    apply this
-    simpa [mul_assoc] using hy
-  have h := hv _ hy'
-  calc y * (g * v * g⁻¹) = g * ((g⁻¹ * y * g) * v) * g⁻¹ := by group
-    _ = g * (v * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-    _ = g * v * g⁻¹ * y := by group
 
 theorem mem_normalizer_of_rank {p r : ℕ} [Fact p.Prime] {u c : G} {X Λ : Subgroup G}
     (hΛ : CFSG.IsComponent Λ) (hup : ∃ k : ℕ, u ^ p ^ k = 1)
@@ -70,8 +56,8 @@ theorem inf_centralizer_le_of_moved {c : G} {T X Λ : Subgroup G} (hXT : X ≤ T
       intro y hy
       exact (hXE x hx y hy).symm)) inf_le_left
     (fun t ht v hv => ⟨T.mul_mem (T.mul_mem ht hv.1) (T.inv_mem ht),
-      conj_mem_centralizer (hTN ht) hv.2⟩)
-    (fun v hv => ⟨hcT v hv.1, conj_mem_centralizer hcN hv.2⟩)
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hTN ht) hv.2⟩)
+    (fun v hv => ⟨hcT v hv.1, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hcN hv.2⟩)
   rcases hV with hV | hV
   · rw [hV]
   · exfalso

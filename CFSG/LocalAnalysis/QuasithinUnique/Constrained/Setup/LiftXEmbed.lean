@@ -103,10 +103,10 @@ theorem blockOf_map (hVX : V ≤ X) (hX : X ≤ Subgroup.normalizer (V : Set G))
         (top_le_normalizer_subgroupOf hVX hX) (D.map (autEmbed hVX).toMonoidHom)).map X.subtype =
       blockOf X R V hX D := by
   have hbaum : (baum (R.subgroupOf X)).map X.subtype = baum R := by
-    rw [← baum_map_of_injective X.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hRX]
+    rw [← MS93.S51.baum_map_inj X.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hRX]
   unfold blockOf
   rw [← oddOrderSubgroup_map_of_injective X.subtype_injective,
-    Subgroup.map_inf _ _ _ X.subtype_injective, Subgroup.map_sup, map_oddOrderSubgroup_top, hbaum,
+    Subgroup.map_inf _ _ _ X.subtype_injective, Subgroup.map_sup, C58.map_oddOrderSubgroup_top, hbaum,
     rhoPreimage_map hVX hX D]
 
 theorem modComm_map (hVX : V ≤ X) (D : Subgroup (MulAut V)) :

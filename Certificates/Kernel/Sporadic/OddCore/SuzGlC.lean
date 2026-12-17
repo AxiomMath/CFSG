@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.Sporadic.OddCore.SuzGlF
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -32,7 +35,7 @@ theorem kCent : centRSearch pK zK = true := by quickRfl
 theorem negCent : Bool.not (centRSearch pK (fun _ x => zK 0 x)) = true := by quickRfl
 
 theorem rtabs_get {k : Nat} (hk : k < 64) : rtabs[k]! = resTab ttabs[k]! :=
-  map_get _ (by rw [ttabs_size']; exact hk)
+  CFSG.getElem!_map_g _ (by rw [ttabs_size']; exact hk)
 
 theorem p0_eq : (fun k y => (p0Gens[k]!)[y]!) = pK := by
   funext k y
@@ -45,14 +48,14 @@ theorem p0_eq : (fun k y => (p0Gens[k]!)[y]!) = pK := by
       rw [e3] at e2
       exact e1.trans e2.symm
     have hp : p0Gens[k]! = unpack 42 6 (SuzGlR (k + 1)) := by
-      rw [show p0Gens[k]! = resTab t0Tabs[k]! from ofFn_get' _ hk, e, ← rtabs_get (by omega),
+      rw [show p0Gens[k]! = resTab t0Tabs[k]! from CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, e, ← rtabs_get (by omega),
         (qR (by omega)).1]
-    rw [hp, blt_t hk]
+    rw [hp, CFSG.blt_t hk]
     by_cases hy : y < 42
-    · rw [unpack_getElem! hy, blt_t hy]
-    · rw [getElem!_neg _ _ (by rw [CFSG.KS.PEnum.unpack_size]; exact hy), blt_f hy]
+    · rw [SporSch.unpack_getT hy, CFSG.blt_t hy]
+    · rw [getElem!_neg _ _ (by rw [SporSch.RuOrbKS.unpack_sizeR]; exact hy), CFSG.blt_false hy]
       rfl
-  · rw [getElem!_neg p0Gens k (by simp [p0Gens]; omega), blt_f hk]
+  · rw [getElem!_neg p0Gens k (by simp [p0Gens]; omega), CFSG.blt_false hk]
     rfl
 
 theorem z_eq : (fun j x => (zRes[j]!)[x]!) = zK := by
@@ -61,13 +64,13 @@ theorem z_eq : (fun j x => (zRes[j]!)[x]!) = zK := by
   by_cases hj : j < 4
   · have hz : zIL[j]! < 64 := by interval_cases j <;> decide
     have hp : zRes[j]! = unpack 42 6 (SuzGlR zIL[j]!) := by
-      rw [show zRes[j]! = rtabs[zI[j]!]! from ofFn_get' _ hj, zI_eq, (qR hz).1]
-    rw [hp, blt_t hj]
+      rw [show zRes[j]! = rtabs[zI[j]!]! from CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj, zI_eq, (qR hz).1]
+    rw [hp, CFSG.blt_t hj]
     by_cases hx : x < 42
-    · rw [unpack_getElem! hx, blt_t hx]
-    · rw [getElem!_neg _ _ (by rw [CFSG.KS.PEnum.unpack_size]; exact hx), blt_f hx]
+    · rw [SporSch.unpack_getT hx, CFSG.blt_t hx]
+    · rw [getElem!_neg _ _ (by rw [SporSch.RuOrbKS.unpack_sizeR]; exact hx), CFSG.blt_false hx]
       rfl
-  · rw [getElem!_neg zRes j (by simp [zRes]; omega), blt_f hj]
+  · rw [getElem!_neg zRes j (by simp [zRes]; omega), CFSG.blt_false hj]
     rfl
 
 theorem centRCheck_true : centRCheck = true := by

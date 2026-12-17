@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22a
 import CFSG.LocalAnalysis.UniquenessCase.UCKPRank1
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Bridge13
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -21,10 +22,10 @@ theorem uc22s13xn_pRank_le_one {M L : Subgroup G} (hL : L ∈ calC M) {n p : ℕ
     CFSG.Open.pRank p L ≤ 1 := by
   rw [← pRank_bar2_eq_of_odd hp hp2]
   have := PartTwo.s13_isSimple_of_isU3 hU
-  have hZ : center (Bar2 L) = ⊥ := uc22p22a_center_eq_bot (PartTwo.s13_nonabelian_bar hL)
+  have hZ : center (Bar2 L) = ⊥ := center_eq_bot_of_nonabelian (PartTwo.s13_nonabelian_bar hL)
   have hinj : Function.Injective (MulAut.conj : Bar2 L →* MulAut (Bar2 L)) := by
     rw [← MonoidHom.ker_eq_bot_iff,
-      CFSG.EvenSporadicStandard.Induction.AutInner.ker_conj_eq_center, hZ]
+      conj_ker_eq_center, hZ]
   refine CFSG.SectionRank.pRank_le hp.one_lt fun E _ hE => ?_
   have h := UCK.u3RankOne (Bar2 L) n (uc22p22d_isSU3_of_isU3 hL.2.2 hU) p hp hp2 hpn
     (E.map MulAut.conj) (Subgroup.map_le_range _ _) (CFSG.SectionRank.isElemAbelian_map hE _)

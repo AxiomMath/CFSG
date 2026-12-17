@@ -9,14 +9,6 @@ namespace CFSG.GH74.Generic.S45
 
 open Subgroup
 
-theorem card_range_eq_of_ker_eq {M A₁ A₂ : Type*} [Group M] [Group A₁] [Group A₂]
-    (ρ₁ : M →* A₁) (ρ₂ : M →* A₂) (h : ρ₁.ker = ρ₂.ker) :
-    Nat.card ρ₁.range = Nat.card ρ₂.range := by
-  have e₁ := Nat.card_congr (QuotientGroup.quotientKerEquivRange ρ₁).toEquiv
-  have e₂ := Nat.card_congr (QuotientGroup.quotientKerEquivRange ρ₂).toEquiv
-  rw [← e₁, ← e₂]
-  exact Nat.card_congr (QuotientGroup.quotientMulEquivOfEq h).toEquiv
-
 theorem card_range_normalizerMonoidHom_mul {X : Type*} [Group X] [Finite X] (H : Subgroup X) :
     Nat.card H.normalizerMonoidHom.range * Nat.card (centralizer (H : Set X)) =
       Nat.card (normalizer (H : Set X)) := by

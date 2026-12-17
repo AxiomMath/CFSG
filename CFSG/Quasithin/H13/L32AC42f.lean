@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC42e
 public import CFSG.Quasithin.H13.L32AC42b
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,7 +21,7 @@ variable {W : Subgroup G} (D : TopW T L V H W) [IsMulCommutative ↥(conjClosure
   QuotientGroup.lift _ D.act fun h hh => by
     rw [MonoidHom.mem_ker]
     refine D.act_eq_one_of_mem ?_
-    rwa [← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at hh
+    rwa [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hh
 
 theorem actS_mk (h : ↥H) : D.actS (QuotientGroup.mk' (CFSG.pCore 2 ↥H) h) = D.act h := rfl
 
@@ -48,7 +49,7 @@ theorem fix_of_comm_irr {K : Subgroup G} {Vs : Subgroup (Hat V H W)}
     · rw [pow_one]
       exact orderOf_eq_prime (by rw [pow_two, hg2]) h1
   have hginv : g⁻¹ = g := (eq_inv_of_mul_eq_one_left hg2).symm
-  have hst : g ∈ stabSub Vs := B5.mem_stabSub_of_inv hgV fun u hu => by rw [hginv]; exact hgV u hu
+  have hst : g ∈ stabSub Vs := LocalAnalysis.RankThreeUC.mem_stabSub_of_inv hgV fun u hu => by rw [hginv]; exact hgV u hu
   have hgen : ∀ b ∈ Subgroup.zpowers g, ∀ m ∈ Vs, b m ∈ Vs := by
     rintro _ ⟨i, rfl⟩ m hm
     exact ((stabSub Vs).zpow_mem hst i m).mpr hm
@@ -85,13 +86,13 @@ theorem actS_injective (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt13
   rw [injective_iff_map_eq_one]
   intro y hy
   obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥H) y
-  rw [mk_pCore_eq_one_iff]
+  rw [NF314pt.yo2_mk_one_iff]
   exact C.faithful D h28 h1222 h1332 h1334 h5 hLie h hy
 
 theorem fix_actS_eq_one (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
     (h5 : Lemma14_7_5) {x : ↥H ⧸ CFSG.pCore 2 ↥H} (hx : x ∈ modO2Image H (l1 T L V))
     (hx1 : x ≠ 1) {m : Hat V H I} (hm : D.actS x m = m) : m = 1 := by
-  have hLz := eq_zpowers_of_card_three (C.card_lb h1222 h1332 h1334) hx hx1
+  have hLz := AGLEmbeddingD2.McLaughlin.OddIndex.eq_zpowers_of_card_three (C.card_lb h1222 h1332 h1334) hx hx1
   have hfix := C.fixV_autOf_l1 D h5 h1332
   have hmf : m ∈ fixV (D.autOf (l1 T L V)) := by
     rw [mem_fixV]
@@ -149,7 +150,7 @@ theorem actS_mem_stab (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt
     rw [eq_comm, ← mul_inv_eq_one, ← pow_two]
     calc a ^ 2 * a⁻¹⁻¹ = a ^ 3 := by rw [inv_inv, ← pow_succ]
       _ = 1 := h3
-  refine B5.mem_stabSub_of_inv hfwd fun w hw => ?_
+  refine LocalAnalysis.RankThreeUC.mem_stabSub_of_inv hfwd fun w hw => ?_
   rw [hinv, MulAut.mul_apply]
   exact hfwd _ (hfwd w hw)
 
@@ -170,7 +171,7 @@ theorem isCompl_of_stab (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt1
   have hirr : ∀ J ≤ Vs, (∀ k ∈ D.autOf K, ∀ v ∈ J, k v ∈ J) → J = ⊥ ∨ J = Vs :=
     fun J hJ hJk => hirr0 J hJk bot_le hJ
   have hx3 := C.pow_three_of_mem h1222 h1332 h1334 hx
-  have hLz := eq_zpowers_of_card_three (C.card_lb h1222 h1332 h1334) hx hx1
+  have hLz := AGLEmbeddingD2.McLaughlin.OddIndex.eq_zpowers_of_card_three (C.card_lb h1222 h1332 h1334) hx hx1
   have hac : ∀ k ∈ D.autOf K, a * k = k * a := fun k hk => D.actS_comm (C.hc hx) hk
   have hL : ∀ l : ↥H, (l : G) ∈ l1 T L V → ∃ k : ℤ, D.act l = a ^ k := by
     intro l hl
@@ -190,7 +191,7 @@ theorem isCompl_of_stab (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt1
   have hTmem : ∀ g : ↥H, (g : G) ∈ T → D.act g ∈ D.autOf T := fun g hg => ⟨g, hg, rfl⟩
   have hne : Vs.map a.toMonoidHom ≠ Vs := by
     intro hxV
-    have hast : a ∈ stabSub Vs := B5.mem_stabSub_of_inv
+    have hast : a ∈ stabSub Vs := LocalAnalysis.RankThreeUC.mem_stabSub_of_inv
       (fun v hv => hxV ▸ (⟨v, hv, rfl⟩ : a v ∈ Vs.map a.toMonoidHom)) fun v hv => by
         rw [← hxV] at hv
         obtain ⟨w, hw, rfl⟩ := hv
@@ -212,7 +213,7 @@ theorem isCompl_of_stab (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt1
     have ht1' : t = 1 :=
       C.actS_injective D h28 h1222 h1332 h1334 h5 hLie (ht1.trans (map_one _).symm)
     rw [ht1', one_mul, inv_one, mul_one] at htx
-    exact hx1 (eq_one_of_cube_of_sq hx3 (by nth_rewrite 2 [htx]; exact mul_inv_cancel x))
+    exact hx1 (eq_one_of_pow_three_of_mul_self hx3 (by nth_rewrite 2 [htx]; exact mul_inv_cancel x))
   have hxVinv : ∀ k ∈ D.autOf K, ∀ v ∈ Vs.map a.toMonoidHom, k v ∈ Vs.map a.toMonoidHom := by
     rintro k hk _ ⟨v, hv, rfl⟩
     refine ⟨k v, hinv k hk v hv, ?_⟩

@@ -1,6 +1,13 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLL34c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,7 +47,7 @@ theorem kt_involution (hs : SPLSetup D.toSPLNot0) {κ : G} (hκ : κ ∈ D.K)
   have htt := t_mul_t D hs
   have hti : D.t⁻¹ = D.t := inv_eq_of_mul_eq_one_right htt
   have hzt := z_comm_t D hs
-  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_commute hs.comps.comm hκ
+  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hκ
   obtain ⟨a, ha_def⟩ : ∃ a : G, a = D.t * k₁ * D.t⁻¹ := ⟨_, rfl⟩
   obtain ⟨b, hb_def⟩ : ∃ b : G, b = D.t * k₂ * D.t⁻¹ := ⟨_, rfl⟩
   have ha : a ∈ D.K₂ := by rw [ha_def]; exact t_conj_K₁ D hs k₁ hk₁
@@ -135,7 +142,7 @@ theorem inv_classes (hs : SPLSetup D.toSPLNot0) {x : G} (hx : orderOf x = 2) :
   have htt := t_mul_t D hs
   obtain ⟨g, hg⟩ := exists_conj_mem_S D hx
   have hconj : IsConj (g * x * g⁻¹) x := isConj_iff.mpr ⟨g⁻¹, by group⟩
-  have hs2 : orderOf (g * x * g⁻¹) = 2 := by rw [orderOf_conj']; exact hx
+  have hs2 : orderOf (g * x * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hx
   rcases mem_K_or_mul_of_index_two (D.S : Subgroup G) D.K D.t hs.syl.t_mem (t_not_mem_K D hs)
       hs.syl.index _ hg with h | h
   · by_cases hz : g * x * g⁻¹ = D.z
@@ -188,7 +195,7 @@ theorem t_le_normalizer_K (hs : SPLSetup D.toSPLNot0) : zpowers D.t ≤ normaliz
 theorem F_normalizes_Kt (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) :
     ∀ y ∈ D.F, ∀ x ∈ D.Kt, y * x * y⁻¹ ∈ D.Kt := by
   intro y hy x hx
-  obtain ⟨κ, hκ, τ, hτ, rfl⟩ := mem_sup_of_le_normalizer (t_le_normalizer_K D hs) hx
+  obtain ⟨κ, hκ, τ, hτ, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (t_le_normalizer_K D hs) hx
   have hyt : y * D.t = D.t * y := mem_centralizer_singleton_iff.mp (hc.F_eq hy)
   have hyτ : y * τ * y⁻¹ = τ := by
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hτ
@@ -204,7 +211,7 @@ theorem F_normalizes_Kt (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) :
 theorem odd_mem_K_of_mem_Kt (hs : SPLSetup D.toSPLNot0) {f : G} (hf : f ∈ D.Kt)
     (hodd : Odd (orderOf f)) : f ∈ D.K := by
   have htt := t_mul_t D hs
-  obtain ⟨κ, hκ, τ, hτ, rfl⟩ := mem_sup_of_le_normalizer (t_le_normalizer_K D hs) hf
+  obtain ⟨κ, hκ, τ, hτ, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (t_le_normalizer_K D hs) hf
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hτ
   rcases Int.even_or_odd' i with ⟨m, rfl | rfl⟩
   · have : D.t ^ (2 * m) = 1 := by rw [zpow_mul, zpow_two, htt, one_zpow]
@@ -282,13 +289,13 @@ theorem F_le_normalizer_Kt (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2)
 
 theorem card_C (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) :
     Nat.card ↥D.C = Nat.card ↥D.Kt * Nat.card ↥D.F := by
-  have h := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer (F_le_normalizer_Kt D hs hc)
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (F_le_normalizer_Kt D hs hc)
   rw [inf_comm, F_inf_Kt D hs, Subgroup.card_bot, mul_one] at h
   rw [C_eq_Kt_sup_F D hs]
   exact h
 
 theorem card_Kt (hs : SPLSetup D.toSPLNot0) : Nat.card ↥D.Kt = 2 * Nat.card ↥D.K := by
-  have h := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer (t_le_normalizer_K D hs)
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (t_le_normalizer_K D hs)
   have hinf : D.K ⊓ zpowers D.t = ⊥ := by
     rw [eq_bot_iff]
     rintro g ⟨hgK, hgt⟩

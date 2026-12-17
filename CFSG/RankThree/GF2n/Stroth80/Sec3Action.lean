@@ -159,49 +159,6 @@ theorem ker_sup_range_eq_top_of_pow_eq_one {K V : Type*} [Field K] [CharP K 2] [
   have := LinearMap.finrank_range_add_finrank_ker (T - 1)
   omega
 
-theorem exists_fixed_vector_of_isPGroup {K V : Type*} [Field K] [Finite K] [CharP K 2]
-    [AddCommGroup V] [Module K V] [Finite V] (Λ : Subgroup (V ≃ₗ[K] V)) (hΛ : IsPGroup 2 Λ)
-    (S : Submodule K V) (hS : ∀ T ∈ Λ, ∀ v ∈ S, T v ∈ S) (hS0 : S ≠ ⊥) :
-    ∃ v ∈ S, v ≠ 0 ∧ ∀ T ∈ Λ, T v = v := by
-  let : MulAction Λ S :=
-    { smul := fun T v => ⟨T.1 v.1, hS T.1 T.2 v.1 v.2⟩
-      one_smul := fun v => Subtype.ext rfl
-      mul_smul := fun a b v => Subtype.ext rfl }
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := hΛ.card_modEq_card_fixedPoints S
-  have hSeven : 2 ∣ Nat.card S := by
-    have : Module.Finite K S := Module.Finite.of_finite
-    rw [Module.natCard_eq_pow_finrank (K := K) (V := S)]
-    have hK : 2 ∣ Nat.card K := by
-      have := Fintype.ofFinite K
-      rw [Nat.card_eq_fintype_card]
-      exact (CharP.cast_eq_zero_iff K 2 _).mp (FiniteField.cast_card_eq_zero K)
-    have hpos : Module.finrank K S ≠ 0 := by
-      rw [Ne, Submodule.finrank_eq_zero]
-      exact hS0
-    exact dvd_pow hK hpos
-  have hF : 2 ∣ Nat.card (MulAction.fixedPoints Λ S) :=
-    (Nat.modEq_zero_iff_dvd).mp (hmod.symm.trans ((Nat.modEq_zero_iff_dvd).mpr hSeven))
-  by_contra hcon
-  push Not at hcon
-  have hsub : Subsingleton (MulAction.fixedPoints Λ S) := by
-    have h0 : ∀ a : MulAction.fixedPoints Λ S, (a : S) = 0 := by
-      intro a
-      by_contra h
-      have hne : (a : S).1 ≠ 0 := fun h' => h (Subtype.ext h')
-      obtain ⟨T, hT, hTv⟩ := hcon (a : S).1 (a : S).2 hne
-      apply hTv
-      have := MulAction.mem_fixedPoints.mp a.2 ⟨T, hT⟩
-      exact congrArg Subtype.val this
-    exact ⟨fun a b => Subtype.ext ((h0 a).trans (h0 b).symm)⟩
-  have hle : Nat.card (MulAction.fixedPoints Λ S) ≤ 1 :=
-    Finite.card_le_one_iff_subsingleton.mpr hsub
-  have : Nonempty (MulAction.fixedPoints Λ S) :=
-    ⟨⟨0, MulAction.mem_fixedPoints.mpr fun g => Subtype.ext (map_zero g.1)⟩⟩
-  have hpos : 0 < Nat.card (MulAction.fixedPoints Λ S) := Nat.card_pos
-  have := Nat.le_of_dvd hpos hF
-  omega
-
 end CFSG.RankThree.GF2n.Stroth80
 
 namespace CFSG.RankThree.GF2n.Stroth80
@@ -213,7 +170,7 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 theorem Lgen_normalizes (M L : Subgroup G) : M ≤ Subgroup.normalizer (Lgen M L : Set G) := by
   intro m hm
-  refine conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_le ?_)
+  refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (conjSubgroup_eq_of_le ?_)
   unfold Lgen
   show Subgroup.map _ _ ≤ _
   rw [Subgroup.map_iSup]
@@ -223,13 +180,6 @@ theorem Lgen_normalizes (M L : Subgroup G) : M ≤ Subgroup.normalizer (Lgen M L
   have h1 : conjSubgroup m (conjSubgroup m' L) = conjSubgroup (m * m') L :=
     (conjSubgroup_mul m m' L).symm
   exact h1.le.trans (le_iSup₂_of_le (m * m') (M.mul_mem hm hm') le_rfl)
-
-omit [Finite G] in
-theorem le_Lgen_self (M L : Subgroup G) : L ≤ Lgen M L := by
-  unfold Lgen
-  have : conjSubgroup 1 L ≤ ⨆ (m : G) (_ : m ∈ M), conjSubgroup m L :=
-    le_iSup₂_of_le 1 M.one_mem le_rfl
-  rwa [conjSubgroup_one] at this
 
 theorem Ctx.not_commutative_genB (hc : Ctx M Q Z B) :
     ¬ ∀ x ∈ (⨆ (m : G) (_ : m ∈ M), conjSubgroup m B), ∀ y ∈ (⨆ (m : G) (_ : m ∈ M),
@@ -243,7 +193,7 @@ theorem Ctx.not_commutative_genB (hc : Ctx M Q Z B) :
     exact (Subgroup.map_mono hc.le : conjSubgroup m B ≤ conjSubgroup m Q).trans
       (hc.conj_Q_eq hm).le
   have hSnorm : ∀ m ∈ M, conjSubgroup m S = S := fun m hm =>
-    conjSubgroup_eq_self_iff.mpr (Lgen_normalizes M B hm)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Lgen_normalizes M B hm)
   have hSnZ : S ≤ Subgroup.normalizer (Z : Set G) := fun s hs =>
     hc.hyp.Z_normal.2 (hQM (hSQ hs))
   have : IsMulCommutative ↥Z := hc.hyp.maxAb.prop.2.2
@@ -264,11 +214,76 @@ theorem Ctx.not_commutative_genB (hc : Ctx M Q Z B) :
       _ = s' * z' * (s * z) := by group
   have hP : (S ⊔ Z) ≤ M ∧ M ≤ Subgroup.normalizer ((S ⊔ Z : Subgroup G) : Set G) ∧
       IsMulCommutative ↥(S ⊔ Z) :=
-    ⟨sup_le (hSQ.trans hQM) (hZQ.trans hQM), fun m hm => conjSubgroup_eq_self_iff.mp
-      (by rw [conjSubgroup_sup', hSnorm m hm, hc.conj_Z_eq hm]), hcommSZ⟩
+    ⟨sup_le (hSQ.trans hQM) (hZQ.trans hQM), fun m hm => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
+      (by rw [Tim77.conjSubgroup_sup_t77, hSnorm m hm, hc.conj_Z_eq hm]), hcommSZ⟩
   have hmax : S ⊔ Z ≤ Z := hc.hyp.maxAb.2 hP le_sup_right
-  have hBZ : B ≤ Z := (le_Lgen_self M B).trans (le_sup_left.trans hmax)
+  have hBZ : B ≤ Z := (Smith81.le_Lgen_aux M B).trans (le_sup_left.trans hmax)
   obtain ⟨g, hg⟩ := hc.conj
-  exact hc.ne (Subgroup.eq_of_le_of_card_ge hBZ (by rw [hg, card_conjSubgroup]))
+  exact hc.ne (Subgroup.eq_of_le_of_card_ge hBZ (by rw [hg, natCard_conjSubgroup]))
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+public theorem tsm_rho_linear {G : Type} [Group G] [Finite G] {M Q Z : Subgroup G}
+    [(Q.subgroupOf M).Normal] {K : Type} [Field K] [Finite K] {γ : G → K}
+    {M₀ : Tim79.QuadModel Q Z K γ} {ρ : Mbar M Q →* Multiplicative (AddAut M₀.E)}
+    (hρ : ∀ (t : ↥M) (x : G), x ∈ Q →
+      M₀.π ((t : G) * x * (t : G)⁻¹) = (ρ (QuotientGroup.mk t)).toAdd (M₀.π x))
+    (h : GlobalModelData M Q Z γ M₀) (t : ↥M) (hz : ∀ z ∈ Z, (t : G) * z * (t : G)⁻¹ = z) :
+    ∃ T : M₀.E ≃ₗ[K] M₀.E, (∀ e, (ρ (QuotientGroup.mk t)).toAdd e = T e) ∧
+      ∀ e f, M₀.B (T e) (T f) = M₀.B e f := by
+  obtain ⟨T, hT1, -, hTB⟩ := h.linear_of_centralizes t.2 hz
+  refine ⟨T, fun e => ?_, hTB⟩
+  have key := eq_of_pi_conj_eq (M₀ := M₀) (g := (t : G))
+    (S₁ := fun e => (ρ (QuotientGroup.mk t)).toAdd e) (S₂ := fun e => T e)
+    (fun x hx => hρ t x hx) (fun x hx => hT1 x hx)
+  exact congrFun key e
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+public theorem tsm_rho {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
+    [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {K : Type} [Field K] [Finite K] {γ : G → K}
+    {M₀ : Tim79.QuadModel Q Z K γ} (h : GlobalModelData M Q Z γ M₀) :
+    ∃ ρ : Mbar M Q →* Multiplicative (AddAut M₀.E),
+      (∀ (t : ↥M) (x : G), x ∈ Q →
+        M₀.π ((t : G) * x * (t : G)⁻¹) = (ρ (QuotientGroup.mk t)).toAdd (M₀.π x)) ∧
+      ∀ t : ↥M, ∃ σ : K ≃+* K, ∀ (c : K) (e : M₀.E),
+        (ρ (QuotientGroup.mk t)).toAdd (c • e) = σ c • (ρ (QuotientGroup.mk t)).toAdd e := by
+  obtain ⟨φ, hφπ, hφker, hφadd, hφsemi⟩ := exists_actionHom_M hc.hyp h
+  let A : ↥M → AddAut M₀.E := fun m => { toEquiv := φ m, map_add' := hφadd m }
+  have hA0 : ∀ m : ↥M, φ m = 1 → A m = 0 := fun m hm =>
+    AddEquiv.ext fun v => congrArg (fun f : Equiv.Perm M₀.E => f v) hm
+  have hAmul : ∀ m₁ m₂ : ↥M, A (m₁ * m₂) = A m₁ + A m₂ := fun m₁ m₂ =>
+    AddEquiv.ext fun v => congrArg (fun f : Equiv.Perm M₀.E => f v) (map_mul φ m₁ m₂)
+  let Ψ : ↥M →* Multiplicative (AddAut M₀.E) :=
+    { toFun := fun m => Multiplicative.ofAdd (A m)
+      map_one' := congrArg Multiplicative.ofAdd (hA0 1 (map_one φ))
+      map_mul' := fun m₁ m₂ => congrArg Multiplicative.ofAdd (hAmul m₁ m₂) }
+  have hker : Q.subgroupOf M ≤ Ψ.ker := fun q hq =>
+    MonoidHom.mem_ker.mpr (congrArg Multiplicative.ofAdd (hA0 q ((hφker q).mpr hq)))
+  refine ⟨QuotientGroup.lift (Q.subgroupOf M) Ψ hker, fun t x hx => hφπ t x hx, fun t => ?_⟩
+  exact hφsemi t
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.RankThree.GF2n.Stroth80.Gl37
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G}
+
+public theorem _root_.CFSG.RankThree.GF2n.Stroth80.Ctx.exists_conj_not_le_sup (hc : Ctx M Q Z B) : ∃ m ∈ M, ¬ conjSubgroup m B ≤ B ⊔ Z := by
+  by_contra hcon
+  push Not at hcon
+  apply hc.not_commutative_genB
+  have hle : (⨆ (m : G) (_ : m ∈ M), conjSubgroup m B) ≤ Q ⊓ QB B :=
+    iSup₂_le fun m hm => (hcon m hm).trans (sup_comm B Z ▸ hc.ZB_le_inf)
+  have : IsMulCommutative ↥(Q ⊓ QB B) := hc.inf_QB_elemAbelian.1
+  exact fun x hx y hy => setLike_mul_comm (hle hx) (hle hy)
+
+end CFSG.RankThree.GF2n.Stroth80.Gl37

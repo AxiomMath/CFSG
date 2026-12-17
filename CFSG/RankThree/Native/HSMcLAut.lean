@@ -84,7 +84,7 @@ theorem hs100R_eq_sup : hs100P ⊔ zpowers hs100U = hs100R := by
 
 theorem hs100P_le_R : hs100P ≤ hs100R := hs100R_eq_sup ▸ le_sup_left
 
-theorem hs100U_mem_R : hs100U ∈ hs100R := hs100R_eq_sup ▸ mem_sup_right (mem_zpowers _)
+theorem hs100U_mem_R : hs100U ∈ hs100R := hs100R_eq_sup ▸ Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem hs100U_not_mem_P : hs100U ∉ hs100P := by
   intro hu
@@ -162,3 +162,17 @@ theorem CTUC_HS_McL_full_automorphism_permutation_models :
   rw [hcard', mcl275P_eq, card_mclP]
 
 end CFSG.RankThree.Native
+
+end
+
+namespace CFSG.AGLEmbeddingD2
+open CFSG.RankThree.Native
+open CFSG.ComponentClassification.OuterAutomorphisms
+
+public theorem card_mcl275R :
+    Nat.card mcl275R = 1796256000 := by
+  obtain ⟨-, ⟨-, -, -, -, -, -, -, -, -, -, -, hcard⟩⟩ :=
+    CTUC_HS_McL_full_automorphism_permutation_models
+  exact hcard
+
+end CFSG.AGLEmbeddingD2

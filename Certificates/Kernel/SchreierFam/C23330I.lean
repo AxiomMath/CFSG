@@ -8,10 +8,10 @@ import CFSG.Certificates.Kernel.Common.Harness
 import all Init.Data.Range.Basic
 import all Init.Data.Nat.Fold
 import all Certificates.Data.CFSGNative.MonsterB.Co2Chain
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import Certificates.Kernel.Misc.Perm.HexCmd
 public import Certificates.Kernel.SporSch.Ru.RowsGen
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 set_option maxHeartbeats 0
@@ -155,13 +155,6 @@ open CFSG.Sporadic.HeldB CertificateChecks.KernelLQT.He4148
 open CFSG.ComponentClassification.SolMax.HeGen CFSG.Monster.B.Co2.Native
 open CFSG.Certificates CFSG.Sporadic.Schreier
 
-theorem ofAndT23330 {a : Bool} (h : (a && true) = true) : a = true := by
-  rwa [Bool.and_true] at h
-
-theorem andT23330 {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
-
 theorem cmp23330 {p q : Nat} (hp : icK p = true) (hq : icK q = true) :
     compA 240 (unpack 240 8 p) (unpack 240 8 q) = unpack 240 8 (ipc p q) :=
   CFSG.KC.BfsPin.compA_unpack hp hq
@@ -234,7 +227,7 @@ theorem kA_eq {j : Nat} (hj : j < 3) : kA (wK.getD j []) = unpack 240 8 (KQ.S j)
   rw [e, sw_eq hj, x5_eq, inv23330 (KPV23330.all j hj),
     cmp23330 (p := iX5) KCP23330.c4 (KCVI23330.all j hj),
     cmp23330 (KCV23330.all j hj) (KCXV23330.all j hj)]
-  have h := Nat.eq_of_beq_eq_true (ofAndT23330 (KEK23330.all j hj))
+  have h := Nat.eq_of_beq_eq_true (CFSG.ofAndT (KEK23330.all j hj))
   rw [← h]
   rfl
 
@@ -247,7 +240,7 @@ theorem atK23330 {j : Nat} (hj : j < 3) :
   have e : (wK.map kA).getD j #[] = kA (wK.getD j []) := by
     rw [List.getD_eq_getElem _ _ hj', List.getElem_map, List.getD_eq_getElem _ _ hjl]
   rw [e, kA_eq hj]
-  exact imageList_of_rep (unpack_size' 240 8 _)
+  exact imageList_of_rep (SporSch.RuOrbKS.unpack_sizeR 240 8 _)
     (unpack_facts rfl (KQI23330.all j hj) (KQII23330.all j hj)).2.1
 
 theorem chainK23330 : ChainK 240 8 ((wK.map kA).map (permOrId 240)) kWords
@@ -266,7 +259,7 @@ theorem heGenK_check : heGenK.check = true ∧ heGenK.orderCertificate = 40320 :
     rfl
   rw [e]
   obtain ⟨h1, h2⟩ := chainK_check (by decide) (by decide) chainK23330
-  exact ⟨h1, h2.trans (Nat.eq_of_beq_eq_true (ofAndT23330 KO23330.c0))⟩
+  exact ⟨h1, h2.trans (Nat.eq_of_beq_eq_true (CFSG.ofAndT KO23330.c0))⟩
 
 theorem sigma_all : heInnerSigma0.all (permChk 240) = true := by
   rw [List.all_eq_true]
@@ -290,7 +283,7 @@ theorem words_all : wK.all (fun w => permChk 240 (sWord w) && permChk 240 (kA w)
     rw [← he]
     exact (List.getD_eq_getElem _ _ hj).symm
   rw [e, sw_eq h3, kA_eq h3]
-  exact andT23330 (pchk23330 (KPV23330.all j h3) (KPVI23330.all j h3))
+  exact Bool.and_intro (pchk23330 (KPV23330.all j h3) (KPVI23330.all j h3))
     (pchk23330 (KQI23330.all j h3) (KQII23330.all j h3))
 
 theorem x5_pow : eqA 240 (compA 240 x5A (compA 240 x5A (compA 240 x5A (compA 240 x5A x5A))))
@@ -301,7 +294,7 @@ theorem x5_pow : eqA 240 (compA 240 x5A (compA 240 x5A (compA 240 x5A (compA 240
     cmp23330 (p := iX5) (q := ipc iX5 (ipc iX5 (ipc iX5 iX5))) KCP23330.c4 KCP23330.c7,
     eqU23330 (p := ipc iX5 (ipc iX5 (ipc iX5 (ipc iX5 iX5)))) (q := iID)
       KCP23330.c8 KCP23330.c0]
-  exact ofAndT23330 KX523330.c0
+  exact CFSG.ofAndT KX523330.c0
 
 theorem x5_ne : (!eqA 240 x5A (idA 240)) = true := by
   rw [x5_eq, id23330_eq, eqU23330 (p := iX5) (q := iID) KCP23330.c4 KCP23330.c0]
@@ -315,7 +308,7 @@ theorem innerArr_23330K : (heInnerSigma0.all (permChk 240) && lettersOK 9 wX5 &&
   have hx : permChk 240 x5A = true := by
     rw [x5_eq]
     exact pchk23330 KPX23330.c0 KPXI23330.c0
-  exact andT23330 (andT23330 (andT23330 (andT23330 (andT23330 (andT23330 sigma_all
+  exact Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro sigma_all
     (by decide +kernel)) (by decide +kernel)) hx) words_all) x5_pow) x5_ne
 
 theorem innerNeg_23330K :

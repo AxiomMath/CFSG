@@ -3,26 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKPCore
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeF3Fact
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKPInputs
-public import Certificates.Certificate2020
-public import Certificates.Certificate2022
-public import Certificates.Certificate2110
-public import Certificates.Certificate2111
-public import Certificates.Certificate2112
 public import Certificates.Certificate2114
-public import Certificates.Certificate2115
-public import Certificates.Certificate2116
 public import Certificates.Certificate2117
-public import Certificates.Certificate2118
-public import Certificates.Certificate2223
-public import Certificates.Certificate2224
-public import Certificates.Certificate2225
-public import Certificates.Certificate2275
-public import Certificates.Certificate2276
-public import Certificates.Certificate3168
 public import Certificates.Certificate22701
 public import Certificates.Certificate22703
 public import Certificates.Certificate22704
-public import Certificates.Certificate22705
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedHe
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeGS36
@@ -90,19 +75,19 @@ theorem false_of_moved
   set Ja := conjugate J a with hJadef
   have hJaC : Ja ≤ Cu := by
     intro x hx
-    rw [mem_conjugate] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have h := mul_mem (mul_mem (inv_mem haCu) (hJC hx)) haCu
     rwa [show a⁻¹ * (a * x * a⁻¹) * a = x by group] at h
   have hJac : IsComponent (Ja.subgroupOf Cu) := isComponent_conjugate hJc haCu
   have hJaK : Ja ≠ K := by
     intro h
     apply hJK
-    rw [← conjugate_conjugate (H := J) haa, ← hJadef, h, hKa]
-  have hJJa := commute_of_components hJC hJaC hJc hJac (Ne.symm hJa)
-  have hJK' := commute_of_components hJC hKC hJc hKc hJK
-  have hJaK' := commute_of_components hJaC hKC hJac hKc hJaK
+    rw [← GrS5.conjugate_conjugate_self (K := J) haa, ← hJadef, h, hKa]
+  have hJJa := HeKN.commute_of_components hJC hJaC hJc hJac (Ne.symm hJa)
+  have hJK' := HeKN.commute_of_components hJC hKC hJc hKc hJK
+  have hJaK' := HeKN.commute_of_components hJaC hKC hJac hKc hJaK
   have hαJ : ∀ x ∈ J, a⁻¹ * x * a⁻¹⁻¹ ∈ Ja := fun x hx => by
-    rw [mem_conjugate]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hx
   obtain ⟨w₁, w₂, h₁, h₂, hc, hn₁, hn₂, hn₃⟩ := exists_pair_of_equiv hset.2.2.2.1.some hu e
   refine false_of_hom hset ha hLa hu
@@ -141,7 +126,7 @@ theorem false_of_centralized
     (haJ : a ∈ centralizer (J : Set X)) : False := by
   have hKC : gsFixedLayer L u ≤ centralizer ({u} : Set X) :=
     (gsFixedLayer_le_inf L u).trans inf_le_right
-  have hJK' := commute_of_components hJC hKC hJc hKc hJK
+  have hJK' := HeKN.commute_of_components hJC hKC hJc hKc hJK
   obtain ⟨w₁, w₂, h₁, h₂, hc, hn₁, hn₂, hn₃⟩ := exists_pair_of_equiv hset.2.2.2.1.some hu e
   refine false_of_hom hset ha hLa hu
     (LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hJC) hJc.1) J.subtype ?_ ?_ ?_
@@ -183,7 +168,7 @@ theorem heldKNormalFromComponent_of_inputs
   ·
     set J := conjugate K ((g : X)⁻¹) with hJ
     have hgJ : ((g * n * g⁻¹ : ↥Cu) : X) ∈ J := by
-      rw [hJ, mem_conjugate]
+      rw [hJ, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e1 : (g : X)⁻¹ * ((g * n * g⁻¹ : ↥Cu) : X) * (g : X)⁻¹⁻¹ = n := by
         simp only [coe_mul, coe_inv]
         group
@@ -195,7 +180,7 @@ theorem heldKNormalFromComponent_of_inputs
     · exfalso
       have hJC : J ≤ Cu := by
         intro x hx
-        rw [hJ, mem_conjugate] at hx
+        rw [hJ, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
         have h := mul_mem (mul_mem g.2 (hKC hx)) (inv_mem g.2)
         rwa [show (g : X) * ((g : X)⁻¹ * x * (g : X)⁻¹⁻¹) * (g : X)⁻¹ = x by group] at h
       have hJc : IsComponent (J.subgroupOf Cu) := isComponent_conjugate hKc (inv_mem g.2)

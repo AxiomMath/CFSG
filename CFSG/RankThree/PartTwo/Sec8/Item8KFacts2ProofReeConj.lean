@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4Conj2Proof
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeCent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -261,7 +263,7 @@ theorem centralizer_mulEquiv_unitarySU (a : ℕ) (K : Type) [Field K] [Finite K]
       unitarySU 2 (2 * a + 1) (GaloisField 2 (2 * (2 * a + 1))) 3) := by
   obtain ⟨y₀, hy₀, ⟨e⟩⟩ := exists_centralizer_mulEquiv_unitarySU a K hK
   obtain ⟨g, rfl⟩ := orderThreeConj_reeGamma a K hK y₀ y hy₀ hy
-  rw [ReeF4ThreeLocalProof.centralizer_conj_eq_map]
+  rw [centralizer_conj_eq]
   exact ⟨((Subgroup.centralizer ({y₀} : Set (ReeTag.F4.reeGamma K a))).equivMapOfInjective
     (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm.trans e⟩
 

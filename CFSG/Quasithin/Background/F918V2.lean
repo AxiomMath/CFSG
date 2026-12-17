@@ -1,20 +1,13 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace CFSG.Quasithin
-
-private theorem center_eq_bot_of_simple {Q : Type*} [Group Q] [IsSimpleGroup Q] {a b : Q}
-    (hab : a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q)).resolve_right fun htop => hab ?_
-  have ha : a ∈ Subgroup.center Q := by
-    rw [htop]
-    exact Subgroup.mem_top a
-  exact (Subgroup.mem_center_iff.1 ha b).symm
 
 theorem ker_quot_eq_center {Lb Γ : Type*} [Group Lb] [Group Γ] (hq : CFSG.IsQuasisimple Lb)
     (θ : Lb →* Γ) (hθ : Function.Surjective θ) (hker : ∀ l, θ l = 1 → l ∈ Subgroup.center Lb) :
@@ -32,7 +25,7 @@ theorem ker_quot_eq_center {Lb Γ : Type*} [Group Lb] [Group Γ] (hq : CFSG.IsQu
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
       apply hker
       rw [map_mul, map_inv, map_mul, map_mul, Subgroup.mem_center_iff.1 hl (θ x), inv_mul_cancel]
-    rw [center_eq_bot_of_simple hab, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hmem
+    rw [center_eq_bot_of_ne hab, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hmem
     exact hmem
   · intro hl
     rw [Subgroup.mem_center_iff]
@@ -60,20 +53,5 @@ theorem exists_alpha {Lb Γ : Type*} [Group Lb] [Group Γ] (θ₁ θ₂ : Lb →
     rfl
   rw [MulEquiv.trans_apply, he, MulEquiv.trans_apply, QuotientGroup.quotientMulEquivOfEq_mk]
   rfl
-
-theorem eq_of_central_ratio {Lb Γ : Type*} [Group Lb] [Group Γ]
-    (hperf : Group.IsPerfect Lb) (θ θ' : Lb →* Γ)
-    (h : ∀ l, θ l * (θ' l)⁻¹ ∈ Subgroup.center Γ) : θ = θ' := by
-  let f : Lb →* Subgroup.center Γ := MonoidHom.mk' (fun l => ⟨θ l * (θ' l)⁻¹, h l⟩) fun a b => by
-    apply Subtype.ext
-    have hc := Subgroup.mem_center_iff.1 (h b) (θ' a)⁻¹
-    simp only [map_mul, mul_inv_rev, Subgroup.coe_mul]
-    rw [mul_assoc (θ a) (θ' a)⁻¹, hc]
-    simp only [mul_assoc]
-  ext l
-  have hl : l ∈ f.ker :=
-    Group.Abelianization.commutator_le_ker f (hperf.commutator_eq_top ▸ Subgroup.mem_top l)
-  have h1 : θ l * (θ' l)⁻¹ = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 hl)
-  exact mul_inv_eq_one.1 h1
 
 end CFSG.Quasithin

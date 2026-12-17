@@ -51,7 +51,7 @@ theorem fixedPSL_pComponent_quasisimple_of_isometries
   have hquasi := fixedPGL_pComponent_quasisimple_of_isometries n K A p hI
     (M.map (fixedT n K A).subtype) hextend
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv
+    (Open.IsQuasisimple.of_mulEquiv
       ((L.equivMapOfInjective e.toMonoidHom e.injective).trans
         (M.equivMapOfInjective (fixedT n K A).subtype (fixedT n K A).subtype_injective))
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))

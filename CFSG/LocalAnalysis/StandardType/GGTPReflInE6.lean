@@ -117,10 +117,10 @@ theorem ggTPReflIn_E6 {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n)
   have hnegS : -γ ∈ famKernel {zetaVec ζ hζ (ggTP_coord κ c)} := by
     rw [hκc', KGL.famKernel_kgExpVec_single hζo hζ hβ]
     refine ⟨IsRoot.neg hγ, ?_⟩
-    rw [iform_neg_left, hγβ, neg_zero]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hγβ, neg_zero]
   have hspan : rootWeylOne Tag.E6 K γ ∈
       rootSpan Tag.E6 K (famKernel {zetaVec ζ hζ (ggTP_coord κ c)}) :=
-    (sup_le (rootSubgroup_le_rootSpan hγS) (rootSubgroup_le_rootSpan hnegS)) hspec.1
+    (sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hγS) (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hnegS)) hspec.1
   have hspan_adj : rootWeylOne Tag.E6 K γ ∈ adjointGroup Tag.E6 K :=
     rootSpan_le_adjointGroup K _ hspan
   obtain ⟨n, hn⟩ := show rootWeylOne Tag.E6 K γ ∈ (KGL.kgThetaHom g).range from by

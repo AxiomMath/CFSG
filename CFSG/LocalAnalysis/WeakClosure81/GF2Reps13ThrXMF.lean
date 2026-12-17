@@ -45,46 +45,6 @@ private theorem w16g_coord_eq_zero_of_mem_sup {X : Subgroup (MulAut W)} {q r x :
       (Subgroup.zpowers_le.mpr (show r ∈ P from hr0))
   exact hle hx'
 
-omit [Finite W] in
-private theorem w16g_mem_s13Supp_zpowers_iff {X : Subgroup (MulAut W)} {p : ℕ}
-    {lam : s13IsoComps X → Additive ↥X →+ ZMod p} (hl : IsCoord X p lam)
-    {z : MulAut W} (hz : z ∈ X) (U : s13IsoComps X) :
-    (U : Subgroup W) ∈ s13Supp X (Subgroup.zpowers z) ↔
-      lam U (Additive.ofMul ⟨z, hz⟩) ≠ 0 := by
-  have h1 : (U : Subgroup W) ∈ s13Supp X (Subgroup.zpowers z) ↔
-      commSub (U : Subgroup W) (Subgroup.zpowers z) ≠ ⊥ := by
-    simp only [s13Supp, Set.mem_ofPred_eq, U.2, true_and]
-  rw [h1]
-  exact (coord_ne_zero_iff hl ⟨z, hz⟩ U).symm
-
-omit [Finite W] in
-private theorem w16g_finsum_eq_four {X : Subgroup (MulAut W)}
-    (u₁ u₂ c d : s13IsoComps X)
-    (h12 : u₁ ≠ u₂) (h1c : u₁ ≠ c) (h1d : u₁ ≠ d)
-    (h2c : u₂ ≠ c) (h2d : u₂ ≠ d) (hcd : c ≠ d)
-    (f : ↥(s13IsoComps X) → ZMod 3)
-    (hf : ∀ U, U ≠ u₁ → U ≠ u₂ → U ≠ c → U ≠ d → f U = 0) :
-    ∑ᶠ U, f U = f u₁ + f u₂ + f c + f d := by
-  classical
-  have hsupp : Function.support f ⊆
-      (↑({u₁, u₂, c, d} : Finset ↥(s13IsoComps X)) : Set ↥(s13IsoComps X)) := by
-    intro U hU
-    simp only [Function.mem_support] at hU
-    by_contra hnot
-    simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-    exact hU (hf U hnot.1 hnot.2.1 hnot.2.2.1 hnot.2.2.2)
-  rw [finsum_eq_finsetSum_of_support_subset f hsupp]
-  have h1 : u₁ ∉ ({u₂, c, d} : Finset ↥(s13IsoComps X)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨h12, h1c, h1d⟩
-  have h2 : u₂ ∉ ({c, d} : Finset ↥(s13IsoComps X)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨h2c, h2d⟩
-  have h3 : c ∉ ({d} : Finset ↥(s13IsoComps X)) := by
-    simpa using hcd
-  rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_insert h3, Finset.sum_singleton]
-  ring
-
 private theorem w16g_dot_self_smul_add (u v : Fin 4 → ZMod 3)
     (huu : u ⬝ᵥ u = 0) (hvv : v ⬝ᵥ v = 0) (huv : u ⬝ᵥ v = 0) (a b : ZMod 3) :
     (a • u + b • v) ⬝ᵥ (a • u + b • v) = 0 := by
@@ -358,7 +318,7 @@ private theorem w16g_tetra_rank_six (h : HAb A X Q t 3)
       ext U; constructor
       · intro hU
         have hne : lam U (Additive.ofMul x') ≠ 0 :=
-          (w16g_mem_s13Supp_zpowers_iff F.hl hxX U).mp hU
+          (w16g_supp_zpowers_coord F.hl hxX U).mp hU
         have hUD : U = u₁ ∨ U = u₂ ∨ U = c ∨ U = d := by
           by_contra hnot
           push Not at hnot
@@ -389,7 +349,7 @@ private theorem w16g_tetra_rank_six (h : HAb A X Q t 3)
           change v 3 ≠ 0
           rw [← hcoord 3, hg'3, ← hh]; exact hne
       · rintro ⟨i, hi, rfl⟩
-        exact (w16g_mem_s13Supp_zpowers_iff F.hl hxX (g' i)).mpr (by rw [hcoord i]; exact hi)
+        exact (w16g_supp_zpowers_coord F.hl hxX (g' i)).mpr (by rw [hcoord i]; exact hi)
     have hS'ncard : S'.ncard = 3 := by
       rw [hS'_eq, Set.ncard_image_of_injective _ hg'_inj]
       rw [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card]
@@ -552,7 +512,7 @@ theorem w16g_tetra_ranks (h : HAb A X Q t 3)
         rw [← hmapT]
         exact Subgroup.card_map_of_injective X.subtype_injective
       rw [h1, hcardT']
-    exact w16g_isElemAbelianOfRank_of_card
+    exact UniquenessCase.PartTwo.s168e3_isElemAbelianOfRank_of_card
       (fun p q' : ↥T => Subtype.ext (congrArg (fun z : ↥X => (z : MulAut W))
         (h.hXe.1.is_comm.comm ⟨p.1, hTX p.2⟩ ⟨q'.1, hTX q'.2⟩)))
       (fun p : ↥T => Subtype.ext (h.hXe.2 p.1 (hTX p.2)))

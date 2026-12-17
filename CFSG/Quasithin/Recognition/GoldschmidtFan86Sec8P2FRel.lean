@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P2FCal
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P3AY
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4Loc
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,9 +22,6 @@ theorem comm_of_fcomm_eq_one {a b : G} (h : fcomm a b = 1) : a * b = b * a := by
       _ = a := by rw [show a⁻¹ * b⁻¹ * a * b = 1 from h, mul_one]
   calc a * b = b * (b⁻¹ * a * b) := by group
     _ = b * a := by rw [h1]
-
-theorem y_zero (δ' : V) : D.y δ' 0 = L.z (D.delta 0) * L.z δ' := by
-  simp [D10Set.y]
 
 theorem fiveRel (F : FanTree Γ G) (h71c : Fan71c F L) (h83a : Fan83a F L) (h83b : Fan83b F L)
     (h83d : Fan83d F L) {δ' : V} (hY : D.IsYPair δ') :
@@ -126,7 +124,7 @@ theorem refl_one_two (F : FanTree Γ G) (h71c : Fan71c F L) {δ' : V} (hY : D.Is
     intro n m hnm
     have hxx : D.x ^ n * D.x ^ m = 1 := by rw [← pow_add, hnm, hx5]
     rw [inv_eq_of_mul_eq_one_left hxx, ← inv_eq_of_mul_eq_one_right hxx,
-      conj_mul h0, conj_mul h0, hzp' n, hzp n, hy0]
+      xi_mul_conj h0, xi_mul_conj h0, hzp' n, hzp n, hy0]
   exact ⟨key 1 4 (by norm_num), key 2 3 (by norm_num)⟩
 
 end Sec8P2F

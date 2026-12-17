@@ -11,14 +11,6 @@ namespace CFSG.ASVolI
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC
 open scoped Pointwise
 
-theorem burnsideC56_fin_top {G : Type} [Group G] (K : Subgroup G) :
-    (⊤ : Subgroup ↥K).map K.subtype = K := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-theorem burnsideC56_fin_sub {G : Type} [Group G] {X K : Subgroup G} (h : X ≤ K) :
-    (X.subgroupOf K).map K.subtype = X := by
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr h]
-
 section Setup
 
 variable {G G' : Type} [Group G] [Group G'] {H Λ : Subgroup G} {ι : ↥H →* G'} {κ : ↥Λ →* G'}

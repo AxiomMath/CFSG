@@ -22,13 +22,13 @@ public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.SubgroupLists.ExtraspecialNormal
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -163,28 +163,6 @@ theorem center_eq_bot_of_isCyclic_sylow {G : Type*} [Group G] [Finite G]
   have hZp : IsPGroup 3 (Subgroup.center G) := IsPGroup.of_card_dvd_pow (n := 1) (by rwa [pow_one])
   have h := CFSG.Walter.W67.inf_commutator_eq_bot_of_isPGroup P hPab le_rfl hZp
   rwa [hperf.commutator_eq_top, inf_top_eq] at h
-
-theorem isCyclic_sylow_three_of_not_dvd {S : Type*} [Group S] [Finite S]
-    (h9 : ¬ 9 ∣ Nat.card S) (Q : Sylow 3 S) : IsCyclic Q := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp Q.isPGroup
-  have hdvd : 3 ^ k ∣ Nat.card S := hk ▸ Subgroup.card_subgroup_dvd_card _
-  have hk1 : k ≤ 1 := by
-    by_contra h
-    push Not at h
-    exact h9 ((pow_dvd_pow 3 h).trans hdvd)
-  interval_cases k
-  · have : Subsingleton Q := (Nat.card_eq_one_iff_unique.mp (by rw [hk, pow_zero])).1
-    infer_instance
-  · exact isCyclic_of_prime_card (by rw [hk, pow_one])
-
-theorem isCyclic_sylow_of_mulEquiv {S T : Type*} [Group S] [Group T] [Finite S] (e : S ≃* T)
-    {r : ℕ} [Fact r.Prime] (h : ∀ R : Sylow r T, IsCyclic R) (Q : Sylow r S) : IsCyclic Q := by
-  have hQ := h (Q.mapSurjective (f := e.toMonoidHom) e.surjective)
-  change IsCyclic ((Q : Subgroup S).map e.toMonoidHom) at hQ
-  exact isCyclic_of_surjective
-    ((Q : Subgroup S).equivMapOfInjective e.toMonoidHom e.injective).symm.toMonoidHom
-    ((Q : Subgroup S).equivMapOfInjective e.toMonoidHom e.injective).symm.surjective
 
 theorem coprime_self_pow_sub_one {p k : ℕ} (hp : 1 ≤ p) (hk : 1 ≤ k) :
     Nat.Coprime p (p ^ k - 1) := by
@@ -649,7 +627,7 @@ theorem linear_two_three (hp3 : p ≠ 3) {H : Subgroup (GL (Fin 3) (ZMod p))}
       rw [Subgroup.mem_center_iff]
       intro g
       apply Subtype.ext
-      exact commute_of_coe_eq_scalar hac (g : GL (Fin 3) (ZMod p))
+      exact central_of_scalar hac (g : GL (Fin 3) (ZMod p))
     rw [hZbot, Subgroup.mem_bot] at hyc
     exact ha1 (by rw [hyc]; rfl)
   ·

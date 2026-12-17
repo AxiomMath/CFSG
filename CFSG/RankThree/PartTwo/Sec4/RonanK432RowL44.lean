@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Wreath
 public import CFSG.RankThree.PartTwo.KFacts.KS21SylowL44
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Sylow
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item47Bridges
 
 public section
 
@@ -189,13 +192,11 @@ theorem not_243_dvd_SL4 : ¬ 243 ∣ Nat.card SL4 := by
   rw [KFacts.KS21.L44.card_M_eq]
   norm_num
 
-theorem val_one_zmod3 : (1 : ZMod 3).val = 1 := rfl
-
 theorem vecElt_one_one_one : vecElt zL ![1, 1, 1] = zL 0 * zL 1 * zL 2 := by
-  simp [vecElt, val_one_zmod3]
+  simp [vecElt, CFSG.val_one3]
 
 theorem vecElt_zero_one_one : vecElt zL ![0, 1, 1] = zL 1 * zL 2 := by
-  simp [vecElt, val_one_zmod3]
+  simp [vecElt, CFSG.val_one3]
 
 theorem mL_mul_c : mL * (zL 0 * zL 1 * zL 2) = zL 1 * zL 2 * mL := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun a b => ?_
@@ -243,18 +244,6 @@ theorem listRow_SL4 : ListRow SL4 :=
 
 theorem listRow_projSL4 : ListRow (projSL 4 (GaloisField 2 2)) :=
   ListRow.of_mulEquiv KFacts.KS21.L44.equivSL.symm listRow_SL4
-
-theorem not_three_dvd_card_outer_projSL4 :
-    ¬ 3 ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
-      (projSL 4 (GaloisField 2 2))) := by
-  intro h3
-  have hd := higher_linear_outer_order_divides_field_gcd_bound (k := GaloisField 2 2) (p := 2)
-    (f := 2) (n := 4) Nat.prime_two (by norm_num) (by norm_num) (GaloisField.card 2 2 (by norm_num))
-  rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence
-    (projSLEquivProjectiveSL 4 (GaloisField 2 2))).toEquiv] at h3
-  norm_num at hd
-  have := h3.trans hd
-  norm_num at this
 
 theorem outerRow_projSL4 : OuterRow (projSL 4 (GaloisField 2 2)) :=
   outerRow_of_not_three_dvd_outer not_three_dvd_card_outer_projSL4

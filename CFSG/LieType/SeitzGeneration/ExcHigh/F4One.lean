@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E6Low
 public import CFSG.LieType.SeitzGeneration.ExcHigh.F4Two
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,7 +79,7 @@ theorem seitzExcHighF4One : SeitzExcHighF4One := by
   rintro ⟨d, hv⟩ p hp hp2 hpd hex E hE hc ⟨hin, hF, ⟨hp5, q, hdq, -, hord⟩, hr, hn⟩
   obtain rfl : d = .F4 q := hdq
   refine absurd (normalizesRSubgroup_F4_of_dvd_sub_one q hv hp hp5
-    (dvd_sub_one_of_orderOf_eq_one ?_ hord) (IsPGroup.of_card hc) hin) hn
+    (dvd_sub_one_of_orderOf_eq_one' ?_ hord) (IsPGroup.of_card hc) hin) hn
   rw [PrimePower.card_def]
   exact Nat.one_le_pow _ _ q.prime_p.pos
 

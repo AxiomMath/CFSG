@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24AutBasic
-public import Certificates.Certificate27203
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundSylow
+import Certificates.Kernel.G24Cls.C27203
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24ClassData
 
 public section
 
@@ -53,7 +54,7 @@ theorem g24_classes :
       laList.size = 4095 ∧ 4096 ≤ {z : PP | ∃ d ∈ twoBD, z = d * xBar * d⁻¹}.ncard ∧
       ∀ z ∈ twoBD, z * z = 1 → z ≠ 1 →
         (∃ d ∈ twoBD, d * z * d⁻¹ = tA) ∨ ∃ d ∈ twoBD, d * z * d⁻¹ = xBar := by
-  have h := Certificates.certificate27203
+  have h := CertificateChecks.KernelG24.Cls27203.classes_ok
   have hX : permOfArr 1365 xa = xBar := strong0_eq
   have hY : permOfArr 1365 ya = yBar := strong1_eq
   rw [hX, hY] at h

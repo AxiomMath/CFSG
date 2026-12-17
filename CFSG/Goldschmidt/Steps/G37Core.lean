@@ -2,6 +2,10 @@ module
 
 public import CFSG.Goldschmidt.Steps.G37CoreTypeII
 public import CFSG.Adapters.GeneralizedFitting
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -10,18 +14,6 @@ namespace CFSG.Goldschmidt.G37
 open CFSG.GorensteinWalter
 open CFSG.Open (goldschmidtOddCore goldschmidtLayer)
 open scoped commutatorElement
-
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {a b : G} (ha : a ^ 2 = 1)
-    (hb : b ∈ Subgroup.zpowers a) : b = 1 ∨ b = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have h2 : a ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact ha
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
 
 section Core
 
@@ -36,7 +28,7 @@ theorem oddFit_le_centralizer_of_le_centralizer {a : M} {X : Subgroup M}
   rcases le_or_commutator_eq_bot_of_le_normalizer hL
       (le_top.trans (Subgroup.normalizer_eq_top_iff.mpr Subgroup.normal_top).ge) hLY with h | h
   · exfalso
-    have h2 : 2 ∣ Nat.card L := CFSG.Walter.IsQuasisimple.two_dvd_card hL.2.2
+    have h2 : 2 ∣ Nat.card L := GorensteinWalter.quasisimple_even_card hL.2.2
     have h3 := Subgroup.card_dvd_of_le h
     exact (Nat.not_even_iff_odd.mpr (odd_card_oddFit X)) (even_iff_two_dvd.mpr (h2.trans h3))
   · rw [Subgroup.commutator_comm] at h
@@ -72,7 +64,7 @@ theorem eq_bot_of_le_centralizer_fstar (hO : goldschmidtOddCore M = ⊥) {Z : Su
   have hZF : Z ≤ CFSG.fittingSubgroupOf (⊤ : Subgroup M) :=
     (le_inf hZC (hZC.trans CFSG.Adapters.centralizer_generalizedFittingSubgroupOf_top_le)).trans
       centralizer_generalizedFitting_intersection_le_fittingSubgroupOf
-  have h := inf_eq_bot_of_odd_of_isPGroup hZ (isPGroup_fitting hO)
+  have h := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hZ (isPGroup_fitting hO)
   rwa [inf_eq_left.mpr hZF] at h
 
 variable (h31 : S_G31) (h32Q : S_G32Q) (h33 : S_G33) (h34 : S_G34) (h35 : S_G35)
@@ -120,7 +112,7 @@ theorem core_commutator_oddFit :
   have haY : a ∈ Subgroup.normalizer (Y : Set M) :=
     hXa.trans (normalizer_le_normalizer_oddFit X) (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
   have hZY : ⁅Y, Subgroup.zpowers a⁆ ≤ Y :=
-    CFSG.Walter.commutator_zpowers_le_of_mem_normalizer haY
+    commutator_zpowers_le_of_mem_normalizer haY
   have ha2 : a ^ 2 = 1 := hE.2 a haA
   have hXF := le_centralizer_fitting hO (mem_fstar_of_mem h31 hO hS haA) hXa hXE
   have hC : generalizedFittingSubgroupOf (⊤ : Subgroup M) ≤
@@ -130,7 +122,7 @@ theorem core_commutator_oddFit :
     · apply Subgroup.le_centralizer_iff.mp
       rw [Subgroup.commutator_le]
       intro y hy b hb
-      rcases eq_one_or_eq_of_mem_zpowers ha2 hb with rfl | rfl
+      rcases mem_zpowers_of_sq ha2 hb with rfl | rfl
       · rw [commutatorElement_one_right]
         exact Subgroup.one_mem _
       by_cases hYL : Y ≤ Subgroup.centralizer (L : Set M)
@@ -204,7 +196,7 @@ theorem core_component {K : Subgroup M} (hK : IsComponentOf K X) :
     rcases le_or_commutator_eq_bot_of_le_normalizer hL
         (le_top.trans (Subgroup.normalizer_eq_top_iff.mpr Subgroup.normal_top).ge)
         (hLa.trans hXa) with h | h
-    · have hKeq := eq_of_commutator_ne_bot hK (isComponentOf_of_le hL h le_top) hKLne
+    · have hKeq := eq_of_commutator_ne_bot hK (Walter.IsComponentOf.of_le hL h le_top) hKLne
       exact ⟨L, hL, hKeq.le, Or.inl hKeq⟩
     · exact absurd (le_bot_iff.mp ((Subgroup.commutator_mono hK.1 le_rfl).trans
         ((Subgroup.commutator_comm X L).trans h).le)) hKLne

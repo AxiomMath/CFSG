@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicModelGlue
 import CFSG.LocalAnalysis.AGLEmbedding.SporadicBetaSmall2
 import CFSG.Quasithin.Background.RonanE114J4Gen
 public import CFSG.Sporadic.J4.QTOutNorm
+import CFSG.Shared.Sporadic.J4_3
 
 public section
 
@@ -25,7 +26,7 @@ theorem pow_three_eq_one_of_pow_nine_J4
   obtain ⟨x, y, -, hx, hy, -, hzx, hzy, hQ, -⟩ := CFSG.SectionRank.J4_sylow3_cubic_witness
   set Q := Subgroup.closure ({x, y} : Set CFSG.Blueprint.NativeSporadic.J4)
   have hcard : Nat.card CFSG.Blueprint.NativeSporadic.J4 = 86775571046077562880 := by
-    rw [Nat.card_congr (seedEquiv hM).toEquiv, card_J j4Facts]
+    rw [Nat.card_congr (seedEquiv hM).toEquiv, J4Facts.cardJ j4Facts]
   have hidx : ¬ 3 ∣ Q.index := by
     have h1 := Subgroup.card_mul_index Q
     rw [hQ, hcard] at h1
@@ -53,7 +54,7 @@ section
 theorem not_hasCompFactor_isCalL0_Hj : ¬ HasCompFactor Hj IsCalL0 :=
   not_hasCompFactor_isCalL0_of_dvd_of_pow_nine
     CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput calL0NineCheck_Hj
-    pow_three_eq_one_of_pow_nine_J4 (dvd_of_eq (card_Hj j4Facts))
+    pow_three_eq_one_of_pow_nine_J4 (dvd_of_eq (J4Facts.cardHj j4Facts))
 
 theorem not_hasCompFactor_isCalL0_centralizer_eta_1131 :
     ¬ HasCompFactor (Subgroup.centralizer ({eta uJ 11 1131} : Set J)) IsCalL0 :=
@@ -66,11 +67,11 @@ theorem isLPair_Hj_centralizer_eta_1131 :
     IsLPair IsCalL0 P0 Hj (Subgroup.centralizer ({eta uJ 11 1131} : Set J)) where
   le_left := P0_le_Hj
   le_right := CFSG.Quasithin.E2P.J4Two.P0_le_centralizer
-  ne_top_left := (isCoatom_Hj j4Facts).1
+  ne_top_left := (J4Facts.coatom j4Facts).1
   ne_top_right h := by
     have h1 := congrArg (fun H : Subgroup J => Nat.card H) h
     simp only [Subgroup.card_top, CFSG.Sporadic.J4.QT2.card_centralizer_eta_1131,
-      card_J j4Facts] at h1
+      J4Facts.cardJ j4Facts] at h1
     omega
   not_left := not_hasCompFactor_isCalL0_Hj
   not_right := not_hasCompFactor_isCalL0_centralizer_eta_1131

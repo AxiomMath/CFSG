@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.F134LieG2Borel
 public import CFSG.Quasithin.EmptyFaithful.S146zYFGCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,7 +52,7 @@ theorem le_borelGroup_of_card_eq_twentyFive [Finite K] {n : ℕ}
     ((triangular_borel_structure.{0, 0} .G2 K).2.2.2.2.2.2.2.2.2.2.2 K).1
   have hUC : posUnipotent .G2 K ≤ C := le_sup_right.trans hBC
   have hUcard : Nat.card (posUnipotent .G2 K) = 2 ^ (6 * n) := by
-    rw [card_posUnipotent, ncard_posRoots_G2, hK, ← pow_mul, mul_comm]
+    rw [card_posUnipotent, CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2, hK, ← pow_mul, mul_comm]
   obtain ⟨hUp, hUi⟩ := isPGroup_and_not_dvd_index 2 hUC card_posUnipotent
   have hU : IsSylowOf 2 ((posUnipotent .G2 K).subgroupOf C) ⊤ := by
     rw [isSylowOf_iff]
@@ -59,8 +60,8 @@ theorem le_borelGroup_of_card_eq_twentyFive [Finite K] {n : ℕ}
   have hUH' : (posUnipotent .G2 K).subgroupOf C ≤ H.subgroupOf C := fun x hx => hUH hx
   obtain ⟨V, hV, hV2, hHV⟩ := exists_normalizing_isPGroup_two_ne_bot_of_card
     (H := H.subgroupOf C) (P := P.subgroupOf C) (k := 6 * n)
-    (by rw [card_subgroupOf_of_le hHC, hH, hUcard]) (by omega)
-    (fun x hx => hPH hx) (by rw [card_subgroupOf_of_le (hPH.trans hHC), hP])
+    (by rw [natCard_subgroupOf_eq_natCard_of_le hHC, hH, hUcard]) (by omega)
+    (fun x hx => hPH hx) (by rw [natCard_subgroupOf_eq_natCard_of_le (hPH.trans hHC), hP])
     (fun x hx => Subtype.ext (by simpa using hexp _ hx))
   obtain ⟨Q', hQ', hHQ', hNQ'⟩ := exists_proper_overgroup_of_normal_isPGroup
     (holds_adjointGroup_tag .G2 K 2) hU hUH' hV hV2 hHV

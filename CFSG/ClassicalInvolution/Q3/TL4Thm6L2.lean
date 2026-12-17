@@ -8,6 +8,13 @@ public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerived
 public import CFSG.ClassicalInvolution.Q3.TL4MF163Gam
 public import CFSG.ClassicalInvolution.Q3.TL4Thm6Defs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Model
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -45,13 +52,13 @@ theorem exitIdent_l2 : ExitIdent TA3.SmallL2 := by
     have hp3 : 3 ≤ p := by have := hp.two_le; omega
     have hpq : p ≤ p ^ f := Nat.le_self_pow (by omega) p
     omega
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   let e : genFittingFStar Y ≃* PSL2 K :=
     e₀.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm
   have hsurj := pGammaL2ToMulAutPSL2_surjective K hcard hKodd hK3
   set ι := normalPSL2ToPGammaL2 (genFittingFStar Y) K hKodd hK3 e hsurj with hιdef
   have hι : Function.Injective ι := normalPSL2ToPGammaL2_injective (genFittingFStar Y) K hKodd
-    hK3 e (Nobq.centralizer_genFittingFStar_eq_bot hnab) hsurj
+    hK3 e (centralizer_genFittingFStar_eq_bot hnab) hsurj
   have hιN := normalPSL2ToPGammaL2_apply_subtype (genFittingFStar Y) K hKodd hK3 e hsurj
   have hmemN : ∀ y : Y, ι y ∈ pGammaL2PSLRange K → y ∈ genFittingFStar Y := by
     intro y hy
@@ -75,8 +82,8 @@ theorem exitIdent_l2 : ExitIdent TA3.SmallL2 := by
   have hφR : ∀ q, φ q ∈ R := fun q => hS₀R (eQ.symm q).2
   have hSφ : ∀ x ∈ S₀, ∃ q, φ q = x := fun x hx => ⟨eQ ⟨x, hx⟩, by simp [φ]⟩
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
-  have : Finite (K ≃+* K) := TA3.finite_ringEquiv_self
+    fieldAut_isCyclic K
+  have : Finite (K ≃+* K) := finite_ringAut
   have hrt : (ι t).right = 1 := TA3.right_eq_one_of_datum hd hc ι
   have hpow : ∀ g : PGammaL2 K, (g ^ 2).right = g.right ^ 2 := fun g =>
     map_pow SemidirectProduct.rightHom g 2
@@ -87,7 +94,7 @@ theorem exitIdent_l2 : ExitIdent TA3.SmallL2 := by
   have hr2 : ∀ q, (ι (φ q)).right ^ 2 = 1 := by
     intro q
     rw [← hpow, ← map_pow, ← map_pow]
-    rcases MF164.q8_sq q with h | h
+    rcases q8_sq q with h | h
     · rw [h, map_one, map_one, SemidirectProduct.one_right]
     · rw [h, hφa2, hrt]
   obtain ⟨q₀, hq₀⟩ := exists_right_ne_one hKodd (ψ := ι.comp φ) (hι.comp hφ)
@@ -107,11 +114,11 @@ theorem exitIdent_l2 : ExitIdent TA3.SmallL2 := by
   have hcase : ∀ q, (ι (φ q)).right = 1 → (ι (φ q)).left ^ 2 ≠ 1 →
       φ q ∈ genFittingFStar Y := by
     intro q hq hq2
-    have hinl := TA3.eq_inl_left_of_right_eq_one hq
+    have hinl := ComponentClassification.HSDihedral.Model.eq_inl_of_right hq
     have h4 : (ι (φ q)).left ^ 4 = 1 := by
       apply (SemidirectProduct.inl_injective :
         Function.Injective (SemidirectProduct.inl : PGL2 K →* PGammaL2 K))
-      rw [map_pow, ← hinl, ← map_pow, ← map_pow, MF164.q8_pow_four, map_one, map_one, map_one]
+      rw [map_pow, ← hinl, ← map_pow, ← map_pow, quaternion_pow_four, map_one, map_one, map_one]
     obtain ⟨z, hz⟩ := mem_range_of_pow_four hKodd hK3 h8 hq2 h4
       (MF164.sq_mem_of_index_le_two hidxL _)
     apply hmemN
@@ -125,7 +132,7 @@ theorem exitIdent_l2 : ExitIdent TA3.SmallL2 := by
     intro h
     apply hv2
     apply hι
-    rw [map_pow, TA3.eq_inl_left_of_right_eq_one hvr, ← map_pow, h, map_one, map_one]
+    rw [map_pow, ComponentClassification.HSDihedral.Model.eq_inl_of_right hvr, ← map_pow, h, map_one, map_one]
   have htN : t ∈ genFittingFStar Y := by
     have hsq : φ qv ^ 2 = t := hd.eq_of_orderOf_eq_two (R.pow_mem (hφR qv) 2)
       (orderOf_eq_prime (by rw [← pow_mul]; exact hv4) hv2)
@@ -136,7 +143,7 @@ theorem exitIdent_l2 : ExitIdent TA3.SmallL2 := by
     by_cases hq2 : (ι (φ q)).left ^ 2 = 1
     · have h1 : φ q ^ 2 = 1 := by
         apply hι
-        rw [map_pow, TA3.eq_inl_left_of_right_eq_one hq, ← map_pow, hq2, map_one, map_one]
+        rw [map_pow, ComponentClassification.HSDihedral.Model.eq_inl_of_right hq, ← map_pow, hq2, map_one, map_one]
       by_cases h1' : φ q = 1
       · rw [h1']
         exact Subgroup.one_mem _
@@ -169,7 +176,7 @@ theorem exitIdent_l2 : ExitIdent TA3.SmallL2 := by
       by_cases hq : (ι (φ q)).right = 1
       · rw [hπ1 q hq]
         exact Subgroup.one_mem _
-      have heq := MF163.eq_of_mul_self_eq_one (by rw [← sq]; exact hr2 q)
+      have heq := eq_of_mul_self_eq_one_of_isCyclic (by rw [← sq]; exact hr2 q)
         (by rw [← sq]; exact hr2 u) hq hu
       have h1 : (ι (φ (u⁻¹ * q))).right = 1 := by
         rw [map_mul, map_mul, map_inv, map_inv, SemidirectProduct.mul_right,
@@ -180,7 +187,7 @@ theorem exitIdent_l2 : ExitIdent TA3.SmallL2 := by
       exact Subgroup.mem_zpowers _
     have hu2 : π (φ u) ^ 2 = 1 := by
       rw [← map_pow, ← map_pow]
-      rcases MF164.q8_sq u with h | h
+      rcases q8_sq u with h | h
       · rw [h, map_one, map_one]
       · rw [h, hφa2, ← MonoidHom.mem_ker, hker]
         exact htN

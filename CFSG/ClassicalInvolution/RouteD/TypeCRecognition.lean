@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.GenerationA
 public import CFSG.ClassicalInvolution.RouteD.ConsistencyA
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -159,7 +160,7 @@ theorem exists_planeGroup_map_spEmbedLast {m : ℕ} (hm : 1 ≤ m) {R : Subgroup
     rw [← MonoidHom.range_comp, hc]
   refine (Models.SymplecticPairs.exists_conj_longBlock_iff (Fin.castSucc ⟨0, by omega⟩) _).1
     ⟨spEmbedLast F m g, ?_⟩
-  rw [hg, map_map_conj, h1]
+  rw [hg, map_map_conj_comm, h1]
 
 theorem commute_spEmbedLast_longBlock_last (m : ℕ) (x : StatedSp m F) (A : SL(2, F)) :
     Commute (spEmbedLast F m x) (longBlock F (m + 1) (Fin.last m) A) := by
@@ -282,7 +283,7 @@ theorem typeC_closure [Finite G] {m : ℕ} (hm : 2 ≤ m) {Ω : Set (Subgroup G)
   obtain ⟨g₁, hg₁⟩ := Models.SymplecticPairs.exists_planeGroup_eq_conj_longBlock hP₀ (Fin.last m)
   have hNeq : (planeGroup P₀).map ψ = conjSub (ψ g₁) N₀ := by
     rw [hg₁]
-    exact map_map_conj ψ g₁ _
+    exact map_map_conj_comm ψ g₁ _
   rw [hNeq] at hLN hcomm
   set L' := conjSub (ψ g₁)⁻¹ L with hL'
   have hL'Ω : L' ∈ Ω := hΩ.conjInvariant _ L hL
@@ -305,7 +306,7 @@ theorem typeC_closure [Finite G] {m : ℕ} (hm : 2 ≤ m) {Ω : Set (Subgroup G)
     have hRL'' : (planeGroup P₂).map ψ = L' := by
       rw [← hRP]
       exact hRL'
-    rw [← hP₃eq, map_map_conj, hRL'', hLL']
+    rw [← hP₃eq, map_map_conj_comm, hRL'', hLL']
     rfl
 
 end Closure
@@ -386,7 +387,7 @@ theorem routeD_typeC_of_chain [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m :
   have hΩψ : ∀ P, IsHyperbolicPlane P → (planeGroup P).map ψ ∈ Ω := by
     intro P hP
     obtain ⟨g, hg⟩ := Models.SymplecticPairs.exists_planeGroup_eq_conj_longBlock hP (Fin.last m)
-    rw [hg, map_map_conj, hlast]
+    rw [hg, map_map_conj_comm, hlast]
     exact hΩ.conjInvariant _ _ hUn
   have hsub : planeSet ψ ⊆ Ω := by
     rintro _ ⟨P, hP, rfl⟩

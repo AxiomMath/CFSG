@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X1
 public import CFSG.ClassicalInvolution.Asc77.AscCX6Eng
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -80,7 +82,7 @@ theorem false_of_growth (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (hQ : QTFAt
     exact actW_eq_conj hΩ hb2' hzb hzY
   have hζ1 : lam z₀ ≠ 1 := by
     rw [hlamz]
-    exact conj_ne_one_of_center_eq_bot hQb.center (mk_ne_one_of_involution hzY hz2 hz1)
+    exact conj_ne_one_of_center_eq_bot hQb.center (FrameAEmptyPf.mk_ne_one_of_mul_self hzY hz2 hz1)
   have hD : ∀ d ∈ D.subgroupOf E, lam d ≠ lam z₀ := by
     intro d hd heq
     apply hbad
@@ -100,7 +102,7 @@ theorem false_of_growth (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (hQ : QTFAt
   obtain ⟨β, hβ2, hβζ, hβr, hβD, hcov⟩ := CX.exists_beta lam hexpP hcardP hζ1 hD
   set F := ((Subgroup.zpowers β).comap lam).map E.subtype with hF
   have hzpow : ∀ γ ∈ Subgroup.zpowers β, γ = 1 ∨ γ = β := fun γ hγ =>
-    CX.eq_one_or_eq_of_mem_zpowers hβ2 hγ
+    eq_one_or_eq_of_mem_zpowers_of_mul_self hβ2 hγ
   have hmemF : ∀ e : E, (lam e = 1 ∨ lam e = β) → (e : G) ∈ F := by
     intro e he
     refine ⟨e, ?_, rfl⟩
@@ -156,7 +158,7 @@ theorem false_of_growth (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (hQ : QTFAt
         rw [← hlamact, he₁, ← hlamz]
         exact hβζ
       obtain ⟨xb, hxbfix, hxbz, hxbc⟩ := hQb.refl e₁ (hEA e₁.2) (hEb e₁.2) hne1 hneζ
-      refine not_mem_zStarOf_of_fix_of_normalizes hF2 hFY hzY hz2 (x := xb) ?_ hxbz hxbc
+      refine CX.not_mem_zStarOf_of_fix_of_normalizes hF2 hFY hzY hz2 (x := xb) ?_ hxbz hxbc
       intro g hg
       obtain ⟨e, rfl, he⟩ := hFprop g hg
       have hxe₁ : lam e₁ xb = xb := by

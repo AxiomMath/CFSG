@@ -25,10 +25,6 @@ variable {Y : Type} [Group Y]
     (ActsTriv (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) w ∨
       ActsLike (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) w t)
 
-theorem actsTriv_one' (Λ : Subgroup Y) : ActsTriv Λ 1 := by
-  intro z hz
-  simp
-
 theorem actsTriv_symm_a_of_not_forall {B Λ : Subgroup Y} {m : ℕ}
     (eB : ↥B ≃* QuaternionGroup (2 ^ m))
     (hN : ∀ y ∈ B, y ∈ Subgroup.normalizer (Λ : Set Y))
@@ -91,17 +87,17 @@ theorem Z2SetR.mem_E_of_actsInE (hs : Z2SetR r n R S t J u R₀ T₀ P) {w : Y}
   · by_cases hwu : ActsTriv (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) w
     · exact key 1 (Subgroup.one_mem _) (by rw [mul_one]; exact hwt)
         (by rw [mul_one]; exact hwu)
-    · exact key t htE (actsTriv_mul_of_comm hΛt hwt)
-        (actsTriv_mul_of_actsLike htΛ ht.sq (h2.resolve_left hwu))
+    · exact key t htE (Z2W.actsTriv_mul_of_comm hΛt hwt)
+        (Z2W.actsTriv_mul_of_actsLike htΛ ht.sq (h2.resolve_left hwu))
   · have htlike : ActsLike (linkLayer R t) w u := h1.resolve_left hwt
     by_cases hwu : ActsTriv (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) w
-    · exact key u huE (actsTriv_mul_of_actsLike huΛ hs.hu.sq htlike) (actsTriv_mul_of_comm hΛu hwu)
+    · exact key u huE (Z2W.actsTriv_mul_of_actsLike huΛ hs.hu.sq htlike) (Z2W.actsTriv_mul_of_comm hΛu hwu)
     · refine key (u * t) (Subgroup.mul_mem _ huE htE) ?_ ?_
       · rw [← mul_assoc]
-        exact actsTriv_mul_of_comm hΛt (actsTriv_mul_of_actsLike huΛ hs.hu.sq htlike)
+        exact Z2W.actsTriv_mul_of_comm hΛt (Z2W.actsTriv_mul_of_actsLike huΛ hs.hu.sq htlike)
       · rw [← ctu, ← mul_assoc]
-        exact actsTriv_mul_of_comm hΛu
-          (actsTriv_mul_of_actsLike htΛ ht.sq (h2.resolve_left hwu))
+        exact Z2W.actsTriv_mul_of_comm hΛu
+          (Z2W.actsTriv_mul_of_actsLike htΛ ht.sq (h2.resolve_left hwu))
 
 theorem Z2SetR.actsInE_of_cyc (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 ≤ r) {x : Y}
     (hx : x ∈ edgeCent (P : Subgroup Y) t u) (hx1 : x ^ 2 ^ (r - 1) = 1) :
@@ -111,10 +107,10 @@ theorem Z2SetR.actsInE_of_cyc (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 �
   have hKlt : padicValNat 2 f < r - 1 := by omega
   have hsub : r - 1 - 1 = r - 2 := by omega
   have h1t : ActsTriv (linkLayer R t) (x ^ 2 ^ (r - 1)) := by
-    rw [hx1]; exact actsTriv_one' _
+    rw [hx1]; exact C264.actsTriv_one _
   have h1u : ActsTriv (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u)
       (x ^ 2 ^ (r - 1)) := by
-    rw [hx1]; exact actsTriv_one' _
+    rw [hx1]; exact C264.actsTriv_one _
   refine ⟨?_, ?_⟩
   · by_cases ht : ActsTriv (linkLayer R t) (x ^ 2 ^ (r - 2))
     · exact Or.inl ht

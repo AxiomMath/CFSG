@@ -44,7 +44,7 @@ theorem ffJ_autSub [Finite V] (hsup : G₁ ⊔ G₂ = G) (hcomm : ∀ a ∈ G₁
             (fun a ha w hw => (hGst (hA.1 ha) w).2 hw) hnt
           rw [autSub_sup_eq hsup hcomm] at hoff
           have hmem : resHom V₂ ⟨x, hxst⟩ ∈ autSub A V₂ := mem_autSub.2 ⟨⟨x, hxst⟩, hxA, rfl⟩
-          exact (B6.le_ffJ hoff) hmem
+          exact (B19.le_ffJ hoff) hmem
       · exact ⟨(stabSub V₂).one_mem, by
           have : resHom V₂ ⟨1, (stabSub V₂).one_mem⟩ = 1 := map_one _
           rw [this]

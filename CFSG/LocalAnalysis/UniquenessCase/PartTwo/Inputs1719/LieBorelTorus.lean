@@ -22,7 +22,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -57,7 +56,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Exc
 public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure38Part3
@@ -81,6 +79,8 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 

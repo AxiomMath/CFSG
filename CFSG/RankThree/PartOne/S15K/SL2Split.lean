@@ -3,6 +3,7 @@ module
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 public import CFSG.RankThree.PartOne.KEXC.BTSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -82,7 +83,7 @@ theorem omega2_smul (g : SpecialLinearGroup (Fin 2) F) (a b : Fin 2 → F) :
     omega2 (g • a) (g • b) = omega2 a b := by
   have hdet : (g : Matrix (Fin 2) (Fin 2) F).det = 1 := g.2
   rw [Matrix.det_fin_two] at hdet
-  simp only [omega2, slTwoAct_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  simp only [omega2, CFSG.slTwoAct_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   linear_combination (a 0 * b 1 - a 1 * b 0) * hdet
 
 theorem tvSL_conj {g : SpecialLinearGroup (Fin 2) F} {v : Fin 2 → F} {ζ : F} (hζ : ζ ≠ 0)
@@ -91,7 +92,7 @@ theorem tvSL_conj {g : SpecialLinearGroup (Fin 2) F} {v : Fin 2 → F} {ζ : F} 
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   refine Matrix.toLin'.injective (LinearMap.ext fun u => ?_)
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
   have h1 : (tvSL v x : Matrix (Fin 2) (Fin 2) F) *ᵥ u = u + (x * omega2 v u) • v :=
     tvM_mulVec v x u
   have h2 : (tvSL v (ζ ^ 2 * x) : Matrix (Fin 2) (Fin 2) F) *ᵥ ((g : Matrix (Fin 2) (Fin 2) F) *ᵥ u) =
@@ -151,7 +152,7 @@ theorem exists_eigenvector_of_pow_eq_one {p : ℕ} (hp : p.Prime) (hpq : p ∣ N
     exact sub_eq_zero.1 this
   have hev : f.HasEigenvalue μ := Module.End.hasEigenvalue_of_isRoot hμ
   obtain ⟨v, hv⟩ := hev.exists_hasEigenvector
-  exact ⟨v, μ, hv.2, hμp, by simpa [hf, slTwoAct_def, Matrix.toLinAlgEquiv'_apply] using hv.apply_eq_smul⟩
+  exact ⟨v, μ, hv.2, hμp, by simpa [hf, CFSG.slTwoAct_def, Matrix.toLinAlgEquiv'_apply] using hv.apply_eq_smul⟩
 
 end Eigenvector
 

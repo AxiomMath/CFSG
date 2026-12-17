@@ -4,6 +4,7 @@ public import CFSG.LieType.ChevTwo.OutDataGen
 import CFSG.LieType.Chevalley.OrdinaryEOuterOrder
 import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem outOddAbelian_of_E6
     ⟨RingAut K × Multiplicative (ZMod (exactE Tag.E6)), inferInstance, Φ, ?_,
       Odd.of_dvd_nat (by decide) hdvd, fun T hT => ?_⟩
   · intro x y
-    exact Prod.ext (CFSG.RankThree.PartOne.OutStructure.ringAut_comm K _ _) (mul_comm _ _)
+    exact Prod.ext (ringAut_comm K _ _) (mul_comm _ _)
   · exact card_le_four_of_prod hz2.le T hT
 
 theorem outOddAbelian_of_twistedE6
@@ -44,7 +45,7 @@ theorem outOddAbelian_of_twistedE6
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm'
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .E6 Nat.prime_two hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -, hcube, -⟩, -, -, -, ⟨E⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form Nat.prime_two hf1 K hcard σ' hσ'
@@ -53,7 +54,8 @@ theorem outOddAbelian_of_twistedE6
   have : Finite (RingAut K) := Nat.finite_of_card_ne_zero (by rw [hring.1]; omega)
   have : IsCyclic (RingAut K) := hring.2
   have : Finite (twistedE6RootGroup K σ') := Finite.of_equiv S (e.trans E).toEquiv
-  have hinner : inner (twistedE6RootGroup K σ') ≤ Θ.ker := by
+  have hinner :
+      ComponentClassification.OuterAutomorphisms.inner (twistedE6RootGroup K σ') ≤ Θ.ker := by
     rw [hker]
     exact le_sup_left
   let Φ : Outer (twistedE6RootGroup K σ') →* RingAut K := QuotientGroup.lift _ Θ hinner
@@ -72,10 +74,10 @@ theorem outOddAbelian_of_twistedE6
       exact h1
   have hpg : IsPGroup 3 Φ.ker := fun x => ⟨1, by rw [pow_one]; exact h3 x⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite (Outer (twistedE6RootGroup K σ')) := finite_outer_of_finite _
+  have : Finite (Outer (twistedE6RootGroup K σ')) := LocalAnalysis.UniquenessCase.UC22.uc22p22g_finite_outer _
   obtain ⟨n, hn⟩ := hpg.exists_card_eq
   refine OutOddAbelian.of_mulEquiv (e.trans E).symm
-    ⟨RingAut K, inferInstance, Φ, CFSG.RankThree.PartOne.OutStructure.ringAut_comm K, ?_,
+    ⟨RingAut K, inferInstance, Φ, ringAut_comm K, ?_,
       fun T hT => (card_le_two_of_isCyclic_of_sq T hT).trans (by norm_num)⟩
   rw [hn]
   exact Odd.pow (by decide)

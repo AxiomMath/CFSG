@@ -4,6 +4,9 @@ public import CFSG.GH74.Uniqueness.Section13Dict
 public import CFSG.GH74.Uniqueness.Section12Center
 public import CFSG.GH74.Uniqueness.Bender.Unitary36d
 public import CFSG.GH74.Uniqueness.Bender.Unitary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,19 +38,6 @@ theorem A6.commutator_self_eq_of_psl2 {G : Type*} [Group G] [Finite G] {n : ℕ}
     rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   rw [← h2, h1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
-theorem A6.commutatorElement_mul_central {G : Type*} [Group G] (x y : G) {c d : G}
-    (hc : c ∈ center G) (hd : d ∈ center G) : ⁅x * c, y * d⁆ = ⁅x, y⁆ := by
-  have hc' := mem_center_iff.mp hc
-  have hd' := mem_center_iff.mp hd
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * c * (y * d) * (x * c)⁻¹ * (y * d)⁻¹ = x * (c * y) * (d * c⁻¹) * x⁻¹ * d⁻¹ * y⁻¹ := by
-        group
-    _ = x * (y * c) * (c⁻¹ * d) * x⁻¹ * d⁻¹ * y⁻¹ := by
-        rw [← hc' y, ← mem_center_iff.mp (inv_mem hc) d]
-    _ = x * y * (d * x⁻¹) * d⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * d) * d⁻¹ * y⁻¹ := by rw [← hd' x⁻¹]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 end Perfect
 
 theorem A6.exists_psl2_centralized
@@ -69,7 +59,7 @@ theorem A6.exists_psl2_centralized
   have hEbsq : ∀ x ∈ Eb, x * x = 1 := by
     rintro _ ⟨x, hx, rfl⟩
     rw [← map_mul, show x * x = 1 from Subtype.ext (hE _ hx), map_one]
-  obtain ⟨P, hEP⟩ := (Bender.isPGroup_two_of_mul_self_eq_one hEbsq).exists_le_sylow
+  obtain ⟨P, hEP⟩ := (isPGroup_of_mul_self hEbsq).exists_le_sylow
   obtain ⟨t, hc⟩ := hB.exists_benderCore P
   have hinjE : ∀ x ∈ E.subgroupOf F, π x = 1 → x = 1 := by
     intro x hx hx1
@@ -79,12 +69,12 @@ theorem A6.exists_psl2_centralized
       (by rw [mul_one]; exact inv_mem hxc))
   have hEZ : Eb = Bender.rootCenter (P : Subgroup (↥F ⧸ center ↥F)) := by
     apply Subgroup.eq_of_le_of_card_ge (hc.elemAbelian_le_rootCenter hEP hEbsq)
-    rw [hc.card_center, hEb, A6.card_map_of_ker π _ hinjE, A6.card_subgroupOf hEF, hEcard]
+    rw [hc.card_center, hEb, card_map_of_forall_eq_one π _ hinjE, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hEF, hEcard]
   set N := normalizer (F : Set X) with hN
   set Yb : Subgroup (MulAut (↥F ⧸ center ↥F)) := (Y.subgroupOf N).map (A6.barHom F) with hYb
   have hYbodd : Odd (Nat.card Yb) := by
     refine Odd.of_dvd_nat ?_ (Subgroup.card_map_dvd (H := Y.subgroupOf N) (A6.barHom F))
-    rw [A6.card_subgroupOf hYN]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hYN]
     exact hYodd
   have hYbC : Yb ≤ Bender.autCentralizer (Bender.rootCenter (P : Subgroup (↥F ⧸ center ↥F))) := by
     rintro _ ⟨a, ha, rfl⟩ z hz
@@ -121,7 +111,7 @@ theorem A6.exists_psl2_centralized
         refine (hρk ((MulAut.conj ρ⁻¹).toMonoidHom i)).mpr ?_ σ hσ
         change ρ * (ρ⁻¹ * i * ρ⁻¹⁻¹) * ρ⁻¹ ∈ _
         rw [inv_inv, show ρ * (ρ⁻¹ * i * ρ) * ρ⁻¹ = i by group]
-        exact mem_sup_right hi
+        exact Subgroup.mem_sup_right hi
   set W₀ : Subgroup ↥F := Ib.comap π with hW₀
   set W₁ : Subgroup ↥F := ⁅W₀, W₀⁆ with hW₁
   have hπW₀ : W₀.map π = Ib :=
@@ -144,7 +134,7 @@ theorem A6.exists_psl2_centralized
       rw [h1]
       exact Ib.one_mem
     have hRodd : Odd (Nat.card R) := by
-      rw [hR, A6.card_subgroupOf hcW₀]
+      rw [hR, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hcW₀]
       exact hodd
     let π₀ : ↥W₀ →* ↥Ib := (π.comp W₀.subtype).codRestrict Ib (fun w => w.2)
     have hπ₀s : Function.Surjective π₀ := by
@@ -231,7 +221,7 @@ theorem A6.exists_psl2_centralized
         have e1 : σ g₁ = g₁ * (g₁⁻¹ * σ g₁) := by rw [mul_inv_cancel_left]
         have e2 : σ g₂ = g₂ * (g₂⁻¹ * σ g₂) := by rw [mul_inv_cancel_left]
         rw [e1, e2]
-        exact A6.commutatorElement_mul_central g₁ g₂ (hcen g₁ hg₁) (hcen g₂ hg₂)
+        exact comm_mul_central g₁ g₂ (hcen g₁ hg₁) (hcen g₂ hg₂)
       rw [mem_subgroupOf, mem_centralizer_singleton_iff]
       have h2 := congrArg Subtype.val h1
       rw [hσv] at h2

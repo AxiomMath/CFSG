@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4LocBase
+import Certificates.Kernel.S63K.I21111
 
 public section
 
@@ -17,18 +18,11 @@ theorem validR_uGens {k : ℕ} (hk : k < uGens.size) : validR uGens[k]! = true :
 theorem gen_mem_U {k : ℕ} (hk : k < uGens.size) : uGH k ∈ d4U :=
   Subgroup.subset_closure ⟨k, hk, rfl⟩
 
-theorem d4GenG_mem_U {k : ℕ} (hk : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 6) : d4GenG k ∈ d4U := by
-  rcases hk with rfl | rfl | rfl | rfl
-  · exact gen_mem_U (k := 0) (by rw [uGens_size]; decide)
-  · exact gen_mem_U (k := 1) (by rw [uGens_size]; decide)
-  · exact gen_mem_U (k := 2) (by rw [uGens_size]; decide)
-  · exact gen_mem_U (k := 3) (by rw [uGens_size]; decide)
-
 theorem d4Word_mem_U : ∀ w : List ℕ, (∀ k ∈ w, k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 6) → d4Word w ∈ d4U
   | [], _ => by simp [d4Word]
   | k :: w, hw => by
     rw [d4Word_cons]
-    exact d4U.mul_mem (d4GenG_mem_U (hw k List.mem_cons_self))
+    exact d4U.mul_mem (gen_mem_d4U (hw k List.mem_cons_self))
       (d4Word_mem_U w fun k' hk' => hw k' (List.mem_cons_of_mem _ hk'))
 
 theorem d4z_mem_d4U : d4z ∈ d4U := d4Word_mem_U wordZ (by decide)
@@ -49,20 +43,17 @@ theorem locT_parts : gensOK uGens = true ∧
   simp only [locTCheck, Bool.and_eq_true, EnumData.ok, beq_iff_eq] at h
   exact ⟨h.1.1.1.1.1, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
-theorem uGens_hyp' : ∀ k < uGens.size, RepE d4E uGens[k]! (uGH k) ∧ uGH k * uGH k = 1 :=
-  mul_self_of_gensOK (fun _ hk => repE_uGens hk) locT_parts.1
-
 theorem exists_mem_T {x : D} (hx : x ∈ d4U) : ∃ i < locET.El.size, RepE d4E locET.El[i]! x :=
-  exists_mem_of_enumOK uGens_hyp' locT_parts.2.1.1 hx
+  exists_mem_of_enumOK CertificateChecks.KernelS63.I21111.uGens_hyp' locT_parts.2.1.1 hx
 
 theorem exists_of_T {i : ℕ} (hi : i < locET.El.size) : ∃ a ∈ d4U, RepE d4E locET.El[i]! a :=
-  exists_of_enumOK (fun _ hk => (uGens_hyp' _ hk).1) locT_parts.2.1.1 i hi
+  exists_of_enumOK (fun _ hk => (CertificateChecks.KernelS63.I21111.uGens_hyp' _ hk).1) locT_parts.2.1.1 i hi
 
 theorem validR_T {i : ℕ} (hi : i < locET.El.size) : validR locET.El[i]! = true :=
   ((enumOK_parts locT_parts.2.1.1).2.2 i hi).1
 
 theorem card_d4U' : Nat.card d4U = 4096 := by
-  have := card_of_enumOK d4E_injective uGens_hyp' locT_parts.2.1.1
+  have := card_of_enumOK d4E_injective CertificateChecks.KernelS63.I21111.uGens_hyp' locT_parts.2.1.1
   rw [locT_parts.2.1.2] at this
   exact this
 

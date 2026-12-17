@@ -5,9 +5,11 @@ public import CFSG.Monster.Griess.ThreeVectorSeparation
 public import CFSG.Monster.Griess.Invariance.Diagonal
 public import CFSG.Monster.Griess.Invariance.Octad.Basic
 public import Certificates.Data.CFSGNative.YGroups.Y443.Witness
-public import Certificates.Certificate10127
 public meta import Certificates.Data.CFSGNative.YGroups.Y443.Witness
 public import CFSG.Monster.Visible.SignCompat
+import CFSG.Mathlib.RingTheory.FilteredAlgebra.Basic
+import CFSG.Certificates.Kernel.ShortVals.Sound
+import Certificates.Kernel.ShortVals.Check
 
 public section
 
@@ -44,9 +46,6 @@ theorem wV_getD (k : ℕ) (hk : k < 196884) :
   rw [Native.getD_ofFn _ k hk 0]
 
 noncomputable abbrev a₀ : symMat := interpA (aV ())
-
-theorem aIdx_lt
-    (i j : Fin 24) : Native.aIdx i j < 300 := (Native.aIdx_spec i j i.2 j.2).1
 
 theorem interpX_posOf_lt (c : ShortIdx) : 300 + posOf c < 98580 := by
   have := posOf_lt c
@@ -90,7 +89,7 @@ theorem interp_bV :
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
   · ext i j
     show (((bV ()).D.getD (Native.aIdx i j) 0 : ℤ) : ℚ) / 2 ^ (bV ()).e = 0
-    have hlt := aIdx_lt i j
+    have hlt := AxisCount.aIdx_lt_300 i j
     rw [bV_getD _ (by omega)]
     have h : ¬ (300 ≤ Native.aIdx i j ∧ Native.aIdx i j < 98580) := by omega
     simp [h]
@@ -112,7 +111,7 @@ theorem interp_wV : interp (wV ()) = inW N₀ := by
   refine Prod.ext ?_ (Prod.ext ?_ rfl)
   · ext i j
     show (((wV ()).D.getD (Native.aIdx i j) 0 : ℤ) : ℚ) / 2 ^ (wV ()).e = 0
-    have hlt := aIdx_lt i j
+    have hlt := AxisCount.aIdx_lt_300 i j
     rw [wV_getD _ (by omega)]
     have h : ¬ (Native.aIdx i j = 98580) := by omega
     simp [h]
@@ -132,8 +131,6 @@ theorem N₀_ne_zero : N₀ ≠ 0 := by
   rw [wV_getD _ (by norm_num)] at h2
   simp at h2
 
-
-theorem bitLift_zero_val : bitLift (0 : ZMod 2) = 0 := rfl
 
 theorem ofFn_getElem! (f : Fin 24 → ℤ) (k : Fin 24) : (Array.ofFn f)[(k : ℕ)]! = f k := by
   simp
@@ -308,13 +305,13 @@ theorem bridge_F3
       simp only [bvec_apply]
       cases (Model.wordN Native.octTab[(p - 49704) / 64]!).testBit k <;>
         cases (Native.spreadG (Model.wordN Native.octTab[(p - 49704) / 64]!)
-          Native.evenTab[(p - 49704) % 64]!).testBit k <;> simp [bitLift_one, bitLift_zero_val]
+          Native.evenTab[(p - 49704) % 64]!).testBit k <;> simp [bitLift_one, CFSG.Monster.Code.bitLift_zero']
     · refine Or.inr fun k => ?_
       rw [h k, shortVecN_F3 p h1 k, native_wordN]
       simp only [bvec_apply]
       cases (Model.wordN Native.octTab[(p - 49704) / 64]!).testBit k <;>
         cases (Native.spreadG (Model.wordN Native.octTab[(p - 49704) / 64]!)
-          Native.evenTab[(p - 49704) % 64]!).testBit k <;> simp [bitLift_one, bitLift_zero_val]
+          Native.evenTab[(p - 49704) % 64]!).testBit k <;> simp [bitLift_one, CFSG.Monster.Code.bitLift_zero']
 
 
 theorem shortBridge (p : ℕ) (hp : p < 98280) : ShortBridge p := by
@@ -350,14 +347,6 @@ theorem qf_shortOf (p : Fin 98280) (M : Matrix (Fin 24) (Fin 24) ℚ) :
     push_cast
     ring
 
-theorem sum_range_map (f : ℕ → ℤ) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
 theorem qfN_eq (A u : Array ℤ) :
     ((qfN A u : ℤ) : ℚ) = ∑ i : Fin 24, ∑ j : Fin 24,
       (A[24 * (i : ℕ) + (j : ℕ)]! : ℚ) * (((u[(i : ℕ)]! * u[(j : ℕ)]! : ℤ)) : ℚ) := by
@@ -384,17 +373,10 @@ theorem a₀_apply (i j : Fin 24) :
   rw [aV_e, Native.getElem!_eq_getD']
   simp
 
-theorem shortValsN_get (A : Array ℤ) (p : ℕ) (hp : p < 98280) :
-    (shortValsN A)[p]! = qfN A (shortVecN p) := by
-  unfold shortValsN
-  rw [Native.getElem!_eq_getD_gen, Array.getD_eq_getD_getElem?, Array.getElem?_map,
-    Array.getElem?_range]
-  simp [hp]
-
 theorem qf_shortOf_a (p : Fin 98280) :
     qf (shortOf p) (a₀ : Matrix (Fin 24) (Fin 24) ℚ) =
       (((shortValsN (Native.aFull (aV ()).D))[(p : ℕ)]! : ℤ) : ℚ) := by
-  rw [shortValsN_get _ _ p.2, qfN_eq, qf_shortOf]
+  rw [KC.ShortVals.shortValsN_get' _ _ p.2, qfN_eq, qf_shortOf]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   rw [a₀_apply, aFull_get]
 
@@ -439,9 +421,6 @@ theorem distinctCheck_sound {vals : Array ℤ} (h : distinctCheck vals = true) :
 
 
 
-theorem shortValsN_size (A : Array ℤ) : (shortValsN A).size = 98280 := by
-  simp [shortValsN]
-
 theorem shortEig_injective_of_check (hOK : shortValsOK () = true) :
     Function.Injective (shortEig a₀) := by
   have hd := distinctCheck_sound (vals := shortValsN (Native.aFull (aV ()).D)) hOK
@@ -453,8 +432,8 @@ theorem shortEig_injective_of_check (hOK : shortValsOK () = true) :
   have hd' := shortOf_posOf d
   rw [← hc, ← hd', qf_shortOf_a, qf_shortOf_a] at hq
   have h1 := Int.cast_injective hq
-  have h2 := hd (posOf c) (posOf d) (by rw [shortValsN_size]; exact posOf_lt c)
-    (by rw [shortValsN_size]; exact posOf_lt d) h1
+  have h2 := hd (posOf c) (posOf d) (by rw [KC.ShortVals.shortValsN_size']; exact posOf_lt c)
+    (by rw [KC.ShortVals.shortValsN_size']; exact posOf_lt d) h1
   rw [← hc, ← hd']
   congr 1
   exact Fin.ext h2
@@ -465,16 +444,13 @@ theorem separation (hOK : shortValsOK () = true) :
   (three_vector_separation_Gmat (shortEig_injective_of_check hOK) (β := fun _ => (1 : ℚ))
     (fun _ => one_ne_zero) N₀_ne_zero interp_aV interp_bV interp_wV).1
 
-theorem shortValsOK_eq : shortValsOK () = true :=
-  Certificates.certificate10127
-
 theorem shortEig_injective :
     Function.Injective (shortEig a₀) :=
-  shortEig_injective_of_check shortValsOK_eq
+  shortEig_injective_of_check CertificateChecks.KernelShortVals.shortValsOK_true
 
 theorem separation_witnesses :
     ∀ h ∈ Gmat, h (interp (aV ())) = interp (aV ()) → h (interp (bV ())) = interp (bV ()) →
       h (interp (wV ())) = interp (wV ()) → h = 1 :=
-  separation shortValsOK_eq
+  separation CertificateChecks.KernelShortVals.shortValsOK_true
 
 end CFSG.YGroups.Y443

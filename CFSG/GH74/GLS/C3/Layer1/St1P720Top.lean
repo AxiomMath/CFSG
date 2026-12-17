@@ -30,7 +30,7 @@ theorem bad_of_inU2_not_inC2
     · obtain ⟨e⟩ := hB
       have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
       exact e.isSimpleGroup
-  have hcen : center K = ⊥ := center_eq_bot_of_isSimple hs hq
+  have hcen : center K = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
   refine ⟨hbad, hs, fun hl => hno ⟨hl, ?_, ?_⟩⟩
   · rw [hcen]
     exact isElementaryAbelian_bot

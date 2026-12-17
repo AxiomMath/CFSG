@@ -3,6 +3,9 @@ module
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.PGroup
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.Solvable
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.SettingAPI
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic_2
 
 public section
 
@@ -28,7 +31,7 @@ theorem le_primeCoreIn_of_normalizerCompletion_le (h : Setting p A θ) {q r : �
   obtain ⟨hq', hr', hqr'⟩ := prime_of_roles hqr
   have hFqcomp : solvableSignalizerCompatible p 1 A θ Fq :=
     compat_of_le hM (hFq.trans (primeCoreIn_le _ M)) hAq
-  obtain ⟨-, -, -, hmax⟩ := normalizerCompletion_spec h hq0 hFqcomp
+  obtain ⟨-, -, -, hmax⟩ := Setting.normalizerCompletion_spec h hq0 hFqcomp
   have hAV : A ≤ Subgroup.normalizer ((M' ⊓ Subgroup.normalizer (Fq : Set G) : Subgroup G) :
       Set G) := normalizer_inf_of_le A _ _ hM'.1.1 (hAq.trans Subgroup.le_normalizer)
   have hVcomp : signalizerCompatible p 1 A θ (M' ⊓ Subgroup.normalizer (Fq : Set G)) :=
@@ -60,7 +63,7 @@ theorem le_primeCoreIn_of_normalizerCompletion_le (h : Setting p A θ) {q r : �
     exact support_two_three h hM'.1 hqr ℓ hℓ
       (hd.trans (Subgroup.card_dvd_of_le (primeCoreIn_le _ M')))
   have hOp : IsPGroup r (primeCoreIn ({q}ᶜ : Set ℕ) M') :=
-    isPGroup_of_coprime_of_support hq' hr' hsupp (coprime_primeCoreIn hq' M')
+    isPGroup_of_coprime_of_support hq' hr' hsupp (Quadratic.lift_primeCoreIn_cop hq' M')
   exact hFrO'.trans (le_primeCoreIn_pgroup hr' (primeCoreIn_le _ M')
     (le_normalizer_primeCoreIn _ Subgroup.le_normalizer) hOp)
 
@@ -80,7 +83,7 @@ theorem eq_of_normalizerCompletion_le (h : Setting p A θ) {q r : ℕ}
   obtain ⟨hq', hr', hqr'⟩ := prime_of_roles hqr
   have hFqcomp : solvableSignalizerCompatible p 1 A θ Fq :=
     compat_of_le hM.prop (hFq.trans (primeCoreIn_le _ M)) hAq
-  obtain ⟨-, -, -, hmax⟩ := normalizerCompletion_spec h hq0 hFqcomp
+  obtain ⟨-, -, -, hmax⟩ := Setting.normalizerCompletion_spec h hq0 hFqcomp
   by_cases hEq : Fq = primeCoreIn {q} M
   · have hMN : M ≤ Subgroup.normalizer (Fq : Set G) := by
       rw [hEq]
@@ -163,7 +166,7 @@ theorem eq_of_fitting (h : Setting p A θ) {M M' F₂ F₃ : Subgroup G}
   have hθ₂ : signalizerNormalizerCompletion p 1 A θ G₂ ≤ N := by
     have hG₂comp : solvableSignalizerCompatible p 1 A θ G₂ :=
       compat_of_le hN.prop (hG₂.trans (primeCoreIn_le _ N)) hAG₂
-    obtain ⟨hcomp, -, -, -⟩ := normalizerCompletion_spec h hG₂0 hG₂comp
+    obtain ⟨hcomp, -, -, -⟩ := Setting.normalizerCompletion_spec h hG₂0 hG₂comp
     obtain ⟨L, hL, hLge⟩ := exists_maximal_ge hcomp
     have hLN := eq_of_normalizerCompletion_le h (q := 2) (r := 3) (Or.inl ⟨rfl, rfl⟩) hN hL hG₂
       hG₃ hAG₂ hG₂0 hG₃0 IH hLge
@@ -171,7 +174,7 @@ theorem eq_of_fitting (h : Setting p A θ) {M M' F₂ F₃ : Subgroup G}
   have hθ₃ : signalizerNormalizerCompletion p 1 A θ G₃ ≤ N := by
     have hG₃comp : solvableSignalizerCompatible p 1 A θ G₃ :=
       compat_of_le hN.prop (hG₃.trans (primeCoreIn_le _ N)) hAG₃
-    obtain ⟨hcomp, -, -, -⟩ := normalizerCompletion_spec h hG₃0 hG₃comp
+    obtain ⟨hcomp, -, -, -⟩ := Setting.normalizerCompletion_spec h hG₃0 hG₃comp
     obtain ⟨L, hL, hLge⟩ := exists_maximal_ge hcomp
     have hLN := eq_of_normalizerCompletion_le h (q := 3) (r := 2) (Or.inr ⟨rfl, rfl⟩) hN hL hG₃
       hG₂ hAG₃ hG₃0 hG₂0 IH' hLge

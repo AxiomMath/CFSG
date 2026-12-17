@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4WylD4
 public import CFSG.ClassicalInvolution.Q3.TL4OddBadW
+import CFSG.ClassicalInvolution.Q3.Q3CLWylA
+import CFSG.ClassicalInvolution.Q3.Q3CLWylB
+import CFSG.ClassicalInvolution.Q3.Q3T8E4A
 
 public section
 
@@ -41,8 +44,8 @@ theorem TightStd8R.wyl_ncard_commonNbr_le (hS : TightSecFrameR r n) (hH : TightH
   obtain ⟨s, hs'⟩ := Sec6Gen.exists_uniqueInvolution hs.hyp hM.1
   obtain ⟨g, S', R', T', hstd⟩ := TightLargeHypR.exists_std8_of_wset hs.large hM hs' hs.hW.1
   have hμ' := muIsoWylD4_conjSub hs.hyp hμ g
-  obtain ⟨F'⟩ := Wyl.exists_frameData hstd.toStd8Core hμ'
-    (Wyl.not_dbarConnected_of_ne hstd.toStd8Core hne)
+  obtain ⟨F'⟩ := Q3CL.Wyl.exists_frameData hstd.toStd8Core hμ'
+    (Q3CL.Wyl.not_dbarConnected_of_ne hstd.toStd8Core hne)
   have hsub : omegaNbr (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) ∩
       omegaNbr (CoreAssembly.conjClass (tightCore Rd)) M ⊆ {(F'.ρ 2).K, (F'.ρ 3).K} := by
     rintro L ⟨hLK, hLM⟩
@@ -144,13 +147,13 @@ theorem TightStd8R.wyl_frame_secImg_nbr_z (hs : TightStd8R r n Rd Sd z J S R T W
     have := F.hz 0
     rwa [F.hz0] at this
   have hRz : (F.ρ j).R ≤ Subgroup.centralizer ({z} : Set Y) := by
-    refine rep_le_centralizer_gen c0 (F.ρ j) (F.ρ 0) ?_ hz0
+    refine Q3T8.Asc77.T8.rep_le_centralizer c0 (F.ρ j) (F.ρ 0) ?_ hz0
     by_cases hj : j = 0
     · exact Or.inl (by rw [hj])
     · exact Or.inr (F.hadj j 0 hj)
   have hPN : (F.ρ j).R ≤ Subgroup.normalizer ((F.ρ i).K : Set Y) := fun y hy =>
     h.tight _ (F.ρ i).hK _ (F.hz i)
-      (rep_le_centralizer_gen c0 (F.ρ j) (F.ρ i) (Or.inr (F.hadj j i (Ne.symm hij))) (F.hz i) hy)
+      (Q3T8.Asc77.T8.rep_le_centralizer c0 (F.ρ j) (F.ρ i) (Or.inr (F.hadj j i (Ne.symm hij))) (F.hz i) hy)
   exact secImg_mem_omegaNbr (hs.wyl_frame_xMem_z F i) (hs.wyl_frame_xMem_z F j) (F.ρ j).hRK hRz
     hPN (hs.wyl_frame_secImg_ne_z F hij)
 

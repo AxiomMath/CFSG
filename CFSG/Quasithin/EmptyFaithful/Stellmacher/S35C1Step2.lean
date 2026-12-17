@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C1Inter
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C1a
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std2
 public import CFSG.Quasithin.Background.B2FactorizationR2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -56,13 +59,6 @@ theorem exists_invol_of_normal {T N : Subgroup G} (hT : IsPGroup 2 T) (hNT : N �
     have hc := Subgroup.mem_center_iff.mp hz0'.2 ⟨t, ht⟩
     exact congrArg (fun x : T => (x : G)) hc
 
-theorem centerOf_eq_bot (hS : Sit H M S) {l : Geo H M} (hl : vtype l = true) :
-    centerOf (stab l) = ⊥ := by
-  obtain ⟨e, he⟩ := exists_adj l
-  have he' : e ∈ nbrs l := he
-  exact centerOf_eq_bot_of_Zv_central hS.glob.amalg (Std.mem_nbrs_symm.mpr he')
-    (hS.glob.central e (Std.vtype_nbr_S3 hl he'))
-
 theorem eq_Zv_of_normal (hS : Sit H M S) {l : Geo H M} (hl : vtype l = true) {N : Subgroup G}
     (hN : N ≤ Zv l) (hn : stab l ≤ Subgroup.normalizer (N : Set G)) (hne : N ≠ ⊥) :
     N = Zv l := by
@@ -98,7 +94,7 @@ theorem eq_Zv_of_normal (hS : Sit H M S) {l : Geo H M} (hl : vtype l = true) {N 
           have := congrArg Subtype.val (e1.trans e2.symm)
           exact this
         exact mul_inv_eq_iff_eq_mul.mp this
-    rw [centerOf_eq_bot hS hl] at hZ
+    rw [centerOf_stab_eq_bot hS hl] at hZ
     exact hz (Subtype.ext (Subgroup.mem_bot.mp hZ))
   · exact Subgroup.eq_of_le_of_card_ge hN (by omega)
 
@@ -106,7 +102,7 @@ theorem Vn_le_comm_of_ne (hS : Sit H M S) {β l δ : Geo H M} (hβ : vtype β = 
     (hl : l ∈ nbrs β) (hlδ : l ∈ nbrs δ) (hδβ : δ ≠ β)
     (hS2 : ∀ y ∈ Qv l, y ^ 2 = 1 → (∀ q ∈ Qv l, q * y = y * q) → y ∈ Zv l)
     (hne : Vn β ⊓ Vn δ ≠ Zv l) : Vn β ≤ ⁅Vn β, stab β⁆ := by
-  have hlt := Std.vtype_nbr_S5 hβ hl
+  have hlt := S34.cii_vtype_true hβ hl
   have hlβ : β ∈ nbrs l := Std.mem_nbrs_symm.mpr hl
   have hRV : Vn β ⊓ Vn δ ≤ Vn β := inf_le_left
   have hRQ : Vn β ⊓ Vn δ ≤ Qv l := hRV.trans (Std.Vn_le_Qv_dist hS (by
@@ -129,7 +125,7 @@ theorem Vn_le_comm_of_ne (hS : Sit H M S) {β l δ : Geo H M} (hβ : vtype β = 
   have hNR : ⁅Vn β ⊓ Vn δ, Qv l⁆ ≤ Vn β ⊓ Vn δ :=
     commutator_le_left_of_le_normalizer ((pCoreOf_le 2 _).trans hRn)
   have hNn : stab l ≤ Subgroup.normalizer ((⁅Vn β ⊓ Vn δ, Qv l⁆ : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_commutator (hRn hg) (hQn hg)
+    fun g hg => mem_normalizer_commutator_of_mem (hRn hg) (hQn hg)
   obtain ⟨T, hT⟩ := exists_isSylowTwoOf (stab l)
   have hQT : Qv l ≤ T := pCoreOf_le_of_isSylowTwoOf hT
   obtain ⟨z, hzN, hz1, hz2, hzc⟩ := exists_invol_of_normal hT.2.1 ((hNR.trans hRQ).trans hQT)
@@ -158,7 +154,7 @@ theorem Vn_le_comm_of_ne (hS : Sit H M S) {β l δ : Geo H M} (hβ : vtype β = 
   have hU : ⁅Vn β ⊓ Vn δ, Qv l⁆ ≤ ⁅Vn β, stab β⁆ :=
     Subgroup.commutator_mono hRV (Std.Qv_le_stab hS hlβ)
   have hUn : stab β ≤ Subgroup.normalizer ((⁅Vn β, stab β⁆ : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_commutator (Std.Vn_normal β hg) (Subgroup.le_normalizer hg)
+    fun g hg => mem_normalizer_commutator_of_mem (Std.Vn_normal β hg) (Subgroup.le_normalizer hg)
   refine iSup₂_le fun μ hμ => ?_
   obtain ⟨g, hg, hgl⟩ := stab_transitive_on_nbrs hl hμ
   have hgn := hUn hg

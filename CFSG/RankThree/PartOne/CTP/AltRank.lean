@@ -25,9 +25,9 @@ theorem prime_sq_dvd_factorial {p n : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hn : 
   all_goals interval_cases n <;> simp_all [Nat.factorial]
 
 theorem five_dvd_card_support {V : Type*} [Fintype V] [DecidableEq V] {x : Perm V}
-    (hx : x ^ 5 = 1) : 5 ∣ x.support.card := by
+    (hx : x ^ 5 = 1) : 5 ∣ x.supportFinset.card := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have h := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) (σ := x) (by simpa using hx)
+  have h := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) (σ := x) (by simpa using hx)
   rw [Nat.modEq_iff_dvd' (Finset.card_le_univ _), ← Finset.card_compl, compl_compl] at h
   exact h
 
@@ -57,7 +57,7 @@ theorem orbit_stabilizer_of_moved {V : Type*} [Finite V] {E : Subgroup (Perm V)}
 theorem exists_stabilizer_element {V : Type*} [Fintype V] [DecidableEq V] {E : Subgroup (Perm V)}
     (hE : Nat.card E = 25) (hpow : ∀ x ∈ E, x ^ 5 = 1) (hV : Fintype.card V ≤ 14) {v : V}
     (hv : ∃ g ∈ E, g v ≠ v) :
-    ∃ b ∈ E, b ≠ 1 ∧ b.support.card = 5 ∧ ∀ g ∈ E, b (g v) = g v := by
+    ∃ b ∈ E, b ≠ 1 ∧ b.supportFinset.card = 5 ∧ ∀ g ∈ E, b (g v) = g v := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hcomm : IsMulCommutative E := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 5)
     (by rw [hE]; norm_num)
@@ -82,44 +82,44 @@ theorem exists_stabilizer_element {V : Type*} [Fintype V] [DecidableEq V] {E : S
     simp only [Subgroup.coe_mul, Perm.coe_mul, Function.comp_apply] at h2
     rw [h2, hbv]
   refine ⟨(b : E), hbE, hb1', ?_, hfix⟩
-  have hsub : (((b : E) : Perm V).support : Set V) ⊆ (MulAction.orbit E v)ᶜ := by
+  have hsub : (((b : E) : Perm V).supportFinset : Set V) ⊆ (MulAction.orbit E v)ᶜ := by
     intro u hu hu'
     obtain ⟨g, rfl⟩ := hu'
-    exact (Equiv.Perm.mem_support.mp hu) (hfix g g.2)
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hu) (hfix g g.2)
   have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
   rw [Set.ncard_coe_finset, Set.ncard_compl, h5] at hle
-  have hpos : 0 < ((b : E) : Perm V).support.card := by
-    rw [Finset.card_pos, Finset.nonempty_iff_ne_empty]
+  have hpos : 0 < ((b : E) : Perm V).supportFinset.card := by
+    rw [Finset.card_pos, ← Finset.ne_empty_iff_nonempty]
     intro h
-    exact hb1' (Equiv.Perm.support_eq_empty_iff.mp h)
+    exact hb1' (Equiv.Perm.supportFinset_eq_empty_iff.mp h)
   have hdvd := five_dvd_card_support (hpow _ hbE)
   omega
 
 theorem orbit_eq_support {V : Type*} [Fintype V] [DecidableEq V] {E : Subgroup (Perm V)}
     (hE : Nat.card E = 25) (hV : Fintype.card V ≤ 14) {b : Perm V} (hb : b ∈ E)
-    (hb5 : b.support.card = 5) {w : V} (hw : w ∈ b.support) :
-    (MulAction.orbit E w : Set V) = ↑b.support := by
+    (hb5 : b.supportFinset.card = 5) {w : V} (hw : w ∈ b.supportFinset) :
+    (MulAction.orbit E w : Set V) = ↑b.supportFinset := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hcomm : IsMulCommutative E := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 5)
     (by rw [hE]; norm_num)
-  have hmoved : ∃ g ∈ E, g w ≠ w := ⟨b, hb, Equiv.Perm.mem_support.mp hw⟩
+  have hmoved : ∃ g ∈ E, g w ≠ w := ⟨b, hb, Equiv.Perm.mem_supportFinset_iff.mp hw⟩
   obtain ⟨h5, -⟩ := orbit_stabilizer_of_moved hE (by simpa using hV) hmoved
-  have hsub : MulAction.orbit E w ⊆ ↑b.support := by
+  have hsub : MulAction.orbit E w ⊆ ↑b.supportFinset := by
     rintro u ⟨g, rfl⟩
-    simp only [Finset.mem_coe, Equiv.Perm.mem_support]
+    simp only [Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff]
     have h1 := (IsMulCommutative.is_comm (M := E)).comm ⟨b, hb⟩ g
     have h2 := congrArg (fun t : E => (t : Perm V) w) h1
     simp only [Subgroup.coe_mul, Perm.coe_mul, Function.comp_apply] at h2
     show b ((g : Perm V) w) ≠ (g : Perm V) w
     rw [h2]
     intro h
-    exact (Equiv.Perm.mem_support.mp hw) ((g : Perm V).injective h)
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hw) ((g : Perm V).injective h)
   exact Set.eq_of_subset_of_ncard_le hsub (by rw [h5, Set.ncard_coe_finset, hb5]) (Set.toFinite _)
 
 theorem exists_disjoint_supports {V : Type*} [Fintype V] [DecidableEq V] {E : Subgroup (Perm V)}
     (hE : Nat.card E = 25) (hpow : ∀ x ∈ E, x ^ 5 = 1) (hV : Fintype.card V ≤ 14) :
-    ∃ a ∈ E, ∃ b ∈ E, a ≠ 1 ∧ b ≠ 1 ∧ a.support.card = 5 ∧ b.support.card = 5 ∧
-      Disjoint a.support b.support := by
+    ∃ a ∈ E, ∃ b ∈ E, a ≠ 1 ∧ b ≠ 1 ∧ a.supportFinset.card = 5 ∧ b.supportFinset.card = 5 ∧
+      Disjoint a.supportFinset b.supportFinset := by
   obtain ⟨x, hxE, hx1⟩ : ∃ x ∈ E, x ≠ 1 := by
     by_contra h
     have hbot : E = ⊥ := (Subgroup.eq_bot_iff_forall E).mpr fun y hy => by
@@ -131,12 +131,12 @@ theorem exists_disjoint_supports {V : Type*} [Fintype V] [DecidableEq V] {E : Su
     by_contra h
     exact hx1 (Equiv.ext fun u => by_contra fun hu => h ⟨u, hu⟩)
   obtain ⟨b, hbE, hb1, hb5, -⟩ := exists_stabilizer_element hE hpow hV ⟨x, hxE, hv⟩
-  obtain ⟨w, hw⟩ : b.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+  obtain ⟨w, hw⟩ : b.supportFinset.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
-    exact hb1 (Equiv.Perm.support_eq_empty_iff.mp h)
+    exact hb1 (Equiv.Perm.supportFinset_eq_empty_iff.mp h)
   obtain ⟨a, haE, ha1, ha5, hafix⟩ :=
-    exists_stabilizer_element hE hpow hV ⟨b, hbE, Equiv.Perm.mem_support.mp hw⟩
+    exists_stabilizer_element hE hpow hV ⟨b, hbE, Equiv.Perm.mem_supportFinset_iff.mp hw⟩
   refine ⟨a, haE, b, hbE, ha1, hb1, ha5, hb5, ?_⟩
   rw [Finset.disjoint_left]
   intro u hua hub
@@ -144,7 +144,7 @@ theorem exists_disjoint_supports {V : Type*} [Fintype V] [DecidableEq V] {E : Su
     rw [orbit_eq_support hE hV hbE hb5 hw]
     exact hub
   obtain ⟨g, rfl⟩ := hu
-  exact (Equiv.Perm.mem_support.mp hua) (hafix g g.2)
+  exact (Equiv.Perm.mem_supportFinset_iff.mp hua) (hafix g g.2)
 
 theorem alternatingGroup_le_closure_centralizers {V : Type*} [Fintype V] [DecidableEq V]
     (hV₁ : 11 ≤ Fintype.card V) (hV₂ : Fintype.card V ≤ 14) {E : Subgroup (Perm V)}
@@ -154,7 +154,7 @@ theorem alternatingGroup_le_closure_centralizers {V : Type*} [Fintype V] [Decida
   obtain ⟨a, haE, b, hbE, ha1, hb1, ha5, hb5, hab⟩ := exists_disjoint_supports hE hpow hV₂
   refine alternatingGroup_le_of_two_supports hab (by omega) (by omega) ?_ ?_ ?_
   · obtain ⟨r, -, hr⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := a.support ∪ b.support) (t := Finset.univ)
+      (s := a.supportFinset ∪ b.supportFinset) (t := Finset.univ)
       (by rw [Finset.card_union_of_disjoint hab, ha5, hb5, Finset.card_univ]; omega)
     simp only [Finset.mem_union, not_or] at hr
     exact ⟨r, hr.1, hr.2⟩

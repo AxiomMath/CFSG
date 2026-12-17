@@ -163,7 +163,7 @@ theorem hss_1_5 (M : Model 5) (hf : M.Faithful) {t : Perm (Fin 5)} (ht1 : t ≠ 
         have : σ = (σ * t) * t := by rw [mul_assoc, htt, mul_one]
         rw [this, act_mul_apply, hwt]
         exact hw _ hst
-    exact ⟨hsw, le_antisymm (fixW_antitone M (le_top : A ≤ ⊤)) hKG, ⟨hiso⟩⟩
+    exact ⟨hsw, le_antisymm (F53Push.fixW_anti M (le_top : A ≤ ⊤)) hKG, ⟨hiso⟩⟩
 
 theorem hss_1_5_top (M : Model 5) (hf : M.Faithful) {t : Perm (Fin 5)} (ht1 : t ≠ 1)
     (h2 : idx M t = 2) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGappendixC.lemma_C_1
+import CFSG.Mathlib.NumberTheory.MulChar.Duality
 
 namespace CFSG
 end CFSG
@@ -391,7 +392,7 @@ public theorem CFSG.appendixC_lemma_C_2_character_count_bound
   have : NeZero (Monoid.exponent (ZMod p)ˣ) :=
     ⟨(Monoid.exponent_ne_zero.2 hexp)⟩
   have : HasEnoughRootsOfUnity ℂ (Monoid.exponent (ZMod p)ˣ) :=
-    appendixC_complex_hasEnoughRootsOfUnity (Monoid.exponent (ZMod p)ˣ)
+    CFSG.complex_hasEnoughRootsOfUnity (Monoid.exponent (ZMod p)ˣ)
   let pairOne : X × X := ((1 : X), 1)
   let pairs : Finset (X × X) := (Finset.univ : Finset (X × X)).erase pairOne
   let term : X × X → ℂ := fun x =>

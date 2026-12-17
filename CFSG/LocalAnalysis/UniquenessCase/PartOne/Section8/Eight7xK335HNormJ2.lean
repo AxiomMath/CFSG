@@ -3,26 +3,11 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xK335HNorm
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
-
-private theorem k335hj_disjoint_zpowers {X : Type} [Group X] {Z : Subgroup X} {t : X}
-    (ht : t ^ 3 = 1) (htZ : t ∉ Z) : Disjoint Z (Subgroup.zpowers t) := by
-  have ht1 : t ≠ 1 := fun h => htZ (h ▸ Z.one_mem)
-  have hord : orderOf t = 3 := orderOf_eq_prime ht ht1
-  have hcardz : Nat.card (Subgroup.zpowers t) = 3 := by rw [Nat.card_zpowers, hord]
-  rw [Subgroup.disjoint_def]
-  intro x hxZ hxt
-  rcases Subgroup.eq_bot_or_eq_top_of_prime_card
-    (H := (Z ⊓ Subgroup.zpowers t).subgroupOf (Subgroup.zpowers t))
-    (hp := ⟨by rw [hcardz]; exact Nat.prime_three⟩) with h | h
-  · have hdisj : Disjoint (Z ⊓ Subgroup.zpowers t) (Subgroup.zpowers t) :=
-      Subgroup.subgroupOf_eq_bot.mp h
-    exact Subgroup.disjoint_def.mp hdisj ⟨hxZ, hxt⟩ hxt
-  · have hle : Subgroup.zpowers t ≤ Z ⊓ Subgroup.zpowers t := Subgroup.subgroupOf_eq_top.mp h
-    exact (htZ ((Subgroup.mem_inf.mp (hle (Subgroup.mem_zpowers t))).1)).elim
 
 private theorem k335hj_exists_second {X : Type} [Group X] [Finite X] {P Q : Subgroup X}
     (hcardP : Nat.card P = 27) (hexp : Monoid.exponent ↥P = 3)
@@ -59,7 +44,7 @@ private theorem k335hj_exists_second {X : Type} [Group X] [Finite X] {P Q : Subg
     have h := Monoid.pow_exponent_eq_one (⟨x, hxP⟩ : ↥P)
     rw [hexp] at h
     exact congrArg Subtype.val h
-  have hdisj := k335hj_disjoint_zpowers hx3 hxZ
+  have hdisj := disjoint_zpowers_of_not_mem hx3 hxZ
   have hx1 : x ≠ 1 := fun h => hxQ (h ▸ Q.one_mem)
   have hxcard : Nat.card (Subgroup.zpowers x) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hx3 hx1]

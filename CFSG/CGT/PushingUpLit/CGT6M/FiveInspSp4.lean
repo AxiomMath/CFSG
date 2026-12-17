@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.CGT6M.FiveInvLA
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveInspCover
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveHeisAlg
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -331,7 +333,7 @@ theorem five_not_dvd_center_psp4 (hGA : CFSG.Open.GriessAllModelsStatement) {L :
   intro h5
   have hmod' : CFSG.Assembly.LowTwoRank.StatedClassicalModel (L ⧸ Subgroup.center L) .PSp 2 5 1 :=
     hmod
-  have hd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hq hmod'
+  have hd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hq hmod'
   rcases CFSG.RankThree.PartOne.prime_dvd_table Nat.prime_five (by norm_num) (h5.trans hd) with
     ⟨ht, -, -⟩ | ⟨ht, -, -⟩ <;> exact absurd ht (by decide)
 
@@ -345,7 +347,7 @@ theorem coverInv_psp4 (hGA : CFSG.Open.GriessAllModelsStatement) (Q : Type) [Gro
     exact invData_of_equiv e (psp4_five_invData hK5 (e w) hew1 hew2)
   · have hmod : StatedClassicalModel (L ⧸ Subgroup.center L) .PSp 2 5 1 :=
       ⟨hadm, K, hKf, hKfin, hKc, ⟨e'.trans e⟩⟩
-    exact five_not_dvd_center_psp4 hGA (isQuasisimple_of_open hq) hmod
+    exact five_not_dvd_center_psp4 hGA (Quasithin.E2.isQuasisimple_of_open hq) hmod
 
 end Main
 

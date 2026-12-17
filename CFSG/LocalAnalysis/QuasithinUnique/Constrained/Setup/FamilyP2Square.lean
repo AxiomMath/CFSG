@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2Offender
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Multiset.Fintype
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_7
 
 public section
 
@@ -25,7 +29,7 @@ theorem orderOf_dvd_card_aut_of_odd (g : E ≃ₗ[ZMod 2] E) (hodd : Odd (orderO
   have hgN : N.map (g : E →ₗ[ZMod 2] E) = N := by
     refine le_antisymm ?_ fun x hx => ⟨x, hx, (hmem x).1 hx⟩
     rintro _ ⟨x, hx, rfl⟩
-    rw [LinearEquiv.coe_coe, (hmem x).1 hx]
+    rw [LinearEquiv.coe_toLinearMap, (hmem x).1 hx]
     exact hx
   let ĝ : (E ⧸ N) ≃ₗ[ZMod 2] (E ⧸ N) := Submodule.Quotient.equiv N N g hgN
   have hĝ : ∀ x : E, ĝ (Submodule.Quotient.mk x) = Submodule.Quotient.mk (g x) := fun x => rfl
@@ -86,10 +90,6 @@ theorem orderOf_dvd_card_aut_of_odd (g : E ≃ₗ[ZMod 2] E) (hodd : Odd (orderO
 
 end OddOrder
 
-theorem card_GL_dvd_of_le_four {k : ℕ} (hk : k ≤ 4) :
-    (∏ i : Fin k, (2 ^ k - 2 ^ (i : ℕ))) ∣ 20160 := by
-  interval_cases k <;> simp [Fin.prod_univ_succ]
-
 theorem not_dvd_of_square {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ ((p ^ 2 + 1) / 2 ∣ 20160) := by
   intro h
   have hle : (p ^ 2 + 1) / 2 ≤ 20160 := Nat.le_of_dvd (by norm_num) h
@@ -110,7 +110,7 @@ theorem psl2_square_inner_involution_rank {p : ℕ} [hpf : Fact p.Prime] (hp5 : 
   have hodd : Odd p := hp.odd_of_ne_two hp2
   have hKodd : IsOddPrimePower (Nat.card K) := ⟨p, 2, hp, hodd, by norm_num, hK⟩
   obtain ⟨S, hScyc, hScard, -, ⟨w, -, hwS, hw2, hinv, -, -⟩, -⟩ :=
-    Glauberman.Dickson.h84_nonsplit_torus_data (F := K) (p := p) (f := 2) hK
+    BenderSuzuki.External.h84_nonsplit_torus_data (F := K) (p := p) (f := 2) hK
   have hw1 : w ≠ 1 := by
     rintro rfl
     exact hwS S.one_mem
@@ -125,7 +125,7 @@ theorem psl2_square_inner_involution_rank {p : ℕ} [hpf : Fact p.Prime] (hp5 : 
   push Not at hlt
   have hgcd : Nat.gcd (Nat.card K - 1) 2 = 2 := by
     rw [hK]
-    exact gcd_sub_one_two_of_odd' (hodd.pow (n := 2))
+    exact gcd_sub_one_two_of_odd (hodd.pow (n := 2))
   have hm : Nat.card S = (p ^ 2 + 1) / 2 := by
     rw [hScard, hK, ← hK, hgcd, hK]
   obtain ⟨x, hx⟩ := IsCyclic.exists_generator (α := S)
@@ -156,6 +156,6 @@ theorem psl2_square_inner_involution_rank {p : ℕ} [hpf : Fact p.Prime] (hp5 : 
   have hdvd := orderOf_dvd_card_aut_of_odd (E := E) (ρ c) (by rw [hρc]; exact hmodd)
   rw [hρc] at hdvd
   exact not_dvd_of_square hp hp5
-    (hdvd.trans (card_GL_dvd_of_le_four hrank_c))
+    (hdvd.trans (prod_dvd_of_le_four hrank_c))
 
 end CFSG.QuasithinUnique.Setup.Family

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.Lemma310
 public import CFSG.ClassicalInvolution.Uniform.U4Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,7 +73,7 @@ theorem subnormal_odd_normalizer_aux {K A : Subgroup F}
         refine (Subgroup.closure_le _).mpr fun g hg => ?_
         show l₂ * g * l₂⁻¹ ∈ K
         refine hodd _ (hLconj l₂ hl₂ g (hKL hg.1)) ?_
-        rw [orderOf_conj_eq]
+        rw [Monster.GMS.orderOf_conj_aux]
         exact hg.2
       exact hcl (hKgen hk)
     have hL₂N : L₂ ≤ Subgroup.normalizer (K : Set F) := by
@@ -82,7 +83,7 @@ theorem subnormal_odd_normalizer_aux {K A : Subgroup F}
       refine ⟨fun hh => hKconj l₂ hl₂ h hh, fun hh => ?_⟩
       have := hKconj l₂⁻¹ (L₂.inv_mem hl₂) _ hh
       simpa [mul_assoc] using this
-    have hL₂M : L₂ ≤ M := isSubnormal_le hsub
+    have hL₂M : L₂ ≤ M := IsSubnormal.le hsub
     have hodd₂ : ∀ g ∈ L₂, Odd (orderOf g) → g ∈ K := by
       intro g hg hgodd
       obtain ⟨k, hk, a, haA, hga⟩ := hM g (hL₂M hg)

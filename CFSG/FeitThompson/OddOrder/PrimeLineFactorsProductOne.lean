@@ -4,6 +4,7 @@ public import Mathlib.Algebra.CharP.CharAndCard
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -31,10 +32,6 @@ private theorem mul_inv_mul_mul_mul_mul_of_commute {a b₁ b₂ b₃ : G}
     _ = b₃ * (a * a) * b₁ := by rw [← mul_assoc, ← (hab₃.mul_left hab₃).eq]
     _ = b₃ * a ^ 2 * b₁ := by rw [sq]
 
-private theorem inv_mul_eq_mul_inv_of_mul_eq_mul {A B q₁ q₂ : G} (h : A * q₁ = B * q₂) :
-    B⁻¹ * A = q₂ * q₁⁻¹ := by
-  rw [eq_mul_inv_iff_mul_eq, mul_assoc, h, inv_mul_cancel_left]
-
 theorem mul_mul_mem_of_conj_word_eq {P₀ Q : Subgroup G} [IsMulCommutative P₀]
     (hnorm : P₀ ≤ normalizer (Q : Set G)) {s y t r₁ r₂ r₃ : G} (hs : s ∈ P₀) (hy : y ∈ Q)
     (ht : t = y⁻¹ * s * y) (h₁ : r₁ ∈ P₀) (h₂ : r₂ ∈ P₀) (h₃ : r₃ ∈ P₀)
@@ -60,7 +57,7 @@ theorem mul_mul_mem_of_conj_word_eq {P₀ Q : Subgroup G} [IsMulCommutative P₀
   have hEq : s * r₂⁻¹ * s * (s⁻¹ * (r₂ * c * r₂⁻¹) * s * c)
       = r₃ * s ^ 2 * r₁ * (r₁⁻¹ * (s⁻¹ * c * s * c) * r₁) := by rw [← hL, hw, hR]
   have hmem : (r₃ * s ^ 2 * r₁)⁻¹ * (s * r₂⁻¹ * s) ∈ Q := by
-    rw [inv_mul_eq_mul_inv_of_mul_eq_mul hEq]
+    rw [aux_eq hEq]
     exact mul_mem hq₂ (inv_mem hq₁)
   have hkey : (r₃ * s ^ 2 * r₁)⁻¹ * (s * r₂⁻¹ * s) = (r₁ * r₂ * r₃)⁻¹ := by
     have h := mul_inv_mul_mul_mul_mul_of_commute (a := s) (b₁ := r₁) (b₂ := r₂) (b₃ := r₃)

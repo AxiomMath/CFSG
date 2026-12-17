@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.S12.ModelTransport
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -22,41 +23,6 @@ open scoped commutatorElement
 section Elem
 
 variable {X : Type*} [Group X]
-
-theorem isElemAbelian_zpowers_sup {x y : X} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1)
-    (hxy : x * y = y * x) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers x ⊔ Subgroup.zpowers y) := by
-  have hn : Subgroup.zpowers x ≤ Subgroup.normalizer (Subgroup.zpowers y : Set X) := by
-    rw [Subgroup.zpowers_le]
-    refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr ?_)
-    intro z hz
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    exact (Commute.zpow_left (show Commute y x from hxy.symm) j)
-  have hdec : ∀ z ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers y, ∃ i j : ℤ, x ^ i * y ^ j = z := by
-    intro z hz
-    have hz' : z ∈ ((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup X) : Set X) := hz
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hn] at hz'
-    obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hz'
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    exact ⟨i, j, rfl⟩
-  have hc : Commute x y := hxy
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun z hz => ?_⟩
-  · obtain ⟨i, j, hij⟩ := hdec a a.2
-    obtain ⟨k, l, hkl⟩ := hdec b b.2
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [← hij, ← hkl]
-    exact (Commute.mul_left (Commute.mul_right (Commute.zpow_zpow_self x i k)
-      (hc.zpow_zpow i l)) (Commute.mul_right (hc.zpow_zpow k j).symm
-        (Commute.zpow_zpow_self y j l))).eq
-  · obtain ⟨i, j, rfl⟩ := hdec z hz
-    rw [((hc.zpow_zpow i j).mul_pow 3), ← zpow_natCast, ← zpow_natCast (y ^ j), ← _root_.zpow_mul,
-      ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, mul_comm (j : ℤ), _root_.zpow_mul,
-      zpow_natCast, zpow_natCast, hx, hy, _root_.one_zpow, _root_.one_zpow, one_mul]
-
-theorem isElemAbelian_zpowers {x : X} (hx : x ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
 
 theorem isElemAbelian_sup [Finite X] {H K : Subgroup X} (hH : CFSG.Assembly.IsElemAbelian 3 H)
     (hK : CFSG.Assembly.IsElemAbelian 3 K) (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
@@ -198,7 +164,7 @@ theorem exists_elemAbelian_nine_projImage_slPi (hK : PiField π p f K) (hq : Mod
       _ = 1 := hτ
   have hyd : y * d = GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0 ^ 2) * (d * y) := by
     apply Units.ext
-    rw [Units.val_mul, Units.val_mul, Units.val_mul, Sec4.coe_scalar_eq_smul, hy_def,
+    rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_scalar_eq_smul, hy_def,
       Sec4.coe_cycThree, hd_def, Sec4.coe_diagTau]
     ext i j
     fin_cases i <;> fin_cases j <;>
@@ -242,7 +208,7 @@ theorem exists_elemAbelian_nine_projImage_slPi (hK : PiField π p f K) (hq : Mod
     obtain ⟨t, ht⟩ := h2
     have e0 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) ht
     have e2 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 2 2) ht
-    simp only [Sec4.coe_scalar_eq_smul, hd_def, Sec4.coe_diagTau] at e0 e2
+    simp only [coe_scalar_eq_smul, hd_def, Sec4.coe_diagTau] at e0 e2
     simp at e0 e2
     rw [e2] at e0
     simp at e0
@@ -261,12 +227,12 @@ theorem exists_elemAbelian_nine_projImage_slPi (hK : PiField π p f K) (hq : Mod
       rw [hd_def, Sec4.diagTau_eq_diagUnits hτ hτ0]
       rfl
     have e11 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 1 1) ht
-    rw [hdiag, ← map_zpow, ← map_inv, Units.val_mul, Sec4.coe_diagHom, Sec4.coe_scalar_eq_smul,
+    rw [hdiag, ← map_zpow, ← map_inv, Units.val_mul, Sec4.coe_diagHom, coe_scalar_eq_smul,
       hy_def, Sec4.coe_cycThree] at e11
     simp [Matrix.mul_apply, Matrix.diagonal] at e11
   have : Finite (ProjGenLinGroup (Fin 3) K) :=
     Finite.of_surjective (ProjGenLinGroup.mk : GL (Fin 3) K →* _) (QuotientGroup.mk'_surjective _)
-  refine ⟨Subgroup.zpowers u ⊔ Subgroup.zpowers v, isElemAbelian_zpowers_sup hu3 hv3 huv, ?_⟩
+  refine ⟨Subgroup.zpowers u ⊔ Subgroup.zpowers v, Sec12.Hering129C.isElemAbelian_zpowers_sup_three hu3 hv3 huv, ?_⟩
   exact Sec4.card_zpowers_sup_zpowers hv3 (orderOf_eq_prime hu3 hu1) hvu huv.symm
 
 end PGL
@@ -277,18 +243,6 @@ section Data
 open CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 variable {G : Type} [Group G] [Finite G] {A L : Subgroup G} {c : G}
-
-theorem isLThreePi_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : IsLThreePi Y) : IsLThreePi X := by
-  obtain ⟨p, f, hp, hf, h⟩ := hY
-  refine ⟨p, f, hp, hf, ?_⟩
-  rcases h with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
-  · exact Or.inl ⟨hq, ⟨e.trans φ⟩⟩
-  · exact Or.inr ⟨hq, ⟨e.trans φ⟩⟩
-
-theorem isElemAbelian_map {M M' : Type*} [Group M] [Group M'] {p : ℕ} {E : Subgroup M}
-    (hE : CFSG.Assembly.IsElemAbelian p E) (φ : M →* M') :
-    CFSG.Assembly.IsElemAbelian p (E.map φ) := CFSG.SectionRank.isElemAbelian_map hE _
 
 theorem exists_projImage_slPi_equiv (h : Sec13Data G A c L)
     (hPGL : Sec8.IsZ3PGLThreePi (lBarA c L A)) :
@@ -320,7 +274,7 @@ theorem facts_of_isZ3PGLThreePi (h : Sec13Data G A c L)
       Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ ∧
       ∃ D : Subgroup G, D ≤ L ∧ CFSG.Assembly.IsElemAbelian 3 D ∧ Nat.card D = 9 := by
   obtain ⟨π, p, f, K, _, hK, hq, hq2, ⟨ψ⟩⟩ := exists_projImage_slPi_equiv h hPGL
-  refine ⟨isLThreePi_of_mulEquiv ψ (isLThreePi_projImage_slPi hK hq), ?_, ?_⟩
+  refine ⟨Sec14.isLThreePi_of_mulEquiv148 ψ (isLThreePi_projImage_slPi hK hq), ?_, ?_⟩
   · rw [eq_bot_iff]
     intro x hx
     have h1 : ψ x ∈ Subgroup.center (projImage (slPi π 3 (p ^ f) K)) := by
@@ -332,12 +286,12 @@ theorem facts_of_isZ3PGLThreePi (h : Sec13Data G A c L)
     rw [Subgroup.mem_bot]
     exact ψ.injective (h1.trans ψ.map_one.symm)
   · obtain ⟨D, hD, hD9⟩ := exists_elemAbelian_nine_projImage_slPi hK hq
-    have hDb := isElemAbelian_map hD ψ.symm.toMonoidHom
+    have hDb := Quasithin.H.ZTrans.isElemAbelian_map_hom hD ψ.symm.toMonoidHom
     have hDb9 : Nat.card (D.map ψ.symm.toMonoidHom) = 9 := by
       rw [Subgroup.card_map_of_injective ψ.symm.injective, hD9]
     obtain ⟨S, -, hS, hS9, -⟩ := exists_elemAbelian_map_eq (H := L) (M := ⊤) hDb
       (by rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]; exact le_top)
-    refine ⟨S.map L.subtype, ?_, isElemAbelian_map hS _, ?_⟩
+    refine ⟨S.map L.subtype, ?_, Quasithin.H.ZTrans.isElemAbelian_map_hom hS _, ?_⟩
     · rintro _ ⟨s, -, rfl⟩
       exact s.2
     · rw [Subgroup.card_map_of_injective L.subtype_injective, hS9, hDb9]

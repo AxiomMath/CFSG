@@ -251,58 +251,6 @@ open CFSG.Semidihedral.Principal Representation
 
 variable {k G : Type} [Field k] [Group G] {V : Type} [AddCommGroup V] [Module k V]
 
-theorem exists_isAtom_subrep [Module.Finite k V] (ρ : Representation k G V) [Nontrivial V] :
-    ∃ U : Subrepresentation ρ, IsAtom U := by
-  have hA : IsArtinian k[G] ρ.asModule := isArtinian_of_finiteDimensional k
-  have : Nontrivial ρ.asModule := (Equiv.nontrivial_congr ρ.asModuleEquiv.toEquiv).mpr inferInstance
-  have : Nontrivial (Submodule k[G] ρ.asModule) := (Submodule.nontrivial_iff k[G]).mpr inferInstance
-  obtain ⟨N, hN, -⟩ := (IsAtomic.eq_bot_or_exists_atom_le (⊤ : Submodule k[G] ρ.asModule)).resolve_left
-    top_ne_bot
-  exact ⟨Subrepresentation.subrepresentationSubmoduleOrderIso.symm N,
-    (OrderIso.isAtom_iff _ _).mpr hN⟩
-
-theorem isIrreducible_of_isAtom (ρ : Representation k G V) (U : Subrepresentation ρ)
-    (hU : IsAtom U) : U.toRepresentation.IsIrreducible := by
-  refine { exists_pair_ne := ⟨⊥, ⊤, ?_⟩, eq_bot_or_eq_top := fun S => ?_ }
-  · intro h
-    apply hU.1
-    apply Subrepresentation.toSubmodule_injective
-    show U.toSubmodule = ⊥
-    rw [_root_.eq_bot_iff]
-    intro u hu
-    have h1 : (⟨u, hu⟩ : U.toSubmodule) ∈ (⊤ : Subrepresentation U.toRepresentation).toSubmodule :=
-      Submodule.mem_top
-    rw [← h] at h1
-    have h2 : (⟨u, hu⟩ : U.toSubmodule) = 0 := (Submodule.mem_bot k).mp h1
-    exact (Submodule.mem_bot k).mpr (congrArg Subtype.val h2)
-  · let S' : Subrepresentation ρ := ⟨S.toSubmodule.map U.toSubmodule.subtype, by
-      rintro g v ⟨w, hw, rfl⟩
-      exact ⟨U.toRepresentation g w, S.apply_mem_toSubmodule g hw, rfl⟩⟩
-    have hS'U : S' ≤ U := by
-      rintro v ⟨w, -, rfl⟩
-      exact w.2
-    rcases hU.le_iff.mp hS'U with h | h
-    · left
-      apply Subrepresentation.toSubmodule_injective
-      show S.toSubmodule = ⊥
-      rw [_root_.eq_bot_iff]
-      intro w hw
-      have h1 : (w : V) ∈ S'.toSubmodule := ⟨w, hw, rfl⟩
-      rw [h] at h1
-      have h2 : (w : V) = 0 := (Submodule.mem_bot k).mp h1
-      exact (Submodule.mem_bot k).mpr (Subtype.ext h2)
-    · right
-      apply Subrepresentation.toSubmodule_injective
-      show S.toSubmodule = ⊤
-      rw [eq_top_iff]
-      intro w _
-      have h1 : (w : V) ∈ S'.toSubmodule := by
-        rw [h]
-        exact w.2
-      obtain ⟨y, hy, hyw⟩ := h1
-      have : y = w := Subtype.ext hyw
-      rwa [← this]
-
 end Atoms
 
 section Irreducible
@@ -329,7 +277,7 @@ theorem irreducible_case (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
     have := hs (τ g) w
     rw [hττ] at this
     exact this.symm
-  obtain ⟨Ur, hUr⟩ := exists_isAtom_subrep ρ'
+  obtain ⟨Ur, hUr⟩ := X7a.exists_atom_subrep ρ'
   set U : Submodule F W := Ur.toSubmodule with hUdef
   have hUne : U ≠ ⊥ := fun h => hUr.1 (Subrepresentation.toSubmodule_injective h)
   have hUG : ∀ g, ∀ u ∈ U, ρ' g u ∈ U := fun g u hu => Ur.apply_mem_toSubmodule g hu
@@ -374,7 +322,7 @@ theorem irreducible_case (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
       split_simple_module_production (F := F) (k := F) hF hf ρ' hρirr
     obtain ⟨-, hAempty⟩ := hclass A hA ⟨e⟩
     have hAne : A.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       intro hA0
       obtain ⟨g, hg⟩ := hnt
       exact hg (LinearMap.ext fun v => hAempty.mp hA0 g v)
@@ -404,7 +352,7 @@ theorem irreducible_case (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
         LinearMap.ext fun v => hS₀T g v
       have hT : ∀ M : Matrix (↥A → Fin 4) (↥A → Fin 4) F,
           LinearMap.toMatrix' (Matrix.mulVecLin M) = M := fun M => by
-        rw [← Matrix.toLin'_apply', LinearMap.toMatrix'_toLin']
+        rw [Matrix.toMatrix'_mulVecLin]
       have h2 := congrArg LinearMap.toMatrix' h1
       rw [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, hT, hT] at h2
       exact h2
@@ -413,12 +361,12 @@ theorem irreducible_case (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
       have h1 : Matrix.mulVecLin (S - 1) =
           eL.symm.toLinearMap ∘ₗ (s'.toLinearMap - 1) ∘ₗ eL.toLinearMap := by
         have : Matrix.mulVecLin (S - 1) = S₀ - LinearMap.id := by
-          rw [← Matrix.toLin'_apply', map_sub, Matrix.toLin'_one, Matrix.toLin'_toMatrix']
+          rw [← Matrix.toLin'_apply', map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one,
+            LinearMap.mulVecLin_toMatrix']
         rw [this]
         refine LinearMap.ext fun v => ?_
         simp [hS₀apply]
-      unfold Matrix.rank
-      rw [h1, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range eL)]
+      rw [← Matrix.finrank_range_mulVecLin, h1, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range eL)]
       exact LinearEquiv.finrank_map_eq eL.symm _
     have := hrn (s'.toLinearMap - 1)
     omega
@@ -457,7 +405,7 @@ theorem irreducible_case (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
       rw [← h1]
       exact Submodule.finrank_mono h2
     have hdimU : 4 ≤ Module.finrank F U := by
-      have hirrU := isIrreducible_of_isAtom ρ' Ur hUr
+      have hirrU := X7a.isIrreducible_of_atom ρ' Ur hUr
       obtain ⟨⟨A, ⟨hA, ⟨e⟩⟩, -⟩, hclass⟩ :=
         split_simple_module_production (F := F) (k := F) hF hf Ur.toRepresentation hirrU
       obtain ⟨hdim, hAempty⟩ := hclass A hA ⟨e⟩
@@ -475,7 +423,7 @@ theorem irreducible_case (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
         have hz' : ρ' g (s' u) = s' u := by rw [hs2 g u, hu']
         show ρ' g (y + s' u) = y + s' u
         rw [map_add, hy', hz']
-      have hcard : 1 ≤ A.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hAne)
+      have hcard : 1 ≤ A.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hAne)
       rw [hdim]
       calc 4 = 4 ^ 1 := by norm_num
         _ ≤ 4 ^ A.card := Nat.pow_le_pow_right (by norm_num) hcard
@@ -518,7 +466,7 @@ theorem matrix_displacement_ge_four (hF : Fintype.card F = 2 ^ f) (hf : 2 ≤ f)
     simp [s]
   rw [hD] at key
   have h := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin (A - 1))
-  unfold Matrix.rank
+  rw [← Matrix.finrank_range_mulVecLin]
   rw [Module.finrank_fintype_fun_eq_card] at *
   omega
 

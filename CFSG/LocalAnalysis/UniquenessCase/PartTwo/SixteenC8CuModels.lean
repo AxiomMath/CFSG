@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8CuType
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -18,21 +19,6 @@ theorem coord_eq_zero_of_row {n : ℕ} (A : Matrix (Fin n) (Fin n) (ZMod 2))
   simp only [mulVec, dotProduct, hrow, add_mul, Finset.sum_add_distrib, Matrix.one_apply, ite_mul,
     one_mul, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
   exact add_eq_left.mp h
-
-theorem eq_smul_single {n : ℕ} {x : Fin (n + 1) → ZMod 2}
-    (h : ∀ k : Fin (n + 1), k ≠ 0 → x k = 0) : x = 0 ∨ x = Pi.single 0 1 := by
-  have e : x = x 0 • Pi.single 0 1 := by
-    funext i
-    by_cases hi : i = 0
-    · subst hi
-      simp
-    · rw [h i hi]
-      simp [hi]
-  rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) (x 0) with h0 | h0
-  · left
-    rw [e, h0, zero_smul]
-  · right
-    rw [e, h0, one_smul]
 
 abbrev trivRep : Representation (ZMod 2) G6 (ZMod 2) := Representation.trivial (ZMod 2) G6 (ZMod 2)
 

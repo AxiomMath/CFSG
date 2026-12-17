@@ -87,7 +87,7 @@ theorem gsMirrorMaximal_of_cyclicExclusion (hS : SchreierFor Blueprint.Catalog)
   have := hsimple
   exact Foote5.SolMax.gsMirrorMaximal_of_properFixed hS hna hK
     (fun A => IsL34Type (A ⧸ Open.fusionZStar A))
-    (fun _ _ ⟨e⟩ h => LieType.CurtisTits.lieModel_of_mulEquiv e h)
+    (fun _ _ ⟨e⟩ h => Blueprint.LieModel.of_mulEquiv e h)
     (fun a b M T ha hb hab hMb hMp hMa hTM hTp hlt hT =>
       false_of_properFixed_l34 hCT hPFS hEx hG a b M T ha hb hab hMb hMp hMa hTM hTp hlt hT)
     htype

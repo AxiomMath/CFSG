@@ -1,37 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoUDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 open CFSG.Open
-
-private theorem map_subgroupOf_normalizerMonoidHom_eq {G : Type} [Group G] {S Ls : Subgroup G}
-    (hSL : S ≤ Subgroup.normalizer (Ls : Set G)) {s : G} (hs : s ∈ S) :
-    ((S ⊓ Ls).subgroupOf Ls).map (Ls.normalizerMonoidHom ⟨s, hSL hs⟩).toMonoidHom =
-      (S ⊓ Ls).subgroupOf Ls := by
-  have hsN : s ∈ Subgroup.normalizer ((S ⊓ Ls : Subgroup G) : Set G) :=
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hs, hSL hs⟩
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have h := (Subgroup.mem_normalizer_iff.mp hsN (y : G)).1
-      (Subgroup.mem_subgroupOf.mp hy)
-    exact Subgroup.mem_subgroupOf.mpr (by
-      simpa only [MulEquiv.coe_toMonoidHom,
-        Subgroup.normalizerMonoidHom_apply_apply_coe] using h)
-  · intro hx
-    have hsinvN := Subgroup.inv_mem _ hsN
-    have hsinvL := Subgroup.inv_mem _ (hSL hs)
-    have hmem := (Subgroup.mem_normalizer_iff.mp hsinvN (x : G)).1 hx
-    have hmemL := (Subgroup.mem_normalizer_iff.mp hsinvL (x : G)).1 x.2
-    refine ⟨⟨s⁻¹ * (x : G) * (s⁻¹)⁻¹, hmemL⟩, Subgroup.mem_subgroupOf.mpr hmem, ?_⟩
-    apply Subtype.ext
-    simpa only [MulEquiv.coe_toMonoidHom,
-      Subgroup.normalizerMonoidHom_apply_apply_coe] using
-      (show s * (s⁻¹ * (x : G) * (s⁻¹)⁻¹) * s⁻¹ = (x : G) by group)
 
 theorem exists_scalarTorus_of_hasScalarTorus {G : Type} [Group G] {S Ls : Subgroup G}
     (hSL : S ≤ Subgroup.normalizer (Ls : Set G)) {q : ℕ}
@@ -58,7 +34,7 @@ theorem exists_scalarTorus_of_hasScalarTorus {G : Type} [Group G] {S Ls : Subgro
     exact hE₀card
   · intro s hs
     obtain ⟨j, hj⟩ := (hE₀scalar (Ls.normalizerMonoidHom ⟨s, hSL hs⟩)
-      (map_subgroupOf_normalizerMonoidHom_eq hSL hs)).1
+      (map_subgroupOf_inf_normalizerMonoidHom_eq_of_mem hSL hs)).1
     refine ⟨j, ?_⟩
     rintro x ⟨y, hy, rfl⟩
     have hmem : ((Ls.normalizerMonoidHom ⟨s, hSL hs⟩ y * (y ^ j)⁻¹ : ↥Ls) : G) ∈ S ⊓ Ls :=
@@ -77,7 +53,7 @@ theorem exists_scalarTorus_of_hasScalarTorus {G : Type} [Group G] {S Ls : Subgro
     rintro x ⟨y, hy, rfl⟩
     have hmem : ((Ls.normalizerMonoidHom ⟨s, hSL hs⟩ y * y⁻¹ : ↥Ls) : G) ∈ S ⊓ Ls :=
       Subgroup.mem_subgroupOf.mp ((hE₀scalar (Ls.normalizerMonoidHom ⟨s, hSL hs⟩)
-        (map_subgroupOf_normalizerMonoidHom_eq hSL hs)).2 hα2 y hy)
+        (map_subgroupOf_inf_normalizerMonoidHom_eq_of_mem hSL hs)).2 hα2 y hy)
     simpa [Subgroup.normalizerMonoidHom_apply_apply_coe] using hmem
 
 end CFSG.LocalAnalysis.RankThreeUC.S15

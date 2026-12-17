@@ -28,11 +28,6 @@ theorem not_le_of_isQuasisimple {K Z : Subgroup P} (hK : IsQuasisimple K) (hZ : 
   simp only [coe_mul]
   exact h.symm
 
-theorem isComponent_map_of_surjective (f : P →* Q) (hf : Function.Surjective f)
-    (hker : f.ker ≤ center P) {K : Subgroup P} (hK : IsComponent K) :
-    IsComponent (K.map f) :=
-  ⟨LocalCores.isQuasisimple_map hK.1 f (not_le_of_isQuasisimple hK.1 hker), hK.2.map hf⟩
-
 theorem exists_isComponent_map_eq (f : P →* Q) (hf : Function.Surjective f)
     (hker : f.ker ≤ center P) {R : Subgroup Q} (hR : IsComponent R) :
     ∃ K : Subgroup P, IsComponent K ∧ K.map f = R := by
@@ -70,7 +65,7 @@ theorem map_layer_of_surjective (f : P →* Q) (hf : Function.Surjective f)
   · rw [map_le_iff_le_comap]
     refine sSup_le fun K hK => ?_
     rw [← map_le_iff_le_comap]
-    exact LocalCores.component_le_layer (isComponent_map_of_surjective f hf hker hK)
+    exact LocalCores.component_le_layer (OddKernel.isComponent_map_of_ker_le_center f hf hker hK)
   · refine sSup_le fun R hR => ?_
     obtain ⟨K, hK, rfl⟩ := exists_isComponent_map_eq f hf hker hR
     exact map_mono (LocalCores.component_le_layer hK)
@@ -100,23 +95,6 @@ theorem theta_eq_ker (f : P →* Q) (hf : Function.Surjective f) (hker : f.ker �
   · refine hmax _ f.normal_ker ?_ hker3
     refine Group.isSolvable_of_comm fun a b => ?_
     exact Subtype.ext (mem_center_iff.mp (hker b.2) a)
-
-theorem theta_eq_bot_of_center (hQ : IsQuasisimple Q) (hZ : ∀ z ∈ center Q, z ^ 3 = 1) :
-    aschbacherSolvableCore 3 Q = ⊥ := by
-  have hθZ := PartOne.theta_le_center_of_quasisimple Nat.prime_three hQ
-  obtain ⟨-, -, hT3, -⟩ := solvable_prime_complement_core_characterization (H := Q)
-    Nat.prime_three
-  rw [eq_bot_iff]
-  intro t ht
-  rw [mem_bot]
-  have h1 : orderOf t ∣ 3 := orderOf_dvd_of_pow_eq_one (hZ t (hθZ ht))
-  have h2 : orderOf (⟨t, ht⟩ : aschbacherSolvableCore 3 Q) ∣
-      Nat.card (aschbacherSolvableCore 3 Q) := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk] at h2
-  rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at h2
-    exact absurd h2 hT3
 
 end Theta
 

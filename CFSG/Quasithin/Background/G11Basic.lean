@@ -317,16 +317,6 @@ theorem isSolvable_linearEquiv_of_finrank_le_two [Finite V] (I : Submodule (ZMod
   have := Equiv.Perm.isSolvable (α := I) hcard
   exact Group.isSolvable_of_isSolvable_injective (linToPerm_injective I)
 
-theorem le_normalClosure (Γ L : Subgroup (GLV V)) : L ≤ normalClosure Γ L := by
-  intro l hl
-  apply Subgroup.subset_closure
-  exact ⟨1, Γ.one_mem, l, hl, by simp⟩
-
-theorem normalClosure_le {Γ L : Subgroup (GLV V)} (hL : L ≤ Γ) : normalClosure Γ L ≤ Γ := by
-  rw [normalClosure, Subgroup.closure_le]
-  rintro _ ⟨γ, hγ, l, hl, rfl⟩
-  exact Γ.mul_mem (Γ.mul_mem hγ (hL hl)) (Γ.inv_mem hγ)
-
 theorem normalClosure_conj {Γ L : Subgroup (GLV V)} {γ : GLV V} (hγ : γ ∈ Γ) {h : GLV V}
     (hh : h ∈ normalClosure Γ L) : γ * h * γ⁻¹ ∈ normalClosure Γ L := by
   induction hh using Subgroup.closure_induction with
@@ -467,3 +457,161 @@ theorem Invariant.orthogonal {B : LinearMap.BilinForm (ZMod 2) V} {K : Subgroup 
 end G11
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.G11
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem restrictEquiv_inv {I : Submodule (ZMod 2) V} {a : GLV V} (ha : conjSub a I = I)
+    (hai : conjSub a⁻¹ I = I) : restrictEquiv a⁻¹ I hai = (restrictEquiv a I ha)⁻¹ := by
+  ext i
+  rfl
+
+end CFSG.Quasithin.G11
+
+namespace CFSG.CGT.Foote82.CaseIClimbAux
+open CFSG.Quasithin.G11
+open scoped commutatorElement
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem normalClosure_le_of_le' {Γ L K : Subgroup (GLV V)} (hΓ : Γ ≤ K) (hL : L ≤ K) :
+    normalClosure Γ L ≤ K := by
+  rw [normalClosure, Subgroup.closure_le]
+  rintro _ ⟨γ, hγ, l, hl, rfl⟩
+  exact K.mul_mem (K.mul_mem (hΓ hγ) (hL hl)) (K.inv_mem (hΓ hγ))
+
+end CFSG.CGT.Foote82.CaseIClimbAux
+
+namespace CFSG.CGT.Foote82
+open CFSG.Quasithin.G11
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem commSpace_commSpace_of_perfect {A : Subgroup (GLV V)} (hperf : ⁅A, A⁆ = A)
+    {X : Submodule (ZMod 2) V} (hX : Invariant A X) :
+    commSpace A (commSpace A X) = commSpace A X := by
+  have hconj : ∀ k' ∈ A, ∀ k ∈ A, k' * k * k'⁻¹ ∈ A := fun k' hk' k hk =>
+    A.mul_mem (A.mul_mem hk' hk) (A.inv_mem hk')
+  refine le_antisymm (commSpace_le_of_invariant (invariant_commSpace hconj hX)) ?_
+  set M : Submodule (ZMod 2) V := commSpace A (commSpace A X) with hM
+  let K : Subgroup (GLV V) :=
+    { carrier := {k | k ∈ A ∧ ∀ v ∈ X, k v - v ∈ M}
+      mul_mem' := fun {a b} ha hb => by
+        refine ⟨A.mul_mem ha.1 hb.1, fun v hv => ?_⟩
+        have h := M.add_mem (ha.2 (b v) (hX b hb.1 v hv)) (hb.2 v hv)
+        rwa [sub_add_sub_cancel] at h
+      one_mem' := ⟨A.one_mem, fun v _ => by simp⟩
+      inv_mem' := fun {a} ha => by
+        refine ⟨A.inv_mem ha.1, fun v hv => ?_⟩
+        have h := M.neg_mem (ha.2 (a⁻¹ v) (hX a⁻¹ (A.inv_mem ha.1) v hv))
+        simpa using h }
+  have hcomm : ⁅A, A⁆ ≤ K := by
+    rw [Subgroup.commutator_le]
+    intro g hg h hh
+    refine ⟨A.mul_mem (A.mul_mem (A.mul_mem hg hh) (A.inv_mem hg)) (A.inv_mem hh),
+      fun v hv => ?_⟩
+    have key : ∀ u ∈ X, (g * h * g⁻¹ * h⁻¹) (h (g u)) - h (g u) ∈ M := by
+      intro u hu
+      have e1 : (g * h * g⁻¹ * h⁻¹) (h (g u)) = g (h u) := by simp
+      have e2 : g (h u) - h (g u) = (g (h u - u) - (h u - u)) - (h (g u - u) - (g u - u)) := by
+        simp only [map_sub]
+        abel
+      rw [e1, e2]
+      exact M.sub_mem (sub_mem_commSpace hg (sub_mem_commSpace hh hu))
+        (sub_mem_commSpace hh (sub_mem_commSpace hg hu))
+    have hu : g⁻¹ (h⁻¹ v) ∈ X := hX g⁻¹ (A.inv_mem hg) _ (hX h⁻¹ (A.inv_mem hh) v hv)
+    have e : h (g (g⁻¹ (h⁻¹ v))) = v := by simp
+    have := key _ hu
+    rw [e] at this
+    exact this
+  rw [hperf] at hcomm
+  exact commSpace_le_iff.2 fun l hl v hv => (hcomm hl).2 v hv
+
+end CFSG.CGT.Foote82
+
+namespace CFSG.Quasithin.G11.SzG11S.Tensor
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {H : Subgroup (GLV V)} {I : Submodule (ZMod 2) V}
+
+public theorem restrictHom_injective (hI : Invariant H I) (hfaith : FaithfulOn H I) :
+    Function.Injective (restrictHom H I hI) := by
+  rw [injective_iff_map_eq_one]
+  intro k hk
+  have h1 := faithfulOn_iff.1 hfaith (k : GLV V) k.2 (restrictHom_eq_one_iff.1 hk)
+  exact Subtype.ext h1
+
+end CFSG.Quasithin.G11.SzG11S.Tensor
+
+namespace CFSG.CGT.Foote82
+open CFSG.Quasithin.G11
+open scoped commutatorElement
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem trivial_of_commSpace_le_fixedSpace {L : Subgroup (GLV V)} (hperf : ⁅L, L⁆ = L)
+    {X : Submodule (ZMod 2) V} (hX : Invariant L X) (h : commSpace L X ≤ fixedSpace L) :
+    ∀ l ∈ L, ∀ x ∈ X, l x = x := by
+  have h0 : commSpace L (commSpace L X) = ⊥ :=
+    commSpace_eq_bot_iff.2 fun l hl w hw => h hw l hl
+  rw [commSpace_commSpace_of_perfect hperf hX] at h0
+  exact commSpace_eq_bot_iff.1 h0
+
+end CFSG.CGT.Foote82
+
+namespace CFSG.CGT.Foote82.OmegaMinusMat
+open CFSG.Quasithin.G11
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem _root_.CFSG.CGT.Foote82.BAS.apply_mem_commSpace_of_normalizer {L : Subgroup (GLV V)} {x : GLV V}
+    (hx : x ∈ Subgroup.normalizer (L : Set (GLV V))) {w : V} (hw : w ∈ commSpace L ⊤) :
+    x w ∈ commSpace L ⊤ := by
+  have hle : commSpace L ⊤ ≤ (commSpace L ⊤).comap (x : V →ₗ[ZMod 2] V) := by
+    refine commSpace_le_iff.2 fun k hk u _ => ?_
+    show x (k u - u) ∈ commSpace L ⊤
+    have e : x (k u - u) = (x * k * x⁻¹) (x u) - x u := by
+      rw [map_sub, BAS.glv_mul_apply, BAS.glv_mul_apply, BAS.glv_inv_apply_apply]
+    rw [e]
+    exact sub_mem_commSpace ((Subgroup.mem_normalizer_iff.1 hx k).1 hk) Submodule.mem_top
+  exact hle hw
+
+end CFSG.CGT.Foote82.OmegaMinusMat
+
+namespace CFSG.CGT.Foote82.CaseIClimbAux
+open CFSG.Open
+open CFSG.Quasithin.G11
+open scoped commutatorElement
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem commSpace_le_of_le {L L₀ : Subgroup (GLV V)} (hLL₀ : L ≤ L₀)
+    (hL₀ : Open.IsQuasisimple ↥L₀) (hperf : ⁅L, L⁆ = L) (hLne : L ≠ ⊥)
+    {J : Submodule (ZMod 2) V} (hJ : Invariant L₀ J) (hle : commSpace L ⊤ ≤ J) :
+    commSpace L₀ ⊤ ≤ J := by
+  let N : Subgroup (GLV V) :=
+    { carrier := {x | x ∈ L₀ ∧ ∀ v : V, x v - v ∈ J}
+      mul_mem' := fun {a b} ha hb => ⟨L₀.mul_mem ha.1 hb.1, fun v => by
+        have e : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
+          rw [mul_apply_eq_comp]; abel
+        rw [e]
+        exact J.add_mem (ha.2 _) (hb.2 v)⟩
+      one_mem' := ⟨L₀.one_mem, fun v => by simp⟩
+      inv_mem' := fun {a} ha => ⟨L₀.inv_mem ha.1, fun v => by
+        have e : a⁻¹ v - v = -(a (a⁻¹ v) - a⁻¹ v) := by
+          rw [show a (a⁻¹ v) = v by simp]; abel
+        rw [e]
+        exact J.neg_mem (ha.2 _)⟩ }
+  have hN : N = L₀ := by
+    refine eq_of_perfect_le hL₀ hperf hLne
+      (fun l hl => ⟨hLL₀ hl, fun v => hle (sub_mem_commSpace hl Submodule.mem_top)⟩)
+      (fun x hx => hx.1) fun g hg x hx => ⟨L₀.mul_mem (L₀.mul_mem hg hx.1) (L₀.inv_mem hg),
+        fun v => ?_⟩
+    have e : (g * x * g⁻¹) v - v = g (x (g⁻¹ v) - g⁻¹ v) := by
+      simp only [mul_apply_eq_comp, map_sub]
+      simp
+    rw [e]
+    exact hJ g hg _ (hx.2 _)
+  refine commSpace_le_iff.2 fun x hx v _ => ?_
+  have hx' : x ∈ N := by rw [hN]; exact hx
+  exact hx'.2 v
+
+end CFSG.CGT.Foote82.CaseIClimbAux

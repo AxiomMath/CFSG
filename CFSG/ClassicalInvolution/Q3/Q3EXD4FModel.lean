@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3EXOrthLarge
 public import CFSG.ClassicalInvolution.Q3.Q3EXD4Local
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4GenModel
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -178,9 +179,9 @@ theorem D4Facts3.not_central_of_sq (hF : D4Facts3) {R : Subgroup (spinGroup (qua
     exact Subtype.ext hsq.symm
   rcases hcenR u hu hu' with h | h
   · rw [hec, h, one_mul] at hsq'
-    exact CFSG.ClassicalInvolution.sl2_neg_one_ne_one odd_natCard_galoisField_three hsq'
+    exact CFSG.ClassicalInvolution.sl2_neg_one_ne_one Quasithin.Ch3E213M.OLB.odd_card_gf3 hsq'
   · rw [hec, h] at hsq'
-    exact CFSG.ClassicalInvolution.sl2_neg_one_ne_one odd_natCard_galoisField_three
+    exact CFSG.ClassicalInvolution.sl2_neg_one_ne_one Quasithin.Ch3E213M.OLB.odd_card_gf3
       (by simpa using hsq')
 
 theorem D4Facts3.exists_central (hF : D4Facts3) {R : Subgroup (spinGroup (quadPlus 4 𝔽₃))}
@@ -191,7 +192,7 @@ theorem D4Facts3.exists_central (hF : D4Facts3) {R : Subgroup (spinGroup (quadPl
   have hker := ker_spinAction_le_center (quadPlus 4 𝔽₃)
   obtain ⟨r, hr, hθr⟩ : fr.La (-1) ∈ R.map (spinAction (quadPlus 4 𝔽₃)) := hfr ▸ ⟨-1, rfl⟩
   have hne : fr.La (-1) ≠ 1 := fun h =>
-    CFSG.ClassicalInvolution.sl2_neg_one_ne_one odd_natCard_galoisField_three
+    CFSG.ClassicalInvolution.sl2_neg_one_ne_one Quasithin.Ch3E213M.OLB.odd_card_gf3
       (fr.La_injective (by rw [h, map_one]))
   have hrcent : ∀ s ∈ R, s * r = r * s :=
     ModelFacts.commute_of_map_commute_of_gen3 (spinAction (quadPlus 4 𝔽₃)) hker hF.central.k3
@@ -240,7 +241,7 @@ theorem D4Facts3.fund_pair_mul_central (hF : D4Facts3)
     c₁ * c₂ ∈ Subgroup.center (spinGroup (quadPlus 4 𝔽₃)) := by
   classical
   have hn3 : 3 ≤ 4 := by norm_num
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hker := ker_spinAction_le_center (quadPlus 4 𝔽₃)
   have hdim : Module.finrank 𝔽₃ (Fin 4 ⊕ Fin 4 → 𝔽₃) = 8 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
@@ -297,18 +298,18 @@ theorem D4Facts3.exists_mem_fund (hF : D4Facts3) : ∃ R, R ∈ fundD4 𝔽₃ :
 
 theorem D4Facts3.exists_fund_of_frame (hF : D4Facts3) (fr : OFrame (quadPlus 4 𝔽₃)) :
     ∃ S ∈ fundD4 𝔽₃, S.map (spinAction (quadPlus 4 𝔽₃)) = fr.La.range := by
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
   have hQnd : (polarBilin (quadPlus 4 𝔽₃)).Nondegenerate := nondegenerate_polarBilin_quadPlus 4 𝔽₃
   obtain ⟨R₀, hR₀⟩ := hF.exists_mem_fund
   obtain ⟨fr₀, hfr₀⟩ := hF.exists_frame hR₀
   have hperp : 2 ≤ Module.finrank 𝔽₃ fr₀.perp := by
-    rw [finrank_perp_eq_four finrank_quadPlus_four]
+    rw [finrank_perp_eq_four TL4.finrank_d4]
     norm_num
-  obtain ⟨x₀, hx₀⟩ := ModelFacts.exists_spin_conj odd_natCard_galoisField_three hQnd fr₀ fr hperp
+  obtain ⟨x₀, hx₀⟩ := ModelFacts.exists_spin_conj Quasithin.Ch3E213M.OLB.odd_card_gf3 hQnd fr₀ fr hperp
   refine ⟨conjSub x₀ R₀, conjSub_mem_fundamentalSubgroups hR₀ x₀, ?_⟩
   show (R₀.map (MulAut.conj x₀).toMonoidHom).map _ = _
-  rw [ModelFacts.map_conj_map, hfr₀]
+  rw [k330c_map_conj_map, hfr₀]
   exact (ModelFacts.La_range_eq_map_conj hx₀).symm
 
 theorem D4Facts3.generate_of_comm (hF : D4Facts3)
@@ -320,14 +321,14 @@ theorem D4Facts3.generate_of_comm (hF : D4Facts3)
     (⨆ S ∈ {S : Subgroup (spinGroup (quadPlus 4 𝔽₃)) |
       S ∈ fundD4 𝔽₃ ∧ (S = R ∨ Commutes S R ∨ S = R' ∨ Commutes S R')}, S) = ⊤ := by
   classical
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
-  have hdim := finrank_quadPlus_four (F := 𝔽₃)
+  have hdim := TL4.finrank_d4 (F := 𝔽₃)
   have hn3 : 3 ≤ 4 := by norm_num
   have : Group.IsPerfect (spinGroup (quadPlus 4 𝔽₃)) := isPerfect_spinGroup_quadPlus hn3
   obtain ⟨fr, hfr⟩ := hF.exists_frame hR
   obtain ⟨fr', hfr'⟩ := hF.exists_frame hR'
-  obtain ⟨frY, hY⟩ := exists_frame_span_eq_perp odd_natCard_galoisField_three fr
+  obtain ⟨frY, hY⟩ := exists_frame_span_eq_perp Quasithin.Ch3E213M.OLB.odd_card_gf3 fr
   obtain ⟨R₁, hR₁, hθR₁⟩ := hF.exists_fund_of_frame fr.swap
   obtain ⟨R₂, hR₂, hθR₂⟩ := hF.exists_fund_of_frame frY
   obtain ⟨R₃, hR₃, hθR₃⟩ := hF.exists_fund_of_frame frY.swap

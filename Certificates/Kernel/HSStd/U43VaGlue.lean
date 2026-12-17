@@ -78,7 +78,7 @@ theorem memCos_of {i : Nat} (h1 : 1 ≤ i) (h6 : i ≤ 6) :
   have hc := allN_spec kCos (i - 1) (by omega)
   rw [show Nat.succ (i - 1) = i by omega] at hc
   unfold cosK at hc
-  rw [CFSG.KC.BfsPin.strictB_app] at hc
+  rw [CFSG.KS.Raw.strictB_eq] at hc
   simp only [bAnd_iff] at hc
   obtain ⟨hk8, hk2, hs⟩ := hc
   have hk8' := Nat.blt_eq.mp hk8

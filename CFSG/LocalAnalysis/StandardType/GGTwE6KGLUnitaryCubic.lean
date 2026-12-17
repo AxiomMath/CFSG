@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcompIdx
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatTypeDet
 import CFSG.LocalAnalysis.ComponentClassification.InnAutDerivedUnitary
 import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -19,14 +20,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.ComponentClassification.PerfectAutomorphisms
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-
-private theorem odd_of_three_dvd_two_pow_add_one {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : Odd n := by
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ho
-  · have : 2 ^ (k + k) % 3 = 1 := by
-      rw [← two_mul, pow_mul, Nat.pow_mod]
-      norm_num
-    omega
-  · exact ho
 
 theorem mem_largeEvenMatConjImage_of_mem_innAutDerived {K : Type} [Field K] [Finite K]
     {d m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = (2 ^ m) ^ 2) (hd : 3 ≤ d)

@@ -93,7 +93,7 @@ theorem exists_shortString_weights (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
   have : Finite (coxeterMatrix (isFiniteType_cartanB 3)).Group :=
     finite_group (isFiniteType_cartanB 3)
   have hE : Nat.card (ShortField b c) = 2 ^ (2 * e) := by
-    rw [CFSG.LieType.Steinberg.CentralExt.SpinMinusClosed.card_shortField, hKe, ← pow_mul,
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField, hKe, ← pow_mul,
       mul_comm]
   obtain ⟨Λ, hΛU, hΛL, hΛT, hΛrange⟩ := exists_shortSL2 hirrQ
   set D := SmallO8mCurtis.curtisDatum 4 (by norm_num) hirrQ

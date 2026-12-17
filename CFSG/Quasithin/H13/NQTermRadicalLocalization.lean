@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,13 +12,6 @@ open Subgroup CFSG.Open
 open scoped Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_mul (H : Subgroup G) (a b : G) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map, map_mul]
-  rfl
 
 omit [Finite G] in
 theorem isPGroup_iSup_of_eq_or_commute {ι : Type*} [Finite ι] {p : ℕ} (f : ι → Subgroup G)
@@ -98,12 +92,12 @@ theorem le_of_le_of_normalizer_inf_le {p : ℕ} [Fact p.Prime] {S : Subgroup G}
         refine Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem j.2) i.2, ?_⟩
         rw [Subgroup.mem_normalizer_iff_map_conj_eq]
         change L.map (MulAut.conj ((j : G)⁻¹ * i)).toMonoidHom = L
-        rw [map_conj_mul, hL', ← map_conj_mul, inv_mul_cancel, map_one]
+        rw [map_conj_mul_eq, hL', ← map_conj_mul_eq, inv_mul_cancel, map_one]
         exact Subgroup.map_id L
       have hUn : U.map (MulAut.conj ((j : G)⁻¹ * i)).toMonoidHom = U :=
         Subgroup.mem_normalizer_iff_map_conj_eq.mp (hUN hn)
       change U.map (MulAut.conj (i : G)).toMonoidHom = U.map (MulAut.conj (j : G)).toMonoidHom
-      rw [show (i : G) = j * ((j : G)⁻¹ * i) by group, map_conj_mul, hUn]
+      rw [show (i : G) = j * ((j : G)⁻¹ * i) by group, map_conj_mul_eq, hUn]
     have h := hΔc _ (hΔK i i.2 L hL) _ (hΔK j j.2 L hL) hLij
     exact le_bot_iff.mp (h ▸ Subgroup.commutator_mono (hfL i) (hfL j))
   have hW : IsPGroup p ↥(⨆ k, f k) :=
@@ -116,7 +110,7 @@ theorem le_of_le_of_normalizer_inf_le {p : ℕ} [Fact p.Prime] {S : Subgroup G}
     have h1 : (f k).map (MulAut.conj y).toMonoidHom = f ⟨y * k, mul_mem hy k.2⟩ := by
       change (U.map (MulAut.conj (k : G)).toMonoidHom).map (MulAut.conj y).toMonoidHom =
         U.map (MulAut.conj (y * k)).toMonoidHom
-      rw [map_conj_mul]
+      rw [map_conj_mul_eq]
     rw [h1]
     exact le_iSup f _
   have hKW : K ≤ normalizer ((⨆ k, f k : Subgroup G) : Set G) := by

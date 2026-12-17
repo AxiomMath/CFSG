@@ -169,3 +169,23 @@ theorem oddDatum_torus_commute : ∀ i j : Fin n, ∀ h ∈ (torusB K i).range,
   exact commute_torusB K i j τ σ
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.ClassicalInvolution.NDB.ExoticModel
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.CurtisTits
+open CFSG.LieType.Universal
+open scoped MatrixGroups
+
+public theorem rankOne_oddDatum {K : Type} [Field K] {n : ℕ} {k j : Fin n} (hk : k.val + 1 < n)
+    (hj : j.val = k.val + 1) (hkj : k ≠ j) :
+    rankOne (oddDatum n K).rootGroup k = ((oddFrame n K).longSL2 hkj true false).range := by
+  have h1 : rankOne (oddRootGroup n K) k = (rankOneB K k).range :=
+    le_antisymm (OddCT.rankOne_le_range k) (by
+      rintro _ ⟨M, rfl⟩
+      exact OddCT.rankOneB_mem_rankOne k M)
+  show rankOne (oddRootGroup n K) k = _
+  rw [h1, rankOneB_of_lt K hk hj hkj]
+
+end CFSG.ClassicalInvolution.NDB.ExoticModel

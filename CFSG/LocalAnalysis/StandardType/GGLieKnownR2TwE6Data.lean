@@ -82,3 +82,16 @@ theorem twE6DataCheck_eq : twE6DataCheck = true := by
   decide +kernel
 
 end CFSG.StandardType.LieKnownR2.Short
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.Short
+open CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+
+public theorem memF4_iff
+    (v : Fin (Tag.rank .F4) → ℤ) : memF4 v = true ↔ IsRoot .F4 v :=
+  StringData.memDec_iff (Tag.rootCertificate_check .F4) (Tag.stringData_check .F4)
+
+end CFSG.StandardType.LieKnownR2.Short

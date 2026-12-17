@@ -2,7 +2,6 @@
 module
 
 public import CFSG.Quasithin.Background.HMathieuFacts22Base
-public import CFSG.Quasithin.Background.HMathieuSyl23Odd
 public import CFSG.Sporadic.Schreier.M23Data
 public import CFSG.Sporadic.Schreier.M23PinnedInputs
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23Data
@@ -24,6 +23,11 @@ public import CFSG.Quasithin.Background.HMathieuSyl23Inputs
 public import CFSG.Quasithin.Background.HMathieuPT24
 public import CFSG.Quasithin.Background.HMathieuPred
 public import CFSG.Quasithin.Background.HMathieuSyl23
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public meta import CFSG.Quasithin.Background.HMathieuSyl23
+public import Certificates.Certificate7073
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 @[expose] public section
 
@@ -50,7 +54,7 @@ theorem rhoM23_phi23 (s : T23s2.Elem) {m : ℕ} (hm : m < 2 ^ 11) :
 theorem card_T23s2
     : Nat.card T23s2.Elem = 2 ^ (Nat.card ↥mog23).factorization 2 := by
   rw [PT.card_elem, T23s2_ok.2.1, card_mog23,
-    show (10200960 : ℕ) = 2 ^ 7 * 79695 by norm_num, factorization_eq Nat.prime_two (by norm_num)]
+    show (10200960 : ℕ) = 2 ^ 7 * 79695 by norm_num, factorization_pow_mul Nat.prime_two (by norm_num)]
   norm_num
 
 variable {L M : Subgroup (MulAut V)}
@@ -157,7 +161,7 @@ theorem odd23_case
   have hX : ∀ m < 2 ^ 11,
       (MaskCoords.ofEquiv e').vm m ∈ fixV (Subgroup.zpowers z) ↔ act s m = m := by
     intro m hm
-    rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+    rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e' (z (e'.symm (toW 11 m))) = toW 11 (act s m) := by
       rw [apply_of_congrHom_eq hgs, MulEquiv.apply_symm_apply, hact m hm]
     have h2 : z (e'.symm (toW 11 m)) = e'.symm (toW 11 (act s m)) := by
@@ -180,13 +184,13 @@ theorem card_T23sp
     {T : PT 24} {p n b : ℕ} (hp : p.Prime) (hn : T.n = p ^ n)
     (hb : (10200960 : ℕ) = p ^ n * b) (hpb : ¬ p ∣ b) :
     Nat.card T.Elem = p ^ (Nat.card ↥mog23).factorization p := by
-  rw [PT.card_elem, hn, card_mog23, hb, factorization_eq hp hpb]
+  rw [PT.card_elem, hn, card_mog23, hb, factorization_pow_mul hp hpb]
 
 theorem cocode23_rk_le_four_odd
     [Finite V] (hLM : IsOver L M) (h : MathieuCocode23 L ⊤ ⊥)
     (U : Subgroup V) (hU : ∀ v ∈ U, ¬ IsCocodeO2 L v) {y : MulAut V} (hyM : y ∈ M)
     (hy1 : y ≠ 1) (hyo : Odd (orderOf y)) (hUy : U ≤ fixV (Subgroup.zpowers y)) : rk U ≤ 4 := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   obtain ⟨e, he, hO2⟩ := cocode23_stdO h
   set n := orderOf y with hndef
   have hn0 : n ≠ 0 := (orderOf_pos y).ne'
@@ -213,27 +217,27 @@ theorem cocode23_rk_le_four_odd
   · have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
     rw [h3] at hz
     exact odd23_case T23s3_ok.2.2 (card_T23sp (by norm_num) (n := 2) T23s3_ok.2.1
-      (by norm_num : (10200960 : ℕ) = 3 ^ 2 * 1133440) (by norm_num)) rfl odd23_ok.1 hLM he hO2
+      (by norm_num : (10200960 : ℕ) = 3 ^ 2 * 1133440) (by norm_num)) rfl Certificates.certificate7073.1 hLM he hO2
       hzM hz U hU hUz
   · have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     rw [h5] at hz
     exact odd23_case T23s5_ok.2.2 (card_T23sp (by norm_num) (n := 1) T23s5_ok.2.1
-      (by norm_num : (10200960 : ℕ) = 5 ^ 1 * 2040192) (by norm_num)) rfl odd23_ok.2.1 hLM he
+      (by norm_num : (10200960 : ℕ) = 5 ^ 1 * 2040192) (by norm_num)) rfl Certificates.certificate7073.2.1 hLM he
       hO2 hzM hz U hU hUz
   · have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     rw [h7] at hz
     exact odd23_case T23s7_ok.2.2 (card_T23sp (by norm_num) (n := 1) T23s7_ok.2.1
-      (by norm_num : (10200960 : ℕ) = 7 ^ 1 * 1457280) (by norm_num)) rfl odd23_ok.2.2.1 hLM he
+      (by norm_num : (10200960 : ℕ) = 7 ^ 1 * 1457280) (by norm_num)) rfl Certificates.certificate7073.2.2.1 hLM he
       hO2 hzM hz U hU hUz
   · have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
     rw [h11] at hz
     exact odd23_case T23s11_ok.2.2 (card_T23sp (by norm_num) (n := 1) T23s11_ok.2.1
-      (by norm_num : (10200960 : ℕ) = 11 ^ 1 * 927360) (by norm_num)) rfl odd23_ok.2.2.2.1 hLM
+      (by norm_num : (10200960 : ℕ) = 11 ^ 1 * 927360) (by norm_num)) rfl Certificates.certificate7073.2.2.2.1 hLM
       he hO2 hzM hz U hU hUz
   · have : Fact (Nat.Prime 23) := ⟨by norm_num⟩
     rw [h23] at hz
     exact odd23_case T23s23_ok.2.2 (card_T23sp (by norm_num) (n := 1) T23s23_ok.2.1
-      (by norm_num : (10200960 : ℕ) = 23 ^ 1 * 443520) (by norm_num)) rfl odd23_ok.2.2.2.2 hLM
+      (by norm_num : (10200960 : ℕ) = 23 ^ 1 * 443520) (by norm_num)) rfl Certificates.certificate7073.2.2.2.2 hLM
       he hO2 hzM hz U hU hUz
 
 end CFSG.Quasithin.H.Mathieu

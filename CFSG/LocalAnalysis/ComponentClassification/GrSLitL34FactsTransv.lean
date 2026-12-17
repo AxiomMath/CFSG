@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransvModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorelGenBase
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorelModelBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -59,17 +65,17 @@ theorem eightTransvection :
   have hUc : ∀ {s t : Equiv.Perm (Fin 42)}, s ∈ U → t ∈ U → s * t = t * s := by
     intro s t hs ht
     rcases hU with rfl | rfl
-    · exact comm_of_mul_self (U1_mul_self hs) (U1_mul_self ht) (U1_mul_self (U1.mul_mem hs ht))
-    · exact comm_of_mul_self (U2_mul_self hs) (U2_mul_self ht) (U2_mul_self (U2.mul_mem hs ht))
+    · exact comm_of_sq_eq_one (U1_mul_self hs) (U1_mul_self ht) (U1_mul_self (U1.mul_mem hs ht))
+    · exact comm_of_sq_eq_one (U2_mul_self hs) (U2_mul_self ht) (U2_mul_self (U2.mul_mem hs ht))
   have hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := hE.1.1
-  have hza : Nat.card (zpowers a) = 2 := card_zpowers_of_involution ha2 ha1
+  have hza : Nat.card (zpowers a) = 2 := card_zpowers_of_sq ha2 ha1
   obtain ⟨y₁, hy₁E, hy₁a⟩ := Set.not_subset.mp (show ¬ E ≤ zpowers a from fun h => by
     have := Subgroup.card_le_of_le h
     rw [hE.2, hza] at this
     omega)
   have hy₁2 := hE.1.2 y₁ hy₁E
   have hc₁ : Nat.card ↥(zpowers y₁ ⊔ zpowers a) = 4 := by
-    rw [card_zpowers_sup_eq hy₁2 (mem_normalizer_of_commute fun y hy =>
+    rw [card_zpowers_sup_eq hy₁2 (modelB_mem_normalizer_of_comm fun y hy =>
       hEc y₁ hy₁E y (zpowers_le.2 haE hy)) hy₁a, hza]
   obtain ⟨y₂, hy₂E, hy₂n⟩ := Set.not_subset.mp (show ¬ E ≤ zpowers y₁ ⊔ zpowers a from
     fun h => by
@@ -89,7 +95,7 @@ theorem eightTransvection :
   obtain ⟨k₁, hk₁I, hk₁e⟩ := hIU _ (hEU hy₁E)
   obtain ⟨k₂, hk₂I, hk₂e⟩ := hIU _ (hEU hy₂E)
   have hk₁0 : k₁ ≠ 0 := fun h => hy₁a (hker hy₁E (by rw [← hk₁e, h, wordPerm_tg_zero]))
-  have hk₂0 : k₂ ≠ 0 := fun h => hy₂n (mem_sup_right (hker hy₂E
+  have hk₂0 : k₂ ≠ 0 := fun h => hy₂n (Subgroup.mem_sup_right (hker hy₂E
     (by rw [← hk₂e, h, wordPerm_tg_zero])))
   have hk₁₂ : k₁ ≠ k₂ := fun h => by
     apply hy₂n
@@ -99,9 +105,9 @@ theorem eightTransvection :
           (⟨y₁, hP.1 (hEP hy₁E)⟩ : J)⁻¹ * ⟨y₂, hP.1 (hEP hy₂E)⟩ := rfl
       rw [e1, map_mul, map_inv, map_mul, map_inv, ← hk₁e, ← hk₂e, h, inv_mul_cancel]
     rw [show y₂ = y₁ * (y₁⁻¹ * y₂) by group]
-    exact mul_mem (mem_sup_left (mem_zpowers y₁)) (mem_sup_right hm)
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers y₁)) (Subgroup.mem_sup_right hm)
   have hval : ∀ y : ↥E, (y : G)⁻¹ * (τ y : G) = 1 ∨ (y : G)⁻¹ * (τ y : G) = a := fun y =>
-    eq_one_or_eq_of_mem_zpowers ha2 (hτ y)
+    mem_zpowers_involution ha2 (hτ y)
   set b₁ : Bool := decide ((y₁ : G)⁻¹ * (τ ⟨y₁, hy₁E⟩ : G) = a) with hb₁
   set b₂ : Bool := decide ((y₂ : G)⁻¹ * (τ ⟨y₂, hy₂E⟩ : G) = a) with hb₂
   obtain ⟨w, hwI, hw₁, hw₂⟩ := hQ.exists_transv hkcyc hk4 hâk hâ1 hâ2 hI hk₁I hk₂I hk₁0 hk₂0
@@ -217,7 +223,7 @@ theorem eightTransvection :
     have h1 : (y : G)⁻¹ * p⁻¹ * y * p = (y : G)⁻¹ * (τ y : G) := hall y
     rw [show (y : G)⁻¹ * p⁻¹ * y * p = (y : G)⁻¹ * (p⁻¹ * y * p) by group] at h1
     exact mul_left_cancel h1
-  refine ⟨p, mem_inf.mpr ⟨hpP, mem_normalizer_of_conj (fun g hg => ?_) (fun g hg => ?_)⟩,
+  refine ⟨p, mem_inf.mpr ⟨hpP, mem_normalizer_of_conj' (fun g hg => ?_) (fun g hg => ?_)⟩,
     hconj⟩
   · have h1 := hconj (τ.symm ⟨g, hg⟩)
     rw [MulEquiv.apply_symm_apply] at h1

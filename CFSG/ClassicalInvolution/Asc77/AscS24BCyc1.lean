@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscS24BTor
 public import CFSG.ClassicalInvolution.Asc77.AscS24BDec
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Disconnected
 
 namespace S24B
-
-open Equiv in
-theorem perm4_center : ∀ x : Perm (Fin 4), x * swap 0 1 = swap 0 1 * x →
-    x * swap 1 2 = swap 1 2 * x → x * swap 2 3 = swap 2 3 * x → x = 1 := by
-  decide +kernel
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 

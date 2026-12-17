@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7Q7Fixed
 public import CFSG.RankThree.GF2n.Stroth80.Sec7StepsAux
 public import CFSG.RankThree.GF2n.Stroth80.Sec5OmegaConsumers
 public import CFSG.RankThree.GF2n.Stroth80.Sec7StepsComm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,7 +34,7 @@ theorem Ctx.conj_mem_inf_QB_of_le_sup_Z (hc : Ctx M Q Z B) {u : G} (huM : u ∈ 
     rw [hcdef, conjSubgroup_mul, ← hp, ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
   have hQBc : conjSubgroup c (QB B) = QB B := by
     rw [← QB_conj, hcB]
-  have hcN : c ∈ Subgroup.normalizer (QB B : Set G) := conjSubgroup_eq_self_iff.mp hQBc
+  have hcN : c ∈ Subgroup.normalizer (QB B : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hQBc
   have hcy : c * x * c⁻¹ ∈ Q ⊓ QB B :=
     Subgroup.mem_inf.mpr
       ⟨(Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hcM) x).mp (Subgroup.mem_inf.mp hx).1,
@@ -179,7 +180,7 @@ theorem Ctx.conj_sup_inf_QB_le_Z (h34 : Stroth34Statement) (hRoot : Stroth310Roo
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hrM : r ∈ M := hc.Rt_le_M t hr
   have hBM : B ≤ M := fun b hb => hc.hyp.Q_normal.1 (hVQ (hBV hb))
   have hAM : conjSubgroup r B ≤ M := by
@@ -343,7 +344,7 @@ theorem Ctx.exists_smul_mem_inf_conj (hc : Ctx M Q Z B) {t : G} {K : Type} [Fiel
   set V := Vt M (LB M Q B) B Z t
   obtain ⟨hvV, hvg⟩ := Subgroup.mem_inf.mp hv
   have hVQ : V ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   obtain ⟨σ, _, T, hT, hTπ, _, _⟩ := h.act g hg
   have hv₀V : g⁻¹ * v * g ∈ V := mem_conjSubgroup.mp hvg
   have hv₀Q : g⁻¹ * v * g ∈ Q := hVQ hv₀V
@@ -384,11 +385,6 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
     Vt M (LB M Q B) B Z t ⊓ conjSubgroup g (Vt M (LB M Q B) B Z t) ≤ QB B ∨
       conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t
 
-omit [Finite G] in
-theorem comm_mul_right_expand (a b c : G) : ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 theorem sec7Q7Moved_of_kernel (hA : Sec7AExistsStatement) (h34 : Stroth34Statement)
     (hRoot : Stroth310RootStatement) (h52a : Stroth52aStatement) (h52b : Stroth52bStatement)
     (hCV : Sec7CVStatement) (hKer : Sec7Q7KernelStatement) : Sec7Q7MovedStatement := by
@@ -397,7 +393,7 @@ theorem sec7Q7Moved_of_kernel (hA : Sec7AExistsStatement) (h34 : Stroth34Stateme
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have hZQB : Z ≤ QB B := hc.Z_le_QB.1
@@ -453,7 +449,7 @@ theorem sec7Q7Moved_of_kernel (hA : Sec7AExistsStatement) (h34 : Stroth34Stateme
         (H := QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) (K := Vt M (LB M Q B) B Z t)
         (fun w hw => hVnorm w hw.2) ha₁
       have hc₁ : ⁅y, a₁⁆ ∈ Vt M (LB M Q B) B Z t ⊓ QB B := by
-        rw [← hdec₁, comm_mul_right_expand]
+        rw [← hdec₁, cmE_mul_right]
         have h1 : ⁅y, q₀⁆ ∈ Vt M (LB M Q B) B Z t := hyW q₀ hq₀.2
         rw [hWcent q₀ hq₀.2 _ (hZV (hyV _ hv₀))]
         refine Subgroup.mem_inf.mpr ⟨(Vt M (LB M Q B) B Z t).mul_mem h1 (hZV (hyV _ hv₀)), ?_⟩
@@ -470,7 +466,7 @@ theorem sec7Q7Moved_of_kernel (hA : Sec7AExistsStatement) (h34 : Stroth34Stateme
           ((conjSubgroup g (Vt M (LB M Q B) B Z t)).inv_mem hv₁)
       have hcQB : ⁅y, v₁⁆ ∈ QB B := hK (Subgroup.mem_inf.mpr ⟨hcV, hcV'⟩)
       have hid : ⁅y, v₁⁆ = ⁅y, a₁⁆ * ⁅y, a₂⁆ := by
-        rw [hva, comm_mul_right_expand, hWcent a₁ ha₁W _ (hyW a₂ ha₂W)]
+        rw [hva, cmE_mul_right, hWcent a₁ ha₁W _ (hyW a₂ ha₂W)]
       have hx : ⁅y, a₂⁆ ∈ Vt M (LB M Q B) B Z t ⊓ QB B := by
         have e : ⁅y, a₂⁆ = ⁅y, a₁⁆⁻¹ * ⁅y, v₁⁆ := by
           rw [hid, inv_mul_cancel_left]
@@ -483,7 +479,7 @@ theorem sec7Q7Moved_of_kernel (hA : Sec7AExistsStatement) (h34 : Stroth34Stateme
         (H := QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t))
         (K := Vt M (LB M Q B) B Z t) (fun w hw => hVnorm w hw.2) ha₂
       have hxA : ⁅y, a₂⁆ ∈ conjSubgroup r B ⊔ Z := by
-        rw [← hdec₂, comm_mul_right_expand]
+        rw [← hdec₂, cmE_mul_right]
         rw [hWcent q₀' hq₀'.2 _ (hZV (hyV _ hv₀'))]
         refine Subgroup.mul_mem _ ?_ (Subgroup.mem_sup_right (hyV _ hv₀'))
         exact (hc.conj_of_mem hrM).comm_mem_sup_Z_of_mem_LB hyLA ⟨hWQ hq₀'.2, hq₀'.1⟩
@@ -532,7 +528,7 @@ theorem Ctx.kernel_omega (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
     hc.omega_points_core h34 hRoot hs hnatSO hK E hQ h3 hX φ hφ hker ψ hψ hsing
   have ht : t ∈ LB M Q B := hs.mem
   obtain ⟨nn, γ, M₀, hglob, θ, hθ⟩ := hc.exists_globalRingEquiv ht hK hX φ hφ ψ hψ
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZV' : Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) := hc.Z_le_conjSubgroup hZV hg
   have hZQB : Z ≤ QB B := hc.Z_le_QB.1
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht
@@ -601,7 +597,7 @@ theorem Ctx.kernel_omega (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
       rw [e]
       exact (conjSubgroup g (Vt M (LB M Q B) B Z t)).mul_mem
         ((conjSubgroup g (Vt M (LB M Q B) B Z t)).inv_mem (hZV' hz)) hk
-    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])).symm
+    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])).symm
 
 theorem sec7Q7Kernel_of_inputs (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement) :
     Sec7Q7KernelStatement := by

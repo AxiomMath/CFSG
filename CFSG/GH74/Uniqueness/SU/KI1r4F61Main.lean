@@ -33,7 +33,7 @@ theorem strictSp_J3 (h : OuterFourSp .J3) : StrictFamSp .J3 :=
 theorem strictSp_Ly (h : OuterFourSp .Ly) : StrictFamSp .Ly :=
   strictSp_of_outerFour .Ly CFSG.Sporadic.Ly.fam_ly_simplicity.2.2 (by
     show ¬ (Nat.card NativeSporadic.Ly).Prime
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num) h
 
 theorem no_strictFix {H : Type} [Group H] [Finite H] {x : H} (hx2 : orderOf x = 2)

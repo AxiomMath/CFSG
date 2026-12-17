@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8ClsSp
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8ClsLn
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8Trans
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -51,13 +52,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.HardMathSupport.Solomon.Coordi
 
 @[expose] def KD264F8ClsExc : Prop := KD264F8ClsAt KD264F8IsExc
 
-theorem primePower_p_eq_two_of_card_eight (q : TauCeti.PrimePower) (hq : q.card = 8) : q.p = 2 := by
-  have hdvd : q.p ∣ 2 ^ 3 := by
-    have h8 : q.card = 2 ^ 3 := by rw [hq]; norm_num
-    rw [← h8, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p (Nat.pos_iff_ne_zero.1 q.exponent_pos)
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow hdvd)
-
 theorem KD264F8ClsLin_holds : KD264F8ClsAt KD264F8IsLin := by
   intro d _hfin _hns hk2 _hk3 hov hP _ _ _ A hA
   obtain ⟨d1, hd1⟩ := d
@@ -94,14 +88,14 @@ theorem KD264F8ClsSym_holds : KD264F8ClsAt KD264F8IsSym := by
   have hvalid := (TauCeti.LieTypeIndex.valid_iff _).1 hd1
   rcases hP with ⟨n, q, rfl⟩ | ⟨n, q, rfl⟩
   · have hq : q.card = 8 := hov
-    have hp2 := primePower_p_eq_two_of_card_eight q hq
+    have hp2 := caseU_prime_eq_two_of_card_eight q hq
     have hr : 2 ≤ n ∧ ¬ (n = 2 ∧ q.card = 2) :=
       (TauCeti.LieTypeIndex.inStandardRange_iff _).1 hvalid.1
     have hn2 : n ≠ 2 := by
       rintro rfl
       exact hk2 ⟨rfl, hq⟩
     have hn3 : 3 ≤ n := by omega
-    have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+    have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
       (⟨TauCeti.LieTypeIndex.B n q, hd1⟩ : TauCeti.ValidLieTypeIndex)
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj n q hd1 hp2 hn3
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
@@ -125,7 +119,7 @@ theorem KD264F8ClsSym_holds : KD264F8ClsAt KD264F8IsSym := by
     exact Or.inr (Or.inl (Or.inl ⟨q, rfl, hq⟩))
   · exfalso
     have hq : q.card = 8 := hov
-    have hp2 := primePower_p_eq_two_of_card_eight q hq
+    have hp2 := caseU_prime_eq_two_of_card_eight q hq
     have hr : 3 ≤ n ∧ q.p ≠ 2 := (TauCeti.LieTypeIndex.inStandardRange_iff _).1 hvalid.1
     exact hr.2 hp2
 

@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Amalgam.Data
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 

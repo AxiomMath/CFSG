@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralPerfectLifts
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,11 +15,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {H : Type} [Group H] [Finite H]
-
-omit [Finite H] in
-private lemma l62_orderOf_z {z : H} (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1) : orderOf z = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime hz3 hz1
 
 private lemma l62_zpowers_eq {y c : H} (hy : y ^ 3 = 1) (hc : c ^ 3 = 1)
     (hy1 : y ≠ 1) (hc1 : c ≠ 1) (h : y ∈ zpowers c) : zpowers y = zpowers c := by
@@ -86,7 +82,7 @@ theorem l62_comm_mem_zpowers {S : Subgroup H} (hS : IsPGroup 3 S) {z : H} (_hzS 
     omega
   have hzU : z ∈ U := l62_z_mem_of_normal hS hz1 hz3 hgen hUS hUn hU1
   have hzcard : Nat.card (zpowers z) = 3 := by
-    rw [Nat.card_zpowers, l62_orderOf_z hz3 hz1]
+    rw [Nat.card_zpowers, orderOf_eq_three_of_ne_one hz3 hz1]
   have hAU : zpowers z ≤ U := zpowers_le.mpr hzU
   have hAn : ((zpowers z).subgroupOf S).Normal := by
     refine Subgroup.normal_of_le_center ?_

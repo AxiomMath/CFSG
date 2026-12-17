@@ -4,6 +4,12 @@ public import CFSG.RankThree.PartTwo.Sec3.TwoGroupPrimeFiveAction
 public import CFSG.RankThree.PartTwo.Sec3.AlternatingSLTwoLocalRank
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail23
 import CFSG.RankThree.Coprime.InvolutionFixedRankBound
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -132,16 +138,6 @@ section Groups
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pRank_le_of_le {p : ℕ} (hp : 1 < p) {D P : Subgroup G} (hDP : D ≤ P)
-    (H : Subgroup D) : CFSG.pRank p H ≤ CFSG.Open.pRank p P := by
-  let f : H →* G := D.subtype.comp H.subtype
-  have hf : Function.Injective f := fun a b hab => Subtype.ext (Subtype.ext hab)
-  have hmap : (⊤ : Subgroup H).map f ≤ P := by
-    rintro _ ⟨y, -, rfl⟩
-    exact hDP (y : D).2
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-  exact (CFSG.SectionRank.pRank_le_map hp f hf ⊤).trans (CFSG.SectionRank.pRank_mono hp hmap)
-
 theorem false_of_kleinFour_cyclic {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {D P : Subgroup G}
     (hD : IsPGroup p D) (hDP : D ≤ P) (hPrank : CFSG.Open.pRank p P ≤ 2)
     (hDexp : ∀ d ∈ D, d ^ p = 1) (hDcl : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, ⁅a, b⁆ * c = c * ⁅a, b⁆)
@@ -228,7 +224,7 @@ theorem false_of_kleinFour_cyclic {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) 
     exact h
   have hdim : Module.finrank (ZMod p) (Additive (D ⧸ frattini D)) ≤ 2 := by
     have h := finrank_eigenspace_le_two_of_pRank_le_two hp2 hD hexp hclass
-      (σ := 1) (one_pow 2) ((pRank_le_of_le hp'.one_lt hDP _).trans hPrank) 1
+      (σ := 1) (one_pow 2) ((LocalAnalysis.UniquenessCase.UC6.K318.pRank_le_of_le hp'.one_lt hDP _).trans hPrank) 1
       (fun _ => rfl)
     have htop : (1 : Module.End (ZMod p) (Additive (D ⧸ frattini D))).eigenspace 1 = ⊤ := by
       ext v
@@ -271,7 +267,7 @@ theorem card_le_eight_of_faithful {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) 
             obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
             change (ρ (a ^ k)) x = x
             rw [map_zpow]
-            exact zpow_apply_eq_self_of_apply_eq_self h k
+            exact zpow_apply_eq_self h k
         rw [heq]
         exact hfix a ha)).1
     omega
@@ -400,7 +396,7 @@ theorem commutator_eq_bot_of_isPGroup {X W R : Subgroup G} {c : G} {p : ℕ} (hp
     norm_num at hW16
   set K₀ := W ⊓ centralizer (R : Set G) with hK₀
   have hcK₀ : c ∈ normalizer (K₀ : Set G) :=
-    mem_normalizer_inf hcW (mem_normalizer_centralizer hcR)
+    LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hcW (mem_normalizer_centralizer hcR)
   rcases card_eq_of_invariant hW16 hc3 inf_le_left hcK₀ hWc with h1 | h4 | h16
   ·
     exfalso
@@ -476,7 +472,7 @@ theorem commutator_eq_bot_of_isPGroup {X W R : Subgroup G} {c : G} {p : ℕ} (hp
       simpa using inv_mem hc'U
     have hUfaith : U ⊓ centralizer (R : Set G) = ⊥ := by
       have hY := card_eq_of_invariant hW16 hc3 (inf_le_left.trans hUW : U ⊓ K₀ ≤ W)
-        (mem_normalizer_inf hcU hcK₀) hWc
+        (LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hcU hcK₀) hWc
       have hYU : Nat.card (U ⊓ K₀ : Subgroup G) ≤ 4 := hUcard ▸ Subgroup.card_le_of_le inf_le_left
       have hY1 : U ⊓ K₀ = ⊥ := by
         rcases hY with h | h | h

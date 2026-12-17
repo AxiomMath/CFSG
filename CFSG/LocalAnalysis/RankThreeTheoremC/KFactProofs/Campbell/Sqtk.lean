@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Hyp
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.GL32Facts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.SmallSimple
 public import CFSG.Quasithin.EmptyFaithfulMultiple.CatalogNative
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -22,21 +23,13 @@ theorem sqtkRank_exp_le_one {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^ 
   have hp12 : p ≤ 12 := by nlinarith
   interval_cases p <;> first | omega | exact absurd hp (by norm_num)
 
-theorem sqtkRank_card_pow {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {E : Subgroup G} (hE : IsElemAbelian p E) : ∃ m : ℕ, Nat.card E = p ^ m := by
-  have : Fact p.Prime := ⟨hp⟩
-  refine IsPGroup.exists_card_eq ?_
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa using hE.2 g g.2
-
 theorem CampbellHyp.stronglyQuasithin (h : CampbellHyp X K R P) :
     CFSG.Open.SQTKTauCeti.StronglyQuasithin ↥X := by
   intro p hp hp2
   refine CFSG.SectionRank.pRank_le hp.one_lt ?_
   intro E _ hE
   obtain ⟨m, hm⟩ := sqtkRank_card_pow hp hE
-  obtain ⟨a, ha⟩ := (isPGroup_pCoreOf X).exists_card_eq
+  obtain ⟨a, ha⟩ := (Quasithin.H13.I1277.pcore_isPGroup X).exists_card_eq
   have hdvd : Nat.card E ∣ Nat.card ↥X := Subgroup.card_subgroup_dvd_card E
   rw [h.card_X, ha, hm] at hdvd
   have hcop : Nat.Coprime (p ^ m) (2 ^ a) := Nat.coprime_pow_primes m a hp Nat.prime_two hp2
@@ -106,7 +99,7 @@ theorem kGroup_ker_pow (ψ : ↥X →* GL32) (hψ : ψ.ker = (pCoreOf 2 X).subgr
   have hx' : H.subtype x ∈ ψ.ker := hx
   rw [hψ] at hx'
   have hmem : (((x : ↥X)) : A) ∈ pCoreOf 2 X := hx'
-  obtain ⟨k, hk⟩ := isPGroup_pCoreOf X ⟨((x : ↥X) : A), hmem⟩
+  obtain ⟨k, hk⟩ := Quasithin.H13.I1277.pcore_isPGroup X ⟨((x : ↥X) : A), hmem⟩
   refine ⟨k, ?_⟩
   apply Subtype.ext
   apply Subtype.ext
@@ -134,20 +127,6 @@ theorem kGroup_ker_le {G S : Type*} [Group G] [Group S] [Finite S] [IsSimpleGrou
     obtain ⟨a, b, hab⟩ := hab
     exact hab (IsSimpleGroup.comm_iff_isSolvable.2 (inferInstance : Group.IsSolvable S) a b)
 
-theorem kGroup_exists_factor {G Q S : Type*} [Group G] [Group Q] [Group S] (θ : G →* Q)
-    (π : G →* S) (hπ : Function.Surjective π) (hle : θ.ker ≤ π.ker) :
-    ∃ φ : ↥θ.range →* S, Function.Surjective φ ∧ ∀ g, φ (θ.rangeRestrict g) = π g := by
-  have hsurj : Function.Surjective θ.rangeRestrict := MonoidHom.rangeRestrict_surjective θ
-  have hker : θ.rangeRestrict.ker ≤ π.ker := by
-    rw [MonoidHom.ker_rangeRestrict]
-    exact hle
-  have hcomp : ∀ g, (θ.rangeRestrict.liftOfSurjective hsurj ⟨π, hker⟩) (θ.rangeRestrict g) =
-      π g := fun g => MonoidHom.liftOfRightInverse_comp_apply _ _ _ _ _
-  refine ⟨θ.rangeRestrict.liftOfSurjective hsurj ⟨π, hker⟩, ?_, hcomp⟩
-  intro s
-  obtain ⟨g, rfl⟩ := hπ s
-  exact ⟨θ.rangeRestrict g, hcomp g⟩
-
 theorem CampbellHyp.isKGroupCat (h : CampbellHyp X K R P) : CFSG.SectionRank.IsKGroupCat ↥X := by
   intro H N _ hS
   by_cases hab : ∀ a b : ↥H ⧸ N, a * b = b * a
@@ -157,7 +136,7 @@ theorem CampbellHyp.isKGroupCat (h : CampbellHyp X K R P) : CFSG.SectionRank.IsK
     have hπ : Function.Surjective (QuotientGroup.mk' N) := QuotientGroup.mk'_surjective N
     have hle : (ψ.comp H.subtype).ker ≤ (QuotientGroup.mk' N).ker :=
       kGroup_ker_le (QuotientGroup.mk' N) hπ _ (kGroup_ker_pow ψ hψ H) hab
-    obtain ⟨φ, hφs, -⟩ := kGroup_exists_factor (ψ.comp H.subtype) (QuotientGroup.mk' N) hπ hle
+    obtain ⟨φ, hφs, -⟩ := exists_hat (ψ.comp H.subtype) (QuotientGroup.mk' N) hπ hle
     obtain ⟨e₁⟩ := nonempty_mulEquiv_GL32_of_simple_image (ψ.comp H.subtype).range hab φ hφs
     obtain ⟨e₂⟩ := nonempty_mulEquiv_GL32_psl
     exact CFSG.Quasithin.EmptyFaithfulMultiple.catalog_of_mulEquiv_psl_three_zmod_two

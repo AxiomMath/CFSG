@@ -44,7 +44,7 @@ theorem false_of_fieldCase (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t
   have hQB : (yamadaP d t ⊔ zpowers t : Subgroup G) ≤ B := fun x hx =>
     ⟨⟨x, hQN hx⟩, hB₀ (mem_subgroupOf.2 hx), rfl⟩
   have hPB : yamadaP d t ≤ B := le_sup_left.trans hQB
-  have htB : t ∈ B := hQB (mem_sup_right (mem_zpowers t))
+  have htB : t ∈ B := hQB (Subgroup.mem_sup_right (mem_zpowers t))
   have : ((yamadaP d t).subgroupOf B).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hB.le
   have hcyc := h.isCyclic_quotient_yamadaP_of_field hW d hK hQ hsyl hex hF hB hPB

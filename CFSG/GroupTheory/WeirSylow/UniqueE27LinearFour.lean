@@ -13,6 +13,7 @@ import CFSG.ThirdParty.BrauerInduction.Background.Group.InternalDirectProduct
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,7 +26,7 @@ theorem uniqueElemSylow_statedSL_four {K : Type} [Field K] [Finite K]
   have hq : 2 ≤ Nat.card K := Finite.one_lt_card
   have ha1 : 1 ≤ (Nat.card K - 1).factorization 3 :=
     (Nat.Prime.factorization_pos_of_dvd Nat.prime_three (by omega) h3)
-  obtain ⟨m, hm⟩ := exists_units_orderOf_eq_of_dvd (K := K)
+  obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := K)
     (d := 3 ^ (Nat.card K - 1).factorization 3) (Nat.ordProj_dvd _ _)
   have hW := isWreathThree_glFourWreathFactor ha1 hm
   refine uniqueElemSylow_of_isWreathThree hW cyc4GL_pow_three ?_ ?_ ?_

@@ -47,7 +47,7 @@ theorem uc2_14_6_of_inputs
     inf_le_right.trans (normalizer_le_of_mem_uniqueSet D.maxLocal hAU)
   have hKNgp : CFSG.Open.IsKGroup ↥N :=
     D.standing.kProper.isKGroup N
-      (CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top
+      (RankThreeEvenClassification.Helpers.twoLocal_ne_top
         D.standing.nonab N hN.1.1)
   have hSylN : CFSG.ABGLocalTools.IsSylowOf 2 D.T N :=
     CFSG.ABGLocalTools.IsSylowOf.of_le D.sylowG hTN le_top

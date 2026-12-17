@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProjFieldTwo
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProjCaseI
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProjField
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -17,12 +19,6 @@ open Matrix
 section Commuting
 
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
-
-theorem diagUnits_pow (a b c : Kˣ) (n : ℕ) :
-    diagUnits a b c ^ n = diagUnits (a ^ n) (b ^ n) (c ^ n) := by
-  induction n with
-  | zero => simp [diagUnits_one]
-  | succ n ih => rw [pow_succ, ih, diagUnits_mul, ← pow_succ, ← pow_succ, ← pow_succ]
 
 theorem exists_commuting_mod_of_order_three (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     {y : GL (Fin 3) K} (hyH : y ∈ glPi π 3 (p ^ f) K) (hyZ : y ∉ zPi π 3 (p ^ f) K)
@@ -57,7 +53,7 @@ theorem exists_commuting_mod_of_order_three (hK : PiField π p f K) (hq : ModThr
   ·
     have hyzD : y * z = g * diagTau hτ * g⁻¹ := eq_conj_of_inv_conj hD
     refine ⟨g * cycThree * g⁻¹, conj_mem_slPi hπ hg (cycThree_mem_slPi hπ), ?_, ?_, ?_⟩
-    · rw [conj_pow, cycThree_pow_three, mul_one, mul_inv_cancel]
+    · rw [conj_pow, Sec13.RonanItem137PGL.cycThree_cube, mul_one, mul_inv_cancel]
     ·
       have hcd := cycThree_pow_conj_diagTau hτ hτ0 1
       rw [pow_one, mul_one] at hcd
@@ -138,7 +134,7 @@ theorem exists_commuting_mod_of_order_three (hK : PiField π p f K) (hq : ModThr
               rw [← map_mul, hsc _ g⁻¹, inv_mul_cancel_right]
       have h11 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 1 1) hx'
       have h22 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 2 2) hx'
-      simp only [diagE, diagUnits_pow, Units.val_mul, coe_diagUnits, coe_diagTau_eq_diagonal,
+      simp only [diagE, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, Units.val_mul, coe_diagUnits, coe_diagTau_eq_diagonal,
         GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, diagonal_mul_diagonal,
         diagonal_apply_eq] at h11 h22
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,

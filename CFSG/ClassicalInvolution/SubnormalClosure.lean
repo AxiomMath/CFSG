@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SubnormalClosure.Reduction
 public import CFSG.ClassicalInvolution.Reduction
 import CFSG.Adapters.GeneralizedFitting
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -11,12 +12,9 @@ namespace CFSG.ClassicalInvolution
 
 open CFSG.Open
 
-theorem genFittingFStar_normal (G : Type*) [Group G] : (genFittingFStar G).Normal :=
-  CFSG.ComponentClassification.GeneralizedFitting.normal G
-
 theorem partOne_of_aschbacherCIT (h : AschbacherCIT) : PartOne := by
   intro G _ _ _ hFnonab z hz J hzJ hJ _ _ hw _
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have hFc : IsComponentOf (genFittingFStar G) ⊤ :=
     isComponentOf_top_of_normal_simple _ hFnonab
   have hC : Subgroup.centralizer (genFittingFStar G : Set G) = ⊥ := by
@@ -32,7 +30,7 @@ theorem partOne_of_aschbacherCIT (h : AschbacherCIT) : PartOne := by
     have : Group.IsSolvable (classicalInvolutionOddCore G) :=
       CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CFSG.ComponentClassification.OddCore.odd_card G)
     have hsub : IsSubnormal (classicalInvolutionOddCore G) ⊤ :=
-      isSubnormal_of_normal_subgroupOf le_top inferInstance
+      Quasithin.A3.subnormal_of_normal le_top inferInstance
     have hcomm := CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal
       (genFittingFStar G) (classicalInvolutionOddCore G) hFc hsub
     rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer, hC] at hcomm

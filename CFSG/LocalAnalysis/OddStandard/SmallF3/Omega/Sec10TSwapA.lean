@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10TQ8
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10JW
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,15 +16,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-private theorem conj_invol_conj {s x : G} (hs2 : s * s = 1) :
-    s * (s * x * s⁻¹) * s⁻¹ = x := by
-  have hs' : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs2
-  calc s * (s * x * s⁻¹) * s⁻¹ = (s * s) * x * (s⁻¹ * s⁻¹) := by group
-    _ = x := by rw [hs', hs2]; group
-
-private theorem twoCoreIn_le' (X : Subgroup G) : twoCoreIn X ≤ X :=
-  Subgroup.map_subtype_le (CFSG.pCore 2 ↥X)
-
 private theorem twoCoreIn_conj_mem {X : Subgroup G} {a : G} (ha : a ∈ X) {x : G}
     (hx : x ∈ twoCoreIn X) : a * x * a⁻¹ ∈ twoCoreIn X := by
   unfold twoCoreIn CFSG.inSubgroup at hx ⊢
@@ -30,31 +24,6 @@ private theorem twoCoreIn_conj_mem {X : Subgroup G} {a : G} (ha : a ∈ X) {x : 
   refine Subgroup.mem_map.mpr ⟨⟨a, ha⟩ * y * ⟨a, ha⟩⁻¹, ?_, ?_⟩
   · exact (CFSG.pCore_normal (p := 2) (G := ↥X)).conj_mem y hy ⟨a, ha⟩
   · simp
-
-private theorem commutator_prod_of_commute' {P Q : Subgroup G}
-    (hc : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a)
-    {a1 b1 a2 b2 : G} (ha1 : a1 ∈ P) (hb1 : b1 ∈ P) (ha2 : a2 ∈ Q) (hb2 : b2 ∈ Q) :
-    ⁅a1 * a2, b1 * b2⁆ = ⁅a1, b1⁆ * ⁅a2, b2⁆ := by
-  have h21 : ⁅a2, b1⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (hc b1 hb1 a2 ha2).symm
-  have h12 : ⁅a1, b2⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (hc a1 ha1 b2 hb2)
-  have hX : ⁅a2, b2⁆ ∈ Q :=
-    Subgroup.commutator_le_self Q (Subgroup.commutator_mem_commutator ha2 hb2)
-  have haX : a1 * ⁅a2, b2⁆ * a1⁻¹ = ⁅a2, b2⁆ := by
-    rw [hc a1 ha1 ⁅a2, b2⁆ hX, mul_assoc, mul_inv_cancel, mul_one]
-  have hbX : b1 * ⁅a2, b2⁆ * b1⁻¹ = ⁅a2, b2⁆ := by
-    rw [hc b1 hb1 ⁅a2, b2⁆ hX, mul_assoc, mul_inv_cancel, mul_one]
-  calc ⁅a1 * a2, b1 * b2⁆
-      = (a1 * ⁅a2, b1⁆ * a1⁻¹ * ⁅a1, b1⁆) * b1 *
-          (a1 * ⁅a2, b2⁆ * a1⁻¹ * ⁅a1, b2⁆) * b1⁻¹ := by
-        rw [commutatorElement_mul_right_eq_mul_conj,
-            commutatorElement_mul_left_eq_conj_mul,
-            commutatorElement_mul_left_eq_conj_mul]
-    _ = ⁅a1, b1⁆ * b1 * (a1 * ⁅a2, b2⁆ * a1⁻¹) * b1⁻¹ := by
-        rw [h21, h12]
-        group
-    _ = ⁅a1, b1⁆ * b1 * ⁅a2, b2⁆ * b1⁻¹ := by rw [haX]
-    _ = ⁅a1, b1⁆ * (b1 * ⁅a2, b2⁆ * b1⁻¹) := by group
-    _ = ⁅a1, b1⁆ * ⁅a2, b2⁆ := by rw [hbX]
 
 theorem sec10T_swap_data [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCentZ5)
     (hb : Asc82Basic10) {t : G} {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G}
@@ -65,7 +34,7 @@ theorem sec10T_swap_data [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCe
         x1 * z = z * x1 ∧ x2 * z = z * x2 ∧
         ∃ e ∈ zpowers z, (s * g * s⁻¹)⁻¹ * g = x2 * x1⁻¹ * e := by
   obtain ⟨k, hkK1, hkodd, g0, hg0Q1, hg0nc⟩ := sec10T_exists_comm3 hP5 hC5 hpsp hctx
-  have hg0K1 : g0 ∈ K1 := twoCoreIn_le' K1 hg0Q1
+  have hg0K1 : g0 ∈ K1 := twoCoreIn_le K1 hg0Q1
   have hcommK : ∀ a ∈ K1, ∀ b ∈ K2, a * b = b * a := sec10Z_comm hP5 hpsp hctx
   set k' : G := s * k * s⁻¹ with hk'def
   set g0' : G := s * g0 * s⁻¹ with hg0'def
@@ -79,7 +48,7 @@ theorem sec10T_swap_data [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCe
   have hprod : k * g0 * k⁻¹ * g0⁻¹ ∈ twoCoreIn K1 :=
     Subgroup.mul_mem _ hconj (Subgroup.inv_mem _ hg0Q1)
   have hgQ1 : g ∈ twoCoreIn K1 := by rw [hg_eq_inv]; exact Subgroup.inv_mem _ hprod
-  have hgK1 : g ∈ K1 := twoCoreIn_le' K1 hgQ1
+  have hgK1 : g ∈ K1 := twoCoreIn_le K1 hgQ1
   have hg_inv_eq : g⁻¹ = k * g0 * k⁻¹ * g0⁻¹ := by rw [hg_eq_inv]; group
   have hg_notZ : g ∉ zpowers z := fun hZ => hg0nc (hg_inv_eq ▸ Subgroup.inv_mem _ hZ)
   set g' : G := g0' * k' * g0'⁻¹ * k'⁻¹ with hg'def
@@ -110,7 +79,7 @@ theorem sec10T_swap_data [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCe
     rw [hx1def]
     have hmul : s * (k * k') * s⁻¹ = (s * k * s⁻¹) * (s * k' * s⁻¹) := by group
     rw [hmul, ← hk'def]
-    have hk'back : s * k' * s⁻¹ = k := by rw [hk'def]; exact conj_invol_conj hs2
+    have hk'back : s * k' * s⁻¹ = k := by rw [hk'def]; exact EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv hs2
     rw [hk'back, hkk'_comm.eq]
   have hx1s : x1 * s = s * x1 := by
     calc x1 * s = (s * x1 * s⁻¹) * s := by rw [hsx1]
@@ -119,7 +88,7 @@ theorem sec10T_swap_data [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCe
     rw [hwdef]
     have hmul : s * (g0 * g0') * s⁻¹ = (s * g0 * s⁻¹) * (s * g0' * s⁻¹) := by group
     rw [hmul, ← hg0'def]
-    have hg0'back : s * g0' * s⁻¹ = g0 := by rw [hg0'def]; exact conj_invol_conj hs2
+    have hg0'back : s * g0' * s⁻¹ = g0 := by rw [hg0'def]; exact EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv hs2
     rw [hg0'back]
     exact (hcommK g0 hg0K1 g0' hg0'K2).symm
   set x2 : G := w * x1 * w⁻¹ with hx2def
@@ -161,7 +130,7 @@ theorem sec10T_swap_data [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCe
   have hx2x1 : x2 * x1⁻¹ = g * g' := by
     rw [hx2def, hx1def, hwdef]
     rw [← commutatorElement_def,
-        commutator_prod_of_commute' hcommK hg0K1 hkK1 hg0'K2 hk'K2,
+        comm_prod hcommK hg0K1 hkK1 hg0'K2 hk'K2,
         commutatorElement_def, commutatorElement_def, hgdef, hg'def]
   have hgg' : Commute g g' := hcommK g hgK1 g' hg'K2
   have hfinal : (s * g * s⁻¹)⁻¹ * g = x2 * x1⁻¹ * e := by

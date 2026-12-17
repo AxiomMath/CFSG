@@ -2,8 +2,11 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Ker
 public import Mathlib.Algebra.Group.End
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.NormNum.Ineq
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -15,18 +18,6 @@ variable {α : Type*} {k : ℕ}
 
 local instance instCoeFunSubgroupPerm (X : Subgroup (Equiv.Perm α)) :
     CoeFun X (fun _ => α → α) := ⟨fun x => (x : Equiv.Perm α)⟩
-
-private theorem label_perm_unique (blk : α → Option (Fin k))
-    (hsurj : ∀ j : Fin k, ∃ p, blk p = some j) {x : Equiv.Perm α}
-    {π π' : Equiv.Perm (Fin k)}
-    (h : ∀ p, blk (x p) = (blk p).map π) (h' : ∀ p, blk (x p) = (blk p).map π') :
-    π = π' := by
-  apply Equiv.Perm.ext
-  intro j
-  obtain ⟨p, hp⟩ := hsurj j
-  have key : (blk p).map π = (blk p).map π' := by rw [← h p, ← h' p]
-  rw [hp] at key
-  exact Option.some.inj key
 
 private theorem option_map_map_apply (π σ : Equiv.Perm (Fin k)) (o : Option (Fin k)) :
     (o.map σ).map π = o.map (π * σ) := by

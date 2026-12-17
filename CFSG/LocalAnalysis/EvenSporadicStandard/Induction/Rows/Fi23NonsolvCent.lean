@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSetting
 public import CFSG.Sporadic.Fi23.StarKernel
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -28,28 +29,6 @@ namespace CFSG.EvenSporadicStandard.Induction
 
 open Subgroup Equiv Equiv.Perm CFSG.Permutation.SymmetricCoxeter
 open scoped commutatorElement
-
-theorem isPerfect_of_simple_nonabelian' {H : Type*} [Group H] [IsSimpleGroup H]
-    (hne : ∃ a b : H, a * b ≠ b * a) : Group.IsPerfect H := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator H) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hne
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator H := Subgroup.commutator_mem_commutator (Subgroup.mem_top a)
-      (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at this
-    exact commutatorElement_eq_one_iff_mul_comm.1 this
-  · exact h
-
-theorem isPerfect_alternatingGroup_five : Group.IsPerfect ↥(alternatingGroup (Fin 5)) := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  refine isPerfect_of_simple_nonabelian'
-    ⟨⟨swap 0 1 * swap 1 2, Perm.mem_alternatingGroup.2 (by decide)⟩,
-      ⟨swap 0 1 * swap 2 3, Perm.mem_alternatingGroup.2 (by decide)⟩, fun h => ?_⟩
-  have := congrArg Subtype.val h
-  revert this
-  decide
 
 @[expose] def p5 : Fin 12 → Prop := fun x => 6 ≤ x.val ∧ x.val < 11
 

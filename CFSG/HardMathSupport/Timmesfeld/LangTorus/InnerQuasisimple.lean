@@ -38,9 +38,6 @@ theorem frobGL_eq_self_of_mem_CQ (σ : L ≃+* L) (i : KernelComponent (rootChar
     rw [frobGL_pinnedX, hc]
   exact this hx
 
-theorem commutator_le_self' {G : Type*} [Group G] (E : Subgroup G) : ⁅E, E⁆ ≤ E :=
-  Subgroup.commutator_le_self E
-
 theorem map_mem_commutator_of_perfect {C G : Type*} [Group C] [Group G] (hC : Group.IsPerfect C)
     (f : C →* G) (H : Subgroup G) (hf : ∀ c, f c ∈ H) (c : C) : f c ∈ ⁅H, H⁆ := by
   have h : commutator C ≤ (⁅H, H⁆).comap f := by
@@ -127,7 +124,7 @@ theorem _root_.CFSG.HardMathSupport.Timmesfeld.CrossChar.rationalComponent_eq_ra
     obtain ⟨hu0', huZ'⟩ := P.mem_Y.1 hu'
     rw [hP0] at hu0 hu0'
     exact hθY u u' hu0 hu0' huZ huZ'
-  have hΓM : S.Γ ≤ S.D.model := commutator_le_self' _
+  have hΓM : S.Γ ≤ S.D.model := Subgroup.commutator_le_self _
   have hrsA : rationalSpan S.ρ S.Γ (rootCharHom a) i ≤ P.Afix := by
     intro x hx
     obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.1 hx
@@ -242,19 +239,6 @@ theorem rationalComponent_eq_rangeT
       exact Subtype.ext (hιinj (by simpa using h4)))
   exact ⟨f, hf1, hf2, fun hperf => hf3 (Subgroup.isPerfect_iff.2 hperf)⟩
 
-theorem iform_rho_iterate (n : ℕ) (x y : Fin τ.rank → ℤ) :
-    iform ((S.ρ : (Fin τ.rank → ℤ) → _)^[n] x) ((S.ρ : (Fin τ.rank → ℤ) → _)^[n] y) =
-      iform x y := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', iform_rho, ih]
-
-theorem iform_neg_left_aux (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, iform_smul_left]; ring
-
-theorem iform_neg_right_aux (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right]; ring
-
 theorem twistInner_of_twistKind_eq_innerT (hW : RootAutIsWeyl)
     (hT : rootDiagUnit τ a ∈ S.D.torus) (i : KernelComponent (rootCharHom a))
     (h : twistKind S.ρ (rootCharHom a) i = .inner) :
@@ -284,7 +268,7 @@ theorem twistInner_of_twistKind_eq_innerT (hW : RootAutIsWeyl)
       (componentRoots (rootCharHom a) i)] with hσ
     have e0 : iform (σ (-γ) + σ γ) (σ (-γ) + σ γ) = 0 := by
       simp only [iform_add_left, iform_add_right, hσ, iform_rho_iterate S]
-      simp only [iform_neg_left_aux, iform_neg_right_aux]
+      simp only [CrossChar.iform_neg_fst, CrossChar.iform_neg_snd]
       ring
     have hz : σ (-γ) + σ γ = 0 := by
       by_contra hne
@@ -402,7 +386,7 @@ theorem rationalComponent_quasisimple_inner_of_four_leT (hW : RootAutIsWeyl)
   obtain ⟨f, hf1, hker, hf2⟩ :=
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z hnorm hz hsL
   rw [le_antisymm hf1 (hf2 (Subgroup.isPerfect_iff.1 hperfC))]
-  exact isQuasisimple_range_of_ker_le_center hQS f hker
+  exact GH74.Generic.S1.isQuasisimple_range_of_ker hQS f hker
 
 @[expose] def SmallFieldInner : Prop :=
   ∀ (τ : Tag) (K : Type) [Field K] [Finite K] (M : Type) [CommGroup M]
@@ -532,7 +516,7 @@ theorem rationalComponent_quasisimple_inner_of_smallT (hW : RootAutIsWeyl)
     ⁅C, C⁆ (Subgroup.commutator_le_self _ |>.trans le_rfl) hY
   have hperfD : ⁅⁅C, C⁆, ⁅C, C⁆⁆ = ⁅C, C⁆ := Subgroup.isPerfect_iff.1 hDQ.1
   rw [le_antisymm hf1 (hf2 hperfD)]
-  exact isQuasisimple_range_of_ker_le_center hDQ f hker
+  exact GH74.Generic.S1.isQuasisimple_range_of_ker hDQ f hker
 
 theorem rationalComponent_quasisimple_innerT (hW : RootAutIsWeyl) (hsmall : SmallFieldInner)
     (hT : rootDiagUnit τ a ∈ S.D.torus) (hTp : rootDiagUnit τ a ^ p = 1)

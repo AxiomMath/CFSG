@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -160,15 +165,6 @@ theorem adjointHeartRep_quadratic_iff {m : ℕ} {K : Type} [Field K]
       rw [slScalars, Submodule.mem_comap, Submodule.mem_span_singleton]
       exact ⟨c, hc.symm⟩
 
-theorem inv_eq_of_mul_self_eq_one {G : Type*} [Group G] {a : G} (h : a * a = 1) :
-    a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right h
-
-theorem matrix_add_self_eq_zero {K : Type*} [Field K] [CharP K 2] {m : ℕ}
-    (X : Matrix (Fin m) (Fin m) K) : X + X = 0 := by
-  ext i j
-  exact CharTwo.add_self_eq_zero (X i j)
-
 theorem matrix_sub_eq_add {K : Type*} [Field K] [CharP K 2] {m : ℕ}
     (X Y : Matrix (Fin m) (Fin m) K) : X - Y = X + Y := by
   ext i j
@@ -194,13 +190,6 @@ theorem sub_one_mul_self_eq_zero_of_mul_self_eq_one {K : Type*} [Field K] [CharP
     have h : 1 + N * N = 1 + 0 := by simpa using hAA
     exact add_left_cancel h
   simpa [N, A] using hN2
-
-theorem sub_one_mul_sub_one_comm_of_mul_comm {K : Type*} [Field K] {m : ℕ}
-    {A B : Matrix (Fin m) (Fin m) K} (h : A * B = B * A) :
-    (A - 1) * (B - 1) = (B - 1) * (A - 1) := by
-  calc (A - 1) * (B - 1) = A * B - A - B + 1 := by noncomm_ring
-    _ = B * A - A - B + 1 := by rw [h]
-    _ = (B - 1) * (A - 1) := by noncomm_ring
 
 theorem conj_sub_one_eq_of_eq_one_add {K : Type*} [Field K] [CharP K 2] {m : ℕ}
     {A N X : Matrix (Fin m) (Fin m) K} (hA : A = 1 + N) :
@@ -229,13 +218,6 @@ theorem conj_sub_one_comp_eq_of_nilpotent {K : Type*} [Field K] [CharP K 2] {m :
   simp only [mul_add, add_mul, ← mul_assoc, hNM, zero_mul,
     add_zero, zero_add]
   simp only [mul_assoc, hMN, mul_zero, add_zero]
-
-theorem vecMulVec_mulVec_apply {K : Type*} [Field K] {m : ℕ}
-    (w φ v : Fin m → K) :
-    Matrix.vecMulVec w φ *ᵥ v = (φ ⬝ᵥ v) • w := by
-  ext i
-  simp [Matrix.mulVec, dotProduct, Matrix.vecMulVec_apply, Finset.mul_sum,
-    mul_comm, mul_left_comm]
 
 theorem notMem_span_three_of_nilpotent {K : Type*} [Field K] {m : ℕ}
     (N M : Matrix (Fin m) (Fin m) K) (w : Fin m → K)
@@ -398,17 +380,17 @@ theorem quadratic_mulVec_vecMulVec {K : Type*} [Field K] [CharP K 2] {m : ℕ}
   have hXBA : X *ᵥ (B *ᵥ (A *ᵥ w)) = w := by
     have hNMw' : ℓ ⬝ᵥ ((N * M) *ᵥ w) = 1 := by simpa using hNMw
     dsimp [X]
-    rw [vecMulVec_mulVec_apply, hBAw]
+    rw [vecMulVec_mulVec_smul, hBAw]
     simp [dotProduct_add, hw, hNw, hMw, hNMw', add_assoc]
   have hXw : X *ᵥ w = 0 := by
     dsimp [X]
-    rw [vecMulVec_mulVec_apply, hw, zero_smul]
+    rw [vecMulVec_mulVec_smul, hw, zero_smul]
   have hXMw : X *ᵥ (M *ᵥ w) = 0 := by
     dsimp [X]
-    rw [vecMulVec_mulVec_apply, hMw, zero_smul]
+    rw [vecMulVec_mulVec_smul, hMw, zero_smul]
   have hXNw : X *ᵥ (N *ᵥ w) = 0 := by
     dsimp [X]
-    rw [vecMulVec_mulVec_apply, hNw, zero_smul]
+    rw [vecMulVec_mulVec_smul, hNw, zero_smul]
   have hXBw : X *ᵥ (B *ᵥ w) = 0 := by
     rw [hBw, Matrix.mulVec_add, hXw, hXMw, add_zero]
   have hXAw : X *ᵥ (A *ᵥ w) = 0 := by
@@ -495,10 +477,10 @@ theorem sub_one_mul_sub_one_eq_zero_of_adjointHeart {K : Type} [Field K] [CharP 
   have hAeq : A = 1 + N := by dsimp [N]; abel
   have hBeq : B = 1 + M := by dsimp [M]; abel
   have hainv : ((a⁻¹ : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) = A := by
-    have h := inv_eq_of_mul_self_eq_one ha
+    have h := inv_eq_of_sq ha
     simpa [A] using congrArg (fun g : GL (Fin m) K => (g : Matrix (Fin m) (Fin m) K)) h
   have hbinv : ((b⁻¹ : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) = B := by
-    have h := inv_eq_of_mul_self_eq_one hb
+    have h := inv_eq_of_sq hb
     simpa [B] using congrArg (fun g : GL (Fin m) K => (g : Matrix (Fin m) (Fin m) K)) h
   have hZplus : A * (B * X * B) * A + B * X * B + A * X * A + X = cc • 1 := by
     have hsub : A * (B * X * B) * A - B * X * B - A * X * A + X = cc • 1 := by
@@ -585,7 +567,7 @@ theorem dotProduct_eq_of_quadratic_adjointHeart {K : Type} [Field K] [CharP K 2]
   have hZv' : (φ ⬝ᵥ (M *ᵥ v)) • (N *ᵥ w) +
       (φ ⬝ᵥ (N *ᵥ v)) • (M *ᵥ w) = 0 := by
     simpa [X, Matrix.add_mulVec, ← Matrix.mulVec_mulVec, Matrix.mulVec_smul,
-      vecMulVec_mulVec_apply] using hZv
+      vecMulVec_mulVec_smul] using hZv
   exact (eq_of_add_eq_zero_of_charP_two (K := K) (V := Fin m → K)) hZv'
 
 theorem exists_smul_eq_of_quadratic_of_nilpotent {K : Type*} [Field K] [CharP K 2] {m : ℕ}
@@ -696,11 +678,11 @@ theorem exists_smul_eq_of_adjointHeart {K : Type} [Field K] [CharP K 2] {m : ℕ
         (hq a ha a0 ha0A)
     have ha0inv : ((a0⁻¹ : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) =
         (a0 : Matrix (Fin m) (Fin m) K) := by
-      have h := inv_eq_of_mul_self_eq_one ha0sq
+      have h := inv_eq_of_sq ha0sq
       simpa using congrArg (fun g : GL (Fin m) K => (g : Matrix (Fin m) (Fin m) K)) h
     have hbinv : ((a⁻¹ : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) =
         (a : Matrix (Fin m) (Fin m) K) := by
-      have h := inv_eq_of_mul_self_eq_one hasq
+      have h := inv_eq_of_sq hasq
       simpa using congrArg (fun g : GL (Fin m) K => (g : Matrix (Fin m) (Fin m) K)) h
     have hstar := dotProduct_eq_of_quadratic_adjointHeart (m := m) (a0 := a0) (b := a)
       (A := (a0 : Matrix (Fin m) (Fin m) K)) (B := (a : Matrix (Fin m) (Fin m) K))
@@ -745,15 +727,6 @@ theorem card_le_card_of_adjointHeart {K : Type} [Field K] [Finite K] [CharP K 2]
       exact sub_left_injective hsub
     exact Nat.card_le_card_of_injective μ hμinj
 
-
-theorem finrank_span_singleton_le_one {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] (v : V) :
-    finrank K (Submodule.span K ({v} : Set V)) ≤ 1 := by
-  refine finrank_le_one ⟨v, Submodule.subset_span (Set.mem_singleton v)⟩ ?_
-  rintro ⟨w, hw⟩
-  rw [Submodule.mem_span_singleton] at hw
-  obtain ⟨c, hc⟩ := hw
-  exact ⟨c, Subtype.ext hc⟩
 
 theorem finrank_range_le_finrank_range_domRestrict_add_one {K V : Type*} [Field K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V]

@@ -150,7 +150,7 @@ theorem cent_E1 {y : centralizer ({z} : Set G)}
     have hl : (l : G) ∈ liftSub F := mem_liftSub.2 ⟨l, rfl, hx⟩
     have h1 := D.theta_apply_mk y.2 l
     have h2 : (y : G) * l * (y : G)⁻¹ = l := by
-      rw [hc l (mem_sup_left hl)]
+      rw [hc l (Subgroup.mem_sup_left hl)]
       group
     have h3 : (⟨(y : G) * l * (y : G)⁻¹, D.conj_mem_L y.2 l.2⟩ : L) = l := Subtype.ext h2
     rw [show y = ⟨(y : G), y.2⟩ from rfl, h1, h3]
@@ -163,7 +163,7 @@ theorem cent_E1 {y : centralizer ({z} : Set G)}
   have h3 : (y : G)⁻¹ * l₀ ∈ zpowers z := h2
   have h4 : (y : G) = l₀ * ((y : G)⁻¹ * l₀)⁻¹ := by group
   rw [h4]
-  exact Subgroup.mul_mem _ (mem_sup_left hl₀) (mem_sup_right (Subgroup.inv_mem _ h3))
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hl₀) (Subgroup.mem_sup_right (Subgroup.inv_mem _ h3))
 
 include D in
 theorem disjoint_liftSub_zpowers : Disjoint (liftSub F) (zpowers z) :=

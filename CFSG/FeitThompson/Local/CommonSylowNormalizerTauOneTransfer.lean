@@ -23,6 +23,8 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -46,19 +48,13 @@ theorem factorization_natCard_eq_of_sup_eq [Finite G] (hr : r.Prime) {B J K : Su
     (hsup : B ⊔ J = K) (hn : J ≤ normalizer (B : Set G)) (hB : ¬ r ∣ Nat.card ↥B) :
     (Nat.card ↥K).factorization r = (Nat.card ↥J).factorization r := by
   have hJK : J ≤ K := hsup ▸ le_sup_right
-  have hdvd : Nat.card ↥K ∣ Nat.card ↥B * Nat.card ↥J := hsup ▸ natCard_sup_dvd_mul hn
+  have hdvd : Nat.card ↥K ∣ Nat.card ↥B * Nat.card ↥J := hsup ▸ card_sup_dvd_mul hn
   refine le_antisymm ?_ ?_
   · refine (hr.pow_dvd_iff_le_factorization Nat.card_pos.ne').1 ?_
     exact (Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hr).2 hB)).dvd_of_dvd_mul_left
       ((Nat.ordProj_dvd _ _).trans hdvd)
   · exact (hr.pow_dvd_iff_le_factorization Nat.card_pos.ne').1
       ((Nat.ordProj_dvd _ _).trans (Subgroup.card_dvd_of_le hJK))
-
-theorem exists_le_natCard_eq_pow_factorization [Finite G] (hr : r.Prime) (J : Subgroup G) :
-    ∃ R : Subgroup G, R ≤ J ∧ Nat.card ↥R = r ^ (Nat.card ↥J).factorization r := by
-  have := Fact.mk hr
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥J) r (Nat.ordProj_dvd _ _)
-  exact ⟨K.map J.subtype, Subgroup.map_subtype_le K, by rw [Subgroup.card_subtype, hK]⟩
 
 theorem mem_betaPrimes_of_dvd_natCard_betaCore [Finite G] (hr : r.Prime) (M : Subgroup G)
     (hd : r ∣ Nat.card ↥(betaCore M)) : r ∈ betaPrimes ↥M :=
@@ -105,7 +101,7 @@ theorem FBG_common_sylow_normalizer_tau_one_transfer
   have hfacpos : 0 < (Nat.card ↥T).factorization r :=
     hrp.factorization_pos_of_dvd Nat.card_pos.ne' hrT
   have hrM : r ∣ Nat.card ↥M := Nat.dvd_of_factorization_pos (by rw [hfacM, ← hfacT]; omega)
-  obtain ⟨R, hRJ, hRcard⟩ := exists_le_natCard_eq_pow_factorization hrp (M ⊓ T : Subgroup G)
+  obtain ⟨R, hRJ, hRcard⟩ := CFSG.exists_le_natCard_eq_pow_factorization hrp (M ⊓ T : Subgroup G)
   have hrankM : elementaryAbelianPRank r ↥M = 1 := by
     have h1 : elementaryAbelianPRank r ↥R = elementaryAbelianPRank r ↥M :=
       elementaryAbelianPRank_eq_of_natCard_eq_pow hrp (hRJ.trans hJM) (by rw [hRcard, ← hfacM])
@@ -121,7 +117,7 @@ theorem FBG_common_sylow_normalizer_tau_one_transfer
     have hdvd : Nat.card ↥(⁅M, M⁆ : Subgroup G) ∣
         Nat.card ↥(betaCore M) *
           Nat.card ↥(⁅(M ⊓ T : Subgroup G), (M ⊓ T : Subgroup G)⁆ : Subgroup G) :=
-      (Subgroup.card_dvd_of_le hle).trans (natCard_sup_dvd_mul
+      (Subgroup.card_dvd_of_le hle).trans (card_sup_dvd_mul
         (((Subgroup.commutator_le_self _).trans hJM).trans (le_normalizer_betaCore M)))
     rcases (Nat.Prime.dvd_mul hrp).1 (hd.trans hdvd) with h | h
     · exact hrBM h

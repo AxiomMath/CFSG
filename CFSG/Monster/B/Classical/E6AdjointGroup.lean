@@ -192,7 +192,7 @@ private theorem xOp_rootVec_of_ne
       intro h
       have := (hs 1).mp (by rwa [one_smul])
       omega
-    simp [rootVec_eq_zero hnot]
+    simp [LieType.Chevalley.C2E6Std.rootVec_eq_zero_of_not hnot]
   · have hq : stringDown Tag.E6 i α = 0 := by omega
     rw [h1, Finset.sum_range_succ, Finset.sum_range_one, hq]
     simp
@@ -214,7 +214,7 @@ private theorem yOp_rootVec_of_ne
       intro h
       have := (hs (-1)).mp (by rwa [neg_smul, one_smul, ← sub_eq_add_neg])
       omega
-    simp [rootVec_eq_zero hnot]
+    simp [LieType.Chevalley.C2E6Std.rootVec_eq_zero_of_not hnot]
   · have hp : stringUp Tag.E6 i α = 0 := by omega
     rw [h1, Finset.sum_range_succ, Finset.sum_range_one, hp]
     simp
@@ -290,7 +290,7 @@ private theorem certRoot_negSimple : (List.finRange Tag.E6.rank).all (fun i =>
       List.ofFn (-Pi.single i 1 : Fin Tag.E6.rank → ℤ)) = true := by
   decide +kernel
 
-private theorem lt_six (i : Fin Tag.E6.rank) : (i : ℕ) < 6 := by
+public theorem lt_six (i : Fin Tag.E6.rank) : (i : ℕ) < 6 := by
   have h := i.2
   simp only [Tag.rank] at h
   exact h
@@ -522,7 +522,7 @@ private theorem P_rootVec (γ : Fin Tag.E6.rank → ℤ) :
   · have hγ' : ¬IsRoot Tag.E6 (permLattice ρE6 γ) := fun h => hγ (by
       have := h.permLattice (cartan_perm_symm cartan_rho)
       rwa [permLattice_symm] at this)
-    rw [rootVec_eq_zero hγ, rootVec_eq_zero hγ', map_zero]
+    rw [LieType.Chevalley.C2E6Std.rootVec_eq_zero_of_not hγ, LieType.Chevalley.C2E6Std.rootVec_eq_zero_of_not hγ', map_zero]
 
 private theorem permLattice_inj {v w : Fin Tag.E6.rank → ℤ}
     (h : permLattice ρE6 v = permLattice ρE6 w) : v = w := by
@@ -622,7 +622,7 @@ private theorem mapRange_rootVec (f : R →+* R) (γ : Fin Tag.E6.rank → ℤ) 
     Finsupp.mapRange f (map_zero f) (rootVec Tag.E6 R γ) = rootVec Tag.E6 R γ := by
   by_cases hγ : IsRoot Tag.E6 γ
   · rw [rootVec_eq_single hγ, Finsupp.mapRange_single, map_one]
-  · rw [rootVec_eq_zero hγ, Finsupp.mapRange_zero]
+  · rw [LieType.Chevalley.C2E6Std.rootVec_eq_zero_of_not hγ, Finsupp.mapRange_zero]
 
 private theorem mapRange_hVec (f : R →+* R) (i : Fin Tag.E6.rank) :
     Finsupp.mapRange f (map_zero f) (hVec Tag.E6 R i) = hVec Tag.E6 R i := by

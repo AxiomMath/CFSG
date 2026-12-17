@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import Mathlib.GroupTheory.Perm.Closure
 
 public section
 
@@ -158,7 +159,7 @@ private lemma gs03Alt8WitThree_le :
   have hcycle : (gs03Alt8AThree 0 * gs03Alt8AThree 1 * gs03Alt8AThree 2).IsCycle := by
     rw [gs03Alt8Sigma_eq]
     exact List.isCycle_formPerm (by decide) (by decide)
-  have hsupp : (gs03Alt8AThree 0 * gs03Alt8AThree 1 * gs03Alt8AThree 2).support = Finset.univ := by
+  have hsupp : (gs03Alt8AThree 0 * gs03Alt8AThree 1 * gs03Alt8AThree 2).supportFinset = Finset.univ := by
     rw [gs03Alt8Sigma_eq]
     decide
   have htop : Subgroup.closure ({gs03Alt8AThree 0 * gs03Alt8AThree 1 * gs03Alt8AThree 2,

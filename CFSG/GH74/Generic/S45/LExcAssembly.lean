@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenAssembly
 public import CFSG.GH74.Generic.S45.LExcGFE
 public import CFSG.GH74.Generic.S45.LExcE6
 public import CFSG.GH74.Generic.S45.LExcTri
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 

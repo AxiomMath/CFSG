@@ -189,7 +189,7 @@ theorem ree_zero_overgroup (ha : 1 ≤ a) (Y : Subgroup ↥(ReeTag.G2.reeGamma K
   have : Group.IsSolvable ↥(stdB a K) := isSolvable_stdB
   have hYB : ¬ Y ≤ stdB a K := fun hle => hY (Group.isSolvable_of_isSolvable_injective
     (f := Subgroup.inclusion hle) (Subgroup.inclusion_injective hle))
-  obtain ⟨g, hgY, hgB⟩ := IsConcreteLE.not_le_iff_exists.1 hYB
+  obtain ⟨g, hgY, hgB⟩ := not_le_iff_exists_mem_notMem.1 hYB
   obtain ⟨u, hu, hb⟩ := exists_u_mul_nElt hw₀ hgB
   set b := (u * n)⁻¹ * g with hb'
   have hgb : g = u * n * b := by rw [hb']; group

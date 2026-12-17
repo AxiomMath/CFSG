@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8Main4c
 public import CFSG.Quasithin.Vol2.Ch10SecCL3A4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -51,7 +54,7 @@ theorem mem_T1_of_conj_mem (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     have h1 : s * v * s⁻¹ ∈ fsuUL T L I := by
       have hv' := hv
       rw [hV2s] at hv'
-      exact SecA.mem_conjugate_iff.mp hv'
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hv'
     have h2 := (inf_V2_le_fsuCVM hyp h1011 ht htn ⟨h1, hsv⟩).2
     have hN := SecA.le_normalizer_centralizer (V := fsuL0 T L) (SecA.le_fsuM T L)
     have h3 := (Subgroup.mem_normalizer_iff.mp (hN (T.inv_mem hs)) _).mp h2
@@ -87,7 +90,7 @@ theorem exists_decomp_stabilizer (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat
   have hlm' : l' * m' = y := hlm
   have hL0V2 : fsuL0 T L ≤ Subgroup.normalizer
       ((⁅fsuVM T L I, CFSG.conjugate L t⁆ : Subgroup G) : Set G) :=
-    SecA.le_normalizer_commutator hL0N
+    A5.le_normalizer_commutator hL0N
       (SecA.fsuL0_le_normalizer_conjugate hyp.fsu.maximal.1 (SecA.le_fsuM T L ht))
   have hsv : s * v * s⁻¹ ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
     have e : s * v * s⁻¹ = y⁻¹ * (g * v * g⁻¹) * y := by rw [← hys']; group
@@ -172,26 +175,26 @@ theorem nonempty_stabilizer_equiv (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
     MulAction.stabilizer (MulAut ↥(fsuVM T L I)) v with hX
   have hAX : Aa ≤ X := by
     intro a ha
-    obtain ⟨⟨l, hlN⟩, hl, rfl⟩ := SecB.mem_autOn_iff.mp ha
-    refine ⟨SecB.mem_autOn_iff.mpr ⟨⟨l, hlN⟩, Subgroup.mem_sup_left (SecA.le_fsuL0 T L hl), rfl⟩,
+    obtain ⟨⟨l, hlN⟩, hl, rfl⟩ := SecA.mem_autOn_iff'.mp ha
+    refine ⟨SecA.mem_autOn_iff'.mpr ⟨⟨l, hlN⟩, Subgroup.mem_sup_left (SecA.le_fsuL0 T L hl), rfl⟩,
       (hstab l hlN).mpr ?_⟩
     rw [Subgroup.mem_centralizer_iff.mp (hV2 hvW) l hl, mul_inv_cancel_right]
   have hBX : Bb ≤ X := by
     rintro b ⟨hb, hbs⟩
-    obtain ⟨⟨m, hmN⟩, hm, rfl⟩ := SecB.mem_autOn_iff.mp hb
-    exact ⟨SecB.mem_autOn_iff.mpr ⟨⟨m, hmN⟩,
+    obtain ⟨⟨m, hmN⟩, hm, rfl⟩ := SecA.mem_autOn_iff'.mp hb
+    exact ⟨SecA.mem_autOn_iff'.mpr ⟨⟨m, hmN⟩,
       Subgroup.mem_sup_left (SecA.conjugate_le_fsuL0 ht hm), rfl⟩, hbs⟩
   have hcomm : ∀ a ∈ Aa, ∀ b ∈ Bb, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨⟨l, hlN⟩, hl, rfl⟩ := SecB.mem_autOn_iff.mp ha
-    obtain ⟨⟨m, hmN⟩, hm, rfl⟩ := SecB.mem_autOn_iff.mp hb.1
+    obtain ⟨⟨l, hlN⟩, hl, rfl⟩ := SecA.mem_autOn_iff'.mp ha
+    obtain ⟨⟨m, hmN⟩, hm, rfl⟩ := SecA.mem_autOn_iff'.mp hb.1
     rw [← map_mul, ← map_mul]
     ext w
     exact conj_comm_conjugate h37 hyp h1011 ht htn hl hm w.2
   have hdisj : ∀ a ∈ Aa, a ∈ Bb → a = 1 := by
     intro a ha hb
-    obtain ⟨⟨l, hlN⟩, hl, rfl⟩ := SecB.mem_autOn_iff.mp ha
-    obtain ⟨⟨m, hmN⟩, hm, hml⟩ := SecB.mem_autOn_iff.mp hb.1
+    obtain ⟨⟨l, hlN⟩, hl, rfl⟩ := SecA.mem_autOn_iff'.mp ha
+    obtain ⟨⟨m, hmN⟩, hm, hml⟩ := SecA.mem_autOn_iff'.mp hb.1
     ext w
     change l * w * l⁻¹ = w
     have hw : (w : G) ∈ fsuUL T L I ⊔ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
@@ -208,13 +211,13 @@ theorem nonempty_stabilizer_equiv (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
       group
   have hgen : ∀ x ∈ X, ∃ a ∈ Aa, ∃ b ∈ Bb, a * b = x := by
     rintro x ⟨hx, hxs⟩
-    obtain ⟨⟨g, hgN⟩, hg, rfl⟩ := SecB.mem_autOn_iff.mp hx
+    obtain ⟨⟨g, hgN⟩, hg, rfl⟩ := SecA.mem_autOn_iff'.mp hx
     have hgv := (hstab g hgN).mp hxs
     obtain ⟨l, hl, m, hm, hlm, hmv⟩ :=
       exists_decomp_stabilizer h37 h38 hyp h1011 h3 D hF1.2.2.2.1 ht htn hvW hvC hg hgv
-    refine ⟨conjAct (fsuVM T L I) ⟨l, hLN hl⟩, SecB.mem_autOn_iff.mpr ⟨⟨l, hLN hl⟩, hl, rfl⟩,
+    refine ⟨conjAct (fsuVM T L I) ⟨l, hLN hl⟩, SecA.mem_autOn_iff'.mpr ⟨⟨l, hLN hl⟩, hl, rfl⟩,
       conjAct (fsuVM T L I) ⟨m, hLtN hm⟩,
-      ⟨SecB.mem_autOn_iff.mpr ⟨⟨m, hLtN hm⟩, hm, rfl⟩, (hstab m (hLtN hm)).mpr hmv⟩, ?_⟩
+      ⟨SecA.mem_autOn_iff'.mpr ⟨⟨m, hLtN hm⟩, hm, rfl⟩, (hstab m (hLtN hm)).mpr hmv⟩, ?_⟩
     rw [← map_mul]
     ext w
     exact (hlm w w.2).symm
@@ -270,7 +273,7 @@ theorem nonempty_stabilizer_equiv (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
   have hLtW : CFSG.conjugate L t ≤
       Subgroup.normalizer ((⁅fsuVM T L I, CFSG.conjugate L t⁆ : Subgroup G) : Set G) :=
     fun m hm =>
-    SecA.le_normalizer_commutator hLtN Subgroup.le_normalizer hm
+    A5.le_normalizer_commutator hLtN Subgroup.le_normalizer hm
   obtain ⟨ψ₂, hψ₂⟩ := exists_autOnEquiv hLtN hLtW hCLt
   let e₂ : ↥(autOn (CFSG.conjugate L t) (⁅fsuVM T L I, CFSG.conjugate L t⁆)) ≃* L3.Γ :=
     (MulEquiv.ofBijective D₂.π ⟨D₂.π_injective, D₂.π_surj⟩).symm
@@ -281,7 +284,7 @@ theorem nonempty_stabilizer_equiv (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
   have hρ : ∀ (m : G) (hm : m ∈ CFSG.conjugate L t) (hmv : m * (v : G) * m⁻¹ = v) (γ : L3.Γ),
       (D₂.π γ : MulAut ↥(⁅fsuVM T L I, CFSG.conjugate L t⁆)) =
         conjAct (⁅fsuVM T L I, CFSG.conjugate L t⁆) ⟨m, hLtW hm⟩ →
-      ρ ⟨conjAct (fsuVM T L I) ⟨m, hLtN hm⟩, SecB.mem_autOn_iff.mpr ⟨⟨m, hLtN hm⟩, hm, rfl⟩,
+      ρ ⟨conjAct (fsuVM T L I) ⟨m, hLtN hm⟩, SecA.mem_autOn_iff'.mpr ⟨⟨m, hLtN hm⟩, hm, rfl⟩,
         (hstab m (hLtN hm)).mpr hmv⟩ = γ := by
     intro m hm hmv γ hγ
     change e₂ (ψ₂ ⟨conjAct (fsuVM T L I) ⟨m, hLtN hm⟩, _⟩) = γ
@@ -291,10 +294,10 @@ theorem nonempty_stabilizer_equiv (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
     ext γ
     constructor
     · rintro ⟨⟨b, hb, hbs⟩, rfl⟩
-      obtain ⟨⟨m, hmN⟩, hm, rfl⟩ := SecB.mem_autOn_iff.mp hb
+      obtain ⟨⟨m, hmN⟩, hm, rfl⟩ := SecA.mem_autOn_iff'.mp hb
       have hmv := (hstab m hmN).mp hbs
       obtain ⟨γ, hγ⟩ := D₂.π_surj ⟨conjAct (⁅fsuVM T L I, CFSG.conjugate L t⁆) ⟨m, hLtW hm⟩,
-        SecB.mem_autOn_iff.mpr ⟨⟨m, hLtW hm⟩, hm, rfl⟩⟩
+        SecA.mem_autOn_iff'.mpr ⟨⟨m, hLtW hm⟩, hm, rfl⟩⟩
       have h1 : ρ ⟨conjAct (fsuVM T L I) ⟨m, hmN⟩, hb, hbs⟩ = γ :=
         hρ m hm hmv γ (congrArg Subtype.val hγ)
       rw [h1, mem_Ka, ← fixes_iff_ka D₂ hsq2 hfix2 hFF2 hZc2 hcv γ]
@@ -302,7 +305,7 @@ theorem nonempty_stabilizer_equiv (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
         MulAut ↥(⁅fsuVM T L I, CFSG.conjugate L t⁆)) = _ from congrArg Subtype.val hγ]
       exact Subtype.ext hmv
     · intro hγ
-      obtain ⟨⟨m, hmN⟩, hm, hmγ⟩ := SecB.mem_autOn_iff.mp (D₂.π γ).2
+      obtain ⟨⟨m, hmN⟩, hm, hmγ⟩ := SecA.mem_autOn_iff'.mp (D₂.π γ).2
       have hfixγ := (fixes_iff_ka D₂ hsq2 hfix2 hFF2 hZc2 hcv γ).mpr hγ
       rw [← hmγ] at hfixγ
       have hmv : m * (v : G) * m⁻¹ = v := congrArg Subtype.val hfixγ

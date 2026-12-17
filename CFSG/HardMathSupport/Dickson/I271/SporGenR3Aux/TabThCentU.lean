@@ -6,12 +6,10 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabThCensus
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SimpleLeaf
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThSeven
 public import Certificates.Certificate17306
-public import Certificates.Certificate17307
 public import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -25,12 +23,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -98,9 +94,7 @@ public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -158,24 +152,32 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
-public import CFSG.Walter.Bender1970.S1
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Section5.Lemma57
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import Certificates.Kernel.ThCentU.Glue
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+public import CFSG.Walter.Bender1970.S1.QdNotInvolved
+public import CFSG.Walter.Bender1970.S1.ZJ
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -203,7 +205,7 @@ theorem th_caseU_spec :
       Subgroup.centralizer (R : Set (GL (Fin 248) (ZMod 2))) ⊓
         (Subgroup.centralizer ({((thU : ↥J) : GL (Fin 248) (ZMod 2))} :
           Set (GL (Fin 248) (ZMod 2))) ⊓ J) ≤ R := by
-  have h := Certificates.certificate17307
+  have h := CertificateChecks.KernelThCentU.th_centU17307
   have e : slpJ a b progU 22 = thU := rfl
   rw [e] at h
   obtain ⟨-, -, R, hRC, hn, hRc, hcent⟩ := h

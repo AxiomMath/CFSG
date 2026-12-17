@@ -18,7 +18,7 @@ theorem normalizer_le_rankThreeGamma_of_ne_bot {G : Type} [Group G] [Finite G]
     {P Q : Subgroup G} (hP : IsPGroup 3 P) (hQP : Q ≤ P) (hne : Q ≠ ⊥) :
     Subgroup.normalizer (Q : Set G) ≤ rankThreeGamma 1 3 P := by
   unfold rankThreeGamma
-  exact normalizer_le_glbCore hQP
+  exact GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hQP
     (CFSG.AGLEmbedding.one_le_pRank_of_isPGroup_of_ne_bot Nat.prime_three (hP.to_le hQP) hne)
 
 @[expose] def comCubeSet {G : Type} [Group G] (S : Subgroup G) : Set G :=

@@ -44,7 +44,7 @@ theorem exists_conj_mem_sylow_big_cent {Γ : Type*} [Group Γ] [Finite Γ] {P : 
     exact (Commute.zpow_left hxψ m).eq
   have hD2 : IsPGroup 2 (C ⊔ zpowers ψ : Subgroup Γ) := hC2.to_sup_of_normal_right' hψ2 hCN
   obtain ⟨P', hP'⟩ := IsPGroup.exists_le_sylow hD2
-  have hψP' : ψ ∈ (P' : Subgroup Γ) := hP' (mem_sup_right (mem_zpowers ψ))
+  have hψP' : ψ ∈ (P' : Subgroup Γ) := hP' (Subgroup.mem_sup_right (mem_zpowers ψ))
   have hCP' : C ≤ (P' : Subgroup Γ) := le_sup_left.trans hP'
   let Pz : Sylow 2 Γ :=
     { toSubgroup := P

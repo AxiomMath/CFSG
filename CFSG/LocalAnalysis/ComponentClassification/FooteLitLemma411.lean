@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma49
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

@@ -32,6 +32,7 @@ import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 import CFSG.RankThree.PartTwo.Sec4.T444.Step451
 import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_quaternion_autIn {X B : Subgroup G}
   have hBb' : Nat.card (Bb.map e'.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective (f := e'.toMonoidHom) e'.injective, hBb9]
   obtain ⟨q⟩ := KFacts.L34.nonempty_automizer_of_card_eq_nine
-    KFacts.L34.card_galoisField_two_two hBb'
+    card_galoisField_two_two hBb'
   let qB : Sec4.autIn ⊤ Bb ≃* QuaternionGroup 2 :=
     (KFacts.L34.automizerEquivAutIn Bb).symm.trans
       ((CFSG.RankThree.Asc83Table.automizerCongr e' Bb).trans q)
@@ -96,13 +97,13 @@ theorem exists_quaternion_autIn {X B : Subgroup G}
     rw [MulEquiv.coe_toMonoidHom, MulAut.congr_apply, MulEquiv.symm_symm, MulEquiv.trans_apply,
       MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe, Sec20.quotientRestrictEquiv_apply,
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, Sec20.quotientRestrictEquiv_apply,
       Sec20.quotientRestrictEquiv_apply]
     have hval : (⟨(B.normalizerMonoidHom ⟨(b : G) * m, hnN⟩ w : G),
         hBX (B.normalizerMonoidHom ⟨(b : G) * m, hnN⟩ w).2⟩ : ↥X) =
         b * m * ⟨w, hBX w.2⟩ * (b * m)⁻¹ := by
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [hval, map_mul, map_mul, map_mul, map_mul, map_mul, map_inv, map_mul, ho1, mul_one]
   set ι := (Sec4.autIn ⊤ Bb).equivMapOfInjective (MulAut.congr β.symm).toMonoidHom
@@ -174,7 +175,7 @@ theorem not_mem_of_sec18H (h184 : Item184_1) (hH : Sec18H G A M H c) :
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective z
     have h1 : (((⟨c, hcL⟩ : ↥L) * x * (⟨c, hcL⟩ : ↥L)⁻¹ * x⁻¹ : ↥L) :
         ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
-      rw [QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+      rw [QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
       exact hcc x x.2
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
       QuotientGroup.mk_inv, ← commutatorElement_def, commutatorElement_eq_one_iff_mul_comm] at h1
@@ -183,7 +184,7 @@ theorem not_mem_of_sec18H (h184 : Item184_1) (hH : Sec18H G A M H c) :
     have hmap := Subgroup.map_center_eq e
     rw [Sec4.center_projSL_eq_bot] at hmap
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp hmap
-  rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at hcen
+  rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at hcen
   obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L ⟨c, hcen⟩
   have hck : c ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have h3 : 3 ∣ 2 ^ k := by
@@ -322,7 +323,7 @@ theorem normalizer_zpowers_le_normalizer_lc (h1842 : Item184_2) (hH : Sec18H G A
 
 theorem starNormalized_of_sec18H (h1842 : Item184_2) (hH : Sec18H G A M H c) :
     StarNormalized A (lc H c ⊓ Subgroup.normalizer (A : Set G)) c :=
-  starNormalized_of_le (Late.le_normalizer_inf
+  starNormalized_of_le (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
     (inf_le_right.trans (normalizer_zpowers_le_normalizer_lc h1842 hH))
     (inf_le_left.trans Subgroup.le_normalizer))
 
@@ -410,7 +411,7 @@ theorem planeQ8_of_sec18H (h1812 : Item181_2) (h184 : Item184_1) (hH : Sec18H G 
   have hB9 := card_inf_of_sec18H h1812 h184 hH
   have hAeq := eq_zpowers_sup_of_sec18H h1812 h184 hH
   have hBLc := inf_lc_eq h1812 h184 hH
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Late.isElemAbelian_of_le hA.1 inf_le_left
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Sec5.isElemAbelian_of_le hA.1 inf_le_left
   have hB3 : IsPGroup 3 B := hA.isPGroup.to_le inf_le_left
   have hLcC : lc H c ≤ C :=
     (Subgroup.map_subtype_le _).trans (sup_le inf_le_right (CFSG.LieType.BorelTits.pCoreOf_le 2 C))
@@ -418,7 +419,7 @@ theorem planeQ8_of_sec18H (h1812 : Item181_2) (h184 : Item184_1) (hH : Sec18H G 
     Subgroup.mem_centralizer_singleton_iff.mp (hLcC hk.1)
   have hKA : K ≤ Subgroup.normalizer (A : Set G) := inf_le_right
   have hKB : K ≤ Subgroup.normalizer (B : Set G) := by
-    have h := Late.le_normalizer_inf (A := K) (X := A) (Y := lc H c) hKA
+    have h := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (S := K) (H := A) (K := lc H c) hKA
       (inf_le_left.trans Subgroup.le_normalizer)
     rwa [hBLc] at h
   obtain ⟨e₀⟩ := nonempty_quotient_perfectResidual_inf_centralizer h184 hH

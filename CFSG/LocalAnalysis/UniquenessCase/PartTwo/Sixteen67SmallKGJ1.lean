@@ -6,6 +6,10 @@ public import CFSG.Walter.J1Props.Aut
 public import CFSG.Walter.J1Props.Extra
 public import CFSG.Walter.Models
 public import CFSG.Adapters.Certificate43Check
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,7 +25,7 @@ theorem s1667_kg_j1_equiv {J : Type} [Group J]
 
 theorem s1667_kg_j1_not_four_dvd_card_centralizer {y : walterJ1} (hy : orderOf y = 3) :
     ¬ 4 ∣ Nat.card (centralizer ({y} : Set walterJ1)) := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro h4
   have hP : Nat.card (zpowers y) = 3 := by rw [Nat.card_zpowers, hy]
@@ -33,11 +37,11 @@ theorem s1667_kg_j1_not_four_dvd_card_centralizer {y : walterJ1} (hy : orderOf y
   rw [hS] at h2
   obtain ⟨-, hdvd, -⟩ := isCyclic_normQuot (p := 3) (zpowers y) hP
   have hNC := card_normalizer_eq_mul (zpowers y)
-  rw [centralizer_zpowers_eq] at hNC
+  rw [centralizer_zpowers_om] at hNC
   obtain ⟨s, -, hs⟩ := J2_inverted (p := 3) (by norm_num) S
   have hsy : s * y * s⁻¹ = y⁻¹ := hs y (by rw [hS]; exact mem_zpowers y)
   have hsN : s ∈ normalizer ((zpowers y : Subgroup walterJ1) : Set walterJ1) :=
-    s1667_kg_mem_normalizer_zpowers_of_inv hsy
+    stepA_mem_normalizer hsy
   have hq1 : Nat.card (normQuot (zpowers y)) ≠ 1 := by
     intro h1
     have hidx : ((centralizer ((zpowers y : Subgroup walterJ1) : Set walterJ1)).subgroupOf
@@ -51,7 +55,7 @@ theorem s1667_kg_j1_not_four_dvd_card_centralizer {y : walterJ1} (hy : orderOf y
       rw [htop]
       trivial
     rw [Subgroup.mem_subgroupOf] at hsmem
-    have hsc : s * y = y * s := mem_centralizer_zpowers_iff.mp hsmem
+    have hsc : s * y = y * s := CFSG.Walter.J1Props.mem_centralizer_zpowers_iff.mp hsmem
     have hyy : y⁻¹ = y := by rw [← hsy, hsc]; group
     have hy3 : y ^ 3 = 1 := by
       have := pow_orderOf_eq_one y
@@ -81,7 +85,7 @@ theorem s1667_kg_j1_not_four_dvd_card_centralizer {y : walterJ1} (hy : orderOf y
 theorem s1667_kg_j1_aut_mem_range {J : Type} [Group J]
     (hj1 : CFSG.Blueprint.NativeSporadic.IsSporadic J .J1) (α : MulAut J) :
     α ∈ (MulAut.conj : J →* MulAut J).range := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   obtain ⟨e⟩ := s1667_kg_j1_equiv hj1
   obtain ⟨g, hg⟩ := J3_aut (MulAut.congr e α)
   refine ⟨e.symm g, ?_⟩
@@ -96,7 +100,7 @@ theorem s1667_kg_j1_aut_mem_range {J : Type} [Group J]
 theorem s1667_kg_j1_exists_inverting {J : Type} [Group J]
     (hj1 : CFSG.Blueprint.NativeSporadic.IsSporadic J .J1) {x : J} (hx : orderOf x = 3) :
     ∃ s : J, s ^ 2 = 1 ∧ s * x * s⁻¹ = x⁻¹ := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨e⟩ := s1667_kg_j1_equiv hj1
   have hy : orderOf (e x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx
@@ -169,7 +173,7 @@ theorem k67CaseIIIAt_j1 {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q) (_hJ : 
   have hsx : (s' : Q) * x * (s' : Q)⁻¹ = x⁻¹ := congrArg Subtype.val hs'x
   have hs2 : (s' : Q) ^ 2 = 1 := by simpa using congrArg Subtype.val hs'2
   have hsmem : (s' : Q) ∈ normalizer ((zpowers x : Subgroup Q) : Set Q) :=
-    s1667_kg_mem_normalizer_zpowers_of_inv hsx
+    stepA_mem_normalizer hsx
   have hxmem : x ∈ normalizer ((zpowers x : Subgroup Q) : Set Q) :=
     Subgroup.le_normalizer (Subgroup.mem_zpowers x)
   exact s1667_kg_false_of_inverting_involution

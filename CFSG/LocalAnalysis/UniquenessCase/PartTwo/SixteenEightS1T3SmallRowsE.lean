@@ -33,7 +33,7 @@ theorem S16gRowCtx.false_of_seven_mem_sig_sl (h : S16gRowCtx D V₀ V L hV)
   have : IsSimpleGroup ↥(lBar V₀ V hV L) := hsimple
   have hKnc : ¬ IsMulCommutative ↥(lBar V₀ V hV L) := by
     intro hc
-    exact CFSG.LocalAnalysis.GLTheoremA.SFM12.not_all_commute_of_quasisimple h.quasi
+    exact GLTheoremA.S11.y10xD_not_comm h.quasi
       (fun a b => hc.is_comm.comm a b)
   have hz : Odd (Nat.card (Subgroup.center ↥(lBar V₀ V hV L))) := by
     rw [TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hKnc, Subgroup.card_bot]

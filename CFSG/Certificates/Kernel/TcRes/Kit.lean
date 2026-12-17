@@ -43,6 +43,9 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -50,17 +53,7 @@ namespace CFSG.KC.TcRes.Lane
 
 open CFSG.TcRes.TK
 
-theorem nadd (a b : ℕ) : Nat.add a b = a + b := rfl
-theorem nmul (a b : ℕ) : Nat.mul a b = a * b := rfl
-theorem nsub (a b : ℕ) : Nat.sub a b = a - b := rfl
-theorem nmod (a b : ℕ) : Nat.mod a b = a % b := rfl
-theorem ndiv (a b : ℕ) : Nat.div a b = a / b := rfl
 theorem npow (a b : ℕ) : Nat.pow a b = a ^ b := rfl
-theorem nland (a b : ℕ) : Nat.land a b = a &&& b := rfl
-theorem nlor (a b : ℕ) : Nat.lor a b = a ||| b := rfl
-theorem nshr (a b : ℕ) : Nat.shiftRight a b = a >>> b := rfl
-theorem nshl (a b : ℕ) : Nat.shiftLeft a b = a <<< b := rfl
-theorem nxor (a b : ℕ) : Nat.xor a b = a ^^^ b := rfl
 
 theorem andB_eq_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
   cases a <;> cases b <;> simp [andB]
@@ -114,14 +107,6 @@ theorem sumLt_eq (c : ℕ) (f : ℕ → ℕ) : sumLt c f = ∑ i ∈ Finset.rang
     change strictN (sumLt c f) (fun a => a + f c) = _
     rw [strictN_eq]
 
-theorem beq_eq_true {a b : ℕ} : Nat.beq a b = true ↔ a = b := Nat.beq_eq_true_eq a b ▸ Iff.rfl
-
-theorem beq_eq_false {a b : ℕ} : Nat.beq a b = false ↔ a ≠ b := by
-  rw [← Bool.not_eq_true, beq_eq_true]
-
-theorem blt_eq_true {a b : ℕ} : Nat.blt a b = true ↔ a < b := by
-  simp [Nat.blt_eq]
-
 theorem bit_iff {m i : ℕ} : bit m i = true ↔ m.testBit i = true := by
   change Nat.blt 0 (m &&& (1 <<< i)) = true ↔ _
   rw [blt_eq_true, Nat.shiftLeft_eq, one_mul, Nat.pos_iff_ne_zero]
@@ -141,13 +126,6 @@ theorem bit_iff {m i : ℕ} : bit m i = true ↔ m.testBit i = true := by
     simp only [Nat.testBit_and, Nat.testBit_two_pow_self, h, Bool.and_true,
       Nat.zero_testBit] at this
     exact absurd this (by decide)
-
-theorem ble_eq_true {a b : ℕ} : Nat.ble a b = true ↔ a ≤ b := by
-  simp [Nat.ble_eq]
-
-theorem boolRec_nat (x y : ℕ) (b : Bool) :
-    Bool.rec (motive := fun _ => ℕ) x y b = if b = true then y else x := by
-  cases b <;> rfl
 
 theorem b2n_eq (b : Bool) : b2n b = if b = true then 1 else 0 := by
   cases b <;> rfl
@@ -741,7 +719,7 @@ theorem fld_zl (hw : 5 ≤ w) {x k : ℕ} (hx : x < 2 ^ (w * K)) (hxl : ∀ k < 
   have hL : fld (lowW w K) w k = 1 := by
     have := fld_mul_low (K := K) hw1 (Nat.one_lt_two_pow (by omega : w ≠ 0)) hk
     rwa [one_mul] at this
-  simp only [zl, strictN_eq, nadd, nmul, nland, nshr, nsub, nlor, nxor,
+  simp only [zl, strictN_eq, CFSG.r_add, CFSG.r_mul, CFSG.raw_land, Nat.shiftRight_eq, CFSG.r_sub, CFSG.raw_lor, CFSG.raw_xor,
     show ∀ c, lowW w K * c = c * lowW w K from fun c => mul_comm _ _]
   rw [← hx1, ← hz0]
   have e1 := hE 1 (by norm_num) k hk
@@ -761,7 +739,7 @@ theorem fld_zl_any (hw : 5 ≤ w) {x k : ℕ} (hxl : ∀ k < K, fld x w k ≤ 28
       calc 32 = 2 ^ 5 := by norm_num
         _ ≤ 2 ^ w := Nat.pow_le_pow_right (by norm_num) hw))
   have e : zl (lowW w K) x = zl (lowW w K) (x % 2 ^ (w * K)) := by
-    simp only [zl, strictN_eq, nmul, nland]
+    simp only [zl, strictN_eq, CFSG.r_mul, CFSG.raw_land]
     rw [land_mod (x := x) (hc 3 (by norm_num)), land_mod (x := x) (hc 28 (by norm_num))]
   rw [e, fld_zl hw (Nat.mod_lt _ (Nat.two_pow_pos _)) (fun k hk => by rw [fld_mod hk]; exact hxl k hk)
     hk, fld_mod hk]

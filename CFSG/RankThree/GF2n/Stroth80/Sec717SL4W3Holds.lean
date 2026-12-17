@@ -30,9 +30,9 @@ theorem sl4HomW3_holds : SL4HomW3Statement := by
     refine ⟨c, fun s₁ s₂ => ?_⟩
     have h := congrFun (LinearMap.congr_fun hc (Pi.single s₂ 1)) s₁
     rw [map_twoPtSL_smul_single, map_smul, LinearMap.smul_apply, Pi.smul_apply,
-      smul_eq_mul, RingEquiv.coe_toRingHom] at h
+      smul_eq_mul, RingHom.coe_coe] at h
     rw [h, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, twoPtSL_inv, rho_twoPtSL_single, map_smul,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, twoPtSL_inv, rho_twoPtSL_single, map_smul,
       map_smul, LinearMap.smul_apply, LinearMap.id_apply, Pi.add_apply, Pi.smul_apply,
       Pi.smul_apply, smul_eq_mul, smul_eq_mul, rho_apply, coe_twoPtSL, cong_diagonal_apply,
       twoPtEntry_inv, twoPtEntry_inv, ← mul_inv, twoPtEntry_mul_twoPtEntry,

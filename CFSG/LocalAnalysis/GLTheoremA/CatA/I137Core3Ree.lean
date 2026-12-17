@@ -62,12 +62,6 @@ theorem u3_not_dvd {e N : ℕ} (hN : N ∈ reeParabolicOrders) (he : 3 ≤ e) (h
   rcases he' with rfl | rfl | rfl | rfl | rfl
   exacts [k3 hd, k5 hd, k7 hd, k9 hd, k11 hd]
 
-theorem nonempty_dcqEquiv {M : Type} [Group M] (H C : Subgroup M) (hHC : ⁅H, H⁆ = C)
-    (hZ : Subgroup.center ↥C = ⊥) :
-    Nonempty (CFSG.Blueprint.DerivedCentralQuotient H ≃* ↥C) := by
-  subst hHC
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot⟩
-
 section Certified
 
 
@@ -92,7 +86,7 @@ theorem exists_equiv_reeGamma {S : Type} [Group S] (hv : (LieTypeIndex.reeF4 1).
     CFSG.StandardType.ChevTwo.reeTitsModel_of_reeF4 1 hv e
   obtain rfl : a = 1 := by omega
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq hK
+  have hc : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
   have : CharP K ReeTag.F4.prime := hc
   have hK' : Nat.card K = ReeTag.F4.prime ^ (2 * 1 + 1) := hK
   have hperf : ⁅ReeTag.F4.reeGamma K 1, ReeTag.F4.reeGamma K 1⁆ = ReeTag.F4.reeGamma K 1 := by
@@ -118,7 +112,7 @@ theorem core3Group_reeGamma {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.p
   intro T A hT2 hT0 hA Q₀ _ ⟨f, hf⟩ hQ
   obtain ⟨P, hNP, hPcard⟩ := exists_parabolic_card hK hT2 hT0
   have : Finite Q₀ := Finite.of_surjective f hf
-  exact reeFilter hQ hPcard ((card_dvd_of_surjective f hf).trans
+  exact reeFilter hQ hPcard ((GH72.G4c.card_dvd_of_surjective f hf).trans
     (Subgroup.card_dvd_of_le (hA.trans hNP)))
 
 end Certified

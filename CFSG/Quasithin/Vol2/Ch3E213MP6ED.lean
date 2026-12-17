@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch3E213MP6EC
 public import CFSG.Quasithin.Vol2.Ch3E213MP5H
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Vol2.Ch3E213MP5F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,34 +14,13 @@ namespace CFSG.Quasithin.Ch3E213M.P6E
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.Borel252.A6
 
-theorem exists_conj_of_isSylowTwoOf_top {X : Type} [Group X] [Finite X] {S₁ S₂ : Subgroup X}
-    (h₁ : IsSylowTwoOf S₁ ⊤) (h₂ : IsSylowTwoOf S₂ ⊤) :
-    ∃ g : X, S₁.map (MulAut.conj g).toMonoidHom = S₂ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ∀ S : Subgroup X, IsSylowTwoOf S ⊤ → ¬ 2 ∣ S.index := by
-    intro S hS
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  let P₁ : Sylow 2 X := h₁.2.1.toSylow (hidx S₁ h₁)
-  let P₂ : Sylow 2 X := h₂.2.1.toSylow (hidx S₂ h₂)
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P₁ P₂
-  refine ⟨g, ?_⟩
-  have h := congrArg (fun T : Sylow 2 X => (T : Subgroup X)) hg
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
-  exact h
-
-theorem isSylowTwoOf_map_equiv_top {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {S : Subgroup X} (h : IsSylowTwoOf S ⊤) : IsSylowTwoOf (S.map e.toMonoidHom) ⊤ := by
-  have h' := P5.isSylowTwoOf_map_equiv e h
-  rwa [← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 e.surjective] at h'
-
 variable {A : Type} [Group A] {K : Subgroup A}
 
 theorem exists_equiv_D0 {S : Subgroup A} (hS : IsSylowTwoOf (S ⊓ K) K) (hAlt : IsAlt 6 ↥K) :
     ∃ e : ↥K ≃* M6, ((S ⊓ K).subgroupOf K).map e.toMonoidHom = U6 := by
   obtain ⟨e₀⟩ := hAlt
-  have h1 := isSylowTwoOf_map_equiv_top e₀ (P5.isSylowTwoOf_subgroupOf_top hS)
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top h1 sylow_U6
+  have h1 := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e₀ (isSylowTwoOf_top_subgroupOf hS)
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq h1 sylow_U6
   refine ⟨e₀.trans (MulAut.conj g), ?_⟩
   rw [← hg, Subgroup.map_map]
   rfl
@@ -63,11 +45,11 @@ theorem map_congr_conj_ne (e : ↥K ≃* Y) {P : Subgroup Y} {t : A}
     P.map (MulAut.congr e (MulAut.conjNormal t)).toMonoidHom ≠ P := by
   intro h
   apply ht
-  apply P5.mem_normalizer_of_map_conjNormal
+  apply mem_normalizer_of_map_conjNormal
   apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
   have h1 := map_congr_conj e t (P.map e.symm.toMonoidHom)
-  rw [P5.map_map_symm] at h1
-  rw [← h1, h, P5.map_map_symm]
+  rw [CFSG.map_symm_map'] at h1
+  rw [← h1, h, CFSG.map_symm_map']
 
 variable [Finite A]
 
@@ -88,7 +70,7 @@ theorem exists_swap {S : Subgroup A} (hS : IsSylowTwoOf S ⊤) (e : ↥K ≃* M6
       Ka.map e.symm.toMonoidHom :=
     calc Subgroup.normalizer (((S ⊓ K).subgroupOf K : Subgroup K) : Set K)
         = ((Subgroup.normalizer (((S ⊓ K).subgroupOf K : Subgroup K) : Set K)).map
-            e.toMonoidHom).map e.symm.toMonoidHom := (P5.map_symm_map e _).symm
+            e.toMonoidHom).map e.symm.toMonoidHom := (map_symm_map_mulEquiv e _).symm
       _ = U6.map e.symm.toMonoidHom := by
           rw [Subgroup.map_equiv_normalizer_eq, he, normalizer_U6]
       _ ≤ Ka.map e.symm.toMonoidHom := Subgroup.map_mono U6_lt_Ka.le

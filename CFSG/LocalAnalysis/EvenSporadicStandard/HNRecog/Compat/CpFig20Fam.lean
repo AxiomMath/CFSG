@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.Inv48
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpArrCls
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpClique3
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -17,7 +18,7 @@ theorem cp_orb4A_symm {b y : G} (hbA : IsConj a b) (hy : y ∈ orb4A a z b) : b 
   refine ⟨hbA, ?_⟩
   have e : (y * b) ^ 2 = y * (b * y) ^ 2 * y⁻¹ := by simp only [pow_two]; group
   rw [e]
-  exact cp_isConj_conj hy.2 y
+  exact isConj_conj_of hy.2 y
 
 theorem cp_alpha_eq (hW : Wit20) (h : F5Std a z) (h' : F5Std a' z')
     (hα : IsIsoOn (Gx a) (Gx a') α) (hθ : IsTheta a F θ) {b t : G} (hb : b ∈ orb2A a a)

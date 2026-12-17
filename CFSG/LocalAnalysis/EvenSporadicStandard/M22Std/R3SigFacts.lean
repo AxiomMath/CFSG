@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3Facts
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,13 +19,13 @@ theorem E32FactsX.map' (e : X ≃* Y) {S : Subgroup (MulAut X)} {F : Subgroup X}
     {J : Subgroup (MulAut X)} (h : E32FactsX X S F J) :
     E32FactsX Y (S.map (MulAut.congr e).toMonoidHom) (F.map e.toMonoidHom)
       (J.map (MulAut.congr e).toMonoidHom) := by
-  refine ⟨h.toE32Facts.map' e (MulAut.congr e) (congr_conj e), ?_⟩
+  refine ⟨h.toE32Facts.map' e (MulAut.congr e) (congr_conj' e), ?_⟩
   obtain ⟨x, hxJ, hxin, hxc⟩ := h.exists_x
   refine ⟨MulAut.congr e x, ⟨x, hxJ, rfl⟩, ?_, ?_⟩
   · intro hin
     apply hxin
     have h1 : (MulAut.congr e) x ∈ (innerImage X ⊤).map (MulAut.congr e).toMonoidHom := by
-      rw [innerImage_map' e (MulAut.congr e) (congr_conj e),
+      rw [innerImage_map' e (MulAut.congr e) (congr_conj' e),
         Subgroup.map_top_of_surjective _ e.surjective]
       exact hin
     obtain ⟨α, hα, hαx⟩ := h1

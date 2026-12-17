@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.SU.SU10Hyp
 public import CFSG.GH74.Uniqueness.SU.SU10Quat
 public import CFSG.GH74.Uniqueness.SU.SU10SL25Base
 public import CFSG.GH74.Uniqueness.SU.SU10Fusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ variable {G : Type} [Group G] [Finite G] {Hh S : Subgroup G}
 
 theorem sylowBar_injective (hS : IsSylowIn Hh S) : Function.Injective (sylowBar hS) := by
   intro a b hab
-  have h := injOn_of_isPGroup (isPGroup_subgroupOf hS)
+  have h := Semidihedral.FixedCoreNontrivial.injOn_mk_of_isPGroup (isPGroup_subgroupOf hS)
     (Subgroup.mem_subgroupOf.mpr a.2) (Subgroup.mem_subgroupOf.mpr b.2)
     (show QuotientGroup.mk' (pPrimeCore 2 Hh) ⟨a, hS.1 a.2⟩ =
       QuotientGroup.mk' (pPrimeCore 2 Hh) ⟨b, hS.1 b.2⟩ from hab)
@@ -146,7 +147,7 @@ theorem fusion_contradiction {S : Sylow 2 G} {M : Subgroup G} {z : G} (h : Hyp21
   have hKH : D.map (MulAut.conj g₀⁻¹).toMonoidHom ≤ centralizer ({z} : Set G) := by
     have h1 : centralizer ({g₀⁻¹ * (g₀ * z * g₀⁻¹) * g₀⁻¹⁻¹} : Set G) =
         (centralizer ({g₀ * z * g₀⁻¹} : Set G)).map (MulAut.conj g₀⁻¹).toMonoidHom :=
-      centralizer_singleton_conj g₀⁻¹ (g₀ * z * g₀⁻¹)
+      centralizer_conj_eq g₀⁻¹ (g₀ * z * g₀⁻¹)
     rw [hg₁x] at h1
     rw [h1]
     exact Subgroup.map_mono hDx

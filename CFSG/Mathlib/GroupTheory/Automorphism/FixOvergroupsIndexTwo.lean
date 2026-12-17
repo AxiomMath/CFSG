@@ -5,39 +5,14 @@ import Mathlib.Algebra.Group.Subgroup.Finite
 import Mathlib.GroupTheory.Coset.Card
 import Mathlib.Tactic.Group
 public import Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.GroupTheory.AutomorphismAction
 
 open Subgroup
-
-private theorem map_conj_eq_self_of_mem {K : Type*} [Group K] {X : Subgroup K} {n : K}
-    (hn : n ∈ X) : X.map (MulAut.conj n).toMonoidHom = X := by
-  refine le_antisymm ?_ ?_
-  · rintro y ⟨x, hx, rfl⟩
-    change MulAut.conj n x ∈ X
-    rw [MulAut.conj_apply]
-    exact X.mul_mem (X.mul_mem hn hx) (X.inv_mem hn)
-  · rintro y hy
-    refine ⟨n⁻¹ * y * n, X.mul_mem (X.mul_mem (X.inv_mem hn) hy) hn, ?_⟩
-    change MulAut.conj n (n⁻¹ * y * n) = y
-    rw [MulAut.conj_apply]
-    group
-
-private theorem conj_injective_of_center_eq_bot {K : Type*} [Group K]
-    (hZ : center K = ⊥) : Function.Injective (MulAut.conj : K →* MulAut K) := by
-  intro x y hxy
-  have h : ∀ g : K, x * y⁻¹ * g = g * (x * y⁻¹) := by
-    intro g
-    have h1 := congrArg (fun α : MulAut K => α (y⁻¹ * g * y)) hxy
-    simp only [MulAut.conj_apply] at h1
-    calc x * y⁻¹ * g = (x * (y⁻¹ * g * y) * x⁻¹) * x * y⁻¹ := by group
-      _ = (y * (y⁻¹ * g * y) * y⁻¹) * x * y⁻¹ := by rw [h1]
-      _ = g * (x * y⁻¹) := by group
-  have hmem : x * y⁻¹ ∈ center K := Subgroup.mem_center_iff.mpr fun g => (h g).symm
-  rw [hZ, Subgroup.mem_bot, mul_inv_eq_one] at hmem
-  exact hmem
 
 private def fixingSubgroup {K : Type*} [Group K] (N : Subgroup (MulAut K))
     (𝒳 : Set (Subgroup K)) : Subgroup (MulAut K) where
@@ -69,12 +44,12 @@ theorem map_eq_of_card_le_two_mul_card_normalizer {K : Type*} [Group K] [Finite 
   let V : Subgroup (MulAut K) := N₀.map (MulAut.conj : K →* MulAut K)
   let F : Subgroup (MulAut K) := fixingSubgroup N 𝒳
   have hconj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hcardV : Nat.card V = Nat.card N₀ := Subgroup.card_map_of_injective hconj
   have hVF : V ≤ F := by
     intro α hα
     obtain ⟨n, hn, rfl⟩ := hα
-    exact ⟨hTN n hn, fun Y hY => map_conj_eq_self_of_mem (h𝒳 Y hY hn)⟩
+    exact ⟨hTN n hn, fun Y hY => map_conj_self_of_mem (h𝒳 Y hY hn)⟩
   have hφF : φ ∈ F := ⟨hφN, hφ𝒳⟩
   have hφV : φ ∉ V := by
     intro h

@@ -69,7 +69,7 @@ private lemma ltrl6uni_actor {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 l
       φ = TableB.projConj (LargeEvenSUGroup (Fin (lab.rank + 1)) K (2 ^ lab.n)) ⟨S, hSN⟩ := by
   have hn1 : 1 ≤ lab.n := hlab.1
   have hUF : UnitaryFieldData 2 lab.n K :=
-    CFSG.StandardType.unitaryFieldData_of_card hn1 hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn1 hK
   have hd3 : 3 ≤ lab.rank + 1 := by
     have h2 : 2 ≤ lab.rank := by
       have h := hlab.2
@@ -286,7 +286,7 @@ private lemma ltrl6uni_noncube {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2
   intro c hc
   have hn1 : 1 ≤ lab.n := hlab.1
   have hUF : UnitaryFieldData 2 lab.n K :=
-    CFSG.StandardType.unitaryFieldData_of_card hn1 hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn1 hK
   obtain ⟨M, hMN, hMgu, hM3, hφem⟩ := ltrl6uni_rescale hUF ψ hSgu hSN κ hS3 hφe c hc
   exact hnot (ltrl6uni_splitLift_of_matrix hlab htag hK hUF ψ hMgu hMN hM3 hφem)
 
@@ -312,7 +312,7 @@ private lemma ltrl6uni_label {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 l
     lab.rank + 1 = 6 ∧ lab.n = 1 := by
   have hn1 : 1 ≤ lab.n := hlab.1
   have hUF : UnitaryFieldData 2 lab.n K :=
-    CFSG.StandardType.unitaryFieldData_of_card hn1 hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn1 hK
   have hd2 : 2 ≤ lab.rank + 1 := by
     have h2 : 2 ≤ lab.rank := by
       have h := hlab.2
@@ -338,28 +338,10 @@ private lemma ltrl6uni_label {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 l
     CFSG.Goldschmidt.G37.nonempty_centerQuotientEquiv hperf (ψ.subgroupMap J) hf hkerf
   have hlabJmap : GGHasLabel (⟨.A, 1, 3⟩ : LargeEvenLabel)
       (↥(J.map ψ) ⧸ Subgroup.center ↥(J.map ψ)) :=
-    ggHasLabel_of_mulEquiv φlab hlabJ
+    StandardType.ggTP_hasLabel_of_mulEquiv φlab hlabJ
   have : CharP K 2 := hUF.charP
   exact S2MathAs3_1624.d3Endpoints_of_jobs.2 K lab.n hUF (lab.rank + 1) hd2 S κ hnc
     hSgu hS3 hSN (J.map ψ) hJmap hlabJmap
-
-private lemma ltrl6uni_cube_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
-    {S : Matrix (Fin 6) (Fin 6) K} (hS : S.det = 1) {κ : K}
-    (h : S ^ 3 = Matrix.scalar (Fin 6) κ) : κ = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = Fintype.card CFSG.Fischer.F4 := by
-    rw [CFSG.Fischer.F4.card, ← Nat.card_eq_fintype_card, hK]
-  let e : K ≃+* CFSG.Fischer.F4 := FiniteField.ringEquivOfCardEq hcard
-  have h1 : (e.toRingHom.mapMatrix S).det = 1 := by
-    rw [← RingHom.map_det, hS, map_one]
-  have h2 : (e.toRingHom.mapMatrix S) ^ 3 = Matrix.scalar (Fin 6) (e κ) := by
-    rw [← map_pow e.toRingHom.mapMatrix S 3, h]
-    ext i j
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.scalar_apply,
-      Matrix.diagonal_apply]
-    split_ifs <;> simp
-  have h3 := CFSG.GGQ2Prime.eq_one_of_det_eq_one_of_pow_three_eq_scalar h1 h2
-  exact e.injective (by rw [h3, map_one])
 
 private lemma ltrl6uni_marking {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (htag : lab.tag = .twA) {K : Type} [Field K] [Finite K]
@@ -489,7 +471,7 @@ private lemma ltrl6uni_notInnerModel {lab : LargeEvenLabel} (hlab : LargeEvenInL
           (LargeEvenGUSet (Fin (lab.rank + 1)) K (2 ^ lab.n))) := by
   have hn1 : 1 ≤ lab.n := hlab.1
   have hUF : UnitaryFieldData 2 lab.n K :=
-    CFSG.StandardType.unitaryFieldData_of_card hn1 hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn1 hK
   have hSU : LargeEvenSUGroup (Fin (lab.rank + 1)) K (2 ^ lab.n) =
       unitarySU 2 lab.n K (lab.rank + 1) := rfl
   exact ⟨ltrl6uni_notInner hrank hn hK hUF ψ hψ hSN κ hS3 hnc hφe,

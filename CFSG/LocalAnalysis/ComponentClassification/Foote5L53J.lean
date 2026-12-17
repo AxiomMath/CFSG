@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53I
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53F
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -40,12 +43,12 @@ theorem conj_t_of_mem_normalizer_R (hna : ∃ a ∈ S ⊓ L, ∃ b ∈ S ⊓ L, 
   have htR : x * t * x⁻¹ ∈ S ⊓ L := (mem_normalizer_iff.mp hx t).mp h.tR
   have hZ : ∀ r ∈ S ⊓ L, x * t * x⁻¹ * r = r * (x * t * x⁻¹) := by
     intro r hr
-    have h1 := h.tZ _ (mem_inf.mp (conj_mem_of_mem_normalizer hx hr)).1
+    have h1 := h.tZ _ (mem_inf.mp (conj_inv_mem_of_mem_normalizer hx hr)).1
     calc x * t * x⁻¹ * r = x * (t * (x⁻¹ * r * x)) * x⁻¹ := by group
       _ = x * ((x⁻¹ * r * x) * t) * x⁻¹ := by rw [h1]
       _ = r * (x * t * x⁻¹) := by group
   rcases h.center_R hna htR hZ with h1 | h1
-  · have h3 := orderOf_conj' x t
+  · have h3 := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq x t
     rw [h1, orderOf_one, h.t2] at h3
     omega
   · exact h1
@@ -61,7 +64,7 @@ theorem exists_badData (hD : Foote5AutData 𝕊 Lin) (h𝕊 : FooteSimpleType �
   obtain ⟨w', hw'⟩ : ∃ w', x⁻¹ * w * x = w' := ⟨_, rfl⟩
   rw [hw'] at hw'Q hS₀
   have hw'2 : orderOf w' = 2 := by
-    rw [← hw', show x⁻¹ * w * x = x⁻¹ * w * x⁻¹⁻¹ by rw [inv_inv], orderOf_conj', hw2]
+    rw [← hw', show x⁻¹ * w * x = x⁻¹ * w * x⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hw2]
   have hng' : ¬ Good53 S L Q w' := fun hg => hng (good53_of_conj hxR (hw' ▸ hg))
   obtain ⟨hS₀', n, hnS, hn⟩ := h.isSylowOf_centralizer_of_not_good hw'Q hw'2 hng' hS₀
   have hwZ : ¬ ∀ s ∈ S, s * w' = w' * s := fun hZ =>

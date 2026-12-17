@@ -57,10 +57,6 @@ theorem mem_stabSub_commSub {X : Subgroup (MulAut V)} {Y : Subgroup V} {g : MulA
     _ h
   simpa using this
 
-theorem mem_stabSub_of_map_eq {U : Subgroup V} {g : MulAut V} (h : U.map g.toMonoidHom = U) :
-    g ∈ stabSub U :=
-  mem_stabSub_iff_map.2 h
-
 theorem isElemAbelian2_zpowers {a : MulAut V} (ha : a ^ 2 = 1) :
     IsElemAbelian2 (Subgroup.zpowers a) := by
   refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
@@ -73,5 +69,17 @@ theorem isElemAbelian2_zpowers {a : MulAut V} (ha : a ^ 2 = 1) :
     simp [this]
 
 end StabLat
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem _root_.CFSG.Quasithin.d321h_stab_commSub {X : Subgroup (MulAut W)} {Y : Subgroup W} {g : MulAut W}
+    (hgY : g ∈ stabSub Y) (hgX : g ∈ Subgroup.normalizer (X : Set (MulAut W))) :
+    g ∈ stabSub (commSub Y X) :=
+  CFSG.Quasithin.StabLat.mem_stabSub_commSub hgY hgX
 
 end CFSG.Quasithin

@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Item211Res4ProofSL2Mat
 public import CFSG.RankThree.PartTwo.Sec21.Item211LieProofExc
 import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofProj
 import CFSG.GH74.GLS.Bg.TwoGroups.L26Cop
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -121,17 +125,6 @@ theorem conj_mem_conjClosure {D H : Subgroup M} {t : M} (htH : ∀ g ∈ H, t * 
       _ = t * g * t⁻¹ * x * (t * g * t⁻¹)⁻¹ := by rw [htD x hx]
   exact hle hc
 
-theorem conj_mem_commutator {C : Subgroup M} {t : M} (ht : ∀ c ∈ C, t * c * t⁻¹ ∈ C) {y : M}
-    (hy : y ∈ ⁅C, C⁆) : t * y * t⁻¹ ∈ ⁅C, C⁆ := by
-  set φ := (MulAut.conj t).toMonoidHom with hφ
-  have hmap : C.map φ ≤ C := by
-    rintro _ ⟨c, hc, rfl⟩
-    exact ht c hc
-  have h1 : (⁅C, C⁆).map φ ≤ ⁅C, C⁆ := by
-    rw [Subgroup.map_commutator]
-    exact Subgroup.commutator_mono hmap hmap
-  exact h1 ⟨y, hy, rfl⟩
-
 theorem commutator_eq_range {C : Subgroup M} {S : Type} [Group S] (ι : S →* M)
     (hS : Group.IsPerfect S) (hιC : ι.range ≤ C)
     (hcomm : ∀ g ∈ C, ∀ h ∈ C, g * h * g⁻¹ * h⁻¹ ∈ ι.range) : ⁅C, C⁆ = ι.range := by
@@ -140,7 +133,7 @@ theorem commutator_eq_range {C : Subgroup M} {S : Type} [Group S] (ι : S →* M
     intro g hg h hh
     rw [commutatorElement_def]
     exact hcomm g hg h hh
-  · rw [← Item228Census3Proof.commutator_range_of_isPerfect hS ι]
+  · rw [← commutator_range_eq_of_perfect hS ι]
     exact Subgroup.commutator_mono hιC hιC
 
 @[expose] noncomputable def inducedAut {S : Type} [Group S] (ι : S →* M)
@@ -178,21 +171,6 @@ theorem exists_mem_not_mem_zpowers {D : Subgroup M} {d : M} (hd3 : d ^ 3 = 1)
   rw [Nat.card_zpowers, hD9] at hle
   have h3 : orderOf d ≤ 3 := orderOf_le_of_pow_eq_one (by norm_num) hd3
   omega
-
-theorem exists_pow_two_pow_eq_one {Q : Subgroup M} (hQ : IsPGroup 2 Q) {x : M} (hx : x ∈ Q) :
-    ∃ e : ℕ, x ^ 2 ^ e = 1 := by
-  obtain ⟨e, he⟩ := hQ ⟨x, hx⟩
-  exact ⟨e, by simpa using congrArg Subtype.val he⟩
-
-theorem eq_one_of_mem_two_of_cube {Q : Subgroup M} (hQ : IsPGroup 2 Q) {x : M} (hx : x ∈ Q)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨e, he⟩ := exists_pow_two_pow_eq_one hQ hx
-  have h1 := orderOf_dvd_of_pow_eq_one he
-  have h2 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ e) 3 :=
-    Nat.Coprime.pow_left e (by norm_num)
-  rw [← orderOf_eq_one_iff]
-  exact Nat.eq_one_of_dvd_coprimes hcop h1 h2
 
 end General
 
@@ -285,7 +263,7 @@ theorem excPlus_of_sl2Block {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hF : Nat.c
     rw [(Subgroup.mem_centralizer_iff.mp (hTD ht) y hy).symm, mul_inv_cancel_right]
   have htι : ∀ t ∈ T, ∀ B, t * ι B * t⁻¹ ∈ ι.range := fun t ht B => by
     rw [← hCC]
-    exact conj_mem_commutator (htC t ht) (hCC ▸ ⟨B, rfl⟩)
+    exact y7a_comm_conj_mem (htC t ht) (hCC ▸ ⟨B, rfl⟩)
   have hrange : ∀ t ∈ T, ι.range.map (MulAut.conj t).toMonoidHom = ι.range := fun t ht =>
     map_conj_range_eq ι (htι t ht) (fun B => by
       have := htι t⁻¹ (T.inv_mem ht) B
@@ -305,7 +283,7 @@ theorem excPlus_of_sl2Block {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hF : Nat.c
   intro q hq
   obtain ⟨ky, By, rfl⟩ := hDdec y hy
   have hqH := hQH hq
-  obtain ⟨eq2, heq2⟩ := exists_pow_two_pow_eq_one hQ2 hq
+  obtain ⟨eq2, heq2⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem hQ2 hq
   obtain ⟨Bq, rfl⟩ := mem_range_of_pow_two hcd hd3 (hCN (Subgroup.mem_inf.mp hqH).1) heq2
   suffices hcomm' : Bq * By = By * Bq by
     calc ι Bq * (d ^ ky * ι By) = (ι Bq * d ^ ky) * ι By := by group
@@ -331,7 +309,7 @@ theorem excPlus_of_sl2Block {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hF : Nat.c
     have hιH : ∀ a, ι a ∈ H := fun a => Subgroup.mem_inf.mpr ⟨hιCC a,
       Subgroup.mem_centralizer_iff.mpr fun t ht => mul_inv_eq_iff_eq_mul.mp (hcase t ht a)⟩
     have hιQ : ∀ a, ι a ∈ Subgroup.normalizer (Q : Set M) := fun a =>
-      CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H (hιH a)
+      LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H (hιH a)
     let Nq : Subgroup SL(2, F) := Q.comap ι
     have hNqn : Nq.Normal := ⟨fun B hB a => by
       change ι (a * B * a⁻¹) ∈ Q
@@ -339,7 +317,7 @@ theorem excPlus_of_sl2Block {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hF : Nat.c
       exact (Subgroup.mem_normalizer_iff.mp (hιQ a) _).mp hB⟩
     have hNq2 : ∀ B ∈ Nq, ∃ e : ℕ, B ^ 2 ^ e = 1 := by
       intro B hB
-      obtain ⟨e, he⟩ := exists_pow_two_pow_eq_one hQ2 hB
+      obtain ⟨e, he⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem hQ2 hB
       exact ⟨e, hι (by rw [map_pow, he, map_one])⟩
     have hcen := Item211Lie2Proof.le_center_of_normal_two hF4 Nq hNq2 (show Bq ∈ Nq from hq)
     exact Subgroup.mem_center_iff.mp hcen By |>.symm
@@ -474,8 +452,8 @@ theorem centralizes_of_psl2Block (hF4 : 4 ≤ Nat.card F) (h2 : (2 : F) ≠ 0) (
     mul_inv_eq_iff_eq_mul.mp (hzT t ht)⟩
   have hXH : ι X ∈ H := Subgroup.mem_inf.mpr ⟨hDC hXD, Subgroup.mem_centralizer_iff.mpr
     fun t ht => (Subgroup.mem_centralizer_iff.mp (hTD ht) _ hXD).symm⟩
-  have hzN := CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H hzH
-  have hXN := CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H hXH
+  have hzN := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H hzH
+  have hXN := LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H hXH
   have hfix : ∀ g ∈ Q, g * z = z * g → g * ι X = ι X * g := by
     intro g hg hgz
     obtain ⟨l, Bg, hgdec⟩ := mem_blockSub.mp (hCN (Subgroup.mem_inf.mp (hQH hg)).1)
@@ -524,7 +502,7 @@ theorem centralizes_of_psl2Block (hF4 : 4 ≤ Nat.card F) (h2 : (2 : F) ≠ 0) (
       have hκ3 : ((ι X)⁻¹ * (ι X)⁻¹) ^ 3 = 1 := by
         rw [← mul_inv_rev, inv_pow, ← sq, ← pow_mul, show 2 * 3 = 3 * 2 from rfl, pow_mul, hX3',
           one_pow, inv_one]
-      have hκ1 := eq_one_of_mem_two_of_cube hQ2 hκ hκ3
+      have hκ1 := eq_one_of_pow_three hQ2 hκ hκ3
       have hXi : ι X = 1 := by
         have e : ι X = (ι X) ^ 3 * ((ι X)⁻¹ * (ι X)⁻¹) := by group
         rw [e, hX3', hκ1, one_mul]
@@ -606,7 +584,7 @@ theorem excPlus_of_psl2Block (hF4 : 4 ≤ Nat.card F) (h2 : (2 : F) ≠ 0) (h3 :
     rcases hB3 with h | h
     · exact ⟨By, h, hB.1, rfl⟩
     · refine ⟨-1 * By, ?_, ?_, ?_⟩
-      · rw [(Commute.mul_pow (neg_one_mul_comm By) 3), neg_one_pow_three, h]
+      · rw [(Commute.mul_pow (neg_one_comm By) 3), neg_one_pow_three, h]
         apply Subtype.ext
         simp
       · intro h1

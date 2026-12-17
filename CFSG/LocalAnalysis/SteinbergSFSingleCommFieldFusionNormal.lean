@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,7 +25,7 @@ theorem sixFF_ff0 (hK : SixKConclusion φ t i) : FF0Concl φ t i := by
   have ht : t ∈ Tplus φ t i := by
     have h : t ∈ Tplus φ t i ⊓ centralizer ({t} : Set G) := by
       rw [hK.centralizer_Tplus]
-      exact mem_sup_right (mem_zpowers t)
+      exact Subgroup.mem_sup_right (mem_zpowers t)
     exact (Subgroup.mem_inf.mp h).1
   have hmem : g⁻¹ * t * g ∈ Tplus φ t i := by
     have h := (mem_normalizer_iff.mp (inv_mem hg) t).mp ht
@@ -38,18 +40,6 @@ theorem sixFF_ff0 (hK : SixKConclusion φ t i) : FF0Concl φ t i := by
       _ = (g * (s⁻¹ * t * s)) * s⁻¹ := by rw [h1]
       _ = g * s⁻¹ * t := by group
   exact mem_centralizer_singleton_iff.mpr h2.symm
-
-omit [Finite G] [IsSimpleGroup G] in
-theorem sixFF_ff1_aux_mem_normalizer {A : Subgroup G} {y : G}
-    (h : ∀ x ∈ A, y * x * y⁻¹ ∈ A) (h' : ∀ x ∈ A, y⁻¹ * x * y⁻¹⁻¹ ∈ A) :
-    y ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff]
-  intro n
-  refine ⟨fun hn => h n hn, fun hn => ?_⟩
-  have h2 := h' (y * n * y⁻¹) hn
-  have e : y⁻¹ * (y * n * y⁻¹) * y⁻¹⁻¹ = n := by group
-  rw [e] at h2
-  exact h2
 
 omit [Finite G] [IsSimpleGroup G] in
 theorem sixFF_ff1_aux_conj_mem {Tp : Subgroup G} {y x : G} (hy : y ∈ normalizer (Tp : Set G))
@@ -80,7 +70,7 @@ theorem sixFF_ff1_aux_normalizer_Q (hK : SixKConclusion φ t i) {y : G}
     (hy : y ∈ normalizer (Tplus φ t i : Set G)) (hyC : y ∈ centralizer ({t} : Set G)) :
     y ∈ normalizer ((P φ ⊔ zpowers t : Subgroup G) : Set G) := by
   rw [← hK.centralizer_Tplus]
-  exact sixFF_ff1_aux_mem_normalizer
+  exact keyRR_mem_normalizer_of
     (fun x hx => sixFF_ff1_aux_conj_mem hy hyC hx)
     (fun x hx => sixFF_ff1_aux_conj_mem (inv_mem hy) (inv_mem hyC) hx)
 
@@ -92,7 +82,7 @@ theorem sixFF_ff1_aux_P_forward (hS : SCSetting L K n φ t i) (hK : SixKConclusi
   have hL : y ∈ normalizer (L : Set G) := hS.fc.setup.cent_le hyC
   have h1 : y * x * y⁻¹ ∈ (P φ ⊔ zpowers t) ⊓ L :=
     Subgroup.mem_inf.mpr
-      ⟨(mem_normalizer_iff.mp (sixFF_ff1_aux_normalizer_Q hK hy hyC) x).mp (mem_sup_left hx),
+      ⟨(mem_normalizer_iff.mp (sixFF_ff1_aux_normalizer_Q hK hy hyC) x).mp (Subgroup.mem_sup_left hx),
         (mem_normalizer_iff.mp hL x).mp (pull_le φ (antiUnipotent K) hx)⟩
   rw [sixFF_ff1_aux_inf hS hK] at h1
   exact h1
@@ -102,12 +92,12 @@ theorem sixFF_ff1_aux_U_forward (hH : SixHConclusion φ t i) {y : G}
     (hy : y ∈ normalizer (Tplus φ t i : Set G)) : ∀ x ∈ U φ i, y * x * y⁻¹ ∈ U φ i := by
   intro x hx
   rw [← hH.center_Tplus] at hx ⊢
-  exact GomiFusion.Setup.conj_mem_center hy hx
+  exact conj_mem_center_map hy hx
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixFF_ff1_aux_inf_U : U φ Axis.one ⊓ U φ Axis.two = ⊥ := by
   show pull φ (rootU K Axis.one) ⊓ pull φ (rootU K Axis.two) = ⊥
-  rw [← pull_inf, FullCenter.rootU_inf, pull_bot]
+  rw [← pull_inf, OneAxisRadical.rootU_inf_eq_bot, pull_bot]
 
 omit [Finite G] [IsSimpleGroup G] in
 theorem sixFF_ff1_aux_U_ne_bot (k : Axis) : U φ k ≠ ⊥ := by
@@ -157,13 +147,13 @@ theorem sixFF_ff1 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ t i)
     (hK : SixKConclusion φ t i) : FF1Concl φ t i := by
   intro y hy hyC
   have hP : y ∈ normalizer (P φ : Set G) :=
-    sixFF_ff1_aux_mem_normalizer (sixFF_ff1_aux_P_forward hS hK hy hyC)
+    keyRR_mem_normalizer_of (sixFF_ff1_aux_P_forward hS hK hy hyC)
       (sixFF_ff1_aux_P_forward hS hK (inv_mem hy) (inv_mem hyC))
   have hUi : y ∈ normalizer (U φ i : Set G) :=
-    sixFF_ff1_aux_mem_normalizer (sixFF_ff1_aux_U_forward hH hy)
+    keyRR_mem_normalizer_of (sixFF_ff1_aux_U_forward hH hy)
       (sixFF_ff1_aux_U_forward hH (inv_mem hy))
   have hUj : y ∈ normalizer (U φ i.swap : Set G) :=
-    sixFF_ff1_aux_mem_normalizer
+    keyRR_mem_normalizer_of
       (sixFF_ff1_aux_forward hS hK hy hyC i (sixFF_ff1_aux_U_forward hH hy))
       (sixFF_ff1_aux_forward hS hK (inv_mem hy) (inv_mem hyC) i
         (sixFF_ff1_aux_U_forward hH (inv_mem hy)))

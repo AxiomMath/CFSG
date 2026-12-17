@@ -22,6 +22,8 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -123,7 +125,7 @@ theorem FTS_kappa_free_nonfitting_plane_transfer
   have hqdvd : q ∣ (E ⊓ centralizer (A : Set G)).relIndex E := by
     have hCnormal : ((centralizer (A : Set G)).subgroupOf E).Normal :=
       Subgroup.normal_subgroupOf_of_le_normalizer
-        (hEnormA.trans (normalizer_le_normalizer_centralizer A))
+        (hEnormA.trans (normalizer_le_centralizer_normalizer A))
     have hdisj : Disjoint ((centralizer (A : Set G)).subgroupOf E) (Q.subgroupOf E) := by
       rw [Subgroup.disjoint_def]
       intro x hx1 hx2

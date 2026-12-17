@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem le_zpowers_of_card_le {G : Type*} [Group G] (hp : p.Prime) {W : Subgroup
 theorem card_le_of_injective_roots [Finite K] (hp : p.Prime) (hpK : p ∣ Nat.card K - 1)
     {W : Subgroup (Fin d → Kˣ)} (f : W → rootsOfUnity p K) (hf : Function.Injective f) :
     Nat.card W ≤ p :=
-  (card_rootsOfUnity_of_dvd hp hpK) ▸ Nat.card_le_card_of_injective f hf
+  (card_rootsOfUnity_prime hp hpK) ▸ Nat.card_le_card_of_injective f hf
 
 theorem pow_eq_one_of_mem_roots {Y : Subgroup (Fin d → Kˣ)}
     (hYp : ∀ y ∈ Y, ∀ k, y k ∈ rootsOfUnity p K) {y : Fin d → Kˣ} (hy : y ∈ Y) : y ^ p = 1 :=
@@ -124,7 +125,7 @@ theorem exists_pair_elem (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) {k₀ : Fin
   have h2 : Nat.card f.range ≤ p ^ (d - 3) := by
     calc Nat.card f.range ≤ Nat.card (S → rootsOfUnity p K) := Subgroup.card_le_card_group _
       _ = p ^ (d - 3) := by
-        rw [Nat.card_fun, card_rootsOfUnity_of_dvd hp hpK, Nat.card_eq_fintype_card,
+        rw [Nat.card_fun, card_rootsOfUnity_prime hp hpK, Nat.card_eq_fintype_card,
           Fintype.card_coe, hScard]
   have hker : f.ker ≠ ⊥ := by
     intro hbot
@@ -282,7 +283,7 @@ theorem exists_node (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.card K - 1) 
     obtain ⟨hz1, -, -⟩ := pair_props hp hpK hY0 hYp hB h1k h2k hu12Y hu12 hu12s
     have := Fact.mk hp
     set R := rootsOfUnity p K with hR
-    have hRcard : Nat.card R = p := card_rootsOfUnity_of_dvd hp hpK
+    have hRcard : Nat.card R = p := card_rootsOfUnity_prime hp hpK
     set x : R := ⟨u01 i₀, hYp _ hu01Y i₀⟩ with hx
     set yv : R := ⟨u02 i₀, hYp _ hu02Y i₀⟩ with hyv
     set z : R := ⟨u12 i₁, hYp _ hu12Y i₁⟩ with hz

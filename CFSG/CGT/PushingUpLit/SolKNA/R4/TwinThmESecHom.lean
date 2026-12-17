@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmESec
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -62,7 +63,7 @@ theorem MinCex.section_le_H_hom (c : MinCex r Ω K S R W H) (hT4 : Thm4RTwinBelo
       M ∈ dstarComp (quotFamily Λ N₀) (K₁.map (QuotientGroup.mk' N₀))
   ·
     have hmem := E187C.section_connected_of ι hΛ.conjInvariant
-      (fun hL hL' hadj => C25J.exists_conj_omegaStarNbr_gen hΛ hΛ' hN₀odd hL hL' hadj) (fun hK hL h => Q3T6.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hN₀H hK₁ good hgood₀ hgood hgoodH hconn
+      (fun hL hL' hadj => C25J.exists_conj_omegaStarNbr_gen hΛ hΛ' hN₀odd hL hL' hadj) (fun hK hL h => T3CII.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hN₀H hK₁ good hgood₀ hgood hgoodH hconn
     exact hmem
   ·
     have hdis : ¬ ∀ L ∈ quotFamily Λ N₀, ∀ J ∈ quotFamily Λ N₀,
@@ -74,7 +75,7 @@ theorem MinCex.section_le_H_hom (c : MinCex r Ω K S R W H) (hT4 : Thm4RTwinBelo
       (map_mem_quotFamily hK₁) with hc' | horb
     · exact absurd hc' hconn
     have hall := E187C.section_hall_of hΛ.conjInvariant
-      (fun hK hL h => Q3T6.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hK₁ horb
+      (fun hK hL h => T3CII.exists_conj_of_map_eq_gen hΛ hN₀odd hK hL h) hK₁ horb
     obtain ⟨W₁, hW₁, hW₁S, hW₁n, hCW₁⟩ := hWex
     have hEStand : EStand r Λ K₁ S₁ R₁ W₁ :=
       { hyp := hΛ

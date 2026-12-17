@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecB414H
 public import CFSG.Quasithin.Vol2.Ch11SecB414F
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -106,7 +108,7 @@ theorem Hyp.exists_adj_embedding (hyp : Hyp Γ V Z L X F α P) [Fact (IsElem V Z
   have hirrG : ρG.IsIrreducible :=
     glRep_isIrreducible hyp.le_normalizer_V hyp.le_normalizer_Z hyp.surj hyp.hker hyp.lt hyp.irred
   have : Nontrivial (SecU V Z) :=
-    ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρG).mp hirrG).1
+    ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρG).mp hirrG).1
   obtain ⟨ω₀, h0, h1⟩ := exists_ne_zero_ne_one hF
   set ω : Fˣ := Units.mk0 ω₀ h0 with hωdef
   have hω3 : ω ^ 3 = 1 := Units.ext (by simp [ω, pow_three_eq_one hF h0 h1])
@@ -119,7 +121,7 @@ theorem Hyp.exists_adj_embedding (hyp : Hyp Γ V Z L X F α P) [Fact (IsElem V Z
   let W₀ : Subrepresentation ρ := ⟨U₀, fun s _ hu => hU₀.prop.2 s _ hu⟩
   set ρ₀ := W₀.toRepresentation with hρ₀
   have hirr₀ : ρ₀.IsIrreducible := by
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+    rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
     refine ⟨Submodule.nontrivial_iff_ne_bot.mpr hU₀.prop.1, fun N hN => ?_⟩
     have hN'le : N.map U₀.subtype ≤ U₀ := by
       rintro _ ⟨u, -, rfl⟩
@@ -165,7 +167,7 @@ theorem Hyp.exists_adj_embedding (hyp : Hyp Γ V Z L X F α P) [Fact (IsElem V Z
     have hU₀Fx : U₀ ≤ Fx := fun u hu s => by
       have h := congrArg (fun f => (f ⟨u, hu⟩ : SecU V Z)) (hcon s)
       exact h
-    rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρG).mp hirrG).2 Fx hFx with h | h
+    rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρG).mp hirrG).2 Fx hFx with h | h
     · exact hU₀.prop.1 (eq_bot_iff.mpr (h ▸ hU₀Fx))
     · obtain ⟨γ, hγ⟩ := hyp.surj
         (QuotientGroup.mk' (center (GL (Fin 3) F)) (Matrix.SpecialLinearGroup.toGL (dT 1 ω)))

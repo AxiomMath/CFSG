@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCoverExists
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8Bridge
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -52,7 +53,7 @@ theorem nonempty_minusFieldCover_of_neighbourCoreField_of_three_le {r f : ℕ} {
   have hFK : Nat.card F = Nat.card K ^ 2 := by rw [hF, hKc, ← pow_mul, mul_comm]
   have hLie : LieModel D .POmegaMinus (r + 1) 2 f := by
     rw [hDe]
-    exact LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       (modelToGEquiv e (minusPairPerp (K := K) (n := r + 2) _ b c k))
       (lieModel_minusPairPerp hKc (by omega : 5 ≤ r + 2) hirr k)
   obtain ⟨hsN, hout, -, hmodel, -, q, hqs, hqker, -, -, -, hDE, hqinj, hqrange⟩ := hNC
@@ -76,7 +77,7 @@ theorem nonempty_minusFieldCover_of_neighbourCoreField_of_three_le {r f : ℕ} {
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).subgroupOf Kc := by
     rw [subgroupOf_map_subtype, inf_eq_left.mpr hDfix]
   have hεr := hqrange.trans hD'map.symm
-  have hD'm := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hD'm := LieModel.of_mulEquiv
     ((MonoidHom.ofInjective hqinj).trans ((MulEquiv.subgroupCongr hεr).trans
       ((((((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).subgroupOf Kc).subgroupOf
@@ -123,7 +124,7 @@ theorem nonempty_minusFieldCover_of_neighbourCoreField_of_three_le {r f : ℕ} {
     exact hα
   have hβ0 : ((ι.rangeRestrictFieldEquiv b : ι.fieldRange) : F) ≠ 0 := by
     rw [hφb]
-    exact (map_ne_zero ι).2 (coeff_ne_zero_of_irreducible hirr)
+    exact (map_ne_zero ι).2 (ne_zero_of_irr hirr)
   have hαα := root_ne_other_of_ne_zero (α := α) hβ0
   let π0 := (minusPlusBridge (r := r) (by omega) hαF hαα).toMonoidHom.comp (ψ.toMonoidHom.comp q)
   have hs0 : Function.Surjective π0 :=

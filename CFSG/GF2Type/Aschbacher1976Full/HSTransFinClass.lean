@@ -11,16 +11,16 @@ namespace CFSG.GF2Type.Aschbacher1976Full.HS.TransFin
 open Equiv CFSG.GF2Type.Aschbacher1976Full.HS.Six
 
 theorem even_invol_supp {σ : Perm (Fin 6)} (h2 : σ * σ = 1) (h1 : σ ≠ 1)
-    (hs : Perm.sign σ = 1) : σ.support.card = 4 := by
+    (hs : Perm.sign σ = 1) : σ.supportFinset.card = 4 := by
   have hsq : σ ^ 2 = 1 := by rw [sq]; exact h2
   have hord : orderOf σ = 2 := orderOf_eq_prime hsq h1
   have hp : (orderOf σ).Prime := by rw [hord]; exact Nat.prime_two
   obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order hp
   rw [hord] at hn
-  have hsum : σ.support.card = 2 * (n + 1) := by
+  have hsum : σ.supportFinset.card = 2 * (n + 1) := by
     rw [← Equiv.Perm.sum_cycleType, hn]; simp; ring
-  have hle : σ.support.card ≤ 6 := by
-    have := Finset.card_le_univ σ.support
+  have hle : σ.supportFinset.card ≤ 6 := by
+    have := Finset.card_le_univ σ.supportFinset
     simpa using this
   have hsign := Equiv.Perm.sign_of_cycleType σ
   rw [hs, hn, Multiset.sum_replicate, Multiset.card_replicate] at hsign

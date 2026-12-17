@@ -253,7 +253,7 @@ theorem minusToral_frame (hp : p.Prime) (_hp2 : p ≠ 2) (_hp3 : p ≠ 3) (hf : 
   have hPconj : ∀ a : Fin TwistTag.D4.tag.rank → Lˣ,
       P⁻¹ * rootDiagUnit TwistTag.D4.tag a * P =
         rootDiagUnit TwistTag.D4.tag (fun i => a (TwistTag.D4.perm i)) := fun a =>
-    d4Minus_h90_conj a
+    LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t a
   have hmφ : φ (m' * y₁) = m' * y₁ := by
     apply hinj
     rw [hψφ, map_mul, hy₁]

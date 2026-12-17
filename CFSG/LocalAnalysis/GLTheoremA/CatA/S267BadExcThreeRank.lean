@@ -35,7 +35,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -44,9 +43,8 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -76,7 +74,7 @@ theorem rootDiagUnit_mem_torusGroup_of_pow_eq {B : Matrix (Fin τ.rank) (Fin τ.
     rw [Finset.prod_comm]
     have h2 : ∀ m, ∏ j, s m ^ (B m j * τ.cartan j l) = s m ^ ((N : ℤ) • (1 : Matrix
         (Fin τ.rank) (Fin τ.rank) ℤ)) m l := fun m => by
-      rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.prod_zpow_eq_zpow_sum'', ← hB,
+      rw [prodZpowSum, ← hB,
         Matrix.mul_apply]
     simp only [h2, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
     rw [Finset.prod_eq_single l (fun m _ hm => by simp [hm])

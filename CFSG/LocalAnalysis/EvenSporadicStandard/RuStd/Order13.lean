@@ -36,7 +36,7 @@ theorem commute_of_normalizing_order_thirteen {G : Type*} [Group G] [Finite G] {
     ext r
     rw [hσ, hf13]
     simp
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ13
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ13
   let e : {x : R // σ x = x} ≃ ↥(R ⊓ centralizer ({f} : Set G)) :=
     { toFun := fun x => ⟨(x.1 : G), x.1.2, mem_centralizer_singleton_iff.2 (by
         have h := congrArg Subtype.val x.2
@@ -50,10 +50,10 @@ theorem commute_of_normalizing_order_thirteen {G : Type*} [Group G] [Finite G] {
           _ = (y.1 : G) := by group)⟩
       left_inv := fun x => rfl
       right_inv := fun y => rfl }
-  have hfix : (σ.supportᶜ).card = Nat.card ↥(R ⊓ centralizer ({f} : Set G)) := by
-    have hs : (σ.supportᶜ : Finset R) = Finset.univ.filter (fun x => σ x = x) := by
+  have hfix : (σ.supportFinsetᶜ).card = Nat.card ↥(R ⊓ centralizer ({f} : Set G)) := by
+    have hs : (σ.supportFinsetᶜ : Finset R) = Finset.univ.filter (fun x => σ x = x) := by
       ext x
-      simp [Equiv.Perm.mem_support]
+      simp [Equiv.Perm.mem_supportFinset_iff]
     rw [hs, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card, Nat.card_congr e]
   rw [hfix, ← Nat.card_eq_fintype_card] at hmod
   have hdvd : Nat.card ↥(R ⊓ centralizer ({f} : Set G)) ∣ Nat.card R :=

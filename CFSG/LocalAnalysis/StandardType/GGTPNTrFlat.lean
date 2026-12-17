@@ -147,7 +147,7 @@ private theorem tpfl_kernel {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Su
       rw [hba, hfixj]
     have h2 : b * j * b⁻¹ = j := by
       have h2' := congrArg (fun t : ↥K => (t : G)) h1
-      rw [normalizerMonoidHom_apply_coe] at h2'
+      rw [GGRootNorm.coe_normalizerMonoidHom] at h2'
       simpa using h2'
     have h3 : b * j = j * b := by
       calc b * j = (b * j * b⁻¹) * b := by group

@@ -52,6 +52,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem eq_of_fixed_of_perfect (θ : Kc →* X) (hker : θ.ker ≤ Subgroup.cent
     rw [map_commutatorElement]
     have e1 : α x = x * (x⁻¹ * α x) := by group
     have e2 : α y = y * (y⁻¹ * α y) := by group
-    rw [e1, e2, CFSG.ClassicalInvolution.ModelFacts.commutatorElement_mul_central (hc x hx)
+    rw [e1, e2, commutatorElement_mul_center (hc x hx)
       (hc y hy)]
   intro r hr
   have := hle (hR ▸ hr)
@@ -133,7 +134,7 @@ theorem false_of_bad_class {m : ℕ} (hm : 8 ≤ m) (c : TCtx p f .POmegaOdd m �
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by fr_idx)) (by fr_idx)
   have hmemz : ∀ a (h : a < m), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < m), 2 ≤ a →
       ∃ b, ∃ hb : b < m, 2 ≤ b ∧ DNodes.Adj (⟨a, h⟩ : Fin m) ⟨b, hb⟩ := by
     intro a h ha
@@ -165,12 +166,12 @@ theorem false_of_bad_class {m : ℕ} (hm : 8 ≤ m) (c : TCtx p f .POmegaOdd m �
     IsLayerMember.of_not_commutes c hMz hNz (fun h => hNM h.symm) hNc
   obtain ⟨RzM, hRzM, hMR⟩ := hMlayer.exists_fund
   have hN₁z : N₁ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hN₁Ω c.hz.mem (commutes_symm hN₁K)
+    mem_centralizingMembers_of_commutes hN₁Ω c.hz.mem (Commutes.symm hN₁K)
   obtain ⟨WJ, hWJ⟩ := hN₁adj
   have hN₁layer : IsLayerMember c N₁ :=
     IsLayerMember.of_not_commutes c hN₁z (hmemz (m - 3) (by omega) (by omega))
       (fun e => ne_of_linearBlockStandardPair hWJ e.symm)
-      (fun hc' => not_commutes_of_linearBlockStandardPair hWJ (commutes_symm hc'))
+      (fun hc' => not_commutes_of_linearBlockStandardPair hWJ (Commutes.symm hc'))
   obtain ⟨RN, hRN, hN₁R⟩ := hN₁layer.exists_fund
   obtain ⟨g₀, tt, hiso, hsq, hconj, hvt, hdim⟩ := hlift
   have hcount : (Finset.univ.filter fun i : Fin m => tt i.val = 0).card = 1 := by
@@ -231,7 +232,7 @@ theorem false_of_bad_class {m : ℕ} (hm : 8 ≤ m) (c : TCtx p f .POmegaOdd m �
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by fr_idx)) (by fr_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hQ : (polarBilin (quadOdd m (GaloisField p f))).Nondegenerate :=
     nondegenerate_polarBilin_quadOdd m (GaloisField p f) h2
   have hdimV : Module.finrank (GaloisField p f) (Fin m ⊕ Fin m ⊕ Unit → GaloisField p f) =
@@ -316,7 +317,7 @@ theorem false_of_bad_class {m : ℕ} (hm : 8 ≤ m) (c : TCtx p f .POmegaOdd m �
     · exact (cq.commutes_iff hRN).mpr
         ((c.commutes_iff_fund hN₁z (hmemz (a + 3) (by omega) (by omega)) hRN hN₁R
           (hRz (a + 3) (by omega) (by omega)).2).mp
-          (commutes_symm (hN₁c (a + 3) (by omega) (by omega) (by omega))))
+          (Commutes.symm (hN₁c (a + 3) (by omega) (by omega) (by omega))))
   have hYM : ∀ k, Commutes (Y k) (RzM.map ρ) := by
     intro k
     fin_cases k
@@ -325,7 +326,7 @@ theorem false_of_bad_class {m : ℕ} (hm : 8 ≤ m) (c : TCtx p f .POmegaOdd m �
     · exact (cq.commutes_iff (hRf (m - 1) (by omega) (by omega))).mpr
         (hMcomm (m - 1) (by omega) (by omega)).symm
     · exact (cq.commutes_iff hRN).mpr
-        ((c.commutes_iff_fund hN₁z hMz hRN hN₁R hMR).mp (commutes_symm hN₁M))
+        ((c.commutes_iff_fund hN₁z hMz hRN hN₁R hMR).mp (Commutes.symm hN₁M))
   have hDc : c' (m - 6) = (Rz (m - 3)).map ρ := by
     show (Rz (m - 6 + 3)).map ρ = _
     rw [show m - 6 + 3 = m - 3 by omega]
@@ -389,7 +390,7 @@ theorem toralNormalB_lift_of_nodes {u : ℕ} (c : TCtx p f .POmegaOdd (u + 3 + 4
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by fr_idx)) (by fr_idx)
   have hmemz : ∀ a (h : a < u + 3 + 4), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < u + 3 + 4), 2 ≤ a →
       ∃ b, ∃ hb : b < u + 3 + 4, 2 ≤ b ∧ DNodes.Adj (⟨a, h⟩ : Fin (u + 3 + 4)) ⟨b, hb⟩ := by
     intro a h ha
@@ -453,7 +454,7 @@ theorem toralNormalB_lift_of_nodes {u : ℕ} (c : TCtx p f .POmegaOdd (u + 3 + 4
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by fr_idx)) (by fr_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map (locAut hΩ.conjInvariant htz).toMonoidHom =
       locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]

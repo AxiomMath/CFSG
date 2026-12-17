@@ -101,26 +101,6 @@ section Weyl
 
 variable {τ : Tag} {K : Type*} [Field K]
 
-theorem wordReflect_isRoot (w : List ℕ) : ∀ {ν : Fin τ.rank → ℤ}, IsRoot τ ν →
-    IsRoot τ (wordReflect τ w ν) := by
-  induction w with
-  | nil => intro ν h; exact h
-  | cons i w ih => intro ν h; exact ih (IsRoot.reflect _ h)
-
-theorem wordReflectInv_isRoot (w : List ℕ) : ∀ {ν : Fin τ.rank → ℤ}, IsRoot τ ν →
-    IsRoot τ (wordReflectInv τ w ν) := by
-  induction w with
-  | nil => intro ν h; exact h
-  | cons i w ih => intro ν h; exact IsRoot.reflect _ (ih h)
-
-theorem wordReflectInv_wordReflect (w : List ℕ) :
-    ∀ v : Fin τ.rank → ℤ, wordReflectInv τ w (wordReflect τ w v) = v := by
-  induction w with
-  | nil => intro v; rfl
-  | cons i w ih =>
-    intro v
-    rw [wordReflect_cons, wordReflectInv_cons, ih, reflect_reflect]
-
 theorem weylElt_one_rootVec
     (i : Fin τ.rank) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
     (weylElt τ K i 1 : Module.End K (RootModule τ K)) (rootVec τ K α) =
@@ -181,14 +161,14 @@ theorem pinnedX_rootVec_of_add_root
   set j := (pinnedData TwistTag.E6.tag δ).1 with hj
   have hfold : wordReflect TwistTag.E6.tag w (Pi.single j 1) = δ := foldl_reflect_pinnedData hδ
   set μ' := wordReflectInv TwistTag.E6.tag w μ with hμ'
-  have hμ'r : IsRoot TwistTag.E6.tag μ' := wordReflectInv_isRoot w hμ
+  have hμ'r : IsRoot TwistTag.E6.tag μ' := HardMathSupport.Cooperstein.Coordinator.FFExc.wordReflectInv_isRoot w hμ
   have hsum : wordReflect TwistTag.E6.tag w (μ' + Pi.single j 1) = μ + δ := by
     rw [wordReflect_add, wordReflect_wordReflectInv, hfold]
   have hroot : IsRoot TwistTag.E6.tag (μ' + Pi.single j 1) := by
     have e : μ' + Pi.single j 1 = wordReflectInv TwistTag.E6.tag w (μ + δ) := by
-      rw [← hsum, wordReflectInv_wordReflect]
+      rw [← hsum, HardMathSupport.Cooperstein.Coordinator.FFExc.wordReflectInv_wordReflect]
     rw [e]
-    exact wordReflectInv_isRoot w h
+    exact HardMathSupport.Cooperstein.Coordinator.FFExc.wordReflectInv_isRoot w h
   obtain ⟨s₁, hs₁, h₁⟩ := prodWeyl_rootVec_sgn (K := K) w hμ'r
   obtain ⟨s₂, hs₂, h₂⟩ := prodWeyl_rootVec_sgn (K := K) w hroot
   rw [wordReflect_wordReflectInv] at h₁

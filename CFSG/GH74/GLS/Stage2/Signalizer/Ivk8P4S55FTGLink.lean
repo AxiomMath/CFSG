@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55FTGQuot
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55R3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55GenAct
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8YCfgAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -132,7 +133,7 @@ theorem compData_of_link {k : Kind} {p : ℕ} {H P T : Subgroup G} {g : G} {Γ :
   · intro hc
     have h1 : YCfg.yAct J ⟨q h, hqN⟩ = 1 := (YCfg.yAct_eq_one_iff J ⟨q h, hqN⟩).mpr hc
     rw [hyβ, hβ] at h1
-    have hw1 : w = 1 := eq_one_of_conj_eq_one (center_quot_eq_bot hJq) h1
+    have hw1 : w = 1 := eq_one_of_conj_eq_one' (center_quot_eq_bot hJq) h1
     apply hy1
     rw [← e.apply_symm_apply y, ← hw, hw1, map_one]
 

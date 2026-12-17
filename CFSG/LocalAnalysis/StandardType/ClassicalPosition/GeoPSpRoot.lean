@@ -16,6 +16,9 @@ public import CFSG.Timmesfeld.ARS.Sec12Center
 public import CFSG.Timmesfeld.ARS.Sec13Closed
 public import CFSG.Timmesfeld.ARS.Sec13Maximal
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.LieType.Universal.SymplecticExtras.Matrices
 
 public section
 
@@ -24,58 +27,6 @@ namespace CFSG.StandardType.ClassicalPosition
 open Matrix
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.StandardType
-
-private theorem gSpr_J_transpose {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)ᵀ =
-      Matrix.fromBlocks 0 1 (-1) 0 := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks, Matrix.one_apply, CharTwo.neg_eq, eq_comm]
-
-private theorem gSpr_J_mul_self {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      Matrix.fromBlocks 0 1 (-1) 0 = 1 := by
-  rw [Matrix.fromBlocks_multiply]
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.one_apply, CharTwo.neg_eq]
-
-private theorem gSpr_J_mulVec_single {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (b : Fin n ⊕ Fin n) :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ
-        Pi.single b 1 = Pi.single b.swap 1 := by
-  ext k
-  rcases b with i | i <;> rcases k with k | k <;>
-    simp [Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.fromBlocks, Matrix.one_apply, CharTwo.neg_eq, eq_comm]
-
-private theorem gSpr_mat_mul_inv {n : ℕ} {F : Type} [Field F] (u : ↥(CFSG.Open.StatedSp n F)) :
-    (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *
-      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) = 1 := by
-  rw [← map_mul, mul_inv_cancel, map_one]
-
-private theorem gSpr_mat_inv_mul {n : ℕ} {F : Type} [Field F] (u : ↥(CFSG.Open.StatedSp n F)) :
-    (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) *
-      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) = 1 := by
-  rw [← map_mul, inv_mul_cancel, map_one]
-
-private theorem gSpr_mat_inv_eq {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (u : ↥(CFSG.Open.StatedSp n F)) :
-    (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) =
-      (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-        (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u)ᵀ *
-        (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) := by
-  have hsp : (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u)ᵀ *
-      (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-        (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) =
-      Matrix.fromBlocks 0 1 (-1) 0 :=
-    (CFSG.Open.StatedAPI.mem_statedSp_iff).1 u.2
-  have h2 : ((Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u)ᵀ *
-      Matrix.fromBlocks 0 1 (-1) 0) *
-        (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) = 1 := by
-    rw [Matrix.mul_assoc, Matrix.mul_assoc,
-      ← Matrix.mul_assoc _ (Matrix.fromBlocks 0 1 (-1) 0), hsp, gSpr_J_mul_self]
-  exact (left_inv_eq_right_inv h2 (gSpr_mat_mul_inv u)).symm
 
 private theorem gSpr_transpose_inv_mul_J {n : ℕ} {F : Type} [Field F] [CharP F 2]
     (u : ↥(CFSG.Open.StatedSp n F)) :
@@ -87,7 +38,7 @@ private theorem gSpr_transpose_inv_mul_J {n : ℕ} {F : Type} [Field F] [CharP F
       (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
         (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *
         (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) := by
-    rw [gSpr_mat_inv_eq, Matrix.transpose_mul, Matrix.transpose_mul, gSpr_J_transpose,
+    rw [gSpr_mat_inv_eq, Matrix.transpose_mul, Matrix.transpose_mul, spBlockGram_transpose,
       Matrix.transpose_transpose]
     noncomm_ring
   rw [htrans]
@@ -97,54 +48,7 @@ private theorem gSpr_transpose_inv_mul_J {n : ℕ} {F : Type} [Field F] [CharP F
     Matrix.fromBlocks 0 1 (-1) 0 * CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u
   rw [Matrix.mul_assoc ((Matrix.fromBlocks 0 1 (-1) 0) *
       (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u))
-      (Matrix.fromBlocks 0 1 (-1) 0), gSpr_J_mul_self, Matrix.mul_one]
-
-private theorem gSpr_vecMul_eq_transpose_mulVec {n : ℕ} {F : Type} [Field F]
-    (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (z : Fin n ⊕ Fin n → F) :
-    z ᵥ* A = Aᵀ *ᵥ z := by
-  have h := Matrix.vecMul_transpose (A := Aᵀ) z
-  rwa [Matrix.transpose_transpose] at h
-
-private theorem gSpr_conj_vecMulVec {n : ℕ} {F : Type} [Field F]
-    (u : ↥(CFSG.Open.StatedSp n F)) (x y : Fin n ⊕ Fin n → F) (c : F)
-    (h : GL (Fin n ⊕ Fin n) F)
-    (hh : (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) = 1 + c • Matrix.vecMulVec x y) :
-    (((MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h : GL (Fin n ⊕ Fin n) F) :
-        Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      1 + c • Matrix.vecMulVec
-        ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ x)
-        (y ᵥ* (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹)) := by
-  rw [show (MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h =
-      (u : GL (Fin n ⊕ Fin n) F) * h * (u : GL (Fin n ⊕ Fin n) F)⁻¹ from rfl]
-  rw [Units.val_mul, Units.val_mul]
-  change (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *
-      (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) = _
-  rw [hh]
-  simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul,
-    Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, gSpr_mat_mul_inv]
-
-private theorem gSpr_conj_add_vecMulVec {n : ℕ} {F : Type} [Field F]
-    (u : ↥(CFSG.Open.StatedSp n F)) (x y x' y' : Fin n ⊕ Fin n → F) (c : F)
-    (h : GL (Fin n ⊕ Fin n) F)
-    (hh : (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      1 + c • (Matrix.vecMulVec x y + Matrix.vecMulVec x' y')) :
-    (((MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h : GL (Fin n ⊕ Fin n) F) :
-        Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      1 + c • (Matrix.vecMulVec
-          ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ x)
-          (y ᵥ* (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹)) +
-        Matrix.vecMulVec ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ x')
-          (y' ᵥ* (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹))) := by
-  rw [show (MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h =
-      (u : GL (Fin n ⊕ Fin n) F) * h * (u : GL (Fin n ⊕ Fin n) F)⁻¹ from rfl]
-  rw [Units.val_mul, Units.val_mul]
-  change (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *
-      (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) = _
-  rw [hh]
-  simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul,
-    Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, gSpr_mat_mul_inv]
+      (Matrix.fromBlocks 0 1 (-1) 0), jMat_mul_self, Matrix.mul_one]
 
 private theorem gSpr_conj_matTransvGroup_le {n : ℕ} {F : Type} [Field F] [CharP F 2]
     (u : ↥(CFSG.Open.StatedSp n F)) (v : Fin n ⊕ Fin n → F) :
@@ -375,10 +279,10 @@ private theorem gSpr_std_altSiegel_diff {n : ℕ} {F : Type} [Field F] [CharP F 
     simp [Symplectic.SpExtras.E, CharTwo.sub_eq_add]
   have hJ₁ : (Matrix.fromBlocks 0 1 (-1) 0 :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ Pi.single (Sum.inr j) 1 =
-      Pi.single (Sum.inl j) 1 := gSpr_J_mulVec_single _
+      Pi.single (Sum.inl j) 1 := J_mulVec_single _
   have hJ₂ : (Matrix.fromBlocks 0 1 (-1) 0 :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ Pi.single (Sum.inl i) 1 =
-      Pi.single (Sum.inr i) 1 := gSpr_J_mulVec_single _
+      Pi.single (Sum.inr i) 1 := J_mulVec_single _
   apply le_antisymm
   · rintro x ⟨y, hy, rfl⟩
     obtain ⟨c, rfl⟩ := (Symplectic.SpExtras.mem_rootGroup_iff hr).1 hy

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveTypeALift
 public import CFSG.LocalAnalysis.StandardType.GGNbrGraphFieldLinear
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ theorem eq_of_mul_mem_center {H X : Type*} [Group H] [Group X] (hH : commutator 
     have ea : f₂ a = f₁ a * ((f₁ a)⁻¹ * f₂ a) := by group
     have eb : f₂ b = f₁ b * ((f₁ b)⁻¹ * f₂ b) := by group
     rw [map_commutatorElement, map_commutatorElement, ea, eb,
-      commutatorElement_mul_mem_center (h a) (h b)]
+      CFSG.commutatorElement_mul_center (h a) (h b)]
   ext g
   exact hle (hH ▸ Subgroup.mem_top g)
 

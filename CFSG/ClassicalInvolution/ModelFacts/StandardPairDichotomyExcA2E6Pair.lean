@@ -18,17 +18,6 @@ section RankOne
 
 variable {K : Type} [Field K]
 
-theorem mem_stdRankOne_e6_iff' {β : Fin (Tag.rank .E6) → ℤ} (hβ : IsRoot .E6 β)
-    (r : ↥(adjointGroup .E6 K)) :
-    r ∈ stdRankOne (e6AdjDatum K) β ↔
-      ∃ A : SL2 K, (r : ModGL .E6 K) = rootSL2 .E6 K β A := by
-  have hb := subgroupOf_rootSubgroup_sup_eq (K := K) (rootOperatorFamily .E6) hβ
-  have hL := (exceptional_Lang_root_rank_one_torus_transport .E6 K hβ).1
-  change r ∈ rootGroup (rootOperatorFamily .E6) K β ⊔
-    rootGroup (rootOperatorFamily .E6) K (-β) ↔ _
-  rw [← hb, Subgroup.mem_subgroupOf, ← hL, rootRankOneGroup, MonoidHom.mem_range]
-  exact exists_congr fun A => eq_comm
-
 theorem rootSL2_HSL_eq_thetaDiag_E6 {β : Fin (Tag.rank .E6) → ℤ} (hβ : IsRoot .E6 β) (c : Kˣ) :
     rootSL2 .E6 K β (HSL c) = rootDiagUnit .E6 (thetaDiag β c) := by
   obtain ⟨-, hdH, -, -, hact, -, -, -⟩ :=
@@ -49,11 +38,11 @@ theorem rootSL2_HSL_eq_thetaDiag_E6 {β : Fin (Tag.rank .E6) → ℤ} (hβ : IsR
     rw [rootDiag_rootVec _ (isRoot_single .E6 i), hs]
   rw [h2] at h1
   have hne : rootVec .E6 K (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single .E6 i)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single .E6 i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h3 := smul_left_injective K hne h1
   have h4 : 2 * iform β (Pi.single i 1) / iform β β = iform β (Pi.single i 1) := by
-    rw [iform_self_isRoot_E6 hβ]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hβ]
     omega
   rw [h4] at h3
   exact Units.ext h3
@@ -71,7 +60,7 @@ theorem eq_signDiagE6_of_orderOf_eq_two (hK : ringChar K ≠ 2) {β : Fin (Tag.r
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   have hinj : Function.Injective (rootSL2 .E6 K β) :=
     ((exceptional_Lang_root_rank_one_data .E6 K β).2.2.2.2.2.2.2.1 hK).1
-  obtain ⟨A, hA⟩ := (mem_stdRankOne_e6_iff' hβ c).1 hc
+  obtain ⟨A, hA⟩ := (OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen hβ c).1 hc
   obtain ⟨hc1, hne⟩ := (orderOf_eq_prime_iff (p := 2)).1 hc2
   have hAA : A * A = 1 := by
     apply hinj
@@ -90,16 +79,16 @@ theorem signDiagE6_mem_stdRankOne {β : Fin (Tag.rank .E6) → ℤ} (hβ : IsRoo
         rw [signDiagE6, ← rootSL2_HSL_eq_thetaDiag_E6 hβ (-1)]
         exact rootSL2_mem_adjointGroup _ _⟩ : ↥(adjointGroup .E6 K)) ∈
       stdRankOne (e6AdjDatum K) β :=
-  (mem_stdRankOne_e6_iff' hβ _).2 ⟨HSL (-1), (rootSL2_HSL_eq_thetaDiag_E6 hβ (-1)).symm⟩
+  (OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen hβ _).2 ⟨HSL (-1), (rootSL2_HSL_eq_thetaDiag_E6 hβ (-1)).symm⟩
 
 theorem conj_mem_stdRankOne_of_mem_h1E6 {g : ↥(adjointGroup .E6 K)}
     (hg : (g : ModGL .E6 K) ∈ h1E6 K) {x : ↥(adjointGroup .E6 K)}
     (hx : x ∈ stdRankOne (e6AdjDatum K) thetaE6) :
     g * x * g⁻¹ ∈ stdRankOne (e6AdjDatum K) thetaE6 := by
-  obtain ⟨B, hB⟩ := (mem_stdRankOne_e6_iff' isRoot_thetaE6 x).1 hx
+  obtain ⟨B, hB⟩ := (OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen isRoot_thetaE6 x).1 hx
   obtain ⟨n, hn, A, hgA⟩ := hg
   obtain ⟨A', hA'⟩ := exists_levi_conj_rootSL2_eq_E6 hn (A * B * A⁻¹)
-  refine (mem_stdRankOne_e6_iff' isRoot_thetaE6 _).2 ⟨A', ?_⟩
+  refine (OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen isRoot_thetaE6 _).2 ⟨A', ?_⟩
   rw [← hA']
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, hgA, hB, map_mul, map_inv]
   group
@@ -146,7 +135,7 @@ theorem isPartnerE6_of_isPartner {p e : ℕ} [Fact p.Prime] {δ : Fin (Tag.rank 
   refine ⟨hδ, ?_⟩
   rw [IsPartner, lenSq, hform, hform] at hp
   have h3 : c * (2 * (iform thetaE6 δ : ℚ)) = c * (-2) := by
-    have : (iform δ δ : ℚ) = 2 := by exact_mod_cast iform_self_isRoot_E6 hδ
+    have : (iform δ δ : ℚ) = 2 := by exact_mod_cast HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hδ
     rw [this] at hp
     linear_combination hp
   have h4 := mul_left_cancel₀ hc.ne' h3
@@ -214,13 +203,13 @@ theorem injOn_e6Isogeny_stdRankOne (hp2 : p ≠ 2) (hadm : StatedLieAdmissible .
       have hx' : e6Isogeny (GaloisField p e) x ∈ stdRankOne (e6AdjDatum (GaloisField p e)) β := by
         rw [← hmap]
         exact Subgroup.mem_map_of_mem _ hx
-      obtain ⟨A, hA⟩ := (mem_stdRankOne_e6_iff' hβ _).1 hx'
+      obtain ⟨A, hA⟩ := (OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen hβ _).1 hx'
       exact ⟨A, hA.symm⟩
     · rintro ⟨A, rfl⟩
       have hx' : (⟨rootSL2 .E6 (GaloisField p e) β A, rootSL2_mem_adjointGroup _ _⟩ :
           ↥(adjointGroup .E6 (GaloisField p e))) ∈
             stdRankOne (e6AdjDatum (GaloisField p e)) β :=
-        (mem_stdRankOne_e6_iff' hβ _).2 ⟨A, rfl⟩
+        (OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen hβ _).2 ⟨A, rfl⟩
       rw [← hmap] at hx'
       obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.1 hx'
       exact ⟨x, hx, congrArg Subtype.val hxy⟩
@@ -347,7 +336,7 @@ theorem eq_of_mem_longestFundamental_E6 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
         MonoidHom.coe_ofClass, MulAut.conj_apply]
       group
     rw [h3, ← Subgroup.map_map, hconj]
-  exact eq_of_map_eq_of_isPerfect (e6Isogeny (GaloisField p e)) ker_e6Isogeny_le_center
+  exact StandardType.TableCRes.tcPerfect_eq_of_map_eq (e6Isogeny (GaloisField p e)) ker_e6Isogeny_le_center
     (commutator_eq_of_mem_longestFundamental (t := .E6) hp2 hq trivial hadm hR)
     (commutator_eq_of_mem_longestFundamental (t := .E6) hp2 hq trivial hadm hR') hmap
 
@@ -362,7 +351,7 @@ theorem conj_stdRankOne_theta_E6 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
       stdRankOne (e6Datum (GaloisField p e)) thetaE6 := by
   have hK := ringChar_galoisField_ne_two (p := p) (e := e) hp2
   have hθ := stdRankOne_mem_longestFundamental_E6 hadm (p := p) (e := e) isRoot_thetaE6
-  refine eq_of_map_eq_of_isPerfect (e6Isogeny (GaloisField p e)) ker_e6Isogeny_le_center
+  refine StandardType.TableCRes.tcPerfect_eq_of_map_eq (e6Isogeny (GaloisField p e)) ker_e6Isogeny_le_center
     (commutator_eq_of_mem_longestFundamental (t := .E6) hp2 hq trivial hadm
       (map_conj_mem_longestFundamental u hθ))
     (commutator_eq_of_mem_longestFundamental (t := .E6) hp2 hq trivial hadm hθ) ?_

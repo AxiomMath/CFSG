@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.M24S.ExtraspecialGroup
 public import CFSG.CGT.M24S.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -83,7 +85,7 @@ theorem sq_mem_T {x : G} (hx : x ∈ c.E) : x ^ 2 ∈ T := by
   refine eq_of_mulVec_e0 _ _ ?_ (one_mulVec e0) ?_ ?_
   · rw [← mulVec_mulVec, he, he]
   · rw [blk_mul _ _ he, c.blk_of_mem_E hx, mul_one, blk_one]
-  · rw [top_mul _ _ he, c.blk_of_mem_E hx, vecMul_one, vec_add_self, top_one]
+  · rw [top_mul _ _ he, c.blk_of_mem_E hx, vecMul_one, inv_add_self_fin, top_one]
 
 theorem tail_vec_sq_mul {x t : G} (hx : x ∈ c.E) (ht : t ∈ T) :
     tail (c.vec ((x * t) ^ 2)) = tail (c.vec (x ^ 2)) := by
@@ -95,7 +97,7 @@ theorem tail_vec_sq_mul {x t : G} (hx : x ∈ c.E) (ht : t ∈ T) :
     group
   rw [heq, c.vec_mul (c.sq_mem_T hx) (T.mul_mem hc ht), c.vec_mul hc ht,
     c.vec_conj (H.inv_mem hH) ht, tail_add, tail_add,
-    tail_mulVec _ (c.mulVec_e0_of_mem_E hxi), c.blk_of_mem_E hxi, one_mulVec, vec_add_self,
+    tail_mulVec _ (c.mulVec_e0_of_mem_E hxi), c.blk_of_mem_E hxi, one_mulVec, inv_add_self_fin,
     add_zero]
 
 theorem tail_vec_sq_conj {g x : G} (hg : g ∈ H ⊓ Subgroup.centralizer ({z} : Set G))
@@ -125,7 +127,7 @@ theorem tail_vec_sq_eq_zero {x : G} (hx : x ∈ c.E) : tail (c.vec (x ^ 2)) = 0 
   · apply hw
     have hxT : x ∈ T := by
       rw [← c.mat_eq_one_iff hxH, c.mat_eq_mk4_of_mem_E hx, ha, mk4_zero_one]
-    rw [pow_two, c.vec_mul hxT hxT, vec_add_self, tail_zero]
+    rw [pow_two, c.vec_mul hxT hxT, inv_add_self_fin, tail_zero]
   · obtain ⟨B, hBB, haB, hBw⟩ := exists_transvection ha hw
     obtain ⟨g, hg, hgB⟩ := c.exists_mem_cent B (det_eq_one_of_mul_self hBB)
     have hy := c.conj_mem_E hg hx
@@ -153,7 +155,7 @@ theorem sq_eq_one_or_eq_z {x : G} (hx : x ∈ c.E) : x ^ 2 = 1 ∨ x ^ 2 = z := 
 include c in
 theorem z_sq : z ^ 2 = 1 :=
   c.eq_of_vec_eq (T.pow_mem c.mem 2) T.one_mem
-    (by rw [pow_two, c.vec_mul c.mem c.mem, vec_add_self, c.vec_one])
+    (by rw [pow_two, c.vec_mul c.mem c.mem, inv_add_self_fin, c.vec_one])
 
 include c in
 theorem z_ne_one : z ≠ 1 := by

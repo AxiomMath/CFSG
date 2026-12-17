@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineKGXLang
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineKGXFixedTorus
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -56,7 +57,7 @@ theorem triD4Line_centralizer_z0_eq
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   have hσ3 : σ ^ 3 = 1 := by
     ext c
-    rw [ringEquiv_pow_three_apply]
+    rw [iter_three]
     have hiter : σ (σ (σ c)) = c ^ Nat.card K := by
       rw [hσ, hσ, hσ]
       calc ((c ^ 2 ^ n) ^ 2 ^ n) ^ 2 ^ n
@@ -68,7 +69,7 @@ theorem triD4Line_centralizer_z0_eq
     simp
   have h3 : ∀ c, σ (σ (σ c)) = c := by
     intro c
-    rw [← ringEquiv_pow_three_apply σ c, hσ3]
+    rw [← iter_three σ c, hσ3]
     rfl
   have hΓ : CFSG.Blueprint.twistedFixedGroup TwistTag.D4 K σ.toRingHom =
       graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=

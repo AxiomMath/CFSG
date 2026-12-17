@@ -22,6 +22,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.PartOne.S11d.PlaneCases
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Models.Transport
 
 public section
 
@@ -33,22 +36,6 @@ open CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.Sec4.Census
 open CFSG.RankThree.PartOne.OutStructure
 open CFSG.ComponentClassification.PresentationLocal (sympFour antidiagGram omegaPerm)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem isPerfect_of_simple_nonab {K : Type} [Group K] (hS : IsSimpleGroup K)
-    (hnc : ∃ a b : K, a * b ≠ b * a) : Group.IsPerfect K := by
-  rw [Group.isPerfect_def]
-  rcases Subgroup.Normal.eq_bot_or_eq_top (commutator K) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have hm : a * b * a⁻¹ * b⁻¹ ∈ commutator K :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    have h1 : a * b * a⁻¹ * b⁻¹ = 1 := by
-      rw [h, Subgroup.mem_bot] at hm
-      exact hm
-    apply hab
-    calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-      _ = b * a := by rw [h1, one_mul]
-  · exact h
 
 theorem not_simple_of_card_dvd {S X : Type} [Group S] [Finite S] [Group X] {a b : ℕ}
     (hX : Nat.card X ∣ 2 ^ a * 3 ^ b) (hS : IsSimpleGroup S) (hnab : ∃ x y : S, x * y ≠ y * x)
@@ -164,7 +151,7 @@ theorem outPChain_psp_two_odd {T : Type} [Group T] [Finite T] {ℓ p : ℕ} (hp 
 
 theorem stated_of_lieModel {S X : Type} [Group S] [Group X] (e : S ≃* X) {t : StatedLieTag}
     {n ℓ f : ℕ} (hm : LieModel X t n ℓ f) (hn : n ≠ 0) : StatedClassicalModel S t n ℓ f :=
-  CFSG.Models.LieModel.statedClassicalModel_of_ne_zero hn (lieModel_of_mulEquiv e hm)
+  CFSG.Models.LieModel.statedClassicalModel_of_ne_zero hn (KFacts.KS21Mult.lieModel_of_mulEquiv e hm)
 
 theorem chain_psl {S X : Type} [Group S] [Group X] (e : S ≃* X) {n ℓ f p : ℕ} (hp : p.Prime)
     (hp7 : 7 ≤ p) (hm : LieModel X .PSL n ℓ f) (hn : n ≠ 0)
@@ -198,10 +185,6 @@ theorem chain_pomegaMinus {S X : Type} [Group S] [Group X] (e : S ≃* X) {n ℓ
   outPChain_of_stated hp hp7 (stated_of_lieModel e hm hn)
     (Or.inr (Or.inr (Or.inr (Or.inr rfl)))) (fun h => nomatch h) (fun h => nomatch h)
     (fun h => nomatch h)
-
-theorem two_pow_ne_of_two_le' {n : ℕ} (hn : 2 ≤ n) : 2 ^ n ≠ 2 ∧ 2 ^ n ≠ 3 := by
-  have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  omega
 
 structure OutPInputs : Prop where
   ree : ∀ (hr : (TauCeti.LieTypeIndex.reeG2 1).Valid) {Y : Type} [Group Y],
@@ -305,7 +288,7 @@ theorem kFactOutP_of_inputs (hI : OutPInputs) : KFactOutP := by
       obtain ⟨f⟩ := hf
       rcases (by omega : n = 1 ∨ 2 ≤ n) with rfl | hn2
       · exact (not_simple_projSL_two 2 (Or.inl rfl) hS hnab f).elim
-      · have hne := two_pow_ne_of_two_le' hn2
+      · have hne := two_pow_ne_of_two_le hn2
         exact chain_psl f hp hp7 (lieModel_projSL (n := 2) (p := 2) (e := n)
           ⟨Nat.prime_two, by omega, le_refl 2, fun h => hne.1 (Prod.mk.inj h).2,
             fun h => hne.2 (Prod.mk.inj h).2⟩) (by norm_num) (fun h => absurd h (by norm_num))
@@ -318,7 +301,7 @@ theorem kFactOutP_of_inputs (hI : OutPInputs) : KFactOutP := by
       obtain ⟨f⟩ := hf
       rcases (by omega : n = 1 ∨ 2 ≤ n) with rfl | hn2
       · exact (not_simple_projSU_three_two hS hnab f).elim
-      · have hne := two_pow_ne_of_two_le' hn2
+      · have hne := two_pow_ne_of_two_le hn2
         exact chain_psu f hp hp7 (lieModel_projSU (n := 3) (p := 2) (e := n)
           ⟨Nat.prime_two, by omega, le_refl 3, fun h => hne.1 (Prod.mk.inj h).2⟩) (by norm_num)
           (hlt (by norm_num) (by norm_num))
@@ -326,7 +309,7 @@ theorem kFactOutP_of_inputs (hI : OutPInputs) : KFactOutP := by
       obtain ⟨f⟩ := hf
       rcases (by omega : n = 1 ∨ 2 ≤ n) with rfl | hn2
       · exact (not_simple_projSp_two_two hS hnab f).elim
-      · have hne := two_pow_ne_of_two_le' hn2
+      · have hne := two_pow_ne_of_two_le hn2
         exact chain_psp f hp hp7 (lieModel_projSp (n := 2) (p := 2) (e := n)
           ⟨Nat.prime_two, by omega, le_refl 2, fun h => hne.1 (Prod.mk.inj h).2⟩) (by norm_num)
           (fun _ => rfl)

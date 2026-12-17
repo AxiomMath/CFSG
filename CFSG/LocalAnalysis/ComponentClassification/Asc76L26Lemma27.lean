@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Alpha27
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Four
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Reduce
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Bender
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +25,7 @@ theorem commute_of_memberSet27 (h : Hyp27 S 𝒯) {x y : G} (hx : x ∈ memberSe
   · subst hT
     have := (h.cyclic T₁ hT₁).1
     exact congrArg Subtype.val (mul_comm' (⟨x, hxT⟩ : T₁) ⟨y, hyT⟩)
-  · exact commute_of_commutator_eq_bot (h.comm T₁ hT₁ T₂ hT₂ hT) hxT hyT
+  · exact comm_of_commutator_eq_bot (h.comm T₁ hT₁ T₂ hT₂ hT) hxT hyT
 
 omit [Finite G] in
 theorem isMulCommutative_closure27 (h : Hyp27 S 𝒯) :
@@ -106,7 +109,7 @@ theorem exists_sylow_position27 (h : Hyp27 S 𝒯) {x : G} (hxA : x ∈ closure 
   have hQH : Q ≤ fusionGen Γ := by
     obtain ⟨c, -, hc⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf h.sylow
       hQ.isPGroup le_top
-    have hle := rightConjugate_mono (hc.trans hSH) c⁻¹
+    have hle := AschbacherTheorem3.rightConjugate_le_rightConjugate (hc.trans hSH) c⁻¹
     rw [rightConjugate_inv] at hle
     have hvc : v ∈ rightConjugate (fusionGen Γ) c⁻¹ := hle (hAQ hvA)
     rw [mem_rightConjugate_fusionGen_iff h.sylow h.closed hΓS hvΓ] at hvc
@@ -119,17 +122,17 @@ theorem exists_sylow_position27 (h : Hyp27 S 𝒯) {x : G} (hxA : x ∈ closure 
   obtain ⟨h₀, hh₀, hQS⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf
     (h.sylow.of_le hSH le_top) hQ.isPGroup hQH
   have hAA : rightConjugate A h₀ ≤ A :=
-    rightConjugate_closure_le h.closed ((rightConjugate_mono hAQ h₀).trans hQS)
+    rightConjugate_closure_le h.closed ((AschbacherTheorem3.rightConjugate_le_rightConjugate hAQ h₀).trans hQS)
   have hx'A : h₀⁻¹ * x * h₀ ∈ A :=
     hAA (by rw [mem_rightConjugate_iff]; simpa [mul_assoc] using hxA)
   refine ⟨h₀, hh₀, hx'A, ?_⟩
   have hYeq := rightConjugate_centralizer_singleton x h₀
   have hQ'Y : rightConjugate Q h₀ ≤ centralizer ({h₀⁻¹ * x * h₀} : Set G) := by
     rw [← hYeq]
-    exact rightConjugate_mono hQ.le h₀
+    exact AschbacherTheorem3.rightConjugate_le_rightConjugate hQ.le h₀
   have hQ'syl : IsSylowOf 2 (rightConjugate Q h₀) (centralizer ({h₀⁻¹ * x * h₀} : Set G)) := by
     rw [← hYeq]
-    apply isSylowOf_of_card (rightConjugate_mono hQ.le h₀)
+    apply isSylowOf_of_card (AschbacherTheorem3.rightConjugate_le_rightConjugate hQ.le h₀)
     rw [rightConjugate_card, hQ.card_eq, rightConjugate_card]
   have := hQ'syl.eq_of_le (le_inf hQS hQ'Y) inf_le_right (h.sylow.isPGroup.to_le inf_le_left)
   rw [this]
@@ -204,7 +207,7 @@ theorem oddCore_eq_bot27 (IH : Statement27 (Nat.card G - 1)) (h : Hyp27 S 𝒯)
   refine fusionGen_eq_top_of_quot27 IH h (N := CFSG.Assembly.oddCore G) (fun T hT => ?_)
     (oddCore_le_fusionGen hV4 hVe hVΓ) ?_
   · rw [inf_comm]
-    exact inf_eq_bot_of_odd_of_isPGroup (odd_card_oddCore G)
+    exact LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup (odd_card_oddCore G)
       (h.sylow.isPGroup.to_le (h.le T hT))
   · have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.Assembly.oddCore G)
     have h2 : 1 < Nat.card (CFSG.Assembly.oddCore G) := by
@@ -255,16 +258,6 @@ theorem not_central_involution27 (IH : Statement27 (Nat.card G - 1)) (h : Hyp27 
     rw [Nat.card_zpowers, hu2] at h1
     have h3 : 0 < Nat.card (G ⧸ zpowers u) := Nat.card_pos
     omega
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_mul_self {y : G} (hy : y * y = 1) : IsPGroup 2 (zpowers y) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_cases h1 : y = 1
-  · rw [h1, zpowers_one_eq_bot]
-    exact IsPGroup.of_bot
-  · apply IsPGroup.of_card (n := 1)
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_eq_prime (by rw [sq]; exact hy) h1
 
 theorem false_of_beta27 (IH : Statement27 (Nat.card G - 1)) (h : Hyp27 S 𝒯)
     (hZ : ∀ c ∈ center G, orderOf c ≠ 2) {x : G} (hxA : x ∈ closure (memberSet 𝒯))
@@ -330,7 +323,7 @@ theorem false_of_beta27 (IH : Statement27 (Nat.card G - 1)) (h : Hyp27 S 𝒯)
   have hP₀ : IsSylowOf 2 (rightConjugate (S ⊓ centralizer ({x₁} : Set G)) g₀)
       (centralizer ({d} : Set G)) := by
     rw [hCd]
-    apply isSylowOf_of_card (rightConjugate_mono hsyl₁.le g₀)
+    apply isSylowOf_of_card (AschbacherTheorem3.rightConjugate_le_rightConjugate hsyl₁.le g₀)
     rw [rightConjugate_card, hsyl₁.card_eq, rightConjugate_card]
   obtain ⟨c, hc, hcle⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hP₀
     (h.sylow.isPGroup.to_le inf_le_left) (inf_le_right : S ⊓ centralizer ({d} : Set G) ≤ _)
@@ -340,12 +333,12 @@ theorem false_of_beta27 (IH : Statement27 (Nat.card G - 1)) (h : Hyp27 S 𝒯)
     calc g⁻¹ * x₁ * g = c * d * c⁻¹ := by rw [hgdef, hddef]; group
       _ = d := by rw [hcd]; group
   have hCS : S ⊓ centralizer ({d} : Set G) ≤ rightConjugate S g := by
-    have := rightConjugate_mono hcle c⁻¹
+    have := AschbacherTheorem3.rightConjugate_le_rightConjugate hcle c⁻¹
     rw [rightConjugate_inv, rightConjugate_mul] at this
-    exact this.trans (rightConjugate_mono inf_le_left g)
+    exact this.trans (AschbacherTheorem3.rightConjugate_le_rightConjugate inf_le_left g)
   have hCdH : centralizer ({d} : Set G) ≤ rightConjugate H g := by
     rw [← hdg, ← rightConjugate_centralizer_singleton]
-    exact rightConjugate_mono hCx₁ g
+    exact AschbacherTheorem3.rightConjugate_le_rightConjugate hCx₁ g
   have hg : g ∉ H := by
     intro hgH
     apply hg₀
@@ -459,7 +452,7 @@ theorem false_of_beta27 (IH : Statement27 (Nat.card G - 1)) (h : Hyp27 S 𝒯)
     have hcomm1 := h.comm _ hT₁' T₁ hT₁ hne
     rw [hQw, mem_rightConjugate_iff] at hb
     rw [mem_rightConjugate_iff] at ha
-    have hc1 := commute_of_commutator_eq_bot hcomm1 hb ha
+    have hc1 := comm_of_commutator_eq_bot hcomm1 hb ha
     have h2 : g * (b * a) * g⁻¹ = g * (a * b) * g⁻¹ := by
       calc g * (b * a) * g⁻¹ = (g * b * g⁻¹) * (g * a * g⁻¹) := by group
         _ = (g * a * g⁻¹) * (g * b * g⁻¹) := hc1
@@ -476,14 +469,6 @@ theorem false_of_beta27 (IH : Statement27 (Nat.card G - 1)) (h : Hyp27 S 𝒯)
   have h3 := (hΓH _ hyΓ g⁻¹).mp (by rw [mem_rightConjugate_iff]; simpa [mul_assoc] using hzH)
   exact (H.inv_mem_iff).mp h3
 
-omit [Finite G] in
-theorem fusionIsBenderGroup_congr {X X' : Type*} [Group X] [Group X'] (e : X ≃* X')
-    (h : fusionIsBenderGroup X) : fusionIsBenderGroup X' := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.symm.trans e'⟩⟩)
-
 theorem false_of_bender27' (h : Hyp27 S 𝒯) {K : Subgroup G} [K.Normal]
     (hK : fusionIsBenderGroup K) {a : G} (haΓ : a ∈ memberSet 𝒯) (haK : a ∈ K)
     (ha2 : orderOf a = 2) : False := by
@@ -493,7 +478,7 @@ theorem false_of_bender27' (h : Hyp27 S 𝒯) {K : Subgroup G} [K.Normal]
   have hSY : S ≤ Y := le_sup_right
   have hKYn : (K.subgroupOf Y).Normal := Subgroup.Normal.subgroupOf inferInstance Y
   have hKYB : fusionIsBenderGroup (K.subgroupOf Y) :=
-    fusionIsBenderGroup_congr (subgroupOfEquivOfLe hKY).symm hK
+    QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv (subgroupOfEquivOfLe hKY).symm hK
   obtain ⟨P, hP⟩ := (h.sylow.of_le hSY le_top).exists_sylow_eq_subgroupOf
   have hKP : K.subgroupOf Y ⊔ (P : Subgroup Y) = ⊤ := by
     rw [hP, ← subgroupOf_sup hKY hSY, subgroupOf_self]

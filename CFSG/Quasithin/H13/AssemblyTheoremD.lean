@@ -8,26 +8,14 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.H13.Statements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique
-
-theorem alternatingGroup_five_nonabelian : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, ?_⟩, ⟨Equiv.swap 0 1 * Equiv.swap 2 3, ?_⟩, ?_⟩
-  · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
-      Equiv.Perm.sign_swap (by decide)]
-    rfl
-  · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
-      Equiv.Perm.sign_swap (by decide)]
-    rfl
-  · intro h
-    have := congrArg (fun x : alternatingGroup (Fin 5) => (x : Equiv.Perm (Fin 5)) 0) h
-    simp at this
-    revert this
-    decide
 
 theorem perfect_subgroup_A5_quotient {E : Type*} [Group E] [Finite E]
     (hE : Nonempty (E ⧸ CFSG.pCore 2 E ≃* alternatingGroup (Fin 5))) {K : Subgroup E}
@@ -37,7 +25,7 @@ theorem perfect_subgroup_A5_quotient {E : Type*} [Group E] [Finite E]
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hsimple : IsSimpleGroup (E ⧸ CFSG.pCore 2 E) := e.isSimpleGroup
   have hnab : ∃ a b : E ⧸ CFSG.pCore 2 E, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := alternatingGroup_five_nonabelian
+    obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     simpa using congrArg e h
   have hsolv : ∀ H : Subgroup (E ⧸ CFSG.pCore 2 E), H ≠ ⊤ → Group.IsSolvable H := by

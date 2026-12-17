@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionDefs
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixKRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -124,13 +125,6 @@ theorem sixFF_ff5_aux_count {K : Type} [Field K] [CharP K 2]
   rw [hdec]
   exact Nat.mul_le_mul hkera hbn
 
-theorem sixFF_ff5_aux_normalizer_inf {G : Type} [Group G] {A B : Subgroup G} {y : G}
-    (hA : y ∈ normalizer (A : Set G)) (hB : y ∈ normalizer (B : Set G)) :
-    y ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB x]
-
 theorem sixFF_ff5_aux_normalizer_of_char {G : Type} [Group G] {R : Subgroup G} {J : Subgroup R}
     [J.Characteristic] {Q : Subgroup G} (hJ : J.map R.subtype = Q) {y : G} (hy : y ∈ R) :
     y ∈ normalizer (Q : Set G) := by
@@ -235,7 +229,7 @@ theorem sixFF_ff5
     have hyC : (y : G) ∈ centralizer ({t} : Set G) := hR₁C y.2
     have hyL : (y : G) ∈ normalizer (L : Set G) := hRN y.2
     have hyP : (y : G) ∈ normalizer (P φ : Set G) := by
-      have h := sixFF_ff5_aux_normalizer_inf hyQ hyL
+      have h := WeakClosure81.seven_twelve_root_mem_normalizer_inf hyQ hyL
       rwa [sixFF_ff5_aux_Q_inf_L hS] at h
     have hyU1 := SingleComm.normalizer_Q_le_normalizer_U hS.fc i hS.ne_bot hS.eq_bot i hyQ
     have hyU2 := SingleComm.normalizer_Q_le_normalizer_U hS.fc i hS.ne_bot hS.eq_bot i.swap hyQ

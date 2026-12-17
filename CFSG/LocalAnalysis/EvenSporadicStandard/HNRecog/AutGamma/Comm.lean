@@ -17,7 +17,7 @@ theorem act_mem_orb2A (hF : IsF5Type a z) (τ : Gamma a ≃g Gamma a) (hτ : act
     rintro rfl
     have h1 : IsConj a (a * a) := hx.2
     rw [mul_self_of_isConj hF (IsConj.refl a)] at h1
-    exact ne_one_of_isConj hF h1 rfl
+    exact Section3.lines_ne_one_of_isConj_a hF h1 rfl
   have h := (adj_act_iff τ (IsConj.refl a) hx.1).2 ⟨hne, hx.2⟩
   rw [hτ] at h
   exact ⟨isConj_act τ hx.1, h.2⟩
@@ -83,7 +83,7 @@ theorem comm_act_of_comm (hF : IsF5Type a z) (hL : F5Local G a z) (hlines : Line
     rw [hz, orderOf_one] at this
     omega
   · have h : IsConj a 1 := by rw [← hsq]; exact h6.2
-    exact absurd (isConj_one_left.1 h) (ne_one_of_isConj hF (IsConj.refl a))
+    exact absurd (isConj_one_left.1 h) (Section3.lines_ne_one_of_isConj_a hF (IsConj.refl a))
   · exact absurd (eq_of_odd_of_comm hF hy hc h7.1.2.2.1) h7.1.2.1
   · exact absurd (eq_of_odd_of_comm hF hy hc h8.1.2.2.1) h8.1.2.1
   · rw [h9.2.1] at hdvd

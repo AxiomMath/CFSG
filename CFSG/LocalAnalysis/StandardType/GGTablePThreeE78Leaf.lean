@@ -11,27 +11,6 @@ namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly
 
-private theorem exists_label_hasLabel_of_marking {J : Type} [Group J] {P : LargeEvenMarkProp J}
-    (h : LargeEvenMarking J P) :
-    ∃ (lab : LargeEvenLabel) (R : Type) (_ : Group R) (I F : Set (MulAut R))
-      (θ : J ⧸ Subgroup.center J ≃* R),
-      LargeEvenInLambda2 lab ∧ P lab R I F θ ∧ GGHasLabel lab (J ⧸ Subgroup.center J) := by
-  obtain ⟨-, lab, hlab, hraw⟩ := h
-  obtain ⟨R, hR, I, F, hQ⟩ := largeEvenRawDatum_exists hraw
-  obtain ⟨-, _, θ, hP⟩ := hQ
-  refine ⟨lab, R, hR, I, F, θ, hlab, hP, ?_⟩
-  refine largeEvenRawDatum_mono (fun R _ I F h => ?_) hraw
-  obtain ⟨-, -, θ', -⟩ := h
-  exact ⟨θ'⟩
-
-private theorem datumOn_mono {F F' : LargeEvenLieTag → Prop}
-    (hFF : ∀ t, F t → F' t) {X : Type} [Group X]
-    {A : Subgroup (MulAut X)} {δ : MulAut X} {J : Subgroup X}
-    (h : DatumOn F X A δ J) : DatumOn F' X A δ J :=
-  ⟨h.1, h.2.1, h.2.2.1,
-    largeEvenMarking_mono
-      (fun lab _R _ _I _F'' _θ ⟨hF, hs3, hin⟩ => ⟨hFF lab.tag hF, hs3, hin⟩) h.2.2.2⟩
-
 private theorem e78_not_small {lab : LargeEvenLabel} (h : E78CompLabel lab) :
     ¬ (lab.rank ≤ 2 ∧ (lab.tag = .A ∨ lab.tag = .twA)) ∧
       lab.tag ≠ .triD4 ∧ ¬ (lab.tag = .D ∧ lab.rank = 4) := by
@@ -143,14 +122,14 @@ private theorem e78_six_of_tag
   · intro X _ _ hX A δ J hd hmarkA2 _hZ _hAll
     obtain ⟨lab, hlab, hLab, hHas⟩ := compLabel hd
     obtain ⟨lab', R, hR, I, F', θ, hlab', hP, hHas'⟩ :=
-      exists_label_hasLabel_of_marking hmarkA2
+      uniLeaf_exists_label_of_marking hmarkA2
     have hIso := ggLabelRigidInput_holds lab lab' (↥J ⧸ Subgroup.center ↥J) hlab hlab' hHas hHas'
     obtain ⟨hsmall, -, -⟩ := not_small_of_e78_of_ggLabelIso hLab hIso
     exact absurd ⟨le_of_eq hP.1, hP.2.2.elim (fun h => Or.inl h.1) (fun h => Or.inr h.1)⟩ hsmall
   · intro X _ _ hX A δ J hd hmarkA2tw _hZ _hAll
     obtain ⟨lab, hlab, hLab, hHas⟩ := compLabel hd
     obtain ⟨lab', R, hR, I, F', θ, hlab', hP, hHas'⟩ :=
-      exists_label_hasLabel_of_marking hmarkA2tw
+      uniLeaf_exists_label_of_marking hmarkA2tw
     have hIso := ggLabelRigidInput_holds lab lab' (↥J ⧸ Subgroup.center ↥J) hlab hlab' hHas hHas'
     obtain ⟨hsmall, -, -⟩ := not_small_of_e78_of_ggLabelIso hLab hIso
     have hA2 : GGLabelA2 lab' := hP.1
@@ -158,21 +137,21 @@ private theorem e78_six_of_tag
   · intro X _ _ hX A δ J hd hmarkTri _hAll
     obtain ⟨lab, hlab, hLab, hHas⟩ := compLabel hd
     obtain ⟨lab', R, hR, I, F', θ, hlab', hP, hHas'⟩ :=
-      exists_label_hasLabel_of_marking hmarkTri
+      uniLeaf_exists_label_of_marking hmarkTri
     have hIso := ggLabelRigidInput_holds lab lab' (↥J ⧸ Subgroup.center ↥J) hlab hlab' hHas hHas'
     obtain ⟨-, htri, -⟩ := not_small_of_e78_of_ggLabelIso hLab hIso
     exact absurd hP htri
   · intro X _ _ hX A δ J hd hmarkD _hAll
     obtain ⟨lab, hlab, hLab, hHas⟩ := compLabel hd
     obtain ⟨lab', R, hR, I, F', θ, hlab', hP, hHas'⟩ :=
-      exists_label_hasLabel_of_marking hmarkD
+      uniLeaf_exists_label_of_marking hmarkD
     have hIso := ggLabelRigidInput_holds lab lab' (↥J ⧸ Subgroup.center ↥J) hlab hlab' hHas hHas'
     obtain ⟨-, -, hD4⟩ := not_small_of_e78_of_ggLabelIso hLab hIso
     exact absurd ⟨hP.1, hP.2.1⟩ hD4
   · intro X _ _ hX A δ J hd hmarkA1
     obtain ⟨lab, hlab, hLab, hHas⟩ := compLabel hd
     obtain ⟨lab', R, hR, I, F', θ, hlab', hP, hHas'⟩ :=
-      exists_label_hasLabel_of_marking hmarkA1
+      uniLeaf_exists_label_of_marking hmarkA1
     have hIso := ggLabelRigidInput_holds lab lab' (↥J ⧸ Subgroup.center ↥J) hlab hlab' hHas hHas'
     obtain ⟨hsmall, -, -⟩ := not_small_of_e78_of_ggLabelIso hLab hIso
     exact absurd ⟨by omega, Or.inl hP.1⟩ hsmall

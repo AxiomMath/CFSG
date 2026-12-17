@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolType
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalOddCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -35,14 +39,14 @@ theorem star_sup_zpowers {L A : Subgroup G} {s : G}
     have := IsPGroup.to_sup_of_normal_right' hs hA2 hzA
     rwa [sup_comm] at this
   have hBQ : B ≤ coreActionKernel L := sup_le hAQ (zpowers_le.mpr hsQ)
-  have hzCA : zpowers s ≤ normalizer (CA : Set G) := le_normalizer_centralizer hzA
+  have hzCA : zpowers s ≤ normalizer (CA : Set G) := le_normalizer_centralizer_of_le hzA
   have hCB : centralizer (B : Set G) = CA ⊓ Cs := by
     ext x
     constructor
     · intro hx
       refine mem_inf.mpr ⟨centralizer_le (le_sup_left : A ≤ B) hx, ?_⟩
       rw [hCs, mem_centralizer_singleton_iff]
-      exact ((mem_centralizer_iff.mp hx) s (mem_sup_right (mem_zpowers s))).symm
+      exact ((mem_centralizer_iff.mp hx) s (Subgroup.mem_sup_right (mem_zpowers s))).symm
     · intro hx
       obtain ⟨hxA, hxs⟩ := mem_inf.mp hx
       have hle : B ≤ centralizer ({x} : Set G) := by
@@ -75,7 +79,7 @@ theorem star_sup_zpowers {L A : Subgroup G} {s : G}
     exact (mem_inf.mp (mem_inf.mp hx1).2).2
   have hJp : ⁅J, J⁆ = J := by
     rw [hLB]
-    exact UnbalancedCorr.commutator_eq_of_isPComponent hJc.1 hJc.2
+    exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJc.1 hJc.2
   have hJq : IsQuasisimple (↥J ⧸ pPrimeCore 2 ↥J) := by
     rw [hLB]
     exact LocalCores.isQuasisimple_of_mulEquiv eJ.symm hLq
@@ -94,7 +98,7 @@ theorem star_sup_zpowers {L A : Subgroup G} {s : G}
     have hmoveA : ¬ twoLayerIn (L ⊓ CA) ≤ coreActionKernel K := fun hc => hmove (hJLA.trans hc)
     rw [hJZ]
     exact htyp K hKc hmoveA
-  have hsX : s ∈ X := mem_sup_right (mem_zpowers s)
+  have hsX : s ∈ X := Subgroup.mem_sup_right (mem_zpowers s)
   have hs2X : ∀ x ∈ X, s ^ 2 * x = x * s ^ 2 := by
     have hle : X ≤ centralizer ({s ^ 2} : Set G) := by
       refine sup_le (fun c hc => ?_) (zpowers_le.mpr ?_)
@@ -112,16 +116,16 @@ theorem star_sup_zpowers {L A : Subgroup G} {s : G}
   have hYQ : X ⊓ Cs ≤ (CA ⊓ Cs) ⊔ zpowers s := by
     intro y hy
     obtain ⟨hyX, hys⟩ := mem_inf.mp hy
-    obtain ⟨c, hc, t, ht, rfl⟩ := exists_mul_of_mem_sup_normalizer hzCA hyX
+    obtain ⟨c, hc, t, ht, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hzCA hyX
     have htC : t ∈ Cs := zpowers_le.mpr hsCs ht
     have hcC : c ∈ Cs := by
       have : c = c * t * t⁻¹ := by group
       rw [this]
       exact mul_mem hys (inv_mem htC)
-    exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hc, hcC⟩)) (mem_sup_right ht)
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hc, hcC⟩)) (Subgroup.mem_sup_right ht)
   have hzQ : zpowers s ≤ normalizer ((CA ⊓ Cs : Subgroup G) : Set G) := by
     rw [zpowers_le]
-    exact Sol76.mem_normalizer_inf (hzCA (mem_zpowers s)) (le_normalizer hsCs)
+    exact mem_normalizer_inf_of_mem (hzCA (mem_zpowers s)) (le_normalizer hsCs)
   exact GrSLit.pLayer_map_le_of_le_sup hQY hYQ hs hzQ
 
 theorem le_coreActionKernel_of_cover {L Ls Lb M : Subgroup G} (hsb : Ls ≤ Lb) (hbL : Lb ≤ L)
@@ -156,14 +160,14 @@ theorem le_coreActionKernel_of_cover {L Ls Lb M : Subgroup G} (hsb : Ls ≤ Lb) 
     rintro ⟨x, hx⟩ -
     have hxL : x ∈ oddCoreIn L ⊔ Ls := by rw [sup_comm, hsup]; exact hbL hx
     obtain ⟨o, ho, t, ht, rfl⟩ :=
-      exists_mul_of_mem_sup_normalizer ((hsb.trans hbL).trans (le_normalizer_oddCoreIn L)) hxL
+      Quasithin.SBd8.mem_sup_of_le_normalizer ((hsb.trans hbL).trans (le_normalizer_oddCoreIn L)) hxL
     have hoLb : o ∈ Lb := by
       have : o = o * t * t⁻¹ := by group
       rw [this]; exact mul_mem hx (inv_mem (hsb ht))
     have e : (⟨o * t, hx⟩ : ↥Lb) = ⟨o, hoLb⟩ * ⟨t, hsb ht⟩ := rfl
     rw [e]
-    exact mul_mem (mem_sup_right (mem_subgroupOf.mpr (mem_inf.mpr ⟨ho, hoLb⟩)))
-      (mem_sup_left (mem_subgroupOf.mpr (h ht)))
+    exact mul_mem (Subgroup.mem_sup_right (mem_subgroupOf.mpr (mem_inf.mpr ⟨ho, hoLb⟩)))
+      (Subgroup.mem_sup_left (mem_subgroupOf.mpr (h ht)))
   have hTp : Group.IsPerfect ↥(⊤ : Subgroup ↥Lb) := by
     have : Group.IsPerfect ↥Lb := Subgroup.isPerfect_iff.mpr hperf
     exact Group.IsPerfect.ofSurjective (f := (Subgroup.topEquiv (G := ↥Lb)).symm.toMonoidHom)

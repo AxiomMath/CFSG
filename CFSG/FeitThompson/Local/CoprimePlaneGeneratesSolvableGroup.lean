@@ -6,6 +6,7 @@ public import CFSG.FeitThompson.Local.QuadraticActionsDescendSections
 public import CFSG.FeitThompson.Representations.CoprimePrimeAutFixedConjugacyClasses
 import CFSG.FeitThompson.Local.FixedOrderMultiplicativityNormal
 import CFSG.FeitThompson.Local.CoprimeActionSelfCentralizingFixedPGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -15,16 +16,6 @@ set_option maxSynthPendingDepth 3
 namespace CFSG.FeitThompson
 
 variable {p : ℕ} {A K : Type*} [Group A] [Group K]
-
-private theorem isInvariantSubgroup_of_forall_apply_mem {ρ : A →* MulAut K} {N : Subgroup K}
-    (h : ∀ b : A, ∀ v ∈ N, ρ b v ∈ N) : IsInvariantSubgroup ρ N := by
-  rw [isInvariantSubgroup_iff_forall_map_eq]
-  intro b
-  refine le_antisymm ?_ fun v hv => ⟨ρ b⁻¹ v, h b⁻¹ v hv, ?_⟩
-  · rintro x ⟨v, hv, rfl⟩
-    exact h b v hv
-  · change ρ b (ρ b⁻¹ v) = v
-    rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
 
 theorem isInvariantSubgroup_iSup {ι : Sort*} {ρ : A →* MulAut K} {N : ι → Subgroup K}
     (h : ∀ i, IsInvariantSubgroup ρ (N i)) : IsInvariantSubgroup ρ (⨆ i, N i) := by
@@ -44,7 +35,7 @@ theorem fixedPoints_comp_zpowers_subtype_eq (ρ : A →* MulAut K) (a : A) :
 
 theorem isInvariantSubgroup_autFixedSubgroup [IsMulCommutative A] (ρ : A →* MulAut K) (a : A) :
     IsInvariantSubgroup ρ (autFixedSubgroup (ρ a)) := by
-  refine isInvariantSubgroup_of_forall_apply_mem fun c x hx => ?_
+  refine isInvariantSubgroup_of_forall fun c x hx => ?_
   rw [mem_autFixedSubgroup] at hx ⊢
   have hcomm : ρ a * ρ c = ρ c * ρ a := by rw [← map_mul, ← map_mul, mul_comm' a c]
   have h2 : ρ a (ρ c x) = ρ c (ρ a x) := by
@@ -117,9 +108,9 @@ theorem iSup_autFixedSubgroup_eq_top (hp : p.Prime) (hcard : Nat.card A = p ^ 2)
       natCard_fixedPoints_restrictAut_comp_subtype hJinv B (hCle B hB)
   have hfix : Nat.card (FixedPoints.subgroup hJinv.restrictAut.range J)
       = Nat.card (FixedPoints.subgroup ρ.range K) := by
-    rw [← fixedPoints_comp_subtype_top hJinv.restrictAut, ← fixedPoints_comp_subtype_top ρ]
+    rw [← fixedPoints_comp_top_subtype hJinv.restrictAut, ← fixedPoints_comp_top_subtype ρ]
     exact natCard_fixedPoints_restrictAut_comp_subtype hJinv ⊤
-      (by rw [fixedPoints_comp_subtype_top ρ]; exact htopLe)
+      (by rw [fixedPoints_comp_top_subtype ρ]; exact htopLe)
   rw [hprod, hfix, ← key1] at key2
   have hXpos : 0 < Nat.card (FixedPoints.subgroup ρ.range K) := Nat.card_pos
   exact Subgroup.eq_top_of_card_eq J (Nat.eq_of_mul_eq_mul_right (pow_pos hXpos p) key2)

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K326Amb
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326ActHom
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326SL23
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_3
 
 public section
 
@@ -13,17 +15,10 @@ open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {G : Type} [Group G] [Finite G] {n : ℕ} {P : Subgroup G}
 
-theorem card_map_mul_card_ker_of_le {M N : Type*} [Group M] [Group N] (f : M →* N)
-    {K : Subgroup M} (hker : f.ker ≤ K) :
-    Nat.card (K.map f) * Nat.card f.ker = Nat.card K := by
-  have h := Subgroup.relIndex_mul_card (H := f.ker) (K := K)
-  rw [Subgroup.relIndex_ker (K := K) (f := f), inf_eq_left.mpr hker] at h
-  exact h
-
 theorem card_map_eq_three_of_card_ker {M N : Type*} [Group M] [Group N] (f : M →* N)
     {K : Subgroup M} (hker : f.ker ≤ K) (hK : Nat.card K = 81) (hf : Nat.card f.ker = 27) :
     Nat.card (K.map f) = 3 := by
-  have h := card_map_mul_card_ker_of_le f hker
+  have h := bt_card_map_mul_card_ker f hker
   rw [hK, hf] at h
   omega
 

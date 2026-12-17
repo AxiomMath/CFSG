@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenG2
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiTwoAAutomorphisms
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -100,7 +102,7 @@ theorem even_G2_outer_involution_full_centralizer_odd_core {f : ℕ} (hf : 2 ≤
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two (by omega) hK
   have hσ : ∀ c, (φ₀ ^ e) c = c ^ 2 ^ e :=
-    CFSG.LocalAnalysis.ComponentInitial.ringAut_pow_apply_of_sq hφ₀ e
+    ringAut_pow_apply_of_sq hφ₀ e
   obtain ⟨β, ψ, hβ, hψ, -⟩ := hδ (φ₀ ^ e).toRingHom fun c => by
     rw [show f / 2 = e by omega]
     exact hσ c
@@ -111,7 +113,7 @@ theorem even_G2_outer_involution_full_centralizer_odd_core {f : ℕ} (hf : 2 ≤
     rintro _ ⟨g, rfl⟩
     refine ⟨MulAut.conj (ψ⁻¹ g), hIH ⟨_, rfl⟩, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [mulAut_mul_conj_mul_inv, MulAut.apply_inv_self]
+    rw [Fischer.mul_conj_mul_inv, MulAut.apply_inv_self]
   rw [hψ, hβδ]
   exact oddCore_inf_centralizer_entrywiseAdjointAut (by omega) K
     (by rw [hK, show f = 2 * e by omega]) (φ₀ ^ e) hσ _ hIH'

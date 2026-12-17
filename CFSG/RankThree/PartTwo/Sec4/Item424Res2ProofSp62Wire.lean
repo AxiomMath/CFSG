@@ -15,10 +15,10 @@ theorem k424Inner46SevenSp62 : K424Inner46SevenSp62 := by
   exfalso
   set ψ : X ≃* Census.Carrier.Sp6Two.H6 := φ.trans Item434SmallTwoIII.sp62Equiv
   obtain ⟨E, hE, hDE, hE27⟩ :=
-    Res423Three.exists_E27_sp62 (Res423Two.isElemAbelian_map' ψ.toMonoidHom h.maximal.prop)
+    Res423Three.exists_E27_sp62 (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ.toMonoidHom h.maximal.prop)
   have hle : D ≤ E.map ψ.symm.toMonoidHom := fun x hx =>
     ⟨ψ x, hDE ⟨x, hx, rfl⟩, ψ.symm_apply_apply x⟩
-  have h1 := Subgroup.card_le_of_le (h.maximal.2 (Res423Two.isElemAbelian_map' _ hE) hle)
+  have h1 := Subgroup.card_le_of_le (h.maximal.2 (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE) hle)
   rw [Subgroup.card_map_of_injective ψ.symm.injective, hE27, h.card_eq] at h1
   omega
 

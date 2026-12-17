@@ -90,7 +90,7 @@ theorem exists_map_congrHom_eq_range' (θ : ↥L ≃* Γ) {n : ℕ}
     refine MulEquiv.ext fun x => ?_
     change Multiplicative.ofAdd (e (F2Vec.ofV hV ((θ.symm g : MulAut W)
       (F2Vec.toV hV (e.symm (Multiplicative.toAdd x)))))) = _
-    rw [he, LinearEquiv.apply_symm_apply, mulAutMat_mulVec]
+    rw [he, LinearEquiv.apply_symm_apply, M12.mulAutMat_mulVec]
     rfl
   refine ⟨φ, le_antisymm ?_ ?_⟩
   · rintro _ ⟨y, hy, rfl⟩

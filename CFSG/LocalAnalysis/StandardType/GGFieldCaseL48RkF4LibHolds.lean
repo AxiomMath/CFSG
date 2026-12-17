@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc
 import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoInputsEndNode
 import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,22 +20,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint Subgroup
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.SeitzReduction.F4Pilot
-
-private theorem ggL48_isElemAbelian_range {A J : Type*} [Group A] [Group J] (Φ : A →* J)
-    (hcomm : ∀ x y : A, x * y = y * x) (hexp : ∀ x : A, x ^ 3 = 1) :
-    IsElemAbelian 3 Φ.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx⟩ := MonoidHom.mem_range.mp a.2
-    obtain ⟨y, hy⟩ := MonoidHom.mem_range.mp b.2
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hx, ← hy, ← map_mul, ← map_mul, hcomm x y]
-  · intro z hz
-    obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp hz
-    rw [← map_pow, hexp x, map_one]
-
-private theorem ggL48_zmod_three_pow_three (a : Multiplicative (ZMod 3)) : a ^ 3 = 1 := by
-  have h3 : ∀ y : ZMod 3, 3 • y = 0 := by decide
-  rw [← ofAdd_toAdd a, ← ofAdd_nsmul, h3, ofAdd_zero]
 
 theorem ggF4TwoCentre_holds :
     GGF4TwoCentre := by
@@ -88,8 +74,8 @@ theorem ggF4TwoRankFour_holds :
   set E : Subgroup (adjointGroup .F4 K) := (TableBF4Two.torus3 K).range with hE
   have hEea : IsElemAbelian 3 E := by
     rw [hE]
-    exact ggL48_isElemAbelian_range (TableBF4Two.torus3 K) (fun x y => mul_comm x y)
-      (fun x => by funext i; exact ggL48_zmod_three_pow_three (x i))
+    exact TCResidual.ggU62_isElemAbelian_range (TableBF4Two.torus3 K) (fun x y => mul_comm x y)
+      (fun x => by funext i; exact pow_three_eq_one_of_multiplicative_zmod (x i))
   have hEcard : Nat.card E = 3 ^ 3 := by
     rw [hE]
     exact TableBF4TwoInputs.card_range_torus3
@@ -104,7 +90,7 @@ theorem ggF4TwoRankFour_holds :
   have hz : ∀ x ∈ E, x * TableBF4TwoInputs.nodeElt K = TableBF4TwoInputs.nodeElt K * x :=
     fun x hx => Subgroup.mem_centralizer_iff.1
       (hX.2.2 (Subgroup.mem_zpowers (TableBF4TwoInputs.nodeElt K))) x (hEle hx)
-  obtain ⟨hA₀ea, hA₀card⟩ := isElemAbelian_sup_zpowers_of_card (G := adjointGroup .F4 K)
+  obtain ⟨hA₀ea, hA₀card⟩ := LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card (G := adjointGroup .F4 K)
     (E := E) (k := 3) (z := TableBF4TwoInputs.nodeElt K) Nat.prime_three hEea hEcard
     TableBF4TwoInputs.nodeElt_pow_three hzE hz
   refine ⟨(E ⊔ Subgroup.zpowers (TableBF4TwoInputs.nodeElt K)).map e.symm.toMonoidHom,
@@ -121,7 +107,7 @@ theorem ggF4TwoInvolutionCommutes_holds :
   have : CharP K 2 :=
     charP_of_card_eq_prime (p := 2) (by rw [← Nat.card_eq_fintype_card, hK])
   have hcomm : Commute (TableBF4Two.torusGen K 0) (TableBF4Two.rootInv K) :=
-    TableBF4Two.commute_rho (TableBF4Two.castSucc_ne_three 0) (uSL 1 * vSL 1) (uSL 1)
+    TableBF4Two.commute_rho (castSucc_ne_three 0) (uSL 1 * vSL 1) (uSL 1)
   refine ⟨e.symm (TableBF4Two.torusGen K 0), ?_, ?_, e.symm (TableBF4Two.rootInv K), ?_, ?_, ?_⟩
   · rw [← map_pow, TableBF4Two.torusGen_pow_three, map_one]
   · intro h

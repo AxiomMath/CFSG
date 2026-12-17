@@ -346,7 +346,7 @@ theorem cartanSingerCover_of_rootCenter [Finite S] [Finite K] (P : Sylow 2 S) {z
     (honto : ∀ u : Kˣ, ∃ n ∈ Subgroup.normalizer ((P : Subgroup S) : Set S), ActsBy z n u) :
     CartanSingerCover S :=
   cartanSingerCover_of_sylow P fun _ _ hG =>
-    cartanSingerConcl_of_rootCenter (isSylowTwoOf_top_of_sylow P) hinj hz0 hcenter hscalar honto
+    cartanSingerConcl_of_rootCenter (L32A.C.SkPf.isSylowTwoOf_sylow P) hinj hz0 hcenter hscalar honto
       hG
 
 @[expose] def actsBySubgroup (z : K → S) : Subgroup S where

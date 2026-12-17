@@ -29,8 +29,8 @@ private noncomputable def squareOrderSevenSupportEquiv
             rw [u.2.1]
             norm_num).orderOf_pow).trans u.2.1
     · change
-        ((u.1.1 : Equiv.Perm X) ^ 2).support.card = d
-      rw [Equiv.Perm.support_pow_coprime (by
+        ((u.1.1 : Equiv.Perm X) ^ 2).supportFinset.card = d
+      rw [Equiv.Perm.supportFinset_pow_coprime (by
         rw [huPermOrder]
         norm_num)]
       exact u.2.2
@@ -48,8 +48,8 @@ private noncomputable def squareOrderSevenSupportEquiv
             rw [u.2.1]
             norm_num).orderOf_pow).trans u.2.1
     · change
-        ((u.1.1 : Equiv.Perm X) ^ 4).support.card = d
-      rw [Equiv.Perm.support_pow_coprime (by
+        ((u.1.1 : Equiv.Perm X) ^ 4).supportFinset.card = d
+      rw [Equiv.Perm.supportFinset_pow_coprime (by
         rw [huPermOrder]
         norm_num)]
       exact u.2.2

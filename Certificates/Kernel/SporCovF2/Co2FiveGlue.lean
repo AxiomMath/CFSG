@@ -12,9 +12,6 @@ namespace CFSG.KD.SporCovF2.Co2Five
 open CFSG.KC.SporCov CFSG.KD.SporCov CFSG.StandardType.SporadicShape CFSG.Sporadic.SmallF2
 open CFSG.Sporadic.Co2.Native (co2Data)
 
-theorem card_J : Nat.card (J co2Data) = 42305421312000 := by
-  rw [← Nat.card_congr CFSG.Sporadic.Bridge.Co2.nativeEquiv.toEquiv, CFSG.Sporadic.Co2.card_Co2]
-
 theorem factorization_five : (42305421312000 : ℕ).factorization 5 = 3 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   rw [Nat.factorization_def _ Nat.prime_five]

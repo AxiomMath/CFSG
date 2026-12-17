@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.C9NativeInputsBase
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeClassesBase
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeModelBase1

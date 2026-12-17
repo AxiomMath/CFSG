@@ -24,7 +24,7 @@ private theorem ggSporK_le_opCent {p : ℕ} {K : Type} [Group K] {x : K} {A : Su
     apply Subtype.ext
     apply Subtype.ext
     simpa using hAp (g.1 : K) g.2
-  have hle := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup
+  have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup
     (G := ↥(Subgroup.centralizer ({x} : Set K))) hn hp
   intro a ha
   have h' : (⟨a, hAC ha⟩ : ↥(Subgroup.centralizer ({x} : Set K))) ∈

@@ -48,9 +48,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.Induction.Balance.Cocode24 in
-theorem certificate27260 : (spanOK 1024 sylowTabs = true) ∧ (sylowTabs.all autOK = true) ∧
-    (rowsOKWith (tabsArr sylowTabs) (rowsOf (tabsArr sylowTabs)) = true) ∧
-    (dfsOKWith (tabsArr sylowTabs) (rowsOf (tabsArr sylowTabs)) = true) := CertificateChecks.Batch27260.checks
-
 end Certificates

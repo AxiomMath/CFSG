@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.B4L3Fin
 public import CFSG.Quasithin.Background.A4Four
 public import CFSG.Quasithin.Background.F6Examples
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

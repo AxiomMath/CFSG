@@ -17,12 +17,6 @@ private theorem isSylowOf_top_ise {X : Type*} [Group X] (P : Sylow 2 X) :
   refine ⟨P.subtype le_top, ?_⟩
   rw [Sylow.coe_subtype, Subgroup.subgroupOf_map_subtype, inf_top_eq]
 
-private theorem isSylowOf_top_exists {X : Type*} [Group X] [Finite X] {A : Subgroup X}
-    (hA : IsSylowOf 2 A ⊤) : ∃ P : Sylow 2 X, (P : Subgroup X) = A := by
-  obtain ⟨-, hP, hdvd⟩ := (isSylowOf_iff.mp hA)
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hP.toSylow hdvd, hP.toSylow_coe hdvd⟩
-
 theorem isGomiL2_or_isGomiU3_or_isGomiSz_of_isGomiAtom_self (hBT : GomiChevBorelTits)
     (hB : GomiBender) {G : Type} [Group G] [Finite G] {L U : Subgroup G} (hL : IsGomiChevTwo ↥L)
     (hU : IsSylowOf 2 U L) (hA : IsGomiAtom L U L) :
@@ -58,7 +52,7 @@ theorem isGomiL2_or_isGomiU3_or_isGomiSz_of_isGomiAtom_self (hBT : GomiChevBorel
         ((congrArg (fun S : Sylow 2 ↥L => (S : Subgroup ↥L)) heq).trans hP₂)
     intro h
     have hEq : (Q : Subgroup ↥L) = ((g • Q : Sylow 2 ↥L) : Subgroup ↥L) :=
-      Relation.EqvGen.eqvGen_le hRle _ _ h
+      Relation.eqvGen_le hRle _ _ h
     exact hgQ (Sylow.ext hEq.symm)
   exact isGomiL2_or_isGomiU3_or_isGomiSz_of_isPIsolatedOver_top hB hL hiso
 

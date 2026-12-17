@@ -99,7 +99,7 @@ theorem mem_zpowers_of_mem_inf_centralizer_of_pow_eq_one {G : Type} [Group G] [F
     exact hnot9D (h9dvd.trans (hn ▸ hSdvd))
   have hSle3 : Nat.card S ≤ 3 := by
     rw [hn]
-    calc 3 ^ n ≤ 3 ^ 1 := pow_le_pow_right' (by norm_num) hnle
+    calc 3 ^ n ≤ 3 ^ 1 := pow_le_pow_right (by norm_num) hnle
       _ = 3 := by norm_num
   have hleS : Subgroup.zpowers b₀ ≤ S := by
     rw [show S = Subgroup.zpowers d ⊔ Subgroup.zpowers b₀ from rfl]

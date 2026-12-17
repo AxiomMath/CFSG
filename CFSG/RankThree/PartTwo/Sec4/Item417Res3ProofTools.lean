@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item417ResProofInner
 public import CFSG.RankThree.PartTwo.Sec4.Item417ResProofOut
 public import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -67,28 +69,6 @@ theorem le_iSup_hyperplane_centralizers [Finite G] {p : ℕ} [Fact p.Prime]
   rw [← hgen] at hx'
   exact hle hx'
 
-theorem conj_pow_eq {L : Subgroup G} {a l : G} (hl : l ∈ L)
-    (hal : ∀ x ∈ L, a * x * a⁻¹ = l * x * l⁻¹) :
-    ∀ (n : ℕ), ∀ x ∈ L, a ^ n * x * (a ^ n)⁻¹ = l ^ n * x * (l ^ n)⁻¹
-  | 0, x, _ => by simp
-  | n + 1, x, hx => by
-    have hlx : l * x * l⁻¹ ∈ L := L.mul_mem (L.mul_mem hl hx) (L.inv_mem hl)
-    calc a ^ (n + 1) * x * (a ^ (n + 1))⁻¹ = a ^ n * (a * x * a⁻¹) * (a ^ n)⁻¹ := by
-          rw [pow_succ]; group
-      _ = a ^ n * (l * x * l⁻¹) * (a ^ n)⁻¹ := by rw [hal x hx]
-      _ = l ^ n * (l * x * l⁻¹) * (l ^ n)⁻¹ := conj_pow_eq hl hal n _ hlx
-      _ = l ^ (n + 1) * x * (l ^ (n + 1))⁻¹ := by rw [pow_succ]; group
-
-theorem mem_center_of_forall {L : Subgroup G} {l : G} (hl : l ∈ L)
-    (h : ∀ x ∈ L, l * x * l⁻¹ = x) : (⟨l, hl⟩ : L) ∈ Subgroup.center L := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  apply Subtype.ext
-  change (x : G) * l = l * x
-  have h1 := h x x.2
-  calc (x : G) * l = l * x * l⁻¹ * l := by rw [h1]
-    _ = l * x := by group
-
 theorem mem_centralizer_of_commute {L : Subgroup G} (hX : NoSix (L ⧸ Subgroup.center L))
     {a l : G} (hl : l ∈ L) (hal : ∀ x ∈ L, a * x * a⁻¹ = l * x * l⁻¹) (ha3 : a ^ 3 = 1)
     (haC : a ∉ Subgroup.centralizer (L : Set G)) {t : G} (htL : t ∈ L) {k : ℕ}
@@ -100,7 +80,7 @@ theorem mem_centralizer_of_commute {L : Subgroup G} (hX : NoSix (L ⧸ Subgroup.
     rw [hy, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
     have hl3 : l ^ 3 ∈ L := L.pow_mem hl 3
     have hmem := mem_center_of_forall hl3 fun x hx => by
-      have h1 := conj_pow_eq hl hal 3 x hx
+      have h1 := conj_pow_eq_of_forall hl hal 3 x hx
       rw [ha3] at h1
       simpa using h1.symm
     convert hmem using 1
@@ -155,7 +135,7 @@ theorem le_centralizer_of_noSix [Finite G] {L A E T : Subgroup G} {c : G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hTL, hT2, hTN⟩ := (mem_invariantPiSubgroups_piOf_iff Nat.prime_two).mp hT
   have hTC : T ≤ Subgroup.centralizer (L : Set G) := by
-    have : IsElementaryAbelian 3 E := isElementaryAbelian_of_isElemAbelian hE.1
+    have : IsElementaryAbelian 3 E := HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hE.1
     have : Nontrivial E := Finite.one_lt_card_iff_nontrivial.mp (by rw [hE.2]; norm_num)
     have h3T : ¬ 3 ∣ Nat.card T := by
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hT2
@@ -198,8 +178,8 @@ theorem le_centralizer_of_noSix [Finite G] {L A E T : Subgroup G} {c : G}
     (L ⧸ aschbacherSolvableCore 3 L) ⧸ Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) ≃*
       L ⧸ Subgroup.center L :=
   (QuotientGroup.quotientMulEquivOfEq (CFSG.LocalCores.quasisimple_central_quotient hLq
-      (aschbacherSolvableCore 3 L) (aschbacherSolvableCore_le_center hLq)).2.2).trans
-    (QuotientGroup.quotientQuotientEquivQuotient _ _ (aschbacherSolvableCore_le_center hLq))
+      (aschbacherSolvableCore 3 L) (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hLq)).2.2).trans
+    (QuotientGroup.quotientQuotientEquivQuotient _ _ (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hLq))
 
 theorem le_pRank_of_inner [Finite G] {L A : Subgroup G} {c : G} {m : ℕ}
     (hLq : IsQuasisimple L) (hAN : A ≤ Subgroup.normalizer (L : Set G))

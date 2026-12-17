@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S19BCtl
 public import CFSG.ClassicalInvolution.AschTight.S19BFus
 public import CFSG.ClassicalInvolution.AschTight.Sec7L714A
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -12,36 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem sq_mem_of_card_eq {R Q : Subgroup G} {u : G} (huR : Subgroup.zpowers u ≤ R)
-    (hcard : Nat.card R = 2 * Nat.card (Subgroup.zpowers u)) (hQR : Q ≤ R)
-    (hQu : Nat.card Q = Nat.card (Subgroup.zpowers u)) : u ^ 2 ∈ Q := by
-  set U := Subgroup.zpowers u with hU
-  have hUpos : 0 < Nat.card U := Nat.card_pos
-  have h1 : U.relIndex R = 2 := by
-    have := Subgroup.relIndex_mul_card (H := U) (K := R)
-    rw [inf_eq_left.mpr huR, hcard] at this
-    exact Nat.eq_of_mul_eq_mul_right hUpos (by rw [this])
-  have h2 : U.relIndex Q ≤ 2 := h1 ▸ Subgroup.relIndex_le_of_le_right hQR (by omega)
-  have h3 := Subgroup.relIndex_mul_card (H := U) (K := Q)
-  have h4 := Subgroup.relIndex_mul_card (H := Q) (K := U)
-  have hpos : 0 < Nat.card ↥(Q ⊓ U) := Nat.card_pos
-  have h5 : Q.relIndex U = U.relIndex Q := by
-    rw [inf_comm, hQu] at h3
-    exact Nat.eq_of_mul_eq_mul_right hpos (by rw [h4, h3])
-  have huU : u ∈ U := Subgroup.mem_zpowers u
-  have h6 : Q.relIndex U = 1 ∨ Q.relIndex U = 2 := by
-    have h0 : Q.relIndex U ≠ 0 := by
-      intro h
-      rw [h, zero_mul] at h4
-      exact hUpos.ne' h4.symm
-    omega
-  rcases h6 with h6 | h6
-  · have hT : Q.subgroupOf U = ⊤ := Subgroup.index_eq_one.mp h6
-    have : (⟨u, huU⟩ : U) ∈ Q.subgroupOf U := hT ▸ Subgroup.mem_top _
-    exact Q.pow_mem (Subgroup.mem_subgroupOf.mp this) 2
-  · have := Subgroup.sq_mem_of_index_two h6 ⟨u, huU⟩
-    exact Subgroup.mem_subgroupOf.mp this
 
 variable {p f : ℕ} [Fact p.Prime] [IsSimpleGroup G] {K : Subgroup G} {z : G} {S : Sylow 2 G}
   {W L : Subgroup G} {t : G} {V : Subgroup G}
@@ -57,7 +29,7 @@ theorem exists_modular (hd : Sec19DataT p f K z S W L t V) {a : G} (haS : a ∈ 
   have hd0 := hd.toSec19Data
   have ht := hd.tight
   obtain ⟨-, -, -, hcyc, -⟩ := S19B.inf_mem_USet hd
-  obtain ⟨u, hu⟩ := S19B.exists_zpowers_eq_of_isCyclic hcyc
+  obtain ⟨u, hu⟩ := exists_zpowers_eq hcyc
   have hcardR := S1911.card_inf_eq hd0
   have hUQ : Nat.card (Subgroup.zpowers u) = Nat.card Q := by rw [hu]; omega
   have huR : Subgroup.zpowers u ≤ (S : Subgroup G) ⊓ K := by
@@ -85,7 +57,7 @@ theorem exists_modular (hd : Sec19DataT p f K z S W L t V) {a : G} (haS : a ∈ 
     calc a * u ^ 2 * a⁻¹ = u ^ 2 * a * a⁻¹ := by rw [h]
       _ = u ^ 2 := by group
   have haN : a ∈ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight ht.toTightBranch]
+    rw [S19R.TightStdDelta.normEq ht.toTightBranch]
     exact hd.hSz haS
   have haW : a ∈ Subgroup.normalizer (W : Set G) := S19B.le_normalizer_W hd haS
   have hconj : ∀ x ∈ K ⊓ W, a * x * a⁻¹ ∈ K ⊓ W := fun x hx =>
@@ -98,7 +70,7 @@ theorem exists_modular (hd : Sec19DataT p f K z S W L t V) {a : G} (haS : a ∈ 
     intro h
     apply haX
     refine Subgroup.mem_sup_right (S19B.mem_centralizerModOdd_K hd haS ?_)
-    have hcl := S19B.closure_pair_eq_of_card (huR (Subgroup.mem_zpowers u))
+    have hcl := closure_pair_eq_of_card (huR (Subgroup.mem_zpowers u))
       (by rw [hcardR, hu]) (hQS hrQ) (hu ▸ hrU)
     rw [Subgroup.mem_centralizer_iff]
     intro x hx

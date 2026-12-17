@@ -23,7 +23,7 @@ theorem input9_2_3_of_Y (h : Y923) : Input9_2_3 innAutDerivedVocab := by
   have hKbar : CFSG.IsKGroup (barOf 3 I) := CFSG.IsKGroup.quotient hK _
   have hcore : CFSG.Open.GLAPPrimeCore 3 (barOf 3 I) = ⊥ :=
     CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCore_quotient_eq_bot Nat.prime_three
-  have hα3 := Lemma510Ns.barAut_pow_three hx hx3
+  have hα3 := LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hx hx3
   have hnot' : barAut 3 I ⟨x, hx⟩ ∉ innAutDerived (barOf 3 I) := fun hm => hnot ⟨hx, hm⟩
   obtain ⟨J₁, hJ₁, rfl⟩ := Lemma510Ns.exists_comp_subgroupOf (inf_le_left : I ⊓ Cs x ≤ I) hJ
   have hJ₂ := Lemma510Ns.comp_map_fixSub hx hx3 hJ₁
@@ -40,31 +40,6 @@ theorem y923_of_typeL2 (hU : L2OrderUnique) (h1 : L2Aut3Classification) (h2 : L2
   · exact absurd (ha ▸ one_mem _) hnot
   · exact hs3 ▸ hs
   · omega
-
-theorem exists_not_comm_of_quasisimple {Y : Type} [Group Y] (hq : CFSG.Open.IsQuasisimple Y) :
-    ∃ a b : Y ⧸ Subgroup.center Y, a * b ≠ b * a := by
-  obtain ⟨hperf, hsimple⟩ := hq
-  by_contra hab
-  push Not at hab
-  have hcomm : ∀ a b : Y, a * b * a⁻¹ * b⁻¹ ∈ Subgroup.center Y := by
-    intro a b
-    rw [← QuotientGroup.eq_one_iff]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [hab (a : Y ⧸ Subgroup.center Y) b]
-    group
-  have hle : commutator Y ≤ Subgroup.center Y := by
-    rw [commutator, Subgroup.commutator_le]
-    intro a _ b _
-    rw [commutatorElement_def]
-    exact hcomm a b
-  rw [hperf, top_le_iff] at hle
-  have hall : ∀ q : Y ⧸ Subgroup.center Y, q = 1 := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H x => exact (QuotientGroup.eq_one_iff x).2 (hle ▸ Subgroup.mem_top x)
-  have := hsimple
-  obtain ⟨a, b, hab'⟩ := exists_pair_ne (Y ⧸ Subgroup.center Y)
-  exact hab' ((hall a).trans (hall b).symm)
 
 theorem inCatalog_of_quasisimple {Y : Type} [Group Y] (hK : CFSG.IsKGroup Y)
     (hq : CFSG.Open.IsQuasisimple Y) : CFSG.Assembly.InCatalog (Y ⧸ Subgroup.center Y) := by

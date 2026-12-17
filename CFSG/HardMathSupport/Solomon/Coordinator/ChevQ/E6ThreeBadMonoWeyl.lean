@@ -221,10 +221,6 @@ theorem bm_wordProd_eq_of_smul {v : WeylGroup .E6} {l : List (Fin Tag.E6.rank)}
     v = (coxeterSystem .E6).wordProd l :=
   ext_single fun i => by rw [h i, wordProd_smul_E6, hT i]
 
-theorem bm_sum_six {M : Type*} [AddCommMonoid M] (f : Fin Tag.E6.rank → M) :
-    ∑ i, f i = f 0 + f 1 + f 2 + f 3 + f 4 + f 5 :=
-  Fin.sum_univ_six f
-
 theorem bm_smul_eq_bmV (v : WeylGroup .E6) (x : Fin Tag.E6.rank → ℤ) :
     v • x = bmV (fun i => v • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)) x := by
   have hx : x = ∑ i : Fin Tag.E6.rank, x i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) := by

@@ -15,21 +15,6 @@ section Center
 
 variable {F : Type} [Field F]
 
-theorem thm5IH_sp_center_sq {a : ℕ} (ha : 1 ≤ a) {g : StatedSp a F}
-    (hg : g ∈ Subgroup.center (StatedSp a F)) : g * g = 1 := by
-  rw [Symplectic.center_eq, Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hg
-  obtain ⟨c, hc⟩ := hg
-  have hmem : (c : F) ^ 2 = 1 := by
-    have h := g.2
-    rw [← hc, CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic,
-      TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup, Matrix.GeneralLinearGroup.coe_scalar,
-      CFSG.ClassicalGroups.Symplectic.scalar_mem_symplecticGroup_iff ha] at h
-    exact h
-  have hc2 : c * c = 1 := Units.ext (by rw [Units.val_mul, ← pow_two, hmem, Units.val_one])
-  apply Subtype.ext
-  show (g : GL (Fin a ⊕ Fin a) F) * (g : GL (Fin a ⊕ Fin a) F) = 1
-  rw [← hc, ← map_mul, hc2, map_one]
-
 theorem thm5IH_center_sq_of_equiv_sp {T : Type} [Group T] {Q : Subgroup T} {a : ℕ} (ha : 1 ≤ a)
     (e : StatedSp a F ≃* ↥Q) : ∀ c ∈ Q, (∀ q ∈ Q, c * q = q * c) → c * c = 1 := by
   intro c hc hcc
@@ -39,7 +24,7 @@ theorem thm5IH_center_sq_of_equiv_sp {T : Type} [Group T] {Q : Subgroup T} {a : 
     apply e.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact Subtype.ext (hcc _ (e g).2).symm
-  have h := thm5IH_sp_center_sq ha hz
+  have h := Models.SymplecticPairs.mul_self_eq_one_of_mem_center ha hz
   have h2 : (⟨c, hc⟩ : ↥Q) * ⟨c, hc⟩ = 1 := by
     have := congrArg e h
     rwa [map_mul, MulEquiv.apply_symm_apply, map_one] at this
@@ -109,10 +94,10 @@ theorem thm5IH_sp_centralizerProd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
   obtain ⟨e₁⟩ := nonempty_mulEquiv_longRootGroup_sp h2 hyg
   obtain ⟨e₂⟩ := nonempty_mulEquiv_complGroup_sp h2 hyg
   have hQ₁ : CFSG.Open.IsQuasisimple ↥(longRootGroup y) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv e₁.symm
+    Open.IsQuasisimple.of_mulEquiv e₁.symm
       (open_isQuasisimple_statedSp hq hS1)
   have hQ₂ : CFSG.Open.IsQuasisimple ↥(complGroup y) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv e₂.symm
+    Open.IsQuasisimple.of_mulEquiv e₂.symm
       (open_isQuasisimple_statedSp hq hS2)
   exact thm5IH_centralizerProd_of_quasisimple hπ hy2 hQ₁ hQ₂
     (thm5IH_center_sq_of_equiv_sp hS1 e₁) (thm5IH_center_sq_of_equiv_sp hS2 e₂)

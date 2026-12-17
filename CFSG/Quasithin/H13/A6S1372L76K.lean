@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S1372L76J
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -23,10 +24,6 @@ theorem L0_pts : ∀ y : P6, A6L76E.InL0 y → y ≠ e0123 →
 theorem e0123_facts : nrm (A6L76.vecS 6 {0, 1, 2, 3}) = e0123 ∧
     A6L76.vecS 6 {0, 1, 2, 3} ∈ (FFModel.altDn 6).sec :=
   ⟨by decide, G6.mem_coreMod.2 (by decide)⟩
-
-theorem card_alt6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem permHom_ker (n : ℕ) : (A6L76J.permHom n).ker = ⊥ :=
   (MonoidHom.ker_eq_bot_iff _).2 fun _ _ h => Subtype.ext h
@@ -308,7 +305,7 @@ theorem eight_dvd_stab : 8 ∣ A6L76E.stabCard C.x0 (C.y0 hgL) := by
   have hodd : ¬ 2 ∣ Dα.index := fun h => hTK.2.2 (h.trans (Subgroup.index_map_dvd _ C.α_surj))
   have hcard : Nat.card Dα * Dα.index = 360 := by
     rw [Subgroup.card_mul_index]
-    exact A6L76K.card_alt6
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hcop : Nat.Coprime (2 ^ 3) Dα.index :=
     Nat.Coprime.pow_left 3
       (Nat.coprime_two_left.mpr (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd)))

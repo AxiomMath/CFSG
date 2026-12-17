@@ -12,15 +12,12 @@ public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.Models
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.Width
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
 
 public section
 
 namespace CFSG.OddTranspositions.PartThree
 
 open CFSG.Timmesfeld.Bridge.Asc72
-open CFSG.Timmesfeld (commute_of_mem_closure)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {D : Set G}
@@ -67,8 +64,8 @@ theorem ne_mul_of_transitive (hS : Setup G D) {z u v : G} (hu : u ∈ centSet D 
     rw [Subgroup.mem_center_iff]
     intro g
     apply Subtype.ext
-    exact (commute_of_mem_closure
-      (S := centSet D z) (S' := {r}) (fun a ha b hb => by
+    exact (ComponentClassification.CatLeafProof.commute_of_mem_closure
+      (S := centSet D z) (T := {r}) (fun a ha b hb => by
         rw [Set.mem_singleton_iff] at hb
         rw [hb]
         exact hcommr a ha) g.2 (Subgroup.subset_closure (by simp))).eq

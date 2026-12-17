@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NMInner
 public import CFSG.ClassicalInvolution.Q3.Q3NMClass
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -37,9 +39,9 @@ theorem innPartOddFree_of_oddCoreFree {S : Type} [Group S] (hZ : Subgroup.center
     InnPartOddFree S := by
   intro 𝒳 hinn f hfinn hf
   obtain ⟨s, hs⟩ := hfinn
-  have hf2 := mul_self_eq_one_of_orderOf_eq_two' hf
+  have hf2 := mul_self_eq_one_of_orderOf_eq_two hf
   have hss : s * s = 1 := by
-    apply conj_injective_of_center_eq_bot hZ
+    apply conj_inj_of_center_bot hZ
     rw [map_mul, hs, map_one]
     exact congrArg Subtype.val hf2
   have hs1 : s ≠ 1 := by

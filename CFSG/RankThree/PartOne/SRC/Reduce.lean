@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.N143.SecRankHard
 public import CFSG.RankThree.PartOne.SRC.LiftP
 import CFSG.RankThree.PartOne.S10.PlaneAuxiliary
 public import CFSG.RankThree.PartOne.N143.SectionCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -16,20 +18,6 @@ open CFSG.RankThree.PartOne.N143
   ∀ (Y : Type) [Group Y] [Finite Y] (φ : Y →* S), Function.Surjective φ → IsPGroup p φ.ker →
     ∃ (T E : Subgroup Y) (k : ℕ), T ≠ ⊥ ∧ IsPGroup 2 T ∧ IsElementaryAbelian p E ∧ 4 ≤ k ∧
       Nat.card E = p ^ k ∧ E ≤ normalizer (T : Set Y)
-
-theorem map_mem_normalizer_map {A B : Type*} [Group A] [Group B] (g : A →* B)
-    {T : Subgroup A} {a : A} (ha : a ∈ normalizer (T : Set A)) :
-    g a ∈ normalizer ((T.map g : Subgroup B) : Set B) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨a * t * a⁻¹, (Subgroup.mem_normalizer_iff.mp ha t).mp ht, by simp⟩
-  · rintro ⟨t', ht', h⟩
-    have ha' : a⁻¹ ∈ normalizer (T : Set A) := (normalizer (T : Set A)).inv_mem ha
-    refine ⟨a⁻¹ * t' * a⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp ha' t').mp ht', ?_⟩
-    simp only [map_mul, map_inv, h]
-    group
 
 theorem noLowTwoRankSectionFor_of_rankFourCover_finite {P : CFSGIndex → Prop}
     (h : ∀ i, P i → Finite i.Group → ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ RankFourCover p i.Group) :
@@ -62,7 +50,7 @@ theorem noLowTwoRankSectionFor_of_rankFourCover_finite {P : CFSGIndex → Prop}
     rwa [show y' = y from Subtype.ext hyy] at hy'
   obtain ⟨-, hCn, -, hCsyl, -, -, -, -, -⟩ :=
     CFSG.SectionRank.minimal_semisimple_cover
-      (CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hM) πK hπKs hmin
+      (WholeGroup.layer_eq_top_of_isQuasisimple hM) πK hπKs hmin
   set C : Subgroup K := (center M).comap πK with hC
   have : C.Normal := hCn
   set R : Subgroup K := CFSG.pPrimeCore p K ⊓ C with hR
@@ -135,7 +123,7 @@ theorem noLowTwoRankSectionFor_of_rankFourCover_finite {P : CFSGIndex → Prop}
         (IsElementaryAbelian.exponent_dvd_p p E₀) a
       exact this)
     hE₀card (g.comp E₀.subtype) (hginj.comp E₀.subtype_injective) hU hU2
-    (fun a => map_mem_normalizer_map g (hE₀norm a.2))
+    (fun a => map_mem_normalizer g (hE₀norm a.2))
   omega
 
 theorem noLowTwoRankSectionFor_of_rankFourCover {P : CFSGIndex → Prop}

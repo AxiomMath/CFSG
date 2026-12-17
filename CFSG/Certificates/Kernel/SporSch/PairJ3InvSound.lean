@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SporSch.PairJ3Faith
 public import CFSG.Sporadic.Schreier.PairF2Sep
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -62,11 +63,6 @@ theorem invRowsF2_fold (d : Nat) (M : Array Nat) :
       ((L.set (pivP d c L) (L.getD c (0, 0))).set c (L.getD (pivP d c L) (0, 0)))
   else L
 
-theorem arr_get (a : Array Nat) (i : Nat) : a[i]! = a.toList.getD i 0 := by
-  rcases a with ⟨l⟩
-  simp only [getElem!_def, List.getD_eq_getElem?_getD, List.getElem?_toArray]
-  cases l[i]? <;> rfl
-
 theorem zip_getD (l1 l2 : List Nat) (h : l1.length = l2.length) (i : Nat) :
     (List.zip l1 l2).getD i (0, 0) = (l1.getD i 0, l2.getD i 0) := by
   induction l1 generalizing l2 i with
@@ -112,7 +108,7 @@ theorem set_getD_self (L : List (Nat × Nat)) (i : Nat) : L.set i (L.getD i (0, 
 
 theorem zA_getD (s : Array Nat × Array Nat) (h : s.1.size = s.2.size) (i : Nat) :
     (zA s).getD i (0, 0) = (s.1[i]!, s.2[i]!) := by
-  rw [zA, zip_getD _ _ (by simpa using h), arr_get, arr_get]
+  rw [zA, zip_getD _ _ (by simpa using h), get!_nat, get!_nat]
 
 theorem zA_set (s : Array Nat × Array Nat) (i x y : Nat) :
     zA (s.1.set! i x, s.2.set! i y) = (zA s).set i (x, y) := by
@@ -180,12 +176,6 @@ theorem fold_colA_eq (d : Nat) (l : List Nat) (s : Array Nat × Array Nat) (h : 
     rw [← h1]
     exact ih _ h2
 
-theorem bit_eq (X i : Nat) : bit X i = X.testBit i := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Bool.eq_iff_iff, Nat.beq_eq,
-    decide_eq_true_iff]
-
 theorem strictL_eq (y : Nat) (k : Nat → List (Nat × Nat)) : strictL y k = k y := by
   cases y <;> rfl
 
@@ -208,7 +198,7 @@ theorem setPK_eq (L : List (Nat × Nat)) (i : Nat) (p : Nat × Nat) : setPK L i 
 theorem cond_eq (i c a : Nat) :
     Bool.rec (motive := fun _ => Bool) false (bit a c)
       (Bool.rec (motive := fun _ => Bool) true false (Nat.beq i c)) = (i != c && a.testBit c) := by
-  rw [bit_eq]
+  rw [KC.F2Mat.bit_eq_testBit]
   cases h : Nat.beq i c
   · have : i ≠ c := fun e => by simp [e] at h
     simp [this]
@@ -308,7 +298,7 @@ theorem pivGo_eq (d c : Nat) (L : List (Nat × Nat)) (hL : L.length ≤ d) :
     have hg : L.getD i (0, 0) = (a, r) := by rw [List.getD_eq_getElem _ _ hiL, hx]
     change Bool.rec (motive := fun _ => Nat) (pivGo d c (L.drop (i + 1)) (i + 1)) i
         (Bool.rec (motive := fun _ => Bool) false (bit a c) (Nat.ble c i)) = _
-    rw [ih (i + 1) (by omega), bit_eq]
+    rw [ih (i + 1) (by omega), KC.F2Mat.bit_eq_testBit]
     have hs : stepQ d c L d i = if (decide (c ≤ i) && a.testBit c) = true then i else d := by
       unfold stepQ
       rw [hg]

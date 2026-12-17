@@ -21,12 +21,9 @@ open CFSG.Assembly.RankThreeEven (localRank)
 
 section Suz
 
-theorem suzW3_check : W4Data.check (ops3 64) suzW3 = true :=
-  Certificates.certificate8089
-
 theorem three_le_localRank_nativeSuz :
     3 ≤ localRank 3 NativeSporadic.Suz := by
-  obtain ⟨t, E, ht, hE, hc, hEt⟩ := OpsSpec.exists_of_w4Check (spec3 64) suzW3 suzW3_check
+  obtain ⟨t, E, ht, hE, hc, hEt⟩ := OpsSpec.exists_of_w4Check (spec3 64) suzW3 Certificates.certificate8089
   exact le_localRank_of_commute_involution Nat.prime_three ht hE hc hEt
 
 instance finiteSporadicSuz : Finite (CFSGIndex.sporadic .Suz).Group := by
@@ -45,12 +42,9 @@ end Suz
 
 section Ly
 
-theorem lyW3_check : W4Data.check (opsP 5 111) lyW3 = true :=
-  Certificates.certificate8090
-
 theorem three_le_localRank_nativeLy :
     3 ≤ localRank 3 NativeSporadic.Ly := by
-  obtain ⟨t, E, ht, hE, hc, hEt⟩ := OpsSpec.exists_of_w4Check (specP 5 111) lyW3 lyW3_check
+  obtain ⟨t, E, ht, hE, hc, hEt⟩ := OpsSpec.exists_of_w4Check (specP 5 111) lyW3 Certificates.certificate8090
   exact le_localRank_of_commute_involution Nat.prime_three ht hE hc hEt
 
 instance finiteSporadicLy : Finite (CFSGIndex.sporadic .Ly).Group := by
@@ -69,12 +63,9 @@ end Ly
 
 section HN
 
-theorem hnV4_check : V4Data.check (opsP 5 133) hnV4 = true :=
-  Certificates.certificate8091
-
 theorem three_le_localRank_nativeHN :
     3 ≤ localRank 3 NativeSporadic.HN :=
-  OpsSpec.le_localRank_three_of_v4Check (specP 5 133) hnV4 hnV4_check
+  OpsSpec.le_localRank_three_of_v4Check (specP 5 133) hnV4 Certificates.certificate8091
 
 instance finiteSporadicHN : Finite (CFSGIndex.sporadic .HN).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
@@ -92,12 +83,9 @@ end HN
 
 section ON
 
-theorem onV4_check : V4Data.check (ops3 154) onV4 = true :=
-  Certificates.certificate8092
-
 theorem three_le_localRank_nativeON :
     3 ≤ localRank 3 NativeSporadic.ON :=
-  OpsSpec.le_localRank_three_of_v4Check (spec3 154) onV4 onV4_check
+  OpsSpec.le_localRank_three_of_v4Check (spec3 154) onV4 Certificates.certificate8092
 
 instance finiteSporadicONan : Finite (CFSGIndex.sporadic .ONan).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv

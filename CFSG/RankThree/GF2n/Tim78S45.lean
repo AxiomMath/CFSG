@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S44
 public import CFSG.RankThree.GF2n.Tim78S45Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -54,13 +57,13 @@ theorem tim78_4_5 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) :
     exact hBgnP (H.tim78_4_4 hCen hU g hne)
   have hBgT : Bg ⊓ T = ⊥ := H.inf_conj_B_T_eq_bot hCen hU hBgB
   have hkey := H.commutator_conj_mem_B hBBg hBBgc heBg heQ he1' hBgM hBgP hBgT
-  have hTP : T ≤ Subgroup.normalizer (P : Set G) := le_normalizer_of_comm fun t ht p hp =>
+  have hTP : T ≤ Subgroup.normalizer (P : Set G) := shift_le_normalizer_of_comm fun t ht p hp =>
     (Subgroup.mem_centralizer_iff.mp (H.T_le_centralizer_P ht) p hp).symm
   have hBgQT : ∀ y ∈ Bg, ∀ q ∈ Q, ⁅y, q⁆ ∈ T := by
     intro y hy q hq
     have hq' := hq
     rw [H.Q_eq_sup] at hq'
-    obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_mem_sup hTP hq'
+    obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_sup hTP hq'
     have e0 : ⁅y, p * t⁆ = ⁅y, p⁆ * (p * ⁅y, t⁆ * p⁻¹) := by
       simp only [commutatorElement_def]; group
     rw [e0]

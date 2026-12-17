@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2Ree
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2ReeGrp
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructureTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma114Models
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -19,18 +20,10 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-private theorem prime_not_dvd_two_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (k : ℕ) :
-    ¬ p ∣ 2 ^ k := by
-  intro h
-  have h2 : p ∣ 2 := hp.dvd_of_dvd_pow h
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h1 | h2'
-  · exact hp.ne_one h1
-  · exact hp2 h2'
-
 private theorem prime_not_dvd_two_pow_mul_pred {p : ℕ} {a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : ¬ p ∣ 2 ^ (2 * a + 1) - 1) (k : ℕ) :
     ¬ p ∣ 2 ^ k * (2 ^ (2 * a + 1) - 1) :=
-  hp.not_dvd_mul (prime_not_dvd_two_pow hp hp2 k) hpq
+  hp.not_dvd_mul (not_dvd_two_pow hp hp2 k) hpq
 
 private theorem relIndex_rankOneGroupOne_eq (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     (rankOneGroupOne K a).relIndex (F4.reeLocalParabolic K a ⟨0, by decide⟩) =

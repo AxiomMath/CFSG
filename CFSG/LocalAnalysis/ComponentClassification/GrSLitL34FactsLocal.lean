@@ -3,8 +3,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsLocalBase
 
-public import Certificates.Certificate22202
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAutBase
+import Certificates.Kernel.LocalComp.L34T1.Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.PSL3Four CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four Su
 open scoped Pointwise
 
 theorem localParts : LocalParts := by
-  have h := Certificates.certificate22202
+  have h := CertificateChecks.KernelLC.L34T1.local_true
   simp only [localOK, Bool.and_eq_true] at h
   exact ⟨h.1, h.2⟩
 
@@ -40,13 +41,13 @@ theorem exists_conj_T0_of_r4
     ∃ c ∈ S, c * r₄ = r₄ * c ∧ ∀ t, s⁻¹ * t * s ∈ T0 ↔ c⁻¹ * t * c ∈ T0 := by
   obtain ⟨k, hk, hb⟩ := exists_rep hs
   obtain ⟨b, hbB, rfl⟩ : ∃ b ∈ B0, s = wordPerm (wReps.getD k []) * b := ⟨_, hb, by group⟩
-  have hz := conj_normalizes_aux (B0_le_normalizer hbB) hr
+  have hz := conj_normalizes_aux' (B0_le_normalizer hbB) hr
   have hr4 : r₄⁻¹ = r₄ := inv_eq_of_mul_eq_one_right r₄_mul_self
   have hsyl := localParts.syl
-  simp only [sylWitOK, allBelow_eq_true] at hsyl
+  simp only [sylWitOK, KS.BfsReplay.allBelow_iff] at hsyl
   rcases Bool.or_eq_true _ _ ▸ hsyl k hk with hnot | hwit
   · exfalso
-    simp only [r4NotNormalizes, anyBelow_eq_true] at hnot
+    simp only [r4NotNormalizes, KS.MaxD2.anyBelow_iff] at hnot
     obtain ⟨i, hi, hni⟩ := hnot
     have hi' : i < wT₀.length := by rwa [size_wordTabs] at hi
     have hzrep := tabRep_r4Conj hk
@@ -64,7 +65,7 @@ theorem exists_conj_T0_of_r4
     have hci := tabRep_invTab_of_invOK hinv hcrep
     refine ⟨wordPerm e.2, wordPerm_mem _,
       ((hcrep.comp tabRep_r₄).eq_iff (tabRep_r₄.comp hcrep)).1 hcomm,
-      conj_iff_aux (B0_le_normalizer (B0.mul_mem ?_ hbB))⟩
+      conj_iff_aux' (B0_le_normalizer (B0.mul_mem ?_ hbB))⟩
     exact mem_of_found_enum enumerates_B0 (hci.comp (tabRep_wordTab _)) hfound
 
 end CFSG.ComponentClassification.GrSLit.L34Facts

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Co0TypForm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Co0TypEighth
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -56,7 +57,7 @@ theorem invType_conj_gO
     have hconj : c * gO a * c⁻¹ = (c * (PO p)⁻¹) * gO dod₂ * (c * (PO p)⁻¹)⁻¹ := by
       rw [← hp, ← PO_inv_mul_gO_mul_PO]
       group
-    rw [centIn, top_inf_eq, hconj, card_centralizer_conj_singleton, hcls.card_cent_dod]
+    rw [centIn, top_inf_eq, hconj, natCard_centralizer_conj, hcls.card_cent_dod]
 
 theorem wt12_of_invType (hcls : Co0ClassData) (c : latticeO)
     {a : C} (h : InvType (⊤ : Subgroup latticeO) negOneO co0C3 (c * gO a * c⁻¹)) :

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveAlpha
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,15 +14,6 @@ open CFSG.ComponentClassification.AschbacherTightEmbedding CFSG.ComponentClassif
 namespace CFSG.ComponentClassification.RankTwoAltFive
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_map_conj_iff {Q : Subgroup G} {h y : G} :
-    y ∈ Q.map (MulAut.conj h).toMonoidHom ↔ h⁻¹ * y * h ∈ Q := by
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hq
-  · intro hy
-    exact ⟨h⁻¹ * y * h, hy, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 theorem isSylowOf_of_sylow_le {M : Subgroup G} (S : Sylow 2 G) (hSM : (S : Subgroup G) ≤ M) :
     IsSylowOf 2 S M := by
@@ -35,7 +30,7 @@ theorem exists_conj_sylow_of_isConj (S : Sylow 2 G) {z : G}
   obtain ⟨c, hcx⟩ := isConj_iff.mp hzx
   have hS'C : (S : Subgroup G).map (MulAut.conj c).toMonoidHom ≤ centralizer ({x} : Set G) := by
     intro y hy
-    rw [mem_map_conj_iff] at hy
+    rw [mem_conj_map] at hy
     rw [mem_centralizer_singleton_iff, ← hcx]
     have e := hzS _ hy
     calc y * (c * z * c⁻¹) = c * ((c⁻¹ * y * c) * z) * c⁻¹ := by group
@@ -44,7 +39,7 @@ theorem exists_conj_sylow_of_isConj (S : Sylow 2 G) {z : G}
   have hS'syl : IsSylowOf 2 ((S : Subgroup G).map (MulAut.conj c).toMonoidHom)
       (centralizer ({x} : Set G)) :=
     isSylowOf_of_sylow_le (c • S) (by rw [Sylow.coe_subgroup_smul]; exact hS'C)
-  obtain ⟨T₀, hT₀, hCT₀⟩ := exists_isSylowOf_le
+  obtain ⟨T₀, hT₀, hCT₀⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge
     (inf_le_right : (S : Subgroup G) ⊓ centralizer ({x} : Set G) ≤ _)
     (S.isPGroup.to_le inf_le_left)
   obtain ⟨d, hd, hT₀d⟩ := Lemma22.exists_conj_eq_of_isSylowOf hS'syl hT₀
@@ -54,7 +49,7 @@ theorem exists_conj_sylow_of_isConj (S : Sylow 2 G) {z : G}
     rw [hT₀d]
     change y ∈ ((S : Subgroup G).map (MulAut.conj c).toMonoidHom).map
       (MulAut.conj d).toMonoidHom ↔ _
-    rw [mem_map_conj_iff, mem_map_conj_iff, ← hk]
+    rw [mem_conj_map, mem_conj_map, ← hk]
     rw [show c⁻¹ * (d⁻¹ * y * d) * c = (d * c)⁻¹ * y * (d * c) by group]
   have hxk : k * z * k⁻¹ = x := by
     rw [mem_centralizer_singleton_iff] at hd
@@ -90,7 +85,7 @@ theorem mem_V₀_of_isConj (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleG
   obtain ⟨-, -, -, hswap, -, -⟩ := h.sylow_of_eps_one hP hPC hIIa hGold hGs hP64 hVP hε hV'P
     hV'e hV'16 hinf hsup hV'inv S hPS
   have hPS' : P < S := lt_of_le_of_ne hPS (h.P_not_sylow hP hPC hGold hGs hIIa hP64 hVP S).symm
-  obtain ⟨s₀, hs₀, hs₀P⟩ := IsConcreteLE.exists_of_lt hPS'
+  obtain ⟨s₀, hs₀, hs₀P⟩ := exists_mem_notMem_of_lt hPS'
   obtain ⟨hVs, hV's⟩ := hswap s₀ hs₀ hs₀P
   have hV₀V' : V₀ ≤ V' := hinf ▸ inf_le_right
   by_cases htV : t ∈ R ⊔ T
@@ -128,7 +123,7 @@ theorem exists_conj_inf_of_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSim
     rw [inf_eq_left.mpr hPS, hS128, hP64] at h1
     omega
   set T₀ := (S : Subgroup G).map (MulAut.conj k).toMonoidHom with hT₀def
-  have hmemT : ∀ y, y ∈ T₀ ↔ k⁻¹ * y * k ∈ (S : Subgroup G) := fun y => mem_map_conj_iff
+  have hmemT : ∀ y, y ∈ T₀ ↔ k⁻¹ * y * k ∈ (S : Subgroup G) := fun y => mem_conj_map
   have hCT₀ : (S : Subgroup G) ⊓ centralizer ({x} : Set G) ≤ T₀ := fun y hy =>
     (hmemT y).mpr (hCk y hy)
   have hrelk : (P.map (MulAut.conj k).toMonoidHom).relIndex T₀ = 2 := by
@@ -136,12 +131,12 @@ theorem exists_conj_inf_of_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSim
   have hΩk : ∀ y ∈ P.map (MulAut.conj k).toMonoidHom, y * y = 1 → IsConj z y →
       k⁻¹ * y * k ∈ V₀ := by
     intro y hy hy2 hzy
-    rw [mem_map_conj_iff] at hy
+    rw [mem_conj_map] at hy
     refine hPz _ hy ?_ (hzy.trans (isConj_iff.mpr ⟨k⁻¹, by group⟩))
     calc k⁻¹ * y * k * (k⁻¹ * y * k) = k⁻¹ * (y * y) * k := by group
       _ = 1 := by rw [hy2]; group
   have hNA := h.normalizer_le_sup_of_eps_one hP hε
-  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (mem_sup_left hy)
+  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (Subgroup.mem_sup_left hy)
   obtain ⟨r₀, hr₀, hr₀1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
   have hcls : ∀ y : G, y ^ 2 = 1 → y ≠ 1 → IsConj z y ∨ IsConj r₀ y := fun y hy2 hy1 =>
     h.isConj_or_isConj hIIa hP hPC hGold hGs hP64 hVP hε hV'P hV'e hV'16 hinf hsup hV'inv hz hz1
@@ -152,17 +147,17 @@ theorem exists_conj_inf_of_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSim
     mem_centralizer_singleton_iff.mpr (hτ x hxS w hw).symm⟩)
   have hWcomm : ∀ w ∈ W, ∀ y ∈ T₀, w * y = y * w := by
     intro w hw y hy
-    rw [mem_map_conj_iff] at hw
+    rw [mem_conj_map] at hw
     have e := hτ _ ((hmemT y).mp hy) _ hw
     calc w * y = k * ((k⁻¹ * w * k) * (k⁻¹ * y * k)) * k⁻¹ := by group
       _ = k * ((k⁻¹ * y * k) * (k⁻¹ * w * k)) * k⁻¹ := by rw [e]
       _ = y * w := by group
   have hWN : V₀ ≤ normalizer (W : Set G) := fun v hv =>
     centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun w hw => hWcomm w hw v (hV₀T hv))
-  have hcard := card_sup_mul_card_inf_of_le hWN
+  have hcard := nfCard_sup_mul_card_inf hWN
   rw [card_map_of_injective (MulAut.conj k).injective, h.card_V₀] at hcard
   have hET : V₀ ⊔ W ≤ T₀ :=
-    sup_le hV₀T fun w hw => (hmemT w).mpr (hV₀S ((mem_map_conj_iff).mp hw))
+    sup_le hV₀T fun w hw => (hmemT w).mpr (hV₀S ((mem_conj_map).mp hw))
   have hEP : P.map (MulAut.conj k).toMonoidHom ⊓ (V₀ ⊔ W) ≤ W := by
     intro e he
     obtain ⟨heP, heE⟩ := mem_inf.mp he
@@ -173,7 +168,7 @@ theorem exists_conj_inf_of_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSim
     subst hew'
     have hvw : v * w = w * v :=
       (hWcomm w hw v (hV₀T hv)).symm
-    have hw' := (mem_map_conj_iff).mp hw
+    have hw' := (mem_conj_map).mp hw
     have hv2 : v * v = 1 := h.mul_self (h.V₀_le hv)
     have hw2 : w * w = 1 := by
       have := h.mul_self (h.V₀_le hw')
@@ -181,7 +176,7 @@ theorem exists_conj_inf_of_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSim
         _ = 1 := by rw [this]; group
     by_cases hvw1 : v * w = 1
     · rw [hvw1]; exact one_mem _
-    rw [mem_map_conj_iff]
+    rw [mem_conj_map]
     apply hΩk _ heP
     · calc v * w * (v * w) = v * (w * v) * w := by group
         _ = v * (v * w) * w := by rw [hvw]
@@ -223,7 +218,7 @@ theorem exists_conj_inf_of_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSim
     omega
   obtain ⟨v, hv1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hinf1
   obtain ⟨hvV₀, hvW⟩ := mem_inf.mp v.2
-  exact ⟨v, hvV₀, fun he => hv1 (Subtype.ext he), (mem_map_conj_iff).mp hvW⟩
+  exact ⟨v, hvV₀, fun he => hv1 (Subtype.ext he), (mem_conj_map).mp hvW⟩
 
 
 theorem conj_mem_V₀_of_not_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGroup G)
@@ -247,7 +242,7 @@ theorem conj_mem_V₀_of_not_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsS
     rw [inf_eq_left.mpr hPS, hS128, hP64] at h1
     omega
   set T₀ := (S : Subgroup G).map (MulAut.conj k).toMonoidHom with hT₀def
-  have hmemT : ∀ y, y ∈ T₀ ↔ k⁻¹ * y * k ∈ (S : Subgroup G) := fun y => mem_map_conj_iff
+  have hmemT : ∀ y, y ∈ T₀ ↔ k⁻¹ * y * k ∈ (S : Subgroup G) := fun y => mem_conj_map
   have hCT₀ : (S : Subgroup G) ⊓ centralizer ({x} : Set G) ≤ T₀ := fun y hy =>
     (hmemT y).mpr (hCk y hy)
   have hrelk : (P.map (MulAut.conj k).toMonoidHom).relIndex T₀ = 2 := by
@@ -255,17 +250,17 @@ theorem conj_mem_V₀_of_not_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsS
   have hΩk : ∀ y ∈ P.map (MulAut.conj k).toMonoidHom, y * y = 1 → IsConj z y →
       k⁻¹ * y * k ∈ V₀ := by
     intro y hy hy2 hzy
-    rw [mem_map_conj_iff] at hy
+    rw [mem_conj_map] at hy
     refine hPz _ hy ?_ (hzy.trans (isConj_iff.mpr ⟨k⁻¹, by group⟩))
     calc k⁻¹ * y * k * (k⁻¹ * y * k) = k⁻¹ * (y * y) * k := by group
       _ = 1 := by rw [hy2]; group
-  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (mem_sup_left hy)
+  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (Subgroup.mem_sup_left hy)
   obtain ⟨r₀, hr₀, hr₀1, -⟩ := exists_ne_one_ne h.cardR hR2 (one_mem R)
   have hz2 : z * z = 1 := h.mul_self (h.V₀_le hz)
   obtain ⟨s, hs, w₀, hw₀, hsw₀⟩ := hτ
   have hsP : s ∉ P := fun hsP => hsw₀ (P_comm_V₀ hP hw₀ hsP)
   have hxs : x⁻¹ * s ∈ P :=
-    CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hrelPS hxS hs hxP hsP
+    inv_mul_mem_of_not_mem hrelPS hxS hs hxP hsP
   have hxinv : x⁻¹ = x := by
     calc x⁻¹ = x⁻¹ * (x * x) := by rw [hx2, mul_one]
       _ = x := by group
@@ -312,7 +307,7 @@ theorem conj_mem_V₀_of_not_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsS
         _ = z := by rw [show x⁻¹ * z * x = x * z * x⁻¹ by rw [hxinv]]; exact hzfix
     · exact absurd (hfix w hw hw1 e) hwz
     · exact e
-  have hr₀V : r₀ ∈ R ⊔ T := mem_sup_left hr₀
+  have hr₀V : r₀ ∈ R ⊔ T := Subgroup.mem_sup_left hr₀
   have hr₀V₀ : r₀ ∉ V₀ := fun h0 => hr₀1 (by
     have h1 : r₀ ∈ R ⊓ V₀ := mem_inf.mpr ⟨hr₀, h0⟩
     rwa [h.inf_R_V₀, mem_bot] at h1)
@@ -393,7 +388,7 @@ theorem conj_mem_V₀_of_not_tau (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsS
     · exact mul_mem huPk huPk
     · have hu'Pk : u⁻¹ ∉ P.map (MulAut.conj k).toMonoidHom := fun h' => huPk (by
         simpa using inv_mem h')
-      have := CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hrelk (inv_mem huT) huT hu'Pk huPk
+      have := inv_mul_mem_of_not_mem hrelk (inv_mem huT) huT hu'Pk huPk
       rwa [inv_inv] at this
   exact hΩk z hzPk hz2 (IsConj.refl z)
 

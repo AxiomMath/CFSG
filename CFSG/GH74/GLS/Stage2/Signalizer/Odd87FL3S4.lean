@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3S4Pgrp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,7 +16,7 @@ section AutZ
 variable {F : Type} [Field F] [Finite F]
 
 theorem ringEquiv_apply_eq_or_nine (hF : Nat.card F = 9) (τ : F ≃+* F) (x : F) : τ x = x ∨ τ x = x ^ 3 := by
-  have hchar := s4_charP_three hF
+  have hchar := charP_three_of_card_nine hF
   have hfix : ∀ c : F, c ^ 3 = c → τ c = c := by
     intro c hc
     have h : c * ((c - 1) * (c + 1)) = 0 := by linear_combination hc

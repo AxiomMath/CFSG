@@ -46,7 +46,7 @@ theorem fine_tauDatum_all :
   have h4S : (4 : Fin Tag.E6.rank) ∈ d4Support := by
     change (4 : Fin Tag.E6.rank) ≠ 0 ∧ (4 : Fin Tag.E6.rank) ≠ 5
     decide
-  refine CFSG.LocalAnalysis.GLTheoremA.KD264Lie.ExcUntw.lieModel_orbitGroup_of_datum_four
+  refine LocalAnalysis.GLTheoremA.KD264Lie.ExcUntw.lieModel_orbitGroup_of_datum_four_of_root_data
     (τ := Tag.E6) (Or.inr (Or.inl rfl))
     (tauDatum L ℓ f hf) (m := 4) le_rfl (CompsPTwoDChainO.twoDChainRecog_all hf le_rfl) bTau
     bTau_root bTau_injective iform_bTau ?_ ?_ ?_ ?_ ?_

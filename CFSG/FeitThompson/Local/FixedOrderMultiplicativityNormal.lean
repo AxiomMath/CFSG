@@ -97,3 +97,23 @@ theorem natCard_fixedPoints_map_eq_mul (hN : IsInvariantSubgroup ρ N)
 end Main
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson
+open Subgroup
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {A : Type*} {V : Type*} [Group A] [Group V] {ρ : A →* MulAut V} {N : Subgroup V}
+
+public theorem isInvariantSubgroup_of_forall (h : ∀ b : A, ∀ v ∈ N, ρ b v ∈ N) :
+    IsInvariantSubgroup ρ N := by
+  rw [isInvariantSubgroup_iff_forall_map_eq]
+  intro b
+  refine le_antisymm ?_ fun v hv => ⟨ρ b⁻¹ v, h b⁻¹ v hv, ?_⟩
+  · rintro x ⟨v, hv, rfl⟩
+    exact h b v hv
+  · change ρ b (ρ b⁻¹ v) = v
+    rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
+
+end CFSG.FeitThompson

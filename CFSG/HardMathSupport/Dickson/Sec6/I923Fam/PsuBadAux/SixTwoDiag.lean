@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.PsuBadAux.SixTwoEmb
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.PsuGoodAux.FieldLayer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,6 +68,6 @@ theorem noL2Layer_diag_sixTwo (hO : LieOrderFormulasInput) (i₀ : Fin 6) {ν μ
         ⟨(eB.symm.trans eP).trans (unitaryPSUEquiv h (by norm_num))⟩⟩
   exact noL2_of_simple_commutator_fixed _ ξ.range (le_antisymm hJCC hCC) inferInstance hnab
     fun r hr hT => not_typeL2_of_lieModel hO hadm hmodel (by decide) (by simp)
-      (center_eq_bot_of_simple hnab) hr hT
+      (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hr hT
 
 end CFSG.HardMathSupport.Dickson.Sec6.I923

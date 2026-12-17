@@ -2,20 +2,15 @@ module
 
 public import Mathlib.LinearAlgebra.SpecialLinearGroup
 import Mathlib.LinearAlgebra.Transvection.Basic
+import CFSG.Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+import CFSG.Shared.Mathlib.LinearAlgebra.Determinant
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 
 public section
 
 namespace CFSG.LinearAlgebra.RootGroupSL
 
 variable {E V : Type} [Field E] [AddCommGroup V] [Module E V] [Module.Finite E V]
-
-private lemma det_prodCongr_aux {A B : Type} [AddCommGroup A] [Module E A] [Module.Finite E A]
-    [AddCommGroup B] [Module E B] [Module.Finite E B]
-    (e₁ : A ≃ₗ[E] A) (e₂ : B ≃ₗ[E] B) :
-    LinearEquiv.det (e₁.prodCongr e₂) = LinearEquiv.det e₁ * LinearEquiv.det e₂ := by
-  apply Units.ext
-  simp only [LinearEquiv.coe_det, LinearEquiv.coe_prodCongr, Units.val_mul,
-    LinearMap.det_prodMap]
 
 
 private lemma linearIndependent_pair_of_forall_ne_smul {W : Type} [AddCommGroup W] [Module E W]
@@ -134,7 +129,7 @@ private theorem exists_specialLinear_comp_eq_of_independent {l l' : Module.Dual 
       rw [h1]
       exact add_neg_cancel _
     exact hc0 ((LinearIndependent.pair_iff.mp h) c (-(1 + c)) hzero).1
-  obtain ⟨w, hwd, hwl⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨w, hwd, hwl⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hdw : d w = 0 := hwd
   have hlw : l' w ≠ 0 := hwl
   set F : Module.Dual E V := (l' w)⁻¹ • d with hF
@@ -259,7 +254,7 @@ theorem exists_specialLinear_apply_eq_of_incident (hV : 3 ≤ Module.finrank E V
   let g₀ : V ≃ₗ[E] V := e.symm.trans (block.trans e)
   have hdetprod : LinearEquiv.det block = LinearEquiv.det (↑kK : K ≃ₗ[E] K) := by
     rw [show block = (↑kK : K ≃ₗ[E] K).prodCongr (LinearEquiv.refl E L) from rfl,
-      det_prodCongr_aux, LinearEquiv.det_refl, mul_one]
+      det_prodCongr, LinearEquiv.det_refl, mul_one]
   have hdet : LinearEquiv.det g₀ = 1 := by
     have hg₀ : g₀ = (e.symm.trans block).trans e := rfl
     rw [hg₀, LinearEquiv.det_conj, hdetprod, kK.prop]
@@ -299,26 +294,13 @@ theorem exists_specialLinear_apply_eq_of_incident (hV : 3 ≤ Module.finrank E V
     change l' ((↑gS : V ≃ₗ[E] V) ((↑h₀ : V ≃ₗ[E] V) v)) = l v
     rw [show (↑gS : V ≃ₗ[E] V) = g₀ from rfl, hg₀form, hh₀ v]
 
-private theorem exists_ne_zero_apply_eq_zero_aux (hW : 2 ≤ Module.finrank E V)
-    (l : Module.Dual E V) : ∃ w : V, w ≠ 0 ∧ l w = 0 := by
-  have hlt : Module.finrank E E < Module.finrank E V := by
-    rw [CommSemiring.finrank_self E]
-    omega
-  have hker : LinearMap.ker l ≠ ⊥ := LinearMap.ker_ne_bot_of_finrank_lt hlt
-  obtain ⟨w, hwmem, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker
-  exact ⟨w, hw0, hwmem⟩
-
 theorem exists_dual_ne_zero_apply_eq_zero (hV : 2 ≤ Module.finrank E V) (w : V) :
     ∃ l : Module.Dual E V, l ≠ 0 ∧ l w = 0 := by
   have hDual : 2 ≤ Module.finrank E (Module.Dual E V) := by
     rw [Subspace.dual_finrank_eq]
     exact hV
   obtain ⟨l, hl, hlw⟩ :=
-    exists_ne_zero_apply_eq_zero_aux (V := Module.Dual E V) hDual (Module.Dual.eval E V w)
+    exists_ne_zero_apply_eq_zero (V := Module.Dual E V) hDual (Module.Dual.eval E V w)
   exact ⟨l, hl, by simpa using hlw⟩
-
-theorem exists_ne_zero_apply_eq_zero (hV : 2 ≤ Module.finrank E V) (l : Module.Dual E V) :
-    ∃ w : V, w ≠ 0 ∧ l w = 0 :=
-  exists_ne_zero_apply_eq_zero_aux hV l
 
 end CFSG.LinearAlgebra.RootGroupSL

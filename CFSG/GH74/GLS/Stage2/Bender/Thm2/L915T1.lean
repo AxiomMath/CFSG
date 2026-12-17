@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915T0
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915C8
+import CFSG.Shared.GH74.GLS.Stage2.Local.Basic
 
 public section
 
@@ -49,14 +50,14 @@ theorem Ctx9.cent_Op_le (hC : Ctx9 G z k S M p) {e : G} (heM : e ∈ M)
     (hcent : ∀ x ∈ Op p M, e * x * e⁻¹ = x) : e ∈ Op p M := by
   have hF : generalizedFitting ↥M = pCore p ↥M := by
     have h1 := hC.fstar
-    rw [Fs_def, Op_eq_map] at h1
+    rw [Fs_def, Final.Thm4.Op_eq] at h1
     exact Subgroup.map_injective M.subtype_injective h1
   have hmem : (⟨e, heM⟩ : ↥M) ∈ centralizer (generalizedFitting ↥M : Set ↥M) := by
     rw [Subgroup.mem_centralizer_iff]
     intro g hg
     rw [hF] at hg
     have hgO : (g : G) ∈ Op p M := by
-      rw [Op_eq_map]
+      rw [Final.Thm4.Op_eq]
       exact ⟨g, hg, rfl⟩
     have := hcent g hgO
     apply Subtype.ext
@@ -66,7 +67,7 @@ theorem Ctx9.cent_Op_le (hC : Ctx9 G z k S M p) {e : G} (heM : e ∈ M)
       _ = e * (g : G) := by group
   have h3 := centralizer_generalizedFitting_le ↥M hmem
   rw [hF] at h3
-  rw [Op_eq_map]
+  rw [Final.Thm4.Op_eq]
   exact ⟨⟨e, heM⟩, h3, rfl⟩
 
 theorem false_of_n_one (hC : Ctx9 G z k S M p) (hel : IsElementaryAbelian p ↥(Op p M))

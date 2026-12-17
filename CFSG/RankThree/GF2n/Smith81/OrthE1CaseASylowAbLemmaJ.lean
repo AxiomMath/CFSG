@@ -176,7 +176,7 @@ theorem lemmaJ (S : QSpace K) {V : Submodule K S.E} {β : S.E →ₗ[K] S.E}
     intro x hx
     rw [← hForth]
     exact LinearMap.BilinForm.mem_orthogonal_iff.mpr hx
-  have hVF : V ≤ F := fun v hv => (hFmem v).mpr (KFLin.B_zero_of_isTS S hTS hv haV)
+  have hVF : V ≤ F := fun v hv => (hFmem v).mpr (QSpace.B_zero_of_ts S hTS hv haV)
   have hNeF : ∀ e, e ∈ F → N e ∈ V := by
     intro e he
     refine KFLin.perp_le S hTS h8 hV4 (N e) ?_
@@ -203,7 +203,7 @@ theorem lemmaJ (S : QSpace K) {V : Submodule K S.E} {β : S.E →ₗ[K] S.E}
       simp only [map_sub, LinearMap.sub_apply]
       rw [← hTiso e (T v₀), hT2]
     rw [ha_eq, hkey]
-    exact KFLin.B_zero_of_isTS S hTS he hv₀
+    exact QSpace.B_zero_of_ts S hTS he hv₀
   obtain ⟨b, hb⟩ : ∃ b : S.E, β b = a := by
     have h : a ∈ LinearMap.range β := by
       rw [hrangeβ]
@@ -268,8 +268,8 @@ theorem lemmaJ (S : QSpace K) {V : Submodule K S.E} {β : S.E →ₗ[K] S.E}
     intro w hw x hx
     obtain ⟨v, hv, y, hy, rfl⟩ := Submodule.mem_sup.mp hw
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hy
-    have hvN : S.B v (N x) = 0 := KFLin.B_zero_of_isTS S hTS hv (hNeF x hx)
-    have hvβ : S.B v (β x) = 0 := KFLin.B_zero_of_isTS S hTS hv (hβ.range x)
+    have hvN : S.B v (N x) = 0 := QSpace.B_zero_of_ts S hTS hv (hNeF x hx)
+    have hvβ : S.B v (β x) = 0 := QSpace.B_zero_of_ts S hTS hv (hβ.range x)
     have hbβx : S.B b (β x) = 0 := by
       rw [hBβ b x, hb]
       exact (hFmem x).mp hx

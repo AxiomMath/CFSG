@@ -31,7 +31,7 @@ theorem ggJ_pComponent_centralizer {G : Type} [Group G] [Finite G] {p : ℕ} {B 
     GGPumpup.lBalanceIsPComponent_inf_of_pLayer hJ0
   have hJMle : J ≤ Subgroup.centralizer ({z} : Set G) ⊓
       Subgroup.centralizer ({x} : Set G) :=
-    CFSG.ComponentClassification.LBalance.subnormal_le hJM.1
+    Open.IsSubnormal.le hJM.1
   have hXz : X ≤ Subgroup.centralizer ({z} : Set G) :=
     ((largeEvenPComponent_iff_lBalance p (Subgroup.centralizer ({z} : Set G)) X).1 hX).1
   have hJcx : J ≤ Subgroup.centralizer ({x} : Set G) := fun j hj => (hJMle hj).2

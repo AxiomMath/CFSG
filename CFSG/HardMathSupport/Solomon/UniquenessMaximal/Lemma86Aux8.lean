@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma86Aux7
 import CFSG.LargeExtraspecial.BridgeNat
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,28 +15,6 @@ open scoped commutatorElement
 section
 
 variable {A' : Type*} [Group A'] [Finite A']
-
-theorem isQuasisimple_of_simple {L : Type*} [Group L] (hT : IsSimpleGroup L)
-    (hnab : ∃ a b : L, a * b ≠ b * a) : CFSG.Open.IsQuasisimple L := by
-  have hcl := centerless_of_simple hT hnab
-  have hcenter : Subgroup.center L = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    exact Subgroup.mem_bot.2 (hcl x fun y => (Subgroup.mem_center_iff.1 hx y).symm)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (_root_.commutator L) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have : ⁅a, b⁆ ∈ _root_.commutator L := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top _) (Subgroup.mem_top _)
-      rw [h, Subgroup.mem_bot, commutatorElement_def, mul_inv_eq_one,
-        mul_inv_eq_iff_eq_mul] at this
-      exact this
-    · exact h
-  · have e : L ⧸ Subgroup.center L ≃* L :=
-      (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-    exact (MulEquiv.isSimpleGroup_congr e).2 hT
 
 theorem glaPComponent_of_simple {p : ℕ} (hp : p.Prime) {X L : Subgroup A'} (hLX : L ≤ X)
     (hsn : IsSubnormal L X) (hsimple : IsSimpleGroup ↥L) (hnab : ∃ a b : ↥L, a * b ≠ b * a)
@@ -77,16 +56,16 @@ theorem glaPComponent_of_simple {p : ℕ} (hp : p.Prime) {X L : Subgroup A'} (hL
   let e : ↥L ≃* ↥(barX p X L) :=
     (MonoidHom.ofInjective hφinj).trans (MulEquiv.subgroupCongr hrange)
   have hq : CFSG.Open.IsQuasisimple ↥(barX p X L) :=
-    CFSG.LargeExtraspecial.Bridge.isQuasisimple_of_mulEquiv e (isQuasisimple_of_simple hsimple hnab)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e (LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hsimple hnab)
   have hsnb : IsSubnormal (barX p X L) ⊤ := by
-    have h1 := isSubnormal_comap' X.subtype hsn
+    have h1 := IsSubnormal.comap X.subtype hsn
     rw [show X.comap X.subtype = ⊤ from Subgroup.subgroupOf_self X] at h1
-    have h2 := isSubnormal_map' (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) h1
+    have h2 := IsSubnormal.map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) h1
     rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
   refine ⟨hLX, hsn, ⟨le_top, hsnb, hq⟩, ?_⟩
   intro J hJL hJsn heq
   have hJsnL : IsSubnormal J L := by
-    have := isSubnormal_inf hJsn L
+    have := IsSubnormal.inf hJsn L
     rwa [inf_eq_left.2 hJL.le, inf_eq_right.2 hLX] at this
   have hJbot : J = ⊥ := by
     obtain ⟨M, hJM, hML, hMne, hMn, -⟩ := isSubnormal_exists_normal hJsnL hJL.ne

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUFieldAut
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUFieldFrame
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUFieldHilbert
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -95,7 +96,7 @@ theorem closure_fixed_eq_top_unitary_of_field
   set s : unitarySU p f F 3 := ⟨_, hsmem⟩ with hs
   have hsiso : (s : GL (Fin 3) F) ∈ unitaryIsom3 h := unitarySU_le_unitaryIsom3 s.2
   have hsy : suConj h y = suConj h ⟨(s : GL (Fin 3) F), hsiso⟩ := by
-    have hcs : y = (⟨GeneralLinearGroup.scalar (Fin 3) c, scalar_mem_unitaryIsom3 h hNc⟩ :
+    have hcs : y = (⟨GeneralLinearGroup.scalar (Fin 3) c, ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h hNc⟩ :
         unitaryIsom3 h) * ⟨(s : GL (Fin 3) F), hsiso⟩ := by
       apply Subtype.ext
       change (y : GL (Fin 3) F) = GeneralLinearGroup.scalar (Fin 3) c *
@@ -124,7 +125,7 @@ theorem closure_fixed_eq_top_unitary_of_field
     rw [hf₂] at hfix
     obtain ⟨i, j, hij⟩ : ∃ i j, ((y : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i j ≠ 0 := by
       by_contra hcon
-      exact GL_ne_zero (y : GL (Fin 3) F) (by ext i j; by_contra hij; exact hcon ⟨i, j, hij⟩)
+      exact gl_ne_zero (y : GL (Fin 3) F) (by ext i j; by_contra hij; exact hcon ⟨i, j, hij⟩)
     have h1 : T.τ (((s : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i j) =
         ((s : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i j :=
       congrFun (congrFun (congrArg (fun g : unitarySU p f F 3 =>

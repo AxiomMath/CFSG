@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Split
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Cube
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Out
 public import CFSG.ClassicalInvolution.Q3.TA3SOLG2D4
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -15,12 +16,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
 open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
 
 namespace Q5G2D4
-
-theorem chevalleyExceptionalModel_of_lieModel {F : Type} [Group F]
-    {t : Assembly.LowTwoRank.StatedLieTag} {p f : ℕ} (h : LieModel F t 0 p f)
-    (h₁ : t ∉ classicalTags) (h₂ : t ∉ reeTitsTags) (h₃ : t ≠ .twistedB2) :
-    ChevalleyExceptionalModel F t p f :=
-  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h (by revert h₁ h₂ h₃; cases t <;> decide)
 
 end Q5G2D4
 
@@ -48,7 +43,7 @@ theorem outTwoCyclic_trialityD4
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm'
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .D4 hrp hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, hcyc, -, -, -, ⟨E⟩⟩ :=
     odd_triality_exact_automorphism_normal_form hrp hp2 hf1 K hcard σ' hσ'
@@ -73,20 +68,13 @@ theorem TightDatum.not_fourGenerated_of_shape_cyclic4 (hD : TightDatum R S t)
 
 namespace Q5G2D4
 
-theorem five_le {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (h3 : p ^ f ≠ 3) :
-    5 ≤ p ^ f := by
-  obtain ⟨k, hk⟩ := (hp.odd_of_ne_two hp2).pow (n := f)
-  have hle : p ≤ p ^ f := Nat.le_self_pow (by omega) p
-  have := hp.two_le
-  omega
-
 end Q5G2D4
 
 theorem noQ8Datum_g2Ne3 : ∀ (F : Type) [Group F], SmallG2Ne3 F → NoQ8Datum F := by
   intro F _ hF
   obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := hF
   intro G _ _ N _ ⟨eN⟩ hC hgen R S t hD _
-  have hce := Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide)
+  have hce := LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide)
     (by decide)
   obtain ⟨htN, s, hsR, hsN, hs4⟩ := TightDatum.exists_cyclic4_of_outTwoCyclic hD hC
     (Nobq.OutTwoCyclic.of_mulEquiv eN (outTwoCyclic_G2 hp2 hce))
@@ -95,7 +83,7 @@ theorem noQ8Datum_g2Ne3 : ∀ (F : Type) [Group F], SmallG2Ne3 F → NoQ8Datum F
     Or.inr (Or.inl ⟨rfl, by decide, hadm, K, hKf, hKfin, hK, ⟨eN.trans eF⟩⟩)
   have ht : orderOf (⟨t, htN⟩ : N) = 2 := by rw [Subgroup.orderOf_mk]; exact hD.order
   obtain ⟨F', _, _, Sh, hcard, -⟩ := GH74.GLS.IVK.GHInv.exists_shape_G2 hp hp2 hmN _ ht
-  obtain ⟨ho, h4⟩ := odd_four_le_of_card hp hp2 (Q5G2D4.five_le hp hp2 hf h3) le_rfl
+  obtain ⟨ho, h4⟩ := odd_four_le_of_card hp hp2 (five_le_pow_of_ne_three hp hp2 hf h3) le_rfl
     (hcard.trans (pow_one _).symm)
   exact TightDatum.not_fourGenerated_of_shape_cyclic4 hD hsR hsN hs4 htN ho ho h4 h4 Sh hgen
 
@@ -106,7 +94,7 @@ theorem noQ8Datum_d4Ne3 : ∀ (F : Type) [Group F], SmallD4Ne3 F → NoQ8Datum F
   intro F _ hF
   obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := hF
   intro G _ _ N _ ⟨eN⟩ hC hgen R S t hD _
-  have hce := Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide)
+  have hce := LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide)
     (by decide)
   obtain ⟨htN, s, hsR, hsN, hs4⟩ := TightDatum.exists_cyclic4_of_outTwoCyclic hD hC
     (Nobq.OutTwoCyclic.of_mulEquiv eN (outTwoCyclic_trialityD4 hp2 hce))
@@ -116,7 +104,7 @@ theorem noQ8Datum_d4Ne3 : ∀ (F : Type) [Group F], SmallD4Ne3 F → NoQ8Datum F
   have ht : orderOf (⟨t, htN⟩ : N) = 2 := by rw [Subgroup.orderOf_mk]; exact hD.order
   obtain ⟨F₁, F₂, _, _, _, _, Sh, hc₁, hc₂, -⟩ :=
     GH74.GLS.IVK.GHInv.exists_shape_D4 hp hp2 hmN _ ht
-  have h5 := Q5G2D4.five_le hp hp2 hf h3
+  have h5 := five_le_pow_of_ne_three hp hp2 hf h3
   obtain ⟨ho₁, h4₁⟩ := odd_four_le_of_card hp hp2 h5 (by norm_num) hc₁
   obtain ⟨ho₂, h4₂⟩ := odd_four_le_of_card hp hp2 h5 le_rfl (hc₂.trans (pow_one _).symm)
   exact TightDatum.not_fourGenerated_of_shape_cyclic4 hD hsR hsN hs4 htN ho₁ ho₂ h4₁ h4₂ Sh hgen

@@ -100,7 +100,7 @@ theorem KConfig.conclKLeft_of_c35Concl1 {X : Type} [Group X] [Finite X] {L V MK 
     · let := hFld
       let := hFintype
       have h2n : (2 : F) ^ n = 0 := by
-        have h := FiniteField.cast_card_eq_zero F
+        have h := Nat.cast_card_eq_zero F
         simpa [hFcard] using h
       have h2 : (2 : F) = 0 := (pow_eq_zero_iff (by omega : n ≠ 0)).1 h2n
       have hW : V ⊓ centerOf (⊤ : Subgroup X) ≤ Subgroup.centralizer (L : Set X) :=
@@ -110,14 +110,14 @@ theorem KConfig.conclKLeft_of_c35Concl1 {X : Type} [Group X] [Finite X] {L V MK 
     · let := hFld
       let := hFintype
       have h2n : (2 : F) ^ n = 0 := by
-        have h := FiniteField.cast_card_eq_zero F
+        have h := Nat.cast_card_eq_zero F
         simpa [hFcard] using h
       have h2 : (2 : F) = 0 := (pow_eq_zero_iff (by omega : n ≠ 0)).1 h2n
       have hW : V ⊓ Subgroup.centralizer (L : Set X) ≤ Subgroup.centralizer (L : Set X) :=
         inf_le_right
       exact CFSG.Quasithin.isFFModule_autOn_of_isNaturalSection_two h2 h.elemAbelian.2 hW hN hsec
   have hFFN : IsFFModule (V := ↥V) (autOn (Subgroup.normalizer (V : Set X)) V) :=
-    CFSG.Quasithin.H13.Prop329.isFFModule_of_le (AutOn.autOn_mono h.le_normalizer) hFF
+    B1Red.isFFModule_mono (AutOn.autOn_mono h.le_normalizer) hFF
   have hcardQ : Nat.card (ModO2 L) = 2 ^ n * (4 ^ n - 1) :=
     CFSG.Quasithin.F420.card_of_statedPSL_two_two hpsl
   unfold ConclKLeft

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.ListWCMathieuData
 import CFSG.Certificates.Kernel.WCK2Sound
 import Certificates.Kernel.WCK2.Checks
+import CFSG.Shared.Certificates.Kernel.S97RYKSound
 
 public section
 
@@ -11,11 +12,6 @@ namespace Certificates
 open CertificateChecks
 
 open CFSG.KC.WCK CFSG.KC.S97RYK CFSG.CGT.Timmesfeld75.WCCheck
-
-private theorem m22_mem (l : Int) :
-    m22gens l ∈ [m22tA, m22tAi, m22tB, m22tBi, CFSG.Sporadic.Th.Native.idT 22] := by
-  unfold m22gens
-  split_ifs <;> simp
 
 private theorem m23_mem (l : Int) :
     m23gens l ∈ [m23tA, m23tAi, m23tB, m23tBi, CFSG.Sporadic.Th.Native.idT 23] := by

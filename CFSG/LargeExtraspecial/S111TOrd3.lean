@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S111TWt
 public import CFSG.LargeExtraspecial.S111CNorm
 public import CFSG.LargeExtraspecial.S111AStar
 public import CFSG.LargeExtraspecial.S111ATrans
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -123,8 +124,8 @@ theorem cl_ne (W : Ord3 S k m) :
 theorem apply_eq_of_commute (W : Ord3 S k m) {t : S.O} (ht : t ∈ S.Lbar k)
     (htw : t * S.ρ m = S.ρ m * t) {v : S.Qt} (hv : v ∈ S.clSub A) :
     (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
-  have h1 := mem_span_cl_iff.mp (C.inc.apply_sub_mem_span hk ht hv)
-  have h2 := mem_span_cl_iff.mp (C.inc.apply_sub_mem_span (W.mem_A C hk hkz)
+  have h1 := mem_span_singleton_iff.mp (C.inc.apply_sub_mem_span hk ht hv)
+  have h2 := mem_span_singleton_iff.mp (C.inc.apply_sub_mem_span (W.mem_A C hk hkz)
     (mem_Lbar_of_commute ht htw) hv)
   rcases h1 with h1 | h1
   · exact sub_eq_zero.mp h1
@@ -201,7 +202,7 @@ theorem mem_clSub_of_fix (W : Ord3 S k m) {v : S.Qt}
     intro s hs
     rcases W.dich s hs with e | e
     · have hsu := hu s hs (commute_of_conj_eq e)
-      rw [map_add, hsu, ← coe_mul_apply, Lbar_comm S hkQ hs hx, coe_mul_apply, hsu]
+      rw [map_add, hsu, ← coe_mul_apply, Setting.Lbar_comm S hkQ hs hx, coe_mul_apply, hsu]
     · have hxs : x * s * S.ρ m = S.ρ m * (x * s) := commute_of_conj_eq (by
         calc x * s * S.ρ m * (x * s)⁻¹ = x * (s * S.ρ m * s⁻¹) * x⁻¹ := by group
           _ = (x * S.ρ m * x⁻¹)⁻¹ := by rw [e]; group
@@ -211,7 +212,7 @@ theorem mem_clSub_of_fix (W : Ord3 S k m) {v : S.Qt}
         have e2 : s = x * (x * s) := by rw [← mul_assoc, hxx, one_mul]
         rw [e2, coe_mul_apply, h1]
       have hsxu : (s : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) u) = u := by
-        rw [← coe_mul_apply, Lbar_comm S hkQ hs hx, h1]
+        rw [← coe_mul_apply, Setting.Lbar_comm S hkQ hs hx, h1]
       rw [map_add, hsu, hsxu, add_comm]
   have hwv : ∀ t ∈ S.Lbar k, t * S.ρ m = S.ρ m * t → (t : S.Qt ≃ₗ[ZMod 2] S.Qt)
       (((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v := by
@@ -254,8 +255,8 @@ theorem Wt_inf_le (W : Ord3 S k m) : Wt S k ⊓ Wt S ((m : G) * k) ≤ S.clSub A
   refine W.mem_clSub_of_fix C hk hkz fun t ht htw => ?_
   obtain ⟨x, hx, hxQ, rfl⟩ := S.mem_clSub_iff.mp (Submodule.mem_inf.mp hv).1
   obtain ⟨x', hx', hx'Q, hxx'⟩ := S.mem_clSub_iff.mp (Submodule.mem_inf.mp hv).2
-  have h1 := mem_span_cl_iff.mp (Lbar_apply_sub_mem_span hkQ hx ht)
-  have h2 := mem_span_cl_iff.mp (Lbar_apply_sub_mem_span hmQ hx' (mem_Lbar_of_commute ht htw))
+  have h1 := mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span hkQ hx ht)
+  have h2 := mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span hmQ hx' (mem_Lbar_of_commute ht htw))
   rw [hxx'] at h2
   rcases h1 with h1 | h1
   · exact sub_eq_zero.mp h1

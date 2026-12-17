@@ -86,7 +86,7 @@ theorem wreathed_of_lt_of_le_normalizer [Finite G] (P : Subgroup G) (hP : IsPGro
       norm_num at h4
     have hj1' : j = 1 := by omega
     rw [hj1', pow_one]
-  obtain ⟨t, htR, htQ⟩ := IsConcreteLE.exists_of_lt hQR
+  obtain ⟨t, htR, htQ⟩ := exists_mem_notMem_of_lt hQR
   let tN : N := ⟨t, hRN htR⟩
   let a : A := ⟨φ tN, ⟨tN, rfl⟩⟩
   have ha1 : a ≠ 1 := by
@@ -144,7 +144,7 @@ theorem abelian_radical_normalizer_wreathed [Finite G] (P : Subgroup G) (hP : Is
       exact hQP.not_ge
     have h := hnc _ hlt
     rw [← Subgroup.subgroupOf_normalizer_eq hQP.le] at h
-    obtain ⟨g, hgN, hgQ⟩ := IsConcreteLE.exists_of_lt h
+    obtain ⟨g, hgN, hgQ⟩ := exists_mem_notMem_of_lt h
     refine lt_of_le_of_ne (le_inf hQP.le Subgroup.le_normalizer) fun heq => hgQ ?_
     rw [Subgroup.mem_subgroupOf] at hgN ⊢
     rw [heq]
@@ -158,7 +158,7 @@ theorem abelian_radical_normalizer_wreathed [Finite G] (P : Subgroup G) (hP : Is
       exact fun h => hPN (h.trans inf_le_right)
     have h := hnc _ hlt
     rw [← Subgroup.subgroupOf_normalizer_eq inf_le_left] at h
-    obtain ⟨g, hgN, hgR⟩ := IsConcreteLE.exists_of_lt h
+    obtain ⟨g, hgN, hgR⟩ := exists_mem_notMem_of_lt h
     rw [Subgroup.mem_subgroupOf] at hgN hgR
     apply hgR
     refine Subgroup.mem_inf.mpr ⟨g.2, ?_⟩

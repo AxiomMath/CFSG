@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOIdent
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOType
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOThree
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -120,8 +122,8 @@ theorem orth_sign_propC [Finite K] (hK : ringChar K ≠ 2) (hd : 7 ≤ d) (J : F
     d = 7 ∧ Nat.card K = p ^ n ∧ ∃ I : Finset (Fin d), (I = J ∨ I = Jᶜ) ∧ I.card = 4 ∧
       R₂ ≤ blockP K hw I ∧ R₁ ≤ blockP K hw Iᶜ := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hGF : ringChar (GaloisField p n) ≠ 2 := ringChar_galoisField_ne_two hC.p_ne_two
-  have hGF2 : (2 : GaloisField p n) ≠ 0 := two_ne_zero_galoisField hC.p_ne_two
+  have hGF : ringChar (GaloisField p n) ≠ 2 := ClassicalInvolution.ModelFacts.ringChar_galoisField_ne_two hC.p_ne_two
+  have hGF2 : (2 : GaloisField p n) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hC.p_ne_two
   have hcardGF : Nat.card (GaloisField p n) = p ^ n := GaloisField.card p n hC.n_pos.ne'
   set x := projH _ (⟨signGL K J, hJ⟩ : matrixDerived (oQ (diagGL hw))) with hx
   have hblock : ∀ {L : Subgroup (StatedProj (matrixDerived (oQ (diagGL hw))))},

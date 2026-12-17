@@ -146,7 +146,7 @@ theorem map_φ_centralizer {U : Subgroup G} (hUK : U ≤ kSub 3 M H) (hU : IsPGr
       (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥(kSub 3 M H))) from rfl, ← Subgroup.map_map,
     ← CFSG.GroupTheory.SteinbergBS.centralizer_map_mk'_eq (p := 3)
       c.not_three_dvd_card_pPrimeCore hU',
-    ← CFSG.GroupTheory.CoprimeTransport.centralizer_map_mulEquiv, Subgroup.map_map]
+    ← StandardSubgroupAPI.centralizer_map_mulEquiv, Subgroup.map_map]
 
 theorem map_φ_inf_centralizer {U : Subgroup G} (hUK : U ≤ kSub 3 M H) (hU : IsPGroup 3 U) :
     ((M ⊓ Subgroup.centralizer (U : Set G)).subgroupOf (kSub 3 M H)).map c.φ =

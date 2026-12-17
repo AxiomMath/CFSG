@@ -56,14 +56,14 @@ theorem noFiveOver_alt7 :
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hcard, hS8]
     norm_num
   obtain ⟨i, hi, hiZ⟩ := Seven.overgroup_Z hTM
-  have h5 := Seven.card_Z hi
+  have h5 := H23P4.card_lat_a7 hi
   rw [← hiZ, Seven.card_map_subtype, hM] at h5
   interval_cases i <;> simp at h5
 
 theorem fiveRigid_alt7 :
     FiveRigid (alternatingGroup (Fin 7)) := by
   have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
-  refine ⟨center_eq_bot_of_card_not_prime (by rw [Seven.card_A7s]; norm_num), fiveInner_alt7,
+  refine ⟨EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [Seven.card_A7s]; norm_num), fiveInner_alt7,
     noFiveOver_alt7⟩
 
 end CFSG.Quasithin.H13.FiveNorm

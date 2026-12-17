@@ -181,7 +181,7 @@ theorem sl4_twin_X {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 
       oddCoreIn ψ'.range (ψ' t) = ⊥ → False := fun hinj' h =>
     hY (eq_bot_of_oddCoreIn hinj' h hYO)
   have hInnN : (MulAut.conj : projectiveSL 4 K →* MulAut (projectiveSL 4 K)).range.Normal :=
-    conj_range_normal
+    CFSG.ComponentClassification.Burgoyne.PSL.conj_range_normal
   have hconj : ∀ H : GL (Fin 4) K,
       Function.Injective ((MulAut.conj (conjAut 4 K H)).toMonoidHom.comp ψ) ∧
       (MulAut.conj : projectiveSL 4 K →* MulAut (projectiveSL 4 K)).range ≤

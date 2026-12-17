@@ -18,15 +18,6 @@ open CFSG.LieType.SeitzGeneration CFSG.RankThree.E6 CFSG.RankThree.PartOne.KE
 open CFSG.HardMathSupport.Timmesfeld.LangTorus
 open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
 
-private theorem ggKGNL_torus_commute
-    {τ : Tag} {L : Type} [Field L] (n : ModGL τ L) (Φ : ModGL τ L →* ModGL τ L)
-    {h h' : ModGL τ L} (hh : h ∈ twistedTorusOf n Φ) (hh' : h' ∈ twistedTorusOf n Φ) :
-    Commute h h' := by
-  have h1 : h ∈ torusGroup τ L := (mem_twistedTorusOf.1 hh).1
-  have h2 : h' ∈ torusGroup τ L := (mem_twistedTorusOf.1 hh').1
-  exact mul_comm_of_mem_diagonalGroup (torusGroup_le_diagonalGroup h1)
-    (torusGroup_le_diagonalGroup h2)
-
 private theorem ggKGNL_p_frameDiag_mem_torus
     {τ : Tag} {K : Type} [Field K] [Finite K]
     {p : ℕ} [NeZero p]
@@ -255,7 +246,7 @@ theorem excFrame_of_langFrameData_with_coordinates
         have h1 : g0⁻¹ * (g0 * ExcFrames.frameDiag ζ hζ s * g0⁻¹) * g0 =
             ExcFrames.frameDiag ζ hζ s := by group
         rw [h1]
-        exact (ggKGNL_torus_commute D.n D.Φ heT hxT).eq
+        exact (ExcNons.ggKGNa_torus_commute D.n D.Φ heT hxT).eq
       have hcommB : baseChangeGL (algebraMap K (AlgebraicClosure K)) (e : ModGL τ K) *
           baseChangeGL (algebraMap K (AlgebraicClosure K)) (x : ModGL τ K) =
           baseChangeGL (algebraMap K (AlgebraicClosure K)) (x : ModGL τ K) *

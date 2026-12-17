@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallGammaCore
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

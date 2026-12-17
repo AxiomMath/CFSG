@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SzG11TensorB
 public import CFSG.Quasithin.Background.P3OrthoOm4
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -66,10 +67,6 @@ theorem tensorAction_injective (Θ : Matrix (Fin 2) (Fin 2) (GaloisField 2 2) �
   have := congrArg (fun g : GLV V => Θ.symm (g (Θ X))) h
   simpa [tensorAction, transport_apply] using this
 
-theorem four_le_card_galoisField : 4 ≤ Nat.card (GaloisField 2 2) := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
-
 theorem range_ortho_eq :
     ((P3Ortho.Om4.Ψ (GaloisField 2 2)).symm.toMonoidHom.comp
       (P3Ortho.Om4.rho' (GaloisField 2 2))).range =
@@ -77,7 +74,7 @@ theorem range_ortho_eq :
   have hΩ : (StatedOmega (StatedQuadPlus 2 (GaloisField 2 2))).map
       (P3Ortho.Om4.Ψ (GaloisField 2 2)).toMonoidHom =
       (P3Ortho.Om4.rho' (GaloisField 2 2)).range := by
-    rw [P3Ortho.Om4.map_statedOmega, P3Ortho.Om4.commutator_eq_range four_le_card_galoisField]
+    rw [P3Ortho.Om4.map_statedOmega, P3Ortho.Om4.commutator_eq_range four_le_card_gf]
   rw [MonoidHom.range_comp, ← hΩ, Subgroup.map_map]
   have : ((P3Ortho.Om4.Ψ (GaloisField 2 2)).symm.toMonoidHom.comp
       (P3Ortho.Om4.Ψ (GaloisField 2 2)).toMonoidHom) = MonoidHom.id _ := by

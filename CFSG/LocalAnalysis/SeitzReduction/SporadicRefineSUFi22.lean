@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.Fi22LocalComp
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GroupTheory.LocalCores.Components_2
 
 public section
 
@@ -21,23 +23,6 @@ theorem component_card_center_of_mulEquiv {G H : Type*} [Group G] [Group H] (e :
   ⟨LocalCores.isComponent_map_mulEquiv e hB, Nat.card_congr
     (Subgroup.centerCongr (B.equivMapOfInjective e.toMonoidHom e.injective)).toEquiv⟩
 
-theorem eq_top_of_sup_center_of_commutator_eq_top {E : Type*} [Group E] (hE : commutator E = ⊤)
-    {M : Subgroup E} (hM : M ⊔ center E = ⊤) : M = ⊤ := by
-  have hcl : ∀ x y z : E, z ∈ center E → ⁅x * z, y⁆ = ⁅x, y⁆ := by
-    intro x y z hz
-    rw [commutatorElement_def, commutatorElement_def, mul_assoc x z y,
-      ← Subgroup.mem_center_iff.mp hz y, ← mul_assoc]
-    group
-  have hcr : ∀ x y z : E, z ∈ center E → ⁅x, y * z⁆ = ⁅x, y⁆ := by
-    intro x y z hz
-    rw [← commutatorElement_inv, hcl _ _ _ hz, commutatorElement_inv]
-  rw [eq_top_iff, ← hE, _root_.commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨m, hm, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (hM ▸ Subgroup.mem_top x)
-  obtain ⟨m', hm', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (hM ▸ Subgroup.mem_top y)
-  rw [hcl _ _ _ hz, hcr _ _ _ hz', commutatorElement_def]
-  exact M.mul_mem (M.mul_mem (M.mul_mem hm hm') (M.inv_mem hm)) (M.inv_mem hm')
-
 theorem component_eq_top_of_central_kernel {E K : Type*} [Group E] [Group K]
     (ρ : E →* K) (hρ : Function.Surjective ρ) (hker : ρ.ker ≤ center E)
     (hKs : IsSimpleGroup K) (hE : commutator E = ⊤) {B : Subgroup E} (hB : IsComponent B) :
@@ -56,7 +41,7 @@ theorem component_eq_top_of_central_kernel {E K : Type*} [Group E] [Group K]
         Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hBZ)
       exact Group.IsPerfect.not_isSolvable B this
     · exact h
-  refine eq_top_of_sup_center_of_commutator_eq_top hE (eq_top_iff.mpr fun g _ => ?_)
+  refine eq_top_of_sup_center hE (eq_top_iff.mpr fun g _ => ?_)
   obtain ⟨b, hb, hbg⟩ : ρ g ∈ B.map ρ := hmap ▸ Subgroup.mem_top _
   have hz : b⁻¹ * g ∈ center E :=
     hker (by rw [MonoidHom.mem_ker, map_mul, map_inv, hbg, inv_mul_cancel])
@@ -109,11 +94,11 @@ theorem fi22_rep_component_card_center {k : ℕ} (hk : k < 3)
     have hs : Group.IsSolvable (fi22H 0) :=
       isSolvable_of_card_primeFactors_le_two (by rw [card_fi22H_zero]; exact
         primeFactors_card_fi22H_zero)
-    exact not_isComponent_of_isSolvable hs (component_quotient_mulEquiv e hB).1
+    exact not_isComponent_of_isSolvable hs (Sporadic.ONOddCore.component_card_of_mulEquiv e hB).1
   · exfalso
     have e := MulEquiv.subgroupCongr h1
     exact CTI_Fi22_second_involution_centralizer_normal_two_subgroup.2.1 _
-      (component_quotient_mulEquiv e hB).1
+      (Sporadic.ONOddCore.component_card_of_mulEquiv e hB).1
   · have e := MulEquiv.subgroupCongr (show fi22P ⊓ Subgroup.centralizer {fi22ExtRep 2} =
         fi22P ⊓ Subgroup.centralizer {fi22OuterZ} by rw [fi22ExtRep_two])
     obtain ⟨hB', hcard⟩ := component_card_center_of_mulEquiv e hB

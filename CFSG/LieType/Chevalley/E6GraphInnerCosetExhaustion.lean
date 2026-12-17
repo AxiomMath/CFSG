@@ -59,7 +59,7 @@ theorem fusion_conj_mem_subsystemGroup
       (Pi.single (e6Idx 2) 1 + Pi.single (e6Idx 3) 1 + Pi.single (e6Idx 4) 1) 1 =
       wordElt E [e6Idx 2, e6Idx 4] * pinnedX TwistTag.E6.tag E (Pi.single (e6Idx 3) 1) 1 *
         (wordElt E [e6Idx 2, e6Idx 4])⁻¹ := by
-    rw [wordElt_conj_pinnedX h2 _ (isRoot_single _ _), wordProd_smul]
+    rw [wordElt_conj_pinnedX h2 _ (isRoot_single _ _), HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     congr 1
     decide
   rw [h345]

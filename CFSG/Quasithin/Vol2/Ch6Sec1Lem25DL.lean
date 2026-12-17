@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19D
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem24Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -72,24 +77,6 @@ theorem R_le_S (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1_19)
     (F7.isSylowTwoOf_pCoreOf_le hTMV)
 
 omit [Finite G] in
-theorem _root_.CFSG.Quasithin.H13.mem_normalizer_sup_ch6 {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 : x * y * x⁻¹ ∈ (A ⊔ B).map (MulAut.conj x).toMonoidHom := ⟨y, hy, rfl⟩
-    rwa [Subgroup.map_sup, map_conj_eq_of_mem_normalizer_ch6 hA,
-      map_conj_eq_of_mem_normalizer_ch6 hB] at h1
-  · intro hy
-    have h1 : x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ ∈ (A ⊔ B).map (MulAut.conj x⁻¹).toMonoidHom :=
-      ⟨_, hy, rfl⟩
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer_ch6 (Subgroup.inv_mem _ hA),
-      map_conj_eq_of_mem_normalizer_ch6 (Subgroup.inv_mem _ hB)] at h1
-    simpa [mul_assoc] using h1
-
-omit [Finite G] in
 theorem DL_le_L {DL : Subgroup G} (hDL : Lin2.IsHallTwoPrimeOf DL (borelL T L)) : DL ≤ L :=
   hDL.1.trans inf_le_left
 
@@ -127,64 +114,11 @@ theorem DL_le_normalizer_S (h432 : Stmt4_3_2) (h : Hyp6116 G T M L V n) {DL : Su
     DL ≤ Subgroup.normalizer (ch6S T L V : Set G) := by
   intro d hd
   rw [(stmt6_1_9 h432 G T M L V n h.toHyp611Nat).1.1]
-  refine mem_normalizer_sup_ch6 (hDL.1 hd).2 ?_
+  refine mem_normalizer_sup_of_mem (hDL.1 hd).2 ?_
   exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)
     (Subgroup.mem_sup_left (DL_le_L hDL hd))
 
 end Hyp6116
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq_ch625 {X : Subgroup G} {x : G}
-    (h : X.map (MulAut.conj x).toMonoidHom = X) : x ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : x * y * x⁻¹ ∈ X.map (MulAut.conj x).toMonoidHom := ⟨y, hy, rfl⟩
-    rwa [h] at this
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have e : x * z * x⁻¹ = x * y * x⁻¹ := hzy
-    have : z = y := mul_left_cancel (mul_right_cancel e)
-    rw [← this]
-    exact hz
-
-theorem pCoreOf_le_normalizer_of_mem_cComp {X K : Subgroup G} (hK : K ∈ cComp X) :
-    pCoreOf 2 X ≤ Subgroup.normalizer (K : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set P := pCoreOf 2 X with hP
-  have hPX : P ≤ X := CFSG.LieType.BorelTits.pCoreOf_le 2 X
-  have hPn : (P.subgroupOf X).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hPX).mpr
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X)
-  have hPs : Group.IsSolvable ↥P := by
-    have := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X).isNilpotent
-    infer_instance
-  have hbij := cComp_quotient_bijOn_of_le hPX hPn hPs
-  intro x hx
-  have hxX : x ∈ X := hPX hx
-  have hKx : K.map (MulAut.conj x).toMonoidHom ∈ cComp X := by
-    have := quasithinIsCComponent_map (MulAut.conj x) hK
-    rwa [map_conj_eq_of_mem_normalizer_ch6 (Subgroup.le_normalizer hxX)] at this
-  apply mem_normalizer_of_map_conj_eq_ch625
-  refine hbij.injOn hKx hK ?_
-  have hKX : K ≤ X := le_of_mem_cComp hK
-  have hmk : (QuotientGroup.mk' (P.subgroupOf X) : ↥X →* _) ⟨x, hxX⟩ = 1 := by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact hx
-  ext q
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨y, ⟨k, hk, hky⟩, rfl⟩
-    refine ⟨⟨k, hKX hk⟩, hk, ?_⟩
-    have hy : y = ⟨x, hxX⟩ * ⟨k, hKX hk⟩ * ⟨x, hxX⟩⁻¹ := Subtype.ext (by
-      rw [← hky]
-      rfl)
-    rw [hy, map_mul, map_mul, map_inv, hmk, one_mul, inv_one, mul_one]
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨⟨x, hxX⟩ * y * ⟨x, hxX⟩⁻¹, ⟨y, hy, rfl⟩, ?_⟩
-    rw [map_mul, map_mul, map_inv, hmk, one_mul, inv_one, mul_one]
 
 theorem map_conj_eq_of_odd_of_ncard_two {X : Set (Subgroup G)} (hX : X.ncard = 2)
     {K : Subgroup G} (hKX : K ∈ X) {g : G}
@@ -241,13 +175,6 @@ theorem map_conj_eq_of_odd_of_ncard_two {X : Set (Subgroup G)} (hX : X.ncard = 2
   rw [hj, add_comm, Function.iterate_add_apply, heven, Function.iterate_one] at h1
   exact hne h1
 
-omit [Finite G] in
-theorem map_conj_mul_ch625 (K : Subgroup G) (a b : G) :
-    K.map (MulAut.conj (a * b)).toMonoidHom =
-      (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map, map_mul]
-  rfl
-
 namespace Hyp6116
 
 theorem pCoreOf_H_ne_bot (h : Hyp6116 G T M L V n) :
@@ -256,9 +183,9 @@ theorem pCoreOf_H_ne_bot (h : Hyp6116 G T M L V n) :
   apply h.toHyp611Nat.ZS_ne_bot
   rw [eq_bot_iff, ← h0]
   have hZel : IsElemAbelian 2 (ch6ZS T L V) :=
-    B2F.isElemAbelian_mono inf_le_left h.toHyp611.isElemAbelian
+    Fan86.Sigma3.elem_mono inf_le_left h.toHyp611.isElemAbelian
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl
-    (B2F.isPGroup_of_isElemAbelian hZel)
+    (G92.isPGroup_two_of_elem hZel)
 
 omit [Finite G] in
 theorem _root_.CFSG.Quasithin.H13.mem_cComp_normalizer_ZS {K : Subgroup G}
@@ -284,7 +211,7 @@ theorem le_normalizer_K (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1
   have hDLH : DL ≤ Hn := h.DL_le_normalizer_ZS hDL
   have hRI : ch6R T L V l ≤ I := h.R_le_I h432 h6111 h6119 hl hlN
   have hIH : I ≤ Hn := Subgroup.centralizer_le_normalizer _
-  have hOK : pCoreOf 2 I ≤ Subgroup.normalizer (K : Set G) := pCoreOf_le_normalizer_of_mem_cComp hK
+  have hOK : pCoreOf 2 I ≤ Subgroup.normalizer (K : Set G) := P134.pCoreOf_le_normalizer_of_mem_cComp hK
   have hCUV : ch6U T L V ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 I :=
     inf_le_left.trans (h.lemma_6_1_20_one h432).1
   have hR24 := (h.lemma_6_1_24_two h432 h6111 h6119 hl hlN).2.2 DL hDL DL le_rfl
@@ -296,7 +223,7 @@ theorem le_normalizer_K (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1
   · set X := conjSubgroupsBy Hn K with hX
     have hperm : ∀ g ∈ Hn, ∀ Y ∈ X, Y.map (MulAut.conj g).toMonoidHom ∈ X := by
       rintro g hg Y ⟨t, ht, rfl⟩
-      exact ⟨g * t, Hn.mul_mem hg ht, (map_conj_mul_ch625 K g t).symm⟩
+      exact ⟨g * t, Hn.mul_mem hg ht, (conj_map_mul K g t).symm⟩
     have hKX : K ∈ X := ⟨1, Hn.one_mem, by ext x; simp⟩
     have hfix : ∀ d ∈ DL, ∀ Y ∈ X, Y.map (MulAut.conj d).toMonoidHom = Y := by
       intro d hd Y hY
@@ -306,7 +233,7 @@ theorem le_normalizer_K (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1
         exact orderOf_dvd_natCard _
       exact map_conj_eq_of_odd_of_ncard_two h2 hY (hperm d (hDLH hd)) hodd
     have hDK : DL ≤ Subgroup.normalizer (K : Set G) := fun d hd =>
-      mem_normalizer_of_map_conj_eq_ch625 (hfix d hd K hKX)
+      mem_normalizer_of_map_conj_eq_self (hfix d hd K hKX)
     refine ⟨hDK, ?_⟩
     have hR24' : ch6R T L V l = ⁅ch6R T L V l, DL⁆ ⊔
         (ch6U T L V ⊓ Subgroup.centralizer (V : Set G)) := hR24
@@ -314,16 +241,16 @@ theorem le_normalizer_K (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1
     refine sup_le ?_ (hCUV.trans hOK)
     rw [Subgroup.commutator_le]
     intro r hr d hd
-    apply mem_normalizer_of_map_conj_eq_ch625
+    apply mem_normalizer_of_map_conj_eq_self
     have hdK : K.map (MulAut.conj d⁻¹).toMonoidHom = K :=
-      map_conj_eq_of_mem_normalizer_ch6 (Subgroup.inv_mem _ (hDK hd))
+      map_conj_eq_self (Subgroup.inv_mem _ (hDK hd))
     have hY : K.map (MulAut.conj r⁻¹).toMonoidHom ∈ X :=
       hperm _ (Subgroup.inv_mem _ (hIH (hRI hr))) K hKX
     have hrK : (K.map (MulAut.conj r⁻¹).toMonoidHom).map (MulAut.conj r).toMonoidHom = K := by
-      rw [← map_conj_mul_ch625, mul_inv_cancel]
+      rw [← conj_map_mul, mul_inv_cancel]
       ext x
       simp
-    rw [commutatorElement_def, map_conj_mul_ch625, map_conj_mul_ch625, map_conj_mul_ch625, hdK,
+    rw [commutatorElement_def, conj_map_mul, conj_map_mul, conj_map_mul, hdK,
       hfix d hd _ hY, hrK]
 
 end Hyp6116

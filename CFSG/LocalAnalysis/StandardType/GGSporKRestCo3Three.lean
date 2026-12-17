@@ -1,9 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestClosure
-public import Certificates.Certificate1023401
 public import CFSG.Sporadic.Co3
 public import CFSG.Sporadic.Bridge.Co3Surj
+import Certificates.Kernel.SporCovF2.Co3ThreeGlue
 
 public section
 
@@ -15,7 +15,7 @@ open CFSG.Sporadic.Co3.Native (co3Data)
 theorem sporKRest_cover_Co3_3_carrier :
     SporKRestCover 3 Blueprint.NativeSporadic.Co3 :=
   @SporKRestCover.of_mulEquiv ↥(J co3Data) Blueprint.NativeSporadic.Co3 inferInstance inferInstance
-    CFSG.Sporadic.Bridge.Co3.nativeEquiv.symm 3 Certificates.certificate1023401
+    CFSG.Sporadic.Bridge.Co3.nativeEquiv.symm 3 KD.SporCovF2.Co3Three.sporKRestCover_three_J
 
 theorem sporKRest_cover_Co3_3 :
     SporKRestCover 3 (TauCeti.CFSGIndex.sporadic .Co3).Group := by

@@ -146,7 +146,7 @@ theorem nonempty_rckE7Frame_of_levi {τ : Tag} [E7Sub τ]
         pinnedX τ GGL (v • e7Lat τ δ) c := by
     intro δ hδ c
     rw [ε_coe, coe_e7LeviGL_symm_pinnedX hδ c]
-    simpa [n] using canonicalRep_mul_pinnedX_mul_inv_of_two h2 v (isRoot_e7Lat_iff.2 hδ) c
+    simpa [n] using RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v (isRoot_e7Lat_iff.2 hδ) c
   exact ⟨ε, j, ι, hιj, hjι, hbij, hisRoot, hiform, hpinned⟩
 
 end CFSG.StandardType.RCKRP

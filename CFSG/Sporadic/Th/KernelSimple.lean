@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Th.KernelSimpleBase
 
 public import CFSG.Sporadic.Th.KernelPlanes
 public import Certificates.Kernel.ThCent.Leaves
@@ -12,9 +11,6 @@ namespace CFSG.Sporadic.Th.Kernel
 
 open CFSG.Sporadic.Bridge CFSG.Sporadic.ThSchreier CFSG.Sporadic.Th.Max3 TauCeti Pointwise
   MulAction
-
-theorem a_mul_a : a * a = 1 :=
-  Subtype.ext (Units.ext matA_mul_self)
 
 variable (h : KernelFacts)
 include h
@@ -50,12 +46,12 @@ theorem b_ne_one : b ≠ 1 := by
     rw [← Subgroup.card_top (G := J)]
     refine (Subgroup.card_le_of_le htop).trans ?_
     rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one (by norm_num) (by rw [sq]; exact a_mul_a)
+    exact orderOf_le_of_pow_eq_one (by norm_num) (by rw [sq]; exact AllConj.a_mul_self)
   rw [hJ] at h1
   exact absurd h1 (by norm_num [thOrder])
 
 theorem orderOf_a : orderOf a = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact a_mul_a) (a_ne_one h)
+  orderOf_eq_prime (by rw [sq]; exact AllConj.a_mul_self) (a_ne_one h)
 
 theorem orderOf_b : orderOf b = 3 :=
   orderOf_eq_prime (by rw [pow_three, ← mul_assoc]; exact AllConj.b_mul_b_mul_b) (b_ne_one h)

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExInTorus
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExTwoPartE
 public import CFSG.LocalAnalysis.SteinbergBMOddResidualE7Lift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -212,7 +215,7 @@ theorem e7InnerTwoPartInput
     {p f k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : k ≤ 6) : E7InnerTwoPartInput p f k := by
   intro K _ _ hK α g a hαg hα
   have : Fact p.Prime := ⟨hp⟩
-  have hf : 1 ≤ f := FiveExIn.one_le_of_card hK
+  have hf : 1 ≤ f := one_le_of_card_eq_pow hK
   have : CharP K p :=
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
@@ -220,7 +223,7 @@ theorem e7InnerTwoPartInput
   have hα2 : α ^ 2 = 1 := hα ▸ pow_orderOf_eq_one α
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     LocalAnalysis.SteinbergBM.exists_mulEquiv_E7_inner_diagonal_fixed hp2 hf hK hαg hα2
-  have hKodd : Odd (Nat.card K) := FiveExIn.odd_card hp hp2 hK
+  have hKodd : Odd (Nat.card K) := odd_card hp hp2 hK
   set Lk := AlgebraicClosure K
   set Fr := iterateFrobenius Lk p f with hFrdef
   have hFr : ∀ c, Fr c = c ^ Nat.card K := fun c => by rw [hFrdef, iterateFrobenius_def, hK]

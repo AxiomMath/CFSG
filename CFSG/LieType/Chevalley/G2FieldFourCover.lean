@@ -4,6 +4,10 @@ public import CFSG.LieType.Chevalley.G2FieldFourCoverLifts
 public import CFSG.LieType.Chevalley.ChevalleySplitBN
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -119,7 +123,7 @@ theorem card_subM_le
       (Nat.mul_le_mul_left _ (hq rootC_mem))
     obtain ⟨s, rfl⟩ := (L.mem_liftGroup rootB_mem).1 hx
     obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootC_mem).1 hh
-    rw [conj_eq_of_commute (comm_bc hω hη hker hab (L.map_A _ rootB_mem s)
+    rw [twDec_conj_eq_of_commute (comm_bc hω hη hker hab (L.map_A _ rootB_mem s)
       (L.map_A _ rootC_mem t))]
     exact L.A_mem_liftGroup rootC_mem t
   have hvbc : Nat.card (L.liftGroup rootV_mem ⊔ (L.liftGroup rootB_mem ⊔
@@ -129,11 +133,11 @@ theorem card_subM_le
     obtain ⟨s, rfl⟩ := (L.mem_liftGroup rootV_mem).1 hx
     refine conj_mem_sup (fun h hh => ?_) (fun h hh => ?_)
     · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootB_mem).1 hh
-      rw [conj_eq_of_commute (comm_vb hω hη hker (L.map_A _ rootV_mem s)
+      rw [twDec_conj_eq_of_commute (comm_vb hω hη hker (L.map_A _ rootV_mem s)
         (L.map_A _ rootB_mem t))]
       exact Subgroup.mem_sup_left (L.A_mem_liftGroup rootB_mem t)
     · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootC_mem).1 hh
-      rw [conj_eq_of_commute (comm_vc hω hη hker (L.map_A _ rootV_mem s)
+      rw [twDec_conj_eq_of_commute (comm_vc hω hη hker (L.map_A _ rootV_mem s)
         (L.map_A _ rootC_mem t))]
       exact Subgroup.mem_sup_right (L.A_mem_liftGroup rootC_mem t)
   have h := (LinearCover.card_sup_le_of_conj_mem (hq rootU_mem) fun x hx => ?_).trans
@@ -143,15 +147,15 @@ theorem card_subM_le
   obtain ⟨s, rfl⟩ := (L.mem_liftGroup rootU_mem).1 hx
   refine conj_mem_sup (fun h hh => ?_) (conj_mem_sup (fun h hh => ?_) (fun h hh => ?_))
   · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootV_mem).1 hh
-    rw [conj_eq_commutatorElement_mul', commutator_A_uv hω hη hker hab L]
+    rw [conj_eq_commutator_mul, commutator_A_uv hω hη hker hab L]
     exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_right
       (L.A_mem_liftGroup rootC_mem _))) (Subgroup.mem_sup_left (L.A_mem_liftGroup rootV_mem t))
   · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootB_mem).1 hh
-    rw [conj_eq_of_commute (comm_ub hω hη hker (L.map_A _ rootU_mem s)
+    rw [twDec_conj_eq_of_commute (comm_ub hω hη hker (L.map_A _ rootU_mem s)
       (L.map_A _ rootB_mem t))]
     exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (L.A_mem_liftGroup rootB_mem t))
   · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootC_mem).1 hh
-    rw [conj_eq_of_commute (comm_uc hω hη hker (L.map_A _ rootU_mem s)
+    rw [twDec_conj_eq_of_commute (comm_uc hω hη hker (L.map_A _ rootU_mem s)
       (L.map_A _ rootC_mem t))]
     exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (L.A_mem_liftGroup rootC_mem t))
 
@@ -198,16 +202,16 @@ theorem conj_A_a_mem_subM
   refine conj_mem_sup (fun h hh => ?_) (conj_mem_sup (fun h hh => ?_)
     (conj_mem_sup (fun h hh => ?_) (fun h hh => ?_)))
   · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootU_mem).1 hh
-    rw [conj_eq_of_commute (comm_au hω hη hker (L.map_A _ rootA_mem x) (L.map_A _ rootU_mem t))]
+    rw [twDec_conj_eq_of_commute (comm_au hω hη hker (L.map_A _ rootA_mem x) (L.map_A _ rootU_mem t))]
     exact L.le_subM_u (L.A_mem_liftGroup _ t)
   · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootV_mem).1 hh
-    rw [conj_eq_of_commute (comm_av hω hη hker (L.map_A _ rootA_mem x) (L.map_A _ rootV_mem t))]
+    rw [twDec_conj_eq_of_commute (comm_av hω hη hker (L.map_A _ rootA_mem x) (L.map_A _ rootV_mem t))]
     exact L.le_subM_v (L.A_mem_liftGroup _ t)
   · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootB_mem).1 hh
-    rw [conj_eq_commutatorElement_mul', commutator_A_ab hω hη hker hab L]
+    rw [conj_eq_commutator_mul, commutator_A_ab hω hη hker hab L]
     exact mul_mem (L.le_subM_c (L.A_mem_liftGroup _ _)) (L.le_subM_b (L.A_mem_liftGroup _ t))
   · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootC_mem).1 hh
-    rw [conj_eq_of_commute (comm_ac hω hη hker hab (L.map_A _ rootA_mem x)
+    rw [twDec_conj_eq_of_commute (comm_ac hω hη hker hab (L.map_A _ rootA_mem x)
       (L.map_A _ rootC_mem t))]
     exact L.le_subM_c (L.A_mem_liftGroup _ t)
 
@@ -238,11 +242,11 @@ theorem commutator_A_ar
     refine subM_injOn hω hη hker hab L (mul_mem (conj_A_a_mem_subM hω hη hker hab L x _ (hWM x'))
       (hWM x)) (hWM _) ?_
     rw [map_mul, map_mul, map_mul, map_inv, hηW, hηW, hηW, L.map_A _ rootA_mem, rootX_add,
-      commutatorElement_mul_left']
+      commutatorElement_mul_left_eq_conj_mul]
   have hκadd : ∀ x x', κ (x + x') = κ x * κ x' := fun x x' => by
     have hz : ∀ g : E, κ x' * g = g * κ x' := fun g => (Subgroup.mem_center_iff.1 (hκc x') g).symm
     have h1 : ⁅L.A rootA (x + x'), L.A rootR s⁆ = W (x + x') * (κ x' * κ x) := by
-      rw [L.A_add _ rootA_mem, commutatorElement_mul_left', hcomm_eq x', hcomm_eq x, ← hWadd]
+      rw [L.A_add _ rootA_mem, commutatorElement_mul_left_eq_conj_mul, hcomm_eq x', hcomm_eq x, ← hWadd]
       calc L.A rootA x * (W x' * κ x') * (L.A rootA x)⁻¹ * (W x * κ x)
           = L.A rootA x * W x' * (κ x' * (L.A rootA x)⁻¹) * (W x * κ x) := by group
         _ = L.A rootA x * W x' * ((L.A rootA x)⁻¹ * κ x') * (W x * κ x) := by rw [hz]
@@ -286,9 +290,9 @@ theorem commutator_A_ar
     simp only []
     rw [show g * ((W x)⁻¹ * ⁅L.A rootA x, L.A rootR s⁆) * g⁻¹ =
         (g * W x * g⁻¹)⁻¹ * (g * ⁅L.A rootA x, L.A rootR s⁆ * g⁻¹) by group, hgW,
-      LinearCover.conj_commutatorElement_eq, L.A_conj _ rootA_mem _ g hg,
+      conj_commutatorElement_eq, L.A_conj _ rootA_mem _ g hg,
       L.A_conj _ rootR_mem _ g hg, hr, Units.val_one, one_mul]
-  have hκ1 := LinearCover.eq_one_of_map_add_of_map_mul hκadd ha hκinv x
+  have hκ1 := eq_one_of_map_add_of_map_mul hκadd ha hκinv x
   rw [hcomm_eq x, hκ1, mul_one]
 
 theorem card_subN_le
@@ -306,7 +310,7 @@ theorem conj_A_r_mem_subN
     ∀ n ∈ L.subN, L.A rootR s * n * (L.A rootR s)⁻¹ ∈ L.subN := by
   refine conj_mem_sup (fun h hh => ?_) fun h hh => L.subM_le_subN ?_
   · obtain ⟨x, rfl⟩ := (L.mem_liftGroup rootA_mem).1 hh
-    rw [conj_eq_commutatorElement_mul', ← commutatorElement_inv,
+    rw [conj_eq_commutator_mul, ← commutatorElement_inv,
       commutator_A_ar hω hη hker hab L]
     refine mul_mem (inv_mem (L.subM_le_subN ?_)) (L.le_subN_a (L.A_mem_liftGroup _ x))
     exact mul_mem (mul_mem (mul_mem (L.le_subM_u (L.A_mem_liftGroup _ _))
@@ -316,18 +320,18 @@ theorem conj_A_r_mem_subN
     refine conj_mem_sup (fun h hh => ?_) (conj_mem_sup (fun h hh => ?_)
       (conj_mem_sup (fun h hh => ?_) (fun h hh => ?_)))
     · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootU_mem).1 hh
-      rw [conj_eq_commutatorElement_mul', commutator_A_ru hω hη hker hab L]
+      rw [conj_eq_commutator_mul, commutator_A_ru hω hη hker hab L]
       exact mul_mem (mul_mem (L.le_subM_c (L.A_mem_liftGroup _ _))
         (L.le_subM_b (L.A_mem_liftGroup _ _))) (L.le_subM_u (L.A_mem_liftGroup _ t))
     · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootV_mem).1 hh
-      rw [conj_eq_commutatorElement_mul', commutator_A_rv hω hη hker hab L]
+      rw [conj_eq_commutator_mul, commutator_A_rv hω hη hker hab L]
       exact mul_mem (L.le_subM_b (L.A_mem_liftGroup _ _)) (L.le_subM_v (L.A_mem_liftGroup _ t))
     · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootB_mem).1 hh
-      rw [conj_eq_of_commute (comm_rb hω hη hker (L.map_A _ rootR_mem s)
+      rw [twDec_conj_eq_of_commute (comm_rb hω hη hker (L.map_A _ rootR_mem s)
         (L.map_A _ rootB_mem t))]
       exact L.le_subM_b (L.A_mem_liftGroup _ t)
     · obtain ⟨t, rfl⟩ := (L.mem_liftGroup rootC_mem).1 hh
-      rw [conj_eq_of_commute (comm_rc hω hη hker (L.map_A _ rootR_mem s)
+      rw [twDec_conj_eq_of_commute (comm_rc hω hη hker (L.map_A _ rootR_mem s)
         (L.map_A _ rootC_mem t))]
       exact L.le_subM_c (L.A_mem_liftGroup _ t)
 
@@ -381,7 +385,7 @@ theorem G2_field_four_abelian_root_central_two_cover_trivial
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (k := 2) (by norm_num) (by rw [hK]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨ω, hω⟩ := exists_orderOf_eq (K := K)
+  obtain ⟨ω, hω⟩ := Ree.ReeTag.exists_orderOf_eq_card_sub_one (K := K)
   have hω3 : orderOf ω = 3 := by rw [hω, hK]
   have hker : ∀ z, η z = 1 → z ∈ Subgroup.center E := fun z hz => hC hz
   have hab' : ∀ d ∈ posRoots, ∀ (e e' : E) (c c' : K), η e = rootX d c → η e' = rootX d c' →
@@ -406,7 +410,7 @@ theorem G2_field_four_abelian_root_central_two_cover_trivial
     obtain ⟨y, hy, hyu⟩ := Subgroup.mem_map.1 (L.posUnipotent_le_map_subP hu)
     rwa [show y = u from Subtype.ext hyu] at hy
   have hScard : Nat.card S = Nat.card K ^ 6 := by
-    rw [IsPGroup.toSylow_coe, card_subgroupOf_of_le posUnipotent_le_adjointGroup, hUcard,
+    rw [IsPGroup.toSylow_coe, natCard_subgroupOf_eq_natCard_of_le posUnipotent_le_adjointGroup, hUcard,
       ncard_posRoots]
   have hinj : ∀ z ∈ L.subP, η z = 1 → z = 1 := by
     let f : L.subP → L.subP.map η := fun m => ⟨η m, Subgroup.mem_map_of_mem η m.2⟩

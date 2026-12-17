@@ -60,7 +60,6 @@ import CFSG.GH74.Statements
 import CFSG.LieType.Multipliers.U42Bridge
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LieType.Ree.LargeReeEightTorus
 import CFSG.LieType.Ree.SmallReeModelSchreier
 import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
@@ -71,7 +70,6 @@ import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -88,7 +86,6 @@ import CFSG.Monster.B.TwoA.Sp8.Par1
 import CFSG.Monster.B.TwoA.Unitary.LinThree
 import CFSG.RankThree.PartTwo.Census.Spin.Main
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Presentation.Common
 import CFSG.Sporadic.SmallOddCore.CheckSpec
 import CFSG.YGroups.Y322Central
@@ -97,20 +94,10 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
-import Certificates.Certificate10016
 import Certificates.Certificate10018
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16040
-import Certificates.Certificate2154
-import Certificates.Certificate2157
-import Certificates.Certificate2267
 import Certificates.Certificate2326
 import Certificates.Certificate3006
 import Certificates.Certificate3007
@@ -122,6 +109,16 @@ import Certificates.Certificate3083
 import Certificates.Certificate8033
 import Certificates.Certificate8171
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+import Certificates.Certificate10017
+import Certificates.Certificate2264
+meta import Certificates.Certificate2264
+meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -181,7 +178,7 @@ theorem not_nonempty_perfectResidual_mulEquiv_alternatingGroup_six_of_reeGamma {
     ¬ Nonempty (perfectResidual (ReeTag.F4.reeGamma k b) ≃* alternatingGroup (Fin 6)) := by
   rintro ⟨ψ⟩
   have h360 : Nat.card (perfectResidual (ReeTag.F4.reeGamma k b)) = 360 := by
-    rw [Nat.card_congr ψ.toEquiv, KFacts.card_alternatingGroup_six]
+    rw [Nat.card_congr ψ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hge := card_reeGamma_ge hk
   rcases Nat.eq_zero_or_pos b with rfl | hb
   ·
@@ -195,7 +192,7 @@ theorem not_nonempty_perfectResidual_mulEquiv_alternatingGroup_six_of_reeGamma {
     have hsub : commutator R ≤ perfectResidual R :=
       (perfect_residual_transport (MonoidHom.id R)).2.2 _ hperf
     have hRres : Nat.card (perfectResidual R) = 360 := by
-      rw [← h360, ← KFacts.perfectResidual_map_mulEquiv eR,
+      rw [← h360, ← perfectResidual_map_mulEquiv eR,
         Subgroup.card_map_of_injective eR.injective]
     have hC : Nat.card (commutator R) ≤ 360 := hRres ▸ Subgroup.card_le_of_le hsub
     have : (commutator R).Normal := Subgroup.commutator_normal ⊤ ⊤
@@ -230,7 +227,7 @@ theorem not_nonempty_perfectResidual_mulEquiv_alternatingGroup_six_of_reeGamma {
   ·
     have hperf : Group.IsPerfect (ReeTag.F4.reeGamma k b) :=
       ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb hk⟩
-    have htop := KFacts.perfectResidual_eq_top_of_isPerfect hperf
+    have htop := LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hperf
     rw [htop, Subgroup.card_top] at h360
     omega
 
@@ -294,7 +291,7 @@ theorem kF89ReeF4 :
   rintro ⟨ψ⟩
   refine Item812Res2.not_nonempty_perfectResidual_mulEquiv_alternatingGroup_six_of_reeGamma hk₀
     ⟨?_⟩
-  refine ((MulEquiv.subgroupCongr (KFacts.perfectResidual_map_mulEquiv φ)).symm.trans ?_)
+  refine ((MulEquiv.subgroupCongr (perfectResidual_map_mulEquiv φ)).symm.trans ?_)
   exact ((perfectResidual (barCentralizer (Subgroup.zpowers a) X)).equivMapOfInjective
     φ.toMonoidHom φ.injective).symm.trans ψ
 

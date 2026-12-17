@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenRankTwoInv
 import CFSG.LocalAnalysis.SteinbergBVCcommSupercriticalShape
 import CFSG.Adapters.ProjectiveSpecialLinear
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -251,7 +252,7 @@ theorem rankTwo_structure (hp : p.Prime) (hp5 : 5 ≤ p)
   have hinv : ∀ c ∈ K, t * c * t⁻¹ = c⁻¹ := fun c hc =>
     conj_eq_inv_of_mem_centralizer hp hp2 hAn hK hmem ht2 (hneg t htρ) hc
   have hKcomm : ∀ c ∈ K, ∀ d ∈ K, c * d = d * c :=
-    fun c hc d hd => commute_of_conj_eq_inv hinv hc hd
+    fun c hc d hd => commute_of_inverts_all hinv hc hd
   have hodd : Odd (Nat.card ↥K) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hK
     rw [hn]

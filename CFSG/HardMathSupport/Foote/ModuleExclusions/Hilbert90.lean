@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.FieldTheory.Fixed
+import CFSG.Mathlib.LinearAlgebra.TensorProduct.Graded.External
 
 public section
 
@@ -72,24 +75,6 @@ theorem tr_smul (σ : F ≃+* F) (A : Matrix ι ι F) (r : ℕ) (a : F) (w : ι 
     tr σ A r (a • w) = ∑ i ∈ Finset.range r, (σ ^ i) a • (Ai σ A i).mulVec (sv σ i w) := by
   simp only [tr, sv_smul, Matrix.mulVec_smul]
 
-theorem sigma_pow_linearIndependent (σ : F ≃+* F) (r : ℕ) (hr : orderOf σ = r) :
-    LinearIndependent F (fun i : Fin r => ((fun u : Fˣ => (σ ^ (i : ℕ)) (u : F)) : Fˣ → F)) := by
-  have h := linearIndependent_monoidHom Fˣ F
-  let φ : Fin r → (Fˣ →* F) := fun i => (σ ^ (i : ℕ)).toMonoidHom.comp (Units.coeHom F)
-  have hφ : Function.Injective φ := by
-    intro i j hij
-    have h1 : ∀ u : Fˣ, (σ ^ (i : ℕ)) (u : F) = (σ ^ (j : ℕ)) (u : F) := by
-      intro u
-      exact DFunLike.congr_fun hij u
-    have h2 : σ ^ (i : ℕ) = σ ^ (j : ℕ) := by
-      ext x
-      by_cases hx : x = 0
-      · subst hx; simp
-      · exact h1 (Units.mk0 x hx)
-    have := pow_injOn_Iio_orderOf (x := σ) (by rw [hr]; exact i.2) (by rw [hr]; exact j.2) h2
-    exact Fin.ext this
-  exact h.comp φ hφ
-
 theorem span_tr (σ : F ≃+* F) (A : Matrix ι ι F) (r : ℕ) (hr : orderOf σ = r)
     (hr0 : 0 < r) : Submodule.span F (Set.range (tr σ A r)) = ⊤ := by
   by_contra hne
@@ -140,9 +125,6 @@ theorem speiser (σ : F ≃+* F) (A : Matrix ι ι F) (r : ℕ) (hr : orderOf σ
 
 instance instFiniteRingEquivFoote [Finite F] : Finite (F ≃+* F) :=
   Finite.of_injective (fun σ : F ≃+* F => (σ : F → F)) fun _ _ h => RingEquiv.ext (congrFun h)
-
-theorem pow_succ_apply (σ : F ≃+* F) (n : ℕ) (x : F) : (σ ^ (n + 1)) x = σ ((σ ^ n) x) := by
-  rw [pow_succ']; rfl
 
 theorem Ai_succ_right (σ : F ≃+* F) (A : Matrix ι ι F) (n : ℕ) :
     Ai σ A (n + 1) = Ai σ A n * A.map (σ ^ n) := by
@@ -220,16 +202,6 @@ theorem prod_pow_eq_norm [Finite F] (σ : F ≃+* F) (x : F) :
   rw [h1]
   rfl
 
-theorem mem_fixedPoints_subfield_of_apply_eq (σ : F ≃+* F) (x : F) (h : σ x = x) :
-    x ∈ FixedPoints.subfield (Subgroup.zpowers σ) F := by
-  intro a
-  have hmem : σ ∈ (MulAction.stabilizer (F ≃+* F) x) := by
-    rw [MulAction.mem_stabilizer_iff]
-    exact h
-  have := (Subgroup.zpowers_le.mpr hmem) a.2
-  rw [MulAction.mem_stabilizer_iff] at this
-  exact this
-
 theorem exists_prod_pow_eq [Finite F] (σ : F ≃+* F) (c : F) (hc : σ c = c) (hc0 : c ≠ 0) :
     ∃ l : F, l ≠ 0 ∧ ∏ i ∈ Finset.range (orderOf σ), (σ ^ i) l = c := by
   have hmem := mem_fixedPoints_subfield_of_apply_eq σ c hc
@@ -286,3 +258,24 @@ theorem hilbert90_matrix [Finite F] [Nonempty ι] (σ : F ≃+* F) (A : Matrix �
   exact ⟨l, B, hl0, hB, hAB⟩
 
 end CFSG.HardMathSupport.Foote.ModuleExclusions
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec19.nf1_sigma_pow_three {X : Type} [Field X] [Finite X] (σ : X ≃+* X) (n : ℕ)
+    (hX : Nat.card X = (2 ^ n) ^ 3) (hσ : ∀ c : X, σ c = c ^ (2 ^ n)) : σ ^ 3 = 1 := by
+  classical
+  have := Fintype.ofFinite X
+  refine RingEquiv.ext fun c => ?_
+  show (σ ^ 3) c = c
+  rw [sigma_pow_apply σ (2 ^ n) hσ 3 c, ← hX, Nat.card_eq_fintype_card]
+  exact FiniteField.pow_card c
+
+end CFSG.RankThree.PartTwo.Sec19
+
+namespace CFSG.HardMathSupport.Timmesfeld.LocalTwo
+open CFSG
+variable {F : Type} [Field F] [Finite F]
+
+end CFSG.HardMathSupport.Timmesfeld.LocalTwo

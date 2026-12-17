@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitBModel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitModel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Om6
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56ClTrans
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,25 +13,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LargeExtraspecial.O62
 
-private lemma s16c1_congr_apply {W W' : Type} [CommGroup W] [CommGroup W'] (e : W ≃* W')
-    (φ : MulAut W) (x : W) : MulAut.congr e φ (e x) = e (φ x) := by
-  simp [MulAut.congr, MulEquiv.trans_apply]
-
-private lemma s16c1_stabilizer_map_congr {W W' : Type} [CommGroup W] [CommGroup W']
-    (e : W ≃* W') (w : W) :
-    (MulAction.stabilizer (MulAut W) w).map (MulAut.congr e).toMonoidHom =
-      MulAction.stabilizer (MulAut W') (e w) := by
-  ext φ
-  rw [Subgroup.mem_map_equiv, MulAction.mem_stabilizer_iff, MulAction.mem_stabilizer_iff,
-    MulAut.smul_def, MulAut.smul_def]
-  constructor
-  · intro h
-    simpa [MulAut.congr, MulEquiv.trans_apply] using congrArg e h
-  · intro h
-    apply e.injective
-    simpa [MulAut.congr, MulEquiv.trans_apply] using h
-
-private theorem s16c1_ptCent_map_congr {W W' : Type} [CommGroup W] [CommGroup W']
+public theorem s16c1_ptCent_map_congr {W W' : Type} [CommGroup W] [CommGroup W']
     (e : W ≃* W') (H : Subgroup (MulAut W)) (w : W) :
     ptCent (H.map (MulAut.congr e).toMonoidHom) (e w) =
       (ptCent H w).map (MulAut.congr e).toMonoidHom := by
@@ -62,7 +45,7 @@ theorem omegaSingTrans_congr {W W' : Type} [CommGroup W] [CommGroup W'] (e : W �
     exact hcard'
   obtain ⟨h', hh', hfix⟩ := h (e w) (e w') hew hew' hc1 hc2
   obtain ⟨φ, hφH, rfl⟩ := hh'
-  exact ⟨φ, hφH, e.injective (by simpa [s16c1_congr_apply] using hfix)⟩
+  exact ⟨φ, hφH, e.injective (by simpa [CFSG.spinAt_congr_apply] using hfix)⟩
 
 theorem omegaA2Fix_congr {W W' : Type} [CommGroup W] [CommGroup W'] (e : W ≃* W')
     {H : Subgroup (MulAut W)} (h : OmegaA2Fix (H.map (MulAut.congr e).toMonoidHom)) :
@@ -164,7 +147,7 @@ private lemma s16c1_congr_eq_kappa {W : Type} [CommGroup W] (β : W ≃* Multipl
     intro y
     calc MulAut.congr β φ y
         = MulAut.congr β φ (β (β.symm y)) := by rw [MulEquiv.apply_symm_apply]
-      _ = β (φ (β.symm y)) := s16c1_congr_apply β φ (β.symm y)
+      _ = β (φ (β.symm y)) := spinAt_congr_apply β φ (β.symm y)
       _ = Multiplicative.ofAdd (g (Multiplicative.toAdd (β (β.symm y)))) := h (β.symm y)
       _ = Multiplicative.ofAdd (g (Multiplicative.toAdd y)) := by rw [MulEquiv.apply_symm_apply]
       _ = s16c1b_κ g y := (s16c1b_κ_apply g (Multiplicative.toAdd y)).symm

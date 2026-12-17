@@ -3,6 +3,9 @@ module
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 public import CFSG.Quasithin.Vol2.Ch12Sec6L20
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -16,15 +19,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.G6 S126 S126L1a S126
 open scoped IsMulCommutative
 
 namespace S126L21
-
-theorem card_of_lieModel_psl52 {Y : Type} [Group Y] (h : LieModel Y .PSL 5 2 1) :
-    Nat.card Y = 9999360 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_five_two (h.statedClassicalModel (by decide))
-
-theorem card_SL3 : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Nat.card_congr (CFSG.QuasithinUnique.Setup.Family.slEquivGL 3).toEquiv,
-    Matrix.card_GL_field, ZMod.card]
-  decide
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 
@@ -60,7 +54,7 @@ theorem two_pow_dvd_card (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 
     exact dvd_mul_right 64 _
   obtain ⟨a, ha⟩ := h3
   obtain ⟨b, hb⟩ := h2
-  rw [h1, card_A8, hb, ha]
+  rw [h1, card_alt8, hb, ha]
   exact ⟨315 * a * b, by ring⟩
 
 omit [IsMulCommutative ↥V] in
@@ -81,7 +75,7 @@ theorem card_A8_dvd (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) :
     have hx' : x ∈ CFSG.Open.pCore 2 ↥L := by
       exact hx
     exact ⟨x, hx', rfl⟩
-  rw [← card_A8]
+  rw [← card_alt8]
   exact Subgroup.card_dvd_of_surjective (f := QuotientGroup.lift _ φ hle)
     (QuotientGroup.lift_surjective_of_surjective _ _ hφ _)
 
@@ -155,11 +149,11 @@ theorem lemma12_6_21_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     ⟨w, hwV, hw1, hw⟩ | ⟨n, hn, ⟨e⟩, hLie⟩ | ⟨⟨e⟩, -⟩ | ⟨-, ⟨e⟩⟩
   · exact hw (hall w hwV hw1)
   · rcases hn with rfl | rfl
-    · rw [Nat.card_congr e.toEquiv, S126L21.card_SL3] at hA8
+    · rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at hA8
       exact absurd hA8 (by decide)
-    · rw [S126L21.card_of_lieModel_psl52 hLie] at hLG
+    · rw [S127.card_of_lieModel_psl_five_two hLie] at hLG
       exact absurd (hdvdL.trans hLG) (by decide)
-  · rw [Nat.card_congr e.toEquiv, S126L21.card_SL3] at hA8
+  · rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at hA8
     exact absurd hA8 (by decide)
   · rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Mathieu.card_M24] at hLG
     exact absurd (hdvdL.trans hLG) (by decide)

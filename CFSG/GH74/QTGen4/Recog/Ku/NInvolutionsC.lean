@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.Parabolics
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,14 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Quasithin.H
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem normalizer_inf_of_normalizer {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  exact and_congr (hA x) (hB x)
 
 namespace KuHyp
 
@@ -44,7 +37,7 @@ theorem oTwoUpper_inf_kuN_eq (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA
     refine Subgroup.mem_inf.mpr ⟨hxL, ?_⟩
     have hV : x ∈ Subgroup.normalizer (pCoreOf 2 M : Set G) := h.le_normalizer_pCore hxM
     have hA : x ∈ Subgroup.normalizer (kuA P H : Set G) := hxN
-    have hAV := normalizer_inf_of_normalizer hA hV
+    have hAV := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hA hV
     rw [h.kuA_inf_pCore_M hEq hTC hV2W] at hAV
     exact hAV
   · intro x hx

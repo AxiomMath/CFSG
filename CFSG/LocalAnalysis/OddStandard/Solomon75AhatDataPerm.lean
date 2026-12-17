@@ -42,6 +42,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Init.Data.Nat.Fold
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -49,32 +52,10 @@ namespace CFSG.OddStandard.Solomon75.AhatData
 
 open Equiv Equiv.Perm Subgroup
 
-theorem nat_all_iff {n : ℕ} {f : (i : ℕ) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ i (h : i < n), f i h = true := by
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro H i hi
-    exact H ⟨i, hi⟩ (List.mem_finRange _)
-  · rintro H ⟨i, hi⟩ -
-    exact H i hi
-
-theorem nat_any_iff {n : ℕ} {f : (i : ℕ) → i < n → Bool} :
-    Nat.any n f = true ↔ ∃ i, ∃ h : i < n, f i h = true := by
-  rw [Nat.any_eq_finRange_any, List.any_eq_true]
-  constructor
-  · rintro ⟨⟨i, hi⟩, -, h⟩
-    exact ⟨i, hi, h⟩
-  · rintro ⟨i, hi, h⟩
-    exact ⟨⟨i, hi⟩, List.mem_finRange _, h⟩
-
 @[expose] def Rep (n : ℕ) (t : Array ℕ) (σ : Perm (Fin n)) : Prop :=
   ∀ i : Fin n, t[(i : ℕ)]! = (σ i : ℕ)
 
 variable {n : ℕ}
-
-theorem getElem!_ofFn_nat {m : ℕ} (f : Fin m → ℕ) {i : ℕ} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
 
 theorem Rep.unique {t : Array ℕ} {σ τ : Perm (Fin n)} (h₁ : Rep n t σ) (h₂ : Rep n t τ) :
     σ = τ := Equiv.ext fun x => Fin.ext ((h₁ x).symm.trans (h₂ x))
@@ -138,9 +119,9 @@ theorem suppAux_eq_sum (t : Array ℕ) : ∀ k, suppAux t k =
   | k + 1 => by rw [suppAux, Finset.sum_range_succ, suppAux_eq_sum t k]
 
 theorem suppA_eq {t : Array ℕ} {σ : Perm (Fin n)} (h : Rep n t σ) :
-    suppA n t = σ.support.card := by
+    suppA n t = σ.supportFinset.card := by
   rw [suppA, suppAux_eq_sum, ← Fin.sum_univ_eq_sum_range
-    (fun i => if t[i]! == i then 0 else 1) n, Equiv.Perm.support, Finset.card_filter]
+    (fun i => if t[i]! == i then 0 else 1) n, Equiv.Perm.supportFinset, Finset.card_filter]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [h x]
   by_cases hx : (σ x : ℕ) = x
@@ -149,9 +130,9 @@ theorem suppA_eq {t : Array ℕ} {σ : Perm (Fin n)} (h : Rep n t σ) :
   · have : σ x ≠ x := fun h' => hx (by rw [h'])
     simp [hx, this]
 
-@[expose] def IsoI (σ : Perm (Fin n)) : Prop := σ * σ = 1 ∧ σ.support.card = 8
+@[expose] def IsoI (σ : Perm (Fin n)) : Prop := σ * σ = 1 ∧ σ.supportFinset.card = 8
 
-@[expose] def DblI (σ : Perm (Fin n)) : Prop := σ * σ = 1 ∧ σ.support.card = 4
+@[expose] def DblI (σ : Perm (Fin n)) : Prop := σ * σ = 1 ∧ σ.supportFinset.card = 4
 
 @[expose] def AdjI (a b : Perm (Fin n)) : Prop := a ≠ b ∧ a * b = b * a ∧ IsoI (a * b)
 
@@ -191,9 +172,6 @@ theorem adjA_iff {a b : Array ℕ} {σ τ : Perm (Fin n)} (ha : Rep n a σ) (hb 
 @[expose] def swapsPerm (n : ℕ) [NeZero n] (sw : List (ℕ × ℕ)) : Perm (Fin n) :=
   sw.foldl (fun σ p => σ * swap (Fin.ofNat n p.1) (Fin.ofNat n p.2)) 1
 
-theorem fin_ofNat_eq [NeZero n] {a : ℕ} (h : a < n) : Fin.ofNat n a = ⟨a, h⟩ :=
-  Fin.ext (by rw [Fin.val_ofNat, Nat.mod_eq_of_lt h])
-
 theorem rep_foldl_swaps [NeZero n] (sw : List (ℕ × ℕ)) (hsw : ∀ p ∈ sw, p.1 < n ∧ p.2 < n) :
     ∀ (t : Array ℕ) (σ : Perm (Fin n)), Rep n t σ →
       Rep n (sw.foldl (fun t p => mulA n t (swapA n p.1 p.2)) t)
@@ -205,7 +183,7 @@ theorem rep_foldl_swaps [NeZero n] (sw : List (ℕ × ℕ)) (hsw : ∀ p ∈ sw,
     have hp := hsw p List.mem_cons_self
     simp only [List.foldl_cons]
     refine ih (fun q hq => hsw q (List.mem_cons_of_mem _ hq)) _ _ (rep_mulA h ?_)
-    rw [fin_ofNat_eq hp.1, fin_ofNat_eq hp.2]
+    rw [finOfNat_lt hp.1, finOfNat_lt hp.2]
     exact rep_swapA hp.1 hp.2
 
 theorem rep_swapsA [NeZero n] (sw : List (ℕ × ℕ)) (hsw : ∀ p ∈ sw, p.1 < n ∧ p.2 < n) :
@@ -227,7 +205,7 @@ theorem sign_foldl_swaps [NeZero n] (sw : List (ℕ × ℕ))
       Perm.sign_swap]
     · rw [pow_succ]
       simp only [mul_assoc, mul_comm, mul_left_comm]
-    · rw [fin_ofNat_eq hp.1, fin_ofNat_eq hp.2.1]
+    · rw [finOfNat_lt hp.1, finOfNat_lt hp.2.1]
       exact fun h => hp.2.2 (congrArg Fin.val h)
 
 theorem sign_swapsPerm [NeZero n] (sw : List (ℕ × ℕ))
@@ -748,7 +726,7 @@ theorem conj_mem_conjSub {g x : Perm (Fin n)} {Q : Subgroup (Perm (Fin n))} (hx 
 theorem isoI_conj {g σ : Perm (Fin n)} : IsoI (g * σ * g⁻¹) ↔ IsoI σ := by
   unfold IsoI
   have h1 : g * σ * g⁻¹ * (g * σ * g⁻¹) = g * (σ * σ) * g⁻¹ := by group
-  rw [h1, card_support_conj]
+  rw [h1, card_supportFinset_conj]
   constructor
   · rintro ⟨h, h'⟩
     refine ⟨?_, h'⟩
@@ -762,7 +740,7 @@ theorem isoI_conj {g σ : Perm (Fin n)} : IsoI (g * σ * g⁻¹) ↔ IsoI σ := 
 theorem dblI_conj {g σ : Perm (Fin n)} : DblI (g * σ * g⁻¹) ↔ DblI σ := by
   unfold DblI
   have h1 : g * σ * g⁻¹ * (g * σ * g⁻¹) = g * (σ * σ) * g⁻¹ := by group
-  rw [h1, card_support_conj]
+  rw [h1, card_supportFinset_conj]
   constructor
   · rintro ⟨h, h'⟩
     refine ⟨?_, h'⟩

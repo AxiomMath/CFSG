@@ -95,7 +95,7 @@ theorem Ctx.sec715Adj_of_kappa (h34 : Stroth34Statement) (hZt : Sec7ZtStatement)
       (x : G), x ∈ Q → M₀.π ((y : G) * x * (y : G)⁻¹) =
         φ ⟨QuotientGroup.mk' (Q.subgroupOf M) y, hy⟩ (M₀.π x) := by
     intro y hy x hx
-    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH y).mp hy
+    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff hQH y).mp hy
     rw [hφmk y hy hyH]
     exact hφπ ⟨(y : G), hyH⟩ x hx
   obtain ⟨Tt, F⟩ := Ctx.sec715Frame h34 hZt hZcard hZc hZV hc hs hZ0 M₀ φ hφπ'
@@ -107,13 +107,13 @@ theorem Ctx.sec715Adj_of_kappa (h34 : Stroth34Statement) (hZt : Sec7ZtStatement)
         (x ∈ (bar M Q S).subgroupOf (bar M Q (H0 M Z)) ↔ (y : G) ∈ S) := by
     intro S hQS x y hy
     rw [Subgroup.mem_subgroupOf, ← hy]
-    exact mk_mem_bar_iff_sec4 hQS y
+    exact mk_mem_bar_iff hQS y
   have hrep : ∀ x : ↥(bar M Q (H0 M Z)), ∃ y : ↥M,
       QuotientGroup.mk' (Q.subgroupOf M) y = (x : Mbar M Q) :=
     fun x => QuotientGroup.mk'_surjective (Q.subgroupOf M) (x : Mbar M Q)
   have hh₀M : h₀ ∈ M := hHM hh₀H
   have hh₀bar : QuotientGroup.mk' (Q.subgroupOf M) ⟨h₀, hh₀M⟩ ∈ bar M Q (H0 M Z) :=
-    (mk_mem_bar_iff_sec4 hQH _).mpr hh₀H
+    (mk_mem_bar_iff hQH _).mpr hh₀H
   set h : ↥(bar M Q (H0 M Z)) := ⟨_, hh₀bar⟩ with hh
   have hconjmk : ∀ (a : ↥(bar M Q (H0 M Z))) (z : ↥M),
       QuotientGroup.mk' (Q.subgroupOf M) z = (a : Mbar M Q) →
@@ -139,14 +139,14 @@ theorem Ctx.sec715Adj_of_kappa (h34 : Stroth34Statement) (hZt : Sec7ZtStatement)
       ⟨h₀⁻¹ * x * h₀, mem_conjSubgroup.mp hx, by group⟩
     have hzM : z ∈ M := hZ0M hzZ
     have hzbar : QuotientGroup.mk' (Q.subgroupOf M) ⟨z, hzM⟩ ∈ bar M Q (H0 M Z) :=
-      (mk_mem_bar_iff_sec4 hQH _).mpr (hZ0.le.trans hRH hzZ)
+      (mk_mem_bar_iff hQH _).mpr (hZ0.le.trans hRH hzZ)
     have haV : (⟨_, hzbar⟩ : ↥(bar M Q (H0 M Z))) ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) :=
       (hmem hQZ0 _ ⟨z, hzM⟩ rfl).mpr hzZ
     exact (hmem hQN _ _ (hconjmk _ ⟨z, hzM⟩ rfl)).mp (hall _ haV)
   obtain ⟨s, hsZ0, hsQ⟩ := sec7_exists_Z0_not_Q hZcard hc hs hZ0
   have hsM : s ∈ M := hZ0M hsZ0
   have hsbar : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q (H0 M Z) :=
-    (mk_mem_bar_iff_sec4 hQH _).mpr (hZ0.le.trans hRH hsZ0)
+    (mk_mem_bar_iff hQH _).mpr (hZ0.le.trans hRH hsZ0)
   set b₀ : ↥(bar M Q (H0 M Z)) := ⟨_, hsbar⟩ with hb₀
   have hb₀V : b₀ ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) := (hmem hQZ0 _ _ rfl).mpr hsZ0
   have hb₀1 : b₀ ≠ 1 := fun h1 => hsQ (Subgroup.mem_subgroupOf.mp
@@ -185,7 +185,7 @@ theorem Ctx.sec715Adj_of_kappa (h34 : Stroth34Statement) (hZt : Sec7ZtStatement)
     rw [← hx, ← hw, ← map_commutatorElement]
     have hxw : ((⁅x, w⁆ : ↥M) : G) = ⁅(x : G), (w : G)⁆ := by
       simp [commutatorElement_def]
-    exact (mk_mem_bar_iff_sec4 hQZ0 ⁅x, w⁆).mpr (hxw ▸ hcomm)
+    exact (mk_mem_bar_iff hQZ0 ⁅x, w⁆).mpr (hxw ▸ hcomm)
   have hNsq : ∀ a ∈ Nh, a * a ∈ Vh := by
     intro a ha
     obtain ⟨x, hx⟩ := hrep a

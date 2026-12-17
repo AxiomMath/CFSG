@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightKSubgroup
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public noncomputable section
 
@@ -70,7 +72,7 @@ theorem isElementaryAbelian_C₂ {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟)
   have hT0 : (0 : binarySymMatrices 3) ∈ T := by
     intro c hc h
     rw [ofAdd_zero, map_one] at h
-    exact mul_self_of_isElementaryAbelian hAe (hker c hc h)
+    exact Sporadic.LySchreier.ea_sq hAe (hker c hc h)
   have hcomm_mul : ∀ {c c' : G}, c ∈ C₂ → c' ∈ C₂ →
       z⁻¹ * (c * c')⁻¹ * z * (c * c') = (z⁻¹ * c⁻¹ * z * c) * (z⁻¹ * c'⁻¹ * z * c') :=
     fun hc hc' => comm_mul_of_mem_D₂ hzC hsup hinf hz hb hnd hV φ he halt (hC₂D hc) (hC₂D hc')
@@ -87,7 +89,7 @@ theorem isElementaryAbelian_C₂ {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟)
     rw [hc', show c * k⁻¹ * k * (c * k⁻¹ * k) = (c * k⁻¹) * (c * k⁻¹) * (k * k) by
       rw [show c * k⁻¹ * k * (c * k⁻¹ * k) = c * k⁻¹ * (k * (c * k⁻¹)) * k by group,
         hC₂ab k hk _ (mul_mem hc hkinv)]
-      group, mul_self_of_isElementaryAbelian hAe ha, hk2, mul_one]
+      group, Sporadic.LySchreier.ea_sq hAe ha, hk2, mul_one]
   have hTinv : ∀ (n : 𝒮) (B : binarySymMatrices 3), B ∈ T → symThreeCongr (σ n) B ∈ T := by
     intro n B hB c hc h
     have hn : (n : G)⁻¹ ∈ 𝒩 := inv_mem (mem_inf.1 n.2).1
@@ -135,7 +137,7 @@ theorem isElementaryAbelian_C₂ {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟)
         rfl
       rw [hBj] at hBc
       exact hTinv _ _ hT1 c hc hBc
-  exact isElementaryAbelian_of_forall hC₂ab hTall
+  exact IsElementaryAbelian.two_of_forall_mul_self hC₂ab hTall
 
 end Setting
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ONanFusLoc
 public import CFSG.LocalAnalysis.OddStandard.ONanFusRows
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

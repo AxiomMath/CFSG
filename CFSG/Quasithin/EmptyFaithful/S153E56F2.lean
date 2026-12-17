@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E55D
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -12,26 +19,8 @@ open CFSG.QuasithinUnique
 
 section Elementary
 
-private theorem perm_inv_aux : ∀ a p : Equiv.Perm (Fin 3), a * a = 1 → a ≠ 1 → p ^ 3 = 1 → p ≠ 1 →
-    a * p * a⁻¹ = p⁻¹ := by
-  decide +kernel
-
 private theorem perm_pow_nine : ∀ σ : Equiv.Perm (Fin 3), σ ^ 9 = 1 → σ ^ 3 = 1 := by
   decide +kernel
-
-theorem eq_one_of_sq_cube {α : Type*} [Group α] {p : α} (h2 : p * p = 1) (h3 : p ^ 3 = 1) :
-    p = 1 := by
-  rw [pow_three, h2, mul_one] at h3
-  exact h3
-
-theorem odd_orderOf_of_pow_three {α : Type*} [Group α] {p : α} (h3 : p ^ 3 = 1) :
-    Odd (orderOf p) := by
-  have : orderOf p ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  rcases (Nat.dvd_prime Nat.prime_three).1 this with h | h
-  · rw [h]
-    exact ⟨0, rfl⟩
-  · rw [h]
-    exact ⟨1, rfl⟩
 
 theorem lift_calc {α : Type*} [Group α] {a p : α} (haa : a * a = 1) (hapa : a * p * a⁻¹ = p⁻¹)
     (hp3 : p ^ 3 = 1) : (a * (p⁻¹ * a * p)) ^ 2 = p := by
@@ -73,7 +62,7 @@ theorem exists_order_three {N : Subgroup (MulAut W)} (e : ↥N ≃* Equiv.Perm (
 theorem inv_of_invol {N : Subgroup (MulAut W)} (e : ↥N ≃* Equiv.Perm (Fin 3)) {a p : MulAut W}
     (haN : a ∈ N) (hpN : p ∈ N) (ha : a * a = 1) (ha1 : a ≠ 1) (hp : p ^ 3 = 1) (hp1 : p ≠ 1) :
     a * p * a⁻¹ = p⁻¹ := by
-  have key := perm_inv_aux (e ⟨a, haN⟩) (e ⟨p, hpN⟩) ?_ ?_ ?_ ?_
+  have key := perm3_inv (e ⟨a, haN⟩) (e ⟨p, hpN⟩) ?_ ?_ ?_ ?_
   · have h : e (⟨a, haN⟩ * ⟨p, hpN⟩ * ⟨a, haN⟩⁻¹) = e (⟨p, hpN⟩⁻¹) := by
       rw [map_mul, map_mul, map_inv, map_inv]
       exact key
@@ -115,7 +104,7 @@ theorem exists_ab [Finite W] {N₁ N₂ Ub : Subgroup (MulAut W)} (hc : ∀ a �
     ∃ a b : MulAut W, a ∈ Ub ∧ b ∈ Ub ∧ a ∈ N₁ ∧ b ∈ N₂ ∧ a ≠ 1 ∧ b ≠ 1 ∧ a * a = 1 ∧ b * b = 1 ∧
       ∀ x ∈ Ub, x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
   have hJcard : Nat.card ↥(N₁ ⊔ N₂) = 36 := by
-    have := B2F.card_sup_mul_card_inf_of_commute hc
+    have := card_sup_mul_card_inf_of_comm hc
     rw [hinf, Subgroup.card_bot, mul_one, h₁, h₂] at this
     omega
   have hScard : Nat.card Ub = 4 := S1417.card_eq_four_of_isSylowTwoOf hS hJcard
@@ -131,8 +120,8 @@ theorem exists_ab [Finite W] {N₁ N₂ Ub : Subgroup (MulAut W)} (hc : ∀ a �
   have hS₂ : IsSylowTwoOf (Ub ⊓ N₂) N₂ := A4.isSylowTwoOf_inf_normal hS le_sup_right hn₂
   have hS₁card : Nat.card ↥(Ub ⊓ N₁) = 2 := S1417.card_eq_two_of_isSylowTwoOf hS₁ h₁
   have hS₂card : Nat.card ↥(Ub ⊓ N₂) = 2 := S1417.card_eq_two_of_isSylowTwoOf hS₂ h₂
-  obtain ⟨a, hamem, ha1, hau⟩ := S1417.exists_eq_of_card_eq_two hS₁card
-  obtain ⟨b, hbmem, hb1, hbu⟩ := S1417.exists_eq_of_card_eq_two hS₂card
+  obtain ⟨a, hamem, ha1, hau⟩ := exists_of_card_two hS₁card
+  obtain ⟨b, hbmem, hb1, hbu⟩ := exists_of_card_two hS₂card
   have haa : a * a = 1 := by
     have := pow_card_eq_one' (G := ↥(Ub ⊓ N₁)) (x := ⟨a, hamem⟩)
     rw [hS₁card] at this
@@ -149,12 +138,12 @@ theorem exists_ab [Finite W] {N₁ N₂ Ub : Subgroup (MulAut W)} (hc : ∀ a �
       refine le_bot_iff.mp ?_
       rw [← hinf]
       exact inf_le_inf inf_le_right inf_le_right
-    have h1 := B2F.card_sup_mul_card_inf_of_commute hcomm
+    have h1 := card_sup_mul_card_inf_of_comm hcomm
     rw [hinf2, Subgroup.card_bot, mul_one, hS₁card, hS₂card] at h1
     exact (Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) (by omega)).symm
   refine ⟨a, b, hamem.1, hbmem.1, hamem.2, hbmem.2, ha1, hb1, haa, hbb, fun x hx => ?_⟩
   rw [hSeq] at hx
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := S153E55.mem_sup_of_comm hcomm hx
+  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := mem_sup_of_comm hcomm hx
   rcases hau x₁ hx₁ with h1 | h1 <;> rcases hbu x₂ hx₂ with h2 | h2 <;> simp [h1, h2]
 
 theorem exists_UbData [Finite W] {X N₁ N₂ Ub T' : Subgroup (MulAut W)} {r : MulAut W}
@@ -249,7 +238,7 @@ theorem exists_UbData [Finite W] {X N₁ N₂ Ub T' : Subgroup (MulAut W)} {r : 
 theorem mem_N₂_of_inv {N₁ N₂ : Subgroup (MulAut W)} (hc : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a)
     (hinf : N₁ ⊓ N₂ = ⊥) {b w : MulAut W} (hbN : b ∈ N₂) (hw : w ∈ N₁ ⊔ N₂) (hw3 : w ^ 3 = 1)
     (hbw : b * w * b⁻¹ = w⁻¹) : w ∈ N₂ := by
-  obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := S153E55.mem_sup_of_comm hc hw
+  obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := mem_sup_of_comm hc hw
   have hcomm : Commute w₁ w₂ := hc w₁ hw₁ w₂ hw₂
   have h3 : w₁ ^ 3 * w₂ ^ 3 = 1 := by
     rw [← hcomm.mul_pow]

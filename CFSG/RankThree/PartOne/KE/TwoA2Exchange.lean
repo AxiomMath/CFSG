@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.A2Family
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -13,21 +16,6 @@ open scoped Pointwise commutatorElement
 section Exchange
 
 variable {τ : Tag} {L : Type} [Field L]
-
-theorem rootSpan_union_eq (S₁ S₂ : Set (Fin τ.rank → ℤ)) :
-    rootSpan τ L (S₁ ∪ S₂) = rootSpan τ L S₁ ⊔ rootSpan τ L S₂ := by
-  unfold rootSpan
-  exact iSup_union
-
-theorem perfect_le_of_commutator_mem_aux {G : Type*} [Group G] {S : Subgroup G}
-    (hS : Group.IsPerfect S) {K : Subgroup G} (h : ∀ a ∈ S, ∀ b ∈ S, ⁅a, b⁆ ∈ K) : S ≤ K := by
-  have h1 : commutator S ≤ K.comap S.subtype := by
-    rw [commutator_def]
-    refine Subgroup.commutator_le.2 fun a _ b _ => ?_
-    exact h a a.2 b b.2
-  rw [hS.commutator_eq_top] at h1
-  intro x hx
-  exact h1 (Subgroup.mem_top (⟨x, hx⟩ : S))
 
 theorem centralizes_of_discrepancy_central {G : Type*} [Group G] {Q P₁ : Subgroup G}
     (hP : P₁ ≤ Q) (hperf : Group.IsPerfect P₁) (a : G)
@@ -73,30 +61,9 @@ theorem centralizes_of_discrepancy_central {G : Type*} [Group G] {Q P₁ : Subgr
     have h4 : a * ⁅g, h⁆ * a⁻¹ * ⁅g, h⁆⁻¹ = 1 := hcc
     have h5 : a * ⁅g, h⁆ * a⁻¹ = ⁅g, h⁆ := (mul_inv_eq_one.1 h4)
     exact (mul_inv_eq_iff_eq_mul.1 h5).symm
-  have hle := perfect_le_of_commutator_mem_aux hperf hcomm
+  have hle := perfect_le_of_commutator_mem hperf hcomm
   intro g hg
   exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hg)).symm
-
-theorem mem_normalizer_of_forall_commute {G : Type*} [Group G] {Q : Subgroup G} {x : G}
-    (h : ∀ k ∈ Q, x * k = k * x) : x ∈ Subgroup.normalizer (Q : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h'
-  constructor
-  · intro hh
-    have e : x * h' * x⁻¹ = h' := by
-      rw [mul_inv_eq_iff_eq_mul]
-      exact h h' hh
-    rw [e]
-    exact hh
-  · intro hk
-    have E : x * (x * h' * x⁻¹) * x⁻¹ = x * h' * x⁻¹ := by
-      rw [mul_inv_eq_iff_eq_mul]
-      exact h _ hk
-    have e : x * h' * x⁻¹ = h' := by
-      have := congrArg (fun z => x⁻¹ * z * x) E
-      simpa [mul_assoc] using this
-    rw [← e]
-    exact hk
 
 theorem two_family_exchange
     (Fr : L →+* L) (n : ModGL τ L)
@@ -149,9 +116,9 @@ theorem two_family_exchange
   have hN₂H : H ≤ Subgroup.normalizer (Q₂ : Set (ModGL τ L)) :=
     torusGroup_le_normalizer_rootSpan hS₂
   have hQ₂N₁ : Q₂ ≤ Subgroup.normalizer (Q₁ : Set (ModGL τ L)) := fun x hx =>
-    mem_normalizer_of_forall_commute fun k hk => hcom21 x hx k hk
+    mem_normalizer_of_commutes fun k hk => hcom21 x hx k hk
   have hQ₁N₂ : Q₁ ≤ Subgroup.normalizer (Q₂ : Set (ModGL τ L)) := fun x hx =>
-    mem_normalizer_of_forall_commute fun k hk => hcomm x hx k hk
+    mem_normalizer_of_commutes fun k hk => hcomm x hx k hk
   have hN₁ : H ⊔ rootSpan τ L (S₁ ∪ S₂) ≤ Subgroup.normalizer (Q₁ : Set (ModGL τ L)) := by
     rw [rootSpan_union_eq]
     exact sup_le hN₁H (sup_le Subgroup.le_normalizer hQ₂N₁)

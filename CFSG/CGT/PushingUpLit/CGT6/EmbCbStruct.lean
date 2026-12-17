@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbCbVec
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbSwap
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbApi
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -25,13 +27,6 @@ private theorem cbs_ne_bot {Y : Subgroup (MulAut V)} {m : ℕ} (hm : 7 ≤ m) (h
   exact (Subgroup.nontrivial_iff_ne_bot Y).mp this
 
 omit [Finite V] in
-private theorem cbs_isSimple {X : Subgroup (MulAut V)} {k : ℕ} (hk : 5 ≤ k)
-    (θ : ↥X ≃* alternatingGroup (Fin k)) : IsSimpleGroup ↥X := by
-  have : IsSimpleGroup (alternatingGroup (Fin k)) :=
-    alternatingGroup.isSimpleGroup (by simpa using hk)
-  exact (MulEquiv.isSimpleGroup_congr θ).mpr this
-
-omit [Finite V] in
 private theorem cbs_subnormal_restrict {K X H : Subgroup (MulAut V)} (hXH : X ≤ H)
     (h : (K.subgroupOf H).IsSubnormal) : (K.subgroupOf X).IsSubnormal := by
   have := h.comap (Subgroup.inclusion hXH)
@@ -49,56 +44,6 @@ private theorem cbs_eq_of_subnormal {X Y : Subgroup (MulAut V)} {k : ℕ} (hk : 
     rw [h0, Subgroup.mem_bot] at hy'
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val hy')
   · exact le_antisymm hYX (Subgroup.subgroupOf_eq_top.mp h1)
-
-omit [Finite V] in
-private theorem cbs_card_sup_of_inf_eq_bot {A B : Subgroup V} (h : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  rw [← Nat.card_prod]
-  refine (Nat.card_congr (Equiv.ofBijective
-    (fun p : ↥A × ↥B => (⟨(p.1 : V) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(A ⊔ B)))
-    ⟨?_, ?_⟩)).symm
-  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ hab
-    simp only [Subtype.mk.injEq] at hab
-    have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [hab]
-        _ = b' * b⁻¹ := by group
-    have h2 : a'⁻¹ * a ∈ A ⊓ B :=
-      Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem ha') ha, h1 ▸ mul_mem hb' (inv_mem hb)⟩
-    rw [h, Subgroup.mem_bot] at h2
-    have h3 : a = a' := (inv_mul_eq_one.mp h2).symm
-    have h4 : b' = b := mul_inv_eq_one.mp (by rw [← h1, h2])
-    subst h3
-    subst h4
-    rfl
-  · rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hx
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-
-private theorem cbs_normalizes {G T Y : Subgroup (MulAut V)} (h2 : Alt2Rank1)
-    (h : EndCfg4 G T Y) (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ} (hm : 7 ≤ m) (hodd : Odd m)
-    (hY : YAlt Y m) {H : Subgroup (MulAut V)} (hHG : H ≤ G) (hYH : Y ≤ H)
-    (hsub : (Y.subgroupOf H).IsSubnormal) : ∀ x ∈ H, ∀ y ∈ Y, x * y * x⁻¹ ∈ Y := by
-  intro x hx y hy
-  obtain ⟨ε⟩ := hY
-  let e : ↥Y ≃* ↥(Y.map (MulAut.conj x).toMonoidHom) :=
-    Subgroup.equivMapOfInjective Y (MulAut.conj x).toMonoidHom (MulAut.conj x).injective
-  have hY'H : Y.map (MulAut.conj x).toMonoidHom ≤ H := by
-    rintro _ ⟨y', hy', rfl⟩
-    exact H.mul_mem (H.mul_mem hx (hYH hy')) (H.inv_mem hx)
-  have hsub' := cbc_map_conj_subnormal hx hsub
-  rcases cbc_le_or_commute hYH hY'H hsub hsub' (k := m) (by omega) ε with hle | hcomm
-  · have heq : Y = Y.map (MulAut.conj x).toMonoidHom :=
-      Subgroup.eq_of_le_of_card_ge hle (Nat.card_congr e.toEquiv).ge
-    have hmem : x * y * x⁻¹ ∈ Y.map (MulAut.conj x).toMonoidHom :=
-      ⟨y, hy, by simp [MulAut.conj_apply]⟩
-    rwa [← heq] at hmem
-  · exfalso
-    refine h.not_alt_le_centralizer h2 hV hm hodd ⟨ε⟩ (k := m) (by omega) (e.symm.trans ε)
-      (hY'H.trans hHG) fun z hz y' hy' => ?_
-    have hle : Y ≤ Subgroup.centralizer (Y.map (MulAut.conj x).toMonoidHom : Set (MulAut V)) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
-    exact Subgroup.mem_centralizer_iff.mp (hle hy') z hz
 
 theorem EndCfg4.cbLift_of_lift {G T Y : Subgroup (MulAut V)} (h2 : Alt2Rank1)
     (h : EndCfg4 G T Y) (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ} (hm : 7 ≤ m) (hodd : Odd m)
@@ -119,7 +64,7 @@ theorem EndCfg4.cbLift_of_lift {G T Y : Subgroup (MulAut V)} (h2 : Alt2Rank1)
   have htt : t * t = 1 := by rw [← pow_two]; exact ht2
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hut : t u = u :=
-    mem_fixV.mp (cb_commV_zpowers_le_fixV_self hV ht2 hu) t (Subgroup.mem_zpowers t)
+    mem_fixV.mp (commV_zpowers_le_fixV_self hV ht2 hu) t (Subgroup.mem_zpowers t)
   have htH : t ∈ vecStab G u := mem_vecStab.mpr ⟨htG, hut⟩
   have hufix : u ∈ fixV X := mem_fixV.mpr fun x hx => (mem_vecStab.mp (hXH hx)).2
   have hn : ∀ x ∈ X, t * x * t⁻¹ ∈ X := by
@@ -223,7 +168,7 @@ theorem EndCfg4.exists_cbLift {G T Y : Subgroup (MulAut V)} (h2 : Alt2Rank1)
   exfalso
   rw [hXY] at hX
   have hHG : vecStab G (u' : V) ≤ G := fun x hx => (mem_vecStab.mp hx).1
-  have hnorm := cbs_normalizes h2 h hV hm hodd hY hHG hX.2.1 hX.2.2.1
+  have hnorm := EndCfg4.normalizes_of_subnormal h2 h hV hm hodd hY hHG hX.2.1 hX.2.2.1
   have hty : ∀ y ∈ Y, (t : MulAut V) * y = y * t := fun y hy =>
     Subgroup.mem_centralizer_iff.mp (h.adm.hYC hy).2 t htT
   obtain ⟨ε⟩ := hY
@@ -237,7 +182,7 @@ theorem EndCfg4.exists_cbLift {G T Y : Subgroup (MulAut V)} (h2 : Alt2Rank1)
         ((g : MulAut V) * (t : MulAut V) * (g : MulAut V)⁻¹)) := by
       rw [← hcg]
       exact hu.2
-    rw [cb_commV_zpowers_conj] at hmem
+    rw [commV_zpowers_conj] at hmem
     obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.mp hmem
     have hwY : w ∈ fixV Y := h.commV_zpowers_le_fixV hV hm hodd ⟨ε⟩ htT ht2 hw
     have hyw : y w = w := mem_fixV.mp hwY y hy

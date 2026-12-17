@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCMultiPiece
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BCMultiLu
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapSW2EightAux
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapSW2EightLayer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,31 +18,6 @@ section Eight
 
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X} {Z : Subgroup X}
   {S : Sylow 2 ↥(normalizer (Z : Set X))} {s : X}
-
-omit [Finite X] in
-private theorem bcdEight_normalizes_E {Zs B : Subgroup X} {u : X}
-    (huN : u ∈ normalizer (Zs : Set X)) (huB : u ∈ normalizer (B : Set X)) :
-    u ∈ normalizer (oTwoPrimeOf (B ⊓ centralizer (Zs : Set X)) : Set X) := by
-  have hCZ : u ∈ normalizer ((centralizer (Zs : Set X) : Subgroup X) : Set X) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    have key : ∀ y : X, y ∈ normalizer (Zs : Set X) → ∀ x : X, x ∈ centralizer (Zs : Set X) →
-        y * x * y⁻¹ ∈ centralizer (Zs : Set X) := by
-      intro y hy x hx
-      rw [Subgroup.mem_centralizer_iff]
-      intro z hz
-      have hz' : y⁻¹ * z * y ∈ Zs := by
-        have := (Subgroup.mem_normalizer_iff.1 ((normalizer (Zs : Set X)).inv_mem hy) z).1 hz
-        simpa using this
-      have hxc := Subgroup.mem_centralizer_iff.1 hx (y⁻¹ * z * y) hz'
-      calc z * (y * x * y⁻¹) = y * ((y⁻¹ * z * y) * x) * y⁻¹ := by group
-        _ = y * (x * (y⁻¹ * z * y)) * y⁻¹ := by rw [hxc]
-        _ = y * x * y⁻¹ * z := by group
-    refine ⟨fun hx => key u huN x hx, fun hx => ?_⟩
-    have := key u⁻¹ ((normalizer (Zs : Set X)).inv_mem huN) _ hx
-    simpa [mul_assoc] using this
-  exact oTwoPrimeOf_normalizes (A := Subgroup.zpowers u) (H := B ⊓ centralizer (Zs : Set X))
-    ((Subgroup.zpowers_le).2 (mem_normalizer_inf huB hCZ)) (Subgroup.mem_zpowers u)
 
 omit [Finite X] in
 private theorem bcdEight_exists_cent {D : Subgroup X} (Λ : Subgroup ↥D) [Λ.Normal] :
@@ -78,7 +54,7 @@ private theorem bcdEight_section_of_cover {B B' : Subgroup X} {u : X} (hB'B : B'
     mem_normalizer_oddCoreOf_of_mem_normalizer huB
   refine ⟨huB, huO, fun b hb => ?_⟩
   have hb' : b ∈ pPrimeCoreOf 2 B ⊔ B' := hcov hb
-  obtain ⟨o, ho, e, he, rfl⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing
+  obtain ⟨o, ho, e, he, rfl⟩ := (mem_sup_of_normalizing
     (pPrimeCoreOf 2 B) B' (fun x hx => le_normalizer_oddCoreOf B (hB'B hx)) b).1 hb'
   have h1 : ⁅o * e, u⁆ = o * ⁅e, u⁆ * o⁻¹ * (o * (u * o⁻¹ * u⁻¹)) := by
     simp only [commutatorElement_def]; group
@@ -135,7 +111,7 @@ private theorem bcdEight_contra (h : Sec5Data X n z Z S) (hs : IsSec5Inv X Z s) 
       hB.map_conj (Subgroup.le_normalizer huCs)
     have hB'Bu : B' ≤ B.map (MulAut.conj u).toMonoidHom :=
       hB'u.symm.le.trans (Subgroup.map_mono hB'B)
-    exact mem_normalizer_of_map_conj_eq
+    exact Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq
       (eq_of_isPCompIn_of_le hBu.isPCompIn hB.isPCompIn hB'Bu hB'B hB'q)
   have hsecB : u ∈ centralizerSection B (pPrimeCoreOf 2 B) :=
     bcdEight_section_of_cover hB'B hcovB huB hsecB'.2.2
@@ -167,7 +143,7 @@ private theorem bcdEight_u_cent (h : Sec5Data X n z Z S) (hs : IsSec5Inv X Z s)
     rw [h1, orderOf_one] at this
     exact absurd this (by norm_num)
   have huZ : u ∈ Z := h.mem_Z_of_comm_mem hM₀c hu.2.1 hu2 (fun a ha => hu.comm_mem a ha)
-  have hyM₀ : y ∈ normalizer (M₀ : Set X) := bcdEight_normalizes_E hyZ hyM
+  have hyM₀ : y ∈ normalizer (M₀ : Set X) := bcdLarge_normalizes_E hyZ hyM
   have hzs' : s ∈ centralizer ({z} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hzs.symm
   have hM' : Sec5Comp X n (centralizer ({z} : Set X)) (M.map (MulAut.conj s).toMonoidHom) :=
     hM.map_conj (Subgroup.le_normalizer hzs')

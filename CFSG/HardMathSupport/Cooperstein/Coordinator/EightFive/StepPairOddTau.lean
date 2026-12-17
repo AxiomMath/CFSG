@@ -54,7 +54,7 @@ theorem commV_le_fixV_of_natVia [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hm : 8 �
   set φ := commHom t with hφ
   have hinv : ∀ x : V, x⁻¹ = x := fun x => inv_eq_of_mul_eq_one_right (by rw [← pow_two, hV])
   have hφW : ∀ v, φ v ∈ W := fun v => by
-    rw [← hWt, mem_fixV_zpowers_iff, hφ, commHom_apply, map_mul, map_inv]
+    rw [← hWt, Quasithin.mem_fixV_zpowers_iff_apply, hφ, commHom_apply, map_mul, map_inv]
     have h1 : t (t v) = v := by
       rw [← MulAut.mul_apply, ← pow_two, ht2, MulAut.one_apply]
     rw [h1, hinv, hinv]
@@ -91,16 +91,16 @@ theorem commV_le_fixV_of_natVia [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hm : 8 �
     change ρW σ w / w ∈ Y at this
     rwa [div_eq_mul_inv] at this
   have hsurj := surjective_comp_inclusion_commV (by omega) hπW heqW rW hrW
-  have hkerP := ker_comp_inclusion_commV hkerW (commV_mono hEWle)
-  set πP := πW.comp (Subgroup.inclusion (commV_mono hEWle)) with hπP
+  have hkerP := ker_comp_inclusion_commV hkerW (GroupTheory.commV_mono_g7m hEWle)
+  set πP := πW.comp (Subgroup.inclusion (GroupTheory.commV_mono_g7m hEWle)) with hπP
   set B : Subgroup (Perm (Fin m)) := (A.subgroupOf D).map κ with hB
   have hAW : A ≤ stabSub W := hAD.trans hDW
   have hAB : ∀ b ∈ B, ∃ a' ∈ autSub A W, ∀ u v : ↥(commV ρW.range), (v : ↥W) = a' u →
       Multiplicative.toAdd (πP v) = altAct b (Multiplicative.toAdd (πP u)) := by
     rintro _ ⟨a, ha, rfl⟩
     refine ⟨autSubHom hDW a, mem_autSub.2 ⟨⟨a, hDW a.2⟩, ha, rfl⟩, fun u v huv => ?_⟩
-    have := heqW (autSubHom hDW a) (Subgroup.inclusion (commV_mono hEWle) u)
-      (Subgroup.inclusion (commV_mono hEWle) v) huv
+    have := heqW (autSubHom hDW a) (Subgroup.inclusion (GroupTheory.commV_mono_g7m hEWle) u)
+      (Subgroup.inclusion (GroupTheory.commV_mono_g7m hEWle) v) huv
     rwa [hψW] at this
   have n1 := card_mul_card_inf_fixV_le (Y := ⊤) inf_le_left le_top πP hsurj hkerP hAB
   have n2 := card_mul_card_inf_fixV_le (Y := Y) inf_le_left hP₁Y πP hsurj hkerP hAB
@@ -127,7 +127,7 @@ theorem commV_le_fixV_of_natVia [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hm : 8 �
     have := hA.2.2.2 ⊥ bot_le
     rwa [B1.card_bot_mul_card_fixV] at this
   have ab : Nat.card A ≤ 2 * Nat.card B := by
-    have e1 := B1More.card_map_mul_card_inf_ker (A.subgroupOf D) κ
+    have e1 := S143.card_map_mul_card_inf_ker_of_hom (A.subgroupOf D) κ
     have e2 : Nat.card ↥(A.subgroupOf D) = Nat.card A :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAD).toEquiv
     have hker2 : Nat.card κ.ker ≤ 2 := by

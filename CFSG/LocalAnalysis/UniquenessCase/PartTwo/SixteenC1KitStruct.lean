@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitFin
 public import CFSG.LargeExtraspecial.O62Normalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,10 +37,6 @@ theorem s16c1_omega0_noTrans {t : V₀ ≃ₗ[ZMod 2] V₀} (ht : t ∈ Ω₀ tr
   rw [hbot, Submodule.mem_bot, sub_eq_zero] at hw
   rw [show t w = w from hw]
   simp
-
-private theorem s16c1_finrank_V₀ : finrank (ZMod 2) V₀ = 6 := by
-  show finrank (ZMod 2) (Fin 6 → ZMod 2) = 6
-  exact Module.finrank_fin_fun (ZMod 2)
 
 theorem s16c1_card_omega0 : Nat.card ↥(Ω₀ true) = 25920 := by
   classical
@@ -147,7 +144,7 @@ theorem s16c1_omega0_irr {z : V₀} (hz : z ≠ 0)
     (h960 : Nat.card {g : ↥(Ω₀ true) // (g : V₀ ≃ₗ[ZMod 2] V₀) z = z} = 960)
     (S : AddSubgroup V₀) (hS : ∀ g ∈ Ω₀ true, g z = z → ∀ s ∈ S, g s ∈ S) :
     Nat.card S = 1 ∨ Nat.card S = 2 ∨ Nat.card S = 32 ∨ Nat.card S = 64 := by
-  rcases zmod2_eq_zero_or_eq_one (qModel true z) with hq | hq
+  rcases zmod2_cases (qModel true z) with hq | hq
   · obtain ⟨g₀, hg₀, hg₀z⟩ := s16c1_omega0_exists_conj hz hq
     set S' : AddSubgroup V₀ := S.comap g₀.toAddEquiv with hS'def
     have hcard : Nat.card S' = Nat.card S := by

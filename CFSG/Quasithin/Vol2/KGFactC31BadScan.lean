@@ -3,6 +3,8 @@ module
 
 public import CFSG.Sporadic.Schreier.PairClasses
 public import CFSG.Quasithin.Vol2.KGFactC31Orb
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -77,26 +79,6 @@ theorem sum_eq_zero_iff {α : Type*} {F : α → ℕ} {l : List α} :
   | nil => simp
   | cons a l ih => simp [ih]
 
-theorem exists_left_of_forall₂ {α β : Type*} {R : α → β → Prop} {l₁ : List α} {l₂ : List β}
-    (h : List.Forall₂ R l₁ l₂) {b : β} (hb : b ∈ l₂) : ∃ a ∈ l₁, R a b := by
-  induction h with
-  | nil => exact absurd hb List.not_mem_nil
-  | cons hab _ ih =>
-    rcases List.mem_cons.mp hb with rfl | hb
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨a, ha, h⟩ := ih hb
-      exact ⟨a, List.mem_cons_of_mem _ ha, h⟩
-
-theorem exists_right_of_forall₂ {α β : Type*} {R : α → β → Prop} {l₁ : List α} {l₂ : List β}
-    (h : List.Forall₂ R l₁ l₂) {a : α} (ha : a ∈ l₁) : ∃ b ∈ l₂, R a b := by
-  induction h with
-  | nil => exact absurd ha List.not_mem_nil
-  | cons hab _ ih =>
-    rcases List.mem_cons.mp ha with rfl | ha
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨b, hb, h⟩ := ih ha
-      exact ⟨b, List.mem_cons_of_mem _ hb, h⟩
-
 theorem countWI_eq_zero {f : List (Array ℕ) → List (Array ℕ) → Bool} :
     ∀ {Bs : List (Array (Array ℕ × Array ℕ))} {Gs : List (List (Equiv.Perm (Fin n)))},
       RepBlocksI n Bs Gs → ∀ {acc acci : List (Array ℕ)} {g : Equiv.Perm (Fin n)},
@@ -114,7 +96,7 @@ theorem countWI_eq_zero {f : List (Array ℕ) → List (Array ℕ) → Bool} :
     rw [countWI, ← Array.foldl_toList, foldl_add_eq_sum, zero_add, sum_eq_zero_iff] at h0
     simp only [products, List.mem_flatMap, List.mem_map] at hx
     obtain ⟨t, ht, x', hx', rfl⟩ := hx
-    obtain ⟨tt, htt, htt1, htt2⟩ := exists_left_of_forall₂ hBG ht
+    obtain ⟨tt, htt, htt1, htt2⟩ := exists_mem_of_forall₂ hBG ht
     have hw : RepW n (tt.1 :: acc) (g * t) := hg.cons htt1
     have hwi : RepW n (acci ++ [tt.2]) (g * t)⁻¹ := by
       rw [mul_inv_rev]
@@ -210,7 +192,7 @@ theorem mem_of_inSpanW (hH : BaseFaithful H bs) (hbs : ∀ b ∈ bs, b < n)
     {candG : List (Equiv.Perm (Fin n))} (hc : List.Forall₂ (RepW n) cand candG)
     (hcH : ∀ x ∈ candG, x ∈ H) (h : inSpanW bs sp cand = true) : ∀ x ∈ candG, x ∈ K := by
   intro x hx
-  obtain ⟨xw, hxw, hxwx⟩ := exists_left_of_forall₂ hc hx
+  obtain ⟨xw, hxw, hxwx⟩ := exists_mem_of_forall₂ hc hx
   rw [inSpanW, List.all_eq_true] at h
   obtain ⟨e, he, heq⟩ := List.any_eq_true.mp (h xw hxw)
   obtain ⟨g, hgK, heg⟩ := hsp e he
@@ -287,7 +269,7 @@ theorem exists_cand_of_scan {Q : RawSchreierDatum n} {O S : Array (Array ℕ)} {
   have hall : (orbW t0 w wi p).all (commW bs t0) = true := by
     rw [List.all_eq_true]
     intro o ho
-    obtain ⟨g, hg, hog⟩ := exists_right_of_forall₂ horb ho
+    obtain ⟨g, hg, hog⟩ := exists_of_forall₂ horb ho
     obtain ⟨j, -, rfl⟩ := List.mem_map.mp hg
     rw [commW, beq_iff_eq]
     refine baseImgs_eq_of_eq hbs (hog.append (RepW.single ht)) ?_
@@ -295,7 +277,7 @@ theorem exists_cand_of_scan {Q : RawSchreierDatum n} {O S : Array (Array ℕ)} {
     exact hog.cons ht
   rw [hall, Bool.not_true, Bool.false_or, List.any_eq_true] at hp
   obtain ⟨cand, hcand, hok⟩ := hp
-  obtain ⟨cg, hcg, hccg⟩ := exists_right_of_forall₂ hcands hcand
+  obtain ⟨cg, hcg, hccg⟩ := exists_of_forall₂ hcands hcand
   rw [candW, Bool.and_eq_true] at hok
   obtain ⟨hin, hnorm⟩ := hok
   have horbH : ∀ g ∈ (List.range p).map (fun j => y ^ j * t₀ * (y ^ j)⁻¹), g ∈ H := by

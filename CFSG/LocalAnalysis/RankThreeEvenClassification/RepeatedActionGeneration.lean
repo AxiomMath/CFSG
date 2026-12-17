@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedProduct
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SolvableActionGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -94,7 +95,7 @@ theorem repeated_action_commutator_generation {G : Type u} [Group G] [Finite G]
   have hfactorNormalizes : ∀ member : actor,
       actor ≤ Subgroup.normalizer (subgroup ⊓ Subgroup.centralizer {(member : G)} : Set G) := by
     intro member
-    apply normalizes_inf_of_normalizes_both actor subgroup _ hnormalizes
+    apply SignalizerFunctor.Helpers.normalizer_inf_of_le actor subgroup _ hnormalizes
     apply Subgroup.le_normalizer_iff.mpr
     intro other hother element helement
     apply Subgroup.mem_centralizer_singleton_iff.mpr

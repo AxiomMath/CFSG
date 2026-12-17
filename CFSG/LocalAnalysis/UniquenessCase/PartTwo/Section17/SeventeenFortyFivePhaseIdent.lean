@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenForty
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.KInputsIdent
 import CFSG.Quasithin.Background.RonanE43M23
 import CFSG.GroupTheory.Fitting.PPrimeCoreGeneralizedFitting
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
 
 public section
 

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.CertTwoLocalIndexTwo
 public import CFSG.Quasithin.Recognition.CertU33Phi
 public import CFSG.Quasithin.Recognition.CertU33AutBound
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
+import CFSG.Shared.Quasithin.Recognition.CertU33DcPG
 
 public section
 
@@ -153,19 +155,6 @@ theorem g2L_P₁
 theorem g2L_P₂
     : g2AmalL.P₂ = g2_indexTwo.ext u33Data.B u33Phi'_B := rfl
 
-theorem center_u33G'
-    : Subgroup.center U33G = ⊥ := by
-  have := isSimpleGroup_u33Pres
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center U33G) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := u33J_nonabelian
-    have hx : u33ToJ.symm x ∈ Subgroup.center U33G := by rw [h1]; trivial
-    apply hxy
-    have := Subgroup.mem_center_iff.1 hx (u33ToJ.symm y)
-    have h2 := congrArg u33ToJ this
-    simpa using h2.symm
-
 theorem g2_normal_range
     : g2F.range.Normal :=
   Subgroup.normal_of_index_eq_two g2_indexTwo.index_range
@@ -200,7 +189,7 @@ theorem g2E8Action_injective
       apply D.inj
       rw [map_mul, map_mul, hr]
       exact (hcomm y).symm
-    rw [center_u33G'] at hcen
+    rw [LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinG2_center_u33G] at hcen
     rw [Subgroup.mem_bot.1 hcen, map_one] at hr
     exact Subgroup.mem_bot.2 hr.symm
   · exfalso
@@ -233,7 +222,7 @@ theorem card_g2P
 
 theorem g2E8Action_bijective
     : Function.Bijective g2E8Action := by
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   refine g2E8Action_injective.bijective_of_nat_card_le ?_
   rw [card_g2P]
   exact card_mulAut_u33Pres_le

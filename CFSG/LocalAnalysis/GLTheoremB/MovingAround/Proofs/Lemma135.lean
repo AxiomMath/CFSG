@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13a
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -177,7 +178,7 @@ theorem sylow_of_normalizer_le {G : Type} [Group G] [Finite G] {M P : Subgroup G
   have : Group.IsNilpotent S := hS.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := S) (P.subgroupOf S)
     (by exact hlt)
-  obtain ⟨x, hx1, hx2⟩ := _root_.IsConcreteLE.exists_of_lt hnc
+  obtain ⟨x, hx1, hx2⟩ := _root_.exists_mem_notMem_of_lt hnc
   have hfwd : ∀ y ∈ P, (x : G) * y * (x : G)⁻¹ ∈ P := by
     intro y hy
     have hyS : y ∈ S := hPS hy
@@ -248,13 +249,6 @@ theorem glaWeakCoreLocal_of_core {G : Type} [Group G] [Finite G] {m : ℕ} {B M 
   rw [hSP, CFSG.HardMathSupport.Solomon.LocalBalance.CaseThreeNs.glaWeakCore_gLBConj
     Nat.prime_three P g⁻¹]
   exact gLBConj_mono g⁻¹ hWM
-
-theorem sylow_above3 {G : Type} [Group G] [Finite G] {M P : Subgroup G} (hPM : P ≤ M)
-    (hP : IsPGroup 3 ↥P) : ∃ R : Subgroup G, IsSylowIn 3 M R ∧ P ≤ R := by
-  obtain ⟨R, hPR, hRmax⟩ :=
-    (Set.toFinite {R : Subgroup G | R ≤ M ∧ IsPGroup 3 ↥R}).exists_le_maximal ⟨hPM, hP⟩
-  exact ⟨R, ⟨hRmax.1.1, hRmax.1.2, fun R' hR'M hR'p hRR' =>
-    le_antisymm (hRmax.2 ⟨hR'M, hR'p⟩ hRR') hRR'⟩, hPR⟩
 
 theorem exists_fixed_three_part {Y : Type} [Group Y] [Finite Y] (K Hh : Subgroup Y) [K.Normal]
     (hK : K ⊔ Hh = ⊤) (hH : IsPGroup 3 ↥Hh) (h3 : 3 ∣ Nat.card K) :
@@ -434,7 +428,7 @@ theorem mem_of_centralizes_rank {Y : Type} [Group Y] [Finite Y] {E : Subgroup Y}
       exact (toAdd_eq_zero).1 hval
     exact Prod.ext ha1 ha2
   have hcomm : ∀ a b : A, a * b = b * a := fun a b =>
-    Prod.ext (Subtype.ext (elemAbelian_comm hE a.1.2 b.1.2)) (mul_comm _ _)
+    Prod.ext (Subtype.ext (StandardType.a8nr_comm_of_mem hE a.1.2 b.1.2)) (mul_comm _ _)
   have hpow : ∀ a : A, a ^ 3 = 1 := by
     intro a
     have h6 : ∀ x : Multiplicative (ZMod 3), x ^ 3 = 1 := by decide
@@ -449,33 +443,6 @@ theorem mem_of_centralizes_rank {Y : Type} [Group Y] [Finite Y] {E : Subgroup Y}
     CFSG.SectionRank.le_pRank_of_injective (by norm_num) hcomm hpow hA f hfinj le_top
   omega
 
-
-theorem le_normalizer_centralizer_of_le {Y : Type} [Group Y] {S H : Subgroup Y}
-    (hH : H ≤ Subgroup.normalizer (S : Set Y)) :
-    H ≤ Subgroup.normalizer ((Subgroup.centralizer (S : Set Y) : Subgroup Y) : Set Y) := by
-  have fwd : ∀ g ∈ H, ∀ x ∈ Subgroup.centralizer (S : Set Y),
-      g * x * g⁻¹ ∈ Subgroup.centralizer (S : Set Y) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro l hl
-    have hl' : g⁻¹ * l * g ∈ S := by
-      have := (Subgroup.mem_normalizer_iff.1 (hH hg) (g⁻¹ * l * g)).2 (by
-        have e : g * (g⁻¹ * l * g) * g⁻¹ = l := by group
-        rw [e]
-        exact hl)
-      exact this
-    have hx' := hx _ hl'
-    calc l * (g * x * g⁻¹) = g * ((g⁻¹ * l * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * l * g)) * g⁻¹ := by rw [hx']
-      _ = (g * x * g⁻¹) * l := by group
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact fun hx => fwd h hh x hx
-  · intro hx
-    have := fwd h⁻¹ (Subgroup.inv_mem _ hh) _ hx
-    simpa [mul_assoc] using this
 
 theorem barX_eq_range {G : Type} [Group G] [Finite G] {M K : Subgroup G} :
     barX 3 M K = ((QuotientGroup.mk' (GLAPPrimeCore 3 ↥M)).comp (K.subgroupOf M).subtype).range := by
@@ -554,7 +521,7 @@ theorem case_one_of_three_dvd {G : Type} [Group G] [Finite G] {m : ℕ} {B M E A
     IsPGroup.to_le h.hAB (sup_le le_sup_right (hDA.trans le_sup_left))
   have hBD_M : B ⊔ D ≤ M := sup_le hBM hDM
   have hBbEA : CFSG.Open.IsElemAbelian 3 (barX 3 M B) :=
-    isElemAbelian_map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥M)) (isElemAbelian_subgroupOf hBM hBEA)
+    isElemAbelian_map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥M)) (RankThreeTheoremC.SmallRankE3.n4_isElemAbelian_subgroupOf hBM hBEA)
   have hBbCard : Nat.card (barX 3 M B) = 3 ^ m := by
     rw [card_barX_of_isPGroup hBM hBp, hBcard]
   have hrk := pRank_quotient_le hM2 hTLR

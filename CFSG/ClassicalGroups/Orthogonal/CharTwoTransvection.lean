@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.CharTwo
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.RingTheory.Finiteness.Prod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -93,7 +96,7 @@ theorem eichler_eq_reflect_mul_reflect {u a : V} (hu : Q u = 0) (hua : polar Q u
     (ha : Q a = 1) : eichler Q u a = reflect Q a * reflect Q (a + u) := by
   have hau : polar Q a u = 0 := by rw [polar_comm, hua]
   have hQau : Q (a + u) = 1 := by rw [QuadraticMap.map_add Q, ha, hu, hau, add_zero, add_zero]
-  have haa : polar Q a a = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have haa : polar Q a a = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have h2a : (2 : K) • a = 0 := by rw [h2, zero_smul]
   refine LinearEquiv.ext fun x => ?_
   rw [mul_apply_eq_comp, eichler_apply hu hua, reflect_apply (by rw [ha]; exact one_ne_zero),
@@ -151,19 +154,10 @@ section ZModTwo
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
 
-theorem zmod_two_eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  revert a
-  decide
-
-theorem reflect_apply_of_map_eq_one {v : V} (hv : Q v = 1) (x : V) :
-    reflect Q v x = x + polar Q x v • v := by
-  rw [reflect_apply (by rw [hv]; exact one_ne_zero), hv, div_one, polar_comm, sub_eq_add_neg,
-    ← neg_smul, ZMod.neg_eq_self_mod_two]
-
 theorem exists_ne_zero_map_eq_zero_of_linearIndependent {v : Fin 3 → V}
     (hv : LinearIndependent (ZMod 2) v) : ∃ x : V, x ≠ 0 ∧ Q x = 0 := by
   by_contra! h
-  have hQ1 : ∀ x : V, x ≠ 0 → Q x = 1 := fun x hx => zmod_two_eq_one_of_ne_zero (h x hx)
+  have hQ1 : ∀ x : V, x ≠ 0 → Q x = 1 := fun x hx => zmod_two_eq_one (h x hx)
   have key : ∀ g : Fin 3 → ZMod 2, g ≠ 0 → ∑ i, g i • v i ≠ 0 := fun g hg h0 =>
     hg (funext (Fintype.linearIndependent_iff.mp hv g h0))
   have h0 := key ![1, 0, 0] (by decide)
@@ -191,8 +185,8 @@ theorem exists_eq_smul_of_anisotropic {A : Submodule (ZMod 2) V}
     (hxy : polar Q x y = 0) : ∃ c : ZMod 2, y = c • x := by
   by_cases hy0 : y = 0
   · exact ⟨0, by rw [hy0, zero_smul]⟩
-  have hQx : Q x = 1 := zmod_two_eq_one_of_ne_zero fun h0 => hx0 (hA x hx h0)
-  have hQy : Q y = 1 := zmod_two_eq_one_of_ne_zero fun h0 => hy0 (hA y hy h0)
+  have hQx : Q x = 1 := zmod_two_eq_one fun h0 => hx0 (hA x hx h0)
+  have hQy : Q y = 1 := zmod_two_eq_one fun h0 => hy0 (hA y hy h0)
   have hQxy : Q (x + y) = 0 := by
     rw [QuadraticMap.map_add Q, hQx, hQy, hxy, add_zero]
     decide
@@ -260,10 +254,10 @@ theorem orthogonalGroup_eq_closure_reflect [FiniteDimensional (ZMod 2) V]
       · rcases hE with h5 | hplane
         · obtain ⟨a, hua, hwa, ha⟩ := exists_polar_eq_zero_map_ne_zero hQ h5 u w
           exact eichler_mem_closure_reflect_of_polar_eq_zero h2 hu huw hw hua hwa
-            (zmod_two_eq_one_of_ne_zero ha)
+            (zmod_two_eq_one ha)
         · rw [eichler_eq_one_of_not_exists_plane hplane hu hw huw]
           exact one_mem _
-      · exact eichler_mem_closure_reflect_of_map_eq_one h2 hu huw (zmod_two_eq_one_of_ne_zero hw)
+      · exact eichler_mem_closure_reflect_of_map_eq_one h2 hu huw (zmod_two_eq_one hw)
     refine hgen.trans ((Subgroup.closure_le _).mpr (Set.union_subset Subgroup.subset_closure ?_))
     exact hEle
   · rintro _ ⟨v, rfl⟩
@@ -272,3 +266,85 @@ theorem orthogonalGroup_eq_closure_reflect [FiniteDimensional (ZMod 2) V]
 end ZModTwo
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open Module
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem exists_smul_map_eq_one_of_map_ne_zero [Finite K] [CharP K 2] {w : V}
+    (hw : Q w ≠ 0) : ∃ c : K, c ≠ 0 ∧ Q (c • w) = 1 := by
+  obtain ⟨c, hc⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) ((Q w)⁻¹)
+  refine ⟨c, ?_, ?_⟩
+  · intro hc0
+    rw [hc0, mul_zero] at hc
+    exact inv_ne_zero hw hc
+  · rw [map_smul_eq_sq, pow_two, ← hc, inv_mul_cancel₀ hw]
+
+end CFSG.ClassicalGroups.Orthogonal
+
+namespace CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+open QuadraticMap
+open Module
+variable {K' : Type*} [Field K'] [CharP K' 2] [Finite K'] {N : Type*} [AddCommGroup N] [Module K' N] [FiniteDimensional K' N] {QN : QuadraticForm K' N}
+
+omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
+public theorem cpl_triple_of_polar {a d u z : N} (hli : LinearIndependent K' ![a, d])
+    (haz : polar QN a z = 0) (hdz : polar QN d z = 0) (huz : polar QN u z ≠ 0) :
+    LinearIndependent K' ![a, d, u] := by
+  rw [Fintype.linearIndependent_iff]
+  intro g hg
+  simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at hg
+  have h2 : g 2 * polar QN u z = 0 := by
+    have h := congrArg (fun x => polar QN x z) hg
+    simpa [polar_add_left, polar_smul_left_eq, haz, hdz] using h
+  have hg2 : g 2 = 0 := (mul_eq_zero.mp h2).resolve_right huz
+  rw [hg2, zero_smul, add_zero] at hg
+  obtain ⟨h0, h1⟩ := LinearIndependent.pair_iff.mp hli (g 0) (g 1) hg
+  intro i
+  fin_cases i
+  · exact h0
+  · exact h1
+  · exact hg2
+
+end CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+
+namespace CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+open QuadraticMap
+open Module
+variable {K' : Type*} [Field K'] [CharP K' 2] [Finite K'] {N : Type*} [AddCommGroup N] [Module K' N] [FiniteDimensional K' N] {QN : QuadraticForm K' N}
+
+omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
+public theorem cpl_pair_of_polar {u v z : N} (hu : u ≠ 0) (huz : polar QN u z = 0)
+    (hvz : polar QN v z ≠ 0) : LinearIndependent K' ![u, v] := by
+  rw [LinearIndependent.pair_iff]
+  intro s t hst
+  have h1 : t * polar QN v z = 0 := by
+    have h := congrArg (fun x => polar QN x z) hst
+    simpa [polar_add_left, polar_smul_left_eq, huz] using h
+  have ht : t = 0 := (mul_eq_zero.mp h1).resolve_right hvz
+  subst ht
+  rw [zero_smul, add_zero] at hst
+  exact ⟨(smul_eq_zero.mp hst).resolve_right hu, rfl⟩
+
+end CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+
+namespace CFSG.RankThree.PartOne.KCOrthogonalSubfield
+open Matrix
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {k : Type} [Field k] {d : ℕ} {Q₀ : QuadraticForm k (Fin d → k)}
+
+public theorem exists_hyp_triple (hnd₀ : (polarBilin Q₀).Nondegenerate)
+    (hT₀ : ∃ U : Submodule k (Fin d → k), Module.finrank k U = 3 ∧ ∀ u ∈ U, Q₀ u = 0) :
+    ∃ P : Fin 3 → HypPair Q₀, ∀ i j, i ≠ j → (P i).Orth (P j) := by
+  obtain ⟨U, hU3, hUQ⟩ := hT₀
+  obtain ⟨P₁, P₂, P₃, h12, h13, h23⟩ := exists_three_hypPairs hnd₀ (T := U) hU3.ge hUQ
+  refine ⟨![P₁, P₂, P₃], fun i j hij => ?_⟩
+  fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | simp [h12, h13, h23, h12.symm,
+    h13.symm, h23.symm]
+
+end CFSG.RankThree.PartOne.KCOrthogonalSubfield

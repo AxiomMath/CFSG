@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Gap6S1514b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ theorem T_le_normalizer_vE {T Mc M : Subgroup G} (hTM : T ≤ M) :
     T ≤ Subgroup.normalizer (vE T Mc M : Set G) := by
   have h1 : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) := hTM.trans (le_normalizer_V154 T Mc M)
   have h2 : T ≤ Subgroup.normalizer (Subgroup.centralizer (thompsonJi T 1 : Set G) : Set G) :=
-    fun x hx => Gap6.normalizer_le_normalizer_centralizer_gap6 _
+    fun x hx => normalizer_le_normalizer_CE _
       (normalizer_le_normalizer_thompsonJi151 T 1 (Subgroup.le_normalizer hx))
   intro x hx
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1 hx, h2 hx⟩
@@ -67,12 +68,12 @@ theorem nonBorelK_of_residual2 {T Mc M K : Subgroup G} (h : quasithinQTFE14Cat G
   have hL2 : ∀ L : Subgroup G, T ≤ L → L < K →
       L ≤ Subgroup.normalizer (vE T Mc M : Set G) := by
     intro L hTL hLK
-    have hLsyl := Gap6.isSylowTwoOf_of_le_gap6 h.sylow hTL
+    have hLsyl := isSylowTwoOf_of_isSylowTwo h.sylow hTL
     exact (eq_oTwoUpper_sup_of_isSylowTwoOf hLsyl).le.trans
       (sup_le ((hmin L hTL hLK).trans (Subgroup.centralizer_le_normalizer _)) hTW)
   have hlt : K ⊓ Subgroup.normalizer (vE T Mc M : Set G) < K :=
     lt_of_le_of_ne inf_le_left fun h' => hKW (h' ▸ inf_le_right)
-  have hsyl : IsSylowTwoOf T K := Gap6.isSylowTwoOf_of_le_gap6 h.sylow hTK
+  have hsyl : IsSylowTwoOf T K := isSylowTwoOf_of_isSylowTwo h.sylow hTK
   refine ⟨⟨hsyl, ?_, ?_⟩, hKC, hK1M, rfl, hK⟩
   · exact fun hKT => hKM (hKT.trans h159.seven_normalizer)
   · exact isUniqueMaxOver_of_key (le_inf hTK hTW) hlt fun Y hTY hYK =>

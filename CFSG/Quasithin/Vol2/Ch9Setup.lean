@@ -103,7 +103,7 @@ theorem fsuV_le_T : fsuV T I ≤ T := CFSG.Quasithin.H13.fsuV_le_T S.hyp.fsu S.h
 
 theorem fsuV_ne_bot : fsuV T I ≠ ⊥ := CFSG.Quasithin.H13.fsuV_ne_bot S.hyp.fsu
 
-theorem isPGroup_fsuV : IsPGroup 2 (fsuV T I) := isPGroup_of_isElemAbelian_two S.hV
+theorem isPGroup_fsuV : IsPGroup 2 (fsuV T I) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian S.hV
 
 theorem centralizer_le_fsuM : Subgroup.centralizer (fsuV T I : Set G) ≤ fsuM T L :=
   (Subgroup.centralizer_le_normalizer _).trans S.hNM
@@ -130,7 +130,7 @@ theorem L0T_le_normalizer_Q : fsuL0 T L ⊔ T ≤ Subgroup.normalizer
 theorem normalizer_le_of_le {C : Subgroup G} (hC2 : IsPGroup 2 C) (hC1 : C ≠ ⊥)
     (hLT : L ⊔ T ≤ Subgroup.normalizer (C : Set G)) :
     Subgroup.normalizer (C : Set G) ≤ fsuM T L := by
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer (C : Set G))
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (C : Set G))
     ⟨C, hC1, hC2, rfl⟩
   have hEq : M' = fsuM T L := S.uniq.2 M' ⟨hM', hLT.trans hle⟩
   exact hEq ▸ hle

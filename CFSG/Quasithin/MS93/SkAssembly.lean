@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.SkItems
 public import CFSG.Quasithin.MS93.Sec2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -71,7 +72,7 @@ theorem PUHyp.critDist_even (h : PUHyp M T L) : Even (critDist (puAmalgam h.le))
 theorem PUHyp.Uq_inf_Dq_eq_of_card (h : PUHyp M T L) (h2 : Nat.card ↥(Uq M T L ⊓ Dq M L) = 2) :
     Uq M T L ⊓ Dq M L = Uq M T L ⊓ Subgroup.centralizer (M : Set G) := by
   refine le_antisymm (le_inf inf_le_left (le_centralizer_of_card_eq_two
-    (le_normalizer_inf (le_normalizer_Uq h.le_normalizer) (le_normalizer_Dq h.le_normalizer)) h2))
+    (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer) (le_normalizer_Dq h.le_normalizer)) h2))
     ?_
   rw [h.Uq_inf_Dq]
   exact inf_le_inf_left _ (Subgroup.centralizer_le h.L_le)

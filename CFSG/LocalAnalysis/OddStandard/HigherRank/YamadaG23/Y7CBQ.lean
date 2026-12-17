@@ -33,26 +33,6 @@ theorem y7c_B_t_mem_Q (c : Ctx7 G L) (hb : B7Std c) : y7cTC c hb ∈ y7cQC c := 
   refine (mem_y7cImg c.s).mpr ⟨⟨c.s.t, y7c_t_mem_X c hb⟩, ?_, rfl⟩
   exact y54_P_le_X0 hb.hH (Subgroup.mem_sup_right (Subgroup.mem_zpowers c.s.t))
 
-private theorem y7cImg_mono' (s : Setting3 G L) {H₁ H₂ : Subgroup G} (h : H₁ ≤ H₂) :
-    y7cImg s H₁ ≤ y7cImg s H₂ := by
-  intro γ hγ
-  obtain ⟨x, hx, rfl⟩ := (mem_y7cImg s).mp hγ
-  exact (mem_y7cImg s).mpr ⟨x, h hx, rfl⟩
-
-private theorem y7cImg_sup' (s : Setting3 G L) {H₁ H₂ : Subgroup G}
-    (h₁ : H₁ ≤ y7cX s) (h₂ : H₂ ≤ y7cX s) :
-    y7cImg s (H₁ ⊔ H₂) = y7cImg s H₁ ⊔ y7cImg s H₂ := by
-  unfold y7cImg
-  rw [Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
-
-private theorem y7cTC_sq' (c : Ctx7 G L) (hb : B7Std c) : y7cTC c hb ^ 2 = 1 := by
-  have ht2 : c.s.t ^ 2 = 1 := y7c_t_sq c.s
-  rw [show y7cTC c hb = y7cPi c.s ⟨c.s.t, y7c_t_mem_X c hb⟩ from rfl, ← map_pow]
-  have h : (⟨c.s.t, y7c_t_mem_X c hb⟩ : ↥(y7cX c.s)) ^ 2 = 1 := by
-    apply Subtype.ext
-    simpa using ht2
-  rw [h, map_one]
-
 private theorem y7c_img_P_le_zpowers (c : Ctx7 G L) (hb : B7Std c) :
     y7cImg c.s (f4P c.s) ≤ Subgroup.zpowers (y7cTC c hb) := by
   have hFX : c.s.fr.F ≤ y7cX c.s :=
@@ -79,7 +59,7 @@ private theorem y7c_img_P_le_zpowers (c : Ctx7 G L) (hb : B7Std c) :
   calc y7cImg c.s (f4P c.s)
       = y7cImg c.s (c.s.fr.F ⊔ Subgroup.zpowers c.s.t) := rfl
     _ = y7cImg c.s c.s.fr.F ⊔ y7cImg c.s (Subgroup.zpowers c.s.t) :=
-        y7cImg_sup' c.s hFX htX
+        y7cImg_sup c.s hFX htX
     _ ≤ Subgroup.zpowers (y7cTC c hb) := by rw [hF, bot_sup_eq]; exact hz
 
 private theorem y7c_img_P_card_le (c : Ctx7 G L) (hb : B7Std c) :
@@ -103,10 +83,10 @@ theorem y7c_B_Q_two (c : Ctx7 G L) (hb : B7Std c) : IsPGroup 2 ↥(y7cQC c) := b
   rw [← hxpi, ← map_pow, hx2', map_one]
 
 theorem y7c_B_Q_card (c : Ctx7 G L) (hb : B7Std c) : Nat.card ↥(y7cQC c) ≤ 4 := by
-  have hA : y7cImg c.s (f4P c.s) ≤ y7cQC c := y7cImg_mono' c.s (y54_P_le_X0 hb.hH)
+  have hA : y7cImg c.s (f4P c.s) ≤ y7cQC c := y7cImg_mono c.s (y54_P_le_X0 hb.hH)
   by_cases hle : f4X0 c.s ≤ f4P c.s
   · calc Nat.card ↥(y7cQC c) ≤ Nat.card ↥(y7cImg c.s (f4P c.s)) :=
-          Subgroup.card_le_of_le (y7cImg_mono' c.s hle)
+          Subgroup.card_le_of_le (y7cImg_mono c.s hle)
       _ ≤ 2 := y7c_img_P_card_le c hb
       _ ≤ 4 := by norm_num
   · obtain ⟨a, haX0, haP⟩ := Set.not_subset.mp hle

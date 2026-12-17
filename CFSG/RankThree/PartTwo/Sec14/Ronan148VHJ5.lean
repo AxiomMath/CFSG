@@ -11,6 +11,9 @@ import CFSG.RankThree.PartTwo.Sec15.Item152ExclSL2Orders
 import CFSG.RankThree.PartTwo.Sec15.Item1514StepsHJ
 import CFSG.RankThree.PartTwo.Sec15.Item1523Res3ProofRead
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -76,7 +79,7 @@ theorem alpha148_mem_of_a5_point {Jq Zq : Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     exact (Commute.zpow_left (hAab _ e.2.1 _ hy.1) k).eq
   rw [← hCD, hC] at hx
-  obtain ⟨n, hn, y, hy, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hnorm hx
+  obtain ⟨n, hn, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hnorm hx
   obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
   have hJZ' : ∀ u ∈ Jq, ∀ v ∈ Zq, u * v = v * u := fun u hu v hv =>
     Subgroup.mem_centralizer_iff.mp (hZJ hv) u hu
@@ -277,7 +280,7 @@ theorem step148HJHJCent4_of_cent5
   have hdJα : dα ∈ img148 A Y J :=
     mem_img148_iff.mpr ⟨d, Subgroup.mem_sup_right hdA, hYdJ hdYd, rfl⟩
   have h27 : 27 ∣ Nat.card ↥(img148 A Y J ⊓ Subgroup.centralizer {dα}) := by
-    rw [← hYdeq, HJRes2.card_of_isTripleCover_six hYd6]
+    rw [← hYdeq, Res7DescFix.card_eq_of_isTripleCover_a6 hYd6]
     norm_num
   obtain ⟨c₁, hc₁Ω, hc₁eq⟩ :=
     exists_point_of_a5_centPre148 h134 h48 hS hY ih hB hc hJY hAJ hJc h3J hZ5
@@ -366,8 +369,8 @@ theorem step148HJHJCent4_of_cent5
     have hbd : alpha148 A Y b hbA ∈ Subgroup.zpowers dα :=
       hYdZ _ hbYd fun h hh => (Subgroup.mem_centralizer_singleton_iff.mp (hbC hh)).symm
     have hbd' : b ∈ Subgroup.zpowers d := by
-      rcases inner_a5_mem_zpowers hdα3 hbd with h1 | h1 | h1
-      · exact absurd (alpha148_injective hA3 hbA A.one_mem (h1.trans alpha148_one'.symm)) hb1
+      rcases eq_one_or_self_or_inv hdα3 hbd with h1 | h1 | h1
+      · exact absurd (alpha148_injective hA3 hbA A.one_mem (h1.trans Ronan148A.alpha148_one_eq.symm)) hb1
       · rw [alpha148_injective hA3 hbA hdA h1]
         exact Subgroup.mem_zpowers d
       · rw [alpha148_injective hA3 hbA (A.inv_mem hdA) (h1.trans (alpha148_inv hdA).symm)]

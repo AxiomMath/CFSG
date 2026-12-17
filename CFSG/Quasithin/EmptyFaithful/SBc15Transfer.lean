@@ -105,7 +105,7 @@ theorem parabolicWeak_of_subtype {G₁ T X K : Subgroup G} (hX : X ≤ G₁) (hT
       rw [← hsub] at hw'
       have hwG : (w : G) ∈ pCoreOf 2 (X ⊔ T ⊓ K) := by
         have := Subgroup.mem_map_of_mem G₁.subtype hw'
-        rwa [CFSG.Quasithin.Vol2.Ch10.SecB.C10KH.pCoreOf_subgroupOf_map' hJ] at this
+        rwa [H13.L14331.map_pCoreOf_subgroupOf' hJ] at this
       have := hw _ hwG
       exact ⟨this.1, this.2⟩
 

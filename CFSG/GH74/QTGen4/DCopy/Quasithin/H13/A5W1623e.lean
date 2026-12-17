@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A5W1623e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1620Tc
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1623d
+import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -24,7 +26,7 @@ theorem eq_oPrime_of_sl4_F4 (h1222 : Stmt12_2_2_F4)
     (hYz : S.InYz K) (hT : S.Tv ≤ Subgroup.normalizer (K : Set G))
     (e4 : ↥(S.plus K) ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2))) :
     K = oPrimeResidualOf 3 (Subgroup.centralizer ({S.v12} : Set G)) := by
-  have hl := SBc5.isPSL_two_of_statedSL (n := 4) (by norm_num) e4
+  have hl := R3c2.isPSL_two_of_statedSL (n := 4) (by norm_num) e4
   have hX := hKF.l42 _ hl
   have hcard : Nat.card ↥(S.plus K) = 20160 := by
     rw [Nat.card_congr e4.toEquiv, ← Nat.card_congr
@@ -71,7 +73,7 @@ theorem eq_oPrime_of_sl4_F4 (h1222 : Stmt12_2_2_F4)
         rcases Nat.lt_or_ge q 2 with hlt | hge
         · interval_cases q <;> simp at h1
         · exact hge
-      have h2 := card_statedSU_three_of hK'
+      have h2 := SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK'
       rw [← Nat.card_congr eK.toEquiv, hcK'] at h2
       exact (sl3_su3_card_big hq2).1 h2.symm
     ·

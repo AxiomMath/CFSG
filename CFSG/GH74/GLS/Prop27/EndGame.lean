@@ -4,6 +4,10 @@ public import CFSG.GH74.Uniqueness.Bender.Lemma32
 public import CFSG.Walter.J1Props.Hyp
 public import CFSG.Walter.Models
 public import CFSG.Assembly.OddCoreSpan
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,33 +38,6 @@ theorem involutionOddCore_eq_bot_iff {G : Type*} [Group G] (a : G) :
   rw [Assembly.Dichotomy.oddCore_eq_pPrimeCore]
   exact Subgroup.map_eq_bot_iff_of_injective _ (centralizer ({a} : Set G)).subtype_injective
 
-theorem pPrimeCore_centralizer_eq_bot_of_mulEquiv {G X : Type*} [Group G] [Group X] (e : G ≃* X)
-    {a : G} (h : pPrimeCore 2 ↥(centralizer ({e a} : Set X)) = ⊥) :
-    pPrimeCore 2 ↥(centralizer ({a} : Set G)) = ⊥ := by
-  rw [← involutionOddCore_eq_bot_iff] at h ⊢
-  rw [← Assembly.Dichotomy.involutionOddCore_map e a] at h
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h
-
-theorem center_eq_bot_of_simple_of_not_comm {K : Type*} [Group K] [IsSimpleGroup K]
-    (hnc : ¬ ∀ x y : K, x * y = y * x) : Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    refine hnc fun x y => ?_
-    have hy : y ∈ Subgroup.center K := h ▸ Subgroup.mem_top y
-    exact Subgroup.mem_center_iff.mp hy x
-
-theorem eq_one_of_isPGroup_two_of_odd_orderOf {K : Type*} [Group K] {Q : Subgroup K}
-    (hQ : IsPGroup 2 Q) {x : K} (hx : x ∈ Q) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hQ) ⟨x, hx⟩
-  have hk' : orderOf x = 2 ^ k := by
-    rw [← hk, ← Subgroup.orderOf_coe]
-  rw [hk'] at hodd
-  rcases Nat.eq_zero_or_pos k with rfl | hpos
-  · rw [pow_zero] at hk'
-    exact orderOf_eq_one_iff.mp hk'
-  · exact absurd (Nat.even_pow.mpr ⟨even_two, hpos.ne'⟩) (Nat.not_even_iff_odd.mpr hodd)
-
 section J1
 
 open CFSG.Walter CFSG.Walter.J1 CFSG.Walter.J1Props CFSG.Open
@@ -71,7 +48,7 @@ theorem pPrimeCore_centralizer_t_eq_bot {G : Type} [Group G] [Finite G] (jh : Ja
   intro N hNC hNn hodd
   have hF : ∀ x ∈ N, x ∈ jh.F := fun x hx =>
     jh.mem_F_of_odd (hNC hx) (Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard N hx))
-  have hsimple : IsSimpleGroup jh.F := A5Sub.isSimpleGroup jh.iso
+  have hsimple : IsSimpleGroup jh.F := a5_simple jh.iso
   have hn : (N.subgroupOf jh.F).Normal :=
     ⟨fun x hx g => hNn g (jh.le_centralizer g.2) x hx⟩
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf jh.F) with h0 | h0
@@ -98,7 +75,7 @@ theorem pPrimeCore_centralizer_eq_bot_of_J1
   let ε : G ≃* walterJ1 := e.trans walterJ1EquivNative.symm
   have hεu : orderOf (ε u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
   obtain ⟨g, hg⟩ := jankoHyp₀.exists_conj_eq_t hεu
-  refine pPrimeCore_centralizer_eq_bot_of_mulEquiv (ε.trans (MulAut.conj g)) ?_
+  refine ComponentClassification.GSThmB.QPUJ.Even.pPrimeCore_centralizer_eq_bot_of_mulEquiv (ε.trans (MulAut.conj g)) ?_
   have hεt : (ε.trans (MulAut.conj g)) u = jankoHyp₀.t := by
     simpa [MulAut.conj_apply] using hg
   rw [hεt]
@@ -136,7 +113,7 @@ theorem pPrimeCore_centralizer_eq_bot_of_benderCore
       have : x * (q * x⁻¹ * q⁻¹) = (x * q * x⁻¹) * q⁻¹ := by group
       rw [this]
       exact Q.mul_mem (hQnorm x (hNC hx) q hq) (Q.inv_mem hq)
-    have h3 := eq_one_of_isPGroup_two_of_odd_orderOf hQ2 h2 (hNodd _ h1)
+    have h3 := eq_one_of_odd_of_mem hQ2 h2 (hNodd _ h1)
     calc x * q = x * (q * x⁻¹ * q⁻¹) * q * x := by group
       _ = q * x := by rw [h3, one_mul]
   have hFQ : fixCartan (Q : Subgroup K) t ≤ normalizer ((Q : Subgroup K) : Set K) :=
@@ -168,7 +145,7 @@ theorem pPrimeCore_centralizer_eq_bot_of_benderCore
     exact (fixCartan (Q : Subgroup K) t).inv_mem ((fixCartan (Q : Subgroup K) t).pow_mem hf _)
   rw [hQF, Subgroup.mem_bot] at hqm
   have hq1 : q = 1 :=
-    eq_one_of_isPGroup_two_of_odd_orderOf hQ2 hq
+    eq_one_of_odd_of_mem hQ2 hq
       (Odd.of_dvd_nat (hNodd _ hn) (orderOf_dvd_of_pow_eq_one hqm))
   subst hq1
   rw [one_mul] at hn ⊢
@@ -207,7 +184,7 @@ theorem pPrimeCore_centralizer_eq_bot_of_benderType
     rw [orderOf_one] at hu
     omega
   obtain ⟨g, hg, hg1⟩ := hc.exists_conj_rootCenter hu2 hu1
-  refine pPrimeCore_centralizer_eq_bot_of_mulEquiv (MulAut.conj g⁻¹) ?_
+  refine ComponentClassification.GSThmB.QPUJ.Even.pPrimeCore_centralizer_eq_bot_of_mulEquiv (MulAut.conj g⁻¹) ?_
   have hgu : (MulAut.conj g⁻¹ : MulAut K) u = g⁻¹ * u * g := by
     simp
   rw [hgu]

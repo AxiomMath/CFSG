@@ -98,7 +98,7 @@ theorem spinCtx_odd_three (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
       Fintype.card_unit]
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaOdd) (n := 3) (e := e) trivial hadm
     (by omega)
-  have hnc := CFSG.ClassicalInvolution.Asc77.fund_noncentral_modelUniv (p := p) (e := e)
+  have hnc := Asc77.S28.fund_noncentral_center (p := p) (f := e)
     (t := .POmegaOdd) (n := 3) trivial hadm (by simp)
   have hc := fundCorr_odd hp2 hq hadm
   have : Group.IsPerfect (spinGroup (quadOdd 3 (GaloisField p e))) :=

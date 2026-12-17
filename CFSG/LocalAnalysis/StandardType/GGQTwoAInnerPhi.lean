@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBCZ1
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInnerDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoQuandleSym
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +36,7 @@ open CFSG CFSG.Assembly Module QTwoLin
 theorem ggPermHom_apply (m : ℕ) (σ : Equiv.Perm (Fin m)) (v : GGBCV m) (i : Fin m) :
     ggPermHom m σ v i = v (σ.symm i) := rfl
 
-private lemma ggQ2xP_perm_single (m : ℕ) (σ : Equiv.Perm (Fin m)) (i : Fin m) :
+public lemma ggQ2xP_perm_single (m : ℕ) (σ : Equiv.Perm (Fin m)) (i : Fin m) :
     ggPermHom m σ (Pi.single i (1 : ZMod 3)) = Pi.single (σ i) 1 := by
   funext j
   rw [ggPermHom_apply]
@@ -79,55 +81,31 @@ theorem ggPermHom_swap {m : ℕ} (i j : Fin m) (hij : i ≠ j)
     · rw [Equiv.swap_apply_of_ne_of_ne hki hkj,
         ggQ2x_sub_single_apply_of_ne i j k hki hkj, mul_zero, add_zero]
 
-private lemma ggQ2xP_dot_smul {m : ℕ} (a : ZMod 3) (v w : GGBCV m) :
-    (a • v) ⬝ᵥ w = a * (v ⬝ᵥ w) := by
-  simp only [dotProduct, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
-
-private lemma ggQ2xP_dot_smul_right {m : ℕ} (a : ZMod 3) (v w : GGBCV m) :
-    v ⬝ᵥ (a • w) = a * (v ⬝ᵥ w) := by
-  simp only [dotProduct, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
-
-private lemma ggQ2xP_norm_smul {m : ℕ} (a : ZMod 3) (ha : a ≠ 0) (c : GGBCV m) :
+public lemma ggQ2xP_norm_smul {m : ℕ} (a : ZMod 3) (ha : a ≠ 0) (c : GGBCV m) :
     (a • c) ⬝ᵥ (a • c) = c ⬝ᵥ c := by
-  rw [ggQ2xP_dot_smul, ggQ2xP_dot_smul_right]
+  rw [ggQ2x_dot_smul, ggQ2x_dot_smul_right]
   rw [show a * (a * (c ⬝ᵥ c)) = c ⬝ᵥ c from by
-    rw [← mul_assoc, ggQ2x_mul_self_eq_one a ha, one_mul]]
+    rw [← mul_assoc, zmod3_sq_eq_one a ha, one_mul]]
 
-private lemma ggQ2xP_scalar_smul {m : ℕ} (a x y : ZMod 3) (ha : a ≠ 0) (c : GGBCV m) :
+public lemma ggQ2xP_scalar_smul {m : ℕ} (a x y : ZMod 3) (ha : a ≠ 0) (c : GGBCV m) :
     ((a * x) * y) • (a • c) = (x * y) • c := by
   rw [smul_smul]
   congr 1
   calc (a * x) * y * a = (a * a) * (x * y) := by ring
-    _ = 1 * (x * y) := by rw [ggQ2x_mul_self_eq_one a ha]
+    _ = 1 * (x * y) := by rw [zmod3_sq_eq_one a ha]
     _ = x * y := by rw [one_mul]
 
-private lemma ggQ2xP_refl_smul {m : ℕ} (a : ZMod 3) (ha : a ≠ 0) (c : GGBCV m)
-    (hc : c ⬝ᵥ c ≠ 0) (hac : (a • c) ⬝ᵥ (a • c) ≠ 0) :
-    ggBCRefl (a • c) hac = ggBCRefl c hc := by
-  apply LinearEquiv.ext
-  intro v
-  rw [ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply, ggQ2xP_dot_smul,
-    ggQ2xP_norm_smul a ha c, ggQ2xP_scalar_smul a (c ⬝ᵥ v) (c ⬝ᵥ c) ha c]
-
-private lemma ggQ2xP_sum_single {m : ℕ} (k : Fin m) (a : ZMod 3) :
+public lemma ggQ2xP_sum_single {m : ℕ} (k : Fin m) (a : ZMod 3) :
     ∑ i, (a • (Pi.single k 1 : GGBCV m)) i = a := by
   simp only [Pi.smul_apply, smul_eq_mul]
   rw [← Finset.mul_sum, Fintype.sum_pi_single', mul_one]
 
-private lemma ggQ2xP_sum_pair {m : ℕ} (k l : Fin m) (a b : ZMod 3) :
+public lemma ggQ2xP_sum_pair {m : ℕ} (k l : Fin m) (a b : ZMod 3) :
     ∑ i, (a • (Pi.single k 1 : GGBCV m) + b • (Pi.single l 1 : GGBCV m)) i = a + b := by
   simp only [Pi.add_apply]
   rw [Finset.sum_add_distrib, ggQ2xP_sum_single, ggQ2xP_sum_single]
 
-private lemma ggQ2xP_weight_two {m : ℕ} {v : GGBCV m} (hv : ggBCWt v = 2) :
+public lemma ggQ2xP_weight_two {m : ℕ} {v : GGBCV m} (hv : ggBCWt v = 2) :
     ∃ (i j : Fin m) (a b : ZMod 3), i ≠ j ∧ a ≠ 0 ∧ b ≠ 0 ∧
       v = a • (Pi.single i 1 : GGBCV m) + b • (Pi.single j 1 : GGBCV m) := by
   unfold ggBCWt at hv
@@ -159,7 +137,7 @@ private lemma ggQ2xP_weight_two {m : ℕ} {v : GGBCV m} (hv : ggBCWt v = 2) :
         Pi.single_eq_of_ne (M := fun _ => ZMod 3) hkj, smul_zero, smul_zero, add_zero]
       exact hvk
 
-private lemma ggQ2xP_aroots_classify {m : ℕ} {v : GGBCV m} (hv : v ∈ ggARoots m) :
+public lemma ggQ2xP_aroots_classify {m : ℕ} {v : GGBCV m} (hv : v ∈ ggARoots m) :
     ∃ (i j : Fin m), i ≠ j ∧ ∃ a : ZMod 3, a ≠ 0 ∧
       v = a • (Pi.single i 1 - Pi.single j 1 : GGBCV m) := by
   obtain ⟨hw, hsum⟩ := hv
@@ -174,7 +152,7 @@ private lemma ggQ2xP_aroots_classify {m : ℕ} {v : GGBCV m} (hv : v ∈ ggARoot
   congr 1
   exact neg_smul a (Pi.single j 1 : GGBCV m)
 
-private lemma ggQ2xP_sum_pi_single {m : ℕ} (i : Fin m) :
+public lemma ggQ2xP_sum_pi_single {m : ℕ} (i : Fin m) :
     (∑ x, (Pi.single i (1 : ZMod 3) : GGBCV m) x) = 1 := by
   rw [Finset.sum_eq_single i]
   · simp
@@ -192,13 +170,6 @@ private lemma ggQ2xP_sub_single_mem_aroots {m : ℕ} (i j : Fin m) (hij : i ≠ 
     Finset.sum_sub_distrib _ _]
   rw [ggQ2xP_sum_pi_single, ggQ2xP_sum_pi_single, sub_self]
 
-private lemma ggQ2xP_hc_sub {m : ℕ} (i j : Fin m) (hij : i ≠ j) :
-    ((Pi.single i (1 : ZMod 3) : GGBCV m) -
-      (Pi.single j (1 : ZMod 3) : GGBCV m)) ⬝ᵥ
-      ((Pi.single i (1 : ZMod 3) : GGBCV m) -
-        (Pi.single j (1 : ZMod 3) : GGBCV m)) ≠ 0 := by
-  simpa only [ggQ2x_sub_single_norm i j hij] using (by decide : (2 : ZMod 3) ≠ 0)
-
 private lemma ggQ2xP_reflSet_eq_image (m : ℕ) :
     ggBCReflSet (ggARoots m) = ggPermHom m '' ggTransp m := by
   ext t
@@ -209,7 +180,7 @@ private lemma ggQ2xP_reflSet_eq_image (m : ℕ) :
     have hd := ggQ2xP_hc_sub i j hij
     simp only [hc_eq] at hcc ⊢
     exact (ggPermHom_swap i j hij hd).trans
-      (ggQ2xP_refl_smul a ha _ hd hcc).symm
+      (ggQ2xQD_refl_smul a ha _ hd hcc).symm
   · rintro ⟨σ, hσ, rfl⟩
     obtain ⟨i, j, hij, rfl⟩ := hσ
     refine ⟨Pi.single i (1 : ZMod 3) - Pi.single j 1,
@@ -226,7 +197,7 @@ private lemma ggQ2xP_range_eq_reflGp (m : ℕ) :
   rw [htransp, Subgroup.map_top] at h
   exact h
 
-private lemma ggQ2xP_transp_conj {m : ℕ} {s t : Equiv.Perm (Fin m)}
+public lemma ggQ2xP_transp_conj {m : ℕ} {s t : Equiv.Perm (Fin m)}
     (hs : s ∈ ggTransp m) (ht : t ∈ ggTransp m) : s * t * s⁻¹ ∈ ggTransp m := by
   obtain ⟨a, b, hab, rfl⟩ := hs
   obtain ⟨c, d, hcd, rfl⟩ := ht

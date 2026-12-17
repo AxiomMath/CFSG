@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.EmptyFaithful.SzF53MDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -39,10 +41,6 @@ theorem nat_irred_alt_aux (Y : Subgroup (Multiplicative (Fin 4 → ZMod 2)))
   have := hY σ (Equiv.Perm.mem_alternatingGroup.mpr hs) y hyY
   rw [hσ] at this
   simpa using this
-
-theorem nat_irred_alt (Y : Subgroup nat.W)
-    (hY : ∀ σ ∈ alternatingGroup (Fin 5), ∀ y ∈ Y, nat.act σ y ∈ Y) : Y = ⊥ ∨ Y = ⊤ :=
-  nat_irred_alt_aux Y fun σ hσ y hy => hY σ hσ y hy
 
 theorem mem_of_odd_two_step_pow {A J B : Subgroup G} {z : G} {m : ℕ} (hm : Odd m) (hzm : z ^ m = 1)
     (hJB : J ≤ B) (hBA : B ≤ Subgroup.normalizer (A : Set G))
@@ -108,22 +106,6 @@ theorem mem_of_odd_two_step_pow {A J B : Subgroup G} {z : G} {m : ℕ} (hm : Odd
   exact A.mul_mem (A.zpow_mem hcm u) (A.zpow_mem he v)
 
 
-theorem normalizer_commutator_of_le {H P Q : Subgroup G}
-    (hHP : H ≤ Subgroup.normalizer (P : Set G)) (hHQ : H ≤ Subgroup.normalizer (Q : Set G)) :
-    H ≤ Subgroup.normalizer ((⁅P, Q⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hHP hh),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hHQ hh)]
-
-theorem commutator_le_left_of_normalizes {Q L : Subgroup G}
-    (h : L ≤ Subgroup.normalizer (Q : Set G)) : ⁅Q, L⁆ ≤ Q := by
-  rw [Subgroup.commutator_le]
-  intro q hq l hl
-  have := (Subgroup.mem_normalizer_iff.mp (h hl) q⁻¹).mp (Q.inv_mem hq)
-  have e : ⁅q, l⁆ = q * (l * q⁻¹ * l⁻¹) := by simp [commutatorElement_def, mul_assoc]
-  rw [e]; exact Q.mul_mem hq this
-
 theorem commutator_oTwoRes_oTwoRes {X Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQX : Q ≤ X)
     (hXQ : X ≤ Subgroup.normalizer (Q : Set G)) :
     ⁅⁅Q, oTwoRes X⁆, oTwoRes X⁆ = ⁅Q, oTwoRes X⁆ := by
@@ -132,10 +114,10 @@ theorem commutator_oTwoRes_oTwoRes {X Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQX :
   have hXL : X ≤ Subgroup.normalizer (L : Set G) := le_normalizer_oTwoRes X
   set A : Subgroup G := ⁅Q, L⁆ with hA
   set B : Subgroup G := ⁅A, L⁆ with hB
-  have hXA : X ≤ Subgroup.normalizer (A : Set G) := normalizer_commutator_of_le hXQ hXL
-  have hXB : X ≤ Subgroup.normalizer (B : Set G) := normalizer_commutator_of_le hXA hXL
-  have hAQ : A ≤ Q := commutator_le_left_of_normalizes (hLX.trans hXQ)
-  have hBA : B ≤ A := commutator_le_left_of_normalizes (hLX.trans hXA)
+  have hXA : X ≤ Subgroup.normalizer (A : Set G) := le_normalizer_commutator_of hXQ hXL
+  have hXB : X ≤ Subgroup.normalizer (B : Set G) := le_normalizer_commutator_of hXA hXL
+  have hAQ : A ≤ Q := commutator_le_left_of_le_normalizer (hLX.trans hXQ)
+  have hBA : B ≤ A := commutator_le_left_of_le_normalizer (hLX.trans hXA)
   refine le_antisymm hBA ?_
   let S : Subgroup G :=
     { carrier := {l | l ∈ X ∧ ∀ q ∈ Q, l * q * l⁻¹ * q⁻¹ ∈ B}

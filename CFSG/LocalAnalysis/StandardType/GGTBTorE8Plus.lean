@@ -28,7 +28,7 @@ theorem ggTorusTorData_E8_plus {K : Type} [Field K] [Finite K] [CharP K 2]
   let μ := rootsOfUnity (Nat.card K + 1) (AlgebraicClosure K)
   let φ := E8ScalarTorus.coordHom F.D Fr hFr hΦ F.n_eq hw
   have hφ : Function.Injective φ := E8ScalarTorus.coordHom_injective F.D Fr hFr hΦ F.n_eq hw
-  obtain ⟨l⟩ := E8ScalarTorus.exists_rootValue_equiv (K := K)
+  obtain ⟨l⟩ := ScalarLangTorus.exists_rootValue_equiv (K := K)
   have hζm : ζ ^ (Nat.card K + 1) = 1 := by
     obtain ⟨k, hk⟩ := hq
     rw [hk, pow_mul, hζ, one_pow]
@@ -41,7 +41,7 @@ theorem ggTorusTorData_E8_plus {K : Type} [Field K] [Finite K] [CharP K 2]
     exact hp.ne_one hζo.symm
   have hC : Tag.E8.cartan = (CartanMatrix.E 8) := cartanE_eq 8
   have hM : coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .E8) = CoxeterMatrix.E₈ :=
-    FrameRoute.coxeterE8_eq.symm
+    pnx_hmat_E8.symm
   suffices h : GGTorusTorData (Nat.card K + 1) Tag.E8.rank Tag.E8.cartan
       (coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .E8))
       (adjointGroup .E8 K) (E.map (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K))) by

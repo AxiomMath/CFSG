@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.Q3n.Leaves
 public import CFSG.CharacterTheory.BlockBasics.Bridge
 public import CFSG.CharacterTheory.Semidihedral.Principal.DefectDegreeDivisibility
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -18,7 +19,7 @@ theorem lg33_1 : LG33_1 := by
   have : CharP (ComplexAlgebraicIntegers ⧸ m) p :=
     (CFSG.BlockBasics.residue_prime_existence p hp).2 m hm hpm
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)
-  obtain ⟨l, rfl⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basis hχ
+  obtain ⟨l, rfl⟩ := Walter.WardLocal.mem_range_basis basis hχ
   have hD' : coefficientBlockDefect basis m p l D :=
     (CFSG.BlockBasics.coefficientBlockDefect_iff basis m p l D).mpr hD
   obtain ⟨-, ⟨d, hd⟩, key⟩ :=

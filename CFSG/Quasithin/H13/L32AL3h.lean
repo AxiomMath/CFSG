@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AL3a
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -96,7 +97,7 @@ theorem inf_centralizer_le :
   have hTY₀ : TY ≤ Subgroup.normalizer (a114Y z z' : Set G) := hTN.trans (a114_two h).2.2
   intro y hyY
   obtain ⟨hy, hyz⟩ := Subgroup.mem_inf.mp hyY
-  obtain ⟨y₀, hy₀, τ, hτ, rfl⟩ := exists_mul_of_mem_sup hTY₀ hy
+  obtain ⟨y₀, hy₀, τ, hτ, rfl⟩ := exists_mul_of_sup hTY₀ hy
   rw [Subgroup.mem_centralizer_singleton_iff] at hyz
   have hτz : τ * z * τ⁻¹ = z := by
     have := Subgroup.mem_centralizer_singleton_iff.mp (hTz hτ)
@@ -184,24 +185,6 @@ theorem isSylowTwoOf_sup : IsSylowTwoOf TY (a114Y z z' ⊔ TY) := by
   rw [relIndex_eq_three h hTN hTz hOT hQT]
   decide
 
-omit h in
-theorem pCoreOf_le_of_isSylowTwoOf {S X : Subgroup G} (hS : IsSylowTwoOf S X) :
-    pCoreOf 2 X ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS' : IsPGroup 2 (S.subgroupOf X) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  let P : Sylow 2 X := hS'.toSylow hS.2.2
-  have : (CFSG.Open.pCore 2 X).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  have h1 : CFSG.Open.pCore 2 X ≤ (P : Subgroup X) :=
-    IsPGroup.le_sylow_of_normal (CFSG.LieType.BorelTits.pCore_isPGroup 2) P
-  have h2 := Subgroup.map_mono (f := X.subtype) h1
-  have h3 : (P : Subgroup X).map X.subtype = S := by
-    change (S.subgroupOf X).map X.subtype = S
-    rw [Subgroup.map_subgroupOf_eq_of_le hS.1]
-  change Subgroup.map X.subtype (CFSG.Open.pCore 2 X) ≤ S
-  rw [← h3]
-  exact h2
-
 include hTN hTz hT2 hOT hQT in
 theorem pCoreOf_sup_eq : pCoreOf 2 (a114Y z z' ⊔ TY) =
     (a114Y z z' ⊔ TY) ⊓ Subgroup.centralizer (VY : Set G) := by
@@ -214,7 +197,7 @@ theorem pCoreOf_sup_eq : pCoreOf 2 (a114Y z z' ⊔ TY) =
     have hpY : p ∈ a114Y z z' ⊔ TY := pCoreOf_le 2 _ hp
     have hpT : ∀ q ∈ pCoreOf 2 (a114Y z z' ⊔ TY), q * z * q⁻¹ = z := fun q hq => by
       have := Subgroup.mem_centralizer_singleton_iff.mp
-        (hTz (pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_sup h hTN hTz hT2 hOT hQT) hq))
+        (hTz (LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Tower.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_sup h hTN hTz hT2 hOT hQT) hq))
       rw [this, mul_inv_cancel_right]
     obtain ⟨a₁, a₂, ha₁, ha₂, h₁, h₂⟩ := h.exists_gens
     set y := a₁ * a₂ with hy

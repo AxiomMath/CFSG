@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1565L8
 public import CFSG.Quasithin.EmptyFaithful.S1565L4
 public import CFSG.Quasithin.Vol2.Ch11SecA11Cases1
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -111,11 +112,6 @@ section Sum
 
 variable {W : Type} [CommGroup W]
 
-private theorem fixV_inv_of_normalizer {Mp : Subgroup (MulAut W)} {τ : MulAut W}
-    (hτ : τ ∈ Subgroup.normalizer (Mp : Set (MulAut W))) {c : W} (hc : c ∈ fixV Mp) :
-    τ c ∈ fixV Mp :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hτ hc
-
 theorem mod_sum_good {Mp L₀ : Subgroup (MulAut W)} {τ : MulAut W}
     (hLMp : L₀ ≤ Mp) (hτMp : τ ∈ Subgroup.normalizer (Mp : Set (MulAut W)))
     (hτ2 : ∀ g ∈ L₀, τ⁻¹ * g * τ ∈ conjAutSub τ L₀)
@@ -147,9 +143,9 @@ theorem mod_sum_good {Mp L₀ : Subgroup (MulAut W)} {τ : MulAut W}
   · intro a ha
     exact (le_stabSub_commV_self L₀ hs a).mpr ha
   · intro c hc
-    exact fixV_inv_of_normalizer hτMp hc
+    exact RonanF918.apply_mem_fixV_of_mem_normalizer hτMp hc
   · intro c hc
-    exact fixV_inv_of_normalizer (Subgroup.inv_mem _ hτMp) hc
+    exact RonanF918.apply_mem_fixV_of_mem_normalizer (Subgroup.inv_mem _ hτMp) hc
 
 end Sum
 

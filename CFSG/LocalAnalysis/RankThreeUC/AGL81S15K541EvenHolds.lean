@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K541Even
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K541EvenExcl
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.Quasithin.Vol2.Ch11SecAKE14
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -26,7 +27,7 @@ theorem statedModel_of_isLThreeOfExp {n : ℕ} (hn : 2 ≤ n) {S : Type} [Group 
     simp only at hQ2 hQe
     subst hQ2
     subst hQe
-    exact CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    exact HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
 
 end K541EvenProof
 

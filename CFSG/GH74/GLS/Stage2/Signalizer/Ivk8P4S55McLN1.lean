@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55McLStar
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55PermStep
 public import CFSG.Sporadic.Recognition.LyonsAmalgamExtOutMcL
 public import CFSG.Sporadic.Recognition.McLCentralizerCert
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,7 +27,7 @@ theorem mcl_n1_false
     exact CFSG.Sporadic.McL.card_McL
   have hfact : (Nat.card Y).factorization 2 = 7 := by
     rw [hcard, show (898128000 : ℕ) = 2 ^ 7 * 7016625 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hZ : Subgroup.center Y = ⊥ := center_eq_bot_of_equiv_mcl e
@@ -35,7 +36,7 @@ theorem mcl_n1_false
     exact (Fact.out : p.Prime).odd_of_ne_two hp2
   obtain ⟨y, hy⟩ := N1Core.inner_of_odd_order hZ (card_mulAut_of_equiv_mcl e) hodd
   obtain ⟨hy1, hyp, X, hXp, hyX, hN⟩ :=
-    N1Core.n1_core hb hpg hy (N1Core.conj_injective hZ)
+    N1Core.n1_core hb hpg hy (conj_injective_of_center_bot hZ)
   have hR₀card : Nat.card ↥R₀ = 2 ^ (6 + 1) := by
     have h1 := IsSylowOf.card_eq hR₀
     rw [Subgroup.card_top, hfact] at h1

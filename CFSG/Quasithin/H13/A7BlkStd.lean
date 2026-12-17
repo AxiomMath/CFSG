@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A7BlkOff
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -8,22 +10,13 @@ namespace CFSG.Quasithin.H13.A7Blk
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique Equiv Equiv.Perm
 
-theorem permWeight_mul (σ τ : Perm (Fin 7)) (x : ↥(evenWeight 7)) :
-    permWeight 7 (σ * τ) x = permWeight 7 σ (permWeight 7 τ x) := by
-  apply Subtype.ext
-  funext i
-  show (x : Fin 7 → ZMod 2) ((σ * τ)⁻¹ i) = (x : Fin 7 → ZMod 2) (τ⁻¹ (σ⁻¹ i))
-  rw [mul_inv_rev, Perm.mul_apply]
-
-theorem permWeight_one (x : ↥(evenWeight 7)) : permWeight 7 1 x = x := rfl
-
 theorem pwHom_bijective (σ : Perm (Fin 7)) : Function.Bijective (pwHom σ) := by
   refine ⟨fun x y h => ?_, fun y => ⟨permWeight 7 σ⁻¹ y, ?_⟩⟩
   · have h' := congrArg (permWeight 7 σ⁻¹) h
     change permWeight 7 σ⁻¹ (permWeight 7 σ x) = permWeight 7 σ⁻¹ (permWeight 7 σ y) at h'
-    rwa [← permWeight_mul, ← permWeight_mul, inv_mul_cancel, permWeight_one, permWeight_one] at h'
+    rwa [← a7_permWeight_mul, ← a7_permWeight_mul, inv_mul_cancel, a7_permWeight_one, a7_permWeight_one] at h'
   · change permWeight 7 σ (permWeight 7 σ⁻¹ y) = y
-    rw [← permWeight_mul, mul_inv_cancel, permWeight_one]
+    rw [← a7_permWeight_mul, mul_inv_cancel, a7_permWeight_one]
 
 variable {G : Type} [Group G] {K : Subgroup G}
 
@@ -56,7 +49,7 @@ variable {G : Type} [Group G] {K : Subgroup G}
     show permWeight 7 π (Multiplicative.toAdd (D.β v)) =
       permWeight 7 ((π : Perm (Fin 7)) * (D.α ℓ : Perm (Fin 7)) * (π : Perm (Fin 7))⁻¹)
         (permWeight 7 π (Multiplicative.toAdd (D.β u)))
-    rw [h, ← permWeight_mul, ← permWeight_mul, inv_mul_cancel_right]
+    rw [h, ← a7_permWeight_mul, ← a7_permWeight_mul, inv_mul_cancel_right]
 
 theorem AltData.conj_α (D : AltData K) (π : alternatingGroup (Fin 7)) (k : ↥K) :
     ((D.conj π).α k : Perm (Fin 7)) =
@@ -84,7 +77,7 @@ theorem exists_stdPos (D₀ : AltData K) {T : Subgroup G}
     IsPGroup.of_card (n := 3) (by rw [card_alternatingGroup_pstd]; norm_num)
   have hP₁i : ¬ 2 ∣ P₁.index := by
     have h := Subgroup.index_mul_card P₁
-    rw [card_alternatingGroup_pstd, card_alternatingGroup_seven] at h
+    rw [card_alternatingGroup_pstd, card_alt7] at h
     have h315 : P₁.index = 315 := by omega
     rw [h315]
     decide
@@ -110,7 +103,7 @@ theorem exists_stdPos (D₀ : AltData K) {T : Subgroup G}
       have h2 : (MulAut.conj π) (D₀.α k) = 1 := hk
       exact (MulEquiv.map_eq_one_iff _).mp h2
     have h3 : (k : G) ∈ blockQ K := mem_blockQ_of_ker D₀ h1
-    exact (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl h3).1
+    exact (pCoreOf_le_of_isSylowTwoOf hsyl h3).1
 
 end CFSG.Quasithin.H13.A7Blk
 

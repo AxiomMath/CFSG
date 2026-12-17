@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.LemmaGCent
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,16 +11,11 @@ open Subgroup Equiv Equiv.Perm CFSG.OddStandard.AltStdSec.SwapPattern
 
 variable {G : Type} [Group G] {z : G} {ι : Perm (Fin 10) →* G} {g : G}
 
-private theorem centData_ne_one (hC : CentData z ι) : z ≠ 1 := by
+public theorem centData_ne_one (hC : CentData z ι) : z ≠ 1 := by
   intro h
   have h1 : orderOf z = 1 := by rw [h, orderOf_one]
   rw [hC.order] at h1
   exact absurd h1 (by norm_num)
-
-private theorem pow_mul_self_eq_one {H : Type} [Group H] {x : H} (h : x * x = 1) (n : ℕ) :
-    x ^ n * x ^ n = 1 := by
-  have h2 : x ^ 2 = 1 := by rw [pow_two, h]
-  rw [← pow_add, show n + n = 2 * n from by ring, pow_mul, h2, one_pow]
 
 private theorem mul_self_eq_one_of_comm {H : Type} [Group H] {a b : H}
     (hab : a * b = b * a) (ha : a * a = 1) (hb : b * b = 1) : (a * b) * (a * b) = 1 := by
@@ -29,7 +25,7 @@ private theorem mul_self_eq_one_of_comm {H : Type} [Group H] {a b : H}
     _ = 1 := by rw [ha, hb, one_mul]
 
 private theorem card_cycleType_eq_of_support_card {n : ℕ} {σ : Perm (Fin n)} (hσ : σ * σ = 1)
-    {k : ℕ} (hs : σ.support.card = 2 * k) : Multiset.card σ.cycleType = k := by
+    {k : ℕ} (hs : σ.supportFinset.card = 2 * k) : Multiset.card σ.cycleType = k := by
   have h := card_support_eq_two_mul_card_cycleType hσ
   omega
 
@@ -84,8 +80,8 @@ private theorem sq_eq_one_of_mem_Egrp (hC : CentData z ι) {e : G} (he : e ∈ E
     _ = (z ^ (i:ℕ)) ^ 2 * ((ι τ₀) ^ (j:ℕ)) ^ 2 :=
         ((show Commute z (ι τ₀) from hC.comm τ₀).pow_pow (i:ℕ) (j:ℕ)).mul_pow 2
     _ = 1 := by
-          rw [pow_two, pow_two, pow_mul_self_eq_one hC.mul_self (i:ℕ),
-              pow_mul_self_eq_one hx1 (j:ℕ), one_mul]
+          rw [pow_two, pow_two, pow_mul_pow_self_of_mul_self hC.mul_self (i:ℕ),
+              pow_mul_pow_self_of_mul_self hx1 (j:ℕ), one_mul]
 
 private theorem pairOrder_z_swap_one (hC : CentData z ι) :
     pairOrder z (ι (swap 0 1)) = N10 1 := by
@@ -107,17 +103,6 @@ private theorem pairOrder_z_z_swap_mul_tau (hC : CentData z ι) :
 
 private theorem N10_one_ne_two : N10 1 ≠ N10 2 := by
   norm_num [N10, Nat.factorial]
-
-private theorem eq_z_or_eq_x1_of_mem_Egrp_of_isConj (hC : CentData z ι)
-    (hP2 : ¬ IsConj z (z * ι τ₀)) {w : G} (hw : w ∈ Egrp z ι) (hc : IsConj z w) :
-    w = z ∨ w = ι τ₀ := by
-  obtain ⟨i, j, rfl⟩ := (mem_Egrp_iff hC).1 hw
-  fin_cases i <;> fin_cases j <;>
-    simp only [pow_zero, pow_one, one_mul, mul_one] at hc
-  · exact absurd (isConj_one_left.mp hc) (centData_ne_one hC)
-  · exact Or.inr (by simp)
-  · exact Or.inl (by simp)
-  · exact absurd hc hP2
 
 theorem GElt.of_swap_of_comm_A (hC : CentData z ι) (hz : g * z * g⁻¹ = ι τ₀)
     (hx : g * ι τ₀ * g⁻¹ = z)
@@ -315,7 +300,7 @@ theorem GElt.mem_normalizer_Egrp (hC : CentData z ι) (hg : GElt z ι g) :
 theorem GElt.mul_mem_Egrp (hC : CentData z ι) (hg : GElt z ι g) {e : G} (he : e ∈ Egrp z ι) :
     GElt z ι (g * e) := by
   have heCE : e ∈ CEgrp z ι := Egrp_le_CEgrp hC he
-  have heA : e ∈ centralizer (Agrp ι : Set G) := Egrp_le_centralizer_Agrp hC he
+  have heA : e ∈ centralizer (Agrp ι : Set G) := lGC_Egrp_le_centralizer_Agrp hC he
   have hez : e * z = z * e := mem_centralizer_singleton_iff.1 (mem_inf.1 heCE).1
   have hex : e * (ι τ₀) = (ι τ₀) * e := mem_centralizer_singleton_iff.1 (mem_inf.1 heCE).2
   refine GElt.of_swap_of_comm_A hC ?_ ?_ ?_

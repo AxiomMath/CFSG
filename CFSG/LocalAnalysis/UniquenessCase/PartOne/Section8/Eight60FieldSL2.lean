@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.Open.StatedAPI
 import CFSG.LocalAnalysis.SectionRank.OddCover.CubicCyclic
 import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.CharP.LocalRing
 
 public section
 
@@ -157,34 +158,6 @@ private theorem statedSLTwoMulAut_pow_apply {K : Type} [Field K] (φ : RingAut K
         ext x
         simp [pow_succ]
       rw [← Matrix.GeneralLinearGroup.map_comp_apply, ← Matrix.GeneralLinearGroup.map_comp, hpow]
-
-private theorem fieldAut_pow_three_pow_eq_one {K : Type} [Field K] [Finite K] {p f : ℕ}
-    (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) (φ : RingAut K)
-    (hφpow : ∀ x : K, φ x = x ^ (p ^ (f / 3 ^ (f.factorization 3)))) :
-    φ ^ (3 ^ (f.factorization 3)) = 1 := by
-  let q₀ := p ^ (f / 3 ^ (f.factorization 3))
-  have hpow : ∀ m : ℕ, ∀ x : K, (φ ^ m) x = x ^ (q₀ ^ m) := by
-    intro m
-    induction m with
-    | zero => intro x; simp
-    | succ m ih =>
-        intro x
-        rw [pow_succ']
-        change φ ((φ ^ m) x) = x ^ (q₀ ^ (m + 1))
-        rw [ih, hφpow, ← pow_mul, pow_succ]
-  have hq0pow : q₀ ^ (3 ^ (f.factorization 3)) = p ^ f := by
-    dsimp only [q₀]
-    rw [← pow_mul, Nat.div_mul_cancel]
-    exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three (by omega)).mpr le_rfl
-  have hpowcard : ∀ x : K, x ^ Nat.card K = x := by
-    intro x
-    let hF : Fintype K := Fintype.ofFinite K
-    rw [Nat.card_eq_fintype_card]
-    exact FiniteField.pow_card x
-  apply RingEquiv.ext
-  intro x
-  rw [hpow, hq0pow, ← hK]
-  exact hpowcard x
 
 private theorem statedSLTwoMulAut_pow_three_pow_eq_one {K : Type} [Field K] [Finite K] {p f : ℕ}
     (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) (φ : RingAut K)

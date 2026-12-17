@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationTwelveCent
+import CFSG.Mathlib.Algebra.Group.End.PermSixPowNine
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,8 +12,6 @@ namespace CFSG.Quasithin.A10
 
 open CFSG.Open CFSG.Quasithin CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.CT
 open CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix
-
-theorem perm6_pow9 : ∀ σ : Equiv.Perm (Fin 6), σ ^ 9 = 1 → σ ^ 3 = 1 := by decide +kernel
 
 theorem exists_elemAbelian_nine {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
     ∃ P : Subgroup X, Nat.card P = 9 ∧ (∀ a b : P, a * b = b * a) ∧ ∀ a : P, a ^ 3 = 1 := by
@@ -37,7 +37,7 @@ theorem exists_elemAbelian_nine {X : Type*} [Group X] (e : X ≃* alternatingGro
       rw [this, map_one]
     have h3' : (e (a : X)) ^ 3 = 1 := by
       apply Subtype.ext
-      have := perm6_pow9 (e (a : X) : Equiv.Perm (Fin 6)) (by
+      have := perm_six_pow_nine (e (a : X) : Equiv.Perm (Fin 6)) (by
         have := congrArg Subtype.val h9'
         simpa using this)
       simpa using this

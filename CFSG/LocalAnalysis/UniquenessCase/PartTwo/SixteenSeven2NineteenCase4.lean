@@ -22,7 +22,7 @@ theorem s16c167_nineteen_case4 (D : Data G) {V L : Subgroup G} {hV : IsElemAbeli
   obtain ⟨hn, hle, hi, hs, -, h4cl, -⟩ := hC
   obtain ⟨-, hperm_u, hpairs⟩ := h4cl h4
   have hM : D.M ≤ normalizer (V : Set G) := hS.hyp16.hyp125.normalizer_eq.ge
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hdParam : dParam 3 = 2 := by
     unfold dParam
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

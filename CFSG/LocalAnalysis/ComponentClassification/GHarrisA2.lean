@@ -60,13 +60,13 @@ theorem le_ker_sylowConj_of_normal [Fact p.Prime] {P : Subgroup Y} [P.Normal]
   have hT' : IsPGroup p T' := T.isPGroup.map _
   have hPT : IsPGroup p ↥(P ⊔ T') := hP.to_sup_of_normal_left hT'
   have hle : (T : Subgroup ↥N) ≤ (P ⊔ T').subgroupOf N := fun s hs =>
-    mem_subgroupOf.mpr (mem_sup_right ⟨s, hs, rfl⟩)
+    mem_subgroupOf.mpr (Subgroup.mem_sup_right ⟨s, hs, rfl⟩)
   have heq : (P ⊔ T').subgroupOf N = T :=
     T.maximal_isPGroup.eq_of_ge (hPT.comap_of_injective N.subtype N.subtype_injective) hle
   rw [← heq, mem_subgroupOf]
   change x * (t : Y) * x⁻¹ ∈ P ⊔ T'
-  exact mul_mem (mul_mem (mem_sup_left hx) (mem_sup_right ⟨t, ht, rfl⟩))
-    (inv_mem (mem_sup_left hx))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨t, ht, rfl⟩))
+    (inv_mem (Subgroup.mem_sup_left hx))
 
 end SylowAction
 
@@ -80,7 +80,7 @@ theorem exists_mem_normalizer_not_mem_A5 (P : Sylow 2 (alternatingGroup (Fin 5))
     decide
   have hP4 : Nat.card (P : Subgroup (alternatingGroup (Fin 5))) = 2 ^ 2 := by
     rw [P.card_eq_multiplicity, hcard, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
   have hcomm : IsMulCommutative (P : Subgroup (alternatingGroup (Fin 5))) :=
     IsPGroup.isMulCommutative_of_card_eq_prime_sq hP4

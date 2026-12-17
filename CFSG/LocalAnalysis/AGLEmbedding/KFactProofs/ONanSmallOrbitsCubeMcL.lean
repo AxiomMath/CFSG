@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallMcL
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallOrbitsCubeCore
-public import Certificates.Certificate9617
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.Item434.McLFiveFacts
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallOrbitsCubeMcLData
 
 public section
 
@@ -16,7 +18,7 @@ theorem mclFive_norm_data :
     ∃ x y h : Equiv.Perm (Fin 275), Rep 275 (mcl275FiveArr 0) x ∧ Rep 275 (mcl275FiveArr 1) y ∧
       h ∈ mcl275P ∧ ⁅x, y⁆ ≠ 1 ∧ h * x * h⁻¹ = x ^ 1 * y ^ 2 * ⁅x, y⁆ ^ 0 ∧
       h * y * h⁻¹ = x ^ 1 * y ^ 4 * ⁅x, y⁆ ^ 0 := by
-  have hc := Certificates.certificate9617
+  have hc := CertificateChecks.KernelItem434.five_ok
   simp only [mclFiveNormCheck, Bool.and_eq_true, Bool.not_eq_true'] at hc
   obtain ⟨⟨⟨⟨⟨⟨hvx, hvy⟩, hvh⟩, hsift⟩, hnc⟩, hcx⟩, hcy⟩ := hc
   have hX := rep_of_validA hvx

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslHb
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 

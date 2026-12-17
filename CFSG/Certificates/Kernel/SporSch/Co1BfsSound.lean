@@ -6,6 +6,12 @@ public import CFSG.Sporadic.Co1Block.CentCheck
 public import CFSG.Certificates.Kernel.Co1BMulSound
 import all Certificates.Data.CFSGNative.Co1.TwoB
 import all Certificates.Data.CFSGNative.Co1.Involutions
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.Control
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Data.Kernel.SporSch.Co1Bfs
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -23,7 +29,7 @@ open CFSG.KS.Raw CFSG.Sporadic.Co1.TwoBNative CFSG.Sporadic.Co1Block.Native
 theorem bfsMemK_sound {P S : Nat → Nat} {N K : Nat} (h : bfsMemK P S N K = true) :
     bfsPosK P S N K < N ∧ P (bfsPosK P S N K) = K := by
   unfold bfsMemK at h
-  rw [MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
+  rw [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at h
   exact ⟨h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem contains_bfsTree {N : Nat} {P PAR LAB : Nat → Nat} {x : Array Nat} {w : Nat} (hw : w < N)
@@ -83,21 +89,13 @@ private def co1BfsIStep (stp : α → Nat → α) (mem : σ → α → Bool) (in
     (s.1.push (stp s.1[h]! l), s.2.1.push h, s.2.2.1.push l, ins s.2.2.2 (stp s.1[h]! l) s.1.size)
   else s
 
-private theorem co1Bfs_forIn_yield {β : Type} (g : β → Nat → β) (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ a b, f a b = ForInStep.yield (g b a)) :
-    ∀ (l : List Nat) (init : β), forIn (m := Id) l init f = l.foldl g init
-  | [], _ => rfl
-  | a :: l, init => by
-    rw [List.forIn_cons, hf]
-    exact co1Bfs_forIn_yield g f hf l (g init a)
-
 private theorem co1Bfs_inner_eq (stp : α → Nat → α) (mem : σ → α → Bool) (ins : σ → α → Nat → σ)
     (h ng : Nat) (s : Array α × Array Nat × Array Nat × σ) :
     Id.run (forIn [:ng] s (co1BfsInner stp mem ins h)) =
       (List.range' 0 ng).foldl (co1BfsIStep stp mem ins h) s := by
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Id.run,
     Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one]
-  apply co1Bfs_forIn_yield
+  apply forIn_yield
   intro l t
   unfold co1BfsInner co1BfsIStep
   split <;> rfl
@@ -135,28 +133,14 @@ variable {F : Nat → Nat → Nat} {P PAR LAB W : Nat → Nat} {ng : Nat}
 
 private theorem co1Bfs_bfsRowK_zero (h l c : Nat) : bfsRowK F P PAR LAB W ng h 0 l c = c := rfl
 
-private theorem co1Bfs_bfsRowK_succ (h k l c : Nat) :
-    bfsRowK F P PAR LAB W ng h (k + 1) l c =
-      if W (h * ng + l) < c then
-        (if P (W (h * ng + l)) = F (P h) l then bfsRowK F P PAR LAB W ng h k (l + 1) c else 0)
-      else if W (h * ng + l) = c ∧ P c = F (P h) l ∧ PAR c = h ∧ LAB c = l then
-        bfsRowK F P PAR LAB W ng h k (l + 1) (c + 1)
-      else 0 := by
-  show strictN (W (Nat.add (Nat.mul h ng) l)) (fun w => strictN (F (P h) l) fun y =>
-      nIf(Nat.blt w c, nIf(Nat.beq (P w) y, bfsRowK F P PAR LAB W ng h k (Nat.succ l) c, nat_lit 0),
-        nIf(bAnd(Nat.beq w c, bAnd(Nat.beq (P c) y, bAnd(Nat.beq (PAR c) h, Nat.beq (LAB c) l))),
-          bfsRowK F P PAR LAB W ng h k (Nat.succ l) (Nat.succ c), nat_lit 0))) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq, MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
-  rfl
-
-private theorem co1Bfs_bfsRowK_mono (h : Nat) :
+public theorem co1Bfs_bfsRowK_mono (h : Nat) :
     ∀ k l c, bfsRowK F P PAR LAB W ng h k l c ≠ 0 → c ≤ bfsRowK F P PAR LAB W ng h k l c := by
   intro k
   induction k with
   | zero => intro l c _; exact Nat.le_refl c
   | succ k ih =>
     intro l c hne
-    rw [co1Bfs_bfsRowK_succ] at hne ⊢
+    rw [bfsRowK_succ_eq] at hne ⊢
     split at hne
     · rw [ite_eq_left ‹_›]
       split at hne
@@ -167,20 +151,9 @@ private theorem co1Bfs_bfsRowK_mono (h : Nat) :
       · rw [ite_eq_left ‹_›]; exact Nat.le_of_succ_le (ih _ _ hne)
       · exact absurd rfl hne
 
-private theorem co1Bfs_bfsRunK_zero (cap h c : Nat) : bfsRunK F P PAR LAB W ng cap 0 h c = 0 := rfl
+public theorem co1Bfs_bfsRunK_zero (cap h c : Nat) : bfsRunK F P PAR LAB W ng cap 0 h c = 0 := rfl
 
-private theorem co1Bfs_bfsRunK_succ (cap fuel h c : Nat) :
-    bfsRunK F P PAR LAB W ng cap (fuel + 1) h c =
-      if h < c ∧ c < cap then
-        (if bfsRowK F P PAR LAB W ng h ng 0 c = 0 then 0
-         else bfsRunK F P PAR LAB W ng cap fuel (h + 1) (bfsRowK F P PAR LAB W ng h ng 0 c))
-      else c := by
-  show nIf(bAnd(Nat.blt h c, Nat.blt c cap),
-      strictN (bfsRowK F P PAR LAB W ng h ng (nat_lit 0) c) fun c' =>
-        nIf(Nat.beq c' (nat_lit 0), nat_lit 0, bfsRunK F P PAR LAB W ng cap fuel (Nat.succ h) c'), c) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq, MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq, Bool.and_eq_true]
-
-private theorem co1Bfs_bfsRunK_mono (cap : Nat) :
+public theorem co1Bfs_bfsRunK_mono (cap : Nat) :
     ∀ fuel h c, bfsRunK F P PAR LAB W ng cap fuel h c ≠ 0 →
       c ≤ bfsRunK F P PAR LAB W ng cap fuel h c := by
   intro fuel
@@ -208,7 +181,7 @@ private theorem co1Bfs_row_clos (h : Nat) :
     intro l c hne j hlj hj
     have hmono := co1Bfs_bfsRowK_mono (F := F) (P := P) (PAR := PAR) (LAB := LAB) (W := W)
       (ng := ng) h (k + 1) l c hne
-    rw [co1Bfs_bfsRowK_succ] at hne hmono ⊢
+    rw [bfsRowK_succ_eq] at hne hmono ⊢
     by_cases hw : W (h * ng + l) < c
     · rw [ite_eq_left hw] at hne hmono ⊢
       by_cases hp : P (W (h * ng + l)) = F (P h) l
@@ -276,15 +249,6 @@ private structure Co1BfsMatch (enc : Nat → α) (P PAR LAB : Nat → Nat) (Seen
 private def Co1BfsTree (F : Nat → Nat → Nat) (P PAR LAB : Nat → Nat) (ng c : Nat) : Prop :=
   ∀ i, 0 < i → i < c → PAR i < i ∧ LAB i < ng ∧ P i = F (P (PAR i)) (LAB i)
 
-private theorem co1Bfs_push_lt {β : Type} [Inhabited β] (a : Array β) (x : β) {j : Nat} (h : j < a.size) :
-    (a.push x)[j]! = a[j]! := by
-  rw [getElem!_pos (a.push x) j (by rw [Array.size_push]; omega), getElem!_pos a j h,
-    Array.getElem_push_lt h]
-
-private theorem co1Bfs_push_size {β : Type} [Inhabited β] (a : Array β) (x : β) :
-    (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by rw [Array.size_push]; omega), Array.getElem_push_eq]
-
 variable {stp : α → Nat → α} {mem : σ → α → Bool} {ins : σ → α → Nat → σ} {enc : Nat → α}
   {SeenOK : σ → Nat → Prop} {F : Nat → Nat → Nat} {P PAR LAB W : Nat → Nat} {ng N : Nat}
 
@@ -297,14 +261,14 @@ private theorem co1Bfs_push_match {c : Nat} {s : Array α × Array Nat × Array 
   refine ⟨by simp [hsz], fun i hi => ?_, by simp [hpsz], fun i hi => ?_, by simp [hlsz],
     fun i hi => ?_, by rw [hsz]; exact hσ⟩
   · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · rw [co1Bfs_push_lt _ _ (by omega)]; exact hpts i hi
-    · rw [← hsz, co1Bfs_push_size, hsz]
+    · rw [get!_push_lt _ _ (by omega)]; exact hpts i hi
+    · rw [← hsz, get!_push_eq, hsz]
   · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · rw [co1Bfs_push_lt _ _ (by omega)]; exact hpar i hi
-    · rw [← hpsz, co1Bfs_push_size, hpsz, hh]
+    · rw [get!_push_lt _ _ (by omega)]; exact hpar i hi
+    · rw [← hpsz, get!_push_eq, hpsz, hh]
   · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · rw [co1Bfs_push_lt _ _ (by omega)]; exact hlab i hi
-    · rw [← hlsz, co1Bfs_push_size, hlsz, hl]
+    · rw [get!_push_lt _ _ (by omega)]; exact hlab i hi
+    · rw [← hlsz, get!_push_eq, hlsz, hl]
 
 private theorem co1Bfs_row (hstp : ∀ x l, l < ng → stp (enc x) l = enc (F x l))
     (hmem : ∀ t c w, SeenOK t c → c ≤ N → w < N → mem t (enc (P w)) = decide (w < c))
@@ -327,7 +291,7 @@ private theorem co1Bfs_row (hstp : ∀ x l, l < ng → stp (enc x) l = enc (F x 
     rw [List.range'_succ, List.foldl_cons]
     have hy : stp s.1[h]! l = enc (F (P h) l) := by
       rw [hs.pts h hhc, hstp _ _ (by omega)]
-    rw [co1Bfs_bfsRowK_succ] at hne hle hmono ⊢
+    rw [bfsRowK_succ_eq] at hne hle hmono ⊢
     unfold co1BfsIStep
     rw [hy]
     by_cases hw : W (h * ng + l) < c
@@ -394,13 +358,6 @@ private theorem co1Bfs_run (hstp : ∀ x l, l < ng → stp (enc x) l = enc (F x 
       subst hr
       exact ⟨hs, ht⟩
 
-private theorem co1Bfs_eq_ofFn {β : Type} [Inhabited β] (a : Array β) (f : Nat → β) (N : Nat)
-    (hs : a.size = N) (h : ∀ i < N, a[i]! = f i) : a = Array.ofFn (n := N) fun i => f i.val := by
-  apply Array.ext
-  · rw [hs, Array.size_ofFn]
-  · intro i h1 h2
-    rw [Array.getElem_ofFn, ← h i (by omega), getElem!_pos a i h1]
-
 private theorem co1Bfs_replay (hstp : ∀ x l, l < ng → stp (enc x) l = enc (F x l))
     (hmem : ∀ t c w, SeenOK t c → c ≤ N → w < N → mem t (enc (P w)) = decide (w < c))
     (hins : ∀ t c, SeenOK t c → c < N → SeenOK (ins t (enc (P c)) c) (c + 1)) {cap : Nat}
@@ -421,12 +378,12 @@ private theorem co1Bfs_replay (hstp : ∀ x l, l < ng → stp (enc x) l = enc (F
     · exact hlab0.symm
   obtain ⟨hm, ht⟩ := co1Bfs_run (stp := stp) (mem := mem) (ins := ins) (W := W) hstp hmem hins hN
     (N + 1) 0 1 _ hs (fun i h0 hi => absurd hi (by omega)) hr
-  exact ⟨co1Bfs_eq_ofFn _ _ N hm.size hm.pts, co1Bfs_eq_ofFn _ _ N hm.psize hm.par,
-    co1Bfs_eq_ofFn _ _ N hm.lsize hm.lab, ht⟩
+  exact ⟨ctr_eq_ofFn _ _ N hm.size hm.pts, ctr_eq_ofFn _ _ N hm.psize hm.par,
+    ctr_eq_ofFn _ _ N hm.lsize hm.lab, ht⟩
 
 end Replay
 
-private theorem co1Bfs_foldr_rowV (X : Nat) : ∀ m j : Nat,
+public theorem co1Bfs_foldr_rowV (X : Nat) : ∀ m j : Nat,
     ((List.range' j m).map (MatL.rowV X)).foldr (fun r acc => r + 16777216 * acc) 0 =
       X / 2 ^ (24 * j) % 2 ^ (24 * m)
   | 0, j => by simp only [List.range'_zero, List.map_nil, List.foldr_nil, Nat.mul_zero,
@@ -441,7 +398,7 @@ private theorem co1Bfs_foldr_rowV (X : Nat) : ∀ m j : Nat,
     rw [e1, e2, ← Nat.div_div_eq_div_mul, Nat.mod_mul]
     rfl
 
-private theorem co1Bfs_unpack_toList (X : Nat) :
+public theorem co1Bfs_unpack_toList (X : Nat) :
     (unpack 24 24 X).toList = (List.range' 0 24).map (MatL.rowV X) := by
   apply List.ext_getElem
   · simp [MatL.unpack_size]
@@ -450,37 +407,26 @@ private theorem co1Bfs_unpack_toList (X : Nat) :
     simp
 
 set_option exponentiation.threshold 576 in
-private theorem co1Bfs_rowsKey_unpack {X : Nat} (hX : X < 2 ^ 576) : rowsKey (unpack 24 24 X) = X := by
+public theorem co1Bfs_rowsKey_unpack {X : Nat} (hX : X < 2 ^ 576) : rowsKey (unpack 24 24 X) = X := by
   unfold rowsKey
   rw [co1Bfs_unpack_toList, co1Bfs_foldr_rowV]
   simp only [Nat.mul_zero, Nat.pow_zero, Nat.div_one]
   exact Nat.mod_eq_of_lt hX
 
-private theorem co1Bfs_unpack_inj {X Y : Nat} (hX : X < 2 ^ 576) (hY : Y < 2 ^ 576)
+public theorem co1Bfs_unpack_inj {X Y : Nat} (hX : X < 2 ^ 576) (hY : Y < 2 ^ 576)
     (h : unpack 24 24 X = unpack 24 24 Y) : X = Y := by
   rw [← co1Bfs_rowsKey_unpack hX, ← co1Bfs_rowsKey_unpack hY, h]
 
-private theorem co1Bfs_validRows_unpack (X : Nat) : validRows (unpack 24 24 X) = true := by
+public theorem co1Bfs_validRows_unpack (X : Nat) : validRows (unpack 24 24 X) = true := by
   simp only [validRows, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, decide_eq_true_eq]
   refine ⟨MatL.unpack_size X, fun i hi => ?_⟩
   rw [MatL.unpack_getElem]
   exact (MatL.rowV_lt X i).trans_eq (by norm_num)
 
-private theorem co1Bfs_gensArr_get {ng : Nat} {GM : Nat → Nat} {l : Nat} (hl : l < ng) :
+public theorem co1Bfs_gensArr_get {ng : Nat} {GM : Nat → Nat} {l : Nat} (hl : l < ng) :
     (gensArr ng GM)[l]! = unpack 24 24 (GM l) := by
   rw [getElem!_pos (gensArr ng GM) l (by simp [gensArr, hl])]
   simp [gensArr]
-
-private theorem co1Bfs_allIn_eq_true {lo hi : Nat} {p : Nat → Bool} :
-    CFSG.Sporadic.Th.Native.allIn lo hi p = true ↔ ∀ i, lo ≤ i → i < hi → p i = true := by
-  unfold CFSG.Sporadic.Th.Native.allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hlo hhi
-    have := h ⟨i - lo, by omega⟩ (List.mem_finRange _)
-    simpa [Nat.add_sub_cancel' hlo] using this
-  · rintro h ⟨k, hk⟩ _
-    exact h (lo + k) (by omega) (by omega)
 
 private theorem co1Bfs_strictInc {L : List Nat} (hs : L.Pairwise (fun a b => keyLe a b = true))
     (hn : L.Nodup) : strictInc L = true := by
@@ -519,33 +465,23 @@ private theorem co1Bfs_distinctKeys {N : Nat} {P : Nat → Nat} (hP : ∀ i < N,
       omega
   · exact (List.mergeSort_perm _ _).nodup_iff.2 hnd
 
-private theorem co1Bfs_bfsK_sound {F : Nat → Nat → Nat} {P PAR LAB W S : Nat → Nat} {ng cap N R : Nat}
+public theorem co1Bfs_bfsK_sound {F : Nat → Nat → Nat} {P PAR LAB W S : Nat → Nat} {ng cap N R : Nat}
     (h : bfsK F P PAR LAB W S ng cap N R = true) :
     0 < N ∧ P 0 = R ∧ PAR 0 = 0 ∧ LAB 0 = 0 ∧ bfsDistK P S N = true ∧
       bfsRunK F P PAR LAB W ng cap (N + 1) 0 1 = N := by
   unfold bfsK at h
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
-private theorem co1Bfs_strict {P S : Nat → Nat} {N : Nat}
-    (h : ∀ k, k + 1 < N → P (S k) < P (S (k + 1))) : ∀ a b, a < b → b < N → P (S a) < P (S b) := by
-  intro a b hab hb
-  induction b with
-  | zero => omega
-  | succ b ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hab with hab | rfl
-    · exact Nat.lt_trans (ih hab (by omega)) (h b hb)
-    · exact h a hb
-
 set_option exponentiation.threshold 576 in
-private theorem co1Bfs_bfsDistK_sound {P S : Nat → Nat} {N : Nat} (h : bfsDistK P S N = true) :
+public theorem co1Bfs_bfsDistK_sound {P S : Nat → Nat} {N : Nat} (h : bfsDistK P S N = true) :
     (∀ i < N, P i < 2 ^ 576) ∧ ∀ a < N, ∀ b < N, P a = P b → a = b := by
   unfold bfsDistK at h
   rw [MatL.allN_iff] at h
   have h' : ∀ k < N, S k < N ∧ P k < 2 ^ 576 ∧ (k + 1 = N ∨ P (S k) < P (S (k + 1))) := by
     intro k hk
     have := h k hk
-    simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at this
+    simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at this
     refine ⟨this.1, ?_, ?_⟩
     · have e : Nat.shiftLeft 1 576 = 2 ^ 576 := Nat.one_shiftLeft 576
       rw [← e]; exact this.2.1
@@ -559,7 +495,7 @@ private theorem co1Bfs_bfsDistK_sound {P S : Nat → Nat} {N : Nat} (h : bfsDist
           · exact absurd (Nat.eq_of_beq_eq_true e) hk1
         rw [hb] at h3
         simpa using h3
-  have hst := co1Bfs_strict (P := P) (S := S) (N := N) fun k hk =>
+  have hst := ctr_strict (P := P) (S := S) (N := N) fun k hk =>
     ((h' k (by omega)).2.2.resolve_left (by omega))
   refine ⟨fun i hi => (h' i hi).2.1, ?_⟩
   let f : Fin N → Fin N := fun k => ⟨S k.val, (h' k.val k.2).1⟩
@@ -619,7 +555,7 @@ private theorem co1Bfs_gtClosK_sound {GM P W : Nat → Nat} {ng N : Nat} (h : gt
   intro i hi l hl
   unfold gtClosK at h
   have h1 := MatL.allN_iff.1 (MatL.allN_iff.1 h i hi) l hl
-  simp only [MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h1
+  simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h1
   exact h1
 
 private def co1BfsSeenSet (P : Nat → Nat) (t : Std.HashSet (Array Nat)) (c : Nat) : Prop :=
@@ -651,7 +587,7 @@ private theorem co1Bfs_seenSet_ins {P : Nat → Nat} (t : Std.HashSet (Array Nat
     · exact Or.inr ⟨i, hi, e⟩
     · exact Or.inl e
 
-private theorem co1Bfs_gensArr_size (ng : Nat) (GM : Nat → Nat) : (gensArr ng GM).size = ng := by
+public theorem co1Bfs_gensArr_size (ng : Nat) (GM : Nat → Nat) : (gensArr ng GM).size = ng := by
   simp [gensArr]
 
 private theorem co1Bfs_gtBFS_core {GM : Nat → Nat} {ng cap N : Nat} {P PAR LAB W S : Nat → Nat}
@@ -686,7 +622,7 @@ private theorem co1Bfs_gtBFS_core {GM : Nat → Nat} {ng cap N : Nat} {P PAR LAB
   have hsz : (bfsTree N P PAR LAB).pts.size = N := by simp [bfsTree]
   simp only [gtOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, hsz]
   refine ⟨⟨⟨⟨⟨hN, (by simp [bfsTree])⟩, (by simp [bfsTree])⟩, ?_⟩, ?_⟩, ?_⟩
-  · rw [co1Bfs_allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro i _ hi
     unfold gtPointOK
     rw [co1Bfs_bfsTree_pts hi, co1Bfs_validRows_unpack, Bool.true_and]
@@ -701,9 +637,9 @@ private theorem co1Bfs_gtBFS_core {GM : Nat → Nat} {ng cap N : Nat} {P PAR LAB
       simp [h1, h2]
   · exact co1Bfs_distinctKeys hP hinj
   · unfold gtClosed
-    rw [co1Bfs_allIn_eq_true]
+    rw [PK.mth_allIn_iff]
     intro i _ hi
-    rw [co1Bfs_allIn_eq_true]
+    rw [PK.mth_allIn_iff]
     intro l _ hl
     rw [hsz] at hi
     rw [co1Bfs_gensArr_size] at hl
@@ -716,7 +652,7 @@ theorem gtBFS_of_K {GM : Nat → Nat} {ng cap N : Nat} {P PAR LAB W S : Nat → 
     gtBFS (gensArr ng GM) cap = bfsTree N P PAR LAB ∧
       gtOK (gensArr ng GM) (bfsTree N P PAR LAB) = true := by
   unfold gtPinK at h
-  rw [MatL.bAnd_eq, Bool.and_eq_true] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true] at h
   exact co1Bfs_gtBFS_core h.1 (co1Bfs_gtClosK_sound h.2)
 
 theorem gtBFS_of_bfsK {GM : Nat → Nat} {ng cap N : Nat} {P PAR LAB W S : Nat → Nat}
@@ -761,7 +697,7 @@ theorem conjAtLeast_of_K {GM GIM : Nat → Nat} {ng cap N R : Nat} {P PAR LAB W 
     (h : ctPinK GM GIM R ng cap N P PAR LAB W S = true) :
     conjAtLeast (gensArr ng GM) (gensArr ng GIM) (unpack 24 24 R) cap = true := by
   unfold ctPinK at h
-  rw [MatL.bAnd_eq, Bool.and_eq_true, Nat.ble_eq] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true, Nat.ble_eq] at h
   obtain ⟨hcap, hb⟩ := h
   obtain ⟨hN, hP0, hpar0, hlab0, hd, hr⟩ := co1Bfs_bfsK_sound hb
   obtain ⟨hP, hinj⟩ := co1Bfs_bfsDistK_sound hd
@@ -803,7 +739,7 @@ theorem conjAtLeast_of_K {GM GIM : Nat → Nat} {ng cap N R : Nat} {P PAR LAB W 
   simp only [ctOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, hsz]
   refine ⟨⟨⟨⟨hN, ?_⟩, ?_⟩, co1Bfs_distinctKeys hP hinj⟩, hcap⟩
   · rw [co1Bfs_bfsTree_pts hN, hroot]
-  · rw [co1Bfs_allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro i _ hi
     unfold ctPointOK
     dsimp only
@@ -822,3 +758,12 @@ end Replays
 end CFSG.KS.SporSch.M24
 
 end
+
+namespace CertificateChecks.KernelCo1B.Cent27207
+open CFSG.KC.Co1B
+open CFSG.KC.Co1F2
+open CFSG.KC.F2W
+open CFSG.Sporadic.Co1Schreier.Native
+set_option maxRecDepth 400000
+
+end CertificateChecks.KernelCo1B.Cent27207

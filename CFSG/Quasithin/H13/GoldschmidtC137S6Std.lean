@@ -12,22 +12,6 @@ open CFSG.Quasithin.B42Alt6 CFSG.Quasithin.S143
 
 variable {G : Type} [Group G]
 
-theorem exists_conj_of_sylow_top_gc {Y : Type} [Group Y] [Finite Y] {S₁ S₂ : Subgroup Y}
-    (h₁ : IsSylowTwoOf S₁ ⊤) (h₂ : IsSylowTwoOf S₂ ⊤) :
-    ∃ g : Y, S₁.map (MulAut.conj g).toMonoidHom = S₂ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ∀ S : Subgroup Y, IsSylowTwoOf S ⊤ → ¬ 2 ∣ S.index := by
-    intro S hS
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  let P₁ : Sylow 2 Y := h₁.2.1.toSylow (hidx S₁ h₁)
-  let P₂ : Sylow 2 Y := h₂.2.1.toSylow (hidx S₂ h₂)
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y P₁ P₂
-  refine ⟨g, ?_⟩
-  have h := congrArg (fun T : Sylow 2 Y => (T : Subgroup Y)) hg
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
-  exact h
-
 theorem isSylowTwoOf_T6 : IsSylowTwoOf T6 ⊤ := by
   have h16 := card_T6
   refine ⟨le_top, IsPGroup.of_card (n := 4) (by rw [h16]; norm_num), ?_⟩
@@ -40,22 +24,6 @@ theorem isSylowTwoOf_T6 : IsSylowTwoOf T6 ⊤ := by
   show ¬ 2 ∣ T6.relIndex ⊤
   rw [Subgroup.relIndex_top_right, h3]
   norm_num
-
-theorem autI_le_normalizer_autI_gc {V A B : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hAB : A ≤ normalizer (B : Set G)) :
-    autI hV A ≤ normalizer (autI hV B : Set (MulAut (IntMod V hV))) := by
-  have key : ∀ a : normalizer (V : Set G), (a : G) ∈ A → ∀ ψ ∈ autI hV B,
-      convI hV a * ψ * (convI hV a)⁻¹ ∈ autI hV B := by
-    intro a ha ψ hψ
-    obtain ⟨b, hb, rfl⟩ := (mem_autI hV).1 hψ
-    refine (mem_autI hV).2 ⟨a * b * a⁻¹, ?_, by simp only [map_mul, map_inv]⟩
-    have h := (Subgroup.mem_normalizer_iff.1 (hAB ha) (b : G)).1 hb
-    simpa using h
-  intro φ hφ
-  obtain ⟨a, ha, rfl⟩ := (mem_autI hV).1 hφ
-  refine B6.mem_normalizer_of_forall_mem (fun ψ hψ => key a ha ψ hψ) fun ψ hψ => ?_
-  have h := key a⁻¹ (by simpa using ha) ψ hψ
-  simpa using h
 
 namespace S6Ctx
 
@@ -75,7 +43,7 @@ theorem autI_X_eq {k : Mod} (N : KModel k (autI h.hVe L)) :
   · rintro _ ⟨σ, -, rfl⟩
     by_cases hσ : σ ∈ alternatingGroup (Fin 6)
     · exact hLX (hρA σ hσ)
-    · obtain ⟨y, hyT, hyL⟩ := IsConcreteLE.not_le_iff_exists.1 hnin
+    · obtain ⟨y, hyT, hyL⟩ := not_le_iff_exists_mem_notMem.1 hnin
       obtain ⟨τ, hτ⟩ := hrange y (autI_mono h.hVe h.hT.1 hyT)
       have hτA : τ ∉ alternatingGroup (Fin 6) := fun hτA => hyL (hτ ▸ hρA τ hτA)
       have hσA : σ * τ⁻¹ ∈ alternatingGroup (Fin 6) := by
@@ -136,7 +104,7 @@ theorem nonempty_frame : Nonempty (S6Frame h) := by
     show ¬ 2 ∣ K.relIndex ⊤
     rw [← h1]
     exact h2
-  obtain ⟨c, hc⟩ := exists_conj_of_sylow_top_gc isSylowTwoOf_T6 hKsyl
+  obtain ⟨c, hc⟩ := L32A.C.SkPf.exists_map_conj_eq isSylowTwoOf_T6 hKsyl
   let ρ' : Gp 6 →* MulAut (IntMod V h.hVe) := N.ρ.comp (MulAut.conj c).toMonoidHom
   refine ⟨⟨k, hk, N.Θ.trans (Mod.act 6 k c⁻¹ : MulAut (Mod.V 6 k)), ρ', ?_, ?_, ?_, ?_, ?_⟩⟩
   · exact N.ρ_inj.comp (MulAut.conj c).injective

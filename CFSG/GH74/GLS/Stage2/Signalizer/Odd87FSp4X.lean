@@ -58,7 +58,7 @@ theorem exists_lift {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2) {p
   set X₀ : Subgroup (StatedSp 2 F) := (Q : Subgroup Y).map Y.subtype with hX₀
   have hQcard : Nat.card (Q : Subgroup Y) = p ^ a := by
     rw [Sylow.card_eq_multiplicity, hcard, ha, Nat.factorization_mul (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)
-      (by norm_num), Finsupp.add_apply, (Fact.out : p.Prime).factorization_pow, Finsupp.single_eq_same,
+      (by norm_num), add_apply, (Fact.out : p.Prime).factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (fun h => hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out) Nat.prime_two).mp h))]
     rfl
   have hQp : IsPGroup p (Q : Subgroup Y) := Q.isPGroup
@@ -200,7 +200,7 @@ theorem three_centralizes {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠
       rw [← hF]
       have : Fintype F := Fintype.ofFinite F
       rw [Nat.card_eq_fintype_card]
-      exact FiniteField.cast_card_eq_zero F
+      exact Nat.cast_card_eq_zero F
     have hd : ringChar F ∣ 3 := (CharP.cast_eq_zero_iff F (ringChar F) 3).mp h3
     exact (Nat.prime_dvd_prime_iff_eq (CharP.prime_ringChar F) Nat.prime_three).mp hd
   have hp3 : p ≠ 3 := fun h => hpl (by rw [hℓ, h])

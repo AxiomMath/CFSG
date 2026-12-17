@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Walter.ReeOrder.JT.PSL2
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -78,16 +82,16 @@ theorem linear_socle_field_case {A : Type} [Group A] [Finite A] {W : Subgroup A}
   set β := fieldAut n K σ with hβ
   set N := (subfieldConj n σ).range with hNdef
   have hCa : centralizer {ρ a} = (centralizer {β}).map (MulAut.conj χ).toMonoidHom := by
-    rw [hρa', map_conj_centralizer_singleton']
+    rw [hρa', map_conj_cen]
   have hCAimg : (centralizer {a}).map ρ = ρ.range ⊓ centralizer {ρ a} :=
-    SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+    map_centralizer_single ρ hinj a
   have hW : W.map ρ = inner (projectiveSL n K) := map_eq_range_conj φ hρW
   have hWle : inner (projectiveSL n K) ≤ ρ.range := hW ▸ map_le_range ρ W
   have hCWimg : (W ⊓ centralizer {a}).map ρ = inner (projectiveSL n K) ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ)
       (inner (projectiveSL n K) ⊓ centralizer {ρ a}) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rwa [hCWimg] at this
   have hY : (inner (projectiveSL n K) ⊓ centralizer {ρ a}).map (MulAut.conj χ⁻¹).toMonoidHom =
       inner (projectiveSL n K) ⊓ centralizer {β} := by
@@ -125,7 +129,7 @@ theorem linear_socle_field_case {A : Type} [Group A] [Finite A] {W : Subgroup A}
   have hLsimple : IsSimpleGroup L := eL.isSimpleGroup
   have hLnab : ∃ x y : L, x * y ≠ y * x := exists_ne_commute_of_isQuasisimple hLCW.2.2
   have eZ : L ⧸ center L ≃* L :=
-    (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_isSimpleGroup hLnab)).trans
+    (QuotientGroup.quotientMulEquivOfEq (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLnab)).trans
       QuotientGroup.quotientBot
   have hσσ : σ ^ 2 = 1 := RingEquiv.ext fun x => by
     have := Fintype.ofFinite K

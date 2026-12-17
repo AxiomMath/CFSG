@@ -14,10 +14,6 @@ open CFSG.LieType.RootSystem
 variable {I : Type} [Fintype I] [DecidableEq I]
 
 omit [DecidableEq I] in
-private theorem ht_sub (v v' : I → ℤ) : ht (v - v') = ht v - ht v' := by
-  simp [ht, Finset.sum_sub_distrib]
-
-omit [DecidableEq I] in
 private theorem ht_add (v v' : I → ℤ) : ht (v + v') = ht v + ht v' := by
   simp [ht, Finset.sum_add_distrib]
 
@@ -261,12 +257,12 @@ theorem form_nonpos_of_ht_eq (w w' : (coxeterMatrix hA).Group) (i k : I)
     have hs := weylAction_conj_simple hA w i ε
     rw [h, one_smul] at hs
     apply ht_weylAction_single_ne_zero hA (w * cs.simple i * w⁻¹ * w') k
-    rw [weylAction_mul_apply, ← hε, hs, ht_sub, hht, sub_self]
+    rw [weylAction_mul_apply, ← hε, hs, StandardType.LieKnownR2.Short.teCham_ht_sub, hht, sub_self]
   ·
     have hs := weylAction_conj_simple hA w' k δ
     rw [h, one_smul] at hs
     apply ht_weylAction_single_ne_zero hA (w' * cs.simple k * w'⁻¹ * w) i
-    rw [weylAction_mul_apply, ← hδ, hs, ht_sub, hht, sub_self]
+    rw [weylAction_mul_apply, ← hδ, hs, StandardType.LieKnownR2.Short.teCham_ht_sub, hht, sub_self]
 
 theorem pairing_le_three (w w' : (coxeterMatrix hA).Group) (k j : I)
     (hprop : ∀ t : ℚ, toRat (weylAction hA w (Pi.single k 1)) ≠
@@ -339,7 +335,7 @@ theorem sum_ne_two_smul {D : Set I} {δ δ' ε : I → ℤ} (hδ : δ ∈ roots 
     have h8 : coroot A k (weylAction hA w⁻¹ (weylAction hA w₁ (Pi.single a 1))) +
         coroot A k (weylAction hA w⁻¹ (weylAction hA w₂ (Pi.single b 1))) = 8 := by
       rw [← map_add, ← map_add, hsum]
-      simp only [map_nsmul, weylAction_inv_apply_apply, coroot_single, hA.apply_self]
+      simp only [map_nsmul, weylAction_inv_apply_apply, coroot_single, hA.isGeneralizedCartan.diag]
       norm_num
     omega
 
@@ -357,9 +353,9 @@ open CFSG.LieType.RootSystem in
   proportional _ hγ _ hδ h := OfCartan.proportional hA hγ hδ h
   refl i := (reflection A i).toAddMonoidHom
   refl_apply_of_ne i v _ hj := reflection_apply_of_ne A hj v
-  refl_single i := reflection_single_self (hA.apply_self i)
+  refl_single i := reflection_single_self (hA.isGeneralizedCartan.diag i)
   refl_refl i v := by
-    have := LinearMap.congr_fun (reflection_mul_self (hA.apply_self i)) v
+    have := LinearMap.congr_fun (reflection_mul_self (hA.isGeneralizedCartan.diag i)) v
     simpa using this
   refl_mem i _ hγ := by
     have := weylAction_mem_roots hA ((coxeterMatrix hA).toCoxeterSystem.simple i) hγ

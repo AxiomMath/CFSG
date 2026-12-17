@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
 import CFSG.RankThree.PartOne.LIT.RankMatrix
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -103,7 +106,7 @@ theorem pow_three_eq_one_of_not_modNine {X : Type} [Group X] {q : ℕ} (hX : IsS
   have := hK.finite
   have hπ : π = false → UnitaryFieldData p f K := fun h => by subst h; exact hK.unitary
   by_contra hx1
-  have hc := KFacts.mem_center_of_mulEquiv e hx
+  have hc := mem_center_map e hx
   obtain ⟨ζ, hζ3, hζ⟩ := KFacts.exists_scalar_of_mem_center hK hq hc
   set v : GL (Fin 3) K := ((e x : slPi π 3 (p ^ f) K) : GL (Fin 3) K) with hv
   have hv3 : v ^ 3 = GeneralLinearGroup.scalar (Fin 3) ζ := by
@@ -175,7 +178,7 @@ theorem eq_one_of_conj_eq_scalar_mul {π : Bool} {p f : ℕ} {K : Type} [Field K
   have hVs : V ∉ StatedScalars (Fin 3) K := by
     rintro ⟨s, rfl⟩
     apply hκ1
-    have hs3 : (s : K) ^ 3 = 1 := by rw [← det_scalar_three]; exact hdet
+    have hs3 : (s : K) ^ 3 = 1 := by rw [← det_scalar_val]; exact hdet
     have hs3' : s ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hs3, Units.val_one])
     have h1 : GeneralLinearGroup.scalar (Fin 3) κ = 1 := by rw [← hκ, ← map_pow, hs3', map_one]
     have h2 := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K) 0 0) h1
@@ -198,7 +201,7 @@ theorem eq_one_of_conj_eq_scalar_mul {π : Bool} {p f : ℕ} {K : Type} [Field K
     have hζ3 : (ζ : K) ^ 3 = 1 := by
       have h1 := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K).det) hy
       simp only [Units.val_mul, det_mul, hdet, one_mul] at h1
-      rw [det_scalar_three] at h1
+      rw [det_scalar_val] at h1
       rw [h1, mul_right_comm, hdetD, mul_one, ← det_mul, ← Units.val_mul, mul_inv_cancel,
         Units.val_one, det_one]
     have hζ3' : ζ ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hζ3, Units.val_one])
@@ -258,9 +261,9 @@ theorem conj_eq_of_mul_inv_mem_center {X : Type} [Group X] (hX : IsSLThreePi X) 
   obtain ⟨q, hXq⟩ := hX
   obtain ⟨π, p, f, K, _, hK, hq, -, ⟨e⟩⟩ := exists_model hXq
   obtain ⟨κ, -, hκ⟩ :=
-    KFacts.exists_scalar_of_mem_center hK hq (KFacts.mem_center_of_mulEquiv e hv3)
+    KFacts.exists_scalar_of_mem_center hK hq (mem_center_map e hv3)
   obtain ⟨ℓ, -, hℓ⟩ :=
-    KFacts.exists_scalar_of_mem_center hK hq (KFacts.mem_center_of_mulEquiv e hu)
+    KFacts.exists_scalar_of_mem_center hK hq (mem_center_map e hu)
   set V : GL (Fin 3) K := ((e v : slPi π 3 (p ^ f) K) : GL (Fin 3) K) with hV
   set U : GL (Fin 3) K := ((e u : slPi π 3 (p ^ f) K) : GL (Fin 3) K) with hU
   have hV3 : V ^ 3 = GeneralLinearGroup.scalar (Fin 3) κ := by

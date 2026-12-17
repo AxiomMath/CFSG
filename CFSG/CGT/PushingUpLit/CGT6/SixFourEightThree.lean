@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightAltPkg
 public import CFSG.CGT.PushingUpLit.BHS.TwoSixteenThree
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightSwap
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,7 +18,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem coreAct_three_surjective : Function.Surjective (coreAct 3) := by
   classical
-  have hcard : Nat.card ↥(coreMod 3) = 4 := card_coreMod_three'
+  have hcard : Nat.card ↥(coreMod 3) = 4 := LocalAnalysis.UniquenessCase.PartTwo.s15k_jp_core_card_three
   have : Fintype ↥(coreMod 3) := Fintype.ofFinite _
   let S : Set ↥(coreMod 3) := {x | x ≠ 1}
   have hS : Nat.card S = 3 := by
@@ -52,10 +53,6 @@ theorem coreAct_three_surjective : Function.Surjective (coreAct 3) := by
 theorem coreAct_surjective_of_eq_three {n : ℕ} (hn : n = 3) : Function.Surjective (coreAct n) := by
   subst hn
   exact coreAct_three_surjective
-
-theorem s3_exists_swap : ∀ π : Equiv.Perm (Fin 3), π * π = 1 → π ≠ 1 →
-    ∃ i j : Fin 3, i ≠ j ∧ π = Equiv.swap i j := by
-  decide
 
 theorem s3_eq_one_or_eq : ∀ σ τ : Equiv.Perm (Fin 3), σ * σ = 1 → τ * τ = 1 → τ ≠ 1 →
     σ * τ = τ * σ → σ = 1 ∨ σ = τ := by
@@ -171,7 +168,7 @@ theorem exists_altPkg_three {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T
     intro g hg
     exact EightCtx.mem_centralizerModCore_of_centralizer_blockU hC (hAN hg)
       (mem_centralizer_blockU_of_eq_one β Φ hequiv (hcon g hg))
-  obtain ⟨i, j, hij, hswap⟩ := s3_exists_swap (Φ ⟨t, hAN htA⟩) (hAsq t htA) htΦ
+  obtain ⟨i, j, hij, hswap⟩ := exists_swap_of_sq_one (Φ ⟨t, hAN htA⟩) (hAsq t htA) htΦ
   have hAim : ∀ (a : G) (ha : a ∈ A), Φ ⟨a, hAN ha⟩ = 1 ∨ Φ ⟨a, hAN ha⟩ = Φ ⟨t, hAN htA⟩ :=
     fun a ha => s3_eq_one_or_eq _ _ (hAsq a ha) (hAsq t htA) htΦ (hAcomm a ha t htA)
   have hAU_R : A ⊓ Subgroup.centralizer (blockU Y : Set G) = A ⊓ R :=

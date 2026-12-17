@@ -37,10 +37,10 @@ theorem mem_normalizer_iSup_oddLayer {H K : Subgroup G} {c : G} (hcH : c ∈ H)
       refine iSup₂_le fun g hg => ?_
       intro y hy
       rw [Subgroup.mem_comap]
-      have hy' : g * y * g⁻¹ ∈ K := BenderBranch.mem_conjugate_iff.mp hy
+      have hy' : g * y * g⁻¹ ∈ K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hy
       have hdg : d * g * d⁻¹ ∈ oddLayer H := oddLayer_conj_mem H hdH hg
       refine Subgroup.mem_iSup_of_mem (d * g * d⁻¹) (Subgroup.mem_iSup_of_mem hdg ?_)
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have h1 : d * (g * y * g⁻¹) * d⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hdK _).mp hy'
       have h2 : (d * g * d⁻¹) * ((MulAut.conj d).toMonoidHom y) * (d * g * d⁻¹)⁻¹ =
           d * (g * y * g⁻¹) * d⁻¹ := by

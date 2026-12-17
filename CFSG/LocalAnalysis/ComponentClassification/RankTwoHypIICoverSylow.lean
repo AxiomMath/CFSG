@@ -22,7 +22,7 @@ theorem exists_mem_of_not_four_dvd_index {X : Subgroup W} [X.Normal] (hXi : ¬ 4
     {E : Subgroup W} (hE : IsElemAbelian 2 E) (hE4 : 4 ≤ Nat.card E) :
     ∃ a ∈ E, a ≠ 1 ∧ a ∈ X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hE).exists_card_eq
+  obtain ⟨k, hk⟩ := (Quasithin.G92.isPGroup_two_of_elem hE).exists_card_eq
   have h1 : (X.subgroupOf E).index ∣ X.index := relIndex_dvd_index_of_normal X E
   have h2 : (X.subgroupOf E).index ∣ 2 ^ k := hk ▸ index_dvd_card _
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
@@ -65,7 +65,7 @@ theorem yCensusII_of_sylowReps {X : Subgroup W} (hX : X.Normal) (hXi : ¬ 4 ∣ 
     push Not at hcon
     exact hEX hcon
   obtain ⟨a, haE, ha1, haX⟩ := exists_mem_of_not_four_dvd_index (X := X) hXi hE hE4
-  obtain ⟨Q, hQ⟩ := (isPGroup_of_isElemAbelian hE).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hE).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq W S Q
   have key : ∀ e ∈ E, g⁻¹ * e * g ∈ (S : Subgroup W) := by
     intro e he

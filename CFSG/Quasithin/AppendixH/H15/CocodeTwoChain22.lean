@@ -10,17 +10,6 @@ namespace CFSG.ASVolI.AppH
 open CFSG.Quasithin CFSG.Quasithin.H CFSG.Quasithin.H.Mathieu CFSG.QuasithinUnique.Setup.X1
   CFSG.Monster.Code
 
-private theorem chain_card {V : Type*} [CommGroup V] {P : Type*} [Group P] [DecidableEq P]
-    {aut : P →* MulAut V} {l : List P} {A : Subgroup (MulAut V)} (hA : IsChainSub aut l A)
-    (hinj : Function.Injective aut) (hl : IndepList l) : Nat.card A = 2 ^ l.length := by
-  have hset : (A : Set (MulAut V)) = aut '' ((subprods l).toFinset : Set P) := by
-    ext a
-    simp only [SetLike.mem_coe, Set.mem_image, List.coe_toFinset, Set.mem_ofPred_eq]
-    rw [hA a]
-    exact ⟨fun ⟨s, hs, h⟩ => ⟨s, hs, h.symm⟩, fun ⟨s, hs, h⟩ => ⟨s, hs, h.symm⟩⟩
-  rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, hset, Set.ncard_image_of_injective _ hinj,
-    Set.ncard_coe_finset, List.toFinset_card_of_nodup (nodup_subprods hl), length_subprods]
-
 theorem chain_shape22 {V : Type*} [CommGroup V] [Finite V] (e : V ≃* W10)
     {A : Subgroup (MulAut V)} (hAR : A.map (congrHom e) ≤ psi22.range)
     (hA2 : IsElemAbelian2 A) (hA1 : A ≠ ⊥) (hF : rkIdx (fixV A) ≤ rk ↥A + 1) :

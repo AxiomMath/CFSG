@@ -11,29 +11,12 @@ open CFSG.LocalAnalysis.ComponentInitial
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
-theorem exists_bar_mul_eq {d : K} (hd : h.bar d = d) : ∃ u : K, h.bar u * u = d := by
-  obtain ⟨u, hu⟩ := h.normHom_surjective ⟨d, hd⟩
-  refine ⟨u, ?_⟩
-  have := congrArg Subtype.val hu
-  rw [UnitaryFieldData.coe_normHom, UnitaryFieldData.norm] at this
-  rw [mul_comm, this]
-
-theorem exists_add_bar_eq {d : K} (hd : h.bar d = d) : ∃ a : K, a + h.bar a = d := by
-  obtain ⟨a, ha⟩ := h.traceLin_surjective ⟨d, hd⟩
-  refine ⟨a, ?_⟩
-  have := congrArg Subtype.val ha
-  simpa [UnitaryFieldData.trace] using this
-
 theorem two_ne_zero_of_gt_three (h : UnitaryFieldData p f K) (hp3 : 3 < p) : (2 : K) ≠ 0 := by
   intro h2
   have := h.charP
   have hd : p ∣ 2 := (CharP.cast_eq_zero_iff K p 2).mp (by exact_mod_cast h2)
   have := Nat.le_of_dvd (by norm_num) hd
   omega
-
-theorem exists_traceZero (h : UnitaryFieldData p f K) : ∃ η : K, h.bar η = -η ∧ η ≠ 0 := by
-  obtain ⟨η, hη, hη0⟩ := h.exists_mem_traceZero_ne_zero
-  exact ⟨η, eq_neg_of_add_eq_zero_right (h.mem_traceZero.mp hη), hη0⟩
 
 variable {V : Type} [AddCommGroup V] [Module K V]
 
@@ -43,7 +26,7 @@ theorem eq_zero_of_forall_diag_eq_zero (hp3 : 3 < p) (ψ : V → V → K)
     (hsmul₁ : ∀ (c : K) x y, ψ (c • x) y = h.bar c * ψ x y)
     (hsmul₂ : ∀ (c : K) x y, ψ x (c • y) = c * ψ x y)
     (hherm : ∀ x y, ψ y x = h.bar (ψ x y)) (h0 : ∀ x, ψ x x = 0) (x y : V) : ψ x y = 0 := by
-  obtain ⟨η, hη, hη0⟩ := exists_traceZero h
+  obtain ⟨η, hη, hη0⟩ := GH74.GLS.Stage2.Signalizer.Odd87.U4C1.exists_traceZero_ne h
   have h1 := h0 (x + y)
   simp only [hadd₁, hadd₂, h0, hherm x y, zero_add, add_zero] at h1
   have h2 := h0 (x + η • y)

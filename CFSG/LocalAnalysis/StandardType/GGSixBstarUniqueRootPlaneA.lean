@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentInitial.SwappedQuasisimple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -61,69 +64,12 @@ theorem diagonal_commute_transvection {e : Fin (m + 1) → F} {i j : Fin (m + 1)
     rw [he, mul_comm]
   · rw [mul_zero, zero_mul]
 
-theorem commutatorElement_mul_central {H : Type*} [Group H] {z₁ z₂ : H}
-    (h₁ : z₁ ∈ Subgroup.center H) (h₂ : z₂ ∈ Subgroup.center H) (y₁ y₂ : H) :
-    ⁅z₁ * y₁, z₂ * y₂⁆ = ⁅y₁, y₂⁆ := by
-  have c1 := Subgroup.mem_center_iff.mp h₁
-  have c2 := Subgroup.mem_center_iff.mp h₂
-  have hw : z₁ * z₂ ∈ Subgroup.center H := Subgroup.mul_mem _ h₁ h₂
-  have cw := Subgroup.mem_center_iff.mp hw
-  have e1 : z₁ * y₁ * (z₂ * y₂) = z₁ * z₂ * (y₁ * y₂) := by
-    calc z₁ * y₁ * (z₂ * y₂) = z₁ * (y₁ * z₂) * y₂ := by group
-      _ = z₁ * (z₂ * y₁) * y₂ := by rw [c2 y₁]
-      _ = z₁ * z₂ * (y₁ * y₂) := by group
-  have e2 : z₂ * y₂ * (z₁ * y₁) = z₁ * z₂ * (y₂ * y₁) := by
-    calc z₂ * y₂ * (z₁ * y₁) = z₂ * (y₂ * z₁) * y₁ := by group
-      _ = z₂ * (z₁ * y₂) * y₁ := by rw [c1 y₂]
-      _ = (z₂ * z₁) * (y₂ * y₁) := by group
-      _ = z₁ * z₂ * (y₂ * y₁) := by rw [c1 z₂]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z₁ * y₁ * (z₂ * y₂) * (z₁ * y₁)⁻¹ * (z₂ * y₂)⁻¹ =
-      (z₁ * y₁ * (z₂ * y₂)) * (z₂ * y₂ * (z₁ * y₁))⁻¹ := by group
-    _ = (z₁ * z₂ * (y₁ * y₂)) * (z₁ * z₂ * (y₂ * y₁))⁻¹ := by rw [e1, e2]
-    _ = (z₁ * z₂) * (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) * (z₁ * z₂)⁻¹ := by group
-    _ = (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) * (z₁ * z₂) * (z₁ * z₂)⁻¹ := by
-        rw [cw (y₁ * y₂ * y₁⁻¹ * y₂⁻¹)]
-    _ = y₁ * y₂ * y₁⁻¹ * y₂⁻¹ := by group
-
-theorem false_of_isQuasisimple_of_comm {G : Type*} [Group G] {J : Subgroup G}
-    (hJ : CFSG.Assembly.IsQuasisimple J) (hc : ∀ a ∈ J, ∀ b ∈ J, a * b = b * a) : False := by
-  obtain ⟨-, hs⟩ := hJ
-  have htop : Subgroup.center ↥J = ⊤ := by
-    rw [eq_top_iff]
-    intro z _
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hc _ g.2 _ z.2)
-  have := hs.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (↥J ⧸ Subgroup.center ↥J)
-  apply hab
-  induction a using QuotientGroup.induction_on with
-  | H a =>
-    induction b using QuotientGroup.induction_on with
-    | H b =>
-      rw [QuotientGroup.eq, htop]
-      exact Subgroup.mem_top _
-
-theorem commutator_eq_of_isQuasisimple {G : Type*} [Group G] {J : Subgroup G}
-    (hJ : CFSG.Assembly.IsQuasisimple J) : ⁅J, J⁆ = J := by
-  have h := congrArg (Subgroup.map J.subtype) hJ.1
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
 end Elementary
 
 section Core
 
 variable {m : ℕ} {F : Type} [Field F] {G : Type*} [Group G]
   {ψ : SpecialLinearGroup (Fin (m + 1)) F →* G}
-
-theorem toGL_conjSL (A : GL (Fin (m + 1)) F) (u : SpecialLinearGroup (Fin (m + 1)) F) :
-    SpecialLinearGroup.toGL (InnerDiagA.conjSL A u) = A * SpecialLinearGroup.toGL u * A⁻¹ := by
-  apply Units.ext
-  rw [SpecialLinearGroup.coe_GL_coe_matrix, InnerDiagA.coe_conjSL, Units.val_mul, Units.val_mul,
-    SpecialLinearGroup.coe_GL_coe_matrix]
 
 theorem exists_gl_of_psiInnerDiag (hm : 2 ≤ m)
     (hker : ψ.ker ≤ Subgroup.center (SpecialLinearGroup (Fin (m + 1)) F)) {c : G}
@@ -186,7 +132,7 @@ theorem exists_rootSub_of_toral
       apply isDiag_of_commute_diagonal hsep
       rintro ⟨d, hd⟩
       have hfix : InnerDiagA.conjSL (Ad d) ⁅y₁, y₂⁆ = ⁅y₁, y₂⁆ := by
-        have h := commutatorElement_mul_central (hcent d hd y₁ ha) (hcent d hd y₂ hb) y₁ y₂
+        have h := commutatorElement_mul_central' (hcent d hd y₁ ha) (hcent d hd y₂ hb) y₁ y₂
         simp only [inv_mul_cancel_right] at h
         rw [map_commutatorElement]
         exact h
@@ -206,7 +152,7 @@ theorem exists_rootSub_of_toral
         _ = A₀ * (Ad d * SpecialLinearGroup.toGL ⁅y₁, y₂⁆) * A₀⁻¹ := by rw [hWc]
         _ = A₀ * Ad d * A₀⁻¹ * (A₀ * SpecialLinearGroup.toGL ⁅y₁, y₂⁆ * A₀⁻¹) := by group
     have hle : J ≤ Subgroup.closure S := by
-      calc J = ⁅J, J⁆ := (commutator_eq_of_isQuasisimple hJ).symm
+      calc J = ⁅J, J⁆ := (commutator_self_eq_of_isQuasisimple hJ).symm
         _ ≤ Subgroup.closure S := Subgroup.commutator_le.mpr fun a ha b hb =>
             Subgroup.subset_closure (hcomm a ha b hb)
     have hab := Subgroup.isMulCommutative_closure hcommS

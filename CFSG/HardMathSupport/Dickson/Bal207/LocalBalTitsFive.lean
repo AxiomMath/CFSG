@@ -5,6 +5,10 @@ public import Certificates.Certificate17560
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalInner
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.TitsAux.Cat
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.TitsAux.Local
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -172,11 +176,6 @@ end Generic
 
 section BFive
 
-theorem bFive_parts :
-    ∃ b ∈ titsH, b ≠ 1 ∧ b ^ 5 = 1 ∧
-      Nat.card ↥(titsH ⊓ Subgroup.centralizer ({b} : Set (Equiv.Perm (Fin 1755)))) ≤ 10 :=
-  Certificates.certificate17560
-
 end BFive
 
 section Tits
@@ -217,11 +216,11 @@ theorem titsD_card_le_two_of_commute_five {k : titsD}
   have hzv : IsConj titsZD v := by
     rcases titsD_involution_conj v hv2 with h | h
     · exact h
-    · rw [← RankThree.PartTwo.Sec4.Item434RemTits.card_centralizer_eq_of_isConj h,
+    · rw [← natCard_centralizer_eq_of_isConj h,
         titsD_centralizer_t.2.1] at h5v
       norm_num at h5v
   obtain ⟨g, hgv⟩ := isConj_iff.1 hzv.symm
-  obtain ⟨b₀, hbH, hb1, hb5, hb10⟩ := bFive_parts
+  obtain ⟨b₀, hbH, hb1, hb5, hb10⟩ := Certificates.certificate17560
   obtain ⟨b, hbv⟩ : ∃ b : titsD, (b : Equiv.Perm (Fin 1755)) = b₀ :=
     ⟨⟨_, titsH_le_titsD hbH⟩, rfl⟩
   have hbo : orderOf b = 5 := by
@@ -306,7 +305,7 @@ theorem titsD_eq_bot_of_five {k : titsD} (hk : orderOf k = 5) {Y : Subgroup (Mul
         (MulAut.conj q)⁻¹⁻¹ = y := by group
     rw [map_inv] at h1
     rwa [e] at h1
-  have hmod := CFSG.RankThree.PartTwo.Sec16.Res9A10.card_modEq_card_inf_centralizer hIP hIPY
+  have hmod := card_modEq_inf_centralizer hIP hIPY
   have hcen : Y ⊓ Subgroup.centralizer
       ((P.map (MulAut.conj : titsD →* MulAut titsD) : Subgroup (MulAut titsD)) :
         Set (MulAut titsD)) = ⊥ := by
@@ -335,7 +334,7 @@ theorem titsD_eq_bot_of_five {k : titsD} (hk : orderOf k = 5) {Y : Subgroup (Mul
     refine Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {q} hq hqS => ?_
     have hqD : q ∣ 17971200 := hqS.trans
       (CFSG.Sporadic.Schreier.Tits.card_titsD ▸ Subgroup.card_subgroup_dvd_card _)
-    rcases LocalTwoBalance.Cross.TitsAux.prime_dvd_card_titsD hq hqD with rfl | rfl | rfl | rfl
+    rcases prime_dvd_tits hq hqD with rfl | rfl | rfl | rfl
     · rfl
     · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 hqS

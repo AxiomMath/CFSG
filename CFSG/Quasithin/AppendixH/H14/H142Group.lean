@@ -17,9 +17,6 @@ theorem isPGroup_pCoreOf (p : ℕ) (H : Subgroup X) : IsPGroup p (pCoreOf p H) :
   change IsPGroup p (Subgroup.map H.subtype (pCore p H))
   exact IsPGroup.map (H := pCore p H) (CFSG.pCore_isPGroup (G := ↥H)) H.subtype
 
-theorem pCoreOf_le (p : ℕ) (H : Subgroup X) : pCoreOf p H ≤ H := by
-  simpa [pCoreOf] using Subgroup.map_subtype_le (pCore p H)
-
 theorem normal_subgroupOf_pCoreOf (p : ℕ) (H : Subgroup X) :
     ((pCoreOf p H).subgroupOf H).Normal := by
   have h : ((pCore p H).map H.subtype).subgroupOf H = pCore p H := by
@@ -27,14 +24,6 @@ theorem normal_subgroupOf_pCoreOf (p : ℕ) (H : Subgroup X) :
       Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
   rw [pCoreOf, h]
   exact CFSG.pCore_normal
-
-theorem le_pCoreOf_of_normal {p : ℕ} {H N : Subgroup X} (hNH : N ≤ H)
-    (hN : (N.subgroupOf H).Normal) (hp : IsPGroup p N) : N ≤ pCoreOf p H := by
-  have hp' : IsPGroup p (N.subgroupOf H) := hp.comap_subtype (K := H)
-  have hle : N.subgroupOf H ≤ pCore p H := le_sSup ⟨hN, hp'⟩
-  have hmap := Subgroup.map_mono (f := H.subtype) hle
-  rw [Subgroup.map_subgroupOf_eq_of_le hNH] at hmap
-  simpa [pCoreOf] using hmap
 
 theorem pCoreOf_map_conj (p : ℕ) (c : X) (H : Subgroup X) :
     pCoreOf p (H.map (MulAut.conj c).toMonoidHom) =
@@ -80,7 +69,7 @@ theorem pCoreOf_le_of_sylow [Finite X] {H P : Subgroup X} (hPH : P ≤ H) (hP2 :
     rwa [IsPGroup.toSylow_coe hP'p hodd'] at this
   have hmap := Subgroup.map_mono (f := H.subtype) hle
   rw [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    inf_of_le_left (pCoreOf_le 2 H), inf_of_le_left hPH] at hmap
+    inf_of_le_left (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H), inf_of_le_left hPH] at hmap
   exact hmap
 
 theorem pCoreOf_eq_of_selfCentralizing_irreducible [Finite X] {M E : Subgroup X} (hEM : E ≤ M)
@@ -93,11 +82,11 @@ theorem pCoreOf_eq_of_selfCentralizing_irreducible [Finite X] {M E : Subgroup X}
     rw [Subgroup.normal_subgroupOf_iff hEM]
     intro e m he hm
     exact hEn m hm e he
-  have hE_le : E ≤ pCoreOf 2 M := le_pCoreOf_of_normal hEM hEnormM hE2
+  have hE_le : E ≤ pCoreOf 2 M := H13.NQBlock.le_pCoreOf_of_subgroupOf_normal hEM hEnormM hE2
   have hPnormM : ((pCoreOf 2 M).subgroupOf M).Normal := normal_subgroupOf_pCoreOf 2 M
   have hPmem : ∀ g ∈ M, ∀ x ∈ pCoreOf 2 M, g * x * g⁻¹ ∈ pCoreOf 2 M := by
     intro g hg x hx
-    exact (Subgroup.normal_subgroupOf_iff (pCoreOf_le 2 M)).mp hPnormM x g hx hg
+    exact (Subgroup.normal_subgroupOf_iff (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M)).mp hPnormM x g hx hg
   apply le_antisymm _ hE_le
   let P : Subgroup X := pCoreOf 2 M
   let C : Subgroup X := Subgroup.centralizer (P : Set X)
@@ -106,7 +95,7 @@ theorem pCoreOf_eq_of_selfCentralizing_irreducible [Finite X] {M E : Subgroup X}
   have hEnormP : (E.subgroupOf P).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hE_le]
     intro e p he hp
-    exact (Subgroup.normal_subgroupOf_iff hEM).mp hEnormM e p he (pCoreOf_le 2 M hp)
+    exact (Subgroup.normal_subgroupOf_iff hEM).mp hEnormM e p he (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M hp)
   have hP_ne : E.subgroupOf P ≠ ⊥ := by
     intro h
     apply hEne
@@ -179,7 +168,7 @@ theorem pCoreOf_eq_of_selfCentralizing_irreducible [Finite X] {M E : Subgroup X}
     rw [← hWE]
     exact inf_le_right
   intro x hxP
-  exact hC x (pCoreOf_le 2 M hxP)
+  exact hC x (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M hxP)
     (fun e he => (Subgroup.mem_centralizer_iff.mp (hEC he)) x hxP)
 
 theorem isElemAbelian_two_iff (E : Subgroup X) :

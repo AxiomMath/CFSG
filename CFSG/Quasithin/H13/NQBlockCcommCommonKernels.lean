@@ -11,20 +11,6 @@ namespace CFSG.Quasithin.H13.NQBlock
 open Subgroup
 open scoped commutatorElement
 
-theorem le_center_of_isSolvable_of_isQuasisimple {J : Type*} [Group J]
-    (hJ : CFSG.IsQuasisimple J) (B : Subgroup J) [B.Normal] (hB : Group.IsSolvable B) :
-    B ≤ center J := by
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hJ B with h | h
-  · exact h
-  · exfalso
-    obtain ⟨hperf, hsimple, -⟩ := hJ
-    have : Nontrivial J := (QuotientGroup.mk'_surjective (center J)).nontrivial
-    have hsolv : Group.IsSolvable J := by
-      subst h
-      exact Group.isSolvable_of_surjective (f := (topEquiv : (⊤ : Subgroup J) ≃* J).toMonoidHom)
-        topEquiv.surjective
-    exact Group.IsPerfect.not_isSolvable J hsolv
-
 theorem mk_mul_comm_of_commutator_mem {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
     {a b : G} (h : ⁅a, b⁆ ∈ N) : (a : G ⧸ N) * b = b * a := by
   rw [commutatorElement_def] at h

@@ -12,22 +12,6 @@ open CFSG Subgroup CFSG.PSL3Four CFSG.ComponentClassification.PSL3Four
 open CFSG.LieType.Multipliers CFSG.LieType.Multipliers.L34
 open CFSG.ComponentClassification.GrSLit.L34Facts
 
-theorem pRank_two_le_of_injective {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (f : X →* Y) (hf : Function.Injective f) : pRank 2 X ≤ pRank 2 Y := by
-  rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top]
-  exact SectionRank.pRank_top_le_of_injective (by norm_num) f hf
-
-theorem card_fusionZStar_eq (K : Type*) [Group K] [Finite K] :
-    Nat.card ↥(Open.fusionZStar K) =
-      Nat.card ↥(pPrimeCore 2 K) * Nat.card ↥(center (K ⧸ pPrimeCore 2 K)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hker : ¬ 2 ∣ Nat.card (QuotientGroup.mk' (pPrimeCore 2 K)).ker := by
-    rw [QuotientGroup.ker_mk']
-    exact Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card
-  rw [HarrisLit.card_fusionZStar_of_surjective _ (QuotientGroup.mk'_surjective _) hker,
-    QuotientGroup.ker_mk',
-    HarrisLit.fusionZStar_eq_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)]
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem exists_center_param {J : Subgroup G} (hJ : ⁅J, J⁆ = J)
@@ -119,7 +103,7 @@ theorem not_two_dvd_card_ker_jq (J : Subgroup G) : ¬ 2 ∣ Nat.card (jq J).ker 
 theorem fusionZStar_eq_comap (J : Subgroup G) :
     Open.fusionZStar ↥J = (center (Jhat J)).comap (jq J) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← HarrisLit.fusionZStar_eq_center_of_pPrimeCore_eq_bot
+  rw [← HarrisLit.N36.fusionZStar_eq_center
     (pPrimeCore_quotient_pPrimeCore_eq_bot 2)]
   exact (GSThmB.OddQuot.comap_fusionZStar_of_surjective _ (QuotientGroup.mk'_surjective _)
     (not_two_dvd_card_ker_jq J)).symm
@@ -145,7 +129,7 @@ theorem not_two_dvd_card_ker_centerMap (J : Subgroup G) :
   rw [MonoidHom.range_eq_top_of_surjective _ (centerMap_surjective J), card_top,
     HarrisLit.card_fusionZStar_of_surjective _ (QuotientGroup.mk'_surjective _)
       (not_two_dvd_card_ker_jq J),
-    HarrisLit.fusionZStar_eq_center_of_pPrimeCore_eq_bot
+    HarrisLit.N36.fusionZStar_eq_center
       (pPrimeCore_quotient_pPrimeCore_eq_bot 2)] at h1
   rw [Nat.eq_of_mul_eq_mul_right Nat.card_pos h1]
   exact not_two_dvd_card_ker_jq J
@@ -155,7 +139,7 @@ theorem pRank_center_le (J : Subgroup G) :
   have hq := GroupTheory.PRankCoprimeQuotient.pRank_quotient_eq_of_not_dvd Nat.prime_two
     (centerMap J).ker (not_two_dvd_card_ker_centerMap J)
   have e := QuotientGroup.quotientKerEquivOfSurjective (centerMap J) (centerMap_surjective J)
-  exact (pRank_two_le_of_injective e.symm.toMonoidHom e.symm.injective).trans hq.le
+  exact (GrS5.pRank_le_of_injective' e.symm.toMonoidHom e.symm.injective).trans hq.le
 
 end Lift
 

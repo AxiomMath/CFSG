@@ -72,14 +72,6 @@ theorem actsPM_conjSub_iff (D : Subgroup G) (n y : G) :
         h1]
       group
 
-theorem natCard_conjSub (D : Subgroup G) (n : G) : Nat.card ↥(conjSub n D) = Nat.card ↥D :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective D (MulAut.conj n).toMonoidHom
-    (MulAut.conj n).injective).toEquiv).symm
-
-theorem isCyclic_conjSub {D : Subgroup G} (hD : IsCyclic ↥D) (n : G) : IsCyclic ↥(conjSub n D) :=
-  (MulEquiv.isCyclic (Subgroup.equivMapOfInjective D (MulAut.conj n).toMonoidHom
-    (MulAut.conj n).injective)).mp hD
-
 theorem nonempty_equiv_conjSub {Q : Subgroup G} {M : Type*} [Group M] (e : ↥Q ≃* M) (n : G) :
     Nonempty (↥(conjSub n Q) ≃* M) :=
   ⟨(Subgroup.equivMapOfInjective Q (MulAut.conj n).toMonoidHom
@@ -132,12 +124,12 @@ theorem exists_conjSub_eq_of_isCyclic (hr : 4 ≤ r) {K Q : Subgroup G} (hQ : Is
     (conjSub_mono (n := x₂⁻¹) hD₂x).trans (conjSub_inv_conjSub x₂ Q).le
   have hQn : Nat.card ↥Q = 4 * 2 ^ (r - 2) := pmStd_natCard_quat (by positivity) e
   have hE₁i : (conjSub x₁⁻¹ D₁).relIndex Q = 2 :=
-    pmStd_relIndex_two hr hE₁Q hQn ((natCard_conjSub D₁ x₁⁻¹).trans hn₁)
+    pmStd_relIndex_two hr hE₁Q hQn ((Asc77.natCard_conjSub D₁ x₁⁻¹).trans hn₁)
   have hE₂i : (conjSub x₂⁻¹ D₂).relIndex Q = 2 :=
-    pmStd_relIndex_two hr hE₂Q hQn ((natCard_conjSub D₂ x₂⁻¹).trans hn₂)
+    pmStd_relIndex_two hr hE₂Q hQn ((Asc77.natCard_conjSub D₂ x₂⁻¹).trans hn₂)
   have hEq : conjSub x₁⁻¹ D₁ = conjSub x₂⁻¹ D₂ :=
-    eq_of_isCyclic_of_relIndex_eq_two hr e hE₁Q (isCyclic_conjSub hc₁ _) hE₁i hE₂Q
-      (isCyclic_conjSub hc₂ _) hE₂i
+    eq_of_isCyclic_of_relIndex_eq_two hr e hE₁Q (Asc77.isCyclic_conjSub hc₁ _) hE₁i hE₂Q
+      (Asc77.isCyclic_conjSub hc₂ _) hE₂i
   refine ⟨x₂ * x₁⁻¹, Subgroup.mul_mem _ hx₂K (Subgroup.inv_mem _ hx₁K), ?_⟩
   rw [conjSub_mul, hEq, conjSub_conjSub_inv]
 
@@ -187,8 +179,8 @@ theorem actsPM_conj_iff_of_sylow (hr : 4 ≤ r) {K Q : Subgroup G} (hQ : IsSylow
   have hgK : g⁻¹ ∈ Subgroup.normalizer (K : Set G) := Subgroup.inv_mem _ hg
   have hE₁K : conjSub g⁻¹ D₁ ≤ K :=
     (conjSub_mono (n := g⁻¹) hD₁).trans (conjSub_eq_of_mem_normalizer hgK).le
-  have hE₁c : IsCyclic ↥(conjSub g⁻¹ D₁) := isCyclic_conjSub hc₁ g⁻¹
-  have hE₁n : Nat.card ↥(conjSub g⁻¹ D₁) = 2 ^ (r - 1) := (natCard_conjSub D₁ g⁻¹).trans hn₁
+  have hE₁c : IsCyclic ↥(conjSub g⁻¹ D₁) := Asc77.isCyclic_conjSub hc₁ g⁻¹
+  have hE₁n : Nat.card ↥(conjSub g⁻¹ D₁) = 2 ^ (r - 1) := (Asc77.natCard_conjSub D₁ g⁻¹).trans hn₁
   obtain ⟨k, hkK, hk⟩ := exists_conjSub_eq_of_isCyclic hr hQ e hE₁K hD₂ hE₁c hc₂ hE₁n hn₂
   have hy₂K : g⁻¹ * y * g ∈ Subgroup.normalizer (K : Set G) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hgK hy) hg

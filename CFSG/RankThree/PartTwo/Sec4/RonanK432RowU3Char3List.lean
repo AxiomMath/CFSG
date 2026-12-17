@@ -73,7 +73,7 @@ theorem heisSU_inj {a b a' b' : F} (hab : b + σ b + σ a * a = 0)
   have h1 := congrFun (congrFun h' 0) 1
   have h2 := congrFun (congrFun h' 0) 2
   rw [heisenbergMatrix_apply01, heisenbergMatrix_apply01] at h1
-  rw [heisenbergMatrix_apply02, heisenbergMatrix_apply02] at h2
+  rw [PartOne.StrongP.heisenbergMatrix_entry3, PartOne.StrongP.heisenbergMatrix_entry3] at h2
   exact ⟨h1, h2⟩
 
 theorem heisSU_inv_eq' (a b : F) (hab : b + σ b + σ a * a = 0)

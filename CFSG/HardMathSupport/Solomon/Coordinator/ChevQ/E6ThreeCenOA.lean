@@ -12,6 +12,9 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadPlaneToralMat
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadMonoWeyl
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenReps
 public import CFSG.RankThree.PartOne.TCX.E.E6A2Sigma
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public noncomputable section
 
@@ -149,14 +152,6 @@ private theorem e6CenOA_trace_cases {K : Type} [Field K] {ω : Kˣ} (h3 : ω ^ 3
       linear_combination (2 + (ω : K)) * h - (2 + (ω : K)) * c3 - (1 + (ω : K)) * s)).elim
   · exact ⟨rfl, by decide⟩
 
-private theorem e6CenOA_rootChar_single {K : Type} [Field K] (a : Fin Tag.E6.rank → Kˣ)
-    (k : Fin Tag.E6.rank) : rootChar a (Pi.single k 1) = a k := by
-  simpa using rootChar_nsmul_single a k 1
-
-private theorem e6CenOA_rootChar_neg {K : Type} [Field K] (a : Fin Tag.E6.rank → Kˣ)
-    (v : Fin Tag.E6.rank → ℤ) : rootChar a (-v) = (rootChar a v)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
-
 private theorem e6CenOA_chainRoot_col :
     chainRoot chain13 0 0 = 0 ∧ chainRoot chain13 1 0 = -(Pi.single 0 1 : Fin Tag.E6.rank → ℤ) ∧
       chainRoot chain13 2 0 = -((Pi.single 0 1 : Fin Tag.E6.rank → ℤ) + Pi.single 2 1) := by
@@ -279,8 +274,8 @@ private theorem e6CenOA_frame_step (hζ : ∃ ζ : K, IsPrimitiveRoot ζ 3)
   obtain ⟨hc0, hc1, hc2⟩ := e6CenOA_chainRoot_col
   have hμK : (μ : K) ^ 3 = (χ 0 : K) * χ 1 * χ 2 := by
     rw [← Units.val_pow_eq_pow_val, hμ, hχ]
-    simp only [hc0, hc1, hc2, rootChar_zero, e6CenOA_rootChar_neg, rootChar_add,
-      e6CenOA_rootChar_single]
+    simp only [hc0, hc1, hc2, rootChar_zero, KSConn.rootChar_neg_aux, rootChar_add,
+      StandardType.E6ThreeModel.rootChar_single_E6]
     push_cast
     ring
   obtain ⟨z, hz⟩ := exists_SL_conj_offDiag_eq_zero_of_cube hζ hγ3 hμK
@@ -329,7 +324,7 @@ private theorem e6CenOA_frame_step (hζ : ∃ ζ : K, IsPrimitiveRoot ζ 3)
     obtain ⟨ε, hε⟩ := hfr.transv i j hij
     have h := hdc (SpecialLinearGroup.transvection hij 1)
     rw [hε, conjDiag3_transvection, hε, hk, rootDiagUnit_conj_pinnedX _ (isRoot_single _ k),
-      e6CenOA_rootChar_single] at h
+      StandardType.E6ThreeModel.rootChar_single_E6] at h
     have h' := pinnedX_injective Tag.E6 K _ h
     apply mul_left_cancel₀ ε.ne_zero
     linear_combination h'
@@ -347,7 +342,7 @@ private theorem e6CenOA_frame_step (hζ : ∃ ζ : K, IsPrimitiveRoot ζ 3)
     have h := e6CenOA_rho_commute A' hk 1
     rw [he'] at h
     have h3 := mul_inv_eq_of_eq_mul h
-    rw [rootDiagUnit_conj_pinnedX _ (isRoot_single _ k), e6CenOA_rootChar_single, mul_one] at h3
+    rw [rootDiagUnit_conj_pinnedX _ (isRoot_single _ k), StandardType.E6ThreeModel.rootChar_single_E6, mul_one] at h3
     exact Units.val_eq_one.1 (pinnedX_injective Tag.E6 K _ h3)
   refine ⟨z, e' * b, hconj, ?_, ?_, ?_⟩
   · have u1 : ((e 1 : K))⁻¹ * e 1 = 1 := inv_mul_cancel₀ (e 1).ne_zero
@@ -372,7 +367,7 @@ private theorem e6CenOA_b4_eq_b5 {X Y : MulAut (adjointGroup Tag.E6 K)}
     change (weylWordElt .E6 K wordE6G0 : ModGL Tag.E6 K) *
       (rootDiagUnit Tag.E6 b * (a : ModGL Tag.E6 K) * (rootDiagUnit Tag.E6 b)⁻¹) *
         (weylWordElt .E6 K wordE6G0 : ModGL Tag.E6 K)⁻¹ = _
-    rw [ha, rootDiagUnit_conj_pinnedX _ (isRoot_single _ k), e6CenOA_rootChar_single,
+    rw [ha, rootDiagUnit_conj_pinnedX _ (isRoot_single _ k), StandardType.E6ThreeModel.rootChar_single_E6,
       e6CenOA_coe_weylWordElt]
     exact mul_inv_eq_of_eq_mul (e6CenOA_rho_commute signedCycSL hk _)
   have hY : ∀ (a : adjointGroup Tag.E6 K) (t : K),
@@ -385,7 +380,7 @@ private theorem e6CenOA_b4_eq_b5 {X Y : MulAut (adjointGroup Tag.E6 K)}
     change (weylWordElt .E6 K (wordE6G1 ++ wordE6G2) : ModGL Tag.E6 K) *
       (rootDiagUnit Tag.E6 b' * (a : ModGL Tag.E6 K) * (rootDiagUnit Tag.E6 b')⁻¹) *
         (weylWordElt .E6 K (wordE6G1 ++ wordE6G2) : ModGL Tag.E6 K)⁻¹ = _
-    rw [ha, rootDiagUnit_conj_pinnedX _ (isRoot_single _ 5), e6CenOA_rootChar_single,
+    rw [ha, rootDiagUnit_conj_pinnedX _ (isRoot_single _ 5), StandardType.E6ThreeModel.rootChar_single_E6,
       coe_weylWordElt, wordRep_conj_pinnedX K _ (isRoot_single _ 5), wordAct_eq_smul,
       cen_smul_g12 5, e6CenOA_cenTg12_five]
   have hs : (wordSign Tag.E6 (wordE6G1 ++ wordE6G2) (Pi.single 5 1) : K) ≠ 0 := by
@@ -435,7 +430,7 @@ private theorem e6CenOA_concl_of_planePat [Finite K] (hK4 : 4 ≤ Nat.card K) (h
       funext j
       show ω ^ (v j).val = ω ^ iform ρ (Pi.single j 1)
       rw [← zpow_natCast]
-      refine zpow_eq_zpow_of_three_dvd h3 ?_
+      refine zpow_eq_zpow_of_dvd h3 ?_
       have h0 : ((((v j).val : ℤ) - iform ρ (Pi.single j 1) : ℤ) : ZMod 3) = 0 := by
         rw [Int.cast_sub, Int.cast_natCast, ZMod.natCast_zmod_val, ← hρv j, sub_self]
       exact_mod_cast (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).1 h0
@@ -489,7 +484,7 @@ private theorem e6CenOA_concl_of_planePat [Finite K] (hK4 : 4 ≤ Nat.card K) (h
 theorem e6Cen_OA [Finite K] (hK : 3 ∣ Nat.card K - 1) (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1)
     {E : Subgroup (MulAut (adjointGroup Tag.E6 K))} (hcube : E6CenCube K E)
     (hF : E6CenFrame e6CenOA E) : E6CenConcl K E := by
-  have hK4 := e6Cen_four_le_card hK
+  have hK4 := four_le_card_of_three_dvd hK
   obtain ⟨hE, hEc, hED, hEi, -, -⟩ := id hcube
   obtain ⟨X, hXE, hX⟩ := hF.2 (gE6 0) (Subgroup.subset_closure (Set.mem_insert _ _))
   obtain ⟨Y, hYE, hY⟩ := hF.2 (gE6 1 * gE6 2)

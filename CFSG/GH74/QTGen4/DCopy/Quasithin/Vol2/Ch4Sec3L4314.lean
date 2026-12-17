@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L4314
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.MS93.ASC134
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch4Sec3L43Steps
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4314U
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -157,7 +158,7 @@ theorem step4314_holds_F4
   have h1 : Subgroup.normalizer (R₂ : Set G) ≤ H ⊓ Subgroup.normalizer (K₂ : Set G) := by
     obtain ⟨C, hCR, hC1, hCc, hKC⟩ := s.exists_char_normal_F4 h135 hR hC h37 h38 h39 h134
     have hNC : Subgroup.normalizer (R₂ : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-      have h := normalizer_le_normalizer_map_of_characteristic (C.subgroupOf R₂)
+      have h := Holt.General.NoRelevant.normalizer_le_normalizer_map (C.subgroupOf R₂)
       rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCR] at h
     have hSC : T ⊓ H ≤ Subgroup.normalizer (C : Set G) :=
       (le_sup_right.trans hRN).trans hNC
@@ -176,11 +177,11 @@ theorem step4314_holds_F4
         exact s.P₀_le.trans inf_le_right
     have hgZ : g ∈ Subgroup.normalizer (ZS : Set G) := by
       rw [← hZ]
-      exact mem_normalizer_inf hg (A4.mem_normalizer_centralizer hg)
+      exact mem_normalizer_inf hg (RankThree.GF2n.mem_normalizer_centralizer hg)
     have hgK := s.H_le_normalizer_K hR hC h37 h38 h39 hgH
     rw [s.K₂_eq]
     exact normalizer_le_normalizer_perfectCore _
-      (mem_normalizer_inf hgK (A4.mem_normalizer_centralizer hgZ))
+      (mem_normalizer_inf hgK (RankThree.GF2n.mem_normalizer_centralizer hgZ))
 
   have hRKZ : R₂ ≤ KZ ⊔ T := by
     rw [s.R₂_eq]
@@ -229,7 +230,7 @@ theorem step4314_holds_F4
     have hON : O ⊓ Subgroup.normalizer (R₂ : Set G) ≤ R₂ := hON'.trans h2.ge
     by_contra hnot
     have hlt : R₂ < O ⊔ R₂ := lt_of_le_of_ne le_sup_right fun h => hnot (h ▸ le_sup_left)
-    obtain ⟨w, hw, hwN, hwR⟩ := A4.exists_mem_normalizer_not_mem hP2 hlt
+    obtain ⟨w, hw, hwN, hwR⟩ := exists_mem_normalizer_ssub_twoGroup hP2 hlt
     have hw' : w ∈ (O : Set G) * (R₂ : Set G) := by
       rw [← Subgroup.coe_mul_of_right_le_normalizer_left O R₂ hRO]
       exact hw

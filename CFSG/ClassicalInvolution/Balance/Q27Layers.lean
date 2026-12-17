@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Balance.Q27PairData
 public import CFSG.ClassicalInvolution.Balance.Q27ThreeD4Model
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationHybrid
 public import CFSG.ClassicalInvolution.Balance.Theorem5Untouched
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -100,7 +103,7 @@ theorem LayerGenerationLie.of_hybrid_free (hp2 : p ≠ 2) (h0 : ModelClauseZero)
       have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
         intro g hg
         rw [Subgroup.mem_centralizer_singleton_iff]
-        exact comm_of_sq_eq_one hA2 (hF₀A hg) ha
+        exact comm_of_sq hA2 (hF₀A hg) ha
       have hF2 : ∀ g ∈ F₀, g * g = 1 := fun g hg => hA2 g (hF₀A hg)
       obtain ⟨R₁, hR₁, R₂, hR₂, z₁, hz₁, z₂, hz₂, hc₁, hc₂, hc₁₂, hc₂₁, hK₂, f₁, hf₁, f₂, hf₂,
         hf₁1, hf₂1, hf₁₂, hact₁, hact₂⟩ := exists_pair_frame_data_members hΩ hT ha ha1 D j hF₀A
@@ -125,7 +128,7 @@ theorem LayerGenerationLie.of_hybrid_free (hp2 : p ≠ 2) (h0 : ModelClauseZero)
         have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
           intro g hg
           rw [Subgroup.mem_centralizer_singleton_iff]
-          exact comm_of_sq_eq_one hA2 (hF₀A hg) ha
+          exact comm_of_sq hA2 (hF₀A hg) ha
         have hF2 : ∀ g ∈ F₀, g * g = 1 := fun g hg => hA2 g (hF₀A hg)
         exact OddCentralizerFree.of_le_layers (hA (OddQuot a) (componentHom hΩ D j)
           (componentHom_ker_le_center hΩ D j) hL R₁ hR₁ R₂ hR₂ z₁ hz₁ z₂ hz₂ hc₁ hc₂ hc₁₂ hc₂₁

@@ -3,6 +3,8 @@ module
 
 public import CFSG.Monster.B.TwoA.Triality.PermMain
 public import CFSG.Monster.B.TwoA.Base.FourNormBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -312,25 +314,14 @@ theorem gbar_mul_taubar (q : Ppair) : gbar q * taubar = taubar * gbar q :=
 theorem gbar_mul_hbar (q : Ppair) : gbar q * hbar = hbar * gbar q :=
   kappa_gLift_mul_kappa_hE0 (fixesPair01_of_mem q.2) _
 
-theorem commute_conj {G : Type*} [Group G] {g t a : G} (ht : g * t = t * g) (ha : g * a = a * g) :
-    g * (t * a * t⁻¹) = (t * a * t⁻¹) * g := by
-  have ht' : g * t⁻¹ = t⁻¹ * g := by
-    calc g * t⁻¹ = t⁻¹ * (t * g) * t⁻¹ := by group
-      _ = t⁻¹ * (g * t) * t⁻¹ := by rw [ht]
-      _ = t⁻¹ * g := by group
-  calc g * (t * a * t⁻¹) = t * (g * a) * t⁻¹ := by
-        rw [← mul_assoc, ← mul_assoc, ht, mul_assoc t g a]
-    _ = t * a * (g * t⁻¹) := by rw [ha]; group
-    _ = (t * a * t⁻¹) * g := by rw [ht']; group
-
 theorem gbar_mul_mem_Vbar (q : Ppair) {c : Cbar} (hc : c ∈ Vbar) : gbar q * c = c * gbar q := by
   rcases (mem_Vbar_iff c).1 hc with rfl | rfl | rfl | rfl
   · rw [mul_one, one_mul]
   · exact gbar_mul_xbar q
   · rw [← taubar_conj_xbar]
-    exact commute_conj (gbar_mul_taubar q) (gbar_mul_xbar q)
+    exact mul_conj_comm (gbar_mul_taubar q) (gbar_mul_xbar q)
   · rw [← taubar_conj_ybar, ← taubar_conj_xbar]
-    exact commute_conj (gbar_mul_taubar q) (commute_conj (gbar_mul_taubar q) (gbar_mul_xbar q))
+    exact mul_conj_comm (gbar_mul_taubar q) (mul_conj_comm (gbar_mul_taubar q) (gbar_mul_xbar q))
 
 theorem ghat_mem_Ctwo (q : Ppair) : ghat q ∈ Ctwo := by
   refine Subgroup.mem_centralizer_iff.2 ?_
@@ -380,14 +371,12 @@ theorem hE0_mul_xmat : hE0 * Generated.xmat = Generated.xmat * hE0 := by
   change rhoEquiv (DQ e0Cls) * rhoEquiv zQ = rhoEquiv zQ * rhoEquiv (DQ e0Cls)
   rw [← rhoEquiv_mul, ← rhoEquiv_mul, Subgroup.mem_center_iff.1 Short.zQ_mem_center (DQ e0Cls)]
 
-theorem hE0_mul_hE0 : hE0 * hE0 = 1 := Generated.OddCocode.hCocode_mul_self e0Cls
-
 theorem hE0_mul_tauB_mul_hE0 : hE0 * tauB * hE0 = tauB⁻¹ :=
   Generated.OddCocode.hCocode_mul_tauB_mul pair_ΩC_mk_single
 
 theorem hbar_mul_self : hbar * hbar = 1 := by
   rw [hbar, ← map_mul]
-  have : (⟨hE0, hE0_mem_Cgen⟩ : Cgen) * ⟨hE0, hE0_mem_Cgen⟩ = 1 := Subtype.ext hE0_mul_hE0
+  have : (⟨hE0, hE0_mem_Cgen⟩ : Cgen) * ⟨hE0, hE0_mem_Cgen⟩ = 1 := Subtype.ext AxisCount.hE0_mul_self
   rw [this, map_one]
 
 theorem hbar_inv : hbar⁻¹ = hbar := inv_eq_of_mul_eq_one_right hbar_mul_self

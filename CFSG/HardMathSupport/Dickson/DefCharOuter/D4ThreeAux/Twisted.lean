@@ -19,14 +19,6 @@ theorem perfectInLayer_of_fixSubgroup_eq {X : Type*} [Group X] {β γ : MulAut X
   rw [h] at hP ⊢
   exact hγ P hP hperf
 
-private theorem perfectInLayer_of_fix_eq {S : Type*} [Group S] {β : MulAut S} {N J : Subgroup S}
-    (hfix : fixSubgroup β = N) (hJN : J ≤ N) (hJn : (J.subgroupOf N).Normal)
-    (hJq : CFSG.IsQuasisimple J) (hsol : Group.IsSolvable (↥N ⧸ J.subgroupOf N)) :
-    PerfectInLayer β := by
-  subst hfix
-  have := hJn
-  exact LieSemisimple.perfectInLayer_of_normal_quasisimple hJN hJq hsol
-
 
 theorem perfectInLayer_twistedEntrywiseAut_one (t : TwistTag) {K : Type} [Field K] [Finite K]
     (hK : ringChar K ≠ 2) (σ : K ≃+* K) : PerfectInLayer (twistedEntrywiseAut t 1 σ) := by
@@ -58,8 +50,8 @@ theorem perfectInLayer_twistedEntrywiseAut_one (t : TwistTag) {K : Type} [Field 
       refine ⟨eJ.symm x, eJ.symm y, fun h => hxy ?_⟩
       have h' := congrArg eJ h
       rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at h'
-    exact LieSemisimple.isQuasisimple_of_isSimpleGroup inferInstance hncJ
-  refine perfectInLayer_of_fix_eq hfix hJN hJn hJq ?_
+    exact Quasithin.H13.S126T2.isQuasisimple_of_simple_nc inferInstance hncJ
+  refine perfectInLayer_of_fix_eq_omega hfix hJN hJn hJq ?_
   refine Group.isSolvable_of_comm fun a b => ?_
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b

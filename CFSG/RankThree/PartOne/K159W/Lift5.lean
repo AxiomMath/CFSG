@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.K159W.Fix5
 public import CFSG.RankThree.PartOne.K1510R.ZGen
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -104,25 +105,6 @@ theorem exists_lift_elemAbelian_conj {p : ℕ} (hp : p.Prime) {X P₁ : Subgroup
   · rw [Subgroup.card_map_of_injective X.subtype_injective, hR₀card]
   · rw [hsub, hmap]
 
-omit [Finite G] in
-theorem mem_normalizer_of_subgroupOf' {X E : Subgroup G} (hE : E ≤ X) {n : ↥X}
-    (hn : n ∈ Subgroup.normalizer ((E.subgroupOf X : Subgroup ↥X) : Set ↥X)) :
-    (n : G) ∈ Subgroup.normalizer (E : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  by_cases hy : y ∈ X
-  · have := Subgroup.mem_normalizer_iff.1 hn ⟨y, hy⟩
-    simpa [Subgroup.mem_subgroupOf] using this
-  · have hy' : y ∉ E := fun h => hy (hE h)
-    have hy'' : (n : G) * y * (n : G)⁻¹ ∉ E := by
-      intro h
-      apply hy
-      have h1 := hE h
-      have hn' : (n : G) ∈ X := n.2
-      have := X.mul_mem (X.mul_mem (X.inv_mem hn') h1) hn'
-      simpa [mul_assoc] using this
-    exact ⟨fun h => absurd h hy', fun h => absurd h hy''⟩
-
 theorem exists_normalizer_lift {p : ℕ} (hp : p.Prime) {X E : Subgroup G} (θ : Subgroup ↥X)
     [θ.Normal] (hEX : E ≤ X) (hEp : IsPGroup p ↥E) (hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a)
     (hθ : ¬ p ∣ Nat.card ↥θ) {n : ↥X ⧸ θ}
@@ -163,7 +145,7 @@ theorem exists_normalizer_lift {p : ℕ} (hp : p.Prime) {X E : Subgroup G} (θ :
     exact Subgroup.mem_normalizer_iff.1 hn (π t)
   obtain ⟨k, hkT, hkn⟩ := Sec15Frattini.exists_mem_normalizer_of_isSylowOf hEXsyl hm₀N
   have hπk : π k ∈ Eb := (hTmem k).1 hkT
-  refine ⟨k⁻¹ * m₀, mem_normalizer_of_subgroupOf' hEX hkn, ?_⟩
+  refine ⟨k⁻¹ * m₀, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hEX hkn, ?_⟩
   intro e he
   have heb : π e ∈ Eb := ⟨e, he, rfl⟩
   have hne : n * π e * n⁻¹ ∈ Eb := (Subgroup.mem_normalizer_iff.1 hn (π e)).1 heb
@@ -292,7 +274,7 @@ theorem kf159ZFiveGen_of_weyl (h155 : Node155) (hMod : KFU5Mod) (hweyl : CenterW
   have hXC : X ≤ Subgroup.centralizer ({x} : Set G) := (mem_thetaComponentsAt_iff.1 hXx).1
   have hXtop : X ≠ ⊤ := by
     intro htop
-    exact EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hx1
+    exact HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hx1
       (eq_top_iff.2 (htop ▸ hXC))
   have hKX : CFSG.IsKGroup ↥X := hKP X hXtop
   have hQq : CFSG.IsQuasisimple (↥X ⧸ aschbacherSolvableCore p ↥X) :=

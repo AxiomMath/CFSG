@@ -58,14 +58,14 @@ private theorem mem_normalizer_of_comm {i j : Fin 3} {g : H8} (hi : g * sp8Z i =
     (hj : g * sp8Z j = sp8Z j * g) :
     g ∈ Subgroup.normalizer
       ((Subgroup.zpowers (sp8Z i) ⊔ Subgroup.zpowers (sp8Z j) : Subgroup H8) : Set H8) := by
-  refine mem_normalizer_sup_zpowers ?_ ?_
+  refine RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup ?_ ?_
   · rw [hi, mul_inv_cancel_right]
     exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
   · rw [hj, mul_inv_cancel_right]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
 
 private theorem swap12_mem : swap12 ∈ Subgroup.normalizer (X₁ : Set H8) := by
-  refine mem_normalizer_sup_zpowers ?_ ?_
+  refine RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup ?_ ?_
   · rw [swap12_conj.1]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
   · rw [swap12_conj.2]

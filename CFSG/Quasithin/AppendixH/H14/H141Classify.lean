@@ -6,6 +6,8 @@ public import CFSG.Quasithin.AppendixH.H14.H141Std
 public import CFSG.Quasithin.AppendixH.H14.H142Conj
 public import CFSG.Quasithin.AppendixH.H14.H142Group
 public import Certificates.Certificate490001
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,13 +20,9 @@ open CFSG.ASVolI.ChH CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.QuasithinUniqu
 
 section Search
 
-theorem c1All :
-    forallGreedyAll pos24s2 inv24s2 predC1 7 [] = true :=
-  Certificates.certificate490001
-
 theorem greedyC1 {k : ℕ} (hk : k ≤ 7) :
     forallGreedy T24s2.invols predC1 k [] = true :=
-  (forallGreedyP_eq pos24s2_eq predC1 k []).symm.trans (forallGreedyAll_le 7 [] c1All k hk)
+  (forallGreedyP_eq pos24s2_eq predC1 k []).symm.trans (forallGreedyAll_le 7 [] Certificates.certificate490001 k hk)
 
 theorem predC1_spec {l : List T24s2.Elem} (h : predC1 l = true) :
     l.length ≤ 6 ∧ (5 ≤ l.length →
@@ -214,7 +212,7 @@ theorem classify_ge5
     rw [hA'def, conjSubg]
     exact isElemAbelian_map_conj 2 h hel
   have hcard' : Nat.card ↥A' = 2 ^ k := by
-    rw [hA'def, conjSubg, card_map_conj h A, hcard]
+    rw [hA'def, conjSubg, LocalAnalysis.GLTheoremA.H1017.card_map_conj h A, hcard]
   have hkle : k ≤ 6 := rank_le_six hAT' hel' hcard'
   obtain ⟨l, hlen, hpred, hchain⟩ := exists_chain hAT' hel' (by omega) hcard'
   have h5l : 5 ≤ l.length := by rw [hlen, hkdef]; exact h5

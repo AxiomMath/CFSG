@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -134,15 +136,6 @@ theorem subgroupEquiv_apply_coe (φ : G ≃* G') {C : Subgroup G} {C' : Subgroup
     (h : ∀ g, g ∈ C ↔ φ g ∈ C') (x : C) : ((subgroupEquiv φ h x : C') : G') = φ x :=
   rfl
 
-theorem isPerfect_of_mulEquiv (e : G ≃* G') (h : Group.IsPerfect G) : Group.IsPerfect G' := by
-  refine ⟨?_⟩
-  have h1 := h.commutator_eq_top
-  rw [commutator_def] at h1 ⊢
-  have h2 := congrArg (Subgroup.map e.toMonoidHom) h1
-  rw [Subgroup.map_commutator, Subgroup.map_top,
-    MonoidHom.range_eq_top_of_surjective _ e.surjective] at h2
-  exact h2
-
 end Transport
 
 section Map
@@ -183,7 +176,7 @@ theorem RootAxisStructure.map {U A : Subgroup G} {s : SL₂ K →* G} {d : Kˣ �
       A_normal_C := hAnC
       C_decomp := fun g hg => ?_
       C_unique := fun a ha a' ha' M M' hMM => ?_
-      C_perfect := isPerfect_of_mulEquiv (subgroupEquiv φ hC) h.C_perfect
+      C_perfect := isPerfect_of_equiv (subgroupEquiv φ hC) h.C_perfect
       C_pCore := ?_
       N_eq := ?_
       A_le_N := fun x hx => (hN' x).mpr (h.A_le_N ((hA' x).mp hx))
@@ -317,3 +310,16 @@ end Map
 end KCRootAxis
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.RankThree.PartOne.KCRootAxis
+variable {G : Type*} [Group G] {K : Type} [Field K] [CharP K 2] [Finite K] {U : Subgroup G} {A : Subgroup G} {s : SL₂ K →* G} {d : Kˣ →* G} {coord : K → G} {vec : G → Fin 2 → K}
+
+omit [CharP K 2] [Finite K] in
+public theorem d_mem_N (hS : RootAxisStructure U A s d coord vec) (l : Kˣ) :
+    d l ∈ Subgroup.normalizer (U : Set G) := by
+  have := hS.ds_mem_N l 1
+  rwa [map_one, mul_one] at this
+
+end CFSG.RankThree.PartOne.KCRootAxis

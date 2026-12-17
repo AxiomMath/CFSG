@@ -1,8 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowCert
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeAutSylowCert
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowModel
+import Certificates.Kernel.LocalComp.HeAutCheck
+public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeAutSylowTests
+public import Certificates.Certificate15041
 
 public section
 
@@ -500,7 +501,7 @@ theorem sylCheck16_of (h : heSylowCheckS = true) : sylCheck16 = true := by
   exact h.2
 
 theorem sylModel16 : SylModel X16 Q16 E16 F16 U16 z16 4 :=
-  (sylFacts16 (sylCheck16_of he_sylowCheck)).toModel
+  (sylFacts16 (sylCheck16_of Certificates.certificate15041)).toModel
 
 noncomputable abbrev Y32 : Subgroup (Equiv.Perm (Fin 32)) :=
   grpN 32 GrSLit.HeldFix.hfT0Tabs32.toList
@@ -580,6 +581,6 @@ theorem sylFacts32 (h : heAutSylowCheck = true) : SylFacts Y32 Q32 E32 F32 U32 z
     exact not_mem_of_inLN hQ (rep_mulN rs (rep_powN rr i)) hi
 
 theorem sylModel32 : SylModel Y32 Q32 E32 F32 U32 z32 8 :=
-  (sylFacts32 he_autSylowCheck).toModel
+  (sylFacts32 CertificateChecks.KernelLC.HeAutCheck.heAutSylowCheck_true).toModel
 
 end CFSG.ComponentClassification.AS81.HeSylow

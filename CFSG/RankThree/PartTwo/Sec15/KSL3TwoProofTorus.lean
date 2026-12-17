@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec15.KSL3TwoProofDiag
 import CFSG.RankThree.PartTwo.Sec16.Item169StepsProofHess
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -397,7 +399,7 @@ open CFSG.Assembly.RankThreeEven (projImage)
 
 theorem ks1521TorusCent : KS1521TorusCent := by
   intro X _ _ n hn hiso r hr hr3 P hPa hPc
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model hn hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi hn hiso
   set S := projImage (slPi π 3 (2 ^ n) K) with hS
   set ψ : X →* Matrix.ProjGenLinGroup (Fin 3) K := S.subtype.comp φ.toMonoidHom with hψ
   have hψinj : Function.Injective ψ := Subtype.val_injective.comp φ.injective
@@ -427,7 +429,7 @@ theorem ks1521TorusCent : KS1521TorusCent := by
 
 theorem ks1522TorusMeet : KS1522TorusMeet := by
   intro X _ _ n hn hiso r hr hr3 P hPa hPc E hEa hE9 hEN
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model hn hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi hn hiso
   set S := projImage (slPi π 3 (2 ^ n) K) with hS
   set ψ : X →* Matrix.ProjGenLinGroup (Fin 3) K := S.subtype.comp φ.toMonoidHom with hψ
   have hψinj : Function.Injective ψ := Subtype.val_injective.comp φ.injective

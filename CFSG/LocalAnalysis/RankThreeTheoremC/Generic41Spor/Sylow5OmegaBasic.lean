@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.FamilyTools
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,7 +56,7 @@ theorem isMulCommutative_sylow_of_five_le_pRank (h : 5 ≤ pRank 5 (⊤ : Subgro
     ext x
     simp [Subgroup.mem_map, Subgroup.mem_smul_pointwise_iff_exists]
   rw [hSQ]
-  exact (CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.isMulCommutative_map_iff_of_injective
+  exact (isMulCommutative_map_iff_of_injective
     _ (MulAut.conj c).injective _).2 hQcomm
 
 theorem not_isMulCommutative_omega5 {E : Subgroup K} {g : K} (hE : IsElemAbelian 5 E)

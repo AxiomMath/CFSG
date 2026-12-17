@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G10FifteenDecomp
 public import CFSG.Quasithin.Background.G10FifteenCase1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,29 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique
 namespace G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem eq_of_hiso_of_le_sup [Finite V] {H : Subgroup (GLV V)} {I I' J : Submodule (ZMod 2) V}
-    (hI : IsIrr H I) (hI' : IsIrr H I') (hn : ¬ HIso H I' I) (hJ : IsIrr H J)
-    (hJle : J ≤ I ⊔ I') (h : HIso H J I) : J = I := by
-  let S : Set (Submodule (ZMod 2) V) := {K | IsIrr H K ∧ ¬ HIso H K I}
-  have hbot := homComp_inf_eq_bot hI S (fun K hK => hK.1) (fun K hK => hK.2)
-  have hJI : J ≤ I := by
-    intro j hj
-    obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 (hJle hj)
-    have hb1 : b ∈ homComp H I := by
-      have h1 : a + b ∈ homComp H I := le_homComp_of_hiso hJ h hj
-      have h2 : a ∈ homComp H I := le_homComp hI ha
-      have : b = (a + b) - a := by abel
-      rw [this]
-      exact (homComp H I).sub_mem h1 h2
-    have hb2 : b ∈ sSup S := le_sSup (show I' ∈ S from ⟨hI', hn⟩) hb
-    have : b ∈ homComp H I ⊓ sSup S := ⟨hb1, hb2⟩
-    rw [hbot, Submodule.mem_bot] at this
-    rw [this, add_zero]
-    exact ha
-  rcases hI.eq_bot_or_eq hJ.1 hJI with h0 | h0
-  · exact absurd h0 hJ.ne_bot
-  · exact h0
 
 namespace G108Hyp
 
@@ -64,11 +43,11 @@ theorem le_of_le_sup_conj {I : Submodule (ZMod 2) V} (hI : IrrPlus (normalClosur
     · exact hirr') hJle
   rcases hK with rfl | rfl
   · left
-    have := eq_of_hiso_of_le_sup hirr hirr' hn' hJ (by rw [← sSup_pair]; exact hJle) hJK
+    have := eq_of_hiso_of_le_sup_aux hirr hirr' hn' hJ (by rw [← sSup_pair]; exact hJle) hJK
     rw [← this]
     exact hJU
   · right
-    have := eq_of_hiso_of_le_sup hirr' hirr hn hJ (by rw [sup_comm, ← sSup_pair]; exact hJle) hJK
+    have := eq_of_hiso_of_le_sup_aux hirr' hirr hn hJ (by rw [sup_comm, ← sSup_pair]; exact hJle) hJK
     rw [← this]
     exact hJU
 
@@ -124,7 +103,7 @@ theorem centralizer_X_eq_one (h10 : G1010Concl Γ v₁ X L) (h11 : G1011Concl Γ
     have h1 : y u + u = 0 := h0
     have h2 : y u = -u := eq_neg_of_add_eq_zero_left h1
     rw [h2]
-    exact neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod2 u)
+    exact neg_eq_of_add_eq_zero_left (add_self_V u)
   have hρinv : ∀ h ∈ normalClosure Γ L, ∀ v, ρ (h v) = h (ρ v) := fun h hh v => by
     rw [hρ, hρ, map_add, hyc h hh v]
   have hinj : ∀ v ∈ J, ρ v = 0 → v = 0 := by
@@ -183,11 +162,11 @@ theorem centralizer_X_eq_one (h10 : G1010Concl Γ v₁ X L) (h11 : G1011Concl Γ
     have h1 : ρ (a : V) = ρ (b : V) := hab
     have h2 : ρ ((a : V) + (b : V)) = 0 := by
       rw [map_add, h1]
-      exact add_self_eq_zero_of_zmod2 _
+      exact add_self_V _
     have h3 : (a : V) + (b : V) = 0 := hinj _ (J.add_mem a.2.1 b.2.1) h2
     have : (a : V) = -(b : V) := eq_neg_of_add_eq_zero_left h3
     rw [this]
-    exact neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod2 _)
+    exact neg_eq_of_add_eq_zero_left (add_self_V _)
   have hrange : LinearMap.range (ρ.domRestrict (J ⊓ perp B v₁)) ≤ N ⊓ W := by
     rintro _ ⟨t, rfl⟩
     exact ⟨⟨t, t.2.1, rfl⟩, hyp.phi_mem_W hy t.2.2⟩

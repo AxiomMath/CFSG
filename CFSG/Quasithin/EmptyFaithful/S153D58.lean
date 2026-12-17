@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153D57
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxCases2
 public import CFSG.Quasithin.EmptyFaithful.S1421L11
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -17,45 +23,6 @@ namespace S153D
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem a4_orders : ∀ g : alternatingGroup (Fin 4), g ^ 2 = 1 ∨ g ^ 3 = 1 := by decide
-
-theorem a4_center : ∀ g : alternatingGroup (Fin 4),
-    (∀ l : alternatingGroup (Fin 4), g * l = l * g) → g = 1 := by decide
-
-theorem a4_card : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
-theorem card_sup_eq_mul {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hinf : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hbij : Function.Bijective
-      (fun p : A × B => (⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(A ⊔ B))) := by
-    constructor
-    · intro p q h
-      have h' : (p.1 : G) * p.2 = q.1 * q.2 := congrArg Subtype.val h
-      have h1 : (q.1 : G)⁻¹ * p.1 = q.2 * (p.2 : G)⁻¹ := by
-        calc (q.1 : G)⁻¹ * p.1 = (q.1 : G)⁻¹ * (p.1 * p.2) * (p.2 : G)⁻¹ := by group
-          _ = (q.1 : G)⁻¹ * (q.1 * q.2) * (p.2 : G)⁻¹ := by rw [h']
-          _ = q.2 * (p.2 : G)⁻¹ := by group
-      have hmem : (q.1 : G)⁻¹ * p.1 ∈ A ⊓ B :=
-        ⟨A.mul_mem (A.inv_mem q.1.2) p.1.2, h1 ▸ B.mul_mem q.2.2 (B.inv_mem p.2.2)⟩
-      rw [hinf, Subgroup.mem_bot] at hmem
-      have ha : (p.1 : G) = q.1 := by
-        calc (p.1 : G) = (q.1 : G) * ((q.1 : G)⁻¹ * p.1) := by group
-          _ = q.1 := by rw [hmem, mul_one]
-      have hb : (p.2 : G) = q.2 := by
-        have h2 : q.2 * (p.2 : G)⁻¹ = 1 := h1 ▸ hmem
-        calc (p.2 : G) = (q.2 * (p.2 : G)⁻¹)⁻¹ * q.2 := by group
-          _ = q.2 := by rw [h2, inv_one, one_mul]
-      exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-      rw [Subgroup.coe_mul_of_left_le_normalizer_right A B (le_normalizer_of_comm hAB)] at hx'
-      obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective _ hbij)).symm
 
 theorem le_oTwoUpper_oTwoUpper (X : Subgroup G) : oTwoUpper X ≤ oTwoUpper (oTwoUpper X) := by
   rw [oTwoUpper, Subgroup.closure_le]
@@ -96,7 +63,7 @@ theorem a4Data_of_isAlt {A W : Subgroup G} {c : G} (e : ↥A ≃* alternatingGro
   have hord : orderOf c = 3 := orderOf_eq_prime hc3 hc1
   have hcard12 : Nat.card A = 12 := by
     rw [Nat.card_congr e.toEquiv]
-    exact a4_card
+    exact card_alternatingGroup_four
   have hsup : W ⊔ Subgroup.zpowers c ≤ A := sup_le hWA (Subgroup.zpowers_le.2 hcA)
   have h4 : 4 ∣ Nat.card ↥(W ⊔ Subgroup.zpowers c) := by
     have := Subgroup.card_dvd_of_le (le_sup_left : W ≤ W ⊔ Subgroup.zpowers c)
@@ -111,7 +78,7 @@ theorem a4Data_of_isAlt {A W : Subgroup G} {c : G} (e : ↥A ≃* alternatingGro
   · exact (Subgroup.eq_of_le_of_card_ge hsup (by rw [hcard12]; exact hle)).symm
   · intro g hg hcen
     have h1 : e ⟨g, hg⟩ = 1 := by
-      refine a4_center _ fun l => ?_
+      refine alt_four_center _ fun l => ?_
       obtain ⟨l', rfl⟩ := e.surjective l
       rw [← map_mul, ← map_mul]
       exact congrArg e (Subtype.ext (hcen l' l'.2))
@@ -176,7 +143,7 @@ theorem pCoreOf_Y153_le_VZ_of_isAlt (h113 : StageLemma14113) (h : Hyp153 G T Mc 
   obtain ⟨y, hyA, hy3C, hyfpf⟩ := h.exists_Yplus_fpf h113 D
   have hord : ∀ g ∈ A, g ^ 2 = 1 ∨ g ^ 3 = 1 := by
     intro g hg
-    rcases a4_orders (e ⟨g, hg⟩) with h2 | h3
+    rcases alt4_pow (e ⟨g, hg⟩) with h2 | h3
     · left
       have h4 : e (⟨g, hg⟩ ^ 2) = e 1 := by rw [map_pow, h2, map_one]
       have h5 := congrArg Subtype.val (e.injective h4)
@@ -221,7 +188,7 @@ theorem pCoreOf_Y153_le_VZ_of_isAlt (h113 : StageLemma14113) (h : Hyp153 G T Mc 
     obtain ⟨a, ha, rfl⟩ := mem_cj_iff.1 hx
     exact conj_mem_centralizer_of_cj hcj₁ (hAC₁ ha)
   have hYNA : Y ≤ Subgroup.normalizer (A : Set G) :=
-    (S1421.le_normalizer_inf_centralizer hYN₁).trans (normalizer_le_normalizer_oTwoUpper C₁)
+    (normalizer_inf_centralizer hYN₁).trans (normalizer_le_normalizer_oTwoUpper C₁)
   have hYNB : Y ≤ Subgroup.normalizer (B : Set G) := by
     intro g hg
     have hg' : t⁻¹ * g * t ∈ Y := by
@@ -291,7 +258,7 @@ theorem pCoreOf_Y153_le_VZ_of_isAlt (h113 : StageLemma14113) (h : Hyp153 G T Mc 
   intro q hq
   have hqY : q ∈ Y := pCoreOf_le 2 Y hq
   have hq' : q ∈ ((A ⊔ B : Subgroup G) : Set G) := hYP hqY
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B (le_normalizer_of_comm hABc)] at hq'
+  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B (CFSG.q_normalizes_of_comm hABc)] at hq'
   obtain ⟨a, ha, b, hb, rfl⟩ := hq'
   obtain ⟨n, hn⟩ := (pCoreOf_isPGroup 2 Y) ⟨a * b, hq⟩
   have hn' : (a * b) ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn

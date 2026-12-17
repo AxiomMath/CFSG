@@ -5,6 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
 
 import TauCeti.GroupTheory.QuotientGroup.MulAut
 import CFSG.GroupTheory.KleinFourAutomorphism
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -13,16 +15,6 @@ namespace CFSG.GroupTheory
 open Subgroup QuaternionGroup
 
 variable {G : Type*} [Group G]
-
-theorem quaternionGroup_two_eq_one_or_eq_a_two_of_commute (x : QuaternionGroup 2)
-    (hx : ∀ y, x * y = y * x) : x = 1 ∨ x = a 2 := by
-  revert x
-  decide
-
-private theorem quaternionGroup_two_a_two_central (x : QuaternionGroup 2) :
-    a 2 * x = x * a 2 := by
-  revert x
-  decide
 
 theorem quaternionGroup_two_apply_a_two (α : QuaternionGroup 2 →* QuaternionGroup 2)
     (h3 : ∀ x, α (α (α x)) = x) : α (a 2) = a 2 := by
@@ -34,9 +26,9 @@ theorem quaternionGroup_two_apply_a_two (α : QuaternionGroup 2 →* QuaternionG
     intro y
     obtain ⟨z, rfl⟩ := Finite.surjective_of_injective hinj y
     calc α (a 2) * α z = α (a 2 * z) := (map_mul α _ _).symm
-      _ = α (z * a 2) := by rw [quaternionGroup_two_a_two_central]
+      _ = α (z * a 2) := by rw [quaternion_two_a_comm]
       _ = α z * α (a 2) := map_mul α _ _
-  rcases quaternionGroup_two_eq_one_or_eq_a_two_of_commute (α (a 2)) hcomm with h | h
+  rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central (α (a 2)) hcomm with h | h
   · exact absurd (hinj (by rw [h, map_one] : α (a 2) = α 1)) (by decide)
   · exact h
 
@@ -606,7 +598,7 @@ theorem mem_centerIn_of_quaternion_quotient {T N : Subgroup G} (hNT : N ≤ T)
       rcases hxπ with hx1 | hx2
       · rw [hx1]
         simp
-      · rw [hx2, ← quaternionGroup_two_a_two_central (π g)]
+      · rw [hx2, ← quaternion_two_a_comm (π g)]
         group
     have hmem : (⟨Y g, hmemT⟩ : ↥T) ∈ N.subgroupOf T := by
       rw [← hker, MonoidHom.mem_ker]
@@ -883,7 +875,7 @@ theorem card_centerIn_eq_two_mul_and_sq_eq_one_of_quaternion_quotient [Finite G]
     refine ⟨⟨c, hcZ⟩, hNOT, fun x => ?_⟩
     let xT : ↥T := ⟨(x : G), x.2.1⟩
     have hxTcent : (xT : G) ∈ centerIn T := by simp [xT]
-    rcases quaternionGroup_two_eq_one_or_eq_a_two_of_commute (π xT)
+    rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central (π xT)
       (hπcentral xT hxTcent) with hx1 | hx2
     · have hxN : (x : G) ∈ N := by
         have hmem : xT ∈ N.subgroupOf T := by
@@ -914,7 +906,7 @@ theorem card_centerIn_eq_two_mul_and_sq_eq_one_of_quaternion_quotient [Finite G]
     intro x hx
     let xT : ↥T := ⟨x, hx.1⟩
     have hxTcent : (xT : G) ∈ centerIn T := by simpa [xT] using hx
-    rcases quaternionGroup_two_eq_one_or_eq_a_two_of_commute (π xT)
+    rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central (π xT)
       (hπcentral xT hxTcent) with hx1 | hx2
     · have hxN : x ∈ N := by
         have hmem : xT ∈ N.subgroupOf T := by

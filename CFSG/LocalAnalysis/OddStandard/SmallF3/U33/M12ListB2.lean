@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.M12Model
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.M12Model
 
 public section
 
@@ -26,10 +27,6 @@ private lemma mem_projI_ker (m : M12Mod) : m ∈ projI.ker ↔ m.i = 0 := by
   constructor
   · intro h; exact Multiplicative.ofAdd.injective h
   · intro h; show Multiplicative.ofAdd m.i = 1; rw [h, ofAdd_zero]
-
-private lemma isOfFinOrder_of_orderOf_eq {g : M12Mod} {n : ℕ} (hn : 0 < n)
-    (h : orderOf g = n) : IsOfFinOrder g :=
-  isOfFinOrder_iff_pow_eq_one.mpr ⟨n, hn, by rw [← h]; exact pow_orderOf_eq_one g⟩
 
 private lemma y_decomp : ∀ (a b : Fin 4) (j : Fin 2),
     (⟨a, b, 0, j⟩ : M12Mod) = M12Mod.mx₁ ^ a.val * M12Mod.mx₂ ^ b.val * M12Mod.mtau ^ j.val := by
@@ -199,26 +196,6 @@ private lemma card_sup_model :
     Nat.card (baseGrp M12Mod.mx₁ M12Mod.mx₂ ⊔ zpowers M12Mod.mtau :
       Subgroup M12Mod) = 32 := by
   rw [Nat.card_congr supEquiv, Nat.card_prod, Nat.card_prod, Nat.card_fin, Nat.card_fin]
-
-private lemma range_inf_eq_map_comap (φ : M12Mod →* G) (K : Subgroup G) :
-    φ.range ⊓ K = (K.comap φ).map φ := by
-  rw [← Subgroup.map_comap_eq_self (f := φ) (H := φ.range ⊓ K) inf_le_left]
-  rw [Subgroup.comap_inf, MonoidHom.comap_range_self, top_inf_eq]
-
-private lemma comap_centralizer_singleton (φ : M12Mod →* G) (hφ : Function.Injective φ)
-    (m : M12Mod) :
-    (Subgroup.centralizer ({φ m} : Set G)).comap φ =
-      Subgroup.centralizer ({m} : Set M12Mod) := by
-  ext x
-  simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    apply hφ
-    rw [map_mul, map_mul]
-    exact h
-  · intro h
-    rw [commute_iff_eq] at h ⊢
-    rw [← map_mul, ← map_mul, h]
 
 private lemma centralizer_range_inf (φ : M12Mod →* G) (hφ : Function.Injective φ)
     (m : M12Mod) :

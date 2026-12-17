@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79a34SpRad
 public import CFSG.RankThree.GF2n.Tim79a34TwLower
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -86,7 +87,7 @@ private theorem tev_eigen_eq {n : ℕ} {a b : Fin n ⊕ Fin n → GaloisField 2 
       spForm_eq_zero_comm h₁, mul_one, mul_zero, add_zero]
   rw [hsp] at hφ1
   by_contra hne
-  have hd : l₁ - l₂ = 1 := (twl_gf2 _).resolve_left (sub_ne_zero.2 hne)
+  have hd : l₁ - l₂ = 1 := (gf2_eq_zero_or_one _).resolve_left (sub_ne_zero.2 hne)
   have hl : l₁ = l₂ + 1 := by linear_combination hd
   rw [hl] at e₁
   have hy1 : y₁ = (c - c₁) • a := by
@@ -114,8 +115,8 @@ theorem eq_smul_of_trans_equivariant {n : ℕ} (hn : 2 ≤ n)
     exact ⟨0, by simp⟩
   · obtain ⟨z, haz, hwz, hw'z⟩ := exists_perp_spForm_ne_zero_both
       (tev_ne_smul hab hbe he0) (tev_ne_smul hab hy₀b hy₀0)
-    have hwz1 : spForm e z = 1 := (twl_gf2 _).resolve_left hwz
-    have hw'z1 : spForm y₀ z = 1 := (twl_gf2 _).resolve_left hw'z
+    have hwz1 : spForm e z = 1 := (gf2_eq_zero_or_one _).resolve_left hwz
+    have hw'z1 : spForm y₀ z = 1 := (gf2_eq_zero_or_one _).resolve_left hw'z
     obtain ⟨z', hz'a, hz'b, hez', hy₀z'⟩ : ∃ z' : Fin n ⊕ Fin n → GaloisField 2 1,
         spForm a z' = 0 ∧ spForm b z' = 0 ∧ spForm e z' = 1 ∧ spForm y₀ z' = 1 :=
       ⟨z + spForm b z • a, (tev_corr hab haz).1, (tev_corr hab haz).2,

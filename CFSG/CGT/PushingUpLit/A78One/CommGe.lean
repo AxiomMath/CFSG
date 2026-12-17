@@ -44,7 +44,7 @@ theorem card_le_card_commutator (D : NatData L n) (l : ↥L) {a : G} (hact : Act
   obtain ⟨w, hw⟩ : ∃ w : Fin 2 → GaloisField 2 n,
       (D.φ l : Matrix (Fin 2) (Fin 2) (GaloisField 2 n)).mulVec w ≠ w := by
     by_contra hcon
-    exact hne (eq_one_of_forall_mulVec fun w => not_not.1 fun hw => hcon ⟨w, hw⟩)
+    exact hne (QuasithinUnique.Lin2.sl2_eq_one_of_fix fun w => not_not.1 fun hw => hcon ⟨w, hw⟩)
   have hy : w - (D.φ l : Matrix (Fin 2) (Fin 2) (GaloisField 2 n)).mulVec w ≠ 0 :=
     sub_ne_zero.2 (Ne.symm hw)
   choose s hs using fun c : GaloisField 2 n => D.ψ_surj (Multiplicative.ofAdd (c • w))

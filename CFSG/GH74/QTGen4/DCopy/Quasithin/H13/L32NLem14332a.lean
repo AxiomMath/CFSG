@@ -45,7 +45,7 @@ theorem card_img_conj_zU_F4 [CFSG.GH74.QTGen4.Finite4 G] (h12810 : Lemma12_8_10_
     constructor
     · rintro ⟨hxN, h1⟩
       refine Subgroup.mem_inf.mpr ⟨hx, hle hx,
-        normalizer_le_normalizer_centerOf _ hxN, fun u hu => ?_⟩
+        normalizer_le_normalizer_centerOf_self _ hxN, fun u hu => ?_⟩
       exact (L128A.HatU.rho_eq_one_iff D ⟨x, hxN⟩).mp h1 u hu
     · intro h1
       obtain ⟨-, ⟨-, -, h2⟩⟩ := Subgroup.mem_inf.mp h1

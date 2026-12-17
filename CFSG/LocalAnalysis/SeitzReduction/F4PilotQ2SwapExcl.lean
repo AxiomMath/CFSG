@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapEdgeChains
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapPair
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,11 +15,8 @@ open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.Quasithin (perfectCore perfectCore_le le_perfectCore_of_perfect)
 
-theorem ordF4_two_eq : CFSG.Open.ordF4 2 = 2 ^ 24 * 197358525 := by
-  norm_num [CFSG.Open.ordF4]
-
 theorem not_sq_card_titsD_dvd_ordF4_two : ¬ 17971200 * 17971200 ∣ CFSG.Open.ordF4 2 := by
-  rw [ordF4_two_eq]
+  rw [LargeExtraspecial.A2Mod.FrF.ordF4_two_eq]
   decide
 
 theorem two_pow_eleven_dvd_card_titsD : 2 ^ 11 ∣ (17971200 : ℕ) := ⟨8775, by norm_num⟩
@@ -29,7 +28,7 @@ theorem factorization_two_mul_card_mulAut_F4_two [Finite K] [CharP K ReeTag.F4.p
     (2 * Nat.card (MulAut (adjointGroup .F4 K))).factorization 2 = 26 := by
   have hK' : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
   rw [card_mulAut_F4 le_rfl K hK', CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4, hK,
-    ordF4_two_eq, show 2 * (2 ^ 24 * 197358525 * (2 * 1)) = 2 ^ 26 * 197358525 by norm_num,
+    LargeExtraspecial.A2Mod.FrF.ordF4_two_eq, show 2 * (2 ^ 24 * 197358525 * (2 * 1)) = 2 ^ 26 * 197358525 by norm_num,
     Nat.factorization_def _ Nat.prime_two, Nat.multiplicity_mul (by positivity) (by norm_num),
     Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by decide)]
 
@@ -59,7 +58,7 @@ theorem twenty_le_factorization_card_fixedSubgroup_F4_two [Finite K] [CharP K 2]
   have hwo : orderOf w = 2 := orderOf_eq_prime (by rw [sq]; exact hw2) hw1
   have hdvd := ClassReps.pow_twenty_dvd_card_centralizer hwo
   rw [hK] at hdvd
-  rw [E8Pilot.fixedSubgroup_conj_eq_centralizer]
+  rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
   exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').1 hdvd
 
 section Tits
@@ -73,11 +72,11 @@ theorem exists_perfect_le_reeFixed_card_eq [Finite K] [CharP K ReeTag.F4.prime]
   set R := reeFixed ReeTag.F4 K 0 with hRdef
   have hS : Group.IsPerfect (commutator R) := by
     have := commutator_reeFixed_simple (K := K) hK
-    refine isPerfect_of_isSimpleGroup_of_exists_ne ?_
+    refine Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup ?_
     by_contra! hcomm
     have hZ : center (commutator R) = ⊤ :=
       eq_top_iff.2 fun z _ => mem_center_iff.2 fun g => hcomm g z
-    rw [center_commutator_reeFixed hK] at hZ
+    rw [LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK] at hZ
     obtain ⟨u, v, huv⟩ := exists_pair_ne (commutator R)
     have hu : u ∈ (⊥ : Subgroup (commutator R)) := hZ ▸ mem_top u
     have hv : v ∈ (⊥ : Subgroup (commutator R)) := hZ ▸ mem_top v

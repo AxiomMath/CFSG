@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Case5
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Case5HatA6Nine
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.AutRank
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.ConjTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -93,34 +94,6 @@ theorem case5_two_pow_mod_nine {L : Subgroup (GLV V)} (hirr : IsIrr L ⊤)
   rwa [natCard_multiplicative] at h9
 
 
-theorem case5_mulAut_eq_of_mem_center {N : Type*} [Group N] (hperf : commutator N = ⊤)
-    {φ ψ : MulAut N} (h : ∀ x : N, (ψ x)⁻¹ * φ x ∈ Subgroup.center N) : φ = ψ := by
-  let f : N →* Subgroup.center N :=
-    { toFun := fun x => ⟨(ψ x)⁻¹ * φ x, h x⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun x y => by
-        apply Subtype.ext
-        show (ψ (x * y))⁻¹ * φ (x * y) = ((ψ x)⁻¹ * φ x) * ((ψ y)⁻¹ * φ y)
-        have hc := Subgroup.mem_center_iff.1 (h x) (ψ y)⁻¹
-        rw [map_mul, map_mul, mul_inv_rev]
-        calc (ψ y)⁻¹ * (ψ x)⁻¹ * (φ x * φ y)
-            = (ψ y)⁻¹ * ((ψ x)⁻¹ * φ x) * φ y := by simp only [mul_assoc]
-          _ = ((ψ x)⁻¹ * φ x) * (ψ y)⁻¹ * φ y := by rw [hc]
-          _ = ((ψ x)⁻¹ * φ x) * ((ψ y)⁻¹ * φ y) := by simp only [mul_assoc] }
-  have hker : commutator N ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.2
-      (Subtype.ext (Subgroup.mem_center_iff.1 (f b).2 (f a : N)))
-  rw [hperf] at hker
-  ext x
-  have h1 : f x = 1 := hker (Subgroup.mem_top x)
-  have h2 : (ψ x)⁻¹ * φ x = 1 := congrArg Subtype.val h1
-  exact (inv_mul_eq_one.1 h2).symm
-
 @[expose] def case5_quotAut (N : Type) [Group N] : MulAut N →* MulAut (N ⧸ Subgroup.center N) where
   toFun φ := QuotientGroup.congr _ _ φ (Subgroup.map_center_eq φ)
   map_one' := by
@@ -139,7 +112,7 @@ theorem case5_quotAut_injective (N : Type) [Group N] (hperf : commutator N = ⊤
     Function.Injective (case5_quotAut N) := by
   rw [injective_iff_map_eq_one]
   intro φ hφ
-  refine case5_mulAut_eq_of_mem_center hperf (ψ := 1) ?_
+  refine mulAut_eq_of_mem_center hperf (ψ := 1) ?_
   intro x
   have := congrArg (fun a : MulAut (N ⧸ Subgroup.center N) => a (QuotientGroup.mk x)) hφ
   simp only [case5_quotAut_mk, MulAut.one_apply] at this

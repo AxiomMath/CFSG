@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecPartNear
 public import CFSG.GroupTheory.QuasiDihedralFusion.CharPowerBasic
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootSec
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -50,7 +54,7 @@ theorem exactShape_quotient_central {x t : H} [(zpowers x).Normal]
       intro c
       apply Subtype.ext
       exact Subgroup.mem_center_iff.1 (hPc hbP) c
-    rw [center_eq_bot_of_alt (by omega) eB, Subgroup.mem_bot] at hbc
+    rw [center_eq_bot_of_mulEquiv_alt (by omega) eB, Subgroup.mem_bot] at hbc
     exact congrArg Subtype.val hbc
   have hinj : Function.Injective ((QuotientGroup.mk' P).domRestrict B) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -182,23 +186,6 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ} {Q : Subgrou
   ((corr (X := G) e (altSub F)).subgroupOf (centralizer ({x} : Set G))).map
     (QuotientGroup.mk' (zpowers (selfC x)))
 
-omit [Finite G] in
-theorem card_fixFin_add_card_support (σ : Perm (Fin n)) : (fixFin σ).card + σ.support.card = n := by
-  have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
-    (fun i => σ i = i)
-  simp only [Finset.card_univ, Fintype.card_fin] at h
-  have hs : σ.support = Finset.univ.filter (fun i => ¬ σ i = i) := by
-    ext i
-    simp [Perm.mem_support]
-  rw [hs]
-  exact h
-
-omit [Finite G] in
-theorem card_fixFin_of_isSwap {σ : Perm (Fin n)} (hσ : σ.IsSwap) : (fixFin σ).card = n - 2 := by
-  have h := card_fixFin_add_card_support σ
-  rw [Perm.card_support_eq_two.2 hσ] at h
-  omega
-
 theorem permOf_self (h : Setting G L n) (d : Cyc L Q z) (e : L ≃* alternatingGroup (Fin n))
     (hz : z ∈ centralizer ({z} : Set G)) : permOf h d e hz = 1 :=
   (rho_eq_one_iff e h.hn _).2 (d.le d.mem)
@@ -260,7 +247,7 @@ theorem exactShape_twoSec (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L Q 
   have hz2 : z * z = 1 := d.mul_self
   have hzxc : z * x = x * z := mem_centralizer_singleton_iff.1 hzx
   set F : Finset (Fin n) := fixFin (permOf h d e hx) with hF
-  have hFcard : F.card = n - 2 := card_fixFin_of_isSwap hτ
+  have hFcard : F.card = n - 2 := AltStdCycTwo.Two.card_fixFin_of_isSwap' hτ
   set C := centralizer ({x} : Set G) with hC
   set R := corr (X := G) e (altSub F) with hR
   have hRx : R ≤ C := by
@@ -333,10 +320,10 @@ theorem exactShape_twoSec (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L Q 
       refine hfix i ?_
       rw [hF, mem_fixFin, hτe, swap_apply_of_ne_of_ne hip hiq]
     have hzt : (⟨z, hzx⟩ : ↥C) ∈ zpowers (⟨z, hzx⟩ : ↥C) ⊔ zpowers (selfC x) :=
-      mem_sup_left (mem_zpowers _)
+      Subgroup.mem_sup_left (mem_zpowers _)
     have hxt : selfC x ∈ zpowers (⟨z, hzx⟩ : ↥C) ⊔ zpowers (selfC x) :=
-      mem_sup_right (mem_zpowers _)
-    rcases eq_one_or_eq_of_fixes_compl hpq hcomp with hp1 | hpτ
+      Subgroup.mem_sup_right (mem_zpowers _)
+    rcases eq_one_or_eq_swap hpq hcomp with hp1 | hpτ
     ·
       have hι1 : (swapIota h d T e (permOf h d e hyz) : G) = 1 := by
         rw [hp1, map_one]; rfl
@@ -391,12 +378,12 @@ theorem centralizer_singleton_ne_top (h : Setting G L n) {x : G} (hx1 : x ≠ 1)
     intro g
     have : g ∈ centralizer ({x} : Set G) := htop ▸ Subgroup.mem_top g
     exact mem_centralizer_singleton_iff.1 this
-  rw [center_eq_bot_of_simple_nonabelian h.std.simple h.std.nonab, Subgroup.mem_bot] at hc
+  rw [center_eq_bot_of_simple' h.std.simple h.std.nonab, Subgroup.mem_bot] at hc
   exact hx1 hc
 
 theorem isKGroupCat_twoSec (h : Setting G L n) {x : G} (hx1 : x ≠ 1) :
     CFSG.SectionRank.IsKGroupCat (TwoSec x) :=
-  (isKGroupCat_of_kProper h.std.kProper _ (centralizer_singleton_ne_top h hx1)).quotient _
+  (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper h.std.kProper _ (centralizer_singleton_ne_top h hx1)).quotient _
 
 theorem oddCore_twoSec_eq_bot (h : Setting G L n) {x : G} (hx : orderOf x = 2) :
     CFSG.oddCore (TwoSec x) = ⊥ := by

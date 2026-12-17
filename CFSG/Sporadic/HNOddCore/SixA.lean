@@ -1,17 +1,12 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.FourPairComp
-public import CFSG.Sporadic.HNOddCore.SixCheck
-public import Certificates.Certificate2084
-public import Certificates.Certificate2087
-public import Certificates.Certificate2091
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import Certificates.Kernel.Sporadic.OddCore.HN2092
+public import CFSG.Sporadic.HNOddCore.SixCheckInputs
 
 public noncomputable section
 
@@ -43,14 +38,11 @@ theorem om0_cert :
 theorem hL1 :
     PtList InvData.f6Arr.size om0L := ptList_of_pointsOK (orbitCertOK_spec om0_cert).2.1
 
-theorem om0L_size :
-    om0L.size = 1100 := o6_size (i := 1) (by norm_num)
-
 @[expose] def om0X : Array ℕ := om0L.map fun j => InvData.f6Arr[j]!
 
 theorem om0X_size' : om0X.size = om0L.size := by rw [om0X, Array.size_map]
 
-theorem om0X_size : om0X.size = 1100 := by rw [om0X_size', om0L_size]
+theorem om0X_size : om0X.size = 1100 := by rw [om0X_size', CertificateChecks.KernelSpor.HN2092.om0L_size]
 
 theorem om0X_get {k : ℕ} (hk : k < om0L.size) : om0X[k]! = InvData.f6Arr[om0L[k]!]! := by
   rw [om0X, getElem!_pos _ k (by simpa using hk), Array.getElem_map, getElem!_pos om0L k hk]
@@ -105,7 +97,7 @@ theorem om0Gens_get
     {s : ℕ} (hs : s < 12) {k : ℕ} (hk : k < 1100) :
     (om0Gens[s]!)[k]! = (posArr InvData.f6Arr.size om0L)[(InvData.s6Perms[s]!)[om0L[k]!]!]! := by
   have hs' : s < InvData.s6Perms.size := by rw [row6_parts.2.2.2.2.1]; exact hs
-  have hk' : k < om0L.size := by rw [om0L_size]; exact hk
+  have hk' : k < om0L.size := by rw [CertificateChecks.KernelSpor.HN2092.om0L_size]; exact hk
   rw [om0Gens, getElem!_pos _ s (by simpa using hs'), Array.getElem_map,
     ← getElem!_pos InvData.s6Perms s hs', restrictTab, getElem!_pos _ k (by simpa using hk'),
     Array.getElem_map, ← getElem!_pos om0L k hk', data_parts.2.2.1]
@@ -118,7 +110,7 @@ theorem prep_phi6
   refine prep_cast om0X_size (prep_resHom_of_smul hC6 _ fun k => ?_)
   have hk : (k : ℕ) < om0L.size := by rw [← om0X_size']; exact k.2
   obtain ⟨hlt, heq⟩ := hcl k hk s hs'
-  have hk1100 : (k : ℕ) < 1100 := by rw [← om0L_size]; exact hk
+  have hk1100 : (k : ℕ) < 1100 := by rw [← CertificateChecks.KernelSpor.HN2092.om0L_size]; exact hk
   rw [om0Gens_get hs hk1100]
   refine ⟨hlt.trans_eq om0X_size'.symm, ?_⟩
   rw [hO1_pt, hO1_pt]
@@ -234,3 +226,27 @@ theorem card_phi6_range_le :
   omega
 
 end CFSG.Sporadic.HNOddCore
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoSporadic.HN
+open CFSG.Sporadic.HNSchreier
+open CFSG.Sporadic.HNSchreier.Native
+open CFSG.ONSchreier
+open CFSG.ONSchreier.Native
+open CFSG.Sporadic.HNOddCore.Native
+open CFSG.Sporadic.HNOddCore
+open scoped commutatorElement
+
+public theorem om0Gens_size : om0Gens.size = 12 := by
+  simp [om0Gens, row6_parts.2.2.2.2.1]
+
+end CFSG.ComponentClassification.RankTwoSporadic.HN
+
+namespace CFSG.EvenSporadicStandard.TwoHS
+open CFSG.Sporadic.HNSchreier
+open CFSG.Sporadic.HNOddCore
+
+public theorem coe_t6C : ((t6C : C6) : JH) = aJ := rfl
+
+end CFSG.EvenSporadicStandard.TwoHS

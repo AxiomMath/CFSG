@@ -48,7 +48,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -66,7 +65,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214f
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Bridge
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.FFC7G
@@ -120,7 +118,6 @@ public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralize
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main

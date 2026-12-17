@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.RankOneTorusPart1
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 @[expose] public section
 
@@ -18,7 +19,7 @@ theorem eq_one_of_prod_zpow_cartan' {n : ℕ} {A : Matrix (Fin n) (Fin n) ℤ}
   have key : ∏ m, (∏ j, u j ^ A j m) ^ B m l = u l := by
     simp only [← Finset.prod_zpow, ← zpow_mul]
     rw [Finset.prod_comm]
-    simp only [← zpow_finset_sum']
+    simp only [← zpow_finset_sum]
     have h : ∀ j, ∑ m, A j m * B m l = if j = l then 1 else 0 := fun j => by
       have := congrFun (congrFun hB j) l
       rw [Matrix.mul_apply, Matrix.one_apply] at this
@@ -55,15 +56,11 @@ theorem torus_le_charSub'
       Finsupp.single b 1
   exact torusElt_single j s b
 
-theorem cartan_mul_cartanInvF4_check :
-    Tag.cartan .F4 * CFSG.LieType.Chevalley.cartanInvF4 = 1 := by
-  decide +kernel
-
 omit [CharP K 2] in
 theorem torus_iSupIndep :
     iSupIndep (torus (τ := Tag.F4) K) := by
   have hB : Tag.cartan .F4 * CFSG.LieType.Chevalley.cartanInvF4 = 1 :=
-    cartan_mul_cartanInvF4_check
+    CFSG.LieType.Chevalley.cartan_mul_cartanInv_F4
   intro i
   rw [disjoint_iff]
   refine eq_bot_iff.2 fun g hg => ?_
@@ -91,7 +88,7 @@ theorem torus_iSupIndep :
     rw [h1] at h2
     have h4 := congrArg (fun x : RootModule Tag.F4 K =>
       x (Sum.inr ⟨Pi.single m 1, isRoot_single Tag.F4 m⟩)) h2
-    simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h4
+    simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h4
     exact Units.ext h4
   set u : Fin Tag.F4.rank → Kˣ := Function.update t i s⁻¹ with hu_def
   have hu : ∀ m, ∏ j, u j ^ Tag.cartan Tag.F4 j m = 1 := by
@@ -132,17 +129,6 @@ theorem eq_one_of_mem_normalizer_f4Datum
       Set ↥(adjointGroup Tag.F4 K))) :
     u = 1 :=
   eq_one_of_mem_normalizer (rootOperatorFamily Tag.F4) i hu hn
-
-omit [CharP K 2] in
-theorem torus_commute_f4Datum
-    {i j : Fin Tag.F4.rank} {g h : ↥(adjointGroup Tag.F4 K)}
-    (hg : g ∈ torus (τ := Tag.F4) K i) (hh : h ∈ torus (τ := Tag.F4) K j) : Commute g h :=
-  torus_commute hg hh
-
-omit [CharP K 2] in
-theorem torus_iSupIndep_f4Datum
-    : iSupIndep (torus (τ := Tag.F4) K) :=
-  torus_iSupIndep
 
 end ActualF4
 

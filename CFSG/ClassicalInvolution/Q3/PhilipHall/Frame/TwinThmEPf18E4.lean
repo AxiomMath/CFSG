@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitE4Base
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12Coprime
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge.GoodLift
 public import CFSG.ClassicalInvolution.Uniform.U5Comp
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +51,7 @@ theorem alt2_of_twin_centralizes {Y : Type} [Group Y] [Finite Y] {Δ : Set (Subg
     hco (Subgroup.commutator_mem_commutator ha hb)
   have hb0 : ⁅a, b⁆ = 1 :=
     TwinExitPf12.eq_one_of_odd_orderOf_of_pGroup (htwo _ hKx) (oddCoreOf_le_self _ h0.1)
-      (TwinExitPf12.odd_orderOf_of_mem_odd (odd_natCard_oddCoreOf _) h0.1)
+      (TwinExitPf12.odd_orderOf_of_mem_odd (Asc77.oddCoreOf_odd_natCard _) h0.1)
   rw [commutatorElement_def] at hb0
   calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
     _ = b * a := by rw [hb0, one_mul]

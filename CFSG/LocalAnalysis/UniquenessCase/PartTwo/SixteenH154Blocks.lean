@@ -12,13 +12,13 @@ open scoped commutatorElement
 
 theorem s16h_bl_isElemAbelian {X : Type*} [Group X] {L : Subgroup X} {p r : ℕ}
     (h : IsElemAbelianOfRank p r ↥L) : IsElemAbelian p L :=
-  ⟨⟨⟨fun a b => Subtype.ext (congrArg Subtype.val (s16h_dc_comm_of_elem h a b))⟩⟩,
+  ⟨⟨⟨fun a b => Subtype.ext (congrArg Subtype.val (s16e_comm_of_elem h a b))⟩⟩,
     fun x hx => by
       simpa using congrArg Subtype.val (s16h_dc_pow_eq_one_of_elem h ⟨x, hx⟩)⟩
 
 theorem s16h_bl_le_pRank {X : Type*} [Group X] [Finite X] {L : Subgroup X} {p r : ℕ} (hp : 1 < p)
     (h : IsElemAbelianOfRank p r ↥L) : r ≤ CFSG.Open.pRank p L :=
-  CFSG.SectionRank.le_pRank hp le_rfl (s16h_bl_isElemAbelian h) (s16h_dc_card_of_elem h)
+  CFSG.SectionRank.le_pRank hp le_rfl (s16h_bl_isElemAbelian h) (He16.card_isElemAbelianOfRank h)
 
 section Conc
 
@@ -180,7 +180,7 @@ theorem s16h_der_exists_central_of_abelian {A L : Subgroup X} {t : X} {p r : ℕ
   refine ⟨⁅L, Subgroup.zpowers t⁆, hB, hLt, ?_, ?_, ?_⟩
   · exact (s16h_bl_isElemAbelian hE).mono hB
   · intro b hb l hl
-    exact congrArg Subtype.val (s16h_dc_comm_of_elem hE ⟨b, hB hb⟩ ⟨l, hl⟩)
+    exact congrArg Subtype.val (s16e_comm_of_elem hE ⟨b, hB hb⟩ ⟨l, hl⟩)
   · exact Subgroup.commutator_mono hLA (Subgroup.zpowers_le.2 htA)
 
 theorem s16h_der_exists_central_of_extraspecial {A L : Subgroup X} {p : ℕ} (hp : p.Prime)

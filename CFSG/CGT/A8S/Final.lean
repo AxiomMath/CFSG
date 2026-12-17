@@ -18,6 +18,6 @@ theorem a8SylowInput :
   a8SylowInput_of_parts (holtA9Statement_of_holt CFSG.Holt.H78.holtTheorem1)
     (coreStatementA8_of_holt CFSG.Holt.H78.holtTheorem1)
     (pairStatementA8_of_holt CFSG.Holt.H78.holtTheorem1) n0StatementA8 l2StatementA8_of_n0
-    r3StatementA8 (r5StatementA8_of_card_le ⟨finite_pg_relsN0A8, card_pg_relsN0A8.le⟩)
+    r3StatementA8 (r5StatementA8_of_card_le ⟨CFSG.CGT.A8S.n0Model_finitePG, card_pg_relsN0A8.le⟩)
 
 end CFSG.CGT.A8S

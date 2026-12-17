@@ -6,6 +6,7 @@ public import CFSG.LieType.Steinberg.CentralExt.CoverTransfer
 public import CFSG.LieType.Chevalley.TwistedE6EvenCover
 public import CFSG.Adapters.TauCetiExceptional.EvenAll
 public import CFSG.LieType.Steinberg.CentralExt.GriessClassical
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem twistedE6_center_derived_eq_bot {K : Type} [Field K] [Finite K] {θ : K 
     have : Group.IsPerfect (fixedGroup K θ ⧸ Subgroup.center (fixedGroup K θ)) :=
       Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
     exact Group.IsPerfect.commutator_eq_top
-  have hZ := CFSG.AGLEmbedding.center_quotient_center_eq_bot_of_commutator_eq_top hperf
+  have hZ := center_quotient_center_eq_bot_of_commutator_eq_top hperf
   rw [eq_bot_iff]
   intro z hz
   have hz' : e.symm z ∈ Subgroup.center (fixedGroup K θ ⧸ Subgroup.center (fixedGroup K θ)) :=

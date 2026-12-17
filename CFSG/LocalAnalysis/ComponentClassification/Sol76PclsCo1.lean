@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsMain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Perf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.UniqueCo1
 public import CFSG.Monster.Existence.Compat.Co1Iso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -55,7 +57,7 @@ theorem sporadicCoverRankInput_Co1 :
     rw [← map_pow, hA2 g hg, map_one]
   have hA : CFSG.IsElementaryAbelian 2 A :=
     { toIsMulCommutative :=
-        ⟨⟨fun a b => Subtype.ext (DoubleCoverLift.mul_comm_of_sq_eq_one hA'2 a.2 b.2)⟩⟩
+        ⟨⟨fun a b => Subtype.ext (FooteLit.commute_of_sq_eq_one hA'2 a.2 b.2)⟩⟩
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a =>
         Subtype.ext (hA'2 a a.2) }
   have hcard : Nat.card A = 2 ^ 12 := by

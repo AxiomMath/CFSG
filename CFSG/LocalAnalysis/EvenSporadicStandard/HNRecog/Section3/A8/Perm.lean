@@ -1,26 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private lemma mem_alt_mul_swap (a b c d : Fin 8) (hab : a ≠ b) (hcd : c ≠ d) :
-    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin 8) := by
-  rw [Equiv.Perm.mem_alternatingGroup, map_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd]
-  decide
-
-private lemma cycleType_mul_swap_swap (a b c d : Fin 8) (hab : a ≠ b) (hcd : c ≠ d)
-    (hdisj : Equiv.Perm.Disjoint (Equiv.swap a b) (Equiv.swap c d)) :
-    (Equiv.swap a b * Equiv.swap c d).cycleType = {2, 2} := by
-  rw [Equiv.Perm.Disjoint.cycleType_mul hdisj, (Equiv.Perm.isCycle_swap hab).cycleType,
-    (Equiv.Perm.isCycle_swap hcd).cycleType, Equiv.Perm.card_support_swap hab,
-    Equiv.Perm.card_support_swap hcd]
-  norm_num [Multiset.replicate_succ]
 
 private lemma commute_swap_self (s : Equiv.Perm (Fin 8)) (hs2 : s ^ 2 = 1) (i : Fin 8) :
     s * Equiv.swap i (s i) = Equiv.swap i (s i) * s := by
@@ -121,7 +109,7 @@ theorem isConj_of_cycleType_two_two {s t : alternatingGroup (Fin 8)}
     (ht : (t : Equiv.Perm (Fin 8)).cycleType = {2, 2}) : IsConj s t := by
   apply alternatingGroup.isConj_of
   · exact Equiv.Perm.isConj_iff_cycleType_eq.2 (hs.trans ht.symm)
-  · have hcard : (s : Equiv.Perm (Fin 8)).support.card = 4 := by
+  · have hcard : (s : Equiv.Perm (Fin 8)).supportFinset.card = 4 := by
       rw [← Equiv.Perm.sum_cycleType, hs]
       decide
     rw [hcard]

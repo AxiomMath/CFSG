@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinDiscBase
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPfTq
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -68,7 +69,7 @@ theorem frame_J_mem_dstarCompR (s : SettingR r n R S t₀ K K' z u J t W) :
   have hΩ := s.core.hyp
   have hf := s.data.frame
   exact Relation.ReflTransGen.single ⟨hf.hJ.1, Or.inl
-    (omegaNbr_subset_omegaStarNbr_gen hΩ K (hf.hJ.2 K (mem_twinSet_self hf.mem hf.hz)))⟩
+    (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ K (hf.hJ.2 K (mem_twinSet_self hf.mem hf.hz)))⟩
 
 theorem centralizer_le_sigmaStarNorm_of_sylCentR (s : SettingR r n R S t₀ K K' z u J t W) {c : Y}
     {J₀ : Subgroup Y} (hJ₀ : J₀ ∈ SylCent (CoreAssembly.conjClass (tightCore R)) c)
@@ -111,7 +112,7 @@ theorem ySigmaR (hT : DiscTqUR r n) (s : SettingR r n R S t₀ K K' z u J t W)
   obtain ⟨g, -, hJ₀nbr, hJ₀⟩ := exists_sylCent_u hΩ hf
   have hJ₀d : conjSub g J ∈ dstarComp (CoreAssembly.conjClass (tightCore R)) K :=
     Relation.ReflTransGen.single ⟨hJ₀.1, Or.inl
-      (omegaNbr_subset_omegaStarNbr_gen hΩ K (hJ₀nbr.2 K (mem_twinSet_self hf.mem hf.hz)))⟩
+      (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ K (hJ₀nbr.2 K (mem_twinSet_self hf.mem hf.hz)))⟩
   exact centralizer_le_sigmaStarNorm_of_sylCentR s hJ₀ hJ₀d (hT Y R S t₀ K K' z u J t W s hα)
 
 end Derived

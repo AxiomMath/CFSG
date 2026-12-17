@@ -3,6 +3,8 @@ module
 public import CFSG.OddTranspositions.PartThree.Nine.SixAEightSetup
 import CFSG.OddTranspositions.PartThree.Nine.FinalNonabelian
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightCoordinates
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,79 +21,6 @@ namespace NineSixSetting
 
 variable {hC : HypothesisC D} {T : Sylow 2 (Halpha D hC.alpha)} {S : Sylow 2 G}
   {U : Subgroup G}
-
-omit [Finite G] in
-private theorem exists_mul_eq_of_mem_sup {K H : Subgroup G}
-    (hKH : K ≤ Subgroup.normalizer (H : Set G)) {m : G} (hm : m ∈ K ⊔ H) :
-    ∃ k ∈ K, ∃ x ∈ H, k * x = m := by
-  let P : Subgroup G :=
-    { carrier := {m | ∃ k ∈ K, ∃ x ∈ H, k * x = m}
-      mul_mem' := by
-        rintro _ _ ⟨k₁, hk₁, x₁, hx₁, rfl⟩ ⟨k₂, hk₂, x₂, hx₂, rfl⟩
-        refine ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, k₂⁻¹ * x₁ * k₂⁻¹⁻¹ * x₂,
-          H.mul_mem ((Subgroup.mem_normalizer_iff.mp (hKH (K.inv_mem hk₂)) x₁).mp hx₁) hx₂, ?_⟩
-        group
-      one_mem' := ⟨1, K.one_mem, 1, H.one_mem, mul_one 1⟩
-      inv_mem' := by
-        rintro _ ⟨k, hk, x, hx, rfl⟩
-        refine ⟨k⁻¹, K.inv_mem hk, k * x⁻¹ * k⁻¹,
-          (Subgroup.mem_normalizer_iff.mp (hKH hk) x⁻¹).mp (H.inv_mem hx), ?_⟩
-        group }
-  exact (sup_le (fun k hk => ⟨k, hk, 1, H.one_mem, mul_one k⟩)
-    (fun x hx => ⟨1, K.one_mem, x, hx, one_mul x⟩) : K ⊔ H ≤ P) hm
-
-omit [Finite G] in
-private theorem card_sup_of_le_normalizer {K H : Subgroup G}
-    (hKH : K ≤ Subgroup.normalizer (H : Set G)) (hinf : K ⊓ H = ⊥) :
-    Nat.card ↥(K ⊔ H) = Nat.card K * Nat.card H := by
-  rw [← Nat.card_prod]
-  refine (Nat.card_eq_of_bijective (fun p : K × H => (⟨p.1 * p.2, (K ⊔ H).mul_mem
-    (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ : ↥(K ⊔ H))) ⟨?_, ?_⟩).symm
-  · rintro ⟨⟨k₁, hk₁⟩, ⟨x₁, hx₁⟩⟩ ⟨⟨k₂, hk₂⟩, ⟨x₂, hx₂⟩⟩ h12
-    have h12 : k₁ * x₁ = k₂ * x₂ := congrArg Subtype.val h12
-    have hk : k₂⁻¹ * k₁ ∈ K ⊓ H := ⟨K.mul_mem (K.inv_mem hk₂) hk₁, by
-      rw [show k₂⁻¹ * k₁ = x₂ * x₁⁻¹ by rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h12]; group]
-      exact H.mul_mem hx₂ (H.inv_mem hx₁)⟩
-    rw [hinf, Subgroup.mem_bot, inv_mul_eq_one] at hk
-    subst hk
-    simp only [mul_right_inj] at h12
-    subst h12
-    rfl
-  · rintro ⟨m, hm⟩
-    obtain ⟨k, hk, x, hx, rfl⟩ := exists_mul_eq_of_mem_sup hKH hm
-    exact ⟨(⟨k, hk⟩, ⟨x, hx⟩), rfl⟩
-
-omit [Finite G] in
-private theorem eq_one_or_eq_of_mem_zpowers {a m : G} (ha : a * a = 1)
-    (hm : m ∈ Subgroup.zpowers a) : m = 1 ∨ m = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hm
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two, ha]
-  rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h]
-  · exact Or.inl (zpow_zero a)
-  · exact Or.inr (zpow_one a)
-
-private theorem sup_zpowers_eq {H K : Subgroup G} (hHK : H ≤ K)
-    (hcard : Nat.card K = 2 * Nat.card H) {w : G} (hwK : w ∈ K) (hwH : w ∉ H) :
-    H ⊔ Subgroup.zpowers w = K := by
-  have hle : H ⊔ Subgroup.zpowers w ≤ K := sup_le hHK (Subgroup.zpowers_le.mpr hwK)
-  have hH0 : 0 < Nat.card H := Nat.card_pos
-  have hdvd1 : Nat.card H ∣ Nat.card ↥(H ⊔ Subgroup.zpowers w) :=
-    Subgroup.card_dvd_of_le le_sup_left
-  have hdvd2 : Nat.card ↥(H ⊔ Subgroup.zpowers w) ∣ Nat.card K := Subgroup.card_dvd_of_le hle
-  have hne : Nat.card ↥(H ⊔ Subgroup.zpowers w) ≠ Nat.card H := fun he =>
-    hwH ((Subgroup.eq_of_le_of_card_ge le_sup_left he.le) ▸
-      Subgroup.mem_sup_right (Subgroup.mem_zpowers w))
-  obtain ⟨c, hc⟩ := hdvd1
-  obtain ⟨d, hd⟩ := hdvd2
-  rw [hcard, hc, mul_assoc] at hd
-  have hcd : c * d = 2 := Nat.eq_of_mul_eq_mul_left hH0 (hd.symm.trans (mul_comm 2 _))
-  have hc1 : c ≠ 1 := fun h1 => hne (by rw [hc, h1, mul_one])
-  have hc2 : c = 2 := by
-    rcases Nat.dvd_prime Nat.prime_two |>.mp (Dvd.intro d hcd) with h | h
-    · exact absurd h hc1
-    · exact h
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, hc, hc2, mul_comm])
 
 private theorem card_inf_centralizer_eq_four {W : Subgroup G}
     (hcomm : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v) (hsq : ∀ v ∈ W, v * v = 1)
@@ -159,27 +88,6 @@ private theorem card_inf_centralizer_eq_four {W : Subgroup G}
     calc 8 = Nat.card κ.range * Nat.card F := hmul.symm
       _ ≤ Nat.card F * Nat.card F := Nat.mul_le_mul_right _ hrangeF
   interval_cases h : Nat.card F <;> omega
-
-omit [Finite G] in
-private theorem zpowers_le_normalizer_of_commute {a b : G} (hab : a * b = b * a) :
-    Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-  rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
-  intro m
-  have hc : ∀ k : ℤ, a * b ^ k * a⁻¹ = b ^ k := fun k => by
-    rw [((Commute.zpow_right (show Commute a b from hab) k)).eq, mul_inv_cancel_right]
-  constructor
-  · rintro hm
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hm
-    rw [hc]
-    exact Subgroup.zpow_mem_zpowers b k
-  · intro hm
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hm
-    have : m = b ^ k := by
-      calc m = a⁻¹ * (a * m * a⁻¹) * a := by group
-        _ = a⁻¹ * (a * b ^ k * a⁻¹) * a := by rw [← hk, hc k]
-        _ = b ^ k := by group
-    rw [this]
-    exact Subgroup.zpow_mem_zpowers b k
 
 theorem exists_dihedral (h : NineSixSetting hC T S U) {z : G} (hzU : z ∈ U) (hz1 : z ≠ 1)
     {g : G} (hgc : Commute (g * z * g⁻¹) z)
@@ -350,7 +258,7 @@ theorem exists_dihedral (h : NineSixSetting hC T S U) {z : G} (hzU : z ∈ U) (h
     rw [Nat.card_zpowers]; exact orderOf_eq_prime (by rw [sq]; exact hw2) hw1
   have hgen : ∀ m : G, ∀ y ∈ U, y ∉ B → (∀ v ∈ B, m * v = v * m) → m * y = y * m → m ∈ TG := by
     intro m y hyU hyB hmB hmy
-    have hUeq := sup_zpowers_eq (inf_le_left : B ≤ U) (by rw [h.card, hB4]) hyU hyB
+    have hUeq := GH74.Generic.BProg.sup_zpowers_eq_of_card (inf_le_left : B ≤ U) (by rw [h.card, hB4]) hyU hyB
     rw [← hcent, Subgroup.mem_centralizer_iff]
     intro w hw
     have hle : B ⊔ Subgroup.zpowers y ≤ Subgroup.centralizer ({m} : Set G) := sup_le
@@ -372,7 +280,7 @@ theorem exists_dihedral (h : NineSixSetting hC T S U) {z : G} (hzU : z ∈ U) (h
   obtain ⟨x, hxB, hxz⟩ := hex z hzB hz1
   have hxU := ((hmemB x).mp hxB).1
   have hBeq : Subgroup.zpowers z ⊔ Subgroup.zpowers x = B :=
-    sup_zpowers_eq (Subgroup.zpowers_le.mpr hzB) (by rw [hB4, hord2 z hz1 hz2]) hxB hxz
+    GH74.Generic.BProg.sup_zpowers_eq_of_card (Subgroup.zpowers_le.mpr hzB) (by rw [hB4, hord2 z hz1 hz2]) hxB hxz
   have hcenB : ∀ m : G, m * z = z * m → m * x = x * m → ∀ v ∈ B, m * v = v * m := by
     intro m hmz hmx v hv
     have hle : Subgroup.zpowers z ⊔ Subgroup.zpowers x ≤ Subgroup.centralizer ({m} : Set G) :=
@@ -391,9 +299,9 @@ theorem exists_dihedral (h : NineSixSetting hC T S U) {z : G} (hzU : z ∈ U) (h
   have hcos : ∀ w ∈ U, w ∉ B → y⁻¹ * w ∈ B := by
     intro w hw hwB
     have hUeq : Subgroup.zpowers y ⊔ B = U := by
-      rw [sup_comm]; exact sup_zpowers_eq inf_le_left (by rw [h.card, hB4]) hyU hyB
-    obtain ⟨k, hk, b₀, hb₀, rfl⟩ := exists_mul_eq_of_mem_sup hyN (by rw [hUeq]; exact hw)
-    rcases eq_one_or_eq_of_mem_zpowers (hsqU y hyU) hk with rfl | rfl
+      rw [sup_comm]; exact GH74.Generic.BProg.sup_zpowers_eq_of_card inf_le_left (by rw [h.card, hB4]) hyU hyB
+    obtain ⟨k, hk, b₀, hb₀, rfl⟩ := mem_sup_prod hyN (by rw [hUeq]; exact hw)
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two (hsqU y hyU) hk with rfl | rfl
     · rw [one_mul] at hwB; exact absurd hb₀ hwB
     · rwa [inv_mul_cancel_left]
   have hf : ∀ a ∈ A, y⁻¹ * (a * y * a⁻¹) ∈ B := by
@@ -572,13 +480,13 @@ theorem exists_dihedral (h : NineSixSetting hC T S U) {z : G} (hzU : z ∈ U) (h
   have hinfV : Subgroup.zpowers a ⊓ Subgroup.zpowers b' = ⊥ := by
     rw [eq_bot_iff]
     rintro m ⟨hm1, hm2⟩
-    rcases eq_one_or_eq_of_mem_zpowers ha2 hm1 with rfl | rfl
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two ha2 hm1 with rfl | rfl
     · exact Subgroup.one_mem _
-    · rcases eq_one_or_eq_of_mem_zpowers hb'2 hm2 with h' | h'
+    · rcases OddStandard.SmallF3.Omega.mem_zpowers_two hb'2 hm2 with h' | h'
       · exact absurd h' ha1
       · exact absurd h' hab'ne
   have hVcard : Nat.card V = 4 := by
-    rw [hV, card_sup_of_le_normalizer (zpowers_le_normalizer_of_commute hab') hinfV,
+    rw [hV, card_sup_mul (zpowers_le_normalizer_of_commute hab') hinfV,
       hord2 a ha1 ha2, hord2 b' hb'1 hb'2]
   have hVz : V ≤ Subgroup.centralizer ({z} : Set G) := sup_le
     (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr haz))
@@ -590,13 +498,13 @@ theorem exists_dihedral (h : NineSixSetting hC T S U) {z : G} (hzU : z ∈ U) (h
   have hfwd : ∀ m ∈ V, t * m * t⁻¹ ∈ V := by
     intro m hm
     obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ :=
-      exists_mul_eq_of_mem_sup (zpowers_le_normalizer_of_commute hab') hm
+      mem_sup_prod (zpowers_le_normalizer_of_commute hab') hm
     rw [show t * (k₁ * k₂) * t⁻¹ = t * k₁ * t⁻¹ * (t * k₂ * t⁻¹) by group]
     refine V.mul_mem ?_ ?_
-    · rcases eq_one_or_eq_of_mem_zpowers ha2 hk₁ with rfl | rfl
+    · rcases OddStandard.SmallF3.Omega.mem_zpowers_two ha2 hk₁ with rfl | rfl
       · rw [mul_one, mul_inv_cancel]; exact V.one_mem
       · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-    · rcases eq_one_or_eq_of_mem_zpowers hb'2 hk₂ with rfl | rfl
+    · rcases OddStandard.SmallF3.Omega.mem_zpowers_two hb'2 hk₂ with rfl | rfl
       · rw [mul_one, mul_inv_cancel]; exact V.one_mem
       · rw [htb']; exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
   have htV : Subgroup.zpowers t ≤ Subgroup.normalizer (V : Set G) := by
@@ -611,7 +519,7 @@ theorem exists_dihedral (h : NineSixSetting hC T S U) {z : G} (hzU : z ∈ U) (h
   have hinfD : Subgroup.zpowers t ⊓ V = ⊥ := by
     rw [eq_bot_iff]
     rintro m ⟨hm1, hm2⟩
-    rcases eq_one_or_eq_of_mem_zpowers ht2 hm1 with rfl | rfl
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two ht2 hm1 with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd (Subgroup.mem_centralizer_singleton_iff.mp (hVz hm2)) htnz
   have hKn : (commutator G).Normal := inferInstance
@@ -628,19 +536,19 @@ theorem exists_dihedral (h : NineSixSetting hC T S U) {z : G} (hzU : z ∈ U) (h
   · exact sup_le (Subgroup.zpowers_le.mpr htN) (sup_le (Subgroup.zpowers_le.mpr (hAN a ha))
       (Subgroup.zpowers_le.mpr (Subgroup.mul_mem _ (Subgroup.mul_mem _ htN (hAN a ha))
         (Subgroup.inv_mem _ htN))))
-  · rw [card_sup_of_le_normalizer htV hinfD, hord2 t (fun h1 => htnz (by rw [h1, one_mul,
+  · rw [card_sup_mul htV hinfD, hord2 t (fun h1 => htnz (by rw [h1, one_mul,
       mul_one])) ht2, hVcard]
   · rw [eq_bot_iff]
     rintro m ⟨hmT, hmD⟩
-    obtain ⟨k₀, hk₀, w, hw, rfl⟩ := exists_mul_eq_of_mem_sup htV hmD
+    obtain ⟨k₀, hk₀, w, hw, rfl⟩ := mem_sup_prod htV hmD
     have hmz : z * (k₀ * w) = k₀ * w * z :=
       Subgroup.mem_centralizer_iff.mp (by rw [hcent]; exact hmT) z hzU
     have hwz := Subgroup.mem_centralizer_singleton_iff.mp (hVz hw)
-    rcases eq_one_or_eq_of_mem_zpowers ht2 hk₀ with rfl | rfl
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two ht2 hk₀ with rfl | rfl
     · obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ :=
-        exists_mul_eq_of_mem_sup (zpowers_le_normalizer_of_commute hab') hw
-      rcases eq_one_or_eq_of_mem_zpowers ha2 hk₁ with rfl | rfl <;>
-        rcases eq_one_or_eq_of_mem_zpowers hb'2 hk₂ with rfl | rfl <;>
+        mem_sup_prod (zpowers_le_normalizer_of_commute hab') hw
+      rcases OddStandard.SmallF3.Omega.mem_zpowers_two ha2 hk₁ with rfl | rfl <;>
+        rcases OddStandard.SmallF3.Omega.mem_zpowers_two hb'2 hk₂ with rfl | rfl <;>
         simp only [one_mul, mul_one] at hmT ⊢
       · exact Subgroup.one_mem _
       · exact absurd (hET b hbA.1 (by

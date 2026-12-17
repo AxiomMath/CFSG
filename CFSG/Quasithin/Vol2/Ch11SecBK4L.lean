@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.KGNatSL2Borel
 public import CFSG.Quasithin.Background.SmithB42G2Rank
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -12,12 +14,6 @@ open CFSG.Quasithin CFSG.Quasithin.JonesParshall CFSG.Quasithin.Explicit Matrix
 namespace BK4
 
 variable {F : Type} [Field F] [CharP F 2]
-
-theorem eq_one_of_sq_of_pow {M : Type*} [Monoid M] {g : M} {p : ℕ} (hp2 : Odd p)
-    (h2 : g ^ 2 = 1) (hp : g ^ p = 1) : g = 1 := by
-  obtain ⟨k, rfl⟩ := hp2
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul] at hp
-  exact hp
 
 theorem exists_decomp_F3 {γ : ↥(cayleyGroup F)} (hS : γ ∈ G2Q8.stabV0 F)
     (hN : ∀ s : Fin 2 → F, G2Q8.levi1Mat γ *ᵥ s = s → s = 0) {z : Ix3 → F}
@@ -93,7 +89,7 @@ theorem card_fixQ_le_of_odd [Finite F] {γ : ↥(cayleyGroup F)} {p : ℕ} (hp2 
   have hN : ∀ s : Fin 2 → F, G2Q8.levi1Mat γ' *ᵥ s = s → s = 0 := by
     intro s hs
     by_contra hs0
-    have h1 := KGNat.mul_self_eq_one_of_mulVec_eq (G2Q8.det_levi1Mat hS) hs hs0
+    have h1 := mul_self_eq_one_of_mulVec_eq_self (G2Q8.det_levi1Mat hS) hs hs0
     have hl2 : G2Q8.levi1 ⟨γ', hS⟩ ^ 2 = 1 := Subtype.ext (by
       rw [sq, Matrix.SpecialLinearGroup.coe_mul, G2Q8.levi1_apply, h1]
       rfl)
@@ -103,7 +99,7 @@ theorem card_fixQ_le_of_odd [Finite F] {γ : ↥(cayleyGroup F)} {p : ℕ} (hp2 
         rw [SubmonoidClass.coe_pow]
         exact hγ'p)
       rw [this, map_one]
-    have hU := G2Q8.ker_levi1_le (eq_one_of_sq_of_pow hp2 hl2 hlp)
+    have hU := G2Q8.ker_levi1_le (StandardType.TableBExc.eq_one_of_sq_of_pow_odd hp2 hl2 hlp)
     obtain ⟨k, hk⟩ := G2Q8.isPGroup_U0 ⟨γ', hU⟩
     have h2k : γ' ^ 2 ^ k = 1 := by
       have := congrArg Subtype.val hk

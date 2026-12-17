@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.Setting
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -132,7 +134,7 @@ theorem cl_eq_cl_iff {x y : G} (hx : x ∈ S.QG) (hy : y ∈ S.QG) :
 
 theorem commutator_eq_one_or_z {x y : G} (hx : x ∈ S.QG) (hy : y ∈ S.QG) :
     x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = S.z := by
-  have h := commutatorElement_mem_center S.extraspecial (S.ofQG x hx) (S.ofQG y hy)
+  have h := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center S.extraspecial (S.ofQG x hx) (S.ofQG y hy)
   rcases S.mem_center_Q_iff.mp h with h1 | h1
   · left
     have := congrArg (fun w : S.Q => ((w : S.M) : G)) h1
@@ -411,31 +413,10 @@ theorem card_le_of_commute {A : Subgroup G} (hA : A ≤ S.QG)
     _ ≤ 2 * 2 ^ S.width := Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (by norm_num) hdim)
     _ = 2 ^ (S.width + 1) := by rw [pow_succ, mul_comm]
 
-theorem mem_zpowers_iff_of_mul_self {H : Type*} [Group H] {g x : H} (hg : g * g = 1) :
-    x ∈ zpowers g ↔ x = 1 ∨ x = g := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-    · left
-      change g ^ (m + m) = 1
-      rw [← two_mul, zpow_mul, zpow_two, hg, one_zpow]
-    · right
-      change g ^ (2 * m + 1) = g
-      rw [zpow_add_one, zpow_mul, zpow_two, hg, one_zpow, one_mul]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
-
-omit [Finite G] in
-theorem center_Q_eq_zpowers : center S.Q = zpowers S.zQ := by
-  ext x
-  rw [S.mem_center_Q_iff, mem_zpowers_iff_of_mul_self]
-  exact Subtype.ext (Subtype.ext S.z_mul_z)
-
 omit [Finite G] in
 theorem QG_inf_centralizer_eq_zpowers : S.QG ⊓ centralizer (S.QG : Set G) = zpowers S.z := by
   ext x
-  rw [mem_zpowers_iff_of_mul_self S.z_mul_z, mem_inf, mem_centralizer_iff]
+  rw [SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z, mem_inf, mem_centralizer_iff]
   constructor
   · rintro ⟨hx, h⟩
     exact S.eq_one_or_z_of_commute hx fun y hy => (h y hy).symm
@@ -477,3 +458,82 @@ theorem pCore_Mbar_eq_bot : CFSG.pCore 2 S.Mbar = ⊥ := by
 end Setting
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.LargeExtraspecial.AS62
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem card_M_eq_card_QG_mul (S : Setting G) :
+    Nat.card S.M = Nat.card S.QG * Nat.card S.Mbar := by
+  rw [card_eq_card_quotient_mul_card_subgroup S.ρ.ker,
+    Nat.card_congr (QuotientGroup.quotientKerEquivRange S.ρ).toEquiv, S.ker_ρ, mul_comm,
+    S.card_QG_eq_card_Q]
+  rfl
+
+end CFSG.LargeExtraspecial.AS62
+
+namespace CFSG.LargeExtraspecial.AS35QCo
+open Module
+open Subgroup
+variable {G : Type} [Group G] [Finite G] (S : Setting G)
+
+public theorem finrank_eq_eight (hw : S.width = 4) : finrank (ZMod 2) S.Qt = 8 := by
+  rw [S.finrank_Qt_eq_two_mul_width, hw]
+
+end CFSG.LargeExtraspecial.AS35QCo
+
+namespace CFSG.GF2Type.SmithTypeE.L6
+open Subgroup
+open Module
+open CFSG.LargeExtraspecial
+variable {G : Type} [Group G] [Finite G] (S : Setting G)
+
+public theorem exists_fixed_ne_zero_of_le {P : Subgroup S.O} (hP : IsPGroup 2 P)
+    {W : Submodule (ZMod 2) S.Qt} (hW0 : W ≠ ⊥)
+    (hW : ∀ p ∈ P, ∀ w ∈ W, (p : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈ W) :
+    ∃ w ∈ W, w ≠ 0 ∧ ∀ p ∈ P, (p : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w := by
+  classical
+  let act : MulAction P W :=
+    { smul := fun p w => ⟨((p : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w, hW p p.2 w w.2⟩
+      one_smul := fun w => Subtype.ext rfl
+      mul_smul := fun p q w => Subtype.ext rfl }
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hdvd : 2 ∣ Nat.card W := by
+    rw [S.card_submodule]
+    have : finrank (ZMod 2) W ≠ 0 := fun h => hW0 (Submodule.finrank_eq_zero.mp h)
+    exact dvd_pow_self 2 this
+  have h0 : (0 : W) ∈ MulAction.fixedPoints P W := fun p => Subtype.ext (map_zero _)
+  obtain ⟨w, hw, hw0⟩ := hP.exists_fixed_point_of_prime_dvd_card_of_fixed_point W hdvd h0
+  refine ⟨w, w.2, fun h => hw0 (Subtype.ext h.symm), fun p hp => ?_⟩
+  have := hw ⟨p, hp⟩
+  exact congrArg Subtype.val this
+
+end CFSG.GF2Type.SmithTypeE.L6
+
+namespace CFSG.GF2Type.SmithTypeE.L6Ident
+open Subgroup
+open CFSG.LargeExtraspecial
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+public theorem ρ_eq_of_inv_mul_mem_QG (S : Setting G) {a b : S.M} (h : (a : G)⁻¹ * b ∈ S.QG) :
+    S.ρ a = S.ρ b := by
+  have h1 := (S.ρ_eq_one_iff (a⁻¹ * b)).mpr h
+  rwa [map_mul, map_inv, inv_mul_eq_one] at h1
+
+end CFSG.GF2Type.SmithTypeE.L6Ident
+
+namespace CFSG.GF2Type.SmithTypeE.L6Ident
+open Subgroup
+open CFSG.LargeExtraspecial
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+public theorem inv_mul_mem_QG_of_ρ_eq (S : Setting G) {a b : S.M} (h : S.ρ a = S.ρ b) :
+    (a : G)⁻¹ * b ∈ S.QG := by
+  have h1 : S.ρ (a⁻¹ * b) = 1 := by rw [map_mul, map_inv, h, inv_mul_cancel]
+  exact (S.ρ_eq_one_iff (a⁻¹ * b)).mp h1
+
+end CFSG.GF2Type.SmithTypeE.L6Ident

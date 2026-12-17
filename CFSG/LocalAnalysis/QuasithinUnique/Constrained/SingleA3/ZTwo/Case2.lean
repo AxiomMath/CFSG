@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwo.Normalizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,13 +22,13 @@ include h hd hes he2
 theorem e_conj_y : e * y * e = z * y := by
   obtain ⟨s₁, hs₁, hs⟩ := hes
   have := h.conj_y_e hd hs₁
-  rw [← hs, inv_eq_self_of_sq_eq_one he2] at this
+  rw [← hs, sq_eq_one_inv he2] at this
   exact this
 
 theorem e_conj_z : e * z * e = z := by
   obtain ⟨s₁, hs₁, hs⟩ := hes
   have := h.conj_z_e hd hs₁
-  rw [← hs, inv_eq_self_of_sq_eq_one he2] at this
+  rw [← hs, sq_eq_one_inv he2] at this
   exact this
 
 theorem t_sq : (e * y) * (e * y) = z := by
@@ -57,7 +60,7 @@ theorem mem_K_iff {g : G} :
   have hle : zpowers (e * y) ≤ normalizer (R : Set G) := zpowers_le.mpr hnorm
   have hzR : z ∈ R := h.U_le_R hd.z_mem_U
   have hsq : (e * y) ^ (2 : ℤ) = z := by rw [zpow_two]; exact h.t_sq hd hes he2
-  rw [sup_comm, A3Dich.mem_sup_iff_of_le_normalizer hle]
+  rw [sup_comm, mem_sup_iff_mul_of_le_normalizer hle]
   constructor
   · rintro ⟨a, ha, b, hb, rfl⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -99,7 +102,7 @@ theorem K_le_T : R ⊔ zpowers (e * y) ≤ T :=
 
 omit hes he2 in
 theorem T_le_normalizer_K : T ≤ normalizer ((R ⊔ zpowers (e * y) : Subgroup G) : Set G) :=
-  le_normalizer_of_commutator_le (h.K_le_T heT)
+  le_normalizer_of_derived_le (h.K_le_T heT)
     ((h.commutator_T_le_R hd).trans le_sup_left)
 
 theorem inv_mul_mem_K {w : G} (hwT : w ∈ T) (hwS : w ∉ S) (hw2 : w ^ 2 = 1) :
@@ -113,12 +116,12 @@ theorem inv_mul_mem_K {w : G} (hwT : w ∈ T) (hwS : w ∉ S) (hw2 : w ^ 2 = 1) 
     exact S.mul_mem (S.mul_mem h.x_sq_mem (h.conj_inv_mem hs₁)) hs
   have hes : ∃ s₁ ∈ S, e = x * s₁ := ⟨s₁, hs₁, hes'⟩
   have hee : e * e = 1 := by simpa [pow_two] using he2
-  have he_inv : e⁻¹ = e := inv_eq_self_of_sq_eq_one he2
+  have he_inv : e⁻¹ = e := sq_eq_one_inv he2
   have hnormR : ∀ r ∈ R, e * r * e ∈ R := by
     intro r hr
     have := (mem_normalizer_iff.mp (h.T_norm_R hd heT) r).mp hr
     rwa [he_inv] at this
-  have hy2 : y⁻¹ = y := inv_eq_self_of_sq_eq_one h.y_sq
+  have hy2 : y⁻¹ = y := sq_eq_one_inv h.y_sq
   have hyc : ∀ r ∈ R, y * r = r * y := fun r hr => (h.y_comm r (h.R_le hr)).symm
   obtain ⟨r, hr, hr' | hr'⟩ := (h.mem_S_iff).mp hew
   ·

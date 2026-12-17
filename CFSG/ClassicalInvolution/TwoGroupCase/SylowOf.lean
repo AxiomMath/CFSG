@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.TwoGroupCase.TightEmbedding
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -81,34 +82,6 @@ section Products
 
 variable {M A B : Subgroup G}
 
-theorem mul_injective_of_inf_eq_bot (hAB : A ⊓ B = ⊥) :
-    Function.Injective (fun p : A × B => (p.1 : G) * p.2) := by
-  intro p p' hpp
-  have h1 : (p.1 : G) * p.2 = p'.1 * p'.2 := hpp
-  have h2 : (p'.1 : G)⁻¹ * p.1 = p'.2 * (p.2 : G)⁻¹ := by
-    calc (p'.1 : G)⁻¹ * p.1 = (p'.1 : G)⁻¹ * (p.1 * p.2) * (p.2 : G)⁻¹ := by group
-      _ = (p'.1 : G)⁻¹ * (p'.1 * p'.2) * (p.2 : G)⁻¹ := by rw [h1]
-      _ = p'.2 * (p.2 : G)⁻¹ := by group
-  have h3 : (p'.1 : G)⁻¹ * p.1 ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem p'.1.2) p.1.2, h2 ▸ B.mul_mem p'.2.2 (B.inv_mem p.2.2)⟩
-  rw [hAB, Subgroup.mem_bot] at h3
-  have h4 : p.1 = p'.1 := Subtype.ext (inv_mul_eq_one.mp h3).symm
-  have h5 : (p.2 : G) = p'.2 := by
-    have : (p.1 : G) * p.2 = p.1 * p'.2 := by rw [h1, ← h4]
-    exact mul_left_cancel this
-  exact Prod.ext h4 (Subtype.ext h5)
-
-theorem natCard_eq_mul_of_inf_eq_bot (hA : A ≤ M) (hB : B ≤ M) (hAB : A ⊓ B = ⊥)
-    (hM : ∀ m ∈ M, ∃ a ∈ A, ∃ b ∈ B, m = a * b) :
-    Nat.card M = Nat.card A * Nat.card B := by
-  let f : A × B → M := fun p => ⟨(p.1 : G) * p.2, M.mul_mem (hA p.1.2) (hB p.2.2)⟩
-  have hf : Function.Bijective f := by
-    refine ⟨fun p p' hpp => mul_injective_of_inf_eq_bot hAB (congrArg Subtype.val hpp), ?_⟩
-    rintro ⟨m, hm⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := hM m hm
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [Nat.card_congr (Equiv.ofBijective f hf).symm, Nat.card_prod]
-
 theorem exists_mul_of_natCard_eq [Finite G] (hA : A ≤ M) (hB : B ≤ M) (hAB : A ⊓ B = ⊥)
     (hcard : Nat.card M = Nat.card A * Nat.card B) : ∀ m ∈ M, ∃ a ∈ A, ∃ b ∈ B, m = a * b := by
   let f : A × B → M := fun p => ⟨(p.1 : G) * p.2, M.mul_mem (hA p.1.2) (hB p.2.2)⟩
@@ -168,22 +141,6 @@ theorem mul_conj_comm_of_commute {t u r : G} (h : (t⁻¹ * r * t) * u = u * (t�
     _ = t * (u * (t⁻¹ * r * t)) * t⁻¹ := by rw [h]
     _ = (t * u * t⁻¹) * r := by group
 
-theorem mul_self_eq_one_of_natCard_eq_two {X : Subgroup G} (h : Nat.card X = 2) :
-    ∀ x ∈ X, x * x = 1 := by
-  intro x hx
-  have h1 : (⟨x, hx⟩ : X) ^ Nat.card X = 1 := pow_card_eq_one'
-  rw [h] at h1
-  have h2 := congrArg Subtype.val h1
-  simpa [pow_two] using h2
-
-theorem commute_of_mul_self_eq_one {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : (x * y) * (x * y) = 1) : x * y = y * x := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have h1 : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
-  rw [mul_inv_rev, hx', hy'] at h1
-  exact h1.symm
-
 theorem exists_mul_self_ne_one_or_natCard_eq_two {R : Subgroup G} (hR1 : R ≠ ⊥)
     (hU : ∀ x ∈ R, ∀ y ∈ R, orderOf x = 2 → orderOf y = 2 → x = y) :
     (∃ r ∈ R, r * r ≠ 1) ∨ Nat.card R = 2 := by
@@ -200,16 +157,6 @@ theorem exists_mul_self_ne_one_or_natCard_eq_two {R : Subgroup G} (hR1 : R ≠ �
     have hxo : orderOf (x : G) = 2 := hord x x.2 fun h1 => hx1 (Subtype.ext h1)
     have hyo : orderOf (y : G) = 2 := hord y y.2 fun h1 => hy (Subtype.ext h1)
     exact Subtype.ext (hU y y.2 x x.2 hyo hxo)
-
-theorem le_normalizer_of_conj_mem {H T : Subgroup G} (hT : ∀ t ∈ T, ∀ u ∈ H, t * u * t⁻¹ ∈ H) :
-    T ≤ Subgroup.normalizer (H : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  refine ⟨hT t ht u, fun hu => ?_⟩
-  have h1 := hT t⁻¹ (T.inv_mem ht) _ hu
-  have e : t⁻¹ * (t * u * t⁻¹) * t⁻¹⁻¹ = u := by group
-  rwa [e] at h1
 
 end Products
 

@@ -1,26 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Open Subgroup CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
-
-theorem s16c167_frame_mem_centerF {A : Type*} [Group A] {F : Subgroup A} {z : A} :
-    z ∈ (Subgroup.center ↥F).map F.subtype ↔ z ∈ F ∧ ∀ f ∈ F, z * f = f * z := by
-  constructor
-  · intro hz
-    rw [Subgroup.mem_map] at hz
-    obtain ⟨x, hx, rfl⟩ := hz
-    refine ⟨x.2, fun f hf => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hx ⟨f, hf⟩).symm
-  · rintro ⟨hzF, hcomm⟩
-    refine Subgroup.mem_map.mpr ⟨⟨z, hzF⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hcomm g g.2).symm
 
 theorem s16c167_frame_centerF_conj {A : Type*} [Group A] {X F : Subgroup A}
     (hFn : ∀ x ∈ X, ∀ f ∈ F, x * f * x⁻¹ ∈ F) :

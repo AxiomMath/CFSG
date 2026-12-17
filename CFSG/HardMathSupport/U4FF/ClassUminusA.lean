@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.BorelTits.UnitaryForm
 public import CFSG.LieType.Universal.Unitary.Basic
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -29,11 +30,6 @@ variable {K : Type} [Field K]
 @[expose] def IsUpperUni (A : Matrix (Fin 4) (Fin 4) K) : Prop :=
   (∀ i j, j < i → A i j = 0) ∧ ∀ i, A i i = 1
 
-private theorem rev0 : Fin.rev (0 : Fin 4) = 3 := rfl
-private theorem rev1 : Fin.rev (1 : Fin 4) = 2 := rfl
-private theorem rev2 : Fin.rev (2 : Fin 4) = 1 := rfl
-private theorem rev3 : Fin.rev (3 : Fin 4) = 0 := rfl
-
 theorem det_uMat (n : ℕ) (a b c d : K) : (uMat n a b c d).det = 1 := by
   rw [Matrix.det_of_isLowerTriangular]
   · simp [uMat, Fin.prod_univ_four]
@@ -57,11 +53,6 @@ theorem toGL_uSL (n : ℕ) (a b c d : K) :
       Matrix (Fin 4) (Fin 4) K) = uMat n a b c d :=
   rfl
 
-theorem J_mul_J : (antidiag 4 : Matrix (Fin 4) (Fin 4) K) * antidiag 4 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [antidiag, Matrix.mul_apply, Fin.sum_univ_four, rev1, rev2, rev3]
-
 theorem J_mul_J_assoc (X : Matrix (Fin 4) (Fin 4) K) :
     (antidiag 4 : Matrix (Fin 4) (Fin 4) K) * (antidiag 4 * X) = X := by
   rw [← Matrix.mul_assoc, J_mul_J, Matrix.one_mul]
@@ -70,7 +61,7 @@ theorem J_mul_mul_J_apply (M : Matrix (Fin 4) (Fin 4) K) (i j : Fin 4) :
     (((antidiag 4 : Matrix (Fin 4) (Fin 4) K) * M * antidiag 4 : Matrix (Fin 4) (Fin 4) K)) i j =
       M (Fin.rev i) (Fin.rev j) := by
   fin_cases i <;> fin_cases j <;>
-    simp [antidiag, Matrix.mul_apply, Fin.sum_univ_four, rev1, rev2, rev3]
+    simp [antidiag, Matrix.mul_apply, Fin.sum_univ_four, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3]
 
 theorem J_mul_single_mul_J (i j : Fin 4) (x : K) :
     (antidiag 4 : Matrix (Fin 4) (Fin 4) K) * single i j x * antidiag 4 =
@@ -95,7 +86,7 @@ theorem wMat_eq_J_mul_uMat_mul_J (n : ℕ) (a b c d : K) :
     wMat n a b c d = antidiag 4 * uMat n a b c d * antidiag 4 := by
   ext i j
   rw [J_mul_mul_J_apply]
-  fin_cases i <;> fin_cases j <;> simp [wMat, uMat, rev1, rev2, rev3]
+  fin_cases i <;> fin_cases j <;> simp [wMat, uMat, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3]
 
 @[expose] def jGL (K : Type) [Field K] : GL (Fin 4) K :=
   Units.mk (antidiag 4) (antidiag 4) J_mul_J J_mul_J
@@ -276,7 +267,7 @@ theorem mem_SU_J (σ : K ≃+* K) : jGL K ∈ SU σ 4 := by
   refine mem_SU.mpr ⟨det_antidiag, ?_⟩
   have hc : conjTr σ (antidiag 4 : Matrix (Fin 4) (Fin 4) K) = antidiag 4 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [conjTr, antidiag, rev1, rev2, rev3]
+    fin_cases i <;> fin_cases j <;> simp [conjTr, antidiag, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3]
   show conjTr σ (antidiag 4 : Matrix (Fin 4) (Fin 4) K) * antidiag 4 * antidiag 4 = antidiag 4
   rw [hc, J_mul_J, Matrix.one_mul]
 
@@ -304,7 +295,7 @@ theorem uMat_conj_mul (n : ℕ) (hK : Nat.card K = (2 ^ n) ^ 2) {a b c d : K}
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [conjTr, antidiag, uMat, iterateFrobenius_def,
-      Matrix.mul_apply, Fin.sum_univ_four, pow_pow_of_card hK, h1, mul_pow, add_pow_char_pow, rev1, rev2, rev3] <;>
+      Matrix.mul_apply, Fin.sum_univ_four, pow_pow_of_card hK, h1, mul_pow, add_pow_char_pow, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3] <;>
     first
     | linear_combination h2 + (a ^ 2 ^ n * b + a * b ^ 2 ^ n) * hchar
     | linear_combination (a ^ 2 ^ n * c + b ^ 2 ^ n) * hchar
@@ -330,7 +321,7 @@ theorem uCond_of_lower (n : ℕ) {G : Matrix (Fin 4) (Fin 4) K}
   have E01 := congrFun (congrFun hE 0) 1
   have E02 := congrFun (congrFun hE 0) 2
   have E11 := congrFun (congrFun hE 1) 1
-  simp [conjTr, antidiag, Matrix.mul_apply, Fin.sum_univ_four, iterateFrobenius_def, hz, hd, rev1, rev2, rev3] at E00 E01 E02 E11
+  simp [conjTr, antidiag, Matrix.mul_apply, Fin.sum_univ_four, iterateFrobenius_def, hz, hd, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3] at E00 E01 E02 E11
   have h2 : G 3 0 + G 3 0 ^ 2 ^ n = G 1 0 ^ 2 ^ n * G 2 0 + G 1 0 * G 2 0 ^ 2 ^ n := by
     linear_combination E00 - (G 1 0 ^ 2 ^ n * G 2 0 + G 1 0 * G 2 0 ^ 2 ^ n) * hchar
   have h31 : G 3 1 = G 1 0 ^ 2 ^ n * G 2 1 + G 2 0 ^ 2 ^ n := by
@@ -429,7 +420,7 @@ theorem wSL_eq_prod (n : ℕ) {a b c d : K} (h : UCond n a b c d) :
   simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.transvection_coe,
     Matrix.mul_assoc]
   rw [wMat_eq_J_mul_uMat_mul_J, uMat_eq_prod n h]
-  simp only [J_conj_mul, J_conj_one_add_single, rev0, rev1, rev2, rev3]
+  simp only [J_conj_mul, J_conj_one_add_single, CFSG.fin4_rev0, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3]
 
 end Factor
 

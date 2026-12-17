@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFinalBCenter
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_3
 
 public section
 
@@ -22,7 +26,7 @@ theorem p_mem_S {p : G} (hp : fr.P3bar = zpowers p) : p ∈ fr.S :=
 omit [Finite G] in
 theorem mem_centralizer_P3bar {p g : G} (hp : fr.P3bar = zpowers p) (hg : g * p = p * g) :
     g ∈ centralizer (fr.P3bar : Set G) := by
-  rw [hp, centralizer_zpowers]
+  rw [hp, centralizer_zpowers']
   exact mem_centralizer_singleton_iff.mpr hg
 
 theorem exists_mem_normalizer_W_ne (h : Hyp fr) (hW : JankoFinalW fr m W s) {p : G}
@@ -34,7 +38,7 @@ theorem exists_mem_normalizer_W_ne (h : Hyp fr) (hW : JankoFinalW fr m W s) {p :
   have hps : IsConj s p := hW.isConj_s.trans (h.isConj_s₃_of_mem_S (p_mem_S hp) hp1).symm
   obtain ⟨c, hc⟩ := isConj_iff.mp hps
   have hcard : Nat.card (centralizer ({p} : Set G)) = Nat.card (centralizer ({s} : Set G)) := by
-    have := card_inf_centralizer_conj (U := ⊤) (g := c)
+    have := card_inf_centralizer_conj' (U := ⊤) (g := c)
       (mem_normalizer_iff.mpr fun x => by simp) s
     rwa [hc, top_inf_eq, top_inf_eq] at this
   have hRp : fr.R m ≤ centralizer ({p} : Set G) := fun r hr =>
@@ -50,7 +54,7 @@ theorem exists_mem_normalizer_W_ne (h : Hyp fr) (hW : JankoFinalW fr m W s) {p :
     have := hW.card_W
     rw [heq, hK] at this
     exact absurd this (by norm_num)
-  obtain ⟨g, hgK, hgW, hgN⟩ := exists_mem_normalizer_not_mem (IsPGroup.of_card hK) hlt
+  obtain ⟨g, hgK, hgW, hgN⟩ := LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup (IsPGroup.of_card hK) hlt
   have hgs : g * s = s * g := mem_centralizer_singleton_iff.mp (hKs hgK)
   refine ⟨g, hgN, hgs, fun hgp => hgW ?_, odd_orderOf_of_mem hK hgK⟩
   exact mem_W_of_comm h hW hgs (mem_centralizer_P3bar hp (mul_inv_eq_iff_eq_mul.mp hgp))
@@ -65,7 +69,7 @@ theorem exists_mem_normalizer_W_comm_p (h : Hyp fr) (hW : JankoFinalW fr m W s) 
     have := hW.card_W
     rw [heq, hR] at this
     exact absurd this (by norm_num)
-  obtain ⟨r, hrR, hrW, hrN⟩ := exists_mem_normalizer_not_mem (IsPGroup.of_card hR) hlt
+  obtain ⟨r, hrR, hrW, hrN⟩ := LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup (IsPGroup.of_card hR) hlt
   refine ⟨r, hrN, (mem_centralizer_iff.mp (h.R_le_centralizer_P3bar hm.mem_centralizer hrR) p
     (hp ▸ mem_zpowers p)).symm, fun hrs => hrW ?_, odd_orderOf_of_mem hR hrR⟩
   rw [← hW.R_inf_centralizer]
@@ -106,9 +110,9 @@ theorem false_of_swap (h : Hyp fr) (hW : JankoFinalW fr m W s) {p σ g : G}
   have hyp : y * p * y⁻¹ = p := by rw [hyc, c2, map_inv, c4, map_inv, c6, inv_inv, c8]
   have hys : y * s = s * y := by
     have hyC : y ∈ centralizer (zpowers σ : Set G) := by
-      rw [centralizer_zpowers]
+      rw [centralizer_zpowers']
       exact mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp hyσ)
-    rw [hσ, centralizer_zpowers] at hyC
+    rw [hσ, centralizer_zpowers'] at hyC
     exact mem_centralizer_singleton_iff.mp hyC
   have hyW : y ∈ W :=
     mem_W_of_comm h hW hys (mem_centralizer_P3bar hp (mul_inv_eq_iff_eq_mul.mp hyp))
@@ -124,7 +128,7 @@ theorem false_of_swap (h : Hyp fr) (hW : JankoFinalW fr m W s) {p σ g : G}
     calc w⁻¹ * g * z * (w⁻¹ * g)⁻¹ = w⁻¹ * (g * z * g⁻¹) * w := by group
       _ = w⁻¹ * (w * fr.t * w⁻¹) * w := by rw [← hx, hwt]
       _ = fr.t := by group
-  have hcard := card_inf_centralizer_conj hkN z
+  have hcard := card_inf_centralizer_conj' hkN z
   rw [hk, hW.card_W_inf_t, hW.card_W_inf_z] at hcard
   norm_num at hcard
 

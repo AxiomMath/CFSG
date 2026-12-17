@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43BElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -29,7 +31,7 @@ theorem B_conj_Eg [Finite G] (s : Swap z t w) (ha : Good z t a) {b : G} (hb : b 
     have e : b * y * b⁻¹ = (b * y * b⁻¹ * y⁻¹) * y := by group
     rw [e]
     exact mul_mem (V_le_Eg (s.comm_mem_V hb hyB)) hyE
-  refine conj_mem_closure (fun y hy => ?_) hx
+  refine fiveInv_conj_closure (fun y hy => ?_) hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
   rcases hy with h | h | h | h <;> rw [h]
   · exact key z (N1_le_B (s.Vg_le_N1 (z_mem_Vg z t))) z_mem_Eg
@@ -41,7 +43,7 @@ theorem u_conj_Eg [Finite G] (s : Swap z t w) (ha : Good z t a) {u : G} (hu : u 
     (hut : u * t * u⁻¹ = z * t) {x : G} (hx : x ∈ Eg z t w a) : u * x * u⁻¹ ∈ Eg z t w a := by
   have hp := s.cm
   obtain ⟨huz, -, -, -⟩ := s.u_facts hu hut
-  refine conj_mem_closure (fun y hy => ?_) hx
+  refine fiveInv_conj_closure (fun y hy => ?_) hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
   rcases hy with h | h | h | h <;> rw [h]
   · rw [huz]; exact z_mem_Eg
@@ -61,7 +63,7 @@ theorem u_conj_Eg [Finite G] (s : Swap z t w) (ha : Good z t a) {u : G} (hu : u 
 
 theorem w_conj_Eg [Finite G] (s : Swap z t w) (ha : Good z t a) {x : G} (hx : x ∈ Eg z t w a) :
     w * x * w⁻¹ ∈ Eg z t w a := by
-  refine conj_mem_closure (fun y hy => ?_) hx
+  refine fiveInv_conj_closure (fun y hy => ?_) hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
   rcases hy with h | h | h | h <;> rw [h]
   · rw [s.w1']; exact t_mem_Eg
@@ -79,9 +81,9 @@ theorem T_le_normalizer [Finite G] (s : Swap z t w) (ha : Good z t a) :
     calc u * t * u⁻¹ = (u * t * u⁻¹ * t⁻¹) * t := by group
       _ = z * t := by rw [hu']
   have hnormB : ∀ b ∈ Bg z t, b ∈ Subgroup.normalizer (Eg z t w a : Set G) := fun b hb =>
-    mem_normalizer_of_forward fun x hx => s.B_conj_Eg ha hb hx
+    mem_normalizer_of_forall_conj_mem fun x hx => s.B_conj_Eg ha hb hx
   have hnormU : u ∈ Subgroup.normalizer (Eg z t w a : Set G) :=
-    mem_normalizer_of_forward fun x hx => s.u_conj_Eg ha hu hut hx
+    mem_normalizer_of_forall_conj_mem fun x hx => s.u_conj_Eg ha hu hut hx
   intro g hg
   rcases s.hyp.conj_t_cases s.ht hg with h1 | h1
   · exact hnormB g ⟨hg.1, Subgroup.mem_centralizer_singleton_iff.mpr (by
@@ -112,7 +114,7 @@ theorem normalizer_V_le [Finite G] (s : Swap z t w) (ha : Good z t a) :
   have huT : u ∈ Tn z t :=
     s.hyp.mem_Tn_of s.ht (Uz_le_Hz z hu) (by rw [hut]; exact zt_mem_Vg z t)
   have hwN : w ∈ Subgroup.normalizer (Eg z t w a : Set G) :=
-    mem_normalizer_of_forward fun x hx => s.w_conj_Eg ha hx
+    mem_normalizer_of_forall_conj_mem fun x hx => s.w_conj_Eg ha hx
   have huN : u ∈ Subgroup.normalizer (Eg z t w a : Set G) := s.T_le_normalizer ha huT
   have hwV : w⁻¹ ∈ Subgroup.normalizer (Vg z t : Set G) :=
     hp.mem_normalizer_Vg (by simpa [s.w1] using t_mem_Vg z t)

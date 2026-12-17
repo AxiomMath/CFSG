@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSevenCFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -27,15 +29,6 @@ lemma seven_seven_c_fix_b_mul_comm_of_le_iSub (h : Hyp73 V H E J) {A : Subgroup 
   exact congrArg Subtype.val (mul_comm' (⟨a, hAle ha⟩ : ↥(iSub V H E)) ⟨b, hAle hb⟩)
 
 omit [Finite G] in
-lemma seven_seven_c_fix_b_exists_mem_not_mem_iSub (h : Hyp73 V H E J) {U : Subgroup G}
-    (hU : U ∈ omegaSet V H E) : ∃ v ∈ U, v ∉ iSub V H E := by
-  have hnot : ¬ U ≤ iSub V H E := by
-    intro hle
-    obtain ⟨g, -, -, hpc⟩ := mem_omegaSet.mp hU
-    exact hpc (hle.trans (h.iSub_le.trans h.pcore_le))
-  exact Set.not_subset.mp hnot
-
-omit [Finite G] in
 lemma seven_seven_c_fix_b_normalizer_of_three (hA : SevenSevenModule V H E V₁ V₂ V₃ A) :
     V₁ ≤ Subgroup.normalizer (A : Set G) ∧ V₂ ≤ Subgroup.normalizer (A : Set G) ∧
       V₃ ≤ Subgroup.normalizer (A : Set G) := by
@@ -58,7 +51,7 @@ lemma seven_seven_c_fix_b_card_sup_A12 (h : Hyp73 V H E J)
     (hc : SevenSevenCfg V H E V₁ V₂ V₃) (hA : SevenSevenModule V H E V₁ V₂ V₃ A) :
     Nat.card ↥(⁅A, V₁⁆ ⊔ ⁅A, V₂⁆) = Nat.card ↥⁅A, V₁⁆ * Nat.card ↥⁅A, V₂⁆ := by
   obtain ⟨hA1le, hA2le, -⟩ := seven_seven_c_fix_b_commutator_le_A h hc hA
-  exact card_sup_eq_mul_card_of_commute
+  exact CFSG.card_sup_eq_mul
     (fun p hp q hq =>
       seven_seven_c_fix_b_mul_comm_of_le_iSub h hA.le_iSub p (hA1le hp) q (hA2le hq))
     (commutator_inf_commutator_eq_bot h hc hA).1
@@ -72,7 +65,7 @@ lemma seven_seven_c_fix_b_card_A (h : Hyp73 V H E J)
     le_antisymm (le_sup_commutator h hc hA) (sup_le (sup_le hA1le hA2le) hA3le)
   have hS3 : Nat.card ↥((⁅A, V₁⁆ ⊔ ⁅A, V₂⁆) ⊔ ⁅A, V₃⁆) =
       Nat.card ↥(⁅A, V₁⁆ ⊔ ⁅A, V₂⁆) * Nat.card ↥⁅A, V₃⁆ :=
-    card_sup_eq_mul_card_of_commute
+    CFSG.card_sup_eq_mul
       (fun p hp q hq => hcommA p ((sup_le hA1le hA2le) hp) q (hA3le hq))
       (by rw [inf_comm]; exact (commutator_inf_commutator_eq_bot h hc hA).2)
   calc Nat.card ↥A = Nat.card ↥((⁅A, V₁⁆ ⊔ ⁅A, V₂⁆) ⊔ ⁅A, V₃⁆) :=
@@ -105,7 +98,7 @@ lemma seven_seven_c_fix_b_inf_A1_eq_bot (h : Hyp73 V H E J)
     rw [(commutator_eq_inf h hc hA).1] at haA1
     exact haA1.2
   have haC : a ∈ Subgroup.centralizer ((V₁ ⊔ V₂ ⊔ V₃ : Subgroup G) : Set G) := ha.1.2
-  obtain ⟨v₃, hv₃V3, hv₃I⟩ := seven_seven_c_fix_b_exists_mem_not_mem_iSub h hc.mem₃
+  obtain ⟨v₃, hv₃V3, hv₃I⟩ := seven_seven_c_mod_exists_mem_notMem_iSub h hc.mem₃
   have hv₃X : v₃ ∈ V₁ ⊔ V₂ ⊔ V₃ := (le_sup_right : V₃ ≤ V₁ ⊔ V₂ ⊔ V₃) hv₃V3
   have hcomm : v₃ * a = a * v₃ := (Subgroup.mem_centralizer_iff.mp haC) v₃ hv₃X
   have hv₃C : v₃ ∈ Subgroup.centralizer ({a} : Set G) :=
@@ -130,7 +123,7 @@ lemma seven_seven_c_fix_b_inf_A2_eq_bot (h : Hyp73 V H E J)
     rw [(commutator_eq_inf h hc hA).2.1] at haA2
     exact haA2.2
   have haC : a ∈ Subgroup.centralizer ((V₁ ⊔ V₂ ⊔ V₃ : Subgroup G) : Set G) := ha.1.2
-  obtain ⟨v₃, hv₃V3, hv₃I⟩ := seven_seven_c_fix_b_exists_mem_not_mem_iSub h hc.mem₃
+  obtain ⟨v₃, hv₃V3, hv₃I⟩ := seven_seven_c_mod_exists_mem_notMem_iSub h hc.mem₃
   have hv₃X : v₃ ∈ V₁ ⊔ V₂ ⊔ V₃ := (le_sup_right : V₃ ≤ V₁ ⊔ V₂ ⊔ V₃) hv₃V3
   have hcomm : v₃ * a = a * v₃ := (Subgroup.mem_centralizer_iff.mp haC) v₃ hv₃X
   have hv₃C : v₃ ∈ Subgroup.centralizer ({a} : Set G) :=
@@ -234,7 +227,7 @@ lemma seven_seven_c_fix_b_image_eq_A3 (h : Hyp73 V H E J)
       rw [(commutator_eq_inf h hc hA).2.2] at ha₃
       exact ha₃.2
     have h3 : ⁅a₃, v₃⁆ = 1 := by
-      have : IsMulCommutative ↥V₃ := (isElemAbelian_of_mem_omegaSet h.elemAbelian hc.mem₃).1
+      have : IsMulCommutative ↥V₃ := (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hc.mem₃).1
       exact commutatorElement_eq_one_iff_commute.mpr
         (congrArg Subtype.val (mul_comm' (⟨a₃, ha₃V3⟩ : ↥V₃) ⟨v₃, hv₃V3⟩))
     rw [hax, haeq.symm,
@@ -280,7 +273,7 @@ lemma seven_seven_c_fix_b_sup_A1_B (h : Hyp73 V H E J)
   refine Subgroup.eq_of_le_of_card_ge (sup_le le_sup_left hBa) ?_
   have hcommA := seven_seven_c_fix_b_mul_comm_of_le_iSub h hA.le_iSub
   obtain ⟨hA1le, hA2le, -⟩ := seven_seven_c_fix_b_commutator_le_A h hc hA
-  obtain ⟨v₃, hv₃V3, hv₃I⟩ := seven_seven_c_fix_b_exists_mem_not_mem_iSub h hc.mem₃
+  obtain ⟨v₃, hv₃V3, hv₃I⟩ := seven_seven_c_mod_exists_mem_notMem_iSub h hc.mem₃
   have hbot : ⁅A, V₁⁆ ⊓
       (A ⊓ Subgroup.centralizer ((V₁ ⊔ V₂ ⊔ V₃ : Subgroup G) : Set G)) = ⊥ := by
     rw [inf_comm]
@@ -289,7 +282,7 @@ lemma seven_seven_c_fix_b_sup_A1_B (h : Hyp73 V H E J)
       (A ⊓ Subgroup.centralizer ((V₁ ⊔ V₂ ⊔ V₃ : Subgroup G) : Set G))) =
       Nat.card ↥⁅A, V₁⁆ *
         Nat.card ↥(A ⊓ Subgroup.centralizer ((V₁ ⊔ V₂ ⊔ V₃ : Subgroup G) : Set G)) :=
-    card_sup_eq_mul_card_of_commute
+    CFSG.card_sup_eq_mul
       (fun p hp q hq => hcommA p (hA1le hp) q hq.1) hbot
   have hBcard := seven_seven_c_fix_b_card_B h hc hA hv₃V3 hv₃I
   have h21 : Nat.card ↥⁅A, V₂⁆ = Nat.card ↥⁅A, V₁⁆ :=
@@ -313,7 +306,7 @@ theorem inf_centralizer_properties (h : Hyp73 V H E J) (hc : SevenSevenCfg V H E
     B ≤ ⁅A, V₁⁆ ⊔ ⁅A, V₂⁆ ∧ B ⊓ ⁅A, V₁⁆ = ⊥ ∧ B ⊓ ⁅A, V₂⁆ = ⊥ ∧ B ⊓ ⁅A, V₃⁆ = ⊥ ∧
       ⁅A, V₁⁆ ⊔ B = ⁅A, V₁⁆ ⊔ ⁅A, V₂⁆ ∧ Nat.card ↥B = Nat.card ↥⁅A, V₁⁆ := by
   subst hB
-  obtain ⟨v₃, hv₃V3, hv₃I⟩ := seven_seven_c_fix_b_exists_mem_not_mem_iSub h hc.mem₃
+  obtain ⟨v₃, hv₃V3, hv₃I⟩ := seven_seven_c_mod_exists_mem_notMem_iSub h hc.mem₃
   exact ⟨seven_seven_c_fix_b_B_le_sup_A12 h hc hA,
     seven_seven_c_fix_b_inf_A1_eq_bot h hc hA,
     seven_seven_c_fix_b_inf_A2_eq_bot h hc hA,
@@ -328,8 +321,8 @@ theorem mem_of_forall_commutator_mem_inf_centralizer (h : Hyp73 V H E J)
   have hprops := inf_centralizer_properties h hc hA hB
   obtain ⟨-, hb1, hb2, hb3, -, -⟩ := hprops
   intro a ha hcomm
-  obtain ⟨v₁, hv₁V1, hv₁I⟩ := seven_seven_c_fix_b_exists_mem_not_mem_iSub h hc.mem₁
-  obtain ⟨v₃, hv₃V3, hv₃I⟩ := seven_seven_c_fix_b_exists_mem_not_mem_iSub h hc.mem₃
+  obtain ⟨v₁, hv₁V1, hv₁I⟩ := seven_seven_c_mod_exists_mem_notMem_iSub h hc.mem₁
+  obtain ⟨v₃, hv₃V3, hv₃I⟩ := seven_seven_c_mod_exists_mem_notMem_iSub h hc.mem₃
   obtain ⟨hN1, -, hN3⟩ := seven_seven_c_fix_b_normalizer_of_three hA
   have hv₁N : v₁ ∈ Subgroup.normalizer (A : Set G) := hN1 hv₁V1
   obtain ⟨a₁, ha₁, a₂, ha₂, a₃, ha₃, haeq⟩ := exists_commutator_factorization h hc hA a ha
@@ -345,7 +338,7 @@ theorem mem_of_forall_commutator_mem_inf_centralizer (h : Hyp73 V H E J)
     rw [(commutator_eq_inf h hc hA).2.1] at ha₂
     exact ha₂.2
   have h1 : ⁅a₁, v₁⁆ = 1 := by
-    have : IsMulCommutative ↥V₁ := (isElemAbelian_of_mem_omegaSet h.elemAbelian hc.mem₁).1
+    have : IsMulCommutative ↥V₁ := (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hc.mem₁).1
     exact commutatorElement_eq_one_iff_commute.mpr
       (congrArg Subtype.val (mul_comm' (⟨a₁, ha₁V1⟩ : ↥V₁) ⟨v₁, hv₁V1⟩))
   have h2 : ⁅a₂, v₁⁆ = 1 := by

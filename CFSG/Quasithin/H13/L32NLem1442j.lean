@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.P3OrthoOm4
 public import CFSG.Fischer.F4
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Fischer CFSG.Assembly.LowTwoRank Matrix
 open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
 
 noncomputable abbrev gf4 : GaloisField 2 2 ≃+* F4 := F4.equivGaloisField.symm
-
-theorem four_le_card_gf : 4 ≤ Nat.card (GaloisField 2 2) := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
 
 theorem rho'_apply_eq (z : SpecialLinearGroup (Fin 2) (GaloisField 2 2) ×
     SpecialLinearGroup (Fin 2) (GaloisField 2 2)) (X : Matrix (Fin 2) (Fin 2) (GaloisField 2 2)) :

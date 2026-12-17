@@ -135,7 +135,7 @@ theorem rootDiagUnit_mem_thetaFixed (_hK : Nat.card K = (ℓ ^ f) ^ 2) {q : ℕ}
     rootDiagUnit Tag.E6 a ∈ thetaFixed Fr := by
   have : IsAlgClosed Ω := IsAlgClosure.isAlgClosed K
   rw [mem_thetaFixed]
-  exact ⟨rootDiagUnit_mem_adjointGroup_of_isAlgClosed a,
+  exact ⟨StandardType.ExcFrames.rootDiagUnit_mem_adjointGroup a,
     (theta_rootDiagUnit_eq_iff Fr hFr a).2 ha⟩
 
 theorem twE6_rootDiagUnit_mem_cgrp (hℓ : ℓ.Prime) (hf : 1 ≤ f)

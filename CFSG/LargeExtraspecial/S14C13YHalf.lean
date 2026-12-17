@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S14C13YLin
 public import CFSG.LargeExtraspecial.S2SixInd
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -111,14 +112,14 @@ theorem eq_on_range (h : Half8 ρ p p₁) {C φ : M →ₗ[ZMod 2] M}
     exact ⟨φ w, by simp only [LinearMap.sub_apply, LinearMap.id_apply, map_sub, hφC]⟩
   obtain ⟨c, hc⟩ := S2.timmesfeld_2_6_1_omega ρ 4 (bot_inf_eq _) (by norm_num)
     (by rw [S2.perp_bot, finrank_top]; exact h.dimV) (omegaInvariant_range (comm_sub hC))
-    (mem_perp_bot p) (mem_perp_bot p₁) h.ne_zero h.sing h.sing₁ h.polar_eq
+    (GF2Type.Smith1979.W4Insp.OmegaA.mem_perp_bot p) (GF2Type.Smith1979.W4Insp.OmegaA.mem_perp_bot p₁) h.ne_zero h.sing h.sing₁ h.polar_eq
     (h.radDecomp (h.compClosed_range (comm_sub hC))) (hU.trans (by norm_num)) φ hφU
     (fun g _ v _ => hφ g v)
   have hne : LinearMap.range (C - LinearMap.id) ≠ ⊥ := fun hb => by
     rw [hb, finrank_bot] at hU
     exact absurd hU (by norm_num)
   obtain ⟨u, hu, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · exfalso
     have h0 := hc u hu
     rw [zero_smul] at h0
@@ -162,10 +163,10 @@ theorem inner (h : Half8 ρ p p₁) {A : M →ₗ[ZMod 2] M} (hA : ∀ g v, A (�
     refine ⟨?_, fun v _ h0 => τ.map_eq_zero_iff.mp h0, fun g _ v _ => hτ g v⟩
     rintro _ ⟨w, rfl⟩
     exact ⟨τ w, by
-      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_sub, hτA]⟩
+      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, map_sub, hτA]⟩
   obtain ⟨x, -, hx⟩ := S2.timmesfeld_2_6_2_rel ρ 4 (bot_inf_eq _) (by norm_num)
     (by rw [S2.perp_bot, finrank_top]; exact h.dimV) (omegaInvariant_range (comm_sub hA))
-    (mem_perp_bot p) (mem_perp_bot p₁) h.ne_zero h.sing h.sing₁ h.polar_eq
+    (GF2Type.Smith1979.W4Insp.OmegaA.mem_perp_bot p) (GF2Type.Smith1979.W4Insp.OmegaA.mem_perp_bot p₁) h.ne_zero h.sing h.sing₁ h.polar_eq
     (h.radDecomp (h.compClosed_range (comm_sub hA)))
     ((h.finrank_range hA hA2 hA1).trans (by norm_num)) hα hαp hτ'
   exact ⟨x, fun g => hx g (mem_fixGroup_bot _)⟩

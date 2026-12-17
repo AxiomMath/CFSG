@@ -56,12 +56,10 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR4
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueField
 import CFSG.Quasithin.Background.B216Quotient
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.F2Equiv
 import CFSG.Quasithin.Background.G2Relaxed
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 import CFSG.Quasithin.EmptyFaithful.S14117Rank
 import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -87,6 +85,9 @@ import Certificates.Certificate96
 import Certificates.Certificate97
 import Certificates.Certificate98
 import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -169,7 +170,7 @@ private theorem exists_frobSq_zpowers_kg87bRat {d n : ℕ} (hd : 1 ≤ d) (hnd :
     omega
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hκ₁o : orderOf κ₁ = 3 := orderOf_eq_prime hκ₁3 hκ₁ne
-  have : IsCyclic (K ≃+* K) := CFSG.LocalAnalysis.GLTheoremA.FP.isCyclic_ringEquiv K
+  have : IsCyclic (K ≃+* K) := isCyclic_ringEquiv K
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun g : K ≃+* K => (g : K → K)) DFunLike.coe_injective
   refine ⟨κ₁, hκ₁, hκ₁o, ?_⟩
@@ -185,41 +186,6 @@ private theorem fieldActor_fixed_of_mem_zpowers_kg87bRat
     MulAction.mem_stabilizer_iff.2 hc
   rw [← fieldActorHom_apply, map_zpow]
   exact MulAction.mem_stabilizer_iff.1 (Subgroup.zpow_mem _ h1 i)
-
-private theorem mem_inn_of_comm_fieldActor_kg87bRat
-    {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = (ℓ ^ f) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (ℓ ^ f))
-    (h3 : 3 ∣ ℓ ^ f + 1) {η : K ≃+* K} (hη : orderOf η = 3)
-    {δ : MulAut (twistedE6RootGroup K σ)} (hδ : δ ∈ twistedE6Inn K σ ⊔ twistedE6Diag K σ)
-    (hcomm : δ * fieldActor σ η = fieldActor σ η * δ) : δ ∈ twistedE6Inn K σ := by
-  classical
-  have hσ2 : σ ^ 2 = 1 := by
-    obtain ⟨σ', hσ', hord, -⟩ := finite_graph_field_parameter_fields TwistTag.E6 hℓ hf K hK
-    have hσσ' : σ' = σ := RingEquiv.ext fun c => by rw [hσ', hσ]
-    rw [hσσ'] at hord
-    rw [← pow_orderOf_eq_one σ, hord]
-    rfl
-  have hσσ : ∀ c, σ (σ c) = c :=
-    CFSG.SeitzReduction.TwistedE6Pilot.sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
-  have h3K : 3 ∣ Nat.card K - 1 := by
-    have hq : ℓ ^ f % 3 = 2 := by omega
-    have h1 : (ℓ ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
-    rw [hK]
-    omega
-  have hT' := CFSG.LocalAnalysis.GLTheoremA.YS04E6F.exists_cube_of_fixed η hη h3K
-  obtain ⟨g, u, hδ'⟩ := (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.mem_twJ_iff σ).1 hδ
-  rw [hδ'] at hcomm
-  have hmat := CFSG.LocalAnalysis.GLTheoremA.YS04E6F.eq_of_comm_tw σ η hcomm
-  have hdC := CFSG.LocalAnalysis.GLTheoremA.YS04E6F.rootDiagUnit_mem_adjointGroup_of_twist η
-    (CFSG.LocalAnalysis.GLTheoremA.YS04E6F.hcube_E6 η hT')
-    (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.twistedE6RootGroup_le σ g.2) _ hmat
-  rw [hδ']
-  exact CFSG.LocalAnalysis.GLTheoremA.YS04E6F.mem_inner_of_diag_mem σ hσσ g u hdC
-
-private theorem rootDiagUnit_pow_kg87bRat
-    {Ω : Type} [Field Ω] (a : Fin Tag.E6.rank → Ωˣ) (m : ℕ) :
-    rootDiagUnit Tag.E6 a ^ m = rootDiagUnit Tag.E6 (a ^ m) :=
-  (map_pow (rootDiagUnitHom Tag.E6 Ω) a m).symm
 
 private theorem twistHom_of_mem_thirdTorus_kg87bRat
     {Ω : Type} [Field Ω] {Fr₀ : Ω →+* Ω} {q₀ : ℕ}
@@ -245,7 +211,7 @@ private theorem twistHom_of_mem_thirdTorus_kg87bRat
       rw [h2, h4]
     · show a ⟨0, by decide⟩ = a ⟨5, by decide⟩
       rw [h0, h5]
-  rw [hF, rootDiagUnit_pow_kg87bRat, ← hb]
+  rw [hF, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twCompTor_rootDiagUnit_pow, ← hb]
   exact twistHom_rootDiagUnit_eq (t := TwistTag.E6) (σ := Fr₀) a
 
 private theorem rootDiagUnit_mem_thirdTorus_kg87bRat
@@ -268,13 +234,13 @@ private theorem rootDiagUnit_pow_three_kg87bRat
     · subst h
       rw [Pi.mulSingle_eq_same, hz]
     · rw [Pi.mulSingle_eq_of_ne h, one_pow]
-  rw [rootDiagUnit_pow_kg87bRat, mul_pow, key _ _ h₁, key _ _ h₃, mul_one, rootDiagUnit_one]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twCompTor_rootDiagUnit_pow, mul_pow, key _ _ h₁, key _ _ h₃, mul_one, rootDiagUnit_one]
 
 private theorem mem_adjointGroup_of_mem_thirdTorus_kg87bRat
     {Ω : Type} [Field Ω] [IsAlgClosed Ω] {s : ModGL Tag.E6 Ω}
     (hs : s ∈ thirdTorus Ω) : s ∈ adjointGroup Tag.E6 Ω := by
   obtain ⟨a, -, -, -, -, rfl⟩ := hs
-  exact CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup a)
+  exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup a)
 
 private theorem exists_pow_eq_of_mem_thirdTorus_kg87bRat
     {Ω : Type} [Field Ω] [IsAlgClosed Ω] {N : ℕ} (hN : 0 < N)
@@ -292,7 +258,7 @@ private theorem exists_pow_eq_of_mem_thirdTorus_kg87bRat
   let c : Fin Tag.E6.rank → Ωˣ := fun i =>
     if i = ⟨1, by decide⟩ then z₁ else if i = ⟨3, by decide⟩ then z₃ else 1
   refine ⟨rootDiagUnit Tag.E6 c, ⟨c, rfl, rfl, rfl, rfl, rfl⟩, ?_⟩
-  rw [rootDiagUnit_pow_kg87bRat]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twCompTor_rootDiagUnit_pow]
   congr 1
   funext i
   rw [Pi.pow_apply]
@@ -335,7 +301,7 @@ private theorem twistHom_baseChange_kg87bRat
       (baseChangeGL (algebraMap K Ω) (c : ModGL TwistTag.E6.tag K)) =
         baseChangeGL (algebraMap K Ω) (c : ModGL TwistTag.E6.tag K) := by
     conv_rhs => rw [← hcκ]
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hκΩ]
   have hcF := (mem_twistedFixedGroup_iff_twistHom TwistTag.E6 Ω Fr).1
     (CFSG.StandardType.RecipeExcLang.baseChangeGL_mem_twistedFixed_of_mem_twInndiag hn hK hσ
@@ -387,8 +353,8 @@ private theorem exists_fieldActor_fixed_of_twistHom_kg87bRat
     hn hK hσ (L := Ω) hFr hg hgFr
   have hw'κ : Units.map (entrywiseHom κ₁.toRingHom) w' = w' := by
     refine baseChangeGL_injective (algebraMap K Ω) ?_
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, ← hκΩ,
-      ← baseChangeGL_baseChangeGL, ← units_map_entrywiseHom_eq_baseChangeGL, hw'g, hg2]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, ← hκΩ,
+      ← baseChangeGL_baseChangeGL, ← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, hw'g, hg2]
   have hcomm : CFSG.StandardType.RecipeExcLang.twConj K σ ⟨w', hw'Γ⟩ * fieldActor σ κ₁ =
       fieldActor σ κ₁ * CFSG.StandardType.RecipeExcLang.twConj K σ ⟨w', hw'Γ⟩ := by
     refine MulEquiv.ext fun h => Subtype.ext ?_

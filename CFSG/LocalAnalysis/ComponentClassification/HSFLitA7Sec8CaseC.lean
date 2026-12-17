@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8CIota
 public import CFSG.Quasithin.Background.A1cTransferVariants
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,13 +21,6 @@ theorem xF_mul_xyF (F : S.Frame) : F.xF * (F.xF * F.yF) = S.z * F.yF := by
   rw [← mul_assoc, ← pow_two, F.xF_sq]
 
 namespace MC
-
-theorem card_centralizer (x : MC) : Nat.card (centralizer ({x} : Set MC)) = ccount x := by
-  classical
-  rw [show Nat.card (centralizer ({x} : Set MC)) = Nat.card {g : MC // g * x = x * g} from
-    Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_centralizer_singleton_iff),
-    Nat.card_eq_fintype_card, Fintype.card_subtype]
-  rfl
 
 end MC
 
@@ -273,7 +268,7 @@ theorem maximal (hnc : ¬ SubConj F.E₁ F.E₂) {Q : Subgroup X} (hQ : IsPGroup
     have hnil : Group.IsNilpotent Q := hQ.isNilpotent
     have hlt : I < normalizer (I : Set Q) :=
       Group.normalizerCondition_of_isNilpotent I (lt_of_le_of_ne le_top hIne)
-    obtain ⟨x, hxN, hxI⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxN, hxI⟩ := exists_mem_notMem_of_lt hlt
     refine ⟨x, x.2, ?_, fun h => hxI h⟩
     have hxsub : x ∈ (normalizer (C.D₁.S₁ : Set X)).subgroupOf Q := by
       rw [subgroupOf_normalizer_eq hle]
@@ -289,7 +284,7 @@ theorem maximal (hnc : ¬ SubConj F.E₁ F.E₂) {Q : Subgroup X} (hQ : IsPGroup
     have hs' : g⁻¹ * s * g ∈ C.D₁.S₁ := by
       have := (hgN' (g⁻¹ * s * g)).mpr (by rwa [show g * (g⁻¹ * s * g) * g⁻¹ = s by group])
       exact this
-    have he' := conj_mem_of_mem_normalizer (C.D₁.S₁_le hs') he
+    have he' := conj_mem_of_normalizer (C.D₁.S₁_le hs') he
     refine ⟨g⁻¹ * s * g * e * (g⁻¹ * s * g)⁻¹, he', ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
@@ -358,11 +353,11 @@ theorem maximal (hnc : ¬ SubConj F.E₁ F.E₂) {Q : Subgroup X} (hQ : IsPGroup
         (zpowers_le.mpr hy)
     have hAE : A = S.E F.yF :=
       (Subgroup.eq_of_le_of_card_ge hE (by rw [hAcard, (isRefl_yF F).card_E])).symm
-    have hgE : g ∈ normalizer (S.E F.yF : Set X) := mem_normalizer_of_map_eq hAE
+    have hgE : g ∈ normalizer (S.E F.yF : Set X) := mem_normalizer_of_map_conj_eq_self hAE
     have hmax := C.D₁.S₁_maximal (C.D₁.S₁ ⊔ zpowers g)
       (hQ.to_le (sup_le hle (zpowers_le.mpr hgQ))) le_sup_left
       (sup_le C.D₁.S₁_le (zpowers_le.mpr hgE))
-    exact hgS (hmax ▸ mem_sup_right (mem_zpowers g))
+    exact hgS (hmax ▸ Subgroup.mem_sup_right (mem_zpowers g))
   ·
     have hgen : ∀ e ∈ MC.E4gens, C.P₁.ι e ∈ A := fun e he => hspan (hs e he)
     have hE4 : C.E4 ≤ A := by

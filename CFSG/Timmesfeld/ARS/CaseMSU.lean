@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.ARS.CaseMSp
 public import CFSG.Timmesfeld.LieEmbed.UnitaryWitt
 public import CFSG.Timmesfeld.ARS.CaseMLevi
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -14,29 +16,11 @@ open scoped commutatorElement
 
 namespace CaseMSU
 
-theorem commuting_map {K H : Type*} [Group K] [Group H] (Φ : K →* H) {X Y : Subgroup K}
-    (h : Commuting X Y) : Commuting (X.map Φ) (Y.map Φ) := by
-  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-  exact (h x hx y hy).map Φ
-
 theorem commutator_mem_center {K H : Type*} [Group K] [Group H] {Φ : K →* H}
     (hker : Φ.ker ≤ Subgroup.center K) {X Y : Subgroup K} (h : Commuting (X.map Φ) (Y.map Φ)) :
     ∀ x ∈ X, ∀ y ∈ Y, ⁅x, y⁆ ∈ Subgroup.center K := fun x hx y hy => hker (by
   rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_commute]
   exact h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩)
-
-theorem ker_comp_conj_le_center {K H : Type*} [Group K] [Group H] {Φ : K →* H}
-    (hker : Φ.ker ≤ Subgroup.center K) (g : K) :
-    (Φ.comp (MulAut.conj g).toMonoidHom).ker ≤ Subgroup.center K := by
-  intro x hx
-  have h1 : (MulAut.conj g).toMonoidHom x ∈ Subgroup.center K := hker hx
-  rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h1
-  have h2 : g * x * g⁻¹ = x := by
-    have := Subgroup.mem_center_iff.1 h1 g
-    rw [inv_mul_cancel_right] at this
-    exact mul_left_cancel this
-  rw [← h2]
-  exact h1
 
 set_option maxRecDepth 100000 in
 theorem toStd_six_longC3 : ∀ i : Fin 3, Unitary.toStd 6 (CaseM.longC3 i) = 2 • weight 6 (c6 i) := by
@@ -78,7 +62,7 @@ theorem exists_isUTransGroup_of_mem (g : SU (unitaryInvolution F p f) 6) :
       IsUTransGroup (unitaryInvolution F p f) v (conjSub (Unitary.rootGroup
         (unitaryInvolution F p f) (unitaryInvolution_involutive hF) 6 (Pi.single (2 : Fin 3) 1))
           g) :=
-  ⟨_, suMat_mulVec_ne_zero _ g (single_one_ne_zero (c6 2)),
+  ⟨_, suMat_mulVec_ne_zero _ g (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero (c6 2)),
     (uForm_mulVec _ g _ _).trans (uForm_single_self (c6_ne_rev 2)),
     (isUTransGroup_alpha hF).conjSub g⟩
 
@@ -115,9 +99,9 @@ theorem exists_aligned {G : Type*} [Group G] (Φ : SU (unitaryInvolution F p f) 
   have hwT : ∀ i, IsUTransGroup (unitaryInvolution F p f) (w i) (conjSub X₀ (k i)) := fun i => by
     rw [hwdef]; exact hX₀.conjSub (k i)
   have hu0 : ∀ i, u i ≠ 0 := fun i => by
-    rw [hudef]; exact suMat_mulVec_ne_zero _ (h i) (single_one_ne_zero _)
+    rw [hudef]; exact suMat_mulVec_ne_zero _ (h i) (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _)
   have hw0 : ∀ i, w i ≠ 0 := fun i => by
-    rw [hwdef]; exact suMat_mulVec_ne_zero _ (k i) (single_one_ne_zero _)
+    rw [hwdef]; exact suMat_mulVec_ne_zero _ (k i) (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero _)
   have huu : ∀ i, uForm (unitaryInvolution F p f) (u i) (u i) = 0 := fun i => by
     rw [hudef]; exact (uForm_mulVec _ _ _ _).trans (uForm_single_self (c6_ne_rev 2))
   have hww : ∀ i, uForm (unitaryInvolution F p f) (w i) (w i) = 0 := fun i => by
@@ -133,7 +117,7 @@ theorem exists_aligned {G : Type*} [Group G] (Φ : SU (unitaryInvolution F p f) 
     have hl : l ≠ 0 := fun hl => hv' (by rw [hl, zero_smul])
     exact (hY.of_smul hσ hl).eq hX
   have hBuw : ∀ i, uForm (unitaryInvolution F p f) (u i) (w i) ≠ 0 := fun i hB =>
-    hopp i (by rw [hh i, hk i]; exact commuting_map Φ ((huT i).commuting hσ (hwT i) hB))
+    hopp i (by rw [hh i, hk i]; exact RankThree.PartOne.D4RC.rcm_commuting_map Φ ((huT i).commuting hσ (hwT i) hB))
   have hBuu : ∀ i j, uForm (unitaryInvolution F p f) (u i) (u j) = 0 := by
     intro i j
     by_cases hij : i = j
@@ -220,7 +204,7 @@ theorem Sec12.exists_aligned_su_dict (hS : Sec12 R A A₀) {E C : Subgroup G}
       (g' : Unitary.SU (unitaryInvolution (GaloisField 2 (2 * f)) 2 f) 6),
       (conjSub X₀ g').map (Φ.comp (MulAut.conj g).toMonoidHom) = (conjSub X₀ (g * g')).map Φ :=
     fun X₀ g' => by rw [← Subgroup.map_map, conjSub_mul]
-  refine ⟨Φ.comp (MulAut.conj g).toMonoidHom, CaseMSU.ker_comp_conj_le_center hker g, ?_,
+  refine ⟨Φ.comp (MulAut.conj g).toMonoidHom, lfc_ker_comp_conj hker g, ?_,
     fun X => ?_, fun i => (hg i).1, fun i => (hg i).2⟩
   · rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 (MulAut.conj g).surjective,
       ← MonoidHom.range_eq_map, hrange]

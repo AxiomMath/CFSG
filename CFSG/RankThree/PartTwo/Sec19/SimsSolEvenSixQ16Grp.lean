@@ -48,6 +48,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -245,7 +246,7 @@ theorem pow_four_mem {T O : Subgroup G} (hOT : O ≤ T) (hT : IsPGroup 2 T)
   have hQn : (O.subgroupOf T).Normal :=
     (normal_subgroupOf_iff hOT).2 fun n m hn hm => hOn m hm n hn
   have hQext : IsExtraspecialPGroup 2 (O.subgroupOf T) :=
-    CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+    PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (subgroupOfEquivOfLe hOT).symm hOext
   have hQcard : Nat.card (O.subgroupOf T) = 32 := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hOT).toEquiv]

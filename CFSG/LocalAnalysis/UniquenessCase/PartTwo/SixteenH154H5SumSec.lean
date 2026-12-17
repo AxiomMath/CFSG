@@ -24,7 +24,7 @@ theorem s16h_sum_cent_sec [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (
   obtain ⟨I, hZI, hind, hspan, hNi⟩ := hS
   have hIU : ∀ i, I i ≤ U := fun i => (le_iSup I i).trans (le_sup_right.trans_eq hspan)
   have hss : ∀ i, s16h_SimpleScalar L (I i) Z := fun i => hN (I i) (hNi i)
-  have hLI : ∀ i, L ≤ stabSub (I i) := fun i => s16h_le_stabSub_of_stable (hss i).1.2.1
+  have hLI : ∀ i, L ≤ stabSub (I i) := fun i => Inputs1719.Thm14_5.le_stabSub_of_stableUnder (hss i).1.2.1
   let Ī : Fin k → Subgroup (Sec U Z) := fun i =>
     (I i).subgroupOf U |>.map (QuotientGroup.mk' (Z.subgroupOf U))
   have hmapZ : (Z.subgroupOf U).map (QuotientGroup.mk' (Z.subgroupOf U)) = ⊥ := by
@@ -43,7 +43,7 @@ theorem s16h_sum_cent_sec [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (
     refine ⟨?_, fun J hJstab hJle =>
       s16h_secIncl_simple Z (I i) U (hZI i) (hIU i) (hLI i) hLZ hLU (hss i).1 J hJstab hJle⟩
     intro hbot
-    obtain ⟨x, hxI, hxZ⟩ := IsConcreteLE.exists_of_lt (hss i).1.1
+    obtain ⟨x, hxI, hxZ⟩ := exists_mem_notMem_of_lt (hss i).1.1
     have hxU : x ∈ U := hIU i hxI
     have hmem : QuotientGroup.mk' (Z.subgroupOf U) ⟨x, hxU⟩ ∈ Ī i :=
       Subgroup.mem_map.mpr ⟨⟨x, hxU⟩, Subgroup.mem_subgroupOf.mpr hxI, rfl⟩

@@ -63,9 +63,9 @@ theorem sigX_isCycle : sigX.IsCycle := by
   unfold sigX
   exact List.isCycle_formPerm (by decide) (by decide)
 
-theorem sigX_support : sigX.support = ⊤ := by
+theorem sigX_support : sigX.supportFinset = ⊤ := by
   unfold sigX
-  rw [List.support_formPerm_of_nodup _ (by decide) (by decide)]
+  rw [List.supportFinset_formPerm_of_nodup _ (by decide) (by decide)]
   decide
 
 theorem sigT_eq : sigT = Equiv.swap 1 (sigX 1) := by decide +kernel

@@ -76,18 +76,20 @@ theorem map_range_toLin'_eq {n k : ℕ} {A : Matrix (Fin n) (Fin n) FieldFour}
     (h1 : A * B = B' * C) (h2 : A * B * D = B') :
     (LinearMap.range (Matrix.toLin' B)).map (Matrix.toLin' A) =
       LinearMap.range (Matrix.toLin' B') := by
-  rw [← LinearMap.range_comp, ← Matrix.toLin'_mul]
+  simp only [Matrix.toLin'_apply']
+  rw [← LinearMap.range_comp, ← Matrix.mulVecLin_mul]
   apply le_antisymm
-  · rw [h1, Matrix.toLin'_mul]
+  · rw [h1, Matrix.mulVecLin_mul]
     exact LinearMap.range_comp_le_range _ _
   · conv_lhs => rw [← h2]
-    rw [Matrix.toLin'_mul]
+    rw [Matrix.mulVecLin_mul]
     exact LinearMap.range_comp_le_range _ _
 
 theorem range_le_ker_iff {n k m : ℕ} (F : Matrix (Fin m) (Fin n) FieldFour)
     (B : Matrix (Fin n) (Fin k) FieldFour) :
     LinearMap.range (Matrix.toLin' B) ≤ LinearMap.ker (Matrix.toLin' F) ↔ F * B = 0 := by
-  rw [LinearMap.range_le_ker_iff, ← Matrix.toLin'_mul, LinearEquiv.map_eq_zero_iff]
+  rw [LinearMap.range_le_ker_iff, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+    ← Matrix.mulVecLin_zero, Matrix.mulVecLin_inj]
 
 theorem hatM22U_le_ker (i : Fin 22) : hatM22U i ≤ LinearMap.ker (Matrix.toLin' (hatM22F i)) :=
   (range_le_ker_iff _ _).2 (hatM22F_mul_B i)
@@ -104,19 +106,21 @@ theorem hatM22U_injective : Function.Injective hatM22U := by
   ∀ i, (hatM22U i).map (Matrix.toLin' X) = hatM22U (σ i)
 
 theorem moves_one : Moves 1 1 := fun i => by
-  rw [Matrix.toLin'_one, Submodule.map_id]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_one, Submodule.map_id]
   rfl
 
 theorem moves_mul {X Y : Matrix (Fin 6) (Fin 6) FieldFour} {σ τ : Equiv.Perm (Fin 22)}
     (hX : Moves X σ) (hY : Moves Y τ) : Moves (X * Y) (σ * τ) := fun i => by
-  rw [Matrix.toLin'_mul, Submodule.map_comp, hY i, hX (τ i)]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Submodule.map_comp, ← Matrix.toLin'_apply' Y, hY i,
+    ← Matrix.toLin'_apply' X, hX (τ i)]
   rfl
 
 theorem moves_inv {X Y : Matrix (Fin 6) (Fin 6) FieldFour} {σ : Equiv.Perm (Fin 22)}
     (hYX : Y * X = 1) (hX : Moves X σ) : Moves Y σ⁻¹ := fun i => by
   have h := hX (σ⁻¹ i)
   rw [show σ (σ⁻¹ i) = i from σ.apply_symm_apply i] at h
-  rw [← h, ← Submodule.map_comp, ← Matrix.toLin'_mul, hYX, Matrix.toLin'_one, Submodule.map_id]
+  rw [← h, ← Submodule.map_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hYX,
+    Matrix.mulVecLin_one, Submodule.map_id]
 
 theorem moves_unique {X : Matrix (Fin 6) (Fin 6) FieldFour} {σ τ : Equiv.Perm (Fin 22)}
     (hσ : Moves X σ) (hτ : Moves X τ) : σ = τ :=
@@ -286,11 +290,11 @@ theorem moves_smul_one {c : FieldFour} (hc : c ≠ 0) :
     Moves (c • (1 : Matrix (Fin 6) (Fin 6) FieldFour)) 1 := fun i => by
   apply le_antisymm
   · rintro _ ⟨v, hv, rfl⟩
-    rw [Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
     exact Submodule.smul_mem _ c hv
   · intro v hv
     refine ⟨c⁻¹ • v, Submodule.smul_mem _ _ hv, ?_⟩
-    rw [Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec, smul_smul,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec, smul_smul,
       mul_inv_cancel₀ hc, one_smul]
 
 @[expose] def hatM22Omega : Matrix.GeneralLinearGroup (Fin 6) FieldFour :=
@@ -338,9 +342,10 @@ theorem mem_ker_hatM22Act_iff (g : ↥hatM22Γ₀) :
       with hXdef
     have hfix : ∀ i : Fin 22, i.val < 5 → hatM22F i * X * hatM22B i = 0 := by
       intro i _
-      rw [Matrix.mul_assoc, ← range_le_ker_iff, Matrix.toLin'_mul, LinearMap.range_comp]
+      rw [Matrix.mul_assoc, ← range_le_ker_iff, Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.range_comp]
       have := hmov i
       rw [show hatM22U i = LinearMap.range (Matrix.toLin' (hatM22B i)) from rfl] at this
+      simp only [Matrix.toLin'_apply'] at this
       rw [this]
       exact hatM22U_le_ker i
     have hX := eq_smul_one_of_fix X hfix

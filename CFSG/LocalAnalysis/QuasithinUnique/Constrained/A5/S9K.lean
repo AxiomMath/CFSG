@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,32 +27,6 @@ theorem mem_conjR_iff {X : Subgroup G} {g y : G} : y ∈ conjR X g ↔ g * y * g
   · intro h
     exact ⟨g * y * g⁻¹, h, by simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass,
       MulAut.conj_apply, inv_inv]; group⟩
-
-theorem mem_normalizer_of_map_conj_eq {K : Subgroup G} {t : G}
-    (h : K.map (MulAut.conj t).toMonoidHom = K) : t ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : t * x * t⁻¹ ∈ K.map (MulAut.conj t).toMonoidHom := ⟨x, hx, rfl⟩
-    rwa [h] at this
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have h2 : t * y * t⁻¹ = t * x * t⁻¹ := hyx
-    have : y = x := mul_left_cancel (mul_right_cancel h2)
-    rwa [← this]
-
-theorem map_conj_self_of_mem' {X : Subgroup G} {s : G} (hs : s ∈ X) :
-    X.map (MulAut.conj s).toMonoidHom = X := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact X.mul_mem (X.mul_mem hs hx) (X.inv_mem hs)
-  · intro hy
-    refine ⟨s⁻¹ * y * s, X.mul_mem (X.mul_mem (X.inv_mem hs) hy) hs, ?_⟩
-    show s * (s⁻¹ * y * s) * s⁻¹ = y
-    group
 
 end Conj
 
@@ -259,9 +234,9 @@ theorem Tu_le_normalizer (hK : IsComponentIn K (centralizerElem u)) (huzK : u * 
   have htG : t ∈ centralizerElem u := ht.2
   have hK' : IsComponentIn (K.map (MulAut.conj t).toMonoidHom) (centralizerElem u) := by
     have := BenderBranch.isComponentIn_map (MulAut.conj t) hK
-    rwa [map_conj_self_of_mem' htG] at this
+    rwa [ggRCS_map_conj_eq_of_mem htG] at this
   rcases BenderBranch.eq_or_commute_of_isComponentIn hK hK' with h | h
-  · exact mem_normalizer_of_map_conj_eq h.symm
+  · exact mem_normalizer_of_map_conj_eq_self h.symm
   · exfalso
     have haK' : u * z ∈ K.map (MulAut.conj t).toMonoidHom :=
       ⟨u * z, huzK, by simpa using D.Tu_comm_uz ht.1 htG⟩

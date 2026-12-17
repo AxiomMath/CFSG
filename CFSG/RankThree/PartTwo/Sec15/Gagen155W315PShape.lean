@@ -21,29 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace Proof155P
 
-private theorem eq_bot_of_cover_simple {T X : Type*} [Group T] [Group X] [IsSimpleGroup X]
-    (e : T ≃* X) {V E : Subgroup T} (hV : V.IsSubnormal) (hVq : CFSG.IsQuasisimple ↥V)
-    (hEp : Group.IsPerfect ↥E) (hVE : ⁅V, E⁆ = ⊥) : E = ⊥ :=
-  eq_bot_of_cover (ψ := MonoidHom.id X) Function.surjective_id
-    (by rw [MonoidHom.ker_id]; exact bot_le) (φ := e.symm.toMonoidHom) e.symm.surjective
-    hV hVq hEp hVE
-
-private theorem eq_bot_of_cover_quasisimple {T X : Type*} [Group T] [Group X]
-    (hX : CFSG.IsQuasisimple X) (e : T ≃* X) {V E : Subgroup T} (hV : V.IsSubnormal)
-    (hVq : CFSG.IsQuasisimple ↥V) (hEp : Group.IsPerfect ↥E) (hVE : ⁅V, E⁆ = ⊥) : E = ⊥ := by
-  obtain ⟨-, hsimple, -⟩ := hX
-  let : IsSimpleGroup (X ⧸ Subgroup.center X) := hsimple
-  exact eq_bot_of_cover (ψ := QuotientGroup.mk' (Subgroup.center X))
-    (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk'])
-    (φ := e.symm.toMonoidHom) e.symm.surjective hV hVq hEp hVE
-
-private theorem eq_bot_of_cover_triple {T S : Type*} [Group T] [Group S] [IsSimpleGroup S]
-    (h : Sec4.IsTripleCover T S) {V E : Subgroup T} (hV : V.IsSubnormal)
-    (hVq : CFSG.IsQuasisimple ↥V) (hEp : Group.IsPerfect ↥E) (hVE : ⁅V, E⁆ = ⊥) : E = ⊥ := by
-  obtain ⟨-, ⟨ε⟩⟩ := h
-  obtain ⟨hψ, hk⟩ := Proof153Twin2.tripleCover_cover ε
-  exact eq_bot_of_cover hψ hk (φ := MonoidHom.id T) Function.surjective_id hV hVq hEp hVE
-
 theorem shape148_of_ne_bot
     {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     (h148 : Item148 A (lB A)) {M : Subgroup G} (hM : M ∈ scriptY2 A) :

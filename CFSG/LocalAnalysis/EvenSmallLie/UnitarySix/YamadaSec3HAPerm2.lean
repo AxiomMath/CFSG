@@ -127,7 +127,7 @@ theorem oTwo_CA4_perm {P : Subgroup (Equiv.Perm (Fin 693))} (hPa : P ≤ autT)
       exact mul_mem (inv_mem hsa) hy.2
     obtain ⟨rfl, -⟩ := eq_zero_of_mem_T46 i' hi' 0 (by norm_num) hd
     rw [pow_zero, mul_one, chSigA3_eq]
-    exact mul_mem (mem_sup_left hs') (mem_sup_right ha')
+    exact mul_mem (Subgroup.mem_sup_left hs') (Subgroup.mem_sup_right ha')
   have hXT : chSigA3.grp ≤ T46 := grp_le_T46 gensOK_chSigA3
   have hXN : chSigA3.grp ≤ normalizer ((P ⊓ T46 : Subgroup (Equiv.Perm (Fin 693))) :
       Set (Equiv.Perm (Fin 693))) := fun g hg =>

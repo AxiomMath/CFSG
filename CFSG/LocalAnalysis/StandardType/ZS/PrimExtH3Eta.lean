@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtEta
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,13 +24,6 @@ private lemma zmod2_sq_ne (x : ZMod 2) : x ^ 2 ≠ x + 1 := by
 private lemma h3_prime_ne_two {α : ZMod p} (hα : α ^ 2 = α + 1) : p ≠ 2 := by
   rintro rfl
   exact zmod2_sq_ne α hα
-
-private lemma h3_two_ne_zero_of_sq {α : ZMod p} (hα : α ^ 2 = α + 1) : (2 : ZMod p) ≠ 0 := by
-  intro h2
-  have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h2
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hd
-  have hpge : 2 ≤ p := (Fact.out : p.Prime).two_le
-  exact h3_prime_ne_two hα (le_antisymm hle hpge)
 
 private lemma h3_two_ne_zero (hp : 7 < p) : (2 : ZMod p) ≠ 0 := by
   intro h
@@ -238,7 +232,7 @@ private lemma h3_P1_zero {α w₁ w₂ ψ₁ ψ₂ : ZMod p} (hα : α ^ 2 = α 
     (hss : s * s = 1)
     (h : ((1 + α) * (ψ₁ * w₁) + ψ₂ * w₂) / 2 + s * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂ = 0) :
     (1 + α) * (ψ₁ + s * ψ₂) = 0 ∧ (w₁ + s * (2 - α) * w₂) / 2 = 0 := by
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   have h2P1 : 2 * (((1 + α) * (ψ₁ * w₁) + ψ₂ * w₂) / 2 +
       s * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂) =
       (1 + α) * (ψ₁ * w₁) + ψ₂ * w₂ +
@@ -260,7 +254,7 @@ private lemma h3_P1_zero {α w₁ w₂ ψ₁ ψ₂ : ZMod p} (hα : α ^ 2 = α 
     exact (mul_eq_zero.mp h2).resolve_left h2nz
   have h0S : (0 : ZMod p) ∉ ({1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => h3_two_ne_zero_of_sq hα hh.symm,
+    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => two_ne_zero_of_sq_eq_add_one hα hh.symm,
       fun hh => h3_one_add_ne_zero (R := ZMod p) hα hh.symm,
       fun hh => h3_two_sub_ne_zero (R := ZMod p) hα hh.symm⟩
   have key : ∀ c : ZMod p, ((1 + α) * (ψ₁ + s * ψ₂)) * ((w₁ + s * (2 - α) * w₂) / 2) = c →
@@ -282,7 +276,7 @@ private lemma h3_P3_zero {α w₁ w₂ ψ₁ ψ₂ : ZMod p} (hα : α ^ 2 = α 
     (h : ((2 - α) * (ψ₁ * w₁) + (1 + α) * (ψ₂ * w₂)) / 2 -
         s * α * h3Cross α w₁ w₂ ψ₁ ψ₂ = 0) :
     (1 - α) * ψ₁ + s * (1 + α) * ψ₂ = 0 ∧ ((1 - α) * w₁ + s * w₂) / 2 = 0 := by
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   have h2P3 : 2 * (((2 - α) * (ψ₁ * w₁) + (1 + α) * (ψ₂ * w₂)) / 2 -
       s * α * h3Cross α w₁ w₂ ψ₁ ψ₂) =
       (2 - α) * (ψ₁ * w₁) + (1 + α) * (ψ₂ * w₂) -
@@ -304,7 +298,7 @@ private lemma h3_P3_zero {α w₁ w₂ ψ₁ ψ₂ : ZMod p} (hα : α ^ 2 = α 
     exact (mul_eq_zero.mp h2).resolve_left h2nz
   have h0S : (0 : ZMod p) ∉ ({1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => h3_two_ne_zero_of_sq hα hh.symm,
+    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => two_ne_zero_of_sq_eq_add_one hα hh.symm,
       fun hh => h3_one_add_ne_zero (R := ZMod p) hα hh.symm,
       fun hh => h3_two_sub_ne_zero (R := ZMod p) hα hh.symm⟩
   have key : ∀ c : ZMod p, ((1 - α) * ψ₁ + s * (1 + α) * ψ₂) * (((1 - α) * w₁ + s * w₂) / 2) = c →
@@ -369,7 +363,7 @@ private lemma h3_fam1_h2P1 (hα : α ^ 2 = α + 1) {s : ZMod p} :
       s * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂) =
       (1 + α) * (ψ₁ * w₁) + ψ₂ * w₂ +
         s * (1 + α) * ((2 - α) * ψ₁ * w₂ + ψ₂ * w₁) := by
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   simp only [h3Cross]
   rw [show s * (1 + α) * (((2 - α) * ψ₁ * w₂ + ψ₂ * w₁) / 2) =
       (s * (1 + α) * ((2 - α) * ψ₁ * w₂ + ψ₂ * w₁)) / 2 by ring]
@@ -380,7 +374,7 @@ private lemma h3_fam1_key1 (_hp5 : p ≠ 5) (hα : α ^ 2 = α + 1)
     ∀ c : ZMod p,
       ((1 + α) * (ψ₁ + s * ψ₂)) * ((w₁ + s * (2 - α) * w₂) / 2) = c →
       ((1 + α) * (ψ₁ * w₁) + ψ₂ * w₂) / 2 + s * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂ = c := by
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   have h2P1 := h3_fam1_h2P1 (α := α) (ψ₁ := ψ₁) (ψ₂ := ψ₂) (w₁ := w₁) (w₂ := w₂)
     (s := s) hα
   have hL1 : ((1 + α) * (ψ₁ + s * ψ₂)) * (w₁ + s * (2 - α) * w₂) =
@@ -404,7 +398,7 @@ private lemma h3_fam1_key2 (_hp5 : p ≠ 5) (hα : α ^ 2 = α + 1)
       ((α - 1) * (ψ₁ + s * ψ₂)) * ((α * w₁ + s * (α - 1) * w₂) / 2) = c →
       (2 - α) * (((1 + α) * (ψ₁ * w₁) + ψ₂ * w₂) / 2 +
         s * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂) = c := by
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   have h2P1 := h3_fam1_h2P1 (α := α) (ψ₁ := ψ₁) (ψ₂ := ψ₂) (w₁ := w₁) (w₂ := w₂)
     (s := s) hα
   have hL1 : ((1 + α) * (ψ₁ + s * ψ₂)) * (w₁ + s * (2 - α) * w₂) =
@@ -519,7 +513,7 @@ theorem family_three_mem (hα : α ^ 2 = α + 1) (hc : H3EtaConstraints α w₁ 
     {s : ZMod p} (hs : s = 1 ∨ s = -1) :
     ((2 - α) * (ψ₁ * w₁) + (1 + α) * (ψ₂ * w₂)) / 2 - s * α * h3Cross α w₁ w₂ ψ₁ ψ₂ ∈
       ({0, 1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   have hss : s * s = 1 := by
     rcases hs with h | h
     · rw [h, one_mul]
@@ -597,7 +591,7 @@ theorem coord_mul_ne_zero (hp5 : p ≠ 5) (hα : α ^ 2 = α + 1)
   have h2a := h3_two_sub_ne_zero (R := ZMod p) hα
   have h0S : (0 : ZMod p) ∉ ({1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => h3_two_ne_zero_of_sq hα hh.symm,
+    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => two_ne_zero_of_sq_eq_add_one hα hh.symm,
       fun hh => h1a hh.symm, fun hh => h2a hh.symm⟩
   have h4S : (4 : ZMod p) ∉ ({1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
@@ -1337,7 +1331,7 @@ private lemma h3_P1_zero_neg {α w₁ w₂ ψ₁ ψ₂ : ZMod p} (hα : α ^ 2 =
     (hc : H3EtaConstraints α w₁ w₂ ψ₁ ψ₂)
     (h : ((1 + α) * (ψ₁ * w₁) + ψ₂ * w₂) / 2 + (-1) * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂ = 0) :
     (1 + α) * (ψ₁ - ψ₂) = 0 ∧ (w₁ - (2 - α) * w₂) / 2 = 0 := by
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   have hssm1 : (-1 : ZMod p) * (-1) = 1 := by
     have h2 := neg_mul_neg (1 : ZMod p) (1 : ZMod p); rw [mul_one] at h2; exact h2
   have hz := h3_P1_zero hα hc (Or.inr rfl) hssm1 h
@@ -1437,7 +1431,7 @@ private lemma h3_v_cases (hp5 : p ≠ 5) (hα : α ^ 2 = α + 1)
   have h16nz : (16 : ZMod p) ≠ 0 := h3_sixteen_ne_zero hp7
   have h0S : (0 : ZMod p) ∉ ({1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => h3_two_ne_zero_of_sq hα hh.symm,
+    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => two_ne_zero_of_sq_eq_add_one hα hh.symm,
       fun hh => h1a hh.symm, fun hh => h3_two_sub_ne_zero (R := ZMod p) hα hh.symm⟩
   have h4S : (4 : ZMod p) ∉ ({1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
@@ -1479,7 +1473,7 @@ private lemma h3_v_ne_zero (hp5 : p ≠ 5) (hα : α ^ 2 = α + 1)
   have h1a := h3_one_add_ne_zero (R := ZMod p) hα
   have h0S : (0 : ZMod p) ∉ ({1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => h3_two_ne_zero_of_sq hα hh.symm,
+    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => two_ne_zero_of_sq_eq_add_one hα hh.symm,
       fun hh => h1a hh.symm, fun hh => h3_two_sub_ne_zero (R := ZMod p) hα hh.symm⟩
   intro hv
   have hz : ψ₂ = 0 ∧ w₂ = 0 := by
@@ -1501,7 +1495,7 @@ private lemma h3_zmod_zero_pair (hα : α ^ 2 = α + 1) (hc : H3EtaConstraints �
       (((1 + α) * (ψ₁ * w₁) + ψ₂ * w₂) / 2 +
         (-1) * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂) = 0 → 2 * (ψ₁ * w₁) = 0 := by
   intro hp hm
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   have h1a := h3_one_add_ne_zero (R := ZMod p) hα
   have h1 := h3_P1_zero hα hc (Or.inl rfl) (by ring) hp
   have h2 := h3_P1_zero_neg hα hc hm
@@ -1524,7 +1518,7 @@ private lemma h3_zmod_P3_zero_pair (hα : α ^ 2 = α + 1)
         (-1) * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂) - α * (2 * (ψ₁ * w₁)) = 0 →
       2 * (ψ₁ * w₁) = 0 := by
   intro hppeq h
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   have hssm1 : (-1 : ZMod p) * (-1) = 1 := by
     have h2 := neg_mul_neg (1 : ZMod p) (1 : ZMod p); rw [mul_one] at h2; exact h2
   have h1 := h3_P3_zero hα hc (Or.inl rfl) (by ring)
@@ -1570,7 +1564,7 @@ private lemma h3_zmod_ha (hp5 : p ≠ 5) (hα : α ^ 2 = α + 1)
   have h2a := h3_two_sub_ne_zero (R := ZMod p) hα
   have h0S : (0 : ZMod p) ∉ ({1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => h3_two_ne_zero_of_sq hα hh.symm,
+    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => two_ne_zero_of_sq_eq_add_one hα hh.symm,
       fun hh => h1a hh.symm, fun hh => h2a hh.symm⟩
   have hne := coord_mul_ne_zero hp5 hα hc hw
   have hmem : 2 * (ψ₁ * w₁) ∈ ({1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
@@ -1592,7 +1586,7 @@ private lemma h3_zmod_hb (hp5 : p ≠ 5) (hα : α ^ 2 = α + 1)
   have h2a := h3_two_sub_ne_zero (R := ZMod p) hα
   have h0S : (0 : ZMod p) ∉ ({1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => h3_two_ne_zero_of_sq hα hh.symm,
+    exact ⟨fun hh => one_ne_zero hh.symm, fun hh => two_ne_zero_of_sq_eq_add_one hα hh.symm,
       fun hh => h1a hh.symm, fun hh => h2a hh.symm⟩
   have hne := h3_v_ne_zero hp5 hα hc hw
   have hmem : 2 * (ψ₂ * w₂) ∈ ({1, 2, 1 + α, 2 - α} : Set (ZMod p)) := by
@@ -1633,7 +1627,7 @@ private lemma h3_zmod_rel (hα : α ^ 2 = α + 1) :
         (((1 + α) * (ψ₁ * w₁) + ψ₂ * w₂) / 2 +
         (-1) * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂) =
       2 * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂) := by
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   constructor
   · have hsum := h3_P1_sum h2nz α ψ₁ ψ₂ w₁ w₂ (h3Cross α w₁ w₂ ψ₁ ψ₂)
     rw [show (((1 + α) * (ψ₁ * w₁) + ψ₂ * w₂) / 2 +
@@ -1650,7 +1644,7 @@ private lemma h3_zmod_hP3p (hα : α ^ 2 = α + 1) (hc : H3EtaConstraints α w�
         α * (((1 + α) * (ψ₁ * w₁) + ψ₂ * w₂) / 2 +
         (-1) * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂) - α * (2 * (ψ₁ * w₁)) ∈
       ({0, 1, 2, 1 + α, 2 - α} : Set (ZMod p))) := by
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   have h := family_three_mem hα hc (s := 1) (Or.inl rfl)
   rwa [h3_P3p_form h2nz hα ψ₁ ψ₂ w₁ w₂ (h3Cross α w₁ w₂ ψ₁ ψ₂)] at h
 
@@ -1660,7 +1654,7 @@ private lemma h3_zmod_hP3m (hα : α ^ 2 = α + 1) (hc : H3EtaConstraints α w�
         (((1 + α) * (ψ₁ * w₁) + ψ₂ * w₂) / 2 +
         (-1) * (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂) - α * (2 * (ψ₁ * w₁)) ∈
       ({0, 1, 2, 1 + α, 2 - α} : Set (ZMod p))) := by
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   have h := family_three_mem hα hc (s := -1) (Or.inr rfl)
   rw [show ((2 - α) * (ψ₁ * w₁) + (1 + α) * (ψ₂ * w₂)) / 2 -
       (-1) * α * h3Cross α w₁ w₂ ψ₁ ψ₂ =
@@ -1674,7 +1668,7 @@ private lemma h3_zmod_hP3m (hα : α ^ 2 = α + 1) (hc : H3EtaConstraints α w�
 private lemma h3_zmod_hconv (hα : α ^ 2 = α + 1) :
     (h3Cross α w₁ w₂ ψ₁ ψ₂ = 1 / 2 ∨ h3Cross α w₁ w₂ ψ₁ ψ₂ = -1 / 2) →
       (h3Cross α w₁ w₂ ψ₁ ψ₂ = 1 / 2 ∨ h3Cross α w₁ w₂ ψ₁ ψ₂ = -(1 / 2)) := by
-  have h2nz : (2 : ZMod p) ≠ 0 := h3_two_ne_zero_of_sq hα
+  have h2nz : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   rintro (h | h)
   · exact Or.inl h
   · exact Or.inr (by rw [h]; exact h3_neg_one_div_two h2nz)
@@ -1740,7 +1734,7 @@ theorem h3Cross_eq (hα : α ^ 2 = α + 1)
     (h : ψ₁ * w₁ * (ψ₂ * w₂) = (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂ ^ 2) :
     ψ₁ * w₂ = (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂ ∧ ψ₂ * w₁ = h3Cross α w₁ w₂ ψ₁ ψ₂ := by
   have h1a := h3_one_add_ne_zero (R := ZMod p) hα
-  have h2nz := h3_two_ne_zero_of_sq hα
+  have h2nz := two_ne_zero_of_sq_eq_add_one hα
   have hD : 2 * h3Cross α w₁ w₂ ψ₁ ψ₂ = (2 - α) * (ψ₁ * w₂) + ψ₂ * w₁ := by
     simp only [h3Cross]
     rw [mul_div_cancel₀ _ h2nz]

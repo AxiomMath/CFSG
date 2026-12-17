@@ -32,9 +32,9 @@ theorem thFive_oneClassE :
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨x, y, g₁, g₂, hx, hy, hne, hzx, hzy, h₁x, h₁y, h₂x, h₂y⟩ := thFive_witness
   have : Finite NativeSporadic.Th :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_Th_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.card_nativeTh_kernel]; norm_num)
   have hsyl : ¬ 5 ^ 4 ∣ Nat.card NativeSporadic.Th := by
-    rw [CFSG.RankThree.OddKernel.card_Th_eq]
+    rw [CFSG.Sporadic.Th.card_nativeTh_kernel]
     decide
   exact oneClassE_of_witness (by norm_num) hsyl hx hy hne hzx hzy h₁x h₁y h₂x h₂y 5
     thFive_reach

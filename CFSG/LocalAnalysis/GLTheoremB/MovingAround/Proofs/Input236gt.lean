@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma116
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,27 +13,6 @@ open scoped commutatorElement
 
 section AltAut
 
-theorem card_mulAut_alt {n : ℕ} (h5 : 5 ≤ n) (h6 : n ≠ 6) :
-    Nat.card (MulAut (alternatingGroup (Fin n))) = n.factorial := by
-  rw [← Nat.card_eq_of_bijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj n h5 h6),
-    Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-theorem finite_mulAut (G : Type*) [Group G] [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun f : MulAut G => (f : G → G)) DFunLike.coe_injective
-
-theorem dvd_card_mulAut_six : 720 ∣ Nat.card (MulAut (alternatingGroup (Fin 6))) := by
-  have hinj :=
-    CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup 6 (by norm_num)
-  have h1 : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-    rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-    decide
-  have h2 : Nat.card (Equiv.Perm (Fin 6)) =
-      Nat.card (MulAut.conjNormal (H := alternatingGroup (Fin 6))).range :=
-    Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
-  rw [← h1, h2]
-  exact Subgroup.card_subgroup_dvd_card _
-
 theorem mulAut_alt_eq_one {n p : ℕ} (hp : p.Prime) (h5 : 5 ≤ n) (hnp : n < p)
     (φ : MulAut (alternatingGroup (Fin n))) (hφ : φ ^ p = 1) : φ = 1 := by
   rcases (Nat.dvd_prime hp).1 (orderOf_dvd_of_pow_eq_one hφ) with h1 | hpo
@@ -40,11 +21,11 @@ theorem mulAut_alt_eq_one {n p : ℕ} (hp : p.Prime) (h5 : 5 ≤ n) (hnp : n < p
     have hc : p ∣ Nat.card (MulAut (alternatingGroup (Fin n))) := hpo ▸ orderOf_dvd_natCard φ
     by_cases h6 : n = 6
     · subst h6
-      have := finite_mulAut (alternatingGroup (Fin 6))
+      have := finite_mulAut_of_finite (alternatingGroup (Fin 6))
       have hpos : 0 < Nat.card (MulAut (alternatingGroup (Fin 6))) := Nat.card_pos
       have hle :=
         CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.automorphism_card_le
-      obtain ⟨k, hk⟩ := dvd_card_mulAut_six
+      obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.Balance.Alt.autSix_dvd
       rw [hk] at hc hle hpos
       rcases (Nat.Prime.dvd_mul hp).1 hc with h | h
       · have h720 : (720 : ℕ) = Nat.factorial 6 := by decide
@@ -148,13 +129,13 @@ theorem exists_indep [Finite X] {p : ℕ} (hp : p.Prime) {B S : Subgroup X}
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
     obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-    exact elemAbelian_comm hB (Subgroup.zpow_mem _ hb1B z) (hSB hs)
+    exact StandardType.a8nr_comm_of_mem hB (Subgroup.zpow_mem _ hb1B z) (hSB hs)
   have hHcard : Nat.card ↥(S ⊔ Subgroup.zpowers b1) ≤ p * p := by
     have hsurj : Function.Surjective (fun q : S × Subgroup.zpowers b1 =>
         (⟨(q.1 : X) * q.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left q.1.2)
           (Subgroup.mem_sup_right q.2.2)⟩ : ↥(S ⊔ Subgroup.zpowers b1))) := by
       rintro ⟨x, hx⟩
-      obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup hcomm hx
+      obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hcomm hx
       exact ⟨(⟨a, ha⟩, ⟨c, hc⟩), rfl⟩
     have h1 := Nat.card_le_card_of_surjective _ hsurj
     rw [Nat.card_prod, hS, Nat.card_zpowers] at h1
@@ -247,31 +228,6 @@ theorem commute_diag_of_commute {s b k : X} (hb : Commute s b) (hk : Commute s k
     Commute s (diag b k m) :=
   hk.mul_right (commute_tail_of_commute hb hk m)
 
-theorem commutatorElement_mul_mul {k k' y1 y2 : X} (h1 : Commute y1 k') (h2 : Commute y1 y2)
-    (h3 : Commute y2 k) : ⁅k * y1, k' * y2⁆ = ⁅k, k'⁆ := by
-  have e1 : y1 * (k' * y2) = k' * y2 * y1 := (h1.mul_right h2).eq
-  have e2 : y2 * k⁻¹ = k⁻¹ * y2 := h3.inv_right.eq
-  rw [commutatorElement_def, commutatorElement_def]
-  calc k * y1 * (k' * y2) * (k * y1)⁻¹ * (k' * y2)⁻¹
-      = k * (y1 * (k' * y2)) * y1⁻¹ * k⁻¹ * y2⁻¹ * k'⁻¹ := by group
-    _ = k * (k' * y2 * y1) * y1⁻¹ * k⁻¹ * y2⁻¹ * k'⁻¹ := by rw [e1]
-    _ = k * k' * (y2 * k⁻¹) * y2⁻¹ * k'⁻¹ := by group
-    _ = k * k' * (k⁻¹ * y2) * y2⁻¹ * k'⁻¹ := by rw [e2]
-    _ = k * k' * k⁻¹ * k'⁻¹ := by group
-
-theorem le_of_commutators {K H : Subgroup X} (hK : commutator K = ⊤)
-    (h : ∀ k ∈ K, ∀ k' ∈ K, ⁅k, k'⁆ ∈ H) : K ≤ H := by
-  intro x hx
-  have hx' : (⟨x, hx⟩ : K) ∈ commutator K := by
-    rw [hK]
-    exact Subgroup.mem_top _
-  have hle : commutator K ≤ H.comap K.subtype := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_comap, map_commutatorElement]
-    exact h a a.2 b b.2
-  exact hle hx'
-
 end Diag
 
 section Components
@@ -285,10 +241,6 @@ theorem commute_of_mem_ne [Finite X] {L1 L2 : Subgroup X} (h1 : IsComponentOf L1
   have hmem : ⁅a, c⁆ ∈ ⁅L1, L2⁆ := Subgroup.commutator_mem_commutator ha hc
   rw [hbot, Subgroup.mem_bot] at hmem
   exact commutatorElement_eq_one_iff_mul_comm.1 hmem
-
-theorem isComponentOf_glbConj {K : Subgroup X} (hK : IsComponentOf K ⊤) (g : X) :
-    IsComponentOf (GLBConj g K) ⊤ :=
-  (CFSG.ComponentClassification.LocalComponents.equiv_iff (MulAut.conj g⁻¹) K).2 hK
 
 theorem glbConj_eq_of_eq {g h : X} {K : Subgroup X} (hgh : GLBConj g K = GLBConj h K) :
     GLBConj (h * g⁻¹) K = K := by
@@ -322,9 +274,9 @@ theorem input23_6gt_holds : Lemma116.Input23_6gt := by
     rwa [Subgroup.closure_eq] at h
   ·
     have hp1 : 1 < p := hp.one_lt
-    have hSel : CFSG.Open.IsElemAbelian p S := isElemAbelian_mono hBel hSB
+    have hSel : CFSG.Open.IsElemAbelian p S := RankFourTheoremC.crossRank_isElemAbelian_of_le hBel hSB
     have hScard : Nat.card S = p := by
-      have h1 := Lemma116.card_eq_pow_pRank hp hSel
+      have h1 := Claims1116.card_eq_pow_pRank' hp hSel
       have h2 : CFSG.Open.pRank p S ≠ 0 := by
         intro h0
         rw [h0, pow_zero] at h1
@@ -332,7 +284,7 @@ theorem input23_6gt_holds : Lemma116.Input23_6gt := by
       have h3 : CFSG.Open.pRank p S = 1 := by omega
       rw [h1, h3, pow_one]
     have hBcard : p ^ 3 ≤ Nat.card B := by
-      rw [Lemma116.card_eq_pow_pRank hp hBel]
+      rw [Claims1116.card_eq_pow_pRank' hp hBel]
       exact Nat.pow_le_pow_right hp.pos hB3
     obtain ⟨s, hsS, hs1⟩ : ∃ s ∈ S, s ≠ 1 := by
       obtain ⟨⟨s, hs⟩, hs1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hS
@@ -356,7 +308,7 @@ theorem input23_6gt_holds : Lemma116.Input23_6gt := by
         have hinv : (b1 ^ i)⁻¹ = b1 ^ (p - i) := by
           rw [inv_eq_iff_mul_eq_one, ← pow_add, Nat.add_sub_of_le hi.le, hBel.2 b1 hb1B]
         rw [hinv]
-        exact elemAbelian_comm hBel (Subgroup.pow_mem _ hb2B j) (Subgroup.pow_mem _ hb1B _)
+        exact StandardType.a8nr_comm_of_mem hBel (Subgroup.pow_mem _ hb2B j) (Subgroup.pow_mem _ hb1B _)
       rw [h2] at h1
       exact absurd (hind (p - i) j (by omega) hj h1).2 (by omega)
     have hfac : ∀ b k : X, k ∈ K → ∀ y ∈ (List.range m).map (fun i => cj b k (i + 1)),
@@ -371,7 +323,7 @@ theorem input23_6gt_holds : Lemma116.Input23_6gt := by
       apply Commute.list_prod_left
       intro y hy
       obtain ⟨i, hi0, hi, hyK⟩ := hfac b k hk y hy
-      exact commute_of_mem_ne (isComponentOf_glbConj hK _) hK (hb i hi0 hi) hyK hk'
+      exact commute_of_mem_ne (isComponentOf_gLBConj hK _) hK (hb i hi0 hi) hyK hk'
     have hcomm12 : ∀ k ∈ K, ∀ k' ∈ K, Commute (tail b1 k m) (tail b2 k' m) := by
       intro k hk k' hk'
       apply Commute.list_prod_left
@@ -380,7 +332,7 @@ theorem input23_6gt_holds : Lemma116.Input23_6gt := by
       intro z hz
       obtain ⟨i, hi0, hi, hyK⟩ := hfac b1 k hk y hy
       obtain ⟨j, hj0, hj, hzK⟩ := hfac b2 k' hk' z hz
-      exact commute_of_mem_ne (isComponentOf_glbConj hK _) (isComponentOf_glbConj hK _)
+      exact commute_of_mem_ne (isComponentOf_gLBConj hK _) (isComponentOf_gLBConj hK _)
         (hKne12 i j hi0 hi hj0 hj) hyK hzK
     have hdiag : ∀ b ∈ B, (∀ i, 0 < i → i < p → b ^ i ∉ S) →
         ∀ k ∈ K, diag b k m ∈ CFSG.Open.GLBCore p 2 B := by
@@ -392,7 +344,7 @@ theorem input23_6gt_holds : Lemma116.Input23_6gt := by
         apply hbS 1 (by omega) (by omega)
         rw [h1, one_pow]
         exact S.one_mem
-      have hsb : Commute s b := elemAbelian_comm hBel (hSB hsS) hbB
+      have hsb : Commute s b := StandardType.a8nr_comm_of_mem hBel (hSB hsS) hbB
       have hcd_b : Commute b (diag b k m) :=
         commute_diag hbp' (hcommK b (hKne b hbB hbS) k hk k hk).symm
       have hcd_s : Commute s (diag b k m) := commute_diag_of_commute hsb (hSK s hsS k hk) m
@@ -432,7 +384,7 @@ theorem input23_6gt_holds : Lemma116.Input23_6gt := by
       rw [← hc, commutatorElement_def]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ h1 h2)
         (Subgroup.inv_mem _ h1)) (Subgroup.inv_mem _ h2)
-    exact le_of_commutators hK.2.2.1 hΓ
+    exact le_of_perfect_of_commutators hK.2.2.1 hΓ
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input236gt
 

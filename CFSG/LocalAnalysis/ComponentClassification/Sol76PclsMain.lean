@@ -70,7 +70,7 @@ theorem symplectic_of_lieModel_odd
     (hz2 : orderOf z = 2) :
     ∃ (k : Type) (_ : Field k) (_ : Finite k), ringChar k ≠ 2 ∧
       Nonempty (Q ⧸ center Q ≃* StatedProj (StatedSp 2 k)) := by
-  have hadm := GriessNative.admissible_of_lieModel hL
+  have hadm := LieModel.admissible hL
   have hp : p.Prime := hadm.1
   have hf : 1 ≤ f := hadm.2.1
   have : Fact p.Prime := ⟨hp⟩
@@ -89,33 +89,33 @@ theorem symplectic_of_lieModel_odd
     omega
   cases t
   ·
-    obtain ⟨⟨-, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := GriessNative.classical_of_lieModel hL (by decide)
+    obtain ⟨⟨-, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel hL (by decide)
     have hK2 := ringChar_ne_two_of_card hp hp2 hf hK
     rcases (by omega : n = 2 ∨ 3 ≤ n) with rfl | hn3
     · exact absurd (pRank_le_one_of_PSL_two hQ hO hzZ hz2 hK2 e) (by omega)
     · exact absurd (three_le_pRank_of_PSL hO hzZ hz2 hn3 hK2 e) (by omega)
   ·
-    obtain ⟨⟨-, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := GriessNative.classical_of_lieModel hL (by decide)
+    obtain ⟨⟨-, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel hL (by decide)
     have : CharP K p := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
       (k := f * 2) (by omega) (by rw [hK, pow_mul])
     exact absurd (three_le_pRank_of_PSU hO hzZ hz2 hn hK hp2 e) (by omega)
   ·
-    obtain ⟨⟨-, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := GriessNative.classical_of_lieModel hL (by decide)
+    obtain ⟨⟨-, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel hL (by decide)
     have hK2 := ringChar_ne_two_of_card hp hp2 hf hK
     rcases (by omega : n = 2 ∨ 3 ≤ n) with rfl | hn3
     · exact ⟨K, inferInstance, inferInstance, hK2, ⟨e⟩⟩
     · exact absurd (three_le_pRank_of_PSp hO hzZ hz2 hn3 hK2 e) (by omega)
   ·
-    obtain ⟨⟨-, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := GriessNative.classical_of_lieModel hL (by decide)
+    obtain ⟨⟨-, -, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel hL (by decide)
     exact absurd (three_le_pRank_of_POmegaOdd hO hzZ hz2 hn
       (ringChar_ne_two_of_card hp hp2 hf hK) e) (by omega)
   ·
-    obtain ⟨⟨-, -, hn⟩, K, _, _, hK, ⟨e⟩⟩ := GriessNative.classical_of_lieModel hL (by decide)
+    obtain ⟨⟨-, -, hn⟩, K, _, _, hK, ⟨e⟩⟩ := LieModel.statedClassicalModel hL (by decide)
     exact absurd (three_le_pRank_of_POmegaPlus hO hzZ hz2 (by omega)
       (ringChar_ne_two_of_card hp hp2 hf hK) e) (by omega)
   ·
     obtain ⟨⟨-, -, hn⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ :=
-      GriessNative.classical_of_lieModel hL (by decide)
+      LieModel.statedClassicalModel hL (by decide)
     exact absurd (three_le_pRank_of_POmegaMinus hO hzZ hz2 hn
       (ringChar_ne_two_of_card hp hp2 hf hK) hirr e) (by omega)
   · exact hodd (by simp [genericOrders]) (by simp [genericOrders])
@@ -139,7 +139,7 @@ theorem symplectic_of_lieModel_two
     (hL : LieModel (Q ⧸ center Q) t n 2 f) {z : Q} (hzZ : z ∈ center Q) (hz2 : orderOf z = 2) :
     ∃ (k : Type) (_ : Field k) (_ : Finite k), ringChar k ≠ 2 ∧
       Nonempty (Q ⧸ center Q ≃* StatedProj (StatedSp 2 k)) := by
-  have hadm := GriessNative.admissible_of_lieModel hL
+  have hadm := LieModel.admissible hL
   by_cases hE6 : t = .twistedE6 ∧ 2 ^ f = 2
   · obtain ⟨rfl, h2⟩ := hE6
     obtain rfl : f = 1 := Nat.pow_right_injective le_rfl (show 2 ^ f = 2 ^ 1 by rw [h2, pow_one])
@@ -176,7 +176,7 @@ theorem three_le_pRank_of_sporadic
   obtain ⟨s, ⟨e⟩⟩ := hS
   have hQ' := ((Foundations.SteinbergCA.quasisimple_iff Q).2.2.1).mp hQ
   obtain ⟨hdvd, -⟩ := EvenSporadicStandard.centralTwoBound Q hQ'
-    (isPGroup_center_of_pPrimeCore_eq_bot hO) s ⟨e⟩
+    (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO) s ⟨e⟩
   have h2 : 2 ∣ Nat.card (center Q) := by
     rw [← hz2, ← Subgroup.orderOf_mk z hzZ]
     exact orderOf_dvd_natCard _

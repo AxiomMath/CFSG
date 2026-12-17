@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.ComponentClassification.Sol78AltCentralizer
 import CFSG.LocalAnalysis.EvenBN.Tits.I21LModAHeart
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.Quasithin.Background.JonesParshallBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -62,14 +63,6 @@ theorem glvEquiv_mulVec {N : Type} [AddCommGroup N] [Module (ZMod 2) N] {n : ℕ
     MulEquiv.apply_symm_apply]
   show e (g (e.symm (e v))) = e (g v)
   rw [LinearEquiv.symm_apply_apply]
-
-theorem card_alt8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem injective_of_surjective_alt7 {N : Type} [AddCommGroup N] [Module (ZMod 2) N]
     (e : N ≃ₗ[ZMod 2] (Fin 4 → ZMod 2)) (Y : Subgroup (GLV N))

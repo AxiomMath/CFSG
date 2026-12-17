@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU38Galois
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU38Model
 public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusU3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,8 +12,6 @@ namespace CFSG.AGLEmbedding.ChevOuter.U38
 open CFSG.Quasithin CFSG.AGLEmbedding.ChevOuter CFSG.AGLEmbedding.ChevOuter.GF64
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.RankThree.PartTwo.KFacts CFSG.RankThree.PartTwo.Sec6.BThreeCensus
-
-theorem hq2 : 2 < 2 ^ 3 := by norm_num
 
 section Act
 
@@ -66,17 +65,17 @@ theorem exists_sigma_model_su (e : K ≃* SU) {x : X} (hx : x ^ 3 = 1)
     ∃ (e' : K ≃* SU) (y : X), (y = x ∨ y = x⁻¹) ∧ actOn K e' y = sigSU := by
   set β := actOn K e x with hβ
   have hβ3 : β ^ 3 = 1 := by rw [hβ, ← map_pow, hx, map_one]
-  have hα3 : suDescend hU hq2 β ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
-  have hαD : suDescend hU hq2 β ∉ (psuConj hU).range := by
+  have hα3 : suDescend hU two_lt_eight β ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
+  have hαD : suDescend hU two_lt_eight β ∉ (psuConj hU).range := by
     rintro ⟨A, hA⟩
     apply hD
     refine ⟨A, ?_⟩
-    apply eq_of_suDescend_eq hU hq2
+    apply eq_of_suDescend_eq hU two_lt_eight
     rw [suDescend_suConj]
     exact hA
-  obtain ⟨σ, hσ3, H, hαH⟩ := unitary_order_three_field_descent hq2 _ hα3 hαD
+  obtain ⟨σ, hσ3, H, hαH⟩ := unitary_order_three_field_descent two_lt_eight _ hα3 hαD
   have hβH : β = suConj hU H * suField hU σ * (suConj hU H)⁻¹ := by
-    apply eq_of_suDescend_eq hU hq2
+    apply eq_of_suDescend_eq hU two_lt_eight
     rw [map_mul, map_mul, map_inv, suDescend_suConj, suDescend_suField]
     exact hαH
   have key : ∀ y : X, actOn K (e.trans (suConj hU H)⁻¹) y =
@@ -99,7 +98,7 @@ theorem exists_sigma_model_psu (e : K ≃* unitaryPSU hU 3) {x : X} (hx : x ^ 3 
       actOn K e' y = psuField hU sigma2Equiv := by
   set β := actOn K e x with hβ
   have hβ3 : β ^ 3 = 1 := by rw [hβ, ← map_pow, hx, map_one]
-  obtain ⟨σ, hσ3, H, hβH⟩ := unitary_order_three_field_descent hq2 _ hβ3 hD
+  obtain ⟨σ, hσ3, H, hβH⟩ := unitary_order_three_field_descent two_lt_eight _ hβ3 hD
   have key : ∀ y : X, actOn K (e.trans (psuConj hU H)⁻¹) y =
       (psuConj hU H)⁻¹ * actOn K e y * psuConj hU H := by
     intro y

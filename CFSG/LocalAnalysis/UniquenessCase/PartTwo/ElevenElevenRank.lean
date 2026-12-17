@@ -33,7 +33,7 @@ theorem pRank_ctilde_le_two (D : Data G) (h61 : UC6.R6_1 D) {V₀ V : Subgroup G
     obtain ⟨hV₀, -, -⟩ := hcase.resolve_left hV₀bot
     have hV₀exp : ∀ d ∈ V₀, d ^ 2 = 1 := hV₀.2.2.2.2
     have h8 : 8 ≤ Nat.card V₀ := by
-      obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hV₀.2.2.2)
+      obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV₀.2.2.2)
       rw [hk] at h4 ⊢
       have h3 : 3 ≤ k := by
         by_contra h3'
@@ -44,9 +44,9 @@ theorem pRank_ctilde_le_two (D : Data G) (h61 : UC6.R6_1 D) {V₀ V : Subgroup G
     have hnotV1 : ¬ InCalV1 D.M D.T V₀ := (hH.2.2 h8).1
     by_cases hF2 : p ^ 2 ≤ Nat.card ↥(E ⊓ centralizer (V₀ : Set G))
     · have hFel : IsElemAbelian p (E ⊓ centralizer (V₀ : Set G)) :=
-        uc22p22n_isElemAbelian_of_le inf_le_left hE
+        RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono inf_le_left hE
       have hFnc : ¬ IsCyclic ↥(E ⊓ centralizer (V₀ : Set G)) :=
-        uc22p22n_not_isCyclic_of_card hpP hFel hF2
+        s16k_not_isCyclic_of_elemAbelian hpP hFel hF2
       have hFV : (E ⊓ centralizer (V₀ : Set G)) ≤ centralizer (V : Set G) := by
         intro e he
         rw [Subgroup.mem_centralizer_iff]
@@ -56,13 +56,13 @@ theorem pRank_ctilde_le_two (D : Data G) (h61 : UC6.R6_1 D) {V₀ V : Subgroup G
           have h := Subgroup.mem_centralizer_iff.mp he.2 d hd
           rw [← h, mul_assoc, mul_inv_cancel, mul_one]
         have h1 := uc22p22q_conj_eq_of_trivial_action hpP hp2 hV₀exp (hE.2 e he.1) he0
-          ((uc22p22q_mem_ctilde.1 (hEC he.1)).2.2 v hv)
+          ((c23ne_mem_cTilde_iff.1 (hEC he.1)).2.2 v hv)
         exact (mul_inv_eq_iff_eq_mul.1 h1).symm
       exact hH.2.1 (uc22p22n_isTI_of_noncyclic D h61 hp hV (inf_le_left.trans hEM)
-        (uc22p22e_isPGroup_of_elem hFel) hFnc hFV)
+        (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFel) hFnc hFV)
     · have hFcard : Nat.card ↥(E ⊓ centralizer (V₀ : Set G)) ≤ p := by
         obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp
-          (uc22p22e_isPGroup_of_elem (uc22p22n_isElemAbelian_of_le inf_le_left hE))
+          (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono inf_le_left hE))
         rw [hj] at hF2 ⊢
         have hj1 : j ≤ 1 := by
           by_contra hj1'
@@ -70,8 +70,8 @@ theorem pRank_ctilde_le_two (D : Data G) (h61 : UC6.R6_1 D) {V₀ V : Subgroup G
         calc p ^ j ≤ p ^ 1 := Nat.pow_le_pow_right hpP.pos hj1
           _ = p := pow_one p
       obtain ⟨P, hPE, hPF, hcardP⟩ := uc22p22nb_exists_complement hpP hE inf_le_left hFcard
-      have hPel : IsElemAbelian p P := uc22p22n_isElemAbelian_of_le hPE hE
-      have hPp : IsPGroup p P := uc22p22e_isPGroup_of_elem hPel
+      have hPel : IsElemAbelian p P := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hPE hE
+      have hPp : IsPGroup p P := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hPel
       have hPF' : P ⊓ centralizer (V₀ : Set G) = ⊥ := by
         rw [eq_bot_iff]
         intro x hx
@@ -86,7 +86,7 @@ theorem pRank_ctilde_le_two (D : Data G) (h61 : UC6.R6_1 D) {V₀ V : Subgroup G
             _ ≤ Nat.card E := hE3
             _ ≤ p * Nat.card P := hcardP
         exact Nat.le_of_mul_le_mul_left h5 hpP.pos
-      have hPc : ¬ IsCyclic P := uc22p22n_not_isCyclic_of_card hpP hPel hp2P
+      have hPc : ¬ IsCyclic P := s16k_not_isCyclic_of_elemAbelian hpP hPel hp2P
       exact hnotV1 (uc22p22nc_inCalV1_of_good D h61 hp hV₀ (hPE.trans hEM) hPp hPc hPF')
 
 theorem pRank_sub_two_le {p : ℕ} (hp : p.Prime) {M C : Subgroup G}
@@ -110,12 +110,12 @@ theorem pRank_sub_two_le {p : ℕ} (hp : p.Prime) {M C : Subgroup G}
   have hrel : IsElemAbelian p ρ.range := by
     rw [hrange]
     exact CFSG.SectionRank.isElemAbelian_map hE' π
-  obtain ⟨k, hk'⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hrel)
+  obtain ⟨k, hk'⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hrel)
   have hkle : k ≤ CFSG.Open.pRank p (⊤ : Subgroup (↥M ⧸ C.subgroupOf M)) :=
     CFSG.SectionRank.le_pRank hp.one_lt le_top hrel hk'
   have hker : Nat.card ρ.ker ≤ p ^ 2 := by
-    have hEC : IsElemAbelian p (E ⊓ C) := uc22p22n_isElemAbelian_of_le inf_le_left hE
-    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hEC)
+    have hEC : IsElemAbelian p (E ⊓ C) := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono inf_le_left hE
+    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEC)
     have hj1 : j ≤ 2 := (CFSG.SectionRank.le_pRank hp.one_lt inf_le_right hEC hj).trans hC
     have hmem : ∀ e : ↥ρ.ker, (((e.1 : ↥(E.subgroupOf M)) : ↥M) : G) ∈ E ⊓ C := by
       intro e

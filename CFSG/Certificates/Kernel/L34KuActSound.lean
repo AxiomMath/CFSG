@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.L34ScanSound
 public import Certificates.Data.GrSLitL34Sec5SKuActCheck
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -50,7 +51,7 @@ theorem kuAct_of {N m r : Nat} {T CP : Nat → Nat}
         unfold pts
         rw [Array.mem_ofFn]
         exact ⟨⟨c, hcm⟩, rfl⟩)
-      rw [comp_unpack' (hc c hcm) (hc c hcm), beq_iff_eq] at h2
+      rw [KD.LQT.HO.comp_unp (hc c hcm) (hc c hcm), beq_iff_eq] at h2
       exact (commPt_iff hx cc).2 h2
     · intro H q hq
       rw [Array.mem_map] at hq
@@ -59,14 +60,14 @@ theorem kuAct_of {N m r : Nat} {T CP : Nat → Nat}
       rw [Array.mem_ofFn] at hs
       obtain ⟨⟨c, hcm⟩, rfl⟩ := hs
       have cc := canonK_pcomp (hc c hcm) (hc c hcm)
-      rw [comp_unpack' (hc c hcm) (hc c hcm), beq_iff_eq]
+      rw [KD.LQT.HO.comp_unp (hc c hcm) (hc c hcm), beq_iff_eq]
       exact (commPt_iff hx cc).1 (H c hcm)
-  rw [eall, pow32Tab_unpack hx, idTab_unpack' hsz42,
+  rw [eall, pow32Tab_unpack hx, PEnum.idTab_unpack hsz42,
     beq_unpack (pow2K_canon hx 5) (canon_pidn hsz42)]
   have h' := h i hi
   unfold kuK at h'
   rw [hcp] at h'
-  simpa only [orB_eq, notB_eq, Bool.not_true, Bool.false_or] using h'
+  simpa only [HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.not_true, Bool.false_or] using h'
 
 end CFSG.KC.L34Scan
 

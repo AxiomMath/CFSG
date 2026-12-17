@@ -7,6 +7,7 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphField
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearHigherBModel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearSemilinearConjugacy
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -16,13 +17,6 @@ open CFSG Subgroup Matrix CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-theorem isPComponent_two_of_isComponent {X : Type*} [Group X] [Finite X] {L : Subgroup X}
-    (hL : IsComponent L) : IsPComponent 2 L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (LocalAnalysis.ComponentInitial.solvable_prime_core_ordinary_components 2 Nat.prime_two
-    (Milestones.odd_order_solvable
-      (Nat.coprime_two_left.1 (pPrimeCore_coprime_card (G := X) (p := 2))))).1 L hL
 
 theorem exists_mul_ne_of_isQuasisimple {L Y : Type*} [Group L] [Group Y] (hL : IsQuasisimple L)
     (E : L ≃* Y) : ∃ a b : Y, a * b ≠ b * a := by
@@ -37,8 +31,8 @@ theorem oddLieCentralQuotient_of_simple_model {L Y : Type} [Group L] [Group Y] [
     (hnab : ∃ a b : Y, a * b ≠ b * a) (E : L ≃* Y) {t : StatedLieTag} {n p e : ℕ}
     (hadm : StatedLieAdmissible t n p e) (hY : LieModel Y t n p e) :
     OddLieCentralQuotient p L := by
-  have hZ : center Y = ⊥ := ExcSelector.center_eq_bot_of_isSimpleGroup' hnab
-  exact oddLieCentralQuotient_of_mulEquiv E ⟨t, n, e, hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+  have hZ : center Y = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
+  exact oddLieCentralQuotient_of_mulEquiv E ⟨t, n, e, hadm, LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm hY⟩
 
 theorem nonempty_mulEquiv_psl_of_lieModel {J : Type} [Group J] {n p f : ℕ}
@@ -94,7 +88,7 @@ theorem odd_psl_field_oddLieCentralQuotient {n : ℕ} (hn : 2 ≤ n) {K : Type} 
     Ψ.trans ((MulEquiv.subgroupCongr (congrArg fixedSubgroup hc)).symm.trans
       (fixedSubgroupCongrEquiv _ _).symm)
   have hL' : IsComponent (L.map Ψ'.toMonoidHom) := LocalCores.isComponent_map_mulEquiv Ψ' hL
-  have hL2 := isPComponent_two_of_isComponent hL'
+  have hL2 := GH74.E2.isPComponent_two_of_component hL'
   obtain ⟨hcard, -, hsmall, hiso⟩ :=
     CatalogueBHigherLinearField.linear_field_involution_fixed_p_components n hn K σ hσ2 hσ
   have hcardk : Nat.card (CatalogueBHigherLinearField.fixedField K σ) = p ^ (f / 2) := by
@@ -158,7 +152,7 @@ theorem odd_psl_graphField_oddLieCentralQuotient {n : ℕ} (hn : 3 ≤ n) {K : T
       hpodd hf hK hn A σ hσ hne1 hsq
   let Ψt : X ≃* CatalogueBGraphField.twistedFixedPSL n K A σ := Ψ
   have hL' : IsComponent (L.map Ψt.toMonoidHom) := LocalCores.isComponent_map_mulEquiv Ψt hL
-  obtain ⟨-, ⟨E⟩⟩ := hcomp 2 Nat.prime_two _ (isPComponent_two_of_isComponent hL')
+  obtain ⟨-, ⟨E⟩⟩ := hcomp 2 Nat.prime_two _ (GH74.E2.isPComponent_two_of_component hL')
   obtain ⟨eQ⟩ := nonempty_projectiveSpecialUnitary_equiv_statedProj (n := n) hunitary
   have hadm : StatedLieAdmissible .PSU n p (f / 2) := by
     refine ⟨hp, hhalf, hn, fun h => ?_⟩
@@ -172,29 +166,6 @@ theorem odd_psl_graphField_oddLieCentralQuotient {n : ℕ} (hn : 3 ≤ n) {K : T
   exact oddLieCentralQuotient_of_simple_model (exists_mul_ne_of_isQuasisimple hL'.1 (E.trans eQ))
     (((L.equivMapOfInjective Ψt.toMonoidHom Ψt.injective).trans E).trans eQ) hadm
     (Or.inl ⟨by decide, hstated⟩)
-
-theorem psl_two_normal_form {K : Type} [Field K] [Finite K]
-    (α : MulAut (ProjectiveSpecialLinearGroup (Fin 2) K)) :
-    ∃ (A : GL (Fin 2) K) (σ : K ≃+* K),
-      α = CatalogueBLinearSemilinear.semilinearAction 2 K A σ := by
-  obtain ⟨x, rfl⟩ := CatalogueSchreierLinearTwo.semilinearAction_surjective K α
-  obtain ⟨g, σ, rfl⟩ : ∃ g σ, x = SemidirectProduct.inl g * SemidirectProduct.inr σ :=
-    ⟨x.left, x.right, (SemidirectProduct.inl_left_mul_inr_right x).symm⟩
-  obtain ⟨A, rfl⟩ := ProjGenLinGroup.mk_surjective g
-  refine ⟨A, σ, ?_⟩
-  rw [map_mul, CatalogueSchreierLinearTwo.semilinearAction_inl,
-    CatalogueSchreierLinearTwo.semilinearAction_inr]
-  refine congrArg₂ (· * ·) (MulEquiv.ext fun y => ?_) (MulEquiv.ext fun y => ?_)
-  · apply ProjectiveSpecialLinearGroup.toPGL_injective
-    change ProjectiveSpecialLinearGroup.toPGL
-        (CatalogueSchreierLinearTwo.pglAction K (ProjGenLinGroup.mk A) y) =
-      ProjectiveSpecialLinearGroup.toPGL (CatalogueBHigherLinearAction.pglAction 2 K
-        (ProjGenLinGroup.mk A) y)
-    rw [CatalogueSchreierLinearTwo.toPGL_pglAction, CatalogueBHigherLinearAction.toPGL_pglAction]
-  · obtain ⟨B, rfl⟩ := QuotientGroup.mk_surjective y
-    change GorensteinWalter.psl2RingEquiv σ (QuotientGroup.mk' _ B) = _
-    rw [GorensteinWalter.psl2RingEquiv_mk, CatalogueBHigherLinearField.pslFieldAut_mk]
-    rfl
 
 @[expose] def OddPSLInnerDiagInput : Prop :=
   ∀ (n : ℕ) (K : Type) [Field K] [Finite K] (p f : ℕ), p.Prime → p ≠ 2 → Nat.card K = p ^ f →

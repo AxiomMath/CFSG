@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qOutFixNF
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qOutKb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,7 +51,7 @@ theorem T_le_normalizer : T ≤ Subgroup.normalizer (S0 : Set (MulAut (Cm σ))) 
             rw [map_mul, map_mul, map_inv]
         _ = _ := by rw [← h2]; group
   intro α hα
-  exact mem_normalizer_of_conj_mem (S := S0) (key α hα) (by
+  exact mem_normalizer_of_both (S := S0) (key α hα) (by
     intro s hs
     have := key α⁻¹ (T.inv_mem hα) s hs
     simpa using this)

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecGOdd3
 public import CFSG.Quasithin.Vol2.Ch11SecG556Odd1
 public import CFSG.Quasithin.Vol2.Ch11SecGTMain
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,7 +69,7 @@ theorem primeAct_of (hAct : SecD.FactCase1PrimeAct) (h1110 : Stmt11_1_0) (h1111 
     · exact absurd heq.symm hne
     · exact Or.inl h2
     · exact Or.inr h3
-  exact hAct G K (LOf L V₁) n p hlist hK1 (SecD.conjClosure_perfect (perfectCore_perfect _))
+  exact hAct G K (LOf L V₁) n p hlist hK1 (L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (perfectCore_perfect _))
     (le_conjClosure _ _) (perfectCore_perfect _) ((h1110 G T L I n h).2.1 1 (Or.inl rfl) V₁ hV₁)
     hp hPQ
 
@@ -103,7 +104,7 @@ theorem false_of_transv_prime (hAct : SecD.FactCase1PrimeAct) (hCard : SecD.Card
       (SecA.IsVi.le_normalizer hV₁)
   have hV₃V := SecA.IsVi.le_fsuV hV₃
   have hY : IsElemAbelian 2 UH :=
-    F7.isElemAbelian_mono (isElemAbelian_U_of_le h1157 h hV₁ hH₁N) (conjClosure_mono hV₃V le_rfl)
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le (isElemAbelian_U_of_le h1157 h hV₁ hH₁N) (conjClosure_mono hV₃V le_rfl)
   have hHY : H₁ ≤ Subgroup.normalizer (UH : Set G) := le_normalizer_conjClosure _ _
   have hCY := inf_centralizer_le_of_le hCard h331 h1102 h1110 h1122 h1141 h1151 h hV₁ hV₃
     (le_conjClosure V₃ H₁)
@@ -120,12 +121,12 @@ theorem false_of_transv_prime (hAct : SecD.FactCase1PrimeAct) (hCard : SecD.Card
   have hL₁q := (h1110 G T L I n h).2.1 1 (Or.inl rfl) V₁ hV₁
   obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := hL₁q
   have hF4 : Nat.card F = 4 := by rw [hFc, hn2]; norm_num
-  obtain ⟨a, haA, haO⟩ := IsConcreteLE.not_le_iff_exists.mp hAO
+  obtain ⟨a, haA, haO⟩ := not_le_iff_exists_mem_notMem.mp hAO
   have ha : a ∈ H₁ := hAH haA
   obtain ⟨m, hm⟩ := hA2 ⟨a, haA⟩
   have ham : a ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
   have hm' : E3.mQuot UH (UH ⊓ Subgroup.centralizer ({a} : Set G)) ≤ 1 := by
-    refine le_trans (mQuot_anti_right (F7.isPGroup_of_isElemAbelian hY) ?_) hAY
+    refine le_trans (mQuot_anti_right (G92.isPGroup_two_of_elem hY) ?_) hAY
     exact inf_le_inf_left _ (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haA))
   obtain ⟨y₀, hy₀, htr⟩ := exists_transv_of_mQuot hY (hHY ha) hm'
   have ha2 := sq_mem_centralizer_of_transv hY hy₀ htr
@@ -141,7 +142,7 @@ theorem false_of_transv_prime (hAct : SecD.FactCase1PrimeAct) (hCard : SecD.Card
       have hl'H : (l' : G) ∈ H₁ := hL₁H l'.2
       refine ⟨⟨_, hLK l'.2⟩ * x * (⟨_, hLK l'.2⟩ : ↥K)⁻¹, ⟨?_, ?_⟩, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.mp (hH₁P hl'H) x).mp hx.1
-      · exact conj_mem_centralizer (hHY hl'H) hx.2
+      · exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hHY hl'H) hx.2
       · simp [Bar.rhoL_apply]
     · rintro _ ⟨x, hx, rfl⟩ l'
       have hxL : (x : G) ∈ Subgroup.normalizer (L₁ : Set G) := hCY ⟨hPK hx.1, hx.2⟩

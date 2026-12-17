@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8Small
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8TwoOmega
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8Bound
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8Lift
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,7 +41,7 @@ theorem S16gRowCtx.false_of_natOmegaPlus (h : S16gRowCtx D V₀ V L hV) {n : ℕ
   let := hF
   let := hFin
   have hK8 : Nat.card K = 8 := by rw [hK]; norm_num
-  have := s16g_charP_two hK8
+  have := charP_two_of_card_eight hK8
   generalize hm : n / 2 = m at hR
   by_cases hm1 : m ≤ 1
   · exact s16g_not_isQuasisimple_of_realizes_comm
@@ -72,7 +73,7 @@ theorem S16gRowCtx.false_of_natOmegaMinus (h : S16gRowCtx D V₀ V L hV)
   let := hF
   let := hFin
   have hK8 : Nat.card K = 8 := by rw [hK]; norm_num
-  have := s16g_charP_two hK8
+  have := charP_two_of_card_eight hK8
   generalize hm : n / 2 = m at hR
   by_cases hm1 : m ≤ 1
   · exact s16g_not_isQuasisimple_of_realizes_comm

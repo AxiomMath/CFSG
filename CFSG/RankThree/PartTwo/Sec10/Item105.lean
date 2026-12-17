@@ -1,6 +1,14 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec10.Item104
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,21 +21,13 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem conj_eq_of_sq_conj_eq {y x : G} {k : ℕ} (hy : y ^ 3 ^ k = 1)
-    (h2 : y ^ 2 * x * (y ^ 2)⁻¹ = x) : y * x * y⁻¹ = x := by
-  obtain ⟨m, hm⟩ : Odd (3 ^ k) := Odd.pow ⟨1, rfl⟩
-  have hyy : y = (y ^ 2) ^ (m + 1) := by
-    rw [← pow_mul, show 2 * (m + 1) = 3 ^ k + 1 by omega, pow_succ y (3 ^ k), hy, one_mul]
-  have hc : Commute (y ^ 2) x := mul_inv_eq_iff_eq_mul.mp h2
-  rw [hyy, (hc.pow_left (m + 1)).eq, mul_inv_cancel_right]
-
 theorem conj_eq_of_mem_normalizer_zpowers {y d : G} {k : ℕ} (hy : y ^ 3 ^ k = 1)
     (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1)
     (hyN : y ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G)) : y * d * y⁻¹ = d := by
   have h1 : y * d * y⁻¹ ∈ Subgroup.zpowers d :=
     (Subgroup.mem_normalizer_iff.mp hyN d).mp (Subgroup.mem_zpowers d)
   obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp h1
-  rcases zpow_cases_of_pow_three hd3 i with h | h | h <;> rw [h] at hi
+  rcases Sec15.Sylow155R3.zpow_cases_of_pow_three hd3 i with h | h | h <;> rw [h] at hi
   · exact absurd (conj_eq_one_iff.mp hi.symm) hd1
   · exact hi.symm
   · apply conj_eq_of_sq_conj_eq hy
@@ -37,19 +37,6 @@ theorem conj_eq_of_mem_normalizer_zpowers {y d : G} {k : ℕ} (hy : y ^ 3 ^ k = 
       _ = d := by
           rw [← hi, ← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_succ d 3, hd3, one_mul]
 
-theorem conj_pow_iterate_eq {y c δ : G} (hc : y * c * y⁻¹ = c * δ) (hδ : y * δ * y⁻¹ = δ)
-    (t : ℕ) : y ^ t * c * (y ^ t)⁻¹ = c * δ ^ t := by
-  induction t with
-  | zero => simp
-  | succ t ih =>
-    calc y ^ (t + 1) * c * (y ^ (t + 1))⁻¹ = y * (y ^ t * c * (y ^ t)⁻¹) * y⁻¹ := by
-          rw [pow_succ' y t]
-          group
-      _ = (y * c * y⁻¹) * (y * δ * y⁻¹) ^ t := by
-          rw [ih, conj_pow]
-          group
-      _ = c * δ ^ (t + 1) := by rw [hc, hδ, pow_succ' δ t, mul_assoc]
-
 theorem exists_pow_eq_mul_of_mem_sup {c d v : G} (hc3 : c ^ 3 = 1) (hcd : c * d = d * c)
     (hv : v ∈ Subgroup.zpowers c ⊔ Subgroup.zpowers d) (hvd : v ∉ Subgroup.zpowers d) :
     ∃ m : ℕ, ∃ δ ∈ Subgroup.zpowers d, v ^ m = c * δ := by
@@ -58,31 +45,13 @@ theorem exists_pow_eq_mul_of_mem_sup {c d v : G} (hc3 : c ^ 3 = 1) (hcd : c * d 
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact ((Commute.zpow_left (show Commute d c from hcd.symm) j)).eq
   obtain ⟨i, δ, hδ, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers hdc hv
-  rcases zpow_cases_of_pow_three hc3 i with h | h | h <;> rw [h] at hvd ⊢
+  rcases Sec15.Sylow155R3.zpow_cases_of_pow_three hc3 i with h | h | h <;> rw [h] at hvd ⊢
   · rw [one_mul] at hvd
     exact absurd hδ hvd
   · exact ⟨1, δ, hδ, pow_one _⟩
   · refine ⟨2, δ ^ 2, Subgroup.pow_mem _ hδ 2, ?_⟩
     have hcδ : Commute (c ^ 2) δ := ((show Commute c δ from (hdc δ hδ).symm).pow_left 2)
     rw [hcδ.mul_pow, ← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_succ c 3, hc3, one_mul]
-
-theorem exists_mem_normalizer_not_mem_of_lt_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime]
-    {P Q : Subgroup G} (hQ : IsPGroup p Q) (hPQ : P < Q) :
-    ∃ x ∈ Q, x ∉ P ∧ x ∈ Subgroup.normalizer (P : Set G) := by
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hlt : P.subgroupOf Q < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hPQ.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : Q) ∈ P.subgroupOf Q := by
-      rw [htop]
-      trivial
-    exact Subgroup.mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
-  refine ⟨y, y.2, fun h => hyP (Subgroup.mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (Subgroup.normalizer (P : Set G)).subgroupOf Q := by
-    rw [Subgroup.subgroupOf_normalizer_eq hPQ.le]
-    exact hyN
-  exact Subgroup.mem_subgroupOf.mp hy
 
 theorem isSylowOf_top_of_forall_pow [Finite G] {p : ℕ} [Fact p.Prime] {R M : Subgroup G}
     (hR : IsSylowOf p R M)
@@ -92,7 +61,7 @@ theorem isSylowOf_top_of_forall_pow [Finite G] {p : ℕ} [Fact p.Prime] {R M : S
   have hRS' : R = S := by
     by_contra hne
     obtain ⟨y, hyS, hyR, hyN⟩ :=
-      exists_mem_normalizer_not_mem_of_lt_of_isPGroup S.isPGroup (lt_of_le_of_ne hRS hne)
+      LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup S.isPGroup (lt_of_le_of_ne hRS hne)
     obtain ⟨k, hk⟩ := S.isPGroup ⟨y, hyS⟩
     have hyM := hN y hyN k (by simpa using congrArg Subtype.val hk)
     have hQ : R ⊔ Subgroup.zpowers y = R :=
@@ -156,7 +125,7 @@ theorem Sec10Std.exists_conj_d_mem (h : Sec10Std G A c L a R) {d : G}
   have hu1D : g₁ * d * g₁⁻¹ ∈ Subgroup.zpowers c ⊔ (R ⊓ L) := Subgroup.zpowers_le.mpr hg hu1
   have hu1ne : g₁ * d * g₁⁻¹ ≠ 1 := fun h1 => hd1 (conj_eq_one_iff.mp h1)
   have hu1L : g₁ * d * g₁⁻¹ ∉ L := fun h1 =>
-    hu1ne ((Subgroup.disjoint_def.mp (disjoint_zpowers_of_pow_three hu3 hgL)) h1 hu1)
+    hu1ne ((Subgroup.disjoint_def.mp (CFSG.disjoint_zpowers_of_not_mem hu3 hgL)) h1 hu1)
   obtain ⟨k, r, hr, hkr⟩ := exists_zpow_mul_of_mem_sup_zpowers
     (fun x hx => h.commute_c_of_mem_inf hx) hu1D
   by_cases hr1 : r = 1
@@ -261,7 +230,7 @@ theorem Sec10Std.conj_c_mem_sup (h45 : Sec4.Item4_5) (h97 : Sec9.Item97)
     exact hd1 hdx
   have hxd : KFacts.eConj e a 0 * KFacts.eConj e a 1 * KFacts.eConj e a 2 ∈
       Subgroup.zpowers d :=
-    KFacts.mem_zpowers_of_mem_zpowers_of_ne_one' (orderOf_eq_prime hx3 hx1) hdx hd1
+    mem_zpowers_of_orderOf_eq_prime (orderOf_eq_prime hx3 hx1) hdx hd1
   rw [hzw]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.zpow_mem_zpowers c k))
     (Subgroup.mem_sup_right (Subgroup.zpowers_le.mpr hxd hwx))
@@ -299,8 +268,8 @@ theorem Sec10Std.mem_normalizer_zpowers_c_of_pow (h45 : Sec4.Item4_5) (h97 : Sec
     exact ((Commute.zpow_left (show Commute d c from hcd.symm) j)).eq
   obtain ⟨i, δ, hδ, hiδ⟩ := exists_zpow_mul_of_mem_sup_zpowers hdc
     (h.conj_c_mem_sup h45 h97 hdL hdo hyN)
-  apply mem_normalizer_zpowers_of_conj_mem
-  rcases zpow_cases_of_pow_three hc3 i with hi | hi | hi <;> rw [hi] at hiδ
+  apply mem_normalizer_zpowers
+  rcases Sec15.Sylow155R3.zpow_cases_of_pow_three hc3 i with hi | hi | hi <;> rw [hi] at hiδ
   ·
     rw [one_mul] at hiδ
     have h1 : y * c * y⁻¹ ∈ Subgroup.zpowers d := by
@@ -313,7 +282,7 @@ theorem Sec10Std.mem_normalizer_zpowers_c_of_pow (h45 : Sec4.Item4_5) (h97 : Sec
     ·
       exfalso
       have hδd : Subgroup.zpowers δ = Subgroup.zpowers d := zpowers_eq_of_mem_of_ne_one hdo hδ hδ1
-      have hiter := conj_pow_iterate_eq hiδ (hyδ δ hδ)
+      have hiter := conj_pow_eq_mul_pow hiδ (hyδ δ hδ)
       have hvd : g₂ * d * g₂⁻¹ ∉ Subgroup.zpowers d := fun h1 => hvL (hdLe h1)
       obtain ⟨m, δ', hδ', hm⟩ := exists_pow_eq_mul_of_mem_sup hc3 hcd hv hvd
       have hδ'δ : δ' ∈ Subgroup.zpowers δ := by

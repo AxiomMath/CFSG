@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Inputs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Struct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutBOm6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +50,7 @@ theorem asc82Lemma57_of (h36 : Asc82Lemma36) (h52a : Asc82Lemma52a) (h52b : Asc8
       convert htL using 1
       group
     have hr2 : orderOf (g⁻¹ * t * g) = 2 := by
-      rw [orderOf_conjugate_eq, h.involution]
+      rw [GF2Type.CenterFour.orderOf_conj_eq', h.involution]
     have hrC : g⁻¹ * t * g ∈ centralizer ({t} : Set G) := by
       have htCr : t ∈ centralizer ({g⁻¹ * t * g} : Set G) :=
         (Subgroup.mem_inf.mp (h.B_le htB)).2

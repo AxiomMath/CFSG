@@ -109,14 +109,9 @@ theorem card_le_six_mul {B : LinearMap.BilinForm (ZMod 2) V}
   calc Nat.card N * N.index ≤ Nat.card N * 6 := Nat.mul_le_mul_left _ hidx6
     _ = 6 * Nat.card N := mul_comm _ _
 
-theorem factorization_seven_12096 : (12096 : ℕ).factorization 7 = 1 := by
-  have h : (12096 : ℕ) = 7 * 1728 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem factorization_seven_6048 : (6048 : ℕ).factorization 7 = 1 := by
   have h : (6048 : ℕ) = 7 * 864 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 end G112Seven
@@ -128,7 +123,7 @@ theorem g112ConclSeven_holds : G112ConclSeven := by
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
   refine ⟨fun h6 => ?_, fun h6U => ?_, fun h13 => ?_⟩
   · exact card_le_six_mul hG.alt hG.nondegenerate h6.1 hG.isometry
-      (by rw [h6.2]; exact factorization_seven_12096) N h7
+      (by rw [h6.2]; exact CFSG.Quasithin.H13.KGSp6.factorization_seven_b) N h7
   · exact card_le_six_mul hG.alt hG.nondegenerate h6U.1 hG.isometry
       (by rw [h6U.2]; exact factorization_seven_6048) N h7
   · exact eleven_dvd_card (by rw [hcard, h13.1]) h13.2 N h7

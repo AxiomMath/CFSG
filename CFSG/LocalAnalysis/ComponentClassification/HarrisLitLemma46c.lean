@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46c1
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitQuoted46
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -204,7 +206,7 @@ theorem isLemma46c_of [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
       rintro _ (rfl | rfl)
       · exact htC
       · exact hbC
-    obtain ⟨R₀, hR₀, hUR⟩ := exists_isSylowOf_ge hU2 hUK
+    obtain ⟨R₀, hR₀, hUR⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hU2 hUK
     have htne : tb ≠ betaBar β := by
       intro h1
       apply hJB
@@ -217,10 +219,10 @@ theorem isLemma46c_of [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
       rcases h46b.2 R₀ hR₀ with h4 | ⟨k, hk, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩
       ·
         have hlt : zpowers tb < closure {tb, betaBar β} := by
-          refine IsConcreteLE.lt_iff_le_and_exists.mpr ⟨zpowers_le.mpr
+          refine lt_iff_le_and_exists_mem_notMem.mpr ⟨zpowers_le.mpr
             (subset_closure (Set.mem_insert _ _)), betaBar β,
             subset_closure (Set.mem_insert_of_mem _ rfl), fun hb => ?_⟩
-          rcases eq_one_or_eq_of_mem_zpowers (hσ.orderOf_tBar i j) hb with h1 | h1
+          rcases eq_one_or_eq_of_mem_zpowers_two (hσ.orderOf_tBar i j) hb with h1 | h1
           · exact hσ.betaBar_ne_one i j h1
           · exact htne h1.symm
         have hcard := two_mul_card_le_of_lt hlt
@@ -309,7 +311,7 @@ theorem isLemma46c_of [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
   have hxZ : (a : MBar β) ∈ Z := haZ
   have hxt : (a : MBar β) ∈ centralizer ({tb} : Set (MBar β)) := by
     rw [mem_centralizer_singleton_iff]
-    have := mem_center_iff.mp hac ⟨tb, mem_sup_right (mem_zpowers tb)⟩
+    have := mem_center_iff.mp hac ⟨tb, Subgroup.mem_sup_right (mem_zpowers tb)⟩
     exact (congrArg Subtype.val this).symm
   have hxcl := h46f.2.2.2 ⟨hZO hxZ, hxt⟩
   rcases mem_closure_pair htb2 hb2 htbb hxcl with hx | hx | hx | hx

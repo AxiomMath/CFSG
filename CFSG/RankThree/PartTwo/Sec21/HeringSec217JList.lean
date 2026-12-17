@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
+import CFSG.RankThree.PartTwo.Sec6.Item612Core
 
 public section
 
@@ -30,7 +31,7 @@ theorem listJ217_of (h417 : Sec4.Item4_17) (h611 : Sec6.Item6_11_1)
     rw [← hLL']
     exact LocalCores.isQuasisimple_of_mulEquiv (Sec13.thetaQuotEquivSub _ L') hL'.2.2
   have hΛ : SectionFourHyp ↥(J ⊔ A) := hst.toTheoremFourHyp.sectionFourHyp
-    (fun htop => centralizer_ne_top hst.toTheoremFourHyp hd1
+    (fun htop => Sec17.Proof1711.centralizer_ne_top hst.toTheoremFourHyp hd1
       (eq_top_iff.mpr (htop ▸ sup_le hJC hAC)))
   obtain ⟨Φ₀, hΦ₀⟩ := exists_lEquiv hAJ
   have hX : SectionFourHyp (QuotX J A) := sectionFourHyp_quotX h41 hΛ hA hAJ Φ₀ hq

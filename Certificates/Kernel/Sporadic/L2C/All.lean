@@ -10,7 +10,7 @@ public section
 namespace CertificateChecks.KernelSpor.L2CG
 
 open CFSG.KC.Enum CertificateChecks.KernelSpor.L2CK
-open CertificateChecks.KernelSpor.L2G (nblt slices)
+open CertificateChecks.KernelSpor.L2G (slices)
 
 theorem base_true : CFSG.Sporadic.SuzRecog.LevelTwoCover.coverBaseOK = true :=
   coverBaseOK_true baseH

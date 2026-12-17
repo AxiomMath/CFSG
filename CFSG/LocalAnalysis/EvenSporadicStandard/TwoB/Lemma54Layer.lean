@@ -31,13 +31,6 @@ theorem isCharacteristicP_of_isTwoConstrained (H : Subgroup G) (h : IsTwoConstra
   rintro _ ⟨y, hy, rfl⟩
   exact congrArg Subtype.val ((mem_centralizer_iff.1 hx) y hy)
 
-theorem standardComponentOddCore_eq_pPrimeCore (H : Type*) [Group H] :
-    CFSG.Open.standardComponentOddCore H = pPrimeCore 2 H := by
-  unfold CFSG.Open.standardComponentOddCore pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
 theorem isTwoConstrained_iff_layer_eq_bot [Finite G] (H : Subgroup G)
     (hodd : CFSG.Open.standardComponentOddCore ↥H = ⊥) :
     IsTwoConstrained H ↔ layer ↥H = ⊥ := by

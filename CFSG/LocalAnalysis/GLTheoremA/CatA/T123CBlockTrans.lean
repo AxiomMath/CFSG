@@ -12,10 +12,6 @@ section Transfer
 
 variable {T T' : Type} [Group T] [Group T']
 
-private theorem map_comap_equiv (e : T ≃* T') (K : Subgroup T') :
-    (K.comap e.toMonoidHom).map e.toMonoidHom = K :=
-  Subgroup.map_comap_eq_self_of_surjective e.surjective K
-
 private theorem comap_centralizer_image (e : T ≃* T') (S : Set T) :
     (Subgroup.centralizer (e '' S)).comap e.toMonoidHom = Subgroup.centralizer S := by
   ext g
@@ -32,7 +28,7 @@ private theorem symm_mem_comap (e : T ≃* T') {K : Subgroup T'} {m : T'} (hm : 
 private theorem isComponentOf_comap (e : T ≃* T') {P K : Subgroup T'} (h : IsComponentOf P K) :
     IsComponentOf (P.comap e.toMonoidHom) (K.comap e.toMonoidHom) := by
   refine (Y10F.isComponentOf_map_iff (ι := e.toMonoidHom) e.injective).1 ?_
-  rwa [map_comap_equiv, map_comap_equiv]
+  rwa [map_comap_mulEquiv, map_comap_mulEquiv]
 
 private theorem card_quotient_center_map (e : T ≃* T') (K : Subgroup T) :
     Nat.card (↥(K.map e.toMonoidHom) ⧸ Subgroup.center ↥(K.map e.toMonoidHom)) =
@@ -46,24 +42,13 @@ private theorem card_quotient_center_comap (e : T ≃* T') (K : Subgroup T') :
     Nat.card (↥(K.comap e.toMonoidHom) ⧸ Subgroup.center ↥(K.comap e.toMonoidHom)) =
       Nat.card (↥K ⧸ Subgroup.center ↥K) := by
   have h := card_quotient_center_map e (K.comap e.toMonoidHom)
-  rw [map_comap_equiv] at h
+  rw [map_comap_mulEquiv] at h
   exact h.symm
-
-private theorem isElemAbelian_map {p : ℕ} (e : T ≃* T') {A : Subgroup T}
-    (hA : IsElemAbelian p A) : IsElemAbelian p (A.map e.toMonoidHom) := by
-  have : IsMulCommutative ↥A := hA.1
-  refine ⟨inferInstance, ?_⟩
-  rintro _ ⟨x, hx, rfl⟩
-  rw [MulEquiv.coe_toMonoidHom, ← map_pow, hA.2 x hx, map_one]
-
-private theorem congr_apply_apply (e : T ≃* T') (α : MulAut T) (t : T) :
-    MulAut.congr e α (e t) = e (α t) := by
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
 
 private theorem comap_fixSub (e : T ≃* T') (α : MulAut T) :
     (fixSub (MulAut.congr e α)).comap e.toMonoidHom = fixSub α := by
   ext t
-  rw [Subgroup.mem_comap, mem_fixSub, mem_fixSub, MulEquiv.coe_toMonoidHom, congr_apply_apply,
+  rw [Subgroup.mem_comap, mem_fixSub, mem_fixSub, MulEquiv.coe_toMonoidHom, congr_apply_mk,
     e.injective.eq_iff]
 
 end Transfer
@@ -117,7 +102,7 @@ theorem fieldBlockAt_of_mulEquiv {p : ℕ} {T T' : Type} [Group T] [Group T'] (e
     apply hout (e.symm t')
     ext x
     apply e.injective
-    rw [← congr_apply_apply e α x, ← ht, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul,
+    rw [← congr_apply_mk e α x, ← ht, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul,
       map_inv, e.apply_symm_apply]
   obtain ⟨M, hM, hMd, hperf, hstab⟩ := h (MulAut.congr e α) hpow hout'
   refine ⟨M.comap e.toMonoidHom, ?_, ?_, fun P hP hPP => ?_, fun β hβ => ?_⟩
@@ -130,7 +115,7 @@ theorem fieldBlockAt_of_mulEquiv {p : ℕ} {T T' : Type} [Group T] [Group T'] (e
     rw [← Subgroup.map_commutator, hPP]
   · have hβ' : ∀ m ∈ M, MulAut.congr e β m = m := fun m hm =>
       calc MulAut.congr e β m = MulAut.congr e β (e (e.symm m)) := by rw [e.apply_symm_apply]
-        _ = e (β (e.symm m)) := congr_apply_apply e β _
+        _ = e (β (e.symm m)) := congr_apply_mk e β _
         _ = m := by rw [hβ _ (symm_mem_comap e hm), e.apply_symm_apply]
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 (hstab _ hβ')
     exact Subgroup.mem_zpowers_iff.2 ⟨j, (MulAut.congr e).injective (by rw [map_zpow, hj])⟩

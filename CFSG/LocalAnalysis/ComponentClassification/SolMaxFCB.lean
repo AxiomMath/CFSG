@@ -34,7 +34,7 @@ open CFSG Subgroup Equiv
     ∀ a ∈ Q, ∀ g : X, g⁻¹ * a * g = s → g ∉ normalizer (Sol78.signalizerCompletion E E : Set X) →
       s ∈ normalizer (Q : Set X) → s * s = 1 →
     ∀ hsN : s ∈ normalizer (M : Set X), ρ ⟨s, hsN⟩ * ρ ⟨s, hsN⟩ = 1 → ρ ⟨s, hsN⟩ ≠ 1 →
-      5 ≤ (ρ ⟨s, hsN⟩).support.card → False
+      5 ≤ (ρ ⟨s, hsN⟩).supportFinset.card → False
 
 theorem signalizerNineFusionCountInput_of_involution (h33 : Sol78.BalanceLemmaInput)
     (h35 : SignalizerLemma35) (hT13 : Sol76T13.SolomonThm13Simple)

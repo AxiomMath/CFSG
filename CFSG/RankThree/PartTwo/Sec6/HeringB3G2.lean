@@ -20,6 +20,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Rank2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -33,21 +35,12 @@ section Certs
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem not_three_dvd_card_of_ringChar_ne_three (h : ringChar K ≠ 3) : ¬ 3 ∣ Nat.card K := by
-  intro h3
-  have : Fintype K := Fintype.ofFinite K
-  have := ringChar.charP K
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card K (ringChar K)
-  rw [Nat.card_eq_fintype_card, hcard] at h3
-  exact h ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
-    (Nat.prime_three.dvd_of_dvd_pow h3)).symm
-
 theorem three_dvd_card_adjointG2 (h : ringChar K ≠ 3) :
     3 ∣ Nat.card (adjointGroup .G2 K) := by
   rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2]
   unfold CFSG.Open.ordG2
   refine Dvd.dvd.mul_left ?_ _
-  have hq := not_three_dvd_card_of_ringChar_ne_three h
+  have hq := not_three_dvd_card h
   generalize Nat.card K = q at hq ⊢
   have h1 : q ^ 2 % 3 = 1 := by
     have : q % 3 = 1 ∨ q % 3 = 2 := by omega
@@ -70,7 +63,7 @@ theorem perfSubnormalBot_centralizer_g2 (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Na
       simp [Subgroup.mem_centralizer_singleton_iff]
     rw [hC]
     have hs : IsSimpleGroup (adjointGroup .G2 K) :=
-      CFSG.QuasithinUnique.Id2519.isSimpleGroup_adjointGroup_g2 (by omega)
+      Quasithin.H13.isSimpleGroup_adjointGroup_G2 (by omega)
     exact perfSubnormalBot_of_isSimpleGroup Subgroup.topEquiv.isSimpleGroup
       (by obtain ⟨x, hx1, hx3⟩ := exists_order_three_adjointG2 hK3
           exact ⟨x, Subgroup.mem_top x, hx1, hx3⟩)
@@ -148,7 +141,7 @@ theorem b3Fix_g2_of_outer (hK2 : ringChar K = 2) (hK4 : 4 ≤ Nat.card K)
         (Nat.card_congr (MonoidHom.ofInjective (g2Incl_injective σ)).toEquiv).symm
       rw [this, CFSG.ComponentClassification.ExcSelector.card_adjointGroup_G2_two h2]
     · have hs : IsSimpleGroup (adjointGroup .G2 (fixSubfield σ)) :=
-        CFSG.QuasithinUnique.Id2519.isSimpleGroup_adjointGroup_g2 (by omega)
+        Quasithin.H13.isSimpleGroup_adjointGroup_G2 (by omega)
       have hs' : IsSimpleGroup (g2Incl σ).range :=
         (MonoidHom.ofInjective (g2Incl_injective σ)).symm.isSimpleGroup
       obtain ⟨x, hx1, hx3⟩ := exists_order_three_adjointG2 (K := fixSubfield σ) hk₀3
@@ -175,7 +168,7 @@ theorem threePrimeB3_adjointG2_of_prime (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Na
 theorem threePrimeB3_of_chevalleyG2_even {X : Type} [Group X] {f : ℕ}
     (h : ChevalleyExceptionalModel X .G2 2 f) : ThreePrimeB3 X := by
   obtain ⟨⟨-, hf, -, h3⟩, K, _, _, hK, ⟨e⟩⟩ := h
-  have hK2 : ringChar K = 2 := ringChar_eq_of_card_pow Nat.prime_two hK
+  have hK2 : ringChar K = 2 := ringChar_eq_of_card Nat.prime_two hK
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     by_cases hf2 : 2 ≤ f
@@ -192,7 +185,7 @@ theorem threePrimeB3_of_chevalleyG2_odd {X : Type} [Group X] {p : ℕ} (hp3 : 3 
   obtain ⟨⟨hp, -, -, -⟩, K, _, _, hK, ⟨e⟩⟩ := h
   rw [pow_one] at hK
   have hK3 : ringChar K ≠ 3 := by
-    rw [ringChar_eq_of_card_pow (f := 1) hp (by rw [hK, pow_one])]
+    rw [ringChar_eq_of_card (f := 1) hp (by rw [hK, pow_one])]
     omega
   exact threePrimeB3_of_mulEquiv (e.trans (CFSG.RankThree.Chevalley.adjointQuotientEquiv .G2 K))
     (threePrimeB3_adjointG2_of_prime hK3 (by omega) hp hK)

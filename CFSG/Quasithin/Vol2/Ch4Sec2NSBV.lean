@@ -13,17 +13,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T M L I H K : Subgroup G}
 
-theorem conjClosure_perfectCore (c : Conf4212 G T M L I H K) :
-    conjClosure (perfectCore (L ⊓ H)) (H ⊓ M) = perfectCore (L ⊓ H) :=
-  le_antisymm (conjClosure_le fun _ hk z hz =>
-      (Subgroup.mem_normalizer_iff.mp (c.LH_normal hk) z).mp hz)
-    (le_conjClosure _ _)
-
-theorem V_le_perfectCore (c : Conf4212 G T M L I H K) :
-    ⁅reducedAggregate (L ⊔ T), L⁆ ≤ perfectCore (L ⊓ H) := by
-  have h := c.hypC28.V_le
-  rwa [conjClosure_perfectCore c] at h
-
 theorem pCoreOf_I_le_normalizer (c : Conf4212 G T M L I H K) :
     pCoreOf 2 I ≤ Subgroup.normalizer (perfectCore (L ⊓ H) : Set G) :=
   fun _r hr => c.LH_normal (c.hypC28.le_M hr)
@@ -52,9 +41,9 @@ theorem inf_pCoreOf_sup_le_pCoreOf (_c : Conf4212 G T M L I H K) :
 theorem V_le_pCoreOf (c : Conf4212 G T M L I H K) :
     ⁅reducedAggregate (L ⊔ T), L⁆ ≤ pCoreOf 2 (perfectCore (L ⊓ H)) := by
   intro v hv
-  have hvL := V_le_perfectCore c hv
+  have hvL := Conf4212.V_le_LH c hv
   have hvZ := c.hypC28.V_center hv
-  rw [conjClosure_perfectCore c] at hvZ
+  rw [NoJ4.conjClosure_LH c] at hvZ
   have hvP : v ∈ pCoreOf 2 (perfectCore (L ⊓ H) ⊔ pCoreOf 2 I) := (Subgroup.mem_inf.mp hvZ).1
   exact inf_pCoreOf_sup_le_pCoreOf c (Subgroup.mem_inf.mpr ⟨hvL, hvP⟩)
 
@@ -63,7 +52,7 @@ theorem V_le_centralizer_pCoreOf (c : Conf4212 G T M L I H K) :
       Subgroup.centralizer (pCoreOf 2 (perfectCore (L ⊓ H)) : Set G) := by
   intro v hv
   have hvZ := c.hypC28.V_center hv
-  rw [conjClosure_perfectCore c] at hvZ
+  rw [NoJ4.conjClosure_LH c] at hvZ
   have hvC : v ∈ Subgroup.centralizer (pCoreOf 2 (perfectCore (L ⊓ H) ⊔ pCoreOf 2 I) : Set G) :=
     (Subgroup.mem_inf.mp hvZ).2
   rw [Subgroup.mem_centralizer_iff] at hvC ⊢

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3SCSModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,7 +29,7 @@ variable (V : TwinVertex p f Ω z)
 theorem a_sq : V.a * V.a = 1 :=
   mul_self_eq_one_of_orderOf_eq_two V.hMa.orderOf_eq_two
 
-theorem a_ne_one : V.a ≠ 1 := ne_one_of_orderOf_eq_two V.hMa.orderOf_eq_two
+theorem a_ne_one : V.a ≠ 1 := OddStandard.Solomon75.sca_ne_one V.hMa.orderOf_eq_two
 
 theorem u_sq : (V.x * V.y) * (V.x * V.y) = 1 := by
   calc (V.x * V.y) * (V.x * V.y) = V.x * (V.y * V.x) * V.y := by group
@@ -85,8 +89,8 @@ theorem XCtx.generation_of_vertex (C : XCtx p f Ω z) (a₁ : Fin C.D.card)
     · exact V.a_sq
     · exact V.u_sq
     · exact hz2
-  have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := ChainFrame.commutes_closure hcg
-  have hB2 : ∀ x ∈ B, x * x = 1 := ChainFrame.sq_closure hsq hcg
+  have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcg
+  have hB2 : ∀ x ∈ B, x * x = 1 := sq_closure hsq hcg
   have haB : V.a ∈ B := Subgroup.subset_closure (by simp)
   have huB : V.x * V.y ∈ B := Subgroup.subset_closure (by simp)
   have hzB : z ∈ B := Subgroup.subset_closure (by simp)

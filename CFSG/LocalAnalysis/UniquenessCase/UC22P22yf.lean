@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ye
 import CFSG.LocalAnalysis.GLTheoremB.PQuotientTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -56,16 +60,6 @@ theorem exists_pow_pPow_map_eq {A B : Type} [Group A] [Finite A] [Group B] {p : 
     exact ⟨b, hb⟩
   · rw [map_pow, pow_mul]
     exact hj
-
-theorem closure_comm_of_comm {A : Type} [Group A] {s : Set A} (hs : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) :
-    ∀ a ∈ Subgroup.closure s, ∀ b ∈ Subgroup.closure s, a * b = b * a := by
-  have hcomm : Subgroup.closure s ≤ Subgroup.centralizer (Subgroup.closure s : Set A) := by
-    rw [Subgroup.centralizer_closure]
-    refine (Subgroup.closure_le _).2 fun a ha => ?_
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    exact fun b hb => hs b hb a ha
-  intro a ha b hb
-  exact (Subgroup.mem_centralizer_iff.1 (hcomm hb) a ha)
 
 theorem card_closure_range_eq {Z : Type} [Group Z] {N : Fin 4 → Subgroup Z}
     (hNcomm : ∀ j l, j ≠ l → ∀ x ∈ N j, ∀ y ∈ N l, x * y = y * x) (hNind : iSupIndep N)
@@ -138,12 +132,12 @@ theorem four_le_pRank_of_layer {Y Z : Type} [Group Y] [Finite Y] [Group Z] (f : 
     by_cases hjl : j = l
     · rw [hjl]
     · have hmem : ⁅y j, y l⁆ ∈ ⁅⁅H j, H j⁆, H l⁆ :=
-        Subgroup.commutator_mem_commutator (hyH j) (commutator_self_le _ (hyH l))
+        Subgroup.commutator_mem_commutator (hyH j) (sd_commutator_self_le _ (hyH l))
       rw [hthree j l hjl, Subgroup.mem_bot] at hmem
       exact commutatorElement_eq_one_iff_mul_comm.1 hmem
   set A : Subgroup (Y ⧸ R) := Subgroup.closure (Set.range y) with hA
   have hAcomm : ∀ a b : ↥A, a * b = b * a := fun a b =>
-    Subtype.ext (closure_comm_of_comm hycomm a a.2 b b.2)
+    Subtype.ext (GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hycomm a a.2 b b.2)
   set E : Subgroup Z := Subgroup.closure (Set.range s) with hE
   have hAE : A.map fs = E := by
     rw [hA, MonoidHom.map_closure, hE, ← Set.range_comp]

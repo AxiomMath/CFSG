@@ -11,13 +11,6 @@ open CFSG.StandardType CFSG.StandardType.GGFinModel CFSG.Open CFSG.Assembly CFSG
   CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.Assembly.LowTwoRank
 
-private theorem g5_neg_eq_self (x : GGL) : -x = x := by
-  have h2 : (2 : GGL) = 0 := CharP.cast_eq_zero GGL 2
-  have hxx : x + x = 0 := by
-    calc x + x = (2 : GGL) * x := by ring
-      _ = 0 := by rw [h2, zero_mul]
-  exact (add_eq_zero_iff_eq_neg.mp hxx).symm
-
 private theorem g5_add_one_add_one (x : GGL) : x + 1 + 1 = x := by
   have h2 : (2 : GGL) = 0 := CharP.cast_eq_zero GGL 2
   have h11 : (1 : GGL) + 1 = 0 := by

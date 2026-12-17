@@ -83,7 +83,7 @@ theorem a10SporClause_Ly :
   a10SporClauseFor_of_comps Sporadic.LySchreier.sporadicOddCoreFree_Ly
     (fun G _ _ _ _ hG t ht B hB => by
       obtain ⟨hq, -, ⟨θ⟩⟩ := Sporadic.LySchreier.involution_centralizers_quasisimple hG t ht
-      have hBt := RestrictedStd.Spor.eq_top_of_isComponent_of_isQuasisimple hq hB
+      have hBt := OddSelector.eq_top_of_isComponent_quasisimple hq hB
       let φ : ↥B ≃* ↥(centralizer ({t} : Set G)) :=
         (MulEquiv.subgroupCongr hBt).trans Subgroup.topEquiv
       unfold CompNotA10

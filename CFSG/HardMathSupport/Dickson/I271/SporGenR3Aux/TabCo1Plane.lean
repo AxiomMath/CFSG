@@ -4,8 +4,8 @@ public import CFSG.Sporadic.Co1Block.XFix
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Census
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1FiveA
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1FiveC
-public import Certificates.Certificate17328
 public import CFSG.Sporadic.HNSchreier.Algebra
+import Certificates.Kernel.Co1B.C17328
 
 public section
 
@@ -147,7 +147,7 @@ theorem ncard_fix_fiveB (e c : ↥GA) (hx : MRep repD1 ((c * e * c⁻¹ : ↥GA)
     (xFix (e : GL24)).ncard = 60 := by
   have h1 := ncard_fix_isConj (x := e) (y := c * e * c⁻¹) (isConj_iff.2 ⟨c, rfl⟩)
   rw [ncard_fix_certX hx,
-    (Certificates.certificate17328 : xFixCount certVecs repD1 = 60)] at h1
+    (CertificateChecks.KernelCo1B.C17328.c17328 : xFixCount certVecs repD1 = 60)] at h1
   exact h1.symm
 
 end Fix
@@ -159,7 +159,7 @@ attribute [local instance] xAct'
 
 theorem atMostOne_or_fix (hOut : SporadicOuterLeTwo) (hG : GOK) (e : ↥GA) (he : orderOf e = 5) :
     AtMostOneCompAt 5 e ∨ (xFix (e : GL24)).ncard = 60 := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   obtain ⟨c, h0 | h1 | h5⟩ := tabCo1_census hG e he
   · exact Or.inl (atMostOneCompAt_conj_back Nat.prime_five
       (atMostOneCompAt_of_shapeRkAt Nat.prime_five (tabCo1_fiveA hOut _ h0)))
@@ -169,7 +169,7 @@ theorem atMostOne_or_fix (hOut : SporadicOuterLeTwo) (hG : GOK) (e : ↥GA) (he 
 
 theorem tabCo1_plane (hOut : SporadicOuterLeTwo) (hG : GOK) (E : Subgroup ↥GA)
     (hE : IsElemAbelian 5 E) (hnc : ¬ IsCyclic ↥E) : ∃ e ∈ E, e ≠ 1 ∧ AtMostOneCompAt 5 e := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   have : Finite ↥certX := certX_finite.to_subtype
   by_contra hcon
   apply hnc

@@ -10,6 +10,9 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec14.Concl143Std
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -49,13 +52,6 @@ theorem zpowers_eq_of_mem {u v : G} (hu : orderOf u = 3) (hv : orderOf v = 3)
     (huv : u ∈ Subgroup.zpowers v) : Subgroup.zpowers u = Subgroup.zpowers v := by
   refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr huv) ?_
   rw [Nat.card_zpowers, Nat.card_zpowers, hu, hv]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
 
 theorem closure_pair_eq_of_not_mem {A B : Subgroup G} (hA : Late.IsE27 A)
     (hB : IsHyperplane A B) {u v : G} (huB : u ∈ B) (hvB : v ∈ B) (hu1 : u ≠ 1)
@@ -101,7 +97,7 @@ theorem inf_centralizer_eq_of_config {A B Lb : Subgroup G} {a b d : G} (hA : Lat
   have hoa : orderOf a = 3 := orderOf_eq_prime (hA.1.2 a (hB.1 haB)) ha1
   by_cases had : a ∈ Subgroup.zpowers d
   · have hod : orderOf d = 3 := orderOf_eq_prime (hA.1.2 d (hB.1 hdB)) hd1
-    rw [centralizer_singleton_eq_of_zpowers_eq (zpowers_eq_of_mem hoa hod had)]
+    rw [centralizer_eq_of_zpowers_eq (zpowers_eq_of_mem hoa hod had)]
   · have hba : b ∉ Subgroup.zpowers a := by
       intro hb
       have hob : orderOf b = 3 := orderOf_eq_prime (hA.1.2 b (hB.1 hbB)) hb1
@@ -197,7 +193,7 @@ theorem exists_mem_le_residual (h48 : Sec4.Item4_8) {A L B Lb : Subgroup G} {c a
     solvable_prime_complement_core_characterization (H := ↥Lb) Nat.prime_three
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({a} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian ha1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian ha1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S, hdS, hSd⟩
   rw [← heq] at hJq ⊢
@@ -317,7 +313,7 @@ theorem conj_eq (h : One A c L a b d B Lb) {X : Subgroup G} (hX : X ∈ thetaCom
     (congrArg Subtype.val (h.std.isE27'.1.1.is_comm.comm ⟨x, hx⟩ ⟨a, h.mem⟩))
   have hCT : C ≤ Subgroup.normalizer (T : Set G) := Sec6.le_normalizer_theta C
   set Y := X.map (MulAut.conj g).toMonoidHom with hYdef
-  have hY : Y ∈ thetaComponentsAt 3 a := Sec6.map_conj_mem_thetaComponentsAt hg hX
+  have hY : Y ∈ thetaComponentsAt 3 a := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hg hX
   have hYC : Y ≤ C := le_centralizer_of_mem_thetaComponentsAt hY
   obtain ⟨a₀, ha₀, ha₀d, -⟩ := Item148HJ.exists_mem_not_mem_zpowers h.std h.hyp h.config
   obtain ⟨j, hj, hjθ⟩ := Item148HJ.exists_commutator_not_mem h.std h.hyp h.config ha₀ ha₀d
@@ -361,7 +357,7 @@ theorem conj_eq (h : One A c L a b d B Lb) {X : Subgroup G} (hX : X ∈ thetaCom
     rw [commutatorElement_def]
     exact J.mul_mem (J.mul_mem (J.mul_mem hj ha₀J) (J.inv_mem hj)) (J.inv_mem ha₀J)
   exact hjθ (residual_inf_le_theta h.std h.hyp h.config (hJC.trans hCT)
-    (Sec6.theta_solvable_and_not_dvd C).2 ⟨h5, h4⟩)
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime C).2 ⟨h5, h4⟩)
 
 theorem le_normalizer (h : One A c L a b d B Lb) {X : Subgroup G}
     (hX : X ∈ thetaComponentsAt 3 a) (hJX : lB A B ≤ X) :
@@ -372,7 +368,7 @@ theorem le_normalizer_sup (h : One A c L a b d B Lb) {X : Subgroup G}
     (hX : X ∈ thetaComponentsAt 3 a) (hJX : lB A B ≤ X) :
     Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer
       ((pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ X : Subgroup G) : Set G) :=
-  fun _g hg => mem_normalizer_sup (le_normalizer_pPrimeCoreOf 3 _ hg)
+  fun _g hg => mem_normalizer_sup_of_mem (le_normalizer_pPrimeCoreOf 3 _ hg)
     (h.le_normalizer hX hJX hg)
 
 theorem lB_le (h : One A c L a b d B Lb) (h48 : Sec4.Item4_8) {X : Subgroup G}
@@ -396,7 +392,7 @@ theorem lB_le (h : One A c L a b d B Lb) (h48 : Sec4.Item4_8) {X : Subgroup G}
     rw [commutatorElement_def]
     exact J'.mul_mem (J'.mul_mem (J'.mul_mem hj heJ) (J'.inv_mem hj)) (J'.inv_mem heJ)
   exact hjθ (residual_inf_le_theta h.std hD hc' (hJC.trans (Sec6.le_normalizer_theta C))
-    (Sec6.theta_solvable_and_not_dvd C).2 ⟨h5, h1⟩)
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime C).2 ⟨h5, h1⟩)
 
 theorem pPrimeCoreOf_le_delta (h : One A c L a b d B Lb) :
     pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ≤
@@ -423,7 +419,7 @@ theorem descX (h : One A c L a b d B Lb) (h48 : Sec4.Item4_8) (hcomp : Step143HJ
   have hθ : inSubgroup (aschbacherSolvableCore 3) X ≤
       pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) := by
     rw [Sec6.theta_eq_inf_of_mem_thetaComponentsAt hX]
-    exact inf_le_right.trans (inSubgroup_theta_le_pPrimeCoreOf _)
+    exact inf_le_right.trans (Ronan148B.PS.inSubgroup_theta_le _)
   refine ⟨X, ?_, fun D hD haD => (h.lB_le h48 hX hJX hD haD).trans le_sup_right,
     h.le_normalizer_sup hX hJX, hX, by rw [h.closure_eq]; exact hXeq, h.ne_d⟩
   rw [hXeq]

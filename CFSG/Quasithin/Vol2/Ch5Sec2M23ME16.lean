@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23MStr
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Mod
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Norm3Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import Certificates.Kernel.LocalComp.WittA7058
+import Certificates.Kernel.M23Norm3.Glue
 
 public section
 
@@ -62,19 +65,19 @@ open scoped Pointwise
 
 theorem card_k1M :
     Nat.card k1M = 16 := by
-  rw [← count_kernel_point, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.Witt.count_kernel_point, ← card_m22_subtype]
   rfl
 
 theorem card_k2M :
     Nat.card k2M = 16 := by
-  rw [← count_kernel_hexad, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.Witt.count_kernel_hexad, ← card_m22_subtype]
   rfl
 
 theorem le_k1M_or_le_k2M
     {E : Subgroup ↥M22} (hEb : ∀ g ∈ E, borelP ⇑(g : Perm (Fin 22)))
     (hE2 : ∀ g ∈ E, g * g = 1) (hEc : ∀ g ∈ E, ∀ h ∈ E, g * h = h * g)
     (hE16 : Nat.card E = 16) : E ≤ k1M ∨ E ≤ k2M := by
-  apply le_or_le_of_subset_union
+  apply le_or_le_of_forall_mem_or
   intro x hx
   by_contra hcon
   push Not at hcon
@@ -102,7 +105,7 @@ theorem le_k1M_or_le_k2M
   have h0 : 0 < m22Count (fun x => badBorel x = true) := by
     rw [← card_m22_subtype]
     exact Nat.card_pos_iff.mpr ⟨⟨⟨x, hbad⟩⟩, inferInstance⟩
-  rw [m22Count_borel_eq_zero] at h0
+  rw [CertificateChecks.KernelM23Norm3.m22Count_badBorel] at h0
   exact absurd h0 (lt_irrefl 0)
 
 variable {G : Type} [Group G] [Finite G]

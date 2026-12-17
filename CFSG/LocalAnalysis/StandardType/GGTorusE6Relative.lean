@@ -11,9 +11,7 @@ public import CFSG.LieType.Chevalley.GraphFixedParameterFields
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotUniqueFieldTorus
 public import CFSG.ClassicalInvolution.Generic.InductionMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.RouteD.MultiModelGlue
 public import CFSG.ClassicalInvolution.RouteD.MultiStarStd
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
@@ -51,7 +49,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR4
@@ -61,7 +58,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotAlignLeviTori
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7Split
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -91,10 +87,12 @@ public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public noncomputable section
 
@@ -356,28 +354,28 @@ theorem orbitWord_conj_rootDiagUnit (j : Fin Tag.F4.rank) (b : Fin Tag.F4.rank �
   rcases j with ⟨j, hj⟩
   change j < 4 at hj
   interval_cases j
-  · erw [orbitWord_F4_node0, List.map_singleton, List.prod_singleton,
+  · erw [LieType.SeitzGeneration.ExcHighThree.f4_orbitWord_zero, List.map_singleton, List.prod_singleton,
       weylElt_conj_rootDiagUnit, rootDiagUnit_inv, ← rootDiagUnit_mul]
     apply congrArg (rootDiagUnit .E6)
     funext i
     dsimp only [e6IndexToF4, Tag.cartan, Tag.cartanE, CartanMatrix.F₄, Pi.mul_apply,
       Pi.inv_apply]
     fin_cases i <;> norm_num [Fin.ext_iff, TwistTag.tag, Tag.rank]
-  · erw [orbitWord_F4_node1, List.map_singleton, List.prod_singleton,
+  · erw [LieType.SeitzGeneration.ExcHighThree.f4_orbitWord_one, List.map_singleton, List.prod_singleton,
       weylElt_conj_rootDiagUnit, rootDiagUnit_inv, ← rootDiagUnit_mul]
     apply congrArg (rootDiagUnit .E6)
     funext i
     dsimp only [e6IndexToF4, Tag.cartan, Tag.cartanE, CartanMatrix.F₄, Pi.mul_apply,
       Pi.inv_apply]
     fin_cases i <;> norm_num [Fin.ext_iff, TwistTag.tag, Tag.rank]
-  · erw [orbitWord_F4_node2, List.map_cons, List.map_singleton, List.prod_cons,
+  · erw [LieType.SeitzGeneration.ExcHighThree.f4_orbitWord_two, List.map_cons, List.map_singleton, List.prod_cons,
       List.prod_singleton, hpair, rootDiagUnit_inv, ← rootDiagUnit_mul]
     apply congrArg (rootDiagUnit .E6)
     funext i
     dsimp only [e6IndexToF4, Tag.cartan, Tag.cartanE, CartanMatrix.F₄, Pi.mul_apply,
       Pi.inv_apply]
     fin_cases i <;> norm_num [Fin.ext_iff, TwistTag.tag, Tag.rank, ← zpow_add, zpow_two, mul_assoc, pow_two]
-  · erw [orbitWord_F4_node3, List.map_cons, List.map_singleton, List.prod_cons,
+  · erw [LieType.SeitzGeneration.ExcHighThree.f4_orbitWord_three, List.map_cons, List.map_singleton, List.prod_cons,
       List.prod_singleton, hpair, rootDiagUnit_inv, ← rootDiagUnit_mul]
     apply congrArg (rootDiagUnit .E6)
     funext i

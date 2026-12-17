@@ -42,16 +42,11 @@ section Sylow
 
 variable {W : Type} [CommGroup W]
 
-private theorem yb_isSylowTwoOf_autSub_of_le {X T : Subgroup (MulAut W)} {U : Subgroup W}
-    (hXS : X ≤ stabSub U) (hTX : T ≤ X) (hT : IsSylowTwoOf T X) :
-    IsSylowTwoOf (autSub T U) (autSub X U) :=
-  CFSG.Quasithin.D36.isSylowTwoOf_autSub hXS hTX hT
-
 private theorem yb_isSylowTwoOf_autSub {X T : Subgroup (MulAut W)} {U : Subgroup W}
     (hTS : T ≤ stabSub U) (hTX : T ≤ X) (hT : IsSylowTwoOf T X) :
     IsSylowTwoOf (autSub T U) (autSub X U) := by
   have hTX' : T ≤ X ⊓ stabSub U := le_inf hTX hTS
-  have h := yb_isSylowTwoOf_autSub_of_le (X := X ⊓ stabSub U) inf_le_right hTX'
+  have h := D36.isSylowTwoOf_autSub (X := X ⊓ stabSub U) inf_le_right hTX'
     (F7.isSylowTwoOf_mono_right hT hTX' inf_le_left)
   have e : autSub (X ⊓ stabSub U) U = autSub X U := by
     unfold autSub
@@ -64,20 +59,6 @@ section Restrict
 
 variable {W : Type} [CommGroup W]
 
-private theorem yb_autSub_conjBy {D : Subgroup (MulAut W)} {U : Subgroup W} {g : MulAut W}
-    (hg : g ∈ stabSub U) :
-    autSub (conjBy g D) U = conjBy (resHom U ⟨g, hg⟩) (autSub D U) :=
-  D36.autSub_conjBy hg
-
-private theorem yb_exists_conj_commSub_ne_bot {T D : Subgroup (MulAut W)} {V U VT : Subgroup W}
-    (hVT : VT = orbSup T V) (hVU : V ≤ U) (hnot : ¬ VT ≤ fixV D) :
-    ∃ g ∈ T, commSub U (conjBy g D) ≠ ⊥ :=
-  D36.exists_conj_commSub_ne_bot hVT hVU hnot
-
-private theorem yb_autSub_le_stabSub {D : Subgroup (MulAut W)} {VT U : Subgroup W}
-    (hDU : D ≤ stabSub U) : autSub D VT ≤ stabSub (U.subgroupOf VT) :=
-  D36.autSub_le_stabSub_subgroupOf hDU
-
 private theorem yb_le_stabSub_of_autSub {D : Subgroup (MulAut W)} {VT U : Subgroup W}
     (hUV : U ≤ VT) (hDV : D ≤ stabSub VT) (hA : autSub D VT ≤ stabSub (U.subgroupOf VT)) :
     D ≤ stabSub U := by
@@ -87,11 +68,6 @@ private theorem yb_le_stabSub_of_autSub {D : Subgroup (MulAut W)} {VT U : Subgro
     simpa [Subgroup.mem_subgroupOf, resHom_apply] using h
   · have h1 : d u ∉ VT := fun h' => hu ((hDV hd u).mp h')
     exact ⟨fun h' => absurd (hUV h') h1, fun h' => absurd (hUV h') hu⟩
-
-private theorem yb_commSub_subgroupOf_ne_bot {D : Subgroup (MulAut W)} {VT U : Subgroup W}
-    (hDVT : D ≤ stabSub VT) (hUV : U ≤ VT) (hne : commSub U D ≠ ⊥) :
-    commSub (U.subgroupOf VT) (autSub D VT) ≠ ⊥ :=
-  D36.commSub_subgroupOf_autSub_ne_bot hDVT hUV hne
 
 private theorem yb_map_autSub_autSub {D : Subgroup (MulAut W)} {VT U : Subgroup W}
     (hUV : U ≤ VT) (hDV : D ≤ stabSub VT) (hDU : D ≤ stabSub U) :
@@ -116,7 +92,7 @@ private theorem yb_map_autSub_autSub {D : Subgroup (MulAut W)} {VT U : Subgroup 
     have hmem : resHom VT ⟨d, hDV hdD⟩ ∈ autSub D VT :=
       mem_autSub.mpr ⟨⟨d, hDV hdD⟩, hdD, rfl⟩
     have hstab : resHom VT ⟨d, hDV hdD⟩ ∈ stabSub (U.subgroupOf VT) :=
-      yb_autSub_le_stabSub hDU hmem
+      D36.autSub_le_stabSub_subgroupOf hDU hmem
     refine ⟨resHom (U.subgroupOf VT) ⟨resHom VT ⟨d, hDV hdD⟩, hstab⟩,
       mem_autSub.mpr ⟨⟨resHom VT ⟨d, hDV hdD⟩, hstab⟩, hmem, rfl⟩, ?_⟩
     ext u
@@ -182,7 +158,7 @@ private theorem yb_core {W : Type} [CommGroup W] [Finite W] (hexp : ∀ w : W, w
     have : autSub D₀ VT = ⊥ :=
       (autSub_eq_bot_iff (hD₀T.trans hTS)).mpr (commSub_eq_bot_iff.mpr h)
     exact hA₁.ne_bot (hD₀A ▸ this)
-  obtain ⟨g, hgT, hgne⟩ := yb_exists_conj_commSub_ne_bot hVT hVU hnot
+  obtain ⟨g, hgT, hgne⟩ := D36.exists_conj_commSub_ne_bot hVT hVU hnot
   have hgS : g ∈ stabSub VT := hTS hgT
   have hDT : conjBy g D₀ ≤ T := by
     intro y hy
@@ -193,7 +169,7 @@ private theorem yb_core {W : Type} [CommGroup W] [Finite W] (hexp : ∀ w : W, w
   have hDV : conjBy g D₀ ≤ stabSub VT := hDT.trans hTS
   have hDA : autSub (conjBy g D₀) VT = conjBy (resHom VT ⟨g, hgS⟩) (conjBy x⁻¹ A₀) := by
     rw [← hD₀A]
-    exact yb_autSub_conjBy hgS
+    exact D36.autSub_conjBy hgS
   have hgX : resHom VT ⟨g, hgS⟩ ∈ autSub X VT :=
     autSub_mono hTX VT (mem_autSub.mpr ⟨⟨g, hgS⟩, hgT, rfl⟩)
   have hA2 : IsA2 (autSub X VT) (autSub (conjBy g D₀) VT) := by
@@ -212,7 +188,7 @@ private theorem yb_core {W : Type} [CommGroup W] [Finite W] (hexp : ∀ w : W, w
   have hplus : autSub (conjBy g D₀) VT ∈ RPlus (autSub X VT) :=
     D2_3_2 hA2 hAq (by rw [hAr]; exact hr.symm)
   have h5 := D2_5 hY (X := autSub X VT) (A := autSub (conjBy g D₀) VT) (r := r)
-    ⟨⟨hA2, hAr.le⟩, hplus⟩ hAU (yb_commSub_subgroupOf_ne_bot hDV hUV hgne)
+    ⟨⟨hA2, hAr.le⟩, hplus⟩ hAU (D36.commSub_subgroupOf_autSub_ne_bot hDV hUV hgne)
   have hmap := yb_map_autSub_autSub hUV hDV hDU
   have h6 := yb_isA2_map (Subgroup.subgroupOfEquivOfLe hUV) h5.1
   rw [hmap] at h6
@@ -227,29 +203,13 @@ section Plumbing
 
 variable {W : Type} [CommGroup W]
 
-private theorem yb_mem_stabSub_commSub {X : Subgroup (MulAut W)} {Y : Subgroup W} {g : MulAut W}
-    (hgY : g ∈ stabSub Y) (hgX : g ∈ Subgroup.normalizer (X : Set (MulAut W))) :
-    g ∈ stabSub (commSub Y X) :=
-  CFSG.Quasithin.StabLat.mem_stabSub_commSub hgY hgX
-
-private theorem yb_resHom_mem_normalizer {L : Subgroup (MulAut W)} {U : Subgroup W} {d : MulAut W}
-    (hd : d ∈ stabSub U) (hdN : d ∈ Subgroup.normalizer (L : Set (MulAut W))) :
-    resHom U ⟨d, hd⟩ ∈ Subgroup.normalizer (autSub L U : Set (MulAut ↥U)) := by
-  have h1 : (⟨d, hd⟩ : ↥(stabSub U)) ∈
-      Subgroup.normalizer ((L.subgroupOf (stabSub U) : Subgroup ↥(stabSub U)) :
-        Set ↥(stabSub U)) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    simpa [Subgroup.mem_subgroupOf] using Subgroup.mem_normalizer_iff.mp hdN (h : MulAut W)
-  exact Subgroup.le_normalizer_map (resHom U) ⟨_, h1, rfl⟩
-
 variable [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W} {t : MulAut W}
 
 private theorem yb_t_not_stab (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     t ∉ stabSub (commSub (orbSup T V) L) := by
   intro ht
   have hr := d36_rank_Y hL38 n
-  rw [mem_stabSub_iff_map_eq.mp ht, inf_idem] at hr
+  rw [StabLat.mem_stabSub_iff_map.mp ht, inf_idem] at hr
   omega
 
 private theorem yb_T_inf_stab_le (hL38 : D3L38) (n : D36Norm M Mp T L V t) {s : MulAut W}
@@ -260,7 +220,7 @@ private theorem yb_T_inf_stab_le (hL38 : D3L38) (n : D36Norm M Mp T L V t) {s : 
   · exfalso
     apply yb_t_not_stab hL38 n
     have hr : t⁻¹ * s ∈ stabSub (commSub (orbSup T V) L) :=
-      yb_mem_stabSub_commSub (le_stabSub_orbSup T V (T.mul_mem (T.inv_mem n.tT) hsT)) h
+      d321h_stab_commSub (le_stabSub_orbSup T V (T.mul_mem (T.inv_mem n.tT) hsT)) h
     have h' := (stabSub (commSub (orbSup T V) L)).mul_mem hs
       ((stabSub (commSub (orbSup T V) L)).inv_mem hr)
     rwa [show s * (t⁻¹ * s)⁻¹ = t by group] at h'

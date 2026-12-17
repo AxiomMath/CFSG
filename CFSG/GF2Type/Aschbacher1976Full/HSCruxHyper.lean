@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSCruxInterfaces
 public import CFSG.GF2Type.Aschbacher1976Full.HSEmbedFacts
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
@@ -123,7 +124,7 @@ theorem exists_cruxE_of_quad (hset : HSSetting G z) (hti : HSTI z) (hk : ZF z = 
     simp only [hlam]
     rw [sqBit_of_sq_eq hF hk2, h1]
     rfl
-  refine ⟨E, fun x hx => hx.1, fun h hh e he => ⟨Width.Fz_conj_mem hh he.1, ?_⟩, ⟨hF.zF, ?_⟩,
+  refine ⟨E, fun x hx => hx.1, fun h hh e he => ⟨LeafQ8.Fz_conj_mem hh he.1, ?_⟩, ⟨hF.zF, ?_⟩,
     fun hkE => ?_, fun x hx => ?_, fun d hd => ?_⟩
   · simp only [hlam]
     rw [sqBit_conj hF he.1 hh, hθ3 h hh e he.1]

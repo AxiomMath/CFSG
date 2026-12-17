@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Sylow
 import CFSG.Foundations.MaxOrderThompson
 import CFSG.LocalAnalysis.EvenBN.Common.RadicalRank
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,19 +12,6 @@ namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section14.A6Core
 
 open Subgroup
 open scoped commutatorElement
-
-theorem map_center_subtype_eq_inf_centralizer {G : Type*} [Group G] (D : Subgroup G) :
-    (Subgroup.center ↥D).map D.subtype = D ⊓ Subgroup.centralizer (D : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun z hz =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨z, hz⟩)⟩
-  · rintro ⟨hxD, hxcent⟩
-    exact ⟨⟨x, hxD⟩,
-      Subgroup.mem_center_iff.mpr fun y =>
-        Subtype.ext (Subgroup.mem_centralizer_iff.mp hxcent y y.2),
-      rfl⟩
 
 variable {G : Type*} [Group G] [Finite G]
 
@@ -113,24 +102,6 @@ private theorem eq_sup_zpowers_of_relIndex_prime {r : ℕ} [Fact r.Prime] {D : T
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers x)))
   exact le_antisymm hHleB (Subgroup.relIndex_eq_one.mp hHrel_one)
 
-private theorem centralizer_sup_zpowers_eq_inf {D : Type*} [Group D]
-    (K : Subgroup D) (x : D) :
-    Subgroup.centralizer ((K ⊔ Subgroup.zpowers x : Subgroup D) : Set D) =
-      Subgroup.centralizer (K : Set D) ⊓ Subgroup.centralizer ({x} : Set D) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  ext d
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_union,
-    Set.mem_singleton_iff]
-  constructor
-  · intro h
-    exact ⟨fun y hy => h y (Or.inl hy), fun y hy => by
-      rw [hy]
-      exact h x (Or.inr (Subgroup.mem_zpowers x))⟩
-  · rintro ⟨hK, hx⟩ y (hyK | hyZ)
-    · exact hK y hyK
-    · obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hyZ
-      exact (Commute.zpow_right (show Commute d x from (hx x rfl).symm) n).eq.symm
-
 private theorem index_centralizer_le_mul_of_lt {r : ℕ} [Fact r.Prime] {D : Type*}
     [Group D] {B K : Subgroup D} {x : D} {n : ℕ}
     (hKB : K ≤ B) (hKrel : K.relIndex B = r) (hxB : x ∈ B) (hxK : x ∉ K)
@@ -140,7 +111,7 @@ private theorem index_centralizer_le_mul_of_lt {r : ℕ} [Fact r.Prime] {D : Typ
     (Subgroup.centralizer (B : Set D)).index ≤ n * Nat.card (Subgroup.center D) := by
   have hH : K ⊔ Subgroup.zpowers x = B :=
     eq_sup_zpowers_of_relIndex_prime hKB hKrel hxB hxK
-  have hcent := centralizer_sup_zpowers_eq_inf K x
+  have hcent := burnsideJ4NP_centralizer_sup_zpowers K x
   have hstep : (Subgroup.centralizer (B : Set D)).index ≤
       (Subgroup.centralizer (K : Set D)).index *
         (Subgroup.centralizer ({x} : Set D)).index := by
@@ -184,7 +155,7 @@ private theorem index_centralizer_le_pow_card_center {r : ℕ} [Fact r.Prime] {D
         apply relIndex_eq_of_card_eq_mul (le_of_lt hKltB)
         rw [hBcard, hKcard]
         ring
-      obtain ⟨x, hxB, hxK⟩ := _root_.IsConcreteLE.exists_of_lt hKltB
+      obtain ⟨x, hxB, hxK⟩ := _root_.exists_mem_notMem_of_lt hKltB
       have hKabel : IsMulCommutative K :=
         ⟨⟨fun x y => Subtype.ext (by
           show (x : D) * (y : D) = (y : D) * (x : D)
@@ -296,7 +267,7 @@ theorem card_le_pow_four_mul_card_inf_centralizer {r : ℕ} [Fact r.Prime] {D : 
     (abelian_card_le_subtype hab)
   have hcenter_card : Nat.card (Subgroup.center ↥D) =
       Nat.card ↥(D ⊓ Subgroup.centralizer (D : Set G)) := by
-    rw [← map_center_subtype_eq_inf_centralizer D,
+    rw [← center_map_subtype_eq_inf_centralizer D,
       Subgroup.card_map_of_injective D.subtype_injective]
   have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥D)
   calc Nat.card D = Nat.card (↥D ⧸ Subgroup.center ↥D) *

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OddCoreQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -77,26 +78,6 @@ theorem conj_inv_mul_eq_of_conj_eq_mul {h x y₁ y₂ : G} (hyh : y₁ * h = h *
     _ = (y₁⁻¹ * h * y₁) * (y₁⁻¹ * x * y₁) := by group
     _ = h * (h * x) := by rw [hh', hx1]
     _ = x := by rw [← mul_assoc, hh2, one_mul]
-
-theorem index_le_two_of_inv_mul_mem {A : Type*} [Group A] {B : Subgroup A}
-    (h : ∀ a b : A, a ∉ B → b ∉ B → a⁻¹ * b ∈ B) : B.index ≤ 2 := by
-  classical
-  by_cases hB : ∀ a, a ∈ B
-  · have hBt : B = ⊤ := eq_top_iff.2 fun a _ => hB a
-    rw [hBt, index_top]
-    norm_num
-  · push Not at hB
-    obtain ⟨a, ha⟩ := hB
-    have hsurj : Function.Surjective
-        (fun b : Bool => if b then (a : A ⧸ B) else ((1 : A) : A ⧸ B)) := by
-      intro z
-      obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective z
-      by_cases hc : c ∈ B
-      · exact ⟨false, QuotientGroup.eq.2 (by simpa using hc)⟩
-      · exact ⟨true, QuotientGroup.eq.2 (h a c ha hc)⟩
-    calc B.index = Nat.card (A ⧸ B) := rfl
-      _ ≤ Nat.card Bool := Nat.card_le_card_of_surjective _ hsurj
-      _ = 2 := by simp
 
 theorem central_involution_quotient_local_normal_two_subgroup [Finite G] {h x : G}
     (hh : orderOf h = 2) (_hx : orderOf x = 2) (_hne : h ≠ x)
@@ -223,7 +204,7 @@ theorem central_involution_quotient_local_normal_two_subgroup [Finite G] {h x : 
     exact CFSG.pCore_normal
   have hUO : U ≤ O := by
     have h1 : U.subgroupOf C ≤ CFSG.pCore 2 C :=
-      le_pCore hUn (hU2.comap_of_injective C.subtype C.subtype_injective)
+      Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hUn (hU2.comap_of_injective C.subtype C.subtype_injective)
     intro u hu
     exact ⟨⟨u, hUC hu⟩, h1 (Subgroup.mem_subgroupOf.2 hu), rfl⟩
   have hnormC : ∀ y : Ch, q y ∈ H → ∀ c ∈ C, (y : G) * c * (y : G)⁻¹ ∈ C := by
@@ -272,7 +253,7 @@ theorem central_involution_quotient_local_normal_two_subgroup [Finite G] {h x : 
       group
     have hW2 : IsPGroup 2 W := hO2.map _
     have hWle : W.subgroupOf C ≤ CFSG.pCore 2 C :=
-      le_pCore hWn (hW2.comap_of_injective C.subtype C.subtype_injective)
+      Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hWn (hW2.comap_of_injective C.subtype C.subtype_injective)
     have hyo : (y : G) * o * (y : G)⁻¹ ∈ W := ⟨o, ho, rfl⟩
     exact ⟨⟨_, hWC hyo⟩, hWle (Subgroup.mem_subgroupOf.2 hyo), rfl⟩
   set R := (O.subgroupOf Ch).map q with hRdef
@@ -311,11 +292,11 @@ theorem central_involution_quotient_local_normal_two_subgroup [Finite G] {h x : 
     rw [pow_succ', pow_mul]
     simpa using hk
   have hRP : R.subgroupOf H ≤ CFSG.pCore 2 H :=
-    le_pCore hRn (hR2.comap_of_injective H.subtype H.subtype_injective)
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hRn (hR2.comap_of_injective H.subtype H.subtype_injective)
   have hCRn : CR.Normal := by
     rw [hCRdef]
     infer_instance
-  have hCRP : CR ≤ CFSG.pCore 2 H := le_pCore hCRn hCR2
+  have hCRP : CR ≤ CFSG.pCore 2 H := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hCRn hCR2
   have hchar : CFSG.IsCharacteristicP 2 H :=
     (centralizer_le hRP).trans hCRP
   refine ⟨hchar, fun K hK => ?_, ?_⟩
@@ -355,7 +336,7 @@ theorem central_involution_quotient_local_normal_two_subgroup [Finite G] {h x : 
       rw [← h1, hC'def]
       exact Nat.card_congr (subgroupOfEquivOfLe hCCh).toEquiv
     have hidx : (C0.subgroupOf H).index ≤ 2 := by
-      refine index_le_two_of_inv_mul_mem fun a b ha hb => ?_
+      refine index_le_two_of_forall fun a b ha hb => ?_
       rw [Subgroup.mem_subgroupOf] at ha hb ⊢
       rw [Subgroup.coe_mul, Subgroup.coe_inv]
       exact hcos _ a.2 _ b.2 ha hb

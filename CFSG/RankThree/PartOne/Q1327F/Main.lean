@@ -62,10 +62,6 @@ public import CFSG.RankThree.PartOne.SEITZ3.EvenFromMax
 public import CFSG.RankThree.PartOne.SEITZ3.PlaneOver
 public import CFSG.RankThree.PartTwo.Census.Spin.Main
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
 public import CFSG.Sporadic.Schreier.RuLOdd
 public import CFSG.Sporadic.Schreier.RuZClass
@@ -81,44 +77,17 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate10019
-public import Certificates.Certificate10019Base
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2111
-public import Certificates.Certificate2112
-public import Certificates.Certificate2153
-public import Certificates.Certificate2156
-public import Certificates.Certificate2160
-public import Certificates.Certificate2166
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
 public import Certificates.Certificate2195
-public import Certificates.Certificate2198
-public import Certificates.Certificate2207
 public import Certificates.Certificate2211
-public import Certificates.Certificate2213
 public import Certificates.Certificate2215
 public import Certificates.Certificate2216
-public import Certificates.Certificate2216Base
 public import Certificates.Certificate2217
-public import Certificates.Certificate2224
-public import Certificates.Certificate2225
-public import Certificates.Certificate2225Base
-public import Certificates.Certificate2251
 public import Certificates.Certificate2254
-public import Certificates.Certificate2254Base
-public import Certificates.Certificate2255
-public import Certificates.Certificate2274
-public import Certificates.Certificate2283
-public import Certificates.Certificate2288
 public import Certificates.Certificate2293
-public import Certificates.Certificate2294
-public import Certificates.Certificate2304
-public import Certificates.Certificate2305
-public import Certificates.Certificate2308
 public import Certificates.Certificate3
 public import Certificates.Certificate3046
 public import Certificates.Certificate3157
@@ -135,6 +104,34 @@ public import Certificates.Certificate8157
 public import Certificates.Certificate8160
 public import Certificates.Certificate8171
 public import Certificates.Certificate9
+public import CFSG.Sporadic.HeldB.CertPBridgeCheckInputs
+public import CFSG.Sporadic.Schreier.RuCheckIsoInputs
+public import CFSG.Sporadic.SuzOddCore.GammaStab
+public import CFSG.Sporadic.SuzOddCore.RelabelCheckInputs
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckInputs
+public import CFSG.Sporadic.Schreier.Co3FaithfulCheckInputs
+public import CFSG.Sporadic.Schreier.Co3SecondImageCheckInputs
+public import CFSG.Sporadic.Schreier.Co3StabItInputs
+public import CFSG.Sporadic.Schreier.J1CountCheckInputs
+public import CFSG.Sporadic.Schreier.M11Data
+public import CFSG.Sporadic.Schreier.M24Data
+public meta import CFSG.Sporadic.Schreier.M24Data
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Derivs
+public import CFSG.Sporadic.Schreier.MathieuSylowAutM12Inputs
+public import CFSG.Sporadic.Schreier.PairMcLPairs
+public import CFSG.Sporadic.SmallOddCore.CountSplit
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Sporadic.SmallOddCore.J3WordBoundInputs
+public import CFSG.Sporadic.SmallOddCore.McL
+public import CFSG.Sporadic.SmallOddCore.McLWords
+public meta import CFSG.Sporadic.SmallOddCore.McLWords
+public import CFSG.Sporadic.SuzOddCore.OuterCheckInputs
+public import CFSG.Sporadic.SuzOddCore.ThreeLocalCheckInputs
+public import CFSG.Sporadic.Schreier.PairHeCheck
+public meta import CFSG.Sporadic.Schreier.PairHeCheck
 
 public section
 

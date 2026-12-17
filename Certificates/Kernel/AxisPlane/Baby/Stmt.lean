@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.AxisPlane.Baby.WordsOf
 public import CFSG.Certificates.Kernel.AxisPlane.Glue
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -17,9 +18,6 @@ theorem planesOK_list {opss rls : List (List Nat)} {Ls Qs : List Nat} {Rss : Lis
   have hg' : g < rls.length := by simpa using hg
   simp [getElem!_pos, hg', List.getD_eq_getElem?_getD]
 
-theorem getElem!_eq_getD (a : Array ℕ) {r : ℕ} (hr : r < a.size) : a[r]! = a.toList.getD r 0 := by
-  simp [getElem!_pos, hr, List.getD_eq_getElem?_getD]
-
 theorem stmt_of {o : BabyOrbit} {rs : List (List Nat)} {opss Rss : List (List Nat)}
     {Ls Qs lams sizes : List Nat}
     (hw : rowsB o = (rs.map List.toArray).toArray ∧ wordsB o = true)
@@ -34,10 +32,10 @@ theorem stmt_of {o : BabyOrbit} {rs : List (List Nat)} {opss Rss : List (List Na
     exact h.1.1.2
   refine ⟨hw.2, fun r hr => ?_⟩
   obtain ⟨h1, h2, h3⟩ := orbits_of_planesOK H (r := r) (by omega)
-  rw [getElem!_eq_getD _ hr, hl]
+  rw [CFSG.mth_arr_get _ hr, hl]
   refine ⟨h1, ?_, fun r' hr' hne => ?_⟩
-  · rw [h2, getElem!_eq_getD _ (by omega), hs]
-  · rw [getElem!_eq_getD _ hr', hl]
+  · rw [h2, CFSG.mth_arr_get _ (by omega), hs]
+  · rw [CFSG.mth_arr_get _ hr', hl]
     exact h3 r' (by omega) hne
 
 end CertificateChecks.KernelAP.Baby

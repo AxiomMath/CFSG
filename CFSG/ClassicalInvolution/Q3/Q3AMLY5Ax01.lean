@@ -36,7 +36,7 @@ theorem layer_exists_sylow_RT (hs : Std8 Ω K J S R T W z t) :
       IsSylow2In ((S₂ : Subgroup G) ⊓ nbrLayer Ω K z) (nbrLayer Ω K z) := by
   set Y : Subgroup G := nbrLayer Ω K z with hYdef
   have hRN : ∀ r ∈ R, conjSub r Y = Y := fun r hr =>
-    mem_normalizer_iff_conjSub_eq.mp (centralizer_le_normalizer_nbrLayer_of_std8 hs hs.stand.mem
+    mem_normalizer_iff_conjSub_eq.mp (LY4.centralizer_le_normalizer_layer hs hs.stand.mem
       hs.hz (mem_centralizer_of_mem_K_std8 hs (hs.hR.2.1 hr)))
   have hYN : Y ⊔ R ≤ Subgroup.normalizer (Y : Set G) :=
     sup_le Subgroup.le_normalizer
@@ -123,7 +123,7 @@ theorem layer_sY_normalizes_J (hs : Std8 Ω K J S R T W z t) (hE : MuIsoE4 Ω W)
   have hcard : 2 < Nat.card ↥(conjSub s J ⊓ (S₂ : Subgroup G)) := by
     have h1 := Subgroup.card_le_of_le hle
     have h2 : Nat.card ↥(conjSub s (J ⊓ (S₂ : Subgroup G))) =
-        Nat.card ↥(J ⊓ (S₂ : Subgroup G)) := T8S2.natCard_conjSub_eq s _
+        Nat.card ↥(J ⊓ (S₂ : Subgroup G)) := NDB.NDBG.card_conjSub s _
     omega
   exact eq_J_of_mem_omegaNbr hs hE hRS₂ hTS₂ hJs hcard
 

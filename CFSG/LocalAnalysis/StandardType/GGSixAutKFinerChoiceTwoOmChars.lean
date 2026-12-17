@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoOmBlock
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoChars
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -174,7 +175,7 @@ theorem commute_tor_of_fix {i : Fin C.s} {g : V ≃ₗ[K] V}
   obtain ⟨⟨d'', x''⟩, hd''⟩ := C.Φ.surjective (g v')
   have hperp : ∀ c, polar Q (C.Φ (d'', x'')) (C.Φ (Pi.single i c, 0)) = 0 := by
     intro c
-    rw [hd'', ← hg c, polar_map_of_isom hgQ, hv', polar_single, hv'0, pn_zero_left]
+    rw [hd'', ← hg c, polar_map hgQ, hv', polar_single, hv'0, pn_zero_left]
   have hd''i := C.coord_eq_zero_of_perp hperp
   have htg : C.tor f (g v') = g v' := by rw [← hd'']; exact htriv _ _ hd''i
   simp only [mul_apply_eq_comp]

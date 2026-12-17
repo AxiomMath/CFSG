@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P20d
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194SpBlocks
 import CFSG.HardMathSupport.Timmesfeld.Tables.Census.U3Rank
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -16,16 +19,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 namespace P2214R
-
-theorem dvd_of_cong {m p : ℕ} (h : (2 : ℤ) ^ m ≡ -1 [ZMOD (p : ℤ)]) : p ∣ 2 ^ m + 1 := by
-  have h1 := Int.ModEq.dvd h.symm
-  have h2 : (((2 ^ m + 1 : ℕ)) : ℤ) = (2 : ℤ) ^ m - -1 := by push_cast; ring
-  exact Int.natCast_dvd_natCast.1 (h2 ▸ h1)
-
-theorem dvd_sq_sub_one {p q : ℕ} (h : p ∣ q + 1) : p ∣ q ^ 2 - 1 := by
-  have e : q ^ 2 - 1 = (q + 1) * (q - 1) := by rw [← Nat.sq_sub_sq, one_pow]
-  rw [e]
-  exact h.mul_right _
 
 theorem two_le_pRank_sp4 {X : Type} [Group X] [Finite X] {n p : ℕ} (hX : IsSp4 X n)
     (hp : p.Prime) (hpd : p ∣ (2 ^ n) ^ 2 - 1) : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup X) := by
@@ -98,16 +91,16 @@ theorem two_le_pRank_of_conj {X K K' L : Subgroup G} (hK : K ∈ calC X) (hK' : 
   obtain ⟨eC⟩ : Nonempty (Bar2 K ≃* Bar2 (uniqueFourConj g K)) := uc22p20d_bar2_conj g⁻¹ K
   have : Fact r.Prime := ⟨hr⟩
   have hrA : r ∣ (Subgroup.center ↥(barImage X K)).index := by
-    rwa [← uc22p22u_index_center_eq eA]
+    rwa [← ComponentInitial.index_center_eq_of_mulEquiv eA]
   have hrB : r ∣ (Subgroup.center ↥(barImage X (uniqueFourConj g K))).index := by
-    rwa [← uc22p22u_index_center_eq (eC.trans eB)]
+    rwa [← ComponentInitial.index_center_eq_of_mulEquiv (eC.trans eB)]
   obtain ⟨SA⟩ := (inferInstance : Nonempty (Sylow r ↥(barImage X K)))
   obtain ⟨SB⟩ := (inferInstance : Nonempty (Sylow r ↥(barImage X (uniqueFourConj g K))))
   obtain ⟨hpg, hnc⟩ := uc22p22u_noncyclic_of_commuting hcomm SA SB
     (uc22p22u_sylow_not_le_center SA hrA) (uc22p22u_sylow_not_le_center SB hrB)
   exact uc22p22u_two_le_pRank_of_bar hLX hr hr2 hpg hnc
-    (sup_le ((Subgroup.map_subtype_le _).trans (uc22p22u_barImage_mono hKL))
-      ((Subgroup.map_subtype_le _).trans (uc22p22u_barImage_mono hK'L)))
+    (sup_le ((Subgroup.map_subtype_le _).trans (barImage_mono hKL))
+      ((Subgroup.map_subtype_le _).trans (barImage_mono hK'L)))
 
 theorem two_le_pRank_pair {M K : Subgroup G} (hK : K ∈ calC M) (hc2 : (conjSetOf M K).ncard = 2)
     {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hrK : r ∣ (Subgroup.center (Bar2 K)).index) :
@@ -138,7 +131,7 @@ theorem dvd_index_center_bar2 (D : Data G) {Ch : Choice2011 G} (c : Ctx22b D Ch)
     (hp : p ∣ Nat.card ↥(mbarImage D.M c.V K)) : p ∣ (Subgroup.center (Bar2 K)).index := by
   obtain ⟨⟨e⟩, -⟩ := uc22p22a_data D c hKC hq
   rw [Subgroup.index_eq_card, Nat.card_congr e.toEquiv,
-    uc22p21k_card_quot_center (uc22p21k_center_eq_bot hq)]
+    card_quotient_center_of_eq_bot (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq)]
   exact hp
 
 end P2214R

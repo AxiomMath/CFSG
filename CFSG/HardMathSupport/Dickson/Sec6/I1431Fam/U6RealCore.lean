@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.U6RealTriple
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.U6RealSingle
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -30,16 +31,6 @@ theorem u6r_cube_twist {G : Type*} [Group G] {x C s : G} (hs : ∀ y, s * y = y 
   rw [e1, hC, e2, hC]
   have key : ∀ z, x * (s * z) = s * (x * z) := fun z => by rw [← mul_assoc, hxs, mul_assoc]
   simp only [mul_assoc, key, pow_three]
-
-theorem u6r_map_mul {P : Type*} [Group P] (H : Subgroup P) (a b : MulAut P) :
-    H.map (a * b).toMonoidHom = (H.map b.toMonoidHom).map a.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-theorem u6r_map_one {P : Type*} [Group P] (H : Subgroup P) :
-    H.map (1 : MulAut P).toMonoidHom = H := by
-  ext x
-  simp
 
 theorem u6r_cube_one_of_conj {K : Type} [Field K] {g C : GL (Fin 6) K} {μ ζ : Kˣ}
     (hg3 : g ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 6) μ)
@@ -295,15 +286,15 @@ theorem u6r_noncube (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasI
   have h1A : (1 : MulAut (primeFormP h (idGram K 6))) ∈ A := A.one_mem
   refine ⟨_, hBA, hB1, H₁, H₂, H₃, hiff, h12, h13, h23, htype, ?_⟩
   rintro H H' (rfl | rfl | rfl) (rfl | rfl | rfl)
-  · exact ⟨1, h1A, u6r_map_one _⟩
+  · exact ⟨1, h1A, LieType.Chevalley.map_mulAut_one _⟩
   · exact ⟨ψ, c.mem, hm1⟩
-  · exact ⟨ψ * ψ, hψψ, by rw [u6r_map_mul, hm1, hm2]⟩
-  · exact ⟨ψ * ψ, hψψ, by rw [u6r_map_mul, hm2, hm3]⟩
-  · exact ⟨1, h1A, u6r_map_one _⟩
+  · exact ⟨ψ * ψ, hψψ, by rw [map_mul_toMonoidHom, hm1, hm2]⟩
+  · exact ⟨ψ * ψ, hψψ, by rw [map_mul_toMonoidHom, hm2, hm3]⟩
+  · exact ⟨1, h1A, LieType.Chevalley.map_mulAut_one _⟩
   · exact ⟨ψ, c.mem, hm2⟩
   · exact ⟨ψ, c.mem, hm3⟩
-  · exact ⟨ψ * ψ, hψψ, by rw [u6r_map_mul, hm3, hm1]⟩
-  · exact ⟨1, h1A, u6r_map_one _⟩
+  · exact ⟨ψ * ψ, hψψ, by rw [map_mul_toMonoidHom, hm3, hm1]⟩
+  · exact ⟨1, h1A, LieType.Chevalley.map_mulAut_one _⟩
 
 theorem u6r_core (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput)
     (h : UnitaryFieldData 2 f K) (hf : Odd f) {A : Subgroup (MulAut (primeFormP h (idGram K 6)))}

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Tits83.Defs
 public import CFSG.GH74.BNPair.RootGroups
 public import CFSG.LieType.Steinberg.Collection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,60 +14,6 @@ open CFSG.GH74.BNPair
 open scoped commutatorElement Pointwise
 
 universe u
-
-private theorem nodup_intList (i j : ℤ) : (intList i j).Nodup := by
-  refine List.Nodup.map (fun a b h => ?_) List.nodup_range
-  have : (a : ℤ) = b := by simpa using h
-  exact_mod_cast this
-
-private theorem prod_pad {X : Type u} [Group X] {l a b r : ℤ}
-    (hl : l ≤ a) (ha : a ≤ b) (hb : b ≤ r) (f : ℤ → X) :
-    ((intList l r).map (fun k => if a ≤ k ∧ k ≤ b then f k else 1)).prod =
-      ((intList a b).map f).prod := by
-  classical
-  have happ : ∀ {x y z : ℤ}, x ≤ y + 1 → y ≤ z →
-      intList x z = intList x y ++ intList (y + 1) z := by
-    intro x y z h1 h2
-    apply List.ext_getElem
-    · simp only [intList, List.length_append, List.length_map, List.length_range]
-      omega
-    · intro t ht1 ht2
-      simp only [intList, List.length_map, List.length_range] at ht1 ht2 ⊢
-      by_cases ht : t < (y + 1 - x).toNat
-      · rw [List.getElem_append_left (by simpa using ht)]
-        simp
-      · rw [List.getElem_append_right (by simp; omega)]
-        simp only [List.getElem_map, List.getElem_range, List.length_map, List.length_range]
-        omega
-  have e1 : intList l r = intList l (a - 1) ++ (intList a b ++ intList (b + 1) r) := by
-    have h1 := happ (x := l) (y := a - 1) (z := r) (by omega) (by omega)
-    have h2 := happ (x := a) (y := b) (z := r) (by omega) hb
-    rw [show a - 1 + 1 = a by ring, h2] at h1
-    exact h1
-  rw [e1, List.map_append, List.map_append, List.prod_append, List.prod_append]
-  have hA : ((intList l (a - 1)).map
-      (fun k => if a ≤ k ∧ k ≤ b then f k else (1 : X))).prod = 1 := by
-    apply List.prod_eq_one
-    intro x hx
-    obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hx
-    have := mem_intList_iff.1 hk
-    have hk' : ¬(a ≤ k ∧ k ≤ b) := by omega
-    simp [hk']
-  have hC : ((intList (b + 1) r).map
-      (fun k => if a ≤ k ∧ k ≤ b then f k else (1 : X))).prod = 1 := by
-    apply List.prod_eq_one
-    intro x hx
-    obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hx
-    have := mem_intList_iff.1 hk
-    have hk' : ¬(a ≤ k ∧ k ≤ b) := by omega
-    simp [hk']
-  have hB : (intList a b).map (fun k => if a ≤ k ∧ k ≤ b then f k else (1 : X)) =
-      (intList a b).map f := by
-    apply List.map_congr_left
-    intro k hk
-    have := mem_intList_iff.1 hk
-    simp [this]
-  rw [hA, hC, hB, one_mul, mul_one]
 
 namespace TitsSystem
 
@@ -144,7 +91,7 @@ theorem mem_win_iff_prod {a b : ℤ} (hab : b < a + n) {g : G} :
         have : (u : ℤ) < v := by exact_mod_cast h
         omega
     obtain ⟨f, hf, hprod⟩ := CFSG.LieType.Steinberg.exists_prod_eq_of_commutator_mem
-      (A := T.U) (h := fun k => k) (L := intList a b) (nodup_intList a b)
+      (A := T.U) (h := fun k => k) (L := intList a b) (BNPair.intList_nodup a b)
       hpw (fun i hi j hj hij x hx y hy => by
         have hi' := mem_intList_iff.1 hi
         have hj' := mem_intList_iff.1 hj
@@ -158,7 +105,7 @@ theorem mem_win_iff_prod {a b : ℤ} (hab : b < a + n) {g : G} :
             rw [e]
             simpa [commutatorElement_def, mul_assoc, min_eq_right hgt.le,
               max_eq_left hgt.le] using hinv
-        refine _root_.IsConcreteLE.le_iff.mp (iSup₂_le fun k hk => ?_) hmem
+        refine _root_.IsMemLE.le_iff_mem_imp_mem.mp (iSup₂_le fun k hk => ?_) hmem
         have hk' : min i j < k ∧ k < max i j := hk
         exact le_iSup₂_of_le k (mem_intList_iff.2 ⟨by omega, by omega⟩)
           (le_iSup_of_le (by omega) le_rfl)) g hg
@@ -166,7 +113,7 @@ theorem mem_win_iff_prod {a b : ℤ} (hab : b < a + n) {g : G} :
   · rintro ⟨f, hf, rfl⟩
     exact (win T.U a b).list_prod_mem fun x hx => by
       obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hx
-      exact _root_.IsConcreteLE.le_iff.mp (le_iSup₂_of_le k (by
+      exact _root_.IsMemLE.le_iff_mem_imp_mem.mp (le_iSup₂_of_le k (by
         simpa [Set.mem_Icc] using mem_intList_iff.1 hk) le_rfl) (hf k hk)
 
 theorem prod_unique {a b : ℤ} (hab : b < a + n) {f g : ℤ → G}
@@ -200,11 +147,11 @@ theorem prod_unique {a b : ℤ} (hab : b < a + n) {f g : ℤ → G}
     have hprodF : ((intList ((a - 1) + 1) ((a - 1) + n)).map F).prod =
         ((intList a b).map f).prod := by
       rw [hlist]
-      exact prod_pad (l := a) (a := a) (b := b) (r := a + n - 1) (by omega) hle (by omega) f
+      exact BNPair.intList_prod_pad (l := a) (a := a) (b := b) (r := a + n - 1) (by omega) hle (by omega) f
     have hprodG : ((intList ((a - 1) + 1) ((a - 1) + n)).map G').prod =
         ((intList a b).map g).prod := by
       rw [hlist]
-      exact prod_pad (l := a) (a := a) (b := b) (r := a + n - 1) (by omega) hle (by omega) g
+      exact BNPair.intList_prod_pad (l := a) (a := a) (b := b) (r := a + n - 1) (by omega) hle (by omega) g
     have huniq := T.unique (a - 1) F G' hF hG (by rw [hprodF, hprodG]; exact h)
     have hk'' := mem_intList_iff.1 hk
     have hmem : k ∈ intList ((a - 1) + 1) ((a - 1) + n) := by
@@ -235,7 +182,7 @@ theorem mem_win_iff_coord {i a b : ℤ} (ha : i + 1 ≤ a) (hb : b ≤ i + n) {f
         · simp [F, hk']
       have hprodF : ((intList (i + 1) (i + n)).map F).prod =
           ((intList a b).map h).prod := by
-        exact prod_pad (l := i + 1) (a := a) (b := b) (r := i + n) ha hle hb h
+        exact BNPair.intList_prod_pad (l := i + 1) (a := a) (b := b) (r := i + n) ha hle hb h
       have huniq := T.unique i f F hf hF (by rw [hprodF, ← hprod])
       intro k hk hkout
       have hmemk : k ∈ intList (i + 1) (i + n) := hk
@@ -253,7 +200,7 @@ theorem mem_win_iff_coord {i a b : ℤ} (ha : i + 1 ≤ a) (hb : b ≤ i + n) {f
         simpa [F, hk'.1, hk'.2] using hf k hki
       have hprodF : ((intList (i + 1) (i + n)).map F).prod =
           ((intList a b).map f).prod := by
-        exact prod_pad (l := i + 1) (a := a) (b := b) (r := i + n) ha hle hb f
+        exact BNPair.intList_prod_pad (l := i + 1) (a := a) (b := b) (r := i + n) ha hle hb f
       have hFeq : ((intList (i + 1) (i + n)).map F).prod =
           ((intList (i + 1) (i + n)).map f).prod := by
         apply congrArg List.prod
@@ -349,7 +296,7 @@ theorem win_inf_win {a b c d : ℤ} (h : max b d < min a c + n) :
       have hbm : b ≤ m + n - 1 := by
         have := le_max_left b d
         omega
-      exact prod_pad (l := m) (a := a) (b := b) (r := m + n - 1) hmk (by omega)
+      exact BNPair.intList_prod_pad (l := m) (a := a) (b := b) (r := m + n - 1) hmk (by omega)
         hbm f
     have hprodG : ((intList ((m - 1) + 1) ((m - 1) + n)).map G').prod =
         ((intList c d).map g).prod := by
@@ -358,7 +305,7 @@ theorem win_inf_win {a b c d : ℤ} (h : max b d < min a c + n) :
       have hdm : d ≤ m + n - 1 := by
         have := le_max_right b d
         omega
-      exact prod_pad (l := m) (a := c) (b := d) (r := m + n - 1) hmk (by omega)
+      exact BNPair.intList_prod_pad (l := m) (a := c) (b := d) (r := m + n - 1) hmk (by omega)
         hdm g
     have hprod : ((intList ((m - 1) + 1) ((m - 1) + n)).map F).prod =
         ((intList ((m - 1) + 1) ((m - 1) + n)).map G').prod := by
@@ -414,14 +361,14 @@ theorem le_normalizer_win {a b : ℤ} (hab : b - a ≤ n - 2) :
     T.U (a - 1) ≤ Subgroup.normalizer (win T.U a b : Set G) ∧
       T.U (b + 1) ≤ Subgroup.normalizer (win T.U a b : Set G) := by
   constructor
-  · refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun x hx => ?_
+  · refine le_normalizer_of_forall_map_conj_le fun x hx => ?_
     simp only [win, Subgroup.map_iSup]
     refine iSup₂_le fun k hk => ?_
     have hk' : a ≤ k ∧ k ≤ b := hk
     refine CFSG.LieType.Steinberg.map_conj_le_iff.2 fun y hy => ?_
     have hcomm : ⁅x, y⁆ ∈ win T.U a b := by
       have h := T.comm (a - 1) k (by omega) (by omega) x hx y hy
-      refine _root_.IsConcreteLE.le_iff.mp ?_ h
+      refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
       refine iSup₂_le fun t ht => ?_
       have ht' : a - 1 < t ∧ t < k := ht
       refine le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -429,9 +376,9 @@ theorem le_normalizer_win {a b : ℤ} (hab : b - a ≤ n - 2) :
       simp only [commutatorElement_def]
       group
     rw [hxy]
-    exact (win T.U a b).mul_mem hcomm (_root_.IsConcreteLE.le_iff.mp (le_iSup₂_of_le k ⟨hk'.1, hk'.2⟩
+    exact (win T.U a b).mul_mem hcomm (_root_.IsMemLE.le_iff_mem_imp_mem.mp (le_iSup₂_of_le k ⟨hk'.1, hk'.2⟩
       le_rfl) hy)
-  · refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun x hx => ?_
+  · refine le_normalizer_of_forall_map_conj_le fun x hx => ?_
     simp only [win, Subgroup.map_iSup]
     refine iSup₂_le fun k hk => ?_
     have hk' : a ≤ k ∧ k ≤ b := hk
@@ -441,7 +388,7 @@ theorem le_normalizer_win {a b : ℤ} (hab : b - a ≤ n - 2) :
       have hinv := (⨆ t ∈ Set.Ioo k (b + 1), T.U t).inv_mem h
       have e : ⁅x, y⁆ = ⁅y, x⁆⁻¹ := (commutatorElement_inv y x).symm
       rw [e]
-      refine _root_.IsConcreteLE.le_iff.mp ?_ hinv
+      refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ hinv
       refine iSup₂_le fun t ht => ?_
       have ht' : k < t ∧ t < b + 1 := ht
       refine le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl
@@ -449,7 +396,7 @@ theorem le_normalizer_win {a b : ℤ} (hab : b - a ≤ n - 2) :
       simp only [commutatorElement_def]
       group
     rw [hxy]
-    exact (win T.U a b).mul_mem hcomm (_root_.IsConcreteLE.le_iff.mp (le_iSup₂_of_le k ⟨hk'.1, hk'.2⟩
+    exact (win T.U a b).mul_mem hcomm (_root_.IsMemLE.le_iff_mem_imp_mem.mp (le_iSup₂_of_le k ⟨hk'.1, hk'.2⟩
       le_rfl) hy)
 
 theorem commutator_mem_win {j a b : ℤ} (hja : j < a) (hab : a ≤ b) (hb : b < j + n)
@@ -485,7 +432,7 @@ theorem commutator_mem_win {j a b : ℤ} (hja : j < a) (hab : a ≤ b) (hb : b <
     simpa [commutatorElement_def] using this
   have hxu : ⁅x, u⁆ ∈ M := by
     have h := T.comm j b (by omega) hb x hx u hu
-    refine _root_.IsConcreteLE.le_iff.mp ?_ h
+    refine _root_.IsMemLE.le_iff_mem_imp_mem.mp ?_ h
     refine iSup₂_le fun t ht => ?_
     have ht' : j < t ∧ t < b := ht
     refine le_iSup₂_of_le t ⟨by omega, by omega⟩ le_rfl

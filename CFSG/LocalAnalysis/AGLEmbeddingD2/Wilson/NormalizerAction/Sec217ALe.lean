@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217In
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3FrameExists
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.I417Gen
 import CFSG.RankThree.PartTwo.Sec13.Item13Res5ProofCenter
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -12,41 +15,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 
 open Subgroup CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec21 CFSG.Blueprint
-
-theorem isElemAbelian_mono {G : Type*} [Group G] {A B : Subgroup G}
-    (h : CFSG.Assembly.IsElemAbelian 3 B) (hAB : A ≤ B) : CFSG.Assembly.IsElemAbelian 3 A := by
-  rw [isElemAbelian_iff] at h ⊢
-  exact ⟨fun a ha b hb => h.1 a (hAB ha) b (hAB hb), fun a ha => h.2 a (hAB ha)⟩
-
-theorem isElemAbelian_zpowers {G : Type*} [Group G] {g : G} (h : g ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (zpowers g) := by
-  rw [isElemAbelian_iff]
-  refine ⟨?_, ?_⟩
-  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
-    exact (Commute.zpow_zpow_self g i j).eq
-  · rintro _ ⟨i, rfl⟩
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
-theorem isElemAbelian_card_eq_pow {G : Type*} [Group G] [Finite G] {E : Subgroup G}
-    (h : CFSG.Assembly.IsElemAbelian 3 E) : ∃ k : ℕ, Nat.card E = 3 ^ k := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp : IsPGroup 3 E := fun g => ⟨1, Subtype.ext (by simpa using (isElemAbelian_iff.1 h).2 g g.2)⟩
-  exact IsPGroup.iff_card.1 hp
-
-theorem mem_zpowers_of_pow_three {G : Type*} [Group G] {g x : G} (hg : g ^ 3 = 1)
-    (hx : x ∈ zpowers g) : x = 1 ∨ x = g ∨ x = g ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have hk : k = k % 3 + 3 * (k / 3) := by omega
-  have h3m : g ^ (3 * (k / 3)) = 1 := by rw [zpow_mul, zpow_ofNat, hg, one_zpow]
-  have hgk : g ^ k = g ^ (k % 3) := by
-    conv_lhs => rw [hk]
-    rw [zpow_add, h3m, mul_one]
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rw [hgk]
-  rcases hr with h | h | h <;> rw [h]
-  · left; simp
-  · right; left; simp
-  · right; right; simp
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer) in
 theorem inner_of_pow_three_generic {X : Type} [Group X] (hp : Group.IsPerfect X)
@@ -63,7 +31,7 @@ set_option linter.unusedSectionVars false
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer) in
 theorem not_three_dvd_outer_J3 : ¬ 3 ∣ Nat.card (Outer NativeSporadic.J3) := by
   have : Finite NativeSporadic.J3 := (CFSG.Sporadic.J3.fam_j3_simplicity).1
-  have : Finite (Outer NativeSporadic.J3) := Sec13.Res5Proof.finite_outer _
+  have : Finite (Outer NativeSporadic.J3) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer _
   exact Sec13.Res5Proof.not_three_dvd_of_card_le_two Sec4.card_outer_J3
 
 theorem inner_of_pow_three_J3 {X : Type} [Group X] (hp : Group.IsPerfect X)
@@ -106,9 +74,9 @@ theorem Cover217.false_of_big_kernel {A E U : Subgroup G} {c : G} {L : Subgroup 
   have hDy : ∀ d ∈ Dg, d * yG = yG * d := fun d hd => hDC d hd yG y.2
   have hay' : aG * yG = yG * aG := congrArg Subtype.val hay
   have hAe := h.isElemAbelian_A
-  have hDe : CFSG.Assembly.IsElemAbelian 3 Dg := isElemAbelian_mono hAe hDA
-  have hae : CFSG.Assembly.IsElemAbelian 3 (zpowers aG) := isElemAbelian_zpowers haG3
-  have hye : CFSG.Assembly.IsElemAbelian 3 (zpowers yG) := isElemAbelian_zpowers hyG3
+  have hDe : CFSG.Assembly.IsElemAbelian 3 Dg := Sec4.Ronan148C.isElemAbelian_three_of_le hAe hDA
+  have hae : CFSG.Assembly.IsElemAbelian 3 (zpowers aG) := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube haG3
+  have hye : CFSG.Assembly.IsElemAbelian 3 (zpowers yG) := Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hyG3
   have hcommz : ∀ {H : Subgroup G} {g : G}, H ≤ centralizer ({g} : Set G) →
       ∀ x ∈ H, ∀ b ∈ zpowers g, x * b = b * x := by
     intro H g hH x hx b hb
@@ -124,10 +92,10 @@ theorem Cover217.false_of_big_kernel {A E U : Subgroup G} {c : G} {L : Subgroup 
   set R₁ : Subgroup G := Dg ⊔ zpowers aG with hR₁
   set R₂ : Subgroup G := R₁ ⊔ zpowers yG with hR₂
   have hR₁e : CFSG.Assembly.IsElemAbelian 3 R₁ :=
-    isElemAbelian_sup_of_commute hDe hae (hcommz hDa_le)
+    HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hDe hae (hcommz hDa_le)
   have hR₁y : R₁ ≤ centralizer ({yG} : Set G) := sup_le hDy_le haz_y
   have hR₂e : CFSG.Assembly.IsElemAbelian 3 R₂ :=
-    isElemAbelian_sup_of_commute hR₁e hye (hcommz hR₁y)
+    HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hR₁e hye (hcommz hR₁y)
   have hcenter : ∀ z : ↥L, (z : G) ∈ Dg → z ∈ center ↥L := by
     intro z hz
     rw [Subgroup.mem_center_iff]
@@ -138,7 +106,7 @@ theorem Cover217.false_of_big_kernel {A E U : Subgroup G} {c : G} {L : Subgroup 
   have hdisj1 : Disjoint Dg (zpowers aG) := by
     rw [Subgroup.disjoint_def]
     intro x hxD hxa
-    rcases mem_zpowers_of_pow_three haG3 hxa with h1 | h1 | h1
+    rcases mem_zpowers_cube haG3 hxa with h1 | h1 | h1
     · exact h1
     · exfalso
       rw [h1] at hxD
@@ -158,7 +126,7 @@ theorem Cover217.false_of_big_kernel {A E U : Subgroup G} {c : G} {L : Subgroup 
     omega
   have hy_not_R₁ : yG ∉ R₁ := by
     intro hyR
-    obtain ⟨d, hd, b, hb, hdb⟩ := (mem_sup_of_commute (hcommz hDa_le)).1 hyR
+    obtain ⟨d, hd, b, hb, hdb⟩ := (GL83.CompFam.mem_sup_of_commute (hcommz hDa_le)).1 hyR
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     apply hyD
     have hdL : d ∈ L := by
@@ -170,11 +138,11 @@ theorem Cover217.false_of_big_kernel {A E U : Subgroup G} {c : G} {L : Subgroup 
       apply Subtype.ext
       simpa using hdb.symm
     rw [hy']
-    exact mul_mem (mem_sup_right hz) (mem_sup_left (zpow_mem_zpowers a i))
+    exact mul_mem (Subgroup.mem_sup_right hz) (Subgroup.mem_sup_left (zpow_mem_zpowers a i))
   have hdisj2 : Disjoint R₁ (zpowers yG) := by
     rw [Subgroup.disjoint_def]
     intro x hxR hxy
-    rcases mem_zpowers_of_pow_three hyG3 hxy with h1 | h1 | h1
+    rcases mem_zpowers_cube hyG3 hxy with h1 | h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hxR) hy_not_R₁
     · exfalso
@@ -216,7 +184,7 @@ theorem Cover217.false_of_big_kernel {A E U : Subgroup G} {c : G} {L : Subgroup 
     rw [zpowers_le]
     exact Subgroup.le_normalizer_map L.subtype (Subgroup.mem_map_of_mem L.subtype hyN)
   have hR₂N : R₂ ≤ normalizer (WG : Set G) := sup_le (sup_le hDN haN) hyN'
-  obtain ⟨k, hk⟩ := isElemAbelian_card_eq_pow hR₂e
+  obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hR₂e
   have hk4 : 4 ≤ k := by
     by_contra hk4
     have : 3 ^ k ≤ 3 ^ 3 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -305,13 +273,13 @@ theorem sec217ALe_of (h45 : Sec4.Item4_5) : Sec217ALe (G := G) := by
   set K : Subgroup ↥L := ρ.range.comap (MulAut.conj : ↥L →* MulAut ↥L) with hK
   have hmemK : ∀ k : ↥L, k ∈ K ↔ MulAut.conj k ∈ ρ.range := fun k => Iff.rfl
   have hZK : center ↥L ≤ K := fun z hz => by
-    rw [hmemK, CFSG.RankThree.PartTwo.Sec21.Item2113Res3Proof.conj_eq_one_iff_mem_center.mpr hz]
+    rw [hmemK, conj_eq_one_iff_mem_center.mpr hz]
     exact ρ.range.one_mem
   set κ : K →* MulAut ↥L := (MulAut.conj : ↥L →* MulAut ↥L).comp K.subtype with hκ
   have hκker : κ.ker = (center ↥L).subgroupOf K := by
     ext ⟨k, hk⟩
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    exact CFSG.RankThree.PartTwo.Sec21.Item2113Res3Proof.conj_eq_one_iff_mem_center (k := k)
+    exact conj_eq_one_iff_mem_center (x := k)
   have hκrange : κ.range = ρ.range := by
     ext σ
     constructor
@@ -341,12 +309,12 @@ theorem sec217ALe_of (h45 : Sec4.Item4_5) : Sec217ALe (G := G) := by
     rw [this, map_one]
   have hKcomm : ∀ x ∈ K, ∀ y ∈ K, x * y * x⁻¹ * y⁻¹ ∈ center ↥L := by
     intro x hx y hy
-    rw [← CFSG.RankThree.PartTwo.Sec21.Item2113Res3Proof.conj_eq_one_iff_mem_center, map_mul,
+    rw [← conj_eq_one_iff_mem_center, map_mul,
       map_mul, map_mul, map_inv, map_inv, hρcomm _ ((hmemK x).mp hx) _ ((hmemK y).mp hy),
       mul_inv_cancel_right, mul_inv_cancel]
   have hKcube : ∀ x ∈ K, x ^ 3 ∈ center ↥L := by
     intro x hx
-    rw [← CFSG.RankThree.PartTwo.Sec21.Item2113Res3Proof.conj_eq_one_iff_mem_center, map_pow]
+    rw [← conj_eq_one_iff_mem_center, map_pow]
     exact hρcube _ ((hmemK x).mp hx)
   have hAK : ∀ a ∈ A, ∃ k ∈ K, ∀ x : ↥L, (a : G) * x * (a : G)⁻¹ = k * x * (k : G)⁻¹ := by
     intro a ha
@@ -367,8 +335,8 @@ theorem sec217ALe_of (h45 : Sec4.Item4_5) : Sec217ALe (G := G) := by
     have h4 : (a : G) * p * (a : G)⁻¹ = p := by rw [h1, h3]; group
     calc (a : G) * p = (a * p * a⁻¹) * a := by group
       _ = p * a := by rw [h4]
-  have hP'e : CFSG.Assembly.IsElemAbelian 3 (K.map L.subtype) := isElemAbelian_map_hom _ hKea
-  have hsup := isElemAbelian_sup_of_commute hAe hP'e (by
+  have hP'e : CFSG.Assembly.IsElemAbelian 3 (K.map L.subtype) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hKea
+  have hsup := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hAe hP'e (by
     rintro a ha _ ⟨p, hp, rfl⟩
     exact hAcentral a ha p hp)
   have hKA : K.map L.subtype ≤ A := le_sup_right.trans (hmax _ hsup le_sup_left).le

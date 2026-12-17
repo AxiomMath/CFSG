@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.StandardType.GGL45TGCase1Core
 public import CFSG.LocalAnalysis.StandardType.GGL45TGSU
 public import CFSG.LocalAnalysis.StandardType.GGL45NtRecLin
 public import CFSG.LocalAnalysis.StandardType.GGL45NtRecUni
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -19,66 +24,15 @@ private noncomputable def c15StatedProjEquiv (d : ℕ) (K : Type) [Field K] :
     ((LinearCover.projectiveSpecialLinearEquivProjectiveSL d K).symm.trans
       (LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj d K))
 
-private theorem c15LieModel (d : ℕ) (K : Type) [Field K] [Finite K]
-    {f : ℕ} (hK : Nat.card K = 2 ^ f) (hadm : StatedLieAdmissible .PSL d 2 f) :
-    CFSG.Blueprint.LieModel (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) .PSL d 2 f :=
-  Or.inl ⟨by decide, ⟨hadm, K, inferInstance, inferInstance, hK, ⟨c15StatedProjEquiv d K⟩⟩⟩
-
-private theorem c15CardHopfMultiplierCongr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier X) =
-      Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier Y) :=
-  ((Nat.card_congr
-      (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess X).toEquiv).symm.trans
-    ((Nat.card_congr
-        (CFSG.LieType.Steinberg.CentralExt.griessHopfMultiplierCongr e).toEquiv).trans
-      (Nat.card_congr
-        (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess Y).toEquiv)))
-
-private theorem c15CenterEqBotOfMulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hz x]
-  rw [h, Subgroup.mem_bot] at hz'
-  exact e.injective (by rw [hz', map_one])
-
-private theorem c15CenterPrimeOfHopf {R L' : Type} [Group R] [Group L']
-    (hZR : Subgroup.center R = ⊥) {p : ℕ}
-    (hM : ¬ p ∣ Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier R))
-    (ψ : L' →* R) (hψ : Function.Surjective ψ)
-    (hker : ψ.ker ≤ Subgroup.center L') (hperf : commutator L' = ⊤) :
-    ¬ p ∣ Nat.card (Subgroup.center L') := by
-  have : Group.IsPerfect L' := ⟨hperf⟩
-  have hcen : Subgroup.center L' ≤ ψ.ker := by
-    intro z hz
-    have h1 : ψ z ∈ Subgroup.center R := by
-      rw [Subgroup.mem_center_iff]
-      intro r
-      obtain ⟨l, rfl⟩ := hψ r
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz l]
-    rw [hZR, Subgroup.mem_bot] at h1
-    exact h1
-  have heq : Subgroup.center L' = ψ.ker := le_antisymm hcen hker
-  have hsurj := CFSG.RankThree.PerfectCover.hopfMultiplierToKer_surjective ψ hψ hker
-  have hdvd : Nat.card ψ.ker ∣ Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier R) :=
-    ⟨Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplierToKer ψ hψ hker).ker,
-      CFSG.RankThree.PerfectCover.card_eq_card_mul_card_ker _ hsurj⟩
-  rw [heq]
-  exact fun hp => hM (hp.trans hdvd)
-
 theorem ggCenterPrime_three_two
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     GGCenterPrime p (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) := by
   have hZR : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) = ⊥ :=
-    c15CenterEqBotOfMulEquiv (TypeA.recipeEquiv 3 K)
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := K) (by norm_num))
+    center_bot_of_mulEquiv (TypeA.recipeEquiv 3 K)
+      (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := K) (by norm_num))
   have hLie3 : CFSG.Blueprint.LieModel (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) .PSL 3 2 1 :=
-    c15LieModel 3 K (by simpa using hK)
+    ggL45NtRecLinSmall_lieModel 3 K (by simpa using hK)
       ⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩
   have hLie2 : CFSG.Blueprint.LieModel (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) .PSL 2 7 1 :=
     CFSG.LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism _ hLie3
@@ -100,7 +54,7 @@ theorem ggCenterPrime_three_two
   have eR2 : LargeEvenProj (LargeEvenSLGroup (Fin 3) K) ≃*
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) K' :=
     eK'.trans (LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K').symm
-  have hcongr := c15CardHopfMultiplierCongr eR2
+  have hcongr := OddStandard.ONanRec.B2.card_hopfMultiplier_congr eR2
   have hcardH : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier
       (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K')) = 2 :=
     ((Nat.card_congr
@@ -114,12 +68,7 @@ theorem ggCenterPrime_three_two
     rw [hcardR] at hpdiv
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hpdiv)
   intro L' _ _ ψ hψ hker hperf
-  exact c15CenterPrimeOfHopf hZR hM ψ hψ hker hperf
-
-private theorem c15IsPEltCongr {p : ℕ} {G H : Type*} [Monoid G] [Monoid H] (e : G ≃* H) {u : G}
-    (h : GGL45IsPElt p u) : GGL45IsPElt p (e u) := by
-  obtain ⟨k, hk⟩ := h
-  exact ⟨k, by rw [← map_pow, hk, map_one]⟩
+  exact ggL45NtRecLinSmall_centerPrime_of_hopf hZR hM ψ hψ hker hperf
 
 private theorem c15InnerOfIsPElt {n : ℕ} {K : Type} [Field K] [Finite K] {p : ℕ} (hn : 3 ≤ n)
     (hpg : Nat.Coprime p (Nat.gcd n (Nat.card K - 1)))
@@ -131,12 +80,12 @@ private theorem c15InnerOfIsPElt {n : ℕ} {K : Type} [Field K] [Finite K] {p : 
   have h1 : conjAut n K (g ^ p ^ k) = 1 := by rw [map_pow, hk]
   obtain ⟨c, hc⟩ := CFSG.RankThree.PartOne.KCLinComm.conjAut_eq_one_iff hn (g ^ p ^ k) |>.mp h1
   have hdet : (Matrix.GeneralLinearGroup.det g) ^ (p ^ k) = c ^ n := by
-    rw [← map_pow, ← hc, CFSG.RankThree.PartOne.KCLinPlane.det_scalar_gl_units]
-  obtain ⟨u, hu⟩ := CFSG.RankThree.PartOne.KCLinPlane.exists_pow_eq_of_pow_eq
+    rw [← map_pow, ← hc, ggK1Al_det_scalar_units]
+  obtain ⟨u, hu⟩ := exists_pow_eq_of_pow_eq
     (m := Nat.card K - 1) (fun x : Kˣ => by rw [← Nat.card_units]; exact pow_card_eq_one') hcop hdet
   have hdet' : Matrix.GeneralLinearGroup.det
       (GeneralLinearGroup.scalar (Fin n) u⁻¹ * g) = 1 := by
-    rw [map_mul, CFSG.RankThree.PartOne.KCLinPlane.det_scalar_gl_units, ← hu, inv_pow,
+    rw [map_mul, ggK1Al_det_scalar_units, ← hu, inv_pow,
       inv_mul_cancel]
   have hrange : GeneralLinearGroup.scalar (Fin n) u⁻¹ * g ∈
       (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin n) K →* GL (Fin n) K).range := by
@@ -175,21 +124,6 @@ private theorem c15CenterCoprimePsl {d p : ℕ} {K : Type} [Field K] [Finite K] 
   have h1 := orderOf_dvd_of_pow_eq_one hzq
   rw [hz] at h1
   exact hp.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hpq h1)
-
-private theorem c15CenterPrimeOfCenterCoprime {p : ℕ} {R : Type} [Group R]
-    (h : GGCenterCoprime p R) (hZ : Subgroup.center R = ⊥) : GGCenterPrime p R := by
-  intro L' _ _ ψ hψ hker hperf hdvd
-  have hZle : Subgroup.center L' ≤ ψ.ker := by
-    intro z hz
-    rw [MonoidHom.mem_ker]
-    have hzc : ψ z ∈ Subgroup.center R := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      obtain ⟨l, rfl⟩ := hψ g
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz l]
-    rw [hZ, Subgroup.mem_bot] at hzc
-    exact hzc
-  exact h L' ψ hψ hker hperf (hdvd.trans (Subgroup.card_dvd_of_le hZle))
 
 private theorem c15CoprimeCardSubOne {n p : ℕ} {K : Type} [Finite K] (hK : Nat.card K = 2 ^ n)
     (hp : p.Prime) (hpq : ¬ (p : ℤ) ∣ 2 ^ n - 1) : Nat.Coprime p (Nat.card K - 1) := by
@@ -235,9 +169,9 @@ theorem ggL45NtRec_linear_case1
     rcases hgen with ⟨rfl, rfl⟩ | h5 | ⟨rfl, hn3⟩
     · exact ggCenterPrime_three_two (by rw [hK, pow_one]) hp hp2
     · exact ggCenterPrime_of_mulEquiv (TypeA.recipeEquiv d K)
-        (c15CenterPrimeOfCenterCoprime (c15CenterCoprimePsl hp hcop
+        (ggL45NtRecLin_centerPrime_of_centerCoprime (c15CenterCoprimePsl hp hcop
           (TypeA.slHasSections_of_five_le h5))
-          (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := d) (k := K) hd))
+          (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := d) (K := K) hd))
     · have hle : 2 ^ 3 ≤ Nat.card K := by
         rw [hK]; exact Nat.pow_le_pow_right (by norm_num) hn3
       have hsec : TypeA.SLHasSections 3 K := by
@@ -246,8 +180,8 @@ theorem ggL45NtRec_linear_case1
         · rintro ⟨-, hc⟩; rw [hc] at hle; norm_num at hle
         · rintro ⟨h, -⟩; norm_num at h
       exact ggCenterPrime_of_mulEquiv (TypeA.recipeEquiv 3 K)
-        (c15CenterPrimeOfCenterCoprime (c15CenterCoprimePsl hp hcop hsec)
-          (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := K)
+        (ggL45NtRecLin_centerPrime_of_centerCoprime (c15CenterCoprimePsl hp hcop hsec)
+          (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := K)
             (by norm_num)))
   intro _ _
   refine ⟨?_, ?_, hcen⟩
@@ -259,29 +193,15 @@ theorem ggL45NtRec_linear_case1
       exact show u ∈ (RecipeFieldLinear.recI d K : Set _) from
         (RecipeFieldLinear.coe_recI (d := d) (K := K)).symm ▸ hu
     have hinner := c15InnerOfIsPElt hd hcopg hlin
-      (c15IsPEltCongr (MulAut.congr (TypeA.recipeEquiv d K)) hup)
+      (ggL45NtRecLin_isPElt_congr (MulAut.congr (TypeA.recipeEquiv d K)) hup)
     obtain ⟨r', hr'⟩ := hinner
     refine ⟨(TypeA.recipeEquiv d K).symm r', (MulAut.congr (TypeA.recipeEquiv d K)).injective ?_⟩
-    rw [mulAut_congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     exact hr'.symm
 
 section Unitary
 
 variable {n d : ℕ} {K : Type} [Field K]
-
-private theorem c15BarMap (h : UnitaryFieldData 2 n K) (M : Matrix (Fin d) (Fin d) K) :
-    M.map (· ^ 2 ^ n) = M.map h.bar := by
-  ext i j
-  rw [Matrix.map_apply, Matrix.map_apply, UnitaryFieldData.bar_apply]
-
-private theorem c15SuSubsetGu (h : UnitaryFieldData 2 n K) :
-    (LargeEvenSUGroup (Fin d) K (2 ^ n) : Set (GL (Fin d) K)) ⊆
-      LargeEvenGUSet (Fin d) K (2 ^ n) := by
-  intro A hA
-  obtain ⟨h1, -⟩ := (SU.mem_su_iff h).mp hA
-  refine ⟨1, one_ne_zero, one_pow _, ?_⟩
-  rw [one_smul, c15BarMap h]
-  exact h1
 
 private theorem c15PowQAddOneMem [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n)
     (hN : LargeEvenGUSet (Fin d) K (2 ^ n) ⊆
@@ -296,7 +216,7 @@ private theorem c15PowQAddOneMem [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (hn 
   have hAmem : A ∈ LargeEvenGUSet (Fin d) K (2 ^ n) := ⟨μ, hμ0, hμq, hAμ⟩
   have hAμσ : ((A : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ * (A : Matrix (Fin d) (Fin d) K) =
       μ • 1 := by
-    rw [← c15BarMap h]
+    rw [← TableBUD.map_pow_eq_map_bar h]
     exact hAμ
   set x : Kˣ := Matrix.GeneralLinearGroup.det A with hx
   have hxval : (x : K) = (A : Matrix (Fin d) (Fin d) K).det :=
@@ -353,7 +273,7 @@ private theorem c15PowQAddOneMem [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (hn 
     exact mul_right_cancel₀ hμ0 h2
   have hBuniσ :
       ((B : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ * (B : Matrix (Fin d) (Fin d) K) = 1 := by
-    rw [hcoeb, TableB.transpose_map_smul, Matrix.map_pow, Matrix.transpose_pow, Matrix.smul_mul,
+    rw [hcoeb, adj_smul, Matrix.map_pow, Matrix.transpose_pow, Matrix.smul_mul,
       Matrix.mul_smul, smul_smul]
     have hpow : (((A : Matrix (Fin d) (Fin d) K).map h.bar)ᵀ) ^ (2 ^ n + 1) *
         (A : Matrix (Fin d) (Fin d) K) ^ (2 ^ n + 1) = μ ^ (2 ^ n + 1) • 1 := by
@@ -486,7 +406,7 @@ theorem ggL45NtRec_unitary_case1
   set H := LargeEvenSUGroup (Fin d) K (2 ^ n) with hH
   have hN : LargeEvenGUSet (Fin d) K (2 ^ n) ⊆ Subgroup.normalizer (H : Set (GL (Fin d) K)) :=
     TableBUE.gu_subset_normalizer h
-  have hSUgu : (H : Set (GL (Fin d) K)) ⊆ LargeEvenGUSet (Fin d) K (2 ^ n) := c15SuSubsetGu h
+  have hSUgu : (H : Set (GL (Fin d) K)) ⊆ LargeEvenGUSet (Fin d) K (2 ^ n) := ggL45NtRecUni_su_subset_gu h
   refine ⟨?_, ?_, c15CenterPrimeUnitary hK hn hd hdq hp hp2 hcop⟩
   · intro r
     obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective ((LargeEvenScalars (Fin d) K).subgroupOf H) r

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84C6Inv
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84C6Ord
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84C6Cen
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,19 +17,6 @@ open Subgroup
 
 variable {G : Type} [Group G] {E B : Subgroup G} {u : MulAut ↥E}
   {A H P : Subgroup (MulAut ↥E)}
-
-private lemma pow_apply_of_fixed {X : Type*} [Group X] {g : MulAut X} {y : X}
-    (h : g y = y) : ∀ n : ℕ, (g ^ n) y = y := by
-  intro n
-  induction n with
-  | zero => rw [pow_zero, MulAut.one_apply]
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, h, ih]
-
-private lemma pow_eq_self_of_sq_eq_one {X : Type*} [Group X] {a : X} (h2 : a * a = 1)
-    {n : ℕ} (hn : Odd n) : a ^ n = a := by
-  obtain ⟨k, rfl⟩ := hn
-  have ha2 : a ^ 2 = 1 := by rw [pow_two]; exact h2
-  rw [pow_succ, pow_mul, ha2, one_pow, one_mul]
 
 theorem HCtx.comm_A_P (hA5 : Sec8T84FactA5) (S : HCtx E B u A H) (O : OddNormal H P) :
     ∀ a ∈ A, ∀ p ∈ P, a * p = p * a := by
@@ -75,13 +65,13 @@ theorem HCtx.exists_fix_not_mem (hA5 : Sec8T84FactA5) (hInv : Sec8T84FactInv)
     have hqn : q ^ Nat.card ↥P = 1 :=
       orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard P hqP)
     have hqinv : (q⁻¹) ^ Nat.card ↥P = 1 := by rw [inv_pow, hqn, inv_one]
-    have hpow_a : a₀ ^ Nat.card ↥P = a₀ := pow_eq_self_of_sq_eq_one h2 O.odd
+    have hpow_a : a₀ ^ Nat.card ↥P = a₀ := pow_odd_of_mul_self_eq_one h2 O.odd
     have hcomm_aq' : Commute a₀ q := (commute_iff_eq a₀ q).mpr hcomm_aq
     have hqi_comm : Commute q⁻¹ a₀ := hcomm_aq'.symm.inv_left
     have hpow_eq : (q⁻¹ * a₀) ^ Nat.card ↥P = a₀ := by
       rw [hqi_comm.mul_pow (Nat.card ↥P), hqinv, hpow_a, one_mul]
     have ha0fix : a₀ y = y := by
-      have h := pow_apply_of_fixed hqia_y (Nat.card ↥P)
+      have h := Quasithin.F112Crit.autPow_apply_eq hqia_y (Nat.card ↥P)
       rwa [hpow_eq] at h
     have hualpha : u (a₀ y) = y := by
       have h := hy

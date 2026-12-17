@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75P.IdentGen
 public import CFSG.CGT.T75P.Clos1
 public import CFSG.CGT.T75P.NatTrans
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 

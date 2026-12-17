@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.Sp62Over
 public import CFSG.Quasithin.H13.GoldschmidtI51Trans
 public import CFSG.Quasithin.H13.U3L14B56
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -215,36 +217,11 @@ end SL3Aut
 
 variable {G : Type} [Group G]
 
-theorem map_eq_one_iff_of_ker {K : Subgroup G} {Q : Type*} [Group Q] {φ : ↥K →* Q}
-    (hker : φ.ker = CFSG.Open.pCore 2 ↥K) (k : ↥K) : φ k = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
-  rw [← MonoidHom.mem_ker, hker, ← coe_mem_pCoreOf_iff]
-
 theorem map_eq_map_iff_of_ker {K : Subgroup G} {Q : Type*} [Group Q] {φ : ↥K →* Q}
     (hker : φ.ker = CFSG.Open.pCore 2 ↥K) (a b : ↥K) :
     φ a = φ b ↔ (a : G)⁻¹ * b ∈ pCoreOf 2 K := by
-  rw [← inv_mul_eq_one, ← map_inv, ← map_mul, map_eq_one_iff_of_ker hker]
+  rw [← inv_mul_eq_one, ← map_inv, ← map_mul, SBc17.map_eq_one_iff_mem_pCoreOf hker]
   rfl
-
-theorem conj_mem_pCoreOf {K : Subgroup G} {t : G} (ht : t ∈ normalizer (K : Set G)) {x : G}
-    (hx : x ∈ pCoreOf 2 K) : t * x * t⁻¹ ∈ pCoreOf 2 K :=
-  (mem_normalizer_iff.mp (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K ht) x).mp hx
-
-theorem inf_pCoreOf_le_pCoreOf_of_le [Finite G] {K X : Subgroup G} (hKX : K ≤ X) :
-    K ⊓ pCoreOf 2 X ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ inf_le_left
-    ?_ ((LieType.BorelTits.pCoreOf_isPGroup 2 X).to_le inf_le_right)
-  refine (normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun k hk => ?_
-  exact mem_normalizer_inf (le_normalizer hk)
-    (LieType.BorelTits.le_normalizer_pCoreOf 2 X (hKX hk))
-
-theorem pCoreOf_le_pCoreOf [Finite G] {K X : Subgroup G} (hKX : K ≤ X)
-    (hXN : X ≤ normalizer (K : Set G)) : pCoreOf 2 K ≤ pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
-    ((LieType.BorelTits.pCoreOf_le 2 K).trans hKX) ?_ (LieType.BorelTits.pCoreOf_isPGroup 2 K)
-  exact (normal_subgroupOf_iff_le_normalizer ((LieType.BorelTits.pCoreOf_le 2 K).trans hKX)).2
-    (hXN.trans (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
 
 theorem quasithinO2QuotientIso_of_sup [Finite G] {X K : Subgroup G} {Q : Type*} [Group Q]
     (hKX : K ≤ X) (hXN : X ≤ normalizer (K : Set G)) (hX : X = K ⊔ pCoreOf 2 X)
@@ -286,15 +263,15 @@ theorem quasithinO2QuotientIso_of_sup [Finite G] {X K : Subgroup G} {Q : Type*} 
     exact ⟨⟨k, hKX k.2⟩, hwd _ k 1 (one_mem _) (by simp)⟩
   · ext x
     rw [MonoidHom.mem_ker, MonoidHom.mk'_apply, ← coe_mem_pCoreOf_iff,
-      map_eq_one_iff_of_ker hker]
+      SBc17.map_eq_one_iff_mem_pCoreOf hker]
     constructor
     · intro h
       rw [hkn x]
-      exact mul_mem (pCoreOf_le_pCoreOf hKX hXN h) (hn x)
+      exact mul_mem (S1549D.pCoreOf_le_pCoreOf_of_normalizes hKX hXN h) (hn x)
     · intro h
       have := hwd x 1 x h (by simp)
       rw [map_one] at this
-      rw [← map_eq_one_iff_of_ker hker, this]
+      rw [← SBc17.map_eq_one_iff_mem_pCoreOf hker, this]
 
 theorem quot_SL3_of_sup [Finite G] {H₀ K₀ T Y : Subgroup G} (hTsyl : IsSylowTwoOf T H₀)
     (hHN : H₀ ≤ normalizer (K₀ : Set G)) (hH : H₀ = K₀ ⊔ T)
@@ -345,9 +322,9 @@ theorem quot_SL3_of_sup [Finite G] {H₀ K₀ T Y : Subgroup G} (hTsyl : IsSylow
       rw [h, comap_top] at hcomap
       exact hKY fun k hk => (mem_inf.1 ((subgroupOf_eq_top.1 hcomap) hk)).1
   have hTPn : T ≤ normalizer (P : Set G) := fun t ht =>
-    mem_normalizer_inf (le_normalizer (hTY ht)) (hTN ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hTY ht)) (hTN ht)
   have hTKT : T ≤ normalizer ((K₀ ⊓ T : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_inf (hTN ht) (le_normalizer ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTN ht) (le_normalizer ht)
   have hCmul : ∀ a b, a ∈ H₀ → b ∈ H₀ → (∀ k ∈ K₀, a * k * a⁻¹ * k⁻¹ ∈ pCoreOf 2 K₀) →
       (∀ k ∈ K₀, b * k * b⁻¹ * k⁻¹ ∈ pCoreOf 2 K₀) →
       ∀ k ∈ K₀, a * b * k * (a * b)⁻¹ * k⁻¹ ∈ pCoreOf 2 K₀ := by
@@ -355,7 +332,7 @@ theorem quot_SL3_of_sup [Finite G] {H₀ K₀ T Y : Subgroup G} (hTsyl : IsSylow
     have e : a * b * k * (a * b)⁻¹ * k⁻¹ =
         a * (b * k * b⁻¹ * k⁻¹) * a⁻¹ * (a * k * a⁻¹ * k⁻¹) := by group
     rw [e]
-    exact mul_mem (conj_mem_pCoreOf (hHN ha) (hbc k hk)) (hac k hk)
+    exact mul_mem (LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (hHN ha) (hbc k hk)) (hac k hk)
   have hCinv : ∀ a, a ∈ H₀ → (∀ k ∈ K₀, a * k * a⁻¹ * k⁻¹ ∈ pCoreOf 2 K₀) →
       ∀ k ∈ K₀, a⁻¹ * k * a⁻¹⁻¹ * k⁻¹ ∈ pCoreOf 2 K₀ := by
     intro a ha hac k hk
@@ -388,9 +365,9 @@ theorem quot_SL3_of_sup [Finite G] {H₀ K₀ T Y : Subgroup G} (hTsyl : IsSylow
       rw [e]
       constructor
       · intro h
-        have := conj_mem_pCoreOf (inv_mem htN) h
+        have := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (inv_mem htN) h
         simpa [mul_assoc] using this
-      · exact conj_mem_pCoreOf htN
+      · exact LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf htN
     set βf : SL3.S → SL3.S := fun x => φ (ct (Function.surjInv hφ x)) with hβf
     have hβ : ∀ k, βf (φ k) = φ (ct k) := fun k =>
       (hct_eq _ _).2 (Function.surjInv_eq hφ (φ k))
@@ -435,7 +412,7 @@ theorem quot_SL3_of_sup [Finite G] {H₀ K₀ T Y : Subgroup G} (hTsyl : IsSylow
         (k * (k₁ : G)⁻¹) * ((t * k * t⁻¹)⁻¹ * ((k₁ : G) * k * (k₁ : G)⁻¹))⁻¹ *
           (k * (k₁ : G)⁻¹)⁻¹ := by group
     rw [e]
-    exact conj_mem_pCoreOf (le_normalizer (mul_mem hk (inv_mem k₁.2))) (inv_mem h1)
+    exact LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (le_normalizer (mul_mem hk (inv_mem k₁.2))) (inv_mem h1)
   have hCH : C ≤ H₀ := fun h hh => hh.1
   have hCconj : ∀ g ∈ H₀, ∀ h ∈ C, g * h * g⁻¹ ∈ C := by
     intro g hg h hh
@@ -443,7 +420,7 @@ theorem quot_SL3_of_sup [Finite G] {H₀ K₀ T Y : Subgroup G} (hTsyl : IsSylow
     have hk' : g⁻¹ * k * g ∈ K₀ := by
       have := hconjK g⁻¹ (inv_mem (hHN hg)) k hk
       simpa using this
-    have := conj_mem_pCoreOf (hHN hg) (((hmemC h).1 hh).2 _ hk')
+    have := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (hHN hg) (((hmemC h).1 hh).2 _ hk')
     have e : g * h * g⁻¹ * k * (g * h * g⁻¹)⁻¹ * k⁻¹ =
         g * (h * (g⁻¹ * k * g) * h⁻¹ * (g⁻¹ * k * g)⁻¹) * g⁻¹ := by group
     rw [e]
@@ -470,23 +447,23 @@ theorem quot_SL3_of_sup [Finite G] {H₀ K₀ T Y : Subgroup G} (hTsyl : IsSylow
           (((k : G)⁻¹ * h'⁻¹) * (h' * k * h'⁻¹ * (k : G)⁻¹) * ((k : G)⁻¹ * h'⁻¹)⁻¹)⁻¹ := by
         group
       rw [e]
-      exact inv_mem (conj_mem_pCoreOf (le_normalizer (mul_mem (inv_mem k.2) (inv_mem ha))) hw)
+      exact inv_mem (LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (le_normalizer (mul_mem (inv_mem k.2) (inv_mem ha))) hw)
     have h1 := SL3Aut.eq_one_of_commute _ (hcent _) (hcent _) (hcent _) (hcent _)
     obtain ⟨b, hb⟩ := (LieType.BorelTits.pCoreOf_isPGroup 2 K₀)
-      ⟨_, (map_eq_one_iff_of_ker hker _).1 h1⟩
+      ⟨_, (SBc17.map_eq_one_iff_mem_pCoreOf hker _).1 h1⟩
     refine ⟨a + b, Subtype.ext ?_⟩
     have hb' : (h ^ 2 ^ a) ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val hb
     simp only [SubmonoidClass.coe_pow, OneMemClass.coe_one]
     rw [pow_add, pow_mul, hb']
   have hCO : C ≤ pCoreOf 2 H₀ :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hCH
+    RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hCH
       ((normal_subgroupOf_iff_le_normalizer hCH).2 hCnorm) hC2
   have hTle : T ≤ K₀ ⊔ pCoreOf 2 H₀ := by
     intro t ht
     obtain ⟨k₁, hk₁, hc⟩ := hstep t ht
     have : t = k₁ * (k₁⁻¹ * t) := by group
     rw [this]
-    exact mul_mem (mem_sup_left hk₁) (mem_sup_right (hCO hc))
+    exact mul_mem (Subgroup.mem_sup_left hk₁) (Subgroup.mem_sup_right (hCO hc))
   have hH₀ : H₀ = K₀ ⊔ pCoreOf 2 H₀ :=
     le_antisymm (hH.le.trans (sup_le le_sup_left hTle))
       (sup_le hKH (LieType.BorelTits.pCoreOf_le 2 H₀))

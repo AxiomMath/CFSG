@@ -11,15 +11,17 @@ open CFSG.Open CFSG.Quasithin
 @[expose] def omegaE : (Fin 2 → ZMod 2) ≃ₗ[ZMod 2] (Fin 2 → ZMod 2) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' !![0, 1; 1, 1]) (Matrix.toLin' !![1, 1; 1, 0])
     (by
-      rw [← Matrix.toLin'_mul, show (!![0, 1; 1, 1] * !![1, 1; 1, 0] : Matrix (Fin 2) (Fin 2) (ZMod 2))
-        = 1 by decide, Matrix.toLin'_one])
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+        show (!![0, 1; 1, 1] * !![1, 1; 1, 0] : Matrix (Fin 2) (Fin 2) (ZMod 2)) = 1 by decide,
+        Matrix.mulVecLin_one])
     (by
-      rw [← Matrix.toLin'_mul, show (!![1, 1; 1, 0] * !![0, 1; 1, 1] : Matrix (Fin 2) (Fin 2) (ZMod 2))
-        = 1 by decide, Matrix.toLin'_one])
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+        show (!![1, 1; 1, 0] * !![0, 1; 1, 1] : Matrix (Fin 2) (Fin 2) (ZMod 2)) = 1 by decide,
+        Matrix.mulVecLin_one])
 
 theorem omegaE_apply (x : Fin 2 → ZMod 2) : omegaE x = ![x 1, x 0 + x 1] := by
   funext i
-  fin_cases i <;> simp [omegaE, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  fin_cases i <;> simp [omegaE, Matrix.toLin'_apply', Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem omegaE_cube (x : Fin 2 → ZMod 2) : omegaE (omegaE (omegaE x)) = x := by
   have hx : x = ![x 0, x 1] := by

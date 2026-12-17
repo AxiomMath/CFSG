@@ -29,18 +29,6 @@ theorem s16h_e3_l3_bb2bababba_fix_rank_section_le_six [Finite W]
 
 variable {W : Type} [CommGroup W]
 
-theorem s16h_e3_l3_bb2bababba_fix_rank_section_ne_bot [Finite W]
-    (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)}
-    (hL3 : s16h_H5L3Sum L (commSub (⊤ : Subgroup W) L)
-      (commSub (⊤ : Subgroup W) L ⊓ fixV L) 3)
-    (hZ : commSub (⊤ : Subgroup W) L ⊓ fixV L ≠ ⊥)
-    {τ : MulAut W} (hτ2 : τ ^ 2 = 1) (hτ1 : τ ≠ 1)
-    (hτN : τ ∈ Subgroup.normalizer (L : Set (MulAut W)))
-    (hτC : τ ∉ centSub (commSub (⊤ : Subgroup W) L)) :
-    rk (fixV (autSec (Subgroup.zpowers τ) (commSub (⊤ : Subgroup W) L)
-      (commSub (⊤ : Subgroup W) L ⊓ fixV L))) ≤ 6 :=
-  s16h_e3_l3_bb2bababba_fix_rank_section_le_six hW hL3 hZ hτ2 hτ1 hτN hτC
-
 variable {W : Type} [CommGroup W]
 
 theorem s16h_e3_l3_bb2bababba_fix_rank_section [Finite W]
@@ -57,7 +45,7 @@ theorem s16h_e3_l3_bb2bababba_fix_rank_section [Finite W]
     obtain ⟨hSLn, hsum⟩ := hL3
     rw [hZ] at hsum
     have hPSL : IsPSL 3 2 1 ↥L :=
-      s16c167_isPSL_of_isL3 (s16k_isLn_of_isSLn (n := 3) (by norm_num) hSLn)
+      s16n9b_isPSL_of_isL3 (s16k_isLn_of_isSLn (n := 3) (by norm_num) hSLn)
     have hNat : NatSum3 L (commSub (⊤ : Subgroup W) L) := s16c167_natSum3_of_sumOfNat hsum
     have ht : τ * τ = 1 := by simpa [pow_two] using hτ2
     have hn : L.map (MulAut.conj τ).toMonoidHom = L :=
@@ -106,7 +94,7 @@ theorem s16h_e3_l3_bb2bababba_fix_rank_section [Finite W]
       have hrkW : rk ↥(commSub (⊤ : Subgroup W) L) = 9 := s16c167_rk_natSum3 hNat
       rw [hrkfix]
       omega
-  · exact s16h_e3_l3_bb2bababba_fix_rank_section_ne_bot hW hL3 hZ hτ2 hτ1 hτN hτC
+  · exact s16h_e3_l3_bb2bababba_fix_rank_section_le_six hW hL3 hZ hτ2 hτ1 hτN hτC
 
 variable {W : Type} [CommGroup W]
 

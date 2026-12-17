@@ -12,9 +12,6 @@ open CFSG.KC.J4Q CFSG.KC.Loop CFSG.Sporadic.J4Schreier
 @[expose] def PairOK (P : Pair) (a b : Nat) : Prop :=
   (WfN P.1 ∧ encN P.1 = a) ∧ (WfN P.2 ∧ encN P.2 = b)
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
 variable (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6)
 include hK
@@ -56,9 +53,9 @@ theorem wordP_ok {X Y : Pair} {x1 x2 y1 y2 : Nat} (hX : PairOK X x1 x2)
     have ih := wordP_ok hX hY hs w fun l' hl' => hw l' (List.mem_cons_of_mem _ hl')
     have e : wordP X Y ((l :: w) ++ s) = mulP (letterP X Y l) (wordP X Y (w ++ s)) := rfl
     have e1 : wFK c rm one x1 x2 y1 y2 (l :: w) a =
-        mulJ c rm (letA one x1 x2 y1 y2 l) (wFK c rm one x1 x2 y1 y2 w a) := strictN_eq' _ _
+        mulJ c rm (letA one x1 x2 y1 y2 l) (wFK c rm one x1 x2 y1 y2 w a) := Ord.strictN_eqO _ _
     have e2 : wSK c rm one x1 x2 y1 y2 (l :: w) b =
-        mulJ c rm (wSK c rm one x1 x2 y1 y2 w b) (letB one x1 x2 y1 y2 l) := strictN_eq' _ _
+        mulJ c rm (wSK c rm one x1 x2 y1 y2 w b) (letB one x1 x2 y1 y2 l) := Ord.strictN_eqO _ _
     rw [e, e1, e2]
     exact mulP_ok hK (letterP_ok hX hY (hw l List.mem_cons_self)) ih
 
@@ -76,8 +73,8 @@ theorem prodP_ok : ∀ (L : List Pair) (fs ss : List Nat), L.length = fs.length 
     have ih := prodP_ok L fs ss (by simpa using h1) (by simpa using h2) fun i hi => by
       simpa using h (i + 1) (by simpa using hi)
     have hP : PairOK P a b := by simpa using h 0 (by simp)
-    have e1 : prodFK c rm one (a :: fs) = mulJ c rm a (prodFK c rm one fs) := strictN_eq' _ _
-    have e2 : prodSK c rm one (b :: ss) = mulJ c rm (prodSK c rm one ss) b := strictN_eq' _ _
+    have e1 : prodFK c rm one (a :: fs) = mulJ c rm a (prodFK c rm one fs) := Ord.strictN_eqO _ _
+    have e2 : prodSK c rm one (b :: ss) = mulJ c rm (prodSK c rm one ss) b := Ord.strictN_eqO _ _
     have e : prodP (P :: L) = mulP P (prodP L) := rfl
     rw [e1, e2, e]
     exact mulP_ok hK hP ih

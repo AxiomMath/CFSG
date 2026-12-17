@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.LocalComponent.Layer
 public import CFSG.ClassicalInvolution.SmallCases.SingleComponent
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -15,10 +17,6 @@ section Transport
 
 variable {X : Type*} [Group X]
 
-theorem subgroupOf_map_subtype_self (W : Subgroup X) (M : Subgroup ↥W) :
-    (M.map W.subtype).subgroupOf W = M :=
-  Subgroup.comap_map_eq_self_of_injective W.subtype_injective M
-
 theorem isTwoComponent_data_map [Finite X] {W : Subgroup X} {M : Subgroup ↥W}
     (hM : TwoComponents.IsTwoComponent M) :
     IsSubnormal (M.map W.subtype) W ∧ commutator ↥(M.map W.subtype) = ⊤ ∧
@@ -28,13 +26,13 @@ theorem isTwoComponent_data_map [Finite X] {W : Subgroup X} {M : Subgroup ↥W}
   refine ⟨?_, ?_, ?_⟩
   · refine (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff
       (Subgroup.map_subtype_le M)).mp ?_
-    rw [subgroupOf_map_subtype_self]
+    rw [subgroupOf_subtype_map]
     exact hM.1
   · have hperf : Group.IsPerfect ↥M := ⟨TwoComponents.perfect hM⟩
     have : Group.IsPerfect ↥(M.map W.subtype) :=
       Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
     exact Group.IsPerfect.commutator_eq_top
-  · exact Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore ↥(M.map W.subtype))
         (componentClassificationOddCore ↥M) e.symm (OddCore.equiv_invariant e.symm))
       (TwoComponents.quasisimple_quotient hM)
@@ -57,11 +55,11 @@ theorem isQuasisimple_of_map_le_component {Q : Subgroup X} {t : X}
       have hxW : x ∈ W := Subgroup.map_subtype_le M hx
       rwa [hW] at hxW⟩
   have hsubC : IsSubnormal (M.map W.subtype) (Q ⊓ Subgroup.centralizer ({t} : Set X)) := by
-    have h := isSubnormal_inf hsub (Q ⊓ Subgroup.centralizer ({t} : Set X))
+    have h := IsSubnormal.inf hsub (Q ⊓ Subgroup.centralizer ({t} : Set X))
     rwa [inf_eq_left.mpr hMC, inf_eq_right.mpr (inf_le_right.trans hW.ge)] at h
   have h2 := hQB _ (isTwoComponent_subgroupOf_of_perfect_of_le hMC hsubC hperf hq)
   let e : M ≃* ↥(M.map W.subtype) := M.equivMapOfInjective W.subtype W.subtype_injective
-  exact Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (e.trans (Subgroup.subgroupOfEquivOfLe hMC).symm) h2
 
 end Level

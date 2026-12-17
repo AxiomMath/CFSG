@@ -9,7 +9,6 @@ import Certificates.Kernel.Sporadic.Fi24Orb.Small
 import all CFSG.Sporadic.Bridge.Common
 import Mathlib.Tactic.Group
 public import Certificates.Kernel.Fi23M.Psi
-public import CFSG.Sporadic.Fi24.CertificateBase
 
 public section
 
@@ -51,7 +50,7 @@ theorem σE_iso (u : fi24PrimePresentation.Group) : σE (fi24PrimeGroupMulEquivC
   simp [σE]
 
 theorem σ_gen {k : ℕ} (hk : k < 11) : σ (presGen fi24PrimePresentation k) = xs k :=
-  presHom_presGen _ _ _ (by rw [gcount]; exact hk)
+  presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]; exact hk)
 
 noncomputable abbrev Γ : Subgroup (GL (Fin 781) (ZMod 3)) := σ.range
 
@@ -74,7 +73,7 @@ theorem Γ_le' : Γ ≤ Subgroup.closure (xs '' Set.Iio 11) := by
     (PresentedGroup.closure_range_of _).symm
   rw [htop, MonoidHom.map_closure, Subgroup.closure_le]
   rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
-  have hi : i.val < 11 := lt_of_lt_of_eq i.isLt gcount
+  have hi : i.val < 11 := lt_of_lt_of_eq i.isLt TauCeti.Sporadic.fi24PrimePresentation_generatorCount
   have e : σ (PresentedGroup.of i) = xs i.val := by
     have := σ_gen hi
     rw [presGen, dite_eq_left i.isLt] at this
@@ -285,7 +284,7 @@ theorem uB_mem : uB ∈ Γ := by
   exact ⟨_, rfl⟩
 
 theorem uB_val : (uB : Matrix (Fin 781) (Fin 781) (ZMod 3)) = CFSG.Sporadic.Fi24.mB := by
-  rw [uB, eB, σE_iso, σ, presHom_wordProd _ _ _ _ (fun l hl => by rw [gcount]; exact bL_lt l hl)]
+  rw [uB, eB, σE_iso, σ, presHom_wordProd _ _ _ _ (fun l hl => by rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]; exact bL_lt l hl)]
   have hxR : ∀ g < 11, (xs g).val = mat3 781 609961 (CFSG.KD.BrFi24.RB (g + 1)) := fun g hg =>
     (xs_img g hg).trans (CertificateChecks.KernelSpor.Fi24Img.img_eq g hg)
   rw [CertificateChecks.KernelWPX.val_wordProd CertificateChecks.KernelSpor.Fi24Rels.hs
@@ -349,7 +348,7 @@ theorem ψ_root : ψ (CFSG.KD.Fi24Orb.NM 0) = (CFSG.Sporadic.Fi24.pt 0).sp := by
   rw [F, subOf_eq_of_mem _ pE.2]
   change act (σE pE)⁻¹ V0 = _
   have hσp : σE pE = wordProd xs pv := by
-    rw [σE_iso, σ, presHom_wordProd _ _ _ _ (fun l hl => by rw [gcount]; exact pv_lt l hl)]
+    rw [σE_iso, σ, presHom_wordProd _ _ _ _ (fun l hl => by rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]; exact pv_lt l hl)]
   rw [hσp, ← xs_root, act_inv_act]
 
 theorem idem_of {Q Y C : ℕ}
@@ -371,7 +370,7 @@ theorem keep_of_map {Q X : Matrix (Fin 781) (Fin 781) (ZMod 3)} (hQQ : Q * Q = Q
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro w
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   have hmem : (X * Q).mulVec w ∈ LinearMap.range Q.mulVecLin := by
     rw [← h]
     refine Submodule.mem_map.2 ⟨Q.mulVecLin w, LinearMap.mem_range_self Q.mulVecLin w, ?_⟩
@@ -407,7 +406,7 @@ theorem x8_not_stab : xs 8 ∉ stab V0 := by
     exact hQXQ
   have hk := CFSG.KD.Fi24Fix.Neg.keeps8
   unfold CFSG.KC.Fi24Fix.keepsOK at hk
-  simp only [strictN_eq3] at hk
+  simp only [CFSG.KS.Ord.strictN_eqO] at hk
   rw [heq] at hk
   have : Nat.beq (CFSG.KD.BrFi24.MUL (CFSG.KD.BrFi24.RB 9) CFSG.KD.Fi24Fix.Q)
       (CFSG.KD.BrFi24.MUL (CFSG.KD.BrFi24.RB 9) CFSG.KD.Fi24Fix.Q) = true := Nat.beq_refl _

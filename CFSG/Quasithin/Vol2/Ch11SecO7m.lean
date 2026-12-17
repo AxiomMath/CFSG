@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO7l
 public import CFSG.RankThree.PartOne.S12K.Rigidity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -17,7 +20,7 @@ theorem not_T_fix {L : Type} [Group L] {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) 
 theorem a312A5_c9 {Y : Type} [Group Y] {B L : Subgroup Y} {p a : ℕ} (hp : p.Prime)
     (hp7 : 7 ≤ p) (hBa : Nat.card ↥B = 2 ^ a * 15) (h : A312C9 B L) : ¬ InT p ↥L := by
   have hU : IsPSU 3 5 1 ↥L → ¬ InT p ↥L := fun hL => not_T_fix hp hp7 126000
-    (card_of_isPSU35 hL) (by norm_num) (by simp only [Nat.primeFactorsList_ofNat]; decide)
+    (Ch10.A312C.card_u35 hL) (by norm_num) (by simp only [Nat.primeFactorsList_ofNat]; decide)
   have hSU : IsSU3 5 ↥L → ¬ InT p ↥L := fun hL => not_T_fix hp hp7 378000
     (card_of_isSU35 hL) (by norm_num) (by simp only [Nat.primeFactorsList_ofNat]; decide)
   have hL5 : Nat.card ↥L = 372000 → ¬ InT p ↥L := fun hc => not_T_fix hp hp7 372000 hc
@@ -34,7 +37,7 @@ theorem a312A5_c9 {Y : Type} [Group Y] {B L : Subgroup Y} {p a : ℕ} (hp : p.Pr
         · exact hU hL
         · exact hSU hL
       · rcases hL with hL | hL
-        · exact hL5 (H13.NotLie.card_psl35 hL)
+        · exact hL5 (S146zX.card_isPSL_three_five hL)
         · exact hL5 (card_of_isSL35 hL)
   · exact hU hL
   · exact hSU hL
@@ -45,7 +48,7 @@ theorem a312A5_c2 {Y : Type} [Group Y] [Finite Y] {B L : Subgroup Y} {p c : ℕ}
   obtain ⟨⟨n, hn⟩, hL, P, hP, hBP⟩ := h
   obtain ⟨hn1, hcn⟩ := SecA.C10KH.card_of_isPSL_two_two hn
   have hodd : Odd ((2 ^ n) ^ 2 - 1) :=
-    CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hn1 (by norm_num)
+    odd_pow_sub_one_two_pow hn1 (by norm_num)
   have h1 : 2 ^ n * ((2 ^ n) ^ 2 - 1) = 2 ^ c * 15 := hcn.symm.trans hMc
   have h2 := SecA.eq_of_two_pow_mul_odd hodd ⟨7, rfl⟩ h1
   subst h2
@@ -65,7 +68,7 @@ theorem a312A5_c2 {Y : Type} [Group Y] [Finite Y] {B L : Subgroup Y} {p c : ℕ}
       3 K).symm).toEquiv, CFSG.OrderReductions.LinearOrders.card_specialLinear K 3
       (by norm_num), hK]
     decide
-  · exact not_T_fix hp hp7 20160 (card_of_isPSL322 h) (by norm_num)
+  · exact not_T_fix hp hp7 20160 (SecA.C11P9B.card_of_isPSL_three_two_two h) (by norm_num)
       (by simp only [Nat.primeFactorsList_ofNat]; decide)
   · refine not_T_fix hp hp7 979200 ?_ (by norm_num)
       (by simp only [Nat.primeFactorsList_ofNat]; decide)

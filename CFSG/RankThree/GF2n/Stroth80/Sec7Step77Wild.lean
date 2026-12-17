@@ -53,13 +53,6 @@ theorem sec7_psi_apply_comm [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {K : Ty
   have e2 : ⁅s, x⁆ = (s * x * s⁻¹) * x⁻¹ := rfl
   rw [hψs, e2, M₀.π_mul _ hsxQ _ (Q.inv_mem hxQ), M₀.pi_inv hxQ, ← e1, sub_eq_add_neg]
 
-omit [Finite G] in
-theorem sec7_comm_mem_Q (hc : Ctx M Q Z B) {s x : G} (hsM : s ∈ M) (hxQ : x ∈ Q) :
-    ⁅s, x⁆ ∈ Q := by
-  have e2 : ⁅s, x⁆ = (s * x * s⁻¹) * x⁻¹ := rfl
-  rw [e2]
-  exact Q.mul_mem ((hc.conj_mem_Q_of_mem_M hsM).1 x hxQ) (Q.inv_mem hxQ)
-
 theorem sec7_pair_section [(Q.subgroupOf M).Normal] (h71 : Stroth71Statement)
     (h310chi : Stroth310ChiStatement) (h52a : Stroth52aStatement) (hA : Sec7AExistsStatement)
     (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n t) (hno : ¬ Conc71abcd hc n t)
@@ -85,14 +78,14 @@ theorem sec7_pair_section [(Q.subgroupOf M).Normal] (h71 : Stroth71Statement)
   have hk1 := sec7_ker_psi_eq_orth hc M₀ ρ b hS ψ hW
   have hvan := sec7_pair_vanish h71 hc hs hno hgM hs1 hs2
   have hsH : s ∈ H0 M Z :=
-    sec7_mem_H0_of_mul_Q hc (sec7_conj_mem_H0 hc hgM (hc.LB_le_H0 ht)) hs1
+    sec7_mem_H0_of_mul_Q hc (Ctx.conj_mem_H0 hc hgM (hc.LB_le_H0 ht)) hs1
   have hsbar : (QuotientGroup.mk (⟨s, hsM⟩ : ↥M) : Mbar M Q) ∈ bar M Q (H0 M Z) :=
     Subgroup.mem_map.mpr ⟨⟨s, hsM⟩, Subgroup.mem_subgroupOf.mpr hsH, rfl⟩
   have hψsU : ∀ u ∈ hc.VtSub hS.model t, ψs u = 0 := by
     intro u hu
     obtain ⟨v, hvV, hvQ, rfl⟩ := M₀.mem_img.mp ((hc.mem_VtSub hS.model t).mp hu)
     rw [sec7_psi_apply_comm hc M₀ ρ b hS hsM ψs hψs hvQ]
-    exact (M₀.π_ker _ (sec7_comm_mem_Q hc hsM hvQ)).mpr (hvan v hvV)
+    exact (M₀.π_ker _ (Ctx.comm_mem_Q_left hc hsM hvQ)).mpr (hvan v hvV)
   have hUperp : hc.VtSub hS.model t ≤ M₀.B.orthogonal (hc.VtSub hS.model t) := by
     intro u hu
     rw [← hk1]
@@ -116,7 +109,7 @@ theorem sec7_pair_section [(Q.subgroupOf M).Normal] (h71 : Stroth71Statement)
   have hcomm_act : ∀ a b : Mbar M Q, a * b = b * a → ∀ e,
       (ρ a).toAdd ((ρ b).toAdd e) = (ρ b).toAdd ((ρ a).toAdd e) := by
     intro a b hab e
-    rw [← act_mul_apply ρ a b e, ← act_mul_apply ρ b a e, hab]
+    rw [← toAdd_mul_apply ρ a b e, ← toAdd_mul_apply ρ b a e, hab]
   have hψS : ∀ (r : G) (hr : r ∈ Rt M (LB M Q B) t) (e : M₀.E),
       ψ ((ρ (QuotientGroup.mk (⟨r, hRM hr⟩ : ↥M))).toAdd e) =
         (ρ (QuotientGroup.mk (⟨r, hRM hr⟩ : ↥M))).toAdd (ψ e) := by
@@ -133,7 +126,7 @@ theorem sec7_pair_section [(Q.subgroupOf M).Normal] (h71 : Stroth71Statement)
     have hxW : x ∈ Wt Q (Vt M (LB M Q B) B Z t) := (hW x hxQ).mpr he0
     have hcomm := sec7_N_comm_W_le_V h52a hA hc hs n' hn' x hxW
     rw [sec7_act_sub_comm hc M₀ ρ b hS hn'M hxQ]
-    exact (hc.mem_VtSub hS.model t).mpr (M₀.pi_mem_img hcomm (sec7_comm_mem_Q hc hn'M hxQ))
+    exact (hc.mem_VtSub hS.model t).mpr (M₀.pi_mem_img hcomm (Ctx.comm_mem_Q_left hc hn'M hxQ))
   let A : Submodule K M₀.E := (M₀.B.orthogonal (hc.VtSub hS.model t)).map ψs
   let Y : Submodule K M₀.E := A ⊔ hc.VtSub hS.model t
   have hAle : A ≤ M₀.B.orthogonal (hc.VtSub hS.model t) :=
@@ -175,7 +168,7 @@ theorem sec7_pair_section [(Q.subgroupOf M).Normal] (h71 : Stroth71Statement)
         ((ρ (QuotientGroup.mk (⟨s, hsM⟩ : ↥M))).toAdd e) =
         (ρ (QuotientGroup.mk (⟨⁅r, s⁆, hnM⟩ : ↥M))).toAdd
           ((ρ (QuotientGroup.mk (⟨s, hsM⟩ : ↥M))).toAdd e') := by
-      rw [← act_mul_apply ρ, hmk, act_mul_apply ρ, act_mul_apply ρ]
+      rw [← toAdd_mul_apply ρ, hmk, toAdd_mul_apply ρ, toAdd_mul_apply ρ]
     have hsplit : (ρ (QuotientGroup.mk (⟨r, hRM hr⟩ : ↥M))).toAdd (ψs e) =
         ((ρ (QuotientGroup.mk (⟨⁅r, s⁆, hnM⟩ : ↥M))).toAdd e' - e') +
           ((ρ (QuotientGroup.mk (⟨⁅r, s⁆, hnM⟩ : ↥M))).toAdd (ψs e') - ψs e') + ψs e' := by
@@ -218,7 +211,7 @@ theorem sec7_section_pre [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} 
     rw [← hk1] at h1
     exact LinearMap.mem_ker.mp h1
   · intro r hr
-    apply conjSubgroup_eq_self_iff.mpr
+    apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
     refine Subgroup.mem_normalizer_fintype fun x hx => ?_
     refine ⟨(hc.conj_mem_Q_of_mem_M (hc.Rt_le_M t hr)).1 x hx.1, ?_⟩
     rw [hS.conj ⟨r, hc.Rt_le_M t hr⟩ x hx.1]
@@ -240,7 +233,7 @@ theorem step77OneWildCase_of_inputs (h34 : Stroth34Statement) (hRoot : Stroth310
     rw [h1]
     exact M.mul_mem (hc.hyp.Q_normal.1 hs1) hguM
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   obtain ⟨K, fK, finK, γ, M₀, ρ, b, hS, ψ, hψ, hrange, hW, hinj, hA5, hA6⟩ :=
     sec7_A0 h34 h310chi hZc hZV hZcard hc hs hZ0
   obtain ⟨ψs, hψs, hrs, hker⟩ := sec7_pair_psi hc M₀ ρ b hS ht ψ hψ hrange hgM hsM hs1
@@ -308,7 +301,7 @@ theorem step77OneWildCase_of_inputs (h34 : Stroth34Statement) (hRoot : Stroth310
   have hnotU : ψs (M₀.π w₀) ∉ hc.VtSub hS.model t := by
     intro h
     rw [sec7_psi_apply_comm hc M₀ ρ b hS hsM ψs hψs hw₀Q] at h
-    exact hw₀ ((Tim79.QuadModel.mem_img_iff M₀ hZV' (sec7_comm_mem_Q hc hsM hw₀Q)).mp
+    exact hw₀ ((Tim79.QuadModel.mem_img_iff M₀ hZV' (Ctx.comm_mem_Q_left hc hsM hw₀Q)).mp
       ((hc.mem_VtSub hS.model t).mp h))
   have hlt : hc.VtSub hS.model t < Y := by
     refine lt_of_le_of_ne le_sup_right fun h => hnotU ?_

@@ -2,10 +2,10 @@ module
 
 public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L62b
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.Geom
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.GroupBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,7 +22,7 @@ variable {p : ℕ} {G : Type u} [Group G] [Finite G] {A : Subgroup G} {θ : G �
 theorem thetaNs_mem_nsSet
     (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
     thetaNs p A θ a ∈ nsSet p A (θ a) :=
-  theorem_5_16_a (h.kSetting_apply ha ha1)
+  T516.nsOf_mem_nsSet (h.kSetting_apply ha ha1)
 
 theorem thetaNs_le
     (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
@@ -47,13 +47,13 @@ theorem isFunctor_thetaNs
         rw [h.isFunctor.inf_centralizer_self ha ha1, ← h.isFunctor.inf_centralizer_self hb hb1]
         exact hd
       refine Subgroup.inf_normalizer_le_normalizer_inf ⟨(h.thetaNs_mem_nsSet ha ha1).2.1 hdb, ?_⟩
-      exact mem_normalizer_centralizer_singleton
+      exact LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_singleton_of_mem_centralizer
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hb) hd.2)
     · intro a' ha'
       refine Subgroup.inf_normalizer_le_normalizer_inf ⟨(h.thetaNs_mem_nsSet ha ha1).2.2.1 ha', ?_⟩
-      refine mem_normalizer_centralizer_singleton ?_
+      refine LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_singleton_of_mem_centralizer ?_
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact comm_of_mem_of_isMulCommutative h.elemAbelian.1 ha' hb
+      exact szb_comm_of_isMulComm h.elemAbelian.1 ha' hb
     · refine ⟨h.elemAbelian, hypB_mono hYle (h.hypC b hb hb1), ?_⟩
       have hle : thetaNs p A θ a ⊓ Subgroup.centralizer {b} ⊓ Subgroup.centralizer (A : Set G) ≤
           thetaNs p A θ a ⊓ Subgroup.centralizer (A : Set G) :=
@@ -86,7 +86,7 @@ theorem theorem_6_5_b
     (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1)
     {X : Subgroup G} (hX : IsDAInvariant A (θ a) X) (hK : kOf X = X) :
     X ≤ Subgroup.normalizer (thetaNs p A θ a : Set G) :=
-  theorem_5_16_b (h.kSetting_apply ha ha1) hX hK
+  T516.normalizer_nsOf (h.kSetting_apply ha ha1) hX hK
 
 end Counterexample
 

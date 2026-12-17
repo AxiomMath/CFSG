@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4Compare
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4Pts
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -120,12 +121,6 @@ end Adapted
 section Points
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-private theorem centralizer_inv_singleton {G : Type*} [Group G] (x : G) :
-    Subgroup.centralizer ({x⁻¹} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact Commute.inv_right_iff
 
 omit [Finite Y] in
 private theorem exists_conj_centralizer {c : Multiplicative (Fin 4 → ZMod 3) →* Y}

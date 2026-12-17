@@ -23,8 +23,8 @@ theorem mem_zpowers_sup_iff_outer {L : Subgroup G} {z β : G} (hzL : z ∈ centr
     have hle : zpowers (⟨z, hz⟩ : ↥(centralizer ({β} : Set G))) ⊔
         (L ⊓ centralizer ({β} : Set G)).subgroupOf (centralizer ({β} : Set G)) ≤
         (L ⊔ zpowers z).comap (centralizer ({β} : Set G)).subtype :=
-      sup_le (zpowers_le.2 (mem_comap.2 (mem_sup_right (mem_zpowers z))))
-        (fun d hd => mem_comap.2 (mem_sup_left (mem_subgroupOf.1 hd).1))
+      sup_le (zpowers_le.2 (mem_comap.2 (Subgroup.mem_sup_right (mem_zpowers z))))
+        (fun d hd => mem_comap.2 (Subgroup.mem_sup_left (mem_subgroupOf.1 hd).1))
     exact mem_comap.1 (hle hk)
   · intro hx
     obtain ⟨a, ha, c, hc, hkac⟩ := exists_mul_of_mem_sup_of_le_centralizer
@@ -43,8 +43,8 @@ theorem mem_zpowers_sup_iff_outer {L : Subgroup G} {z β : G} (hzL : z ∈ centr
       simp only [Subgroup.coe_mul, Subgroup.coe_zpow]
       exact hkac
     rw [hke]
-    exact mul_mem (mem_sup_right (mem_subgroupOf.2 ⟨ha, haK⟩))
-      (mem_sup_left (zpow_mem (mem_zpowers _) j))
+    exact mul_mem (Subgroup.mem_sup_right (mem_subgroupOf.2 ⟨ha, haK⟩))
+      (Subgroup.mem_sup_left (zpow_mem (mem_zpowers _) j))
 
 variable [Finite G]
 
@@ -144,9 +144,9 @@ theorem m10Config_of_outerConfig (cfg : OuterConfig G L z t T) {β : G}
   · intro c hc hcc
     have hcG : (c : G) ∈ centralizer ({z} : Set G) := (hmemC c).1 hc
     have hP : zpowers zK ⊔ fusionOddCoreOf DK ≤ (zpowers z ⊔ zpowers β).comap K.subtype := by
-      refine sup_le (zpowers_le.2 (mem_comap.2 (mem_sup_left (mem_zpowers z)))) ?_
+      refine sup_le (zpowers_le.2 (mem_comap.2 (Subgroup.mem_sup_left (mem_zpowers z)))) ?_
       rintro _ ⟨y, hy, rfl⟩
-      exact mem_comap.2 (mem_sup_right (hOK y hy))
+      exact mem_comap.2 (Subgroup.mem_sup_right (hOK y hy))
     have h1 : (c : G) * c ∈ zpowers z ⊔ zpowers β := mem_comap.1 (hP hcc)
     exact (T1 c).2 (hM2 c hcG (hcommβ c) h1)
   · obtain ⟨s, hsβ, hs1, n, hsn⟩ := hS

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx18
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -104,11 +105,11 @@ theorem y_inv_A_of_S1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reci
     have e : h * (h⁻¹ * y * h) * h⁻¹ = y := by group
     rwa [e] at this
   have hdiff : (h⁻¹ * y * h) * y⁻¹ ∈ Aof S K₁ W₂ h :=
-    Basic.mul_inv_mem_of_relIndex_two hrel hy'W hyW hy'A hyA
+    mul_inv_mem_of_relIndex_eq_two hrel hy'W hyW hy'A hyA
   have hyS : y ∈ S := hyW.1
   have hVh : ∀ c ∈ conjugate (Vof S K₁ W₂) h, y * c * y⁻¹ = c⁻¹ := by
     intro c hc
-    have hc' : h * c * h⁻¹ ∈ Vof S K₁ W₂ := mem_conjugate_iff.1 hc
+    have hc' : h * c * h⁻¹ ∈ Vof S K₁ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hc
     have hcA : c ∈ Aof S K₁ W₂ h := Subgroup.mem_sup_right hc
     have h1 : (h⁻¹ * y * h) * c * (h⁻¹ * y * h)⁻¹ = c⁻¹ := by
       have h2 := hyinv _ hc'

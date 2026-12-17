@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.TAIL.LSideIrr
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -129,7 +130,7 @@ theorem aut_pm_of_conj {δ : MulAut M} (hu : ∀ x : M, x ∈ B ↔ u⁻¹ * x *
       rw [hαx, hδx, hw]
       group
     have hwN : w ∈ Subgroup.normalizer (B : Set M) := by
-      refine mem_normalizer_of_conj_mem' fun b hb => ?_
+      refine mem_normalizer_of_forall fun b hb => ?_
       have h1 : α b⁻¹ = w * b * w⁻¹ := by
         rw [hαB _ (Subgroup.inv_mem _ hb), inv_inv]
       rw [← h1]

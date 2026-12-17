@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion3.C
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.LinesProof.Cube
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Graph
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,24 +14,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G] {a z : G}
-
-private theorem lines_sq_eq_one (h : IsF5Type a z) {x : G} (hx : IsConj a x) : x ^ 2 = 1 := by
-  have h2 : orderOf x = 2 := perp_orderOf_of_isConj_a h hx
-  simpa [h2] using pow_orderOf_eq_one x
-
-private theorem lines_ne_one_of_isConj_a (h : IsF5Type a z) {x : G} (hx : IsConj a x) :
-    x ≠ 1 := by
-  intro hx1
-  have h2 : orderOf x = 2 := perp_orderOf_of_isConj_a h hx
-  rw [hx1, orderOf_one] at h2
-  exact absurd h2 (by norm_num)
-
-private theorem lines_not_isConj_one (h : IsF5Type a z) : ¬ IsConj a 1 := by
-  intro hc
-  have ha : a = 1 := isConj_one_left.mp hc
-  have h2 : orderOf a = 2 := h.orderOf_a
-  rw [ha, orderOf_one] at h2
-  exact absurd h2 (by norm_num)
 
 private theorem lines_ne_of_isConj_mul (h : IsF5Type a z) {u v : G} (hu : IsConj a u)
     (huv : IsConj a (u * v)) : u ≠ v := by

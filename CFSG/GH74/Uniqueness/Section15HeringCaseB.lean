@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section15HeringMin
 public import CFSG.GH74.Uniqueness.Section15HeringCyclic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -24,17 +26,6 @@ theorem smul_mem_fixedSet {P : Subgroup G} {n : G} (hn : n ∈ normalizer (P : S
     simpa using this
   calc g • n • x = n • ((n⁻¹ * g * n) • x) := by rw [smul_smul, smul_smul]; group
     _ = n • x := by rw [hx _ hg']
-
-theorem conj_mem_centralizer_of_mem_normalizer {P : Subgroup G} {n c : G}
-    (hn : n ∈ normalizer (P : Set G)) (hc : c ∈ centralizer (P : Set G)) :
-    n⁻¹ * c * n ∈ centralizer (P : Set G) := by
-  rw [mem_centralizer_iff] at hc ⊢
-  intro g hg
-  have hg' : n * g * n⁻¹ ∈ P := (mem_normalizer_iff.mp hn g).mp hg
-  have := hc _ hg'
-  calc g * (n⁻¹ * c * n) = n⁻¹ * ((n * g * n⁻¹) * c) * n := by group
-    _ = n⁻¹ * (c * (n * g * n⁻¹)) * n := by rw [this]
-    _ = n⁻¹ * c * n * g := by group
 
 theorem orbit_argument {P : Subgroup G} {ω : Ω} (hω : ω ∈ fixedSet P Ω)
     (htr : ∀ x ∈ fixedSet P Ω, ∀ y ∈ fixedSet P Ω, x ≠ ω → y ≠ ω →
@@ -70,7 +61,7 @@ theorem orbit_argument {P : Subgroup G} {ω : Ω} (hω : ω ∈ fixedSet P Ω)
   · exact Or.inl hyω
   · right
     obtain ⟨c, hc, hcy⟩ := htr (n • ω) (smul_mem_fixedSet hn hω) y hy hnω hyω
-    have h1 := hfixC _ (conj_mem_centralizer_of_mem_normalizer hn hc)
+    have h1 := hfixC _ (inv_mul_mul_mem_centralizer_of_mem_normalizer hn hc)
     rw [mul_smul, mul_smul] at h1
     have h2 : c • n • ω = n • ω := by
       have := congrArg (n • ·) h1
@@ -195,7 +186,7 @@ theorem CE.endHyp [Finite G] [Finite F] (hC : CE G F m) {p : ℕ} (hp : p.Prime)
       have hcop : Nat.Coprime (Nat.card (mulSubgroup G F)) N.index := by
         rw [hNidx, hRS, Nat.card_zpowers, hrord]
         exact Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpK).symm
-      exact mem_of_pow_mem_of_coprime h1 (Subgroup.pow_index_mem N k) hcop
+      exact mem_of_coprime_pow_pow h1 (Subgroup.pow_index_mem N k) hcop
     have htop : N = ⊤ := top_le_iff.mp (hC.normalClosure_eq_top ▸ normalClosure_le_normal hKN)
     rw [htop, Subgroup.index_top, hRS, Nat.card_zpowers, hrord] at hNidx
     have : 1 < p ^ (b + 1) := Nat.one_lt_pow (Nat.succ_ne_zero b) hp.one_lt

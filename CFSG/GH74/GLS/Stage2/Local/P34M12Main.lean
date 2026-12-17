@@ -20,7 +20,7 @@ theorem prop34M12_core {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
     (ctx : Stage2Ctx G z Kind.m12 S) {H : Subgroup G} (hCH : Cen z ≤ H)
     (hV : pCore 2 (HBar H) ≠ ⊥) : ConclA z H := by
   classical
-  have hM := stage1M12_of_ctx ctx
+  have hM := Final.L26.m12_data ctx
   have hz2 := ctx.orderOf_z
   have hzH : z ∈ H := z_mem_of_cen_le hCH
   obtain ⟨a, hB⟩ := exists_barFacts hz2 hM

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTFinU6S6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTCompU6
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

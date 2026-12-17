@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBCDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -411,7 +412,7 @@ private lemma ggQ2x_prefix_det_ne_zero (n : ℕ) (hn : 3 ≤ n) (ε : ZMod 3) (h
 private lemma ggQ2x_coroot_linearIndependent (n : ℕ) (hn : 3 ≤ n) (ε : ZMod 3)
     (hε : ε ≠ 0) :
     LinearIndependent (ZMod 3) (ggBCCoroot n ε) := by
-  apply linearIndependent_of_det_ne_zero (h := ggBCCoroot n ε)
+  apply alg_linearIndependent_of_det_ne_zero (h := ggBCCoroot n ε)
     (α := fun i => ggQ2x_prefixSum i)
   exact ggQ2x_prefix_det_ne_zero n hn ε hε
 
@@ -515,3 +516,23 @@ theorem ggQ2_BC_coordinates (D : GGQ2Lin 3) (hbas : D.Basis) {n : ℕ} (hn : 3 �
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public lemma coroot_last {n : ℕ} (i : Fin n) (h : ¬((i:ℕ) + 1 < n)) (ε : ZMod 3) :
+    ggBCCoroot n ε i = (Pi.single i ε : GGBCV n) := by
+  funext j
+  rw [ggBCCoroot, ite_eq_right h]
+  by_cases hj : (j:ℕ) + 1 = n
+  · rw [ite_eq_left hj]
+    have : j = i := by
+      apply Fin.ext
+      omega
+    subst this
+    rw [Pi.single_eq_same]
+  · rw [ite_eq_right hj]
+    rw [Pi.single_eq_of_ne]
+    intro hh
+    exact hj (by rw [hh]; omega)
+
+end CFSG.StandardType

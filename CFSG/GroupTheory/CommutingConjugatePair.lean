@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.GroupTheory
 
 open Subgroup
 open CFSG.ABGLocalTools
-
-theorem inf_eq_bot_of_isPGroup_two_of_odd {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
-    (hH : IsPGroup 2 H) (hK : Odd (Nat.card ↥K)) : H ⊓ K = ⊥ := by
-  obtain ⟨n, hn⟩ := hH.exists_card_eq
-  rw [← disjoint_iff]
-  refine Subgroup.disjoint_of_coprime_natCard ?_
-  rw [hn]
-  exact hK.coprime_two_left.pow_left n
 
 
 
@@ -29,7 +22,7 @@ theorem eq_of_map_eq_map_of_isPGroup_of_odd_ker
       X.map π = Y.map π → X ≤ Y := by
     intro X Y hX hY hXY a ha
     have hYZ : Y ⊓ π.ker = ⊥ :=
-      inf_eq_bot_of_isPGroup_two_of_odd hY hodd
+      RankThree.OddKernel.inf_eq_bot_of_odd hY hodd
     have hXsup : X ≤ Y ⊔ π.ker := by
       intro x hx
       have hπx : π x ∈ Y.map π := by
@@ -170,7 +163,7 @@ theorem exists_le_card_eq_commute_conj_of_odd_inf {G : Type*} [Group G] [Finite 
     have h := hcomm x (hX₀P hx) z (Subgroup.mem_inf.mp hz).2
     rw [show x * z * x⁻¹ = (x * z * x⁻¹ * z⁻¹) * z from by group]
     exact Z.mul_mem h hz
-  have hX₀Z_bot : X₀ ⊓ Z = ⊥ := inf_eq_bot_of_isPGroup_two_of_odd hX₀ hodd
+  have hX₀Z_bot : X₀ ⊓ Z = ⊥ := RankThree.OddKernel.inf_eq_bot_of_odd hX₀ hodd
   have hcardW : Nat.card W = Nat.card X₀ * Nat.card Z := by
     have hdisj : Disjoint Z X₀ := by
       rw [disjoint_iff, inf_comm]
@@ -218,7 +211,7 @@ theorem exists_le_card_eq_commute_conj_of_odd_inf {G : Type*} [Group G] [Finite 
     exact Nat.not_two_dvd_bit1 k (hk ▸ hdvd)
   have hcardX : Nat.card X = Nat.card X₀ := by
     rw [hX_sylow.card_eq, hX₀_sylow.card_eq]
-  have hQZ_bot : Q ⊓ Z = ⊥ := inf_eq_bot_of_isPGroup_two_of_odd hQ_ispgroup hodd
+  have hQZ_bot : Q ⊓ Z = ⊥ := RankThree.OddKernel.inf_eq_bot_of_odd hQ_ispgroup hodd
   refine ⟨X, ?_, hcardX, ?_, ?_⟩
   · exact (inf_le_right : X ≤ W).trans hW_le_P
   · intro a ha c hc

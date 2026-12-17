@@ -21,8 +21,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
 
 @[expose] noncomputable def bit (m i : Nat) : Bool := Nat.beq (Nat.land (Nat.shiftRight m i) 1) 1
 
-theorem e16sz : CFSG.KS.Raw.szOK 3510 12 = true := by quickRfl
-
 @[expose] noncomputable def fac (k m i : Nat) : Nat :=
   Bool.rec (motive := fun _ => Nat) (pidn 3510 12) (E (Nat.add (Nat.mul 4 k) i)) (bit m i)
 
@@ -41,8 +39,6 @@ theorem e16sz : CFSG.KS.Raw.szOK 3510 12 = true := by quickRfl
 @[expose] noncomputable def e16d (k : Nat) : Bool := e16dAt k (pt k)
 
 @[expose] noncomputable def e16sift (L : Nat) : Bool := Fi22X.siftP (E L)
-
-theorem e16cnI : Fi22X.cn (pidn 3510 12) = true := by quickRfl
 
 theorem e16cnE : allN 24 (fun L => Fi22X.cn (E L)) = true := by quickRfl
 

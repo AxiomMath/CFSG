@@ -49,7 +49,7 @@ theorem e7ASFrame_strongOrth
   refine ⟨horth, not_isRoot_add hτ hβ hγ horth.ge, ?_⟩
   rw [sub_eq_add_neg]
   exact not_isRoot_add hτ hβ (IsRoot.neg hγ)
-    (by rw [SimplyLacedCover.iform_neg_right, horth, neg_zero])
+    (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, horth, neg_zero])
 
 private theorem e7_pair_weights_distinct (k : Fin 5) (s : Fin Tag.E7.rank) :
     Function.Injective (Sum.elim (fun i : Fin 7 =>
@@ -73,7 +73,7 @@ theorem e7_pairs
         ((e7PairWords s i).foldl (fun v j => reflect .E7 j v) (e7Weight s)) := by
     intro i
     rw [mul_smul, hstep i]
-    exact CFSG.StandardType.TableBExcTwoFusion.list_map_rootReflection_prod_smul
+    exact GLTheoremA.KD264Lie.X1F4Conj.prod_map_rootReflection_smul
       (e7ASFrame k) (e7ASFrame_isRoot k) _
   refine ⟨w, ?_⟩
   have hfun : Sum.elim (fun i => w i • e7Weight s)

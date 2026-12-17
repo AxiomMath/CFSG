@@ -237,8 +237,6 @@ theorem pact_mul (σ τ : Perm (Fin 6)) (u : Fin 6 → ZMod 2) :
 theorem pact_add (σ : Perm (Fin 6)) (u w : Fin 6 → ZMod 2) :
     pact σ (u + w) = pact σ u + pact σ w := rfl
 
-theorem zmod2_add_self (x : ZMod 2) : x + x = 0 := by revert x; decide
-
 theorem commute_wPi3_iff (a : Wr 6) :
     a * wPi3 = wPi3 * a ↔ pact a.perm (v6 [4, 5]) = v6 [4, 5] := by
   obtain ⟨v, σ⟩ := a

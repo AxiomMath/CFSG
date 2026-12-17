@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperRestDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeALabel
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoRestSp
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoRestTwo
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem recipeLinear_iRank {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1) (hN 
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -47,14 +48,14 @@ theorem recipeLinear_iRank {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1) (hN 
         Nat.card X ≤ p ^ (d - 1) :=
     fun X hXI hX => card_le_of_subset_conjAut hp hpK (by omega) hpd' hX hXI
   rcases (show d ≤ 3 ∨ 4 ≤ d by omega) with hd3 | hd4
-  · refine ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  · refine ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_zero (two_dvd_card_projectiveSL hd)),
       ggIRankLe_of_mulEquiv (recipeEquiv d K) hI (ggIRankLe_zero_of_card_lt fun X hXI hX => ?_)⟩
     calc Nat.card X ≤ p ^ (d - 1) := hle X hXI hX
       _ < p ^ 4 := Nat.pow_lt_pow_right hp.one_lt (by omega)
   · have hsec : SLHasSections d K :=
       slHasSections_of_card (by omega) (by omega) (by omega) (by omega)
-    exact ⟨d - 1, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+    exact ⟨d - 1, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_coprime hp hpK hd hpd' hsec),
       ggIRankLe_of_mulEquiv (recipeEquiv d K) hI (ggIRankLe_of_card_le hle)⟩
 
@@ -73,7 +74,7 @@ theorem largeEvenLabelAll_iRank_typeA {p : ℕ} (hp : p.Prime) {lab : LargeEvenL
     subst h hl
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
-    have hp2 := prime_ne_two_of_dvd_two_pow_sub_one hn hpn
+    have hp2 := ne_two_of_dvd_two_pow_sub_one hn hpn
     refine recipeLinear_iRank hp hpn ⟨n, rfl⟩ (by norm_num) (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)
@@ -82,7 +83,7 @@ theorem largeEvenLabelAll_iRank_typeA {p : ℕ} (hp : p.Prime) {lab : LargeEvenL
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
     have hpn' : p ∣ 2 ^ (2 * n) - 1 := by rw [mul_comm, pow_mul]; exact hpn
-    have hp2 := prime_ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
+    have hp2 := ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
     refine recipeLinear_iRank hp hpn ⟨2 * n, by rw [mul_comm, pow_mul]⟩ le_rfl
       (fun h2 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)) hQ
 
@@ -138,12 +139,12 @@ theorem recipeLinear_iRank_two {d N : ℕ} (hd : 3 ≤ d) (hN : N = 2) {Q : Larg
         Nat.card X ≤ 3 ^ (d / 2) :=
     fun X hXI hX => card_le_pow_half hX (card_sq_le_of_subset_conjAut hK (by omega) hX hXI)
   rcases (show d ≤ 5 ∨ 6 ≤ d by omega) with hd5 | hd6
-  · refine ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  · refine ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_zero (two_dvd_card_projectiveSL (by omega))),
       ggIRankLe_of_mulEquiv (recipeEquiv d K) hI (ggIRankLe_zero_of_card_lt fun X hXI hX => ?_)⟩
     calc Nat.card X ≤ 3 ^ (d / 2) := hle X hXI hX
       _ < 3 ^ 4 := Nat.pow_lt_pow_right (by norm_num) (by omega)
-  · exact ⟨d / 2, ggTorusLift_of_mulEquiv (recipeEquiv d K) (ggTorusLift_two hK (by omega)),
+  · exact ⟨d / 2, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K) (ggTorusLift_two hK (by omega)),
       ggIRankLe_of_mulEquiv (recipeEquiv d K) hI (ggIRankLe_of_card_le hle)⟩
 
 theorem largeEvenLabelAll_iRank_twoThree {p : ℕ} {lab : LargeEvenLabel}
@@ -168,27 +169,22 @@ end IOneRest
 
 open IOneRest
 
-theorem largeEvenLabelAll_and_iOne {lab : LargeEvenLabel} {P P' : LargeEvenRawCont}
-    (h : LargeEvenLabelAll lab P) (h' : LargeEvenLabelAll lab P') :
-    LargeEvenLabelAll lab fun R _ I F => P R I F ∧ P' R I F :=
-  CFSG.StandardType.largeEvenLabelAll_and h h'
-
 theorem ggStdSubIOneProperInputOn_typeA (ha₀ : GGLNoncyclicInput) :
     GGStdSubIOneProperInputOn GGTypeALabel :=
   ggStdSubIOneProperInputOn_of_bstarEq ha₀ fun _ _ hp hlab h _ =>
-    largeEvenLabelAll_and_iOne ((TypeA.largeEvenLabelAll_corFourTwo_typeA hp hlab h).mono
+    largeEvenLabelAll_and ((TypeA.largeEvenLabelAll_corFourTwo_typeA hp hlab h).mono
       fun _ _ _ _ ⟨r, h1, h2, _⟩ => ⟨r, h1, h2⟩) (largeEvenLabelAll_iRank_typeA hp hlab h)
 
 theorem ggStdSubIOneProperInputOn_reflSp (ha₀ : GGLNoncyclicInput) :
     GGStdSubIOneProperInputOn GGReflSpLabel :=
   ggStdSubIOneProperInputOn_of_bstarEq ha₀ fun _ _ hp hlab h _ =>
-    largeEvenLabelAll_and_iOne ((largeEvenLabelAll_corFourTwo_symplectic hp hlab h).mono
+    largeEvenLabelAll_and ((largeEvenLabelAll_corFourTwo_symplectic hp hlab h).mono
       fun _ _ _ _ ⟨r, h1, h2, _⟩ => ⟨r, h1, h2⟩) (largeEvenLabelAll_iRank_symplectic hp hlab h)
 
 theorem ggStdSubIOneProperInputOn_twoThree (ha₀ : GGLNoncyclicInput) :
     GGStdSubIOneProperInputOn GGTwoThreeLabel :=
   ggStdSubIOneProperInputOn_of_bstarEq ha₀ fun _ _ _ hlab h _ =>
-    largeEvenLabelAll_and_iOne (largeEvenLabelAll_innerDiag_twoThree hlab h)
+    largeEvenLabelAll_and (largeEvenLabelAll_innerDiag_twoThree hlab h)
       (largeEvenLabelAll_iRank_twoThree hlab h)
 
 end CFSG.StandardType

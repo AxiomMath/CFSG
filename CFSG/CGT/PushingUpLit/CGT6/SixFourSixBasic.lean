@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixFiveSylow
 public import CFSG.CGT.PushingUpLit.NineChoiceJ
 public import CFSG.CGT.PushingUpLit.SixThreeC
 public import CFSG.CGT.PushingUpLit.ThreeFromEightOneCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -68,7 +69,7 @@ theorem le_of_le_sup_of_isPGroup {X H T : Subgroup G} [H.Normal] (hNo : SubTwo.N
       rw [← SetLike.mem_coe, hmul] at hx'
       obtain ⟨h, hh, t, ht, rfl⟩ := hx'
       obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-      obtain ⟨h', hh', hpow⟩ := SubTwo.exists_pow_mul_eq hTH hh ht (2 ^ k)
+      obtain ⟨h', hh', hpow⟩ := pow_mul_mem_mul_pow hTH hh ht (2 ^ k)
       have ht1 : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
       refine ⟨k, X.pow_mem hx _, ?_⟩
       rw [hpow, ht1, mul_one]
@@ -110,10 +111,10 @@ theorem oTwoIn_eq_of_normal_le [Finite G] {Y R H K : Subgroup G} [R.Normal] [H.N
   have hOH : oTwoIn H ≤ R := by
     have hn : (oTwoIn H).Normal :=
       ⟨fun z hz g => conj_mem_oTwoIn (by rw [Subgroup.normalizer_eq_top H]; exact Subgroup.mem_top g) hz⟩
-    exact hmax _ hn (ThreeFromEight.isPGroup_oTwoIn H)
+    exact hmax _ hn (SixThree.isPGroup_oTwoIn H)
   have hNH : oTwoIn K ⊓ H ≤ oTwoIn H := by
     refine le_oTwoIn_of_isPGroup inf_le_right
-      ((ThreeFromEight.isPGroup_oTwoIn K).to_le inf_le_left) ?_
+      ((SixThree.isPGroup_oTwoIn K).to_le inf_le_left) ?_
     refine le_trans (le_inf (hHK.trans (le_normalizer_oTwoIn K)) Subgroup.le_normalizer)
       Subgroup.inf_normalizer_le_normalizer_inf
   have hcomm : ∀ y ∈ Y, ⁅z, y⁆ ∈ R := by
@@ -134,7 +135,7 @@ theorem oTwoIn_eq_of_normal_le [Finite G] {Y R H K : Subgroup G} [R.Normal] [H.N
   have hzC : z ∈ centralizerModCore Y :=
     mem_centralizerModCore_of_commutator_mem hNo hR2 hRY hcomm
   have hgp : IsPGroup 2 (Subgroup.zpowers z) :=
-    (ThreeFromEight.isPGroup_oTwoIn K).to_le (Subgroup.zpowers_le.mpr hz)
+    (SixThree.isPGroup_oTwoIn K).to_le (Subgroup.zpowers_le.mpr hz)
   have hP2 : IsPGroup 2 (R ⊔ Subgroup.zpowers z : Subgroup G) := hR2.to_sup_of_normal_left hgp
   have hPC : R ⊔ Subgroup.zpowers z ≤ centralizerModCore Y :=
     sup_le hR.1 (Subgroup.zpowers_le.mpr hzC)
@@ -157,7 +158,7 @@ theorem centralizer_le_of_sup_eq_top [Finite G] {V R T : Subgroup G} [V.Normal] 
     rw [← SetLike.mem_coe, hmul] at hc'
     obtain ⟨h, hh, t, ht, rfl⟩ := hc'
     obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-    obtain ⟨h', hh', hpow⟩ := SubTwo.exists_pow_mul_eq hTH hh ht (2 ^ k)
+    obtain ⟨h', hh', hpow⟩ := pow_mul_mem_mul_pow hTH hh ht (2 ^ k)
     have ht1 : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hc1 : (h * t) ^ 2 ^ k = h' := by rw [hpow, ht1, mul_one]
     have hcC : (h * t) ^ 2 ^ k ∈ Subgroup.centralizer (V : Set G) := Subgroup.pow_mem _ hc _

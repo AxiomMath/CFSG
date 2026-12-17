@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -13,24 +15,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-private theorem card_orbit_mul_card_stabilizer_eq {G B : Type*} [Group G] [MulAction G B]
-    (b : B) :
-    Nat.card (MulAction.orbit G b) * Nat.card (MulAction.stabilizer G b) = Nat.card G := by
-  have h := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup G b)
-  rwa [Nat.card_prod] at h
-
-theorem sec9m_exists_twoPart {X Y : Type*} [Group X] [Finite X] [Group Y] (f : X →* Y) (x : X)
-    {m : ℕ} (hm : f x ^ (2 ^ m) = 1) : ∃ y : X, (∃ j : ℕ, y ^ (2 ^ j) = 1) ∧ f y = f x := by
-  obtain ⟨a, u, hu, hau⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  have hcop : u.Coprime (orderOf (f x)) :=
-    Nat.Coprime.coprime_dvd_right (orderOf_dvd_of_pow_eq_one hm)
-      (Nat.Coprime.pow_right m (Odd.coprime_two_right hu))
-  obtain ⟨k, hk⟩ := exists_pow_eq_self_of_coprime hcop
-  refine ⟨x ^ (u * k), ⟨a, ?_⟩, ?_⟩
-  · rw [← pow_mul, show u * k * 2 ^ a = orderOf x * k by rw [hau]; ring, pow_mul,
-      pow_orderOf_eq_one, one_pow]
-  · rw [map_pow, pow_mul, hk]
-
 theorem sec9m_card_mulAut {G : Type} [Group G] [Finite G] {B : Subgroup G}
     (hB : IsElemAb2 B 4) : Nat.card (MulAut ↥B) = 20160 := by
   have hcomm : ∀ a b : ↥B, a * b = b * a := fun a b => hB.1.1.is_comm.comm a b
@@ -38,7 +22,7 @@ theorem sec9m_card_mulAut {G : Type} [Group G] [Finite G] {B : Subgroup G}
     intro a
     apply Subtype.ext
     simpa using hB.1.2 (a : G) a.2
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := ↥B)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := ↥B)
     hcomm hpow (n := 4) hB.2
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod 4]
   decide
@@ -91,7 +75,7 @@ theorem sec9m_normal_fixes {B : Type*} [Group B] [Finite B] {H R : Subgroup (Mul
     have hcard_N : Nat.card (R.subgroupOf H) = Nat.card R :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRH).toEquiv
     have hdvd_R : Nat.card (MulAction.orbit (R.subgroupOf H) a) ∣ Nat.card R := by
-      have h := card_orbit_mul_card_stabilizer_eq (G := ↥(R.subgroupOf H)) a
+      have h := card_orbit_mul_card_stabilizer (G := ↥(R.subgroupOf H)) a
       rw [hcard_N] at h
       exact ⟨_, h.symm⟩
     have hcop_s : Nat.Coprime (Nat.card R) (Nat.card s) := by

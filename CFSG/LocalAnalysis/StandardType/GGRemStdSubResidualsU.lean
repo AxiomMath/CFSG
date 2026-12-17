@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Yardstones.M3f9567aba59d.StdSubTableB
-public import CFSG.LocalAnalysis.StandardType.GGYardstoneHeaderImports
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvd
 public import CFSG.LocalAnalysis.StandardType.FF81.Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Nine92Norm

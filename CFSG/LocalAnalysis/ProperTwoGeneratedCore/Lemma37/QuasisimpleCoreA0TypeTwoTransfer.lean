@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreA0KernelLemma
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreRL2Transfer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -143,12 +145,12 @@ theorem false_of_cyclic_quotient (hc : A0Config Q B z u N) {s : J} {f : ℕ} (hf
           exact h5
         rw [this]; exact h.centralElt_mem_center
     have hord : orderOf (a⁻¹ * s ^ n₀ * a) = 2 := by
-      rw [orderOf_inv_mul_mul_eq]
+      rw [GF2Type.CenterFour.orderOf_conj_eq']
       exact orderOf_eq_prime (by rw [pow_two]; exact hsN) hsN1
     have he := hc.eq_centralElt_of_mem_a0Kernel (hyN ▸ hk') hord
     have h5 : s ^ n₀ = centralElt J := by
       calc s ^ n₀ = a * (a⁻¹ * s ^ n₀ * a) * a⁻¹ := by group
-        _ = centralElt J := by rw [he, Setting.conj_eq_of_mem_center h.centralElt_mem_center]
+        _ = centralElt J := by rw [he, conj_of_central h.centralElt_mem_center]
     rcases hsz with h3 | h3 <;> rw [h3] at h5
     · exact hz.ne_centralElt h h5
     · have h6 : z = 1 := by

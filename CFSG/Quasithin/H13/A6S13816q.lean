@@ -2,6 +2,15 @@ module
 
 public import CFSG.Quasithin.H13.A6S13816m
 public import CFSG.Quasithin.H13.U3L139H
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -30,17 +39,17 @@ variable {F : Type} [Field F]
   toFun := dm
   map_one' := by
     ext i j
-    rw [coe_dm']
+    rw [SBc5SL2.coe_dm]
     fin_cases i <;> fin_cases j <;> simp
   map_mul' := fun c c' => by
     ext i j
-    rw [Matrix.SpecialLinearGroup.coe_mul, coe_dm', coe_dm', coe_dm']
+    rw [Matrix.SpecialLinearGroup.coe_mul, SBc5SL2.coe_dm, SBc5SL2.coe_dm, SBc5SL2.coe_dm]
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
 
 theorem dmHom_injective : Function.Injective (dmHom : Fˣ →* SL2 F) := by
   intro c c' h
   have h1 := congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [dmHom, MonoidHom.coe_mk, OneHom.coe_mk, coe_dm'] at h1
+  simp only [dmHom, MonoidHom.coe_mk, OneHom.coe_mk, CFSG.Quasithin.SBc5SL2.coe_dm] at h1
   exact Units.ext (by simpa using h1)
 
 theorem exists_torus {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2 n X) {Q : Subgroup X}
@@ -49,7 +58,7 @@ theorem exists_torus {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2 n X) {Q : Su
   obtain ⟨F, hFf, hFfin, hFchar, hFcard, hn, ⟨φ⟩⟩ := SBc6.exists_sl2_equiv_of_psl hX
   classical
   have := Fintype.ofFinite F
-  have hQ' := isSylowTwoOf_top_comap φ hQ
+  have hQ' := SBc6.isSylowTwoOf_top_comap φ hQ
   obtain ⟨g, -, hg⟩ := B6.isSylowTwoOf_exists_conj (isSylowTwoOf_Uplus hn hFcard) hQ'
   have hQg : ∀ y : SL2 F, y ∈ Q.comap (φ : SL2 F →* X) ↔ g⁻¹ * y * g ∈ Uplus F := fun y => by
     rw [hg, B6.mem_conjSub]
@@ -61,7 +70,7 @@ theorem exists_torus {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2 n X) {Q : Su
   · have h1 : g⁻¹ * (g * dm c * g⁻¹) * g ∈ Subgroup.normalizer ((Uplus F : Subgroup (SL2 F)) :
         Set (SL2 F)) := by
       rw [normalizer_Uplus, show g⁻¹ * (g * dm c * g⁻¹) * g = xm 0 * dm c by
-        rw [show xm (0 : F) = 1 from Subtype.ext (by ext i j; rw [coe_xm']; fin_cases i <;>
+        rw [show xm (0 : F) = 1 from Subtype.ext (by ext i j; rw [SBc5SL2.coe_xm]; fin_cases i <;>
           fin_cases j <;> simp)]
         group]
       exact (mem_Tplus_iff).mpr ⟨0, c, rfl⟩
@@ -121,7 +130,7 @@ theorem L1_le_hat (h1337 : Stmt13_3_7) (hhat : IsHatA6 L) :
       exact Subgroup.one_mem _
     · exact U3.mem_orderThreeSubgroup hy (orderOf_eq_prime hy3 hy1)
   have hO₂T : pCoreOf 2 S.L1 ≤ T :=
-    (pCoreOf_le_pCoreOf_sup S.T_le_normalizer_L1).trans
+    (U3.pCoreOf_le_pCoreOf_sup_of_le S.T_le_normalizer_L1).trans
       (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
   set R := (l0 L ⊔ l1plus T L V) ⊔ T with hR
   have hTR : T ≤ R := le_sup_right
@@ -306,7 +315,7 @@ theorem false_of_inv {K₁ K₂ U₁ U₂ Tq : Subgroup Q} {n : ℕ} (hK : IsPSL
       exact h2
   obtain ⟨k, hk⟩ := hU₁.2.1 ⟨a, haU⟩
   have hk' : a ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact ha1 (L32Comm.eq_one_of_pow_of_cube hk' ha3)
+  exact ha1 (eq_one_of_pow_two_pow_of_pow_three hk' ha3)
 
 end L2Hat
 
@@ -323,7 +332,7 @@ theorem n_eq_two_of_hat (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hℓK : S.L1 ≤ conjClosure K T :=
     S.L1_le_conjClosure' h37 h38 h122 hH hK hne (L2Case.three_dvd_card (Or.inl ⟨n, hn⟩))
   have hℓH : S.L1 ≤ H := le_sup_left.trans hH.1.1
@@ -376,13 +385,13 @@ theorem n_eq_two_of_hat (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     rw [← hzy']
     exact hcl hz
   have hcomm : ∀ x ∈ Kb, ∀ y ∈ K₂, x * y = y * x :=
-    L32Comm.mul_comm_of_commutator_eq_bot hcomm'
+    nb_comm_of_commutator_eq_bot hcomm'
   have hcomm2 : ∀ x ∈ K₂, ∀ y ∈ Kb, x * y = y * x := fun x hx y hy => (hcomm y hy x hx).symm
   have hK₂c : K₂ ∈ cComp (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) := A38.cComp_conj hKbc
   have hU₁ : IsSylowTwoOf (Tb ⊓ Kb) Kb :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hKbc) hTbs
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKbc) hTbs
   have hU₂ : IsSylowTwoOf (Tb ⊓ K₂) K₂ :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK₂c) hTbs
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK₂c) hTbs
   have hK0N1 : Kb ⊔ K₂ ≤ Subgroup.normalizer (Kb : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     sup_le Subgroup.le_normalizer fun x hx => L2Comm.mem_normalizer_of_comm hcomm le_rfl hx
   have hK0N2 : Kb ⊔ K₂ ≤ Subgroup.normalizer (K₂ : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
@@ -436,40 +445,40 @@ theorem n_eq_two_of_hat (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     apply le_antisymm
     · exact sup_le (inf_le_inf_left _ le_sup_left) (inf_le_inf_left _ le_sup_right)
     · intro u hu
-      obtain ⟨k, hk⟩ := L32Comm.exists_pow_of_isPGroup hTbs.2.1 hu.1
+      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hTbs.2.1 hu.1
       refine L2Comm.mem_sup_of_two_elt hcomm hinf hU₁ hU₂ hu.2 ?_ ?_ hk
-      · exact F7.mem_normalizer_inf (Subgroup.le_normalizer hu.1) (hK0N1 hu.2)
-      · exact F7.mem_normalizer_inf (Subgroup.le_normalizer hu.1) (hK0N2 hu.2)
+      · exact ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hu.1) (hK0N1 hu.2)
+      · exact ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hu.1) (hK0N2 hu.2)
   have hTB : Tb ≤ Subgroup.normalizer (B : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun s hs g hg => ?_
+    refine CFSG.le_normalizer_of_conj fun s hs g hg => ?_
     have hgW : g ∈ Subgroup.normalizer ((Tb ⊓ (Kb ⊔ K₂) : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-      rw [← hW, ← A38.map_conj_eq_iff, Subgroup.map_sup, A38.map_conj_eq_iff.mpr hg.1.2,
-        A38.map_conj_eq_iff.mpr hg.2]
+      rw [← hW, ← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, Subgroup.map_sup, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hg.1.2,
+        LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hg.2]
     have hsW : s ∈ Subgroup.normalizer ((Tb ⊓ (Kb ⊔ K₂) : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :
         Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
-      F7.mem_normalizer_inf (Subgroup.le_normalizer hs) (hTN hs)
+      ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hs) (hTN hs)
     have hsg : s * g * s⁻¹ ∈ Subgroup.normalizer ((Tb ⊓ (Kb ⊔ K₂) :
         Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hsW hgW) (Subgroup.inv_mem _ hsW)
     have hsgK : s * g * s⁻¹ ∈ Kb ⊔ K₂ := (Subgroup.mem_normalizer_iff.mp (hTN hs) g).mp hg.1.1
     refine ⟨⟨hsgK, ?_⟩, ?_⟩
-    · have h1 := F7.mem_normalizer_inf hsg (hK0N1 hsgK)
+    · have h1 := ABGLocalTools.mem_normalizer_inf hsg (hK0N1 hsgK)
       have e : Tb ⊓ (Kb ⊔ K₂) ⊓ Kb = Tb ⊓ Kb := by
         rw [inf_assoc, inf_eq_right.mpr (le_sup_left : Kb ≤ Kb ⊔ K₂)]
       rwa [e] at h1
-    · have h1 := F7.mem_normalizer_inf hsg (hK0N2 hsgK)
+    · have h1 := ABGLocalTools.mem_normalizer_inf hsg (hK0N2 hsgK)
       have e : Tb ⊓ (Kb ⊔ K₂) ⊓ K₂ = Tb ⊓ K₂ := by
         rw [inf_assoc, inf_eq_right.mpr (le_sup_right : K₂ ≤ Kb ⊔ K₂)]
       rwa [e] at h1
   have hYbsol : Group.IsSolvable ↥(B ⊔ Tb) :=
-    C126.isSolvable_sup_of_le_normalizer' hTB hBsol (F1.isSolvable_of_isPGroup_two hTbs.2.1)
+    RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hTB hBsol (S126T2.isSolvable_of_isPGroup hTbs.2.1)
   set Y := ((B ⊔ Tb).comap π).map H.subtype with hY
   have hkerπ : Group.IsSolvable π.ker := by
     rw [hπ, QuotientGroup.ker_mk']
     exact isSolvable_pCore_two_group ↥H
   have hYsol : Group.IsSolvable Y := by
-    have h1 := L2Case.isSolvable_comap π hkerπ hYbsol
+    have h1 := isSolvable_comap π hkerπ hYbsol
     exact Group.isSolvable_of_surjective
       (f := (((B ⊔ Tb).comap π).equivMapOfInjective _ H.subtype_injective).toMonoidHom)
       (MulEquiv.surjective _)
@@ -479,7 +488,7 @@ theorem n_eq_two_of_hat (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hc₀Y : c₀ ∈ Y := hmemY c₀ (hL0H hc₀) (Subgroup.mem_sup_left hc₀B)
   have hc₁Y : (c₁ : G) ∈ Y := hmemY c₁ (hLpH hc₁) (Subgroup.mem_sup_left hc₁B)
   have hO₂L0 : pCoreOf 2 (l0 L) ≤ T :=
-    (pCoreOf_le_pCoreOf_sup hTl0).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
+    (U3.pCoreOf_le_pCoreOf_sup_of_le hTl0).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
   have hL0Y : l0 L ≤ Y := by
     intro x hx
     rcases hdec₀ x hx with h | h | h
@@ -507,7 +516,7 @@ theorem n_eq_two_of_hat (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   obtain ⟨s, hsTL, hρs⟩ := S14.exists_TL_rho S S14.t0_facts.1 S14.t0_facts.2.1
   have hsH : (s : G) ∈ H := hTH hsTL.1
   have hO₂L : pCoreOf 2 L ≤ T :=
-    (pCoreOf_le_pCoreOf_sup S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
+    (U3.pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
   have he₀ : (s : G) * c₀ * (s : G)⁻¹ * c₀⁻¹ ∈ T := by
     obtain ⟨-, hc⟩ := mem_o2Z_iff.mp (oTwoRes_le _ hc₀)
     have e : (s : G) * c₀ * (s : G)⁻¹ * c₀⁻¹ = (c₀ * s * c₀⁻¹ * (s : G)⁻¹)⁻¹ := by group
@@ -540,16 +549,16 @@ theorem n_eq_two_of_hat (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     intro s hs
     have hA : Kb.map (MulAut.conj s).toMonoidHom ∈ conjSubgroupsBy Tb Kb := ⟨s, hs, rfl⟩
     have hB : K₂.map (MulAut.conj s).toMonoidHom ∈ conjSubgroupsBy Tb Kb :=
-      ⟨s * t, Tb.mul_mem hs htT, L2Hat.map_conj_map_conj Kb t s⟩
+      ⟨s * t, Tb.mul_mem hs htT, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj Kb t s⟩
     rw [hconj] at hA hB
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hA hB
     have hinj : Kb.map (MulAut.conj s).toMonoidHom ≠ K₂.map (MulAut.conj s).toMonoidHom := by
       intro h
       apply hKbne
       calc Kb = (Kb.map (MulAut.conj s).toMonoidHom).map (MulAut.conj s⁻¹).toMonoidHom :=
-            (L2Hat.map_conj_inv_map_conj Kb s).symm
+            (StandardType.ggQ2s08t1c_map_conj_map_conj_inv Kb s).symm
         _ = (K₂.map (MulAut.conj s).toMonoidHom).map (MulAut.conj s⁻¹).toMonoidHom := by rw [h]
-        _ = K₂ := L2Hat.map_conj_inv_map_conj K₂ s
+        _ = K₂ := StandardType.ggQ2s08t1c_map_conj_map_conj_inv K₂ s
     rcases hA with hA | hA <;> rcases hB with hB | hB
     · exact absurd (hA.trans hB.symm) hinj
     · exact Or.inl ⟨hA, hB⟩
@@ -559,10 +568,10 @@ theorem n_eq_two_of_hat (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     rcases hTstab sb hsbT with ⟨h1, h2⟩ | ⟨h1, -⟩
     · exfalso
       have hsK : sb ∈ Subgroup.normalizer (Kb : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
-        A38.map_conj_eq_iff.mp h1
+        LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1
       refine L2Hat.false_of_inv hKbP hcomm hinf hU₁ inf_le_right hW.ge haK ha'K hbK hb'K haN
-        ha'N ha3 ha1 ha'3 ha'1 hsK (A38.map_conj_eq_iff.mp h2)
-        (F7.mem_normalizer_inf (Subgroup.le_normalizer hsbT) hsK) ?_ ?_
+        ha'N ha3 ha1 ha'3 ha'1 hsK (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h2)
+        (ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hsbT) hsK) ?_ ?_
       · rw [← hcab]
         exact hē₀
       · rw [← hcab']

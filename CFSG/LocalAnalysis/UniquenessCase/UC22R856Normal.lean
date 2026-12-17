@@ -24,6 +24,12 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.CentralizerBarKernel
 import CFSG.LocalAnalysis.UniquenessCase.UC22S213Cov
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.ExtraspecialTransport
 import all CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -41,7 +47,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem r857_of_data
     {D : Data G} (hSg : UC6S846.SigmaStd D) (h614 : UC6.R6_14 D) : R857 D := by
-  have hGA := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  have hGA := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   exact r857_of_tables hSg h614 UCK.K332Route.k33_holds hGA
     CFSG.Alternating.Multipliers.schurAlternatingMultiplierInput
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
@@ -122,15 +128,15 @@ theorem sylow_isExtraspecialExpP_nine
   · exact sylow_isExtraspecialExpP_of_u33 h S
   · exact sylowIsExtraspecialOfTypes_holds Y (Or.inr h) S
   · obtain ⟨e⟩ := h
-    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
     exact sylow_extraspecial_of_cubic e CFSG.Sporadic.J2.card_J2 (by norm_num) (by norm_num)
       (by norm_num) hx hy hz hzx hzy S
   · obtain ⟨e⟩ := h
-    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     exact sylow_extraspecial_of_cubic e CFSG.Sporadic.He.card_He (by norm_num) (by norm_num)
       (by norm_num) hx hy hz hzx hzy S
   · obtain ⟨e⟩ := h
-    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CFSG.SectionRank.Ru_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, hz, hzx, hzy, -, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
     exact sylow_extraspecial_of_cubic e CFSG.Sporadic.Ru.card_Ru (by norm_num) (by norm_num)
       (by norm_num) hx hy hz hzx hzy S
   · obtain ⟨e⟩ := h
@@ -154,9 +160,9 @@ theorem center_eq_bot_nine
     (hq : CFSG.Open.IsQuasisimple Y) : center Y = ⊥ := by
   have hI : IsSimpleGroup Y := by
     rcases hY with h | h | h | h | h | h | h | h | h
-    · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
-    · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
-    · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+    · exact Evidence.isSimpleGroup_of_lieModel h
+    · exact Evidence.isSimpleGroup_of_lieModel h
+    · exact Evidence.isSimpleGroup_of_lieModel h
     · obtain ⟨e⟩ := h
       have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .J2) :=
         CFSG.Sporadic.J2.isSimpleGroup_J2
@@ -181,7 +187,7 @@ theorem center_eq_bot_nine
       have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .M24) :=
         CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
       exact e.isSimpleGroup
-  exact @P22w.center_eq_bot_of_isSimpleGroup Y _ hI hq
+  exact @GLTheoremA.HSubT.gu4_center_eq_bot_of_simple Y _ hI hq
 
 theorem not_three_dvd_card_outer_nine
     {Y : Type} [Group Y] [Finite Y]
@@ -196,7 +202,7 @@ theorem not_three_dvd_card_outer_nine
     exact CFSG.HardMathSupport.Dickson.Sec6.I923.not_three_dvd_card_outer_tits hR
   · exact not_three_dvd_card_outer_of_isSpor_J2 h
   · obtain ⟨e⟩ := h
-    rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+    rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
     intro hdiv
     have hle : Nat.card (Outer CFSG.Blueprint.NativeSporadic.He) ≤ 2 :=
       CFSG.Sporadic.Schreier.AT_He_Schreier.1
@@ -259,7 +265,7 @@ theorem stronglyEmbedded_of_normal_g2_of_not_nine
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp hmap
   have hOut : ¬ 3 ∣ Nat.card (Outer (Bar2 L)) := by
     have hdvd := card_outer_adjointGroup_G2_dvd hc.1.1 hc.1.2.1 hKcard hq
-    rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+    rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
     intro h
     exact (Nat.prime_three.not_dvd_mul (by norm_num) hf3) (h.trans hdvd)
   exact stronglyEmbedded_of_normal_extraspecial h63 hM3 hL hML hQ hΓ hQext hZ hOut

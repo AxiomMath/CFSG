@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.StandardType.GGResJB2OppositeLinear
 import CFSG.LocalAnalysis.StandardType.GGResJB3C3MatchedUnitary
 import CFSG.LocalAnalysis.StandardType.GGResJB2MatchedUnitary
 import CFSG.LocalAnalysis.StandardType.GGTwE6E4bOriginalA2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -79,11 +80,6 @@ theorem GGResLineJCell.of_twD2 {T : GGResLineJType} {s : ℕ → Prop}
   intro G _ _ B Bs x L D J y K hH _ hD hM
   exact h G B Bs x L D J y K hH hD (ggInnerDiagOnLabel_twD2_to_A1 (S := s) hM)
 
-private theorem three_dvd_two_pow_two_mul_sub_one (m : ℕ) : 3 ∣ 2 ^ (2 * m) - 1 := by
-  have h := Nat.sub_dvd_pow_sub_pow 4 1 m
-  rw [one_pow, show (4 : ℕ) - 1 = 3 by rfl] at h
-  rwa [pow_mul, show (2 : ℕ) ^ 2 = 4 by rfl]
-
 private theorem ggHasLabel_of_innerDiagOnLabel_eq {G : Type} [Group G] {Bs J : Subgroup G}
     {lab0 : LargeEvenLabel} (h : GGInnerDiagOnLabel (fun _ lab => lab = lab0) 3 Bs J) :
     GGHasLabel lab0 (J ⧸ Subgroup.center J) := by
@@ -99,7 +95,7 @@ private theorem not_three_dvd_card_largeEvenSzGroup
     {a : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     ¬ 3 ∣ Nat.card (LargeEvenSzGroup a K) := by
-  rw [largeEvenSzGroup_eq, CFSG.LieType.Ree.suzuki_order hK]
+  rw [Assembly.largeEvenSzGroup_eq_suzukiGroup, CFSG.LieType.Ree.suzuki_order hK]
   have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
     rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
     norm_num
@@ -119,7 +115,7 @@ private theorem card_lt_nine_of_elemAbelian_three_largeEvenSzGroup
     Nat.card E < 3 ^ 2 := by
   have h3 : ¬ 3 ∣ Nat.card (LargeEvenSzGroup a K) :=
     not_three_dvd_card_largeEvenSzGroup hK
-  obtain ⟨m, hm⟩ := (IsPGroup.iff_card).mp (TableB.isPGroup_of_isElemAbelian hE)
+  obtain ⟨m, hm⟩ := (IsPGroup.iff_card).mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hdvd : 3 ^ m ∣ Nat.card (LargeEvenSzGroup a K) :=
     hm ▸ Subgroup.card_subgroup_dvd_card E
   have hm0 : m = 0 := by
@@ -175,8 +171,8 @@ theorem GGResHyp.not_twB2_marking {G : Type} [Group G] [Finite G]
       rfl
     rwa [hbeta] at hmem
   have hZ : Subgroup.center (LargeEvenSzGroup ((n - 1) / 2) K') = ⊥ := by
-    rw [largeEvenSzGroup_eq]
-    exact CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot (a := (n - 1) / 2) ha hKcard
+    rw [Assembly.largeEvenSzGroup_eq_suzukiGroup]
+    exact Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot (a := (n - 1) / 2) ha hKcard
   let e : LargeEvenCenterQuot (LargeEvenSzGroup ((n - 1) / 2) K') ≃*
       LargeEvenSzGroup ((n - 1) / 2) K' :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
@@ -188,7 +184,7 @@ theorem GGResHyp.not_twB2_marking {G : Type} [Group G] [Finite G]
     fun A' hA' => card_lt_nine_of_elemAbelian_three_largeEvenSzGroup hKcard hA'
   have hlt : Nat.card B' < 3 ^ 2 :=
     TableBExcSmallRest.card_lt_of_subset_inn
-      (TableBExcSmallRest.center_eq_bot_of_mulEquiv e hZ)
+      (GorensteinWalter.center_eq_bot_of_mulEquiv e hZ)
       (fun A' hA' => TableBExcSmallRest.card_lt_of_mulEquiv e hbound hA') hBI hBe
   have h9 : 9 ≤ Nat.card A := by
     have h := GGResHyp.sq_le_card_gamma_J (p := 3) hH
@@ -499,7 +495,7 @@ theorem GGResHyp.card_gamma_J_le_nine_of_smallLabel {G : Type} [Group G] [Finite
     rwa [hbeta] at hmem
   have hlt' : Nat.card B' < 3 ^ 3 := hlt B' hBI hBe
   have hltA : Nat.card A < 3 ^ 3 := by rwa [hBcard] at hlt'
-  have hpg : IsPGroup 3 A := TableB.isPGroup_of_isElemAbelian hAe
+  have hpg : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe
   obtain ⟨m, hm⟩ := (IsPGroup.iff_card).mp hpg
   have hm2 : m ≤ 2 := by
     rw [hm] at hltA
@@ -635,18 +631,18 @@ theorem ggResLineJCell_A2_of_open (h : GGResLineJCell .A2 ggResLineJOpenA2) :
   have hΛt := hΛ.2
   cases t
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cAm.at ⟨rfl, hm⟩
     · exact cAp.at ⟨rfl, hp⟩
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cUm.at ⟨rfl, hm⟩
     · exact cUp.at ⟨rfl, hp⟩
   · exact cBC.at (Or.inl rfl)
   · exact cBC.at (Or.inr rfl)
   ·
     have h3 : 3 ≤ r := hΛt
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · by_cases hr3 : r = 3
       · subst hr3
         exact cD3m.at ⟨rfl, rfl, hm⟩
@@ -660,7 +656,7 @@ theorem ggResLineJCell_A2_of_open (h : GGResLineJCell .A2 ggResLineJOpenA2) :
     by_cases hr2 : r = 2
     · subst hr2
       exact cTD2.at ⟨rfl, rfl, trivial⟩
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · by_cases hr3 : r = 3
       · subst hr3
         exact cTD3m.at ⟨rfl, rfl, hm⟩
@@ -670,14 +666,14 @@ theorem ggResLineJCell_A2_of_open (h : GGResLineJCell .A2 ggResLineJOpenA2) :
         exact cTD3p.at ⟨rfl, rfl, hp⟩
       · exact cDp.at ⟨hp, Or.inr ⟨rfl, show 4 ≤ r by omega⟩⟩
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cE6m.at ⟨rfl, hm⟩
     · exact cE6.at (Or.inl ⟨rfl, hp⟩)
   · exact cE78.at (Or.inl rfl)
   · exact cE78.at (Or.inr rfl)
   · exact cF4.at rfl
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cE6.at (Or.inr ⟨rfl, hm⟩)
     · exact h.at (by simp [ggResLineJOpenA2, hp])
   · exact ggResLineJCell_A2_smallLabel.at (Or.inr (Or.inl rfl))
@@ -746,18 +742,18 @@ theorem ggResLineJCell_B2 : GGResLineJCell .B2 fun _ => True := by
   have hΛt := hΛ.2
   cases t
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cAm.at ⟨rfl, hm⟩
     · exact cAp.at ⟨rfl, hp⟩
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cUm.at ⟨rfl, hm⟩
     · exact cUp.at ⟨rfl, hp⟩
   · exact cBC.at (Or.inl rfl)
   · exact cBC.at (Or.inr rfl)
   ·
     have h3 : 3 ≤ r := hΛt
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · by_cases hr3 : r = 3
       · subst hr3
         exact cD3m.at ⟨rfl, rfl, hm⟩
@@ -771,7 +767,7 @@ theorem ggResLineJCell_B2 : GGResLineJCell .B2 fun _ => True := by
     by_cases hr2 : r = 2
     · subst hr2
       exact cTD2.at ⟨rfl, rfl, trivial⟩
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · by_cases hr3 : r = 3
       · subst hr3
         exact cLab.at (Or.inr (Or.inr (Or.inr ⟨Or.inr ⟨rfl, rfl⟩, hm⟩)))
@@ -781,14 +777,14 @@ theorem ggResLineJCell_B2 : GGResLineJCell .B2 fun _ => True := by
         exact cTD3p.at ⟨rfl, rfl, hp⟩
       · exact cDp.at ⟨hp, Or.inr ⟨rfl, show 4 ≤ r by omega⟩⟩
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cE6m.at ⟨rfl, hm⟩
     · exact cE6.at (Or.inl ⟨rfl, hp⟩)
   · exact cE78.at (Or.inl rfl)
   · exact cE78.at (Or.inr rfl)
   · exact cF4.at rfl
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cE6.at (Or.inr ⟨rfl, hm⟩)
     · exact cE6p.at ⟨rfl, hp⟩
   ·
@@ -884,11 +880,11 @@ theorem ggResLineJCell_BC {T : GGResLineJType} (hT : T = .B3 ∨ T = .C3) :
   have hΛt := hΛ.2
   cases t
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cAm.at ⟨rfl, hm⟩
     · exact cAp.at ⟨rfl, hp⟩
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cUm.at ⟨rfl, hm⟩
     · by_cases hr5 : r = 5
       · subst hr5
@@ -898,7 +894,7 @@ theorem ggResLineJCell_BC {T : GGResLineJType} (hT : T = .B3 ∨ T = .C3) :
   · exact cBC.at (Or.inr rfl)
   ·
     have h3 : 3 ≤ r := hΛt
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · by_cases hr3 : r = 3
       · subst hr3
         exact cD3m.at ⟨rfl, rfl, hm⟩
@@ -915,7 +911,7 @@ theorem ggResLineJCell_BC {T : GGResLineJType} (hT : T = .B3 ∨ T = .C3) :
     by_cases hr4 : r = 4
     · subst hr4
       exact cLab.at (hlab _ (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))))
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · by_cases hr3 : r = 3
       · subst hr3
         exact cTD3m.at ⟨rfl, rfl, hm⟩
@@ -925,14 +921,14 @@ theorem ggResLineJCell_BC {T : GGResLineJType} (hT : T = .B3 ∨ T = .C3) :
         exact cTD3p.at ⟨rfl, rfl, hp⟩
       · exact cDp.at ⟨hp, Or.inr ⟨rfl, by rw [hhigh]; show 5 ≤ r; omega⟩⟩
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cE6m.at ⟨rfl, hm⟩
     · exact cE6.at (Or.inl ⟨rfl, hp⟩)
   · exact cE78.at (Or.inl rfl)
   · exact cE78.at (Or.inr rfl)
   · exact cF4.at rfl
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hm | hp
+    rcases ltqS1_three_dvd n with hm | hp
     · exact cE6.at (Or.inr ⟨rfl, hm⟩)
     · exact cTwE6p.at ⟨rfl, hp⟩
   all_goals exact cSmall.at (by simp)

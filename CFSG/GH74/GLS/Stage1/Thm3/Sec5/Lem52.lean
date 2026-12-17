@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Core
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,8 +37,8 @@ theorem lemma52_aux (hII : II4_4_4_center) (h52a : IVK_1_2j_52) (h52b : IVK_1_9_
       exact mem_zpowers z)
   have hX : IsPGroup 2 ↥(Qof S B ⊔ zpowers a) :=
     hM.S_pgroup.to_le (sup_le inf_le_left (zpowers_le.2 ha.mem))
-  exact core52 hX (Pof_le_Qof hM hAB) le_sup_left (mem_sup_right (mem_zpowers a))
-    (mul_self_eq_one_of_orderOf_eq_two ha.inv) haB hne hcyc
+  exact core52 hX (Pof_le_Qof hM hAB) le_sup_left (Subgroup.mem_sup_right (mem_zpowers a))
+    (mul_self_of_orderOf_eq_two ha.inv) haB hne hcyc
 
 theorem lemma_5_2 (hII : II4_4_4_center) (h52a : IVK_1_2j_52) (h52b : IVK_1_9_52) :
     Lemma5_2 := by

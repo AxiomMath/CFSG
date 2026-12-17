@@ -79,7 +79,7 @@ private theorem width_le_five_of_noRootPair (h34 : Stroth34Statement)
   obtain ⟨g, hgZ, -, hcY, H', hswap⟩ := Good103.exists_swap h34 hspread H ht hs hm
   obtain ⟨-, hz103, -, hz2⟩ := hswap z₀ hz₀ hz₀1
   have hQB : QB Y = conjSubgroup g Q := by rw [← hgZ]; exact QB_conj_eq hs.hyp g
-  have hYZ : Nat.card Y = Nat.card Z := by rw [← hgZ]; exact card_conjSubgroup g Z
+  have hYZ : Nat.card Y = Nat.card Z := by rw [← hgZ]; exact natCard_conjSubgroup g Z
   have hz₀L := hz103.1.mem_LB
   have hle := Q1_swap_le_of_noFuse hc hcY hQB hz₀ hz₀1 hz₀L
     (noFuse_swap_of_not_rootPair hs hz₀ hz₀1 (conjSubgroup g Q) hI)

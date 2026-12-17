@@ -22,7 +22,7 @@ open scoped Pointwise
 theorem t2021Layer_twoPart_pow_mul (k : ℕ) {m : ℕ} (hm : m ≠ 0) :
     twoPart (2 ^ k * m) = 2 ^ k * twoPart m := by
   unfold twoPart
-  rw [Nat.factorization_mul (pow_ne_zero k two_ne_zero) hm, Finsupp.add_apply, pow_add,
+  rw [Nat.factorization_mul (pow_ne_zero k two_ne_zero) hm, add_apply, pow_add,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
 
 theorem t2021Layer_twoPart_dvd {a b : ℕ} (h : a ∣ b) (hb : b ≠ 0) : twoPart a ∣ twoPart b := by

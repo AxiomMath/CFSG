@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AL2Ic
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.RankThree.PartOne.KF.SymNormalizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public section
 
@@ -124,7 +125,7 @@ theorem goodModel_GL32 : GoodModel (GL (Fin 3) (ZMod 2)) where
   center a ha := by
     have hc : a ∈ Subgroup.center (GL (Fin 3) (ZMod 2)) :=
       Subgroup.mem_center_iff.mpr fun b => (ha b).symm
-    rw [QuasithinUnique.Setup.Family.center_GL32, Subgroup.mem_bot] at hc
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot] at hc
     exact hc
   inner α hα := by
     obtain ⟨r, hr⟩ := exists_sq_eq_conj_of_GL32 (MulEquiv.refl _) (α * α)
@@ -135,7 +136,7 @@ theorem goodModel_GL32 : GoodModel (GL (Fin 3) (ZMod 2)) where
     rw [← hr x]
     exact (congrArg (fun φ : MulAut (GL (Fin 3) (ZMod 2)) => φ x) h4).symm
   card := by
-    rw [LieType.SteinbergBR.AutGL32.card_GL32]
+    rw [LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL]
     decide
   inv := by
     refine ⟨LieType.SteinbergBR.AutGL32.wGL,

@@ -149,7 +149,7 @@ theorem pow_five_eq_one_or_neg_of_quartic (h2 : (2 : K) ≠ 0) {d e : GL V₄ K}
 theorem mod_eight_of_sq_eq_half {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {β : ZMod p}
     (hβ : β ^ 2 = 2⁻¹) : p % 8 = 1 ∨ p % 8 = 7 := by
   refine (ZMod.exists_sq_eq_two_iff hp2).mp ⟨2 * β, ?_⟩
-  rw [mul_mul_mul_comm, ← sq β, hβ, mul_inv_cancel_right₀ (two_ne_zero_of_charP hp2)]
+  rw [mul_mul_mul_comm, ← sq β, hβ, mul_inv_cancel_right₀ (PartOne.Census3.two_ne_zero_of_charP hp2)]
 
 theorem sq_eq_one_of_quartic_of_eq_five {p : ℕ} [Fact p.Prime] (hp : p = 5) {β : ZMod p}
     (hβ : 16 * β ^ 4 - 12 * β ^ 2 + 1 = 0) : β ^ 2 = 1 := by

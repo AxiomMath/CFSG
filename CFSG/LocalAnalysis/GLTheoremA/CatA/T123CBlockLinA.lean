@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.KC.LinearPlaneCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -101,24 +104,6 @@ theorem exists_pow_not_mem_center_of_root {m p : ℕ} (hm : 2 ≤ m) (hp2 : Odd 
           rw [← pow_mul, pow_succ, mul_comm (ζ ^ (2 * j)) ζ, mul_assoc,
             mul_inv_cancel₀ (pow_ne_zero _ hζ0), mul_one]
       _ = 1 := by rw [← hj, hζ, hsq, one_pow, inv_one, one_mul]
-
-theorem eq_one_of_pow_eq_one_of_not_dvd [Fintype E] {p : ℕ} (hp : p.Prime)
-    (hpE : ¬ p ∣ Fintype.card E - 1) {c : E} (hc : c ^ p = 1) : c = 1 := by
-  classical
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    rw [zero_pow hp.ne_zero] at hc
-    exact zero_ne_one hc
-  set u : Eˣ := Units.mk0 c hc0
-  have hu : u ^ p = 1 := Units.ext (by simp [u, hc])
-  have h1 : orderOf u ∣ p := orderOf_dvd_of_pow_eq_one hu
-  have h2 : orderOf u ∣ Fintype.card E - 1 := by
-    rw [← Fintype.card_units]
-    exact orderOf_dvd_card
-  rcases (Nat.dvd_prime hp).mp h1 with h | h
-  · have : u = 1 := orderOf_eq_one_iff.mp h
-    simpa [u] using congrArg Units.val this
-  · exact absurd (h ▸ h2) hpE
 
 theorem exists_pow_not_mem_center_of_dvd [Fintype E] {m p : ℕ} (hp : p.Prime) (hm : 2 ≤ m)
     (hdvd : p ∣ Fintype.card E ^ 2 - 1) (hpE : ¬ p ∣ Fintype.card E - 1) :
@@ -232,9 +217,9 @@ theorem commute_of_mem_blockImage {a : primaryFactors x} {g : GL (Fin n) K}
       Matrix.toLin' (h : Matrix (Fin n) (Fin n) K)) := fun h₁ h₂ h =>
     Units.ext (Matrix.toLin'.injective h)
   apply hinj
-  simp only [Units.val_mul, Matrix.toLin'_mul]
+  simp only [Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
   refine ext_primaryComponent hx (fun b hb v hv => ?_)
-  simp only [LinearMap.comp_apply]
+  simp only [LinearMap.comp_apply, ← Matrix.toLin'_apply']
   by_cases hba : (⟨b, hb⟩ : primaryFactors x) = a
   · have hb' : b = (a : K[X]) := congrArg Subtype.val hba
     subst hb'
@@ -282,7 +267,7 @@ theorem le_blockImage_of_perfect (a : primaryFactors x) {a₀ : GL (Fin n) K}
   intro g hg
   set φ : ↥P →* (AdjoinRoot (a : K[X]))ˣ :=
     ((restrictDet a₀ hax (a : K[X])).comp (Subgroup.inclusion hPc)).toHomUnits with hφ
-  have h1 := CFSG.RankThree.PartOne.KCGeneric.eq_one_of_perfect_of_commutative hPp
+  have h1 := eq_one_of_perfect_of_commutative hPp
     (fun u v => mul_comm u v) φ ⟨g, hg⟩
   have h2 : restrictDet a₀ hax (a : K[X]) ⟨g, hPc hg⟩ = 1 := by
     have := congrArg Units.val h1
@@ -295,20 +280,6 @@ theorem le_blockImage_of_perfect (a : primaryFactors x) {a₀ : GL (Fin n) K}
   rw [hr']
   rw [restrictDet_apply] at h2
   exact h2
-
-theorem eq_one_of_perfect_of_isSolvable {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    [hH : Group.IsSolvable H] (f : G →* H) (g : G) : f g = 1 := by
-  obtain ⟨k, hk⟩ := hH.solvable
-  have htop : ∀ j, Subgroup.derivedSeries G j = ⊤ := by
-    intro j
-    induction j with
-    | zero => rfl
-    | succ j ih =>
-      rw [Subgroup.derivedSeries_succ, ih]
-      exact Group.IsPerfect.commutator_eq_top
-  have h1 : f g ∈ (Subgroup.derivedSeries G k).map f := ⟨g, by rw [htop k]; trivial, rfl⟩
-  have h2 := Subgroup.map_derivedSeries_le_derivedSeries f k h1
-  rwa [hk, Subgroup.mem_bot] at h2
 
 @[expose] noncomputable def glOfPow (w : Module.End K (Fin n → K)) {m : ℕ} (hw : w ^ m = 1)
     (hm : m ≠ 0) : GL (Fin n) K :=

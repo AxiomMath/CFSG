@@ -166,8 +166,8 @@ theorem twinRatio_notMem_center_of_toral (θ : K →* ModGL τ (GaloisField 3 1)
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hK : ringChar (GaloisField 3 1) ≠ 2 :=
     CFSG.ClassicalInvolution.ModelFacts.ringChar_galoisField_ne_two hp2
-  have hK3 : Nat.card (GaloisField 3 1) = 3 := natCard_galoisField_three_one
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_natCard_galoisField_three_one
+  have hK3 : Nat.card (GaloisField 3 1) = 3 := Q3.Q3Z.natCard_galoisField_three
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have : Finite (ModGL τ (GaloisField 3 1)) := finite_modGL
   set F := GaloisField 3 1 with hF
   set e : Fin τ.rank → ℤ := Pi.single k 1 with he

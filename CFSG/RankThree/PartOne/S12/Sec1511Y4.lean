@@ -26,25 +26,6 @@ section GLevel
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_normalizer_of_conj_le {R : Subgroup G} {m : G} (h : ∀ r ∈ R, m * r * m⁻¹ ∈ R) :
-    m ∈ Subgroup.normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : R.map (MulAut.conj m).toMonoidHom ≤ R := by
-    rintro _ ⟨r, hr, rfl⟩
-    exact h r hr
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj m).injective])
-
-theorem map_eq_of_forall_iff {X : Type*} [Group X] {S : Subgroup X} {σ : MulAut X}
-    (h : ∀ x, x ∈ S ↔ σ x ∈ S) : S.map σ.toMonoidHom = S := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (h x).1 hx
-  · intro hy
-    refine ⟨σ.symm y, ?_, by simp⟩
-    exact (h _).2 (by simpa using hy)
-
 end GLevel
 
 end Sec1511

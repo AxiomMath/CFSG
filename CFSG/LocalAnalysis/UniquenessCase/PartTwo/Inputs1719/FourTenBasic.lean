@@ -10,6 +10,8 @@ import CFSG.RankThree.GF2n.Tim79a34ResidualSylow
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 import CFSG.Quasithin.Recognition.GoldschmidtF112RY9Group
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21C
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,7 +45,7 @@ theorem centralizer_eq_bot (h : FourTenSetting Q L p e) :
     rwa [hgf] at this
   have : IsSimpleGroup ↥L := h.isSimpleGroup
   have hZ : Subgroup.center ↥L = ⊥ :=
-    EmptyFaithfulMultiple.F618Comp.center_eq_bot_of_isSimpleGroup h.nonabelian
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian
   rw [eq_bot_iff]
   intro x hx
   have hxL : x ∈ L := hle hx

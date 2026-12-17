@@ -5,6 +5,7 @@ public import CFSG.Quasithin.SteinbergBMPerfectSubnormalSignalizer
 public import CFSG.GroupTheory.ThompsonAxB
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.PGroupQuotientOfPPrimeElements
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -173,7 +174,7 @@ theorem local_theta_components_centralize_normal_aux {H : Type*} [Group H]
   have hQperf : ⁅(⊤ : Subgroup (Y ⧸ N)), (⊤ : Subgroup (Y ⧸ N))⁆ = ⊤ := by
     rw [← commutator_def]
     exact Group.IsPerfect.commutator_eq_top
-  have hQbot := Quasithin.SteinbergBM.eq_bot_of_commutator_self_eq_of_isSolvable hQperf
+  have hQbot := eq_bot_of_commutator_eq hQperf
   rw [eq_bot_iff, Subgroup.commutator_le]
   rintro _ ⟨y, hy, rfl⟩ r hr
   have hyN : (⟨y, hy⟩ : Y) ∈ N := by

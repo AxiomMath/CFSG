@@ -53,8 +53,8 @@ theorem mem_gammaE64_of_mQuot_lt (hV : IsElemAbelian 2 V) (h : HypE61 T M V) (hU
     have := E3.mQuot_mono (V := V) hUS
     omega
   refine (iInf₂_le (H ⊓ Subgroup.centralizer (V : Set G))
-    ⟨inf_le_left, B2F.le_normalizer_inf Subgroup.le_normalizer
-      (B2F.le_normalizer_centralizer hHN), fun h2 => ?_⟩).trans (inf_le_inf_right _ inf_le_left)
+    ⟨inf_le_left, LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      (B6.le_normalizer_centralizer hHN), fun h2 => ?_⟩).trans (inf_le_inf_right _ inf_le_left)
   exact hS.2.2 (h2.trans (Subgroup.relIndex_dvd_of_le_left H (le_inf hS.1 hSC)))
 
 omit [Finite G] in

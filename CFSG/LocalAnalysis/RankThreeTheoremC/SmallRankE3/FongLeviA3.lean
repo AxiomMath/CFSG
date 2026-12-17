@@ -2,21 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviA3Equiv
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi
 
 open TauCeti Subgroup CFSG.Open
-
-theorem valid_A_two_of_ne_two {q : PrimePower} (h : q.card ≠ 2) : (LieTypeIndex.A 2 q).Valid := by
-  refine (LieTypeIndex.valid_iff _).2 ⟨(LieTypeIndex.inStandardRange_iff _).2
-    ⟨by norm_num, fun h' => absurd h' (by norm_num)⟩, ?_⟩
-  rw [LieTypeIndex.isDuplicateRepresentative_iff]
-  rintro (⟨h1, -⟩ | ⟨-, h2⟩ | ⟨h3, -⟩)
-  · omega
-  · exact h h2
-  · omega
 
 theorem a3_e3_full {A : Type} [Group A] [Finite A] {K K₀ B : Subgroup A} {z : A} {p : ℕ}
     (S : E3Setting K K₀ B z p) {q : PrimePower} (hq2 : q.p = 2)

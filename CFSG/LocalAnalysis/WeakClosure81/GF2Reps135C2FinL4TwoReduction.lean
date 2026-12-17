@@ -7,6 +7,7 @@ import CFSG.CGT.T75N.L29Transport
 public import CFSG.LargeExtraspecial.SL4ModMain
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Defs
 public import CFSG.Sporadic.Schreier.TitsIso
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

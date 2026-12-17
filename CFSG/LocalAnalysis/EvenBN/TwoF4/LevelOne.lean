@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenBN.TwoF4.ModelLevi
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.CosetInvolutions
 public import CFSG.Adapters.FrobeniusKernel
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -198,7 +201,7 @@ theorem N1_le_normalizer_R : h.N .i1 ≤ normalizer (h.R : Set G) := by
   refine h.pull_le_normalizer fun g hg => ?_
   have hmem : g ∈ F4.reeGamma h.K h.a ⊓ normalizer (radR h.K h.a : Set (ModGL F4.tag h.K)) := by
     rw [(miyamoto_2_3 h.one_le_a h.card_K).1]
-    exact mem_sup_left (mem_sup_right hg)
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_right hg)
   exact (mem_inf.1 hmem).2
 
 theorem H_le_normalizer_R : h.H ≤ normalizer (h.R : Set G) := by
@@ -270,7 +273,7 @@ theorem exists_mul_of_mem_sup_zpowers_t {M : Subgroup G} (hM : M ≤ h.L) {x : G
     (hx : x ∈ M ⊔ zpowers h.t) : ∃ m ∈ M, x = m ∨ x = m * h.t := by
   obtain ⟨m, hm, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer
     (fun c hc => centralizer_le (fun x hx => hM hx) (h.zpowers_t_le_centralizer_L hc)) hx
-  rcases eq_one_or_eq_of_mem_zpowers h.t_mul_t hc with rfl | rfl
+  rcases mem_zpowers_involution h.t_mul_t hc with rfl | rfl
   · exact ⟨m, hm, Or.inl (mul_one m)⟩
   · exact ⟨m, hm, Or.inr rfl⟩
 
@@ -280,8 +283,8 @@ theorem mem_E_iff {x : G} : x ∈ h.E ↔ ∃ v ∈ h.V .i12, x = v ∨ x = v * 
     rw [E, sup_comm] at hx
     exact h.exists_mul_of_mem_sup_zpowers_t h.V12_le_L hx
   · rintro ⟨v, hv, rfl | rfl⟩
-    · exact mem_sup_right hv
-    · exact mul_mem (mem_sup_right hv) (mem_sup_left (mem_zpowers _))
+    · exact Subgroup.mem_sup_right hv
+    · exact mul_mem (Subgroup.mem_sup_right hv) (Subgroup.mem_sup_left (mem_zpowers _))
 
 theorem E_le_C : h.E ≤ h.C := sup_le h.zpowers_t_le_C (h.V12_le_L.trans h.L_le_C)
 
@@ -291,7 +294,7 @@ theorem conj_mem_tV12 {n : G} (hn : n ∈ normalizer (h.E : Set G)) {v : G} (hv 
     ∃ v' ∈ h.V .i12, n * (h.t * v) * n⁻¹ = h.t * v' := by
   obtain ⟨-, hCL, hN⟩ := h.sec3_1
   obtain ⟨m, -, hm⟩ := hN v hv
-  have htvE : h.t * v ∈ h.E := mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right hv)
+  have htvE : h.t * v ∈ h.E := mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right hv)
   have hy : n * (h.t * v) * n⁻¹ ∈ h.E := (mem_normalizer_iff.1 hn _).1 htvE
   have hyC : (n * m) * h.t * (n * m)⁻¹ ∈ h.C := by
     rw [show (n * m) * h.t * (n * m)⁻¹ = n * (m * h.t * m⁻¹) * n⁻¹ by group, hm]
@@ -309,7 +312,7 @@ theorem conj_mem_tV12 {n : G} (hn : n ∈ normalizer (h.E : Set G)) {v : G} (hv 
 
 theorem conj_V12_mem {n : G} (hn : n ∈ normalizer (h.E : Set G)) {v : G} (hv : v ∈ h.V .i12) :
     n * v * n⁻¹ ∈ h.V .i12 := by
-  have hy : n * v * n⁻¹ ∈ h.E := (mem_normalizer_iff.1 hn _).1 (mem_sup_right hv)
+  have hy : n * v * n⁻¹ ∈ h.E := (mem_normalizer_iff.1 hn _).1 (Subgroup.mem_sup_right hv)
   obtain ⟨v', hv', hv'e | hv'e⟩ := (h.mem_E_iff).1 hy
   · rw [hv'e]
     exact hv'
@@ -357,7 +360,7 @@ theorem normalizer_P_sup_le_N₀ :
     obtain ⟨v, hv, c, hc, hvc⟩ := h.exists_mul_of_mem_center_P_sup_Tsyl hnx hnxc
     rw [hT] at hc
     rw [hvc, h.mem_E_iff]
-    rcases eq_one_or_eq_of_mem_zpowers h.t_mul_t hc with rfl | rfl
+    rcases mem_zpowers_involution h.t_mul_t hc with rfl | rfl
     · exact ⟨v, hv, Or.inl (mul_one v)⟩
     · exact ⟨v, hv, Or.inr rfl⟩
   intro n hn
@@ -393,8 +396,8 @@ theorem CE_eq_centralizer : h.CE = centralizer (h.E : Set G) := by
     · rw [mul_assoc, ← h2, ← mul_assoc, h1, mul_assoc]
   · intro hx
     exact ⟨mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hx h.t
-        (mem_sup_left (mem_zpowers _))).symm,
-      centralizer_le (fun v hv => mem_sup_right hv) hx⟩
+        (Subgroup.mem_sup_left (mem_zpowers _))).symm,
+      centralizer_le (fun v hv => Subgroup.mem_sup_right hv) hx⟩
 
 theorem CE_eq : h.CE = (h.R ⊔ h.N .i1) ⊔ zpowers h.t := by
   have hT := h.sec3_1.1
@@ -421,7 +424,7 @@ theorem CE_eq : h.CE = (h.R ⊔ h.N .i1) ⊔ zpowers h.t := by
         (mem_centralizer_iff.1 hlV h.e h.e_f_mem_orderOf.1).symm⟩
     rw [h.centralizer_e_f.1] at hle
     rw [hxlc]
-    exact mul_mem (mem_sup_left hle) (mem_sup_right hcT)
+    exact mul_mem (Subgroup.mem_sup_left hle) (Subgroup.mem_sup_right hcT)
   · refine sup_le (fun x hx => mem_inf.2 ⟨h.L_le_C (h.R_sup_N1_le_L hx),
       h.R_sup_N1_le_centralizer_V12 hx⟩) fun x hx => mem_inf.2 ⟨h.zpowers_t_le_C hx,
         mem_centralizer_iff.2 fun v hv =>
@@ -457,10 +460,10 @@ theorem conj_mem_RT_of_mem_CE {c : G} (hc : c ∈ h.CE) {y : G} (hy : y ∈ h.RT
     obtain ⟨r, hr, hry⟩ := h.exists_mul_of_mem_sup_zpowers_t h.R_le_L hy
     have hzr : z * r * z⁻¹ ∈ h.R := (mem_normalizer_iff.1 hzR r).1 hr
     rcases hry with rfl | rfl
-    · exact mem_sup_left hzr
+    · exact Subgroup.mem_sup_left hzr
     · rw [show z * (r * h.t) * z⁻¹ = (z * r * z⁻¹) * (z * h.t * z⁻¹) by group, hzt,
         mul_inv_cancel_right]
-      exact mul_mem (mem_sup_left hzr) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hzr) (Subgroup.mem_sup_right (mem_zpowers _))
   obtain ⟨r, hr, m, hm, hrm | hrm⟩ := h.exists_of_mem_CE hc
   · refine hRT ?_ (h.commute_t (mem_inf.1 hc).1) y hy
     rw [hrm]
@@ -537,18 +540,18 @@ theorem conj_mem_RT {n : G} (hn : n ∈ normalizer (h.E : Set G)) {y : G} (hy : 
   · have hmM : m ∈ M := by
       refine mem_inf.2 ⟨?_, hm⟩
       rw [show m = r⁻¹ * (n * y * n⁻¹) by rw [hrm]; group]
-      exact mul_mem (mem_sup_right (mem_sup_left (inv_mem hr))) (mem_sup_left hu)
+      exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left (inv_mem hr))) (Subgroup.mem_sup_left hu)
     rw [hM1, mem_bot] at hmM
     rw [hrm, hmM, mul_one]
-    exact mem_sup_left hr
+    exact Subgroup.mem_sup_left hr
   · have hmM : m ∈ M := by
       refine mem_inf.2 ⟨?_, hm⟩
       rw [show m = r⁻¹ * (n * y * n⁻¹) * h.t⁻¹ by rw [hrm]; group]
-      exact mul_mem (mul_mem (mem_sup_right (mem_sup_left (inv_mem hr))) (mem_sup_left hu))
-        (mem_sup_right (mem_sup_right (inv_mem (mem_zpowers _))))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left (inv_mem hr))) (Subgroup.mem_sup_left hu))
+        (Subgroup.mem_sup_right (Subgroup.mem_sup_right (inv_mem (mem_zpowers _))))
     rw [hM1, mem_bot] at hmM
     rw [hrm, hmM, mul_one]
-    exact mul_mem (mem_sup_left hr) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right (mem_zpowers _))
 
 @[expose] def X : Subgroup G := normalizer (h.E : Set G) ⊓ sectionCentralizer h.CE h.RT
 
@@ -590,11 +593,11 @@ theorem H_le_N₀ : h.H ≤ normalizer (h.E : Set G) := by
     have hgV := h.H_le_normalizer_V .i12 hg
     have hgt := h.commute_t_of_mem_L (h.H_le_L hg)
     obtain ⟨v, hv, hxv | hxv⟩ := (h.mem_E_iff).1 hx <;> rw [hxv]
-    · exact mem_sup_right ((mem_normalizer_iff.1 hgV v).1 hv)
+    · exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 hgV v).1 hv)
     · rw [show g * (v * h.t) * g⁻¹ = (g * v * g⁻¹) * (g * h.t * g⁻¹) by group, hgt,
         mul_inv_cancel_right]
-      exact mul_mem (mem_sup_right ((mem_normalizer_iff.1 hgV v).1 hv))
-        (mem_sup_left (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_right ((mem_normalizer_iff.1 hgV v).1 hv))
+        (Subgroup.mem_sup_left (mem_zpowers _))
   refine mem_normalizer_iff.2 fun x => ⟨fun hx => hconj g hg x hx, fun hx => ?_⟩
   have := hconj g⁻¹ (inv_mem hg) _ hx
   rwa [inv_inv, show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
@@ -620,7 +623,7 @@ theorem H1_le_X : h.Ht .i1 ≤ h.X := by
     have hgm' : g⁻¹ * m * g = m := by rw [mul_assoc, ← hgm, inv_mul_cancel_left]
   · rw [hum, show (r * m)⁻¹ * g⁻¹ * (r * m) * g = m⁻¹ * (r⁻¹ * (g⁻¹ * r * g)) * (g⁻¹ * m * g)
       by group, hgm']
-    exact mem_sup_left hmR
+    exact Subgroup.mem_sup_left hmR
   · have hgt' : g⁻¹ * h.t * g = h.t := by rw [mul_assoc, ← hgt, inv_mul_cancel_left]
     rw [hum, show (r * m * h.t)⁻¹ * g⁻¹ * (r * m * h.t) * g =
       h.t⁻¹ * (m⁻¹ * (r⁻¹ * (g⁻¹ * r * g)) * (g⁻¹ * m * g)) * (g⁻¹ * h.t * g) by group, hgm',
@@ -628,7 +631,7 @@ theorem H1_le_X : h.Ht .i1 ≤ h.X := by
     have hc : h.t⁻¹ * (m⁻¹ * (r⁻¹ * (g⁻¹ * r * g)) * m) * h.t ∈ h.R := by
       rw [h.t_inv, ← h.commute_t_of_mem_L (h.R_le_L hmR), mul_assoc, h.t_mul_t, mul_one]
       exact hmR
-    exact mem_sup_left hc
+    exact Subgroup.mem_sup_left hc
 
 theorem e_ne_one : h.e ≠ 1 := fun e1 => by
   have := h.e_f_mem_orderOf.2.2.1
@@ -736,9 +739,9 @@ theorem X_inf_CE_le_RT : h.X ⊓ h.CE ≤ h.RT := by
   suffices hm1 : m = 1 by
     rcases hxe with rfl | rfl
     · rw [hm1, mul_one]
-      exact mem_sup_left hr
+      exact Subgroup.mem_sup_left hr
     · rw [hm1, mul_one]
-      exact mul_mem (mem_sup_left hr) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right (mem_zpowers _))
   refine h.eq_one_of_mem_N1_of_commute hm fun m' hm' => ?_
   have h1 := hxu m' (h.N1_le_CE hm')
   have hρ : r⁻¹ * (m' * r * m'⁻¹) ∈ h.R :=
@@ -766,7 +769,7 @@ theorem X_inf_CE_le_RT : h.X ⊓ h.CE ≤ h.RT := by
           _ = h.t⁻¹ * (m'⁻¹ * (r * m)⁻¹ * m' * (r * m)) * h.t := by rw [h1']
           _ = m'⁻¹ * (r * m)⁻¹ * m' * (r * m) := by rw [mul_assoc, h2, inv_mul_cancel_left]
     rw [key, key0] at h1
-    have := mul_mem (inv_mem (mem_sup_left hρ' : _ ∈ h.RT)) h1
+    have := mul_mem (inv_mem (Subgroup.mem_sup_left hρ' : _ ∈ h.RT)) h1
     rwa [inv_mul_cancel_left] at this
   have hzN : m'⁻¹ * m⁻¹ * m' * m ∈ h.N .i1 :=
     mul_mem (mul_mem (mul_mem (inv_mem hm') (inv_mem hm)) hm') hm
@@ -913,7 +916,7 @@ theorem sec3_3 : ∃ Y : Subgroup G, IsPGroup 2 Y ∧ h.RT ≤ Y ∧ Y ≤ h.X �
       apply (hfix x v).2
       rw [h.CE_eq_centralizer] at hx
       have h1 := mem_centralizer_iff.1 hx (h.t * v)
-        (mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right v.2))
+        (mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right v.2))
       rw [← h1, mul_inv_cancel_right]
   have htrans : ∀ v : h.V .i12, ∃ x : h.X, x • (1 : h.V .i12) = v := by
     intro v

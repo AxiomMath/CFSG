@@ -28,7 +28,7 @@ theorem Nbr.conj_x (hV : Nbr T L S V) (hxT : x ∈ Subgroup.normalizer (T : Set 
     obtain ⟨v, hv⟩ := hV.conj
     exact ⟨x * v, by rw [hv, conjSubgroup_conjSubgroup]⟩
   hL := by
-    rw [normIn_conj_left_of_mem_normalizer hxT, hV.hL]
+    rw [Timmesfeld75.normIn_conjSubgroup_of_mem_normalizer hxT, hV.hL]
     exact mem_normalizer_iff_conjSubgroup_eq.1 hxL
   hS := by
     rw [normIn_conj_right_of_mem_normalizer hxT]

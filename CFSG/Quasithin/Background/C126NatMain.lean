@@ -33,7 +33,7 @@ theorem natStmt_of_e23 (hE23 : E2.E23Statement) (hRF : RadFreeStmt)
   obtain ⟨-, h1Z, -, -, h2B, h2char, -⟩ := hC.pair T hT.2.1 hT0
   rcases hC.dichotomy hT.2.1 hT0 hCls with h1 | h2 | h3
   · left
-    have hC1T : C₁ T ≤ centerOf T := h1Z.trans (C1GN.omegaOneCenterOf_le_centerOf T)
+    have hC1T : C₁ T ≤ centerOf T := h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T)
     have hHle : H ≤ Subgroup.centralizer (C₁ T : Set G) := by
       rw [← hPT]
       refine sup_le (fun p hp => ?_) (fun t ht => ?_)

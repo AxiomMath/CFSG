@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S12FourteenMain
 public import CFSG.RankThree.Literature.FSmithTheorem2
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 
 public section
 
@@ -43,9 +45,9 @@ theorem card_omegaGroup_eq_of_dvd_two_mul {V : Type*} [AddCommGroup V] [Module (
   rw [S12DW.card_orthogonalGroup_eq hQ', S12DW.ncard_eq_zero_eq,
     S12DW.natCard_eq_four_pow hV'] at e2
   have hc := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic Q
-    (S12DW.polar_eq_zero_imp hQ) (S12DW.natCard_eq_four_pow hV)
+    (polar_eq_zero_imp hQ) (S12DW.natCard_eq_four_pow hV)
   have hc' := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic Q'
-    (S12DW.polar_eq_zero_imp hQ') (S12DW.natCard_eq_four_pow hV')
+    (polar_eq_zero_imp hQ') (S12DW.natCard_eq_four_pow hV')
   set N := {v | Q v = 1}.ncard
   set N' := {v | Q' v = 1}.ncard
   set w := Nat.card (omegaGroup Q' hQ')
@@ -168,7 +170,7 @@ theorem Mbar_map_eq_timmesfeldOmega (hn : 3 ≤ S.width)
       rw [Nat.card_congr φ.toEquiv, s12_timmesfeldOmega_eq q hq']
     · obtain ⟨φ⟩ := h
       right
-      rw [Nat.card_congr φ.toEquiv, s12_timmesfeldIsometries_eq, hOq]
+      rw [Nat.card_congr φ.toEquiv, S7.timmesfeldIsometries_eq, hOq]
   have hdvd : Nat.card (omegaGroup q hq') ∣ 2 * Nat.card (omegaGroup S.q S.q_nondegenerate) := by
     rw [← hOQ]
     refine dvd_trans ?_ (Subgroup.card_subgroup_dvd_card S.Mbar)

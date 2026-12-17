@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -53,7 +57,7 @@ theorem eq_sup_Lc {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {x : G}
     refine iSup_le fun y => iSup_le fun hy => ?_
     have hy' : y ∈ Subgroup.zpowers x := hgen ▸ hy
     rcases mem_zpowers_of_orderOf_eq_three hord hy' with h1 | h2 | h3
-    · rw [h1, conjugate_one]
+    · rw [h1, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
       exact (le_sup_left : L ≤ L ⊔ Lc L x 1).trans le_sup_left
     · rw [h2]
       simpa only [Lc, pow_one] using
@@ -154,7 +158,7 @@ theorem factorization_three_card_L {L : Subgroup G} (halt : IsAlt (Bar2 L) 5) :
     simp [Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (3 : ℕ) ∣ 20)]
   rw [hcard, Nat.factorization_mul (by norm_num) (pow_ne_zero _ (by norm_num)),
-    Finsupp.add_apply, h60, h2k]
+    add_apply, h60, h2k]
 
 theorem card_inf_sylow_L {H X L Q I : Subgroup G} (h : Setup49 H X L Q I)
     {T : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylowOf 3 T I) :
@@ -195,7 +199,7 @@ theorem commutator_sup_Lc_le {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {x
   have hLiNLj : Lc L x i ≤ Subgroup.normalizer (Lc L x j : Set G) :=
     conjugate_normalize_of_ne h hi hj hij
   refine Subgroup.commutator_le.mpr fun u hu v hv => ?_
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_le_normalizer hLiNLj).mp hu
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hLiNLj).mp hu
   have hbv : ⁅b, v⁆ ∈ Q :=
     (Subgroup.commutator_le.mp (commutator_conjugate_le h hj hk hjk)) b hb v hv
   have hav : ⁅a, v⁆ ∈ Q :=
@@ -228,7 +232,7 @@ theorem conjugates_distinct {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {x 
     rwa [show (x ^ 2) ^ 2 = x by
       rw [← pow_mul, show (2:ℕ) * 2 = 3 + 1 by norm_num, pow_add, hx3, one_mul, pow_one]] at h4
   have hL0 : Lc L x 0 = L := by
-    rw [Lc, pow_zero, conjugate_one]
+    rw [Lc, pow_zero, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
   have hne01 : Lc L x 0 ≠ Lc L x 1 := by
     rw [hL0]
     intro hc
@@ -248,12 +252,12 @@ theorem conjugates_distinct {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {x 
   have hne12 : Lc L x 1 ≠ Lc L x 2 := by
     intro hc
     have h1 : CFSG.conjugate (Lc L x 1) x = CFSG.conjugate (Lc L x 2) x := by rw [hc]
-    rw [conjugate_conjugate, conjugate_conjugate] at h1
+    rw [GF2Type.CenterFour.cj_conj_conj, GF2Type.CenterFour.cj_conj_conj] at h1
     have hx2eq : x * x = x ^ 2 := by rw [pow_two]
     have hx3eq : x ^ 2 * x = 1 := by
       rw [show x ^ 2 * x = x ^ 3 by rw [pow_two, pow_three]; group, hx3]
     have hx1eq : x ^ 1 * x = x ^ 2 := by rw [pow_one]; exact hx2eq
-    rw [hx1eq, hx3eq, conjugate_one] at h1
+    rw [hx1eq, hx3eq, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h1
     exact hne02 (hL0.trans h1.symm)
   exact ⟨hne01, hne02, hne12⟩
 
@@ -299,7 +303,7 @@ theorem independence {H X L Q I T : Subgroup G} (h : Setup49 H X L Q I) {x a b c
   have hne := conjugates_distinct h hxX hgen hord
   have hx1X : x ^ 1 ∈ X := X.pow_mem hxX 1
   have hx2X : x ^ 2 ∈ X := X.pow_mem hxX 2
-  have ha0 : a ∈ Lc L x 0 := by simpa only [Lc, pow_zero, conjugate_one] using haL
+  have ha0 : a ∈ Lc L x 0 := by simpa only [Lc, pow_zero, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using haL
   have hbound01 : ⁅Lc L x 0 ⊔ Lc L x 1, Lc L x 2⁆ ≤ Q :=
     commutator_sup_Lc_le h (X.pow_mem hxX 0) hx1X hx2X hne.1 hne.2.1 hne.2.2
   have hbound02 : ⁅Lc L x 0 ⊔ Lc L x 2, Lc L x 1⁆ ≤ Q := by
@@ -369,27 +373,6 @@ theorem isElemAbelian_closure_three {S : Set G} (hcube : ∀ x ∈ S, x ^ 3 = 1)
   · intro x _ hx
     rw [inv_pow, hx, inv_one]
 
-omit [Finite G] in
-theorem closure_three_eq_sup (a b c : G) :
-    Subgroup.closure ({a, b, c} : Set G) =
-      (Subgroup.zpowers a ⊔ Subgroup.zpowers b) ⊔ Subgroup.zpowers c := by
-  refine le_antisymm ?_ ?_
-  · rw [Subgroup.closure_le]
-    rintro x (hx | hx | hx)
-    · rw [hx]
-      exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_zpowers a))
-    · rw [hx]
-      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers b))
-    · rw [hx]
-      exact Subgroup.mem_sup_right (Subgroup.mem_zpowers c)
-  · refine sup_le (sup_le ?_ ?_) ?_
-    · rw [Subgroup.zpowers_le]
-      exact Subgroup.subset_closure (by simp)
-    · rw [Subgroup.zpowers_le]
-      exact Subgroup.subset_closure (by simp)
-    · rw [Subgroup.zpowers_le]
-      exact Subgroup.subset_closure (by simp)
-
 
 omit [Finite G] in
 theorem commutes_zpowers {a b : G} (hab : Commute a b) :
@@ -400,30 +383,6 @@ theorem commutes_zpowers {a b : G} (hab : Commute a b) :
   exact (hab.zpow_zpow i j).eq
 
 omit [Finite G] in
-theorem le_normalizer_of_commutes {A B : Subgroup G}
-    (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    B ≤ Subgroup.normalizer (A : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : y * x * y⁻¹ = x := by
-      have := h x hx y hy
-      calc y * x * y⁻¹ = (x * y) * y⁻¹ := by rw [this]
-        _ = x := by group
-    rw [this]
-    exact hx
-  · intro hx
-    have h2 := h _ hx y⁻¹ (B.inv_mem hy)
-    have : x = y * x * y⁻¹ := by
-      calc x = y⁻¹ * (y * x * y⁻¹) * y := by group
-        _ = (y * x * y⁻¹) * y⁻¹ * y := by rw [← h2]
-        _ = y * x * y⁻¹ := by group
-    rw [this]
-    exact hx
-
-omit [Finite G] in
 theorem card_sup_mul_card_inf_normal {A L : Subgroup G} [L.Normal] :
     Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
   have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
@@ -432,25 +391,6 @@ theorem card_sup_mul_card_inf_normal {A L : Subgroup G} [L.Normal] :
   rw [inf_comm] at h2
   rw [← h1, ← h2]
   ring
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_normalizes {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_normal (A := B.subgroupOf N) (L := A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
 
 
 theorem exists_pow_lt_of_mem_zpowers {x y : G} (hy : y ∈ Subgroup.zpowers x) :
@@ -466,16 +406,16 @@ theorem normal_form_of_mem_closure {a b c m : G} (hab : Commute a b) (hac : Comm
     (hm : m ∈ Subgroup.closure ({a, b, c} : Set G)) :
     ∃ i j k : ℕ, i < 3 ∧ j < 3 ∧ k < 3 ∧ m = a ^ i * b ^ j * c ^ k := by
   have hZaNZb : Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
-    le_normalizer_of_commutes fun x hx y hy => (commutes_zpowers hab y hy x hx).symm
+    WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun x hx y hy => (commutes_zpowers hab y hy x hx).symm
   have hZaNZc : Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    le_normalizer_of_commutes fun x hx y hy => (commutes_zpowers hac y hy x hx).symm
+    WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun x hx y hy => (commutes_zpowers hac y hy x hx).symm
   have hZbNZc : Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    le_normalizer_of_commutes fun x hx y hy => (commutes_zpowers hbc y hy x hx).symm
+    WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun x hx y hy => (commutes_zpowers hbc y hy x hx).symm
   have hZabNZc : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := sup_le hZaNZc hZbNZc
-  rw [closure_three_eq_sup] at hm
-  obtain ⟨y, hy, z, hz, rfl⟩ := (mem_sup_of_le_normalizer hZabNZc).mp hm
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := (mem_sup_of_le_normalizer hZaNZb).mp hy
+  rw [ComponentClassification.HSFLit.Sec7.closure_triple_eq] at hm
+  obtain ⟨y, hy, z, hz, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hZabNZc).mp hm
+  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hZaNZb).mp hy
   obtain ⟨i, hi, hix⟩ := exists_pow_lt_of_mem_zpowers hx₁
   obtain ⟨j, hj, hjx⟩ := exists_pow_lt_of_mem_zpowers hx₂
   obtain ⟨k, hk, hkx⟩ := exists_pow_lt_of_mem_zpowers hz
@@ -527,8 +467,8 @@ theorem inf_zpowers_sup_eq_bot {a b c : G} (ha3 : orderOf a = 3) (hb3 : orderOf 
   rintro x ⟨hxc, hxab⟩
   obtain ⟨k, hk, hkx⟩ := exists_pow_lt_of_mem_zpowers hxc
   have hZaNZb : Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
-    le_normalizer_of_commutes fun x hx y hy => (commutes_zpowers hab y hy x hx).symm
-  obtain ⟨y, hy, z, hz, rfl⟩ := (mem_sup_of_le_normalizer hZaNZb).mp hxab
+    WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun x hx y hy => (commutes_zpowers hab y hy x hx).symm
+  obtain ⟨y, hy, z, hz, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hZaNZb).mp hxab
   obtain ⟨i, hi, hix⟩ := exists_pow_lt_of_mem_zpowers hy
   obtain ⟨j, hj, hjx⟩ := exists_pow_lt_of_mem_zpowers hz
   rw [Subgroup.mem_bot]
@@ -556,8 +496,8 @@ theorem card_sup_zpowers_pair {a b : G} (ha3 : orderOf a = 3) (hb3 : orderOf b =
     (hab : Commute a b) (hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥) :
     Nat.card ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers b) = 9 := by
   have hZbNZa : Subgroup.zpowers b ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) :=
-    le_normalizer_of_commutes (commutes_zpowers hab)
-  have h := card_sup_mul_card_inf_of_normalizes hZbNZa
+    WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (commutes_zpowers hab)
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hZbNZa
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, ha3, hb3] at h
   simpa using h
 
@@ -568,14 +508,14 @@ theorem card_sup_zpowers_three {a b c : G} (_ha3 : orderOf a = 3) (_hb3 : orderO
     (hinf : Subgroup.zpowers c ⊓ (Subgroup.zpowers a ⊔ Subgroup.zpowers b) = ⊥) :
     Nat.card ↥((Subgroup.zpowers a ⊔ Subgroup.zpowers b) ⊔ Subgroup.zpowers c) = 27 := by
   have hZcNZa : Subgroup.zpowers c ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) :=
-    le_normalizer_of_commutes (commutes_zpowers hac)
+    WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (commutes_zpowers hac)
   have hZcNZb : Subgroup.zpowers c ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
-    le_normalizer_of_commutes (commutes_zpowers hbc)
+    WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (commutes_zpowers hbc)
   have hZcNZab : Subgroup.zpowers c ≤
       Subgroup.normalizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) :=
     (le_inf hZcNZa hZcNZb).trans
       (Subgroup.inf_normalizer_le_normalizer_sup (Subgroup.zpowers a) (Subgroup.zpowers b))
-  have h := card_sup_mul_card_inf_of_normalizes hZcNZab
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hZcNZab
   rw [inf_comm, hinf, Subgroup.card_bot, mul_one, hpair, Nat.card_zpowers, hc3] at h
   simpa using h
 
@@ -809,13 +749,6 @@ theorem inf_centralizer_eq_zpowers {A X : Subgroup G} {x a b c z : G}
   rwa [hz]
 
 
-omit [Finite G] in
-theorem card_conjugate_eq (L : Subgroup G) (g : G) :
-    Nat.card (CFSG.conjugate L g) = Nat.card L := by
-  exact (Nat.card_congr
-    (Subgroup.equivMapOfInjective L (MulAut.conj g⁻¹).toMonoidHom
-      (MulAut.conj g⁻¹).injective).toEquiv).symm
-
 theorem card_I_dvd_card_L_cube {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {x : G}
     (hxX : x ∈ X) (hgen : X = Subgroup.zpowers x) (hord : orderOf x = 3) :
     Nat.card I ∣ Nat.card L ^ 3 := by
@@ -823,10 +756,10 @@ theorem card_I_dvd_card_L_cube {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) 
   have hx0X : x ^ 0 ∈ X := X.pow_mem hxX 0
   have hx1X : x ^ 1 ∈ X := X.pow_mem hxX 1
   have hx2X : x ^ 2 ∈ X := X.pow_mem hxX 2
-  have hL0 : Lc L x 0 = L := by rw [Lc, pow_zero, conjugate_one]
+  have hL0 : Lc L x 0 = L := by rw [Lc, pow_zero, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
   have hcardL0 : Nat.card (Lc L x 0) = Nat.card L := by rw [hL0]
-  have hcardL1 : Nat.card (Lc L x 1) = Nat.card L := card_conjugate_eq L (x ^ 1)
-  have hcardL2 : Nat.card (Lc L x 2) = Nat.card L := card_conjugate_eq L (x ^ 2)
+  have hcardL1 : Nat.card (Lc L x 1) = Nat.card L := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card L (x ^ 1)
+  have hcardL2 : Nat.card (Lc L x 2) = Nat.card L := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card L (x ^ 2)
   have h01 : Lc L x 0 ≤ Subgroup.normalizer (Lc L x 1 : Set G) :=
     conjugate_normalize_of_ne h hx0X hx1X hne.1
   have h02 : Lc L x 0 ≤ Subgroup.normalizer (Lc L x 2 : Set G) :=
@@ -838,7 +771,7 @@ theorem card_I_dvd_card_L_cube {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) 
   have hsupN : Lc L x 0 ⊔ Lc L x 1 ≤
       Subgroup.normalizer (Lc L x 2 : Set G) := sup_le h02 h12
   have hdvd1 : Nat.card ↥(Lc L x 0 ⊔ Lc L x 1) ∣ Nat.card L * Nat.card L := by
-    have hprod := card_sup_mul_card_inf_of_normalizes (A := Lc L x 1) (B := Lc L x 0) h01
+    have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Lc L x 1) (B := Lc L x 0) h01
     rw [sup_comm (Lc L x 1) (Lc L x 0)] at hprod
     refine ⟨Nat.card ↥(Lc L x 1 ⊓ Lc L x 0), ?_⟩
     rw [hcardL1, hcardL0] at hprod
@@ -847,7 +780,7 @@ theorem card_I_dvd_card_L_cube {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) 
     rw [hL0]
     exact eq_sup_Lc h hxX hgen hord
   have hdvd2 : Nat.card I ∣ Nat.card ↥(Lc L x 0 ⊔ Lc L x 1) * Nat.card L := by
-    have hprod := card_sup_mul_card_inf_of_normalizes (A := Lc L x 2)
+    have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Lc L x 2)
       (B := Lc L x 0 ⊔ Lc L x 1) hsupN
     rw [sup_comm (Lc L x 2), inf_comm (Lc L x 2)] at hprod
     rw [show Nat.card ↥I = Nat.card ↥((Lc L x 0 ⊔ Lc L x 1) ⊔ Lc L x 2) by rw [hI]]
@@ -881,7 +814,7 @@ theorem not_81_dvd_card_L_cube {L : Subgroup G} (halt : IsAlt (Bar2 L) 5) :
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd) (by norm_num)
   have hfac : ((Nat.card L) ^ 3).factorization 3 = 3 := by
     rw [hcard, Nat.factorization_pow, Nat.factorization_mul (by norm_num)
-      (pow_ne_zero _ (by norm_num)), Finsupp.smul_apply, Finsupp.add_apply, h60, h2k]
+      (pow_ne_zero _ (by norm_num)), smul_apply, add_apply, h60, h2k]
     simp
   intro hdvd
   have h4 : 4 ≤ ((Nat.card L) ^ 3).factorization 3 := by
@@ -983,12 +916,12 @@ private theorem xreg_commute_cycle {H X L Q I T : Subgroup G} (h : Setup49 H X L
     have hle : ⁅Lc L x 0, Lc L x 1⁆ ≤ Q :=
       commutator_conjugate_le h (X.pow_mem hxX 0) hx1X hne.1
     exact (Subgroup.commutator_le.mp hle) a
-      (by simpa only [Lc, pow_zero, conjugate_one] using haL) b hbL
+      (by simpa only [Lc, pow_zero, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using haL) b hbL
   have hQac : ⁅a, c⁆ ∈ Q := by
     have hle : ⁅Lc L x 0, Lc L x 2⁆ ≤ Q :=
       commutator_conjugate_le h (X.pow_mem hxX 0) hx2X hne.2.1
     exact (Subgroup.commutator_le.mp hle) a
-      (by simpa only [Lc, pow_zero, conjugate_one] using haL) c hcL
+      (by simpa only [Lc, pow_zero, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using haL) c hcL
   have hQbc : ⁅b, c⁆ ∈ Q := by
     have hle : ⁅Lc L x 1, Lc L x 2⁆ ≤ Q :=
       commutator_conjugate_le h hx1X hx2X hne.2.2
@@ -1029,7 +962,7 @@ private theorem xreg_closure_card_27 {a b c : G} (ha3 : orderOf a = 3) (hb3 : or
   have hcardsup : Nat.card ↥((Subgroup.zpowers a ⊔ Subgroup.zpowers b) ⊔
       Subgroup.zpowers c) = 27 :=
     card_sup_zpowers_three ha3 hb3 hc3 hac hbc hcardpair hsupinf
-  rw [closure_three_eq_sup]
+  rw [ComponentClassification.HSFLit.Sec7.closure_triple_eq]
   exact hcardsup
 
 omit [Finite G] in
@@ -1199,15 +1132,6 @@ theorem exists_XReg_sylow {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {x : 
   exact ⟨A, a, hAI, hXReg, hA3, hidx, haL, ha3, rfl⟩
 
 
-theorem alternating_five_inversion_all :
-    ∀ g : alternatingGroup (Fin 5), g ^ 3 = 1 →
-      ∃ h : alternatingGroup (Fin 5), h * g * h⁻¹ = g⁻¹ := by
-  decide +kernel
-
-theorem alternating_five_inversion (g : alternatingGroup (Fin 5)) (hg : g ^ 3 = 1) :
-    ∃ h : alternatingGroup (Fin 5), h * g * h⁻¹ = g⁻¹ :=
-  alternating_five_inversion_all g hg
-
 
 omit [Finite G] in
 theorem exists_inverting_pCoreOf {L _Q : Subgroup G} (halt : IsAlt (Bar2 L) 5)
@@ -1257,16 +1181,6 @@ theorem inf_eq_bot_of_isPGroup_three_two {A R : Subgroup G} (hA : IsPGroup 3 A)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact disjoint_iff.mp (IsPGroup.disjoint_of_ne 3 2 (by norm_num) A R hA hR)
-
-omit [Finite G] in
-private theorem inverting_card_sup_eq_mul {A R : Subgroup G}
-    (hAR : A ≤ Subgroup.normalizer (R : Set G)) (hA_inf_R : A ⊓ R = ⊥) :
-    Nat.card ↥(A ⊔ R) = Nat.card A * Nat.card R := by
-  have hprod := card_sup_mul_card_inf_of_normalizes (A := R) (B := A) hAR
-  rw [inf_comm, hA_inf_R, Subgroup.card_bot, mul_one] at hprod
-  rw [sup_comm] at hprod
-  rw [mul_comm] at hprod
-  exact hprod
 
 private theorem inverting_exists_conj_subgroupOf_eq {A A' R : Subgroup G} {k : ℕ}
     (hA'le : A' ≤ A ⊔ R) (hA3 : IsPGroup 3 A) (hA'3 : IsPGroup 3 A')
@@ -1437,14 +1351,14 @@ private theorem inverting_exists_c₀_conj {A R : Subgroup G} {n₀ a b c : G}
       (∀ y ∈ A, (c₀ : G) * y * (c₀ : G)⁻¹ ∈ CFSG.conjugate A n₀⁻¹) ∧
       (∀ z ∈ CFSG.conjugate A n₀⁻¹, (c₀ : G)⁻¹ * z * (c₀ : G) ∈ A) := by
   have hcard_sup : Nat.card ↥(A ⊔ R) = Nat.card A * Nat.card R :=
-    inverting_card_sup_eq_mul hAR hA_inf_R
+    RankThree.PartTwo.Sec16.Proof163U35.Conf684.card_sup_of_inf_eq_bot hAR hA_inf_R
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hR2
   let A' : Subgroup G := CFSG.conjugate A n₀⁻¹
   have hA'eq : A' = A.map (MulAut.conj n₀).toMonoidHom := by
     change CFSG.conjugate A n₀⁻¹ = A.map (MulAut.conj n₀).toMonoidHom
     rw [CFSG.conjugate]
     simp only [inv_inv]
-  have hA'card : Nat.card A' = Nat.card A := card_conjugate_eq A n₀⁻¹
+  have hA'card : Nat.card A' = Nat.card A := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card A n₀⁻¹
   have hA'3 : IsPGroup 3 A' := by
     rw [hA'eq]
     exact hA3.map (MulAut.conj n₀).toMonoidHom
@@ -1477,7 +1391,7 @@ private theorem inverting_exists_r_conj {A R : Subgroup G} {n₀ a b c : G}
   obtain ⟨c₀, hle1', hmem_inv⟩ :=
     inverting_exists_c₀_conj hA haA hbA hcA hA3 hAcard hR2 hAR hA_inf_R hxpaR hxpbR hxpcR
   let c₁ : ↥(A ⊔ R) := c₀⁻¹
-  obtain ⟨bc, hbcA, r, hrR, hbc_r⟩ := (mem_sup_of_le_normalizer hAR).mp c₁.2
+  obtain ⟨bc, hbcA, r, hrR, hbc_r⟩ := (mem_sup_iff_mul_of_le_normalizer hAR).mp c₁.2
   have hbcrc : bc * r = (c₀ : G)⁻¹ := by
     have hc₁ : (c₁ : G) = (bc : G) * r := by rw [hbc_r]
     rw [← hc₁]; rfl
@@ -1550,7 +1464,7 @@ private theorem inverting_exists_inverting_mod_R {H X L Q I : Subgroup G} (h : S
   have hbI : b ∈ I := hle11 hbL
   have hcI : c ∈ I := hle21 hcL
   have hLQ : L ⊓ Q = CFSG.Open.pCoreOf 2 L := by
-    simpa only [conjugate_one] using conjugate_inf_pCoreOf_eq h (X.one_mem : (1 : G) ∈ X)
+    simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using conjugate_inf_pCoreOf_eq h (X.one_mem : (1 : G) ∈ X)
   obtain ⟨n₀, hn₀L, hn₀inv⟩ := exists_inverting_pCoreOf (_Q := Q) h.L_alt haL ha3
   have hn₀I : n₀ ∈ I := le_I h hn₀L
   have hpCore_le_Q : CFSG.Open.pCoreOf 2 L ≤ Q := by rw [← hLQ]; exact inf_le_right
@@ -1558,7 +1472,7 @@ private theorem inverting_exists_inverting_mod_R {H X L Q I : Subgroup G} (h : S
     commutator_conjugate_le h hx0X hx1X hne.1
   have hle02Q : ⁅Lc L x 0, Lc L x 2⁆ ≤ Q :=
     commutator_conjugate_le h hx0X hx2X hne.2.1
-  have hn₀L0 : n₀ ∈ Lc L x 0 := by simpa only [Lc, pow_zero, conjugate_one] using hn₀L
+  have hn₀L0 : n₀ ∈ Lc L x 0 := by simpa only [Lc, pow_zero, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using hn₀L
   have hxpaR : n₀ * a * n₀⁻¹ * a ∈ I ⊓ Q :=
     ⟨I.mul_mem (I.mul_mem (I.mul_mem hn₀I (le_I h haL)) (I.inv_mem hn₀I)) (le_I h haL),
       hpCore_le_Q hn₀inv⟩

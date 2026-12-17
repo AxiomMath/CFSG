@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS43MasonStep
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS43MasonBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS43Parity
+import CFSG.Mathlib.Algebra.Ring.Int.Parity
 
 public section
 
@@ -457,7 +458,7 @@ theorem card_le_of_forall_not_isConj' (hP : IsPGroup 2 P) {j z : P} (hj : j * j 
     have h2n : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ', Nat.sub_add_cancel hn1]
     rw [h2n, pow_mul, hsq, ← zpow_natCast, ← zpow_mul, mul_comm (2 * b + 1), zpow_mul,
       zpow_natCast, ← hρdef]
-    exact (zpow_eq_of_mul_self hρ2 _).2 ⟨b, rfl⟩
+    exact (invol_zpow hρ2 _).2 ⟨b, rfl⟩
   rw [hn, ← pow_succ']
   apply orderOf_eq_prime_pow
   · rw [hpow]

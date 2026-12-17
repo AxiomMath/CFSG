@@ -37,7 +37,7 @@ theorem c25_5_swap {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K K'
     apply hRne
     have h1 : conjSub t' R = R := by
       rw [← h]
-      exact T7F2.conjSub_eq_of_centralizes fun r hr => hyp.hzS r (hRS hr)
+      exact Asc77.conjSub_eq_of_forall_commute fun r hr => hyp.hzS r (hRS hr)
     rw [← ht'R, h1]
   have hyp' : Hyp25 Ω K K' W S R R' z t' u₁ u₂ := { hyp with ht := ⟨ht'S, hzt'.symm, g, hg⟩ }
   have hnosq : ∀ b ∈ A ⊓ Subgroup.centralizer ({t'} : Set G), b * b ≠ z := by

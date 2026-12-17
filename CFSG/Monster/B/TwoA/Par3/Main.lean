@@ -75,7 +75,7 @@ theorem pCore_quotient_eq_bot {G : Type*} [Group G] {p : ℕ} (N : Subgroup G) [
     rw [hN]
     exact CFSG.pCore_isPGroup
   have hM : (CFSG.pCore p (G ⧸ N)).comap (QuotientGroup.mk' N) ≤ CFSG.pCore p G :=
-    le_pCore_of_normal (CFSG.pCore_normal.comap _)
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (CFSG.pCore_normal.comap _)
       (IsPGroup.comap_of_ker_isPGroup CFSG.pCore_isPGroup _
         (by rw [QuotientGroup.ker_mk']; exact hP))
   rw [eq_bot_iff]

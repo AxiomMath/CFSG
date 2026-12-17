@@ -23,7 +23,7 @@ variable {G : Type} [Group G] [Finite G] {D : Set G} {hC : HypothesisC D}
 theorem odd_card_oddLineImage (ε : Set G) : Odd (Nat.card (oddLineImage hC ε)) := by
   have hR : Odd (Nat.card (rBlock D ε)) := by
     rw [rBlock, Subgroup.card_map_of_injective (fun x y h => Subtype.ext h)]
-    exact CFSG.ABGLocalTools.odd_card_oddCore
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have h1 : Nat.card (oddLineImage hC ε) ∣
       Nat.card ↥((rBlock D ε ⊓ lineGroup D hC.alpha ε).subgroupOf (Halpha D hC.alpha)) :=
     Subgroup.card_map_dvd ((rBlock D ε ⊓ lineGroup D hC.alpha ε).subgroupOf
@@ -66,7 +66,7 @@ private theorem cimg_mem_oddCore_map {X : Subgroup G} {y : G}
       (MulEquiv.subgroupMap (MulAut.conj y) X b) from rfl,
       MulEquiv.subgroupCongr_apply, MulEquiv.coe_subgroupMap_apply, MulAut.conj_apply]
   have hodd : Subgroup.map e.toMonoidHom (CFSG.oddCore X) = CFSG.oddCore X :=
-    CFSG.ABGLocalTools.oddCore_map_mulEquiv e
+    ABGTheoremB.Setting.oddCore_map_mulEquiv_aux e
   have hmem : e (⟨o, ho⟩ : CFSG.oddCore X) ∈ CFSG.oddCore X := by
     have h := Subgroup.mem_map_of_mem e.toMonoidHom ho
     rwa [hodd] at h

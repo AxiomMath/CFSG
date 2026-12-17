@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.ChevTwo.OppCl.Toolkit
+import CFSG.LieType.ChevTwo.OppCl.ToolkitFixCoset
 
 public section
 
@@ -75,7 +76,7 @@ theorem exists_fixed_coset_H [Finite V] (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2)
     obtain ⟨h', hh'⟩ := hN r hr g
     rw [conj_permOfRep ρ r g h' hh', ← map_inv, ← map_mul]
     exact Subgroup.mem_map_of_mem _ (hg r hr h' hh')
-  obtain ⟨c', ⟨c, hcG, rfl⟩, hcomm, hcoset⟩ := exists_fixed_coset p hp2 Rh hR
+  obtain ⟨c', ⟨c, hcG, rfl⟩, hcomm, hcoset⟩ := TK.exists_fixed_coset p hp2 Rh hR
     (G.map (permOfRep ρ)) hG' (N.map (permOfRep ρ)) (Subgroup.map_mono hNG) hNn'
     (hN2.map (permOfRep ρ)) (permOfRep ρ g) (Subgroup.mem_map_of_mem _ hgG) hg'
   refine ⟨c, hcG, fun r hr v => ?_, ?_⟩

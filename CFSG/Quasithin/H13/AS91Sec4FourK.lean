@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec4Three
 public import CFSG.GF2Type.Aschbacher1976Full.HSGL3
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -46,7 +47,7 @@ theorem facts_of_theta {Zs K : Subgroup G}
   have hmem : ∀ x : ↥(normalizer (Zs : Set G)), θ x = 1 ↔ (x : G) ∈ centralizer (Zs : Set G) :=
     fun x => by rw [← MonoidHom.mem_ker, hθk, mem_subgroupOf]
   have htop : (K.subgroupOf (normalizer (Zs : Set G))).map θ = ⊤ := by
-    have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     have := hK'n.map θ hθs
     refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal _).resolve_left fun hbot => ?_
     obtain ⟨u, huK, huC⟩ := hne

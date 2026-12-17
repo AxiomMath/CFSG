@@ -33,7 +33,7 @@ theorem NHyp.map {α : ↥Γ →* PGL3 F} {K : Subgroup (PGL3 F)} (h : NHyp Γ L
     rw [← Subgroup.map_map] at hx
     obtain ⟨x', hx', rfl⟩ := hx
     obtain ⟨p', hp', rfl⟩ := hp
-    rw [pCoreOf_map_inj φ.toMonoidHom φ.injective]
+    rw [ASVolI.burnsideB46_pCoreOf_map φ.toMonoidHom φ.injective]
     exact ⟨_, h.comm_X x' hx' p' hp', by simp only [map_mul, map_inv]⟩
 
 theorem concl_congr {α α' : ↥Γ →* GL (Fin 3) F ⧸ Subgroup.center (GL (Fin 3) F)}

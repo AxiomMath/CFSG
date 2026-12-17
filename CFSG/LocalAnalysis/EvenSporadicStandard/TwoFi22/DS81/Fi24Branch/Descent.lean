@@ -1,7 +1,9 @@
 module
 
 public import Mathlib.Algebra.Group.Subgroup.Basic
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 
 public section
 

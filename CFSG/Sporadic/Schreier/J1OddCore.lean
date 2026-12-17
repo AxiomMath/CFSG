@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.MathieuOddCoreTransport
 public import CFSG.Foundations.Basic
 public import CFSG.Sporadic.Schreier.J1Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ theorem ctugs_j1_involution_centralizer_odd_core_free
       rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
       exact ht
     rw [← (j1P_involution_centralizer _ hu hou).1, ← map_centralizer_subtype,
-      Subgroup.card_map_of_injective j1P.subtype_injective, ← map_centralizer_equiv,
+      Subgroup.card_map_of_injective j1P.subtype_injective, ← map_centralizer_singleton_eq,
       Subgroup.card_map_of_injective θ.injective]
   refine ⟨hcard, ?_, ?_, hodd⟩
   · rw [← CFSG.oddCore_eq_piCore _]

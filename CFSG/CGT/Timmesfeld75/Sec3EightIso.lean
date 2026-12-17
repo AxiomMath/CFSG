@@ -42,7 +42,7 @@ theorem Sec3.card_map_dihedral [hN : ((cfgM T T₁).subgroupOf (T ⊔ T₁)).Nor
   have : NeZero n := ⟨hn.pos.ne'⟩
   have hp : IsPGroup 2 ((T.subgroupOf (T ⊔ T₁)).map
       (QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁)))) :=
-    isPGroup_two_of_isElemAbelian hS.isElemAbelian_map
+    Quasithin.G92.isPGroup_two_of_elem hS.isElemAbelian_map
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hp
   have hdvd : Nat.card ((T.subgroupOf (T ⊔ T₁)).map
       (QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁)))) ∣ 2 * n := by

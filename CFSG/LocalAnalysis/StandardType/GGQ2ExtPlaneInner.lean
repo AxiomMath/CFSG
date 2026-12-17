@@ -47,10 +47,15 @@ theorem extInner_A1_even (hNe : NbrChainEvenSigned) {t : ℕ} (ht : 5 ≤ t) (ho
     rw [hz]
     exact Submodule.span_singleton_smul_eq (isUnit_iff_ne_zero.mpr hs') _
   have hdet : W.cartan.det = 4 := by
-    have hsub : W.cartan.submatrix f f = CartanMatrix.D (t - 1) := Matrix.ext fun p q => hcart p q
-    rw [← Matrix.det_submatrix_equiv_self f W.cartan, hsub]
+    have hsub : W.cartan.submatrix f f = (CartanMatrix.D (t - 1)).submatrix Fin.rev Fin.rev :=
+        Matrix.ext fun p q => hcart p q
+    rw [← Matrix.det_submatrix_equiv_self f W.cartan, hsub,
+      show (CartanMatrix.D (t - 1)).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D (t - 1)).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self]
     exact CartanMatrix.D_det (by omega)
-  refine ⟨W, ⟨?_, ?_⟩, ?_, t - 1, CartanMatrix.D (t - 1), f, hcart, ggQ2WeylInner_D_odd h5 hodd⟩
+  refine ⟨W, ⟨?_, ?_⟩, ?_, t - 1, (CartanMatrix.D (t - 1)).submatrix Fin.rev Fin.rev, f, hcart,
+      ggQ2WeylInner_D_odd h5 hodd⟩
   · show W.toLin.weyl = PlaneRaw.normalizerOf (.orthogonal 0) t k
     rw [hweyl, hk, normalizerOf_zero_even]
   · intro v

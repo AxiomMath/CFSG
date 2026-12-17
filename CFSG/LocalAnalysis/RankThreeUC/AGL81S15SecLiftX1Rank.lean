@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecLiftX1Lift
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecLiftX1Setting
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521PG
 import CFSG.RankThree.PartOne.S12.Sec13Zero
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -56,7 +57,7 @@ theorem gnA_le_map_normalizer_two_of_le_gnImg_sup {T T₁ T₂ L : Subgroup X}
   have := hLn
   have hLn₁ : (L.subgroupOf (L ⊔ T)).Normal := Subgroup.normal_subgroupOf
   have hsl₁ := gnA_le_map_normalizer_two_of_sup_eq_top hgn₁ hg₁
-    ⟨isC2_subgroupOf_of_normal hLn hLM hC2, rfl⟩ hLn₁ (sup_subgroupOf_sup_eq_top L T)
+    ⟨isC2_subgroupOf_of_normal hLn hLM hC2, rfl⟩ hLn₁ (subgroupOf_sup_eq_top L T)
   have hq := hcomp.1.2.2
   have hT₂M : T₂ ≤ L ⊔ T := hg.pair.le₂.trans le_sup_right
   refine le_trans (inf_le_right : gnA T T₂ (L.map (toStar T)) ≤ L.map (toStar T))
@@ -112,7 +113,7 @@ theorem exists_rank_two_of_bad_of_gnSixAll (hT : LieOddRankTable) (hKSMAlt : KSM
     exact small1522_map_toStar_of_small1522_subgroupOf le_sup_right le_sup_left hLn hq hs
   obtain ⟨Ti, r, hTi, hr, hr2, hrk⟩ := exists_rank_two_of_bad_gen hT hKSMAlt hKSMOdd hKSMU4
     hKSML3 k517_4b hl₁ hLn₁ h20₁
-    (gnA_le_map_normalizer_two_of_sup_eq_top hgn₁ hg₁ hl₁.lift hLn₁ (sup_subgroupOf_sup_eq_top L T))
+    (gnA_le_map_normalizer_two_of_sup_eq_top hgn₁ hg₁ hl₁.lift hLn₁ (subgroupOf_sup_eq_top L T))
     hbad₁
   have hback : ∀ U : Subgroup X, U ≤ T → 2 ≤ CFSG.Open.pRank r
       (Subgroup.normalizer ((U.subgroupOf (L ⊔ T) : Subgroup ↥(L ⊔ T)) : Set ↥(L ⊔ T)) ⊓
@@ -127,7 +128,7 @@ theorem exists_rank_two_of_bad_of_gnSixAll (hT : LieOddRankTable) (hKSMAlt : KSM
     exact Subgroup.mem_inf.mpr ⟨hxN, Subgroup.mem_subgroupOf.mp hxL⟩
   rcases hTi with rfl | rfl
   · exact ⟨T₁, r, Or.inl rfl, hr, hr2, hback T₁ (hl.good.pair.le_center.trans
-      (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self T)) hrk⟩
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T)) hrk⟩
   · exact ⟨T₂, r, Or.inr rfl, hr, hr2, hback T₂ hl.good.pair.le₂ hrk⟩
 
 end CFSG.LocalAnalysis.RankThreeUC.S15

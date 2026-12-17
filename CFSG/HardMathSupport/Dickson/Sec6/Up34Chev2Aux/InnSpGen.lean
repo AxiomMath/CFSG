@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnUniBlock
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnUniCore
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnOrbit
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicBlocks
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -44,10 +45,10 @@ theorem nonempty_mulEquiv_commutator_ker {G Q : Type*} [Group G] [CommGroup Q] (
 
 theorem card_commutator_quotient_le (A : Subgroup X) [Finite ↥A] :
     Nat.card (↥⁅A, A⁆ ⧸ Subgroup.center ↥⁅A, A⁆) ≤ Nat.card ↥A := by
-  have : Finite ↥⁅A, A⁆ := Finite.of_injective (Subgroup.inclusion (commutator_le_self_orb A))
+  have : Finite ↥⁅A, A⁆ := Finite.of_injective (Subgroup.inclusion (Subgroup.commutator_le_self A))
     (Subgroup.inclusion_injective _)
   exact (Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)).trans
-    (Subgroup.card_le_of_le (commutator_le_self_orb A))
+    (Subgroup.card_le_of_le (Subgroup.commutator_le_self A))
 
 theorem false_of_card_lt (A : Subgroup X) [Finite ↥A] (h : Nat.card ↥A < 20160)
     (hL : IsLThreeFour (↥⁅A, A⁆ ⧸ Subgroup.center ↥⁅A, A⁆)) : False := by
@@ -92,7 +93,7 @@ theorem hno_gl_block (hO : LieOrderFormulasInput) {X T : Type} [Group X] [Group 
     refine Units.ext ?_
     rw [Units.val_mul, Units.val_mul]
     exact (CFSG.RankThree.PartOne.KCUnitary.End_commute_of_finrank_le_one (by omega) _ _).eq
-  have h4' := CFSG.RankThree.PartOne.KCSpIsotypic.exists_finset_card_four_of_card h4
+  have h4' := exists_finset_card_four_of_le h4
   have hqk := CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_ker_det hm2 (Or.inr h4')
   obtain ⟨eD⟩ := nonempty_mulEquiv_commutator_ker A φ _ hqk
   obtain ⟨e2⟩ := CFSG.RankThree.PartOne.KCUnitary.nonempty_specialLinearGroup_mulEquiv_ker_det
@@ -136,7 +137,7 @@ theorem not_isLThreeFour_of_equiv_sesqSU (hO : LieOrderFormulasInput) {f' : ℕ}
     have hadm : StatedLieAdmissible .PSL 2 2 f' :=
       ⟨Nat.prime_two, hE.one_le, le_rfl, fun hc => by have := (Prod.mk.inj hc).2; omega,
         fun hc => by have := (Prod.mk.inj hc).2; omega⟩
-    have hmodel := lieModel_centerQuotient_of_equiv_SL_c2 hadm hE.card_fixedField (e.trans e2)
+    have hmodel := lieModel_centerQuotient_of_equiv_SL hadm hE.card_fixedField (e.trans e2)
     intro hL
     rcases isLThreeFour_cases_psl_two hO hmodel hL with ⟨h1, -⟩ | ⟨h1, -⟩ <;> omega
   ·
@@ -227,7 +228,7 @@ theorem card_statedSp_ne_twenty160 {f s : ℕ} (hf : 1 ≤ f) (hs : 1 ≤ s) {K 
   have hne : ∏ j ∈ Finset.Icc 1 s, ((2 ^ f) ^ (2 * j) - 1) ≠ 0 := hodd.pos.ne'
   have h2 : (2 ^ (f * s ^ 2) * ∏ j ∈ Finset.Icc 1 s, ((2 ^ f) ^ (2 * j) - 1)).factorization 2 =
       (20160 : ℕ).factorization 2 := by rw [h]
-  rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hne, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hodd.not_two_dvd_nat),
     factorization_twenty_thousand_two] at h2

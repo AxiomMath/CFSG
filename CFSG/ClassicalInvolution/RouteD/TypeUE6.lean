@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeUFive
 public import CFSG.ClassicalInvolution.RouteD.LocalTwin
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -93,7 +95,7 @@ theorem PhanE6Frame.nonempty_extModel (F : PhanE6Frame p f) (hp2 : p ≠ 2) (hq 
     intro i
     have : Group.IsPerfect (Su (GaloisField p (2 * f)) p f 2) := isPerfect_su_two hK hq
     obtain ⟨φ⟩ := F.chain.iso i
-    have h := typeU_range_perfect_of_perfect ((F.V i).subtype.comp φ.toMonoidHom)
+    have h := range_le_commutator_of_perfect ((F.V i).subtype.comp φ.toMonoidHom)
     rwa [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr φ.surjective, Subgroup.map_top,
       Subgroup.range_subtype] at h
   have hTperf : ∀ R ∈ fundamentalSubgroups .twistedE6 (twistedE6Datum p f), R ≤ ⁅R, R⁆ := by
@@ -123,7 +125,7 @@ theorem PhanE6Frame.nonempty_extModel (F : PhanE6Frame p f) (hp2 : p ≠ 2) (hq 
   · intro R hR
     obtain ⟨g, hg⟩ := (mem_longRootSetU_iff (by norm_num : 2 ≤ 6)).mp ((he R).mp hR)
     have h1 : R.map (ψ.comp e.toMonoidHom) = conjSub (ψ g) (F.V 0) := by
-      rw [← Subgroup.map_map, hg, map_map_conj, hrootψ]
+      rw [← Subgroup.map_map, hg, map_map_conj_comm, hrootψ]
       rfl
     have h2 : conjSub (ψ g) (F.V 0) ∈ fundamentalSubgroups .twistedE6 (twistedE6Datum p f) :=
       conjSub_mem_fundamentalSubgroups (F.V_mem 0) (ψ g)
@@ -150,7 +152,7 @@ theorem PhanE6Frame.nonempty_extModel (F : PhanE6Frame p f) (hp2 : p ≠ 2) (hq 
         ⁅rootSU2 (GaloisField p (2 * f)) p f (by norm_num : 2 ≤ 6),
           rootSU2 (GaloisField p (2 * f)) p f (by norm_num : 2 ≤ 6)⁆ := by
       have : Group.IsPerfect (Su (GaloisField p (2 * f)) p f 2) := isPerfect_su_two hK hq
-      exact typeU_range_perfect_of_perfect (blockEmb (GaloisField p (2 * f)) p f 6 2 0
+      exact range_le_commutator_of_perfect (blockEmb (GaloisField p (2 * f)) p f 6 2 0
         (by norm_num))
     have h2 := map_perfect (MulAut.conj g).toMonoidHom hperfroot
     have h3 := map_perfect e.symm.toMonoidHom (hg ▸ h2)

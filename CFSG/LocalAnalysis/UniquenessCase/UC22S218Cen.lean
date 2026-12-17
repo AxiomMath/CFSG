@@ -1,39 +1,13 @@
 module
 
 public import CFSG.GroupTheory.SteinbergBSQuotientLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open Subgroup
-
-theorem uc22s218_exists_section_of_coprime_ker {R H : Type*} [Group R] [Group H] [Finite R]
-    (ρ : R →* H) (hρ : Function.Surjective ρ)
-    (hcop : Nat.Coprime (Nat.card ρ.ker) (Nat.card H)) :
-    ∃ s : H →* R, ∀ x, ρ (s x) = x := by
-  have hidx : ρ.ker.index = Nat.card H := by
-    rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hρ, Subgroup.card_top]
-  obtain ⟨C, hC⟩ :=
-    Subgroup.exists_right_complement'_of_coprime (N := ρ.ker) (by rw [hidx]; exact hcop)
-  let φ : C →* H := ρ.comp C.subtype
-  have hinj : Function.Injective φ := by
-    rw [injective_iff_map_eq_one]
-    intro c hc
-    exact Subtype.ext (Subgroup.disjoint_def.mp hC.disjoint hc c.2)
-  have hsurj : Function.Surjective φ := by
-    intro h
-    obtain ⟨r, rfl⟩ := hρ h
-    obtain ⟨⟨⟨n, hn⟩, c⟩, hnc⟩ := hC.2 r
-    refine ⟨c, ?_⟩
-    have hn1 : ρ n = 1 := hn
-    have : r = n * (c : R) := hnc.symm
-    change ρ (c : R) = ρ r
-    rw [this, map_mul, hn1, one_mul]
-  let e : C ≃* H := MulEquiv.ofBijective φ ⟨hinj, hsurj⟩
-  refine ⟨C.subtype.comp e.symm.toMonoidHom, fun x => ?_⟩
-  change φ (e.symm x) = x
-  exact e.apply_symm_apply x
 
 theorem uc22s218_exists_lift_hom_of_coprime {X : Type*} [Group X] [Finite X] (K : Subgroup X)
     [K.Normal] (C : Subgroup X) (hC : ∀ l : X, ∃ c ∈ C, c⁻¹ * l ∈ K) (P : Subgroup (X ⧸ K))
@@ -60,7 +34,7 @@ theorem uc22s218_exists_lift_hom_of_coprime {X : Type*} [Group X] [Finite X] (K 
       exact (QuotientGroup.eq_one_iff (c : X)).1 h2
     rw [← Subgroup.card_map_of_injective Pre.subtype_injective]
     exact Subgroup.card_dvd_of_le h1
-  obtain ⟨s, hs⟩ := uc22s218_exists_section_of_coprime_ker ρ hρ
+  obtain ⟨s, hs⟩ := exists_section_of_coprime ρ hρ
     (Nat.Coprime.coprime_dvd_left hker hcop.symm)
   refine ⟨Pre.subtype.comp s, fun a => (s a).2.1, fun a => ?_⟩
   have h := congrArg Subtype.val (hs a)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.K133.PerfectUnip4
 public import CFSG.RankThree.PartOne.K133.ProjUnip3
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -9,18 +12,6 @@ namespace CFSG.RankThree.PartOne.K133
 
 open CFSG.Assembly.LowTwoRank Matrix Module
 open scoped commutatorElement
-
-theorem one_add_pow_of_sq_eq_zero {R : Type*} [Ring R] {N : R} (h : N * N = 0) (k : ℕ) :
-    (1 + N) ^ k = 1 + (k : R) * N := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih]
-    have : (1 + (k : R) * N) * (1 + N) = 1 + ((k : R) + 1) * N + (k : R) * (N * N) := by
-      noncomm_ring
-    rw [this, h]
-    push_cast
-    simp
 
 theorem exists_unip_normalization {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p]
     {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n] (a : GL n K) (c : Kˣ)
@@ -148,7 +139,7 @@ theorem hom_perfect_pow_eq_one_four' {K : Type} [Field K] [Finite K] {p : ℕ} [
     obtain ⟨k, rfl⟩ := hK μ₁ μ₂ hμ₁p hμ₂p hsqm hN₁0 c hN₂c
     have hN₂eq : N₂ = (k : K) • N₁ := hN₂c
     have hpow : (1 + N₁) ^ k = 1 + (k : K) • N₁ := by
-      have := one_add_pow_of_sq_eq_zero hsqm k
+      have := one_add_pow_of_mul_self_eq_zero hsqm k
       rw [this]
       congr 1
       rw [← nsmul_eq_mul, Nat.cast_smul_eq_nsmul]
@@ -211,7 +202,7 @@ theorem statedProj_four_no_config' {K : Type} [Field K] [Finite K] {p : ℕ} [Fa
     rw [StatedScalars, ← Matrix.GeneralLinearGroup.center_eq_range_scalar] at hz'
     exact Subtype.ext (Subgroup.mem_center_iff.1 hz' (m : GL ι K))
   let mk : M →* StatedProj M := QuotientGroup.mk' Z
-  have hKperf : Group.IsPerfect Kb := isPerfect_of_simple_nonabelian hKn
+  have hKperf : Group.IsPerfect Kb := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hKn
   set P₀ : Subgroup M := ⁅Kb.comap mk, Kb.comap mk⁆ with hP₀
   have hP₀perf : Group.IsPerfect P₀ := CFSG.RankThree.SubgroupLists.isPerfect_commutator_comap hZc Kb
   have hP₀map : P₀.map mk = Kb := CFSG.RankThree.SubgroupLists.map_commutator_comap Kb

@@ -922,7 +922,7 @@ theorem q16_false_split (hR : Nat.card ↥(Rc X) ≤ 2) (hQ : Nat.card ↥(CFSG.
         rw [htop]
         trivial
       exact Subgroup.mem_subgroupOf.1 this
-    obtain ⟨x, hxN, hxS⟩ := _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    obtain ⟨x, hxN, hxS⟩ := _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hnorm : ∀ s ∈ C.q16S, (x : G) * s * (x : G)⁻¹ ∈ C.q16S := by
       intro s hs
       have := (Subgroup.mem_normalizer_iff.1 hxN ⟨s, hST hs⟩).1 (Subgroup.mem_subgroupOf.2 hs)

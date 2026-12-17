@@ -17,10 +17,6 @@ open scoped commutatorElement
 set_option linter.unusedSectionVars false
 
 
-theorem isQuasisimple_of_mulEquiv' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.IsQuasisimple X) : CFSG.IsQuasisimple Y :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv e h
-
 section Setup
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
@@ -59,7 +55,7 @@ theorem LangSetup.exists_step_frobTwist_adjoint {r e : ℕ} [Fact r.Prime] [Char
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hPfix.2]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hnC)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hnC)
   · rw [frobTwistGL_apply]
     show S.D.n * S.D.Φ g * S.D.n⁻¹ = _
     rw [hΦ g, hFrE]
@@ -108,7 +104,7 @@ theorem LangSetup.isQuasisimple_rationalComponent_twoDT
   have := hchar
   have hΨ : IsRootComponent (componentRoots (rootCharHom a) i) := isRootComponent_componentRoots i
   have hSC : ∀ T : Set (Fin τ.rank → ℤ), torusGroup τ L ⊔ rootSpan τ L T ≤ adjointGroup τ L :=
-    fun T => sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    fun T => sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   obtain ⟨v, hv, hmaps, hpos, hG⟩ := S.exists_isGraphTwistT hT i hkind h5
   have hiso := S.iform_rhoTwist v
   have hinj := injective_of_iform _ hiso
@@ -135,7 +131,7 @@ theorem LangSetup.isQuasisimple_rationalComponent_twoDT
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ L ⟨y, hyM⟩ = v := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ componentRoots (rootCharHom a) i,
       (rootSubgroup τ L γ).map (frobTwistGL τ L r e (y * Q)) =
@@ -147,7 +143,7 @@ theorem LangSetup.isQuasisimple_rationalComponent_twoDT
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      CFSG.RankThree.Lattice.GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots (componentRoots (rootCharHom a) i), ∀ A : SL2 L,
@@ -199,7 +195,7 @@ theorem LangSetup.isQuasisimple_rationalComponent_twoDT
     S.rationalRoots_eq_of_five_leT hT i h5
   have hspan : (rootSpan τ L (componentRoots (rootCharHom a) i)).map φ =
       rootSpan τ L (componentRoots (rootCharHom a) i) :=
-    CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (inv_mem hzN)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (inv_mem hzN)
   have hRmap : (rationalComponent S.ρ S.Γ (rootCharHom a) i).map φ =
       ⁅rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ ⁅M', M'⁆,
         rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ ⁅M', M'⁆⁆ := by
@@ -224,7 +220,7 @@ theorem LangSetup.isQuasisimple_rationalComponent_twoDT
   have e' : rationalComponent S.ρ S.Γ (rootCharHom a) i ≃* C :=
     ((rationalComponent S.ρ S.Γ (rootCharHom a) i).equivMapOfInjective φ hφinj).trans
       (MulEquiv.subgroupCongr hRC)
-  exact isQuasisimple_of_mulEquiv' e'.symm hCqs
+  exact LocalCores.isQuasisimple_of_mulEquiv e'.symm hCqs
 
 theorem LangSetup.isQuasisimple_rationalComponent_twoD
     (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)

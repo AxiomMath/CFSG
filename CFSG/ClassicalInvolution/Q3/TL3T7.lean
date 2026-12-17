@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T5
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem ThinStd.nbrAdj_of_centX_mul {M N N' : Subgroup G} (hN : MaxAdj (nbrAdj �
   have hN'u : ∀ n ∈ N', n * u = u * n := by
     intro n hn
     have h1 : (u * u') * n = n * (u * u') := hc N' hN' n hn
-    have h2 : n * u' = u' * n := comm_of_conj_eq (hu'.conj_eq (conjSub_eq_self_of_mem hn))
+    have h2 : n * u' = u' * n := comm_of_conj' (hu'.conj_eq (conjSub_eq_self_of_mem hn))
     calc n * u = n * (u * u') * u'⁻¹ := by group
       _ = (u * u') * n * u'⁻¹ := by rw [← h1]
       _ = u * (u' * n) * u'⁻¹ := by group

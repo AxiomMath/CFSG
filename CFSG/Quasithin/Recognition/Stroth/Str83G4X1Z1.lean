@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4XNat2
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Shape5
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -66,7 +67,7 @@ private theorem str83G4_le_centralizerMod_z2
   have hwN : d.w ∈ Subgroup.normalizer (Z2 L1 L2 S : Set G) := hNZ2P2 (hL2P2 d.hwH2)
   have hCw : CFSG.conjugate S d.w ≤ centralizerMod (Z2 L1 L2 S) ⊤ I := by
     intro x hx
-    have hxS : d.w * x * d.w⁻¹ ∈ S := (CFSG.mem_conjugate_iff S d.w x).mp hx
+    have hxS : d.w * x * d.w⁻¹ ∈ S := (ComponentClassification.LiteratureLocal.mem_conjugate_iff' S d.w x).mp hx
     have hsC : d.w * x * d.w⁻¹ ∈ centralizerMod (Z2 L1 L2 S) ⊤ I := hCS hxS
     have hsN : d.w * x * d.w⁻¹ ∈ Subgroup.normalizer (Z2 L1 L2 S : Set G) :=
       (mem_centralizerMod.mp hsC).2.1
@@ -81,9 +82,9 @@ private theorem str83G4_le_centralizerMod_z2
       have hw2N : d.w * d.w ∈ Subgroup.normalizer (str83X L1 L2 S : Set G) :=
         le_normalizer_str83X L1 L2 S hw2P1
       have hyI : d.w * y * d.w⁻¹ ∈ I := by
-        refine Subgroup.mem_inf.mpr ⟨(CFSG.mem_conjugate_iff (str83X L1 L2 S) d.w y).mp hy.2,
+        refine Subgroup.mem_inf.mpr ⟨(ComponentClassification.LiteratureLocal.mem_conjugate_iff' (str83X L1 L2 S) d.w y).mp hy.2,
           ?_⟩
-        refine (CFSG.mem_conjugate_iff (str83X L1 L2 S) d.w (d.w * y * d.w⁻¹)).mpr ?_
+        refine (ComponentClassification.LiteratureLocal.mem_conjugate_iff' (str83X L1 L2 S) d.w (d.w * y * d.w⁻¹)).mpr ?_
         rw [show d.w * (d.w * y * d.w⁻¹) * d.w⁻¹ =
           (d.w * d.w) * y * (d.w * d.w)⁻¹ by group]
         exact (Subgroup.mem_normalizer_iff.mp hw2N y).mp hy.1

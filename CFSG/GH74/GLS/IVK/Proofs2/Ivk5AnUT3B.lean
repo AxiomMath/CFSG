@@ -2,6 +2,8 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.GH74.GLS.Bg.TwoGroups.L23Models
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,23 +13,6 @@ open CFSG.GH74.GLS.Bg.TwoGroups CFSG.GH74.GLS.Bg.TwoGroups.L23 CFSG
 open scoped commutatorElement
 
 namespace UT3Aux
-
-theorem mem_zpowers_iff_of_sq_eq_one {G : Type*} [Group G] {g : G} (h : g * g = 1) {x : G} :
-    x ∈ Subgroup.zpowers g ↔ x = 1 ∨ x = g := by
-  constructor
-  · intro hx
-    obtain ⟨k, hk'⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← hk']
-    have h2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact h
-    have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left
-      rw [hk, h0, add_zero, zpow_mul, h2, one_zpow]
-    · right
-      rw [hk, h1, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact Subgroup.mem_zpowers _
 
 @[expose] def omegaCoeff (x y : F4c) : ZMod 2 := (x * y).b
 
@@ -42,10 +27,6 @@ theorem omegaCoeff_add_right (x y y' : F4c) :
 theorem omegaCoeff_zero_left (y : F4c) : omegaCoeff 0 y = 0 := by revert y; decide
 
 theorem omegaCoeff_zero_right (x : F4c) : omegaCoeff x 0 = 0 := by revert x; decide
-
-theorem F4c_add_self (x : F4c) : x + x = 0 := by revert x; decide
-
-theorem zmod2_add_self (u : ZMod 2) : u + u = 0 := by revert u; decide
 
 @[ext] structure Ext32 where
   a : F4c
@@ -100,7 +81,7 @@ instance : Group Ext32 where
     · simp only [mul_def, one_def, inv_def]
       calc x.s + omegaCoeff x.a x.b + x.s + omegaCoeff x.a x.b
           = (x.s + x.s) + (omegaCoeff x.a x.b + omegaCoeff x.a x.b) := by ring
-        _ = 0 := by rw [zmod2_add_self, zmod2_add_self, add_zero]
+        _ = 0 := by rw [two_add_self, two_add_self, add_zero]
 
 @[expose] def z : Ext32 := ⟨0, 0, 1⟩
 
@@ -109,7 +90,7 @@ theorem mul_self_z : z * z = 1 := by decide
 theorem z_ne_one : z ≠ 1 := by decide
 
 theorem mem_zpowers_z_iff (x : Ext32) : x ∈ Subgroup.zpowers z ↔ x.a = 0 ∧ x.b = 0 := by
-  rw [mem_zpowers_iff_of_sq_eq_one mul_self_z]
+  rw [wsup_mem_zpowers_iff mul_self_z]
   revert x
   decide
 
@@ -174,7 +155,7 @@ theorem proj_surjective : Function.Surjective proj := fun y => ⟨⟨y.a, y.b, �
 
 theorem ker_proj : proj.ker = Subgroup.zpowers (⟨0, 0, 1⟩ : UT3 F4c) := by
   ext x
-  rw [MonoidHom.mem_ker, mem_zpowers_iff_of_sq_eq_one
+  rw [MonoidHom.mem_ker, wsup_mem_zpowers_iff
     (by decide : (⟨0, 0, 1⟩ : UT3 F4c) * ⟨0, 0, 1⟩ = 1)]
   revert x
   decide

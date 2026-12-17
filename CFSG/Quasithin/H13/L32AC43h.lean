@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32AC43e
 public import CFSG.Quasithin.H13.L32AC43g
 public import CFSG.Quasithin.H13.L32AC45a
 public import CFSG.Quasithin.H13.L32AM50j
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -35,7 +36,7 @@ include C
 
 theorem isSylowTwoOf_autTK : IsSylowTwoOf C.autTK C.autK := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo C.S.hyp.fsu.sylow C.hTH
+  have hT : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo C.S.hyp.fsu.sylow C.hTH
   have hKs : (K.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer C.hKH).mpr C.hKn
   have hTK : IsSylowTwoOf (T ⊓ K) K := (show IsSylowIn 2 T H from hT).inf_normal C.hKH hKs
@@ -58,7 +59,7 @@ theorem isSylowTwoOf_autTK : IsSylowTwoOf C.autTK C.autK := by
 
 theorem ker_autKSurj_le_center (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) : C.autKSurj.ker ≤ Subgroup.center (cStar K) := by
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple C.hq C.autKSurj.ker
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy C.hq C.autKSurj.ker
     with h | h
   · exact h
   · exfalso
@@ -86,17 +87,17 @@ theorem mem_szB1 (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_
   let φ : cStar K →* ↥H ⧸ CFSG.pCore 2 ↥H :=
     QuotientGroup.lift _ ((QuotientGroup.mk' (CFSG.pCore 2 ↥H)).comp (Subgroup.inclusion C.hKH))
       fun x hx => by
-        rw [MonoidHom.mem_ker, MonoidHom.comp_apply, mk_pCore_eq_one_iff]
+        rw [MonoidHom.mem_ker, MonoidHom.comp_apply, NF314pt.yo2_mk_one_iff]
         exact hO2K (Subgroup.mem_subgroupOf.mp hx)
   show _ ∈ Subgroup.normalizer (szS1 T H K : Set (↥H ⧸ CFSG.pCore 2 ↥H)) ⊓ modO2Image H K
-  refine Subgroup.mem_inf.mpr ⟨mem_normalizer_of_conj_mem_fin fun s hs => ?_,
+  refine Subgroup.mem_inf.mpr ⟨mem_normalizer_of_forall_conj_mem fun s hs => ?_,
     mem_modO2Image'.mpr ⟨β, hβK, rfl⟩⟩
   obtain ⟨⟨t, htH⟩, htT, rfl⟩ := mem_modO2Image'.mp (Subgroup.mem_inf.mp hs).1
   obtain ⟨⟨a, haH⟩, haK, hat⟩ := mem_modO2Image'.mp (Subgroup.mem_inf.mp hs).2
   have haT : a ∈ T := by
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ((⟨t, htH⟩ : ↥H)⁻¹ * ⟨a, haH⟩) = 1 := by
       rw [map_mul, map_inv, hat, inv_mul_cancel]
-    have h2 : t⁻¹ * a ∈ T := hO2T ((mk_pCore_eq_one_iff _).mp h1)
+    have h2 : t⁻¹ * a ∈ T := hO2T ((NF314pt.yo2_mk_one_iff _).mp h1)
     have e1 : a = t * (t⁻¹ * a) := by group
     rw [e1]
     exact T.mul_mem htT h2
@@ -179,7 +180,7 @@ theorem false_of_u38
   have hkX := mem_nX_of h1332 h1334 C.S hkH hkL
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   have hP2 : IsPGroup 2 ↥C.autTK := C.isSylowTwoOf_autTK.2.1
   have hPV : ∀ p ∈ C.autTK, ∀ x ∈ vHat V H W, p x ∈ vHat V H W := by
@@ -227,7 +228,7 @@ theorem lemma14_7_43_of
   · obtain ⟨-, -, -, hF918⟩ := h30 G T L V H S K hK
     have hTK : T ≤ Subgroup.normalizer (K : Set G) := (Setting147.TH' S).trans hKn
     have hHeq' : conjClosure K T ⊔ (l1 T L V ⊔ T) = H := by
-      rw [conjClosure_T_eq_self hTK]
+      rw [L1295B.conjClosure_eq hTK]
       exact hHeq.symm
     rw [hHeq'] at hF918
     obtain ⟨W, hW⟩ := exists_topW S hF918.toHypF98

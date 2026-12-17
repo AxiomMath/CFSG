@@ -242,3 +242,15 @@ theorem rank_two_nontransitive_pair_overgroup_not_solvable
     hfirstLe hsecondLe hcontains)
 
 end CFSG.RankThreeCoreUniqueness.Helpers
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L28Red
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+public theorem not_dvd_core : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) :=
+  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (primeComplementCore_coprime 3)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L28Red

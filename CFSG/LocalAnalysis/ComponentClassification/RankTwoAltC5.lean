@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltIdent
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -114,14 +118,6 @@ theorem mul_self_of_commute_kleinFour : ∀ a : Perm (Fin 4),
 end Perm
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_one_of_odd_of_mul_self {M : Type*} [Group M] {x : M} (hodd : Odd (orderOf x))
-    (h2 : x * x = 1) : x = 1 := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, h2])
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
 
 namespace NormPair
 
@@ -248,11 +244,11 @@ theorem normalizer_le_inf (hn : 7 ≤ n) (h1 : np.HasRestrictO hc hn) :
     group
   have hoddN : Odd (Nat.card N) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
-    have hKt := tightlyEmbedded_centralizer_of_standard hc.hyp.standard
+    have hKt := standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard
     have h := hKt.2 g (by rw [normalizer_centralizer_eq hc.hyp.standard]; exact hc.not_mem)
     rwa [← centralizer_rightConjugate] at h
   have hle := np.le_of_odd_normal hc hn h1 hNK hNn hoddN
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro m hm
   exact Subgroup.mem_inf.mpr ⟨(mem_normalizer_iff.mp hxK m).mp hm.1, hle ⟨m, hm, rfl⟩⟩
 

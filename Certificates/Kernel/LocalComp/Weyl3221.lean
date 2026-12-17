@@ -5,6 +5,15 @@ public import Certificates.Kernel.LocalComp.Weyl3222
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylAbelData
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Core
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -45,10 +54,6 @@ theorem pPar_eq (i : ℕ) : pPar i = pg 7 127 pParT i := by
 theorem pLab_eq (i : ℕ) : pLab i = pg 3 7 pLabT i := by
   rw [pLab, pg3]
 
-theorem allN_eq_all (n : ℕ) (f : ℕ → Bool) : allN n f = (List.range n).all f := by
-  rw [Bool.eq_iff_iff, allN_iff, List.all_eq_true]
-  exact ⟨fun h i hi => h i (List.mem_range.1 hi), fun h i hi => h i (List.mem_range.2 hi)⟩
-
 theorem eqA8_iff {t u : Array ℕ} : eqA 8 t u = true ↔ ∀ j < 8, t[j]! = u[j]! := by
   rw [eqA, allLt_iff]
   simp only [beq_iff_eq]
@@ -77,7 +82,7 @@ theorem rep8_of_perm {t : Array ℕ} {c : ℕ} (ht : ∀ j < 8, t[j]! = spAt c j
 
 theorem isInvA8 {t : Array ℕ} {X : Equiv.Perm (Fin 8)} (ht : Rep 8 t X) :
     isInvA 8 t (invCand 8 t) = true := by
-  have hr := rep_invCand' ht
+  have hr := Raw.rep_invCand ht
   rw [isInvA, allLt_iff]
   intro i hi
   have h1 := ht ⟨i, hi⟩
@@ -88,26 +93,7 @@ theorem isInvA8 {t : Array ℕ} {X : Equiv.Perm (Fin 8)} (ht : Rep 8 t X) :
 
 theorem not_beq_true {a b : ℕ} (h : notB' (Nat.beq a b) = true) : a ≠ b := by
   rw [notB'_eq, Bool.not_eq_true'] at h
-  exact W3186.ne_of_beq_false h
-
-theorem all_congr' {l : List ℕ} {f g : ℕ → Bool} (h : ∀ i ∈ l, f i = g i) : l.all f = l.all g := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-  exact ⟨fun h' i hi => h i hi ▸ h' i hi, fun h' i hi => (h i hi).symm ▸ h' i hi⟩
-
-theorem beq_nat (a b : ℕ) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
-
-theorem nIf_eq' (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by cases c <;> rfl
-
-theorem getD_mem' {l : List ℕ} {k : ℕ} (hk : k < l.length) : l.getD k 0 ∈ l := by
-  rw [List.getD_eq_getElem _ _ hk]
-  exact List.getElem_mem _
-
-theorem tree_ne {i : ℕ} (hi : 0 < i) : Nat.beq i 0 = false := by
-  rcases i with _ | i
-  · omega
-  · rfl
+  exact CFSG.nbeq_ne h
 
 theorem p_k : (∀ i < 128, permOKK (e24 pCodes i) = true) ∧
     (∀ i < 128, ∀ j < i, e24 pCodes i ≠ e24 pCodes j) ∧ e24 pCodes 0 = spId ∧
@@ -116,7 +102,7 @@ theorem p_k : (∀ i < 128, permOKK (e24 pCodes i) = true) ∧
     ∀ i < 128, 0 < i → pPar i < i ∧ pLab i < 7 ∧ pMul (pLab i + 1) (pPar i) = i := by
   have h := kP
   unfold pListK at h
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   refine ⟨allN_spec h1, fun i hi j hj => not_beq_true (allN_spec (allN_spec h2 i hi) j hj),
     Nat.eq_of_beq_eq_true h3, fun i hi j hj => ?_, fun i hi => ?_, fun i hi hpos => ?_⟩
@@ -125,7 +111,7 @@ theorem p_k : (∀ i < 128, permOKK (e24 pCodes i) = true) ∧
   · rw [pInv_eq]
     exact Nat.eq_of_beq_eq_true (allN_spec h5 i hi)
   · have h := allN_spec h6 i hi
-    simp only [tree_ne hpos, strictB_eq', Bool.and_eq_true, Nat.blt_eq] at h
+    simp only [CFSG.tree_ne hpos, CFSG.KC.C690.gcSB, Bool.and_eq_true, Nat.blt_eq] at h
     obtain ⟨hp, hl, he⟩ := h
     rw [pPar_eq, pLab_eq, pMul_eq]
     exact ⟨hp, hl, Nat.eq_of_beq_eq_true he⟩
@@ -154,11 +140,11 @@ theorem p_list_ok : PListFacts := by
     rw [pListArr_get 0 hx, idA_get hx, hid, spId_at x hx]
   · rw [eqA8_iff]
     intro x hx
-    rw [compA_get hx, pListArr_get j hx, pListArr_get i (spAt_lt _ _), pListArr_get _ hx,
+    rw [KernelSpor.OddCore.compA_get hx, pListArr_get j hx, pListArr_get i (spAt_lt _ _), pListArr_get _ hx,
       ← hmul i hi j hj, spAt_mul _ _ hx]
   · rw [eqA8_iff]
     intro x hx
-    rw [compA_get hx, pListArr_get _ hx, pListArr_get i (spAt_lt _ _), idA_get hx,
+    rw [KernelSpor.OddCore.compA_get hx, pListArr_get _ hx, pListArr_get i (spAt_lt _ _), idA_get hx,
       ← spAt_mul _ _ hx, hinv i hi, spId_at x hx]
   · rw [eqA8_iff]
     intro x hx
@@ -213,18 +199,18 @@ theorem sub_ok {gs : List (Equiv.Perm (Fin 8))} {gi : List ℕ} {M : ℕ} {W : L
   obtain ⟨hmul, k⟩ := (bAnd_iff _ _).1 k
   obtain ⟨hinv, hw⟩ := (bAnd_iff _ _).1 k
   have hgi' := gis_spec hgi
-  refine ⟨hlen, fun k hk => ?_, fun k hk => hgi' _ (getD_mem' hk), by rwa [← bitK_eq],
+  refine ⟨hlen, fun k hk => ?_, fun k hk => hgi' _ (CFSG.getD_mem hk), by rwa [← bitK_eq],
     by simpa using hlt, fun i hi j hj hmi hmj => ?_, fun i hi hmi => ?_, fun i hi hmi => ?_⟩
   · rw [eqA8_iff]
     intro x hx
     rw [perm8Arr, getElem!_ofFn_nat _ hx, pListArr_get _ hx]
     exact hg k hk ⟨x, hx⟩
-  · have h := (bIf_true_iff _ _).1 (allN_spec hmul i hi) (by rwa [bitK_eq])
-    have h := (bIf_true_iff _ _).1 (allN_spec h j hj) (by rwa [bitK_eq])
+  · have h := (CFSG.bIf_true_iff _ _).1 (allN_spec hmul i hi) (by rwa [bitK_eq])
+    have h := (CFSG.bIf_true_iff _ _).1 (allN_spec h j hj) (by rwa [bitK_eq])
     rwa [bitK_eq, ← pMul_eq] at h
-  · have h := (bIf_true_iff _ _).1 (allN_spec hinv i hi) (by rwa [bitK_eq])
+  · have h := (CFSG.bIf_true_iff _ _).1 (allN_spec hinv i hi) (by rwa [bitK_eq])
     rwa [bitK_eq, ← pInv_eq] at h
-  · exact wordsHitK_spec ((bIf_true_iff _ _).1 (allN_spec hw i hi) (by rwa [bitK_eq]))
+  · exact wordsHitK_spec ((CFSG.bIf_true_iff _ _).1 (allN_spec hw i hi) (by rwa [bitK_eq]))
 
 theorem sub_gens_plus : ∀ k < pPlusGens.length, ∀ x : Fin 8,
     ((pPlusGens.getD k 1) x : ℕ) = spAt (e24 pCodes (pPlusIdx.getD k 0)) x := by
@@ -239,11 +225,11 @@ theorem sub_gens_q0 : ∀ k < q0Gens.length, ∀ x : Fin 8,
   decide +kernel
 
 theorem validExt_eq (m x : ℕ) : validExt m x = validK pMulT m x := by
-  rw [validExt, validK, bAnd_eq, bAnd_eq, notB'_eq, bitK_eq, bitK_eq, ← pMul_eq, allN_eq_all,
+  rw [validExt, validK, Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, notB'_eq, bitK_eq, bitK_eq, ← pMul_eq, Raw.Orb.allN_eq,
     Bool.and_assoc]
   refine congrArg (fun b => (!m.testBit x && (m.testBit (pMul x x) && b)))
-    (all_congr' fun i _ => ?_)
-  rw [bIf_eq, bitK_eq, ← pMul_eq, ← pMul_eq, beq_nat]
+    (CFSG.all_congr_mem fun i _ => ?_)
+  rw [Raw.Orb.bIf_eq, bitK_eq, ← pMul_eq, ← pMul_eq, CFSG.KC.NatBuckets.beqN]
   cases m.testBit i <;> rfl
 
 theorem bitsOf_eq (p : ℕ → Bool) : ∀ n : ℕ, Nat.rec (motive := fun _ => Nat) (nat_lit 0)
@@ -263,7 +249,7 @@ theorem bitsOf_eq (p : ℕ → Bool) : ∀ n : ℕ, Nat.rec (motive := fun _ => 
 
 theorem extMask_eq (m x : ℕ) : extMask m x = extK pMulT pInvT m x := by
   have e := bitsOf_eq (fun n => bitK m (pMulK pMulT (pInv x) n)) 128
-  rw [extK, strictN_eq', extMask, ← pInv_eq]
+  rw [extK, QMdlK.strictN_q, extMask, ← pInv_eq]
   refine congrArg (m ||| ·) (Eq.trans ?_ e.symm)
   congr 1
   funext j
@@ -280,23 +266,23 @@ theorem inListK_spec {e : ℕ} : ∀ {L : List ℕ}, inListK L e = true → e �
       exact List.mem_cons_self ..
 
 theorem subMask_eq (m M : ℕ) : subMask m M = subMaskK m M := by
-  rw [subMask, subMaskK, allN_eq_all]
-  refine all_congr' fun i _ => ?_
-  rw [bIf_eq, bitK_eq, bitK_eq]
+  rw [subMask, subMaskK, Raw.Orb.allN_eq]
+  refine CFSG.all_congr_mem fun i _ => ?_
+  rw [Raw.Orb.bIf_eq, bitK_eq, bitK_eq]
   cases m.testBit i <;> rfl
 
 theorem fixAK_eq (i n : ℕ) : fixAK (e24 pCodes i) n = fixA (pListArr i) n := by
-  rw [fixAK, fixA, allN_eq_all]
-  refine all_congr' fun j hj => ?_
-  rw [pListArr_get i (List.mem_range.1 hj), bIf_eq, bitK_eq, bitK_eq, notB'_eq]
+  rw [fixAK, fixA, Raw.Orb.allN_eq]
+  refine CFSG.all_congr_mem fun j hj => ?_
+  rw [pListArr_get i (List.mem_range.1 hj), Raw.Orb.bIf_eq, bitK_eq, bitK_eq, notB'_eq]
   cases n.testBit (spAt (e24 pCodes i) j) <;> cases n.testBit j <;> rfl
 
 theorem fx_k {i n : ℕ} (hi : i < 128) (hn : n < 256) :
     (fxAt FX i).testBit n = fixA (pListArr i) n := by
   have h := allN_spec kFX i hi
-  simp only [strictB_eq'] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   have h' := allN_spec h n hn
-  rw [bIf_eq, bitK_eq, fixAK_eq, notB'_eq] at h'
+  rw [Raw.Orb.bIf_eq, bitK_eq, fixAK_eq, notB'_eq] at h'
   cases hb : (fxAt FX i).testBit n <;> rw [hb] at h' <;> simp_all
 
 theorem foldAnd_testBit (m : ℕ) {n : ℕ} (hn : n < 256) : ∀ N : ℕ,
@@ -314,24 +300,17 @@ theorem foldAnd_testBit (m : ℕ) {n : ℕ} (hn : n < 256) : ∀ N : ℕ,
     rw [bitK_eq]
     cases hb : m.testBit N <;> simp [hb, Nat.land_eq, Nat.testBit_and]
 
-theorem length_filter_range (p : ℕ → Bool) : ∀ N : ℕ,
-    ((List.range N).filter p).length = ∑ n ∈ Finset.range N, if p n then 1 else 0
-  | 0 => rfl
-  | N + 1 => by
-    rw [List.range_succ, List.filter_append, List.length_append, length_filter_range p N,
-      Finset.sum_range_succ]
-    cases h : p N <;> simp [h]
-
 theorem fixEven_eq (m : ℕ) : fixEven m = fixK FX m := by
-  rw [fixK, strictN_eq', sumN_eq, fixEven, length_filter_range]
+  rw [fixK, QMdlK.strictN_q, sumN_eq, fixEven, CFSG.length_filter_range]
   refine Finset.sum_congr rfl fun n hn => ?_
   have hn' := Finset.mem_range.1 hn
-  rw [nIf_eq', bAnd_eq, bitK_eq, foldAnd_testBit m hn' (nat_lit 128)]
+  rw [CFSG.KC.SlpM.chk_nIf, Raw.Orb.bAnd_eq, bitK_eq]
+  erw [foldAnd_testBit m hn' (nat_lit 128)]
   have hfe : evenB n = (framePop n % 2 == 0) := by
-    rw [evenB, pop8_eq, Nat.land_eq, Nat.and_one_is_mod, beq_nat]
+    rw [evenB, pop8_eq, Nat.land_eq, Nat.and_one_is_mod, CFSG.KC.NatBuckets.beqN]
   have hall : ((List.range 128).all fun i => !m.testBit i || (fxAt FX i).testBit n) =
       (List.range 128).all fun i => !m.testBit i || fixA (pListArr i) n :=
-    all_congr' fun i hi => by rw [fx_k (List.mem_range.1 hi) hn']
+    CFSG.all_congr_mem fun i hi => by rw [fx_k (List.mem_range.1 hi) hn']
   rw [hfe]
   exact congrArg (fun b => if (framePop n % 2 == 0 && b) = true then 1 else 0) hall.symm
 
@@ -341,11 +320,11 @@ theorem layerValOK_of {k m : ℕ} (h : layerValK FX pPlusMask q1Mask q0Mask k m 
     rw [← fixEven_eq]
     exact Nat.shiftLeft_eq _ _
   unfold layerValK at h
-  rw [strictB_eq', e] at h
+  rw [CFSG.KC.C690.gcSB, e] at h
   rw [layerValOK, subMask_eq]
   generalize fixEven m * 2 ^ k = v at h ⊢
   generalize subMaskK m pPlusMask = s at h ⊢
-  simp only [bIf_eq, Nat.ble_eq, Nat.beq_eq] at h
+  simp only [Raw.Orb.bIf_eq, Nat.ble_eq, Nat.beq_eq] at h
   cases s
   · simp_all
   · simp_all
@@ -362,12 +341,12 @@ theorem layer_of {k : ℕ} {L' : List ℕ} : ∀ {L : List ℕ},
       (∀ x < 128, validExt m x = true → extMask m x ∈ L') ∧ layerValOK k m = true
   | [], _ => fun _ hm => absurd hm List.not_mem_nil
   | m :: L, h => by
-    rw [layerK_cons, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [layerK_cons, Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
     intro m' hm'
     rcases List.mem_cons.1 hm' with rfl | hm'
     · refine ⟨fun x hx hv => ?_, layerValOK_of h.2.1⟩
       have h1 := allN_spec h.1 x hx
-      rw [bIf_eq, ← validExt_eq, hv, ← extMask_eq] at h1
+      rw [Raw.Orb.bIf_eq, ← validExt_eq, hv, ← extMask_eq] at h1
       exact inListK_spec (by simpa using h1)
     · exact layer_of h.2.2 m' hm'
 
@@ -394,19 +373,19 @@ theorem u_k : (∀ i < 128, okC (e32 UC i) = true) ∧ (∀ i < 128, ∀ j < i, 
     spMul (e32 UG 1) (e32 UG 1) ≠ spId := by
   have h := kU
   unfold uListK at h
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   refine ⟨allN_spec h1, fun i hi j hj => not_beq_true (allN_spec (allN_spec h2 i hi) j hj),
     Nat.eq_of_beq_eq_true h3, fun k hk => ?_, fun i hi hpos => ?_,
     fun i hi k hk => ?_, fun i hi j hj => allN_spec (allN_spec h7 i hi) j hj, not_beq_true h8⟩
   · have h := allN_spec h4 k hk
-    simp only [strictB_eq', Bool.and_eq_true] at h
+    simp only [CFSG.KC.C690.gcSB, Bool.and_eq_true] at h
     exact ⟨h.1, h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
   · have h := allN_spec h5 i hi
-    simp only [tree_ne hpos, strictB_eq', Bool.and_eq_true, Nat.blt_eq] at h
+    simp only [CFSG.tree_ne hpos, CFSG.KC.C690.gcSB, Bool.and_eq_true, Nat.blt_eq] at h
     exact ⟨_, h.2.1, _, h.1, Nat.eq_of_beq_eq_true h.2.2⟩
   · have h := allN_spec (allN_spec h6 i hi) k hk
-    simpa only [bAnd_eq, Bool.and_eq_true] using h
+    simpa only [Raw.Orb.bAnd_eq, Bool.and_eq_true] using h
 
 theorem inL_spec {x : ℕ} (h : inL UC 128 x = true) : ∃ j < 128, e32 UC j = x := by
   obtain ⟨j, hj, e⟩ := not_allN h
@@ -508,7 +487,7 @@ theorem rep_uGen {k : ℕ} (hk : k < 4) : Rep 240 uPrimeGensArr[k]! (Φ (e32 UG 
 theorem rep_uGenInv {k : ℕ} (hk : k < 4) :
     Rep 240 (invCand 240 uPrimeGensArr[k]!) (Φ (e32 UGI k)) := by
   obtain ⟨hg, hgi, he⟩ := u_k.2.2.2.1 k hk
-  have h := rep_invCand' (rep_uGen hk)
+  have h := Raw.rep_invCand (rep_uGen hk)
   rwa [inv_eq_of_mul_eq_one_right (by rw [Φ_mul hg hgi, he, Φ_id])] at h
 
 theorem u_list_ok : UListFacts := by
@@ -518,8 +497,8 @@ theorem u_list_ok : UListFacts := by
     fun i hi k hk => ?_, fun i hi j hj => ?_, ?_⟩
   · rw [eqA_code (hok i hi) (hok j hj) (rep_uElt hi) (rep_uElt hj)]
     rcases Nat.lt_or_gt_of_ne hij with hlt | hlt
-    · exact beq_false (hdist j hj i hlt).symm
-    · exact beq_false (hdist i hi j hlt)
+    · exact CFSG.nbeqF (hdist j hj i hlt).symm
+    · exact CFSG.nbeqF (hdist i hi j hlt)
   · change eqA 240 _ (idA 240) = true
     rw [eqA_code (hok 0 (by norm_num)) okId (rep_uElt (by norm_num)) rep_id', hid, Nat.beq_refl]
   · obtain ⟨l, hl, p, hp, he⟩ := htree i hi hpos
@@ -542,7 +521,7 @@ theorem u_list_ok : UListFacts := by
     rw [eqA_code (okC_mul (okUG (by norm_num)) (okUG (by norm_num)))
       okId (rep_mul (okUG (by norm_num)) (okUG (by norm_num)) (rep_uGen (by norm_num))
         (rep_uGen (by norm_num))) rep_id']
-    exact beq_false hsq
+    exact CFSG.nbeqF hsq
 
 theorem lr_codes : ∀ a < 8, pg (nat_lit 8) (nat_lit 255) LR a = liftReps.getD a 0 ∧
     liftReps.getD a 0 ∈ [3, 5, 17, 65, 0, 10, 34, 40, 130, 136, 160, 170] := by
@@ -556,11 +535,11 @@ variable {L : ℕ} (hL : ∀ a < 8, pg (nat_lit 8) (nat_lit 255) L a = liftReps.
 include hL in
 theorem liftReps_all_eq (f : ℕ → Bool) :
     liftReps.all f = allN 8 (fun a => f (pg (nat_lit 8) (nat_lit 255) L a)) := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, allN_iff]
+  rw [Bool.eq_iff_iff, List.all_eq_true, Raw.Orb.allN_iff]
   constructor
   · intro h a ha
     rw [(hL a ha).1]
-    exact h _ (getD_mem' (by simpa [liftReps] using ha))
+    exact h _ (CFSG.getD_mem (by simpa [liftReps] using ha))
   · intro h r hr
     obtain ⟨a, ha, rfl⟩ := List.getElem_of_mem hr
     have ha' : a < 8 := by simpa [liftReps] using ha
@@ -626,19 +605,19 @@ theorem strict4 {Y0 Y1 Y2 Y3 : ℕ}
     bIf(bAnd(commB Y0 Y1, bAnd(commB Y0 Y2, bAnd(commB Y0 Y3, bAnd(commB Y1 Y2,
         bAnd(commB Y1 Y3, commB Y2 Y3))))),
       bAnd(frameK' Y0, bAnd(frameK' Y1, bAnd(frameK' Y2, frameK' Y3))), true) = true := by
-  rw [strictB_eq', strictB_eq', strictB_eq', strictB_eq'] at hk
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at hk
   exact hk
 
 include hL in
 theorem lift1_gen {Q : ℕ} (k : lift1K L Q = true) (hq : ∀ j < 4, okC (e32 Q j) = true ∧
     Rep 240 (permArr (q1Gens.getD j 1)) (Φ (e32 Q j))) : lift1Check = true := by
-  rw [lift1Check, liftReps_all_eq hL, allN_iff]
+  rw [lift1Check, liftReps_all_eq hL, Raw.Orb.allN_iff]
   intro a ha
-  rw [liftReps_all_eq hL, allN_iff]
+  rw [liftReps_all_eq hL, Raw.Orb.allN_iff]
   intro b hb
-  rw [liftReps_all_eq hL, allN_iff]
+  rw [liftReps_all_eq hL, Raw.Orb.allN_iff]
   intro c hc
-  rw [liftReps_all_eq hL, allN_iff]
+  rw [liftReps_all_eq hL, Raw.Orb.allN_iff]
   intro d hd
   have hk := strict4 (lift1K_at k ha hb hc hd)
   obtain ⟨o0, r0⟩ := rep_liftQ hL ha (hq (nat_lit 0) (by decide)).1 (hq (nat_lit 0) (by decide)).2
@@ -657,7 +636,7 @@ theorem strict3 {U Y0 Y1 Y2 : ℕ}
       bIf(bAnd(frameK' Y0, bAnd(frameK' Y1, frameK' Y2)), true,
         bAnd(inL U (nat_lit 128) Y0, bAnd(inL U (nat_lit 128) Y1, inL U (nat_lit 128) Y2))),
       true) = true := by
-  rw [strictB_eq', strictB_eq', strictB_eq'] at hk
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at hk
   exact hk
 
 theorem lift0K_at {Q U : ℕ} (h : lift0K L Q U = true) {a b c : ℕ} (ha : a < 8) (hb : b < 8)
@@ -691,11 +670,11 @@ theorem lift0_gen {Q U : ℕ} (k : lift0K L Q U = true) (hq : ∀ j < 3, okC (e3
     Rep 240 (permArr (q0Gens.getD j 1)) (Φ (e32 Q j)))
     (hU : ∀ {c : ℕ}, okC c = true → ∀ {t : Array ℕ}, Rep 240 t (Φ c) → memU t = inL U 128 c) :
     lift0Check = true := by
-  rw [lift0Check, liftReps_all_eq hL, allN_iff]
+  rw [lift0Check, liftReps_all_eq hL, Raw.Orb.allN_iff]
   intro a ha
-  rw [liftReps_all_eq hL, allN_iff]
+  rw [liftReps_all_eq hL, Raw.Orb.allN_iff]
   intro b hb
-  rw [liftReps_all_eq hL, allN_iff]
+  rw [liftReps_all_eq hL, Raw.Orb.allN_iff]
   intro c hc
   have hk := strict3 (lift0K_at k ha hb hc)
   obtain ⟨o0, r0⟩ := rep_liftQ hL ha (hq (nat_lit 0) (by decide)).1 (hq (nat_lit 0) (by decide)).2

@@ -12,25 +12,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nRL_row_D4 {p : ℕ} {labJ labX : LargeEvenLabel}
-    (hrow : ggRowTwoNode p labJ labX) (htag : labJ.tag = .D) :
-    labJ.rank = 4 ∧ p = 3 ∧ (labX.tag = .E6 ∨ labX.tag = .twE6) := by
-  have hcases : (labJ = ⟨.D, 4, labJ.n⟩ ∧ p = 3 ∧ labX = ⟨.E6, 0, labJ.n⟩) ∨
-      (labJ = ⟨.D, 4, labJ.n⟩ ∧ p = 3 ∧ labX = ⟨.twE6, 0, labJ.n⟩) := by
-    rcases hrow with h | h | h | h
-    · rw [h.1] at htag; exact absurd htag (by decide)
-    · rw [h.1] at htag; exact absurd htag (by decide)
-    · exact Or.inl ⟨h.1, h.2.1, h.2.2.2⟩
-    · exact Or.inr ⟨h.1, h.2.1, h.2.2.2⟩
-  refine ⟨?_, ?_, ?_⟩
-  · rcases hcases with ⟨hJeq, -⟩ | ⟨hJeq, -⟩
-    · rw [hJeq]
-    · rw [hJeq]
-  · rcases hcases with ⟨-, hp, -⟩ | ⟨-, hp, -⟩ <;> exact hp
-  · rcases hcases with ⟨-, -, hXeq⟩ | ⟨-, -, hXeq⟩
-    · exact Or.inl (by rw [hXeq])
-    · exact Or.inr (by rw [hXeq])
-
 theorem ggDepED4_L
     (hRig : GGLabelRigidInput) (hJ : GGTBJInputR)
     (hX : ∀ (G : Type) [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G) (x : G)

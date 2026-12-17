@@ -117,7 +117,7 @@ theorem l28iv_cube_mem {P T Z : Subgroup G} {y : G} (hcomm : ∀ a ∈ T, ∀ c 
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hv
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy3, one_zpow]
   have hvP : v ∈ P := (zpowers_le.mpr hyP) hv
-  have haP : a ∈ P := hTZP (mem_sup_left ha)
+  have haP : a ∈ P := hTZP (Subgroup.mem_sup_left ha)
   have hc3 := hZ3 c hc
   have hcva : (v * a) * c = c * (v * a) := hcen _ (P.mul_mem hvP haP) c hc
   have h1 : (v * (a * c)) ^ 3 = (v * a) ^ 3 * c ^ 3 := by

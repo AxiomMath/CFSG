@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2KTC
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2KAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -39,7 +42,7 @@ theorem comm_le_pCoreOf_of_normalizes [Finite G] {K K' : Subgroup G}
   have hK'N2 : K' ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
     fun k hk => CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K (hK'N hk)
   have hXN : K' ≤ Subgroup.normalizer ((pCoreOf 2 K ⊓ K' : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf hK'N2 Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hK'N2 Subgroup.le_normalizer
   have hXle : pCoreOf 2 K ⊓ K' ≤ pCoreOf 2 K' :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hXN
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le inf_le_left)
@@ -51,7 +54,7 @@ theorem inv_mul_mem_kerAct_of_second {K : Subgroup G} {a r : G} (ha : a ∈ K)
   have haN : a⁻¹ ∈ Subgroup.normalizer (K : Set G) :=
     Subgroup.inv_mem _ (Subgroup.le_normalizer ha)
   refine mem_kerAct.mpr ⟨Subgroup.mul_mem _ haN hrN, fun k hk => ?_⟩
-  have h1 := conj_mem_pCoreOf_of_mem_normalizer haN (h k hk)
+  have h1 := EvenSporadicStandard.HNRecog.Section3.mem_pCoreOf_conj haN (h k hk)
   rw [inv_inv] at h1
   have e : a⁻¹ * r * k * (a⁻¹ * r)⁻¹ * k⁻¹ = a⁻¹ * (r * k * r⁻¹ * (a * k * a⁻¹)⁻¹) * a := by
     group
@@ -116,7 +119,7 @@ theorem A2Cfg.conj_le_kerAct (c : A2Cfg G T M L D H K q) {t : G} (ht : t ∈ T)
   have hK : K ∈ cComp (H ⊔ D) := c.nf.K_comp
   set K' := K.map (MulAut.conj t).toMonoidHom with hK'def
   have hK' : K' ∈ cComp (H ⊔ D) := CFSG.Quasithin.map_conj_mem_cComp hK htH₀
-  have hKK' : K ≠ K' := fun h => htK (A38.map_conj_eq_iff.mp h.symm)
+  have hKK' : K ≠ K' := fun h => htK (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   have hK'N : K' ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_mem_cComp hK hK'
   have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ := center_quot_of_cfg c
   have hcomm : ⁅K, K'⁆ ≤ pCoreOf 2 K :=
@@ -130,7 +133,7 @@ theorem A2Cfg.le_kerAct_conj (c : A2Cfg G T M L D H K q) {t : G} (ht : t ∈ T)
   have hK : K ∈ cComp (H ⊔ D) := c.nf.K_comp
   set K' := K.map (MulAut.conj t).toMonoidHom with hK'def
   have hK' : K' ∈ cComp (H ⊔ D) := CFSG.Quasithin.map_conj_mem_cComp hK htH₀
-  have hKK' : K ≠ K' := fun h => htK (A38.map_conj_eq_iff.mp h.symm)
+  have hKK' : K ≠ K' := fun h => htK (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   have hK'N : K' ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_mem_cComp hK hK'
   have hKN' : K ≤ Subgroup.normalizer (K' : Set G) := le_normalizer_of_mem_cComp hK' hK
   have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ := center_quot_of_cfg c
@@ -182,7 +185,7 @@ theorem leaf_SLRTC_of (h5 : Stmt3_3_5)
   have h1 : (pCoreOf 2 H ⊓ kerAct K).relIndex (pCoreOf 2 H) ≤ 2 :=
     relIndex_le_two_of_dichotomy haK hdich'
   have hRc : (pCoreOf 2 H).map (MulAut.conj t₀).toMonoidHom = pCoreOf 2 H :=
-    A38.map_conj_eq_iff.mpr (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (c.sylow_H.1 ht₀T))
+    LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (c.sylow_H.1 ht₀T))
   have hinj : Function.Injective (MulAut.conj t₀).toMonoidHom := (MulAut.conj t₀).injective
   have hR2 : pCoreOf 2 H ⊓ kerAct (K.map (MulAut.conj t₀).toMonoidHom) =
       (pCoreOf 2 H ⊓ kerAct K).map (MulAut.conj t₀).toMonoidHom := by
@@ -218,15 +221,15 @@ theorem leaf_C3s_of (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) :
   intro G _ _ T M L D H K q c hV t ht htK
   obtain ⟨t₀, -, -, -, -, hs⟩ := c.kstruct h37 h38
   have hKtt : (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = K := by
-    rw [map_conj_map_conj]
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
     rcases hs (t * t) (T.mul_mem ht ht) with h1 | h1
     · exact h1
     · exfalso
       have hKt : K.map (MulAut.conj t).toMonoidHom = K.map (MulAut.conj t₀).toMonoidHom := by
         rcases hs t ht with h2 | h2
-        · exact absurd (A38.map_conj_eq_iff.mp h2) htK
+        · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h2) htK
         · exact h2
-      exact htK (A38.map_conj_eq_iff.mp (map_conj_eq_of_map_conj_eq K (hKt.trans h1.symm)))
+      exact htK (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (map_conj_eq_of_map_conj_eq K (hKt.trans h1.symm)))
   have hK'to : ∀ y : G, y ∈ kerAct (K.map (MulAut.conj t).toMonoidHom) ↔
       t⁻¹ * y * t ∈ kerAct K :=
     fun y => mem_kerAct_map_conj_iff t y K

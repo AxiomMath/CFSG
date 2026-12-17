@@ -38,7 +38,7 @@ theorem orderOf_mk_mbar_eq_two {w : G} {x : ↥(centralizer ({w} : Set G))} (hx 
     intro h
     have h1 := orderOf_dvd_natCard (⟨x, h⟩ : ↥(pPrimeCore 2 ↥(centralizer ({w} : Set G))))
     rw [← Subgroup.orderOf_coe, hx] at h1
-    exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two _)) (even_iff_two_dvd.mpr h1)
+    exact (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card _)) (even_iff_two_dvd.mpr h1)
   have hxx : x ^ 2 = 1 := by
     rw [← hx]
     exact pow_orderOf_eq_one x

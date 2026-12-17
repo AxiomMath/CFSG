@@ -16,12 +16,16 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.GoldschmidtAutM12Orders
 public import CFSG.Quasithin.Background.GoldschmidtAutM12Transfer
 public import CFSG.Quasithin.Background.GoldschmidtZ2D8Sylow
 public import CFSG.Quasithin.H13.Statements
 public import CFSG.Sporadic.Schreier.TitsOther
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -84,7 +88,7 @@ theorem excl64_suzuki_eight {S : Type} [Group S] [Finite S] (h : SuzukiModel S 2
   have : Finite (SuzukiMatrixGroup 1) := Finite.of_equiv S e.toEquiv
   refine Excl64.of_equiv ?_ e
   refine excl64_of_exponent_four ⟨455, by decide, ?_⟩ suzuki_sylow_pow_four
-  rw [suzukiCover_native_card 1 one_pos]
+  rw [BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula 1 one_pos]
   norm_num
 
 end M12Sylow

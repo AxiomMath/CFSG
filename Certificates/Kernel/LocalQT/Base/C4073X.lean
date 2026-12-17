@@ -23,7 +23,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Contai
 public meta import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHe
 public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public meta import CFSG.Quasithin.Background.A1cModuleCoprime
-public meta import CFSG.Quasithin.Background.A3Components
 public meta import CFSG.Quasithin.Background.A3Structure312
 public meta import CFSG.Quasithin.Background.OrderingMax
 public meta import CFSG.Quasithin.Vol2.Ch1Local
@@ -32,7 +31,6 @@ public meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.p
 public meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public meta import CFSG.Walter.Defs
-public meta import Certificates.Certificate8026Base
 
 public section
 

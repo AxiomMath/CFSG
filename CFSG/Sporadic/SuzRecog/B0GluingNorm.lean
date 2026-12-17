@@ -1,8 +1,9 @@
 module
 
-public import CFSG.Sporadic.SuzRecog.B0GluingCert
 public import CFSG.Sporadic.SuzRecog.C1ModelCent
 public import CFSG.Sporadic.SuzRecog.LocalR
+import Certificates.Kernel.Sporadic.OddCore.SuzGl
+public import Certificates.Certificate15110
 
 public section
 
@@ -37,7 +38,7 @@ theorem rhoA_spec {c : Equiv.Perm (Fin 1782)} (hc : c ∈ CT0) (h3 : c * (c * c)
     (hu3 : c * (c * Model.w0 * (c * c)) * (c * c) = Model.w0 * (c * Model.w0 * (c * c))) :
     c ∈ A40 := by
   obtain ⟨k, hk, hrep⟩ := enumerates_CT0.exists_pos hc
-  have h := b0RhoA_check
+  have h := CertificateChecks.KernelSpor.SuzGl.rhoACheck_true
   unfold rhoACheck at h
   rw [Array.all_eq_true] at h
   have hk' := h k hk

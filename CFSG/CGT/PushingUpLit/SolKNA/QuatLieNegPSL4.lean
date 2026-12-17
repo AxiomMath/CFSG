@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieNegPSL4Comp
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieNegPSL4Twin
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieTable3
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

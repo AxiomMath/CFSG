@@ -122,7 +122,7 @@ theorem clauses_inv4_mul [Finite K] (hodd : Odd (Nat.card K)) (h3K : 3 ≤ Nat.c
 theorem three_eq_zero_of_card [Finite K] {f : ℕ} (hK : Nat.card K = 3 ^ f) (hf : f ≠ 0) :
     (3 : K) = 0 := by
   have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
+  have h := Nat.cast_card_eq_zero K
   rw [← Nat.card_eq_fintype_card, hK, Nat.cast_pow, Nat.cast_ofNat] at h
   exact (pow_eq_zero_iff hf).mp h
 

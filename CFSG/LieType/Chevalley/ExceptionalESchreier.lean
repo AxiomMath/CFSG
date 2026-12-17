@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.IntrinsicDiagramPermutation
 public import CFSG.LieType.Chevalley.GraphFixedSchreier
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -34,7 +35,7 @@ theorem derivedSeries_outer_eq_bot_of_le_ker
     (φ : unipotentPairAut τ K →* G) (hker : Subgroup.derivedSeries φ.ker 2 = ⊥)
     (hd : Subgroup.derivedSeries (unipotentPairAut τ K) d ≤ φ.ker) :
     Subgroup.derivedSeries (Outer (adjointGroup τ K)) (d + 2) = ⊥ := by
-  have h2 := derivedSeries_add_le_map hd 2
+  have h2 := derivedSeries_add_le hd 2
   rw [hker, Subgroup.map_bot, le_bot_iff] at h2
   rw [← Subgroup.map_derivedSeries_eq unipotentPairAut_outer_surjective, h2, Subgroup.map_bot]
 

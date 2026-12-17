@@ -95,9 +95,6 @@ theorem tauB_rawP : tauB (rawP j) = (1 / 2 : ℚ) • (rawA j - rawD j - rawP j)
 
 end Pair
 
-theorem sgn_mul_sgn_self (t : ZMod 2) : sgn t * sgn t = 1 := by
-  rcases (by decide : ∀ t : ZMod 2, t = 0 ∨ t = 1) t with h | h <;> rw [h] <;> norm_num [sgn]
-
 theorem tensor_wvec (q : SpinIdx → ℚ) :
     inW (tensor q wvec) = inW (tensor q (Pi.single 0 1)) - inW (tensor q (Pi.single 1 1)) := by
   simp only [inW, Prod.mk_sub_mk, sub_zero, wvec, tensor, vecMulVec_sub]
@@ -133,7 +130,7 @@ include hc
 
 theorem tauB_rawOdd : tauB (rawOdd c) = sgn (((c : C) : Fin 24 → ZMod 2) 0) • rawSpin 1 c := by
   rw [rawOdd_eq_tbasis, map_sub, tauB_odd, tauB_odd, fin3_succ_zero, rawSpin, tensor_wvec,
-    inW_tensor_E_one, inW_tensor_E_one, ← hc, smul_sub, smul_smul, smul_smul, sgn_mul_sgn_self,
+    inW_tensor_E_one, inW_tensor_E_one, ← hc, smul_sub, smul_smul, smul_smul, CFSG.Monster.sgn_mul_self,
     one_smul, one_smul]
 
 theorem tauB_rawSpin_one :
@@ -142,7 +139,7 @@ theorem tauB_rawSpin_one :
   rw [rawSpin, rawSpin, tensor_wvec, tensor_wvec, inW_tensor_E_one, inW_tensor_E_one,
     inW_tensor_E_zero, inW_tensor_E_zero, map_sub, map_smul, map_smul, tauB_odd, tauB_odd,
     fin3_succ_one, ← hc, sgn_add, smul_sub, smul_smul, smul_smul, mul_assoc,
-    sgn_mul_sgn_self, mul_one]
+    CFSG.Monster.sgn_mul_self, mul_one]
 
 omit hc in
 theorem tauB_rawSpin_zero :

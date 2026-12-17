@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalKProper
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalKernel
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -15,18 +16,6 @@ section Transport
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem map_centralizer_singleton_mulEquiv (e : X ≃* Y) (x : X) :
-    (centralizer ({x} : Set X)).map e.toMonoidHom = centralizer ({e x} : Set Y) := by
-  ext z
-  rw [mem_map_equiv, mem_centralizer_singleton, mem_centralizer_singleton]
-  constructor
-  · intro h
-    have h1 := congrArg e h
-    rwa [map_mul, map_mul, e.apply_symm_apply] at h1
-  · intro h
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, h]
-
 theorem map_pPrimeCore_centralizer_mulEquiv (p : ℕ) (e : X ≃* Y) (x : X) :
     ((pPrimeCore p (centralizer ({x} : Set X))).map (centralizer ({x} : Set X)).subtype).map
         e.toMonoidHom =
@@ -34,7 +23,7 @@ theorem map_pPrimeCore_centralizer_mulEquiv (p : ℕ) (e : X ≃* Y) (x : X) :
   set C := centralizer ({x} : Set X)
   set C' := centralizer ({e x} : Set Y)
   let e' : C ≃* C' := (C.equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (map_centralizer_singleton_mulEquiv e x))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e x))
   have hcomm : e.toMonoidHom.comp C.subtype = C'.subtype.comp e'.toMonoidHom := by
     ext c
     rfl
@@ -74,19 +63,19 @@ theorem centralizer_mk_eq_map_of_odd {H : Type*} [Group H] [Finite H] (R : Subgr
       obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective R q
       obtain ⟨k, hk⟩ := mem_zpowers_iff.mp a.2
       have hc : Commute (QuotientGroup.mk' R h) (QuotientGroup.mk' R y) :=
-        mem_centralizer_singleton.mp hq
+        cen_mem_iff.mp hq
       change QuotientGroup.mk' R ((a : H) * h * (a : H)⁻¹) = QuotientGroup.mk' R h
       rw [map_mul, map_mul, map_inv, ← hk, map_zpow, ((hc.zpow_right k).eq).symm,
         mul_inv_cancel_right]
     rw [hfix] at hq'
     obtain ⟨c, hc, hcq⟩ := hq'
-    refine ⟨c, mem_centralizer_singleton.mpr ?_, hcq⟩
+    refine ⟨c, cen_mem_iff.mpr ?_, hcq⟩
     have h1 : y * c * y⁻¹ = c := hc ⟨y, mem_zpowers y⟩
     calc c * y = (y * c * y⁻¹) * y := by rw [h1]
       _ = y * c := by group
   · rintro _ ⟨c, hc, rfl⟩
-    have hc' : c * y = y * c := mem_centralizer_singleton.mp hc
-    rw [mem_centralizer_singleton, ← map_mul, ← map_mul, hc']
+    have hc' : c * y = y * c := cen_mem_iff.mp hc
+    rw [cen_mem_iff, ← map_mul, ← map_mul, hc']
 
 theorem exists_central_sylow_two {X : Type*} [Group X] [Finite X] {t : X} (ht : t ^ 2 = 1)
     {E : Subgroup X} (hE : Odd (Nat.card E)) (htE : E ≤ centralizer ({t} : Set X))
@@ -95,8 +84,8 @@ theorem exists_central_sylow_two {X : Type*} [Group X] [Finite X] {t : X} (ht : 
   have htc : t ∈ center X := by
     have hle : (⊤ : Subgroup X) ≤ centralizer ({t} : Set X) := by
       rw [← hX]
-      exact sup_le (zpowers_le.mpr (mem_centralizer_singleton.mpr rfl)) htE
-    exact mem_center_iff.mpr fun g => mem_centralizer_singleton.mp (hle (mem_top g))
+      exact sup_le (zpowers_le.mpr (cen_mem_iff.mpr rfl)) htE
+    exact mem_center_iff.mpr fun g => cen_mem_iff.mp (hle (mem_top g))
   have hTc : zpowers t ≤ center X := zpowers_le.mpr htc
   have hTp : IsPGroup 2 (zpowers t) := fun a => ⟨1, by
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp a.2
@@ -245,7 +234,7 @@ theorem odd_two_quotient_core {H : Type*} [Group H] [Finite H] {LH DH : Subgroup
     hDodd.coprime_dvd_right (card_map_dvd _ _)
   have hD₀c : DH.map π ≤ centralizer {π yH} := by
     rintro _ ⟨d, hd, rfl⟩
-    rw [mem_centralizer_singleton, ← map_mul, ← map_mul, mem_centralizer_singleton.mp (hDy hd)]
+    rw [cen_mem_iff, ← map_mul, ← map_mul, cen_mem_iff.mp (hDy hd)]
   have hcentK : centralizer {π yH} = (centralizer {yH}).map π :=
     centralizer_mk_eq_map_of_odd R hRodd hy2
   have hD₀n : ((DH.map π).subgroupOf (centralizer {π yH})).Normal := by
@@ -266,8 +255,8 @@ theorem odd_two_quotient_core {H : Type*} [Group H] [Finite H] {LH DH : Subgroup
     · rw [← map_pow, ← map_pow, hy2, map_one, map_one]
     · exact Nat.coprime_two_left.mp (hD₀odd.coprime_dvd_right (card_map_dvd _ _))
     · rintro _ ⟨d, hd, rfl⟩
-      rw [mem_centralizer_singleton, ← map_mul, ← map_mul,
-        mem_centralizer_singleton.mp (hD₀c hd)]
+      rw [cen_mem_iff, ← map_mul, ← map_mul,
+        cen_mem_iff.mp (hD₀c hd)]
     · have h1 := congrArg (map (QuotientGroup.mk' (LH.map π))) hKgen
       rwa [Subgroup.map_sup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq,
         MonoidHom.map_zpowers, map_top_of_surjective _ (QuotientGroup.mk'_surjective (LH.map π)),
@@ -302,17 +291,17 @@ theorem hull_sup_eq_top (L D : Subgroup G) (y : G) :
     L.subgroupOf (hull L y D) ⊔ zpowers (⟨y, mem_hull_elem L y D⟩ : hull L y D) ⊔
       D.subgroupOf (hull L y D) = ⊤ := by
   apply map_injective (hull L y D).subtype_injective
-  rw [Subgroup.map_sup, Subgroup.map_sup, map_subtype_subgroupOf (le_hull_left L y D),
+  rw [Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le (le_hull_left L y D),
     MonoidHom.map_zpowers,
-    map_subtype_subgroupOf (le_hull_right L y D), ← MonoidHom.range_eq_map, range_subtype]
+    Subgroup.map_subgroupOf_eq_of_le (le_hull_right L y D), ← MonoidHom.range_eq_map, range_subtype]
   rfl
 
 theorem hull_meet_le_centralizer (x y : G) (L : Subgroup G) :
     (oddCentralizerMeet x y).subgroupOf (hull L y (oddCentralizerMeet x y)) ≤
       centralizer {(⟨y, mem_hull_elem L y _⟩ : hull L y (oddCentralizerMeet x y))} := by
   intro d hd
-  refine mem_centralizer_singleton.mpr (Subtype.ext ?_)
-  exact mem_centralizer_singleton.mp (oddCentralizerMeet_le x y (mem_subgroupOf.mp hd))
+  refine cen_mem_iff.mpr (Subtype.ext ?_)
+  exact cen_mem_iff.mp (oddCentralizerMeet_le x y (mem_subgroupOf.mp hd))
 
 theorem hull_meet_normal {x y : G} (hxy : x * y = y * x) {L : Subgroup G}
     (hLx : L ≤ centralizer ({x} : Set G)) :
@@ -322,7 +311,7 @@ theorem hull_meet_normal {x y : G} (hxy : x * y = y * x) {L : Subgroup G}
   intro d c hd hc
   rw [mem_subgroupOf] at hd ⊢
   have hcy : (c : G) ∈ centralizer ({y} : Set G) :=
-    mem_centralizer_singleton.mpr (congrArg Subtype.val (mem_centralizer_singleton.mp hc))
+    cen_mem_iff.mpr (congrArg Subtype.val (cen_mem_iff.mp hc))
   exact conj_mem_oddCentralizerMeet (hull_le_centralizer hxy hLx c.2) hcy hd
 
 variable [Finite G]

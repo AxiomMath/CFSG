@@ -33,3 +33,50 @@ theorem exists_ruDataM (hSt : StUniqueStatement) (h : RuType G L V T) :
   exact ⟨R.normalize.normalizeS, hL, hT⟩
 
 end CFSG.ASVolI.ChIJK.RuType
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+public theorem burnsideJ7_sylow5_cyclic {G : Type} [Group G] [Finite G] (M : RuDataM G)
+    {B5 : Subgroup G} (hB5 : ChIJK.IsSylowIn 5 B5 (ruH M.T)) :
+    ∃ b : G, b ∈ ruH M.T ∧ orderOf b = 5 ∧ B5 = Subgroup.zpowers b := by
+  obtain ⟨hle, hp, hidx⟩ := hB5
+  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hp
+  have h1 := Subgroup.card_mul_index (B5.subgroupOf (ruH M.T))
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq hle, hk, M.card_H] at h1
+  have hk1 : k = 1 := by
+    rcases Nat.lt_or_ge k 2 with hk2 | hk2
+    · interval_cases k
+      · exfalso
+        apply hidx
+        rw [pow_zero, one_mul] at h1
+        rw [h1]
+        norm_num
+      · rfl
+    · exfalso
+      have : 5 ^ 2 ∣ 2 ^ 11 * 120 := by
+        rw [← h1]
+        exact Dvd.dvd.mul_right (pow_dvd_pow 5 hk2) _
+      norm_num at this
+  subst hk1
+  have hcard : Nat.card B5 = 5 := by rw [hk]; norm_num
+  have h5 : 1 < Nat.card B5 := by rw [hcard]; norm_num
+  have : Nontrivial B5 := Finite.one_lt_card_iff_nontrivial.mp h5
+  obtain ⟨⟨b, hb⟩, hb1⟩ := exists_ne (1 : B5)
+  have hb1' : b ≠ 1 := fun h => hb1 (Subtype.ext h)
+  have hord : orderOf b = 5 := by
+    have hd : orderOf b ∣ 5 := by
+      have := Subgroup.orderOf_dvd_natCard B5 hb
+      rwa [hcard] at this
+    rcases (Nat.dvd_prime (by norm_num)).mp hd with h | h
+    · exact absurd (orderOf_eq_one_iff.mp h) hb1'
+    · exact h
+  refine ⟨b, hle hb, hord, ?_⟩
+  symm
+  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hb) ?_
+  rw [Nat.card_zpowers, hord, hcard]
+
+end CFSG.ASVolI

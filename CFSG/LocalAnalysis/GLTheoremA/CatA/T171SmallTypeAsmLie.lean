@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.BlockB.OuterThree.LieT
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeAsmBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.HStdList
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -170,7 +171,7 @@ theorem t171SmallTypeFact_of_lie
           HStdList.centerQuot_equiv_of_pSimple hcfg.qs f
         simp only [KD264Lie.fieldSize] at hfs
         have hq2 : q.card = 2 := hfs
-        obtain ⟨hp2, -⟩ := CFSG.LocalAnalysis.GLTheoremA.I1431C2.cl_primePower_card_two hq2
+        obtain ⟨hp2, -⟩ := primePower_card_two hq2
         have hvalid := (TauCeti.LieTypeIndex.valid_iff _).1 hv
         simp only [TauCeti.LieTypeIndex.inStandardRange_iff] at hvalid
         omega

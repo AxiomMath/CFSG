@@ -6,6 +6,10 @@ public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongTh
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_5
 
 public section
 
@@ -15,18 +19,6 @@ attribute [local irreducible] dotProduct
 
 open CFSG.RankThree.Native.ONTriple CFSG.Open Subgroup
   CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree
-
-theorem i271on_center_bot {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
-    (hcard : ¬ (Nat.card S).Prime) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    let : CommGroup S :=
-      { ‹Group S› with
-        mul_comm := fun a b => by
-          have hb : b ∈ Subgroup.center S := by rw [h]; exact Subgroup.mem_top b
-          exact Subgroup.mem_center_iff.1 hb a }
-    exact hcard (IsSimpleGroup.prime_card (α := S))
 
 section
 
@@ -66,9 +58,9 @@ theorem i271AutBalanceON_holds : I271AutBalanceON := by
     exact hSN.isSimpleGroup
   have hcard : Nat.card S = 460815505920 := by
     rw [Nat.card_congr hSN.toEquiv]
-    exact CFSG.Sporadic.ON.card_ON
+    exact CFSG.Sporadic.ON.card_ON_eq
   have hcen : Subgroup.center S = ⊥ :=
-    i271on_center_bot (by rw [hcard]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcard]; norm_num)
   have hnc : ∃ a b : S, a * b ≠ b * a := by
     by_contra hcon
     push Not at hcon
@@ -76,13 +68,13 @@ theorem i271AutBalanceON_holds : I271AutBalanceON := by
     have : g ∈ Subgroup.center S := Subgroup.mem_center_iff.2 fun y => hcon y g
     rw [hcen, Subgroup.mem_bot] at this
     exact hg this
-  have hperf : commutator S = ⊤ := on25_perfect_of_simple hnc
+  have hperf : commutator S = ⊤ := SignalizerFunctorTheorem.IsSectionOf.commutator_eq_top_of_simple hnc
   have hOut : (MulAut.conj : S →* MulAut S).range.index ∣ 2 :=
     onOuterTwo_holds S hperf
       ⟨((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).trans hS⟩
   have hNo := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.sporadicOuterHolds_ONan_three S ⟨hSN⟩
   obtain ⟨q, hq, hker⟩ := i271on_exists_q (hSN.trans nonempty_equiv_PON.some)
-  have hinj := i271on_conj_injective hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hAle : A ≤ (MulAut.conj : S →* MulAut S).range := fun α hα =>
     i2326o_mem_inner hOut (hA.2 α hα)
   set W : Subgroup S := A.comap (MulAut.conj : S →* MulAut S) with hW
@@ -113,7 +105,7 @@ theorem i271AutBalanceON_holds : I271AutBalanceON := by
   set Ab' : Subgroup (MulAut S) := Ab.map (MulAut.conj : S →* MulAut S) with hAb'
   have hAb'el : IsElemAbelian 3 Ab' := CFSG.Open.IsElemAbelian.map hAbel _
   have : IsElementaryAbelian 3 ↥Ab' :=
-    isElementaryAbelian_of_isElemAbelian hAb'el
+    IsElemAbelian.isElementaryAbelian hAb'el
   have hAb'card : 3 ^ 2 ≤ Nat.card Ab' := by
     rw [hAb', Subgroup.card_map_of_injective hinj, hAb9]
     norm_num

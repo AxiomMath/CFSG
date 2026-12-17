@@ -35,7 +35,7 @@ theorem pCoreOf_L_ne_bot (c : Inp425 G) : pCoreOf 2 L ≠ ⊥ := by
   intro h0
   have hLc : CharTwo L :=
     CharTwo.of_isSubnormal s.charTwo_M s.hyp.L_le
-      ((isSubnormal_iff_subgroupOf s.hyp.L_le).mp
+      ((IsSubnormal.iff_subgroupOf s.hyp.L_le).mp
         (subnormal_of_mem_cComp (s.hyp.mem_cComp c.a37 c.a39)))
   have hL : L ≤ pCoreOf 2 L := by
     have h1 : L ≤ L ⊓ Subgroup.centralizer (pCoreOf 2 L : Set G) := by
@@ -97,7 +97,7 @@ theorem lemma_4_2_9 (c : Inp425 G) : oTwoFIn M ≤ H := by
     simpa using hm.1
   obtain ⟨hXb, hX3, hXM⟩ := hLb ⟨0, hr⟩
   set X : Subgroup G := Lb ⟨0, hr⟩ with hXdef
-  have hXH : IsBlock2 M X := C2Eleven.isBlock2_of_isBlock2_oTwoFIn hXb
+  have hXH : IsBlock2 M X := isBlock2_of_oTwoFIn hXb
   obtain ⟨y, hyX, hyp, hy2, hyc⟩ :=
     exists_noncentral_odd_prime_of_isChi0Block (X := oTwoFIn M) (B := X)
       ⟨hXb, Or.inr (Or.inl hX3)⟩

@@ -7,6 +7,9 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -118,7 +121,7 @@ theorem coe_torusHom_eq_torusGL {n : ℕ} (t : Fin n → Kˣ) :
 
 theorem three_le_localRank_statedSp_three [Finite K] [CharP K 2] (hK : 3 ∣ Nat.card Kˣ) :
     3 ≤ localRank 3 (StatedProj (StatedSp 3 K)) := by
-  have hμ := CFSG.RankThree.PartTwo.Census.card_rootsOfUnity_of_dvd Nat.prime_three hK
+  have hμ := Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' Nat.prime_three hK
   set μ := rootsOfUnity 3 K
   set incl := μ.subtype
   set τ : (Fin 3 → μ) →* StatedSp 3 K := torusHom.comp (incl.compLeft (Fin 3))
@@ -127,12 +130,12 @@ theorem three_le_localRank_statedSp_three [Finite K] [CharP K 2] (hK : 3 ∣ Nat
   have hτGL : ∀ s, ((τ s : StatedSp 3 K) : GL (Fin 3 ⊕ Fin 3) K) =
       torusGL (incl.compLeft (Fin 3) s) := fun s => coe_torusHom_eq_torusGL _
   have hroot : ∀ x : μ, (x : Kˣ) ^ 3 = 1 := fun x => by
-    rw [← Subgroup.coe_pow, CFSG.RankThree.PartTwo.Census.rootsOfUnity_pow_eq_one,
+    rw [← Subgroup.coe_pow, rootsOfUnity_pow_eq_one,
       OneMemClass.coe_one]
   refine CFSG.RankThree.PartTwo.Census.le_localRank_quotient_of_le_normalizer _ Nat.prime_three
     (E := τ.range) (P := (siegelSpHom 3 K).range)
-    (CFSG.RankThree.PartTwo.Census.isElemAbelian_range
-      (fun s => funext fun j => CFSG.RankThree.PartTwo.Census.rootsOfUnity_pow_eq_one (s j)) τ)
+    (AGLEmbedding.P1Lie.isElemAbelian_range
+      (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) τ)
     ?_ ?_ ?_ ?_ ?_
   · rw [← Nat.card_congr (MonoidHom.ofInjective hτ).toEquiv]
     exact CFSG.RankThree.PartTwo.Census.card_fun_rootsOfUnity hμ
@@ -187,7 +190,7 @@ theorem three_le_localRank_statedSp_three [Finite K] [CharP K 2] (hK : 3 ∣ Nat
     rw [scalar_apply, diagonal_apply_ne _ Sum.inl_ne_inr, siegelMat, fromBlocks_apply₁₂,
       Matrix.single_apply_same] at this
     exact zero_ne_one this
-  · refine CFSG.RankThree.PartTwo.Census.le_normalizer_of_conj_mem ?_
+  · refine le_normalizer_of_conj ?_
     rintro _ ⟨s, rfl⟩ _ ⟨B, rfl⟩
     set D : Matrix (Fin 3) (Fin 3) K := diagonal fun i => ((incl.compLeft (Fin 3) s i : Kˣ) : K)
     have hsym : (D * (B.toAdd : Matrix (Fin 3) (Fin 3) K) * D)ᵀ =

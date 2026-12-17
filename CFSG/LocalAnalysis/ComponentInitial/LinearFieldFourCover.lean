@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourRoots
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -149,7 +151,7 @@ theorem exists_cover_witnesses (hk : Nat.card k = 4) (η : E →* projectiveSL 3
       (hinv ρy hρy_add b)
     rw [← e1, e3, e2, hg_one]
   have hz4 : ∀ z : k, z * z * (z * z) = z := fun z => by
-    linear_combination pow_four_eq_self hk z
+    linear_combination four_pow_four hk z
   have hML : ∀ z, ⁅ρw z, ρy 1⁆ = ⁅ρw (z * z), ρx 1⁆ := fun z => by
     rw [hLM (z * z), hz4]
   by_cases hL : ∀ z, ⁅ρw z, ρx 1⁆ = 1

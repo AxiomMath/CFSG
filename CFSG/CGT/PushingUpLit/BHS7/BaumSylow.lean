@@ -25,7 +25,7 @@ theorem thompsonJ_le_thompsonJ_of_le_sylow (hT : IsSylowTwoOf T G) (hT' : IsSylo
 theorem baum_eq_of_le_sylow (hT : IsSylowTwoOf T G) (hT' : IsSylowTwoOf T' G)
     (h : baum T ≤ T') : baum T' = baum T := by
   obtain ⟨x, hx, hxT⟩ := B6.isSylowTwoOf_exists_conj hT hT'
-  have hJT : thompsonJ T ≤ T' := (B6.thompsonJ_le_baum T).trans h
+  have hJT : thompsonJ T ≤ T' := (C5.thompsonJ_le_baum' T).trans h
   have hJ : thompsonJ T ≤ thompsonJ T' := thompsonJ_le_thompsonJ_of_le_sylow hT hT' hJT
   have hJ' : thompsonJ T = thompsonJ T' := by
     refine Subgroup.eq_of_le_of_card_ge hJ ?_
@@ -51,6 +51,6 @@ theorem mem_normalizer_baum_of_pGroup (hT : IsSylowTwoOf T G) {P : Subgroup Γ}
   have h1 : baum T₁ = baum T := baum_eq_of_le_sylow hT hT₁ (hBP.trans hPT₁)
   have h2 : baum (A1b.conjSub g T₁) = baum T := baum_eq_of_le_sylow hT hT₂ (hBP.trans hPT₂)
   rw [baum_conjSub, h1] at h2
-  exact BHS.mem_normalizer_of_conjSub_eq h2
+  exact FourOneTools.mem_normalizer_of_conjSub_eq h2
 
 end CFSG.CGT.PushingUpLit.BHS7

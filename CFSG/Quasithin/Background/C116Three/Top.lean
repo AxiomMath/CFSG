@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C116Three.Swap
 public import CFSG.Quasithin.EmptyFaithful.S151S4F
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -24,7 +25,7 @@ open scoped commutatorElement
 theorem le_of_isTwoReducedIn {G : Type} [Group G] [Finite G] {H T V : Subgroup G}
     (hV : IsTwoReducedIn H V) (hT : IsSylowTwoOf T H) : V ≤ T :=
   (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hV.1 hV.2.1
-    (B2F.isPGroup_of_isElemAbelian hV.2.2.1)).trans (CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf hT)
+    (G92.isPGroup_two_of_elem hV.2.2.1)).trans (CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf hT)
 
 theorem theoremC116Three_of_fixedVector (h : FixedVector3Statement) : TheoremC116Three := by
   intro G _ _ H T V L hH hV hT hSQ hL hq hnJ

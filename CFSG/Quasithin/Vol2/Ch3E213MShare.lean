@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAl
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonNonsplitTorus
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_7
 
 public section
 
@@ -46,7 +50,7 @@ theorem exists_orderOf_nine_projectiveSL {k : Type} [Field k] [Finite k]
     (hk : Nat.card k = 2 ^ 3) : ∃ c : projectiveSL 2 k, orderOf c = 9 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS, hScard, -⟩ :=
-    CFSG.Glauberman.Dickson.h84_nonsplit_torus_data (F := k) (p := 2) (f := 3) hk
+    BenderSuzuki.External.h84_nonsplit_torus_data (F := k) (p := 2) (f := 3) hk
   rw [hk] at hScard
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := S)
   have hg9 : orderOf (g : CFSG.BenderSuzuki.MatrixGroups.PSL2MatrixGroup k) = 9 := by
@@ -60,24 +64,6 @@ theorem exists_orderOf_nine_projectiveSL {k : Type} [Field k] [Finite k]
 section OddResidual
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem exists_two_pow_mem_of_sup_eq_top {N S : Subgroup X} [N.Normal] (hS : IsPGroup 2 S)
-    (hNS : N ⊔ S = ⊤) (x : X) : ∃ k : ℕ, x ^ 2 ^ k ∈ N := by
-  have hq : (⊤ : Subgroup X).map (QuotientGroup.mk' N) ≤ S.map (QuotientGroup.mk' N) := by
-    rw [← hNS, Subgroup.map_sup]
-    refine sup_le ?_ le_rfl
-    rw [Subgroup.map_le_iff_le_comap]
-    intro n hn
-    rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff n).2 hn]
-    exact one_mem _
-  obtain ⟨y, hy, hyx⟩ := hq ⟨x, Subgroup.mem_top x, rfl⟩
-  obtain ⟨k, hk⟩ := (hS.map (QuotientGroup.mk' N)) ⟨_, ⟨y, hy, rfl⟩⟩
-  refine ⟨k, (QuotientGroup.eq_one_iff _).1 ?_⟩
-  have h1 := congrArg Subtype.val hk
-  rw [Subgroup.coe_pow, OneMemClass.coe_one] at h1
-  rw [QuotientGroup.mk_pow, ← QuotientGroup.mk'_apply, ← hyx]
-  exact h1
 
 theorem map_oddResidualPreimage_eq {D : Subgroup X} [D.Normal]
     (hRD : CFSG.Open.pCore 2 X ≤ D) {N : Subgroup X} (hN : ⁅N, N⁆ = N)
@@ -153,14 +139,6 @@ section Cases
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem map_map_conj_eq {G₁ G₂ : Type*} [Group G₁] [Group G₂] (f : G₁ →* G₂) (A : Subgroup G₁)
-    (g : G₁) : (A.map (MulAut.conj g).toMonoidHom).map f =
-      (A.map f).map (MulAut.conj (f g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [map_mul, map_inv]
-
 theorem pCore_le_kerIn_subgroupOf {H T M V : Subgroup G} (hyp : E2.Hyp28 H T M V) :
     CFSG.Open.pCore 2 H ≤ kerIn (M.subgroupOf H) ⊤ := by
   rw [kerIn_subgroupOf_top_eq hyp.minParabolic.maximal.1.le,
@@ -187,7 +165,7 @@ theorem map_oddResidualPreimage_eq_of_case2 {H T M V K : Subgroup G} (hS : Setti
   refine map_oddResidualPreimage_eq (pCore_le_kerIn_subgroupOf hS.hyp)
     (perfect_of_mem_cComp (subgroupOf_mem_cComp hS.mem_cComp))
     (hKn.map _ (QuotientGroup.mk'_surjective _)) fun x => ?_
-  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_sup_eq_top hT2 (subgroupOf_sup_eq_top hS.eq_sup) x
+  obtain ⟨k, hk⟩ := exists_pow_mem_of_sup_eq_top hT2 (subgroupOf_sup_eq_top hS.eq_sup) x
   exact ⟨k, by rw [← map_pow]; exact Subgroup.mem_map_of_mem _ hk⟩
 
 theorem exists_paired_of_case1' (h38 : CFSG.QuasithinUnique.Vol2Native.A38ForSQTKCat)
@@ -250,19 +228,19 @@ theorem exists_paired_of_case1' (h38 : CFSG.QuasithinUnique.Vol2Native.A38ForSQT
     apply hKt
     set t' : H := ⟨t, hTH ht⟩
     have h1 : (K'.map (MulAut.conj t').toMonoidHom).map bar = K'.map bar := by
-      rw [map_map_conj_eq, ← hKb]
-      exact (CFSG.Quasithin.A38.map_conj_eq_iff).2
+      rw [Timmesfeld.RankOne.map_map_conj, ← hKb]
+      exact (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff).2
         ((Subgroup.normalizer_eq_top_iff.mpr hn).symm ▸ Subgroup.mem_top _)
     have h2 : K'.map (MulAut.conj t').toMonoidHom = K' :=
       map_injOn_cComp_top bar hbarker (CFSG.Quasithin.A38.cComp_conj hK'c) hK'c h1
     have h3 := congrArg (Subgroup.map H.subtype) h2
-    rw [map_map_conj_eq, hK', Subgroup.map_subgroupOf_eq_of_le (le_of_mem_cComp hS.mem_cComp)]
+    rw [Timmesfeld.RankOne.map_map_conj, hK', Subgroup.map_subgroupOf_eq_of_le (le_of_mem_cComp hS.mem_cComp)]
       at h3
     exact h3
   · obtain ⟨t₀, ht₀T, rfl⟩ := htb
     set Kb₂ := Kb.map (MulAut.conj (bar t₀)).toMonoidHom with hKb₂
     have hN : (K' ⊔ K'.map (MulAut.conj t₀).toMonoidHom).map bar = Kb ⊔ Kb₂ := by
-      rw [Subgroup.map_sup, map_map_conj_eq]
+      rw [Subgroup.map_sup, Timmesfeld.RankOne.map_map_conj]
     have hNT : (Kb ⊔ Kb₂) ⊔ Tb = ⊤ := hsup ▸ hKTb
     have hNn : (Kb ⊔ Kb₂).Normal := by
       refine Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp ?_)
@@ -281,18 +259,18 @@ theorem exists_paired_of_case1' (h38 : CFSG.QuasithinUnique.Vol2Native.A38ForSQT
       rw [← hN]
       refine map_oddResidualPreimage_eq (CFSG.pCore_eq_open _ _).ge hperf (hN ▸ hNn) fun x => ?_
       have := hNn
-      obtain ⟨k, hk⟩ := exists_two_pow_mem_of_sup_eq_top hTb2 hNT (bar x)
+      obtain ⟨k, hk⟩ := exists_pow_mem_of_sup_eq_top hTb2 hNT (bar x)
       exact ⟨k, hN ▸ hk⟩
     have hK₁ : Kb.map e.toMonoidHom = barIn M H K := by
       rw [hKb, Subgroup.map_map, hebar]
       rfl
     have hK₂ : Kb₂.map e.toMonoidHom = (barIn M H K).map
         (MulAut.conj (QuotientGroup.mk' (kerIn (M.subgroupOf H) ⊤) t₀)).toMonoidHom := by
-      rw [hKb₂, map_map_conj_eq, hK₁]
+      rw [hKb₂, Timmesfeld.RankOne.map_map_conj, hK₁]
       rfl
     refine ⟨t₀, ht₀T, fun ht₀ => htbN ?_, ?_, ?_, ?_⟩
-    · rw [← CFSG.Quasithin.A38.map_conj_eq_iff, hKb, ← map_map_conj_eq,
-        (CFSG.Quasithin.A38.map_conj_eq_iff).2 ht₀]
+    · rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, hKb, ← Timmesfeld.RankOne.map_map_conj,
+        (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff).2 ht₀]
     · rw [← hK₂, ← hK₁, ← hebar, ← Subgroup.map_map, hodd, Subgroup.map_sup]
     · rw [← hK₂, ← hK₁]
       rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -317,3 +295,18 @@ theorem exists_paired_of_case1 (h38 : CFSG.QuasithinUnique.Vol2Native.A38ForSQTK
 end Cases
 
 end CFSG.Quasithin.Ch3E213M
+
+end
+
+namespace CFSG.Quasithin.Ch3E213M.P4
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup (oddResidualPreimage)
+
+public theorem nonempty_equiv_star_of_case2 {G : Type} [Group G] [Finite G] {H T M V K : Subgroup G}
+    (hS : Setting H T M V K) (h2 : Case2 H T M K) :
+    Nonempty (↥((oddResidualPreimage H).map (QuotientGroup.mk' (kerIn (M.subgroupOf H) ⊤))) ≃*
+      ↥(E2.star M H K)) := by
+  rw [map_oddResidualPreimage_eq_of_case2 hS h2]
+  exact nonempty_mulEquiv_star hS.hyp.minParabolic.maximal.1.le K
+
+end CFSG.Quasithin.Ch3E213M.P4

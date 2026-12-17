@@ -4,7 +4,6 @@ public import CFSG.Literature.GL52ChainInputs
 public import Certificates.Data.CFSGNative.SporLat.Build
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -14,6 +13,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.Interface
 public import Certificates.Certificate113
+public import CFSG.Foundations.Catalog
 
 public section
 

@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs123
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockQuasisimple
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -20,10 +22,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S172B.Cent
 
 open Module CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
   CFSG.LocalAnalysis.ComponentInitial
-
-theorem open_isQuasisimple_of {X : Type*} [Group X] (h : CFSG.IsQuasisimple X) :
-    CFSG.Open.IsQuasisimple X :=
-  ⟨@Group.IsPerfect.commutator_eq_top _ _ h.1, h.2.1⟩
 
 theorem catalogIs_pSimple_sesqSpecialUnitaryGroup_isUnA {ℓ f : ℕ} {E : Type} [Field E]
     (hE : UnitaryFieldData ℓ f E) (hℓf : ℓ ^ f = 2) {M : Type} [AddCommGroup M] [Module E M]
@@ -66,7 +64,7 @@ theorem catalogIs_pSimple_sesqSpecialUnitaryGroup_isUnA {ℓ f : ℕ} {E : Type}
   obtain ⟨q', hv, -, hq'c, ⟨χ⟩⟩ :=
     CFSG.Adapters.CatalogueFieldBridges.exists_twistedA_mulEquiv_centerQuotient_statedSU
       (K := E) (m := k) (q := ℓ ^ f) hcardE (by omega) (by rw [hℓf]; intro h; simp at h; omega)
-  have hJ := H81Orth.centerQuotEquivPSimple_of_dvd_card Nat.prime_three (open_isQuasisimple_of hq) h3
+  have hJ := H81Orth.centerQuotEquivPSimple_of_dvd_card Nat.prime_three (T263.DX.open_of_native hq) h3
   refine ⟨.lie ⟨.twistedA (k - 1) q', hv⟩, ?_, ⟨hJ.symm.trans (ψq.symm.trans χ)⟩⟩
   refine Or.inl ?_
   show (k - 1) + 1 = k ∧ q'.card = 2

@@ -51,7 +51,7 @@ theorem l34Lemma43ZOneStep_of_residue
     refine Or.inl ⟨hsup, fun g hg hb hodd => ?_⟩
     by_contra hgN
     exact Single.false_of_conj_mem_coreActionKernel hMax hFixL hsc hL34 hset.1 hg
-      (fun h => hgN (UnbalancedLayer.mem_normalizer_of_conjugate_eq h)) hb hodd
+      (fun h => hgN (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h)) hb hodd
   · refine Or.inr ⟨hKa, hJKK, fun T hTC hT2 => ?_⟩
     by_contra h4
     exact Single.diagonal_false_of_two_subgroup hMax hgs hNJ hKM hKc hKa hJKK hTC hT2

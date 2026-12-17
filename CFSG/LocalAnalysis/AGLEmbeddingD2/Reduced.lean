@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.NongenerationTransfer
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Escape
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,25 +26,6 @@ structure D2Reduced (p : ℕ) (X : Type*) [Group X] [Finite X] (R : Sylow p X)
     Subgroup.normalizer (Y : Set X) ≤ X₀
   normalizer_le_of_rank : ∀ Y : Subgroup X, Y ≤ X₀ → IsPGroup p Y → 2 ≤ Open.pRank p Y →
     Subgroup.normalizer (Y : Set X) ≤ X₀
-
-theorem exists_isPGroup_map_mk_eq_of_isPGroup {X : Type*} [Group X] [Finite X] {p : ℕ}
-    [Fact p.Prime] (N : Subgroup X) [N.Normal] {Y : Subgroup (X ⧸ N)} (hY : IsPGroup p Y) :
-    ∃ W : Subgroup X, IsPGroup p W ∧ W.map (QuotientGroup.mk' N) = Y := by
-  set f := QuotientGroup.mk' N
-  let g : Y.comap f →* Y := (f.comp (Y.comap f).subtype).codRestrict Y fun x => x.2
-  have hg : Function.Surjective g := by
-    rintro ⟨y, hy⟩
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective N y
-    exact ⟨⟨x, hy⟩, rfl⟩
-  obtain ⟨S⟩ : Nonempty (Sylow p (Y.comap f)) := inferInstance
-  have htop : (S : Subgroup (Y.comap f)).map g = ⊤ := by
-    have hmax := (S.mapSurjective hg).maximal_isPGroup.le_of_ge (hY.to_subgroup ⊤) le_top
-    rw [Sylow.coe_mapSurjective] at hmax
-    exact top_le_iff.mp hmax
-  refine ⟨(S : Subgroup (Y.comap f)).map (Y.comap f).subtype, S.isPGroup.map _, ?_⟩
-  have hcomp : f.comp (Y.comap f).subtype = Y.subtype.comp g := rfl
-  rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, htop, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
 
 theorem normalizer_map_mk_le_map_inf {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {M H : Subgroup G} (O : Subgroup H) [O.Normal] (hO : p.Coprime (Nat.card O))
@@ -80,7 +62,7 @@ theorem D2Escape.reduced_of_coprime {G : Type*} [Group G] [Finite G] {p : ℕ} {
     rw [Sylow.coe_mapSurjective, hTR, pRank_map_mk_eq_pRank_map_subtype h.prime _ hO, hRH]
     exact h.pRank_eq
   ·
-    exact elementary_abelian_map p (isElemAbelian_subgroupOf h.elem H) _
+    exact elementary_abelian_map p (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_subgroupOf h.elem H) _
   ·
     rw [card_map_mk_of_isPGroup h.prime O hO hAp, hAcard]
   ·
@@ -112,7 +94,7 @@ theorem D2Escape.reduced_of_coprime {G : Type*} [Group G] [Finite G] {p : ℕ} {
       (h.normalizer_le_of_le_A hY₁A hY₁ne)
   ·
     intro Y hYX hY hrk
-    obtain ⟨W, hW, hWY⟩ := exists_isPGroup_map_mk_eq_of_isPGroup O hY
+    obtain ⟨W, hW, hWY⟩ := exists_isPGroup_map_mk_eq O hY
     have hWB : W ≤ (H ⊓ M).subgroupOf H := by
       have hle : W ≤ (((H ⊓ M).subgroupOf H).map (QuotientGroup.mk' O)).comap
           (QuotientGroup.mk' O) :=

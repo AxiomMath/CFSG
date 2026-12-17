@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.U4.CaseOneFusion
 public import CFSG.LocalAnalysis.EvenBN.Common.Endgames
 public import CFSG.LocalAnalysis.EvenBN.Common.FreeSeries
 public import CFSG.LocalAnalysis.SteinbergBNPerfectFirstTransferExclusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,7 +13,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ABGLocalTools (IsSylowOf)
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_sup)
 open scoped MatrixGroups
 
 theorem isElementaryAbelian_quotient_of_exists {G : Type*} [Group G] {H K X : Subgroup G}
@@ -183,13 +183,13 @@ theorem exists_sylow_eq_RG_sup (hS : Setting h L η t Q T)
     exact hx'
   have := S'.isPGroup.isNilpotent
   obtain ⟨g, hgN, hgS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hgN' : ∀ s ∈ 𝓡 ⊔ T, (g : G)⁻¹ * s * g ∈ 𝓡 ⊔ T := by
     intro s hs
     have h1 := (mem_normalizer_iff.1 (inv_mem hgN) ⟨s, hSS' hs⟩).1 hs
     rw [mem_subgroupOf] at h1
     simpa using h1
-  have hy := hfus g (hgN' t (mem_sup_right hS.t_mem_T))
+  have hy := hfus g (hgN' t (Subgroup.mem_sup_right hS.t_mem_T))
   have hord : orderOf (t * (t⁻¹ * ((g : G)⁻¹ * t * g))) = 2 := by
     rw [mul_inv_cancel_left]
     have := MulEquiv.orderOf_eq (MulAut.conj (g : G)⁻¹) t
@@ -206,12 +206,12 @@ theorem exists_sylow_eq_RG_sup (hS : Setting h L η t Q T)
     hS.T_sylow.eq_of_le (le_inf hS.T_le (le_sup_right.trans hSS')) inf_le_left
       (S'.isPGroup.to_le inf_le_right)
   have hcT : (g : G) * m⁻¹ ∈ T := by
-    have hmS : m ∈ (S' : Subgroup G) := hSS' (mem_sup_left hm)
+    have hmS : m ∈ (S' : Subgroup G) := hSS' (Subgroup.mem_sup_left hm)
     rw [← hCS]
     exact mem_inf.2 ⟨hcC, mul_mem g.2 (inv_mem hmS)⟩
   apply hgS
   rw [mem_subgroupOf, show (g : G) = (g * m⁻¹) * m by group]
-  exact mul_mem (mem_sup_right hcT) (mem_sup_left hm)
+  exact mul_mem (Subgroup.mem_sup_right hcT) (Subgroup.mem_sup_left hm)
 
 theorem isPerfect (hS : Setting h L η t Q T) : Group.IsPerfect G := by
   have := hS.simple
@@ -231,7 +231,7 @@ theorem false_of_forall_conj_ne (hS : Setting h L η t Q T) (hR : ∀ g : G, g�
   have hPR := hS.PG_le_RG
   have hfus : ∀ g : G, g⁻¹ * t * g ∈ 𝓡 ⊔ T → t⁻¹ * (g⁻¹ * t * g) ∈ 𝓡 := by
     intro g hg
-    obtain ⟨r, hr, x, hx, hrx⟩ := exists_mul_of_mem_sup_of_le_normalizer' hTN hg
+    obtain ⟨r, hr, x, hx, hrx⟩ := exists_mul_of_sup hTN hg
     have hyy : g⁻¹ * t * g * (g⁻¹ * t * g) = 1 := by
       rw [show g⁻¹ * t * g * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g by group, hS.t_mul_t]
       group
@@ -264,10 +264,10 @@ theorem false_of_forall_conj_ne (hS : Setting h L η t Q T) (hR : ∀ g : G, g�
   have : ((𝓡 : Subgroup G).subgroupOf (𝓡 ⊔ T)).Normal :=
     (normal_subgroupOf_iff_le_normalizer hRS).2 (sup_le le_normalizer hTN)
   have hmk : ∀ z : (𝓡 ⊔ T : Subgroup G) ⧸ (𝓡 : Subgroup G).subgroupOf (𝓡 ⊔ T), ∃ x : G,
-      ∃ hx : x ∈ T, z = QuotientGroup.mk ⟨x, mem_sup_right hx⟩ := by
+      ∃ hx : x ∈ T, z = QuotientGroup.mk ⟨x, Subgroup.mem_sup_right hx⟩ := by
     intro z
     obtain ⟨⟨s, hs⟩, rfl⟩ := QuotientGroup.mk_surjective z
-    obtain ⟨r, hr, x, hx, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hTN hs
+    obtain ⟨r, hr, x, hx, rfl⟩ := exists_mul_of_sup hTN hs
     refine ⟨x, hx, ?_⟩
     rw [QuotientGroup.eq, mem_subgroupOf]
     change (r * x)⁻¹ * x ∈ 𝓡
@@ -283,7 +283,7 @@ theorem false_of_forall_conj_ne (hS : Setting h L η t Q T) (hR : ∀ g : G, g�
     rw [show (x * y)⁻¹ * (y * x) = y⁻¹ * x⁻¹ * y⁻¹⁻¹ * x⁻¹⁻¹ by group]
     exact hPR (hS.commutator_mem_PG_of_mem_T (inv_mem hy) (inv_mem hx))
   have hFT := Common.firstTransferData_of_forall_conj_mem ⟨S, hS'⟩ hRS hab
-    (mem_sup_right hS.t_mem_T) hS.t_not_mem_miyamotoRG hS.t_two hfus
+    (Subgroup.mem_sup_right hS.t_mem_T) hS.t_not_mem_miyamotoRG hS.t_two hfus
   have := hS.isPerfect
   exact perfect_first_transfer_exclusion ⟨_, _, _, hFT⟩
 
@@ -341,17 +341,17 @@ theorem exists_setting_mem_of_mem_normalizer_PG (hS : Setting h L η t Q T) {u :
     exact IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
   have hZN : zpowers u ≤ normalizer (Q : Set G) := by
     rw [zpowers_le, hS.Q_eq]
-    exact mem_normalizer_sup huN
-      (mem_normalizer_zpowers_of_comm (mem_centralizer_singleton_iff.1 huC))
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes huN
+      (Quasithin.F6.mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1 huC))
   have hX : IsPGroup 2 (Q ⊔ zpowers u : Subgroup G) :=
     hS.isPGroup_Q.to_sup_of_normal_left' hZ hZN
   have hXC : Q ⊔ zpowers u ≤ centralizer ({t} : Set G) :=
     sup_le hS.Q_le_centralizer ((zpowers_le).2 huC)
   obtain ⟨T₀, hT₀⟩ := (hX.comap_subtype (K := centralizer ({t} : Set G))).exists_le_sylow
   refine ⟨(T₀ : Subgroup (centralizer ({t} : Set G))).map (centralizer ({t} : Set G)).subtype,
-    hS.of_sylow ⟨T₀, rfl⟩ fun q hq => ⟨⟨q, hXC (mem_sup_left hq)⟩,
-      hT₀ (show q ∈ Q ⊔ zpowers u from mem_sup_left hq), rfl⟩,
-    ⟨⟨u, huC⟩, hT₀ (show u ∈ Q ⊔ zpowers u from mem_sup_right (mem_zpowers u)), rfl⟩⟩
+    hS.of_sylow ⟨T₀, rfl⟩ fun q hq => ⟨⟨q, hXC (Subgroup.mem_sup_left hq)⟩,
+      hT₀ (show q ∈ Q ⊔ zpowers u from Subgroup.mem_sup_left hq), rfl⟩,
+    ⟨⟨u, huC⟩, hT₀ (show u ∈ Q ⊔ zpowers u from Subgroup.mem_sup_right (mem_zpowers u)), rfl⟩⟩
 
 theorem exists_mul_inv_mem_PG_of_fieldFactor_ne_one (hS : Setting h L η t Q T) {u₀ : G}
     (hu₀ : u₀ ∈ T)

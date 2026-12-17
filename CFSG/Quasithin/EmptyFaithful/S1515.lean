@@ -36,13 +36,13 @@ theorem lemma_15_1_5_two {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (
     Subgroup.centralizer (V154 T Mc M : Set G) ≤ Mc := by
   have hMT : InM T M := hM.1.1
   have hV1 : V154 T Mc M ≠ ⊥ := V154_ne_bot h
-  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ h hMT).2
+  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn h hMT).2
   have hTV : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) :=
     hMT.2.trans (le_normalizer_V154 T Mc M)
   obtain ⟨z, hzV, hz1, hzZ⟩ :=
     exists_ne_one_mem_omegaOneCenter_of_normalized h.sylow.1 hVT hV1 hTV
   exact (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hzV)).trans
-    (centralizer_singleton_le_mc_of_mem_omegaOneCenter h hzZ hz1)
+    (S14110.centralizer_singleton_le_mc h hzZ hz1)
 
 theorem lemma_15_1_5 {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
     (hgen : V154 T Mc M =

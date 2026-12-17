@@ -12,8 +12,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
 open CFSG.ComponentClassification.TBLit
 open CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (signMat conj_embedding eq_bot_of_oddCoreIn
-  mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (signMat conj_embedding eq_bot_of_oddCoreIn)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 

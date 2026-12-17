@@ -50,13 +50,6 @@ theorem ggResLineJLabel_of_iso_symm {T : GGResLineJType} {lab lab' : LargeEvenLa
       ⟨⟨rfl, rfl, -⟩, rfl, rfl, rfl⟩ | ⟨⟨rfl, rfl, -⟩, rfl, rfl, rfl⟩
   all_goals first | exact h | simp_all
 
-theorem three_not_dvd_both_pow_two {n : ℕ} (h1 : 3 ∣ 2 ^ n - 1) (h2 : 3 ∣ 2 ^ n + 1) : False := by
-  have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have h := Nat.dvd_sub h2 h1
-  have e : 2 ^ n + 1 - (2 ^ n - 1) = 2 := by omega
-  rw [e] at h
-  omega
-
 theorem ggResLineJLabel_not_pRankOne {T : GGResLineJType} {lab : LargeEvenLabel}
     (h : ggResLineJLabel T lab) : ¬ GGTPNPRankOne 3 lab := by
   obtain ⟨t, r, n⟩ := lab
@@ -66,8 +59,8 @@ theorem ggResLineJLabel_not_pRankOne {T : GGResLineJType} {lab : LargeEvenLabel}
     dsimp only at ht hr <;> subst ht hr <;> cases T <;>
     simp [ggResLineJLabel] at h
   all_goals first
-    | exact three_not_dvd_both_pow_two h h3
-    | exact three_not_dvd_both_pow_two h3 h
+    | exact l04fHL5_not_both h h3
+    | exact l04fHL5_not_both h3 h
 
 theorem ggResLineJLabel_not_rankOne {T : GGResLineJType} {lab : LargeEvenLabel}
     (h : ggResLineJLabel T lab) : ¬ GGTPNRankOne lab := by

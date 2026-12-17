@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN17Basic
 public import CFSG.Quasithin.EmptyFaithful.S153LComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -21,7 +24,7 @@ theorem normalThree_le_factor {A B Q : Subgroup Ω} (hc : ∀ a ∈ A, ∀ b ∈
   obtain ⟨z, hzQ, hz1⟩ := exists_ne_one_of_card_three hQc
   obtain ⟨hz3, hQz⟩ := eq_zpowers_of_card_three hQc hzQ hz1
   obtain ⟨-, hcases⟩ := card_three_cases hQc hzQ hz1
-  obtain ⟨a, ha, b, hb, rfl⟩ := S153L.comp_exists_mul hc (hQH hzQ)
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hQH hzQ)
   have hab : Commute a b := hc a ha b hb
   have hcube : (a * b) ^ 3 = 1 := hz3 ▸ pow_orderOf_eq_one _
   have h33 : a ^ 3 * b ^ 3 = 1 := by rw [← hab.mul_pow]; exact hcube

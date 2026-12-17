@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SteinbergSFOddSymplecticRootCentralizer
 public import CFSG.LocalAnalysis.SteinbergSFOddOrthogonalScalarQuotientSL2
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LocalComponents
 
 public noncomputable section
 
@@ -52,7 +54,7 @@ theorem exists_fixed_root_lift {U : Type*} [Group U] [Finite U] (Z : Subgroup U)
       apply hι
       rw [hιβ]
       exact hz
-  have hX₁ := SymmetricLocal.isComponentOf_map_of_injective ι hι hX
+  have hX₁ := StandardType.E6ThreeModel.isComponentOf_map_of_injective ι hι hX
   rw [hmap] at hX₁
   have hX₂ : CFSG.Assembly.IsComponentOf (X.map ι) (fixedSubgroup β') :=
     OddClassSelector.isComponentOf_of_normal_le hX₁ inf_le_right (by
@@ -89,7 +91,7 @@ theorem exists_fixed_root_lift {U : Type*} [Group U] [Finite U] (Z : Subgroup U)
         rw [map_mul, map_mul, hs', hx, ← map_mul, ← map_mul, hzY y y.2]
     obtain ⟨x₁, hx₁, hι₁⟩ := hmem z₁ hr₁ hz₁ hφ₁
     obtain ⟨x₂, hx₂, hι₂⟩ := hmem z₂ hr₂ hz₂ hφ₂
-    have h3 := three_le_card hx₁ hx₂
+    have h3 := three_le_card_of_mem hx₁ hx₂
       (fun h => hn₁ ((QuotientGroup.eq_one_iff _).mp (by
         change QuotientGroup.mk' Z z₁ = 1
         rw [← hι₁, h, map_one])))
@@ -163,7 +165,7 @@ theorem inner_case_false (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hn : 3 ≤
     have hsymm : ∀ P : Submodule E V, (B.domRestrict₁₂ P P).IsSymm := fun P =>
       ⟨fun x y => hB.eq (x : V) (y : V)⟩
     rcases CentralQuotientLift.fst_eq_or_snd_eq_of_isComponent_prod
-        (isComponent_map_of_isComponent e hY₁) with h2 | h1
+        (LocalCores.isComponent_map_mulEquiv e hY₁) with h2 | h1
     · have h2' : ∀ x ∈ Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B))),
           (e x).2 = 1 := fun x hx => h2 _ (mem_map_of_mem _ hx)
       obtain ⟨ρ₁, hρ₁i, hρ₁c, -⟩ := OddClassSelector.restrict_component e hY₁ h2'
@@ -287,7 +289,7 @@ theorem orth_branch {U : Type*} [Group U] {Z C : Subgroup U} {M : Type*} [CommGr
   have hY₁ := (isComponentOf_iff_isComponent_subgroupOf hY.1).mp hY
   let eY : Y.subgroupOf C ≃* Y := Subgroup.subgroupOfEquivOfLe hY.1
   obtain ⟨-, hn₁, ⟨eQ₁⟩⟩ := nonempty_quotient_map eY.symm A eQ
-  have hBc := isComponent_map_of_isComponent Ψ hY₁
+  have hBc := LocalCores.isComponent_map_mulEquiv Ψ hY₁
   let ιB := (Y.subgroupOf C).equivMapOfInjective Ψ.toMonoidHom Ψ.injective
   obtain ⟨-, hn₂, ⟨eQ₂⟩⟩ := nonempty_quotient_map ιB (A.map eY.symm.toMonoidHom) eQ₁
   have hA₂ : ∀ a ∈ (A.map eY.symm.toMonoidHom).map ιB.toMonoidHom, ∃ c : k, ∀ w,
@@ -394,7 +396,7 @@ theorem anti_case [FiniteDimensional E V] (h : UnitaryFieldData p f E) (hp : p �
     have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact UnitaryHigher.two_ne_zero_of_odd h hp h1
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp h1
     have hQ : (CatalogueBOrthogonalDescent.originalQuadratic B').polarBilin.Nondegenerate := by
       rw [CatalogueBOrthogonalDescent.originalQuadratic_polarBilin B' hsym h2]
       exact hnd
@@ -432,7 +434,7 @@ theorem symmetric_descent (h : UnitaryFieldData p f E) (hp : p ≠ 2) [FiniteDim
       Function.Bijective (LinearMap.liftBaseChange E (conjFixed h τ₀).subtype) ∧
       ∃ Bf : LinearMap.BilinForm h.fixedField (conjFixed h τ₀),
         (∀ v w, (Bf v w : E) = Hf v w) ∧ Bf.IsSymm ∧ Bf.Nondegenerate ∧
-        ∃ Φ : commutingUnitary Hf τ₀ ≃* LinearMap.BilinForm.isometryGroup Bf,
+        ∃ Φ : commutingUnitary Hf τ₀ ≃* LinearMap.isometryGroup Bf,
           ∀ g w, (((Φ g : conjFixed h τ₀ ≃ₗ[h.fixedField] conjFixed h τ₀) w : conjFixed h τ₀) :
             V) = ((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) w := by
   obtain ⟨-, -, ⟨t, ht⟩, hall⟩ := odd_unitary_conjugate_semilinear_involution_descent h
@@ -536,7 +538,7 @@ theorem hyperbolic_core (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hr : 1 ≤ 
         _ = g := by rw [← h1, mul_inv_cancel_right]
     obtain ⟨Y, hY, ⟨Ak, _, hAZ, ⟨eQ⟩⟩, -⟩ := exists_fixed_root_lift _ hZc _ hφZ hφφ β ι hι he
       (by rw [hιr]; exact (projSpecial_normal h _).subgroupOf _) hcfg
-    rw [CatalogueBUnitaryB.fixedSubgroup_conj] at hY
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hY
     exact inner_case_false h hp (by rw [hdim]; omega) (hypForm_isSymm h)
       (hypForm_separatingLeft h) hT hY Ak hAZ hn2 hK eQ
   ·
@@ -617,7 +619,7 @@ theorem odd_unitary_involution_fixed_root_small_field_selector
         Function.Bijective (LinearMap.liftBaseChange E (conjFixed h τ₀).subtype) ∧
         ∃ Bf : LinearMap.BilinForm h.fixedField (conjFixed h τ₀),
           (∀ v w, (Bf v w : E) = hypForm h 1 1 v w) ∧ Bf.IsSymm ∧ Bf.Nondegenerate ∧
-          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* LinearMap.BilinForm.isometryGroup Bf,
+          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* LinearMap.isometryGroup Bf,
             ∀ g w, (((Φ g : conjFixed h τ₀ ≃ₗ[h.fixedField] conjFixed h τ₀) w : conjFixed h τ₀) :
               HypIndex 1 1 → E) = ((g : LinearMap.GeneralLinearGroup E (HypIndex 1 1 → E)) :
                 (HypIndex 1 1 → E) →ₗ[E] HypIndex 1 1 → E) w := by
@@ -721,7 +723,7 @@ theorem odd_unitary_involution_fixed_root_small_field_selector_of_classicalModel
         Function.Bijective (LinearMap.liftBaseChange E (conjFixed h τ₀).subtype) ∧
         ∃ Bf : LinearMap.BilinForm h.fixedField (conjFixed h τ₀),
           (∀ v w, (Bf v w : E) = hypForm h 1 1 v w) ∧ Bf.IsSymm ∧ Bf.Nondegenerate ∧
-          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* LinearMap.BilinForm.isometryGroup Bf,
+          ∃ Φ : commutingUnitary (hypForm h 1 1) τ₀ ≃* LinearMap.isometryGroup Bf,
             ∀ g w, (((Φ g : conjFixed h τ₀ ≃ₗ[h.fixedField] conjFixed h τ₀) w : conjFixed h τ₀) :
               HypIndex 1 1 → E) = ((g : LinearMap.GeneralLinearGroup E (HypIndex 1 1 → E)) :
                 (HypIndex 1 1 → E) →ₗ[E] HypIndex 1 1 → E) w :=

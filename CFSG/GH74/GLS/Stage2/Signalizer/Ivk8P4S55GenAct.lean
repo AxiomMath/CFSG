@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55HH
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -52,18 +53,6 @@ theorem center_quot_eq_bot (hq : IsQuasisimple ↥K) : center (K ⧸ center ↥K
   have : Group.IsPerfect ↥K := hq.1
   exact Group.IsPerfect.center_quotient_center_eq_bot ↥K
 
-theorem eq_one_of_conj_eq_one {Y : Type} [Group Y] (hY : center Y = ⊥) {y : Y}
-    (h : MulAut.conj y = 1) : y = 1 := by
-  have hy : y ∈ center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    have := congrArg (fun φ : MulAut Y => φ w) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc w * y = (y * w * y⁻¹) * y := by rw [this]
-      _ = y * w := by group
-  rw [hY] at hy
-  exact hy
-
 end Act
 
 section CaseA
@@ -109,7 +98,7 @@ theorem isPGroup_innerPart {p : ℕ} {P : Subgroup Γ} (hY : center (K ⧸ cente
   refine ⟨n, Subtype.ext ?_⟩
   have h1 : MulAut.conj (y ^ p ^ n) = 1 := by
     rw [map_pow, ← hxy, ← map_pow, hxn, map_one]
-  exact eq_one_of_conj_eq_one hY h1
+  exact eq_one_of_conj_eq_one' hY h1
 
 theorem conj_mem_innerPart {P R : Subgroup Γ} (hR : R ≤ normalizer (P : Set Γ)) {s : Γ}
     (hsR : s ∈ R) (hsK : s ∈ K) {y : K ⧸ center ↥K} (hy : y ∈ innerPart (K := K) P) :

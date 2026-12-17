@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionOddCentralSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -24,15 +25,6 @@ theorem quotient_center_restrict
   apply QuotientGroup.eq.mpr
   change ((b : K) * (t : K))⁻¹ * ((t : K) * (b : K)) ∈ R
   exact hkernel
-
-theorem odd_card_restricted_kernel [Finite K]
-    (R B : Subgroup K) (hRodd : Odd (Nat.card R)) :
-    Odd (Nat.card (R.subgroupOf B)) := by
-  have hodd : Odd (Nat.card (R ⊓ B : Subgroup K)) :=
-    hRodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-    (show R ⊓ B ≤ B from inf_le_right)).toEquiv] at hodd
-  simpa only [Subgroup.inf_subgroupOf_right] using hodd
 
 theorem central_odd_quotient_invariant_subgroup_sylow [Finite K]
     (R B : Subgroup K) [R.Normal] (hRodd : Odd (Nat.card R))

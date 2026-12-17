@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan431Cfg
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieDefs
 import CFSG.GroupTheory.QuotientCoreFacts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -16,10 +18,6 @@ theorem fixSubgroup_eq_autFix {S : Type*} [Group S] (σ : MulAut S) :
     fixSubgroup σ = autFix σ := by
   ext x
   exact Iff.rfl
-
-theorem three_dvd_card_alt6 : 3 ∣ Nat.card (alternatingGroup (Fin 6)) := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem pPrimeCore_three_eq_pCore_two {K : Type} [Group K] [Finite K]
     (h : IsType431 (K ⧸ CFSG.pCore 2 K)) : CFSG.pPrimeCore 3 K = CFSG.pCore 2 K := by
@@ -39,7 +37,7 @@ theorem pPrimeCore_three_eq_pCore_two {K : Type} [Group K] [Finite K]
     have hdvd : Nat.card N ∣ Nat.card (CFSG.pPrimeCore 3 K) := Subgroup.card_map_dvd _ _
     rw [h0, Subgroup.card_top] at hdvd
     have hcop : Nat.Coprime 3 (Nat.card (CFSG.pPrimeCore 3 K)) := CFSG.pPrimeCore_coprime_card
-    exact absurd (Nat.Coprime.coprime_dvd_right (three_dvd_card_alt6.trans hdvd) hcop)
+    exact absurd (Nat.Coprime.coprime_dvd_right (three_dvd_card_alternatingGroup_six.trans hdvd) hcop)
       (by norm_num)
 
 noncomputable def pQuotThreeEquivOfType {K : Type} [Group K] [Finite K]
@@ -47,26 +45,12 @@ noncomputable def pQuotThreeEquivOfType {K : Type} [Group K] [Finite K]
     K ⧸ GLAPPrimeCore 3 K ≃* alternatingGroup (Fin 6) :=
   (QuotientGroup.quotientMulEquivOfEq (pPrimeCore_three_eq_pCore_two h)).trans e
 
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem alt6_nonabelian' : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have hZ := alternatingGroup.center_eq_bot (α := Fin 6) (by simp)
-  have htop : Subgroup.center (alternatingGroup (Fin 6)) = ⊤ :=
-    eq_top_iff.mpr fun g _ => Subgroup.mem_center_iff.mpr fun h => hc h g
-  have h1 := Subgroup.card_top (G := alternatingGroup (Fin 6))
-  rw [← htop, hZ, Subgroup.card_bot, card_alt6] at h1
-  omega
-
 theorem isQuasisimple_of_equiv_alt6 {Q : Type*} [Group Q] (e : Q ≃* alternatingGroup (Fin 6)) :
     CFSG.Open.IsQuasisimple Q := by
   have hs : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup Q := (MulEquiv.isSimpleGroup_congr e).mpr hs
   have hna : ∃ a b : Q, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := alt6_nonabelian'
+    obtain ⟨a, b, hab⟩ := Prop95Iv.alt_six_nonabelian
     exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by simpa using h))⟩
   have hZ : Subgroup.center Q = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h

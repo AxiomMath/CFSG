@@ -14,7 +14,7 @@ theorem lemma14_7_5_of
   intro G _ _ T L V H S hN
   have hHL := Setting147.H_le_N_l1 S h1332 hN
   have hF : HypF98 T V L (fsuV1 T V) V H :=
-    Setting147.hypF98 S (stmt13_3_2_two_of h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222
+    Setting147.hypF98 S (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222
   have h2 : pCoreOf 2 (L ⊔ T) ⊔ pCoreOf 2 H = pCoreOf 2 (l1 T L V ⊔ T) := by
     have := lemma14_7_4_four S hF h1222 h1332 h1334 h13314
     rwa [show L₁Of L (fsuV1 T V) = l1 T L V from oTwoRes_eq_oTwoUpper _] at this

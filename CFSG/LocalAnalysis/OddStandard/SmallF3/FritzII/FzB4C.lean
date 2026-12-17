@@ -22,7 +22,7 @@ theorem fzbs_str_of_ctx
       (ctxW t x₁ x₂) (fzR t x₁ x₂) T₂ := by
   have hX := fzbs_X_le h
   have hqK : q ∈ twoCore t := hq ▸ mem_zpowers q
-  have htt : t * t = 1 := S4A.t_mul_self h.hyp
+  have htt : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have hrhoN : rho ∈ fzN2 t x₁ x₂ := (fzl_rho_Z h).1
   have hlamN : lam ∈ fzN2 t x₁ x₂ := (fzl_lam_Z h).1
   have hRN : ∀ r ∈ fzR t x₁ x₂, r ∈ fzN2 t x₁ x₂ := fun r hr => fzl_R_le_N2 t x₁ x₂ hr

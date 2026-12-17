@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.PsetStructure
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -20,25 +21,15 @@ theorem cnt_card_three {x y : V3} (hx : x ≠ 0) (hy : y ≠ 0) (hxy : x ≠ y) 
   rw [Finset.card_eq_three]
   exact ⟨x, y, x + y, hxy, fun h => hy (by simpa using h), fun h => hx (by simpa using h), rfl⟩
 
-theorem cnt_dc {α β : Type*} (Z : Finset α) (F : Finset β) (R : α → β → Prop)
-    [∀ a b, Decidable (R a b)] :
-    ∑ b ∈ F, (Z.filter (fun a => R a b)).card = ∑ a ∈ Z, (F.filter (fun b => R a b)).card := by
-  simp only [Finset.card_filter]
-  exact Finset.sum_comm
-
 section FL6b
 
 variable {M : Type} [AddCommGroup M] [Finite M] [DistribMulAction GL32 M]
-
-omit [Finite M] in
-private theorem cnt_Ncnt_def (k : ℕ) :
-    Ncnt M k = Nat.card {w : M // w ≠ 0 ∧ (Pset M w).card = k} := rfl
 
 open Classical in
 omit [Finite M] in
 theorem cnt_Ncnt_eq [Fintype M] (k : ℕ) :
     Ncnt M k = (Finset.univ.filter (fun w : M => w ≠ 0 ∧ (Pset M w).card = k)).card := by
-  rw [cnt_Ncnt_def, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rw [pst_Ncnt_eq, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 open Classical in
 omit [Finite M] [DistribMulAction GL32 M] in

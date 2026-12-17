@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergBTNoninnerLocalCore
 public import CFSG.RankThree.Chevalley.SteinbergBTThreeG2Subfield
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -14,7 +16,7 @@ theorem conj_inner_eq_of_conj_mul {C : Type*} [Group C] (g : C) (ψ β T : MulAu
     (hψT : ψ * T = T * ψ) (h : MulAut.conj g * ψ * β * (MulAut.conj g * ψ)⁻¹ = T) :
     MulAut.conj (ψ⁻¹ g) * β * (MulAut.conj (ψ⁻¹ g))⁻¹ = T := by
   have hc : MulAut.conj (ψ⁻¹ g) = ψ⁻¹ * MulAut.conj g * ψ := by
-    rw [← mulAut_mul_conj_mul_inv, inv_inv]
+    rw [← Fischer.mul_conj_mul_inv, inv_inv]
   rw [hc]
   calc ψ⁻¹ * MulAut.conj g * ψ * β * (ψ⁻¹ * MulAut.conj g * ψ)⁻¹
       = ψ⁻¹ * (MulAut.conj g * ψ * β * (MulAut.conj g * ψ)⁻¹) * ψ := by group
@@ -97,7 +99,7 @@ theorem three_G2_noninner_odd_prime_local_core_trivial {f p : ℕ} (hf : 1 ≤ f
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_three hf hK
   set T := fr ^ d with hTdef
-  have hT : ∀ c, T c = c ^ 3 ^ d := ringAut_pow_apply_of_frobenius hfr d
+  have hT : ∀ c, T c = c ^ 3 ^ d := pow_apply_eq_pow_of_frobenius hfr d
   have hTord : orderOf T = p := by
     rw [hTdef, orderOf_pow_of_dvd (by omega) (by rw [hord, ← hdp]; exact Dvd.intro p rfl), hord,
       ← hdp, Nat.mul_div_cancel_left p hd0]
@@ -197,7 +199,7 @@ theorem three_G2_noninner_odd_prime_local_core_trivial {f p : ℕ} (hf : 1 ≤ f
   have hNδ : (J.subgroupOf C).map (MulAut.conj : C →* MulAut C) ≤ Subgroup.centralizer {δ} := by
     rintro _ ⟨j', hj', rfl⟩
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff.1 hh, mulAut_mul_conj,
+    rw [Set.mem_singleton_iff.1 hh, aut_mul_conj,
       (hmemJ j').1 (Subgroup.mem_subgroupOf.1 hj')]
   have hnormal : (((J.subgroupOf C).map (MulAut.conj : C →* MulAut C)).subgroupOf
       (Subgroup.centralizer {δ})).Normal := by
@@ -213,7 +215,7 @@ theorem three_G2_noninner_odd_prime_local_core_trivial {f p : ℕ} (hf : 1 ≤ f
         _ = (g : MulAut C) (δ j') := rfl
         _ = (g : MulAut C) j' := by rw [(hmemJ j').1 (Subgroup.mem_subgroupOf.1 hj')]
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hjn]
-      exact (mulAut_mul_conj_mul_inv _ _).symm
+      exact (Fischer.mul_conj_mul_inv _ _).symm
   have hcent : Subgroup.centralizer {δ} ⊓ Subgroup.centralizer
       (((J.subgroupOf C).map (MulAut.conj : C →* MulAut C) : Subgroup (MulAut C)) :
         Set (MulAut C)) = Subgroup.zpowers δ := by
@@ -227,7 +229,7 @@ theorem three_G2_noninner_odd_prime_local_core_trivial {f p : ℕ} (hf : 1 ≤ f
         have h1 : MulAut.conj u * β = β * MulAut.conj u :=
           Subgroup.mem_centralizer_iff.1 hβN _ hn
         have h2 : MulAut.conj (β u) = MulAut.conj u := by
-          rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+          rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
         exact hinj h2
       rw [hfixing] at hfixβ
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hfixβ
@@ -240,6 +242,6 @@ theorem three_G2_noninner_odd_prime_local_core_trivial {f p : ℕ} (hf : 1 ≤ f
     ⟨h₀, hψα⟩, aschbacherSolvableCore_centralizer_eq_bot_of_inner hp hJC hB α hαp
       (MulAut.conj h₀) δ (hψα.trans hTj.symm) hsimple hnc
       ((J.subgroupOf C).equivMapOfInjective _ hinj) hNδ hnormal hcent⟩
-  rw [hσdef, hTdef, ← pow_mul, ringAut_pow_apply_of_frobenius hfr, ha2]
+  rw [hσdef, hTdef, ← pow_mul, pow_apply_eq_pow_of_frobenius hfr, ha2]
 
 end CFSG.RankThree

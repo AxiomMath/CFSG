@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerConj
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -16,33 +17,6 @@ open scoped commutatorElement
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem iSup_comm_of_pairwise {ι : Type*} (A : ι → Subgroup G)
-    (hcomm : ∀ i j, ∀ a ∈ A i, ∀ b ∈ A j, a * b = b * a) :
-    ∀ x ∈ ⨆ i, A i, ∀ y ∈ ⨆ i, A i, x * y = y * x := by
-  have h1 : ∀ i, ∀ a ∈ A i, ∀ y ∈ ⨆ i, A i, a * y = y * a := by
-    intro i a ha y hy
-    refine Subgroup.iSup_induction A (C := fun y => a * y = y * a) hy ?_ ?_ ?_
-    · intro j y' hy'
-      exact hcomm i j a ha y' hy'
-    · simp
-    · intro y y' hy hy'
-      calc a * (y * y') = (a * y) * y' := (mul_assoc _ _ _).symm
-        _ = (y * a) * y' := by rw [hy]
-        _ = y * (a * y') := mul_assoc _ _ _
-        _ = y * (y' * a) := by rw [hy']
-        _ = y * y' * a := (mul_assoc _ _ _).symm
-  intro x hx y hy
-  refine Subgroup.iSup_induction A (C := fun x => x * y = y * x) hx ?_ ?_ ?_
-  · intro i a ha
-    exact h1 i a ha y hy
-  · simp
-  · intro x x' hx hx'
-    calc x * x' * y = x * (x' * y) := mul_assoc _ _ _
-      _ = x * (y * x') := by rw [hx']
-      _ = (x * y) * x' := (mul_assoc _ _ _).symm
-      _ = (y * x) * x' := by rw [hx]
-      _ = y * (x * x') := mul_assoc _ _ _
 
 theorem iSup_sq_eq_one {ι : Type*} (A : ι → Subgroup G)
     (hcomm : ∀ i j, ∀ a ∈ A i, ∀ b ∈ A j, a * b = b * a)
@@ -68,15 +42,6 @@ theorem isPGroup_two_iSup {ι : Type*} (A : ι → Subgroup G)
   refine ⟨1, Subtype.ext ?_⟩
   have := iSup_sq_eq_one A hcomm hsq x x.2
   simpa [pow_two] using this
-
-theorem eq_one_of_two_pow_of_odd_card {M : Subgroup G} (hM : Odd (Nat.card M)) {x : G}
-    (hxM : x ∈ M) (h2 : ∃ n : ℕ, x ^ 2 ^ n = 1) : x = 1 := by
-  obtain ⟨n, hn⟩ := h2
-  have h1 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have h2' : orderOf x ∣ Nat.card M := Subgroup.orderOf_dvd_natCard M hxM
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card M) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hM)
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2')
 
 theorem two_dvd_card_of_elem {A : Subgroup G} (hel : CFSG.IsElementaryAbelian 2 ↥A)
     (hne : A ≠ ⊥) : 2 ∣ Nat.card ↥A := by

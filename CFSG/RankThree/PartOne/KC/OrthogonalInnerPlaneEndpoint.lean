@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalInnerPlaneProducts
 public import CFSG.RankThree.PartOne.KC.OrthogonalInnerPlaneFullCentralizer
 public import CFSG.RankThree.PartOne.KC.OrthogonalPrimaryMultiplicity
 public import CFSG.RankThree.PartOne.KC.SymplecticOrthogonalEndpointStatements
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,7 +37,7 @@ theorem liftMultiplicitiesCoprime_of_lift (hQ : (QuadraticMap.polarBilin Q).Nond
     fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
   have hcenter : Subgroup.center (ProjOrthDerived Q) = ⊥ := center_projOrthDerived_eq_bot hQ hT
   have hinj : Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_trivial_center hcenter
+    conj_injective_of_center_bot hcenter
   intro x hxp hxA hx1 h hh hne
   obtain ⟨b, hbA, hb⟩ := hxA
   obtain ⟨t₀, rfl⟩ : b ∈ (MulAut.conj : T →* MulAut T).range := hA hbA

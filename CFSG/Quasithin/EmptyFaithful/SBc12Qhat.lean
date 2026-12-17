@@ -59,7 +59,7 @@ theorem qhatOf_eq_three_halves {X Xm : Subgroup (MulAut W)} (hX : X ≤ Xm) (hca
     exact ratio_eq_three_halves hk1 hk2 hge hr2
   refine le_antisymm (kq_le_iff.mpr ⟨A, hA, hA3, hr.le⟩) ?_
   rw [← hm]
-  exact kq_le_kq_of_le216 hX 3
+  exact kq_le_of_leE hX 3
 
 end SBc12
 

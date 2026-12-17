@@ -36,7 +36,7 @@ theorem exists_basis {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {D : Subgrou
     have hcardle := Subgroup.card_le_of_le hle
     rw [hcard, Nat.card_zpowers, hord1, pow_two] at hcardle
     nlinarith [hp2]
-  obtain ⟨b₂, hb₂mem, hb₂notin⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨b₂, hb₂mem, hb₂notin⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hpow2 : b₂ ^ p = 1 := hD.2 b₂ hb₂mem
   have hb₂ne : b₂ ≠ 1 := fun h =>
     hb₂notin (h.symm ▸ Subgroup.one_mem (Subgroup.zpowers b₁))

@@ -12,10 +12,6 @@ open CFSG.LieType.Steinberg.Adjoint
 
 variable {K : Type} [Field K]
 
-theorem twistedE6_permLattice_single (i : Fin TwistTag.E6.tag.rank) :
-    permLattice TwistTag.E6.perm (Pi.single i 1) = Pi.single (TwistTag.E6.perm i) 1 :=
-  permLattice_single _ i
-
 theorem twistedE6_perm_mem_iff {J : Set (Fin TwistTag.E6.tag.rank)}
     (hJ : ∀ j ∈ J, TwistTag.E6.perm j ∈ J) (l : Fin TwistTag.E6.tag.rank) :
     TwistTag.E6.perm l ∈ J ↔ l ∈ J := by
@@ -28,7 +24,7 @@ theorem twistedE6_eq_single_of_perm {β : Fin TwistTag.E6.tag.rank → ℤ}
     (h : permLattice TwistTag.E6.perm β = Pi.single (TwistTag.E6.perm i) 1) :
     β = Pi.single i 1 := by
   have h' := congrArg (permLattice TwistTag.E6.perm) h
-  rwa [permLattice_twistedE6_perm_perm, twistedE6_permLattice_single, twistedE6_perm_perm] at h'
+  rwa [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm, twKill_perm_single, twistedE6_perm_perm] at h'
 
 theorem twistedE6_single_ne_single_perm {i : Fin TwistTag.E6.tag.rank}
     (hi : TwistTag.E6.perm i ≠ i) :
@@ -38,32 +34,6 @@ theorem twistedE6_single_ne_single_perm {i : Fin TwistTag.E6.tag.rank}
   rw [Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hi)] at this
   exact one_ne_zero this
 
-
-theorem twistedE6_perm_mem_parabolicPosRoots {J : Set (Fin TwistTag.E6.tag.rank)}
-    (hJ : ∀ j ∈ J, TwistTag.E6.perm j ∈ J) {β : Fin TwistTag.E6.tag.rank → ℤ}
-    (hβ : β ∈ parabolicPosRoots TwistTag.E6.tag J) :
-    permLattice TwistTag.E6.perm β ∈ parabolicPosRoots TwistTag.E6.tag J := by
-  obtain ⟨⟨hr, hs⟩, -, hp⟩ := hβ
-  have hr' := hr.permLattice TwistTag.E6.cartan_perm
-  refine ⟨⟨hr', fun l hl => ?_⟩, hr', by rw [height_permLattice]; exact hp⟩
-  simp only [permLattice, Function.comp_apply, twistedE6_perm_symm_apply]
-  exact hs _ fun h => hl ((twistedE6_perm_mem_iff hJ l).1 h)
-
-theorem twistHom_mem_rootSpan_of_perm [CharP K 2] (σ : K →+* K)
-    {S S' : Set (Fin TwistTag.E6.tag.rank → ℤ)} (hS : ∀ β ∈ S, IsRoot TwistTag.E6.tag β)
-    (hSS' : ∀ β ∈ S, permLattice TwistTag.E6.perm β ∈ S') {z : ModGL TwistTag.E6.tag K}
-    (hz : z ∈ rootSpan TwistTag.E6.tag K S) :
-    twistHom TwistTag.E6 K σ z ∈ rootSpan TwistTag.E6.tag K S' := by
-  have hle : rootSpan TwistTag.E6.tag K S ≤
-      (rootSpan TwistTag.E6.tag K S').comap (twistHom TwistTag.E6 K σ) := by
-    refine iSup₂_le fun β hβ => (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨c, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap,
-      twistHom_pinnedX_eq_of_charTwo (CharP.cast_eq_zero K 2) σ (hS β hβ)]
-    exact (le_iSup₂_of_le _ (hSS' β hβ) le_rfl :
-      rootSubgroup TwistTag.E6.tag K _ ≤ rootSpan TwistTag.E6.tag K S')
-      (Subgroup.subset_closure ⟨σ c, rfl⟩)
-  exact hle hz
 
 theorem twistedE6_coeff_eq_zero_of_simple {L : List (Fin TwistTag.E6.tag.rank → ℤ)}
     (hnd : L.Nodup) (hL : ∀ α ∈ L, ∃ j, α = Pi.single j 1) (f : (Fin TwistTag.E6.tag.rank → ℤ) → K)
@@ -101,13 +71,13 @@ theorem twistedE6_sigma_eq_of_fixed [CharP K 2] (σ : K →+* K)
     σ c = c := by
   have hF := ((mem_twistedFixedGroup_iff_twistHom _ _ _).1 hΓ).2
   rw [map_mul, twistHom_pinnedX_eq_of_charTwo (CharP.cast_eq_zero K 2) σ (isRoot_single _ i),
-    twistedE6_permLattice_single, hi] at hF
+    twKill_perm_single, hi] at hF
   have hu' : twistHom TwistTag.E6 K σ u ∈
       rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J \ {Pi.single i 1}) := by
     refine twistHom_mem_rootSpan_of_perm
       (S := parabolicPosRoots TwistTag.E6.tag J \ {Pi.single i 1})
       σ (fun β hβ => hβ.1.1.1) (fun β hβ => ?_) hu
-    refine ⟨twistedE6_perm_mem_parabolicPosRoots hJ hβ.1, fun h => hβ.2 ?_⟩
+    refine ⟨twKill_perm_mem_parabolicPosRoots hJ hβ.1, fun h => hβ.2 ?_⟩
     rw [Set.mem_singleton_iff] at h ⊢
     exact twistedE6_eq_single_of_perm (by rw [h, hi])
   have e : pinnedX TwistTag.E6.tag K (Pi.single i 1) (c - σ c) =
@@ -140,7 +110,7 @@ theorem twistedE6_pair_mul (i : Fin TwistTag.E6.tag.rank) (a b a' b' : K) :
         pinnedX TwistTag.E6.tag K (Pi.single (TwistTag.E6.perm i) 1) (b + b') := by
   have h := (commute_pinnedX_permLattice_twistedE6 (K := K) (isRoot_single TwistTag.E6.tag i)
     a' b).eq
-  rw [twistedE6_permLattice_single] at h
+  rw [twKill_perm_single] at h
   rw [pinnedX_add, pinnedX_add,
     show pinnedX TwistTag.E6.tag K (Pi.single i 1) a *
         pinnedX TwistTag.E6.tag K (Pi.single (TwistTag.E6.perm i) 1) b *
@@ -166,10 +136,10 @@ theorem twistedE6_eq_sigma_of_pair [CharP K 2] (σ : K →+* K)
   rw [map_mul, map_mul, twistHom_pinnedX_eq_of_charTwo (CharP.cast_eq_zero K 2) σ
       (isRoot_single _ i),
     twistHom_pinnedX_eq_of_charTwo (CharP.cast_eq_zero K 2) σ (isRoot_single _ _),
-    twistedE6_permLattice_single, twistedE6_permLattice_single, twistedE6_perm_perm] at hF
+    twKill_perm_single, twKill_perm_single, twistedE6_perm_perm] at hF
   have hcomm := (commute_pinnedX_permLattice_twistedE6 (K := K) (isRoot_single TwistTag.E6.tag i)
     (σ c') (σ c)).eq
-  rw [twistedE6_permLattice_single] at hcomm
+  rw [twKill_perm_single] at hcomm
   rw [← hcomm] at hF
   have hu' : twistHom TwistTag.E6 K σ u ∈ rootSpan TwistTag.E6.tag K
       (parabolicPosRoots TwistTag.E6.tag J \
@@ -178,11 +148,11 @@ theorem twistedE6_eq_sigma_of_pair [CharP K 2] (σ : K →+* K)
       (S := parabolicPosRoots TwistTag.E6.tag J \
         {Pi.single i 1, Pi.single (TwistTag.E6.perm i) 1})
       σ (fun β hβ => hβ.1.1.1) (fun β hβ => ?_) hu
-    refine ⟨twistedE6_perm_mem_parabolicPosRoots hJ hβ.1, fun h => hβ.2 ?_⟩
+    refine ⟨twKill_perm_mem_parabolicPosRoots hJ hβ.1, fun h => hβ.2 ?_⟩
     rcases h with h | h
     · right
       have h' := congrArg (permLattice TwistTag.E6.perm) h
-      rw [permLattice_twistedE6_perm_perm, twistedE6_permLattice_single] at h'
+      rw [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm, twKill_perm_single] at h'
       exact h'
     · left
       exact twistedE6_eq_single_of_perm (by rw [h])
@@ -285,14 +255,14 @@ theorem twistedE6_commute_of_iform_eq_zero {α β : Fin TwistTag.E6.tag.rank →
     Commute (pinnedX TwistTag.E6.tag K α c) (pinnedX TwistTag.E6.tag K β d) := by
   have hE6 : TwistTag.E6.tag = .D4 ∨ TwistTag.E6.tag = .E6 ∨ TwistTag.E6.tag = .E7 ∨
       TwistTag.E6.tag = .E8 := Or.inr (Or.inl rfl)
-  have hαα := cascade_iform_self hE6 hα
-  have hββ := cascade_iform_self hE6 hβ
-  refine commute_pinnedX_of_not_isRoot_add_E6 hα hβ (fun h => ?_) (fun h => ?_) (fun h => ?_) c d
+  have hαα := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hE6 hα
+  have hββ := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hE6 hβ
+  refine LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hα hβ (fun h => ?_) (fun h => ?_) (fun h => ?_) c d
   · rw [h, hββ] at h0
     exact two_ne_zero h0
-  · rw [h, iform_neg_left, hββ] at h0
+  · rw [h, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hββ] at h0
     norm_num at h0
-  · have := cascade_iform_self hE6 h
+  · have := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hE6 h
     rw [iform_add_left, iform_add_right, iform_add_right, hαα, hββ, h0, iform_comm, h0] at this
     norm_num at this
 

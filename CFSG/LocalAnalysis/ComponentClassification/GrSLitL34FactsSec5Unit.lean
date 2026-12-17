@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSec5Center
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -70,7 +73,7 @@ theorem unitaryCenter :
       have hzp : q (jq K ⟨y, hP.1 hy⟩) ∈ Z0 := (zpowers_le.2 hqc0) hyH
       refine ⟨⟨hy, (mem_centralizer_P_iff hP hQ hk2 hT hy).2 hzp⟩, ?_⟩
       have hfix : x⁻¹ * y * x = y := by
-        rcases eq_one_or_eq_of_mem_zpowers hc4 hyH with h1 | h1
+        rcases mem_zpowers_involution hc4 hyH with h1 | h1
         · exact hfixZ hy h1
         · have hzP : y₀⁻¹ * y ∈ P := P.mul_mem (P.inv_mem hy₀P) hy
           have hz1 : q (jq K ⟨y₀⁻¹ * y, hP.1 hzP⟩) = 1 := by
@@ -96,7 +99,7 @@ theorem unitaryCenter :
         exact hu1
       rw [hZ1] at huZ
       exact (mem_bot.mp huZ)
-    rcases eq_one_or_eq_of_mem_zpowers hc4 hwH with h1 | h1
+    rcases mem_zpowers_involution hc4 hwH with h1 | h1
     · refine ⟨1, ⟨one_mem _, one_mem _⟩, ?_⟩
       rw [hbot hwP h1]
       group

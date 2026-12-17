@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -66,23 +68,13 @@ theorem closure_commutators_quotient_eq {Q U A : Subgroup G} [(U.subgroupOf Q).N
     rw [← this]
     exact hy'
 
-theorem eq_one_or_eq_of_mem_zpowers {u y : G} (hu : u * u = 1) (hy : y ∈ Subgroup.zpowers u) :
-    y = 1 ∨ y = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hu2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two, hu]
-  have hk : u ^ k = u ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, hu2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left; rw [hk, h0, zpow_zero]
-  · right; rw [hk, h1, zpow_one]
-
 theorem isCompl_quotient_of_sup_eq {Q U V : Subgroup G} {u : G} [(U.subgroupOf Q).Normal]
     (hUV : U ≤ V) (hVQ : V ≤ Q) (hu : u * u = 1) (huQ : u ∈ Q) (huV : u ∉ V)
     (hQ : Subgroup.zpowers u ⊔ V = Q) :
     IsCompl (((Subgroup.zpowers u).subgroupOf Q).map (QuotientGroup.mk' (U.subgroupOf Q)))
       ((V.subgroupOf Q).map (QuotientGroup.mk' (U.subgroupOf Q))) := by
   have hzpow : ∀ y ∈ Subgroup.zpowers u, y = 1 ∨ y = u := fun y hy =>
-    eq_one_or_eq_of_mem_zpowers hu hy
+    mem_zpowers_involution hu hy
   constructor
   · rw [Subgroup.disjoint_def]
     rintro f ⟨y, hy, rfl⟩ ⟨v, hv, hvy⟩

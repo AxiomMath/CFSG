@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.G28.R2
 public import Certificates.Data.Kernel.Misc.PermClos
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28Bin
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -46,22 +49,6 @@ theorem anyN_iff (m : ℕ) (f : ℕ → Bool) : anyN m f = true ↔ ∃ i < m, f
       · exact Or.inr ⟨i, hi, h⟩
       · exact Or.inl h
 
-theorem tb_land (a b n : ℕ) : (Nat.land a b).testBit n = (a.testBit n && b.testBit n) :=
-  Nat.testBit_and a b n
-
-theorem tb_lor (a b n : ℕ) : (Nat.lor a b).testBit n = (a.testBit n || b.testBit n) :=
-  Nat.testBit_or a b n
-
-theorem tb_xor (a b n : ℕ) : (Nat.xor a b).testBit n = (a.testBit n ^^ b.testBit n) :=
-  Nat.testBit_xor a b n
-
-theorem tb_shl (a k n : ℕ) :
-    (Nat.shiftLeft a k).testBit n = (decide (n ≥ k) && a.testBit (n - k)) :=
-  Nat.testBit_shiftLeft a
-
-theorem tb_shr (a k n : ℕ) : (Nat.shiftRight a k).testBit n = a.testBit (k + n) :=
-  Nat.testBit_shiftRight a
-
 theorem colM_bit (m : ℕ) : colM.testBit m = decide (m < 36 ∧ m % 6 = 0) := by
   by_cases hm : m < 36
   · have h : ∀ m : Fin 36, colM.testBit m = decide (m.val < 36 ∧ m.val % 6 = 0) := by
@@ -73,10 +60,6 @@ theorem colM_bit (m : ℕ) : colM.testBit m = decide (m < 36 ∧ m % 6 = 0) := b
     rw [Nat.testBit_eq_false_of_lt hlt]
     simp [hm]
 
-theorem bit63 (m : ℕ) : (63 : ℕ).testBit m = decide (m < 6) := by
-  have h := Nat.testBit_two_pow_sub_one 6 m
-  simpa using h
-
 theorem maskK_bit (m : ℕ) : maskK.testBit m = decide (m < 36) := by
   have h := Nat.testBit_two_pow_sub_one 36 m
   simpa [maskK] using h
@@ -87,8 +70,8 @@ theorem bz_and (x y : Bool) : bz (x && y) = bz x * bz y := by
 theorem dec2_m2K (a b : ℕ) : dec2 (m2K a b) = dec2 a * dec2 b := by
   ext i j
   rw [Matrix.mul_apply, Fin.sum_univ_six]
-  simp only [dec2, Matrix.of_apply, m2K, letN_eq, trK, spK, rpK, tb_land, tb_lor, tb_xor, tb_shl,
-    tb_shr, Nat.mul_eq, colM_bit, bit63, maskK_bit]
+  simp only [dec2, Matrix.of_apply, m2K, letN_eq, trK, spK, rpK, tb_land, tb_lor, testBit_nxor, tb_shl,
+    CertificateChecks.KernelCo2Smith.tb_shr, Nat.mul_eq, colM_bit, testBit_63, maskK_bit]
   fin_cases i <;> fin_cases j <;> simp [bz_xor, bz_and] <;> ring
 
 theorem m2K_lt (a b : ℕ) : m2K a b < 2 ^ 36 := by

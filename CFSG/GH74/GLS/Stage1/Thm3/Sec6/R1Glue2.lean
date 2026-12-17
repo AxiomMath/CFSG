@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Glue1
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Ctx
 public import CFSG.GH74.Uniqueness.SU.SU1Graph
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -13,21 +16,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 open scoped commutatorElement
 
 section Quat
-
-theorem quat_pow_eq_one {m : ℕ} [NeZero m] (hm : 2 ∣ m) (x : QuaternionGroup m) :
-    x ^ (2 * m) = 1 := by
-  cases x with
-  | a i =>
-    have h : orderOf (QuaternionGroup.a i : QuaternionGroup m) ∣ 2 * m := by
-      rw [QuaternionGroup.orderOf_a]
-      exact Nat.div_dvd_of_dvd (Nat.gcd_dvd_left _ _)
-    exact orderOf_dvd_iff_pow_eq_one.1 h
-  | xa i =>
-    have h4 : orderOf (QuaternionGroup.xa i : QuaternionGroup m) = 4 := QuaternionGroup.orderOf_xa i
-    have : 4 ∣ 2 * m := by
-      obtain ⟨k, hk⟩ := hm
-      exact ⟨k, by omega⟩
-    exact orderOf_dvd_iff_pow_eq_one.1 (h4 ▸ this)
 
 variable {G : Type} [Group G]
 
@@ -62,17 +50,6 @@ theorem nonempty_of_pos_sSup' {s : Set ℕ} (h : 0 < sSup s) : s.Nonempty := by
   rw [hne] at h
   simp at h
 
-omit [Finite G] in
-theorem pgroup_of_sq_one {E : Subgroup G} (hE : ∀ a ∈ E, a * a = 1) : IsPGroup 2 ↥E := by
-  refine IsPGroup.iff_orderOf.2 (fun g => ?_)
-  have hg : (g : ↥E) ^ 2 = 1 := by
-    apply Subtype.ext
-    simpa [pow_two] using hE g g.2
-  have hd : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one hg
-  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h
-  · exact ⟨0, by simpa using h⟩
-  · exact ⟨1, by simpa using h⟩
-
 theorem exists_elem_of_pRank {p : ℕ} (hp : 1 < p) {H : Type*} [Group H] [Finite H]
     (h : 1 ≤ pRank p H) : ∃ A : Subgroup H, IsElementaryAbelian p A ∧ Nat.card A = p ^ pRank p H := by
   have hne : {r : ℕ | ∃ A : Subgroup H, IsElementaryAbelian p A ∧ Nat.card A = p ^ r}.Nonempty :=
@@ -102,7 +79,7 @@ theorem hasE8 (h : Std4r1 G z S K F) : R1.HasE8 S := by
     intro a ha
     have := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := E₀) a ha
     simpa [pow_two] using this
-  have hE₀p : IsPGroup 2 ↥E₀ := pgroup_of_sq_one hE₀2
+  have hE₀p : IsPGroup 2 ↥E₀ := isPGroup_two_of_sq hE₀2
   obtain ⟨S₀, hS₀, hES₀⟩ := M.exists_syl2In_ge hE₀p (le_top : E₀ ≤ ⊤)
   obtain ⟨c, -, hc⟩ := h.S_top.exists_conj hS₀
   refine ⟨M.cj E₀ c⁻¹, ?_, ?_, ?_⟩
@@ -133,11 +110,11 @@ theorem cent_rank (h : Std4r1 G z S K F) {U : Subgroup G} (hUS : U ≤ S) (hU2 :
   obtain ⟨E₁, hE₁S, hE₁2, hE₁8⟩ := h.hasE8
   have hel : ∀ {E : Subgroup G}, (∀ a ∈ E, a * a = 1) → Open.IsElemAbelian 2 E := by
     intro E hE
-    refine ⟨⟨⟨fun a b => Subtype.ext (B.comm_of_forall_sq hE a.2 b.2)⟩⟩, fun x hx => ?_⟩
+    refine ⟨⟨⟨fun a b => Subtype.ext (comm_of_sq hE a.2 b.2)⟩⟩, fun x hx => ?_⟩
     simpa [pow_two] using hE x hx
   have hUel : Open.IsElemAbelian 2 U := hel hU2
   have hnormU : S ≤ normalizer (U : Set G) := fun s hs =>
-    M.mem_normalizer_of_both (fun x hx => hUn s hs x hx) (fun x hx => by
+    mem_normalizer_of_both (fun x hx => hUn s hs x hx) (fun x hx => by
       have := hUn s⁻¹ (S.inv_mem hs) x hx
       simpa using this)
   have hNE : CFSG.GH74.Uniqueness.SU.SU1.IsNormalEp2 2 S U :=
@@ -152,7 +129,7 @@ theorem cent_rank (h : Std4r1 G z S K F) {U : Subgroup G} (hUS : U ≤ S) (hU2 :
       _ = Nat.card B := hB.symm
       _ ≤ Nat.card G := Subgroup.card_le_card_group B
   have hge : 3 ≤ Open.pRank 2 S := by
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (pgroup_of_sq_one hE₁2)
+    obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (isPGroup_two_of_sq hE₁2)
     have hk3 : 3 ≤ k := by
       by_contra hlt
       push Not at hlt

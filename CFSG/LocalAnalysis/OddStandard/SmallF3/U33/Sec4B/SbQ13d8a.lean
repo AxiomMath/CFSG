@@ -45,17 +45,4 @@ private theorem ncard_mul_set_mul_card_inf (H K : Subgroup G) :
       = Nat.card ↥K * (K.relIndex H * Nat.card ↥(H ⊓ K)) := Nat.mul_assoc _ _ _
     _ = Nat.card ↥H * Nat.card ↥K := by rw [h2, Nat.mul_comm]
 
-theorem q13d_card_mul_le_card_sup_mul_card_inf (H K : Subgroup G) :
-    Nat.card ↥H * Nat.card ↥K ≤ Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) := by
-  have hsub : ((H : Set G) * (K : Set G)) ⊆ ((H ⊔ K : Subgroup G) : Set G) := by
-    rintro x ⟨h, hh, k, hk, rfl⟩
-    exact Subgroup.mul_mem_sup hh hk
-  have hle : ((H : Set G) * (K : Set G)).ncard ≤ Nat.card ↥(H ⊔ K) := by
-    rw [show Nat.card ↥(H ⊔ K) = ((H ⊔ K : Subgroup G) : Set G).ncard from rfl]
-    exact Set.ncard_le_ncard hsub
-  calc Nat.card ↥H * Nat.card ↥K
-      = ((H : Set G) * (K : Set G)).ncard * Nat.card ↥(H ⊓ K) :=
-        (ncard_mul_set_mul_card_inf H K).symm
-    _ ≤ Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) := Nat.mul_le_mul_right _ hle
-
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

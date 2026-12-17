@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter4section2.claim_15_a
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 namespace CFSG
 end CFSG
@@ -59,15 +60,6 @@ public theorem claim_17_beta_ratio_identity
       (beta ^ (i + 1) + (beta⁻¹) ^ (i + 1))
       hden_i hden_succ
       (claim_17_beta_product_identity beta i hi hbeta)
-
-/-- In characteristic two, the characteristic-root equation identifies
-`alpha` with the basic beta sum. -/
-public theorem claim_17_alpha_eq_beta_add_inv
-    {E : Type*} [Field E] [CharP E 2] {alpha beta : E}
-    (hbeta : beta ≠ 0)
-    (hroot : beta ^ 2 + alpha * beta + 1 = 0) :
-    alpha = beta + beta⁻¹ := by
-  exact alpha_eq_beta_add_inv_of_characteristic_root hbeta hroot
 
 /--
 The closed-form calculation for the ratio `u_i / u_{i+1}` coming from Peterfalvi
@@ -139,7 +131,7 @@ public theorem claim_17_d_sigma_inverse
   have hle : i ≤ m - 1 := by omega
   have hden := hseq_closed.denominator_nonzero i hi hle
   have halpha :=
-    claim_17_alpha_eq_beta_add_inv
+    alpha_eq_beta_add_inv_of_characteristic_root
       hseq_beta_ne_zero hseq_beta_characteristic_root
   rw [hdprod i hi hlt, ← halpha]
   field_simp [hseq_alpha_ne_zero, hden]

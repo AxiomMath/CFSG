@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen4Aux
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen3
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem le_of_isStronglyPEmbedded (h : Hyp141 D L₁ L₂ X) (hs : IsStronglyPEm
   have hX9 : Nat.card X = 9 := h.card_X
   have hX3 : IsPGroup 3 X := h.sylow.isPGroup
   have hΓ : rankThreeGamma 1 3 X ≤ D.M := by
-    refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall (fun Q hQX hQ1 => ?_)
+    refine UniqueFourCatalog.glbCore_le_of (fun Q hQX hQ1 => ?_)
     have hQb : Q ≠ ⊥ := by
       obtain ⟨E, hEQ, -, hEc⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) Q
       rintro rfl

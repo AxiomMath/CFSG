@@ -77,7 +77,7 @@ theorem autI_le_normalizer_autI_thompsonJ :
   intro y hy
   obtain ⟨t, htT, rfl⟩ := (mem_autI hV).1 hy
   have htJ : conjSub (t : G) (thompsonJ T) = thompsonJ T :=
-    conjSub_eq_of_mem_normalizer' ((Subgroup.le_normalizer.trans
+    CGT.PushingUpLit.BHS.conjSub_eq_of_mem_normalizer ((Subgroup.le_normalizer.trans
       (normalizer_le_normalizer_thompsonJ T)) htT)
   have e := autOn_conjSub (V := VZ T H) t.2 (X := thompsonJ T)
   rw [htJ] at e

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalPointTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -11,37 +13,11 @@ open CFSG.Quasithin.H13.U4Par
 
 variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
 
-omit [Field K] in
-private theorem le_normalizer_of_conj_pt {G : Type*} [Group G] {H S : Subgroup G}
-    (hS : ∀ d ∈ H, ∀ g ∈ S, d * g * d⁻¹ ∈ S) : H ≤ Subgroup.normalizer (S : Set G) := by
-  intro d hd
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨hS d hd g, fun hg => ?_⟩
-  have := hS d⁻¹ (H.inv_mem hd) _ hg
-  simpa [mul_assoc] using this
-
 private def ixFinPt : Ix ≃ Fin 4 where
   toFun a := if a = ie1 then 0 else if a = ie2 then 1 else if a = if1 then 2 else 3
   invFun i := ![ie1, ie2, if1, if2] i
   left_inv a := by rcases ix_cases a with rfl | rfl | rfl | rfl <;> decide
   right_inv i := by fin_cases i <;> decide
-
-omit [Field K] in
-private theorem det_fin_four_pt {R : Type*} [CommRing R] (M : Matrix (Fin 4) (Fin 4) R) :
-    M.det = M 0 0 * (M 1 1 * (M 2 2 * M 3 3 - M 2 3 * M 3 2) -
-        M 1 2 * (M 2 1 * M 3 3 - M 2 3 * M 3 1) + M 1 3 * (M 2 1 * M 3 2 - M 2 2 * M 3 1)) -
-      M 0 1 * (M 1 0 * (M 2 2 * M 3 3 - M 2 3 * M 3 2) -
-        M 1 2 * (M 2 0 * M 3 3 - M 2 3 * M 3 0) + M 1 3 * (M 2 0 * M 3 2 - M 2 2 * M 3 0)) +
-      M 0 2 * (M 1 0 * (M 2 1 * M 3 3 - M 2 3 * M 3 1) -
-        M 1 1 * (M 2 0 * M 3 3 - M 2 3 * M 3 0) + M 1 3 * (M 2 0 * M 3 1 - M 2 1 * M 3 0)) -
-      M 0 3 * (M 1 0 * (M 2 1 * M 3 2 - M 2 2 * M 3 1) -
-        M 1 1 * (M 2 0 * M 3 2 - M 2 2 * M 3 0) + M 1 2 * (M 2 0 * M 3 1 - M 2 1 * M 3 0)) := by
-  rw [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ,
-    Fin.sum_univ_one]
-  simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succAbove, Fin.castSucc, Fin.succ]
-  simp
-  ring
 
 private theorem det_of_col_row_pt (G : Matrix Ix Ix K) (hc : ∀ a, a ≠ ie1 → G a ie1 = 0)
     (hr : ∀ b, b ≠ if1 → G if1 b = 0) :
@@ -55,7 +31,7 @@ private theorem det_of_col_row_pt (G : Matrix Ix Ix K) (hc : ∀ a, a ≠ ie1 �
   have e1 : ixFinPt.symm 1 = ie2 := rfl
   have e2 : ixFinPt.symm 2 = if1 := rfl
   have e3 : ixFinPt.symm 3 = if2 := rfl
-  rw [← det_reindex_self ixFinPt G, det_fin_four_pt]
+  rw [← det_reindex_self ixFinPt G, det_fin_four]
   simp only [reindex_apply, submatrix_apply, e0, e1, e2, e3, c2, c3, c4, r2, r4]
   ring
 
@@ -78,12 +54,6 @@ theorem mem_parH_of_chi_eq_one {g : hypSU h 2 0} (hg : g ∈ parP h) (hchi : chi
 private theorem chi_levHom (A : Matrix.SpecialLinearGroup (Fin 2) h.fixedField) :
     chi h (levHom h A) = 1 := by
   simp [chi, coe_levHom, levMat_apply]
-
-theorem levHom_injective_u4 : Function.Injective (levHom h) := by
-  intro A B hAB
-  have e := congrArg (rho h) hAB
-  rw [rho_levHom, rho_levHom] at e
-  exact Subtype.ext (Matrix.map_injective h.fixedField.subtype_injective e)
 
 theorem radQ_le_parH : radQ h ≤ parH h := by
   intro g hg
@@ -198,7 +168,7 @@ theorem eq_of_mul_levHom_mul_eq {r r' d d' : hypSU h 2 0} (hr : r ∈ radQ h) (h
     exact ⟨A' * A⁻¹, by rw [map_mul, map_inv]⟩
   rw [levHom_range_inf_radQ, Subgroup.mem_bot, inv_mul_eq_one] at h3
   subst h3
-  exact ⟨rfl, levHom_injective_u4 h (mul_left_cancel he'), rfl⟩
+  exact ⟨rfl, LocalAnalysis.UniquenessCase.UC22.levHom_injective h (mul_left_cancel he'), rfl⟩
 
 theorem eq_one_of_levHom_mul_mem_radQ {A : Matrix.SpecialLinearGroup (Fin 2) h.fixedField}
     {d : hypSU h 2 0} (hd : d ∈ u4PtTorus h) (hQ : levHom h A * d ∈ radQ h) : A = 1 ∧ d = 1 := by
@@ -211,7 +181,7 @@ theorem eq_one_of_levHom_mul_mem_radQ {A : Matrix.SpecialLinearGroup (Fin 2) h.f
 
 theorem u4PtTorus_le_normalizer_levHom_range :
     u4PtTorus h ≤ Subgroup.normalizer ((levHom h).range : Set (hypSU h 2 0)) := by
-  refine le_normalizer_of_conj_pt fun d hd g hg => ?_
+  refine le_normalizer_of_forall_conj fun d hd g hg => ?_
   obtain ⟨A, rfl⟩ := hg
   refine ⟨A, ?_⟩
   rw [comm_levHom_of_mem_u4PtTorus h hd A, mul_inv_cancel_right]
@@ -236,7 +206,7 @@ theorem u4PtLevTorusHom_injective : Function.Injective (u4PtLevTorusHom h) := by
   rw [levHom_range_inf_u4PtTorus, Subgroup.mem_bot] at hA
   rw [hA, one_mul] at h1
   have hd : (u4PtKappaEquiv h).symm κ = 1 := Subtype.ext h1
-  exact Prod.ext (levHom_injective_u4 h (hA.trans (map_one (levHom h)).symm))
+  exact Prod.ext (LocalAnalysis.UniquenessCase.UC22.levHom_injective h (hA.trans (map_one (levHom h)).symm))
     ((u4PtKappaEquiv h).symm.injective (hd.trans (map_one (u4PtKappaEquiv h).symm).symm))
 
 theorem u4PtLevTorusHom_range :

@@ -3,6 +3,7 @@ module
 public import CFSG.Open.BenderStronglyEmbeddedMilestoneDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingIntersections
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbedding
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.BenderSuzuki
 open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
 
 noncomputable section
-
-theorem fusionStronglyEmbedded.of_native
-    {G : Type*} [Group G] [Finite G] {B : Subgroup G}
-    (hB : CFSG.BenderSuzuki.IsStronglyEmbedded B) : fusionStronglyEmbedded B := by
-  refine ⟨hB.ne_top, hB.card_even, ?_⟩
-  intro g hg
-  simpa only [rightConjugate, Subgroup.conjBy] using
-    hB.inf_rightConjugate_card_odd hg
 
 theorem fusionStronglyEmbedded.map_mulEquiv
     {G H : Type*} [Group G] [Group H] [Finite G] [Finite H]
@@ -154,7 +147,7 @@ theorem fusionStronglyEmbedded_of_sylow_regular_compl
       ∃! s : S, (s : G) • b = c) :
     fusionStronglyEmbedded (Subgroup.normalizer ((S : Subgroup G) : Set G)) := by
   rw [hN]
-  apply fusionStronglyEmbedded.of_native
+  apply ShultStronglyClosedTI.order_strong_embedding_of_native
   refine ⟨?_, ?_, ?_⟩
   · rintro htop
     obtain ⟨g, hg⟩ := hmove
@@ -190,3 +183,20 @@ theorem fusionStronglyEmbedded_of_sylow_regular_compl
 end
 
 end CFSG.Open
+
+end
+
+namespace CFSG.Timmesfeld.Bridge
+open CFSG.Open
+
+public theorem _root_.CFSG.CGT.PushingUpLit.SEC.fusionStronglyEmbedded_of_subgroupOf_top' {X : Type*} [Group X] [Finite X]
+    {H : Subgroup X} (h : fusionStronglyEmbedded (H.subgroupOf (⊤ : Subgroup X))) :
+    fusionStronglyEmbedded H := by
+  have hmap := h.map_mulEquiv (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X)
+  have himage : (H.subgroupOf (⊤ : Subgroup X)).map
+      (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X).toMonoidHom = H := by
+    change (H.subgroupOf (⊤ : Subgroup X)).map (⊤ : Subgroup X).subtype = H
+    rw [Subgroup.subgroupOf_map_subtype, inf_top_eq]
+  rwa [himage] at hmap
+
+end CFSG.Timmesfeld.Bridge

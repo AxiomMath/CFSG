@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Defs
 public import CFSG.RankThree.GF2n.Tim78Normal
 public import CFSG.RankThree.GF2n.Tim77Prop24Core
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,7 +59,7 @@ theorem ne_bot (h : Hyp M V) : V ≠ ⊥ := by
     exact hwne (Subgroup.mem_bot.mp hmem)
   have hZM : Z ≤ M := inf_le_left.trans (inSubgroup_pCore_two M).2.1
   have hMZ : M ≤ Subgroup.normalizer (Z : Set G) := fun m hm =>
-    mem_normalizer_inf ((inSubgroup_pCore_two M).2.2 hm)
+    ABGLocalTools.mem_normalizer_inf ((inSubgroup_pCore_two M).2.2 hm)
       (mem_normalizer_centralizer ((inSubgroup_pCore_two M).2.2 hm))
   have hZc : IsMulCommutative Z := by
     refine ⟨⟨fun x y => Subtype.ext ?_⟩⟩
@@ -83,7 +84,7 @@ theorem le_Pc (h : Hyp M V) : V ≤ Pc M V :=
 
 omit [Finite G] in
 theorem le_normalizer_Pc (h : Hyp M V) : M ≤ Subgroup.normalizer (Pc M V : Set G) :=
-  fun _m hm => mem_normalizer_inf ((inSubgroup_pCore_two M).2.2 hm)
+  fun _m hm => ABGLocalTools.mem_normalizer_inf ((inSubgroup_pCore_two M).2.2 hm)
     (mem_normalizer_centralizer (h.le_normalizer hm))
 
 private theorem centralizer_P_and_frattini_le (h : Hyp M V) :
@@ -133,7 +134,7 @@ theorem centralizer_le_M (h : Hyp M V) {v : G} (hv : v ∈ V) (hv1 : v ≠ 1) :
 theorem normalizer_le_M (h : Hyp M V) {U : Subgroup G} (hU : U ≤ V) (hU1 : U ≠ ⊥) :
     Subgroup.normalizer (U : Set G) ≤ M := by
   intro g hg
-  have hgU : conjSubgroup g U = U := conjSubgroup_eq_self_iff.mpr hg
+  have hgU : conjSubgroup g U = U := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hg
   have hle : U ≤ V ⊓ conjSubgroup g V := by
     refine le_inf hU ?_
     calc U = conjSubgroup g U := hgU.symm
@@ -142,7 +143,7 @@ theorem normalizer_le_M (h : Hyp M V) {U : Subgroup G} (hU : U ≤ V) (hU1 : U �
     intro hbot
     exact hU1 (le_bot_iff.mp (hle.trans_eq hbot))
   have hVg : conjSubgroup g V = V := conjSubgroup_eq_of_isTI h.ti hne
-  exact h.normalizer_eq ▸ conjSubgroup_eq_self_iff.mp hVg
+  exact h.normalizer_eq ▸ LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hVg
 
 theorem center_sylow_le (h : Hyp M V) {S : Subgroup G} (_hSM : S ≤ M)
     (_hS : IsPGroup 2 S) (hQS : inSubgroup (pCore 2) M ≤ S) :
@@ -155,19 +156,6 @@ theorem center_sylow_le (h : Hyp M V) {S : Subgroup G} (_hSM : S ≤ M)
     exact Subgroup.mem_centralizer_iff.mp hz.2 p (hQS hp.1)
   rw [← h.centralizer_Pc]
   exact hzC
-
-private theorem exists_mem_normalizer_not_mem {T U : Subgroup G} (hT : IsPGroup 2 T)
-    (hUT : U ≤ T) (hne : U ≠ T) :
-    ∃ y ∈ T, y ∈ Subgroup.normalizer (U : Set G) ∧ y ∉ U := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hlt : U.subgroupOf T < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hne ?_
-    exact le_antisymm hUT (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := ↥T) (U.subgroupOf T) hlt
-  obtain ⟨y, hyN, hyU⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hUT, Subgroup.mem_subgroupOf] at hyN
-  exact ⟨y, y.2, hyN, fun h => hyU (Subgroup.mem_subgroupOf.mpr h)⟩
 
 theorem isSylow_of_sylow_M (h : Hyp M V) :
     ∀ S : Sylow 2 M, ∃ T : Sylow 2 G, (T : Subgroup G) = (S : Subgroup M).map M.subtype := by
@@ -184,7 +172,7 @@ theorem isSylow_of_sylow_M (h : Hyp M V) :
   by_contra hne
   have hne' : S' ≠ (T : Subgroup G) := fun h => hne h.symm
   obtain ⟨y, hyT, hyN, hyS'⟩ :=
-    exists_mem_normalizer_not_mem T.isPGroup hTS hne'
+    exists_normalizer_gt T.isPGroup hTS hne'
   set ZS : Subgroup G := (Subgroup.center ↥S').map S'.subtype with hZSdef
   have hZS_le : ZS ≤ S' ⊓ Subgroup.centralizer (S' : Set G) := by
     rintro z ⟨w, hw, rfl⟩
@@ -206,8 +194,8 @@ theorem isSylow_of_sylow_M (h : Hyp M V) :
     intro hbot
     exact hwne (Subgroup.mem_bot.mp (hbot ▸ hwmem))
   have hyNZS : y ∈ Subgroup.normalizer (ZS : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := S') (Subgroup.center ↥S') hyN
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := S') (Subgroup.center ↥S') hyN
   have hyM : y ∈ M := h.normalizer_le_M hZSV hZSne hyNZS
   have hTM : (T : Subgroup G) ⊓ M = S' := by
     have hW2 : IsPGroup 2 ((T : Subgroup G).subgroupOf M) := T.isPGroup.comap_subtype

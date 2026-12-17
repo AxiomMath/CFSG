@@ -10,6 +10,7 @@ public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -22,32 +23,10 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
 
 section Pure
 
-theorem exists_pow_eq_of_pow_eq {G : Type*} [CommGroup G] [Finite G] [IsCyclic G] {n m : ℕ}
-    (hcard : Nat.card G = n * m) {x : G} (hx : x ^ m = 1) : ∃ t : G, t ^ n = x := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := G)
-  have hord : orderOf g = n * m := (orderOf_eq_card_of_forall_mem_zpowers hg).trans hcard
-  have hm : m ≠ 0 := by
-    rintro rfl
-    have : 0 < Nat.card G := Nat.card_pos
-    rw [hcard] at this
-    simp at this
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 (hg x)
-  have h1 : (orderOf g : ℤ) ∣ j * m := by
-    rw [orderOf_dvd_iff_zpow_eq_one, zpow_mul, zpow_natCast]
-    exact hx
-  rw [hord] at h1
-  push_cast at h1
-  have h2 : (n : ℤ) ∣ j := by
-    have hm' : (m : ℤ) ≠ 0 := by exact_mod_cast hm
-    rw [mul_comm (n : ℤ) m, mul_comm j m] at h1
-    exact (mul_dvd_mul_iff_left hm').1 h1
-  obtain ⟨k, rfl⟩ := h2
-  exact ⟨g ^ k, by rw [← zpow_natCast, ← zpow_mul, mul_comm]⟩
-
 theorem exists_pow_succ_eq_of_pow_eq_self {K₂ : Type} [Field K₂] [Finite K₂] {q : ℕ}
     (hq : Nat.card K₂ = q ^ 2) (hq1 : 1 ≤ q) {a : K₂ˣ} (ha : a ^ q = a) :
     ∃ t : K₂ˣ, t ^ (q + 1) = a := by
-  refine exists_pow_eq_of_pow_eq (m := q - 1) ?_ ?_
+  refine exists_pow_eq_of_pow_eq_one (m := q - 1) ?_ ?_
   · rw [Nat.card_units, hq]
     obtain ⟨q', rfl⟩ : ∃ q', q = q' + 1 := ⟨q - 1, by omega⟩
     have : (q' + 1) ^ 2 = (q' + 1 + 1) * (q' + 1 - 1) + 1 := by
@@ -101,9 +80,9 @@ theorem entrywise_baseChangeGL_fixed [Finite K] {σ : K₂ ≃+* K₂} (hσ : �
   have hfix : (σ : K₂ →+* K₂).comp (algebraMap K K₂) = algebraMap K K₂ := by
     ext c
     have : Fintype K := Fintype.ofFinite K
-    simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom]
+    simp only [RingHom.comp_apply, RingHom.coe_coe]
     rw [hσ, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
-  rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_baseChangeGL, hfix]
 
 

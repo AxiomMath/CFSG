@@ -94,7 +94,7 @@ private theorem yF_comm (i j : Fin 4) : Commute (yF i) (yF j) := by
   show yF i * yF j = yF j * yF i
   refine Fi23Sylow.eq_of_base fun t ht => ?_
   have ht' : t < 31671 := by omega
-  have hc := beq_iff_eq.1 (allIn_eq_true.1 (allIn_eq_true.1 (allIn_eq_true.1 h.1.1.1.1 i
+  have hc := beq_iff_eq.1 (KS.PK.mth_allIn_iff.1 (KS.PK.mth_allIn_iff.1 (KS.PK.mth_allIn_iff.1 h.1.1.1.1 i
     (Nat.zero_le _) i.2) j (Nat.zero_le _) j.2) t (Nat.zero_le _) ht)
   rw [idx_word j.2 ht', idx_word i.2 ht', idx_word i.2 (idx_lt (yJ j) ht'),
     idx_word j.2 (idx_lt (yJ i) ht')] at hc
@@ -106,7 +106,7 @@ private theorem yF_cube (i : Fin 4) : yF i ^ 3 = 1 := by
   unfold bD0CheckL at h
   simp only [Bool.and_eq_true] at h
   refine Fi23Sylow.eq_of_base fun t ht => ?_
-  have hc := beq_iff_eq.1 (allIn_eq_true.1 (allIn_eq_true.1 h.1.1.1.2 i (Nat.zero_le _) i.2) t
+  have hc := beq_iff_eq.1 (KS.PK.mth_allIn_iff.1 (KS.PK.mth_allIn_iff.1 h.1.1.1.2 i (Nat.zero_le _) i.2) t
     (Nat.zero_le _) ht)
   rw [applyWPow_word i.2 3 (by omega)] at hc
   rw [idx_one]
@@ -118,7 +118,7 @@ private theorem yF_mem (i : Fin 4) {k : ℕ} (hk : k < 2) :
   unfold bD0CheckL at h
   simp only [Bool.and_eq_true] at h
   have hp := kleinPts_lt (show k < 3 by omega)
-  have hc := beq_iff_eq.1 (allIn_eq_true.1 (allIn_eq_true.1 h.1.1.2 i (Nat.zero_le _) i.2) k
+  have hc := beq_iff_eq.1 (KS.PK.mth_allIn_iff.1 (KS.PK.mth_allIn_iff.1 h.1.1.2 i (Nat.zero_le _) i.2) k
     (Nat.zero_le _) hk)
   rw [idx_word i.2 hp] at hc
   exact Subgroup.mem_centralizer_singleton_iff.2
@@ -133,7 +133,7 @@ private theorem vecProd_ne_one {a : Fin 4 → ZMod 3} (ha : a ≠ 0) : Co3T.vecP
     rw [Pi.zero_apply, ← ZMod.val_eq_zero]
     fin_cases i
     exacts [h0.1, h0.2.1, h0.2.2.1, h0.2.2.2]
-  have hc := allIn_eq_true.1 (allIn_eq_true.1 (allIn_eq_true.1 (allIn_eq_true.1 h.1.2
+  have hc := KS.PK.mth_allIn_iff.1 (KS.PK.mth_allIn_iff.1 (KS.PK.mth_allIn_iff.1 (KS.PK.mth_allIn_iff.1 h.1.2
     (a 0).val (Nat.zero_le _) (ZMod.val_lt _)) (a 1).val (Nat.zero_le _) (ZMod.val_lt _))
     (a 2).val (Nat.zero_le _) (ZMod.val_lt _)) (a 3).val (Nat.zero_le _) (ZMod.val_lt _)
   simp only [Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at hc
@@ -142,7 +142,7 @@ private theorem vecProd_ne_one {a : Fin 4 → ZMod 3} (ha : a ≠ 0) : Co3T.vecP
   · intro h1
     have hfix : (allIn 0 6 fun t =>
         bD0Img letters (a 0).val (a 1).val (a 2).val (a 3).val t == t) = true :=
-      allIn_eq_true.2 fun t _ ht => by
+      KS.PK.mth_allIn_iff.2 fun t _ ht => by
         rw [beq_iff_eq, idx_vecProd a (by omega), h1, idx_one]
     rw [hfix] at hc
     exact Bool.noConfusion hc
@@ -176,7 +176,7 @@ private theorem isConj_yF_zero : IsConj (yF 0) (t3 0) := by
   have hcy : cJ * yF 0 = t3 0 * cJ := by
     refine Fi23Sylow.eq_of_base fun t ht => ?_
     have ht' : t < 31671 := by omega
-    have hc := beq_iff_eq.1 (allIn_eq_true.1 h.2 t (Nat.zero_le _) ht)
+    have hc := beq_iff_eq.1 (KS.PK.mth_allIn_iff.1 h.2 t (Nat.zero_le _) ht)
     rw [idx_word (j := 0) (by norm_num) ht', applyW_spec _ conj_lt _ (idx_lt (yJ 0) ht'),
       applyW_spec _ conj_lt _ ht', hT _ (idx_lt cJ ht')] at hc
     rw [idx_mul, idx_mul]
@@ -218,7 +218,7 @@ theorem exists_twoB_d0 : ∃ t₁ : NativeSporadic.B, BabyInv 1 t₁ ∧ ∃ D�
       rw [Pi.smul_apply, nsmul_eq_mul, ZMod.natCast_self, zero_mul, Pi.zero_apply]
     rw [← map_pow, ha, map_one]
   · rw [← Nat.card_congr (MonoidHom.ofInjective (f := BThreeFi23.phiB.comp PureBFi.vHom)
-      (BThreeFi23.phiB_injective.comp PureBFi.vHom_injective)).toEquiv, Co3T.card_vec]
+      (BThreeFi23.phiB_injective.comp PureBFi.vHom_injective)).toEquiv, ggKGTr_card_multiplicative]
   · rw [MonoidHom.comp_apply, PureBFi.vHom_apply, toAdd_ofAdd, PureBFi.vecProd_single]
   · exact BThreeFi23.phiB.map_isConj PureBFi.isConj_yF_zero
 

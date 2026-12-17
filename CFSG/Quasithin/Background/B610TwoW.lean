@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HStandard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,19 +27,6 @@ theorem conj_mem_comm {x : G} (hL : x ∈ Subgroup.normalizer (L : Set G))
   rw [Subgroup.map_commutator] at h
   exact Subgroup.commutator_mono (hle hV) (hle hL) h
 
-theorem conj_mem_cent {x : G} (hL : x ∈ Subgroup.normalizer (L : Set G)) {z : G}
-    (hz : z ∈ Subgroup.centralizer (L : Set G)) :
-    x * z * x⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hz ⊢
-  intro l hl
-  have hl' : x⁻¹ * l * x ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hL) l).mp hl
-    simpa using this
-  have h := hz _ hl'
-  calc l * (x * z * x⁻¹) = x * ((x⁻¹ * l * x) * z) * x⁻¹ := by group
-    _ = x * (z * (x⁻¹ * l * x)) * x⁻¹ := by rw [h]
-    _ = x * z * x⁻¹ * l := by group
-
 @[expose] def cW (g : ↥(nLV L V)) : ↥⁅V, L⁆ ≃* ↥⁅V, L⁆ where
   toFun w := ⟨g * w * (g : G)⁻¹, conj_mem_comm g.2.1 g.2.2 w.2⟩
   invFun w := ⟨(g : G)⁻¹ * w * g, by
@@ -61,7 +49,7 @@ theorem map_ker_cW (g : ↥(nLV L V)) :
   have key : ∀ (x : ↥(nLV L V)) (w : ↥⁅V, L⁆), w ∈ β.ker → cW x w ∈ β.ker := by
     intro x w hw
     rw [hβk, Subgroup.mem_subgroupOf] at hw ⊢
-    exact ⟨(cW x w).2, conj_mem_cent x.2.1 hw.2⟩
+    exact ⟨(cW x w).2, HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer x.2.1 hw.2⟩
   apply le_antisymm
   · rintro _ ⟨w, hw, rfl⟩
     exact key g w hw

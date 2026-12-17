@@ -31,8 +31,6 @@ public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryAlgebra
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import CFSG.ClassicalInvolution.ModelFacts.MF15Sq
-import CFSG.ClassicalInvolution.Models.LinearPairs
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 import CFSG.Holt.Basic
 import CFSG.Holt.Centralizer
 import CFSG.LieType.CurtisTits.SpecialLinear
@@ -43,6 +41,9 @@ import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Signs
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -51,7 +52,6 @@ namespace CFSG.OddTranspositions.PartThree.ElevenSp
 open CFSG.GroupTheory.WeirSylow CFSG.Open CFSG.RankThree.Classical
   CFSG.ClassicalGroups.Alternating CFSG.RankThree.PartOne.AUTSL CFSG.RankThree.PartOne.KCSpFull
 open CFSG.RankThree.PartOne.CTP (spTransvection_zero spTransvection_smul)
-open CFSG.ComponentClassification.UnbalancedCatalog (polar_self_charTwo)
 
 section ArtinSchreier
 
@@ -190,7 +190,7 @@ private lemma plane_arf_fwd {V₂ : Type} [AddCommGroup V₂] [Module K V₂]
     rw [CFSG.ClassicalInvolution.ModelFacts.MF15.finrank_span_pair_two
       (CFSG.ClassicalGroups.Orthogonal.OmegaSiegel.linearIndependent_pair_of_polar
         (by rw [hB]; exact one_ne_zero)
-        (polar_self_charTwo Q₂ z)
+        (polar_self_char_two Q₂ z)
         (by rw [QuadraticMap.polar_comm, hB]; exact one_ne_zero)), hdim]
   obtain ⟨x, hx0, hx⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.H81Orth.exists_singular_of_isPlusType hdim hplus
@@ -248,7 +248,7 @@ private lemma plane_arf_bwd {V₂ : Type} [AddCommGroup V₂] [Module K V₂]
       have h1 : QuadraticMap.polar Q₂ w ((t / Q₂ w) • w + z) = 0 := by
         rw [hx0, QuadraticMap.polar_zero_right]
       rw [QuadraticMap.polar_add_right, QuadraticMap.polar_smul_right,
-        polar_self_charTwo Q₂ w, hB] at h1
+        polar_self_char_two Q₂ w, hB] at h1
       simp only [smul_eq_mul, mul_zero, zero_add] at h1
       exact zero_ne_one h1.symm
     have hQvec : Q₂ ((t / Q₂ w) • w + z) = 0 := by
@@ -315,7 +315,7 @@ private lemma exists_plane_data {Q : QuadraticForm K V}
     exact CFSG.ClassicalInvolution.ModelFacts.MF15.finrank_span_pair_two
       (CFSG.ClassicalGroups.Orthogonal.OmegaSiegel.linearIndependent_pair_of_polar
         (by rw [hB]; exact one_ne_zero)
-        (polar_self_charTwo Q z)
+        (polar_self_char_two Q z)
         (by rw [QuadraticMap.polar_comm, hB]; exact one_ne_zero))
   have hPnd : CFSG.ClassicalGroups.Orthogonal.PolarNondegOn Q P := by
     rw [hP]
@@ -424,7 +424,7 @@ private lemma restrict_plane_isPlusType_iff {Q Q' : QuadraticForm K V} {w z : V}
     IsPlusType (Q'.restrict P) ↔
       Q w * (Q z + 1) ∈ (artinSchreierHom (K := K)).range := by
   have hself : ∀ x : V, QuadraticMap.polar Q x x = 0 :=
-    fun x => polar_self_charTwo Q x
+    fun x => polar_self_char_two Q x
   have hpolar : ∀ x y, QuadraticMap.polar Q' x y = QuadraticMap.polar Q x y :=
     polar_add_sq w hQ'
   have hBp : QuadraticMap.polar (Q'.restrict P) ⟨w, hwP⟩ ⟨z, hzP⟩ = 1 := by
@@ -483,7 +483,7 @@ theorem isPlusType_add_sq_polar_iff
     IsPlusType Q' ↔ (IsPlusType Q ↔ Q w ∈ (artinSchreierHom (K := K)).range) := by
   classical
   have hself : ∀ x : V, QuadraticMap.polar Q x x = 0 :=
-    fun x => polar_self_charTwo Q x
+    fun x => polar_self_char_two Q x
   by_cases hw : w = 0
   · subst hw
     have hQ'eq : Q' = Q := by
@@ -584,7 +584,7 @@ theorem exists_eq_spTransvection_of_sub_mem_span (g : ↥(StatedSp k F))
   classical
   have hspEnd_inj : Function.Injective
       (spEnd : ↥(StatedSp k F) → Module.End F (Fin k ⊕ Fin k → F)) :=
-    CFSG.RankThree.PartOne.spEnd_injective
+    LocalAnalysis.GLTheoremA.T171Sh.spEnd_injective
   have hzero : spTransvection (0 : Fin k ⊕ Fin k → F) (0 : F) = 1 := by
     apply hspEnd_inj
     refine LinearMap.ext fun x => ?_

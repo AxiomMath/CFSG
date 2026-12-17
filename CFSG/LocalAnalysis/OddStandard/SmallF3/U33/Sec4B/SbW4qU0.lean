@@ -36,7 +36,7 @@ theorem w4q_U_norm_X (hc : Ctx4C t L S x₁ x₂ lam rho tau) {u x : G}
 theorem w4q_U_norm_O (hc : Ctx4C t L S x₁ x₂ lam rho tau) {u o : G}
     (hu : u ∈ ctxU t tau x₁ x₂ lam) (ho : o ∈ ctxO t tau x₁ x₂) :
     u * o * u⁻¹ ∈ ctxO t tau x₁ x₂ :=
-  (p0_normal_O t tau x₁ x₂).2 u (w4q_U_le_M hc hu) o ho
+  (L34.O_normal_M t tau x₁ x₂).2 u (w4q_U_le_M hc hu) o ho
 
 theorem w4q_lam_not_mem_O (hc : Ctx4C t L S x₁ x₂ lam rho tau) : lam ∉ ctxO t tau x₁ x₂ :=
   (w4q_toW4Ctxc hc).lam_not_mem_O

@@ -17,11 +17,11 @@ theorem not_smallType_of_conj_eq {C : Type} [Group C] {ψ β γ : MulAut C}
     (h : ∀ K : Subgroup C, Assembly.IsComponentOf K (fixedSubgroup γ) → ¬ SmallType K)
     {K : Subgroup C} (hK : Assembly.IsComponentOf K (fixedSubgroup β)) : ¬ SmallType K := by
   have hc : MulAut.congr ψ β = ψ * β * ψ⁻¹ := MulEquiv.ext fun _ => rfl
-  have hfix := fixedSubgroup_congr ψ β
+  have hfix := CatFC.fixedSubgroup_congr_eq ψ β
   rw [hc, hψ] at hfix
   have hK' : Assembly.IsComponentOf (K.map ψ.toMonoidHom) (fixedSubgroup γ) := by
     rw [hfix]
-    exact isComponentOf_map_of_equiv ψ hK
+    exact StandardType.ClassicalPosition.bmstm_isComponentOf_map ψ hK
   exact fun hs => h _ hK' ((smallType_congr (ψ.subgroupMap K)).1 hs)
 
 variable {K : Type} [Field K] [Finite K]

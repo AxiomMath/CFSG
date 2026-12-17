@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs710
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Triple
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowContainment
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem mem_normalizer_sup_oPrime3 {T : Subgroup X} {g : X}
     have : g * (t * o) * g⁻¹ = (g * t * g⁻¹) * (g * o * g⁻¹) := by group
     rw [this]
     exact Subgroup.mul_mem_sup ((Subgroup.mem_normalizer_iff.1 hg t).1 ht) (hO.conj_mem o ho g)
-  exact Sec7.mem_normalizer_of_conj_mem (key hg) (fun x hx => by simpa using key (inv_mem hg) x hx)
+  exact OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (key hg) (fun x hx => by simpa using key (inv_mem hg) x hx)
 
 theorem not_two_dvd_relIndex_inf {B T : Subgroup X} (hB : IsPGroup 3 B)
     (hT : IsMaxBInvariantTwo B T) : ¬ 2 ∣ (T ⊓ oPrime3 X).relIndex (oPrime3 X) := by
@@ -196,7 +197,7 @@ theorem barX_normalizer_tripleOf_eq_top {B T : Subgroup X} (hB : IsPGroup 3 B)
       Subgroup.normalizer (tripleOf T i : Set X) := by
     have h1 := Sec7.normalizer_le_normalizer_tripleOf (T ⊓ oPrime3 X) i
     have h2 : tripleOf T i = tripleOf (T ⊓ oPrime3 X) i := by
-      rcases Sec7.fin_three_cases i with rfl | rfl | rfl
+      rcases fin3_cases i with rfl | rfl | rfl
       · rw [Sec7.tripleOf_zero, Sec7.tripleOf_zero]; exact jOf_eq_inf h
       · rw [Sec7.tripleOf_one, Sec7.tripleOf_one, ← jOneOf_eq_inf h]
       · exact absurd rfl hi

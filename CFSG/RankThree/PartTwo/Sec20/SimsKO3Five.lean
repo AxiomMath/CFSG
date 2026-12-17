@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.Models.PGLSimple
 import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankBridge
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -38,7 +40,7 @@ theorem eq_one_of_not_seven_dvd {K : Type*} [Group K] [Finite K] [Group.IsPerfec
         (Or.inl (by norm_num))
     exact e.isSimpleGroup
   have hker : f.ker ≤ CFSG.pCore 2 K :=
-    Sec11.LSSolvableProof.ker_le_of_perfect hNsolv hsimple f ⟨k, hk⟩
+    ker_le_of_perfect hNsolv hsimple f ⟨k, hk⟩
   have h7K : 7 ∣ Nat.card (K ⧸ CFSG.pCore 2 K) := by
     rw [Nat.card_congr e.toEquiv]
     exact seven_dvd_card_projSL_three_two
@@ -83,14 +85,14 @@ theorem eq_one_of_pRank_le_two_five {K : Type*} [Group K] [Finite K] [Group.IsPe
   have hn2 : n ≤ 2 := by
     rw [← pRank_eq_of_isMulCommutative hp.out hWexp hWel.toIsMulCommutative hn]
     exact hWrank
-  obtain ⟨eW⟩ := SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨eW⟩ := nonempty_mulEquiv_of_elementary
     (fun a b => hWel.toIsMulCommutative.is_comm.comm a b) hWexp hn
   have h7 : ¬ 7 ∣ Nat.card (MulAut (D ⧸ frattini D)) := by
     rw [SectionRank.Ccomm.card_mulAut_eq_card_GL eW, SectionRank.Ccomm.card_GL_zmod]
     interval_cases n <;> decide
   have hσ1 : (SectionRank.Ccomm.frattiniAction D).comp ρ = 1 :=
     eq_one_of_not_seven_dvd hK h7 _
-  apply Res11.eq_one_of_isPGroup_range ρ (p := 5)
+  apply eq_one_of_isPGroup_range ρ (p := 5)
   refine hker.to_le ?_
   rintro _ ⟨k, rfl⟩
   rw [MonoidHom.mem_ker]

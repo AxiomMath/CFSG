@@ -15,17 +15,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
-omit [Finite G] in
-theorem pCoreOf_ne_bot_of_faithfulLocal {L : Subgroup G} (h : quasithinIsFaithfulLocal T L) :
-    pCoreOf 2 L ≠ ⊥ := by
-  intro h2
-  apply h.2.2.2
-  rw [quasithinV2, h2]
-  have hb : Subgroup.closure {z : G | z ∈ (⊥ : Subgroup G) ⊓
-      Subgroup.centralizer ((⊥ : Subgroup G) : Set G) ∧ z ^ 2 = 1} = ⊥ :=
-    le_bot_iff.mp ((Subgroup.closure_le _).mpr fun _ hz => hz.1.1)
-  rw [hb, Subgroup.commutator_bot_left]
-
 theorem inf_centralizer_le_normalizer (h1103 : Stmt11_0_3) (hyp : Hyp11 G T L I n)
     {U : Subgroup G} (hUV : U ≤ fsuV T I) (hU1 : U ≠ ⊥) :
     Subgroup.normalizer (L : Set G) ⊓ Subgroup.centralizer (U : Set G) ≤
@@ -66,8 +55,8 @@ theorem twoPrimeResidual_le_of_lt_mParam (h1103 : Stmt11_0_3) (hyp : Hyp11 G T L
     have := E3.mQuot_mono (V := fsuV T I) hUS
     omega
   refine (iInf₂_le (H ⊓ Subgroup.centralizer (fsuV T I : Set G))
-    ⟨inf_le_left, B2F.le_normalizer_inf Subgroup.le_normalizer
-      (B2F.le_normalizer_centralizer hHN), fun h2 => ?_⟩).trans (inf_le_inf_right _ inf_le_left)
+    ⟨inf_le_left, LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      (B6.le_normalizer_centralizer hHN), fun h2 => ?_⟩).trans (inf_le_inf_right _ inf_le_left)
   exact hS.2.2 (h2.trans (Subgroup.relIndex_dvd_of_le_left H (le_inf hS.1 hSC)))
 
 theorem isUniqueM_L (h4213 : TmpL6_4_2_13) (hN : FactNot4213) (h331 : Stmt3_3_1)
@@ -99,7 +88,7 @@ theorem isUniqueM_L (h4213 : TmpL6_4_2_13) (hN : FactNot4213) (h331 : Stmt3_3_1)
       simp
   have hNot : IsNotation4211 T M L L := by
     refine ⟨Subgroup.le_normalizer, fun x hx => Set.mem_mul.mpr ⟨x, hx, 1,
-      (pCoreOf 2 (L ⊔ T)).one_mem, mul_one x⟩, ?_, pCoreOf_ne_bot_of_faithfulLocal hyp.fsu.faithful⟩
+      (pCoreOf 2 (L ⊔ T)).one_mem, mul_one x⟩, ?_, SecE.pCoreOf_ne_bot_of_faithful hyp.fsu.faithful⟩
     rw [hconj T hyp.normal, hconj L Subgroup.le_normalizer]
   rcases h4213 G T M L L hH421 hNot with h | ⟨hC, -⟩ | hO
   · exact h
@@ -206,7 +195,7 @@ theorem le_rParam (hFM : FactMParam) (hFH : FactHyperplaneT) (hS44 : FactSp4Four
     by_contra hne
     have hP2 : IsPGroup 2 ↥(U ⊓ Subgroup.centralizer (L : Set G)) :=
       hV2.to_le (inf_le_left.trans hUV)
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (⟨_, hne, hP2, rfl⟩ :
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨_, hne, hP2, rfl⟩ :
       IsTwoLocal (Subgroup.normalizer
         ((U ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G)))
     have hLC : L ≤ Subgroup.normalizer
@@ -244,8 +233,8 @@ theorem le_rParam (hFM : FactMParam) (hFH : FactHyperplaneT) (hS44 : FactSp4Four
       by_cases hz1 : z = 1
       · rw [hz1, mul_one, one_mul]
       have htz : t * z * t⁻¹ ∈ fsuV T I ⊓ Subgroup.centralizer (L : Set G) :=
-        (Subgroup.mem_normalizer_iff.mp (B2F.le_normalizer_inf hTV
-          (B2F.le_normalizer_centralizer hyp.normal) ht) z).mp hz
+        (Subgroup.mem_normalizer_iff.mp (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hTV
+          (B6.le_normalizer_centralizer hyp.normal) ht) z).mp hz
       have htz1 : t * z * t⁻¹ ≠ 1 := fun h => hz1 (by
         have := congrArg (fun y => t⁻¹ * y * t) h
         simpa [mul_assoc] using this)

@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartTwo.Sec21.HeringHullChain4
 public import CFSG.RankThree.PartTwo.Sec21.Item233OneProof
 public import CFSG.RankThree.PartTwo.Sec21.Item233OneProofHull
 public import CFSG.RankThree.PartTwo.Sec21.Item233OneProofStatements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,7 +62,7 @@ theorem item233One_at_of_quasisimple [Finite G] (h223 : Item223Print) (h228 : It
     obtain ⟨⟨b, hbB⟩, hb'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hB1
     have hb1 : b ≠ 1 := fun h => hb' (Subtype.ext h)
     refine ⟨b, hBA hbB, hb1, ?_⟩
-    rw [thetaComponentsAt_eq_thetaComponentsIn, ← Sec6.centralizer_zpowers_eq,
+    rw [thetaComponentsAt_eq_thetaComponentsIn, ← centralizer_zpowers',
       ← eq_zpowers_of_card_three hB3 hbB hb1]
     exact hX₀
   have hX₀A : X₀ ∈ thetaComponentFamily 3 A := mem_thetaComponentFamily_iff.mpr ⟨b, hbA, hb1, hXb⟩
@@ -108,7 +109,7 @@ theorem quasisimple_of_e16_at [Finite G] (h222 : Item222)
   have hBb : B = Subgroup.zpowers b := eq_zpowers_of_card_three hB3 hbB hb1
   have hbA : b ∈ A := hBA hbB
   have hX₀b : X₀ ∈ thetaComponentsAt 3 b := by
-    rw [thetaComponentsAt_eq_thetaComponentsIn, ← Sec6.centralizer_zpowers_eq, ← hBb]
+    rw [thetaComponentsAt_eq_thetaComponentsIn, ← centralizer_zpowers', ← hBb]
     exact hX₀
   have hAX₀ : A ≤ Subgroup.normalizer (X₀ : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsAt h45 hG hAe hbA hb1 X₀ hX₀b
@@ -196,7 +197,7 @@ theorem item233ComponentsOne_of_e16' (h223 : Item223Print)
     have hX₀b : ∀ X₀ ∈ thetaComponentsIn (Subgroup.centralizer (B : Set G)),
         X₀ ∈ thetaComponentsAt 3 b := by
       intro X₀ hX₀
-      rw [thetaComponentsAt_eq_thetaComponentsIn, ← Sec6.centralizer_zpowers_eq, ← hBb]
+      rw [thetaComponentsAt_eq_thetaComponentsIn, ← centralizer_zpowers', ← hBb]
       exact hX₀
     refine item233One_at_of_quasisimple h223 h228 h231 h222 hKW h45 h48 hK hZ hpair hBA hB3 X hX
       (fun X₀ hX₀ hXX₀ => ?_)
@@ -220,17 +221,17 @@ theorem item233ComponentsOne_of_e16' (h223 : Item223Print)
     exact isQuasisimple_of_exception h44 hG hpair.mem_S hBA hB3 hBb hP.hbA hP.hb1 (hX₀b X₀ hX₀)
       hAX₀ hA27' hXX₀ hP.eX hP.hXw hP.hw2 hP.haA hP.haX hP.ha1 hP.hcover
       (fun q hq hq3 d hd hdq hdb' => by
-        have hdY := hii b' hP.hb'A hP.hb'1 hP.hfree₁ (mem_centralizer_zpowers_of_mul_eq hdb')
+        have hdY := hii b' hP.hb'A hP.hb'1 hP.hfree₁ (mem_centralizer_zpowers hdb')
         have hdX' := mem_normalizer_of_normalClosure hP.hX'Y₁ hP.hX'N hP.hbX' hP.hb1 hdY
           (hdb d hd)
         exact commute_of_invSet hdX' (hdb d hd) hq (hq4 q hq hq3) hdq hP.hcount'
           ⟨hP.hwX', hw2', hP.hwb⟩)
       (fun q hq hq3 d hd hdq hdc₃ => by
-        have hdY := hii c₃ hP.hc₃A hP.hc₃1 hP.hfree₃ (mem_centralizer_zpowers_of_mul_eq hdc₃)
+        have hdY := hii c₃ hP.hc₃A hP.hc₃1 hP.hfree₃ (mem_centralizer_zpowers hdc₃)
         exact commute_of_invSet hdY (hdb d hd) hq (hq4 q hq hq3) hdq hP.hcount₃
           ⟨hP.hX'Y₃ hP.hwX', hw2', hP.hwb⟩)
       (fun q hq hq3 d hd hdq hdc₄ => by
-        have hdY := hii c₄ hP.hc₄A hP.hc₄1 hP.hfree₄ (mem_centralizer_zpowers_of_mul_eq hdc₄)
+        have hdY := hii c₄ hP.hc₄A hP.hc₄1 hP.hfree₄ (mem_centralizer_zpowers hdc₄)
         exact commute_of_invSet hdY (hdb d hd) hq (hq4 q hq hq3) hdq hP.hcount₄
           ⟨hP.hX'Y₄ hP.hwX', hw2', hP.hwb⟩)
 

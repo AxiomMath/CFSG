@@ -213,30 +213,6 @@ private theorem thompsonSubgroup_top_map_subtype (S : Subgroup G) :
       _ ≤ (thompsonSubgroup (G := S) (⊤ : Subgroup S)).map S.subtype := by
         exact Subgroup.map_mono (le_sSup hAin)
 
-/-- `centerIn` commutes with the subgroup map.  Local copy of the module-private
-`centerIn_top_map_subtype` of `Glauberman/Theorem5_1.lean`. -/
-private theorem centerIn_top_map_subtype (S : Subgroup G) (H : Subgroup S) :
-    (centerIn (G := S) H).map S.subtype = centerIn (G := G) (H.map S.subtype) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hyH : y ∈ H := hy.1
-    have hyC : y ∈ Subgroup.centralizer (H : Set S) := hy.2
-    refine ⟨Subgroup.mem_map_of_mem S.subtype hyH, ?_⟩
-    show ∀ h ∈ (H.map S.subtype : Set G), h * S.subtype y = S.subtype y * h
-    intro z hz
-    rcases Subgroup.mem_map.mp hz with ⟨w, hw, rfl⟩
-    exact congrArg S.subtype ((Subgroup.mem_centralizer_iff.mp hyC) _ hw)
-  · intro hx
-    rcases Subgroup.mem_map.mp hx.1 with ⟨y, hy, rfl⟩
-    refine Subgroup.mem_map.mpr ⟨y, ⟨hy, ?_⟩, rfl⟩
-    have hxC : S.subtype y ∈ Subgroup.centralizer (H.map S.subtype : Set G) := hx.2
-    show ∀ h ∈ (H : Set S), h * y = y * h
-    intro z hz
-    have hzmap : S.subtype z ∈ H.map S.subtype := Subgroup.mem_map_of_mem S.subtype hz
-    exact S.subtype_injective <| by
-      simpa using (Subgroup.mem_centralizer_iff.mp hxC) _ hzmap
-
 /-- `Z(J(⊤))` inside a subgroup maps to `Z(J(S))` in the ambient group.  Local copy of
 the module-private `thompsonCenter_top_map_subtype` of `Glauberman/Theorem5_1.lean`. -/
 private theorem thompsonCenter_top_map_subtype (S : Subgroup G) :
@@ -505,7 +481,7 @@ public theorem theoremA (hpodd : p ≠ 2) {G : Type*} [Group G] [Finite G]
     obtain ⟨g, hg⟩ : ∃ g : G, g • S = T := MulAction.exists_smul_eq G S T
     have hTg : (T : Subgroup G) = (S : Subgroup G).map (MulAut.conj g).toMonoidHom := by
       rw [← congrArg (fun Q : Sylow p G => (Q : Subgroup G)) hg]
-      exact sylow_smul_subgroup_eq_map_conj (m := g) (P := S)
+      exact sylow_smul_subgroup_eq_map_conj (g := g) (P := S)
     have h1 : thompsonCenter (G := G) (T : Subgroup G) =
         (thompsonCenter (G := G) (S : Subgroup G)).map φ.toMonoidHom := by
       rw [hTφ]

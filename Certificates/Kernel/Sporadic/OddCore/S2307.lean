@@ -31,9 +31,6 @@ open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.OddCore CFSG.KS.M
 
 theorem upk_size (P : Nat) : (unpack 1782 11 P).size = 1782 := by simp [unpack]
 
-theorem upk_get {P x : Nat} (hx : x < 1782) : (unpack 1782 11 P)[x]! = pg 11 (mask 11) P x :=
-  CFSG.KS.Raw.Orb.unpack_get hx
-
 theorem pp_lt {P x : Nat} (h : PP 1782 11 P) (hx : x < 1782) : pg 11 (mask 11) P x < 1782 :=
   h.2.1 x hx
 
@@ -56,26 +53,14 @@ theorem cmp_eq {P Q : Nat} (hP : PP 1782 11 P) (hQ : PP 1782 11 Q) :
     comp 1782 (unpack 1782 11 P) (unpack 1782 11 Q) = unpack 1782 11 (pcomp 1782 11 (mask 11) P Q) :=
   cmpc hP.1 hQ.1
 
-theorem upk_inj {p q : Nat} (hp : canonK 1782 11 (mask 11) (1782 * 11) p = true)
-    (hq : canonK 1782 11 (mask 11) (1782 * 11) q = true)
-    (h : unpack 1782 11 p = unpack 1782 11 q) : p = q := by
-  obtain ⟨-, hw, hp1, -⟩ := CFSG.KS.PF.canon_facts hp
-  obtain ⟨-, -, hq1, -⟩ := CFSG.KS.PF.canon_facts hq
-  refine CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hp1 hq1 fun i hi => ?_
-  rw [← CFSG.KS.Raw.Orb.unpack_get hi, ← CFSG.KS.Raw.Orb.unpack_get hi, h]
-
 theorem beq_eq' {P Q : Nat} (hP : PP 1782 11 P) (hQ : PP 1782 11 Q) :
     (unpack 1782 11 P == unpack 1782 11 Q) = Nat.beq P Q :=
   CFSG.KC.HeFixKSnd.beq_unpack_PP hP hQ
 
-theorem idTab_eq : idTab 1782 = unpack 1782 11 (pidn 1782 11) := by
-  rw [CFSG.KC.SuzCentreK.idTab_eq_idA]
-  exact idA_eq szk
-
-theorem pid_PP : PP 1782 11 (pidn 1782 11) := PP.id szk
+theorem pid_PP : PP 1782 11 (pidn 1782 11) := PP.id KernelLC.CF23Suz.szOK1782
 
 theorem g_PP {g : Nat} (hg : g < 11) : PP 1782 11 (SSE.G g) :=
-  PP_of_permOK szk (allN_spec pG g hg)
+  PP_of_permOK KernelLC.CF23Suz.szOK1782 (allN_spec pG g hg)
 
 theorem g_get : invSylowArrs.size = 11 ∧ ∀ g < 11, invSylowArrs[g]! = unpack 1782 11 (SSE.G g) := by
   have e : invSylowArrs = Array.ofFn (n := 11) fun j => invFusionRun j.val := rfl
@@ -118,7 +103,7 @@ theorem ls_get {k : Nat} (hk : k < 16384) :
     leftK 11 (mask 11) bp 11 16384 SSE.G SSE.T SSE.POS k = true ∧
       lexPosK 11 16384 SSE.PL SSE.POS k = true := by
   have h := sliceK_spec (S := 256) (by norm_num) (by norm_num) (fun s hs => lsK.all s hs) k hk
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   exact h
 
 theorem T_zero : SSE.T 0 = pidn 1782 11 := (recK_spec (rec_get (by norm_num))).1 rfl
@@ -163,7 +148,7 @@ theorem pm_mul {P Q : Nat} (hP : PP 1782 11 P) (hQ : PP 1782 11 Q) :
 
 theorem pm_id : pm (pidn 1782 11) = 1 := by
   have h := rep_pm pid_PP
-  rw [← idA_eq szk] at h
+  rw [← idA_eq KernelLC.CF23Suz.szOK1782] at h
   exact h.unique rep_idA
 
 theorem pm_inv {P : Nat} (hP : PP 1782 11 P) : pm (pinvS 1782 11 (mask 11) P) = (pm P)⁻¹ := by
@@ -219,12 +204,6 @@ theorem mem_T : ∀ k < 16384, MemP (SSE.T k) := by
 
 theorem bpF_nodup : bpF.Nodup := by decide
 
-theorem base_of {n w nb BP : Nat} {base : List (Fin n)} (hs : (base.map Fin.val).toArray.size = nb)
-    (h : allN nb (fun t => Nat.beq (pg w (mask w) BP t) ((base.map Fin.val).toArray[t]!)) = true) :
-    (base.map Fin.val).toArray.size = nb ∧
-      ∀ t < nb, (base.map Fin.val).toArray[t]! = pg w (mask w) BP t :=
-  ⟨hs, fun t ht => (Nat.eq_of_beq_eq_true (allN_spec h t ht)).symm⟩
-
 @[expose] def bpCh : List (Fin 1782) := [0, 1, 2]
 
 theorem bpCh_nodup : bpCh.Nodup := by decide
@@ -233,23 +212,13 @@ theorem ch : CFSG.Sporadic.HNOddCore.chainCheck 1782 invSylowArrs WW bpCh [128, 
   chainCheck_of ⟨g_get.1, fun j hj => by
       rw [g_get.2 j hj, Nat.eq_of_beq_eq_true (allN_spec hpc j hj)]⟩
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by norm_num)
-    (base_of (by decide +kernel) bPC) SSC.head SSC.hl (by decide +kernel) SSC.hs pPC
+    (HN2089.base_of (by decide +kernel) bPC) SSC.head SSC.hl (by decide +kernel) SSC.hs pPC
     (by decide +kernel)
 
 theorem H_card : Nat.card H = 16384 := by
   unfold H
   rw [CFSG.Sporadic.HNOddCore.card_arrGen_of_chainCheck (by norm_num) bpCh_nodup ch]
   rfl
-
-theorem keyK_congr {ps : List Nat} {t u : Nat}
-    (h : ∀ p ∈ ps, pg 11 (mask 11) t p = pg 11 (mask 11) u p) :
-    keyK 1782 11 ps t = keyK 1782 11 ps u := by
-  induction ps with
-  | nil => rfl
-  | cons p ps ih =>
-    change Nat.add (pg 11 (mask 11) t p) (Nat.mul 1782 (keyK 1782 11 ps t)) =
-      Nat.add (pg 11 (mask 11) u p) (Nat.mul 1782 (keyK 1782 11 ps u))
-    rw [h p List.mem_cons_self, ih fun q hq => h q (List.mem_cons_of_mem p hq)]
 
 theorem T_inj {i j : Nat} (hi : i < 16384) (hj : j < 16384)
     (h : ∀ p ∈ bp, pg 11 (mask 11) (SSE.T i) p = pg 11 (mask 11) (SSE.T j) p) : i = j :=
@@ -329,18 +298,10 @@ theorem isInv_ET {k : Nat} (hk : k < 16384) :
   · congr 1
     rw [Bool.eq_iff_iff, Nat.beq_eq, Nat.beq_eq, T_eq_id hk]
 
-theorem lexK_iff {a b c d : Nat} : lexLtK a b c d = true ↔ CFSG.KS.BfsReplay.LexLt a b c d := by
-  unfold lexLtK CFSG.KS.BfsReplay.LexLt
-  rw [CFSG.KS.Raw.Orb.bIf_eq, CFSG.KS.Raw.Orb.bAnd_eq, CFSG.KS.Raw.Orb.blt_dec,
-    CFSG.KS.Raw.Orb.beq_dec, CFSG.KS.Raw.Orb.blt_dec]
-  by_cases h : a < c
-  · simp [h]
-  · simp [h]
-
 theorem not_lex_of {a b c d : Nat} (h : lexLtK a b c d = false) :
     ¬ CFSG.KS.BfsReplay.LexLt a b c d := by
   intro hl
-  have := lexK_iff.2 hl
+  have := PEnum.lexLtK_iff'.2 hl
   rw [h] at this
   exact absurd this Bool.false_ne_true
 
@@ -362,7 +323,7 @@ theorem replayS : Replay (leftStep 1782 invSylowArrs) invSylowArrs.size (idTab 1
   · exact T_inj' ha hb (upk_inj (T_PP a ha).1 (T_PP b hb).1 e)
   · obtain ⟨a1, a2, a3⟩ := ET_rec hi (by omega)
     exact ⟨a1, a2, a3⟩
-  · exact lexK_iff.1 ((lexPosK_spec (ls_get (by omega)).2).1 h0 hi)
+  · exact PEnum.lexLtK_iff'.1 ((lexPosK_spec (ls_get (by omega)).2).1 h0 hi)
   · refine ⟨(left_eq hj hh).1, step_eq hj hh, ?_⟩
     rcases (lexPosK_spec (ls_get hh).2).2 j hj with e | e
     · exact Or.inl e
@@ -414,15 +375,12 @@ theorem Lr_inj {c j c' j' : Nat} (hc : c < 22) (hj : j < cnt c) (hc' : c' < 22)
 theorem ET_inj {a b : Nat} (ha : a < 16384) (hb : b < 16384) (h : ET a = ET b) : a = b :=
   T_inj' ha hb (upk_inj (T_PP a ha).1 (T_PP b hb).1 h)
 
-theorem nif_eq (c : Bool) (a b : Nat) : nIf(c, a, b) = if c = true then a else b := by
-  cases c <;> rfl
-
 theorem cnt_eq {c : Nat} (hc : c < 22) :
     cnt c = if c < 21 then invFusionSizes.getD c 0 else 1 := by
   have h := Nat.eq_of_beq_eq_true (allN_spec sizes c hc)
   unfold cnt O
   change Nat.sub (r32 SSF.O (Nat.succ c)) (r32 SSF.O c) = _
-  rw [h, nif_eq, nget_eq]
+  rw [h, CFSG.KC.SlpM.chk_nIf, PK.nget_eq]
   by_cases h21 : c < 21
   · rw [ite_eq_left (Nat.blt_eq.mpr h21), ite_eq_left h21]
   · rw [ite_eq_right (fun e => h21 (Nat.blt_eq.mp e)), ite_eq_right h21]
@@ -502,7 +460,7 @@ theorem replayF {r : Nat} (hr : r < 21) :
     fun i h0 hi => ?_, fun h hh j hj => close_conj hc hh hj⟩
   · exact (Lr_inj hc ha hc hb (ET_inj (Lr_lt hc ha) (Lr_lt hc hb) e)).2
   · obtain ⟨-, -, -, a4⟩ := ((classPtK_spec (h6 i (by omega))).2.2.2.1 (by omega))
-    exact lexK_iff.1 (a4 hi)
+    exact PEnum.lexLtK_iff'.1 (a4 hi)
 
 @[expose] noncomputable def FR (r : Nat) : Enum :=
   ⟨Array.ofFn (n := cnt r) fun j => ET (Lr r j.val), Array.ofFn (n := cnt r) fun j => Pr r j.val,
@@ -544,7 +502,7 @@ theorem FR_get {r j : Nat} (hj : j < cnt r) : (FR r).tabs[j]! = ET (Lr r j) := b
   rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
 
 theorem fus_PP {k : Nat} (hk : k < 53) : PP 1782 11 (SuzFusT.F k) :=
-  @PP_of_permOK' 1782 11 (SuzFusT.F k) (SuzFusI k) szk (allN_spec fus_perms k hk)
+  @PP_of_permOK' 1782 11 (SuzFusT.F k) (SuzFusI k) KernelLC.CF23Suz.szOK1782 (allN_spec fus_perms k hk)
 
 theorem mk_zero : r32 SSF.MK 0 = 21 := by
   have e : Lr 21 0 = 0 := by
@@ -569,7 +527,7 @@ theorem permOK_unp {P : Nat} (hP : PP 1782 11 P) :
 theorem inT_unp {P : Nat} (hP : PP 1782 11 P) : inT (unpack 1782 11 P) = inTK P := by
   unfold inT inTK
   rw [inM_eq rfl hP.1, Suz2306.vArr_eq, compA_unpack canonV hP.1,
-    inM_eq rfl (canonK_pcomp canonV hP.1), bIf_eq]
+    inM_eq rfl (canonK_pcomp canonV hP.1), ON.bIfE]
   cases h : msift P <;> simp
 
 theorem gens_ok : allBelow 11 (fun k => CFSG.Sporadic.SuzOddCore.permOK 1782 invSylowArrs[k]! &&
@@ -593,7 +551,7 @@ theorem inv_count : (EA.toList.filter isInvTab).length = 911 := by
         sqFixK 11 (mask 11) bp (SSE.T k))) := by
     refine List.countP_congr fun k hk => ?_
     have hk' := List.mem_range.1 hk
-    rw [Function.comp_apply, isInv_ET hk', bIf_eq]
+    rw [Function.comp_apply, isInv_ET hk', ON.bIfE]
     by_cases k0 : k = 0
     · subst k0
       simp
@@ -614,7 +572,7 @@ theorem rec_ok {r : Nat} (hr : r < 21) : fusionRecOK r (FR r) ER (indexOf EA) = 
   have hc : r < 22 := by omega
   have hfc : fusionCase r = nget invFusionCases r := by
     unfold fusionCase
-    rw [nget_eq]
+    rw [PK.nget_eq]
   have hcase : fusionCase r < 4 := by
     rw [hfc]
     exact Nat.blt_eq.mp (allN_spec cases_lt r hr)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResOuter
 public import CFSG.LieType.SeitzGeneration.ThreeIndep
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -41,53 +42,6 @@ theorem FixesIndepPair.of_mulEquiv {p : ℕ} {P Q : Type*} [Group P] [Group Q] (
   · intro i j hij
     rw [← map_zpow, ← map_zpow, ← map_mul] at hij
     exact hi i j (e.symm.injective (hij.trans (map_one e.symm).symm))
-
-theorem congr_conj_eq {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q) (y : P) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem congr_mem_inner_iff {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q) (α : MulAut P) :
-    MulAut.congr e α ∈ inner Q ↔ α ∈ inner P := by
-  constructor
-  · rintro ⟨y, hy⟩
-    refine ⟨e.symm y, ?_⟩
-    have h1 : MulAut.congr e α = MulAut.conj y := hy.symm
-    have h2 : α = MulAut.congr e.symm (MulAut.conj y) := by
-      rw [← h1]
-      ext z
-      simp [MulAut.congr_apply]
-    rw [h2, congr_conj_eq]
-  · rintro ⟨y, rfl⟩
-    exact ⟨e y, (congr_conj_eq e y).symm⟩
-
-theorem exists_elemAbelian_sq_of_pRank_eq_two {P : Type*} [Group P] [Finite P] {p : ℕ}
-    (hp : p.Prime) (h : CFSG.Open.pRank p (⊤ : Subgroup P) = 2) :
-    ∃ E : Subgroup P, IsElemAbelian p E ∧ Nat.card E = p ^ 2 := by
-  classical
-  set S : Set ℕ := {k | ∃ E : Subgroup P, E ≤ ⊤ ∧ IsElemAbelian p E ∧ Nat.card E = p ^ k}
-    with hS
-  have hbot : IsElemAbelian p (⊥ : Subgroup P) := by
-    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-    · have hab : a = b := Subsingleton.elim a b
-      rw [hab]
-    · rw [Subgroup.mem_bot.1 hx, one_pow]
-  have hne : S.Nonempty := ⟨0, ⊥, le_top, hbot, by simp⟩
-  have hbdd : BddAbove S := by
-    refine ⟨Nat.card P, fun k hk => ?_⟩
-    obtain ⟨E, -, -, hE⟩ := hk
-    have h1 : p ^ k ≤ Nat.card P := hE ▸ Subgroup.card_le_card_group E
-    exact (Nat.lt_pow_self hp.one_lt).le.trans h1
-  have hmem := Nat.sSup_mem hne hbdd
-  have hsup : sSup S = 2 := h
-  rw [hsup] at hmem
-  obtain ⟨E, -, hE, hc⟩ := hmem
-  exact ⟨E, hE, hc⟩
-
-theorem isElementaryAbelian_of_isElemAbelian {p : ℕ} {G : Type*} [Group G] {E : Subgroup G}
-    (h : IsElemAbelian p E) : CFSG.IsElementaryAbelian p ↥E :=
-  { toIsMulCommutative := h.1
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext (h.2 x x.2) }
 
 theorem hasThreeIndep_false_of_rankLE2 {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (h : HasThreeIndep G p) (hrk : RankLE2 p G) : False := by

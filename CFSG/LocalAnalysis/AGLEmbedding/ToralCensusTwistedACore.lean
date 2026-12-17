@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeAbstract
 public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusTwistedAKit
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusUnitaryFlag
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -99,10 +102,6 @@ theorem det_restrict_of_mem_perfectJoin_sup (h : UnitaryFieldData p f K)
   change χ ⟨a, haJ⟩ * _ = _
   rw [hχa, one_mul, hz1, LinearMap.det_smul, LinearMap.det_id, mul_one]
 
-theorem natCast_ne_zero_of_odd_of_charTwo [CharP K 2] {m : ℕ} (hm : Odd m) : (m : K) ≠ 0 := by
-  rw [Ne, CharP.cast_eq_zero_iff K 2]
-  exact fun h2 => (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h2)
-
 theorem pow_add_one_eq_one_of_norm (h : UnitaryFieldData p f K) {c : K} (hc : h.norm c = 1) :
     c ^ (p ^ f + 1) = 1 := by
   rw [pow_succ, mul_comm, ← hc, UnitaryFieldData.norm, h.bar_apply]
@@ -156,7 +155,7 @@ theorem false_of_dvd_add_one_hyp (h : UnitaryFieldData 2 f K) (hr : 1 ≤ r) (h�
   have htc : (t : GL (HypIndex r ε) K) ^ m = GeneralLinearGroup.scalar (HypIndex r ε) c := by
     rw [← hc, Subgroup.coe_pow]
   have hsq := squarefree_minpoly_toLin_of_pow_eq_scalar (t : GL (HypIndex r ε) K)
-    (natCast_ne_zero_of_odd_of_charTwo (hm.odd_of_ne_two hm2)) htc
+    (cast_ne_zero_of_odd (hm.odd_of_ne_two hm2)) htc
   have hself := dualPoly_eq_of_dvd_add_one h (hypPrimaryData h t hsq) hm hm2 hmq
     (pow_add_one_eq_one_of_norm h hcn) (aeval_toLin_X_pow_sub_C _ htc)
   exact hW0 (eq_bot_of_forall_dualPoly_eq h hsq hself hWt
@@ -180,7 +179,7 @@ theorem false_of_dvd_sub_one_of_pow_eq_one (h : UnitaryFieldData 2 f K) (hr : 1 
   obtain ⟨hi₀1, hi₀r⟩ := hI hi₀
   by_cases h3 : 3 ≤ Nat.find hIne
   · obtain ⟨s, rfl⟩ : ∃ s, r = 3 + s := ⟨r - 3, by omega⟩
-    obtain ⟨η, hη⟩ := exists_isPrimitiveRoot_twistedA hm (dvd_card_sub_one_of_dvd h (Or.inr hmq))
+    obtain ⟨η, hη⟩ := RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hm (dvd_card_sub_one_of_dvd h (Or.inr hmq))
     exact false_of_levi_three h hε
       (CFSG.ClassicalModels.specialLinear_commutator_eq_top_of_three_le le_rfl) g hJI
       (fun i hi => ⟨h3.trans (hmin i hi), (hI hi).2⟩) hm hη hcyc
@@ -190,7 +189,7 @@ theorem false_of_dvd_sub_one_of_pow_eq_one (h : UnitaryFieldData 2 f K) (hr : 1 
       rw [map_one, ← Subgroup.coe_pow, ht]
       rfl
     have hsq := squarefree_minpoly_toLin_of_pow_eq_scalar (t : GL (HypIndex r ε) K)
-      (natCast_ne_zero_of_odd_of_charTwo (hm.odd_of_ne_two hm2)) htc
+      (cast_ne_zero_of_odd (hm.odd_of_ne_two hm2)) htc
     have hx := aeval_toLin_X_pow_sub_C _ htc
     rw [Units.val_one] at hx
     have hxS := toLin_mem_sesqSpecialUnitaryGroup_hyp h t

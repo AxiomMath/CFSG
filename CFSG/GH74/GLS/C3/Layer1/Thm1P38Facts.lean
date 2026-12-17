@@ -20,7 +20,7 @@ theorem mem_zpowers_of_two_element [Finite G] {H : Subgroup G} {f q : G}
     (hS : IsSylowOf 2 (zpowers f) H) (hfc : ∀ h ∈ H, h * f = f * h) (hqH : q ∈ H)
     (hq : ∃ k : ℕ, q ^ (2 ^ k) = 1) : q ∈ zpowers f := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hzp : IsPGroup 2 ↥(zpowers q) := Thm1.isPGroup_zpowers_of_pow_eq_one hq
+  have hzp : IsPGroup 2 ↥(zpowers q) := CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers hq
   obtain ⟨T', hqT', hT'H, hT'p, hT'idx⟩ := P34.exists_sylow_ge (N := H) (zpowers_le.2 hqH) hzp
   have hT' : IsSylowOf 2 T' H := isSylowOf_iff.2 ⟨hT'H, hT'p, hT'idx⟩
   obtain ⟨k, hkH, hk⟩ := hS.exists_mem_conj hT'
@@ -171,7 +171,7 @@ theorem actHom_klein : ∀ w ∈ zpowers z ⊔ zpowers x, ∀ hwC : w ∈ centra
   intro w hw hwC
   have hzC : z ∈ centralizer ({x} : Set G) := E.hCx E.hzP.1
   have hxC : x ∈ centralizer ({x} : Set G) := mem_centralizer_singleton_iff.2 rfl
-  rcases Thm1G33.klein_cases E.hzz E.hx2 E.hzx hw with h | h | h | h
+  rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hzz E.hx2 E.hzx hw with h | h | h | h
   · have : (⟨w, hwC⟩ : ↥(centralizer ({x} : Set G))) = 1 := Subtype.ext h
     rw [this, map_one]
     exact (IVK.innAut (kBar K)).one_mem
@@ -213,7 +213,7 @@ theorem isFMember_f_mul : ∀ w ∈ zpowers z ⊔ zpowers x, IsFMember x K T (f 
       · exact mem_centralizer_singleton_iff.2 E.hfx.symm
     exact (mem_centralizer_singleton_iff.1 (hle hw)).symm
   have hww : w * w = 1 := by
-    rcases Thm1G33.klein_cases E.hzz E.hx2 E.hzx hw with h | h | h | h
+    rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hzz E.hx2 E.hzx hw with h | h | h | h
     · rw [h]; simp
     · rw [h]; exact E.hzz
     · rw [h]; exact E.hx2

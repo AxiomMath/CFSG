@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.Background.E6Three
+import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 
 public section
 
@@ -14,11 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique
 section Module
 
 variable {W : Type*} [CommGroup W]
-
-omit [CommGroup W] in
-theorem mem_fixV_zpowers_iff' [CommGroup W] {b : MulAut W} {w : W} :
-    w ∈ fixV (Subgroup.zpowers b) ↔ b w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
 
 theorem two_mul_rkIdx_fixV_le [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {b : MulAut W}
     (hb : b * b = 1) : 2 * rkIdx (fixV (Subgroup.zpowers b)) ≤ rk W := by
@@ -33,7 +29,7 @@ theorem two_mul_rkIdx_fixV_le [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {b : MulAut
   have hf : ∀ w, f w = b w * w⁻¹ := fun _ => rfl
   have hker : f.ker = F := by
     ext w
-    rw [MonoidHom.mem_ker, hF, mem_fixV_zpowers_iff', hf]
+    rw [MonoidHom.mem_ker, hF, mem_fixV_zpowers_iff_apply, hf]
     exact mul_inv_eq_one
   have hinv : ∀ x : W, x⁻¹ = x := fun x => by
     have hx := hW x
@@ -41,7 +37,7 @@ theorem two_mul_rkIdx_fixV_le [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {b : MulAut
     exact inv_eq_of_mul_eq_one_right hx
   have hrange : f.range ≤ F := by
     rintro _ ⟨w, rfl⟩
-    rw [hF, mem_fixV_zpowers_iff', hf]
+    rw [hF, mem_fixV_zpowers_iff_apply, hf]
     have hbb : b (b w) = w := by
       have := congrArg (fun φ : MulAut W => φ w) hb
       simpa [MulAut.mul_apply] using this
@@ -101,13 +97,9 @@ theorem one_le_rParam (h : HypE61 T M V) : 1 ≤ E3.rParam V := by
     exact Subgroup.centralizer_le_normalizer _)
   exact_mod_cast Nat.one_le_iff_ne_zero.2 h0
 
-theorem HypE61.charTwo_M (h : HypE61 T M V) : CharTwo M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact h.qtke.2.1 M h.inM.1.1 ⟨h.sylow.1.toSylow h.sylow.2, h.inM.2⟩
-
 theorem e6_6_two (h : HypE61 T M V) {A : Subgroup G} (hAM : A ≤ M) (hA : IsPGroup 2 A) :
     CharTwo (M ⊓ Subgroup.centralizer (A : Set G)) :=
-  CT.CharTwo.inf_centralizer h.charTwo_M hAM hA
+  CharTwo.inf_centralizer h.charTwo_M hAM hA
 
 theorem e6_16_one (hV : IsElemAbelian 2 V) (h : HypE61 T M V) (h15 : HypE615 hV M)
     (hWV : W ≤ V) (hW : E3.mQuot V W = 1) (hC : ¬ Subgroup.centralizer (W : Set G) ≤ M) :

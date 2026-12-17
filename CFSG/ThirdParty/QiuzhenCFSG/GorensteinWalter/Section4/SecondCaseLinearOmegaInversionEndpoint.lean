@@ -30,7 +30,7 @@ private lemma fixed_U_le_M
     (hF_full : od.F = centralizerIn c.FU (od.s : G)) :
     ∀ b : G, b ∈ c.U → (od.s : G) * b * (od.s : G)⁻¹ = b → b ∈ w.M := by
   intro b hbU hbfix
-  have hUleH : c.U ≤ c.H := (centralizerSetup_U_isNormalIn_H c).1
+  have hUleH : c.U ≤ c.H := (U_isNormalIn_H c).1
   have hFleFU : od.F ≤ c.FU := by
     intro x hx
     rw [hF_full] at hx
@@ -116,7 +116,7 @@ public theorem secondCase_linear_omega_inversion_endpoint
   have hcopU : Nat.Coprime 2 (Nat.card c.U) :=
     Nat.coprime_two_left.mpr hUodd
   have hsU : ∀ x : G, x ∈ c.U → s * x * s⁻¹ ∈ c.U :=
-    (centralizerSetup_U_isNormalIn_H c).2 s od.s_mem_H
+    (U_isNormalIn_H c).2 s od.s_mem_H
   have hCUs_le_M : ∀ x : G, x ∈ c.U → s * x * s⁻¹ = x → x ∈ w.M :=
     fixed_U_le_M c w d od hF_full
   have hB_CU : od.B = centralizerIn c.U (od.s : G) := by

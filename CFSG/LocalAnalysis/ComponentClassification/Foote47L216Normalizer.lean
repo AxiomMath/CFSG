@@ -122,8 +122,6 @@ import CFSG.Certificates.CosetTableWalkC
 import CFSG.Certificates.FusionF2
 import CFSG.Certificates.Kernel.LocalCompTits.Span
 import CFSG.Certificates.WordSubgroupHom
-import CFSG.ClassicalGroups
-import CFSG.ClassicalInvolution.Models.LinearPairs
 import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
 import CFSG.ClassicalInvolution.WeakCT.Main
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
@@ -151,7 +149,6 @@ import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddE6
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMaxWeak
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34RMain
-import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -173,19 +170,10 @@ import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs3
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20
 import CFSG.LocalAnalysis.SeitzReduction.RankOneKernel
 import CFSG.Monster.AxisCount.HSIdentBaby
-import CFSG.Monster.AxisCount.HSIdentRec0
-import CFSG.Monster.AxisCount.HSIdentRec1
-import CFSG.Monster.AxisCount.HSIdentRec2
-import CFSG.Monster.AxisCount.HSIdentRec3
-import CFSG.Monster.AxisCount.HSIdentRec4
-import CFSG.Monster.AxisCount.HSIdentRec5
-import CFSG.Monster.AxisCount.HSIdentRec6
-import CFSG.Monster.AxisCount.HSIdentRec7
 import CFSG.Monster.AxisCount.HSIdentSmall
 import CFSG.Quasithin.Background.A1cA132Action
 import CFSG.Quasithin.Background.A1cA133Three
 import CFSG.Quasithin.Background.A3Structure319
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 import CFSG.Quasithin.Background.A3Structure36Base
 import CFSG.Quasithin.Background.B1More13A
@@ -198,8 +186,6 @@ import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C2A3Orbits
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.E3Uniq
@@ -209,7 +195,6 @@ import CFSG.Quasithin.Background.F9Sixteen
 import CFSG.Quasithin.Background.InternalSecData
 import CFSG.Quasithin.Background.InternalSecIso
 import CFSG.Quasithin.EmptyFaithful.S14110
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S151cA2
 import CFSG.Quasithin.EmptyFaithful.S151cCases
@@ -235,11 +220,7 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 import CFSG.Sporadic.Bridge.Catalogue
 import CFSG.Sporadic.Co2Schreier.ModelSimple
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Sporadic.Schreier.LyFixedSet
 import CFSG.Sporadic.SmallOddCore.Co3Catalogue
@@ -247,40 +228,32 @@ import CFSG.Sporadic.SuzOddCore.GraphData
 import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 import CFSG.Sporadic.SuzOddCore.SmallActionData
 import CFSG.Sporadic.ThSchreier.ThSchreierCase
-import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 import CFSG.Walter.W67.W2Lemma26A
 import CFSG.YGroups.DCE.B433Check
 import Certificates.Certificate10025
 import Certificates.Certificate10027
-import Certificates.Certificate10107
-import Certificates.Certificate10108
-import Certificates.Certificate10110
-import Certificates.Certificate10111
-import Certificates.Certificate10115
-import Certificates.Certificate10115Base
-import Certificates.Certificate10116
-import Certificates.Certificate10116Base
-import Certificates.Certificate10117
-import Certificates.Certificate10117Base
-import Certificates.Certificate10118
-import Certificates.Certificate10118Base
-import Certificates.Certificate10119
-import Certificates.Certificate10119Base
-import Certificates.Certificate10123
-import Certificates.Certificate10123Base
 import Certificates.Certificate14953
 import Certificates.Certificate16018
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2246
 import Certificates.Certificate2323
 import Certificates.Certificate5133
 import Certificates.Certificate6006
 import Certificates.Certificate8171
 import Certificates.Certificate9124
 import Certificates.Kernel.J4Count.FixC
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.YGroups.Y443.Native.BrayWords
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
+import CFSG.YGroups.Y443.Native.OrderRelInputs
+import CFSG.YGroups.Y443.Native.PairRelAInputs
+import CFSG.YGroups.Y443.Native.PairRelBInputs
+import CFSG.YGroups.Y443.Native.PairRelCInputs
+import CFSG.YGroups.Y443.Native.PairRelDInputs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -420,12 +393,8 @@ local notation "F16" => GaloisField 2 4
 
 variable {R : Type*} [Group R] [Finite R]
 
-private theorem card_F : Nat.card F16 = 16 := by
-  rw [GaloisField.card 2 4 (by norm_num)]
-  norm_num
-
 private noncomputable abbrev K4 : IntermediateField (ZMod 2) F16 :=
-  (CFSG.RankTwoShapes.fieldSixteenSubfield card_F).toIntermediateField (by
+  (CFSG.RankTwoShapes.fieldSixteenSubfield nat_card_galoisField).toIntermediateField (by
     classical
     intro x
     fin_cases x

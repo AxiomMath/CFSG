@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChLat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -69,7 +71,7 @@ theorem le_normalizer_iff {K U : Subgroup G} (hK : K ≤ stab δ) (hZU : Zv δ �
     K ≤ Subgroup.normalizer (U : Set G) ↔ IsInvSub orth (c.bar K) (c.img U) := by
   rw [← c.forall_conj_mem_iff hK hZU hUV]
   exact ⟨fun h k hk u hu => (Subgroup.mem_normalizer_iff.mp (h hk) u).mp hu,
-    le_normalizer_of_forall'⟩
+    CFSG.le_normalizer_of_conj⟩
 
 theorem ker_iff (hS : Sit H M S) (hδ : vtype δ = false) (x : ↥(stab δ)) :
     c.θ x = 1 ↔ (x : G) ∈ Qv δ := by
@@ -122,8 +124,8 @@ theorem preθ_le_stab (D : Subgroup (Perm (Fin 5))) : c.preθ D ≤ stab δ := b
 
 theorem Qv_le_preθ (hS : Sit H M S) (hδ : vtype δ = false) (D : Subgroup (Perm (Fin 5))) :
     Qv δ ≤ c.preθ D := fun q hq => by
-  refine (c.mem_preθ_iff ⟨q, Qv_le_stab' δ hq⟩).mpr ?_
-  rw [(c.ker_iff hS hδ ⟨q, Qv_le_stab' δ hq⟩).mpr hq]
+  refine (c.mem_preθ_iff ⟨q, S29.S29Step5.Qv_le_stab_self δ hq⟩).mpr ?_
+  rw [(c.ker_iff hS hδ ⟨q, S29.S29Step5.Qv_le_stab_self δ hq⟩).mpr hq]
   exact D.one_mem
 
 omit [Finite G] in

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.LU.Local.SL2Aut2
 public import CFSG.GH74.GLS.Stage4.T2SL2C
 public import CFSG.GH74.GLS.Stage4.T2CentSL
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,15 +14,9 @@ open CFSG.Semidihedral.MatrixCoverData (slConjugation)
 
 namespace CFSG.GH74.GLS.Stage4.Rest.Rem
 
-private theorem pow_four_eq_mul_mul {G : Type*} [Monoid G] (y : G) : y ^ 4 = (y * y) * (y * y) := by
-  rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
-
 section Weyl
 
 variable {F : Type} [Field F]
-
-private theorem sl2W_pow_four : (sl2W F) ^ 4 = 1 := by
-  rw [pow_four_eq_mul_mul, sl2W_sq, negOne_mul_self]
 
 private theorem slFieldAut_sl2W [Finite F] (σ : F ≃+* F) : slFieldAut σ (sl2W F) = sl2W F := by
   rw [slFieldAut_apply]
@@ -38,7 +34,7 @@ theorem exists_outer_diag_of_involution {F : Type} [Field F] [Finite F] (hodd : 
         ((α x : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
           (g : Matrix (Fin 2) (Fin 2) F) * (x : Matrix (Fin 2) (Fin 2) F) *
             ((g⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hσ : (gammaOf hodd h3 α).right = 1 := by
     by_contra hσ
     obtain ⟨β, hβ⟩ := exists_conj_slFieldAut hodd h3 α hα hσ
@@ -50,7 +46,7 @@ theorem exists_outer_diag_of_involution {F : Type} [Field F] [Finite F] (hodd : 
       simp only [MulAut.mul_apply] at this
       rw [this, slFieldAut_sl2W]
     have hy4 : (β (sl2W F)) ^ 4 = 1 := by
-      rw [← map_pow, sl2W_pow_four, map_one]
+      rw [← map_pow, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.g4l2_sl2W_pow_four, map_one]
     have hyy : β (sl2W F) * β (sl2W F) ≠ 1 := by
       intro hyy
       rw [← map_mul, sl2W_sq] at hyy
@@ -74,7 +70,7 @@ theorem exists_outer_diag_of_involution {F : Type} [Field F] [Finite F] (hodd : 
       calc z * (y * y) = (y * (y * z * y⁻¹) * y⁻¹) * (y * y) := by rw [key z]
         _ = (y * y) * z := by group
     have hy4 : y ^ 4 = 1 := by
-      rw [pow_four_eq_mul_mul]
+      rw [kl_pow_four]
       rcases (t2C_center_sl2 _).1 hyy_center with h | h
       · rw [h, mul_one]
       · rw [h, negOne_mul_self]
@@ -88,7 +84,7 @@ theorem exists_outer_diag_of_involution {F : Type} [Field F] [Finite F] (hodd : 
     have hαid : ∀ z : SL2 F, α z = z := by
       intro z
       rw [hαy, MulAut.conj_apply, ← Subgroup.mem_center_iff.1 hycenter z, mul_inv_cancel_right]
-    have hW := hfix (sl2W F) (hαid _) sl2W_pow_four
+    have hW := hfix (sl2W F) (hαid _) LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.g4l2_sl2W_pow_four
     rw [sl2W_sq] at hW
     exact negOne_ne_one h2 hW
   · intro x

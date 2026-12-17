@@ -6,6 +6,10 @@ public import CFSG.Certificates.Kernel.SporSch.J2OddWitSound
 public import CFSG.Certificates.Kernel.SporSch.J2OddGroup
 public import CFSG.Sporadic.Schreier.PairJ2Pairs
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.PRegularClass
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.SporSch.Pair.J2Fib
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -91,7 +95,7 @@ theorem sub_of_closed {L : List ℕ}
     rw [Subgroup.coe_mul]
     have p1 := prep_pcomp (by norm_num) (hT _ (hlt _ hs)).1 (hT _ (hlt _ ht)).1
     rw [e] at p1
-    exact CFSG.KS.SporSch.MOC.prep_unique (hT _ (hlt _ hk)).1 p1
+    exact Suz27216.suzPrep_eq (hT _ (hlt _ hk)).1 p1
   obtain ⟨j, hj⟩ := List.exists_mem_of_ne_nil L hne
   obtain ⟨t0, -⟩ := hmemL j hj
   obtain ⟨H, hH⟩ := exists_subgroup_of_closed _
@@ -109,8 +113,8 @@ theorem cl_bound
   have : Fintype ↥j2P := Fintype.ofFinite _
   obtain ⟨hok, hsz', hnd⟩ := hcl
   have hxo : (x : Equiv.Perm (Fin 315)) ∈ j2Chain.originalSubgroup := j2P_eq_original ▸ x.2
-  have spec := closureOK_spec j2ChainArrays (chainCheckFacts PairJ2.chain_check.1)
-    j2Chain_valid.1 j2_baseFaithful j2_bs_lt j2_gens hrep hxo hok
+  have spec := closureOK_spec PJ2Fib.arrs (chainCheckFacts PairJ2.chain_check.1)
+    j2Chain_valid.1 PJ2Fib.faithful PJ2Fib.bs_lt j2_gens hrep hxo hok
   set cl := closureOf w
   have hmem : ∀ nf ∈ cl.1.toList, nfOK (rawLevels 315 j2StrongArrs PairJ2.baseArr) nf = true ∧
       ∃ d ∈ j2Chain.originalSubgroup, nfElt 315 j2StrongArrs PairJ2.baseArr nf = d * x * d⁻¹ := by
@@ -124,7 +128,7 @@ theorem cl_bound
   have hkey : cl.1.toList.map clKey = L.map (keyElt 315 PairJ2.bs) := by
     rw [List.map_map]
     refine List.map_congr_left fun nf hnf => ?_
-    exact imgKey_baseImgs j2_bs_lt (repW_nfWord j2ChainArrays
+    exact imgKey_baseImgs PJ2Fib.bs_lt (repW_nfWord PJ2Fib.arrs
       (chainCheckFacts PairJ2.chain_check.1) (hmem nf hnf).1)
   have hLnd : L.Nodup := by
     rw [hkey] at hnd
@@ -140,7 +144,7 @@ theorem cl_bound
     rw [Finset.mem_map]
     refine ⟨⟨d, hdP⟩ * x * ⟨d, hdP⟩⁻¹, ?_, ?_⟩
     · rw [Finset.mem_filter]
-      exact ⟨Finset.mem_univ _, isConj_conj _ _⟩
+      exact ⟨Finset.mem_univ _, Monster.GMS.isConj_conj_self _ _⟩
     · rw [Function.Embedding.subtype_apply, e]
       rfl
   have h1 : c ≤ (Finset.univ.filter (IsConj x)).card := by
@@ -211,7 +215,7 @@ theorem sub_props {L : List ℕ}
   obtain ⟨H, hH, hs⟩ := sub_of_closed h hne
   refine ⟨H, hn ▸ hH, fun s hsH => ?_, hs⟩
   obtain ⟨i, hi, rfl⟩ := hs s hsH
-  exact mem_cent (commE (hc i hi))
+  exact CFSG.mem_centralizer_singleton_of_comm (commE (hc i hi))
 
 theorem conj_of {L : List ℕ} {X : List ℕ}
     (h : ∀ i ∈ L, i = 9 ∨ ∃ r ∈ conjL, r.2.2 = i ∧ r.2.1 ∈ X) {i : ℕ} (hi : i ∈ L) :

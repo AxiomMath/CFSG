@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Schreier.LyOuter
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.RankThree.PartOne.KS.LyFiveOuterPerm
 public import CFSG.RankThree.PartOne.KS.LyFiveCover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

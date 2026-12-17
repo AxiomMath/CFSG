@@ -2,13 +2,12 @@ module
 
 public import CFSG.LieType.Chevalley.E7Levi.Emb
 public import CFSG.LieType.Chevalley.AllRootWeylConjugation
-public import CFSG.RankThree.PartOne.KD4T.Certs
 
 public noncomputable section
 
 namespace CFSG.LieType.Chevalley.E7Levi
 
-open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne.KD4T
+open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 variable {τ : Tag} [hτ : E7Sub τ]
 

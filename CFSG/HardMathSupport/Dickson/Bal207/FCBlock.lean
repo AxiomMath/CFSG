@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.Bal207.FCBridgeHom
 public import CFSG.HardMathSupport.Dickson.Bal207.UniLift
 import CFSG.HardMathSupport.Dickson.Bal207.UniFrame
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -82,13 +84,6 @@ theorem glAut_eq_of_mem_cubeDiag {φ : E ≃+* E} (hφ : ∀ c : E, c ^ 3 = 1 �
     exact hφ _ (cubeDiag_apply_cube hd i)
   · rw [hd.1 hij, map_zero]
 
-theorem mem_center_of_mulEquiv_apply {G H : Type*} [Group G] [Group H] (φ : G ≃* H) {z : G}
-    (hz : φ z ∈ Subgroup.center H) : z ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  apply φ.injective
-  rw [map_mul, map_mul, hz (φ g)]
-
 abbrev blockGamma (h : UnitaryFieldData ℓ f E) (n : ℕ) : Type :=
   ↥(primeFormUnitary h (oneGram E n)) ⋊[primeFormFieldU h
     CFSG.HardMathSupport.Timmesfeld.LinearRank.isPrimeFormGram_one] (E ≃+* E)
@@ -157,7 +152,7 @@ theorem ker_blockHom_le_center (hJp : commutator ↥J = ⊤) (P : ↥(primeFormU
       Subgroup.center ↥(gramSU h (oneGram E n)) :=
     normOneScalars_le_center h _ n ((QuotientGroup.eq_one_iff _).1 h1)
   exact uni_mem_center_of_map (Group.isPerfect_def.2 hJp) (uniRestr e hJK)
-    (ker_uniRestr_le_center e hJK) (mem_center_of_mulEquiv_apply _ h2)
+    (ker_uniRestr_le_center e hJK) (mem_center_of_equiv _ h2)
 
 theorem blockHom_conj (P : ↥(primeFormUnitary h (oneGram E n))) {y : X} (hyK : y ∈ K)
     {Q : ↥(primeFormUnitary h (oneGram E n))} (hyQ : uniMap e ⟨y, hyK⟩ = ι Q)

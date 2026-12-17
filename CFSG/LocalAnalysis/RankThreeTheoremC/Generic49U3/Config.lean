@@ -49,3 +49,47 @@ theorem U3Config.prime {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G} {J : S
     (Subgroup.zpowers y).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers y
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {x : G} {J : Subgroup G}
+
+omit [Finite G] in
+public theorem torA_T_le_P (P : Sylow p G) (x : G) (J : Subgroup G) : u3T P x J ≤
+    (P : Subgroup G) :=
+  inf_le_left.trans inf_le_left
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {x : G} {J : Subgroup G}
+
+omit [Finite G] in
+public theorem torA_T_le_J (P : Sylow p G) (x : G) (J : Subgroup G) : u3T P x J ≤ J := inf_le_right
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {x : G} {J : Subgroup G}
+
+omit [Finite G] in
+public theorem u3T_le_C : u3T P x J ≤ Subgroup.centralizer ({x} : Set G) :=
+  (inf_le_left : u3T P x J ≤ u3S P x).trans inf_le_right
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {x : G} {J : Subgroup G}
+
+omit [Finite G] in
+public theorem torA_isPGroup_T (P : Sylow p G) (x : G) (J : Subgroup G) :
+    IsPGroup p ((u3T P x J).subgroupOf J) :=
+  (P.isPGroup.to_le (torA_T_le_P P x J)).comap_subtype
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux

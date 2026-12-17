@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem522X
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -24,14 +26,14 @@ theorem exists_outerHom :
   set K := oTwoUpper H with hKdef
   obtain ⟨k, _, _, hk, ⟨e⟩⟩ := exists_mulEquiv_projectiveSL_of_lieModel h.l34
   have : CharP k 2 :=
-    CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card (n := 2)
+    char_two_of_card (n := 2)
       (by rw [hk]; norm_num)
   have hσ : ∀ a, frobeniusEquiv k 2 a = a ^ 2 := fun a => frobeniusEquiv_apply k 2 a
   obtain ⟨Ψ, hΨ⟩ := LinearThreeFourOuter.exists_outerHom hσ hk
   have hker := LinearThreeFourOuter.ker_eq_range_conj hσ hk hΨ
   have hcardT : Nat.card (kˣ ⋊[LinearThreeFourOuter.inversionAction kˣ]
       (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) = 12 := by
-    rw [SemidirectProduct.card, LinearThreeFourOuter.card_units_eq_three hk, Nat.card_prod]
+    rw [SemidirectProduct.card, nat_card_units_of_card_four hk, Nat.card_prod]
     simp
   have hfin : Finite (kˣ ⋊[LinearThreeFourOuter.inversionAction kˣ]
       (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) :=

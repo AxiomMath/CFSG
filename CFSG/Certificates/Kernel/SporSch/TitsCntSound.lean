@@ -7,6 +7,7 @@ public import CFSG.Sporadic.Schreier.TitsInvCheckInputs
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 import CFSG.Certificates.Kernel.Spor.BaseSep
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -35,7 +36,7 @@ private theorem length_filter_hasBit (M : Nat) : ∀ T,
   | 0 => rfl
   | T + 1 => by
     rw [List.range_succ, List.filter_append, List.length_append, length_filter_hasBit M T,
-      popc_succ, List.filter_singleton, Raw.Orb.hasBit_eq]
+      popc_succ, List.filter_singleton, PK.hasBit_eq]
     cases M.testBit T <;> rfl
 
 theorem surv5K_countT {kS BP M : Nat} {PS PSI LR TR TRI : Nat → Nat} {S : Array (Array Nat)}
@@ -136,7 +137,7 @@ theorem surv5K_subT {kS BP M1 M2 : Nat} {PS PSI LR TR TRI : Nat → Nat} {S : Ar
   obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hx
   obtain ⟨hkr, hk1⟩ := List.mem_filter.1 hk
   have hk2 : hasBit M2 k = true := by
-    rw [Raw.Orb.hasBit_eq] at hk1 ⊢
+    rw [PK.hasBit_eq] at hk1 ⊢
     have := Nat.eq_of_beq_eq_true hsub
     rw [← this] at hk1
     change (M1 &&& M2).testBit k = true at hk1
@@ -197,7 +198,7 @@ theorem gptC_get {k : Nat} (hb : Binds 1755 11 PS kS 5 BP S base)
   obtain ⟨-, hg⟩ := gpt_facts k0 k1 k2 k3 k4
   rw [prodCode_eq, (hg i hi).1, ← gptR_eq]
   unfold gptC
-  simp only [PackFld.strictN_eqP]
+  simp only [QMdlK.strictN_q]
   rfl
 
 theorem siftPfB_eq {kK BPK BPN : Nat} {PK PKI LRK TRK TRIK : Nat → Nat} {SK : Array (Array Nat)}
@@ -261,7 +262,7 @@ theorem siftPfB_eq {kK BPK BPN : Nat} {PK PKI LRK TRK TRIK : Nat → Nat} {SK : 
         fun i hi => ?_
       have hR := (A.tr _ hk).2
       have e := (hT _ (hKe ▸ hK)).2 ⟨_, hg.lt hi⟩
-      rw [compA_get hi, hgf i hi, pgR_eq]
+      rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, hgf i hi, pgR_eq]
       rw [← hgf i hi]
       exact (hR.apply (hg.lt hi)).trans e.symm
     · have hK : ¬ rpos 11 (mask 11) (1755 * 11) (LRK l) (gf baseK[l]!) < rcnt (LRK l) :=
@@ -411,7 +412,7 @@ theorem qtree_sound {kS kO BP NS CH : Nat} {PS PSI LR TR TRI : Nat → Nat}
     unfold commA eqA
     rw [allLt_iff]
     refine forall_congr' fun i => imp_congr_right fun hi => ?_
-    rw [beq_iff_eq, compA_get hi, compA_get hi]
+    rw [beq_iff_eq, CertificateChecks.KernelSpor.OddCore.compA_get hi, CertificateChecks.KernelSpor.OddCore.compA_get hi]
   have hstep : ∀ c g q, c < tot5 LR → g < tot5 LR → q < tot5 LR →
       treeStep BP LR TR c g q = true → ∀ i < 1755, (P c)[i]! = (P g)[(P q)[i]!]! := by
     intro c g q hc hg hq hT i hi

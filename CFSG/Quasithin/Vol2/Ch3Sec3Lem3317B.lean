@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3317A
 public import CFSG.Goldschmidt.Steps.Sec87d
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -131,7 +135,7 @@ theorem nonempty_GL3_equiv_PSL3 :
 theorem card_hopfMultiplier_GL3 :
     Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier (GL (Fin 3) (ZMod 2))) = 2 := by
   obtain ⟨e⟩ := nonempty_GL3_equiv_PSL3
-  rw [card_hopfMultiplier_congr e, card_hopfMultiplier_psl32]
+  rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr e, card_hopfMultiplier_psl32]
 
 theorem isPSL_three_two_of_GL3 {X : Type} [Group X] (e : X ≃* GL (Fin 3) (ZMod 2)) :
     IsPSL 3 2 1 X :=
@@ -222,14 +226,14 @@ theorem mul_self_commV (h : Hyp331 G T M L D) (w : ↥⁅vPlus L T, L⁆) : w * 
 theorem commV_le_T (h : Hyp331 G T M L D) : ⁅vPlus L T, L⁆ ≤ T :=
   (commV_le_vPlus h).trans ((Hyp331.vPlus_reduced h.toSetup331).1.trans
     (inf_le_left.trans (EscapingLocal.pCoreOf_le_of_isSylowTwoOf
-      (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right))))
+      (isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right))))
 
 theorem card_autOn_commV (h : Hyp331 G T M L D)
     (e : ↥(autOn L (vPlus L T)) ≃* alternatingGroup (Fin 7)) (hML : mPlus L T = L) :
     Nat.card ↥(autOn L ⁅vPlus L T, L⁆) = 2520 := by
   rw [Nat.card_congr (autOnEquiv (le_normalizer_vPlus h) (le_normalizer_commV h)
     (inf_centralizer_commV h hML)).toEquiv, Nat.card_congr e.toEquiv,
-    CFSG.Quasithin.H.A7.card_A7]
+    card_alt7]
 
 theorem actL_commV_eq_one_iff (h : Hyp331 G T M L D) (hML : mPlus L T = L) (l : ↥L) :
     actL L ⁅vPlus L T, L⁆ (le_normalizer_commV h) l = 1 ↔
@@ -261,7 +265,7 @@ theorem isSylowTwoOf_inf (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer
     IsSylowTwoOf (T ⊓ L) L := by
   refine ⟨inf_le_right, h.sylow.1.to_le inf_le_left, ?_⟩
   have h1 := B6.relIndex_inf_eq_relIndex_sup hTL
-  have h2 := (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow (le_sup_left : T ≤ T ⊔ L)).2.2
+  have h2 := (isSylowTwoOf_of_isSylowTwo h.sylow (le_sup_left : T ≤ T ⊔ L)).2.2
   show ¬ 2 ∣ (T ⊓ L).relIndex L
   rw [h1]
   exact h2
@@ -280,7 +284,7 @@ theorem exists_mem_T_order_four (h : Hyp331 G T M L D)
       hTLs.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 (hP.map φ)
     have hmul := X.card_mul_index
-    rw [hk, CFSG.Quasithin.H.A7.card_A7] at hmul
+    rw [hk, card_alt7] at hmul
     have hidx : ¬ 2 ∣ X.index := fun h2 =>
       hTLs.2.2 (h2.trans (Subgroup.index_map_dvd _ (actA7_surjective hLV e)))
     rw [hk]
@@ -303,10 +307,6 @@ theorem exists_mem_T_order_four (h : Hyp331 G T M L D)
     rw [← map_pow, actL_commV_eq_one_iff h hML]
     exact h4'
 
-omit [Finite G] in
-theorem omegaOneCenter_le (T : Subgroup G) : quasithinOmegaOneCenter T ≤ T :=
-  (Subgroup.closure_le _).2 fun _ hx => (Subgroup.mem_inf.1 hx.1).1
-
 theorem exists_Z_inf_commV (h : Hyp331 G T M L D)
     (e : ↥(autOn L (vPlus L T)) ≃* alternatingGroup (Fin 7)) (hML : mPlus L T = L)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hc4 : Nat.card ↥⁅vPlus L T, L⁆ = 2 ^ 4) :
@@ -327,11 +327,11 @@ theorem exists_Z_inf_commV (h : Hyp331 G T M L D)
   have hfixZ : ∀ (z : G) (hz : z ∈ quasithinOmegaOneCenter T ⊓ W),
       (⟨z, (Subgroup.mem_inf.1 hz).2⟩ : ↥W) ∈ fixV (Subgroup.zpowers (c : MulAut ↥W)) := by
     intro z hz
-    rw [mem_fixV_zpowers_iff]
+    rw [mem_fixV_zpowers_iff_apply]
     apply Subtype.ext
     rw [hc, actL]
     show (t : G) * z * (t : G)⁻¹ = z
-    have := Subgroup.mem_centralizer_iff.1 (L246C127.le_centralizer_omegaOneCenter T htT) z
+    have := Subgroup.mem_centralizer_iff.1 (A5.T_le_centralizer_omegaOneCenter T htT) z
       (Subgroup.mem_inf.1 hz).1
     rw [← this, mul_inv_cancel_right]
   have hW1 : W ≠ ⊥ := by
@@ -339,7 +339,7 @@ theorem exists_Z_inf_commV (h : Hyp331 G T M L D)
     rw [hb, Subgroup.card_bot] at hc4
     norm_num at hc4
   obtain ⟨⟨z₀, hz₀⟩, hz₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1
-    (CFSG.Goldschmidt.Sec8.inf_center_ne_bot' h.sylow.1 (commV_le_T h)
+    (inf_center_ne_bot' h.sylow.1 (commV_le_T h)
       (T_le_normalizer_commV hTL) hW1)
   have hz₀1' : z₀ ≠ 1 := fun h1 => hz₀1 (Subtype.ext h1)
   obtain ⟨hz₀W, hz₀C⟩ := Subgroup.mem_inf.1 hz₀
@@ -406,13 +406,13 @@ theorem mOne_le_centralizer (L T : Subgroup G) :
 theorem T_le_normalizer_mOne (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     T ≤ Subgroup.normalizer (mOne L T : Set G) := fun _ ht =>
   L3316.mem_normalizer_perfectCore (CFSG.Quasithin.A4.mem_normalizer_inf (hTL ht)
-    (Subgroup.le_normalizer (L246C127.le_centralizer_omegaOneCenter T ht)))
+    (Subgroup.le_normalizer (A5.T_le_centralizer_omegaOneCenter T ht)))
 
 theorem pCoreOf_mOne_ne_bot (h : Hyp331 G T M L D) {z₀ : G}
     (hz₀ : z₀ ∈ quasithinOmegaOneCenter T) (hz₀1 : z₀ ≠ 1) :
     pCoreOf 2 (mOne L T ⊔ T ⊔ D) ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZT := omegaOneCenter_le T
+  have hZT := quasithinOmegaOneCenter_le_self T
   have hNZ := normalizer_le_normalizer_quasithinOmegaOneCenter T
   have hle : quasithinOmegaOneCenter T ≤ pCoreOf 2 (mOne L T ⊔ T ⊔ D) := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -447,12 +447,12 @@ theorem mOne_facts
   have hM₁W : mOne L T ≤ Subgroup.normalizer (W : Set G) := (perfectCore_le _).trans hXW
   have haut : autOn (mOne L T) W = A7.fourStab (autOn L W) ⟨z₀, hz₀W⟩ := by
     show autOn (perfectCore (L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G))) W = _
-    rw [A7.autOn_perfectCore_eq hXW, hCZ, A7.autOn_inf_centralizer_eq hLW hz₀W,
+    rw [Vol2.Ch11.SecA.autOn_perfectCore hXW, hCZ, A7.autOn_inf_centralizer_eq hLW hz₀W,
       perfectCore_eq_self_of_perfect (A7.commutator_fourStab hW2 hc4 hΓ hz₀1')]
   obtain ⟨eGL⟩ := nonempty_fourStab_equiv_GL3 hW2 hc4 hΓ hz₀1'
   have h2S : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier
       ↥(A7.fourStab (autOn L W) ⟨z₀, hz₀W⟩)) = 2 := by
-    rw [card_hopfMultiplier_congr eGL, card_hopfMultiplier_GL3]
+    rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr eGL, card_hopfMultiplier_GL3]
   have := A7.isSimpleGroup_fourStab hW2 hc4 hΓ hz₀1'
   have hnc := A7.fourStab_noncomm hW2 hc4 hΓ hz₀1'
   set f : ↥(mOne L T) →* ↥(A7.fourStab (autOn L W) ⟨z₀, hz₀W⟩) :=

@@ -9,18 +9,6 @@ namespace CFSG.KS.Fi22LH
 
 open CFSG.Sporadic.Fi22.Native CFSG.Sporadic.Th.Native CFSG.KS.TW
 
-theorem allIn_lo {lo hi : Nat} {p : Nat → Bool} :
-    allIn lo hi p = true ↔ ∀ i, lo ≤ i → i < hi → p i = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i h1 h2
-    have := h ⟨i - lo, by omega⟩ (List.mem_finRange _)
-    simp only at this
-    rwa [Nat.add_sub_cancel' h1] at this
-  · intro h ⟨i, hi⟩ _
-    exact h (lo + i) (by omega) (by omega)
-
 theorem mapsOnto_of {T : Table} {A B : Bits} {SA SB : Nat → Prop} (hA : BitsIs A SA)
     (hB : BitsIs B SB) (hT : ∀ x < 3510, ap T x < 3510) (h : ∀ x < 3510, SB (ap T x) ↔ SA x) :
     mapsOnto T A B = true := by
@@ -31,12 +19,6 @@ theorem mapsOnto_of {T : Table} {A B : Bits} {SA SB : Nat → Prop} (hA : BitsIs
   apply Bool.eq_iff_iff.2
   rw [hB.2 _ (by have := hT x hx; omega), hA.2 x (by omega)]
   exact h x hx
-
-theorem mapsOnto_spec {T : Table} {A B : Bits} (h : mapsOnto T A B = true) {x : Nat}
-    (hx : x < 3510) : bitAt B (ap T x) = bitAt A x := by
-  unfold mapsOnto at h
-  rw [allIn_iff] at h
-  exact beq_iff_eq.1 (h x hx)
 
 set_option exponentiation.threshold 3510 in
 theorem canonKey_inj {a b : Nat} (ha : a < 2 ^ 3510) (hb : b < 2 ^ 3510)

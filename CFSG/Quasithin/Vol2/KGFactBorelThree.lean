@@ -22,7 +22,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotio
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
@@ -30,9 +29,7 @@ public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B5FinOut
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -47,8 +44,9 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem20
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -237,7 +235,7 @@ theorem a8_three_dvd :
   · have hj8 : j = 8 := by omega
     subst hj8
     simp only [memberOrTop, lt_irrefl, ite_false]
-    rw [Subgroup.card_top, CFSG.QuasithinUnique.L246C127.Even8.card_alt]
+    rw [Subgroup.card_top, card_alt8]
     decide
 
 theorem l52_three_dvd :
@@ -264,7 +262,7 @@ theorem kgBorelOvergroupThree :
   intro V _ _ n hn hcard hcomm hsq S X p hS hp hp2 hXp hX1 hSX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hpow : ∀ a : V, a ^ 2 = 1 := hsq
-  obtain ⟨e₀⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
+  obtain ⟨e₀⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
   have eGL := CFSG.SectionRank.Ccomm.elemAutEquivGL e₀
   have : Finite (MulAut V) := Finite.of_equiv _ eGL.symm.toEquiv
   rcases hn with rfl | rfl | rfl
@@ -277,7 +275,7 @@ theorem kgBorelOvergroupThree :
   ·
     let e : MulAut V ≃* ↥(alternatingGroup (Fin 8)) :=
       eGL.trans CFSG.GH74.Exceptional.alternatingEightEquivGLFourTwo.symm
-    exact Lem22.prime_eq_three_of_model e KGMinPar.a8_sylow a8_three_dvd hS hp hp2 hXp hX1 hSX
+    exact Lem22.prime_eq_three_of_model e CFSG.QuasithinUnique.L246C127.Even8.isSylow_D a8_three_dvd hS hp hp2 hXp hX1 hSX
   ·
     exact Lem22.prime_eq_three_of_model eGL KGMinPar.l52_S_sylow l52_three_dvd hS hp hp2 hXp
       hX1 hSX

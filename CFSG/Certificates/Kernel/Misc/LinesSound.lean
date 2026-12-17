@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.Misc.LinesPerp
 import CFSG.Certificates.Kernel.Misc.LinesAlg
 import CFSG.Certificates.Kernel.Misc.LinesSpec
 import CFSG.Certificates.Kernel.Misc.LinesOKList
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -56,7 +58,7 @@ private theorem lineFG_eq {UL : List Nat} {UP PP : Nat} (H : Pts UL UP PP) {x y 
   have hy4 := H.lt y hy
   unfold lineFG
   dsimp only
-  rw [list_toArray_getElem! UL x, list_toArray_getElem! UL y, scaleTab_get 2 hy4,
+  rw [arr_get UL x, arr_get UL y, scaleTab_get 2 hy4,
     scaleTab_get 3 hy4,
     normTab_get (xor_lt_4096 hx4 hy4), normTab_get (xor_lt_4096 hx4 (scaleC_lt 2 _)),
     normTab_get (xor_lt_4096 hx4 (scaleC_lt 3 _)), H.uPosG_get (normC_lt _),

@@ -22,7 +22,7 @@ theorem enum_inv_facts :
   have e : mat64 (sTau ()) = linTab mT := mat64_T
   rw [e]
   obtain ⟨h1, h2, h3⟩ := enum_facts
-  refine ⟨h1, by rw [h2]; rfl, allBelow_true fun k hk => ?_⟩
+  refine ⟨h1, by rw [h2]; rfl, CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_⟩
   rw [h2] at hk
   rw [h3 k hk]
   exact inv_facts k hk

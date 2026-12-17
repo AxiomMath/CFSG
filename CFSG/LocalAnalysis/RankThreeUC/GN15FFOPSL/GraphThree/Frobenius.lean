@@ -13,31 +13,6 @@ open scoped MatrixGroups Matrix
 open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.QuasithinUnique.K1
 
-theorem exists_frobPow_eq {F : Type} [Field F] [Fintype F] [CharP F 2] (σ : F ≃+* F) :
-    ∃ j : ℕ, ∀ x, σ x = x ^ 2 ^ j := by
-  let : Algebra (ZMod 2) F := ZMod.algebra F 2
-  have hfix : ∀ r : ZMod 2, σ (algebraMap (ZMod 2) F r) = algebraMap (ZMod 2) F r := by
-    intro r
-    change σ (ZMod.cast (n := 2) r) = ZMod.cast (n := 2) r
-    exact map_natCast σ r.val
-  let g : F ≃ₐ[ZMod 2] F := AlgEquiv.ofRingEquiv (f := σ) hfix
-  obtain ⟨j, hj⟩ := FiniteField.exists_forall_apply_eq_pow (k := ZMod 2) (p := 2) F g
-  refine ⟨j, fun x => ?_⟩
-  have h2 : Nat.card (ZMod 2) = 2 := by
-    rw [Nat.card_eq_fintype_card]
-    decide
-  simpa [g, h2] using hj x
-
-theorem frobPow_eq_iterate {F : Type} [Field F] [CharP F 2] (j : ℕ) (x : SL(3, F)) :
-    CFSG.QuasithinUnique.Setup.X7a.frobPow F j x =
-      (CFSG.QuasithinUnique.Setup.X7a.frobSL F)^[j] x := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    show CFSG.QuasithinUnique.Setup.X7a.frobSL F
-        (CFSG.QuasithinUnique.Setup.X7a.frobPow F j x) = _
-    rw [ih, Function.iterate_succ_apply']
-
 theorem stdAut_one_apply_eq {F : Type} [Field F] [CharP F 2]
     (A : GL (Fin 3) F) (σ : F ≃+* F) {j : ℕ} (hσ : ∀ x, σ x = x ^ 2 ^ j)
     (x : SL(3, F)) :

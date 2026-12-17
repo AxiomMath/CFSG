@@ -16,12 +16,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 open Module QuadraticMap CFSG.RankThree.PartOne.KCOrthogonal CFSG.LieType.Universal.Spin
   CFSG.HardMathSupport.Curtis.Coordinator CFSG.LocalAnalysis.GLTheoremA.D4T CFSG.Open
 
-theorem pow_apply_of_fixed {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    {g : V ≃ₗ[ZMod 2] V} {v : V} (h : g v = v) (n : ℕ) : (g ^ n) v = v := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, h]
-
 theorem gauss_fixed {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
     {Q : QuadraticForm (ZMod 2) V} {p : ℕ} {g : V ≃ₗ[ZMod 2] V} (hg : OddOrderIsometry Q p g) :
     ∃ m : ℕ, finrank (ZMod 2) (fixedSpace g) = 2 * m ∧

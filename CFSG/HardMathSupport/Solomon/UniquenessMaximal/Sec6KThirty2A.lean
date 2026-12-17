@@ -4,20 +4,13 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6EInputs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KThirty2ACore
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCentralizer
 public import CFSG.Open.StatedAPI
+import CFSG.Shared.Open.GLADefs
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
 
 open CFSG.Open
-
-theorem det_eq_one_of_mem_statedSL {F : Type} [Field F] {g : GL (Fin 3) F}
-    (hg : g ∈ StatedSL 3 F) : (g : Matrix (Fin 3) (Fin 3) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
-
-theorem det_eq_one_of_mem_statedSU {F : Type} [Field F] {q : ℕ} {g : GL (Fin 3) F}
-    (hg : g ∈ StatedSU 3 q F) : (g : Matrix (Fin 3) (Fin 3) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSU hg
 
 @[expose] noncomputable def projHom {F : Type} [Field F] (H : Subgroup (GL (Fin 3) F)) :
     StatedProj H →* Matrix.ProjGenLinGroup (Fin 3) F :=
@@ -61,11 +54,11 @@ theorem isLThreeEps_data {Y : Type} [Group Y] (h : IsLThreeEps Y) :
       (∀ g ∈ H, (g : Matrix (Fin 3) (Fin 3) F).det = 1) ∧ Nonempty (Y ≃* StatedProj H) := by
   rcases h with ⟨F, _, _, hF, θ⟩ | ⟨F, _, _, q, hF, hq, θ⟩
   · obtain ⟨τ, hτ, hτ1⟩ := exists_cube_root_of_card_mod_three hF
-    exact ⟨F, inferInstance, StatedSL 3 F, τ, hτ, hτ1, fun g hg => det_eq_one_of_mem_statedSL hg, θ⟩
+    exact ⟨F, inferInstance, StatedSL 3 F, τ, hτ, hτ1, fun g hg => QuasithinUnique.Lin2.OddRank.det_eq_one_of_mem_sl hg, θ⟩
   · have hF' : Nat.card F % 3 = 1 := by
       rw [hF, Nat.pow_mod, hq]
     obtain ⟨τ, hτ, hτ1⟩ := exists_cube_root_of_card_mod_three hF'
-    exact ⟨F, inferInstance, StatedSU 3 q F, τ, hτ, hτ1, fun g hg => det_eq_one_of_mem_statedSU hg,
+    exact ⟨F, inferInstance, StatedSU 3 q F, τ, hτ, hτ1, fun g hg => Quasithin.H.SU3.det_of_mem_statedSU hg,
       θ⟩
 
 theorem rank_le_nine_of_isLThreeEps (K : Type) [Group K] [Finite K]

@@ -11,14 +11,10 @@ public import CFSG.Certificates.CentralKernel
 public import CFSG.Certificates.CosetTableWalkC
 public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.D4Dichotomy
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Isotropic
@@ -77,22 +73,17 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
@@ -148,11 +139,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.J4.QT2LocProof
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
@@ -160,13 +147,6 @@ public import Certificates.Certificate16005
 public import Certificates.Certificate16041
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
@@ -181,6 +161,21 @@ public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -432,7 +427,7 @@ private theorem ltrb1g2_compRank_rep
     rw [Submodule.span_le]
     rintro x ⟨α, hα, rfl⟩
     have hαroot : IsRoot Tag.E6 α := (mem_kernelRoots_triChar.1 hα).1
-    obtain ⟨k, hk, hkv⟩ := RootCertificate.exists_root_eq e6Certificate_check hαroot
+    obtain ⟨k, hk, hkv⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check hαroot
     have hP : triPairing b α = 0 → α = ∑ i, comb α i • B i := by
       have h := hcomb ⟨k, hk⟩
       rw [hkv] at h
@@ -812,7 +807,7 @@ private lemma ltrb1g2_rootCharHom_eq_one_of_nodes
       simp [Finset.sum_apply, Pi.single_apply]
     rw [hw, map_sum, rootChar_sum]
     refine Finset.prod_eq_one fun i _ => ?_
-    rw [map_smul, rootChar_zsmul, hnodes i, one_zpow]
+    rw [map_smul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hnodes i, one_zpow]
   refine MonoidHom.ext fun x => ?_
   change rootChar ρ.a (Multiplicative.toAdd x) = 1
   exact hroot _
@@ -927,46 +922,6 @@ open CFSG.LieType.SeitzGeneration.ExcWideThree.HeisD4
 open CFSG.RankThree.Chevalley
 open CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Heis
 
-private lemma ltrb1c4_rootChar_e6Shift_of_mem_kernelReflectionGroup
-    {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ} {u : WeylGroup Tag.E6}
-    (hu : u ∈ kernelReflectionGroup a) : rootChar a (e6Shift u) = 1 := by
-  induction hu using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨w, i, hα, rfl⟩ := hx
-    have hxW : (w * simple Tag.E6 i * w⁻¹) ∈ rootCharStabilizerSubgroup a :=
-      kernelReflectionGroup_le a (Subgroup.subset_closure ⟨w, i, hα, rfl⟩)
-    have hx2 : (w * simple Tag.E6 i * w⁻¹) * (w * simple Tag.E6 i * w⁻¹) = 1 := by
-      have hs : simple Tag.E6 i * simple Tag.E6 i = 1 :=
-        (coxeterSystem Tag.E6).simple_mul_simple_self i
-      calc (w * simple Tag.E6 i * w⁻¹) * (w * simple Tag.E6 i * w⁻¹)
-          = w * (simple Tag.E6 i * simple Tag.E6 i) * w⁻¹ := by group
-        _ = 1 := by rw [hs, mul_one, mul_inv_cancel]
-    have h := e6Shift_mul (w * simple Tag.E6 i * w⁻¹) (w * simple Tag.E6 i * w⁻¹)
-    rw [hx2, e6Shift_one] at h
-    have hsq : rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 2 = 1 := by
-      have hc := congrArg (rootChar a) h
-      rw [rootChar_zero, rootChar_add, hxW] at hc
-      rw [pow_two]
-      exact hc.symm
-    have h3 : rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 3 = 1 :=
-      e6ShiftChar_pow_three a ⟨w * simple Tag.E6 i * w⁻¹, hxW⟩
-    calc rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹))
-        = rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) *
-            rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 2 := by rw [hsq, mul_one]
-      _ = rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 3 := by rw [← pow_succ']
-      _ = 1 := h3
-  | one => rw [e6Shift_one, rootChar_zero]
-  | mul x y hx hy ihx ihy =>
-    have hxW : x ∈ rootCharStabilizerSubgroup a := kernelReflectionGroup_le a hx
-    rw [e6Shift_mul, rootChar_add, hxW, ihx, ihy, one_mul]
-  | inv x hx ihx =>
-    have hxW : x ∈ rootCharStabilizerSubgroup a := kernelReflectionGroup_le a hx
-    have h := e6Shift_mul x x⁻¹
-    rw [mul_inv_cancel, e6Shift_one] at h
-    have hc := congrArg (rootChar a) h
-    rw [rootChar_zero, rootChar_add, hxW, ihx, mul_one] at hc
-    exact hc.symm
-
 private lemma ltrb1c4_shiftChar_ker
     {K : Type} [Field K] (a : Fin Tag.E6.rank → Kˣ) (h3 : ∀ i, a i ^ 3 = 1) :
     (e6ShiftChar a).ker = (kernelReflectionGroup a).subgroupOf (rootCharStabilizerSubgroup a) := by
@@ -1024,28 +979,6 @@ private lemma ltrb1c4_three_le_card_range
   exact Nat.le_of_dvd
     (Nat.pos_of_ne_zero (Nat.card_ne_zero.mpr ⟨⟨1, Subgroup.one_mem _⟩, inferInstance⟩)) hdvd
 
-private lemma ltrb1c4_ncard_kernelRoots_eq_filter_card
-    (b : Fin Tag.E6.rank → ZMod 3) :
-    (kernelRoots (triChar b)).ncard =
-      ((rootFinset Tag.E6).filter (fun α => triPairing b α = 0)).card := by
-  rw [← Set.ncard_coe_finset]
-  congr 1
-  ext α
-  simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_rootFinset]
-  exact mem_kernelRoots_triChar.symm
-
-private lemma ltrb1c4_filter_card_reps (ρ : ℕ) (hρ : ρ < 8) :
-    ((rootFinset Tag.E6).filter
-        (fun α => triPairing (vec3 (e6ThreeReps.getD ρ [])) α = 0)).card =
-      [72, 40, 40, 30, 22, 22, 24, 18].getD ρ 0 := by
-  have hmem : ρ ∈ Finset.range 8 := Finset.mem_range.mpr hρ
-  fin_cases hmem <;> decide +kernel
-
-private theorem ltrb1c4_pi_eq_sum_single (v : Fin Tag.E6.rank → ℤ) :
-    v = ∑ i, v i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) := by
-  ext j
-  simp [Finset.sum_apply, Pi.single_apply]
-
 private def ltrb1c4_triPairingHom (b : Fin Tag.E6.rank → ZMod 3) :
     (Fin Tag.E6.rank → ℤ) →+ ZMod 3 where
   toFun := triPairing b
@@ -1054,37 +987,6 @@ private def ltrb1c4_triPairingHom (b : Fin Tag.E6.rank → ZMod 3) :
 
 private theorem ltrb1c4_triPairingHom_apply (b : Fin Tag.E6.rank → ZMod 3)
     (v : Fin Tag.E6.rank → ℤ) : ltrb1c4_triPairingHom b v = triPairing b v := rfl
-
-private theorem ltrb1c4_triPairing_smul_eq_of_basis
-    {b b' : Fin Tag.E6.rank → ZMod 3} {w : WeylGroup Tag.E6}
-    (h : ∀ i, triPairing b (w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)) =
-      triPairing b' (Pi.single i 1)) (v : Fin Tag.E6.rank → ℤ) :
-    triPairing b (w • v) = triPairing b' v := by
-  conv_lhs => rw [ltrb1c4_pi_eq_sum_single v, Finset.smul_sum]
-  conv_rhs => rw [ltrb1c4_pi_eq_sum_single v]
-  rw [← ltrb1c4_triPairingHom_apply, ← ltrb1c4_triPairingHom_apply, map_sum, map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [smul_comm, map_zsmul, map_zsmul, ltrb1c4_triPairingHom_apply, ltrb1c4_triPairingHom_apply,
-    h i]
-
-private theorem ltrb1c4_stdChar_check : ∀ i : Fin Tag.E6.rank,
-    triPairing stdChar (wordAct Tag.E6 stdWord (Pi.single i 1)) =
-      triPairing repD (Pi.single i 1) := by
-  decide +kernel
-
-private theorem ltrb1c4_wBeta_stab_check : ∀ i : Fin Tag.E6.rank,
-    triPairing stdChar (wordAct Tag.E6 d4TrialityWord (Pi.single i 1)) =
-      triPairing stdChar (Pi.single i 1) := by
-  decide +kernel
-
-private theorem ltrb1c4_wBeta_shift_check : ∀ i : Fin Tag.E6.rank,
-    (3 : ℤ) * (![-2, -1, -2, -2, -1, 0] : Fin Tag.E6.rank → ℤ) i =
-      wordAct Tag.E6 d4TrialityWord e6Omega3 i - e6Omega3 i := by
-  decide +kernel
-
-private theorem ltrb1c4_stdChar_shift_wBeta_check :
-    triPairing stdChar (![-2, -1, -2, -2, -1, 0] : Fin Tag.E6.rank → ℤ) ≠ 0 := by
-  decide +kernel
 
 private theorem ltrb1c4_list_prod_simple_smul (l : List (Fin Tag.E6.rank))
     (v : Fin Tag.E6.rank → ℤ) :
@@ -1099,58 +1001,6 @@ private theorem ltrb1c4_wordAct_eq_smul (ω : List (Fin Tag.E6.rank))
   change ω.foldr (reflect Tag.E6) α = (ω.map (simple Tag.E6)).prod • α
   rw [ltrb1c4_list_prod_simple_smul]
 
-private theorem ltrb1c4_stdChar_smul (x : Fin Tag.E6.rank → ℤ) :
-    triPairing stdChar (stdV • x) = triPairing repD x := by
-  refine ltrb1c4_triPairing_smul_eq_of_basis (fun i => ?_) x
-  rw [stdV, ← ltrb1c4_wordAct_eq_smul]
-  exact ltrb1c4_stdChar_check i
-
-private theorem ltrb1c4_mem_charStabilizer_wBeta :
-    wBeta ∈ charStabilizer (triChar stdChar) := by
-  intro v
-  rw [triChar_apply, triChar_apply]
-  congr 1
-  refine ltrb1c4_triPairing_smul_eq_of_basis (b' := stdChar) (fun i => ?_) v
-  rw [wBeta, ← ltrb1c4_wordAct_eq_smul]
-  exact ltrb1c4_wBeta_stab_check i
-
-private theorem ltrb1c4_triPairing_e6Shift_wBeta : triPairing stdChar (e6Shift wBeta) ≠ 0 := by
-  have h : e6Shift wBeta = ![-2, -1, -2, -2, -1, 0] := by
-    refine e6Shift_eq_of_three_smul ?_
-    rw [wBeta, ← ltrb1c4_wordAct_eq_smul]
-    funext i
-    simp only [Pi.sub_apply]
-    exact ltrb1c4_wBeta_shift_check i
-  rw [h]
-  exact ltrb1c4_stdChar_shift_wBeta_check
-
-private theorem ltrb1c4_charStab_conj_of_pair {b b' : Fin Tag.E6.rank → ZMod 3}
-    {t : WeylGroup Tag.E6} (hpair : ∀ v, triPairing b (t • v) = triPairing b' v)
-    {w : WeylGroup Tag.E6} (hw : w ∈ charStabilizer (triChar b')) :
-    t * w * t⁻¹ ∈ charStabilizer (triChar b) := by
-  intro v
-  rw [triChar_apply, triChar_apply]
-  congr 1
-  have h1 : triPairing b ((t * w * t⁻¹) • v) = triPairing b' (w • (t⁻¹ • v)) := by
-    rw [mul_smul, mul_smul]
-    exact hpair _
-  rw [h1, triPairing_smul_of_mem hw, ← hpair, smul_inv_smul]
-
-private theorem ltrb1c4_shift_conj_of_pair {b b' : Fin Tag.E6.rank → ZMod 3}
-    {t : WeylGroup Tag.E6} (hpair : ∀ v, triPairing b (t • v) = triPairing b' v)
-    {w : WeylGroup Tag.E6} (hw : w ∈ charStabilizer (triChar b')) :
-    triPairing b (e6Shift (t * w * t⁻¹)) = triPairing b' (e6Shift w) := by
-  have hinv : t • e6Shift t⁻¹ + e6Shift t = 0 := by
-    rw [← e6Shift_mul, mul_inv_cancel, e6Shift_one]
-  have e1 : e6Shift (t * w * t⁻¹) = t • (w • e6Shift t⁻¹) + t • e6Shift w + e6Shift t := by
-    rw [mul_assoc, e6Shift_mul, e6Shift_mul, smul_add]
-  have e2 : triPairing b (e6Shift t) + triPairing b' (e6Shift t⁻¹) = 0 := by
-    have := congrArg (triPairing b) hinv
-    rw [triPairing_add, hpair, triPairing_zero] at this
-    linear_combination this
-  rw [e1, triPairing_add, triPairing_add, hpair, hpair, triPairing_smul_of_mem hw]
-  linear_combination e2
-
 private lemma ltrb1c4_d4_witness :
     ∃ w : WeylGroup Tag.E6,
       w ∈ charStabilizer (triChar (vec3 (e6ThreeReps.getD 6 []))) ∧
@@ -1158,12 +1008,12 @@ private lemma ltrb1c4_d4_witness :
   have hrep6 : vec3 (e6ThreeReps.getD 6 []) = repD := by decide
   have hpair : ∀ v, triPairing repD (stdV⁻¹ • v) = triPairing stdChar v := by
     intro v
-    rw [← ltrb1c4_stdChar_smul (stdV⁻¹ • v), smul_inv_smul]
+    rw [← LieType.SeitzGeneration.ExcWideThree.HeisD4.stdChar_smul (stdV⁻¹ • v), smul_inv_smul]
   refine ⟨stdV⁻¹ * wBeta * (stdV⁻¹)⁻¹, ?_, ?_⟩
   · rw [hrep6]
-    exact ltrb1c4_charStab_conj_of_pair hpair ltrb1c4_mem_charStabilizer_wBeta
-  · rw [hrep6, ltrb1c4_shift_conj_of_pair hpair ltrb1c4_mem_charStabilizer_wBeta]
-    exact ltrb1c4_triPairing_e6Shift_wBeta
+    exact LieType.SeitzGeneration.ExcWideThree.HeisD4.charStab_conj_of_pair hpair LieType.SeitzGeneration.ExcWideThree.HeisD4.mem_charStabilizer_wBeta
+  · rw [hrep6, LieType.SeitzGeneration.ExcWideThree.HeisD4.shift_conj_of_pair hpair LieType.SeitzGeneration.ExcWideThree.HeisD4.mem_charStabilizer_wBeta]
+    exact LieType.SeitzGeneration.ExcWideThree.HeisD4.triPairing_e6Shift_wBeta
 
 private lemma ltrb1c4_line_witness :
     ∃ w : WeylGroup Tag.E6,
@@ -1173,7 +1023,7 @@ private lemma ltrb1c4_line_witness :
   · intro v
     rw [triChar_apply, triChar_apply]
     congr 1
-    refine ltrb1c4_triPairing_smul_eq_of_basis
+    refine LieType.SeitzGeneration.ExcWideThree.HeisD4.triPairing_smul_eq_of_basis
       (b' := vec3 (e6ThreeReps.getD 7 [])) (fun i => ?_) v
     rw [e6LineWeyl_smul]
     fin_cases i <;> decide +kernel
@@ -1207,8 +1057,8 @@ private lemma ltrb1c4_exists_shift_ne_one
       simpa using hβ
   have hrep_val : ([72, 40, 40, 30, 22, 22, 24, 18].getD ρ_rep 0 = 18 ∨
       [72, 40, 40, 30, 22, 22, 24, 18].getD ρ_rep 0 = 24) := by
-    rw [← ltrb1c4_filter_card_reps ρ_rep hρ8',
-      ← ltrb1c4_ncard_kernelRoots_eq_filter_card
+    rw [← KG87B.kerCount_reps ρ_rep hρ8',
+      ← KG87B.ncard_kernelRoots_triChar
         (vec3 (τ := Tag.E6) (e6ThreeReps.getD ρ_rep [])), ← hconj]
     exact hk
   have hρ67 : ρ_rep = 6 ∨ ρ_rep = 7 := by
@@ -1227,9 +1077,9 @@ private lemma ltrb1c4_exists_shift_ne_one
     rw [triChar_apply, triChar_apply, Z3.ofAdd_eq_ofAdd_iff] at h
     simpa using h
   have hw'_stab : t * w * t⁻¹ ∈ charStabilizer (triChar b) :=
-    ltrb1c4_charStab_conj_of_pair hpair hw_stab
+    LieType.SeitzGeneration.ExcWideThree.HeisD4.charStab_conj_of_pair hpair hw_stab
   have hw'_shift : triPairing b (e6Shift (t * w * t⁻¹)) ≠ 0 := by
-    rw [ltrb1c4_shift_conj_of_pair hpair hw_stab]
+    rw [LieType.SeitzGeneration.ExcWideThree.HeisD4.shift_conj_of_pair hpair hw_stab]
     exact hw_shift
   have hstab_a : t * w * t⁻¹ ∈ rootCharStabilizerSubgroup a := by
     rw [show rootCharStabilizerSubgroup a = charStabilizer (triChar b) from

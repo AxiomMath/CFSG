@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.TopPacket
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.Reduced
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -25,11 +26,11 @@ theorem ffHyp_of_offender [Finite G] {S P V : Subgroup G} (hR : ReducedAction G 
   have hAe := isElemAbelian2_autOn hV hA.1.2.1 hAn
   let _ : CommGroup V := commGroupOfElemAbelian hV
   refine ⟨fun v => ?_, fun N hNH hNn hN2 => ?_, hR.image_sylow, hR.image_not_normal, hR.image_max,
-    autOn_le_autOn V hAP, autOn_ne_bot_of_not_le_centralizer hAn hA.2.1, hAe.1, hAe.2, ?_⟩
+    autOn_le_autOn V hAP, AutOn.autOn_ne_bot_of_not_le_centralizer hAn hA.2.1, hAe.1, hAe.2, ?_⟩
   · exact Subtype.ext (by simpa [sq] using hV.2 v v.2)
   · exact le_bot_iff.mp (hR.image_pCore ▸
       CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 N _ hNH hNn hN2)
-  · rw [card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hV hAn]
+  · rw [AutOn.card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hV hAn]
     exact hA.2.2.2
 
 theorem exists_compList {A : Type} [Group A] [Finite A] (H : Subgroup A) :
@@ -90,7 +91,7 @@ theorem solvable_packet [Finite G] (hSolv : SolvableA3Family) {S P : Subgroup G}
   have hrank : r ≤ CFSG.Open.pRank 3 P :=
     le_pRank_of_independent Nat.prime_three K hKP hpre.commute hdirect hord
   have hsqt : CFSG.pRank 3 ↥P ≤ 2 := h.sqtk.1 3 Nat.prime_three (by norm_num)
-  rw [CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank] at hsqt
+  rw [SectionRank.pRank_coe_eq_openPRank] at hsqt
   exact ⟨r, K, blockPacket_of_prePacket h hpre (hrank.trans hsqt),
     ⟨halt, fun i => isAltType_three_of_alt4 (hpre.chi0 i) (halt i), hdirect⟩⟩
 

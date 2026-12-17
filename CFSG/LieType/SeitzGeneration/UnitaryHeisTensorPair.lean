@@ -71,7 +71,7 @@ theorem herm_mulVec_of_mem [Finite K] [Fact ℓ.Prime] [CharP K ℓ] (h : Unitar
         herm (unitaryInvolution K ℓ f) u v := by
   have := mem_sesqUnitaryGroup.mp ((toLin_mem_sesqUnitaryGroup_iff g).mpr hg) u v
   rw [Nonsplit.idForm_eq_herm h, Nonsplit.idForm_eq_herm h] at this
-  simpa [Matrix.toLin'_apply] using this
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
 
 theorem eq_top_of_heis_pair [Finite K] [Fact ℓ.Prime] [CharP K ℓ] (h : UnitaryFieldData ℓ f K)
     (hn : 4 ≤ n) {g₀ g₁ : GL (Fin n) K} (hg₀ : g₀ ∈ primeFormUnitary h (idGram K n))

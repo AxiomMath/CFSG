@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1515d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1516
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1516c
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -47,7 +48,7 @@ theorem sign_ne_of_Z1_F4 {j : G} (hjZ : j ∈ P.Z1) (hjV : j ∉ fsuV1 T V)
       rw [map_mul, map_inv, hρu, inv_mul_cancel]
     have hcC := (S.rho_eq_one_iff _).1 hc
     have hF := S.hypF91_F4 hNS h13315 h1356two hH
-    have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hF.sylow_H
+    have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hF.sylow_H
     have huT : u ∈ T := S.UH_le_T_F4 hNS h1356two h13315 hH hu
     have hTV : T ⊓ Subgroup.centralizer (V : Set G) = V :=
       S.cT_eq_V_F4 hNS h13315 h1356two hH hhat hn hna hlL hl hobl hctk
@@ -145,7 +146,7 @@ theorem not_conj_of_Z1_F4
     Subgroup.mem_centralizer_singleton_iff.2 (P.Z1_comm_Q hQ hjZ hq).symm⟩
   have hKH : K ≤ H := inf_le_left
   have hHNK : H ≤ Subgroup.normalizer (K : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun h hh k hk => ?_
+    refine CFSG.le_normalizer_of_conj fun h hh k hk => ?_
     have hk' : (⟨k, hKH hk⟩ : ↥H) ∈ ψ.ker := by rw [hkerK]; exact hk
     have := (MonoidHom.normal_ker ψ).conj_mem _ hk' ⟨h, hh⟩
     rw [hkerK, Subgroup.mem_subgroupOf] at this
@@ -206,7 +207,7 @@ theorem not_conj_of_Z1_F4
         rw [Subgroup.index_eq_one.1 h1]
         infer_instance
       · exact Subgroup.normal_of_index_eq_two (by omega)
-    refine A5.le_normalizer_of_forall_conj_mem fun c hc k hk => ?_
+    refine CFSG.le_normalizer_of_conj fun c hc k hk => ?_
     have := hnorm.conj_mem ⟨k, hKC hk⟩ (Subgroup.mem_subgroupOf.2 hk) ⟨c, hc⟩
     rw [Subgroup.mem_subgroupOf] at this
     exact this
@@ -353,7 +354,7 @@ theorem exists_inv_not_conj_of_sq_z_F4
   have hz := S.C_z_eq_F4 hNS h13315 h1356two hH hna P
   have hF := S.hypF91_F4 hNS h13315 h1356two hH
   set A := S.toA5Sit_F4 hNS h13315 h1356two hH hna
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hF.sylow_H
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hF.sylow_H
   have hjN : j ∈ Subgroup.normalizer (V : Set G) := S.frame.T_le (hQT hjZ.1)
   have hzz : S.z * S.z = 1 := by rw [← pow_two]; exact S.z_sq
 

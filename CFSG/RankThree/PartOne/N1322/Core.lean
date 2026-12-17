@@ -2,19 +2,13 @@ module
 
 public import CFSG.RankThree.PartOne.N1322.MonoExtract
 public import CFSG.RankThree.PartOne.N1322.CoreHyp
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.RankThree.PartOne.N1322
 
 open Equiv CFSG.RankThree.SubgroupLists
-
-theorem two_ne_zero_of_five_le {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  have := Nat.le_of_dvd (by norm_num) h'
-  omega
 
 @[expose] def PrimitiveResidual : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (d : CoreData (ZMod p)), CoreHyp d → IsTransitiveMonomial d.X

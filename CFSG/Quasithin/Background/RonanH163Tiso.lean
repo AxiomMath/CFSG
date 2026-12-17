@@ -56,12 +56,6 @@ theorem fixV_map (e : V ≃* V') (G : Subgroup (MulAut V)) :
     obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hy
     rw [cH_apply_symm, h g hg, e.apply_symm_apply]
 
-theorem rk_map (e : V ≃* V') (U : Subgroup V) : rk ↥(U.map e.toMonoidHom) = rk ↥U := by
-  have h : Nat.card ↥(U.map e.toMonoidHom) = Nat.card ↥U :=
-    (Nat.card_congr (U.equivMapOfInjective e.toMonoidHom (e_toMonoidHom_injective e)).toEquiv).symm
-  unfold CFSG.Quasithin.rk
-  rw [h]
-
 theorem isActsInv_map (e : V ≃* V') (G : Subgroup (MulAut V)) (U : Subgroup V) :
     IsActsInv (actsOnModule (G.map (cH e))) (U.map e.toMonoidHom) ↔
       IsActsInv (actsOnModule G) U := by
@@ -327,17 +321,17 @@ theorem Concl163_map (Q : Finset (Finset (Fin 24))) : Concl163 ρ Q → Concl163
     · have h := (chief_map e (rImg ρ (MY Γ Q)) (⊥ : Subgroup V) (fixV (rImg ρ (KY Γ Q)))).mpr c1
       rw [Subgroup.map_bot, ← hF, hM] at h
       exact h
-    · rw [hF, rk_map]
+    · rw [hF, ASVolI.H16.rk_map_mulEquiv]
       exact c2
     · have h := (chief_map e (rImg ρ (MY Γ Q)) (fixV (rImg ρ (KY Γ Q))) V₈).mpr c3
       rw [← hF, hM] at h
       exact h
-    · rw [rk_map]
+    · rw [ASVolI.H16.rk_map_mulEquiv]
       exact c4
     · have h := (chief_map e (rImg ρ (MY Γ Q)) V₈ V₉).mpr c5
       rw [hM] at h
       exact h
-    · rw [rk_map]
+    · rw [ASVolI.H16.rk_map_mulEquiv]
       exact c6
     · have h := (chief_map e (rImg ρ (MY Γ Q)) V₉ ⊤).mpr c7
       rw [hM, hT] at h

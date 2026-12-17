@@ -99,9 +99,9 @@ theorem conj_mem_T₁_of_c_eq_one (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁
     exact pow_eq_zero_iff (Nat.succ_ne_zero _) |>.mp h2
   have h1 := h.snd_conj_T₁ hS ha hK hγ hn hy
   rw [hs₀] at h1
-  simp only [zero_pow (SzRadical.two_pow_ne_zero _), mul_zero, add_zero] at h1
+  simp only [zero_pow (two_pow_ne_zero _), mul_zero, add_zero] at h1
   have hny : n * y * n⁻¹ ∈ T₁ ⊔ R₂ :=
-    (mem_normalizer_iff.mp (h.normalizer_le_normalizer_sup ha hK hγ hn) y).mp (mem_sup_left hy)
+    (mem_normalizer_iff.mp (h.normalizer_le_normalizer_sup ha hK hγ hn) y).mp (Subgroup.mem_sup_left hy)
   obtain ⟨y', hy', r', hr', hyr⟩ := exists_mul_of_mem_sup hS hny
   rw [← hyr, h.map_mul_T₁_R₂ hy' hr'] at h1
   have hrA : r' ∈ szA₁ T₁ := (h.snd_eq_zero_iff hr').mp h1
@@ -248,7 +248,7 @@ theorem false_of_card_range_eq_168 (hG : ¬ ∃ N : Subgroup G, N.Normal ∧ N.i
       · refine ⟨β n, fun w => ?_⟩
         obtain ⟨y, hy, hyu, -⟩ := hc.surj w 0
         have h1 := h.v_conj_sq_T₁ ha hK hγ n.2 hy
-        rw [hc0, zero_mul, add_zero, ← hh₁a n (mem_sup_left hy), h.of_T₁ y hy, hyu, hθ] at h1
+        rw [hc0, zero_mul, add_zero, ← hh₁a n (Subgroup.mem_sup_left hy), h.of_T₁ y hy, hyu, hθ] at h1
         rw [← h1, ← hβa n (hc.sq_mem_szA₁ ha hK hy), (hc.sq hy).2, hyu, hθ]
     ·
       have hc1' : c ≠ 1 := fun h1 => hc1 (by rw [h1, CharTwo.add_self_eq_zero])

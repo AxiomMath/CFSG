@@ -82,9 +82,9 @@ theorem conj_tgt {k : Nat} (hk : k < 3840) (h0 : R k ≠ 0) :
 theorem in2A_of_row (hnc : ∀ i j : Fin 5, i ≠ j → ¬ IsConj (vH i) (vH j)) {y : Nat}
     (hy : y < 3840) (h : rowIn2A R RT y = true) : In2A (elH hy) := by
   unfold rowIn2A at h
-  simp only [strictB_app] at h
-  obtain ⟨h0, h1⟩ := mkA h
-  obtain ⟨-, ht, hconj, -⟩ := conj_tgt hK hy (bIf_ne_zero h0)
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨h0, h1⟩ := SporSch.Pf.band_t h
+  obtain ⟨-, ht, hconj, -⟩ := conj_tgt hK hy (Cent3.bIf_ne_zero h0)
   exact (in2A_of_conj hnc hconj).2 h1
 
 theorem cover (hnc : ∀ i j : Fin 5, i ≠ j → ¬ IsConj (vH i) (vH j)) {a : ↥P1408} (ha : In2A a)
@@ -171,8 +171,8 @@ theorem row_spec (hnc : ∀ i j : Fin 5, i ≠ j → ¬ IsConj (vH i) (vH j)) {c
   unfold rowYK at h
   rw [h2A] at h
   have h' := bIf_tt (e := true) h
-  simp only [strictB_app] at h'
-  obtain ⟨hv, hg⟩ := mkA h'
+  simp only [CFSG.KS.Raw.strictB_eq] at h'
+  obtain ⟨hv, hg⟩ := SporSch.Pf.band_t h'
   have hr : RK c < 3840 := (repK_parts (allN_spec ch441875_rep c hc)).1
   have hvert : ∀ i < 4, Tr2.fd (Y c) i < 3840 ∧ rowIn2A R RT (Tr2.fd (Y c) i) = true ∧
       Tr2.fd (YP c) i < 1408 ∧
@@ -180,10 +180,10 @@ theorem row_spec (hnc : ∀ i j : Fin 5, i ≠ j → ¬ IsConj (vH i) (vH j)) {c
     intro i hi
     have h1 := allN_spec hv i hi
     unfold vertK at h1
-    simp only [strictB_app] at h1
-    obtain ⟨a, h1⟩ := mkA h1
-    obtain ⟨b, h1⟩ := mkA h1
-    obtain ⟨d, f⟩ := mkA h1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨a, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨b, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨d, f⟩ := SporSch.Pf.band_t h1
     refine ⟨Nat.blt_eq.mp a, b, Nat.blt_eq.mp d, fun e => ?_⟩
     rw [e, Nat.beq_refl] at f
     exact absurd f (by decide)
@@ -207,7 +207,7 @@ theorem row_spec (hnc : ∀ i j : Fin 5, i ≠ j → ¬ IsConj (vH i) (vH j)) {c
       have hl2 : l < 2 := hl
       have hgw := allN_spec hg l hl2
       unfold genWK at hgw
-      obtain ⟨hlet, hb⟩ := mkA hgw
+      obtain ⟨hlet, hb⟩ := SporSch.Pf.band_t hgw
       obtain ⟨b0, b1⟩ := base2_parts hb
       have hlet' : ∀ i ∈ CW.getD (2 * c + l) [], i < 4 := fun i hi =>
         Nat.blt_eq.mp (List.all_eq_true.1 hlet i hi)

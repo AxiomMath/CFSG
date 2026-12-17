@@ -316,7 +316,7 @@ theorem card_fix4 {a b c d : MulAction.stabilizer OV N0} (h : Indep4 a b c d) :
   obtain ⟨pc, ec⟩ := posL_spec mc
   obtain ⟨pd, ed⟩ := posL_spec md
   have hf := f3_check
-  rw [f3OK, allBelow_eq_true] at hf
+  rw [f3OK, KS.BfsReplay.allBelow_iff] at hf
   have h1 := hf _ pa
   simp only [Array.all_eq_true', Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at h1
   have h2 := h1 _ (Array.mem_toList_iff.mp ((mem_centIdx pa).mpr ⟨pb, cm_posL ma mb hab⟩))
@@ -351,7 +351,7 @@ theorem card_comm_le {a b c d : MulAction.stabilizer OV N0} (h : Indep4 a b c d)
   obtain ⟨pc, ec⟩ := posL_spec mc
   obtain ⟨pd, ed⟩ := posL_spec md
   have hf := f2_check
-  rw [f2OK, allBelow_eq_true] at hf
+  rw [f2OK, KS.BfsReplay.allBelow_iff] at hf
   have h1 := hf _ pa
   simp only [Array.all_eq_true', Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at h1
   have h2 := h1 _ (Array.mem_toList_iff.mp ((mem_centIdx pa).mpr ⟨pb, cm_posL ma mb hab⟩))

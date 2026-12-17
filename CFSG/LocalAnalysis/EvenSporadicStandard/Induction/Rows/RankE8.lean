@@ -2,22 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RankFacts
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction
 
 open Subgroup CFSG.EvenSporadicStandard
-
-theorem zpow_involution {X : Type*} [Group X] {a : X} (ha : a * a = 1) (k : ℤ) :
-    a ^ k = 1 ∨ a ^ k = a := by
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [hk, h, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem three_le_pRank_of_three_involutions {X : Type} [Group X] [Finite X] {a b c : X}
     (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1) (hab : a * b = b * a)
@@ -26,7 +18,7 @@ theorem three_le_pRank_of_three_involutions {X : Type} [Group X] [Finite X] {a b
   have hzx : b ∉ Subgroup.zpowers a := by
     rintro hmem
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
-    rcases zpow_involution ha k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ha k with h | h
     · exact h2 (hk.symm.trans h)
     · exact h3 (hk.symm.trans h)
   have hcxz : c ∉ Subgroup.zpowers a ⊔ Subgroup.zpowers b := by
@@ -39,7 +31,7 @@ theorem three_le_pRank_of_three_involutions {X : Type} [Group X] [Finite X] {a b
     obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_of_mem_sup_of_le_centralizer hle hmem
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-    rcases zpow_involution ha k with h | h <;> rcases zpow_involution hb l with h' | h' <;>
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ha k with h | h <;> rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hb l with h' | h' <;>
       rw [h, h'] at hyz
     · exact h4 (by simpa using hyz)
     · exact h6 (by simpa using hyz)

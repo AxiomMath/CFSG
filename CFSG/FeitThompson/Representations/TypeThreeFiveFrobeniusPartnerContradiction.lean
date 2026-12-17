@@ -16,6 +16,10 @@ import CFSG.FeitThompson.Representations.CoprimeValueBoundInverseDadeNorm
 import all CFSG.FeitThompson.Representations.UniformLocalBridgePuncturedSupportNorm
 import all CFSG.FeitThompson.Definitions.NormalInducedCharacterFamily
 public import Mathlib.GroupTheory.FixedPointFree
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -94,7 +98,7 @@ theorem isFrobeniusPartnerConfig_of_typeII
     (hfree : ∀ e ∈ E, e ≠ 1 →
       (hallCore ↥N).map N.subtype ⊓ centralizer ({e} : Set G) = ⊥) :
     IsFrobeniusPartnerConfig N ((hallCore ↥N).map N.subtype) E (⁅N, N⁆ : Subgroup G) W₁ W₂ := by
-  have hKnormal := normal_subgroupOf_commutator_self N
+  have hKnormal := normal_commutator_subgroupOf N
   have hJN : ((hallCore ↥N).map N.subtype) ≤ N := Subgroup.map_subtype_le _
   have hEN : E ≤ N := hcN.le_M_E
   have hnormJ : N ≤ normalizer (((hallCore ↥N).map N.subtype : Subgroup G) : Set G) :=
@@ -207,7 +211,7 @@ theorem natCard_W₂_mul_le_natCard_commutator [Finite G] {M U W₁ W₂ : Subgr
   set K2 : Subgroup G := ⁅(⁅M, M⁆ : Subgroup G), (⁅M, M⁆ : Subgroup G)⁆
   have hle : K2 ≤ (⁅M, M⁆ : Subgroup G) := Subgroup.commutator_le_self _
   have hprod : Nat.card ↥K2 * K2.relIndex (⁅M, M⁆ : Subgroup G)
-      = Nat.card ↥(⁅M, M⁆ : Subgroup G) := natCard_mul_relIndex hle
+      = Nat.card ↥(⁅M, M⁆ : Subgroup G) := ComponentClassification.AutL2Facts.card_mul_relIndex hle
   have hp : Nat.card ↥W₂ ≤ Nat.card ↥K2 :=
     Nat.card_le_card_of_injective _ (Set.inclusion_injective hc.le_commutator_commutator_W₂)
   have hidx : 2 * Nat.card ↥W₁ + 1 ≤ K2.relIndex (⁅M, M⁆ : Subgroup G) := by
@@ -271,7 +275,7 @@ theorem one_sub_measure_sub_inv_lt_div
     rw [CFSG.FeitThompson.Prep06.indFamNonprincipal_eq, nonprincipalIrr_eq_sdiff_singleton]
   rw [hfameq] at hcoh
   have hcardW1 : Nat.card ↥(W₁.subgroupOf M) = Nat.card ↥W₁ :=
-    natCard_subgroupOf_eq_of_le hc.le_M_W₁
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁
   have hmapK : Subgroup.map M.subtype (derivedOf M) = (⁅M, M⁆ : Subgroup G) :=
     CFSG.FeitThompson.Prep06.map_subtype_derivedOf M
   have hcardK : Nat.card ↥(derivedOf M) = Nat.card ↥(⁅M, M⁆ : Subgroup G) := by

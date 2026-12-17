@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.NormalForm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -40,24 +41,8 @@ theorem quatHom_a_one : quatHom (.a 1) = qI := by decide +kernel
 
 theorem quatHom_xa_zero : quatHom (.xa 0) = qJ := by decide +kernel
 
-theorem closure_quaternion :
-    Subgroup.closure ({.a 1, .xa 0} : Set (QuaternionGroup 2)) = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  have ha : (QuaternionGroup.a 1 : QuaternionGroup 2) ∈ Subgroup.closure {.a 1, .xa 0} :=
-    subset_closure (by simp)
-  have hx : (QuaternionGroup.xa 0 : QuaternionGroup 2) ∈ Subgroup.closure {.a 1, .xa 0} :=
-    subset_closure (by simp)
-  have hpow : ∀ i : ZMod (2 * 2), (QuaternionGroup.a i : QuaternionGroup 2) =
-      QuaternionGroup.a 1 ^ i.val := by decide
-  have hxa : ∀ i : ZMod (2 * 2), (QuaternionGroup.xa i : QuaternionGroup 2) =
-      QuaternionGroup.xa 0 * QuaternionGroup.a 1 ^ i.val := by decide
-  cases g with
-  | a i => rw [hpow i]; exact pow_mem ha _
-  | xa i => rw [hxa i]; exact mul_mem hx (pow_mem ha _)
-
 theorem range_quatHom : quatHom.range = Subgroup.closure {qI, qJ} := by
-  rw [MonoidHom.range_eq_map, ← closure_quaternion, MonoidHom.map_closure, Set.image_pair,
+  rw [MonoidHom.range_eq_map, ← quat_closure, MonoidHom.map_closure, Set.image_pair,
     quatHom_a_one, quatHom_xa_zero]
 
 @[expose] def borel : Subgroup GL23 where

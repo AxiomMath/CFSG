@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.PairStabilizer.CentralizerOfV
+import CFSG.Shared.Quasithin.AppendixH.H9.SylowModel
 
 public section
 
@@ -18,15 +19,6 @@ variable {m : ℕ}
 @[expose] noncomputable def Sv (m : ℕ) : Subgroup (MulAut (PairN (m + 1))) :=
   Pv m ⊔ Subgroup.zpowers (tInv m)
 
-private theorem eq_one_or_eq_of_mem_zpowers_sq {G : Type*} [Group G] {v x : G}
-    (hv : v ^ 2 = 1) (hx : x ∈ Subgroup.zpowers v) : x = 1 ∨ x = v := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨t, ht | ht⟩ := Int.even_or_odd' k
-  · left
-    rw [ht, zpow_mul, zpow_ofNat, hv, one_zpow]
-  · right
-    rw [ht, zpow_add, zpow_mul, zpow_one, zpow_ofNat, hv, one_zpow, one_mul]
-
 theorem Pv_le_range : Pv m ≤ (leviAct m).range :=
   Subgroup.map_le_range _ _
 
@@ -37,16 +29,16 @@ private theorem range_le_Lg : (leviAct m).range ≤ Lg (m + 1) := by
 theorem range_le_Mv : (leviAct m).range ≤
     Mg (m + 1) ⊓ centSub (Subgroup.zpowers (pairVec (ez m) (ez m))) := by
   rintro g ⟨B, rfl⟩
-  exact ⟨Lg_le_Mg (leviAct_mem_Lg B), mem_centSub_zpowers_iff.2 (leviAct_pairVec_self B)⟩
+  exact ⟨Lg_le_Mg (leviAct_mem_Lg B), H.Coc24.mem_centSub_zpowers.2 (leviAct_pairVec_self B)⟩
 
 theorem T0_inf_centSub_eq_Pv (hm : 1 ≤ m) :
     T0 (m + 1) ⊓ centSub (Subgroup.zpowers (pairVec (ez m) (ez m))) = Pv m := by
   apply le_antisymm
   · rintro s ⟨hs, hfix⟩
     have hfix' : s (pairVec (ez m) (ez m)) = pairVec (ez m) (ez m) :=
-      mem_centSub_zpowers_iff.1 hfix
-    rcases mem_T0_iff.1 hs with ⟨A, hA, rfl⟩ | ⟨A, hA, rfl⟩
-    · obtain ⟨B, rfl⟩ := exists_levi_of_pairActN_fix hfix'
+      H.Coc24.mem_centSub_zpowers.1 hfix
+    rcases mem_T0_iff_aux.1 hs with ⟨A, hA, rfl⟩ | ⟨A, hA, rfl⟩
+    · obtain ⟨B, rfl⟩ := AutPair.exists_levi_of_pairActN_fix hfix'
       exact Subgroup.mem_map.2 ⟨B, levi_mem_utriGL_iff.1 hA, rfl⟩
     · exfalso
       have hsL : pairActN (m + 1) A * (pairActN (m + 1) (revGL (m + 1)) * swapN (m + 1)) ∉
@@ -56,8 +48,8 @@ theorem T0_inf_centSub_eq_Pv (hm : 1 ≤ m) :
       exact T0_outer_not_fix m hm hs hsL ez_zero hfix'
   · intro s hs
     obtain ⟨B, hB, rfl⟩ := Subgroup.mem_map.1 hs
-    exact ⟨mem_T0_iff.2 (Or.inl ⟨levi m B, levi_mem_utriGL_iff.2 hB, rfl⟩),
-      mem_centSub_zpowers_iff.2 (leviAct_pairVec_self B)⟩
+    exact ⟨mem_T0_iff_aux.2 (Or.inl ⟨levi m B, levi_mem_utriGL_iff.2 hB, rfl⟩),
+      H.Coc24.mem_centSub_zpowers.2 (leviAct_pairVec_self B)⟩
 
 theorem tInv_mem_normalizer_Pv :
     tInv m ∈ Subgroup.normalizer (Pv m : Set (MulAut (PairN (m + 1)))) := by
@@ -136,10 +128,10 @@ theorem Mg_inf_centSub_sup_eq_range :
     obtain ⟨h1, h2⟩ := mem_centSub_zpowers_sup_iff.1 hfix
     have hv : g (pairVec (ez m) (ez m)) = pairVec (ez m) (ez m) := by
       have e : g (pairVec (ez m) 0 * pairVec 0 (ez m)) = pairVec (ez m) (ez m) :=
-        (map_mul g _ _).trans ((congrArg₂ (· * ·) h1 h2).trans pairVec_ez_mul_pairVec_ez)
-      exact (congrArg g pairVec_ez_mul_pairVec_ez).symm.trans e
+        (map_mul g _ _).trans ((congrArg₂ (· * ·) h1 h2).trans AutPair.pairVec_ez_mul_pairVec_ez)
+      exact (congrArg g AutPair.pairVec_ez_mul_pairVec_ez).symm.trans e
     have hgMv : g ∈ Mg (m + 1) ⊓ centSub (Subgroup.zpowers (pairVec (ez m) (ez m))) :=
-      ⟨hMg, mem_centSub_zpowers_iff.2 hv⟩
+      ⟨hMg, H.Coc24.mem_centSub_zpowers.2 hv⟩
     rcases mem_Mv_iff.1 hgMv with ⟨B, rfl⟩ | ⟨B, rfl⟩
     · exact ⟨B, rfl⟩
     · exfalso

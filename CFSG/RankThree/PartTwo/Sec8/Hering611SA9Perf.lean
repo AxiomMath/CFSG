@@ -29,6 +29,6 @@ theorem mem_a9Alt6_of_perfect {P : Subgroup (alternatingGroup (Fin 9))} (hP : Gr
   rw [a9fAlt6, alternatingGroup.mem_range_ofSubtype_iff]
   intro x hx
   by_contra hxS
-  exact (Equiv.Perm.mem_support.mp hx) (hfix _ hpH x (key x hxS))
+  exact (Equiv.Perm.mem_supportFinset_iff.mp hx) (hfix _ hpH x (key x hxS))
 
 end CFSG.RankThree.PartTwo.Sec8.Hering611

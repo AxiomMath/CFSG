@@ -1,16 +1,12 @@
 module
 
 public import Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KDType
-
-theorem pow_apply_of_apply_eq {V : Type} [Group V] {f : MulAut V} {x : V} (h : f x = x)
-    (m : ℕ) : (f ^ m) x = x := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [pow_succ', MulAut.mul_apply, ih, h]
 
 theorem apply_eq_of_pow_apply_eq {V : Type} [Group V] {σ : MulAut V} (h7 : σ ^ 7 = 1)
     {k : ℕ} (hk0 : 0 < k) (hk7 : k < 7) {x : V} (hx : (σ ^ k) x = x) : σ x = x := by
@@ -22,7 +18,7 @@ theorem apply_eq_of_pow_apply_eq {V : Type} [Group V] {σ : MulAut V} (h7 : σ ^
   have hσ : σ = (σ ^ k) ^ m := by
     rw [← pow_mul, hdiv, pow_succ, pow_mul, h7, one_pow, one_mul]
   rw [hσ]
-  exact pow_apply_of_apply_eq hx m
+  exact HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hx m
 
 theorem pow_apply_comm {V : Type} [Group V] (σ : MulAut V) (i : ℕ) (x : V) :
     (σ ^ i) (σ x) = σ ((σ ^ i) x) := by

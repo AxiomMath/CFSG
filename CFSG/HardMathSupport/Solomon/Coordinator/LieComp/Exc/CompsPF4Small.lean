@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPF4B2
 public import CFSG.ClassicalInvolution.Q3.Q3VCtMainSub
 import CFSG.RankThree.Chevalley.SteinbergCFEvenF4StandardParabolic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -27,11 +28,6 @@ section Small
 
 
 namespace CompsPF4Small
-
-theorem f4_sl3_witness_10_copy :
-    ¬ (3 : ℤ) ∣ Tag.cartan .F4 (f4Node 1) (f4Node 2) +
-      2 * Tag.cartan .F4 (f4Node 0) (f4Node 2) := by
-  decide
 
 theorem fin3_up_nadj : ∀ i j : Fin 3, i ≠ j → ¬ edgeUp 3 i j → ¬ edgeUp 3 j i →
     (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) := by
@@ -85,7 +81,7 @@ theorem b3Frame_model {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
     (fun i j hij hne => by
       obtain ⟨rfl, rfl⟩ := fin3_up_single i j hij hne
       obtain ⟨emb, -, -, hv⟩ := exists_sl3Levi hE rfl (i := f4Node 0) (j := f4Node 1)
-        (k := f4Node 2) f4Node_zero_ne_one f4_cartan_01 f4_cartan_10 f4_sl3_witness_01
+        (k := f4Node 2) ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one ClassicalInvolution.Q3.Q3V.f4_cartan_01 ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_sl3_witness_01
       exact ⟨emb, sl3_comp_blk hv (hρFv (f4Node 0)) (hρFv (f4Node 1))⟩)
     (by
       obtain ⟨φ, e, -, he1, he2, he3, he4, hφ⟩ :=
@@ -208,8 +204,8 @@ theorem innerRecog_f4_B3_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 
   obtain ⟨ψ0, hψ0a, hψ0b⟩ : ∃ ψ : SL(3, K) →* adjointGroup .F4 K,
       ψ.comp (blk K 0) = ρF (f4Node 1) ∧ ψ.comp (blk K 1) = ρF (f4Node 0) := by
     obtain ⟨emb, -, -, hv⟩ := exists_sl3Levi hE rfl (i := f4Node 1) (j := f4Node 0)
-      (k := f4Node 2) f4Node_zero_ne_one.symm f4_cartan_10 f4_cartan_01
-      CompsPF4Small.f4_sl3_witness_10_copy
+      (k := f4Node 2) ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one.symm ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_cartan_01
+      ComponentClassification.CatLeafProof.f4_sl3_witness_10
     exact ⟨emb, sl3_comp_blk hv (hρFv (f4Node 1)) (hρFv (f4Node 0))⟩
   obtain ⟨φ, hφl, hφs⟩ : ∃ φ : StatedSp 2 K →* adjointGroup .F4 K,
       φ.comp (spBlock K 1) = ρF (f4Node 2) ∧ φ.comp (spBlock K 0) = ρF (f4Node 1) := by
@@ -307,8 +303,8 @@ theorem excRationalLieTypesF4SmallP_of_B2two {p : ℕ} (hp : p.Prime) (hp2 : p �
   classical
   have hp2' : p % 2 = 1 := (hp.eq_two_or_odd).resolve_left hp2
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases hshape with ⟨hr2, hn8, hQ⟩ | ⟨hr3, hn18, hQ⟩
   · exact h L p₀ S a hT hap h1 i hA hinner hr2 hn8 hQ hq
   · rcases f4_nonA_casesP hp hp2' S hpL hTp h1 i hA with ⟨hr, hn⟩ | ⟨v, J, hJ, hroots, -, -⟩
@@ -319,7 +315,7 @@ theorem excRationalLieTypesF4Two_holds : ExcRationalLieTypesF4Two := by
   intro L _ _ p₀ S a hT hap h1 i hnonA hinner hQ hqs
   classical
   have hℓ3 : ringChar L ≠ 3 := ringChar_ne_three_of_pow_three hap h1
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have h3L : ((3 : ℕ) : L) ≠ 0 := by
     intro h
     have hd : ringChar L ∣ 3 := (ringChar.spec L 3).1 (by exact_mod_cast h)

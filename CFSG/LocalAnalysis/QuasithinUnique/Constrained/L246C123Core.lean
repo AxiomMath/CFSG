@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -137,7 +139,7 @@ theorem trivial_mod_U (m : Main T Y L) (D : ModData T Y L φ π ρ) :
             (a * (a⁻¹ * v * a) * a⁻¹ * (a⁻¹ * v * a)⁻¹)⁻¹ := by group
         rw [e]; exact (blockU L).inv_mem h1⟩ }
   have hWnN : Y ≤ Subgroup.normalizer (Wn : Set G) := by
-    refine le_normalizer_of_forall_conj fun y hy w hw =>
+    refine le_normalizer_of_conj fun y hy w hw =>
       ⟨Y.mul_mem (Y.mul_mem hy hw.1) (Y.inv_mem hy), fun v hv => ?_⟩
     have h1 := hw.2 (y⁻¹ * v * y) (by simpa using hVY y⁻¹ (Y.inv_mem hy) v hv)
     have h2 := hUY y hy _ h1
@@ -194,7 +196,7 @@ theorem exists_split_Z (m : Main T Y L) (D : ModData T Y L φ π ρ) :
     (A4.isSylowTwoOf_inf_normal m.hyp.sylow m.hyp.LY m.hyp.normal).2.2
   have hzV : z ∈ VZ T Y := Hyp.Z_le_V hz
   let z₀ : IntMod (VZ T Y) hV := IntMod.mk hV ⟨z, hzV⟩
-  have hzc : z ∈ Subgroup.centralizer (T : Set G) := (C1GN.omegaOneCenterOf_le_centerOf T hz).2
+  have hzc : z ∈ Subgroup.centralizer (T : Set G) := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz).2
   have hz₀ : ∀ p ∈ (T ⊓ L).subgroupOf L, act p z₀ = z₀ := by
     intro p hp
     apply IntMod.val_injective
@@ -282,7 +284,7 @@ theorem exists_seven (m : Main T Y L) (D : ModData T Y L φ π ρ) :
   have huT : ∀ t ∈ T, t * u * t⁻¹ = u := by
     intro t ht
     have hzc : u * c ∈ Subgroup.centralizer (T : Set G) :=
-      (C1GN.omegaOneCenterOf_le_centerOf T hz).2
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz).2
     have h1 := Subgroup.mem_centralizer_iff.1 hzc t ht
     have h2 : u * c = (t * u * t⁻¹) * (t * c * t⁻¹) := by
       have : t * (u * c) * t⁻¹ = u * c := mul_inv_eq_iff_eq_mul.2 h1
@@ -329,13 +331,6 @@ theorem conj_mem_of_card {Γ : Type} [Group Γ] {T A : Subgroup Γ} (hT : Nat.ca
   intro a ha s hs
   have := hnorm.conj_mem ⟨a, hAT ha⟩ (Subgroup.mem_subgroupOf.2 ha) ⟨s, hs⟩
   exact Subgroup.mem_subgroupOf.1 this
-
-omit [Finite G] in
-theorem thompsonJ_le_baum' (T : Subgroup G) : thompsonJ T ≤ baum T := by
-  refine le_inf (thompsonJ_le_self T) ?_
-  rw [Subgroup.le_centralizer_iff]
-  intro x hx
-  exact (C1GN.omegaOneCenterOf_le_centerOf (thompsonJ T) hx).2
 
 theorem img_baum
     (m : Main T Y L) (D : ModData T Y L φ π ρ) {A₁ : Subgroup G}
@@ -389,7 +384,7 @@ theorem img_baum
       exact this.symm
     have hus : (u : G) * s = s * u := Subgroup.mem_centralizer_iff.1 hsS.2 u huF
     exact D.equiv s u u (mul_inv_eq_iff_eq_mul.2 hus.symm).symm
-  · exact img_mono (hJ.trans (thompsonJ_le_baum' T))
+  · exact img_mono (hJ.trans (C1GN.thompsonJ_le_baum T))
 
 theorem core
     (m : Main T Y L) (D : ModData T Y L φ π ρ) : Y ≤ cgsIn Y T := by

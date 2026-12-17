@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C1PackS15348
 public import CFSG.Quasithin.Background.C1PackS15349Gen
 public import CFSG.Quasithin.EmptyFaithful.T1531Geom
+import CFSG.Shared.Quasithin.EmptyFaithful.S14113Stage
 
 public section
 
@@ -278,31 +279,6 @@ theorem isHTM153_mc (h : Hyp153 G T Mc M) : IsHTM153 T M Mc :=
   ⟨⟨h.qtfe.t_le_mc, pCoreOf_ne_bot_of_isTwoLocal h.qtfe.mc_max.1⟩,
     fun hle => h.ne_mc (h.qtfe.mc_max.2 M h.inM.1.1 hle)⟩
 
-theorem le_pCoreOf_of_oTwoFstarIn_le' {H : Subgroup G} (h : oTwoFstarIn H ≤ pCoreOf 2 H) :
-    H ≤ pCoreOf 2 H := by
-  have hF : CFSG.generalizedFitting (OTwoQuot H) = ⊥ := by
-    rw [← imageOTwoQuot_O2Fstar H, map_O2Fstar_eq_oTwoFstarIn]
-    refine eq_bot_iff.mpr ?_
-    rintro _ ⟨⟨y, hyH⟩, hy, rfl⟩
-    have hyQ : y ∈ pCoreOf 2 H := h (Subgroup.mem_subgroupOf.mp hy)
-    obtain ⟨z, hz, hzy⟩ := hyQ
-    have : z = ⟨y, hyH⟩ := Subtype.ext hzy
-    rw [Subgroup.mem_bot]
-    exact (QuotientGroup.eq_one_iff _).mpr (this ▸ hz)
-  have hc := CFSG.centralizer_generalizedFitting_le (OTwoQuot H)
-  rw [hF] at hc
-  intro x hx
-  have h1 : (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H) ⟨x, hx⟩ : OTwoQuot H) ∈
-      (⊥ : Subgroup (OTwoQuot H)) := by
-    refine hc ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    rw [SetLike.mem_coe, Subgroup.mem_bot] at hz
-    rw [hz]
-    simp
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact ⟨_, h1, rfl⟩
-
 theorem comm_ZS_of_hypF91 (h11 : StageLemma14111) (c : Ctx153 G T Mc M V₁ V₂ t)
     (hF : HypF91 T (VZ T M) (Y153 Mc M) (quasithinOmegaOneCenter T) (ZS153 T M V₁) Mc) :
     ⁅ZS153 T M V₁, pCoreOf 2 Mc⁆ = quasithinOmegaOneCenter T := by
@@ -351,7 +327,7 @@ theorem comm_ZS_of_hypF91 (h11 : StageLemma14111) (c : Ctx153 G T Mc M V₁ V₂
     have : x * u * x⁻¹ * u⁻¹ = 1 := by rw [← hc]; group
     rw [this]
     exact Subgroup.one_mem _
-  have hMcle : Mc ≤ pCoreOf 2 Mc := le_pCoreOf_of_oTwoFstarIn_le' hFQ
+  have hMcle : Mc ≤ pCoreOf 2 Mc := le_pCoreOf_of_oTwoFstarIn_le hFQ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMc2 : IsPGroup 2 Mc := (pCoreOf_isPGroup 2 Mc).to_le hMcle
   have hsyl : IsSylowTwoOf T Mc := isSylowTwoOf_of_quasithinIsSylowTwo h.qtfe.sylow h.qtfe.t_le_mc

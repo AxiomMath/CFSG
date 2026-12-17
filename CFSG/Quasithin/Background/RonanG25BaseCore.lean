@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.RonanG25BaseDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -95,8 +97,8 @@ theorem exists_blk_transitive {v w : Fin 2 → F} (hv : v ≠ 0) (hw : w ≠ 0) 
       intro u hu
       have hc : c3 F ∈ commutator SL(2, F) := CFSG.Quasithin.SL3Model.c3_mem_commutator
       have h11 : (1 : F) + 1 = 0 := CharTwo.add_self_eq_zero 1
-      rcases eq_zero_or_one_of_card_two h2 (u 0) with h0 | h0 <;>
-        rcases eq_zero_or_one_of_card_two h2 (u 1) with h1 | h1
+      rcases eq_zero_or_eq_one_of_natCard_two h2 (u 0) with h0 | h0 <;>
+        rcases eq_zero_or_eq_one_of_natCard_two h2 (u 1) with h1 | h1
       · exact (hu (funext fun i => by fin_cases i <;> simp [h0, h1])).elim
       · refine ⟨c3 F ^ 2, pow_mem hc 2, ?_⟩
         rw [pow_two, mul_smul, c3_smul, c3_smul]

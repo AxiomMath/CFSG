@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S5Swap
 public import CFSG.LargeExtraspecial.S5Lay
 public import CFSG.LocalAnalysis.ComponentClassification.SwappedQuasisimpleProduct
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -91,11 +93,11 @@ theorem isSubnormal_Xhat (H : Hyp4 S g) :
     rw [e]
     infer_instance
   have h1 : IsSubnormal D.Xhat P :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hXP hnorm
+    Quasithin.A3.subnormal_of_normal hXP hnorm
   have h2 : IsSubnormal P (S.Mbar ⊓ centralizer ({D.t} : Set S.O)) :=
-    CFSG.ClassicalInvolution.isSubnormal_inf
+    Open.IsSubnormal.inf
       (isSubnormal_sup_of_isComponentOf D.isComponentOf D.isComponentOf_W) _
-  exact CFSG.ClassicalInvolution.isSubnormal_trans h1 h2
+  exact Open.IsSubnormal.trans h1 h2
 
 @[expose] noncomputable def chiR : D.Z →* D.Xhat := D.chi.rangeRestrict
 
@@ -145,7 +147,7 @@ theorem eq_one_of_mem_center_Xhat {c : S.O} (hcX : c ∈ D.Xhat)
       apply Subtype.ext
       simp [pow_orderOf_eq_one]
     rw [this, map_one]
-  exact eq_one_of_pow_odd_of_pow_two hodd hc1 hk
+  exact eq_one_of_odd_of_two hodd hc1 hk
 
 theorem commute_of_chi_commute (z : D.Z) (hz : ∀ y ∈ D.Xhat, D.chi z * y = y * D.chi z)
     {w : S.O} (hw : w ∈ D.Z) : (z : S.O) * w = w * z := by
@@ -157,7 +159,7 @@ theorem commute_of_chi_commute (z : D.Z) (hz : ∀ y ∈ D.Xhat, D.chi z * y = y
       simpa [coe_chiR] using this
     exact SwappedQuasisimpleProduct.diagonal_kernel_central D.Z (MulAut.conj D.t)
       D.commutator_eq_bot (MonoidHom.mem_ker.mpr hx')
-  have hc := Quasisimple.center_comap_of_central_kernel D.chiR D.chiR_surjective hker
+  have hc := comap_center_eq_center D.chiR D.chiR_surjective hker
   have hzc : z ∈ (center D.Xhat).comap D.chiR :=
     mem_center_iff.mpr fun y => Subtype.ext (hz y y.2).symm
   rw [hc] at hzc
@@ -182,9 +184,9 @@ theorem map_conj_Z_eq_or (H : Hyp4 S g) {s : S.O} (hsZ : s ∈ D.Z) (hs1 : s ≠
   push Not at hne
   obtain ⟨h1, h2⟩ := hne
   have hyM : y ∈ S.Mbar := S.Lbar_le_Mbar g hy
-  have hyt : y * D.t = D.t * y := S4.Lbar_comm S H.conj_mem hy D.mem_Lbar
-  have hZy := isComponentOf_map_conj D.isComponentOf hyM
-  have hWy := isComponentOf_map_conj D.isComponentOf_W hyM
+  have hyt : y * D.t = D.t * y := Setting.Lbar_comm S H.conj_mem hy D.mem_Lbar
+  have hZy := CGT.Foote82.BranchAAux.isComponentOf_conj D.isComponentOf hyM
+  have hWy := CGT.Foote82.BranchAAux.isComponentOf_conj D.isComponentOf_W hyM
   have h3 : D.W.map (MulAut.conj y).toMonoidHom ≠ D.Z := by
     intro h
     apply h2
@@ -193,7 +195,7 @@ theorem map_conj_Z_eq_or (H : Hyp4 S g) {s : S.O} (hsZ : s ∈ D.Z) (hs1 : s ≠
     exact e
   set c := D.chi ⟨s, hsZ⟩ with hc
   have hcy : y * c * y⁻¹ = c := by
-    rw [S4.Lbar_comm S H.conj_mem hy hsL, mul_inv_cancel_right]
+    rw [Setting.Lbar_comm S H.conj_mem hy hsL, mul_inv_cancel_right]
   have hcZ : ∀ w ∈ D.Z, c * w = w * c := by
     intro w hw
     have e : c = (y * s * y⁻¹) * (y * (D.t * s * D.t⁻¹) * y⁻¹) := by
@@ -218,7 +220,7 @@ theorem map_conj_Z_eq_or (H : Hyp4 S g) {s : S.O} (hsZ : s ∈ D.Z) (hs1 : s ≠
 theorem conj_mem_Xhat (H : Hyp4 S g) {s : S.O} (hsZ : s ∈ D.Z) (hs1 : s ≠ 1) {k : ℕ}
     (hsk : s ^ (2 ^ k) = 1) (hsL : D.chi ⟨s, hsZ⟩ ∈ S.Lbar g) {y : S.O} (hy : y ∈ S.Lbar g)
     {x : S.O} (hx : x ∈ D.Xhat) : y * x * y⁻¹ ∈ D.Xhat := by
-  have hyt : y * D.t = D.t * y := S4.Lbar_comm S H.conj_mem hy D.mem_Lbar
+  have hyt : y * D.t = D.t * y := Setting.Lbar_comm S H.conj_mem hy D.mem_Lbar
   have hsup : (D.Z ⊔ D.W).map (MulAut.conj y).toMonoidHom = D.Z ⊔ D.W := by
     rw [Subgroup.map_sup, D.map_conj_W hyt]
     rcases D.map_conj_Z_eq_or H hsZ hs1 hsk hsL hy with h | h

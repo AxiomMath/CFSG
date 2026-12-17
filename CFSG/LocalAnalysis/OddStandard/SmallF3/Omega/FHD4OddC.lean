@@ -24,12 +24,12 @@ theorem fh_basisEquiv_mem_orthogonalGroup {F V ι : Type} [Field F] [AddCommGrou
   have key : (polarBilin Q).compl₁₂ (b.equiv b' (Equiv.refl ι) : V →ₗ[F] V)
       (b.equiv b' (Equiv.refl ι) : V →ₗ[F] V) = polarBilin Q := by
     refine LinearMap.ext_basis b b fun i j => ?_
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply,
       Equiv.refl_apply, polarBilin_apply_apply, hb, hb']
   rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
   intro v
   have h := LinearMap.congr_fun₂ key v v
-  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, polarBilin_apply_apply, polar_self,
+  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, polarBilin_apply_apply, polar_self,
     two_smul] at h
   have h' : (2 : F) * Q (b.equiv b' (Equiv.refl ι) v) = 2 * Q v := by
     rw [two_mul, two_mul]
@@ -39,7 +39,7 @@ theorem fh_basisEquiv_mem_orthogonalGroup {F V ι : Type} [Field F] [AddCommGrou
 theorem fh_simFamO_one_neg_one : FHSimFamO 1 (-1) := by
   intro a hsim ha2 β hodd hβ
   have hK : Nat.card 𝔽₃ = 3 :=
-    CFSG.ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three
+    Q3Z.natCard_galoisField_three
   obtain ⟨-, h2⟩ := three_eq_zero_two_ne_zero_of_card_eq_three hK
   have hQ := nondegenerate_polarBilin_quadPlus 4 𝔽₃
   have haO : a ∈ TauCeti.QuadraticMap.orthogonalGroup Q₄ := by

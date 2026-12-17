@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Hat
 public import CFSG.Quasithin.Background.A3Structure321
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -30,16 +32,6 @@ theorem pow_index_mem_commutator {Q : Type*} [Group Q] [Finite Q] (hQ : commutat
   refine ⟨MonoidHom.transfer_eq_pow_aux z hkey, ?_⟩
   rw [← Group.Abelianization.ker_of]
   exact h1.symm
-
-theorem exists_not_comm_alt6 :
-    ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2,
-      Equiv.Perm.mem_alternatingGroup.mpr (by decide +kernel)⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, Equiv.Perm.mem_alternatingGroup.mpr (by decide +kernel)⟩,
-    fun h => ?_⟩
-  have := congrArg Subtype.val h
-  revert this
-  decide
 
 theorem eq_bot_of_normal_isPGroup {P : Subgroup (alternatingGroup (Fin 6))} [P.Normal]
     (hP : IsPGroup 2 P) : P = ⊥ := by
@@ -187,7 +179,7 @@ theorem isHat_of_cover {W : Type} [Group W] [Finite W] (hW : commutator W = ⊤)
       ← Subgroup.map_commutator, ← commutator_def, hW]
   exact J4M2.isHat_of_perfect_central hperf fb.ker hcenter hcard
     (QuotientGroup.quotientKerEquivOfSurjective fb hfb)
-    (alternatingGroup.isSimpleGroup (by simp)) exists_not_comm_alt6
+    (alternatingGroup.isSimpleGroup (by simp)) LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
 
 theorem comap_pCore_eq {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
     (g : A →* B) (hg : Function.Surjective g) (hk : IsPGroup 2 g.ker) :

@@ -4,6 +4,11 @@ public import CFSG.Quasithin.EmptyFaithful.S151V1
 public import CFSG.Quasithin.EmptyFaithful.S151V2
 public import CFSG.Quasithin.EmptyFaithful.S151V4
 public import CFSG.Quasithin.EmptyFaithful.S151ZB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,31 +19,17 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem blockQ_le_L (L : Subgroup G) : blockQ L ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
-
-theorem L_le_normalizer_blockQ (L : Subgroup G) : L ≤ Subgroup.normalizer (blockQ L : Set G) :=
-  CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L
-
 theorem normalizer_le_normalizer_blockQ (L : Subgroup G) :
     Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (blockQ L : Set G) :=
   CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L
 
 theorem s151v_normalizer_le_normalizer_blockU (L : Subgroup G) :
     Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (blockU L : Set G) := fun _ hx =>
-  normalizer_commutator (normalizer_le_normalizer_blockQ L hx) hx
-
-theorem s151v_L_le_normalizer_blockU (L : Subgroup G) : L ≤ Subgroup.normalizer (blockU L : Set G) :=
-  Subgroup.le_normalizer.trans (s151v_normalizer_le_normalizer_blockU L)
+  mem_normalizer_commutator' (normalizer_le_normalizer_blockQ L hx) hx
 
 theorem s151v_normalizer_le_normalizer_blockZ (L : Subgroup G) :
     Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (blockZ L : Set G) := fun _ hx =>
-  zb_mem_normalizer_inf (s151v_normalizer_le_normalizer_blockU L hx) (s151v_mem_normalizer_centralizer hx)
-
-theorem s151v_blockU_le_blockQ {L : Subgroup G} (hsh : IsShort2 L) : blockU L ≤ blockQ L :=
-  fun _ hx => (hsh.2.2.1.1 hx).1
-
-theorem s151v_blockU_le_L {L : Subgroup G} (hsh : IsShort2 L) : blockU L ≤ L :=
-  (s151v_blockU_le_blockQ hsh).trans (blockQ_le_L L)
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (s151v_normalizer_le_normalizer_blockU L hx) (mem_normalizer_centralizer_of_mem hx)
 
 theorem s151v_blockU_comm {L : Subgroup G} (hsh : IsShort2 L) :
     ∀ a ∈ blockU L, ∀ b ∈ blockU L, a * b = b * a := fun _ ha b hb =>
@@ -51,8 +42,6 @@ theorem blockQ_comm_blockU {L : Subgroup G} (hsh : IsShort2 L) :
     ∀ q ∈ blockQ L, ∀ a ∈ blockU L, q * a * q⁻¹ = a := fun q hq a ha => by
   have := Subgroup.mem_centralizer_iff.mp (hsh.2.2.1.1 ha).2 q hq
   rw [this]; group
-
-theorem s151v_blockZ_le_blockU (L : Subgroup G) : blockZ L ≤ blockU L := inf_le_left
 
 theorem s151v_blockZ_comm {L : Subgroup G} {z ℓ : G} (hz : z ∈ blockZ L) (hℓ : ℓ ∈ L) : ℓ * z * ℓ⁻¹ = z := by
   have := Subgroup.mem_centralizer_iff.mp hz.2 ℓ hℓ
@@ -214,7 +203,7 @@ theorem local_x_centralizes_U [Finite G] {L : Subgroup G} {e : ↥L →* SLt 3}
       intro w
       obtain ⟨u, hu⟩ := hs.βsurj (Multiplicative.ofAdd w)
       have hv : (ℓ : G) * u * (ℓ : G)⁻¹ ∈ blockU L :=
-        (Subgroup.mem_normalizer_iff.mp (s151v_L_le_normalizer_blockU L ℓ.2) u).mp u.2
+        (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L ℓ.2) u).mp u.2
       have h1 := hs.equiv ℓ u ⟨ℓ * u * ℓ⁻¹, hv⟩ rfl
       have h2 := hs.equiv ⟨x * ℓ * x⁻¹, hℓ'⟩ (σ u) (σ ⟨ℓ * u * ℓ⁻¹, hv⟩) (by
         change x * ((ℓ : G) * u * (ℓ : G)⁻¹) * x⁻¹ =
@@ -223,7 +212,7 @@ theorem local_x_centralizes_U [Finite G] {L : Subgroup G} {e : ↥L →* SLt 3}
       rw [hA, hA] at h2
       have hw : Multiplicative.toAdd (β u) = w := by rw [hu]; rfl
       rw [hw] at h1 h2
-      simp only [Matrix.toLin'_apply]
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       rw [← h2, ← h1]
     exact congrFun (congrFun hmat i) j
   have hC : ∀ c ∈ blockU L, ∀ ℓ ∈ L, x * ⁅c, ℓ⁆ * x⁻¹ = ⁅c, ℓ⁆ := by
@@ -244,7 +233,7 @@ theorem local_x_centralizes_U [Finite G] {L : Subgroup G} {e : ↥L →* SLt 3}
     have hxℓ : x * ℓ * x⁻¹ = κ * ℓ := by rw [hκdef]; group
     have hzU : z ∈ blockU L := s151v_blockZ_le_blockU L hz
     have hmU : ℓ * c⁻¹ * ℓ⁻¹ ∈ blockU L :=
-      (Subgroup.mem_normalizer_iff.mp (s151v_L_le_normalizer_blockU L hℓ) c⁻¹).mp
+      (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L hℓ) c⁻¹).mp
         (Subgroup.inv_mem _ hc)
     have h1 : ℓ * z⁻¹ * ℓ⁻¹ = z⁻¹ := s151v_blockZ_comm (Subgroup.inv_mem _ hz) hℓ
     have h2 : z * κ * z⁻¹ = κ := by
@@ -265,7 +254,7 @@ theorem local_x_centralizes_U [Finite G] {L : Subgroup G} {e : ↥L →* SLt 3}
       _ = c * (ℓ * c⁻¹ * ℓ⁻¹) := by rw [h3]
       _ = ⁅c, ℓ⁆ := by simp only [commutatorElement_def]; group
   have hUL : ⁅blockU L, L⁆ = blockU L :=
-    commutator_commutator_perfect hperf (blockQ_le_L L) (L_le_normalizer_blockQ L)
+    commutator_commutator_perfect hperf (blockQ_le_L L) (ASInputs.C113.L_le_normalizer_blockQ L)
   have hle : ⁅blockU L, L⁆ ≤ Subgroup.centralizer ({x} : Set G) := by
     rw [Subgroup.commutator_le]
     intro c hc ℓ hℓ

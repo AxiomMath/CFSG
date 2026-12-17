@@ -61,13 +61,13 @@ theorem ggResI_no_cycle {ι : Type} [Fintype ι] [DecidableEq ι] {A : Matrix ι
       have : Finset.univ.filter (fun j => j ∈ S) = S := by ext j; simp
       rw [this]
       exact Finset.sum_congr rfl fun j hj => by simp [hj]
-    rw [hsplit, ← Finset.add_sum_erase S _ hiS, hA.apply_self]
+    rw [hsplit, ← Finset.add_sum_erase S _ hiS, hA.isGeneralizedCartan.diag]
     have hle : ∑ j ∈ S.erase i, A i j ≤
         ∑ j ∈ S.erase i, (if A i j ≠ 0 then (-1 : ℤ) else 0) := by
       apply Finset.sum_le_sum
       intro j hj
       have hji : j ≠ i := Finset.ne_of_mem_erase hj
-      have h0 := hA.apply_le_zero_of_ne (Ne.symm hji)
+      have h0 := hA.isGeneralizedCartan.offDiag_nonpos _ _ (Ne.symm hji)
       split_ifs with hne
       · omega
       · omega

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75F.E710Num1
 public import CFSG.CGT.T75F.E710QuotCores
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_torus_generator {K : Type} [Group K] [Finite K]
   intro ω₁ ω₂ hω₁ hω₁1 hω₂ hω₂1
   obtain ⟨n, hn, hconj⟩ := IsBenderGroup.exists_normalizer_conj hK Q hω₁ hω₁1 hω₂ hω₂1
   have hn' : n ∈ D' ⊔ (Q : Subgroup K) := by rw [sup_comm, hsup]; exact hn
-  obtain ⟨d, hd, u, hu, rfl⟩ := CFSG.Walter.mem_sup_of_le_normalizer hDle hn'
+  obtain ⟨d, hd, u, hu, rfl⟩ := gmh_exists_mul_of_mem_sup hDle hn'
   have hcomm : u * ω₁ = ω₁ * u := (hω₁.2 u hu).eq
   have hd2 : d * ω₁ * d⁻¹ = ω₂ := by
     rw [← hconj]

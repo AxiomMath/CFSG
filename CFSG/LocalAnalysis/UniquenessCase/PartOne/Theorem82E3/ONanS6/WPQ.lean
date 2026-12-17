@@ -129,7 +129,7 @@ theorem le_center_of_normal_isSolvable {H : Type*} [Group H] [Finite H] [Group.I
   have : Nontrivial (H ⧸ Subgroup.center H) := hZ.toNontrivial
   have : Nontrivial H := (QuotientGroup.mk'_surjective (Subgroup.center H)).nontrivial
   by_contra hcon
-  rw [_root_.IsConcreteLE.le_iff] at hcon
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hcon
   simp only [not_forall] at hcon
   obtain ⟨x, hxK, hxZ⟩ := hcon
   set π : H →* (H ⧸ Subgroup.center H) := QuotientGroup.mk' _

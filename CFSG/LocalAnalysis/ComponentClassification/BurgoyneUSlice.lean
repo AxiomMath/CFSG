@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUSplit
+import CFSG.Mathlib.Data.Finset.Insert
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -13,8 +15,7 @@ open CFSG.ComponentClassification.TBLit
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.PSL (compInd compInd_mul_apply mul_compInd_apply
   compInd_apply commute_compInd_iff signMat signMat_mul_self signMat_eq det_signMat
-  commute_signMat_iff commutator_eq_self_of_isQuasisimple mul_conj_mul_inv exists_not_mem_pair
-  compInd_commute_diagonal)
+  commute_signMat_iff compInd_commute_diagonal)
 open scoped MatrixGroups
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
@@ -112,8 +113,8 @@ theorem commute_of_centralize (hp2 : p ≠ 2) (hq5 : 5 ≤ p ^ f) (hn : 1 ≤ n)
     have e := hA _ ⟨g', hg', rfl⟩
     change uConjAut h hn A * MulAut.conj (projH _ g') = MulAut.conj (projH _ g') *
       uConjAut h hn A at e
-    rw [← mul_conj_mul_inv, e, mul_inv_cancel_right]
-  have e := uSemilinear_eq_of_fix h hn (commutator_eq_self_of_isQuasisimple hQ) hfix hg
+    rw [← Fischer.mul_conj_mul_inv, e, mul_inv_cancel_right]
+  have e := uSemilinear_eq_of_fix h hn (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQ) hfix hg
   rw [map_one_ringEquiv] at e
   calc ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
         ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
@@ -132,7 +133,7 @@ theorem uConjAut_mul_conjProjH_mul_inv (hn : 1 ≤ n) (D : uU h n) (g : StatedSU
       conjProjH (StatedSU n (p ^ f) K) ⟨_, uConjSU_mem h D g⟩ := by
   change uConjAut h hn D * MulAut.conj (projH _ g) * (uConjAut h hn D)⁻¹ =
     MulAut.conj (projH _ _)
-  rw [mul_conj_mul_inv, uConjAut_proj]
+  rw [Fischer.mul_conj_mul_inv, uConjAut_proj]
 
 theorem conj_mem_slice (hn : 1 ≤ n) {a b : Fin n} {D : uU h n}
     (hD : compInd K {a, b} * ((D : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =

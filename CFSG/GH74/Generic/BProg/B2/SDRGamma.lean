@@ -43,7 +43,7 @@ theorem exists_inv_normalizer_le {R : Subgroup G} (hR : IsPGroup 2 ↥R) (hR1 : 
   rw [Subgroup.mem_normalizer_iff] at hn
   have hmem : n * z * n⁻¹ ∈ R := (hn z).1 hzR
   have hord : orderOf (n * z * n⁻¹) = 2 := by
-    rw [← hz2]; exact C3.Layer1.U1a.orderOf_conj_eq' n
+    rw [← hz2]; exact C3.Layer1.Thm1.orderOf_conj_eq n
   have heq := huniq _ hmem hord
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc n * z = (n * z * n⁻¹) * n := by group
@@ -110,8 +110,8 @@ theorem false_of_conj_inter {M Q : Subgroup G} (h2 : Stage2Concl2C M) (hQM : Q �
     simpa [MulAut.conj_apply, mul_assoc] using hq
   set a₀ := g * a * g⁻¹ with ha₀
   set b₀ := g * b * g⁻¹ with hb₀
-  have ha₀2 : orderOf a₀ = 2 := by rw [ha₀, C3.Layer1.U1a.orderOf_conj_eq']; exact ha2
-  have hb₀2 : orderOf b₀ = 2 := by rw [hb₀, C3.Layer1.U1a.orderOf_conj_eq']; exact hb2
+  have ha₀2 : orderOf a₀ = 2 := by rw [ha₀, C3.Layer1.Thm1.orderOf_conj_eq]; exact ha2
+  have hb₀2 : orderOf b₀ = 2 := by rw [hb₀, C3.Layer1.Thm1.orderOf_conj_eq]; exact hb2
   have hcomm₀ : a₀ * b₀ = b₀ * a₀ := by
     calc a₀ * b₀ = g * (a * b) * g⁻¹ := by rw [ha₀, hb₀]; group
       _ = g * (b * a) * g⁻¹ := by rw [hcomm]

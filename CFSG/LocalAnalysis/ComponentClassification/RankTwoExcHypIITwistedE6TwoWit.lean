@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExcHypIITwistedE6TwoTests
 public import CFSG.LieType.Chevalley.C2E6StdMatrixModel
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6Two
-public import Certificates.Certificate15066
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExcHypIIXiO2
@@ -36,6 +35,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.Walter.JRFacts
 import CFSG.LieType.Chevalley.C2E6ExactRootRestrictions
 import CFSG.LieType.Chevalley.C2E6StandardFixedBorelOrder
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import Certificates.Kernel.LocalComp.TwistedE6Two
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -44,12 +48,6 @@ namespace CFSG.ComponentClassification.RankTwoExcHypII.TwistedE6Two
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley.C2E6Overlap
   CFSG.LieType.Chevalley.C2E6Std CFSG.LieType.Chevalley.C2E6Std.MatrixModel
   CFSG.Monster.B.Classical.E6Adjoint
-
-theorem twistedE6TwoFactor_check : factorCheck = true :=
-  Certificates.certificate15066.1
-
-theorem twistedE6TwoConj_check : conjCheck = true :=
-  Certificates.certificate15066.2
 
 @[expose] def rhoCheck : Bool :=
   (List.range 72).all fun k => decide (rhoIdx.getD k 0 < 72) &&
@@ -150,7 +148,7 @@ theorem diagramMap_comm_orbit
     (E6GraphRadical.diagramMap_conj_pinnedX_of_two h2 hr (1 : C2E6Overlap.K))
   have hPY := mul_inv_eq_iff_eq_mul.1 (E6GraphRadical.diagramMap_conj_pinnedX_of_two h2
     (hr.permLattice TwistTag.E6.cartan_perm) (1 : C2E6Overlap.K))
-  rw [SeitzReduction.permLattice_twistedE6_perm_perm] at hPY
+  rw [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm] at hPY
   have hc := SeitzReduction.commute_pinnedX_permLattice_twistedE6 hr (1 : C2E6Overlap.K) 1
   rw [← mul_assoc, hPX, mul_assoc, hPY, ← mul_assoc, ← hc.eq]
 
@@ -261,7 +259,7 @@ theorem factorData_lt : ∀ p ∈ factorData, p.1 < 72 := by decide
 theorem genY_eq_of_mem_factorData
     {k : ℕ} {l : List (ℕ × ℕ)} (hp : (k, l) ∈ factorData) :
     (∀ q ∈ l, oddOK q.1 q.2 = true) ∧ genY k = lineProdG valsY (l.map Prod.fst) := by
-  have h := twistedE6TwoFactor_check
+  have h := CertificateChecks.KernelLC.TwistedE6Two.factor
   simp only [factorCheck, List.all_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h _ hp
   refine ⟨h1, glMatT_injective ?_⟩
@@ -272,7 +270,7 @@ theorem theta_eq_of_mem_conjData
     (∀ q ∈ l, oddOK q.1 q.2 = true) ∧
       pinnedX TwistTag.E6.tag C2E6Overlap.K e6HighestRoot 1 =
         (l.map fun q => valsY.getD q.1 1 * lineProdG gensY a * (valsY.getD q.1 1)⁻¹).prod := by
-  have h := twistedE6TwoConj_check
+  have h := CertificateChecks.KernelLC.TwistedE6Two.conj
   simp only [conjCheck, List.all_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h _ hp
   refine ⟨h1, glMatT_injective ?_⟩
@@ -317,16 +315,6 @@ namespace CFSG.ComponentClassification.RankTwoExcHypII.TwistedE6Two
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Chevalley.C2E6Std.MatrixModel
 
-theorem eq_zero_or_eq_one_of_card {F : Type} [Field F] (hF : Nat.card F = 2) (c : F) :
-    c = 0 ∨ c = 1 := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  rcases eq_or_ne c 0 with h | h
-  · exact Or.inl h
-  · right
-    have hu : Nat.card Fˣ = 1 := by rw [Nat.card_units, hF]
-    have : Subsingleton Fˣ := (Nat.card_eq_one_iff_unique.1 hu).1
-    exact congrArg Units.val (Subsingleton.elim (Units.mk0 c h) 1)
-
 theorem eq_one_or_eq_orbitElt
     {F : Type} [Field F] [Finite F] [CharP F 2] (hF : Nat.card F = 2)
     {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistTag.E6.tag α) (hαp : 0 < height α)
@@ -340,14 +328,14 @@ theorem eq_one_or_eq_orbitElt
   obtain ⟨huS, huΓ⟩ := Subgroup.mem_inf.1 hu
   have hfix := ((mem_twistedFixedGroup_iff_twistHom TwistTag.E6 F (RingHom.id F)).1 huΓ).2
   by_cases hρ : permLattice TwistTag.E6.perm α = α
-  · rw [diagramOrbit_eq_singleton_of_fixed hρ, Finset.coe_singleton, rootSpan_singleton] at huS
+  · rw [diagramOrbit_eq_singleton_of_fixed hρ, Finset.coe_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton] at huS
     obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 huS
     rcases eq_zero_or_eq_one_of_card hF c with rfl | rfl
     · exact Or.inl (pinnedX_zero _ _ _)
     · exact Or.inr (Or.inl ⟨hρ, rfl⟩)
   · have hβ : IsRoot TwistTag.E6.tag (permLattice TwistTag.E6.perm α) :=
       hα.permLattice TwistTag.E6.cartan_perm
-    have hβh : height (permLattice TwistTag.E6.perm α) = height α := height_permLattice _ _
+    have hβh : height (permLattice TwistTag.E6.perm α) = height α := ToralSign.height_permLattice _ _
     have hmemO : ∀ γ, γ ∈ [α, permLattice TwistTag.E6.perm α] ↔
         γ ∈ (TwistTag.E6.diagramOrbit α : Set (Fin TwistTag.E6.tag.rank → ℤ)) := by
       intro γ
@@ -381,7 +369,7 @@ theorem eq_one_or_eq_orbitElt
     subst hc
     rw [map_mul, E6GraphRadical.twistHom_pinnedX_of_two h2 _ hα,
       E6GraphRadical.twistHom_pinnedX_of_two h2 _ hβ, RingHom.id_apply, RingHom.id_apply,
-      SeitzReduction.permLattice_twistedE6_perm_perm,
+      HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm,
       ← (SeitzReduction.commute_pinnedX_permLattice_twistedE6 hα _ _).eq] at hfix
     have hX : ∀ d : F, pinnedX TwistTag.E6.tag F α d ∈ heightSeries TwistTag.E6.tag F (height α) :=
       fun d => pinnedX_mem_heightSeries_height ⟨hα, hαp⟩ d
@@ -431,8 +419,8 @@ theorem baseChange_mem_of_genY_mem
         twistedFixedGroup TwistTag.E6 k (RingHom.id k) := by
     rw [hαO]
     exact (w j).2
-  obtain ⟨kα, hkα, hrk⟩ := RootCertificate.exists_root_eq e6Certificate_check hα
-  rw [CFSG.Monster.B.Classical.E6Adjoint.e6Certificate_length] at hkα
+  obtain ⟨kα, hkα, hrk⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check hα
+  rw [C2E6Std.length_e6Certificate] at hkα
   have hg := hM kα hkα (by rw [hrk]; exact hαp)
   rcases eq_one_or_eq_orbitElt hk hα hαp hwj with h1 | ⟨hρ, h1⟩ | ⟨hρ, h1⟩
   · rw [h1, map_one]
@@ -534,8 +522,8 @@ theorem root_61_ne_62 : rt 62 ≠ rt 61 := fun h => by
 theorem eq_root_of_eight_le_height
     {γ : Fin TwistTag.E6.tag.rank → ℤ} (hγ : IsRoot TwistTag.E6.tag γ) (h8 : 8 ≤ height γ) :
     γ = rt 61 ∨ γ = rt 62 ∨ γ = rt 66 ∨ γ = rt 68 ∨ γ = rt 70 := by
-  obtain ⟨j, hj, rfl⟩ := RootCertificate.exists_root_eq e6Certificate_check hγ
-  rw [CFSG.Monster.B.Classical.E6Adjoint.e6Certificate_length] at hj
+  obtain ⟨j, hj, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check hγ
+  rw [C2E6Std.length_e6Certificate] at hj
   rcases high_roots j hj with h | rfl | rfl | rfl | rfl | rfl
   · exact absurd h8 (not_le.2 h)
   · exact Or.inl rfl
@@ -852,16 +840,16 @@ theorem exists_pullback_of_witnessO2 (hZ : center C = ⊥) {ξ : MulAut C}
       (∀ c ∈ closure {c : C | ξ c = c ∧ Odd (orderOf c)}, ∀ a ∈ E₁, c * a * c⁻¹ ∈ E₁) ∧
       ∀ x ∈ E₁, x ≠ 1 → ∀ w ∈ closure {c : C | c * x = x * c ∧ Odd (orderOf c)},
         w * (ξ w)⁻¹ ∈ E₁ := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hcξ : ∀ g : C, MulAut.conj g ∈ centralizer {ξ} ↔ ξ g = g := by
     intro g
     rw [mem_centralizer_singleton_iff]
     constructor
     · intro h
       apply hinj
-      rw [conj_apply_eq_mul_conj_mul_inv, ← h, mul_inv_cancel_right]
+      rw [conj_apply_eq, ← h, mul_inv_cancel_right]
     · intro h
-      have e := conj_apply_eq_mul_conj_mul_inv ξ g
+      have e := conj_apply_eq ξ g
       rw [h] at e
       have := congrArg (· * ξ) e
       simpa [mul_assoc, commute_iff_eq] using this
@@ -905,7 +893,7 @@ theorem exists_pullback_of_witnessO2 (hZ : center C = ⊥) {ξ : MulAut C}
     change MulAut.conj (w * (ξ w)⁻¹) ∈ E₀
     have e : MulAut.conj (w * (ξ w)⁻¹) =
         MulAut.conj w * ξ * (MulAut.conj w)⁻¹ * ξ⁻¹ := by
-      rw [map_mul, map_inv, conj_apply_eq_mul_conj_mul_inv]
+      rw [map_mul, map_inv, conj_apply_eq]
       group
     rw [e]
     exact h

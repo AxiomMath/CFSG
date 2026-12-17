@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -25,14 +26,6 @@ theorem commute_inv_conj {g O A : G} (h : Commute g (O * A * O⁻¹)) :
   calc O⁻¹ * g * O * A = O⁻¹ * (g * (O * A * O⁻¹)) * O := by group
     _ = O⁻¹ * ((O * A * O⁻¹) * g) * O := by rw [this]
     _ = A * (O⁻¹ * g * O) := by group
-
-theorem commute_conj_conj {x y : G} (h : Commute x y) (O : G) :
-    Commute (O⁻¹ * x * O) (O⁻¹ * y * O) := by
-  have := h.eq
-  show O⁻¹ * x * O * (O⁻¹ * y * O) = O⁻¹ * y * O * (O⁻¹ * x * O)
-  calc O⁻¹ * x * O * (O⁻¹ * y * O) = O⁻¹ * (x * y) * O := by group
-    _ = O⁻¹ * (y * x) * O := by rw [this]
-    _ = O⁻¹ * y * O * (O⁻¹ * x * O) := by group
 
 structure IsHeisPair (a b ζ : G) : Prop where
   a_pow : a ^ 3 = 1
@@ -609,7 +602,7 @@ theorem mu_conj (h : IsHeisPair a b ζ)
     ∀ x y : G, Commute x (g * a * g⁻¹) → Commute y (g * b * g⁻¹) → Commute x y →
       x ∈ Subgroup.zpowers ζ ∨ y ∈ Subgroup.zpowers ζ := by
   intro x y hxa hyb hxy
-  rcases hMU _ _ (commute_inv_conj hxa) (commute_inv_conj hyb) (commute_conj_conj hxy g) with
+  rcases hMU _ _ (commute_inv_conj hxa) (commute_inv_conj hyb) (KC.BM.E35Group.commute_conj hxy g) with
     hx | hy
   · exact Or.inl (h.mem_zpowers_of_inv_conj g hx)
   · exact Or.inr (h.mem_zpowers_of_inv_conj g hy)

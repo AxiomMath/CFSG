@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item174StarU3Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -70,9 +73,9 @@ theorem offdiag_eq_zero_of_comm {n g : hypSU h 1 1} {a b d : K} (hg : suMat g = 
 
 theorem eq_omega_or_sq {ω : Kˣ} (hω : orderOf ω = 3) {x : K} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) :
     x = ω ∨ x = (ω : K) ^ 2 := by
-  have hs := omega_sq_add (K := K) hω
+  have hs := omega_sq_add (F := K) hω
   have h3 : (ω : K) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, omega_pow_three hω, Units.val_one]
+    rw [← Units.val_pow_eq_pow_val, pow_three_of_orderOf_three hω, Units.val_one]
   have hxs : x ^ 2 + x + 1 = 0 := by
     have : (x - 1) * (x ^ 2 + x + 1) = 0 := by linear_combination hx3
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hx1)
@@ -81,12 +84,6 @@ theorem eq_omega_or_sq {ω : Kˣ} (hω : orderOf ω = 3) {x : K} (hx3 : x ^ 3 = 
   rcases mul_eq_zero.mp this with h0 | h0
   · exact Or.inl (sub_eq_zero.mp h0)
   · exact Or.inr (sub_eq_zero.mp h0)
-
-theorem mem_normalizer_sup {G : Type} [Group G] {H L : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hL : g ∈ Subgroup.normalizer (L : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ L : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hL ⊢
-  rw [Subgroup.map_sup, hH, hL]
 
 theorem comm_of_odd (h : UnitaryFieldData p f K) (hp : p ≠ 2) {ω : Kˣ} (hω : orderOf ω = 3)
     (hωb : h.bar (ω : K) = ω) {D : Subgroup (hypSU h 1 1)} (hD : IsPGroup 2 D)
@@ -171,7 +168,7 @@ theorem comm_of_odd (h : UnitaryFieldData p f K) (hp : p ≠ 2) {ω : Kˣ} (hω 
   have hω2 : (1 : K) ≠ (ω : K) ^ 2 := by
     intro h1
     have h3 : (ω : K) ^ 3 = 1 := by
-      rw [← Units.val_pow_eq_pow_val, omega_pow_three hω, Units.val_one]
+      rw [← Units.val_pow_eq_pow_val, pow_three_of_orderOf_three hω, Units.val_one]
     apply hω1
     calc (ω : K) = (ω : K) ^ 3 * ((ω : K) ^ 2)⁻¹ := by
           rw [pow_succ', mul_inv_cancel_right₀ (pow_ne_zero 2 ω.ne_zero)]
@@ -216,7 +213,7 @@ theorem comm_of_odd (h : UnitaryFieldData p f K) (hp : p ≠ 2) {ω : Kˣ} (hω 
             rw [← hxz, hc, mul_assoc, tau_comm h x ω, inv_mul_cancel_left]
       rw [this]
       exact ⟨x, hx, rfl⟩
-  have hcP : c ∈ Subgroup.normalizer (P : Set (hypSU h 1 1)) := mem_normalizer_sup hcY (hT ω)
+  have hcP : c ∈ Subgroup.normalizer (P : Set (hypSU h 1 1)) := mem_normalizer_sup_of_mem hcY (hT ω)
   have hTY : ∀ x : Kˣ, tau h x ∈ P → tau h x ∈ Y := by
     intro x hx
     obtain ⟨k, hk⟩ := hPp ⟨_, hx⟩
@@ -239,7 +236,7 @@ theorem comm_of_odd (h : UnitaryFieldData p f K) (hp : p ≠ 2) {ω : Kˣ} (hω 
       have : (⟨z, hz⟩ : P) ∈ Y.subgroupOf P := htop ▸ Subgroup.mem_top _
       exact this
     have : Group.IsNilpotent P := hPp.isNilpotent
-    obtain ⟨n', hn'N, hn'Y⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨n', hn'N, hn'Y⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt)
     set n : hypSU h 1 1 := n'.1 with hn
     have hnP : n ∈ P := n'.2

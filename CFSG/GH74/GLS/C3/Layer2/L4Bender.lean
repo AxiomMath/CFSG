@@ -4,6 +4,9 @@ public import CFSG.GH74.Uniqueness.Statements
 public import CFSG.GH74.Uniqueness.Bender.Models
 public import CFSG.GH74.GLS.C3.Layer2.FusionTools
 public import CFSG.GH74.GLS.C3.Layer2.L4Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -97,11 +100,11 @@ theorem exists_conj_of_mk_eq {O : Subgroup Y} [O.Normal] (hO : ¬ 2 ∣ Nat.card
     apply hO
     refine hdvd.trans ?_
     exact Subgroup.index_dvd_card _
-  obtain ⟨k, hkH, hk⟩ := exists_mem_conj_le_of_isSylowOf hSyl
+  obtain ⟨k, hkH, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hSyl
     (zpowers_le.2 hwH) hpw
   have hkw : k⁻¹ * w * k ∈ zpowers r := hk w (mem_zpowers w)
   have hkw' : k⁻¹ * w * k = r := by
-    rcases (mem_zpowers_iff_of_mul_self' hr).1 hkw with h1 | h1
+    rcases (mem_zpowers_sq hr).1 hkw with h1 | h1
     · exfalso; apply hw1
       have : w = k * (k⁻¹ * w * k) * k⁻¹ := by group
       rw [this, h1]; group

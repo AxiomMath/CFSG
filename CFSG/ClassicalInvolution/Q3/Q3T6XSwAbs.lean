@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6BSubN
 public import CFSG.ClassicalInvolution.Q3.Q3T6BOddFix
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,30 +16,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Join
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem isPGroup_sup_of_commutes {A B : Subgroup X} (hA : IsPGroup 2 A) (hB : IsPGroup 2 B)
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsPGroup 2 (A ⊔ B : Subgroup X) := by
-  have hAc : A ≤ Subgroup.centralizer (B : Set X) := by
-    intro a ha
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact (h a ha b hb).symm
-  have hAN := hAc.trans (Subgroup.centralizer_le_normalizer (B : Set X))
-  rintro ⟨x, hx⟩
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A B hAN] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx
-  obtain ⟨m, hm⟩ := hA ⟨a, ha⟩
-  obtain ⟨n, hn⟩ := hB ⟨b, hb⟩
-  refine ⟨m + n, ?_⟩
-  have ham : a ^ 2 ^ m = 1 := congrArg Subtype.val hm
-  have hbn : b ^ 2 ^ n = 1 := congrArg Subtype.val hn
-  apply Subtype.ext
-  show (a * b) ^ 2 ^ (m + n) = 1
-  have hcomm : Commute a b := h a ha b hb
-  rw [hcomm.mul_pow]
-  have h1 : a ^ 2 ^ (m + n) = 1 := by rw [pow_add, pow_mul, ham, one_pow]
-  have h2 : b ^ 2 ^ (m + n) = 1 := by rw [add_comm, pow_add, pow_mul, hbn, one_pow]
-  rw [h1, h2, one_mul]
 
 theorem isPGroup_iSup_of_commutes {ι : Type*} [Finite ι] (H : ι → Subgroup X)
     (hH : ∀ i, IsPGroup 2 (H i))
@@ -77,15 +54,6 @@ end Join
 section Abs
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem isSubnormal_of_le_of_le' {K C M : Subgroup X} (h : IsSubnormal K C) (hM : M ≤ C)
-    (hKM : K ≤ M) : IsSubnormal K M := by
-  have h1 := isSubnormal_subgroupOf h M
-  rw [Subgroup.subgroupOf_eq_top.mpr hM] at h1
-  have h2 := CFSG.ComponentClassification.Components.chain_map M.subtype h1
-  rw [Subgroup.map_top, Subgroup.range_subtype, Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.mpr hKM] at h2
-  exact h2
 
 theorem swap_contra {Kb Db W Qb : Subgroup X} {ub δb : X} {𝒯 : Set (Subgroup X)}
     (hKD : Kb ≤ Db) (hsub : IsSubnormal Kb Db)
@@ -144,7 +112,7 @@ theorem swap_contra {Kb Db W Qb : Subgroup X} {ub δb : X} {𝒯 : Set (Subgroup
       simpa [mul_assoc] using this
     have hc1 : a * k * a⁻¹ * k⁻¹ = 1 := by
       by_contra hne
-      obtain ⟨n, hn⟩ := CFSG.ClassicalInvolution.exists_pow_orderOf_eq_two (P := ↥A) hA2
+      obtain ⟨n, hn⟩ := exists_pow_orderOf_eq_two (P := ↥A) hA2
         (x := ⟨_, hcA⟩) (fun h => hne (congrArg Subtype.val h))
       have hn' : orderOf ((a * k * a⁻¹ * k⁻¹) ^ n) = 2 := by
         have := Subgroup.orderOf_coe ((⟨_, hcA⟩ : ↥A) ^ n)

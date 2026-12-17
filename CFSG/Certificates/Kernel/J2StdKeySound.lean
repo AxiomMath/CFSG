@@ -56,8 +56,8 @@ theorem keyW1_eq (hb : Binds 315 9 PS kS 3 BP autStrong autBase)
   set C := permOfArr 315 (unpack 315 9 (trK LR TR 2 c))
   have rT : Rep 315 (prod3 315 autLevels a b c) (A * B * C) := by
     intro p
-    rw [prod3, getElem!_ofFn_nat _ p.2, tr3, tC, Orb.unpack_get p.2, pC p, tB,
-      Orb.unpack_get (C p).2, pB (C p), tA, Orb.unpack_get (B (C p)).2, pA (B (C p)),
+    rw [prod3, getElem!_ofFn_nat _ p.2, tr3, tC, SporSch.unpack_getT p.2, pC p, tB,
+      SporSch.unpack_getT (C p).2, pB (C p), tA, SporSch.unpack_getT (B (C p)).2, pA (B (C p)),
       Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
   have hvT := CFSG.RankThree.Native.F2.validA_of_rep rT
   have rx := rep_of_validA hv
@@ -77,9 +77,6 @@ theorem keyW1_eq (hb : Binds 315 9 PS kS 3 BP autStrong autBase)
   unfold keyW1 keyC key3
   rw [keyAt_keyPts, hc 0 (by norm_num), hc 4 (by norm_num), hc 3 (by norm_num)]
   rfl
-
-theorem conjW_size' (w : Nat) (x : Array Nat) : (conjW w x).size = 315 := by
-  simp [conjW, conjA, compA]
 
 private theorem keyAt_keyPts2 (y : Array Nat) :
     keyAt keyPts2 y = y[0]! + 512 * (y[4]! + 512 * (y[3]! + 512 * (y[315]! + 512 * (y[319]! +
@@ -102,15 +99,15 @@ theorem keyW2_eq (hb : Binds 315 9 PS kS 3 BP autStrong autBase)
     keyAt keyPts2 (conjW w x ++ conjW w y) = keyW2 LR TR TRI X Y w := by
   have e1 := keyW1_eq hb hh hl hsz hx hvx hw
   have e2 := keyW1_eq hb hh hl hsz hy hvy hw
-  have hs := conjW_size' w x
+  have hs := ComponentClassification.RankTwoClassical.J2Std.conjW_size w x
   have get2 : ∀ i < 315, (conjW w x ++ conjW w y)[315 + i]! = (conjW w y)[i]! := by
     intro i hi
-    rw [getElem!_pos _ _ (by simp [hs, conjW_size']; omega),
-      getElem!_pos _ _ (by rw [conjW_size']; exact hi), Array.getElem_append_right (by omega)]
+    rw [getElem!_pos _ _ (by simp [hs, ComponentClassification.RankTwoClassical.J2Std.conjW_size]; omega),
+      getElem!_pos _ _ (by rw [ComponentClassification.RankTwoClassical.J2Std.conjW_size]; exact hi), Array.getElem_append_right (by omega)]
     simp [hs]
   have get1 : ∀ i < 315, (conjW w x ++ conjW w y)[i]! = (conjW w x)[i]! := by
     intro i hi
-    rw [getElem!_pos _ _ (by simp [hs, conjW_size']; omega), getElem!_pos _ _ (by rw [hs]; exact hi),
+    rw [getElem!_pos _ _ (by simp [hs, ComponentClassification.RankTwoClassical.J2Std.conjW_size]; omega), getElem!_pos _ _ (by rw [hs]; exact hi),
       Array.getElem_append_left]
   rw [keyAt_keyPts] at e1 e2
   rw [keyAt_keyPts2, get1 0 (by norm_num), get1 4 (by norm_num), get1 3 (by norm_num),

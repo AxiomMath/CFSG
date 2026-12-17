@@ -69,14 +69,8 @@ theorem heDp_false_of_commute {y z : ↥heDp.originalSubgroup}
   rw [hy1, orderOf_one] at hy
   omega
 
-theorem swap_mul_swap_mem_alternatingGroup {i j k l : Fin 7} (hij : i ≠ j) (hkl : k ≠ l) :
-    Equiv.swap i j * Equiv.swap k l ∈ alternatingGroup (Fin 7) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hij,
-    Equiv.Perm.sign_swap hkl]
-  decide
-
 @[expose] def alt7Elt (i j k l : Fin 7) (hij : i ≠ j) (hkl : k ≠ l) : alternatingGroup (Fin 7) :=
-  ⟨Equiv.swap i j * Equiv.swap k l, swap_mul_swap_mem_alternatingGroup hij hkl⟩
+  ⟨Equiv.swap i j * Equiv.swap k l, HardMathSupport.RichardWeiss.Coordinator.swap_mul_swap_mem_alternatingGroup_fin_seven hij hkl⟩
 
 theorem alt7_witnesses : ∃ a b d u₁ v₁ u₂ v₂ : alternatingGroup (Fin 7),
     a ^ 3 = 1 ∧ a ≠ 1 ∧ b ^ 2 = 1 ∧ a * b = b * a ∧ (b * (d * b * d⁻¹)) ^ 3 = 1 ∧

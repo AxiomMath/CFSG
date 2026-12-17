@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNumeratorOddKernelFull
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public noncomputable section
 
@@ -31,7 +32,7 @@ theorem original_local_hull_entire_oddCore_eq_center
   have hmodel := (original_local_hull_native_model_and_borel
     h.local_datum w hw hwz hescape hrank).1
   have hcenter : Subgroup.center (L ⧸ R) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_not_commutative hmodel.isSimple hmodel.not_commutative
+    center_eq_bot_of_isSimpleGroup' hmodel.isSimple hmodel.not_commutative
   apply le_antisymm hcentral
   intro a ha
   let q := QuotientGroup.mk' R

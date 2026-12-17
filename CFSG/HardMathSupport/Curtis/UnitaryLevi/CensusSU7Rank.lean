@@ -13,22 +13,13 @@ open scoped Pointwise
 
 variable {K : Type} [Field K] (h : UnitaryFieldData 2 1 K)
 
-include h in
-theorem units_pow_three (x : Kˣ) : x ^ 3 = 1 := by
-  have := h.finite
-  have h4 : Nat.card Kˣ = 3 := by
-    rw [Nat.card_units, h.card]
-    norm_num
-  rw [← h4]
-  exact pow_card_eq_one'
-
 theorem bar_eq_sq (x : Kˣ) : h.bar (x : K) = (x : K) ^ 2 := by
   rw [h.bar_apply]
   simp
 
 theorem bar_inv_eq (x : Kˣ) : (h.bar (x : K))⁻¹ = (x : K) := by
   rw [bar_eq_sq h, inv_eq_iff_eq_inv]
-  have := units_pow_three h x
+  have := Foote.E27.Uni.unit_cube h x
   have h3 : (x : K) ^ 3 = 1 := by simpa using congrArg Units.val this
   have hx : (x : K) ≠ 0 := x.ne_zero
   field_simp
@@ -161,7 +152,7 @@ include h in
 theorem torMat_isometry (a : Fin 3 → Kˣ) :
     ((torMat h a).map h.bar)ᵀ * hypGram 3 1 K * torMat h a = hypGram 3 1 K := by
   refine diagonal_torusEntries_isometry h a (fun k => ?_)
-  have := units_pow_three h (∏ i, a i)
+  have := Foote.E27.Uni.unit_cube h (∏ i, a i)
   have h3 : ((∏ i, a i : Kˣ) : K) ^ 3 = 1 := by simpa using congrArg Units.val this
   simp only [UnitaryFieldData.norm, bar_eq_sq h]
   linear_combination h3
@@ -352,7 +343,7 @@ theorem psiHom_pow_three (u : (Fin 3 → Kˣ) × Subgroup.zpowers (gThree h)) :
   have : u ^ 3 = 1 := by
     refine Prod.ext ?_ hz
     funext i
-    exact units_pow_three h (u.1 i)
+    exact Foote.E27.Uni.unit_cube h (u.1 i)
   rw [this, map_one]
 
 theorem psiHom_mem_stab (u : (Fin 3 → Kˣ) × Subgroup.zpowers (gThree h)) :

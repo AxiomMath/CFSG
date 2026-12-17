@@ -26,6 +26,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -71,7 +72,7 @@ theorem binRepOfHom_isIrreducible {V : Type} [CommGroup V] {W : Type} [AddCommGr
     (hirr : CFSG.QuasithinUnique.Setup.X1.IsIrrOn L) (hφ : Function.Surjective φ) :
     (binRepOfHom θ φ).IsIrreducible := by
   obtain ⟨-, hirr⟩ := hirr
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [SL2Modules.isIrreducible_iff]
   refine ⟨hW, fun U hU => B42L2.irr_map θ hirr U ?_⟩
   rintro _ ⟨l, hl, rfl⟩ u hu
   obtain ⟨x, hx⟩ := hφ ⟨l, hl⟩

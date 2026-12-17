@@ -102,10 +102,6 @@ theorem exists_square_of_pairConfig {k : Type} [Field k] [Finite k] (htwo : (2 :
   rw [inf_of_le_left hKle, inf_of_le_left hK'le] at h1
   exact map_injective hφ h1
 
-theorem X1_eq_smul {k : Type} [Field k] (b : k) : X1 b = b • X1 (1 : k) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [X1]
-
 theorem exists_frame_of_pairConfig {k : Type} [Field k] [Finite k] (htwo : (2 : k) ≠ 0)
     {g : SpecialLinearGroup (Fin 4) k} {K₁ K₂ : Subgroup (projectiveSL 4 k)}
     (hc : Sp4Rec.PairConfig (projectiveSL 4 k) (proj 4 k g) K₁ K₂) :
@@ -128,7 +124,7 @@ theorem exists_frame_of_pairConfig {k : Type} [Field k] [Finite k] (htwo : (2 : 
   have hdT : LinearMap.det T = 1 := by
     rw [hTdef, splitMatrixOperator, CatalogueBProjectiveCoordinates.matrixActionEquiv_toLinearMap]
     change LinearMap.det (Matrix.toLin' (g : Matrix (Fin 4) (Fin 4) k)) = 1
-    rw [LinearMap.det_toLin']
+    rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact g.2
   change LinearMap.det T = b.val ^ positiveMatrixDimension A b.val *
     (-b.val) ^ negativeMatrixDimension A b.val at hdetT

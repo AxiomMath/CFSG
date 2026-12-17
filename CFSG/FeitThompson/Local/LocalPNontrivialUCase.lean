@@ -27,6 +27,10 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -81,12 +85,12 @@ theorem coprime_natCard_relIndex_commutator [Finite G] {M K : Subgroup G} (hKM :
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKM).toEquiv
   have hMle : (⁅M, M⁆ : Subgroup G) ≤ M := Subgroup.commutator_le_self M
   have hidx : (⁅M, M⁆ : Subgroup G).relIndex M = Nat.card ↥K := by
-    have h := natCard_mul_relIndex hMle
+    have h := ComponentClassification.AutL2Facts.card_mul_relIndex hMle
     rw [hcard] at h
     exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h
   have hidxK : (K.subgroupOf M).index = Nat.card ↥(⁅M, M⁆ : Subgroup G) := by
     have h : Nat.card ↥K * (K.subgroupOf M).index = Nat.card ↥M := by
-      have := natCard_mul_relIndex hKM
+      have := ComponentClassification.AutL2Facts.card_mul_relIndex hKM
       simpa [Subgroup.relIndex] using this
     rw [hcard, mul_comm (Nat.card ↥(⁅M, M⁆ : Subgroup G))] at h
     exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h
@@ -152,13 +156,13 @@ theorem FBG_local_p_nontrivial_U_case
   obtain ⟨hKprime, hbeta, hnil, -, -⟩ :=
     FBG_kappa_nontrivial_complement_structure h₃ h₅ h₆ h₇ h₈ G hG M K U hres
   obtain ⟨Y, hY⟩ :=
-    CFSG.FeitThompson.exists_isSylowProduct (mixedFitting M)
+    LocalTypeIAlternative.exists_isSylowProduct (mixedFitting M)
       {p : ℕ | p.Prime ∧ p ∉ sigmaPrimes M}
   obtain ⟨hHS, hSbot, -, -, hdirect, -, hHle, -, -⟩ := h₁ G hG M hM hnil Y hY
   have hSF : sigmaCore M ≤ mixedFitting M := hdirect.left_le
   have hFbot : mixedFitting M ≠ ⊥ := fun h => hSbot (le_bot_iff.1 (h ▸ hSF))
   have hnormF : normalizer (sharp (mixedFitting M)) = M := by
-    rw [sharp_eq, normalizer_sdiff_singleton_one]
+    rw [sharp_eq, normalizer_diff_one]
     exact normalizer_eq_of_isCoatom hM hFbot (mixedFitting_le M) (le_normalizer_mixedFitting M)
   have hσne : (sigmaPrimes M).Nonempty := sigmaPrimes_nonempty_of_sigmaCore_ne_bot hSbot
   have hdisj : ∀ g : G, g ∉ M →
@@ -186,7 +190,7 @@ theorem FBG_local_p_nontrivial_U_case
     CFSG.FeitThompson.natCard_of_isSemidirect hsemi
   have hHM : hallCoreIn (⁅M, M⁆ : Subgroup G) = hallCoreIn M :=
     hallCoreIn_eq_of_normal_hall (Subgroup.commutator_le_self M)
-      (normal_subgroupOf_commutator_self M)
+      (normal_commutator_subgroupOf M)
       (coprime_natCard_relIndex_commutator hsetup.le_M_K hsetup.hall_K hcard) hHle
   exact ⟨hKprime, hTI, hHM, hHS⟩
 

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Co1PRecsOK
 public import CFSG.Certificates.Kernel.Co1PPinSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -37,14 +39,6 @@ theorem walkK_flag (act : Nat → Nat → Nat) (ng : Nat) : ∀ (rs : List (Nat 
         exact aux _ _ _
       exact aux2 _
 
-theorem ble_true {a b : Nat} (h : a ≤ b) : Nat.ble a b = true := by
-  rw [Nat.ble_eq]
-  exact h
-
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
 theorem recsOKK_of_pins {ng : Nat} {R : Nat → Nat} : ∀ (rs : List (Nat × Nat)) (k h : Nat),
     recsEqK R rs k = true → (∀ j < rs.length, recAtK ng R (k + j) = true) →
     (0 < rs.length → h ≤ R k / 8) → recsOKK ng rs h (k + 1) = true
@@ -67,14 +61,14 @@ theorem recsOKK_of_pins {ng : Nat} {R : Nat → Nat} : ∀ (rs : List (Nat × Na
         exact hj') (fun hpos => by
         have c1 := hc 1 (by simp; omega)
         obtain ⟨c5, -⟩ := CFSG.KC.TreeK.andB_true c1
-        rcases orB_true c5 with c6 | c6
+        rcases Co1M.orB_true c5 with c6 | c6
         · exact absurd (Nat.eq_of_beq_eq_true c6) (by omega)
         · exact Nat.le_of_ble_eq_true c6)
     change CFSG.KLie.CT.andB (CFSG.KLie.CT.andB (Nat.ble h r.1) (CFSG.KLie.CT.andB (Nat.blt r.1 (k + 1)) (Nat.blt r.2 ng)))
       (recsOKK ng rs r.1 (k + 1 + 1)) = true
     have c3' : R k / 8 ≤ k := Nat.le_of_ble_eq_true c3
     have c4' : Nat.blt (R k % 8) ng = true := c4
-    rw [e1, e2, ble_true (hh (by simp)), blt_true (Nat.lt_succ_of_le c3'), c4', ih]
+    rw [e1, e2, ble_true (hh (by simp)), blt_t (Nat.lt_succ_of_le c3'), c4', ih]
     rfl
 
 theorem treePts_flag (act : Nat → Nat → Nat) (ng root : Nat) (rs : List (Nat × Nat)) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916Wreath
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -85,7 +86,7 @@ theorem WrData.bP {P B : Subgroup G} {a c b : G} (h : WrData P a c b B) : b ∈ 
 
 theorem WrData.PB {P B : Subgroup G} {a c b : G} (h : WrData P a c b B) :
     ∀ x ∈ P, x ∈ B ∨ x * b ∈ B := fun _ hx =>
-  mem_or_mul_mem_of_closure h.b2 h.bN (h.P_eq ▸ hx)
+  mem_or_mul_mem_of_mem_sup h.b2 h.bN (h.P_eq ▸ hx)
 
 theorem WrData.conj {P B : Subgroup G} {a c b : G} (h : WrData P a c b B) (i j : ℤ) :
     b * (a ^ i * c ^ j) * b⁻¹ = c ^ i * a ^ j := by

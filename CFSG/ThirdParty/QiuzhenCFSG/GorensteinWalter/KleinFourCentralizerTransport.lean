@@ -7,6 +7,7 @@ public meta import Mathlib.Data.Fintype.Perm
 public meta import Mathlib.Algebra.Group.End
 public meta import Mathlib.GroupTheory.Subgroup.Center
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 namespace CFSG
 end CFSG
@@ -26,17 +27,6 @@ namespace CFSG.GorensteinWalter
 universe u
 
 open scoped Pointwise
-
-public theorem isKleinFour_map_mulEquiv
-    {G : Type u} [Group G] [Finite G]
-    (V : Subgroup G) (hV : IsKleinFour V) (e : G ≃* G) :
-    IsKleinFour (V.map e.toMonoidHom) := by
-  let eV : V ≃* V.map e.toMonoidHom :=
-    Subgroup.equivMapOfInjective V e.toMonoidHom e.injective
-  exact {
-    card_four := (Nat.card_congr eV.toEquiv).symm.trans hV.card_four
-    exponent_two := (Monoid.exponent_eq_of_mulEquiv eV.symm).trans hV.exponent_two
-  }
 
 public theorem isKleinFour_map_mulEquiv_cross
     {G H : Type*} [Group G] [Group H]
@@ -144,22 +134,6 @@ public theorem no_kleinFour_centralizes_odd_cyclic_of_conjugate_torus
     simpa [A0, V0] using centralizer_map_le_of_conj A V g hVleC
   exact no_kleinFour_centralizes_odd_rotation_of_normalizer
     U A0 V0 w hA0ne hA0rot hA0odd hUcyc hwU hwsq hwinv hN hV0K hV0leC
-
-public theorem center_eq_bot_perm_fin4 :
-    Subgroup.center (Equiv.Perm (Fin 4)) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  exact (by
-    decide +kernel :
-      ∀ x : Equiv.Perm (Fin 4),
-        x ∈ Subgroup.center (Equiv.Perm (Fin 4)) → x = 1)
-
-public theorem center_eq_bot_alternatingGroup_four :
-    Subgroup.center (alternatingGroup (Fin 4)) = ⊥ := by
-  exact alternatingGroup.center_eq_bot (by norm_num)
-
-public theorem center_eq_bot_alternatingGroup_five :
-    Subgroup.center (alternatingGroup (Fin 5)) = ⊥ := by
-  exact alternatingGroup.center_eq_bot (by norm_num)
 
 public theorem no_kleinFour_of_isPGroup_odd
     {G : Type u} [Group G] [Finite G]

@@ -197,7 +197,7 @@ theorem gmf_C₀_closed (hc : ∀ g : G, g * t * g⁻¹ ∈ swapS₂ P U T → g
     intro c hc hcS
     obtain ⟨hcS₀, hcA⟩ := mem_inf.mp hc
     exact hW.gmf_mem_A_of_comm hcS (mem_centralizer_singleton_iff.mp (mem_inf.mp hcS₀).2)
-      fun e he => ((mem_centralizer_iff.mp hcA) e (mem_sup_left he)).symm
+      fun e he => ((mem_centralizer_iff.mp hcA) e (Subgroup.mem_sup_left he)).symm
   have hyS : y ∉ U ⊔ T := fun h => hyA (hC₀SU y hyC₀ h)
   have hC₀cases : ∀ c ∈ C₀, c ∈ A ∨ y⁻¹ * c ∈ A := by
     intro c hc

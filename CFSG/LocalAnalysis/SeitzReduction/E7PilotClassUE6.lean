@@ -6,6 +6,7 @@ public import CFSG.LieType.CurtisTits.ExceptionalQuasisimple
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LieType.Steinberg.Isogeny.Lift
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -82,16 +83,6 @@ section Commutators
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem intCast_eq_one_of_charTwo' {C : ℤ} (h : C = 1 ∨ C = -1) : (C : K) = 1 := by
-  rcases h with rfl | rfl
-  · exact Int.cast_one
-  · rw [Int.cast_neg, Int.cast_one, CharTwo.neg_eq]
-
-theorem eq_one_of_isSign_of_charTwo' {σ : K} (h : IsSign σ) : σ = 1 := by
-  rcases h with h | h
-  · exact h
-  · rw [h, CharTwo.neg_eq]
-
 set_option maxRecDepth 100000 in
 theorem add_self_not_mem_rootFinset_E6 :
     ∀ γ ∈ rootFinset .E6, γ + γ ∉ rootFinset .E6 := by
@@ -119,7 +110,7 @@ theorem commutator_e6LeviPar_of_isRoot {α β : Fin (Tag.rank .E6) → ℤ} (hα
         ((e6LeviPar K β d : adjointGroup .E7 K) : ModGL .E7 K)⁆ from
       map_commutatorElement (adjointGroup .E7 K).subtype _ _,
     coe_e6LeviPar, coe_e6LeviPar, coe_e6LeviPar, hF K c d,
-    intCast_eq_one_of_charTwo' hC, one_mul, e6Embed_add]
+    intCast_eq_one_of_charTwo hC, one_mul, e6Embed_add]
 
 omit [CharP K 2] in
 theorem commutator_e6LeviPar_of_not_isRoot {α β : Fin (Tag.rank .E6) → ℤ} (hα : IsRoot .E6 α)
@@ -147,7 +138,7 @@ theorem commutator_xm_of_isRoot_of_charTwo_E6
     (c d : K) :
     ⁅e6Data_valid.xm K α c, e6Data_valid.xm K β d⁆ = e6Data_valid.xm K (α + β) (c * d) := by
   obtain ⟨σ, hσ, h⟩ := (e6Data_valid.commutator_xm K hα hβ hne).1 hr
-  rw [h, eq_one_of_isSign_of_charTwo' hσ, one_mul]
+  rw [h, Timmesfeld.LieEmbed.isSign_eq_one hσ, one_mul]
 
 theorem sameCommutators_xm_e6LeviPar
     {α β : Fin (Tag.rank .E6) → ℤ} (hα : IsRoot .E6 α) (hβ : IsRoot .E6 β) (hne : α + β ≠ 0) :

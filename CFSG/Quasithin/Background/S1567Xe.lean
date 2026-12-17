@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.S1567Cm
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,12 +26,6 @@ theorem normalizer_eq_sup (k : Ctx67 G T Mc M V₁ V₂ E t) :
       _ ≤ (M ⊓ Subgroup.normalizer (E : Set G)) ⊔ Subgroup.centralizer (E : Set G) :=
         sup_le_sup_right (YE_TE_le_ME k.c) _
   · exact sup_le inf_le_right (Subgroup.centralizer_le_normalizer _)
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_CE (E : Subgroup G) :
-    Subgroup.normalizer (E : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (E : Set G) : Set G) :=
-  B2F.le_normalizer_centralizer le_rfl
 
 theorem isSylowTwoOf_SE (k : Ctx67 G T Mc M V₁ V₂ E t) :
     IsSylowTwoOf (T ⊓ Subgroup.centralizer (E : Set G)) (Subgroup.centralizer (E : Set G)) := by
@@ -92,7 +88,7 @@ theorem relIndex_SE_CE (k : Ctx67 G T Mc M V₁ V₂ E t)
       ((M ⊓ Subgroup.normalizer (E : Set G)) ⊓ Subgroup.centralizer (E : Set G)).relIndex
         (Subgroup.centralizer (E : Set G)) := by
     rw [e1, M_inf_CE_eq k hidx]
-  rw [e2, relIndex_inf_eq_relIndex_sup (inf_le_right.trans (normalizer_le_normalizer_CE E)),
+  rw [e2, GH74.QTGen4.DSGen4.sylowS_relIndex_inf (inf_le_right.trans (normalizer_le_normalizer_CE E)),
     ← normalizer_eq_sup k]
   exact hidx
 
@@ -100,7 +96,7 @@ theorem CE_eq_XE_sup_SE (k : Ctx67 G T Mc M V₁ V₂ E t)
     (hidx : (M ⊓ Subgroup.normalizer (E : Set G)).relIndex (Subgroup.normalizer (E : Set G)) = 3) :
     XE153 E ⊔ (T ⊓ Subgroup.centralizer (E : Set G)) = Subgroup.centralizer (E : Set G) :=
   sup_eq_of_relIndex_two_pow_of_odd (oTwoUpper_le _) inf_le_right
-    (relIndex_oTwoUpper_eq_two_pow _) (by rw [relIndex_SE_CE k hidx]; decide)
+    (S1421.relIndex_oTwoUpper_two_pow _) (by rw [relIndex_SE_CE k hidx]; decide)
 
 omit [Finite G] in
 theorem XE_normal_153 (E : Subgroup G) :
@@ -144,7 +140,7 @@ theorem isSylowTwoOf_SE_inf_XE (k : Ctx67 G T Mc M V₁ V₂ E t) :
 theorem relIndex_SE_inf_XE (k : Ctx67 G T Mc M V₁ V₂ E t)
     (hidx : (M ⊓ Subgroup.normalizer (E : Set G)).relIndex (Subgroup.normalizer (E : Set G)) = 3) :
     ((T ⊓ Subgroup.centralizer (E : Set G)) ⊓ XE153 E).relIndex (XE153 E) = 3 := by
-  rw [relIndex_inf_eq_relIndex_sup (SE_le_normalizer_XE E), sup_comm,
+  rw [GH74.QTGen4.DSGen4.sylowS_relIndex_inf (SE_le_normalizer_XE E), sup_comm,
     CE_eq_XE_sup_SE k hidx]
   exact relIndex_SE_CE k hidx
 
@@ -169,7 +165,7 @@ theorem XE_quot_153 (k : Ctx67 G T Mc M V₁ V₂ E t)
     refine ⟨mulEquivOfPrimeCardEq (p := 3) hcard ?_⟩
     rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
   · exfalso
-    exact not_nonempty_oTwoQuot_equiv_perm_three (oTwoUpper_oTwoUpper _).symm
+    exact not_nonempty_oTwoQuot_equiv_perm_three (S15221.oTwoUpper_idem_eq _).symm
       (nonempty_quotient_pCore_of_relIndex_eq_three' hsyl hidx3 hN)
 
 end Xe

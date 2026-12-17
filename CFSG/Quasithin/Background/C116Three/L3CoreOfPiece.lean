@@ -4,6 +4,7 @@ import CFSG.Quasithin.Background.G64RealizeSec
 public import CFSG.Quasithin.Background.B4L3Coord
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C116Three.ModuleDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,14 +14,7 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.R3c23 CFSG.Ass
 
 variable {V : Type} [CommGroup V]
 
-private theorem l3core_card_of_nat {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
-    {Γ : Subgroup (Matrix.GeneralLinearGroup ι F)} {L : Subgroup (MulAut V)} {U Z : Subgroup V}
-    (h : (FFModel.nat Γ).Realizes L U Z) : Nat.card ↥L = Nat.card ↥Γ := by
-  obtain ⟨π, hπ⟩ := h
-  exact (Nat.card_congr (Equiv.ofBijective π
-    ⟨G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful Γ) hπ, hπ.1⟩)).symm
-
-private theorem l3core_card_L32 {G : Subgroup (MulAut V)} (hL : IsL32 G) :
+public theorem l3core_card_L32 {G : Subgroup (MulAut V)} (hL : IsL32 G) :
     Nat.card ↥G = 168 := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hL
   rw [Nat.card_congr e.toEquiv]
@@ -53,25 +47,17 @@ private theorem l3core_sl2_ne {q : ℕ} (hq : 1 < q) (h : 168 = q * (q ^ 2 - 1))
 private theorem l3core_not_sl2 {G : Subgroup (MulAut V)} {W C : Subgroup V} {n : ℕ}
     (hG : Nat.card ↥G = 168) (h : BinaryNaturalSL G W C 2 n) : False := by
   obtain ⟨K, _, _, _, hR⟩ := h
-  have h1 := l3core_card_of_nat hR
+  have h1 := R3c23.pairB_card_eq_of_nat_realizes hR
   rw [hG, CFSG.Open.StatedAPI.card_statedSL_two K] at h1
   exact l3core_sl2_ne (Finite.one_lt_card (α := K)) h1
-
-private theorem l3core_card_perm_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
 
 private theorem l3core_not_sym5 {G : Subgroup (MulAut V)} {W C : Subgroup V}
     (hG : Nat.card ↥G = 168) (h : SymmetricNatural G W C 5) : False := by
   obtain ⟨π, hπ⟩ := h
   have hle : Nat.card ↥G ≤ Nat.card (Equiv.Perm (Fin 5)) :=
     Nat.card_le_card_of_surjective (π : Equiv.Perm (Fin 5) →* ↥G) hπ.1
-  rw [hG, l3core_card_perm_five] at hle
+  rw [hG, card_perm_five] at hle
   omega
-
-private theorem l3core_modComm_le {G : Subgroup (MulAut V)} {W : Subgroup V}
-    (hinv : ∀ g ∈ G, ∀ w ∈ W, g w ∈ W) : modComm G W ≤ W :=
-  XMod.commOf_le_of_isInv (fun a l hl => hinv (a : MulAut V) a.2 l hl)
 
 private theorem l3core_modComm_le_commV {G : Subgroup (MulAut V)} (W : Subgroup V) :
     modComm G W ≤ commV G := by
@@ -84,7 +70,7 @@ theorem bnat_m_eq_one {G : Subgroup (MulAut V)} {U Z : Subgroup V} (hL : IsL32 G
     (h : BinaryNaturalSL G U Z 3 m) : m = 1 := by
   obtain ⟨F, _, _, hF, hR⟩ := h
   have hG : Nat.card ↥G = 168 := l3core_card_L32 hL
-  have h1 := l3core_card_of_nat hR
+  have h1 := R3c23.pairB_card_eq_of_nat_realizes hR
   rw [CFSG.Open.StatedAPI.card_statedSL_three F, hF, hG] at h1
   have hq : 2 ≤ 2 ^ m := by
     have h0 : 1 < Nat.card F := Finite.one_lt_card
@@ -117,7 +103,7 @@ theorem l3Core_of_piece {G : Subgroup (MulAut V)} {W C : Subgroup V} (hL : IsL32
     subst hm1
     exact ⟨I ⟨0, by norm_num⟩, hI0W, hI0W.trans hW.le, BinaryNaturalSL.toL3Coord hBNS⟩
   ·
-    exact ⟨modComm G W ⊔ C, sup_le (l3core_modComm_le hinv) hCW,
+    exact ⟨modComm G W ⊔ C, sup_le (G64.modComm_le_of_inv hinv) hCW,
       sup_le (le_trans (l3core_modComm_le_commV W) le_sup_left) le_sup_right,
       BinaryNaturalSL.toL3Coord hc⟩
 

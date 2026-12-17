@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.BHS6.BlockModule
 public import CFSG.CGT.PushingUpLit.BHS6.FaithfulSL
 public import CFSG.Quasithin.EmptyFaithful.S145Cop
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -18,12 +20,6 @@ omit [Group Γ] in
 theorem isPGroup_autOn [Group Γ] {V J : Subgroup Γ} (hJ : IsPGroup 2 ↥J)
     (_hJV : J ≤ Subgroup.normalizer (V : Set Γ)) : IsPGroup 2 ↥(autOn J V) :=
   CFSG.Quasithin.AutOn.isPGroup_autOn hJ
-
-omit [Group Γ] in
-theorem autOn_le_normalizer_autOn [Group Γ] {V X E : Subgroup Γ}
-    (_hXV : X ≤ Subgroup.normalizer (V : Set Γ)) (hXE : X ≤ Subgroup.normalizer (E : Set Γ)) :
-    autOn X V ≤ Subgroup.normalizer (autOn E V : Set (MulAut ↥V)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hXE
 
 section Finite
 
@@ -60,41 +56,6 @@ theorem card_le_relIndex_mul_card_of_isMaxElemAbelian {S A V : Subgroup Γ}
     rw [bot_inf_eq, Subgroup.relIndex_self, h2, one_mul] at h1
     exact h1
 
-theorem exists_ne_one_fixed_of_isPGroup {W P : Subgroup Γ}
-    (hW : IsPGroup 2 ↥W) (hWne : W ≠ ⊥) (hP : IsPGroup 2 ↥P)
-    (hPW : P ≤ Subgroup.normalizer (W : Set Γ)) :
-    ∃ w ∈ W, w ≠ 1 ∧ ∀ p ∈ P, p * w * p⁻¹ = w := by
-  classical
-  let _ : MulAction ↥P ↥W := MulAction.compHom ↥W (actOn W P hPW)
-  have hsm : ∀ (p : ↥P) (w : ↥W), ((p • w : ↥W) : Γ) = (p : Γ) * w * (p : Γ)⁻¹ := fun p w =>
-    actOn_apply_coe hPW p w
-  have hmod := hP.card_modEq_card_fixedPoints ↥W
-  have h2 : 2 ∣ Nat.card ↥W := by
-    have : Nontrivial ↥W := (Subgroup.nontrivial_iff_ne_bot W).mpr hWne
-    obtain ⟨n, hn, hcard⟩ := (hW.nontrivial_iff_card).mp inferInstance
-    rw [hcard]
-    exact dvd_pow_self 2 hn.ne'
-  have h3 : 2 ∣ Nat.card (MulAction.fixedPoints ↥P ↥W) := by
-    have := (Nat.modEq_zero_iff_dvd).mpr h2
-    exact (Nat.modEq_zero_iff_dvd).mp (hmod.symm.trans this)
-  have h1mem : (1 : ↥W) ∈ MulAction.fixedPoints ↥P ↥W := fun p => map_one (actOn W P hPW p)
-  have : Nonempty ↑(MulAction.fixedPoints ↥P ↥W) := ⟨⟨1, h1mem⟩⟩
-  have hgt : 1 < Nat.card (MulAction.fixedPoints ↥P ↥W) := by
-    have hpos : 0 < Nat.card (MulAction.fixedPoints ↥P ↥W) := Nat.card_pos
-    have := Nat.le_of_dvd hpos h3
-    omega
-  have hnt : Nontrivial ↑(MulAction.fixedPoints ↥P ↥W) := Finite.one_lt_card_iff_nontrivial.mp hgt
-  obtain ⟨⟨w, hw⟩, hwne⟩ := exists_ne (⟨1, h1mem⟩ : ↑(MulAction.fixedPoints ↥P ↥W))
-  refine ⟨(w : Γ), w.2, ?_, fun p hp => ?_⟩
-  · intro h
-    apply hwne
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa using h
-  · have := congrArg (fun x : ↥W => (x : Γ)) (hw ⟨p, hp⟩)
-    rw [hsm] at this
-    exact this
-
 variable {G T E S : Subgroup Γ}
 
 theorem pCoreOf_le_sylow (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E)
@@ -109,7 +70,7 @@ theorem mem_omegaOneCenter_thompsonJ_of_centralizes {S : Subgroup Γ} {w : Γ} (
     (hc : ∀ A, IsMaxElemAbelian S A → ∀ a ∈ A, a * w = w * a) :
     w ∈ omegaOneCenterOf (thompsonJ S) := by
   have hz : IsElemAbelian 2 (Subgroup.zpowers w) := by
-    refine isElemAbelian_of_forall' (fun x hx y hy => ?_) (fun x hx => ?_)
+    refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun x hx y hy => ?_) (fun x hx => ?_)
     · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact (zpow_add w i j).symm.trans ((add_comm i j ▸ zpow_add w j i))
@@ -147,9 +108,9 @@ theorem exists_fixed_noncentral_sl (hG : CharTwo G) (hT : IsSylowOf 2 T G)
       ∀ A, IsMaxElemAbelian S A → ∀ a ∈ A, a * w = w * a := by
   classical
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hperf : ⁅E, W⁆ = W := by rw [Subgroup.commutator_comm]; exact hE.perfect
   have hWS : W ≤ S := pCoreOf_le_sylow hG hT hE hS
   have hJW : thompsonJ S ≤ Subgroup.normalizer (W : Set Γ) :=
@@ -166,7 +127,7 @@ theorem exists_fixed_noncentral_sl (hG : CharTwo G) (hT : IsSylowOf 2 T G)
     exact Nat.le_self_pow (by omega) 2
   have hQ : IsPGroup 2 ↥(autOn (thompsonJ S) W) := isPGroup_autOn hJ2 hJW
   have hQN : autOn (thompsonJ S) W ≤ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hJW hJ
+    H13.Ch9.autOn_le_normalizer hJW hJ
   let 𝒜 : Set (Subgroup (MulAut ↥W)) :=
     {B | ∃ A, IsMaxElemAbelian S A ∧ ¬ A ≤ Subgroup.centralizer (W : Set Γ) ∧ B = autOn A W}
   have hne : 𝒜.Nonempty := by
@@ -178,11 +139,11 @@ theorem exists_fixed_noncentral_sl (hG : CharTwo G) (hT : IsSylowOf 2 T G)
     have hAJ : A ≤ thompsonJ S := B6.le_thompsonJ hA
     have hAN : A ≤ Subgroup.normalizer (W : Set Γ) := hAJ.trans hJW
     refine ⟨autOn_le_autOn W hAJ, isElemAbelian2_autOn hWe hA.2.1 hAN,
-      autOn_ne_bot_of_not_le_centralizer hAN hAc, ?_⟩
-    rw [card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
+      AutOn.autOn_ne_bot_of_not_le_centralizer hAN hAc, ?_⟩
+    rw [AutOn.card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
     exact card_le_relIndex_mul_card_of_isMaxElemAbelian hA hWe hWS hAN
   obtain ⟨U, -, -, hUeq, hnfix, -⟩ := sl_family D hF hQ hQN hne h𝒜
-  obtain ⟨w, hwU, hwE⟩ := IsConcreteLE.not_le_iff_exists.mp hnfix
+  obtain ⟨w, hwU, hwE⟩ := not_le_iff_exists_mem_notMem.mp hnfix
   refine ⟨(w : Γ), w.2, ?_, fun A hA a ha => ?_⟩
   · intro hc
     apply hwE
@@ -224,10 +185,10 @@ theorem exists_fixed_noncentral_alt (hG : CharTwo G) (hT : IsSylowOf 2 T G)
   classical
   have hchar := charTwo_of_isBTBlock hG hT hE
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
   have hV2 : ∀ v : ↥W, v ^ 2 = 1 := fun v => Subtype.ext (by simpa [sq] using hWe.2 v v.2)
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hperf : ⁅E, W⁆ = W := by rw [Subgroup.commutator_comm]; exact hE.perfect
   have hWS : W ≤ S := pCoreOf_le_sylow hG hT hE hS
   have hJW : thompsonJ S ≤ Subgroup.normalizer (W : Set Γ) :=
@@ -245,13 +206,13 @@ theorem exists_fixed_noncentral_alt (hG : CharTwo G) (hT : IsSylowOf 2 T G)
       have hAJ : A₁ ≤ thompsonJ S := B6.le_thompsonJ hA₁
       have hAN : A₁ ≤ Subgroup.normalizer (W : Set Γ) := hAJ.trans hJW
       have hAN' : autOn A₁ W ≤ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-        autOn_le_normalizer_autOn hAN (hAJ.trans hJ)
+        H13.Ch9.autOn_le_normalizer hAN (hAJ.trans hJ)
       have hAw : Nat.card ↥W ≤ Nat.card ↥(autOn A₁ W) * Nat.card ↥(fixV (autOn A₁ W)) := by
-        rw [card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
+        rw [AutOn.card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
         exact card_le_relIndex_mul_card_of_isMaxElemAbelian hA₁ hWe hWS hAN
       have hodd : Odd (2 * m + 1) := ⟨m, rfl⟩
       have hEA := alt_commutator_ne_bot D hodd (by omega) hAN'
-        (autOn_ne_bot_of_not_le_centralizer hAN hA₁c)
+        (AutOn.autOn_ne_bot_of_not_le_centralizer hAN hA₁c)
       exact (alt_core hV2 hodd (by omega) D hAN' (isElemAbelian2_autOn hWe hA₁.2.1 hAN) hAw
         hEA).1
     · have hm1 : m = 1 := by omega
@@ -271,7 +232,7 @@ theorem exists_fixed_noncentral_alt (hG : CharTwo G) (hT : IsSylowOf 2 T G)
     rw [hfixbot, Subgroup.mem_bot] at h1
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val h1)
   refine ⟨hbot, ?_⟩
-  obtain ⟨w, hwW, hw1, hwfix⟩ := exists_ne_one_fixed_of_isPGroup
+  obtain ⟨w, hwW, hw1, hwfix⟩ := exists_ne_one_forall_conj_eq
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 E) (pCoreOf_ne_bot hE hchar) hJ2 hJW
   refine ⟨w, hwW, fun hc => hw1 (Subgroup.mem_bot.mp (hbot ▸ ⟨hwW, hc⟩)), fun A hA a ha => ?_⟩
   have := hwfix a (B6.le_thompsonJ hA ha)
@@ -298,7 +259,7 @@ theorem exists_fixed_noncentral (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : Is
       intro A hAmax
       by_contra hAc
       exact hB ⟨A, hAmax, hAc⟩
-    obtain ⟨w, hwW, hwE⟩ := IsConcreteLE.exists_of_lt (inf_centralizer_lt_pCoreOf hE hchar)
+    obtain ⟨w, hwW, hwE⟩ := exists_mem_notMem_of_lt (inf_centralizer_lt_pCoreOf hE hchar)
     refine ⟨w, hwW, fun hc => hwE ⟨hwW, hc⟩, hmk w hwW fun A hAmax a ha => ?_⟩
     exact (Subgroup.mem_centralizer_iff.mp (hA A hAmax ha) w hwW).symm
 

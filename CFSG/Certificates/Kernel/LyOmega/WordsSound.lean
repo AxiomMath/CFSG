@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Certificates.Kernel.LyOmega.SoundMulCore
 
 public section
 
@@ -216,7 +217,7 @@ variable {φ}
 
 theorem LRep.mul {C : BConsts} (hC : bConstsOK C = true) {X Y : ℕ} {g h : G} (hX : LRep φ X g)
     (hY : LRep φ Y h) : LRep φ (fMul C X Y) (g * h) := by
-  obtain ⟨c, e⟩ := fMul_sound hC hX.canon hY.canon
+  obtain ⟨c, e⟩ := MC.fMul_sound hC hX.canon hY.canon
   exact ⟨c, by rw [e, hX.eq, hY.eq, map_mul]⟩
 
 variable {C : BConsts} (hC : bConstsOK C = true)

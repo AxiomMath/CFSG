@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.H13.NQS13410HK
 public import CFSG.Quasithin.H13.NQS13410V
 public import CFSG.Quasithin.H13.NQS13410X
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -55,7 +62,7 @@ theorem false_of_hatK_sym (h1332 : Stmt13_3_2)
   have hRK : R ≤ normalizer (K : Set G) := hRT.trans hTK
   have hL1TR : L₁ ⊔ T ≤ normalizer (R : Set G) := LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hNC : normalizer (W : Set G) ≤ normalizer (centralizer (W : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer W
+    normalizer_le_centralizer_normalizer W
   have hK0L1 : ∀ d ∈ A6.l0 K, d ^ 3 = 1 → d ≠ 1 → d ∈ L₁ := by
     intro d hd hd3 hd1
     have hdZ : d ∈ A6.o2Z K := oTwoRes_le _ hd
@@ -82,7 +89,7 @@ theorem false_of_hatK_sym (h1332 : Stmt13_3_2)
       refine rho_sign_of_comm KGHatA6.hatA6OddInverts_holds hhatK hKW ρ himg hker ho2Z r (hRK hr)
         fun d hd hd3 hdO => ?_
       have hd1 : d ≠ 1 := fun h => hdO (h ▸ one_mem _)
-      have hdR : d ∈ normalizer (R : Set G) := hL1TR (mem_sup_left (hK0L1 d hd hd3 hd1))
+      have hdR : d ∈ normalizer (R : Set G) := hL1TR (Subgroup.mem_sup_left (hK0L1 d hd hd3 hd1))
       have h1 : (r : G) * d * (r : G)⁻¹ * d⁻¹ ∈ R := by
         have h2 : d * (r : G)⁻¹ * d⁻¹ ∈ R := (mem_normalizer_iff.mp hdR _).mp (inv_mem hr)
         have e : (r : G) * d * (r : G)⁻¹ * d⁻¹ = (r : G) * (d * (r : G)⁻¹ * d⁻¹) := by group
@@ -90,17 +97,17 @@ theorem false_of_hatK_sym (h1332 : Stmt13_3_2)
         exact mul_mem hr h2
       obtain ⟨k, hk⟩ := hR2 ⟨_, h1⟩
       exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-    have hcR : c ∈ normalizer (R : Set G) := hL1TR (mem_sup_left hcL1)
+    have hcR : c ∈ normalizer (R : Set G) := hL1TR (Subgroup.mem_sup_left hcL1)
     have hcr : c * r * c⁻¹ ∈ R := (mem_normalizer_iff.mp hcR r).mp hr
     have hD := hTD ((⟨c, hcN⟩ : ↥(normalizer (W : Set G))) * r * ⟨c, hcN⟩⁻¹) (hRT hcr)
     rw [map_mul, map_mul, map_inv] at hD
     exact stab45_conj_D_K4 γ hγS hγ3 hγ1 _ (hTD r (hRT hr)) hsign hD
-  have hred := twoReduced_R2 (K ⊔ T)
+  have hred := NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)
   have hWe : IsElemAbelian 2 W := ⟨‹_›, fun w hw => hred.2.2.1.2 w (hW.1 hw)⟩
   have hW2 : IsPGroup 2 ↥W := fun w => ⟨1, Subtype.ext (by simpa using hWe.2 w w.2)⟩
   have hWK : W ≤ K := by
     rw [← hW.2.2.2.1]
-    have hWT : W ≤ T := (hW.1.trans (R2_le_pCoreOf (K ⊔ T))).trans
+    have hWT : W ≤ T := (hW.1.trans (reducedAggregate_le_pCoreOf (K ⊔ T))).trans
       (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl)
     exact le_normalizer_iff_commutator_le_right.mp (hWT.trans hTK)
   have hWR : W ≤ R := le_R_of_le S hTK hTsyl hL1K hWK hW2 hKW hTW
@@ -112,7 +119,7 @@ theorem false_of_hatK_sym (h1332 : Stmt13_3_2)
     omega
   obtain ⟨d, hdL0, hd3, hdO, hdec⟩ := A6.exists_l0_c hhatK.2.1
   have hdL1 : d ∈ L₁ := hK0L1 d hdL0 hd3 (fun h => hdO (h ▸ one_mem _))
-  have hdR : d ∈ normalizer (R : Set G) := hL1TR (mem_sup_left hdL1)
+  have hdR : d ∈ normalizer (R : Set G) := hL1TR (Subgroup.mem_sup_left hdL1)
   set U := A6.o2Z K with hU
   set I := R ⊓ centralizer (W : Set G) with hI
   have hUK : U ≤ K := A6.o2Z_le_L
@@ -143,8 +150,8 @@ theorem false_of_hatK_sym (h1332 : Stmt13_3_2)
   have hL1UI : L₁ ≤ normalizer ((U ⊔ I : Subgroup G) : Set G) :=
     le_normalizer_sup_of hIU hL1U hL1I
   have hKUI : K ≤ normalizer ((U ⊔ I : Subgroup G) : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun k hk x hx => ?_
-    obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hIU hx
+    refine CFSG.le_normalizer_of_conj fun k hk x hx => ?_
+    obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer hIU hx
     have hka : k * a * k⁻¹ ∈ U :=
       (mem_normalizer_iff.mp (A6.normalizer_L_le_o2Z (le_normalizer hk)) a).mp ha
     have hkb : k * b * k⁻¹ * b⁻¹ ∈ U := by
@@ -158,7 +165,7 @@ theorem false_of_hatK_sym (h1332 : Stmt13_3_2)
       · exact mul_mem ((mem_normalizer_iff.mp (hNC (hKW hk)) b).mp hbW) (inv_mem hbW)
     have e : k * (a * b) * k⁻¹ = (k * a * k⁻¹) * (k * b * k⁻¹ * b⁻¹) * b := by group
     rw [e]
-    exact mul_mem (mul_mem (mem_sup_left hka) (mem_sup_left hkb)) (mem_sup_right hb)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hka) (Subgroup.mem_sup_left hkb)) (Subgroup.mem_sup_right hb)
   set Y := pCoreOf 2 (U ⊔ I) with hY
   have hNY : normalizer ((U ⊔ I : Subgroup G) : Set G) ≤ normalizer (Y : Set G) :=
     LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
@@ -201,22 +208,22 @@ theorem not_hatK_of_hat (h1332 : Stmt13_3_2)
       rw [ho2Z]
       exact mem_inf.2 ⟨hcK, hcW⟩
     have hcK0 : c ∈ A6.l0 K :=
-      U3.mem_oTwoRes_of_odd hcZ (Nat.odd_iff.2 rfl : Odd 3) (by rw [← hc3, pow_orderOf_eq_one])
+      A6.mem_oTwoRes_of_odd hcZ (Nat.odd_iff.2 rfl : Odd 3) (by rw [← hc3, pow_orderOf_eq_one])
     exact false_of_l0_l0 S hhat hhatK hKM hTK hTsyl hcL0 hcK0 hc3
   have hKW : K ≤ normalizer (W : Set G) := hW.2.2.1
   have hsyl : IsSylowTwoOf (T ⊓ K) K :=
     A4.isSylowTwoOf_inf_normal hTsyl le_sup_left (sup_le le_normalizer hTK)
-  have hred := twoReduced_R2 (K ⊔ T)
+  have hred := NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)
   have hW2 : IsPGroup 2 ↥W := fun w => ⟨1, Subtype.ext (by
     simpa using (hred.2.2.1.2 w (hW.1 w.2)))⟩
   have hNL : normalizer (W : Set G) ≤ normalizer (K : Set G) := by
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨W, hW.2.1, hW2, rfl⟩ : IsTwoLocal (normalizer (W : Set G)))
     have := huniqK M' hM' ((sup_le hKW hTW).trans hle)
     exact this ▸ hle
   have hZT : ∀ w ∈ W, w ∈ centralizer (T : Set G) → w ∈ quasithinOmegaOneCenter T := by
     intro w hw hwT
-    have hwT' : w ∈ T := ((hW.1.trans (R2_le_pCoreOf (K ⊔ T))).trans
+    have hwT' : w ∈ T := ((hW.1.trans (reducedAggregate_le_pCoreOf (K ⊔ T))).trans
       (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl)) hw
     exact subset_closure ⟨⟨hwT', hwT⟩, hred.2.2.1.2 w (hW.1 hw)⟩
   rcases hmod with h6 | hc5
@@ -228,7 +235,7 @@ theorem not_hatK_of_hat (h1332 : Stmt13_3_2)
       have h1 := F.equiv g w
       constructor
       · intro h
-        have h2 : conjAct W g w = w := Subtype.ext (by rw [A5.conjAct_val]; exact h)
+        have h2 : conjAct W g w = w := Subtype.ext (by rw [M22F.conjAct_apply_m22f]; exact h)
         rw [h2] at h1
         exact (congrArg Subtype.val h1).symm
       · intro h
@@ -236,7 +243,7 @@ theorem not_hatK_of_hat (h1332 : Stmt13_3_2)
           rw [h1]
           exact Subtype.ext h
         have h3 := congrArg Subtype.val (F.ψ.injective h2)
-        rw [A5.conjAct_val] at h3
+        rw [M22F.conjAct_apply_m22f] at h3
         exact h3
     have hker : ∀ g, F.ρ g = 1 ↔ (g : G) ∈ centralizer (W : Set G) := by
       intro g
@@ -257,14 +264,14 @@ theorem not_hatK_of_hat (h1332 : Stmt13_3_2)
     have hψw₀ : (F.ψ w₀ : P6) = e0123 := by rw [hw₀, MulEquiv.apply_symm_apply]
     have hw₀T : (w₀ : G) ∈ centralizer (T : Set G) := mem_centralizer_iff.2 fun t ht => by
       have hD := F.T_D ⟨t, F.T_le ht⟩ ht
-      have h1 := (hfixiff ⟨t, F.T_le ht⟩ w₀).2 (by rw [hψw₀]; exact act4f_e0123_of_inD6 _ hD)
+      have h1 := (hfixiff ⟨t, F.T_le ht⟩ w₀).2 (by rw [hψw₀]; exact CFSG.Quasithin.H13.A6.act4f_e0123 _ hD)
       calc t * (w₀ : G) = t * w₀ * t⁻¹ * t := by group
         _ = w₀ * t := by rw [h1]
     have hfix : ∀ g : ↥(normalizer (W : Set G)), (g : G) * w₀ * (g : G)⁻¹ = w₀ →
         U3.Pres45 (F.ρ g) := fun g hg => by
       have h1 := (hfixiff g w₀).1 hg
       rw [hψw₀] at h1
-      exact pres45_of_act4f_fix _ h1
+      exact CFSG.Quasithin.H13.U3.pres45_of_act4f _ h1
     have hcount : ∀ A : Subgroup G, A ≤ normalizer (W : Set G) →
         (∀ a : ↥(normalizer (W : Set G)), (a : G) ∈ A → F.ρ a ∈ U3.K4List) →
         ¬ A ≤ centralizer (W : Set G) →
@@ -286,7 +293,7 @@ theorem not_hatK_of_hat (h1332 : Stmt13_3_2)
       have h1 := F.equiv g w
       constructor
       · intro h
-        have h2 : conjAct W g w = w := Subtype.ext (by rw [A5.conjAct_val]; exact h)
+        have h2 : conjAct W g w = w := Subtype.ext (by rw [M22F.conjAct_apply_m22f]; exact h)
         rw [h2] at h1
         exact (congrArg Subtype.val h1).symm
       · intro h
@@ -294,7 +301,7 @@ theorem not_hatK_of_hat (h1332 : Stmt13_3_2)
           rw [h1]
           exact Subtype.ext h
         have h3 := congrArg Subtype.val (F.ψ.injective h2)
-        rw [A5.conjAct_val] at h3
+        rw [M22F.conjAct_apply_m22f] at h3
         exact h3
     have hker : ∀ g, F.ρ g = 1 ↔ (g : G) ∈ centralizer (W : Set G) := by
       intro g
@@ -312,7 +319,7 @@ theorem not_hatK_of_hat (h1332 : Stmt13_3_2)
         have h2 := (hfixiff g w).1 (by rw [← mem_centralizer_iff.mp h1 w w.2, mul_inv_cancel_right])
         rw [hψw] at h2
         exact h2
-    set w₀ : ↥W := F.ψ.symm ⟨e45, mem_coreMod_e45⟩ with hw₀
+    set w₀ : ↥W := F.ψ.symm ⟨e45, CFSG.Quasithin.H13.A6.e45_mem⟩ with hw₀
     have hψw₀ : ((F.ψ w₀ : ↥(G6.coreMod 6)) : G6.PermMod 6) = e45 := by
       rw [hw₀, MulEquiv.apply_symm_apply]
     have hw₀T : (w₀ : G) ∈ centralizer (T : Set G) := mem_centralizer_iff.2 fun t ht => by

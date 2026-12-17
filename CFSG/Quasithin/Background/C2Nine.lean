@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.Quasithin.Background.A1bLemma126
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -38,11 +40,6 @@ theorem eq_of_perfect_of_pow_mem {X N : Subgroup G} (hX : ⁅X, X⁆ = X) (hNX :
   rw [QuotientGroup.eq] at h1
   simpa [Subgroup.mem_subgroupOf] using h1
 
-theorem oTwoUpper_eq_of_perfect {X : Subgroup G} (hX : ⁅X, X⁆ = X) : oTwoUpper X = X :=
-  eq_of_perfect_of_pow_mem hX (oTwoUpper_le X)
-    (Subgroup.normal_subgroupOf_of_le_normalizer (le_normalizer_oTwoUpper X))
-    fun _ hx => exists_pow_mem_oTwoUpper X hx
-
 theorem opResidual_eq_of_perfect {X : Subgroup G} (hX : ⁅X, X⁆ = X) : opResidual 2 X = X :=
   eq_of_perfect_of_pow_mem hX (opResidual_le 2 X) (opResidual_normal 2 X)
     fun _ hx => exists_pow_mem_opResidual hx
@@ -53,14 +50,14 @@ theorem conjClosure_le_M (h : HypC28 H R M L V) : conjClosure L M ≤ M := by
 
 theorem perfect_conjClosure_of_hyp (h : HypC28 H R M L V) :
     ⁅conjClosure L M, conjClosure L M⁆ = conjClosure L M :=
-  perfect_conjClosure (perfect_of_mem_cComp h.comp)
+  A3.conjClosure_perfect (perfect_of_mem_cComp h.comp)
 
 omit [Finite G] in
 theorem normal_conjClosure (L M : Subgroup G) : ((conjClosure L M).subgroupOf M).Normal :=
   Subgroup.normal_subgroupOf_of_le_normalizer (le_normalizer_conjClosure L M)
 
 theorem subnormal_conjClosure (h : HypC28 H R M L V) : IsSubnormal (conjClosure L M) M :=
-  A4.subnormal_of_normal (conjClosure_le_M h) (normal_conjClosure L M)
+  A3.subnormal_of_normal (conjClosure_le_M h) (normal_conjClosure L M)
 
 theorem comp_conjClosure (h : HypC28 H R M L V) : L ∈ cComp (conjClosure L M) :=
   cComp_mem_of_le h.comp (le_conjClosure L M) (conjClosure_le_M h)
@@ -178,7 +175,7 @@ theorem c2_9_two (h : HypC28 H R M L V) :
     conjClosure L M ≤ Subgroup.normalizer (R : Set G) ∧ IsTwoRadicalIn H R := by
   have hM0M := conjClosure_le_M h
   have hup : conjClosure L M = oTwoUpper (conjClosure L M) :=
-    (oTwoUpper_eq_of_perfect (perfect_conjClosure_of_hyp h)).symm
+    (H13.A5.oTwoUpper_eq_of_perfect' (perfect_conjClosure_of_hyp h)).symm
   have hmax : IsMaxSignalizer M (conjClosure L M) R :=
     (a4_2_4 hup (subnormal_conjClosure h) R).mpr h.sylow
   refine ⟨hmax.1.2.2, ?_⟩
@@ -216,7 +213,7 @@ theorem c2_9_three (hA3 : A3Orbits G) (h : HypC28 H R M L V) (hT : IsSylowTwoOf 
   have hcc : conjClosure L (M ⊓ X) = conjClosure L M := conjClosure_inf_eq hA3 h hT hTX
   have hRMX : R ≤ M ⊓ X := le_inf h.le_M hRX
   have hOM : pCoreOf 2 M ≤ M ⊓ X :=
-    le_inf (pCoreOf_le 2 M) ((B6.pCoreOf_two_le_of_isSylowTwoOf hT).trans hTX)
+    le_inf (pCoreOf_le 2 M) ((pCoreOf_le_of_isSylowTwoOf hT).trans hTX)
   have hOMO : pCoreOf 2 M ≤ pCoreOf 2 (M ⊓ X) :=
     le_pCoreOf_of_le_normalizer 2 hOM (fun g hg => le_normalizer_pCoreOf 2 M hg.1)
       (pCoreOf_isPGroup 2 M)
@@ -293,15 +290,11 @@ theorem oddCoreIn_inf_eq_bot {Q : Subgroup G} (hQ : IsPGroup 2 Q) (K : Subgroup 
     exact Nat.Coprime.pow_right n (Nat.coprime_two_right.mpr (odd_card_oddCoreIn K))
   exact disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard hcop)
 
-omit [Finite G] in
-theorem isPGroup_two_of_isElemAbelian {V : Subgroup G} (hV : IsElemAbelian 2 V) : IsPGroup 2 V :=
-  CFSG.Open.IsElemAbelian.isPGroup hV
-
 theorem frattiniIn_eq_bot_of_isElemAbelian {V : Subgroup G} (hV : IsElemAbelian 2 V) :
     frattiniIn V = ⊥ := by
   have hel : CFSG.IsElementaryAbelian 2 V :=
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 V).mpr hV
-  have : Fact (IsPGroup 2 V) := ⟨isPGroup_two_of_isElemAbelian hV⟩
+  have : Fact (IsPGroup 2 V) := ⟨LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV⟩
   have h1 : frattini V = ⊥ := CFSG.frattini_eq_bot_of_isElementaryAbelian (R := V) (p := 2)
   simp [frattiniIn, h1]
 
@@ -318,7 +311,7 @@ theorem c2_10_one (h : HypC28 H R M L V) : oddCoreIn H = ⊥ := by
     exact (CFSG.SectionRank.pRank_mono hp.one_lt (pCoreOf_le p H)).trans h1
   have hV : V ≤ Subgroup.centralizer (fusionOddCoreOf H : Set G) :=
     a126_one hM0H (opResidual_eq_of_perfect (perfect_conjClosure_of_hyp h)) (h.V_le.trans hM0H)
-      (isPGroup_two_of_isElemAbelian h.V_elem) h.V_comm hrank
+      (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian h.V_elem) h.V_comm hrank
       (frattiniIn_eq_bot_of_isElemAbelian h.V_elem)
   have hYM : oddCoreIn H ≤ M := by
     intro y hy
@@ -360,7 +353,7 @@ theorem c2_10_two (h : HypC28 H R M L V) : ∀ K : Subgroup G, IsComponentOf K H
   have hKq : CFSG.IsQuasisimple ↥K := A3.isQuasisimple_iff_open.mpr hK.2.2
   have hK'q : CFSG.IsQuasisimple ↥(K.subgroupOf M) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKM).symm hKq
-  have hK'sub : (K.subgroupOf M).IsSubnormal := (isSubnormal_iff_subgroupOf hKM).mp hsubM
+  have hK'sub : (K.subgroupOf M).IsSubnormal := (IsSubnormal.iff_subgroupOf hKM).mp hsubM
   have hR2 : (CFSG.Open.pCore 2 ↥M).Normal := CFSG.LieType.BorelTits.pCore_normal 2
   have hRsolv : Group.IsSolvable (CFSG.Open.pCore 2 ↥M) := by
     have : Group.IsNilpotent (CFSG.Open.pCore 2 ↥M) :=
@@ -393,7 +386,7 @@ theorem c2_10_three (h : HypC28 H R M L V) :
   refine ⟨hRC', h.pgroup, fun P hPC hP hRP => ?_⟩
   by_contra hPR
   have hlt : R < P := lt_of_le_of_ne hRP (fun heq => hPR (heq ▸ le_rfl))
-  obtain ⟨s, hsP, hsN, hsR⟩ := A4.exists_mem_normalizer_not_mem hP hlt
+  obtain ⟨s, hsP, hsN, hsR⟩ := exists_mem_normalizer_ssub_twoGroup hP hlt
   have hPN : P ⊓ Subgroup.normalizer (R : Set G) ≤
       centralizerSection M (conjClosure L M) (pCoreOf 2 (conjClosure L M)) := by
     intro x hx
@@ -422,9 +415,9 @@ theorem c2_10_five (h : HypC28 H R M L V) :
   have hNn : ((conjClosure L M).subgroupOf (H ⊓ Subgroup.normalizer (R : Set G))).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (hNM.trans (le_normalizer_conjClosure L M))
   have hup : conjClosure L M = oTwoUpper (conjClosure L M) :=
-    (oTwoUpper_eq_of_perfect (perfect_conjClosure_of_hyp h)).symm
+    (H13.A5.oTwoUpper_eq_of_perfect' (perfect_conjClosure_of_hyp h)).symm
   have hsub : IsSubnormal (conjClosure L M) (H ⊓ Subgroup.normalizer (R : Set G)) :=
-    A4.subnormal_of_normal hM0N hNn
+    A3.subnormal_of_normal hM0N hNn
   have hmax := (A4.isSylowTwoOf_iff_maximal.mp h.sylow).2.2
   have hRN : R ≤ H ⊓ Subgroup.normalizer (R : Set G) :=
     le_inf (h.le_M.trans h.le_H) Subgroup.le_normalizer
@@ -449,3 +442,36 @@ theorem c2_10_five (h : HypC28 H R M L V) :
     exact A4.isSylowTwoOf_mono h.sylow hRK hKC
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem opResidual_two_oTwoUpper152 (X : Subgroup G) :
+    opResidual 2 (oTwoUpper X) = oTwoUpper X := by
+  refine le_antisymm (opResidual_le 2 _) ?_
+  refine (Subgroup.closure_le _).mpr fun x hx => ?_
+  exact mem_opResidual_of_coprime (Subgroup.subset_closure hx) (Nat.coprime_two_right.mpr hx.2)
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.C48
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {R : Subgroup G} {M : Subgroup G} {L : Subgroup G} {V : Subgroup G}
+
+public theorem le_centralizer_V (h : HypC28 H R M L V) : R ≤ Subgroup.centralizer (V : Set G) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hM0R := (c2_9_two h).1
+  have hRP : R ≤ pCoreOf 2 (conjClosure L M ⊔ R) :=
+    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_right
+      (sup_le hM0R Subgroup.le_normalizer) h.pgroup
+  intro r hr
+  rw [Subgroup.mem_centralizer_iff]
+  intro v hv
+  have hvZ := h.V_center hv
+  exact ((Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hvZ).2) r (hRP hr)).symm
+
+end CFSG.Quasithin.C48

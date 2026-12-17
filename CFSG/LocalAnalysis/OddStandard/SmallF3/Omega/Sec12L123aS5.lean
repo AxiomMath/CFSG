@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -86,13 +87,6 @@ theorem sec123_normal_odd {X : Type*} [Group X] (e : X ≃* Equiv.Perm (Fin 5)) 
       rw [orderOf_eq_prime h5 hg1]
       exact ⟨2, rfl⟩
 
-theorem sec123_swap_of_involution {σ : Equiv.Perm (Fin 5)} (h2 : σ * σ = 1)
-    (hs : Equiv.Perm.sign σ = -1) : ∃ a b : Fin 5, a ≠ b ∧ σ = Equiv.swap a b := by
-  have key : ∀ σ : Equiv.Perm (Fin 5), σ * σ = 1 → Equiv.Perm.sign σ = -1 →
-      ∃ a b : Fin 5, a ≠ b ∧ σ = Equiv.swap a b := by
-    decide +kernel
-  exact key σ h2 hs
-
 theorem sec123_bijective {X : Type*} [Group X] (e : X ≃* Equiv.Perm (Fin 5))
     {ρ : X →* Equiv.Perm (Fin 5)} (h : Function.Injective ρ ∨ Function.Surjective ρ) :
     Function.Bijective ρ := by
@@ -120,7 +114,7 @@ theorem sec123_s0_alg {X : Type*} [Group X] (ρ₁ ρ₂ ρ₃ : X ≃* Equiv.Pe
     have hsq : ρ₂ (ρ₁.symm (Equiv.swap 0 1)) * ρ₂ (ρ₁.symm (Equiv.swap 0 1)) = 1 := by
       rw [← sq, ← hord2]
       exact pow_orderOf_eq_one _
-    exact sec123_swap_of_involution hsq h2
+    exact exists_swap_of_sign_eq_neg_one hsq h2
   · rw [← sec123_sign_eq ρ₁ ρ₃, MulEquiv.apply_symm_apply, hsgn]
 
 end CFSG.OddStandard.SmallF3.Omega

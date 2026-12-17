@@ -35,7 +35,7 @@ theorem false_of_outer_cases (hU33 : FactOut5U33) (hC27 : ASC27Statement G)
   have hcJ : CharTwo J := charTwo_of_mem_cComp hH hJc
   have h1 := (hC27 H R M J V hyp hJc hq hcJ hJM hR rfl).1
   have hkV : k ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_V hk hkR
-  have hJV : J ≤ Subgroup.normalizer (V : Set G) := le_normalizer_V J R
+  have hJV : J ≤ Subgroup.normalizer (V : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup J R
   have hD : J ⊓ Subgroup.centralizer (V : Set G) ≤ oTwoZIn J := inf_centralizer_le_oTwoZIn h1.2.1
   rcases asc27_cases hC27 hyp hJc hq hcJ hJM hR rfl with
     h | h | h | h | h | h | h | h | h | h | h

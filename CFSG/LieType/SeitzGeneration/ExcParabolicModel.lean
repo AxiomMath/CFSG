@@ -6,6 +6,7 @@ public import CFSG.Assembly.Defs
 public import CFSG.LieType.SeitzGeneration.Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Confinement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -17,48 +18,6 @@ open CFSG.Open CFSG.PreuniquenessRankFour.Helpers
   ∀ A R : Subgroup G, A ≤ N → IsElementaryAbelian p ↥A → p ^ 2 ≤ Nat.card A → R ≤ N →
     IsPGroup r ↥R → R ≠ ⊥ → A ≤ Subgroup.normalizer (R : Set G) →
     (⨆ a ∈ A, ⨆ (_ : a ≠ 1), N ⊓ Subgroup.centralizer ({a} : Set G)) = N
-
-theorem isElementaryAbelian_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {A : Subgroup G}
-    (h : IsElemAbelian p A) : IsElementaryAbelian p ↥A :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp h
-
-theorem isElemAbelian_comap_of_injective {G H : Type*} [Group G] [Group H] {p : ℕ} (f : G →* H)
-    (hf : Function.Injective f) {E : Subgroup H} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap f) := by
-  refine ⟨IsMulCommutative.of_comm fun a b => ?_, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply hf
-    have h := congrArg Subtype.val ((isMulCommutative_iff.mp hE.1)
-      (⟨f (a : G), a.2⟩ : E) ⟨f (b : G), b.2⟩)
-    change f ((a : G) * b) = f ((b : G) * a)
-    rw [map_mul, map_mul]
-    exact h
-  · apply hf
-    rw [map_pow, map_one]
-    exact hE.2 _ hx
-
-theorem closure_commute_eq_top_of_iSup {G : Type*} [Group G] (N : Subgroup G) (E₁ : Subgroup N)
-    (h : (⨆ a ∈ E₁.map N.subtype, ⨆ (_ : a ≠ 1), N ⊓ Subgroup.centralizer ({a} : Set G)) = N) :
-    Subgroup.closure {k : N | ∃ x ∈ E₁, x ≠ 1 ∧ k * x = x * k} = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  have hg : (g : G) ∈ ⨆ a ∈ E₁.map N.subtype, ⨆ (_ : a ≠ 1),
-      N ⊓ Subgroup.centralizer ({a} : Set G) := by
-    rw [h]
-    exact g.2
-  have hle : (⨆ a ∈ E₁.map N.subtype, ⨆ (_ : a ≠ 1), N ⊓ Subgroup.centralizer ({a} : Set G)) ≤
-      (Subgroup.closure {k : N | ∃ x ∈ E₁, x ≠ 1 ∧ k * x = x * k}).map N.subtype := by
-    refine iSup₂_le fun a ha => iSup_le fun ha1 => ?_
-    obtain ⟨x, hx, rfl⟩ := ha
-    have hx1 : x ≠ 1 := fun h => ha1 (by rw [h]; rfl)
-    intro c hc
-    obtain ⟨hcN, hcc⟩ := Subgroup.mem_inf.1 hc
-    rw [Subgroup.mem_centralizer_singleton_iff] at hcc
-    exact ⟨⟨c, hcN⟩, Subgroup.subset_closure ⟨x, hx, hx1, Subtype.ext hcc⟩, rfl⟩
-  obtain ⟨s, hs, hsg⟩ := hle hg
-  have hsg' : s = g := Subtype.ext hsg
-  rw [← hsg']
-  exact hs
 
 theorem planeGen_of_native {C G : Type*} [Group C] [Group G] {N : Subgroup G} (e : C ≃* N)
     (hZ : Subgroup.center N = ⊥) {r p : ℕ} (hgen : RootInvariantGeneration N r p)
@@ -85,7 +44,7 @@ theorem planeGen_of_native {C G : Type*} [Group C] [Group G] {N : Subgroup G} (e
   have hEmap : E₀.map (MulAut.conj : C →* MulAut C) = E := Subgroup.map_comap_eq_self hin
   have hE₀card : Nat.card E₀ = p ^ 2 := by
     rw [← hcard, ← hEmap, Subgroup.card_map_of_injective hconj]
-  have hE₀el : IsElemAbelian p E₀ := isElemAbelian_comap_of_injective _ hconj hE
+  have hE₀el : IsElemAbelian p E₀ := StandardType.ExcFrames.isElemAbelian_comap_frame _ hconj hE
   let ι : C →* G := N.subtype.comp e.toMonoidHom
   have hι : Function.Injective ι := Subtype.val_injective.comp e.injective
   have hιN : ∀ c, ι c ∈ N := fun c => (e c).2
@@ -98,7 +57,7 @@ theorem planeGen_of_native {C G : Type*} [Group C] [Group G] {N : Subgroup G} (e
     rintro _ ⟨c, -, rfl⟩
     exact hιN c
   have hAel : IsElementaryAbelian p ↥A :=
-    isElementaryAbelian_of_isElemAbelian (elementary_abelian_map p hE₀el ι)
+    IsElemAbelian.isElementaryAbelian (elementary_abelian_map p hE₀el ι)
   have hAcard : p ^ 2 ≤ Nat.card A := by
     rw [hA, Subgroup.card_map_of_injective hι, hE₀card]
   have hR'p : IsPGroup r ↥R' :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526P0c
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.OraclesAt
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,20 +13,14 @@ open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem isSolvable_of_card_two_pow_mul_three_pow_aux {H : Type} [Group H] [Finite H] {a b : ℕ}
-    (h : Nat.card H = 2 ^ a * 3 ^ b) : Group.IsSolvable H := by
-  let _ : Fintype H := Fintype.ofFinite H
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
 theorem gl_zmod3_isSolvable_aux (d : ℕ) (hd : d ≤ 2) : Group.IsSolvable (GL (Fin d) (ZMod 3)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   interval_cases d
-  · exact isSolvable_of_card_two_pow_mul_three_pow_aux (a := 0) (b := 0)
+  · exact OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard (a := 0) (b := 0)
       (by rw [CFSG.SectionRank.Ccomm.card_GL_zmod]; simp)
-  · exact isSolvable_of_card_two_pow_mul_three_pow_aux (a := 1) (b := 0)
+  · exact OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard (a := 1) (b := 0)
       (by rw [CFSG.SectionRank.Ccomm.card_GL_zmod]; simp)
-  · exact isSolvable_of_card_two_pow_mul_three_pow_aux (a := 4) (b := 1)
+  · exact OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard (a := 4) (b := 1)
       (by rw [CFSG.SectionRank.Ccomm.card_GL_zmod]; simp [Fin.prod_univ_two])
 
 theorem isSolvable_mulAut_of_isElemAbelian {Y : Type} [Group Y] [Finite Y] {F : Subgroup Y}
@@ -46,7 +41,7 @@ theorem isSolvable_mulAut_of_isElemAbelian {Y : Type} [Group Y] [Finite Y] {F : 
     ⟨F, le_rfl, hF, hd⟩
   have hr' : sSup {k : ℕ | ∃ E : Subgroup Y, E ≤ F ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k} ≤ 2 := hr
   have hd2 : d ≤ 2 := le_trans (le_csSup hbdd hdS) hr'
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hd
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hd
   have := gl_zmod3_isSolvable_aux d hd2
   exact Group.isSolvable_of_isSolvable_injective (f := (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom)
     (CFSG.SectionRank.Ccomm.elemAutEquivGL e).injective

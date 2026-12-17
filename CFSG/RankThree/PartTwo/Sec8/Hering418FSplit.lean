@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering418FMinus
 public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofCases
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofCrossLin
 public import CFSG.RankThree.PartTwo.Sec8.Hering418R47
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -86,16 +88,6 @@ theorem isSUThreeSix_iff {X : Type} [Group X] :
     · exact ⟨k, hk, h3, K, hKf, hKfin, hK, h⟩
     · exact ⟨k, hk, h3, K, hKf, hKfin, hK, h⟩
 
-theorem two_pow_mod_three_of_odd' {k : ℕ} (hk : Odd k) : 2 ^ k % 3 = 2 := by
-  obtain ⟨m, rfl⟩ := hk
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_of_even' {k : ℕ} (hk : Even k) : 2 ^ k % 3 = 1 := by
-  obtain ⟨m, rfl⟩ := hk
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
 theorem nonempty_statedSL_mulEquiv_projSL {k : ℕ} (hk : 1 ≤ k) (hq : 2 ^ k % 3 = 2) {K : Type}
     [Field K] [Finite K] (hK : Nat.card K = 2 ^ k) :
     Nonempty (StatedSL 3 K ≃* projSL 3 (GaloisField 2 k)) := by
@@ -116,25 +108,25 @@ theorem nonempty_statedSL_mulEquiv_projSL {k : ℕ} (hk : 1 ≤ k) (hq : 2 ^ k %
 theorem IsLThreeSixOdd.isMinusPiSix {X : Type} [Group X] (h : IsLThreeSixOdd X) :
     IsMinusPiSix X := by
   obtain ⟨k, hk, ⟨n, rfl⟩, ho, ⟨φ⟩⟩ := h
-  exact ⟨n, by omega, Or.inr ⟨two_pow_mod_three_of_odd' ho, ⟨φ⟩⟩⟩
+  exact ⟨n, by omega, Or.inr ⟨two_pow_mod_three_odd ho, ⟨φ⟩⟩⟩
 
 theorem IsUThreeSixEven.isMinusPiSix {X : Type} [Group X] (h : IsUThreeSixEven X) :
     IsMinusPiSix X := by
   obtain ⟨k, hk, ⟨n, rfl⟩, he, ⟨φ⟩⟩ := h
-  exact ⟨n, by omega, Or.inl ⟨two_pow_mod_three_of_even' he, ⟨φ⟩⟩⟩
+  exact ⟨n, by omega, Or.inl ⟨two_pow_mod_three_even he, ⟨φ⟩⟩⟩
 
 theorem IsSLThreeSixOdd.isMinusPiSix {X : Type} [Group X] (h : IsSLThreeSixOdd X) :
     IsMinusPiSix X := by
   obtain ⟨k, hk, ⟨n, rfl⟩, ho, K, _, _, hK, ⟨φ⟩⟩ := h
-  obtain ⟨ψ⟩ := nonempty_statedSL_mulEquiv_projSL hk (two_pow_mod_three_of_odd' ho) hK
-  exact ⟨n, by omega, Or.inr ⟨two_pow_mod_three_of_odd' ho, ⟨φ.trans ψ⟩⟩⟩
+  obtain ⟨ψ⟩ := nonempty_statedSL_mulEquiv_projSL hk (two_pow_mod_three_odd ho) hK
+  exact ⟨n, by omega, Or.inr ⟨two_pow_mod_three_odd ho, ⟨φ.trans ψ⟩⟩⟩
 
 theorem IsSUThreeSixEven.isMinusPiSix {X : Type} [Group X] (h : IsSUThreeSixEven X) :
     IsMinusPiSix X := by
   obtain ⟨k, hk, ⟨n, rfl⟩, he, K, _, _, hK, ⟨φ⟩⟩ := h
   obtain ⟨ψ⟩ := Item82OneProof.nonempty_statedSU_mulEquiv_projSU hk
-    (two_pow_mod_three_of_even' he) hK
-  exact ⟨n, by omega, Or.inl ⟨two_pow_mod_three_of_even' he, ⟨φ.trans ψ⟩⟩⟩
+    (two_pow_mod_three_even he) hK
+  exact ⟨n, by omega, Or.inl ⟨two_pow_mod_three_even he, ⟨φ.trans ψ⟩⟩⟩
 
 section Reduction
 

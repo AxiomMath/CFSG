@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A5Inputs2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCSplit
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,35 +15,30 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L T : Subgroup G}
 
-omit [Finite G] in
-theorem sup_le_normalizer (hTN : T ≤ Subgroup.normalizer (L : Set G)) :
-    L ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
-  sup_le Subgroup.le_normalizer hTN
-
 theorem inf_centralizer_blockU_eq (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔ T))
     (hTN : T ≤ Subgroup.normalizer (L : Set G)) :
     (L ⊔ T) ⊓ Subgroup.centralizer (blockU L : Set G) = pCoreOf 2 (L ⊔ T) :=
-  C1.inf_centralizer_blockU_eq hL le_sup_left (sup_le_normalizer hTN)
-    fun _ hg => C1.exists_pow_mem_of_mem_sup hT.2.1 hTN hg
+  C1.inf_centralizer_blockU_eq hL le_sup_left (sup_le_normalizer_L hTN)
+    fun _ hg => exists_pow_mem hT.2.1 hTN hg
 
 theorem commutator_mem_blockU (hL : IsShort2 L) (hTN : T ≤ Subgroup.normalizer (L : Set G))
     {q : G} (hq : q ∈ pCoreOf 2 (L ⊔ T)) {l : G} (hl : l ∈ L) :
     q * l * q⁻¹ * l⁻¹ ∈ blockU L :=
   C1.commutator_mem_blockU_of_mem_blockQ hL
-    (fun _ hl' => C1.commutator_mem_blockQ_of_mem_pCoreOf le_sup_left (sup_le_normalizer hTN)
+    (fun _ hl' => C1.commutator_mem_blockQ_of_mem_pCoreOf le_sup_left (sup_le_normalizer_L hTN)
       hq hl') l hl
 
 theorem blockU_le_pCoreOf (hL : IsShort2 L) (hTN : T ≤ Subgroup.normalizer (L : Set G)) :
     blockU L ≤ pCoreOf 2 (L ⊔ T) :=
-  (C1.blockU_le_blockQ hL).trans (C1.le_pCoreOf_of_normalized ((C1.blockQ_le L).trans le_sup_left)
-    (fun _ hg => C1.mem_normalizer_blockQ (sup_le_normalizer hTN hg)) (C1.blockQ_isPGroup L))
+  (Ch4.G2Ru.blockU_le_blockQ hL).trans (C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self L).trans le_sup_left)
+    (fun _ hg => C1.mem_normalizer_blockQ (sup_le_normalizer_L hTN hg)) (C1.blockQ_isPGroup L))
 
 theorem inf_centralizer_le_pCoreOf (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔ T))
     (hTN : T ≤ Subgroup.normalizer (L : Set G)) :
     T ⊓ Subgroup.centralizer (L : Set G) ≤ pCoreOf 2 (L ⊔ T) := by
   intro d hd
   have hUL : (blockU L : Set G) ⊆ (L : Set G) := fun u hu =>
-    C1.blockQ_le L (C1.blockU_le_blockQ hL hu)
+    Setup.Campbell.blockQ_le_self L (Ch4.G2Ru.blockU_le_blockQ hL hu)
   have hdH : d ∈ (L ⊔ T) ⊓ Subgroup.centralizer (blockU L : Set G) :=
     ⟨Subgroup.mem_sup_right hd.1, Subgroup.centralizer_le hUL hd.2⟩
   rwa [inf_centralizer_blockU_eq hL hT hTN] at hdH
@@ -58,7 +55,7 @@ theorem blockQ_comm_pCoreOf (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔ T))
     (hTN : T ≤ Subgroup.normalizer (L : Set G)) (h5 : IsAltType L 5) {q n : G}
     (hq : q ∈ pCoreOf 2 (L ⊔ T)) (hn : n ∈ blockQ L) : q * n = n * q := by
   have hqC : ∀ u ∈ blockU L, q * u = u * q := fun u hu => pCoreOf_comm_blockU hL hT hTN hq hu
-  have hnL : n ∈ L := C1.blockQ_le L hn
+  have hnL : n ∈ L := Setup.Campbell.blockQ_le_self L hn
   set e : G := q * n * q⁻¹ * n⁻¹ with he
   have heU : e ∈ blockU L := commutator_mem_blockU hL hTN hq hnL
   have hcent : ∀ ℓ ∈ L, ℓ * e * ℓ⁻¹ = e := by
@@ -162,7 +159,7 @@ theorem exists_split (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔ T))
     have hαk : P.α k = 1 := Subtype.ext hk
     have hk' : k ∈ P.α.ker := hαk
     rw [P.hαk] at hk'
-    have hkQ : (k : G) ∈ blockQ L := (mem_pCore_iff_mem_blockQ k).1 hk'
+    have hkQ : (k : G) ∈ blockQ L := (ModA5.mem_pCore_iff_mem_blockQ' k).1 hk'
     have hcomm := blockQ_comm_pCoreOf hL hT hTN h5 hq hkQ
     have hc1 : cU k = 1 := by
       apply Subtype.ext

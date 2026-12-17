@@ -8,7 +8,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TIVFinal
 public import CFSG.ClassicalInvolution.Q3.Q3TPSChart
 public import CFSG.ClassicalInvolution.Q3.Q3EXModel
 public import CFSG.ClassicalInvolution.Q3.Q3TY12
-public import CFSG.ClassicalInvolution.Q3.Q3TIVSm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,7 +24,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInv
   CFSG.ClassicalInvolution.Generic.CoreAssembly
 open CFSG.ClassicalInvolution.RouteD.TwinY (IsTwinAt TwinRow)
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair blockSL)
-open CFSG.ClassicalInvolution.RouteD.NonClassical (le_centralizer_of_commutes)
 open CFSG.ClassicalInvolution.Q3 (CompData IsClassicalMember3)
 
 
@@ -34,7 +33,7 @@ theorem conjSub_eq_of_stdPair3 {X : Type} [Group X] [Finite X] {A B : Subgroup X
     (ht : IsClassicalMember3 B t)
     (h : ∃ W, LinearBlockStandardPair (GaloisField 3 1) W A B) : conjSub t A = A := by
   obtain ⟨W, hW⟩ := h
-  obtain ⟨e⟩ := Q3PAR.nonempty_ringEquiv_zmod_three card_gf3
+  obtain ⟨e⟩ := Q3W.nonempty_ringEquiv_F3 card_gf3
   obtain ⟨θ, -, hker, hU, hV⟩ :=
     WeakCT.pair_normalize (WeakCT.LinearBlockStandardPair.of_ringEquiv e hW)
   have h2 : (2 : F3) ≠ 0 := by decide
@@ -70,8 +69,8 @@ theorem clique_comp3 {X : Type} [Group X] (cc : CompData) (hk : cc = CompData.mo
   subst hk
   have : Finite (modelUniv .POmegaPlus 4 3 1 Nat.prime_three).K :=
     ModelFacts.finite_modelUniv (by norm_num) Nat.prime_three trivial
-      statedLieAdmissible_plus4_three
-  obtain ⟨W₁, hW₁⟩ := exists_lin_of_map_pow3 (not_three_dvd_card_center_of_cop hpc.cop) φ hker
+      OddStandard.SmallF3.Omega.aux_admissible_plus
+  obtain ⟨W₁, hW₁⟩ := exists_lin_of_map_pow3 (not_three_dvd_card_center hpc.cop) φ hker
     (hpc.pow3 A hA) (hpc.pow3 C hC) hlin
   obtain ⟨W₂, hW₂⟩ := d4LinearClique3 A hA B hB C hC hAB ⟨W₁, hW₁⟩
   exact ⟨_, Gaps.linearBlockStandardPair_map φ hker hW₂⟩
@@ -167,12 +166,12 @@ theorem chainParity3 (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1Input3) {G : T
   have hK₃z : K₃ ∈ centralizingMembers (conjClass3 K) {z} :=
     mem_centralizingMembers_of_commutes hK₃Ω hR.cls.mem hK₃Kc
   have hK₃x : K₃ ∈ centralizingMembers (conjClass3 K) {z * w} :=
-    ⟨hK₃Ω, fun n hn => mem_centralizer_mul (hK₃z.2 hn) (isSubnormal_le clsK₃.subnormal hn)⟩
-  obtain ⟨i₃, hi₃⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K₃, hK₃x, rfl⟩)
+    ⟨hK₃Ω, fun n hn => CFSG.ClassicalInvolution.RouteD.mem_centralizer_mul (hK₃z.2 hn) (Open.IsSubnormal.le clsK₃.subnormal hn)⟩
+  obtain ⟨i₃, hi₃⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K₃, hK₃x, rfl⟩)
   have hi₃c : i₃ = cx := by
     by_contra hne
     have hcm := commutes_of_ne_comp3 hΩ hex hP1x hO3x D (Ne.symm hne) hNc ⟨hK₃x, hi₃⟩
-    have hNw : N ≤ Subgroup.centralizer ({w} : Set G) := le_centralizer_of_commutes hcm clsK₃.mem
+    have hNw : N ≤ Subgroup.centralizer ({w} : Set G) := Q3W.le_centralizer_of_commutes3 hcm clsK₃.mem
     have hNz : N ≤ Subgroup.centralizer ({z} : Set G) := fun n hn =>
       mem_centralizer_left_of_mul (hNx.2 hn) (hNw hn)
     rcases cp_at_member3 h3 hnab hR hKΩ hR.cls (L := N) ⟨hNΩ, hNz⟩ with hc | he
@@ -186,14 +185,14 @@ theorem chainParity3 (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1Input3) {G : T
   have hcomm₂₃ : Commutes R₂ R₃ :=
     (corr_commutes3 hΩ hex hP1x hO3x hpc hR₂ hR₃).mp hK₂K₃
   obtain ⟨W₃, hW₃⟩ := Gaps.linearBlockStandardPair_locImg_of_members (p := 3) (f := 1) hP1x
-    hK₂c.1 hNc.1 (linearBlockStandardPair_symm hW₂)
+    hK₂c.1 hNc.1 (Generic.linearBlockStandardPair_symm hW₂)
   rw [hR₂.2.2, hRN.2.2] at hW₃
   obtain ⟨W₄, hW₄⟩ := clique_comp3 (D.kind cx) hk hpc (D.hom cx) (D.ker_le_center cx) hR₂.2.1
     hR₃.2.1 hRN.2.1 hcomm₂₃ ⟨W₃, hW₃⟩
   rw [← hR₃.2.2, ← hRN.2.2] at hW₄
   obtain ⟨W₅, hW₅⟩ := linearBlockStandardPair_of_locImg3' hΩ hex hP1x hO3x hK₃c.1 hNc.1 hW₄
   have hstdNK₃ : ∃ W, LinearBlockStandardPair (GaloisField 3 1) W N K₃ :=
-    ⟨W₅, linearBlockStandardPair_symm hW₅⟩
+    ⟨W₅, Generic.linearBlockStandardPair_symm hW₅⟩
   have hK₃Q : ¬ locImg (conjClass3 K) z K₃ ≤ c.d.Q₁ := fun h =>
     hK₃T (c.eq_of_locImg_le_Q₁ hK₃z hTz h hTQ.le)
   refine ⟨T, K₃, w, hTz, hTQ.le, hK₃z, hK₃K, hK₃T, hK₃tw.ne, hK₂K₃, hK₂Q, hK₃Q, hw, hwt,
@@ -216,7 +215,7 @@ theorem chainParity3 (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1Input3) {G : T
       _ = z * w := by rw [ht, htw]
   have htK : conjSub t K = K := conjSub_eq_of_stdPair3 hNt ⟨W₁, hW₁⟩
   have htK₂ : conjSub t K₂ = K₂ :=
-    conjSub_eq_of_stdPair3 hNt ⟨W₂, linearBlockStandardPair_symm hW₂⟩
+    conjSub_eq_of_stdPair3 hNt ⟨W₂, Generic.linearBlockStandardPair_symm hW₂⟩
   exact parity_element3 hΩ hex hP1x hO3x D hk hKc hTc hK₂c hK₃c hNc hTK.symm hKT
     hK₃tw.ne.symm hKK₂ hK₃Kc.symm hTK₂ hK₃Tc.symm hw hNt hwx htx hwt htK htK₂ hyx hyK hyT hy₂ hy₃
 

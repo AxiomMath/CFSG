@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ThreeRankExc
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -54,28 +55,6 @@ theorem two_le_pRank_three_exc_g2 {S : Type} [Group S] [Finite S] (q : PrimePowe
   obtain ⟨K, _, _, ⟨φ⟩⟩ := exists_untwisted_model chevalleyBridgesAll.g2 q hv e
   have := two_le_pRank_three_adjointQuotient_G2 (K := K)
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) φ] at this
-  omega
-
-theorem two_le_pRank_three_exc_twistedE6 {S : Type} [Group S] [Finite S] (q : PrimePower)
-    (hv : (LieTypeIndex.twistedE6 q).Valid)
-    (e : S ≃* ValidLieTypeIndex.Group ⟨.twistedE6 q, hv⟩) :
-    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) := by
-  have hm : 0 < TwistTag.E6.order := by decide
-  have hF := card_fieldOf q hm
-  obtain ⟨φ⟩ := chevalleyBridgesAll.twistedE6 q hv (fieldOf q TwistTag.E6.order) hF
-    (frobOf q TwistTag.E6.order) (frobOf_apply q TwistTag.E6.order)
-  have hk : Nat.card (fieldOf q TwistTag.E6.order) = q.card ^ 2 := hF
-  have hθq : ∀ c, (frobOf q TwistTag.E6.order) c = c ^ q.card := frobOf_apply q _
-  have hq2 : 2 ≤ q.card := by
-    rw [PrimePower.card_def]
-    calc 2 ≤ q.p := q.prime_p.two_le
-      _ = q.p ^ 1 := (pow_one _).symm
-      _ ≤ q.p ^ q.exponent := Nat.pow_le_pow_right q.prime_p.pos q.exponent_pos
-  have hK4 : 4 ≤ Nat.card (fieldOf q TwistTag.E6.order) := by
-    rw [hk]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ q.card ^ 2 := Nat.pow_le_pow_left hq2 2
-  have := two_le_pRank_three_twistedE6 (involutive_of_card_sq hk hθq) hK4 (e.trans φ.symm)
   omega
 
 theorem two_le_pRank_three_exc_reeG2 {S : Type} [Group S] [Finite S] (m : ℕ)

@@ -102,15 +102,15 @@ theorem even_standard_residual_of_frontiers (hSeitz : SeitzCenterlessStatement)
       · exact Or.inl ⟨⟨s, ⟨e.symm.trans e'⟩⟩, hHe⟩
       · exfalso
         have heven := hBN G hnonab hK L hL hcore S hS (Or.inl hlie) hexc
-          ⟨t, n, f, hf, htn, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩
+          ⟨t, n, f, hf, htn, LieModel.of_mulEquiv e hm⟩
         rw [hne, Subgroup.card_bot] at heven
         exact Nat.not_even_one heven
-      · exact Or.inr (Or.inr (Or.inl (Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h))))
+      · exact Or.inr (Or.inr (Or.inl (Or.inl (LieModel.of_mulEquiv e h))))
       · exact Or.inr (Or.inr (Or.inl (Or.inr (Or.inl
-          (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)))))
+          (LieModel.of_mulEquiv e h)))))
       · exact Or.inr (Or.inr (Or.inr ⟨hne, h⟩))
       · exact Or.inr (Or.inr (Or.inl (Or.inr (Or.inr
-          (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)))))
+          (LieModel.of_mulEquiv e h)))))
     ·
       rcases even_exceptional_two_multiplier_frontier hnonab hL hcore S hS
           hexc hlie hne with hb | hc

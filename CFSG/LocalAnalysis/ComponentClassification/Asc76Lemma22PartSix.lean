@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Lemma22PartTwo
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -39,7 +40,7 @@ theorem weakClosure_eq_and {K J T R : Subgroup G} (hK : TightlyEmbedded K)
   have hSNT := isSylowOf_sup_inf_normalizer hK hJ hKJ hfac hT hT1 hR hTR
   have hSbar : bar K (R ⊔ T) ⊓ normalizer (bar K T : Set (Bar K)) =
       bar K ((R ⊔ T) ⊓ normalizer (T : Set G)) :=
-    (bar_inf_normalizer (sup_le hKN hTK) ((core_le K).trans le_sup_left) hT2 hTK hSsyl.le hS2
+    (bar_inf_normalizer (sup_le hKN hTK) ((AS76b.Lemma22Full.core_le K).trans le_sup_left) hT2 hTK hSsyl.le hS2
       hSNT).1
   have hNS : (R ⊔ T) ⊓ normalizer (T : Set G) = T ⊔ N := by
     have h41 := (AschbacherTheorem3.lemma_4_1 ⟨hTK, hTKb, hT2⟩ (sup_le_sup_right hR.le T)
@@ -63,11 +64,11 @@ theorem weakClosure_eq_and {K J T R : Subgroup G} (hK : TightlyEmbedded K)
     rw [hM]
     constructor
     · intro h
-      exact ⟨hy, (mem_of_toBar_mem_bar inf_le_left hS2 (mem_sup_left hy) h).2⟩
+      exact ⟨hy, (mem_of_toBar_mem_bar inf_le_left hS2 (Subgroup.mem_sup_left hy) h).2⟩
     · intro h
-      exact toBar_mem_bar K ⟨mem_sup_left hy, h.2⟩
+      exact toBar_mem_bar K ⟨Subgroup.mem_sup_left hy, h.2⟩
   have hmemS : ∀ y : normalizer (K : Set G), (y : G) ∈ R → toBar K y ∈ bar K (R ⊔ T) :=
-    fun y hy => toBar_mem_bar K (mem_sup_left hy)
+    fun y hy => toBar_mem_bar K (Subgroup.mem_sup_left hy)
   refine ⟨?_, ?_, ?_⟩
   ·
     rw [← hNS]
@@ -121,8 +122,8 @@ theorem weakClosure_eq_and {K J T R : Subgroup G} (hK : TightlyEmbedded K)
     have h1 := hinv _ hxW
     rw [inv_inv, ← map_inv, ← map_mul, ← map_mul, ← map_inv] at h1
     have h2 := toBar_injOn_of_isPGroup hS2
-      (mem_sup_left (R.mul_mem (R.mul_mem hr hx.1) (R.inv_mem hr)) : (r' * x' * r'⁻¹ : G) ∈ R ⊔ T)
-      (mem_sup_left (R.inv_mem hx.1) : ((x'⁻¹ : normalizer (K : Set G)) : G) ∈ R ⊔ T) h1
+      (Subgroup.mem_sup_left (R.mul_mem (R.mul_mem hr hx.1) (R.inv_mem hr)) : (r' * x' * r'⁻¹ : G) ∈ R ⊔ T)
+      (Subgroup.mem_sup_left (R.inv_mem hx.1) : ((x'⁻¹ : normalizer (K : Set G)) : G) ∈ R ⊔ T) h1
     exact congrArg Subtype.val h2
 
 end CFSG.ComponentClassification.Asc76.Lemma22

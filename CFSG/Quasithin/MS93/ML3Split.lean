@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.MS93.ML3ExtFF
 import all CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Quasithin.MS93.ML3Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -10,17 +15,6 @@ namespace CFSG.Quasithin.MS93
 
 open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Timmesfeld
 open CFSG.Timmesfeld.Orders Matrix
-
-theorem ordA_two_ne_360 {m : ℕ} (hm : 1 ≤ m) : ordA 2 (2 ^ m) ≠ 360 := by
-  intro h
-  obtain ⟨r, hr, hm'⟩ := (profile_ordA (n := 2) (f := m) (by norm_num) hm).two
-  rw [h] at hm'
-  have h3 : m * (2 * (2 + 1) / 2) = 3 :=
-    eq_of_two_pow_mul_odd hr (by decide : Odd 45) (hm'.symm.trans (by norm_num))
-  have hm1 : m = 1 := by norm_num at h3; omega
-  subst hm1
-  revert h
-  decide
 
 theorem ordA_two_ne_ordG2 {m g : ℕ} (hm : 1 ≤ m) (hg : 2 ≤ g) : ordA 2 (2 ^ m) ≠ ordG2 (2 ^ g) := by
   intro h
@@ -145,7 +139,7 @@ theorem inf_range_eq_bot_or {W : Subgroup V}
 
 omit [CharP F 2] in
 theorem card_range_ι : Nat.card E.ι.range = Nat.card F ^ 3 := by
-  rw [← Nat.card_congr (MonoidHom.ofInjective E.ι_injective).toEquiv, card_natMod]
+  rw [← Nat.card_congr (MonoidHom.ofInjective E.ι_injective).toEquiv, card_fin3_fun]
 
 omit [CharP F 2] [Finite F] in
 theorem exists_equiv_of_compl [Finite V] {W : Subgroup V}
@@ -249,7 +243,7 @@ theorem exists_dsum_of_ffConclusion
     ∃ (F' : Type) (_ : Field F') (_ : Finite F'),
       DirectSumOfCopies ρ.range ⊤ ⊥ (FFModel.nat (CFSG.Assembly.LowTwoRank.StatedSL 3 F')) 2 := by
   obtain ⟨-, -, hcases, -⟩ := hc
-  have hn : 1 ≤ n := R3c2.one_le_of_natCard_eq_two_pow hF
+  have hn : 1 ≤ n := one_le_of_card_field hF
   have hKZ : Nat.card (↥ρ.range ⧸ Subgroup.center ↥ρ.range) = ordA 2 (2 ^ n) :=
     (isPSL_quot_of_equiv_statedSL_three hF
       ((specialLinearGroupEquivStatedSL 3 F).symm.trans E.rangeEquiv)).2.2
@@ -280,7 +274,7 @@ theorem exists_dsum_of_ffConclusion
     let e := FFC.equivOfRealizes (FFC.altDn_faithful (by norm_num)) hπ
     exact ordA_two_ne_360 hn (hKZ.symm.trans (card_quot_of_equiv_alt6 e))
   · exfalso
-    have : CharP F'' 2 := FFC.charP_two_of_card_pow hF''
+    have : CharP F'' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF''
     let e := FFC.equivOfRealizes (FFC.zornQ_faithful _ le_rfl) hπ
     have h1 := card_quot_of_equiv_quasithinG2 hF'' hn' e
     rw [hKZ] at h1
@@ -312,7 +306,7 @@ theorem exists_equiv_of_dsum [Finite V] {F' : Type} [Field F'] [Finite F']
   have hV : Nat.card (I 0) * Nat.card (I 1) = Nat.card V := by
     refine le_antisymm (card_mul_le_of_inf_eq_bot h01).1 ?_
     rw [← Subgroup.card_top (G := V), ← htop]
-    exact card_sup_le_mul _ _
+    exact card_sup_le _ _
   have hI0 : Nat.card (I 0) = Nat.card F ^ 3 := by
     rw [hcard 1, ← hcard 0, E.card_eq, ← sq, show 6 = 3 * 2 by rfl, pow_mul] at hV
     exact Nat.pow_left_injective (by norm_num) hV

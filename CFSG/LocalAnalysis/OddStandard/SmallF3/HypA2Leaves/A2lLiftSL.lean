@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lSLCover
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.TypU
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -44,20 +47,20 @@ theorem a2l_lift_sl2 (hGA : TBLit.GriessMultipliersOdd) {K K' : Type} [Group K] 
   let D : Subgroup ↥M := commutator ↥M
   have eN : ↥D ≃* ↥(D.map M.subtype) := D.equivMapOfInjective M.subtype M.subtype_injective
   have hN1 : HarrisLit.IsSLTwoOver q₀ ↥(D.map M.subtype) :=
-    HypA2.isSLTwoOver_of_mulEquiv eN hSL
+    HypA2.isSLTwoOver_of_iso eN hSL
   have hmap : (D.map M.subtype).map π = N' := by
     apply le_antisymm
     · rintro _ ⟨y, ⟨d, -, rfl⟩, rfl⟩
       exact d.2
     · intro r hr
       have hmem : (⟨r, hr⟩ : ↥N') ∈ D.map f := by
-        rw [CentralExtensions.derived_map_eq_top f hf]
+        rw [derived_map_eq_top f hf]
         exact Subgroup.mem_top _
       obtain ⟨d, hd, hdr⟩ := Subgroup.mem_map.1 hmem
       exact ⟨d.1, ⟨d, hd, rfl⟩, congrArg Subtype.val hdr⟩
   have : Group.IsPerfect ↥(D.map M.subtype) := a2l_isPerfect_of_isSLTwoOver h5 hN1
   refine ⟨D.map M.subtype, hN1, hmap, ?_, ?_⟩
-  · exact LocalAnalysis.ComponentInitial.commutator_self_of_commutator_eq_top
+  · exact commutator_self_eq_of_commutator_eq_top
       Group.IsPerfect.commutator_eq_top
   · let ρ : ↥(D.map M.subtype) →* ↥N' :=
       (π.comp (D.map M.subtype).subtype).codRestrict N' fun x => hmap ▸ ⟨x.1, x.2, rfl⟩
@@ -68,8 +71,8 @@ theorem a2l_lift_sl2 (hGA : TBLit.GriessMultipliersOdd) {K K' : Type} [Group K] 
       obtain ⟨x, hx, hxr⟩ := hr
       exact ⟨⟨x, hx⟩, Subtype.ext hxr⟩
     have hcard : Nat.card ↥(D.map M.subtype) = Nat.card ↥N' := by
-      rw [GS82PumpInputs.Residue.card_of_isSLTwoOver hN1,
-        GS82PumpInputs.Residue.card_of_isSLTwoOver hN']
+      rw [HypA2.card_of_isSLTwoOver' hN1,
+        HypA2.card_of_isSLTwoOver' hN']
     have hbij := hρ.bijective_of_nat_card_le hcard.le
     intro x hx hx1
     have h1 : ρ ⟨x, hx⟩ = ρ 1 := by

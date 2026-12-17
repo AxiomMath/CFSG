@@ -13,27 +13,7 @@ open CFSG CFSG.Assembly TableB Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.Stan
 open CFSG.LocalAnalysis.ComponentInitial
 open scoped commutatorElement
 
-private theorem ggrk_div_add_two_le_sub_two {d p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hd : 5 ≤ d)
-    (hpd : p ∣ d) : d / p + 2 ≤ d - 2 := by
-  obtain ⟨k, rfl⟩ := hpd
-  have hp3 : 3 ≤ p := by
-    have h2 := hp.two_le
-    omega
-  have hk1 : 1 ≤ k := by
-    by_contra hk
-    have hk0 : k = 0 := by omega
-    subst hk0
-    exact absurd hd (by norm_num)
-  rw [Nat.mul_div_cancel_left k hp.pos]
-  rcases lt_or_ge k 2 with hk2 | hk2
-  · have hk : k = 1 := by omega
-    subst hk
-    simp at hd
-    omega
-  · have h4 : k + 4 ≤ p * k := by nlinarith [hp3, hk2]
-    omega
-
-private theorem ggrk_mem_center_of_scalar {n d : ℕ} {K : Type} [Field K]
+public theorem ggrk_mem_center_of_scalar {n d : ℕ} {K : Type} [Field K]
     {x : ↥(unitarySU 2 n K d)} {c : K}
     (hc : ((x : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal (fun _ => c)) :
     x ∈ Subgroup.center ↥(unitarySU 2 n K d) := by
@@ -45,52 +25,6 @@ private theorem ggrk_mem_center_of_scalar {n d : ℕ} {K : Type} [Field K]
   rw [hc, ← Matrix.scalar_apply]
   exact (Matrix.scalar_comm c (fun r' => mul_comm c r')
     (((y : ↥(unitarySU 2 n K d)) : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)).symm
-
-private theorem ggrk_mem_center_of_commutator_mem_center {G : Type*} [Group G]
-    (hG : commutator G = ⊤) {g : G} (hc : ∀ x : G, ⁅g, x⁆ ∈ Subgroup.center G) :
-    g ∈ Subgroup.center G := by
-  have hmul : ∀ x y : G, ⁅g, x * y⁆ = ⁅g, x⁆ * ⁅g, y⁆ := by
-    intro x y
-    have hxc : x * ⁅g, y⁆ = ⁅g, y⁆ * x := Subgroup.mem_center_iff.mp (hc y) x
-    have hcx : ⁅g, y⁆ * x⁻¹ = x⁻¹ * ⁅g, y⁆ := by
-      calc ⁅g, y⁆ * x⁻¹ = x⁻¹ * (x * ⁅g, y⁆) * x⁻¹ := by group
-        _ = x⁻¹ * (⁅g, y⁆ * x) * x⁻¹ := by rw [hxc]
-        _ = x⁻¹ * ⁅g, y⁆ := by group
-    rw [commutatorElement_def, commutatorElement_def, commutatorElement_def]
-    calc g * (x * y) * g⁻¹ * (x * y)⁻¹
-        = g * x * (g⁻¹ * (g * y * g⁻¹ * y⁻¹)) * x⁻¹ := by group
-      _ = g * x * g⁻¹ * (⁅g, y⁆ * x⁻¹) := by rw [commutatorElement_def]; group
-      _ = g * x * g⁻¹ * (x⁻¹ * ⁅g, y⁆) := by rw [hcx]
-      _ = g * x * g⁻¹ * x⁻¹ * (g * y * g⁻¹ * y⁻¹) := by rw [commutatorElement_def]; group
-  have hinv : ∀ u : G, ⁅g, u⁻¹⁆ * ⁅g, u⁆ = 1 := by
-    intro u
-    have h := hmul u⁻¹ u
-    rw [inv_mul_cancel, commutatorElement_one_right] at h
-    exact h.symm
-  have hpow : ∀ x : G, ⁅g, x⁆ = 1 := by
-    intro x
-    have hx : x ∈ commutator G := by rw [hG]; exact Subgroup.mem_top x
-    change x ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ at hx
-    rw [Subgroup.commutator_def] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem w hw =>
-      obtain ⟨a, -, b, -, rfl⟩ := hw
-      have hp : ⁅g, a⁆ * ⁅g, b⁆ = ⁅g, b⁆ * ⁅g, a⁆ :=
-        Subgroup.mem_center_iff.mp (hc b) _
-      have hpi : ⁅g, a⁻¹⁆ = ⁅g, a⁆⁻¹ := eq_inv_of_mul_eq_one_left (hinv a)
-      have hqi : ⁅g, b⁻¹⁆ = ⁅g, b⁆⁻¹ := eq_inv_of_mul_eq_one_left (hinv b)
-      rw [commutatorElement_def a b, hmul, hmul, hmul, hpi, hqi]
-      calc ⁅g, a⁆ * ⁅g, b⁆ * ⁅g, a⁆⁻¹ * ⁅g, b⁆⁻¹
-          = ⁅g, b⁆ * ⁅g, a⁆ * ⁅g, a⁆⁻¹ * ⁅g, b⁆⁻¹ := by rw [hp]
-        _ = 1 := by group
-    | one => simp
-    | mul x y _ _ hx hy => rw [hmul, hx, hy, one_mul]
-    | inv x _ hx =>
-      have := hinv x
-      rw [hx, mul_one] at this
-      exact this
-  refine Subgroup.mem_center_iff.mpr fun x => ?_
-  exact (commutatorElement_eq_one_iff_mul_comm.mp (hpow x)).symm
 
 theorem exists_model_of_position_rowA
     {d n p : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n)
@@ -105,7 +39,7 @@ theorem exists_model_of_position_rowA
     ∃ φ : ↥(unitarySU 2 n K d) →* L', UnitTB.Model φ ∧
       ∀ e : E, ∃ t : Fin d → K, ActsDiagU φ (L'.normalizerMonoidHom ⟨e, hE e.2⟩) t := by
   classical
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hperf : commutator L' = ⊤ := hpos.1
   set A : Subgroup (MulAut L') := (ggGamma L' hE).range with hAdef
   have hAab : CFSG.Open.IsElemAbelian p A := by
@@ -121,7 +55,7 @@ theorem exists_model_of_position_rowA
     have h := TableBBridge.pow_pred_le_card_range hpos hp (r := d - 1) (by simpa using hr)
     simpa [hAdef, show d - 1 - 1 = d - 2 by omega] using h
   have hcard : p ^ (d / p + 2) ≤ Nat.card A :=
-    le_trans (Nat.pow_le_pow_right hp.pos (ggrk_div_add_two_le_sub_two hp hp2 hd hpd)) hA2
+    le_trans (Nat.pow_le_pow_right hp.pos (div_add_two_le_sub_two hp hp2 hd hpd)) hA2
   obtain ⟨φ, hφs, hφker, hdiag⟩ :=
     LineU.exists_diagModel hK hn hd hp hpq hpd
       (LineU.unitaryUniversalCover_holds n d K hK hd h61)
@@ -196,7 +130,7 @@ theorem centralizes_center_pElts_rowA
     exact h
   have hfixM : e * z * e⁻¹ = z := by
     have h := congrArg Subtype.val hfix
-    rw [normalizerMonoidHom_coe] at h
+    rw [nmh_coe] at h
     simpa using h
   calc e * z = e * z * e⁻¹ * e := by group
     _ = z * e := by rw [hfixM]

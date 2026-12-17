@@ -4,6 +4,8 @@ public import CFSG.Sporadic.Recognition.LyonsAS4Local
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,33 +13,12 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm1.LyGen
 
 open Subgroup Equiv Equiv.Perm CFSG.Sporadic.Recognition.LyonsSims
 
-theorem map_centralizer_singleton {A B : Type*} [Group A] [Group B] (φ : A ≃* B) (a : A) :
-    (centralizer ({a} : Set A)).map φ.toMonoidHom = centralizer ({φ a} : Set B) := by
-  ext b
-  simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    rw [commute_iff_eq] at hg ⊢
-    rw [← map_mul, ← map_mul, hg]
-  · intro hb
-    rw [commute_iff_eq] at hb
-    refine ⟨φ.symm b, ?_, by simp⟩
-    apply φ.injective
-    rw [map_mul, map_mul]
-    simpa using hb
-
 theorem sup_centralizer_equiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) {a b : A}
     (h : centralizer ({a} : Set A) ⊔ centralizer ({b} : Set A) = ⊤) :
     centralizer ({φ a} : Set B) ⊔ centralizer ({φ b} : Set B) = ⊤ := by
-  rw [← map_centralizer_singleton φ a, ← map_centralizer_singleton φ b, ← Subgroup.map_sup, h,
+  rw [← map_centralizer_singleton_eq φ a, ← map_centralizer_singleton_eq φ b, ← Subgroup.map_sup, h,
     ← MonoidHom.range_eq_map]
   exact MonoidHom.range_eq_top.2 φ.surjective
-
-theorem sup_centralizer_conj {Y : Type*} [Group Y] {a b : Y}
-    (h : centralizer ({a} : Set Y) ⊔ centralizer ({b} : Set Y) = ⊤) (c : Y) :
-    centralizer ({c * a * c⁻¹} : Set Y) ⊔ centralizer ({c * b * c⁻¹} : Set Y) = ⊤ := by
-  have := sup_centralizer_equiv (MulAut.conj c) h
-  simpa only [MulAut.conj_apply] using this
 
 theorem cycleType_of_orderOf_twentyone {τ : Perm (Fin 11)} (h : orderOf τ = 21) :
     τ.cycleType = {7, 3} := by
@@ -157,7 +138,7 @@ theorem sup_eq_top_of_gen_pair {Y X : Type} [Group Y] [Group X] (e : Y ≃* X) {
   have hgen' : centralizer ({t} : Set Y) ⊔
       centralizer ({(c⁻¹ * e.symm u * c) ^ 7} : Set Y) = ⊤ := by
     have h1 := sup_centralizer_equiv e.symm hgen
-    have h2 := sup_centralizer_conj h1 c⁻¹
+    have h2 := sup_centralizer_eq_top_conj h1 c⁻¹
     have h3 : c⁻¹ * e.symm (u ^ 7) * c⁻¹⁻¹ = (c⁻¹ * e.symm u * c) ^ 7 := by
       have := conj_pow (a := c⁻¹) (b := e.symm u) (i := 7)
       rw [map_pow]
@@ -182,7 +163,7 @@ theorem sup_eq_top_of_gen_pair {Y X : Type} [Group Y] [Group X] (e : Y ≃* X) {
   have hhx : (h : Y) * (c⁻¹ * e.symm u * c) ^ 7 * (h : Y)⁻¹ = (x₁ : Y) := by
     have := congrArg Subtype.val hh
     simpa [u''] using this
-  have := sup_centralizer_conj hgen' (h : Y)
+  have := sup_centralizer_eq_top_conj hgen' (h : Y)
   rwa [hht, hhx] at this
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1.LyGen

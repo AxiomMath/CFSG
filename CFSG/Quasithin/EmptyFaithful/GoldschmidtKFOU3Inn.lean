@@ -57,7 +57,7 @@ theorem false_of_perfect_card_168_centralizer_psu3 {p : ℕ}
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hKt hk)
     show ι k * ι t = ι t * ι k
     rw [← map_mul, ← map_mul, h1]
-  have hKL := CFSG.SignalizerFunctorTheorem.Nonsolvable.le_perfectResidual_map_of_isPerfect hK' hKc
+  have hKL := RankThree.Classical2.le_map_perfectResidual hK' hKc
   rw [hL] at hKL
   exact false_of_perfect_card_168_in_sl2 hp hp5 (by rw [hU.card_fixedField, pow_one]) hKL eL hK'
     (by rw [Subgroup.card_map_of_injective ι.injective, hcard])

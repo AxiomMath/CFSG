@@ -28,9 +28,6 @@ theorem mem_coordEq {i j : Fin 24} {x : Fin 24 → ZMod 2} : x ∈ coordEq i j �
 theorem mem_Ceq {x : Fin 24 → ZMod 2} : x ∈ Ceq ↔ x ∈ C ∧ x 0 = x 1 := by
   rw [Ceq, Submodule.mem_inf, mem_coordEq]
 
-theorem permWord_apply' (p : Equiv.Perm (Fin 24)) (x : Fin 24 → ZMod 2) (i : Fin 24) :
-    permWord p x i = x (p⁻¹ i) := rfl
-
 theorem coe_inv_autPerm (p : AutPerm) :
     ((p⁻¹ : AutPerm) : Equiv.Perm (Fin 24)) = (p : Equiv.Perm (Fin 24))⁻¹ := rfl
 
@@ -40,7 +37,7 @@ theorem ceqHyp : MonoHyp Ceq Ppair where
   preserves p hp a ha := by
     rw [mem_Ceq] at ha ⊢
     refine ⟨permWord_mem_of_mem_AutPerm p.2 ha.1, ?_⟩
-    rw [permWord_apply', permWord_apply']
+    rw [CFSG.Monster.Visible.permWord_apply', CFSG.Monster.Visible.permWord_apply']
     have hp' := Ppair.inv_mem hp
     rcases (mem_Ppair_iff p⁻¹).1 hp' with ⟨h0, h1⟩ | ⟨h0, h1⟩
     · rw [← coe_inv_autPerm, h0, h1]
@@ -81,7 +78,7 @@ theorem bL_v0_twoΩCls :
     bL v0 twoΩCls = 0 := by
   rw [v0, classOf_of_mem vMinus_zero_one_mem.1, twoΩCls, cls, bL_mk, hInt]
   change ((((∑ i, Griess.vMinus 0 1 i * Visible.twoΩ i) / 8 : ℤ)) : ZMod 2) = 0
-  rw [sum_vMinus_mul]
+  rw [Rep4371.sum_vMinus01]
   rfl
 
 theorem twoΩCls_mem_vPerpL :

@@ -5,6 +5,7 @@ public import CFSG.CGT.Timmesfeld75.Sec3TwelveAlg
 public import CFSG.RankThree.GF2n.Tim81.Sec2.NatSumRecog
 public import CFSG.RankThree.GF2n.Tim81.Sec2.InvolutionModule
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Conj
+import CFSG.Shared.CGT.Timmesfeld75.L2Defs
 
 public section
 
@@ -350,7 +351,7 @@ private theorem mem_fixedSub_ltri_natSumRep_iff (k : ℕ) {v : Fin k → Fin 2 �
   · intro hv u hu
     obtain ⟨t, rfl⟩ := (mem_lowerUnipotent_iff F).1 hu
     ext i j
-    rw [natSumRep_apply, Pi.smul_apply, smul_eq_mulVec', lowerElt_mulVec]
+    rw [natSumRep_apply, Pi.smul_apply, smul_eq_mulVec', Bridge.Higman.lowerElt_mulVec]
     fin_cases j <;> simp [hv i]
 
 end NatSum

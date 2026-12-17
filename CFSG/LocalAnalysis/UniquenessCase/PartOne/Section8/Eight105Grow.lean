@@ -18,15 +18,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem P_le_of_mem_calK8104 {D : Data G} {P K L : Subgroup G}
-    (hL : L ∈ calK8104 D P K) : P ≤ L := by
-  intro p hp
-  have hmem : (1 : G) * 1 * p ∈ (L : Set G) := by
-    rw [hL.2.2.2]
-    exact Set.mul_mem_mul (Set.mul_mem_mul ((pCoreOf 2 L).one_mem)
-      ⟨K.one_mem, L.one_mem⟩) hp
-  simpa using hmem
-
 private theorem coe_eq_mul_of_sup_inf_normalizer {D : Data G} {P K H R' : Subgroup G}
     (hH : H ∈ calK8104 D P K) (hR'2 : IsPGroup 2 R')
     (hHR' : H ≤ normalizer (R' : Set G)) (hle : pCoreOf 2 H ≤ R') :
@@ -296,7 +287,7 @@ theorem exists_sylow_le_inf {D : Data G} {L P B H N T₁ : Subgroup G} (c : Cex8
     exists_char_normalizer_not_le_of_not_le_calCGS hC
   have hR2 : IsPGroup 2 (pCoreOf 2 H) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hloc : IsTwoLocal (normalizer (C : Set G)) := ⟨C, hC1, hR2.to_le hCR, rfl⟩
-  obtain ⟨N', hN'max, hCN'⟩ := exists_rankThreeIsMaxTwoLocal_ge hloc
+  obtain ⟨N', hN'max, hCN'⟩ := RankThreeUC.Section12.NonTI.exists_max_above hloc
   have hN'ne : N' ≠ D.M := fun heq => hCNM (heq ▸ hCN')
   have hNC : normalizer (pCoreOf 2 H : Set G) ≤ normalizer (C : Set G) :=
     CFSG.GroupTheory.normalizer_le_normalizer_of_characteristic hCR hCchar

@@ -92,7 +92,7 @@ theorem orderOf_eichlerProj (hK : Nat.card K = 3) (h2 : (2 : K) ≠ 0) [Finite K
   have h3w : w + w + w = 0 := by
     have h : w + w + w = (Fintype.card K : K) • w := by
       rw [hcard, Nat.cast_smul_eq_nsmul, add_assoc, ← three_nsmul]
-    rw [h, FiniteField.cast_card_eq_zero K, zero_smul]
+    rw [h, Nat.cast_card_eq_zero K, zero_smul]
   have h2w : polar (quadOdd 3 K) u (w + w) = 0 := by
     rw [polar_add_right, hw, add_zero]
   have hpow : (eichlerProj h2 u w) ^ 3 = 1 := by

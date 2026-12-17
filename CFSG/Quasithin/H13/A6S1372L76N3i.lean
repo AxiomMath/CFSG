@@ -180,7 +180,7 @@ theorem exists_c3Hom (h139 : Stmt13_3_9) (h37 : A37ForSQTK)
     rw [ha]
     exact hmemK _ (hL1K hgL1)
   have hv₂c : v₂ ∈ commV Kt := by
-    have h := A6L76Oe.gen_mem_commV haY (a v₂)
+    have h := AGLEmbeddingD2.GN.mem_commV_gen' haY (a v₂)
     rwa [ha2, mul_inv_cancel_right] at h
   set x₀ := β ⟨v₂, hv₂c⟩ with hx₀
   have hx₀1 : Multiplicative.toAdd x₀ ≠ 0 := by

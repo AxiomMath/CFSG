@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A318PC1
 public import CFSG.Quasithin.Background.A3Structure318Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -271,7 +272,7 @@ theorem mem_of_mem_sup_of_centralizes [Finite X] (hK : PiField π p f K) (hq : M
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
   obtain ⟨l, hl, n, hn, rfl⟩ := mem_sup_zpowers_cube hx ha
   have h1 : IsPGLAt e (l * x ^ n) ((e ⟨l, hl⟩ : GL (Fin 3) K) * y ^ n) :=
-    isPGLAt_mul e (isPGLAt_of_mem e hπ hl) (isPGLAt_pow hxy n)
+    isPGLAt_mul e (isPGLAt_of_mem e hπ hl) (RankThree.PartTwo.Sec4.isPGLAt_pow hxy n)
   have h2 : IsPGLAt e (l * x ^ n) 1 := isPGLAt_of_mem_centralizer e hc
   have h3 := isPGLAt_inv_mul_mem hK hq h1 h2
   have hzs : (e ⟨l, hl⟩ : GL (Fin 3) K) * y ^ n ∈ StatedScalars (Fin 3) K := by
@@ -349,7 +350,7 @@ theorem isPGLModCenter_of_type_iii (hK : PiField π p f K) (hq : ModThree π (p 
       have hxk : x ^ k ∈ A := pow_mem (Subgroup.mem_sup_right (Subgroup.mem_zpowers x)) k
       have haA : ((e.symm ⟨l, hl⟩ : ↥S) : X) * x ^ k ∈ A := mul_mem hlS hxk
       have hlift : IsPGLAt e (((e.symm ⟨l, hl⟩ : ↥S) : X) * x ^ k) (l * y ^ k) := by
-        have h1 := isPGLAt_mul e (isPGLAt_of_mem e hπ (e.symm ⟨l, hl⟩).2) (isPGLAt_pow hxy k)
+        have h1 := isPGLAt_mul e (isPGLAt_of_mem e hπ (e.symm ⟨l, hl⟩).2) (RankThree.PartTwo.Sec4.isPGLAt_pow hxy k)
         have h2 : (e ⟨((e.symm ⟨l, hl⟩ : ↥S) : X), (e.symm ⟨l, hl⟩).2⟩ : slPi π 3 (p ^ f) K) =
             ⟨l, hl⟩ := by
           have : (⟨((e.symm ⟨l, hl⟩ : ↥S) : X), (e.symm ⟨l, hl⟩).2⟩ : ↥S) = e.symm ⟨l, hl⟩ := rfl

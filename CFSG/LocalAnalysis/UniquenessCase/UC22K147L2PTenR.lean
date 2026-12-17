@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K147L2PTen
 public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAssemble
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.TensorRank
 public import CFSG.GH74.GLS.IVK.Proofs2.Sl2Inv
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -85,7 +86,7 @@ theorem ten_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
     rw [hF₀n]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have : IsSimpleGroup SL(2, F₀) := P22y.isSimpleGroup_sl2 h4
+  have : IsSimpleGroup SL(2, F₀) := isSimpleGroup_SL_two_of_charTwo h4
   have := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F₀ h4
   have : IsSimpleGroup ↥K₁ := e₁.isSimpleGroup
   have hper₁ : Group.IsPerfect ↥K₁ :=
@@ -279,7 +280,7 @@ theorem ten_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
       hinj₀ (basisGL_injective b₀ (congrArg Subtype.val h))
     have hdvd := Subgroup.card_dvd_of_injective R₀ hR₀
     rw [Nat.card_congr e₁.toEquiv, ← Nat.card_congr (specialLinearGroupEquivStatedSL 2 F).toEquiv,
-      CFSG.GH74.GLS.IVK.Proofs2.Sl2Inv.card_SL2, CFSG.GH74.GLS.IVK.Proofs2.Sl2Inv.card_SL2, hF₀n,
+      card_specialLinear_two, card_specialLinear_two, hF₀n,
       hF2, hε1, pow_succ (2 : ℕ) n, mul_comm (2 ^ n) 2] at hdvd
     exact not_dvd_card_sl2_two_mul (q := 2 ^ n)
       (by calc 8 = 2 ^ 3 := by norm_num
@@ -287,7 +288,7 @@ theorem ten_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
   have hFn : Nat.card F = 2 ^ n := by rw [hF2, hεn]
   refine ⟨by rw [← hε, hεn], F, inferInstance, inferInstance, inferInstance, hFn, ?_⟩
   have hSL : Nat.card SL(2, F) = Nat.card SL(2, F₀) := by
-    rw [CFSG.GH74.GLS.IVK.Proofs2.Sl2Inv.card_SL2, CFSG.GH74.GLS.IVK.Proofs2.Sl2Inv.card_SL2, hFn,
+    rw [card_specialLinear_two, card_specialLinear_two, hFn,
       hF₀n]
   have hcL : Nat.card ↥K₁ = Nat.card ↥(StatedSL 2 F) := by
     rw [Nat.card_congr e₁.toEquiv, ← Nat.card_congr (specialLinearGroupEquivStatedSL 2 F).toEquiv,

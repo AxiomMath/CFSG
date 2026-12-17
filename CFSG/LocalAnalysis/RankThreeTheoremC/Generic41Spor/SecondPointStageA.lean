@@ -215,7 +215,7 @@ theorem second_point_S_decomp (_hS : Setting G) {p : ℕ} [Fact p.Prime] (h5 : 5
       intro g hg
       have : g ∈ T ⊓ Z := ⟨hETT hg.1, hE'Z hg.2⟩
       rwa [hTZ] at this
-    have h4 := plane_add_le_pRank hp hETel hE'elem hETcard hE'card hcomm hdisj
+    have h4 := Generic49U3.add_le_pRank_local hp hETel hE'elem hETcard hE'card hcomm hdisj
       (H := S) (hETT.trans hTS) (hE'Z.trans hZS)
     have h3 : CFSG.Open.pRank p S = 3 := hgen.2.2.2
     omega

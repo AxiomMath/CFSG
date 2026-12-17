@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 public import CFSG.Open.StatedDefs
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -15,6 +14,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.Foundations.Catalog
 
 public section
 

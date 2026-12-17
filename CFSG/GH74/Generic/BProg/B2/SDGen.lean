@@ -13,7 +13,7 @@ namespace CFSG.GH74.Generic.BProg.B2.SD2
 open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.BProg CFSG.GH74.Uniqueness
   CFSG.ABGLocalTools CFSG.Blueprint CFSG.Assembly.LowTwoRank Subgroup
 
-open CFSG.GH74.GLS.C3.Layer1.Back (mem_conjugate_iff' pRank_conjugate' isElementaryAbelian_conjugate)
+open CFSG.GH74.GLS.C3.Layer1.Back (pRank_conjugate')
 
 section Statements
 
@@ -25,16 +25,16 @@ theorem sym8A_inv {M B : Subgroup G} {h : G} (S : Sym8A M B h) : Sym8A M B h⁻�
   ·
     intro x hx
     have h1 : h⁻¹ * x * h ∈ B := by
-      have := mem_conjugate_iff'.1 hx
+      have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
       simpa using this
-    have h2 := mem_conjugate_iff'.1 (S.B_le h1)
+    have h2 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 (S.B_le h1)
     have e : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
     rwa [e] at h2
   ·
     intro x hx
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
-    have h1 : h⁻¹ * x * h ∈ M := S.D_le (mem_conjugate_iff'.2 (by rw [e]; exact hx))
+    have h1 : h⁻¹ * x * h ∈ M := S.D_le (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 (by rw [e]; exact hx))
     simpa using h1
 
 namespace SDGen
@@ -43,7 +43,7 @@ theorem isRank23_barIn_conjugate {M B : Subgroup G} {h : G} (S : Sym8A M B h) :
     IsRank23 ↥(barIn M (conjugate B h)) := by
   have hDM : conjugate B h ≤ M := S.D_le
   have hBel : CFSG.IsElementaryAbelian 2 ↥B := S.hB.1.2.1
-  have hDel : CFSG.IsElementaryAbelian 2 ↥(conjugate B h) := isElementaryAbelian_conjugate hBel h
+  have hDel : CFSG.IsElementaryAbelian 2 ↥(conjugate B h) := T4.T4Basic.isElementaryAbelian_conjugate hBel h
   have hD2 : IsPGroup 2 ↥(conjugate B h) := CFSG.IsElementaryAbelian.isPGroup 2 _
   have hDrank : pRank 2 ↥(barIn M (conjugate B h)) = pRank 2 ↥B := by
     rw [Lemma83Bar.pRank_barIn hDM hD2, pRank_conjugate']
@@ -58,7 +58,7 @@ theorem centralizer_le_barIn_inf_conjugate {M B : Subgroup G} {h : G} (S : Sym8A
     centralizer (E' : Set (Mbar M)) ≤ barIn M (M ⊓ conjugate M h) := by
   have hDM : conjugate B h ≤ M := S.D_le
   have hBel : CFSG.IsElementaryAbelian 2 ↥B := S.hB.1.2.1
-  have hDel : CFSG.IsElementaryAbelian 2 ↥(conjugate B h) := isElementaryAbelian_conjugate hBel h
+  have hDel : CFSG.IsElementaryAbelian 2 ↥(conjugate B h) := T4.T4Basic.isElementaryAbelian_conjugate hBel h
   have hD2 : IsPGroup 2 ↥(conjugate B h) := CFSG.IsElementaryAbelian.isPGroup 2 _
   have hNodd : Odd (Nat.card ↥(pPrimeCore 2 ↥M)) := Nat.coprime_two_left.1 pPrimeCore_coprime_card
   set φ : ↥M →* Mbar M := QuotientGroup.mk' (pPrimeCore 2 ↥M)

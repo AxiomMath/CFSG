@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.L32NModule
 public import CFSG.Quasithin.H13.L32NInputs
 public import CFSG.Quasithin.H13.A6Assembly
 public import CFSG.Quasithin.H13.U3FrameProducer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -27,22 +30,6 @@ theorem not_centralizer_le_of_conj {M : Subgroup G} {v w g : G} (hg : g ∈ M)
       _ = g * v * g⁻¹ * (g * x * g⁻¹) := by group
   have h2 := mul_mem (mul_mem (inv_mem hg) (hw h1)) hg
   rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h2
-
-theorem centralizer_le_normalizer_zpowers (v : G) :
-    centralizer ({v} : Set G) ≤ normalizer ((zpowers v : Subgroup G) : Set G) := by
-  intro x hx
-  apply centralizer_le_normalizer
-  rw [zpowers_eq_closure, centralizer_closure]
-  exact hx
-
-theorem eq_one_or_eq_of_mem_zpowers {v x : G} (hv : v ^ 2 = 1) (hx : x ∈ zpowers v) :
-    x = 1 ∨ x = v := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  have h2 : v ^ (2 : ℤ) = 1 := by simpa using hv
-  rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h]
-  · exact Or.inl (zpow_zero v)
-  · exact Or.inr (zpow_one v)
 
 variable [Finite G]
 
@@ -86,7 +73,7 @@ theorem normalizer_le_of_uniq {T L X : Subgroup G} (hX : X ≠ ⊥) (hX2 : IsPGr
       M = normalizer (L : Set G)) :
     normalizer (X : Set G) ≤ normalizer (L : Set G) := by
   obtain ⟨M', hM', hle⟩ :=
-    exists_maxTwoLocal_ge (⟨X, hX, hX2, rfl⟩ : IsTwoLocal (normalizer (X : Set G)))
+    NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨X, hX, hX2, rfl⟩ : IsTwoLocal (normalizer (X : Set G)))
   have := huniq M' hM' (hLT.trans hle)
   exact this ▸ hle
 
@@ -107,11 +94,11 @@ theorem not_five_dvd_card_autOn_U3 {L V : Subgroup G}
     (hu : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSU 3 3 1)
     (hLV : L ≤ normalizer (V : Set G)) : ¬ 5 ∣ Nat.card (autOn L V) := by
   intro h5
-  rw [card_autOn_eq_relIndex hLV] at h5
+  rw [AutOn.card_autOn_eq_relIndex hLV] at h5
   have hdvd := relIndex_dvd_card (L ⊓ centralizer (V : Set G)) L
   have hL : Nat.card ↥L = Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) * Nat.card (CFSG.pCore 2 ↥L) :=
     card_eq_card_quotient_mul_card_subgroup _
-  rw [card_of_lieModel_PSU_three_three hu] at hL
+  rw [LieModel.card_psu_three_three hu] at hL
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).exists_card_eq
   rw [hk] at hL
@@ -129,7 +116,7 @@ theorem a6CentralQuotient_of_mulEquiv {L : Subgroup G}
     rw [eq_bot_iff]
     intro z hz
     have h1 : e z ∈ center ↥(alternatingGroup (Fin 6)) :=
-      A6.map_center_le_center e.toMonoidHom e.surjective ⟨z, hz, rfl⟩
+      map_center_le_center_of_surjective e.toMonoidHom e.surjective ⟨z, hz, rfl⟩
     rw [alternatingGroup.center_eq_bot (by simp), mem_bot] at h1
     rw [mem_bot]
     exact e.injective (h1.trans (map_one e).symm)
@@ -140,9 +127,9 @@ theorem a5Quot_of_autOn {L V : Subgroup G} (hLV : L ≤ normalizer (V : Set G))
     (hA5 : Nonempty (↥(autOn L V) ≃* ↥(alternatingGroup (Fin 5)))) :
     quasithinO2QuotientIso L (alternatingGroup (Fin 5)) := by
   obtain ⟨e⟩ := hA5
-  obtain ⟨φ, hφ⟩ := A6.exists_surjective_autOn hLV
+  obtain ⟨φ, hφ⟩ := Vol2.Ch11.SecB.exists_autOn_surjective hLV
   have h5L : 5 ∣ Nat.card (autOn L V) := by
-    rw [Nat.card_congr e.toEquiv, A6.card_alt5]
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     norm_num
   rcases h5 with he5 | h32 | he6 | hhat | hu
   · exact (quasithinO2QuotientIso_iff L _).2 he5

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
 import CFSG.Quasithin.Background.C1GNNotation
 import CFSG.Quasithin.Background.C2PushQuot
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -138,7 +139,7 @@ theorem isSylowTwoOf_inf_of_normalizer_le_normalizer (hyp : Asc81bHyp X S)
       have hU'N : P ⊔ Ub ≤ N := sup_le hPN hUbN'
       have hNU' : N ≤ Subgroup.normalizer ((P ⊔ Ub : Subgroup _) :
           Set (↥X ⧸ CFSG.pCore 2 ↥X)) := by
-        refine CFSG.Quasithin.C2Push.le_normalizer_of_forall_conj_mem ?_
+        refine le_normalizer_of_forall_conj ?_
         intro n hn p hp
         have h1 : ⁅n, p⁆ ∈ P ⊔ Ub := Subgroup.mem_sup_left (hB
           (Subgroup.commutator_mem_commutator (show n ∈ barM X L ⊓ Kb from hn) (hU'N hp)))
@@ -177,7 +178,7 @@ theorem tenThree_of_hyp (hyp : Asc81bHyp X S) (hL : IsTwoPrimeComponent X L) :
   · exact Or.inr (hL.le_normalizer hSL hSX)
   left
   set R := S ⊓ Subgroup.normalizer (L : Set G) with hR
-  have hJR : thompsonJ S ≤ R := GammaExtra.thompsonJ_le fun A hA =>
+  have hJR : thompsonJ S ≤ R := Setup.Campbell.thompsonJ_le_of_forall fun A hA =>
     le_inf hA.1 (hL.le_normalizer (barM_le_normalizer_of_isMaxElemAbelian hyp hL hLV hA)
       (hA.1.trans hSX))
   have hJeq : thompsonJ R = thompsonJ S := GammaExtra.thompsonJ_eq_of_le hJR inf_le_left
@@ -185,7 +186,7 @@ theorem tenThree_of_hyp (hyp : Asc81bHyp X S) (hL : IsTwoPrimeComponent X L) :
     intro x hx
     have h1 := GammaExtra.normalizer_le_normalizer_thompsonJ R hx.2
     rw [hJeq] at h1
-    have hJS : thompsonJ S ≤ S := C1GN.thompsonJ_le S
+    have hJS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
     have hJ1 : thompsonJ S ≠ ⊥ :=
       Setup.thompsonJ_ne_bot hyp.twoRadical.isPGroup hyp.twoRadical.2.1
     have h3 : X ⊓ Subgroup.normalizer (thompsonJ S : Set G) ≤ cgsIn X S :=

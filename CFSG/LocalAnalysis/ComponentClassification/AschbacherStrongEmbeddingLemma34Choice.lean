@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Escape
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Shapes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -87,9 +88,9 @@ theorem Hyp.choice_swap (h : Hyp S A₁ A₂) (h12 : ¬ A₁ ≤ A₂) (h21 : ¬
       rightConjugate (rightConjugate A₂ g) y = rightConjugate A₁ g := by
   have hB := h.conj g
   have hB12 : ¬ rightConjugate A₁ g ≤ rightConjugate A₂ g := by
-    rwa [rightConjugate_le_rightConjugate_iff]
+    rwa [AS81.rightConjugate_le_iff]
   have hB21 : ¬ rightConjugate A₂ g ≤ rightConjugate A₁ g := by
-    rwa [rightConjugate_le_rightConjugate_iff]
+    rwa [AS81.rightConjugate_le_iff]
   have hbU : g⁻¹ * y * g ∈ (rightConjugate A₁ g : Set G) ∪ rightConjugate A₂ g := by
     rcases hy with hy | hy
     · exact Or.inl (mem_rightConjugate_conj hy)
@@ -126,9 +127,9 @@ theorem Hyp.choice_not_le_conj (h : Hyp S A₁ A₂) (h12 : ¬ A₁ ≤ A₂) (h
     (hX4 : 4 ≤ Nat.card X) (hXH : X ≤ overlapClosure A₁ A₂) : False := by
   have hB := h.conj g
   have hB12 : ¬ rightConjugate A₁ g ≤ rightConjugate A₂ g := by
-    rwa [rightConjugate_le_rightConjugate_iff]
+    rwa [AS81.rightConjugate_le_iff]
   have hB21 : ¬ rightConjugate A₂ g ≤ rightConjugate A₁ g := by
-    rwa [rightConjugate_le_rightConjugate_iff]
+    rwa [AS81.rightConjugate_le_iff]
   have hX := hB.fixesOnly_of_card hB12 hB21 hXU hX4
   rw [overlapClosure_conj] at hX
   apply hc.not_mem
@@ -160,27 +161,6 @@ theorem rightConjugate_mul_self_of_mem_pairStabilizer {B₁ B₂ : Subgroup G} {
   · rw [h₁, h₁]
   · rw [h₁, h₂]
 
-omit [Finite G] in
-theorem rightConjugate_inf_eq (A B : Subgroup G) (g : G) :
-    rightConjugate (A ⊓ B) g = rightConjugate A g ⊓ rightConjugate B g :=
-  Subgroup.map_inf A B _ (MulAut.conj g⁻¹).injective
-
-theorem three_le_card_of_mem {P : Subgroup G} {x y : G} (hx : x ∈ P) (hy : y ∈ P)
-    (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hxy : x ≠ y) : 3 ≤ Nat.card P := by
-  have hsub : ({1, x, y} : Set G) ⊆ (P : Set G) := by
-    intro w hw
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-    rcases hw with rfl | rfl | rfl
-    · exact P.one_mem
-    · exact hx
-    · exact hy
-  have h3 : ({1, x, y} : Set G).ncard = 3 := by
-    rw [Set.ncard_insert_of_notMem (by simp [Ne.symm hx1, Ne.symm hy1]),
-      Set.ncard_pair hxy]
-  calc 3 = ({1, x, y} : Set G).ncard := h3.symm
-    _ ≤ (P : Set G).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-    _ = Nat.card P := (Nat.card_coe_set_eq _).symm
-
 theorem Hyp.escape_center (h : Hyp S A₁ A₂) (h12 : ¬ A₁ ≤ A₂) (h21 : ¬ A₂ ≤ A₁) {a t g : G}
     (hc : EscapeChoice A₁ A₂ a t g) (ha : a ∈ A₁) (ha1 : a ≠ 1)
     (htS : t ∈ (S : Subgroup G)) (hI : A₁ ⊓ A₂ ≠ ⊥) :
@@ -189,7 +169,7 @@ theorem Hyp.escape_center (h : Hyp S A₁ A₂) (h12 : ¬ A₁ ≤ A₂) (h21 : 
   obtain ⟨hs₁, hs₂⟩ := h.escape_swap h12 h21 hc ha ha1 htS
   have hIS : A₁ ⊓ A₂ ≤ (S : Subgroup G) := inf_le_left.trans h.le_one
   have hnorm : t ∈ Subgroup.normalizer ((A₁ ⊓ A₂ : Subgroup G) : Set G) := by
-    rw [← rightConjugate_eq_self_iff, rightConjugate_inf_eq, hs₁, hs₂, inf_comm]
+    rw [← rightConjugate_eq_self_iff, AschbacherTheorem3.rightConjugate_inf, hs₁, hs₂, inf_comm]
   obtain ⟨z, hzI, hz1, hzt⟩ := exists_commute_of_mem_normalizer S.isPGroup hIS hI htS hnorm
   set P := A₁ ⊓ A₂ ⊓ Subgroup.centralizer ({t} : Set G) with hPdef
   have hmemP : ∀ {p : G}, p ∈ A₁ ⊓ A₂ → Commute t p → p ∈ P := by
@@ -205,7 +185,7 @@ theorem Hyp.escape_center (h : Hyp S A₁ A₂) (h12 : ¬ A₁ ≤ A₂) (h21 : 
     intro p hp hpt
     by_contra hcon
     rw [not_or] at hcon
-    have := three_le_card_of_mem (hmemP hzI hzt) (hmemP hp hpt) hz1 hcon.1 (Ne.symm hcon.2)
+    have := card_ge_three (hmemP hzI hzt) (hmemP hp hpt) hz1 hcon.1 (Ne.symm hcon.2)
     omega
   have hzz : z * z = 1 := by
     rcases hfix (z * z) ((A₁ ⊓ A₂).mul_mem hzI hzI) (hzt.mul_right hzt) with h1 | h1

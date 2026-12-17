@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S4A432L
 import CFSG.Quasithin.MS93.S45Vtx
 import CFSG.Quasithin.MS93.S45Path
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -59,7 +61,7 @@ theorem stab_le_normalizer_commutator_qv {μ : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) 
     stab 𝔛 μ ≤ Subgroup.normalizer ((⁅X, Qv 𝔛 μ⁆ : Subgroup 𝔘) : Set 𝔘) := by
   obtain ⟨-, -, hBG⟩ := c.decomp hμ
   have hZcQ := zm_le_centralizer_qv _ h.hyp20 hμ
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
   rw [Subgroup.map_commutator, Subgroup.commutator_le]
   rintro _ ⟨z, hz, rfl⟩ _ ⟨y, hy, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -94,7 +96,7 @@ theorem eq_bot_of_normal_of_le_usup {μ ν : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) (h
   · exfalso
     have hle := uloc_le_of_normal h c.full c.hyp.2.2 hμ
       ((hYU.trans hUU).trans (uloc_le_zm h c.full hμ)) hYn hYZ
-    have hfinS := finite_stab h hμ
+    have hfinS := S310.finite_stab_of_isMVtx h hμ
     have hfinH : Finite ↥(Usup 𝔛 μ ν) := Finite.of_injective _ (Subgroup.inclusion_injective
       (hUU.trans ((uloc_le_zm h c.full hμ).trans
         ((zm_le_qv_self _ hμ h.critDist_pos).trans (qv_le_stab _ μ)))))
@@ -204,15 +206,15 @@ theorem commutator_critR0_qv_one_le {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') 
     sup_le (hPT.trans (pv_le_vv h hα)) (zm_le_vv h hα)
   have h1 : ⁅Vv 𝔛 α, Qv 𝔛 (geo 𝔛 α α' 1)⁆ ≤ ⁅Pv 𝔛 α, Qv 𝔛 (geo 𝔛 α α' 1)⁆ ⊔ ZM 𝔛 α := by
     rw [← hPB]
-    exact commutator_sup_left_le (hcn _ _ (pv_le_vv h hα) hN) (hcn _ _ (bloc_le_vv h α) hN)
+    exact CFSG.commutator_sup_le_of (hcn _ _ (pv_le_vv h hα) hN) (hcn _ _ (bloc_le_vv h α) hN)
       le_sup_left ((Subgroup.commutator_mono le_rfl hTs).trans (hBG.trans le_sup_right))
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α
   have hPTs : ⁅Pv 𝔛 α, Qv 𝔛 (geo 𝔛 α α' 1)⁆ ≤ stab 𝔛 α :=
     hPT.trans ((pv_le_vv h hα).trans ((vv_le_qv h c.b2 hα).trans (qv_le_stab _ α)))
   have hZs : ZM 𝔛 α ≤ stab 𝔛 α := (zm_le_qv_self _ hα h.critDist_pos).trans (qv_le_stab _ α)
   have h2 : ⁅⁅Pv 𝔛 α, Qv 𝔛 (geo 𝔛 α α' 1)⁆ ⊔ ZM 𝔛 α, Qv 𝔛 (geo 𝔛 α α' 1)⁆ ≤
       Uloc h.le L α :=
-    commutator_sup_left_le (hPTs.trans hUn) (hZs.trans hUn)
+    CFSG.commutator_sup_le_of (hPTs.trans hUn) (hZs.trans hUn)
       (c.commutator_commutator_pv_le hα hαβ)
       ((Subgroup.commutator_mono le_rfl hTs).trans (c.commutator_zm_stab_le hα))
   exact (Subgroup.commutator_mono ((Subgroup.commutator_mono le_rfl hZβ).trans h1) le_rfl).trans
@@ -313,7 +315,7 @@ theorem qv_eq_of_not_mem_nablaSet (hb6 : critDist 𝔛 = 6) {α α' : Vtx 𝔛} 
     c.le_qv_of_le_qv_three hs h4 hQδτ
       (Subgroup.le_centralizer_iff.mp ((Subgroup.commutator_eq_bot_iff_le_centralizer).mp hR₀Q))
   have hfinγ : Finite ↥(Qv 𝔛 γ) := by
-    have := finite_stab h hγM
+    have := S310.finite_stab_of_isMVtx h hγM
     exact Finite.of_injective _ (Subgroup.inclusion_injective (qv_le_stab _ γ))
   have hcard : Nat.card ↥(Qv 𝔛 γ) ≤ Nat.card ↥(Qv 𝔛 δ) := by
     obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hγM hδM
@@ -378,12 +380,12 @@ theorem false_of_mem_nablaSet (hb6 : critDist 𝔛 = 6) {α α' : Vtx 𝔛} (hs 
       ((zloc_le_centralizer_stab h c.full hγM).trans (Subgroup.centralizer_le hQδγ))
   have hZγle : ⁅ZM 𝔛 γ, Qv 𝔛 δ⁆ ≤ ⁅critR0 𝔛 α α', Qv 𝔛 δ⁆ := by
     rw [zm_eq_uloc_sup_zloc h c.full hγM]
-    refine commutator_sup_left_le (hcn _ _ (hUγZ.trans hZγV) hN₀V) (hcn _ _ hZlV hN₀V) ?_
+    refine CFSG.commutator_sup_le_of (hcn _ _ (hUγZ.trans hZγV) hN₀V) (hcn _ _ hZlV hN₀V) ?_
       (by rw [hZlc]; exact bot_le)
     refine (Subgroup.commutator_mono hUγ le_rfl).trans ?_
-    exact commutator_sup_left_le (hcn _ _ hR₀V hN₀V) (hcn _ _ hUγτV hN₀V) le_rfl
+    exact CFSG.commutator_sup_le_of (hcn _ _ hR₀V hN₀V) (hcn _ _ hUγτV hN₀V) le_rfl
       (by rw [hUγτc]; exact bot_le)
-  have hfinS := finite_stab h hδM
+  have hfinS := S310.finite_stab_of_isMVtx h hδM
   have hUe : Usup 𝔛 δ τ = Usup 𝔛 δ β := by
     have hle : Usup 𝔛 δ τ ≤ Usup 𝔛 δ β := by
       rw [← hZγQ]
@@ -401,7 +403,7 @@ theorem false_of_mem_nablaSet (hb6 : critDist 𝔛 = 6) {α α' : Vtx 𝔛} (hs 
       refine c.eq_bot_of_normal_of_le_usup hδM hβδ.symm
         (c.stab_le_normalizer_commutator_qv hδM inf_le_right) ?_
       refine (Subgroup.commutator_mono inf_le_left le_rfl).trans ?_
-      refine commutator_sup_left_le (hcn _ _ hZαV hUδβV) (hcn _ _ (hUγZ.trans hZγV) hUδβV)
+      refine CFSG.commutator_sup_le_of (hcn _ _ hZαV hUδβV) (hcn _ _ (hUγZ.trans hZγV) hUδβV)
         hZαQ.le ?_
       rw [← hUe, ← hZγQ]
       exact Subgroup.commutator_mono hUγZ le_rfl
@@ -424,7 +426,7 @@ theorem false_of_mem_nablaSet (hb6 : critDist 𝔛 = 6) {α α' : Vtx 𝔛} (hs 
     rw [Usup, zv_of_isMVtx _ hγM]
     exact Subgroup.commutator_mem_commutator (hUγZ hu) hk
   have hfinU : Finite ↥(Uloc h.le L γ) := by
-    have := finite_stab h hγM
+    have := S310.finite_stab_of_isMVtx h hγM
     exact Finite.of_injective _ (Subgroup.inclusion_injective
       (hUγZ.trans ((zm_le_qv_self _ hγM h.critDist_pos).trans (qv_le_stab _ γ))))
   have hcard := card_le_card_inf_mul_card_img N (hUγZ.trans hZγV)
@@ -447,7 +449,7 @@ theorem false_of_mem_nablaSet (hb6 : critDist 𝔛 = 6) {α α' : Vtx 𝔛} (hs 
     have := ML3.card_pt0 (F := F)
     rw [Nat.card_eq_fintype_card (α := F)] at this
     exact this.le.trans himg
-  obtain ⟨x, hxZ, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp hs.1.2.2
+  obtain ⟨x, hxZ, hxQ⟩ := not_le_iff_exists_mem_notMem.mp hs.1.2.2
   have hxpt : N.coord x ∈ N.img (Uloc h.le L γ) := by
     rw [himg_eq]
     exact hptα x hxZ

@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Alpha
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -236,7 +239,7 @@ theorem isQuasisimple_img (hker : KerScalar Q e) {H : Subgroup (V ≃ₗ[F] V)}
   have e2 : ↥K ≃* ↥((e.domRestrict K).range) := MonoidHom.ofInjective hinj'
   have e3 : ↥((e.domRestrict K).range) ≃* ↥(img e H) :=
     MulEquiv.subgroupCongr (by rw [MonoidHom.domRestrict_range]; rfl)
-  exact CFSG.ClassicalInvolution.Balance.StrongBalance.Orth.isQuasisimple_of_mulEquiv_open
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
     (e1.trans (e2.trans e3)) hq
 
 theorem eq_one_of_scalar_of_mem_elemOn (D : LocalData e a S T) {g : V ≃ₗ[F] V}
@@ -361,7 +364,7 @@ theorem img_join_perfect (D : LocalData e a S T) (layS : LayerGenOn Q S)
   obtain ⟨𝓗, hH, hP⟩ := exists_layers_img D layS layT
   refine hP.trans (iSup₂_le fun H hH' => ?_)
   obtain ⟨hHle, hHq, -⟩ := hH H hH'
-  rw [← CFSG.ClassicalInvolution.ModelFacts.Orth15.commutator_self_of_perfect hHq.1]
+  rw [← commutator_self_eq_of_commutator_eq_top hHq.1]
   exact Subgroup.commutator_mono hHle hHle
 
 theorem commutator_img_eq_bot [Finite X] (h2 : (2 : F) ≠ 0) (D : LocalData e a S T)
@@ -399,14 +402,14 @@ theorem commute_join_of_odd [Finite X] (h2 : (2 : F) ≠ 0) (D : LocalData e a S
     · have yE : y ∈ elementaryGroup Q := elemOn_le_elementaryGroup hy
       have hmem : e ⟨y, yE⟩ ∈ img e (elemOn Q S ⊔ elemOn Q T) :=
         (mem_img_iff e).mpr ⟨⟨y, yE⟩, Subgroup.mem_sup_left hy, rfl⟩
-      have hc := comm_of_commutator_eq_bot hNP hg hmem
+      have hc := commute_of_commutator_eq_bot hNP hg hmem
       have := commute_of_e_commute e D.ker hgS hy D.exists_perp_right hc
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact this.symm
     · have yE : y ∈ elementaryGroup Q := elemOn_le_elementaryGroup hy
       have hmem : e ⟨y, yE⟩ ∈ img e (elemOn Q S ⊔ elemOn Q T) :=
         (mem_img_iff e).mpr ⟨⟨y, yE⟩, Subgroup.mem_sup_right hy, rfl⟩
-      have hc := comm_of_commutator_eq_bot hNP hg hmem
+      have hc := commute_of_commutator_eq_bot hNP hg hmem
       have := commute_of_e_commute e D.ker hgT hy D.exists_perp_left hc
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact this.symm
@@ -421,7 +424,7 @@ theorem exists_smul_left_of_odd [Finite X] (hodd' : Odd (Nat.card F)) (D : Local
     (hNnorm : ∀ x ∈ e.range ⊓ Subgroup.centralizer ({e a} : Set X), ∀ n ∈ N, x * n * x⁻¹ ∈ N)
     (hodd : Odd (Nat.card N)) {g : ↥(elementaryGroup Q)} (hg : e g ∈ N)
     (h3 : 3 ≤ Module.finrank F S) : ∃ c : F, ∀ x ∈ S, (g : V ≃ₗ[F] V) x = c • x := by
-  have h2 := two_ne_zero_of_odd_card hodd'
+  have h2 := nb_two_ne_zero_of_odd_card hodd'
   exact exists_smul_of_commute_elemOn hodd' D.split.ndS h3
     (elementaryGroup_le_orthogonalGroup Q g.2) (preserves_of_odd h2 D hNle hodd hg).1
     (fun h hh => commute_join_of_odd h2 D layS layT hNle hNnorm hodd hg (Subgroup.mem_sup_left hh))
@@ -432,7 +435,7 @@ theorem exists_smul_right_of_odd [Finite X] (hodd' : Odd (Nat.card F)) (D : Loca
     (hNnorm : ∀ x ∈ e.range ⊓ Subgroup.centralizer ({e a} : Set X), ∀ n ∈ N, x * n * x⁻¹ ∈ N)
     (hodd : Odd (Nat.card N)) {g : ↥(elementaryGroup Q)} (hg : e g ∈ N)
     (h3 : 3 ≤ Module.finrank F T) : ∃ c : F, ∀ x ∈ T, (g : V ≃ₗ[F] V) x = c • x := by
-  have h2 := two_ne_zero_of_odd_card hodd'
+  have h2 := nb_two_ne_zero_of_odd_card hodd'
   exact exists_smul_of_commute_elemOn hodd' D.split.ndT h3
     (elementaryGroup_le_orthogonalGroup Q g.2) (preserves_of_odd h2 D hNle hodd hg).2
     (fun h hh => commute_join_of_odd h2 D layS layT hNle hNnorm hodd hg (Subgroup.mem_sup_right hh))

@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.Spor.SlpMatSound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi7GenData
 public import CFSG.Sporadic.Fi24.ExtWSpec
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -90,14 +93,6 @@ theorem good_mWordInv {L : Array (Array W)} {S : Array Mat781} {n : Nat} (hI : I
     Good (mWordInv L w) (semWordInv gW S w) :=
   good_mProd w.reverse fun z hz => good_mLetter hI hn (okZ_neg (hw z (List.mem_reverse.1 hz)))
 
-theorem push_getElem!_lt {α : Type} [Inhabited α] (L : Array α) (x : α) {k : Nat} (hk : k < L.size) :
-    (L.push x)[k]! = L[k]! := by
-  rw [getElem!_pos _ k (by simp; omega), Array.getElem_push_lt hk, getElem!_pos L k hk]
-
-theorem push_getElem!_eq {α : Type} [Inhabited α] (L : Array α) (x : α) :
-    (L.push x)[L.size]! = x := by
-  rw [getElem!_pos _ _ (by simp), Array.getElem_push_eq]
-
 theorem inv_step {L : Array (Array W)} {S : Array Mat781} {n : Nat} (hI : Inv L S)
     (hn : L.size = 2 * n) {w : List Int} (hw : ∀ z ∈ w, OkZ n z) :
     Inv ((L.push (mWord L w)).push (mWordInv L w)) (semStep gW S w) := by
@@ -105,13 +100,13 @@ theorem inv_step {L : Array (Array W)} {S : Array Mat781} {n : Nat} (hI : Inv L 
   simp only [Array.size_push] at hk
   have hS : S.size = L.size := hI.1.symm
   rcases (by omega : k < L.size ∨ k = L.size ∨ k = L.size + 1) with h | rfl | rfl
-  · rw [push_getElem!_lt _ _ (by simp; omega), push_getElem!_lt _ _ h]
+  · rw [get!_push_lt _ _ (by simp; omega), get!_push_lt _ _ h]
     have e : (semStep gW S w).getD k 1 = S.getD k 1 := by
       simp only [Array.getD_eq_getD_getElem?]
       rw [semStep_getElem? gW S w (by omega)]
     rw [e]
     exact hI.2 k h
-  · rw [push_getElem!_lt _ _ (by simp), push_getElem!_eq]
+  · rw [get!_push_lt _ _ (by simp), get!_push_eq]
     have e : (semStep gW S w).getD L.size 1 = semWord gW S w := by
       unfold semStep
       simp only [Array.getD_eq_getD_getElem?]
@@ -120,7 +115,7 @@ theorem inv_step {L : Array (Array W)} {S : Array Mat781} {n : Nat} (hI : Inv L 
     rw [e]
     exact good_mWord hI hn hw
   · have e1 : L.size + 1 = (L.push (mWord L w)).size := by simp
-    rw [e1, push_getElem!_eq]
+    rw [e1, get!_push_eq]
     have e : (semStep gW S w).getD (L.size + 1) 1 = semWordInv gW S w := by
       unfold semStep
       simp only [Array.getD_eq_getD_getElem?]

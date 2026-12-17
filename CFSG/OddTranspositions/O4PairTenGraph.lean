@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.O4PairTenInvolutions
 public import CFSG.GroupTheory.SymmetricFiveTranspositions
 public import Mathlib.Order.Defs.Unbundled
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -80,7 +81,7 @@ theorem ncTen_reachable (i : Fin 10) : Relation.ReflTransGen ncTen 0 i := by
   · exact Relation.ReflTransGen.single (by decide +kernel : ncTen 0 9)
 
 theorem ncTen_connected (i j : Fin 10) : Relation.ReflTransGen ncTen i j :=
-  (CFSG.GroupTheory.reflTransGen_symm (fun _a _b h => ncTen_symm h)
+  (reflTransGen_symm (fun _a _b h => ncTen_symm h)
     (ncTen_reachable i)).trans (ncTen_reachable j)
 
 end CFSG.OddTranspositions.QZ

@@ -75,7 +75,7 @@ theorem xPar_mem_Qgrp {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (h : 0 < l
 theorem commute_Q_hiRoot (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {q : ↥(adjointGroup τ K)}
     (hq : q ∈ Qgrp τ K) (c : K) :
     Commute q (xPar (rootOperatorFamily τ) (hiRoot τ) c) := by
-  obtain ⟨D, hD, hG2⟩ := exists_adjData_valid_all hτ
+  obtain ⟨D, hD, hG2⟩ := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.exists_adjData_valid hτ
   induction hq using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨γ, hγ, hl, a, rfl⟩ := hx
@@ -95,7 +95,7 @@ theorem conj_gen_level_one (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E
         (xPar (rootOperatorFamily τ) γ a)⁻¹ =
       xPar (rootOperatorFamily τ) δ t * xPar (rootOperatorFamily τ) (hiRoot τ) (c * t) := by
   classical
-  obtain ⟨D, hD, hG2⟩ := exists_adjData_valid_all hτ
+  obtain ⟨D, hD, hG2⟩ := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.exists_adjData_valid hτ
   have hθ := (hiRoot_isMax hτ).1
   have hcommθδ : ∀ t u : K, Commute (xPar (rootOperatorFamily τ) δ t)
       (xPar (rootOperatorFamily τ) (hiRoot τ) u) := fun t u => by
@@ -200,7 +200,7 @@ theorem commute_UL_pm_hiRoot (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = 
     (hl : l ∈ ULgrp τ K) (c : K) :
     Commute l (xPar (rootOperatorFamily τ) (hiRoot τ) c) ∧
       Commute l (xPar (rootOperatorFamily τ) (-hiRoot τ) c) := by
-  obtain ⟨D, hD, hG2⟩ := exists_adjData_valid_all hτ
+  obtain ⟨D, hD, hG2⟩ := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.exists_adjData_valid hτ
   have hθ := (hiRoot_isMax hτ).1
   have hθn : IsRoot τ (-hiRoot τ) := IsRoot.neg hθ
   induction hl using Subgroup.closure_induction with
@@ -256,7 +256,7 @@ theorem conj_QGen_of_UL_gen (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .
     (hγ : IsRoot τ γ) (hγ0 : lvl τ γ = 0) (hβ : IsRoot τ β) (hβl : 0 < lvl τ β) (a c : K) :
     xPar (rootOperatorFamily τ) γ a * xPar (rootOperatorFamily τ) β c *
       (xPar (rootOperatorFamily τ) γ a)⁻¹ ∈ Qgrp τ K := by
-  obtain ⟨D, hD, hG2⟩ := exists_adjData_valid_all hτ
+  obtain ⟨D, hD, hG2⟩ := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.exists_adjData_valid hτ
   have hne : γ ≠ β := fun h => by
     have := congrArg (lvl τ) h
     omega

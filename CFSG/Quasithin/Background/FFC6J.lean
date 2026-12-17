@@ -31,7 +31,7 @@ theorem caseA_M
   have hAbX : Ab ≤ X := hmin.1.1
   have hAbK : Ab ≤ K := hXK ▸ hAbX
   have hA2 : IsPGroup 2 Ab := hmin.1.2.2.1.isPGroup
-  obtain ⟨T, hT, hAbT⟩ := exists_isSylowTwoOf_ge hAbX hA2
+  obtain ⟨T, hT, hAbT⟩ := G2D.exists_sylow_le hAbX hA2
   obtain ⟨C, hC⟩ : ∃ C : Subgroup M, C = fixV K ⊓ commV K := ⟨_, rfl⟩
   obtain ⟨hUC, hlt, hGU, hGC, hfL, hfM⟩ := secConfig hM h hirr hT hC
   obtain ⟨B, hBA, hB, hconcl⟩ := b42_offender hB42 hM h hirr hT hmin.1 hAbT hC

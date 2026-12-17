@@ -8,6 +8,8 @@ public import CFSG.Quasithin.H13.NQRigidAsmTransport
 public import CFSG.Quasithin.H13.NQRigidSporadic
 public import CFSG.Quasithin.H13.QTESylowStmt
 public import CFSG.Quasithin.SteinbergCDPermutableIntersection
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -145,7 +147,7 @@ theorem rigidSingle_false (hcen : FactCenterOddPart)
       ((US : Subgroup ((K ⧸ CFSG.pCore 2 K) ⧸ center (K ⧸ CFSG.pCore 2 K))) : Set
         ((K ⧸ CFSG.pCore 2 K) ⧸ center (K ⧸ CFSG.pCore 2 K))) * AS := by
     rw [hUS, Sylow.coe_mapSurjective, hAS]
-    exact map_mul_comm_of_mul_comm (coreCenterQuot K) hPQKK
+    exact GroupTheory.map_permutes_map (coreCenterQuot K) hPQKK
   set R := (CFSG.pCore 2 (X ⊔ T : Subgroup G)).map (X ⊔ T).subtype ⊓ centralizer {v} with hR
   have hRH : R ≤ H := inf_le_right
   have hR2 : IsPGroup 2 R := (CFSG.pCore_isPGroup.map _).to_le inf_le_left
@@ -176,7 +178,7 @@ theorem rigidSingle_false (hcen : FactCenterOddPart)
         (normalizerFrattiniConj X')) := by
     intro hnc hc
     rw [hQimg] at hc
-    exact hnc ((isCyclic_congr eI).mp hc)
+    exact hnc ((MulEquiv.isCyclic eI).mp hc)
   rcases hQTE _ hSnab hScat hSsqt p hp hp5 US AS hASp hASnc hAU with
     ⟨ℓ, hℓ, hℓ5, hS⟩ | ⟨f, hf, hS⟩ | ⟨f, hf, hS⟩ | (⟨f, hf, hS⟩ | ⟨f, hf, hS⟩) |
       (⟨a, ha, hS⟩ | hS) | ⟨⟨ψ₀⟩, -⟩
@@ -224,7 +226,7 @@ theorem rigidSingle_false (hcen : FactCenterOddPart)
           exact hZ
         exact hB4 G L KG X hLperf hKGq E.le_l hXKG hXnL p hp hp5 E.core_ne hXA E.exponent_eq
           E.card_w E.irr_l E.no_quot hZG f hf
-          (CFSG.QuasithinUnique.Setup.Family.statedClassicalModel_of_mulEquiv
+          (StatedAPI.statedClassicalModel_of_mulEquiv
             (centerQuotEquiv eK) hS)
       ·
         obtain ⟨-, -, h4⟩ :=

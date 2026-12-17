@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGMemberRowsDefs
 public import CFSG.LocalAnalysis.StandardType.GGMemberUnitaryPos
 import CFSG.LocalAnalysis.StandardType.GGMemberUnitaryRk1Aux
 import CFSG.LocalAnalysis.StandardType.GGNSJoinRankOneOfRk1
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -79,7 +80,7 @@ theorem nsQFourRow_uniOrd {T : ∀ {ι : Type}, CoxeterMatrix ι → Prop}
   have hcard : Nat.card ↥(ggRankOneIn L Bs
       ((ε (Equiv.swap a0 b0) : ↥(ggAutomizer L Bs)) : MulAut ↥Bs)) =
       Nat.card (fixedSubfield K 2 f) * (Nat.card (fixedSubfield K 2 f) ^ 2 - 1) := by
-    rw [← hrangeθ, ← ggSL2_card (fixedSubfield K 2 f)]
+    rw [← hrangeθ, ← LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two (fixedSubfield K 2 f)]
     exact Nat.card_congr (MonoidHom.ofInjective hθinj).toEquiv.symm
   rw [hcard, CFSG.LieType.Steinberg.card_fixedSubfield hKcard] at hguard
   have hf2 : 2 ≤ f := by

@@ -18,7 +18,7 @@ theorem exists_conj_of_le_withKernel {G : Type} [Group G] [Finite G] {a x : G}
     ∃ m ∈ normalizer (W : Set G), g⁻¹ * a * g = m⁻¹ * a * m := by
   obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := id hset
   have hJper : ⁅J, J⁆ = J :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hU3.2.2.2.1 hU3.2.2.2.2.1
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hU3.2.2.2.1 hU3.2.2.2.2.1
   have hS2 : IsPGroup 2 S := GrS4.isPGroup_of_isSylowTwoIn hS
   obtain ⟨D⟩ := exists_wStd hJper hL34 (GrS4.isSylowTwoIn_inf hS) hS.1
   obtain ⟨F₁, F₂, hF₁S, hF₂S, hF₁, hF₂, hne⟩ := D.exists_two_eights hS2

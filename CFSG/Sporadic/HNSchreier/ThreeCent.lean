@@ -4,14 +4,13 @@ public import CFSG.Sporadic.HNSchreier.ThreeSpec
 public import Certificates.Certificate16025
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
-public import Certificates.Certificate2105
-public import Certificates.Certificate2109
 public import Certificates.Certificate16041
 public import Certificates.Certificate2107
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Finset.Card
 
 public noncomputable section
 
@@ -20,24 +19,6 @@ namespace CFSG.Sporadic.HNSchreier
 open CFSG.Blueprint.NativeSporadic CFSG.Sporadic.HNSchreier.Native CFSG.ONSchreier
 open CFSG.ONSchreier.Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Perm CFSG.Perm.Native
 open CFSG.Sporadic.He.Native Matrix Equiv
-
-theorem isChain_of_zip_tail : ∀ {L : List ℕ}, (∀ p ∈ L.zip L.tail, p.1 < p.2) →
-    L.IsChain (· < ·)
-  | [], _ => List.isChain_nil
-  | [_], _ => List.isChain_singleton _
-  | a :: b :: L, h => by
-    rw [List.isChain_cons]
-    refine ⟨fun y hy => ?_, isChain_of_zip_tail fun p hp => h p ?_⟩
-    · simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hy
-      subst hy
-      exact h (a, b) (by simp)
-    · rw [List.tail_cons, List.zip_cons_cons]
-      exact List.mem_cons_of_mem _ hp
-
-theorem card_filter_range_eq_countP (n : ℕ) (p : ℕ → Prop) [DecidablePred p] :
-    ((Finset.range n).filter p).card = (List.range n).countP fun i => decide (p i) := by
-  rw [Finset.card, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card, List.countP_eq_length_filter]
 
 theorem fixListOK_spec {t : Array ℕ} {g : Perm X} {L : List ℕ} (hrep : PRep hnsData.n t g)
     (h : fixListOK hnsData.n t L = true) :
@@ -82,10 +63,6 @@ theorem fixListOK_spec {t : Array ℕ} {g : Perm X} {L : List ℕ} (hrep : PRep 
     rw [Finset.mem_filter]
     exact ⟨Finset.mem_univ _, (hfixed _).2 hi'.2⟩
 
-theorem getElem!_map_lt {α β : Type*} [Inhabited α] [Inhabited β] (A : Array α) (f : α → β)
-    {j : ℕ} (hj : j < A.size) : (A.map f)[j]! = f A[j]! := by
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_map, getElem!_pos A j hj]
-
 theorem sJ_rep
     {k : ℕ} (hk : k < 4) : PRep hnsData.n
     (pword hnsData.n hStrongArr (pinvs hnsData.n hStrongArr) FAData.sWords[k]!)
@@ -100,7 +77,7 @@ theorem fixed_sJ
 theorem c1J_rep
     {j : ℕ} (hj : j < 8) : PRep hnsData.n c1Arrs[j]! (permJ (c1J j)) := by
   have hs : j < FAData.c1Words.size := by rw [three_parts.2.1]; exact hj
-  rw [c1Arrs_eq, getElem!_map_lt _ _ hs]
+  rw [c1Arrs_eq, getElem!_map_arr _ _ hs]
   exact prep_hWord (three_parts.2.2.2.1 j hj).1
 
 theorem g3J_rep :
@@ -112,11 +89,6 @@ theorem g3J_rep :
   have := List.all_eq_true.1 hg3R l hl
   simpa [beq_iff_eq] using this
 
-theorem getElem!_push_size {α : Type*} [Inhabited α] (A : Array α) (x : α) :
-    (A.push x)[A.size]! = x := by
-  rw [getElem!_pos _ _ (by simp)]
-  exact Array.getElem_push_eq
-
 theorem c3J_rep
     {j : ℕ} (hj : j < 7) : PRep hnsData.n c3Arrs[j]! (permJ (c3J j)) := by
   have hsz : FAData.c3Words.size = 6 := three_parts.2.2.1
@@ -124,13 +96,13 @@ theorem c3J_rep
   · have hs : j < (FAData.c3Words.map fun w =>
         pword hnsData.n hStrongArr (pinvs hnsData.n hStrongArr) w).size := by simp [hsz, h6]
     rw [c3Arrs_eq, getElem!_pos _ j (by simp [hsz]; omega), Array.getElem_push_lt hs,
-      ← getElem!_pos _ j hs, getElem!_map_lt _ _ (by rw [hsz]; exact h6), c3J, ite_eq_left h6]
+      ← getElem!_pos _ j hs, getElem!_map_arr _ _ (by rw [hsz]; exact h6), c3J, ite_eq_left h6]
     exact prep_hWord (three_parts.2.2.2.2.1 j h6)
   · have hj6 : j = 6 := by omega
     subst hj6
     have hs : (FAData.c3Words.map fun w =>
         pword hnsData.n hStrongArr (pinvs hnsData.n hStrongArr) w).size = 6 := by simp [hsz]
-    have e := getElem!_push_size (FAData.c3Words.map fun w =>
+    have e := KS.PK.push_getElem!_eq (FAData.c3Words.map fun w =>
       pword hnsData.n hStrongArr (pinvs hnsData.n hStrongArr) w) g3Arr
     rw [hs] at e
     rw [c3Arrs_eq, e, c3J, ite_eq_right (by norm_num)]
@@ -169,7 +141,7 @@ theorem rep_letters1 :
     have : l < (c1Arrs.map toTable).size := by rw [h8]; exact hl
     simpa using this
   have hsz := size_of_all h10 (show l < (c1Arrs.map toTable).size by rw [h8]; exact hl)
-  rw [getElem!_map_lt _ _ hs] at hsz ⊢
+  rw [getElem!_map_arr _ _ hs] at hsz ⊢
   refine rep_toTable (c1J_rep hl) hsz fun i hi => ?_
   rw [c1J_rep hl ⟨i, hi⟩]
   exact Fin.isLt _
@@ -184,7 +156,7 @@ theorem rep_letters3 :
     have : l < (c3Arrs.map toTable).size := by rw [h9]; exact hl
     simpa using this
   have hsz := size_of_all h11 (show l < (c3Arrs.map toTable).size by rw [h9]; exact hl)
-  rw [getElem!_map_lt _ _ hs] at hsz ⊢
+  rw [getElem!_map_arr _ _ hs] at hsz ⊢
   refine rep_toTable (c3J_rep hl) hsz fun i hi => ?_
   rw [c3J_rep hl ⟨i, hi⟩]
   exact Fin.isLt _
@@ -568,14 +540,6 @@ theorem orbit_CJP_r2 :
     · exact Or.inr (Or.inr h)
     · exact Or.inr (Or.inl h)) (by rw [ncard_orbit_K1P_r1, ncard_orbit_K1P_r2]; norm_num)
 
-theorem card_centralizer_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (g : G) :
-    Nat.card (Subgroup.centralizer {g}) = Nat.card (Subgroup.centralizer {e g}) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    commute_iff_eq, commute_iff_eq]
-  simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  rw [← map_mul, ← map_mul, e.injective.eq_iff]
-
 theorem card_CH_eq {g : HJ} :
     Nat.card (CJ g ⊓ HJ : Subgroup JH) = Nat.card (Subgroup.centralizer {g}) := by
   refine Nat.card_congr
@@ -625,13 +589,13 @@ theorem card_CH_s3 :
 theorem fix_s3_card :
     (Finset.univ.filter fun x : X => sJ 2 • x = x).card = 60 := by
   have h := (fixed_sJ (k := 2) (by norm_num)).2
-  rw [fa_data_sizes.1 2 (by norm_num)] at h
+  rw [Certificates.certificate16041.1 2 (by norm_num)] at h
   exact h
 
 theorem fix_s1_card :
     (Finset.univ.filter fun x : X => sJ 0 • x = x).card = 645 := by
   have h := (fixed_sJ (k := 0) (by norm_num)).2
-  rw [fa_data_sizes.1 0 (by norm_num)] at h
+  rw [Certificates.certificate16041.1 0 (by norm_num)] at h
   exact h
 
 theorem fix_s3_set :
@@ -766,7 +730,7 @@ theorem letters_of_plettersOK {w : List ℤ} (h : plettersOK 17 w = true) :
 
 theorem rank_sJ
     {k : ℕ} (hk : k < 4) : (matJ (sJ k) - 1).rank = rankList[k]! := by
-  have h := rank_cert
+  have h := CertificateChecks.KernelSporSch.HNRank.facts
   unfold rankChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   rw [← mRegs_eq, ← mH_eq, ← mHi_eq] at h

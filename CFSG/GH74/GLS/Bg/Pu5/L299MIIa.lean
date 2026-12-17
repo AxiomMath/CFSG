@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Bg.Pu5.L299MStatements
 public import CFSG.GH74.GLS.Bg.Pu5.L299Abs2
 public import CFSG.GH74.GLS.Bg.Pu5.L299FC1
 public import CFSG.GH74.GLS.C3.Layer1.Thm1GlueJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -76,14 +79,14 @@ theorem l299m_caseIIa (h44 : II4_44) (hquat : II4_4_quat) (h296 : L296) (hFour :
       · intro hy
         have hg : (y : G) * t = t * (y : G) := congrArg Subtype.val hy
         rcases mem_or_mul_mem_of_mem_sup ht2 htNQ y.2 with h1 | h1
-        · rcases eq_one_or_eq_of_mem_zpowers_sq hz2 (hIIa _ h1 hg) with h | h
+        · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 (hIIa _ h1 hg) with h | h
           · left
             exact Subtype.ext h
           · right; left
             exact Subtype.ext h
         · have hg' : (y : G) * t * t = t * ((y : G) * t) := by
             rw [mul_assoc, ht2, mul_one, ← mul_assoc, ← hg, mul_assoc, ht2, mul_one]
-          rcases eq_one_or_eq_of_mem_zpowers_sq hz2 (hIIa _ h1 hg') with h | h
+          rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 (hIIa _ h1 hg') with h | h
           · right; right; right
             apply Subtype.ext
             have : (y : G) = t⁻¹ := eq_inv_of_mul_eq_one_left h

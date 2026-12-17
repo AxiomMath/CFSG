@@ -13,7 +13,7 @@ open Subgroup CFSG.Blueprint CFSG.ComponentClassification
 theorem centralDatum_of_diagonal (hC : CoverDatum) {K G : Type} [Group K] [Group G] [Finite K]
     [Finite G] (hK : IsQuasisimple K) (hZ : IsPGroup 2 ↥(center K)) (φ : K →* G)
     (hker : φ.ker ≤ center K) (hX : IsFStar ↥φ.range) (hKF : ¬ IsFStar K) : CentralDatum K := by
-  have hO : pPrimeCore 2 K = ⊥ := pPrimeCore_eq_bot_of_isQuasisimple hK hZ
+  have hO : pPrimeCore 2 K = ⊥ := GH74.GLS.C3.Layer1.P720c2.quasisimple_pPrimeCore_eq_bot hK hZ
   have hZstar : Open.fusionZStar K = center K :=
     fusionZStar_eq_center_of_pPrimeCore_eq_bot hO
   have hne : center K ≠ ⊥ := by

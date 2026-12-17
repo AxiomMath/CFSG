@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.D14Groups
 public import CFSG.Quasithin.Background.D1Statement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,15 +17,8 @@ variable {G : Type*} [Group G] {H U : Subgroup G}
 
 theorem le_normalizer_of_isNormalIn {N : Subgroup G} (h : IsNormalIn H U N) :
     H ≤ Subgroup.normalizer (N : Set G) := fun g hg =>
-  B6.mem_normalizer_of_forall_mem (fun x hx => h.2 g hg x hx)
+  r5e_mem_normalizer_of_conj (fun x hx => h.2 g hg x hx)
     (fun x hx => by simpa using h.2 g⁻¹ (H.inv_mem hg) x hx)
-
-theorem le_normalizer_bot (K : Subgroup G) :
-    K ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
-  intro g _
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp [Subgroup.mem_bot]
 
 theorem exists_pow_mem_of_isPGroup (hU : IsPGroup 2 U) {N L : Subgroup G} (hNU : N ≤ U) :
     ∀ d ∈ N, ∃ j : ℕ, d ^ 2 ^ j ∈ L := by
@@ -45,10 +42,10 @@ theorem commutator_eq_bot_of_zero (hU : IsPGroup 2 U) {N : Subgroup G} {n : ℕ}
     intro hn
     have hL := ih hn
     have key := A4.commutator_le_of_oTwoUpper (A := oTwoUpper H) (N := ⊥) (B := L) (D := N)
-      (le_normalizer_bot _) (le_normalizer_bot _) hstep.2.2.1.le
+      (le_normalizer_bot_subgroup _) (le_normalizer_bot_subgroup _) hstep.2.2.1.le
       (exists_pow_mem_of_isPGroup hU hstep.1.1) (commutator_le_of_isCentralStep hcent)
       (by rw [Subgroup.commutator_comm, hL])
-    rw [oTwoUpper_oTwoUpper, Subgroup.commutator_comm] at key
+    rw [Vol2.Ch10.SecB.oTwoUpper_oTwoUpper', Subgroup.commutator_comm] at key
     exact le_bot_iff.mp key
   | noncentral _ _ _ _ => exact fun hn => absurd hn (Nat.succ_ne_zero _)
 
@@ -67,7 +64,7 @@ theorem exists_chiefStep_of_one (hU : IsPGroup 2 U) (hUH : U ≤ H) {N : Subgrou
       ((oTwoUpper_le H).trans hHK) ((hstep.1.1.trans hUH).trans hHK) hstep.2.2.1.le
       (exists_pow_mem_of_isPGroup hU hstep.1.1) (commutator_le_of_isCentralStep hcent)
       (by rw [Subgroup.commutator_comm]; exact hLK)
-    rw [oTwoUpper_oTwoUpper, Subgroup.commutator_comm] at key
+    rw [Vol2.Ch10.SecB.oTwoUpper_oTwoUpper', Subgroup.commutator_comm] at key
     exact key
   | @noncentral N L n hstep _ hser _ =>
     intro hn
@@ -83,7 +80,7 @@ theorem commutator_le_of_ne_bot (hU : IsPGroup 2 U) (hUH : U ≤ H)
   obtain ⟨K, L, hstep, hLP, hUK⟩ := exists_chiefStep_of_one hU hUH hchief rfl
   set X := ⁅Z, P⁆ with hX
   have hHP : H ≤ Subgroup.normalizer (P : Set G) := le_normalizer_oTwoUpper H
-  have hHX : H ≤ Subgroup.normalizer (X : Set G) := le_normalizer_commutator hHZ hHP
+  have hHX : H ≤ Subgroup.normalizer (X : Set G) := LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hHZ hHP
   have hHL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_isNormalIn hstep.2.1
   have hXZ : X ≤ Z :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp ((oTwoUpper_le H).trans hHZ)
@@ -98,7 +95,7 @@ theorem commutator_le_of_ne_bot (hU : IsPGroup 2 U) (hUH : U ≤ H)
       _ ≤ ⁅L, P⁆ := Subgroup.commutator_mono hle le_rfl
       _ = ⊥ := hLP
   have hnorm : IsNormalIn H U (X ⊔ L) := ⟨sup_le hXU hstep.2.1.1, fun g hg x hx =>
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_sup hHX hHL hg) x).mp hx⟩
+    (Subgroup.mem_normalizer_iff.mp (le_normalizer_sup' hHX hHL hg) x).mp hx⟩
   have hsup : X ⊔ L = K :=
     (hstep.2.2.2 (X ⊔ L) hnorm le_sup_right (sup_le hXK hstep.2.2.1.le)).resolve_left
       fun h => hXL (h ▸ le_sup_left)

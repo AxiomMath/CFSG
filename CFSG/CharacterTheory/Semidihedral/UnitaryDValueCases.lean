@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueThreeAdic
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueThreeSylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -53,7 +54,7 @@ theorem d_cases (hext : D.CharacterExtend) (htriv : D.CharacterTrivial) :
           simpa using this
         omega
     · left
-      rw [D.gcd_q_add_one_three_of_not_dvd hq3, Nat.factorization_one, Finsupp.zero_apply,
+      rw [D.gcd_q_add_one_three_of_not_dvd hq3, Nat.factorization_one, zero_apply,
         add_zero, Nat.factorization_eq_zero_of_not_dvd hq3,
         Nat.factorization_eq_zero_of_not_dvd (fun h => hq3 (h.trans D.card_A_dvd))]
   rcases h3 with h3 | h3

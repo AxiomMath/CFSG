@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81F7
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -62,8 +64,8 @@ theorem center_F_le (hRk : CFL2Rank) (hJ : CFL2J) (hC : CFL2C) (hSy : CFL2Sylow)
   have h1 := d.rhoS_inf_centralizer_le hC hCF1 hCF2 F hρw
   have hle : zpowers (rhoS hzS) ⊔ zpowers (rhoS d.tau_mem_S) ≤
       Seven.rhoImg h.J (zpowers d.z ⊔ zpowers d.tau) :=
-    sup_le (zpowers_le.mpr (rhoS_mem hzS (mem_sup_left (mem_zpowers _))))
-      (zpowers_le.mpr (rhoS_mem d.tau_mem_S (mem_sup_right (mem_zpowers _))))
+    sup_le (zpowers_le.mpr (rhoS_mem hzS (Subgroup.mem_sup_left (mem_zpowers _))))
+      (zpowers_le.mpr (rhoS_mem d.tau_mem_S (Subgroup.mem_sup_right (mem_zpowers _))))
   obtain ⟨c, hc, hcw⟩ := mem_map.mp (hle h1)
   have hcY : (c : H) ∈ zpowers d.z ⊔ zpowers d.tau := mem_subgroupOf.mp hc
   have hcS : (c : H) ∈ h.S := (sup_le (zpowers_le.mpr hzS) (zpowers_le.mpr d.tau_mem_S)) hcY
@@ -76,17 +78,17 @@ theorem center_F_le (hRk : CFL2Rank) (hJ : CFL2J) (hC : CFL2C) (hSy : CFL2Sylow)
       show d.tau = d.tau * d.b * d.b
       rw [mul_assoc, d.b_mul_self, mul_one]
     rw [this]
-    exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left d.b_mem_P)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left d.b_mem_P)
   have hwZR : w ∈ zpowers d.z ⊔ d.R0 := by
     rw [show w = (c : H) * ((c : H)⁻¹ * w) by group]
-    exact mul_mem ((sup_le le_sup_left (zpowers_le.mpr (mem_sup_right hτR))) hcY)
-      (mem_sup_right (mem_sup_left hπ))
+    exact mul_mem ((sup_le le_sup_left (zpowers_le.mpr (Subgroup.mem_sup_right hτR))) hcY)
+      (Subgroup.mem_sup_right (Subgroup.mem_sup_left hπ))
   have hzR : ∀ x ∈ zpowers d.z, ∀ y ∈ d.R0, x * y = y * x := fun x hx y hy =>
     d.D_comm_R0 F x (zpowers_le.mpr d.z_D hx) y hy
-  obtain ⟨u, hu, r, hr, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hzR hwZR
+  obtain ⟨u, hu, r, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hzR hwZR
   obtain ⟨y, hyF, hyp, hy1, hya⟩ := d.exists_y_mem_F hSy hB1 hB6 hCF23 hCF24 hCFc hCF1 hCF2 F
   have hTF := (le_sup_right.trans (d.sigma_sup_T_le_F hSy hCF1 hCF2 F) : h.T ≤ h.F32)
-  have hbF : d.b ∈ h.F32 := hTF (d.T_eq ▸ mem_sup_right (mem_zpowers _))
+  have hbF : d.b ∈ h.F32 := hTF (d.T_eq ▸ Subgroup.mem_sup_right (mem_zpowers _))
   have huS : ∀ v ∈ h.S, u * v = v * u := by
     intro v hv
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hu
@@ -105,11 +107,11 @@ theorem center_F_le (hRk : CFL2Rank) (hJ : CFL2J) (hC : CFL2C) (hSy : CFL2Sylow)
   have hrb := hcomm_r d.b hbF
   have hry := hcomm_r y hyF
   have hσF := d.F32_le_centralizer_sigma hRk hJ hC hB1 hB6 hCF23 hCF24 hCFc hCF1 hCF2 F
-  have huz : u ∈ zpowers d.z ⊔ zpowers h.a ⊔ zpowers d.sigma := mem_sup_left (mem_sup_left hu)
+  have huz : u ∈ zpowers d.z ⊔ zpowers h.a ⊔ zpowers d.sigma := Subgroup.mem_sup_left (Subgroup.mem_sup_left hu)
   have haM : h.a ∈ zpowers d.z ⊔ zpowers h.a ⊔ zpowers d.sigma :=
-    mem_sup_left (mem_sup_right (mem_zpowers _))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
   have hσM : d.sigma ∈ zpowers d.z ⊔ zpowers h.a ⊔ zpowers d.sigma :=
-    mem_sup_right (mem_zpowers _)
+    Subgroup.mem_sup_right (mem_zpowers _)
   obtain ⟨π, hπP, hr' | hr'⟩ := d.mem_R0_cases hr
   · subst r
     rcases d.eq_one_or_a_of_comm hπP hrb hyp hy1 hya hry with h2 | h2
@@ -147,7 +149,7 @@ theorem x_mem_F (hSy : CFL2Sylow) (hB1 : ConjFixStatement) (hB6 : SylowKernelSta
     rw [d.p_a]; exact d.x_b_x_inv
   obtain ⟨i, hxi, hi4⟩ := hP.zpow_four_of_conj_b hxP (Or.inr hxb)
   have hTF := (le_sup_right.trans (d.sigma_sup_T_le_F hSy hCF1 hCF2 F) : h.T ≤ h.F32)
-  have hbF : d.b ∈ h.F32 := hTF (d.T_eq ▸ mem_sup_right (mem_zpowers _))
+  have hbF : d.b ∈ h.F32 := hTF (d.T_eq ▸ Subgroup.mem_sup_right (mem_zpowers _))
   have hpi : d.p ^ i ∈ h.F32 := by
     by_cases h4 : orderOf d.p = 4
     · exact zpow_mem (d.p_mem_F_of_four hSy hB1 hB6 hCF23 hCF24 hCFc hCF1 hCF2 F h4) i
@@ -169,7 +171,7 @@ theorem a_mem_commutator_F (hSy : CFL2Sylow) (hB1 : ConjFixStatement)
     (hCFc : CFProp23Center) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
     (F : d.Facts) : h.a ∈ ⁅h.F32, h.F32⁆ := by
   have hTF := (le_sup_right.trans (d.sigma_sup_T_le_F hSy hCF1 hCF2 F) : h.T ≤ h.F32)
-  have hbF : d.b ∈ h.F32 := hTF (d.T_eq ▸ mem_sup_right (mem_zpowers _))
+  have hbF : d.b ∈ h.F32 := hTF (d.T_eq ▸ Subgroup.mem_sup_right (mem_zpowers _))
   have h1 : ⁅h.x, d.b⁆ = h.a := by
     rw [commutatorElement_def, d.x_b_x_inv, inv_eq_of_mul_eq_one_right d.b_mul_self,
       mul_assoc, d.b_mul_self, mul_one]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.K518HAKind
 public import CFSG.LocalAnalysis.RankThreeUC.K518HALevi
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -89,7 +90,7 @@ theorem caseA (h : BorelQuotient D n H π M) (hZ : Subgroup.center Y = ⊥) (i :
   have : Fact p.Prime := ⟨hp⟩
   have hWn := map_posUnipotentExcept_normal h i
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hgood : NodeGood ↥(rankOne D.rootGroup i) p := nodeGood_of_rkKind h1 h2 hkind hp hp2 hpL
   rcases hgood with ⟨hN, hRK, hI⟩ | hr
   · have hLU := rankOne_inf_posUnipotentExcept_eq_bot_of h i hN

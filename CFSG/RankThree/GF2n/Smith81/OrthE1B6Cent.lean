@@ -27,18 +27,6 @@ theorem b6c_act2_apply (A : Matrix (Fin 2) (Fin 2) K) (T : Tensor3 K) (a b c : F
     tensor3Act2 A T a b c = A c 0 * T a b 0 + A c 1 * T a b 1 := by
   simp [tensor3Act2, Fin.sum_univ_two]
 
-theorem b6c_act1_mul (A B : Matrix (Fin 2) (Fin 2) K) (T : Tensor3 K) :
-    tensor3Act1 (A * B) T = tensor3Act1 A (tensor3Act1 B T) := by
-  funext a b c
-  simp only [b6c_act1_apply, Matrix.mul_apply, Fin.sum_univ_two]
-  ring
-
-theorem b6c_act2_mul (A B : Matrix (Fin 2) (Fin 2) K) (T : Tensor3 K) :
-    tensor3Act2 (A * B) T = tensor3Act2 A (tensor3Act2 B T) := by
-  funext a b c
-  simp only [b6c_act2_apply, Matrix.mul_apply, Fin.sum_univ_two]
-  ring
-
 theorem b6c_unit1 (Φ : Tensor3 K ≃ₗ[K] Tensor3 K)
     (h1 : ∀ A : Matrix (Fin 2) (Fin 2) K, A.det = 1 → ∀ T,
       Φ (tensor3Act1 A T) = tensor3Act1 A (Φ T)) (b : Fin 2) :
@@ -70,8 +58,8 @@ theorem b6c_unit1 (Φ : Tensor3 K ≃ₗ[K] Tensor3 K)
     exact add_left_cancel h
   fin_cases b
   · refine ⟨!![0, 1; 0, 0] * !![0, 0; 1, 0], fun T => ?_, fun T a y z => ?_⟩
-    · rw [b6c_act1_mul, b6c_act1_mul, hA, hB]
-    · rw [b6c_act1_mul]
+    · rw [Triple.tensor3Act1_mul, Triple.tensor3Act1_mul, hA, hB]
+    · rw [Triple.tensor3Act1_mul]
       simp only [b6c_act1_apply]
       fin_cases y <;> simp
   · refine ⟨!![0, 1; 0, 0], hA, fun T a y z => ?_⟩
@@ -109,8 +97,8 @@ theorem b6c_unit2 (Φ : Tensor3 K ≃ₗ[K] Tensor3 K)
     exact add_left_cancel h
   fin_cases c
   · refine ⟨!![0, 1; 0, 0] * !![0, 0; 1, 0], fun T => ?_, fun T a y z => ?_⟩
-    · rw [b6c_act2_mul, b6c_act2_mul, hA, hB]
-    · rw [b6c_act2_mul]
+    · rw [Triple.tensor3Act2_mul, Triple.tensor3Act2_mul, hA, hB]
+    · rw [Triple.tensor3Act2_mul]
       simp only [b6c_act2_apply]
       fin_cases z <;> simp
   · refine ⟨!![0, 1; 0, 0], hA, fun T a y z => ?_⟩

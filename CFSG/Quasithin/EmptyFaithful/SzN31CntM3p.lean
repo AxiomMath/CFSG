@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.G8Dihedral
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntGrpA
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntGrpB
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntLinB
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -29,7 +31,7 @@ theorem counting_caseA {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G94Hyp Γ A m)
   have h81 : G81 (pCoreOf p Γ) A A :=
     { elemAbelian := hyp.A_elem
       le_pGroup := le_rfl
-      pGroup := isPGroup_of_isElemAbelian hyp.A_elem
+      pGroup := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hyp.A_elem
       le_normalizer := fun a ha => le_normalizer_pCoreOf p Γ (hyp.A_le ha)
       nilpotent := hYp.isNilpotent
       odd := odd_card_pCoreOf hp hp2 Γ
@@ -127,11 +129,11 @@ theorem counting_caseB {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G94Hyp Γ A m)
   have hp2 : p ≠ 2 := by omega
   have hYp : IsPGroup p (pCoreOf p Γ) := isPGroup_pCoreOf p Γ
   have hAcomm : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
-    G8.commute_of_isElemAbelian hyp.A_elem ha ha'
+    IsElemAbelian.comm hyp.A_elem ha ha'
   have h81 : G81 ((genFittingFitting ↥Γ).map Γ.subtype) A A :=
     { elemAbelian := hyp.A_elem
       le_pGroup := le_rfl
-      pGroup := isPGroup_of_isElemAbelian hyp.A_elem
+      pGroup := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hyp.A_elem
       le_normalizer := fun a ha => le_normalizer_fitting Γ (hyp.A_le ha)
       nilpotent := isNilpotent_fitting_map Γ
       odd := g94_odd_card_fitting hyp
@@ -157,7 +159,7 @@ theorem counting_caseB {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G94Hyp Γ A m)
       exact ⟨x, hxH, hxo⟩
   choose x hxH hxo using hxclaim
   obtain ⟨Fr, hFx, hFp, hFaH, -, -⟩ := exists_frame_two_blocks hH
-    (G8.isElemAbelian_mono hyp.A_elem hBA) (G8.isElemAbelian_mono hyp.A_elem hDA) hB1 hD1 hB
+    (IsElemAbelian.mono hyp.A_elem hBA) (IsElemAbelian.mono hyp.A_elem hDA) hB1 hD1 hB
     hDcard x hxH hxo
   have hqn : ∀ j : Fin n, q (Fin.natAdd k j) = p := fun j => by
     obtain ⟨y, hyY, -, hyo⟩ := hc2 j
@@ -199,7 +201,7 @@ theorem counting_prime_ge_five {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G11.G9
     intro a _
     exact Subgroup.mem_centralizer_iff.mpr fun g hg => by rw [Subgroup.mem_bot.mp hg]; simp
   have hBA : A ⊓ Subgroup.centralizer (pCoreOf p Γ : Set (GLV V)) ≤ A := inf_le_left
-  obtain ⟨k, hk⟩ := ((isPGroup_of_isElemAbelian hyp.A_elem).to_le hBA).exists_card_eq
+  obtain ⟨k, hk⟩ := ((LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hyp.A_elem).to_le hBA).exists_card_eq
   have hBne : A ⊓ Subgroup.centralizer (pCoreOf p Γ : Set (GLV V)) ≠ A := by
     intro h
     apply hnot

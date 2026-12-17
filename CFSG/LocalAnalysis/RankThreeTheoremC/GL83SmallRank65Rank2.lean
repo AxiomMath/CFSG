@@ -20,6 +20,10 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.RankThree.PartOne.S9.Planes.Basic_2
 
 public section
 
@@ -29,48 +33,12 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem rk2_le_centralizer_of_mem {E : Subgroup G} (hE : IsElemAbelian 3 E) {u : G}
-    (hu : u ∈ E) : E ≤ centralizer ({u} : Set G) := fun e he =>
-  mem_centralizer_singleton_iff.2
-    (congrArg Subtype.val (hE.1.is_comm.comm ⟨e, he⟩ ⟨u, hu⟩))
-
-private theorem rk2_three_le_pRank_centralizer {U E : Subgroup G} (hE : IsElemAbelian 3 E)
-    (hE27 : Nat.card E = 27) (hUE : U ≤ E) {u : G} (hu : u ∈ U) :
-    3 ≤ CFSG.Open.pRank 3 (centralizer ({u} : Set G)) :=
-  le_pRank_of_isElemAbelian Nat.prime_three (rk2_le_centralizer_of_mem hE (hUE hu)) hE
-    (by rw [hE27]; norm_num)
-
-private theorem rk2_pRank_centralizer_conj (g y : G) :
-    CFSG.Open.pRank 3 (centralizer ({g * y * g⁻¹} : Set G)) =
-      CFSG.Open.pRank 3 (centralizer ({y} : Set G)) := by
-  have hcz : ∀ w : G,
-      centralizer ({w} : Set G) = centralizer ((zpowers w : Subgroup G) : Set G) := fun w => by
-    rw [zpowers_eq_closure, centralizer_closure]
-  have hz : zpowers (g * y * g⁻¹) = (zpowers y).map (MulAut.conj g).toMonoidHom := by
-    rw [MonoidHom.map_zpowers]
-    rfl
-  have hC : centralizer ({g * y * g⁻¹} : Set G) =
-      (centralizer ({y} : Set G)).map (MulAut.conj g).toMonoidHom := by
-    rw [hcz (g * y * g⁻¹), hcz y, hz, centralizer_map_automorphism]
-  rw [hC]
-  exact pRank_map_automorphism 3 (by norm_num) _ _
-
-private theorem rk2_not_mem_zpowers {P : Sylow 3 G} {M : Subgroup G} {x z : G}
-    (h : Setup65 G P M x z) : x ∉ zpowers z := by
-  intro hx
-  have hB := SmallRankPlane.of_situation h.setting h.situation h.point h.central
-  have hle : zpowers x ⊔ zpowers z ≤ zpowers z := sup_le (zpowers_le.2 hx) le_rfl
-  have h1 := Subgroup.card_le_of_le hle
-  rw [hB.card_eq, Nat.card_zpowers, orderOf_eq_prime h.central.pow_eq_one h.central.ne_one] at h1
-  norm_num at h1
-
 private theorem rk2_conj_not_mem {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     (h : Setup65 G P M x z) {U E : Subgroup G} (hE : IsElemAbelian 3 E)
     (hE27 : Nat.card E = 27) (hUE : U ≤ E) (g : G) : g * x * g⁻¹ ∉ U := by
   intro hxU
   have h3 := rk2_three_le_pRank_centralizer hE hE27 hUE hxU
-  have h2 := pRank_centralizer_le_two_of_mem_plane h (mem_sup_left (mem_zpowers x))
+  have h2 := pRank_centralizer_le_two_of_mem_plane h (Subgroup.mem_sup_left (mem_zpowers x))
     (rk2_not_mem_zpowers h)
   rw [rk2_pRank_centralizer_conj] at h3
   omega
@@ -82,18 +50,7 @@ private theorem rk2_not_conj {P : Sylow 3 G} {M : Subgroup G} {x z : G}
   intro hgU
   refine rk2_conj_not_mem h hE hE27 hUE g ?_
   rw [← hgU]
-  exact ⟨x, mem_sup_left (mem_zpowers x), rfl⟩
-
-private theorem rk2_sup_zpowers {E : Subgroup G} (hE : IsElemAbelian 3 E) {w : G} (hw : w ^ 3 = 1)
-    (hwE : w ∉ E) (hc : ∀ e ∈ E, e * w = w * e) :
-    IsElemAbelian 3 (E ⊔ zpowers w) ∧ Nat.card (E ⊔ zpowers w : Subgroup G) = Nat.card E * 3 := by
-  refine ⟨?_, CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three E hw hwE hc⟩
-  have : CFSG.IsElementaryAbelian 3 E :=
-    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 E).2 hE
-  have : CFSG.IsElementaryAbelian 3 (zpowers w) :=
-    CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hw
-  exact (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).1
-    (CFSG.IsElementaryAbelian.sup_of_le_centralizer (zpowers_le.2 (mem_centralizer_iff.2 hc)))
+  exact ⟨x, Subgroup.mem_sup_left (mem_zpowers x), rfl⟩
 
 private theorem rk2_central_mem_zpowers {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     (h : Setup65 G P M x z) {Q U E : Subgroup G} (hBQ : zpowers x ⊔ zpowers z ≤ Q) (hUQ : U ≤ Q)
@@ -111,7 +68,7 @@ private theorem rk2_central_mem_zpowers {P : Sylow 3 G} {M : Subgroup G} {x z : 
     · exact rk2_three_le_pRank_centralizer hE hE27 hUE hwU
     · have hc : ∀ u ∈ U, u * w = w * u := fun u hu => hwc u (hUQ hu)
       obtain ⟨hel, hcard⟩ := rk2_sup_zpowers hU hw3' hwU hc
-      refine le_pRank_of_isElemAbelian Nat.prime_three ?_ hel (by rw [hcard, hU9]; norm_num)
+      refine GLTheoremA.S11.y10xE_le_pRank Nat.prime_three ?_ hel (by rw [hcard, hU9]; norm_num)
       exact sup_le (fun u hu => mem_centralizer_singleton_iff.2 (hc u hu))
         (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
   omega
@@ -135,52 +92,6 @@ private theorem rk2_weakly_closed {P : Sylow 3 G} {M : Subgroup G} {x z : G}
   have : g * w * g⁻¹ = (g * z * g⁻¹) ^ k := by rw [conj_zpow, hk]
   rw [heq, this]
   exact zpow_mem hgz' k
-
-private theorem rk2_isCyclic_center {Q B U : Subgroup G} (hQ : IsPGroup 3 Q) (hBQ : B ≤ Q)
-    (hUQ : U ≤ Q) (hB9 : Nat.card B = 9) (hU : IsElemAbelian 3 U) (hU9 : Nat.card U = 9)
-    (hmem : ∀ y ∈ centralizer (B : Set G), y ^ 3 = 1 → y ∈ B) (hBU : B ≠ U) :
-    IsCyclic (center Q) := by
-  by_contra hnc
-  set Y : Subgroup G := (center Q).map Q.subtype with hY
-  have hYQ : Y ≤ Q := map_subtype_le _
-  have hYc : ∀ y ∈ Y, ∀ q ∈ Q, q * y = y * q := by
-    rintro _ ⟨c, hc, rfl⟩ q hq
-    exact congrArg Subtype.val (mem_center_iff.1 hc ⟨q, hq⟩)
-  have hYp : IsPGroup 3 ↥Y := hQ.to_le hYQ
-  have hYcomm : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a := fun a ha b hb => (hYc a ha b (hYQ hb)).symm
-  have hYnc : ¬ IsCyclic ↥Y := fun hc =>
-    hnc ((Subgroup.equivMapOfInjective (center Q) Q.subtype Q.subtype_injective).isCyclic.2 hc)
-  have key : ∀ B' : Subgroup G, Nat.card B' ≤ 3 → ∃ y ∈ Y, y ^ 3 = 1 ∧ y ∉ B' := by
-    intro B' hB'
-    by_contra hcon
-    push Not at hcon
-    exact hYnc (CFSG.RankThree.PartOne.K1214.isCyclic_of_torsion_le Nat.prime_three hYp hYcomm
-      hB' hcon)
-  obtain ⟨y₁, hy₁Y, hy₁3, hy₁⟩ := key ⊥ (by simp)
-  have hy₁1 : y₁ ≠ 1 := fun h1 => hy₁ (Subgroup.mem_bot.2 h1)
-  have hy₁c : Nat.card (zpowers y₁) = 3 := by rw [Nat.card_zpowers, orderOf_eq_prime hy₁3 hy₁1]
-  obtain ⟨y₂, hy₂Y, hy₂3, hy₂⟩ := key (zpowers y₁) hy₁c.le
-  have hyB : ∀ y ∈ Y, y ^ 3 = 1 → y ∈ B := fun y hy hy3 =>
-    hmem y (mem_centralizer_iff.2 fun b hb => hYc y hy b (hBQ hb)) hy3
-  have hcomm : ∀ e ∈ zpowers y₁, e * y₂ = y₂ * e := fun e he =>
-    mem_centralizer_singleton_iff.1
-      ((zpowers_le.2 (mem_centralizer_singleton_iff.2 (hYcomm y₁ hy₁Y y₂ hy₂Y))) he)
-  have hV9 : Nat.card (zpowers y₁ ⊔ zpowers y₂ : Subgroup G) = 9 := by
-    rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three (zpowers y₁) hy₂3 hy₂ hcomm,
-      hy₁c]
-  have hVB : zpowers y₁ ⊔ zpowers y₂ ≤ B :=
-    sup_le (zpowers_le.2 (hyB y₁ hy₁Y hy₁3)) (zpowers_le.2 (hyB y₂ hy₂Y hy₂3))
-  have hVeq : zpowers y₁ ⊔ zpowers y₂ = B :=
-    Subgroup.eq_of_le_of_card_ge hVB (by omega)
-  have hUB : U ≤ B := by
-    intro u hu
-    refine hmem u (mem_centralizer_iff.2 fun b hb => ?_) (hU.2 u hu)
-    rw [← hVeq] at hb
-    have hle : zpowers y₁ ⊔ zpowers y₂ ≤ centralizer ({u} : Set G) :=
-      sup_le (zpowers_le.2 (mem_centralizer_singleton_iff.2 (hYc y₁ hy₁Y u (hUQ hu)).symm))
-        (zpowers_le.2 (mem_centralizer_singleton_iff.2 (hYc y₂ hy₂Y u (hUQ hu)).symm))
-    exact mem_centralizer_singleton_iff.1 (hle hb)
-  exact hBU (Subgroup.eq_of_le_of_card_ge hUB (by omega)).symm
 
 private theorem rk2_normalizer_le_of_le_U {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     (h : Setup65 G P M x z) {E U S : Subgroup G} (hEM : E ≤ M) (hE : IsElemAbelian 3 E)
@@ -217,7 +128,7 @@ private theorem rk2_normalizer_le_of_le_U {P : Sylow 3 G} {M : Subgroup G} {x z 
     refine normalizer_le_of_le_of_two_le_pRank h.setting h.u0 h.situation.mem_sigmaA
       h.situation.isCoreMaxLocal (IsPGroup.of_card (n := 2) (by rw [hU9]; norm_num))
       (hUE.trans hEM) ?_
-    exact le_pRank_of_isElemAbelian Nat.prime_three le_rfl hU (by rw [hU9]; norm_num)
+    exact GLTheoremA.S11.y10xE_le_pRank Nat.prime_three le_rfl hU (by rw [hU9]; norm_num)
 
 private theorem rk2_centralizer_le {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     (h : Setup65 G P M x z) {E U : Subgroup G} (hEM : E ≤ M) (hE : IsElemAbelian 3 E)
@@ -247,7 +158,7 @@ private theorem rk2_apply_kfact {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     intro hBU
     have := rk2_conj_not_mem h hE hE27 hUE 1
     rw [one_mul, inv_one, mul_one] at this
-    exact this (hBU ▸ mem_sup_left (mem_zpowers x))
+    exact this (hBU ▸ Subgroup.mem_sup_left (mem_zpowers x))
   have hcyc : IsCyclic (center Q) :=
     rk2_isCyclic_center hQ3 hBQ hUQ hB9 hU hU9 hpl.mem_of_mem_centralizer hBU
   refine hK1 G H Q (zpowers x ⊔ zpowers z) U hHK hrank hQH hQ3 hQidx hcyc hBQ hpl.isElemAbelian
@@ -260,35 +171,6 @@ private theorem rk2_apply_kfact {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     · intro S hSQ hS2 g hg
       exact ⟨hg.2, normalizer_le_of_le_of_two_le_pRank h.setting h.u0 h.situation.mem_sigmaA
         h.situation.isCoreMaxLocal (hQ3.to_le hSQ) (hSQ.trans hQM) hS2 hg.1⟩
-
-omit [Finite G] in
-private theorem rk2_normalizer_ne_top [IsSimpleGroup G] {F Fs : Subgroup G} (hF1 : F ≠ ⊥)
-    (hFFs : F < Fs) : normalizer (F : Set G) ≠ ⊤ := by
-  intro htop
-  have : F.Normal := normalizer_eq_top_iff.1 htop
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal F with hb | ht
-  · exact hF1 hb
-  · rw [ht] at hFFs
-    exact not_top_lt hFFs
-
-private theorem rk2_exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {Q R : Subgroup G}
-    (hR : IsPGroup p R) (hQR : Q < R) : ∃ y ∈ R, y ∈ normalizer (Q : Set G) ∧ y ∉ Q := by
-  have : Group.IsNilpotent R := hR.isNilpotent
-  have hlt : Q.subgroupOf R < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hQR.ne ?_
-    exact le_antisymm hQR.le (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := R) _ hlt
-  obtain ⟨y, hyN, hyQ⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hQR.le, Subgroup.mem_subgroupOf] at hyN
-  exact ⟨y, y.2, hyN, fun h => hyQ (Subgroup.mem_subgroupOf.mpr h)⟩
-
-private theorem rk2_coprime_six {f : ℕ} (hf : f.Prime) (hf5 : 5 ≤ f) : Nat.Coprime f 6 := by
-  rw [Nat.Prime.coprime_iff_not_dvd hf]
-  intro hd
-  have := Nat.le_of_dvd (by norm_num) hd
-  interval_cases f
-  · norm_num at hd
-  · exact absurd hf (by norm_num)
 
 set_option linter.unusedVariables false in
 theorem rank_two_enlarge {P : Sylow 3 G} {M : Subgroup G} {x z : G} (h : Setup65 G P M x z)
@@ -313,9 +195,9 @@ theorem rank_two_enlarge {P : Sylow 3 G} {M : Subgroup G} {x z : G} (h : Setup65
     (pRank_mono f hf.one_lt hFsM).trans (pRank_le_two_of_situation h.setting h.situation hf hf5)
   have hUC : (⁅R, R⁆ : Subgroup G) ≤ centralizer (Fs : Set G) :=
     gl65_commutator_le_centralizer hf (by omega) (by omega) hFs hR3 hRFs hrk
-  obtain ⟨y, hyFs, hyN, hyF⟩ := rk2_exists_mem_normalizer_not_mem hFs hFFs
+  obtain ⟨y, hyFs, hyN, hyF⟩ := kx_exists_mem_normalizer_not_mem_of_lt hFs hFFs
   have hEF : F < Fs ⊓ normalizer (F : Set G) := by
-    rw [IsConcreteLE.lt_iff_le_and_exists]
+    rw [lt_iff_le_and_exists_mem_notMem]
     exact ⟨le_inf hFFs.le le_normalizer, y, ⟨hyFs, hyN⟩, hyF⟩
   have hE'p : IsPGroup f ↥(Fs ⊓ normalizer (F : Set G)) := hFs.to_le inf_le_left
   have hBN : zpowers x ⊔ zpowers z ≤
@@ -331,7 +213,7 @@ theorem rank_two_enlarge {P : Sylow 3 G} {M : Subgroup G} {x z : G} (h : Setup65
   have hHK : CFSG.IsKGroup (normalizer (F : Set G)) :=
     CFSG.ComponentClassification.CatalogueKProper.proper_subgroup_isKGroup
       (CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff.1 h.setting.kProper) _
-      (rk2_normalizer_ne_top hF1 hFFs)
+      (p65r2_normalizer_ne_top hF1 hFFs)
   have hcop : Nat.Coprime (Nat.card ↥(Fs ⊓ normalizer (F : Set G))) 6 := by
     obtain ⟨n, hn⟩ := hE'p.exists_card_eq
     rw [hn]

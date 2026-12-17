@@ -47,10 +47,6 @@ section Cube
 
 variable [CharP K 2] {x : Om8 K}
 
-theorem two_smul_vec (w : Fin (2 * 4) → K) : w + w = 0 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  rw [← two_smul K w, h2, zero_smul]
-
 theorem neg_vec (w : Fin (2 * 4) → K) : -w = w :=
   neg_eq_of_add_eq_zero_right (two_smul_vec w)
 
@@ -147,9 +143,9 @@ omit [CharP K 2] in
 theorem eq_one_of_act (h : ∀ y, act x y = y) : x = 1 := by
   apply Subtype.ext
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun y => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact (h y).trans (by rw [Subgroup.coe_one, Units.val_one, Matrix.one_mulVec])
 
 theorem exists_range_Q_ne_zero (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) :
@@ -270,8 +266,8 @@ theorem symm_mem_isometries {g : (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → 
 omit [Finite K] [CharP K 2] in
 theorem gl_eq_of_mulVec {A B : GL (Fin (2 * 4)) K} (h : ∀ y, A.val *ᵥ y = B.val *ᵥ y) : A = B := by
   apply Units.ext
-  apply Matrix.toLin'.injective
-  exact LinearMap.ext fun y => by rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h]
+  apply Matrix.mulVecLin_injective
+  exact LinearMap.ext fun y => by rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h]
 
 omit [Finite K] in
 theorem reflMat_comm {z : Om8 K} {u : Fin (2 * 4) → K} (hu : coordinateQuadPlus 4 K u = 1)

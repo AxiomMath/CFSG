@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S4CETool
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -21,37 +24,11 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {K : Type*} [Group K]
   one_mem' := ⟨one_mem _, rfl⟩
   inv_mem' := fun {g} hg => ⟨inv_mem hg.1, by
     conv_lhs => rw [← hg.2]
-    exact inv_apply_self' g a⟩
+    exact inv_mul_apply g a⟩
 
 theorem mem_stabIn {X : Subgroup (V ≃ₗ[ZMod 2] V)} {a : V} {g : V ≃ₗ[ZMod 2] V} :
     g ∈ stabIn X a ↔ g ∈ X ∧ g a = a :=
   Iff.rfl
-
-theorem card_sup_of_normal_of_inf_eq_bot {N U : Subgroup K} [N.Normal] (hNU : N ⊓ U = ⊥) :
-    Nat.card ↥(N ⊔ U) = Nat.card N * Nat.card U := by
-  let f : N × U → ↥(N ⊔ U) := fun p =>
-    ⟨p.1 * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨n, u⟩ ⟨n', u'⟩ heq
-      have e : (n : K) * u = n' * u' := congrArg Subtype.val heq
-      have h1 : (n' : K)⁻¹ * n = u' * (u : K)⁻¹ := by
-        calc (n' : K)⁻¹ * n = (n' : K)⁻¹ * (n * u) * (u : K)⁻¹ := by group
-          _ = (n' : K)⁻¹ * (n' * u') * (u : K)⁻¹ := by rw [e]
-          _ = u' * (u : K)⁻¹ := by group
-      have hmem : (n' : K)⁻¹ * n ∈ N ⊓ U :=
-        mem_inf.mpr ⟨mul_mem (inv_mem n'.2) n.2, h1 ▸ mul_mem u'.2 (inv_mem u.2)⟩
-      rw [hNU, mem_bot, inv_mul_eq_one] at hmem
-      have hn : n = n' := Subtype.ext hmem.symm
-      subst hn
-      have hu : u = u' := Subtype.ext (mul_left_cancel e)
-      rw [hu]
-    · rintro ⟨x, hx⟩
-      have hx' : x ∈ ((N ⊔ U : Subgroup K) : Set K) := hx
-      rw [normal_mul] at hx'
-      obtain ⟨n, hn, u, hu, rfl⟩ := hx'
-      exact ⟨(⟨n, hn⟩, ⟨u, hu⟩), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
 
 namespace CEHyp
 
@@ -173,7 +150,7 @@ theorem odd_card_ker [Finite K] (hperf : E₀ ≤ ⁅E₀, stabIn X a⁆) {U : S
   have hcardK : Nat.card K = Nat.card π.ker * Nat.card X := by
     rw [card_eq_card_quotient_mul_card_subgroup π.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange π).toEquiv, h.range_eq, mul_comm]
-  have hcardH := card_sup_of_normal_of_inf_eq_bot hNU
+  have hcardH := Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.card_sup_eq_mul hNU
   have hPidx : Nat.card P * (P : Subgroup π.ker).index = Nat.card π.ker := card_mul_index _
   have hPodd : ¬ 2 ∣ (P : Subgroup π.ker).index := P.not_dvd_index
   have hidx : (N ⊔ U).index = (P : Subgroup π.ker).index * m := by

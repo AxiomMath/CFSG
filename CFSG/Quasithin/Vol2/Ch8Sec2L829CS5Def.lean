@@ -39,11 +39,6 @@ theorem conj_mem_centerSub_cs5 {S : Subgroup Y} {b : Y} (hb : b ∈ Subgroup.nor
     _ = b * (z * (b⁻¹ * s * b)) * b⁻¹ := by rw [hzc _ hs']
     _ = b * z * b⁻¹ * s := by group
 
-theorem exists_two_pow_eq_one_of_mem_cs5 {S : Subgroup Y} (hS : IsPGroup 2 S) {s : Y}
-    (hs : s ∈ S) : ∃ k : ℕ, s ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨s, hs⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem pow_two_pow_conj_cs5 (g t : Y) {k : ℕ} (h : t ^ 2 ^ k = 1) :
     (g⁻¹ * t * g) ^ 2 ^ k = 1 := by
   have : g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ := by rw [inv_inv]

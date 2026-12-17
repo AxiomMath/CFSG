@@ -5,6 +5,7 @@ public import CFSG.RankThree.Literature.FSmithForm
 public import CFSG.GroupTheory.ExtraspecialCentralizerInnerAut
 public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
 public import CFSG.Monster.B.Short.Extraspecial
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 

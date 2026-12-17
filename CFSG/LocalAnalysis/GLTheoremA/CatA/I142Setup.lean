@@ -52,12 +52,6 @@ theorem mem_centFix_mk_iff (p : ℕ) (K E : Subgroup G) (x : PQuot p K) :
     rw [chevAut_mk]
     exact h γ hγ
 
-theorem coprime_card_glaPPrimeCoreOf [Finite G] (p : ℕ) [hp : Fact p.Prime] (K : Subgroup G) :
-    Nat.Coprime p (Nat.card ↥(GLAPPrimeCoreOf p K)) := by
-  have h : GLAPPrimeCoreOf p K = (GLAPPrimeCore p ↥K).map K.subtype := rfl
-  rw [h, Subgroup.card_map_of_injective K.subtype_injective]
-  exact CFSG.pPrimeCore_coprime_card
-
 instance normal_glaPPrimeCoreOf_subgroupOf (p : ℕ) (K : Subgroup G) :
     ((GLAPPrimeCoreOf p K).subgroupOf K).Normal := by
   have : (GLAPPrimeCoreOf p K).subgroupOf K = GLAPPrimeCore p ↥K :=

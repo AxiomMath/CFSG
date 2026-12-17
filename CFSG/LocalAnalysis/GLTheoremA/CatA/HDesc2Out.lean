@@ -15,24 +15,6 @@ open CFSG.HardMathSupport.Timmesfeld.ComponentBalance
 open CFSG.HardMathSupport.Timmesfeld.ComponentBalance.SL2Char2 (mulEquivPSL)
 open scoped MatrixGroups commutatorElement
 
-theorem commutator_le_inner_of_isCyclic {S : Type} [Group S] (h : IsCyclic (Outer S)) :
-    commutator (MulAut S) ≤ inner S := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro g _ g' _
-  have hcomm : Commute (QuotientGroup.mk g : Outer S) (QuotientGroup.mk g') :=
-    (IsCyclic.commGroup (α := Outer S)).mul_comm _ _
-  have : (QuotientGroup.mk ⁅g, g'⁆ : Outer S) = 1 := by
-    rw [commutatorElement_def, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
-      QuotientGroup.mk_inv]
-    exact (commutatorElement_eq_one_iff_mul_comm.2 hcomm.eq)
-  exact (QuotientGroup.eq_one_iff _).1 this
-
-theorem isCyclic_outer_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (h : IsCyclic (Outer H)) : IsCyclic (Outer G) := by
-  have := h
-  exact isCyclic_of_surjective (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e.symm)
-    (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e.symm).surjective
-
 theorem isCyclic_outer_of_hom {G A : Type} [Group G] [Group A] [IsCyclic A] (Θ : MulAut G →* A)
     (hker : Θ.ker = inner G) : IsCyclic (Outer G) := by
   let f : Outer G →* A := QuotientGroup.lift (inner G) Θ (by rw [← hker])
@@ -77,7 +59,7 @@ theorem solvesAt_A1 (hN1 : KD264OutCyc) (hN2 : KD264OuterIdx) {q : PrimePower}
     (hv : (LieTypeIndex.A 1 q).Valid) (hq2 : q.p = 2) (hq8 : q.card ≠ 8) :
     SolvesAt 3 ⟨LieTypeIndex.A 1 q, hv⟩ := by
   refine solvesAt_rankOne hN1 hN2 _ ?_ ?_ ?_
-    (commutator_le_inner_of_isCyclic (l2_out_cyclic hv hq2)) (l2_twoLocal hv hq2)
+    (HardMathSupport.Dickson.Sec6.I1431.t6outreef4_commutator_le_inner (l2_out_cyclic hv hq2)) (l2_twoLocal hv hq2)
   · have hc : (LieTypeIndex.A 1 q).characteristic = 2 := by simpa using hq2
     show 3 ≠ (LieTypeIndex.A 1 q).characteristic
     rw [hc]

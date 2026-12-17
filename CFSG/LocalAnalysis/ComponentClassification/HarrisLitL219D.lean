@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitL219C
 import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.GH74.GLS.TwoThin.Pumpup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -14,11 +17,6 @@ open scoped commutatorElement
 namespace L219
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer {X : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (X : Set G)) : X.map (MulAut.conj g).toMonoidHom = X :=
-  mem_normalizer_iff_map_conj_eq.mp hg
 
 theorem part_c (hz : orderOf z = 2) {J : Subgroup G}
     (hJ : IsTwoComponentIn J (centralizer {z})) :
@@ -51,9 +49,9 @@ theorem part_c (hz : orderOf z = 2) {J : Subgroup G}
   have hKP : K ≤ pumpupY J := (hiff K hK).mpr (Or.inl hKLb)
   have hKzP : Kz ≤ pumpupY J := (hiff Kz hKz).mpr (Or.inr hKzLb)
   have hOD : pPrimeCore 2 G ≤ normalizer (D : Set G) :=
-    le_normalizer_sup (pPrimeCore_le_normalizer hK) (pPrimeCore_le_normalizer hKz)
+    le_normalizer_sup' (pPrimeCore_le_normalizer hK) (pPrimeCore_le_normalizer hKz)
   have hED : E ≤ normalizer (D : Set G) :=
-    le_normalizer_sup (twoLayer_le_normalizer hK) (twoLayer_le_normalizer hKz)
+    le_normalizer_sup' (twoLayer_le_normalizer hK) (twoLayer_le_normalizer hKz)
   have hJD : J ≤ D := by
     refine le_of_map_barMk_le hJperf hOD ?_
     rw [hDmap]
@@ -65,7 +63,7 @@ theorem part_c (hz : orderOf z = 2) {J : Subgroup G}
   have hPD : pumpupY J = D := by
     refine le_antisymm (pumpupY_le_of_forall fun g hg => ?_) (sup_le hKP hKzP)
     have := map_mono (f := (MulAut.conj g).toMonoidHom) hJD
-    rwa [map_conj_eq_of_mem_normalizer (hED hg)] at this
+    rwa [map_conj_eq_self (hED hg)] at this
   have hiSup : (⨆ g : ↥E, J.map (MulAut.conj (g : G)).toMonoidHom) = D := by
     rw [← hPD]
     exact le_antisymm (iSup_le fun g => le_pumpupY J g.2) (pumpupY_le_of_forall fun g hg =>
@@ -104,7 +102,7 @@ theorem part_c (hz : orderOf z = 2) {J : Subgroup G}
           _ ≤ ⁅D, D⁆ := commutator_mono le_sup_left le_sup_left
       · calc Kz = ⁅Kz, Kz⁆ := hKzperf.symm
           _ ≤ ⁅D, D⁆ := commutator_mono le_sup_right le_sup_right
-    refine le_of_map_barMk_le_of_le_normalizer hDperf (le_normalizer_commutator J D) ?_
+    refine le_of_map_barMk_le_of_le_normalizer hDperf (Subgroup.normalizer_commutator_ge_right J D) ?_
     set Db := Lb ⊔ conjSub (barMk G z)⁻¹ Lb with hDbdef
     have hEb : E.map (barMk G) ≤ Db ⊔ centralizer (Db : Set (barQ G)) := by
       refine map_twoLayer_le_layer.trans ?_
@@ -152,7 +150,7 @@ theorem part_c (hz : orderOf z = 2) {J : Subgroup G}
         odd_card_ker_barMk _ _ hKz hK (by rw [hKzLb, hfix, hKLb])
       have hJK : J ≤ K := le_of_map_barMk_le hJperf (pPrimeCore_le_normalizer hK)
         (by rw [hKLb]; exact hJL)
-      exact Or.inl ⟨hKzK, le_inf hJK hJH, isSubnormal_subgroupOf_of_le inf_le_right hJ.2.1,
+      exact Or.inl ⟨hKzK, le_inf hJK hJH, subgroupOf_isSubnormal_of_le inf_le_right hJ.2.1,
         hJ.2.2⟩
     · have hKzK : Kz ≠ K := fun h => hmov (by rw [← hKzLb, h, hKLb])
       refine Or.inr ⟨hKzK, ?_⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4TwMaximal
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4F2BigCell
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.D4F2Hom
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -245,7 +247,7 @@ theorem twF2_maximal (hE : D4TwF2EntryProp) : D4TwistedF2Case := by
     by_contra h
     push Not at h
     exact hM h
-  have hσ3 := sigma_cube_of_orderOf hσ
+  have hσ3 := ringAut_apply_three hσ
   have hσ1 := exists_sigma_ne_self hσ
   obtain ⟨r, hr, r', hr', hbad⟩ := hE K σ hσ hk g hg
   have h2 : (2 : K) = 0 := by

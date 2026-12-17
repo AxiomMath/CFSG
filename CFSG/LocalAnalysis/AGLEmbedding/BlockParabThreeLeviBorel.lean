@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwo
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -162,11 +164,11 @@ theorem BorelQuotient.isElemAbelian_of_threePerfect {exc : Fin D.rank → Fin D.
     exact orderOf_dvd_iff_pow_eq_one.1 this
   have hx1 : ∀ i ∈ I, x i ≠ 1 := fun i hi h1 => by
     have hy3 : y i ^ 3 = 1 := by simpa [h1] using hxy3 i
-    have := eq_one_of_sq_eq_one_of_cube_eq_one (hsq i hi _ (Or.inr rfl) _ (hy i)) hy3
+    have := eq_one_of_sq_of_cube (hsq i hi _ (Or.inr rfl) _ (hy i)) hy3
     exact hxyc i (by rw [h1, this, one_mul]; exact one_mem _)
   have hy1 : ∀ i ∈ I, y i ≠ 1 := fun i hi h1 => by
     have hx3 : x i ^ 3 = 1 := by simpa [h1] using hxy3 i
-    have := eq_one_of_sq_eq_one_of_cube_eq_one (hsq i hi _ (Or.inl rfl) _ (hx i)) hx3
+    have := eq_one_of_sq_of_cube (hsq i hi _ (Or.inl rfl) _ (hx i)) hx3
     exact hxyc i (by rw [h1, this, one_mul]; exact one_mem _)
   have hcart : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → D.cartan i j = 0 := by
     intro i hi j hj hij
@@ -238,7 +240,7 @@ theorem BorelQuotient.isElemAbelian_of_threePerfect {exc : Fin D.rank → Fin D.
   have hWxN : Wx ≤ Subgroup.normalizer (E : Set Y) := by
     refine (Subgroup.closure_le _).2 ?_
     rintro _ ⟨i, hi, rfl⟩
-    refine mem_normalizer_closure_of_forall_conj_mem ?_
+    refine mem_normalizer_closure ?_
     rintro _ (⟨t, ht, rfl⟩ | ⟨j, hj, rfl⟩)
     · refine Subgroup.subset_closure (Or.inl ⟨t, ht, ?_⟩)
       rw [← map_inv, ← map_mul, ← map_mul, ((hcx i hi t ht).symm.eq), mul_inv_cancel_right]

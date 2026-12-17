@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90Main
 import CFSG.GroupTheory.PCore.PCoreOfMulEquiv
 import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgForward
 import CFSG.Goldschmidt75.Sec45
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,7 +57,7 @@ theorem cfg890_rank_five {G : Type} [Group G] [Finite G] {D : Data G}
   have hmap : (centralizer ({s} : Set ↥(normalizer (Y : Set G)))).map
       (normalizer (Y : Set G)).subtype ≤
       normalizer (Subgroup.zpowers (s : G) : Set G) := by
-    rw [CFSG.Goldschmidt75.normalizer_zpowers_eq hse]
+    rw [normalizer_zpowers_eq hse]
     rintro x ⟨y, hy, rfl⟩
     have hy' : Commute y s := Subgroup.mem_centralizer_singleton_iff.mp hy
     rw [Subgroup.mem_centralizer_singleton_iff]

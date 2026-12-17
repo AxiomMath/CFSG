@@ -21,12 +21,10 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28b
 public import CFSG.LieType.Multipliers.U42Bridge
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurEight
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Block
@@ -98,23 +96,13 @@ public import CFSG.RankThree.PartTwo.Sec8.Item83ProofDefs
 public import CFSG.RankThree.PartTwo.Sec8.Standing
 public import CFSG.RankThree.PartTwo.Toolkit.M12Local
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate14953
-public import Certificates.Certificate2246
 public import Certificates.Certificate3006
 public import Certificates.Certificate3008
 public import Certificates.Certificate5133
@@ -122,6 +110,10 @@ public import Certificates.Certificate8166
 public import Certificates.Certificate8169
 public import Certificates.Certificate8171
 public import Certificates.Kernel.J4Count.Prim
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
+public import Certificates.Certificate10017
 
 public section
 
@@ -393,12 +385,12 @@ section Five
 
 theorem e_acts {x : ℕ} (hx : x < 31671) : idx 31671 eFive x = wv CFSG.KD.Fi23Five.H [0] x := by
   have h := rep_eFive x hx
-  rw [orb_eq, CertificateChecks.KernelFi23Five.rw_e.ap hx] at h
+  rw [CFSG.KD.Fi23Cov.orb_eq, CertificateChecks.KernelFi23Five.rw_e.ap hx] at h
   rw [← h, wv_cons, wv_nil, CertificateChecks.KernelFi23Five.tb_e hx]
 
 theorem f_acts {x : ℕ} (hx : x < 31671) : idx 31671 fFive x = wv CFSG.KD.Fi23Five.H [1] x := by
   have h := rep_fFive x hx
-  rw [orb_eq, CertificateChecks.KernelFi23Five.path_eq,
+  rw [CFSG.KD.Fi23Cov.orb_eq, CertificateChecks.KernelFi23Five.path_eq,
     CertificateChecks.KernelFi23Five.rw_f.ap hx] at h
   rw [← h, wv_cons, wv_nil, CertificateChecks.KernelFi23Five.tb_f hx]
 
@@ -452,7 +444,7 @@ theorem Q_core {e f : J} {T1 : Table} (he : Rep 31671 (eTab orb) e) (hf : Rep 31
 
 theorem five_part_J : 5 ^ (Nat.card J).factorization 5 = 25 := by
   rw [card_J, show (4089470473293004800 : ℕ) = 5 ^ 2 * 163578818931720192 by norm_num,
-    factorization_pow_mul Nat.prime_five 2 _ (by norm_num)]
+    CFSG.factorization_pow_mul' Nat.prime_five 2 _ (by norm_num)]
   norm_num
 
 end Five

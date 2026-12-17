@@ -36,7 +36,7 @@ theorem not_rankThreeUC_of_tcGenDatum {G H : Type} [Group G] [Finite G] [Group H
     top_le_iff.mp (hcoreG ▸ CFSG.PreuniquenessRankFour.Helpers.weakCore_le_fullCore 3 _)
   have hM : M = ⊤ := top_le_iff.mp (hΓ ▸ hw.u0)
   have := hS.simple
-  exact twoLocal_ne_top hS.nonab M hw.maxLocal.1 hM
+  exact RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab M hw.maxLocal.1 hM
 
 section SigmaA
 
@@ -106,7 +106,7 @@ theorem not_rankThreeUC_of_Co2
 theorem not_rankThreeUC_of_Th
     {G : Type} [Group G] [Finite G] (hS : Standing G)
     (e : G ≃* NativeSporadic.Carrier .Th) : ¬ rankThreeUC G := by
-  have hcard : Nat.card NativeSporadic.Th = 90745943887872000 := card_Th
+  have hcard : Nat.card NativeSporadic.Th = 90745943887872000 := CFSG.Sporadic.Th.card_nativeTh_kernel
   have h5 : ∀ [Finite NativeSporadic.Th],
       CFSG.Assembly.RankThreeEven.localRank 5 NativeSporadic.Th ≤ 2 := by
     intro _

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModFrFRoots
 public import CFSG.LargeExtraspecial.A2ModCfgARS
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -116,7 +117,7 @@ theorem rootGroup_single_inf_center (i : Fin 4) :
 
 theorem rootGroup_inf_center {γ : Fin 4 → ℤ} (hγ : γ ∈ roots F.hA ∅) :
     F.X γ ⊓ Subgroup.center F.K = ⊥ := by
-  obtain ⟨w, i, rfl⟩ := exists_eq_weylAction_single (D := F.D) rfl hγ
+  obtain ⟨w, i, rfl⟩ := StandardType.exists_eq_weylAction (D := F.D) rfl hγ
   rw [rootGroup_weylAction w ((RootSystem.ofCartan F.hA ∅).single_mem i)]
   refine eq_bot_iff.mpr fun u hu => ?_
   obtain ⟨⟨v, hv, rfl⟩, hc⟩ := Subgroup.mem_inf.mp hu
@@ -177,7 +178,7 @@ theorem exists_map_xL {γ : Fin 4 → ℤ} (h : F.IsLong γ) :
     ∃ d ∈ D, (F.X γ).map F.Ψ = Subgroup.zpowers d ∧ d * d = 1 ∧ F.Ψ (F.xL γ) = d := by
   obtain ⟨d, hd, hE⟩ := hRD _ (map_rootGroup_mem hR h)
   have hdd := (mul_self_and_ne_one_of_mem hR (map_rootGroup_mem hR h) hE).1
-  refine ⟨d, hd, hE, hdd, eq_of_mem_zpowers hdd ?_ fun h1 => ?_⟩
+  refine ⟨d, hd, hE, hdd, eq_of_mem_zpowers_of_mul_self hdd ?_ fun h1 => ?_⟩
   · exact hE ▸ Subgroup.mem_map_of_mem F.Ψ (xL_mem h.mem_roots)
   · exact xL_ne_one h.mem_roots (eq_of_map_eq h.mem_roots (xL_mem h.mem_roots) (one_mem _)
       (h1.trans (map_one _).symm))
@@ -191,7 +192,7 @@ theorem eq_xL {γ : Fin 4 → ℤ} (h : F.IsLong γ) {x : F.K} (hx : x ∈ F.X �
   obtain ⟨d, -, hE, hdd, he⟩ := exists_map_xL hR hRD h
   refine eq_of_map_eq h.mem_roots hx (xL_mem h.mem_roots) ?_
   rw [he]
-  refine eq_of_mem_zpowers hdd (hE ▸ Subgroup.mem_map_of_mem F.Ψ hx) fun h1 => hx1 ?_
+  refine eq_of_mem_zpowers_of_mul_self hdd (hE ▸ Subgroup.mem_map_of_mem F.Ψ hx) fun h1 => hx1 ?_
   exact eq_of_map_eq h.mem_roots hx (one_mem _) (h1.trans (map_one _).symm)
 
 theorem mem_rootGroup_iff {γ : Fin 4 → ℤ} (h : F.IsLong γ) {x : F.K} :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolK.FourA
 public import CFSG.CGT.PushingUpLit.SolK.ThetaKer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem not_P_le_Q (hT : TightData S) {x : G} (hxQ : x ∈ pCoreOf 2 M) (hx1 : x
   have hQK : pCoreOf 2 M ≤ CGOf x := S.Q_le_CGOf hT hxQ
   have hB : Subgroup.zpowers x ≠ ⊥ := by simpa [Subgroup.zpowers_eq_bot] using hx1
   have hB2 : IsPGroup 2 (Subgroup.zpowers x) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) (Subgroup.zpowers_le.2 hxQ)
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (Subgroup.zpowers_le.2 hxQ)
   have hcons := centralizer_two_constrained S.hyp.charTwo hB hB2
   have hQP : pCoreOf 2 M ≤ pCoreOf 2 (CGOf x) := by
     intro q hq
@@ -55,14 +56,14 @@ theorem sup_eq_TOf (hT : TightData S) (hQe : QElem S) (hR : RSmall S) {w r : G}
   have hPQ : ¬ pCoreOf 2 (CGOf (w * r)) ≤ pCoreOf 2 M := S.not_P_le_Q hT hxQ hx1 hKM
   have hQH : pCoreOf 2 M ≠ pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M := fun h' =>
     hPQ (by rw [h']; exact le_sup_left)
-  obtain ⟨t, htH, htQ, htN⟩ := exists_mem_normalizer_of_lt hH2 le_sup_right hQH
+  obtain ⟨t, htH, htQ, htN⟩ := sec11_exists_normalizing_of_lt hH2 le_sup_right hQH
   have htM : t ∈ M := by rw [← S.normalizer_Q_eq]; exact htN
   have htU : t ∈ (pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M) ⊓ M := ⟨htH, htM⟩
   have hUM : (pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M) ⊓ M ≤ M := inf_le_right
   have hUC : (pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M) ⊓ M ≤ CMOf M (w * r) := fun u hu =>
     TOf_le_C M (w * r) (hUT hu)
   have hU2 : IsPGroup 2 ↥((pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M) ⊓ M) :=
-    isPGroup_of_le hH2 inf_le_left
+    S36_isPGroup_mono hH2 inf_le_left
   have hUn : ∀ k ∈ CMOf M (w * r), ∀ u ∈ (pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M) ⊓ M,
       k * u * k⁻¹ ∈ (pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M) ⊓ M := fun k hk u hu =>
     ⟨sup_norm hk hu.1, Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_inf.1 hk).1 hu.2)
@@ -105,7 +106,7 @@ theorem sup_eq_TOf (hT : TightData S) (hQe : QElem S) (hR : RSmall S) {w r : G}
     exact Subgroup.mul_mem _ (hQU hdiv) huU
   have hTH : TOf M (w * r) ≤ pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M := hTU.trans inf_le_left
   by_contra hne'
-  obtain ⟨h, hhH, hhT, hhN⟩ := exists_mem_normalizer_of_lt hH2 hTH (Ne.symm hne')
+  obtain ⟨h, hhH, hhT, hhN⟩ := sec11_exists_normalizing_of_lt hH2 hTH (Ne.symm hne')
   have hhM : h ∈ M := S.normalizer_TOf_le_M hT hQe hw hr hcard hhN
   exact hhT (hUT ⟨hhH, hhM⟩)
 
@@ -136,7 +137,7 @@ theorem theta_P_eq (hT : TightData S) (hQe : QElem S) (hR : RSmall S) {w r : G}
   have hPT : pCoreOf 2 (CGOf (w * r)) ≤ TOf M (w * r) := le_sup_left.trans hsup.le
   have hPM : pCoreOf 2 (CGOf (w * r)) ≤ M := hPT.trans (TOf_le_M M _)
   have hFP := S.fourGroup_theta hw hr hcard hPM (hPT.trans (TOf_le_C M _))
-    (isPGroup_pCoreOf' _) (fun k hk p hp => pCoreOf_normalized _ (Subgroup.mem_inf.1 hk).2 hp)
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _) (fun k hk p hp => pCoreOf_normalized _ (Subgroup.mem_inf.1 hk).2 hp)
   have hFT : FourGroup (vsupp (S.D.β ⟨w, hw⟩)) (S.TN (w * r)) :=
     S.fourGroup_theta hw hr hcard (TOf_le_M M _) (TOf_le_C M _) (isPGroup_TOf M _)
       (fun k hk u hu => normalized_TOf M (w * r) hk hu)

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32NThm14326
 public import CFSG.Quasithin.H13.L32NLem14323
 public import CFSG.Quasithin.H13.L32NLem14332f
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsTwelveA
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem oTwoUpper_subgroupOf_self [Finite A] (X : Subgroup A) :
   have h := oTwoUpper_map X.subtype (⊤ : Subgroup ↥X)
   rw [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
   rw [h]
-  exact A4.subgroupOf_map_subtype' X _
+  exact subgroupOf_subtype_map X _
 
 theorem oTwoUpper_top_map [Finite A] {B : Type*} [Group B] (f : A →* B)
     (hf : Function.Surjective f) :
@@ -81,13 +82,6 @@ theorem s33_pow_six : ∀ x : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3), x ^ 6 = 
 theorem s33Three_comm' : ∀ a b : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3), a ^ 3 ≠ 1 ∨
     b ^ 3 ≠ 1 ∨ a * b = b * a := by
   decide +kernel
-
-theorem s33Three_comm (a b : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)) (ha : a ^ 3 = 1)
-    (hb : b ^ 3 = 1) : a * b = b * a := by
-  rcases s33Three_comm' a b with h1 | h1 | h1
-  · exact absurd ha h1
-  · exact absurd hb h1
-  · exact h1
 
 theorem card_s33Three_filter :
     (Finset.univ.filter fun x : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3) => x ^ 3 = 1).card =
@@ -172,7 +166,7 @@ omit [Finite G] in
 theorem imgHom_ker_eq {D : HatModelU (fsuU T V)} (hC : l32nCHat T V = pCoreOf 2 (l32nH T V)) :
     (L14332.imgHom D).ker = CFSG.Open.pCore 2 ↥(l32nH T V) := by
   rw [L14332.imgHom_ker, hC]
-  exact A4.subgroupOf_map_subtype' _ _
+  exact subgroupOf_subtype_map _ _
 
 noncomputable def mulEquivHdot (D : HatModelU (fsuU T V))
     (hC : l32nCHat T V = pCoreOf 2 (l32nH T V)) :

@@ -126,7 +126,7 @@ theorem ggF4H5Large_holds
 
 theorem ggF4LabelH5_of_pos
     (hL : GGLBalanceInput) (hP : GGStdSubPrimeInput) : GGF4LabelH5 :=
-  ggF4LabelH5_of_pieces ggF4H5Core_holds hL hP (ggF4H5Large_holds hL hP)
+  ggF4LabelH5_of_pieces CFSG.StandardType.ggF4H5Core_of_pos hL hP (ggF4H5Large_holds hL hP)
 
 end H5LargeHolds
 

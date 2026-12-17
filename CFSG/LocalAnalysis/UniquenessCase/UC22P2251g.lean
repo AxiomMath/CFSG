@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2251f
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2251a
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DataKParam
 import CFSG.RankThree.PartOne.S11c.Simple168
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -56,11 +57,11 @@ theorem exists_noncyclic (D : Data G) {p : ℕ} (hp : p.Prime)
   have hHnM : Hn ≤ D.M := inf_le_left
   have hMeq : Hn ⊔ proofN D = D.M := by
     refine le_antisymm (sup_le hHnM hNM) ?_
-    have h := uc22p22t_frattini_sup hNM hMN (D.sylowM.inf_of_le_normalizer hNM hMN)
+    have h := RankThreeUC.AGL81C.frattini_le_sup_normalizer hNM hMN (D.sylowM.inf_of_le_normalizer hNM hMN)
     rw [sup_comm] at h
     exact h
   have hHnJ : Hn ≤ normalizer (jOf D.T : Set G) := fun y hy =>
-    CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem (uc22p22e_conj_jOf fun x hx =>
+    mem_normalizer_of_forall (uc22p22e_conj_jOf fun x hx =>
       (mem_inf.1 ((mem_normalizer_iff.1 (mem_inf.1 hy).2 x).1
         (mem_inf.2 ⟨uc22p22e_jOf_le_self D.T hx, uc22p22e_jOf_le D.sylowM hx⟩))).1)
   set Nb := mbarImage D.M D.U (proofN D) with hNb
@@ -136,7 +137,7 @@ theorem calCGS_le (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp : p ∈ D.sig) {
   have : Fact p.Prime := ⟨(D.sig_prime p hp).1⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hJE : normalizer (jOf D.T : Set G) ≤ normalizer (proofE D : Set G) := fun y hy =>
-    CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem (uc22p22e_conj_omegaZJ
+    mem_normalizer_of_forall (uc22p22e_conj_omegaZJ
       (fun x hx => (mem_normalizer_iff.1 hy x).1 hx)
       (fun x hx => by simpa using (mem_normalizer_iff.1 (inv_mem hy) x).1 hx))
   have hKH : D.M ⊓ centralizer (proofE D : Set G) ≤ D.M ⊓ normalizer (proofE D : Set G) :=
@@ -146,7 +147,7 @@ theorem calCGS_le (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp : p ∈ D.sig) {
     (inf_le_inf le_normalizer ((normal_subgroupOf_iff_le_normalizer (centralizer_le_normalizer _)).1
       (normal_subgroupOf_centralizer_normalizer _))).trans inf_normalizer_le_normalizer_inf
   have hTH : D.T ≤ D.M ⊓ normalizer (proofE D : Set G) := fun y hy => mem_inf.2 ⟨D.sylowM.le hy,
-    hJE (CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem (uc22p22e_normalizes_jOf_T D y hy))⟩
+    hJE (mem_normalizer_of_forall (uc22p22e_normalizes_jOf_T D y hy))⟩
   have hSK : CFSG.ABGLocalTools.IsSylowOf 2 (proofS D) (D.M ⊓ centralizer (proofE D : Set G)) := by
     have h := (D.sylowM.of_le hTH inf_le_left).inf_of_le_normalizer hKH hHK
     rw [← inf_assoc, inf_of_le_left D.sylowM.le] at h

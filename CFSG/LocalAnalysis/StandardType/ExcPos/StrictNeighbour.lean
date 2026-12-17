@@ -11,14 +11,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.StandardType CFSG.StandardType.S2MathFi1035Pos
   CFSG.StandardType.ClassicalPosition CFSG.LocalAnalysis.ComponentInitial
 
-private theorem strictNbr_component_eq {X : Type*} [Group X] [Finite X] {J K₁ K₂ N : Subgroup X}
-    (hJ : CFSG.Assembly.IsQuasisimple J) (h₁ : CFSG.Assembly.IsComponentOf K₁ N)
-    (h₂ : CFSG.Assembly.IsComponentOf K₂ N) (hJ₁ : J ≤ K₁) (hJ₂ : J ≤ K₂) : K₁ = K₂ := by
-  rcases isComponentOf_eq_or_commute h₁ h₂ with h | h
-  · exact h
-  · exact absurd (hJ₁.trans ((Subgroup.commutator_eq_bot_iff_le_centralizer.1 h).trans
-      (Subgroup.centralizer_le hJ₂))) (not_le_centralizer_self_of_isQuasisimple hJ)
-
 theorem le_normalizer_of_isComponentOf_centralizer {X : Type*} [Group X] [Finite X]
     {B J K : Subgroup X} {e : X} (hBcomm : ∀ b ∈ B, ∀ c ∈ B, b * c = c * b) (heB : e ∈ B)
     (hBJ : B ≤ Subgroup.normalizer (J : Set X)) (hJ : CFSG.Assembly.IsQuasisimple J)
@@ -47,7 +39,7 @@ theorem not_le_centralizer_of_isComponentOf_inf {X : Type*} [Group X] [Finite X]
   intro hD
   have hKH : K ≤ G₀ ⊓ Subgroup.centralizer (D : Set X) :=
     le_inf hKG₀ (Subgroup.le_centralizer_iff.1 hD)
-  have hJK' : CFSG.Assembly.IsComponentOf J K := isComponentOf_of_le hJ hJK hKH
+  have hJK' : CFSG.Assembly.IsComponentOf J K := IsComponentOf.of_le_of_le hJ hJK hKH
   have hKK : CFSG.Assembly.IsComponentOf K K := ⟨le_rfl, .refl K, hK⟩
   exact hKne (strictNbr_component_eq hJ.2.2 hJK' hKK le_rfl hJK).symm
 

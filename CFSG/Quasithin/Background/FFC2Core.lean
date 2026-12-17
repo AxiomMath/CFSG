@@ -2,6 +2,10 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingOutsideSix
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -64,11 +68,6 @@ theorem normal_quasisimple_cases {L N : Subgroup Ω} (hq : CFSG.IsQuasisimple �
     exact hcomm hxtop
 
 
-theorem commutator_le_self_aux (H : Subgroup Ω) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem commutator_normalized {H : Subgroup Ω} {g : Ω} (hg : ∀ h ∈ H, g * h * g⁻¹ ∈ H)
     (hg' : ∀ h ∈ H, g⁻¹ * h * g ∈ H) : ∀ d ∈ ⁅H, H⁆, g * d * g⁻¹ ∈ ⁅H, H⁆ := by
   have hmap : H.map (MulAut.conj g).toMonoidHom = H := by
@@ -89,7 +88,7 @@ theorem eq_commutator_of_normal_simple {G H L : Subgroup Ω} (hHG : H ≤ G) (hL
     (hq : CFSG.IsQuasisimple ↥L) (hDn : ∃ a b : ↥⁅H, H⁆, a * b ≠ b * a)
     (hDs : IsSimpleGroup ↥⁅H, H⁆) : L = ⁅H, H⁆ := by
   set D := ⁅H, H⁆ with hD
-  have hDH : D ≤ H := commutator_le_self_aux H
+  have hDH : D ≤ H := Subgroup.commutator_le_self H
   have hDG : D ≤ G := hDH.trans hHG
   have hDn' : ∀ g ∈ G, ∀ d ∈ D, g * d * g⁻¹ ∈ D := fun g hg d hd =>
     commutator_normalized (hHn g hg) (by simpa using hHn g⁻¹ (G.inv_mem hg)) d hd
@@ -192,42 +191,6 @@ section Ident
 
 variable {Ω : Type*} [Group Ω]
 
-theorem nontrivial_of_isQuasisimple {L : Type*} [Group L] (h : CFSG.IsQuasisimple L) : Nontrivial L := by
-  have : IsSimpleGroup (L ⧸ Subgroup.center L) := h.2.1
-  exact (QuotientGroup.mk_surjective :
-    Function.Surjective (QuotientGroup.mk : L → L ⧸ Subgroup.center L)).nontrivial
-
-theorem exists_noncomm_of_center_eq_bot {D : Type*} [Group D] [Nontrivial D]
-    (h : Subgroup.center D = ⊥) : ∃ a b : D, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  obtain ⟨x, hx⟩ := exists_ne (1 : D)
-  have : x ∈ Subgroup.center D := Subgroup.mem_center_iff.2 fun g => (hc g x)
-  rw [h, Subgroup.mem_bot] at this
-  exact hx this
-
-theorem center_eq_bot_of_simple {D : Type*} [Group D] [IsSimpleGroup D]
-    (hD : ∃ a b : D, a * b ≠ b * a) : Subgroup.center D = ⊥ := by
-  rcases (Subgroup.center D).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hD
-    have ha : a ∈ Subgroup.center D := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-
-theorem commutator_equiv_alternating {M : Subgroup Ω} {n : ℕ} (hn : 5 ≤ n)
-    (e : ↥M ≃* Equiv.Perm (Fin n)) : Nonempty (↥⁅M, M⁆ ≃* ↥(alternatingGroup (Fin n))) := by
-  have hA : commutator (Equiv.Perm (Fin n)) = alternatingGroup (Fin n) :=
-    alternatingGroup.commutator_perm_eq (by simpa using hn)
-  have hmap : (commutator ↥M).map e.toMonoidHom = alternatingGroup (Fin n) := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top,
-      MonoidHom.range_eq_top.2 e.surjective, ← commutator_def, hA]
-  have h1 : (commutator ↥M).map M.subtype = ⁅M, M⁆ := Subgroup.map_subtype_commutator M
-  exact ⟨((MulEquiv.subgroupCongr h1.symm).trans
-    (Subgroup.equivMapOfInjective _ M.subtype M.subtype_injective).symm).trans
-      ((Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
-        (MulEquiv.subgroupCongr hmap))⟩
-
 theorem commutator_simple_of_perm {M : Subgroup Ω} {n : ℕ} (hn : 5 ≤ n)
     (e : ↥M ≃* Equiv.Perm (Fin n)) :
     IsSimpleGroup ↥⁅M, M⁆ ∧ ∃ a b : ↥⁅M, M⁆, a * b ≠ b * a := by
@@ -237,7 +200,7 @@ theorem commutator_simple_of_perm {M : Subgroup Ω} {n : ℕ} (hn : 5 ≤ n)
   have hs' : IsSimpleGroup ↥⁅M, M⁆ := MulEquiv.isSimpleGroup f
   have hc4 : 4 ≤ Nat.card (Fin n) := by simpa using (by omega : 4 ≤ n)
   have : Nontrivial ↥(alternatingGroup (Fin n)) := hs.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_center_eq_bot (alternatingGroup.center_eq_bot hc4)
+  obtain ⟨a, b, hab⟩ := exists_ne_comm_of_center_eq_bot (alternatingGroup.center_eq_bot hc4)
   refine ⟨hs', f.symm a, f.symm b, fun h => hab ?_⟩
   have := congrArg f h
   simpa using this
@@ -258,7 +221,7 @@ theorem ident_aux [Finite Ω] {G H L : Subgroup Ω} (hHG : H ≤ G) (hLG : L ≤
     (haut : Nat.card (MulAut ↥⁅H, H⁆) ≤ 2 * Nat.card ↥⁅H, H⁆) : L = ⁅H, H⁆ ∧ G = H := by
   have hL : L = ⁅H, H⁆ := eq_commutator_of_normal_simple hHG hLG hHn hLn hself hq hDn hDs
   refine ⟨hL, ?_⟩
-  have hLH : L ≤ H := hL ▸ commutator_le_self_aux H
+  have hLH : L ≤ H := hL ▸ Subgroup.commutator_le_self H
   refine eq_of_card_mulAut_le hLH hHG hne hLn ?_ (by rw [hL]; exact haut)
   intro g hg hcomm
   have hgL : g ∈ L := hself g hg hcomm
@@ -267,7 +230,7 @@ theorem ident_aux [Finite Ω] {G H L : Subgroup Ω} (hHG : H ≤ G) (hLG : L ≤
     rw [Subgroup.mem_center_iff]
     intro y
     exact Subtype.ext (hcomm y y.2).symm
-  rw [center_eq_bot_of_simple hDn, Subgroup.mem_bot] at hcen
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hDn, Subgroup.mem_bot] at hcen
   exact congrArg Subtype.val hcen
 
 end Ident

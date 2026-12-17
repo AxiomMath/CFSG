@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Plane
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -344,7 +345,7 @@ theorem exists_two : ∃ t₁ ∈ T, ∃ t₂ ∈ T, t₁ ≠ 1 ∧ t₂ ≠ 1 �
       exact orderOf_le_of_pow_eq_one (by norm_num) h2
     rw [h, hT.card] at hcard
     omega
-  obtain ⟨t₂, ht₂T, ht₂⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hle hne)
+  obtain ⟨t₂, ht₂T, ht₂⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hle hne)
   refine ⟨t₁, t₁.2, t₂, ht₂T, fun h => ht₁1 (Subtype.ext h), fun h => ht₂ (h ▸ one_mem _),
     fun h => ht₂ ?_⟩
   rw [eq_inv_of_mul_eq_one_right h]
@@ -374,19 +375,6 @@ theorem pointsAction_eq_one_of_mem_centralizer {c : ↥(normalizer (E : Set G))}
   refine (normalizer (Q : Set G)).inv_mem (Subgroup.centralizer_le_normalizer _ ?_)
   exact mem_centralizer_iff.mpr fun q hq => mem_centralizer_iff.mp hc q (Q.2.1 hq)
 
-omit [Finite G] in
-theorem conj_mem_centralizer {n c : G} (hn : n ∈ normalizer (E : Set G))
-    (hc : c ∈ centralizer (E : Set G)) : n * c * n⁻¹ ∈ centralizer (E : Set G) := by
-  rw [mem_centralizer_iff] at hc ⊢
-  intro e he
-  have he' : n⁻¹ * e * n ∈ E := by
-    have := (mem_normalizer_iff.mp (inv_mem hn) e).mp he
-    simpa using this
-  have h := hc _ he'
-  calc e * (n * c * n⁻¹) = n * ((n⁻¹ * e * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * e * n)) * n⁻¹ := by rw [h]
-    _ = n * c * n⁻¹ * e := by group
-
 abbrev centralizerIn (E : Subgroup G) : Subgroup ↥(normalizer (E : Set G)) :=
   (centralizer (E : Set G)).subgroupOf (normalizer (E : Set G))
 
@@ -394,7 +382,7 @@ omit [Finite G] in
 theorem centralizerIn_normal (E : Subgroup G) : (centralizerIn E).Normal :=
   ⟨fun c hc n => by
     simp only [mem_subgroupOf, coe_mul, coe_inv] at hc ⊢
-    exact conj_mem_centralizer n.2 hc⟩
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer n.2 hc⟩
 
 theorem commutator_mem_of_mem_translations (hD : PointsData R E H) (hT : TranslationData R E T)
     {y : ↥(normalizer (E : Set G))} (hy : pointsAction R E y ∈ T)

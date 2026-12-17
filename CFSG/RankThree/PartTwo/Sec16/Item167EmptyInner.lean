@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.KFacts.AutTrialityComm
 public import CFSG.RankThree.PartTwo.Sec4.Statements
 import CFSG.RankThree.PartTwo.Sec14.Item148Res4ProofImgLe
 import CFSG.RankThree.PartTwo.Sec16.Item166Res4ProofOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -46,23 +48,11 @@ theorem le_sup_centralizer_of_le_commutator_of_trialityD4 {Γ : Type} [Group Γ]
 
 end TrialityCertificates
 
-private theorem odd_two_pow_sq_sub_one {a : ℕ} (ha : 1 ≤ a) : Odd ((2 ^ a) ^ 2 - 1) := by
-  have he : Even ((2 ^ a) ^ 2) := by
-    rw [← pow_mul]
-    exact Nat.even_pow.mpr ⟨even_two, by positivity⟩
-  exact Nat.Even.sub_odd (Nat.one_le_pow _ _ (by positivity)) he odd_one
-
 private theorem odd_two_pow_cube_sub_one {a : ℕ} (ha : 1 ≤ a) : Odd ((2 ^ a) ^ 3 - 1) := by
   have he : Even ((2 ^ a) ^ 3) := by
     rw [← pow_mul]
     exact Nat.even_pow.mpr ⟨even_two, by positivity⟩
   exact Nat.Even.sub_odd (Nat.one_le_pow _ _ (by positivity)) he odd_one
-
-private theorem odd_two_pow_cube_add_one {a : ℕ} (ha : 1 ≤ a) : Odd ((2 ^ a) ^ 3 + 1) := by
-  have he : Even ((2 ^ a) ^ 3) := by
-    rw [← pow_mul]
-    exact Nat.even_pow.mpr ⟨even_two, by positivity⟩
-  exact he.add_one
 
 private theorem three_mul_card_eq_two_pow_mul_odd {X : Type} [Group X] {a : ℕ} (ha : 1 ≤ a)
     (hX : Sec4.IsoLThreePi X 2 a) :
@@ -70,10 +60,10 @@ private theorem three_mul_card_eq_two_pow_mul_odd {X : Type} [Group X] {a : ℕ}
   have hpow : (2 ^ a) ^ 3 = 2 ^ (3 * a) := by rw [← pow_mul, mul_comm]
   rcases Proof166Res4.three_mul_card_of_isoLThreePi ha hX with h | h
   · refine ⟨((2 ^ a) ^ 2 - 1) * ((2 ^ a) ^ 3 - 1), ?_, ?_⟩
-    · exact (odd_two_pow_sq_sub_one ha).mul (odd_two_pow_cube_sub_one ha)
+    · exact (StandardType.l02qu6_odd_card_sub_one ha).mul (odd_two_pow_cube_sub_one ha)
     · rw [h, hpow]
   · refine ⟨((2 ^ a) ^ 2 - 1) * ((2 ^ a) ^ 3 + 1), ?_, ?_⟩
-    · exact (odd_two_pow_sq_sub_one ha).mul (odd_two_pow_cube_add_one ha)
+    · exact (StandardType.l02qu6_odd_card_sub_one ha).mul (odd_two_pow_cube_add_one ha)
     · rw [h, hpow]
 
 theorem eq_of_isoLThreePi_two {X : Type} [Group X] [Finite X] {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
@@ -82,7 +72,7 @@ theorem eq_of_isoLThreePi_two {X : Type} [Group X] [Finite X] {a b : ℕ} (ha : 
   obtain ⟨rb, hrb, heqb⟩ := three_mul_card_eq_two_pow_mul_odd hb hXb
   have heq : 2 ^ (3 * a) * ra = 2 ^ (3 * b) * rb := by
     rw [← heqa, ← heqb]
-  have h3 : 3 * a = 3 * b := Sec14.Item148Rank.eq_of_two_pow_mul_odd148 hra hrb heq
+  have h3 : 3 * a = 3 * b := eq_of_pow_mul_odd hra hrb heq
   omega
 
 end CFSG.RankThree.PartTwo.Sec16.Proof167Empty

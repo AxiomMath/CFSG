@@ -113,9 +113,9 @@ public theorem secondCase_a7_omega_invertedElements_le_fitting
       (fittingSubgroup C) (by infer_instance) hCnormalU
   have hFCleFU : FC ≤ c.FU :=
     le_fittingSubgroupOf_of_isNormalIn_nilpotent hFCnormalU.1 hFCnormalU
-      (fittingSubgroupOf_isNilpotent C)
+      (OddStandard.HigherRank.YamadaG23.litFit_nilpotent C)
   have hUnormalH : IsNormalIn c.U c.H :=
-    centralizerSetup_U_isNormalIn_H c
+    U_isNormalIn_H c
   have hQnormalH : IsNormalIn QG c.H :=
     map_characteristic_isNormalIn_of_isNormalIn od.Q od.Q_characteristic
       (centralizerSetup_FU_isNormalIn_H c)
@@ -212,7 +212,7 @@ public theorem secondCase_a7_omega_invertedElements_le_fitting
     rw [od.F_normalizer] at hqNormF
     exact hqNormF
   let sFC : Subgroup.normalizer (FC : Set G) :=
-    ⟨s, le_normalizer_of_isNormalIn hFCnormalNorm hsNormC⟩
+    ⟨s, le_normalizer_of_isNormalIn_local hFCnormalNorm hsNormC⟩
   let phi : MulAut FC := FC.normalizerMonoidHom sFC
   have hphiInv : Function.Involutive phi := by
     intro x

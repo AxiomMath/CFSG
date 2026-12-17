@@ -65,11 +65,11 @@ theorem exists_E9_of_pRank_three_eq_two {X : Type} [Group X] [Finite X]
       exact ((Commute.zpow_left (hcomm f hfS) k))
     obtain ⟨hab, hcard⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.RankOne.elemAbelian_pair
       Nat.prime_three he hfo hfe hef
-    exact ⟨_, mem_sup_left (mem_zpowers e), hsup e heS f hfS, hab, by rw [hcard]; norm_num⟩
+    exact ⟨_, Subgroup.mem_sup_left (mem_zpowers e), hsup e heS f hfS, hab, by rw [hcard]; norm_num⟩
   · have hec : e * c = c * e := (hcomm e heS).symm
     obtain ⟨hab, hcard⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.RankOne.elemAbelian_pair
       Nat.prime_three he hco hce hec
-    exact ⟨_, mem_sup_left (mem_zpowers e), hsup e heS c hcS, hab, by rw [hcard]; norm_num⟩
+    exact ⟨_, Subgroup.mem_sup_left (mem_zpowers e), hsup e heS c hcS, hab, by rw [hcard]; norm_num⟩
 
 theorem list880ThreeInE9_holds : List880ThreeInE9 := by
   intro X _ _ _ h3 S hS e heS he

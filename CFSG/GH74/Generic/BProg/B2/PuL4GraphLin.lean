@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4ESplit
 public import CFSG.GH74.GLS.Stage2.Final.ModelType
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4Refl
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearHigherBFixed
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -442,7 +443,7 @@ theorem false_of_graph_alt {N : Type} [Group N] [Finite N] (H : Subgroup N) [H.N
       LinearFlag.conjAut 4 F A * LinearFlag.dualAut 4 F) (hN : SectionalTwoRankLE N 4) : False := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.mpr (by omega)
   have hk2 : ringChar F ≠ 2 :=
-    CFSG.ComponentClassification.CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+    char_ne_two_of_odd_card hodd
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hk2
   obtain ⟨r, hmr, σ, hker⟩ := exists_sp_cover (A := N) (a := t) (L := L) (m := 4) le_rfl hk2 hodd
     (rhoOf_injective hs.faithful e) (isComponentOf_map_rho hs e) (B := A) hτ hA
@@ -519,7 +520,7 @@ theorem false_of_graph_nonsplit {N : Type} [Group N] [Finite N] (H : Subgroup N)
     (hτ : MulAut.congr e (MulAut.conjNormal t : MulAut ↥H) =
       LinearFlag.conjAut 4 F A * LinearFlag.dualAut 4 F) : False := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.mpr (by omega)
-  have hchar : ringChar F ≠ 2 := CFSG.ComponentClassification.CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+  have hchar : ringChar F ≠ 2 := char_ne_two_of_odd_card hodd
   obtain ⟨-, E, _, _, hE, ⟨eL⟩⟩ := CFSG.ComponentClassification.OddSelector.selectorRowO_of_nonsplit
     (W := H) (a := t) (L := L) hodd (rhoOf_injective hs.faithful e)
     (map_centralizer_rho hs.faithful e t) (map_inf_centralizer_rho hs.faithful e t)
@@ -547,7 +548,7 @@ theorem false_of_graph_split {N : Type} [Group N] [Finite N] (H : Subgroup N) [H
     (hτ : MulAut.congr e (MulAut.conjNormal t : MulAut ↥H) =
       LinearFlag.conjAut 4 F A * LinearFlag.dualAut 4 F) : False := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.mpr (by omega)
-  have hchar : ringChar F ≠ 2 := CFSG.ComponentClassification.CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+  have hchar : ringChar F ≠ 2 := char_ne_two_of_odd_card hodd
   obtain ⟨p, f, hp, hpodd, hf, hF⟩ :=
     CFSG.ComponentClassification.CatalogueBLinearHigherB.exists_odd_prime_pow_card F hchar
   have hp2 : p ≠ 2 := by rintro rfl; exact (Nat.not_odd_iff_even.mpr even_two) hpodd

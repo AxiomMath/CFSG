@@ -26,7 +26,7 @@ theorem exists_retraction_of_central_three {K Zc : Type*} [Group K] [Finite K] [
       simp at hm
     have h1 : (9 * m).factorization 3 = 2 := by
       rw [Nat.factorization_mul (by norm_num) hm0]
-      simp only [Finsupp.coe_add, Pi.add_apply]
+      simp only [FunLike.coe_add, Pi.add_apply]
       have h9f : (9 : ℕ).factorization 3 = 2 := by
         have : (9 : ℕ) = 3 ^ 2 := by norm_num
         rw [this, Nat.Prime.factorization_pow Nat.prime_three]

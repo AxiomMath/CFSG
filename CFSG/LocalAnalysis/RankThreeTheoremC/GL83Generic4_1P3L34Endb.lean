@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1End2
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9CoverAux
 public import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -33,7 +36,7 @@ theorem l34end_pRank_le (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD
     have h3 : 3 ≤ Open.pRank 3 F := by omega
     exact hesc (le_of_three_le_pRank_inf hD1 hp hM hH2
       (h3.trans (CFSG.PreuniquenessRankFour.Helpers.pRank_mono 3 hp3 (le_inf hFH.le hFM))))
-  exact (pRank_eq_of_isSylowOf3 hp3 hFH) ▸ hrkF
+  exact (RankFourTheoremC.pRank_eq_of_isSylowOf hp3 hFH) ▸ hrkF
 
 theorem l34end_isMulCommutative_sylow {p : ℕ} [Fact p.Prime] {N F : Subgroup G}
     (hF : IsSylowOf p F N) (hFab : IsMulCommutative F) (T : Sylow p N) :
@@ -107,7 +110,7 @@ theorem l34end_hyp (hS : Setting G) (hU0 : FullCoreLocal G) (hp : 3 ∈ rankThre
         rw [← hQ]
         exact hab Q
       le_sylow := Subgroup.map_mono (Subgroup.subgroupOf_mono H hUF)
-      elemAbelian := gen49q_isElemAbelian_map _ (isElemAbelian_subgroupOf hU H)
+      elemAbelian := StandardType.ggIE_isElemAbelian_map _ (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hU H)
       card_eq := by
         rw [card_map_mk_of_isPGroup hp3 O (primeComplementCore_coprime 3)
           (show IsPGroup 3 (U.subgroupOf H) from hUp.comap_subtype),
@@ -119,12 +122,12 @@ theorem l34end_hyp (hS : Setting G) (hU0 : FullCoreLocal G) (hp : 3 ∈ rankThre
         rw [h, orderOf_one] at hxo'
         omega
       weakClosed := fun g hg => weaklyClosed_map_mk hxo hab
-        (fun Q' hxQ' g' hg' => weakClosed_sylow3 hwc Q' hxQ' g' hg') Q (hQ ▸ hxS) g
+        (fun Q' hxQ' g' hg' => weakClosed_sylow hwc Q' hxQ' g' hg') Q (hQ ▸ hxS) g
         (by rw [hQ]; exact hg)
-      normalizer_S := normalizer_map_mk_le3 hp3
+      normalizer_S := RankFourTheoremC.normalizer_map_mk_le hp3
         (show IsPGroup 3 (F.subgroupOf H) from hFH.isPGroup.comap_subtype)
         (by rw [Subgroup.map_subgroupOf_eq_of_le hFH.le]; exact hN₁)
-      normalizer_R := normalizer_map_mk_le3 hp3
+      normalizer_R := RankFourTheoremC.normalizer_map_mk_le hp3
         (show IsPGroup 3 (U.subgroupOf H) from hUp.comap_subtype)
         (by rw [Subgroup.map_subgroupOf_eq_of_le hUH]; exact hN₂)
       others := by
@@ -139,7 +142,7 @@ theorem l34end_hyp (hS : Setting G) (hU0 : FullCoreLocal G) (hp : 3 ∈ rankThre
           have hmem' : QuotientGroup.mk' O r ∈ zpowers (QuotientGroup.mk' O ⟨x, hxH⟩) := by
             rw [hrk', map_zpow]
             exact zpow_mem (mem_zpowers _) k
-          exact hrx (zpowers_eq_of_mem_zpowers_of_orderOf_eq_three3 hxo' hmem' hr1)
+          exact hrx (zpowers_eq_of_mem_zpowers_of_orderOf_eq_three hxo' hmem' hr1)
         have hCM : centralizer ({(r : G)} : Set G) ≤ M := hC _ hrU hrx'
         have := hU.1
         have hUC : U ≤ (P : Subgroup G) ⊓ centralizer ({(r : G)} : Set G) := fun g hg =>
@@ -155,7 +158,7 @@ theorem l34end_hyp (hS : Setting G) (hU0 : FullCoreLocal G) (hp : 3 ∈ rankThre
         · exact Subgroup.mem_subgroupOf.mpr ⟨c.2, hCM (mem_centralizer_singleton_iff.mpr
             (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hc)))⟩
         · rw [← MonoidHom.map_zpowers]
-          refine normalizer_map_mk_le3 hp3 (D := zpowers r)
+          refine RankFourTheoremC.normalizer_map_mk_le hp3 (D := zpowers r)
             (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hro, pow_one])) ?_
           rw [MonoidHom.map_zpowers]
           exact hNM }

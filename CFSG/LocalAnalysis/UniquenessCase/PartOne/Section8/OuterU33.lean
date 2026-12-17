@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526SndB
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompSpor
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -20,7 +21,7 @@ theorem not_three_dvd_card_outer_psu3 :
     obtain ⟨e⟩ := CFSG.Quasithin.u33Pres_mulEquiv_PSU3
     exact e.isSimpleGroup_congr.mp CFSG.Quasithin.isSimpleGroup_u33Pres
   refine CFSG.Quasithin.H13.S126C.not_three_dvd_card_outer_of_le ?_ ?_
-  · exact CFSG.Quasithin.H13.S126C.center_eq_bot_of_simple_of_not_prime
+  · exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       (by rw [hX]; norm_num)
   · rw [hX]
     have hle := CFSG.Quasithin.card_mulAut_psu3_le

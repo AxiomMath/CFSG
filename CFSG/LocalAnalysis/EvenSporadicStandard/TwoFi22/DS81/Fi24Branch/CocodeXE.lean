@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.ExistsZ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44Glue2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44Out
 
 public section
 
@@ -33,23 +34,14 @@ theorem xe_equiv_m24 (hm : M24Out G E t) : Nonempty (↥(S44.XE E) ≃* Carrier 
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivRange (S44.actN E))).symm.trans e⟩
 
-theorem normClass_eq_image_orbit (x : ↥E) :
-    normClass E (x : G) = Subtype.val '' orbit (S44.XE E) x := by
-  ext y
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    exact ⟨S44.actN E ⟨n, hn⟩ x, ⟨⟨S44.actN E ⟨n, hn⟩, ⟨⟨n, hn⟩, rfl⟩⟩, rfl⟩, rfl⟩
-  · rintro ⟨_, ⟨⟨m, ⟨n, rfl⟩⟩, rfl⟩, rfl⟩
-    exact ⟨n, n.2, rfl⟩
-
 theorem mem_normClass_iff_mem_orbit (x y : ↥E) :
     (y : G) ∈ normClass E (x : G) ↔ y ∈ orbit (S44.XE E) x := by
-  rw [normClass_eq_image_orbit]
+  rw [S44.normClass_eq_image]
   exact Subtype.val_injective.mem_set_image
 
 theorem ncard_normClass_eq (x : ↥E) :
     (normClass E (x : G)).ncard = Nat.card ↥(orbit (S44.XE E) x) := by
-  rw [normClass_eq_image_orbit, Set.ncard_image_of_injective _ Subtype.val_injective,
+  rw [S44.normClass_eq_image, Set.ncard_image_of_injective _ Subtype.val_injective,
     Nat.card_coe_set_eq]
 
 theorem mem_orbit_one_iff {x : ↥E} : x ∈ orbit (S44.XE E) (1 : ↥E) ↔ x = 1 := by

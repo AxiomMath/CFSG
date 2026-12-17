@@ -29,7 +29,7 @@ theorem almostSpecialHyp_of (hNat : NatV3Fact) (h1102 : Stmt11_0_2) (h1141 : Stm
   have hTL₁ : T ≤ Subgroup.normalizer (LOf L V₁ : Set G) := fun t ht =>
     mem_normalizer_lOf (h.normal ht) (SecA.IsVi.le_normalizer hV₁ ht)
   have hO2 : oTwoUpper (LOf L V₁) = LOf L V₁ :=
-    C2Nine.oTwoUpper_eq_of_perfect (perfectCore_perfect _)
+    A5.oTwoUpper_eq_of_perfect' (perfectCore_perfect _)
   have hlOne : lOne (LOf L V₁) V₁ = LOf L V₁ := by
     rw [lOne, inf_eq_left.mpr (lOf_le_normalizer L V₁), hO2]
   have hTH₁ : T ≤ H₁ := le_sup_right.trans hH₁.1
@@ -43,7 +43,7 @@ theorem almostSpecialHyp_of (hNat : NatV3Fact) (h1102 : Stmt11_0_2) (h1141 : Stm
     rw [h1] at hv
     have := congrArg (fun x : Multiplicative (Fin 2 → F) => Multiplicative.toAdd x 0) hv
     simp at this
-  refine ⟨A1b.isElemAbelian_of_le hV₃V (SecA.isElemAbelian_fsuV h), SecA.IsVi.ne_bot h hV₁ le_rfl,
+  refine ⟨RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hV₃V (SecA.isElemAbelian_fsuV h), SecA.IsVi.ne_bot h hV₁ le_rfl,
     hV₁₃, hO2.symm, hV₃V.trans (SecA.fsuV_le_T h), SecA.IsVi.le_normalizer hV₁,
     SecA.IsVi.le_normalizer hV₃, hTL₁, isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow le_sup_right,
     hH₁N, by rw [hlOne]; exact hH₁.1, isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hTH₁,
@@ -64,7 +64,7 @@ theorem stmt11_5_5_of (hNat : NatV3Fact) (h1102 : Stmt11_0_2) (h1141 : Stmt11_4_
       omegaOneCenterOf (tildeOf V₁ (pCoreOf 2 H₁)) := fun u hu =>
     (secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu
   have h1 : conjClosure V₃ H₁ ≤ pCoreOf 2 H₁ := fun u hu =>
-    (secMk_mem_secImg_iff hA.V₁_le_pCoreOf).1 (omegaOneCenterOf_le _ (hmem u hu))
+    (secMk_mem_secImg_iff hA.V₁_le_pCoreOf).1 (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (hmem u hu))
   have h2 : ⁅conjClosure V₃ H₁, pCoreOf 2 H₁⁆ ≤ V₁ := by
     rw [Subgroup.commutator_le]
     intro u hu q hq

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.StructA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,7 +45,7 @@ theorem thetaOf_plane_eq (h : Counterexample p A θ) {B : Subgroup G}
   have hFA : Subgroup.zpowers b ≤ A := Subgroup.zpowers_le.mpr (hB.1 hb)
   have h1 := h.thetaOf_line_inf_centralizer hE hFA
   rw [zpowers_sup_eq h hB ha ha1 hb hba, h.isFunctor.thetaOf_zpowers (hB.1 ha) ha1,
-    centralizer_zpowers_eq_singleton] at h1
+    centralizer_zpowers_om] at h1
   exact h1.symm
 
 theorem lcal_plane_eq
@@ -65,7 +66,7 @@ theorem lcal_plane_eq
   have hsm := hΩ.smear_family h.elemAbelian.1 hFA hFN
   have hH : θ a ⊓ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) =
       thetaOf θ B := by
-    rw [centralizer_zpowers_eq_singleton]
+    rw [centralizer_zpowers_om]
     exact (thetaOf_plane_eq h hB ha ha1 hb hba).symm
   rw [hH] at hsm
   have hsingle : ∀ L' ∈ lcal (θ a), lcal (smear L' (Subgroup.zpowers b)) =

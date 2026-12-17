@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBFusion3
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndTools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public noncomputable section
 
@@ -41,7 +43,7 @@ theorem not_conj_of_mem_sup
     intro k hk n hn
     rw [← hs.centralizer_layer_eq hJ.h412] at hn
     exact mem_centralizer_iff.mp hn k hk
-  obtain ⟨e, he, q, hq, hτeq⟩ := M12Cover.CyclicKernel.exists_mul_of_mem_sup_of_commute hc hτ
+  obtain ⟨e, he, q, hq, hτeq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hτ
   set e' : ↥(layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) := ⟨e, he⟩ with he'
   have ht2 : t ^ 2 = 1 := by rw [← hs.standing.config.orderOf_eq]; exact pow_orderOf_eq_one t
   have hτ2 : (g * t * g⁻¹) ^ 2 = 1 := by

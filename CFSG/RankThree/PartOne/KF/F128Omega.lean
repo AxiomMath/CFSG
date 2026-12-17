@@ -15,7 +15,7 @@ open CFSG CFSG.Assembly CFSG.Assembly.RankThreeEven CFSG.Assembly.LowTwoRank
 theorem kf128SylTag_POmegaOdd : KF128SylTag .POmegaOdd := by
   intro J _ _ hq he T _ _ π hπ hker p hp hp5 hkerp hLR2 n f₀ hf₀ hM
   exfalso
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := Blueprint.LieModel.admissible hM
   exact hadm.2.2.2 rfl
 
 theorem kf128SylTag_POmegaPlus
@@ -30,7 +30,7 @@ theorem kf128SylTag_POmegaPlus
   obtain ⟨hadm, K, hKf, hKfin, hK, ⟨e⟩⟩ := id hcl
   have hn4 : 4 ≤ n := hadm.2.2
   have hm : Models.LieModel T .POmegaPlus n 2 (p * f₀) := ⟨hadm, Or.inl hcl⟩
-  have hdvd := card_ker_dvd_multiplier_cls hq π hπ hker hGA hm
+  have hdvd := K128.card_ker_dvd_multiplier hq π hπ hker hGA hm
   have hZ : ∀ r : ℕ, r.Prime → r ≠ 2 → ¬ r ∣ Nat.card π.ker := by
     intro r hr hr2 hrZ
     have h2 := (hrZ.trans hdvd).trans (KFU.card_multiplier_pOmegaPlus (n := n) hf1)
@@ -65,7 +65,7 @@ theorem kf128SylTag_POmegaMinus
     statedClassicalModel_of_lieModel_tags (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))) hM
   obtain ⟨hadm, K, hKf, hKfin, hK, b, c, hbc, ⟨e⟩⟩ := id hcl
   have hn4 : 4 ≤ n := hadm.2.2
-  have : CharP K 2 := K128.charP_two_of_card_eq_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   by_cases hn : n = 4
   ·
     subst hn
@@ -86,7 +86,7 @@ theorem kf128SylTag_POmegaMinus
         omega
   ·
     have hm : Models.LieModel T .POmegaMinus n 2 (p * f₀) := ⟨hadm, Or.inl hcl⟩
-    have hdvd := card_ker_dvd_multiplier_cls hq π hπ hker hGA hm
+    have hdvd := K128.card_ker_dvd_multiplier hq π hπ hker hGA hm
     have hZ : ∀ r : ℕ, r.Prime → r ≠ 2 → ¬ r ∣ Nat.card π.ker := by
       intro r hr hr2 hrZ
       have h2 := (hrZ.trans hdvd).trans (dvd_of_eq (KFU.card_multiplier_pOmegaMinus (n := n) hf1

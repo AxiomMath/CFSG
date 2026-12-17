@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecV1SJ
 public import CFSG.Quasithin.Vol2.Ch10SecV1M
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -18,13 +20,6 @@ variable {H : Type} [Group H] {L : Subgroup H} {K : Type} [Field K]
   specialLinearGroupEquivStatedSL 3 K ⟨Matrix.diagonal d, by
     rw [Matrix.det_diagonal, Fin.prod_univ_three]
     exact hd⟩
-
-omit [Group H] in
-theorem commute_of_comm_eq_one {Q : Type} [Group Q] {A B : Q} (h : A * B * A⁻¹ * B⁻¹ = 1) :
-    Commute A B := by
-  show A * B = B * A
-  calc A * B = A * B * A⁻¹ * B⁻¹ * (B * A) := by group
-    _ = B * A := by rw [h, one_mul]
 
 namespace NatCoord
 
@@ -90,8 +85,8 @@ theorem three_le_pRank (c : NatCoord φ I) (hLn : L.Normal) {ω : K} (hω3 : ω 
     congr 2
     funext i
     exact mul_comm _ _
-  refine (three_le_pRank_of_gens (p := 3) (x := (QuotientGroup.mk (l₁ : H) : H ⧸ O2 L))
-    (z := QuotientGroup.mk (l₂ : H)) (c := QuotientGroup.mk y)
+  refine (ClassicalEven.three_le_pRank_of_gens (p := 3) (x := (QuotientGroup.mk (l₁ : H) : H ⧸ O2 L))
+    (y := QuotientGroup.mk (l₂ : H)) (z := QuotientGroup.mk y)
     (hcube l₁ (by rw [hm₁]; exact hdiag3 d₁ hc₁)) (hcube l₂ (by rw [hm₂]; exact hdiag3 d₂ hc₂))
     (by rw [← QuotientGroup.mk_pow, hy3, QuotientGroup.mk_one])
     (hcomm _ l₂ (c.comm_mem_O2 hLn _ l₂ h12))
@@ -154,7 +149,7 @@ theorem a319CoreFact_holds : A319CoreFact := by
     rw [hKn]
     omega
   obtain ⟨I, ⟨c⟩, hhI⟩ :=
-    exists_natCoord_inv hV hVn hs1 hs2 hnat hq3 hk (mem_normalizer_of_normal hLn h)
+    exists_natCoord_inv hV hVn hs1 hs2 hnat hq3 hk (normalizer_of_normal hLn h)
   obtain ⟨y, hy, hy3, hyL, hyd⟩ := c.exists_y hLn hhI hh3 hhL
   have : Fintype K := Fintype.ofFinite K
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

@@ -7,6 +7,8 @@ public import Certificates.Certificate7774
 public import Certificates.Certificate7775
 public import Certificates.Certificate7776
 public import Certificates.Certificate7778
+import Certificates.Kernel.U52.NormEGlue
+import Certificates.Kernel.U52.NormGlue
 
 public section
 
@@ -30,7 +32,7 @@ section Classes
 theorem burnsideF48t_u52e_kh {j : ℕ} (hj : j < 4) :
     (burnsideF48t_u52eKL j ()).length = 18 ∧
       burnsideF48t_closedL 462 (burnsideF48t_u52eKG j ()) (burnsideF48t_u52eKL j ()) = true := by
-  have h := burnsideF48t_u52e_cert.2.2.2.1
+  have h := Certificates.certificate7773.2.2.2.1
   simp only [burnsideF48t_u52eKhOK, Bool.and_eq_true, beq_iff_eq] at h
   have h' := allBelowN_spec h.2 hj
   simp only [Bool.and_eq_true, beq_iff_eq] at h'
@@ -44,7 +46,7 @@ theorem burnsideF48t_u52e_klok {j : ℕ} (hj : j < 4) :
       peq 462 ((burnsideF48t_u52eKL j ()).getD (m + 9) (pid 462))
         (pcomp 462 ((burnsideF48t_u52eKL j ()).getD 9 (pid 462))
           ((burnsideF48t_u52KL ()).getD m (pid 462))) = true := by
-  have h := allBelowN_spec Certificates.certificate7778 hj
+  have h := allBelowN_spec CertificateChecks.Batch7778.klOK hj
   simp only [Bool.and_eq_true] at h
   refine ⟨fun k hk => ?_, fun m hm => ?_⟩
   · have := List.all_eq_true.1 h.1 k hk
@@ -53,15 +55,10 @@ theorem burnsideF48t_u52e_klok {j : ℕ} (hj : j < 4) :
     simp only [Bool.and_eq_true] at this
     exact this
 
-theorem burnsideF48t_u52e_KhW_length {j : ℕ} (hj : j < 4) :
-    (burnsideF48t_u52eKhW.getD j []).length = 18 := by
-  have := (burnsideF48t_u52e_kh hj).1
-  simpa [burnsideF48t_u52eKL] using this
-
 theorem burnsideF48t_u52e_prep_κ {j m : ℕ} (hj : j < 4) (hm : m < 18) :
     PRep 462 ((burnsideF48t_u52eKL j ()).getD m (pid 462)) (burnsideF48t_u52eκ j m) := by
   have hm' : m < (burnsideF48t_u52eKhW.getD j []).length := by
-    rw [burnsideF48t_u52e_KhW_length hj]
+    rw [CertificateChecks.KernelU52.u52ne_KhW_length hj]
     exact hm
   have := burnsideF48t_prep_evA burnsideF48t_u52e_recL ((burnsideF48t_u52eKhW.getD j []).getD m [])
   simp only [burnsideF48t_u52eKL]
@@ -70,14 +67,10 @@ theorem burnsideF48t_u52e_prep_κ {j m : ℕ} (hj : j < 4) (hm : m < 18) :
   rw [List.getD_eq_getElem _ _ hm'] at this ⊢
   exact this
 
-theorem burnsideF48t_u52e_KG_size (j : ℕ) : (burnsideF48t_u52eKG j ()).size = 3 := by
-  unfold burnsideF48t_u52eKG
-  simp
-
 theorem burnsideF48t_u52e_KRep {j : ℕ} (hj : j < 4) : ∀ s < (burnsideF48t_u52eKG j ()).size,
     PRep 462 (burnsideF48t_u52eKG j ())[s]! (burnsideF48t_u52eκ j (burnsideF48t_u52eKGen s)) := by
   intro s hs
-  rw [burnsideF48t_u52e_KG_size] at hs
+  rw [CertificateChecks.KernelU52.u52ne_KG_size] at hs
   have e : (burnsideF48t_u52eKG j ())[s]! =
       (burnsideF48t_u52eKL j ()).getD (burnsideF48t_u52eKGen s) (pid 462) := by
     interval_cases s <;> rfl
@@ -92,7 +85,7 @@ theorem burnsideF48t_u52e_K'_eq {j : ℕ} (hj : j < 4) : burnsideF48t_u52eK' j =
 theorem burnsideF48t_u52e_gen_mem {j : ℕ} (hj : j < 4) {s : ℕ} (hs : s < 3) :
     burnsideF48t_u52eκ j (burnsideF48t_u52eKGen s) ∈ burnsideF48t_u52eK' j := by
   rw [burnsideF48t_u52e_K'_eq hj]
-  exact Subgroup.subset_closure ⟨⟨s, by rw [burnsideF48t_u52e_KG_size]; exact hs⟩, rfl⟩
+  exact Subgroup.subset_closure ⟨⟨s, by rw [CertificateChecks.KernelU52.u52ne_KG_size]; exact hs⟩, rfl⟩
 
 theorem burnsideF48t_u52e_KL_of_mem {j : ℕ} (hj : j < 4) {c : Equiv.Perm (Fin 462)}
     (hc : c ∈ burnsideF48t_u52eK' j) : burnsideF48t_arr c ∈ burnsideF48t_u52eKL j () := by
@@ -122,7 +115,7 @@ theorem burnsideF48t_u52e_κ_eq' {j m : ℕ} (hj : j < 4) (hm : m < 9) :
 theorem burnsideF48t_u52e_K'_le {j : ℕ} (hj : j < 4) : burnsideF48t_u52K' ≤ burnsideF48t_u52eK' j := by
   rw [burnsideF48t_u52_K'_eq, Subgroup.closure_le]
   rintro _ ⟨⟨s, hs⟩, rfl⟩
-  have hs2 : s < 2 := burnsideF48t_u52_KArr_size ▸ hs
+  have hs2 : s < 2 := CertificateChecks.KernelU52.u52n_KArr_size ▸ hs
   interval_cases s
   · have := burnsideF48t_u52e_gen_mem hj (s := 0) (by norm_num)
     rw [show burnsideF48t_u52eKGen 0 = 1 from rfl, burnsideF48t_u52e_κ_eq hj (by norm_num)] at this
@@ -138,7 +131,7 @@ theorem burnsideF48t_u52e_t_not_mem {j : ℕ} (hj : j < 4) : burnsideF48t_u52eκ
   intro h
   obtain ⟨m, hm, he⟩ := burnsideF48t_u52_K'_cases h
   have hk : (burnsideF48t_u52KL ()).getD m (pid 462) ∈ burnsideF48t_u52KL () := by
-    rw [List.getD_eq_getElem _ _ (by simpa [burnsideF48t_u52KL, burnsideF48t_u52_KW_length] using hm)]
+    rw [List.getD_eq_getElem _ _ (by simpa [burnsideF48t_u52KL, CertificateChecks.KernelU52.u52n_KW_length] using hm)]
     exact List.getElem_mem _
   have h1 := (burnsideF48t_u52e_klok hj).1 _ hk
   have h2 : peq 462 ((burnsideF48t_u52KL ()).getD m (pid 462))
@@ -235,12 +228,6 @@ theorem burnsideF48t_u52e_tests2 {y : Equiv.Perm (Fin 462)} (hy : y ∈ burnside
 end Enum2
 
 section Class
-
-theorem burnsideF48t_u52e_testB {β : Equiv.Perm (Fin 462)} (hβ : β ∈ burnsideF48t_u52B')
-    (hβK : ∀ k ∈ burnsideF48t_u52K', β * k * β⁻¹ ∈ burnsideF48t_u52K') (hββ : β * β ∈ burnsideF48t_u52K')
-    (hnot : β ∉ burnsideF48t_u52K') :
-    ∃ k ∈ burnsideF48t_u52K', β * k ∈ burnsideF48t_u52S0' ∧ β * k ≠ 1 :=
-  Certificates.certificate7776.1 β hβ hβK hββ hnot
 
 theorem burnsideF48t_u52e_testF {β : Equiv.Perm (Fin 462)}
     (hβ : β ∈ burnsideF48t_u52B')

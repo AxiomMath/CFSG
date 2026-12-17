@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillAction
+import CFSG.Shared.Mathlib.Data.Nat.Cast.Order.Ring
 
 public section
 
@@ -60,7 +61,7 @@ theorem codeT_injective : ∀ l l' : List ℕ, l.length = l'.length → (∀ a �
 theorem good_compT {a b : List ℕ} (ha : Good a) (hb : Good b) : Good (compT a b) :=
   ⟨by simp [compT, hb.1], fun x hx => by
     obtain ⟨y, -, rfl⟩ := List.mem_map.1 hx
-    exact evalV_lt ha.2 y⟩
+    exact KC.Misc.Sp6.Snd.evalV_lt' ha.2 y⟩
 
 theorem good_tupleOf (σ : Equiv.Perm (Fin 64)) : Good (tupleOf σ) :=
   ⟨by simp [tupleOf], fun x hx => by

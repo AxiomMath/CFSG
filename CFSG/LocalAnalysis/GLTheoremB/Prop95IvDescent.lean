@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDefs
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,8 +25,8 @@ theorem isTwoPrimeCompOf_subgroupOf (h : IvSetting m p M D L) :
   refine ⟨?_, ?_, ?_⟩
   · exact CFSG.Open.IsSubnormal.top_iff.2
       ((CFSG.Open.IsSubnormal.iff_subgroupOf hLM).1 h.hL.2.1)
-  · rw [← subgroupOf_commutator hLM hLM, glaPComponent_perfect h.hL]
-  · exact isComponentOf_tl (prime_of_standing h.standing) (ne_two_of_standing h.standing)
+  · rw [← subgroupOf_commutator_of_le hLM hLM, glaPComponent_perfect h.hL]
+  · exact isComponentOf_tl (GLStanding.prime h.standing) (GLStanding.ne_two h.standing)
       h.hyp h.hL h.hn h.hnc h.hQ
 
 theorem centralizer_pCore_le (h : IvSetting m p M D L) :
@@ -37,7 +38,7 @@ theorem centralizer_pCore_le (h : IvSetting m p M D L) :
     rintro g ⟨y, hy, rfl⟩
     have := Subgroup.mem_centralizer_iff.1 hx y hy
     exact congrArg Subtype.val this
-  exact (CFSG.mem_openPCoreOf_iff x).1 (h1 ⟨x.2, hc⟩)
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).1 (h1 ⟨x.2, hc⟩)
 
 private theorem descent_pCore_quotient_eq_bot {X : Type*} [Group X] (q : ℕ) :
     CFSG.pCore q (X ⧸ CFSG.pCore q X) = ⊥ := by
@@ -66,7 +67,7 @@ theorem pCore_tl_eq_bot (h : IvSetting m p M D L) : CFSG.pCore 2 ↥(tl M L) = �
     have h2 := h1.map (QuotientGroup.mk' (CFSG.pCore 2 ↥M))
     rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
   have hq : CFSG.pCore 2 (Mt M) = ⊥ := descent_pCore_quotient_eq_bot (X := ↥M) 2
-  have hle := CFSG.LocalAnalysis.GLTheoremB.pCoreOf_le_of_isSubnormal 2 hsub
+  have hle := Quasithin.B610T.TwoBlk.burnsideB610_pCoreOf_le_of_isSubnormal 2 hsub
   rw [descent_pCoreOf_top_eq_bot hq, le_bot_iff] at hle
   exact Subgroup.map_injective (tl M L).subtype_injective (by rw [Subgroup.map_bot]; exact hle)
 
@@ -78,12 +79,12 @@ theorem gammaD_descends (h : IvSetting m p M D L) :
   refine ⟨(isPGroup_gammaD D).of_injective (Subgroup.subgroupOfEquivOfLe hΓM).toMonoidHom
     (Subgroup.subgroupOfEquivOfLe hΓM).injective,
     fun x hx => ?_, fun x hx => ?_⟩
-  · have hΓL := gammaD_le_normalizer (prime_of_standing h.standing) h.hyp h.hL h.hn
+  · have hΓL := gammaD_le_normalizer (GLStanding.prime h.standing) h.hyp h.hL h.hn
     rw [Subgroup.mem_normalizer_iff]
     intro y
     have := Subgroup.mem_normalizer_iff.1 (hΓL (Subgroup.mem_subgroupOf.1 hx)) (y : G)
     exact this
-  · exact Subgroup.mem_subgroupOf.2 (h.hyp.clause_c ((CFSG.mem_openPCoreOf_iff x).2 hx))
+  · exact Subgroup.mem_subgroupOf.2 (h.hyp.clause_c ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).2 hx))
 
 theorem sigmaOf_descends (h : IvSetting m p M D L) :
     IsPGroup 2 ↥((sigmaOf D).subgroupOf M) ∧ CFSG.pCore 2 ↥M ≤ (sigmaOf D).subgroupOf M := by
@@ -94,7 +95,7 @@ theorem sigmaOf_descends (h : IvSetting m p M D L) :
   refine ⟨hS2.of_injective (Subgroup.subgroupOfEquivOfLe hSM).toMonoidHom
     (Subgroup.subgroupOfEquivOfLe hSM).injective, fun x hx => ?_⟩
   exact Subgroup.mem_subgroupOf.2
-    ((gammaD_le_sigmaOf D) (h.hyp.clause_c ((CFSG.mem_openPCoreOf_iff x).2 hx)))
+    ((gammaD_le_sigmaOf D) (h.hyp.clause_c ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).2 hx)))
 
 omit [Finite G] in
 private theorem descent_isCharIn_map {S : Subgroup G} {So : Subgroup ↥M} (hSM : S ≤ M)

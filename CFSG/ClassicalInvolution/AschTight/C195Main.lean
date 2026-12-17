@@ -33,7 +33,7 @@ theorem mem_range_inl_of_le_of_ne (h62 : L6_2ModTmp p f) [IsSimpleGroup G]
   · exact innerDiagonalTwo_of_odd hfo e hFcard hF h3 ⟨a, haN⟩ (isPGroup_zpowers_mk hA2 ha haN)
   have htb := ht.toTightBranch
   have hI := isUniqueInvolution_of_tight htb
-  have hNC := normalizer_eq_centralizer_of_tight htb
+  have hNC := S19R.TightStdDelta.normEq htb
   have hΩ := hypOmegaMod_of_tightD ht
   obtain ⟨g, rfl⟩ := CoreAssembly.single_class K J hJ
   have hJt : IsUniqueInvolution (conjSub g K) (g * z * g⁻¹) := hI.conj g
@@ -106,7 +106,7 @@ theorem mem_range_inl_of_mem_gen (h62 : L6_2ModTmp p f) [IsSimpleGroup G]
     (haN : a ∈ Subgroup.normalizer (K : Set G)) :
     normalizerToPGammaL2Mod e hFcard hF h3 ⟨a, haN⟩ ∈
       (SemidirectProduct.inl : PGL2 (GaloisField p f) →* PGammaL2 (GaloisField p f)).range := by
-  have hNC := normalizer_eq_centralizer_of_tight ht.toTightBranch
+  have hNC := S19R.TightStdDelta.normEq ht.toTightBranch
   rcases hA with hR | hU
   · obtain ⟨J, hJ, Q, hAQ⟩ := id hR
     have hAJ : A ≤ J := hAQ ▸ Subgroup.map_subtype_le _
@@ -127,7 +127,7 @@ theorem mem_range_inl_of_mem_gen (h62 : L6_2ModTmp p f) [IsSimpleGroup G]
 variable (p f) in
 theorem c19_5Tmp_of_l6_2 (h62 : L6_2ModTmp p f) : C19_5Tmp p f := by
   intro G _ _ _ K z ht e hFcard hF h3 x hx
-  have hNC := normalizer_eq_centralizer_of_tight ht.toTightBranch
+  have hNC := S19R.TightStdDelta.normEq ht.toTightBranch
   have hle : xGroup K z ≤ (((SemidirectProduct.inl : PGL2 (GaloisField p f) →*
       PGammaL2 (GaloisField p f)).range).comap (normalizerToPGammaL2Mod e hFcard hF h3)).map
         (Subgroup.normalizer (K : Set G)).subtype := by

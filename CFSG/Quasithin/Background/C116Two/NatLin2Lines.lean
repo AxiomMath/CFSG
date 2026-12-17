@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C116Two.NatLin2Defs
+import CFSG.Mathlib.Algebra.Module.Basic
 
 public section
 
@@ -9,23 +10,12 @@ namespace CFSG.Quasithin.C116Two
 open CFSG.QuasithinUnique CFSG.Open
 open scoped Matrix
 
-private theorem lines_addMap_zero {N : Type} [AddCommGroup N] (g : MulAut (Multiplicative N)) :
-    addMap g 0 = 0 := by
-  simp [addMap]
-
-private theorem lines_addMap_inj {N : Type} [AddCommGroup N] (g : MulAut (Multiplicative N)) :
-    Function.Injective (addMap g) := by
-  intro x y h
-  have h1 : g (Multiplicative.ofAdd x) = g (Multiplicative.ofAdd y) :=
-    Multiplicative.toAdd.injective h
-  exact Multiplicative.ofAdd.injective (g.injective h1)
-
 private theorem lines_addMap_ne_zero {N : Type} [AddCommGroup N] (g : MulAut (Multiplicative N))
     {x : N} (hx : x ≠ 0) : addMap g x ≠ 0 := by
   intro h
   apply hx
   apply lines_addMap_inj g
-  rw [h, lines_addMap_zero]
+  rw [h, addMap_zero_aut]
 
 private theorem lines_exists_transvec {F : Type} [Field F] (v : Fin 2 → F) :
     ∃ M : Matrix.SpecialLinearGroup (Fin 2) F, ∀ z : Fin 2 → F,
@@ -101,28 +91,6 @@ private theorem lines_fix_all {F : Type} [Field F] (B : Matrix (Fin 2) (Fin 2) F
   rw [← hz] at h
   exact h
 
-private theorem lines_smul_of_det_zero {F : Type} [Field F] {x y : Fin 2 → F} (hx : x ≠ 0)
-    (hd : x 0 * y 1 - x 1 * y 0 = 0) : ∃ d : F, y = d • x := by
-  by_cases h0 : x 0 = 0
-  · have h1 : x 1 ≠ 0 := by
-      intro h1
-      apply hx
-      funext i
-      fin_cases i <;> simp [h0, h1]
-    have hy0 : y 0 = 0 := by
-      rw [h0, zero_mul, zero_sub, neg_eq_zero] at hd
-      exact (mul_eq_zero.mp hd).resolve_left h1
-    refine ⟨y 1 / x 1, ?_⟩
-    funext i
-    fin_cases i <;> simp [h0, hy0, h1]
-  · refine ⟨y 0 / x 0, ?_⟩
-    funext i
-    fin_cases i
-    · simp [h0]
-    · simp
-      field_simp
-      linear_combination hd
-
 theorem normalizer_maps_lines {F : Type} [Field F] [Fintype F] [CharP F 2]
     (g : MulAut (Multiplicative (Fin 2 → F)))
     (hg : ∀ l ∈ (slAct F).range, g * l * g⁻¹ ∈ (slAct F).range) :
@@ -141,14 +109,7 @@ theorem normalizer_maps_lines {F : Type} [Field F] [Fintype F] [CharP F 2]
     by_contra hne
     have hall := lines_fix_all (B : Matrix (Fin 2) (Fin 2) F) _ _ hy hx hne
     exact lines_transvec_not_all_fixed hv M hM (lines_mat_one_of_fixed g B M hB hall)
-  exact lines_smul_of_det_zero (lines_addMap_ne_zero g hv) hdet
-
-private theorem lines_smul_cancel {F : Type} [Field F] {v : Fin 2 → F} (hv : v ≠ 0) {a b : F}
-    (h : a • v = b • v) : a = b := by
-  have h' : (a - b) • v = 0 := by rw [sub_smul, h, sub_self]
-  rcases smul_eq_zero.mp h' with h0 | h0
-  · exact sub_eq_zero.mp h0
-  · exact absurd h0 hv
+  exact exists_smul_of_det_eq_zero (lines_addMap_ne_zero g hv) hdet
 
 private theorem lines_coeff_zero {F : Type} [Field F] {u v : Fin 2 → F} (hv : v ≠ 0)
     (hnot : ∀ k : F, u ≠ k • v) {p q : F} (h : p • u + q • v = 0) : p = 0 ∧ q = 0 := by
@@ -282,11 +243,11 @@ theorem semilinear_of_maps_lines {F : Type} [Field F] [Finite F]
     intro c x
     by_cases hx : x = 0
     · subst hx
-      simp [lines_addMap_zero]
+      simp [addMap_zero_aut]
     · rw [hlam x hx c, lines_lam_eq g lam hlam hx he0]
   have h0 : lam e 0 = 0 := by
     have h := hsem 0 e
-    rw [zero_smul, lines_addMap_zero] at h
+    rw [zero_smul, addMap_zero_aut] at h
     exact (smul_eq_zero.mp h.symm).resolve_right hfe
   have h1 : lam e 1 = 1 := by
     have h := hsem 1 e

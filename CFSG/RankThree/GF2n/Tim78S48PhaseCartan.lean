@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.Tim78S48PhaseGen
 import CFSG.RankThree.GF2n.Tim78S48PairQuot
 import CFSG.RankThree.PartOne.FTL.Frattini
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -274,17 +276,17 @@ theorem false_of_index_two {T₀ : Subgroup G} (hBT₀ : B ≤ T₀) (hT₀T : T
   have hE1 := H.cartan_on_quotient
   have hq4 := H.q4
   have hT₀c : ∀ a ∈ T₀, ∀ b ∈ T₀, a * b = b * a := fun a ha b hb =>
-    comm_of_isElemAbelian hT₀e ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT₀e ha hb
   by_cases hnorm : M ≤ Subgroup.normalizer (T₀ : Set G)
   · have hTB := H.eq_B_of_normal_comm hBT₀ hT₀T hnorm hT₀c
     rw [hTB] at hidx
     have := hE1.1
     rw [hidx] at this
     omega
-  · obtain ⟨m, hmM, hm⟩ := IsConcreteLE.not_le_iff_exists.mp hnorm
+  · obtain ⟨m, hmM, hm⟩ := not_le_iff_exists_mem_notMem.mp hnorm
     have hmT : m ∈ Subgroup.normalizer (T : Set G) := H.M_le_normalizer_T hmM
     set T₁ := conjSubgroup m T₀ with hT₁
-    have hT₁ne : T₁ ≠ T₀ := fun h => hm (conjSubgroup_eq_self_iff.mp h)
+    have hT₁ne : T₁ ≠ T₀ := fun h => hm (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h)
     have hT₁T : T₁ ≤ T := by
       intro x hx
       rw [hT₁, mem_conjSubgroup] at hx
@@ -299,8 +301,8 @@ theorem false_of_index_two {T₀ : Subgroup G} (hBT₀ : B ≤ T₀) (hT₀T : T
       simpa using this
     have hT₁e : Assembly.IsElemAbelian 2 T₁ := isElemAbelian_conjSubgroup hT₀e m
     have hT₁c : ∀ a ∈ T₁, ∀ b ∈ T₁, a * b = b * a := fun a ha b hb =>
-      comm_of_isElemAbelian hT₁e ha hb
-    have hcard₁ : Nat.card T₁ = Nat.card T₀ := card_conjSubgroup m T₀
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT₁e ha hb
+    have hcard₁ : Nat.card T₁ = Nat.card T₀ := Stroth80.natCard_conjSubgroup m T₀
     have hTcard₀ : T₀.relIndex T * Nat.card T₀ = Nat.card T := by
       have := Subgroup.relIndex_mul_card (H := T₀) (K := T)
       rwa [inf_of_le_left hT₀T] at this
@@ -352,7 +354,7 @@ theorem false_of_index_two {T₀ : Subgroup G} (hBT₀ : B ≤ T₀) (hT₀T : T
       refine lt_of_le_of_ne hBT₀ fun h => hnorm ?_
       rw [← h]
       exact H.M_le_normalizer_B
-    obtain ⟨x₀, hx₀, hx₀B⟩ := _root_.IsConcreteLE.exists_of_lt hBlt
+    obtain ⟨x₀, hx₀, hx₀B⟩ := _root_.exists_mem_notMem_of_lt hBlt
     exact H.false_of_regular (hT₀T hx₀) hx₀B
       (CFSG.Open.IsElemAbelian.mul_self_eq_one hT₀e hx₀) (hE1.2 hq)
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf32Psi
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -136,7 +137,7 @@ theorem exists_psiK_fpf (hC : Frame203Cent) (hO : Frame203Outer)
     intro h
     have h2 : Perm.sign (ψ ⟨v, hvX⟩).2 = 1 := by rw [← hyD, h]; simp
     have h3 : (ψ ⟨v, hvX⟩).2 = 1 :=
-      perm3_eq_one_of_even_invol _ (congrArg Prod.snd hy2) h2
+      alt3_trivial _ (congrArg Prod.snd hy2) h2
     exact hv1 (Prod.ext h h3)
   have hodd : Perm.sign (ψ ⟨v, hvX⟩).1 = -1 := sign_of_invol _ hy1 (congrArg Prod.fst hy2)
   have hrange : ψ.range ≤ signEq := by

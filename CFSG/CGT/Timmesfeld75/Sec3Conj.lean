@@ -17,17 +17,6 @@ theorem conjSubgroup_mono {g : G} {A B : Subgroup G} (h : A ≤ B) :
     conjSubgroup g A ≤ conjSubgroup g B :=
   Subgroup.map_mono h
 
-private theorem conjSubgroup_sup_eq (g : G) (A B : Subgroup G) :
-    conjSubgroup g (A ⊔ B) = conjSubgroup g A ⊔ conjSubgroup g B :=
-  Subgroup.map_sup _ _ _
-
-theorem conjSubgroup_inf (g : G) (A B : Subgroup G) :
-    conjSubgroup g (A ⊓ B) = conjSubgroup g A ⊓ conjSubgroup g B :=
-  Subgroup.map_inf _ _ _ (MulAut.conj g).injective
-
-theorem conjSubgroup_eq_bot_iff {g : G} {A : Subgroup G} : conjSubgroup g A = ⊥ ↔ A = ⊥ :=
-  Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective
-
 theorem conjSubgroup_conjSubgroup_eq (x y : G) (T : Subgroup G) :
     conjSubgroup y (conjSubgroup x T) = conjSubgroup x (conjSubgroup (x⁻¹ * y * x) T) := by
   rw [conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup,
@@ -35,7 +24,7 @@ theorem conjSubgroup_conjSubgroup_eq (x y : G) (T : Subgroup G) :
 
 theorem mem_conjSubgroup_sup {g y : G} {A B : Subgroup G} :
     y ∈ conjSubgroup g A ⊔ conjSubgroup g B ↔ g⁻¹ * y * g ∈ A ⊔ B := by
-  rw [← conjSubgroup_sup_eq, mem_conjSubgroup]
+  rw [← conjSubgroup_sup_eq_sup, mem_conjSubgroup]
 
 theorem mem_normalizer_conjSubgroup_iff {x y : G} {U : Subgroup G} :
     y ∈ Subgroup.normalizer (conjSubgroup x U : Set G) ↔
@@ -51,20 +40,20 @@ theorem normIn_conj (x : G) (T U : Subgroup G) :
 
 theorem cfgM_conj (x : G) (T T₁ : Subgroup G) :
     cfgM (conjSubgroup x T) (conjSubgroup x T₁) = conjSubgroup x (cfgM T T₁) := by
-  rw [cfgM, cfgM, normIn_conj, normIn_conj, conjSubgroup_sup_eq]
+  rw [cfgM, cfgM, normIn_conj, normIn_conj, conjSubgroup_sup_eq_sup]
 
 theorem Cfg.conj_gen (c : Cfg T T₁) (x : G) : Cfg (conjSubgroup x T) (conjSubgroup x T₁) where
   wc := c.wc.conj x
   wc₁ := c.wc₁.conj x
   inf := by
-    rw [← conjSubgroup_inf, c.inf]
-    exact conjSubgroup_eq_bot_iff.2 rfl
+    rw [← RankThree.GF2n.conjSubgroup_inf, c.inf]
+    exact LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.2 rfl
   ne := by
     rw [normIn_conj]
-    exact fun h => c.ne (conjSubgroup_eq_bot_iff.1 h)
+    exact fun h => c.ne (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h)
   ne₁ := by
     rw [normIn_conj]
-    exact fun h => c.ne₁ (conjSubgroup_eq_bot_iff.1 h)
+    exact fun h => c.ne₁ (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h)
 
 theorem Sec3.conj_gen (h : Sec3 T T₁) (x : G) : Sec3 (conjSubgroup x T) (conjSubgroup x T₁) := by
   have hmem : ∀ z ∈ T ⊔ T₁, x * z * x⁻¹ ∈ conjSubgroup x T ⊔ conjSubgroup x T₁ := fun z hz => by
@@ -215,10 +204,10 @@ theorem Sec3.cfg_conj (hS : Sec3 T T₁) {x y : G} (hx : x ∈ T ⊔ T₁) (hy :
     rwa [conjSubgroup_conjSubgroup, show y * x⁻¹ * x = y by group] at this
   ne := by
     rw [hS.normIn_conj_eq hx hy hxy]
-    exact fun h => hS.cfg.ne (conjSubgroup_eq_bot_iff.1 h)
+    exact fun h => hS.cfg.ne (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h)
   ne₁ := by
     rw [hS.normIn_conj_eq hy hx hxy.symm]
-    exact fun h => hS.cfg.ne (conjSubgroup_eq_bot_iff.1 h)
+    exact fun h => hS.cfg.ne (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h)
 
 end Sec3Conj
 
@@ -260,3 +249,31 @@ theorem Sec3.exists_conj_ne (hS : Sec3 T T₁) {x : G} (_hx : x ∈ T ⊔ T₁) 
 end ExistsConjNe
 
 end CFSG.CGT.Timmesfeld75
+
+end
+
+namespace CFSG.CGT.T75G
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G}
+
+public theorem normalizer_le_of_isTI (hTI : IsTI T) (hLT : L ≤ T) (hL1 : L ≠ ⊥) :
+    Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (T : Set G) := by
+  intro n hn
+  have hLn : conjSubgroup n L = L := mem_normalizer_iff_conjSubgroup_eq.1 hn
+  have hle : L ≤ T ⊓ conjSubgroup n T := by
+    refine le_inf hLT ?_
+    rw [← hLn]
+    exact conjSubgroup_mono hLT
+  have hTn : T ⊓ conjSubgroup n T = T := by
+    rcases hTI n with h | h
+    · exact absurd (le_bot_iff.1 (h ▸ hle)) hL1
+    · exact h
+  have hT_le : T ≤ conjSubgroup n T :=
+    calc T = T ⊓ conjSubgroup n T := hTn.symm
+      _ ≤ conjSubgroup n T := inf_le_right
+  have heq : T = conjSubgroup n T :=
+    Subgroup.eq_of_le_of_card_ge hT_le (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup])
+  exact mem_normalizer_of_conjSubgroup_eq heq.symm
+
+end CFSG.CGT.T75G

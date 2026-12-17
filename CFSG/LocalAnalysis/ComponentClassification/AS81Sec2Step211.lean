@@ -16,8 +16,8 @@ theorem mem_zpowers_of_commute_of_isThreeCycle {σ τ : Equiv.Perm (Fin 6)} (hτ
     (hστ : σ * τ = τ * σ) {i₀ i₁ : Fin 6} (h01 : i₀ ≠ i₁) (hτ0 : τ i₀ = i₀) (hτ1 : τ i₁ = i₁)
     (hσ0 : σ i₀ = i₀) (hσ1 : σ i₁ = i₁) : ∃ i : ℕ, σ = τ ^ i := by
   have hcyc := hτ.isCycle
-  obtain ⟨a, ha⟩ := hcyc.nonempty_support
-  have ha' : τ a ≠ a := Equiv.Perm.mem_support.mp ha
+  obtain ⟨a, ha⟩ := hcyc.nonempty_supportFinset
+  have ha' : τ a ≠ a := Equiv.Perm.mem_supportFinset_iff.mp ha
   have hσa : τ (σ a) ≠ σ a := fun h => ha' (σ.injective (by
     calc σ (τ a) = (σ * τ) a := rfl
       _ = (τ * σ) a := by rw [hστ]
@@ -42,21 +42,21 @@ theorem mem_zpowers_of_commute_of_isThreeCycle {σ τ : Equiv.Perm (Fin 6)} (hτ
   have hfix1 : σ' i₁ = i₁ := by
     rw [hσ', Equiv.Perm.mul_apply, hσ1, Equiv.Perm.inv_eq_iff_eq,
       Equiv.Perm.pow_apply_eq_self_of_apply_eq_self hτ1]
-  have hsupp : σ'.support ⊆ ((τ.supportᶜ).erase i₀).erase i₁ := fun z hz => by
-    rw [Equiv.Perm.mem_support] at hz
-    simp only [Finset.mem_erase, Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+  have hsupp : σ'.supportFinset ⊆ ((τ.supportFinsetᶜ).erase i₀).erase i₁ := fun z hz => by
+    rw [Equiv.Perm.mem_supportFinset_iff] at hz
+    simp only [Finset.mem_erase, Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
     exact ⟨fun h => hz (h ▸ hfix1), fun h => hz (h ▸ hfix0), by_contra fun h => hz (hfix z h)⟩
-  have hcard : (((τ.supportᶜ).erase i₀).erase i₁).card = 1 := by
-    have h0 : i₀ ∈ τ.supportᶜ := by
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+  have hcard : (((τ.supportFinsetᶜ).erase i₀).erase i₁).card = 1 := by
+    have h0 : i₀ ∈ τ.supportFinsetᶜ := by
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       exact hτ0
-    have h1 : i₁ ∈ (τ.supportᶜ).erase i₀ := by
-      rw [Finset.mem_erase, Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+    have h1 : i₁ ∈ (τ.supportFinsetᶜ).erase i₀ := by
+      rw [Finset.mem_erase, Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       exact ⟨h01.symm, hτ1⟩
     rw [Finset.card_erase_of_mem h1, Finset.card_erase_of_mem h0, Finset.card_compl,
-      hτ.card_support, Fintype.card_fin]
+      hτ.card_supportFinset, Fintype.card_fin]
   have h1 : σ' = 1 :=
-    Equiv.Perm.card_support_le_one.mp ((Finset.card_le_card hsupp).trans hcard.le)
+    Equiv.Perm.card_supportFinset_le_one.mp ((Finset.card_le_card hsupp).trans hcard.le)
   exact ⟨i, (inv_mul_eq_one.mp h1).symm⟩
 
 variable {G : Type} [Group G] [Finite G]
@@ -183,7 +183,7 @@ theorem sec2UY_sec2PlanesActionFin_eq_one (e : ↥(sec2PlanesP E F) ≃ Fin 6)
   have hρ : sec2KAction E F e ⟨u ^ i * y⁻¹, huy'⟩ = 1 := by
     apply Subtype.ext
     rw [coe_sec2KAction_apply, OneMemClass.coe_one]
-    have e1 : (⟨u ^ i * y⁻¹, sec2K_le_normalizer_sec2P E huy'⟩ :
+    have e1 : (⟨u ^ i * y⁻¹, Sec2.sec2K_le_normalizer E huy'⟩ :
         ↥(normalizer (sec2P E : Set G))) = ⟨u, huP⟩ ^ i * (⟨y, hyP⟩)⁻¹ := Subtype.ext rfl
     rw [e1, map_mul, map_pow, map_inv, ← hi, mul_inv_cancel]
   have hC := mem_centralizer_of_sec2KAction_eq_one h11 hE16 hF hL hodd hx hxS h4 e hc hρ
@@ -244,7 +244,7 @@ theorem commutator_mem_centralizerMod_of_sec2UY (e : ↥(sec2PlanesP E F) ≃ Fi
     y⁻¹ * k⁻¹ * y * k ∈ centralizerMod (sec2K E) (sec2P E) (E ⊓ A) := by
   obtain ⟨hyP, hyK, hρ⟩ := sec2UY_sec2PlanesActionFin_eq_one h11 hE16 hF hL hodd hx hxS h4 e hc
     hEH huy
-  have hkP := sec2K_le_normalizer_sec2P E hk
+  have hkP := Sec2.sec2K_le_normalizer E hk
   have hψ := psi_commute_of_mem_sec2K h11 hE16 hF hL hodd hc ⟨y, hyP⟩ hρ hk
   have hmem := (mem_centralizerMod_iff_psi h11 hE16 hF hL hodd hx hxS h4 e hc
     (n := (⟨y, hyP⟩ : ↥(normalizer (sec2P E : Set G)))⁻¹ * (⟨k, hkP⟩)⁻¹ * ⟨y, hyP⟩ * ⟨k, hkP⟩)
@@ -320,7 +320,7 @@ theorem step211_of
   have hCeq := centralizerMod_eq_sup h11 hE16 hF hL hodd hx hxS h4 e hc
   have h27 := (step27_of h11 hE16 h22iv G A R g E F hS).2
   refine ⟨sup_le (sec2P_le_sec2K h11 hE16 hF hL hodd hx hxS h4 e hc)
-    (AS76b.oddCoreIn_le _), ?_, ?_, ?_, ?_, hCeq, ?_, ⟨sec2KAction E F e,
+    (Asc76X.oddCoreIn_le _), ?_, ?_, ?_, ?_, hCeq, ?_, ⟨sec2KAction E F e,
     sec2KAction_surjective h11 hE16 hF hL hodd hx hxS h4 e,
     ker_sec2KAction h11 hE16 hF hL hodd hx hxS h4 e hc⟩, ?_⟩
   · rw [← hCeq]

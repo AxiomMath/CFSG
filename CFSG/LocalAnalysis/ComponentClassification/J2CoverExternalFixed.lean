@@ -1,8 +1,14 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternalCheck
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutOddCore
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsBridge
+import CFSG.Batteries.Data.List.Basic
+import Certificates.Kernel.J2Cover.EncM22
+import Certificates.Kernel.J2Cover.EncTab
+import Certificates.Kernel.J2Cover.K20A
+public meta import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
+public meta import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternalNative
+public import Certificates.Certificate10020
 
 public section
 
@@ -24,7 +30,7 @@ theorem chainCheck_parts :
     rawChainOK 315 (fixWStrong.extract 0 2) fixWStrong fixWBase fixWWords 4 = true ∧
     rawOrbitSizes 315 fixWStrong fixWBase = [8] ∧
     inD fixWStrong[0]! = true ∧ inD fixWStrong[1]! = true := by
-  have h := chainCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.chainC
   simp only [chainCheck, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   exact h
 
@@ -36,7 +42,7 @@ theorem tableCheck_parts :
     pairCount (dOrderTables 2) (dOrderTables 3) (pairTest 315 7 4 2 3) = 336 ∧
     countProducts 315 (commAll 315 [tblX, tblY]) (chainTables 315 fixCStrong fixCBase)
       (idT 315) = 1 := by
-  have h := tableCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.tableCE
   simp only [tableCheck, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   exact h
 
@@ -53,7 +59,7 @@ theorem elemCheck_parts :
       inD commArrs[k]! = true) ∧
     eqA 315 fixDStrong[0]! (commArr commArrs[0]! commArrs[1]!) = true ∧
     eqA 315 fixDStrong[1]! (commArr commArrs[2]! commArrs[3]!) = true := by
-  have h := elemCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.elemCE
   simp only [elemCheck, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', allLt_iff,
     and_assoc] at h
   exact h
@@ -63,7 +69,7 @@ theorem lamCheck_parts :
       eqA 315 (compA 315 Models.repArrs[i]! fusionArr)
         (compA 315 Models.eltArrs[fusionP[i]!]! Models.repArrs[fusionI[i]!]!) = true) ∧
     Models.xorFold 4725 fusionBit = true := by
-  have h := lamCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.lamCE
   simp only [lamCheck, Bool.and_eq_true, allLt_iff, decide_eq_true_eq, and_assoc] at h
   exact h
 
@@ -276,16 +282,6 @@ theorem commutator_QD : ⁅chainD.originalSubgroup, chainD.originalSubgroup⁆ =
     exact Subgroup.commutator_mem_commutator (permK_mem_QD (by norm_num))
       (permK_mem_QD (by norm_num))
 
-theorem commutator_le_of_index_two {G : Type*} [Group G] {C D : Subgroup G}
-    (hidx : (D.subgroupOf C).index = 2) : ⁅C, C⁆ ≤ D := by
-  rw [Subgroup.commutator_le]
-  intro g hg h hh
-  have key : ⁅(⟨g, hg⟩ : C), ⟨h, hh⟩⁆ ∈ D.subgroupOf C := by
-    rw [commutatorElement_def, mul_assoc _ (⟨g, hg⟩ : C)⁻¹,
-      Subgroup.mul_mem_iff_of_index_two hidx, Subgroup.mul_mem_iff_of_index_two hidx,
-      Subgroup.mul_mem_iff_of_index_two hidx, inv_mem_iff, inv_mem_iff]
-  rwa [Subgroup.mem_subgroupOf] at key
-
 theorem index_QD_QC : (chainD.originalSubgroup.subgroupOf chainC.originalSubgroup).index = 2 := by
   have h := (chainD.originalSubgroup.subgroupOf chainC.originalSubgroup).card_mul_index
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe QD_le_QC).toEquiv, card_QD, card_QC] at h
@@ -306,7 +302,7 @@ theorem eq_one_of_countProducts {Q : RawSchreierDatum 315} (hQ : ValidSchreier Q
     (P := fun y : Equiv.Perm (Fin 315) => y * a = a * y ∧ y * b = b * y)
     (f := commAll 315 [toTable a, toTable b]) (fun T y hT => by
       simp only [commAll, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
-      rw [commT_iff hT (rep_toTable hn a), commT_iff hT (rep_toTable hn b)])
+      rw [OddStandard.commT_iff hT (rep_toTable hn a), OddStandard.commT_iff hT (rep_toTable hn b)])
     (forall₂_levelTables hn Q) (CFSG.Sporadic.Th.Rep.idT hn)
   rw [h] at hspec
   simp only [one_mul, List.map_id'] at hspec
@@ -416,15 +412,6 @@ theorem tblFix_eq {T : Table} {g : Equiv.Perm (Fin 315)} (h : CFSG.Sporadic.Th.R
     refine ⟨a.2, ?_⟩
     rw [h a a.2, CFSG.Sporadic.Th.idx_of_lt _ a.2]
     exact congrArg Fin.val ha
-
-theorem exists_mem_of_forall₂ {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ {b : β}, b ∈ l₂ → ∃ a ∈ l₁, R a b
-  | _, _, .nil, _, hb => absurd hb List.not_mem_nil
-  | _, _, .cons hab hl, b, hb => by
-    rcases List.mem_cons.1 hb with rfl | hb
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨a, ha, h⟩ := exists_mem_of_forall₂ hl hb
-      exact ⟨a, List.mem_cons_of_mem _ ha, h⟩
 
 theorem fixCount_of_mem_QD {g : Equiv.Perm (Fin 315)} (hg : g ∈ chainD.originalSubgroup)
     (h2 : orderOf g = 2) : Models.fixCount g = 11 := by

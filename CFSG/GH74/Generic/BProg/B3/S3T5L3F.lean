@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3T5L3Tr
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Field
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -104,7 +105,7 @@ theorem isSimpleGroup_proj_omegaField (σ : F ≃+* F) :
       exact ⟨g, rfl⟩
     · rintro ⟨g, rfl⟩
       exact ⟨LinearFlag.proj 3 (fixField σ) g, rfl⟩
-  have := Odd87.isSimpleGroup_projectiveSL3_fl3 (fixField σ)
+  have := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three (fixField σ)
   have hnt : Nontrivial ρ1.range := by
     refine ⟨⟨⟨LinearFlag.proj 3 F (trSL 0 1 (by decide) 1), ?_⟩, 1, fun h => ?_⟩⟩
     · rw [hrange]
@@ -147,7 +148,7 @@ theorem oddCore_bot_linField {K : Type} [Group K] [Finite K] {p f : ℕ} (hp : p
     group
   have hperf : Group.IsPerfect (omegaField σ) := by
     have : Group.IsPerfect (SpecialLinearGroup (Fin 3) (fixField σ)) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     exact Group.IsPerfect.range _
   have := isSimpleGroup_proj_omegaField σ
   refine involutionOddCore_eq_bot_of_proj e₁ hZ hH u hγ (SpecialLinearGroup.map σ.toRingHom)

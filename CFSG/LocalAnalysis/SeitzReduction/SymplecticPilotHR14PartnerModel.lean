@@ -53,7 +53,7 @@ theorem exists_perfect_le_centralizer_of_odd (hK : 4 ≤ Nat.card K) {m : ℕ} (
     calc u⁻¹ * siegDiag K p 1 * u = u⁻¹ * (u * siegDiag K p 1) := by rw [huz]; group
       _ = siegDiag K p 1 := by group
   · intro hP
-    obtain ⟨κ, hκ⟩ := exists_units_ne_one hK
+    obtain ⟨κ, hκ⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK
     have hh : rootTorusHom K (m + 1) p κ ∈ longRootSp2 K (m + 1) p :=
       rootTorusSp_le_longRootSp2 p ⟨κ, rfl⟩
     have h1 := hP ⟨_, hh, rfl⟩

@@ -1,26 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisNX3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.GHarris
 
 open CFSG CFSG.Open Subgroup SCert CFSG.ABGLocalTools
-
-theorem le_normalizer_map_subtype {G : Type} [Group G] {H : Subgroup G} (K : Subgroup ↥H)
-    [hK : K.Normal] : H ≤ normalizer (K.map H.subtype : Set G) := by
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro w
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    exact ⟨⟨n, hn⟩ * l * ⟨n, hn⟩⁻¹, hK.conj_mem l hl _, rfl⟩
-  · rintro ⟨l, hl, hlw⟩
-    refine ⟨⟨n, hn⟩⁻¹ * l * ⟨n, hn⟩, by simpa using hK.conj_mem l hl ⟨n, hn⟩⁻¹, ?_⟩
-    change n⁻¹ * (l : G) * n = w
-    rw [show (l : G) = n * w * n⁻¹ from hlw]
-    group
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -35,7 +23,7 @@ abbrev PL : Subgroup G := D.X ⊓ D.LG
 theorem LG_le_N : D.LG ≤ D.Nx := map_subtype_le _
 
 theorem N_le_normalizer_LG : D.Nx ≤ normalizer (D.LG : Set G) :=
-  le_normalizer_map_subtype D.Lx
+  LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype D.Lx
 
 theorem isSylowOf_P : IsSylowOf 2 D.PL D.LG := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -101,7 +89,7 @@ theorem centralizer_le_H_of_mem_P (hC : GorensteinHaradaThmCInput)
     rw [map_mul, map_mul, map_inv]
     group
   rw [e]
-  exact centralizer_le_of_conj (hSH (D.toG_mem c)) (hrep _ hc)
+  exact burnsideF4r_cent_conj_le (hSH (D.toG_mem c)) (hrep _ hc)
 
 theorem mem_H_of_normalizes_P (hC : GorensteinHaradaThmCInput) (hP : ∀ i < 9,
     D.FusN i ([0, 0, 0, 0, 0, 5, 6, 0, 5].getD i i)) (h6 : D.FusN 6 5) {n : G}
@@ -215,7 +203,7 @@ theorem LG_le_H (hC : GorensteinHaradaThmCInput)
     exact even_iff_two_dvd.mpr (hord ▸ orderOf_dvd_natCard _)
   have hCH : ∀ t ∈ H₀, orderOf t = 2 → centralizer ({t} : Set ↥D.LG) ≤ H₀ := by
     intro t ht ht2
-    have hSyl : IsSylowOf 2 (P₀ : Subgroup ↥D.LG) H₀ := (isSylowOf_top P₀).of_le hP₀H₀ le_top
+    have hSyl : IsSylowOf 2 (P₀ : Subgroup ↥D.LG) H₀ := (CGT.Higman76.isSylowOf_coe_sylow P₀).of_le hP₀H₀ le_top
     have hz : IsPGroup 2 (zpowers t) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht2, pow_one])
     obtain ⟨c, hcH, hc⟩ := exists_conj_le_of_isSylowOf hSyl (zpowers_le.mpr ht) hz
@@ -238,7 +226,7 @@ theorem LG_le_H (hC : GorensteinHaradaThmCInput)
       intro v hv
       rw [mem_centralizer_singleton_iff] at hv
       exact mem_subgroupOf.mpr (hCw (mem_centralizer_singleton_iff.mpr (congrArg Subtype.val hv)))
-    have h := centralizer_le_of_conj (inv_mem hcH) hCw'
+    have h := burnsideF4r_cent_conj_le (inv_mem hcH) hCw'
     rwa [show c⁻¹ * (c * t * c⁻¹) * c⁻¹⁻¹ = t by group] at h
   have hN : normalizer ((P₀ : Subgroup ↥D.LG) : Set ↥D.LG) ≤ H₀ := by
     intro n hn

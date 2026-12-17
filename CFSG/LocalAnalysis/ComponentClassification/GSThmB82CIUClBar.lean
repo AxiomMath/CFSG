@@ -6,18 +6,14 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClBarIso
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthHyp
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.ComponentClassification.GSThmB.QPUJ6Cl
 
 open CFSG Subgroup
-
-theorem isL4U4Mod4_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p f : ℕ}
-    (h : IsL4U4Mod4 X p f) : IsL4U4Mod4 Y p f := by
-  rcases h with ⟨h, hq⟩ | ⟨h, hq⟩
-  · exact Or.inl ⟨LieType.CurtisTits.lieModel_of_mulEquiv e h, hq⟩
-  · exact Or.inr ⟨LieType.CurtisTits.lieModel_of_mulEquiv e h, hq⟩
 
 structure BarData6 {P : Type} [Group P] (E : Subgroup (MulAut P)) (L : Subgroup P) (t : P)
     (J J₀ : Subgroup P) (p f : ℕ) : Prop where
@@ -43,7 +39,7 @@ structure BarData6 {P : Type} [Group P] (E : Subgroup (MulAut P)) (L : Subgroup 
 theorem center_eq_bot_of_isL4U4Mod4 {X : Type} [Group X] [Group.IsPerfect X] {p f : ℕ}
     (h : IsL4U4Mod4 X p f) : center X = ⊥ := by
   have := QPUJ6.isSimpleGroup h
-  exact QPUCl.center_eq_bot_of_simple_perfect'
+  exact center_eq_bot_of_isSimpleGroup_of_isPerfect
 
 variable {M : Type} [Group M] [Finite M]
 
@@ -75,7 +71,7 @@ theorem barConfig6_of_data {p f : ℕ} (hM : IsQuasisimple M) (hZ : IsPGroup 2 (
     J₀.map (QuotientGroup.mk' (center M)), ⟨hE.map _, hLb, hLbc, QPUCl.map_mk_ne_top hLtop,
     isL4U4Mod4_of_mulEquiv (QuotientGroup.congr _ _ eL (pPrimeCore_map_iso 2 eL)) hLm,
     ⟨t, htL, rfl⟩, by rw [← map_mul, ht2, map_one], ?_, hJb, hJbc,
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)) hJm,
     map_mono hJ₀L, map_mono hJ₀J, ?_⟩⟩
   · rw [Ne, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -98,7 +94,7 @@ theorem BarData6.map (h : BarData6 E L t J J₀ p f) (φ : P ≃* P') :
     BarData6 (E.map (MulAut.congr φ).toMonoidHom) (L.map φ.toMonoidHom) (φ t)
       (J.map φ.toMonoidHom) (J₀.map φ.toMonoidHom) p f := by
   have hfix := QPUCl.fixedBy_map_congr φ E
-  have hcent := QPUCl.centralizer_map_equiv φ t
+  have hcent := centralizer_map φ t
   refine ⟨h.hE.map _, ?_, ?_, ?_,
     isL4U4Mod4_of_mulEquiv (QuotientGroup.congr _ _ (L.equivMapOfInjective φ.toMonoidHom
       φ.injective) (pPrimeCore_map_iso 2 _)) h.hLm, ⟨t, h.htL, rfl⟩,

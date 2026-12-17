@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.KGFactC31Fix
 public import CFSG.Quasithin.Vol2.KGFactC31OrbSound
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
 public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+import Certificates.Kernel.KGC31M24.Facts7216
+import Certificates.Kernel.SporSch.Mathieu.M24Facts
 
 public section
 
@@ -16,8 +18,6 @@ open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 
 abbrev G₀ : Type := ↥NativeSporadic.M24
 
-theorem hn24 : (24 : ℕ) < 2 ^ 32 := by norm_num
-
 theorem hgens : ∀ l, gensG l ∈ NativeSporadic.M24 := fun l => by
   rw [← m24Certificate_originalSubgroup]
   unfold gensG
@@ -25,16 +25,10 @@ theorem hgens : ∀ l, gensG l ∈ NativeSporadic.M24 := fun l => by
   · exact m24_gens_mem _ (by simp)
   · exact m24_gens_mem _ (by simp)
 
-theorem hrep : ∀ l, Rep 24 (gensT l) (gensG l) := fun l => by
-  unfold gensT gensG
-  split_ifs
-  · exact rep_toTable hn24 _
-  · exact rep_toTable hn24 _
-
 @[expose] def elt (w : List ℤ) : G₀ := ⟨wordG gensG w, wordG_mem_of _ hgens w⟩
 
 theorem rep_elt (w : List ℤ) : Rep 24 (wordT 24 gensT w) ((elt w : G₀) : Equiv.Perm (Fin 24)) :=
-  Rep.wordT hn24 w fun l _ => hrep l
+  Rep.wordT GH74.GLS.C3.Layer1.Bk.M12.hn24 w fun l _ => CertificateChecks.KernelKGC31M24.repG l
 
 @[expose] noncomputable def b0 : Equiv.Perm (Fin 24) := (elt (oW.headD []) : G₀)
 
@@ -45,21 +39,21 @@ theorem rep_b0 : Rep 24 b0T b0 := rep_elt _
 theorem rep_b1 : Rep 24 b1T b1 := rep_elt _
 
 theorem b0_eq : b0 = m24Rep2 :=
-  (tblEq_iff_eq rep_b0 (rep_toTable hn24 _)).mp c_b0
+  (KS.Tbl.tblEq_iff_eq rep_b0 (rep_toTable GH74.GLS.C3.Layer1.Bk.M12.hn24 _)).mp c_b0
 
 theorem b1_eq : b1 = m24Rep1 :=
-  (tblEq_iff_eq rep_b1 (rep_toTable hn24 _)).mp c_b1
+  (KS.Tbl.tblEq_iff_eq rep_b1 (rep_toTable GH74.GLS.C3.Layer1.Bk.M12.hn24 _)).mp c_b1
 
 theorem closure_size_le :
     ∀ r ∈ m24InvReps, (Native.conjClosure 24 (pairTables m24gA m24gB) (pairTables m24gA⁻¹ m24gB⁻¹)
       (toTable r) 40000).1.size ≤ (conjClass m24Certificate.originalSubgroup r).ncard := by
-  obtain ⟨hok, -, -⟩ := m24_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   obtain ⟨hr1, hro1, -⟩ := m24_rep_data1
   obtain ⟨hr2, hro2, -⟩ := m24_rep_data2
   have hA : m24gA ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)
   have hB : m24gB ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)
-  refine (exists_conj_of_repsOK hn24 m24Certificate m24Certificate_check
-    (pairTables_spec hn24 hA hB) 1 (fun h hh => by simpa using hh) (by norm_num) m24InvReps
+  refine (exists_conj_of_repsOK GH74.GLS.C3.Layer1.Bk.M12.hn24 m24Certificate m24Certificate_check
+    (pairTables_spec GH74.GLS.C3.Layer1.Bk.M12.hn24 hA hB) 1 (fun h hh => by simpa using hh) (by norm_num) m24InvReps
     ?_ 40000 hok).2
   intro r hr
   rw [m24InvReps_eq] at hr
@@ -70,7 +64,7 @@ theorem closure_size_le :
 
 theorem centralizerIn_b0 :
     centralizerIn NativeSporadic.M24 b0 = m24CentQ2.originalSubgroup := by
-  obtain ⟨-, hsz, -⟩ := m24_oddcore_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   obtain ⟨-, -, hK, hKc, -⟩ := m24_rep_data2
   rw [m24InvReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
@@ -78,11 +72,11 @@ theorem centralizerIn_b0 :
   refine centralizerIn_eq_of_le _ _ hK (c := 11385) ?_ ?_
   · rw [← hsz.2]
     exact closure_size_le _ (by rw [m24InvReps_eq]; simp)
-  · rw [hKc, m24Certificate_originalSubgroup, m24_card]
+  · rw [hKc, m24Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M24]
 
 theorem centralizerIn_b1 :
     centralizerIn NativeSporadic.M24 b1 = m24CentQ1.originalSubgroup := by
-  obtain ⟨-, hsz, -⟩ := m24_oddcore_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   obtain ⟨-, -, hK, hKc, -⟩ := m24_rep_data1
   rw [m24InvReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
@@ -90,7 +84,7 @@ theorem centralizerIn_b1 :
   refine centralizerIn_eq_of_le _ _ hK (c := 31878) ?_ ?_
   · rw [← hsz.1]
     exact closure_size_le _ (by rw [m24InvReps_eq]; simp)
-  · rw [hKc, m24Certificate_originalSubgroup, m24_card]
+  · rw [hKc, m24Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M24]
 
 theorem card_eq_countP_of_centralizerIn {b : Equiv.Perm (Fin 24)} {Q : RawSchreierDatum 24}
     (hQ : ValidSchreier Q) (hC : centralizerIn NativeSporadic.M24 b = Q.originalSubgroup)
@@ -101,7 +95,7 @@ theorem card_eq_countP_of_centralizerIn {b : Equiv.Perm (Fin 24)} {Q : RawSchrei
   have hmem : ∀ g, P g → g ∈ NativeSporadic.M24 → g ∈ Q.originalSubgroup := fun g hP hg => by
     rw [← hC]
     exact mem_centralizerIn.mpr ⟨hg, hPb g hP⟩
-  rw [countP_eq_of_forall₂ (forall₂_allTables hn24 Q) (q := fun g => decide (P g))
+  rw [countP_eq_of_forall₂ (forall₂_allTables GH74.GLS.C3.Layer1.Bk.M12.hn24 Q) (q := fun g => decide (P g))
     (fun T g hT _ => by rw [hfP T g hT, decide_eq_true_iff]), List.countP_reverse,
     ← card_subtype_eq_countP Q.originalSubgroup (enumeration Q) (enumeration_nodup Q hQ)
       (mem_enumeration_iff Q hQ) P]
@@ -116,14 +110,14 @@ theorem card_eq_countP_cb0
     {P : Equiv.Perm (Fin 24) → Prop} [DecidablePred P]
     (hfP : ∀ T g, Rep 24 T g → (f T = true ↔ P g)) (hPb : ∀ g, P g → g * b0 = b0 * g) :
     Nat.card {x : NativeSporadic.M24 // P x} = cb0T.countP f :=
-  card_eq_countP_of_centralizerIn m24_oddcore_cent2.1 centralizerIn_b0 hfP hPb
+  card_eq_countP_of_centralizerIn CertificateChecks.KernelSporSch.M24OC.cent2.1 centralizerIn_b0 hfP hPb
 
 theorem card_eq_countP_cb1
     {f : Table → Bool}
     {P : Equiv.Perm (Fin 24) → Prop} [DecidablePred P]
     (hfP : ∀ T g, Rep 24 T g → (f T = true ↔ P g)) (hPb : ∀ g, P g → g * b1 = b1 * g) :
     Nat.card {x : NativeSporadic.M24 // P x} = cb1T.countP f :=
-  card_eq_countP_of_centralizerIn m24_oddcore_cent1.1 centralizerIn_b1 hfP hPb
+  card_eq_countP_of_centralizerIn CertificateChecks.KernelSporSch.M24OC.cent1.1 centralizerIn_b1 hfP hPb
 
 theorem forall₂_words (ws : List (List ℤ)) :
     List.Forall₂ (Rep 24) (ws.map (wordT 24 gensT))
@@ -135,9 +129,9 @@ theorem forall₂_words (ws : List (List ℤ)) :
 theorem commT_b0_of_mem
     {T : Table} (hT : T ∈ cb0T) :
     commT 24 b0T T = true := by
-  obtain ⟨g, hg, hTg⟩ := exists_rep_of_mem (forall₂_allTables hn24 m24CentQ2) hT
-  rw [List.mem_reverse, mem_enumeration_iff _ m24_oddcore_cent2.1, ← centralizerIn_b0] at hg
-  rw [commT_iff rep_b0 hTg]
+  obtain ⟨g, hg, hTg⟩ := exists_rep_of_mem (forall₂_allTables GH74.GLS.C3.Layer1.Bk.M12.hn24 m24CentQ2) hT
+  rw [List.mem_reverse, mem_enumeration_iff _ CertificateChecks.KernelSporSch.M24OC.cent2.1, ← centralizerIn_b0] at hg
+  rw [OddStandard.commT_iff rep_b0 hTg]
   exact (mem_centralizerIn.mp hg).2.symm
 
 theorem card_le_cosetCount
@@ -154,20 +148,20 @@ theorem card_le_cosetCount
   refine (sum_map_eq_of_forall₂ hrs fun rT r hr _ => ?_).symm
   rw [card_eq_countP_cb0 (P := fun c => c * b0 = b0 * c ∧ P (r * c))
     (f := fun c => commT 24 b0T c && f (compT 24 rT c)) (fun T g hT => by
-      rw [Bool.and_eq_true, commT_iff rep_b0 hT, hfP _ _ (Rep.compT hr hT)]
+      rw [Bool.and_eq_true, OddStandard.commT_iff rep_b0 hT, hfP _ _ (Rep.compT hr hT)]
       exact ⟨fun h => ⟨h.1.symm, h.2⟩, fun h => ⟨h.1.symm, h.2⟩⟩) fun g h => h.1]
   refine List.countP_congr fun c hc => ?_
   rw [commT_b0_of_mem hc, Bool.true_and]
 
 theorem exists_invTab {t : G₀}
     (ht : orderOf t = 2) : ∃ T ∈ invs, Rep 24 T (t : Equiv.Perm (Fin 24)) := by
-  obtain ⟨hok, -, -⟩ := m24_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   obtain ⟨hr1, hro1, -⟩ := m24_rep_data1
   obtain ⟨hr2, hro2, -⟩ := m24_rep_data2
   have hA : m24gA ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)
   have hB : m24gB ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)
-  refine exists_tab_of_repsOK hn24 m24Certificate m24Certificate_check
-    (pairTables_spec hn24 hA hB) 1 (fun h hh => by simpa using hh) (by norm_num) m24InvReps
+  refine exists_tab_of_repsOK GH74.GLS.C3.Layer1.Bk.M12.hn24 m24Certificate m24Certificate_check
+    (pairTables_spec GH74.GLS.C3.Layer1.Bk.M12.hn24 hA hB) 1 (fun h hh => by simpa using hh) (by norm_num) m24InvReps
     ?_ 40000 hok (t : Equiv.Perm (Fin 24)) ?_ ?_
   · intro r hr
     rw [m24InvReps_eq] at hr

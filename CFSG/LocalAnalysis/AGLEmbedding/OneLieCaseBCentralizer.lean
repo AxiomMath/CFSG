@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CoprimeSup
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux2
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieOpMbar
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

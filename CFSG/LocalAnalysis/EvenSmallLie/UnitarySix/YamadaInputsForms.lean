@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsInvol
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -118,9 +119,6 @@ theorem binSL_injective : Function.Injective (binSL n F) := by
   ext i j
   have := congrFun (congrFun (congrArg Subtype.val h) i) j
   exact (ZMod.castHom (dvd_refl 2) F).injective this
-
-theorem sq_eq_self_of_charTwo_zmod : ∀ a : ZMod 2, a ^ 2 = a := by
-  decide
 
 theorem exists_zmod_eq_of_sq_eq_self {x : F} (hx : x ^ 2 = x) :
     ∃ a : ZMod 2, ZMod.castHom (dvd_refl 2) F a = x := by
@@ -292,7 +290,7 @@ theorem inv_eq_self_of_mul_self {J₀ : GL (Fin n) F}
 theorem fixSub_stdSL_graphField {J₀ : GL (Fin n) F} (hJ : (J₀ : Matrix (Fin n) (Fin n) F) * J₀ = 1)
     (σ : F ≃+* F) : fixSub (stdSL n F J₀ σ 1) = slUnitary (σ : F →+* F) J₀ := by
   ext x
-  rw [mem_fixSub, mem_slUnitary, RingEquiv.coe_toRingHom]
+  rw [mem_fixSub, mem_slUnitary, RingHom.coe_coe]
   set J := (J₀ : Matrix (Fin n) (Fin n) F)
   set M := (x : Matrix (Fin n) (Fin n) F)
   set M' := ((x⁻¹ : SL(n, F)) : Matrix (Fin n) (Fin n) F)
@@ -437,10 +435,6 @@ theorem eq_one_of_graphField_eq_mul (hF : Nat.card F = 4) {σ : F ≃+* F}
   rw [hc, hc1, Matrix.SpecialLinearGroup.coe_one, map_one]
 
 variable {G : Type*} [Group G] {K : Subgroup G}
-
-theorem commutator_map_eq_of_perfect {A B : Type*} [Group A] [Group B] (f : A →* B)
-    {S : Subgroup A} (hS : ⁅S, S⁆ = S) : ⁅S.map f, S.map f⁆ = S.map f := by
-  rw [← Subgroup.map_commutator, hS]
 
 end Unitary
 

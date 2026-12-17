@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 import CFSG.FeitThompson.Local.MaximalIntersectionSylowNormalizerControl
 import CFSG.FeitThompson.Representations.CoprimeAutomorphismCosetPartition
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -15,16 +16,6 @@ set_option maxSynthPendingDepth 3
 namespace CFSG.FeitThompson
 
 open Pointwise Subgroup
-
-theorem conjugatesOfSet_eq_iUnion {G : Type*} [Group G] (S : Set G) :
-    Group.conjugatesOfSet S = ⋃ g : G, (fun x => g⁻¹ * x * g) '' S := by
-  ext x
-  simp only [Group.mem_conjugatesOfSet_iff, Set.mem_iUnion, Set.mem_image, isConj_iff]
-  constructor
-  · rintro ⟨a, ha, c, rfl⟩
-    exact ⟨c⁻¹, a, ha, by group⟩
-  · rintro ⟨g, a, ha, rfl⟩
-    exact ⟨a, ha, g⁻¹, by group⟩
 
 variable {G : Type*} [Group G]
 
@@ -120,7 +111,7 @@ theorem isTIWithNormalizer : IsTIWithNormalizer ((H : Set G) \ {1}) N where
     have hg' : g⁻¹ ∉ N := fun hcon => hg (by simpa using N.inv_mem hcon)
     refine Set.disjoint_iff_inter_eq_empty.2
       (Eq.trans ?_ (hc.inter_conj_image_eq_empty g⁻¹ hg'))
-    exact congrArg _ (Set.image_congr' fun x => by simp)
+    exact congrArg _ (Set.image_congr' rfl fun x => by simp)
 
 theorem le_normalizer_K : W2 ≤ normalizer (K : Set G) := by
   intro w hw
@@ -185,7 +176,7 @@ variable [Finite G]
 
 theorem coprime_natCard_H_U : (Nat.card H).Coprime (Nat.card U) := by
   have hprod : Nat.card K = Nat.card H * Nat.card U := by
-    have h := natCard_mul_mul_natCard_inf H U
+    have h := card_setMul_mul_card_inf H U
     rw [hc.disjoint_H_U.eq_bot] at h
     simp only [Subgroup.card_bot, mul_one] at h
     rw [← h]

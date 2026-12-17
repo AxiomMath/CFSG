@@ -114,3 +114,32 @@ theorem usetX_eq_iUset (hθ : NearFunctor p A θ) (hX : X ∈ mtil p A θ) :
 end Compare
 
 end CFSG.SignalizerFunctorTheorem.McBride.Near
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm32
+open scoped commutatorElement
+variable {Γ : Type*} [Group Γ] {A : Subgroup Γ} {X : Subgroup Γ} {Y : Subgroup Γ} {X₁ : Subgroup Γ} {X₂ : Subgroup Γ}
+
+public theorem secCen_of_mem_iPairsY (hP : (X₁, X₂) ∈ iPairsY A X Y) :
+    secCenIn (X₁ ⊔ cenIn X (A : Set Γ)) X₁ X₂ = X₂ := hP.1.2.2.2
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm32
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm32
+open scoped commutatorElement
+variable {Γ : Type*} [Group Γ] {A : Subgroup Γ} {X : Subgroup Γ} {Y : Subgroup Γ} {X₁ : Subgroup Γ} {X₂ : Subgroup Γ}
+
+public theorem chief_of_mem_iPairsY (hP : (X₁, X₂) ∈ iPairsY A X Y) :
+    IsChiefFactorOf (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) X₁ X₂ := hP.1.2.2.1
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm32
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm32
+open scoped commutatorElement
+variable {Γ : Type*} [Group Γ] {A : Subgroup Γ} {X : Subgroup Γ} {Y : Subgroup Γ} {X₁ : Subgroup Γ} {X₂ : Subgroup Γ}
+
+public theorem inf_eq_of_mem_iPairsY (hP : (X₁, X₂) ∈ iPairsY A X Y) :
+    X₂ ⊓ cenIn X (A : Set Γ) = Y := hP.2
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm32

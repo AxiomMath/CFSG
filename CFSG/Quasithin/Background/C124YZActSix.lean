@@ -51,7 +51,7 @@ theorem exists_perm_of_normalizes_six (φ : MulAut (DM 6))
   have hS : ∀ s : DM 6, s * s = 1 := fun s =>
     QuotientGroup.induction_on s fun m => by
       rw [← QuotientGroup.mk_mul]
-      exact congrArg QuotientGroup.mk (Subtype.ext (G6.permMod_mul_self _))
+      exact congrArg QuotientGroup.mk (Subtype.ext (CGT.PushingUpLit.CGT6.fx_mul_self _))
   obtain ⟨ρ, hρ⟩ := B42Alt6.N6Model.le_range n6Model hS
     (Subgroup.equivMapOfInjective (alternatingGroup (Fin 6)) (dAct 6)
       (dAct_injective (by norm_num))).symm hφN
@@ -100,10 +100,10 @@ theorem transport_six (E : Entry X T V L R 6 hV)
     intro g hg u hu h1
     have h3 := (hβ₀k u).1 h1
     have h4 : g (u : IntMod V hV) ∈ fixV (autI hV L) ⊓ commV (autI hV L) :=
-      ⟨apply_mem_fixV (hXsN hg) h3.1, hu⟩
+      ⟨fixV_apply_mem_of_mem_normalizer (hXsN hg) h3.1, hu⟩
     exact (hβ₀k _).2 h4
   obtain ⟨ι, hι, hιπ, hβe⟩ := exists_embedding_of_normalizer hLsXs (commV (autI hV L))
-    (fun g hg u hu => apply_mem_commV (hXsN hg) hu)
+    (fun g hg u hu => commV_apply_mem_of_mem_normalizer (hXsN hg) hu)
     (act := dAct 6) (fun ρ hρ => dAct_faithful (by norm_num) ρ hρ)
     exists_perm_of_normalizes_six π hπs β hβ₀s hβπ hkerinv
     (fun g hg l hl => (Subgroup.mem_normalizer_iff.1 (hXsN hg) l).1 hl)

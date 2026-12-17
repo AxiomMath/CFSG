@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OSpThreeLayer
 public import CFSG.LieType.SemisimpleCentralizers.HeldCompTrivSU
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalanceBasic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -320,7 +322,7 @@ theorem exists_traceFrame_of_cfg_sp {K : Type} [Field K] [Finite K] [CharP K 2]
     dsimp [cc]
     exact div_ne_zero hβ_pair hT_pair
   have hcc1 : cc = 1 := by
-    rcases CFSG.StandardType.ChoiceTwo.eq_zero_or_eq_one hK cc with h | h
+    rcases eq_zero_or_one_of_card_two hK cc with h | h
     · exact absurd h hcc0
     · exact h
   have hβT : F.β = T := by

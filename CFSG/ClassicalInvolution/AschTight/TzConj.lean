@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP1Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -9,50 +12,6 @@ namespace CFSG.ClassicalInvolution.Disconnected.AschTight
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_mul_self_eq_one {H : Subgroup G} {b : G} (hb : b * b = 1)
-    (h : ∀ x ∈ H, b * x * b⁻¹ ∈ H) : b ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h1 := h _ hx
-  have e : b * (b * x * b⁻¹) * b⁻¹ = (b * b) * x * (b * b)⁻¹ := by group
-  rwa [e, hb, one_mul, inv_one, mul_one] at h1
-
-theorem mem_or_mul_mem_of_mem_sup_zpowers {R : Subgroup G} {t : G} (ht : t * t = 1)
-    (htN : t ∈ Subgroup.normalizer (R : Set G)) {x : G} (hx : x ∈ R ⊔ Subgroup.zpowers t) :
-    x ∈ R ∨ x * t ∈ R := by
-  have hle : Subgroup.zpowers t ≤ Subgroup.normalizer (R : Set G) :=
-    Subgroup.zpowers_le.mpr htN
-  have hx' : x ∈ ((R ⊔ Subgroup.zpowers t : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left R _ hle] at hx'
-  obtain ⟨r, hr, s, hs, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rwa [← two_mul, zpow_mul, h2, one_zpow, mul_one]
-  · right
-    rwa [zpow_add_one, zpow_mul, h2, one_zpow, one_mul, mul_assoc, ht, mul_one]
-
-theorem mul_self_mem_of_mem_sup_zpowers {R : Subgroup G} {t : G} (ht : t * t = 1)
-    (htN : t ∈ Subgroup.normalizer (R : Set G)) {x : G} (hx : x ∈ R ⊔ Subgroup.zpowers t) :
-    x * x ∈ R := by
-  rcases mem_or_mul_mem_of_mem_sup_zpowers ht htN hx with h | h
-  · exact R.mul_mem h h
-  · have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-    have hconj : t * (x * t) * t⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp htN _).mp h
-    have e : x * t * (t * (x * t) * t⁻¹) = x * x := by
-      rw [ht']
-      simp only [mul_assoc]
-      rw [ht, mul_one, ← mul_assoc t t x, ht, one_mul]
-    rw [← e]
-    exact R.mul_mem h hconj
-
-theorem closure_pair_eq_sup_zpowers (a b : G) :
-    Subgroup.closure ({a, b} : Set G) = Subgroup.zpowers a ⊔ Subgroup.zpowers b := by
-  rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-    ← Subgroup.zpowers_eq_closure]
 
 theorem zpow_eq_zpow_of_mul_self_eq_one {g : G} {i j : ℤ} (hi : g ^ i * g ^ i = 1)
     (hj : g ^ j * g ^ j = 1) (hi1 : g ^ i ≠ 1) (hj1 : g ^ j ≠ 1) : g ^ i = g ^ j := by
@@ -114,7 +73,7 @@ theorem exists_conj_eq_mul_of_isSemidihedral [Finite G] {R : Subgroup G} {z t : 
     rw [hk, zpow_mul, zpow_two]
     exact R.zpow_mem ha2 _
   have hbN : b ∈ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_mul_self_eq_one hb2 fun x hx => ?_
+    refine normalizer_of_stable hb2 fun x hx => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     rw [← conj_zpow, hbab]
     exact Subgroup.zpow_mem _ (Subgroup.pow_mem _ (Subgroup.mem_zpowers a) _) _
@@ -122,7 +81,7 @@ theorem exists_conj_eq_mul_of_isSemidihedral [Finite G] {R : Subgroup G} {z t : 
     rw [← closure_pair_eq_sup_zpowers, hcl]
     exact htP
   obtain ⟨i, hi⟩ : ∃ i : ℤ, a ^ i = t * b := by
-    rcases mem_or_mul_mem_of_mem_sup_zpowers hb2 hbN htab with h | h
+    rcases mem_or_mul_mem_of_mem_sup hb2 hbN htab with h | h
     · exact absurd h htA
     · exact Subgroup.mem_zpowers_iff.mp h
   have hti : t = a ^ i * b := by rw [hi, mul_assoc, hb2, mul_one]
@@ -200,7 +159,7 @@ theorem exists_conj_eq_mul_of_isWreathed [Finite G] {R V : Subgroup G} {z t : G}
     rw [show b * (a ^ i * c ^ j) * b⁻¹ = (b * a * b⁻¹) ^ i * (b * c * b⁻¹) ^ j by
       rw [conj_zpow, conj_zpow]; group, hbac, hbca]
   have hbB : b ∈ Subgroup.normalizer (B : Set G) := by
-    refine mem_normalizer_of_mul_self_eq_one hb2 fun x hx => ?_
+    refine normalizer_of_stable hb2 fun x hx => ?_
     obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_sup hac (hB ▸ hx)
     rw [hconj, ← hB]
     exact Subgroup.mul_mem _
@@ -211,7 +170,7 @@ theorem exists_conj_eq_mul_of_isWreathed [Finite G] {R V : Subgroup G} {z t : G}
       ← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure,
       sup_assoc]
   have hPB : ∀ x ∈ R ⊔ V, x ∈ B ∨ x * b ∈ B := fun x hx =>
-    mem_or_mul_mem_of_mem_sup_zpowers hb2 hbB (hP ▸ hx)
+    mem_or_mul_mem_of_mem_sup hb2 hbB (hP ▸ hx)
   have hac1 : ∀ x ∈ Subgroup.zpowers a, x ∈ Subgroup.zpowers c → x = 1 := by
     intro x hxa hxc
     by_contra hx1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L78Side
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,17 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private lemma sec7l78_eq_one_or_eq_of_mem_zpowers_of_sq_eq_one {s u : G} (hs : s * s = 1)
-    (hu : u ∈ zpowers s) : u = 1 ∨ u = s := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hu
-  have h2 : s ^ (2 : ℤ) = 1 := by rw [zpow_two, hs]
-  have hku : u = s ^ (k % 2) := by
-    rw [← hk]
-    exact zpow_eq_zpow_emod k h2
-  rcases Int.emod_two_eq_zero_or_one k with hk0 | hk1
-  · left; rw [hku, hk0]; simp
-  · right; rw [hku, hk1]; simp
 
 theorem sec7l78_exists_r2 [Finite G] (hP : Asc82Tab6P) {L L' P P' B D A : Subgroup G} {t s : G}
     (hsL : Sec7L78Side L P B A t) (hsL' : Sec7L78Side L' P' D A s) (hne : A ≠ zpowers t ⊔ B) :
@@ -42,7 +32,7 @@ theorem sec7l78_exists_r2 [Finite G] (hP : Asc82Tab6P) {L L' P P' B D A : Subgro
   have hf_surj : Function.Surjective f := by
     rintro ⟨a, ha⟩
     obtain ⟨u, huA, huc, b, hbD, rfl⟩ := Sec7L78Side.decomp hP hsL' a ha
-    rcases sec7l78_eq_one_or_eq_of_mem_zpowers_of_sq_eq_one
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self
       (hsL'.A_sq s hsL'.c_mem) (hsub u huA huc) with hu1 | hus
     · refine ⟨Sum.inl ⟨b, hbD⟩, Subtype.ext ?_⟩
       dsimp [f]

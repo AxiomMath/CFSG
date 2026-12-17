@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NLem14325i
 public import CFSG.Quasithin.Vol2.Ch10SecQ4H4
 public import CFSG.Quasithin.H13.L32NLem14325e
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +63,7 @@ theorem not_cent : x ∉ Subgroup.centralizer (vH T L V : Set G) := fun hxc =>
     (C.mem_cHat_of_mem_centralizer (zUg_le_kI X.x_mem) hxc))
 
 theorem elem : IsElemAbelian 2 (vP T V c) :=
-  C10E4.isElemAbelian_two_of_le C.ctx.red.2.2.1 X.vP_le
+  LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono C.ctx.red.2.2.1 X.vP_le
 
 theorem hyp61 : G64.Hyp61 (autI X.elem (l32nH T V)) (C10E4.transvI X.elem X.x_H) :=
   C10E4.hyp61_autI X.elem C.sqtk C.ctx.red X.x_H X.c_mem X.c_ne X.tr X.not_cent
@@ -84,7 +85,7 @@ theorem cent_vH {k : G} (hk : k ∈ kI T V g)
   refine C.ctx.red.2.2.2 (kI T V g ⊓ Subgroup.centralizer (vP T V c : Set G))
     (inf_le_left.trans C.kI_le)
     (fun h hh => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_kI hh, le_normalizer_centralizer (H_le_normalizer_vP c hh)⟩)
+      ⟨le_normalizer_kI hh, mem_normalizer_centralizer_of_mem_normalizer (H_le_normalizer_vP c hh)⟩)
     (fun d hd => ⟨1, by
       have := C10E4.sq_mem_centralizer (V := vH T L V) hU2
         (fun w hw => X.comm_mem_vP hd.1 (C.ctx.vH_le hw)) hd.2

@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.Sporadic.OddCore.S129060K
 public import Certificates.Kernel.Sporadic.Suz.EndK
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSuzEndModel
+import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -17,23 +19,8 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KS.SporSch CFSG.Spora
 @[expose] noncomputable def aP (k : Nat) : Equiv.Perm (Fin 1782) :=
   permOfArr 1782 (unpack 1782 11 (A k))
 
-theorem strictB_val (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bIf_ff {c : Bool} (h : bIf(c, false, true) = true) : c = false := by
-  cases c <;> revert h <;> decide
-
-theorem bIf_tt {c x : Bool} (h : bIf(c, true, x) = true) : c = true ∨ x = true := by
-  cases c
-  · exact Or.inr h
-  · exact Or.inl rfl
-
 theorem ap {P : Nat} {x : Equiv.Perm (Fin 1782)} (h : PRep 1782 11 P x) (p : Fin 1782) :
     ((x p : Fin 1782) : ℕ) = fv P p := (h p).symm
-
-theorem ext1782 {x y : Equiv.Perm (Fin 1782)}
-    (h : ∀ p : Fin 1782, ((x p : Fin 1782) : ℕ) = y p) : x = y :=
-  Equiv.ext fun p => Fin.ext (h p)
 
 theorem pA {k : Nat} (hk : k < 6) : PRep 1782 11 (A k) (aP k) ∧ PRep 1782 11 (AI k) (aP k)⁻¹ := by
   have h := pOK
@@ -57,7 +44,7 @@ theorem itr_eq {P : Nat} {x : Equiv.Perm (Fin 1782)} (h : PRep 1782 11 P x) :
 
 theorem pow_of {P : Nat} {x : Equiv.Perm (Fin 1782)} (h : PRep 1782 11 P x) {d : Nat}
     (hc : ∀ p < 1782, Nat.beq (itr d P p) p = true) : x ^ d = 1 :=
-  ext1782 fun p => by
+  CertificateChecks.KernelSpor.SuzEnd.ext1782 fun p => by
     rw [itr_eq h, Equiv.Perm.one_apply]
     exact Nat.eq_of_beq_eq_true (hc p p.2)
 
@@ -80,7 +67,7 @@ theorem cube {j : Nat} (hj : j < 5) : aP j ^ 3 = 1 := by
 theorem comm_of_fv {P Q : Nat} {x y : Equiv.Perm (Fin 1782)} (hx : PRep 1782 11 P x)
     (hy : PRep 1782 11 Q y) (hc : ∀ p < 1782, Nat.beq (fv P (fv Q p)) (fv Q (fv P p)) = true) :
     x * y = y * x :=
-  ext1782 fun p => by
+  CertificateChecks.KernelSpor.SuzEnd.ext1782 fun p => by
     simp only [Equiv.Perm.mul_apply, ap hx, ap hy]
     exact Nat.eq_of_beq_eq_true (hc p p.2)
 
@@ -99,7 +86,7 @@ theorem conj_gen {C CI P : Nat} {c e t : Equiv.Perm (Fin 1782)} (hc : PRep 1782 
     (hci : PRep 1782 11 CI c⁻¹) (he : PRep 1782 11 P e) {F : Nat → Nat}
     (ht : ∀ p : Fin 1782, ((t p : Fin 1782) : ℕ) = F p)
     (h : ∀ p : Fin 1782, Nat.beq (fv C (fv P (fv CI p))) (F p) = true) : c * e * c⁻¹ = t :=
-  ext1782 fun p => by
+  CertificateChecks.KernelSpor.SuzEnd.ext1782 fun p => by
     simp only [Equiv.Perm.mul_apply, ap hc, ap hci, ap he, ht]
     exact Nat.eq_of_beq_eq_true (h p)
 
@@ -127,23 +114,23 @@ theorem ph_ne {e₀ e₁ e₂ e₃ e₄ : ℕ} (h₀ : e₀ < 3) (h₁ : e₁ < 
   unfold wK at h
   have h' := allN_spec (allN_spec (allN_spec (allN_spec (allN_spec h e₀ h₀) e₁ h₁) e₂ h₂) e₃ h₃)
     e₄ h₄
-  rcases bIf_tt h' with hz | hw
+  rcases MaxD2.bor_e h' with hz | hw
   · exact absurd (Nat.eq_of_beq_eq_true hz) hne
-  · rw [strictB_val] at hw
+  · rw [CFSG.KS.PF.strictB_eqP] at hw
     obtain ⟨hq, hm⟩ := (bAnd_iff _ _).1 hw
     have hq' : wt e₀ e₁ e₂ e₃ e₄ < 1782 := Nat.blt_eq.mp hq
     intro h1
     have e := ev_eq e₀ e₁ e₂ e₃ e₄ ⟨_, hq'⟩
     rw [h1, Equiv.Perm.one_apply] at e
     rw [← e, Nat.beq_refl] at hm
-    exact Bool.false_ne_true (bIf_ff hm).symm
+    exact Bool.false_ne_true (MaxD2.bnot_e hm).symm
 
 theorem nc : aP 5 * aP 0 * (aP 5)⁻¹ ≠ aP 0 := by
   have h := ncOK
   unfold ncK at h
   obtain ⟨p, hp, hn⟩ := anyN_spec h
   exact nconj_gen (pA (k := 5) (by norm_num)).1 (pA (k := 5) (by norm_num)).2
-    (pA (k := 0) (by norm_num)).1 ⟨p, hp, bIf_ff hn⟩
+    (pA (k := 0) (by norm_num)).1 ⟨p, hp, MaxD2.bnot_e hn⟩
 
 @[expose] noncomputable def AS : Subgroup (Equiv.Perm (Fin 1782)) :=
   Subgroup.closure (Set.range fun j : Fin 5 => aP j)

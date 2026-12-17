@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthData
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCData
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -93,7 +94,7 @@ theorem orth_block_cases [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n) (R : 
     (hR : (R : Matrix (Fin n) (Fin n) K)ᵀ = R) :
     Group.IsSolvable (omegaR R) ∨ IsQuasisimple (omegaR R) ∨
       (n = 4 ∧ Nat.card K ≠ 3 ∧ SplitBlockData R) := by
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   set Q := CatalogueBLinearHigherB.matrixQuadraticForm R with hQ
   have hQnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hK R hR
@@ -190,13 +191,6 @@ theorem orth_block_cases [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n) (R : 
     obtain ⟨-, -, -, -, -, -, -, -, hq⟩ := h6c hodd (by rw [hdim]; exact h) hT
     exact Or.inr (Or.inl (hquasi hq))
 
-theorem card_center_SL_two {F : Type*} [Field F] [Finite F] (hF : ringChar F ≠ 2) :
-    Nat.card (center SL(2, F)) = 2 := by
-  rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 2)).toEquiv,
-    Fintype.card_fin]
-  have : CharP F (ringChar F) := ringChar.charP F
-  exact (IsPrimitiveRoot.neg_one (ringChar F) hF).card_rootsOfUnity
-
 theorem card_traceZeroSpecialImage [Finite K] (hK : ringChar K ≠ 2) :
     Nat.card (traceZeroSpecialImage K) * 2 = Nat.card SL(2, K) := by
   set f := CatalogueBOrthogonal.traceZeroOrthogonalAction.comp
@@ -232,7 +226,7 @@ theorem card_traceZeroSpecialImage [Finite K] (hK : ringChar K ≠ 2) :
 theorem card_omegaR_three [Finite K] (hK : ringChar K ≠ 2) (hK3 : Nat.card K ≠ 3)
     (R : GL (Fin 3) K) (hR : (R : Matrix (Fin 3) (Fin 3) K)ᵀ = R) :
     Nat.card (omegaR R) * 2 = Nat.card SL(2, K) := by
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   set Q := CatalogueBLinearHigherB.matrixQuadraticForm R with hQ
   have hQnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hK R hR
   have hdim : Module.finrank K (Fin 3 → K) = 3 := Module.finrank_fin_fun K

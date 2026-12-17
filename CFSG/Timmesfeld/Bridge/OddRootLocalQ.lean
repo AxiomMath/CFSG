@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Bridge.OddRootCompl
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

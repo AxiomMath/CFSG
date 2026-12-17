@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32AC50j
 public import CFSG.Quasithin.H13.L32AC50g
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,8 +31,8 @@ theorem lemma14_7_50_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.St
   · have hPT : (T.subgroupOf H).map π' = Alt7.taSub := by
       rcases hT with ⟨htop, -⟩ | ⟨-, hPT⟩
       · exfalso
-        have h1 := Alt7.card_alt7
-        rw [← hr, htop, Subgroup.card_top, Alt7.card_perm7] at h1
+        have h1 := card_alt7
+        rw [← hr, htop, Subgroup.card_top, card_perm_seven] at h1
         omega
       · exact hPT
     exact false_of_four h1222 h1332 h1334 h29 S hker' hr hPT hIn hΔ hst

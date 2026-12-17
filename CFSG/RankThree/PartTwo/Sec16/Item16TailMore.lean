@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofDefs
 public import CFSG.Sporadic.Schreier.Co1WeightChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -26,7 +27,7 @@ theorem false_of_l34 {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c
     (h1510 : Item1510 A) (hBr : Step169TwoBridge) : False := by
   obtain ⟨c', L', hL', hc', hempty⟩ := h1510
   rw [hΩ, Set.mem_singleton_iff] at hc'
-  have hL'c : L' ∈ lA A c := lA_eq_of_zpowers_eq hc' ▸ hL'
+  have hL'c : L' ∈ lA A c := Sec13.lA_congr hc' ▸ hL'
   have h3L : 3 ∣ Nat.card L := by
     have h1 : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 20160 := by
       have hc := KFacts.KS14.card_projSL_three_mul_gcd (GaloisField 2 2)
@@ -58,7 +59,7 @@ theorem mem_scriptQ_of_le_of_normal {A : Subgroup G} {a : G}
         hΘ3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
     have hle : Θ ⊓ Subgroup.centralizer (B : Set G) ≤
         pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G)) :=
-      le_pPrimeCoreOf inf_le_right (le_normalizer_inf (hCB.trans hCΘ) Subgroup.le_normalizer)
+      le_pPrimeCoreOf inf_le_right (le_normalizer_inf' (hCB.trans hCΘ) Subgroup.le_normalizer)
         hcop
     exact ((inf_le_inf_right _ hRΘ).trans hle).trans (le_sup_left.trans le_sup_left)
   · have hAM := le_zpowers_sup_of_not_mem hB ha haB
@@ -82,7 +83,7 @@ theorem mem_scriptQ_of_le_of_normal {A : Subgroup G} {a : G}
         hΘ3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
     have hle : Θ ⊓ Subgroup.centralizer (A : Set G) ≤
         pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) :=
-      le_pPrimeCoreOf inf_le_right (le_normalizer_inf (hCACa.trans hCΘ) Subgroup.le_normalizer)
+      le_pPrimeCoreOf inf_le_right (le_normalizer_inf' (hCACa.trans hCΘ) Subgroup.le_normalizer)
         hcop
     exact (hleA.trans hle).trans (le_sup_right.trans le_sup_left)
 

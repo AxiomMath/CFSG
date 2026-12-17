@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.F411.SwapRed
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsG2Data
 public import CFSG.RankThree.PartTwo.KFacts.AutG2
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Milestones.ASVolI.F4Reductions
 
 public section
 
@@ -44,28 +46,6 @@ theorem burnsideF411a_inner_of_borel {Y : Type*} [Group Y] {U H : Subgroup Y}
     exact mul_inv_eq_one.1 (hUH _ hmem (H.mul_mem hτh (H.inv_mem hh)))
   rw [hFf τ hτ hfix, mul_one]
   exact ⟨u₀ * h₀, rfl⟩
-
-theorem burnsideF411a_pCoreOf_map {G E : Type} [Group G] [Group E] {f : G →* E}
-    (hf : Function.Injective f) (p : ℕ) (X : Subgroup G) :
-    pCoreOf p (X.map f) = (pCoreOf p X).map f := by
-  let e : ↥X ≃* ↥(X.map f) := X.equivMapOfInjective f hf
-  have h1 := CFSG.LieType.BorelTits.map_pCore_mulEquiv p e
-  unfold pCoreOf
-  rw [← h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem burnsideF411a_conjNormal_injective {E : Type} [Group E] {Gp : Subgroup E} [Gp.Normal]
-    (hC : Subgroup.centralizer (Gp : Set E) = ⊥) :
-    Function.Injective (MulAut.conjNormal : E →* MulAut ↥Gp) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hC]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro n hn
-  have h1 := congrArg (fun φ : MulAut ↥Gp => ((φ ⟨n, hn⟩ : ↥Gp) : E)) hx
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-  calc n * x = (x * n * x⁻¹) * x := by rw [h1]
-    _ = x * n := by group
 
 section G2
 
@@ -217,7 +197,7 @@ theorem burnsideF411a_g2_key {E : Type} [Group E] {p : ℕ} {Gp M₁ M₂ : Subg
   set ι : ↥(adjointGroup Tag.G2 K) →* E := Gp.subtype.comp χ.toMonoidHom with hιdef
   have hι : Function.Injective ι := Gp.subtype_injective.comp χ.injective
   have hrN : r ∈ Subgroup.normalizer (pCoreOf p (Gp ⊓ (M₁ ⊓ M₂)) : Set E) :=
-    burnsideF411_le_normalizer_pCoreOf_inf p hN (M₁ ⊓ M₂) hr
+    burnsideF4b_le_normalizer_pCoreOf p hN (M₁ ⊓ M₂) hr
   set β : MulAut ↥(adjointGroup Tag.G2 K) := (MulAut.congr χ).symm (MulAut.conjNormal r)
     with hβdef
   have hβ : ∀ x, ι (β x) = r * ι x * r⁻¹ := by
@@ -246,7 +226,7 @@ theorem burnsideF411a_g2_key {E : Type} [Group E] {p : ℕ} {Gp M₁ M₂ : Subg
     rw [e1, hg]
     ext y
     simp [MulAut.congr_apply, MulAut.conj_apply]
-  rw [burnsideF411a_conjNormal_injective hC hrg]
+  rw [EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC hrg]
   exact (χ g).2
 
 end G2

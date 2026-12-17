@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartTwo.Sec11.Item116
 import CFSG.RankThree.PartTwo.Sec11.Item1116NoFifteen
 import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 import CFSG.RankThree.PartTwo.Sec11.DataExistsAct
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -22,7 +27,7 @@ variable {G : Type} [Group G]
 theorem le_innerPreimage_self [Finite G] (Y : Subgroup G) : Y ≤ innerPreimage Y := by
   intro y hy
   refine mem_innerPreimage_iff.mpr ⟨Subgroup.le_normalizer hy, ?_⟩
-  rw [thetaQuotMulAut_compAction_of_mem Y hy]
+  rw [AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj Y hy]
   exact ⟨_, rfl⟩
 
 theorem mem_innerPreimage_of_commute [Finite G] {Y : Subgroup G} {z : G}
@@ -52,10 +57,10 @@ theorem exists_eq_of_mem_R (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x
   have hxD : x ∈ D := Subgroup.subset_closure (by simp)
   have hsD : s ∈ D := Subgroup.subset_closure (by simp)
   have haD : a ∈ Subgroup.normalizer (D : Set G) := by
-    refine mem_normalizer_closure_of_forall ?_
+    refine mem_normalizer_closure ?_
     rintro z (rfl | rfl)
     · exact Subgroup.zpowers_le.mpr hxD
-        (Item1119Proof.conj_mem_zpowers_of_mem_normalizer (Item1119Proof.a_mem_normalizer_x h45 h))
+        (conj_mem_zpowers_of_mem_normalizer (Item1119Proof.a_mem_normalizer_x h45 h))
     · rw [← hsa, mul_inv_cancel_right]
       exact hsD
   have hyS : y ∈ Subgroup.zpowers a ⊔ D := by
@@ -66,7 +71,7 @@ theorem exists_eq_of_mem_R (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x
     · exact Subgroup.mem_sup_right hxD
     · exact Subgroup.mem_sup_right hsD
   obtain ⟨k, w, hw, rfl⟩ := Item1119Proof.exists_zpow_mul_of_mem_sup haD hyS
-  obtain ⟨m, n, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x.symm hw
+  obtain ⟨m, n, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x.symm hw
   exact ⟨k, m, n, by group⟩
 
 theorem exists_eq_of_mem_centralizer (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
@@ -106,7 +111,7 @@ theorem exists_eq_of_mem_centralizer (h45 : Sec4.Item4_5) (h113 : Item113) (h117
   have hδ3 : ¬ (3 : ℤ) ∣ δ := by
     intro h3
     apply hxa1
-    rw [← hδ, ActOnA.zpow_eq_one_of_dvd hd3 h3]
+    rw [← hδ, zpow_eq_one_of_three_dvd hd3 h3]
   have hm3 : (3 : ℤ) ∣ m :=
     (Int.prime_three.dvd_or_dvd h3).resolve_left hδ3
   obtain ⟨m', rfl⟩ := hm3
@@ -127,16 +132,16 @@ theorem commutator_le_closure_xs (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R
     Subgroup.zpowers_le.mpr (Subgroup.zpowers_le.mpr hxD (Item1115Proof.d_mem_zpowers_x h))
       (Item1119Proof.commutator_x_a_facts h45 h).1
   have haN : a ∈ Subgroup.normalizer (D : Set G) := by
-    refine mem_normalizer_closure_of_forall ?_
+    refine mem_normalizer_closure ?_
     rintro z (rfl | rfl)
     · exact Subgroup.zpowers_le.mpr hxD
-        (Item1119Proof.conj_mem_zpowers_of_mem_normalizer (Item1119Proof.a_mem_normalizer_x h45 h))
+        (conj_mem_zpowers_of_mem_normalizer (Item1119Proof.a_mem_normalizer_x h45 h))
     · rw [← hsa, mul_inv_cancel_right]
       exact hsD
   have hxN : x ∈ Subgroup.normalizer (D : Set G) := Subgroup.le_normalizer hxD
   have hsN : s ∈ Subgroup.normalizer (D : Set G) := Subgroup.le_normalizer hsD
   have hgN : g ∈ Subgroup.normalizer (D : Set G) := by
-    refine mem_normalizer_closure_of_forall ?_
+    refine mem_normalizer_closure ?_
     rintro z (rfl | rfl)
     · have e : g * z * g⁻¹ = (z * g * z⁻¹ * g⁻¹)⁻¹ * z := by group
       rw [e]
@@ -162,7 +167,7 @@ theorem commutator_le_closure_xs (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R
       · exact hmem _ (by simp)
       · exact hgP
   rw [hPS]
-  refine commutator_closure_le ?_ ?_
+  refine commutator_le_of_gens ?_ ?_
   · rw [Subgroup.closure_le]
     rintro y (rfl | rfl | rfl | rfl)
     exacts [haN, hxN, hsN, hgN]

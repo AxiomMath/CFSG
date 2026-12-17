@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Main.P49XA
 public import CFSG.GH74.GLS.Stage1.Main.P49Bar
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -57,7 +62,7 @@ theorem central_Y_49 (hc : Closed49) (h : Ctx49 G z S K F U x y)
   · have := quat_central49 c.quatQ.choose_spec hQ₀ hnc hrQ hcomm
     exact c.Q_inv r hrQ this
   · exfalso
-    obtain ⟨q, hq, hrq⟩ := (mem_sup_zpowers_inv49 hy2 hnorm hr).resolve_left hrQ
+    obtain ⟨q, hq, hrq⟩ := (gens_mem_sup hy2 hnorm hr).resolve_left hrQ
     have hrr : r * r = q * (y * q * y⁻¹) := by
       rw [hrq]
       calc q * y * (q * y) = q * (y * q * y⁻¹) * (y * y) := by group
@@ -103,17 +108,6 @@ theorem central_Y_49 (hc : Closed49) (h : Ctx49 G z S K F U x y)
           (by rw [← hrq]; exact e)
 
 
-omit [Finite G] in
-theorem eq_one_of_mem_S_odd49 {S N : Subgroup G} (hS : IsPGroup 2 ↥S) (hN : Odd (Nat.card ↥N)) {g : G}
-    (hgS : g ∈ S) (hgN : g ∈ N) : g = 1 := by
-  obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.1 hS) ⟨g, hgS⟩
-  have hm' : orderOf g = 2 ^ m := (Subgroup.orderOf_coe (⟨g, hgS⟩ : ↥S)).trans hm
-  have hdvd : orderOf g ∣ Nat.card ↥N := Subgroup.orderOf_dvd_natCard N hgN
-  have hcop : Nat.Coprime (2 ^ m) (Nat.card ↥N) := Nat.Coprime.pow_left m (Nat.coprime_two_left.2 hN)
-  rw [hm'] at hdvd
-  have h1 : 2 ^ m = 1 := Nat.Coprime.eq_one_of_dvd hcop hdvd
-  rw [← orderOf_eq_one_iff, hm', h1]
-
 theorem centralizer_S_le_P49 (hc : Closed49) (h : Ctx49 G z S K F U x y)
     (c : R1.Setup9 G z S (S ⊓ K) (S ⊓ cSec K) (fun s => InducesFAut s K) U x u₁ u₂)
     {Q₀ : Subgroup G} (hQ₀ : Q₀ ≤ S ⊓ cSec K) (hnc : ¬ IsCyclic ↥Q₀) {s : G} (hsS : s ∈ S)
@@ -124,7 +118,7 @@ theorem centralizer_S_le_P49 (hc : Closed49) (h : Ctx49 G z S K F U x y)
   have hy2 := y_sq_one49 h
   obtain ⟨hyQ, -⟩ := y_data49 h
   by_cases hsR : s ∈ Rz S z
-  · obtain ⟨p, hp, q, hq, rfl⟩ := M.mem_sup_of_commute hPQ (hRz ▸ hsR)
+  · obtain ⟨p, hp, q, hq, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hPQ (hRz ▸ hsR)
     have hqc : ∀ x ∈ Q₀, q * x = x * q := by
       intro x hx
       have hpx : p * x = x * p := hPQ p hp x (hQ₀ hx)
@@ -145,7 +139,7 @@ theorem centralizer_S_le_P49 (hc : Closed49) (h : Ctx49 G z S K F U x y)
           simp only [Subgroup.mem_subgroupOf]
           exact iff_of_false hsR (fun hh => h.y_R (by simpa using inv_mem hh)))
       simpa [Subgroup.mem_subgroupOf] using key
-    obtain ⟨p, hp, q, hq, hpq⟩ := M.mem_sup_of_commute hPQ (hRz ▸ hr)
+    obtain ⟨p, hp, q, hq, hpq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hPQ (hRz ▸ hr)
     have hsq : s = p * (q * y) := by
       calc s = (s * y⁻¹) * y := by group
         _ = (p * q) * y := by rw [hpq]
@@ -256,7 +250,7 @@ theorem invol_CxK_eq_z49 (hc : Closed49) (h : Ctx49 G z S K F U x y) {L : Subgro
     have h2 : ⁅x, c⁻¹ * t * c⁆ ∈ S := by
       simp only [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hx.1 hts) (inv_mem hx.1)) (inv_mem hts)
-    have h3 := eq_one_of_mem_S_odd49 hS2 (TwoThin.card_pPrimeCoreOf_odd (cj c⁻¹ L)) h2 h1
+    have h3 := eq_one_of_two_odd hS2 (Stage2.Signalizer.L52Two.odd_card_O (cj c⁻¹ L)) h2 h1
     exact (commutatorElement_eq_one_iff_mul_comm.1 h3).symm
   have hP := centralizer_S_le_P49 hc h c9 hQ₀ hnc hts hcomm
   have ht'sq : (c⁻¹ * t * c) * (c⁻¹ * t * c) = 1 := by

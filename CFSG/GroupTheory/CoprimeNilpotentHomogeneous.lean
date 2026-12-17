@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.CoprimeNilpotentExtension
 public import CFSG.GroupTheory.SteinbergBSFixedPointFree
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -35,12 +36,12 @@ theorem exists_fixed_of_transitive_of_nilpotent
     rw [MulAut.mul_apply, MulAut.mul_apply]
     dsimp only [dG]
     simp only [hβ_apply, map_mul, map_inv,
-      apply_three_eq_self_of_pow_three_eq_one α hα]
+      alpha_three_apply α hα]
     group
   have hβd : β dG = dG := by
     dsimp only [dG]
     simp only [hβ_apply, map_mul, map_inv,
-      apply_three_eq_self_of_pow_three_eq_one α hα]
+      alpha_three_apply α hα]
     group
   let F' : P → P := fun x => u⁻¹ • F x
   have hF'_fix : F' p = p := by

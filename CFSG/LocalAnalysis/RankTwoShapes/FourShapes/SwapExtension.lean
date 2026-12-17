@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Presentation
 public import CFSG.CharacterTheory.Wreathed.BaseAndDerived
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -320,7 +321,7 @@ theorem homocyclic_swap_extension {R : Type*} [Group R] [Finite R] {n : ℕ} (hn
     have hcomXY : ∀ p q : ZMod (2 ^ n), fX (Multiplicative.ofAdd p) * fY (Multiplicative.ofAdd q) =
         fY (Multiplicative.ofAdd q) * fX (Multiplicative.ofAdd p) := fun p q =>
       hQcomm _ (hfXQ p) _ (hfYQ q)
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · rw [element_base_mul, hΦ, hΦ, hΦ]
       simp only [F, ofAdd_add, map_mul, hU0, mul_one]
       calc fX (Multiplicative.ofAdd a) * fX (Multiplicative.ofAdd c) *
@@ -370,7 +371,7 @@ theorem homocyclic_swap_extension {R : Type*} [Group R] [Finite R] {n : ℕ} (hn
     obtain ⟨a, b, e, rfl⟩ := hsurjW g
     change Φfun (element (2 ^ n) a b e) = 1 at hg
     rw [hΦ] at hg
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · simp only [F, hU0, mul_one, hfX, hfY] at hg
       have h1 := hψeq (Multiplicative.ofAdd a) (Multiplicative.ofAdd b) 1 1 (by
         simp only [toAdd_ofAdd, toAdd_one, ZMod.val_zero, pow_zero, mul_one]
@@ -395,7 +396,7 @@ theorem homocyclic_swap_extension {R : Type*} [Group R] [Finite R] {n : ℕ} (hn
     obtain ⟨a, b, f, rfl⟩ := hsurjW g
     change Φfun (element (2 ^ n) a b f) ∈ Q ↔ element (2 ^ n) a b f ∈ baseSubgroup (2 ^ n)
     rw [element_mem_base, hΦ]
-    rcases swap_exponent_cases f with rfl | rfl
+    rcases zmod2_cases f with rfl | rfl
     · simp only [F, hU0, mul_one, iff_true]
       exact Q.mul_mem (hfXQ a) (hfYQ b)
     · simp only [F, hU1, one_ne_zero, iff_false]

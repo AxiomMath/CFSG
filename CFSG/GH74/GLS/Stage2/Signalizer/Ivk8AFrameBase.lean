@@ -5,6 +5,7 @@ import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812Quot
 import CFSG.GH74.GLS.IVK.Lifted.TwoCoverRank
 import CFSG.GH74.GLS.Stage1.Thm4.L97a
 import CFSG.GH74.GLS.Stage2.Bender.Thm2.L121Cover
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -55,11 +56,6 @@ theorem psiS_range {S H : Subgroup G} (hSH : S ≤ H) : (psiS hSH).range = barIn
 
 @[expose] def zbar (H : Subgroup G) (z : G) (hz : z ∈ H) : HBar H :=
   QuotientGroup.mk (⟨z, hz⟩ : ↥H)
-
-theorem pRank_two_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (e : X ≃* Y) : pRank 2 X = pRank 2 Y := by
-  rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top]
-  exact SectionRank.pRank_top_eq_of_mulEquiv one_lt_two e
 
 variable {z : G} {S H V : Subgroup G}
 
@@ -160,7 +156,7 @@ theorem four_le_pRank_S [Finite G] (ctx : Stage2Ctx G z Kind.ly S) : 4 ≤ pRank
       rw [hQ] at this
       exact this
     have h7 : pRank 2 ↥S = pRank 2 ↥(S.subgroupOf (Cen z)) :=
-      pRank_two_eq_of_mulEquiv (Subgroup.subgroupOfEquivOfLe ctx.S_le_Cen).symm
+      Stage1.Thm2.Recip.pRank_eq_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe ctx.S_le_Cen).symm
     omega
 
 theorem aframe_rank_lo [Finite G] (ctx : Stage2Ctx G z Kind.ly S) (hSH : S ≤ H) :
@@ -168,7 +164,7 @@ theorem aframe_rank_lo [Finite G] (ctx : Stage2Ctx G z Kind.ly S) (hSH : S ≤ H
   have e : ↥S ≃* ↥(barIn H S) :=
     (MonoidHom.ofInjective (psiS_injective hSH ctx.sylow.isPGroup)).trans
       (MulEquiv.subgroupCongr (psiS_range hSH))
-  rw [← pRank_two_eq_of_mulEquiv e]
+  rw [← Stage1.Thm2.Recip.pRank_eq_of_mulEquiv' e]
   exact four_le_pRank_S ctx
 
 
@@ -197,7 +193,7 @@ theorem aframe_v_max [Finite G] (ctx : Stage2Ctx G z Kind.ly S) (hSH : S ≤ H)
     exact Subgroup.le_normalizer_map H.subtype ⟨⟨s, hsH⟩, h1 hs', rfl⟩
   have hcop : Nat.Coprime 2 (Nat.card Wt) := by
     rw [hWt, Subgroup.card_map_of_injective H.subtype_injective, hW',
-      L121.card_comap_mk' (pPrimeCore 2 ↥H) W]
+      card_comap_quot (pPrimeCore 2 ↥H) W]
     obtain ⟨m, hm⟩ := hW3.exists_card_eq
     rw [hm]
     exact Nat.Coprime.mul_right (Nat.Coprime.pow_right m (by norm_num))

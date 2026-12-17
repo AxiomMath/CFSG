@@ -7,7 +7,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OSpThreeDelta
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationShortSp
 public import CFSG.RankThree.PartOne.KC.SymplecticFullRankTwo
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
+public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -31,7 +33,7 @@ private theorem finrank_quad_ne_zero [CharP F 2] (hF : Nat.card F = 2) {d : ↥(
     finrank F ↥(primaryComponent (spEnd d) (X ^ 2 + X + 1 : F[X])) ≠ 0 := by
   have hsq : Squarefree (minpoly F (spEnd d)) :=
     (CFSG.RankThree.Classical.altPrimaryData_spLin (p := 3) (x := d)
-      (three_ne_zero_of_charP_two (F := F)) hd3).squarefree
+      (three_ne_zero_char_two (K := F)) hd3).squarefree
   intro h0
   exact primaryComponent_ne_bot hsq (CFSG.StandardType.SpFin.h3_mem_primaryFactors hF hd3 hd1)
     (Submodule.finrank_eq_zero.mp h0)
@@ -69,8 +71,8 @@ private theorem spEnd_commutator_transvection_of_mem_fixed [CharP F 2] {d : ↥(
   rw [primaryComponent_quad_eq_normKer] at hu hv
   rw [primaryComponent_sub_one_eq_fixSub] at hx
   rw [spEnd_commutator_transvection huv x,
-    CFSG.LieType.SeitzGeneration.spForm_fixSub_normKer (three_ne_zero_of_charP_two) d hx hu,
-    CFSG.LieType.SeitzGeneration.spForm_fixSub_normKer (three_ne_zero_of_charP_two) d hx hv]
+    CFSG.LieType.SeitzGeneration.spForm_fixSub_normKer (three_ne_zero_char_two) d hx hu,
+    CFSG.LieType.SeitzGeneration.spForm_fixSub_normKer (three_ne_zero_char_two) d hx hv]
   simp
 
 omit [Finite F] in
@@ -224,8 +226,8 @@ private theorem exists_conj_eq_commutator_x [CharP F 2] {u v : Fin 3 ⊕ Fin 3 �
     intro g a b
     simp only [commutatorElement_def]
     group
-  rw [hconj, CFSG.RankThree.PartOne.KCSpFull.spTransvection_conj,
-    CFSG.RankThree.PartOne.KCSpFull.spTransvection_conj, hu, hv]
+  rw [hconj, RankThree.PartOne.CTP.spTransvection_conj,
+    RankThree.PartOne.CTP.spTransvection_conj, hu, hv]
 
 theorem exists_conj_eq_commutator_x_of_isComponentOf (hF : Nat.card F = 2)
     {d : ↥(StatedSp 3 F)} (hd1 : d ≠ 1) (hd3 : d ^ 3 = 1) {Kb : Subgroup ↥(StatedSp 3 F)}

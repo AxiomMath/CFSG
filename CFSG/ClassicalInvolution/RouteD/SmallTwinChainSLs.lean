@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.RouteD.SmallTwinChainAssembly
 public import CFSG.ClassicalInvolution.RouteD.SmallTwinSLs
 public import CFSG.ClassicalInvolution.RouteD.GapsD4AAmbient
 public import CFSG.ClassicalInvolution.ModelFacts.LinearAutMain
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -503,7 +505,7 @@ theorem chainPieceSLsTwo_of_twinP1A (hP : TwinP1A p f) : ChainPieceSLsTwo p f :=
   have hlayer : ∀ N ∈ conjClass K, Commutes K N → N ≤ nd.j 0 ⊔ nd.j 1 := by
     intro N hN hKN
     have hNz : N ∈ centralizingMembers (conjClass K) {z} :=
-      ⟨hN, NonClassical.le_centralizer_of_commutes hKN.symm S.cls.mem⟩
+      ⟨hN, Q3.Q3W.le_centralizer_of_commutes3 hKN.symm S.cls.mem⟩
     have hNK : N ≠ K := fun h => not_commutes_self_of_isClassicalMember S.cls (h ▸ hKN)
     obtain ⟨zN, hzN⟩ := hΩ.classical N hN
     obtain ⟨R, i, hRi, hNR, -⟩ := c.exists_rootData hNz hNK hzN
@@ -519,7 +521,7 @@ theorem chainPieceSLsTwo_of_twinP1A (hP : TwinP1A p f) : ChainPieceSLsTwo p f :=
       (signGroup_comm (zElt_mem_signGroup _) (zElt_mem_signGroup _)) hw₀.mem hw₀.orderOf_eq_two
   obtain ⟨c'⟩ := exists_actx_member hp2 hq hΩ hex hsingle S.cls S.p1 hshape hj₁z.1 hw₁
   have hKw₁ : K ∈ centralizingMembers (conjClass K) {nd.w 1} :=
-    ⟨hK, NonClassical.le_centralizer_of_commutes hKj₁ hw₁.mem⟩
+    ⟨hK, Q3.Q3W.le_centralizer_of_commutes3 hKj₁ hw₁.mem⟩
   have hKj₁' : K ≠ nd.j 1 := (nd.ne_K 1 (by omega)).symm
   obtain ⟨R, i, hRi, hKR, -⟩ := c'.exists_rootData hKw₁ hKj₁' S.cls
   obtain ⟨R', i', hRi', hcomm', hne', hnc'⟩ := exists_partner_two c'.two_ne_zero hRi

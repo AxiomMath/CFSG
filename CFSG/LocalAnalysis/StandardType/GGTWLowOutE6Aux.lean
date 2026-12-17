@@ -11,29 +11,6 @@ open Certificates.TwoDepSmall Certificates.DepASmall Certificates.TwoDepSmallLow
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-lemma l05nL6_form_apply {p N : ℕ} (f v : GGDepAE p N) :
-    ggDepAform f v = ggDepAdot f v := by
-  simp [ggDepAform, ggDepAdot]
-
-lemma l05nL6_dot_sub {p N : ℕ} (a v w : GGDepAE p N) :
-    ggDepAdot a (v - w) = ggDepAdot a v - ggDepAdot a w := by
-  rw [← l05nL6_form_apply a (v - w), map_sub, l05nL6_form_apply a v, l05nL6_form_apply a w]
-
-lemma l05nL6_dot_smul {p N : ℕ} (a : GGDepAE p N) (k : ZMod p) (v : GGDepAE p N) :
-    ggDepAdot a (k • v) = k * ggDepAdot a v := by
-  rw [← l05nL6_form_apply a (k • v), map_smul, l05nL6_form_apply a v]
-  simp
-
-lemma l05nL6_refl_invol {p N : ℕ} (c f : GGDepAE p N) (h : ggDepAdot f c = 2) :
-    ggDepARefl c f * ggDepARefl c f = 1 := by
-  apply LinearMap.ext; intro v
-  ext j
-  have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
-  simp only [mul_apply_eq_comp, l05nPT_refl_apply, Pi.sub_apply, Pi.smul_apply,
-    l05nL6_dot_sub, l05nL6_dot_smul, h]
-  rw [hone]
-  ring
-
 lemma l05nL6_dot_of_valid {q : GGDepANPair} (h : GGTWNValid 3 6 q) :
     ggTWdot (ggTWNToZ 3 6 q.2) (ggTWNToZ 3 6 q.1) = 2 := by
   change ggDepAdot (N := 5) (ggDepANToZ 3 5 q.2) (ggDepANToZ 3 5 q.1) = 2
@@ -227,10 +204,10 @@ lemma l05nL6_S_invol {news : List GGDepANPair}
       have h := l05nL6_dot_of_valid (q := ggTWNGen 3 6 news i.val) ⟨h1, h2, h3⟩
       simp only [hgen, ggTWNH_toZ, ggTWNA_toZ] at h
       exact h
-    exact l05nL6_refl_invol (ggTWh 3 6 i) (ggTWα 3 6 i) hdot
+    exact l05nLB_depA_refl_mul_self (ggTWh 3 6 i) (ggTWα 3 6 i) hdot
   · obtain ⟨t, ht, rfl⟩ := hr
     obtain ⟨q, hq, rfl⟩ := ht
-    exact l05nL6_refl_invol (ggTWNToZ 3 6 q.1) (ggTWNToZ 3 6 q.2)
+    exact l05nLB_depA_refl_mul_self (ggTWNToZ 3 6 q.1) (ggTWNToZ 3 6 q.2)
       (l05nL6_dot_of_valid (hnews q hq))
 
 lemma l05nL6_closure_inv {S : Set (Module.End (ZMod 3) (GGTWE 3 6))}

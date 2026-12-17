@@ -7,6 +7,8 @@ import CFSG.RankThree.PartOne.KFCL.L4Block
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -16,18 +18,6 @@ open Subgroup CFSG.Quasithin CFSG.QuasithinUnique.Setup.Campbell
 open scoped commutatorElement Pointwise
 
 namespace P22sj
-
-theorem comm_mul_central {Q : Type*} [Group Q] {a b c d : Q} (hc : c ∈ center Q) (hd : d ∈ center Q) :
-    ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hc' := mem_center_iff.1 hc
-  have hd' := mem_center_iff.1 hd
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-      = a * (c * (b * d)) * (c⁻¹ * a⁻¹) * (d⁻¹ * b⁻¹) := by group
-    _ = a * ((b * d) * c) * (c⁻¹ * a⁻¹) * (d⁻¹ * b⁻¹) := by rw [hc' (b * d)]
-    _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [hd' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem le_center_of_quasisimple {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) {N : Subgroup Q}
     (hN : N.Normal) (hne : N ≠ ⊤) : N ≤ center Q := by
@@ -53,7 +43,7 @@ theorem le_center_of_quasisimple {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisi
     obtain ⟨m, hm, hmy⟩ := hdec y
     have hx : x = n * (n⁻¹ * x) := by group
     have hy : y = m * (m⁻¹ * y) := by group
-    rw [hx, hy, comm_mul_central hnx hmy, commutatorElement_def]
+    rw [hx, hy, commutatorElement_mul_center hnx hmy, commutatorElement_def]
     exact N.mul_mem (N.mul_mem (N.mul_mem hn hm) (N.inv_mem hn)) (N.inv_mem hm)
 
 theorem not_isPGroup_sl2 {F : Type} [Field F] [Fintype F] {e : ℕ} (hF : Fintype.card F = 2 ^ e) (he : 2 ≤ e) :
@@ -245,7 +235,7 @@ theorem uc22p22sj_inClassG {G : Type} [Group G] [Finite G] {S L W₁ W₀ : Subg
   have hQ'n : Q'.Normal := by
     refine ⟨fun n hn g => ?_⟩
     obtain ⟨q, hq, rfl⟩ := hn
-    have hgN := UC6S846.normalizer_le_normalizer_pCoreOf L (hHL g.2)
+    have hgN := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L (hHL g.2)
     have h1 : (g : G) * ((q : ↥L) : G) * (g : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 L :=
       (mem_normalizer_iff.mp hgN _).mp ⟨q, hq, rfl⟩
     exact hQ'mem _ h1
@@ -395,7 +385,7 @@ theorem uc22p22sj_inClassG {G : Type} [Group G] [Finite G] {S L W₁ W₀ : Subg
         have e2 : (⟨g₂, hg₂⟩ : ↥L) = a₂ * b₂ := by rw [hb₂]; group
         rw [← hb₁] at hz₁
         rw [← hb₂] at hz₂
-        rw [e1, e2, map_commutatorElement, map_mul, map_mul, comm_mul_central hz₁ hz₂,
+        rw [e1, e2, map_commutatorElement, map_mul, map_mul, commutatorElement_mul_center hz₁ hz₂,
           map_commutatorElement]
       have hq : ⁅a₁, a₂⁆⁻¹ * ⁅(⟨g₁, hg₁⟩ : ↥L), ⟨g₂, hg₂⟩⁆ ∈ CFSG.pCore 2 ↥L := by
         rw [← QuotientGroup.ker_mk' (CFSG.pCore 2 ↥L), MonoidHom.mem_ker, map_mul, map_inv, hπ,
@@ -427,15 +417,15 @@ theorem uc22p22sj_inClassG {G : Type} [Group G] [Finite G] {S L W₁ W₀ : Subg
           have h3 : l * (a * q) * l⁻¹ = (a * (a⁻¹ * l * a⁻¹⁻¹ * l⁻¹)) * (l * q * l⁻¹) := by
             rw [← h1]; group
           rw [h3]
-          exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (mem_sup_left ha) (mem_sup_right h2))
-            (mem_sup_right (hQ'n.conj_mem q hq l))
+          exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right h2))
+            (Subgroup.mem_sup_right (hQ'n.conj_mem q hq l))
         · rw [le_normalizer_iff]
           intro s hs x hx
           rw [← SetLike.mem_coe, Subgroup.mul_normal] at hx
           obtain ⟨a, ha, q, hq, rfl⟩ := hx
           have h3 : s * (a * q) * s⁻¹ = (s * a * s⁻¹) * (s * q * s⁻¹) := by group
           rw [h3]
-          refine Subgroup.mul_mem _ (mem_sup_left ⟨?_, ?_⟩) (mem_sup_right (hQ'n.conj_mem q hq s))
+          refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨?_, ?_⟩) (Subgroup.mem_sup_right (hQ'n.conj_mem q hq s))
           · exact S'.mul_mem (S'.mul_mem hs ha.1) (S'.inv_mem hs)
           · exact (inferInstance : φ.ker.Normal).conj_mem a ha.2 s
       exact le_sup_left.trans (CFSG.LieType.BorelTits.le_pCore 2 hXn hX2)

@@ -16,15 +16,6 @@ namespace GLR
 
 variable {Y : Type} [Group Y] [Finite Y] {L B X₀ : Subgroup Y} {z : Y}
 
-omit [Finite Y] in
-theorem center_ne_bot_of_mem (hs : Setting125 Y L B X₀ z) (hzL : z ∈ L) :
-    center ↥L ≠ ⊥ := by
-  intro hbot
-  have hzc : (⟨z, hzL⟩ : ↥L) ∈ center ↥L :=
-    mem_center_iff.mpr fun g => Subtype.ext (mem_center_iff.mp hs.z_cent g)
-  rw [hbot, mem_bot] at hzc
-  exact hs.z_ne (congrArg Subtype.val hzc)
-
 theorem isPGroup_center (hs : Setting125 Y L B X₀ z) : IsPGroup 2 ↥(center ↥L) :=
   GLS.isPGroup_two_center_of_subnormal hs.core hs.comp.2
 

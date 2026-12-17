@@ -181,8 +181,8 @@ theorem conj_mem_sup (h : PerpHypR r n Y R S t) (h2 : TwinPerp.TwoTwins R) {K' :
   have hz2 : t * t = 1 := hz.sq
   have hz1 : t ≠ 1 := hz.ne_one
   have hKtw : K ∈ twinSet Ω K := mem_twinSet_self hKΩ hz
-  have hKC : K ≤ C := CFSG.ClassicalInvolution.Asc77.isUniqueInvolution_le_centralizer hz
-  have hK'C : K' ≤ C := CFSG.ClassicalInvolution.Asc77.isUniqueInvolution_le_centralizer hz'
+  have hKC : K ≤ C := PhilipHall.Frame.le_centralizer_of_unique hz
+  have hK'C : K' ≤ C := PhilipHall.Frame.le_centralizer_of_unique hz'
   have hsubK : IsSubnormal K C := h.partIHypG.cls.isSubnormal_of_uniqueInvolution hKΩ hz
   have hsubK' : IsSubnormal K' C := h.partIHypG.cls.isSubnormal_of_uniqueInvolution hK'Ω hz'
   have hOK : oddCoreIn K ≤ oddCoreIn C := oddCoreIn_le_of_isSubnormal hsubK

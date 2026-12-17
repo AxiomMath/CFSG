@@ -5,8 +5,11 @@ public import CFSG.Sporadic.HNOddCore.InvArrays
 import CFSG.Certificates.Kernel.Spor.DecLinesRead
 import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
 import all Init.Data.String.Slice
+import all Init.Data.String.Slice.Numeric
 import all Init.Data.String.Search
 import Mathlib.Tactic.SplitIfs
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Data.String.Defs
 
 public section
 
@@ -229,7 +232,7 @@ private theorem endI_true {neg : Bool} {ds : List Char} {T : List Nat} {k : List
         List.cons_append, List.nil_append, tokI_natCast]
     · have h' : Bool.rec (motive := fun _ => Bool) false (emit (Nat.mul 2 (val (c :: ds'))) T k)
           (Nat.blt 0 (val (c :: ds'))) = true := h
-      obtain ⟨h0, h1⟩ := band_true h'
+      obtain ⟨h0, h1⟩ := SporSch.Pf.band_t h'
       obtain ⟨R, rfl, hk⟩ := emit_true h1
       refine ⟨R, ?_, hk⟩
       have e1 : sg true ++ c :: ds' = '-' :: c :: ds' := rfl

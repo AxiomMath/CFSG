@@ -75,7 +75,7 @@ private theorem inv2331_B : (elemsT L27.QP).all (fun x => !(decide (x * x = 1)) 
     decide_ev_eq]
   exact kInvB
 
-private theorem inv2331 : (elemsT L27.QP).all (fun x => !(decide (x * x = 1)) || decide (x = 1) ||
+public theorem inv2331 : (elemsT L27.QP).all (fun x => !(decide (x * x = 1)) || decide (x = 1) ||
     (elemsT L27.QA).all fun y => !(decide (y * x = x * y)) || decide (y ^ 16 = 1)) = true := by
   rw [List.all_eq_true]
   intro x hx

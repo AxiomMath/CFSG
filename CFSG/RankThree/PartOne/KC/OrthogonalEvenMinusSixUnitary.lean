@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusSixRep
 public import CFSG.RankThree.CentralLift.DefiningUnitary
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -81,14 +83,6 @@ section Simple
 
 variable {E : Type} [Field E] [CharP E 2]
 
-theorem evenSix_eq_one_of_pow_four {c : E} (hc : c ^ 4 = 1) : c = 1 := by
-  have h2 : (2 : E) = 0 := CharTwo.two_eq_zero
-  have h4 : (c + 1) ^ 4 = 0 := by
-    linear_combination hc + (2 * c ^ 3 + 3 * c ^ 2 + 2 * c + 1) * h2
-  have h5 : c + 1 = 0 := (pow_eq_zero_iff (by norm_num)).1 h4
-  rw [eq_neg_of_add_eq_zero_left h5]
-  exact CharTwo.neg_eq 1
-
 theorem statedSU_four_char_two_perfect_simple {f : ℕ} (h : UnitaryFieldData 2 f E) :
     Group.IsPerfect (StatedSU 4 (2 ^ f) E) ∧ IsSimpleGroup (StatedSU 4 (2 ^ f) E) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -107,7 +101,7 @@ theorem statedSU_four_char_two_perfect_simple {f : ℕ} (h : UnitaryFieldData 2 
     have hdet := ((mem_unitarySU_iff h).1 x.2).1
     rw [← hc] at hdet
     simp [Matrix.scalar_apply, det_diagonal] at hdet
-    have hc1 : c = 1 := Units.ext (evenSix_eq_one_of_pow_four hdet)
+    have hc1 : c = 1 := Units.ext (eq_one_of_pow_four_eq_one hdet)
     refine Subtype.ext ?_
     rw [← hc, hc1, map_one]
     rfl

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57SL
 public import CFSG.Quasithin.H13.L32A74
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -33,7 +35,7 @@ theorem conjClosure_le_centerOf (S : Setting147 G T L V (hz T V))
         (one_mem L) hk (by rw [conjSub_one]; exact Ne.symm hne)
         (by rw [conjSub_one]; exact Ne.symm hkU)
       rw [mul_one, conjSub_one] at hm1
-      have hmU : m ∈ Subgroup.normalizer (fsuU T V : Set G) := conjSub_eq_self_iff.mp hm1
+      have hmU : m ∈ Subgroup.normalizer (fsuU T V : Set G) := ASVolI.burnsideF437_conjSub_eq_iff.mp hm1
       have hmE := hEN m hm hmU
       have hx : k * u * k⁻¹ ∈ conjSub m (conjSub l₀ (fsuU T V)) := by
         rw [← conjSub_mul, hm2]
@@ -133,7 +135,7 @@ theorem normal_eq_of_not_mem_centralizer (h : Hyp147 G T L V) (h13322 : Stmt13_3
   have h1281 := h.hyp1281One h13322 hMod
   obtain ⟨hcard, hsq, hcomm⟩ := h1281.card_sq
   obtain ⟨e⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) :=
-    Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one
+    nonempty_mulEquiv_vec
       (fun x => Subtype.ext (by simpa using hsq x x.2)) hcard
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := S14.LV
   set θ := repV hLV e with hθ

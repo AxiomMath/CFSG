@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2NegCfgThreeDefs
 public import CFSG.GH74.GLS.Stage4.T2NegCfgOne
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -122,7 +123,7 @@ theorem negF_T_cyc_card [Finite F] {q : ℕ} (hF : Nat.card F = q) (hq : q % 4 =
     fin_cases i <;> fin_cases j <;> simp
   obtain ⟨hcyc, -, hnsq⟩ := CFSG.GH74.GLS.IVK.L2Torus.centralizer_cyclic_card hodd W hx
   refine ⟨hcyc, ?_⟩
-  rw [hnsq (not_isSquare_negOne (by rw [hF]; exact hq)), hF]
+  rw [hnsq (not_isSquare_neg_one (by rw [hF]; exact hq)), hF]
 
 theorem negF_c_comm {c : Matrix (Fin 2) (Fin 2) F} {a₀ b₀ : F} {W : SL2 F}
     (hc : c = a₀ • (1 : Matrix (Fin 2) (Fin 2) F) + b₀ • (W : Matrix (Fin 2) (Fin 2) F))
@@ -275,7 +276,7 @@ theorem negFactor_exists {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.car
       (-((g : Matrix (Fin 2) (Fin 2) F).det)) • (1 : Matrix (Fin 2) (Fin 2) F)) :
     ∃ W V A : SL2 F, NegFactor q g W V A := by
   have hodd : Odd (Nat.card F) := by rw [hF]; exact Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := T2.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hgg : (g : Matrix (Fin 2) (Fin 2) F) * ((g⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
       1 := by simp
   have hδ : (g : Matrix (Fin 2) (Fin 2) F).det ≠ 0 := by

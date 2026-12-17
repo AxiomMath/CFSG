@@ -21,7 +21,7 @@ theorem outside_two_hull_cosets_not_mem_join
   intro huA
   obtain ⟨l, hl, k, hk, hlku⟩ := Subgroup.mem_sup_of_normal_left.mp huA
   have hxorder : orderOf x = 2 := orderOf_eq_prime_iff.mpr ⟨hx.sq_eq_one, hx.ne_one⟩
-  rcases (mem_zpowers_involution_iff hxorder).mp hk with hkone | hkx
+  rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hxorder).mp hk with hkone | hkx
   · apply huL
     have hlu : l = u := by simpa only [hkone, mul_one] using hlku
     exact hlu ▸ hl

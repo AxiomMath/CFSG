@@ -8,6 +8,7 @@ import CFSG.GroupTheory.WeirSylow.UniqueE27LinearFour
 import CFSG.GroupTheory.WeirSylow.UniqueE27UnitaryFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811CoordDefs
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_isSumZeroCoords_of_equiv_statedSU {Y : Type} [Group Y] [Finite Y]
       (by norm_num) fun c hc =>
         scalar_pow_four_eq_one_of_mem_statedSL (StatedAPI.statedSU_le_statedSL 4 q K hc)
   exact IsSumZeroCoords.exists_of_model
-    (isSumZeroCoords_statedSU (neg_one_pow_eq_neg_one_of_card_eq_sq hK) h3 ζ) _ hN
+    (isSumZeroCoords_statedSU (neg_one_pow_eq hK) h3 ζ) _ hN
     (uniqueElemSylow_statedProj_statedSU_four hK h3) Z hZ e hA h27
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4

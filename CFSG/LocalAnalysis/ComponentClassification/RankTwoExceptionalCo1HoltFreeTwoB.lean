@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2Even
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityDefs
 public import CFSG.LargeExtraspecial.GLRElimInv
 public import CFSG.LargeExtraspecial.GLRTransfer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S12FourteenB
 public import CFSG.LargeExtraspecial.S14C10Apply
 public import CFSG.LargeExtraspecial.S14W4LocInst
@@ -38,11 +37,9 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Open.QuasithinDefs
 public import CFSG.Sporadic.Co1Block.TwoBCent
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
@@ -81,11 +78,6 @@ private theorem centralizer_conj_le {Y : Subgroup X} {x y : X} (hy : y ∈ Y)
       _ = x * (y⁻¹ * w * y) := by group
   rw [show w = y * (y⁻¹ * w * y) * y⁻¹ by group]
   exact Y.mul_mem (Y.mul_mem hy (hx hw')) (Y.inv_mem hy)
-
-private theorem card_centralizer_of_isConj {a b : X} (hab : IsConj a b) :
-    Nat.card (centralizer ({a} : Set X)) = Nat.card (centralizer ({b} : Set X)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 hab
-  exact Co1Block.card_centralizer_equiv (MulAut.conj c) a
 
 private theorem card_centralizer_subtype {Y : Subgroup X} (y : Y) :
     Nat.card (centralizer ({y} : Set Y)) = Nat.card ↥(Y ⊓ centralizer ({(y : X)} : Set X)) :=
@@ -262,10 +254,10 @@ theorem twoB_centralizer_le (h : PattersonCo1Hyp X t) {Y : Subgroup X}
       IsConj b y := by
     intro y hy h13y
     rcases hcls y hy with h' | h' | h'
-    · rw [← card_centralizer_of_isConj h', hCa] at h13y
+    · rw [← Subgroup.card_centralizer_of_isConj h', hCa] at h13y
       norm_num at h13y
     · exact h'
-    · rw [← card_centralizer_of_isConj h', hCc] at h13y
+    · rw [← Subgroup.card_centralizer_of_isConj h', hCc] at h13y
       norm_num at h13y
   have hb₀ : IsConj b ⟨r₀, hr₀Y⟩ := by
     refine hB' _ ((Subgroup.orderOf_coe _).symm.trans hr₀2) ?_

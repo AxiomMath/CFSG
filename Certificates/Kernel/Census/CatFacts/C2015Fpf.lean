@@ -28,13 +28,6 @@ theorem y45_fpf (j : Fin 45) : y45 j ≠ j := by
   apply h.1
   rw [imgW_eq, pkpW_single, pkp_codeV, hj]
 
-theorem y45_pow_five : y45 ^ 5 = 1 := by
-  ext j
-  have h := (range_all_iff _).1 y45_ok j
-  simp only [Bool.and_eq_true, beq_iff_eq] at h
-  rw [imgW_eq (powW _ 5), pkpW_powW5, pkpW_single, pkp_codeV] at h
-  exact h.2
-
 theorem fpf_of_sylow {G : Subgroup (Equiv.Perm (Fin 45))} (hG : Nat.card G = 25920)
     {y : Equiv.Perm (Fin 45)} (hy : y ∈ G) (hy5 : y ^ 5 = 1) (hyf : ∀ j, y j ≠ j)
     {x : Equiv.Perm (Fin 45)} (hx : x ∈ G) (h5 : x ^ 5 = 1) (h1 : x ≠ 1) (j : Fin 45) :
@@ -85,6 +78,6 @@ theorem fpf_of_sylow {G : Subgroup (Equiv.Perm (Fin 45))} (hG : Nat.card G = 259
 theorem fpf_five {x : Equiv.Perm (Fin 45)} (hx : x ∈ QP45.originalSubgroup) (h5 : x ^ 5 = 1)
     (h1 : x ≠ 1) (j : Fin 45) : x j ≠ j :=
   fpf_of_sylow (by rw [card_group QP45 QP45_ok, QP45_valid.2])
-    (by rw [QP45_closure]; exact subset_closure (by simp)) y45_pow_five y45_fpf hx h5 h1 j
+    (by rw [QP45_closure]; exact subset_closure (by simp)) CertificateChecks.KernelU42Ten.y45_pow_five y45_fpf hx h5 h1 j
 
 end CFSG.Certificates.Kernel.CatFacts

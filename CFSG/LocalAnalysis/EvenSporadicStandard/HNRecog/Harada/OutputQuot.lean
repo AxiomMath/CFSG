@@ -16,7 +16,7 @@ theorem isPlusExtraspecial_subgroupOf {Γ : Type*} [Group Γ] {M D : Subgroup Γ
     {m : ℕ} (hD : IsPlusExtraspecial m D) : IsPlusExtraspecial m (D.subgroupOf M) := by
   obtain ⟨hExt, hcard, E, hED, hEel, hEcard⟩ := hD
   have hEM : E ≤ M := hED.trans hDM
-  refine ⟨TwoHSData.isExtraspecial_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hDM).symm hExt, ?_,
+  refine ⟨ASVolI.a1b4_isExtraspecial_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hDM).symm hExt, ?_,
     E.subgroupOf M, fun x hx => hED hx, ⟨?_, ?_⟩, ?_⟩
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDM).toEquiv]
     exact hcard

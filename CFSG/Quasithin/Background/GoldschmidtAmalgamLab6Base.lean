@@ -16,27 +16,11 @@ namespace GoldAmLab6
 
 variable {D : Type*} [Group D] [Finite D] {A B : Subgroup D} {z c : D} {V V₂ : Subgroup D}
 
-theorem ballStab_one_γ₀_eq (h : GoldHyp A B) :
-    ballStab 1 (γ₀ (A ⊔ B) A B) = pCoreOf 2 A := by
-  rw [(ballStab_one_γ₀ (G₁ := A) (G₂ := B) rfl).1]
-  apply le_antisymm
-  · exact le_pCoreOf_of_le_normalizer 2 (coreIn_le_left _ _) (le_normalizer_coreIn _ _)
-      (h.amalgam.toIsGoldschmidtVTriple.isPGroup_inf.to_le (coreIn_le_right _ _))
-  · exact le_coreIn (pCoreOf_le 2 A) (le_normalizer_pCoreOf 2 A) h.pCoreOf_left_le
-
-theorem ballStab_one_γ₁_eq (h : GoldHyp A B) :
-    ballStab 1 (γ₁ (A ⊔ B) A B) = pCoreOf 2 B := by
-  rw [(ballStab_one_γ₁ (G₁ := A) (G₂ := B) rfl).1]
-  apply le_antisymm
-  · exact le_pCoreOf_of_le_normalizer 2 (coreIn_le_left _ _) (le_normalizer_coreIn _ _)
-      (h.amalgam.toIsGoldschmidtVTriple.isPGroup_inf.to_le (coreIn_le_right _ _))
-  · exact le_coreIn (pCoreOf_le 2 B) (le_normalizer_pCoreOf 2 B) h.pCoreOf_right_le
-
 theorem goodV_γ₀ (h : TwoNat A B z V c V₂) : GoodV V V₂ (γ₀ (A ⊔ B) A B) := by
   have hA : A ≤ Subgroup.normalizer (V : Set D) := h.nat.reduced.2.1
   have e1 : stab (γ₀ (A ⊔ B) A B) = A := stab_γ₀ le_sup_left
   have e2 : Nm A B V V₂ (γ₀ (A ⊔ B) A B) = V := Nm_γ₀ hA
-  have e3 := ballStab_one_γ₀_eq h.gold
+  have e3 := GoldAmL3.ballStab_one_γ₀_eq_pCoreOf h.gold
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [e2, e3]
     intro x hx
@@ -49,7 +33,7 @@ theorem goodV_γ₀ (h : TwoNat A B z V c V₂) : GoodV V V₂ (γ₀ (A ⊔ B) 
     rwa [pow_two] at this
   · intro x hx y hy
     rw [e2] at hx hy
-    exact isElemAbelian_comm h.nat.reduced.2.2.1 hx hy
+    exact StandardType.a8nr_comm_of_mem h.nat.reduced.2.2.1 hx hy
   · intro q hq x hx
     rw [e3] at hq
     rw [e2] at hx
@@ -64,7 +48,7 @@ theorem goodV_γ₁ (h : TwoNat A B z V c V₂) : GoodV V V₂ (γ₁ (A ⊔ B) 
   have hB : B ≤ Subgroup.normalizer (V₂ : Set D) := h.nat₂.reduced.2.1
   have e1 : stab (γ₁ (A ⊔ B) A B) = B := stab_γ₁ le_sup_right
   have e2 : Nm A B V V₂ (γ₁ (A ⊔ B) A B) = V₂ := Nm_γ₁ hB
-  have e3 := ballStab_one_γ₁_eq h.gold
+  have e3 := GoldAmL3.ballStab_one_γ₁_eq_pCoreOf h.gold
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [e2, e3]
     intro x hx
@@ -77,7 +61,7 @@ theorem goodV_γ₁ (h : TwoNat A B z V c V₂) : GoodV V V₂ (γ₁ (A ⊔ B) 
     rwa [pow_two] at this
   · intro x hx y hy
     rw [e2] at hx hy
-    exact isElemAbelian_comm h.nat₂.reduced.2.2.1 hx hy
+    exact StandardType.a8nr_comm_of_mem h.nat₂.reduced.2.2.1 hx hy
   · intro q hq x hx
     rw [e3] at hq
     rw [e2] at hx
@@ -96,8 +80,8 @@ theorem goodE_γ₀_γ₁ (h : TwoNat A B z V c V₂) :
   have e1' : stab (γ₁ (A ⊔ B) A B) = B := stab_γ₁ le_sup_right
   have e2 : Nm A B V V₂ (γ₀ (A ⊔ B) A B) = V := Nm_γ₀ hA
   have e2' : Nm A B V V₂ (γ₁ (A ⊔ B) A B) = V₂ := Nm_γ₁ hB
-  have e3 := ballStab_one_γ₀_eq h.gold
-  have e3' := ballStab_one_γ₁_eq h.gold
+  have e3 := GoldAmL3.ballStab_one_γ₀_eq_pCoreOf h.gold
+  have e3' := GoldAmL3.ballStab_one_γ₁_eq_pCoreOf h.gold
   have hT : Nat.card ↥(A ⊓ B) ≠ 2 := by have := h.card_ge; omega
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [e2, e3']
@@ -125,8 +109,8 @@ theorem goodE_γ₁_γ₀ (h : TwoNat A B z V c V₂) :
   have e1' : stab (γ₁ (A ⊔ B) A B) = B := stab_γ₁ le_sup_right
   have e2 : Nm A B V V₂ (γ₀ (A ⊔ B) A B) = V := Nm_γ₀ hA
   have e2' : Nm A B V V₂ (γ₁ (A ⊔ B) A B) = V₂ := Nm_γ₁ hB
-  have e3 := ballStab_one_γ₀_eq h.gold
-  have e3' := ballStab_one_γ₁_eq h.gold
+  have e3 := GoldAmL3.ballStab_one_γ₀_eq_pCoreOf h.gold
+  have e3' := GoldAmL3.ballStab_one_γ₁_eq_pCoreOf h.gold
   have hn' : IsNaturalAt A (B ⊓ A) z V := by
     have := h.nat
     rwa [inf_comm] at this

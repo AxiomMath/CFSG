@@ -7,6 +7,11 @@ import CFSG.RankThree.PartTwo.Sec19.Step1919EndProof
 import CFSG.RankThree.PartTwo.Sec19.Step198DProof
 import CFSG.RankThree.CentralCover.FourGroupWitness
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -61,15 +66,10 @@ theorem exists_ne_one_comm_of_mem_normalizer {p : ℕ} [Fact p.Prime] {R : Subgr
   have h := hr ⟨s, Subgroup.mem_zpowers s⟩
   change (R.normalizerMonoidHom (Subgroup.inclusion hHN ⟨s, Subgroup.mem_zpowers s⟩)) r = r at h
   have h' := congrArg Subtype.val h
-  rw [Sec4.normalizerMonoidHom_apply_coe] at h'
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h'
   change s * (r : G) * s⁻¹ = r at h'
   calc s * (r : G) = s * r * s⁻¹ * s := by group
     _ = r * s := by rw [h']
-
-omit [Finite G] in
-theorem inv_mem_normalizer' {D : Subgroup G} {s : G} (hs : s ∈ Subgroup.normalizer (D : Set G)) :
-    s⁻¹ ∈ Subgroup.normalizer (D : Set G) :=
-  Subgroup.inv_mem _ hs
 
 theorem card_inf_centralizer_eq_three {D : Subgroup G} (hD9 : Nat.card D = 9) {s : G}
     (hs : ∃ k : ℕ, s ^ 3 ^ k = 1) (hsD : s ∈ Subgroup.normalizer (D : Set G))
@@ -218,7 +218,7 @@ theorem step1917Z2KLie3_of (hSyl : KS1917Lie3Sylow) (hFus : KS1917Lie3Fusion)
   have : Group.IsPerfect (L ⧸ CFSG.pCore 2 L) := Group.IsPerfect.ofSurjective (f := π) hπs
   obtain ⟨hXs, -⟩ := Step1914TriProof.isSimpleGroup_of_isoLThreePi he hiso
   have hZX : Subgroup.center (L ⧸ CFSG.pCore 2 L) = ⊥ :=
-    Step1914TriProof.center_eq_bot_of_isSimpleGroup_of_isPerfect
+    center_eq_bot_of_isSimpleGroup_of_isPerfect
   have hYN : Q ⊔ L ≤ Subgroup.normalizer (L : Set G) := sup_le hQN Subgroup.le_normalizer
   have hTL : IsSylowOf 3 (T ⊓ L) L := hTY.inf_of_le_normalizer le_sup_right hYN
   set D := T ⊓ L with hD
@@ -232,12 +232,12 @@ theorem step1917Z2KLie3_of (hSyl : KS1917Lie3Sylow) (hFus : KS1917Lie3Fusion)
   have hcardD' : Nat.card D' = Nat.card D :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
   have hcardDbar : Nat.card Dbar = Nat.card D :=
-    (Step198DProof.card_map_of_injOn π hinj).trans hcardD'
+    (Sec13.card_map_eq_of_injOn π hinj).trans hcardD'
   have hfact : (Nat.card (L ⧸ CFSG.pCore 2 L)).factorization 3 = (Nat.card L).factorization 3 := by
     have hc := (CFSG.pCore 2 L).card_eq_card_quotient_mul_card_subgroup
     have h0 : Nat.card (L ⧸ CFSG.pCore 2 L) ≠ 0 := Nat.card_pos.ne'
     have h1 : Nat.card (CFSG.pCore 2 L) ≠ 0 := Nat.card_pos.ne'
-    rw [hc, Nat.factorization_mul h0 h1, Finsupp.add_apply,
+    rw [hc, Nat.factorization_mul h0 h1, add_apply,
       Nat.factorization_eq_zero_of_not_dvd (Step1919EndProof.not_three_dvd_card_pCore L),
       add_zero]
   have hcardS : Nat.card Dbar = 3 ^ (Nat.card (L ⧸ CFSG.pCore 2 L)).factorization 3 := by
@@ -432,15 +432,15 @@ theorem step1917Z2KLie3_of (hSyl : KS1917Lie3Sylow) (hFus : KS1917Lie3Fusion)
       rw [eq_bot_iff]
       rintro w ⟨hwO, hwD⟩
       obtain ⟨j, hj⟩ := hO2 ⟨w, hwO⟩
-      exact (Subgroup.mem_bot).mpr (eq_one_of_pow_two_pow_of_pow_three_pow (j := j) (k := 1)
+      exact (Subgroup.mem_bot).mpr (Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three (m := j) (n := 1)
         (by simpa using congrArg Subtype.val hj) (by rw [pow_one]; exact hDexp w hwD))
     set B := O ⊔ D with hB
     have hBcard : Nat.card B = Nat.card O * 9 := by
-      rw [hB, CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hDO hOD, hD9]
+      rw [hB, inv_card_sup hDO hOD, hD9]
     have hBfact : (Nat.card B).factorization 3 = 2 := by
       obtain ⟨a, ha⟩ := hO2.exists_card_eq
       rw [hBcard, ha, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (by norm_num),
-        Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by
+        add_apply, Nat.factorization_eq_zero_of_not_dvd (by
           intro h3
           have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
             (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3)
@@ -458,7 +458,7 @@ theorem step1917Z2KLie3_of (hSyl : KS1917Lie3Sylow) (hFus : KS1917Lie3Fusion)
       have e : (⟨o * d, hBL (Subgroup.mul_mem_sup ho hd)⟩ : L) = ⟨o, hoL⟩ * ⟨d, hd.2⟩ := rfl
       have ho1 : π ⟨o, hoL⟩ = 1 := by
         rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-          Step1911EndProof.mem_pCore_iff]
+          Quasithin.szN4_mem_pCore_iff]
         exact ho
       rw [e, map_mul, ho1, one_mul]
       exact hπmem d hd
@@ -477,13 +477,13 @@ theorem step1917Z2KLie3_of (hSyl : KS1917Lie3Sylow) (hFus : KS1917Lie3Fusion)
       have hd₁D : (d₁ : G) ∈ D := Subgroup.mem_subgroupOf.mp hd₁
       have hm : (d₁ : G)⁻¹ * ((g : G) * d * (g : G)⁻¹) ∈ O := by
         have := QuotientGroup.eq.mp hd₁e
-        rw [Step1911EndProof.mem_pCore_iff] at this
+        rw [Quasithin.szN4_mem_pCore_iff] at this
         simpa using this
       have : (g : G) * d * (g : G)⁻¹ = (d₁ : G) * ((d₁ : G)⁻¹ * ((g : G) * d * (g : G)⁻¹)) := by
         group
       rw [this, hB, sup_comm]
       exact Subgroup.mul_mem_sup hd₁D hm
-    obtain ⟨b, hbB, hbD⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hDB hgDB
+    obtain ⟨b, hbB, hbD⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hDB hgDB
     set n : G := b⁻¹ * (g : G) with hn
     have hnL : n ∈ L := L.mul_mem (L.inv_mem (hBL hbB)) g.2
     have hnD : ∀ d ∈ D, n * d * n⁻¹ ∈ D := by

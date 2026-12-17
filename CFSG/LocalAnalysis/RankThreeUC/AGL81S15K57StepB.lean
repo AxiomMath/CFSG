@@ -11,9 +11,6 @@ section Chain
 
 variable {G W : Type*} [Group G] [AddCommGroup W] [Module (ZMod 2) W]
 
-theorem add_self_eq_zero (w : W) : w + w = 0 := by
-  rw [← two_smul (ZMod 2) w, show (2 : ZMod 2) = 0 by decide, zero_smul]
-
 @[expose] def IsInv (ρ : G →* Module.End (ZMod 2) W) (L : Subgroup G)
     (P : Submodule (ZMod 2) W) : Prop :=
   ∀ l ∈ L, ∀ w ∈ P, ρ l w ∈ P
@@ -40,7 +37,7 @@ theorem eps_eps (ρ : G →* Module.End (ZMod 2) W) {g : G} (hg : g * g = 1) (w 
     eps ρ g (eps ρ g w) = 0 := by
   rw [eps_apply, eps_apply, map_add, apply_sq ρ hg]
   calc w + ρ g w + (ρ g w + w) = (w + w) + (ρ g w + ρ g w) := by abel
-    _ = 0 := by rw [add_self_eq_zero, add_self_eq_zero, add_zero]
+    _ = 0 := by rw [ZModModule.add_self, ZModModule.add_self, add_zero]
 
 theorem eps_comm_apply (ρ : G →* Module.End (ZMod 2) W) {g l : G} (h : g * l = l * g) (w : W) :
     eps ρ g (ρ l w) = ρ l (eps ρ g w) := by
@@ -129,7 +126,7 @@ theorem action_trivial_of_noChainThree (ρ : G →* Module.End (ZMod 2) W) (L : 
   have hεne : eps ρ c u₀ ≠ 0 := fun h0 => by
     apply hu₀ne
     rw [eps_apply] at h0
-    calc ρ c u₀ = (ρ c u₀ + u₀) + u₀ := by rw [add_assoc, add_self_eq_zero, add_zero]
+    calc ρ c u₀ = (ρ c u₀ + u₀) + u₀ := by rw [add_assoc, ZModModule.add_self, add_zero]
       _ = u₀ := by rw [h0, zero_add]
   have hRne : R ≠ ⊥ := fun h => by
     have hmem : eps ρ c u₀ ∈ R := (hRmem _).mpr ⟨u₀, hu₀, rfl⟩

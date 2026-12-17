@@ -5,6 +5,7 @@ import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.Algebra.Group.Nat.Defs
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Data.List.GetD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -32,15 +33,6 @@ theorem elt_succ (k : ℕ) (B : List G) (m : ℕ) :
   rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
   by_cases h : m.testBit k <;> simp [h]
 
-private theorem kpw_getD_mem_closure (B : List G) (k : ℕ) :
-    B.getD k 1 ∈ Subgroup.closure {b | b ∈ B} := by
-  by_cases hk : k < B.length
-  · rw [List.getD_eq_getElem _ _ hk]
-    have hmem : B[k] ∈ {b : G | b ∈ B} := List.getElem_mem hk
-    exact Subgroup.subset_closure hmem
-  · rw [List.getD_eq_default _ _ (show B.length ≤ k by omega)]
-    exact Subgroup.one_mem _
-
 theorem elt_mem_closure (B : List G) (k m : ℕ) : elt k B m ∈ Subgroup.closure {b | b ∈ B} := by
   induction k with
   | zero =>
@@ -50,7 +42,7 @@ theorem elt_mem_closure (B : List G) (k m : ℕ) : elt k B m ∈ Subgroup.closur
     rw [elt_succ]
     refine Subgroup.mul_mem _ ih ?_
     split_ifs
-    · exact kpw_getD_mem_closure B k
+    · exact getD_mem_closureW B k
     · exact Subgroup.one_mem _
 
 theorem EFacts.sq' {B : List G} (h : EFacts B) (i : ℕ) : B.getD i 1 * B.getD i 1 = 1 := by

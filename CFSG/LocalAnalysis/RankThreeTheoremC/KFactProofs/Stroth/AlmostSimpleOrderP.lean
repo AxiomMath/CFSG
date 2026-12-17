@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicThree
 public import CFSG.HardMathSupport.Lang.Coordinator.ONanOuterSylowCyc
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,46 +15,15 @@ open CFSG CFSG.Open Subgroup CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 open scoped commutatorElement
 
-private theorem ordP_center_eq_bot {E : Type} [Group E] [IsSimpleGroup E]
-    (hnab : ∃ a b : E, a * b ≠ b * a) : Subgroup.center E = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center E) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have hb : b ∈ Subgroup.center E := by
-      rw [h]
-      exact Subgroup.mem_top b
-    exact absurd (Subgroup.mem_center_iff.mp hb a) hab
-
-private theorem ordP_commutator_eq_top {E : Type} [Group E] [IsSimpleGroup E]
-    (hnab : ∃ a b : E, a * b ≠ b * a) : commutator E = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator E) with h | h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact absurd (commutatorElement_eq_one_iff_mul_comm.mp h1) hab
-  · exact h
-
-private theorem ordP_quasisimple {E : Type} [Group E] [IsSimpleGroup E]
-    (hnab : ∃ a b : E, a * b ≠ b * a) : CFSG.Open.IsQuasisimple E :=
-  ⟨ordP_commutator_eq_top hnab,
-    ((QuotientGroup.quotientMulEquivOfEq (ordP_center_eq_bot hnab)).trans
-      QuotientGroup.quotientBot).isSimpleGroup⟩
-
 private theorem ordP_isComponentOf {X : Type} [Group X] {L : Subgroup X} [L.Normal]
     [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a) : CFSG.Open.IsComponentOf L ⊤ :=
   ⟨le_top, CFSG.Open.IsSubnormal.step le_top inferInstance (CFSG.Open.IsSubnormal.refl ⊤),
-    ordP_quasisimple hnab⟩
+    UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab⟩
 
 private theorem ordP_catalog_quot {E : Type} [Group E] (hZ : Subgroup.center E = ⊥)
     (hcat : IsCatalogGroup E) : IsCatalogGroup (E ⧸ Subgroup.center E) := by
   obtain ⟨i, ⟨f⟩⟩ := hcat
   exact ⟨i, ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans f⟩⟩
-
-private theorem ordP_le_normalizer {X : Type} [Group X] (L D : Subgroup X) [L.Normal] :
-    D ≤ Subgroup.normalizer (L : Set X) := by
-  rw [Subgroup.normalizer_eq_top]
-  exact le_top
 
 private noncomputable def ordP_conjOuter {X : Type} [Group X] (L D : Subgroup X) [L.Normal] :
     D →* Outer ↥L :=
@@ -94,24 +65,6 @@ private theorem ordP_conjOuter_injective {X : Type} [Group X] {L D : Subgroup X}
   rw [hDL, Subgroup.mem_bot] at hdbot
   exact Subtype.ext hdbot
 
-private theorem ordP_isElemAbelian_range {G H : Type} [Group G] [Group H] {p : ℕ}
-    {D : Subgroup G} (hD : CFSG.Open.IsElemAbelian p D) (f : D →* H) :
-    CFSG.Open.IsElemAbelian p f.range := by
-  have hcomm : ∀ a b : f.range, a * b = b * a := by
-    rintro ⟨a, ha⟩ ⟨b, hb⟩
-    obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp ha
-    obtain ⟨y, rfl⟩ := MonoidHom.mem_range.mp hb
-    apply Subtype.ext
-    have hxy : x * y = y * x := hD.1.is_comm.comm x y
-    show f x * f y = f y * f x
-    rw [← map_mul, ← map_mul, hxy]
-  refine ⟨⟨⟨fun a b => hcomm a b⟩⟩, ?_⟩
-  intro y hy
-  obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp hy
-  rw [← map_pow]
-  have hx : x ^ p = 1 := Subtype.ext (by simpa using hD.2 x.1 x.2)
-  rw [hx, map_one]
-
 private theorem ordP_two_le_pRank {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian p E) (hcard : Nat.card E = p ^ 2) :
     2 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) := by
@@ -137,7 +90,7 @@ theorem false_of_inf_eq_bot_of_cyclic {X : Type} [Group X] [Finite X] {p : ℕ}
   have hEcard : Nat.card (ordP_conjOuter L D).range = p ^ 2 := by
     rw [← hF.card]
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  have hEel := ordP_isElemAbelian_range hF.elem (ordP_conjOuter L D)
+  have hEel := GLTheoremA.H1017.elemAbelian_range hF.elem (ordP_conjOuter L D)
   have h2 : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (Outer ↥L)) :=
     ordP_two_le_pRank hF.prime hEel hEcard
   have hK3 := kFactOutCyclic_holds ↥L hs hnab hcat p hF.prime hF.odd P₀ hcyc
@@ -188,11 +141,11 @@ theorem false_of_sylow_card_eq_prime {X : Type} [Group X] [Finite X] {p : ℕ}
       have h1 := Subgroup.card_le_of_le h
       rw [hF.card, hS] at h1
       nlinarith
-    obtain ⟨d, hdD, hdS⟩ := IsConcreteLE.not_le_iff_exists.mp hDS
+    obtain ⟨d, hdD, hdS⟩ := not_le_iff_exists_mem_notMem.mp hDS
     have hdL : d ∉ L := fun h => hdS (Subgroup.mem_inf.mpr ⟨hdD, h⟩)
     have hcomp : CFSG.Open.IsComponentOf L ⊤ := ordP_isComponentOf hnab
     have hcatQ : IsCatalogGroup (↥L ⧸ Subgroup.center ↥L) :=
-      ordP_catalog_quot (ordP_center_eq_bot hnab) hcat
+      ordP_catalog_quot (center_eq_bot_of_nonabelian hnab) hcat
     have hdvd : p ∣ Nat.card L := ⟨_, hLcard⟩
     have hdN : d ∈ Subgroup.normalizer (L : Set X) := by
       rw [Subgroup.normalizer_eq_top]

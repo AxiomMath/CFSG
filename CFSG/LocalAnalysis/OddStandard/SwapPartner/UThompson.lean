@@ -12,18 +12,6 @@ open Subgroup CFSG.OddStandard.AltStdSec.SwapPattern
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_iff_of_commute {D Q : Subgroup G} (hcomm : ∀ d ∈ D, ∀ q ∈ Q, d * q = q * d)
-    {t : G} : t ∈ D ⊔ Q ↔ ∃ d ∈ D, ∃ q ∈ Q, t = d * q := by
-  have hle : D ≤ Subgroup.normalizer (Q : Set G) := fun d hd =>
-    Subgroup.centralizer_le_normalizer (Q : Set G)
-      (Subgroup.mem_centralizer_iff.mpr fun q hq => (hcomm d hd q hq).symm)
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right D Q hle, Set.mem_mul]
-  constructor
-  · rintro ⟨d, hd, q, hq, hdq⟩
-    exact ⟨d, hd, q, hq, hdq.symm⟩
-  · rintro ⟨d, hd, q, hq, rfl⟩
-    exact ⟨d, hd, q, hq, rfl⟩
-
 theorem isPGroup_sup_of_commute {D Q : Subgroup G} {p : ℕ} [Fact p.Prime] [Finite G]
     (hD : IsPGroup p D) (hQ : IsPGroup p Q) (hcomm : ∀ d ∈ D, ∀ q ∈ Q, d * q = q * d) :
     IsPGroup p (D ⊔ Q : Subgroup G) := by
@@ -31,36 +19,6 @@ theorem isPGroup_sup_of_commute {D Q : Subgroup G} {p : ℕ} [Fact p.Prime] [Fin
   exact (fun d hd =>
     Subgroup.centralizer_le_normalizer (Q : Set G)
       (Subgroup.mem_centralizer_iff.mpr fun q hq => (hcomm d hd q hq).symm))
-
-theorem card_sup_of_commute {D Q : Subgroup G} (hcomm : ∀ d ∈ D, ∀ q ∈ Q, d * q = q * d)
-    (hDQ : D ⊓ Q = ⊥) : Nat.card (D ⊔ Q : Subgroup G) = Nat.card D * Nat.card Q := by
-  classical
-  have hcomm' : ∀ (x : D) (y : Q), Commute (D.subtype x) (Q.subtype y) :=
-    fun x y => show (D.subtype x) * (Q.subtype y) = (Q.subtype y) * (D.subtype x) from
-      hcomm x x.2 y y.2
-  let μ : D × Q →* G := MonoidHom.noncommCoprod D.subtype Q.subtype hcomm'
-  have hμ : ∀ x : D × Q, μ x = (x.1 : G) * (x.2 : G) := fun _ => rfl
-  have hinj : Function.Injective μ := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨d, q⟩ h
-    rw [hμ] at h
-    have hd : (d : G) = (q : G)⁻¹ := (mul_eq_one_iff_eq_inv).1 h
-    have hdQ : (d : G) ∈ Q := by rw [hd]; exact Q.inv_mem q.2
-    have hd1 : (d : G) = 1 := Subgroup.mem_bot.mp (by
-      rw [← hDQ]
-      exact Subgroup.mem_inf.mpr ⟨d.2, hdQ⟩)
-    have hq1 : (q : G) = 1 := by
-      rw [hd1, one_mul] at h
-      exact h
-    exact Prod.ext (Subtype.ext hd1) (Subtype.ext hq1)
-  have hrange : μ.range = (D ⊔ Q : Subgroup G) := by
-    change (MonoidHom.noncommCoprod D.subtype Q.subtype hcomm').range = _
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  have e : D × Q ≃* (D ⊔ Q : Subgroup G) :=
-    (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
-  have hc := Nat.card_congr e.toEquiv
-  rw [Nat.card_prod] at hc
-  exact hc.symm
 
 theorem false_of_thompson_product [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) {D Q : Subgroup G} (hD : IsPGroup 2 D)

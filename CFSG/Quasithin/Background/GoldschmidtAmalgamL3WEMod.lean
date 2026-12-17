@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3ZRank
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3WBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -56,9 +57,9 @@ theorem card_Vv_sup_eq {β u u' : CosetGeom (A ⊔ B) A B} (hβ : vtype β = tru
   have hsub : Vv V u ⊔ Vv V u' ≤ Vv V u ⊔ Subgroup.zpowers a :=
     sup_le le_sup_left (hle.trans (sup_le (hZ.trans le_sup_left) le_sup_right))
   have hnorm : Vv V u ≤ Subgroup.normalizer (Subgroup.zpowers a : Set D) := fun v hv =>
-    mem_normalizer_zpowers_of_mul_comm (isElemAbelian_comm hU (huU hv) (hu'U ha))
+    normalizer_zpowers_of_commute (StandardType.a8nr_comm_of_mem hU (huU hv) (hu'U ha))
   have c1 := GoldAmN.card_sup_le_of_le_normalizer (Vv V u) (Subgroup.zpowers a) hnorm
-  have c2 := card_zpowers_le_two (hU.2 a (hu'U ha))
+  have c2 := F112Crit.card_zpowers_le_two_of_sq (hU.2 a (hu'U ha))
   rw [h.card_Vv_A hut] at c1
   have hle8 : Nat.card ↥(Vv V u ⊔ Vv V u') ≤ 8 :=
     calc Nat.card ↥(Vv V u ⊔ Vv V u') ≤ Nat.card ↥(Vv V u ⊔ Subgroup.zpowers a) :=

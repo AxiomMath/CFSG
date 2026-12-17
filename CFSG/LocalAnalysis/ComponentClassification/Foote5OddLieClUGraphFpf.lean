@@ -71,7 +71,7 @@ theorem ClU.graph_three_fpf (hp3 : p ^ f = 3) (hn3 : 3 ≤ n) (hn4 : n ≤ 4)
     rw [this, map_one]
     rfl
   have hcg : uConjAut h (by omega) g' = conjProjH (StatedSU n (p ^ f) K) g :=
-    uConjAut_of_mem_SU h (by omega) g
+    LocalAnalysis.RankThreeUC.S15.GN15.FFO.RankCore.uConjAut_coe_SU_eq_conjProjH h (by omega) g
   have hDg : D * g' = g' * D := uCommute_of_odd h hn3 (by rw [hgg, map_one]) hodd
     (by rw [hcg]; exact hxs.symm)
   set Dm := ((D : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hDm

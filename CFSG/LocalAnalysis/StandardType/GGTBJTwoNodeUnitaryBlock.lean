@@ -132,10 +132,10 @@ theorem eq_uFrameBlock_of_isComponentOf_of_class
   let C₀ := (frameCent Q (inducedDiag ψ Q S)).map ψ
   let B := uFrameBlock ψ Q (uClass ψ Q S a)
   have hLC₀ : L₁ ≤ C₀ := by
-    rw [← LinSemisimple.commutator_eq_self_of_isQuasisimple hL.2.2]
+    rw [← commutator_self_eq_of_isQuasisimple hL.2.2]
     exact (Subgroup.commutator_mono hL.1 hL.1).trans (commutator_le_map_frameCent hker)
   have hcomp : Assembly.IsComponentOf L₁ C₀ :=
-    isComponentOf_of_le hL hLC₀ (map_frameCent_le hS)
+    IsComponentOf.of_le_of_le hL hLC₀ (map_frameCent_le hS)
   have hBle : B ≤ C₀ := Subgroup.map_mono (suBlock_uClass_le_frameCent a)
   by_cases hcard1 : (uClass ψ Q S a).card ≤ 1
   · exfalso
@@ -146,14 +146,14 @@ theorem eq_uFrameBlock_of_isComponentOf_of_class
       infer_instance
     have hLq_native : CFSG.IsQuasisimple ↥L₁ :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hL.2.2
-    exact not_isSolvable_of_isQuasisimple hLq_native hLsol
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hLq_native hLsol
   · have hI : 2 ≤ (uClass ψ Q S a).card := by omega
     rcases isQuasisimple_or_isSolvable_uFrameBlock hf hF hker hQ hI with hq | hsol
     · have hBcomp : Assembly.IsComponentOf B C₀ :=
         ⟨hBle, Assembly.IsSubnormal.step hBle
           (normal_subgroupOf_uFrameBlock_uClass (ψ := ψ) (Q := Q) (S := S) a)
           (Assembly.IsSubnormal.refl C₀), hq⟩
-      have hEq : L₁ = B := eq_of_isComponentOf_le hcomp hBcomp hle
+      have hEq : L₁ = B := QTwo.plh_eq_of_isComponentOf_of_le hcomp hBcomp hle
       refine ⟨hEq, fun g hg => ?_⟩
       obtain ⟨e, he⟩ := hS hg
       exact ⟨e, he, const_on_uClass hg he a⟩
@@ -164,7 +164,7 @@ theorem eq_uFrameBlock_of_isComponentOf_of_class
           (f := Subgroup.inclusion hle) (Subgroup.inclusion_injective hle)
       have hLq_native : CFSG.IsQuasisimple ↥L₁ :=
         (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hL.2.2
-      exact not_isSolvable_of_isQuasisimple hLq_native hLsol
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hLq_native hLsol
 
 theorem exists_eq_uFrameBlock_of_isComponentOf [Finite G]
     (hf : 1 ≤ f) (hF : Nat.card F = (2 ^ f) ^ 2)

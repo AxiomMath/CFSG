@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.PartFour.RootLift
 public import CFSG.OddTranspositions.PartFour.SpPlaneSL2
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -28,7 +29,7 @@ theorem blockLine_eq_insert_orbit_of_isSymplecticTransvection_of_two_le
         insert hC.alpha ((fun x => cimg x β) '' (Malpha D hC.alpha : Set G)) ∧
       ((fun x => cimg x β) '' (Malpha D hC.alpha : Set G)).ncard = 2 ^ f := by
   obtain ⟨K0, hgen, hconj, hord⟩ :=
-    exists_subgroup_of_isSymplecticTransvection (center_eq_bot_quotient_H hC) (by omega) hsp
+    exists_subgroup_of_isSymplecticTransvection (PartThree.center_Hbar_eq_bot hC) (by omega) hsp
   rw [← imageClass_eq_setOf_isConj hC hs] at hgen hconj hord
   exact blockLine_eq_insert_orbit_of_isSymplecticTransvection h89 h113 hC hrad hW hn3 hMZ hHns hs
     hk hsp hβ (two_pow_le_ncard_orbit_Malpha h89 h113 hC hrad hW hn3 hMZ hHns K0

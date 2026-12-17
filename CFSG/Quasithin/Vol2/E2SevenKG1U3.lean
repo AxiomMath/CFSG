@@ -4,7 +4,6 @@ public import CFSG.Quasithin.Vol2.E2SevenKG1
 public import CFSG.Quasithin.Vol2.E2SevenKG2U3
 public import CFSG.Quasithin.H13.L32ACSkPfU3
 public import CFSG.Timmesfeld.Orders.Classical
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -22,10 +21,8 @@ public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLoca
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.B4Statement
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -41,7 +38,8 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS4
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
+public import CFSG.Foundations.Catalog
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -158,14 +156,6 @@ theorem ordTwistedA_two_ne {q : ℕ} (hq : 4 ≤ q) : CFSG.Open.ordTwistedA 2 q 
   have h4 := Nat.div_le_div_right (c := 3) hN
   omega
 
-omit [Finite G] in
-private theorem mem_normalizer_inf_of_mem4 {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro z
-  exact and_congr (hA z) (hB z)
-
 theorem kgBenderInnerU3_holds : KGBenderInnerU3 := by
   intro G _ _ X T M K n hP hJ hKX hXN hC hKT hn hK hMK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -190,7 +180,7 @@ theorem kgBenderInnerU3_holds : KGBenderInnerU3 := by
   have huT : u ∈ T := hO2T hu
   have huNK : u ∈ Subgroup.normalizer (K : Set G) := hXN (hMX huM)
   have huNTK : u ∈ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) :=
-    mem_normalizer_inf_of_mem4 (Subgroup.le_normalizer huT) huNK
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer huT) huNK
   obtain ⟨m, hm⟩ := hO2 ⟨u, hu⟩
   have hum : u ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
   have hcomm : ∀ b ∈ K ⊓ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G),

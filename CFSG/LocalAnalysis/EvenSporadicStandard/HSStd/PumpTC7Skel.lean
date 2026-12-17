@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Syl
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -22,23 +23,6 @@ open scoped commutatorElement
 @[expose] def SurvivorProp {M : Type*} [Group M] (R : Subgroup M) (r : M) : Prop :=
   ∀ z ∈ R, orderOf z = 3 → z ∈ centralizer ({r} : Set M) →
     ¬ 8 ∣ Nat.card ↥(R ⊓ centralizer ({z} : Set M))
-
-theorem card_inf_centralizer_conj {M : Type*} [Group M] {R : Subgroup M} {c : M} (hc : c ∈ R)
-    (x : M) : Nat.card ↥(R ⊓ centralizer ({c * x * c⁻¹} : Set M)) =
-      Nat.card ↥(R ⊓ centralizer ({x} : Set M)) := by
-  have h : (R ⊓ centralizer ({x} : Set M)).map (MulAut.conj c).toMonoidHom =
-      R ⊓ centralizer ({c * x * c⁻¹} : Set M) := by
-    rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj c).injective, centralizer_conj_eq]
-    congr 1
-    ext z
-    simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact R.mul_mem (R.mul_mem hc hw) (R.inv_mem hc)
-    · intro hz
-      exact ⟨c⁻¹ * z * c, R.mul_mem (R.mul_mem (R.inv_mem hc) hz) hc, by group⟩
-  rw [← h]
-  exact Subgroup.card_map_of_injective (MulAut.conj c).injective
 
 theorem harris_skeleton {M Γ : Type*} [Group M] [Finite M] [Group Γ] [Finite Γ]
     (P R : Subgroup M) (hPn : R ≤ normalizer (P : Set M)) (ρ : Γ →* M)
@@ -85,7 +69,7 @@ theorem harris_skeleton {M Γ : Type*} [Group M] [Finite M] [Group Γ] [Finite �
       refine Subgroup.mem_inf.2 ⟨hρR ⟨g, rfl⟩, ?_⟩
       exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.1 hg).map ρ)
     have h1 := Subgroup.card_dvd_of_le hle
-    rw [hcardC, hc, card_inf_centralizer_conj hcR] at h1
+    rw [hcardC, hc, ru_card_inf_centralizer_conj hcR] at h1
     exact h1
   · exfalso
     set Q := P ⊓ centralizer ({r j} : Set M) with hQdef
@@ -122,7 +106,7 @@ theorem harris_skeleton {M Γ : Type*} [Group M] [Finite M] [Group Γ] [Finite �
     have h8 := hS _ hzR hz3 hzc
     have hcinv : c⁻¹ ∈ R := R.inv_mem hcR
     rw [show c⁻¹ * ρ y * c = c⁻¹ * ρ y * c⁻¹⁻¹ by rw [inv_inv],
-      card_inf_centralizer_conj hcinv] at h8
+      ru_card_inf_centralizer_conj hcinv] at h8
     intro h
     refine h8 (h.trans ?_)
     have hle : (centralizer ({y} : Set Γ)).map ρ ≤ R ⊓ centralizer ({ρ y} : Set M) := by

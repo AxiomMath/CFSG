@@ -33,7 +33,7 @@ theorem exists_isSylowOf_centralizer_le_normalizer (h : FooteSec4 G L) (h47 : Fo
   obtain ⟨hBN, -, hBw, -, Q, hQB, hQC, F, hFQ, hF2, hF8⟩ :=
     foote_lemma_4_9_core h h47 hST hM hw hwC hCw
   have hQw : Q ≤ centralizer ({w} : Set G) := hQB.le.trans hBw
-  obtain ⟨S, hS, hQS⟩ := exists_isSylowOf_ge_of_le hQw hQB.isPGroup
+  obtain ⟨S, hS, hQS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hQw hQB.isPGroup
   refine ⟨S, hS, ?_⟩
   have hSB : S ⊓ footeB L w = Q :=
     (hQB.eq_of_le (le_inf hQS hQB.le) inf_le_right (hS.isPGroup.to_le inf_le_left))
@@ -64,29 +64,29 @@ theorem FooteBadPair.false_of_inner (h : FooteSec4 G L) (h47 : FooteThm47Stateme
   obtain ⟨E', hE', hE'2, hE'8⟩ := exists_card_eight_le_inf_centralizer h h47 hM' hw hwin
   obtain ⟨S, hS, hSN⟩ := exists_isSylowOf_centralizer_le_normalizer h h47 hST hM hw hwC
   have hE'p : IsPGroup 2 E' := IsPGroup.of_card (n := 3) (by rw [hE'8]; norm_num)
-  obtain ⟨c', hc', hkc'⟩ := exists_conj_le_of_isSylowOf hS (hE'.trans inf_le_right) hE'p
+  obtain ⟨c', hc', hkc'⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hS (hE'.trans inf_le_right) hE'p
   set E := conjugate E' g⁻¹ with hEdef
   have hEC : E ≤ coreActionKernel M := by
     intro x hx
-    rw [hEdef, mem_conjugate_iff] at hx
+    rw [hEdef, SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := (mem_inf.mp (hE' hx)).1
     rw [mem_coreActionKernel_conjugate_iff] at h1
     rwa [show g * (g⁻¹ * x * g⁻¹⁻¹) * g⁻¹ = x by group] at h1
   obtain ⟨z₁, hz₁E, hz₁1, hCz₁⟩ := foote_lemma_4_11 h h47 hST hAsc h2An hM hH hEC
-    (sq_eq_one_of_mem_conjugate hE'2 g⁻¹) (by rw [card_conjugate_eq_card, hE'8]; norm_num)
+    (sq_eq_one_of_mem_conjugate hE'2 g⁻¹) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hE'8]; norm_num)
   have hgc' : g * c' ∈ normalizer (M : Set G) := by
     by_contra hgc'
     have hz₁ : orderOf z₁ = 2 := orderOf_eq_prime (sq_eq_one_of_mem_conjugate hE'2 g⁻¹ z₁ hz₁E)
       hz₁1
     have hp₁ : FooteBadPair M z₁ (g * c') := by
       refine ⟨hz₁, hEC hz₁E, hCz₁, ?_, hgc'⟩
-      rw [hEdef, mem_conjugate_iff] at hz₁E
+      rw [hEdef, SolAltLit.mem_conjugate_iff_conj] at hz₁E
       have h1 := hSN (hkc' _ hz₁E)
       rwa [show c'⁻¹ * (g⁻¹ * z₁ * g⁻¹⁻¹) * c' = (g * c')⁻¹ * z₁ * (g * c') by group] at h1
     refine hp₁.false_of_card_eight h h47 hST hA5 hE8 hK hcalc hM hPE (E := conjugate E' c') ?_
-      (sq_eq_one_of_mem_conjugate hE'2 c') (by rw [card_conjugate_eq_card, hE'8])
+      (sq_eq_one_of_mem_conjugate hE'2 c') (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hE'8])
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     refine mem_inf.mpr ⟨?_, hSN (by
       have h0 := hkc' _ hx
       rwa [show c'⁻¹ * (c' * x * c'⁻¹) * c' = x by group] at h0)⟩

@@ -105,16 +105,13 @@ theorem xBar_le_centralizer_z {z : G} {H S : Subgroup G} {p : ℕ} (hz : z ∈ H
   unfold zSec
   exact h3
 
-theorem isElemAbelian_subgroupOf {H E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 2 E) :
-    CFSG.Open.IsElemAbelian 2 (E.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hE H
-
 theorem exists_elemAbelian_xBar {p : ℕ} {H S E : Subgroup G} (hodd : Odd (Nat.card ↥(pCore p ↥H)))
     (hES : E ≤ S) (hSH : S ≤ H) (hE : CFSG.Open.IsElemAbelian 2 E) :
     ∃ E' : Subgroup (Sec H (pCore p ↥H)), E' ≤ xBar p H S ∧ CFSG.Open.IsElemAbelian 2 E' ∧
       Nat.card ↥E' = Nat.card ↥E := by
   have hEH : E ≤ H := hES.trans hSH
   set E₀ : Subgroup ↥H := E.subgroupOf H with hE₀
-  have hE₀ab : CFSG.Open.IsElemAbelian 2 E₀ := isElemAbelian_subgroupOf hE
+  have hE₀ab : CFSG.Open.IsElemAbelian 2 E₀ := RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf hE
   let g : ↥E₀ →* Sec H (pCore p ↥H) := (QuotientGroup.mk' (pCore p ↥H)).comp E₀.subtype
   have hinj : Function.Injective g := by
     rw [injective_iff_map_eq_one]

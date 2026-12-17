@@ -27,7 +27,6 @@ public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -81,7 +80,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -104,7 +102,6 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -117,7 +114,6 @@ public import CFSG.Quasithin.Background.ThreePrimeGroup
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
@@ -125,7 +121,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153D25
 public import CFSG.Quasithin.EmptyFaithful.S153Nine
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
@@ -134,8 +129,11 @@ public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralize
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.Schreier.J1QT
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+public import Certificates.Certificate7014
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -145,12 +143,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_one_or_three_of_dvd_twelve_of_odd {n : ℕ} (h : n ∣ 12) (ho : Odd n) :
-    n = 1 ∨ n = 3 := by
-  have hle : n ≤ 12 := Nat.le_of_dvd (by norm_num) h
-  have hpos : 0 < n := Nat.pos_of_dvd_of_pos h (by norm_num)
-  interval_cases n <;> simp_all [Nat.odd_iff]
 
 theorem isMathieu_of_isSpor {X : Type} [Group X] {s : TauCeti.SporadicName}
     (hs : s = .M11 ∨ s = .M12 ∨ s = .M22 ∨ s = .M23 ∨ s = .M24) (h : IsSpor X s) :
@@ -202,7 +194,7 @@ theorem sporadicCover880 :
         F08.List880 X ∨ IsSpor X .He := by
   intro X _ _ hq hpc s hslist ⟨e⟩
   have hK : CFSG.IsQuasisimple X :=
-    CFSG.HardMathSupport.Solomon.Coordinator.YS08.isQuasisimple_native_of_open hq
+    ClassicalInvolution.ModelFacts.native_isQuasisimple hq
   have hodd : Odd (Nat.card (Subgroup.center X)) :=
     CFSG.CGT.Timmesfeld75.odd_card_center fun _ hN hp =>
       le_bot_iff.1 (hpc ▸ CFSG.LieType.BorelTits.le_pCore 2 hN hp)
@@ -225,7 +217,7 @@ theorem sporadicCover880 :
     have h13 : Nat.card (Subgroup.center X) = 1 ∨ Nat.card (Subgroup.center X) = 3 := by
       rw [show CFSG.RankThree.PartTwo.Sec4.Census.sporadicMultiplierOrder .M22 = 12 from rfl]
         at hdvd
-      exact eq_one_or_three_of_dvd_twelve_of_odd hdvd hodd
+      exact odd_dvd_twelve hdvd hodd
     rcases h13 with h1 | h3
     · refine Or.inl (list880_of_isMathieu ?_)
       exact isMathieu_of_isSpor (Or.inr (Or.inr (Or.inl rfl)))
@@ -277,9 +269,9 @@ theorem centOverO2_eq_centSection {M L : Subgroup G} :
   ext x
   constructor
   · intro hx
-    obtain ⟨hxM, hxL⟩ := mem_centOverO2_iff.1 hx
+    obtain ⟨hxM, hxL⟩ := Inputs1719.UC410.mem_centOverO2_iff_uc410.1 hx
     have hxN : x ∈ normalizer (L : Set G) := by
-      rw [CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj]
+      rw [sz32b_mem_normalizer_iff_map]
       apply Subgroup.eq_of_le_of_card_ge
       · rw [Subgroup.map_le_iff_le_comap]
         intro l hl
@@ -294,7 +286,7 @@ theorem centOverO2_eq_centSection {M L : Subgroup G} :
     exact mem_centSection_iff.2 ⟨hxM, hxN, hxNQ, hxL⟩
   · rintro hx
     obtain ⟨hxM, -, -, hxL⟩ := mem_centSection_iff.1 hx
-    exact mem_centOverO2_iff.2 ⟨hxM, hxL⟩
+    exact Inputs1719.UC410.mem_centOverO2_iff_uc410.2 ⟨hxM, hxL⟩
 
 section J2
 
@@ -339,18 +331,18 @@ theorem seventeen_twentytwo (D : Data G) (V₀ V : Subgroup G) (_hV : Hyp125 D V
     have hkM : k ∈ D.M := hLM hkL
     have hPk : P.map (MulAut.conj k).toMonoidHom = Q := by
       ext x
-      rw [CFSG.ClassicalInvolution.mem_map_conj_iff]
+      rw [CGT.Foote81L6.TStruct.mem_map_conj]
       exact (hconj x).symm
     have hPb : P = Q.map (MulAut.conj k⁻¹).toMonoidHom := by
       calc P = (P.map (MulAut.conj k).toMonoidHom).map (MulAut.conj k⁻¹).toMonoidHom :=
-            (CFSG.Quasithin.MS93.map_conj_inv_map_conj P k).symm
+            (conj_conj_inv P k).symm
         _ = Q.map (MulAut.conj k⁻¹).toMonoidHom := by rw [hPk]
     have hZc : Z = (centerOf Q).map (MulAut.conj k⁻¹).toMonoidHom := by
-      rw [hZ, hPb, CFSG.Quasithin.SBc2.centerOf_map_conj]
+      rw [hZ, hPb, HardMathSupport.Malle.LocalAction.centerOf_map_conj]
     have hZQ' : centerOf Q ∈ CFSG.LocalAnalysis.RankThreeUC.uniqueSet D.M := hZQ
     have hZU : Z ∈ CFSG.LocalAnalysis.RankThreeUC.uniqueSet D.M := by
       rw [hZc]
-      exact conj_mem_uniqueSet hZQ' (D.M.inv_mem hkM)
+      exact UC22.uc22s13a_conj_mem_uniqueSet hZQ' (D.M.inv_mem hkM)
     refine Or.inr ⟨hJ2, hsig, ?_, ?_, ?_, ?_, ?_⟩
     ·
       intro hΓP

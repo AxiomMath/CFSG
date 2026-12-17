@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -69,18 +73,9 @@ theorem commute_spinJ₁_spinJ₃ {a b : spinGroup (quadOdd 3 K)} (ha : a ∈ sp
   obtain ⟨N, rfl⟩ := hb
   exact commute_shortSeven_longSL2 false M N
 
-theorem commutator_eq_bot_of_le_center {G : Type*} [Group G] {A B : Subgroup G}
-    (hA : ⁅A, A⁆ = A) (hAB : ⁅A, B⁆ ≤ center G) : ⁅A, B⁆ = ⊥ := by
-  have hcen : ∀ H : Subgroup G, ⁅⁅A, B⁆, H⁆ = ⊥ := fun H =>
-    commutator_eq_bot_iff_le_centralizer.mpr (hAB.trans (center_le_centralizer _))
-  have h1 : ⁅⁅A, B⁆, A⁆ = ⊥ := hcen A
-  have h2 : ⁅⁅B, A⁆, A⁆ = ⊥ := by rw [commutator_comm B A]; exact hcen A
-  have h := commutator_commutator_eq_bot_of_rotate (H₁ := A) (H₂ := A) (H₃ := B) h1 h2
-  rwa [hA] at h
-
 theorem commutator_spinJ₂_spinJ₃ [Finite K] (h4 : 4 ≤ Nat.card K) :
     ⁅spinJ₂ K, spinJ₃ K⁆ = ⊥ := by
-  refine commutator_eq_bot_of_le_center ?_ ?_
+  refine commutator_eq_bot_of_perfect ?_ ?_
   · exact Subgroup.isPerfect_iff.mp (CFSG.ClassicalInvolution.isPerfect_of_equiv_sl2 h4
       (MonoidHom.ofInjective (longSL2_injective _ fin3_zero_ne_one true true)).symm)
   · rw [commutator_le]
@@ -89,7 +84,7 @@ theorem commutator_spinJ₂_spinJ₃ [Finite K] (h4 : 4 ≤ Nat.card K) :
     rw [MonoidHom.mem_ker, commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv,
       spinAction_longSL2, spinAction_longSL2,
       show (oddFrame 3 K).toHypFrame.toFrame fin3_zero_ne_one true false = (frame01 K).swap from
-        toFrame_not _ fin3_zero_ne_one true true, Frame.La_comm_La_swap]
+        LieType.SeitzGeneration.ExcHigh.toFrame_not' _ fin3_zero_ne_one true true, Frame.La_comm_La_swap]
     group
 
 theorem commute_spinJ₂_spinJ₃ [Finite K] (h4 : 4 ≤ Nat.card K) {a b : spinGroup (quadOdd 3 K)}
@@ -120,8 +115,8 @@ theorem range_spinMul [Finite K] (h4 : 4 ≤ Nat.card K) : (spinMul h4).range = 
   refine le_antisymm ?_ (sup_le (sup_le ?_ ?_) ?_)
   · rintro _ ⟨x, rfl⟩
     rw [spinMul_apply]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left x.1.1.2))
-      (mem_sup_left (mem_sup_right x.1.2.2))) (mem_sup_right x.2.2)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left x.1.1.2))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right x.1.2.2))) (Subgroup.mem_sup_right x.2.2)
   · intro a ha
     exact ⟨((⟨a, ha⟩, 1), 1), by rw [spinMul_apply]; simp⟩
   · intro b hb
@@ -158,15 +153,6 @@ theorem mem_zpowers_of_commute_spinJ₃ {c : spinGroup (quadOdd 3 K)} (hc3 : c �
   exact (hc y y.2).symm
 
 end Centres
-
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {G : Type*} [Group G] {x y : G}
-    (hx : x * x = 1) (hy : y ∈ zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_two, hx, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hx, one_zpow, one_mul, zpow_one]
 
 theorem eq_of_mul_mul_eq_one {G : Type*} [Group G] {z t a b c : G} (hzz : z * z = 1)
     (hz1 : z ≠ 1) (hzc : ∀ g, z * g = g * z) (htt : t * t = 1) (ht1 : t ≠ 1) (htz : t ≠ z)
@@ -205,10 +191,6 @@ variable [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K 
   (h5 : 5 ≤ p ^ f)
 include hp hp2 hK h5
 
-omit h5 in
-theorem two_ne_zero_spin : (2 : K) ≠ 0 :=
-  CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K (hK ▸ (hp.odd_of_ne_two hp2).pow)
-
 omit hp hp2 [Field K] [Finite K] in
 theorem four_le_card_spin : 4 ≤ Nat.card K := by
   rw [hK]
@@ -221,7 +203,7 @@ theorem spinZ_facts :
       spinZ K ∈ spinJ₁ K ∧ tSeven K ∈ spinJ₂ K ∧ spinZ K * tSeven K ∈ spinJ₃ K ∧
       (oddFrame 3 K).toHypFrame.longSL2 fin3_zero_ne_one true false (-1) =
         spinZ K * tSeven K := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have hQ : quadOdd 3 K ≠ 0 := (nondegenerate_quadOdd 3 K).ne_zero
@@ -283,11 +265,11 @@ theorem mem_ker_spinMul_iff (h4 : 4 ≤ Nat.card K) (x : (spinJ₁ K × spinJ₂
           rw [← mul_assoc, commute_spinJ₂_spinJ₃ h4 (inv_mem hb) hc', mul_assoc]
     have hztzt : spinZ K * tSeven K * (spinZ K * tSeven K) = 1 := by
       rw [mul_assoc, ← mul_assoc (tSeven K), ← hzcomm, mul_assoc, htt, mul_one, hzz]
-    have h1 := eq_one_or_eq_of_mem_zpowers_of_mul_self hzz
+    have h1 := mem_zpowers_involution hzz
       (mem_zpowers_of_commute_spinJ₁ hp hp2 hK h5 ha hac)
-    have h2 := eq_one_or_eq_of_mem_zpowers_of_mul_self htt
+    have h2 := mem_zpowers_involution htt
       (mem_zpowers_of_commute_spinJ₂ hp hp2 hK h5 hb hbb)
-    have h3 := eq_one_or_eq_of_mem_zpowers_of_mul_self hztzt
+    have h3 := mem_zpowers_involution hztzt
       (h3eq ▸ mem_zpowers_of_commute_spinJ₃ hp hp2 hK h5 hc hcc)
     rcases eq_of_mul_mul_eq_one hzz hz1 hzcomm htt ht1 htz h1 h2 h3 habc with
       ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩

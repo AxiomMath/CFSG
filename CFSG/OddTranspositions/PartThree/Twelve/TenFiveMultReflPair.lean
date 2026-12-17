@@ -26,12 +26,6 @@ theorem isSquare_mul_of_isSquare_iff {x y : ZMod 5} (h : IsSquare x ↔ IsSquare
   have hclosed : ∀ x y : ZMod 5, (IsSquare x ↔ IsSquare y) → IsSquare (x * y) := by decide
   exact hclosed x y h
 
-theorem fiveReflOf_mul_self (n : ℕ) (ε : Bool) (x : Fin (n + 1) → ZMod 5) :
-    fiveReflOf n ε x * fiveReflOf n ε x = 1 := by
-  apply Units.ext
-  change fiveReflMatrix n ε x * fiveReflMatrix n ε x = 1
-  exact fiveReflMatrix_mul_self n ε x
-
 theorem mul_mem_fiveOmega_of_mem_fiveReflections {k : ℕ} (hk : 4 ≤ k) {ε π : Bool}
     {ra rb : fiveReflectionGroup k ε π}
     (ha : (ra : GL (Fin (k + 1)) (ZMod 5)) ∈ fiveReflections k ε π)
@@ -41,7 +35,7 @@ theorem mul_mem_fiveOmega_of_mem_fiveReflections {k : ℕ} (hk : 4 ≤ k) {ε π
   obtain ⟨a, -, -, haeq⟩ := exists_eq_fiveReflOf ha
   have hra2 : (ra : GL (Fin (k + 1)) (ZMod 5)) * (ra : GL (Fin (k + 1)) (ZMod 5)) = 1 := by
     rw [haeq]
-    exact fiveReflOf_mul_self k ε a
+    exact FiveWalk.fiveReflOf_mul_self k ε a
   have hinv : (ra : GL (Fin (k + 1)) (ZMod 5))⁻¹ = (ra : GL (Fin (k + 1)) (ZMod 5)) := by
     rw [inv_eq_iff_mul_eq_one]
     exact hra2

@@ -6,6 +6,8 @@ import CFSG.RankThree.PartOne.K1327.Trick
 import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -34,7 +36,7 @@ theorem normalizer_le_of_not_isCyclic (hp : p.Prime) (hp2 : p ≠ 2) {P : Sylow 
     simpa using hdS
   have hrank : 2 ≤ Open.pRank p (D.map (MulAut.conj g⁻¹).toMonoidHom) := by
     rw [pRank_map_of_injective p hp _ (MulAut.conj g⁻¹).injective]
-    exact two_le_pRank_of_isPGroup_not_isCyclic hp hp2 hD hnc
+    exact RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hp2 hD hnc
   have hN : Subgroup.normalizer
       ((D.map (MulAut.conj g⁻¹).toMonoidHom : Subgroup G) : Set G) ≤ M := by
     refine le_trans ?_ hΓ

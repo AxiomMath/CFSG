@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcTorusUntw
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_twistedTorus_elemAbelian {τ : Tag} (K : Type) [Field K] [Finite 
       exact mem_twistedTorus.2 ⟨rootDiagUnit_mem_torusGroup a, mem_twistedFixedTuples_iff_conj.1 ha⟩
   have hcomm : IsMulCommutative (twistedTorus (canonicalRep (coxeterSystem τ) L w) Fr) := by
     rw [hT0]
-    exact isMulCommutative_map _ inferInstance
+    exact isMulCommutative_map_of_hom _ inferInstance
   set B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ :=
     M - (Nat.card K : ℤ) • (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) with hB
   have hdetB : B.det.natAbs = (M.charpoly.eval (Nat.card K : ℤ)).natAbs :=

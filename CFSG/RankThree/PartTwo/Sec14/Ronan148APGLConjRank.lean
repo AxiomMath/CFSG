@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec14.Item148MainProofHyp
 import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofImgLe
 import CFSG.RankThree.PartTwo.Sec14.Ronan148DM24
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -61,8 +65,8 @@ theorem exists_e81_of_conj148_of_e9 {J : Subgroup G} {p f : ℕ} [Fact p.Prime]
   set E₂ := E₂'.map D.subtype with hE₂def
   have hE₁J : E₁ ≤ Jb := Subgroup.map_subtype_le _
   have hE₂D : E₂ ≤ D := Subgroup.map_subtype_le _
-  have hE₁ : CFSG.Open.IsElemAbelian 3 E₁ := Ronan148W.isElemAbelian_map _ hE₁'
-  have hE₂ : CFSG.Open.IsElemAbelian 3 E₂ := Ronan148W.isElemAbelian_map _ hE₂'
+  have hE₁ : CFSG.Open.IsElemAbelian 3 E₁ := HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map _ hE₁'
+  have hE₂ : CFSG.Open.IsElemAbelian 3 E₂ := HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map _ hE₂'
   have hE₁9 : Nat.card E₁ = 9 := by
     rw [hE₁def, Subgroup.card_map_of_injective Jb.subtype_injective, hE₁9']
   have hE₂9 : Nat.card E₂ = 9 := by
@@ -71,7 +75,7 @@ theorem exists_e81_of_conj148_of_e9 {J : Subgroup G} {p f : ℕ} [Fact p.Prime]
   have hcomm : ∀ s ∈ E₁, ∀ t ∈ E₂, s * t = t * s := fun s hs t ht =>
     Subgroup.mem_centralizer_iff.mp (hDC (hE₂D ht)) s (hE₁J hs)
   set E := E₁ ⊔ E₂ with hE
-  have hEab : CFSG.Open.IsElemAbelian 3 E := Ronan148W.isElemAbelian_sup_of_commute hE₁ hE₂ hcomm
+  have hEab : CFSG.Open.IsElemAbelian 3 E := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hE₁ hE₂ hcomm
   have hinf : E₁ ⊓ E₂ = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -83,7 +87,7 @@ theorem exists_e81_of_conj148_of_e9 {J : Subgroup G} {p f : ℕ} [Fact p.Prime]
     rw [hJZ, Subgroup.mem_bot] at hzZ
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val hzZ
-  have hcard := Sec6.card_sup_mul_card_inf (Ronan148W.le_normalizer_of_commute hcomm)
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (shift_le_normalizer_of_comm hcomm)
   rw [hinf, Subgroup.card_bot, mul_one, hE₁9, hE₂9] at hcard
   set φ : ↥(Y ⊔ A) →* ↥(Y ⊔ A) ⧸ ker148 A Y := QuotientGroup.mk' (ker148 A Y) with hφ
   have hker : ¬ 3 ∣ Nat.card φ.ker := by
@@ -99,11 +103,11 @@ theorem exists_e81_of_conj148_of_e9 {J : Subgroup G} {p f : ℕ} [Fact p.Prime]
     rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]
     exact Subgroup.mem_sup_right heE₂
   have hDp : IsPGroup 3 (Subgroup.zpowers e') := fun g =>
-    ⟨1, Subtype.ext (by rw [pow_one]; exact (Ronan148W.isElemAbelian_zpowers he'3).2 g g.2)⟩
+    ⟨1, Subtype.ext (by rw [pow_one]; exact (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube he'3).2 g g.2)⟩
   obtain ⟨T, -, hDT, -, hT81, hT⟩ :=
     Ronan148D.exists_lift_elemAbelian Nat.prime_three φ hker hEU hEab le_top hDE hDp
   refine ⟨T.map (Y ⊔ A).subtype, ⟨e', hDT (Subgroup.mem_zpowers e'), rfl⟩,
-    Ronan148W.isElemAbelian_map _ hT, ?_⟩
+    HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map _ hT, ?_⟩
   rw [Subgroup.card_map_of_injective (Y ⊔ A).subtype_injective, hT81, hcard]
 
 end Quot

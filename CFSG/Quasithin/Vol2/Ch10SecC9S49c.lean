@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecC9S49b
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4b
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -28,7 +29,7 @@ theorem inf_pCoreOf_le_centralizer
   have hXH : X ≤ H := sup_le c.J_le inf_le_right
   have hle : pCoreOf 2 H ⊓ X ≤ pCoreOf 2 X :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (fun x hx => mem_normalizer_inf' (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hXH hx))
+      (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hXH hx))
         (Subgroup.le_normalizer hx))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_left)
   have hV := (VI_props c.hyp c.w_mem_V c.isSylowTwoOf_sup hF).1

@@ -6,6 +6,9 @@ public import CFSG.Walter.Bender1970.S4.Rank
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Background.F1Models
 
 public section
 
@@ -24,11 +27,6 @@ structure Hyp (Y : Type) [Group Y] [Finite Y] (D : Set Y) (d₀ : Y) : Prop wher
 instance oddCore_normal' (Y : Type) [Group Y] : (CFSG.oddCore Y).Normal :=
   Subgroup.sSup_normal _ fun _ hN => hN.1
 
-theorem mul_self_eq_one_of_orderOf_two {Y : Type} [Group Y] {x : Y}
-    (hx : orderOf x = 2) : x * x = 1 := by
-  have := pow_orderOf_eq_one x
-  rwa [hx, sq] at this
-
 theorem root_order_of_dvd {m n : ℕ} (hmn : m ∣ n) (hn : n = 2 ∨ n = 4 ∨ Odd n) :
     m = 2 ∨ m = 4 ∨ Odd m := by
   rcases hn with rfl | rfl | hodd
@@ -42,14 +40,6 @@ theorem root_order_of_dvd {m n : ℕ} (hmn : m ∣ n) (hn : n = 2 ∨ n = 4 ∨ 
     · exact Or.inl (by norm_num)
     · exact Or.inr (Or.inl (by norm_num))
   · exact Or.inr (Or.inr (hodd.of_dvd_nat hmn))
-
-theorem odd_card_oddCore (Y : Type) [Group Y] [Finite Y] : Odd (Nat.card (CFSG.oddCore Y)) := by
-  by_contra hodd
-  have h2 : 2 ∣ Nat.card (CFSG.oddCore Y) := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hodd)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := CFSG.oddCore Y) 2 h2
-  have hodd' := CFSG.Adapters.odd_orderOf_of_mem_oddCore x.2
-  rw [Subgroup.orderOf_coe, hx] at hodd'
-  exact absurd hodd' (by decide)
 
 theorem conj_inv_mem_D {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀ : Y}
     (h : Hyp Y D d₀) {g : Y} (hg : g ∈ D) (c : Y) : c⁻¹ * g * c ∈ D := by
@@ -78,9 +68,9 @@ theorem commute_of_mem_oddCore {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀
     congrArg Subtype.val
       ((h.ab d hd).is_comm.comm ⟨e, Subgroup.subset_closure hS_e⟩
         ⟨x⁻¹ * e * x, Subgroup.subset_closure hS_e'⟩)
-  have hee : e * e = 1 := mul_self_eq_one_of_orderOf_two (h.root.1 e he)
+  have hee : e * e = 1 := mul_self_eq_one_of_orderOf_eq_two (h.root.1 e he)
   have he'e' : (x⁻¹ * e * x) * (x⁻¹ * e * x) = 1 :=
-    mul_self_eq_one_of_orderOf_two (h.root.1 _ he')
+    mul_self_eq_one_of_orderOf_eq_two (h.root.1 _ he')
   have he_inv : e⁻¹ = e := inv_eq_of_mul_eq_one_right hee
   have hu_eq : e * (x⁻¹ * e * x) = (e * x⁻¹ * e⁻¹) * x := by rw [he_inv]; group
   have hu : e * (x⁻¹ * e * x) ∈ CFSG.oddCore Y := by
@@ -92,7 +82,7 @@ theorem commute_of_mem_oddCore {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀
       _ = e * (e * (x⁻¹ * e * x)) * (x⁻¹ * e * x) := by rw [← key]
       _ = (e * e) * ((x⁻¹ * e * x) * (x⁻¹ * e * x)) := by group
       _ = 1 := by rw [hee, he'e', one_mul]
-  have hodd := CFSG.Adapters.odd_orderOf_of_mem_oddCore hu
+  have hodd := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hu
   have hdvd : orderOf (e * (x⁻¹ * e * x)) ∣ 2 :=
     orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hu2)
   have h1 : orderOf (e * (x⁻¹ * e * x)) = 1 := by
@@ -110,8 +100,8 @@ theorem commute_of_mem_oddCore {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀
 theorem oddCore_centralizes_pair {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀ : Y}
     (h : Hyp Y D d₀) {d e : Y} (hd : d ∈ D) (he : e ∈ D) (hde : d * e = e * d) (hne : d ≠ e)
     {x : Y} (hx : x ∈ CFSG.oddCore Y) : x * (d * e) = d * e * x := by
-  have hd2 : d * d = 1 := mul_self_eq_one_of_orderOf_two (h.root.1 d hd)
-  have he2 : e * e = 1 := mul_self_eq_one_of_orderOf_two (h.root.1 e he)
+  have hd2 : d * d = 1 := mul_self_eq_one_of_orderOf_eq_two (h.root.1 d hd)
+  have he2 : e * e = 1 := mul_self_eq_one_of_orderOf_eq_two (h.root.1 e he)
   have hd1 : d ≠ 1 := by
     intro h1
     have := h.root.1 d hd
@@ -142,7 +132,7 @@ theorem oddCore_centralizes_pair {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d�
       ((MulAut.conjNormal (H := CFSG.oddCore Y)).comp V.subtype)
   have hgen := CFSG.SolvableHall.coprime_centralizer_generation (p := 2) (A := V)
     (H := CFSG.oddCore Y) hcard
-    (fun h2 => (Nat.not_even_iff_odd.mpr (odd_card_oddCore Y)) (even_iff_two_dvd.mpr h2))
+    (fun h2 => (Nat.not_even_iff_odd.mpr (OddStandard.SmallF3.Omega.ff_odd_card_oddCore Y)) (even_iff_two_dvd.mpr h2))
   let K : Subgroup (CFSG.oddCore Y) :=
     (Subgroup.centralizer ({d * e} : Set Y)).comap (CFSG.oddCore Y).subtype
   have hle : (⨆ (a : V) (_ : a ≠ 1), CFSG.fixedPointSubgroup (Subgroup.zpowers a)
@@ -242,8 +232,8 @@ theorem eq_of_commute_mem {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀ : Y}
     (hde : d * e = e * d) : d = e := by
   have : Group.IsSolvable Y := h.solv
   by_contra hne
-  have hd2 : d * d = 1 := mul_self_eq_one_of_orderOf_two (h.root.1 d hd)
-  have he2 : e * e = 1 := mul_self_eq_one_of_orderOf_two (h.root.1 e he)
+  have hd2 : d * d = 1 := mul_self_eq_one_of_orderOf_eq_two (h.root.1 d hd)
+  have he2 : e * e = 1 := mul_self_eq_one_of_orderOf_eq_two (h.root.1 e he)
   set S : Set Y := {x | ∃ a ∈ D, ∃ b ∈ D, a ≠ b ∧ a * b = b * a ∧ x = a * b} with hS
   have hmemS : d * e ∈ S := ⟨d, hd, e, he, hne, hde, rfl⟩
   have hSconj : ∀ g : Y, ∀ x ∈ S, g * x * g⁻¹ ∈ S := by
@@ -300,7 +290,7 @@ theorem eq_of_commute_mem {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀ : Y}
     exact Subgroup.mem_centralizer_iff.mp (hQC hx) f (hFO hf)
   have hdvdO : Nat.card (Subgroup.closure S) ∣ Nat.card (CFSG.oddCore Y) :=
     Subgroup.card_dvd_of_le (hQF.trans hFO)
-  exact (Nat.not_even_iff_odd.mpr ((odd_card_oddCore Y).of_dvd_nat hdvdO))
+  exact (Nat.not_even_iff_odd.mpr ((OddStandard.SmallF3.Omega.ff_odd_card_oddCore Y).of_dvd_nat hdvdO))
     (even_iff_two_dvd.mpr h2Q)
 
 theorem sylow_centralizes {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀ : Y}
@@ -313,8 +303,8 @@ theorem sylow_centralizes {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀ : Y}
     by_contra hne
     obtain ⟨y, hy_def⟩ : ∃ y, y = s⁻¹ * d * s := ⟨_, rfl⟩
     rw [← hy_def] at hyD hyS hne
-    have hyy : y * y = 1 := mul_self_eq_one_of_orderOf_two (h.root.1 y hyD)
-    have hd2 : d * d = 1 := mul_self_eq_one_of_orderOf_two (h.root.1 d hd)
+    have hyy : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two (h.root.1 y hyD)
+    have hd2 : d * d = 1 := mul_self_eq_one_of_orderOf_eq_two (h.root.1 d hd)
     obtain ⟨t, ht⟩ : ∃ t, t = d * y := ⟨_, rfl⟩
     have ht_mem : t ∈ S := by
       rw [ht]
@@ -330,7 +320,7 @@ theorem sylow_centralizes {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀ : Y}
     rw [← ht] at hroot
     rcases hroot with h4' | h4' | hodd
     ·
-      have htt : t * t = 1 := mul_self_eq_one_of_orderOf_two h4'
+      have htt : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two h4'
       have hcomm : d * y = y * d := by
         calc d * y = t := ht.symm
           _ = t⁻¹ := (inv_eq_of_mul_eq_one_right htt).symm
@@ -424,63 +414,14 @@ theorem d0_mem {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀ : Y} (h : Hyp Y
   have := Subgroup.Normal.conj_mem g hgN c⁻¹
   simpa using this
 
-theorem pCore_quot_bot (Y : Type) [Group Y] [Finite Y] :
-    CFSG.pCore 2 (Y ⧸ CFSG.pCore 2 Y) = ⊥ := by
-  have : (CFSG.pCore 2 Y).Normal := CFSG.pCore_normal
-  obtain ⟨K, hK⟩ : ∃ K : Subgroup Y,
-      K = (CFSG.pCore 2 (Y ⧸ CFSG.pCore 2 Y)).comap (QuotientGroup.mk' (CFSG.pCore 2 Y)) :=
-    ⟨_, rfl⟩
-  have hKn : K.Normal := by
-    rw [hK]
-    infer_instance
-  have hKp : IsPGroup 2 K := by
-    refine IsPGroup.iff_orderOf.mpr fun g => ?_
-    obtain ⟨g, hg⟩ := g
-    have hgbar : QuotientGroup.mk' (CFSG.pCore 2 Y) g ∈ CFSG.pCore 2 (Y ⧸ CFSG.pCore 2 Y) := by
-      rw [hK] at hg
-      exact hg
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp
-      (CFSG.pCore_isPGroup (p := 2) (G := Y ⧸ CFSG.pCore 2 Y))) ⟨_, hgbar⟩
-    rw [Subgroup.orderOf_mk] at hk
-    have hpow : (QuotientGroup.mk' (CFSG.pCore 2 Y) g) ^ (2 ^ k) = 1 := by
-      rw [← hk]
-      exact pow_orderOf_eq_one _
-    have hgN : g ^ (2 ^ k) ∈ CFSG.pCore 2 Y := by
-      have h1 : QuotientGroup.mk' (CFSG.pCore 2 Y) (g ^ (2 ^ k)) = 1 := by
-        rw [map_pow]
-        exact hpow
-      exact (QuotientGroup.eq_one_iff _).mp h1
-    obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.mp
-      (CFSG.pCore_isPGroup (p := 2) (G := Y))) ⟨g ^ (2 ^ k), hgN⟩
-    rw [Subgroup.orderOf_mk] at hj
-    have hpow2 : (g ^ (2 ^ k)) ^ (2 ^ j) = 1 := by
-      rw [← hj]
-      exact pow_orderOf_eq_one _
-    have hgord : orderOf g ∣ 2 ^ (k + j) := by
-      apply orderOf_dvd_of_pow_eq_one
-      rw [pow_add, pow_mul]
-      exact hpow2
-    obtain ⟨i, _, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hgord
-    exact ⟨i, by rw [Subgroup.orderOf_mk]; exact hi⟩
-  have hKle : K ≤ CFSG.pCore 2 Y := le_sSup ⟨hKn, hKp⟩
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 Y) z
-  have hy : y ∈ K := by
-    rw [hK]
-    exact hz
-  have hyN := hKle hy
-  rw [Subgroup.mem_bot]
-  exact (QuotientGroup.eq_one_iff y).mpr hyN
-
 theorem lift_commute {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀ : Y} (h : Hyp Y D d₀)
     (hd0 : d₀ ∉ CFSG.pCore 2 Y) {d e : Y} (hd : d ∈ D) (he : e ∈ D)
     (hcomm : QuotientGroup.mk' (CFSG.pCore 2 Y) e * QuotientGroup.mk' (CFSG.pCore 2 Y) d =
       QuotientGroup.mk' (CFSG.pCore 2 Y) d * QuotientGroup.mk' (CFSG.pCore 2 Y) e) :
     e * d = d * e := by
   have : (CFSG.pCore 2 Y).Normal := CFSG.pCore_normal
-  have hd2 : d * d = 1 := mul_self_eq_one_of_orderOf_two (h.root.1 d hd)
-  have he2 : e * e = 1 := mul_self_eq_one_of_orderOf_two (h.root.1 e he)
+  have hd2 : d * d = 1 := mul_self_eq_one_of_orderOf_eq_two (h.root.1 d hd)
+  have he2 : e * e = 1 := mul_self_eq_one_of_orderOf_eq_two (h.root.1 e he)
   have hπd : QuotientGroup.mk' (CFSG.pCore 2 Y) d * QuotientGroup.mk' (CFSG.pCore 2 Y) d = 1 := by
     rw [← map_mul, hd2, map_one]
   have hπe : QuotientGroup.mk' (CFSG.pCore 2 Y) e * QuotientGroup.mk' (CFSG.pCore 2 Y) e = 1 := by
@@ -500,7 +441,7 @@ theorem lift_commute {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀ : Y} (h :
       _ = 1 := by rw [hπd, hπe, one_mul]
   have hsqN : (d * e) * (d * e) ∈ CFSG.pCore 2 Y := (QuotientGroup.eq_one_iff _).mp hsq
   rcases h.root.2.1 d hd e he with htt | h4 | hodd
-  · have hdd := mul_self_eq_one_of_orderOf_two htt
+  · have hdd := mul_self_eq_one_of_orderOf_eq_two htt
     calc e * d = (d * e)⁻¹ := by
           rw [mul_inv_rev, inv_eq_of_mul_eq_one_right he2, inv_eq_of_mul_eq_one_right hd2]
       _ = d * e := inv_eq_of_mul_eq_one_right hdd

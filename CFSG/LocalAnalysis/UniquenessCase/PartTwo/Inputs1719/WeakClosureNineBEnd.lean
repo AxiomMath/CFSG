@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.WeakClosure81.NineSeven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNEnd
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -124,7 +127,7 @@ theorem conj_le_Q_eq {U : Subgroup G} {u : G} (w : Witness V T U u)
   set A := conjSubgroup V g with hAdef
   have hAN : A ≤ N := hAT.trans c.TN
   have hAbel : IsElemAbelian 2 (barSub π A) :=
-    ((isElemAbelian_conjSubgroup' c.elem g).subgroupOf N).map π
+    ((Quasithin.conjSubgroup_isElemAbelian c.elem g).subgroupOf N).map π
   rcases c.facts.table _ (barSub_mono hAT) hAbel (c.four_le_card_barSub w hAT hAQ) with
     ⟨Hb, Rb, Lh, hF⟩ | ⟨Kb, Yb, hK⟩
   · exact c.false_of_fiveUse w hAT hF.toFiveUse
@@ -172,13 +175,13 @@ theorem false_of_witness (h763 : SevenSixThreeAbelian V) {U : Subgroup G} {u : G
   have hUM : U ≤ normalizer (V : Set G) := w.le_T.trans c.T_le_M
   have hUΩ : U ≤ zOmega W0 := fun x hx =>
     ⟨conjSubgroup_le_wClos_zero w.le_T hx, w.cent_W0 hx,
-      (isElemAbelian_conjSubgroup' c.elem h).2 x hx⟩
+      (Quasithin.conjSubgroup_isElemAbelian c.elem h).2 x hx⟩
   have hΩT : zOmega W0 ≤ T := fun x hx => E3.wClos_le 0 T hx.1
   have hTW0 : T ≤ normalizer (W0 : Set G) :=
     Subgroup.le_normalizer.trans (E3.normalizer_le_normalizer_wClos T)
-  have hTΩ : T ≤ normalizer (zOmega W0 : Set G) := NFW.le_normalizer_of_conj_mem fun t ht x hx =>
+  have hTΩ : T ≤ normalizer (zOmega W0 : Set G) := le_normalizer_of_forall_conj fun t ht x hx =>
     ⟨(Subgroup.mem_normalizer_iff.1 (hTW0 ht) x).1 hx.1,
-      (Subgroup.mem_normalizer_iff.1 (mem_normalizer_centralizer (hTW0 ht)) x).1 hx.2.1,
+      (Subgroup.mem_normalizer_iff.1 (CFSG.mem_normalizer_centralizer_of_mem (hTW0 ht)) x).1 hx.2.1,
       by rw [conj_pow, hx.2.2, mul_one, mul_inv_cancel]⟩
   rcases c.facts.close (barSub π U) (barSub π (zOmega W0)) (barSub_mono hUΩ) (barSub_mono hΩT)
       (barSub_le_normalizer hTΩ) (((isElemAbelian_zOmega W0).subgroupOf N).map π) hU4 with

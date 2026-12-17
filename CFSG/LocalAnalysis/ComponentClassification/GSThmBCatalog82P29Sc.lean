@@ -15,7 +15,7 @@ variable {P : Type*} [Group P] {L : Subgroup P} {ι : P} {J : Subgroup P} {m : �
 
 theorem J_sup_mem_of_ρ₂_r (j : ZMod (2 ^ m)) : M.ρ₂ (r j) ∈ J ⊔ centralizer (J : Set P) := by
   rw [M.ρ₂_r]
-  exact mul_mem (mem_sup_left (pow_mem M.z₁_mem_J _)) (mem_sup_right (pow_mem M.γ_mem _))
+  exact mul_mem (Subgroup.mem_sup_left (pow_mem M.z₁_mem_J _)) (Subgroup.mem_sup_right (pow_mem M.γ_mem _))
 
 theorem ρ₂_sr_not_mem (j : ZMod (2 ^ m)) : M.ρ₂ (sr j) ∉ J ⊔ centralizer (J : Set P) := by
   intro h
@@ -44,7 +44,7 @@ theorem inf_D_eq_bot : M.D₁ ⊓ M.D₂ = ⊥ := by
   · exfalso
     apply M.ρ₂_sr_not_mem j
     rw [hb]
-    exact mem_sup_left (M.le_J a)
+    exact Subgroup.mem_sup_left (M.le_J a)
 
 @[expose] def ρ₁₂ : DihedralGroup (2 ^ m) × DihedralGroup (2 ^ m) →* P where
   toFun x := M.ρ x.1 * M.ρ₂ x.2
@@ -86,7 +86,7 @@ theorem D₂_le_T : M.D₂ ≤ M.T := by
 theorem sup_D_eq_T : M.D₁ ⊔ M.D₂ = M.T := by
   refine le_antisymm (sup_le M.D₁_le_T M.D₂_le_T) ?_
   rintro _ ⟨⟨a, b⟩, rfl⟩
-  exact mul_mem (mem_sup_left ⟨a, rfl⟩) (mem_sup_right ⟨b, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left ⟨a, rfl⟩) (Subgroup.mem_sup_right ⟨b, rfl⟩)
 
 theorem card_T : Nat.card M.T = 2 ^ (2 * m + 2) := by
   rw [T, ← Nat.card_congr (MonoidHom.ofInjective M.ρ₁₂_injective).toEquiv, Nat.card_prod,

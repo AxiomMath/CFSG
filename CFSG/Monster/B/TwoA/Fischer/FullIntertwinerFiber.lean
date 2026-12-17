@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Fischer.AffineCayley
 public import CFSG.Monster.B.Fischer.InducedEncodingBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem zMk_one_injective :
 
 theorem hexadOf_zMk_one
     (q : Q₀) : hexadOf (zMk 1 q) = B₀ := by
-  rw [hexadOf_zMk, Subgroup.coe_one, map_one, map_perm_one]
+  rw [CFSG.Monster.B.Fischer.hexadOf_mk, Subgroup.coe_one, map_one, map_perm_one]
 
 theorem exists_eq_zMk_one
     {z : Z} (hz : hexadOf z = B₀) : ∃ q, z = zMk 1 q := by
@@ -429,7 +430,7 @@ theorem mem_closure_block_iff (r : Subgroup.closure (lab '' C)) :
       | zero => rw [map_zero]; exact Subgroup.one_mem _
       | add w w' _ _ hw hw' => rw [map_add, toMul_add]; exact Subgroup.mul_mem _ hw hw'
       | smul c w _ hw =>
-        rcases zmod2_cases c with rfl | rfl
+        rcases CFSG.zmod2_cases c with rfl | rfl
         · rw [zero_smul, map_zero]; exact Subgroup.one_mem _
         · rw [one_smul]; exact hw
     have := key _ hr
@@ -743,7 +744,7 @@ theorem act_fix_iff {t : Q₀} (ht : IsAffOrigin act lab Y θ φ x y₀ (Subtype
     have hz := Sum.inr_injective (Sum.inr_injective heq)
     have hKB : θ k ∈ KB := by
       have h1 := congrArg hexadOf hz
-      rwa [hexadOf_zMk, hexadOf_zMk_one] at h1
+      rwa [CFSG.Monster.B.Fischer.hexadOf_mk, hexadOf_zMk_one] at h1
     rw [zMk_eq_zMk_one hKB, isAffineAction_affA, rhoQ_mkQ] at hz
     change zMk 1 (affA ⟨θ k, hKB⟩ t +
       U₀.mkQ (rhoW (θ k) (rhoW (θ k)⁻¹ (φ (Additive.ofMul r))))) = _ at hz

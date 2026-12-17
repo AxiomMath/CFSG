@@ -123,7 +123,7 @@ theorem oddTwoCoreIn_eq (H : S.Sec6Hyp T₁) :
       rfl
     have hgK : ((n * D * n⁻¹ * D⁻¹ : N) : X) ∈ oddTwoCoreIn N := by
       have h1 : (D : X) * (n : X)⁻¹ * (D : X)⁻¹ ∈ oddTwoCoreIn N :=
-        conj_mem_oddTwoCoreIn' D.2 (inv_mem hnK)
+        Sec7.conj_mem_oddTwoCoreIn D.2 (inv_mem hnK)
       have := mul_mem hnK h1
       simpa [mul_assoc] using this
     have hc := h8 _ hgK

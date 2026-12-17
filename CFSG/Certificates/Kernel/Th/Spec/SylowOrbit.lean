@@ -116,7 +116,7 @@ theorem pow_le_card_pcSub (hk : constsOK c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 up
   have : Finite (GL (Fin 248) (ZMod 2)) := inferInstance
   have hok : andB (Nat.blt (nat_lit 0) (blkAcc BL nb))
       (Nat.beq (Nat.sub (blkAcc BL nb) (nat_lit 1)) n) = true := hbl
-  obtain ⟨hok1, hok2⟩ := CFSG.KC.Th.Spec.Dce.andB_iff.1 hok
+  obtain ⟨hok1, hok2⟩ := stAndB.1 hok
   have hfin : 0 < blkAcc BL nb ∧ blkAcc BL nb - 1 = n :=
     ⟨Nat.blt_eq.mp hok1, Nat.eq_of_beq_eq_true hok2⟩
   have step : ∀ b ≤ nb, 0 < blkAcc BL b →

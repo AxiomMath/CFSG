@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.Delta
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -11,9 +12,6 @@ open CFSG.Open CFSG.Assembly.Dichotomy CFSG.ComponentClassification
 section Constant
 
 variable {G : Type*} [Group G]
-
-theorem deltaCore_anti {D D' : Subgroup G} (h : D ≤ D') : deltaCore D' ≤ deltaCore D :=
-  le_deltaCore fun _ hd hd1 => deltaCore_le_involutionOddCore (h hd) hd1
 
 @[expose] def CentralizedDelta (A : Subgroup G) : Prop :=
   ∀ F ∈ signalizerFunctorEk 2 2 A, deltaCore F ≤ Subgroup.centralizer (A : Set G)
@@ -145,12 +143,6 @@ theorem normal_of_constant_on_connected {𝒯 : Set (Subgroup G)} (Φ : Subgroup
   have h1 : g * n * g⁻¹ ∈ (Φ A).map (MulAut.conj g).toMonoidHom := ⟨n, hn, rfl⟩
   rwa [hequi A hA g, ← hconst _ (hinv A hA g)] at h1
 
-theorem reflTransGen_symm_of_symm {α : Type*} {r : α → α → Prop} (hr : ∀ x y, r x y → r y x)
-    {a b : α} (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact .refl
-  | tail _ hbc ih => exact .head (hr _ _ hbc) ih
-
 end Descent
 
 section Triviality
@@ -216,7 +208,7 @@ theorem deltaCore_eq_bot_of_class {A : Subgroup G} (hO : componentClassification
   · rintro X ⟨h, rfl⟩
     exact twoBalancedWrt_map h2 h
   · rintro X ⟨h, rfl⟩ X' ⟨h', rfl⟩
-    exact (reflTransGen_symm_of_symm hsymm (hconn h)).trans (hconn h')
+    exact (reflTransGen_symm hsymm (hconn h)).trans (hconn h')
 
 omit [Finite G] in
 theorem reflTransGen_conjClass_of_centralizer_generated {A : Subgroup G}

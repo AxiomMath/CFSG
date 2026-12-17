@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCZ
 public import CFSG.Quasithin.EmptyFaithful.S153D30
 public import CFSG.Quasithin.EmptyFaithful.SBc5BorelLift
 public import CFSG.Quasithin.EmptyFaithful.SBc5Common
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -19,14 +22,6 @@ namespace SBc6
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup {L S : Subgroup G} (hS : S ≤ Subgroup.normalizer (L : Set G)) {x : G}
-    (hx : x ∈ L ⊔ S) : ∃ l ∈ L, ∃ s ∈ S, x = l * s := by
-  have hx' : x ∈ (L : Set G) * (S : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left L S hS]
-    exact hx
-  obtain ⟨l, hl, s, hs, rfl⟩ := hx'
-  exact ⟨l, hl, s, hs, rfl⟩
 
 end Generic
 
@@ -83,12 +78,12 @@ theorem centralizer_inf_le_pCoreOf (c : Ctx15330 T Mc M V₁ V₂ Yp I L t)
   have hQ : CFSG.pCore 2 ↥L ≤ ψ.ker := by
     intro x hx
     rw [MonoidHom.mem_ker, hψker]
-    exact (hψ₀ker x).2 (hQC ((AppC.mem_pCore_iff_mem_blockQ x).1 hx))
+    exact (hψ₀ker x).2 (hQC ((ModA5.mem_pCore_iff_mem_blockQ' x).1 hx))
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := exists_statedSL_equiv_of_psl hPSL
   have hcov := ker_le_pCore_of_cover ψ hψsurj hQ hLQ ⟨n, K, hKf, hKfin, hK, ⟨e⟩⟩
   rintro x ⟨hxL, hxC⟩
   have hx1 : ψ ⟨x, hxL⟩ = 1 := (hψker _).2 ((hψ₀ker _).2 hxC)
-  exact (AppC.mem_pCore_iff_mem_blockQ _).1 (hcov hx1)
+  exact (ModA5.mem_pCore_iff_mem_blockQ' _).1 (hcov hx1)
 
 
 theorem minParabolic_of_ctx (c : Ctx15330 T Mc M V₁ V₂ Yp I L t)
@@ -167,7 +162,7 @@ theorem minParabolic_of_ctx (c : Ctx15330 T Mc M V₁ V₂ Yp I L t)
   have hψker : ∀ x : ↥L, ψ x = 1 ↔ ψ₀ x = 1 := fun x =>
     ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   have hQs : IsSylowTwoOf ((Sgp153 T V₁ ⊓ L).subgroupOf L) (⊤ : Subgroup ↥L) :=
-    SBc5.isSylowTwoOf_subgroupOf_top hQsyl
+    isSylowTwoOf_top_subgroupOf hQsyl
   have hkerQ : ψ.ker ≤ (Sgp153 T V₁ ⊓ L).subgroupOf L := by
     intro x hx
     have hxO : (x : G) ∈ pCoreOf 2 L := hker_le x ((hψker x).1 hx)
@@ -177,7 +172,7 @@ theorem minParabolic_of_ctx (c : Ctx15330 T Mc M V₁ V₂ Yp I L t)
     have hyLS : y ∈ L ⊔ Sgp153 T V₁ := by
       rw [← hIeq]
       exact hNI hy
-    obtain ⟨l, hl, s, hs, rfl⟩ := exists_mul_of_mem_sup (hSI.trans hIL) hyLS
+    obtain ⟨l, hl, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer (hSI.trans hIL) hyLS
     have hlN : l ∈ N := by
       have := N.mul_mem hy (N.inv_mem (hSN hs))
       simpa using this

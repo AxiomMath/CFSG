@@ -12,6 +12,8 @@ public import CFSG.RankThree.PartTwo.Sec15.HypS
 public import CFSG.RankThree.PartTwo.Sec16.Item1613ResProofDL
 public import CFSG.RankThree.PartTwo.Sec16.Item1613ResProofOut
 public import CFSG.RankThree.PartTwo.Sec16.Item169GeneralDefs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -41,7 +43,7 @@ theorem exists_transv_data (h131 : Item131) {A L : Subgroup G} {c : G} (hc : Ctx
   obtain ⟨u, huLW, ⟨k, huk⟩, d, hdA, hd1, huA, hu1⟩ := ks1614Trans_of h131 G A c L hc hPc
   obtain ⟨huL, -⟩ := Subgroup.mem_inf.mp huLW
   have hdL : d ∈ L := center_mem hA hc.le_normalizer huL hdA huA hu1
-  have hdz3 : Nat.card (Subgroup.zpowers d) = 3 := card_zpowers_eq_three (hA.2 d hdA) hd1
+  have hdz3 : Nat.card (Subgroup.zpowers d) = 3 := Sec13.card_zpowers_of_pow_three (hA.2 d hdA) hd1
   have hAL : A ⊓ L = Subgroup.zpowers d := by
     refine (Subgroup.eq_of_le_of_card_ge
       (Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨hdA, hdL⟩)) ?_).symm
@@ -127,7 +129,7 @@ theorem mem_sup_of_point (h131 : Item131) (h1611 : Step1611) {A L K : Subgroup G
       obtain ⟨-, -, -, d, hdA, hd1, -, -, hAL, -⟩ := exists_transv_data h131 hc hPc
       rw [hAL]
       exact card_sup_zpowers_le (hc.commute hcA hdA) hc.card_zpowers
-        (card_zpowers_eq_three (hA.2 d hdA) hd1)
+        (Sec13.card_zpowers_of_pow_three (hA.2 d hdA) hd1)
     have hd'b : d' ∉ Subgroup.zpowers b := by
       intro h'
       apply hbK
@@ -163,7 +165,7 @@ theorem false_of_point (h131 : Item131) (h138 : Item138N) (h1611 : Step1611)
     have hsK : s ∈ Subgroup.normalizer (K : Set G) :=
       centralizer_le_normalizer_L hb.toSec14Std hsb
     have hyB : y ∈ Subgroup.zpowers b ⊔ (A ⊓ K) := (Subgroup.zpowers_le.mpr hcbK) hy
-    obtain ⟨i, z, hz, rfl⟩ := exists_zpow_mul_of_mem_sup' (H := A ⊓ K) (c := b)
+    obtain ⟨i, z, hz, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers (H := A ⊓ K) (c := b)
       (fun x hx => hb.commute (Subgroup.mem_inf.mp hx).1 hbA) hyB
     have hzK : z ∈ K := (Subgroup.mem_inf.mp hz).2
     have hsz : s * z * s⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hsK z).mp hzK
@@ -186,7 +188,7 @@ theorem false_of_point (h131 : Item131) (h138 : Item138N) (h1611 : Step1611)
     · rw [hx1]
       exact Subgroup.one_mem _
     have hx3 : Nat.card (Subgroup.zpowers x) = 3 :=
-      card_zpowers_eq_three (hA.2 x (Subgroup.mem_inf.mp hx).1) hx1
+      Sec13.card_zpowers_of_pow_three (hA.2 x (Subgroup.mem_inf.mp hx).1) hx1
     have hθ := hFix G A b K hb (h1611 G A b K hb) (Subgroup.zpowers x)
       (Subgroup.zpowers_le.mpr hx) hx3 T ⟨hTK, hT2', hAT⟩
     have hle : ⁅T, Subgroup.zpowers x⁆ ≤ thetaCen ({b} : Set G) :=

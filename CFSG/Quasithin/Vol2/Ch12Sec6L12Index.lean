@@ -69,7 +69,7 @@ private theorem pCoreOf_Gv_ne_bot_of_ctx {G : Type} [Group G] [Finite G] {T L V 
     intro h
     have h1 : F.β ⟨v, hC.mem⟩ = 1 := by
       rw [show (⟨v, hC.mem⟩ : ↥V) = 1 from Subtype.ext h, map_one]
-    exact S126T2.ne_one_of_nonsing S126T2.nonsing_e01 (hC.coord.symm.trans h1)
+    exact S126N.ne_one_of_nonsing S126T2.nonsing_e01 (hC.coord.symm.trans h1)
   have hv2 : v ^ 2 = 1 := (isElemAbelian_V_of_h1222 h1222 hC.hyp).2 v hC.mem
   have hvG : v ∈ Gv v := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hN : Gv v ≤ Subgroup.normalizer (Subgroup.zpowers v : Set G) := by

@@ -10,7 +10,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105KTorusU5Lines
 import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.WittTransport
 import CFSG.ClassicalInvolution.Phan.CenterScalars
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -25,11 +24,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KF.R7Final
@@ -40,7 +37,6 @@ public import CFSG.RankThree.PartOne.S12.InputsKF2
 public import CFSG.RankThree.PartOne.S12.Sec1322Inputs
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
@@ -50,6 +46,8 @@ import CFSG.HardMathSupport.GuralnickMalle.CyclicTwo
 import CFSG.HardMathSupport.GuralnickMalle.FGeneral
 import CFSG.HardMathSupport.GuralnickMalle.Prop24General
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldAction
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 

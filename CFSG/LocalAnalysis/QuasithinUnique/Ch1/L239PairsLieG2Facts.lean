@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListG2
 public import CFSG.LieType.Chevalley.EvenRootCommutatorG2
 public import CFSG.LieType.Chevalley.ParabolicRadicalSelfCentralizing
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieBlock
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -405,9 +408,6 @@ theorem N1_le_centralizer
   · exact comm_bc c y
   · exact gX_comm_self _ c y
 
-theorem commutator_of_commute {M : Type*} [Group M] {a b : M} (h : Commute a b) : ⁅a, b⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.2 h.eq
-
 theorem nonabelian_zero
     :
     ∃ x ∈ parabolicRadical Tag.G2 K {i0}, ∃ y ∈ parabolicRadical Tag.G2 K {i0}, x * y ≠ y * x := by
@@ -455,9 +455,9 @@ theorem center_le_zero
   have st1 := hzg (gX rV 1) (hmem (Or.inr (Or.inr (Or.inl rfl))) 1)
   have v1 : ⁅gX rR t₁, gX rV (1 : K)⁆ = gX rB (t₁ * 1) := rel_rv _ _
   have v2 : ⁅gX rU t₂, gX rV (1 : K)⁆ = gX rC (t₂ * 1) := rel_uv _ _
-  have v3 : ⁅gX rV t₃, gX rV (1 : K)⁆ = 1 := commutator_of_commute (gX_comm_self _ _ _)
-  have v4 : ⁅gX rB t₄, gX rV (1 : K)⁆ = 1 := commutator_of_commute (comm_vb 1 t₄).symm
-  have v5 : ⁅gX rC t₅, gX rV (1 : K)⁆ = 1 := commutator_of_commute (comm_vc 1 t₅).symm
+  have v3 : ⁅gX rV t₃, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+  have v4 : ⁅gX rB t₄, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vb 1 t₄).symm
+  have v5 : ⁅gX rC t₅, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vc 1 t₅).symm
   rw [comm_five hN hr hu hv hb (by rw [v2]; exact gX_c_mem_N0 _)
     (by rw [v3]; exact h1N) (by rw [v4]; exact h1N) (by rw [v5]; exact h1N),
     v1, v2, v3, v4, v5] at st1
@@ -465,12 +465,12 @@ theorem center_le_zero
   rw [← (comm_bc t₁ t₂).eq] at st1
   obtain ⟨rfl, rfl⟩ := prod_bc_eq_one st1
   have st2 := hzg (gX rR 1) (hmem (Or.inl rfl) 1)
-  have w1 : ⁅gX rR (0 : K), gX rR (1 : K)⁆ = 1 := commutator_of_commute (gX_comm_self _ _ _)
+  have w1 : ⁅gX rR (0 : K), gX rR (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
   have w2 : ⁅gX rU (0 : K), gX rR (1 : K)⁆ = 1 := by rw [gX_zero]; exact commutatorElement_one_left _
   have w3 : ⁅gX rV t₃, gX rR (1 : K)⁆ = gX rB (1 * t₃) := by
     rw [← commutatorElement_inv, rel_rv, gX_inv]
-  have w4 : ⁅gX rB t₄, gX rR (1 : K)⁆ = 1 := commutator_of_commute (comm_rb 1 t₄).symm
-  have w5 : ⁅gX rC t₅, gX rR (1 : K)⁆ = 1 := commutator_of_commute (comm_rc 1 t₅).symm
+  have w4 : ⁅gX rB t₄, gX rR (1 : K)⁆ = 1 := Commute.commutator_eq (comm_rb 1 t₄).symm
+  have w5 : ⁅gX rC t₅, gX rR (1 : K)⁆ = 1 := Commute.commutator_eq (comm_rc 1 t₅).symm
   rw [comm_five hN hr hu hv hb (by rw [w2]; exact h1N)
     (by rw [w3]; exact gX_b_mem_N0 _) (by rw [w4]; exact h1N) (by rw [w5]; exact h1N),
     w1, w2, w3, w4, w5] at st2
@@ -513,10 +513,10 @@ theorem center_le_one
   have ht₁ : t₁ = 0 := by
     have st := hzg (gX rB 1) (hmem (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) 1)
     have v1 : ⁅gX rA t₁, gX rB (1 : K)⁆ = gX rC (t₁ * 1) := rel_ab _ _
-    have v2 : ⁅gX rU t₂, gX rB (1 : K)⁆ = 1 := commutator_of_commute (comm_ub _ _)
-    have v3 : ⁅gX rV t₃, gX rB (1 : K)⁆ = 1 := commutator_of_commute (comm_vb _ _)
-    have v4 : ⁅gX rB t₄, gX rB (1 : K)⁆ = 1 := commutator_of_commute (gX_comm_self _ _ _)
-    have v5 : ⁅gX rC t₅, gX rB (1 : K)⁆ = 1 := commutator_of_commute (comm_bc 1 t₅).symm
+    have v2 : ⁅gX rU t₂, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (comm_ub _ _)
+    have v3 : ⁅gX rV t₃, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vb _ _)
+    have v4 : ⁅gX rB t₄, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+    have v5 : ⁅gX rC t₅, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (comm_bc 1 t₅).symm
     rw [comm_five hN ha hu hv hb (by rw [v2]; exact h1N)
       (by rw [v3]; exact h1N) (by rw [v4]; exact h1N) (by rw [v5]; exact h1N),
       v1, v2, v3, v4, v5] at st
@@ -524,11 +524,11 @@ theorem center_le_one
     exact gX_eq_one st
   have ht₂ : t₂ = 0 := by
     have st := hzg (gX rV 1) (hmem (Or.inr (Or.inr (Or.inl rfl))) 1)
-    have v1 : ⁅gX rA t₁, gX rV (1 : K)⁆ = 1 := commutator_of_commute (comm_av _ _)
+    have v1 : ⁅gX rA t₁, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_av _ _)
     have v2 : ⁅gX rU t₂, gX rV (1 : K)⁆ = gX rC (t₂ * 1) := rel_uv _ _
-    have v3 : ⁅gX rV t₃, gX rV (1 : K)⁆ = 1 := commutator_of_commute (gX_comm_self _ _ _)
-    have v4 : ⁅gX rB t₄, gX rV (1 : K)⁆ = 1 := commutator_of_commute (comm_vb 1 t₄).symm
-    have v5 : ⁅gX rC t₅, gX rV (1 : K)⁆ = 1 := commutator_of_commute (comm_vc 1 t₅).symm
+    have v3 : ⁅gX rV t₃, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+    have v4 : ⁅gX rB t₄, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vb 1 t₄).symm
+    have v5 : ⁅gX rC t₅, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vc 1 t₅).symm
     rw [comm_five hN ha hu hv hb (by rw [v2]; exact gX_c_mem_N1 _)
       (by rw [v3]; exact h1N) (by rw [v4]; exact h1N) (by rw [v5]; exact h1N),
       v1, v2, v3, v4, v5] at st
@@ -536,12 +536,12 @@ theorem center_le_one
     exact gX_eq_one st
   have ht₃ : t₃ = 0 := by
     have st := hzg (gX rU 1) (hmem (Or.inr (Or.inl rfl)) 1)
-    have v1 : ⁅gX rA t₁, gX rU (1 : K)⁆ = 1 := commutator_of_commute (comm_au _ _)
-    have v2 : ⁅gX rU t₂, gX rU (1 : K)⁆ = 1 := commutator_of_commute (gX_comm_self _ _ _)
+    have v1 : ⁅gX rA t₁, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (comm_au _ _)
+    have v2 : ⁅gX rU t₂, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
     have v3 : ⁅gX rV t₃, gX rU (1 : K)⁆ = gX rC (1 * t₃) := by
       rw [← commutatorElement_inv, rel_uv, gX_inv]
-    have v4 : ⁅gX rB t₄, gX rU (1 : K)⁆ = 1 := commutator_of_commute (comm_ub 1 t₄).symm
-    have v5 : ⁅gX rC t₅, gX rU (1 : K)⁆ = 1 := commutator_of_commute (comm_uc 1 t₅).symm
+    have v4 : ⁅gX rB t₄, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (comm_ub 1 t₄).symm
+    have v5 : ⁅gX rC t₅, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (comm_uc 1 t₅).symm
     rw [comm_five hN ha hu hv hb (by rw [v2]; exact h1N)
       (by rw [v3]; exact gX_c_mem_N1 _) (by rw [v4]; exact h1N) (by rw [v5]; exact h1N),
       v1, v2, v3, v4, v5] at st
@@ -549,12 +549,12 @@ theorem center_le_one
     exact gX_eq_one st
   have ht₄ : t₄ = 0 := by
     have st := hzg (gX rA 1) (hmem (Or.inl rfl) 1)
-    have v1 : ⁅gX rA t₁, gX rA (1 : K)⁆ = 1 := commutator_of_commute (gX_comm_self _ _ _)
-    have v2 : ⁅gX rU t₂, gX rA (1 : K)⁆ = 1 := commutator_of_commute (comm_au 1 t₂).symm
-    have v3 : ⁅gX rV t₃, gX rA (1 : K)⁆ = 1 := commutator_of_commute (comm_av 1 t₃).symm
+    have v1 : ⁅gX rA t₁, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+    have v2 : ⁅gX rU t₂, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (comm_au 1 t₂).symm
+    have v3 : ⁅gX rV t₃, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (comm_av 1 t₃).symm
     have v4 : ⁅gX rB t₄, gX rA (1 : K)⁆ = gX rC (1 * t₄) := by
       rw [← commutatorElement_inv, rel_ab, gX_inv]
-    have v5 : ⁅gX rC t₅, gX rA (1 : K)⁆ = 1 := commutator_of_commute (comm_ac 1 t₅).symm
+    have v5 : ⁅gX rC t₅, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (comm_ac 1 t₅).symm
     rw [comm_five hN ha hu hv hb (by rw [v2]; exact h1N)
       (by rw [v3]; exact h1N) (by rw [v4]; exact gX_c_mem_N1 _) (by rw [v5]; exact h1N),
       v1, v2, v3, v4, v5] at st
@@ -635,14 +635,6 @@ theorem mem_of_torus
   have := hE ((w + 1)⁻¹ * c)
   rwa [torus_comm i hβ t, ← mul_assoc, mul_inv_cancel₀ hw, one_mul] at this
 
-omit [CharP K 2] in
-theorem commutator_mem_of_normalizes {M : Type*} [Group M] {E : Subgroup M} {q : M}
-    (hq : q ∈ Subgroup.normalizer (E : Set M)) {e : M} (he : e ∈ E) : ⁅q, e⁆ ∈ E := by
-  have h1 : q * e * q⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.1 hq e).1 he
-  have : ⁅q, e⁆ = (q * e * q⁻¹) * e⁻¹ := by simp [commutatorElement_def]
-  rw [this]
-  exact E.mul_mem h1 (E.inv_mem he)
-
 theorem leviL_data
     [Finite K] (hK4 : 4 ≤ Nat.card K) (i : Fin Tag.G2.rank) :
     ∃ L : Subgroup (ModGL Tag.G2 K), L ≤ parabolicSubgroup Tag.G2 K {i} ∧ ⁅L, L⁆ = L ∧
@@ -662,12 +654,6 @@ theorem leviL_data
     exact Subgroup.isPerfect_iff.mp (Group.IsPerfect.range ρ)
   · rw [hrange]; exact Subgroup.subset_closure (Or.inl ⟨c, rfl⟩)
   · rw [hrange]; exact Subgroup.subset_closure (Or.inr ⟨c, rfl⟩)
-
-omit [CharP K 2] in
-theorem exists_units_ne_one
-    [Finite K] (hK4 : 4 ≤ Nat.card K) : ∃ t : Kˣ, t ≠ 1 := by
-  obtain ⟨u, hu⟩ := CFSG.LieType.BorelTits.exists_units_sq_ne_one hK4
-  exact ⟨u, fun h => hu (by rw [h]; simp)⟩
 
 omit [CharP K 2] in
 theorem zpow_val_ne_one {t : Kˣ} (ht : t ≠ 1) {m : ℤ} (hm : m = 1 ∨ m = -1) :
@@ -690,7 +676,7 @@ theorem generated_zero
   have hQP : Q ≤ P := (parabolicRadical_le_posUnipotent {i0}).trans
     (posUnipotent_le_parabolicSubgroup {i0})
   have hQN : Q ≤ Subgroup.normalizer (E : Set (ModGL Tag.G2 K)) :=
-    le_normalizer_commutator_of_le_normalizer Q Q _ Subgroup.le_normalizer
+    normalizes_commutator_pair Q Q _ Subgroup.le_normalizer
       (hQP.trans (Subgroup.le_normalizer.trans (CFSG.Quasithin.normalizer_le_normalizer_perfectCore P)))
   have hLQ : ∀ ℓ ∈ L, ∀ q ∈ Q, ⁅ℓ, q⁆ ∈ E := by
     intro ℓ hℓ q hq
@@ -757,7 +743,7 @@ theorem generated_one
   have hQP : Q ≤ P := (parabolicRadical_le_posUnipotent {i1}).trans
     (posUnipotent_le_parabolicSubgroup {i1})
   have hQN : Q ≤ Subgroup.normalizer (E : Set (ModGL Tag.G2 K)) :=
-    le_normalizer_commutator_of_le_normalizer Q Q _ Subgroup.le_normalizer
+    normalizes_commutator_pair Q Q _ Subgroup.le_normalizer
       (hQP.trans (Subgroup.le_normalizer.trans (CFSG.Quasithin.normalizer_le_normalizer_perfectCore P)))
   have hLQ : ∀ ℓ ∈ L, ∀ q ∈ Q, ⁅ℓ, q⁆ ∈ E := by
     intro ℓ hℓ q hq
@@ -888,3 +874,210 @@ theorem parabolicFacts_one
 end Facts
 
 end CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2
+
+end
+
+namespace CFSG.Quasithin.H13.F431.G2.Cent
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem cartan_v : ∑ j, Tag.G2.cartan i0 j * rV j = 0 := by decide
+
+end CFSG.Quasithin.H13.F431.G2.Cent
+
+namespace CFSG.Quasithin.H13.F431.G2.Cent
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem cartan_c : ∑ j, Tag.G2.cartan i0 j * rC j = 1 := by decide
+
+end CFSG.Quasithin.H13.F431.G2.Cent
+
+namespace CFSG.Quasithin.H13.Sec53F.G2
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem centerQ1 {z : ModGL Tag.G2 K} (hzQ : z ∈ parabolicRadical Tag.G2 K {i1})
+    (hzC : z ∈ Subgroup.centralizer (parabolicRadical Tag.G2 K {i1} : Set (ModGL Tag.G2 K))) :
+    ∃ t : K, z = gX rC t := by
+  obtain ⟨t₁, t₂, t₃, t₄, t₅, rfl⟩ := coords_one hzQ
+  have hN := N1_le_centralizer (K := K)
+  have hmem : ∀ {d : Fin Tag.G2.rank → ℤ},
+      (d = rA ∨ d = rU ∨ d = rV ∨ d = rB ∨ d = rC) → ∀ c : K,
+        gX d c ∈ parabolicRadical Tag.G2 K {i1} := fun hd c => mem_one hd c
+  have hzg : ∀ g ∈ parabolicRadical Tag.G2 K {i1},
+      ⁅gX rA t₁ * (gX rU t₂ * (gX rV t₃ * (gX rB t₄ * gX rC t₅))), g⁆ = 1 := by
+    intro g hg
+    rw [commutatorElement_eq_one_iff_mul_comm]
+    exact (Subgroup.mem_centralizer_iff.1 hzC g hg).symm
+  have h1N : (1 : ModGL Tag.G2 K) ∈ N1 := N1.one_mem
+  have ha : gX rA t₁ ∈ parabolicRadical Tag.G2 K {i1} := hmem (Or.inl rfl) t₁
+  have hu : gX rU t₂ ∈ parabolicRadical Tag.G2 K {i1} := hmem (Or.inr (Or.inl rfl)) t₂
+  have hv : gX rV t₃ ∈ parabolicRadical Tag.G2 K {i1} := hmem (Or.inr (Or.inr (Or.inl rfl))) t₃
+  have hb : gX rB t₄ ∈ parabolicRadical Tag.G2 K {i1} :=
+    hmem (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) t₄
+  have ht₁ : t₁ = 0 := by
+    have st := hzg (gX rB 1) (hmem (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) 1)
+    have v1 : ⁅gX rA t₁, gX rB (1 : K)⁆ = gX rC (t₁ * 1) := rel_ab _ _
+    have v2 : ⁅gX rU t₂, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (comm_ub _ _)
+    have v3 : ⁅gX rV t₃, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vb _ _)
+    have v4 : ⁅gX rB t₄, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+    have v5 : ⁅gX rC t₅, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (comm_bc 1 t₅).symm
+    rw [comm_five hN ha hu hv hb (by rw [v2]; exact h1N)
+      (by rw [v3]; exact h1N) (by rw [v4]; exact h1N) (by rw [v5]; exact h1N),
+      v1, v2, v3, v4, v5] at st
+    simp only [one_mul, mul_one] at st
+    exact gX_eq_one st
+  have ht₂ : t₂ = 0 := by
+    have st := hzg (gX rV 1) (hmem (Or.inr (Or.inr (Or.inl rfl))) 1)
+    have v1 : ⁅gX rA t₁, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_av _ _)
+    have v2 : ⁅gX rU t₂, gX rV (1 : K)⁆ = gX rC (t₂ * 1) := rel_uv _ _
+    have v3 : ⁅gX rV t₃, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+    have v4 : ⁅gX rB t₄, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vb 1 t₄).symm
+    have v5 : ⁅gX rC t₅, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vc 1 t₅).symm
+    rw [comm_five hN ha hu hv hb (by rw [v2]; exact gX_c_mem_N1 _)
+      (by rw [v3]; exact h1N) (by rw [v4]; exact h1N) (by rw [v5]; exact h1N),
+      v1, v2, v3, v4, v5] at st
+    simp only [one_mul, mul_one] at st
+    exact gX_eq_one st
+  have ht₃ : t₃ = 0 := by
+    have st := hzg (gX rU 1) (hmem (Or.inr (Or.inl rfl)) 1)
+    have v1 : ⁅gX rA t₁, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (comm_au _ _)
+    have v2 : ⁅gX rU t₂, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+    have v3 : ⁅gX rV t₃, gX rU (1 : K)⁆ = gX rC (1 * t₃) := by
+      rw [← commutatorElement_inv, rel_uv, gX_inv]
+    have v4 : ⁅gX rB t₄, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (comm_ub 1 t₄).symm
+    have v5 : ⁅gX rC t₅, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (comm_uc 1 t₅).symm
+    rw [comm_five hN ha hu hv hb (by rw [v2]; exact h1N)
+      (by rw [v3]; exact gX_c_mem_N1 _) (by rw [v4]; exact h1N) (by rw [v5]; exact h1N),
+      v1, v2, v3, v4, v5] at st
+    simp only [one_mul, mul_one] at st
+    exact gX_eq_one st
+  have ht₄ : t₄ = 0 := by
+    have st := hzg (gX rA 1) (hmem (Or.inl rfl) 1)
+    have v1 : ⁅gX rA t₁, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+    have v2 : ⁅gX rU t₂, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (comm_au 1 t₂).symm
+    have v3 : ⁅gX rV t₃, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (comm_av 1 t₃).symm
+    have v4 : ⁅gX rB t₄, gX rA (1 : K)⁆ = gX rC (1 * t₄) := by
+      rw [← commutatorElement_inv, rel_ab, gX_inv]
+    have v5 : ⁅gX rC t₅, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (comm_ac 1 t₅).symm
+    rw [comm_five hN ha hu hv hb (by rw [v2]; exact h1N)
+      (by rw [v3]; exact h1N) (by rw [v4]; exact gX_c_mem_N1 _) (by rw [v5]; exact h1N),
+      v1, v2, v3, v4, v5] at st
+    simp only [one_mul, mul_one] at st
+    exact gX_eq_one st
+  subst ht₁ ht₂ ht₃ ht₄
+  exact ⟨t₅, by simp only [gX_zero, one_mul]⟩
+
+end CFSG.Quasithin.H13.Sec53F.G2
+
+namespace CFSG.Quasithin.H13.Sec53F.G2
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem centerQ0 {z : ModGL Tag.G2 K} (hzQ : z ∈ parabolicRadical Tag.G2 K {i0})
+    (hzC : z ∈ Subgroup.centralizer (parabolicRadical Tag.G2 K {i0} : Set (ModGL Tag.G2 K))) :
+    ∃ t₄ t₅ : K, z = gX rB t₄ * gX rC t₅ := by
+  obtain ⟨t₁, t₂, t₃, t₄, t₅, rfl⟩ := coords_zero hzQ
+  have hN := N0_le_centralizer (K := K)
+  have hmem : ∀ {d : Fin Tag.G2.rank → ℤ},
+      (d = rR ∨ d = rU ∨ d = rV ∨ d = rB ∨ d = rC) → ∀ c : K,
+        gX d c ∈ parabolicRadical Tag.G2 K {i0} := fun hd c => mem_zero hd c
+  have hzg : ∀ g ∈ parabolicRadical Tag.G2 K {i0},
+      ⁅gX rR t₁ * (gX rU t₂ * (gX rV t₃ * (gX rB t₄ * gX rC t₅))), g⁆ = 1 := by
+    intro g hg
+    rw [commutatorElement_eq_one_iff_mul_comm]
+    exact (Subgroup.mem_centralizer_iff.1 hzC g hg).symm
+  have h1N : (1 : ModGL Tag.G2 K) ∈ N0 := N0.one_mem
+  have hr : gX rR t₁ ∈ parabolicRadical Tag.G2 K {i0} := hmem (Or.inl rfl) t₁
+  have hu : gX rU t₂ ∈ parabolicRadical Tag.G2 K {i0} := hmem (Or.inr (Or.inl rfl)) t₂
+  have hv : gX rV t₃ ∈ parabolicRadical Tag.G2 K {i0} := hmem (Or.inr (Or.inr (Or.inl rfl))) t₃
+  have hb : gX rB t₄ ∈ parabolicRadical Tag.G2 K {i0} :=
+    hmem (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) t₄
+  have st1 := hzg (gX rV 1) (hmem (Or.inr (Or.inr (Or.inl rfl))) 1)
+  have v1 : ⁅gX rR t₁, gX rV (1 : K)⁆ = gX rB (t₁ * 1) := rel_rv _ _
+  have v2 : ⁅gX rU t₂, gX rV (1 : K)⁆ = gX rC (t₂ * 1) := rel_uv _ _
+  have v3 : ⁅gX rV t₃, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+  have v4 : ⁅gX rB t₄, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vb 1 t₄).symm
+  have v5 : ⁅gX rC t₅, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vc 1 t₅).symm
+  rw [comm_five hN hr hu hv hb (by rw [v2]; exact gX_c_mem_N0 _)
+    (by rw [v3]; exact h1N) (by rw [v4]; exact h1N) (by rw [v5]; exact h1N),
+    v1, v2, v3, v4, v5] at st1
+  simp only [one_mul, mul_one] at st1
+  rw [← (comm_bc t₁ t₂).eq] at st1
+  obtain ⟨rfl, rfl⟩ := prod_bc_eq_one st1
+  have st2 := hzg (gX rR 1) (hmem (Or.inl rfl) 1)
+  have w1 : ⁅gX rR (0 : K), gX rR (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+  have w2 : ⁅gX rU (0 : K), gX rR (1 : K)⁆ = 1 := by
+    rw [gX_zero]
+    exact commutatorElement_one_left _
+  have w3 : ⁅gX rV t₃, gX rR (1 : K)⁆ = gX rB (1 * t₃) := by
+    rw [← commutatorElement_inv, rel_rv, gX_inv]
+  have w4 : ⁅gX rB t₄, gX rR (1 : K)⁆ = 1 := Commute.commutator_eq (comm_rb 1 t₄).symm
+  have w5 : ⁅gX rC t₅, gX rR (1 : K)⁆ = 1 := Commute.commutator_eq (comm_rc 1 t₅).symm
+  rw [comm_five hN hr hu hv hb (by rw [w2]; exact h1N)
+    (by rw [w3]; exact gX_b_mem_N0 _) (by rw [w4]; exact h1N) (by rw [w5]; exact h1N),
+    w1, w2, w3, w4, w5] at st2
+  simp only [one_mul, mul_one] at st2
+  have ht3 : t₃ = 0 := by simpa using gX_eq_one st2
+  subst ht3
+  exact ⟨t₄, t₅, by simp only [gX_zero, one_mul]⟩
+
+end CFSG.Quasithin.H13.Sec53F.G2
+
+namespace CFSG.Quasithin.H13.RootData.G2
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2
+
+public theorem reflect_i0_rC : reflect Tag.G2 i0 rC = rB := by
+  funext k
+  fin_cases k <;> decide
+
+end CFSG.Quasithin.H13.RootData.G2
+
+namespace CFSG.Quasithin.H13.RootData.G2
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2
+
+public theorem rC_isRoot : IsRoot Tag.G2 rC :=
+  (isRoot_pos_iff.2 (by simp)).1
+
+end CFSG.Quasithin.H13.RootData.G2
+
+namespace CFSG.Quasithin.H13.NQCat.G2Rad
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem weyl_conj
+    (i : Fin Tag.G2.rank) {β : Fin Tag.G2.rank → ℤ} (hβ : IsRoot Tag.G2 β) (c : K) :
+    weylElt Tag.G2 K i 1 * gX β c * (weylElt Tag.G2 K i 1)⁻¹ = gX (reflect Tag.G2 i β) c := by
+  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
+  obtain ⟨ε, hε, h⟩ := weylElt_mul_pinnedX_mul_inv K i hβ
+  have hε1 : ε = 1 := by
+    have hsq : (ε - 1) ^ 2 = 0 := by linear_combination hε - (ε - 1) * h2
+    exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 hsq)
+  rw [h, hε1, one_mul]
+
+end CFSG.Quasithin.H13.NQCat.G2Rad

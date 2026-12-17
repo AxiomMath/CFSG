@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisHomC
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossOmega
 import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 
 public section
 

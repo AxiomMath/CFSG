@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CF23Sp4Lin
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorSp
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Base
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -22,26 +29,6 @@ open CFSG.ComponentClassification.OddClassSelector
 
 namespace Sp4
 
-theorem card_mul_two_of_lieModel {Y : Type} [Group Y] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hm : LieModel Y .PSL 2 p f) : Nat.card Y * 2 = p ^ f * ((p ^ f) ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_mul_two_of_statedClassicalModel_psl_two_odd hp hp2 (hm.statedClassicalModel (by decide))
-
-theorem eq_of_mul_sq_sub_one_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  have key : ∀ m n : ℕ, 1 ≤ m → m < n → m * (m ^ 2 - 1) < n * (n ^ 2 - 1) := by
-    intro m n hm hmn
-    have h1 : m ^ 2 - 1 ≤ n ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hmn.le 2) 1
-    have h2 : 0 < n ^ 2 - 1 := by
-      have : 2 ≤ n := by omega
-      have : 4 ≤ n ^ 2 := by nlinarith
-      omega
-    calc m * (m ^ 2 - 1) ≤ m * (n ^ 2 - 1) := Nat.mul_le_mul_left m h1
-      _ < n * (n ^ 2 - 1) := Nat.mul_lt_mul_of_pos_right hmn h2
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (key a b ha hab).ne
-  · exact hab
-  · exact absurd h (key b a hb hab).ne'
-
 theorem mul_sq_sub_one_ne_5040 (Q : ℕ) : Q * (Q ^ 2 - 1) ≠ 5040 := by
   intro h
   rcases Nat.lt_or_ge Q 18 with hQ | hQ
@@ -53,14 +40,6 @@ theorem mul_sq_sub_one_ne_5040 (Q : ℕ) : Q * (Q ^ 2 - 1) ≠ 5040 := by
       Nat.mul_le_mul hQ (Nat.sub_le_sub_right (Nat.pow_le_pow_left hQ 2) 1)
     norm_num at h1
     omega
-
-theorem even_card_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q]
-    (hQ : CFSG.IsQuasisimple Q) : Even (Nat.card Q) := by
-  obtain ⟨-, hs, hnab⟩ := hQ
-  have heven := (SimpleEvenOrder.nonabelian_simple_even hnab).1
-  obtain ⟨k, hk⟩ := Subgroup.card_quotient_dvd_card (center Q)
-  rw [hk]
-  exact heven.mul_right k
 
 theorem center_eq_bot_of_simple {X : Type*} [Group X] (hXq : CFSG.IsQuasisimple X)
     [IsSimpleGroup X] : center X = ⊥ := by
@@ -100,7 +79,7 @@ theorem lieModel_of_card {X : Type} [Group X] [Finite X] {ℓ e : ℕ} (hℓ : �
     exact hm
   · exfalso
     have h1 : Nat.card X = 2520 := by
-      rw [← hcq, Nat.card_congr e7.toEquiv, card_alternatingGroup_seven]
+      rw [← hcq, Nat.card_congr e7.toEquiv, card_alt7]
     rw [h1] at hc
     exact mul_sq_sub_one_ne_5040 _ hc.symm
 
@@ -129,7 +108,7 @@ theorem sp4_fixed_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he
     have hX₁ := (isComponentOf_iff_isComponent_subgroupOf hX.1).mp hX
     have hXP : CFSG.IsPComponent 2 (X.subgroupOf (CatFactsSp4.fixOf α)) :=
       CatFactsSp4.isPComponent_two_of_quasisimple' hX.1 hXq hX₁.2
-        (Sp4.even_card_of_isQuasisimple hXq)
+        (GH74.GLS.Prop27.even_card_of_quasisimple hXq)
     obtain ⟨hs, hc⟩ := sp4_linear hℓ hℓ2 he hK hZ hα2 hα1 Am hα hdd hXq hX.1 hXP hnt hZX
     exact hexc (Sp4.lieModel_of_card hℓ he hXq hs hc hsm)
   · obtain ⟨dd, hdd⟩ := hdd
@@ -153,8 +132,8 @@ theorem sp4_fixed_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he
         (fixedSubgroup (projectiveSemilinearConjugation (pairedSympForm K 2) τσ
           (semilinearCoordMap (Am : GL (Fin 2 ⊕ Fin 2) K) τσ) μ (semilinearCoordMap_smul _ τσ)
           (semilinearCoordMap_form _ τσ μ hμ))) := by
-      rw [← map_fixedSubgroup_of_comm e' _ _ hint]
-      exact SymmetricLocal.isComponentOf_map_of_injective _ e'.injective hX
+      rw [← CatalogueBOrthogonalFixedTransfer.fixedSubgroup_map_of_intertwining e' _ _ hint]
+      exact StandardType.E6ThreeModel.isComponentOf_map_of_injective _ e'.injective hX
     have hsquare := semilinearCoordMap_sq (Am : GL (Fin 2 ⊕ Fin 2) K) τσ hσ2 dd hdd
     have hinv : ∀ x, (semilinearCoordMap (Am : GL (Fin 2 ⊕ Fin 2) K) τσ).symm
         ((semilinearCoordMap (Am : GL (Fin 2 ⊕ Fin 2) K) τσ).symm x) = (dd : K)⁻¹ • x :=
@@ -215,9 +194,9 @@ theorem sp4_socle_false {A : Type} [Group A] {W : Subgroup A} [W.Normal]
     rw [mem_bot] at hw
     have h1 : θ.symm x = 1 := Subtype.ext hw
     rw [← θ.apply_symm_apply x, h1, map_one]
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨ρ, X, hinj, hinn, hX, hLX, ⟨eLX⟩⟩ := fixed_component_of_socle hCW θ hZ hLCW
-  have hW := noTightWitness_of_isStandardSubgroup hinj hinn (conj_injective hZ) hstd hLX
+  have hW := noTightWitness_of_isStandardSubgroup hinj hinn (conj_injective_of_center_bot hZ) hstd hLX
   have ha2 : a ^ 2 = 1 := ha ▸ pow_orderOf_eq_one a
   have hαα : ρ a * ρ a = 1 := by
     rw [← map_mul, ← pow_two, ha2, map_one]
@@ -231,9 +210,9 @@ theorem sp4_socle_false {A : Type} [Group A] {W : Subgroup A} [W.Normal]
   have hcZ : Nat.card (center L) = Nat.card (center X) :=
     Nat.card_congr (Subgroup.centerCongr eLX).toEquiv
   refine sp4_fixed_false hℓ hℓ2 he hK hZ hαα hα1 hX hW ?_ (hcZ ▸ hZL)
-    (fun h => hexc (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm h))
+    (fun h => hexc (LieModel.of_mulEquiv eZ.symm h))
   rcases hsm with ⟨p, f, hp, hp2, hf, h5, hm⟩ | ⟨⟨e7⟩⟩
-  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv eZ hm⟩
+  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, LieModel.of_mulEquiv eZ hm⟩
   · exact Or.inr ⟨eZ.symm.trans e7⟩
 
 theorem cf23InnerFusionFor_PSp4 :

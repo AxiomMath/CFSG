@@ -10,11 +10,6 @@ namespace CFSG.Quasithin.H13.A5
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.A5Model
 open scoped IsMulCommutative commutatorElement
 
-theorem autOn_sup {G : Type} [Group G] {U A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (U : Set G)) (hB : B ≤ Subgroup.normalizer (U : Set G)) :
-    autOn (A ⊔ B) U = autOn A U ⊔ autOn B U :=
-  CFSG.Quasithin.AutOn.autOn_sup_eq hA hB
-
 namespace Setting
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : Setting G T L V)
@@ -111,7 +106,7 @@ theorem LvS_le_sup
     rintro _ ⟨k, hk, rfl⟩
     have hk' : k ∈ Gv := le_of_mem_cComp hK hk
     exact S.Gv_le_normalizer_Uv (Gv.mul_mem (Gv.mul_mem hg hk') (Gv.inv_mem hg))
-  rw [← autOn_sup hKU hK'U]
+  rw [← S127.Mod.autOn_sup hKU hK'U]
   exact A4.autOn_mono hLvK
 
 end Setting

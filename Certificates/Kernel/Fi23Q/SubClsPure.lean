@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Fi23Q.SubClsTop
 import Certificates.Kernel.Fi23Q.SubClsChk
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -27,10 +29,6 @@ theorem cls_cube_conj (t y : G) :
   rw [pow_three, pow_three]
   group
 
-theorem cls_comm_of {D : Subgroup G} (h : IsMulCommutative D) :
-    ∀ x ∈ D, ∀ y ∈ D, x * y = y * x :=
-  fun x hx y hy => congrArg Subtype.val (h.is_comm.comm (⟨x, hx⟩ : D) ⟨y, hy⟩)
-
 end Gen
 
 theorem dg_sub3 {u v c : ℕ} (hc : c < 5) (hu : dg u c < 3) (hv : dg v c < 3) :
@@ -44,7 +42,7 @@ theorem dg_smul3 {e c p : ℕ} (hp : p < 5) (hc : dg c p = 1) (he : e < 3) :
   unfold smul3
   simp only [CFSG.KS.PK.nIf_eq]
   interval_cases e
-  · simp [dg_eq]
+  · simp [CFSG.KS.Pc3.pc3S_dg]
   · simpa using hc
   · have e1 : Nat.beq 2 0 = false := rfl
     have e2 : Nat.beq 2 1 = false := rfl
@@ -72,7 +70,7 @@ theorem dgv_neg {u : ℕ} (hu : Ok5 u) : dgv (neg3 u) = -dgv u := by
 
 theorem dgv_zero : dgv 0 = 0 := by
   funext c
-  simp [dgv, dg_eq]
+  simp [dgv, CFSG.KS.Pc3.pc3S_dg]
 
 theorem dgv_inj {u v : ℕ} (hu : Ok5 u) (hv : Ok5 v) (h : dgv u = dgv v) : u = v := by
   refine eq_of_dg hu.1 hv.1 fun c hc => ?_
@@ -90,7 +88,7 @@ theorem npV_len : CFSG.KD.Fi23Q.npV.length = 131 := by decide +kernel
 theorem ok5_shr8 {v : ℕ} (h : vecOK 9 v = true) : Ok5 (Nat.shiftRight v 8) := by
   have h9 := ok9_of_vecOK h
   refine ⟨?_, fun c hc => ?_⟩
-  · rw [shr8_eq]
+  · rw [CFSG.shr8_eq]
     have := h9.1
     norm_num at *
     omega
@@ -341,11 +339,11 @@ theorem cls_hyper {D : Subgroup CFSG.Sporadic.Fi23.J} (hDS : D ≤ SubS) (hE : �
   have b4 := hb 4
   obtain ⟨F, hF⟩ : ∃ F : ℕ, F = (fv 0).val + 4 * ((fv 1).val + 4 * ((fv 2).val +
       4 * ((fv 3).val + 4 * (fv 4).val))) := ⟨_, rfl⟩
-  have d0 : dg F 0 = (fv 0).val := by rw [dg_eq, hF]; norm_num; omega
-  have d1 : dg F 1 = (fv 1).val := by rw [dg_eq, hF]; norm_num; omega
-  have d2 : dg F 2 = (fv 2).val := by rw [dg_eq, hF]; norm_num; omega
-  have d3 : dg F 3 = (fv 3).val := by rw [dg_eq, hF]; norm_num; omega
-  have d4 : dg F 4 = (fv 4).val := by rw [dg_eq, hF]; norm_num; omega
+  have d0 : dg F 0 = (fv 0).val := by rw [CFSG.KS.Pc3.pc3S_dg, hF]; norm_num; omega
+  have d1 : dg F 1 = (fv 1).val := by rw [CFSG.KS.Pc3.pc3S_dg, hF]; norm_num; omega
+  have d2 : dg F 2 = (fv 2).val := by rw [CFSG.KS.Pc3.pc3S_dg, hF]; norm_num; omega
+  have d3 : dg F 3 = (fv 3).val := by rw [CFSG.KS.Pc3.pc3S_dg, hF]; norm_num; omega
+  have d4 : dg F 4 = (fv 4).val := by rw [CFSG.KS.Pc3.pc3S_dg, hF]; norm_num; omega
   have hFd : ∀ c : Fin 5, dg F c = (fv c).val := by
     intro c
     fin_cases c
@@ -437,7 +435,7 @@ theorem cls_cert {D : Subgroup CFSG.Sporadic.Fi23.J} (hDS : D ≤ SubS) (hc : �
     · exfalso
       have ha := (hT (topS x0)).2 ⟨x0, hx0, rfl⟩
       rw [hL.1, bitM_iff] at ha
-      exact hx0t ((testBit_one_shiftLeft 0 _).1 ha)
+      exact hx0t ((CFSG.KC.MiscCoset.Act.testBit_one_shiftLeft 0 _).1 ha)
     · exact h
   obtain ⟨hKL, -, hK⟩ := clsKK_sound CFSG.KD.Fi23Q.clsKd_ok
   have hiK : i < CFSG.KD.Fi23Q.clsK.length := by rw [hKL]; exact hi
@@ -507,7 +505,7 @@ theorem sub_pure :
       ∀ D ≤ S, CFSG.Open.IsElemAbelian 3 D → Nat.card D = 3 ^ 4 →
         ∃ x ∈ D, x ≠ 1 ∧ (IsConj x (t3 0) ∨ IsConj x (t3 2)) := by
   refine ⟨SubS, S_le_centralizer, card_S, fun D hDS hD hcard => ?_⟩
-  have hc := cls_comm_of hD.1
+  have hc := CFSG.cls_comm_of hD.1
   obtain ⟨k, hk, hmem⟩ := cls_cert hDS hc hD.2 (by rw [hcard]; norm_num)
   exact ⟨_, hmem, (np_conj hk).2⟩
 

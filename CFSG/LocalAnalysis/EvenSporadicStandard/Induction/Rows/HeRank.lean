@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SOInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RankE8
 public import CFSG.Sporadic.Recognition.HeMultiplierCert
-public import Certificates.Certificate27143
+import Certificates.Kernel.He27143.Final
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.HeE8Check
 
 public section
 
@@ -24,7 +25,7 @@ theorem eq_of_eqTab {T T' : Table} {g h : G} (hg : Rep n T g) (hh : Rep n T' h)
   apply Fin.ext
   have h1 := hg i.val i.isLt
   have h2 := hh i.val i.isLt
-  have h3 := allIn_eq_true.1 hT i.val (Nat.zero_le _) i.isLt
+  have h3 := KS.PK.mth_allIn_iff.1 hT i.val (Nat.zero_le _) i.isLt
   rw [beq_iff_eq] at h3
   rw [idx_of_lt g i.isLt] at h1
   rw [idx_of_lt h i.isLt] at h2
@@ -35,7 +36,7 @@ theorem ne_of_eqTab_false {T T' : Table} {g h : G} (hg : Rep n T g) (hh : Rep n 
   rintro rfl
   have : eqTab n T T' = true := by
     unfold eqTab
-    rw [allIn_eq_true]
+    rw [KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [hg i hi, hh i hi]
     exact beq_self_eq_true _
@@ -77,7 +78,7 @@ theorem heCoverRank_of_certificate : HeCoverRank := by
   have hp : CFSG.pRank 2 X = CFSG.pRank 2 CFSG.Sporadic.He.J := pRank_two_eq_of_mulEquiv' eJ
   rw [hp]
   have hO : ∀ z, Rep 8330 (genTables orb z) (genG z) := rep_gen
-  have hc : heE8Check orb = true := Certificates.certificate27143
+  have hc : heE8Check orb = true := KD.HeTab.heE8_ok
   exact three_le_pRank_J_of_check orb hO hc
 
 end CFSG.EvenSporadicStandard.Induction

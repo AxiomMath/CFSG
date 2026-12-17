@@ -55,7 +55,7 @@ theorem solvThree_case (hGA : GriessAllModelsStatement) (h3 : KFactTwelveLeSolvT
         ∀ T : Subgroup A, T ≤ P → IsPGroup 3 T → Nat.card T ≤ 9) := by
   classical
   have : Group.IsPerfect ↥Y := ⟨hY.1⟩
-  have hodd : Odd (Nat.card (center ↥Y)) := ParabCensus.odd_card_center_of_pCoreOf_eq_bot hO
+  have hodd : Odd (Nat.card (center ↥Y)) := UniquenessCase.PartOne.Section8.odd_card_center_of_pCoreOf_two_eq_bot hO
   have hβ3' : β ^ 3 = 1 := by
     have h := pow_orderOf_eq_one β
     rwa [hβ3] at h

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.TwoHSNoPowFour
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.TwoAltEightPowFour
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34RSporHS
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PCSporSL2
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
@@ -127,7 +129,7 @@ theorem card_sylow_of_card {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] [Finit
 
 theorem card_of_lieModel_psl_two_five {X : Type} [Group X] (hL : LieModel X .PSL 2 5 1) :
     Nat.card X = 60 := by
-  have ha := SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hL
+  have ha := LieModel.admissible hL
   obtain ⟨-, h1, -⟩ := CatLeafProof.lieOrderFormulasInput X .PSL 2 5 1 ha hL
   have hd : CatLeaf.lieOrderDivisor .PSL 2 (5 ^ 1) = 2 := by decide
   have hn : CatLeaf.lieOrderNumerator .PSL 2 (5 ^ 1) = 120 := by decide
@@ -194,7 +196,7 @@ theorem false_of_hs (hMcard : Nat.card Open.MonsterY443Derived = Open.monsterOrd
   have hZP1 : 20160 ≤ c → center P = ⊥ := by
     intro hc
     by_contra hne
-    have h2 : IsPGroup 2 (center P) := isPGroup_center_of_pPrimeCore_eq_bot hI.oddCoreP
+    have h2 : IsPGroup 2 (center P) := Sol78.center_isPGroup_two hI.oddCoreP
     have : Nontrivial (center P) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
     obtain ⟨k, hk⟩ := h2.exists_card_eq
     have hk0 : k ≠ 0 := by
@@ -229,7 +231,7 @@ theorem false_of_hs (hMcard : Nat.card Open.MonsterY443Derived = Open.monsterOrd
       · simp only [Prod.mk.injEq] at ht9
         obtain ⟨rfl, rfl, rfl, rfl⟩ := ht9
         obtain ⟨t, hSL, hw⟩ := exists_sl2Facts hGA hGC hI.quasiT
-          (isPGroup_center_of_pPrimeCore_eq_bot hI.oddCoreT) hI.centerT hp hp2 hLm'
+          (Sol78.center_isPGroup_two hI.oddCoreT) hI.centerT hp hp2 hLm'
         obtain ⟨w, hw4⟩ := hw rfl rfl
         have hw4' : (w : Y) ^ 4 = (t : Y) := by rw [← Subgroup.coe_pow, hw4]
         by_cases ht : (t : Y) ∈ center Y
@@ -340,7 +342,7 @@ theorem false_of_hs (hMcard : Nat.card Open.MonsterY443Derived = Open.monsterOrd
             Sporadic.Schreier.fixSub (MulAut.congr θ σ) := by
           ext y
           rw [mem_map_equiv, Sporadic.Schreier.mem_fixSub,
-            LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff]
+            CatFC.nfdc_mem_fixedSubgroup]
           have hc : MulAut.congr θ σ y = θ (σ (θ.symm y)) := rfl
           rw [hc]
           constructor
@@ -402,7 +404,7 @@ theorem false_of_hs (hMcard : Nat.card Open.MonsterY443Derived = Open.monsterOrd
   ·
     have h20160 : c = 20160 := by
       rw [← hcT, card_fusionZStar_eq]
-      exact OddStandard.GlueL34.card_eq_of_lieModel_psl34 hL
+      exact LieModel.card_psl_three_four hL
     have hZP' := hZP1 (by omega)
     have hcard : Nat.card (center T) ≤ 2 := by
       rw [← hZ, ← Subgroup.card_map_of_injective T.subtype_injective]

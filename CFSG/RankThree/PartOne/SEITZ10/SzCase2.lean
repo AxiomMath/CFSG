@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.SEITZ10.BenderTools
 public import CFSG.StronglyEmbedded.BenderUnitaryBorel
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 public import CFSG.RankThree.PartOne.SEITZ10.SzBend
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -21,7 +22,7 @@ theorem mem_N_of_mem_U (hK : Nat.card K = 2 ^ (2 * a + 1)) {H : Subgroup (suzuki
     (N : Subgroup ↥H) [N.Normal] (hN : Odd N.index) {h : ↥H}
     (hh : ((h : ↥H) : suzukiGroup a K) ∈ suzukiU a K) : h ∈ N := by
   obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one hK hh
-  exact mem_of_pow_two_pow_eq_one_of_odd_index N hN ⟨n, Subtype.ext hn⟩
+  exact mem_of_two_pow_of_odd_index N hN ⟨n, Subtype.ext hn⟩
 
 theorem exists_sylow_N {H : Subgroup (suzukiGroup a K)} (Sy : Sylow 2 ↥H)
     (hSy : (Sy : Subgroup ↥H) = (H ⊓ suzukiU a K).subgroupOf H) (N : Subgroup ↥H) [N.Normal]
@@ -31,7 +32,7 @@ theorem exists_sylow_N {H : Subgroup (suzukiGroup a K)} (Sy : Sylow 2 ↥H)
   have hSN : S ≤ N := by
     intro x hx
     obtain ⟨n, hn⟩ := Sy.isPGroup ⟨x, hx⟩
-    exact mem_of_pow_two_pow_eq_one_of_odd_index N hN ⟨n, congrArg Subtype.val hn⟩
+    exact mem_of_two_pow_of_odd_index N hN ⟨n, congrArg Subtype.val hn⟩
   have hp : IsPGroup 2 (S.subgroupOf N) :=
     Sy.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hSN).symm
   have hidx : ¬ 2 ∣ (S.subgroupOf N).index := by

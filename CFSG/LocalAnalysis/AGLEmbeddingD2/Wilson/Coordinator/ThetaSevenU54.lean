@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.ThetaCentralQuot
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.Facts
 public import CFSG.RankThree.PartTwo.Sec21.Item233Res3ProofU54
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,8 +22,7 @@ open CFSG.RankThree.PartOne.KFU (gu5 Xm b6 phi6 phi6_fst phi6_snd ker_phi6 centr
   block_of_gram suBlock6 suBlock6_mem_centralizer card_center_range_suBlock6
   perfectResidual_centralizer_b6 isQuasisimple_perfectResidual_centralizer_b6 bA6 phiA6 ker_phiA6
   su3Emb su3Emb_mem_centralizer perfectResidual_centralizer_bA6
-  isQuasisimple_perfectResidual_centralizer_bA6 card_center_SU_three card_center_mulEquiv
-  su3Emb_injective)
+  isQuasisimple_perfectResidual_centralizer_bA6 su3Emb_injective)
 open CFSG.RankThree.PartTwo.Sec21.Item233Res3Proof (K16 card_K16 σ16 SU54 U54 qU
   isCentralPQuot_qU projSUEquivU54 σ16_involutive)
 
@@ -106,8 +110,8 @@ theorem isSimpleGroup_range_su3Emb : IsSimpleGroup ↥(su3Emb σ16).range ∧
     ∃ a b : ↥(su3Emb σ16).range, a * b ≠ b * a := by
   have hc : center ↥(su3Emb σ16).range = ⊥ := by
     apply Subgroup.eq_bot_of_card_eq
-    rw [← card_center_mulEquiv (MonoidHom.ofInjective (su3Emb_injective σ16)),
-      card_center_SU_three card_K16 le_rfl]
+    rw [← card_center_congr (MonoidHom.ofInjective (su3Emb_injective σ16)),
+      LieType.Universal.Unitary.card_center_SU_three_of_card card_K16 le_rfl]
     norm_num
   have hq : CFSG.IsQuasisimple ↥(su3Emb σ16).range := by
     obtain ⟨ζ, hζ1⟩ := CFSG.RankThree.PartTwo.Sec21.Item233Res3Proof.exists_mu3_ne_one
@@ -123,7 +127,7 @@ theorem isSimpleGroup_range_su3Emb : IsSimpleGroup ↥(su3Emb σ16).range ∧
     rwa [perfectResidual_centralizer_bA6 card_K16 le_rfl hfix h1 h2] at this
   have := hq.2.1
   have hs : IsSimpleGroup ↥(su3Emb σ16).range := isSimpleGroup_of_center_eq_bot hc
-  exact ⟨hs, exists_mul_ne_of_center_eq_bot hc⟩
+  exact ⟨hs, exists_ne_comm_of_center_eq_bot hc⟩
 
 theorem isSimpleGroup_range_suBlock6 : IsSimpleGroup ↥(suBlock6 σ16 σ16_involutive).range ∧
     ∃ a b : ↥(suBlock6 σ16 σ16_involutive).range, a * b ≠ b * a := by
@@ -145,7 +149,7 @@ theorem isSimpleGroup_range_suBlock6 : IsSimpleGroup ↥(suBlock6 σ16 σ16_invo
   have := hq.2.1
   have hs : IsSimpleGroup ↥(suBlock6 σ16 σ16_involutive).range :=
     isSimpleGroup_of_center_eq_bot hc
-  exact ⟨hs, exists_mul_ne_of_center_eq_bot hc⟩
+  exact ⟨hs, exists_ne_comm_of_center_eq_bot hc⟩
 
 theorem thetaCent_U54 {y : U54} (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) :
     aschbacherSolvableCore 3 (centralizer ({y} : Set U54)) = ⊥ := by

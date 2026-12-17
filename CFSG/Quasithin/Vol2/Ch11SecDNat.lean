@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.Quasithin.Background.C3Defs
 public import CFSG.Quasithin.H13.Statements
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,32 +16,16 @@ section SL2
 
 variable {k : Type*} [Field k]
 
-theorem exists_sl2_mulVec_single (u : Fin 2 → k) (hu : u ≠ 0) :
-    ∃ s : Matrix.SpecialLinearGroup (Fin 2) k,
-      (s : Matrix (Fin 2) (Fin 2) k).mulVec (Pi.single 0 1) = u := by
-  by_cases h0 : u 0 = 0
-  · have h1 : u 1 ≠ 0 := fun h1 => hu (funext fun i => by fin_cases i <;> simp [h0, h1])
-    refine ⟨⟨!![u 0, -(u 1)⁻¹; u 1, 0], by simp [Matrix.det_fin_two, h1]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨⟨!![u 0, 0; u 1, (u 0)⁻¹], by simp [Matrix.det_fin_two, h0]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
 theorem exists_sl2_mulVec_eq (u w : Fin 2 → k) (hu : u ≠ 0) (hw : w ≠ 0) :
     ∃ s : Matrix.SpecialLinearGroup (Fin 2) k, (s : Matrix (Fin 2) (Fin 2) k).mulVec u = w := by
-  obtain ⟨a, ha⟩ := exists_sl2_mulVec_single u hu
-  obtain ⟨b, hb⟩ := exists_sl2_mulVec_single w hw
+  obtain ⟨a, ha⟩ := Ch10.SecB.C11AmS.exists_mulVec_eq u hu
+  obtain ⟨b, hb⟩ := Ch10.SecB.C11AmS.exists_mulVec_eq w hw
   refine ⟨b * a⁻¹, ?_⟩
   have h1 : ((b * a⁻¹ * a : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
       (b : Matrix (Fin 2) (Fin 2) k) := by rw [inv_mul_cancel_right]
   rw [← ha, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, h1, hb]
 
 end SL2
-
-theorem mem_statedSL_of_det {n : ℕ} {F : Type} [Field F] {A : GL (Fin n) F}
-    (h : (A : Matrix (Fin n) (Fin n) F).det = 1) : A ∈ StatedSL n F :=
-  CFSG.Open.StatedAPI.mem_statedSL_of_det h
 
 variable {G : Type} [Group G]
 
@@ -63,7 +48,7 @@ theorem isNaturalSection_irred {A V Z : Subgroup G} {N : Subgroup ↥A} {F : Typ
     hvZ ((hβ1 _).mp (by simpa using h0))
   obtain ⟨s, hs⟩ := exists_sl2_mulVec_eq _ _ hu hw
   have hγ : (Matrix.SpecialLinearGroup.toGL s : GL (Fin 2) F) ∈ StatedSL 2 F :=
-    mem_statedSL_of_det (by simp)
+    StatedAPI.mem_statedSL_of_det (by simp)
   obtain ⟨a, ha⟩ := hα ⟨_, hγ⟩
   have hyX : (a : G) * x * (a : G)⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (hAX a.2) x).mp hxX
   have hyV : (a : G) * x * (a : G)⁻¹ ∈ V := hXV hyX

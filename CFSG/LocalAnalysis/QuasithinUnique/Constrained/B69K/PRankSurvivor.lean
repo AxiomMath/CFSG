@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.TypeSplit
 public import CFSG.RankThree.PartOne.LIT.RankPSL3
 public import CFSG.RankThree.PartOne.LIT.RankMatrix
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -43,14 +45,6 @@ theorem pRank_le_two_of_psp2 {K : Type} [Group K] [Finite K] {f : ℕ}
   exact CFSG.RankThree.PartOne.LIT.pRank_projSp_two_le (K := GaloisField 2 f) hp hp2
     (CFSG.RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo hp hp2)
 
-theorem natCard_altGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  norm_num [Nat.factorial]
-
-theorem natCard_altGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  norm_num [Nat.factorial]
-
 theorem prime_cube_not_dvd_sixty {p : ℕ} (hp : p.Prime) : ¬ p ^ 3 ∣ 60 := by
   intro h
   have hle : p ^ 3 ≤ 60 := Nat.le_of_dvd (by norm_num) h
@@ -71,14 +65,14 @@ theorem pRank_le_two_of_alt5 {K : Type} [Group K] [Finite K] (h : CFSG.Quasithin
     {p : ℕ} (hp : p.Prime) : CFSG.Open.pRank p (⊤ : Subgroup K) ≤ 2 := by
   obtain ⟨e⟩ := h
   apply CFSG.RankThree.PartTwo.Census.pRank_le_two_of_not_dvd hp
-  rw [Nat.card_congr e.toEquiv, natCard_altGroup_five]
+  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   exact prime_cube_not_dvd_sixty hp
 
 theorem pRank_le_two_of_alt6 {K : Type} [Group K] [Finite K] (h : CFSG.Quasithin.IsAlt 6 K)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : CFSG.Open.pRank p (⊤ : Subgroup K) ≤ 2 := by
   obtain ⟨e⟩ := h
   apply CFSG.RankThree.PartTwo.Census.pRank_le_two_of_not_dvd hp
-  rw [Nat.card_congr e.toEquiv, natCard_altGroup_six]
+  rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact prime_cube_not_dvd_360 hp hp2
 
 theorem pRank_le_two_of_survivor {K : Type} [Group K] [Finite K] (hK : Survivor K)

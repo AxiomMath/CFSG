@@ -41,7 +41,7 @@ theorem hatA6Endgame_of_named_inputs (h113 : StageLemma14113) (kV : HatA6VleU)
   obtain ⟨hLc, -, -, -, -, -⟩ := c.conc
   have hLI : L ∈ cComp I := mem_cComp_of_mem_cComp_thompsonJ hLc
   have hSL : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-    isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hLI) hF.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLI) hF.sylow
   have hYI : Yp ≤ I := le_sup_left.trans hI.1.1
   have hYM : Yp ≤ M ⊓ I := hF.norm_eq ▸ le_inf hYI Subgroup.le_normalizer
   obtain ⟨hY₁, hY₂⟩ := hh.hyp.Y153_le_normalizer_V h113 hh.decomp

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.G12Rad
 import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,10 +76,6 @@ theorem g12o_eq_or_eq_of_mul_mem {G : Type*} [Group G] {N O Γ : Subgroup G} {T 
     rw [e]
     exact Γ.mul_mem (Γ.mul_mem hxΓ (h1 (N.inv_mem hxt))) (h1 hgN)
 
-theorem g12o_eq_of_add_eq_zero : ∀ a b : ZMod 2, a + b = 0 → b = a := by decide
-
-theorem g12o_mul_self : ∀ a : ZMod 2, a * a = a := by decide
-
 theorem g12o_tv_mul_tv (hB : IsSymplectic B) {a b : V} (hab : B a b = 0) :
     radE B a 0 1 * radE B b 0 1 = radE B (a + b) a 1 := by
   have hu : B (a + b) a = 0 := by
@@ -102,11 +102,6 @@ theorem g12o_q_zero : q 0 = 0 := by
   rw [← h] at h2
   exact h2
 
-theorem g12o_q_smul (c : ZMod 2) (x : V) : q (c • x) = c * q x := by
-  rcases g12_eq_zero_or_one c with rfl | rfl
-  · rw [zero_smul, zero_mul, g12o_q_zero hq]
-  · rw [one_smul, one_mul]
-
 theorem g12o_B_eq (x y : V) : B x y = q (x + y) + q x + q y := by
   rw [hq x y]
   have two0 : (2 : ZMod 2) = 0 := rfl
@@ -120,11 +115,11 @@ theorem g12o_orthSub_le_spSub : orthSub q ≤ spSub B := by
 theorem g12o_q_radE (hB : IsSymplectic B) {z a : V} (hqz : q z = 0) (hza : B z a = 0)
     (c : ZMod 2) (x : V) : q (radE B z a c x) = q x + B x z * (q a + c) := by
   have haz : B a z = 0 := by rw [hB.symm']; exact hza
-  rw [radE_apply hB hza, hq (x + _) _, hq x _, g12o_q_smul hq, g12o_q_smul hq, hqz]
+  rw [radE_apply hB hza, hq (x + _) _, hq x _, q_smul hq, q_smul hq, hqz]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, haz,
     mul_zero, add_zero]
   have two0 : (2 : ZMod 2) = 0 := rfl
-  linear_combination (B x z * B x a) * two0 + c * g12o_mul_self (B x z)
+  linear_combination (B x z * B x a) * two0 + c * zmod2_mul_self (B x z)
 
 theorem g12o_radE_mem_orthSub (hB : IsSymplectic B) {z a : V} (hqz : q z = 0)
     (hza : B z a = 0) : radE B z a (q a) ∈ orthSub q := by
@@ -137,13 +132,13 @@ theorem g12o_eq_of_radE_mem (hB : IsSymplectic B) {z a : V} (hz0 : z ≠ 0) (hqz
   have h : q (radE B z a c x) = q x := hc x
   rw [g12o_q_radE hq hB hqz hza, hx, one_mul] at h
   have h2 : q a + c = 0 := by linear_combination h
-  exact g12o_eq_of_add_eq_zero _ _ h2
+  exact z2_eq_of_add_eq_zero _ _ h2
 
 theorem g12o_tv_mem_orthSub (hB : IsSymplectic B) {a : V} (hqa : q a = 1) :
     radE B a 0 1 ∈ orthSub q := by
   intro x
-  rw [radE_one_apply hB, hq, g12o_q_smul hq, hqa, map_smul, smul_eq_mul, mul_one,
-    g12o_mul_self, add_assoc, g12_add_self, add_zero]
+  rw [radE_one_apply hB, hq, q_smul hq, hqa, map_smul, smul_eq_mul, mul_one,
+    zmod2_mul_self, add_assoc, g12_add_self, add_zero]
 
 section Fin
 
@@ -156,7 +151,7 @@ theorem g12o_mem_QSub_orthSub_iff (hB : IsSymplectic B) {z : V} (hz0 : z ≠ 0) 
   · rintro ⟨hgO, hgz, hgU⟩
     have hgSp : g ∈ spSub B := g12o_orthSub_le_spSub hq hgO
     obtain ⟨x0, hx0⟩ := hB.exists_B_eq_one hz0
-    have hz : z ∈ perp B z := mem_perp_iff.2 (hB.1 z)
+    have hz : z ∈ perp B z := mem_perp_iff_decomp.2 (hB.1 z)
     let φ : V →ₗ[ZMod 2] V := (g : V →ₗ[ZMod 2] V) - LinearMap.id
     let f : perp B z →ₗ[ZMod 2] ZMod 2 := (B x0).comp (φ.comp (perp B z).subtype)
     have hf : f ⟨z, hz⟩ = 0 := by
@@ -246,7 +241,7 @@ theorem g12o_tv_mul_tv_mem_of_perp (hB : IsSymplectic B) {a b : V} (hqa : q a = 
     have hz0 : a + b ≠ 0 := by
       intro h
       apply hab'
-      calc a = a + (b + b) := by rw [g12_vadd_self, add_zero]
+      calc a = a + (b + b) := by rw [add_self_V, add_zero]
         _ = (a + b) + b := by rw [add_assoc]
         _ = b := by rw [h, zero_add]
     have hqz : q (a + b) = 0 := by rw [hq, hqa, hqb, hab]; decide
@@ -285,8 +280,8 @@ theorem g12o_exists_nonsing_perp (hB : IsSymplectic B) (hd : 4 ≤ Module.finran
     simp only [map_add, map_smul, smul_eq_mul, hxa, hxb, mul_zero, add_zero]
     rw [hB.symm']
     exact hy0
-  rcases g12_eq_zero_or_one (q x) with hqx | hqx
-  · rcases g12_eq_zero_or_one (q (y0 + B y0 b • a + B y0 a • b)) with hqy | hqy
+  rcases zmod2_cases (q x) with hqx | hqx
+  · rcases zmod2_cases (q (y0 + B y0 b • a + B y0 a • b)) with hqy | hqy
     · refine ⟨x + (y0 + B y0 b • a + B y0 a • b), ?_, ?_, ?_⟩
       · rw [map_add, hax, hay, add_zero]
       · rw [map_add, hbx, hby, add_zero]
@@ -297,7 +292,7 @@ theorem g12o_exists_nonsing_perp (hB : IsSymplectic B) (hd : 4 ≤ Module.finran
 
 theorem g12o_tv_mul_tv_mem (hB : IsSymplectic B) (hd : 4 ≤ Module.finrank (ZMod 2) V)
     {a b : V} (hqa : q a = 1) (hqb : q b = 1) : radE B a 0 1 * radE B b 0 1 ∈ omegaSub B q := by
-  rcases g12_eq_zero_or_one (B a b) with hab | hab
+  rcases zmod2_cases (B a b) with hab | hab
   · exact g12o_tv_mul_tv_mem_of_perp hq hB hqa hqb hab
   · obtain ⟨c, hac, hbc, hqc⟩ := g12o_exists_nonsing_perp hq hB hd hab
     have hcb : B c b = 0 := by rw [hB.symm']; exact hbc
@@ -313,7 +308,7 @@ end Fin
 private noncomputable def g12oQuad : QuadraticForm (ZMod 2) V where
   toFun := q
   toFun_smul a x := by
-    rw [g12o_q_smul hq, smul_eq_mul, g12o_mul_self]
+    rw [q_smul hq, smul_eq_mul, zmod2_mul_self]
   exists_companion' := ⟨B, hq⟩
 
 private theorem g12oQuad_apply (x : V) : g12oQuad hq x = q x := rfl
@@ -335,19 +330,19 @@ private theorem orthogonalGroup_g12oQuad :
 private theorem reflect_g12oQuad (hB : IsSymplectic B) (a : V) :
     CFSG.ClassicalGroups.Orthogonal.reflect (g12oQuad hq) a = 1 ∨
       (q a = 1 ∧ CFSG.ClassicalGroups.Orthogonal.reflect (g12oQuad hq) a = radE B a 0 1) := by
-  rcases g12_eq_zero_or_one (q a) with h | h
+  rcases zmod2_cases (q a) with h | h
   · left
     exact CFSG.ClassicalGroups.Orthogonal.reflect_of_map_eq_zero h
   · right
     refine ⟨h, LinearEquiv.ext fun x => ?_⟩
-    rw [CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one h, radE_one_apply hB,
+    rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one h, radE_one_apply hB,
       polar_g12oQuad]
 
 private theorem eichler_g12oQuad (hB : IsSymplectic B) {u w : V} (hu : q u = 0)
     (huw : B u w = 0) :
     CFSG.ClassicalGroups.Orthogonal.eichler (g12oQuad hq) u w = radE B u w (q w) := by
   have huw' : QuadraticMap.polar (g12oQuad hq) u w = 0 := by rw [polar_g12oQuad]; exact huw
-  have hneg : ∀ y : V, -y = y := fun y => neg_eq_of_add_eq_zero_right (g12_vadd_self y)
+  have hneg : ∀ y : V, -y = y := fun y => neg_eq_of_add_eq_zero_right (add_self_V y)
   refine LinearEquiv.ext fun x => ?_
   rw [CFSG.ClassicalGroups.Orthogonal.eichler_apply hu huw', radE_apply hB huw, polar_g12oQuad,
     polar_g12oQuad, g12oQuad_apply, sub_eq_add_neg, hneg]

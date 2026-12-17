@@ -80,10 +80,6 @@ theorem exists_scalar_of_fix {A : unitaryIsom3 h} {τ : K ≃+* K} {g : unitaryS
   rw [Subgroup.coe_div, coe_suConj, coe_suField, Subgroup.coe_inv] at hc
   exact div_eq_iff_eq_mul.mp hc
 
-theorem scalar_mem_unitaryIsom3 {c : Kˣ} (hc : h.norm (c : K) = 1) :
-    GeneralLinearGroup.scalar (Fin 3) c ∈ unitaryIsom3 h :=
-  CFSG.RankThree.PartTwo.KFacts.scalar_mem_unitaryIsom3_of_norm hc
-
 theorem psuConj_scalar {c : Kˣ} (hc : h.norm (c : K) = 1) :
     psuConj h ⟨GeneralLinearGroup.scalar (Fin 3) c, scalar_mem_unitaryIsom3 h hc⟩ = 1 :=
   CFSG.RankThree.PartTwo.KFacts.psuConj_eq_one_of_coe_eq_scalar rfl

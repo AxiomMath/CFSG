@@ -39,25 +39,13 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.Sporadic.HN.Local
 
 open MulAction
-
-theorem card_conj_mul_card_centralizer {G : Type*} [Group G] [Finite G] (t : G) :
-    Nat.card {s : G // IsConj t s} * Nat.card (Subgroup.centralizer {t}) = Nat.card G := by
-  classical
-  have := Fintype.ofFinite G
-  have h := MulAction.card_orbit_mul_card_stabilizer_eq_card_group (ConjAct G) t
-  rw [Subgroup.nat_card_centralizer_nat_card_stabilizer]
-  have e : Nat.card {s : G // IsConj t s} = Nat.card (MulAction.orbit (ConjAct G) t) :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun s => by
-      rw [ConjAct.mem_orbit_conjAct, isConj_comm])
-  rw [e, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card (α := MulAction.stabilizer (ConjAct G) t),
-    Nat.card_eq_fintype_card (α := G), ← ConjAct.card]
-  exact h
 
 theorem card_fixed_of_isConj {G X : Type*} [Group G] [MulAction G X] {a b : G} (h : IsConj a b) :
     Nat.card {x : X // a • x = x} = Nat.card {x : X // b • x = x} := by
@@ -84,7 +72,7 @@ theorem card_centralizer_mul_card_inter {G X : Type*} [Group G] [Finite G] [MulA
   have := Fintype.ofFinite X
   set K := MulAction.stabilizer G x₀ with hK
   set C := {s : G // IsConj t s} with hC
-  have h1 := card_conj_mul_card_centralizer t
+  have h1 := card_isConj_mul_card_centralizer t
   have h4 : Nat.card X * Nat.card K = Nat.card G := by
     have h := MulAction.card_orbit_mul_card_stabilizer_eq_card_group G x₀
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card,

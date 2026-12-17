@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Fam
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265FIdent
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Cfg
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LocalAnalysis.StandardType.ChevTwoMarking
 
 public section
 
@@ -92,7 +94,7 @@ theorem QUCfg.fieldOn_of_tyA {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgrou
   rw [FP.fixNum_eq_card_fixSub] at hcent
   have hle : twoPart (Nat.card E) ≤ centCard2 3 S b := by
     rw [hcent]
-    exact lemma102_twoPart_le_of_dvd Nat.card_pos.ne' (Subgroup.card_dvd_of_le hEC)
+    exact I2018.twoPart_le_of_dvd Nat.card_pos.ne' (Subgroup.card_dvd_of_le hEC)
   have hge : centCard2 3 S b ≤ 2 * twoPart (Nat.card E) := by
     rw [hcent]
     exact h2
@@ -100,20 +102,20 @@ theorem QUCfg.fieldOn_of_tyA {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgrou
   obtain ⟨q, hv, ⟨eS⟩⟩ := FR.Res.td4_index' hT
   have hqp : q.p = 2 := by
     by_contra hne
-    exact FR.Res.td4_odd_false' hv hne eS cfg.chev
+    exact tri_odd_false hv hne eS cfg.chev
   have hcardS : Nat.card (PSimple 3 S) = orderTrialityD4 q.card :=
     lieOrderBridge_holds ⟨.trialityD4 q, hv⟩ (PSimple 3 S) ⟨eS⟩
   rw [TauCeti.PrimePower.card_def, hqp] at hcardS
   obtain ⟨O, hO, -, hOrd⟩ := CatDistinct.orderTrialityD4_two_pow q.exponent_pos
   have hsqrt : centCard2 3 S b = 2 ^ (q.exponent * 6) := by
     rw [cfg.g2 rfl hT, FP.card2_eq_twoPart_card_pSimple hp hp2, hcardS, hOrd,
-      FQ.twoPart_two_pow_mul_odd hO,
+      K155X.l154d4tp_twoPart_two_pow_mul_odd hO,
       show (2 : ℕ) ^ (q.exponent * 12) = (2 ^ (q.exponent * 6)) ^ 2 by rw [← pow_mul]; ring_nf,
       Nat.sqrt_eq']
   have hexp : ∀ a O' : ℕ, Odd O' → Nat.card E = 2 ^ a * O' →
       a ≤ q.exponent * 6 ∧ q.exponent * 6 ≤ a + 1 := by
     intro a O' hO' hEa
-    rw [hEa, FQ.twoPart_two_pow_mul_odd hO', hsqrt] at hle hge
+    rw [hEa, K155X.l154d4tp_twoPart_two_pow_mul_odd hO', hsqrt] at hle hge
     exact ⟨(Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hle,
       (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 (by rw [pow_succ']; exact hge)⟩
   have hf := q.exponent_pos
@@ -139,7 +141,7 @@ theorem QUCfg.ident_d4two {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup �
   have hF := cfg.fieldOn_of_tyA ⟨i, Or.inl hi, he⟩
   refine ⟨hF, ?_⟩
   obtain ⟨q, hv, hq, ⟨eJ⟩⟩ := CatB.lieIndex_isD4two ⟨i, hi, he⟩
-  obtain ⟨hq2, hq1⟩ := primePower_eq_of_card_eq Nat.prime_two one_pos (hq.trans (pow_one 2).symm)
+  obtain ⟨hq2, hq1⟩ := primePower_eq_of_card_pow Nat.prime_two one_pos (hq.trans (pow_one 2).symm)
   have hLJ := CFSG.Models.LieModel.toBlueprint (by decide) (CFSG.Models.lieModel_D 4 q hv eJ)
   rw [hq2, hq1] at hLJ
   have hcardJ : Nat.card (PSimple 3 (Ipart 3 S b)) = 174182400 := by
@@ -169,7 +171,7 @@ theorem QUCfg.ident_sp6two {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup 
   have hF := cfg.fieldOn_of_tyA ⟨i, Or.inr (Or.inr (Or.inl hi)), he⟩
   refine ⟨hF, ?_⟩
   obtain ⟨q, hv, hq, ⟨eJ⟩⟩ := CatB.lieIndex_isSp6two ⟨i, hi, he⟩
-  obtain ⟨hq2, hq1⟩ := primePower_eq_of_card_eq Nat.prime_two one_pos (hq.trans (pow_one 2).symm)
+  obtain ⟨hq2, hq1⟩ := primePower_eq_of_card_pow Nat.prime_two one_pos (hq.trans (pow_one 2).symm)
   have hLJ : CFSG.Blueprint.LieModel (PSimple 3 (Ipart 3 S b)) .PSp 3 2 1 := by
     rcases CFSG.Models.lieModel_B 3 q hv eJ with h | h
     · have h' := CFSG.Models.LieModel.toBlueprint (by decide) h

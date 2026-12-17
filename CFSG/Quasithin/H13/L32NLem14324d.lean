@@ -203,7 +203,7 @@ theorem eq_bot_of_le_centralizer (hO2 : ∀ N : Subgroup G', N.Normal → IsPGro
   obtain ⟨S, hS⟩ := hYK.exists_le_sylow
   have hScard : Nat.card (S : Subgroup ↥K) = 2 ^ a := by
     rw [Sylow.card_eq_multiplicity, hKcard, Nat.factorization_mul (by positivity) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hnorm : Subgroup.normalizer ((S : Subgroup ↥K) : Set ↥K) = ⊤ := by
     set N := Subgroup.normalizer ((S : Subgroup ↥K) : Set ↥K)

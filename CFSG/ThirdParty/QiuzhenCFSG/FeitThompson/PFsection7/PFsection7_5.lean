@@ -33,35 +33,6 @@ universe u
           normalizedSupportEnergy G0 (Section1.principalCharacter G) +
             ∑ i, ((A i).ncard : ℝ) / (Nat.card (L i) : ℝ)
 
-/-- Peterfalvi Hypothesis `(7.6)`. -/
-
-
-private theorem isClassFunction_of_irreducible_pf75
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsClassFunction χ := by
-  rcases hχ with ⟨n, ρ, _hρ, rfl⟩
-  intro x g
-  simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-
-private theorem scalarProduct_self_of_irreducible_pf75
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨n, ρ, hρ, rfl⟩
-  simpa using Section1.scalarProduct_representation_char_self ρ hρ
-
-private theorem cfNormSq_irreducible_eq_one_pf75
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section5.cfNormSq χ = 1 := by
-  unfold Section5.cfNormSq
-  rw [scalarProduct_self_of_irreducible_pf75 hχ]
-  simp
-
 private theorem principal_isClassFunction_pf75
     {G : Type u} [Group G] :
     Section1.IsClassFunction (Section1.principalCharacter G) := by
@@ -73,26 +44,6 @@ private theorem cfNormSq_principal_eq_one_pf75
     Section5.cfNormSq (Section1.principalCharacter G) = 1 := by
   unfold Section5.cfNormSq Section1.scalarProduct Section1.principalCharacter
   simp
-
-private theorem cfNormSq_eq_inv_card_mul_sum_normSq_pf75
-    {G : Type u} [Group G] [Finite G]
-    (φ : Section1.ClassFunction G) :
-    Section5.cfNormSq φ = (Nat.card G : ℝ)⁻¹ * ∑ g : G, Complex.normSq (φ g) := by
-  unfold Section5.cfNormSq Section1.scalarProduct
-  have hcast : ((Nat.card G : ℂ)⁻¹) = (((Nat.card G : ℝ)⁻¹ : ℝ) : ℂ) := by
-    simp
-  rw [hcast, Complex.re_ofReal_mul, Complex.re_sum]
-  congr 1
-  refine Finset.sum_congr rfl ?_
-  intro g _hg
-  calc
-    Complex.re (φ g * star (φ g)) = Complex.re (star (φ g) * φ g) := by
-      rw [mul_comm]
-    _ = Complex.re ((Complex.normSq (φ g) : ℝ) : ℂ) := by
-          congr 1
-          simpa using (Complex.normSq_eq_conj_mul_self (z := φ g)).symm
-    _ = Complex.normSq (φ g) := by
-          simp
 
 private theorem supportEnergy_partition_pf75
     {G : Type u} [Group G] [Finite G]
@@ -161,7 +112,7 @@ private theorem normalizedSupportEnergy_partition_pf75
     _ = (Nat.card G : ℝ)⁻¹ * ∑ g : G, Complex.normSq (χ g) := by
           rw [supportEnergy_partition_pf75 S G0 hG0 hdisj χ]
     _ = Section5.cfNormSq χ := by
-          rw [cfNormSq_eq_inv_card_mul_sum_normSq_pf75]
+          rw [Section5.cfNormSq_eq_inv_card_mul_sum_normSq]
 
 private theorem dadeProjectionOn_principal_apply_of_mem_pf75
     {G : Type u} [Group G] [Finite G]
@@ -206,7 +157,7 @@ private theorem weightedProjectionEnergy_principal_eq_card_pf75
     weightedProjectionEnergy A L H (Section1.principalCharacter G) =
       ((A.ncard : ℝ) / (Nat.card L : ℝ)) := by
   classical
-  rw [weightedProjectionEnergy, cfNormSq_eq_inv_card_mul_sum_normSq_pf75]
+  rw [weightedProjectionEnergy, Section5.cfNormSq_eq_inv_card_mul_sum_normSq]
   have hsum :
       (∑ l : L,
           Complex.normSq (dadeProjectionOn A L H (Section1.principalCharacter G) l)) =
@@ -249,7 +200,7 @@ public theorem theorem_7_5
   have hG0S : G0 = Set.univ \ ⋃ i, S i := by
     simpa [S] using hG0
   have hχclass : Section1.IsClassFunction χ :=
-    isClassFunction_of_irreducible_pf75 hχirr
+    Section3.isClassFunction_of_irreducibleCharacterOnGroup hχirr
   have hsum_le :
       (∑ i, weightedProjectionEnergy (A i) (L i) (H i) χ) ≤
         ∑ i, normalizedSupportEnergy (S i) χ := by
@@ -270,7 +221,7 @@ public theorem theorem_7_5
   have hleft_le_one :
       normalizedSupportEnergy G0 χ +
           ∑ i, weightedProjectionEnergy (A i) (L i) (H i) χ ≤ 1 := by
-    simpa [cfNormSq_irreducible_eq_one_pf75 hχirr] using hleft_le_norm
+    simpa [Section6.theorem_6_6_cfNormSq_irreducible hχirr] using hleft_le_norm
   have hprincipal_const :
       ∀ i, constantOnDadeFibres (A i) (H i) (Section1.principalCharacter G) := by
     intro i a h ha hh

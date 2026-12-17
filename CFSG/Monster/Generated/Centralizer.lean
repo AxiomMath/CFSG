@@ -28,8 +28,6 @@ theorem Gmat_le_AutO : Gmat ≤ AutO := by
 instance : Finite Gmat :=
   Finite.of_injective (Subgroup.inclusion Gmat_le_AutO) (Subgroup.inclusion_injective _)
 
-theorem finite_Gmat : Finite Gmat := inferInstance
-
 theorem mem_Hmat_iff_of_mem_AutO {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ AutO) :
     g ∈ Hmat ↔ xmat * g = g * xmat := by
   rw [xmat_eq_xB]
@@ -65,7 +63,7 @@ theorem generated_rational_group_finite_centralizer :
     xmat ≠ xmatTau ∧ xmat ≠ xmatTau2 ∧ xmatTau ≠ xmatTau2 ∧
     tauB * xmat * tauB⁻¹ = xmatTau ∧ tauB * xmatTau * tauB⁻¹ = xmatTau2 ∧
     tauB * xmatTau2 * tauB⁻¹ = xmat := by
-  refine ⟨Gmat_le_AutO, finite_Gmat, Gmat_inf_centralizer_xmat, Vmat_le_Hmat, card_fourGroupB,
+  refine ⟨Gmat_le_AutO, CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat, Gmat_inf_centralizer_xmat, Vmat_le_Hmat, card_fourGroupB,
     isElementaryAbelian_fourGroupB, fun _ => mem_Vmat, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp only [xmat_eq_xB, xmatTau_eq, xmatTau2_eq]
   · exact one_ne_xB.symm

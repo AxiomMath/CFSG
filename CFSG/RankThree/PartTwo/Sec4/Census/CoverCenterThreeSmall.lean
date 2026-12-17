@@ -29,7 +29,7 @@ theorem card_center_dvd_three_of_M22 {X : Type} [Group X] [Finite X] (hX : IsQua
     (e : X ⧸ Subgroup.center X ≃* Blueprint.NativeSporadic.M22) :
     Nat.card (Subgroup.center X) ∣ 3 :=
   CenterThreeTransfer.card_center_dvd_three_of_mulEquiv hX hZ e (m := 49280)
-    (card_m22_eq.trans (by norm_num)) (by norm_num)
+    (CFSG.Sporadic.Mathieu.card_M22.trans (by norm_num)) (by norm_num)
 
 @[expose] def CoverCenterThreeRest : Prop :=
   ∀ (X : Type) [Group X] [Finite X], IsQuasisimple X → IsPGroup 3 (Subgroup.center X) →

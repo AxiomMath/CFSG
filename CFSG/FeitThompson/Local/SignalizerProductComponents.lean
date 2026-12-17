@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Statements.KappaResidualCoreStatements
 public import CFSG.FeitThompson.Statements.SignalizerTypeStatements
 import CFSG.FeitThompson.OddOrder.SigmaPrimesWellDefined
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_5
 
 namespace CFSG.FeitThompson
 
@@ -104,10 +105,6 @@ open _root_.CFSG.FeitThompson
   _root_.CFSG.FeitThompson.Prep09
 
 variable {G : Type*} [Group G] [Finite G] {M N T : Subgroup G} {x r : G}
-
-theorem sigmaPrimes_conjSub (g : G) (M : Subgroup G) :
-    sigmaPrimes (conjSub g M) = sigmaPrimes M :=
-  sigmaPrimes_eq_of_coe_eq_conj_image (by rw [coe_conjSub, conjSet_def])
 
 theorem mem_sigmaPrimeSets_sigmaPrimes (hM : IsCoatom M) (hx : x ∈ sigmaCore M) (hx1 : x ≠ 1) :
     sigmaPrimes M ∈ sigmaPrimeSets G :=

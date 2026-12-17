@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA15GO
 public import CFSG.GH74.Uniqueness.SU.SU2Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -68,11 +70,11 @@ theorem fixSub_eq [Finite G] (D : OnanData Z Y T V₁ C d) :
     change ((onanRho Z Y D.YZ ⟨d, D.dY⟩ u : ↥Z) : G) = u at this
     rwa [onanRho_apply_coe] at this
   · intro hu y hy
-    obtain ⟨k, rfl⟩ := exists_pow_of_mem_zpowers hy
+    obtain ⟨k, rfl⟩ := exists_pow_eq_of_mem_zpowers hy
     apply Subtype.ext
     change (((D.dstar ^ k : ↥(onanX Z Y D.YZ)) : MulAut ↥Z) u : G) = u
     rw [dstar_pow_apply_coe]
-    exact pow_conj_eq_of_conj_eq ((D.conj_eq_iff u.2).mpr hu) k
+    exact conj_pow_eq_of_conj_eq ((D.conj_eq_iff u.2).mpr hu) k
 
 end OnanData
 

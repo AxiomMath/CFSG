@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsFourCubeAction
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixFusionOrbits
 public import Certificates.Certificate22216
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -69,10 +70,6 @@ theorem twoM_mul_self (m : Fin 3 → Fin 3 → Bool) : (1 + twoM m) * (1 + twoM 
   rw [mul_add, add_mul, add_mul, one_mul, mul_one, one_mul, hEE, add_zero, add_assoc, h2,
     add_zero]
 
-theorem X0_rel : X0 * X0 = 1 := by decide
-
-theorem Y0_rel : Y0 * Y0 * Y0 = 1 := by decide
-
 theorem XY0_rel : (X0 * Y0) ^ 7 = 1 := by decide
 
 theorem C0_rel : (X0 * Y0 * X0 * (Y0 * Y0)) ^ 4 = 1 := by decide
@@ -85,7 +82,7 @@ theorem redY0_sq : redHom (Y0 * Y0) ≠ 1 := by
   decide
 
 @[expose] noncomputable def x2 : GL (Fin 3) (ZMod 2) :=
-  ⟨redHom X0, redHom X0, by rw [← map_mul, X0_rel, map_one], by rw [← map_mul, X0_rel, map_one]⟩
+  ⟨redHom X0, redHom X0, by rw [← map_mul, X0_sq, map_one], by rw [← map_mul, X0_sq, map_one]⟩
 
 @[expose] noncomputable def y2 : GL (Fin 3) (ZMod 2) :=
   ⟨redHom Y0, redHom (Y0 * Y0), by rw [← map_mul, ← mul_assoc, Y0_rel, map_one],
@@ -129,7 +126,7 @@ theorem ker_redMat (hC : centralizer (T : Set L) = T) (hφs : Function.Surjectiv
       exact h3
     have hnorm : ((redMat ι).ker.map φ).Normal := (MonoidHom.normal_ker _).map φ hφs
     have hsimp := open CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix in
-      FusionOrbits.isSimpleGroup_GL_three_two
+      ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     rcases hsimp.eq_bot_or_eq_top_of_normal ((redMat ι).ker.map φ) with hb | ht
     · rw [← hφk]
       have : φ n ∈ (redMat ι).ker.map φ := ⟨n, hn, rfl⟩
@@ -173,21 +170,21 @@ theorem elt_trans (k k' : Mat4) (h1 : k * k' = 1) (h2 : k' * k = 1) (v : V4) :
 omit [Finite L] in
 theorem mat_trans (k k' : Mat4) (h1 : k * k' = 1) (h2 : k' * k = 1) (g : L) :
     mat (ι.trans (kEquiv k k' h1 h2)) g = k * mat ι g * k' := by
-  rw [mat, ← LinearMap.toMatrix'_toLin' (k * mat ι g * k')]
+  rw [mat, ← Matrix.toMatrix'_mulVecLin (k * mat ι g * k')]
   congr 1
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply]
   show vec (ι.trans (kEquiv k k' h1 h2)) (conjT g (elt (ι.trans (kEquiv k k' h1 h2)) v)) = _
   rw [vec_trans, elt_trans, vec_conj, vec_elt, mulVec_mulVec, mulVec_mulVec, mul_assoc]
 
 theorem complementA_holds : complementA := by
-  have h := Certificates.certificate22216
+  have h := CertificateChecks.Batch22216.complementOK_eq_true_0
   simp only [complementOK, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.1
 
 theorem complementB_holds : complementB := by
-  have h := Certificates.certificate22216
+  have h := CertificateChecks.Batch22216.complementOK_eq_true_0
   simp only [complementOK, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.2
 
@@ -227,7 +224,7 @@ theorem exists_std_lifts (hC : centralizer (T : Set L) = T)
   have hX2 : mat ι x * mat ι x = 1 := by
     rw [← mat_mul]
     apply hrel
-    rw [mat_mul, map_mul, hxr, ← map_mul, X0_rel, map_one]
+    rw [mat_mul, map_mul, hxr, ← map_mul, X0_sq, map_one]
   have hY3 : mat ι y * mat ι y * mat ι y = 1 := by
     rw [← mat_mul, ← mat_mul]
     apply hrel

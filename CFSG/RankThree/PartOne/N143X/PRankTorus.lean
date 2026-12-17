@@ -2,31 +2,11 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.RankThree.PartOne.N143X
-
-theorem exists_conj_map_le_of_not_dvd_index' {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {H : Subgroup G} (hH : ¬ p ∣ H.index) {P : Subgroup G} (hP : IsPGroup p P) :
-    ∃ g : G, P.map (MulAut.conj g).toMonoidHom ≤ H := by
-  obtain ⟨S₀⟩ : Nonempty (Sylow p H) := inferInstance
-  set S := (S₀ : Subgroup H).map H.subtype
-  have hS : IsPGroup p S := S₀.isPGroup.map H.subtype
-  have hSi : ¬ p ∣ S.index := by
-    rw [Subgroup.index_map_subtype]
-    exact fun h => ((Fact.out : p.Prime).dvd_mul.1 h).elim S₀.not_dvd_index hH
-  obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q (hS.toSylow hSi)
-  refine ⟨g, ?_⟩
-  calc P.map (MulAut.conj g).toMonoidHom ≤ (Q : Subgroup G).map (MulAut.conj g).toMonoidHom :=
-        Subgroup.map_mono hPQ
-    _ = S := by
-        have h := congrArg (fun T : Sylow p G => (T : Subgroup G)) hg
-        simp only [Sylow.coe_subgroup_smul, IsPGroup.toSylow_coe] at h
-        rw [← h, Subgroup.pointwise_smul_def]
-        rfl
-    _ ≤ H := Subgroup.map_subtype_le _
 
 theorem card_le_sq_of_injective {E : Type} [Group E] {L : Type} [Field L] {p : ℕ} (hp : 0 < p)
     (ψ : E →* (Fin 2 → Lˣ)) (hψ : Function.Injective ψ) (hE : ∀ x : E, x ^ p = 1) :
@@ -50,7 +30,7 @@ theorem false_of_pow_three_of_torus {X : Type} [Group X] [Finite X] {p : ℕ} (h
     (hcard : Nat.card E = p ^ 3) : False := by
   have : Fact p.Prime := ⟨hp⟩
   have hP : IsPGroup p E := fun x => ⟨1, Subtype.ext (by simpa using hE x.1 x.2)⟩
-  obtain ⟨g, hg⟩ := exists_conj_map_le_of_not_dvd_index' hidx hP
+  obtain ⟨g, hg⟩ := exists_conj_map_le hidx hP
   let φ : E →* T := MonoidHom.codRestrict ((MulAut.conj g).toMonoidHom.comp E.subtype) T
     (fun x => hg ⟨x, x.2, rfl⟩)
   have hφ : Function.Injective φ := fun x y h =>
@@ -66,7 +46,7 @@ theorem false_of_pow_three_of_cyclic {X : Type} [Group X] [Finite X] {p : ℕ} (
     (hE : ∀ x ∈ E, x ^ p = 1) (hcard : Nat.card E = p ^ 3) : False := by
   have : Fact p.Prime := ⟨hp⟩
   have hP : IsPGroup p E := fun x => ⟨1, Subtype.ext (by simpa using hE x.1 x.2)⟩
-  obtain ⟨g, hg⟩ := exists_conj_map_le_of_not_dvd_index' hidx hP
+  obtain ⟨g, hg⟩ := exists_conj_map_le hidx hP
   let φ : E →* T := MonoidHom.codRestrict ((MulAut.conj g).toMonoidHom.comp E.subtype) T
     (fun x => hg ⟨x, x.2, rfl⟩)
   have hφ : Function.Injective φ := fun x y h =>

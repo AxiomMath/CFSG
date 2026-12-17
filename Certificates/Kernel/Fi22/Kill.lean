@@ -148,7 +148,7 @@ noncomputable abbrev xw (j : ℕ) : XT :=
   bval gX (wWord (CFSG.KD.Fi22KM.WJs j)) (wLen (CFSG.KD.Fi22KM.WJs j))
 
 theorem piX_xw (j : ℕ) : piX (xw j) = bval evg (wWord (CFSG.KD.Fi22KM.WJs j)) (wLen (CFSG.KD.Fi22KM.WJs j)) := by
-  rw [bval_map]
+  rw [McLD.bval_map]
   apply bval_congr
   intro k
   by_cases hk : k < 6

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A58d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A53c
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -41,7 +43,7 @@ theorem exists_z_F4 : ∃ z ∈ fsuV1 T V, z ≠ 1 ∧ ∀ v ∈ fsuV1 T V, v = 
 
 theorem Y_le_centralizer_V1_F4 : Y ≤ Subgroup.centralizer (fsuV1 T V : Set G) := by
   have : IsMulCommutative ↥V := C.isMulCommutative_V_F4
-  rw [← L32A.normalizer_eq_centralizer_of_card_two C.set14_F4.card_V1_F4]
+  rw [← CFSG.normalizer_eq_centralizer_of_card_two C.set14_F4.card_V1_F4]
   exact C.hYG1
 
 theorem pCoreOf_le_T_F4 (h4 : Lemma14_7_4_two_three_F4) (hQ : pCoreOf 2 (hY T L V₂ Y) ≠ ⊥)
@@ -97,7 +99,7 @@ theorem barK_facts_F4 (h4 : Lemma14_7_4_two_three_F4) (hQ : pCoreOf 2 (hY T L V�
       le_antisymm (sup_le inf_le_left le_sup_right)
         (sup_le ((le_inf le_sup_left hZK).trans le_sup_left) le_sup_right)
     have h3 : T.relIndex A = 3 := by
-      rw [← relIndex_sup_of_normalizes hTA, hAT, hZ3]
+      rw [← LocalAnalysis.WeakClosure81.relIndex_sup_eq_relIndex_of_le_normalizer hTA, hAT, hZ3]
     have h4' := Subgroup.relIndex_mul_card (H := T) (K := A)
     have hTA' : T ⊓ A = T ⊓ K := by
       rw [hAdef, ← inf_assoc, inf_eq_left.mpr (le_sup_right : T ≤ Z ⊔ T)]
@@ -122,7 +124,7 @@ theorem barK_facts_F4 (h4 : Lemma14_7_4_two_three_F4) (hQ : pCoreOf 2 (hY T L V�
     have h2 : k'⁻¹ * ⟨x, hXK hx⟩ ∈ CFSG.pCore 2 ↥K := by
       rw [← QuotientGroup.eq]
       exact hkk
-    have h3 : ((k'⁻¹ * ⟨x, hXK hx⟩ : ↥K) : G) ∈ T := hQT ((mem_pCore_two_iff' _).mp h2)
+    have h3 : ((k'⁻¹ * ⟨x, hXK hx⟩ : ↥K) : G) ∈ T := hQT ((szN4_mem_pCore_iff _).mp h2)
     have e : x = (k' : G) * ((k'⁻¹ * ⟨x, hXK hx⟩ : ↥K) : G) := by simp
     rw [e]
     exact mul_mem (Subgroup.mem_subgroupOf.mp hk') ((le_sup_right : T ≤ Y ⊔ T) h3)
@@ -149,7 +151,7 @@ theorem card_vH_F4 (h4 : Lemma14_7_4_two_three_F4) (hQ : pCoreOf 2 (hY T L V₂ 
     Subgroup.normalizerMonoidHom_apply_apply_coe W _ w
   have hker : CFSG.pCore 2 ↥K ≤ σ.ker := by
     intro k hk
-    have hk' : (k : G) ∈ pCoreOf 2 K := (mem_pCore_two_iff' k).mp hk
+    have hk' : (k : G) ∈ pCoreOf 2 K := (szN4_mem_pCore_iff k).mp hk
     rw [hO2] at hk'
     rw [MonoidHom.mem_ker]
     ext w
@@ -287,7 +289,7 @@ theorem binaryNaturalSL_vH_F4 (hQ : pCoreOf 2 (hY T L V₂ Y) ≠ ⊥)
       exact ⟨⟨x, hx⟩, rfl⟩
   have hker : σ.ker = CFSG.pCore 2 ↥K := by
     ext k
-    rw [MonoidHom.mem_ker, mem_pCore_two_iff', hO2]
+    rw [MonoidHom.mem_ker, szN4_mem_pCore_iff, hO2]
     constructor
     · intro hk
       refine ⟨k.2, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩

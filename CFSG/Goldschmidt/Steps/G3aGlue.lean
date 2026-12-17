@@ -91,32 +91,6 @@ theorem isGoldTypeII_of_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X] (e
       exact hodd
     · exact CFSG.Walter.IsTypeJR.of_mulEquiv (centerQuotientEquiv e) hJR
 
-theorem omega1_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y) (hf : Function.Injective f)
-    (T : Subgroup X) : (Omega1 T).map f = Omega1 (T.map f) := by
-  unfold Omega1
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨t, ⟨ht, ht2⟩, rfl⟩
-    exact ⟨⟨t, ht, rfl⟩, by rw [← map_pow, ht2, map_one]⟩
-  · rintro ⟨⟨t, ht, rfl⟩, ht2⟩
-    refine ⟨t, ⟨ht, ?_⟩, rfl⟩
-    apply hf
-    rw [map_pow, ht2, map_one]
-
-theorem open_isSubnormal_comap {Y Z : Type*} [Group Y] [Group Z] (f : Z →* Y)
-    {M N : Subgroup Y} (h : CFSG.Open.IsSubnormal M N) :
-    CFSG.Open.IsSubnormal (M.comap f) (N.comap f) :=
-  h.comap f
-
-theorem isComponentOf_subgroupOf {X : Type*} [Group X] {L R : Subgroup X}
-    (h : IsComponentOf L R) : IsComponentOf (L.subgroupOf R) ⊤ := by
-  refine ⟨le_top, ?_, CFSG.ComponentClassification.Components.quasisimple_of_equiv
-    (Subgroup.subgroupOfEquivOfLe h.1) h.2.2⟩
-  have := open_isSubnormal_comap R.subtype h.2.1
-  exact (Subgroup.subgroupOf_self (H := R)) ▸ this
-
 end Transport
 
 section Conf
@@ -126,19 +100,6 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem normalClosureIn_le (H A : Subgroup G) : normalClosureIn H A ≤ H :=
   Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem le_normalClosureIn {H A : Subgroup G} (hAH : A ≤ H) : A ≤ normalClosureIn H A :=
-  fun a ha => ⟨⟨a, hAH ha⟩, Subgroup.subset_normalClosure ha, rfl⟩
-
-omit [Finite G] in
-theorem normalClosureIn_normal (H A : Subgroup G) :
-    ((normalClosureIn H A).subgroupOf H).Normal := by
-  have h : (normalClosureIn H A).subgroupOf H =
-      Subgroup.normalClosure ((A.subgroupOf H : Subgroup H) : Set H) :=
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-  rw [h]
-  infer_instance
 
 theorem normalClosure_eq_top {H A T : Subgroup G} (hAH : A ≤ H) (hT : fusionIsSylowIn 2 T H)
     (hAT : A ≤ T) (hcl : IsStronglyClosedIn A T H) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.Q1327.Quasi
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -48,8 +49,8 @@ theorem Jof_le_Jc_of_out (H : Hyp G p A c L E f r R s s' zs) {Jc : Subgroup G}
   rw [Subgroup.closure_le]
   rintro x ⟨hxM, k, hk⟩
   have hxN : x ∈ Subgroup.normalizer (Jc : Set G) := hnorm (mem_Jof hxM k hk)
-  obtain ⟨j, hj, z, hz, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute (K := Jc)
-    (L := Subgroup.centralizer (Jc : Set G))
+  obtain ⟨j, hj, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := Jc)
+    (R := Subgroup.centralizer (Jc : Set G))
     (fun a ha b hb => Subgroup.mem_centralizer_iff.mp hb a ha) (hOut x hxN ⟨k, hk⟩)
   have hzc : ∀ i ∈ Jc, z * i = i * z := fun i hi =>
     (Subgroup.mem_centralizer_iff.mp hz i hi).symm

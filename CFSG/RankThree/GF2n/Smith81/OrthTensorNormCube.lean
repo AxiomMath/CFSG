@@ -223,7 +223,7 @@ theorem exists_kron_perm {n : ℕ} [NeZero n] (T : Cube n K ≃ₗ[K] Cube n K)
     obtain ⟨A', hA', h⟩ := hT i A hA
     refine ⟨A', hA', fun v => ?_⟩
     have hc := LinearMap.congr_fun (actMap_comp_permMap π⁻¹ i A') (T v)
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hc
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at hc
     show permMap π⁻¹ (T (actMap i A v)) = actMap i A' (permMap π⁻¹ (T v))
     rw [h, hc]
     rfl

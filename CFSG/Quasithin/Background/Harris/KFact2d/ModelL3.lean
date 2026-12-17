@@ -12,16 +12,6 @@ open CFSG.Open CFSG.Quasithin.E2P.Asc80 CFSG.QuasithinUnique CFSG.Quasithin CFSG
 open scoped MatrixGroups
 
 
-theorem isSylowTwoOf_map_top {X : Type} [Group X] {K S : Subgroup X} {L' : Type} [Group L']
-    (e : ↥K ≃* L') (hS : IsSylowTwoOf S K) :
-    IsSylowTwoOf ((S.subgroupOf K).map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, (A4.isPGroup_subgroupOf_of_le hS.1 hS.2.1).map _, ?_⟩
-  have h1 : (((S.subgroupOf K).map e.toMonoidHom).subgroupOf ⊤).index =
-      ((S.subgroupOf K).map e.toMonoidHom).index := Subgroup.relIndex_top_right _
-  rw [h1]
-  have h2 := Subgroup.index_map_equiv (S.subgroupOf K) e
-  exact fun hd => hS.2.2 (h2 ▸ hd)
-
 variable {p : ℕ} [Fact p.Prime]
 
 @[expose] def SpecialSylowL (p : ℕ) [Fact p.Prime] (U : Subgroup (PSL3 p)) : Prop :=
@@ -32,7 +22,7 @@ theorem exists_equiv_special {X : Type} [Group X] [Finite X] {K S : Subgroup X} 
     ∃ (e : ↥K ≃* PSL3 p) (U₀ : Subgroup (PSL3 p)), SpecialSylowL p U₀ ∧
       (S.subgroupOf K).map e.toMonoidHom = U₀ := by
   obtain ⟨e₀⟩ := exists_equiv_psl3 hK
-  have hU := isSylowTwoOf_map_top e₀ hS
+  have hU := isSylowTwoOf_map_top' e₀ hS
   obtain ⟨U₀, c, d, hU₀, hU₀B, hQ, hc, hd⟩ := exists_special_sylow hp2
   obtain ⟨g, -, hg⟩ := isSylowTwoOf_exists_conj hU₀ hU
   refine ⟨e₀.trans (MulAut.conj g⁻¹), U₀, ⟨hU₀, hU₀B, c, d, hQ, hc, hd⟩, ?_⟩

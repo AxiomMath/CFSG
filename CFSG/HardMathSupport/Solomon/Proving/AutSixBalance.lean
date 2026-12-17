@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I27_1Fam
 public import CFSG.GH74.GLS.C3.Layer1.BkA6K
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltSixAut
 public import CFSG.GH74.GLS.C3.Layer1.BkL27K
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 

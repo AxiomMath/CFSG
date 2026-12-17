@@ -70,7 +70,7 @@ theorem Cex16.conj_inf_centralizer_ne_bot (h1 : W16One G) (hS : Std15 G) (h : Ce
   have hB_ne_bot : B ≠ ⊥ := by
     rw [hB]
     intro hb
-    exact h.hyp.ne_bot (conjSubgroup_eq_bot_iff.mp hb)
+    exact h.hyp.ne_bot (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.mp hb)
   intro hbot
   have hcomm_bot : ⁅B, I⁆ = ⊥ :=
     le_bot_iff.mp (hcomm_le.trans (le_of_eq hbot))

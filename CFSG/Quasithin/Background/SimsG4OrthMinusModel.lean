@@ -52,7 +52,7 @@ theorem trace_twistRep [Finite F] {σ : F →+* F} (hinv : ∀ x, σ (σ x) = x)
     intro t
     apply Lb.injective
     rw [LinearEquiv.conj_apply, LinearEquiv.symm_symm, LinearMap.comp_apply,
-      LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     exact liftBaseChange_twistRep hinv g t
   have h := LinearMap.trace_baseChange ((twistRep hinv g : twistedForm σ ≃ₗ[frobFixed σ]
       twistedForm σ) : twistedForm σ →ₗ[frobFixed σ] twistedForm σ) F
@@ -85,7 +85,7 @@ theorem reflK_transport [CharP K 2] [CharP F₀ 2] (ψ : W ≃ₛₗ[(e : K →+
   have h := polar_transport ψ hψ (ψ.symm X) r
   rw [ψ.apply_symm_apply] at h
   rw [reflK_apply, reflK_apply, map_add, LinearEquiv.map_smulₛₗ, ψ.apply_symm_apply,
-    RingEquiv.coe_toRingHom, ← h]
+    RingHom.coe_coe, ← h]
 
 variable (e) in
 @[expose] def conjHom (ψ : W ≃ₛₗ[(e : K →+* F₀)] W₀) : (W₀ ≃ₗ[F₀] W₀) →* (W ≃ₗ[K] W) where

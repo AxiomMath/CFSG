@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Lp2Base
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35LpFin
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -55,7 +58,7 @@ theorem π_Zv_α' (hS : Sit H M S) (hp : S34.PD β α') (hb : Back H M β α' m 
   have hγ := back_vtype_γ hp hb
   have hz0m : a ∈ Zv m := Std.Zv_le_Zv_of_nbr hS hp.vδ' hb.1 ha
   have h1 : c.π ⟨a, haV⟩ ∈ c.img (Zv m) := (c.mem_img_iff').mpr ⟨⟨a, haV⟩, hz0m, rfl⟩
-  rw [c.img_Zv_nbr hS hγ hml, mem_zpowers_iff_of_mul_self (vp_mul_self _)] at h1
+  rw [c.img_Zv_nbr hS hγ hml, mem_zpowers_sq (vp_mul_self _)] at h1
   rcases h1 with h1 | h1
   · exfalso
     have haC : a ∈ Cb γ' := (c.π_eq_one ⟨a, haV⟩).mp h1
@@ -78,7 +81,7 @@ theorem Wb_le_stab_inf (hS : Sit H M S) (hneg : ¬ ClaimLP H M) (hp : S34.PD β 
   have hWs := Wb_le_stab_γ hS hp hb
   obtain ⟨a, ha⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp (F53.Zv_ne_bot hS.glob.amalg α')
   have hz0m : (a : G) ∈ Zv m := Std.Zv_le_Zv_of_nbr hS hp.vδ' hb.1 a.2
-  have hz0V : (a : G) ∈ Vn γ' := Std.Zv_le_Vn hml hz0m
+  have hz0V : (a : G) ∈ Vn γ' := S34.Zv_le_Vn_nbr hml hz0m
   have hπ : c.π ⟨(a : G), hz0V⟩ = vp (fixPt (c.Dl m)) :=
     π_Zv_α' hS hp hb c a.2 (fun h => ha (Subtype.ext h)) hz0V
   have hW1 : ∀ w ∈ Wb β, ∀ hws : w ∈ stab γ', c.θ ⟨w, hws⟩ (fixPt (c.Dl m)) =
@@ -124,7 +127,7 @@ theorem Wb_le_Qm (hS : Sit H M S) (hneg : ¬ ClaimLP H M) (hp : S34.PD β α')
     · rw [Subgroup.mem_centralizer_iff]
       intro g hg
       rw [Set.mem_singleton_iff.mp hg]
-      exact (central_comm hS hγ hz (Subgroup.mem_inf.mp (hin hw)).1)
+      exact (Lp.central_comm hS hγ hz (Subgroup.mem_inf.mp (hin hw)).1)
     · rw [Subgroup.mem_centralizer_iff]
       intro g hg
       rw [Set.mem_singleton_iff.mp hg]

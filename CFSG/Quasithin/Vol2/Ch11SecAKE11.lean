@@ -10,27 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecA.C10KH
 
 open CFSG.Open CFSG.Blueprint
 
-theorem nonabelian_of_simple {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
-    (h : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hab
-  push Not at hab
-  have h1 : Nat.card X ≠ 1 := fun h1 => by
-    have := Finite.one_lt_card (α := X)
-    omega
-  obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd h1
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := X) p hpd
-  have hN : (Subgroup.zpowers g).Normal := ⟨fun n hn x => by rwa [hab x n, mul_inv_cancel_right]⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers g) with hb | ht
-  · have : g = 1 := by
-      rw [← Subgroup.mem_bot, ← hb]
-      exact Subgroup.mem_zpowers g
-    rw [this, orderOf_one] at hg
-    exact hp.one_lt.ne' hg.symm
-  · apply h
-    rw [← Subgroup.card_top (G := X), ← ht, Nat.card_zpowers, hg]
-    exact hp
-
 theorem list3One_of_simple {X : Type} [Group X] [Finite X] [IsSimpleGroup X] {N : ℕ}
     (hN : Nat.card X = N) (hNp : ¬ N.Prime) (hr : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X))
     (hd : ∀ {s : Bool} {p e : ℕ}, p.Prime → IsPSLEps3 s p e X → s = false ∧ p = 5 ∧ e = 1) :
@@ -39,7 +18,7 @@ theorem list3One_of_simple {X : Type} [Group X] [Finite X] [IsSimpleGroup X] {N 
       ∀ (s : Bool) (p e : ℕ), p.Prime → 1 ≤ e → IsPSLEps3 s p e X →
         s = false ∧ p = 5 ∧ e = 1 := by
   obtain ⟨hq, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
-    (nonabelian_of_simple (X := X) (by rwa [hN]))
+    (nonab_of_simple_card (K := X) (by rwa [hN]))
   refine ⟨hq, ?_, hr, fun s p e hp _ h => hd hp h⟩
   rw [hZ, Subgroup.card_bot]
   exact one_dvd 3

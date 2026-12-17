@@ -12,6 +12,7 @@ public import CFSG.Quasithin.Recognition.GoldschmidtF112RAutJ2
 public import CFSG.Quasithin.Background.C58Push
 public import CFSG.GroupTheory.FiniteAmalgamEmbedding
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -58,7 +59,7 @@ theorem odd_order_mem_of_normal_ne_bot_perm3 {N : Subgroup (Equiv.Perm (Fin 3))}
     · exact hnN
     · have h : (Equiv.swap 0 2 * Equiv.swap 0 1 : Equiv.Perm (Fin 3)) =
           (((Equiv.swap 0 2 * Equiv.swap 0 1 : Equiv.Perm (Fin 3))) ^ 2) ^ 2 := by decide
-      rw [h]; exact N.mul_mem hnN hnN
+      rw [h]; exact N.pow_mem hnN 2
   rcases hcases x with rfl | rfl | rfl | rfl | rfl | rfl
   · exact N.one_mem
   · exfalso
@@ -90,11 +91,6 @@ variable {G : Type} [Group G]
   conjClosure (omegaOneCenterOf P) X
 
 variable {X P A : Subgroup G} {n : ℕ}
-
-theorem le_centralizer_omegaOneCenterOf (P : Subgroup G) :
-    P ≤ Subgroup.centralizer (omegaOneCenterOf P : Set G) := by
-  rw [Subgroup.le_centralizer_iff]
-  exact (B2F.omegaOneCenter_le_inf_centralizer P).trans inf_le_right
 
 theorem le_normalizer_pushZ (X P : Subgroup G) :
     X ≤ Subgroup.normalizer (pushZ X P : Set G) :=
@@ -175,7 +171,7 @@ theorem pushZ_centralizer_eq (hn : n = 1 ∨ n = 2) (hchar : CharTwo X)
   have hKnorm : X ≤ Subgroup.normalizer (K : Set G) := by
     rw [hKdef]
     exact A1a.le_normalizer_inf Subgroup.le_normalizer
-      (A1a.le_normalizer_centralizer (le_normalizer_pushZ X P))
+      (le_normalizer_centralizer_of (le_normalizer_pushZ X P))
   have hKn : (K.subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKleX).mpr hKnorm
   let π : ↥X →* OTwoQuot X := QuotientGroup.mk' (pCore 2 ↥X)
@@ -238,7 +234,7 @@ theorem pushZ_centralizer_eq (hn : n = 1 ∨ n = 2) (hchar : CharTwo X)
       exact Subgroup.mem_centralizer_iff.mpr fun w hw =>
         Subgroup.mem_centralizer_iff.mp hzK.2 w (le_conjClosure _ _ hw)
     rw [← pResidualOf_sup_eq_of_sylow hP]
-    exact sup_le hO (le_centralizer_omegaOneCenterOf P)
+    exact sup_le hO (AGLEmbedding.AscTenThree.le_centralizer_omegaOneCenterOf_self P)
   exact hnc (omegaOneCenterOf P) (CFSG.QuasithinUnique.Setup.omegaOneCenterOf_le P)
     (CFSG.QuasithinUnique.Setup.omegaOneCenterOf_ne_bot hP.2.1 hPne)
     (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf P)
@@ -358,7 +354,7 @@ theorem noCharNormal_map_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃
       rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
       rfl
     rw [← hmap2]
-    exact CFSG.Quasithin.C58.characteristic_map_mulEquiv hC'char eS.symm
+    exact characteristic_map_mulEquiv hC'char eS.symm
   have hN : T ≤ Subgroup.normalizer ((C'.comap e.toMonoidHom : Subgroup Y) : Set Y) := by
     rw [Subgroup.le_normalizer_iff]
     intro t ht c hc
@@ -402,7 +398,7 @@ theorem noCharNormal_of_subgroupOf {Y : Type*} [Group Y] {S T : Subgroup Y} (hTS
       rw [← hmap, Subgroup.map_map]
       simp
     rw [← hmap2]
-    exact CFSG.Quasithin.C58.characteristic_map_mulEquiv hCchar e.symm
+    exact characteristic_map_mulEquiv hCchar e.symm
   have hnorm : (⊤ : Subgroup ↥S) ≤ Subgroup.normalizer ((C₀ : Subgroup ↥S) : Set ↥S) := by
     rw [Subgroup.le_normalizer_iff]
     intro x _ c hc
@@ -419,7 +415,7 @@ theorem finite_sup_of_le_normalizer {G : Type*} [Group G] {X P A : Subgroup G} [
     (fun pa : ↥P × ↥A => (⟨(pa.1 : G) * (pa.2 : G), Subgroup.mul_mem_sup pa.1.2 pa.2.2⟩ :
       ↥(P ⊔ A))) ?_
   rintro ⟨x, hx⟩
-  obtain ⟨p, hp, a, ha, rfl⟩ := mem_sup_of_le_normalizer hA hx
+  obtain ⟨p, hp, a, ha, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hA hx
   exact ⟨(⟨p, hp⟩, ⟨a, ha⟩), Subtype.ext rfl⟩
 
 end Finite
@@ -528,7 +524,7 @@ theorem pushUp_odd_of_pushUpFacts (hF : PushUpFacts n) (hchar : CharTwo X)
         Subgroup.map_subgroupOf_eq_of_le hPX]
       exact hP
     have h2 : IsSylowTwoOf ((P.subgroupOf X).map eX.toMonoidHom) ⊤ :=
-      CFSG.Quasithin.H13.FiveNorm.isSylowTwoOf_map_mulEquiv eX h1
+      H13.F431.U42.isSylowTwoOf_top_map' eX h1
     rw [hP'eX] at h2
     have h3 := (CFSG.Quasithin.A312.isSylowTwoOf_top_iff_map X' (P'.subgroupOf X')).mp h2
     rwa [Subgroup.map_subgroupOf_eq_of_le hP'le] at h3
@@ -559,8 +555,8 @@ theorem pushUp_odd_of_pushUpFacts (hF : PushUpFacts n) (hchar : CharTwo X)
   obtain ⟨hZFne, hWFle₀, hWFN₀⟩ := hF F X' P' A' hchar' hquot' hP' hnc' hA'le hA'o
   have hpCore_eq : pCoreOf 2 X' = (CFSG.Open.pCore 2 ↥X).map f := by
     rw [show X' = (⊤ : Subgroup ↥X).map f from rfl,
-      CFSG.Quasithin.H13.U3.GC137.S2.pCoreOf_map_injective f hf,
-      CFSG.Quasithin.F53Push.pCoreOf_top_eq ↥X]
+      ASVolI.burnsideB46_pCoreOf_map f hf,
+      ASVolI.burnsideB2d_pCoreOf_top ↥X]
   have hpCore_g : pCoreOf 2 X' = ((pCoreOf 2 X).subgroupOf (P ⊔ A)).map g := by
     rw [hpCore_eq, ← CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_subgroupOf 2 X]
     ext y

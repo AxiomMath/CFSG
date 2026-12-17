@@ -3,6 +3,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Base.SevenPairCBase
 public import CFSG.Monster.B.TwoA.Base.Space34ABase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -16,8 +17,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.Visible
   CFSG.Monster.B.Short CFSG.Monster.B.Co2 CFSG.Monster.VisCert CFSG.Sporadic.Mathieu
 
 open scoped Pointwise
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 theorem mem_wSetStab_span
     {n : ℕ} {g : Fin n → Wv v0} {k : Kstab v0}

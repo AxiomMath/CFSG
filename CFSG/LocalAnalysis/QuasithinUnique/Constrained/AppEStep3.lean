@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEStep2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +22,7 @@ theorem S_le_normalizer_baumD (S L : Subgroup G) :
     normalizer_le_normalizer_baum S (Subgroup.le_normalizer hg)
   have hK : g ∈ normalizer ((conjJoin S L : Subgroup G) : Set G) :=
     C56.S_le_normalizer_conjJoin L hg
-  exact C5.mem_normalizer_inf hB (C5.mem_normalizer_centralizer hK)
+  exact mem_normalizer_inf_of_mem hB (mem_normalizer_centralizer_of_mem hK)
 
 omit [Finite G] in
 theorem baumD_le_baum (S L : Subgroup G) : baumD S L ≤ baum S := inf_le_left
@@ -173,7 +175,7 @@ theorem sqSub_D_eq_bot : sqSub (baumD S L) = ⊥ := by
 
 theorem D_elemAb : ElemAb2 (baumD S L) := by
   have := sqSub_eq_bot_iff.1 P.sqSub_D_eq_bot
-  exact ⟨comm_of_sq_eq_one this, this⟩
+  exact ⟨HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two this, this⟩
 
 theorem D_inf_conj : baumD S L ⊓ conjSubgroup (baumD S L) x = ⊥ := by
   have hC := C56.noCommonNormal P.D.hcs P.hSM P.hMT P.hne
@@ -182,7 +184,7 @@ theorem D_inf_conj : baumD S L ⊓ conjSubgroup (baumD S L) x = ⊥ := by
   · exact inf_le_left.trans (baumD_le_S S L)
   · exact fun d hd => hd.1.2
   · intro g hg
-    refine C5.mem_normalizer_inf (S_le_normalizer_baumD S L hg) ?_
+    refine mem_normalizer_inf_of_mem (S_le_normalizer_baumD S L hg) ?_
     rw [← C5.conjSubgroup_normalizer, mem_conjSubgroup_iff]
     exact S_le_normalizer_baumD S L ((Subgroup.mem_normalizer_iff.1 P.hxN g).1 hg)
   · rw [← conjSubgroup_eq_iff_mem_normalizer, C5.conjSubgroup_inf, conjSubgroup_conjSubgroup,

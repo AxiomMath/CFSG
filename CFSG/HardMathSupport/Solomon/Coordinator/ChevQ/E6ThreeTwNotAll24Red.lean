@@ -40,25 +40,6 @@ theorem ker_inv_sub_one {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
           rw [h]
       _ = v := h2 v
 
-theorem eq_or_eq_inv_of_mem_zpowers {G : Type*} [Group G] {c f : G} (hc3 : c ^ 3 = 1)
-    (hc1 : c ≠ 1) (hf : f ∈ Subgroup.zpowers c) (hf1 : f ≠ 1) : f = c ∨ f = c⁻¹ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hf
-  have ho : orderOf c = 3 := orderOf_eq_prime hc3 hc1
-  have hk : c ^ k = c ^ (k % 3) := by
-    have := zpow_mod_orderOf c k
-    rw [ho] at this
-    exact this.symm
-  have hcases : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hcases with h | h | h
-  · exact absurd (by rw [hk, h, zpow_zero]) hf1
-  · left
-    rw [hk, h, zpow_one]
-  · right
-    have h2 : c ^ (2 : ℤ) = c ^ 2 := by norm_cast
-    rw [hk, h, h2]
-    exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hc3)
-
 end KSNotAll24
 
 section Structure

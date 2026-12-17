@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Plane
 import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Setup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -113,7 +114,7 @@ theorem exists_T_Y (hyp : Hyp P M x z H S) (hα : HasPrimeConstraint (G := M) 3)
     Nat.prime_three Nat.prime_two hB3 hD3 hBD hT'syl hTsyl (hBP.trans hPT') hBT
   have hcM : c ∈ M := CFSG.AGLEmbedding.glbPrimeCore_le 3 M (mem_inf.mp hc).1
   have hcB : c ∈ centralizer (B : Set G) := (mem_inf.mp hc).2
-  have hcz : z * c = c * z := mem_centralizer_iff.mp hcB z (mem_sup_right (mem_zpowers z))
+  have hcz : z * c = c * z := mem_centralizer_iff.mp hcB z (Subgroup.mem_sup_right (mem_zpowers z))
   have hzφ : (MulAut.conj c).toMonoidHom z = z := by
     change c * z * c⁻¹ = z
     rw [← hcz, mul_inv_cancel_right]
@@ -158,7 +159,7 @@ theorem false_of_elemAbelian_le_normalizer (hyp : Hyp P M x z H S)
   have hpl := plane_of_hyp hyp
   have hsetup : Setup65A G P M x z :=
     ⟨hyp.setting, hyp.u0, hyp.situation, hα, hyp.point, hyp.central⟩
-  have hxB : x ∈ B := mem_sup_left (mem_zpowers x)
+  have hxB : x ∈ B := Subgroup.mem_sup_left (mem_zpowers x)
   have hCx : CFSG.Open.pRank 3 (centralizer ({x} : Set G)) ≤ 2 :=
     pRank_centralizer_le_two_of_mem_plane hsetup hxB (x_not_mem_zpowers_z hyp)
   have hx3 : x ^ 3 = 1 := hyp.point.pow_eq_one
@@ -269,7 +270,7 @@ theorem exists_three_normalizer (hyp : Hyp P M x z H S) (hα : HasPrimeConstrain
   have hQY : Q₀ = Y := by
     by_contra hne
     obtain ⟨y, hyY, hyN, hyQ⟩ :=
-      exists_mem_normalizer_not_mem_of_lt hY (lt_of_le_of_ne inf_le_left hne)
+      kx_exists_mem_normalizer_not_mem_of_lt hY (lt_of_le_of_ne inf_le_left hne)
     exact hyQ ⟨hyY, hNQ hyN⟩
   obtain ⟨E, hEY, hE, hEc⟩ := pRank_attained 3 Y (by omega)
   rw [hY3] at hEc

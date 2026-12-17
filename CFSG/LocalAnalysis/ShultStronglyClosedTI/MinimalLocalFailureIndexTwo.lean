@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionIndexTwoLocalHull
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureDatum
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

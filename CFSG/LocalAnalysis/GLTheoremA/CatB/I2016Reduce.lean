@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2016Lift
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2016Inner
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2016Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -21,24 +22,6 @@ theorem coprime_card_of_le_glaPPrimeCoreOf {J H : Subgroup G} (hH : H ≤ GLAPPr
     rw [hJ]
     exact CFSG.pPrimeCore_coprime_card
   exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hH) h4
-
-theorem mem_normalizer_of_map_conj_eq {Q : Type} [Group Q] {R : Subgroup Q} {a : Q}
-    (h : R.map (MulAut.conj a).toMonoidHom = R) : a ∈ Subgroup.normalizer (R : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hm : MulAut.conj a x ∈ R.map (MulAut.conj a).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hx
-    rw [h] at hm
-    exact hm
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨r, hr, hrx⟩ := Subgroup.mem_map.1 hx
-    have hrx' : (MulAut.conj a) r = (MulAut.conj a) x := hrx
-    have : r = x := (MulAut.conj a).injective hrx'
-    rw [← this]
-    exact hr
 
 theorem config_TC {a y : G} {J I : Subgroup G} (hctx : S8.L89.Case2Ctx a y J I) :
     S8.IsTypeWithCenter 3
@@ -88,7 +71,7 @@ theorem config_R {a y : G} {J I K T : Subgroup G} (hctx : S8.L89.Case2Ctx a y J 
     have hc : MulAut.conj (KphiQ J K k) = sigmaHom 3 J ⟨((k.1 : ↥J) : G), hgN⟩ := by
       rw [sigmaHom_eq_conj hgN hkJ]
       rfl
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq_self
     rw [hc]
     exact hinvg
   · exact hinv _ (TH_conj_iff hloc.hTJ hctx.hyJ hloc.hyT)
@@ -126,7 +109,7 @@ theorem I2016_of_facts (hSp : I2016FactSp) (hU6 : I2016FactU6) :
     exact hSp (PQ 3 J) (sigmaHom 3 J ⟨y, hctx.hyJ⟩) (KphiQ J K).range
       ((I.comap J.subtype).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥J))) R
       (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hctx.hJ)
-      (CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' Nat.prime_three J) hcat
+      (l227_isPGroup_center_pQuot Nat.prime_three J) hcat
       (sigma_pow_three_eq_one hctx.hyJ hy3) hA hA6
       (isSubnormal_image_fixSub hctx.hyJ hy3 hctx.hI.2.1) (config_TC hctx) hR1 hR2 hRσ hAR
   · have hy3 : y ^ 3 = 1 := by
@@ -153,7 +136,7 @@ theorem I2016_of_facts (hSp : I2016FactSp) (hU6 : I2016FactU6) :
         Subgroup.mem_map.2 ⟨⟨g, hgJ⟩, hg, rfl⟩
       have hconj : R₂.map (sigmaHom 3 J ⟨g, hgN⟩).toMonoidHom = R₂ := by
         rw [sigmaHom_eq_conj hgN hgJ]
-        exact map_conj_eq_of_mem_normalizer (hIR₂ hmem)
+        exact map_conj_eq_self (hIR₂ hmem)
       exact normalizer_Mset hgN hconj
     · exact Subgroup.zpowers_le.2 (normalizer_Mset hctx.hyJ hR₂σ)
 

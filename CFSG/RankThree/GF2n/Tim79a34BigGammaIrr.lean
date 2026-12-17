@@ -13,6 +13,8 @@ import CFSG.GroupTheory.ChiefSectionPGroup
 import CFSG.GroupTheory.SupMulCommutative
 import CFSG.GroupTheory.SteinbergCBFTCores
 import CFSG.GroupTheory.SupCommute
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -206,7 +208,7 @@ theorem BigEndHyp.not_le_normalizer_P_inf_wOf [Finite G] (h : BigEndHyp M V Q P 
   have hcomm : ∀ a ∈ V, ∀ b ∈ P ⊓ wOf V H, a * b = b * a := fun a ha b hb =>
     hc.commute_of_mem_P (Subgroup.mem_inf.mp hb).1 ha
   have hUab : IsMulCommutative ↥U :=
-    CFSG.GroupTheory.isMulCommutative_sup_of_elementwise_commute hcomm hVab hPWab
+    isMulCommutative_sup_of_elementwise_commute hcomm hVab hPWab
   have hUM : U ≤ M := sup_le hc.maxAb.prop.1 (inf_le_left.trans hPM)
   have hMU : M ≤ Subgroup.normalizer (U : Set G) := by
     intro m hm
@@ -280,11 +282,11 @@ theorem BigEndHyp.commutator_mem_inf_of_mem_P_inf_wOf [Finite G] (h : BigEndHyp 
   have hQM : Q ≤ M := hc.Q_le_M
   have hQX : Q ≤ Subgroup.normalizer ((P ⊓ wOf V H : Subgroup G) : Set G) := by
     intro y hy
-    exact mem_normalizer_inf (hc.M_le_normalizer_P (hQM hy))
+    exact ABGLocalTools.mem_normalizer_inf (hc.M_le_normalizer_P (hQM hy))
       (mem_normalizer_iff_conjSubgroup_eq.mpr (hQW y hy))
   have hQV : Q ≤ Subgroup.normalizer ((V ⊓ wOf V H : Subgroup G) : Set G) := by
     intro y hy
-    exact mem_normalizer_inf (hc.Q_le_normalizer_V hy)
+    exact ABGLocalTools.mem_normalizer_inf (hc.Q_le_normalizer_V hy)
       (mem_normalizer_iff_conjSubgroup_eq.mpr (hQW y hy))
   have hVX : V ⊓ wOf V H ≤ P ⊓ wOf V H :=
     le_inf (inf_le_left.trans hc.V_le_P) inf_le_right

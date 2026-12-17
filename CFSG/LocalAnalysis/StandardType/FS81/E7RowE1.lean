@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ZStar
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -23,7 +25,7 @@ variable {X : Subgroup (GL (Fin 8) (ZMod 3))}
 
 theorem vec_neg_eq (v : Coords 8) : -v = v + v := by
   funext i
-  exact zmod3_neg_eq (v i)
+  exact E6Dep.zmod_neg_eq_add (v i)
 
 theorem eq_zero_of_b8 {a : Coords 8} (h : ∀ w : Coords 8, b8 w a = 0) : a = 0 := by
   funext j
@@ -199,7 +201,7 @@ theorem tauM_mulVec (v : Coords 8) : tauM *ᵥ v = -v - v 0 • Pi.single 0 1 :=
   · subst hi
     simp only [ite_true, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul,
       mul_one, one_mul]
-    rw [zmod3_neg_eq]
+    rw [E6Dep.zmod_neg_eq_add]
     abel_nf
   · simp [hi]
 
@@ -209,7 +211,7 @@ theorem t0M_mulVec (v : Coords 8) : t0M *ᵥ v = v + v 0 • Pi.single 0 1 := by
   by_cases hi : i = 0
   · subst hi
     simp only [ite_true, Pi.add_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one]
-    rw [zmod3_neg_eq]
+    rw [E6Dep.zmod_neg_eq_add]
     ring
   · simp [hi]
 

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item83ProofDefs
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,23 +43,6 @@ theorem conjTr_swap02 (σ : K ≃+* K) : conjTr σ (swap02 K) = swap02 K := by
   fin_cases i <;> fin_cases j <;> simp [swap02, conjTr]
 
 end Swap
-
-theorem map_centralizer_singleton {M : Type*} [Group M] (φ : MulAut M) (x : M) :
-    (Subgroup.centralizer ({x} : Set M)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ x} : Set M) := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
-    change φ z * φ x = φ x * φ z
-    rw [← map_mul, ← map_mul, hz]
-  · intro hy
-    refine ⟨φ⁻¹ y, ?_, MulAut.apply_inv_self _ _ _⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, MulAut.apply_inv_self]
-    exact hy
 
 theorem kF83SUThree : KF83SUThree := by
   intro K _ _ n hn hK g hg3c hg3
@@ -243,7 +227,7 @@ theorem kF83SUThree : KF83SUThree := by
       ({g} : Set (StatedSU 3 (2 ^ (3 * n)) K)))).map φ.toMonoidHom =
       inSubgroup perfectResidual
         (suCentralizer (2 ^ (3 * n)) ((φ g : StatedSU 3 (2 ^ (3 * n)) K) : GL (Fin 3) K)) := by
-    rw [map_inSubgroup_perfectResidual, map_centralizer_singleton, hC]
+    rw [map_inSubgroup_perfectResidual, map_centralizer_singleton_apply, hC]
   exact ⟨((inSubgroup perfectResidual (Subgroup.centralizer
     ({g} : Set (StatedSU 3 (2 ^ (3 * n)) K)))).equivMapOfInjective φ.toMonoidHom
       φ.injective).trans ((MulEquiv.subgroupCongr hmap).trans (ι.trans ι'))⟩

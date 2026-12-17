@@ -27,6 +27,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzThree
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThThreeClose
 public import CFSG.LieType.SeitzGeneration.ExtSeitzG2Odd
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -39,7 +40,7 @@ open CFSG.HardMathSupport.Timmesfeld.Tables.Census
 
 theorem ys03_sporadicLocalOnePairs :
     SporadicLocalOnePairs :=
-  sporadicLocalOnePairs_of_rest CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  sporadicLocalOnePairs_of_rest RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
         Proving.sporadicOuterLeTwo_holds
         (sporadicOneRest_of_split
           { Suz_three := sporadicOPrimeHolds_Suz_three, ONan_three := sporadicOPrimeHolds_ONan_three
@@ -84,11 +85,11 @@ theorem ys03_oneBalanced_M11
     IsLocallyOneBalancedAbs 3 S := by
   have hcen : Subgroup.center S = ⊥ := by
     have := hS
-    exact center_eq_bot_of_isSimpleGroup hnab
+    exact Solomon.Coordinator.b3Lie_center_eq_bot hnab
   obtain ⟨h1, h2⟩ := CFSG.HardMathSupport.Solomon.Coordinator.sporadicOnePairHolds_M11_three
   have he' : Nonempty (S ≃* NativeSporadic.Carrier TauCeti.SporadicName.M11) :=
     ⟨he.some.trans
-      (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group TauCeti.SporadicName.M11).some.symm⟩
+      (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group TauCeti.SporadicName.M11).some.symm⟩
   have := hS
   exact isLocallyOneBalancedAbs_of_parts Nat.prime_three (by norm_num) hcen
     (CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds S hS hnab
@@ -103,10 +104,10 @@ theorem ys03_weak_of_sporadicOPrime
     CFSG.LocalAnalysis.GLTheoremA.IsTwoPrimaryWeaklyLocallyBalanced p 1 A := by
   have hcen : Subgroup.center S = ⊥ := by
     have := hS
-    exact center_eq_bot_of_isSimpleGroup hnab
+    exact Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds S hS hnab name ⟨e⟩
   have he' : Nonempty (S ≃* NativeSporadic.Carrier name) :=
-    ⟨e.trans (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group name).some.symm⟩
+    ⟨e.trans (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group name).some.symm⟩
   have := hS
   exact CFSG.LocalAnalysis.GLTheoremA.ys03_weak_of_oPrime hp hcen
     (fun y hy => CFSG.LocalAnalysis.GLTheoremA.ys03_inner_of_pow_of_outer_le_two hp hp2 hOut hy)

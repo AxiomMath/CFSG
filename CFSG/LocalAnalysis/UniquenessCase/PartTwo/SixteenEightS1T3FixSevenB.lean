@@ -4,6 +4,7 @@ import CFSG.Quasithin.Background.FFC4Zmod
 import CFSG.CGT.Timmesfeld75.TransvectionBasic
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Quasithin.Background.B4Models
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -59,13 +60,13 @@ theorem s16t3_natural_normal_form {n : ℕ} {H : Subgroup (MulAut W)} {U Z : Sub
       rw [hl, hu] at h1
       rw [toAdd_ofAdd] at h1
       simpa using (Multiplicative.ofAdd.injective h1).symm
-    have h1 : Matrix.toLin' (x : Matrix (Fin n) (Fin n) (ZMod 2)) =
-        Matrix.toLin' (1 : Matrix (Fin n) (Fin n) (ZMod 2)) := by
-      rw [Matrix.toLin'_one]
+    have h1 : (x : Matrix (Fin n) (Fin n) (ZMod 2)).mulVecLin =
+        (1 : Matrix (Fin n) (Fin n) (ZMod 2)).mulVecLin := by
+      rw [Matrix.mulVecLin_one]
       exact LinearMap.ext fun v => by
-        rw [Matrix.toLin'_apply]
+        rw [Matrix.mulVecLin_apply]
         simpa using congrFun hmat v
-    exact Subtype.ext (Matrix.toLin'.injective h1)
+    exact Subtype.ext (Matrix.mulVecLin_injective h1)
   have hπsurj : Function.Surjective π := by
     intro y
     obtain ⟨x, hx⟩ := hπ₂surj y
@@ -81,13 +82,13 @@ theorem s16t3_sl_of_linearEquiv {n : ℕ}
     (s : (Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :
     ∃ g : Matrix.SpecialLinearGroup (Fin n) (ZMod 2), orderOf g = orderOf s ∧
       ∀ v : Fin n → ZMod 2, (g : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec v = s v := by
-  obtain ⟨g, hg⟩ := CFSG.CGT.Timmesfeld75.exists_sl_of_linearEquiv s
+  obtain ⟨g, hg⟩ := exists_sl_of_linearEquiv s
   refine ⟨g, ?_, fun v => hg v⟩
   have hlin : Matrix.SpecialLinearGroup.toLin' g = s := by
     apply LinearEquiv.toLinearMap_injective
     apply LinearMap.ext
     intro v
-    rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap, Matrix.toLin'_apply]
+    rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap, Matrix.mulVecLin_apply]
     exact hg v
   rw [← hlin]
   exact (orderOf_injective (Matrix.SpecialLinearGroup.toLin' (n := Fin n) (R := ZMod 2))

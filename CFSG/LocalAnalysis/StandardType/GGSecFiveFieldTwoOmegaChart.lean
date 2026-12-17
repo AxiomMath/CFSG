@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveFieldTwoSpChart
 public import CFSG.LieType.Universal.Spin.Action
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -10,8 +11,7 @@ namespace CFSG.StandardType.FieldTwoPOmega
 
 open Matrix
 open CFSG.LieType.Steinberg (sl2Upper sl2Lower)
-open CFSG.StandardType.RankOneXfer (sl2UpperUniSub mem_sl2UpperUniSub_iff
-  closure_sl2Upper_sl2Lower_eq_top)
+open CFSG.StandardType.RankOneXfer (sl2UpperUniSub mem_sl2UpperUniSub_iff)
 open CFSG.StandardType.ClassicalPosition (siegelGroup)
 open CFSG.StandardType.FieldTwoPSp (ShortPairsG shortChartGL shortChartGL_injective
   coe_shortChartGL_sl2Upper coe_shortChartGL_sl2Lower exists_models_of_chart)
@@ -59,9 +59,9 @@ theorem toMatrix'_eichler [CharP F 2] {u w : σ → F} (hu : Q u = 0) (hw : Q w 
   have hp : QuadraticMap.polar Q u (t • w) = 0 := by
     rw [QuadraticMap.polar_smul_right, huw, smul_zero]
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_toMatrix']
+  rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   refine LinearMap.ext fun x => ?_
-  rw [Matrix.toLin'_apply, LinearEquiv.coe_coe, eichler_apply hu hp, Matrix.add_mulVec,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearEquiv.coe_toLinearMap, eichler_apply hu hp, Matrix.add_mulVec,
     Matrix.one_mulVec, Matrix.smul_mulVec, Matrix.add_mulVec, Matrix.vecMulVec_mulVec,
     Matrix.vecMulVec_mulVec, op_smul_eq_smul, op_smul_eq_smul, QuadraticMap.polar_smul_right,
     QuadraticMap.map_smul, hw, smul_zero, zero_mul, add_zero, polar_eq_dotProduct_polarMat,
@@ -126,7 +126,7 @@ theorem exists_spinChart (hinjA : Function.Injective (spinAction Q))
         exact ⟨s, hs⟩
       · obtain ⟨s, hs, -⟩ := hL t
         exact ⟨s, hs⟩
-    exact hle (by rw [closure_sl2Upper_sl2Lower_eq_top]; trivial)
+    exact hle (by rw [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top]; trivial)
   let e := MonoidHom.ofInjective hinj
   let c : Matrix.SpecialLinearGroup (Fin 2) F →* spinGroup Q :=
     e.symm.toMonoidHom.comp (c₀.codRestrict (spinMatrix Q).range hrange)

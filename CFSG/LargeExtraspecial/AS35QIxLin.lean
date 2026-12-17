@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QThCoordA
 public import CFSG.RankThree.OrthogonalInvolutions.OmegaClasses
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,11 +30,11 @@ theorem zeta_cube (v : V) : ζ (ζ (ζ v)) = v :=
 
 theorem eq_zero_of_zeta_eq {v : V} (hv : ζ v = v) : v = 0 := by
   have h := hζ v
-  rwa [hv, hv, AS35QTh.add_self_V, zero_add] at h
+  rwa [hv, hv, f2_add_self, zero_add] at h
 
 theorem eq_zero_of_zeta_zeta_eq {v : V} (hv : ζ (ζ v) = v) : v = 0 := by
   have h := hζ v
-  rw [hv, add_comm v, add_assoc, AS35QTh.add_self_V, add_zero] at h
+  rw [hv, add_comm v, add_assoc, f2_add_self, add_zero] at h
   exact eq_zero_of_zeta_eq hζ (by rw [h, ← hv, h, map_zero])
 
 omit hζ in
@@ -56,21 +59,21 @@ theorem linearIndependent_four {a w : V} (ha : a ≠ 0) (hw : w ∉ span (ZMod 2
   have hmem : g 0 • a + g 1 • ζ a ∈ span (ZMod 2) {a, ζ a} :=
     mem_span_pair_zeta.mpr ⟨g 0, g 1, rfl⟩
   have h23 : g 2 = 0 ∧ g 3 = 0 := by
-    rcases AS35QTh.zmod2_cases (g 2) with h2 | h2 <;>
-      rcases AS35QTh.zmod2_cases (g 3) with h3 | h3
+    rcases zmod2_cases (g 2) with h2 | h2 <;>
+      rcases zmod2_cases (g 3) with h3 | h3
     · exact ⟨h2, h3⟩
     · exfalso
       rw [h2, h3, zero_smul, add_zero, one_smul, add_assoc] at hg
-      have e := AS35QTh.eq_of_add_eq_zero_V (by rw [← add_assoc] at hg; exact hg)
+      have e := eq_of_add_eq_zero_V (by rw [← add_assoc] at hg; exact hg)
       apply hw
       rw [← zeta_cube hζ w, ← e]
       exact zeta_mem_span_pair hζ (zeta_mem_span_pair hζ hmem)
     · exfalso
       rw [h2, h3, zero_smul, add_zero, one_smul] at hg
-      exact hw (AS35QTh.eq_of_add_eq_zero_V hg ▸ hmem)
+      exact hw (eq_of_add_eq_zero_V hg ▸ hmem)
     · exfalso
       rw [h2, h3, one_smul, one_smul, add_assoc] at hg
-      have e := AS35QTh.eq_of_add_eq_zero_V hg
+      have e := eq_of_add_eq_zero_V hg
       have h' : ζ (ζ w) ∈ span (ZMod 2) {a, ζ a} := by
         rw [zeta_zeta hζ, add_comm, ← e]
         exact hmem
@@ -80,8 +83,8 @@ theorem linearIndependent_four {a w : V} (ha : a ≠ 0) (hw : w ∉ span (ZMod 2
   rw [h23.1, h23.2, zero_smul, zero_smul, add_zero, add_zero] at hg
   clear hg'
   have h01 : g 0 = 0 ∧ g 1 = 0 := by
-    rcases AS35QTh.zmod2_cases (g 0) with h0 | h0 <;>
-      rcases AS35QTh.zmod2_cases (g 1) with h1 | h1
+    rcases zmod2_cases (g 0) with h0 | h0 <;>
+      rcases zmod2_cases (g 1) with h1 | h1
     · exact ⟨h0, h1⟩
     · exfalso
       rw [h0, h1, zero_smul, zero_add, one_smul] at hg
@@ -91,7 +94,7 @@ theorem linearIndependent_four {a w : V} (ha : a ≠ 0) (hw : w ∉ span (ZMod 2
       exact ha hg
     · exfalso
       rw [h0, h1, one_smul, one_smul] at hg
-      exact ha (eq_zero_of_zeta_eq hζ (AS35QTh.eq_of_add_eq_zero_V hg).symm)
+      exact ha (eq_zero_of_zeta_eq hζ (eq_of_add_eq_zero_V hg).symm)
   intro i
   fin_cases i
   · exact h01.1
@@ -103,7 +106,7 @@ theorem linearIndependent_pair {a : V} (ha : a ≠ 0) :
     LinearIndependent (ZMod 2) ![a, ζ a] := by
   rw [LinearIndependent.pair_iff]
   intro s t hst
-  rcases AS35QTh.zmod2_cases s with hs | hs <;> rcases AS35QTh.zmod2_cases t with ht | ht
+  rcases zmod2_cases s with hs | hs <;> rcases zmod2_cases t with ht | ht
   · exact ⟨hs, ht⟩
   · exfalso
     rw [hs, ht, zero_smul, zero_add, one_smul] at hst
@@ -113,7 +116,7 @@ theorem linearIndependent_pair {a : V} (ha : a ≠ 0) :
     exact ha hst
   · exfalso
     rw [hs, ht, one_smul, one_smul] at hst
-    exact ha (eq_zero_of_zeta_eq hζ (AS35QTh.eq_of_add_eq_zero_V hst).symm)
+    exact ha (eq_zero_of_zeta_eq hζ (eq_of_add_eq_zero_V hst).symm)
 
 theorem finrank_span_pair [FiniteDimensional (ZMod 2) V] {a : V} (ha : a ≠ 0) :
     finrank (ZMod 2) (span (ZMod 2) {a, ζ a}) = 2 := by
@@ -189,7 +192,7 @@ theorem false_of_four {a w : V} (ha : a ≠ 0) (hw : w ∉ span (ZMod 2) {a, ζ 
         Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Fin.isValue,
         Matrix.tail_cons, Matrix.head_cons] <;>
       first
-        | exact AS35QTh.polar_self_zmod q _
+        | exact polar_self_zmod q _
         | assumption
         | (rwa [polar_comm])
   have hq0 : ∀ i, q (v i) = 0 := by

@@ -23,10 +23,10 @@ theorem herm_self_shift_eq_zero (S : Setup e U) (hEU : (QuotientGroup.mk e : PG 
   have he := S.invol
   by_contra hβ
   set s := k • a + a with hs
-  have hNs : invN e s = 0 := by rw [hs, invN_add, hkN, vec_add_self]
+  have hNs : invN e s = 0 := by rw [hs, invN_add, hkN, Classification.O2Mod.vadd_self]
   have hss : herm frob s s = 0 := hperp a s hNs
   have hka : k • a = a + s := by
-    rw [hs, add_comm (k • a) a, ← add_assoc, vec_add_self, zero_add]
+    rw [hs, add_comm (k • a) a, ← add_assoc, Classification.O2Mod.vadd_self, zero_add]
   have hperpa : ∀ b, invN e b = 0 → herm frob s b = 0 := fun b hb => hperp a b hb
   clear_value s
   have hβ1 : herm frob a s = 1 := by
@@ -88,7 +88,7 @@ theorem herm_self_shift_eq_zero (S : Setup e U) (hEU : (QuotientGroup.mk e : PG 
     refine false_of_frame2 S F2 hu₀ hpF (fun r hr => hpF_snoc hr) hact ?_ ?_ ?_
     · intro hno
       refine false_of_rank_two_hp S hk hkN hker hperp (a := a) F2 hno ?_ fun y => ?_
-      · rw [invN_add, hN0', hN1', add_assoc, vec_add_self, add_zero]
+      · rw [invN_add, hN0', hN1', add_assoc, Classification.O2Mod.vadd_self, add_zero]
       · rw [herm_shift_symm hkN hperp a y, ← hs, ← hta, herm_invN_left he,
           herm_invN_congr_left he (show invN e ta = invN e q₁ by rw [hN1])]
     · intro q F3 hno3 hact3

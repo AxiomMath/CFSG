@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22o
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22ua
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22uh
 import CFSG.GH74.Uniqueness.Section14Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -64,21 +65,6 @@ theorem uc22p22ve_exists_sylow_normalized_of_pGroup {X : Type*} [Group X] [Finit
     (Subgroup.mem_inf.2 ⟨Subgroup.le_normalizer (hAPK ha), hKN (hPKK (hAPK ha))⟩)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem uc22p22ve_mem_normalizer_commutator {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅K, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  rw [Subgroup.map_commutator, hg]
-
-omit [Finite G] in
-private theorem uc22p22ve_mem_normalizer_inf {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro h
-  exact and_congr (hH h) (hK h)
 
 private theorem uc22p22ve_coprime {M A W : Subgroup G} {q : ℕ} [Fact q.Prime]
     (hAodd : Odd (Nat.card A)) (hAq : ¬ q ∣ Nat.card A)
@@ -160,11 +146,11 @@ theorem uc22p22ve_exists_lift (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D)
     simp only [hW₀, Subgroup.mem_inf]
     tauto
   have hW₀Oq : W₀ ≤ Oq := fun x hx => ((hmemW x).1 hx).1
-  have hW₀M : W₀ ≤ D.M := hW₀Oq.trans (uc22p21c_barPreimage_le _ _)
+  have hW₀M : W₀ ≤ D.M := hW₀Oq.trans (PartTwo.s13_barPreimage_le _ _)
   have hOqN : D.M ≤ normalizer (Oq : Set G) :=
     uc22p22f_normalizer_barPreimage D.M (CFSG.pCore q (Bar2 D.M))
   have hcomN : D.M ≤ normalizer ((⁅D.M, D.M⁆ : Subgroup G) : Set G) := fun g hg =>
-    uc22p22ve_mem_normalizer_commutator (Subgroup.le_normalizer hg)
+    elemMod_normalizer_comm (Subgroup.le_normalizer hg)
   have hWbN : D.M ≤ normalizer (Wb : Set G) := by
     intro m hm
     apply Subgroup.mem_normalizer_fintype
@@ -177,7 +163,7 @@ theorem uc22p22ve_exists_lift (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D)
     rw [e, map_mul, map_mul, map_inv]
     exact hQbn.conj_mem _ hxQ _
   have hW₀N : D.M ≤ normalizer (W₀ : Set G) := fun g hg =>
-    uc22p22ve_mem_normalizer_inf (uc22p22ve_mem_normalizer_inf (hOqN hg) (hcomN hg)) (hWbN hg)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hOqN hg) (hcomN hg)) (hWbN hg)
   have hW₀img : mbarImage D.M c.V W₀ = Qb := by
     ext y
     constructor

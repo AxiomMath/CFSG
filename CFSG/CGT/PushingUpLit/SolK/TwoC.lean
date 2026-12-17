@@ -52,7 +52,7 @@ theorem normalizer_TOf_le_M_two (hT : TightData S) (hQe : QElem S) (hR : RSmall 
   have hx1 : w * r ≠ 1 := S.mul_ne_one hw hr (by omega)
   obtain ⟨i, j, hij, hI⟩ := Finset.card_eq_two.1 hcard
   have hTQ := S.not_TOf_le_Q hT hxQ hx1 hKM
-  obtain ⟨t, htT, htQ⟩ := IsConcreteLE.not_le_iff_exists.1 hTQ
+  obtain ⟨t, htT, htQ⟩ := not_le_iff_exists_mem_notMem.1 hTQ
   have htM : t ∈ M := TOf_le_M M _ htT
   have hθt : S.θ ⟨t, htM⟩ = swap i j := by
     rcases S.eq_one_or_swap_of_two hw hr hcard hij hI (TOf_le_M M _) (TOf_le_C M _)

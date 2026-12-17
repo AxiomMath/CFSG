@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSec4Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46Four
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516Tools
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -46,7 +47,7 @@ theorem outAbelian_alternating_seven {X : Type} [Group X] (e : X ≃* alternatin
     group
   refine ⟨e.symm ⟨_, hc⟩, ?_⟩
   have h1 : MulAut.congr e (φ * ψ * φ⁻¹ * ψ⁻¹) = MulAut.congr e (MulAut.conj (e.symm ⟨_, hc⟩)) := by
-    rw [FooteLit.MulAut.congr_conj, MulEquiv.apply_symm_apply, ← key]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply, ← key]
     simp only [map_mul, map_inv, hφ', hψ']
   exact (MulAut.congr e).injective h1
 
@@ -98,7 +99,7 @@ theorem commutator_mem_innerAct_of_mulEquiv {X : Subgroup G} {S : Type} [Group S
     mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
   refine mem_innerAct_iff.mpr ⟨hxy, ε.symm s, ?_⟩
   apply (MulAut.congr ε).injective
-  rw [FooteLit.MulAut.congr_conj, MulEquiv.apply_symm_apply, ← hs]
+  rw [congr_conj_eq, MulEquiv.apply_symm_apply, ← hs]
   have h1 : (⟨x * y * x⁻¹ * y⁻¹, hxy⟩ : normalizer (X : Set G)) =
       ⟨x, hx⟩ * ⟨y, hy⟩ * ⟨x, hx⟩⁻¹ * ⟨y, hy⟩⁻¹ := rfl
   rw [h1]
@@ -126,7 +127,7 @@ theorem exists_mem_innerAct_of_card_four (hFI : FooteFourgroupInner) {X : Subgro
     rintro x hx ⟨s, hs⟩
     refine mem_innerAct_iff.mpr ⟨hx, ε.symm s, ?_⟩
     apply (MulAut.congr ε).injective
-    rw [FooteLit.MulAut.congr_conj, MulEquiv.apply_symm_apply, hs]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply, hs]
     rfl
   set ψ := Φ.comp (V.subgroupOf N).subtype with hψ
   by_cases hinj : Function.Injective ψ
@@ -147,7 +148,7 @@ theorem exists_mem_innerAct_of_card_four (hFI : FooteFourgroupInner) {X : Subgro
     rw [h2, map_one]
   ·
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff] at hinj
-    obtain ⟨⟨⟨x, hxN⟩, hxV⟩, hxk, hx1⟩ := (IsConcreteLE.not_le_iff_exists).mp hinj
+    obtain ⟨⟨⟨x, hxN⟩, hxV⟩, hxk, hx1⟩ := (not_le_iff_exists_mem_notMem).mp hinj
     refine ⟨x, hxV, fun h1 => hx1 ?_, hinner x hxN ⟨1, ?_⟩⟩
     · rw [mem_bot]
       exact Subtype.ext (Subtype.ext h1)

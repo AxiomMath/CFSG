@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Coord
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5VLike
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_decomp
     (hx : x ∈ R) :
     ∃ t ∈ T ⊓ L, ∃ r ∈ R₂, ∃ s ∈ T ⊓ centralizer (L : Set G), t * r * s = x := by
   obtain ⟨x₀, hx₀, s, hs, rfl⟩ := hS.exists_mul_of_mem_R h34 hR₂ hx
-  obtain ⟨t, ht, r, hr, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer
+  obtain ⟨t, ht, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup
     ((inf_le_left.trans hS.T_le).trans (hS.le_normalizer_R₂ h34 hR₂)) hx₀
   exact ⟨t, ht, r, hr, s, hs, rfl⟩
 
@@ -75,9 +76,9 @@ theorem decomp_unique
       rw [e']
       group
     rw [e]
-    exact mul_mem (inv_mem (mul_mem (mem_sup_left ht') (mem_sup_right hr')))
-      (mul_mem (mem_sup_left ht) (mem_sup_right hr))
-  obtain ⟨t₂, ht₂, r₂, hr₂, he⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hN h1
+    exact mul_mem (inv_mem (mul_mem (Subgroup.mem_sup_left ht') (Subgroup.mem_sup_right hr')))
+      (mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right hr))
+  obtain ⟨t₂, ht₂, r₂, hr₂, he⟩ := gmh_exists_mul_of_mem_sup hN h1
   have hss := hS.eq_one_of_mul_eq hR₂ ht₂ hr₂ (mul_mem hs' (inv_mem hs)) he
   have hs_eq : s' = s := mul_inv_eq_one.mp hss
   subst hs_eq
@@ -145,7 +146,7 @@ theorem exists_rCoords
     apply hrA
     rw [← hS.commutator_eq_one_iff hR₂ hs hs1 hr]
     exact hS.eq_one_of_v_eq_zero hc (conj_mul_inv_mem (hS.isR.le_gmsTrans (hR₂.le_R hr))
-      (mem_sup_right hs)) (by rw [hlam s hs r hr, h0, zero_mul])
+      (Subgroup.mem_sup_right hs)) (by rw [hlam s hs r hr, h0, zero_mul])
   have hlam_inj : ∀ s ∈ T ⊓ centralizer (L : Set G), ∀ s' ∈ T ⊓ centralizer (L : Set G),
       lam s = lam s' → s = s' := by
     intro s hs s' hs' h

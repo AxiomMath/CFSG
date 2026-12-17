@@ -8,6 +8,11 @@ public import CFSG.RankThree.Coprime.InvolutionFixedRankBound
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,59 +40,17 @@ theorem isCyclic_of_pRank_le_one [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p �
   have hcard' : Nat.card ((E.map S.subtype).subgroupOf L) = p ^ 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv,
       Subgroup.card_map_of_injective S.subtype_injective, hcard]
-  have := CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian hp.one_lt hel' hcard'
+  have := GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hp.one_lt hel' hcard'
   omega
 
 section Normalizers
-
-theorem mem_normalizer_of_conj_subset [Finite G] {N : Subgroup G} {g : G}
-    (h : ∀ x ∈ N, g * x * g⁻¹ ∈ N) : g ∈ normalizer (N : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  have hle : N.map (MulAut.conj g).toMonoidHom ≤ N := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-theorem mem_normalizer_inf {T J : Subgroup G} {g : G} (hT : g ∈ T)
-    (hJ : g ∈ normalizer (J : Set G)) : g ∈ normalizer ((T ⊓ J : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨hxT, hxJ⟩
-    exact ⟨T.mul_mem (T.mul_mem hT hxT) (T.inv_mem hT),
-      (mem_normalizer_iff.mp hJ x).mp hxJ⟩
-  · rintro ⟨hxT, hxJ⟩
-    refine ⟨?_, (mem_normalizer_iff.mp hJ x).mpr hxJ⟩
-    have := T.mul_mem (T.mul_mem (T.inv_mem hT) hxT) hT
-    simpa [mul_assoc] using this
-
-theorem conj_mem_centralizer {J : Subgroup G} {g : G} (hJ : g ∈ normalizer (J : Set G)) {z : G}
-    (hz : z ∈ centralizer (J : Set G)) : g * z * g⁻¹ ∈ centralizer (J : Set G) := by
-  rw [mem_centralizer_iff]
-  intro h hh
-  have hh' : g⁻¹ * h * g ∈ J := by
-    have := (mem_normalizer_iff.mp ((normalizer (J : Set G)).inv_mem hJ) h).mp hh
-    simpa using this
-  have := mem_centralizer_iff.mp hz _ hh'
-  calc h * (g * z * g⁻¹) = g * ((g⁻¹ * h * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * h * g)) * g⁻¹ := by rw [this]
-    _ = g * z * g⁻¹ * h := by group
-
-theorem mem_normalizer_centralizer {J : Subgroup G} {g : G} (hJ : g ∈ normalizer (J : Set G)) :
-    g ∈ normalizer ((centralizer (J : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro z
-  refine ⟨conj_mem_centralizer hJ, fun hz => ?_⟩
-  have := conj_mem_centralizer ((normalizer (J : Set G)).inv_mem hJ) hz
-  simpa [mul_assoc] using this
 
 theorem mem_normalizer_sup_centralizer {J : Subgroup G} {g : G} (hJ : g ∈ normalizer (J : Set G)) :
     g ∈ normalizer ((J ⊔ centralizer (J : Set G) : Subgroup G) : Set G) := by
   rw [mem_normalizer_iff_map_conj_eq] at hJ ⊢
   rw [Subgroup.map_sup, hJ]
   congr 1
-  have := mem_normalizer_centralizer (J := J) (g := g)
+  have := mem_normalizer_centralizer_of_mem (H := J) (y := g)
     (by rw [mem_normalizer_iff_map_conj_eq]; exact hJ)
   rw [mem_normalizer_iff_map_conj_eq] at this
   exact this
@@ -110,25 +73,7 @@ theorem mem_of_pElement_mem_normalizer {p : ℕ} [Fact p.Prime] {J S : Subgroup 
   have hQJ : S ⊔ zpowers j ≤ J := sup_le hS.le (zpowers_le.mpr hj)
   have heq : S ⊔ zpowers j = S := hS.eq_of_le le_sup_left hQJ hQp
   rw [← heq]
-  exact mem_sup_right (mem_zpowers j)
-
-omit [Finite G] in
-theorem pow_conj_eq_of_conj_eq {S : Subgroup G} {a v : G}
-    (hv : v ∈ normalizer (S : Set G))
-    (h : ∀ s ∈ S, a * s * a⁻¹ = v * s * v⁻¹) (k : ℕ) :
-    ∀ s ∈ S, a ^ k * s * (a ^ k)⁻¹ = v ^ k * s * (v ^ k)⁻¹ := by
-  induction k with
-  | zero => intro s hs; simp
-  | succ k ih =>
-    intro s hs
-    have hS' : v ^ k * s * (v ^ k)⁻¹ ∈ S := by
-      have := (normalizer (S : Set G)).pow_mem hv k
-      exact (mem_normalizer_iff.mp this s).mp hs
-    calc a ^ (k + 1) * s * (a ^ (k + 1))⁻¹
-        = a * (a ^ k * s * (a ^ k)⁻¹) * a⁻¹ := by rw [pow_succ', mul_inv_rev]; group
-      _ = a * (v ^ k * s * (v ^ k)⁻¹) * a⁻¹ := by rw [ih s hs]
-      _ = v * (v ^ k * s * (v ^ k)⁻¹) * v⁻¹ := h _ hS'
-      _ = v ^ (k + 1) * s * (v ^ (k + 1))⁻¹ := by rw [pow_succ', mul_inv_rev]; group
+  exact Subgroup.mem_sup_right (mem_zpowers j)
 
 theorem conj_trivial_of_conj_eq_inner {p : ℕ} [Fact p.Prime] {J S : Subgroup G}
     (hS : IsSylowOf p S J) (hcomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) {a j : G}
@@ -156,7 +101,7 @@ theorem conj_trivial_of_conj_eq_inner {p : ℕ} [Fact p.Prime] {J S : Subgroup G
   have hamS : a ^ orderOf v ∈ centralizer (S : Set G) := by
     rw [mem_centralizer_iff]
     intro s hs
-    have := pow_conj_eq_of_conj_eq hvN hjv (orderOf v) s hs
+    have := i116t_pow hvN hjv (orderOf v) s hs
     rw [pow_orderOf_eq_one, inv_one, mul_one, one_mul] at this
     have h2 : a ^ orderOf v * s = s * a ^ orderOf v := by
       have := congrArg (· * a ^ orderOf v) this
@@ -211,7 +156,7 @@ theorem not_centralizes_sylow {p : ℕ} [Fact p.Prime] {J S₀ S : Subgroup G}
     calc a⁻¹ * s * (a⁻¹)⁻¹ = j * a * (a⁻¹ * s * (a⁻¹)⁻¹) * (j * a)⁻¹ := h1.symm
       _ = j * s * j⁻¹ := by group
   have hjN : j ∈ normalizer (S₀ : Set G) := by
-    refine mem_normalizer_of_conj_subset fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     rw [← hja x hx]
     exact (mem_normalizer_iff.mp ha₀' x).mp hx
   have hap' : (a⁻¹) ^ p = 1 := by rw [inv_pow, hap, inv_one]
@@ -352,11 +297,11 @@ theorem mem_sup_of_out_centralizes {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     sup_le le_normalizer hWJ
   have hS : IsSylowOf p (T ⊓ J) J := hT.inf_of_le_normalizer le_sup_left hKJ
   set S : Subgroup G := T ⊓ J with hSdef
-  have haT : a ∈ T := hWT (mem_sup_left (mem_sup_left (mem_zpowers a)))
-  have hwT : w ∈ T := hWT (mem_sup_left (mem_sup_right (mem_zpowers w)))
-  have hZT : Z ≤ T := fun z hz => hWT (mem_sup_right hz)
-  have haSN : a ∈ normalizer (S : Set G) := mem_normalizer_inf haT haJ
-  have hwSN : w ∈ normalizer (S : Set G) := mem_normalizer_inf hwT hwJ
+  have haT : a ∈ T := hWT (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers a)))
+  have hwT : w ∈ T := hWT (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers w)))
+  have hZT : Z ≤ T := fun z hz => hWT (Subgroup.mem_sup_right hz)
+  have haSN : a ∈ normalizer (S : Set G) := gmi_mem_normalizer_inf haT haJ
+  have hwSN : w ∈ normalizer (S : Set G) := gmi_mem_normalizer_inf hwT hwJ
   have hZS : Z ≤ S := le_inf hZT hZJ
   have hScyc : IsCyclic S := isCyclic_of_pRank_le_one hp hp2 inf_le_right hS.isPGroup hJ
   have hScomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := fun x hx y hy =>
@@ -402,7 +347,7 @@ theorem mem_sup_of_out_centralizes {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨ka, hka⟩ := hconj_mem a haSN
   obtain ⟨kw, hkw⟩ := hconj_mem w hwSN
   have hkap : (p : ℤ) ^ (n - 1) ∣ ka - 1 := by
-    have h1 := pow_conj_eq_zpow hka p
+    have h1 := pow_conj hka p
     rw [hap, inv_one, mul_one, one_mul] at h1
     have h2 : s0 ^ (ka ^ p - 1) = 1 := by rw [zpow_sub, zpow_one, ← h1, mul_inv_cancel]
     have h3 : (p : ℤ) ^ n ∣ ka ^ p - 1 := by
@@ -449,7 +394,7 @@ theorem mem_sup_of_out_centralizes {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨i, hi⟩ := exists_nat_pow_modEq hp hn hkap hkwp hnotp
   set b : G := w⁻¹ * a ^ i with hbdef
   have hb0 : b * s0 * b⁻¹ = s0 := by
-    have h1 := pow_conj_eq_zpow hka i
+    have h1 := pow_conj hka i
     have h2 : s0 ^ (ka ^ i) = s0 ^ kw := by
       have : s0 ^ (ka ^ i - kw) = 1 := by
         rw [← orderOf_dvd_iff_zpow_eq_one, hord]
@@ -476,8 +421,8 @@ theorem mem_sup_of_out_centralizes {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hbJ : b ∈ normalizer (J : Set G) :=
     mul_mem (inv_mem hwJ) (pow_mem haJ i)
   have hbW : b ∈ zpowers a ⊔ zpowers w ⊔ Z :=
-    mul_mem (inv_mem (mem_sup_left (mem_sup_right (mem_zpowers w))))
-      (pow_mem (mem_sup_left (mem_sup_left (mem_zpowers a))) i)
+    mul_mem (inv_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers w))))
+      (pow_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers a))) i)
   have hbp : ∃ k : ℕ, orderOf b = p ^ k := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hWp) ⟨b, hbW⟩
     exact ⟨k, by simpa using hk⟩
@@ -525,13 +470,13 @@ theorem mem_sup_of_out_centralizes {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         group
       exact (h5.trans h4).symm
     have hjN : j ∈ normalizer (S : Set G) := by
-      refine mem_normalizer_of_conj_subset fun x hx => ?_
+      refine mem_normalizer_of_forall fun x hx => ?_
       rw [← hconj x hx]
       exact (mem_normalizer_iff.mp haSN x).mp hx
     exact hnc (conj_trivial_of_conj_eq_inner hS hScomm hap hjJ hjN hconj)
   · have hwb : w = a ^ i * b⁻¹ := by rw [hbdef]; group
     rw [hwb]
-    exact mul_mem (pow_mem (mem_sup_left (mem_zpowers a)) i) (inv_mem h2)
+    exact mul_mem (pow_mem (Subgroup.mem_sup_left (mem_zpowers a)) i) (inv_mem h2)
 
 end Main
 

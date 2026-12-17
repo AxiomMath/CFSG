@@ -23,7 +23,7 @@ theorem Sec5Comp.map_mulEquiv {n : ℕ} {H A : Subgroup X} (hA : Sec5Comp X n H 
   obtain ⟨⟨u, hu⟩, hcov⟩ := hA
   refine ⟨⟨_, hu.map_mulEquiv φ⟩, ?_⟩
   let ψ : ↥A ≃* ↥(A.map φ.toMonoidHom) := Subgroup.equivMapOfInjective A _ φ.injective
-  exact isDoubleCoverOfAlt_congr' (QuotientGroup.congr _ _ ψ (pPrimeCore_map_iso 2 ψ)) hcov
+  exact TwoThin.isDoubleCoverOfAlt_of_mulEquiv (QuotientGroup.congr _ _ ψ (pPrimeCore_map_iso 2 ψ)) hcov
 
 end Transport
 
@@ -107,7 +107,7 @@ theorem exists_pairCtx (hF : Solomon75Frac53) (h : Sec5Data X n z Z S) (h1 : Sec
     ⟨by rw [hNC']; exact hzC, by
       rw [hZ']
       intro hmem
-      rcases (mem_zpowers_iff_of_orderOf_two hs2).1 hmem with h0 | h0
+      rcases (gzNo_mem_zpowers_iff hs2).1 hmem with h0 | h0
       · exact hz1 h0
       · exact hsZ (h0 ▸ h.z_mem), hzz, g, by rw [hgs, hZ']; exact Subgroup.mem_zpowers s,
         by rw [hgs]; exact hs1⟩

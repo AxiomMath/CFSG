@@ -48,10 +48,10 @@ theorem canonicalRep_conj_eq_list_prod_conj [CharP M 2] {v : WeylGroup Tag.F4}
   induction hx using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨k, hk, c, rfl | rfl⟩ := hx
-    · rw [← pinnedX_single, canonicalRep_mul_pinnedX_mul_inv_of_two h2 v (isRoot_single _ k),
+    · rw [← pinnedX_single, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v (isRoot_single _ k),
         list_prod_weylElt_conj_pinnedX_of_charTwo ω (isRoot_single _ k), hv k hk]
     · rw [← pinnedX_neg_single,
-        canonicalRep_mul_pinnedX_mul_inv_of_two h2 v (isRoot_neg_single _ k),
+        StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v (isRoot_neg_single _ k),
         list_prod_weylElt_conj_pinnedX_of_charTwo ω (isRoot_neg_single _ k), smul_neg, smul_neg,
         hv k hk]
   | one => simp

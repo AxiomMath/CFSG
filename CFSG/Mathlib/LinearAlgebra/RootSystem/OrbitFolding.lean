@@ -159,6 +159,7 @@ lemma exists_mem_support_pos_coroot' [Fintype ι] [LinearOrder R] [IsStrictOrder
 
 variable [P.IsCrystallographic]
 
+omit [CharZero R] in
 lemma pairingIn_indexEquiv (i j : ι) :
     P.pairingIn ℤ (σ.indexEquiv i) (σ.indexEquiv j) = P.pairingIn ℤ i j :=
   (_root_.RootPairing.Hom.pairingIn_indexEquiv (σ : P.Equiv P).toHom ℤ i j)
@@ -185,6 +186,7 @@ lemma pairingIn_eq_zero_of_isOrthogonal {a c : ι} (h : P.IsOrthogonal a c) :
     rw [P.algebraMap_pairingIn, map_zero]
   exacts [h.1, h.2]
 
+omit [CharZero R] in
 lemma card_smul_sum_orbitFinset [DecidableEq ι] (hσ3 : σ ^ 3 = 1) (i k : ι) :
     (orbitFinset σ i).card • ∑ k' ∈ orbitFinset σ k, P.pairingIn ℤ i k' =
       (orbitFinset σ k).card • ∑ γ ∈ orbitFinset σ i, P.pairingIn ℤ γ k := by

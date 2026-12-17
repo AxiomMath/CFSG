@@ -4,8 +4,6 @@ public import CFSG.ClassicalInvolution.SolvableCase.Tight
 public import CFSG.ClassicalInvolution.PerfectCase
 import CFSG.ClassicalInvolution.SubnormalClosure
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.M12
-public import Certificates.Certificate2193
-public import Certificates.Certificate2200
 public import CFSG.ClassicalInvolution.SolvableCase.M12Inputs
 public import Certificates.Certificate9315
 public import Certificates.Certificate2194
@@ -19,6 +17,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import Certificates.Kernel.SmallSpor.M12Glue
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -26,42 +29,6 @@ namespace CFSG.ClassicalInvolution
 
 open CFSG CFSG.Open
 open scoped MatrixGroups
-
-theorem sl2Three_eq_mul_of_pow_three :
-    ∀ g : SL(2, ZMod 3), ∃ a b c : SL(2, ZMod 3), a ^ 3 = 1 ∧ b ^ 3 = 1 ∧ c ^ 3 = 1 ∧
-      g = a * b * c := by
-  decide +kernel
-
-theorem mem_of_odd_orderOf {G : Type*} [Group G] [Finite G] (L : Subgroup G) [L.Normal]
-    (hL : Nat.card G ≤ 2 * Nat.card L) {g : G} (hg : Odd (orderOf g)) : g ∈ L := by
-  have hQ : Nat.card (G ⧸ L) ≤ 2 := by
-    have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup L
-    have hpos : 0 < Nat.card L := Nat.card_pos
-    by_contra hcon
-    push Not at hcon
-    nlinarith
-  have hsq : ∀ q : G ⧸ L, q * q = 1 := by
-    intro q
-    have hpos : 0 < Nat.card (G ⧸ L) := Nat.card_pos
-    interval_cases h : Nat.card (G ⧸ L)
-    · have : Subsingleton (G ⧸ L) := Nat.card_eq_one_iff_unique.mp h |>.1
-      exact Subsingleton.elim _ _
-    · have := pow_card_eq_one' (G := G ⧸ L) (x := q)
-      rwa [h, pow_two] at this
-  have hg2 : g * g ∈ L := by
-    have := hsq (QuotientGroup.mk g)
-    rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff] at this
-    exact this
-  obtain ⟨k, hk⟩ := hg
-  have h1 : g ^ orderOf g = 1 := pow_orderOf_eq_one g
-  have : g = (g * g) ^ (k + 1) := by
-    calc g = g ^ (orderOf g) * g := by rw [h1, one_mul]
-      _ = g ^ (2 * k + 1) * g := by rw [hk]
-      _ = (g * g) ^ (k + 1) := by
-        rw [← pow_two, ← pow_mul, ← pow_succ]
-        congr 1
-  rw [this]
-  exact L.pow_mem hg2 _
 
 theorem odd_orderOf_of_pow_three_mem_oddCore {J : Type*} [Group J] [Finite J] {a : J}
     (ha : a ^ 3 ∈ oddCore J) : Odd (orderOf a) := by
@@ -80,7 +47,7 @@ theorem le_of_witness_of_card {G : Type*} [Group G] [Finite G] (L : Subgroup G) 
     (hL : Nat.card G ≤ 2 * Nat.card L) {J : Subgroup G}
     (eJ : J ⧸ oddCore J ≃* SL(2, ZMod 3)) : J ≤ L := by
   intro x hx
-  obtain ⟨a, b, c, ha, hb, hc, habc⟩ := sl2Three_eq_mul_of_pow_three (eJ (QuotientGroup.mk ⟨x, hx⟩))
+  obtain ⟨a, b, c, ha, hb, hc, habc⟩ := sl3_three_factors (eJ (QuotientGroup.mk ⟨x, hx⟩))
   have key : ∀ s : SL(2, ZMod 3), s ^ 3 = 1 → ∃ s' : J, eJ (QuotientGroup.mk s') = s ∧
       (s' : G) ∈ L := by
     intro s hs
@@ -88,7 +55,7 @@ theorem le_of_witness_of_card {G : Type*} [Group G] [Finite G] (L : Subgroup G) 
     refine ⟨s', by rw [hs']; simp, ?_⟩
     have h3 : s' ^ 3 ∈ oddCore J := by
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, hs', ← map_pow, hs, map_one]
-    refine mem_of_odd_orderOf L hL ?_
+    refine Sporadic.Schreier.mem_of_odd_orderOf L hL ?_
     have := odd_orderOf_of_pow_three_mem_oddCore h3
     rwa [← Subgroup.orderOf_coe] at this
   obtain ⟨a', ha', haL⟩ := key a ha
@@ -104,7 +71,7 @@ theorem le_of_witness_of_card {G : Type*} [Group G] [Finite G] (L : Subgroup G) 
         (oddCore J).inv_mem hx''⟩ : oddCore J)) := h1.of_dvd_nat (orderOf_dvd_natCard _)
     rwa [← Subgroup.orderOf_coe] at h2
   have hoL : ((((⟨x, hx⟩ : J)⁻¹ * (a' * b' * c'))⁻¹ : J) : G) ∈ L := by
-    refine mem_of_odd_orderOf L hL ?_
+    refine Sporadic.Schreier.mem_of_odd_orderOf L hL ?_
     rw [Subgroup.orderOf_coe]
     exact hodd
   have habcL : ((a' * b' * c' : J) : G) ∈ L := by
@@ -116,22 +83,6 @@ theorem le_of_witness_of_card {G : Type*} [Group G] [Finite G] (L : Subgroup G) 
   rw [hxe]
   exact L.mul_mem habcL hoL
 
-private theorem natCard_sylow_eight_of_natCard_eq_24 {Y : Type*} [Group Y] [Finite Y]
-    (h : Nat.card Y = 24) (P : Sylow 2 Y) : Nat.card (P : Subgroup Y) = 8 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := P.isPGroup.exists_card_eq
-  have hidx := Subgroup.card_mul_index (P : Subgroup Y)
-  have hodd : ¬ 2 ∣ (P : Subgroup Y).index := P.not_dvd_index
-  rw [ha, h] at hidx
-  have ha4 : a < 5 := by
-    by_contra hcon
-    push Not at hcon
-    have : 2 ^ 5 ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) hcon
-    have : 0 < (P : Subgroup Y).index := Nat.pos_of_ne_zero (fun h0 => by simp [h0] at hidx)
-    nlinarith
-  rw [ha]
-  interval_cases a <;> simp at hidx ⊢ <;> omega
-
 theorem natCard_sylow_eq_eight {J : Type*} [Group J] [Finite J]
     (eJ : J ⧸ oddCore J ≃* SL(2, ZMod 3)) (S : Sylow 2 J) : Nat.card (S : Subgroup J) = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -140,7 +91,7 @@ theorem natCard_sylow_eq_eight {J : Type*} [Group J] [Finite J]
   obtain ⟨P⟩ : Nonempty (Sylow 2 (J ⧸ oddCore J)) := inferInstance
   obtain ⟨f⟩ := QuaternionStructure.sylow_oddCore_quotient_equiv S P
   rw [← Nat.card_congr f.toEquiv]
-  exact natCard_sylow_eight_of_natCard_eq_24 hY P
+  exact natCard_sylow_of_natCard_eq_24 hY P
 
 theorem solvable_witness_facts {G : Type*} [Group G] [Finite G] {z : G} (hz : orderOf z = 2)
     {J : Subgroup G} (hzJ : z ∈ J) (hcent : J ≤ Subgroup.centralizer ({z} : Set G))
@@ -369,17 +320,13 @@ section Model
 open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Sporadic.Schreier
   CFSG.Sporadic.Th CFSG.Sporadic.Schreier.Native
 
-theorem m12_commutator_check :
-    commutatorCheck (enumerationTab m12CentQ1) (permClosureList m12UGens1 20) 5 = true := by
-  exact Certificates.certificate9315
-
 theorem m12_exists_conj_tightGood :
     ∀ u ∈ NativeSporadic.M12, orderOf u = 2 →
     ∃ c ∈ NativeSporadic.M12, ∃ r : Equiv.Perm (Fin 12),
       TightCentralizerGood NativeSporadic.M12 r ∧ u = c * r * c⁻¹ := by
   obtain ⟨hcov, hcent⟩ := m12_cover_and_centralizers
-  have hQ1 : ValidSchreier m12CentQ1 := (m12_oddcore_cent1).1
-  have hQ2 : ValidSchreier m12CentQ2 := (m12_oddcore_cent2).1
+  have hQ1 : ValidSchreier m12CentQ1 := (CertificateChecks.KernelSporSch.M12OC.cent1).1
+  have hQ2 : ValidSchreier m12CentQ2 := (CertificateChecks.KernelSporSch.M12OC.cent2).1
   rw [m12Certificate_originalSubgroup] at hcov hcent
   intro u hu ho
   obtain ⟨d, hd, c, hc, hud⟩ := hcov u (by simpa using hu) ho
@@ -392,13 +339,13 @@ theorem m12_exists_conj_tightGood :
     rw [h1]
     left
     exact exists_commutator_subgroup_of_check _ (enumerationTab m12CentQ1) _
-      (mem_enumerationTab_iff m12CentQ1 hQ1) 5 m12_commutator_check
+      (mem_enumerationTab_iff m12CentQ1 hQ1) 5 Certificates.certificate9315
   · have h2 : centralizerIn NativeSporadic.M12 m12Rep2 = m12CentQ2.originalSubgroup := h
     unfold TightCentralizerGood
     rw [h2]
     right
     exact exists_index_two_of_check m12Rep2 _ (enumerationTab m12CentQ2) _
-      (mem_enumerationTab_iff m12CentQ2 hQ2) (enumerationTab_nodup m12CentQ2 hQ2) m12_N2_check
+      (mem_enumerationTab_iff m12CentQ2 hQ2) (enumerationTab_nodup m12CentQ2 hQ2) CertificateChecks.KernelSmallSpor.M12.check9311b
 
 end Model
 
@@ -407,8 +354,8 @@ open CFSG.Blueprint
 theorem m12NoSolvableTightClassical :
     M12NoSolvableTightClassical := by
   intro G _ _ _ hF z hz J hzJ hJ S hS hw hs hTE
-  have hFn : (genFittingFStar G).Normal := genFittingFStar_normal G
-  have hcent : J ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hJ
+  have hFn : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
+  have hcent : J ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hJ
   have hCN : Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (J : Set G) :=
     (tightlyEmbedded_iff_centralizer_le_normalizer hzJ hz hcent S hS).mp hTE
   obtain ⟨eJ⟩ := nonempty_mulEquiv_sl2Three_of_witness hw hs

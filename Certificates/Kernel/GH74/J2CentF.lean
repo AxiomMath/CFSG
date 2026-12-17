@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.GH74.J2CentE
 public import Certificates.Kernel.Sporadic.OddCore.J2CnF
 public import Certificates.Kernel.Sporadic.OddCore.M12SylF
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -15,11 +18,6 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCore.Native
 open CFSG.Sporadic.Schreier CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier.Native
 open CFSG.GH74.Generic.S45.EvSpor CertificateChecks.KernelGH74
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.J2Cn
-
-theorem getElem!_map_toArray {α β : Type} [Inhabited β] (f : α → β) (L : List α) (d : α) {j : Nat}
-    (hj : j < L.length) : (L.map f).toArray[j]! = f (L.getD j d) := by
-  rw [getElem!_pos _ j (by simpa using hj), List.getD_eq_getElem _ _ hj]
-  simp
 
 theorem memK_iff {cnt : Nat} {T : Nat → Nat} {x : Nat} :
     memK cnt T x = true ↔ ∃ i < cnt, T i = x := by
@@ -94,10 +92,6 @@ theorem memT_list {L : List Nat} {x : Nat} (hL : ∀ y ∈ L, canonK 315 9 (mask
 
 theorem bOr_eq (a b : Bool) : bOr a b = (a || b) := by cases a <;> rfl
 
-theorem bIf_not' (b : Bool) : bIf(b, false, true) = !b := by cases b <;> rfl
-
-theorem bIf_true_right' (c t : Bool) : bIf(c, t, true) = (!c || t) := by cases c <;> rfl
-
 theorem cg_size : j2CG.size = 4 := rfl
 
 theorem cg_get {l : Nat} (hl : l < 4) : j2CG[l]! = j2CentTbl (32 + l) := by
@@ -133,8 +127,8 @@ theorem word_tab {w : List Nat} (hw : ∀ l ∈ w, l < 8) :
     evalWord 315 j2CG w = tabT (unpack 315 9 (wK w)) ∧
       canonK 315 9 (mask 9) (315 * 9) (wK w) = true := by
   unfold evalWord wK
-  rw [hid]
-  exact KernelSpor.M12Syl.evalWord_foldl w _ hidc fun l hl => letter_ok (hw l hl)
+  rw [CertificateChecks.KernelSpor.J2Loc.hid]
+  exact KernelSpor.M12Syl.evalWord_foldl w _ CertificateChecks.KernelSpor.J2Loc.hidc fun l hl => letter_ok (hw l hl)
 
 theorem gens : (∀ j < 4, J2E.GI j = wK (j2EWords.getD j []) ∧ J2E.G j = pidn 315 9 ∧
       cK (J2EI j) = true ∧ iK (J2E.GI j) (J2EI j) = true) ∧
@@ -206,12 +200,8 @@ theorem words_o1 : (∀ w ∈ j2Orb1Conj, ∀ l ∈ w, l < 8) ∧ ∀ l ∈ j2Or
 theorem words_o2 : (∀ w ∈ j2Orb2Conj, ∀ l ∈ w, l < 8) ∧ ∀ l ∈ j2Orb2Root, l < 8 := by decide
 theorem words_pf : ∀ p ∈ j2PerfPairs, (∀ l ∈ p.1, l < 8) ∧ ∀ l ∈ p.2, l < 8 := by decide
 
-theorem getD_mem {α : Type} {L : List α} {d : α} {j : Nat} (hj : j < L.length) : L.getD j d ∈ L := by
-  rw [List.getD_eq_getElem _ _ hj]
-  exact List.getElem_mem hj
-
 theorem eW {j : Nat} (hj : j < 4) : ∀ l ∈ j2EWords.getD j [], l < 8 :=
-  words_e _ (getD_mem (by change j < 4; exact hj))
+  words_e _ (CFSG.q125m_mem_getD (by change j < 4; exact hj))
 
 theorem eg_canon {j : Nat} (hj : j < 4) : canonK 315 9 (mask 9) (315 * 9) (J2E.GI j) = true := by
   rw [(gens.1 j hj).1]
@@ -220,7 +210,7 @@ theorem eg_canon {j : Nat} (hj : j < 4) : canonK 315 9 (mask 9) (315 * 9) (J2E.G
 theorem e_tabs : TabsOK 315 9 4 J2E.GI j2EGens.toArray := by
   refine ⟨rfl, fun j hj => ⟨?_, eg_canon hj⟩⟩
   unfold j2EGens
-  rw [getElem!_map_toArray _ _ [] (by change j < 4; exact hj), (gens.1 j hj).1]
+  rw [CFSG.map_toArray_get _ _ [] (by change j < 4; exact hj), (gens.1 j hj).1]
   exact (word_tab (eW hj)).1
 
 theorem tK_canon : canonK 315 9 (mask 9) (315 * 9) tK = true := Fc (by norm_num)

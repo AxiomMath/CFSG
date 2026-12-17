@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMnorm
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellLocal
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -18,11 +19,6 @@ variable {G : Type*} [Group G] {k : Type*} [Field k] {S : Sylow 2 G}
 theorem tr_one {S₀ : Subgroup G} {α : S₀ ≃* S₀} {Y : Subgroup G} : tr S₀ α 1 Y = aimg S₀ α Y := by
   unfold tr; rw [cj_one]
 
-theorem mem_conj_of_normal_subgroupOf {S₀ Y : Subgroup G} (hn : (Y.subgroupOf S₀).Normal)
-    {s x : G} (hs : s ∈ S₀) (hx : x ∈ Y) (hxS : x ∈ S₀) : s * x * s⁻¹ ∈ Y := by
-  have := hn.conj_mem ⟨x, hxS⟩ (Subgroup.mem_subgroupOf.mpr hx) ⟨s, hs⟩
-  exact Subgroup.mem_subgroupOf.mp this
-
 omit [Field k] in
 theorem maxElem_cj_of_le {S₀ A : Subgroup G} (g : G) (hA : IsMaxElemAbelian S₀ A)
     (hA' : A ≤ cj S₀ g) : IsMaxElemAbelian (cj S₀ g) A := by
@@ -35,16 +31,16 @@ theorem maxElem_cj_of_le {S₀ A : Subgroup G} (g : G) (hA : IsMaxElemAbelian S�
 
 omit [Field k] in
 theorem isElemAbelian_Vmod : CFSG.Open.IsElemAbelian 2 (Vmod G) :=
-  isElemAbelian_iff.mpr ⟨fun _ ha _ hb => Ecore_commute (Vmod_le_Ecore ha) (Vmod_le_Ecore hb),
+  B6.isElemAbelian_iff.mpr ⟨fun _ ha _ hb => Ecore_commute (Vmod_le_Ecore ha) (Vmod_le_Ecore hb),
     fun _ ha => Vmod_sq ha⟩
 
 omit [Field k] in
 theorem isElemAbelian_Zfix : CFSG.Open.IsElemAbelian 2 (Zfix S) :=
-  isElemAbelian_mono isElemAbelian_Vmod inf_le_left
+  RankThree.S4Free.isElemAbelian_of_le isElemAbelian_Vmod inf_le_left
 
 omit [Field k] in
 theorem isElemAbelian_Fcore : CFSG.Open.IsElemAbelian 2 (Fcore G) := by
-  refine isElemAbelian_iff.mpr ⟨?_, fun a ha => (mem_centerTorsion_iff.mp ha).2.2⟩
+  refine B6.isElemAbelian_iff.mpr ⟨?_, fun a ha => (mem_centerTorsion_iff.mp ha).2.2⟩
   intro a ha b hb
   exact (mem_centerTorsion_iff.mp hb).2.1 a (mem_centerTorsion_iff.mp ha).1
 
@@ -88,7 +84,7 @@ variable [Finite G] [Finite k] (h : IsSeed S ρ (Ecore G) ψ)
 include h
 
 theorem adm_Fcore : Adm (S : Subgroup G) (Fcore G) := by
-  obtain ⟨A, hA⟩ := exists_maxElem (S : Subgroup G)
+  obtain ⟨A, hA⟩ := Quasithin.exists_isMaxElemAbelian (S : Subgroup G)
   exact ⟨_, (h.isMaxElemAbelian_core_sup_Fcore hA).2, le_sup_right⟩
 
 theorem adm_core_of_adm {Y : Subgroup G} (hY : Adm (S : Subgroup G) Y)
@@ -141,7 +137,7 @@ theorem aimg_Fcore_le_thompsonJ_core (α : (S : Subgroup G) ≃* (S : Subgroup G
     (hV : aimg (S : Subgroup G) α (Vmod G) ≤ CFSG.pCore 2 G) :
     aimg (S : Subgroup G) α (Fcore G) ≤ thompsonJ (CFSG.pCore 2 G) := by
   obtain ⟨A, hA, hle⟩ := h.adm_core_aimg_Fcore α hV
-  exact hle.trans (maxElem_le_thompsonJ hA)
+  exact hle.trans (B6.le_thompsonJ hA)
 
 theorem commutator_thompsonJ_aimg_Fcore (α : (S : Subgroup G) ≃* (S : Subgroup G)) :
     ⁅thompsonJ (S : Subgroup G), aimg (S : Subgroup G) α (Fcore G)⁆ =
@@ -162,8 +158,8 @@ theorem mul_mem_Fcore_of_central {z z' : G} (α : (S : Subgroup G) ≃* (S : Sub
       _ = (z * t) * z' := by group
       _ = (t * z) * z' := by rw [IsSeed.Zfix_central hz ht]
       _ = t * (z * z') := by group
-  · have h1 : z ^ 2 = 1 := (isElemAbelian_iff.mp isElemAbelian_Zfix).2 z hz
-    have h2 : z' ^ 2 = 1 := (isElemAbelian_iff.mp (isElemAbelian_aimg_Zfix α)).2 z' hz'
+  · have h1 : z ^ 2 = 1 := (B6.isElemAbelian_iff.mp isElemAbelian_Zfix).2 z hz
+    have h2 : z' ^ 2 = 1 := (B6.isElemAbelian_iff.mp (isElemAbelian_aimg_Zfix α)).2 z' hz'
     rw [(show Commute z z' from hcomm).mul_pow, h1, h2, one_mul]
 
 theorem tr_commutator_A_Fcore_le (α : (S : Subgroup G) ≃* (S : Subgroup G)) (g : G)

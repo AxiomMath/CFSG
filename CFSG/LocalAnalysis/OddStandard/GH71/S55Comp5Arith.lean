@@ -14,10 +14,6 @@ theorem natCast_ne_zero_of_lt {n : ℕ} (h0 : 0 < n) (hn : n < p) : ((n : ℕ) :
   intro h
   exact absurd (Nat.le_of_dvd h0 h) (by omega)
 
-theorem not_dvd_pow {r f : ℕ} (hp : p.Prime) (hr : r.Prime) (hrp : r ≠ p) : ¬ p ∣ r ^ f := by
-  intro h
-  exact hrp ((Nat.prime_dvd_prime_iff_eq hp hr).mp (hp.dvd_of_dvd_pow h)).symm
-
 theorem cast_cyc (hq : 1 ≤ q) :
     ((q - 1 : ℕ) : ZMod p) = (q : ZMod p) - 1 ∧
       ((q ^ 2 - q + 1 : ℕ) : ZMod p) = (q : ZMod p) ^ 2 - q + 1 ∧

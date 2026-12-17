@@ -14,6 +14,14 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltFacts5
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs183eqv
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs1315
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTrialityGe5Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -57,9 +65,9 @@ theorem false_of_inner {p : ℕ} (hp : p.Prime) (hKD : KDChevInner p) {K : Type}
     (hJ1 : GLAPComponent p (Lemma1314.fixSub x) J1) : False := by
   obtain ⟨k, rfl⟩ := hin
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
-  have hnc := Lemma1315b.exists_noncomm_quot hq
+  have hnc := HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hq
   have hSz : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ :=
-    Lemma1315b.center_eq_bot_of_simple hnc
+    center_eq_bot_of_nonabelian hnc
   set π : K →* K ⧸ Subgroup.center K := QuotientGroup.mk' (Subgroup.center K) with hπ
   set β : MulAut (K ⧸ Subgroup.center K) := MulAut.conj (π k) with hβ
   have hker : π.ker ≤ Subgroup.center K := by rw [hπ, QuotientGroup.ker_mk']
@@ -112,7 +120,7 @@ theorem center_eq_bot_of_outer {p : ℕ} (hp : p.Prime) (hK65 : KD65 p) {K : Typ
     (hchev : IsChevSimple p (K ⧸ Subgroup.center K)) {x : MulAut K} (hxp : x ^ p = 1)
     (hout : x ∉ innerAut K) : Subgroup.center K = ⊥ := by
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
-  have hnc := Lemma1315b.exists_noncomm_quot hq
+  have hnc := HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hq
   refine hK65 (K ⧸ Subgroup.center K) hq.2 hnc hchev
     ⟨CFSG.HardMathSupport.Timmesfeld.Coordinator.autCenterQuot K x, ?_, ?_⟩ K hq
     (CFSG.HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp hO) ⟨MulEquiv.refl _⟩
@@ -147,7 +155,7 @@ theorem lieModel_of_isLpType {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {X J : Typ
 
 theorem nontrivial_barOf {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {X J1 : Subgroup G} (hJ1 : GLAPComponent p X J1) : Nontrivial (barOf p J1) := by
-  have hqJ := Lemma1315b.isQuasisimple_barOf_of_comp hp hJ1
+  have hqJ := HardMathSupport.Timmesfeld.Coordinator.isQuasisimple_barOf hp hJ1
   have : IsSimpleGroup (barOf p J1 ⧸ Subgroup.center (barOf p J1)) := hqJ.2
   exact (QuotientGroup.mk_surjective (s := Subgroup.center (barOf p J1))).nontrivial
 
@@ -180,16 +188,16 @@ theorem nonempty_barOf_equiv {G T : Type} [Group G] [Group T] [Finite G] {p : �
     rw [← fixSub_eq_fixSubgroup]
     exact hI
   have hmap : GLAPComponent p (fixSubgroup a) (I.map e.toMonoidHom) := by
-    rw [← hβa, CFSG.HardMathSupport.Dickson.I271.fixSubgroup_congr]
+    rw [← hβa, GLTheoremA.kdc_fixSubgroup_congr]
     exact CFSG.LocalAnalysis.GLTheoremB.glaPComponent_map hp e.toMonoidHom
-      (CFSG.HardMathSupport.Dickson.I271.coprime_ker_mulEquiv e _) hI'
+      (coprime_ker_mulEquiv e _) hI'
   have hperf : ⁅I.map e.toMonoidHom, I.map e.toMonoidHom⁆ = I.map e.toMonoidHom :=
     CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hmap
   have hle : I.map e.toMonoidHom ≤ J :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfect_le_of_solvable_quotient hJC hsol
       hmap.1 hperf
   have hsn : IsSubnormal (I.map e.toMonoidHom) J :=
-    CFSG.LocalAnalysis.GLTheoremB.isSubnormal_of_le_of_le hmap.2.1 hle hJC
+    Quasithin.A3.subnormal_of_le_of_le hmap.2.1 hle hJC
   have hIJ : I.map e.toMonoidHom = J := by
     rcases CFSG.Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsn hJs with h0 | h0
     · exact absurd h0 (CFSG.LocalAnalysis.GLTheoremA.glaPComponent_ne_bot' hmap)
@@ -231,8 +239,7 @@ section Linear
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.RankThree.PartOne
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.HardMathSupport.Dickson.DefCharOuter.Export (exists_conj_fieldAut_of_outer
-  exists_conj_fieldAut_of_outer_two fixSubgroup_fieldAut_eq_range not_dvd_card_units_of_card_eq
-  exists_finset_card_four)
+  exists_conj_fieldAut_of_outer_two fixSubgroup_fieldAut_eq_range not_dvd_card_units_of_card_eq)
 
 noncomputable def projSLEquivStated (n : ℕ) (k : Type) [Field k] :
     projectiveSL n k ≃* CFSG.Open.StatedProj (CFSG.Open.StatedSL n k) :=
@@ -242,7 +249,7 @@ noncomputable def projSLEquivStated (n : ℕ) (k : Type) [Field k] :
 theorem isSimpleGroup_projectiveSL {n : ℕ} (hn : 2 ≤ n) {k : Type} [Field k] [Finite k]
     (hk : 4 ≤ Nat.card k) : IsSimpleGroup (projectiveSL n k) := by
   obtain ⟨hnt, hsimp, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := k) (n := n) hn
-    (Or.inr (exists_finset_card_four hk))
+    (Or.inr (exists_finset_card_four_of_le hk))
   have := hnt
   exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL n k).symm.isSimpleGroup
 
@@ -418,8 +425,7 @@ end Symplectic
 
 section Orthogonal
 
-open CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth (outer_order_prime
-  mem_E_of_pow_eq_one_of_three_lt)
+open CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth (outer_order_prime)
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.RankThree.Classical.SteinbergBY
@@ -450,22 +456,6 @@ theorem orth_barOf_equiv {G : Type} [Group G] [Finite G] {K : Type} [Field K] [F
   obtain ⟨E0⟩ := nonempty_barOf_equiv_of_eq S.hp E hβ hfix (subfieldDerivedImage_le k S.hext)
     (inclEquiv k S.hext hd).symm.isSimpleGroup inferInstance hI
   exact ⟨E0.trans (inclEquiv k S.hext hd).symm⟩
-
-theorem congr_eq_fieldAutT {G : Type} [Group G] {K : Type} [Field K] [Finite K]
-    {k : Subfield K} {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {Q' : QuadraticForm K (Fin d → K)}
-    {Q₀' : QuadraticForm k (Fin d → k)} {σ : K ≃+* K} {p : ℕ} (S : SubfieldSetup k Q₀' Q' σ p)
-    (e : G ≃* matrixProjectiveDerived Q) (β : MulAut G) (U : similarityPairs Q)
-    (hUβ : matrixProjectiveConjugationHom Q U = MulAut.congr e β)
-    (Θ : matrixProjectiveDerived Q ≃* matrixProjectiveDerived Q') (g' : similarityPairs Q')
-    (hl : g'.val.left = 1) (hr : g'.val.right = σ)
-    (hΘ : ∀ x, Θ (matrixProjectiveConjugationHom Q U x) =
-      matrixProjectiveConjugationHom Q' g' (Θ x)) :
-    MulAut.congr (e.trans Θ) β = fieldAutT Q' σ S.hQσ := by
-  have hg' : g' = fieldPair Q' σ S.hQσ := Subtype.ext (SemidirectProduct.ext hl hr)
-  refine MulEquiv.ext fun x => ?_
-  have h1 : (MulAut.congr (e.trans Θ) β) x = Θ ((MulAut.congr e β) (Θ.symm x)) := rfl
-  rw [h1, ← hUβ, hΘ, MulEquiv.apply_symm_apply, hg']
-  rfl
 
 theorem input9_1FieldAt_POmegaOdd : Input9_1FieldAt .POmegaOdd := by
   intro G _ _ n p f hp hp5 hS β hβo hout I hI
@@ -504,7 +494,7 @@ theorem input9_1FieldAt_POmegaOdd : Input9_1FieldAt .POmegaOdd := by
   have S := subfieldSetup_odd (semilinearFixedSubfield U.val.right) hσk hp hp2 hord'' hn3
     (Ring.two_ne_zero h2K)
   obtain ⟨E0⟩ := orth_barOf_equiv S _
-    (congr_eq_fieldAutT S (coordinateOddWitnessEquiv K e) β U hUκ Θ g' hg'l hg'r hΘ) hI
+    (Claims1110m.congr_eq_fieldAutT_d4cls S (coordinateOddWitnessEquiv K e) β U hUκ Θ g' hg'l hg'r hΘ) hI
   refine ⟨hpf, Or.inl ⟨by decide, ⟨hp, hfp, hn3, hp2⟩, _, inferInstance, inferInstance, hcard',
     ⟨E0.trans (statedProjectiveReindexEquiv (oddIndexEquiv n)
       (CFSG.LieType.Universal.Spin.quadOdd n _)
@@ -556,7 +546,7 @@ theorem input9_1FieldAt_POmegaMinus : Input9_1FieldAt .POmegaMinus := by
   have S := subfieldSetup_minus (semilinearFixedSubfield U.val.right) hσk hp hp2 hord'' hn4 hdeg b'
     c' hirr'
   obtain ⟨E0⟩ := orth_barOf_equiv S _
-    (congr_eq_fieldAutT S (coordinateMinusWitnessEquiv K hn1 b c e) β U hUκ Θ g' hg'l hg'r hΘ) hI
+    (Claims1110m.congr_eq_fieldAutT_d4cls S (coordinateMinusWitnessEquiv K hn1 b c e) β U hUκ Θ g' hg'l hg'r hΘ) hI
   refine ⟨⟨m, hm⟩, Or.inl ⟨by decide, ⟨hp, hfp, hn4⟩, _, inferInstance, inferInstance, hcard',
     b', c', hirr', ⟨E0.trans (statedProjectiveReindexEquiv (minusIndexEquiv n hn1)
       (CFSG.LieType.Universal.Spin.quadMinus n _ b' c')
@@ -575,7 +565,7 @@ theorem input9_1FieldAt_POmegaPlus : Input9_1FieldAt .POmegaPlus := by
   have hE : MulAut.congr (coordinatePlusWitnessEquiv K e) β ∈
       matrixProjectiveImage (coordinateQuadPlus n K) := by
     rcases (show n = 4 ∨ 5 ≤ n by omega) with h4 | h5
-    · exact mem_E_of_pow_eq_one_of_three_lt hgates hp (by omega) (by rw [← map_pow, hβ, map_one])
+    · exact FOC.mem_E_of_pow_eq_one hgates hp (by omega) (by rw [← map_pow, hβ, map_one])
     · rw [CFSG.RankThree.PartOne.KCOrthogonalAut.matrixProjectiveImage_eq_top_plus K n h5]
       exact Subgroup.mem_top _
   have hdesc := orthogonal_prime_semilinear_actual_fixed_form_descent' G .POmegaPlus
@@ -597,7 +587,7 @@ theorem input9_1FieldAt_POmegaPlus : Input9_1FieldAt .POmegaPlus := by
   have S := subfieldSetup_plus (semilinearFixedSubfield U.val.right) hσk hp hp2 hord''
     (by omega : 3 ≤ n)
   obtain ⟨E0⟩ := orth_barOf_equiv S _
-    (congr_eq_fieldAutT S (coordinatePlusWitnessEquiv K e) β U hUκ Θ g' hg'l hg'r hΘ) hI
+    (Claims1110m.congr_eq_fieldAutT_d4cls S (coordinatePlusWitnessEquiv K e) β U hUκ Θ g' hg'l hg'r hΘ) hI
   refine ⟨hpf, Or.inl ⟨by decide, ⟨hp, hfp, hn4⟩, _, inferInstance, inferInstance, hcard',
     ⟨E0.trans (statedProjectiveReindexEquiv (plusIndexEquiv n)
       (CFSG.LieType.Universal.Spin.quadPlus n _)
@@ -854,7 +844,7 @@ theorem input9_1FieldAt_twistedE6 : Input9_1FieldAt .twistedE6 := by
     obtain ⟨fr, hfr, -⟩ := finite_field_automorphism_fixed_field_cardinality hp
       (by omega : 1 ≤ 2 * f) hK2f
     obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ p ^ (2 * d) :=
-      ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+      ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
     have hKdp : Nat.card K = p ^ (2 * d * p) := by rw [hK2f, mul_assoc, hdp]
     have hσdp : ∀ c, σ c = c ^ p ^ (d * p) := fun c => by rw [hσ, hdp]
     have hm3 : 3 ≤ p := by omega
@@ -972,7 +962,7 @@ theorem input9_1FieldAt_trialityD4 : Input9_1FieldAt .trialityD4 := by
     obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
     have hδc : ∀ c, δc c = c ^ p ^ (3 * f') := fun c => by
       rw [← hδcdef]
-      exact ringAut_pow_apply_of_frobenius hφ _ c
+      exact pow_apply_eq_pow_of_frobenius hφ _ c
     have hδcord : orderOf δc = p := by
       rw [← hδcdef, orderOf_pow_of_dvd (by omega)
         (by rw [hφord, hff']; exact ⟨p, by ring⟩), hφord, hff',
@@ -1093,7 +1083,7 @@ theorem input14_18_of_inputs (h91 : Input9_1Field) : Lemma1315b.Input14_18 := by
   let eSK : (K ⧸ Subgroup.center K) ≃* K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   have hchevK : IsChevSimple p K :=
-    CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv eSK hchev
+    GLTheoremA.I141F.isChevSimple_congr' eSK hchev
   have hL2 : CFSG.Blueprint.LieModel (barOf p J1) .PSL 2 p 1 := lieModel_of_isLpType hp hp5 eJ hJ
   have hO' : LieOrderFormulasInput :=
     CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
@@ -1129,7 +1119,7 @@ theorem input14_18_of_inputs (h91 : Input9_1Field) : Lemma1315b.Input14_18 := by
       exact hp.one_lt.ne' this
     have hαp : MulAut.congr e x ^ p = 1 := by rw [← map_pow, hxp, map_one]
     have hsolv := hamb i hi (MulAut.congr e x) hαp hα1
-    rw [CFSG.HardMathSupport.Dickson.I271.fixSubgroup_congr] at hsolv
+    rw [GLTheoremA.kdc_fixSubgroup_congr] at hsolv
     have : Group.IsSolvable ↥((fixSubgroup x).map e.toMonoidHom) := hsolv
     have hsolvx : Group.IsSolvable ↥(fixSubgroup x) :=
       Group.isSolvable_of_isSolvable_injective
@@ -1138,7 +1128,7 @@ theorem input14_18_of_inputs (h91 : Input9_1Field) : Lemma1315b.Input14_18 := by
     have hJ1' : GLAPComponent p (fixSubgroup x) J1 := by
       rw [← fixSub_eq_fixSubgroup]
       exact hJ1
-    exact CFSG.HardMathSupport.Dickson.DefCharOuter.Export.not_glaPComponent_of_solvable hsolvx hJ1'
+    exact HardMathSupport.Dickson.Bal207.excVac_false_of_solvable hsolvx hJ1'
 
 theorem input9_1Field_holds : Input9_1Field := by
   intro t
@@ -1218,7 +1208,7 @@ theorem chevDown_of_kd {G : Type} [Group G] [Finite G] {p r : ℕ} (hp : p.Prime
       {L | GLAPComponent p (Js ⊓ Cg a) L} fun _ h => h
   have hJ0a : GLAPComponent p (Js ⊓ Cg a) J0 := l119_glaPComponent_of_isSubnormal hp hlayer hJ0
   have hJ0' : GLAPComponent p (Cg e ⊓ Subgroup.centralizer ({a} : Set G)) J0 :=
-    l119_glaPComponent_of_isSubnormal hp (isSubnormal_inf hJsn (Cg a)) hJ0a
+    l119_glaPComponent_of_isSubnormal hp (IsSubnormal.inf hJsn (Cg a)) hJ0a
   have hq1 : CFSG.Open.IsQuasisimple (barOf p J1) :=
     (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.isQuasisimple_barX_iff hp hJ1.2.1).1
       hJ1.2.2.1.2.2
@@ -1237,15 +1227,15 @@ theorem chevDown_of_kd {G : Type} [Group G] [Finite G] {p r : ℕ} (hp : p.Prime
   ·
     have ha1 : a ≠ 1 := fun h => haN (h ▸ (Subgroup.normalizer (J1 : Set G)).one_mem)
     have haC : a ∈ Cg e := Subgroup.mem_centralizer_singleton_iff.2 hae
-    have hle : barX p (Cg e) J0 ≤ barX p (Cg e) Js := barX_mono (hJ0a.1.trans inf_le_left)
+    have hle : barX p (Cg e) J0 ≤ barX p (Cg e) Js := Lemma129.barX_mono129 (hJ0a.1.trans inf_le_left)
     obtain ⟨π, hπs, hπk, -⟩ := Inputs183eqv.input18_3_eqv_holds G p hp hp2 (Cg e) J1
-      (Subgroup.zpowers a) hJ1 (AltFacts5.isElemAbelian_zpowers hap) (Subgroup.zpowers_le.2 haC)
+      (Subgroup.zpowers a) hJ1 (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hap) (Subgroup.zpowers_le.2 haC)
       a (Subgroup.mem_zpowers a) ha1 haC (Or.inl haN) J0 hJ0' hle
     obtain ⟨e1⟩ := Claims126.nonempty_quot_center_quot hq1.1 π.ker hπk
     have e2 : (barOf p J0 ⧸ Subgroup.center (barOf p J0)) ≃*
         (barOf p J1 ⧸ Subgroup.center (barOf p J1)) :=
       (Lemma1315b.centerQuotEquiv (QuotientGroup.quotientKerEquivOfSurjective π hπs).symm).trans e1
-    exact CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv e2.symm hr
+    exact GLTheoremA.I141F.isChevSimple_congr' e2.symm hr
 
 theorem input14_4_ChevDown_holds : Claims1116.Input14_4_ChevDown := by
   intro G _ _ p hp hp2 e a J0 J1 hae hap hJ1 hJ0 hKx r hr

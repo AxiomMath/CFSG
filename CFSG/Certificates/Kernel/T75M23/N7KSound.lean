@@ -17,19 +17,11 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PK CFSG.KC.TabWord CFSG.KC.Misc CFSG.CGT.T75M2
 abbrev LetterRd (L : Int → Nat) : Prop :=
   ∀ z, ∀ x < 23, ap (n7L z) x = fd 5 (L z) x ∧ fd 5 (L z) x < 23
 
-theorem sB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem iteL (f : Int → Nat) (c z : Int) (r : Nat) :
-    (if z = c then f c else r) = if z = c then f z else r := by
-  by_cases h : z = c
-  · rw [ite_eq_left h, ite_eq_left h, h]
-  · rw [ite_eq_right h, ite_eq_right h]
-
 theorem withL_eq (L : Int → Nat) (k : (Int → Nat) → Bool) : withL L k = k L := by
   unfold withL
-  simp only [sB_eq]
+  simp only [CFSG.KS.PK.strictB_eq]
   refine congrArg k (funext fun z => ?_)
-  simp only [iteL L, ite_self]
+  simp only [N0K.iteL L, ite_self]
 
 theorem hid : ∀ x < 23, fd 5 idn x = x := fun _ hx => fd_pidn (by norm_num) (by norm_num) hx
 
@@ -88,17 +80,12 @@ theorem ptW_foldr (L : Int → Nat) : ∀ (u : List Int) (x : Nat),
   | [], _ => rfl
   | z :: u, x => by
     have e : ptW L (z :: u) x = strictN (ptW L u x) fun y => fdN 5 (L z) y := rfl
-    rw [e, strictN_eq', ptW_foldr L u x, List.foldr_cons]
+    rw [e, CFSG.KS.PK.strictN_eq, ptW_foldr L u x, List.foldr_cons]
     rfl
 
 theorem ptW_eq (L : Int → Nat) (u : List Int) {x : Nat} (hx : x < 23) :
     ptW L u x = fd 5 (wordK 23 5 idn L u) x := by
   rw [ptW_foldr, fd_wordK (by norm_num) hid L u hx]
-
-theorem eq_of_nodupN {f : Nat → Nat} {n : Nat} (h : nodupN ((List.range n).map f) = true)
-    {a b : Nat} (ha : a < n) (hb : b < n) (e : f a = f b) : a = b := by
-  rw [O62.nodupN_eq, decide_eq_true_iff] at h
-  exact List.inj_on_of_nodup_map h (List.mem_range.2 ha) (List.mem_range.2 hb) e
 
 theorem hep_lt : ∀ i < 7, hep.getD i 0 < 23 := by decide
 
@@ -128,7 +115,7 @@ theorem ptW_hep {L : Int → Nat}
     have e : ptW L ((l :: u).map a7Z) (hep.getD i 0) =
         fd 5 (L (a7Z l)) (ptW L (u.map a7Z) (hep.getD i 0)) := by
       rw [List.map_cons]
-      exact strictN_eq' _ _
+      exact CFSG.KS.PK.strictN_eq _ _
     rw [e, ptW_hep hx hy u i, evalG, Equiv.Perm.mul_apply]
     unfold a7Z
     by_cases hl : l = 0
@@ -170,7 +157,7 @@ theorem n7kOk_parts {L : Int → Nat} (h : n7kOk L = true) :
   refine ⟨fun k hk p hp => ?_, hh, ht⟩
   unfold fixOk at hf
   have := List.all_eq_true.1 hf k (List.mem_range.2 hk)
-  rw [sB_eq] at this
+  rw [CFSG.KS.PK.strictB_eq] at this
   exact Nat.eq_of_beq_eq_true (List.all_eq_true.1 this p hp)
 
 theorem img_injective {L : Int → Nat} (hL : LetterRd L) (h1 : n7InvCheck = true)
@@ -208,7 +195,7 @@ theorem img_injective {L : Int → Nat} (hL : LetterRd L) (h1 : n7InvCheck = tru
     have hp23 := List.mem_range.1 hp
     rw [← idx_tk h1 hL k.isLt hp23, ← idx_tk h1 hL l.isLt hp23, e']
   have hk : keyL (List.range 23) (tk L k) = keyL (List.range 23) (tk L l) := keyP_congr _ hT
-  exact Prod.ext rfl (Fin.ext (eq_of_nodupN ht k.isLt l.isLt hk))
+  exact Prod.ext rfl (Fin.ext (N0K.eq_of_nodupN ht k.isLt l.isLt hk))
 
 noncomputable def phiK (h1 : n7InvCheck = true) (h2 : n7RelCheck = true) :
     N7 →* NativeSporadic.M23 :=

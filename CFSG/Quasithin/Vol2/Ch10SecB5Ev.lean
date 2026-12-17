@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Vol2.Ch10SecBXi
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

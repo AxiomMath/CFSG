@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthUnFourSpecial
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -123,7 +124,7 @@ open CFSG.Assembly TableB TableBOrth SmallOrthUn
 theorem plusTwoFourInput_of (hOm : OmegaFourInput) (hSU : UnitaryThreeInput) :
     PlusTwoFourInput := by
   intro K _ _ hK A D a hE hr hU
-  have : CharP K 2 := charP_two_of_card (n := 1) le_rfl (by rw [hK, pow_one])
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (n := 1) le_rfl (by rw [hK, pow_one])
   have hK1 : ∀ c : K, c ^ 3 = 1 → c = 1 :=
     OrthRestOdd.eq_one_of_pow_eq_one_of_dvd (n := 1) (p := 3) (by rw [hK, pow_one])
       Nat.prime_three (by norm_num)
@@ -144,7 +145,7 @@ theorem plusTwoFourInput_of (hOm : OmegaFourInput) (hSU : UnitaryThreeInput) :
 theorem minusUnitThreeInput_of (hOm : OmegaFourInput) (hSU : UnitaryThreeInput) :
     MinusUnitThreeInput := by
   intro K _ _ b c hK hirr A D a hE hr hU
-  have : CharP K 2 := charP_two_of_card (n := 1) le_rfl (by rw [hK, pow_one])
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (n := 1) le_rfl (by rw [hK, pow_one])
   have hK1 : ∀ x : K, x ^ 3 = 1 → x = 1 :=
     OrthRestOdd.eq_one_of_pow_eq_one_of_dvd (n := 1) (p := 3) (by rw [hK, pow_one])
       Nat.prime_three (by norm_num)

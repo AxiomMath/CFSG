@@ -43,9 +43,9 @@ theorem reflMat_mul_eq_of_isIsoPair {S : coordinateSemilinearGroup d K} (hS : Is
     reflMat Q w hw * S.left = S.left * glFieldAut (Fin d) K S.right (reflMat Q w hw) := by
   set σ := S.right
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun u => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_mul, Units.val_mul,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_mul, Units.val_mul,
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   set v : Fin d → K := fun i => σ.symm (u i)
   have hu : u = fun i => σ (v i) := funext fun i => (σ.apply_symm_apply _).symm

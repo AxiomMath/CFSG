@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.RowsBasic
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.Ident
 public import Certificates.Data.S7SocQ8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -36,11 +37,6 @@ section Model
 
 variable {M : Type*} [Group M] [DecidableEq M]
 
-theorem card_eq_eight {G : Type*} [Group G] {T : Subgroup G}
-    (h : Nonempty (↥T ≃* QuaternionGroup 2)) : Nat.card T = 8 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 theorem exists_conj_ref {A P S : Subgroup M} [Finite A] (hP2 : (P.subgroupOf A).index = 2)
     (hS2 : IsPGroup 2 (S.subgroupOf A))
     (hSi : ¬ 2 ∣ (S.subgroupOf A).index) {σ : M} (hσA : σ ∈ A) (hσP : σ ∉ P)
@@ -48,7 +44,7 @@ theorem exists_conj_ref {A P S : Subgroup M} [Finite A] (hP2 : (P.subgroupOf A).
     (h2 : sigmaCheck σ refs = true) {T : Subgroup M} (hTA : T ≤ A)
     (e : ↥T ≃* QuaternionGroup 2) : ∃ c ∈ P, ∃ R ∈ refs, ∀ t ∈ T, c⁻¹ * t * c ∈ R := by
   have hT8 : Nat.card (T.subgroupOf A) = 2 ^ 3 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTA).toEquiv, card_eq_eight ⟨e⟩]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTA).toEquiv, card_of_quat ⟨e⟩]
     norm_num
   obtain ⟨g, hg⟩ := S5.exists_conj_mem_of_isPGroup hS2 hSi (IsPGroup.of_card hT8)
   obtain ⟨i, hi, j, hj, hij, hspan⟩ := S5.exists_q8Pair e
@@ -152,11 +148,6 @@ theorem mem_lOrbit_of_ref {G : Type} [Group G] (N : Subgroup G) (θ : G →* M)
     (hl₁ : ∀ t ∈ T₁, θ (l₁⁻¹ * t * l₁) ∈ R) (hl₂ : ∀ t ∈ T₂, θ (l₂⁻¹ * t * l₂) ∈ R) :
     T₂ ∈ lOrbit N T₁ :=
   ⟨l₂ * l₁⁻¹, N.mul_mem hl₂N (N.inv_mem hl₁N), conjSub_eq_of_ref θ hθ hR h₁ h₂ hl₁ hl₂⟩
-
-theorem eq_or_eq_of_pair {α : Type*} {a b x y z : α} (hx : x = a ∨ x = b) (hy : y = a ∨ y = b)
-    (hz : z = a ∨ z = b) (hxy : x ≠ y) : z = x ∨ z = y := by
-  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> rcases hz with rfl | rfl <;>
-    simp_all
 
 end Model
 

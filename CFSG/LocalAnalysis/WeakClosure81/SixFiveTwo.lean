@@ -11,7 +11,6 @@ import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 import CFSG.Open.SplitBNPair
-import CFSG.Permutation.BurnsideSchur
 import CFSG.Quasithin.Vol2.Ch10StatementsE
 import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2

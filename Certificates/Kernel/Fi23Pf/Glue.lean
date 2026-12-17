@@ -118,7 +118,7 @@ theorem facts_D : Facts matD dW7 := by
   refine ⟨h1, h2, hc, ?_⟩
   rw [h3, dW7, gm_rep]
 
-theorem invLetters_lt : ∀ g : List Nat, ∀ x ∈ CFSG.EvenSporadicStandard.Solomon78.invLetters g, x < 2
+public theorem invLetters_lt : ∀ g : List Nat, ∀ x ∈ CFSG.EvenSporadicStandard.Solomon78.invLetters g, x < 2
   | [] => fun _ h => absurd h List.not_mem_nil
   | y :: g => by
     intro x hx
@@ -256,9 +256,9 @@ theorem facts_T : ∀ x < (GS.map CFSG.EvenSporadicStandard.Solomon78.conjW).toA
     List.getD_eq_getElem _ _ hx]
   exact facts_conj _ (gs_word (List.getElem_mem hx))
 
-theorem g1_lt : ∀ x ∈ CFSG.EvenSporadicStandard.Solomon78.fi23G1, x < 2 := by decide
+public theorem g1_lt : ∀ x ∈ CFSG.EvenSporadicStandard.Solomon78.fi23G1, x < 2 := by decide
 
-theorem g2_lt : ∀ x ∈ CFSG.EvenSporadicStandard.Solomon78.fi23G2, x < 2 := by decide
+public theorem g2_lt : ∀ x ∈ CFSG.EvenSporadicStandard.Solomon78.fi23G2, x < 2 := by decide
 
 theorem perfCheckOf_true : CFSG.EvenSporadicStandard.Solomon78.perfCheckOf
     CFSG.EvenSporadicStandard.Solomon78.fi23G1 CFSG.EvenSporadicStandard.Solomon78.fi23G2 GS XS YS =

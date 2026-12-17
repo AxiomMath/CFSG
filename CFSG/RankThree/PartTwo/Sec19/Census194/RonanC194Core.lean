@@ -9,29 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194
 
 open CFSG CFSG.RankThree.PartTwo.Sec19
 
-theorem odd_card_center_of_pCore_eq_bot {Y : Type} [Group Y] [Finite Y]
-    (h : CFSG.pCore 2 Y = ⊥) : Odd (Nat.card (Subgroup.center Y)) := by
-  by_contra hodd
-  have h2 : 2 ∣ Nat.card (Subgroup.center Y) := by
-    rcases Nat.even_or_odd (Nat.card (Subgroup.center Y)) with he | ho
-    · exact even_iff_two_dvd.mp he
-    · exact absurd ho hodd
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center Y) 2 h2
-  have hzo : orderOf (x : Y) = 2 := by rw [Subgroup.orderOf_coe]; exact hx
-  have hnorm : (Subgroup.zpowers (x : Y)).Normal :=
-    Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr x.2)
-  have hpg : IsPGroup 2 (Subgroup.zpowers (x : Y)) := by
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, hzo]
-    norm_num
-  have hle : Subgroup.zpowers (x : Y) ≤ CFSG.pCore 2 Y := le_sSup ⟨hnorm, hpg⟩
-  rw [h] at hle
-  have hmem : (x : Y) ∈ (⊥ : Subgroup Y) := hle (Subgroup.mem_zpowers _)
-  rw [Subgroup.mem_bot] at hmem
-  rw [hmem, orderOf_one] at hzo
-  omega
-
 @[expose] def TooBig (G : Type) [Group G] [Finite G] : Prop :=
   ∃ r : ℕ, r.Prime ∧ ((r = 3 ∧ 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup G)) ∨
     (3 < r ∧ 3 ≤ CFSG.Open.pRank r (⊤ : Subgroup G)))

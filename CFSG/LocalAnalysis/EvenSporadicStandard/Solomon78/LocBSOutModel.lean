@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSQuot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSFuse
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,25 +10,12 @@ namespace CFSG.EvenSporadicStandard.Solomon78
 
 open Subgroup
 
-theorem center_trivial_of_simple {Y : Type*} [Group Y] {D : Subgroup Y} (hs : IsSimpleGroup D)
-    (hnc : ∃ a b : D, a * b ≠ b * a) : ∀ d ∈ D, (∀ e ∈ D, d * e = e * d) → d = 1 := by
-  intro d hd hc
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center D) with h | h
-  · have : (⟨d, hd⟩ : D) ∈ center D := Subgroup.mem_center_iff.2 fun g =>
-      Subtype.ext (hc g g.2).symm
-    rw [h, Subgroup.mem_bot] at this
-    exact congrArg Subtype.val this
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have hb : b ∈ center D := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.1 hb a)
-
 theorem center_trivial_of_equiv {G Y : Type*} [Group G] [Group Y] {K : Subgroup G}
     {D : Subgroup Y} (e : ↥K ≃* ↥D) (hs : IsSimpleGroup D) (hnc : ∃ a b : D, a * b ≠ b * a) :
     ∀ x ∈ K, (∀ k ∈ K, x * k = k * x) → x = 1 := by
   intro x hx hc
   have h1 : (e ⟨x, hx⟩ : Y) = 1 := by
-    refine center_trivial_of_simple hs hnc _ (e ⟨x, hx⟩).2 fun d hd => ?_
+    refine uc22s13d_center hs hnc _ (e ⟨x, hx⟩).2 fun d hd => ?_
     obtain ⟨k, hk⟩ := e.surjective ⟨d, hd⟩
     have hkc : (⟨x, hx⟩ : ↥K) * k = k * ⟨x, hx⟩ := Subtype.ext (hc k k.2)
     have h2 := congrArg e hkc

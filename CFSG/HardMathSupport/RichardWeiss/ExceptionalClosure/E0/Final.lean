@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ClLambda
 public import CFSG.HardMathSupport.RichardWeiss.Proving.NoCharNormal
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.Central
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.Faithful
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -37,7 +39,7 @@ theorem false_of_E0 [Finite G] {X S L : Subgroup G} (hA : Asc81bHyp X S) (hL : I
   have hMV : L ⊔ S ≤ Subgroup.normalizer (blockV S L : Set G) := sup_le_normalizer_blockV S L
   have hVn : ∀ m ∈ L ⊔ S, ∀ v ∈ blockV S L, m * v * m⁻¹ ∈ blockV S L := fun m hm v hv =>
     (Subgroup.mem_normalizer_iff.1 (hMV hm) v).1 hv
-  have hVS : blockV S L ≤ S := (omegaOneCenterOf_le _).trans hA'.twoCore_le
+  have hVS : blockV S L ≤ S := (Sec15.SimsBaumann.sbl2triv_omega_le _).trans hA'.twoCore_le
   have hML : ∀ m ∈ L ⊔ S, ∀ l ∈ L, m * l * m⁻¹ ∈ L := by
     intro m hm l hl
     have hmN : m ∈ Subgroup.normalizer (L : Set G) :=
@@ -56,9 +58,9 @@ theorem false_of_E0 [Finite G] {X S L : Subgroup G} (hA : Asc81bHyp X S) (hL : I
     rw [Subgroup.mem_normalizer_iff]
     intro u
     constructor
-    · exact fun h => conj_mem_commutator (V := blockV S L) (L := L) (hVn m hm) (hML m hm) u h
+    · exact fun h => normalizer_conj_commutator_mem (A := blockV S L) (B := L) (hVn m hm) (hML m hm) u h
     · intro h
-      have := conj_mem_commutator (V := blockV S L) (L := L) (g := m⁻¹)
+      have := normalizer_conj_commutator_mem (A := blockV S L) (B := L) (g := m⁻¹)
         (hVn m⁻¹ (inv_mem hm)) (hML m⁻¹ (inv_mem hm)) _ h
       simpa [mul_assoc] using this
   obtain ⟨a, ha⟩ : ∃ a, a ∈ Δ₀ := Finset.card_pos.1 (by rw [hshape.card]; omega)
@@ -163,7 +165,7 @@ theorem false_of_E0 [Finite G] {X S L : Subgroup G} (hA : Asc81bHyp X S) (hL : I
         exact mk_pairEW_ne_zero (Ne.symm h12) h13 h23 h0
       have hvV : (v : G) ∈ blockV S L := commutator_le_of_normalizes hVn v.2
       have hvR : (v : G) ∈ R₀ := ⟨hVS hvV, Subgroup.mem_centralizer_iff.2 fun y hy =>
-        mul_comm_of_mem_isMulCommutative hVel.1 hy.1 hvV⟩
+        v_comm hVel.1 hy.1 hvV⟩
       rw [hbot] at hvR
       exact hv1 (Subtype.ext (Subgroup.mem_bot.1 hvR))
     have hR₀top : (R₀.subgroupOf R₀).Characteristic := by

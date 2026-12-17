@@ -10,6 +10,8 @@ public import CFSG.Quasithin.Background.RonanF713Sylow
 public import CFSG.Quasithin.Recognition.St84.Gen.Sec6LeafGen
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSup
 public import CFSG.Quasithin.Background.F6SQTK
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -65,11 +67,6 @@ private theorem L_zero_le_normalizer_Qball2 (Y : Setup Γ G) :
     Y.L 0 ≤ Subgroup.normalizer (Y.Qball2 : Set G) :=
   (Y.L_le_Gi 0).trans (Gi_zero_le_normalizer_Qball2 Y)
 
-private theorem exists_pow_two_of_mem {P : Subgroup G} (hP : IsPGroup 2 P) {z : G}
-    (hz : z ∈ P) : ∃ m : ℕ, z ^ 2 ^ m = 1 := by
-  obtain ⟨m, hm⟩ := hP.exists_pow_pow_eq_one (⟨z, hz⟩ : ↥P)
-  exact ⟨m, by simpa using congrArg Subtype.val hm⟩
-
 private theorem exists_mem_Q_zero_inf_Q_one_notMem_Q_neg_one (Y : Setup Γ G)
     (H : Y.Sec5Hyp s n₀) : ∃ x ∈ Y.Q 0 ⊓ Y.Q 1, x ∉ Y.Q (-1) := by
   have : Finite ↥(Y.Q 0) := finite_of_le_stabilizer Y.hyp (Y.Q_le_Gi 0)
@@ -110,7 +107,7 @@ private theorem exists_adj_smul_ne_of_notMem_Q (Y : Setup Γ G) {x : G} (hxQ0 : 
   have hxGi0 : x ∈ Y.Gi 0 := Y.Q_le_Gi 0 hxQ0
   have hxGm1 : x ∈ Y.Gi (-1) := by
     simpa using (Y.Q_le_Gi_adj (0 : ℤ)).trans inf_le_left hxQ0
-  have hpow := exists_pow_two_of_mem (pCoreOf_isPGroup' (Y.Gi 0)) hxQ0
+  have hpow := exists_pow_two_of_mem (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)) hxQ0
   have hexw : ∃ w : V, Γ.Adj (Y.vert (-1)) w ∧ x • w ≠ w := by
     by_contra hcon
     push Not at hcon
@@ -261,7 +258,7 @@ private theorem pow_le_relIndex_Qball2 (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) :
   have hL'perf : Group.IsPerfect ↥L' :=
     Subgroup.isPerfect_iff.mpr (perfectCore_perfect L0')
   have hQ0p : IsPGroup 2 ↥Q0' :=
-    (pCoreOf_isPGroup' (Y.Gi 0)).of_equiv (Subgroup.subgroupOfEquivOfLe (Y.Q_le_Gi 0)).symm
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)).of_equiv (Subgroup.subgroupOfEquivOfLe (Y.Q_le_Gi 0)).symm
   have hquotp : IsPGroup 2 (↥Q0' ⧸ N2'.subgroupOf Q0') :=
     hQ0p.to_quotient (N2'.subgroupOf Q0')
   obtain ⟨f, hf⟩ := IsPGroup.iff_card.mp hquotp
@@ -805,7 +802,7 @@ private theorem commutator_Zt_inf_Zt_zero_eq_bot (Y : Setup Γ G) (H : Y.Sec5Hyp
   have hXZr : X ≤ Y.Z (r₀ : ℤ) := inf_le_left.trans hRZr
   have hXZt : X ≤ Y.Zt 0 := inf_le_right
   have hX2 : IsPGroup 2 X :=
-    (pCoreOf_isPGroup' (Y.Gi 0)).to_le (hXZt.trans ((Y.Zt_le_Z 0).trans (Y.Z_le_Q 0)))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)).to_le (hXZt.trans ((Y.Zt_le_Z 0).trans (Y.Z_le_Q 0)))
   have : Finite ↥Y.K := finite_of_le_stabilizer Y.hyp (Y.K_le_Gi 0)
   have : Finite ↥X :=
     finite_of_le_stabilizer Y.hyp (hXZ0.trans ((Y.Z_le_Q 0).trans (Y.Q_le_Gi 0)))
@@ -815,7 +812,7 @@ private theorem commutator_Zt_inf_Zt_zero_eq_bot (Y : Setup Γ G) (H : Y.Sec5Hyp
     exact Subtype.ext (Y.Z_commute 0 (a : G) (hXZ0 a.2) (b : G) (hXZ0 b.2))
   have hXK : Y.K ≤ Subgroup.normalizer (X : Set G) := by
     rw [hX]
-    exact CFSG.Quasithin.F7.le_normalizer_inf hKR (Y.K_le_normalizer_Zt 0)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hKR (Y.K_le_normalizer_Zt 0)
   have hXC : X ⊓ Subgroup.centralizer (Y.K : Set G) = ⊥ := by
     refine le_antisymm ?_ bot_le
     intro y hy
@@ -881,7 +878,7 @@ private theorem Z_zero_inf_centralizer_le_Gi_three (Y : Setup Γ G) (H : Y.Sec5H
     (hZQ : Y.Z 0 ≤ Y.Q 1) : Y.Z 0 ⊓ Subgroup.centralizer (Y.K : Set G) ≤ Y.Gi 3 := by
   set U : Subgroup G := Y.Z 0 ⊓ Subgroup.centralizer (Y.K : Set G) with hU
   have hUQ0 : U ≤ Y.Q 0 := inf_le_left.trans (Y.Z_le_Q 0)
-  have hU2 : IsPGroup 2 U := (pCoreOf_isPGroup' (Y.Gi 0)).to_le hUQ0
+  have hU2 : IsPGroup 2 U := (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)).to_le hUQ0
   have hUC : U ≤ Subgroup.centralizer (Y.K : Set G) := inf_le_right
   have hUcomm : ⁅U, Y.K⁆ = ⊥ :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hUC
@@ -895,7 +892,7 @@ private theorem Z_zero_inf_centralizer_le_Gi_neg_three (Y : Setup Γ G) (H : Y.S
     (hZQ : Y.Z 0 ≤ Y.Q 1) : Y.Z 0 ⊓ Subgroup.centralizer (Y.K : Set G) ≤ Y.Gi (-3) := by
   set U : Subgroup G := Y.Z 0 ⊓ Subgroup.centralizer (Y.K : Set G) with hU
   have hUQ0 : U ≤ Y.Q 0 := inf_le_left.trans (Y.Z_le_Q 0)
-  have hU2 : IsPGroup 2 U := (pCoreOf_isPGroup' (Y.Gi 0)).to_le hUQ0
+  have hU2 : IsPGroup 2 U := (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)).to_le hUQ0
   have hUC : U ≤ Subgroup.centralizer (Y.K : Set G) := inf_le_right
   have hUcomm : ⁅U, Y.K⁆ = ⊥ :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hUC
@@ -1057,7 +1054,7 @@ private theorem not_Z_zero_le_Q_one (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ 
     have h : R ≤ Y.K ⊓ R := le_inf hRKsub le_rfl
     have h2 : Y.K ⊓ R = ⊥ :=
       inf_eq_bot_of_odd_of_isPGroup Y.odd_card_K
-        ((pCoreOf_isPGroup' (Y.Gi 0)).to_le (hRZ0.trans (Y.Z_le_Q 0)))
+        ((ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)).to_le (hRZ0.trans (Y.Z_le_Q 0)))
     rw [h2] at h
     exact le_bot_iff.mp h)
 
@@ -1100,14 +1097,14 @@ private theorem eq_third_of_adj_three (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
   omega
 
 private theorem Z_zero_le_L_one (Y : Setup Γ G) : Y.Z 0 ≤ Y.L 1 :=
-  le_oTwoPrime_of_isPGroup ((pCoreOf_isPGroup' (Y.Gi 0)).to_le (Y.Z_le_Q 0))
+  le_oTwoPrime_of_isPGroup ((ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)).to_le (Y.Z_le_Q 0))
     (Z_zero_le_Gi_one Y)
 
 private theorem Z_two_le_Gi_one (Y : Setup Γ G) : Y.Z 2 ≤ Y.Gi 1 := by
   simpa using (Y.Z_le_Q 2).trans ((Y.Q_le_Gi_adj 2).trans inf_le_left)
 
 private theorem Z_two_le_L_one (Y : Setup Γ G) : Y.Z 2 ≤ Y.L 1 :=
-  le_oTwoPrime_of_isPGroup ((pCoreOf_isPGroup' (Y.Gi 2)).to_le (Y.Z_le_Q 2))
+  le_oTwoPrime_of_isPGroup ((ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 2)).to_le (Y.Z_le_Q 2))
     (Z_two_le_Gi_one Y)
 
 private theorem card_map_eq_two_of_isPGroup {L : Type*} [Group L] [Finite L] {n : ℕ}
@@ -1143,7 +1140,7 @@ theorem relIndex_Z_zero_inf_Q_one (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     exact hN.phi_ker x
   have hP : IsPGroup 2 ↥((Y.Z 0).subgroupOf (Y.L 1)) :=
-    ((pCoreOf_isPGroup' (Y.Gi 0)).to_le (Y.Z_le_Q 0)).of_equiv
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)).to_le (Y.Z_le_Q 0)).of_equiv
       (Subgroup.subgroupOfEquivOfLe hZ0L).symm
   have hne : ((Y.Z 0).subgroupOf (Y.L 1)).map hN.phi ≠ ⊥ := by
     intro hbot
@@ -1158,7 +1155,7 @@ theorem relIndex_Z_zero_inf_Q_one (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     exact Subgroup.mem_subgroupOf.mp hmem
   have hcard6 : Nat.card (PSL(2, GaloisField 2 (Y.n 1))) = 6 := by
     rw [H.n_one]
-    simpa using CFSG.Walter.psl2_even_card (f := 1) (by norm_num)
+    simpa using EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 1) (by norm_num)
   have hcard := card_map_eq_two_of_isPGroup (L := ↥(Y.L 1)) (φ := hN.phi) hcard6
     (K := (Y.Z 0).subgroupOf (Y.L 1)) hP hne
   have h1 : (Y.Q 1).relIndex (Y.Z 0) = 2 := by
@@ -1177,7 +1174,7 @@ private theorem not_Z_two_le_Q_one (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
   have hZeq : Y.Z 2 = conjSub g (Y.Z 0) := Setup.Z_smul Y Y hg02
   have hQeq : conjSub g (Y.Q 1) = Y.Q 1 := by
     rw [show Y.Q 1 = pCoreOf 2 (Y.Gi 1) from rfl, ← pCoreOf_conjSub,
-      conjSub_eq_of_mem hgG1]
+      F7.conjSub_eq_of_mem hgG1]
   have hQeq' : conjSub g⁻¹ (Y.Q 1) = Y.Q 1 := by
     have h := congrArg (conjSub g⁻¹) hQeq
     rw [conjSub_conjSub_inv] at h
@@ -1203,7 +1200,7 @@ private theorem relIndex_Z_two_inf_Q_one (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
   have hZeq : Y.Z 2 = conjSub g (Y.Z 0) := Setup.Z_smul Y Y hg02
   have hQeq : conjSub g (Y.Q 1) = Y.Q 1 := by
     rw [show Y.Q 1 = pCoreOf 2 (Y.Gi 1) from rfl, ← pCoreOf_conjSub,
-      conjSub_eq_of_mem hgG1]
+      F7.conjSub_eq_of_mem hgG1]
   have h := relIndex_Z_zero_inf_Q_one Y H hb
   rw [hZeq, ← hQeq, ← conjSub_inf]
   simp only [conjSub]
@@ -1328,10 +1325,10 @@ theorem Z_zero_inf_Q_two_le_Z_two (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
   obtain ⟨z2, hz2Z, hz2Q⟩ := Set.not_subset.mp (not_Z_two_le_Q_one Y H hb)
   have hz0G0 : z0 ∈ Y.Gi 0 := Y.Z_le_Gi 0 hz0Z
   have hz0G1 : z0 ∈ Y.Gi 1 := Z_zero_le_Gi_one Y hz0Z
-  have hz0pow := exists_pow_two_of_mem (pCoreOf_isPGroup' (Y.Gi 0)) (Y.Z_le_Q 0 hz0Z)
+  have hz0pow := exists_pow_two_of_mem (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)) (Y.Z_le_Q 0 hz0Z)
   have hz2G1 : z2 ∈ Y.Gi 1 := Z_two_le_Gi_one Y hz2Z
   have hz2G2 : z2 ∈ Y.Gi 2 := Y.Z_le_Gi 2 hz2Z
-  have hz2pow := exists_pow_two_of_mem (pCoreOf_isPGroup' (Y.Gi 2)) (Y.Z_le_Q 2 hz2Z)
+  have hz2pow := exists_pow_two_of_mem (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 2)) (Y.Z_le_Q 2 hz2Z)
   have hfix01 : z0 • Y.vert 0 = Y.vert 0 := MulAction.mem_stabilizer_iff.mp hz0G0
   have hfix11 : z0 • Y.vert 1 = Y.vert 1 := MulAction.mem_stabilizer_iff.mp hz0G1
   have hfix12 : z2 • Y.vert 1 = Y.vert 1 := MulAction.mem_stabilizer_iff.mp hz2G1
@@ -1379,7 +1376,7 @@ private theorem Zt_zero_le_Q_two (Y : Setup Γ G)
   have hxG1 : x ∈ Y.Gi 1 := Z_zero_le_Gi_one Y hxZ
   have hxG2 : x ∈ Y.Gi 2 :=
     Y.mem_Gi_of_between hxG1 (h3 hx) (by norm_num) (by norm_num)
-  have hpow := exists_pow_two_of_mem (pCoreOf_isPGroup' (Y.Gi 0)) hxQ0
+  have hpow := exists_pow_two_of_mem (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)) hxQ0
   exact mem_pCoreOf_of_fixes_two Y.hyp hxG2 hpow (by simpa using (Y.adj 1).symm)
     (Y.adj 2) (by intro h; have := Y.vert_injective h; omega)
     (MulAction.mem_stabilizer_iff.mp hxG1) (MulAction.mem_stabilizer_iff.mp (h3 hx))
@@ -1521,7 +1518,7 @@ private theorem Zt_two_inf_centralizer_edgeSylow_one_eq (Y : Setup Γ G) (H : Y.
     rw [← Y.edgeSylow_zero]
     unfold Setup.edgeSylow
     rw [show (0 : ℤ) + 1 = 1 by norm_num, ← pCoreOf_conjSub, conjSub_inf,
-      conjSub_eq_of_mem hgG1, hG0n, inf_comm]
+      F7.conjSub_eq_of_mem hgG1, hG0n, inf_comm]
     congr 1
   calc Y.Zt 1 ⊓ Subgroup.centralizer (Y.edgeSylow 1 : Set G)
       = conjSub g (Y.Zt 1 ⊓ Subgroup.centralizer (Y.S : Set G)) := by
@@ -1615,14 +1612,14 @@ private theorem conjSub_S_eq_or_of_mem_Gi_one (Y : Setup Γ G) (H : Y.Sec5Hyp s 
       rw [← Y.edgeSylow_zero]
       unfold Setup.edgeSylow
       rw [show (0 : ℤ) + 1 = 1 by norm_num, ← pCoreOf_conjSub, conjSub_inf,
-        conjSub_eq_of_mem hc, ← stabilizer_smul_eq_conjSub, hc0, inf_comm]
+        F7.conjSub_eq_of_mem hc, ← stabilizer_smul_eq_conjSub, hc0, inf_comm]
     exact hSconj
   · right; left
     have hSconj : conjSub c Y.S = Y.edgeSylow 1 := by
       rw [← Y.edgeSylow_zero]
       unfold Setup.edgeSylow
       rw [show (0 : ℤ) + 1 = 1 by norm_num, ← pCoreOf_conjSub, conjSub_inf,
-        conjSub_eq_of_mem hc, ← stabilizer_smul_eq_conjSub, hc0, inf_comm]
+        F7.conjSub_eq_of_mem hc, ← stabilizer_smul_eq_conjSub, hc0, inf_comm]
       rw [show (1 : ℤ) + 1 = 2 by norm_num]
     exact hSconj
   · right; right
@@ -1631,12 +1628,12 @@ private theorem conjSub_S_eq_or_of_mem_Gi_one (Y : Setup Γ G) (H : Y.Sec5Hyp s 
         rw [← Y.edgeSylow_zero]
         unfold Setup.edgeSylow
         rw [show (0 : ℤ) + 1 = 1 by norm_num, ← pCoreOf_conjSub, conjSub_inf,
-          conjSub_eq_of_mem hc, ← stabilizer_smul_eq_conjSub, hc0, inf_comm]
+          F7.conjSub_eq_of_mem hc, ← stabilizer_smul_eq_conjSub, hc0, inf_comm]
       have h2 : conjSub g Y.S = pCoreOf 2 (Y.Gi 1 ⊓ MulAction.stabilizer G p) := by
         rw [← Y.edgeSylow_zero]
         unfold Setup.edgeSylow
         rw [show (0 : ℤ) + 1 = 1 by norm_num, ← pCoreOf_conjSub, conjSub_inf,
-          conjSub_eq_of_mem hg, ← stabilizer_smul_eq_conjSub, hgp, inf_comm]
+          F7.conjSub_eq_of_mem hg, ← stabilizer_smul_eq_conjSub, hgp, inf_comm]
       rw [h1, h2]
     exact hSconj
 
@@ -1656,7 +1653,7 @@ private theorem Z_one_le_sup_three (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     CFSG.Quasithin.RonanF713.isSylowTwoOf_exists_conj_le_loc hSylS hP.1 hP.2.1
   have hcPsyl : IsSylowTwoOf (conjSub c Y.S) (Y.Gi 1) := by
     have h := CFSG.Quasithin.F7.isSylowTwoOf_conj hSylS c
-    rwa [conjSub_eq_of_mem hcG1] at h
+    rwa [F7.conjSub_eq_of_mem hcG1] at h
   have hPeq : P = conjSub c Y.S := by
     have : Finite ↥(conjSub c Y.S) := finite_of_le_stabilizer Y.hyp hcPsyl.1
     exact (CFSG.GroupTheory.eq_of_isSylowTwoOf_of_le hP hcPsyl.2.1 hcPsyl.1 hcP).symm
@@ -1724,7 +1721,7 @@ private theorem sup_Q_eq_pCoreOf_of_K_invariant (Y : Setup Γ G) (H : Y.Sec5Hyp 
   rw [Setup.reverse_Q, Setup.reverse_Gi, Setup.reverse_Gi] at h
   rwa [show -(-j) = j by ring, show -(-j + 1) = j - 1 by ring] at h
 
-private theorem Zt_le_Q_one_of_ZtExt (Y : Setup Γ G) {r₀ : ℕ} (he : Y.ZtExt 0 r₀ r₀)
+public theorem Zt_le_Q_one_of_ZtExt (Y : Setup Γ G) {r₀ : ℕ} (he : Y.ZtExt 0 r₀ r₀)
     (heven : Even r₀) (hr1 : 1 ≤ r₀) : Y.Zt (r₀ : ℤ) ≤ Y.Q 1 := by
   have hZt2 : ∀ i : ℤ, IsPGroup 2 (Y.Zt i) := fun i => isPGroup_Zt Y i
   obtain ⟨k, hk⟩ := heven
@@ -2033,7 +2030,7 @@ private theorem Zt_one_le_sup_inf_centerOf (Y : Setup Γ G) (H : Y.Sec5Hyp s n�
     Y.isSylowTwoOf_edgeSylow_Gi 1
   have hSylC : IsSylowTwoOf (conjSub g Y.S) (Y.Gi 1) := by
     have h := CFSG.Quasithin.F7.isSylowTwoOf_conj hSylS g
-    rwa [conjSub_eq_of_mem hg] at h
+    rwa [F7.conjSub_eq_of_mem hg] at h
   have hAZ : A ≤ Y.Z 1 :=
     le_iSup₂_of_le (f := fun P (_ : IsSylowTwoOf P (Y.Gi 1)) => centerOf P ⊓ Y.Q 1)
       (a := A) Y.S hSylS (by simp [hA])
@@ -2059,7 +2056,7 @@ private theorem Zt_one_le_sup_inf_centerOf (Y : Setup Γ G) (H : Y.Sec5Hyp s n�
     rw [← Y.edgeSylow_zero]
     unfold Setup.edgeSylow
     rw [show (0 : ℤ) + 1 = 1 by norm_num, ← pCoreOf_conjSub, conjSub_inf,
-      conjSub_eq_of_mem hg, ← stabilizer_smul_eq_conjSub, hgp, inf_comm]
+      F7.conjSub_eq_of_mem hg, ← stabilizer_smul_eq_conjSub, hgp, inf_comm]
   have hKnC : Y.K ≤ Subgroup.normalizer (conjSub g Y.S : Set G) := by
     intro k hk
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -2070,7 +2067,7 @@ private theorem Zt_one_le_sup_inf_centerOf (Y : Setup Γ G) (H : Y.Sec5Hyp s n�
     have hkG : k ∈ Y.Gi 1 := Y.K_le_Gi 1 hk
     have hconjGi : conjSub k (Y.Gi 1 ⊓ MulAction.stabilizer G p) =
         Y.Gi 1 ⊓ MulAction.stabilizer G p := by
-      rw [conjSub_inf, conjSub_eq_of_mem hkG, conjSub_eq_of_mem hkp]
+      rw [conjSub_inf, F7.conjSub_eq_of_mem hkG, F7.conjSub_eq_of_mem hkp]
     rw [← pCoreOf_conjSub, hconjGi]
   have hCs : ∀ k ∈ Y.K, conjSub k (centerOf Y.S) = centerOf Y.S := by
     intro k hk

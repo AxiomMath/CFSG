@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.OmegaEight.Bridge3009
 
 public noncomputable section
 
@@ -25,8 +27,6 @@ theorem autW_spec {w : List ℤ} (hw : lettersOK 18 w = true) :
   chain_word_mem (hn := by norm_num) (hk := by rw [autS_size]; norm_num) (hb := by decide)
     autChain_ok.1 w (by rw [autS_size]; exact hw)
 
-theorem sylowT_le_autT' : sylowT ≤ autT := sylowT_le_autT
-
 theorem card_sylowT_subgroupOf
     : Nat.card (sylowT.subgroupOf autT) = 8192 := by
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe sylowT_le_autT).toEquiv, card_sylowT]
@@ -49,25 +49,6 @@ theorem coe_sylowA
       IsPGroup 2 (sylowT.subgroupOf autT))
     (show ¬ 2 ∣ (sylowT.subgroupOf autT).index by rw [index_sylowT]; norm_num)
   exact h
-
-theorem zpowers_le_normalizer_of_commute {G : Type*} [Group G] {x b : G} (h : x * b = b * x) :
-    Subgroup.zpowers x ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-  rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
-  have hc : ∀ k ∈ Subgroup.zpowers b, x * k * x⁻¹ = k := by
-    rintro _ ⟨n, rfl⟩
-    have : Commute x (b ^ n) := (Commute.zpow_right h n)
-    simp only [this.eq, mul_inv_cancel_right]
-  intro h'
-  constructor
-  · intro hh
-    rwa [hc h' hh]
-  · intro hh
-    have e : h' = x⁻¹ * (x * h' * x⁻¹) * x := by group
-    rw [e, show x⁻¹ * (x * h' * x⁻¹) * x = x * h' * x⁻¹ by
-      have := hc _ hh
-      calc x⁻¹ * (x * h' * x⁻¹) * x = x⁻¹ * (x * (x * h' * x⁻¹) * x⁻¹) * x := by rw [this]
-        _ = x * h' * x⁻¹ := by group]
-    exact hh
 
 theorem exists_conj_mem_sylowT
     {x b : Equiv.Perm (Fin 360)} (hx : x ∈ autT) (hb : b ∈ autT)
@@ -126,7 +107,7 @@ theorem sylowGens_rep {l : ℕ} (hl : l < 5) :
       permOfArr 360 sylowGens[l]! ∈ sylowT := by
   have h := chain_strong_spec (hn := by norm_num) (hk := by rw [sylowS_size]; norm_num)
     (hb := by decide) sylowChain_ok.1 l (by rw [sylowS_size]; omega)
-  rw [getElem!_rawInvs' (by rw [sylowS_size]; omega), sylowS_getElem_gens hl] at h
+  rw [KS.Raw.Orb.rawInvs_get (by rw [sylowS_size]; omega), sylowS_getElem_gens hl] at h
   exact h
 
 theorem sylowGensT_getElem! {l : ℕ} (hl : l < 5) :
@@ -141,7 +122,7 @@ theorem sylowGensInvT_getElem! {l : ℕ} (hl : l < 5) :
 
 theorem sylowReps_ok :
     (repArrs.all fun r => ordTest 360 2 (arrTable 360 r)) = true := by
-  have h := sylowReps_check
+  have h := CertificateChecks.KernelO8.sylowReps_k
   simp only [sylowRepsLitCheck, Bool.and_eq_true] at h
   exact h.1
 
@@ -264,7 +245,7 @@ theorem invs_ok :
       (∀ t ∈ conjArrs ++ mainArrs ++ repArrs, isInvA 360 t (invCand 360 t) = true) ∧
       (∀ ws ∈ cent0Words, ∀ w ∈ ws, isInvA 360 (omegaW w) (invCand 360 (omegaW w)) = true) ∧
       ∀ w ∈ fgWords, isInvA 360 (omegaW w) (invCand 360 (omegaW w)) = true := by
-  have h := invs_check
+  have h := CertificateChecks.KernelO8.invs_k
   simp only [invsCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -273,20 +254,15 @@ theorem sylowRepsCheck_ok : ∀ j < 38,
         (omegaBase.map Fin.val).toArray 0 (repArrs.getD j #[]) = decide (repTypes.getD j 0 < 3) ∧
       eqA 360 (conjArr (conjArrs.getD j #[]) (mainArrs.getD (repTypes.getD j 0) #[]))
         (repArrs.getD j #[]) = true := by
-  have h := sylowReps_check
+  have h := CertificateChecks.KernelO8.sylowReps_k
   simp only [sylowRepsLitCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range,
     beq_iff_eq] at h
   exact h.2
 
-theorem getD_mem_of_lt {α : Type*} {L : List α} {d : α} {j : ℕ} (hj : j < L.length) :
-    L.getD j d ∈ L := by
-  rw [List.getD_eq_getElem _ _ hj]
-  exact List.getElem_mem _
-
 theorem conjPerm_inv_spec {j : ℕ} (hj : j < 38) :
     Rep 360 (invCand 360 (conjArrs.getD j #[])) (conjPerm j)⁻¹ :=
   rep_inv_of_isInvA (conjPerm_spec hj).1 (invs_ok.2.1 _ (List.mem_append_left _
-    (List.mem_append_left _ (getD_mem_of_lt (by simpa [conjArrs, conjWords_length] using hj)))))
+    (List.mem_append_left _ (getD_mem_listT (by simpa [conjArrs, conjWords_length] using hj)))))
 
 theorem conj_mainPerm {j : ℕ} (hj : j < 38) :
     conjPerm j * mainPerm (repTypes.getD j 0) * (conjPerm j)⁻¹ = repPerm j :=
@@ -301,7 +277,7 @@ theorem repPerm_mem_omegaT_iff {j : ℕ} (hj : j < 38) :
 
 theorem cent0_ok : ∀ i < 5, ∀ w ∈ cent0Words.getD i [],
     commArr (omegaW w) (mainArrs.getD i #[]) = true := by
-  have h := cent0_check
+  have h := CertificateChecks.KernelO8.cent0_k
   simp only [cent0Check, List.all_eq_true, List.mem_range] at h
   exact h
 
@@ -310,7 +286,7 @@ theorem centPerm_comm
     centPerm i k * mainPerm i = mainPerm i * centPerm i k :=
   eq_of_eqA (rep_compA (centPerm_spec hi k).1 (mainPerm_spec hi).1)
     (rep_compA (mainPerm_spec hi).1 (centPerm_spec hi k).1)
-    (cent0_ok i hi _ (getD_mem_of_lt hk))
+    (cent0_ok i hi _ (getD_mem_listT hk))
 
 @[expose] def dGroup (x : Equiv.Perm (Fin 360)) : Subgroup (Equiv.Perm (Fin 360)) :=
   (omegaT ⊔ Subgroup.zpowers x) ⊓ Subgroup.centralizer {x}
@@ -337,7 +313,7 @@ theorem repGens_spec
       Rep 360 (invCand 360 ((repGens j).getD l #[]))
         (permOfArr 360 ((repGens j).getD l #[]))⁻¹ ∧
       permOfArr 360 ((repGens j).getD l #[]) ∈ dGroup (repPerm j) := by
-  have hinv := invs_ok.1 j hj _ (getD_mem_of_lt (d := #[]) hl)
+  have hinv := invs_ok.1 j hj _ (getD_mem_listT (d := #[]) hl)
   obtain ⟨h1, h2⟩ := rep_permOfArr hinv
   refine ⟨h1, h2, ?_⟩
   rw [repGens_length] at hl
@@ -409,16 +385,6 @@ theorem rgPerm_spec {j : ℕ} (hj : j < 38)
       group
     rw [e]
     exact acts_mul (acts_mul g1 a1) g2
-
-theorem exists_of_forall₂_mem_right {α β : Type*} {R : α → β → Prop} {l₁ : List α}
-    {l₂ : List β} (h : List.Forall₂ R l₁ l₂) {b : β} (hb : b ∈ l₂) : ∃ a ∈ l₁, R a b := by
-  induction h with
-  | nil => simp at hb
-  | cons hab _ ih =>
-    rcases List.mem_cons.1 hb with rfl | hb
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨a, ha, h⟩ := ih hb
-      exact ⟨a, List.mem_cons_of_mem _ ha, h⟩
 
 theorem toArray_map_getElem! {L : List (Array ℕ)} {f : Array ℕ → Table} {l : ℕ}
     (hl : l < L.length) : ((L.map f).toArray)[l]! = f (L.getD l #[]) := by
@@ -529,3 +495,25 @@ theorem five_conj
     _ = _ := by rw [e1, e2]
 
 end CFSG.EvenSmallLie.OmegaEight
+
+end
+
+namespace CFSG.LargeExtraspecial.DW.Insp
+open CFSG.EvenSmallLie.OmegaEight
+
+public theorem exists_conj_mem_sylowT_two {x : Equiv.Perm (Fin 360)}
+    (hx : x ∈ autT) (hx2 : orderOf x = 2) : ∃ a ∈ autT, a * x * a⁻¹ ∈ sylowT := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set x' : autT := ⟨x, hx⟩
+  have hX : IsPGroup 2 (Subgroup.zpowers x') := IsPGroup.of_card (n := 1) (by
+    rw [Nat.card_zpowers, Subgroup.orderOf_mk, hx2, pow_one])
+  obtain ⟨Q, hQ⟩ := hX.exists_le_sylow
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq autT sylowA Q
+  have h1 : x' ∈ (Q : Subgroup autT) := hQ (Subgroup.mem_zpowers x')
+  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
+    MulAut.smul_def, MulAut.inv_def, MulAut.conj_symm_apply, coe_sylowA,
+    Subgroup.mem_subgroupOf] at h1
+  refine ⟨(g⁻¹ : autT), (g⁻¹ : autT).2, ?_⟩
+  simpa using h1
+
+end CFSG.LargeExtraspecial.DW.Insp

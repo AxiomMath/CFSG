@@ -36,15 +36,12 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 import CFSG.Open.SplitBNPair
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -65,7 +62,6 @@ import CFSG.Quasithin.EmptyFaithful.S153E59A
 import CFSG.Quasithin.EmptyFaithful.T1515Der
 import CFSG.Quasithin.EmptyFaithful.T1531Final
 import CFSG.Quasithin.H13.A7NatMain
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Recognition.ModelBridges
 import CFSG.Quasithin.Vol2.Ch10SecB4
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -88,6 +84,8 @@ import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Certificate7014
 
 public section
 
@@ -125,7 +123,7 @@ theorem i167COrth_outer_model (hD : COrthLabelDict) (hRig : GGLabelRigidInput)
         catalogIs S (isOmPA (n + 1) 2)) ∨
       ∃ n k : ℕ, Odd n ∧ 1 ≤ k ∧ p ∣ 2 ^ k + 1 ∧ catalogIs (PSimple p J) (isOmPA n (2 ^ k)) ∧
         catalogIs S (isOmMA (n + 1) (2 ^ k)) := by
-  have hinj := i167COrth_conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hg : orderOf (e a₀) = p := by
     rw [MulEquiv.orderOf_eq, ← hαp, orderOf_injective _ hinj a₀]
   have hJm : IsComponentOf (J.map e.toMonoidHom)
@@ -142,7 +140,7 @@ theorem i167COrth_outer_model (hD : COrthLabelDict) (hRig : GGLabelRigidInput)
     ⟨((QuotientGroup.congr (Subgroup.center ↥J) (Subgroup.center ↥(J.map e.toMonoidHom)) eJ
       (Subgroup.map_center_eq eJ)).symm.trans eJ0).trans hpf⟩
   have key := i167COrth_fixed_gen hD hRig hb hQ hp hp2 hpq hdim hN hg hJm hJmp
-    (i167COrth_type167J_congr hpf hJt) hWitt
+    (type167J_of_equiv hpf hJt) hWitt
   rcases key with ⟨hp3, n, hn, hc, h2⟩ | ⟨n, k, hn, hk, hpk, hc, h2⟩
   · subst hp3
     exact Or.inl ⟨rfl, n, hn, (catalogIs_congr hpf).2 hc, (catalogIs_congr e).2 h2⟩

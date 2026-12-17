@@ -21,7 +21,7 @@ theorem four_blocks {r : ℕ} {U : Fin r → Submodule K (Fin d → K)}
     (horth : ∀ i j, i ≠ j → ∀ u ∈ U i, ∀ v ∈ U j, polB Q u v = 0) (hd : d ≤ 8)
     (ι : Fin 4 → Fin r) (hι : Function.Injective ι) :
     (∀ k, finrank K (U (ι k)) = 2) ∧ (U (ι 0) ⊔ U (ι 1)) ⊔ (U (ι 2) ⊔ U (ι 3)) = ⊤ := by
-  have hB : ∀ v, polB Q v v = 0 := fun v => OrdPNsOm.polar_self_charTwo v
+  have hB : ∀ v, polB Q v v = 0 := fun v => ChoiceTwoOm.polar_self_eq_zero v
   have h2 : ∀ a, 2 ≤ finrank K (U a) := fun a => two_le_finrank hB (hUnd a) (hUne a)
   have hsupnd : ∀ a b, a ≠ b → NondegOn (polB Q) (U a ⊔ U b) := fun a b hab =>
     nondegOn_sup (hUnd a) (hUnd b) fun u hu v hv => ⟨horth b a (Ne.symm hab) u hu v hv,

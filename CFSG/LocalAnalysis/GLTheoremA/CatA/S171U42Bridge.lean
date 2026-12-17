@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTResD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTResGU
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTFinZ
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTFinOmega
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.Components
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,12 +20,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S171
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.HardMathSupport.Solomon.Coordinator (lieOrderBridge_holds)
 open CFSG.HardMathSupport.Solomon.UniquenessMaximal (isComponentOf_eq_of_isQuasisimple)
-
-private theorem bridge_card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  have hp : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; rfl
-  omega
 
 private theorem bridge_card_quot_center_le (K : Type) [Group K] [Finite K] :
     Nat.card (K ⧸ Subgroup.center K) ≤ Nat.card K := by
@@ -39,9 +36,9 @@ theorem noAlt6CompOf_of_catalog {X Q : TauCeti.CFSGIndex → Prop}
     rw [← Subgroup.index_eq_card]
     exact Subgroup.index_dvd_card (Subgroup.center ↥L)
   have hL : CFSG.Open.GLAPComponent 3 L L :=
-    CFSG.RankThree.PartTwo.Sec4.Ronan148L.glaPComponent_three_self hq (h3q.trans hdvd)
+    HardMathSupport.Solomon.Coordinator.l514y0_glaPComponent_self hq (h3q.trans hdvd)
   obtain ⟨eA6⟩ := hA
-  have hK360 : Nat.card ↥K = 360 := (Nat.card_congr eA6.toEquiv).trans bridge_card_alt6
+  have hK360 : Nat.card ↥K = 360 := (Nat.card_congr eA6.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   by_cases hbC : b ∈ Subgroup.centralizer (L : Set G)
   ·
     have hLC : L ⊓ Subgroup.centralizer ({b} : Set G) = L :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoTableBI1
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigInputs
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -52,18 +54,6 @@ private theorem ggQ2s08d4_ne_six_reindex {n : ℕ} {X : CoxeterMatrix (Fin n)} {
     ∀ i j : ι, i ≠ j → (X.reindex e) i j ≠ 6 := by
   intro i j _ h
   exact hX (e.symm i) (e.symm j) (by simpa [CoxeterMatrix.reindex_apply] using h)
-
-private theorem ggQ2s08d4_A_ne_six (n : ℕ) (i j : Fin n) : CoxeterMatrix.A n i j ≠ 6 := by
-  simp only [CoxeterMatrix.A, Matrix.of_apply]
-  split_ifs <;> omega
-
-private theorem ggQ2s08d4_B_ne_six (n : ℕ) (i j : Fin n) : CoxeterMatrix.B n i j ≠ 6 := by
-  simp only [CoxeterMatrix.B, Matrix.of_apply]
-  split_ifs <;> omega
-
-private theorem ggQ2s08d4_D_ne_six (n : ℕ) (i j : Fin n) : ggCoxeterMatrixD n i j ≠ 6 := by
-  rw [ggCoxeterMatrixD_apply]
-  split_ifs <;> omega
 
 private theorem ggQ2s08d4_A_step (n m : ℕ) (hmn : m < n) (hm : m + 1 < n) :
     (fun a b : Fin n => a ≠ b ∧ CoxeterMatrix.A n a b ≠ 2)
@@ -135,10 +125,10 @@ private theorem ggQ2s08d4_D_chain (n m : ℕ) (hn : 3 ≤ n) (hmn : m < n) (hm :
   refine ⟨hne, ?_⟩
   rw [ggCoxeterMatrixD_apply]
   rw [ite_eq_right hne]
-  have hcart : CartanMatrix.D n ⟨m, hmn⟩ ⟨m + 1, hm⟩ = -1 := by
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff, true_and]
+  have hcart : (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨m, hmn⟩ ⟨m + 1, hm⟩ = -1 := by
+    simp only [D_apply', true_and]
     split_ifs <;> omega
-  rw [ite_eq_right (by rw [hcart]; norm_num)]
+  rw [ite_eq_right (by rw [show CartanMatrix.D n _ _ = -1 from hcart]; norm_num)]
   norm_num
 
 private theorem ggQ2s08d4_D_fork2 (n : ℕ) (hn : 3 ≤ n) :
@@ -152,10 +142,11 @@ private theorem ggQ2s08d4_D_fork2 (n : ℕ) (hn : 3 ≤ n) :
   refine ⟨hne, ?_⟩
   rw [ggCoxeterMatrixD_apply]
   rw [ite_eq_right hne]
-  have hcart : CartanMatrix.D n ⟨n - 3, by omega⟩ ⟨n - 2, by omega⟩ = -1 := by
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  have hcart : (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨n - 3, by omega⟩
+      ⟨n - 2, by omega⟩ = -1 := by
+    simp only [D_apply']
     split_ifs <;> omega
-  rw [ite_eq_right (by rw [hcart]; norm_num)]
+  rw [ite_eq_right (by rw [show CartanMatrix.D n _ _ = -1 from hcart]; norm_num)]
   norm_num
 
 private theorem ggQ2s08d4_D_fork1 (n : ℕ) (hn : 3 ≤ n) :
@@ -169,10 +160,11 @@ private theorem ggQ2s08d4_D_fork1 (n : ℕ) (hn : 3 ≤ n) :
   refine ⟨hne, ?_⟩
   rw [ggCoxeterMatrixD_apply]
   rw [ite_eq_right hne]
-  have hcart : CartanMatrix.D n ⟨n - 3, by omega⟩ ⟨n - 1, by omega⟩ = -1 := by
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  have hcart : (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨n - 3, by omega⟩
+      ⟨n - 1, by omega⟩ = -1 := by
+    simp only [D_apply']
     split_ifs <;> omega
-  rw [ite_eq_right (by rw [hcart]; norm_num)]
+  rw [ite_eq_right (by rw [show CartanMatrix.D n _ _ = -1 from hcart]; norm_num)]
   norm_num
 
 private theorem ggQ2s08d4_conn_D (n : ℕ) (hn : 3 ≤ n) :
@@ -221,23 +213,23 @@ theorem ggQ2s08d_label_connected {lab : LargeEvenLabel} (hlab : GGQ2S08BigLabel 
   · simp only [GGQ2LabelWeyl, hA] at hMW
     rcases hMW with ⟨e, rfl⟩
     exact ⟨ggQ2s08d4_conn_reindex e (ggQ2s08d4_conn_A lab.rank (by omega)),
-      ggQ2s08d4_ne_six_reindex (ggQ2s08d4_A_ne_six lab.rank) e⟩
+      ggQ2s08d4_ne_six_reindex (ggQ2mcr_A_ne_six lab.rank) e⟩
   · simp only [GGQ2LabelWeyl, hB] at hMW
     rcases hMW with ⟨e, rfl⟩
     exact ⟨ggQ2s08d4_conn_reindex e (ggQ2s08d4_conn_B lab.rank (by omega)),
-      ggQ2s08d4_ne_six_reindex (ggQ2s08d4_B_ne_six lab.rank) e⟩
+      ggQ2s08d4_ne_six_reindex (ggQ2x_Bn_ne_six lab.rank) e⟩
   · simp only [GGQ2LabelWeyl, hC] at hMW
     rcases hMW with ⟨e, rfl⟩
     exact ⟨ggQ2s08d4_conn_reindex e (ggQ2s08d4_conn_B lab.rank (by omega)),
-      ggQ2s08d4_ne_six_reindex (ggQ2s08d4_B_ne_six lab.rank) e⟩
+      ggQ2s08d4_ne_six_reindex (ggQ2x_Bn_ne_six lab.rank) e⟩
   · simp only [GGQ2LabelWeyl, hD] at hMW
     rcases hMW with ⟨e, rfl⟩
     exact ⟨ggQ2s08d4_conn_reindex e (ggQ2s08d4_conn_D lab.rank (by omega)),
-      ggQ2s08d4_ne_six_reindex (ggQ2s08d4_D_ne_six lab.rank) e⟩
+      ggQ2s08d4_ne_six_reindex (ggQ2mcr_D_ne_six lab.rank) e⟩
   · simp only [GGQ2LabelWeyl, hD] at hMW
     rcases hMW with ⟨e, rfl⟩
     exact ⟨ggQ2s08d4_conn_reindex e (ggQ2s08d4_conn_D lab.rank (by omega)),
-      ggQ2s08d4_ne_six_reindex (ggQ2s08d4_D_ne_six lab.rank) e⟩
+      ggQ2s08d4_ne_six_reindex (ggQ2mcr_D_ne_six lab.rank) e⟩
 
 end CFSG.StandardType
 

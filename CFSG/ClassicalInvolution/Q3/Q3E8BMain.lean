@@ -9,6 +9,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3NGStar
 public import CFSG.ClassicalInvolution.Q3.Q3WAM11Comp
 public import CFSG.ClassicalInvolution.Q3.Q3PStage
 public import CFSG.ClassicalInvolution.RouteD.TypeE8ExclR2Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -88,7 +91,7 @@ theorem r2_false3 (hB8 : TypeE8.E7FrameRelations 3 1) (hB9 : TypeE8.E7FrameInvol
     intro h1
     have hw : w₂ = w₁ := by
       rw [← inv_eq_of_mul_eq_one_right h1, inv_eq_of_mul_eq_one_right hw₁2]
-    have hle := Q3.card_closure_pair_le_four hz2 hw₁2 hzw₁
+    have hle := card_closure_pair_le_four hz2 hw₁2 hzw₁
     have hset : ({z, w₁, w₂} : Set G) = {z, w₁} := by
       subst hw
       ext y
@@ -96,12 +99,12 @@ theorem r2_false3 (hB8 : TypeE8.E7FrameRelations 3 1) (hB9 : TypeE8.E7FrameInvol
     rw [hset] at hcard
     omega
   have hxc : ¬ ({w₁ * w₂} : Set G) ⊆ Subgroup.center G :=
-    CoreAssembly.singleton_not_subset_center hnab hxne
+    not_subset_center_of_ne_one hnab hxne
   obtain ⟨ι, hι, ⟨D⟩⟩ := S.ih {w₁ * w₂} hxc
   have hK₁ : K ≤ Subgroup.centralizer ({w₁} : Set G) :=
-    NonClassical.le_centralizer_of_commutes hW₁.commutes_K hw₁.mem
+    le_centralizer_of_commutes3 hW₁.commutes_K hw₁.mem
   have hK₂ : K ≤ Subgroup.centralizer ({w₂} : Set G) :=
-    NonClassical.le_centralizer_of_commutes hW₂.commutes_K hw₂.mem
+    le_centralizer_of_commutes3 hW₂.commutes_K hw₂.mem
   have hw₁x : w₁ ∈ locLayer (conjClass3 K) z := le_centralizingLayer hW₁.1 hw₁.mem
   have hw₂x : w₂ ∈ locLayer (conjClass3 K) z := le_centralizingLayer hW₂.1 hw₂.mem
   have hrootE : ∀ {δ : Fin 7 → ℤ}, δ ∈ (TypeE8.D7 3 1).roots →
@@ -135,10 +138,10 @@ theorem r2_false3 (hB8 : TypeE8.E7FrameRelations 3 1) (hB9 : TypeE8.E7FrameInvol
     · exact Or.inl h
   obtain ⟨e, he⟩ := hLayer _ hTF
   have hKx : K ∈ centralizingMembers (conjClass3 K) {w₁ * w₂} :=
-    ⟨c.hK, le_centralizer_mul_of_le3 hK₁ hK₂⟩
+    ⟨c.hK, le_centralizer_mul_of_le hK₁ hK₂⟩
   have hβx : β ∈ centralizingMembers (conjClass3 K) {w₁ * w₂} :=
-    ⟨hβ, le_centralizer_mul_of_le3 (NonClassical.le_centralizer_of_commutes hβ₁ hw₁.mem)
-      (NonClassical.le_centralizer_of_commutes hβ₂ hw₂.mem)⟩
+    ⟨hβ, le_centralizer_mul_of_le (le_centralizer_of_commutes3 hβ₁ hw₁.mem)
+      (le_centralizer_of_commutes3 hβ₂ hw₂.mem)⟩
   obtain ⟨φ, hφ, hφK⟩ := exists_visible_equiv_D8_3 c hw₁x hw₂x hψ₁ hψ₂ hK₁ hK₂ hTF hTvis hLvis
     hNρ.1 hNρ.2.1 hNρ.2.2 hV1 e he
   have hAF : conjSub g (TypeE8.Rroot 3 1 δm) ∈ TypeE8.F7 3 1 := (hB8 g δm δm hδm hδm).1
@@ -162,19 +165,19 @@ theorem r2_false3 (hB8 : TypeE8.E7FrameRelations 3 1) (hB9 : TypeE8.E7FrameInvol
       N ∈ centralizingMembers (conjClass3 K) {w₁ * w₂, z} := fun hδ hN hev =>
     NonClassical.mem_centralizingMembers_pair.mpr ⟨hvis hδ hN hev, hN.1.2⟩
   have hW₁x : W₁ ∈ centralizingMembers (conjClass3 K) {w₁ * w₂} :=
-    ⟨hW₁.mem_Ω, le_centralizer_mul_of_le3 (isSubnormal_le hw₁.subnormal)
-      (NonClassical.le_centralizer_of_commutes hW₁₂ hw₂.mem)⟩
+    ⟨hW₁.mem_Ω, le_centralizer_mul_of_le (Open.IsSubnormal.le hw₁.subnormal)
+      (le_centralizer_of_commutes3 hW₁₂ hw₂.mem)⟩
   have hW₂x : W₂ ∈ centralizingMembers (conjClass3 K) {w₁ * w₂} :=
-    ⟨hW₂.mem_Ω, le_centralizer_mul_of_le3
-      (NonClassical.le_centralizer_of_commutes (Gaps.commutes_symm hW₁₂) hw₁.mem)
-      (isSubnormal_le hw₂.subnormal)⟩
+    ⟨hW₂.mem_Ω, le_centralizer_mul_of_le
+      (le_centralizer_of_commutes3 (Commutes.symm hW₁₂) hw₁.mem)
+      (Open.IsSubnormal.le hw₂.subnormal)⟩
   have hW₁v : W₁ ∈ centralizingMembers (conjClass3 K) {w₁ * w₂, z} :=
     NonClassical.mem_centralizingMembers_pair.mpr ⟨hW₁x, hW₁.1.2⟩
   have hW₂v : W₂ ∈ centralizingMembers (conjClass3 K) {w₁ * w₂, z} :=
     NonClassical.mem_centralizingMembers_pair.mpr ⟨hW₂x, hW₂.1.2⟩
   have hΩ := c.hΩ
   have hex := c.hex
-  obtain ⟨i₁, hKi⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K, hKx, rfl⟩)
+  obtain ⟨i₁, hKi⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K, hKx, rfl⟩)
   have hall : ∀ N ∈ centralizingMembers (conjClass3 K) {w₁ * w₂, z},
       locImg (conjClass3 K) (w₁ * w₂) N ≤ (D.hom i₁).range := fun N hN =>
     linked_le_range3 hΩ hex hP1xx hO3xx D (hlink N hN) hKi
@@ -204,7 +207,7 @@ theorem r2_false3 (hB8 : TypeE8.E7FrameRelations 3 1) (hB9 : TypeE8.E7FrameInvol
   subst ht1 hn1
   have hY : YData3 .POmegaPlus 8 := yData3_plus (by norm_num) hadm
   have hfin : Finite (modelUniv .POmegaPlus 8 3 1 Nat.prime_three).K :=
-    ModelFacts.finite_modelUniv (by norm_num) Nat.prime_three (modelFacts_isFundTag hft) hadm
+    ModelFacts.finite_modelUniv (by norm_num) Nat.prime_three (Asc77.isFundTag_modelFacts hft) hadm
   have hcf := hY.central
   have hβi : locImg (conjClass3 K) (w₁ * w₂) β ≤ X.ψ.range := by
     rw [hXr]

@@ -92,8 +92,8 @@ theorem det_toGL (h : ↥H) :
   have e : ((toGL H h : LinearMap.GeneralLinearGroup F (Fin 3 → F)) :
       (Fin 3 → F) →ₗ[F] (Fin 3 → F)) = Matrix.toLin' ((h : GL (Fin 3) F) : Matrix _ _ F) := by
     refine LinearMap.ext fun v => ?_
-    rw [toGL_apply, Matrix.toLin'_apply]
-  rw [e, LinearMap.det_toLin']
+    rw [toGL_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+  rw [e, Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 variable (h2 : (2 : F) ≠ 0) (hH : ∀ g ∈ H, (g : Matrix (Fin 3) (Fin 3) F).det = 1)
   {B₀ : Subgroup ↥H} (hperf : ⁅B₀, B₀⁆ = B₀) {z : ↥H} (hzB : z ∈ B₀) (hz1 : z ≠ 1)

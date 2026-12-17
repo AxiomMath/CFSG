@@ -1,8 +1,11 @@
 module
 
-public import Certificates.Certificate7194
 public import CFSG.Quasithin.H13.L32NO3Model3
 public import CFSG.Quasithin.H13.L32NM22Model2
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.H13.Q1447Facts
+public import CFSG.Quasithin.H13.L32N1447Inputs
 
 public section
 
@@ -10,13 +13,10 @@ namespace CFSG.Quasithin.H13.Q1447Cert
 
 open Mat8Cert L1442M
 
-theorem q1447Check_eq : q1447Check = true :=
-  Certificates.certificate7194
-
 theorem q1447Check_parts :
     s7InvB = true ∧ g5InvB = true ∧ m22InvB = true ∧ (∀ c ∈ [0, 1], o3InvB c = true) ∧
       s7KB = true ∧ g5KB = true ∧ m22KB = true := by
-  have h := q1447Check_eq
+  have h := CertificateChecks.KernelH13.q1447Check_true
   simp only [q1447Check, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
@@ -173,7 +173,7 @@ theorem exists_conj_mem_of_card {G : Type*} [Group G] [Finite G] {Γ P : Subgrou
     exact hm (dvd_zero 2)
   have hfac : (Nat.card Γ).factorization 2 = a := by
     rw [hΓ, Nat.factorization_mul (by positivity) hm0, Nat.Prime.factorization_pow Nat.prime_two,
-      Finsupp.add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
+      add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
       add_zero]
   let F : Subgroup Γ := P.subgroupOf Γ
   have hF : Nat.card F = 2 ^ (Nat.card Γ).factorization 2 := by
@@ -217,7 +217,7 @@ theorem o3_big {c : ℕ} (hc : c < 2)
     4 < (Finset.univ.image fun v : Fin 8 → ZMod 2 =>
       (x : Matrix (Fin 8) (Fin 8) (ZMod 2)).mulVec v + v).card ∨
     ∀ v, (x : Matrix (Fin 8) (Fin 8) (ZMod 2)).mulVec v + v ≠ vec8 (O3Cert.vS c) := by
-  have h := q1447Check_parts.2.2.2.1 c (O3Cert.mem_zero_one hc)
+  have h := q1447Check_parts.2.2.2.1 c (CFSG.mem_zero_one hc)
   simp only [o3InvB, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
   rcases h _ ((O3Cert.mem_gam_iff hc x).mp hx) with (h' | h') | h'
   · rw [invol8_of hx1 hxx] at h'
@@ -228,7 +228,7 @@ theorem o3_big {c : ℕ} (hc : c < 2)
     rw [List.any_eq_false] at h'
     apply h' (code8 v) (List.mem_range.mpr (code8_lt v))
     rw [beq_iff_eq]
-    apply vec8_inj (O3Cert.xor_lt_256 (mv8_lt (valid8_colsOf _) _) (code8_lt v)) hvlt
+    apply vec8_inj (CFSG.xor_lt_256 (mv8_lt (valid8_colsOf _) _) (code8_lt v)) hvlt
     rw [vec8_xor, ← mulVec_vec8, vec8_code8, hv]
 
 theorem conjB_spec {L : List (List ℕ × List ℕ × List ℕ)} {Γl Yl : List (List ℕ)} {m : ℕ}

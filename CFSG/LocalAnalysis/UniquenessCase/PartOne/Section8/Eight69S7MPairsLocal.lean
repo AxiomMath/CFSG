@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLCentOverSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLFiveLocal
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight69S7MPairsDefs
+import CFSG.Shared.Certificates.Kernel.MaxD2.McLP.Glue
 
 public section
 
@@ -25,7 +26,7 @@ private theorem mcl_check_parts :
       Certificates.MaxD2Heis.checkHTorus mclFiveDataP = true ∧
       Certificates.MaxD2Heis.checkHCent mclFiveDataP = true ∧
       Certificates.MaxD2Perm.checkMax mclFiveDataP = true := by
-  have h := CFSG.AGLEmbeddingD2.mcl_five_check_P
+  have h := CertificateChecks.KernelMaxD2.McLP.mcl_heis
   simpa only [Certificates.MaxD2Heis.checkHeis, Bool.and_eq_true, and_assoc] using h
 
 private theorem mcl_checkInv :
@@ -151,7 +152,7 @@ theorem mcl_exists_dcoset :
     rw [gsub_mclAB]
     exact CFSG.Sporadic.Schreier.card_mclP
   have h := exists_dcoset_of_checkHeis (D := mclFiveDataP) (S := mclAB) mcl_hgs hcard
-    (CFSG.AGLEmbeddingD2.mcl_five_check_P)
+    (CertificateChecks.KernelMaxD2.McLP.mcl_heis)
   rw [gsub_mclAB, mcl_repW_length] at h
   intro y hy
   obtain ⟨i, hi, a, ha, b, hb, hyab⟩ := h y hy

@@ -25,11 +25,11 @@ theorem isSolvable_borelL_sup_ch615 (c : Cx615C G T M L V H n) :
     infer_instance
   have hBs : Group.IsSolvable ↥(borelL T L) := by
     rw [← h.borelL_eq_sup hD, sup_comm]
-    exact A3.isSolvable_sup_of_le_normalizer (hD.1.trans inf_le_right)
+    exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer (hD.1.trans inf_le_right)
   have : Group.IsSolvable ↥T := by
     have := h.sylow.1.isNilpotent
     infer_instance
-  exact A3.isSolvable_sup_of_le_normalizer h.T_le_normalizer_borel
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer h.T_le_normalizer_borel
 
 
 theorem sup_eq_borelL_sup_ch615 (c : Cx615C G T M L V H n) :

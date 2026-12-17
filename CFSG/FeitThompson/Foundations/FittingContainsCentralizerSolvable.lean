@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Foundations.NormalContainsMinimalNormal
 import CFSG.FeitThompson.Foundations.MinimalNormalSolvableElemAbelian
 import CFSG.FeitThompson.Foundations.MinimalNormalInFittingCenter
 import CFSG.FeitThompson.Foundations.NormalNilpotentInFitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -82,7 +84,7 @@ theorem le_fittingRaw_of_le_centralizer_fittingRaw [Finite G] [Group.IsSolvable 
 theorem centralizer_fittingRaw_eq_map_center (G : Type*) [Group G] [Finite G]
     [Group.IsSolvable G] : centralizer (fittingRaw G : Set G) =
       (center ↥(fittingRaw G)).map (fittingRaw G).subtype := by
-  rw [map_center_subtype_eq_inf_centralizer, inf_comm,
+  rw [center_map_subtype_eq_inf_centralizer, inf_comm,
     inf_eq_left.2 (centralizer_fittingRaw_le_fittingRaw G)]
 
 end

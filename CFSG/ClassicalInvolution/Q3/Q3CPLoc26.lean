@@ -46,7 +46,7 @@ theorem exists_W_of_hypOmegaGen {Ω : Set (Subgroup G)}
   obtain ⟨η, hη, hηinv⟩ :=
     Disconnected.AschTight.Sec6Gen.exists_invariant_mem_etaSet hgen S
   have hSN : (S : Subgroup G) ≤ Subgroup.normalizer ((⨆ U ∈ η, U : Subgroup G) : Set G) :=
-    Thompson.le_normalizer_biSup_of_acts hηinv
+    RouteD.TWT4.le_normalizer_iSup_of_forall hηinv
   exact ⟨⨆ U ∈ η, U, ⟨η, ⟨S, hη, hηinv⟩, rfl⟩, iSup₂_le fun U hU => (hη.1 hU).2,
     fun s hs' => mem_normalizer_iff_conjSub_eq.mp (hSN hs')⟩
 
@@ -91,10 +91,10 @@ theorem exists_raw_containing_sylow (hz : IsClassicalMember3 K z) {M₀ : Subgro
     (hM₀ : M₀ ∈ conjClass3 K) (hw : IsClassicalMember3 M₀ w) {P : Subgroup G}
     (hP : IsSylow2In P (satU (.sl2 3 1) M₀ w)) :
     ∃ M₁ : Subgroup G, M₁ ∈ conjClass3 K ∧ IsClassicalMember3 M₁ w ∧ IsSylow2In P M₁ := by
-  obtain ⟨P₀, hP₀⟩ := exists_isSylow2In M₀
+  obtain ⟨P₀, hP₀⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In M₀
   have hP₀' : IsSylow2In P₀ (satU (.sl2 3 1) M₀ w) := isSylow2In_satU hw hP₀
   obtain ⟨x, hx, hxP⟩ :=
-    Disconnected.AschTight.Sec6Gen.exists_conjSub_eq_of_isSylow2In hP₀' hP
+    Thompson.exists_conj_of_isSylow2In hP₀' hP
   have hxc : x ∈ Subgroup.centralizer ({w} : Set G) := satU_le_centralizer hw hx
   have hxw : x * w * x⁻¹ = w := by
     have := Subgroup.mem_centralizer_singleton_iff.mp hxc
@@ -140,7 +140,7 @@ theorem aEmptyAt_of_not_a2 (hnab : ∃ a b : G, a * b ≠ b * a) (hz : IsClassic
     exact satClass_eq_of_involution_eq hnab hz hΔ hB hC hJΩ hM hyw' hwu
   have hcomm : Commutes M₀ J₀ :=
     commutes_of_not_a2Configuration3 hz hA2 hM₀ hJ₀ hw hy hne hyw.symm
-  obtain ⟨P, hP⟩ := exists_isSylow2In J₀
+  obtain ⟨P, hP⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In J₀
   have hPc : P ≤ Subgroup.centralizer ({w} : Set G) := fun p hp =>
     Subgroup.mem_centralizer_singleton_iff.mpr ((hcomm w hw.mem p (hP.1 hp)).symm)
   have hPN : P ≤ Subgroup.normalizer ((satU (.sl2 3 1) M₀ w : Subgroup G) : Set G) :=
@@ -336,7 +336,7 @@ theorem loc26_of_thinData (h67 : L67Gen) (hnab : ∃ a b : G, a * b ≠ b * a)
         _ = y * (z₁ * (y⁻¹ * k * y)) * y⁻¹ := by rw [h1]
         _ = (y * z₁ * y⁻¹) * k := by group
         _ = z₁ * k := by rw [hy1]
-    obtain ⟨P, hP⟩ := exists_isSylow2In (conjSub y K₂)
+    obtain ⟨P, hP⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In (conjSub y K₂)
     have hX : z₂' ∈ nbrSpan3 (conjClass3 K) K₁ :=
       mem_nbrSpan3_of_involution hC he.mem₁ he.cls₁ hmem hcls hne hcomm ⟨P, hP, hP.1.trans hle⟩
     have hcong := h.congr z₂' hX z₂ h.z₂_mem hcls.isCentralInvolution.sq hz2sq hcls.ne_one
@@ -405,8 +405,8 @@ theorem typeC3NbhdNotThinFree_of_loc26 (h67 : L67Gen) (hcore : Loc26False3) :
   have hK₂Ω := satU_mem_satClass hz he.mem₂ he.cls₂
   have hu₁ := isUniqueInvolution_satU he.cls₁
   have hu₂ := isUniqueInvolution_satU he.cls₂
-  obtain ⟨R, hR⟩ := exists_isSylow2In K₁
-  obtain ⟨T, hT⟩ := exists_isSylow2In K₂
+  obtain ⟨R, hR⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In K₁
+  obtain ⟨T, hT⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In K₂
   have hTc : T ≤ Subgroup.centralizer (R : Set G) := fun t ht =>
     Subgroup.mem_centralizer_iff.mpr fun r hr => he.comm r (hR.1 hr) t (hT.1 ht)
   have hTR2 : IsPGroup 2 ↥(T ⊔ R) :=

@@ -40,7 +40,7 @@ theorem normalizer_baum_le_case2_ne
       (vOne_ne_one D) hvH htr hρC with hY | ⟨x, hx, hx3⟩
   · set w := t⁻¹ * vOne D * t with hw
     have hwV : w ∈ CFSG.conjugate (fsuUL T L I) t := by
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [hw, mul_assoc] using hv₁
     have hw1 : w ≠ 1 := by
       intro h
@@ -95,11 +95,11 @@ theorem normalizer_baum_le_case2_ne
             (commutator_conjugate_eq_bot h113 h37 hyp h2 hb ht htn))
         refine C10E4.false_of_isHat hhat hz₀J hz₀C hz₀3 h3J hT1J hb.2
           (SecA.isSylowTwoOf_inf hyp.fsu.maximal.1) (fun s hs => ?_) hLJ hx₅L hx₅ hzw hz3 hzL
-          (mem_conjugate_iff'.mp hzLt)
+          (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hzLt)
         refine ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hs.1) ht, ?_⟩
         apply Subgroup.centralizer_le_normalizer
         apply hLtC
-        rw [mem_conjugate_iff']
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hs.2
   · exact false_of_orderOf_eq_three D h1013 h113 h37 h38 h3228 h2 hb ht htn hx.2 (hHS hx.1) hx3
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.OperatorJordanHolderJH1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -203,17 +204,17 @@ theorem sq_mem_of_isYSimple [Finite G] {Y C S : Subgroup G} (h : IsYSimple Y C S
       rw [e]
       exact hC haC (hyc _ hz')
   have hSW : S ≤ Subgroup.normalizer (W : Set G) := fun s hs =>
-    mem_normalizer_of_conj_mem_of fun y hy =>
+    mem_normalizer_of_forall_conj_mem fun y hy =>
       hconj s (Subgroup.le_normalizer hs) (hSC hs) y hy
   have hYW : Y ≤ Subgroup.normalizer (W : Set G) := fun a ha =>
-    mem_normalizer_of_conj_mem_of fun y hy => hconj a (hYS ha) (hYC ha) y hy
+    mem_normalizer_of_forall_conj_mem fun y hy => hconj a (hYS ha) (hYC ha) y hy
   rcases hmax W hCW hWS hSW hYW with hWC | hWS'
   ·
     exfalso
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hN : (C.subgroupOf S).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hlt.le).mpr hSC
-    obtain ⟨s, hsS, hsC⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨s, hsS, hsC⟩ := exists_mem_notMem_of_lt hlt
     have hP : IsPGroup 2 (↥S ⧸ C.subgroupOf S) := h2.to_quotient _
     have hnt : Nontrivial (↥S ⧸ C.subgroupOf S) := by
       refine nontrivial_of_ne (QuotientGroup.mk ⟨s, hsS⟩) 1 fun h1 => hsC ?_

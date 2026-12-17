@@ -2,30 +2,15 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
 namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12
 
 open Subgroup CFSG CFSG.GH74.GLS.Stage2.Local
-
-theorem card_center_q8 : Nat.card (center (QuaternionGroup 2)) = 2 := by
-  have h : ∀ g : QuaternionGroup 2, (∀ h, g * h = h * g) ↔ (g = 1 ∨ g = QuaternionGroup.a 2) := by decide
-  rw [Nat.card_eq_two_iff]
-  refine ⟨⟨1, one_mem _⟩, ⟨QuaternionGroup.a 2, ?_⟩, ?_, ?_⟩
-  · rw [Subgroup.mem_center_iff]
-    intro g
-    exact ((h (QuaternionGroup.a 2)).2 (Or.inr rfl) g).symm
-  · intro hh
-    have h2 : (1 : QuaternionGroup 2) ≠ QuaternionGroup.a 2 := by decide
-    exact h2 (congrArg Subtype.val hh)
-  · ext ⟨g, hg⟩
-    rw [Subgroup.mem_center_iff] at hg
-    have := (h g).1 (fun k => (hg k).symm)
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-    rcases this with rfl | rfl
-    · left; rfl
-    · right; rfl
 
 theorem inf_eq_center_of_q8 {P : Type} [Group P] [Finite P] {A B : Subgroup P}
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hcard : Nat.card ↥(A ⊓ B) = 2)
@@ -34,7 +19,7 @@ theorem inf_eq_center_of_q8 {P : Type} [Group P] [Finite P] {A B : Subgroup P}
   classical
   have hZcard : Nat.card ↥(center ↥A) = 2 := by
     rw [Nat.card_congr (Subgroup.centerCongr eA).toEquiv]
-    exact card_center_q8
+    exact quaternionEight_intrinsic_center_card
   have hle : (A ⊓ B).subgroupOf A ≤ center ↥A := by
     intro a ha
     rw [Subgroup.mem_subgroupOf] at ha
@@ -214,15 +199,6 @@ theorem BarShape.zc_mem_of_normal {P : Type} [Group P] [Finite P] {zc : P} (hP :
   · rw [← hk, hk2, h0] at huN
     simpa using huN
 
-
-theorem card_sup_mul_card_inf_of_normal' {G : Type*} [Group G] (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
 
 theorem BarShape.card_eq {P : Type} [Group P] [Finite P] {zc : P} (hP : BarShape P zc) :
     Nat.card P = 192 := by

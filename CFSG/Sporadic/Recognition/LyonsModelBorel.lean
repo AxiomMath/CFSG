@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Recognition.LyonsModelStage
 public import CFSG.Sporadic.Recognition.LyonsModelTransport
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -45,7 +47,7 @@ theorem yB_not_mem_zpowers_xB : yB ∉ zpowers xB := by
     refine eq_inv_of_mul_eq_one_left ?_
     rw [← pow_succ]
     exact hx3
-  rcases zpow_cases hx3 k with h | h | h
+  rcases zpow_eq_of_pow_three hx3 k with h | h | h
   · rw [h] at hk'
     exact hne1 hk'.symm
   · rw [h] at hk'
@@ -126,19 +128,6 @@ theorem x₂_mem_normX (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) : (x₂
 omit [Finite G] in
 theorem x₃_mem_normX (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) : (x₃ : G) ∈ NormX (x₁ : G) :=
   centralizer_le_normX (mem_centralizer_singleton_iff.2 (D.comm₃₁ S))
-
-omit [Finite G] in
-theorem x₁_pow_three (S : LyStd ρ x₁ x₂ x₃) : (x₁ : G) ^ 3 = 1 := by
-  have := congrArg Subtype.val S.pow₁
-  simpa using this
-
-omit [Finite G] in
-theorem x₁_ne_one (S : LyStd ρ x₁ x₂ x₃) : (x₁ : G) ≠ 1 := by
-  intro h
-  have : x₁ = 1 := Subtype.ext h
-  have h2 := S.rho₁
-  rw [this, map_one] at h2
-  exact absurd h2 (by decide)
 
 theorem isConj_of_five_dvd
     {K : Type*} [Group K] (e : K ≃* NativeSporadic.McL) {a b : K} (ha : orderOf a = 3)
@@ -324,7 +313,7 @@ theorem card_normalizer_zpowers_x₂
   have e : normalizer (zpowers (⟨(x₂ : G), x₂_mem_normX D S⟩ : ↥(NormX (x₁ : G))) :
       Set ↥(NormX (x₁ : G))) = (NN (x₁ : G) (x₂ : G)).subgroupOf (NormX (x₁ : G)) := by
     rw [NN, inf_subgroupOf_left, subgroupOf_normalizer_eq (zpowers_le.2 (x₂_mem_normX D S)),
-      subgroupOf_zpowers_of_mem (x₂_mem_normX D S)]
+      zpowers_subgroupOf_eq (x₂_mem_normX D S)]
   have hle : NN (x₁ : G) (x₂ : G) ≤ NormX (x₁ : G) := inf_le_left
   rw [e, Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv]
   exact D.card_NN' S
@@ -339,7 +328,7 @@ variable {G : Type} [Group G] [Finite G] {t : G}
 
 theorem normal_zpowers_normX {H : Type*} [Group H] (X : H) :
     (zpowers (⟨X, self_mem_normX X⟩ : ↥(NormX X))).Normal := by
-  rw [← subgroupOf_zpowers_of_mem (self_mem_normX X)]
+  rw [← zpowers_subgroupOf_eq (self_mem_normX X)]
   exact (normal_subgroupOf_iff_le_normalizer (zpowers_le.2 (self_mem_normX X))).2 le_rfl
 
 theorem inv_centre_normX (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :

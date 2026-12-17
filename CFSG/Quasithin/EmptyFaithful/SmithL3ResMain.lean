@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.EmptyFaithful.S151TBA7Aut
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -18,36 +19,12 @@ open scoped Pointwise
 
 variable {G : Type} [Group G]
 
-theorem relIndex_sup_left_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  unfold Subgroup.relIndex Subgroup.index
-  symm
-  apply Nat.card_congr
-  refine Equiv.ofBijective (Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)) ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)).injective, ?_⟩
-  intro q
-  obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk_surjective q
-  have hy' : y ∈ (A : Set G) * (B : Set G) :=
-    (Subgroup.coe_mul_of_right_le_normalizer_left A B hB) ▸ hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-  refine ⟨QuotientGroup.mk ⟨a, ha⟩, ?_⟩
-  rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  simpa using hb
-
-theorem relIndex_sup_right_of_le_normalizer {B A : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hA
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hA
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B hA).toEquiv.symm
-
 theorem isSylowTwoOf_sup_of_inf {L S : Subgroup G} (hSL : S ≤ Subgroup.normalizer (L : Set G))
     (hS2 : IsPGroup 2 ↥S) (hsyl : IsSylowTwoOf (S ⊓ L) L) : IsSylowTwoOf S (L ⊔ S) := by
   refine ⟨le_sup_right, hS2, ?_⟩
   have hT : S ⊓ L ≤ Subgroup.normalizer (L : Set G) := inf_le_left.trans hSL
   have h2 : S.relIndex (L ⊔ S) = (S ⊓ L).relIndex (L ⊔ (S ⊓ L)) := by
-    rw [relIndex_sup_left_of_le_normalizer hSL, relIndex_sup_left_of_le_normalizer hT]
+    rw [LocalAnalysis.WeakClosure81.relIndex_sup_eq_relIndex_of_le_normalizer hSL, LocalAnalysis.WeakClosure81.relIndex_sup_eq_relIndex_of_le_normalizer hT]
     unfold Subgroup.relIndex
     congr 1
     ext x
@@ -78,7 +55,7 @@ theorem not_isG2Two_quot {L R : Subgroup G} (hcard : Nat.card (↥L ⧸ CFSG.pCo
     have := Subgroup.relIndex_mul_card (H := L) (K := L ⊔ R)
     rwa [inf_eq_left.mpr le_sup_left] at this
   have h4 : L.relIndex (L ⊔ R) ∣ Nat.card ↥R := by
-    rw [sup_comm, relIndex_sup_right_of_le_normalizer hRN]
+    rw [sup_comm, H13.L32A.C.relIndex_sup_eq hRN]
     exact Subgroup.relIndex_dvd_card L R
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hR
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥L))
@@ -111,8 +88,8 @@ theorem pCoreOf_le_of_msPair {G₀ R N : Subgroup G} (hMS : IsMSPair G₀ R)
       rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h3 with h | h
       · exact hP.2.2 h
       · exact hodd h
-    have hPN : IsSylowTwoOf P N := isSylowTwoOf_of_le_of_le' hPG (hP.1.trans hHN) hNG
-    have hON : pCoreOf 2 N ≤ H := (pCoreOf_two_le_of_isSylowTwoOf hPN).trans hP.1
+    have hPN : IsSylowTwoOf P N := ya7_isSylowTwoOf_restrict hPG (hP.1.trans hHN) hNG
+    have hON : pCoreOf 2 N ≤ H := (F53Push.pCoreOf_le_of_sylow hPN).trans hP.1
     exact le_pCoreOf_of_le_normalizer 2 hON (hHN.trans (le_normalizer_pCoreOf 2 N))
       (pCoreOf_isPGroup 2 N)
   · exact (hG2 hg2).elim

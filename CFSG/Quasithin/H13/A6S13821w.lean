@@ -136,7 +136,7 @@ theorem binaryNaturalSL_of_isoMod_v {H : Subgroup G} (hH : H ∈ S.Hz)
   have hreal : (FFModel.nat (CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2))).Realizes
       (autSec (autOn K (conjClosure S.V3 H)) ⊤
         ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))) ⊤ ⊥ :=
-    SmithD37.realizes_of_mulEquiv _ rfl rfl (fun γ => G64.natAct_one_right γ) _ β π hπs
+    SmithD37.realizes_of_mulEquiv _ rfl rfl (fun γ => FFC.natAct_one_right γ) _ β π hπs
       (fun γ u => hπ₀ γ u)
   have hfix : fixV (autSec (autOn K (conjClosure S.V3 H)) ⊤
       ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))) = ⊥ := by

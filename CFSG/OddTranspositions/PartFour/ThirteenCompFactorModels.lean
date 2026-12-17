@@ -11,6 +11,8 @@ import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinusSmall
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGroupProofsC
 public import CFSG.LieType.Simplicity.Suzuki
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LN1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.RankThree.PartOne.K159.Klein
 
 public section
 
@@ -24,7 +26,6 @@ open CFSG.LieType.Universal.Spin (quadPlus coe_quadPlus quadMinus
 open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb
 open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinus
   (finrank_minusSpace_small exists_quadMinus_ne_zero_small nonempty_range_equiv_statedOmega)
-open CFSG.SeitzReduction.F4Pilot (charP_two_of_natCard_eq_two_pow)
 
 theorem oddTranspFactor_of_mulEquiv {T T' : Type} [Group T] [Group T'] (e : T ≃* T')
     (h : OddTranspFactor T) : OddTranspFactor T' := by
@@ -127,10 +128,6 @@ theorem of_statedClassicalModel {Y : Type} [Group Y] {t : StatedLieTag} {n p f :
 
 end OddTranspFactors
 
-private theorem four_le_two_pow {f : ℕ} (hf : 2 ≤ f) : 4 ≤ 2 ^ f :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-
 section Classical
 
 variable {F : Type} [Field F] [Finite F] {f : ℕ}
@@ -162,7 +159,7 @@ theorem oddTranspFactors_statedSL_four (hF : Nat.card F = 2 ^ f) (hf : 1 ≤ f) 
 
 theorem oddTranspFactors_statedSp (k : ℕ) (hF : Nat.card F = 2 ^ f) (hf : 2 ≤ f) :
     OddTranspFactors ↥(StatedSp k F) := by
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   have h4 := four_le_two_pow hf
   rcases (by omega : k = 0 ∨ k = 1 ∨ 2 ≤ k) with rfl | rfl | hk
   · exact OddTranspFactors.of_commute fun a b =>
@@ -194,7 +191,7 @@ variable {F : Type} [Field F] [Finite F] {f : ℕ}
 
 theorem oddTranspFactors_orthogonalPlus {k : ℕ} (hk : 2 ≤ k) (hF : Nat.card F = 2 ^ f)
     (hf : 2 ≤ f) : OddTranspFactors ↥(CFSG.PGLModel.orthogonalPlus k F) := by
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   rcases (by omega : k = 2 ∨ k = 3 ∨ 4 ≤ k) with rfl | rfl | hk4
   · have hle : (OmegaPlusCell.jProd (F := F)).range ≤ orthGroup (StatedQuadPlus 2 F) := by
       rintro _ ⟨x, rfl⟩
@@ -225,7 +222,7 @@ theorem oddTranspFactors_orthogonalPlus {k : ℕ} (hk : 2 ≤ k) (hF : Nat.card 
 theorem oddTranspFactors_orthogonalMinus {k : ℕ} (hk : 1 ≤ k) (hF : Nat.card F = 2 ^ f)
     (hf : 2 ≤ f) {b c : F} (hbc : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
     OddTranspFactors ↥(CFSG.PGLModel.orthogonalMinus k F b c) := by
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   refine OddTranspFactors.of_commutator
     ((?_ : OddTranspFactors ↥(StatedOmega (StatedQuadMinus (k + 1) F b c))).of_mulEquiv
       (commutatorOrthogonalMinusEquiv k F b c).symm)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsF
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +24,7 @@ theorem gmg_mem_T₁_of_commute_t {c : G} (hc : c ∈ U₁) (hct : c * t = t * c
   have hσ : c * t * c⁻¹ * t⁻¹ ∈ szA₁ (szT₁ L T) := by
     rw [hct, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
-  obtain ⟨y, hy, r, hr, rfl⟩ := ncyc_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS)
+  obtain ⟨y, hy, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS)
     (hL.muOne_mem_sup_of_comm_t_mem_szA₁ hS hc hσ)
   have hyt : y * t = t * y := mem_centralizer_iff.mp hS.start.mem_centralizer_szT₁ y hy
   have hrt : r * t = t * r := by

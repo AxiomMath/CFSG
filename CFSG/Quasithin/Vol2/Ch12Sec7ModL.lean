@@ -35,7 +35,7 @@ theorem XOf_le_normalizer_subG
   apply le_normalizer_of_maps
   intro x hxX w hw
   obtain ⟨hwV, hwl⟩ := hw
-  have hxN : x ∈ Subgroup.normalizer (V : Set G) := L_le_normalizer h (XOf_le L hxX)
+  have hxN : x ∈ Subgroup.normalizer (V : Set G) := L5.le_normalizer_V h (L5.XOf_le L hxX)
   have hm := (Subgroup.mem_normalizer_iff.1 hxN w).1 hwV
   have e : C.cd ⟨x * w * x⁻¹, hm⟩ = (C.cB (conjAct V ⟨x, hxN⟩)).app (C.cd ⟨w, hwV⟩) :=
     cd_conj C hxN ⟨w, hwV⟩

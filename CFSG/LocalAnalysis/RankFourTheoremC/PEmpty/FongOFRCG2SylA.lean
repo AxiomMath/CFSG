@@ -65,14 +65,14 @@ theorem reeG2_sylow_cyclic_of_dvd_sub_one (a : ℕ) (ha : 1 ≤ a) (K : Type) [F
     (MulEquiv.isCyclic (Subgroup.subgroupOfEquivOfLe hle)).2 hH0cyc
   have hΓcard : Nat.card (ReeTag.G2.reeGamma K a) =
       Nat.card K ^ 3 * (Nat.card K ^ 3 + 1) * (Nat.card K - 1) := by
-    rw [CFSG.HardMathSupport.Lang.Coordinator.card_reeGamma_G2_eq hK, ← hK]
+    rw [SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 hK, ← hK]
   have : Finite (ReeTag.G2.reeGamma K a) :=
     Nat.finite_of_card_ne_zero (by rw [hΓcard]; exact mul_ne_zero hm0 hn0)
   have hC : (Nat.card (ReeTag.G2.reeGamma K a)).factorization p ≤
       (Nat.card ((ReeTag.G2.reeFixedTorus K a).subgroupOf (ReeTag.G2.reeGamma K a))).factorization
         p := by
     rw [hΓcard, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, hH0card,
-      Nat.factorization_mul hm0 hn0, Finsupp.add_apply,
+      Nat.factorization_mul hm0 hn0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd (not_dvd_cube_mul_cube_add_one hp hp5 (by omega) hpq),
       zero_add]
   exact CFSG.SectionRank.sylow_isCyclic_of_cyclic_subgroup

@@ -18,10 +18,6 @@ open CFSG.LieType.Universal.Symplectic.SpExtras
 
 variable {k n : ℕ} {F : Type} [Field F]
 
-private theorem borel86_spn_ext {g h : ↥(StatedSp k F)}
-    (H : ∀ y : Fin k ⊕ Fin k → F, spEnd g y = spEnd h y) : g = h :=
-  spLin_injective (Units.ext (LinearMap.ext H))
-
 private theorem borel86_spn_spForm_eq_form (u v : Fin k ⊕ Fin k → F) :
     spForm k F u v = form u v := by
   rw [spForm_apply]
@@ -45,13 +41,6 @@ theorem borel86_spn_eq_spTransvection {t₀ : ↥(StatedSp k F)}
     rw [borel86_spn_spForm_eq_form, form_antisymm u y]
     ring]
   exact add_comm _ _
-
-theorem borel86_spn_spTransvection_param_zero (a : Fin k ⊕ Fin k → F) :
-    spTransvection a (0 : F) = 1 := by
-  apply borel86_spn_ext
-  intro y
-  rw [spEnd_spTransvection, spEnd_one, one_apply_eq_self]
-  simp
 
 theorem borel86_spn_exists_smul_of_spTransvection_eq {a b : Fin k ⊕ Fin k → F} {s t : F}
     (ha : a ≠ 0) (ht : t ≠ 0) (h : spTransvection b s = spTransvection a t) :
@@ -134,7 +123,7 @@ theorem borel86_spn_exists_conj_spTransvection [Finite F] (hF : Nat.card F = 2 ^
   have hr0 : r ≠ 0 := by
     intro h0
     exact (div_ne_zero hs hc) (by rw [hr, h0, mul_zero])
-  obtain ⟨h, hh⟩ := exists_spEnd_eq ha (smul_ne_zero hr0 ha)
+  obtain ⟨h, hh⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' ha (smul_ne_zero hr0 ha)
   exact ⟨h, by
     rw [CFSG.RankThree.PartOne.CTP.spTransvection_conj, hh,
       CFSG.RankThree.PartOne.CTP.spTransvection_smul]

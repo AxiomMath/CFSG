@@ -112,8 +112,8 @@ theorem false_of_twinE4 (hC : TwinSecCtx X Φ)
   have hc : CentQuotGen Φ f.ker := centQuotGen hΩ hC.two hNc hmeet
   let e : (X ⧸ f.ker) ≃* Q := QuotientGroup.quotientKerEquivOfSurjective f hfs
   have hMq : ExLie (X ⧸ f.ker) :=
-    hM.imp (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
-      (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
+    hM.imp (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
+      (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
   obtain ⟨A, hA, A', hA', z, hnbA, hz, hz', hallA⟩ := hC.twin
   obtain ⟨hq8A, hinvA, htwA⟩ := twinDatum_quot hΩ hC.two hC.q8 hNc hmeet hA hz
   have hmapC : ∀ y : X, (conjSub y A).map (QuotientGroup.mk' f.ker) =

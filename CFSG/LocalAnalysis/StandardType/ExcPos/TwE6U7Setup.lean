@@ -56,7 +56,7 @@ private lemma lk0xu7d_rootsJ_nonempty {X : Type} [Group X] {f p : ℕ}
     {G₀ B₁ D J : Subgroup X} {x : X} {R Rm : Subgroup X}
     (P : ExcPacket Tag.E6 f p G₀ B₁ D J x R Rm) (h2 : 2 ≤ compRank P.rootsJ) :
     P.rootsJ.Nonempty := by
-  rw [Set.nonempty_iff_ne_empty]
+  rw [← Set.ne_empty_iff_nonempty]
   intro hempty
   have hzero : compRank P.rootsJ = 0 := by
     rw [hempty]

@@ -122,7 +122,7 @@ theorem span_orbit_eq_top_sl (hSL : SimplyLacedData τ) {k : Subfield K}
   rcases b with i | ⟨β, hβ⟩
   · exact hVec_mem_span_orbit_sl hSL hrat hθ i
   · have := rootVec_mem_span_orbit_sl hSL hrat hθ hβ
-    rwa [rootVec_of_isRoot' hβ] at this
+    rwa [Chevalley.rootVec_eq_basisVec_of_isRoot hβ] at this
 
 theorem endHom_xPar_simple_poly_sl (hSL : SimplyLacedData τ) (i : Fin τ.rank) :
     (∃ X₁ X₂ : Module.End K (RootModule τ K), ∀ c : K,
@@ -268,7 +268,7 @@ theorem eq_one_of_sub_mem_vanishSub_sl (hSL : SimplyLacedData τ) [Finite K]
     have h2 := vanishSub_rootCoord_sl hSL hrat hθ h1 hθ.1 rfl
     apply xPar_apply_neg_root_coord hθ.1 (K := K)
     have hv : (rootVec τ K (-θ)) (rootLabel hθ.1) = 0 := by
-      rw [rootVec_of_isRoot' (isRoot_neg_iff.2 hθ.1)]
+      rw [Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_neg_iff.2 hθ.1)]
       have hne : (rootLabel hθ.1 : Label τ) ≠ negLabel hθ.1 := by
         intro hh
         have hh' : θ = -θ := by simpa using hh
@@ -305,11 +305,11 @@ theorem mem_subfieldGroup_of_entries_sl (hSL : SimplyLacedData τ) [Finite K]
   have hDmem : ∀ r' ∈ R, (endHom K g₂ - endHom K g) (endHom K r' (rootVec τ K θ)) ∈ Z := by
     intro r' hr'
     refine mem_vanishSub.2 fun r hr => ?_
-    have hv : rootVec τ K θ = Finsupp.single (rootLabel hθ.1) 1 := rootVec_of_isRoot' hθ.1
+    have hv : rootVec τ K θ = Finsupp.single (rootLabel hθ.1) 1 := Chevalley.rootVec_eq_basisVec_of_isRoot hθ.1
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply]
+    simp only [LinearMap.sub_apply, map_sub, sub_apply]
     rw [sub_eq_zero]
     simpa only [map_mul, mul_apply_eq_comp] using h1
   have hspan := span_orbit_eq_top_sl hSL hrat hθ

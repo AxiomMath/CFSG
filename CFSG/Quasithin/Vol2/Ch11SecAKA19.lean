@@ -63,10 +63,6 @@ theorem shape_nu_ne_zero {T : (Fin 2 ⊕ Fin 2 → K) → (Fin 2 ⊕ Fin 2 → K
 variable {W : Type*} [CommGroup W] {H : Subgroup (MulAut W)} {Z : Subgroup W}
   {π : ↥(StatedSp 2 K) →* ↥H} {f : W → (Fin 2 ⊕ Fin 2 → K)}
 
-omit [Field K] in
-theorem comm_aux (a b c : W) : a * b * (a * c)⁻¹ = b * c⁻¹ := by
-  rw [_root_.mul_inv_rev, mul_comm a b, mul_assoc, mul_comm c⁻¹ a⁻¹, mul_inv_cancel_left]
-
 variable [Finite K] [CharP K 2] [Finite W]
 
 theorem tf_eq_id (hK4 : ∃ s : Finset K, s.card = 4)
@@ -185,7 +181,7 @@ theorem perfCent_sp (hK4 : ∃ s : Finset K, s.card = 4)
       simpa [MulAut.mul_apply] using this
     have e2 : k v = (k v * v⁻¹) * v := by group
     rw [map_mul, map_inv, e1, e2, map_mul, hZ h hh _ hz]
-    exact comm_aux _ _ _
+    exact ASVolI.comm_aux54 _ _ _
   exact hle (hcomm ▸ Subgroup.mem_top w)
 
 end KA

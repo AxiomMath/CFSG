@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Misc.YamakiA6
 public import CFSG.Certificates.Kernel.Misc.YamakiCESound
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -43,7 +44,7 @@ theorem build_foldl {Q : Type} [Monoid Q] [Inhabited Q] (E : Enum) (hs : Array Q
       have e : (G.push (G[E.parent[m + 1]!]! * hs[E.gen[m + 1]!]!))[m + 1]! =
           G[E.parent[m + 1]!]! * hs[E.gen[m + 1]!]! := by
         rw [← s]
-        exact push_eq
+        exact KS.BfsReplay.push_eq
       rw [e, push_lt hi2]
 
 theorem buildHomTable_spec {Q : Type} [Monoid Q] [Inhabited Q] (E : Enum) (hs : Array Q) {n : ℕ}

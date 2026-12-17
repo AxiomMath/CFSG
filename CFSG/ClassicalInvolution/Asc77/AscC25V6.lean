@@ -19,22 +19,6 @@ section Basic
 
 variable {G : Type} [Group G] {R : Subgroup G} {z : G}
 
-theorem comm_z_of_mem (hz : IsUniqueInvolution R z) {r : G} (hr : r ∈ R) :
-    r * z = z * r := by
-  have h1 : r * z * r⁻¹ ∈ R := by
-    have := conj_mem_conjSub (n := r) hz.mem
-    rwa [conjSub_eq_self_of_mem hr] at this
-  have h2 : (r * z * r⁻¹) * (r * z * r⁻¹) = 1 := by
-    calc (r * z * r⁻¹) * (r * z * r⁻¹) = r * (z * z) * r⁻¹ := by group
-      _ = 1 := by rw [hz.sq]; group
-  rcases hz.unique _ h1 h2 with h | h
-  · exfalso
-    apply hz.ne_one
-    calc z = r⁻¹ * (r * z * r⁻¹) * r := by group
-      _ = 1 := by rw [h]; group
-  · calc r * z = (r * z * r⁻¹) * r := by group
-      _ = z * r := by rw [h]
-
 end Basic
 
 section Main
@@ -112,7 +96,7 @@ theorem false_of_comm (h : T7F2.Hyp25T p f Ω K K' W S R R' z t u₁ u₂ t') {g
     obtain ⟨r, hr, hra⟩ := exists_conj_az h.hqR' h.hzR' hV2 h.R'_le_N
       (fun y hy => h.conj_R'_of_mem_N hy) haN hF' ⟨0, by rw [ha2]; simp⟩
     have hcz : r⁻¹ * z * r⁻¹⁻¹ = z := by
-      have := comm_z_of_mem h.hzR' (R'.inv_mem hr)
+      have := Q3.Sec13.comm_uniqueInvolution h.hzR' (R'.inv_mem hr)
       rw [inv_inv]
       calc r⁻¹ * z * r = z * r⁻¹ * r := by rw [this]
         _ = z := by group
@@ -249,8 +233,8 @@ theorem exists_comm_swap_of_ff (h11 : C25_11 p f) (hyp : Hyp25 p f Ω K K' W S R
   have hav₂' : a * v₂ = v₂ * a := by
     calc a * v₂ = (a * v₂ * a⁻¹) * a := by group
       _ = v₂ * a := by rw [hav₂]
-  have hz₁ : v₁ * z = z * v₁ := comm_z_of_mem h.hzR hv₁R
-  have hz₂ : v₂ * z = z * v₂ := comm_z_of_mem h.hzR' hv₂R
+  have hz₁ : v₁ * z = z * v₁ := Q3.Sec13.comm_uniqueInvolution h.hzR hv₁R
+  have hz₂ : v₂ * z = z * v₂ := Q3.Sec13.comm_uniqueInvolution h.hzR' hv₂R
   have hzR : z ∈ R := h.hzR.mem
   have he'R : e' ∈ R := by
     rcases he'1z with h' | h'

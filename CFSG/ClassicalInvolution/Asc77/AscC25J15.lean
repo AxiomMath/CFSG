@@ -27,17 +27,6 @@ section Dich
 variable {E : Type} [Group E] [Finite E] {Φ : Set (Subgroup E)}
 
 
-theorem mem_omegaNbr_of_commutes' {K J : Subgroup E} (hJ : J ∈ Φ) (hne : J ≠ K)
-    (h : Commutes K J) : J ∈ omegaNbr Φ K := by
-  refine ⟨hJ, hne, ?_⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 2 ↥J) := inferInstance
-  refine ⟨Subgroup.map J.subtype (P : Subgroup ↥J), ⟨J, hJ, P, rfl⟩, Subgroup.map_subtype_le _, ?_⟩
-  rintro _ ⟨r, -, rfl⟩
-  refine Subgroup.centralizer_le_normalizer (K : Set E) ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  exact h k hk r r.2
-
 theorem all_twin_of_dConnected (hΦ : HypOmegaGen Φ) (hconn : DConnected Φ) {A A' : Subgroup E}
     {z a₀ b₀ : E} (T : TwinSect0 Φ A A' z a₀ b₀) : ∀ L ∈ Φ, L = A ∨ L = A' := by
   have hpath : ∀ N, Relation.ReflTransGen (fun M N : Subgroup E => N ∈ Φ ∧ dAdj Φ M N) A N →

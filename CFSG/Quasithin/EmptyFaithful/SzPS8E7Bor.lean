@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Background.GoldschmidtS146RPair
 public import CFSG.Quasithin.EmptyFaithful.SzPS8Ovg
 public import CFSG.Quasithin.EmptyFaithful.SzPS8Sylow
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -103,12 +104,12 @@ theorem le_M_of_relIndex_three (hyp : Hyp1421 G T M) (hnot : ¬ SixModels G) (h3
     refine ⟨le_sup_left, ?_⟩
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have h1 : pCoreOf 2 (mcOf T) ≤ pCoreOf 2 (T ⊔ Y) :=
-      le_pCoreOf_of_le_normalizer 2 ((pCoreOf_two_le_of_isSylowTwoOf hsylH).trans le_sup_left)
+      le_pCoreOf_of_le_normalizer 2 ((F53Push.pCoreOf_le_of_sylow hsylH).trans le_sup_left)
         (hTYH.trans (le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
     intro h0
     exact hH (le_bot_iff.mp (h0 ▸ h1))
   have hrel' : T.relIndex (T ⊔ Y) = 3 := by
-    rw [relIndex_sup_of_le_normalizer hTY, ← Subgroup.inf_relIndex_right]
+    rw [relIndex_sup_eq_relIndex hTY, ← Subgroup.inf_relIndex_right]
     exact hrel
   exact le_sup_right.trans (h35 G T M hyp hnot _ hInH (Or.inl hrel'))
 
@@ -202,7 +203,7 @@ theorem borel_le_M_of_two_overgroups (hyp : Hyp1421 G T M) (hnot : ¬ SixModels 
     have h2 : ∀ k ∈ Yt, ε k = 1 → k ∈ SK.subgroupOf K₀ := fun k _ hk => hker' k hk
     have h3 : Yt.map ε = Y := hS3 Y hYB
     have h4 : (SK.subgroupOf K₀).relIndex Yt = 3 := by
-      rw [relIndex_eq_relIndex_map ε h1 h2, h3]
+      rw [relIndex_eq_map ε h1 h2, h3]
       exact hidx
     have h5 : SK.relIndex (Yt.map K₀.subtype) = 3 := by
       have := Subgroup.relIndex_map_map_of_injective (SK.subgroupOf K₀) Yt K₀.subtype_injective

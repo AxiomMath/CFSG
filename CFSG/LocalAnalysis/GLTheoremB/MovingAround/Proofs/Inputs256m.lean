@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318Lift
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltFacts6
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256d
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256e
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -383,7 +384,7 @@ theorem isCyclic_of_isPGroup_three_of_alt5 {X : Type*} [Group X] (e : X ≃* alt
   have : Finite X := Finite.of_equiv _ e.symm.toEquiv
   obtain ⟨m, hm⟩ := hR.exists_card_eq
   have hdvd : 3 ^ m ∣ 60 := by
-    rw [← hm, ← Inputs256b.card_alt5, ← Nat.card_congr e.toEquiv]
+    rw [← hm, ← card_alternatingGroup_fin_five, ← Nat.card_congr e.toEquiv]
     exact Subgroup.card_subgroup_dvd_card R
   have hm1 : m ≤ 1 := by
     by_contra h

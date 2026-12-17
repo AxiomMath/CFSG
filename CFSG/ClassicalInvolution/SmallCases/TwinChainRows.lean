@@ -56,7 +56,6 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairBoot
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE6
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE7
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6
-public import CFSG.ClassicalInvolution.Models.TwistedPairs
 public import CFSG.ClassicalInvolution.RouteD.TypeF4PatternNodes
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6PerpBasic
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6TwinMain
@@ -65,7 +64,18 @@ public import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -209,7 +219,7 @@ theorem twinSp2Chain_of_inputs (hP1 : ProductOfTwoP1 p f) (hlink : TwinSp2Linked
   obtain ⟨Λ⟩ := hshape.nonempty_spLayer
   obtain ⟨j₀, hj₀, hKj₀⟩ := SpLayer.exists_other_of_self S.five (mem_conjClass_self K) S.cls Λ
   obtain ⟨K₁, K₂, z₁, hK₁, hK₂, hz₁, c02, p01, p12, hK₂i⟩ :=
-    exists_chain_of_layer S.odd S.five (center_eq_bot hnab) S.inClass S.exact S.ih
+    exists_chain_of_layer S.odd S.five (center_eq_bot_of_nonabelian hnab) S.inClass S.exact S.ih
       (mem_conjClass_self K) (single_class K) S.cls S.p1 Λ.D Λ.i₁
       (by have := Λ.card_eq; omega) Λ.rest
       (by
@@ -226,7 +236,7 @@ theorem twinSU4ChainData_of_inputs (hP1 : ProductOfTwoP1 p f) (hlink : TwinSU4Li
   obtain ⟨Λ⟩ := hshape.nonempty_suLayer
   obtain ⟨j₀, hj₀, hKj₀⟩ := Λ.exists_other_of_self S.odd S.five (mem_conjClass_self K) S.cls
   obtain ⟨K₁, K₂, z₁, hK₁, hK₂, hz₁, c02, p01, p12, hK₂i⟩ :=
-    exists_chain_of_layer S.odd S.five (center_eq_bot hnab) S.inClass S.exact S.ih
+    exists_chain_of_layer S.odd S.five (center_eq_bot_of_nonabelian hnab) S.inClass S.exact S.ih
       (mem_conjClass_self K) (single_class K) S.cls S.p1 Λ.D Λ.i₁
       (by have := Λ.card_eq; omega) Λ.rest
       (by

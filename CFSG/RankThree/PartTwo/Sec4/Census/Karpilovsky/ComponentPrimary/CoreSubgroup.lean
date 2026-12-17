@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.L3SevenCores
 public import CFSG.RankThree.PartTwo.Sec13.Item134ONProof
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -22,15 +25,6 @@ theorem coreSub_le {X : Type*} [Group X] (Y P : Subgroup X) : coreSub Y P ≤ Y 
   iSup_le fun _ => iSup_le fun _ => iSup_le fun _ =>
     (Subgroup.map_subtype_le _).trans inf_le_left
 
-theorem comm_of_sq_eq_one {G : Type*} [Group G] {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1)
-    (hab : (a * b) ^ 2 = 1) : a * b = b * a := by
-  have h1 : a⁻¹ = a := by rw [inv_eq_iff_mul_eq_one, ← sq]; exact ha
-  have h2 : b⁻¹ = b := by rw [inv_eq_iff_mul_eq_one, ← sq]; exact hb
-  have h3 : (a * b)⁻¹ = a * b := by rw [inv_eq_iff_mul_eq_one, ← sq]; exact hab
-  calc a * b = (a * b)⁻¹ := h3.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [h1, h2]
-
 theorem pPrimeCoreOf_map_equiv {G G' : Type*} [Group G] [Group G'] (p : ℕ) (e : G ≃* G')
     (K : Subgroup G) :
     (pPrimeCoreOf p K).map e.toMonoidHom = pPrimeCoreOf p (K.map e.toMonoidHom) := by
@@ -44,15 +38,11 @@ section Abstract
 set_option linter.unusedSectionVars false
 
 
-theorem inL_decomp' : ∀ j < 2, ∀ v : Fin 4 → ZMod 3, inL j v →
-    v = (v 0).val • (Pi.single 0 1 : Fin 4 → ZMod 3) + (v 1).val • yv j := by
-  decide +kernel
-
 theorem centralizer_AG {j : ℕ} (hj : j < 2) {a : GM} (ha : a ∈ AG j) (haz : a ∉ zpowers zG) :
     ∃ l < 4, centralizer {a} = centralizer {mL j l} := by
   obtain ⟨hP, hin⟩ := mem_AG.1 ha
   set v := relG.coord ⟨a, hP⟩ with hv
-  have hdec := inL_decomp' j hj v hin
+  have hdec := CFSG.RankThree.PartTwo.Sec13.ON134.inL_decomp j hj v hin
   set p : Multiplicative (ZMod 3 × ZMod 3) := Multiplicative.ofAdd (v 0, v 1) with hp
   have hce := coord_eHom hj p
   have hcoord : relG.coord ⟨eHom j hj p, eHom_mem_P0 hj p⟩ = relG.coord ⟨a, hP⟩ := by
@@ -70,18 +60,6 @@ theorem centralizer_AG {j : ℕ} (hj : j < 2) {a : GM} (ha : a ∈ AG j) (haz : 
   refine ⟨l, hl, ?_⟩
   rw [hc, centralizer_mul_zpow]
   exact hcl
-
-theorem centralizer_map_equiv {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') (g : G) :
-    (centralizer ({g} : Set G)).map φ.toMonoidHom = centralizer ({φ g} : Set G') := by
-  ext x
-  simp only [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, commute_iff_eq]
-  constructor
-  · intro h
-    have := congrArg φ h
-    simpa [map_mul] using this
-  · intro h
-    apply φ.injective
-    simpa [map_mul] using h
 
 theorem uL_ne_zero : ∀ j < 2, ∀ l < 4, uL j l ≠ 0 := by decide +kernel
 
@@ -112,7 +90,7 @@ theorem tuple_comm {j : ℕ} (hj : j < 2) {Y : Subgroup GM} (hY : AG j ≤ norma
         exact bot_le
     intro a b ha hb
     have hsq : ∀ g ∈ XG j l0 m hj hm, g ^ 2 = 1 := fun g hg => XG_sq hg
-    exact comm_of_sq_eq_one (hsq a (hTle ha)) (hsq b (hTle hb))
+    exact mul_comm_of_sq (hsq a (hTle ha)) (hsq b (hTle hb))
       (hsq (a * b) (hTle (mul_mem ha hb)))
   · push Not at hl
     have : (⨆ ℓ : Fin 4, core j Y ℓ) = ⊥ := le_bot_iff.1 (iSup_le fun ℓ => (hl ℓ ℓ.2).le)
@@ -175,7 +153,7 @@ theorem coreSub_dichotomy {X : Type} [Group X] [Finite X] (hperf : Group.IsPerfe
       (pPrimeCoreOf 3 (Y ⊓ centralizer ({p} : Set X))).map φ.toMonoidHom = core j Y' l := by
     intro p _ l _ hcl
     rw [pPrimeCoreOf_map_equiv, Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective,
-      centralizer_map_equiv, hcl]
+      map_centralizer_singleton_eq, hcl]
     rfl
   have hkey : (coreSub Y P).map φ.toMonoidHom = T' := by
     apply le_antisymm

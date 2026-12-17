@@ -139,11 +139,11 @@ theorem mem_altOn {S : Finset (Fin n)} {g : Equiv.Perm (Fin n)} :
   · rintro ⟨h1, h2⟩
     refine ⟨fun x hx => ?_, h2⟩
     by_contra hne
-    exact hx (h1 (Finset.mem_coe.2 (Equiv.Perm.mem_support.2 hne)))
+    exact hx (h1 (Finset.mem_coe.2 (Equiv.Perm.mem_supportFinset_iff.2 hne)))
   · rintro ⟨h1, h2⟩
     refine ⟨fun x hx => ?_, h2⟩
     by_contra hne
-    exact (Equiv.Perm.mem_support.1 (Finset.mem_coe.1 hx)) (h1 x hne)
+    exact (Equiv.Perm.mem_supportFinset_iff.1 (Finset.mem_coe.1 hx)) (h1 x hne)
 
 theorem card_altOn {S : Finset (Fin n)} (hS : 2 ≤ S.card) :
     Nat.card (altOn S) = S.card.factorial / 2 := by
@@ -195,3 +195,18 @@ theorem le_altOn_movFin {F : Subgroup (Equiv.Perm (Fin n))} (hF : opResidual 2 F
   exact hx (mem_movFin.2 ⟨f, hf, hne⟩)
 
 end CFSG.CGT.PushingUpLit.BHS
+
+end
+
+namespace CFSG.CGT.PushingUpLit.BHS6
+open CFSG.CGT.PushingUpLit.BHS
+open scoped commutatorElement Pointwise
+variable {n : ℕ}
+
+public theorem cyc_mem_altOn {S : Finset (Fin n)} {i j k : Fin n} (hi : i ∈ S) (hj : j ∈ S) (hk : k ∈ S)
+    (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) : cyc i j k ∈ altOn S := by
+  rw [mem_altOn]
+  refine ⟨fun m hm => cyc_apply_of_ne ?_ ?_ ?_, (cyc_isThreeCycle hij hik hjk).sign⟩ <;>
+    rintro rfl <;> contradiction
+
+end CFSG.CGT.PushingUpLit.BHS6

@@ -25,6 +25,8 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -76,7 +78,7 @@ theorem normalizer_inf_le_of_normal_product [Finite G] {M T D Z : Subgroup G}
     refine sup_le (fun y hy => ?_) (le_trans inf_le_left (Subgroup.comap_mono inf_le_right))
     obtain ⟨hyD, hyC⟩ := Subgroup.mem_inf.1 hy
     exact Subgroup.mem_subgroupOf.2 (hCDZ (Subgroup.mem_inf.2
-      ⟨Subgroup.mem_subgroupOf.1 hyD, (mem_centralizer_subgroupOf_iff hZM y).1 hyC⟩))
+      ⟨Subgroup.mem_subgroupOf.1 hyD, (mem_centralizer_subgroupOf_iff_coe_mem hZM y).1 hyC⟩))
   exact Subgroup.mem_subgroupOf.1 (hle h1)
 
 theorem isUniqueMaximalOvergroup_of_forall_eq [Finite G] {p : ℕ} (hp : p.Prime)
@@ -133,7 +135,7 @@ theorem FNI_shared_rank_two_controlled_noncentral_line
   have hQMT : Q ≤ M ⊓ T := hQR.trans hRMT
   have hcopD : Nat.Coprime (Nat.card ↥D) p := (hp.coprime_iff_not_dvd.2 hpD).symm
   have hZcard : Nat.card ↥Z = p := by
-    rw [hZdef, ← map_center_subtype, Subgroup.card_subtype]
+    rw [hZdef, ← center_map_subtype_eq_inf_centralizer, Subgroup.card_subtype]
     exact card_center_of_card_eq_prime_cube hp hQcard hQnab
   have hZMT : Z ≤ M ⊓ T := (hZdef ▸ inf_le_left : Z ≤ Q).trans hQMT
   have hCDZ : D ⊓ centralizer (Z : Set G) ≤ T :=

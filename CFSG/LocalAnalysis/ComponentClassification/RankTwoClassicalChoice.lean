@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalConfig
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalConj
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSplit
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -115,26 +118,12 @@ theorem inf_eq_bot_of_le_centralizer {A Q : Subgroup G} (hZ : Odd (Nat.card (cen
     have h2 : 2 ∣ Nat.card (center ↥A) := (dvd_pow_self 2 (Nat.succ_ne_zero j)).trans hdvd
     exact (Nat.not_even_iff_odd.mpr hZ) (even_iff_two_dvd.mpr h2)
 
-omit [Finite G] in
-theorem eq_one_of_mem_centralizer {A : Subgroup G} (hZ : Odd (Nat.card (center ↥A))) {p : G}
-    (hpA : p ∈ A) (hpK : p ∈ centralizer (A : Set G)) (hp2 : p ^ 2 = 1) : p = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQ : IsPGroup 2 ↥(zpowers p) := by
-    have hd : orderOf p ∣ 2 ^ 1 := by
-      rw [pow_one]
-      exact orderOf_dvd_of_pow_eq_one hp2
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-    exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  have h := inf_eq_bot_of_le_centralizer hZ hQ (zpowers_le.mpr hpK)
-  have hp : p ∈ zpowers p ⊓ A := mem_inf.mpr ⟨mem_zpowers p, hpA⟩
-  rwa [h, mem_bot] at hp
-
 theorem sec3_of_conj {A R : Subgroup G} (hA : Hyp31 A)
     (hR : IsSylowOf 2 R (centralizer (A : Set G))) (hZ : Odd (Nat.card (center ↥A))) {x : G}
     (hxR : rightConjugate R x ≤ centralizer (R : Set G)) {s p : G} (hs : s ∈ rightConjugate R x)
     (hp : p ∈ A) (hρ : s⁻¹ * p ∈ R) (hp1 : p ≠ 1) (hp2 : p ^ 2 = 1) :
     Sec3 A R (rightConjugate R x) x := by
-  refine ⟨hA, hR, fun hx => hp1 ?_, AschbacherTheorem3.isSylowOf_rightConjugate hR x, hxR⟩
+  refine ⟨hA, hR, fun hx => hp1 ?_, RankTwoSporadic.J2End.isSylowOf_conj hR x, hxR⟩
   have hK : rightConjugate (centralizer (A : Set G)) x = centralizer (A : Set G) := by
     rw [← centralizer_rightConjugate, (rightConjugate_eq_self_iff _ _).mpr hx]
   have hsK : s ∈ centralizer (A : Set G) := by
@@ -143,7 +132,7 @@ theorem sec3_of_conj {A R : Subgroup G} (hA : Hyp31 A)
   have hpK : p ∈ centralizer (A : Set G) := by
     rw [show p = s * (s⁻¹ * p) by group]
     exact mul_mem hsK (hR.le hρ)
-  exact eq_one_of_mem_centralizer hZ hp hpK hp2
+  exact RankTwoSporadic.J2End.eq_one_of_mem_of_sq_eq_one hZ hp hpK hp2
 
 @[expose] noncomputable def choiceMeasure {A : Subgroup G} (D : ClassicalModel A)
     (R T : Subgroup G) : ℕ :=
@@ -197,15 +186,12 @@ namespace Sec3
 variable {A R T : Subgroup G} {g : G} (hc : Sec3 A R T g)
 include hc
 
-theorem R_inf_A (hZ : Odd (Nat.card (center ↥A))) : R ⊓ A = ⊥ :=
-  inf_eq_bot_of_le_centralizer hZ hc.sylowR.isPGroup hc.sylowR.le
-
 theorem T_inf_conj (hZ : Odd (Nat.card (center ↥A))) : T ⊓ rightConjugate A g = ⊥ := by
   have h := hc.swap.R_inf_A hZ
   have h' : rightConjugate (rightConjugate T g⁻¹ ⊓ A) g = ⊥ := by
     rw [h]
     exact Subgroup.map_bot _
-  rwa [rightConjugate_inf, rightConjugate_inv_rightConjugate] at h'
+  rwa [AschbacherTheorem3.rightConjugate_inf, Asc76.L28.rightConjugate_inv_cancel'] at h'
 
 theorem aPart_unique (hZ : Odd (Nat.card (center ↥A))) {t p p' : G} (hp : p ∈ A)
     (hρ : t⁻¹ * p ∈ R) (hp' : p' ∈ A) (hρ' : t⁻¹ * p' ∈ R) : p = p' := by

@@ -125,7 +125,7 @@ noncomputable def X2 (a : S23_9_AdjData D Ch c hV d b hb r) : Subgroup G :=
   Hinf ((X1 a).map a.X.subtype)
 
 theorem X2_le_X (a : S23_9_AdjData D Ch c hV d b hb r) : X2 a ≤ a.X :=
-  (uc22p21c_Hinf_le _).trans (Subgroup.map_subtype_le _)
+  (uc22s209_hinf_le _).trans (Subgroup.map_subtype_le _)
 
 theorem X2_perfect (a : S23_9_AdjData D Ch c hV d b hb r) : ⁅X2 a, X2 a⁆ = X2 a :=
   uc22p21c_Hinf_perfect _
@@ -176,7 +176,7 @@ theorem X2_subgroupOf_le_X1 (a : S23_9_AdjData D Ch c hV d b hb r) :
     (X2 a).subgroupOf a.X ≤ X1 a := by
   intro x hx
   exact (Subgroup.mem_map_iff_mem (f := a.X.subtype) a.X.subtype_injective).mp
-    (uc22p21c_Hinf_le ((X1 a).map a.X.subtype) hx)
+    (uc22s209_hinf_le ((X1 a).map a.X.subtype) hx)
 
 theorem normal_X2_subgroupOf_X1 (a : S23_9_AdjData D Ch c hV d b hb r) :
     (((X2 a).subgroupOf a.X).subgroupOf (X1 a)).Normal := by
@@ -309,7 +309,7 @@ theorem fixV_ctilde_inf_fixV_dRoot_eq_bot (a : S23_9_AdjData D Ch c hV d b hb r)
   let : IsElementaryAbelian d.q (↥d.E ⧸ frattini ↥d.E) := d.hEel
   let : CommGroup (↥d.E ⧸ frattini ↥d.E) := IsMulCommutative.instCommGroup
   have hXM : a.X ≤ D.M :=
-    a.hXK.trans ((CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_Hinf_le _).trans inf_le_left)
+    a.hXK.trans ((uc22s209_hinf_le _).trans inf_le_left)
   have hdM : a.dRoot ∈ D.M := hXM a.hdX
   have hcM : ctilde a ∈ D.M := by
     rw [ctilde_eq]
@@ -347,10 +347,10 @@ noncomputable instance instModuleA0V (d : S23_9_A0Data D Ch c) : Module (ZMod d.
   exact IsElementaryAbelian.isVectorSpace d.q
 
 theorem X2_le_DM (a : S23_9_AdjData D Ch c hV d b hb r) : X2 a ≤ D.M :=
-  (X2_le_X a).trans (a.hXK.trans ((uc22p21c_Hinf_le _).trans inf_le_left))
+  (X2_le_X a).trans (a.hXK.trans ((uc22s209_hinf_le _).trans inf_le_left))
 
 theorem dRoot_mem_DM (a : S23_9_AdjData D Ch c hV d b hb r) : a.dRoot ∈ D.M :=
-  (a.hXK.trans ((uc22p21c_Hinf_le _).trans inf_le_left)) a.hdX
+  (a.hXK.trans ((uc22s209_hinf_le _).trans inf_le_left)) a.hdX
 
 @[expose] noncomputable def U (a : S23_9_AdjData D Ch c hV d b hb r) :
     Submodule (ZMod d.q) (A0V d) :=
@@ -387,7 +387,7 @@ theorem commute_barImage_zwpowers (a : S23_9_AdjData D Ch c hV d b hb r) {g : G}
       (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) ⟨g, X2_le_DM a hg⟩) * c =
         c * QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) ⟨g, X2_le_DM a hg⟩ := by
   have hXM : a.X ≤ D.M :=
-    a.hXK.trans ((uc22p21c_Hinf_le _).trans inf_le_left)
+    a.hXK.trans ((uc22s209_hinf_le _).trans inf_le_left)
   have hcM : ctilde a ∈ D.M := by
     rw [ctilde_eq]
     exact D.M.mul_mem (c.hBM hb) (D.M.inv_mem (hXM a.hdX))

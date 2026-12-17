@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613N0
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -13,46 +17,6 @@ open MData (QM)
 
 variable {G : Type} [Group G] [Finite G] {L M : Subgroup G} {n : ℕ}
 
-omit [Finite G] in
-theorem mem_closure_pair {r u : G} (hr2 : r * r = 1) (hu2 : u * u = 1) (hru : r * u = u * r)
-    {y : G} (hy : y ∈ Subgroup.closure ({r, u} : Set G)) :
-    y = 1 ∨ y = r ∨ y = u ∨ y = r * u := by
-  have e1 : u * r = r * u := hru.symm
-  have e2 : r * u * r = u := by
-    calc r * u * r = r * (u * r) := by group
-      _ = r * (r * u) := by rw [e1]
-      _ = (r * r) * u := by group
-      _ = u := by rw [hr2, one_mul]
-  have e3 : r * u * u = r := by
-    calc r * u * u = r * (u * u) := by group
-      _ = r := by rw [hu2, mul_one]
-  have e4 : r * (r * u) = u := by
-    calc r * (r * u) = (r * r) * u := by group
-      _ = u := by rw [hr2, one_mul]
-  have e5 : u * (r * u) = r := by
-    calc u * (r * u) = (u * r) * u := by group
-      _ = (r * u) * u := by rw [e1]
-      _ = r := e3
-  have e6 : r * u * (r * u) = 1 := by
-    calc r * u * (r * u) = (r * u * r) * u := by group
-      _ = u * u := by rw [e2]
-      _ = 1 := hu2
-  induction hy using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul y y' _ _ hy hy' =>
-    rcases hy with rfl | rfl | rfl | rfl <;> rcases hy' with rfl | rfl | rfl | rfl <;>
-      simp [hr2, hu2, e1, e2, e3, e4, e5, e6]
-  | inv y _ hy =>
-    rcases hy with rfl | rfl | rfl | rfl
-    · simp
-    · right; left; exact inv_eq_of_mul_eq_one_right hr2
-    · right; right; left; exact inv_eq_of_mul_eq_one_right hu2
-    · right; right; right; exact inv_eq_of_mul_eq_one_right e6
-
 section Delta
 
 variable {H : MData G L M n} {T' : Subgroup G} {x r b : G} {e₁ e₂ : Fin 2 → Fq n} {ω : Fq n}
@@ -63,7 +27,7 @@ theorem Cfg.not_comm_x {u : G} (huL : u ∈ L) (hu2 : u * u = 1) (hru : r * u = 
     (hutv : IsTv H e₁ e₂ u ω) : x * u ≠ u * x := by
   intro hxu
   have hω := bs.ω_eq
-  have h2 : (2 : Fq n) = 0 := two_eq_zero
+  have h2 : (2 : Fq n) = 0 := RankThree.GF2n.Smith81.seg_two
   have hrtv : IsTv H e₁ e₂ r 1 := ⟨bs.r1, by rw [one_smul]; exact bs.r2⟩
   have hrutv : IsTv H e₁ e₂ (r * u) (1 + ω) := hrtv.mul hutv c.r_L (H.le huL)
   have hω0 : ω ≠ 0 := root_ne_zero hω
@@ -90,7 +54,7 @@ theorem Cfg.not_comm_x {u : G} (huL : u ∈ L) (hu2 : u * u = 1) (hru : r * u = 
     exact hω1 (IsTv.unique bs.e₁_ne hrtv hutv).symm
   set X := Subgroup.closure ({r, u} : Set G) with hX
   have hmem : ∀ {y : G}, y ∈ X → y = 1 ∨ y = r ∨ y = u ∨ y = r * u :=
-    fun hy => mem_closure_pair c.r_sq hu2 hru hy
+    fun hy => mem_closure_pair_of_comm c.r_sq hu2 hru hy
   have hrX : r ∈ X := Subgroup.subset_closure (by simp)
   have huX : u ∈ X := Subgroup.subset_closure (by simp)
   have hXLQ : X ≤ L ⊔ QM L M := by

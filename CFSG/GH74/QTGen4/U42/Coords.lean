@@ -27,10 +27,6 @@ structure CoordData (M : Type*) [Group M] where
   ker_ρ : ρ.ker = V
   conj_ψ : ∀ (m : M) (v : ↥V), ψ ⟨m * v * m⁻¹, hV.conj_mem (v : M) v.2 m⟩ = pact (ρ m) (ψ v)
 
-theorem W5_mul_self (w : W5) : w * w = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_mul, Ev_add_self, toAdd_one]
-
 namespace CoordData
 
 variable {M : Type*} [Group M] (C : CoordData M)
@@ -49,7 +45,7 @@ theorem isPGroup_V : IsPGroup 2 C.V := by
   rw [Nat.pow_one]
   apply C.ψ.injective
   rw [map_pow, map_one, pow_two]
-  exact W5_mul_self _
+  exact sq_W5 _
 
 theorem pact_fix_iff (m : M) (v : ↥C.V) :
     pact (C.ρ m) (C.ψ v) = C.ψ v ↔ m * v * m⁻¹ = v := by
@@ -65,5 +61,20 @@ theorem pact_fix_iff (m : M) (v : ↥C.V) :
     exact Subtype.ext h
 
 end CoordData
+
+end CFSG.GH74.QTGen4.U42
+
+end
+
+namespace CFSG.GH74.QTGen4.U42
+open CFSG.Quasithin.A5Model
+open scoped commutatorElement
+
+public theorem comm_inl_inr (u : W5) (σ : Equiv.Perm (Fin 5)) :
+    ⁅(SemidirectProduct.inl u : Mc), (SemidirectProduct.inr σ : Mc)⁆ =
+      (SemidirectProduct.inl (u * pact σ u⁻¹) : Mc) := by
+  rw [commutatorElement_def]
+  ext <;> simp [SemidirectProduct.mul_left, SemidirectProduct.mul_right,
+    SemidirectProduct.inv_left, SemidirectProduct.inv_right]
 
 end CFSG.GH74.QTGen4.U42

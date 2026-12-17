@@ -25,10 +25,6 @@ theorem φ_frob (x : FieldFour) : φ (frob x) = frobenius F4 2 (φ x) := by
   rw [frob_apply, map_pow]
   rfl
 
-theorem frob_ofPrime (a : ZMod 2) : frob (ofPrime a) = ofPrime a := by
-  revert a
-  decide
-
 theorem frobenius_frobenius (z : F4) : frobenius F4 2 (frobenius F4 2 z) = z := by
   obtain ⟨x, rfl⟩ := ι.surjective z
   have h : φ x = ι x := rfl
@@ -86,7 +82,7 @@ theorem KK_B2 (g : ↥(alternatingGroup (Fin 6))) :
   simp only [Matrix.map_mul] at h
   have e : (kron16F g).map frob = kron16F g := by
     refine Matrix.ext fun i j => ?_
-    simp only [kron16F, Matrix.map_apply, frob_ofPrime]
+    simp only [kron16F, Matrix.map_apply, KC.B45M22.frob_ofPrime]
   rw [e] at h
   have h2 := congrArg (fun M => M.map φ) h
   simp only [Matrix.map_mul] at h2
@@ -104,10 +100,10 @@ noncomputable def U2 : Submodule F4 (F4 ⊗[ZMod 2] V) :=
   (LinearMap.range (Matrix.mulVecLin B2)).comap (theta F4 e).toLinearMap
 
 theorem mem_U1 {x : F4 ⊗[ZMod 2] V} : x ∈ U1 e ↔ ∃ y, B1 *ᵥ y = theta F4 e x := by
-  simp [U1, LinearMap.mem_range]
+  simp [U1]
 
 theorem mem_U2 {x : F4 ⊗[ZMod 2] V} : x ∈ U2 e ↔ ∃ y, B2 *ᵥ y = theta F4 e x := by
-  simp [U2, LinearMap.mem_range]
+  simp [U2]
 
 variable (τ : Representation (ZMod 2) (Equiv.Perm (Fin 6)) V)
   (hτ : ∀ g v, e (τ g v) = kronHom g *ᵥ e v)

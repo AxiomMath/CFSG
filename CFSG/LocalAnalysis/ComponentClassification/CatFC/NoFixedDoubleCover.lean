@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpClause1
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpClause2
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.TwoAltEightPowFour
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.ContainerDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,18 +35,9 @@ theorem center_eq_bot_of_mulEquiv_alt {Y : Type} [Group Y] {k : ℕ} (hk : 5 ≤
     (e : Y ≃* alternatingGroup (Fin k)) : center Y = ⊥ := by
   have hZ : center (alternatingGroup (Fin k)) = ⊥ :=
     alternatingGroup.center_eq_bot (α := Fin k) (by rw [Nat.card_fin]; omega)
-  have hmap := map_center_equiv e
+  have hmap := center_map_mulEquiv e
   rw [hZ] at hmap
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 hmap
-
-theorem card_eq_504_of_lieModel_psl28 (hO : LieOrderFormulasInput) {D : Type} [Group D]
-    (hL8 : LieModel D .PSL 2 2 3) : Nat.card D = 504 := by
-  have hadmL : StatedLieAdmissible .PSL 2 2 3 :=
-    ⟨Nat.prime_two, by norm_num, le_rfl, by decide, by decide⟩
-  obtain ⟨-, h1, -⟩ := hO _ .PSL 2 2 3 hadmL hL8
-  simp only [lieOrderDivisor, lieOrderNumerator] at h1
-  norm_num [Finset.Icc_self] at h1
-  omega
 
 theorem catalogNoFixedDoubleCover_of_inputs (I : ArmInputs) (hT : EvenOuterTypedInput)
     (hHSO : HeSuzONNoAltEight)
@@ -102,7 +94,7 @@ theorem catalogNoFixedDoubleCover_of_inputs (I : ArmInputs) (hT : EvenOuterTyped
           exact not_oddLieOrder_L34 ⟨τ', n', p, f', hp, hp2, hadm', h1, h2⟩
         · rw [card_quotient_of_alt11 hDq] at h1 h2
           exact not_oddLieOrder_A11 ⟨τ', n', p, f', hp, hp2, hadm', h1, h2⟩
-      · have h504 := card_eq_504_of_lieModel_psl28 I.order hL8
+      · have h504 := GSThmB.X10Rec.card_psl_two_eight I.order hL8
         rcases hk with rfl | rfl
         · rw [card_quotient_of_alt8 hDq] at hDle
           omega

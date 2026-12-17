@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGK1CCoDefs
 public import CFSG.LocalAnalysis.StandardType.GGK1CBlDefs
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -14,10 +17,6 @@ open CFSG.RankThree.Classical (spEnd IsReciprocalTransversal SpPrimaryBlocks spS
   symplectic_cross_prime_primary_centralizer_blocks)
 open CFSG.RankThree.PartOne.KCPrimary
 open CFSG.RankThree.PartOne.KCOrthogonal (reciprocalPolynomial)
-
-private theorem ggK1On_sum_eq_headD_add_sum_tail (m : List ℕ) :
-    m.sum = m.headD 0 + m.tail.sum := by
-  cases m <;> rfl
 
 private theorem ggK1On_getD_eq_zero_of_sum_eq_zero (l : List ℕ) (h : l.sum = 0) :
     ∀ k, l.getD k 0 = 0 := by
@@ -31,10 +30,6 @@ private theorem ggK1On_getD_eq_zero_of_sum_eq_zero (l : List ℕ) (h : l.sum = 0
       cases k with
       | zero => simpa using ha
       | succ k => rw [List.getD_cons_succ]; exact ih ht k
-
-private theorem ggK1On_getD_succ_eq_tail_getD (m : List ℕ) (k : ℕ) :
-    m.getD (k + 1) 0 = m.tail.getD k 0 := by
-  cases m <;> rfl
 
 theorem ggK1CBl_preblocks_one {p nf d r : ℕ} {K : Type} [Field K] [Finite K]
     (_hnf : 1 ≤ nf) (_hp : p.Prime) (_hp2 : p ≠ 2)
@@ -62,7 +57,7 @@ theorem ggK1CBl_preblocks_one {p nf d r : ℕ} {K : Type} [Field K] [Finite K]
   have hget : ∀ j, 1 ≤ j → m.getD j 0 = 0 := by
     intro j hj
     obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
-    rw [ggK1On_getD_succ_eq_tail_getD]
+    rw [SmithE.K.getD_succ]
     exact ggK1On_getD_eq_zero_of_sum_eq_zero m.tail hsum_tail k
   have htail : (List.range ((p - 1) / 2 + 1)).filter
       (fun j => decide (1 ≤ j ∧ 1 ≤ m.getD j 0)) = [] := by

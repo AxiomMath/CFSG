@@ -47,6 +47,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -73,7 +75,7 @@ theorem outerRSplit_one_of_isL2 {X : Type} [Group X] {n r : ℕ} (hX : IsL2 X n)
       (σ := 1) (σ' := σ) ?_).2.symm
     simp only [map_one, mul_one, one_mul]
     exact hM
-  · rw [CFSG.ClassicalInvolution.Disconnected.AschTight.S19C.card_sl2, hcard]
+  · rw [WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hcard]
     have h1 : 2 ^ n - 1 ∣ (2 ^ n) ^ 2 - 1 := by
       simpa using Nat.sub_dvd_pow_sub_pow (x := 2 ^ n) (y := 1) (n := 2)
     exact Dvd.dvd.mul_left (hrn.trans h1) _

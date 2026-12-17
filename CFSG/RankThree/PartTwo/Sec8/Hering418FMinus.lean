@@ -8,6 +8,8 @@ public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec8.Hering418ROuter
 public import CFSG.RankThree.PartTwo.Sec8.Hering418RSix
+import CFSG.RankThree.PartTwo.Sec13.Item135SimpleReduce
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,24 +24,6 @@ open CFSG.ClassicalGroups.UnitaryFlag
 
 @[expose] def IsMinusPiSix (X : Type) [Group X] : Prop :=
   ∃ n : ℕ, 1 ≤ n ∧ Sec8.IsoLThreeMinusPi X 2 (3 * n)
-
-theorem isPGroup_three_closure_pair {M : Type*} [Group M] {s t : M} (hs : s ^ 3 = 1)
-    (ht : t ^ 3 = 1) (hst : Commute s t) : IsPGroup 3 (Subgroup.closure ({s, t} : Set M)) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨i, j, hij⟩ := (mem_closure_pair_iff hst).mp g.2
-  have hs' : Commute (s ^ i) (t ^ j) := (hst.zpow_left i).zpow_right j
-  have h1 : (s ^ i) ^ 3 = 1 := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hs, one_zpow]
-  have h2 : (t ^ j) ^ 3 = 1 := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht, one_zpow]
-  rw [pow_one, SubgroupClass.coe_pow, hij, hs'.mul_pow, h1, h2, one_mul]
-  exact (OneMemClass.coe_one _).symm
-
-theorem isSimpleGroup_of_isQuasisimple_of_center_bot {X : Type} [Group X]
-    (hq : IsQuasisimple X) (hZ : Subgroup.center X = ⊥) : IsSimpleGroup X := by
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
 
 theorem bound_inner_of_hom {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y]
     (φ : MulAut X →* MulAut Y) (hφ : Function.Injective φ) (N : Subgroup (MulAut Y))
@@ -73,7 +57,7 @@ theorem bound_inner_isoLThreeMinusPi {X : Type} [Group X] [Finite X] {n : ℕ} (
     refine bound_inner_of_hom (MulAut.congr e').toMonoidHom (MulAut.congr e').injective
       (KFacts.psuConj hU).range ?_ ?_
     · intro x
-      rw [MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj]
+      rw [MulEquiv.coe_toMonoidHom, congr_mulAutConj]
       exact (KFacts.stdPinnedPSU3 hU).inn_le ⟨e' x, rfl⟩
     · intro F' hF' hFN
       exact Sec21.Item223CensusProof.card_le_nine_of_le_psuConj_range h3 F' hF' hFN
@@ -85,7 +69,7 @@ theorem bound_inner_isoLThreeMinusPi {X : Type} [Group X] [Finite X] {n : ℕ} (
     refine bound_inner_of_hom (MulAut.congr e').toMonoidHom (MulAut.congr e').injective
       (linearAutGroup 3 F) ?_ ?_
     · intro x
-      rw [MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj]
+      rw [MulEquiv.coe_toMonoidHom, congr_mulAutConj]
       exact KFacts.innAut_le_linearAutGroup 3 F ⟨e' x, rfl⟩
     · intro F' hF' hFN
       have := Sec4.card_inf_linearAutGroup_three_le h3 hF'
@@ -126,7 +110,7 @@ theorem kF418OuterOn_minusPiSix : KF418OuterOn (fun X _ => IsMinusPiSix X) := by
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa hbk
   obtain ⟨m, hm, hX⟩ := hl
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hβ : Sec4.InducesOuterTheta b L := by
     rcases hbk with h | h
     · exact KFacts.InducesStdKind.inducesOuterTheta (k := .field) L h (by decide)
@@ -141,7 +125,7 @@ theorem kF418OuterOn_minusPiSix : KF418OuterOn (fun X _ => IsMinusPiSix X) := by
     exact KFacts.mem_barCentralizer_zpowers_iff c.hbL y
   have hsimple : IsSimpleGroup ↥(Sec8.barCentralizer (Subgroup.zpowers b) L) := by
     rw [hCeq]
-    exact isSimpleGroup_of_isQuasisimple_of_center_bot hQC hZC
+    exact Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hQC hZC
   have hC := barCentralizer_le_imageModTheta_of_simple c.hbL hb3 hK hsimple
     (imageModTheta_ne_bot c.hKL hKq)
   have hinn : ∃ j : ℕ, c.alpha * c.beta ^ j ∈ innBar L := by

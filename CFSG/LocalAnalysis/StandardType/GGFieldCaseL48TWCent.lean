@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TWCentAux
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48RestTransfer
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48TailCent
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL46
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -64,7 +69,7 @@ theorem not_mem_commutator_H0_of_coverP {p : ℕ} {B Bs : Subgroup G} {x : G}
     mem_centralizer_singleton_iff.mp (hLx hl)⟩
   have hHY : H ≤ Subgroup.normalizer (Y : Set G) := fun h hh =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hh, ggNormalizer_le_normalizer_centralizer L (hN hh)⟩
+      ⟨Subgroup.le_normalizer hh, normalizer_le_centralizer_normalizer L (hN hh)⟩
   have hB₁p : IsPGroup p B₁ := fun b => ⟨1, Subtype.ext (by simpa using hBsp _ (hB₁Bs b.2))⟩
   have hcycY : ∀ S : Subgroup G, S ≤ Y → IsPGroup p S → IsCyclic S := fun S hSY hSp =>
     hcycL S (hSY.trans inf_le_right) hSp
@@ -74,7 +79,7 @@ theorem not_mem_commutator_H0_of_coverP {p : ℕ} {B Bs : Subgroup G} {x : G}
   have hTp : IsPGroup p ↥(Bs ⊓ Subgroup.centralizer (L : Set G)) := fun t =>
     ⟨1, Subtype.ext (by simpa using hBsp _ t.2.1)⟩
   have hTle : Bs ⊓ Subgroup.centralizer (L : Set G) ≤ zpowers x :=
-    GGL48TW.Cent.le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp) (fun t ht => hBsp t ht.1)
+    le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp) (fun t ht => hBsp t ht.1)
       ⟨hxBs, hxY.2⟩ hx1
   have htriv : ∀ c ∈ B₁, c ∈ zpowers w → c = 1 := by
     intro c hcB hcw
@@ -100,7 +105,7 @@ theorem not_mem_commutator_H0_of_coverP {p : ℕ} {B Bs : Subgroup G} {x : G}
   have hYFN : Y ≤ F ⊔ N := by
     intro g hg
     obtain ⟨o, ho, s, hs, rfl⟩ := hdec g hg
-    exact (F ⊔ N).mul_mem (mem_sup_right (mem_sup_right ho)) (mem_sup_left (hwF hs))
+    exact (F ⊔ N).mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_right ho)) (Subgroup.mem_sup_left (hwF hs))
   have hM : F ⊔ L ⊔ Y ≤ F ⊔ N :=
     sup_le (sup_le le_sup_left (le_sup_left.trans le_sup_right)) hYFN
   obtain ⟨P, hPp, -, hPH₀, hPmax⟩ :=
@@ -128,7 +133,7 @@ theorem not_mem_commutator_H0_of_coverP {p : ℕ} {B Bs : Subgroup G} {x : G}
     intro v hv
     have : f * v * f⁻¹ = ⁅f, v⁆ * v := by rw [commutatorElement_def]; group
     rw [this]
-    exact W.mul_mem (mem_sup_left (mem_sup_left (commutator_mem_commutator hf (hWF hv)))) hv
+    exact W.mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (commutator_mem_commutator hf (hWF hv)))) hv
   have hK : x ∉ W ⊔ N := by
     intro hxK
     rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right W N (hWF.trans hFN)] at hxK
@@ -145,21 +150,21 @@ theorem not_mem_commutator_H0_of_coverP {p : ℕ} {B Bs : Subgroup G} {x : G}
     have hnm : n ^ orderOf o = l ^ orderOf o := by
       rw [← hlo, hcomm.mul_pow, pow_orderOf_eq_one, mul_one]
     have hlm : l ^ orderOf o ∈ W := by
-      refine mem_sup_right ⟨L.pow_mem hl _, ?_⟩
+      refine Subgroup.mem_sup_right ⟨L.pow_mem hl _, ?_⟩
       rw [← hnm]; exact (F.pow_mem hnF _).2
     have hxm : x ^ orderOf o ∈ W := by
-      have h := GGL48TW.Cent.mul_pow_mul_inv_mem hFW hv hnF (orderOf o)
+      have h := mul_pow_mul_inv_pow_mem hFW hv hnF (orderOf o)
       rw [hvn, hnm] at h
       have := W.mul_mem h hlm
       simpa using this
-    have hxW : x ∈ W := GGL48TW.Cent.mem_of_pow_mem_of_coprime hxm (by rw [hxp]; exact W.one_mem) hm
+    have hxW : x ∈ W := mem_of_coprime_pow_pow hxm (by rw [hxp]; exact W.one_mem) hm
     exact hLF hxW
   have hFFW : ⁅F, F⁆ ≤ W := by rw [hW]; exact le_sup_left.trans le_sup_left
   have hU₂W : U₂ ≤ W := by rw [hW]; exact le_sup_right.trans le_sup_left
   have hK0 : ⁅P, P⁆ ⊔ U₂ ≤ W ⊔ N := by
     apply sup_le
     · calc ⁅P, P⁆ ≤ ⁅F ⊔ N, F ⊔ N⁆ := Subgroup.commutator_mono hPM hPM
-        _ ≤ ⁅F, F⁆ ⊔ N := GGL48TW.Cent.commutator_sup_le_of_le_normalizer hFN
+        _ ≤ ⁅F, F⁆ ⊔ N := s38d_commutator_sup_le hFN
         _ ≤ W ⊔ N := sup_le_sup_right hFFW N
     · exact hU₂W.trans le_sup_left
   exact GGL48.not_mem_commutator_sup_of_le_sylow hPp hPH₀ hPmax inf_le_left hxP hxp hU₂n

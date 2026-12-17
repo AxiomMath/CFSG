@@ -179,13 +179,6 @@ section Lift
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mul_mul_inv_mem_oddCoreOf_of_mem {K : Subgroup G} {l o : G} (hl : l ∈ K)
-    (ho : o ∈ oddCoreOf K) : l * o * l⁻¹ ∈ oddCoreOf K := by
-  obtain ⟨hoK, ho'⟩ := mem_oddCoreOf_iff.mp ho
-  refine mem_oddCoreOf_iff.mpr ⟨?_, ?_⟩
-  · exact K.mul_mem (K.mul_mem hl hoK) (K.inv_mem hl)
-  · exact (inferInstance : (classicalInvolutionOddCore ↥K).Normal).conj_mem _ ho' ⟨l, hl⟩
-
 theorem exists_commute_of_comm_mod_odd {K : Subgroup G} {h u : G} {k : ℕ}
     (hh : h ^ 2 ^ k = 1) (hhK : h ∈ Subgroup.normalizer (K : Set G))
     (hcomm : ∀ l ∈ K, ⁅h, l⁆ ∈ oddCoreOf K) (huK : u ∈ K) :
@@ -206,7 +199,7 @@ theorem exists_commute_of_comm_mod_odd {K : Subgroup G} {h u : G} {k : ℕ}
       group
     rw [h2]
     refine O.mul_mem ?_ hux
-    have := mul_mul_inv_mem_oddCoreOf_of_mem (K := K) (K.inv_mem huK) h1
+    have := Q3.Q3AM.conj_mem_oddCoreOf_of_mem_tri (Y := K) (K.inv_mem huK) h1
     simpa [mul_assoc] using this
   have hbwd : ∀ x : G, x ∈ K → u⁻¹ * x ∈ O → u⁻¹ * (h⁻¹ * x * h⁻¹⁻¹) ∈ O := by
     intro x hx hux
@@ -217,7 +210,7 @@ theorem exists_commute_of_comm_mod_odd {K : Subgroup G} {h u : G} {k : ℕ}
       group
     rw [h2]
     refine O.mul_mem ?_ hux
-    have := mul_mul_inv_mem_oddCoreOf_of_mem (K := K) (K.inv_mem huK) (O.inv_mem h1)
+    have := Q3.Q3AM.conj_mem_oddCoreOf_of_mem_tri (Y := K) (K.inv_mem huK) (O.inv_mem h1)
     simpa [mul_assoc] using this
   let A : Type _ := {x : G // x ∈ K ∧ u⁻¹ * x ∈ O}
   let σ : Equiv.Perm A :=
@@ -348,3 +341,26 @@ theorem exists_order_four_commute_of_comm_mod_odd {K : Subgroup G} {h u : G} {k 
 end Lift
 
 end CFSG.ClassicalInvolution.Asc77.C25V
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3AM
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped MatrixGroups commutatorElement
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_normalizer_oddCoreOf_of_mem {Y : Subgroup G} {g : G} (hg : g ∈ Y) :
+    g ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro h
+  constructor
+  · intro hh
+    exact conj_mem_oddCoreOf_of_mem_tri hg hh
+  · intro hh
+    have := conj_mem_oddCoreOf_of_mem_tri (Y.inv_mem hg) hh
+    simpa [mul_assoc] using this
+
+end CFSG.ClassicalInvolution.Q3.Q3AM

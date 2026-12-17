@@ -9,7 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coordinator
-open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (isElemAbelian_of_forall)
 open CFSG.ComponentClassification.PerfectAutomorphisms
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
@@ -56,10 +55,10 @@ theorem d3_card_le_of_normalizes_image {G : Type} [Group G] [Finite G] {B N : Su
     have hT'' : T'.map N.subtype ≠ ⊥ := fun h =>
       hT'ne ((Subgroup.map_eq_bot_iff_of_injective T' N.subtype_injective).1 h)
     have hS'' : IsElemAbelian 3 (S.map N.subtype) := by
-      refine isElemAbelian_of_forall ?_ ?_
+      refine HardMathSupport.Solomon.Coordinator.i227ug_isElemAbelian_of_comm_pow ?_ ?_
       · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
         change (x : G) * y = y * x
-        exact congrArg Subtype.val (isElemAbelian_commute hSel hx hy)
+        exact congrArg Subtype.val (RankThreeUC.S15.tiPair_comm hSel hx hy)
       · rintro _ ⟨x, hx, rfl⟩
         change (x : G) ^ 3 = 1
         exact congrArg Subtype.val (hSel.2 x hx)

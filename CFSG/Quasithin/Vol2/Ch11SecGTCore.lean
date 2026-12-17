@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,18 +52,6 @@ theorem exists_mem_conj_mem_of_sylowTwoOf [Finite G] {R A B : Subgroup G}
   have hA' : ((MulAut.conj r • (⟨y, hBR hy⟩ : R) : R) : G) ∈ A := hmem
   simpa [MulAut.smul_def, MulAut.conj_apply] using hA'
 
-theorem le_of_normal_of_sylowTwoOf [Finite G] {R A U : Subgroup G}
-    (hA : QuasithinUnique.IsSylowTwoOf A R) (hUR : U ≤ R)
-    (hRU : ∀ r ∈ R, ∀ u ∈ U, r * u * r⁻¹ ∈ U) (hU : IsPGroup 2 U) : U ≤ A := by
-  obtain ⟨r, hr, hrU⟩ := exists_mem_conj_mem_of_sylowTwoOf hA hUR hU
-  intro y hy
-  simpa [mul_assoc] using hrU _ (hRU r hr y hy)
-
-theorem isPGroup_zpowers_of_pow_eq_one {a : G} {n : ℕ} (h : a ^ 2 ^ n = 1) :
-    IsPGroup 2 (Subgroup.zpowers a) := by
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers]; exact hi)
-
 @[expose] def centQ (T K O : Subgroup G) (hconj : ∀ t ∈ T, ∀ o ∈ O, t * o * t⁻¹ ∈ O)
     (hTK : ∀ t ∈ T, ∀ k ∈ K, t * k * t⁻¹ ∈ K) : Subgroup G where
   carrier := {t | t ∈ T ∧ ∀ k ∈ K, t * k * t⁻¹ * k⁻¹ ∈ O}
@@ -88,12 +77,12 @@ theorem mem_pCoreOf_of_comm_mem [Finite G] {H K T : Subgroup G} (hKH : K ≤ H)
   have hOp : IsPGroup 2 O := CFSG.pCore_isPGroup.map K.subtype
   have hHKe := Subgroup.le_normalizer_iff.mp hHK
   have hOconj : ∀ h ∈ H, ∀ o ∈ O, h * o * h⁻¹ ∈ O := fun h hh o ho => conj_mem_pCoreK (hHK hh) ho
-  have hOT : O ≤ T := le_of_normal_of_sylowTwoOf hT (hOK.trans hKH) hOconj hOp
+  have hOT : O ≤ T := HardMathSupport.Cooperstein.Proving.le_of_isPGroup_normal_of_isSylowTwoOf hT (hOK.trans hKH) hOconj hOp
   have hTconj : ∀ t ∈ T, ∀ o ∈ O, t * o * t⁻¹ ∈ O := fun t ht => hOconj t (hT.1 ht)
   have hTK : ∀ t ∈ T, ∀ k ∈ K, t * k * t⁻¹ ∈ K := fun t ht => hHKe t (hT.1 ht)
   set Q := centQ T K O hTconj hTK with hQdef
   obtain ⟨r, hr, hrT⟩ := exists_mem_conj_mem_of_sylowTwoOf hT (B := Subgroup.zpowers a)
-    (by rw [Subgroup.zpowers_le]; exact ha) (isPGroup_zpowers_of_pow_eq_one han)
+    (by rw [Subgroup.zpowers_le]; exact ha) (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow han)
   have hbQ : r⁻¹ * a * r ∈ Q := by
     refine ⟨hrT a (Subgroup.mem_zpowers a), fun k hk => ?_⟩
     have e : r⁻¹ * a * r * k * (r⁻¹ * a * r)⁻¹ * k⁻¹ =

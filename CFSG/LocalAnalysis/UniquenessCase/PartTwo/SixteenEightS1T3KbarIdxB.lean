@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParSpN
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParON
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKJPrimeLie
 public import CFSG.Open.StatedZModTwo
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem s16t3_normIdx_omplus {K : Type} [Field K] [Finite K] (hK : Nat.card K = 
       CFSG.MatrixModel.isometryCore (StatedQuadPlus m K)⁆.subgroupOf
       (CFSG.MatrixModel.isometryCore (StatedQuadPlus m K))).index = 2 := by
     have h := s15k_jp_commutator_index_plus hm hK
-    rwa [← s15k_jp_subgroupOf_commutator
+    rwa [← CFSG.subgroupOf_commutator_self
       (CFSG.MatrixModel.isometryCore (StatedQuadPlus m K))] at h
   refine s16t3_normIdx_of_index_le_two ?_
   have hNO : Subgroup.normalizer (StatedOmega (StatedQuadPlus m K) :
@@ -51,7 +52,7 @@ theorem s16t3_normIdx_omminus {K : Type} [Field K] [Finite K] (hK : Nat.card K =
       CFSG.MatrixModel.isometryCore (StatedQuadMinus m K b c)⁆.subgroupOf
       (CFSG.MatrixModel.isometryCore (StatedQuadMinus m K b c))).index = 2 := by
     have h := s15k_jp_commutator_index_minus (by omega : 2 ≤ m) hK hbc
-    rwa [← s15k_jp_subgroupOf_commutator
+    rwa [← CFSG.subgroupOf_commutator_self
       (CFSG.MatrixModel.isometryCore (StatedQuadMinus m K b c))] at h
   refine s16t3_normIdx_of_index_le_two ?_
   have hNO : Subgroup.normalizer (StatedOmega (StatedQuadMinus m K b c) :
@@ -72,7 +73,7 @@ theorem s16t3_normIdx_omminus_four {K : Type} [Field K] [Finite K] (hK : Nat.car
       CFSG.MatrixModel.isometryCore (StatedQuadMinus 2 K b c)⁆.subgroupOf
       (CFSG.MatrixModel.isometryCore (StatedQuadMinus 2 K b c))).index = 2 := by
     have h := s15k_jp_commutator_index_minus (by omega : 2 ≤ 2) hK hbc
-    rwa [← s15k_jp_subgroupOf_commutator
+    rwa [← CFSG.subgroupOf_commutator_self
       (CFSG.MatrixModel.isometryCore (StatedQuadMinus 2 K b c))] at h
   refine s16t3_normIdx_of_index_le_two ?_
   have hNO : Subgroup.normalizer (StatedOmega (StatedQuadMinus 2 K b c) :

@@ -60,7 +60,7 @@ private lemma tz_single
     rw [tz, Units.val_mul, mul_apply_eq_comp, torusElt_hVec, torusElt_hVec]
     simp
   · rw [show Finsupp.single (Sum.inr a) 1 = rootVec .G2 L a.1 from
-        (rootVec_eq_single_of_isRoot a.2).symm, g2chi_inr, cartan_ia_sum, cartan_ir_sum]
+        (Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot a.2).symm, g2chi_inr, cartan_ia_sum, cartan_ir_sum]
     rw [tz, Units.val_mul, mul_apply_eq_comp, torusElt_rootVec_ir_apply,
       map_smul, torusElt_rootVec_ia_apply, smul_smul]
     congr 1
@@ -83,9 +83,9 @@ private lemma diag_apply {L : Type} [Field L] (χ : Label .G2 → Lˣ) (u : Root
     diag χ u b = ((χ b : Lˣ) : L) * u b := by
   induction u using Finsupp.induction_linear with
   | zero => simp [diag]
-  | add f g hf hg => rw [map_add, Finsupp.add_apply, hf, hg, Finsupp.add_apply]; ring
+  | add f g hf hg => rw [map_add, add_apply, hf, hg, add_apply]; ring
   | single a c =>
-      rw [diag_single, Finsupp.smul_apply]
+      rw [diag_single, smul_apply]
       rcases eq_or_ne a b with rfl | hab
       · simp
       · simp [hab]

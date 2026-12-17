@@ -80,17 +80,6 @@ private theorem conjV_specToV (h : Tim79a.ParrottHyp z) (P : GL8)
   have key : (P * rhoA (qH D y) * P⁻¹ * P : GL8) = P * rhoA (qH D y) := by group
   rw [Matrix.mulVec_mulVec, ← Units.val_mul, key, Units.val_mul, ← Matrix.mulVec_mulVec]
 
-omit hN in
-private theorem qVZMod_seven' (h : Tim79a.ParrottHyp z) (a b c : QuotientV.V z) :
-    qVZMod h (a * b * c) + qVZMod h (a * b) + qVZMod h (a * c) + qVZMod h (b * c) +
-      qVZMod h a + qVZMod h b + qVZMod h c = 0 := by
-  rw [qVZMod_mul_add h (a * b) c, polarVZMod_add h a b c, qVZMod_mul_add h a c,
-    qVZMod_mul_add h b c]
-  have key : ∀ x1 x2 x3 x4 x5 x6 : ZMod 2,
-      (x1 + x2 + (x3 + x4)) + x1 + (x5 + x2 + x3) + (x6 + x2 + x4) + x5 + x6 + x2 = 0 := by
-    decide
-  exact key _ _ _ _ _ _
-
 private theorem qVZMod_specToV_eq_q (h : Tim79a.ParrottHyp z) (P : GL8)
     (hP : ∀ a : A45, actionQA45 (z := z) h D a = P * rhoA a * P⁻¹) (w : V) :
     qVZMod h (specToV h P w) = q w := by
@@ -98,7 +87,7 @@ private theorem qVZMod_specToV_eq_q (h : Tim79a.ParrottHyp z) (P : GL8)
       (fun w : V => qVZMod h (specToV h P w)) = q := by
     refine spinInvariantQuadratic_unique _ ?_ ?_
     · intro u u' w
-      have h1 := qVZMod_seven' h (specToV h P u) (specToV h P u') (specToV h P w)
+      have h1 := qVZMod_seven h (specToV h P u) (specToV h P u') (specToV h P w)
       rwa [← specToV_add, ← specToV_add, ← specToV_add, ← specToV_add] at h1
     · intro a w
       obtain ⟨y, rfl⟩ := qH_surjective D a

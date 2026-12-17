@@ -69,7 +69,7 @@ theorem exists_sylow_complement (P : Subgroup Γ) (hP : Nat.card P = 27) (hi : P
   have hTcard : Nat.card (T : Subgroup Γ) = 2 ^ b := by
     rw [T.card_eq_multiplicity, hΓ]
     have : (27 * 2 ^ b).factorization 2 = b := by
-      rw [Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+      rw [Nat.factorization_mul (by norm_num) (by positivity), add_apply,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num), zero_add,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
     rw [this]

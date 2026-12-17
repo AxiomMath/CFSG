@@ -1,21 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
 namespace CFSG.StandardType.ZS
 
 open Subgroup
-
-private lemma owCo_polar_weightedSumSquares {K : Type*} [CommRing K] {d : ℕ}
-    (w : Fin d → K) (x y : Fin d → K) :
-    QuadraticMap.polar (QuadraticMap.weightedSumSquares K w) x y =
-      2 * ∑ i, w i * (x i * y i) := by
-  simp only [QuadraticMap.polar, QuadraticMap.weightedSumSquares_apply, smul_eq_mul,
-    Pi.add_apply, Finset.mul_sum, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  ring
 
 private lemma owCo_quad_expand {K : Type*} [CommRing K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (x b : Fin d → K) (s : K) :
@@ -32,14 +25,6 @@ private def owCo_classRefl {K : Type*} [CommRing K] {V : Type*} [AddCommGroup V]
     (Q : QuadraticForm K V) (c : K) : Set (V ≃ₗ[K] V) :=
   {t | owCo_isRefl t ∧ (∀ v, Q (t v) = Q v) ∧ ∃ a, Q a = c ∧ t a = -a}
 
-private lemma owCo_zmod_two_ne_zero {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := h
-  rw [ZMod.natCast_eq_zero_iff 2 p] at h'
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) h'
-  exact hp2 (le_antisymm hle hp.two_le)
-
 private theorem owCo_classRefl_iff_field {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)
     {d : ℕ} (w : Fin d → K) (c : K) (hc : c ≠ 0) (t : (Fin d → K) ≃ₗ[K] (Fin d → K)) :
     t ∈ owCo_classRefl (QuadraticMap.weightedSumSquares K w) c ↔
@@ -52,7 +37,7 @@ private theorem owCo_classRefl_iff_field {K : Type*} [Field K] (h2 : (2 : K) ≠
   have hQpolar : ∀ x y : Fin d → K,
       QuadraticMap.polar Q x y = 2 * ∑ i, w i * (x i * y i) := by
     intro x y
-    exact owCo_polar_weightedSumSquares (K := K) w x y
+    exact owPo_polar_weightedSumSquares (K := K) w x y
   have hcinv : c⁻¹ * c = 1 := inv_mul_cancel₀ hc
   have hcmul : c * c⁻¹ = 1 := mul_inv_cancel₀ hc
   simp only [owCo_classRefl, owCo_isRefl, Set.mem_ofPred_eq]
@@ -67,7 +52,7 @@ private theorem owCo_classRefl_iff_field {K : Type*} [Field K] (h2 : (2 : K) ≠
     let φ : (Fin d → K) →ₗ[K] (Fin d → K) :=
       (t : (Fin d → K) →ₗ[K] (Fin d → K)) - LinearMap.id
     have hφa : φ a = (-2 : K) • a := by
-      simp only [φ, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, hta]
+      simp only [φ, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, hta]
       module
     have hφa0 : φ a ≠ 0 := by
       rw [hφa]
@@ -118,7 +103,7 @@ private theorem owCo_classRefl_iff_field {K : Type*} [Field K] (h2 : (2 : K) ≠
     have ht_eq : ∀ v, t v = v + s v • a := by
       intro v
       have h := hs_spec v
-      simp only [φ, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at h
+      simp only [φ, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at h
       exact (sub_eq_iff_eq_add.mp h).trans (by rw [add_comm])
     have hs_add : ∀ (v : Fin d → K) (k : K), s (v + k • a) = s v - 2 * k := by
       intro v k
@@ -208,14 +193,14 @@ private theorem owCo_classRefl_iff_field {K : Type*} [Field K] (h2 : (2 : K) ≠
     let f : (Fin d → K) →ₗ[K] (Fin d → K) :=
       (t : (Fin d → K) →ₗ[K] (Fin d → K)) - LinearMap.id
     have hsub_a : f a = (-2 : K) • a := by
-      simp only [f, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, hta]
+      simp only [f, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, hta]
       module
     have hrange : LinearMap.range f = Submodule.span K {a} := by
       apply le_antisymm
       · intro y hy
         obtain ⟨v, rfl⟩ := LinearMap.mem_range.mp hy
         have hv : f v = -(lam v) • a := by
-          simp only [f, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, ht' v]
+          simp only [f, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, ht' v]
           module
         rw [hv]
         exact Submodule.smul_mem _ _ (Submodule.subset_span (by simp))
@@ -241,7 +226,7 @@ theorem wit_coord_classRefl_iff {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {d : �
       ∃ a : Fin d → ZMod p, (∑ i, w i * (a i * a i)) = c ∧
         ∀ v : Fin d → ZMod p, t v = v - ((2 * c⁻¹) * ∑ i, w i * (v i * a i)) • a := by
   exact @owCo_classRefl_iff_field (ZMod p) (@ZMod.instField p ⟨hp⟩)
-    (owCo_zmod_two_ne_zero hp hp2) d w c hc t
+    (two_ne_zero_zmod hp hp2) d w c hc t
 
 end CFSG.StandardType.ZS
 

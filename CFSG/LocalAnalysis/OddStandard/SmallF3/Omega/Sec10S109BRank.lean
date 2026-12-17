@@ -71,15 +71,15 @@ theorem sec10B_t_mem_conj (h3 : Asc82Sec3Res10) (h : Asc82Res10a) (hf : Asc82Fac
   obtain ⟨hzW, hWmod⟩ := sec10J_W_elem hf.pockets5 hf.centZ5 hb hctx.toSec10Ctx
   have hcz : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc
   set U : Subgroup G := CFSG.conjugate (secW t K1 K2) c with hU
-  have htU : t ∉ U := fun hmem => htn (mem_conjugate_iff'.mp hmem)
+  have htU : t ∉ U := fun hmem => htn (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hmem)
   have hzU : z ∈ U := by
-    refine mem_conjugate_iff'.mpr ?_
+    refine ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_
     have e : c * z * c⁻¹ = z := by rw [hcz]; group
     rw [e]
     exact hzW
   have hel : ∀ a ∈ U, ∀ b ∈ U, a * b * a⁻¹ * b⁻¹ ∈ zpowers z ∧ a * a ∈ zpowers z := by
     intro a ha b hb'
-    obtain ⟨h1, h2⟩ := hWmod _ (mem_conjugate_iff'.mp ha) _ (mem_conjugate_iff'.mp hb')
+    obtain ⟨h1, h2⟩ := hWmod _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha) _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb')
     refine ⟨sec10B_mem_zpowers_of_conj hcz ?_, sec10B_mem_zpowers_of_conj hcz ?_⟩
     · have e : c * (a * b * a⁻¹ * b⁻¹) * c⁻¹ =
           (c * a * c⁻¹) * (c * b * c⁻¹) * (c * a * c⁻¹)⁻¹ * (c * b * c⁻¹)⁻¹ := by group
@@ -122,7 +122,7 @@ theorem sec10B_t_mem_conj (h3 : Asc82Sec3Res10) (h : Asc82Res10a) (hf : Asc82Fac
       _ = ({1, z} : Finset G).card := by rw [Nat.card_eq_fintype_card, Fintype.card_coe]
       _ ≤ 2 := Finset.card_le_two
   have hU64 : 64 ≤ Nat.card ↥U := by
-    rw [hU, sec10B_card_conjugate]
+    rw [hU, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
     exact sec10B_card_W hf.pockets5 hf.centZ5 hb hctx.toSec10Ctx
   have hrange := sec10B_card_range_ge φ hker hU64
   have hpsp : IsPSp43 L := (hb G t L S z hctx.toSec10Z).1

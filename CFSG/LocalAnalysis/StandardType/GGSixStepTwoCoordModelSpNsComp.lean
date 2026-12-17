@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSpNsShape
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -48,7 +50,7 @@ theorem single_snd_of_comm' [FiniteDimensional F D] {i : Fin s} {t : Fin s → Z
     exact block_pow_fix hbt hζ hprim hti hy
   obtain ⟨y, rfl⟩ := LinearMap.injective_iff_surjective.mp hinj x
   change h (φ y) = 0
-  rw [hφ, LinearMap.sub_apply, LinearMap.id_apply, map_sub, LinearEquiv.coe_coe, hh, sub_self]
+  rw [hφ, LinearMap.sub_apply, LinearMap.id_apply, map_sub, LinearEquiv.coe_toLinearMap, hh, sub_self]
 
 end PerCoord
 
@@ -186,7 +188,7 @@ theorem ggSpNsFrameCompInput_of_cont (hZc : GGSpNsZeroContInput) (hXc : GGSpNsCl
   classical
   subst hβ
   have hpp : p.Prime := Fact.out
-  have hpF : (p : F) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hpp hp2
+  have hpF : (p : F) ≠ 0 := natCast_ne_zero_of_odd hpp hp2
   have hprim := NSFrame.root_isPrimitiveRoot (g := g) hpp hpF hgd
   have hζ : AdjoinRoot.root g ^ p = 1 := hprim.pow_eq_one
   have : Module.Finite F (AdjoinRoot g) := (CoordSL.rootPB g).finite
@@ -330,7 +332,7 @@ theorem ggSpNsFrameCompInput_of_cont (hZc : GGSpNsZeroContInput) (hXc : GGSpNsCl
         ((Pi.single i x : Fin s → D), (0 : κ → F)) ∈ S₂) →
       L₁ ≤ (fixGrp Φ S₁).map ψ → L₁ ≤ (fixGrp Φ S₂).map ψ → False := by
     intro S₁ S₂ h0 h1 hL1 hL2
-    apply LinSemisimple.false_of_isQuasisimple_of_commute hL₁.2.2
+    apply RootPlaneA.false_of_isQuasisimple_of_comm hL₁.2.2
     have hone : ∀ a ∈ L₁, a = 1 := by
       intro a ha
       obtain ⟨Z, hZ, rfl⟩ := hL1 ha

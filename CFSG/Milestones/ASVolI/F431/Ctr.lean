@@ -8,6 +8,8 @@ import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
 public import CFSG.Milestones.ASVolI.F431.J2
 public import CFSG.Milestones.ASVolI.F431.JOdd
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -76,16 +78,6 @@ theorem burnsideF4m_center_mem_of_center_T [Finite K] {T I N : Subgroup K} {z : 
   rw [hconj]
   exact hI.conj_mem _ hw₀I' _
 
-theorem burnsideF4m_eq_of_sylow_le {G : Type*} [Group G] [Finite G] {S H P : Subgroup G}
-    (hS : IsSylowTwoOf S H) (hP : IsPGroup 2 P) (hSP : S ≤ P) (hPH : P ≤ H) : P = S := by
-  obtain ⟨x, -, hx⟩ := F7.isSylowTwoOf_exists_conj_le hS hPH hP
-  have h1 : Nat.card P ≤ Nat.card S := by
-    have := Subgroup.card_le_of_le hx
-    have e : Nat.card ↥(conjSub x S) = Nat.card ↥S :=
-      Subgroup.card_map_of_injective (MulAut.conj x).injective
-    rwa [e] at this
-  exact (Subgroup.eq_of_le_of_card_ge hSP h1).symm
-
 theorem burnsideF4m_ctr_le_of_transport {E : Type} [Group E] [Finite E] (θ : E ≃* K)
     {Gp M₁ M₂ : Subgroup E} (hGp : Gp.Normal) {T : Subgroup K} (hT : IsSylowTwoOf T ⊤)
     (hTM : T.comap θ.toMonoidHom ≤ M₁ ⊓ M₂)
@@ -146,31 +138,6 @@ set_option linter.unusedSectionVars false
 
 variable {κ : GLKind} {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
 
-theorem burnsideF4m_mem_of_odd [Gp.Normal] [Finite E] (hodd : Odd Gp.index) {Tb H : Subgroup E}
-    (hTb : IsSylowTwoOf Tb H) {x : E} (hx : x ∈ Tb) : x ∈ Gp := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hTb.2.1 ⟨x, hx⟩
-  refine burnsideF4d_two_elt_mem hodd (k := k) ?_
-  rw [Subgroup.orderOf_mk] at hk
-  rw [← hk]
-  exact pow_orderOf_eq_one x
-
-theorem burnsideF4m_not_odd [Finite E] (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) {TD : Subgroup ↥Gp}
-    (hyam : IsYAmalgamPair TD (M₁.subgroupOf Gp) (M₂.subgroupOf Gp)) (hodd : ¬ Odd Gp.index) :
-    ¬ Odd (Nat.card ↥(burnsideF4d_lieExtE hyp.toHypF_4_4g hyam).K / Nat.card ↥Gp) := by
-  have := hyp.normal
-  have hinj : Function.Injective (burnsideF4d_rho Gp) :=
-    burnsideF4d_rho_injective hyp.centralizer_trivial
-  have hK : Nat.card ↥(burnsideF4d_lieExtE hyp.toHypF_4_4g hyam).K = Nat.card E := by
-    have : (burnsideF4d_lieExtE hyp.toHypF_4_4g hyam).K = (burnsideF4d_rho Gp).range :=
-      burnsideF4d_K_eq hyp.toHypF_4_4g hyam
-    rw [this, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
-  rw [hK]
-  have := Subgroup.card_mul_index Gp
-  have hpos : 0 < Nat.card ↥Gp := Nat.card_pos
-  rw [show Nat.card E / Nat.card ↥Gp = Gp.index by
-    rw [← this, Nat.mul_div_cancel_left _ hpos]]
-  exact hodd
-
 theorem burnsideF4m_ctr_le_of_lieExt [Finite E] (hyp : HypF_4_4 κ 2 f Gp M₁ M₂)
     {TD : Subgroup ↥Gp} (hyam : IsYAmalgamPair TD (M₁.subgroupOf Gp) (M₂.subgroupOf Gp))
     {T N : Subgroup ↥(burnsideF4d_lieExtE hyp.toHypF_4_4g hyam).K}
@@ -205,7 +172,7 @@ theorem burnsideF4m_ctr_le_of_lieExt [Finite E] (hyp : HypF_4_4 κ 2 f Gp M₁ M
   have hInorm : (Gp.map θ.toMonoidHom).Normal :=
     Subgroup.Normal.map inferInstance _ θ.surjective
   obtain ⟨j, hjG, hj1, k, hk⟩ := burnsideF4jb_exists_two_elt
-    (burnsideF4jb_parabolics ChF.nativeChartCompatibility hyp)
+    (burnsideF4j_parabolics ChF.nativeChartCompatibility hyp)
   have hTI : T ⊓ Gp.map θ.toMonoidHom ≠ ⊥ :=
     burnsideF4m_inf_normal_ne_bot hT hInorm (Subgroup.mem_map_of_mem θ.toMonoidHom hjG)
       (fun h => hj1 (θ.injective (h.trans (map_one θ).symm)))
@@ -222,7 +189,7 @@ theorem burnsideF4m_ctr_le_G2 (hyp : HypF_4_4 .G2 2 f Gp M₁ M₂) (hf : 2 ≤ 
   obtain ⟨K, fK, finK, hcard, marking, h1, h2⟩ := burnsideF4g_chart_G2 hyp.toHypF_4_4g
   let := fK
   have := finK
-  have : CharP K 2 := burnsideF4f_charP_of_card (by omega) hcard
+  have : CharP K 2 := burnsideB49_charP_two (by omega) hcard
   have hK3 : 3 ≤ Nat.card K := by
     rw [hcard]
     have : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf

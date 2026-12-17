@@ -25,7 +25,7 @@ theorem apP_spec : ∀ (w : List ℕ), (∀ c ∈ w, c < 10) → ∀ (P X u r : 
     have hc : c < 10 := hw c List.mem_cons_self
     have e : apP CFSG.KD.YMY432F.Nf P (c :: w) X = apP CFSG.KD.YMY432F.Nf P w
         (netApply 15 (wid 15) (repU (wid 15) P) (CFSG.KD.YMY432F.Nf c) X) :=
-      CFSG.KC.Benes.strictN_eq _ _
+      CFSG.KS.Ord.strictN_eqO _ _
     rw [e, apP_spec w (fun c' hc' => hw c' (List.mem_cons_of_mem _ hc')) P _ u r hu hr]
     set q := rho432F (evalWord (yGen 4 3 2) w) ⟨r, hr⟩
     obtain ⟨hv, hρ, -⟩ := net_spec hc

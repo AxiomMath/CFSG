@@ -30,7 +30,6 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.Monster.Existence.Defs
 public import CFSG.Open.MonsterY443Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
@@ -79,7 +78,6 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -91,15 +89,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -109,6 +102,12 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -219,7 +218,7 @@ theorem exists_mem_comm_centralizer_of_odd {K W P : Subgroup G}
     refine ⟨kh.2, Subgroup.mem_normalizer_fintype fun p hp => ?_⟩
     rw [← hconj p (CFSG.Quasithin.InternalSec.autOn_le_autOn_of_le hPK hp)]
     exact conj_mem_autOn hxW hxP hp
-  obtain ⟨g, hgP, hgk⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.1 hkhP
+  obtain ⟨g, hgP, hgk⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hkhP
   refine ⟨g, hgP, fun k' hk' => ?_⟩
   have hk'N : k' ∈ Subgroup.normalizer (W : Set G) := hKW hk'
   set y : G := k' * ((g : G)⁻¹ * x) * k'⁻¹ * ((g : G)⁻¹ * x)⁻¹ with hy
@@ -233,7 +232,7 @@ theorem exists_mem_comm_centralizer_of_odd {K W P : Subgroup G}
     simp only [hy, Subgroup.coe_mul, Subgroup.coe_inv]
     group)
   have hk'K : conjAct W ⟨k'⁻¹, Subgroup.inv_mem _ hk'N⟩ ∈ autOn K W :=
-    CFSG.QuasithinUnique.Setup.mem_autOn_iff.2 ⟨_, K.inv_mem hk', rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, K.inv_mem hk', rfl⟩
   have h1 := hconj _ hk'K
   have h2 : conjAct W ⟨y, hyN⟩ = 1 := by
     rw [e, map_mul, map_mul, map_mul, map_mul, map_mul, map_inv, map_inv, map_inv, hgk]
@@ -257,19 +256,6 @@ theorem exists_mem_comm_centralizer_of_odd {K W P : Subgroup G}
           rw [this, map_one]
   exact (CFSG.QuasithinUnique.Setup.rho_eq_one_iff (P := Subgroup.normalizer (W : Set G))
     le_rfl ⟨y, hyN⟩).1 h2
-
-omit [Finite G] in
-theorem exists_mul_pow_eq {K : Subgroup G} {k q : G} (hk : k ∈ K)
-    (hq : q ∈ Subgroup.normalizer (K : Set G)) (n : ℕ) : ∃ k' ∈ K, (k * q) ^ n = k' * q ^ n := by
-  induction n with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨k', hk', e1⟩ := ih
-    have hqn : q ^ n ∈ Subgroup.normalizer (K : Set G) := Subgroup.pow_mem _ hq n
-    have hc : q ^ n * k * (q ^ n)⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 hqn k).1 hk
-    refine ⟨k' * (q ^ n * k * (q ^ n)⁻¹), K.mul_mem hk' hc, ?_⟩
-    rw [pow_succ, e1, pow_succ]
-    group
 
 theorem solvRad_le_pCoreOf_of_simple {K : Subgroup G}
     (hs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K))
@@ -368,7 +354,7 @@ theorem false_of_central' (h443 : Stmt4_4_3Orbit') (hC24a : ASC24One G) (hF : Ch
     have hcV : c ∈ Subgroup.centralizer (fsuV T I : Set G) := hm
     have htN : t ∈ Subgroup.normalizer (fsuV T I : Set G) := S.hMN htM
     have htC : t * c * t⁻¹ ∈ Subgroup.centralizer (fsuV T I : Set G) :=
-      conj_mem_centralizer htN hcV
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer htN hcV
     have hzt : t * z ^ m * t⁻¹ * (z ^ m)⁻¹ ∈ Subgroup.centralizer (fsuV T I : Set G) :=
       hO2V (conj_pow_mul_inv_mem' hzO hz htK m)
     have e : t * θ * t⁻¹ * θ⁻¹ = (t * c * t⁻¹) * (t * z ^ m * t⁻¹ * (z ^ m)⁻¹) * c⁻¹ := by
@@ -437,7 +423,7 @@ theorem mem_of_odd_of_sl3 (h443 : Stmt4_4_3Orbit') (hC24a : ASC24One G) (hF : Ch
     intro hzK
     apply hxK'
     have hcm : c ^ orderOf x ∈ K := by
-      obtain ⟨k'', hk'', e1⟩ := exists_mul_pow_eq (K.inv_mem hkK) hxK (orderOf x)
+      obtain ⟨k'', hk'', e1⟩ := exists_pow_eq_mul (K.inv_mem hkK) hxK (orderOf x)
       rw [hcdef, e1, pow_orderOf_eq_one, mul_one]
       exact hk''
     have hcop : Nat.Coprime (2 ^ v) (orderOf x) :=
@@ -552,7 +538,7 @@ theorem tp_le_normalizer_of_sl3 (hF : CharTwo H) {K : Subgroup G} (hK : K ∈ cC
   have hcomm : ∀ k ∈ K, k * θ * k⁻¹ * θ⁻¹ ∈ pCoreOf 2 K := by
     intro k hk
     have h1 : ⁅k, θ⁆ ∈ solvRad H :=
-      cComp_ne_commutator_le_solvRad hK hK' hne (Subgroup.commutator_mem_commutator hk hθK')
+      LocalAnalysis.UniquenessCase.UC22.uc22p20e_comm_le_solvRad hK hK' hne (Subgroup.commutator_mem_commutator hk hθK')
     rw [commutatorElement_def] at h1
     exact hKR ⟨K.mul_mem (K.mul_mem (K.mul_mem hk hθK) (K.inv_mem hk)) (K.inv_mem hθK), h1⟩
   have hcen : (QuotientGroup.mk ⟨θ, hθK⟩ : ↥K ⧸ CFSG.pCore 2 ↥K) ∈
@@ -581,7 +567,7 @@ theorem tp_le_normalizer_of_sl3 (hF : CharTwo H) {K : Subgroup G} (hK : K ∈ cC
           (QuotientGroup.mk ⟨θ, hθK⟩ * QuotientGroup.mk k) := by group
       _ = QuotientGroup.mk ⟨θ, hθK⟩ * QuotientGroup.mk k := by rw [h3, one_mul]
   rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcen
-  have hθO : θ ∈ pCoreOf 2 K := coe_mem_pCoreOf hcen
+  have hθO : θ ∈ pCoreOf 2 K := Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hcen
   exact th_not_mem hc (C.pCoreOf_le_centralizer hF hK hθO)
 
 theorem sup_eq_of_le {K : Subgroup G} (hKH : K ≤ H) (hKM : ¬ K ≤ fsuM T L)

@@ -28,22 +28,6 @@ open Section1 Section5
 
 universe u
 
-private theorem isaacs_7_15_positive_degree_nat
-    {L : Type u} [Group L] [Finite L]
-    {chi : ClassFunction L}
-    (hchi : IsIrreducibleCharacterOnGroup chi) :
-    exists n : Nat, 0 < n /\ degree chi = (n : Complex) := by
-  rcases hchi with ⟨n, rho, hrho, hchar⟩
-  refine ⟨n, ?_, ?_⟩
-  · by_contra hn
-    have hn0 : n = 0 := Nat.eq_zero_of_not_pos hn
-    have hdeg : degree chi = 0 := by
-      simp [hchar, degree_representation_character rho, hn0]
-    exact Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup chi
-      ⟨n, rho, hrho, hchar⟩ hdeg
-  · rw [hchar]
-    simpa using degree_representation_character rho
-
 private theorem isaacs_7_15_agrees_on_equal_degree_lattice
     {N G : Type u} [Group N] [Finite N] [Group G] [Finite G]
     (Y : Finset (ClassFunction N))
@@ -224,15 +208,15 @@ private theorem isaacs_7_15_equal_degree_extension_fields
       have hEqg := congrFun hEq g
       simpa [muBasis, ofConjClassFunction] using hEqg
   let d : iota -> Nat := fun i =>
-    Classical.choose (isaacs_7_15_positive_degree_nat (hmuBasis.1 i))
+    Classical.choose (Section4.positiveNatDegree_of_irreducible_pf43 (hmuBasis.1 i))
   have hdpos : forall i, 0 < d i := by
     intro i
     exact (Classical.choose_spec
-      (isaacs_7_15_positive_degree_nat (hmuBasis.1 i))).1
+      (Section4.positiveNatDegree_of_irreducible_pf43 (hmuBasis.1 i))).1
   have hmuDeg : forall i, degree (muBasis i) = (d i : Complex) := by
     intro i
     exact (Classical.choose_spec
-      (isaacs_7_15_positive_degree_nat (hmuBasis.1 i))).2
+      (Section4.positiveNatDegree_of_irreducible_pf43 (hmuBasis.1 i))).2
 
   let alpha : Fin n -> ClassFunction N := fun i => chi i - chi 0
   have halphaSpan : forall i : Fin n, integerSpanOn Y puncturedSet (alpha i) := by
@@ -255,7 +239,7 @@ private theorem isaacs_7_15_equal_degree_extension_fields
   have hInt : forall i : Fin n, forall j : iota,
       exists z : Int, scalarProduct G (tau (alpha i)) (muBasis j) = (z : Complex) := by
     intro i j
-    exact Section3.scalarProduct_isVirtualCharacter_eq_int (hTauVirt i)
+    exact Section2.scalarProduct_isVirtualCharacter_eq_int (hTauVirt i)
       (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup (hmuBasis.1 j))
   let rawCoeff : Fin n -> CoeffVector iota := fun i =>
     Section3.irreducibleBasisCoeff (tau (alpha i)) (hInt i)
@@ -263,7 +247,7 @@ private theorem isaacs_7_15_equal_degree_extension_fields
       evalCoeff muBasis (rawCoeff i) = tau (alpha i) := by
     intro i
     exact Section3.irreducibleBasis_evalCoeff_coeff htargetChi b hb (tau (alpha i))
-      (Section3.isVirtualCharacter_isClassFunction (hTauVirt i)) (hInt i)
+      (Section1.isVirtualCharacter_isClassFunction (hTauVirt i)) (hInt i)
   let coeff : Fin n -> CoeffVector iota := fun i => if i = 0 then 0 else rawCoeff i
   have hcoeff0 : coeff 0 = 0 := by simp [coeff]
   have hCoeffIso : forall i j : Fin n,

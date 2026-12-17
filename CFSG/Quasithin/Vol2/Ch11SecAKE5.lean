@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKE4
 public import CFSG.Quasithin.H13.NQCatL2LieParabolic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -22,19 +24,19 @@ theorem param_of_residual {X : Type} [Group X] [Finite X] {U : Subgroup X}
   obtain ⟨⟨-, S, hS, hNP⟩, hPtop, -⟩ := hP
   have hSP : S ≤ P := fun x hx => hNP ⟨Subgroup.mem_top x, Subgroup.le_normalizer hx⟩
   have hpc : perfectCore P ≠ ⊥ := fun h => not_isPSL_modO2_bot h hm
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf hS hU
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hS hU
   let φ : X ≃* X := MulAut.conj g
   have hUP : U ≤ P.map φ.toMonoidHom := hg ▸ Subgroup.map_mono hSP
   have hPtop' : P.map φ.toMonoidHom ≠ ⊤ := fun h => hPtop (by
     have h2 := congrArg (Subgroup.map φ.symm.toMonoidHom) h
-    rwa [Vol2Native.A312L.map_map_symm, Subgroup.map_top_of_surjective _ φ.symm.surjective]
+    rwa [map_symm_map_equiv, Subgroup.map_top_of_surjective _ φ.symm.surjective]
       at h2)
   have hns : ¬ Group.IsSolvable ↥(P.map φ.toMonoidHom) := by
     rw [isSolvable_iff_perfectCore_eq_bot, ← CFSG.Quasithin.map_perfectCore]
     exact fun h => hpc ((Subgroup.map_eq_bot_iff_of_injective _ φ.injective).mp h)
   obtain ⟨j, -, hd⟩ := hres.2.2.2.2.1 _ hUP hPtop' hns
   have hpcj : perfectCore (P.map φ.toMonoidHom) = perfectCore (Pj j) := by
-    rw [← Vol2Native.A312L.dInf_eq_perfectCore, ← Vol2Native.A312L.dInf_eq_perfectCore, hd]
+    rw [← A5.Kc3G2.dInf_eq_perfectCore', ← A5.Kc3G2.dInf_eq_perfectCore', hd]
   have e : ModO2 (perfectCore P) ≃* ModO2 (perfectCore (Pj j)) :=
     (modO2PerfectCoreMap φ P).trans (modO2Congr (MulEquiv.subgroupCongr hpcj))
   rcases hL j with h | ⟨T, _, _, _, hnab, hR, g', hg', hker⟩

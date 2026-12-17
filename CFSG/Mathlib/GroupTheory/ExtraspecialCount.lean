@@ -3,6 +3,9 @@ module
 import CFSG.LinearAlgebra.OddSolvableUnitary.CommutatorForm
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_3
 
 public section
 
@@ -29,22 +32,6 @@ private lemma center_subtype_eq_inf_centralizer (K : Subgroup G) :
     exact congrArg Subtype.val (h ⟨y, hy⟩)
   · rintro ⟨-, h⟩ y
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp h y y.2)
-
-omit [Finite G] in
-private lemma commutator_subtype_eq_subgroupOf (K : Subgroup G) :
-    commutator ↥K = ⁅K, K⁆.subgroupOf K := by
-  ext x
-  constructor
-  · intro hx
-    exact Subgroup.mem_subgroupOf.mpr (by
-      have h := Subgroup.mem_map_of_mem K.subtype hx
-      rwa [Subgroup.map_subtype_commutator] at h)
-  · intro hx
-    have hx' : (x : G) ∈ (commutator ↥K).map K.subtype := by
-      rw [Subgroup.map_subtype_commutator]
-      exact Subgroup.mem_subgroupOf.mp hx
-    obtain ⟨y, hy, hxy⟩ := Subgroup.mem_map.mp hx'
-    exact (show y = x from Subtype.ext hxy) ▸ hy
 
 omit [Finite G] [Fact (Nat.Prime p)] in
 private lemma commutator_pow_eq_one_of_mem_zpowers (hz : orderOf z = p)
@@ -100,7 +87,7 @@ private lemma center_eq_commutator_and_card_of_not_commutative [Finite ↥(Subgr
   have hzcard : Nat.card (Subgroup.zpowers z) = p := by rw [Nat.card_zpowers, hz]
   have hQ'eq := commutator_eq_zpowers_of_not_commutative hz hQQ hZ hcomm
   constructor
-  · rw [center_subtype_eq_inf_centralizer, hZ, commutator_subtype_eq_subgroupOf, hQ'eq]
+  · rw [center_subtype_eq_inf_centralizer, hZ, commutator_eq_subgroupOf_commutator, hQ'eq]
   · rw [center_subtype_eq_inf_centralizer, hZ]
     calc Nat.card ((Subgroup.zpowers z).subgroupOf Q) = Nat.card (Subgroup.zpowers z) :=
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Subgroup.zpowers_le.mpr hzQ)).toEquiv
@@ -484,27 +471,6 @@ private lemma card_inf_centralizer_mul_prime_of_comm {a : G}
   rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv]
   exact hcard
 
-omit [Finite G] in
-private lemma mem_normalizer_inf_centralizer {K : Subgroup G} {a u : G}
-    (huK : u ∈ Subgroup.normalizer (K : Set G)) (hua : u * a = a * u) :
-    u ∈ Subgroup.normalizer (K ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) := by
-  have hle : Subgroup.zpowers u ≤
-      Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) := by
-    rw [Subgroup.le_normalizer_iff]
-    intro g hg x hx
-    refine ⟨?_, ?_⟩
-    · exact (Subgroup.le_normalizer_iff.mp ((Subgroup.zpowers_le).mpr huK)) g hg x hx.1
-    · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hg
-      have hgcomm : Commute g a := by
-        rw [← hk]
-        exact (show Commute u a from hua).zpow_left k
-      have hxcomm : Commute x a := by
-        exact Subgroup.mem_centralizer_singleton_iff.mp hx.2
-      change g * x * g⁻¹ ∈ Subgroup.centralizer ({a} : Set G)
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      exact ((hgcomm.mul_left hxcomm).mul_left hgcomm.inv_left).eq
-  exact (Subgroup.zpowers_le).mp hle
-
 private lemma orderOf_eq_three_data {r : ℕ} [Fact r.Prime] {u : G}
     (hz : orderOf z = p) (hQQ : ⁅Q, Q⁆ ≤ Subgroup.zpowers z)
     (hZ : Q ⊓ Subgroup.centralizer (Q : Set G) = Subgroup.zpowers z)
@@ -633,15 +599,6 @@ theorem mem_centralizer_of_orderOf_eq_three {r : ℕ} [Fact r.Prime] {u : G} (hz
     exact mem_centralizer_of_inf_centralizer_eq hPQ
   · exact bad_case_of_orderOf_eq_three hz hQQ hZ hpr hu huQ hQ5 hPcard2
 
-omit [Finite G] in
-private lemma conj_eq_self_of_mem_zpowers_of_commute {x w : G}
-    (hxz : x * z = z * x) (hw : w ∈ Subgroup.zpowers z) : x * w * x⁻¹ = w := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hw
-  rw [← hk]
-  have hconj : x * z * x⁻¹ = z := by rw [hxz, mul_inv_cancel_right]
-  calc x * z ^ k * x⁻¹ = (x * z * x⁻¹) ^ k := (conj_zpow).symm
-    _ = z ^ k := by rw [hconj]
-
 private def Xsubgroup (Q : Subgroup G) (z y : G)
     (hZ : Q ⊓ Subgroup.centralizer (Q : Set G) = Subgroup.zpowers z) : Subgroup G where
   carrier := {x | x ∈ Q ∧ ⁅x, y⁆ ∈ Subgroup.zpowers z}
@@ -689,7 +646,7 @@ private lemma conj_mem_Xsubgroup {Q : Subgroup G} {z y g x : G}
     have hconj : ⁅g * x * g⁻¹, g * y * g⁻¹⁆ = g * ⁅x, y⁆ * g⁻¹ :=
       (conjugate_commutatorElement (g₁ := x) (g₂ := y) (g₃ := g)).symm
     rw [hgy'] at hconj
-    rw [hconj, conj_eq_self_of_mem_zpowers_of_commute hgz hx.2]
+    rw [hconj, conj_eq_of_mem_zpowers_of_comm hgz hx.2]
     exact hx.2
 
 omit [Finite G] in
@@ -730,7 +687,7 @@ private lemma quotientAction_conjAct {y : G}
       (b : G) * ((a⁻¹ * a' : ↥Q) : G) * (b : G)⁻¹ := by
     simp [Subgroup.coe_mul, conjAct_smul_coe, mul_assoc]
   rw [hval]
-  rw [conj_eq_self_of_mem_zpowers_of_commute hbz haa']
+  rw [conj_eq_of_mem_zpowers_of_comm hbz haa']
   exact haa'
 
 omit [Finite G] in

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.M12AscV
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,17 +64,11 @@ theorem rho_eq_one_iff (hyp : Asc03Hyp G z) (h : ↥(ascH z)) :
     show hyp.quotient_S3.some (QuotientGroup.mk' _ h) = 1
     rw [h1, map_one]
 
-theorem z_ne_one (hyp : Asc03Hyp G z) : z ≠ 1 := (extraspecialAt_ascQ hyp).ne_one
-
-theorem z_mul_z (hyp : Asc03Hyp G z) : z * z = 1 := (extraspecialAt_ascQ hyp).sq_eq
-
 theorem card_ascQ (hyp : Asc03Hyp G z) : Nat.card ↥(ascQ z) = 32 :=
   (extraspecialAt_ascQ hyp).card_eq
 
 theorem isPGroup_ascQ (hyp : Asc03Hyp G z) : IsPGroup 2 ↥(ascQ z) :=
   IsPGroup.of_card (n := 5) (by rw [card_ascQ hyp]; norm_num)
-
-theorem card_ascH' (hyp : Asc03Hyp G z) : Nat.card ↥(ascH z) = 192 := AscModel.card_ascH hyp
 
 theorem conj_mem_ascQ {h q : G} (hh : h ∈ ascH z) (hq : q ∈ ascQ z) : h * q * h⁻¹ ∈ ascQ z := by
   obtain ⟨hqH, hqP⟩ := (mem_ascQ_iff z q).1 hq
@@ -97,7 +92,7 @@ theorem le_ascQ_of_normal {S : Subgroup G} (hS : S ≤ ascH z)
 theorem isPGroup_of_not_three [Finite G] (hyp : Asc03Hyp G z) {S : Subgroup G}
     (hS : S ≤ ascH z) (h3 : ∀ y ∈ S, orderOf y ≠ 3) : IsPGroup 2 ↥S := by
   have hdvd : Nat.card S ∣ 192 := by
-    rw [← card_ascH' hyp]; exact Subgroup.card_dvd_of_le hS
+    rw [← AscModel.card_ascH hyp]; exact Subgroup.card_dvd_of_le hS
   have h3' : ¬ 3 ∣ Nat.card S := by
     intro h
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -132,7 +127,7 @@ theorem cent_of_order_three [Finite G] (hyp : Asc03Hyp G z) {y : G} (hy : y ∈ 
   have hXcard : Nat.card ↥(X : Subgroup ↥(ascH z)) = 3 := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 X.isPGroup
     have hdvd : 3 ^ k ∣ 192 := by
-      rw [← card_ascH' hyp, ← hk]
+      rw [← AscModel.card_ascH hyp, ← hk]
       exact Subgroup.card_subgroup_dvd_card _
     have hk1 : k ≤ 1 := by
       by_contra hk2
@@ -186,18 +181,18 @@ theorem eq_of_conj_mem [Finite G] (hyp : Asc03Hyp G z) {y : G} (hy : y ∈ ascH 
         _ = y * (y * (q * z) * y⁻¹) * y⁻¹ := by rw [h]
         _ = y * ((y * q * y⁻¹) * (y * z * y⁻¹)) * y⁻¹ := by group
         _ = y * ((q * z) * z) * y⁻¹ := by rw [h, hyz]
-        _ = y * q * y⁻¹ := by rw [mul_assoc q z z, z_mul_z hyp, mul_one]
+        _ = y * q * y⁻¹ := by rw [mul_assoc q z z, Quasithin.asc_z_sq hyp, mul_one]
         _ = q * z := h
     rw [hyyy, one_mul, inv_one, mul_one] at h2
     have : z = 1 := by
       have := congrArg (fun w => q⁻¹ * w) h2
       simpa using this.symm
-    exact z_ne_one hyp this
+    exact Quasithin.asc_z_ne_one hyp this
 
 theorem exists_order_three [Finite G] (hyp : Asc03Hyp G z) : ∃ y ∈ ascH z, orderOf y = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 3 (show 3 ∣ Nat.card ↥(ascH z) by
-    rw [card_ascH' hyp]; norm_num)
+    rw [AscModel.card_ascH hyp]; norm_num)
   exact ⟨y, y.2, (Subgroup.orderOf_coe y).trans hy⟩
 
 theorem conj_mem_of_z_mem {Q U : Subgroup G} (hE : ExtraspecialAt Q z) (hU : U ≤ Q)
@@ -252,7 +247,7 @@ theorem card_of_inv [Finite G] (hyp : Asc03Hyp G z) {y : G} (hy : y ∈ ascH z)
         _ = y * (y * u * y⁻¹) * y⁻¹ := by group
     rw [this]; exact h2
   set S : Set G := (U : Set G) \ {1, z}
-  have hz1 : (1 : G) ≠ z := (z_ne_one hyp).symm
+  have hz1 : (1 : G) ≠ z := (Quasithin.asc_z_ne_one hyp).symm
   let σ : Equiv.Perm ↥S :=
     { toFun := fun u => ⟨y * u * y⁻¹, by
         refine ⟨hUy u u.2.1, ?_⟩
@@ -320,11 +315,6 @@ theorem card_of_inv [Finite G] (hyp : Asc03Hyp G z) {y : G} (hy : y ∈ ascH z)
   rw [hd] at hmem
   simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
   rcases hmem with h | h | h | h | h | h <;> rw [h] at h3 hge ⊢ <;> omega
-
-theorem mul_self_mul_self_eq_one {y : G} (hy3 : orderOf y = 3) : y * y * y = 1 := by
-  have := pow_orderOf_eq_one y
-  rw [hy3, pow_three, ← mul_assoc] at this
-  exact this
 
 theorem inv_conj_mem {y : G} (hy3 : orderOf y = 3) {U : Subgroup G}
     (hUy : ∀ u ∈ U, y * u * y⁻¹ ∈ U) {u : G} (hu : u ∈ U) : y⁻¹ * u * y ∈ U := by

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.B2FactorizationBaumannAux
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CWrA
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -56,13 +58,6 @@ theorem inf_eq_bot_of_commute {K L : Subgroup P} (e : ↥K ≃* AFive)
   rw [Subgroup.mem_bot]
   exact eq_one_of_commute_of_equiv e hz.1 fun a ha => (hc a ha z hz.2).symm
 
-theorem commute_of_commutator_eq_bot {K L : Subgroup P} (h : ⁅K, L⁆ = ⊥) :
-    ∀ a ∈ K, ∀ b ∈ L, a * b = b * a := by
-  intro a ha b hb
-  have := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-  exact this
-
 theorem card_eq_four_of_isSylowTwoOf [Finite P] {T H : Subgroup P} (hT : IsSylowTwoOf T H)
     (hH : Nat.card H = 60) : Nat.card T = 4 := by
   obtain ⟨b, hb⟩ := hT.2.1.exists_card_eq
@@ -91,13 +86,8 @@ theorem conj_mem_cjSub {K : Subgroup P} {x : P} (hx : x ∈ K) (g : P) :
 
 variable [Finite P] {T₀ K₁ X₀ S : Subgroup P} {τ : P}
 
-theorem card_sup_of_commute {A B : Subgroup P} (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x)
-    (hinf : A ⊓ B = ⊥) : Nat.card (A ⊔ B : Subgroup P) = Nat.card A * Nat.card B := by
-  have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B hc).1
-  rwa [hinf, Subgroup.card_bot, mul_one] at h
-
 theorem commute₁₂ (c : WrCore T₀ K₁ X₀ S τ) : ∀ a ∈ K₁, ∀ b ∈ cjSub τ K₁, a * b = b * a :=
-  commute_of_commutator_eq_bot ((c.hcomm τ c.hτ).resolve_left c.hne)
+  mul_comm_of_commutator_bot ((c.hcomm τ c.hτ).resolve_left c.hne)
 
 theorem orbit (c : WrCore T₀ K₁ X₀ S τ) :
     ∀ s ∈ T₀, cjSub s K₁ = K₁ ∨ cjSub s K₁ = cjSub τ K₁ := by
@@ -107,12 +97,12 @@ theorem orbit (c : WrCore T₀ K₁ X₀ S τ) :
   obtain ⟨h1, h2⟩ := hcon
   have c12 := c.commute₁₂
   have c13 : ∀ a ∈ K₁, ∀ b ∈ cjSub s K₁, a * b = b * a :=
-    commute_of_commutator_eq_bot ((c.hcomm s hs).resolve_left h1)
+    mul_comm_of_commutator_bot ((c.hcomm s hs).resolve_left h1)
   have c23 : ∀ a ∈ cjSub τ K₁, ∀ b ∈ cjSub s K₁, a * b = b * a := by
     have hs' : τ⁻¹ * s ∈ T₀ := T₀.mul_mem (T₀.inv_mem c.hτ) hs
     have hne' : cjSub (τ⁻¹ * s) K₁ ≠ K₁ := fun h => h2 (by
       rw [show s = τ * (τ⁻¹ * s) by group, B2F.cjSub_mul, h])
-    have hc := commute_of_commutator_eq_bot ((c.hcomm _ hs').resolve_left hne')
+    have hc := mul_comm_of_commutator_bot ((c.hcomm _ hs').resolve_left hne')
     intro a ha b hb
     rw [mem_cjSub] at ha hb
     have hb' : τ⁻¹ * b * τ ∈ cjSub (τ⁻¹ * s) K₁ := by
@@ -139,7 +129,7 @@ theorem orbit (c : WrCore T₀ K₁ X₀ S τ) :
   have hZ₃ : Z₃ ≤ cjSub s K₁ := (Subgroup.zpowers_le).mpr (conj_mem_cjSub hdM.1 s)
   have hc12 : ∀ x ∈ Z₁, ∀ y ∈ Z₂, x * y = y * x := fun x hx y hy => c12 x (hZ₁ hx) y (hZ₂ hy)
   have hW : Nat.card (Z₁ ⊔ Z₂ : Subgroup P) = 9 := by
-    rw [card_sup_of_commute hc12 (eq_bot_iff.mpr ((inf_le_inf hZ₁ hZ₂).trans
+    rw [card_sup_of_commute_of_inf hc12 (eq_bot_iff.mpr ((inf_le_inf hZ₁ hZ₂).trans
       (inf_eq_bot_of_commute e₁ c12).le)), Nat.card_zpowers, Nat.card_zpowers, hd3, ho]
   have hcent : K₁ ⊔ cjSub τ K₁ ≤ Subgroup.centralizer (cjSub s K₁ : Set P) := by
     refine sup_le (fun a ha => ?_) (fun a ha => ?_) <;> rw [Subgroup.mem_centralizer_iff] <;>
@@ -156,7 +146,7 @@ theorem orbit (c : WrCore T₀ K₁ X₀ S τ) :
     refine eq_one_of_commute_of_equiv e₃ (hZ₃ hz.2) fun a ha => ?_
     exact ((Subgroup.mem_centralizer_iff.mp (hcent (hW₁₂ hz.1))) a ha).symm
   have h27 : Nat.card ((Z₁ ⊔ Z₂) ⊔ Z₃ : Subgroup P) = 27 := by
-    rw [card_sup_of_commute hc3 hinf3, hW, Nat.card_zpowers, ho]
+    rw [card_sup_of_commute_of_inf hc3 hinf3, hW, Nat.card_zpowers, ho]
   have hle : (Z₁ ⊔ Z₂) ⊔ Z₃ ≤ X₀ := by
     refine sup_le (sup_le ?_ ?_) ?_ <;> rw [Subgroup.zpowers_le]
     · exact hdX

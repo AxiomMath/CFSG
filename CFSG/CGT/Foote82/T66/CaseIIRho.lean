@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Foote82.T66.CaseIIAltData
 import CFSG.CGT.Foote82.Lemma62Tools
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -13,20 +15,6 @@ open Equiv Equiv.Perm
 namespace CaseII
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-theorem cycleType_of_orderOf_three {σ : Perm (Fin 6)} (h : orderOf σ = 3) :
-    σ.cycleType = {3} ∨ σ.cycleType = {3, 3} := by
-  obtain ⟨n, hn⟩ := cycleType_prime_order (σ := σ) (by rw [h]; norm_num)
-  rw [h] at hn
-  have hs := sum_cycleType_le σ
-  rw [hn, Multiset.sum_replicate, smul_eq_mul, Fintype.card_fin] at hs
-  rcases (by omega : n = 0 ∨ n = 1) with rfl | rfl
-  · left
-    rw [hn]
-    rfl
-  · right
-    rw [hn]
-    rfl
 
 theorem cycleType_of_orderOf_two {σ : Perm (Fin 6)} (h : orderOf σ = 2)
     (hσ : σ ∈ alternatingGroup (Fin 6)) : σ.cycleType = {2, 2} := by
@@ -260,7 +248,7 @@ theorem finrank_c₀ (hL : Nonempty (↥L ≃* alternatingGroup (Fin 6))) {ℓ�
   have hcard : Nat.card ↥P = 4 := by
     rw [Nat.card_congr (Equiv.ofInjective g hg), hrange,
       ← Nat.card_congr (Equiv.ofInjective _ hinj4), Nat.card_fin]
-  have h2 := card_eq_two_pow_finrank ↥P
+  have h2 := Quasithin.H.SL3Rep.natCard_eq_two_pow ↥P
   rw [hcard] at h2
   have : (4 : ℕ) = 2 ^ 2 := by norm_num
   rw [this] at h2

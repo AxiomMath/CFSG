@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredE8Tw
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredE8TwelveAux2
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredE8TwelveAux3
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.CoordProd
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Coordinates
 
 public noncomputable section
 
@@ -85,7 +88,7 @@ theorem LinData.N_N' (T : LinData D) {v : V8 → D.L} (hv : ∀ ν, ν ∉ Deg1 
 theorem coord_bc {q : ModGL Tag.E8 K} (hq : q ∈ Qθ Tag.E8 K) :
     baseChangeGL (algebraMap K D.L) q ∈ Qθ Tag.E8 D.L ∧
       heisCoord Tag.E8 D.L (baseChangeGL (algebraMap K D.L) q) = iotaV D (heisCoord Tag.E8 K q) :=
-  heisCoord_baseChange (algebraMap K D.L) hq
+  IrredE6Aux.coord_baseChange (algebraMap K D.L) hq
 
 theorem transport_coord (T : LinData D) {q : ModGL Tag.E8 K} (hq : q ∈ Qθ Tag.E8 K) :
     D.g⁻¹ * baseChangeGL (algebraMap K D.L) q * D.g ∈ Qθ Tag.E8 D.L ∧
@@ -103,7 +106,7 @@ theorem sigma_fixed (T : LinData D) {q : ModGL Tag.E8 K} (hq : q ∈ Qθ Tag.E8 
   obtain ⟨h1, h2⟩ := transport_coord T hq
   set q' := D.g⁻¹ * baseChangeGL (algebraMap K D.L) q * D.g with hq'
   have hF : frobGL D q' = (nW D)⁻¹ * q' * nW D := frobGL_conj_g_inv_baseChange D q
-  obtain ⟨h3, h4⟩ := heisCoord_baseChange D.Fr h1
+  obtain ⟨h3, h4⟩ := IrredE6Aux.coord_baseChange D.Fr h1
   obtain ⟨h5, h6⟩ := T.N'_spec q' h1
   rw [← frobGL_eq_baseChange, hF] at h4
   have h7 : (fun β => D.Fr (heisCoord Tag.E8 D.L q' β)) = T.N' (heisCoord Tag.E8 D.L q') := by
@@ -234,10 +237,6 @@ theorem single_sigma {γ : V8} (hγ : IsRoot Tag.E8 γ) (hw : w • γ = γ) :
   obtain ⟨ε, hε, hn⟩ := exists_sign (D := D) hγ
   refine ⟨ε, hε, fun x hx => ?_⟩
   rw [frobGL_pinnedX, hn, hw, D.hFr, hx, ← mul_assoc, hε, one_mul]
-
-theorem conj_mul3 {G : Type*} [Group G] (n a b c : G) :
-    n * (a * b * c) * n⁻¹ = (n * a * n⁻¹) * (n * b * n⁻¹) * (n * c * n⁻¹) := by
-  group
 
 theorem triple_sigma {γ₀ γ₁ γ₂ : V8} (h₀ : IsRoot Tag.E8 γ₀) (h₁ : IsRoot Tag.E8 γ₁)
     (h₂ : IsRoot Tag.E8 γ₂) (hw₀ : w • γ₀ = γ₁) (hw₁ : w • γ₁ = γ₂) (hw₂ : w • γ₂ = γ₀)
@@ -373,7 +372,7 @@ theorem levi_triple_stable (T : LinData D) {W : Submodule K (V8 → K)}
     mul_mem (mul_mem (pinnedX_mem_rootSpan hS₀ _) (pinnedX_mem_rootSpan hS₁ _))
       (pinnedX_mem_rootSpan hS₂ _)
   obtain ⟨l₀, hl₀G, hl₀L, hl₀u⟩ := exists_rational_levi D huL (hσ x hx)
-  have hl₀X : l₀ ∈ X := hSX ((mem_frame_iff' D S l₀).2 ⟨hl₀G, by
+  have hl₀X : l₀ ∈ X := hSX ((E8TenAux.mem_frame_iff' D S l₀).2 ⟨hl₀G, by
     rw [hl₀u]
     have : D.g⁻¹ * (D.g * u * D.g⁻¹) * D.g = u := by group
     rw [this]
@@ -399,7 +398,7 @@ theorem levi_single_stable (T : LinData D) {W : Submodule K (V8 → K)}
   have huL : u ∈ Lθ Tag.E8 D.L := pinnedX_mem_Lθ' hr hd _
   have huS : u ∈ rootSpan Tag.E8 D.L S := pinnedX_mem_rootSpan hS _
   obtain ⟨l₀, hl₀G, hl₀L, hl₀u⟩ := exists_rational_levi D huL (hσ x hx)
-  have hl₀X : l₀ ∈ X := hSX ((mem_frame_iff' D S l₀).2 ⟨hl₀G, by
+  have hl₀X : l₀ ∈ X := hSX ((E8TenAux.mem_frame_iff' D S l₀).2 ⟨hl₀G, by
     rw [hl₀u]
     have : D.g⁻¹ * (D.g * u * D.g⁻¹) * D.g = u := by group
     rw [this]
@@ -413,21 +412,10 @@ theorem card_cast_zero : ((Nat.card K : ℕ) : D.L) = 0 := by
   have := Fintype.ofFinite K
   have h : ((Nat.card K : ℕ) : K) = 0 := by
     rw [Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
+    exact Nat.cast_card_eq_zero K
   have h2 := congrArg (algebraMap K D.L) h
   rw [map_natCast, map_zero] at h2
   exact h2
-
-theorem comm_rearr {G : Type*} [Group G] {X₀ X₁ X₂ y₀ y₁ y₂ : G} (h10 : y₀ * X₁ = X₁ * y₀)
-    (h20 : y₀ * X₂ = X₂ * y₀) (h21 : y₁ * X₂ = X₂ * y₁) :
-    X₀ * y₀ * (X₁ * y₁) * (X₂ * y₂) = X₀ * X₁ * X₂ * (y₀ * y₁ * y₂) := by
-  calc X₀ * y₀ * (X₁ * y₁) * (X₂ * y₂) = X₀ * (y₀ * X₁) * y₁ * (X₂ * y₂) := by group
-    _ = X₀ * (X₁ * y₀) * y₁ * (X₂ * y₂) := by rw [h10]
-    _ = X₀ * X₁ * (y₀ * (y₁ * X₂)) * y₂ := by group
-    _ = X₀ * X₁ * (y₀ * (X₂ * y₁)) * y₂ := by rw [h21]
-    _ = X₀ * X₁ * ((y₀ * X₂) * y₁) * y₂ := by group
-    _ = X₀ * X₁ * ((X₂ * y₀) * y₁) * y₂ := by rw [h20]
-    _ = X₀ * X₁ * X₂ * (y₀ * y₁ * y₂) := by group
 
 theorem conj_pinnedX_deg1 {F : Type} [Field F] {β : V8} (hβ : β ∈ Deg1 Tag.E8) :
     ∃ N : ℤ, (N = 1 ∨ N = -1) ∧ ∀ (q : ModGL Tag.E8 F), q ∈ Qθ Tag.E8 F → ∀ c : F,
@@ -477,13 +465,13 @@ theorem R_triple (T : LinData D) {X : Subgroup (ModGL Tag.E8 K)} {S : Set V8}
     set y₂ := pinnedX Tag.E8 D.L γ₂ (s.s₂ * x ^ (Nat.card K ^ 2)) with hy₂
     set u := y₀ * y₁ * y₂ with hu
     have huQ : u ∈ Qθ Tag.E8 D.L :=
-      mul_mem (mul_mem (pinnedX_mem_Qθ_of_mem_Deg1 hD₀ _) (pinnedX_mem_Qθ_of_mem_Deg1 hD₁ _))
-        (pinnedX_mem_Qθ_of_mem_Deg1 hD₂ _)
+      mul_mem (mul_mem (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hD₀ _) (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hD₁ _))
+        (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hD₂ _)
     have huS : u ∈ rootSpan Tag.E8 D.L S :=
       mul_mem (mul_mem (pinnedX_mem_rootSpan hS₀ _) (pinnedX_mem_rootSpan hS₁ _))
         (pinnedX_mem_rootSpan hS₂ _)
     obtain ⟨r, hrQ, hru⟩ := exists_rational_Qθ D huQ (hσ x hx)
-    have hrX : r ∈ X := hSX ((mem_frame_iff' D S r).2 ⟨Qθ_le_adjointGroup Tag.E8 K hrQ, by
+    have hrX : r ∈ X := hSX ((E8TenAux.mem_frame_iff' D S r).2 ⟨Qθ_le_adjointGroup Tag.E8 K hrQ, by
       rw [hru]
       have : D.g⁻¹ * (D.g * u * D.g⁻¹) * D.g = u := by group
       rw [this]
@@ -579,10 +567,10 @@ theorem R_single (T : LinData D) {X : Subgroup (ModGL Tag.E8 K)} {S : Set V8}
   have hzero : ∀ x : D.L, x ^ Nat.card K = ε * x → (N : D.L) * v (highRoot Tag.E8 - γ) * x ^ 1 = 0 := by
     intro x hx
     set u := pinnedX Tag.E8 D.L γ x with hu
-    have huQ : u ∈ Qθ Tag.E8 D.L := pinnedX_mem_Qθ_of_mem_Deg1 hD _
+    have huQ : u ∈ Qθ Tag.E8 D.L := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hD _
     have huS : u ∈ rootSpan Tag.E8 D.L S := pinnedX_mem_rootSpan hS _
     obtain ⟨r, hrQ, hru⟩ := exists_rational_Qθ D huQ (hσ x hx)
-    have hrX : r ∈ X := hSX ((mem_frame_iff' D S r).2 ⟨Qθ_le_adjointGroup Tag.E8 K hrQ, by
+    have hrX : r ∈ X := hSX ((E8TenAux.mem_frame_iff' D S r).2 ⟨Qθ_le_adjointGroup Tag.E8 K hrQ, by
       rw [hru]
       have : D.g⁻¹ * (D.g * u * D.g⁻¹) * D.g = u := by group
       rw [this]
@@ -917,7 +905,7 @@ theorem N_single (T : LinData D) {μ : V8} (hμ : μ ∈ Deg1 Tag.E8) (hwμ : wE
     ∃ ε : D.L, ε * ε = 1 ∧ T.N (Pi.single μ 1) = Pi.single (wE8 • μ) ε := by
   obtain ⟨ε, hε, hn⟩ := exists_sign (D := D) hμ.1
   refine ⟨ε, hε, ?_⟩
-  have hq : pinnedX Tag.E8 D.L μ 1 ∈ Qθ Tag.E8 D.L := pinnedX_mem_Qθ_of_mem_Deg1 hμ 1
+  have hq : pinnedX Tag.E8 D.L μ 1 ∈ Qθ Tag.E8 D.L := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hμ 1
   obtain ⟨-, h2⟩ := T.N_spec _ hq
   rw [hn, (heisCoord_spec Tag.E8 D.L).pinnedX_deg1 _ hμ,
     (heisCoord_spec Tag.E8 D.L).pinnedX_deg1 _ hwμ, mul_one] at h2

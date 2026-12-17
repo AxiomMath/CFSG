@@ -2,6 +2,7 @@ module
 
 public import CFSG.Holt.H78.Lemma16Base
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,16 +14,10 @@ namespace L16
 
 variable {S : Type*} [Group S]
 
-theorem conj_mem_sup_of {K₁ K₂ : Subgroup S} {a : S} (h₁ : ∀ x ∈ K₁, a * x * a⁻¹ ∈ K₁)
-    (h₂ : ∀ x ∈ K₂, a * x * a⁻¹ ∈ K₂) {x : S} (hx : x ∈ K₁ ⊔ K₂) : a * x * a⁻¹ ∈ K₁ ⊔ K₂ := by
-  have hle : K₁ ⊔ K₂ ≤ (K₁ ⊔ K₂).comap (MulAut.conj a).toMonoidHom :=
-    sup_le (fun y hy => mem_sup_left (h₁ y hy)) (fun y hy => mem_sup_right (h₂ y hy))
-  exact hle hx
-
 theorem map_mem_sup_of {φ : MulAut S} {K₁ K₂ : Subgroup S} (h₁ : ∀ x ∈ K₁, φ x ∈ K₁)
     (h₂ : ∀ x ∈ K₂, φ x ∈ K₂) {x : S} (hx : x ∈ K₁ ⊔ K₂) : φ x ∈ K₁ ⊔ K₂ := by
   have hle : K₁ ⊔ K₂ ≤ (K₁ ⊔ K₂).comap φ.toMonoidHom :=
-    sup_le (fun y hy => mem_sup_left (h₁ y hy)) (fun y hy => mem_sup_right (h₂ y hy))
+    sup_le (fun y hy => Subgroup.mem_sup_left (h₁ y hy)) (fun y hy => Subgroup.mem_sup_right (h₂ y hy))
   exact hle hx
 
 namespace Setting
@@ -50,7 +45,7 @@ theorem of_le {R' : Subgroup S} (hRR' : R ≤ R') (hR'T : R' ≤ T)
 
 theorem conj_mem_autComm_sup {a x : S} (ha : a ∈ A) (hx : x ∈ autComm φ A ⊔ R) :
     a * x * a⁻¹ ∈ autComm φ A ⊔ R :=
-  conj_mem_sup_of (fun _ hy => conj_mem_autComm ha hy) (fun _ hy => h.normR a ha _ hy) hx
+  conj_mem_sup_of_forall (fun _ hy => conj_mem_autComm ha hy) (fun _ hy => h.normR a ha _ hy) hx
 
 theorem map_mem_autComm_sup {x : S} (hx : x ∈ autComm φ A ⊔ R) : φ x ∈ autComm φ A ⊔ R :=
   map_mem_sup_of (fun _ hy => map_mem_autComm h.mapA hy) h.mapR hx
@@ -69,12 +64,12 @@ theorem eq_autComm_sup [Finite S] {V : Subgroup S} (hVA : V ≤ A)
   have htV : t ∈ V := by
     have : t = c⁻¹ * (c * t) := by group
     rw [this]; exact mul_mem (inv_mem (hle hc)) hv
-  exact mul_mem (mem_sup_left hc) (mem_sup_right (hVT ⟨htV, ht⟩))
+  exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right (hVT ⟨htV, ht⟩))
 
 theorem autComm_sup_eq [Finite S] : autComm φ A ⊔ T = A := by
   refine le_antisymm (sup_le (autComm_le h.mapA) h.le_TA) (fun a ha => ?_)
   obtain ⟨c, hc, t, ht, rfl⟩ := h.exists_autComm_mul ha
-  exact mul_mem (mem_sup_left hc) (mem_sup_right ht)
+  exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right ht)
 
 theorem exists_central [Finite S] (hRT : R ≠ T) :
     ∃ t ∈ T, t ∉ R ∧ t ^ 2 ∈ R ∧ ∀ a ∈ A, a * t * a⁻¹ * t⁻¹ ∈ R := by
@@ -250,13 +245,13 @@ theorem inf_eq [Finite S] : (autComm φ A ⊔ R) ⊓ T = R := by
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         group
       · rintro _ ⟨v, hv, rfl⟩
-        have hc : x⁻¹ * φ x ∈ autComm φ A ⊔ R' := mem_sup_left (twist_mem_autComm hx)
+        have hc : x⁻¹ * φ x ∈ autComm φ A ⊔ R' := Subgroup.mem_sup_left (twist_mem_autComm hx)
         refine ⟨(x⁻¹ * φ x) * φ v * (x⁻¹ * φ x)⁻¹,
           hUs.conj_mem_autComm_sup hc (hUs.map_mem_autComm_sup hv), ?_⟩
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
         group
       · intro r hr
-        refine ⟨x⁻¹ * r * x⁻¹⁻¹, mem_sup_right (h.normR _ (inv_mem hx) r hr), ?_⟩
+        refine ⟨x⁻¹ * r * x⁻¹⁻¹, Subgroup.mem_sup_right (h.normR _ (inv_mem hx) r hr), ?_⟩
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         group
       · rintro _ ⟨⟨v, hv, rfl⟩, hvR'⟩
@@ -267,7 +262,7 @@ theorem inf_eq [Finite S] : (autComm φ A ⊔ R) ⊓ T = R := by
         exact h.normR x hx v hvR
       · intro u hu
         obtain ⟨c, hc, r', hr', he⟩ := hUs.exists_autComm_mul (hUn x⁻¹ (inv_mem hx) u hu)
-        refine ⟨(MulAut.conj x).toMonoidHom c, ⟨c, mem_sup_left hc, rfl⟩, x * r' * x⁻¹,
+        refine ⟨(MulAut.conj x).toMonoidHom c, ⟨c, Subgroup.mem_sup_left hc, rfl⟩, x * r' * x⁻¹,
           hR'n x hx r' hr', ?_⟩
         have hu' : u = x * (x⁻¹ * u * x⁻¹⁻¹) * x⁻¹ := by group
         rw [hu', he]
@@ -282,10 +277,10 @@ theorem inf_eq [Finite S] : (autComm φ A ⊔ R) ⊓ T = R := by
     · intro a ha
       obtain ⟨c, hc, t, ht, rfl⟩ := h.exists_autComm_mul ha
       obtain ⟨c', hc', r', hr', rfl⟩ := hUs.exists_autComm_mul
-        (mem_sup_left hc : c ∈ autComm φ A ⊔ R')
-      exact ⟨c', mem_sup_left hc', r' * t, mul_mem (hR'T hr') ht, by group⟩
+        (Subgroup.mem_sup_left hc : c ∈ autComm φ A ⊔ R')
+      exact ⟨c', Subgroup.mem_sup_left hc', r' * t, mul_mem (hR'T hr') ht, by group⟩
     · intro t ht
-      exact mem_sup_right (h.trivT t ht)
+      exact Subgroup.mem_sup_right (h.trivT t ht)
   refine le_antisymm (fun y hy => ?_) (le_inf le_sup_right h.le_RT)
   have hyV : y ∈ autComm φ (autComm φ A ⊔ R') ⊔ R := sup_le hle le_sup_right hy.1
   have hyR' : y ∈ R' := by rw [← hIH]; exact ⟨hUs.autComm_sup_le hyV, hy.2⟩

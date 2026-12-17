@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3321FE
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3321FF
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3321StepsB
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 namespace CFSG.Quasithin.H13.L3321
@@ -61,7 +62,7 @@ theorem false_of_inner_ext_F4 (h7 : Stmt3_3_7) (h9 : Stmt3_3_9) (h14 : Stmt3_3_1
   obtain ⟨hXb1, hXb2, hXb3, ⟨eb⟩, hRb, hRbT⟩ := parabolic_pkg h.sylow.1 h.sylow.2
     (hTP (FLc.Ut_le_QI 4 {1, 2})) (leviC α) (leviC_surjective hD.surj) (two_pow_of_leviC hD.ker)
   have hS : IsSylowTwoOf T (liftPre α P2) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo h.sylow (hTP Ut_le_P2)
+    isSylowTwoOf_of_isSylowTwo h.sylow (hTP Ut_le_P2)
   have hRle : ∀ {P : Subgroup SL4}, P ≤ P2 → FLc.Ut 4 ≤ P →
       pCoreOf 2 (liftPre α P2) ≤ pCoreOf 2 (liftPre α P) := fun hP hUP =>
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -80,7 +81,7 @@ theorem false_of_inner_ext_F4 (h7 : Stmt3_3_7) (h9 : Stmt3_3_9) (h14 : Stmt3_3_1
     apply Hyp331.not_D_le h
     have hDN : D ≤ Subgroup.normalizer (pCoreOf 2 (liftPre α P2) : Set G) := fun d hd' => by
       rw [← hRab]
-      exact ChiefCount.mem_normalizer_inf (ha hd') (hb hd')
+      exact mem_normalizer_inf_of_mem (ha hd') (hb hd')
     exact hDN.trans hDR
   have hVR : ∀ {K : Subgroup G}, K ≤ L → T ≤ K → vPlus L T ≤ pCoreOf 2 K := fun hKL hTK =>
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ((vPlus_le_T h).trans hTK)

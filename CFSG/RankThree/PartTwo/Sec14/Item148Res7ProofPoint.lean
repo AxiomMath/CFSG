@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GH74.GLS.Basic
 public import CFSG.RankThree.PartTwo.Sec14.Std
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ theorem normalizer_zpowers_le148 {A L : Subgroup G} {c : G} (h : Sec14Std G A c 
     exact ((MulAut.conj g).orderOf_eq b).ge
   have hθb : thetaComponentsAt 3 (g * b * g⁻¹) = thetaComponentsAt 3 b := by
     rw [thetaComponentsAt_eq_thetaComponentsIn, thetaComponentsAt_eq_thetaComponentsIn,
-      centralizer_singleton_eq_of_zpowers_eq hzp]
+      centralizer_eq_of_zpowers_eq hzp]
   have hmem' : Lb.map (MulAut.conj g).toMonoidHom ∈ thetaComponentsAt 3 b := by
     rw [← hθb]
     exact hmem

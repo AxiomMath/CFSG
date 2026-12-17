@@ -24,33 +24,23 @@ open scoped MatrixGroups
 
 local notation "𝔽₃" => GaloisField 3 1
 
-theorem isPerfect_sp4_three : Group.IsPerfect (StatedSp 2 𝔽₃) := by
-  have : Group.IsPerfect (TauCeti.GLSymplecticFin 2 𝔽₃) :=
-    CFSG.ClassicalGroups.Symplectic.isPerfect_GLSymplecticFin 𝔽₃ 2
-      (Or.inr (Or.inl ⟨natCard_galoisField_three, le_refl 2⟩))
-  let e : TauCeti.GLSymplecticFin 2 𝔽₃ ≃* StatedSp 2 𝔽₃ :=
-    (TauCeti.GLSymplecticFin.mulEquivGLSymplectic 2 𝔽₃).trans
-      (MulEquiv.subgroupCongr (CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic
-        (n := 2) (K := 𝔽₃)).symm)
-  exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-
 theorem model1520_psp_aux {G : Type} [Group G] [Finite G] {X : Subgroup G}
     (ψ : StatedSp 2 𝔽₃ →* ↥X) (hψ : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center (StatedSp 2 𝔽₃)) {R : Subgroup (StatedSp 2 𝔽₃)}
     (e : R ≃* SL(2, 𝔽₃)) (hLR : IsLongRootSp2 R (sl2Inv e)) :
     Model1520 X ((ψ (sl2Inv e) : ↥X) : G) := by
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨k, g, -, hig⟩ := hLR
   have hπker : (proj 2 𝔽₃).ker = Subgroup.center (StatedSp 2 𝔽₃) := by
     rw [ker_proj]
     exact (CFSG.LieType.Universal.Symplectic.center_eq 2 𝔽₃).symm
-  obtain ⟨e₀, he₀⟩ := exists_equiv_of_covers isPerfect_sp4_three ψ hψ hker (proj 2 𝔽₃)
+  obtain ⟨e₀, he₀⟩ := exists_equiv_of_covers Q3Z.isPerfect_sp4_three ψ hψ hker (proj 2 𝔽₃)
     (QuotientGroup.mk'_surjective _) hπker
   let e₁ : ↥X ⧸ Subgroup.center ↥X ≃* StatedProj (StatedSp 2 𝔽₃) :=
     e₀.trans (MulAut.conj (proj 2 𝔽₃ g)⁻¹)
   have hsq : ((ψ (sl2Inv e) : ↥X) : G) * ((ψ (sl2Inv e) : ↥X) : G) = 1 := by
     rw [← Subgroup.coe_mul, ← map_mul, sl2Inv_mul_self hodd e, map_one, Subgroup.coe_one]
-  refine model1520_of_PSp (ψ (sl2Inv e)).2 hsq natCard_galoisField_three e₁ ?_
+  refine model1520_of_PSp (ψ (sl2Inv e)).2 hsq Q3Z.natCard_galoisField_three e₁ ?_
   show (MulAut.conj (proj 2 𝔽₃ g)⁻¹) (e₀ (QuotientGroup.mk (ψ (sl2Inv e)))) = _
   rw [he₀, hig]
   have hk : proj 2 𝔽₃ (longInv 𝔽₃ 2 k) = proj 2 𝔽₃ (longInv 𝔽₃ 2 0) := by

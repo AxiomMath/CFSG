@@ -30,17 +30,6 @@ theorem transport_data {L M : Type*} [Group L] [Group M] (e : L ≃* M) {X : Sub
   rw [Subgroup.coe_pow, Subgroup.coe_one]
   exact h2
 
-theorem isSylowTwoOf_map_equiv {L M : Type*} [Group L] [Group M] (e : L ≃* M) {S : Subgroup L}
-    (hS : IsSylowTwoOf S ⊤) : IsSylowTwoOf (S.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hS.2.1.map e.toMonoidHom, ?_⟩
-  have h1 : ((S.map e.toMonoidHom).subgroupOf ⊤).index = (S.map e.toMonoidHom).index :=
-    Subgroup.relIndex_top_right _
-  have h3 : (S.map e.toMonoidHom).index = S.index := Subgroup.index_map_equiv S e
-  rw [h1, h3]
-  have h2 : (S.subgroupOf ⊤).index = S.index := Subgroup.relIndex_top_right S
-  rw [← h2]
-  exact hS.2.2
-
 end Transport
 
 section Conj
@@ -94,7 +83,7 @@ theorem false_of_sylow_normalizes_sl3 [CharP F 2] {n : ℕ} (hn3 : 3 ≤ n) (hFn
     (hN60 : Nat.card N = 60) (θ : ↥X →* N) (hθ : Function.Surjective θ) (hk : IsPGroup 2 θ.ker) :
     False := by
   obtain ⟨θ', h1, h2⟩ := transport_data e θ
-  have hŪ : IsSylowTwoOf (Ŝ.map e.toMonoidHom) ⊤ := isSylowTwoOf_map_equiv e hŜ
+  have hŪ : IsSylowTwoOf (Ŝ.map e.toMonoidHom) ⊤ := H13.F431.U42.isSylowTwoOf_top_map' e hŜ
   have hN' : Ŝ.map e.toMonoidHom ≤ Subgroup.normalizer ((X.map e.toMonoidHom : Subgroup _) :
       Set (SpecialLinearGroup (Fin 3) F)) := by
     rw [← Subgroup.map_equiv_normalizer_eq X e]
@@ -112,7 +101,7 @@ theorem false_of_sylow_normalizes_sl4 (hF : Nat.card F = 2)
     let _ := Fintype.ofFinite F
     exact charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card]; exact hF)
   obtain ⟨θ', h1, h2⟩ := transport_data e θ
-  have hŪ : IsSylowTwoOf (Ŝ.map e.toMonoidHom) ⊤ := isSylowTwoOf_map_equiv e hŜ
+  have hŪ : IsSylowTwoOf (Ŝ.map e.toMonoidHom) ⊤ := H13.F431.U42.isSylowTwoOf_top_map' e hŜ
   have hN' : Ŝ.map e.toMonoidHom ≤ Subgroup.normalizer ((X.map e.toMonoidHom : Subgroup _) :
       Set (SpecialLinearGroup (Fin 4) F)) := by
     rw [← Subgroup.map_equiv_normalizer_eq X e]
@@ -136,7 +125,7 @@ theorem false_of_sylow_normalizes_sl5 (hF : Nat.card F = 2)
     let _ := Fintype.ofFinite F
     exact charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card]; exact hF)
   obtain ⟨θ', h1, h2⟩ := transport_data e θ
-  have hŪ : IsSylowTwoOf (Ŝ.map e.toMonoidHom) ⊤ := isSylowTwoOf_map_equiv e hŜ
+  have hŪ : IsSylowTwoOf (Ŝ.map e.toMonoidHom) ⊤ := H13.F431.U42.isSylowTwoOf_top_map' e hŜ
   have hN' : Ŝ.map e.toMonoidHom ≤ Subgroup.normalizer ((X.map e.toMonoidHom : Subgroup _) :
       Set (SpecialLinearGroup (Fin 5) F)) := by
     rw [← Subgroup.map_equiv_normalizer_eq X e]

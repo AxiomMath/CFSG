@@ -29,47 +29,23 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Transi
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Inputs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.PlaneTransvection
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.RankThree.Native.ONSevenDefs
 public import CFSG.RankThree.Native.ONSevenRestrict
 public import CFSG.RankThree.Native.PrimeLines
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
-public import CFSG.Walter.Bender1970.S1
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate8137
@@ -77,9 +53,25 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Certificate9124
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+public import CFSG.Walter.Bender1970.S1.QdNotInvolved
+public import CFSG.Walter.Bender1970.S1.ZJ
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -101,6 +93,6 @@ theorem shapeRkAt_fi24Rep3 (i : Fin 5) :
   · exact TabFi24.shapeRkAt_fi24Rep3_four
 
 theorem leafShape_Fi24_three : LeafShape .Fi24Prime 3 :=
-  leafShape_Fi24_of_reps Fi24Sylow.fi24ThreeClasses_holds shapeRkAt_fi24Rep3
+  leafShape_Fi24_of_reps Certificates.certificate13693 shapeRkAt_fi24Rep3
 
 end CFSG.HardMathSupport.Dickson.I271

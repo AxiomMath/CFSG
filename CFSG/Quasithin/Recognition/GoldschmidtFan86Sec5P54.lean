@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5P53b
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5PGlue
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

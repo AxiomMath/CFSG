@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenMod
 public import CFSG.Quasithin.Background.F918V2F
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -47,107 +49,6 @@ structure s16e_two_NatFacts (P : Subgroup (MulAut W) → Subgroup W → Subgroup
 end Defs
 
 section Action
-
-private lemma s16e_two_isIrr_iff {W : Type} [CommGroup W] (A : Subgroup (MulAut W))
-    (J : Subgroup W) : IsIrrOn A J ⊥ ↔ XMod.IsIrr ↥A J := by
-  unfold IsIrrOn XMod.IsIrr XMod.IsIrrSec XMod.IsInv StableUnder
-  constructor
-  · rintro ⟨hlt, hstab, -, hmin⟩
-    exact ⟨fun a j hj => hstab a a.2 j hj, hlt,
-      fun J' hJ' _ hJ'J => hmin J' (fun a ha u hu => hJ' ⟨a, ha⟩ u hu) bot_le hJ'J⟩
-  · rintro ⟨hinv, hlt, hmin⟩
-    exact ⟨hlt, (fun a ha u hu => hinv ⟨a, ha⟩ u hu),
-      (fun a _ u hu => by rw [Subgroup.mem_bot] at hu ⊢; rw [hu, map_one]),
-      fun J' hJ' _ hJ'J => hmin J' (fun a u hu => hJ' (a : MulAut W) a.2 u hu) bot_le hJ'J⟩
-
-private theorem s16e_two_commSub_map_conj {W : Type} [CommGroup W] (g : MulAut W)
-    (J : Subgroup W) (A : Subgroup (MulAut W)) :
-    commSub (J.map g.toMonoidHom) (A.map (MulAut.conj g).toMonoidHom) =
-      (commSub J A).map g.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x', ⟨x, hx, rfl⟩, w', ⟨w, hw, rfl⟩, rfl⟩
-    refine ⟨x w * w⁻¹, ⟨x, hx, w, hw, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-  · rintro ⟨c₀, ⟨x, hx, w, hw, rfl⟩, rfl⟩
-    refine ⟨(MulAut.conj g).toMonoidHom x, ⟨x, hx, rfl⟩, g w, ⟨w, hw, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-
-private lemma s16e_two_isIrrOn_map {W : Type} [CommGroup W] {A : Subgroup (MulAut W)}
-    {n : MulAut W} (hn : ∀ a ∈ A, n * a * n⁻¹ ∈ A) (hni : ∀ a ∈ A, n⁻¹ * a * n ∈ A)
-    {J : Subgroup W} (hJ : IsIrrOn A J ⊥) : IsIrrOn A (J.map n.toMonoidHom) ⊥ := by
-  have hcomp : (n⁻¹).toMonoidHom.comp n.toMonoidHom = MonoidHom.id W := by ext w; simp
-  have hcomp' : n.toMonoidHom.comp (n⁻¹).toMonoidHom = MonoidHom.id W := by ext w; simp
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [bot_lt_iff_ne_bot]
-    intro h0
-    have h1 : J = ⊥ := by
-      have h2 := congrArg (Subgroup.map (n⁻¹).toMonoidHom) h0
-      rw [Subgroup.map_map, hcomp, Subgroup.map_id, Subgroup.map_bot] at h2
-      exact h2
-    exact hJ.1.ne' h1
-  · intro a ha u hu
-    obtain ⟨j, hj, rfl⟩ := Subgroup.mem_map.1 hu
-    have hb : n⁻¹ * a * n ∈ A := hni a ha
-    exact Subgroup.mem_map.2
-      ⟨(n⁻¹ * a * n) j, hJ.2.1 _ hb j hj, by simp [MulAut.mul_apply]⟩
-  · intro a _ u hu
-    rw [Subgroup.mem_bot] at hu ⊢
-    rw [hu, map_one]
-  · intro K hK _ hKle
-    set K' : Subgroup W := K.map (n⁻¹).toMonoidHom with hK'
-    have hK'le : K' ≤ J := by
-      have h := Subgroup.map_mono (f := (n⁻¹).toMonoidHom) hKle
-      rw [Subgroup.map_map, hcomp, Subgroup.map_id] at h
-      rw [hK']
-      exact h
-    have hK'stab : StableUnder A K' := by
-      intro a ha u hu
-      obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.1 hu
-      have hb : n * a * n⁻¹ ∈ A := hn a ha
-      exact Subgroup.mem_map.2
-        ⟨(n * a * n⁻¹) k, hK _ hb k hk, by simp [MulAut.mul_apply]⟩
-    rcases hJ.2.2.2 K' hK'stab bot_le hK'le with h0 | hjeq
-    · left
-      have h1 := congrArg (Subgroup.map n.toMonoidHom) h0
-      rw [hK', Subgroup.map_map, hcomp', Subgroup.map_id, Subgroup.map_bot] at h1
-      exact h1
-    · right
-      have h1 := congrArg (Subgroup.map n.toMonoidHom) hjeq
-      rw [hK', Subgroup.map_map, hcomp', Subgroup.map_id] at h1
-      exact h1
-
-theorem s16e_two_map_mem_irrSet {W : Type} [CommGroup W] {X L : Subgroup (MulAut W)}
-    {J₀ J₁ : Subgroup W} (F : Cfg2Setting X L J₀ J₁) {x : MulAut W} (hx : x ∈ X)
-    {I : Subgroup W} (hI : I ∈ irrSet L) : I.map x.toMonoidHom ∈ irrSet L := by
-  obtain ⟨hIcomm, hIirr⟩ := hI
-  rw [F.fix, inf_bot_eq] at hIirr
-  unfold irrSet
-  change commSub (I.map x.toMonoidHom) L = I.map x.toMonoidHom ∧
-    IsIrrOn L (I.map x.toMonoidHom) ((I.map x.toMonoidHom) ⊓ fixV L)
-  rw [F.fix, inf_bot_eq]
-  refine ⟨?_, ?_⟩
-  · rw [← F.norm x hx, s16e_two_commSub_map_conj x I L, hIcomm]
-  · have hn : ∀ a ∈ L, x * a * x⁻¹ ∈ L := by
-      intro a ha
-      have h := Subgroup.mem_map_of_mem (MulAut.conj x).toMonoidHom ha
-      rwa [F.norm x hx] at h
-    have hni : ∀ a ∈ L, x⁻¹ * a * x ∈ L := by
-      intro a ha
-      have h := Subgroup.mem_map_of_mem (MulAut.conj x⁻¹).toMonoidHom ha
-      rwa [F.norm x⁻¹ (X.inv_mem hx)] at h
-    exact s16e_two_isIrrOn_map hn hni hIirr
-
-theorem s16e_two_map_injective {W : Type} [CommGroup W] (x : MulAut W) :
-    Function.Injective (fun I : Subgroup W => I.map x.toMonoidHom) := by
-  intro I I' h
-  have h1 := congrArg (Subgroup.map (x⁻¹).toMonoidHom) h
-  rw [Subgroup.map_map, Subgroup.map_map] at h1
-  have hcomp : (x⁻¹).toMonoidHom.comp x.toMonoidHom = MonoidHom.id W := by ext w; simp
-  rwa [hcomp, Subgroup.map_id, Subgroup.map_id] at h1
 
 @[expose] noncomputable def s16e_two_irrActFun {W : Type} [CommGroup W]
     {X L : Subgroup (MulAut W)} {J₀ J₁ : Subgroup W} (F : Cfg2Setting X L J₀ J₁)
@@ -199,12 +100,6 @@ theorem s16e_two_irrAct_apply {W : Type} [CommGroup W]
     (s16e_two_irrAct F x I : Subgroup W) =
       (I : Subgroup W).map (x : MulAut W).toMonoidHom :=
   rfl
-
-theorem s16e_two_isIrrOn_of_mem {W : Type} [CommGroup W] {X L : Subgroup (MulAut W)}
-    {J₀ J₁ : Subgroup W} (F : Cfg2Setting X L J₀ J₁) {I : Subgroup W}
-    (hI : I ∈ irrSet L) : IsIrrOn L I ⊥ := by
-  obtain ⟨-, hirr⟩ := hI
-  rwa [F.fix, inf_bot_eq] at hirr
 
 theorem s16e_two_isIrr_of_mem {W : Type} [CommGroup W] {X L : Subgroup (MulAut W)}
     {J₀ J₁ : Subgroup W} (F : Cfg2Setting X L J₀ J₁) {I : Subgroup W}
@@ -338,28 +233,6 @@ theorem s16e_two_conjAut_ker (F : Cfg2Setting X H J₀ J₁) :
     rw [mul_inv_eq_iff_eq_mul, ← h1]
 
 end Conj
-
-theorem s16e_two_mem_sup_of_commute {Γ : Type*} [Group Γ] {K N : Subgroup Γ}
-    (hcomm : ∀ k ∈ K, ∀ n ∈ N, k * n = n * k) {x : Γ} (hx : x ∈ K ⊔ N) :
-    ∃ k ∈ K, ∃ n ∈ N, x = k * n := by
-  let S : Subgroup Γ :=
-    { carrier := {y | ∃ k ∈ K, ∃ n ∈ N, y = k * n}
-      mul_mem' := by
-        rintro _ _ ⟨k₁, hk₁, n₁, hn₁, rfl⟩ ⟨k₂, hk₂, n₂, hn₂, rfl⟩
-        refine ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, n₁ * n₂, N.mul_mem hn₁ hn₂, ?_⟩
-        calc k₁ * n₁ * (k₂ * n₂) = k₁ * (n₁ * k₂) * n₂ := by group
-          _ = k₁ * (k₂ * n₁) * n₂ := by rw [hcomm k₂ hk₂ n₁ hn₁]
-          _ = k₁ * k₂ * (n₁ * n₂) := by group
-      one_mem' := ⟨1, K.one_mem, 1, N.one_mem, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨k, hk, n, hn, rfl⟩
-        refine ⟨k⁻¹, K.inv_mem hk, n⁻¹, N.inv_mem hn, ?_⟩
-        calc (k * n)⁻¹ = n⁻¹ * k⁻¹ := mul_inv_rev k n
-          _ = k⁻¹ * n⁻¹ := (hcomm k⁻¹ (K.inv_mem hk) n⁻¹ (N.inv_mem hn)).symm }
-  have hle : K ⊔ N ≤ S :=
-    sup_le (fun k hk => ⟨k, hk, 1, N.one_mem, (mul_one k).symm⟩)
-      (fun n hn => ⟨1, K.one_mem, n, hn, (one_mul n).symm⟩)
-  exact hle hx
 
 section Counting
 
@@ -633,7 +506,7 @@ private theorem s16e_twoA_subgroupOf_iff {Γ : Type} [Group Γ] {K L X : Subgrou
     Subgroup.map_top, Subgroup.range_subtype] at h
   exact h
 
-private theorem s16e_twoA_direct_of_maps {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂]
+public theorem s16e_twoA_direct_of_maps {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂]
     {X₁ K₁ H₁ : Subgroup Γ₁} {X₂ K₂ H₂ : Subgroup Γ₂} (ρ : ↥X₁ ≃* ↥X₂)
     (hK₁ : K₁ ≤ X₁) (hH₁ : H₁ ≤ X₁)
     (hK : (K₁.subgroupOf X₁).map ρ.toMonoidHom = K₂.subgroupOf X₂)
@@ -674,25 +547,6 @@ theorem s16e_two_direct_transport {X₁ K₁ : Subgroup Γ₁} {X₂ K₂ N₂ :
   exact ⟨((Subgroup.subgroupOfEquivOfLe hL₁).symm.trans
     (MulEquiv.subgroupMap ρ (L₁.subgroupOf X₁))).trans
     ((MulEquiv.subgroupCongr hH).trans (Subgroup.subgroupOfEquivOfLe hN₂))⟩
-
-theorem s16e_two_direct_transport_eq {X₁ K₁ H₁ : Subgroup Γ₁} {X₂ K₂ H₂ : Subgroup Γ₂}
-    (ρ : ↥X₁ ≃* ↥X₂) (hK₁ : K₁ ≤ X₁) (hH₁ : H₁ ≤ X₁)
-    (hK : (K₁.subgroupOf X₁).map ρ.toMonoidHom = K₂.subgroupOf X₂)
-    (hH : (H₁.subgroupOf X₁).map ρ.toMonoidHom = H₂.subgroupOf X₂)
-    (hdir : IsInternalDirect K₂ H₂ X₂) : IsInternalDirect K₁ H₁ X₁ := by
-  exact s16e_twoA_direct_of_maps ρ hK₁ hH₁ hK hH hdir
-
-private lemma s16e_twoA_cent_subgroupOf {Γ : Type} [Group Γ] {X H : Subgroup Γ} (hH : H ≤ X) :
-    (X ⊓ Subgroup.centralizer (H : Set Γ)).subgroupOf X =
-      Subgroup.centralizer ((H.subgroupOf X : Subgroup ↥X) : Set ↥X) := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨-, hc⟩ h hh
-    exact Subtype.ext (hc (h : Γ) hh)
-  · intro hc
-    exact ⟨x.2, fun h hh => congrArg Subtype.val (hc ⟨h, hH hh⟩ hh)⟩
 
 theorem s16e_two_map_cent {X₁ H₁ : Subgroup Γ₁} {X₂ H₂ : Subgroup Γ₂} (ρ : ↥X₁ ≃* ↥X₂)
     (hH₁ : H₁ ≤ X₁) (hH₂ : H₂ ≤ X₂)

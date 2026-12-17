@@ -7,6 +7,8 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.GH74.Generic.S3.V1InnerUni
 public import CFSG.GH74.KGroups.L33
 public import CFSG.GH74.KGroups.U33
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.GH74.Generic.S3.L3Class
 
 public section
 
@@ -91,35 +93,19 @@ theorem ivk93cov_l3_data {J : Type} [Group J] {F : Type} [Field F] [Finite F] (h
     rw [hmem, map_commutatorElement]
     exact commutator_mem_blockSub h2 ha hb
 
-theorem ivk93cov_eq_three {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (h : p ^ f = 3) : p = 3 ∧ f = 1 := by
-  have hp3 : p = 3 := by
-    have : p ∣ 3 := h ▸ dvd_pow_self p (by omega : f ≠ 0)
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 this
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3) (show 3 ^ f = 3 ^ 1 by simpa using h)⟩
-
-theorem ivk93cov_five_le_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (h3 : p ^ f ≠ 3) :
-    5 ≤ p ^ f := by
-  have hp3 : 3 ≤ p := by
-    have := hp.two_le
-    omega
-  have h1 : 3 ≤ p ^ f := hp3.trans (Nat.le_self_pow (by omega) p)
-  have h2 : p ^ f % 2 = 1 := Nat.odd_iff.mp ((hp.odd_of_ne_two hp2).pow)
-  omega
-
 theorem ivk93cov_l3 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     Ivk93CovEmpty (fun X _ => LieModel X .PSL 3 p f) := by
   intro p f hp hp2 hf
   refine ivk93cov_empty_of_cfg fun J _ _ hJ x _ n B hc => ?_
   by_cases hq3 : p ^ f = 3
-  · obtain ⟨rfl, rfl⟩ := ivk93cov_eq_three hp hf hq3
+  · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf hq3
     obtain ⟨e⟩ := KGroups.L33.equiv_of_lieModel hJ
     have hcard : Nat.card J = 5616 := by
       rw [Nat.card_congr e.toEquiv, KGroups.card_group KGroups.L33.QP KGroups.L33.QP_ok,
         KGroups.L33.QP_valid.2]
     exact hc.false_of_card_group_lt (by rw [hcard]; norm_num)
-  · have h5 := ivk93cov_five_le_pow hp hp2 hf hq3
-    have hst := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  · have h5 := five_le_pow_of_ne_three hp hp2 hf hq3
+    have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
     obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_projectiveSL_equiv hst
     have hodd : Odd (Nat.card F) := by
       rw [hF]
@@ -130,7 +116,7 @@ theorem ivk93cov_l3 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
       exact h5
     have hex2 : e x * e x = 1 := by rw [← map_mul, hc.mul_self_eq_one, map_one]
     have hex1 : e x ≠ 1 := fun h1 => hc.ne_one (e.injective (h1.trans (map_one e).symm))
-    obtain ⟨g, hg⟩ := Generic.S3.singleInv_projectiveSL h2 (e x) tInv hex2 hex1 tInv_mul_self
+    obtain ⟨g, hg⟩ := Generic.BProg.B3.LocBalL3Lin.singleInv_proj h2 (e x) tInv hex2 hex1 tInv_mul_self
       (tInv_ne_one h2)
     let e' : J ≃* projectiveSL 3 F := e.trans (MulAut.conj g)
     have he' : e' x = tInv := by
@@ -147,14 +133,14 @@ theorem ivk93cov_u3 :
   intro p f hp hp2 hf
   refine ivk93cov_empty_of_cfg fun J _ _ hJ x _ n B hc => ?_
   by_cases hq3 : p ^ f = 3
-  · obtain ⟨rfl, rfl⟩ := ivk93cov_eq_three hp hf hq3
+  · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf hq3
     obtain ⟨e⟩ := KGroups.U33.equiv_of_lieModel hJ
     have hcard : Nat.card J = 6048 := by
       rw [Nat.card_congr e.toEquiv, KGroups.card_group KGroups.U33.QP KGroups.U33.QP_ok,
         KGroups.U33.QP_valid.2]
     exact hc.false_of_card_group_lt (by rw [hcard]; norm_num)
-  · have h5 := ivk93cov_five_le_pow hp hp2 hf hq3
-    have hst := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  · have h5 := five_le_pow_of_ne_three hp hp2 hf hq3
+    have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
     obtain ⟨S, hInv⟩ := ((Generic.S3.libData_uni hp hp2 h5) J hst).1 x hc.mul_self_eq_one hc.ne_one
     have hBS := hc.eq_of_normal_quasisimple hInv.quasisimple hInv.le_centralizer hInv.conj_mem
       hInv.commutator_mem
@@ -181,7 +167,7 @@ theorem ivk93cov_u3 :
         rw [Subgroup.mem_bot]
         have hoc : o ∈ center ↥B := h0 ho
         have hodd' : Odd (orderOf o) :=
-          CFSG.GH74.GLS.Stage2.Local.P34.odd_orderOf_of_mem_pPrimeCore ho
+          Ivk93M12.odd_orderOf_of_mem_pPrimeCore' ho
         have hmem : (o : J) = 1 ∨ (o : J) = x := hInv.center o hoc
         rcases hmem with h1 | h1
         · exact Subtype.ext h1

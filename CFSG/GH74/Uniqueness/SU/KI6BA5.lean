@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Uniqueness.SU.KI6BA5A
 public import CFSG.GH74.Uniqueness.SU.KI6BRankOne
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,7 +85,7 @@ theorem card_map_proj [Finite K] (S : Sylow 2 K) :
     Nat.card ((S : Subgroup K).map (proj e)) = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := Sylow.card_eq_multiplicity (S.mapSurjective (proj_surjective e))
-  rw [A5Aux.card_alternatingGroup_five, A5Aux.factorization_sixty] at h
+  rw [card_alternatingGroup_fin_five, factorization_sixty] at h
   exact h
 
 theorem exists_conj_of_bar (hperf : Group.IsPerfect K) {β : MulAut K}
@@ -113,19 +117,6 @@ theorem exists_conj_of_bar (hperf : Group.IsPerfect K) {β : MulAut K}
   have h2 : β x * (k * x * k⁻¹)⁻¹ = 1 := congrArg Subtype.val h1
   exact mul_inv_eq_one.mp h2
 
-theorem commutatorElement_mul_central {a b c d : K} (hc : c ∈ center K) (hd : d ∈ center K) :
-    ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hc' : ∀ y : K, c * y * c⁻¹ = y := fun y => by
-    rw [mul_inv_eq_iff_eq_mul]; exact (mem_center_iff.mp hc y).symm
-  have hd' : ∀ y : K, d * y * d⁻¹ = y := fun y => by
-    rw [mul_inv_eq_iff_eq_mul]; exact (mem_center_iff.mp hd y).symm
-  simp only [commutatorElement_def]
-  calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-      = a * (c * (b * d) * c⁻¹) * a⁻¹ * (b * d)⁻¹ := by group
-    _ = a * (b * d) * a⁻¹ * (b * d)⁻¹ := by rw [hc' (b * d)]
-    _ = a * b * (d * a⁻¹ * d⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hd' a⁻¹]
-
 theorem eq_top_of_map_proj_eq_top (hperf : Group.IsPerfect K) {D : Subgroup K}
     (h : D.map (proj e) = ⊤) : D = ⊤ := by
   have hD : ∀ k : K, ∃ d ∈ D, ∃ c ∈ center K, k = d * c := by
@@ -139,17 +130,8 @@ theorem eq_top_of_map_proj_eq_top (hperf : Group.IsPerfect K) {D : Subgroup K}
   intro g₁ _ g₂ _
   obtain ⟨d₁, hd₁, c₁, hc₁, rfl⟩ := hD g₁
   obtain ⟨d₂, hd₂, c₂, hc₂, rfl⟩ := hD g₂
-  rw [commutatorElement_mul_central hc₁ hc₂]
+  rw [sd_commutator_mul_central hc₁ hc₂]
   exact D.mul_mem (D.mul_mem (D.mul_mem hd₁ hd₂) (D.inv_mem hd₁)) (D.inv_mem hd₂)
-
-theorem eq_one_or_eq_of_mem_zpowers {z c : K} (hz : z * z = 1) (hc : c ∈ zpowers z) :
-    c = 1 ∨ c = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul, zpow_two, hz, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, zpow_two, hz, one_zpow, one_mul, zpow_one]
 
 end A5Cover
 
@@ -245,7 +227,7 @@ theorem a5CoverCentralizer : A5CoverCentralizer := by
   have hinv : ∀ w : K, w * w = 1 → w ≠ 1 → w = z := fun w hw hne =>
     huniq w (orderOf_eq_prime (by rwa [sq]) hne)
   have hZc : ∀ c ∈ center K, c = 1 ∨ c = z := fun c hc' =>
-    A5Cover.eq_one_or_eq_of_mem_zpowers hz2 (hZ ▸ hc')
+    eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 (hZ ▸ hc')
   have hxsq : x * x = z := by
     have hmem : x * x ∈ center K :=
       (A5Cover.proj_eq_one_iff e).mp (by rw [map_mul]; exact hsqx)

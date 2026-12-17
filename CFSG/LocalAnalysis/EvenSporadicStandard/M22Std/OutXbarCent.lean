@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutNormQuotA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutXbar
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutRest4
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutX1Basic
+import CFSG.Shared.Sporadic.Mathieu.M22
 
 public section
 
@@ -174,7 +175,7 @@ theorem fin77aOuterXbar_of_engine
   obtain ⟨A, hLA, hAH, hzA, hAz, -⟩ := hS.complement
   have D := hS.data
   have hq : IsSporadic (L ⧸ center L) .M22 :=
-    isSporadic_quotient_of_center_eq_bot D.Zbot hS.sporadic
+    Co2Std.isSporadic_quotient_of_center_eq_bot D.Zbot hS.sporadic
   have hcZ : center (L ⧸ center L) = ⊥ := center_eq_bot_of_isSporadic hq
   have hout := innAut_index_dvd_two hq
   obtain ⟨e⟩ := hq

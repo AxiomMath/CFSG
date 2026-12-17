@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Balance.SolvCompPre
 public import CFSG.GH74.GLS.Balance.SolvAPIDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,11 +43,11 @@ theorem abelian (hx : orderOf x = 2) {T : Subgroup X} (hT : IsPGroup 2 T)
       rw [e]
       exact mul_mem (mul_mem (inv_mem hwC) hhC) hwC
   set T' : Subgroup X := ⁅T₀, zpowers A.w⁆ with hT'
-  have hT'T₀ : T' ≤ T₀ := SL23.comm_le_of_le_normalizer (Subgroup.zpowers_le.mpr hwT₀)
+  have hT'T₀ : T' ≤ T₀ := comm_le_of_le_normalizer (Subgroup.zpowers_le.mpr hwT₀)
   have hT'C : T' ≤ C := hT'T₀.trans inf_le_right
   have hT'2 : IsPGroup 2 T' := hT₀2.to_le hT'T₀
   have hwT' : A.w ∈ normalizer (T' : Set X) :=
-    mem_normalizer_commutator hwT₀ (Subgroup.le_normalizer (Subgroup.mem_zpowers A.w))
+    mem_normalizer_commutator_of_mem hwT₀ (Subgroup.le_normalizer (Subgroup.mem_zpowers A.w))
   have hT'c : ⁅T', zpowers A.w⁆ = T' := commutator_commutator_eq_of_three hT₀2 A.w_three hwT₀
   have hT'bot : T' = ⊥ := by
     by_contra hne
@@ -80,8 +85,8 @@ theorem dich {N : Subgroup X} (hN2 : IsPGroup 2 N) (hNC : N ≤ centralizer ({x}
   have hcm := A.central_mod hVN hR
   have hNO : ∀ z ∈ N, z ∈ pPrimeCoreOf 2 (centralizer ({x} : Set X)) → z = 1 := by
     intro z hzN hzO
-    obtain ⟨k, hk⟩ := SL23.exists_pow_eq_one_of_mem hN2 hzN
-    exact eq_one_of_mem_pPrimeCoreOf_of_two_pow hzO hk
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hN2 hzN
+    exact Generic.BProg.B2.eq_one_of_two_pow_of_mem_pPrimeCoreOf hzO hk
   have hH : (centralizer (N : Set X)).comap V.subtype = ⊤ := by
     refine A.E.gen3 ?_ ?_
     · intro g hg
@@ -93,8 +98,8 @@ theorem dich {N : Subgroup X} (hN2 : IsPGroup 2 N) (hNC : N ≤ centralizer ({x}
       have hgC : (g : X) ∈ centralizer ({x} : Set X) := A.hVC g.2
       have h1 : ⁅n, (g : X)⁆ ∈ pPrimeCoreOf 2 (centralizer ({x} : Set X)) := by
         rw [commutatorElement_def]
-        exact mul_mem (pPrimeCoreOf_conj_mem hnC hgO) (inv_mem hgO)
-      have h2 : ⁅n, (g : X)⁆ ∈ N := SL23.comm_mem_of_mem_normalizer hn (hCN hgC)
+        exact mul_mem (Stage2.Signalizer.Odd87.conj_mem_pPrimeCoreOf_of_mem hnC hgO) (inv_mem hgO)
+      have h2 : ⁅n, (g : X)⁆ ∈ N := commutator_mem_of_left hn (hCN hgC)
       exact commutatorElement_eq_one_iff_mul_comm.mp (hNO _ h2 h1)
     · intro g hg
       obtain ⟨k, hk⟩ := hg
@@ -104,7 +109,7 @@ theorem dich {N : Subgroup X} (hN2 : IsPGroup 2 N) (hNC : N ≤ centralizer ({x}
         exact ⟨j, hj⟩
       have hvN : (g : X) ∈ normalizer (N : Set X) := hVN g.2
       set T : Subgroup X := ⁅N, zpowers (g : X)⁆ with hT
-      have hTN : T ≤ N := SL23.comm_le_of_le_normalizer (Subgroup.zpowers_le.mpr hvN)
+      have hTN : T ≤ N := comm_le_of_le_normalizer (Subgroup.zpowers_le.mpr hvN)
       have hTC : T ≤ centralizer ({x} : Set X) := hTN.trans hNC
       have hTT : ⁅T, zpowers (g : X)⁆ = T := commutator_commutator_eq_of_three hN2 hv3 hvN
       have hTV : T ≤ V := le_of_commutator_eq_of_isSubnormal A.hVC A.hsub g.2 hTC hTT
@@ -113,7 +118,7 @@ theorem dich {N : Subgroup X} (hN2 : IsPGroup 2 N) (hNC : N ≤ centralizer ({x}
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         have h1 : ⁅t, (g : X)⁆ ∈ pPrimeCoreOf 2 (centralizer ({x} : Set X)) :=
           hcm t ⟨hTN ht, hTV ht⟩ (g : X) g.2
-        have h2 : ⁅t, (g : X)⁆ ∈ N := SL23.comm_mem_of_mem_normalizer (hTN ht) hvN
+        have h2 : ⁅t, (g : X)⁆ ∈ N := commutator_mem_of_left (hTN ht) hvN
         have h3 : Commute t (g : X) := commutatorElement_eq_one_iff_mul_comm.mp (hNO _ h2 h1)
         rw [Subgroup.mem_bot]
         exact commutatorElement_eq_one_iff_mul_comm.mpr (h3.zpow_right n).eq

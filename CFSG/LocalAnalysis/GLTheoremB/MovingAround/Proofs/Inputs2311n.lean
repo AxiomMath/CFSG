@@ -9,6 +9,8 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.A5Lang
 public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.A5SigmaStd
 public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.A5Std
 public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.FrameLines
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -160,8 +162,8 @@ end Generic
 
 section LayerR
 
-open CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7 (catTwistedAFive_center_eq_bot not_dvd_of_dvd_phiSix
-  ne_two_of_dvd_phiSix)
+open CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7 (catTwistedAFive_center_eq_bot
+  not_dvd_of_dvd_phiSix)
 
 
 theorem layer_le_closure_hyperRSet_of_plane_n {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
@@ -288,7 +290,7 @@ theorem layer_le_closure_hyperRSet_of_plane_n {G : Type*} [Group G] [Finite G] {
     have hl : l = m * (m⁻¹ * l) := by group
     rw [hl]
     exact Subgroup.mul_mem_sup hm hz
-  have hMtop : M = ⊤ := Inputs2311c.eq_top_of_sup_center (Group.isPerfect_def.1 hLperf) hsup
+  have hMtop : M = ⊤ := eq_top_of_sup_center (Group.isPerfect_def.1 hLperf) hsup
   intro l hl
   have : (⟨l, hl⟩ : L) ∈ M := by rw [hMtop]; exact Subgroup.mem_top _
   exact this
@@ -700,7 +702,7 @@ theorem mem_closure_hyperRSet_of_a5_line_n
   have hPeq' : P'.map c₀ = ⁅Γ'.map c₀, Γ'.map c₀⁆ := by
     rw [← hPeq, Subgroup.map_commutator]
   have hSn : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [CFSG.RankThree.Chevalley.rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   have hPfin : ∀ i : Unit, Finite (P'.map c₀) := fun _ => htr.finite ()
   have hPq : ∀ i : Unit, CFSG.IsQuasisimple (P'.map c₀) := fun _ => htr.quasi ()
   have hPQ : ∀ i : Unit, P'.map c₀ ≤ rootSpan Tag.E7 L (rootCharKernel b) := fun _ => by
@@ -718,7 +720,7 @@ theorem mem_closure_hyperRSet_of_a5_line_n
         obtain ⟨α, hα, rfl⟩ := hγ
         exact IsRoot.smul hα.1 v)) (Subgroup.le_normalizer) hy
     rw [hPeq', hΓeq] at hu ⊢
-    refine conj_mem_commutator_of_normalizes (fun γ hγ => ?_) hu
+    refine commutator_conj_mem (fun γ hγ => ?_) hu
     exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 hyN γ).1 hγ.1,
       mul_mem (mul_mem hyR hγ.2) (inv_mem hyR)⟩
   have hPcent : ∀ y ∈ torusGroup Tag.E7 L ⊔ rootSpan Tag.E7 L (rootCharKernel b),
@@ -830,7 +832,7 @@ theorem mem_closure_hyperRSet_of_a5_line_n
   ·
     intro m hm hθm u hu
     rw [← hPeq] at hu ⊢
-    refine conj_mem_commutator_of_normalizes (fun γ hγ => ?_) hu
+    refine commutator_conj_mem (fun γ hγ => ?_) hu
     have hmN : m ∈ Subgroup.normalizer
         (rootSpan Tag.E7 L (parabolicRoots Tag.E7 (a5Nodes Tag.E7)) : Set (ModGL Tag.E7 L)) :=
       sup_le (CFSG.RankThree.PartOne.KE.torusGroup_le_normalizer_rootSpan

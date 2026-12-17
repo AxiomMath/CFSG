@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,7 +50,7 @@ theorem CentralizerEmbeds.of_extremal (hS : Setting G) (hD1 : TheoremD1 G) {p : 
     conj_inv_mul_mul_comm_of_zpowers_eq hx
       (congrArg Subtype.val (mem_centralizer_singleton_iff.mp c.2))
   have hM : ∀ c : centralizer ({d} : Set M), x⁻¹ * ((c : M) : G) * x ∈ M := fun c =>
-    hN₀M (centralizer_singleton_le_normalizer_zpowers z
+    hN₀M (ggCentralizer_le_normalizer_zpowers z
       (mem_centralizer_singleton_iff.mpr (hcz c)))
   have hC : ∀ c : centralizer ({d} : Set M),
       (⟨x⁻¹ * ((c : M) : G) * x, hM c⟩ : M) ∈ centralizer ({⟨z, hzM⟩} : Set M) := fun c =>

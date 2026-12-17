@@ -1,22 +1,14 @@
 module
 
 public import CFSG.Quasithin.Recognition.G2AmalE8Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.G2AmalE8 CFSG.Quasithin.AmalTransport
-
-theorem map_map_symm_eq_g2 {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (M : Subgroup G) :
-    (M.map φ.toMonoidHom).map φ.symm.toMonoidHom = M := by
-  ext g
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
-    simpa using hm
-  · intro hg
-    exact ⟨φ g, ⟨g, hg, rfl⟩, by simp⟩
 
 open scoped Pointwise in
 theorem g2_pair_cases
@@ -45,7 +37,7 @@ theorem g2_pair_cases
   let φ : G2P ≃* G2P := (MulAut.conj k).symm
   have hT'φ : T'.map φ.toMonoidHom = g2AmalL.S := by
     rw [hT'map]
-    exact map_map_symm_eq_g2 (MulAut.conj k) g2AmalL.S
+    exact map_symm_map_mulEquiv (MulAut.conj k) g2AmalL.S
   have hTle : ∀ M : Subgroup G2P, IsMaximalTwoLocal M → Subgroup.normalizer (T' : Set G2P) ≤ M →
       g2AmalL.S ≤ M.map φ.toMonoidHom := by
     intro M _ hN
@@ -66,15 +58,6 @@ noncomputable def pCoreCongrG2 {D E : Type*} [Group D] [Group E] {H : Subgroup D
     (((CFSG.pCore 2 ↥H).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr (CFSG.pCore_map_iso 2 e)))).trans (pCoreEquiv K)
 
-theorem cardCenterOfEqG2 {D E : Type*} [Group D] [Group E] {R : Subgroup D} {R' : Subgroup E}
-    (e : ↥R ≃* ↥R') : Nat.card ↥(centerOf R) = Nat.card ↥(centerOf R') := by
-  rw [card_centerOf_eq_card_center, card_centerOf_eq_card_center, ← Subgroup.map_center_eq e]
-  exact Nat.card_congr ((Subgroup.center ↥R).equivMapOfInjective _ e.injective).toEquiv
-
-theorem isQ8Sq_pCoreOf_of_mulEquiv_g2 {G K : Type*} [Group G] [Group K] (H : Subgroup G)
-    (L : Subgroup K) (e : ↥H ≃* ↥L) (h : IsQ8Sq ↥(pCoreOf 2 H)) : IsQ8Sq ↥(pCoreOf 2 L) :=
-  IsQ8Sq.of_mulEquiv (pCoreCongrG2 e) h
-
 theorem g2AmalgamE8_unfolded :
     ∀ (G : Type) [Group G] [Finite G] (H L2 : Subgroup G), CaseG2 H L2 →
       IsQ8Sq ↥(pCoreOf 2 H) ∧ E8Concl H L2 := by
@@ -92,7 +75,7 @@ theorem g2AmalgamE8_unfolded :
   rcases hφ with ⟨hA, hB⟩ | ⟨hB, hA⟩
   · exfalso
     have e₁ : ↥H ≃* ↥g2AmalL.P₁ := iso'.φ1.trans (MulEquiv.subgroupCongr hA)
-    have hcard := cardCenterOfEqG2 (pCoreCongrG2 e₁)
+    have hcard := F6.card_centerOf_eq (pCoreCongrG2 e₁)
     have h2' : Nat.card ↥(centerOf (pCoreOf 2 H)) = 2 :=
       (card_centerOf_eq_card_center (pCoreOf 2 H)).trans hSp.2.2
     exact card_center_pCoreOf_P₁_ne_two (hcard.symm.trans h2')
@@ -106,6 +89,6 @@ theorem g2AmalgamE8_unfolded :
       exact pCoreOf_P₂_le_inf
     refine ⟨?_, E8Concl.of_iso iso' hcore h⟩
     have e₁ : ↥g2AmalL.P₂ ≃* ↥H := (iso'.φ1.trans (MulEquiv.subgroupCongr hB)).symm
-    exact isQ8Sq_pCoreOf_of_mulEquiv_g2 g2AmalL.P₂ H e₁ isQ8Sq_pCoreOf_P₂
+    exact isQ8Sq_pCoreOf_of_mulEquiv g2AmalL.P₂ H e₁ isQ8Sq_pCoreOf_P₂
 
 end CFSG.Quasithin

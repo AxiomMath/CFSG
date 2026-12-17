@@ -131,7 +131,7 @@ theorem lemma14_7_51_mod_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (
 
   set T₀ : Subgroup G := T ⊓ preimG π (alternatingGroup (Fin 8)) with hT₀
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have hT₀H : T₀ ≤ H := inf_le_left.trans hTH
   have hT₀2 : IsPGroup 2 T₀ := hTsylH.2.1.to_le inf_le_left
   have hOT : pCoreOf 2 H ≤ T := L32A.pCoreOf_le_of_le S.hyp hTH
@@ -219,7 +219,7 @@ theorem lemma14_7_51_mod_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (
     set R := (Lin.par 4 j).map (C.theta hπs hkerK) with hR
     have hUR : (T₀.subgroupOf H).map π ≤ R := by
       rw [hP0]
-      exact Subgroup.map_mono (BinaryParabolic.unitriangular_le_flagStabilizer _)
+      exact Subgroup.map_mono (KG1297.unitriangular_le_flag _)
     have hRr : R ≤ π.range := by
       rw [MonoidHom.range_eq_top.mpr hsurj]
       exact le_top
@@ -251,7 +251,7 @@ theorem lemma14_7_51_mod_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (
       rw [he]
       exact hP13 k (Lin.par_le_stab2 hj hg'P)
     have hcommY : ⁅V₂, Y⁆ ≤ W := hcommLe Y hYH hYfix
-    have hYo : oTwoUpper Y = Y := oTwoUpper_idem' X
+    have hYo : oTwoUpper Y = Y := S15221.oTwoUpper_idem_eq X
     have hT₀N : T₀ ≤ Subgroup.normalizer (Y : Set G) := hTX.trans (le_normalizer_oTwoUpper X)
     have hsyl' : IsSylowTwoOf T₀ (Y ⊔ T₀) := by
       rw [hY, hsup]

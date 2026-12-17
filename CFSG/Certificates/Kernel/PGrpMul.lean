@@ -31,10 +31,6 @@ theorem mem_id : permOfArr n (unpack n w (pidn n w)) ∈ Subgroup.closure (perms
   rw [← idA_eq hw, permOfArr_eq_of_rep rep_idA]
   exact Subgroup.one_mem _
 
-theorem permB_pcomp {P Q : ℕ} (hP : permB n w P = true) (hQ : permB n w Q = true) :
-    permB n w (pcomp n w (mask w) P Q) = true :=
-  permB_of_pp ((pp_of_permB hw hP).mul (pp_of_permB hw hQ))
-
 theorem eqA_keyCK {ps : List ℕ} {c : ArrCert} (hps : ∀ p ∈ ps, p < n)
     (h : enumOK n gs ps c = true) {P Q R S : ℕ} (hP : permB n w P = true)
     (hQ : permB n w Q = true) (hR : permB n w R = true) (hS : permB n w S = true)
@@ -46,8 +42,8 @@ theorem eqA_keyCK {ps : List ℕ} {c : ArrCert} (hps : ∀ p ∈ ps, p < n)
       Nat.beq (keyCK n w ps P Q) (keyCK n w ps R S) := by
   have hn := (pp_of_permB hw hP).lt32
   rw [comp_unpack' hw hP hQ, comp_unpack' hw hR hS,
-    eqA_unpack' hw (permB_pcomp hw hP hQ) (permB_pcomp hw hR hS),
-    beq_iff_keyK hw hps h (permB_pcomp hw hP hQ) (permB_pcomp hw hR hS)
+    eqA_unpack' hw (Wit3.permB_mul hw hP hQ) (Wit3.permB_mul hw hR hS),
+    beq_iff_keyK hw hps h (Wit3.permB_mul hw hP hQ) (Wit3.permB_mul hw hR hS)
       (mem_mul hw hP hQ hmP hmQ) (mem_mul hw hR hS hmR hmS),
     keyK_pcomp hn P Q hps, keyK_pcomp hn R S hps]
 
@@ -60,8 +56,8 @@ theorem eqA_keyCK_keyK {ps : List ℕ} {c : ArrCert} (hps : ∀ p ∈ ps, p < n)
     eqA n (compA n (unpack n w P) (unpack n w Q)) (unpack n w R) =
       Nat.beq (keyCK n w ps P Q) (BfsPin.keyK n w ps R) := by
   have hn := (pp_of_permB hw hP).lt32
-  rw [comp_unpack' hw hP hQ, eqA_unpack' hw (permB_pcomp hw hP hQ) hR,
-    beq_iff_keyK hw hps h (permB_pcomp hw hP hQ) hR (mem_mul hw hP hQ hmP hmQ) hmR,
+  rw [comp_unpack' hw hP hQ, eqA_unpack' hw (Wit3.permB_mul hw hP hQ) hR,
+    beq_iff_keyK hw hps h (Wit3.permB_mul hw hP hQ) hR (mem_mul hw hP hQ hmP hmQ) hmR,
     keyK_pcomp hn P Q hps]
 
 omit hw in

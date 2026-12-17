@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveTwoGroups
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 

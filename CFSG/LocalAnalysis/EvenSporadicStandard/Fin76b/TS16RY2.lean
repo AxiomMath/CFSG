@@ -198,18 +198,18 @@ theorem S16Model.of_realization {M : Type*} [Group M] [Finite M] {P R : Subgroup
         show e ⟨c, hcR⟩ ∈ thetaSub t' r'
         rcases hcsΘ c hc with ⟨hcP, hct⟩ | ⟨y, hyP, hyt, rfl⟩
         · rw [hconj hcP]
-          apply mem_sup_left
+          apply Subgroup.mem_sup_left
           refine ⟨⟨c, hcP⟩, ?_, rfl⟩
           rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
           exact Subtype.ext hct
         · have h1 : (⟨y * r, hcR⟩ : ↥R) = ⟨y, hPR hyP⟩ * ⟨r, hr⟩ := rfl
           rw [h1, map_mul, hconj hyP]
           apply mul_mem
-          · apply mem_sup_left
+          · apply Subgroup.mem_sup_left
             refine ⟨⟨y, hyP⟩, ?_, rfl⟩
             rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
             exact Subtype.ext hyt
-          · exact mem_sup_right (mem_zpowers _)
+          · exact Subgroup.mem_sup_right (mem_zpowers _)
       intro c hc
       obtain ⟨z, hz, rfl⟩ := hle hc
       exact ⟨z.2, hz⟩

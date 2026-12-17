@@ -35,7 +35,7 @@ theorem cen_sound (hX : ∀ k < N, E k = code (X k)) {V : ℕ → ℕ} {Y : ℕ 
   intro k hk
   have h1 := h k hk
   unfold cenAt at h1
-  rw [letB_eq, hX k hk, hY k hk, code_pow hn14, code_mul hn14, beq_code hn14] at h1
+  rw [Misc.E6Std.letB_eq', hX k hk, hY k hk, code_pow hn14, code_mul hn14, beq_code hn14] at h1
   exact h1
 
 theorem pt_sound {V TE TI PJ : ℕ → ℕ} {T Y : ℕ → Perm (Fin 14)} (hT : ∀ j < 128, TE j = code (T j))
@@ -44,7 +44,7 @@ theorem pt_sound {V TE TI PJ : ℕ → ℕ} {T Y : ℕ → Perm (Fin 14)} (hT : 
   intro j hj
   have h1 := h j hj
   unfold ptAt at h1
-  rw [letB_eq] at h1
+  rw [Misc.E6Std.letB_eq'] at h1
   obtain ⟨hi, he⟩ := andB_iff.1 h1
   have hi' := Nat.blt_eq.mp hi
   refine ⟨_, hi', ?_⟩
@@ -77,13 +77,13 @@ theorem bad_sound {TE TI V : ℕ → ℕ} {T Z : ℕ → Perm (Fin 14)} (hT : �
   · intro j hj hc'
     have h1 := ha j hj
     unfold bad4At at h1
-    rw [letB_eq, hT j hj] at h1
+    rw [Misc.E6Std.letB_eq', hT j hj] at h1
     have h2 := impB_iff.1 (andB_iff.1 h1).1 ((twB_code u u (T j)).2 hc')
     rwa [code_pow hn14, code_one, beq_code hn14] at h2
   · intro j hj hc'
     have h1 := ha j hj
     unfold bad4At at h1
-    rw [letB_eq, hT j hj] at h1
+    rw [Misc.E6Std.letB_eq', hT j hj] at h1
     have h2 := impB_iff.1 (andB_iff.1 h1).2 ((twB_code u pu (T j)).2 hc')
     rwa [hZ j hj, code_mul hn14, code_pow hn14, code_one, beq_code hn14] at h2
 
@@ -120,7 +120,7 @@ theorem syl_sound (hX : ∀ k < 384, E k = code (X k)) {SY : ℕ → ℕ} (s : P
   rw [hX k hk, impB_iff, andB_iff, notB_iff, code_pow hn14, code_one, beq_code hn14,
     beq_code hn14] at h2
   have h4 := h2 ⟨h3, h1⟩
-  rw [letB_eq, andB_iff, orB_iff] at h4
+  rw [Misc.E6Std.letB_eq', andB_iff, orB_iff] at h4
   obtain ⟨hlt, h5⟩ := h4
   have hlt' := Nat.blt_eq.mp hlt
   refine ⟨hlt', ?_⟩

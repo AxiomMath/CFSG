@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8W16
 public import CFSG.ClassicalInvolution.Asc77.AscT8W13
 public import CFSG.ClassicalInvolution.Asc77.AscT8W15
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -198,7 +199,7 @@ theorem su4_gen_std (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p
     Subgroup.closure ({g | σ g = g} ∪
       {g | σ (θ (negTwoSU K p f) * g * (θ (negTwoSU K p f))⁻¹) = g}) = ⊤ := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ : IsUnitaryInvolution (unitaryInvolution K p f) :=
     isUnitaryInvolution_unitaryInvolution hK
   have hσσ : ∀ c, unitaryInvolution K p f (unitaryInvolution K p f c) = c :=
@@ -228,7 +229,7 @@ theorem su4_gen_std (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p
     subst hφ1
     have hα' : ∀ x : Su K p f 4, suMat (α x) = G * suMat x * Gi := fun x => by
       have := hmat x
-      rw [mapMatrix_refl'] at this
+      rw [mapMatrix_refl_four] at this
       exact this
     obtain ⟨h22, h23, h32, h33, hGeq⟩ : ∃ h22 h23 h32 h33 : K,
         G = !![a, 0, 0, 0; 0, a, 0, 0; 0, 0, h22, h23; 0, 0, h32, h33] := ⟨_, _, _, _, hGa⟩

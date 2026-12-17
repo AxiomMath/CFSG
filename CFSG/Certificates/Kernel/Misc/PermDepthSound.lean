@@ -39,7 +39,7 @@ theorem reach_of_tree {H : Type*} [Group H] {enc : H → ℕ} {M : ℕ → ℕ �
             (CFSG.KC.Ord.andB (Nat.blt l gens.length) (Nat.beq (E (k + 1)) (M (E p) (G l))))) =
           true := ht (k + 1) hk
       have hdk' : Nat.beq (D (k + 1)) (D (Nat.land (PA (k + 1)) 16777215) + 1) = true := hdk
-      rw [P.letB_eq, P.letB_eq, P.letB_eq] at h
+      rw [E6Std.letB_eq', E6Std.letB_eq', E6Std.letB_eq'] at h
       obtain ⟨hp, h⟩ := P.andB_iff.1 h
       obtain ⟨hl, h⟩ := P.andB_iff.1 h
       have hp' := Nat.blt_eq.mp hp

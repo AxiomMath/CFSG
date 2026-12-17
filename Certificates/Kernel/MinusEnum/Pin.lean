@@ -28,3 +28,45 @@ theorem minusEnum_pts :
 end CertificateChecks.KernelMinusEnum
 
 end
+
+namespace CertificateChecks.KernelMinusEnum
+open CFSG.OddTranspositions.PartThree
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem rowM {k : ℕ} (hk : k < 65) : minusTable[k]! = unpack 65 7 (ME.G k) :=
+  bind.2 k (by rw [nums.1]; exact hk)
+
+end CertificateChecks.KernelMinusEnum
+
+namespace CertificateChecks.KernelMinusFrame
+open CFSG.KS
+open CFSG.KS.Prim
+open CertificateChecks.KernelMinusEnum
+
+public theorem gC {k : Nat} (hk : k < 65) : canonK 65 7 (mask 7) (65 * 7) (ME.G k) = true :=
+  allN_spec kG k (by rw [nums.1]; exact hk)
+
+end CertificateChecks.KernelMinusFrame
+
+namespace CertificateChecks.KernelMinusL
+open CFSG.KS
+open CFSG.KS.Prim
+open CertificateChecks.KernelMinusEnum
+
+public theorem canE {i : ℕ} (hi : i < 15600) : canonK 65 7 (mask 7) (65 * 7) (ME.T i) = true :=
+  KernelMinusEnum.canonT i (by rw [KernelMinusEnum.nums.2]; exact hi)
+
+end CertificateChecks.KernelMinusL
+
+namespace CertificateChecks.KernelMinusL
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Prim
+open CertificateChecks.KernelMinusEnum
+
+public theorem canI : canonK 65 7 (mask 7) (65 * 7) (pidn 65 7) = true := by
+  rw [← Nat.eq_of_beq_eq_true KernelMinusEnum.kT0]
+  exact canE (by norm_num)
+
+end CertificateChecks.KernelMinusL

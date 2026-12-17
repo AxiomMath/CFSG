@@ -6,6 +6,7 @@ public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Centralizers
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Conjugation
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Semisimple
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -73,7 +74,7 @@ theorem normalizer_le_normalizer_core (D : Subgroup G) :
 
 theorem core_le_normalizer (D : Subgroup G) :
     aschbacherThm5Core D ≤ Subgroup.normalizer (D : Set G) :=
-  (core_le D).trans Subgroup.le_normalizer
+  (AS76b.Lemma22Full.core_le D).trans Subgroup.le_normalizer
 
 @[expose] def coreIn (D : Subgroup G) : Subgroup (Subgroup.normalizer (D : Set G)) :=
   (aschbacherThm5Core D).subgroupOf (Subgroup.normalizer (D : Set G))
@@ -224,3 +225,28 @@ theorem factor_even (hyp : Hyp61 G D r Abar) (i : Fin r) :
 end SectionSix
 
 end CFSG.ComponentClassification.AschbacherTheorem5
+
+end
+
+namespace CFSG.ComponentClassification.AschbacherTheorem5.SectionSix
+open scoped MatrixGroups
+variable {G : Type} [Group G] {D : Subgroup G}
+
+public theorem bar_D_normal (D : Subgroup G) : (bar D D).Normal := by
+  have h : (D.subgroupOf (Subgroup.normalizer (D : Set G))).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl
+  exact h.map _ (toBar_surjective D)
+
+end CFSG.ComponentClassification.AschbacherTheorem5.SectionSix
+
+namespace CFSG.ComponentClassification.AschbacherTheorem5.DeltaGlobal
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {r : ℕ} {Abar : Fin r → Subgroup (D ⧸ aschbacherThm5OddCore D)}
+
+public theorem le_normalizer_factor (hC : Counterexample G D r Abar) (i : Fin r) :
+    D ≤ Subgroup.normalizer (aschbacherThm5Preimage D (Abar i) : Set G) :=
+  (Subgroup.normal_subgroupOf_iff_le_normalizer (preimage_le D _)).mp
+    (canonical_preimage_normal D Abar hC.hyp.hcomm hC.hyp.hgen i)
+
+end CFSG.ComponentClassification.AschbacherTheorem5.DeltaGlobal

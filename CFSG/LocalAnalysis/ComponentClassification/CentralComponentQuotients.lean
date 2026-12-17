@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CentralExtensions
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -38,15 +39,15 @@ theorem lift {G H : Type*} [Group G] [Group H] (quotient : G →* H)
   have hderivedSubnormal : derived.IsSubnormal :=
     Subgroup.IsSubnormal.step derived ⊤ le_top Subgroup.IsSubnormal.top inferInstance
   have hpreimageSubnormal : IsSubnormal preimage ⊤ :=
-    Components.chain_of_mathlib_subnormal
-      ((Components.mathlib_subnormal_of_chain hcomponent.2.1
+    IsSubnormal.of_mathlib
+      ((IsSubnormal.mathlib hcomponent.2.1
         Subgroup.IsSubnormal.top).comap quotient)
   let : Group.IsPerfect component := ⟨hcomponent.2.2.1⟩
   have hmap : derived.map restriction = ⊤ :=
-    CentralExtensions.derived_map_eq_top restriction hrestriction
+    derived_map_eq_top restriction hrestriction
   refine ⟨derived.map preimage.subtype,
     LocalComponents.of_subnormal_subgroup preimage hpreimageSubnormal derived
-      ⟨le_top, Components.chain_of_mathlib_subnormal hderivedSubnormal, hquasisimple⟩, ?_⟩
+      ⟨le_top, IsSubnormal.of_mathlib hderivedSubnormal, hquasisimple⟩, ?_⟩
   ext element
   constructor
   · rintro ⟨lift, ⟨member, _, rfl⟩, rfl⟩

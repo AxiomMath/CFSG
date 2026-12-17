@@ -31,7 +31,6 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.S11d.OddOutPSL2
 public import CFSG.RankThree.PartOne.S11d.OutEsix
 
@@ -71,8 +70,8 @@ theorem markedModel_g2_of_catalog {S : Type} [Group S] {n : ℕ}
       have hstd : CFSG.Open.StatedLieAdmissible .G2 0 q.p q.exponent :=
         ⟨q.prime_p, q.exponent_pos, rfl, h3q⟩
       have hM : CFSG.Models.LieModel (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group .G2 0 q.p q.exponent :=
-        CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_lie hstd ⟨.G2 q, hv⟩ ⟨rfl, rfl⟩
-      have hM' := CFSG.HardMathSupport.Timmesfeld.Tables.T1b.models_lieModel_of_mulEquiv e.symm hM
+        RankThree.PartTwo.Sec4.Census.lieModel_lie hstd ⟨.G2 q, hv⟩ ⟨rfl, rfl⟩
+      have hM' := Models.LieModel.of_mulEquiv e.symm hM
       have hB := CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models hM'
       rw [hp, hf] at hB
       exact hB
@@ -111,12 +110,12 @@ theorem false_of_char_three {R : Type} [Group R] {lab : LargeEvenLabel} {n : ℕ
   rcases hc3 with rfl | rfl
   · obtain ⟨-, hr, hm1⟩ : 1 ≤ m ∧ r = 0 ∧ m = 1 := hl
     subst hr hm1
-    have h360 := card_of_B2der hM
+    have h360 := TableCRes.tcDict_card_B2der hM
     rw [h360] at hdvd
     omega
   · obtain ⟨-, hr, hm1⟩ : 1 ≤ m ∧ r = 0 ∧ m = 1 := hl
     subst hr hm1
-    have h6048 := card_of_G2der hM
+    have h6048 := TableCRes.tcDict_card_G2der hM
     rw [h6048] at hdvd
     omega
 

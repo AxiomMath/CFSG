@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -8,61 +9,24 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC6.N588
 
 open CFSG.Open (ordA ordBC)
 
-theorem ordA_one_eq (q : ℕ) : ordA 1 q = q * (q ^ 2 - 1) / Nat.gcd 2 (q - 1) := by
-  simp [ordA]
-
-theorem ordA_two_eq (q : ℕ) :
-    ordA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) / Nat.gcd 3 (q - 1) := by
-  rw [ordA, show Finset.Icc 2 (2 + 1) = {2, 3} from by decide, Finset.prod_pair (by norm_num)]
-
-theorem ordBC_two_eq (q : ℕ) :
-    ordBC 2 q = q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1)) / Nat.gcd 2 (q - 1) := by
-  rw [ordBC, show Finset.Icc 1 2 = {1, 2} from by decide, Finset.prod_pair (by norm_num)]
-
-theorem sub_one_dvd_sq_sub_one (q : ℕ) : q - 1 ∣ q ^ 2 - 1 :=
-  Nat.sub_one_dvd_pow_sub_one q 2
-
-theorem two_mul_ordA_one {q : ℕ} (hq : Odd q) : 2 * ordA 1 q = q * (q ^ 2 - 1) := by
-  have h1 : 2 ∣ q - 1 := by
-    obtain ⟨k, rfl⟩ := hq
-    exact ⟨k, by omega⟩
-  rw [ordA_one_eq, Nat.gcd_eq_left h1]
-  exact Nat.mul_div_cancel' ((h1.trans (sub_one_dvd_sq_sub_one q)).mul_left q)
-
 theorem two_mul_ordBC_two {q : ℕ} (hq : Odd q) :
     2 * ordBC 2 q = q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1)) := by
   have h1 : 2 ∣ q - 1 := by
     obtain ⟨k, rfl⟩ := hq
     exact ⟨k, by omega⟩
   rw [ordBC_two_eq, Nat.gcd_eq_left h1]
-  exact Nat.mul_div_cancel' (((h1.trans (sub_one_dvd_sq_sub_one q)).mul_right _).mul_left _)
+  exact Nat.mul_div_cancel' (((h1.trans (PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).mul_right _).mul_left _)
 
 theorem ordA_two_mul_gcd (q : ℕ) :
     ordA 2 q * Nat.gcd 3 (q - 1) = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-  rw [ordA_two_eq]
+  rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
   exact Nat.div_mul_cancel
-    ((((Nat.gcd_dvd_right 3 (q - 1)).trans (sub_one_dvd_sq_sub_one q)).mul_right _).mul_left _)
+    ((((Nat.gcd_dvd_right 3 (q - 1)).trans (PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).mul_right _).mul_left _)
 
 theorem monotone_l2 : Monotone fun x : ℕ => x * (x ^ 2 - 1) := by
   intro a b h
   dsimp only
   gcongr
-
-theorem l2_lt {x y : ℕ} (hx : 1 ≤ x) (hxy : x < y) : x * (x ^ 2 - 1) < y * (y ^ 2 - 1) := by
-  have h1 : x ^ 2 - 1 ≤ y ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hxy.le 2) 1
-  have h2 : 0 < y ^ 2 - 1 := by
-    have : 2 ≤ y := by omega
-    have : 4 ≤ y ^ 2 := by nlinarith
-    omega
-  calc x * (x ^ 2 - 1) ≤ x * (y ^ 2 - 1) := Nat.mul_le_mul_left _ h1
-    _ < y * (y ^ 2 - 1) := Nat.mul_lt_mul_of_pos_right hxy h2
-
-theorem eq_of_l2_eq {x y : ℕ} (hx : 1 ≤ x) (hy : 1 ≤ y)
-    (h : x * (x ^ 2 - 1) = y * (y ^ 2 - 1)) : x = y := by
-  rcases lt_trichotomy x y with hlt | heq | hgt
-  · exact absurd h (l2_lt hx hlt).ne
-  · exact heq
-  · exact absurd h (l2_lt hy hgt).ne'
 
 theorem monotone_l3 : Monotone fun x : ℕ => x ^ 3 * ((x ^ 2 - 1) * (x ^ 3 - 1)) := by
   intro a b h
@@ -151,7 +115,7 @@ theorem bounds_l3 {n q : ℕ} (h : n = ordA 2 q) :
 theorem false_of_fixed {r n : ℕ} (hn : n = 7920 ∨ n = 20160 ∨ n = 17971200 ∨ n = 1814400)
     (h318 : List318 r n) : False := by
   rcases h318 with ⟨p, hp, hp2, h | h⟩ | h | h | ⟨p, hp, hp2, -, h | h⟩
-  · have h2 := two_mul_ordA_one (hp.odd_of_ne_two hp2)
+  · have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two hp2)
     rw [← h] at h2
     rcases hn with rfl | rfl | rfl | rfl
     · exact ne_of_bracket monotone_l2 (a := 25) (by norm_num) (by norm_num) p h2.symm
@@ -183,7 +147,7 @@ theorem false_of_fixed {r n : ℕ} (hn : n = 7920 ∨ n = 20160 ∨ n = 17971200
     · exact ne_of_bracket monotone_sp4 (a := 2) (by norm_num) (by norm_num) p h2.symm
     · exact ne_of_bracket monotone_sp4 (a := 5) (by norm_num) (by norm_num) p h2.symm
     · exact ne_of_bracket monotone_sp4 (a := 4) (by norm_num) (by norm_num) p h2.symm
-  · have h2 := two_mul_ordA_one ((hp.odd_of_ne_two hp2).pow (n := 2))
+  · have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one ((hp.odd_of_ne_two hp2).pow (n := 2))
     rw [← h] at h2
     rcases hn with rfl | rfl | rfl | rfl
     · exact ne_of_bracket monotone_l2sq (a := 5) (by norm_num) (by norm_num) p h2.symm
@@ -198,13 +162,13 @@ theorem false_of_l2sq {r n : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r) (hn : n = ordA 
   have hx25 : 25 ≤ x := by nlinarith
   have hxn : 2 * n = x * (x ^ 2 - 1) := by
     rw [hn]
-    exact two_mul_ordA_one hrodd.pow
+    exact ComponentClassification.CatFactsL4U4.two_mul_ordA_one hrodd.pow
   have hx15600 : 15600 ≤ x * (x ^ 2 - 1) := monotone_l2 hx25
   rcases h318 with ⟨p, hp, hp2, h | h⟩ | h | h | ⟨p, hp, hp2, hpr, h | h⟩
   ·
-    have h2 := two_mul_ordA_one (hp.odd_of_ne_two hp2)
+    have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two hp2)
     rw [← h, hxn] at h2
-    have hpx : x = p := eq_of_l2_eq (by omega) hp.one_lt.le h2
+    have hpx : x = p := eq_of_mul_sq_sub_one_eq (by omega) hp.one_lt.le h2
     rw [← hpx, hx] at hp
     exact Nat.Prime.not_prime_pow le_rfl hp
   ·
@@ -276,9 +240,9 @@ theorem false_of_l2sq {r n : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r) (hn : n = ordA 
     have h6 := size_sp4 hx25
     omega
   ·
-    have h2 := two_mul_ordA_one ((hp.odd_of_ne_two hp2).pow (n := 2))
+    have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one ((hp.odd_of_ne_two hp2).pow (n := 2))
     rw [← h, hxn] at h2
-    have hpx : x = p ^ 2 := eq_of_l2_eq (by omega) (Nat.one_le_pow _ _ hp.pos) h2
+    have hpx : x = p ^ 2 := eq_of_mul_sq_sub_one_eq (by omega) (Nat.one_le_pow _ _ hp.pos) h2
     rw [hx] at hpx
     exact hpr (Nat.pow_left_injective two_ne_zero hpx).symm
 

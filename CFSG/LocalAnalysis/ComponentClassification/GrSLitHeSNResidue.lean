@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNConn
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGoldschmidt
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNEven
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectSubgroupLeTwoResidual
 
 public section
 
@@ -73,8 +75,8 @@ theorem mem_of_relIndex_eq_two
       apply hsM₀
       have h1 := hconj m⁻¹ (inv_mem hmM) _ (mem_inf.mp hgU).2
       rwa [inv_inv, ← hm] at h1
-    · exact hres (mem_twoResidualOf_top' h.nonabelian s)
-  obtain ⟨n, hnM, hnt⟩ := hTsyl.exists_conj_le (zpowers_le.mpr htM) (isPGroup_zpowers ht2)
+    · exact hres (TBLit.L34FU.mem_twoResidualOf_top h.nonabelian s)
+  obtain ⟨n, hnM, hnt⟩ := hTsyl.exists_conj_le (zpowers_le.mpr htM) (isPGroup_zpowers_of_two ht2)
   have hnt2 : orderOf (n * t * n⁻¹) = 2 := by
     rw [← ht2]
     exact (SemiconjBy.orderOf_eq n (show n * t = n * t * n⁻¹ * n by group)).symm

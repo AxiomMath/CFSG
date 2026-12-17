@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtBlocks
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalCount
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M H R : Subgroup G}
-
-omit [Finite G] in
-theorem barM_self_eq_top (M : Subgroup G) : barM M M = ⊤ := by
-  rw [barM, Subgroup.subgroupOf_self]
-  exact Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)
 
 namespace D1MSideAt
 
@@ -28,7 +24,7 @@ theorem mem_normalizer_of_fixed (h : D1MSideAt M S) (hp : p.Prime)
     (hd : QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨z, hzM⟩ * d *
       (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨z, hzM⟩)⁻¹ = d) :
     d ∈ Subgroup.normalizer (barM M (S) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
-  have hdM : d ∈ barM M M := by rw [barM_self_eq_top]; exact Subgroup.mem_top d
+  have hdM : d ∈ barM M M := by rw [AGLEmbeddingD2.McLaughlin.barM_self_eq_top]; exact Subgroup.mem_top d
   have h1 := fixed_le_barM_normalizer_inf_of_twoCore_le h.twoCore_M_le hp hp2 hzM hz hCz (L := M) d hdM hd
   exact barM_le_normalizer_barM (inf_le_left :
     Subgroup.normalizer (S : Set G) ⊓ M ≤ Subgroup.normalizer (S : Set G)) h1

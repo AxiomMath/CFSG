@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section17Final
 public import CFSG.GH74.Uniqueness.Section128Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -161,7 +162,7 @@ theorem conj_mem_cenHull (hZ : IsInvariantInvolutionSet Z) {u x : X} (g : X)
 
 theorem ZDSetup.exists_inv_J (h131 : Prop131Stmt Z M) (h : LData c n i) :
     ∃ u ∈ c.D, orderOf u = 2 ∧ u ∈ centralizer (c.L : Set X) := by
-  obtain ⟨u, hu, hu2⟩ := Simple.exists_mem_orderOf_eq_two_of_even_card c.hD
+  obtain ⟨u, hu, hu2⟩ := exists_involution_of_even c.hD
   refine ⟨u, hu, hu2, ?_⟩
   have hLu := h131 c n i h u hu hu2
   rw [mem_centralizer_iff]
@@ -213,10 +214,6 @@ end Prop131
 section OTwo
 
 omit [Finite X] in
-theorem oTwoIn_isPGroup (H : Subgroup X) : IsPGroup 2 (oTwoIn H) :=
-  (pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype
-
-omit [Finite X] in
 theorem le_oTwoIn {H N : Subgroup X} (hNH : N ≤ H)
     (hn : ∀ g ∈ H, ∀ x ∈ N, g * x * g⁻¹ ∈ N) (hp : IsPGroup 2 N) : N ≤ oTwoIn H := by
   have hnorm : (N.subgroupOf H).Normal :=
@@ -253,7 +250,7 @@ theorem ZDSetup.oTwoIn_comm
       have e : s⁻¹ * (s * y * s⁻¹) * s⁻¹⁻¹ = y := by group
       rwa [e] at this
   have hsup : IsPGroup 2 ↥(oTwoIn M ⊔ (T : Subgroup X)) :=
-    IsPGroup.to_sup_of_normal_left' (oTwoIn_isPGroup M) T.isPGroup hVn
+    IsPGroup.to_sup_of_normal_left' (isPGroup_oTwoIn M) T.isPGroup hVn
   have hVT : oTwoIn M ≤ (T : Subgroup X) :=
     le_trans le_sup_left (T.maximal_isPGroup.2 hsup le_sup_right)
   exact hTx v (hVT hv)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieCfg
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -8,21 +9,6 @@ open CFSG.QuasithinUnique
 open scoped commutatorElement
 
 namespace CFSG.Quasithin.H13.NQCore.G2
-
-theorem exists_mulEquiv_map_sylow_eq {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ}
-    [Fact p.Prime] (e₀ : X ≃* Y) (S : Sylow p X) (S' : Sylow p Y) :
-    ∃ e : X ≃* Y, (S : Subgroup X).map e.toMonoidHom = S' := by
-  have : Finite Y := Finite.of_equiv X e₀.toEquiv
-  have hsurj : Function.Surjective e₀.toMonoidHom := e₀.surjective
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y (S.mapSurjective hsurj) S'
-  refine ⟨e₀.trans (MulAut.conj g), ?_⟩
-  have h : ((g • S.mapSurjective hsurj : Sylow p Y) : Subgroup Y) =
-      ((S.mapSurjective hsurj : Sylow p Y) : Subgroup Y).map (MulAut.conj g).toMonoidHom := by
-    ext x
-    rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-    rfl
-  rw [← hg, h, Sylow.coe_mapSurjective, Subgroup.map_map]
-  rfl
 
 theorem false_of_borel_data {A : Type} [Group A] [Finite A] {p : ℕ} [hp : Fact p.Prime]
     (hp5 : 5 ≤ p) {L P T : Subgroup A} (hcfg : OddCfg p L P T) {C : Type} [Group C]

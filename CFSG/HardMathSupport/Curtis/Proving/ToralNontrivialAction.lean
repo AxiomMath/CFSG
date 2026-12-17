@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Curtis.Proving.ToralExponentP
 public import CFSG.HardMathSupport.Curtis.Proving.ToralQuotient
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -140,7 +142,7 @@ theorem premise_of_nontrivial_action {p r : ℕ} [hp : Fact p.Prime] [hr : Fact 
     exact congrArg Additive.ofMul (quotient_pow_eq_one hpow (Additive.toMul a))
   have hcard : Nat.card (Additive (T ⧸ X.subgroupOf T)) = p ^ 4 :=
     (Nat.card_congr (Additive.ofMul.symm : Additive (T ⧸ X.subgroupOf T) ≃ (T ⧸ X.subgroupOf T))).trans
-      ((card_quotient_eq_relIndex T X).trans hidx)
+      ((card_section T X).trans hidx)
   let W : Subgroup (T ⧸ X.subgroupOf T) := (V.subgroupOf T).map (QuotientGroup.mk' (X.subgroupOf T))
   let B : AddSubgroup (Additive (T ⧸ X.subgroupOf T)) := W.toAddSubgroup
   have hBmem : ∀ g : Additive (T ⧸ X.subgroupOf T), g ∈ B ↔ Additive.toMul g ∈ W := fun g =>

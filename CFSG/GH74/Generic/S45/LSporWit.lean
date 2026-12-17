@@ -7,6 +7,7 @@ public import CFSG.Sporadic.SmallOddCore.J3Aut
 public import CFSG.Sporadic.SmallOddCore.J2
 public import CFSG.Sporadic.SmallOddCore.McLAut
 public import Certificates.Certificate5148
+import Certificates.Kernel.Sporadic.OddCore.PerfWit5148
 
 public section
 
@@ -26,22 +27,6 @@ theorem perfWit_of_all {rows : List ClassRow} {c n : ℕ} {W : PerfWit}
   · exact absurd hc h1
   · exact h1
 
-theorem perfWit_j3_2A :
-    (j3Rows.all fun r => r.centOrder != 1920 || perfWitOK 6156 r.centGens j3PerfWit2A) = true :=
-  Certificates.certificate5148.1
-
-theorem perfWit_mcl_2A :
-    (mclRows.all fun r => r.centOrder != 40320 || perfWitOK 275 r.centGens mclPerfWitIn) = true :=
-  Certificates.certificate5148.2.1
-
-theorem perfWit_mcl_outer :
-    (mclRows.all fun r => r.centOrder != 7920 || perfWitOK 275 r.centGens mclPerfWitOut) = true :=
-  Certificates.certificate5148.2.2.1
-
-theorem perfWit_j2_2A :
-    (j2Rows.all fun r => r.centOrder != 1920 || perfWitOK 315 r.centGens j2PerfWit2A) = true :=
-  Certificates.certificate5148.2.2.2
-
 theorem mcl_perfOrd4 :
     ∀ r ∈ mclRows, PerfOrd4 mclP (tp 275 r.rep) := by
   obtain ⟨-, -, -, hrows, -, -, hmap, -⟩ := mcl_involution_centralizers
@@ -56,8 +41,8 @@ theorem mcl_perfOrd4 :
     · exact Or.inl h
     · exact Or.inr h
   rcases hco with h | h
-  · exact perfOrd4_of_perfWit (by norm_num) (perfWit_of_all perfWit_mcl_2A r hr h) hCeq
-  · exact perfOrd4_of_perfWit (by norm_num) (perfWit_of_all perfWit_mcl_outer r hr h) hCeq
+  · exact perfOrd4_of_perfWit (by norm_num) (perfWit_of_all CertificateChecks.KernelSpor.PerfWit5148.mclIn r hr h) hCeq
+  · exact perfOrd4_of_perfWit (by norm_num) (perfWit_of_all CertificateChecks.KernelSpor.PerfWit5148.mclOut r hr h) hCeq
 
 theorem sporRow_mcl :
     SporRow .McL := by
@@ -80,7 +65,7 @@ theorem j3_perfOrd4_1920 :
   intro r hr hc
   obtain ⟨-, -, -, hCeq, hcard, -⟩ := hrows r hr
   have hco : r.centOrder = 1920 := hcard.symm.trans hc
-  exact perfOrd4_of_perfWit (by norm_num) (perfWit_of_all perfWit_j3_2A r hr hco) hCeq
+  exact perfOrd4_of_perfWit (by norm_num) (perfWit_of_all CertificateChecks.KernelSpor.PerfWit5148.j3 r hr hco) hCeq
 
 theorem sporRowCls_j3_1920 :
     SporRowCls .J3 1920 := by
@@ -104,7 +89,7 @@ theorem j2_perfOrd4_1920 :
   intro r hr hc
   obtain ⟨-, -, -, hCeq, hcard, -⟩ := hrows r hr
   have hco : r.centOrder = 1920 := hcard.symm.trans hc
-  exact perfOrd4_of_perfWit (by norm_num) (perfWit_of_all perfWit_j2_2A r hr hco) hCeq
+  exact perfOrd4_of_perfWit (by norm_num) (perfWit_of_all CertificateChecks.KernelSpor.PerfWit5148.j2 r hr hco) hCeq
 
 theorem sporRowCls_j2_1920 :
     SporRowCls .J2 1920 := by

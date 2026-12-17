@@ -31,12 +31,6 @@ theorem nsOrth_le_ainf_left {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Su
     {L D J : Subgroup G} : ggAutomizer L Bs ≤ ggAInf p B Bs x L D J :=
   le_sup_left
 
-theorem nsOrth_le_ainf_nbr {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} {y : G} {K : Subgroup G} (hnbr : GGNbr p B x D J y K) :
-    ggAutomizer K Bs ≤ ggAInf p B Bs x L D J :=
-  le_trans (le_iSup₂_of_le y K (le_iSup (fun _ : GGNbr p B x D J y K => ggAutomizer K Bs) hnbr))
-    le_sup_right
-
 theorem nsOrth_ainf_le {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {H : Subgroup (MulAut ↥Bs)} (hL : ggAutomizer L Bs ≤ H)
     (hK : ∀ (y : G) (K : Subgroup G), GGNbr p B x D J y K → ggAutomizer K Bs ≤ H) :
@@ -86,7 +80,7 @@ theorem nsOrth_autK_le_closure {T : ∀ {ι : Type}, CoxeterMatrix ι → Prop}
   have haReal : GGRealized 3 Bs a :=
     ggRealized_of_reflRealizedIn hp3 hyBs
       ((CFSG.Assembly.LargeEven.largeEvenPComponent_iff_glaPComponent 3 _ K).mp hKpc) hR haK haRe
-  exact Subgroup.subset_closure ⟨nsOrth_le_ainf_nbr hnbr haK, haRe, haReal⟩
+  exact Subgroup.subset_closure ⟨ggAutomizer_le_ggAInf_of_nbr hnbr haK, haRe, haReal⟩
 
 theorem nsOrth_ainf_generated
     {T : ∀ {ι : Type}, CoxeterMatrix ι → Prop} (_hL : GGLBalanceInput) (_hP : GGStdSubPrimeInput)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41PD3
 public import CFSG.Quasithin.Vol2.Ch3E213MG41PC
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -20,22 +21,6 @@ theorem cenT_two {G₀ : Subgroup (antiSp k)} : ∀ z ∈ cenT G₀, z 2 = 0 :=
 @[expose] def CaseA (G₀ : Subgroup (antiSp k)) : Prop :=
   (∃ z : ℕ, 3 ≤ z ∧ Odd z ∧ Nat.card (secGrp (cenT G₀)) = 2 * z ∧
     Nonempty (secGrp (cenT G₀) ≃* DihedralGroup z)) ∨ Nat.card (secGrp (cenT G₀)) = 6
-
-theorem mem_of_sq_mem [Finite k] (F : Subfield k) {x : k} (hx : x ^ 2 ∈ F) : x ∈ F := by
-  have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  have hinj : Function.Injective (fun y : F => y ^ 2) := by
-    intro a b hab
-    have hab' : (a : k) ^ 2 = (b : k) ^ 2 := by simpa using congrArg Subtype.val hab
-    apply Subtype.ext
-    have h0 : ((a : k) - b) ^ 2 = 0 := by
-      linear_combination hab' + ((b : k) ^ 2 - a * b) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h0)
-  obtain ⟨y, hy⟩ := Finite.injective_iff_surjective.mp hinj ⟨x ^ 2, hx⟩
-  have hy' : (y : k) ^ 2 = x ^ 2 := by simpa using congrArg Subtype.val hy
-  have h0 : ((y : k) - x) ^ 2 = 0 := by
-    linear_combination hy' + (x ^ 2 - y * x) * h2
-  rw [← sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h0)]
-  exact y.2
 
 theorem bil_mem_of_trv_mem [Finite k]
     {n : ℕ} (hk : Nat.card k = 2 ^ n) {H : Subgroup (antiSp k)} {F : Subfield k}
@@ -60,7 +45,7 @@ theorem bil_mem_of_trv_mem [Finite k]
     rw [← hF, hv0, ← hp0]
     exact hpL
   rw [mul_one] at h
-  exact mem_of_sq_mem F h
+  exact mem_of_sq_mem_subfield F h
 
 theorem eq_bil_smul_add {v w p : Fin 4 → k} (hv : v 1 = 0 ∧ v 2 = 0) (hw : w 1 = 0 ∧ w 2 = 0)
     (hp : p 1 = 0 ∧ p 2 = 0) (hvw : spBil v w = 1) : p = spBil w p • v + spBil v p • w := by

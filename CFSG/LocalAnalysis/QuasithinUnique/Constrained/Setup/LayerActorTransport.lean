@@ -74,7 +74,7 @@ theorem map_sSup_normal (e : A ≃* B) (PA : Subgroup A → Prop) (PB : Subgroup
   · rintro ⟨N, ⟨hn, hs⟩, rfl⟩
     exact ⟨hn.map _ e.surjective, h1 N hs⟩
   · refine ⟨N'.map e.symm.toMonoidHom, ⟨hN'.1.map _ e.symm.surjective, h2 N' hN'.2⟩, ?_⟩
-    exact CFSG.LocalCores.map_map_symm e.symm N' |> fun h => by simpa using h
+    exact LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e.symm N' |> fun h => by simpa using h
 
 theorem solvableRadical_map (e : A ≃* B) :
     (CFSG.solvableRadical A).map e.toMonoidHom = CFSG.solvableRadical B :=
@@ -93,24 +93,13 @@ theorem isComponent_map_mulEquiv_iff (e : A ≃* B) {K : Subgroup A} :
   constructor
   · intro h
     have := CFSG.LocalCores.isComponent_map_mulEquiv e.symm h
-    rwa [CFSG.LocalCores.map_map_symm] at this
+    rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at this
   · exact CFSG.LocalCores.isComponent_map_mulEquiv e
-
-theorem layer_map (e : A ≃* B) :
-    (CFSG.layer A).map e.toMonoidHom = CFSG.layer B := by
-  change MulEquiv.mapSubgroup e (sSup {K : Subgroup A | CFSG.IsComponent K}) =
-    sSup {K : Subgroup B | CFSG.IsComponent K}
-  rw [OrderIso.map_sSup, ← sSup_image]
-  refine congrArg sSup (Set.ext fun K' => ⟨?_, fun hK' => ?_⟩)
-  · rintro ⟨K, hK, rfl⟩
-    exact CFSG.LocalCores.isComponent_map_mulEquiv e hK
-  · refine ⟨K'.map e.symm.toMonoidHom, CFSG.LocalCores.isComponent_map_mulEquiv e.symm hK', ?_⟩
-    exact CFSG.LocalCores.map_map_symm e.symm K' |> fun h => by simpa using h
 
 theorem generalizedFitting_map (e : A ≃* B) :
     (CFSG.generalizedFitting A).map e.toMonoidHom = CFSG.generalizedFitting B := by
   simp only [CFSG.generalizedFitting.eq_sup]
-  rw [Subgroup.map_sup, fittingSubgroup_map, layer_map]
+  rw [Subgroup.map_sup, fittingSubgroup_map, Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer]
 
 end Char
 
@@ -159,26 +148,6 @@ theorem map_closure_odd (ψ : G ≃* G') (H : Subgroup G) :
   · rintro ⟨⟨x, hx, rfl⟩, ho⟩
     exact ⟨x, ⟨hx, by rwa [orderOf_injective ψ.toMonoidHom ψ.injective] at ho⟩, rfl⟩
 
-theorem map_inf_centralizer (ψ : G ≃* G') (K : Subgroup G) :
-    (K ⊓ Subgroup.centralizer (K : Set G)).map ψ.toMonoidHom =
-      K.map ψ.toMonoidHom ⊓ Subgroup.centralizer ((K.map ψ.toMonoidHom : Subgroup G') : Set G') :=
-          by
-  ext y
-  obtain ⟨x, rfl⟩ := ψ.surjective y
-  rw [mem_map_equiv_iff ψ, Subgroup.mem_inf, Subgroup.mem_inf,
-    mem_map_equiv_iff ψ]
-  refine and_congr_right fun _ => ?_
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h z hz
-    obtain ⟨k, hk, rfl⟩ := hz
-    show ψ k * ψ x = ψ x * ψ k
-    rw [← map_mul, ← map_mul, h k hk]
-  · intro h k hk
-    have := h (ψ k) ⟨k, hk, rfl⟩
-    rw [← map_mul, ← map_mul] at this
-    exact ψ.injective this
-
 theorem isComponentIn_map_iff (ψ : G ≃* G') {L H : Subgroup G} :
     IsComponentIn (L.map ψ.toMonoidHom) (H.map ψ.toMonoidHom) ↔ IsComponentIn L H := by
   unfold IsComponentIn
@@ -219,12 +188,6 @@ theorem map_center_subgroupOf {K H : Subgroup X} (hKH : K ≤ H) :
     show ((y : ↥H) : X) * x = x * ((y : ↥H) : X)
     exact Subgroup.mem_centralizer_iff.1 hxc _ y.2
 
-theorem map_conj_subtype {H : Subgroup X} (L : Subgroup ↥H) (t : ↥H) :
-    (L.map (MulAut.conj t).toMonoidHom).map H.subtype =
-      (L.map H.subtype).map (MulAut.conj (t : X)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 end Nested
 
 section Ambient2
@@ -253,18 +216,6 @@ theorem map_le_normalizer_iff (ψ : G ≃* G') {A L : Subgroup G} :
     show ψ x ∈ L.map ψ.toMonoidHom ↔ ψ a * ψ x * (ψ a)⁻¹ ∈ L.map ψ.toMonoidHom
     rw [e]
     exact ((mem_map_equiv_iff ψ).trans this).trans (mem_map_equiv_iff ψ).symm
-
-theorem map_map_conj (ψ : G ≃* G') (L : Subgroup G) (t : G) :
-    (L.map (MulAut.conj t).toMonoidHom).map ψ.toMonoidHom =
-      (L.map ψ.toMonoidHom).map (MulAut.conj (ψ t)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
-theorem map_commutator_mulEquiv (ψ : G ≃* G') (A B : Subgroup G) :
-    ⁅A, B⁆.map ψ.toMonoidHom = ⁅A.map ψ.toMonoidHom, B.map ψ.toMonoidHom⁆ :=
-  Subgroup.map_commutator A B ψ.toMonoidHom
 
 theorem layer_map_subtype_eq_iSup (H : Subgroup G) :
     (CFSG.layer ↥H).map H.subtype = ⨆ (L : Subgroup G) (_ : IsComponentIn L H), L := by

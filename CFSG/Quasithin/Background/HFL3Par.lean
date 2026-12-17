@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HFL3Exp
 public import CFSG.Quasithin.Background.HFL3Lift
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,7 +19,7 @@ theorem commutator_mem_linImg (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   obtain ⟨B, τ, rfl⟩ := exists_eq_rhoT_mul_fldAut hn hK hy
   obtain ⟨fr, -, -, htop, -, -⟩ :=
     finite_field_automorphism_fixed_field_cardinality Nat.prime_two (by omega : 1 ≤ 2 * n)
-      (SU3.card_eq_two_pow hK)
+      (card_eq_two_pow_of_card hK)
   have hστ : σ * τ = τ * σ := by
     have hσ : σ ∈ Subgroup.zpowers fr := htop ▸ Subgroup.mem_top σ
     have hτ : τ ∈ Subgroup.zpowers fr := htop ▸ Subgroup.mem_top τ
@@ -157,12 +158,12 @@ theorem pow_four_mul_card_sq_of_normalizes (hK : Nat.card K = (2 ^ n) ^ 2) {C : 
       simp at this
     omega
   have hQ : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
-  have hT := pow_four_mul_card_sq_eq hQ (Matrix.toLin' (C' : Matrix (Fin 3) (Fin 3) K)) (W := W)
-    (fun v hv => by rw [Matrix.toLin'_apply]; exact hCW v hv) hW₁ hW₂
+  have hT := pow_four_mul_card_sq_eq hQ (C' : Matrix (Fin 3) (Fin 3) K).mulVecLin (W := W)
+    (fun v hv => by rw [Matrix.mulVecLin_apply]; exact hCW v hv) hW₁ hW₂
   have hM : (C' : Matrix (Fin 3) (Fin 3) K) ^ (4 * Nat.card K ^ 2) =
       (C' : Matrix (Fin 3) (Fin 3) K) ^ 4 := by
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_pow, Matrix.toLin'_pow, hT]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_pow, Matrix.mulVecLin_pow, hT]
   have hG : C' ^ (4 * Nat.card K ^ 2) = C' ^ 4 :=
     Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val, hM])
   have h1 : rhoT hK C' ^ (4 * Nat.card K ^ 2) = rhoT hK C' ^ 4 := by

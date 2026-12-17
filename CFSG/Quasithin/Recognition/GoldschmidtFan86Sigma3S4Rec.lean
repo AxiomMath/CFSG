@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSmallAlternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -27,12 +28,6 @@ theorem exists_ne_one (h : Klein24 G N x t) : ∃ n ∈ N, n ≠ 1 := by
   rw [(Subgroup.eq_bot_iff_forall N).2 hc, Subgroup.card_bot] at h1
   omega
 
-omit [Finite G] in
-theorem conj_of_mem_zpowers {w : G} (hw : w ∈ Subgroup.zpowers x) : x * w * x⁻¹ = w := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  rw [(Commute.self_zpow x m).eq]
-  group
-
 theorem zpowers_not_normal (h : Klein24 G N x t) : ¬ (Subgroup.zpowers x).Normal := by
   intro hX
   obtain ⟨n, hn, hn1⟩ := h.exists_ne_one
@@ -44,7 +39,7 @@ theorem zpowers_not_normal (h : Klein24 G N x t) : ¬ (Subgroup.zpowers x).Norma
     exact Subgroup.mul_mem _ (Subgroup.mem_zpowers x) this
   have h2 : x * n * x⁻¹ * n⁻¹ ∈ N :=
     N.mul_mem (h.normal.conj_mem n hn x) (N.inv_mem hn)
-  have h3 := h.fix _ h2 (by simpa using conj_of_mem_zpowers h1)
+  have h3 := h.fix _ h2 (by simpa using conj_zpowers_self h1)
   exact mul_inv_eq_one.1 h3
 
 theorem card_sylow_three (h : Klein24 G N x t) : Nat.card (Sylow 3 G) = 4 := by

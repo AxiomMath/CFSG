@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompChain
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcRDE6
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.RankThree.Lattice.SteinbergBIE6EvenRoots
 
 public section
 
@@ -21,10 +23,6 @@ namespace CubeCentre
 
 section Lattice
 
-
-theorem iform_self_eq_two {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β) : iform β β = 2 := by
-  obtain ⟨j, hj⟩ := CFSG.LieType.Steinberg.Adjoint.iform_self_of_isRoot hβ
-  simpa [Tag.symmetrizer] using hj
 
 theorem corootPair_eq_iform {τ : Tag} {x : Fin τ.rank → ℤ} (hx : iform x x = 2)
     (v : Fin τ.rank → ℤ) : CFSG.LieType.Chevalley.corootPair x v = iform x v := by
@@ -69,13 +67,6 @@ theorem exists_sign_three_dvd {τ : Tag} {γ₁ γ₂ x y : Fin τ.rank → ℤ}
 end Lattice
 
 section Group
-
-theorem zpow_congr_mod_three {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) {m n : ℤ}
-    (h : (3 : ℤ) ∣ m - n) : x ^ m = x ^ n := by
-  rw [zpow_eq_zpow_emod' m hx, zpow_eq_zpow_emod' n hx]
-  congr 1
-  push_cast
-  omega
 
 variable {L : Type} [Field L]
 
@@ -133,8 +124,8 @@ theorem exists_sign_map_blockTorusProd {L : Type} [Field L] {ψ : SL(3, L) →* 
     ∃ η : ℤ, (η = 1 ∨ η = -1) ∧ ∀ ζ : Lˣ, ζ ^ 3 = 1 →
       ψ (blockTorusProd (m := 2) ζ 2) = rootDiagUnit Tag.E6
         (fun j => ζ ^ (η * CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.a2Exp Tag.E6 γ₁ γ₂ j)) := by
-  have h11 : iform γ₁ γ₁ = 2 := iform_self_eq_two hP.1
-  have h22 : iform γ₂ γ₂ = 2 := iform_self_eq_two hP.2.1
+  have h11 : iform γ₁ γ₁ = 2 := E6ThreeInner.fd_iform_self hP.1
+  have h22 : iform γ₂ γ₂ = 2 := E6ThreeInner.fd_iform_self hP.2.1
   have h12 : iform γ₁ γ₂ = -1 := by
     have := hP.2.2.2
     omega
@@ -144,10 +135,10 @@ theorem exists_sign_map_blockTorusProd {L : Type} [Field L] {ψ : SL(3, L) →* 
     have h : σ a b ∈ frameRoots σ := ⟨a, b, hab, rfl⟩
     rw [hσ] at h
     simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using h
-  have hx2 := iform_self_eq_two (hψ.isRoot 0 1 (by decide))
-  have hy2 := iform_self_eq_two (hψ.isRoot 1 2 (by decide))
+  have hx2 := E6ThreeInner.fd_iform_self (hψ.isRoot 0 1 (by decide))
+  have hy2 := E6ThreeInner.fd_iform_self (hψ.isRoot 1 2 (by decide))
   have hxy : iform (σ 0 1) (σ 1 2) = -1 := by
-    have h02 := iform_self_eq_two (hψ.isRoot 0 2 (by decide))
+    have h02 := E6ThreeInner.fd_iform_self (hψ.isRoot 0 2 (by decide))
     rw [← hψ.add 0 1 2, iform_add_left, iform_add_right, iform_add_right,
       iform_comm (σ 1 2) (σ 0 1)] at h02
     omega
@@ -171,7 +162,7 @@ theorem exists_sign_map_blockTorusProd {L : Type} [Field L] {ψ : SL(3, L) →* 
     _ = _ := by
         congr 1
         funext j
-        apply zpow_congr_mod_three hζ
+        apply zpow_eq_zpow_of_dvd hζ
         rw [chainExp_pair hx2 hy2, a2Exp_eq_iform h11 h22]
         exact hcong (Pi.single j 1)
 
@@ -190,7 +181,7 @@ theorem map_center_frame_le_zpowers_rootDiagUnit {L : Type} [Field L]
     (Subgroup.center SL(3, L)).map ψ ≤ Subgroup.zpowers (rootDiagUnit Tag.E6 a) := by
   obtain ⟨γ₁, γ₂, hP, hΨeq, hglueAll⟩ :=
     CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.glue_of_check2
-      CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.noG2_E6 73
+      CFSG.LieType.Steinberg.Adjoint.noG2_E6 73
       CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.okE6 (by norm_num)
       CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.rdCheck2_E6 a ha i hi6
   obtain ⟨η, -, hηψ⟩ := CubeCentre.exists_sign_map_blockTorusProd hψ hP (hΨ.symm.trans hΨeq)
@@ -233,7 +224,7 @@ theorem map_center_frame_eq_zpowers_rootDiagUnit {L : Type} [Field L]
   rw [Subgroup.zpowers_le]
   obtain ⟨γ₁, γ₂, hP, hΨeq, hglueAll⟩ :=
     CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.glue_of_check2
-      CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.noG2_E6 73
+      CFSG.LieType.Steinberg.Adjoint.noG2_E6 73
       CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.okE6 (by norm_num)
       CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.RD.rdCheck2_E6 a ha i hi6
   obtain ⟨η, hη, hηψ⟩ := CubeCentre.exists_sign_map_blockTorusProd hψ hP (hΨ.symm.trans hΨeq)

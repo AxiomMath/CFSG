@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.NQCatT513L225
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2PGL
 public import CFSG.RankThree.PartTwo.KFacts.K72FieldKind
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,15 +16,6 @@ open CFSG.GorensteinWalter CFSG.Quasithin CFSG.Quasithin.H13
 open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 
 local notation "L24" => Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)
-
-theorem mem_of_odd_of_index_two {G : Type*} [Group G] {H : Subgroup G} (hH : H.index = 2)
-    {g : G} (hg : Odd (orderOf g)) : g ∈ H := by
-  obtain ⟨k, hk⟩ := hg
-  have h1 : g = (g * g) ^ (k + 1) := by
-    rw [← pow_two, ← pow_mul, show 2 * (k + 1) = orderOf g + 1 by omega, pow_succ,
-      pow_orderOf_eq_one, one_mul]
-  rw [h1]
-  exact H.pow_mem (Subgroup.mul_self_mem_of_index_two hH g) _
 
 theorem ringAut_mul_self {K : Type} [Field K] {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hn2 : n ≤ 2)
     (hK : Nat.card K = p ^ n) (σ : K ≃+* K) : σ * σ = 1 := by
@@ -64,20 +59,6 @@ section Facts
 variable {A : Type} [Group A] {Q R S B D : Subgroup A}
 variable {P : Type} [Group P] (e : ↥Q ⧸ Subgroup.center ↥Q ≃* P)
 
-theorem conj_injective_of_center (hcen : Subgroup.center P = ⊥) :
-    Function.Injective (MulAut.conj : P →* MulAut P) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hmem : x ∈ Subgroup.center P := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have := DFunLike.congr_fun hx y
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc y * x = x * y * x⁻¹ * x := by rw [this]
-      _ = x * y := by group
-  rw [hcen, Subgroup.mem_bot] at hmem
-  exact hmem
-
 variable (hinn : ∀ α : MulAut P, Odd (orderOf α) → ∃ x, α = MulAut.conj x)
 
 include hinn in
@@ -92,7 +73,7 @@ theorem aImg_D_inner [Finite A] (h : Star513 Q R S B D) :
 include hinn in
 theorem iPart_D [Finite A] (h : Star513 Q R S B D) (hcen : Subgroup.center P = ⊥) :
     IsCyclic (iPart Q e D) ∧ Odd (Nat.card (iPart Q e D)) := by
-  have hcj := conj_injective_of_center hcen
+  have hcj := conj_inj_of_center_bot hcen
   have hinn' := aImg_D_inner e hinn h
   let f : ↥(iPart Q e D) →* ↥(aImg Q e D) :=
     ((MulAut.conj : P →* MulAut P).comp (iPart Q e D).subtype).codRestrict (aImg Q e D)
@@ -124,13 +105,13 @@ theorem perm_D [Finite A] (h : Star513 Q R S B D) (hcen : Subgroup.center P = �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hT2, hTi⟩ := pImg_SQ e h
   exact inner_perm Q e h.S_le_Q h.D_le_Q h.perm_D h.S_two (aImg_D_inner e hinn h)
-    (conj_injective_of_center hcen) fun X hX hle =>
+    (conj_inj_of_center_bot hcen) fun X hX hle =>
       ((hT2.toSylow hTi).maximal_isPGroup.eq_of_le hX hle).symm
 
 theorem toP_mem_normalizer_iPart [Finite P] (h : Star513 Q R S B D) {b : A} (hb : b ∈ B) :
     toP Q e ⟨b, h.R_le (h.hall_B.1 hb).1⟩ ∈ Subgroup.normalizer (iPart Q e D : Set P) := by
   have hbQ := h.R_le (h.hall_B.1 hb).1
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   obtain ⟨d, hdN, hdD, hd⟩ := (mem_aImg Q e).1 (show MulAut.conj x ∈ aImg Q e D from hx)
   show MulAut.conj (toP Q e ⟨b, hbQ⟩ * x * (toP Q e ⟨b, hbQ⟩)⁻¹) ∈ aImg Q e D
@@ -147,7 +128,7 @@ theorem toP_mem_normalizer_iPart [Finite P] (h : Star513 Q R S B D) {b : A} (hb 
 theorem toP_mem_normalizer_SR [Finite P] (h : Star513 Q R S B D) {b : A} (hb : b ∈ B) :
     toP Q e ⟨b, h.R_le (h.hall_B.1 hb).1⟩ ∈ Subgroup.normalizer (pImg Q e (S ⊓ R) : Set P) := by
   have hbQ := h.R_le (h.hall_B.1 hb).1
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   obtain ⟨s, hsQ, hs, rfl⟩ := (mem_pImg Q e).1 hy
   have hbs : b * s * b⁻¹ ∈ S ⊓ R := (Subgroup.mem_normalizer_iff.mp (h.hall_B.1 hb).2 s).mp hs
@@ -267,12 +248,6 @@ end Facts
 section Cases
 
 variable {A : Type} [Group A] [Finite A] {Q R S B D : Subgroup A}
-
-theorem eleven_le {p : ℕ} (hp : p.Prime) (h5 : p ^ 2 % 5 = 1) (h8 : p % 8 = 3 ∨ p % 8 = 5) :
-    11 ≤ p := by
-  by_contra h
-  push Not at h
-  interval_cases p <;> omega
 
 theorem card_le_four_of_isPGroup {G : Type*} [Group G] [Finite G] {u : ℕ} (hu : Odd u)
     (hG : Nat.card G = 4 * u) (X : Subgroup G) (hX : IsPGroup 2 X) : Nat.card X ≤ 4 := by

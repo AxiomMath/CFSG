@@ -415,3 +415,37 @@ theorem injOn_ctuBlock_of_ker_le_center {N ε : ℕ} (hF : Nat.card F = (p ^ f) 
 end Center
 
 end CFSG.SeitzReduction.SymplecticPilot
+
+end
+
+namespace CFSG.SeitzReduction.SymplecticPilot
+open Subgroup
+open Matrix
+open CFSG.LieType.Universal.Unitary (SU rootHom coe_rootHom rootMatrix)
+open CFSG.LieType.Universal.Symplectic.SpExtras (elt mat_elt E)
+variable {N : ℕ} {ε : ℕ} {K : Type} {F : Type} [Field K] [Field F] [CharP K 2] {hε : ε ≤ 1} {σ : F ≃+* F} {ι : K →+* F} {hι : ∀ c, σ (ι c) = ι c}
+
+public theorem coe_ctuEmbed_elt_difference {p p' : Fin N} (hpp : p ≠ p') (c : K) :
+    (((ctuEmbed ε hε σ ι hι (elt (.difference p p' hpp) c) : SU σ (2 * N + ε)) :
+      GL (Fin (2 * N + ε)) F) : Matrix (Fin (2 * N + ε)) (Fin (2 * N + ε)) F) =
+        1 + single (ctuCoord N ε (Sum.inl (Sum.inl p))) (ctuCoord N ε (Sum.inl (Sum.inl p')))
+          (ι c) - single (ctuCoord N ε (Sum.inl (Sum.inr p'))) (ctuCoord N ε (Sum.inl (Sum.inr p)))
+            (ι c) := by
+  ext a b
+  obtain ⟨w, rfl⟩ := (ctuCoord N ε).surjective a
+  obtain ⟨w', rfl⟩ := (ctuCoord N ε).surjective b
+  rw [ctuEmbed_apply_ctuCoord, mat_elt, Matrix.sub_apply, Matrix.add_apply, Matrix.single_apply,
+    Matrix.single_apply, Matrix.one_apply]
+  simp only [(ctuCoord N ε).injective.eq_iff]
+  rcases w with u | i <;> rcases w' with v | j
+  · rw [fromBlocks_apply₁₁, map_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]
+    simp only [E, Matrix.sub_apply, Matrix.single_apply, Sum.inl.injEq, smul_eq_mul]
+    split_ifs <;> simp_all [sub_eq_add_neg]
+  · rw [fromBlocks_apply₁₂, Matrix.zero_apply]
+    simp
+  · rw [fromBlocks_apply₂₁, Matrix.zero_apply]
+    simp
+  · rw [fromBlocks_apply₂₂, Matrix.one_apply]
+    simp
+
+end CFSG.SeitzReduction.SymplecticPilot

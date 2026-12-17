@@ -7,6 +7,7 @@ public import CFSG.GH74.Generic.Context
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.GH74.GLS.TwoThin.KGroupCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -34,7 +35,7 @@ theorem solvable_centralizer_of_hasL2Model {K : Type} [Group K] [Finite K]
       exact ⟨_, hd⟩
   obtain ⟨d, k, -, hk, ⟨eD⟩⟩ := hdih
   have : NeZero k := ⟨by omega⟩
-  have hD := CFSG.LinearGroups.isSolvable_dihedralGroup k
+  have hD := isSolvable_dihedralGroup k
   exact Group.isSolvable_of_isSolvable_injective (f := eD.toMonoidHom) eD.injective
 
 theorem solvable_centralizer_of_alt7 {K : Type} [Group K] [Finite K]

@@ -82,7 +82,7 @@ theorem exists_mem_ggInducedPairs_of_innerDiagOn (hMp : GGInnerDiagMpInput) {Bs 
   have hrangeψ : ψ.range = X := hrange
   have hQ : ∀ b ∈ Bs, GGPsiInnerDiag (ggU .PSL (n + 1) f).D ψ b := by
     have hmk := hMp G .PSL (n + 1) f ψ hadm hrk hkerψ X hrangeψ _ hmark
-    exact largeEvenMarking_elim_const
+    exact GGDichotomy.marking_elim_const
       (Q := ∀ b ∈ Bs, GGPsiInnerDiag (ggU .PSL (n + 1) f).D ψ b)
       (largeEvenMarking_mono (fun _ _ _ _ _ _ h b hb => h.2 b (h.1.1 hb) (h.1.2 b hb)) hmk)
   intro b hb

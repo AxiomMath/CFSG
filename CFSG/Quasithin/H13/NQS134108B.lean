@@ -108,7 +108,7 @@ theorem exists_h2_l32 (hM : normalizer (L : Set G) = L ⊔ T)
         X = T ∨ X = L₁Of L (fsuV1 T V) ⊔ T ∨ X = H₂ ∨ X = K ⊔ T) ∧
       ¬ L₁Of L (fsuV1 T V) ⊔ T ≤ H₂ ∧ ¬ H₂ ≤ L₁Of L (fsuV1 T V) ⊔ T := by
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   obtain ⟨C₀⟩ := exists_l3Coords hnat
   obtain ⟨C, hCB⟩ := C₀.exists_conj_eq D.Wirr.2.2.1 (S.h13.sylow.1.to_le inf_le_left)
   have hZK := center_eq_bot_of_simple_types (Or.inr (Or.inl hK3))
@@ -150,7 +150,7 @@ theorem exists_h2_nat (h1332 : Stmt13_3_2) (hM : normalizer (L : Set G) = L ⊔ 
         X = T ∨ X = L₁Of L (fsuV1 T V) ⊔ T ∨ X = H₂ ∨ X = K ⊔ T) ∧
       ¬ L₁Of L (fsuV1 T V) ⊔ T ≤ H₂ ∧ ¬ H₂ ≤ L₁Of L (fsuV1 T V) ⊔ T := by
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   obtain ⟨R⟩ := exists_rawData4 D.Wirr.2.2.1 h6
   obtain ⟨F⟩ := exists_frame4 R (D.normalizer_W_le h1332) S.h13.sylow.1 D.TW D.isSylowTwoOf_inf
   have hZK := center_eq_bot_of_simple_types (Or.inr (Or.inr hK6))
@@ -182,7 +182,7 @@ theorem exists_h2_core (h1332 : Stmt13_3_2) (hM : normalizer (L : Set G) = L ⊔
         X = T ∨ X = L₁Of L (fsuV1 T V) ⊔ T ∨ X = H₂ ∨ X = K ⊔ T) ∧
       ¬ L₁Of L (fsuV1 T V) ⊔ T ≤ H₂ ∧ ¬ H₂ ≤ L₁Of L (fsuV1 T V) ⊔ T := by
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   obtain ⟨R⟩ := exists_rawData6 D.Wirr.2.2.1 hc
   obtain ⟨F⟩ := exists_frame5 R (D.normalizer_W_le h1332) S.h13.sylow.1 D.TW D.isSylowTwoOf_inf
   have hZK := center_eq_bot_of_simple_types (Or.inr (Or.inr hK6))

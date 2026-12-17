@@ -74,7 +74,7 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
       _ = 25 := hScard
   obtain ⟨rp, hrpSupport⟩ :
       ∃ rp : RP,
-        (rp.1 : Equiv.Perm X).support.card = 15 := by
+        (rp.1 : Equiv.Perm X).supportFinset.card = 15 := by
     rcases
         subgroup_card_twenty_five_support_distribution
           X hcard RP hRPcard with
@@ -83,7 +83,7 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
     · obtain ⟨r⟩ :=
         (Nat.card_pos_iff.mp hfive).1
       have hr :
-          (r.1.1 : Equiv.Perm X).support.card = 5 :=
+          (r.1.1 : Equiv.Perm X).supportFinset.card = 5 :=
         r.prop
       obtain ⟨u, hu⟩ := r.1.prop
       have hmem :
@@ -93,7 +93,7 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
           (((S : Subgroup H).subtype u : H) : P).prop
       have hne : (r.1 : Equiv.Perm X) ≠ 1 := by
         intro hrone
-        rw [hrone, Equiv.Perm.support_one] at hr
+        rw [hrone, Equiv.Perm.supportFinset_one] at hr
         norm_num at hr
       exact False.elim
         (hnotAlt
@@ -138,7 +138,7 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
     change inclusion u = (rp : Equiv.Perm X)
     exact hu
   have hrSupport :
-      rPerm.support.card = 15 := by
+      rPerm.supportFinset.card = 15 := by
     rw [hrPermEq]
     exact hrpSupport
   let eSR : S ≃* R :=
@@ -258,16 +258,16 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
       (Subgroup.centralizer
         ({rPerm} : Set (Equiv.Perm X)))
       hbaseMapMem
-  let supportMap : C →* Equiv.Perm rPerm.support :=
+  let supportMap : C →* Equiv.Perm rPerm.supportFinset :=
     (Degree19.centralizerToSupport rPerm).comp centMap
-  let rSupport : Equiv.Perm rPerm.support :=
+  let rSupport : Equiv.Perm rPerm.supportFinset :=
     rPerm.subtypePerm
-      (fun _ => rPerm.apply_mem_support)
+      (fun _ => rPerm.apply_mem_supportFinset)
   have hsupportMapMem :
       ∀ c : C, supportMap c ∈
         Subgroup.centralizer
           ({rSupport} :
-            Set (Equiv.Perm rPerm.support)) := by
+            Set (Equiv.Perm rPerm.supportFinset)) := by
     intro c
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Equiv.ext
@@ -285,11 +285,11 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
       C →*
         Subgroup.centralizer
           ({rSupport} :
-            Set (Equiv.Perm rPerm.support)) :=
+            Set (Equiv.Perm rPerm.supportFinset)) :=
     supportMap.codRestrict
       (Subgroup.centralizer
         ({rSupport} :
-          Set (Equiv.Perm rPerm.support)))
+          Set (Equiv.Perm rPerm.supportFinset)))
       hsupportMapMem
   have hrpow : (rp : RP) ^ 5 = 1 :=
     subgroup_card_twenty_five_pow_five_eq_one
@@ -315,24 +315,24 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
   have hrSupportExtend :
       Equiv.Perm.ofSubtype rSupport = rPerm := by
     exact Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => rPerm.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => rPerm.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hrSupportCycleType :
       rSupport.cycleType = rPerm.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,
       hrSupportExtend]
   have hrSupportTypeCard :
-      Fintype.card rPerm.support = 15 := by
+      Fintype.card rPerm.supportFinset = 15 := by
     calc
-      Fintype.card rPerm.support =
-          rPerm.support.card :=
+      Fintype.card rPerm.supportFinset =
+          rPerm.supportFinset.card :=
         Fintype.card_coe _
       _ = 15 := hrSupport
   have hsupportCentralizerCard :
       Nat.card
           (Subgroup.centralizer
             ({rSupport} :
-              Set (Equiv.Perm rPerm.support))) = 750 := by
+              Set (Equiv.Perm rPerm.supportFinset))) = 750 := by
     rw [Equiv.Perm.nat_card_centralizer,
       hrSupportCycleType, hrCycleType,
       hrSupportTypeCard]
@@ -346,11 +346,11 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
           supportCentMap.range)
   have hFsubset :
       (F : Set X) ⊆
-        (rPerm.support : Set X)ᶜ := by
+        (rPerm.supportFinset : Set X)ᶜ := by
     intro x hx
     rw [Set.mem_compl_iff]
     intro hxSupport
-    apply Equiv.Perm.mem_support.mp hxSupport
+    apply Equiv.Perm.mem_supportFinset_iff.mp hxSupport
     let rN : N :=
       ⟨rR, R.le_normalizer rR.prop⟩
     let rSN : SN :=
@@ -363,19 +363,19 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
     rw [← Nat.card_coe_set_eq]
     exact hFcard
   have hsupportNcard :
-      (rPerm.support : Set X).ncard = 15 := by
+      (rPerm.supportFinset : Set X).ncard = 15 := by
     rw [Set.ncard_coe_finset, hrSupport]
   have hcomplNcard :
-      ((rPerm.support : Set X)ᶜ).ncard = 9 := by
+      ((rPerm.supportFinset : Set X)ᶜ).ncard = 9 := by
     have htotal :=
       Set.ncard_add_ncard_compl
-        (rPerm.support : Set X)
+        (rPerm.supportFinset : Set X)
     rw [hsupportNcard,
       Nat.card_eq_fintype_card, hcard] at htotal
     omega
   have hFset :
       (F : Set X) =
-        (rPerm.support : Set X)ᶜ := by
+        (rPerm.supportFinset : Set X)ᶜ := by
     apply Set.eq_of_subset_of_ncard_le hFsubset
     rw [hcomplNcard, hFncard]
   let eF : F ≃ Fin 9 :=
@@ -384,15 +384,15 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
     eF.symm.permCongr
       (Fin.cycleRange 2 :
         Equiv.Perm (Fin 9))
-  have hqSupport : q.support.card = 3 := by
+  have hqSupport : q.supportFinset.card = 3 := by
     change
       (eF.symm.permCongr
         (Fin.cycleRange 2 :
-          Equiv.Perm (Fin 9))).support.card = 3
+          Equiv.Perm (Fin 9))).supportFinset.card = 3
     rw [Degree20.card_support_permCongr,
-      Fin.isThreeCycle_cycleRange_two.card_support]
+      Fin.isThreeCycle_cycleRange_two.card_supportFinset]
   have hqThree : q.IsThreeCycle :=
-    card_support_eq_three_iff.mp hqSupport
+    card_supportFinset_eq_three_iff.mp hqSupport
   have hqAlt : q ∈ alternatingGroup F :=
     hqThree.mem_alternatingGroup
   obtain ⟨c, hcFixed, hcSupport⟩ :=
@@ -400,7 +400,7 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
       C (Equiv.Perm F)
         (Subgroup.centralizer
           ({rSupport} :
-            Set (Equiv.Perm rPerm.support)))
+            Set (Equiv.Perm rPerm.supportFinset)))
       ρC supportCentMap
         (alternatingGroup F) hAltC (by
           rw [hAltCard]
@@ -410,23 +410,23 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
   let cP : P := cN
   let cPerm : Equiv.Perm X := cP
   have hcFixSupport :
-      ∀ x ∈ rPerm.support,
+      ∀ x ∈ rPerm.supportFinset,
         cPerm x = x := by
     intro x hx
     have happ :=
       congrFun
         (congrArg DFunLike.coe
           (congrArg Subtype.val hcSupport))
-        (⟨x, hx⟩ : rPerm.support)
+        (⟨x, hx⟩ : rPerm.supportFinset)
     exact congrArg Subtype.val happ
   have hcSupportSubset :
-      (cPerm.support : Set X) ⊆ F := by
+      (cPerm.supportFinset : Set X) ⊆ F := by
     intro x hx
     rw [hFset]
     rw [Set.mem_compl_iff]
     intro hxR
     exact
-      Equiv.Perm.mem_support.mp hx
+      Equiv.Perm.mem_supportFinset_iff.mp hx
         (hcFixSupport x hxR)
   have hcInvariantF :
       ∀ x, cPerm x ∈ F ↔ x ∈ F := by
@@ -457,50 +457,50 @@ private theorem alternatingGroup_le_of_sylow_five_card_twenty_five
   let valEmbedding : F ↪ X :=
     Function.Embedding.subtype _
   have hsupportMap :
-      Finset.map valEmbedding cF.support =
-        cPerm.support := by
+      Finset.map valEmbedding cF.supportFinset =
+        cPerm.supportFinset := by
     ext x
     constructor
     · intro hx
       rw [Finset.mem_map] at hx
       obtain ⟨y, hy, rfl⟩ := hx
-      apply Equiv.Perm.mem_support.mpr
+      apply Equiv.Perm.mem_supportFinset_iff.mpr
       intro hfix
       exact
-        Equiv.Perm.mem_support.mp hy
+        Equiv.Perm.mem_supportFinset_iff.mp hy
           (Subtype.ext hfix)
     · intro hx
       have hxF : x ∈ F :=
         hcSupportSubset
           (by exact hx)
       let y : F := ⟨x, hxF⟩
-      have hy : y ∈ cF.support := by
-        apply Equiv.Perm.mem_support.mpr
+      have hy : y ∈ cF.supportFinset := by
+        apply Equiv.Perm.mem_supportFinset_iff.mpr
         intro hfix
         exact
-          Equiv.Perm.mem_support.mp hx
+          Equiv.Perm.mem_supportFinset_iff.mp hx
             (congrArg Subtype.val hfix)
       exact
         Finset.mem_map.mpr
           ⟨y, hy, rfl⟩
   have hcSupportCard :
-      cPerm.support.card = 3 := by
+      cPerm.supportFinset.card = 3 := by
     calc
-      cPerm.support.card =
-          (Finset.map valEmbedding cF.support).card := by
+      cPerm.supportFinset.card =
+          (Finset.map valEmbedding cF.supportFinset).card := by
         rw [hsupportMap]
-      _ = cF.support.card :=
+      _ = cF.supportFinset.card :=
         Finset.card_map valEmbedding
-      _ = q.support.card := by
+      _ = q.supportFinset.card := by
         rw [hcFq]
       _ = 3 := hqSupport
   have hcPermNe : cPerm ≠ 1 := by
     intro hcOne
-    rw [hcOne, Equiv.Perm.support_one] at hcSupportCard
+    rw [hcOne, Equiv.Perm.supportFinset_one] at hcSupportCard
     norm_num at hcSupportCard
   have hcSupportLe :
-      (((cP : P) : Equiv.Perm X).support.card) ≤ 7 := by
-    change cPerm.support.card ≤ 7
+      (((cP : P) : Equiv.Perm X).supportFinset.card) ≤ 7 := by
+    change cPerm.supportFinset.card ≤ 7
     omega
   exact
     hnotAlt

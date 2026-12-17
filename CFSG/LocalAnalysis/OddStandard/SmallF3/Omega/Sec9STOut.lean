@@ -25,7 +25,7 @@ theorem sec9t_det_involution {t : OGroup Q} (htt : t * t = 1) :
       LinearMap.ker (((t : V ≃ₗ[ZMod 3] V) : V →ₗ[ZMod 3] V) + LinearMap.id) := by
     ext v
     rw [mem_commSp_iff htt, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply,
-      add_eq_zero_iff_eq_neg, LinearEquiv.coe_coe]
+      add_eq_zero_iff_eq_neg, LinearEquiv.coe_toLinearMap]
   have hfin : invDim t = Module.finrank (ZMod 3)
       (LinearMap.ker (((t : V ≃ₗ[ZMod 3] V) : V →ₗ[ZMod 3] V) + LinearMap.id)) := by
     simp only [invDim]

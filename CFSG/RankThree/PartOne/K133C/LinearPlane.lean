@@ -40,6 +40,7 @@ public import Certificates.Certificate53
 public import Certificates.Certificate59
 public import Certificates.Certificate68
 public import Certificates.Certificate72
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -215,16 +216,6 @@ theorem dual_apply_eq {n : ℕ} (f : Module.Dual K (Fin n → K)) (u : Fin n →
     ext i
     by_cases h : i = j <;> simp [h]
   rw [this, map_smul, smul_eq_mul, mul_comm]
-
-theorem one_add_pow_of_sq_zero {n : ℕ} {N : Matrix (Fin n) (Fin n) K} (hN : N * N = 0) (k : ℕ) :
-    (1 + N) ^ k = 1 + (k : K) • N := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih]
-    simp only [add_mul, mul_add, one_mul, mul_one, smul_mul_assoc, hN, smul_zero, add_zero,
-      Nat.cast_succ, add_smul, one_smul]
-    abel
 
 theorem exists_moving_radSub [CharP K 2] {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 0 < n)
     (P : Subgroup (GL (Fin n) K)) [Finite P] (hPe : IsElementaryAbelian p P)

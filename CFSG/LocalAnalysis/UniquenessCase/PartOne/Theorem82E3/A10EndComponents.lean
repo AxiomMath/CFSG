@@ -10,6 +10,8 @@ import CFSG.GroupTheory.PCore.NormalPCoreOf
 import CFSG.Quasithin.Vol2.Ch11SKFCompA
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinSyl
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -119,7 +121,7 @@ private theorem componentLayerOf_centralizer_le_of_deg_eq_three (F : A10Frame c)
   have hcomp : CFSG.GorensteinWalter.componentLayerOf (Subgroup.centralizer (B : Set G)) ≤
       Subgroup.centralizer (B : Set G) := sSup_le fun _ hK => hK.1
   obtain ⟨b, -, hBz⟩ :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.K421SylProof.exists_zpowers_of_card_three hB3
+    RankFourTheoremC.PEmpty.L617P.exists_zpowers_eq hB3
   have hbA : b ∈ F.A := hBA (by rw [hBz]; exact Subgroup.mem_zpowers b)
   have hHle : Subgroup.centralizer (B : Set G) ≤ Subgroup.centralizer ({b} : Set G) := by
     intro x hx
@@ -143,7 +145,7 @@ private theorem exists_isSylowOf_componentLayerOf_le_M
       F.A ≤ Subgroup.normalizer (R : Set G) := by
   have hHE : H ≤ Subgroup.normalizer
       (CFSG.GorensteinWalter.componentLayerOf H : Set G) :=
-    CFSG.GorensteinWalter.le_normalizer_of_isNormalIn
+    GorensteinWalter.le_normalizer_of_isNormalIn_local
       (CFSG.GorensteinWalter.componentLayerOf_isNormalIn H)
   obtain ⟨R, hRsyl, -, hAR⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
     (r := 3) (q := 2) Nat.prime_three Nat.prime_two
@@ -194,7 +196,7 @@ private theorem componentLayerOf_centralizer_le_of_deg_ne_three
   change CFSG.GorensteinWalter.componentLayerOf H ≤ D.M
   have hEH : E ≤ H := (CFSG.GorensteinWalter.componentLayerOf_isNormalIn H).1
   have hHE : H ≤ Subgroup.normalizer (E : Set G) :=
-    CFSG.GorensteinWalter.le_normalizer_of_isNormalIn
+    GorensteinWalter.le_normalizer_of_isNormalIn_local
       (CFSG.GorensteinWalter.componentLayerOf_isNormalIn H)
   have hcop3 : Nat.Coprime 3 (Nat.card (CFSG.Open.relPPrimeCore 3 H)) :=
     CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.coprime_card_relPPrimeCore
@@ -221,7 +223,7 @@ private theorem componentLayerOf_centralizer_le_of_deg_ne_three
     (componentLayerOf_le_normalizer_component hK) hRsyl hRM ?_ hK3 hK
     (centralizer_ne_top hB3 D.standing.nonab) (hAH heA) hepow
     (F.centralizer_le_M_of_deg_three hF heA he3) hO
-  exact CFSG.Goldschmidt.LemmaX.two_dvd_card_of_isQuasisimple
+  exact GLTheoremA.I113.two_dvd_card_of_quasisimple
     (⟨hK.2.2.2.1, hK.2.2.2.2⟩ : CFSG.Open.IsQuasisimple ↥K)
 
 theorem componentLayerOf_centralizer_le

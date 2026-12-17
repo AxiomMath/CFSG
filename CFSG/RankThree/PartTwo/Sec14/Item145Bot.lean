@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Concrete
 public import CFSG.RankThree.PartTwo.Sec14.Item149
 public import CFSG.RankThree.PartTwo.Sec13.Statements
 import CFSG.RankThree.PartTwo.Sec14.Item14Hyperplanes
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,32 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec14
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo.Sec13 CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem lA_eq_of_zpowers_eq {A : Subgroup G} {b b' : G}
-    (h : Subgroup.zpowers b = Subgroup.zpowers b') : lA A b = lA A b' := by
-  have hC : Subgroup.centralizer ({b} : Set G) = Subgroup.centralizer ({b'} : Set G) :=
-    centralizer_singleton_eq_of_zpowers_eq h
-  have hT : thetaComponentsAt 3 b = thetaComponentsAt 3 b' := by
-    have key : ∀ C₁ C₂ : Subgroup G, C₁ = C₂ →
-        (fun L : Subgroup ↥C₁ => L.map C₁.subtype) '' thetaComponents 3 ↥C₁ =
-          (fun L : Subgroup ↥C₂ => L.map C₂.subtype) '' thetaComponents 3 ↥C₂ := by
-      rintro _ _ rfl
-      rfl
-    exact key _ _ hC
-  have key : ∀ Z₁ Z₂ : Subgroup G, Z₁ = Z₂ → ∀ L : Subgroup G,
-      (LocalRank.thetaAlpha 3 ((Sec4.autThetaQuot A L).subgroupOf
-          (Sec4.autThetaQuot (Subgroup.normalizer (Z₁ : Set G)) L)) ≠ ⊥ ↔
-        LocalRank.thetaAlpha 3 ((Sec4.autThetaQuot A L).subgroupOf
-          (Sec4.autThetaQuot (Subgroup.normalizer (Z₂ : Set G)) L)) ≠ ⊥) := by
-    rintro _ _ rfl _
-    rfl
-  ext L
-  simp only [lA, Set.mem_ofPred_eq, hT]
-  constructor
-  · rintro ⟨h1, h2, h3, h4⟩
-    exact ⟨h1, h2, h ▸ h3, (key _ _ h L).mp h4⟩
-  · rintro ⟨h1, h2, h3, h4⟩
-    exact ⟨h1, h2, h ▸ h3, (key _ _ h L).mpr h4⟩
 
 theorem IsLBConfig.ne_one {A B L : Subgroup G} {b d : G} (hc : IsLBConfig A B b d L)
     (hB : IsHyperplane A B) (hA : CFSG.RankThree.PartTwo.Late.IsE27 A) : b ≠ 1 ∧ d ≠ 1 := by
@@ -78,12 +54,6 @@ theorem IsLBConfig.ne_one {A B L : Subgroup G} {b d : G} (hc : IsLBConfig A B b 
     rw [← hBz, hB9] at h3
     omega
 
-omit [Finite G] in
-theorem closure_pair_eq_sup (x y : G) :
-    Subgroup.closure ({x, y} : Set G) = Subgroup.zpowers x ⊔ Subgroup.zpowers y := by
-  rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-    ← Subgroup.zpowers_eq_closure]
-
 theorem IsLBConfig.eq_of_zpowers_eq (h415 : Sec4.Item4_15) {A B B' L L' : Subgroup G}
     {b d b' d' : G} (hA : CFSG.RankThree.PartTwo.Late.IsE27 A) (hc : IsLBConfig A B b d L)
     (hc' : IsLBConfig A B' b' d' L') (hB : IsHyperplane A B) (hB' : IsHyperplane A B')
@@ -93,7 +63,7 @@ theorem IsLBConfig.eq_of_zpowers_eq (h415 : Sec4.Item4_15) {A B B' L L' : Subgro
   obtain ⟨hBbd, -, hLb, hJ2, hdL, S, hdS, hSd⟩ := hc
   obtain ⟨hB'bd, -, hL'b', -, hd'L', S', hd'S', hS'd'⟩ := hc'
   have hLL : L = L' := by
-    have h := lA_eq_of_zpowers_eq (A := A) hbb
+    have h := Sec13.lA_congr (A := A) hbb
     rw [hLb, hL'b'] at h
     exact Set.singleton_injective h
   subst hLL
@@ -101,7 +71,7 @@ theorem IsLBConfig.eq_of_zpowers_eq (h415 : Sec4.Item4_15) {A B B' L L' : Subgro
   have hd'A : d' ∈ A := hB'.1 (hB'bd ▸ Subgroup.subset_closure (Set.mem_insert_of_mem b' rfl))
   have hdd := zpowers_eq_of_central_of_j2 h415 hJ2 hA.isPGroup hdA hd'A hdL hd'L' hd1 hd'1
     ⟨S, hdS, hSd⟩ ⟨S', hd'S', hS'd'⟩
-  rw [hBbd, hB'bd, closure_pair_eq_sup, closure_pair_eq_sup, hbb, hdd]
+  rw [hBbd, hB'bd, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, hbb, hdd]
 
 theorem ncard_omegaA_le_twelve (h134 : Item134) (h135 : Item135) (h48 : Sec4.Item4_8)
     (h415 : Sec4.Item4_15)
@@ -128,7 +98,7 @@ theorem ncard_omegaA_le_twelve (h134 : Item134) (h135 : Item135) (h48 : Sec4.Ite
   have hS := center_sylow_eq_zpowers_of_j2 h415 ⟨e⟩ hdL hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple h415 ⟨e⟩ hdL hd1 ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=
     exists_mem_thetaComponentsAt_le_residual h48 hG4 hA hbA hdA hb1 hL'mem.1 hJq

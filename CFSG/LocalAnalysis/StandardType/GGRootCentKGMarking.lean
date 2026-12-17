@@ -8,6 +8,11 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.RootSp2
 import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Assembly.GL83LieDefs
+import CFSG.Shared.LocalAnalysis.StandardType.GGReverseMarking
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,189 +20,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.RankThree.PartTwo.Sec21
-
-private theorem lemma119_innSet_gen {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
-    (H : Subgroup (GL ι K)) (S : Set (GL ι K)) (hS : ∀ h ∈ H, h ∈ S) :
-    LargeEvenInnSet (LargeEvenProj H) ⊆ LargeEvenMatConjImage (LargeEvenProjMk H) S := by
-  rintro _ ⟨r, rfl⟩
-  obtain ⟨h₀, rfl⟩ := QuotientGroup.mk_surjective r
-  refine ⟨(h₀ : GL ι K), hS _ h₀.2, fun h h' hh' => ?_⟩
-  show (h₀ : LargeEvenProj H) * (h : LargeEvenProj H) * (h₀ : LargeEvenProj H)⁻¹ =
-    (h' : LargeEvenProj H)
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
-  congr 1
-  exact Subtype.ext (by rw [hh']; rfl)
-
-private theorem lemma119_sp_form {K : Type} [Field K] {m : ℕ} {g : GL (Fin m ⊕ Fin m) K}
-    (hg : g ∈ LargeEvenSpGroup K m) :
-    Matrix.transpose (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) * LargeEvenSpForm K m *
-      (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) = LargeEvenSpForm K m := by
-  induction hg using Subgroup.closure_induction with
-  | mem x hx => exact hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    calc Matrix.transpose ((x * y : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) * LargeEvenSpForm K m *
-          ((x * y : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)
-        = Matrix.transpose (y : Matrix _ _ K) *
-            (Matrix.transpose (x : Matrix _ _ K) * LargeEvenSpForm K m * (x : Matrix _ _ K)) *
-              (y : Matrix _ _ K) := by
-          rw [Units.val_mul, Matrix.transpose_mul]
-          simp only [Matrix.mul_assoc]
-      _ = LargeEvenSpForm K m := by rw [hx, hy]
-  | inv x _ hx =>
-    have h1 : (x : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *
-        ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) = 1 := by
-      rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-    calc Matrix.transpose ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) * LargeEvenSpForm K m *
-          ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)
-        = Matrix.transpose ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) *
-            (Matrix.transpose (x : Matrix _ _ K) * LargeEvenSpForm K m * (x : Matrix _ _ K)) *
-              ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K) := by rw [hx]
-      _ = Matrix.transpose ((x : Matrix _ _ K) * ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)) *
-            LargeEvenSpForm K m *
-              ((x : Matrix _ _ K) * ((x⁻¹ : GL (Fin m ⊕ Fin m) K) : Matrix _ _ K)) := by
-          rw [Matrix.transpose_mul]
-          simp only [Matrix.mul_assoc]
-      _ = LargeEvenSpForm K m := by rw [h1, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
-
-private theorem lemma119_innSet_sp {K : Type} [Field K] {m : ℕ}
-    (H : Subgroup (GL (Fin m ⊕ Fin m) K)) (hH : H ≤ LargeEvenSpGroup K m) :
-    LargeEvenInnSet (LargeEvenProj H) ⊆
-      LargeEvenMatConjImage (LargeEvenProjMk H) (LargeEvenGSpSet K m) :=
-  lemma119_innSet_gen H _ (fun h hh => ⟨1, one_ne_zero, by
-    rw [one_smul]; exact lemma119_sp_form (hH hh)⟩)
-
-private theorem lemma119_su_mem_gu {K : Type} [Field K] [CharP K 2] {d n : ℕ}
-    {g : GL (Fin d) K} (hg : g ∈ LargeEvenSUGroup (Fin d) K (2 ^ n)) :
-    g ∈ LargeEvenGUSet (Fin d) K (2 ^ n) := by
-  have hmap : ∀ M : Matrix (Fin d) (Fin d) K,
-      M.map (fun x => x ^ 2 ^ n) = M.map (iterateFrobenius K 2 n) := fun M => rfl
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨_, hid⟩ := hx
-    refine ⟨1, one_ne_zero, one_pow _, ?_⟩
-    rw [one_smul]
-    exact hid
-  | one =>
-    refine ⟨1, one_ne_zero, one_pow _, ?_⟩
-    simp
-  | mul x y _ _ hx hy =>
-    obtain ⟨μx, hμx0, hμx1, hμx⟩ := hx
-    obtain ⟨μy, hμy0, hμy1, hμy⟩ := hy
-    refine ⟨μx * μy, mul_ne_zero hμx0 hμy0, by rw [mul_pow, hμx1, hμy1], ?_⟩
-    rw [hmap] at hμx hμy ⊢
-    simp only [Units.val_mul]
-    rw [Matrix.map_mul, Matrix.transpose_mul]
-    calc (Matrix.map (y : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
-          (Matrix.map (x : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
-          ((x : Matrix (Fin d) (Fin d) K) * (y : Matrix (Fin d) (Fin d) K))
-        = (Matrix.map (y : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
-          ((Matrix.map (x : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n)).transpose *
-            (x : Matrix (Fin d) (Fin d) K)) * (y : Matrix (Fin d) (Fin d) K) := by
-          simp only [Matrix.mul_assoc]
-      _ = (μx * μy) • (1 : Matrix (Fin d) (Fin d) K) := by
-          rw [hμx, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hμy, smul_smul]
-  | inv x _ hx =>
-    obtain ⟨μ, hμ0, hμ1, hX⟩ := hx
-    rw [hmap] at hX
-    have hXZ : (x : Matrix (Fin d) (Fin d) K) *
-        ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = 1 := by
-      rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-    have hXfZf : Matrix.map (x : Matrix (Fin d) (Fin d) K) (iterateFrobenius K 2 n) *
-        Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-          (iterateFrobenius K 2 n) = 1 := by
-      rw [← Matrix.map_mul, hXZ, Matrix.map_one _ (map_zero _) (map_one _)]
-    have h1 : (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-        (iterateFrobenius K 2 n)).transpose * (Matrix.map (x : Matrix (Fin d) (Fin d) K)
-        (iterateFrobenius K 2 n)).transpose = 1 := by
-      rw [← Matrix.transpose_mul, hXfZf, Matrix.transpose_one]
-    have h2 : μ • (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-        (iterateFrobenius K 2 n)).transpose = (x : Matrix (Fin d) (Fin d) K) := by
-      calc μ • (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose
-          = (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose * (μ • (1 : Matrix (Fin d) (Fin d) K)) := by
-            rw [Matrix.mul_smul, Matrix.mul_one]
-        _ = (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose * ((Matrix.map (x : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose * (x : Matrix (Fin d) (Fin d) K)) := by rw [hX]
-        _ = ((Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose * (Matrix.map (x : Matrix (Fin d) (Fin d) K)
-            (iterateFrobenius K 2 n)).transpose) * (x : Matrix (Fin d) (Fin d) K) := by
-            rw [Matrix.mul_assoc]
-        _ = (x : Matrix (Fin d) (Fin d) K) := by rw [h1, Matrix.one_mul]
-    have h3 : (Matrix.map ((x⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
-        (iterateFrobenius K 2 n)).transpose = μ⁻¹ • (x : Matrix (Fin d) (Fin d) K) := by
-      rw [← h2, smul_smul, inv_mul_cancel₀ hμ0, one_smul]
-    refine ⟨μ⁻¹, inv_ne_zero hμ0, by rw [inv_pow, hμ1], ?_⟩
-    rw [hmap]
-    rw [h3, Matrix.smul_mul, hXZ]
-
-private theorem lemma119_charP_two {K : Type} [Field K] [Finite K] {n : ℕ}
-    (h : Nat.card K = (2 ^ n) ^ 2) : CharP K 2 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hc⟩ := CharP.exists K
-  obtain ⟨k, hp, hk⟩ := FiniteField.card K p
-  have hcard : Fintype.card K = 2 ^ (2 * n) := by
-    rw [← Nat.card_eq_fintype_card, h, ← pow_mul, mul_comm]
-  have hdvd : p ∣ 2 ^ (2 * n) := by
-    rw [← hcard, hk]
-    exact dvd_pow_self p (PNat.ne_zero k)
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd)
-  subst hp2
-  exact hc
-
-private theorem lemma119_innSet_su {K : Type} [Field K] [CharP K 2] {d n : ℕ}
-    (H : Subgroup (GL (Fin d) K)) (hH : H ≤ LargeEvenSUGroup (Fin d) K (2 ^ n)) :
-    LargeEvenInnSet (LargeEvenProj H) ⊆
-      LargeEvenMatConjImage (LargeEvenProjMk H) (LargeEvenGUSet (Fin d) K (2 ^ n)) :=
-  lemma119_innSet_gen H _ (fun _h hh => lemma119_su_mem_gu (hH hh))
-
-private theorem lemma119_recipeLinear_inn {d N : ℕ} {Q : LargeEvenRawCont}
-    (h : LargeEvenRecipeLinear d N Q) :
-    LargeEvenRecipeLinear d N fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
-  obtain ⟨K, hF, hfin, hK, hQ⟩ := h
-  exact ⟨K, hF, hfin, hK, ⟨hQ, lemma119_innSet_gen _ _ (fun _ _ => Set.mem_univ _)⟩⟩
-
-private theorem lemma119_recipeUnitary_inn {d n : ℕ} {Q : LargeEvenRawCont}
-    (h : LargeEvenRecipeUnitary d (2 ^ n) Q) :
-    LargeEvenRecipeUnitary d (2 ^ n) fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
-  obtain ⟨K, hF, hfin, hK, hQ⟩ := h
-  have hc : CharP K 2 := lemma119_charP_two hK
-  exact ⟨K, hF, hfin, hK, ⟨hQ, lemma119_innSet_su _ le_rfl⟩⟩
-
-private theorem lemma119_recipeSymplectic_inn {m q : ℕ} {Q : LargeEvenRawCont}
-    (h : LargeEvenRecipeSymplectic m q false Q) :
-    LargeEvenRecipeSymplectic m q false fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
-  obtain ⟨K, hF, hfin, hK, hQ⟩ := h
-  exact ⟨K, hF, hfin, hK, ⟨hQ, lemma119_innSet_sp _ le_rfl⟩⟩
-
-private theorem lemma119_recipeOmegaPlus_inn {m q : ℕ} {Q : LargeEvenRawCont}
-    (h : LargeEvenRecipeOmegaPlus m q Q) :
-    LargeEvenRecipeOmegaPlus m q fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
-  obtain ⟨K, hF, hfin, hK, hQ⟩ := h
-  exact ⟨K, hF, hfin, hK, ⟨hQ, subset_rfl⟩⟩
-
-private theorem lemma119_recipeOmegaMinus_inn {m q : ℕ} {Q : LargeEvenRawCont}
-    (h : LargeEvenRecipeOmegaMinus m q Q) :
-    LargeEvenRecipeOmegaMinus m q fun R _ I F => Q R I F ∧ LargeEvenInnSet R ⊆ I := by
-  obtain ⟨K, hF, hfin, hK, b, c, hbc, hQ⟩ := h
-  exact ⟨K, hF, hfin, hK, b, c, hbc, ⟨hQ, subset_rfl⟩⟩
-
-private theorem largeEvenMarking_of_rawDatum_inn {X : Type} [Group X]
-    (hX : CFSG.Assembly.IsQuasisimple X) {lab : LargeEvenLabel}
-    (hlab : LargeEvenInLambda2 lab) (hChev : GGChevStTag lab) {Q : LargeEvenRawCont}
-    (hraw : LargeEvenRawDatum lab Q)
-    (hQ : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), Q R I F →
-      Nonempty (X ⧸ Subgroup.center X ≃* R) ∧ LargeEvenInnSet R ⊆ I) :
-    LargeEvenMarking X (fun lab R _ I _ _ => GGChevStTag lab ∧ LargeEvenInnSet R ⊆ I) := by
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hX.2
-  refine ⟨hX.1, lab, hlab, ?_⟩
-  refine largeEvenRawDatum_mono (fun R _ I F hRI => ?_) hraw
-  obtain ⟨⟨e⟩, hInn⟩ := hQ R I F hRI
-  exact ⟨e.symm.isSimpleGroup, nonabelian_of_mulEquiv e
-    (exists_mul_ne_mul_centerQuot_of_perfect hX.1 inferInstance), e, hChev, hInn⟩
 
 theorem largeEvenMarking_inn_of_statedClassicalModel {X : Type} [Group X]
     (hX : CFSG.Assembly.IsQuasisimple X) {t : StatedLieTag} {n f : ℕ}
@@ -216,7 +38,7 @@ theorem largeEvenMarking_inn_of_statedClassicalModel {X : Type} [Group X]
       ⟨hf, (by omega : 1 ≤ m), hm⟩
     refine largeEvenMarking_of_rawDatum_inn hX hlab (by simp [GGChevStTag]) ?_
       (fun _ _ _ _ h => h)
-    exact lemma119_recipeLinear_inn (recipeLinear_of_statedClassicalModel hM)
+    exact LocalAnalysis.GLTheoremA.lemma119_recipeLinear_inn (recipeLinear_of_statedClassicalModel hM)
   | PSU =>
     obtain ⟨hn, h32⟩ := hadm
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
@@ -228,7 +50,7 @@ theorem largeEvenMarking_inn_of_statedClassicalModel {X : Type} [Group X]
       ⟨hf, (by omega : 2 ≤ m), hm⟩
     refine largeEvenMarking_of_rawDatum_inn hX hlab (by simp [GGChevStTag]) ?_
       (fun _ _ _ _ h => h)
-    exact lemma119_recipeUnitary_inn (recipeUnitary_of_statedClassicalModel hM)
+    exact LocalAnalysis.GLTheoremA.lemma119_recipeUnitary_inn (recipeUnitary_of_statedClassicalModel hM)
   | PSp =>
     obtain ⟨hn, h22⟩ := hadm
     have hm : n = 2 → 2 ≤ f := by
@@ -238,7 +60,7 @@ theorem largeEvenMarking_inn_of_statedClassicalModel {X : Type} [Group X]
     have hlab : LargeEvenInLambda2 (⟨.C, n, f⟩ : LargeEvenLabel) := ⟨hf, hn, hm⟩
     refine largeEvenMarking_of_rawDatum_inn hX hlab (by simp [GGChevStTag]) ?_
       (fun _ _ _ _ h => h)
-    exact lemma119_recipeSymplectic_inn (recipeSymplectic_of_statedClassicalModel hM)
+    exact LocalAnalysis.GLTheoremA.lemma119_recipeSymplectic_inn (recipeSymplectic_of_statedClassicalModel hM)
   | POmegaOdd => exact absurd rfl hadm.2
   | POmegaPlus =>
     have h3 : n ≠ 3 := by omega
@@ -247,7 +69,7 @@ theorem largeEvenMarking_inn_of_statedClassicalModel {X : Type} [Group X]
     refine largeEvenMarking_of_rawDatum_inn hX hlab (by simp [GGChevStTag]) ?_
       (fun _ _ _ _ h => h)
     simpa only [LargeEvenRawDatum, h3, ↓reduceIte] using
-      lemma119_recipeOmegaPlus_inn (recipeOmegaPlus_of_statedClassicalModel hM)
+      recipeOmegaPlus_inn (recipeOmegaPlus_of_statedClassicalModel hM)
   | POmegaMinus =>
     have h2 : n ≠ 2 := by omega
     have h3 : n ≠ 3 := by omega
@@ -256,7 +78,7 @@ theorem largeEvenMarking_inn_of_statedClassicalModel {X : Type} [Group X]
     refine largeEvenMarking_of_rawDatum_inn hX hlab (by simp [GGChevStTag]) ?_
       (fun _ _ _ _ h => h)
     simpa only [LargeEvenRawDatum, h2, h3, ↓reduceIte] using
-      lemma119_recipeOmegaMinus_inn (recipeOmegaMinus_of_statedClassicalModel hM)
+      recipeOmegaMinus_inn (recipeOmegaMinus_of_statedClassicalModel hM)
   | G2 | F4 | E6 | E7 | E8 | twistedE6 | trialityD4 | twistedB2 | twistedG2 | twistedF4 | Tits =>
     exact hM.2.elim
 
@@ -396,10 +218,10 @@ theorem isQuasisimple_largeEvenMarking_commutator_of_equiv_statedSp_two {G : Typ
     push Not at h
     exact Group.IsPerfect.not_isMulCommutative _ ⟨⟨h⟩⟩
   have hnabR : ∃ a b : LargeEvenProj H, a * b ≠ b * a :=
-    nonabelian_of_mulEquiv (e₁.trans eRH.symm) hnabL
+    exists_noncomm_of_mulEquiv' (e₁.trans eRH.symm) hnabL
   have := hSimpleL
   have hcenterL : Subgroup.center ↥⁅T, T⁆ = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_nonabelian hnabL
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabL
   have hscalarsH : (LargeEvenScalars (Fin 2 ⊕ Fin 2) K).subgroupOf H = ⊥ := by
     rw [largeEvenScalars_eq_bot hK, Subgroup.bot_subgroupOf]
   have hmapθ : (Subgroup.center ↥⁅T, T⁆).map e₁.toMonoidHom =
@@ -422,7 +244,7 @@ theorem isQuasisimple_largeEvenMarking_commutator_of_equiv_statedSp_two {G : Typ
     have hA_mem : A ∈ LargeEvenSpGroup K 2 :=
       (LargeEvenSpGroup K 2).inv_mem (e ⟨t, htT⟩).2
     have hA : A ∈ LargeEvenGSpSet K 2 :=
-      ⟨1, one_ne_zero, by rw [one_smul]; exact lemma119_sp_form hA_mem⟩
+      ⟨1, one_ne_zero, by rw [one_smul]; exact spForm_of_mem_spGroup hA_mem⟩
     have hSp_conj : (LargeEvenSpGroup K 2).map (MulAut.conj A).toMonoidHom =
         LargeEvenSpGroup K 2 := by
       ext x

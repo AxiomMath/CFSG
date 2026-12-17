@@ -8,6 +8,8 @@ public import CFSG.Assembly.Subnormal
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -28,10 +30,6 @@ private theorem perm3_facts :
       (∀ x : Equiv.Perm (Fin 3), x ^ 3 = 1 → x = 1 ∨ x = c3 ∨ x = c3 ^ 2) ∧
       ∀ x : Equiv.Perm (Fin 3), x ^ 3 = 1 ∨ (x * s3⁻¹) ^ 3 = 1 := by
   decide
-
-private theorem dvd_three_of_dvd_six {n : ℕ} (h6 : n ∣ 6) (hn : Odd n) : n ∣ 3 := by
-  have hle : n ≤ 6 := Nat.le_of_dvd (by norm_num) h6
-  interval_cases n <;> simp_all <;> contradiction
 
 theorem symThree_data {T : Subgroup Y} (hT : IsSubnormal T ⊤)
     (hS : Nonempty (↥T ≃* Equiv.Perm (Fin 3))) :
@@ -172,12 +170,6 @@ private theorem exists_nat_of_mem_zpowers {G : Type*} [Group G] [Finite G] {x y 
   simp only [Finset.mem_image, Finset.mem_range] at h
   obtain ⟨n, -, hn⟩ := h
   exact ⟨n, hn.symm⟩
-
-private theorem exists_lt_three_of_mem_zpowers {G : Type*} [Group G] [Finite G] {a x : G}
-    (ha3 : a ^ 3 = 1) (h : x ∈ zpowers a) : ∃ n : ℕ, n < 3 ∧ x = a ^ n := by
-  obtain ⟨n, rfl⟩ := exists_nat_of_mem_zpowers h
-  refine ⟨n % 3, Nat.mod_lt _ (by norm_num), ?_⟩
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, ha3, one_pow, one_mul]
 
 private theorem isPGroup_zpowers {G : Type*} [Group G] [Finite G] {p k : ℕ} [Fact p.Prime]
     {g : G} (hg : g ^ p ^ k = 1) : IsPGroup p (zpowers g) := by

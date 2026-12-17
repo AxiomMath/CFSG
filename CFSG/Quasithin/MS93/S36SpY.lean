@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Quasithin.MS93.S36SpLine
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -23,7 +30,7 @@ theorem tImage_of_characteristic (ψ : MulAut ↥T) {K : Subgroup G} (hK : K ≤
 omit [Finite G] in
 theorem tImage_omegaOneCenterOf (ψ : MulAut ↥T) :
     tImage ψ (omegaOneCenterOf T) = omegaOneCenterOf T :=
-  tImage_of_characteristic ψ (PU.omegaOneCenterOf_le T)
+  tImage_of_characteristic ψ (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T)
     (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf T)
 
 theorem commutator_Z0q_T_le (h : PUHyp M T L) : ⁅Z0q M T, T⁆ ≤ Uq M T L := by
@@ -97,7 +104,7 @@ theorem pre_eq_sup {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
     obtain ⟨e, he, heg⟩ := hx.all b
     have heM : e ∈ M := tImage_le_M h χ _ he
     set c : G := e * u₁ * e⁻¹ * (u₁ : G)⁻¹ with hc
-    have hcU : c ∈ Uq M T L := mul_mem (conj_mem (d.normU heM) u₁) (inv_mem u₁.2)
+    have hcU : c ∈ Uq M T L := mul_mem (mem_normalizer_conj (d.normU heM) u₁) (inv_mem u₁.2)
     have hcvec := d.toAdd_vec_comm heM heg u₁
     rw [hu₁, toAdd_ofAdd, transv_mulVec, hw, mul_one, add_sub_cancel_left] at hcvec
     have hcE : c ∈ ⁅Uq M T L, tImage χ (Z0q M T)⁆ := by
@@ -119,7 +126,7 @@ theorem pre_eq_sup {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
     obtain ⟨g, hg⟩ := hE e he
     obtain ⟨c, rfl⟩ := hx.mem e he g hg
     have heM := tImage_le_M h χ _ he
-    have h1 : e * u⁻¹ * e⁻¹ ∈ Uq M T L := conj_mem (d.normU heM) ⟨u⁻¹, inv_mem hu⟩
+    have h1 : e * u⁻¹ * e⁻¹ ∈ Uq M T L := mem_normalizer_conj (d.normU heM) ⟨u⁻¹, inv_mem hu⟩
     have hwU : ⁅u, e⁆ ∈ Uq M T L := by
       rw [commutatorElement_def, mul_assoc, mul_assoc]
       exact mul_mem hu (by simpa [mul_assoc] using h1)
@@ -138,10 +145,10 @@ theorem le_normalizer_Kc {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
   have hTU : T ≤ Subgroup.normalizer (Uq M T L : Set G) :=
     h.le.trans (le_normalizer_Uq h.le_normalizer)
   rw [Kc, pre_eq_sup hx hE]
-  refine le_normalizer_inf (le_normalizer_tImage χ (h.le.trans (le_normalizer_Dq h.le_normalizer)))
-    (le_normalizer_sup (le_normalizer_commutator hTU
+  refine le_normalizer_inf' (le_normalizer_tImage χ (h.le.trans (le_normalizer_Dq h.le_normalizer)))
+    (A1a.le_normalizer_sup (CFSG.le_normalizer_commutator_of hTU
       (le_normalizer_tImage χ (h.le.trans (le_normalizer_Z0q M T))))
-      (h.le.trans (le_normalizer_inf (le_normalizer_Uq h.le_normalizer)
+      (h.le.trans (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer)
         (le_normalizer_Zq h.le_normalizer))))
 
 omit hp in
@@ -149,10 +156,10 @@ theorem le_normalizer_Yc {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v)
     (hE : ∀ e ∈ tImage χ (Z0q M T), ∃ g, ActsMat d.vec e g) :
     T ≤ Subgroup.normalizer (Yc d χ v : Set G) := by
   have hZP : T ≤ Subgroup.normalizer ((Z0q M T ⊓ tImage χ (pCoreOf 2 M) : Subgroup G) : Set G) :=
-    le_normalizer_inf (h.le.trans (le_normalizer_Z0q M T))
-      (le_normalizer_tImage χ (h.le.trans (le_normalizer_pCoreOf M)))
+    le_normalizer_inf' (h.le.trans (le_normalizer_Z0q M T))
+      (le_normalizer_tImage χ (h.le.trans (AGLEmbeddingD2.le_normalizer_twoCore M)))
   have hP : T ≤ Subgroup.normalizer (tImage χ (pCoreOf 2 M) : Set G) :=
-    le_normalizer_tImage χ (h.le.trans (le_normalizer_pCoreOf M))
+    le_normalizer_tImage χ (h.le.trans (AGLEmbeddingD2.le_normalizer_twoCore M))
   have hK := le_normalizer_Kc hx hE
   have key : ∀ t ∈ T, ∀ y ∈ Yc d χ v, t * y * t⁻¹ ∈ Yc d χ v := by
     intro t ht y hy
@@ -178,11 +185,11 @@ theorem omegaOneCenterOf_le_Yc {v : V4 d.F} :
   have hωZ : ω ∈ Z0q M T := omegaOneCenterOf_le_Z0q M T h.le hω
   have hωP : ω ∈ tImage χ (pCoreOf 2 M) := by
     rw [← tImage_omegaOneCenterOf χ] at hω
-    exact S36SP.tImage_mono χ (fun y hy => h.Z0q_le_pCoreOf (omegaOneCenterOf_le_Z0q M T h.le hy))
+    exact S36.tImage_mono χ (fun y hy => h.Z0q_le_pCoreOf (omegaOneCenterOf_le_Z0q M T h.le hy))
       hω
   refine ⟨⟨hωZ, hωP⟩, fun x hx => ?_⟩
   have hc : ω * x = x * ω := by
-    have := (PU.omegaOneCenterOf_le_centerOf T hω).2
+    have := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hω).2
     exact (Subgroup.mem_centralizer_iff.1 this x (tImage_le χ _ hx)).symm
   rw [commutatorElement_eq_one_iff_mul_comm.2 hc]
   exact Subgroup.one_mem _
@@ -203,7 +210,7 @@ theorem exists_pre_le_Yc {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v) :
     obtain ⟨huU, hvec⟩ := d.mem_pre.1 hu
     obtain ⟨g', hg'⟩ := hP x hxP
     have hxM := hPM hxP
-    have h1 : x * u⁻¹ * x⁻¹ ∈ Uq M T L := conj_mem (d.normU hxM) ⟨u⁻¹, inv_mem huU⟩
+    have h1 : x * u⁻¹ * x⁻¹ ∈ Uq M T L := mem_normalizer_conj (d.normU hxM) ⟨u⁻¹, inv_mem huU⟩
     have hwU : ⁅u, x⁆ ∈ Uq M T L := by
       rw [commutatorElement_def, mul_assoc, mul_assoc]
       exact mul_mem huU (by simpa [mul_assoc] using h1)
@@ -227,7 +234,7 @@ theorem exists_pre_le_Yc {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v) :
     rw [d.mem_pre_coe, hu₂, toAdd_ofAdd]
     exact Submodule.smul_mem _ _ hwl
   have hxM := hPM hxP
-  refine ⟨⟨_, mul_mem (conj_mem (d.normU hxM) u₂) (inv_mem u₂.2)⟩, ?_, ?_⟩
+  refine ⟨⟨_, mul_mem (mem_normalizer_conj (d.normU hxM) u₂) (inv_mem u₂.2)⟩, ?_, ?_⟩
   · have := Subgroup.inv_mem _ (hK _ hu₂l x hxP)
     have e : ⁅(u₂ : G), x⁆⁻¹ = x * u₂ * x⁻¹ * (u₂ : G)⁻¹ := by
       simp only [commutatorElement_def]
@@ -239,37 +246,26 @@ theorem exists_pre_le_Yc {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v) :
 omit hp in
 theorem commutator_Uq_tImage_le (h : PUHyp M T L) (χ : MulAut ↥T) :
     ⁅Uq M T L, tImage χ (Z0q M T)⁆ ≤ tImage χ (Uq M T L) := by
-  have hUT : Uq M T L ≤ T := (Uq_le_Z0q h.L_le).trans (Z0q_le_T h)
+  have hUT : Uq M T L ≤ T := (Uq_le_Z0q h.L_le).trans (PUHyp.Z0q_le_T h)
   calc ⁅Uq M T L, tImage χ (Z0q M T)⁆ ≤ ⁅tImage χ (Z0q M T), T⁆ := by
         rw [Subgroup.commutator_comm]
         exact Subgroup.commutator_mono le_rfl hUT
     _ = tImage χ ⁅Z0q M T, T⁆ := by
-        rw [tImage_commutator χ (Z0q_le_T h) le_rfl, tImage_self]
-    _ ≤ tImage χ (Uq M T L) := S36SP.tImage_mono χ (commutator_Z0q_T_le h)
+        rw [tImage_commutator χ (PUHyp.Z0q_le_T h) le_rfl, tImage_self]
+    _ ≤ tImage χ (Uq M T L) := S36.tImage_mono χ (commutator_Z0q_T_le h)
 
 omit hp in
 theorem tImage_inv_commutator_Uq (h : PUHyp M T L) (χ : MulAut ↥T) :
     tImage χ⁻¹ ⁅Uq M T L, tImage χ (Z0q M T)⁆ = ⁅Uq M T L, tImage χ⁻¹ (Z0q M T)⁆ := by
-  have hUT : Uq M T L ≤ T := (Uq_le_Z0q h.L_le).trans (Z0q_le_T h)
-  have hZT := Z0q_le_T h
-  rw [tImage_commutator χ⁻¹ hUT (tImage_le _ _), tImage_inv_tImage χ hZT,
+  have hUT : Uq M T L ≤ T := (Uq_le_Z0q h.L_le).trans (PUHyp.Z0q_le_T h)
+  have hZT := PUHyp.Z0q_le_T h
+  rw [tImage_commutator χ⁻¹ hUT (tImage_le _ _), S36.tImage_inv_tImage χ hZT,
     Subgroup.commutator_comm, S33.commutator_Z0q_eq h (tImage_le _ _), Subgroup.commutator_comm]
   have h1 : ⁅tImage χ⁻¹ (Z0q M T), Uq M T L⁆ = ⁅tImage χ⁻¹ (Uq M T L), Uq M T L⁆ := by
     have h2 := congrArg (tImage χ⁻¹) (S33.commutator_Z0q_eq h (tImage_le χ (Uq M T L)))
     rwa [tImage_commutator χ⁻¹ hZT (tImage_le _ _), tImage_commutator χ⁻¹ hUT (tImage_le _ _),
-      tImage_inv_tImage χ hUT] at h2
+      S36.tImage_inv_tImage χ hUT] at h2
   rw [← h1, Subgroup.commutator_comm]
-
-theorem eq_zero_or_eq_one_of_card_two {F : Type} [Field F] [Fintype F]
-    (hF : Fintype.card F = 2) (c : F) : c = 0 ∨ c = 1 := by
-  classical
-  by_contra hc
-  push Not at hc
-  have hle : ({0, 1, c} : Finset F).card ≤ Fintype.card F := Finset.card_le_univ _
-  rw [Finset.card_insert_of_notMem, Finset.card_pair hc.2.symm] at hle
-  · omega
-  · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨zero_ne_one, hc.1.symm⟩
 
 include hp in
 theorem Kc_eq (hk : 2 ≤ d.k) {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v) :
@@ -277,7 +273,7 @@ theorem Kc_eq (hk : 2 ≤ d.k) {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) 
       tImage χ (Uq M T L ⊓ Zq M L) ≤ Uq M T L ∧
       Uq M T L ⊓ Zq M L ⊓ tImage χ (Uq M T L ⊓ Zq M L) = ⊥ := by
   have hE := hp.actsMat_E
-  have hCT : Uq M T L ⊓ Zq M L ≤ T := inf_le_left.trans ((Uq_le_Z0q h.L_le).trans (Z0q_le_T h))
+  have hCT : Uq M T L ⊓ Zq M L ≤ T := inf_le_left.trans ((Uq_le_Z0q h.L_le).trans (PUHyp.Z0q_le_T h))
   have hCle : Uq M T L ⊓ Zq M L ≤ ⁅Uq M T L, tImage χ (Z0q M T)⁆ := by
     rw [Subgroup.commutator_comm]
     exact d.rad hk v hx.ne _ (tImage_le_M h χ _) hx.all
@@ -289,7 +285,7 @@ theorem Kc_eq (hk : 2 ≤ d.k) {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) 
     have h3 : k ∈ tImage χ (Dq M L ⊓ Uq M T L) := by
       rw [tImage_inf]
       exact ⟨hk'.1, commutator_Uq_tImage_le h χ h1⟩
-    exact S36SP.tImage_mono χ (Dq_inf_Uq_le h) h3
+    exact S36.tImage_mono χ (Dq_inf_Uq_le h) h3
   obtain ⟨-, -, -, hfill⟩ := hp.exists_pre_le_Yc hx
   choose kf hkf hkv using hfill
   have hinj : Function.Injective fun c : d.F => (⟨kf c, hkf c⟩ : ↥(Kc d χ v)) := by
@@ -304,11 +300,11 @@ theorem Kc_eq (hk : 2 ≤ d.k) {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) 
     rw [← d.card_F]
     exact Nat.card_le_card_of_injective _ hinj
   have hKC : Nat.card ↥(Kc d χ v) ≤ Nat.card ↥(Uq M T L ⊓ Zq M L) := by
-    rw [← card_tImage χ hCT]
+    rw [← S36.card_tImage χ hCT]
     exact Subgroup.card_le_of_le hKle
   have hcard : Nat.card ↥(Uq M T L ⊓ Zq M L) = 2 ^ d.k := le_antisymm d.card_C (hq.trans hKC)
   have hKeq : Kc d χ v = tImage χ (Uq M T L ⊓ Zq M L) :=
-    Subgroup.eq_of_le_of_card_ge hKle (by rw [card_tImage χ hCT, hcard]; exact hq)
+    Subgroup.eq_of_le_of_card_ge hKle (by rw [S36.card_tImage χ hCT, hcard]; exact hq)
   refine ⟨hKeq, hcard, hKeq ▸ Kc_le_Uq, ?_⟩
   rw [← hKeq]
   set ψ : ↥(Kc d χ v) →* Multiplicative (V4 d.F) := d.vec.comp (Subgroup.inclusion Kc_le_Uq)
@@ -322,7 +318,7 @@ theorem Kc_eq (hk : 2 ≤ d.k) {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) 
     simp only [e, hkv] at h1
     exact smul_left_injective d.F hx.ne h1
   have hKcard : Nat.card ↥(Kc d χ v) ≤ 2 ^ d.k := by
-    rw [hKeq, card_tImage χ hCT, hcard]
+    rw [hKeq, S36.card_tImage χ hCT, hcard]
   have hmul : Nat.card ψ.ker * Nat.card ψ.range = Nat.card ↥(Kc d χ v) := by
     rw [← Subgroup.index_ker, Subgroup.card_mul_index]
   have hker : Nat.card ψ.ker ≤ 1 := by
@@ -347,7 +343,7 @@ theorem Kc_two (hk : d.k = 1) {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v
       Nat.card ↥(Uq M T L ⊓ Zq M L) = 2 := by
   have hE := hp.actsMat_E
   have hF2 : Fintype.card d.F = 2 := by rw [d.card, hk, pow_one]
-  have h01 := eq_zero_or_eq_one_of_card_two hF2
+  have h01 := LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF2
   have hT : ∀ t ∈ T, ∃ g, ActsMat d.vec t g ∧ mat g *ᵥ v = v := by
     intro t ht
     have htM := h.le ht
@@ -384,12 +380,12 @@ theorem Kc_two (hk : d.k = 1) {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v
     intro t ht
     obtain ⟨g, hg, hgv⟩ := hT t ht
     have htM := h.le ht
-    have h1 := hg ⟨u, huU⟩ ⟨_, conj_mem (d.normU htM) ⟨u, huU⟩⟩ rfl
+    have h1 := hg ⟨u, huU⟩ ⟨_, mem_normalizer_conj (d.normU htM) ⟨u, huU⟩⟩ rfl
     rw [← hb, Matrix.mulVec_smul, hgv, hb] at h1
-    have h2 := d.lift t htM g hg ⟨u, huU⟩ ((d.ker ⟨_, mul_mem (conj_mem (d.normU htM)
+    have h2 := d.lift t htM g hg ⟨u, huU⟩ ((d.ker ⟨_, mul_mem (mem_normalizer_conj (d.normU htM)
       ⟨u, huU⟩) (inv_mem huU)⟩).1 (by
-        have e : (⟨t * u * t⁻¹ * u⁻¹, mul_mem (conj_mem (d.normU htM) ⟨u, huU⟩) (inv_mem huU)⟩ :
-            ↥(Uq M T L)) = ⟨_, conj_mem (d.normU htM) ⟨u, huU⟩⟩ * (⟨u, huU⟩ : ↥(Uq M T L))⁻¹ := rfl
+        have e : (⟨t * u * t⁻¹ * u⁻¹, mul_mem (mem_normalizer_conj (d.normU htM) ⟨u, huU⟩) (inv_mem huU)⟩ :
+            ↥(Uq M T L)) = ⟨_, mem_normalizer_conj (d.normU htM) ⟨u, huU⟩⟩ * (⟨u, huU⟩ : ↥(Uq M T L))⁻¹ := rfl
         apply Multiplicative.toAdd.injective
         rw [e, map_mul, map_inv, toAdd_mul, toAdd_inv, h1, add_neg_cancel]
         rfl))
@@ -422,12 +418,12 @@ theorem Kc_two (hk : d.k = 1) {v : V4 d.F} (hx : XData d (tImage χ (Z0q M T)) v
     have h1 : ⁅Uq M T L, tImage χ (Z0q M T)⁆ ≤ tImage χ (Dq M L) := by
       have := (le_sup_left.trans (pre_eq_sup hx hE).ge).trans hpreK
       exact this.trans (fun k hk' => hk'.1)
-    have hUT : Uq M T L ≤ T := (Uq_le_Z0q h.L_le).trans (Z0q_le_T h)
+    have hUT : Uq M T L ≤ T := (Uq_le_Z0q h.L_le).trans (PUHyp.Z0q_le_T h)
     have h2 : ⁅Uq M T L, tImage χ⁻¹ (Z0q M T)⁆ ≤ Dq M L := by
       rw [← tImage_inv_commutator_Uq h χ]
       have hDT : Dq M L ≤ T := inf_le_left.trans h.pCore_le
-      have := S36SP.tImage_mono χ⁻¹ h1
-      rwa [tImage_inv_tImage χ hDT] at this
+      have := S36.tImage_mono χ⁻¹ h1
+      rwa [S36.tImage_inv_tImage χ hDT] at this
     have h3 : ⁅Uq M T L, tImage χ⁻¹ (Z0q M T)⁆ ≤ Uq M T L ⊓ Zq M L := by
       refine fun x hx' => Dq_inf_Uq_le h ⟨h2 hx', ?_⟩
       exact commutator_le_left_of_le_normalizer

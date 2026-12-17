@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,14 +43,10 @@ theorem GL32_ext {g g' : GL32} (h : ∀ x, act g x = act g' x) : g = g' := by
   rw [Matrix.ext_iff_mulVec]
   exact h
 
-theorem tv_zmod_two (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem tv_tvGL_mem_Spt (p h : V3) (hh : h ⬝ᵥ p = 0) : tvGL p h hh ∈ Spt p := by
   intro x
   rw [act_tvGL]
-  rcases tv_zmod_two (h ⬝ᵥ x) with h0 | h1
+  rcases zmod2_cases (h ⬝ᵥ x) with h0 | h1
   · left
     rw [h0, zero_smul, add_zero]
   · right

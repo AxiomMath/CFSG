@@ -8,8 +8,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK
 
 open Equiv CFSG.Permutation.FinPack
 
-theorem hn5 : (5 : ℕ) ≤ 16 := by norm_num
-
 @[expose] def impB (b y : Bool) : Bool := Bool.rec (motive := fun _ => Bool) true y b
 
 @[expose] def andK (b y : Bool) : Bool := Bool.rec (motive := fun _ => Bool) false y b

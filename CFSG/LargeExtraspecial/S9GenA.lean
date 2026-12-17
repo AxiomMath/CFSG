@@ -57,8 +57,8 @@ theorem exists_normalizer_conj_eq (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     (ht : t ∈ S.Lbar g) {τ : S.O} (hτ : τ ∈ conjL S g t) :
     ∃ n ∈ S.Mbar, n ∈ normalizer (S.Lbar g : Set S.O) ∧ τ = n * t * n⁻¹ := by
   obtain ⟨hτL, x, hxM, rfl⟩ := hτ
-  exact S5.exists_mem_normalizer_conj H C hxM (fun l hl => Lbar_comm S H.conj_mem ht hl)
-    (fun l hl => Lbar_comm S H.conj_mem hτL hl)
+  exact S5.exists_mem_normalizer_conj H C hxM (fun l hl => Setting.Lbar_comm S H.conj_mem ht hl)
+    (fun l hl => Setting.Lbar_comm S H.conj_mem hτL hl)
 
 theorem mul_mem_conjL (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t ∈ S.Lbar g)
     (hkey : ∀ τ ∈ conjL S g t, τ ≠ t → ∃ y ∈ S.Mbar, y * τ * y⁻¹ = τ * t)
@@ -77,7 +77,7 @@ theorem mul_mem_conjL (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t ∈ S.L
   obtain ⟨hyL, x', hx'M, rfl⟩ := hy
   refine ⟨mul_mem hx.1 hyL, n * w * n⁻¹ * x', ?_, ?_⟩
   · exact mul_mem (mul_mem (mul_mem hnM hwM) (inv_mem hnM)) hx'M
-  · rw [Lbar_comm S haQ hx.1 hyL]
+  · rw [Setting.Lbar_comm S haQ hx.1 hyL]
     calc x' * t * x'⁻¹ * (n * t * n⁻¹) =
         n * ((n⁻¹ * (x' * t * x'⁻¹) * n⁻¹⁻¹) * t) * n⁻¹ := by group
       _ = n * (w * (n⁻¹ * (x' * t * x'⁻¹) * n⁻¹⁻¹) * w⁻¹) * n⁻¹ := by rw [hw]

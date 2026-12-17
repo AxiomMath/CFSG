@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcE6TwistedTwo
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -233,10 +235,10 @@ theorem leviData_twisted
   have hXj : ∀ d ∈ (thetaRankOneGroup (algebraMap k K)).subgroupOf
       (graphFixedRootGroup TwistTag.E6 K σ), d ∈ cent j := fun d hd =>
     mem_centralizer_singleton_iff.2 (Subtype.ext (hcomm _ (mem_subgroupOf.1 hd) _ hjL0))
-  obtain ⟨t, ht⟩ := E6EvenRootTorus.exists_units_ne_one hf hk
+  obtain ⟨t, ht⟩ := Quasithin.Vol2.Ch11.SecO1.exists_units_ne_one hf hk
   obtain ⟨hZL, hqL⟩ := subgroupOf_facts (k := k) hf1 hk hK hσ
   refine
-    { D_perfect := Exc.commutator_subgroupOf_of_perfect hXC
+    { D_perfect := commutator_subgroupOf_self hXC
         (commutator_thetaRankOneGroup_twisted h2 _ h4)
       D_le := fun d hd => mem_centralizer_iff.2 fun w hw => hw.2.1 d (hXj d hd)
       Q_le := fun s hs => mem_subgroupOf.2 (hHX (mem_subgroupOf.1 hs))
@@ -263,7 +265,7 @@ theorem leviData_twisted
     exact ht (Units.ext ((algebraMap k K).injective (by simpa using congrArg Units.val hu)))
   · rw [Nat.card_congr (subgroupOfEquivOfLe hHC).toEquiv, card_thetaTorus_twisted h2,
       Nat.card_units, hk]
-    exact E6EvenRootTorus.odd_two_pow_sub_one hf1
+    exact odd_two_pow_sub_one' hf1
   · obtain ⟨x, hx⟩ := mem_subgroupOf.1 ha
     obtain ⟨y, hy⟩ := mem_subgroupOf.1 hb
     refine Subtype.ext ?_

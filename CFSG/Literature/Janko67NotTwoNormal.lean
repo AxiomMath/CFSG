@@ -26,7 +26,7 @@ theorem exists_conj_mem_M_ne {G : Type} [Group G] [Finite G]
     have h : a1C * a1C = tC := by
       apply Subtype.ext
       apply Subtype.ext
-      exact alpha1_sq
+      exact CertificateChecks.Parrott946.Alg.alpha1_sq
     rw [← h]
     exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))
@@ -188,7 +188,7 @@ theorem exists_conj_mem_M_ne {G : Type} [Group G] [Finite G]
     hktAbelianPResidual_quotient_isPGroup
   have : Group.IsNilpotent (G ⧸ hktAbelianPResidual 2 G) := hPquot.isNilpotent
   have : IsCoatomic (Subgroup (G ⧸ hktAbelianPResidual 2 G)) :=
-    Finite.to_isCoatomic
+    inferInstance
   obtain ⟨K', hK'⟩ :=
     IsCoatomic.exists_coatom (Subgroup (G ⧸ hktAbelianPResidual 2 G))
   have hK'index : K'.index = 2 := (IsPGroup.isCoatom_iff_index_eq_prime hPquot).mp hK'

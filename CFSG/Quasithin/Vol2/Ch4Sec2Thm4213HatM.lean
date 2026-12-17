@@ -2,7 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213HatS
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.M24
-public import Certificates.Certificate7166
+import Certificates.Kernel.HatM.Facts
+public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213HatMInputs
 
 public section
 
@@ -57,7 +58,7 @@ theorem check_parts :
       (∀ k < p1Gens.size, cmA 24 p1Gens[k]! r2Arr = true) ∧
       enumOK 24 p2Gens ps24 cP2 = true ∧ cP2.pts.size = 1024 ∧
       coverOK 24 63 ps24 cP1 cP2 clsP = true := by
-  have h := Certificates.certificate7166
+  have h := CertificateChecks.KernelHatM.hatM24Check_eq_true
   simp only [hatM24Check, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩ := h
   exact ⟨h1, h2, h3, allLt_iff.1 h4, h5, h6, h7, h8, h9, allLt_iff.1 h10, h11, h12, h13⟩

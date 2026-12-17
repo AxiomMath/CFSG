@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryEvenCoverHerm
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryEvenCoverLevi
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -93,22 +97,6 @@ theorem mulSingle_fixed {s : Kˣ} (hs : h.bar (s : K) = s) (m : Fin r) :
   split_ifs
   · exact hs
   · rw [Units.val_one, map_one]
-
-omit [CharP K 2] in
-theorem mulSingle_val (m k : Fin r) (s : Kˣ) :
-    (((Pi.mulSingle m s : Fin r → Kˣ) k : Kˣ) : K) = if k = m then (s : K) else 1 := by
-  rw [Pi.mulSingle_apply]
-  split_ifs <;> simp
-
-theorem sq_ne_one_of_ne_one' {s : K} (hs : s ≠ 1) : s ^ 2 ≠ 1 := by
-  intro h2
-  apply hs
-  have : (s + 1) ^ 2 = 0 := by
-    rw [add_sq, h2, one_pow, mul_one, show (2 : K) = 0 from CharTwo.two_eq_zero, zero_mul,
-      add_zero, CharTwo.add_self_eq_zero]
-  have h1 := pow_eq_zero_iff two_ne_zero |>.mp this
-  rw [← sub_eq_zero, sub_eq_add_neg, CharTwo.neg_eq]
-  exact h1
 
 omit [CharP K 2] in
 include hθ hC in
@@ -214,7 +202,7 @@ theorem commutatorElement_eq_one_single_single (hf : 2 ≤ f) {i j : Fin r} (hij
   have hdF := mulSingle_fixed hs i
   obtain ⟨g, hg⟩ := hθ (hypProj h r 0 (lHom h r (torusF d hdF)))
   refine commutatorElement_eq_one_single hθ hC ha hy hx.mem hg (ζ := (s : K) ^ 2)
-    (by rw [map_pow, hs]) (sq_ne_one_of_ne_one' hs1) (fun v => ?_)
+    (by rw [map_pow, hs]) (sq_ne_one_of_ne_one hs1) (fun v => ?_)
     (map_conj_eq_of_isN' hx _ hg ?_)
   · rw [coe_torusF, torusF_congr_single d hdF, hd, mulSingle_val, ite_eq_left rfl]
   · rw [coe_torusF, torusF_congr_single d hdF, hd, mulSingle_val, ite_eq_right (Ne.symm hij),
@@ -228,13 +216,6 @@ theorem commutatorElement_preN_mul' {m m₁ m₂ : E} (hm : m ∈ preN θ) (hm�
   rw [show ⁅m, m₁ * m₂⁆ = ⁅m, m₁⁆ * (m₁ * ⁅m, m₂⁆ * m₁⁻¹) by
       simp only [commutatorElement_def]; group,
     Subgroup.mem_center_iff.mp hc m₁, mul_inv_cancel_right]
-
-theorem conj_eq_of_mem_center' {z : E} (hz : z ∈ Subgroup.center E) (g : E) :
-    g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.mp hz g, mul_inv_cancel_right]
-
-theorem commutatorElement_eq_one_symm {a b : E} (hab : ⁅a, b⁆ = 1) : ⁅b, a⁆ = 1 := by
-  rw [← commutatorElement_inv, hab, inv_one]
 
 include hθ hC in
 theorem commutatorElement_eq_one_single_same (hf : 2 ≤ f) (hr : 2 ≤ r)
@@ -256,7 +237,7 @@ theorem commutatorElement_eq_one_single_same (hf : 2 ≤ f) (hr : 2 ≤ r)
     refine (hz.conj (slHom h r A) hg).congr ?_
     exact transvection_congr_single i k hc
   have e1 : ⁅xi, yi⁆ = ⁅xi * o * x, yi * o' * y⁆ := by
-    rw [← conj_eq_of_mem_center' (commutatorElement_mem_center hC hxi.mem hyi.mem) g,
+    rw [← CFSG.conj_central (commutatorElement_mem_center hC hxi.mem hyi.mem) g,
       conjugate_commutatorElement]
     exact commutatorElement_eq_of_map_eq' hC ((hconj ha hxi).map_eq ((hxi.mul ho).mul hx))
       ((hconj hb hyi).map_eq ((hyi.mul ho').mul hy))
@@ -267,11 +248,11 @@ theorem commutatorElement_eq_one_single_same (hf : 2 ≤ f) (hr : 2 ≤ r)
     e2 _ hyi.mem, e2 _ ho'.mem, e2 _ hy.mem] at e1
   have hP1 := commutatorElement_eq_one_iff_mul_comm.mpr
     (commute_of_isN_offH' hθ hC hinj hki ho ho')
-  have hxio' := commutatorElement_eq_one_symm
+  have hxio' := comm_eq_one_symm
     (commutatorElement_eq_one_offH_single hθ hC hf hki ho' hxi)
   have hoyi := commutatorElement_eq_one_offH_single hθ hC hf hki ho hyi
   have hoy := commutatorElement_eq_one_offH_single hθ hC hf hki ho hy
-  have hxo' := commutatorElement_eq_one_symm
+  have hxo' := comm_eq_one_symm
     (commutatorElement_eq_one_offH_single hθ hC hf hki ho' hx)
   have hxiy := commutatorElement_eq_one_single_single hθ hC hf hik ha hxi hy
   have hxyi := commutatorElement_eq_one_single_single hθ hC hf hki ha hx hyi
@@ -339,11 +320,11 @@ theorem mul_comm_of_mem_preN_large [Finite E] (hf : 2 ≤ f) (hr : 2 ≤ r)
   have hgenO : ∀ (k l : Fin r), k < l → ∀ (b : K) (x₀ : E), IsN θ (offH h k l b) x₀ →
       ∀ y ∈ preN θ, ⁅y, x₀⁆ = 1 :=
     fun k l hkl b x₀ hx₀ y hy => commutatorElement_eq_one_of_gen' hθ hC hx₀.mem
-      (fun m a ha y₀ hy₀ => commutatorElement_eq_one_symm (hOD k l hkl b m a y₀ x₀ hx₀ hy₀))
+      (fun m a ha y₀ hy₀ => comm_eq_one_symm (hOD k l hkl b m a y₀ x₀ hx₀ hy₀))
       (fun i j hij a y₀ hy₀ => hOO i j hij a k l hkl b x₀ y₀ hy₀ hx₀) hy
-  refine commutatorElement_eq_one_iff_mul_comm.mp (commutatorElement_eq_one_symm ?_)
+  refine commutatorElement_eq_one_iff_mul_comm.mp (comm_eq_one_symm ?_)
   exact commutatorElement_eq_one_of_gen' hθ hC hx
-    (fun k b hb y₀ hy₀ => commutatorElement_eq_one_symm (hgenD k b hb y₀ hy₀ x hx))
-    (fun i j hij a y₀ hy₀ => commutatorElement_eq_one_symm (hgenO i j hij a y₀ hy₀ x hx)) hy
+    (fun k b hb y₀ hy₀ => comm_eq_one_symm (hgenD k b hb y₀ hy₀ x hx))
+    (fun i j hij a y₀ hy₀ => comm_eq_one_symm (hgenO i j hij a y₀ hy₀ x hx)) hy
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryEvenCover

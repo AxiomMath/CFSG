@@ -4,6 +4,7 @@ public import CFSG.RankThree.SteinbergR3ESuzukiFieldSplitting
 public import CFSG.Walter.W67.W2Cor32A
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderHypII
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -23,12 +24,6 @@ theorem quotAutHom_apply_mk (L : Subgroup G) (t : normalizer (L : Set G)) (x : L
     quotAutHom L t (QuotientGroup.mk' (center L) x) =
       QuotientGroup.mk' (center L) (L.normalizerMonoidHom t x) :=
   onCenterQuotient_apply_mk _ x
-
-theorem onCenterQuotient_conj {X : Type*} [Group X] (y : X) :
-    onCenterQuotient (MulAut.conj y) = MulAut.conj (QuotientGroup.mk' (center X) y) := by
-  ext q
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (center X) q
-  rw [onCenterQuotient_apply_mk, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
 
 theorem mem_sup_centralizer_of_quotAut_mem_inner {L : Subgroup G} (hLp : commutator L = ⊤)
     {t : G} (htN : t ∈ normalizer (L : Set G))
@@ -160,7 +155,7 @@ theorem card_le_two_mul_inf [Finite G]
     rw [h1]
     exact F.one_mem
   have hFZcard : Nat.card (F ⊔ Z : Subgroup G) = 2 * Nat.card F := by
-    have h := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hZN
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hZN
     rw [hFZ, card_bot, mul_one, hZcard, mul_comm] at h
     exact h
   obtain ⟨e₂, he₂E, he₂FZ⟩ : ∃ e₂ ∈ E, e₂ ∉ F ⊔ Z := by
@@ -169,7 +164,7 @@ theorem card_le_two_mul_inf [Finite G]
     have : E ≤ F ⊔ Z := hall
     have := card_le_of_le this
     omega
-  have he₂F : e₂ ∉ F := fun h => he₂FZ (mem_sup_left h)
+  have he₂F : e₂ ∉ F := fun h => he₂FZ (Subgroup.mem_sup_left h)
   have he₁₂F : e₁ * e₂ ∉ F := by
     intro h
     apply he₂FZ

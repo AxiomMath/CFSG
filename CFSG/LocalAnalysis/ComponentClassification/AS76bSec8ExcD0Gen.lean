@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcSub
 public import CFSG.GroupTheory.SolvableHallNodes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -135,9 +137,9 @@ theorem d0Data_of_semidirect [Finite X] {Γ : Subgroup X} {x : X} (hx : x ∈ Γ
   have hD'Γ : D' ≤ Γ := by
     rintro _ ⟨d, hd, rfl⟩
     simpa [MulAut.conj_apply] using mul_mem (mul_mem hvΓ (hDΓ hd)) (inv_mem hvΓ)
-  have hDperf : ⁅D, D⁆ = D := commutator_eq_self_of_simple hDnc
+  have hDperf : ⁅D, D⁆ = D := commutator_eq_of_simple hDnc
   have hD'perf : ⁅D', D'⁆ = D' := by rw [hD', ← map_commutator, hDperf]
-  refine ⟨D'.subgroupOf Γ, commutator_subgroupOf_of_perfect hD'Γ hD'perf, ?_, ?_, ?_⟩
+  refine ⟨D'.subgroupOf Γ, commutator_subgroupOf_self hD'Γ hD'perf, ?_, ?_, ?_⟩
   ·
     intro d hd
     rw [mem_centralizer_iff]

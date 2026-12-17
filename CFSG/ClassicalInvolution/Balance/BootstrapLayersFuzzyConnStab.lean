@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyConnLink
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -35,13 +36,6 @@ theorem map_conj_comm_conj (X : Subgroup G) (g y : G) :
   have : g * y * g⁻¹ * g = g * y := by group
   rw [this]
 
-omit [Finite G] in
-theorem map_conj_inv_map_conj (X : Subgroup G) (g : G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  show conjSub g⁻¹ (conjSub g X) = X
-  rw [← conjSub_mul]
-  simp
-
 variable {𝒞 : Set (Subgroup G)} {a : G}
 
 theorem frameLink_symm {X Y : Subgroup G} (h : frameLink p f 𝒞 a X Y) : frameLink p f 𝒞 a Y X := by
@@ -50,7 +44,7 @@ theorem frameLink_symm {X Y : Subgroup G} (h : frameLink p f 𝒞 a X Y) : frame
   rcases hmove with h | ⟨y, hy, rfl⟩
   · exact Or.inl (ShareFour.symm h)
   · refine Or.inr ⟨y⁻¹, inv_mem hy, ?_⟩
-    rw [map_conj_inv_map_conj]
+    rw [StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
 
 theorem frameLink_conj (hinv : ConjInvariant 𝒞) {g : G}
     (hg : g ∈ Subgroup.centralizer ({a} : Set G)) {X Y : Subgroup G}
@@ -60,7 +54,7 @@ theorem frameLink_conj (hinv : ConjInvariant 𝒞) {g : G}
   have hcl : ∀ {Z : Subgroup G}, a ∈ fuzzyVertices p f 𝒞 Z →
       a ∈ fuzzyVertices p f 𝒞 (Z.map (MulAut.conj g).toMonoidHom) := fun hZ => by
     have := mem_fuzzyVertices_map hinv hZ g
-    rwa [conj_eq_of_mem_centralizer_singleton hg] at this
+    rwa [t_conj_of_mem_C hg] at this
   refine ⟨FuzzyFrameOn.map hinv hX g, FuzzyFrameOn.map hinv hY g, hcl hXa, hcl hYa, ?_⟩
   rcases hmove with ⟨F, ⟨hFX, hF4⟩, ⟨hFY, -⟩⟩ | ⟨y, hy, rfl⟩
   · left
@@ -94,7 +88,7 @@ theorem reflTransGen_frameLink_conj_of_coset (hinv : ConjInvariant 𝒞) {B : Su
     (hcoset : x⁻¹ * (g * x * g⁻¹) ∈ involutionOddCore a) :
     Relation.ReflTransGen (frameLink p f 𝒞 a) B (B.map (MulAut.conj g).toMonoidHom) := by
   obtain ⟨hBa, J, hJ𝒞, hJa, hBJ⟩ := haB
-  have ca := isCentralInvolution_of_isClassicalMember hJa
+  have ca := IsClassicalMember.isCentralInvolution hJa
   obtain ⟨J₀, z₀, hJz, hAdef, hel, hcard, htriv⟩ := hB
   have hBc : ∀ {u v : G}, u ∈ B → v ∈ B → u * v = v * u := fun hu hv =>
     congrArg Subtype.val (hel.1.is_comm.comm (⟨_, hu⟩ : B) ⟨_, hv⟩)
@@ -117,7 +111,7 @@ theorem reflTransGen_frameLink_conj_of_coset (hinv : ConjInvariant 𝒞) {B : Su
       a ∈ fuzzyVertices p f 𝒞 Z → a ∈ fuzzyVertices p f 𝒞 (Z.map (MulAut.conj h).toMonoidHom) :=
     fun h hh Z hZ => by
       have := mem_fuzzyVertices_map hinv hZ h
-      rwa [conj_eq_of_mem_centralizer_singleton hh] at this
+      rwa [t_conj_of_mem_C hh] at this
   have haB' : a ∈ fuzzyVertices p f 𝒞 B := ⟨hBa, J, hJ𝒞, hJa, hBJ⟩
   have haB₂ := hcl g hg haB'
   have haB₁ := hcl y⁻¹ (inv_mem hyC) haB₂
@@ -127,9 +121,9 @@ theorem reflTransGen_frameLink_conj_of_coset (hinv : ConjInvariant 𝒞) {B : Su
   have haB₁mem : a ∈ B₁ := by
     have h1 : g * a * g⁻¹ ∈ B₂ := conj_mem_conjSub hBa
     have h2 : y⁻¹ * (g * a * g⁻¹) * y⁻¹⁻¹ ∈ B₁ := conj_mem_conjSub h1
-    rwa [conj_eq_of_mem_centralizer_singleton hg, inv_inv,
+    rwa [t_conj_of_mem_C hg, inv_inv,
       show y⁻¹ * a * y = a by
-        have := conj_eq_of_mem_centralizer_singleton (inv_mem hyC)
+        have := t_conj_of_mem_C (inv_mem hyC)
         simpa using this] at h2
   have hxB₁mem : x ∈ B₁ := by
     have h1 : g * x * g⁻¹ ∈ B₂ := conj_mem_conjSub hxB
@@ -177,7 +171,7 @@ def linkStab (hinv : ConjInvariant 𝒞) (a : G) (B : Subgroup G) : Subgroup G w
     rintro g ⟨hg, hBg⟩
     refine ⟨inv_mem hg, ?_⟩
     have h1 := reflTransGen_frameLink_conj hinv (inv_mem hg) hBg
-    rw [map_conj_inv_map_conj] at h1
+    rw [StandardType.ggQ2s08t1c_map_conj_map_conj_inv] at h1
     exact reflTransGen_frameLink_symm h1
 
 theorem mem_linkStab_iff (hinv : ConjInvariant 𝒞) {B : Subgroup G} {g : G} :
@@ -194,7 +188,7 @@ theorem oddCoreIn_le_linkStab (hinv : ConjInvariant 𝒞) {B : Subgroup G}
   refine ⟨hyC, Relation.ReflTransGen.single ⟨hB, FuzzyFrameOn.map hinv hB y, haB, ?_,
     Or.inr ⟨y, hy', rfl⟩⟩⟩
   have := mem_fuzzyVertices_map hinv haB y
-  rwa [conj_eq_of_mem_centralizer_singleton hyC] at this
+  rwa [t_conj_of_mem_C hyC] at this
 
 theorem mem_linkStab_of_coset (hinv : ConjInvariant 𝒞) {B : Subgroup G}
     (hB : FuzzyFrameOn p f 𝒞 B) (haB : a ∈ fuzzyVertices p f 𝒞 B) {g x : G}

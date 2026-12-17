@@ -25,7 +25,7 @@ theorem le_sup_of_map_eq {V R : Subgroup G} (h : V.map (QuotientGroup.mk' N) = R
 
 theorem isSylow2In_sup_odd' (hN : Odd (Nat.card N)) {M R : Subgroup G} (hR : IsSylow2In R M) :
     IsSylow2In R (M ⊔ N) := by
-  have hRN : IsSylow2In R (R ⊔ N) := TwinPerpV3.isSylow2In_sup_of_odd hN hR.2.1
+  have hRN : IsSylow2In R (R ⊔ N) := Asc77.isSylow2In_sup_of_odd hN hR.2.1
   have hRb := isSylow2In_map_mk hN hR
   refine ⟨hR.1.trans le_sup_left, hR.2.1, fun V hVle hV2 hRV => ?_⟩
   have hNmap : N.map (QuotientGroup.mk' N) = ⊥ := by

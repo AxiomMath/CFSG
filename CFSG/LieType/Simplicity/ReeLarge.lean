@@ -131,7 +131,7 @@ theorem wordProd_mem_relWeylRee_of_mem_relWords
     (hω : ω ∈ relWords t) : (coxeterSystem t.tag).wordProd ω ∈ t.relWeylRee := by
   rw [mem_relWeylRee, weylPerm_wordProd]
   refine ext_single fun k => ?_
-  rw [CFSG.LieType.Ree.wordProd_smul, CFSG.LieType.Ree.wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   exact relWords_fixed t ω hω k
 
 theorem isReduced_of_mem_relWords
@@ -149,8 +149,8 @@ theorem exists_mem_relWords
     intro i ω hω
     obtain ⟨ω', hω', h⟩ := relWords_closed t i ω hω
     refine ⟨ω', hω', ext_single fun k => ?_⟩
-    rw [blockElt, ← CoxeterSystem.wordProd_append, CFSG.LieType.Ree.wordProd_smul,
-      CFSG.LieType.Ree.wordProd_smul]
+    rw [blockElt, ← CoxeterSystem.wordProd_append, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul',
+      HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact h k
   induction hcl using Subgroup.closure_induction_left with
   | one => exact ⟨[], nil_mem_relWords t, rfl⟩

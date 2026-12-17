@@ -24,7 +24,7 @@ theorem factA2InL_holds : FactA2InL := by
   have hW : commV (autOn L V) = ⊤ := by
     rw [Ch10.SecA.commV_autOn_eq hLV, hVL, Subgroup.subgroupOf_self]
   have hZ : ∀ h ∈ autOn L V, ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V, h z = z :=
-    fun h hh z hz => SecA.autOn_fixes_cV h hh z hz
+    fun h hh z hz => K7.fix_of_autOn h hh z hz
   obtain ⟨hAX, -, hAab, hAfix⟩ := hA
   have hAX' : ∀ a ∈ A, a ∈ autOn X V := fun a ha => hAX ha
   have hAZ : ∀ a ∈ A, ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V,
@@ -67,7 +67,7 @@ theorem factA2InL_holds : FactA2InL := by
     · intro P U hP hU
       exact KGNat.factPointSp4_holds K n hn hK _ hsq _ _ π hπ P hP U (by rw [← hK]; exact hU)
   · have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-    obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+    obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
     obtain ⟨f, hf⟩ := KGNat.exists_isCoord (G2Q8.lmG K) hπ
     refine BK2.le_of_aSet_two hK hf
       (fun T hT => G2Q8.commutant_g2Derived hc0 hc1 G2Q8.g2Derived_le T hT)

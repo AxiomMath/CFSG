@@ -23,12 +23,6 @@ private theorem pzl_relIndex_top {G : Type} [Group G] [Finite G] (H : Subgroup G
     rw [Nat.mul_comm (Nat.card ↥H) (H.relIndex ⊤), h1, h2]
   exact Nat.mul_left_cancel hpos hcomm
 
-private theorem pzl_mem_core_of_mem_coreOf {G : Type} [Group G] {p : ℕ} {J : Subgroup G}
-    {x : ↥J} (hx : (x : G) ∈ LargeEvenPPrimeCoreOf p J) :
-    x ∈ LargeEvenPPrimeCore p ↥J := by
-  obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
-  rwa [show y = x from Subtype.ext hyx] at hy
-
 private theorem pzl_coreOf_le_center_map {G : Type} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {J : Subgroup G} (hJq : CFSG.Assembly.IsQuasisimple ↥J)
     (hpJ : p ∣ Nat.card ↥J) :
@@ -122,7 +116,7 @@ theorem ggPZ_reflLift {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   have hY' : LargeEvenPComponent p H Y' := by
     have h := largeEvenPComponent_map_conj' hY g
     rwa [map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hgz)] at h
-  have hne : Y' ≠ Y := fun h => hgY (mem_normalizer_iff_map_conj.mpr h)
+  have hne : Y' ≠ Y := fun h => hgY (sz32b_mem_normalizer_iff_map.mpr h)
   let FE : Subgroup ↥E :=
     { carrier := {b : ↥E | g * (b : G) * g⁻¹ = (b : G)}
       one_mem' := by simp
@@ -195,7 +189,7 @@ theorem ggPZ_reflLift {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   let aJ : ↥J := ⟨a, haJ⟩
   have hcommN : ∀ j : ↥J, ⁅aJ, j⁆ ∈ LargeEvenPPrimeCore p ↥J := by
     intro j
-    apply pzl_mem_core_of_mem_coreOf
+    apply mem_largeEvenPPrimeCore_of_mem_coreOf
     have h := hcomm_all (j : G) j.2
     simpa [aJ, commutatorElement_def] using h
   have hJqA : CFSG.Assembly.IsQuasisimple ↥J :=

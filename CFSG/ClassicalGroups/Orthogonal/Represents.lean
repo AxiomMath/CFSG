@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

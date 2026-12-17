@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.K159.BorelConj
 import CFSG.RankThree.PartOne.HNB.Tools
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -18,15 +22,6 @@ open scoped Pointwise commutatorElement
         (∀ α : MulAut H, M.map α.toMonoidHom = M → S.map α.toMonoidHom = S) ∧
         ∀ x ∈ M, orderOf x = p → ∃ t ∈ S, x * t ≠ t * x
 
-theorem map_map_transport {H H' : Type*} [Group H] [Group H'] (e : H ≃* H') (α' : MulAut H')
-    (N : Subgroup H) :
-    (N.map e.toMonoidHom).map α'.toMonoidHom =
-      (N.map (e.trans (α'.trans e.symm)).toMonoidHom).map e.toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
 theorem FamilyFactsGrp.of_mulEquiv {p : ℕ} {H H' : Type*} [Group H] [Group H'] (e : H ≃* H')
     (h : FamilyFactsGrp p H) : FamilyFactsGrp p H' := by
   obtain ⟨Pi, hcard, hstab, hM⟩ := h
@@ -38,14 +33,14 @@ theorem FamilyFactsGrp.of_mulEquiv {p : ℕ} {H H' : Type*} [Group H] [Group H']
   · rintro α' _ ⟨M, hMPi, rfl⟩
     refine ⟨M.map (e.trans (α'.trans e.symm)).toMonoidHom,
       hstab (e.trans (α'.trans e.symm)) M hMPi, ?_⟩
-    exact (map_map_transport e α' M).symm
+    exact (map_comm_equiv e α' M).symm
   · rintro _ ⟨M, hMPi, rfl⟩
     obtain ⟨hpM, S, hSM, hS2, hSinv, hScent⟩ := hM M hMPi
     refine ⟨?_, S.map e.toMonoidHom, Subgroup.map_mono hSM, hS2.map e.toMonoidHom, ?_, ?_⟩
     · rw [Subgroup.card_map_of_injective e.injective]
       exact hpM
     · intro α' hα'
-      rw [map_map_transport] at hα' ⊢
+      rw [map_comm_equiv] at hα' ⊢
       have h1 : M.map (e.trans (α'.trans e.symm)).toMonoidHom = M := by
         apply hinj
         exact hα'
@@ -96,13 +91,13 @@ theorem exists_two_subgroup_of_fixed {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E
   obtain ⟨t, htS, hxt⟩ := hcent x hxM hxo
   have hcomm : ⁅t, x⁆ ≠ 1 := fun h => hxt ((commutatorElement_eq_one_iff_mul_comm.1 h).symm)
   refine ⟨⁅S, E⁆, ?_, ?_, ?_, ?_, ?_⟩
-  · exact (commutator_le_of_forall_conj_mem hSinv).trans (hSM.trans hMY)
+  · exact (commVL_le_VZ hSinv).trans (hSM.trans hMY)
   · intro h
     apply hcomm
     have := Subgroup.commutator_mem_commutator htS hxE
     rw [h] at this
     exact Subgroup.mem_bot.1 this
-  · exact hS2.to_le (commutator_le_of_forall_conj_mem hSinv)
+  · exact hS2.to_le (commVL_le_VZ hSinv)
   ·
     intro e he
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -124,8 +119,8 @@ theorem exists_two_subgroup_of_fixed {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E
     have hsolv : Group.IsSolvable ↥S := by
       have : Group.IsNilpotent ↥S := hS2.isNilpotent
       infer_instance
-    exact (HNB.commutator_double_eq_self_of_coprime_solvable E S
-      (le_normalizer_of_forall_conj_mem hSinv) hcop hsolv).symm
+    exact (GL83.commutator_double_eq_self E S
+      (le_normalizer_of_conj hSinv) hcop hsolv).symm
 
 @[expose] def FamilyFacts (p : ℕ) (Y : Subgroup G) : Prop := FamilyFactsGrp p ↥Y
 
@@ -190,7 +185,7 @@ theorem exists_two_subgroup_of_family {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     refine ⟨(t : G), Subgroup.mem_map_of_mem _ htS, fun h => hne ?_⟩
     exact Subtype.ext h
   exact exists_two_subgroup_of_fixed hp hp2 hEmax hM'Y hS'M' hS'2
-    (le_normalizer_of_forall_conj_mem hM'inv) (le_normalizer_of_forall_conj_mem hS'inv) hpM' hcent'
+    (le_normalizer_of_conj hM'inv) (le_normalizer_of_conj hS'inv) hpM' hcent'
 
 end Fixed
 

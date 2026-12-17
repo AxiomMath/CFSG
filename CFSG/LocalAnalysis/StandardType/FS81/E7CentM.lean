@@ -10,6 +10,8 @@ public import TauCeti.Algebra.Group.Subgroup.ZPowers
 public import TauCeti.Algebra.Group.Subgroup.ModularLaw
 public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -120,17 +122,6 @@ private theorem commutatorElement_mem_closure_of_central {H Z : Subgroup X}
     exact ⟨hXs hw, hgen w hw⟩
   intro w hw
   exact (hle hw).2
-
-private theorem commutatorElement_conj_left (c m w : X) :
-    ⁅c * m * c⁻¹, w⁆ = c * ⁅m, c⁻¹ * w * c⁆ * c⁻¹ := by
-  have h' : c⁻¹ * ⁅c * m * c⁻¹, w⁆ * c = ⁅m, c⁻¹ * w * c⁆ := by
-    calc c⁻¹ * ⁅c * m * c⁻¹, w⁆ * c
-        = ⁅c⁻¹ * (c * m * c⁻¹) * c, c⁻¹ * w * c⁆ := by
-          simpa using (conjugate_commutatorElement (g₁ := c * m * c⁻¹) (g₂ := w)
-            (g₃ := c⁻¹))
-      _ = ⁅m, c⁻¹ * w * c⁆ := by rw [show c⁻¹ * (c * m * c⁻¹) * c = m by group]
-  calc ⁅c * m * c⁻¹, w⁆ = c * (c⁻¹ * ⁅c * m * c⁻¹, w⁆ * c) * c⁻¹ := by group
-    _ = c * ⁅m, c⁻¹ * w * c⁆ * c⁻¹ := by rw [h']
 
 private theorem conj_involution_mul_eq {b k : X} (hb3 : orderOf b = 3) (hk2 : orderOf k = 2)
     (hkb : k * b * k⁻¹ = b⁻¹) (m : ℤ) :
@@ -415,7 +406,7 @@ private theorem C_le_normalizer_C0 (D : Fs81CentData X) :
   have hinv : c⁻¹ * D.σ * c = ⁅c⁻¹, D.σ⁆ * D.σ := by
     simpa [MulAut.conj_apply] using
       (conj_eq_commutatorElement_mul (g₁ := c⁻¹) (g₂ := D.σ))
-  rw [commutatorElement_conj_left, hinv, hmul]
+  rw [commutator_conj_left, hinv, hmul]
   rw [conj_eq_self_of_mem_central D.zcentral (D.Z.mul_mem hxu hxσ) (D.C_le_H hc)]
   exact D.Z.mul_mem hxu hxσ
 
@@ -522,7 +513,7 @@ private theorem C_le_normalizer_M (D : Fs81CentData X) :
     have hinv : c⁻¹ * D.σ * c = ⁅c⁻¹, D.σ⁆ * D.σ := by
       simpa [MulAut.conj_apply] using
         (conj_eq_commutatorElement_mul (g₁ := c⁻¹) (g₂ := D.σ))
-    rw [commutatorElement_conj_left, hinv, hmul]
+    rw [commutator_conj_left, hinv, hmul]
     exact (Subgroup.mem_normalizer_iff.mp (D.hHnorm (D.C_le_H hc)) _).mp
       (D.Q.mul_mem hmu (D.Q.mul_mem (D.Q.mul_mem huQ hmσ) (D.Q.inv_mem huQ)))
   · intro w hw
@@ -531,7 +522,7 @@ private theorem C_le_normalizer_M (D : Fs81CentData X) :
         (D.C.inv_mem hc) w hw
       simpa using this
     have hmz : ⁅m, c⁻¹ * w * c⁆ ∈ D.Z := D.M_commutator_W m hm _ hcw
-    rw [commutatorElement_conj_left]
+    rw [commutator_conj_left]
     rw [conj_eq_self_of_mem_central D.zcentral hmz (D.C_le_H hc)]
     exact hmz
 
@@ -556,14 +547,14 @@ private theorem C_le_normalizer_N (D : Fs81CentData X) :
       simpa using (Subgroup.mem_normalizer_iff.mp
         (D.hHnorm (D.C_le_H (D.C.inv_mem hc))) q).mp hq
     have hnq : ⁅n, c⁻¹ * q * c⁆ ∈ D.C0 := D.N_commutator_Q n hn _ hq'
-    rw [commutatorElement_conj_left]
+    rw [commutator_conj_left]
     exact (Subgroup.le_normalizer_iff.mp D.C_le_normalizer_C0) c hc _ hnq
   · intro c₀ hc₀
     have hc₀' : c⁻¹ * c₀ * c ∈ D.C0 := by
       simpa using (Subgroup.le_normalizer_iff.mp D.C_le_normalizer_C0) c⁻¹
         (D.C.inv_mem hc) c₀ hc₀
     have hnw : ⁅n, c⁻¹ * c₀ * c⁆ ∈ D.W := D.N_commutator_C0 n hn _ hc₀'
-    rw [commutatorElement_conj_left]
+    rw [commutator_conj_left]
     exact (Subgroup.le_normalizer_iff.mp D.C_le_normalizer_W) c hc _ hnw
 
 private theorem K_le_M (D : Fs81CentData X) : D.K ≤ D.M := by
@@ -754,7 +745,7 @@ private theorem N_inf_K_eq_bot (D : Fs81CentData X) (hN2 : IsPGroup 2 D.N)
   intro z hz
   rw [Subgroup.mem_inf] at hz
   obtain ⟨hzN, hzK⟩ := hz
-  rcases CFSG.GroupTheory.mem_closure_pair_of_conj_eq_inv D.k_sq D.hkb (D.hKcl hzK) with
+  rcases ComponentClassification.CentralCover.exists_zpow_of_mem_closure_pair D.k_sq D.hkb (D.hKcl hzK) with
     ⟨m, rfl | rfl⟩
   · exact Subgroup.mem_bot.mpr (D.b_zpow_eq_one_of_mem_N hN2 hzN)
   · exfalso

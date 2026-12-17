@@ -61,7 +61,7 @@ theorem comm_v2_not_mem {H : Subgroup G} (hH : H ∈ S.Hz) {W : Subgroup G}
   have hcomm : S.v2 * ((g : G) * S.v2 * (g : G)⁻¹) =
       (g : G) * S.v2 * (g : G)⁻¹ * S.v2⁻¹ := by
     have hV : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
-      F7.isElemAbelian_comm S.elemAbelian_V hx hy
+      StandardType.a8nr_comm_of_mem S.elemAbelian_V hx hy
     rw [hV _ S.v2_mem_V _ (S.conj_v2_mem_V g), inv_eq_of_mul_eq_one_right hv2]
   have h2 : ((g ^ 2 : ↥(Subgroup.normalizer (V : Set G))) : G) * S.v2 *
       ((g ^ 2 : ↥(Subgroup.normalizer (V : Set G))) : G)⁻¹ ∈ W := by
@@ -91,17 +91,6 @@ theorem comm_T_v2 {t : G} (ht : t ∈ T) : t * S.v2 * t⁻¹ * S.v2⁻¹ ∈ fsu
   have hv2V1 : S.v2⁻¹ ∉ fsuV1 T V := fun h =>
     S.v2_not_mem_V1 (by simpa using (fsuV1 T V).inv_mem h)
   exact key.2 ⟨fun h => absurd h hxV1, fun h => absurd h hv2V1⟩
-
-theorem x4_mem_unitriangular (s : Fin 3) : B42Ln.x4 s ∈ unitriangular 4 (ZMod 2) := by
-  rw [mem_unitriangular, B42Ln.coe_x4]
-  refine ⟨fun i j hji => ?_, fun i => ?_⟩
-  · simp only [B42Ln.xM4, Matrix.of_apply]
-    split_ifs with h1 h2
-    · exact absurd h1 hji.ne'
-    · obtain ⟨rfl, rfl⟩ := h2
-      exact absurd Fin.castSucc_lt_succ (lt_asymm hji)
-    · rfl
-  · simp [B42Ln.xM4]
 
 theorem false_of_wedge {M : Type} [CommGroup M] [Module (ZMod 2) (Additive M)]
     {X : Subgroup (MulAut M)} (e' : ↥X ≃* SpecialLinearGroup (Fin 4) (ZMod 2))

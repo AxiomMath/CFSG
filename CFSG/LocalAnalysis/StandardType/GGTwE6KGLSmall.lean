@@ -28,7 +28,7 @@ private theorem largeEvenLabelAll_inn_pow_three_eq_one_twB2
   obtain ⟨r, rfl⟩ := hs
   have h3 : ¬ 3 ∣ Nat.card (LargeEvenCenterQuot (LargeEvenSzGroup ((n - 1) / 2) K)) := fun h =>
     CFSG.RankThree.PartTwo.KFacts.not_three_dvd_card_suzukiGroup hK
-      (largeEvenSzGroup_eq ((n - 1) / 2) K ▸ h.trans (Subgroup.card_quotient_dvd_card _))
+      (Assembly.largeEvenSzGroup_eq_suzukiGroup ((n - 1) / 2) K ▸ h.trans (Subgroup.card_quotient_dvd_card _))
   rcases (Nat.dvd_prime Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one hs3) with h1 | h3'
   · exact orderOf_eq_one_iff.1 h1
   · exact absurd (h3' ▸ (orderOf_map_dvd _ r).trans (orderOf_dvd_natCard r)) h3

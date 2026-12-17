@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLang
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParams
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeExcRoots
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeParamsOrthogonal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +26,7 @@ theorem adjoint_derivedSeries_two_eq_bot
     {N : Subgroup ↥(adjointGroup τ K)}
     (hNs : IsSubnormal N (Subgroup.centralizer ({w} : Set ↥(adjointGroup τ K))))
     (hsolv : Group.IsSolvable N) (hodd : IsOddGenerated N) : Subgroup.derivedSeries ↥N 2 = ⊥ := by
-  have hK2 : ringChar K ≠ 2 := CFSG.ClassicalInvolution.Upgrade.ringChar_ne_two_of_odd_card hKodd
+  have hK2 : ringChar K ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hKodd
   obtain ⟨g, b, hb, hgb⟩ :=
     CFSG.ClassicalInvolution.ModelFacts.exists_conj_eq_rootDiagUnit_of_involution hτ hKodd w hw
   set w' : ↥(adjointGroup τ K) := g * w * g⁻¹ with hw'
@@ -34,7 +36,7 @@ theorem adjoint_derivedSeries_two_eq_bot
     (MulAut.conj g).injective
   have hCeq : (Subgroup.centralizer ({w} : Set ↥(adjointGroup τ K))).map f =
       toralCentralizer τ K b := by
-    have h1 := map_centralizer_singleton_mulEquiv₃ (MulAut.conj g) w
+    have h1 := lmap_centralizer (MulAut.conj g) w
     have h2 := CFSG.ClassicalInvolution.ModelFacts.centralizer_eq_subgroupOf_toralCentralizer
       (τ := τ) b w' hgb
     have h3 : (MulAut.conj g) w = w' := by rw [MulAut.conj_apply]
@@ -44,8 +46,8 @@ theorem adjoint_derivedSeries_two_eq_bot
       (CFSG.ClassicalInvolution.ModelFacts.toralCentralizer_le_adjointGroup b)]
   have hJs : IsSubnormal (N.map f) (toralCentralizer τ K b) := by
     rw [← hCeq]
-    exact CFSG.ClassicalInvolution.ModelFacts.isSubnormal_map f hNs
-  have hJC : N.map f ≤ toralCentralizer τ K b := CFSG.ClassicalInvolution.isSubnormal_le hJs
+    exact Open.IsSubnormal.map f hNs
+  have hJC : N.map f ≤ toralCentralizer τ K b := Open.IsSubnormal.le hJs
   have hsolvJ : Group.IsSolvable ↥(N.map f) :=
     Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.equivMapOfInjective N f hf).symm.toMonoidHom)

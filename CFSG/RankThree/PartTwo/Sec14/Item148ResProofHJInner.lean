@@ -78,7 +78,7 @@ theorem step148HJTypeJ_of_outer (hO : Step148HJTypeJOuter) : Step148HJTypeJ := b
   have hYde : Yd ≤ Subgroup.centralizer {d} := hYdYC.trans inf_le_right
   have hYdp : Group.IsPerfect Yd := isPerfect_of_mem_thetaComponentsIn hYd
   have hYdq : IsQuasisimple (↥Yd ⧸ aschbacherSolvableCore 3 ↥Yd) :=
-    Sec6.isQuasisimple_of_mem_thetaComponentsIn hYd
+    Sec18.quasisimple_of_mem_thetaComponentsIn hYd
   have hYdαp : Group.IsPerfect ↥(img148 A Y Yd) := isPerfect_img148 hYdM
   obtain ⟨hJq, hJθ⟩ := img148_isQuasisimple (A := A) (Y := Y) hJ h3J
   have hJc : img148 A Y J ≤ Subgroup.centralizer {alpha148 A Y d hd} := by

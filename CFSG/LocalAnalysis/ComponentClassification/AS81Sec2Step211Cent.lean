@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step211Irr
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -33,7 +34,7 @@ theorem conj_sq_eq_of_fpf {V : Subgroup G} (hVab : ∀ v ∈ V, ∀ w ∈ V, v *
   have htC : ∀ W : Subgroup G, W ≤ V → t ∈ normalizer (W : Set G) →
       t ∈ normalizer ((W ⊓ centralizer ({k} : Set G) : Subgroup G) : Set G) := by
     intro W hWV htW
-    refine Sec2.mem_normalizer_of_forall_conj_mem fun b hb =>
+    refine mem_normalizer_of_forall_conj_mem fun b hb =>
       Subgroup.mem_inf.mpr ⟨(mem_normalizer_iff.mp htW b).mp hb.1, ?_⟩
     rw [mem_centralizer_singleton_iff]
     have h1 := htk b (hWV hb.1)
@@ -97,7 +98,7 @@ theorem conj_sq_eq_of_fpf {V : Subgroup G} (hVab : ∀ v ∈ V, ∀ w ∈ V, v *
       rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
       exact ⟨w, rfl⟩
     have hδM : ∀ w : ↥V, (w : G)⁻¹ * (k * w * k⁻¹) ∈ M := fun w => ⟨δ w, ⟨w, rfl⟩, rfl⟩
-    have htM : t ∈ normalizer (M : Set G) := Sec2.mem_normalizer_of_forall_conj_mem fun m hm => by
+    have htM : t ∈ normalizer (M : Set G) := mem_normalizer_of_forall_conj_mem fun m hm => by
       obtain ⟨w, rfl⟩ := hmemM m hm
       have hw : t * w * t⁻¹ ∈ V := (mem_normalizer_iff.mp htV w).mp w.2
       have h1 := htk w w.2
@@ -107,7 +108,7 @@ theorem conj_sq_eq_of_fpf {V : Subgroup G} (hVab : ∀ v ∈ V, ∀ w ∈ V, v *
         group
       rw [e1]
       exact hδM ⟨_, hw⟩
-    have hkM : k ∈ normalizer (M : Set G) := Sec2.mem_normalizer_of_forall_conj_mem fun m hm => by
+    have hkM : k ∈ normalizer (M : Set G) := mem_normalizer_of_forall_conj_mem fun m hm => by
       obtain ⟨w, rfl⟩ := hmemM m hm
       have hw : k * w * k⁻¹ ∈ V := (mem_normalizer_iff.mp hkV w).mp w.2
       have e1 : k * ((w : G)⁻¹ * (k * w * k⁻¹)) * k⁻¹ =
@@ -153,14 +154,14 @@ theorem exists_mem_alternatingGroup_orderOf_four :
 
 @[expose] noncomputable def sec2KAction (E F : Subgroup G) (e : ↥(sec2PlanesP E F) ≃ Fin 6) :
     ↥(sec2K E) →* alternatingGroup (Fin 6) :=
-  ((sec2PlanesActionFin E F e).comp (inclusion (sec2K_le_normalizer_sec2P E))).codRestrict _
+  ((sec2PlanesActionFin E F e).comp (inclusion (Sec2.sec2K_le_normalizer E))).codRestrict _
     fun k => mem_alternatingGroup_of_mem_sec2K e k.2
 
 omit [Finite G] in
 theorem coe_sec2KAction_apply (E F : Subgroup G) (e : ↥(sec2PlanesP E F) ≃ Fin 6)
     (k : ↥(sec2K E)) :
     (sec2KAction E F e k : Equiv.Perm (Fin 6)) =
-      sec2PlanesActionFin E F e ⟨k, sec2K_le_normalizer_sec2P E k.2⟩ :=
+      sec2PlanesActionFin E F e ⟨k, Sec2.sec2K_le_normalizer E k.2⟩ :=
   rfl
 
 section Frame
@@ -212,7 +213,7 @@ theorem sec2KAction_eq_one_of_mem_centralizer {k : ↥(sec2K E)}
     refine ⟨fun n hn l => ?_⟩
     rw [hD, mem_subgroupOf] at hn ⊢
     refine Subgroup.mem_inf.mpr ⟨(l * n * l⁻¹).2, mem_centralizer_iff.mpr fun w hw => ?_⟩
-    have hlN := hNP (sec2K_le_normalizer_sec2P E l.2)
+    have hlN := hNP (Sec2.sec2K_le_normalizer E l.2)
     have hw' : (l : G)⁻¹ * w * l ∈ E ⊓ A := by
       have := (mem_normalizer_iff.mp (inv_mem hlN) w).mp hw
       simpa using this
@@ -239,7 +240,7 @@ theorem sec2KAction_eq_one_of_mem_centralizer {k : ↥(sec2K E)}
     obtain ⟨m, hmD, hm⟩ := hmem
     replace hmD : m ∈ D := hmD
     rw [hD, mem_subgroupOf] at hmD
-    have hmP := sec2K_le_normalizer_sec2P E m.2
+    have hmP := Sec2.sec2K_le_normalizer E m.2
     set n : ↥(normalizer (sec2P E : Set G)) := ⟨a * (m : G)⁻¹, mul_mem haP (inv_mem hmP)⟩
       with hn
     have hnG : (n : G) = a * (m : G)⁻¹ := rfl
@@ -351,7 +352,7 @@ theorem exists_two_element : ∃ k : ↥(sec2K E), (∃ j : ℕ, k ^ 2 ^ j = 1) 
 theorem mem_centralizer_of_sec2KAction_eq_one {t : ↥(sec2K E)} (ht : sec2KAction E F e t = 1) :
     (t : G) ∈ centralizer ((E ⊓ A : Subgroup G) : Set G) := by
   have hNP := normalizer_sec2P_le_normalizer_inf h11 hE16 hF hL hodd hx hxS h4
-  have htP := sec2K_le_normalizer_sec2P E t.2
+  have htP := Sec2.sec2K_le_normalizer E t.2
   set tN : ↥(normalizer (sec2P E : Set G)) := ⟨t, htP⟩ with htN
   have hρt : sec2PlanesActionFin E F e tN = 1 := congrArg Subtype.val ht
   have hω3 : omegaPerm ^ 3 = 1 := by rw [pow_succ, pow_two]; exact omegaPerm_cube
@@ -377,7 +378,7 @@ theorem mem_centralizer_of_sec2KAction_eq_one {t : ↥(sec2K E)} (ht : sec2KActi
   have hcomm : ∀ k ∈ sec2K E, ∀ w ∈ E ⊓ A,
       (t : G) * (k * w * k⁻¹) * (t : G)⁻¹ = k * ((t : G) * w * (t : G)⁻¹) * k⁻¹ := by
     intro k hk w hw
-    have hkP := sec2K_le_normalizer_sec2P E hk
+    have hkP := Sec2.sec2K_le_normalizer E hk
     have hψ := psi_commute_of_mem_sec2K h11 hE16 hF hL hodd hc tN hρt hk
     set kN : ↥(normalizer (sec2P E : Set G)) := ⟨k, hkP⟩ with hkN
     set d : ↥(normalizer (sec2P E : Set G)) := tN⁻¹ * kN⁻¹ * tN * kN with hd
@@ -400,9 +401,9 @@ theorem mem_centralizer_of_sec2KAction_eq_one {t : ↥(sec2K E)} (ht : sec2KActi
   by_contra hnot
   have hWK : sec2K E ≤ normalizer
       (((E ⊓ A) ⊓ centralizer ({(t : G)} : Set G) : Subgroup G) : Set G) := fun k hk =>
-    Sec2.mem_normalizer_of_forall_conj_mem fun w hw => by
+    mem_normalizer_of_forall_conj_mem fun w hw => by
       have hkw : k * w * k⁻¹ ∈ E ⊓ A :=
-        (mem_normalizer_iff.mp (hNP (sec2K_le_normalizer_sec2P E hk)) w).mp hw.1
+        (mem_normalizer_iff.mp (hNP (Sec2.sec2K_le_normalizer E hk)) w).mp hw.1
       refine Subgroup.mem_inf.mpr ⟨hkw, mem_centralizer_singleton_iff.mpr ?_⟩
       have h1 := hcomm k hk w hw.1
       have h2 : (t : G) * w * (t : G)⁻¹ = w := by
@@ -427,7 +428,7 @@ theorem mem_centralizer_of_sec2KAction_eq_one {t : ↥(sec2K E)} (ht : sec2KActi
     have h2 : ∀ v ∈ E ⊓ A, v * v = 1 := fun v hv => by rw [← sq]; exact hEe.2 v hv.1
     have hkG : (k : G) ^ 2 ^ j = 1 := by rw [← Subgroup.coe_pow, hj, OneMemClass.coe_one]
     have hsq := fun {v : G} (hv : v ∈ E ⊓ A) => conj_sq_eq_of_fpf hab h2 (card_inf_left hF hodd)
-      (hNP htP) (hNP (sec2K_le_normalizer_sec2P E k.2)) ht3 htfix (hcomm k k.2) hkG hv
+      (hNP htP) (hNP (Sec2.sec2K_le_normalizer E k.2)) ht3 htfix (hcomm k k.2) hkG hv
     have hk2C : ((k ^ 2 : ↥(sec2K E)) : G) ∈ centralizer ((E ⊓ A : Subgroup G) : Set G) :=
       mem_centralizer_iff.mpr fun v hv => by
         rw [Subgroup.coe_pow]

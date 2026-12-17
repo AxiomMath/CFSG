@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.DSBA5Vertex
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,12 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
 open scoped commutatorElement
 
 namespace DSANoField
-
-theorem relIndex_sup_of_le_normalizer {G : Type} [Group G] {H N : Subgroup G}
-    (hH : H ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hH
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hH
-  exact (Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hH).toEquiv).symm
 
 theorem side (hSylowS : DSLeaf LeafSylowS) (hM2 : DSLeaf LeafM2) {G : Type} [Group G] [Finite4 G]
     {La Lb S : Subgroup G} (h : Hyp111R La Lb S) (hna : ¬ Group.IsSolvable ↥La) {d : G}
@@ -48,7 +44,7 @@ theorem side (hSylowS : DSLeaf LeafSylowS) (hM2 : DSLeaf LeafM2) {G : Type} [Gro
   have hSLQ : S ⊓ La ≤ Subgroup.normalizer (Q : Set G) :=
     (inf_le_right.trans (le_sup_left : La ≤ P)).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P)
   have hrelSup : Q.relIndex (S ⊓ La ⊔ Q) = 4 := by
-    rw [relIndex_sup_of_le_normalizer hSLQ, hrelA]
+    rw [relIndex_sup_right_of_le_normalizer hSLQ, hrelA]
   have hsupS : S ⊓ La ⊔ Q ≤ S := sup_le inf_le_left hQS
   have hSeq : S = S ⊓ La ⊔ Q := by
     have h1 := Subgroup.relIndex_mul_relIndex (H := Q) (K := S ⊓ La ⊔ Q) (L := S) le_sup_right hsupS
@@ -61,7 +57,7 @@ theorem side (hSylowS : DSLeaf LeafSylowS) (hM2 : DSLeaf LeafM2) {G : Type} [Gro
     have h2 : borelOf La S ≤ Subgroup.normalizer (Q : Set G) :=
       ((F1.borelOf_le La S).trans (le_sup_left : La ≤ P)).trans
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P)
-    have h3 := F1.le_normalizer_sup h1 h2
+    have h3 := A1a.le_normalizer_sup h1 h2
     rw [← hSeq] at h3
     exact h3
   exact ⟨hSeq, hBa⟩

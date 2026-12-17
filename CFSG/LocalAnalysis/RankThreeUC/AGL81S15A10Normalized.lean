@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15A10TwoFourSFive
 public import CFSG.GroupTheory.OddIndexFixedPoint
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

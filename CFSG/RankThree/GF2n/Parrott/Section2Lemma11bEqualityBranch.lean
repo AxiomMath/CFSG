@@ -26,6 +26,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeDim
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.RankThree.GF2n.Parrott.FixDimConj
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -36,19 +39,6 @@ open CFSG.ComponentClassification.CatFactsSmall.PSp43
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-omit [Finite G] in
-private theorem commutatorElement_mul_right' (k a b : G) :
-    ⁅k, a * b⁆ = ⁅k, a⁆ * (a * ⁅k, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-omit [Finite G] in
-private theorem conj_eq_of_mem_zpowers_z {x y : G} (hx : x ∈ H z) (hy : y ∈ Subgroup.zpowers z) :
-    x * y * x⁻¹ = y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hc : Commute x z := Subgroup.mem_centralizer_singleton_iff.mp hx
-  rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
 
 omit [Finite G] in
 private theorem relIndex_inf_centralizer_eq_ncard (K : Subgroup G) (x : G) [Finite K] :
@@ -85,14 +75,6 @@ private theorem relIndex_inf_centralizer_eq_ncard (K : Subgroup G) (x : G) [Fini
     _ = Nat.card O := Nat.card_congr (Equiv.ofBijective f hf)
     _ = O.ncard := Nat.card_coe_set_eq O
 
-private theorem exists_mul_mod_nine_eq_three {r : ℕ} (hr0 : r % 9 ≠ 0) :
-    ∃ e : ℕ, r * e % 9 = 3 := by
-  have key : ∀ s : Fin 9, s.val ≠ 0 → ∃ e : Fin 9, s.val * e.val % 9 = 3 := by decide
-  obtain ⟨e, he⟩ := key ⟨r % 9, Nat.mod_lt _ (by norm_num)⟩ hr0
-  refine ⟨e.val, ?_⟩
-  rw [Nat.mul_mod, Nat.mod_eq_of_lt e.isLt]
-  exact he
-
 private structure EqData (z σ : G) (J₀ J₁ : Subgroup G) : Prop where
   hyp : Tim79a.ParrottHyp z
   J₀_eq : J₀ = CJ z σ
@@ -104,41 +86,6 @@ private structure EqData (z σ : G) (J₀ J₁ : Subgroup G) : Prop where
   card₁ : Nat.card J₁ = 256
   normal₀ : H z ≤ Subgroup.normalizer (J₀ : Set G)
   normal₁ : H z ≤ Subgroup.normalizer (J₁ : Set G)
-
-omit [Finite G] in
-private theorem card_sup_mul_card_inf_of_commute' {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have hBN : B ≤ Subgroup.normalizer (A : Set G) := by
-    intro b hb
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · intro hx
-      have h1 : b * x * b⁻¹ = x := by rw [← hc x hx b hb]; group
-      rwa [h1]
-    · intro hx
-      have hcomm := hc _ hx b hb
-      have h1 : x = b * x * b⁻¹ := by
-        calc x = b⁻¹ * ((b * x * b⁻¹) * b) := by group
-          _ = b⁻¹ * (b * (b * x * b⁻¹)) := by rw [hcomm]
-          _ = b * x * b⁻¹ := by group
-      rwa [h1]
-  set M := B ⊔ A with hM
-  have hBM : B ≤ M := le_sup_left
-  have hAM : A ≤ M := le_sup_right
-  have : (A.subgroupOf M).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hBN
-  have hsup : B.subgroupOf M ⊔ A.subgroupOf M = ⊤ :=
-    codisjoint_iff.1 (Subgroup.codisjoint_subgroupOf_sup B A)
-  have h1 := Subgroup.relIndex_sup_right (H := B.subgroupOf M) (K := A.subgroupOf M)
-  rw [hsup, Subgroup.relIndex_top_right, Subgroup.relIndex_subgroupOf hBM] at h1
-  have h2 := Subgroup.card_mul_index (A.subgroupOf M)
-  have h3 : Nat.card ↥(A.subgroupOf M) = Nat.card ↥A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv
-  rw [h1, h3] at h2
-  have h4 := Subgroup.relIndex_mul_card A B
-  rw [sup_comm] at hM
-  rw [← hM, ← h2, mul_assoc, h4]
 
 private theorem eqData_of_equalityBranch
     (h : Tim79a.ParrottHyp z)
@@ -440,7 +387,7 @@ private theorem card_sq_eq_one_le (d : EqData z σ J₀ J₁) :
       · rw [h1, mul_one, mul_inv_cancel]
       · rw [h1, ← hzc x, mul_inv_cancel_right]
     show ν ⁅(w : G), ((x * y : ↥J₁) : G)⁆ = ν ⁅(w : G), (x : G)⁆ * ν ⁅(w : G), (y : G)⁆
-    rw [Subgroup.coe_mul, commutatorElement_mul_right', hcy, hν _ _ (hcm x w) (hcm y w)]
+    rw [Subgroup.coe_mul, cmE_mul_right, hcy, hν _ _ (hcm x w) (hcm y w)]
   have hinner : ∀ w : ↥J₁, (∑ x : ↥J₁, ε x w) =
       if (w : G) ∈ centerIn (J z) then 256 else 0 := by
     intro w
@@ -1264,7 +1211,7 @@ private theorem no_conj_z_eq (d : EqData z σ J₀ J₁)
     rw [card_H d.hyp, show (2 : ℕ) ^ 10 * 51840 = 2 ^ 17 * 3 ^ 4 * 5 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
       Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.coe_add, Pi.add_apply]
+    simp only [FunLike.coe_add, Pi.add_apply]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 2 ^ 17),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 3 ^ 4),
       Nat.Prime.factorization_self (by norm_num : Nat.Prime 5)]
@@ -1377,7 +1324,7 @@ private theorem no_conj_z_eq (d : EqData z σ J₀ J₁)
     omega
   ·
     obtain ⟨y, hyN, hyT⟩ :=
-      _root_.IsConcreteLE.exists_of_lt (CFSG.GroupTheory.lt_inf_normalizer_of_isPGroup hSg2 hlt)
+      _root_.exists_mem_notMem_of_lt (CFSG.GroupTheory.lt_inf_normalizer_of_isPGroup hSg2 hlt)
     obtain ⟨hySg, hyNT⟩ := Subgroup.mem_inf.mp hyN
     obtain ⟨hyb, hyj⟩ := Subgroup.mem_inf.mp (hSgM hySg)
     have hyz : y * z ≠ z * y := by
@@ -1441,7 +1388,7 @@ private theorem exists_not_commute_of_orderOf_eq_two
     rw [htop, Subgroup.card_top, card_QA45]
   obtain ⟨h1, h2, h3, h4⟩ := qa45_involution_centralizers
   rcases qa45_involution_classes a ha with hc | hc | hc | hc <;>
-    rw [CFSG.GroupTheory.card_centralizer_singleton_congr_of_isConj hc] at hcard <;> omega
+    rw [natCard_centralizer_eq_of_isConj hc] at hcard <;> omega
 
 private theorem mem_J_of_conj_mem_center
     (h : Tim79a.ParrottHyp z) [hN : ((J z).subgroupOf (H z)).Normal]

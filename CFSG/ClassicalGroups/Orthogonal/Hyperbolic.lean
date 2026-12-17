@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -276,3 +277,91 @@ theorem exists_totallySingular_of_hypPairs {P₁ P₂ P₃ : HypPair Q} (h₁₂
     · exact P₃.polar_ee
 
 end CFSG.ClassicalGroups.Orthogonal
+
+end
+
+namespace CFSG.LieType.SeitzGeneration
+open Module
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem nondegenerate_restrict {U : Submodule K V} (hU : PolarNondegOn Q U) :
+    (LinearMap.BilinForm.restrict (polarBilin Q) U).Nondegenerate := by
+  have hrefl : (LinearMap.BilinForm.restrict (polarBilin Q) U).IsRefl := fun x y h => by
+    simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply,
+      polarBilin_apply_apply] at h ⊢
+    rw [polar_comm]
+    exact h
+  refine hrefl.nondegenerate_iff_separatingLeft.mpr fun x hx => ?_
+  refine Subtype.ext (hU x x.2 fun y hy => ?_)
+  have := hx ⟨y, hy⟩
+  simpa [polarBilin_apply_apply] using this
+
+end CFSG.LieType.SeitzGeneration
+
+namespace CFSG.OddStandard.SmallF3.HypA2Leaves
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem cl24_polar_e_of_mem_perp (P : HypPair Q) {w : V} (hw : w ∈ P.perp) :
+    polar Q P.e w = 0 :=
+  (HypPair.mem_perp.1 hw).1
+
+end CFSG.OddStandard.SmallF3.HypA2Leaves
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmMinus
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {K : Type} {V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem exists_mem_map_ne_zero {S : Submodule K V} (hS : PolarNondegOn Q S) {m : V} (hm : m ∈ S)
+    (hm0 : m ≠ 0) : ∃ n ∈ S, Q n ≠ 0 := by
+  obtain ⟨y, hyS, hy⟩ := hS.exists_polar_ne_zero hm hm0
+  by_cases h : Q m = 0
+  · by_cases h' : Q y = 0
+    · refine ⟨m + y, S.add_mem hm hyS, fun h'' => hy ?_⟩
+      have := QuadraticMap.map_add Q m y
+      rw [h'', h, h'] at this
+      simpa using this.symm
+    · exact ⟨y, hyS, h'⟩
+  · exact ⟨m, hm, h⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmMinus
+
+namespace CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open scoped commutatorElement
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+
+public theorem _root_.CFSG.RankThree.GF2n.Stroth80.exists_perp_polar_eq_one (hQ : (polarBilin Q).Nondegenerate) (P : HypPair Q)
+    {x : V} (hx : x ∈ P.perp) (hx0 : x ≠ 0) : ∃ y ∈ P.perp, polar Q x y = 1 := by
+  obtain ⟨y₀, hy₀, hne⟩ := (HypPair.polarNondegOn_perp hQ P).exists_polar_ne_zero hx hx0
+  exact ⟨(polar Q x y₀)⁻¹ • y₀, P.perp.smul_mem _ hy₀, by
+    rw [polar_smul_right_eq, inv_mul_cancel₀ hne]⟩
+
+end CFSG.ClassicalGroups.Orthogonal
+
+namespace CFSG.ClassicalInvolution.Balance.StrongBalance.Orth
+open QuadraticMap
+open CFSG.ClassicalGroups.Orthogonal
+variable {F : Type} {V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
+
+public theorem polarNondegOn_sup {W T : Submodule F V} (hW : PolarNondegOn Q W)
+    (hT : PolarNondegOn Q T) (hWT : ∀ w ∈ W, ∀ t ∈ T, polar Q w t = 0) :
+    PolarNondegOn Q (W ⊔ T) := by
+  intro x hx hxo
+  obtain ⟨w, hw, t, ht, rfl⟩ := Submodule.mem_sup.mp hx
+  have hTW : ∀ t ∈ T, ∀ y ∈ W, polar Q t y = 0 := fun t ht y hy => by
+    rw [polar_comm]
+    exact hWT y hy t ht
+  have hw0 : w = 0 := hW w hw fun y hy => by
+    have := hxo y (Submodule.mem_sup_left hy)
+    rwa [polar_add_left, hTW t ht y hy, add_zero] at this
+  have ht0 : t = 0 := hT t ht fun y hy => by
+    have := hxo y (Submodule.mem_sup_right hy)
+    rwa [polar_add_left, hWT w hw y hy, zero_add] at this
+  rw [hw0, ht0, add_zero]
+
+end CFSG.ClassicalInvolution.Balance.StrongBalance.Orth

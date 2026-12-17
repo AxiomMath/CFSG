@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2L3Sel
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.Quasithin.Vol2.Ch12Sec2E22BorelLiftBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,24 +12,6 @@ namespace CFSG.Quasithin.Gap6R2.L3
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem odd_mem_of_sup {K0 T : Subgroup G} (hT : IsPGroup 2 T)
-    (hTK : T ≤ Subgroup.normalizer (K0 : Set G)) {a : G} (ha : a ∈ K0 ⊔ T)
-    (hodd : Odd (orderOf a)) : a ∈ K0 := by
-  have hnorm : K0 ⊔ T ≤ Subgroup.normalizer (K0 : Set G) := sup_le Subgroup.le_normalizer hTK
-  have h1 : K0.relIndex (T ⊔ K0) = K0.relIndex T :=
-    A4.relIndex_sup_eq_of_le_normalizer' hTK
-  obtain ⟨k, hk⟩ : ∃ k : ℕ, K0.relIndex (K0 ⊔ T) = 2 ^ k := by
-    have h2 : K0.relIndex T ∣ Nat.card T := Subgroup.relIndex_dvd_card _ _
-    obtain ⟨n, hn⟩ := hT.exists_card_eq
-    obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (hn ▸ h2)
-    refine ⟨k, ?_⟩
-    rw [sup_comm, h1, hk]
-  have hC : Subgroup.zpowers a ≤ K0 ⊔ T := (Subgroup.zpowers_le).mpr ha
-  have hCodd : Odd (Nat.card (Subgroup.zpowers a)) := by
-    rw [Nat.card_zpowers]
-    exact hodd
-  exact E2.BorelLift.le_of_odd le_sup_left hnorm hk hC hCodd (Subgroup.mem_zpowers a)
 
 theorem oddComm_of_case_two_of_odd_mem {K T N K0 : Subgroup G} (hmin : MinParabolic K T N)
     (hKK0 : K = K0 ⊔ T) (hTK : T ≤ Subgroup.normalizer (K0 : Set G))
@@ -46,8 +29,8 @@ theorem oddComm_of_case_two_of_odd_mem {K T N K0 : Subgroup G} (hmin : MinParabo
     le_pCoreOf_of_le_normalizer 2 (hQT.trans hTN)
       (fun x hx => le_normalizer_pCoreOf 2 K (hNK hx)) (pCoreOf_isPGroup 2 K)
   intro a ha hoa b hb hob
-  have haK0 : a ∈ K0 := odd_mem_of_sup hsyl.2.1 hTK (hKK0 ▸ hNK ha) hoa
-  have hbK0 : b ∈ K0 := odd_mem_of_sup hsyl.2.1 hTK (hKK0 ▸ hNK hb) hob
+  have haK0 : a ∈ K0 := odd_mem_of_mem_sup_normalizer hsyl.2.1 hTK (hKK0 ▸ hNK ha) hoa
+  have hbK0 : b ∈ K0 := odd_mem_of_mem_sup_normalizer hsyl.2.1 hTK (hKK0 ▸ hNK hb) hob
   have haJ := (hker a).mp (hJ a ⟨ha, haK0⟩ hoa)
   exact hQN (haJ.2 b (Subgroup.mem_sup_left hbK0))
 

@@ -19,11 +19,6 @@ variable {F : Type} [Field F] [Finite F] {Y : Type} [Group Y] (e : Y ≃* PSL2 F
 
 theorem mem_linL2 (α : MulAut Y) : α ∈ linL2 e ↔ (autEquiv e α).right = 1 := Iff.rfl
 
-omit [Finite F] in
-theorem eq_inl_of_right_eq_one {x : PGammaL2 F} (hx : x.right = 1) :
-    x = SemidirectProduct.inl x.left := by
-  conv_lhs => rw [← SemidirectProduct.inl_left_mul_inr_right x, hx, map_one, mul_one]
-
 theorem mem_innAut5_iff (α : MulAut Y) :
     α ∈ innAut5 Y ↔ autEquiv e α ∈ pGammaL2PSLRange F := by
   constructor
@@ -43,7 +38,7 @@ theorem inn_le_linL2 : innAut5 Y ≤ linL2 e := by
 theorem linL2_normal : (linL2 e).Normal := MonoidHom.normal_ker _
 
 theorem sq_mem_of_linL2 (α : MulAut Y) (hα : α ∈ linL2 e) : α * α ∈ innAut5 Y := by
-  rw [mem_innAut5_iff e, map_mul, eq_inl_of_right_eq_one ((mem_linL2 e α).mp hα), ← map_mul]
+  rw [mem_innAut5_iff e, map_mul, HSDihedral.Model.eq_inl_of_right ((mem_linL2 e α).mp hα), ← map_mul]
   obtain ⟨y, hy⟩ := sq_mem_psl2Range (autEquiv e α).left
   exact ⟨y, by rw [← sq, ← hy]; rfl⟩
 
@@ -120,9 +115,9 @@ theorem not_commute_l2 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card
     (hβ2 : β * β = 1) : α * β ≠ β * α := by
   intro hcomm
   apply hαI
-  rw [mem_innAut5_iff e, eq_inl_of_right_eq_one ((mem_linL2 e α).mp hα)]
+  rw [mem_innAut5_iff e, HSDihedral.Model.eq_inl_of_right ((mem_linL2 e α).mp hα)]
   refine mem_pslRange_of_commute_fieldInv hp hp2 hF (autEquiv e β)
     (by rw [← map_mul, hβ2, map_one]) hβ _ ?_
-  rw [← eq_inl_of_right_eq_one ((mem_linL2 e α).mp hα), ← map_mul, ← map_mul, hcomm]
+  rw [← HSDihedral.Model.eq_inl_of_right ((mem_linL2 e α).mp hα), ← map_mul, ← map_mul, hcomm]
 
 end CFSG.ComponentClassification.FooteLit.Aut5L2

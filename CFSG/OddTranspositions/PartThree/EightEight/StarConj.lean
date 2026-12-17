@@ -41,10 +41,8 @@ import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvUnit
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Unitary
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
-import CFSG.OddTranspositions.AlmostSimple
 import CFSG.OddTranspositions.BlockAction2
 import CFSG.OddTranspositions.CommutatorSize
-import CFSG.OddTranspositions.Disconnected
 import CFSG.OddTranspositions.O4PairTenThreeTranspositions
 import CFSG.OddTranspositions.Reduction
 import CFSG.OddTranspositions.WidthTwoNoProduct

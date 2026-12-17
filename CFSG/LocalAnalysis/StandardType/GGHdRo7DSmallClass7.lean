@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallDefs
 import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallClassAux
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.StandardType.HdRo7D.Small
 open CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma hdRo7DSmClass7Aux_pm (c : ZMod 3) (hc : c ≠ 0) : c = 1 ∨ c = -1 := by
-  have h : c = 0 ∨ c = 1 ∨ c = -1 := by
-    revert c
-    decide
-  rcases h with rfl | rfl | rfl
-  · exact absurd rfl hc
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 private lemma hdRo7DSmClass7Aux_dE_zero_eq :
     (dE 7 0 : DV 7) = (![1, 0, 0, 0, 0, 0, 0, 0] : DV 7) := by
@@ -251,7 +244,7 @@ private lemma hdRo7DSmClass7Aux_eq_D {Φ : Set (DV 7)} (hT : DSmTransLeaf)
         · exact hne g0
     · rcases hdRo7DSmClass7Aux_supp_cases_R1 hT hΦ hg g0 with hk | hk | hk
       · exfalso
-        have hc := hdRo7DSmClass7Aux_pm (g 0) g0
+        have hc := omm_sign_eq (g 0) g0
         rw [eq_smul_dE_of_dSupp_zero hk] at hg
         rcases hc with hc | hc
         · rw [hc, one_smul] at hg
@@ -289,7 +282,7 @@ private lemma hdRo7DSmClass7Aux_eq_B {Φ : Set (DV 7)} (hT : DSmTransLeaf)
       · exact hE1mem g g0 gs
     · rcases (dIsO_iff g).mp hO with ⟨g0, gs⟩ | ⟨g0, gs⟩
       · exact hdRo7DSmClass7Aux_OU_of_e0 hT hΦ hE1mem he0 g0 gs
-      · have hc := hdRo7DSmClass7Aux_pm (g 0) g0
+      · have hc := omm_sign_eq (g 0) g0
         have hge := eq_smul_dE_of_dSupp_zero gs
         rw [hge]
         exact hdRo7DSmClass7Aux_smul_e0_mem hΦ hc
@@ -312,7 +305,7 @@ private lemma hdRo7DSmClass7Aux_eq_E8 {Φ : Set (DV 7)} (hT : DSmTransLeaf)
         · exact hne g0
     · rcases hdRo7DSmClass7Aux_supp_cases_R1 hT hΦ hg g0 with hk | hk | hk
       · exfalso
-        have hc := hdRo7DSmClass7Aux_pm (g 0) g0
+        have hc := omm_sign_eq (g 0) g0
         rw [eq_smul_dE_of_dSupp_zero hk] at hg
         rcases hc with hc | hc
         · rw [hc, one_smul] at hg

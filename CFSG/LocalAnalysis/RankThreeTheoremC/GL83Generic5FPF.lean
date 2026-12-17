@@ -20,13 +20,8 @@ variable {G : Type} [Group G] [Finite G]
 
 variable {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
 
-private theorem isSylowOf_of_sylow_le [Fact p.Prime] (Q : Sylow p G) {K : Subgroup G}
-    (hQK : (Q : Subgroup G) ≤ K) : IsSylowOf p (Q : Subgroup G) K :=
-  isSylowOf_iff.mpr ⟨hQK, Q.isPGroup, fun h =>
-    Q.not_dvd_index (h.trans (relIndex_dvd_index_of_le hQK))⟩
-
 omit [Finite G] in
-private theorem exists_isSylowOf_ge {Q K : Subgroup G} (hQK : Q ≤ K) (hQ : IsPGroup p Q) :
+public theorem exists_isSylowOf_ge {Q K : Subgroup G} (hQK : Q ≤ K) (hQ : IsPGroup p Q) :
     ∃ S : Subgroup G, IsSylowOf p S K ∧ Q ≤ S := by
   obtain ⟨S, hS⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
   exact ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩, fun q hq =>
@@ -47,7 +42,7 @@ theorem gen5_dichotomy (hG : Gen5Global G) (hl : Gen5Local G p P M x) {v : G}
   by_cases hQU : Q = U
   · exact Or.inl (hQU ▸ hQN)
   right
-  obtain ⟨q, hqQ, hqU⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hUQ (Ne.symm hQU))
+  obtain ⟨q, hqQ, hqU⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hUQ (Ne.symm hQU))
   obtain ⟨-, hPab⟩ := gen5_P_abelian hG hl
   have hQab : IsMulCommutative Q := (gen5_pgroup hG hl hQN.isPGroup).1
   have hPC : (P : Subgroup G) ≤ centralizer (U : Set G) := fun g hg => mem_centralizer_iff.mpr
@@ -55,7 +50,7 @@ theorem gen5_dichotomy (hG : Gen5Global G) (hl : Gen5Local G p P M x) {v : G}
   have hQC : Q ≤ centralizer (U : Set G) := fun g hg => mem_centralizer_iff.mpr
     fun u hu => congrArg Subtype.val (hQab.is_comm.comm ⟨u, hUQ hu⟩ ⟨g, hg⟩)
   obtain ⟨S, hS, hQS⟩ := exists_isSylowOf_ge hQC hQN.isPGroup
-  obtain ⟨k, hk, hkS⟩ := (isSylowOf_of_sylow_le P hPC).exists_mem_conj hS
+  obtain ⟨k, hk, hkS⟩ := (RankFourTheoremC.PPointFrobenius.pt_isSylowOf_of_le P hPC).exists_mem_conj hS
   obtain ⟨hdec, -, -, hgen⟩ := gen5_P_decomp hG hl
   have hUnorm : U ≤ normalizer (((P : Subgroup G) ⊓ Z : Subgroup G) : Set G) := fun u hu =>
     centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun z hz =>

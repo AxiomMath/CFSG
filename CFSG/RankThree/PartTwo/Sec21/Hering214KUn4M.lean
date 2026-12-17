@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KRoot
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KEig
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearData
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -38,12 +40,6 @@ theorem uTG_mulVec {v : Fin n → K} (hv : uB h v v = 0) (c : K) (x : Fin n → 
   have h2 : Matrix.GeneralLinearGroup.toLin (uTG h hv c) = hermTransvectionGL (uB h) hv c :=
     MulEquiv.apply_symm_apply _ _
   rw [← Matrix.mulVecLin_apply, ← h1, h2, coe_hermTransvectionGL, hermTransvection_apply]
-
-theorem gl_ext_mulVec' {g g' : GL (Fin n) K}
-    (H : ∀ x, (g : Matrix (Fin n) (Fin n) K) *ᵥ x = (g' : Matrix (Fin n) (Fin n) K) *ᵥ x) :
-    g = g' :=
-  Units.ext (Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, H]))
 
 theorem uTG_add {v : Fin n → K} (hv : uB h v v = 0) (c d : K) :
     uTG h hv c * uTG h hv d = uTG h hv (c + d) := by
@@ -88,16 +84,6 @@ theorem uRoot_inj {v : Fin n → K} (hv : uB h v v = 0) (hv0 : v ≠ 0) {s t : h
   · exact Subtype.ext (sub_eq_zero.mp h6)
   · exact absurd h6 (mul_ne_zero hx hi)
 
-theorem gl_mulVec_mul' (A B : GL (Fin n) K) (x : Fin n → K) :
-    ((A * B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ x =
-      (A : Matrix (Fin n) (Fin n) K) *ᵥ ((B : Matrix (Fin n) (Fin n) K) *ᵥ x) := by
-  rw [Units.val_mul, Matrix.mulVec_mulVec]
-
-theorem gl_mulVec_inv_mulVec' (A : GL (Fin n) K) (x : Fin n → K) :
-    (A : Matrix (Fin n) (Fin n) K) *ᵥ (((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ x) =
-      x := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
-
 noncomputable def normFix (l : K) : h.fixedField :=
   ⟨h.norm l, UnitaryFieldData.norm_mem_fixedField h l⟩
 
@@ -131,12 +117,12 @@ theorem uRoot_conj {v : Fin n → K} (hv : uB h v v = 0)
     g * uRoot h hv t * g⁻¹ = uRoot h hv (normFix h l * t) := by
   apply Subtype.ext
   change (g : GL (Fin n) K) * uTG h hv t * (g : GL (Fin n) K)⁻¹ = uTG h hv ((normFix h l * t : _))
-  apply gl_ext_mulVec'
+  apply gl_eq_of_mulVec_eq
   intro x
   rw [gl_mulVec_mul', gl_mulVec_mul', uTG_mulVec, uTG_mulVec]
   set y := (((g : GL (Fin n) K)⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ x with hy
   have hgy : ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ y = x :=
-    gl_mulVec_inv_mulVec' _ x
+    mulVec_inv_mulVec _ x
   rw [Matrix.mulVec_add, Matrix.mulVec_smul, hg, ← hgy, uB_isometry_eigen h hl0 hg y]
   have hbl : h.bar l ≠ 0 := (map_ne_zero_iff _ h.bar.injective).mpr hl0
   simp only [normFix, UnitaryFieldData.norm, Subfield.coe_mul, smul_smul]
@@ -145,7 +131,7 @@ theorem uRoot_conj {v : Fin n → K} (hv : uB h v v = 0)
 
 theorem bar_cube_root {ω l : K} (hω : ω ^ 2 + ω + 1 = 0) (hωb : h.bar ω = ω) (hl3 : l ^ 3 = 1) :
     h.bar l = l := by
-  rcases cube_root_cases hω hl3 with e | e | e
+  rcases cube_roots_eq hω hl3 with e | e | e
   · rw [e, map_one]
   · rw [e, hωb]
   · rw [e, map_pow, hωb]
@@ -242,7 +228,7 @@ theorem uTG_map_fixed {v : Fin n → K} (hv : uB h v v = 0) (σ : K ≃+* K)
   have h1 : ∀ i, σ ((((uTG h hv c : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ x) i) =
       ((((uTG h hv c : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).map σ) *ᵥ
         (fun i => σ (x i))) i := fun i => RingHom.map_mulVec σ.toRingHom _ x i
-  simp only [Matrix.toLin'_apply]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   funext i
   rw [← h1 i, uTG_mulVec]
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, map_add, map_mul, hσc, hB, hσv]

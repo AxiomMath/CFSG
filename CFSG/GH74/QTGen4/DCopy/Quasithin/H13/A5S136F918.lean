@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A5S136F918
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S135
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_10
 
 public section
 
@@ -24,7 +27,7 @@ theorem hypF98_of_mem_Hz_F4 (h1323 : Input1323Two_F4)
   toHypF91 := S.hypF91_F4 h1323 hH
   weak_f := fun g hg => by
     by_cases hgN : g ∈ Subgroup.normalizer (V : Set G)
-    · rw [conjSub_self_of_mem (Subgroup.inv_mem _ hgN),
+    · rw [zl_conjSub_eq (Subgroup.inv_mem _ hgN),
         Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro x hx
       rw [Subgroup.mem_centralizer_iff]
@@ -68,7 +71,7 @@ theorem hypF918_sup_F4 (h1323 : Input1323Two_F4) (h1336 : Input1336_F4)
   have hTK := S.T_le_normalizer_of_G1_F4 h1336 hKn
   have hq' : CFSG.IsQuasisimple (↥K ⧸ (pCoreOf 2 K).subgroupOf K) := by
     have e : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := by
-      rw [pCoreOf, map_subtype_subgroupOf']
+      rw [pCoreOf, map_subtype_subgroupOf_eq]
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq e.symm) hq
   refine
@@ -93,7 +96,7 @@ theorem fourList_of_cComp_G1_F4 (h1323 : Input1323Two_F4) (h1336 : Input1336_F4)
     have hK' : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK.2.1
     exact Group.IsPerfect.ofSurjective (G := ↥K) (f := QuotientGroup.mk' _)
       (QuotientGroup.mk'_surjective _)
-  have hF := S.hypF918_sup_F4 h1323 h1336 h24 hK hKn hKM (L1295B.isQuasisimple_of_simple hperf hS)
+  have hF := S.hypF918_sup_F4 h1323 h1336 h24 hK hKn hKM (isQuasisimple_of_perfect_of_isSimpleGroup hperf hS)
   have hHz := S.sup_mem_Hz_F4 h1336 hK hKM
   have hTK := S.T_le_normalizer_of_G1_F4 h1336 hKn
   have hSQ : SQTKGroup ↥(K ⊔ (S.L1 ⊔ T)) := by
@@ -138,7 +141,7 @@ theorem false_of_M23_F4
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Mathieu.fam_m23_simplicity.2.2 e
   have h4 := S.fourList_of_cComp_G1_F4 h1323 h1336 h24 hD310 hD391 hI4 hK hKn hKM hS
   have hc := L1295B.card_of_fourList (fourList_congr e h4)
-  rw [L1295B.card_M23] at hc
+  rw [Sporadic.Schreier.m23_card] at hc
   exact L1295B.not_fourListOrder_M23 hc
 
 theorem false_of_3D4_F4
@@ -151,7 +154,7 @@ theorem false_of_3D4_F4
   obtain ⟨-, hS⟩ := CFSG.LieType.Simplicity.fam_3d4_simplicity _ 2 1 h3
   have h4 := S.fourList_of_cComp_G1_F4 h1323 h1336 h24 hD310 hD391 hI4 hK hKn hKM hS
   have hc := L1295B.card_of_fourList h4
-  rw [card_of_is3D4_two h3] at hc
+  rw [T1521SCut.card_isThreeD4 h3] at hc
   exact not_fourListOrder_3D4 hc
 
 end Setting

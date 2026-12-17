@@ -52,10 +52,6 @@ theorem a6Check_sound {LP LA : List (Equiv.Perm (Fin 10))} (h : a6Check LP LA = 
     · exact absurd ⟨hu2, hu1⟩ h
     · exact ⟨g, hg, h5, h3⟩
 
-theorem a6_check_ok :
-    a6Check (elemsT A6.QP) (elemsT A6.QA) = true :=
-  Certificates.certificate4217
-
 @[expose] def listSubgroup10 (l : List (Equiv.Perm (Fin 10))) (hne : 0 < l.length)
     (hcl : ∀ x ∈ l, x⁻¹ ∈ l ∧ ∀ y ∈ l, x * y ∈ l) : Subgroup (Equiv.Perm (Fin 10)) where
   carrier := {x | x ∈ l}
@@ -95,7 +91,7 @@ theorem a6_table
   have hA := A6.QA_ok
   obtain ⟨M, hMP, hMA⟩ := A6.autModel e0
   obtain ⟨hs_nd, hs_len, hs_cl, hs_norm, hz0, hz02, hp_nd, hp_len, hp_cl, hsp, hPA, htable,
-    hodd⟩ := a6Check_sound a6_check_ok
+    hodd⟩ := a6Check_sound Certificates.certificate4217
   have : Finite K := Finite.of_equiv _ e0.symm.toEquiv
   let S0 := listSubgroup10 sList (by rw [hs_len]; norm_num)
     (fun x hx => ⟨(hs_cl x hx).2.1, (hs_cl x hx).2.2⟩)

@@ -15,19 +15,10 @@ open CFSG.Quasithin.SmithCurtis CFSG.Quasithin.SmithCurtis.Chev CFSG.Blueprint.C
 section MinDegAll
 
 
-theorem baseChangeGL_mem_adjointGroup_E8 {R S : Type} [Field R] [Field S] (ι : R →+* S)
-    {g : ModGL .E8 R} (hg : g ∈ adjointGroup .E8 R) : baseChangeGL ι g ∈ adjointGroup .E8 S := by
-  have h : baseChangeGL ι g ∈ (adjointGroup .E8 R).map (baseChangeGL ι) := ⟨g, hg, rfl⟩
-  rw [map_baseChangeGL_adjointGroup] at h
-  refine (Subgroup.closure_le (adjointGroup .E8 S)).2 ?_ h
-  rintro _ ⟨i, c, rfl | rfl⟩
-  · exact (xC .E8 S i (ι c)).2
-  · exact (yC .E8 S i (ι c)).2
-
 @[expose] def baseChangeAdjE8 {R S : Type} [Field R] [Field S] (ι : R →+* S) :
     adjointGroup .E8 R →* adjointGroup .E8 S :=
   ((baseChangeGL (τ := .E8) ι).comp (adjointGroup .E8 R).subtype).codRestrict (adjointGroup .E8 S)
-    fun g => baseChangeGL_mem_adjointGroup_E8 ι g.2
+    fun g => LieType.SeitzGeneration.ExcHigh.E8Tw.bc_mem_adjointGroup ι g.2
 
 theorem baseChangeAdjE8_injective {R S : Type} [Field R] [Field S] (ι : R →+* S) :
     Function.Injective (baseChangeAdjE8 ι) :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section4IE
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -186,7 +187,7 @@ theorem false_of_ne_one
   have hCσ : ∀ y ∈ D.M, y * σ = σ * y → orderOf y ∣ 2 * Nat.card c.Q := by
     set Cσ := D.M ⊓ Subgroup.centralizer ({σ} : Set G) with hCσdef
     have ht₁Cσ : c.t₁ ∈ Subgroup.normalizer (Cσ : Set G) := by
-      refine mem_normalizer_of_conj_mem fun y hy => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.mp D.t₁_mem_normalizer y).mp hy.1
       · rw [Subgroup.mem_centralizer_singleton_iff]
         have hyσ := Subgroup.mem_centralizer_singleton_iff.mp hy.2
@@ -300,7 +301,7 @@ theorem false_of_ne_one
       rw [Ne, Subgroup.zpowers_eq_bot]
       exact hk1
     exact c.toSetup.mem_zpowers_of_conj hp hS h3Q hμN c.orderOf_μ hkQ hk1' hxμ
-      (mem_normalizer_zpowers_of_commute hyk) (D.commute_μ (hM₁M hy)) (hMo y (hM₁M hy))
+      (normalizer_zpowers_of_commute hyk) (D.commute_μ (hM₁M hy)) (hMo y (hM₁M hy))
       (hM₁o y hy)
   have htrick : ∀ Y : Subgroup G, Y ≤ D.L → K ≤ Subgroup.normalizer (Y : Set G) →
       Y ≤ Subgroup.zpowers c.μ := by
@@ -336,7 +337,7 @@ theorem false_of_ne_one
     intro y hyL hyL₁
     exact hLτ y hyL (Subgroup.mem_centralizer_singleton_iff.mp hyL₁.2)
   have hLN : D.L ≤ Subgroup.normalizer (L₁ : Set G) := fun a ha =>
-    mem_normalizer_of_conj_mem fun b hb => by
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun b hb => by
       rw [hM₁c a (hLM₁ ha) b hb.1, mul_inv_cancel_right]
       exact hb
   have hdec : ∀ z ∈ M₁, ∃ a ∈ D.L, ∃ b ∈ L₁, a * b = z := by
@@ -362,7 +363,7 @@ theorem false_of_ne_one
     exact congrArg Subtype.val this
   have hKY : K ≤ Subgroup.normalizer (Y : Set G) := by
     intro k hk
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     have hkg : k * gL * k⁻¹ ∈ M₁ :=
       (Subgroup.mem_normalizer_iff.mp (hM₁N k (Subgroup.le_normalizer (hKM hk))) gL).mp

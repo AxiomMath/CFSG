@@ -8,6 +8,8 @@ public import CFSG.LieType.Steinberg.Classical.SpinOdd.RankOne
 public import CFSG.LieType.Universal.Spin.Twisted.Torus
 public import CFSG.CharacterTheory.Semidihedral.DefiningCharacteristicDimension
 public import CFSG.ClassicalInvolution.WeakCT.TorusAgree
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced
 
 public section
 
@@ -63,12 +65,6 @@ theorem shortBlock_torus (n : ℕ) (k : Fin (n - 1)) (t : (ShortField b c)ˣ) :
   have h1 : -(-1 : ShortField b c)⁻¹ = 1 := by simp
   rw [h1]
 
-omit [Fact (∀ r : F, r ^ 2 ≠ -c + b * r)] in
-theorem four_le_card_shortField' : 4 ≤ Nat.card (ShortField b c) := by
-  have h2 : 2 ≤ Nat.card F := Finite.one_lt_card
-  rw [Nat.card_congr (QuadraticAlgebra.equivProd (-c) b), Nat.card_prod]
-  nlinarith
-
 theorem shortBlock_injective (h2 : (2 : F) ≠ 0) (n : ℕ) (k : Fin (n - 1)) :
     Function.Injective (shortBlock hirr n k) := by
   have := finite_shortField (b := b) (c := c)
@@ -100,13 +96,13 @@ omit [Finite F] [Fact (∀ r : F, r ^ 2 ≠ -c + b * r)] in
 theorem minusLongBlock_tv01 (x : F) :
     minusLongBlock b c (tv 0 1 x) =
       (minusFrame 3 b c).longRoot fin_zero_ne_one true false (.ofAdd x) := by
-  rw [minusLongBlock, tv01_eq_upperSL2, HypFrame.longSL2_upperSL2]
+  rw [minusLongBlock, LocalAnalysis.WeakClosure81.tv_zero_one_eq_upperSL2, HypFrame.longSL2_upperSL2]
 
 omit [Finite F] [Fact (∀ r : F, r ^ 2 ≠ -c + b * r)] in
 theorem minusLongBlock_tv10 (x : F) :
     minusLongBlock b c (tv 1 0 x) =
       (minusFrame 3 b c).longRoot fin_zero_ne_one.symm true false (.ofAdd x) := by
-  rw [minusLongBlock, tv10_eq_lowerSL2, HypFrame.longSL2_lowerSL2]
+  rw [minusLongBlock, LocalAnalysis.WeakClosure81.tv_one_zero_eq_lowerSL2, HypFrame.longSL2_lowerSL2]
   rfl
 
 @[expose] noncomputable def spinNu (b c : F) (t : (ShortField b c)ˣ) : Fˣ :=
@@ -193,7 +189,7 @@ theorem spin_conj_ls (s : Fˣ) (B : SL(2, ShortField b c)) :
 
 omit [Fact (∀ r : F, r ^ 2 ≠ -c + b * r)] in
 theorem exists_spinNu_ne (hF : 4 ≤ Nat.card F) : ∃ t, spinNu b c t ≠ (1 : Fˣ) := by
-  obtain ⟨r, hr⟩ := exists_unit_sq_ne_one (K := F) hF
+  obtain ⟨r, hr⟩ := exists_unit_sq_ne_one_fin (K := F) hF
   refine ⟨Units.map (algebraMap F (ShortField b c)).toMonoidHom r, fun h => hr ?_⟩
   have h1 := inv_eq_one.mp h
   apply Units.ext

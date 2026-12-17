@@ -2,6 +2,8 @@ module
 
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Glue1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,13 +45,13 @@ theorem Z_inv (h : Std4r1 G z S K F) {x : G} (hxS : x ∈ S) (hxc : ∀ s ∈ S,
   have hzc : ∀ s ∈ S, z * s = s * z := fun s hs => h.z_cent hs
   have hz2 := h.z_sq
   have hcz : c⁻¹ * z * c = z := by
-    rcases (M.mem_zpowers_of_sq hz2).1 (key z h.z_mem_S hzc hz2) with e | e
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 (key z h.z_mem_S hzc hz2) with e | e
     · exfalso
       apply h.z_ne
       calc z = c * (c⁻¹ * z * c) * c⁻¹ := by group
         _ = 1 := by rw [e]; group
     · exact e
-  rcases (M.mem_zpowers_of_sq hz2).1 (key x hxS hxc hx2) with e | e
+  rcases (mem_zpowers_iff_of_mul_self hz2).1 (key x hxS hxc hx2) with e | e
   · left
     calc x = c * (c⁻¹ * x * c) * c⁻¹ := by group
       _ = 1 := by rw [e]; group
@@ -71,11 +73,11 @@ theorem Z_cyc (h : Std4r1 G z S K F) : IsCyclic ↥(center ↥S) := by
       have hw2 : ((w : ↥(center ↥S)) : ↥S).1 * ((w : ↥(center ↥S)) : ↥S).1 = 1 := by
         have h1 := w.2
         rw [← orderOf_coe (w : ↥(center ↥S)), ← orderOf_coe ((w : ↥(center ↥S)) : ↥S)] at h1
-        exact mul_self_eq_one_of_orderOf_eq_two h1
+        exact mul_self_of_orderOf_eq_two h1
       have hw1 : ((w : ↥(center ↥S)) : ↥S).1 ≠ 1 := by
         have h1 := w.2
         rw [← orderOf_coe (w : ↥(center ↥S)), ← orderOf_coe ((w : ↥(center ↥S)) : ↥S)] at h1
-        exact ne_one_of_orderOf_eq_two h1
+        exact fendel_ne_one h1
       refine (h.Z_inv ((w : ↥(center ↥S)) : ↥S).2 ?_ hw2).resolve_left hw1
       intro s hs
       have := Subgroup.mem_center_iff.mp (w : ↥(center ↥S)).2 ⟨s, hs⟩

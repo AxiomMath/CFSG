@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1314
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs183eqv
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SchurFacts
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,8 +17,8 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110e
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.MovingAround
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf barAut innerAut Fi22Facts IsFiTwentyTwo)
-open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns
-  (conj_mem_gLAPPrimeCoreOf gLAPPrimeCoreOf_le mem_gLAPPrimeCoreOf_iff card_gLAPPrimeCoreOf_coprime)
+open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns (conj_mem_gLAPPrimeCoreOf
+  mem_gLAPPrimeCoreOf_iff card_gLAPPrimeCoreOf_coprime)
 open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple)
 open CFSG.HardMathSupport.Solomon.Coordinator (IsEkIn)
 
@@ -49,20 +53,6 @@ theorem center_eq_bot_of_isAltType_five {Y : Type*} [Group Y] (hY : IsAltType 5 
   rw [Subgroup.mem_bot]
   exact ψ.injective (by rw [hz', map_one])
 
-theorem card_map_mul_card_inf_ker {A B : Type*} [Group A] [Group B] (f : A →* B) (H : Subgroup A) :
-    Nat.card (H.map f) * Nat.card ↥(H ⊓ f.ker) = Nat.card H := by
-  have h := Subgroup.card_ker_mul_card_range (f.comp H.subtype)
-  rw [MonoidHom.range_comp, Subgroup.range_subtype] at h
-  have hk : Nat.card ↥(f.comp H.subtype).ker = Nat.card ↥(H ⊓ f.ker) := by
-    have e1 : (f.comp H.subtype).ker = (H ⊓ f.ker).subgroupOf H := by
-      ext x
-      simp [Subgroup.mem_subgroupOf]
-    rw [e1]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [hk] at h
-  rw [mul_comm]
-  exact h
-
 theorem outRankLeOne_of_pRank {J : Type} [Group J] [Finite J]
     (h : CFSG.Open.pRank 5 (⊤ : Subgroup (CFSG.ComponentClassification.OuterAutomorphisms.Outer J)) ≤ 1) :
     Claims1110d.OutRankLeOne J := by
@@ -93,7 +83,7 @@ theorem outRankLeOne_of_pRank {J : Type} [Group J] [Finite J]
   obtain ⟨k, hk⟩ := hXbp.exists_card_eq
   have hk1 : k ≤ 1 :=
     (CFSG.SectionRank.le_pRank (by norm_num : 1 < 5) le_top hXbel hk).trans h
-  have hcard := card_map_mul_card_inf_ker q X
+  have hcard := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker q X
   rw [hker] at hcard
   have hle : Nat.card Xb ≤ 5 := by
     rw [hk]
@@ -108,8 +98,8 @@ theorem outRankLeOne_of_isAltType_five {Y : Type} [Group Y] [Finite Y] (hY : IsA
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨ψ⟩ := hY
   have hA : Nat.card (MulAut Y) = 120 := by
-    rw [CFSG.LargeExtraspecial.S12Tri.card_mulAut_congr ψ]
-    exact CFSG.GH74.GLS.LU.Local.Five.nat_card_mulAut_alternatingGroup_five
+    rw [card_mulAut_congr ψ]
+    exact RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five
   obtain ⟨k, hk⟩ := hX.exists_card_eq
   have hdvd : 5 ^ k ∣ 120 := hk ▸ hA ▸ Subgroup.card_subgroup_dvd_card X
   have hk1 : k ≤ 1 := by
@@ -137,13 +127,13 @@ theorem alt_of_eqv {e a : G} {J₁ L : Subgroup G} (hJ₁ : GLAPComponent 5 (Cg 
     Subgroup.center (barOf 5 J₁) = ⊥ ∧ IsAltType 5 (barOf 5 J₁) := by
   have hp : Nat.Prime 5 := by norm_num
   have : Fact (Nat.Prime 5) := ⟨hp⟩
-  have hBel : IsElemAbelian 5 (Subgroup.zpowers a) := Claims1116.isElemAbelian_zpowers ha5
+  have hBel : IsElemAbelian 5 (Subgroup.zpowers a) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha5
   have hBC : Subgroup.zpowers a ≤ Cg e := (Subgroup.zpowers_le).2 hae
   have hL' : GLAPComponent 5 (Cg e ⊓ Subgroup.centralizer ({a} : Set G)) L := by
     rw [Claims1110d.cg2_eq_inf, inf_comm] at hL
     exact hL
   have hle : barX 5 (Cg e) L ≤ barX 5 (Cg e) (⨆ y ∈ Subgroup.zpowers a, GLBConj y J₁) :=
-    Claims1116.bar_mono hLI
+    Lemma129.barX_mono129 hLI
   obtain ⟨π, hπs, hπk, -⟩ := Inputs183eqv.input18_3_eqv_holds G 5 hp (by norm_num) (Cg e) J₁
     (Subgroup.zpowers a) hJ₁ hBel hBC a (Subgroup.mem_zpowers a) ha1 hae hcase L hL' hle
   obtain ⟨ψ⟩ := hLA5
@@ -198,49 +188,6 @@ section Tools
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {A : Subgroup G} (hA : IsElemAbelian p A) (H : Subgroup G) :
-    IsElemAbelian p (A.subgroupOf H) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-  · have hx : ((x : ↥H) : G) ∈ A := Subgroup.mem_subgroupOf.1 x.2
-    have hy : ((y : ↥H) : G) ∈ A := Subgroup.mem_subgroupOf.1 y.2
-    simpa using hA.comm hx hy
-  · have hx' : ((x : ↥H) : G) ∈ A := Subgroup.mem_subgroupOf.1 hx
-    simpa using hA.2 _ hx'
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_commute' (L R : Subgroup G)
-    (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup G) * Nat.card (L ⊓ R : Subgroup G) = Nat.card L * Nat.card R := by
-  let μ : L × R →* G := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : G) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup G) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : G), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : G)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]; exact this
-
-omit [Finite G] in
 theorem exists_pGroup_le_map_eq {B : Type*} [Group B] [Finite G] {p : ℕ} [Fact p.Prime] (π : G →* B)
     {W : Subgroup G} {Q : Subgroup B} (hQ : IsPGroup p Q) (hQW : Q ≤ W.map π) :
     ∃ P : Subgroup G, P ≤ W ∧ IsPGroup p P ∧ P.map π = Q := by
@@ -284,7 +231,7 @@ theorem le_M_of_seitz (hSeitz : Claims1116.Input23_10) (h111 : Prop111Statement)
       fun hy => by
         have := conj_mem_gLAPPrimeCoreOf 5 (Cg e) ((Cg e).inv_mem hx) hy
         simpa [mul_assoc] using this⟩
-  have hB₃p : IsPGroup 5 ↥B₃ := Claims1110.isPGroup_of_elemAb hB₃el
+  have hB₃p : IsPGroup 5 ↥B₃ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB₃el
   set π := QuotientGroup.mk' (GLAPPrimeCore 5 ↥(Cg e)) with hπ
   have hBbN : barX 5 (Cg e) B₃ ≤
       Subgroup.normalizer (barX 5 (Cg e) J₁ : Set (↥(Cg e) ⧸ GLAPPrimeCore 5 ↥(Cg e))) := by
@@ -292,7 +239,7 @@ theorem le_M_of_seitz (hSeitz : Claims1116.Input23_10) (h111 : Prop111Statement)
     exact Claims1116.bar_mem_normalizer hJ₁.1 hbC
       (gLBConj_eq_of_mem_normalizer (hB₃N (Subgroup.mem_subgroupOf.1 hb)))
   have hBbc : Nat.card (barX 5 (Cg e) B₃) = 5 ^ 3 := by
-    rw [Claims1116.card_barX_of_isPGroup hp hB₃p hB₃C, hB₃c]
+    rw [Lemma1315b.card_barX_eq hp hB₃p hB₃C, hB₃c]
   have hgen := hSeitz hp (by norm_num) (by norm_num : (2 : ℕ) ≠ 5) hJ₁ hB₃C hB₃el hB₃c.le hchev
     (by
       rintro ⟨-, h3 | ⟨-, hx⟩⟩
@@ -313,12 +260,12 @@ theorem le_M_of_seitz (hSeitz : Claims1116.Input23_10) (h111 : Prop111Statement)
     obtain ⟨w, hw, rfl⟩ := hFB hf
     exact ⟨⟨w, Subgroup.mem_subgroupOf.1 hw, ⟨w, hf, rfl⟩⟩, rfl⟩
   have hV2 : 5 ^ 2 ≤ Nat.card V := by omega
-  have hVel : IsElemAbelian 5 V := Claims1116.isElemAbelian_of_le hB₃el hVB
+  have hVel : IsElemAbelian 5 V := l1110_isElemAbelian_of_le hB₃el hVB
   obtain ⟨E₀, hE₀, hE₀V⟩ := Claims1110.exists_isEkIn_le (k := 2) (X := ⊤) le_top hVel hV2
   have hE₀rk : 2 ≤ CFSG.Open.pRank 5 E₀ :=
     CFSG.SectionRank.le_pRank (by norm_num) le_rfl hE₀.2.1 hE₀.2.2
   have hNE₀ : Subgroup.normalizer (E₀ : Set G) ≤ M :=
-    (l1110_normalizer_le_glbCore ((hE₀V.trans hVB).trans hB₃B₁) hE₀rk).trans hB₁D.2.clause_d
+    (l114_normalizer_le_glbCore ((hE₀V.trans hVB).trans hB₃B₁) hE₀rk).trans hB₁D.2.clause_d
   rintro _ ⟨⟨⟨z, hzC⟩, hz, rfl⟩, hq⟩
   have hcomm : ∀ v ∈ V, v * z * v⁻¹ * z⁻¹ ∈ O := by
     intro v hv
@@ -329,7 +276,7 @@ theorem le_M_of_seitz (hSeitz : Claims1116.Input23_10) (h111 : Prop111Statement)
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, h1]
       group
     exact (mem_gLAPPrimeCoreOf_iff 5 (Cg e) _).2 ⟨_, (QuotientGroup.eq_one_iff _).1 h2⟩
-  obtain ⟨c, hc, o, ho, hzco⟩ := Claims1110b.exists_fixed_mul (Claims1110.isPGroup_of_elemAb hVel)
+  obtain ⟨c, hc, o, ho, hzco⟩ := Claims1110b.exists_fixed_mul (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hVel)
     (hVB.trans hB₃C) hCeO hOcop hzC hcomm
   have hcN : c ∈ Subgroup.normalizer (E₀ : Set G) :=
     Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le hE₀V hc)
@@ -356,7 +303,7 @@ theorem comm_of_U5 {J₁ B₁ F R : Subgroup G} {m : ℕ} (hRp : IsPGroup 5 ↥R
   set πJ : ↥J₁ →* barOf 5 J₁ := QuotientGroup.mk' (GLAPPrimeCore 5 ↥J₁) with hπJ
   set Z1 := omegaOne 5 (Subgroup.center (barOf 5 J₁)) with hZ1
   have hcore : ∀ z ∈ R, z ∈ GLAPPrimeCoreOf 5 J₁ → z = 1 := fun z hz hzO => by
-    obtain ⟨k, hk⟩ := Claims1110d.exists_pow_eq_one_of_isPGroup hRp hz
+    obtain ⟨k, hk⟩ := pgroup_elt hRp hz
     exact Claims1110d.eq_one_of_mem_core hzO hk
   have hinj : ∀ (u v : G) (hu : u ∈ J₁) (hv : v ∈ J₁), u ∈ R → v ∈ R →
       πJ ⟨u, hu⟩ = πJ ⟨v, hv⟩ → u = v := by
@@ -377,7 +324,7 @@ theorem comm_of_U5 {J₁ B₁ F R : Subgroup G} {m : ℕ} (hRp : IsPGroup 5 ↥R
     rintro _ ⟨c, hc, rfl⟩
     exact hc
   have hCcard : Nat.card C = Nat.card φ.ker := Subgroup.card_map_of_injective B₁.subtype_injective
-  have hCel : IsElemAbelian 5 C := Claims1116.isElemAbelian_of_le hB₁el hCB
+  have hCel : IsElemAbelian 5 C := l1110_isElemAbelian_of_le hB₁el hCB
   have hCF : ∀ c ∈ C, ∀ f ∈ F, c * f = f * c := by
     intro c hc f hf
     have h1 := Claims1110d.comm_mem_core_of_barAut_eq_one (hB₁N (hCB hc)) (hmemC c hc) f (hFJ hf)
@@ -386,14 +333,14 @@ theorem comm_of_U5 {J₁ B₁ F R : Subgroup G} {m : ℕ} (hRp : IsPGroup 5 ↥R
     have h2 := hcore _ (R.mul_mem (R.mul_mem (R.mul_mem hcR hfR) (R.inv_mem hcR)) (R.inv_mem hfR)) h1
     calc c * f = (c * f * c⁻¹ * f⁻¹) * (f * c) := by group
       _ = f * c := by rw [h2, one_mul]
-  have hT := card_sup_mul_card_inf_of_commute' C F hCF
+  have hT := ComponentClassification.Sol76.Sig.GSYard02.L4U4.card_sup_mul_card_inf_of_comm C F hCF
   have hTel : IsElemAbelian 5 (C ⊔ F) := CFSG.Open.IsElemAbelian.sup_of_commute hCel hFel hCF
   have hTm : Nat.card ↥(C ⊔ F) ≤ 5 ^ m := hrank _ (sup_le (hCB.trans hB₁R) hFR) hTel
   have hCFZ : Nat.card ↥(C ⊓ F) ≤ Nat.card Z1 := by
     refine Nat.card_le_card_of_injective (fun z => ⟨πJ ⟨z, hFJ z.2.2⟩, ?_⟩) ?_
     · have h1 := hmemC z z.2.1
       have h2 : barAut 5 J₁ ⟨z, Subgroup.le_normalizer (hFJ z.2.2)⟩ =
-          MulAut.conj (πJ ⟨z, hFJ z.2.2⟩) := Claims1110.barAut_of_mem (hFJ z.2.2)
+          MulAut.conj (πJ ⟨z, hFJ z.2.2⟩) := GLTheoremA.i91_barAut_of_mem (hFJ z.2.2)
       have h3 : MulAut.conj (πJ ⟨z, hFJ z.2.2⟩) = 1 := by
         rw [← h2]
         exact h1
@@ -428,7 +375,7 @@ theorem comm_of_U5 {J₁ B₁ F R : Subgroup G} {m : ℕ} (hRp : IsPGroup 5 ↥R
     exact Nat.le_of_mul_le_mul_left h2 hkpos
   have hEbel : IsElemAbelian 5 Eb := by
     have hTop : IsElemAbelian 5 (⊤ : Subgroup ↥B₁) := by
-      have := isElemAbelian_subgroupOf hB₁el B₁
+      have := l119_isElemAbelian_subgroupOf hB₁el B₁
       rwa [Subgroup.subgroupOf_self] at this
     rw [hEb, MonoidHom.range_eq_map]
     exact CFSG.SectionRank.isElemAbelian_map hTop φ
@@ -441,13 +388,13 @@ theorem comm_of_U5 {J₁ B₁ F R : Subgroup G} {m : ℕ} (hRp : IsPGroup 5 ↥R
     rintro _ ⟨b, rfl⟩
     exact ⟨Subgroup.inclusion hB₁N b, Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_left b.2), rfl⟩
   set Fb : Subgroup (barOf 5 J₁) := (F.subgroupOf J₁).map πJ with hFb
-  have hFbel : IsElemAbelian 5 Fb := CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hFel J₁) πJ
+  have hFbel : IsElemAbelian 5 Fb := CFSG.SectionRank.isElemAbelian_map (l119_isElemAbelian_subgroupOf hFel J₁) πJ
   have hFbP : Fb.map (MulAut.conj : barOf 5 J₁ →* MulAut (barOf 5 J₁)) ≤ P := by
     rintro _ ⟨_, ⟨⟨f, hfJ⟩, hf, rfl⟩, rfl⟩
     have hf' : f ∈ F := Subgroup.mem_subgroupOf.1 hf
     show MulAut.conj (πJ ⟨f, hfJ⟩) ∈ P
     have e1 : MulAut.conj (πJ ⟨f, hfJ⟩) = barAut 5 J₁ ⟨f, Subgroup.le_normalizer hfJ⟩ :=
-      (Claims1110.barAut_of_mem hfJ).symm
+      (GLTheoremA.i91_barAut_of_mem hfJ).symm
     rw [e1]
     exact ⟨⟨f, Subgroup.le_normalizer hfJ⟩, Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_right hf'), rfl⟩
   have hFbcard : Nat.card Fb = Nat.card F := by
@@ -462,7 +409,7 @@ theorem comm_of_U5 {J₁ B₁ F R : Subgroup G} {m : ℕ} (hRp : IsPGroup 5 ↥R
     rw [← h1, ← Nat.card_congr (MonoidHom.ofInjective hi).toEquiv]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFJ).toEquiv
   have hFb3 : 5 ^ 3 ≤ Nat.card (Fb.map (MulAut.conj : barOf 5 J₁ →* MulAut (barOf 5 J₁))) := by
-    have h1 := card_map_mul_card_inf_ker (MulAut.conj : barOf 5 J₁ →* MulAut (barOf 5 J₁)) Fb
+    have h1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker (MulAut.conj : barOf 5 J₁ →* MulAut (barOf 5 J₁)) Fb
     have h2 : Fb ⊓ (MulAut.conj : barOf 5 J₁ →* MulAut (barOf 5 J₁)).ker ≤ Z1 := by
       intro u hu
       obtain ⟨huF, huk⟩ := Subgroup.mem_inf.1 hu
@@ -526,14 +473,14 @@ theorem false_of_isUpType (h119 : Lemma119Statement) (h111 : Prop111Statement)
   have hBM : B ≤ M := le_of_isPreUniquenessTwoLocal hS.standing hS.bOne hS.pre
   have hBel : IsElemAbelian 5 B := hS.bOne.1.1
   obtain ⟨y₀, hy₀M, T, hTp, hTM, hRT, hBT⟩ :=
-    exists_conj_le_pGroup' hR.1 hR.2.1 hBM (Claims1110.isPGroup_of_elemAb hBel)
+    exists_conj_le_pGroup' hR.1 hR.2.1 hBM (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel)
   have hTR : T = R := hR.2.2 T hTM hTp hRT
   rw [hTR] at hBT
   set B₁ := GLBConj y₀ B with hB₁
   have hB₁D : inD 5 M B₁ := (lemma101_i_holds hS hy₀M (lemma101_ii_holds hS) h.pair.1.2.1).1
   have hB₁el : IsElemAbelian 5 B₁ := Claims1110.isElemAbelian_conj y₀ hBel
   have hB₁c : Nat.card ↥B₁ = 5 ^ m := by
-    rw [hB₁, Claims1110.card_conj, hS.standing.card_eq hS.bOne]
+    rw [hB₁, Lemma1112b.card_glbConj, hS.standing.card_eq hS.bOne]
   have hm4 : 4 ≤ m := hS.standing.four_le
   have hB₁C : B₁ ≤ Cg e := hBT.trans hRC
   have hB₁rk : CFSG.Open.pRank 5 B₁ = m := by
@@ -552,7 +499,7 @@ theorem false_of_isUpType (h119 : Lemma119Statement) (h111 : Prop111Statement)
     hm4 hB₁C hB₁N hchev hexc
   have hrank : ∀ X : Subgroup G, X ≤ R → IsElemAbelian 5 X → Nat.card X ≤ 5 ^ m := by
     intro X hXR hXel
-    obtain ⟨j, hj⟩ := (Claims1110.isPGroup_of_elemAb hXel).exists_card_eq
+    obtain ⟨j, hj⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hXel).exists_card_eq
     have hj' : j ≤ GLATwoLocalRank 5 G :=
       Lemma116.le_twoLocalRank hp hS.pre.1.1 (hXR.trans hR.1) hXel hj
     rw [hS.standing.rank_eq] at hj'
@@ -566,7 +513,7 @@ theorem false_of_isUpType (h119 : Lemma119Statement) (h111 : Prop111Statement)
       Subgroup.ext fun _ => Iff.rfl
     rw [e1, hfix] at hFfix
     exact hFfix
-  obtain ⟨P, hPW, hPp, hPF⟩ := exists_pGroup_le_map_eq πJ (Claims1110.isPGroup_of_elemAb hFel) hFW
+  obtain ⟨P, hPW, hPp, hPF⟩ := exists_pGroup_le_map_eq πJ (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFel) hFW
   set F' : Subgroup G := P.map J₁.subtype with hF'
   have hF'J : F' ≤ J₁ := by
     rintro _ ⟨u, -, rfl⟩
@@ -632,14 +579,14 @@ theorem false_of_isUpType (h119 : Lemma119Statement) (h111 : Prop111Statement)
   have hF''R : F'' ≤ R := hF'S.trans inf_le_left
   have hF''J : F'' ≤ J₁ := hF'S.trans inf_le_right
   have hF''el : IsElemAbelian 5 F'' := Claims1110.isElemAbelian_conj y hF'el
-  have hF''c : Nat.card F'' = Nat.card F := by rw [hF'', Claims1110.card_conj, hF'c]
-  have hza : IsElemAbelian 5 (Subgroup.zpowers a) := Claims1116.isElemAbelian_zpowers ha5
+  have hF''c : Nat.card F'' = Nat.card F := by rw [hF'', Lemma1112b.card_glbConj, hF'c]
+  have hza : IsElemAbelian 5 (Subgroup.zpowers a) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha5
   have hAel : IsElemAbelian 5 (Subgroup.zpowers a ⊔ F') := by
     refine CFSG.Open.IsElemAbelian.sup_of_commute hza hF'el fun x hx f hf => ?_
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     have hfa : f * a = a * f := Subgroup.mem_centralizer_singleton_iff.1 (hF'a hf)
     exact (Commute.zpow_left (show Commute a f from hfa.symm) j).eq
-  obtain ⟨A₁, hA₁sc, hA₁⟩ := Claims1110.exists_isSCp_top_above' hAel
+  obtain ⟨A₁, hA₁sc, hA₁⟩ := exists_isSCp_top_above hAel
   have haA₁ : a ∈ A₁ := hA₁ (Subgroup.mem_sup_left (Subgroup.mem_zpowers a))
   have hF'A₁ : F' ≤ A₁ := le_sup_right.trans hA₁
   have hZpos : 0 < Nat.card (omegaOne 5 (Subgroup.center (barOf 5 J₁))) := Nat.card_pos
@@ -897,8 +844,8 @@ theorem conj_mem_of_cRIe_isCyclic {K : Subgroup G} {e a : G} {J₁ : Subgroup G}
   set T : Subgroup G := Subgroup.zpowers x ⊔ Subgroup.zpowers e with hT
   have hTV : T ≤ Claims1110b.CRIe R K e := sup_le ((Subgroup.zpowers_le).2 hxV) ((Subgroup.zpowers_le).2 heV)
   have hTel : IsElemAbelian 5 T := by
-    refine CFSG.Open.IsElemAbelian.sup_of_commute (Claims1116.isElemAbelian_zpowers hx5)
-      (Claims1116.isElemAbelian_zpowers he5) fun u hu w hw => ?_
+    refine CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx5)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one he5) fun u hu w hw => ?_
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     exact (Commute.zpow_zpow (show Commute x e from hxe) i j).eq
@@ -966,7 +913,7 @@ theorem ieStarClaim_of (hI1421 : Input14_21) (hF : Fi22Facts) (h119 : Lemma119St
   have hae : a ∈ Cg e := Subgroup.mem_centralizer_singleton_iff.2 (hAel.comm h.ha.1 heA)
   have ha5 : a ^ 5 = 1 := hAel.2 a h.ha.1
   have he5 : e ^ 5 = 1 := hAel.2 e heA
-  have heR : e ∈ R := Claims1110.centerOf_le' R (Claims1110.omegaOne_le' 5 _ heZ)
+  have heR : e ∈ R := Claims1316.centerOf_le R (Claims1316.omegaOne_le 5 _ heZ)
   have hIs : Claims1110c.IeStarOf K e = ⨆ c ∈ Cg e, GLBConj c J₁ :=
     Claims1110d.ieStarOf_eq_iSup K hae hI
   have hcomm_e : ∀ y ∈ Claims1110c.IeStarOf K e, e * y * e⁻¹ * y⁻¹ ∈ GLAPPrimeCoreOf 5 (Cg e) := by
@@ -1006,7 +953,7 @@ theorem ieStarClaim_of (hI1421 : Input14_21) (hF : Fi22Facts) (h119 : Lemma119St
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨⟨hxR, hxI⟩, hxC⟩ := hx
-    obtain ⟨k, hk⟩ := Claims1110d.exists_pow_eq_one_of_isPGroup hR.2.1 hxR
+    obtain ⟨k, hk⟩ := pgroup_elt hR.2.1 hxR
     exact Subgroup.mem_bot.2
       (Claims1110d.eq_one_of_mem_ieStar hJ₁ hZ hIs (hRC hxR) hxI (Claims1110c.mem_cRIeStar.1 hxC).2.2 hk)
   ·

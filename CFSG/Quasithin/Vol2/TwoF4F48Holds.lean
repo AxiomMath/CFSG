@@ -21,8 +21,8 @@ theorem phiA_mem_B {x : Equiv.Perm (Fin 1755)} (hA : x ∈ TA) (hH : x ∈ twoF4
     phiA ⟨x, hA⟩ ∈ stv twoF4Setting.ι twoF4Setting.ι.xv ⊓
       stv twoF4Setting.ι twoF4Setting.ι.lv := by
   refine Subgroup.mem_inf.2 ⟨MulAction.mem_stabilizer_iff.2 ?_, MulAction.mem_stabilizer_iff.2 ?_⟩
-  · exact (smul_xv_iff' _ _).2 ((mem_range_φ1_iff _).2 (by rw [toPerm_phiA]; exact hH))
-  · exact (smul_lv_iff' _ _).2 ((mem_range_φ2_iff _).2 (by rw [toPerm_phiA]; exact hN))
+  · exact (F431.F45.smul_xv_iff _ _).2 ((mem_range_φ1_iff _).2 (by rw [toPerm_phiA]; exact hH))
+  · exact (F431.F45.smul_lv_iff _ _).2 ((mem_range_φ2_iff _).2 (by rw [toPerm_phiA]; exact hN))
 
 theorem fixed_point_eq_xv {v : twoF4Setting.ι.Γ} (hv : CosetGeom.vtype v = false)
     (hfix : ∀ b ∈ stv twoF4Setting.ι twoF4Setting.ι.xv ⊓ stv twoF4Setting.ι twoF4Setting.ι.lv,

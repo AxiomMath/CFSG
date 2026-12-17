@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step38Move
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step38Tau
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3G2NQ0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -59,7 +62,7 @@ theorem mem_normalizer_sec3B_of_inv {A₁ : Subgroup G} {x τ : G}
       exact mem_subgroupOf.mpr ((mem_normalizer_iff.mp hσA _).mp hcA)
     rintro _ ⟨b, hb, rfl⟩
     exact ⟨φ b, hle hb, rfl⟩
-  refine G2.mem_normalizer_of_conj (key hA hx) fun b hb => ?_
+  refine mem_normalizer_of_both (key hA hx) fun b hb => ?_
   have hx' : τ⁻¹ * x * τ⁻¹⁻¹ = x⁻¹ := by
     rw [inv_inv]
     calc τ⁻¹ * x * τ = (τ⁻¹ * x⁻¹ * τ)⁻¹ := by group
@@ -279,12 +282,12 @@ theorem exists_tau_sec38V
       have h1 : f ⟨_, hXa1⟩ ∈ F ⊓ A₁ := by
         rw [← hM.F_eq]
         exact ⟨⟨_, hXa1⟩, mem_subgroupOf.mpr ⟨1, 0, rfl⟩, rfl⟩
-      exact mem_sup_right h1.1
+      exact Subgroup.mem_sup_right h1.1
     have hfb' : f ⟨_, hXb1⟩ ∈ E ⊔ F := by
       have h1 : f ⟨_, hXb1⟩ ∈ E ⊓ A := by
         rw [← hM.E_eq]
         exact ⟨⟨_, hXb1⟩, mem_subgroupOf.mpr ⟨1, 0, rfl⟩, rfl⟩
-      exact mem_sup_left h1.1
+      exact Subgroup.mem_sup_left h1.1
     have hcomm : ∀ {w : ↥(adjointGroup .G2 K)}, f w ∈ E ⊔ F →
         (b : ModGL .G2 K) * w = w * b := by
       intro w hw
@@ -363,15 +366,15 @@ theorem exists_tau_sec38V
     exact hD (h3.trans (by ring))
   have hinS : ∀ C F' : K, f (vElt C (l * C ^ 2) F') ∈ Q₀ ⊔ Zs := by
     intro C F'
-    obtain ⟨ω, hω0, hω1⟩ := G2.exists_ne_zero_ne_one hK
+    obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one_of_card_four hK
     obtain ⟨r, hr⟩ := G2.exists_root_g2Q0 (l := l) hK (G2.sq_add_self_add_one_of_ne hK hω0 hω1) C
     have hq : g2N 0 0 C (l * C ^ 2) 0 r ∈ G2.g2Q0 K l :=
-      ⟨C, r, G2.pow_four_eq_self hK C, by linear_combination (norm := char2_ring) hr, rfl⟩
+      ⟨C, r, pow_four_eq_self hK C, by linear_combination (norm := char2_ring) hr, rfl⟩
     have e : vElt C (l * C ^ 2) F' = vElt C (l * C ^ 2) r * vElt 0 0 (F' + r) := by
       rw [vElt_mul]
       exact vElt_congr (by ring) (by ring) (by char2_ring)
     rw [e, map_mul]
-    refine mul_mem (mem_sup_left ?_) (mem_sup_right (hZsF _))
+    refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right (hZsF _))
     rw [hQ₀]
     exact ⟨vElt C (l * C ^ 2) r, mem_subgroupOf.mpr ((coe_vElt C (l * C ^ 2) r).symm ▸ hq), rfl⟩
   have hτV : ∀ w ∈ V, f nrElt * w * (f nrElt)⁻¹ ∈ V := by
@@ -391,7 +394,7 @@ theorem exists_tau_sec38V
   have hτx : f nrElt * x * (f nrElt)⁻¹ = x⁻¹ := by
     rw [← hfh₀, ← map_inv, ← map_mul, ← map_mul, ← map_inv, nrElt_conj_torus t₀ ht₀]
   refine ⟨f nrElt, f (vElt 0 1 0), ⟨mem_normalizer_sec3B_of_inv hτA₁ hτx,
-    G2.mem_normalizer_of_conj hτV (fun w hw => by
+    mem_normalizer_of_both hτV (fun w hw => by
       have h := hτV w hw
       rw [hτinv] at h ⊢
       exact h), hτx, ?_, ?_⟩,

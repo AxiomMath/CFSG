@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.Sporadic.OddCore.J3SylFourR
 public import Certificates.Kernel.Sporadic.OddCore.J3OutSylF
 public import Certificates.Kernel.Sporadic.OddCore.SylFourRows
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue
 
 public section
 
@@ -34,7 +36,7 @@ theorem cgR_perm {l : Nat} (hl : l < 6) :
 
 theorem cgR_get {j : Nat} (hj : j < 6) : cgR0[j]! = tabT (unpack 6156 13 (cgR j)) := by
   rcases Nat.lt_or_ge j 5 with h | h
-  · rw [(cgR_lo h).1, ← tbl_unpack (by omega), cgR0, getElem!_pos _ j (by simpa using hj)]
+  · rw [(cgR_lo h).1, ← Batch12625.tbl_eq (by omega), cgR0, getElem!_pos _ j (by simpa using hj)]
     interval_cases j
     all_goals simp only [List.getElem_toArray, List.getElem_cons_zero, List.getElem_cons_succ]
   · obtain rfl : j = 5 := by omega
@@ -61,18 +63,18 @@ theorem rowC_tree {s c L : Nat} (hs : canonK 6156 13 (mask 13) (6156 * 13) s = t
       !Nat.beq (pcomp 6156 13 (mask 13) s s) (pidn 6156 13) && !Nat.beq s (pidn 6156 13)) = true) :
     CFSG.KS.HBfs.FiveTree (hkeyB 6156 13 (mask 13)) (cjK 6156 13 (mask 13) cgR cgRI) 6 2 [s] := by
   unfold rowC at h
-  rw [bIf_eqF] at h
+  rw [CFSG.bIf_eqF] at h
   cases h1 : Nat.beq c 1
-  · rw [h1, Bool.cond_false, bIf_eqF] at h
+  · rw [h1, Bool.cond_false, CFSG.bIf_eqF] at h
     cases h0 : Nat.beq c 0
-    · rw [h0, Bool.cond_false, bIf_eqF] at h
+    · rw [h0, Bool.cond_false, CFSG.bIf_eqF] at h
       cases h4 : Nat.blt c 4
       · rw [h4, Bool.cond_false] at h
         unfold rowR at h
         simp only [CFSG.KS.PF.strictB_eqP] at h
         rw [← hkeyU_eq_hkeyB]
         exact fiveTopK_sound _ _ _ _ _ (row_imp h hc)
-      · rw [h4, Bool.cond_true, bIf_eqF] at h
+      · rw [h4, Bool.cond_true, CFSG.bIf_eqF] at h
         have hx : Nat.sub c (nat_lit 2) < 6156 := by
           have := Nat.blt_eq.mp h4
           have : c - 2 < 6156 := by omega
@@ -95,7 +97,7 @@ theorem r0_rows : (mulClosureH 6156 j3SylowGenTbls.toArray 256).1.all (fun s => 
   rw [hc]
   change (Array.ofFn (n := J3XS.cnt) fun i => tabT (unpack 6156 13 (J3XS.T i.val))).all _ = true
   refine sylRows_allT (k := 6) (f := 2) (G := cgR) (GI := cgRI) (by norm_num) J3OutSyl.base.1
-    (by norm_num) J3OutSyl.hidc cgR_tabs (fun l hl => cgR_perm hl)
+    (by norm_num) CertificateChecks.KernelSpor.J3HypSyl.hidc cgR_tabs (fun l hl => cgR_perm hl)
     (fun i hi => J3OutSyl.hT (by rw [← J3OutSyl.hcnt]; exact hi)) (fun i hi hc => ?_)
   have hr := r0_row (by rw [← J3OutSyl.hcnt]; exact hi)
   unfold r0Row at hr

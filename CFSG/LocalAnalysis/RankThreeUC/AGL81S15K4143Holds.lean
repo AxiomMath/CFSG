@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K4143Reduce
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K2LieHolds
 import CFSG.Adapters.LinearCatalogStated
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.Open CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
 open CFSG.Blueprint (LieModel)
 
 namespace K4143K2
-
-theorem p_eq_two_of_card_eq_two {Q : TauCeti.PrimePower} (h : Q.card = 2) :
-    Q.p = 2 ∧ Q.exponent = 1 := by
-  have h2 : Q.p ^ Q.exponent = 2 := by
-    rw [← TauCeti.PrimePower.card_def]
-    exact h
-  exact (Nat.Prime.pow_eq_iff Nat.prime_two).mp h2
 
 theorem isLieFam811_of_isK4143Shape {L : Type} [Group L] (h : IsK4143Shape L) :
     ∃ (fam : LieFam811) (r f : ℕ), IsLieFam811 L fam r f := by
@@ -31,11 +26,11 @@ theorem isLieFam811_of_isK4143Shape {L : Type} [Group L] (h : IsK4143Shape L) :
   · have hm := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even 4 Q hv hp e
     rw [hp] at hm
     exact ⟨.pomega8m, 2, Q.exponent, Nat.prime_two, by norm_num, Or.inl ⟨by decide, hm⟩⟩
-  · obtain ⟨hp, hf⟩ := p_eq_two_of_card_eq_two hQ
+  · obtain ⟨hp, hf⟩ := primePower_card_two hQ
     have hm := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
     rw [hp, hf] at hm
     exact ⟨.l6, 2, 1, Nat.prime_two, Or.inl ⟨by norm_num, Or.inl ⟨by decide, hm⟩⟩⟩
-  · obtain ⟨hp, hf⟩ := p_eq_two_of_card_eq_two hQ
+  · obtain ⟨hp, hf⟩ := primePower_card_two hQ
     have hm := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
     rw [hp, hf] at hm
     exact ⟨.l7, 2, 1, Nat.prime_two, Or.inl ⟨by norm_num, Or.inl ⟨by decide, hm⟩⟩⟩

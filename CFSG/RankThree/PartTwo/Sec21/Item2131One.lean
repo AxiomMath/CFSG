@@ -14,6 +14,13 @@ import CFSG.RankThree.PartTwo.Sec21.Item22Refl
 import CFSG.CGT.PushingUpLit.CGT6E.Emb55GL
 import CFSG.RankThree.PartTwo.Sec13.Item13GL
 import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -101,7 +108,7 @@ theorem mem_of_not_nine_dvd {M : Type} [Group M] {N : Subgroup M} (hN0 : Nat.car
   have hYX : (⟨y, hy⟩ : N) ∈ Subgroup.zpowers (⟨x, hx⟩ : N) := by
     rw [heq]
     exact le_sup_right (a := Subgroup.zpowers (⟨x, hx⟩ : N)) (Subgroup.mem_zpowers _)
-  rcases Sec13.eq_of_mem_zpowers_of_pow_three hX3 hYX with h | h | h
+  rcases mem_zpowers_cube hX3 hYX with h | h | h
   · exact Or.inl (congrArg Subtype.val h)
   · exact Or.inr (Or.inl (congrArg Subtype.val h))
   · exact Or.inr (Or.inr (by simpa using congrArg Subtype.val h))
@@ -298,15 +305,6 @@ theorem exists_of_bloomCaseC {A : Subgroup G} (f : Multiplicative (Fin 3 → ZMo
     exact ⟨((G₀.comap (coordGL f)).equivMapOfInjective _ (coordGL_injective f)).trans
       ((MulEquiv.subgroupCongr hmap).trans e)⟩
 
-theorem apply_eq_of_mem_starOf {A L : Subgroup G} {c : G} (hcA : c ∈ A)
-    (hLC : L ≤ Subgroup.centralizer ({c} : Set G)) {τ : MulAut A} (hτ : τ ∈ starOf A L) :
-    τ ⟨c, hcA⟩ = ⟨c, hcA⟩ := by
-  obtain ⟨⟨l, hlN⟩, hl, rfl⟩ := hτ
-  apply Subtype.ext
-  have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hLC (Subgroup.mem_subgroupOf.mp hl))
-  change l * c * l⁻¹ = c
-  rw [h1, mul_inv_cancel_right]
-
 theorem exists_mem_inf_not_mem_zpowers {A L : Subgroup G} {c : G}
     (hAe : CFSG.Assembly.IsElemAbelian 3 A) (hcA : c ∈ A)
     (hAL : A ≤ Subgroup.normalizer (L : Set G)) (hLC : L ≤ Subgroup.centralizer ({c} : Set G))
@@ -314,7 +312,7 @@ theorem exists_mem_inf_not_mem_zpowers {A L : Subgroup G} {c : G}
     ∃ d ∈ A, d ∈ L ∧ d ∉ Subgroup.zpowers c := by
   have hP : ∀ x y : A, x * y = y * x := fun x y => hAe.1.is_comm.comm x y
   have htt := apply_apply_of_orderOf_eq_two ht2
-  have htc : t ⟨c, hcA⟩ = ⟨c, hcA⟩ := apply_eq_of_mem_starOf hcA hLC htL
+  have htc : t ⟨c, hcA⟩ = ⟨c, hcA⟩ := Item2113Res2Proof.apply_eq_of_mem_starOf hcA hLC htL
   obtain ⟨a, ha⟩ : ∃ a : A, a⁻¹ * t a ≠ 1 := by
     by_contra h
     push Not at h
@@ -372,7 +370,7 @@ theorem conj_mem_starOf_of_fix (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) [Finite
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr
       ⟨hcA, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hLc⟩) ?_
     rw [Nat.card_zpowers, hc3]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hpair.standing A hpair.mem_S L hLs)
+    exact casegamma_card_le_three_of_cyclic (h66 G hpair.standing A hpair.mem_S L hLs)
       fun x hx => hAe.2 x hx.1
   have hsc : Late.sectionCentralizer A L ((aschbacherSolvableCore 3 L).map L.subtype) =
       (Subgroup.zpowers c : Set G) := by
@@ -387,7 +385,7 @@ theorem conj_mem_starOf_of_fix (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) [Finite
     calc (w : G) * c = ((w : G) * c * (w : G)⁻¹) * w := by group
       _ = c * w := by rw [hwc]
   have h := conj_mem_starOf w hτ
-  rwa [map_conj_eq_of_mem_normalizer (hHW ⟨hwH, w.2⟩)] at h
+  rwa [map_conj_eq_self (hHW ⟨hwH, w.2⟩)] at h
 
 theorem exists_coords_of_involution
     (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) [Finite G] {A E U L : Subgroup G} {c : G}
@@ -409,7 +407,7 @@ theorem exists_coords_of_involution
   have htc : t (f (Multiplicative.ofAdd (Pi.single 0 1))) =
       f (Multiplicative.ofAdd (Pi.single 0 1)) := by
     rw [hf]
-    exact apply_eq_of_mem_starOf hcA hLC htL
+    exact Item2113Res2Proof.apply_eq_of_mem_starOf hcA hLC htL
   have hHirr : CFSG.RankThree.SubgroupLists.IsIrreducibleOn ((wStar A).map (coordGL f)) :=
     KFacts.isIrreducibleOn_map_glHom f hirr
   rcases (Toolkit.toolkit_clause2 _ hHirr).1 with hCA | hCB | hCC
@@ -434,18 +432,8 @@ theorem exists_coords_of_involution
     exact conj_mem_starOf_of_fix h45 h66 hpair hcA htL ht2 hσ hσc hτ
   · exact exists_of_bloomCaseC f hCC
 
-theorem card_perm_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
-theorem card_quaternion_two : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 theorem card_semidihedral_four : Nat.card (CFSG.Open.SemidihedralGroup 4) = 16 :=
   CFSG.Semidihedral.card 4 (by norm_num)
-
-theorem card_GL_two_three : Nat.card (GL (Fin 2) (ZMod 3)) = 48 :=
-  CFSG.CGT.PushingUpLit.CGT6E.natCard_gl23
 
 end Item2131One
 
@@ -457,7 +445,7 @@ theorem item2131One_of
   have hcard : Nat.card (starOf A L) = 6 ∨ Nat.card (starOf A L) = 8 := by
     rcases hcase t htL htD with ⟨-, n, -, -, -, -, ⟨e⟩⟩ | ⟨-, n, -, -, -, -, ⟨e⟩⟩ |
         ⟨-, n, -, -, -, -, ⟨e⟩⟩ | ⟨-, -, -, ⟨e⟩⟩ | ⟨h81, -⟩
-    · exact Or.inl ((Nat.card_congr e.toEquiv).trans Item2131One.card_perm_three)
+    · exact Or.inl ((Nat.card_congr e.toEquiv).trans card_perm_three)
     · exact Or.inr ((Nat.card_congr e.toEquiv).trans DihedralGroup.nat_card)
     · exact Or.inr ((Nat.card_congr e.toEquiv).trans DihedralGroup.nat_card)
     · exact Or.inr ((Nat.card_congr e.toEquiv).trans DihedralGroup.nat_card)
@@ -482,8 +470,8 @@ theorem item2131One_of_item211
     all_goals first
       | exact absurd (hA27.symm.trans h81) (by norm_num)
       | (rw [Nat.card_congr e.toEquiv]
-         simp only [Item2131One.card_perm_three, Item2131One.card_quaternion_two,
-           Item2131One.card_semidihedral_four, Item2131One.card_GL_two_three,
+         simp only [card_perm_three, card_quaternion_two,
+           Item2131One.card_semidihedral_four, card_GL_two_three,
            DihedralGroup.nat_card]
          norm_num)
   have hN0 : Nat.card (starOf A L) ≠ 0 := by

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.Q1327T.CAlg
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartOne.Q1327.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,7 +55,7 @@ theorem refl_of_quotient {p : ℕ} {X A₀ F : Subgroup G} (h : Q1327.T123Base p
     intro f hf
     have h1 : ι f ∈ ε.ker := MonoidHom.mem_ker.2 hf
     have h2 : (ι f) ^ p = 1 := by rw [← map_pow, hFp f, map_one]
-    have h3 : ι f = 1 := eq_one_of_mem_center hp hZ (hker h1) h2
+    have h3 : ι f = 1 := eq_one_of_mem_center_of_not_dvd hp hZ (hker h1) h2
     exact Subgroup.inclusion_injective hFX (h3.trans (map_one ι).symm)
   have hθinj : Function.Injective θ := (injective_iff_map_eq_one θ).2 hθker
   obtain ⟨g, hgX, hgN, hgt⟩ := Sec12Three.mem_torusImage_iff.1 ht
@@ -118,7 +120,7 @@ theorem refl_of_quotient {p : ℕ} {X A₀ F : Subgroup G} (h : Q1327.T123Base p
     have hc2 : c' ^ 2 = 1 := by
       rw [sq]
       exact mul_eq_one_iff_eq_inv.2 h3
-    have hc'1 : c' = 1 := eq_one_of_sq_eq_one_of_pow_eq_one hp hp2 hc2 (hFp c')
+    have hc'1 : c' = 1 := eq_one_of_pow_two_of_pow_prime hp hp2 hc2 (hFp c')
     exact hc₀1 (by rw [← hc'G', hc'1]; rfl)
   have htt : t * t = 1 := by
     have := pow_orderOf_eq_one t

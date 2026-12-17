@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Section7Cor713Defs
 public import CFSG.GH74.Uniqueness.Lemma311
 public import CFSG.GH74.Uniqueness.Section6Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,9 +36,9 @@ theorem mem_of_even_orderOf {Y : Subgroup G} (hY : IsStronglyEmbedded Y) {y g : 
   have hginv : g⁻¹ ∉ Y := fun h => hgY (by simpa using Y.inv_mem h)
   have hodd := hY.2.2 g⁻¹ hginv
   have hmem : y' ∈ Y ⊓ conjugate Y g⁻¹ := by
-    refine Subgroup.mem_inf.mpr ⟨hy'Y, mem_conjugate_iff.mpr ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨hy'Y, Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
     simpa using hy'g
-  exact (Nat.not_even_iff_odd.mpr hodd) (Simple.even_card_of_mem_orderOf_eq_two hmem hy'2)
+  exact (Nat.not_even_iff_odd.mpr hodd) (even_card_of_orderOf_eq_two hmem hy'2)
 
 end Even
 
@@ -53,7 +55,7 @@ theorem mem_of_odd_orderOf (S : ZDSetup X Z M) (hT4b : Theorem4bStmt Z M) {u : X
   have hWodd : Odd (Nat.card (zpowers y)) := by rwa [Nat.card_zpowers]
   have hWM : zpowers y ≤ M := Subgroup.zpowers_le.mpr hyM
   have huN : u ∈ normalizer ((zpowers y : Subgroup X) : Set X) := by
-    refine mem_normalizer_zpowers_of_conj_mem ?_ ?_
+    refine mem_normalizer_zpowers_of_conj614 ?_ ?_
     · rw [huy]
       exact Subgroup.inv_mem _ hyW
     · have huy' : u * y * u = y⁻¹ := by
@@ -80,12 +82,12 @@ theorem mem_of_odd_orderOf (S : ZDSetup X Z M) (hT4b : Theorem4bStmt Z M) {u : X
     exact hy1 (orderOf_eq_one_iff.mp h5)
   · have hβ : conjugate M g⁻¹ ∈ omega M := ⟨g⁻¹, rfl⟩
     have hWβ : zpowers y ≤ conjugate M g⁻¹ := by
-      refine Subgroup.zpowers_le.mpr (mem_conjugate_iff.mpr ?_)
+      refine Subgroup.zpowers_le.mpr (Bender.mem_conjugate_iff_mul_inv.mpr ?_)
       simpa using hg
     have hmem : conjugate M g⁻¹ ∈ omegaFix M ((zpowers y : Subgroup X) : Set X) :=
       S.prodDisc.mem_omegaFix_iff.mpr ⟨hβ, hWβ⟩
     have hβM := hone _ hmem
-    have := conjugate_eq_iff_mem_normalizer.mp hβM
+    have := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hβM
     rw [S.prodDisc.normalizer_eq_self] at this
     simpa using M.inv_mem this
 

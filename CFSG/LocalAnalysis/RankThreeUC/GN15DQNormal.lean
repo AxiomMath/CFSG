@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15Steps
 import CFSG.LocalAnalysis.RankThreeUC.GN15Climb
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.Covered
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.Adapters.GeneralizedFittingTop
 
 public section
 
@@ -17,12 +18,6 @@ open scoped commutatorElement
 section Generic
 
 variable {G : Type*} [Group G]
-
-private theorem isComponentOf_conjSub {L : Subgroup G} (hL : IsComponentOf L ⊤) (g : G) :
-    IsComponentOf (B6.conjSub g L) ⊤ :=
-  (CFSG.isComponent_iff_open _).1
-    (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g)
-      ((CFSG.isComponent_iff_open L).2 hL))
 
 private theorem normal_biSup_of_conj {P : Subgroup G → Prop}
     (hP : ∀ L, P L → ∀ g : G, P (B6.conjSub g L)) :
@@ -47,22 +42,18 @@ private theorem normal_compNormalizer : (compNormalizer G).Normal where
   conj_mem k hk g := by
     rw [mem_compNormalizer] at hk ⊢
     intro L hL
-    have h1 := hk _ (isComponentOf_conjSub hL g⁻¹)
+    have h1 := hk _ (AGLEmbeddingD2.Tits.GN516.isComponentOf_conjSub hL g⁻¹)
     rw [Subgroup.mem_normalizer_iff] at h1 ⊢
     intro x
     have h2 := h1 (g⁻¹ * x * g)
     simp only [B6.mem_conjSub, inv_inv] at h2
     convert h2 using 2 <;> group
 
-private theorem conjSub_commutator (g : G) (H K : Subgroup G) :
-    B6.conjSub g ⁅H, K⁆ = ⁅B6.conjSub g H, B6.conjSub g K⁆ :=
-  Subgroup.map_commutator H K (MulAut.conj g).toMonoidHom
-
 private theorem normal_rankThreeLayer_top : (rankThreeLayer (⊤ : Subgroup G)).Normal := by
   unfold rankThreeLayer
   rw [sSup_eq_iSup]
   exact normal_biSup_of_conj (P := fun L => IsComponentOf L ⊤)
-    (fun _ hL g => isComponentOf_conjSub hL g)
+    (fun _ hL g => AGLEmbeddingD2.Tits.GN516.isComponentOf_conjSub hL g)
 
 end Generic
 
@@ -84,7 +75,7 @@ private theorem exists_normalizer_conj_eq (hX : GNSetting X T) (x : X) :
   refine ⟨n, hn, fun L hL => ?_⟩
   rw [map_mul, B6.conjSub_mul]
   exact B6.conjSub_eq_self ((mem_compNormalizer.1 (Subgroup.mem_comap.1 hw)) _
-    (isComponentOf_conjSub hL _))
+    (AGLEmbeddingD2.Tits.GN516.isComponentOf_conjSub hL _))
 
 private theorem conj_mem_commutator_ne_bot (hX : GNSetting X T) {L : Subgroup (X ⧸ gnC T)}
     (hL : IsComponentOf L ⊤ ∧ ⁅L, gnImg T (thompsonJ T)⁆ ≠ ⊥) (g : X ⧸ gnC T) :
@@ -93,7 +84,7 @@ private theorem conj_mem_commutator_ne_bot (hX : GNSetting X T) {L : Subgroup (X
   obtain ⟨n, hn, hconj⟩ := exists_normalizer_conj_eq hX x
   have hx : B6.conjSub (↑x : X ⧸ gnC T) L = B6.conjSub (toStar T n) L := hconj L hL.1
   rw [hx]
-  refine ⟨isComponentOf_conjSub hL.1 _, fun hbot => hL.2 ?_⟩
+  refine ⟨AGLEmbeddingD2.Tits.GN516.isComponentOf_conjSub hL.1 _, fun hbot => hL.2 ?_⟩
   have hnJ : toStar T n ∈ Subgroup.normalizer (gnImg T (thompsonJ T) : Set (X ⧸ gnC T)) :=
     Subgroup.le_normalizer_map _ ⟨n, hn, rfl⟩
   have hJ : B6.conjSub (toStar T n) (gnImg T (thompsonJ T)) = gnImg T (thompsonJ T) :=
@@ -101,7 +92,7 @@ private theorem conj_mem_commutator_ne_bot (hX : GNSetting X T) {L : Subgroup (X
   have h2 : ⁅B6.conjSub (toStar T n) L, gnImg T (thompsonJ T)⁆ =
       B6.conjSub (toStar T n) ⁅L, gnImg T (thompsonJ T)⁆ := by
     conv_lhs => rw [← hJ]
-    exact (conjSub_commutator _ _ _).symm
+    exact (GroupTheory.conjSub_commutator _ _ _).symm
   rw [h2] at hbot
   exact (B6.conjSub (toStar T n)).injective (by rw [hbot, OrderIso.map_bot])
 
@@ -127,7 +118,7 @@ theorem gnHPre_normal : (gnHPre T).Normal := by
   have : (rankThreeLayer (⊤ : Subgroup (X ⧸ gnC T))).Normal := normal_rankThreeLayer_top
   exact Subgroup.Normal.comap (Subgroup.normal_centralizer) _
 
-private theorem gnDStar_le_layer : gnDStar T ≤ rankThreeLayer (⊤ : Subgroup (X ⧸ gnC T)) :=
+public theorem gnDStar_le_layer : gnDStar T ≤ rankThreeLayer (⊤ : Subgroup (X ⧸ gnC T)) :=
   iSup₂_le fun _ hL => le_sSup hL.1
 
 theorem gnHPre_le_gnQPre : gnHPre T ≤ gnQPre T :=
@@ -154,7 +145,7 @@ private theorem commutator_mem_centralizer_component (hX : GNSetting X T)
     set L' : Subgroup (X ⧸ gnC T) := B6.conjSub q⁻¹ L with hL'
     have hL'S : ⁅L', gnImg T (thompsonJ T)⁆ = ⊥ := by
       by_contra hne
-      have h1 := conj_mem_commutator_ne_bot hX ⟨isComponentOf_conjSub hL _, hne⟩ q
+      have h1 := conj_mem_commutator_ne_bot hX ⟨AGLEmbeddingD2.Tits.GN516.isComponentOf_conjSub hL _, hne⟩ q
       have h2 : B6.conjSub q L' = L := by
         rw [hL', ← B6.conjSub_mul, mul_inv_cancel, B6.conjSub_one]
       rw [h2] at h1

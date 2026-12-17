@@ -1,6 +1,14 @@
 module
 
 public import CFSG.Certificates.Kernel.J2H2.Sound
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.J2Cover.M22S
+import Certificates.Kernel.J2Cover.ModelsBind
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -37,7 +45,7 @@ theorem lbeq_spec : ∀ {L M : List ℕ}, lbeq L M = true → L = M
   | a :: L, b :: M, h => by
     change bAnd(Nat.beq a b, lbeq L M) = true at h
     rw [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true] at h
-    rw [beq_true h.1, lbeq_spec h.2]
+    rw [Nat.eq_of_beq_eq_true h.1, lbeq_spec h.2]
 
 theorem testBit_mask30 (x b : ℕ) :
     (x &&& 1073741823).testBit b = (x.testBit b && decide (b < 30)) := by
@@ -55,7 +63,7 @@ theorem bitZ_selX (R PHV : ℕ) {i : ℕ} (hi : i < 30) :
       simp [bitZ]
     | succ n ih =>
       change bitZ (_ ^^^ _) i = _
-      rw [bitZ_xor, ih, Finset.sum_range_succ, fld1_eq]
+      rw [bitZ_xor, ih, Finset.sum_range_succ, ExcExtK.land_one_bit]
       congr 1
       have hf : (Nat.land (Nat.shiftRight PHV (32 * n)) 1073741823).testBit i =
           PHV.testBit (32 * n + i) := by
@@ -87,7 +95,7 @@ theorem bv_mulColsK_aux : ∀ (P : List ℕ) (c x : ℕ),
     simp [bv_zero]
   | col :: P, c, x => by
     change bv ((Nat.mul fld(x, c, 1) col) ^^^ _) = _
-    rw [bv_xor, bv_mulColsK_aux P (c + 1) x, List.length_cons, Finset.sum_range_succ', fld1_eq,
+    rw [bv_xor, bv_mulColsK_aux P (c + 1) x, List.length_cons, Finset.sum_range_succ', ExcExtK.land_one_bit,
       add_comm]
     congr 1
     · refine Finset.sum_congr rfl fun i _ => ?_
@@ -166,7 +174,7 @@ theorem matWordK_aux (w : List ℕ) : ∀ acc : List ℕ, acc.length = 12 →
     · have : Nat.beq j 0 = false := by
         cases hb : Nat.beq j 0
         · rfl
-        · exact absurd (beq_true hb) hj
+        · exact absurd (Nat.eq_of_beq_eq_true hb) hj
       rw [this, Mj, colsJ, ite_eq_right hj]
 
 theorem matOfCols_id12 : matOfCols id12 = 1 := by
@@ -206,7 +214,7 @@ theorem matWordInvK_aux (w : List ℕ) : ∀ acc : List ℕ,
     · have : Nat.beq j 0 = false := by
         cases hb : Nat.beq j 0
         · rfl
-        · exact absurd (beq_true hb) hj
+        · exact absurd (Nat.eq_of_beq_eq_true hb) hj
       rw [this, invColsJ, ite_eq_right hj, matOfCols_matMulK (by decide), matOfCols_mulColsMat]
 
 theorem bitZ_fieldAt (V h t : ℕ) (ht : t < 384) : bitZ (fieldAt V h) t = bitZ V (384 * h + t) := by
@@ -241,14 +249,10 @@ theorem spyK_spec {SP : List (List ℕ)} (hsp : spyK SP aCols bCols yWords = tru
   · intro c h1 _
     have hc : c < 12 := by rw [hSP k hk] at h1; exact h1
     have e : getL 0 (getL [] SP k) c = spread (getL 0 (matWordK aCols bCols (getL [] yWords k)) c) :=
-      beq_true (CFSG.KS.PK.allN_iff.1 h c hc)
+      Nat.eq_of_beq_eq_true (CFSG.KS.PK.allN_iff.1 h c hc)
     rw [getL_eq 0 (getL [] SP k) c, getL_eq 0 (matWordK aCols bCols (getL [] yWords k)) c,
       List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ (by rw [hl]; exact hc)] at e
     rw [e, List.getElem_map]
-
-theorem and31 (e : ℕ) : Nat.land e 31 = e % 32 := Nat.and_two_pow_sub_one_eq_mod e 5
-
-theorem shr5 (e : ℕ) : Nat.shiftRight e 5 = e / 32 := Nat.shiftRight_eq_div_pow e 5
 
 theorem covWalk {IND : List ℕ} : ∀ {DEPA : List ℕ}, (List.rec (motive := fun _ => Bool) true
     (fun e _ ih => bAnd(Nat.blt (Nat.land e 31) 30,
@@ -262,9 +266,9 @@ theorem covWalk {IND : List ℕ} : ∀ {DEPA : List ℕ}, (List.rec (motive := f
     obtain ⟨h1, h2, h3⟩ := h
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx
-    · rw [and31] at h1
-      have := beq_true h2
-      rw [shr5] at this
+    · rw [aux_isetg_land31] at h1
+      have := Nat.eq_of_beq_eq_true h2
+      rw [aux_isetg_shr] at this
       exact ⟨h1, this⟩
     · exact covWalk h3 x hx
 
@@ -275,7 +279,7 @@ theorem covK_parts {IND DEPA : List ℕ} {BR : ℕ} (h : covK IND DEPA BR = true
   rw [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true, CFSG.KS.PK.bAnd_eq, Bool.and_eq_true,
     CFSG.KS.PK.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
-  exact ⟨beq_true h1, beq_true h2, beq_true h3, covWalk h4⟩
+  exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, covWalk h4⟩
 
 set_option exponentiation.threshold 384 in
 theorem testBit_L0 (q : ℕ) : (repN * spread 4095).testBit q =
@@ -367,7 +371,7 @@ theorem bitZ_mixOne (A Q q : ℕ) :
       simp [bitZ]
     | succ n ih =>
       change bitZ (_ ^^^ _) q = _
-      rw [bitZ_xor, ih, Finset.sum_range_succ, fld1_eq, CFSG.KS.PK.nIf_eq]
+      rw [bitZ_xor, ih, Finset.sum_range_succ, ExcExtK.land_one_bit, CFSG.KS.PK.nIf_eq]
       congr 1
       by_cases hA : A.testBit n = true
       · have hb : Nat.beq (if A.testBit n = true then 1 else 0) 1 = true := by rw [ite_eq_left hA]; rfl
@@ -394,7 +398,7 @@ theorem bitZ_mixK (DEPA : List ℕ) (Q : ℕ) {t r j : ℕ} (ht : t < 128) (hr :
   | cons e D ih =>
     change bitZ (mixK D Q (repN * spread 4095) ^^^
       mixOne (Nat.shiftRight e 5) Q (repN * spread 4095) <<< Nat.land e 31) _ = _
-    rw [bitZ_xor, ih, bitZ_shl, and31, shr5, bitZ_mixOne]
+    rw [bitZ_xor, ih, bitZ_shl, aux_isetg_land31, aux_isetg_shr, bitZ_mixOne]
     simp only [List.map_cons, List.sum_cons, add_mul, Finset.sum_add_distrib]
     suffices hB : (if e % 32 ≤ 384 * t + (32 * r + j) then ∑ i ∈ Finset.range 30, bitZ (e / 32) i *
         (if (repN * spread 4095).testBit (384 * t + (32 * r + j) - e % 32) = true then
@@ -440,7 +444,7 @@ theorem coc_num
   change rowOK HP repN LMP MTP SP ((128 * k + b) / 128) ((128 * k + b) % 128) = true at hr
   rw [e1, e2] at hr
   unfold rowOK rowQ rowFin at hr
-  have hF := beq_true (CFSG.KS.PK.allN_iff.1 hr h hh)
+  have hF := Nat.eq_of_beq_eq_true (CFSG.KS.PK.allN_iff.1 hr h hh)
   have hX : fieldAt ((mulRowK (getL [] SP k) (rowAt HP b) (repN * 1073741823) ^^^
       rowAt HP (lmul k b)) ^^^ fieldAt (rowAt HP (k + 1)) b * repN) h =
       fieldAt (rowAt HP (k + 1)) (mulIdx b h) := by
@@ -449,7 +453,7 @@ theorem coc_num
   have hV := spyK_spec hsp hSP hk
   have hlV := (matOfCols_matWordK (getL [] yWords k)).1
   have hm : matOfCols (matWordK aCols bCols (getL [] yWords k)) = matOfCols (yCols k) := by
-    rw [(matOfCols_matWordK _).2, yCols, nth_eq_getD, getL_eq]
+    rw [(matOfCols_matWordK _).2, yCols, CertificateChecks.KernelJ2Cover.nth_getD, getL_eq]
   funext r
   have hrr := r.isLt
   have hq : 32 * (r : ℕ) + j < 384 := by omega
@@ -493,7 +497,7 @@ theorem isNormCoc_Hc
     rw [defect, ← hle, ← hme, hy, Hc_elt HP j hb hh, Hc_elt HP j hl hh,
       Hc_elt HP j (by omega) hm, Hc_elt HP j (by omega) hb, ← hy, rhoS_yS hρ hk]
     have e := hc k hk b hb h hh
-    rw [sub_eq_add_neg, sub_eq_add_neg, neg_eq_self_zmod2, neg_eq_self_zmod2]
+    rw [sub_eq_add_neg, sub_eq_add_neg, neg_eq_self', neg_eq_self']
     exact e
   · rw [Hc, idx_one', (hz _ (idx_lt s)).2, bv_zero]
 
@@ -559,7 +563,7 @@ theorem rel_num {HP LMP BR GP PP : ℕ} {SP : List (List ℕ)} {IND DEPA : List 
   funext r
   have hrr := r.isLt
   have hq : 32 * (r : ℕ) + j < 384 := by omega
-  have hE := beq_true (hrel k hk)
+  have hE := Nat.eq_of_beq_eq_true (hrel k hk)
   change rowAt HP (k + 1) &&& (repN * spread 4095 * depBits DEPA) =
     mixK DEPA (rowAt HP (k + 1)) (repN * spread 4095) ^^^
       ((mulRowK (getL [] SP k) BR (repN * 1073741823) ^^^ permF BR LMP (128 * k)) ^^^
@@ -573,7 +577,7 @@ theorem rel_num {HP LMP BR GP PP : ℕ} {SP : List (List ℕ)} {IND DEPA : List 
   have hs : (matOfCols (yCols k)).mulVec (bv (hvR BR j t)) r = ∑ i ∈ Finset.range 12,
       bitZ ((matWordK aCols bCols (getL [] yWords k)).getD i 0) r * bitZ BR (384 * t + (32 * i + j)) := by
     have hm : matOfCols (matWordK aCols bCols (getL [] yWords k)) = matOfCols (yCols k) := by
-      rw [(matOfCols_matWordK _).2, yCols, nth_eq_getD, getL_eq]
+      rw [(matOfCols_matWordK _).2, yCols, CertificateChecks.KernelJ2Cover.nth_getD, getL_eq]
     rw [← Fin.sum_univ_eq_sum_range (fun i => bitZ ((matWordK aCols bCols (getL [] yWords k)).getD i 0) r *
         bitZ BR (384 * t + (32 * i + j))), ← hm]
     simp only [Matrix.mulVec, dotProduct, matOfCols, Matrix.of_apply]
@@ -620,19 +624,11 @@ theorem conj_num {A B : ℕ}
 @[expose] noncomputable def cellSum (n : ℕ) (f : ℕ → ℕ → ZMod 2) : ZMod 2 :=
   ((List.range n).flatMap fun a => (List.range n).map fun b => f a b).sum
 
-theorem flatMap_congr' {α β : Type} {l : List α} {f g : α → List β} (h : ∀ a ∈ l, f a = g a) :
-    l.flatMap f = l.flatMap g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.flatMap_cons, List.flatMap_cons, h a List.mem_cons_self,
-      ih fun b hb => h b (List.mem_cons_of_mem a hb)]
-
 theorem cellSum_congr {n : ℕ} {f g : ℕ → ℕ → ZMod 2} (h : ∀ a < n, ∀ b < n, f a b = g a b) :
     cellSum n f = cellSum n g := by
   unfold cellSum
   congr 1
-  exact flatMap_congr' fun a ha => List.map_congr_left fun b hb =>
+  exact flatMap_congr_mem fun a ha => List.map_congr_left fun b hb =>
     h a (List.mem_range.1 ha) b (List.mem_range.1 hb)
 
 @[expose] noncomputable def muAt (_CQ PHI : List (List ℕ)) (NL : List ℕ) (l m a b : ℕ) : ℕ :=
@@ -673,7 +669,7 @@ theorem mvP_aux (Y v : ℕ) : ∀ n, bv (Nat.rec (motive := fun _ => Nat) 0
     simp [bv_zero]
   | n + 1 => by
     change bv (_ ^^^ _) = _
-    rw [bv_xor, mvP_aux Y v n, Finset.sum_range_succ, fld1_eq]
+    rw [bv_xor, mvP_aux Y v n, Finset.sum_range_succ, ExcExtK.land_one_bit]
     congr 1
     have e : Nat.land (Nat.shiftRight Y (12 * n)) 4095 = Y / 2 ^ (12 * n) % 4096 := fld4095 Y _
     by_cases hv : v.testBit n = true
@@ -690,7 +686,7 @@ theorem mvP_lt (Y v : ℕ) : mvP Y v < 4096 := by
     | succ n ih =>
       change _ ^^^ _ < 2 ^ 12
       refine Nat.xor_lt_two_pow ih ?_
-      rw [fld1_eq, fld4095]
+      rw [ExcExtK.land_one_bit, fld4095]
       split
       · rw [Nat.mul_eq, Nat.one_mul]
         exact Nat.mod_lt _ (by norm_num)
@@ -777,14 +773,14 @@ theorem rsK_spec {RS : List ℕ} {GP PP LMP : ℕ} (hrs : rsK RS GP PP aCols bCo
     = true at hrs
   rw [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true] at hrs
   obtain ⟨h0, hk⟩ := hrs
-  refine ⟨by rw [beq_true h0]; exact unpack_pack_id, fun x hx0 hx => ?_⟩
-  have hk' := CFSG.KS.PK.allN_iff.1 hk (gen x) (gen_lt x)
+  refine ⟨by rw [Nat.eq_of_beq_eq_true h0]; exact unpack_pack_id, fun x hx0 hx => ?_⟩
+  have hk' := CFSG.KS.PK.allN_iff.1 hk (gen x) (CertificateChecks.KernelJ2Cover.gen_lt x)
   rw [CFSG.KS.PK.strictB_eq] at hk'
   have h1 := CFSG.KS.PK.allN_iff.1 hk' (x - 1) (by omega)
   have hx1 : Nat.succ (x - 1) = x := by omega
   rw [CFSG.KS.PK.bIf_eq, hx1, hg x hx, ite_eq_left (Nat.beq_refl _), hp x hx] at h1
-  rw [beq_true h1, matOfCols_unpackM_mulMP, unpack_pack_Y (gen x) (gen_lt x),
-    (matOfCols_matWordK _).2, yCols, nth_eq_getD, getL_eq]
+  rw [Nat.eq_of_beq_eq_true h1, matOfCols_unpackM_mulMP, unpack_pack_Y (gen x) (CertificateChecks.KernelJ2Cover.gen_lt x),
+    (matOfCols_matWordK _).2, yCols, CertificateChecks.KernelJ2Cover.nth_getD, getL_eq]
 
 theorem rhoS_elt {RS : List ℕ} {GP PP LMP : ℕ} (hrs : rsK RS GP PP aCols bCols yWords = true)
     (hd : dataK GP PP LMP genT parT lT = true) {ρ : ↥P →* Module.End (ZMod 2) V12}
@@ -799,7 +795,7 @@ theorem rhoS_elt {RS : List ℕ} {GP PP LMP : ℕ} (hrs : rsK RS GP PP aCols bCo
     · subst hx0
       rw [elt_zero, map_one, h0, Matrix.one_mulVec, one_apply_eq_self]
     · rw [elt_cons hx0 hx, map_mul, mul_apply_eq_comp,
-        ih _ (par_lt hx0) ((par_lt hx0).trans hx), rhoS_yS hρ (gen_lt x), Matrix.mulVec_mulVec,
+        ih _ (par_lt hx0) ((par_lt hx0).trans hx), rhoS_yS hρ (CertificateChecks.KernelJ2Cover.gen_lt x), Matrix.mulVec_mulVec,
         hs x hx0 hx]
 
 theorem rgK_spec {CW RGI : List (List ℕ)} (hrg : rgK aCols (matMulK bCols bCols) CW RGI = true) :
@@ -863,7 +859,7 @@ theorem bitZ_contrib (μ D : ℕ) {i : ℕ} (hi : i < 30) :
       simp [bitZ]
     | succ n ih =>
       change bitZ (_ ^^^ _) i = _
-      rw [bitZ_xor, ih, Finset.sum_range_succ, CFSG.KS.PK.nIf_eq, fld1_eq]
+      rw [bitZ_xor, ih, Finset.sum_range_succ, CFSG.KS.PK.nIf_eq, ExcExtK.land_one_bit]
       congr 1
       by_cases hμ : μ.testBit n = true
       · rw [ite_eq_left (by rw [ite_eq_left hμ]; rfl)]
@@ -932,14 +928,6 @@ theorem bitZ_phiCell (sp : List ℕ) (n o Mu b rowS rowP t pt F : ℕ) {i : ℕ}
 
 theorem offL_succ (NL : List ℕ) (l : ℕ) : offL NL (l + 1) = offL NL l + getL 0 NL l := rfl
 
-theorem list_sum_map_range' {M : Type*} [AddCommMonoid M] (f : ℕ → M) :
-    ∀ n, ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i
-  | 0 => by simp
-  | n + 1 => by
-    rw [List.range_succ, List.map_append, List.sum_append, list_sum_map_range' f n,
-      Finset.sum_range_succ]
-    simp
-
 theorem cellSum_eq (n : ℕ) (f : ℕ → ℕ → ZMod 2) :
     cellSum n f = ∑ a ∈ Finset.range n, ∑ b ∈ Finset.range n, f a b := by
   have hf : ∀ (L : List ℕ) (g : ℕ → List (ZMod 2)),
@@ -949,7 +937,7 @@ theorem cellSum_eq (n : ℕ) (f : ℕ → ℕ → ZMod 2) :
     | nil => rfl
     | cons a L ih => rw [List.flatMap_cons, List.sum_append, ih, List.map_cons, List.sum_cons]
   unfold cellSum
-  rw [hf, ← list_sum_map_range']
+  rw [hf, ← sum_map_range]
   congr 1
 
 theorem bitZ_nxor (x y b : ℕ) : bitZ (Nat.xor x y) b = bitZ x b + bitZ y b := bitZ_xor x y b
@@ -1019,14 +1007,14 @@ theorem psi_num {HP : ℕ} {NL : List ℕ} {CQ PHI SPG RGI : List (List ℕ)} {P
   intro l hl m hm i hi
   have hq : bitZ PHV (32 * (offL NL l + m) + i) = ∑ l' ∈ Finset.range 5,
       bitZ (phiAcc HP CQ PHI SPG NL l') (32 * (offL NL l + m) + i) := by
-    rw [← beq_true hpv]
+    rw [← Nat.eq_of_beq_eq_true hpv]
     exact bitZ_phv HP CQ PHI SPG NL _ 5
   rw [hq, Finset.sum_eq_single l (fun l' _ hne => ?_) (fun h => absurd (Finset.mem_range.2 hl) h),
     bitZ_phiAcc _ _ _ _ _ _ _ hi, cellSum_eq]
   · have hsp : ∀ c < (getL [] SPG l).length,
         (getL [] SPG l).getD c 0 = spread ((getL [] RGI l).getD c 0) := fun c hc => by
       have h := CFSG.KS.PK.allN_iff.1 hspg l hl
-      have e := beq_true (CFSG.KS.PK.allN_iff.1 h c (by rw [hSPG l hl] at hc; exact hc))
+      have e := Nat.eq_of_beq_eq_true (CFSG.KS.PK.allN_iff.1 h c (by rw [hSPG l hl] at hc; exact hc))
       rwa [getL_eq 0 (getL [] SPG l) c, getL_eq 0 (getL [] RGI l) c] at e
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
     rw [Finset.sum_eq_single m (fun m' _ hne => ite_eq_right (by omega))
@@ -1035,7 +1023,7 @@ theorem psi_num {HP : ℕ} {NL : List ℕ} {CQ PHI SPG RGI : List (List ℕ)} {P
     refine Finset.sum_congr rfl fun r _ => ?_
     have hr := r.isLt
     rw [bitZ_nxor, bitZ_fieldAt _ _ _ (by omega), bitZ_mulRowK1 hsp _ hr hi, hSPG l hl,
-      Pi.sub_apply, sub_eq_add_neg, neg_eq_self_zmod2, muAt, bv_hv]
+      Pi.sub_apply, sub_eq_add_neg, neg_eq_self', muAt, bv_hv]
     have h2 : (matOfCols (getL [] RGI l)).mulVec
         (bv (hv HP i ((getL [] CQ l).getD a 0 / 128) ((getL [] CQ l).getD b 0 / 128))) r =
         ∑ c ∈ Finset.range 12, bitZ ((getL [] RGI l).getD c 0) r *
@@ -1105,7 +1093,7 @@ theorem bitZ_par12 (x : ℕ) : bitZ (par12 x) 0 = ∑ r ∈ Finset.range 12, bit
   have e0 : bitZ (par12 x) 0 = bitZ 150 (Nat.land (Nat.xor (Nat.xor x (Nat.shiftRight x 6))
       (Nat.shiftRight (Nat.xor x (Nat.shiftRight x 6)) 3)) 7) := by
     change bitZ (Nat.land (Nat.shiftRight 150 _) 1) 0 = _
-    rw [fld1_eq]
+    rw [ExcExtK.land_one_bit]
     unfold bitZ
     cases (150 : ℕ).testBit _ <;> rfl
   rw [e0, h150 _ hy, hyk 0 (by norm_num), hyk 1 (by norm_num), hyk 2 (by norm_num)]
@@ -1214,7 +1202,7 @@ theorem phi_num {MTP GP PP LMP : ℕ} {RS NL : List ℕ} {CQ PHI : List (List �
           β (mulIdx ((getL [] CQ l).getD a 0 % 128) ((getL [] CQ l).getD b 0 % 128)) +
           β ((getL [] CQ l).getD a 0 % 128))) = 0 := by
   intro l hl m hm β
-  have hU : uAcc MTP RS CQ PHI NL l = 0 := beq_true (hphi l hl)
+  have hU : uAcc MTP RS CQ PHI NL l = 0 := Nat.eq_of_beq_eq_true (hphi l hl)
   have hcell : ∀ a b, dotL (muAt CQ PHI NL l m a b)
       ((matOfCols (unpackM (getL 0 RS ((getL [] CQ l).getD a 0 % 128)))).mulVec
           (β ((getL [] CQ l).getD b 0 % 128)) -
@@ -1273,7 +1261,7 @@ theorem phi_num {MTP GP PP LMP : ℕ} {RS NL : List ℕ} {CQ PHI : List (List �
         bitZ μ r * ((matOfCols (unpackM R)).mulVec (β t)) r +
           (β (mulIdx s t) r * bitZ μ r + β s r * bitZ μ r) := fun r => by
       simp only [Pi.add_apply, Pi.sub_apply, muAt]
-      rw [sub_eq_add_neg, neg_eq_self_zmod2]
+      rw [sub_eq_add_neg, neg_eq_self']
       ring
     rw [Finset.sum_congr rfl fun q hq => Finset.sum_congr rfl fun r _ => by
       rw [hin q (Finset.mem_range.1 hq) r], hR, dotL_apply, Finset.sum_congr rfl fun r _ => hL r,
@@ -1322,10 +1310,10 @@ theorem rank_num {PHV : ℕ} {IND RINV : List ℕ} (h : rankK PHV IND RINV = tru
   obtain ⟨hlen, hrow⟩ := h
   have hl : IND.length = 10 := by
     rw [← listLen_eq]
-    exact beq_true hlen
+    exact Nat.eq_of_beq_eq_true hlen
   have hiI : i ∈ IND := List.mem_toFinset.1 hi
   obtain ⟨a, ha, hai⟩ := List.mem_iff_getElem.1 hiI
-  have hr := beq_true (hrow a (hl ▸ ha))
+  have hr := Nat.eq_of_beq_eq_true (hrow a (hl ▸ ha))
   rw [getL_eq, getL_eq, List.getD_eq_getElem _ _ ha, hai] at hr
   set R := RINV.getD a 0
   have hpt : ∀ b < 30, ε b * bitZ (selX R PHV) b = if b = i then ε b else 0 := by
@@ -1411,9 +1399,9 @@ theorem ksK_parts {GP PP : ℕ} {KS : List ℕ} {ST : List (List (List ℕ))} {Y
       allN 3 (fun k => lbeq (getL [] YC k) (matWordK aCols bCols (getL [] yWords k)))))) = true at hks
   simp only [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true, CFSG.KS.PK.allN_iff] at hks
   obtain ⟨h1, h2, h3, h4⟩ := hks
-  refine ⟨beq_true h1, beq_true h2, ?_, fun k hk => lbeq_spec (h4 k hk)⟩
+  refine ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, ?_, fun k hk => lbeq_spec (h4 k hk)⟩
   rw [← listLen_eq]
-  exact beq_true h3
+  exact Nat.eq_of_beq_eq_true h3
 
 @[expose] noncomputable def gOnes : ℕ → ℕ
   | 0 => 0
@@ -1435,7 +1423,7 @@ theorem testBit_gOnes (n : ℕ) : ∀ b, (gOnes n).testBit b = decide (b % 12 = 
     intro b
     rw [gOnes, Nat.testBit_two_pow_mul_add _ (by norm_num : 1 < 2 ^ 12)]
     split
-    · rw [testBit_one', Bool.eq_iff_iff]
+    · rw [J4Q.one_bit, Bool.eq_iff_iff]
       simp only [decide_eq_true_eq]
       omega
     · rw [ih, Bool.eq_iff_iff]
@@ -1478,10 +1466,10 @@ theorem field_maskO (v c γ : ℕ) :
         have : ¬ ((12 * γ + i) % 12 = 0 ∧ 12 * γ + i < 12 * 4608) := by omega
         rw [decide_eq_false this, Bool.and_false]
       rw [this]
-      cases ((v >>> c) &&& oN).testBit (12 * γ) <;> simp [testBit_one', hi0]
+      cases ((v >>> c) &&& oN).testBit (12 * γ) <;> simp [J4Q.one_bit, hi0]
   · rw [Nat.testBit_mod_two_pow]
     have : (if ((v >>> c) &&& oN).testBit (12 * γ) = true then 1 else 0 : ℕ).testBit i = false := by
-      split <;> simp [testBit_one']
+      split <;> simp [J4Q.one_bit]
       omega
     rw [decide_eq_false hi, Bool.false_and, this]
 
@@ -1552,7 +1540,7 @@ theorem evalV_mvI {GP PP : ℕ} {KS : List ℕ} {ST : List (List (List ℕ))} {Y
   change formVal u (mvI (getL [] YC k) v oN) r = _
   rw [e', hY k hk, (matOfCols_matWordK _).1, ← Fin.sum_univ_eq_sum_range]
   have hm : matOfCols (yCols k) = matOfCols (matWordK aCols bCols (getL [] yWords k)) := by
-    rw [(matOfCols_matWordK _).2, yCols, nth_eq_getD, getL_eq]
+    rw [(matOfCols_matWordK _).2, yCols, CertificateChecks.KernelJ2Cover.nth_getD, getL_eq]
   rw [hm]
   simp only [Matrix.mulVec, dotProduct, matOfCols, Matrix.of_apply, bv, Nat.zero_add, evalV]
   refine Finset.sum_congr rfl fun c _ => ?_
@@ -1583,7 +1571,7 @@ theorem maskL_spec {YC : List (List ℕ)} {MTP LMP GP PP O : ℕ} :
     obtain ⟨h1, h2, h3⟩ := h
     intro a
     cases a with
-    | zero => exact Or.inl ⟨c, h1, beq_true h2⟩
+    | zero => exact Or.inl ⟨c, h1, Nat.eq_of_beq_eq_true h2⟩
     | succ a =>
       rw [List.getD_cons_succ]
       exact maskL_spec h3 a
@@ -1618,40 +1606,13 @@ theorem formVal_sumRefs {MB : List (List ℕ)} {u : ℕ → ZMod 2}
     rw [formVal_xor, formVal_shift, hmask _ _ (Nat.mod_lt _ (by norm_num)),
       formVal_sumRefs hmask refs, add_zero]
 
-theorem add_eq_xor_of_and : ∀ x y : ℕ, x &&& y = 0 → x + y = x ^^^ y := by
-  intro x
-  induction x using Nat.strong_induction_on with
-  | _ x ih =>
-    intro y h
-    rcases Nat.eq_zero_or_pos x with rfl | hx
-    · simp
-    · have h2 : x / 2 &&& y / 2 = 0 := by rw [← Nat.and_div_two, h]
-      have hm : x % 2 &&& y % 2 = 0 := by
-        have := congrArg (· % 2 ^ 1) h
-        simp only [Nat.and_mod_two_pow, Nat.zero_mod] at this
-        simpa using this
-      have e1 := ih (x / 2) (Nat.div_lt_self hx (by norm_num)) (y / 2) h2
-      have ex : x ^^^ y = 2 * ((x ^^^ y) / 2) + (x ^^^ y) % 2 := (Nat.div_add_mod _ 2).symm
-      have hxm : (x ^^^ y) % 2 = x % 2 + y % 2 := by
-        have e2 := Nat.xor_mod_two_pow (a := x) (b := y) (n := 1)
-        simp only [pow_one] at e2
-        rw [e2]
-        rcases Nat.mod_two_eq_zero_or_one x with a | a <;>
-          rcases Nat.mod_two_eq_zero_or_one y with b | b <;> rw [a, b] at hm ⊢
-        · rfl
-        · rfl
-        · rfl
-        · exact absurd hm (by decide)
-      rw [ex, Nat.xor_div_two, ← e1, hxm]
-      omega
-
 theorem testBit_sub_and (m K i : ℕ) : (m - (m &&& K)).testBit i = (m.testBit i && !K.testBit i) := by
   have hd : (m ^^^ (m &&& K)) &&& (m &&& K) = 0 := by
     apply Nat.eq_of_testBit_eq
     intro j
     simp only [Nat.testBit_and, Nat.testBit_xor, Nat.zero_testBit]
     cases m.testBit j <;> cases K.testBit j <;> rfl
-  have hs := add_eq_xor_of_and _ _ hd
+  have hs := ea_add_eq_xor _ _ hd
   have hx : (m ^^^ (m &&& K)) ^^^ (m &&& K) = m := by
     rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
   rw [hx] at hs
@@ -1667,7 +1628,7 @@ theorem stepOK_inv {MB : List (List ℕ)} {u : ℕ → ZMod 2}
     (Nat.land (sumRefs MB oN refs) K)) (Nat.shiftLeft 1 (Nat.mul 12 piv))) = true at h
   simp only [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨hp, e⟩ := h
-  have e' := beq_true e
+  have e' := Nat.eq_of_beq_eq_true e
   set m := sumRefs MB oN refs with hm
   have hbit : ∀ β, (m.testBit (12 * β) && !K.testBit (12 * β)) = decide (β = piv) := by
     intro β
@@ -1704,7 +1665,7 @@ theorem echL_inv {MB : List (List ℕ)} {u : ℕ → ZMod 2}
       (∀ β < 4608, K.testBit (12 * β) = true → u β = 0) →
       ∀ β < 4608, Kend.testBit (12 * β) = true → u β = 0
   | [], K, Kend, h, hK => by
-    have e : K = Kend := beq_true h
+    have e : K = Kend := Nat.eq_of_beq_eq_true h
     rw [← e]
     exact hK
   | [] :: _, _, _, h, _ => by
@@ -1801,7 +1762,7 @@ theorem wF_eval {YC : List (List ℕ)} {KS : List ℕ} {ST : List (List (List �
       · have hb : Nat.beq x 0 = false := by
           cases hb : Nat.beq x 0
           · rfl
-          · exact absurd (beq_true hb) hx0
+          · exact absurd (Nat.eq_of_beq_eq_true hb) hx0
         have hpx := par_lt hx0
         have hp : par x < 128 := hpx.trans hx
         change evalV (valG g) (Bool.rec (motive := fun _ => Nat) _ 0 (Nat.beq x 0)) = _
@@ -1815,16 +1776,16 @@ theorem wF_eval {YC : List (List ℕ)} {KS : List ℕ} {ST : List (List (List �
           exact hit
         have hm : pg 7 127 MTP (Nat.add (Nat.mul 128 (par x)) h) = mulIdx (par x) h :=
           mt_spec hmt hd _ hp h hh
-        rw [hgd x hx, hpd x hx, hm, evalV_xor, evalV_xor, evalV_mvI hks _ (gen_lt x),
-          ih _ hp hit', evalV_unitF_valG g (gen_lt x) (mulIdx_spec hh).1,
-          evalV_unitF_valG g (gen_lt x) hp, ← rhoS_yS hρ (gen_lt x), (mulIdx_spec hh).2,
+        rw [hgd x hx, hpd x hx, hm, evalV_xor, evalV_xor, evalV_mvI hks _ (CertificateChecks.KernelJ2Cover.gen_lt x),
+          ih _ hp hit', evalV_unitF_valG g (CertificateChecks.KernelJ2Cover.gen_lt x) (mulIdx_spec hh).1,
+          evalV_unitF_valG g (CertificateChecks.KernelJ2Cover.gen_lt x) hp, ← rhoS_yS hρ (CertificateChecks.KernelJ2Cover.gen_lt x), (mulIdx_spec hh).2,
           elt_cons hx0 hx]
         have e := hg.2.2 (yS (gen x)) (elt (par x)) (elt h)
         rw [sub_add_eq_add_sub, sub_eq_zero, sub_eq_iff_eq_add] at e
         rw [e, add_right_comm, CharTwo.add_self_eq_zero, zero_add]
   intro x hx
   refine key 8 x hx ?_
-  have e := beq_true (CFSG.KS.PK.allN_iff.1 hdp x hx)
+  have e := Nat.eq_of_beq_eq_true (CFSG.KS.PK.allN_iff.1 hdp x hx)
   rw [iter_rec] at e
   rw [Function.iterate_succ_apply', e]
   exact (hpd 0 (by norm_num)).trans (by decide)
@@ -1847,7 +1808,7 @@ theorem cellF_eval {YC : List (List ℕ)} {KS : List ℕ} {ST : List (List (List
     evalV_unitF_valG g hk (mulIdx_spec hh).1, evalV_unitF_valG g hk hb, ← rhoS_yS hρ hk, hle,
     (mulIdx_spec hh).2]
   have e := hg.2.2 (yS k) (elt b) (elt h)
-  simp only [sub_eq_add_neg, neg_eq_self_zmod2] at e
+  simp only [sub_eq_add_neg, neg_eq_self'] at e
   rw [← e]
   abel
 
@@ -1869,7 +1830,7 @@ theorem ech_sound {YC CKB MB : List (List ℕ)} {ST : List (List (List ℕ))} {K
       exact e)
     (fun β hβ hi => by
       rcases initK_spec hd β hβ hi with ⟨x, hx0, hx, r, hr, rfl⟩ | ⟨i, hi30, rfl⟩
-      · rw [valG_bitIdx g (gen_lt x) ((par_lt hx0).trans hx) hr, hT x hx0 hx]
+      · rw [valG_bitIdx g (CertificateChecks.KernelJ2Cover.gen_lt x) ((par_lt hx0).trans hx) hr, hT x hx0 hx]
         rfl
       · exact hF i hi30) hMB
   funext s t
@@ -1904,7 +1865,7 @@ theorem relation_Hc {HP LMP MTP GP PP BR : ℕ} {SP : List (List ℕ)} {IND DEPA
     ← hy, rhoS_yS hρ hk]
   have hs : ∑ c ∈ A, Hc HP c (yS k) (elt u) = ∑ i ∈ A, bv (hv HP i (k + 1) u) :=
     Finset.sum_congr rfl fun i _ => by rw [hy, Hc_elt HP i (by omega) hu]
-  rw [hs, e, sub_eq_add_neg, neg_eq_self_zmod2]
+  rw [hs, e, sub_eq_add_neg, neg_eq_self']
 
 end CFSG.KC.J2H2
 

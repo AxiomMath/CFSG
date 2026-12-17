@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureChainInterface
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFourSectionOrbits
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 

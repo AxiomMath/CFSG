@@ -77,18 +77,6 @@ theorem isElemAbelian_range_blockHom (m ε : ℕ) : IsElemAbelian 3 (blockHom m 
     have : x ^ 3 = 1 := funext fun j => pow_three_units (x j)
     rw [this, map_one]
 
-theorem isElemAbelian_map' {G H : Type*} [Group G] [Group H] (f : G →* H) {K : Subgroup G}
-    (hK : IsElemAbelian 3 K) : IsElemAbelian 3 (K.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hyb, ← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (hK.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
-  · rintro a ha
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 ha
-    rw [← map_pow, hK.2 x hx, map_one]
-
 @[expose] noncomputable def conjHom {V W : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [AddCommGroup W] [Module (ZMod 2) W] (e : V ≃ₗ[ZMod 2] W) :
     (W ≃ₗ[ZMod 2] W) →* (V ≃ₗ[ZMod 2] V) :=
@@ -125,7 +113,7 @@ theorem exists_elemAb_card (V : Type) [AddCommGroup V] [Module (ZMod 2) V]
   let e : V ≃ₗ[ZMod 2] ((Fin (N / 2) → F4) × (Fin (N % 2) → ZMod 2)) :=
     LinearEquiv.ofFinrankEq V _ (by rw [hV, hfin])
   refine ⟨(blockHom (N / 2) (N % 2)).range.map (conjHom e), ?_, ?_⟩
-  · exact isElemAbelian_map' _ (isElemAbelian_range_blockHom _ _)
+  · exact RankThreeTheoremC.r1s_isElemAbelian_map _ (isElemAbelian_range_blockHom _ _)
   · rw [Subgroup.card_map_of_injective (conjHom_injective e), card_range_blockHom]
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Std

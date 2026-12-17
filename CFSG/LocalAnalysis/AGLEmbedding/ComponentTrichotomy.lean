@@ -95,7 +95,7 @@ theorem pRank_mulAut_le_two_or_rankOneLieAutFacts (h : ReducedNongeneration p X 
   have hcat : IsCatalogGroup K :=
     IsCatalogGroup.of_mulEquiv e (hX.isCatalogGroup_center_quotient hK)
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨t, htRK, ht, -⟩ := exists_mem_sylow_inf_component hp h.ne_two h.core_eq_bot R hK
   have hTne : (T : Subgroup K) ≠ ⊥ := by

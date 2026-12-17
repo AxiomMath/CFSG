@@ -87,7 +87,7 @@ theorem weyl_inversion_length
     rw [isRightDescent_iff_length] at hi
     set w' := w * simple τ i with hw'
     have hlen : (coxeterSystem τ).length w' = n := by omega
-    have hww : w' * simple τ i = w := by rw [hw', mul_assoc, simple_mul_simple_self, mul_one]
+    have hww : w' * simple τ i = w := by rw [hw', mul_assoc, StandardType.GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, mul_one]
     have hl : (coxeterSystem τ).length (w' * simple τ i) =
         (coxeterSystem τ).length w' + 1 := by rw [hww]; omega
     obtain ⟨heq, hnot⟩ := inversionSet_mul_simple hl

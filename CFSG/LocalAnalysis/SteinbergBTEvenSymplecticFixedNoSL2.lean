@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTISpSocleSuzuki
 public import CFSG.LocalAnalysis.SteinbergBTAlternatingInvolutionFixedSupportSL2
 public import CFSG.LocalAnalysis.SteinbergCDEvenClassicalOrderFour
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -16,14 +19,6 @@ open CFSG.ComponentClassification.CatalogueBAlternatingIsometry CFSG.Blueprint C
 open CFSG.ComponentClassification
 
 variable {A : Type} [Group A] {W : Subgroup A} {a : A} {L : Subgroup A} {K : Type} [Field K]
-
-theorem exists_orderOf_eq_four_alternating_six :
-    ∃ y : alternatingGroup (Fin 6), orderOf y = 4 := by
-  obtain ⟨g, hg4, hg2, hgs⟩ := exists_even_orderOf_eq_four_fin_six
-  refine ⟨⟨g, hgs⟩, SteinbergCD.orderOf_eq_four (Subtype.ext ?_) fun h => hg2 ?_⟩
-  · rw [Subgroup.coe_pow, hg4, Subgroup.coe_one]
-  · have := congrArg Subtype.val h
-    rwa [Subgroup.coe_pow, Subgroup.coe_one] at this
 
 theorem sp_fixed_field_orderOf_four [Finite A] (ha : orderOf a = 2)
     (hLCW : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer {a})) {r e : ℕ} (hr : 2 ≤ r)
@@ -74,14 +69,14 @@ theorem sp_fixed_field_orderOf_four [Finite A] (ha : orderOf a = 2)
     map_eq_range_conj φ hρW
   have hWle : OuterAutomorphisms.inner (StatedProj (StatedSp r K)) ≤ ρ.range :=
     hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ =
       OuterAutomorphisms.inner (StatedProj (StatedSp r K)) ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hCW' : (W ⊓ centralizer {a}).map ρ = N₀.map (MulAut.conj χ).toMonoidHom := by
     rw [hCWimg, hh, ← map_conj_inner_inf_centralizer, inf_comm, hIC]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ) (N₀.map (MulAut.conj χ).toMonoidHom) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rwa [hCW'] at this
   have hid : (MulAut.conj χ⁻¹).toMonoidHom.comp (MulAut.conj χ).toMonoidHom =
       MonoidHom.id _ := MonoidHom.ext fun x => by
@@ -112,23 +107,6 @@ theorem sp_fixed_field_orderOf_four [Finite A] (ha : orderOf a = 2)
     exact ⟨(eL.trans ((MulEquiv.subgroupCongr hXc).trans eA)).symm y,
       by rw [MulEquiv.orderOf_eq, hy]⟩
 
-theorem not_three_dvd_suzuki_order (m : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) * ((2 ^ (2 * m + 1)) ^ 2 + 1) := by
-  have hq3 : 2 ^ (2 * m + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hq1 : 1 ≤ 2 ^ (2 * m + 1) := Nat.one_le_two_pow
-  have hq1' : (2 ^ (2 * m + 1) - 1) % 3 = 1 := by omega
-  have hsq : (2 ^ (2 * m + 1)) ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq3]
-  have hsq1 : ((2 ^ (2 * m + 1)) ^ 2 + 1) % 3 = 2 := by omega
-  have h1 : (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) % 3 = 1 := by
-    rw [Nat.mul_mod, hsq, hq1']
-  have h2 : (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) * ((2 ^ (2 * m + 1)) ^ 2 + 1) % 3 =
-      2 := by
-    rw [Nat.mul_mod, h1, hsq1]
-  omega
-
 theorem sp_fixed_suzuki_not_three_dvd [Finite A] (ha : orderOf a = 2)
     (hLCW : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer {a})) {m : ℕ} (hm : 1 ≤ m)
     [Finite K] [CharP K 2] (hK : Nat.card K = 2 ^ (2 * m + 1))
@@ -150,14 +128,14 @@ theorem sp_fixed_suzuki_not_three_dvd [Finite A] (ha : orderOf a = 2)
     map_eq_range_conj φ hρW
   have hWle : OuterAutomorphisms.inner (StatedProj (StatedSp 2 K)) ≤ ρ.range :=
     hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ =
       OuterAutomorphisms.inner (StatedProj (StatedSp 2 K)) ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hCW' : (W ⊓ centralizer {a}).map ρ = ψ.range.map (MulAut.conj χ).toMonoidHom := by
     rw [hCWimg, hχ, ← map_conj_inner_inf_centralizer, ← hrange]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ) (ψ.range.map (MulAut.conj χ).toMonoidHom) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rwa [hCW'] at this
   have hid : (MulAut.conj χ⁻¹).toMonoidHom.comp (MulAut.conj χ).toMonoidHom =
       MonoidHom.id _ := MonoidHom.ext fun x => by

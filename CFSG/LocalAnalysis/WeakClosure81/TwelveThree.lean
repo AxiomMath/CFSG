@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveThreeA
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveThreeCyc
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -45,7 +47,7 @@ theorem Setting12One.exists_inverted_element
       exact (hTLle (TL.inv_mem hx)).1
   have hZinv : ∀ x ∈ cartan (S : Subgroup G) t, ∀ z ∈ Z, ρ x z ∈ Z := fun x hx z hz =>
     (h.stab x).1 (hS ▸ hTB hx) z hz
-  have hZcard : Nat.card Z = 2 ^ m := by rw [card_submodule_eq_two_pow_finrank, hZm]
+  have hZcard : Nat.card Z = 2 ^ m := by rw [natCard_submodule_eq, hZm]
   obtain ⟨x₀, hx₀T, hx₀fix, hx₀ord, hx₀cop⟩ :=
     exists_centralizing_element_of_regular hTcyc hTcard hTLT hTLcard hZcard hZinv hTLreg
       (by omega) hn1
@@ -64,7 +66,7 @@ theorem Setting12One.exists_inverted_element
   have horder : orderOf (c * x₀ * c⁻¹) = orderOf x₀ := by
     simpa [MulAut.conj_apply] using (MulAut.conj c).orderOf_eq x₀
   have hodd₀ : Odd (orderOf x₀) := by
-    have hodd_n : Odd (2 ^ n - 1) := odd_two_pow_sub_one n hn1
+    have hodd_n : Odd (2 ^ n - 1) := k328dpl2_odd_two_pow_sub_one n hn1
     rw [← hx₀ord] at hodd_n
     exact (Nat.odd_mul.1 hodd_n).1
   have hconj : ∀ (u : G) (w : V), ρ (c * u * c⁻¹) (ρ c w) = ρ c (ρ u w) := by
@@ -162,7 +164,7 @@ theorem twelveThree
       rw [h.A_card]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
-    obtain ⟨E, hEA, hEel, hEcard⟩ := exists_four_subgroup h.A_elem h4
+    obtain ⟨E, hEA, hEel, hEcard⟩ := OddStandard.Solomon75.exists_fourSub_of_le_card h.A_elem h4
     rcases rankOne_subgroup_cases h.type hHtop (hEA.trans hAH) hEel hEcard with
       hbor | ⟨k, hk2, hkn, hklt, hkcases⟩
     · exfalso
@@ -175,8 +177,8 @@ theorem twelveThree
         intro hbot
         have h1 : Nat.card A = 1 := by rw [hbot, Subgroup.card_bot]
         omega
-      have hAS : A ≤ (S : Subgroup G) := le_sylow_of_le_normalizer hA2 (hS ▸ h.A_le_B)
-      have hAS' : A ≤ (S' : Subgroup G) := le_sylow_of_le_normalizer hA2 (hAH.trans hS')
+      have hAS : A ≤ (S : Subgroup G) := b12_TwelveSubgroup_le_sylow_of_le_normalizer hA2 (hS ▸ h.A_le_B)
+      have hAS' : A ≤ (S' : Subgroup G) := b12_TwelveSubgroup_le_sylow_of_le_normalizer hA2 (hAH.trans hS')
       have hS'S : S' = S := rankOne_sylow_eq_of_ne_bot h.type hA1 hAS hAS'
       have hxN : x ∈ normalizer (S : Set G) := hS'S ▸ hS' hxH
       have hx1 : x = 1 :=

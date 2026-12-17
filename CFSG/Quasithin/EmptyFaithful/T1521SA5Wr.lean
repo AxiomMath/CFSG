@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1521SA5Two
 public import CFSG.Quasithin.EmptyFaithful.S153WJOff
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -13,12 +17,6 @@ open scoped Pointwise commutatorElement
 
 set_option synthInstance.maxSize 1000000
 set_option synthInstance.maxHeartbeats 1000000
-
-private theorem no_independent_triple : ∀ a : Equiv.Perm (Fin 5), a * a = 1 → a ≠ 1 →
-    ∀ b : Equiv.Perm (Fin 5), b * b = 1 → b ≠ a → b ≠ 1 → a * b = b * a →
-    ∀ c : Equiv.Perm (Fin 5), c * c = 1 → c ≠ 1 → c ≠ a → c ≠ b → c ≠ a * b →
-      a * c = c * a → b * c = c * b → False := by
-  decide +kernel
 
 theorem card_le_four_of_elemAbelian_perm_five (E : Subgroup (Equiv.Perm (Fin 5)))
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hsq : ∀ x ∈ E, x * x = 1) :
@@ -41,50 +39,12 @@ theorem card_le_four_of_elemAbelian_perm_five (E : Subgroup (Equiv.Perm (Fin 5))
     (lt_of_le_of_lt Finset.card_le_four (by rw [Finset.card_univ]; omega))
   simp only [Finset.mem_singleton, Finset.mem_insert, not_or] at ha hb hc
   have hcom : ∀ x y : E, (x : Equiv.Perm (Fin 5)) * y = y * x := fun x y => hcomm x x.2 y y.2
-  refine no_independent_triple a (hsq a a.2) (fun h => ha (Subtype.ext h)) b (hsq b b.2)
+  refine perm_five_no_independent_triple a (hsq a a.2) (fun h => ha (Subtype.ext h)) b (hsq b b.2)
     (fun h => hb.2 (Subtype.ext h)) (fun h => hb.1 (Subtype.ext h)) (hcom a b) c (hsq c c.2)
     (fun h => hc.1 (Subtype.ext h)) (fun h => hc.2.1 (Subtype.ext h))
     (fun h => hc.2.2.1 (Subtype.ext h)) (fun h => hc.2.2.2 (Subtype.ext h)) (hcom a c) (hcom b c)
 
-private theorem alt_pow_four_aux :
-    ∀ k : Equiv.Perm (Fin 5), Equiv.Perm.sign k = 1 → k ^ 4 = 1 → k ^ 2 = 1 := by
-  decide +kernel
-
 variable {G : Type} [Group G]
-
-private theorem conjByElt_mul_aux (s t : G) (K : Subgroup G) :
-    conjByElt (s * t) K = conjByElt s (conjByElt t K) := by
-  ext x
-  rw [mem_conjByElt, mem_conjByElt, mem_conjByElt]
-  rw [mul_inv_rev]
-  group
-
-private theorem conjByElt_one_aux (K : Subgroup G) : conjByElt 1 K = K := by
-  ext x
-  rw [mem_conjByElt]
-  simp
-
-private theorem mem_normalizer_of_conjByElt_eq_aux {y : G} {L : Subgroup G}
-    (h : conjByElt y L = L) : y ∈ Subgroup.normalizer (L : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
-
-private theorem isElemAbelian_conjByElt_aux {V : Subgroup G} (hV : IsElemAbelian 2 V) (a : G) :
-    IsElemAbelian 2 (conjByElt a V) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨x, u, hu, rfl⟩ := x
-    obtain ⟨y, v, hv, rfl⟩ := y
-    apply Subtype.ext
-    have h := congrArg Subtype.val (hV.1.is_comm.comm (⟨u, hu⟩ : V) ⟨v, hv⟩)
-    change (a * u * a⁻¹) * (a * v * a⁻¹) = (a * v * a⁻¹) * (a * u * a⁻¹)
-    have h' : u * v = v * u := h
-    calc (a * u * a⁻¹) * (a * v * a⁻¹) = a * (u * v) * a⁻¹ := by group
-      _ = a * (v * u) * a⁻¹ := by rw [h']
-      _ = (a * v * a⁻¹) * (a * u * a⁻¹) := by group
-  · obtain ⟨u, hu, rfl⟩ := hx
-    have h := hV.2 u hu
-    change (a * u * a⁻¹) ^ 2 = 1
-    rw [conj_pow, h]
-    group
 
 private theorem imageUnder_elemAbelian {N : Subgroup G} {π : N →* Equiv.Perm (Fin 5)}
     {A : Subgroup G} (hA : IsElemAbelian 2 A) :
@@ -100,7 +60,7 @@ private theorem imageUnder_elemAbelian {N : Subgroup G} {π : N →* Equiv.Perm 
     obtain ⟨z, hz, rfl⟩ := mem_imageUnder.1 hh
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (B2F.isElemAbelian_comm hA hy hz)
+    exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hA hy hz)
 
 private theorem card_imageUnder_mul_card_inf {N : Subgroup G} {π : N →* Equiv.Perm (Fin 5)}
     {C A : Subgroup G} (hAN : A ≤ N) (hC : ∀ y : N, π y = 1 ↔ (y : G) ∈ C) :
@@ -172,7 +132,7 @@ theorem le_normalizer_of_wreath_two {S L : Subgroup G} (hL : IsPSL 2 2 2 ↥L)
       refine ⟨A.mul_mem (A.inv_mem haA) hx, ?_⟩
       have h1 : conjByElt x L = conjByElt a L := (hM x (hA.1 hx) hxn).trans hMa.symm
       apply mem_normalizer_of_conjByElt_eq_aux
-      rw [conjByElt_mul_aux, h1, ← conjByElt_mul_aux, inv_mul_cancel, conjByElt_one_aux]
+      rw [GoldMLA.conjByElt_mul', h1, ← GoldMLA.conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
   have hindexA : Nat.card A ≤ 2 * Nat.card ↥(A ⊓ Subgroup.normalizer (L : Set G)) :=
     W153.card_le_two_mul_of_forall inf_le_left hAcomm haA ha2 hhalf
   obtain ⟨e⟩ := nonempty_equiv_alt5_of_isPSL_two_two_two hL
@@ -196,7 +156,7 @@ theorem le_normalizer_of_wreath_two {S L : Subgroup G} (hL : IsPSL 2 2 2 ↥L)
     (C := Subgroup.centralizer (L : Set G)) inf_le_right hkerC
   rw [hA0C] at hcardA0
   have hA0ea : IsElemAbelian 2 (A ⊓ Subgroup.normalizer (L : Set G)) :=
-    B2F.isElemAbelian_mono inf_le_left hA.2.1
+    Fan86.Sigma3.elem_mono inf_le_left hA.2.1
   have hea := imageUnder_elemAbelian (π := ρ) hA0ea
   have h4 : Nat.card (imageUnder ρ (A ⊓ Subgroup.normalizer (L : Set G))) ≤ 4 :=
     card_le_four_of_elemAbelian_perm_five _ hea.2 hea.1
@@ -235,7 +195,7 @@ theorem le_normalizer_of_wreath_two {S L : Subgroup G} (hL : IsPSL 2 2 2 ↥L)
       simpa using this
     have hsgn : Equiv.Perm.sign (ρ ⟨x, Subgroup.le_normalizer hxL⟩) = 1 :=
       Equiv.Perm.mem_alternatingGroup.mp (hKalt hmem)
-    have h2 := alt_pow_four_aux _ hsgn h4''
+    have h2 := pow_four_imp_pow_two _ hsgn h4''
     have hxx : ρ ⟨x * x, Subgroup.le_normalizer (L.mul_mem hxL hxL)⟩ = 1 := by
       have : (⟨x * x, Subgroup.le_normalizer (L.mul_mem hxL hxL)⟩ :
           ↥(Subgroup.normalizer (L : Set G))) = ⟨x, Subgroup.le_normalizer hxL⟩ ^ 2 := by
@@ -281,10 +241,10 @@ theorem le_normalizer_of_wreath_two {S L : Subgroup G} (hL : IsPSL 2 2 2 ↥L)
   have hVMcard : Nat.card VM = Nat.card VL :=
     Subgroup.card_map_of_injective (f := (MulAut.conj a).toMonoidHom) (MulAut.conj a).injective
   have hUcard : Nat.card ↥(VL ⊔ VM) = 16 := by
-    have h := B2F.card_sup_mul_card_inf_of_commute hcommLM
+    have h := card_sup_mul_card_inf_of_comm hcommLM
     rw [hbot, Subgroup.card_bot, mul_one, hVMcard, hVL4] at h
     omega
-  have hCea : IsElemAbelian 2 C := B2F.isElemAbelian_mono inf_le_left hA.2.1
+  have hCea : IsElemAbelian 2 C := Fan86.Sigma3.elem_mono inf_le_left hA.2.1
   have hCcomm : ∀ c ∈ C, ∀ u ∈ VL ⊔ VM, c * u = u * c := by
     intro c hc u hu
     have hcVL : ∀ h ∈ VL, h * c = c * h := fun h hh =>
@@ -339,7 +299,7 @@ theorem le_normalizer_of_wreath_two {S L : Subgroup G} (hL : IsPSL 2 2 2 ↥L)
     rw [hbot, Subgroup.mem_bot] at hwbot
     rw [hwbot]
     simp
-  have hcardW := B2F.card_sup_mul_card_inf_of_commute (A := VL ⊔ VM) (B := C)
+  have hcardW := card_sup_mul_card_inf_of_comm (A := VL ⊔ VM) (B := C)
     (fun u hu c hc => (hCcomm c hc u hu).symm)
   rw [hUC, Subgroup.card_bot, mul_one, hUcard] at hcardW
   have hCpos : 0 < Nat.card C := Nat.card_pos

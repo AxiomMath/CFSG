@@ -181,7 +181,7 @@ theorem exists_good_twistedE6_three {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ3 : �
     obtain ⟨w', z, hz, hu, hga', hT⟩ :=
       E6Heis.lang_step_single_tw (L := L) (ℓ := ℓ) f hf (inv_mem hc₂) a ha3 hga hFix
     have hzC : z ∈ adjointGroup TwistTag.E6.tag L :=
-      sup_le torusGroup_le_adjointGroup' (rootSpan_le_adjointGroup L _) hz
+      sup_le RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _) hz
     have hg0C : c₂⁻¹ * z ∈ adjointGroup TwistTag.E6.tag L := mul_mem (inv_mem hc₂) hzC
     have ha1 : rootDiagUnit Tag.E6 a ≠ 1 := by
       intro h1

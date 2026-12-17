@@ -177,32 +177,32 @@ theorem swap_support_eq_iff {i j k l : Fin n} (hij : i ≠ j) (hkl : k ≠ l)
   · exact absurd (hi.trans hj.symm) hij
 
 @[expose] noncomputable def swapPairEquiv (n : ℕ) : Swaps n ≃ Pair n :=
-  Equiv.ofBijective (fun t => ⟨t.1.support, Equiv.Perm.card_support_eq_two.mpr t.2⟩)
+  Equiv.ofBijective (fun t => ⟨t.1.supportFinset, Equiv.Perm.card_supportFinset_eq_two.mpr t.2⟩)
     ⟨by
       rintro ⟨s, x, y, hxy, rfl⟩ ⟨t, z, w, hzw, rfl⟩ h
       have h' := congrArg Subtype.val h
-      simp only [Equiv.Perm.support_swap hxy, Equiv.Perm.support_swap hzw] at h'
+      simp only [Equiv.Perm.supportFinset_swap hxy, Equiv.Perm.supportFinset_swap hzw] at h'
       exact Subtype.ext (swap_support_eq_iff hxy hzw h'),
     by
       rintro ⟨T, hT⟩
       obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hT
-      exact ⟨swapsElt hxy, Subtype.ext (Equiv.Perm.support_swap hxy)⟩⟩
+      exact ⟨swapsElt hxy, Subtype.ext (Equiv.Perm.supportFinset_swap hxy)⟩⟩
 
 theorem swapPairEquiv_apply (t : Swaps n) : ((swapPairEquiv n t : Pair n) : Finset (Fin n)) =
-    t.1.support := rfl
+    t.1.supportFinset := rfl
 
 theorem swapPairEquiv_swapsElt {i j : Fin n} (hij : i ≠ j) :
     ((swapPairEquiv n (swapsElt hij) : Pair n) : Finset (Fin n)) = {i, j} :=
-  Equiv.Perm.support_swap hij
+  Equiv.Perm.supportFinset_swap hij
 
 theorem swap_commute_iff_disjoint {s t : Swaps n} (hne : s ≠ t) :
-    Commute s.1 t.1 ↔ Disjoint s.1.support t.1.support := by
+    Commute s.1 t.1 ↔ Disjoint s.1.supportFinset t.1.supportFinset := by
   constructor
   · intro hc
     by_contra hnd
     obtain ⟨s, x, y, hxy, rfl⟩ := s
     obtain ⟨t, z, w, hzw, rfl⟩ := t
-    simp only [Equiv.Perm.support_swap hxy, Equiv.Perm.support_swap hzw] at hnd
+    simp only [Equiv.Perm.supportFinset_swap hxy, Equiv.Perm.supportFinset_swap hzw] at hnd
     have hne' : ({x, y} : Finset (Fin n)) ≠ {z, w} := fun h =>
       hne (Subtype.ext (swap_support_eq_iff hxy hzw h))
     rcases pair_disjoint_or_share_one (Finset.card_pair hxy) (Finset.card_pair hzw) hne' with
@@ -220,16 +220,16 @@ theorem swap_commute_iff_disjoint {s t : Swaps n} (hne : s ≠ t) :
   · intro hd
     obtain ⟨s, x, y, hxy, rfl⟩ := s
     obtain ⟨t, z, w, hzw, rfl⟩ := t
-    exact Equiv.Perm.Disjoint.commute (Equiv.Perm.disjoint_iff_disjoint_support.mpr hd)
+    exact Equiv.Perm.Disjoint.commute (Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr hd)
 
 @[expose] def Swaps.conj (σ : Equiv.Perm (Fin n)) (t : Swaps n) : Swaps n :=
-  ⟨σ * t.1 * σ⁻¹, Equiv.Perm.card_support_eq_two.mp (by
-    rw [Equiv.Perm.card_support_conj]
-    exact Equiv.Perm.card_support_eq_two.mpr t.2)⟩
+  ⟨σ * t.1 * σ⁻¹, Equiv.Perm.card_supportFinset_eq_two.mp (by
+    rw [Equiv.Perm.card_supportFinset_conj]
+    exact Equiv.Perm.card_supportFinset_eq_two.mpr t.2)⟩
 
 theorem swapPairEquiv_conj (σ : Equiv.Perm (Fin n)) (t : Swaps n) :
     swapPairEquiv n (Swaps.conj σ t) = Pair.map σ (swapPairEquiv n t) :=
-  Subtype.ext Equiv.Perm.support_conj
+  Subtype.ext Equiv.Perm.supportFinset_conj
 
 theorem swapPairEquiv_symm_map (σ : Equiv.Perm (Fin n)) (T : Pair n) :
     ((swapPairEquiv n).symm (Pair.map σ T)).1 = σ * ((swapPairEquiv n).symm T).1 * σ⁻¹ := by
@@ -264,7 +264,7 @@ theorem IsPairFamily.swapEquiv_equiv (h : IsPairFamily L) (T : Pair n) :
   simp [IsPairFamily.swapEquiv]
 
 theorem support_swapPairEquiv_symm (T : Pair n) :
-    ((swapPairEquiv n).symm T).1.support = T.1 := by
+    ((swapPairEquiv n).symm T).1.supportFinset = T.1 := by
   have h := swapPairEquiv_apply (n := n) ((swapPairEquiv n).symm T)
   rw [Equiv.apply_symm_apply] at h
   exact h.symm
@@ -272,7 +272,7 @@ theorem support_swapPairEquiv_symm (T : Pair n) :
 theorem IsPairFamily.commutes_iff_disjoint_swap (h : IsPairFamily L) {K K' : ↥(Set.range L)}
     (hne : K ≠ K') :
     Commutes (K : Subgroup G) K' ↔
-      Disjoint (h.swapEquiv K).1.support (h.swapEquiv K').1.support := by
+      Disjoint (h.swapEquiv K).1.supportFinset (h.swapEquiv K').1.supportFinset := by
   obtain ⟨T, rfl⟩ := h.equiv.surjective K
   obtain ⟨T', rfl⟩ := h.equiv.surjective K'
   have hTT' : T ≠ T' := fun e => hne (by rw [e])
@@ -283,7 +283,7 @@ theorem IsPairFamily.commutes_iff_disjoint_swap (h : IsPairFamily L) {K K' : ↥
 theorem IsPairFamily.commutes_iff_disjoint_perm (h : IsPairFamily L) {K K' : ↥(Set.range L)}
     (hne : K ≠ K') :
     Commutes (K : Subgroup G) K' ↔ (h.swapEquiv K).1.Disjoint (h.swapEquiv K').1 := by
-  rw [h.commutes_iff_disjoint_swap hne, Equiv.Perm.disjoint_iff_disjoint_support]
+  rw [h.commutes_iff_disjoint_swap hne, Equiv.Perm.disjoint_iff_disjoint_supportFinset]
 
 end WeylDatum
 

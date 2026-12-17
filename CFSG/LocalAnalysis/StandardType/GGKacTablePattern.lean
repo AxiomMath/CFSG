@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKacTable
 public import CFSG.LocalAnalysis.StandardType.GGKacTablePatternSum
 public import CFSG.LocalAnalysis.StandardType.GGKacTablePatternOrbit
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -26,7 +27,7 @@ open CFSG CFSG.Assembly
       if k0pAct rho s = s ∧ ggKacSupportGcd T rho s = 1 then some (k0Datum D s rho d n 1)
       else none
 
-private theorem k0patVecs_length : ∀ (marks : List ℕ) (p : ℕ) (s : List ℕ),
+public theorem k0patVecs_length : ∀ (marks : List ℕ) (p : ℕ) (s : List ℕ),
     s ∈ k0VecsAux marks p → s.length = marks.length := by
   intro marks
   induction marks with
@@ -46,7 +47,7 @@ private theorem k0patVecs_length : ∀ (marks : List ℕ) (p : ℕ) (s : List �
       simp only [List.length_cons]
       rw [ih (p - v * m) rest hrest]
 
-private theorem k0patVecs_sum : ∀ (marks : List ℕ) (p : ℕ) (s : List ℕ),
+public theorem k0patVecs_sum : ∀ (marks : List ℕ) (p : ℕ) (s : List ℕ),
     s ∈ k0VecsAux marks p → (∑ i : Fin marks.length, marks.getD i 0 * s.getD i 0) = p := by
   intro marks
   induction marks with
@@ -76,67 +77,6 @@ private theorem k0patVecs_sum : ∀ (marks : List ℕ) (p : ℕ) (s : List ℕ),
         exact le_trans (Nat.mul_le_mul_right m h1) (Nat.div_mul_le_self p m)
       rw [mul_comm]
       omega
-
-private theorem k0patBaseAux_mem {rho0 s : List ℕ} :
-    ∀ {l : List (List ℕ)} {r : List ℕ}, k0BaseAux rho0 s l = some r →
-      (∃ a0 ∈ l, r = k0pMul a0 rho0) ∧ k0pAct r s = s := by
-  intro l
-  induction l with
-  | nil => intro r h; simp [k0BaseAux] at h
-  | cons a0 rest ih =>
-      intro r h
-      simp only [k0BaseAux] at h
-      split at h
-      · rename_i hact
-        simp only [Option.some.injEq] at h
-        exact ⟨⟨a0, by simp, h.symm⟩, h ▸ hact⟩
-      · obtain ⟨⟨a0', ha0', heq⟩, hact⟩ := ih h
-        exact ⟨⟨a0', by simp [ha0'], heq⟩, hact⟩
-
-private lemma k0patRepsAux_mem (stab : List (List ℕ)) (base : List ℕ) :
-    ∀ (fuel : ℕ) (as seenF acc : List (List ℕ)), (∀ a ∈ as, a ∈ stab) →
-      ∀ rho ∈ k0RepsAux stab base fuel as seenF acc,
-        (∃ a ∈ stab, rho = k0pMul a base) ∨ rho ∈ acc := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro as seenF acc _ rho hrho
-      exact Or.inr hrho
-  | succ fuel ih =>
-      intro as seenF acc hsub rho hrho
-      cases as with
-      | nil => exact Or.inr hrho
-      | cons a rest =>
-          simp only [k0RepsAux] at hrho
-          split at hrho
-          · exact ih rest seenF acc (fun x hx => hsub x (by simp [hx])) rho hrho
-          · rcases ih rest _ (acc ++ [k0pMul a base]) (fun x hx => hsub x (by simp [hx]))
-              rho hrho with h | h
-            · exact Or.inl h
-            · rcases List.mem_append.mp h with h' | h'
-              · exact Or.inr h'
-              · refine Or.inl ⟨a, hsub a (by simp), ?_⟩
-                simp only [List.mem_singleton] at h'
-                exact h'
-
-private theorem k0patReps_mem {stab : List (List ℕ)} {base rho : List ℕ}
-    (h : rho ∈ k0Reps stab base) : ∃ a ∈ stab, rho = k0pMul a base := by
-  rcases k0patRepsAux_mem stab base (stab.length + 1) stab [] [] (fun x hx => hx) rho h with
-    h' | h'
-  · exact h'
-  · simp at h'
-
-private theorem k0patMul_getD (a b : List ℕ) {i : ℕ} (hi : i < b.length) :
-    (k0pMul a b).getD i 0 = a.getD (b.getD i 0) 0 := by
-  induction b generalizing i with
-  | nil => simp at hi
-  | cons x xs ih =>
-      cases i with
-      | zero => rfl
-      | succ i =>
-          have hi' : i < xs.length := by simpa using hi
-          show (xs.map (fun i => a.getD i 0)).getD i 0 = a.getD (xs.getD i 0) 0
-          exact ih hi'
 
 private def k0patOrbitMarkBound : GGKacType → ℕ
   | .F4 => 4
@@ -195,7 +135,7 @@ private theorem k0patDatum_orbits_congr (D : K0Diag) {s t rho : List ℕ} {d n a
   exact ⟨rfl, rfl⟩
 
 
-private theorem k0patSupports_append_map (f : ℕ → ℕ) (hf : ∀ x, f x = 0 ∨ f x = 1) :
+public theorem k0patSupports_append_map (f : ℕ → ℕ) (hf : ∀ x, f x = 0 ∨ f x = 1) :
     ∀ (l : List ℕ) (N : ℕ) (v : List ℕ), v ∈ ggKacSupports N →
       (v ++ l.map f) ∈ ggKacSupports (N + l.length) := by
   intro l
@@ -228,7 +168,7 @@ private theorem k0patMarks_mul_rho0 (T : GGKacType) (tw : Bool) (d : ℕ) {b : L
     exact List.getElem_mem hi'
   have hlt : (k0Rho0 (k0DiagOf T) tw d).getD i 0 < (k0DiagOf T).marks.length :=
     hperm_r0.2.2 _ hmem
-  rw [k0patMul_getD b (k0Rho0 (k0DiagOf T) tw d) hi',
+  rw [GGK0MarkedKacIface1587.k0pMul_getD b (k0Rho0 (k0DiagOf T) tw d) hi',
     k0patMarks_omega T b hb ((k0Rho0 (k0DiagOf T) tw d).getD i 0) hlt,
     k0patMarks_rho0 T tw d i hi]
 
@@ -283,7 +223,7 @@ private theorem k0patOrbitMarkBound_lt {lab : LargeEvenLabel} {p : ℕ} {T : GGK
     exact k0patFour_lt_of_prime hp hp2 (fun h => hF4 ⟨h', h⟩)
 
 
-private theorem k0pat_mem_rawDatums {T : GGKacType} {tw : Bool} {p n : ℕ} {D : GGKacDatum}
+public theorem k0pat_mem_rawDatums {T : GGKacType} {tw : Bool} {p n : ℕ} {D : GGKacDatum}
     (h : D ∈ ggKacTable T tw p n) (hb : p ∣ 2 ^ n - 1 ∨ p ∣ 2 ^ n + 1) :
     D ∈ k0RawDatums (k0DiagOf T) tw p n (if p ∣ 2 ^ n - 1 then 1 else 2) := by
   by_cases h1 : p ∣ 2 ^ n - 1
@@ -299,7 +239,7 @@ private def k0patIndicator (s : List ℕ) : List ℕ := s.map fun x => if x = 0 
 private theorem k0patIndicator_getD (s : List ℕ) (i : ℕ) :
     (k0patIndicator s).getD i 0 = if s.getD i 0 = 0 then 0 else 1 := by
   unfold k0patIndicator
-  exact k0patAct_getD_map (fun x => if x = 0 then 0 else 1) (by simp) s i
+  exact getD_map_zero (fun x => if x = 0 then 0 else 1) (by simp) s i
 
 private theorem k0patIndicator_zero (s : List ℕ) (i : ℕ) :
     (k0patIndicator s).getD i 0 = 0 ↔ s.getD i 0 = 0 := by
@@ -323,7 +263,7 @@ private theorem k0patAct_indicator {rho s : List ℕ} (h : k0pAct rho s = s) :
   unfold k0patIndicator
   rw [k0patAct_map rho s (fun x => if x = 0 then 0 else 1) (by simp), h]
 
-private theorem k0patRawClass {T : GGKacType} {tw : Bool} {d n p : ℕ} {D : GGKacDatum}
+public theorem k0patRawClass {T : GGKacType} {tw : Bool} {d n p : ℕ} {D : GGKacDatum}
     (hraw : D ∈ k0RawDatums (k0DiagOf T) tw p n d) :
     ∃ s base a0 a rho : List ℕ,
       s ∈ k0VecsAux (k0DiagOf T).marks p ∧
@@ -343,8 +283,8 @@ private theorem k0patRawClass {T : GGKacType} {tw : Bool} {d n p : ℕ} {D : GGK
   · rename_i base hbase
     rw [List.mem_map] at hDs
     obtain ⟨rho, hrho, hDdef⟩ := hDs
-    obtain ⟨⟨a0, ha0, hbase_eq⟩, hbase_act⟩ := k0patBaseAux_mem hbase
-    obtain ⟨a, ha_stab, hrho_eq⟩ := k0patReps_mem hrho
+    obtain ⟨⟨a0, ha0, hbase_eq⟩, hbase_act⟩ := GGK0MarkedKacIface1587.k0BaseAux_mem hbase
+    obtain ⟨a, ha_stab, hrho_eq⟩ := GGK0MarkedKacIface1587.k0Reps_mem hrho
     simp only [List.mem_filter, decide_eq_true_eq] at ha_stab
     obtain ⟨ha, ha_act⟩ := ha_stab
     exact ⟨s, base, a0, a, rho, hs_vec, hbase_eq, ha0, hbase_act, ha, ha_act, hrho_eq,
@@ -387,7 +327,7 @@ private theorem k0patAct_rho_form {T : GGKacType} {s base rho : List ℕ}
     intro i hi
     have hi_base : i < base.length := by
       rwa [hrho, k0pMul, List.length_map] at hi
-    rw [hrho, k0patMul_getD a base hi_base]
+    rw [hrho, GGK0MarkedKacIface1587.k0pMul_getD a base hi_base]
     rw [ha_pt (base.getD i 0) (hb_lt i hi_base), hbase_pt i hi_base]
   exact ⟨hrho_pt, (k0patAct_eq_iff_of_perm hperm_rho hlen).mpr hrho_pt⟩
 

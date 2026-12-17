@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.PSUFour
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.Basic
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 

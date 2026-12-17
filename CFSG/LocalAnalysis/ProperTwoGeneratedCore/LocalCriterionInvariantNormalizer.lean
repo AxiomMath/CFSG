@@ -42,13 +42,6 @@ theorem point_right_fixed_conjugate {H : Subgroup G}
     simp only [rightConjugateElem, mul_assoc, mul_inv_cancel_left]
   rw [hproduct, ← pointRightCosetMul_mul, hfix]
 
-theorem invariant_subgroup_mem_normalizer {Y : Subgroup G} {z : G}
-    (hYz : rightConjugate Y z = Y) : z ∈ Subgroup.normalizer (Y : Set G) := by
-  have hzinv : z⁻¹ ∈ Subgroup.normalizer (Y : Set G) := by
-    apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-    exact hYz
-  exact (Subgroup.normalizer (Y : Set G)).inv_mem_iff.mp hzinv
-
 theorem normalizer_orbit_point_fixed {H Y : Subgroup G} (hYH : Y ≤ H)
     {a y : G} (ha : a ∈ Subgroup.normalizer (Y : Set G)) (hy : y ∈ Y) :
     pointRightCosetMul H (pointRightCosetMul H (rightCosetMk H 1) a) y =
@@ -149,3 +142,25 @@ theorem involution_point_normalizer_fixed_points_subset [Finite G]
     h S hzS hzcenter Y hYH hYz hs).2 gamma hgamma).2 hy
 
 end CFSG.ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer
+
+end
+
+namespace CFSG.ShultStronglyClosedTI.PairInvolutionFixedField
+open CFSG.ShultStronglyClosedTI
+open CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry
+open CFSG.ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer
+open CFSG.BenderSuzuki.PFAppendixIII
+open CFSG.BenderSuzuki.PFchapter1section1
+variable {G : Type*} [Group G]
+
+public theorem class_fixed_unique [Finite G] {H : Subgroup G} {z : G}
+    (h : InvolutionPointLocalEmbedding H z) {s : G} (hs : s ∈ involutionPointClass z)
+    {omega₁ omega₂ : rightCosetSpace H} (h₁ : rightCosetTranslate H omega₁ s = omega₁)
+    (h₂ : rightCosetTranslate H omega₂ s = omega₂) : omega₁ = omega₂ := by
+  obtain ⟨omega, _, huniq⟩ :=
+    ((involution_point_unique_containment_action h.distinguished_mem
+      h.distinguished_order).2 h.unique_containment).2.1 s hs
+  rw [huniq omega₁ ((pointRightCosetMul_eq_translate H omega₁ s).trans h₁),
+    huniq omega₂ ((pointRightCosetMul_eq_translate H omega₂ s).trans h₂)]
+
+end CFSG.ShultStronglyClosedTI.PairInvolutionFixedField

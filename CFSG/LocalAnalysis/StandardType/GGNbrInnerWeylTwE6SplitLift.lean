@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylOpenLabels
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Delta
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylTwE6SplitEmbed
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4Torus
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

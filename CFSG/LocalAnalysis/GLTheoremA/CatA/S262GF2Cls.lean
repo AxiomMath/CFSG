@@ -15,6 +15,7 @@ import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenSympl
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3LieRes
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -113,7 +114,7 @@ theorem fixed_perfect_of_centNoncycThreeGroup {X : Type} [Group X] [Finite X] [I
 
 theorem three_ne_characteristic_of_card_two {e : TauCeti.LieTypeIndex} {q : TauCeti.PrimePower}
     (hc : e.characteristic = q.p) (hq : q.card = 2) : 3 ≠ e.characteristic := by
-  rw [hc, (CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.primePower_card_two' hq).1]
+  rw [hc, (primePower_card_two hq).1]
   norm_num
 
 theorem good3_of_fixed_perfect (hPL : KD264PL 3) (d : TauCeti.ValidLieTypeIndex)
@@ -167,13 +168,13 @@ theorem fixed_perfect_gf2Lin :
   change gf2Lin e at hd
   obtain ⟨r, q, he, hr4, hq⟩ := gf2Lin_cases hd
   subst e
-  obtain ⟨hp2, hqe⟩ := primePower_card_two' hq
+  obtain ⟨hp2, hqe⟩ := primePower_card_two hq
   have hmodel :=
     CFSG.AGLEmbedding.KFactProofs.CoverFive.statedClassicalModel_psl_of_typeA
       r q hv (MulEquiv.refl _)
   rw [hp2, hqe] at hmodel
   have : IsSimpleGroup (TauCeti.CFSGIndex.lie ⟨.A r q, hv⟩).Group :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmodel
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmodel
   have hauto :=
     CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.OuterThree.autThreePowInner_typeA_two
       hv hq (MulEquiv.refl _)
@@ -192,13 +193,13 @@ theorem fixed_perfect_gf2Symp :
   change gf2Symp e at hd
   obtain ⟨r, q, he, hr5, hq⟩ := gf2Symp_cases hd
   subst e
-  obtain ⟨hp2, hqe⟩ := primePower_card_two' hq
+  obtain ⟨hp2, hqe⟩ := primePower_card_two hq
   have hmodel :=
     CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even
       r q hv hp2 (by omega) (MulEquiv.refl _)
   rw [hp2, hqe] at hmodel
   have : IsSimpleGroup (TauCeti.CFSGIndex.lie ⟨.B r q, hv⟩).Group :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmodel
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmodel
   have hauto :=
     CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.OuterThree.autThreePowInner_typeB_two
       hv hq (MulEquiv.refl _)
@@ -217,13 +218,13 @@ theorem fixed_perfect_gf2OrthPlus :
   change gf2OrthPlus e at hd
   obtain ⟨r, q, he, hr5, hq⟩ := gf2OrthPlus_cases hd
   subst e
-  obtain ⟨hp2, hqe⟩ := primePower_card_two' hq
+  obtain ⟨hp2, hqe⟩ := primePower_card_two hq
   have hmodel :=
     CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even
       r q hv hp2 (MulEquiv.refl _)
   rw [hp2, hqe] at hmodel
   have : IsSimpleGroup (TauCeti.CFSGIndex.lie ⟨.D r q, hv⟩).Group :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmodel
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmodel
   have hauto :=
     CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.OuterThree.autThreePowInner_typeD_two
       hv hq hr5 (MulEquiv.refl _)
@@ -242,13 +243,13 @@ theorem fixed_perfect_gf2OrthMinus :
   change gf2OrthMinus e at hd
   obtain ⟨r, q, he, hr6, hq⟩ := gf2OrthMinus_cases hd
   subst e
-  obtain ⟨hp2, hqe⟩ := primePower_card_two' hq
+  obtain ⟨hp2, hqe⟩ := primePower_card_two hq
   have hmodel :=
     CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even
       r q hv hp2 (MulEquiv.refl _)
   rw [hp2, hqe] at hmodel
   have : IsSimpleGroup (TauCeti.CFSGIndex.lie ⟨.twistedD r q, hv⟩).Group :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmodel
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmodel
   have hauto :=
     CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.OuterThree.autThreePowInner_typeTwistedD_two
       hv hq (MulEquiv.refl _)

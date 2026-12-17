@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeTwSmallDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamChar2Ambig
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcSmall
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamClRed
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -24,7 +25,7 @@ theorem setup_false_of_suzuki {G : Type} [Group G] [Finite G] {p : ℕ} {L J A :
   have hpL : p ∣ Nat.card ↥L := hpJ.trans (Subgroup.card_dvd_of_le hJleL)
   have hLself : GLAPComponent p L L := glaPComponent_self_of_dvd_card h.prime h.qs hpL
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking h.idiag h.d_mem
+    S11.le_normalizer_of_innerDiag h.idiag h.d_mem
   have hdp : d ^ p = 1 := h.elem.2 d h.d_mem
   have hcm : ¬ CentMod p L d := by
     intro hc
@@ -46,7 +47,7 @@ theorem setup_false_of_tits {G : Type} [Group G] [Finite G] {p : ℕ} {L J A : S
   have : IsSimpleGroup (PSimple p L) := isSimpleGroup_pSimple h
   have hnc := exists_ne_comm_pSimple h
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking h.idiag h.d_mem
+    S11.le_normalizer_of_innerDiag h.idiag h.d_mem
   have hdp : d ^ p = 1 := h.elem.2 d h.d_mem
   have hβp : chevAut p L ⟨d, hdN⟩ ^ p = 1 := chevAut_pow_eq_one p L hdN hdp
   have hβ1 : chevAut p L ⟨d, hdN⟩ ≠ 1 := chevAut_ne_one_of_setup h (hdN := hdN)

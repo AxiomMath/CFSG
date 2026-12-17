@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre43f
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -26,11 +28,6 @@ theorem comm_mul_central_derived {k k' z z' : G} (hk : k ∈ K) (hk' : k' ∈ K)
     _ = k * k' * k⁻¹ * k'⁻¹ := by rw [h2]
 
 omit [Finite G] in
-theorem commutator_le_self : (⁅K, K⁆ : Subgroup G) ≤ K :=
-  Subgroup.commutator_le.2 fun _g₁ h₁ _g₂ h₂ =>
-    mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
-
-omit [Finite G] in
 theorem derived_perfect (hK : IsTypeLnq 2 2 2 K) :
     commutator ↥(⁅K, K⁆ : Subgroup G) = ⊤ := by
   have hsub : (⁅K, K⁆ : Subgroup G) ≤ ⁅(⁅K, K⁆ : Subgroup G), (⁅K, K⁆ : Subgroup G)⁆ := by
@@ -39,7 +36,7 @@ theorem derived_perfect (hK : IsTypeLnq 2 2 2 K) :
     obtain ⟨k₂, hk₂, z₂, hz₂K, hz₂c, hx₂⟩ := K_decomp hK g₂ h₂
     have e : g₁ * g₂ * g₁⁻¹ * g₂⁻¹ = k₁ * k₂ * k₁⁻¹ * k₂⁻¹ := by
       rw [hx₁, hx₂]
-      exact comm_mul_central_derived (commutator_le_self hk₁) (commutator_le_self hk₂) hz₂K hz₁c hz₂c
+      exact comm_mul_central_derived (sh_derived_le hk₁) (sh_derived_le hk₂) hz₂K hz₁c hz₂c
     show g₁ * g₂ * g₁⁻¹ * g₂⁻¹ ∈ _
     rw [e]
     exact Subgroup.commutator_mem_commutator hk₁ hk₂
@@ -91,7 +88,7 @@ theorem range_card_ge' {Γ : Type*} [Group Γ] [Finite Γ] (hperf : commutator �
       exact hx₀ (MonoidHom.mem_ker.1 (hle (Subgroup.mem_top x₀)))
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker
   have h2 : Nat.card (Γ ⧸ ψ.ker) = 60 := by
-    rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv, card_alt5]
+    rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv, card_alternatingGroup_fin_five]
   have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
   have h4 : Nat.card (Γ ⧸ φ.ker) = Nat.card φ.range :=
     Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv
@@ -109,7 +106,7 @@ theorem derived_card (hK : IsTypeLnq 2 2 2 K) {M : Type*} [Group M]
     [Finite M] (φ : ↥(⁅K, K⁆ : Subgroup G) →* M) (x₀ : ↥(⁅K, K⁆ : Subgroup G)) (hx₀ : φ x₀ ≠ 1) :
     60 ≤ Nat.card φ.range := by
   obtain ⟨e5⟩ := CFSG.ComponentClassification.RankTwoClassical.nonempty_equiv_a5_of_psl hK
-  have hle : (⁅K, K⁆ : Subgroup G) ≤ K := commutator_le_self
+  have hle : (⁅K, K⁆ : Subgroup G) ≤ K := sh_derived_le
   let ψ : ↥(⁅K, K⁆ : Subgroup G) →* alternatingGroup (Fin 5) :=
     e5.toMonoidHom.comp ((QuotientGroup.mk' (Subgroup.center ↥K)).comp (Subgroup.inclusion hle))
   have hψs : Function.Surjective ψ := by

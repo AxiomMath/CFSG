@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinFrame
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Gen
 public import CFSG.ClassicalInvolution.Balance.StrongPowOrthSide
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -79,7 +80,7 @@ theorem spinGroup_eq_centralizer_sup [Finite F] [FiniteDimensional F V] (hodd : 
   have hker : (spinAction Q).ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
   obtain ⟨F₁, A, A', hF₁, hF₁', hθx, hθx', hθa, hθa', hAA, hA'A'⟩ := exists_twin_frame hodd hrange
     hZ hV hproj hRp hR'p hR hR' hnc hnc' hne hx hcx hx1 hx' hcx' hx'1 hsame ha ha' hsq hsq'
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have T := twinDatum_of_frame F₁ h2 hQ hAA hA'A' hV
   have hθu : spinAction Q (a * a') = twinInv F₁ A A' := by
     rw [map_mul, hθa, hθa']

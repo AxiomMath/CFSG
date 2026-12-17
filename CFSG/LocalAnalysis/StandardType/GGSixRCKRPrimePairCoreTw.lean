@@ -30,16 +30,6 @@ private theorem exists_fixed_index (t : TwistTag) : ∃ i : Fin t.tag.rank, t.pe
     show (Equiv.swap 0 1 * Equiv.swap 1 3 : Equiv.Perm (Fin 4)) 2 = 2
     decide
 
-private theorem order_pos (t : TwistTag) : 0 < t.order := by cases t <;> decide
-
-private theorem step_conj_g0_inv {τ : Tag} {L : Type} [Field L] (D : LangDatum τ L)
-    (x : ModGL τ L) :
-    D.step (D.g0⁻¹ * x * D.g0) = D.g0⁻¹ * D.Φ x * D.g0 := by
-  rw [LangDatum.step, MonoidHom.comp_apply]
-  change D.n * D.Φ (D.g0⁻¹ * x * D.g0) * D.n⁻¹ = D.g0⁻¹ * D.Φ x * D.g0
-  simp only [map_mul, map_inv, D.lang]
-  group
-
 theorem rckPairCoreGood_tw (t : TwistTag) (S : LangSetup t.tag GGL 5)
     (hΦ : ∃ Fr : GGL →+* GGL, (∀ c, Fr c = c ^ S.D.q) ∧ S.D.Φ = twistHom t GGL Fr) :
     RCKPairCoreGood S := by
@@ -65,7 +55,7 @@ theorem rckPairCoreGood_tw (t : TwistTag) (S : LangSetup t.tag GGL 5)
   have : Fact r.Prime := ⟨hr⟩
   have : Fact (Nat.Prime 2) := Nat.fact_prime_two
   let n : ℕ := t.order * e
-  have hn : n ≠ 0 := (Nat.mul_pos (order_pos t) he).ne'
+  have hn : n ≠ 0 := (Nat.mul_pos (TwistTag.order_pos t) he).ne'
   let K : Type := GaloisField 2 n
   let : Algebra K GGL := (ggRatEmb n).toAlgebra
   have : CharP K 2 := inferInstance
@@ -111,7 +101,7 @@ theorem rckPairCoreGood_tw (t : TwistTag) (S : LangSetup t.tag GGL 5)
       refine MonoidHom.ext fun x => ?_
       change S.D.step (z0 * x * z0⁻¹) = z0 * S.D.Φ x * z0⁻¹
       rw [hz0eq]
-      exact step_conj_g0_inv S.D x
+      exact LieKnownR2.ExcPos.postd_step_conj_apply S.D x
     calc ((rootSubgroup t.tag GGL γ0).map (MulAut.conj z0).toMonoidHom).map S.D.step
         = (rootSubgroup t.tag GGL γ0).map (S.D.step.comp (MulAut.conj z0).toMonoidHom) := by
           rw [Subgroup.map_map]
@@ -129,7 +119,7 @@ theorem rckPairCoreGood_tw (t : TwistTag) (S : LangSetup t.tag GGL 5)
       refine MonoidHom.ext fun x => ?_
       change S.D.step (z0 * x * z0⁻¹) = z0 * S.D.Φ x * z0⁻¹
       rw [hz0eq]
-      exact step_conj_g0_inv S.D x
+      exact LieKnownR2.ExcPos.postd_step_conj_apply S.D x
     calc ((rootSubgroup t.tag GGL (-γ0)).map (MulAut.conj z0).toMonoidHom).map S.D.step
         = (rootSubgroup t.tag GGL (-γ0)).map (S.D.step.comp (MulAut.conj z0).toMonoidHom) := by
           rw [Subgroup.map_map]
@@ -183,10 +173,10 @@ theorem rckPairCoreGood_tw (t : TwistTag) (S : LangSetup t.tag GGL 5)
       group
     have hdNγ : d ∈ Subgroup.normalizer
         ((rootSubgroup t.tag GGL γ0 : Subgroup (ModGL t.tag GGL)) : Set (ModGL t.tag GGL)) :=
-      RootCentExc.torusGroup_le_normalizer_rootSubgroup (K := GGL) hγ0root hdTorus
+      QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup (K := GGL) hγ0root hdTorus
     have hdNneg : d ∈ Subgroup.normalizer
         ((rootSubgroup t.tag GGL (-γ0) : Subgroup (ModGL t.tag GGL)) : Set (ModGL t.tag GGL)) :=
-      RootCentExc.torusGroup_le_normalizer_rootSubgroup (K := GGL) (IsRoot.neg hγ0root) hdTorus
+      QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup (K := GGL) (IsRoot.neg hγ0root) hdTorus
     have ht'γ : t' ∈ Subgroup.normalizer
         (conjSub z0 (rootSubgroup t.tag GGL γ0) : Set (ModGL t.tag GGL)) := by
       have hAB : conjSub S.D.g0 (conjSub z0 (rootSubgroup t.tag GGL γ0)) =

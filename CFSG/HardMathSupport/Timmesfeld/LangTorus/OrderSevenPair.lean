@@ -59,23 +59,23 @@ theorem exists_weyl_std_pair (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {j k : F
     {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hβ : IsRoot τ β) (hab : iform α β = -1) :
     ∃ w : WeylGroup τ, w • (Pi.single j 1 : Fin τ.rank → ℤ) = α ∧
       w • (Pi.single k 1 : Fin τ.rank → ℤ) = β := by
-  have hsl := symmetrizer_diag_one hτ
+  have hsl := StandardType.GGK0LQ.lqKindA_symm_one hτ
   have hinj : PairInjective τ := by
     rcases hτ with rfl | rfl | rfl
     exacts [pairInjective_E6, pairInjective_E7, pairInjective_E8]
   have hj := isRoot_single τ j
   have hk := isRoot_single τ k
   have hne : (Pi.single j 1 : Fin τ.rank → ℤ) ≠ Pi.single k 1 := fun e => by
-    rw [e, iform_self_eq_two hsl hk] at hjk
+    rw [e, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hk] at hjk
     exact absurd hjk (by decide)
   have hne' : (Pi.single j 1 : Fin τ.rank → ℤ) ≠ -Pi.single k 1 := fun e => by
-    rw [e, SimplyLacedCover.iform_neg_left, iform_self_eq_two hsl hk] at hjk
+    rw [e, CrossChar.iform_neg_fst, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hk] at hjk
     exact absurd hjk (by decide)
   have hne₂ : α ≠ β := fun e => by
-    rw [e, iform_self_eq_two hsl hβ] at hab
+    rw [e, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ] at hab
     exact absurd hab (by decide)
   have hne₂' : α ≠ -β := fun e => by
-    rw [e, SimplyLacedCover.iform_neg_left, iform_self_eq_two hsl hβ] at hab
+    rw [e, CrossChar.iform_neg_fst, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ] at hab
     exact absurd hab (by decide)
   exact exists_weyl_pair_iform hinj hj hk hα hβ hne hne' hne₂ hne₂' (hjk.trans hab.symm)
 
@@ -95,10 +95,10 @@ theorem orderOf_pairWord_two [CharP L 2] (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .
   have hk := isRoot_single τ k
   have e : n * (xUnit τ L k 1 * yUnit τ L k 1 * yUnit τ L j 1 * xUnit τ L j 1) * n⁻¹ =
       pinnedX τ L β 1 * pinnedX τ L (-β) 1 * pinnedX τ L (-α) 1 * pinnedX τ L α 1 := by
-    have c1 := canonicalRep_conj_pinnedX_two (L := L) w hj 1
-    have c2 := canonicalRep_conj_pinnedX_two (L := L) w (IsRoot.neg hj) 1
-    have c3 := canonicalRep_conj_pinnedX_two (L := L) w hk 1
-    have c4 := canonicalRep_conj_pinnedX_two (L := L) w (IsRoot.neg hk) 1
+    have c1 := QuasithinUnique.K1.canonicalRep_conj_charTwo (K := L) w hj 1
+    have c2 := QuasithinUnique.K1.canonicalRep_conj_charTwo (K := L) w (IsRoot.neg hj) 1
+    have c3 := QuasithinUnique.K1.canonicalRep_conj_charTwo (K := L) w hk 1
+    have c4 := QuasithinUnique.K1.canonicalRep_conj_charTwo (K := L) w (IsRoot.neg hk) 1
     rw [pinnedX_single] at c1 c3
     rw [pinnedX_neg_single] at c2 c4
     rw [smul_neg, hwj] at c2

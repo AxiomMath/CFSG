@@ -37,20 +37,17 @@ public import Certificates.Certificate39
 public import Certificates.Certificate40
 public import Certificates.Certificate41
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverSporadicInputs
-public import Certificates.Certificate4103
 public import Certificates.Certificate3120
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.SporadicWitnesses
 public meta import CFSG.Open.Defs
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
-public import Certificates.Certificate8026Base
-public meta import Certificates.Certificate8026Base
+import Certificates.Kernel.LocalQT.Word.Mathieu
 
 public section
 
@@ -60,37 +57,37 @@ open CFSG.Blueprint CFSG.SectionRank
 
 theorem M11_sylow3_square_witness_hx :
     mathieuWord m11LocA m11LocB m11WordX.toList ^ 3 = 1 :=
-  Certificates.certificate4103.1
+  CertificateChecks.KernelLocalQT.three_cover.1
 
 theorem M11_sylow3_square_witness_hy :
     mathieuWord m11LocA m11LocB m11WordY.toList ^ 3 = 1 :=
-  Certificates.certificate4103.2.1
+  CertificateChecks.KernelLocalQT.three_cover.2.1
 
 theorem M11_sylow3_square_witness_hxy :
     mathieuWord m11LocA m11LocB m11WordX.toList * mathieuWord m11LocA m11LocB m11WordY.toList =
       mathieuWord m11LocA m11LocB m11WordY.toList *
         mathieuWord m11LocA m11LocB m11WordX.toList :=
-  Certificates.certificate4103.2.2.1
+  CertificateChecks.KernelLocalQT.three_cover.2.2.1
 
 theorem M11_sylow3_square_witness_hinj :
     Function.Injective fun t : Fin 3 × Fin 3 =>
       mathieuWord m11LocA m11LocB m11WordX.toList ^ (t.1 : ℕ) *
         mathieuWord m11LocA m11LocB m11WordY.toList ^ (t.2 : ℕ) :=
-  Certificates.certificate4103.2.2.2.1
+  CertificateChecks.KernelLocalQT.three_cover.2.2.2.1
 
 theorem M11_sylow3_square_witness_hhx :
     mathieuWord m11LocA m11LocB m11WordH.toList * mathieuWord m11LocA m11LocB m11WordX.toList *
         (mathieuWord m11LocA m11LocB m11WordH.toList)⁻¹ =
       mathieuWord m11LocA m11LocB m11WordX.toList ^ 2 *
         mathieuWord m11LocA m11LocB m11WordY.toList ^ 0 :=
-  Certificates.certificate4103.2.2.2.2.1
+  CertificateChecks.KernelLocalQT.three_cover.2.2.2.2.1
 
 theorem M11_sylow3_square_witness_hhy :
     mathieuWord m11LocA m11LocB m11WordH.toList * mathieuWord m11LocA m11LocB m11WordY.toList *
         (mathieuWord m11LocA m11LocB m11WordH.toList)⁻¹ =
       mathieuWord m11LocA m11LocB m11WordX.toList ^ 2 *
         mathieuWord m11LocA m11LocB m11WordY.toList ^ 1 :=
-  Certificates.certificate4103.2.2.2.2.2.1
+  CertificateChecks.KernelLocalQT.three_cover.2.2.2.2.2.1
 
 theorem M11_sylow3_square_witness :
     ∃ x y h : NativeSporadic.M11,
@@ -123,37 +120,37 @@ theorem M11_perfect_odd_cover_trivial {E : Type*} [Group E] [Finite E] [Group.Is
 
 theorem M23_sylow3_square_witness_hx :
     mathieuWord m23LocA m23LocB m23WordX.toList ^ 3 = 1 :=
-  Certificates.certificate4103.2.2.2.2.2.2.1
+  CertificateChecks.KernelLocalQT.three_cover.2.2.2.2.2.2.1
 
 theorem M23_sylow3_square_witness_hy :
     mathieuWord m23LocA m23LocB m23WordY.toList ^ 3 = 1 :=
-  Certificates.certificate4103.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelLocalQT.three_cover.2.2.2.2.2.2.2.1
 
 theorem M23_sylow3_square_witness_hxy :
     mathieuWord m23LocA m23LocB m23WordX.toList * mathieuWord m23LocA m23LocB m23WordY.toList =
       mathieuWord m23LocA m23LocB m23WordY.toList *
         mathieuWord m23LocA m23LocB m23WordX.toList :=
-  Certificates.certificate4103.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelLocalQT.three_cover.2.2.2.2.2.2.2.2.1
 
 theorem M23_sylow3_square_witness_hinj :
     Function.Injective fun t : Fin 3 × Fin 3 =>
       mathieuWord m23LocA m23LocB m23WordX.toList ^ (t.1 : ℕ) *
         mathieuWord m23LocA m23LocB m23WordY.toList ^ (t.2 : ℕ) :=
-  Certificates.certificate4103.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelLocalQT.three_cover.2.2.2.2.2.2.2.2.2.1
 
 theorem M23_sylow3_square_witness_hhx :
     mathieuWord m23LocA m23LocB m23WordH.toList * mathieuWord m23LocA m23LocB m23WordX.toList *
         (mathieuWord m23LocA m23LocB m23WordH.toList)⁻¹ =
       mathieuWord m23LocA m23LocB m23WordX.toList ^ 1 *
         mathieuWord m23LocA m23LocB m23WordY.toList ^ 2 :=
-  Certificates.certificate4103.2.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelLocalQT.three_cover.2.2.2.2.2.2.2.2.2.2.1
 
 theorem M23_sylow3_square_witness_hhy :
     mathieuWord m23LocA m23LocB m23WordH.toList * mathieuWord m23LocA m23LocB m23WordY.toList *
         (mathieuWord m23LocA m23LocB m23WordH.toList)⁻¹ =
       mathieuWord m23LocA m23LocB m23WordX.toList ^ 0 *
         mathieuWord m23LocA m23LocB m23WordY.toList ^ 2 :=
-  Certificates.certificate4103.2.2.2.2.2.2.2.2.2.2.2
+  CertificateChecks.KernelLocalQT.three_cover.2.2.2.2.2.2.2.2.2.2.2
 
 theorem M23_sylow3_square_witness :
     ∃ x y h : NativeSporadic.M23,

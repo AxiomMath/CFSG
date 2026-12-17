@@ -21,12 +21,12 @@ private noncomputable abbrev rckFlagSUL_sigma (g : ℕ) :
 private lemma rckFlagSUL_suHerm_eq_uForm (n g : ℕ) (x y : Fin n → GaloisField 2 (2 * g)) :
     suHerm n g x y = CFSG.Timmesfeld.LieEmbed.uForm (rckFlagSUL_sigma g) x y := rfl
 
-private lemma rckFlagSUL_suHerm_add_left (n g : ℕ) (x x' y : Fin n → GaloisField 2 (2 * g)) :
+public lemma rckFlagSUL_suHerm_add_left (n g : ℕ) (x x' y : Fin n → GaloisField 2 (2 * g)) :
     suHerm n g (x + x') y = suHerm n g x y + suHerm n g x' y := by
   simp only [rckFlagSUL_suHerm_eq_uForm, CFSG.Timmesfeld.LieEmbed.uForm_eq, Pi.add_apply,
     map_add, add_mul, Finset.sum_add_distrib]
 
-private lemma rckFlagSUL_suHerm_add_right (n g : ℕ) (x y y' : Fin n → GaloisField 2 (2 * g)) :
+public lemma rckFlagSUL_suHerm_add_right (n g : ℕ) (x y y' : Fin n → GaloisField 2 (2 * g)) :
     suHerm n g x (y + y') = suHerm n g x y + suHerm n g x y' := by
   simp only [rckFlagSUL_suHerm_eq_uForm, CFSG.Timmesfeld.LieEmbed.uForm_eq, Pi.add_apply,
     mul_add, Finset.sum_add_distrib]
@@ -37,7 +37,7 @@ private lemma rckFlagSUL_suHerm_smul_left (n g : ℕ) (l : GaloisField 2 (2 * g)
   simp only [rckFlagSUL_suHerm_eq_uForm]
   exact CFSG.Timmesfeld.LieEmbed.uForm_smul_left (rckFlagSUL_sigma g) l x y
 
-private lemma rckFlagSUL_suHerm_smul_right (n g : ℕ) (l : GaloisField 2 (2 * g))
+public lemma rckFlagSUL_suHerm_smul_right (n g : ℕ) (l : GaloisField 2 (2 * g))
     (x y : Fin n → GaloisField 2 (2 * g)) :
     suHerm n g x (l • y) = l * suHerm n g x y := by
   simp only [rckFlagSUL_suHerm_eq_uForm]
@@ -140,14 +140,15 @@ theorem rckFlagSU_lift (n g : ℕ) (hg : 1 ≤ g)
   have hNr : Matrix.toLin' Ar = N + 1 := by
     have h : Matrix.toLin' Ar - 1 = N := by
       dsimp only [N]
-      rw [map_sub, Matrix.toLin'_one]
+      rw [map_sub, Matrix.toLin'_apply' (1 : Matrix (Fin n) (Fin n) (GaloisField 2 (2 * g))),
+        Matrix.mulVecLin_one]
       rfl
     exact sub_eq_iff_eq_add.mp h
   have hNr_apply : ∀ x : Fin n → GaloisField 2 (2 * g), Ar.mulVec x = N x + x := by
     intro x
     have h := congrArg (fun L : (Fin n → GaloisField 2 (2 * g)) →ₗ[GaloisField 2 (2 * g)]
         (Fin n → GaloisField 2 (2 * g)) => L x) hNr
-    simpa [Matrix.toLin'_apply, LinearMap.add_apply] using h
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.add_apply] using h
   have hpres_r : ∀ x y, suHerm n g (Ar.mulVec x) (Ar.mulVec y) = suHerm n g x y := by
     intro x y
     have h := CFSG.Timmesfeld.LieEmbed.uForm_mulVec (rckFlagSUL_sigma g) r x y
@@ -197,14 +198,14 @@ theorem rckFlagSU_lift (n g : ℕ) (hg : 1 ≤ g)
       exact add_right_cancel h1
     exact (CharTwo.add_eq_zero).mp h0
   have hmN : suHerm n g (N m) m = 0 := by
-    simpa only [N, Ar, Matrix.toLin'_apply] using hm
+    simpa only [N, Ar, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hm
   by_cases hu : N m = 0
   · refine ⟨1, ?_, ?_⟩
     · rw [Subgroup.mem_centralizer_singleton_iff]; simp
     · intro w hw
       have hm0 : (((r : GL (Fin n) (GaloisField 2 (2 * g))) :
           Matrix (Fin n) (Fin n) (GaloisField 2 (2 * g))) - 1).mulVec m = 0 := by
-        simpa only [N, Ar, Matrix.toLin'_apply] using hu
+        simpa only [N, Ar, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hu
       simp [hm0]
   · have hfix : rckFlagSUL_sigma g (suHerm n g m m) = suHerm n g m m := by
       rw [rckFlagSUL_suHerm_eq_uForm]
@@ -324,19 +325,19 @@ theorem rckFlagSU_lift (n g : ℕ) (hg : 1 ≤ g)
       intro A B h
       have hh := congrArg (LinearMap.toMatrix' (R := GaloisField 2 (2 * g))
         (m := Fin n) (n := Fin n)) h
-      simpa only [LinearMap.toMatrix'_toLin'] using hh
+      simpa only [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] using hh
     let Gm : Matrix (Fin n) (Fin n) (GaloisField 2 (2 * g)) := LinearMap.toMatrix' G
     have hGm_apply : ∀ x, Gm.mulVec x = G x := by
       intro x
       have h := congrArg (fun L : (Fin n → GaloisField 2 (2 * g)) →ₗ[GaloisField 2 (2 * g)]
           (Fin n → GaloisField 2 (2 * g)) => L x)
-        (Matrix.toLin'_toMatrix' (R := GaloisField 2 (2 * g)) (m := Fin n) (n := Fin n) G)
+        (LinearMap.mulVecLin_toMatrix' (R := GaloisField 2 (2 * g)) (m := Fin n) (n := Fin n) G)
       simp [Gm]
     have hmat_comm : Gm * Ar = Ar * Gm := by
       apply hinj
       show Matrix.toLin' (Gm * Ar) = Matrix.toLin' (Ar * Gm)
-      rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
-      simp only [Gm, Matrix.toLin'_toMatrix']
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
+      simp only [Gm, LinearMap.mulVecLin_toMatrix']
       rw [← Module.End.mul_eq_comp, ← Module.End.mul_eq_comp]
       exact hcomm_lin
     have hXX_nil : IsNilpotent (LinearMap.toMatrix' X) := by
@@ -382,7 +383,7 @@ theorem rckFlagSU_lift (n g : ℕ) (hg : 1 ≤ g)
         rw [hXw]
       have hNm_eq : N m = (((r : GL (Fin n) (GaloisField 2 (2 * g))) :
           Matrix (Fin n) (Fin n) (GaloisField 2 (2 * g))) - 1).mulVec m := by
-        rw [show N m = (Ar - 1).mulVec m from Matrix.toLin'_apply (Ar - 1) m]
+        rw [show N m = (Ar - 1).mulVec m from Matrix.mulVecLin_apply (Ar - 1) m]
       rw [hccmat, hact, hNm_eq]
 
 end CFSG.StandardType.RCKFlag

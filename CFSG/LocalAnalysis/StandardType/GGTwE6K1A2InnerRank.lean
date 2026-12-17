@@ -70,12 +70,9 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
@@ -137,11 +134,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
@@ -149,15 +142,7 @@ public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate13657
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -183,6 +168,21 @@ import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagLiftConv
 import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartOne.KE6.Phi6Excl
 import CFSG.RankThree.PartTwo.KFacts.AutPSUDet
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -192,14 +192,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 
 section Generic
-
-private theorem three_ne_zero_of_ringChar_ne {K : Type} [Field K] (hK3 : ringChar K ≠ 3) :
-    (3 : K) ≠ 0 := by
-  intro h
-  have h' : ((3 : ℕ) : K) = 0 := by exact_mod_cast h
-  rcases (Nat.dvd_prime Nat.prime_three).mp ((ringChar.spec K 3).mp h') with h1 | h1
-  · exact CharP.ringChar_ne_one h1
-  · exact hK3 h1
 
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.RankThree.PartTwo.KFacts in
@@ -334,7 +326,7 @@ private theorem card_le_27_of_line {K : Type} [Field K] [Finite K] {σ : K ≃+*
       _ = orderOf (⟨MulAut.conj s, hsE⟩ : E) := Nat.card_zpowers _
       _ ≤ 3 := orderOf_le_of_pow_eq_one (by norm_num) (Subtype.ext (hE3 _ hsE))
   have h9 : Nat.card Θ.range ≤ 9 := by
-    refine card_le_nine_of_le_suConj (three_ne_zero_of_ringChar_ne hK3) Θ.range hΘr ?_ ?_
+    refine card_le_nine_of_le_suConj (three_ne_zero_of_ringChar hK3) Θ.range hΘr ?_ ?_
     · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
       rw [← map_mul, ← map_mul]
       exact congrArg Θ (Subtype.ext (hEc _ x.2 _ y.2))

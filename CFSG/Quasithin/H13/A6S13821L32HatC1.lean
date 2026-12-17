@@ -7,14 +7,14 @@ public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.Algebra.CharP.Algebra
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
 namespace CFSG.Quasithin.H13.A6.L32HatC
 
 open CFSG.Quasithin.H13.A6.L32HatM
-
-private instance fact_prime_two_F4 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 private noncomputable def polyF : Polynomial (ZMod 2) := Polynomial.X ^ 2 + Polynomial.X + 1
 
@@ -28,15 +28,13 @@ private theorem polyF_ne_zero : polyF ≠ 0 := by
   rw [h, Polynomial.natDegree_zero] at h2
   omega
 
-private theorem zmod2_zero_or_one : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 private theorem polyF_irr : Irreducible polyF := by
   have hdeg : polyF.natDegree ∈ Finset.Icc 1 3 := by
     rw [polyF_natDegree]
     simp
   have key : ∀ x : ZMod 2, x ^ 2 + x + 1 ≠ 0 := by
     intro x
-    rcases zmod2_zero_or_one x with rfl | rfl <;> decide
+    rcases zmod2_cases x with rfl | rfl <;> decide
   have hnot : ∀ x : ZMod 2, ¬ Polynomial.IsRoot polyF x := by
     intro x
     unfold polyF
@@ -61,7 +59,7 @@ private theorem algebraMap_F4_injective :
   intro a b hab
   have h1 : algebraMap (ZMod 2) (AdjoinRoot polyF) (a - b) = 0 := by
     rw [map_sub, hab, sub_self]
-  rcases zmod2_zero_or_one (a - b) with h | h
+  rcases zmod2_cases (a - b) with h | h
   · exact sub_eq_zero.1 h
   · rw [h, map_one] at h1
     exact absurd h1 one_ne_zero
@@ -71,22 +69,6 @@ private instance charP_F4 : CharP (AdjoinRoot polyF) 2 :=
 
 private instance finite_F4 : Finite (AdjoinRoot polyF) :=
   Nat.finite_of_card_ne_zero (by rw [card_F4]; norm_num)
-
-private theorem commute_aeval_poly {S : Type*} [Semiring S] [Algebra (ZMod 2) S] {x y : S}
-    (h : Commute x y) (p : Polynomial (ZMod 2)) : Commute x (Polynomial.aeval y p) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-    rw [map_add]
-    exact hp.add_right hq
-  | monomial n a =>
-    rw [Polynomial.aeval_monomial]
-    exact Commute.mul_right (Algebra.commutes a x).symm (h.pow_right n)
-
-private theorem mem_fix {F U : Type*} [Field F] [AddCommGroup U] [Module F U]
-    (ρ : SL3 →* Module.End F U) (u : U) :
-    u ∈ (⨅ e ∈ E₀, LinearMap.ker (ρ e - 1)) ↔ ∀ e ∈ E₀, ρ e u = u := by
-  simp only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    one_apply_eq_self, sub_eq_zero]
 
 private theorem core {U : Type} [AddCommGroup U] [Module (ZMod 2) U] [Finite U]
     (ω : Module.End (ZMod 2) U) (hω : ω ^ 2 + ω + 1 = 0)
@@ -152,7 +134,7 @@ private theorem core {U : Type} [AddCommGroup U] [Module (ZMod 2) U] [Finite U]
   have hCC : C ≤ C'.toAddSubgroup := by
     intro u hu
     show u ∈ C'
-    rw [hC', mem_fix]
+    rw [hC', L32HatM.mem_fixedC]
     exact fun e he => hC u hu e he
   have hfinrank := C'.finrank_quotient_add_finrank
   have hcardU : Nat.card U = 4 ^ Module.finrank (AdjoinRoot polyF) U := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.InvFourAQ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.InvFourARows
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.InvFourACount
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -66,7 +67,7 @@ theorem gamma_inv_fourA (H : GammaHyps a z) {y t : G} (hy : y ∈ orb4A a z a)
     fin_cases i
     · exfalso
       have hi0 : t ∈ orb2A b b := hi
-      have hi' : t ∈ orb2A a b := (gamma_orb2A_eq hbA b) ▸ hi0
+      have hi' : t ∈ orb2A a b := (AutGamma.orb2A_rep hbA b) ▸ hi0
       exact hbt_comm (H.comm_of_orb2A hbA hi').symm
     · exfalso
       have hi0 : t ∈ orb2B b z b := hi

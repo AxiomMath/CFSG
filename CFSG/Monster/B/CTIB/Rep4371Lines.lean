@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.CTIB.Rep4371Dims
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Monster.B.Cbar.LocalE
 
 public section
 
@@ -14,31 +16,6 @@ open CFSG.Monster CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.SpinLatt
   CFSG.Monster.Spin CFSG.Monster.ScalarKernel CFSG.Monster.B CFSG.Monster.B.Short
   CFSG.Monster.B.TwoA CFSG.Monster.B.Rep4371
 open CFSG.Monster.B.Co2 (v0)
-
-private theorem conj_eq_pow_val {G : Type*} [Group G] {a b z : G} {β : ZMod 2}
-    (hβ : a * b = b * a ↔ β = 0) (hc : a⁻¹ * b * a * b⁻¹ = 1 ∨ a⁻¹ * b * a * b⁻¹ = z) :
-    a⁻¹ * b * a = z ^ β.val * b := by
-  have h2 : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
-  rcases h2 β with rfl | rfl
-  · rw [ZMod.val_zero, pow_zero, one_mul, mul_assoc, ← hβ.2 rfl, inv_mul_cancel_left]
-  · rw [ZMod.val_one, pow_one]
-    rcases hc with h | h
-    · have e : a⁻¹ * b * a = b := mul_inv_eq_one.1 h
-      have hab : a * b = b * a :=
-        calc a * b = a * (a⁻¹ * b * a) := by rw [e]
-          _ = b * a := by rw [mul_assoc, mul_inv_cancel_left]
-      exact absurd (hβ.1 hab) one_ne_zero
-    · exact mul_inv_eq_iff_eq_mul.1 h
-
-private theorem phi0_conj_mul_inv (a b : Q) : phi0 (coordOf (a⁻¹ * b * a * b⁻¹)) = 0 := by
-  rw [phi0_coordOf_mul, phi0_coordOf_mul, phi0_coordOf_mul, phi0_coordOf_inv, phi0_coordOf_inv]
-  have h : ∀ x y : L2, x + y + x + y = 0 := fun x y => by
-    rw [show x + y + x + y = (x + y) + (x + y) by abel, ZModModule.add_self]
-  exact h _ _
-
-theorem conj_eq_zQ_pow (a b : Q) :
-    a⁻¹ * b * a = zQ ^ (bL (phi0 (coordOf a)) (phi0 (coordOf b))).val * b :=
-  conj_eq_pow_val (commute_iff_bL a b) ((phi0_coordOf_eq_zero_iff _).1 (phi0_conj_mul_inv a b))
 
 @[expose] noncomputable def sPart
     (t : Fin 2300) : Q := xRep octDataOK_true t
@@ -65,9 +42,6 @@ theorem coe_Rbasis_sPart (t : Fin 2300) :
 @[expose] noncomputable def aW
     (t : Fin 2300) : Wv v0 := wvEquiv hv0 (aWr t)
 
-theorem conjQ_rhoPair (q s : Q) : conjQ (rhoPair q) s = q⁻¹ * s * q :=
-  Subtype.ext (by rw [coe_conjQ]; rfl)
-
 theorem bL_rStar_mul {q : Q} (hq : q ∈ Subgroup.centralizer {rStar}) (s : Q) :
     bL (phi0 (coordOf q)) (phi0 (coordOf (rStar * s))) =
       bL (phi0 (coordOf q)) (phi0 (coordOf s)) := by
@@ -79,11 +53,11 @@ theorem theta_rhoPair_xdiff {q : Q} (hq : q ∈ Subgroup.centralizer {rStar}) (s
       sgn (bL (phi0 (coordOf q)) (phi0 (coordOf s))) • inX (Xlift s - Xlift (rStar * s)) := by
   have k1 : Xlift (conjQ (rhoPair q) s) = sgn (bL (phi0 (coordOf q)) (phi0 (coordOf s))) •
       Xlift s := by
-    rw [conjQ_rhoPair]
+    rw [Visible.conjQ_rhoPair]
     exact (congrArg Xlift (conj_eq_zQ_pow q s)).trans (Xlift_zQ_pow_mul _ _)
   have k2 : Xlift (conjQ (rhoPair q) (rStar * s)) =
       sgn (bL (phi0 (coordOf q)) (phi0 (coordOf s))) • Xlift (rStar * s) := by
-    rw [conjQ_rhoPair, ← bL_rStar_mul hq s]
+    rw [Visible.conjQ_rhoPair, ← bL_rStar_mul hq s]
     exact (congrArg Xlift (conj_eq_zQ_pow q (rStar * s))).trans (Xlift_zQ_pow_mul _ _)
   rw [theta_apply]
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
@@ -223,17 +197,18 @@ theorem xIdx_injective : Function.Injective xIdx := Rt_injective
 theorem repr_Rt (t : Fin 2300) (k : Fin 4371) :
     Rbasis.repr (Rt t) k = if xIdx t = k then 1 else 0 := by
   rw [Rt_eq, Module.Basis.repr_self, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 theorem repr_smul (c : ℚ) (x : Vst) (k : Fin 4371) :
     Rbasis.repr (c • x) k = c * Rbasis.repr x k := by
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul]
+  rw [map_smul, smul_apply, smul_eq_mul]
 
 theorem repr_add (x y : Vst) (k : Fin 4371) :
     Rbasis.repr (x + y) k = Rbasis.repr x k + Rbasis.repr y k := by
-  rw [map_add, Finsupp.add_apply]
+  rw [map_add, add_apply]
 
 theorem repr_zero' (k : Fin 4371) : Rbasis.repr (0 : Vst) k = 0 := by
-  rw [map_zero, Finsupp.coe_zero, Pi.zero_apply]
+  rw [map_zero, FunLike.coe_zero, Pi.zero_apply]
 
 theorem repr_rhoV_Rt
     (e : Ehat) (t t' : Fin 2300) :
@@ -318,7 +293,7 @@ theorem rhoV_Jhat_Rt
     by_contra hall
     push Not at hall
     exact hne (Rbasis.repr.injective (Finsupp.ext fun k => by rw [hall k, map_zero,
-      Finsupp.coe_zero, Pi.zero_apply]))
+      FunLike.coe_zero, Pi.zero_apply]))
   obtain ⟨t', rfl⟩ : ∃ t', xIdx t' = k := by
     by_contra hall
     push Not at hall

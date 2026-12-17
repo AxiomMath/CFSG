@@ -5,6 +5,7 @@ public import Certificates.Certificate7765
 public import CFSG.Milestones.ASVolI.F48.Id
 public import CFSG.Milestones.ASVolI.F48.Rest.Eng
 public import CFSG.Milestones.ASVolI.F48.Rest.G23Facts
+public import Certificates.Kernel.G23F48.LetterGlue
 
 public section
 
@@ -80,7 +81,7 @@ section Letters
 
 
 @[expose] noncomputable def burnsideF48t_g23L (i : Fin 4) : ↥burnsideF48t_g23X :=
-  ⟨burnsideF48t_g23σ i, burnsideF48t_g23_σ_mem i.2⟩
+  ⟨burnsideF48t_g23σ i, KC.G23F48.sigma_mem_X i.2⟩
 
 theorem burnsideF48t_g23_coe_L (i : Fin 4) :
     ((burnsideF48t_g23L i : ↥burnsideF48t_g23X) : Equiv.Perm (Fin 728)) = burnsideF48t_g23σ i :=
@@ -226,7 +227,7 @@ theorem burnsideF48t_g23_sylow : ChF.IsSylowOf 3 burnsideF48t_g23S0 ⊤ := by
   refine ⟨le_top, IsPGroup.of_card hc, ?_⟩
   rw [Subgroup.relIndex_top_right]
   have h := Subgroup.card_mul_index burnsideF48t_g23S0
-  rw [hc, burnsideF48t_g23_card_X] at h
+  rw [hc, Certificates.certificate7761_card_X] at h
   have h2 : burnsideF48t_g23S0.index = 5824 := by omega
   rw [h2]
   decide
@@ -311,20 +312,6 @@ end Sub
 section Engine
 
 
-theorem burnsideF48t_g23_rels : ∀ r ∈ burnsideF48t_g23R1 ++ burnsideF48t_g23R2 ++
-    [(List.replicate 6 [((2 : Fin 4), true), ((3 : Fin 4), true)]).flatten],
-    burnsideF48s_ev (fun i : Fin 4 => burnsideF48t_g23σ i) r = 1 :=
-  Certificates.certificate7762.2.2.2.2.2.2.2.2.1
-
-theorem burnsideF48t_g23_comm :
-    ¬ (burnsideF48t_g23σ 2 * burnsideF48t_g23σ 3 * burnsideF48t_g23κ 0 =
-        burnsideF48t_g23κ 0 * (burnsideF48t_g23σ 2 * burnsideF48t_g23σ 3)) ∧
-    ¬ (burnsideF48t_g23σ 2 * burnsideF48t_g23σ 3 * burnsideF48t_g23κ 1 =
-        burnsideF48t_g23κ 1 * (burnsideF48t_g23σ 2 * burnsideF48t_g23σ 3)) ∧
-    ¬ (burnsideF48t_g23σ 2 * burnsideF48t_g23σ 3 * (burnsideF48t_g23κ 0 * burnsideF48t_g23κ 1) =
-        (burnsideF48t_g23κ 0 * burnsideF48t_g23κ 1) * (burnsideF48t_g23σ 2 * burnsideF48t_g23σ 3)) :=
-  Certificates.certificate7762.2.2.2.2.2.2.2.2.2.1
-
 theorem burnsideF48t_g23_ev_single (i : Fin 4) :
     burnsideF48s_ev burnsideF48t_g23L [(i, true)] = burnsideF48t_g23L i := by
   simp [burnsideF48s_ev]
@@ -337,13 +324,13 @@ theorem burnsideF48t_g23_candRel :
       (List.replicate 6 [((2 : Fin 4), true), ((3 : Fin 4), true)]).flatten := by
     simp [burnsideF48s_eCandRel, burnsideF48s_eInvW]
   rw [e]
-  exact burnsideF48t_g23_rels _ (List.mem_append_right _ (List.mem_singleton_self _))
+  exact KC.G23F48.rels_hold _ (List.mem_append_right _ (List.mem_singleton_self _))
 
 theorem burnsideF48t_g23_tc : Finite (PG 4 burnsideF48t_g23Ws) ∧
     Nat.card (PG 4 burnsideF48t_g23Ws) ≤ Nat.card ↥burnsideF48t_g23X := by
   obtain ⟨f0, d0⟩ := Certificates.certificate7765
   refine ⟨f0, ?_⟩
-  rw [burnsideF48t_g23_card_X]
+  rw [Certificates.certificate7761_card_X]
   exact d0
 
 theorem burnsideF48t_g23_facts : burnsideF48t_Facts burnsideF48t_g23L burnsideF48t_g23P1
@@ -354,12 +341,12 @@ theorem burnsideF48t_g23_facts : burnsideF48t_Facts burnsideF48t_g23L burnsideF4
   rel1 := fun r hr => ⟨by
       have h : ∀ r ∈ burnsideF48t_g23R1, ∀ l ∈ r, l.1 ≠ 3 := by decide
       exact h r hr,
-    Subtype.ext ((burnsideF48t_g23_coe_ev r).trans (burnsideF48t_g23_rels r
+    Subtype.ext ((burnsideF48t_g23_coe_ev r).trans (KC.G23F48.rels_hold r
       (List.mem_append_left _ (List.mem_append_left _ hr))))⟩
   rel2 := fun r hr => ⟨by
       have h : ∀ r ∈ burnsideF48t_g23R2, ∀ l ∈ r, l.1 ≠ 2 := by decide
       exact h r hr,
-    Subtype.ext ((burnsideF48t_g23_coe_ev r).trans (burnsideF48t_g23_rels r
+    Subtype.ext ((burnsideF48t_g23_coe_ev r).trans (KC.G23F48.rels_hold r
       (List.mem_append_left _ (List.mem_append_right _ hr))))⟩
   sup := by
     obtain ⟨-, -, -, hmax⟩ := burnsideF48t_g23_P1_max
@@ -429,10 +416,10 @@ theorem burnsideF48t_g23_facts : burnsideF48t_Facts burnsideF48t_g23L burnsideF4
       or_false] at hc
     rcases hc with rfl | rfl | rfl | rfl
     · exact ⟨burnsideF48t_g23_tc.1, Or.inr ⟨burnsideF48t_g23_tc.2, burnsideF48t_g23_candRel⟩⟩
-    · exact absurd hcomm' burnsideF48t_g23_comm.1
-    · exact absurd hcomm' burnsideF48t_g23_comm.2.1
+    · exact absurd hcomm' KC.G23F48.comm_xy.1
+    · exact absurd hcomm' KC.G23F48.comm_xy.2.1
     · rw [burnsideF48s_ev_append] at hcomm'
-      exact absurd hcomm' burnsideF48t_g23_comm.2.2
+      exact absurd hcomm' KC.G23F48.comm_xy.2.2
 
 theorem burnsideF48t_g23_hconj : ∀ K'' : Subgroup ↥burnsideF48t_g23X,
     K'' ≤ burnsideF48t_g23P1 ⊓ burnsideF48t_g23P2 → Nat.card ↥K'' = Nat.card ↥burnsideF48t_g23K →

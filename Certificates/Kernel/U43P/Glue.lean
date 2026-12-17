@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.U43P.Checks
 public import Certificates.Kernel.U43C.Glue
 public import CFSG.Certificates.Kernel.U43.PairSound
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -142,10 +143,6 @@ theorem yEls_getD (n : ℕ) {e : ℕ} (he : e < 27) : (yEls n).getD e [] =
   unfold yEls
   interval_cases e <;> simp
 
-theorem yEls_length (n : ℕ) : (yEls n).length = 27 := by
-  unfold yEls
-  simp
-
 theorem c9577_sqd {t : ℕ} (ht : t < 729) : DatF (sq4 (uAt t)) (SQP t) := by
   rw [c9576_sq t ht]
   exact mulDF (c9575_dat ht) (c9575_dat ht)
@@ -165,7 +162,7 @@ theorem distF_nodup : ∀ l : List ℕ, distF l = true → l.Nodup
   | [] => fun _ => List.nodup_nil
   | a :: t => fun h => by
     have h' : Bool.rec (motive := fun _ => Bool) false (distF t) (!memF a t) = true := h
-    obtain ⟨h1, h2⟩ := bAnd_g2 h'
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h'
     rw [memF_eq] at h1
     refine List.nodup_cons.2 ⟨fun hm => ?_, distF_nodup t h2⟩
     rw [← List.contains_iff_mem] at hm

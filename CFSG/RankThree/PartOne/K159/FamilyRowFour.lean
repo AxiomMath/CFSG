@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K159.FamilySL4
 public import CFSG.RankThree.PartOne.K159.FamilyModel
 public import CFSG.RankThree.PartOne.K159.BorelL0c
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 

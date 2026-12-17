@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSTrans
 public import CFSG.RankThree.PartTwo.KFacts.KP2Alternating7Conj
 import CFSG.Quasithin.H13.NQCatT3A7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -64,12 +66,8 @@ theorem pretransitive_or_le_stabilizer {α : Type*} {M : Subgroup (Perm α)} (s 
       change g (g⁻¹ y) = y
       simp
 
-theorem isThreeCycle_cOne : cOne.IsThreeCycle := by
-  rw [← card_support_eq_three_iff]
-  decide +kernel
-
 theorem isThreeCycle_sq : ((vOneF 3 * vTwoF 3) ^ 2).IsThreeCycle := by
-  rw [← card_support_eq_three_iff]
+  rw [← card_supportFinset_eq_three_iff]
   decide +kernel
 
 theorem cOne_reach : ∀ y : Fin 7, y.val < 3 → ∃ i : Fin 3, (cOne ^ (i : ℕ)) 0 = y := by
@@ -91,14 +89,6 @@ theorem vTwo_reach : ∀ m : Fin 4, m ≠ 0 → ∀ z y : Fin 7, (z.val < 3 ∨ 
 theorem six_reach : ∀ y : Fin 7, ∃ m : Fin 4, vOneF m 6 = y ∨ vTwoF m 6 = y := by
   decide +kernel
 
-theorem eNine_conj_vOne : ∀ (i j : Fin 3) (m : Fin 4), ∃ m' : Fin 4,
-    eNineF i j * vOneF m * (eNineF i j)⁻¹ = vOneF m' := by
-  decide +kernel
-
-theorem eNine_conj_vTwo : ∀ (i j : Fin 3) (m : Fin 4), ∃ m' : Fin 4,
-    eNineF i j * vTwoF m * (eNineF i j)⁻¹ = vTwoF m' := by
-  decide +kernel
-
 theorem vOne_comm : ∀ m : Fin 4, ∃ (m' : Fin 4) (i j : Fin 3),
     vOneF m = vOneF m' * eNineF i j * (vOneF m')⁻¹ * (eNineF i j)⁻¹ := by
   decide +kernel
@@ -112,13 +102,13 @@ theorem alt_le_vOne_sup_vTwo : alternatingGroup (Fin 7) ≤ vOne ⊔ vTwo := by
     rw [MulAction.isPretransitive_iff_base (6 : Fin 7)]
     intro y
     obtain ⟨m, hm | hm⟩ := six_reach y
-    · exact ⟨⟨vOneF m, mem_sup_left ⟨m, rfl⟩⟩, hm⟩
-    · exact ⟨⟨vTwoF m, mem_sup_right ⟨m, rfl⟩⟩, hm⟩
+    · exact ⟨⟨vOneF m, Subgroup.mem_sup_left ⟨m, rfl⟩⟩, hm⟩
+    · exact ⟨⟨vTwoF m, Subgroup.mem_sup_right ⟨m, rfl⟩⟩, hm⟩
   have hprim : MulAction.IsPreprimitive ↥(vOne ⊔ vTwo) (Fin 7) :=
     MulAction.IsPreprimitive.of_prime_card (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
   exact Perm.alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem hprim isThreeCycle_sq
-    (pow_mem (mul_mem (mem_sup_left (show vOneF 3 ∈ vOne from ⟨3, rfl⟩))
-      (mem_sup_right (show vTwoF 3 ∈ vTwo from ⟨3, rfl⟩))) 2)
+    (pow_mem (mul_mem (Subgroup.mem_sup_left (show vOneF 3 ∈ vOne from ⟨3, rfl⟩))
+      (Subgroup.mem_sup_right (show vTwoF 3 ∈ vTwo from ⟨3, rfl⟩))) 2)
 
 theorem vOne_eq_commutator : vOne = ⁅vOne, eNine⁆ := by
   apply le_antisymm
@@ -132,7 +122,7 @@ theorem vOne_eq_commutator : vOne = ⁅vOne, eNine⁆ := by
     obtain ⟨k, hk⟩ := vOneF_inv m
     have : eNineF i j * (vOneF m)⁻¹ * (eNineF i j)⁻¹ ∈ vOne := by
       rw [hk]
-      obtain ⟨m'', hm''⟩ := eNine_conj_vOne i j k
+      obtain ⟨m'', hm''⟩ := CFSG.RankThree.PartTwo.Sec14.Res4A7.eNineF_conj_vOneF i j k
       exact ⟨m'', hm''⟩
     exact vOne.mul_mem ⟨m, rfl⟩ this
 
@@ -148,7 +138,7 @@ theorem vTwo_eq_commutator : vTwo = ⁅vTwo, eNine⁆ := by
     obtain ⟨k, hk⟩ := vTwoF_inv m
     have : eNineF i j * (vTwoF m)⁻¹ * (eNineF i j)⁻¹ ∈ vTwo := by
       rw [hk]
-      obtain ⟨m'', hm''⟩ := eNine_conj_vTwo i j k
+      obtain ⟨m'', hm''⟩ := KFacts.KP2.eNine_conj_vTwoF i j k
       exact ⟨m'', hm''⟩
     exact vTwo.mul_mem ⟨m, rfl⟩ this
 
@@ -157,14 +147,6 @@ abbrev ι : alternatingGroup (Fin 7) →* Perm (Fin 7) := (alternatingGroup (Fin
 theorem ι_injective : Function.Injective ι := Subgroup.subtype_injective _
 
 theorem range_ι : ι.range = alternatingGroup (Fin 7) := Subgroup.range_subtype _
-
-theorem vOne_le_alt : vOne ≤ alternatingGroup (Fin 7) := vOne_le_centOne.trans inf_le_right
-
-theorem vTwo_le_alt : vTwo ≤ alternatingGroup (Fin 7) := vTwo_le_centTwo.trans inf_le_right
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 theorem isSolvable_of_map_le {V : Subgroup (alternatingGroup (Fin 7))}
     (h : V.map ι ≤ vOne ∨ V.map ι ≤ vTwo) : Group.IsSolvable V := by
@@ -226,7 +208,7 @@ theorem mem_signalizers {P : Subgroup (alternatingGroup (Fin 7))} (hP : P.map ι
     rw [h3] at hr
     norm_num at hr
   · intro p hp
-    refine PS.mem_normalizer_of_conj_le fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     change ι (p * v * p⁻¹) ∈ V₀
     rw [map_mul, map_mul, map_inv]
     exact hconj _ (hP ▸ Subgroup.mem_map_of_mem ι hp) _ hv
@@ -262,7 +244,7 @@ theorem sigGenConcl_of_eNine {P K Q D : Subgroup (alternatingGroup (Fin 7))}
     have jordan : MulAction.IsPretransitive M (Fin 7) → alternatingGroup (Fin 7) ≤ M := fun h =>
       Perm.alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem
         (MulAction.IsPreprimitive.of_prime_card
-          (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)) isThreeCycle_cOne h1M
+          (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)) LocalAnalysis.RankThreeTheoremC.a7m_isThreeCycle_cOne h1M
     rcases le_vOne_or_le_vTwo hQ3 (hNQ cOne_mem_eNine) (hNQ cTwo_mem_eNine) with hle | hle
     · obtain ⟨m, hm⟩ := hle ⟨q, hqQ, rfl⟩
       have hm0 : m ≠ 0 := by rintro rfl; exact hq1' (hm.trans (by decide +kernel))
@@ -332,21 +314,21 @@ theorem sigGenConcl_of_eNine {P K Q D : Subgroup (alternatingGroup (Fin 7))}
       have := hh.perf
       exact Group.IsPerfect.not_isSolvable K hKs
   subst hK
-  have h1 := mem_signalizers hP vOne_le_alt card_vOne
+  have h1 := mem_signalizers hP LocalAnalysis.RankThreeTheoremC.vOne_le_alternatingGroup card_vOne
     (by
       rintro _ ⟨i, j, rfl⟩ _ ⟨m, rfl⟩
-      obtain ⟨m', hm'⟩ := eNine_conj_vOne i j m
+      obtain ⟨m', hm'⟩ := CFSG.RankThree.PartTwo.Sec14.Res4A7.eNineF_conj_vOneF i j m
       exact ⟨m', hm'⟩) vOne_eq_commutator
-  have h2 := mem_signalizers hP vTwo_le_alt card_vTwo
+  have h2 := mem_signalizers hP LocalAnalysis.RankThreeTheoremC.vTwo_le_alternatingGroup card_vTwo
     (by
       rintro _ ⟨i, j, rfl⟩ _ ⟨m, rfl⟩
-      obtain ⟨m', hm'⟩ := eNine_conj_vTwo i j m
+      obtain ⟨m', hm'⟩ := KFacts.KP2.eNine_conj_vTwoF i j m
       exact ⟨m', hm'⟩) vTwo_eq_commutator
   intro x _
   have hx : ι x ∈ vOne ⊔ vTwo := alt_le_vOne_sup_vTwo x.2
   have hsup : (vOne.comap ι ⊔ vTwo.comap ι).map ι = vOne ⊔ vTwo := by
-    rw [Subgroup.map_sup, Subgroup.map_comap_eq_self (by rw [range_ι]; exact vOne_le_alt),
-      Subgroup.map_comap_eq_self (by rw [range_ι]; exact vTwo_le_alt)]
+    rw [Subgroup.map_sup, Subgroup.map_comap_eq_self (by rw [range_ι]; exact LocalAnalysis.RankThreeTheoremC.vOne_le_alternatingGroup),
+      Subgroup.map_comap_eq_self (by rw [range_ι]; exact LocalAnalysis.RankThreeTheoremC.vTwo_le_alternatingGroup)]
   rw [← hsup] at hx
   obtain ⟨y, hy, hyx⟩ := hx
   rw [← ι_injective hyx]
@@ -372,7 +354,7 @@ theorem inspIn148_alt7 : InspIn148 (alternatingGroup (Fin 7)) := by
     rankTwo_alt7, sigGenIn_alt7⟩
   have hodd : Odd (orderOf α) :=
     Odd.of_dvd_nat (by decide) (orderOf_dvd_of_pow_eq_one hα)
-  obtain ⟨x, rfl⟩ := CFSG.Quasithin.H13.NQCat.T3.oddInner_alt7 α hodd
+  obtain ⟨x, rfl⟩ := GorensteinWalter.gw_lemma_3_2_ix_a7_no_outer_automorphisms_odd_order α hodd
   exact ⟨x, rfl⟩
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148B.A7

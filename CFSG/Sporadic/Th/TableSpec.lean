@@ -7,23 +7,13 @@ import Certificates.Data.CFSGNative.Th.Orbit
 import Certificates.Data.CFSGNative.Th.Tables
 import Certificates.Data.CFSGNative.Th.Sift
 import Certificates.Data.CFSGNative.Th.Suborbits
+import CFSG.Shared.Mathlib_2
 
 public section
 
 namespace CFSG.Sporadic.Th
 
 open Native
-
-theorem allIn_eq_true {lo hi : ℕ} {p : ℕ → Bool} :
-    allIn lo hi p = true ↔ ∀ i, lo ≤ i → i < hi → p i = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hlo hhi
-    have := h ⟨i - lo, by omega⟩ (List.mem_finRange _)
-    simpa [Nat.add_sub_cancel' hlo] using this
-  · rintro h ⟨k, hk⟩ _
-    exact h (lo + k) (by omega) (by omega)
 
 theorem nat_all_eq_true_imp {n : ℕ} {f : (k : ℕ) → k < n → Bool} (h : Nat.all n f = true)
     (k : ℕ) (hk : k < n) : f k hk = true := by
@@ -138,14 +128,14 @@ theorem Rep.inv_of_invOK {P R : Table} {g : G} (hP : Rep n P g) (h : invOK n P R
     Rep n R g⁻¹ := by
   intro i hi
   have hj := idx_lt g⁻¹ hi
-  have := allIn_eq_true.1 h (idx n g⁻¹ i) (Nat.zero_le _) hj
+  have := KS.PK.mth_allIn_iff.1 h (idx n g⁻¹ i) (Nat.zero_le _) hj
   rw [beq_iff_eq, hP _ hj, idx_idx_inv] at this
   exact this
 
 theorem idx_sq_of_invoOK {P : Table} {g : G} (hP : Rep n P g) (h : invoOK n P = true) :
     ∀ i < n, idx n (g ^ 2) i = i := by
   intro i hi
-  have := allIn_eq_true.1 h i (Nat.zero_le _) hi
+  have := KS.PK.mth_allIn_iff.1 h i (Nat.zero_le _) hi
   rw [beq_iff_eq, hP i hi, hP _ (idx_lt g hi)] at this
   rw [pow_two, idx_mul, this]
 
@@ -156,7 +146,7 @@ theorem Rep.inv_of_invoOK {P : Table} {g : G} (hP : Rep n P g) (h : invoOK n P =
 theorem idx_cube_of_order3OK {P : Table} {g : G} (hP : Rep n P g) (h : order3OK n P = true) :
     ∀ i < n, idx n (g ^ 3) i = i := by
   intro i hi
-  have := allIn_eq_true.1 h i (Nat.zero_le _) hi
+  have := KS.PK.mth_allIn_iff.1 h i (Nat.zero_le _) hi
   rw [beq_iff_eq, hP i hi, hP _ (idx_lt g hi), hP _ (idx_lt g (idx_lt g hi))] at this
   rw [pow_three, idx_mul, idx_mul, this]
 
@@ -172,11 +162,6 @@ theorem idx_cube_of_order3OK {P : Table} {g : G} (hP : Rep n P g) (h : order3OK 
   | .mu i j k => i < r ∧ j < r ∧ k < r
   | .pwr _ i k => i < r ∧ k < r
   | .iv i k => i < r ∧ k < r
-
-private theorem getElem!_set! {α : Type*} [Inhabited α] (a : Array α) (k r : ℕ) (v : α)
-    (hr : r < a.size) : (a.set! k v)[r]! = if k = r then v else a[r]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos (a.setIfInBounds k v) r (by simpa using hr),
-    Array.getElem_setIfInBounds hr, getElem!_pos a r hr]
 
 private theorem foldl_stepT_flag (n : ℕ) (prog : List Instr) (st : Array Table × Bool)
     (h : (prog.foldl (stepT n) st).2 = true) : st.2 = true := by
@@ -392,7 +377,7 @@ theorem treeOK_spec {g1 g2 : Table} {x y : G} (h1 : Rep n g1 x) (h2 : Rep n g2 y
           (treeLab (pl[k]!).toNat = 2 ∧
             ap g2 (ap pts (treePar (pl[k]!).toNat)) = ap pts k)))) := by
     intro k hk
-    have := allIn_eq_true.1 hall k (Nat.zero_le _) hk
+    have := KS.PK.mth_allIn_iff.1 hall k (Nat.zero_le _) hk
     simp only [treeCheckAt, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
       beq_iff_eq] at this
     obtain ⟨⟨⟨⟨⟨⟨hp, hlk⟩, ha1⟩, ha2⟩, hb1⟩, hb2⟩, ht⟩ := this
@@ -592,7 +577,7 @@ theorem compOK_spec {g1 g2 : Table} {x y : G} (h1 : Rep n g1 x) (h2 : Rep n g2 y
           (treeLab (c.opl[t]!).toNat = 2 ∧
             ap g2 (ap c.ord (treePar (c.opl[t]!).toNat)) = ap c.ord t))) := by
     intro t ht
-    have := allIn_eq_true.1 h t (Nat.zero_le _) ht
+    have := KS.PK.mth_allIn_iff.1 h t (Nat.zero_le _) ht
     simp only [compCheckAt, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     obtain ⟨⟨⟨⟨⟨hp, hpos⟩, hl1⟩, hl2⟩, hrep⟩, htr⟩ := this
     refine ⟨hp, hpos, hl1, hl2, hrep, ?_⟩
@@ -663,3 +648,284 @@ theorem countLabels_spec {k : ℕ} {c : Comps} (_hlab : ∀ p < n, c.labelOf p <
 end Rep
 
 end CFSG.Sporadic.Th
+
+end
+
+namespace CFSG.EvenSmallLie.Child3.SelK3
+open Subgroup
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+
+public theorem runSLPG_mem {G : Type*} [Group G] (K : Subgroup G) (prog : List Instr) :
+    ∀ regs : ℕ → G, (∀ r, regs r ∈ K) → ∀ r, runSLPG prog regs r ∈ K := by
+  induction prog with
+  | nil => intro regs h r; exact h r
+  | cons ins prog ih =>
+    intro regs h r
+    apply ih (stepG regs ins)
+    intro s
+    cases ins with
+    | mu i j k =>
+      simp only [stepG, Function.update_apply]
+      split_ifs
+      · exact K.mul_mem (h i) (h j)
+      · exact h s
+    | pwr e i k =>
+      simp only [stepG, Function.update_apply]
+      split_ifs
+      · exact K.pow_mem (h i) e
+      · exact h s
+    | iv i k =>
+      simp only [stepG, Function.update_apply]
+      split_ifs
+      · exact K.inv_mem (h i)
+      · exact h s
+
+end CFSG.EvenSmallLie.Child3.SelK3
+
+namespace CFSG.RankThree.Asc83Table
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+variable {n : ℕ}
+
+public theorem size_compT (P Q : Table) : (compT n P Q).size = n := Array.size_ofFn
+
+end CFSG.RankThree.Asc83Table
+
+namespace CFSG.Quasithin.KGC31
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+variable {n : ℕ}
+
+public theorem exists_tab_of_mem {bs : List Table} {gs : List (Equiv.Perm (Fin n))}
+    (h : List.Forall₂ (Rep n) bs gs) {g : Equiv.Perm (Fin n)} (hg : g ∈ gs) :
+    ∃ b ∈ bs, Rep n b g := by
+  induction h with
+  | nil => exact absurd hg List.not_mem_nil
+  | cons hr _ ih =>
+    rcases List.mem_cons.mp hg with rfl | hg
+    · exact ⟨_, List.mem_cons_self, hr⟩
+    · obtain ⟨b, hb, hbg⟩ := ih hg
+      exact ⟨b, List.mem_cons_of_mem _ hb, hbg⟩
+
+end CFSG.Quasithin.KGC31
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.WordG
+open CFSG.Sporadic.Th
+
+public theorem _root_.CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.planeWordG_append {G : Type*} [Group G] (g : ℤ → G) (l₁ l₂ : List ℤ) :
+    wordG g (l₁ ++ l₂) = wordG g l₁ * wordG g l₂ := by simp [wordG]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.WordG
+
+namespace CFSG.KS.PK
+
+public theorem push_getElem!_lt {α : Type _} [Inhabited α] (xs : Array α) (x : α) {k : ℕ}
+    (hk : k < xs.size) : (xs.push x)[k]! = xs[k]! := by
+  rw [getElem!_pos (xs.push x) k (by rw [Array.size_push]; omega), getElem!_pos xs k hk,
+    Array.getElem_push_lt hk]
+
+end CFSG.KS.PK
+
+namespace CFSG.Quasithin.KGC31
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+variable {n : ℕ}
+
+public theorem _root_.CFSG.GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep {T : Table} {g : Equiv.Perm (Fin n)} (hT : Rep n T g) (i : Fin n) :
+    ap T i.val = (g i).val := by
+  rw [hT i.val i.isLt, idx_of_lt g i.isLt]
+  rfl
+
+end CFSG.Quasithin.KGC31
+
+namespace CFSG.KS.Fi24F4
+open CFSG.Sporadic.Th
+
+public theorem wordG_cons' {G : Type*} [Group G] (L : ℤ → G) (z : ℤ) (wd : List ℤ) :
+    wordG L (z :: wd) = L z * wordG L wd := by
+  unfold wordG
+  rw [List.map_cons, List.prod_cons]
+
+end CFSG.KS.Fi24F4
+
+namespace CertificateChecks.KernelRouteP
+
+public theorem allIn_zero_eq (n : Nat) (p : Nat → Bool) :
+    CFSG.Sporadic.Th.Native.allIn 0 n p = (List.range n).all p := by
+  apply Bool.eq_iff_iff.mpr
+  rw [CFSG.KS.PK.mth_allIn_iff, List.all_eq_true]
+  simp
+
+end CertificateChecks.KernelRouteP
+
+namespace CFSG.Sporadic.F5
+
+public theorem array_all_lt {a : Array ℕ} {m : ℕ} (h : a.all (· < m) = true) :
+    ∀ i < a.size, a[i]! < m := by
+  intro i hi
+  rw [Array.all_eq_true] at h
+  have := h i hi
+  rw [getElem!_pos a i hi]
+  simpa using this
+
+end CFSG.Sporadic.F5
+
+namespace CFSG.Sporadic.Th
+
+public theorem _root_.CFSG.Quasithin.KGC31.wordG_mem_of {G : Type*} [Group G] (K : Subgroup G) {gens : ℤ → G} (h : ∀ l, gens l ∈ K)
+    (w : List ℤ) : wordG gens w ∈ K := by
+  unfold wordG
+  induction w with
+  | nil => exact K.one_mem
+  | cons l w ih =>
+    rw [List.map_cons, List.prod_cons]
+    exact K.mul_mem (h l) ih
+
+end CFSG.Sporadic.Th
+
+namespace CFSG.Sporadic.Bridge.Fi23
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+
+public theorem invT_foldl_spec {n : ℕ} (P : Table) (hlt : ∀ i < n, (P[i]!).toNat < n)
+    (hinj : ∀ i < n, ∀ i' < n, (P[i]!).toNat = (P[i']!).toNat → i = i') :
+    ∀ m ≤ n, ((List.range' 0 m).foldl
+        (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (Array.replicate n 0)).size = n ∧
+      ∀ i < m, ((List.range' 0 m).foldl
+        (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i))
+          (Array.replicate n 0))[(P[i]!).toNat]! = UInt32.ofNat i := by
+  intro m
+  induction m with
+  | zero => intro _; simp
+  | succ m ih =>
+    intro hm
+    obtain ⟨hs, hi⟩ := ih (by omega)
+    rw [List.range'_concat, List.foldl_append, List.foldl_cons, List.foldl_nil]
+    simp only [zero_add, one_mul]
+    set r := (List.range' 0 m).foldl (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i))
+      (Array.replicate n 0) with hr
+    refine ⟨by rw [Array.size_setIfInBounds, hs], fun i hi' => ?_⟩
+    have hmn : m < n := by omega
+    have hPm := hlt m hmn
+    have hbound : (P[m]!).toNat < (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)).size := by
+      rw [Array.size_setIfInBounds, hs]; exact hPm
+    rcases Nat.lt_succ_iff_lt_or_eq.1 hi' with hlt' | heq
+    · have hne : (P[m]!).toNat ≠ (P[i]!).toNat := fun h' => by
+        have := hinj m hmn i (by omega) h'
+        omega
+      have hbi : (P[i]!).toNat < r.size := by rw [hs]; exact hlt i (by omega)
+      have hbi' : (P[i]!).toNat < (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)).size := by
+        rw [Array.size_setIfInBounds]; exact hbi
+      rw [getElem!_pos (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)) (P[i]!).toNat hbi',
+        Array.getElem_setIfInBounds_ne hbi hne, ← getElem!_pos r (P[i]!).toNat hbi]
+      exact hi i hlt'
+    · subst heq
+      rw [getElem!_pos (r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (P[i]!).toNat hbound,
+        Array.getElem_setIfInBounds_self]
+
+end CFSG.Sporadic.Bridge.Fi23
+
+namespace CFSG.GH74.Generic.S45.EvSpor
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open scoped commutatorElement
+
+end CFSG.GH74.Generic.S45.EvSpor
+
+namespace CFSG.KS.RouteP
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+
+public theorem invT_eq_foldl (n : ℕ) (P : Table) :
+    invT n P = (List.range' 0 n).foldl (fun r i => r.set! (P[i]!).toNat (UInt32.ofNat i))
+      (Array.replicate n 0) := by
+  unfold invT
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
+    List.forIn_pure_yield_eq_foldl, Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure]
+  rfl
+
+end CFSG.KS.RouteP
+
+namespace CFSG.AGLEmbedding.KFactProofs.Fi22Guest
+open scoped Pointwise
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+variable {G : Type*} [Group G] {n : ℕ} [MulAction G (Fin n)]
+
+public theorem eq_of_rep [FaithfulSMul G (Fin n)] {T : Table} {g h : G} (hg : Rep n T g)
+    (hh : Rep n T h) : g = h := by
+  refine FaithfulSMul.eq_of_smul_eq_smul (M := G) (α := Fin n) fun i => ?_
+  apply Fin.ext
+  have h1 := hg i.val i.isLt
+  have h2 := hh i.val i.isLt
+  rw [idx_of_lt g i.isLt] at h1
+  rw [idx_of_lt h i.isLt] at h2
+  exact h1.symm.trans h2
+
+end CFSG.AGLEmbedding.KFactProofs.Fi22Guest
+
+namespace CFSG.Quasithin.KGC31
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+variable {n : ℕ}
+
+public theorem exists_rep_of_mem {bs : List Table} {gs : List (Equiv.Perm (Fin n))}
+    (h : List.Forall₂ (Rep n) bs gs) {b : Table} (hb : b ∈ bs) : ∃ g ∈ gs, Rep n b g := by
+  induction h with
+  | nil => exact absurd hb List.not_mem_nil
+  | cons hr _ ih =>
+    rcases List.mem_cons.mp hb with rfl | hb
+    · exact ⟨_, List.mem_cons_self, hr⟩
+    · obtain ⟨g, hg, hbg⟩ := ih hb
+      exact ⟨g, List.mem_cons_of_mem _ hg, hbg⟩
+
+end CFSG.Quasithin.KGC31
+
+namespace CertificateChecks.KernelKGC31M22
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+set_option maxRecDepth 400000
+
+public theorem rep_eq {T : Table} {g h : Equiv.Perm (Fin 22)} (hg : Rep 22 T g) (hh : Rep 22 T h) :
+    g = h :=
+  Equiv.ext fun i => Fin.ext ((CFSG.GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hg i).symm.trans (CFSG.GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hh i))
+
+end CertificateChecks.KernelKGC31M22
+
+namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model
+open Equiv
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+variable {n : ℕ}
+
+public theorem rep_unique {T : Table} {g h : Perm (Fin n)} (hg : Rep n T g) (hh : Rep n T h) : g = h := by
+  apply Equiv.ext
+  intro i
+  apply Fin.ext
+  have h1 := hg i.val i.isLt
+  have h2 := hh i.val i.isLt
+  rw [idx_of_lt _ i.isLt] at h1 h2
+  simpa using h1.symm.trans h2
+
+end CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model
+
+namespace CertificateChecks.KernelLyTr
+open CFSG.Sporadic.Th.Native
+set_option maxRecDepth 400000
+
+public theorem mem_toList_get {a : Array Table} {T : Table} (h : T ∈ a.toList) :
+    ∃ j < a.size, a[j]! = T := by
+  obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem h
+  have hj' : j < a.size := by simpa using hj
+  exact ⟨j, hj', by rw [getElem!_pos a j hj']; simp⟩
+
+end CertificateChecks.KernelLyTr
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.WordG
+open CFSG.Sporadic.Th
+
+public theorem wordG_replicate {G : Type*} [Group G] (g : ℤ → G) (n : ℕ) (z : ℤ) :
+    wordG g (List.replicate n z) = g z ^ n := by simp [wordG]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.WordG

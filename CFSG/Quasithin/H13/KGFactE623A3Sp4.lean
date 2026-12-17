@@ -228,7 +228,7 @@ theorem false_of_antiSp_four (hK : Nat.card K = 4) (hSp : KGE623.Sp44OrderThreeC
   · by_cases hγ : γ = 0
     · apply hb1
       rw [hβ, hγ]
-      exact uElt_zero_eq_one
+      exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
     ·
       subst hβ
       refine root_case Axis.two ⟨γ, rfl⟩ fun g hg => ?_

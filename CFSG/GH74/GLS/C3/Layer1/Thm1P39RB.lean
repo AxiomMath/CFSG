@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P39RA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -46,8 +48,8 @@ variable {x y : G} {K T V W S P₀ : Subgroup G} {f z a f₁ : G}
 
 include F
 
-theorem hx2 : x * x = 1 := mul_self_of_orderOf_two F.cfg.hx2
-theorem hf2 : f * f = 1 := mul_self_of_orderOf_two F.cfg.hf2
+theorem hx2 : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two F.cfg.hx2
+theorem hf2 : f * f = 1 := mul_self_eq_one_of_orderOf_eq_two F.cfg.hf2
 theorem hz1 : z ≠ 1 := fun h => by
   have := F.cfg.z_mem.2.1
   rw [h, orderOf_one] at this
@@ -169,7 +171,7 @@ theorem inf_centralizer_zCenter :
   · rintro ⟨htT, htc⟩
     refine ⟨htT, ?_⟩
     have hf : f ∈ zCenter (thompsonJ2 T) := by
-      rw [F.h37c]; exact mem_sup_left (mem_sup_right (mem_zpowers f))
+      rw [F.h37c]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers f))
     exact mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htc f hf).symm
   · rintro ⟨htT, htf⟩
     refine ⟨htT, ?_⟩

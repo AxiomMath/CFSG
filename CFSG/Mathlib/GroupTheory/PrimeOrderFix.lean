@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.PrimeOrderFix
 open MulAction Subgroup
 
 variable {G α : Type*} [Group G] [Finite G] [MulAction G α]
-
-theorem factorization_eq_one {p n : ℕ} (hp : p.Prime) (hn : n ≠ 0) (h1 : p ∣ n)
-    (h2 : ¬ p ^ 2 ∣ n) : n.factorization p = 1 := by
-  have a := (hp.pow_dvd_iff_le_factorization (k := 1) hn).1 (by rwa [pow_one])
-  have b := mt (hp.pow_dvd_iff_le_factorization (k := 2) hn).2 h2
-  omega
 
 theorem exists_normalizer_smul {p : ℕ} [hp : Fact p.Prime] {P : Subgroup G} (hP : Nat.card P = p)
     (hG : ¬ p ^ 2 ∣ Nat.card G) {x y : α} (hx : P ≤ stabilizer G x) (hy : P ≤ stabilizer G y)

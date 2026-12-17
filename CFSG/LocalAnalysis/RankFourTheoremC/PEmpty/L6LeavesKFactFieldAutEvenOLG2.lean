@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenSplit
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenOLF4Core
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 

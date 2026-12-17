@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs28
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -113,20 +114,6 @@ section Centralizer
 
 variable {G : Type*} [Group G]
 
-theorem eq_one_of_mem_of_commute {K : Subgroup G} (hKs : IsSimpleGroup K)
-    (hKna : ∃ a b : K, a * b ≠ b * a) {z : G} (hz : z ∈ K) (hc : ∀ k ∈ K, z * k = k * z) :
-    z = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · have hzc : (⟨z, hz⟩ : K) ∈ Subgroup.center K := by
-      rw [Subgroup.mem_center_iff]
-      intro k
-      exact Subtype.ext (hc k k.2).symm
-    rw [h, Subgroup.mem_bot] at hzc
-    exact congrArg Subtype.val hzc
-  · obtain ⟨a, b, hab⟩ := hKna
-    have ha : a ∈ Subgroup.center K := h ▸ Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
-
 variable {K X : Subgroup G} {τ : G}
 
 theorem eq_one_of_commute (hO2 : pCoreOf 2 X = ⊥) (hKX : K ≤ X) (hKn : (K.subgroupOf X).Normal)
@@ -155,7 +142,7 @@ theorem eq_one_of_commute (hO2 : pCoreOf 2 X = ⊥) (hKX : K ≤ X) (hKn : (K.su
     refine ⟨1, Subtype.ext ?_⟩
     have hcK : ∀ k ∈ K, k * (c : G) = c * k := Subgroup.mem_centralizer_iff.mp c.2.2
     have hsq := sq_mem hKX hKn hτX hττ hX c.2.1
-    have hcc : (c : G) * c = 1 := eq_one_of_mem_of_commute hKs hKna hsq fun k hk => by
+    have hcc : (c : G) * c = 1 := eq_one_of_mem_center hKs hKna hsq fun k hk => by
       rw [mul_assoc, ← hcK k hk, ← mul_assoc, ← hcK k hk, mul_assoc]
     rw [pow_one, Subgroup.coe_pow, pow_two]
     exact hcc
@@ -309,18 +296,5 @@ theorem isMcLaughlinGroup_of_decomposition (hO2 : pCoreOf 2 X = ⊥) (hKX : K �
   exact hW.2.2.2.2.2.2.2 i
 
 end Decomposition
-
-theorem isElemAbelian_map {G H : Type*} [Group G] [Group H] (f : G →* H) {p : ℕ}
-    {E : Subgroup G} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  obtain ⟨hc, hp⟩ := hE
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, a, ha, rfl⟩ := x
-    obtain ⟨_, b, hb, rfl⟩ := y
-    apply Subtype.ext
-    change f a * f b = f b * f a
-    rw [← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (hc.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩))
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hp a ha, map_one]
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614KTr

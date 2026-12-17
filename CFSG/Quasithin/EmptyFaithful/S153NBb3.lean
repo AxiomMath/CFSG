@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.S1567Z7
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +66,7 @@ theorem comm_mem_centralizer_VE (h113 : StageLemma14113) (k : Ctx67 G T Mc M V�
       (Subgroup.mem_normalizer_iff.mp (S1567.normalizer_le_normalizer_YE h113 k hcE) y).mp hy
     exact (YE153 Mc M E).mul_mem h1 ((YE153 Mc M E).inv_mem hy)
   · have h1 : y * c⁻¹ * y⁻¹ ∈ Subgroup.centralizer (E : Set G) :=
-      (Subgroup.mem_normalizer_iff.mp (S1567.normalizer_le_normalizer_CE E hyE) c⁻¹).mp
+      (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_CE E hyE) c⁻¹).mp
         ((Subgroup.centralizer _).inv_mem hc)
     have e : c * y * c⁻¹ * y⁻¹ = c * (y * c⁻¹ * y⁻¹) := by group
     rw [e]
@@ -192,7 +193,7 @@ theorem exists_conj_decomp (k : Ctx67 G T Mc M V₁ V₂ E t) {g : G}
     k.c.hyp.le_normalizer (M.mul_mem hyM huM)
   have hmE : y * u ∈ Subgroup.normalizer (E : Set G) := (Subgroup.normalizer _).mul_mem hyE hu.2
   refine ⟨(y * u) * w * (y * u)⁻¹,
-    (Subgroup.mem_normalizer_iff.mp (S1567.normalizer_le_normalizer_CE E hmE) w).mp hw,
+    (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_CE E hmE) w).mp hw,
     (y * u) * v * (y * u)⁻¹, (Subgroup.mem_normalizer_iff.mp hmN v).mp hv, ?_⟩
   group
 

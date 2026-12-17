@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpPl
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

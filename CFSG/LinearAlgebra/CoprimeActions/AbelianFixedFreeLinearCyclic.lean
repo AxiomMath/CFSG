@@ -19,7 +19,7 @@ theorem isCyclic_of_fixedFree {F : Type*} [Field F] {A : Type*} [Group A] [Finit
     (hfree : ∀ a : A, a ≠ 1 → ∀ v : V, ρ a v = v → v = 0) : IsCyclic A := by
   let : CommGroup A := { ‹Group A› with mul_comm := fun a b => IsMulCommutative.is_comm.comm a b }
   let φ : MonoidAlgebra F A →ₐ[F] Module.End F V := asAlgebraHom ρ
-  let R := MonoidAlgebra F A ⧸ RingHom.ker φ
+  let R := MonoidAlgebra F A ⧸ RingHom.ker φ.toRingHom
   let ψ : R →ₐ[F] Module.End F V := Ideal.kerLiftAlg φ
   have hψ : Function.Injective ψ := Ideal.kerLiftAlg_injective φ
   have hfin : FiniteDimensional F R := inferInstance
@@ -28,13 +28,13 @@ theorem isCyclic_of_fixedFree {F : Type*} [Field F] {A : Type*} [Group A] [Finit
     have := congrArg ψ h
     simp at this
   obtain ⟨m, hm⟩ := Ideal.exists_maximal R
-  let g : A →* R := (Ideal.Quotient.mk (RingHom.ker φ) : _ →+* R).toMonoidHom.comp
+  let g : A →* R := (Ideal.Quotient.mk (RingHom.ker φ.toRingHom) : _ →+* R).toMonoidHom.comp
     (MonoidAlgebra.of F A)
   let χ : A →* (R ⧸ m) := (Ideal.Quotient.mk m : R →+* (R ⧸ m)).toMonoidHom.comp g
   have hψg : ∀ a : A, ψ (g a) = ρ a := by
     intro a
-    show ψ (Ideal.Quotient.mk (RingHom.ker φ) (MonoidAlgebra.of F A a)) = ρ a
-    rw [show ψ (Ideal.Quotient.mk (RingHom.ker φ) (MonoidAlgebra.of F A a))
+    show ψ (Ideal.Quotient.mk (RingHom.ker φ.toRingHom) (MonoidAlgebra.of F A a)) = ρ a
+    rw [show ψ (Ideal.Quotient.mk (RingHom.ker φ.toRingHom) (MonoidAlgebra.of F A a))
       = φ (MonoidAlgebra.of F A a) from Ideal.kerLiftAlg_mk φ _]
     simp [φ, MonoidAlgebra.of_apply]
   have : Ideal.IsMaximal m := hm

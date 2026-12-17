@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Multipliers.ProductKernel
 public import CFSG.Certificates.WordSubgroupRel
 public import CFSG.LieType.Multipliers.U62SylowInputs
@@ -10,21 +9,15 @@ public meta import CFSG.LieType.Multipliers.ProductKernel
 public meta import CFSG.Certificates.CosetTableCompactColumns
 public meta import CFSG.Certificates.WordSubgroup
 public import CFSG.LieType.Multipliers.U62Action
+import Certificates.Kernel.Misc.Coset.C10017
+import Certificates.Kernel.Misc.Coset.C10018
+public import Certificates.Certificate10017
 
 public section
 
 namespace CFSG.LieType.Multipliers.U62
 
 open CFSG.CosetTable CFSG.Certificates.CosetEnumeration
-
-theorem sylow_card_le :
-    Finite (PG 2 sylowRels) ∧ Nat.card (PG 2 sylowRels) ≤ 81 :=
-  Certificates.certificate10018.1
-
-theorem sylow_relations_eq_one :
-    ∀ u ∈ sylowRels.map (substWord sylowWordsAB),
-      PresentedGroup.mk {r : FreeGroup (Fin 2) | r ∈ coverAB.map FreeGroup.mk} (FreeGroup.mk u) = 1 :=
-  Certificates.certificate10018.2
 
 private theorem lift_includeAB :
     FreeGroup.lift (fun i => (PresentedGroup.of (includeAB i) : PG 4 cover₁)) =
@@ -66,7 +59,7 @@ private theorem sylow_relations :
   intro u hu
   obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hu
   rw [hcompat r hr, ← includeCover_mk]
-  rw [sylow_relations_eq_one _ (List.mem_map_of_mem hr), map_one]
+  rw [CertificateChecks.KernelMiscCoset.C10018.relations _ (List.mem_map_of_mem hr), map_one]
 
 private theorem card_le_of_word_index {m : ℕ} (ws hs : List (List (Fin m × Bool)))
     (R : List (List (Fin hs.length × Bool)))
@@ -99,7 +92,7 @@ theorem cover_card_le_of_sylow_index
     {k cap : ℕ}
     (h : checkHLT (colParamsShort cover₁ sylowWords k) cap 168960 = true) :
     Finite (PG 5 coverWs) ∧ Nat.card (PG 5 coverWs) ≤ 12 * 9196830720 := by
-  obtain ⟨f₃, c₃⟩ := sylow_card_le
+  obtain ⟨f₃, c₃⟩ := CertificateChecks.KernelMiscCoset.C10018.sylow_card_le
   have : Finite (PG sylowWords.length sylowRels) := f₃
   obtain ⟨f₁, c₁⟩ := card_le_of_word_index cover₁ sylowWords sylowRels sylow_relations h
   have c₁' : Nat.card (PG 4 cover₁) ≤ 13685760 :=
@@ -107,7 +100,7 @@ theorem cover_card_le_of_sylow_index
   have : Finite (PG (subsetOf 5 [0, 1, 2, 3]).length
       (restrictWords (subsetOf 5 [0, 1, 2, 3]) coverWs)) := f₁
   obtain ⟨f₀, c₀⟩ := card_le_of_genSub_index coverWs (subsetOf 5 [0, 1, 2, 3])
-    kernel_index.1 kernel_index.2
+    CertificateChecks.KernelMiscCoset.C10017.index.1 CertificateChecks.KernelMiscCoset.C10017.index.2
   exact ⟨f₀, (c₀.trans (Nat.mul_le_mul_left 8064 c₁')).trans (by norm_num)⟩
 
 end CFSG.LieType.Multipliers.U62

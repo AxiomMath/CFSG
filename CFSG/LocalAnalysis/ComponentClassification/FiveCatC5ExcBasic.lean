@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafOddB
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma44
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.G2SylIASL2
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -32,11 +34,6 @@ theorem NoLitA5.of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H) (h :
     exact mem_center_iff.mp hz (eL y)
   · rw [MulEquiv.orderOf_eq]
     exact hz2
-
-theorem card_alt_five {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 5)) :
-    Nat.card X = 60 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  decide
 
 theorem lieModel_card_sixty (hO : LieOrderFormulasInput) {X : Type} [Group X] {τ : StatedLieTag}
     {n p f : ℕ} (hadm : StatedLieAdmissible τ n p f) (hp2 : p ≠ 2)
@@ -67,9 +64,9 @@ theorem isEmpty_a5_of_lieModel (hO : LieOrderFormulasInput) {B H : Type} [Group 
     (hne : ¬ (τ' = .PSL ∧ n' = 2)) : IsEmpty (B ⧸ center B ≃* alternatingGroup (Fin 5)) := by
   refine ⟨fun eA => hne ?_⟩
   have hlieB : Blueprint.LieModel (B ⧸ center B) τ' n' p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm hlie
-  exact lieModel_card_sixty hO hadm hp2 hlieB (card_alt_five eA)
+  exact lieModel_card_sixty hO hadm hp2 hlieB (Semidihedral.Principal.FiveKernel.card_eq_sixty eA)
 
 theorem exists_central_involution_sl2 {F : Type} [Field F] (hF : ringChar F ≠ 2) :
     ∃ z : SL(2, F), z ∈ center SL(2, F) ∧ orderOf z = 2 := by
@@ -88,7 +85,7 @@ theorem exists_central_involution_sl2 {F : Type} [Field F] (hF : ringChar F ≠ 
 
 theorem eight_dvd_card_sl2 {F : Type} [Field F] [Finite F] (hF : ringChar F ≠ 2) :
     8 ∣ Nat.card SL(2, F) := by
-  rw [GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.natCard_sl2]
+  rw [card_specialLinear_two]
   have hq : Nat.card F % 2 = 1 :=
     GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.natCard_mod_two_of_two_ne_zero (Ring.two_ne_zero hF)
   obtain ⟨m, hm⟩ : ∃ m, Nat.card F = 2 * m + 1 := ⟨Nat.card F / 2, by omega⟩
@@ -109,7 +106,7 @@ theorem noLitA5_of_slComponentForm {K : Type} [Field K] [Finite K] (hK2 : ringCh
     · rw [MulEquiv.orderOf_eq]
       exact hz2
   · have hcard : Nat.card ↥L = 60 * Nat.card ↥(center ↥L) := by
-      rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥L), card_alt_five eA]
+      rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥L), Semidihedral.Principal.FiveKernel.card_eq_sixty eA]
     have h2 : 2 ∣ Nat.card ↥(center ↥L) := by
       have h8 := (eight_dvd_card_sl2 hK2).trans hdvd
       rw [hcard] at h8
@@ -121,20 +118,6 @@ theorem noLitA5_of_slComponentForm {K : Type} [Field K] [Finite K] (hK2 : ringCh
 @[expose] def OddLieA5For (t : StatedLieTag) : Prop :=
   ∀ (J : Type) [Group J] (n p f : ℕ), p.Prime → p ≠ 2 → p ≠ 3 → StatedLieAdmissible t n p f →
     Blueprint.LieModel J t n p f → ∀ α : MulAut J, orderOf α = 2 → NoLitA5 (fixedSubgroup α)
-
-theorem eq_one_of_mem_center_of_zStar {P : Type} [Group P] [Finite P]
-    (hZ : Open.fusionZStar P = pPrimeCore 2 P) {w : P} (hw : w ∈ center P) (hww : w * w = 1) :
-    w = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hwZ : w ∈ Open.fusionZStar P := by
-    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, Subgroup.mem_comap, Subgroup.mem_center_iff]
-    intro y'
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ y'
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hw y]
-  rw [hZ] at hwZ
-  have hcop := LocalAnalysis.ComponentInitial.coprime_orderOf_of_mem_pPrimeCore (p := 2) hwZ
-  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hww)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop.symm h2)
 
 theorem false_of_central_involution {S : Type} [Group S] [Finite S] {σ : MulAut S}
     {P : Subgroup S} (hPF : P ≤ fixedSubgroup σ) (hZ : Open.fusionZStar ↥P = pPrimeCore 2 ↥P)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering611RSp62Model
 public import CFSG.Quasithin.H13.L32NSp4S6
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 
 public section
 
@@ -153,10 +154,6 @@ theorem exists_emb_of_fixes {M : Matrix (Fin 6) (Fin 6) (ZMod 2)} (hM : IsoMat M
       simp [emb, c00, c10, c20, c30, c40, c50, c03, c13, c23, c33, c43, c53, r01, r02, r04, r05,
         r31, r32, r34, r35]
 
-theorem antidiagGram_mul_self : antidiagGram * antidiagGram = 1 := by
-  unfold antidiagGram
-  decide +kernel
-
 @[expose] def embHom : sympFour →* H6 where
   toFun h := ofIso (emb (h.1 : Matrix (Fin 4) (Fin 4) (ZMod 2))) (isoMat_emb h.2)
   map_one' := by
@@ -190,7 +187,7 @@ theorem mem_range_embHom {g : H6} (h0 : act6 g (Pi.single 0 1) = Pi.single 0 1)
   obtain ⟨N, hN, hgN⟩ := exists_emb_of_fixes (mat6_isIso g) h0 h3
   have hl : (antidiagGram * N.transpose * antidiagGram) * N = 1 := by
     rw [Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc N.transpose, hN,
-      antidiagGram_mul_self]
+      ComponentClassification.OutcomeLocal.antidiagGram_mul_self]
   have hr : N * (antidiagGram * N.transpose * antidiagGram) = 1 := mul_eq_one_comm.1 hl
   let u : GL (Fin 4) (ZMod 2) := ⟨N, antidiagGram * N.transpose * antidiagGram, hr, hl⟩
   have hu : u ∈ sympFour := hN

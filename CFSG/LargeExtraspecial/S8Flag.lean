@@ -47,6 +47,6 @@ theorem Abar_eq_of_flag (hCorB : TimmesfeldCorBInput) (hFacts : CorBListFacts)
     (commutator_commutator_eq_bot_of_le_flagGroup (Vt_le_Wt H ht1) hW) h2
   refine le_antisymm (inf_le_right.trans hle) ?_
   rw [zpowers_le]
-  exact ⟨ht, self_mem_Nbar H ht⟩
+  exact ⟨ht, S5.mem_Nbar_self H ht⟩
 
 end CFSG.LargeExtraspecial.S8

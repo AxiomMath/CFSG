@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Top
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyPrimeSquare
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.Adapters.LinearCatalogStated
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -23,11 +24,6 @@ theorem isSQTKOddLieIndex_cases {d : LieTypeIndex} (hd : IsSQTKOddLieIndex d) :
   · exact Or.inr (Or.inl ⟨_, rfl, hd⟩)
   · exact Or.inr (Or.inr ⟨_, rfl, hd⟩)
   · exact hd.elim
-
-theorem statedClassicalModel_PSL_of_lieA {X : Type} [Group X] {r : ℕ} {q : PrimePower}
-    (hv : (LieTypeIndex.A r q).Valid) (e : X ≃* (CFSGIndex.lie ⟨.A r q, hv⟩).Group) :
-    StatedClassicalModel X .PSL (r + 1) q.p q.exponent :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
 
 theorem noIrrFFOffender_lie_odd
     (d : TauCeti.ValidLieTypeIndex) (hd : IsSQTKOddLieIndex d.1) :

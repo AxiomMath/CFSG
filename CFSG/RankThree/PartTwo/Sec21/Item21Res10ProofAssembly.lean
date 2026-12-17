@@ -9,6 +9,9 @@ import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.ClassicalInvolution.SubnormalCommutator
 public import CFSG.RankThree.PartTwo.Sec21.Item2110Res2ProofTwelve
 public import CFSG.RankThree.PartTwo.Sec21.Item21Res10ProofConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,11 +34,6 @@ open scoped commutatorElement
 namespace Item21Res10Proof
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_one (S : Subgroup G) : S.map (MulAut.conj (1 : G)).toMonoidHom = S := by
-  ext x
-  simp
 
 end Item21Res10Proof
 
@@ -75,7 +73,7 @@ theorem item2110JONHJ_of_res10 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Ite
     have hle : zpowers c ⊔ (A ⊓ L) ≤ A := sup_le (zpowers_le.mpr hcA) inf_le_left
     have hlt : A ⊓ L < zpowers c ⊔ (A ⊓ L) := by
       refine lt_of_le_of_ne le_sup_right fun h => hcL ?_
-      have hc' : c ∈ zpowers c ⊔ (A ⊓ L) := mem_sup_left (mem_zpowers c)
+      have hc' : c ∈ zpowers c ⊔ (A ⊓ L) := Subgroup.mem_sup_left (mem_zpowers c)
       rw [← h] at hc'
       exact hc'.2
     have hdvd : Nat.card (zpowers c ⊔ (A ⊓ L) : Subgroup G) ∣ 3 ^ 3 := by
@@ -106,7 +104,7 @@ theorem item2110JONHJ_of_res10 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Ite
   have h27L : 27 ∣ Nat.card (L ⊓ centralizer ({d} : Set G) : Subgroup G) := by
     have hI27 : 3 ^ 3 ∣ Nat.card (iOf218 L d) := by
       refine (show 3 ^ 3 ∣ Nat.card (lBar (iOf218 L d)) by
-        rw [Sec13.card_eq_of_isTripleCover_six hIA6]; norm_num).trans ?_
+        rw [Sec14.Res7DescFix.card_eq_of_isTripleCover_a6 hIA6]; norm_num).trans ?_
       exact Item2110Res3Proof.card_lBar_dvd _
     exact (by norm_num : (27 : ℕ) = 3 ^ 3) ▸ hI27.trans (card_dvd_of_le (le_inf hIL hIC))
   obtain ⟨a, haAL, had⟩ : ∃ a ∈ A ⊓ L, a ∉ zpowers d := by
@@ -150,7 +148,7 @@ theorem item2110JONHJ_of_res10 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Ite
         rw [zpow_mul, show d ^ (3 : ℤ) = 1 by rw [zpow_ofNat, hd3], one_zpow]
       exact PartOne.S11d.centralizer_zpow_eq Nat.prime_three hd3 hk3
     have hXd : X ∈ thetaComponentsAt 3 d := by
-      rwa [← PartOne.S11d.thetaComponentsAt_congr hCb]
+      rwa [← Sec14.Ronan148D.thetaComponentsAt_congr hCb]
     have hXJ : X = J := by
       by_contra hne
       exact false_of_lZeroUnion_of_triv hX0 fun a' ha' =>
@@ -164,17 +162,17 @@ theorem item2110JONHJ_of_res10 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Ite
     rw [inv_inv, mem_centralizer_singleton_iff.mp (inv_mem (hJd hgJ)), inv_mul_cancel_right]
   set L₁ := L.map (MulAut.conj g⁻¹).toMonoidHom with hL₁def
   have hzb : (zpowers c).map (MulAut.conj g⁻¹).toMonoidHom = zpowers b := by
-    rw [← hgb, Item21Res8Proof.map_conj_map_conj', inv_mul_cancel, map_conj_one]
+    rw [← hgb, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one]
   have hCb' : centralizer ({g⁻¹ * c * g⁻¹⁻¹} : Set G) = centralizer ({b} : Set G) := by
-    apply KFacts.KS14.centralizer_eq_of_zpowers_eq
+    apply centralizer_singleton_eq_of_zpowers_eq
     rw [← hzb, MonoidHom.map_zpowers]
     rfl
   have hL₁b : L₁ ∈ thetaComponentsAt 3 b := by
     have h1 := Sec12.KS128NotHJSL.map_conj_mem_thetaComponentsAt Nat.prime_three hLcomp g⁻¹
-    rwa [PartOne.S11d.thetaComponentsAt_congr hCb'] at h1
+    rwa [Sec14.Ronan148D.thetaComponentsAt_congr hCb'] at h1
   have hL₁C : L₁ ≤ centralizer ({b} : Set G) := Sec6.le_centralizer_of_mem_thetaComponentsAt hL₁b
   have hAmap : A.map (MulAut.conj g⁻¹).toMonoidHom = A :=
-    map_conj_eq_of_mem_normalizer (inv_mem hgA)
+    map_conj_eq_self (inv_mem hgA)
   have hAL₁ : (A ⊓ L).map (MulAut.conj g⁻¹).toMonoidHom = A ⊓ L₁ := by
     rw [map_inf_eq _ _ _ (MulAut.conj g⁻¹).injective, hAmap]
   have hAbL₁ : A = zpowers b ⊔ (A ⊓ L₁) := by
@@ -201,7 +199,7 @@ theorem item2110JONHJ_of_res10 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Ite
     intro v
     let e₂ : L₁ ≃* L₁.map (MulAut.conj v).toMonoidHom :=
       L₁.equivMapOfInjective _ (MulAut.conj v).injective
-    exact Item2113Proof.center_eq_bot_of_mulEquiv hZL (Sec14.quotThetaEquiv (e₁.trans e₂)).symm
+    exact Sec4.Proof430.center_eq_bot_of_equiv hZL (Sec14.quotThetaEquiv (e₁.trans e₂)).symm
   set V₀ := inSubgroup (CFSG.pCore 2) (centralizer (Y : Set G)) ⊓
     centralizer ({b} : Set G) with hV₀
   set C := A ⊓ centralizer (Y : Set G) with hC
@@ -213,7 +211,7 @@ theorem item2110JONHJ_of_res10 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Ite
     intro x hx
     have h1 : x ∈ normalizer
         (inSubgroup (CFSG.pCore 2) (centralizer (Y : Set G)) : Set G) :=
-      CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map _ _
+      normalizer_le_normalizer_characteristic_map _ _
         inferInstance (le_normalizer hx.2)
     have hxb : x ∈ centralizer ({b} : Set G) :=
       mem_centralizer_singleton_iff.mpr (hcomm x hx.1 b hbA)
@@ -233,7 +231,7 @@ theorem item2110JONHJ_of_res10 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Ite
     rw [← hAL₁, card_map_of_injective (MulAut.conj g⁻¹).injective, h9]
   have hCd : (centralizer ({d} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom =
       centralizer ({d} : Set G) :=
-    map_conj_eq_of_mem_normalizer (le_normalizer (inv_mem (hJd hgJ)))
+    map_conj_eq_self (le_normalizer (inv_mem (hJd hgJ)))
   have h27₁ : 27 ∣ Nat.card (L₁ ⊓ centralizer ({d} : Set G) : Subgroup G) := by
     have h1 : (L ⊓ centralizer ({d} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom =
         L₁ ⊓ centralizer ({d} : Set G) := by
@@ -305,7 +303,7 @@ theorem item2110JONHJ_of_res10 (h211 : Item211) (h45 : Sec4.Item4_5) (h219 : Ite
       (mem_centralizer_singleton_iff.mp (hL₁C hwL)) i]
     exact hw
   have hcop : ⁅V₀, C⁆ ≤ ⁅⁅V₀, C⁆, C⁆ := by
-    refine ClassicalInvolution.commutator_le_commutator_commutator_of_coprime V₀ C hCV₀ ?_
+    refine LocalAnalysis.RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction.comm_le_comm_comm V₀ C hCV₀ ?_
     obtain ⟨i, hi⟩ := (hA3.to_le (inf_le_left : C ≤ A)).exists_card_eq
     have hV₀2 : IsPGroup 2 V₀ :=
       ((CFSG.pCore_isPGroup (p := 2) (G := ↥(centralizer (Y : Set G)))).map _).to_le inf_le_left

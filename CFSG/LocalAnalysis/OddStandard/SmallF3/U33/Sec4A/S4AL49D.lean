@@ -34,7 +34,7 @@ theorem ctxS1_le_ctxM_of (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t 
       exact this
     have htE : t ∉ E := fun ht =>
       false_of_mem_normal_E8 hE𝒮 hEn hEc hG2 ht hbound
-    have hCE := four_le_card_inf_centralizer hE𝒮 hEn hEe hEc (h𝒮.le htS) (t_mul_self h.hyp)
+    have hCE := four_le_card_inf_centralizer hE𝒮 hEn hEe hEc (h𝒮.le htS) (S4B.p12a_hyp_t_sq h.hyp)
     by_cases hES : E ≤ S
     · exact false_of_E_le_S h h43 h44 h𝒮.le hE𝒮 hEn hEe hEc htE hES hidx hα hswap
     · exact false_of_not_E_le_S h h43 h44 h𝒮.le hC hidx hE𝒮 hEn hEe hEc hCE hES hα hswap

@@ -202,10 +202,6 @@ theorem isTensorModel_of_ringEquiv {d : ℕ} {K K' : Type} [Field K] [Field K']
 
 end Transport
 
-theorem card_statedSL_three {F : Type} [Field F] [Finite F] (h : Nat.card F = 2) :
-    Nat.card ↥(StatedSL 3 F) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_of_card_eq_two h
-
 section Main
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
@@ -238,8 +234,8 @@ theorem Setting.tensor14
   have : Group.IsPerfect ↥L := ⟨hq.1⟩
   have : Group.IsPerfect ↥L₂ := ⟨hq₂.1⟩
   have hT := isTensorModel_of_tensorData h.comm hinf ρ₀ ρ₁ e he₀ he₁ (d := 3) hk ht
-    inferInstance inferInstance (hcL.trans (card_statedSL_three hF2).symm)
-    (hcL₂.trans (card_statedSL_three hF2).symm) (injective_rho₀ ρ₀ e he₀)
+    inferInstance inferInstance (hcL.trans (H13.A6.A6B51.card_statedSL_three_of_two hF2).symm)
+    (hcL₂.trans (H13.A6.A6B51.card_statedSL_three_of_two hF2).symm) (injective_rho₀ ρ₀ e he₀)
     (injective_rho₁ ρ₁ e he₁)
   have := Fintype.ofFinite F
   have hFc : Fintype.card F = 2 := by

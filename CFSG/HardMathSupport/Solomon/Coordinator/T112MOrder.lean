@@ -17,8 +17,8 @@ theorem t112m_factorization_eq_three {n m : ℕ} (h : n = 3 ^ 3 * m) (hm : ¬ 3 
     rintro rfl
     exact hm (dvd_zero 3)
   subst h
-  rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_three,
+  rw [Nat.factorization_mul (by norm_num) hm0, add_apply, Nat.factorization_pow,
+    smul_apply, Nat.Prime.factorization_self Nat.prime_three,
     Nat.factorization_eq_zero_of_not_dvd hm]
   rfl
 

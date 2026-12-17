@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN27Sp4D
 public import CFSG.Quasithin.EmptyFaithful.SzN27S3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,7 +12,7 @@ open CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1 CFSG.Blueprint
 open CFSG.ComponentClassification
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
-open CFSG.QuasithinUnique.Setup.X7b (uElt_inj uElt_zero_eq_one card_and_isSylowTwoOf_antiUnipotent
+open CFSG.QuasithinUnique.Setup.X7b (uElt_inj card_and_isSylowTwoOf_antiUnipotent
   mem_antiUnipotentCenter_iff_central antiProjEquiv aut_eq_conj_mul_pow)
 open CFSG.QuasithinUnique.Fin257.Sp4 (dSp dSp_conj_uElt)
 
@@ -58,7 +59,7 @@ theorem U_le_of_y [Finite K] (hK : 4 ≤ Nat.card K) {V H : Subgroup (antiSp K)}
     by_contra hcon
     push Not at hcon
     obtain ⟨rfl, rfl⟩ := hcon
-    exact hx1 uElt_zero_eq_one
+    exact hx1 LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
   push Not at hynt
   obtain ⟨v, hvV, hne⟩ := hynt
   obtain ⟨b, c, rfl⟩ := hVz hvV
@@ -135,7 +136,7 @@ theorem sp4_sylow_le {X : Type} [Group X] [Finite X] {f : ℕ} (hf : 2 ≤ f)
     refine K1.isSylowTwoOf_top_iff.mpr ⟨hp.map ψ.toMonoidHom, ?_⟩
     rw [Subgroup.index_map_of_bijective (f := ψ.toMonoidHom) ψ.bijective]
     exact hi
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hT1
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hT1
     (card_and_isSylowTwoOf_antiUnipotent (K := K)).2
   let Φ : X ≃* antiSp K := ψ.trans (MulAut.conj g)
   have hΦT : T.map Φ.toMonoidHom = antiUnipotent K := by
@@ -152,12 +153,12 @@ theorem sp4_sylow_le {X : Type} [Group X] [Finite X] {f : ℕ} (hf : 2 ≤ f)
     (by
       rw [← hΦT]
       rintro _ ⟨t, ht, rfl⟩
-      exact (R3c11.mem_normalizer_map_equiv_iff Φ V t).mpr (hTV ht))
+      exact (mem_normalizer_map_mulEquiv Φ V t).mpr (hTV ht))
     (by
       rw [← hΦT]
       rintro _ ⟨t, ht, rfl⟩
-      exact (R3c11.mem_normalizer_map_equiv_iff Φ H t).mpr (hTH ht))
-    (y := Φ y) (x := Φ z) ⟨y, hyH, rfl⟩ ((R3c11.mem_normalizer_map_equiv_iff Φ V y).mpr hyV)
+      exact (mem_normalizer_map_mulEquiv Φ H t).mpr (hTH ht))
+    (y := Φ y) (x := Φ z) ⟨y, hyH, rfl⟩ ((mem_normalizer_map_mulEquiv Φ V y).mpr hyV)
     (by
       intro hall
       apply hynt

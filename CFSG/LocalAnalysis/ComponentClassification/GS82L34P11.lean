@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.TBLitL34PGraph
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10CL34
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionSemidirectTwo
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,20 +18,6 @@ open CFSG.ComponentClassification.GrSLit CFSG.ComponentClassification.GrSLit.L34
 open CFSG.ComponentClassification.TBLit.L34P
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open scoped MatrixGroups
-
-private theorem pPrimeCore_eq_bot_of_l34 {H : Type} [Group H] [Finite H] (hH : IsQuasisimple H)
-    (hZ : IsPGroup 2 ↥(center H)) (hL : Blueprint.LieModel (H ⧸ center H) .PSL 3 2 2) :
-    pPrimeCore 2 H = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 H)) := pPrimeCore_coprime_card
-  rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hH pPrimeCore_normal with
-    h | h
-  · rw [h, Subgroup.card_top, card_eq_card_quotient_mul_card_subgroup (center H),
-      CatLeafProof.X10CL.card_of_lieModel_L34 hL] at hcop
-    exact absurd (Nat.Coprime.coprime_dvd_right (dvd_mul_right 20160 _) hcop) (by norm_num)
-  · rcases (hZ.to_le h).card_eq_or_dvd with h1 | h2
-    · exact Subgroup.card_eq_one.mp h1
-    · exact absurd (Nat.Coprime.eq_one_of_dvd hcop h2) (by norm_num)
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -47,7 +35,7 @@ private theorem card_eq_of_l34Frame
       Nat.card F * (Nat.card F ^ 2 - 1) ∣ 2 * Nat.card C := fun C hC => by
     have h := card_sl2_dvd hLK (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd) e q
       hqker
-    rw [card_sl2] at h
+    rw [card_SL_two_D4] at h
     exact h.trans (mul_dvd_mul_left 2 (Subgroup.card_dvd_of_le hC))
   rcases hρ with rfl | rfl | rfl | rfl | rfl
   ·
@@ -83,24 +71,13 @@ private theorem card_eq_of_l34Frame
       (isL34Field_of_frame hβN hβ2 hqS hqsurj hqker hβq)
     rwa [zStarIn, oddIn, hOK, Subgroup.map_bot, Subgroup.card_bot, mul_one,
       Subgroup.card_map_of_injective K.subtype_injective,
-      fusionZStar_eq_center_of_pPrimeCore_eq_bot hOK] at h16
+      HarrisLit.N36.fusionZStar_eq_center hOK] at h16
   ·
     exact (false_of_graph hK hβN hLK hLβ hodd e hqS hqsurj hqker h3 hβq).elim
   ·
     have h := hdvd C₄ (range_imageHom_le hLK hβN hLβ hqS hβq)
     rw [card_C₄] at h
     rcases hF with h' | h' | h' <;> rw [h'] at h <;> norm_num at h
-
-private theorem not_forall_conj_inl {H : Type} [Group H] {σ : MulAut H} (hσ1 : σ ≠ 1) :
-    ¬ ∀ k ∈ (SemidirectProduct.inl (φ := MonoidHom.id (MulAut H))).range,
-      (SemidirectProduct.inr σ)⁻¹ * k * SemidirectProduct.inr σ = k := by
-  intro h
-  refine hσ1 (MulEquiv.ext fun y => ?_)
-  have h1 := h _ ⟨y, rfl⟩
-  rw [← map_inv, ← SemidirectProduct.inl_aut_inv] at h1
-  have h2 : σ⁻¹ y = y := SemidirectProduct.inl_injective h1
-  calc σ y = σ (σ⁻¹ y) := by rw [h2]
-    _ = y := MulAut.apply_inv_self H σ y
 
 private theorem card_eq_of_holomorph
     {H : Type} [Group H]
@@ -126,7 +103,7 @@ private theorem card_eq_of_holomorph
     (Subgroup.isPerfect_iff.mp (Group.IsPerfect.range _)) hOK
     ((hL.of_mulEquiv (QuotientGroup.congr _ _ (MonoidHom.ofInjective hinj)
       (Subgroup.map_center_eq _))).of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (fusionZStar_eq_center_of_pPrimeCore_eq_bot hOK).symm))
+      (QuotientGroup.quotientMulEquivOfEq (HarrisLit.N36.fusionZStar_eq_center hOK).symm))
     (by rw [normalizer_eq_top_iff.mpr hKn]; exact mem_top _) (by rw [← map_mul, hσ2, map_one])
     (not_forall_conj_inl hσ1) (Subgroup.map_le_range _ _) hLβ hF
     ((QuotientGroup.congr _ _ (N.equivMapOfInjective _ hinj)
@@ -141,7 +118,7 @@ theorem l34CentralSLTwoFact_holds :
   have hF : Nat.card F = 5 ∨ Nat.card F = 7 ∨ Nat.card F = 9 := by
     rw [Nat.card_eq_fintype_card, hFq]
     simpa using hq₀
-  obtain ⟨h7, h16⟩ := card_eq_of_holomorph hH.1 (pPrimeCore_eq_bot_of_l34 hH hZ hL) hL
+  obtain ⟨h7, h16⟩ := card_eq_of_holomorph hH.1 (FixedSqrt.pPrimeCore_eq_bot hH hZ hL) hL
     (MulEquiv.ext hσ2) hσ1 (fun n hn => hNσ hn) hF eN
   exact ⟨by rw [← hFq, ← Nat.card_eq_fintype_card, h7], h16⟩
 

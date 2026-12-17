@@ -164,7 +164,7 @@ theorem le_centralizer_nilpotent_F4
     exact ⟨x, hBA hx, v, hv⟩
   have hBW := hmono.trans (C.commV_A_plus_le hUH hAH fun u hu a ha =>
     C.comm_UH_A_mem_F4 hNS h13315 h1356two hH hab hhat hna h13314 hu ha)
-  have h := A6Fourteen.comm_eq_bot (Bridge.sec_sq_eq_one hV _ _) hS hB hBP
+  have h := A6Fourteen.comm_eq_bot (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV _ _) hS hB hBP
     (isPGroup_Q_plus hhat hQH) hBW hcX hcP hcP' hc3 hcW hfix
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h
   exact Subgroup.le_centralizer_iff.mp h
@@ -197,7 +197,7 @@ theorem exists_K_F4 (hNU : ¬ LieModel G .PSU 4 3 1)
   obtain ⟨K', hK', hnot⟩ := A6Fourteen.exists_component_not_le hB.1.1 hB.1.2.1 hB.1.2.2.1.2 hO2
     fun N hNX hN hnil => C.le_centralizer_nilpotent_F4 hNS h13315 h1356two hH hab hhat hNU hna
       h13314 hLem hB hBA hNX hN hnil
-  have hBN := B15P4.asB15Part4 _ (Bridge.sec_sq_eq_one hV _ _) _ B hB.1 K' hK'
+  have hBN := B15P4.asB15Part4 _ (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV _ _) _ B hB.1 K' hK'
 
   have hK'c := A6Fourteen.mem_cComp_of_isComponentOf hK'
   rw [← S.range_secAct_plus] at hK'c
@@ -207,7 +207,7 @@ theorem exists_K_F4 (hNU : ¬ LieModel G .PSU 4 3 1)
     have := (CFSG.LieType.BorelTits.pCore_isPGroup 2 (G := ↥H)).isNilpotent
     infer_instance
   obtain ⟨K₀, hK₀, hK₀map⟩ := A6Fourteen.exists_cComp_of_range _ hsolv hK'c
-  have hK₀H := LocDbl.map_mem_cComp_of_ker H.subtype
+  have hK₀H := NQTerm.map_mem_cComp_of_isSolvable_ker H.subtype
     (LocDbl.isSolvable_ker_of_injective _ H.subtype_injective) hK₀
   rw [← MonoidHom.range_eq_map, Subgroup.range_subtype] at hK₀H
   have hKeq : autSec (autOn (K₀.map H.subtype) (conjClosure S.V3 H)) ⊤

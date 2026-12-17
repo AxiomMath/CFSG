@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3Shape
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Stages
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -11,20 +12,11 @@ open Subgroup CFSG.Open
 
 section OddCore
 
-theorem s3_odd_fusionOddCore (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (fusionOddCore H)) := by
-  obtain ⟨core, ⟨hn, hodd⟩, hmax⟩ :=
-    CFSG.OrderReductions.OddCore.exists_greatest_odd_normal (group := H)
-  have : fusionOddCore H = core := by
-    refine le_antisymm (sSup_le fun N hN => hmax N ⟨hN.1, hN.2⟩) (le_sSup ⟨hn, hodd⟩)
-  rw [this]
-  exact hodd
-
 theorem s3_eq_one_of_sq_mem_oddCore {H : Type*} [Group H] [Finite H] {g : H}
     (hg : g ∈ fusionOddCore H) (h : g * g = 1) : g = 1 := by
   have h1 : orderOf g ∣ Nat.card (fusionOddCore H) :=
     Subgroup.orderOf_dvd_natCard (fusionOddCore H) hg
-  have hodd : Odd (orderOf g) := Odd.of_dvd_nat (s3_odd_fusionOddCore H) h1
+  have hodd : Odd (orderOf g) := Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore H) h1
   have h2 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
   have : orderOf g = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
@@ -39,14 +31,10 @@ section Cent
 
 variable {D : Type} [Group D] [Finite D] {t : D} {K : Subgroup D}
 
-theorem DShape.orderOf_t (h : DShape D t K) : orderOf t = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [pow_two]; exact h.t_sq) h.t_ne
-
 theorem DShape.K_comm (h : DShape D t K) {k : D} (hk : k ∈ K) : k * t = t * k := by
   have : k ∈ centralizer ({t} : Set D) := by
     rw [h.cent]
-    exact mem_sup_right hk
+    exact Subgroup.mem_sup_right hk
   exact mem_centralizer_singleton_iff.1 this
 
 theorem DShape.centEquiv (h : DShape D t K) :
@@ -76,7 +64,7 @@ theorem DShape.centEquiv (h : DShape D t K) :
     apply le_antisymm
     · rintro _ ⟨p, rfl⟩
       rw [hψ]
-      exact mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)
+      exact mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)
     · refine sup_le ?_ ?_
       · intro a ha
         exact ⟨(⟨a, ha⟩, 1), by rw [hψ]; simp⟩

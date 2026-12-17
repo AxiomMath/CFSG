@@ -7,6 +7,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.TwoTori
 public import CFSG.Walter.Bender1970.S3.Tools
 import CFSG.GroupTheory.SolvableTransport
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,7 +38,7 @@ private theorem card_sup_zpowers_eq_two_mul {G : Type*} [Group G] {U : Subgroup 
     intro x hx
     rw [Subgroup.mem_bot]
     obtain ⟨hxU, hxK⟩ := hx
-    rcases e22pl2pgl_mem_zpowers_involution hw2 hxK with h | h
+    rcases mem_zpowers_involution hw2 hxK with h | h
     · exact h
     · exact absurd (h ▸ hxU) hwU
   rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer U
@@ -135,7 +137,7 @@ theorem pgl2_prime_sup_isE_one_and_eOne_eq_top
     S ⊔ (⨆ I ∈ {I : Subgroup (PGL2 K) |
       IsE 1 ⊤ S B I ∧ EOne ↥I (B.subgroupOf I)}, I)
   have hSM : S ≤ M := le_sup_left
-  have : Finite (PGL2 K) := e22pl2pgl_finite K
+  have : Finite (PGL2 K) := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   have hB4 : Nat.card ↥B = 4 := IsKleinFour.card_four
   have : Finite ↥B := Nat.finite_of_card_ne_zero (by rw [hB4]; norm_num)
   have hBab : IsElemAbelian 2 B := by
@@ -162,7 +164,7 @@ theorem pgl2_prime_sup_isE_one_and_eOne_eq_top
   have hpodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two (by omega)
   have h8 : 8 ∣ Nat.card (PGL2 K) := by
     rw [pgl2_card_formula, hK]
-    exact dvd_mul_of_dvd_right (CFSG.GH74.GLS.IVK.Proofs2.eight_dvd_sq_sub_one hpodd) p
+    exact dvd_mul_of_dvd_right (Nat.eight_dvd_sq_sub_one_of_odd hpodd) p
   have hindex : ¬ 2 ∣ S.index := by
     rw [← Subgroup.relIndex_top_right]
     exact hS.not_dvd_relIndex
@@ -330,7 +332,7 @@ theorem pgl2_prime_sup_isE_one_and_eOne_eq_top
             fun x hx => hbInv x (hPU hx)
           have hcomm_b : ⁅P, Subgroup.zpowers b⁆ = P :=
             CFSG.Walter.commutator_zpowers_eq_self_of_conj_eq_inv hbN hbInvP hPodd
-          have hcomm_le : ⁅P, B⁆ ≤ P := E1.commutator_le_of_le_normalizer hBN
+          have hcomm_le : ⁅P, B⁆ ≤ P := comm_le_of_le_normalizer hBN
           have hcomm_ge : P ≤ ⁅P, B⁆ :=
             hcomm_b.ge.trans (Subgroup.commutator_mono_right (Subgroup.zpowers_le.mpr hbB))
           have hcomm : ⁅P, B⁆ = P := le_antisymm hcomm_le hcomm_ge
@@ -402,7 +404,7 @@ theorem pgl2_prime_sup_isE_one_and_eOne_eq_top
         have hbJ : b ∈ pslRange K := hBJ hbB
         have hbz_zpow : z ∉ Subgroup.zpowers b := by
           intro hzpb
-          rcases e22pl2pgl_mem_zpowers_involution (by simpa [pow_two] using hb2') hzpb with h | h
+          rcases mem_zpowers_involution (by simpa [pow_two] using hb2') hzpb with h | h
           · exact hz1 h
           · apply hbz
             rw [← h]

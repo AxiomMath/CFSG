@@ -67,7 +67,7 @@ theorem exists_genSetting_data {H T M V : Subgroup G} (hV : IsElemAbelian 2 V)
   have hHV : ¬ H ≤ Subgroup.centralizer (V : Set G) := fun hle =>
     hJ ((thompsonJ_le_self T).trans (hT.1.trans hle))
   have hQC : pCoreOf 2 H ≤ Subgroup.centralizer (V : Set G) :=
-    MinParabolic.pCoreOf_le_centralizer hred
+    A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred
   set Pc : Subgroup G := preI hV H hHN F.C with hPc
   set Y₀ : Subgroup G := twoResidual H ⊓ Pc with hY₀
   set Y : Subgroup G := twoResidual Y₀ with hY
@@ -98,7 +98,7 @@ theorem exists_genSetting_data {H T M V : Subgroup G} (hV : IsElemAbelian 2 V)
     refine le_antisymm ((autI_mono hV hYY₀).trans hY₀C) fun φ hφ => ?_
     obtain ⟨g, hgY, rfl⟩ := (mem_autI hV).1 (hCY₀ hφ)
     obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient Y₀ (g : G) hgY
-    refine mem_of_odd_orderOf_of_pow_mem (hoddC _ hφ) (k := k) ?_
+    refine mem_of_pow_two_mem (hoddC _ hφ) (n := k) ?_
     exact (mem_autI hV).2 ⟨g ^ 2 ^ k, by simpa using hk, map_pow _ _ _⟩
   have hnormY : ∀ g : ↥H, convHom hV H hHN g ∈
       Subgroup.normalizer (F.C : Set (MulAut (IntMod V hV))) →

@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6FactDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,33 +16,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem eq_of_mul_inv_mem_center {A : Type*} [Group A]
-    (hperf : commutator A = ⊤) (φ : A →* A)
-    (h : ∀ a, φ a * a⁻¹ ∈ Subgroup.center A) : ∀ a, φ a = a := by
-  let f : A →* Subgroup.center A :=
-  { toFun := fun a => ⟨φ a * a⁻¹, h a⟩
-    map_one' := by ext; simp
-    map_mul' := by
-      intro a b
-      ext
-      simp only [map_mul, mul_inv_rev, Subgroup.coe_mul]
-      have hc : a⁻¹ * (φ b * b⁻¹) = (φ b * b⁻¹) * a⁻¹ :=
-        Subgroup.mem_center_iff.mp (h b) a⁻¹
-      rw [show (φ a * φ b) * (b⁻¹ * a⁻¹) = φ a * ((φ b * b⁻¹) * a⁻¹) by group,
-        ← hc]
-      group }
-  have hle : commutator A ≤ f.ker := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr
-      (Subtype.ext (Subgroup.mem_center_iff.mp (f b).2 (f a)))
-  have hker : f.ker = ⊤ := le_antisymm le_top (hperf ▸ hle)
-  intro a
-  have ha : a ∈ f.ker := by rw [hker]; exact Subgroup.mem_top a
-  have hfa : f a = 1 := MonoidHom.mem_ker.mp ha
-  exact mul_inv_eq_one.mp (congrArg Subtype.val hfa)
 
 theorem sec68_exists_sq [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hcyc : IsCyclic P)
     {t : G} (htP : t ∈ P) (ht2 : orderOf t = 2) (hne : P ≠ zpowers t) :
@@ -99,18 +73,6 @@ theorem sec68_exists_sq [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hcyc : 
     _ = (γ : G) ^ m := by rw [hj, show j + j = 2 * j by omega]
     _ = t := hcoe
 
-theorem sec68_exists_sylow_ge [Finite G] {B H : Subgroup G} (hB : IsPGroup 2 B) (hBH : B ≤ H) :
-    ∃ P : Subgroup G, IsSylow2Of P H ∧ B ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hB' : IsPGroup 2 (B.subgroupOf H) :=
-    hB.of_equiv (Subgroup.subgroupOfEquivOfLe hBH).symm
-  obtain ⟨Q, hBQ⟩ := hB'.exists_le_sylow
-  refine ⟨(Q : Subgroup ↥H).map H.subtype, isSylow2Of_map_sylow Q, ?_⟩
-  intro b hb
-  have hbQ : (⟨b, hBH hb⟩ : ↥H) ∈ (Q : Subgroup ↥H) :=
-    hBQ (by rw [Subgroup.mem_subgroupOf]; exact hb)
-  exact Subgroup.mem_map_of_mem H.subtype hbQ
-
 theorem sec68_sq_mem_centralizer [Finite G] {L : Subgroup G} (hL : IsOm6M L) {s : G} {n : ℕ}
     {ε : ℤˣ} {r : ℕ} {α : ℤˣ} (h : InducesTypeSome L s n ε r α) :
     s * s ∈ centralizer (L : Set G) := by
@@ -160,7 +122,7 @@ theorem sec68_sq_mem_centralizer [Finite G] {L : Subgroup G} (hL : IsOm6M L) {s 
       dsimp only [sn]; group
     rw [hφ]
     simpa [div_eq_mul_inv] using hmem
-  have hfix := eq_of_mul_inv_mem_center (Group.isPerfect_def.mp hL.1.1) φ hcenter
+  have hfix := eq_of_central_aut (Group.isPerfect_def.mp hL.1.1) φ hcenter
   rw [Subgroup.mem_centralizer_iff]
   intro l hl
   have hconj : sn * l * sn⁻¹ = l := by

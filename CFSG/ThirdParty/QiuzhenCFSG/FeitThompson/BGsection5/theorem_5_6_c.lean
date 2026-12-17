@@ -70,9 +70,9 @@ public theorem CFSG.theorem_5_6_e_high_rank
   let φ : N →* MulAut S := Subgroup.normalizerMonoidHom (H := (S : Subgroup G))
   let A : Subgroup (MulAut S) := φ.range
   have hN_odd : Odd (Nat.card N) := by
-    exact odd_of_card_dvd hodd (Subgroup.card_subgroup_dvd_card N)
+    exact Odd.of_dvd_nat hodd (Subgroup.card_subgroup_dvd_card N)
   have hAodd : Odd (Nat.card A) := by
-    exact odd_of_card_dvd hN_odd (Subgroup.card_range_dvd φ)
+    exact Odd.of_dvd_nat hN_odd (Subgroup.card_range_dvd φ)
   have hsolvA : Group.IsSolvable A := by
     exact Group.isSolvable_of_surjective (f := φ.rangeRestrict) φ.rangeRestrict_surjective
   let _ : L.Normal := by

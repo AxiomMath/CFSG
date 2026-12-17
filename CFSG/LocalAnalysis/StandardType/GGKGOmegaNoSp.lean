@@ -9,7 +9,6 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.Dihedral.DihedralFusionPrefixes
 public import CFSG.GH74.GLS.Classes
@@ -96,7 +95,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -109,8 +107,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
@@ -169,7 +165,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 import Certificates.Certificate10
 import Certificates.Certificate11
 import Certificates.Certificate12
@@ -183,6 +178,9 @@ import Certificates.Certificate7
 import Certificates.Certificate8
 import Certificates.Certificate9
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import Certificates.Certificate7014
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -230,7 +228,7 @@ private theorem kgw_coverRank_of_range {p q : ℕ} {G : Type} [Group G] {L : Sub
     rw [MulEquiv.map_eq_one_iff]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   have hker : f.ker ≤ Subgroup.center S := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hSq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hSq
       (MonoidHom.normal_ker ψ).isSubnormal with h | h
     · exfalso
       apply hnt

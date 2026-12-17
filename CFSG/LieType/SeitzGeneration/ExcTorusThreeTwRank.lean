@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusThreeRank
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6One
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Two
 public import CFSG.LieType.SeitzGeneration.ExcTorusThreeTw
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

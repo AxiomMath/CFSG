@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14SymModel
 import CFSG.Quasithin.Background.B5FinPerm
 import CFSG.Quasithin.Background.G64Realize
 import CFSG.Quasithin.Background.RealizesFaithful
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,7 +60,7 @@ theorem s15k_norm_symModel {W : Type} [CommGroup W] {J : Subgroup (MulAut W)}
         rw [ofAdd_add, map_mul]
         rfl
       map_smul' := fun a y => by
-        rcases zmod2_eq_zero_or_one a with rfl | rfl
+        rcases zmod2_cases a with rfl | rfl
         · simp
         · simp }
   have hγ : ∀ y : sumZero m, γ y = Multiplicative.toAdd (D.e (qEquiv.symm
@@ -114,7 +115,7 @@ theorem s15k_norm_symModel {W : Type} [CommGroup W] {J : Subgroup (MulAut W)}
     have h5 : (c.symm (Multiplicative.ofAdd y)).1 ∈
         Subgroup.zpowers (G6.allOnes m) ⊓ G6.coreMod m := h4
     obtain ⟨hz, -⟩ := Subgroup.mem_inf.1 h5
-    rcases B5FinPerm.mem_zpowers_allOnes_iff.1 hz with h6 | h6
+    rcases H13.A6.L13825.mem_zpowers_allOnes.1 hz with h6 | h6
     · refine ⟨0, ?_⟩
       have h7 : Multiplicative.toAdd (Multiplicative.ofAdd (y : Fin m → ZMod 2)) = 0 :=
         congrArg Multiplicative.toAdd h6

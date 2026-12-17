@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIFinal2
 public import CFSG.CGT.Timmesfeld75.Fusion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -54,7 +55,7 @@ theorem Sec4Hyp.false_of_normalizes
   have hsq := hS.card_le_sq_card_normIn hI
   have hTI : T ⊓ conjSubgroup g⁻¹ T = ⊥ := h.pair.wc.inf_conj_eq_bot hne
   have hL₃P : IsPGroup 2 ↥(normIn (conjSubgroup g⁻¹ T) T) :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_of_le (isElemAbelian_conjSubgroup hTab g⁻¹)
+    Quasithin.G92.isPGroup_two_of_elem (Quasithin.S153D.isElemAbelian_mono_152 (isElemAbelian_conjSubgroup hTab g⁻¹)
       (normIn_le _ _))
   obtain ⟨U, hU, hUN, hRU, c, hcN, hcU⟩ := exists_pGroup_containing_conjSubgroup
     (C := Subgroup.normalizer (T : Set G)) h.isPGroup_sec4R hL₃P sec4R_le_normalizer_left
@@ -67,7 +68,7 @@ theorem Sec4Hyp.false_of_normalizes
       ⟨c⁻¹ * v * c, mem_conjSubgroup.1 hv, by group⟩
     have hy1 : y ≠ 1 := fun h1 => hv1 (by rw [hvy, h1]; group)
     have hyD : y ∈ classD T := mem_classD_of_mem_conjSubgroup (mem_normIn.1 hy).1 hy1
-    have hvD : v ∈ classD T := hvy ▸ conj_mem_classD hyD c
+    have hvD : v ∈ classD T := hvy ▸ classD_conj_mul hyD c
     have hvT : v ∈ Subgroup.normalizer (T : Set G) := hvy ▸
       (Subgroup.normalizer (T : Set G)).mul_mem
         ((Subgroup.normalizer (T : Set G)).mul_mem hcN (mem_normIn.1 hy).2)
@@ -120,7 +121,7 @@ theorem Sec4Hyp.false_of_normalizes
       (sec4Ker T T₁ T₂).mul_mem ((sec4Ker T T₁ T₂).inv_mem hvk) hact
     simpa using h1
   have hemb := h.card_mul_le_of_acts_like_t hVacts hVker
-  rw [card_conjSubgroup, hc3] at hemb
+  rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, hc3] at hemb
   have hpos : 0 < Nat.card ↥(normIn T (conjSubgroup g⁻¹ T)) := Nat.card_pos
   have h2 : Nat.card ↥(normIn T (conjSubgroup g⁻¹ T)) * Nat.card (normIn T T₁) ≤
       Nat.card ↥(normIn T (conjSubgroup g⁻¹ T)) * Nat.card ↥(normIn T (conjSubgroup g⁻¹ T)) :=
@@ -144,7 +145,7 @@ theorem Sec4Hyp.closure_inter_classD_eq
   by_contra hne
   obtain ⟨x, ⟨hxS, hxD⟩, hxN, hxR⟩ := exists_mem_normalizer_of_closure_ne hS
     Set.inter_subset_left (fun s hs d hd => ⟨S.mul_mem (S.mul_mem hs hd.1) (S.inv_mem hs),
-      conj_mem_classD hd.2 s⟩) hRS hR hne
+      classD_conj_mul hd.2 s⟩) hRS hR hne
   have hxT : x ∈ Subgroup.normalizer (T : Set G) := by
     refine mem_normalizer_of_conjSubgroup_eq (eq_of_conj_le_pGroup h.pair.wc hS
       (left_le_sec4R.trans hRS) ?_)

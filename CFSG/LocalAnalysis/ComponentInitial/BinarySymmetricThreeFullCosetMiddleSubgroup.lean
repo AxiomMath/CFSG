@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,14 +23,6 @@ section SymThreeAlgebra
 
 @[expose] def symThreeOff (B : Matrix (Fin 3) (Fin 3) (ZMod 2)) : Fin 3 → ZMod 2 :=
   ![B 1 2, B 0 2, B 0 1]
-
-theorem symThree_zmod_mul_self (x : ZMod 2) : x * x = x := by
-  revert x
-  decide
-
-theorem symThree_zmod_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
 
 theorem symThree_smul_mem (c : ZMod 2) {P : Matrix (Fin 3) (Fin 3) (ZMod 2)}
     (hP : P ∈ binarySymMatrices 3) : c • P ∈ binarySymMatrices 3 := by
@@ -74,9 +67,9 @@ theorem symThreeDiag_congr (g B : Matrix (Fin 3) (Fin 3) (ZMod 2)) (hB : Bᵀ = 
   funext k
   simp only [symThreeDiag, Matrix.mul_apply, transpose_apply, mulVec, dotProduct,
     Fin.sum_univ_three, h10, h20, h21]
-  have h0 := symThree_zmod_mul_self (g k 0)
-  have h1 := symThree_zmod_mul_self (g k 1)
-  have h2 := symThree_zmod_mul_self (g k 2)
+  have h0 := zmod2_mul_self (g k 0)
+  have h1 := zmod2_mul_self (g k 1)
+  have h2 := zmod2_mul_self (g k 2)
   grind
 
 theorem symThreeAlt_mem (t : Fin 3 → ZMod 2) : symThreeAlt t ∈ binarySymMatrices 3 := by
@@ -199,11 +192,6 @@ theorem symThreeCongr_add (g : GL (Fin 3) (ZMod 2)) (B C : binarySymMatrices 3) 
     symThreeCongr g (B + C) = symThreeCongr g B + symThreeCongr g C := by
   apply Subtype.ext
   simp [coe_symThreeCongr, Matrix.mul_add, Matrix.add_mul]
-
-theorem symThree_add_self (B : binarySymMatrices 3) : B + B = 0 := by
-  apply Subtype.ext
-  ext i j
-  exact symThree_zmod_add_self _
 
 theorem symThree_eq_of_add_eq_zero {B C : binarySymMatrices 3} (h : B + C = 0) : B = C := by
   rw [← sub_eq_zero, sub_eq_add_neg]
@@ -368,7 +356,7 @@ theorem e_comm (B B' : binarySymMatrices 3) (ε ε' : ZMod 2) :
   rw [e_mul, e_mul, add_comm B, add_comm ε]
 
 theorem e_mul_self (B : binarySymMatrices 3) (ε : ZMod 2) : S.e B ε * S.e B ε = 1 := by
-  rw [e_mul, symThree_add_self, symThree_zmod_add_self, e_zero_zero]
+  rw [e_mul, symThree_add_self, two_add_self, e_zero_zero]
 
 theorem e_inv (B : binarySymMatrices 3) (ε : ZMod 2) : (S.e B ε)⁻¹ = S.e B ε :=
   inv_eq_of_mul_eq_one_right (S.e_mul_self B ε)
@@ -398,7 +386,7 @@ theorem conj_z (d : D) : d⁻¹ * S.z * d = S.e (S.ν d) 1 := by
 
 theorem conj_e (d : D) (B : binarySymMatrices 3) (ε : ZMod 2) :
     d⁻¹ * S.e B ε * d = S.e (symThreeLinear S.κ ε (S.ν d) B) ε := by
-  rcases MatrixExtension.zmod_two_eq_zero_or_one ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · have h : S.e B 0 = S.e B 1 * S.e 0 1 := by
       rw [e_mul, add_zero]
       rfl
@@ -489,7 +477,7 @@ theorem A_le_R : S.A ≤ S.R := by
 
 theorem mem_A_or_of_mem_R {x : D} (hx : x ∈ S.R) : x ∈ S.A ∨ S.z⁻¹ * x ∈ S.A := by
   obtain ⟨B, ε, rfl⟩ := S.exists_e hx
-  rcases MatrixExtension.zmod_two_eq_zero_or_one ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · exact Or.inl (S.e_mem_A B)
   · right
     rw [z_inv, z, e_mul, zero_add]
@@ -532,7 +520,7 @@ theorem sq_mem_R (d : D) : d ^ 2 ∈ S.R :=
 
 theorem sq_mem_A (d : D) : d ^ 2 ∈ S.A := by
   obtain ⟨B, ε, hB⟩ := S.exists_e (S.sq_mem_R d)
-  rcases MatrixExtension.zmod_two_eq_zero_or_one ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · exact ⟨B, hB⟩
   · exfalso
     have hcomm : d⁻¹ * d ^ 2 * d = d ^ 2 := by group
@@ -642,7 +630,7 @@ theorem center_F : (Subgroup.center S.F).map S.F.subtype = S.A := by
       change (x : D)⁻¹ * S.e B 1 * (x : D) = S.e B 1
       rw [mul_assoc, h', ← mul_assoc, inv_mul_cancel, one_mul]
     obtain ⟨B, ε, hB⟩ := S.exists_e hxR
-    rcases MatrixExtension.zmod_two_eq_zero_or_one ε with rfl | rfl
+    rcases zmod2_cases ε with rfl | rfl
     · exact ⟨B, hB⟩
     · exfalso
       obtain ⟨f, hf⟩ := S.surj i₀
@@ -697,7 +685,7 @@ theorem sq_mem_I {f : D} (hf : f ∈ S.F) : f ^ 2 ∈ S.I := by
       AddSubgroup.coe_add, symThreeDiag_add, symThreeDiag_add,
       symThreeDiag_linear_of_diag_eq_zero _ _ hδ, add_assoc]
     funext k
-    simp only [Pi.add_apply, symThree_zmod_add_self, add_zero]
+    simp only [Pi.add_apply, two_add_self, add_zero]
   by_contra hne
   have hν0 : S.ν f ≠ 0 := by
     intro h0
@@ -1241,3 +1229,25 @@ theorem binary_symmetric_three_full_coset_characteristic_abelian_middle_subgroup
     hE.closure_sq⟩
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.LocalAnalysis.ComponentInitial.BinarySymThreeOrbit
+open Matrix
+variable {G : Type*} [Group G] {R : Subgroup G} (θ : R ≃* Multiplicative (binarySymMatrices 3 × ZMod 2))
+
+include θ in
+public theorem _root_.CFSG.LocalAnalysis.ComponentInitial.SymThreeFullCoset.card_R_of_equiv : Nat.card R = 128 := by
+  rw [Nat.card_congr (θ.toEquiv.trans Multiplicative.toAdd), Nat.card_prod,
+    SymThreeCosetData.card_sym, Nat.card_zmod]
+
+end CFSG.LocalAnalysis.ComponentInitial.BinarySymThreeOrbit
+
+namespace CFSG.LocalAnalysis.ComponentInitial.BinarySymThreeOrbit
+open Matrix
+
+public theorem diag_vecMulVec_self (v : Fin 3 → ZMod 2) : symThreeDiag (vecMulVec v v) = v := by
+  funext k
+  exact zmod2_mul_self (v k)
+
+end CFSG.LocalAnalysis.ComponentInitial.BinarySymThreeOrbit

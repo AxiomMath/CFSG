@@ -189,7 +189,7 @@ theorem cov_lz_exists
       IsHat (↥Lz ⧸ CFSG.pCore 2 ↥Lz) (alternatingGroup (Fin 6)) ∧
       (∀ x ∈ L, x * z = z * x → Odd (orderOf x) → x ∈ Lz) := by
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_case82 h711n hyp hrow
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hLV : L ≤ Subgroup.normalizer (fsuV T I : Set G) := by
     obtain ⟨-, hN⟩ := stmtFSUModule_of_eight h3228 G T L I hyp.fsu
     rw [hL0] at hN

@@ -6,6 +6,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Constrained
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -14,10 +15,6 @@ namespace CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner
 open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2
 
 variable {p : ℕ} {X : Type*} [Group X] [Finite X] {R : Sylow p X} {X₀ : Subgroup X}
-
-omit [Finite X] in
-theorem isElemAbelian_of_le {E F : Subgroup X} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
 
 omit [Finite X] in
 theorem card_eq_sq_of_relIndex {E F : Subgroup X} (hp : p.Prime) (hFE : F ≤ E)
@@ -34,7 +31,7 @@ theorem normalizer_hyperplane_le (h : ReducedNongeneration p X R X₀) {E F : Su
     (hE : IsElemAbelian p E) (hcard : Nat.card E = p ^ 3) (hER : E ≤ (R : Subgroup X))
     (hFE : F ≤ E) (hrel : F.relIndex E = p) : Subgroup.normalizer (F : Set X) ≤ X₀ := by
   have hp := h.prime
-  have hFa : IsElemAbelian p F := isElemAbelian_of_le hE hFE
+  have hFa : IsElemAbelian p F := Solomon.Coordinator.Generation228.reduce_isElemAbelian_mono hE hFE
   have hFc : Nat.card F = p ^ 2 := card_eq_sq_of_relIndex hp hFE hrel hcard
   have h2 : 2 ≤ Open.pRank p F :=
     le_pRank_of_isElemAbelian_of_pow_le_card hp hFa le_rfl (by rw [hFc])

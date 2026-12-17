@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapAD
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36W
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapAC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -66,7 +68,7 @@ theorem false_of_two_isPComponent_le_swap
   have he₀J : e₀ ∈ J := S.le he₀E
   have he₀H' : e₀ ∈ H' := ⟨hJH he₀J, hJN he₀J⟩
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 e₀ he₀E
-  have he₀4 : (ρ ⟨e₀, (inf_le_right : H' ≤ _) he₀H'⟩).support.card = 4 := by
+  have he₀4 : (ρ ⟨e₀, (inf_le_right : H' ≤ _) he₀H'⟩).supportFinset.card = 4 := by
     rw [S.card_support_rho_of_swap hCH hMH hMpc hne hJM θ hρ he₀J,
       S.card_support_coreImage_E he₀E he₀1]
   have hOH' : (pPrimeCore 2 ↥(centralizer ({e₀} : Set X))).map
@@ -94,8 +96,8 @@ theorem false_of_two_isPComponent_le_swap
       exact Nat.not_odd_iff_even.mpr (even_iff_two_dvd.mpr h2))
   have hTN : T ≤ normalizer (M : Set X) := hTM.trans le_normalizer
   have hT'N : T' ≤ normalizer (M : Set X) := hT'M.trans le_normalizer
-  have hTperf := UnbalancedCorr.commutator_eq_of_isPComponent hTC hTpc
-  have hT'perf := UnbalancedCorr.commutator_eq_of_isPComponent hT'C hT'pc
+  have hTperf := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hTC hTpc
+  have hT'perf := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hT'C hT'pc
   have hk := mem_coreNOf_of_rho_eq_one_of_not_le hρ hTN (by omega) θT hTperf
     (hnotK hTM hTC hTpc)
   have hk' := mem_coreNOf_of_rho_eq_one_of_not_le hρ hT'N (by omega) θT' hT'perf
@@ -127,7 +129,7 @@ theorem centralizer_le_of_pumpE_swap (h33 : Sol78.BalanceLemmaInput) (h35 : Sign
   set Mt := M.map (MulAut.conj t).toMonoidHom with hMtdef
   obtain ⟨hMtH, hMtpc⟩ := isPComponent_conj hMH hMpc htH
   have hMtt : Mt.map (MulAut.conj t).toMonoidHom = M := by
-    rw [hMtdef, ← map_conj_mul, ht2]
+    rw [hMtdef, ← LieType.Chevalley.map_conj_mul, ht2]
     ext z
     simp
   have hJH : J ≤ H := hJM.trans (sup_le hMH hMtH)
@@ -233,7 +235,7 @@ theorem centralizer_le_of_pumpE_swap (h33 : Sol78.BalanceLemmaInput) (h35 : Sign
     · exact hcaset Nt (hNtM hNM) (Or.inr rfl) hNgM
     · exact hcaset N hNM (Or.inl rfl) hNgM
   have hNtt : Nt.map (MulAut.conj t).toMonoidHom = N := by
-    rw [hNtdef, ← map_conj_mul, ht2]
+    rw [hNtdef, ← LieType.Chevalley.map_conj_mul, ht2]
     ext z
     simp
   have hboth : ∀ g ∈ centralizer ({e₀} : Set X), N.map (MulAut.conj g).toMonoidHom = N →
@@ -244,15 +246,15 @@ theorem centralizer_le_of_pumpE_swap (h33 : Sol78.BalanceLemmaInput) (h35 : Sign
     rcases hconj (g * t) (mul_mem hg hte₀) with h | h
     · exfalso
       apply hNt
-      have h3 : Nt.map (MulAut.conj g).toMonoidHom = N := by rw [hNtdef, ← map_conj_mul, h]
+      have h3 : Nt.map (MulAut.conj g).toMonoidHom = N := by rw [hNtdef, ← LieType.Chevalley.map_conj_mul, h]
       rw [← hgN] at h3
       exact map_injective (MulAut.conj g).injective h3
-    · rw [hNtdef, ← map_conj_mul, h]
+    · rw [hNtdef, ← LieType.Chevalley.map_conj_mul, h]
   intro g hg
   rcases hconj g hg with h | h
   · obtain ⟨h1, h2⟩ := hboth g hg h
     exact hfrat g h1 h2
-  · have htg : N.map (MulAut.conj (t * g)).toMonoidHom = N := by rw [map_conj_mul, h, hNtt]
+  · have htg : N.map (MulAut.conj (t * g)).toMonoidHom = N := by rw [LieType.Chevalley.map_conj_mul, h, hNtt]
     obtain ⟨h1, h2⟩ := hboth (t * g) (mul_mem hte₀ hg) htg
     have h3 := mul_mem (inv_mem htH) (hfrat _ h1 h2)
     rwa [inv_mul_cancel_left] at h3

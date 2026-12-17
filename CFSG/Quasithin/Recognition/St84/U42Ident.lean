@@ -4,29 +4,23 @@ public import CFSG.GH74.QTGen4.DSGen4.Defs
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.SylowS
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.UAmalCoordsPlain
 public import CFSG.GH74.QTGen4.U42.AmalgamGen
-public import CFSG.GH74.QTGen4.U42.StubA4h
 public import CFSG.Quasithin.Background.Harris.F112S3Big.Defs
 public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RY9
 public import Certificates.Certificate113
 public import Certificates.Certificate4161
-public import Certificates.Certificate2012
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappersAmal
 public import CFSG.GH74.QTGen4.DSGen4.Statements
 public import CFSG.GH74.QTGen4.U42.GSidePairCore
 public import CFSG.GH74.QTGen4.U42.GSidePairData
 public import CFSG.GH74.QTGen4.U42.MSplitB
-public import CFSG.GH74.QTGen4.U42.ModelP1
 public import CFSG.GH74.QTGen4.U42.ModelPairCore
-public import CFSG.GH74.QTGen4.U42.StubA4b
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.Quasithin.Background.A3StructureFacts
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
@@ -42,6 +36,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Model
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Pair5
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
 public import CFSG.Sporadic.Schreier.J4SLocalNodes
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -78,7 +75,7 @@ theorem isAmalgamOfGroup_psu4_of_u42PlainData [Finite G]
       (by rw [hD.card_right]; norm_num) hD.oTwo_left
       (by rw [hD.card_left]; norm_num) hD.sup_eq hD.not_le
       (leafSylowS hR.symm).2.1 (leafSylowS hR).2.1
-  obtain ⟨eY, hY1, hY2⟩ := exists_model_coords_plain
+  obtain ⟨eY, hY1, hY2⟩ := CFSG.GH74.QTGen4.U42.exists_model_coords_relabelled
   have hB' : ∀ g : ↥P2, (g : Y) ∈ P1 ↔
       ((eY g : Mof (alternatingGroup (Fin 5))) : Mc) ∈ Bc := by
     intro g

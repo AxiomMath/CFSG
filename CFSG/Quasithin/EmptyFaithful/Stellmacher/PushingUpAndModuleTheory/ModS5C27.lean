@@ -74,7 +74,7 @@ theorem fixW_orth_alt5 : fixW orth (alternatingGroup (Fin 5)) = ⊥ := by
   · exfalso
     have h1 : fixW orth (Subgroup.zpowers threeCyc012) = ⊤ := by
       rw [eq_top_iff, ← h]
-      exact fixW_antitone orth (Subgroup.zpowers_le.mpr threeCyc012_mem_alt)
+      exact F53Push.fixW_anti orth (Subgroup.zpowers_le.mpr threeCyc012_mem_alt)
     have h2 := idx_orth_threeCyc012
     unfold idx at h2
     rw [h1, Subgroup.index_top] at h2
@@ -126,7 +126,7 @@ theorem c27b_isCompl (E : Model 5) {Z : Subgroup E.W} (hZ : IsInvSub E ⊤ Z)
       rcases hx with rfl | rfl
       · exact hw.1
       · exact hw.2
-    exact fixW_antitone E alt5_le_closure_threeCycles this
+    exact F53Push.fixW_anti E alt5_le_closure_threeCycles this
   have hidx : (fixW E A).index ≤ 16 := by
     have h1 : (fixW E A).index ≤ (fixW E (Subgroup.zpowers threeCyc012) ⊓
         fixW E (Subgroup.zpowers threeCyc234)).index :=

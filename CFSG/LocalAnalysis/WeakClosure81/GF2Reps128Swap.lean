@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Uniq
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Defs
+import CFSG.Shared.Quasithin.Background.B1MoreQuot
 
 public section
 
@@ -149,15 +150,15 @@ theorem mem_secStab_of_mem {Y L H : Subgroup (MulAut W)} (hL : IsComponentOf L Y
     (hh : h ∈ H) (hhC : h ∈ stabSub (fixV H)) :
     (⟨h, hhC⟩ : stabSub (fixV H)) ∈ secStab (fixV H) (I.map (QuotientGroup.mk' (fixV H))) := by
   obtain ⟨-, -, hHY, hn, -, -⟩ := h_facts hL hH
-  have hHstab : H ≤ stabSub (fixV H) := hHY.trans (le_stabSub_fixV hn)
-  exact B1.le_stabSub_of_invariant (map_mk_stable_irr hHstab hI).1
+  have hHstab : H ≤ stabSub (fixV H) := hHY.trans (H13.NQRigid.le_stabSub_fixV hn)
+  exact Quasithin.le_stabSub_of_forall (map_mk_stable_irr hHstab hI).1
     (mem_autQuot.mpr ⟨_, hh, rfl⟩)
 
 theorem mem_secStab_of_map_eq {C : Subgroup W} {I : Subgroup W} {t : MulAut W}
     (htC : t ∈ stabSub C) (hIt : I.map t.toMonoidHom = I) :
     (⟨t, htC⟩ : stabSub C) ∈ secStab C (I.map (QuotientGroup.mk' C)) := by
   show quotHom C ⟨t, htC⟩ ∈ stabSub (I.map (QuotientGroup.mk' C))
-  refine mem_stabSub_of_forall_mem ?_
+  refine Quasithin.suz_field_stab ?_
   rintro _ ⟨i, hi, rfl⟩
   refine ⟨t i, ?_, rfl⟩
   rw [← hIt]
@@ -170,7 +171,7 @@ theorem isQuasisimple_autSub {Y L H : Subgroup (MulAut W)} (hL : IsComponentOf L
       CFSG.Open.IsQuasisimple ↥(autSub (autQuot L (fixV H)) (I.map (QuotientGroup.mk' (fixV H))))
       ∧ dMinDeg ↥L ≤ dMinDeg ↥(autSub (autQuot L (fixV H)) (I.map (QuotientGroup.mk' (fixV H)))) := by
   obtain ⟨-, hLH, hHY, hn, -, -⟩ := h_facts hL hH
-  have hLC : L ≤ stabSub (fixV H) := (hLH.trans hHY).trans (le_stabSub_fixV hn)
+  have hLC : L ≤ stabSub (fixV H) := (hLH.trans hHY).trans (H13.NQRigid.le_stabSub_fixV hn)
   have hLS := fun l (hl : l ∈ L) => mem_secStab_of_mem hL hH hI (hLH hl) (hLC hl)
   set C := fixV H with hC
   set I' := I.map (QuotientGroup.mk' C) with hI'
@@ -206,7 +207,7 @@ theorem not_commSub_zpowers_le_of_map_ne {Y L H : Subgroup (MulAut W)} (hL : IsC
   have hLtcomp := (conjSet_facts hL hH hLt).1
   have hc := B69.components_mul_comm_of_ne hL hLtcomp (Ne.symm hmove)
   obtain ⟨-, hq, -⟩ := isQuasisimple_autSub hL hH hI hLI
-  have htC : t ∈ stabSub (fixV H) := le_stabSub_fixV hn ht
+  have htC : t ∈ stabSub (fixV H) := H13.NQRigid.le_stabSub_fixV hn ht
   set C := fixV H with hC
   set t₀ : ↥(secStab C (I.map (QuotientGroup.mk' C))) := ⟨⟨t, htC⟩, mem_secStab_of_map_eq htC hIt⟩
   have ht₁ : secHom C (I.map (QuotientGroup.mk' C)) t₀ = 1 := by
@@ -220,7 +221,7 @@ theorem not_commSub_zpowers_le_of_map_ne {Y L H : Subgroup (MulAut W)} (hL : IsC
         (MulAut.conj (secHom C (I.map (QuotientGroup.mk' C)) t₀)).toMonoidHom :=
     autSub_autQuot_map_conj t₀
   rw [ht₁] at hconj
-  apply not_commute_of_isQuasisimple hq
+  apply ClassicalInvolution.Balance.Bootstrap.not_commutes_self_of_isQuasisimple hq
   intro a ha b hb
   have hb' : b ∈ autSub (autQuot (L.map (MulAut.conj t).toMonoidHom) C)
       (I.map (QuotientGroup.mk' C)) := by
@@ -251,7 +252,7 @@ theorem exists_o4_of_map_ne (hD : W4Lem6_3Swap) (hW : ∀ w : W, w ^ 2 = 1)
             (I.map (QuotientGroup.mk' (fixV H))) := by
   have htI := not_commSub_zpowers_le_of_map_ne hL hH ht hmove hI hIt hLI
   obtain ⟨-, hLH, hHY, hn, -, -⟩ := h_facts hL hH
-  have hstab : Y ≤ stabSub (fixV H) := le_stabSub_fixV hn
+  have hstab : Y ≤ stabSub (fixV H) := H13.NQRigid.le_stabSub_fixV hn
   have hHstab : H ≤ stabSub (fixV H) := hHY.trans hstab
   have hLt : L.map (MulAut.conj t).toMonoidHom ∈ conjSet L Y := ⟨t, ht, rfl⟩
   obtain ⟨hLtcomp, hLtH, -⟩ := conjSet_facts hL hH hLt
@@ -266,7 +267,7 @@ theorem exists_o4_of_map_ne (hD : W4Lem6_3Swap) (hW : ∀ w : W, w ^ 2 = 1)
   have htS := mem_secStab_of_map_eq htC hIt
   set C := fixV H with hC
   set I' := I.map (QuotientGroup.mk' C) with hI'
-  have hI'H : autQuot H C ≤ stabSub I' := B1.le_stabSub_of_invariant hirrI.1
+  have hI'H : autQuot H C ≤ stabSub I' := Quasithin.le_stabSub_of_forall hirrI.1
   have hI'ne : I' ≠ ⊥ := by
     intro h
     apply not_le_fixV_of_mem_irrSet hI
@@ -336,13 +337,13 @@ theorem exists_o4_of_map_ne (hD : W4Lem6_3Swap) (hW : ∀ w : W, w ^ 2 = 1)
     have h4 := rk_add_rkIdx (fixV (Subgroup.zpowers τ))
     have h5 := rk_commV_add_rk_fixV t₁
     have h6 := rk_add_rkIdx (fixV (Subgroup.zpowers t₁))
-    have h7 := rkIdx_fixV_quotHom_le htC
+    have h7 := Inputs1719.Thm13_10.rkIdx_fixV_zpowers_quotHom_le htC
     rw [← hτ] at h7
     omega
   have hmove₁ : L₁.map (MulAut.conj t₁).toMonoidHom ≠ L₁ := by
     rw [← hconj]
     intro h
-    apply not_commute_of_isQuasisimple hL₁q
+    apply ClassicalInvolution.Balance.Bootstrap.not_commutes_self_of_isQuasisimple hL₁q
     intro a ha b hb
     exact hcomm₁ a ha b (h ▸ hb)
   have hcommutator₁ : ⁅L₁, L₁.map (MulAut.conj t₁).toMonoidHom⁆ = ⊥ := by
@@ -367,7 +368,7 @@ theorem exists_o4_of_map_ne (hD : W4Lem6_3Swap) (hW : ∀ w : W, w ^ 2 = 1)
       have hgen : ∀ {X : Subgroup (MulAut W)}, X ≤ H → autSub (autQuot X C) I' ≤ L₁ ⊔ L₁t →
           autQuot X C ≤ stabSub J' := by
         intro X hXH hXR
-        apply B1.le_stabSub_of_invariant
+        apply Quasithin.le_stabSub_of_forall
         intro φ hφ w hw
         obtain ⟨v, hv, rfl⟩ := hw
         have hφI : φ ∈ stabSub I' := hI'H (autQuot_mono hXH C hφ)
@@ -425,7 +426,7 @@ theorem exists_o4_of_map_ne (hD : W4Lem6_3Swap) (hW : ∀ w : W, w ^ 2 = 1)
         _ = t₁ * (x * (t₁ * x * t₁)) := by group
     have hΔS : StableUnder δ.range (commV (Subgroup.zpowers t₁)) := by
       intro g hg w hw
-      refine B69.commV_invariant_of_commute (fun s hs => ?_) w hw
+      refine SmithB57.commV_inv_of_comm (fun s hs => ?_) w hw
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
       exact (Commute.zpow_right (hδt g hg) k).eq
     intro x hx w hw

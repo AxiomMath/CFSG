@@ -63,11 +63,11 @@ variable {K : Type*} [Field K]
 theorem mul_eq_zero_of_mul_self {x y : Matrix (Fin 3) (Fin 3) K} (hx : x * x = 0)
     (hy : y * y = 0) (hxy : x * y = y * x) : x * y = 0 := by
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, map_zero]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, map_zero]
   refine comp_eq_zero_of_comp_self (by simp) ?_ ?_ ?_
-  · rw [← Matrix.toLin'_mul, hx, map_zero]
-  · rw [← Matrix.toLin'_mul, hy, map_zero]
-  · rw [← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hxy]
+  · rw [← Matrix.mulVecLin_mul, hx, Matrix.mulVecLin_zero]
+  · rw [← Matrix.mulVecLin_mul, hy, Matrix.mulVecLin_zero]
+  · rw [← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, hxy]
 
 theorem sub_one_mul_self (h2 : (2 : K) = 0) {g : Matrix (Fin 3) (Fin 3) K} (hg : g * g = 1) :
     (g - 1) * (g - 1) = 0 := by
@@ -105,7 +105,7 @@ variable {S : Set (Matrix (Fin 3) (Fin 3) K)}
 theorem fixVec_le_ker {g : Matrix (Fin 3) (Fin 3) K} (hg : g ∈ S) :
     fixVec S ≤ LinearMap.ker (Matrix.toLin' (g - 1)) := by
   intro v hv
-  rw [LinearMap.mem_ker, Matrix.toLin'_apply, sub_mulVec, one_mulVec, hv g hg, sub_self]
+  rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, sub_mulVec, one_mulVec, hv g hg, sub_self]
 
 theorem range_le_commVec {g : Matrix (Fin 3) (Fin 3) K} (hg : g ∈ S) :
     LinearMap.range (Matrix.toLin' (g - 1)) ≤ commVec S :=
@@ -122,7 +122,7 @@ theorem commVec_le_fixVec (h2 : (2 : K) = 0) (hS2 : ∀ g ∈ S, g * g = 1)
     mul_eq_zero_of_mul_self (sub_one_mul_self h2 (hS2 h hh)) (sub_one_mul_self h2 (hS2 g hg)) hcomm
   have e : (h - 1) *ᵥ ((g - 1) *ᵥ v) = 0 := by rw [mulVec_mulVec, hx, zero_mulVec]
   rw [sub_mulVec, one_mulVec, sub_eq_zero] at e
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact e
 
 @[expose] noncomputable def homOf {g : Matrix (Fin 3) (Fin 3) K} (hg : g ∈ S) :
@@ -133,7 +133,7 @@ theorem commVec_le_fixVec (h2 : (2 : K) = 0) (hS2 : ∀ g ∈ S, g * g = 1)
 
 theorem homOf_mk {g : Matrix (Fin 3) (Fin 3) K} (hg : g ∈ S) (v : Fin 3 → K) :
     ((homOf hg (Submodule.Quotient.mk v) : commVec S) : Fin 3 → K) = (g - 1) *ᵥ v := by
-  rw [homOf, Submodule.liftQ_apply, LinearMap.codRestrict_apply, Matrix.toLin'_apply]
+  rw [homOf, Submodule.liftQ_apply, LinearMap.codRestrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem card_le_pow [Finite K] :
     Nat.card S ≤
@@ -147,7 +147,7 @@ theorem card_le_pow [Finite K] :
       have := congrArg (fun φ : ((Fin 3 → K) ⧸ fixVec S) →ₗ[K] commVec S =>
         ((φ (Submodule.Quotient.mk v) : commVec S) : Fin 3 → K)) hgh
       simp only [f, homOf_mk] at this
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
       exact this
     have e' : g - 1 = h - 1 := Matrix.toLin'.injective e
     exact Subtype.ext (sub_left_injective e')
@@ -171,7 +171,7 @@ theorem fixVecT_eq_orthogonal :
         (LinearMap.flip (Matrix.toBilin' (1 : Matrix (Fin 3) (Fin 3) K)) v) := by
       refine iSup₂_le fun g hg => ?_
       rintro _ ⟨u, rfl⟩
-      rw [LinearMap.mem_ker, LinearMap.flip_apply, Matrix.toLin'_apply, key, h g hg, sub_self,
+      rw [LinearMap.mem_ker, LinearMap.flip_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, key, h g hg, sub_self,
         dotProduct_zero]
     have := hle hn
     rwa [LinearMap.mem_ker, LinearMap.flip_apply] at this
@@ -179,7 +179,7 @@ theorem fixVecT_eq_orthogonal :
     rw [← sub_eq_zero]
     funext i
     have := h ((g - 1) *ᵥ Pi.single i 1)
-      (range_le_commVec hg ⟨Pi.single i 1, Matrix.toLin'_apply _ _⟩)
+      (range_le_commVec hg ⟨Pi.single i 1, Matrix.mulVecLin_apply _ _⟩)
     rw [key, single_one_dotProduct] at this
     exact this
 
@@ -193,7 +193,7 @@ theorem fixVec_ne_top {g : Matrix (Fin 3) (Fin 3) K} (hg : g ∈ S) (hg1 : g ≠
   intro htop
   refine hg1 (Matrix.toLin'.injective (LinearMap.ext fun v => ?_))
   have hv : v ∈ fixVec S := by rw [htop]; trivial
-  rw [Matrix.toLin'_apply, Matrix.toLin'_one, LinearMap.id_apply]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_one, LinearMap.id_apply]
   exact hv g hg
 
 theorem commVec_ne_bot {g : Matrix (Fin 3) (Fin 3) K} (hg : g ∈ S) (hg1 : g ≠ 1) :

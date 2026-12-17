@@ -203,7 +203,7 @@ theorem swap_of {su0 su1 : List Nat} {sj : List (List Nat)}
       ∀ i : Fin 2, j * u i * j⁻¹ = n0 (dTheta i) := by
   unfold swK at h
   rw [withL_eq] at h
-  simp only [sB_eq] at h
+  simp only [CFSG.KS.PK.strictB_eq] at h
   unfold swE at h
   rw [Bool.and_eq_true] at h
   obtain ⟨hpass, hpairs⟩ := h
@@ -237,7 +237,7 @@ theorem swap_of {su0 su1 : List Nat} {sj : List (List Nat)}
     intro e
     exact hg1 ((eqP_iff hL h1 hok hg r1').1 e)
   have hp0 := allAT_spec hpass ha0 hk0
-  rw [hd0, Bool.not_true, Bool.false_or, sB_eq, sB_eq, Bool.and_eq_true] at hp0
+  rw [hd0, Bool.not_true, Bool.false_or, CFSG.KS.PK.strictB_eq, CFSG.KS.PK.strictB_eq, Bool.and_eq_true] at hp0
   have m0 : 16 * a0 + k0 ∈ su0 := by
     have hb := hB [0, 0] (by simp [bWords])
     have hq := hp0.1
@@ -245,7 +245,7 @@ theorem swap_of {su0 su1 : List Nat} {sj : List (List Nat)}
     simp only [Bool.and_self, Bool.not_true, Bool.false_or] at hq
     exact List.elem_iff.1 hq
   have hp1 := allAT_spec hpass ha1 hk1
-  rw [hd1, Bool.not_true, Bool.false_or, sB_eq, sB_eq, Bool.and_eq_true] at hp1
+  rw [hd1, Bool.not_true, Bool.false_or, CFSG.KS.PK.strictB_eq, CFSG.KS.PK.strictB_eq, Bool.and_eq_true] at hp1
   have m1 : 16 * a1 + k1 ∈ su1 := by
     have ha := hA [1, 1] (by simp [aWords])
     have hq := hp1.2
@@ -253,9 +253,9 @@ theorem swap_of {su0 su1 : List Nat} {sj : List (List Nat)}
     simp only [Bool.and_self, Bool.not_true, Bool.false_or] at hq
     exact List.elem_iff.1 hq
   obtain ⟨r, hr⟩ := allZ_spec hpairs _ m0
-  rw [sB_eq] at hr
+  rw [CFSG.KS.PK.strictB_eq] at hr
   obtain ⟨j, hj⟩ := allZ_spec hr _ m1
-  rw [sB_eq] at hj
+  rw [CFSG.KS.PK.strictB_eq] at hj
   have el0 : el L (16 * a0 + k0) = pc (ak L a0) (tk L k0) := by
     unfold el
     rw [code_div _ _ hk0, code_mod _ _ hk0]
@@ -267,7 +267,7 @@ theorem swap_of {su0 su1 : List Nat} {sj : List (List Nat)}
       (pc (ak L a0) (tk L k0)) (pc (ak L a1) (tk L k1)) = true := by
     have rw' := rp_evP hL h1 hok rp0 rp1
     unfold swCond
-    simp only [Bool.and_eq_true, List.all_eq_true, sB_eq]
+    simp only [Bool.and_eq_true, List.all_eq_true, CFSG.KS.PK.strictB_eq]
     refine ⟨⟨⟨⟨(eqP_iff hL h1 hok (rw' _) r1').2 r1, (eqP_iff hL h1 hok (rw' _) r1').2 r2⟩,
       (eqP_iff hL h1 hok (rw' _) r1').2 r3⟩, fun w hw => ⟨?_, ?_⟩⟩, fun w hw => ⟨?_, ?_⟩⟩
     · exact (anyEq_iff hL h1 hok (rw' w) r1' rB0 rB1 rB01).2 (hA w hw).1
@@ -303,7 +303,7 @@ theorem klein_of {kc : List Nat} {kw : List (List Nat)}
         S4 (n0 (bGen 0)) c (n * n0 (substWord (bGen 1)) * n⁻¹)) := by
   unfold klK at h
   rw [withL_eq] at h
-  simp only [sB_eq] at h
+  simp only [CFSG.KS.PK.strictB_eq] at h
   unfold klE at h
   rw [Bool.and_eq_true] at h
   obtain ⟨hpass, hlist⟩ := h
@@ -324,12 +324,12 @@ theorem klein_of {kc : List Nat} {kw : List (List Nat)}
     have t3 : eqP (pc (ak L a) (tk L k)) (pw L (bGen 0)) = false :=
       Bool.eq_false_iff.2 fun e => hcb0 ((eqP_iff hL h1 hok rC rB0).1 e)
     unfold klPre
-    rw [sB_eq, invAt_of hL h1 hok a hk hcc, (comAll_iff hL h1 hok hk rB0).2 hcb, t1, t2, t3]
+    rw [CFSG.KS.PK.strictB_eq, invAt_of hL h1 hok a hk hcc, (comAll_iff hL h1 hok hk rB0).2 hcb, t1, t2, t3]
     rfl
   have hm := allAT_spec hpass ha hk
   rw [hpre, Bool.not_true, Bool.false_or] at hm
   obtain ⟨r, hr⟩ := allZ_spec hlist _ (List.elem_iff.1 hm)
-  rw [sB_eq] at hr
+  rw [CFSG.KS.PK.strictB_eq] at hr
   have elc : el L (16 * a + k) = pc (ak L a) (tk L k) := by
     unfold el
     rw [code_div _ _ hk, code_mod _ _ hk]

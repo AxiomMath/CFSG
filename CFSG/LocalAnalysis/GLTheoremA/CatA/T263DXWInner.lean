@@ -85,7 +85,7 @@ private theorem isElemAbelian_range_of_monoidHom {p : ℕ} {B : Subgroup Ω} {S'
     rw [this, map_one]
   have hcomm : ∀ α ∈ θ.range, ∀ β ∈ θ.range, α * β = β * α := by
     rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
-    have hxy : x * y = y * x := Subtype.ext (isElemAbelian_commute hB x.2 y.2)
+    have hxy : x * y = y * x := Subtype.ext (RankThreeUC.S15.tiPair_comm hB x.2 y.2)
     rw [← map_mul, ← map_mul, hxy]
   exact ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, hexp⟩
 
@@ -95,7 +95,7 @@ private theorem isElemAbelian_comap_conj_of_range {S' : Type} [Group S'] {B : Ty
     (hcomm : ∀ α ∈ θ.range, ∀ β ∈ θ.range, α * β = β * α) :
     IsElemAbelian p (θ.range.comap (MulAut.conj : S' →* MulAut S')) := by
   have hcjinj : Function.Injective (MulAut.conj : S' →* MulAut S') :=
-    conj_injective_of_center_eq_bot hZ
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
   · apply Subtype.ext
     apply hcjinj
@@ -111,7 +111,7 @@ private theorem card_comap_conj_of_range_le_inner {S' : Type} [Group S']
     (hθ : θ.range ≤ inner S') :
     Nat.card ↥(θ.range.comap (MulAut.conj : S' →* MulAut S')) = Nat.card θ.range := by
   have hcjinj : Function.Injective (MulAut.conj : S' →* MulAut S') :=
-    conj_injective_of_center_eq_bot hZ
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   have h : Nat.card ↥(θ.range.comap (MulAut.conj : S' →* MulAut S')) =
       Nat.card ↥(θ.range ⊓ inner S') := by
     refine Nat.card_congr (Equiv.ofBijective
@@ -164,7 +164,7 @@ private theorem map_chevQuotHom_trans_ne_bot (hp : p.Prime) (hp2 : p ≠ 2) {S T
     (hTS : T ≤ S) (hT2 : IsPGroup 2 ↥T) (hT : T ≠ ⊥) (hSp : GLAPPrimeCore p ↥S = ⊥)
     {S' : Type} [Group S'] (e : ↥S ⧸ Subgroup.center ↥S ≃* S') :
     (T.subgroupOf S).map (((pSimpleEquiv hSp).trans e).toMonoidHom.comp (chevQuotHom p S)) ≠ ⊥ := by
-  obtain ⟨t, htT, ht2⟩ := exists_orderOf_two_of_isPGroup hT2 hT
+  obtain ⟨t, htT, ht2⟩ := exists_orderOf_eq_two_of_isPGroup hT2 hT
   set k : ↥S := ⟨t, hTS htT⟩ with hk
   have hk2 : orderOf k = 2 := by rw [← ht2, ← Subgroup.orderOf_coe]
   have hkc := t263_not_mem_center_of_orderOf_two hp hp2 hSp hk2
@@ -193,7 +193,7 @@ private theorem exists_elemAbelian_comap_conj_of_range {S B₀ T : Subgroup Ω} 
   let Eb : Subgroup S' := θ.range.comap (MulAut.conj : S' →* MulAut S')
   have hEbel : IsElemAbelian p Eb :=
     isElemAbelian_comap_conj_of_range hZ θ (fun α hα => hBhel.2 α hα)
-      (fun α hα β hβ => isElemAbelian_commute hBhel hα hβ)
+      (fun α hα β hβ => RankThreeUC.S15.tiPair_comm hBhel hα hβ)
   have hBhinner : θ.range ≤ inner S' := by
     rintro _ ⟨b, rfl⟩
     obtain ⟨w, hw⟩ := hψinner ⟨b, rfl⟩

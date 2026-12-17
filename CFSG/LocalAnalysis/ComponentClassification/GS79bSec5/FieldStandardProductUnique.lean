@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBUnique
 import CFSG.LocalAnalysis.ComponentClassification.Asc75T4RankOneBasic
 import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Faithful
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.FeitThompson.OddOrderTheorem_9
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,7 +44,7 @@ theorem perfect_le_of_le_centralizer_of_mulEquiv {K : Type} [Field K] [Finite K]
       (f := Subgroup.inclusion inf_le_left) (Subgroup.inclusion_injective inf_le_left)
   exact CFSG.SeitzReduction.perfect_le_of_isSolvable_outer (L := A)
     (H := centralizer ({d.t} : Set G)) hOut
-    (CFSG.SeitzReduction.le_centralizer_of_mem_centralizer d.t_mem_K)
+    (le_centralizer_singleton_of_mem d.t_mem_K)
     (CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard d.sector.standard d.t_mem_K
       d.sector.t_order) hK hP hPt
 
@@ -100,7 +107,7 @@ private theorem exists_liftSq_data {K : Type} [Field K] [Finite K] [CharP K 2]
     · exact F.radicals.property (Or.inl rfl)
     · exact F.radicals.property (Or.inr rfl)
   have hVic : ∀ a ∈ F.rad i, ∀ b ∈ F.rad i, a * b = b * a :=
-    fun a ha b hb => comm_of_isElemAbelian hVie ha hb
+    fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hVie ha hb
   have hVi2 : ∀ a ∈ F.rad i, a * a = 1 := fun a ha => by
     rw [← sq]; exact hVie.2 a ha
   have hViA : F.rad i ≤ A := hVile.trans d.V_isSylow.le
@@ -161,7 +168,7 @@ private theorem lift_le_M_sup_of_frameData {K : Type} [Field K] [Finite K] [Char
   have hXN : X.map A'.subtype ≤ w.N := by
     subst R'
     rintro _ ⟨x, hx, rfl⟩
-    refine CaseBModule.mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [hW, Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rintro _ ⟨_, ⟨r, hr, rfl⟩, rfl⟩
@@ -174,7 +181,7 @@ private theorem lift_le_M_sup_of_frameData {K : Type} [Field K] [Finite K] [Char
           exact (mem_normalizer_iff.1 hxN _).1 ((hRmem r).1 hr).1
         · rw [show x * r * x⁻¹ * (x * r * x⁻¹) = x * (r * r) * x⁻¹ by group,
             ((hRmem r).1 hr).2, mul_one, mul_inv_cancel]
-      exact mem_sup_left ⟨_, hmem, rfl⟩
+      exact Subgroup.mem_sup_left ⟨_, hmem, rfl⟩
     · rintro _ ⟨y, hy, rfl⟩
       have hyA : y ∈ A'.map (MulAut.conj d.t).toMonoidHom := map_mono hR'A hy
       have hxy : (x : G) * y * (x : G)⁻¹ = y := by
@@ -182,7 +189,7 @@ private theorem lift_le_M_sup_of_frameData {K : Type} [Field K] [Finite K] [Char
       change (x : G) * y * (x : G)⁻¹ ∈
         R.map A'.subtype ⊔ (R.map A'.subtype).map (MulAut.conj d.t).toMonoidHom
       rw [hxy]
-      exact mem_sup_right hy
+      exact Subgroup.mem_sup_right hy
   exact N.perfect_le_M_sup hB hf hKc hXN (by rw [← map_commutator, hXp])
 
 private theorem le_sup_of_perfect_lifts {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -229,7 +236,7 @@ private theorem le_sup_of_perfect_lifts {K : Type} [Field K] [Finite K] [CharP K
     have hk : x⁻¹ * y ∈ δ'.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]
     rw [show y = x * (x⁻¹ * y) by group]
-    exact mul_mem (mem_sup_left hx) (mem_sup_right (hker hk))
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (hker hk))
   intro x hx
   have hmem : (⟨x, hx⟩ : A') ∈ X₀ ⊔ X₁ := htop ▸ mem_top _
   have h2 : x ∈ (X₀ ⊔ X₁).map A'.subtype := ⟨⟨x, hx⟩, hmem, rfl⟩
@@ -237,27 +244,13 @@ private theorem le_sup_of_perfect_lifts {K : Type} [Field K] [Finite K] [CharP K
   exact (sup_le (hle₀.trans hM₀) (hle₁.trans hM₁)) h2
 
 omit [Finite G] in
-private theorem eq_one_of_mem_centralizer_of_odd_center {X : Subgroup G}
-    (hZ : Odd (Nat.card (center ↥X))) {y : G} (hyX : y ∈ X)
-    (hyC : y ∈ centralizer (X : Set G)) (hy : y * y = 1) : y = 1 := by
-  have hy' : (⟨y, hyX⟩ : ↥X) ∈ center ↥X := by
-    rw [mem_center_iff]
-    intro w
-    exact Subtype.ext (mem_centralizer_iff.1 hyC (w : G) w.2)
-  have hj : (⟨y, hyX⟩ : ↥X) ^ (2 ^ 1) = 1 := by
-    rw [pow_one, pow_two]
-    exact Subtype.ext hy
-  exact congrArg Subtype.val
-    (CFSG.ComponentClassification.Asc75T4.eq_one_of_mem_of_odd hZ hy' (j := 1) hj)
-
-omit [Finite G] in
 private theorem eq_one_of_mem_conjugate_inf_of_odd_center {G₁ G₂ : Subgroup G}
     (h₁₂ : G₂ ≤ centralizer (G₁ : Set G))
     (hZ : Odd (Nat.card (center ↥(G₁ ⊔ G₂)))) {g z : G}
     (hz1 : z ∈ CFSG.conjugate G₁ g) (hz2 : z ∈ CFSG.conjugate G₂ g) (hzsq : z * z = 1) :
     z = 1 := by
-  have h1 : g * z * g⁻¹ ∈ G₁ := CFSG.SeitzReduction.F4Pilot.mem_conjugate_iff_of_mul.1 hz1
-  have h2 : g * z * g⁻¹ ∈ G₂ := CFSG.SeitzReduction.F4Pilot.mem_conjugate_iff_of_mul.1 hz2
+  have h1 : g * z * g⁻¹ ∈ G₁ := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hz1
+  have h2 : g * z * g⁻¹ ∈ G₂ := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hz2
   have hsq : (g * z * g⁻¹) * (g * z * g⁻¹) = 1 := by
     rw [show g * z * g⁻¹ * (g * z * g⁻¹) = g * (z * z) * g⁻¹ by group, hzsq, mul_one,
       mul_inv_cancel]
@@ -269,7 +262,7 @@ private theorem eq_one_of_mem_conjugate_inf_of_odd_center {G₁ G₂ : Subgroup 
       refine zpowers_le.2 (mem_centralizer_iff.2 fun x hx => ?_)
       exact (mem_centralizer_iff.1 (h₁₂ hx) (g * z * g⁻¹) h1).symm
   have key : g * z * g⁻¹ = 1 :=
-    eq_one_of_mem_centralizer_of_odd_center hZ (mem_sup_left h1) hcent hsq
+    eq_one_of_mem_inf_centralizer hZ (Subgroup.mem_sup_left h1) hcent hsq
   calc z = g⁻¹ * (g * z * g⁻¹) * g := by group
     _ = 1 := by rw [key, mul_one, inv_mul_cancel]
 
@@ -315,7 +308,7 @@ private theorem conjugate_eq_of_le_of_swap {G₁ G₂ A' : Subgroup G} {g : G}
     calc (CFSG.conjugate G₁ g).map (MulAut.conj d.t).toMonoidHom ≤
           (G₁ ⊔ G₂).map (MulAut.conj d.t).toMonoidHom := map_mono hle₁
       _ = G₁ ⊔ G₂ :=
-          CFSG.SeitzReduction.F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1 htG₀
+          mem_normalizer_iff_map.1 htG₀
   have hle' : CFSG.conjugate (G₁ ⊔ G₂) g ≤ G₁ ⊔ G₂ := by
     rw [CFSG.conjugate, Subgroup.map_sup]
     exact sup_le hle₁ hB'le

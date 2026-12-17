@@ -2,6 +2,10 @@ module
 
 public import CFSG.Monster.GMS.EdgeSqLeech
 public import CFSG.Monster.GMS.S365Cent
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,47 +20,7 @@ section TwoGroup
 
 variable {G : Type*} [Group G]
 
-theorem isPGroup_two_closure {s : Set G} (hcomm : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x)
-    (h4 : ∀ x ∈ s, x ^ 4 = 1) : IsPGroup 2 (Subgroup.closure s) := by
-  have hc : IsMulCommutative (Subgroup.closure s) :=
-    Subgroup.isMulCommutative_closure fun x hx y hy _ => hcomm x hx y hy
-  have key : ∀ x ∈ Subgroup.closure s, x ^ 4 = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx => exact h4 x hx
-    | one => exact one_pow 4
-    | mul x y hx hy ihx ihy =>
-      have hxy : Commute x y :=
-        congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : Subgroup.closure s) ⟨y, hy⟩)
-      rw [hxy.mul_pow, ihx, ihy, one_mul]
-    | inv x hx ih => rw [inv_pow, ih, inv_one]
-  intro x
-  refine ⟨2, Subtype.ext ?_⟩
-  simpa using key x.1 x.2
-
-theorem pow_four_eq_one_of_mul_self {x : G} (h : x * x = 1) : x ^ 4 = 1 := by
-  have e : x ^ 4 = (x * x) * (x * x) := by rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
-  rw [e, h, mul_one]
-
 end TwoGroup
-
-private theorem exists_twoB_mem_center_sylow {G : Type*} [Group G] [Finite G] {z₀ : G}
-    (hz₀ : GMSLeechCentralizer z₀) (P : Sylow 2 G) (hP : Nontrivial (P : Subgroup G)) :
-    ∃ t : G, IsConj z₀ t ∧ orderOf t = 2 ∧ t ∈ (P : Subgroup G) ∧
-      ∀ x ∈ (P : Subgroup G), x * t = t * x := by
-  have : Nontrivial (Subgroup.center (P : Subgroup G)) := P.isPGroup.center_nontrivial
-  have hCp : IsPGroup 2 (Subgroup.center (P : Subgroup G)) := P.isPGroup.to_subgroup _
-  have h2 : 2 ∣ Nat.card (Subgroup.center (P : Subgroup G)) := by
-    rcases hCp.card_eq_or_dvd with h | h
-    · exact absurd (Nat.card_eq_one_iff_unique.mp h).1 (not_subsingleton _)
-    · exact h
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have hw' : orderOf ((w : (P : Subgroup G)) : G) = 2 := by
-    rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hw]
-  refine ⟨((w : (P : Subgroup G)) : G), ?_, hw', (w : (P : Subgroup G)).2, fun x hx => ?_⟩
-  · exact isConj_of_mem_center_sylow hz₀.1 hz₀.2.1 hz₀.2.2.2.2 P hw'
-      (Subgroup.mem_map.mpr ⟨w, w.2, rfl⟩)
-  · exact congrArg Subtype.val (Subgroup.mem_center_iff.mp w.2 ⟨x, hx⟩)
 
 theorem eq_one_of_dvd_eightCentOrder {n : ℕ} (hn : n = 1 ∨ n = 3 ∨ n = 4)
     (h : 2 ^ 38 ∣ eightCentOrder n) : n = 1 := by
@@ -105,7 +69,7 @@ theorem exists_twoB_centralizing
     · rw [h]; exact hg4
     · rw [h]; exact pow_four_eq_one_of_mul_self hK.sq_x
     · rw [h]; exact pow_four_eq_one_of_mul_self hK.sq_y
-  have hP : IsPGroup 2 (Subgroup.closure s) := isPGroup_two_closure hcomm h4
+  have hP : IsPGroup 2 (Subgroup.closure s) := isPGroup_closure_of_comm_gen hcomm h4
   have hsK : s ⊆ K := by
     intro x hx
     simp only [hs, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
@@ -140,7 +104,7 @@ theorem exists_twoB_centralizing
       (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_singleton w)))))
   have hSnt : Nontrivial (S : Subgroup G) :=
     ⟨⟨⟨b, hbS⟩, 1, fun h => S365.ne_one_of_isConj_a ha hb (congrArg Subtype.val h)⟩⟩
-  obtain ⟨z, hz, -, -, hzc⟩ := exists_twoB_mem_center_sylow hG.2 S hSnt
+  obtain ⟨z, hz, -, -, hzc⟩ := exists_isConj_mem_center_sylow hG.2 S hSnt
   refine ⟨z, hz, hzc g hgS, hzc b hbS, hzc w hwS, ?_⟩
   have hle : T ≤ K ⊓ Subgroup.centralizer {z} :=
     le_inf hTK fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr (hzc x (hTS hx))
@@ -153,9 +117,9 @@ theorem mem_leechQ_of_good
     (hdvd : 2 ^ 38 ∣ Nat.card ↥(Subgroup.centralizer ({b} : Set G) ⊓ Subgroup.centralizer {w} ⊓
       Subgroup.centralizer {z})) :
     b ∈ leechQ z ∧ w ∈ leechQ z ∧ b * w ∈ leechQ z := by
-  have hz2 : orderOf z = 2 := (orderOf_eq_of_isConj hz).symm.trans hG.2.1
+  have hz2 : orderOf z = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hz).symm.trans hG.2.1
   have hE : IsEightExt b w z := by
-    refine ⟨mul_self_eq_one_of_orderOf hz2, hzb.symm, hzw.symm, ne_one_of_orderOf hz2, ?_, ?_, ?_⟩
+    refine ⟨mul_self_of_orderOf_eq_two hz2, hzb.symm, hzw.symm, fendel_ne_one hz2, ?_, ?_, ?_⟩
     · intro h
       rw [h] at hz
       exact hG.not_isConj (hl.1.trans hz.symm)

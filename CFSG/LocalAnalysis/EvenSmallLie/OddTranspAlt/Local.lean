@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.Component
 public import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.Isolated
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 

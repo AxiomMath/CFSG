@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -140,10 +141,6 @@ theorem exists_conj_transl_le (S : Subgroup (alternatingGroup (Fin n))) (hS : Is
   rw [IsPGroup.toSylow_coe] at h2
   simpa [MulAut.conj_inv_apply] using h2
 
-theorem papply_inv_self {α : Type*} (σ : Perm α) (x : α) : σ (σ⁻¹ x) = x := σ.apply_symm_apply x
-
-theorem pinv_apply_self {α : Type*} (σ : Perm α) (x : α) : σ⁻¹ (σ x) = x := σ.symm_apply_apply x
-
 theorem tr_zero_apply : ∀ i : Fin 8, tr i 0 = i := by decide
 
 include hn in
@@ -185,7 +182,7 @@ theorem exists_alt_eight_fixing (S : Subgroup (alternatingGroup (Fin n))) (hS : 
       rw [hcoe] at hs
       refine evenWeightPerm_eq_of_fixed_point _ x hs (G⁻¹ ⟨8, by omega⟩) ?_
       show G⁻¹ (ext hn (tr b) (G (G⁻¹ ⟨8, by omega⟩))) = G⁻¹ ⟨8, by omega⟩
-      rw [papply_inv_self, ext_of_notMem hn _ _ (eight_notMem_range hn)]
+      rw [perm_apply_inv_self, ext_of_notMem hn _ _ (eight_notMem_range hn)]
     have hconst : ∀ i : Fin 8, (x : Fin n → ZMod 2) (G⁻¹ (emb hn i)) =
         (x : Fin n → ZMod 2) (G⁻¹ (emb hn 0)) := by
       intro i
@@ -193,7 +190,7 @@ theorem exists_alt_eight_fixing (S : Subgroup (alternatingGroup (Fin n))) (hS : 
       rw [hpt] at h1
       have h2 : (G⁻¹ * ext hn (tr i) * G)⁻¹ (G⁻¹ (emb hn 0)) = G⁻¹ (emb hn i) := by
         have hinv : (tr i)⁻¹ = tr i := inv_eq_of_mul_eq_one_right (tr_sq i)
-        simp only [mul_inv_rev, inv_inv, Perm.mul_apply, papply_inv_self, ← ext_inv, hinv,
+        simp only [mul_inv_rev, inv_inv, Perm.mul_apply, perm_apply_inv_self, ← ext_inv, hinv,
           ext_apply, tr_zero_apply]
       rw [h2] at h1
       exact h1
@@ -207,7 +204,7 @@ theorem exists_alt_eight_fixing (S : Subgroup (alternatingGroup (Fin n))) (hS : 
       have h3 : (G⁻¹ * ext hn (a : Perm (Fin 8)) * G⁻¹⁻¹)⁻¹ r =
           G⁻¹ (emb hn ((a : Perm (Fin 8))⁻¹ j)) := by
         rw [hr']
-        simp only [mul_inv_rev, inv_inv, Perm.mul_apply, papply_inv_self, ← ext_inv,
+        simp only [mul_inv_rev, inv_inv, Perm.mul_apply, perm_apply_inv_self, ← ext_inv,
           ext_apply]
       rw [h3, hconst, hr']
       exact (hconst j).symm

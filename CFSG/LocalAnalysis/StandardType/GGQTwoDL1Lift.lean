@@ -1,29 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentralizerBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.StandardType.QTwo
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma p9uLF_conj_pow_eq {X : Subgroup G} {c t : G} (htX : t ∈ X)
-    (h : ∀ y ∈ X, t * y * t⁻¹ = c * y * c⁻¹) :
-    ∀ N : ℕ, ∀ y ∈ X, t ^ N * y * (t ^ N)⁻¹ = c ^ N * y * (c ^ N)⁻¹ := by
-  intro N
-  induction N with
-  | zero => intro y _; simp
-  | succ N ih =>
-      intro y hy
-      have hy' : t * y * t⁻¹ ∈ X := X.mul_mem (X.mul_mem htX hy) (X.inv_mem htX)
-      have h1 : t ^ N * (t * y * t⁻¹) * (t ^ N)⁻¹
-          = c ^ N * (t * y * t⁻¹) * (c ^ N)⁻¹ := ih _ hy'
-      rw [show t ^ (N + 1) * y * (t ^ (N + 1))⁻¹ = t ^ N * (t * y * t⁻¹) * (t ^ N)⁻¹ by
-            group,
-        h1, h y hy,
-        show c ^ N * (c * y * c⁻¹) * (c ^ N)⁻¹ = c ^ (N + 1) * y * (c ^ (N + 1))⁻¹ by group]
 
 theorem qtwoDL1_ggOTwoPrime_eq_of_inner {C X : Subgroup G}
     (hodd : Odd (Nat.card ↥(C ⊓ Subgroup.centralizer (X : Set G))))
@@ -59,7 +43,7 @@ theorem qtwoDL1_ggOTwoPrime_eq_of_inner {C X : Subgroup G}
         rw [he, pow_mul, pow_orderOf_eq_one, one_pow]
       have hactN : ∀ y ∈ X, t ^ N * y * (t ^ N)⁻¹ = c * y * c⁻¹ := by
         intro y hy
-        rw [p9uLF_conj_pow_eq htX (fun y hy => (htact y hy).symm) N y hy,
+        rw [excPayS_conj_pow_eq htX (fun y hy => (htact y hy).symm) N y hy,
           pow_eq_pow_of_modEq hN1 hck, pow_one]
       have htNT : t ^ N ∈ ggOTwoPrime (X ⊓ C) :=
         Subgroup.pow_mem _ htT N

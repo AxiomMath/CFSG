@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7Z15
 public import CFSG.ClassicalInvolution.Asc77.AscT7Z5
 public import CFSG.ClassicalInvolution.Asc77.AscT7Y3
 public import CFSG.ClassicalInvolution.Asc77.AscT7Z1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -49,7 +51,7 @@ theorem oddCore_commutes_of_alphaOf [Finite G] (hΩ : ConjInvariant Ω) {c t : G
     (hn : n ∈ oddCoreOf (exactLayer Ω c)) : n * t = t * n := by
   have hBN : ∀ b ∈ Subgroup.centralizer ({c} : Set G),
       b ∈ Subgroup.normalizer (oddCoreOf (exactLayer Ω c) : Set G) := fun b hb =>
-    T7L.mem_normalizer_oddCoreOf (T7Y.mem_normalizer_exactLayer hΩ hb)
+    mem_normalizer_oddCore_of_mem_normalizer (T7Y.mem_normalizer_exactLayer hΩ hb)
   have hOY : oddCoreOf (exactLayer Ω c) ≤ oddCoreOf (Subgroup.centralizer ({c} : Set G)) :=
     le_oddCoreIn_of_normalizes ((oddCoreIn_le _).trans (exactLayer_le_centralizer Ω c)) hBN
       (oddCoreOf_odd_natCard _)
@@ -68,7 +70,7 @@ theorem alphaOf_pair_eq_bot (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData �
   have sq : ∀ w ∈ Subgroup.closure ({u * e, u, z} : Set G), w * w = 1 := fun w hw => by
     have := hBel.2 w hw
     rwa [pow_two] at this
-  have hcomm := T7A.commutes_closure (T7K.comm_gen hs hd)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (T7K.comm_gen hs hd)
   have hA : IsElemAbelian2 (Subgroup.closure ({x, y} : Set G)) 2 :=
     T7A.isElemAbelian2_closure_pair (sq x hx) (sq y hy) hx1 hy1 hxy (hcomm x hx y hy)
   have hAB : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.closure ({u * e, u, z} : Set G) := by

@@ -15,9 +15,6 @@ public section
 set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
-theorem isCyclic_units_of_finite_field (K : Type*) [Field K] [Finite K] : IsCyclic Kˣ :=
-  inferInstance
-
 theorem exists_ne_zero_forall_exists_pow_eq (K : Type*) [Field K] [Finite K] :
     ∃ g : K, g ≠ 0 ∧ ∀ x : K, x ≠ 0 → ∃ n : ℕ, g ^ n = x := by
   obtain ⟨u, hu⟩ := IsCyclic.exists_monoid_generator (α := Kˣ)

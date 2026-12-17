@@ -2,7 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlDataChain
 public import CFSG.Sporadic.Co2Smith.GlDataRoot
-public import CFSG.Sporadic.Co2Smith.GlDataRootCheck
+import Certificates.Kernel.Co2Smith.ChainG0
 
 public section
 
@@ -75,7 +75,7 @@ theorem glChainG0_parts :
         siftA 2300 (rawLevels 2300 (Native.glExtend (Native.glOrig Native.glG0Words)
           Native.glChainG0W) Native.glChainG0Base.toArray) Native.glChainG0Base.toArray 0
           (Native.glPsiArr (Native.glRootRows r t)) = true := by
-  have h := glChainG0_check
+  have h := CertificateChecks.KernelCo2Smith.chainG0_ok
   simp only [Native.glChainG0OK, Bool.and_eq_true, List.all_eq_true, List.mem_range,
     Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h

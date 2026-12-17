@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSpYAut
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSpSym
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSp44Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -235,7 +236,7 @@ theorem noThree_spY_four (hK : Nat.card K = 4) (hA : commutator ↥A = ⊤)
     rfl
   have hL := inducedAut_fix_of_levLift hθ (commutator_spBarL h4) le_sup_right hfix hα
   have hy : α (proj (1 + 1) K (spW K 1 X)) = proj (1 + 1) K (spW K 1 X) := by
-    rw [← hyθ, hα, hfix ⟨y, hyA⟩ (mem_sup_left (mem_zpowers y))]
+    rw [← hyθ, hα, hfix ⟨y, hyA⟩ (Subgroup.mem_sup_left (mem_zpowers y))]
   have hE : α ∈ CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.spSemilinearAutGroup 2 K := by
     obtain ⟨-, -, hnorm, hidx⟩ :=
       CFSG.ComponentClassification.CatalogueBSymplecticTwo.kernel_generation (K := K)

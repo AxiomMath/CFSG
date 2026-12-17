@@ -110,3 +110,15 @@ abbrev autizer (J F : Subgroup G) : Type _ :=
     ∃ E : Subgroup G, IsEkIn 3 3 B E ∧ Even (Nat.card (alphaE 3 2 E))
 
 end CFSG.HardMathSupport.Solomon.LocalBalance
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns
+
+public theorem isExtremalType_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
+    (h : IsExtremalType Y) : IsExtremalType Y' := by
+  rcases h with ⟨K, hK, hf, hc, ⟨f⟩⟩ | ⟨K, hK, hf, q, hc, hq, hq8, ⟨f⟩⟩
+  · exact Or.inl ⟨K, hK, hf, hc, ⟨e.symm.trans f⟩⟩
+  · exact Or.inr ⟨K, hK, hf, q, hc, hq, hq8, ⟨e.symm.trans f⟩⟩
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns

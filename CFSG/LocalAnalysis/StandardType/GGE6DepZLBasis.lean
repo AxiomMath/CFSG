@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6DepZLFinite
 public import Mathlib.Algebra.Module.ZMod
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelDefs
 
 public section
 
@@ -49,19 +50,10 @@ private lemma zlb_Nmat_spec (u : Vec6) (hu : kappa ⬝ᵥ u = 0) :
   rw [hid, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.vecMulVec_mulVec, hu,
     op_smul_eq_smul, zero_smul, sub_zero]
 
-private lemma zlb_reflMat_mulVec (α h u : Vec6) :
-    (reflMat α h).mulVec u = u - (α ⬝ᵥ u) • h := by
-  simp only [reflMat, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.vecMulVec_mulVec,
-    op_smul_eq_smul]
-
-private lemma zlb_one_apply (i : Fin 6) : (1 : Mat6) i = Pi.single i 1 := by
-  funext j
-  fin_cases i <;> fin_cases j <;> simp
-
 private lemma zlb_indepGens_mulVec (i : Fin 6) (c : Vec6) :
     (indepGens i).mulVec c = c - (cartanE6 i ⬝ᵥ c) • (Pi.single i 1) := by
-  rw [show indepGens i = reflMat (cartanE6 i) ((1 : Mat6) i) from rfl, zlb_reflMat_mulVec,
-    zlb_one_apply i]
+  rw [show indepGens i = reflMat (cartanE6 i) ((1 : Mat6) i) from rfl, reflMat_mulVec,
+    zl_one_apply i]
 
 private lemma zlb_phi_single {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
     (h : Fin 6 → V) (i : Fin 6) : zlb_phi h (Pi.single i 1) = h i := by
@@ -71,9 +63,6 @@ private lemma zlb_phi_single {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
     simp [hj]
   · intro hi
     exact absurd (Finset.mem_univ i) hi
-
-private lemma zlb_cartanM_mulVec_apply (u : Vec6) (i : Fin 6) :
-    (cartanM.mulVec u) i = cartanE6 i ⬝ᵥ u := rfl
 
 private lemma zlb_val_smul {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
     (a : ZMod 3) (w : V) : a.val • w = a • w := by
@@ -139,7 +128,7 @@ theorem zl_frame_basis {V : Type} [AddCommGroup V] [Finite V] (hcard : Nat.card 
         = ι v - (cartanE6 i ⬝ᵥ (ι v)) • (Pi.single i 1) :=
       zlb_indepGens_mulVec i (ι v)
     have hΦvi : Φ v i = cartanE6 i ⬝ᵥ (ι v) := by
-      rw [hPhiι v, zlb_cartanM_mulVec_apply]
+      rw [hPhiι v, zl_cartanM_mulVec_apply]
     apply hbij.1
     rw [hφι (σ i v), hgen, map_sub, map_smul, zlb_phi_single h i, hφι v, hσ i v, hΦvi,
       zlb_val_smul]

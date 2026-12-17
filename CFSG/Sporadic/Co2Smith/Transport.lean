@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,18 +38,9 @@ theorem oddCore_eq_bot_of_simple {G : Type*} [Group G] [Finite G] [IsSimpleGroup
     have h2 : 2 ∣ Nat.card G := hz ▸ orderOf_dvd_natCard z
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
 
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ a b : G, a * b ≠ b * a) : center G = ⊥ := by
-  rcases (inferInstance : (center G).Normal).eq_bot_or_eq_top with hc | hc
-  · exact hc
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ center G := hc ▸ mem_top a
-    exact hab ((mem_center_iff.mp ha b).symm)
-
 theorem smithHyp_of_simple {G : Type*} [Group G] [Finite G] [IsSimpleGroup G] {z : G}
     (hz : orderOf z = 2) (hnc : ∃ a b : G, a * b ≠ b * a)
     (h : SmithLocal (centralizer ({z} : Set G))) : SmithHyp G z :=
-  ⟨oddCore_eq_bot_of_simple hz, center_eq_bot_of_simple hnc, hz, h⟩
+  ⟨oddCore_eq_bot_of_simple hz, GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc, hz, h⟩
 
 end CFSG.Sporadic.Co2Smith

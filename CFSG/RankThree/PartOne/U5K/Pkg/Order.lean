@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -18,10 +20,10 @@ theorem ordTwistedA_four_eq {b : ℕ} :
   have hq : 1 ≤ 2 ^ b := Nat.one_le_two_pow
   rw [ordTwistedA, show Finset.Icc 2 (4 + 1) = {2, 3, 4, 5} by rfl,
     Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_pair (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even hq (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_odd (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even hq (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_odd (by decide),
+    toNat_even hq (by decide),
+    toNat_odd (by decide),
+    toNat_even hq (by decide),
+    toNat_odd (by decide),
     show 4 * (4 + 1) / 2 = 10 by rfl]
   congr 1
   ring

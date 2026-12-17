@@ -30,41 +30,6 @@ private lemma le_normalizer_sup_of_conj_mem {X Y : Subgroup G}
       exact Subgroup.mem_sup_right (Y.mul_mem (Y.mul_mem hy hw) (Y.inv_mem hy))
   exact hmap (Subgroup.mem_map.mpr ⟨z, hz, rfl⟩)
 
-private theorem odd_card_oddCore' (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem comap_oddCore_eq {P P' : Type*} [Group P] [Group P'] [Finite P] [Finite P']
-    (φ : P →* P') (hφ : Function.Surjective φ) (hker : Odd (Nat.card φ.ker)) :
-    (oddCore P').comap φ = oddCore P := by
-  apply le_antisymm
-  · have hn : ((oddCore P').comap φ).Normal := (oddCore_normal (G := P')).comap φ
-    let g := φ.domRestrict ((oddCore P').comap φ)
-    have hcard := Subgroup.card_ker_mul_card_range g
-    have hrange : Nat.card g.range ∣ Nat.card (oddCore P') := by
-      apply Subgroup.card_dvd_of_le
-      rintro _ ⟨v, rfl⟩
-      exact v.2
-    have hkerdvd : Nat.card g.ker ∣ Nat.card φ.ker := by
-      have hsub : g.ker.map ((oddCore P').comap φ).subtype ≤ φ.ker := by
-        rintro _ ⟨v, hv, rfl⟩
-        exact MonoidHom.mem_ker.2 (MonoidHom.mem_ker.1 hv)
-      rw [← Subgroup.card_map_of_injective (K := g.ker)
-        ((oddCore P').comap φ).subtype_injective]
-      exact Subgroup.card_dvd_of_le hsub
-    have hodd : Odd (Nat.card ((oddCore P').comap φ)) := by
-      rw [← hcard]
-      exact (hker.of_dvd_nat hkerdvd).mul
-        ((odd_card_oddCore' P').of_dvd_nat hrange)
-    exact le_sSup ⟨hn, hodd⟩
-  · rw [← Subgroup.map_le_iff_le_comap]
-    have hn : ((oddCore P).map φ).Normal := (oddCore_normal (G := P)).map φ hφ
-    have hodd : Odd (Nat.card ((oddCore P).map φ)) :=
-      (odd_card_oddCore' P).of_dvd_nat (Subgroup.card_map_dvd _ φ)
-    exact le_sSup ⟨hn, hodd⟩
-
 private noncomputable def oddCoreQuotientEquiv {P P' : Type*} [Group P] [Group P']
     [Finite P] [Finite P']
     (φ : P →* P') (hφ : Function.Surjective φ) (hker : Odd (Nat.card φ.ker)) :

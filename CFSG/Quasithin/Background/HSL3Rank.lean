@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.HSL3Rel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -16,13 +20,6 @@ open scoped Matrix
 section Large
 
 variable {F : Type} [Field F]
-
-theorem vecMulVec_mulVec' (u v w : Fin 3 → F) : vecMulVec u v *ᵥ w = (v ⬝ᵥ w) • u := by
-  ext i
-  simp only [Matrix.mulVec, dotProduct, Matrix.vecMulVec_apply, Pi.smul_apply, smul_eq_mul,
-    Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
 
 theorem one_add_vecMulVec_mulVec (u v w : Fin 3 → F) :
     (1 + vecMulVec u v) *ᵥ w = w + (v ⬝ᵥ w) • u := by
@@ -489,14 +486,6 @@ theorem pairAut_mul_swapAut (a b : MulAut (StdMod (Fin 3) K)) :
     pairAut a b * swapAut K = swapAut K * pairAut b a := MulEquiv.ext fun _ => rfl
 
 omit [Finite K] in
-theorem eq_one_of_mul_self_eq_one {μ : K} (h : μ * μ = 1) : μ = 1 := by
-  have h1 : (μ + 1) * (μ + 1) = 0 := by
-    have e : (μ + 1) * (μ + 1) = μ * μ + 1 + (μ + μ) := by ring
-    rw [e, h, CharTwo.add_self_eq_zero, zero_add, CharTwo.add_self_eq_zero]
-  have h2 := mul_self_eq_zero.mp h1
-  rwa [← CharTwo.sub_eq_add, sub_eq_zero] at h2
-
-omit [Finite K] in
 theorem eq_one_of_pairAut_one {b : MulAut (StdMod (Fin 3) K)} (hb : pairAut 1 b ∈ pairNorm K)
     (h2 : b * b = 1) : b = 1 := by
   obtain ⟨μ, hμ⟩ := rel_linear (A := 1) (x₂ := b) (by
@@ -509,7 +498,7 @@ theorem eq_one_of_pairAut_one {b : MulAut (StdMod (Fin 3) K)} (hb : pairAut 1 b 
     simp only [toAddMap_mul, toAddMap_one, hμ, smul_smul] at this
     have h0 := congrFun this 0
     simpa using h0
-  have hμ1 : μ = 1 := eq_one_of_mul_self_eq_one hμ2
+  have hμ1 : μ = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hμ2
   refine toAddMap_injective fun w => ?_
   rw [hμ, hμ1, one_smul, toAddMap_one]
 
@@ -636,7 +625,7 @@ theorem snd_eq_transpose {x : ↥(pairSub K)} (hxN : (x : MulAut (PairMod K)) �
       Matrix.mulVec_mulVec, hAT2, Matrix.one_mulVec] at this
     have h0 := congrFun this 0
     simpa using h0
-  have hμ1 : μ = 1 := eq_one_of_mul_self_eq_one hμ2
+  have hμ1 : μ = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hμ2
   intro w
   rw [hμ, hμ1, one_smul, hdA]
 
@@ -688,7 +677,7 @@ theorem pRank_le {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
   classical
   have : Finite (MulAut (PairMod K)) := MulEquiv.finite_left
   have : Finite (MulAut (StdMod (Fin 3) K)) := MulEquiv.finite_left
-  obtain ⟨E, hEX, hE, hEc⟩ := exists_isElemAbelian_card_pRank X
+  obtain ⟨E, hEX, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness X
   have hE2 : IsElemAbelian2 E := isElemAbelian2_iff.mpr hE
   have hEN := hEX.trans hXN
   suffices h : Nat.card E ≤ 2 ^ (2 * n) by
@@ -723,3 +712,21 @@ end SL3Pair
 end H
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H.SL3One
+open SL3Pair
+open scoped Matrix
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem _root_.CFSG.Quasithin.Vol2.Ch11.SecB.K8.trvMat_mul_self {u ψ : Fin 3 → K} (h : ψ ⬝ᵥ u = 0) :
+    (1 + Matrix.vecMulVec u ψ) * (1 + Matrix.vecMulVec u ψ) = (1 : Matrix (Fin 3) (Fin 3) K) := by
+  refine Matrix.ext_iff_mulVec.mpr fun v => ?_
+  have key : ψ ⬝ᵥ (v + (ψ ⬝ᵥ v) • u) = ψ ⬝ᵥ v := by
+    rw [dotProduct_add, dotProduct_smul, h, smul_zero, add_zero]
+  rw [← Matrix.mulVec_mulVec, one_add_vecMulVec_mulVec, one_add_vecMulVec_mulVec, key,
+    Matrix.one_mulVec, add_assoc, ← add_smul, CharTwo.add_self_eq_zero, zero_smul, add_zero]
+
+end CFSG.Quasithin.H.SL3One

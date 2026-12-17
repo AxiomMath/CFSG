@@ -185,17 +185,4 @@ theorem eq_one_or_rootInv_of_commutes {g : SL(3, F)} (hg : ∀ r ∈ rootSL2₃ 
   · right
     exact Subtype.ext (by rw [coe_rootInv_three]; exact h)
 
-theorem center_sl3_eq_bot [Finite F] (hF : Nat.card F = 3) : Subgroup.center SL(3, F) = ⊥ := by
-  have : Fintype F := Fintype.ofFinite F
-  have hF' : Fintype.card F = 3 := by rw [← Nat.card_eq_fintype_card]; exact hF
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  have hr3 : r ^ 3 = 1 := by simpa using hr
-  have hrr : r ^ 3 = r := by simpa [hF'] using FiniteField.pow_card r
-  have hr1 : r = 1 := by rw [← hrr]; exact hr3
-  subst hr1
-  rw [Subgroup.mem_bot]
-  exact Subtype.ext (by rw [← hrz]; simp)
-
 end CFSG.ClassicalInvolution.Q3.Q3PP

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma49d
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -8,28 +11,13 @@ namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools
 
-theorem sq_mem_of_relIndex_two {G : Type*} [Group G] {U K : Subgroup G}
-    (hUK : U.relIndex K = 2) {a : G} (ha : a ∈ K) : a ^ 2 ∈ U := by
-  by_cases haU : a ∈ U
-  · exact pow_mem haU 2
-  · have := inv_mul_mem_of_relIndex_two hUK (inv_mem ha) ha (fun h' => haU (inv_mem_iff.mp h'))
-      haU
-    rwa [inv_inv, ← sq] at this
-
-theorem conj_mem_of_relIndex_two {G : Type*} [Group G] {U K : Subgroup G}
-    (hUK : U.relIndex K = 2) (hle : U ≤ K) {k x : G} (hk : k ∈ K) (hx : x ∈ U) :
-    k * x * k⁻¹ ∈ U := by
-  have hn : (U.subgroupOf K).Normal := Subgroup.normal_of_index_eq_two hUK
-  exact Subgroup.mem_subgroupOf.1
-    (hn.conj_mem ⟨x, hle hx⟩ (Subgroup.mem_subgroupOf.2 hx) ⟨k, hk⟩)
-
 theorem sq_not_mem_of_not_mem {G : Type*} [Group G] {T S V : Subgroup G} (hSV : S ≤ V)
     (hTn : ∀ v ∈ V, ∀ x ∈ T, v * x * v⁻¹ ∈ T) (hST : T.relIndex S = 2)
     (hSV2 : S.relIndex V = 2) {v₀ : G} (hv₀ : v₀ ∈ V) (hv₀T : v₀ ^ 2 ∉ T) {v : G} (hv : v ∈ V)
     (hvS : v ∉ S) : v ^ 2 ∉ T := by
   intro hv2
-  have hv₀S : v₀ ∉ S := fun h' => hv₀T (sq_mem_of_relIndex_two hST h')
-  have hs := inv_mul_mem_of_relIndex_two hSV2 hv hv₀ hvS hv₀S
+  have hv₀S : v₀ ∉ S := fun h' => hv₀T (sq_mem_of_relIndex_eq_two hST h')
+  have hs := inv_mul_mem_of_not_mem hSV2 hv hv₀ hvS hv₀S
   apply hv₀T
   have hv₀e : v₀ = v * (v⁻¹ * v₀) := by group
   rw [hv₀e]
@@ -40,15 +28,15 @@ theorem sq_not_mem_of_not_mem {G : Type*} [Group G] {T S V : Subgroup G} (hSV : 
       group
     rw [this]
     exact mul_mem (mul_mem h1 hv2) hsT
-  · have hvs : v * (v⁻¹ * v₀) * v⁻¹ ∈ S := conj_mem_of_relIndex_two hSV2 hSV hv hs
+  · have hvs : v * (v⁻¹ * v₀) * v⁻¹ ∈ S := conj_mem_of_relIndex_eq_two hSV2 hSV hv hs
     have hvsT : v * (v⁻¹ * v₀) * v⁻¹ ∉ T := by
       intro h'
       apply hsT
       have h2 := hTn v⁻¹ (inv_mem hv) _ h'
       have : v⁻¹ * (v * (v⁻¹ * v₀) * v⁻¹) * v⁻¹⁻¹ = v⁻¹ * v₀ := by group
       rwa [this] at h2
-    have hτ := inv_mul_mem_of_relIndex_two hST hs hvs hsT hvsT
-    have hs2 := sq_mem_of_relIndex_two hST hs
+    have hτ := inv_mul_mem_of_not_mem hST hs hvs hsT hvsT
+    have hs2 := sq_mem_of_relIndex_eq_two hST hs
     have h3 := hTn _ (hSV hs) _ (mul_mem hτ hv2)
     have : (v * (v⁻¹ * v₀)) ^ 2 = (v⁻¹ * v₀) *
         ((v⁻¹ * v₀)⁻¹ * (v * (v⁻¹ * v₀) * v⁻¹) * v ^ 2) * (v⁻¹ * v₀)⁻¹ * (v⁻¹ * v₀) ^ 2 := by
@@ -222,11 +210,11 @@ theorem mem_X_tD [Finite X] (hσ : Setup42 h hS w z) {x : X}
     have haD : a ∈ zpowers t ⊔ (S ⊓ L) := by
       rcases ha with ha | ha <;> rw [ha]
       · exact one_mem _
-      · exact mem_sup_left (mem_zpowers t)
+      · exact Subgroup.mem_sup_left (mem_zpowers t)
     have hcD : c ∈ zpowers t ⊔ (S ⊓ L) := by
       rcases hc with hc | hc <;> rw [hc]
       · exact one_mem _
-      · exact mem_sup_right hσ.z_mem
+      · exact Subgroup.mem_sup_right hσ.z_mem
     have : w ^ (orderOf w / 2) = a⁻¹ * (a * b * c) * c⁻¹ := by rw [hb]; group
     rw [this]
     exact mul_mem (mul_mem (inv_mem haD) hxD) (inv_mem hcD)
@@ -244,10 +232,10 @@ theorem mem_X_not_tD [Finite X] (hσ : Setup42 h hS w z) {x : X}
     refine mul_mem ?_ ?_
     · rcases ha with ha | ha <;> rw [ha]
       · exact one_mem _
-      · exact mem_sup_left (mem_zpowers t)
+      · exact Subgroup.mem_sup_left (mem_zpowers t)
     · rcases hc with hc | hc <;> rw [hc]
       · exact one_mem _
-      · exact mem_sup_right hσ.z_mem
+      · exact Subgroup.mem_sup_right hσ.z_mem
   · rcases ha with ha | ha <;> rcases hc with hc | hc
     · exact ⟨0, 0, by rw [ha, hb, hc]; simp⟩
     · exact ⟨0, 1, by rw [ha, hb, hc]; simp⟩
@@ -342,7 +330,7 @@ theorem mem_T_of_comm [Finite X] (hKC : AutPSL2CentralizerInput) (hσ : Setup42 
         y * x' * y⁻¹ ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w :=
       fun y hy x' hx' => (mem_normalizer_iff.mp (hV.le hy) x').mp hx'
     apply sq_not_mem_of_not_mem hSV hTn hST hSV2 hv₀ hv₀T hv hvS
-    refine hmem _ (pow_mem hv 2) (hS.le (sq_mem_of_relIndex_two hSV2 hv)) ?_
+    refine hmem _ (pow_mem hv 2) (hS.le (sq_mem_of_relIndex_eq_two hSV2 hv)) ?_
     calc v ^ 2 * x = v * (v * x) := by rw [sq, mul_assoc]
       _ = v * (x * v) := by rw [hvx]
       _ = (v * x) * v := by rw [mul_assoc]
@@ -369,8 +357,8 @@ theorem conj_not_mem_of_mem_normalizer [Finite X] (hKF : AutPSL2FusionInput)
     have : n⁻¹ * t * n = v * t * v⁻¹ := by rw [hvt, inv_inv]
     rw [this]
     rcases hσ.conj_t_eq hV.le hST hSn hv with h1 | h1 <;> rw [h1]
-    · exact mem_sup_left (mem_zpowers t)
-    · exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right hσ.z_mem)
+    · exact Subgroup.mem_sup_left (mem_zpowers t)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right hσ.z_mem)
   have hnz : n⁻¹ * z * n = z := by
     have := hσ.conj_z_of_mem_normalizer_T hn'
     rwa [inv_inv] at this
@@ -388,7 +376,7 @@ theorem conj_not_mem_of_mem_normalizer [Finite X] (hKF : AutPSL2FusionInput)
     · rw [mul_one, inv_mul_cancel]
       exact one_mem _
     · rw [hnz]
-      exact mem_sup_right hσ.z_mem
+      exact Subgroup.mem_sup_right hσ.z_mem
 
 theorem eq_T_of_le_centralizer [Finite X] (hKF : AutPSL2FusionInput)
     (hKC : AutPSL2CentralizerInput) (hσ : Setup42 h hS w z) {V : Subgroup X}
@@ -404,7 +392,7 @@ theorem eq_T_of_le_centralizer [Finite X] (hKF : AutPSL2FusionInput)
     rw [← heq, Subgroup.relIndex_self] at hST
     exact absurd hST (by norm_num)
   have hSn : ∀ v ∈ V, ∀ s ∈ S, v * s * v⁻¹ ∈ S := fun v hv s hs =>
-    conj_mem_of_relIndex_two hSV2 hSV hv hs
+    conj_mem_of_relIndex_eq_two hSV2 hSV hv hs
   by_contra hne
   have : Group.IsNilpotent ↥W := hW.isNilpotent
   have hlt : (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w).subgroupOf W < ⊤ := by
@@ -412,7 +400,7 @@ theorem eq_T_of_le_centralizer [Finite X] (hKF : AutPSL2FusionInput)
     have : (⟨y, hy⟩ : ↥W) ∈ (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w).subgroupOf W := htop ▸ mem_top _
     exact this
   obtain ⟨y, hyN, hyT⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyNT : (y : X) ∈ normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X) := by
     rw [mem_normalizer_iff]
     intro g
@@ -425,7 +413,7 @@ theorem eq_T_of_le_centralizer [Finite X] (hKF : AutPSL2FusionInput)
         have h2 := W.mul_mem (W.mul_mem (W.inv_mem y.2) h1) y.2
         simpa [mul_assoc] using h2
       exact (mem_normalizer_iff.mp hyN ⟨g, hgW⟩).mpr hg
-  obtain ⟨Q, hQ, hPQ⟩ := exists_isSylowOf_ge (hW.to_le (inf_le_left :
+  obtain ⟨Q, hQ, hPQ⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge (hW.to_le (inf_le_left :
     W ⊓ normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X) ≤ W))
     inf_le_right
   obtain ⟨k, hk, hkQ⟩ := hV.exists_mem_conj hQ
@@ -460,7 +448,7 @@ theorem conj_ne_z_of_not_mem [Finite X] (hKF : AutPSL2FusionInput)
   intro hg
   have hTx : zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ≤ centralizer ({x} : Set X) := fun y hy =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hσ.X_le_center_T hxX).2 y hy)
-  obtain ⟨W, hWs, hTW⟩ := exists_isSylowOf_ge (hS.isPGroup.to_le hσ.T_le) hTx
+  obtain ⟨W, hWs, hTW⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge (hS.isPGroup.to_le hσ.T_le) hTx
   have hWT := hσ.eq_T_of_le_centralizer hKF hKC hV hSV hST hSV2 hv₀ hv₀T hxX hxD hWs.isPGroup
     hTW hWs.le
   have hV'x : V.map (MulAut.conj g⁻¹).toMonoidHom ≤ centralizer ({x} : Set X) := by
@@ -474,7 +462,7 @@ theorem conj_ne_z_of_not_mem [Finite X] (hKF : AutPSL2FusionInput)
       _ = g⁻¹ * z * v * g := by rw [hvz]
       _ = g⁻¹ * z * g * (g⁻¹ * v * g) := by group
   have hV'2 : IsPGroup 2 (V.map (MulAut.conj g⁻¹).toMonoidHom) := hV.isPGroup.map _
-  obtain ⟨W', hW's, hV'W'⟩ := exists_isSylowOf_ge hV'2 hV'x
+  obtain ⟨W', hW's, hV'W'⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hV'2 hV'x
   have hc1 : Nat.card (V.map (MulAut.conj g⁻¹).toMonoidHom) = Nat.card V :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   have hc2 : Nat.card W' = Nat.card W := by rw [hW's.card_eq, hWs.card_eq]
@@ -500,7 +488,7 @@ theorem mem_D_of_conj_eq_z [Finite X] (hKF : AutPSL2FusionInput)
     rw [← heq, Subgroup.relIndex_self] at hST
     exact absurd hST (by norm_num)
   have hSn : ∀ v ∈ V, ∀ s ∈ S, v * s * v⁻¹ ∈ S := fun v hv s hs =>
-    conj_mem_of_relIndex_two hSV2 hSV hv hs
+    conj_mem_of_relIndex_eq_two hSV2 hSV hv hs
   obtain ⟨k, hkH, hkX⟩ := hσ.exists_conj_mem_X hKF hτT hτ2
   have hxz : (g * k⁻¹) * (k * τ * k⁻¹) * (g * k⁻¹)⁻¹ = z := by rw [← hg]; group
   by_cases hxD : k * τ * k⁻¹ ∈ zpowers t ⊔ (S ⊓ L)
@@ -638,7 +626,7 @@ theorem sq_mem_T_of_relIndex [Finite X] (hKF : AutPSL2FusionInput)
     rw [← Subgroup.coe_pow, this, Subgroup.coe_one]
   have hy₀z : (y₀ : X) ∉ zpowers z := by
     intro h'
-    rcases eq_one_or_eq_of_mem_zpowers hσ.z_order h' with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hσ.z_order h' with h1 | h1
     · have : y₀ = 1 := Subtype.ext h1
       rw [hy₀, MulEquiv.map_eq_one_iff] at this
       exact absurd (this.trans DihedralGroup.one_def) fun h'' => by cases h''
@@ -652,7 +640,7 @@ theorem sq_mem_T_of_relIndex [Finite X] (hKF : AutPSL2FusionInput)
     have := hσ.conj_mem_D_of_mem_V hKF hKC hV hSV hST hSV2 hv₀ hv₀T (inv_mem hv₀) hd
     rwa [inv_inv] at this
   obtain ⟨c, hc, hceq⟩ := exists_conj_sq_eq e hm hσ.center_D hDV' hDV y₀.2 hy₀2 hy₀z
-  exact hσ.conj_ne_of_not_mem_T (sq_mem_of_relIndex_two hSV2 hv₀) hv₀T y₀.2 hy₀2 hy₀z hc hceq
+  exact hσ.conj_ne_of_not_mem_T (sq_mem_of_relIndex_eq_two hSV2 hv₀) hv₀T y₀.2 hy₀2 hy₀z hc hceq
 
 end Setup42
 

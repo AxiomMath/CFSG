@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.JonesParshallG2Perfect
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57ModelBasic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -14,37 +18,16 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K]
 
-theorem exists_ne_zero_one [Finite K] (h4 : 4 ≤ Nat.card K) : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  by_contra hcon
-  push Not at hcon
-  have hsurj : Function.Surjective (fun b : Bool => if b then (1 : K) else 0) := by
-    intro x
-    by_cases hx : x = 0
-    · exact ⟨false, by simp [hx]⟩
-    · exact ⟨true, by simp [hcon x hx]⟩
-  have := Fintype.card_le_of_surjective _ hsurj
-  rw [Fintype.card_bool, ← Nat.card_eq_fintype_card] at this
-  omega
-
-theorem sq_ne_one [CharP K 2] {c : K} (hc1 : c ≠ 1) : c ^ 2 ≠ 1 := by
-  intro h
-  apply hc1
-  have : (c + 1) ^ 2 = 0 := by
-    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-    linear_combination h + (c + 1) * h2
-  exact CharTwo.add_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp this)
-
 theorem card_alt_cases {m : ℕ} (hm : m = 5 ∨ m = 7) :
     Nat.card (alternatingGroup (Fin m)) = 60 ∨ Nat.card (alternatingGroup (Fin m)) = 2520 := by
   rcases hm with rfl | rfl
-  · exact Or.inl card_alt_five
-  · exact Or.inr card_alt_seven
+  · exact Or.inl card_alternatingGroup_fin_five
+  · exact Or.inr card_alt7
 
 theorem sl3_image_trivial [CharP K 2] [Finite K] {n : ℕ} (hn : Nat.card K = 2 ^ n) (hn2 : 2 ≤ n)
     {m : ℕ} (hm : m = 5 ∨ m = 7) {c : K} (hc0 : c ≠ 0) (hc1 : c ≠ 1)
     (φ : SL3 K →* alternatingGroup (Fin m)) : ∀ A : SL3 K, φ A = 1 := by
-  have hperf : commutator (SL3 K) = ⊤ := sl3_commutator_eq_top hc0 (sq_ne_one hc1)
+  have hperf : commutator (SL3 K) = ⊤ := sl3_commutator_eq_top hc0 (sq_ne_one_of_ne_one hc1)
   have hsimple : IsSimpleGroup (ProjectiveSpecialLinearGroup (Fin 3) K) :=
     (CFSG.LinearGroups.linear_projective_simple (n := 3) (K := K) (by norm_num)
       (Or.inl le_rfl)).2.1
@@ -120,7 +103,7 @@ theorem no_epi_cayley_alt [Finite K] {n : ℕ} (hn : Nat.card K = 2 ^ n) (hn2 : 
     rw [hn]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
-  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_one h4
+  obtain ⟨c, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one h4
   have hA : ∀ A : SL3 K, ψ (g2A A) = 1 := sl3_image_trivial hn hn2 hm hc0 hc1 (ψ.comp g2A)
   have hconstX : ∀ a : Fin 3 → K, a ≠ 0 → ψ (g2X a) = ψ (g2X (e0 : Fin 3 → K)) := by
     intro a ha
@@ -205,7 +188,7 @@ theorem noAlt57Image_cayley_big [Finite K] {n : ℕ} (hn : Nat.card K = 2 ^ n) (
     rw [hn]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
-  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_one h4
+  obtain ⟨c, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one h4
   exact noAlt57Image_of_perfect (isPerfect_cayleyGroup hc0 hc1)
     fun m hm ψ => no_epi_cayley_alt hn hn2 hm ψ
 

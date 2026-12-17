@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAltTwoPGammaBlock
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAltTwoPGammaCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,17 +66,17 @@ theorem exists_injective_alternatingGroup_prod_of_perfect {O : Finset Ω}
     have hpresV : ∀ g : ↥V, V.subtype g ∈ blockStab O := fun g => hVO g.2
     have hker₁ : ∀ v : ↥V, ∀ x, x ∈ O ↔ (v : Perm Ω) x ∈ O := fun v =>
       (blockChar_eq_one_iff (O₁ := O) V.subtype hpresV x₀ v).1
-        (eq_one_of_perfect hV (blockChar (O₁ := O) V.subtype hpresV x₀) v)
+        (eq_one_of_commutator_eq_self hV (blockChar (O₁ := O) V.subtype hpresV x₀) v)
     have hker₂ : ∀ v : ↥V, ∀ x, x ∉ O ↔ (v : Perm Ω) x ∉ O := fun v x =>
       not_congr (hker₁ v x)
     have hsign₁ : ∀ v : ↥V, Perm.sign (restrBlock V.subtype O hker₁ v) = 1 := fun v =>
-      eq_one_of_perfect hV (Perm.sign.comp (restrBlock V.subtype O hker₁)) v
+      eq_one_of_commutator_eq_self hV (Perm.sign.comp (restrBlock V.subtype O hker₁)) v
     let r₂ : ↥V →* Perm {x // x ∉ O} :=
       { toFun := fun v => (v : Perm Ω).subtypePerm fun x => (hker₂ v x).symm
         map_one' := by ext x; rfl
         map_mul' := by intro v w; ext x; rfl }
     have hsign₂ : ∀ v : ↥V, Perm.sign (r₂ v) = 1 := fun v =>
-      eq_one_of_perfect hV (Perm.sign.comp r₂) v
+      eq_one_of_commutator_eq_self hV (Perm.sign.comp r₂) v
     let f₁ : ↥V →* alternatingGroup {x // x ∈ O} :=
       (restrBlock V.subtype O hker₁).codRestrict _
         fun v => Perm.mem_alternatingGroup.2 (hsign₁ v)

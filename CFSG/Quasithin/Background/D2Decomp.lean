@@ -68,3 +68,28 @@ universe u in
       pCoreOf 2 X = ⊥ → IsQuotientOfSQTKTC ↥X → QhatStar X = sylow2Of X ∧ D217Concl X r
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.SmithD321
+open scoped Pointwise Matrix
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem isQuotientOfSQTKTC_of_surjective {X Y : Type*} [Group X] [Group Y]
+    (hX : IsQuotientOfSQTKTC X) (f : X →* Y) (hf : Function.Surjective f) :
+    IsQuotientOfSQTKTC Y := by
+  obtain ⟨S, _, _, h1, h2, φ, hφ⟩ := hX
+  exact ⟨S, inferInstance, inferInstance, h1, h2, f.comp φ, hf.comp hφ⟩
+
+end CFSG.Quasithin.SmithD321
+
+namespace CFSG.Quasithin
+
+public theorem _root_.CFSG.Quasithin.n1_isQuotientOfSQTK_range {N : Type*} [Group N] {Γ : Type*} [Group Γ] (ρ : N →* Γ)
+    (hN : IsQuotientOfSQTKTC N) : IsQuotientOfSQTKTC ↥ρ.range := by
+  obtain ⟨S, _, _, h1, h2, φ, hφ⟩ := hN
+  exact ⟨S, inferInstance, inferInstance, h1, h2, ρ.rangeRestrict.comp φ,
+    ρ.rangeRestrict_surjective.comp hφ⟩
+
+end CFSG.Quasithin

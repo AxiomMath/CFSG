@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Co1Patterson.RigidSwap
 public import CFSG.Sporadic.Co1Patterson.GlueTwist
 public import CFSG.Sporadic.Co1Patterson.TwistNativeType
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -76,7 +77,7 @@ theorem isPGroup_ker_twPhi (hπ : ∀ e, π e = 1 → e = 1 ∨ e = ζ) (hζ2 : 
     exact this
   have he : π (g : H × E).2 = 1 := by rw [← mem_fibreProd.1 g.2, hq]
   have hq4 : (g : H × E).1 ^ 4 = 1 := by
-    rcases zmod_two_cases (qf (S.vec (g : H × E).1)) with h0 | h1
+    rcases zmod2_cases (qf (S.vec (g : H × E).1)) with h0 | h1
     · have := (S.mul_self_eq_one_iff _ hq).2 h0
       rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq, this, one_mul]
     · have := (S.mul_self_eq_z_iff _ hq).2 h1

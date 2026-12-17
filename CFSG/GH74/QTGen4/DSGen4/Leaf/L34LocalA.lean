@@ -130,26 +130,6 @@ theorem exists_complement_four [Finite X] {Q E : Subgroup X} (hQe : IsElemAbelia
     · exact Q.mul_mem hsQ htQ
   exact ⟨K, hKQ, hKc, hKE⟩
 
-theorem mem_sup_of_le_normalizer {G : Type*} [Group G] {R K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (R : Set G)) {x : G} (hx : x ∈ R ⊔ K) :
-    ∃ r ∈ R, ∃ k ∈ K, r * k = x := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ r ∈ R, ∃ k ∈ K, r * k = x}
-      one_mem' := ⟨1, R.one_mem, 1, K.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨r1, hr1, k1, hk1, rfl⟩ ⟨r2, hr2, k2, hk2, rfl⟩
-        have hc : k1 * r2 * k1⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp (hK hk1) r2).mp hr2
-        exact ⟨r1 * (k1 * r2 * k1⁻¹), R.mul_mem hr1 hc, k1 * k2, K.mul_mem hk1 hk2, by group⟩
-      inv_mem' := by
-        rintro _ ⟨r, hr, k, hk, rfl⟩
-        have hc : k⁻¹ * r⁻¹ * k⁻¹⁻¹ ∈ R :=
-          (Subgroup.mem_normalizer_iff.mp (hK (K.inv_mem hk)) r⁻¹).mp (R.inv_mem hr)
-        rw [inv_inv] at hc
-        exact ⟨k⁻¹ * r⁻¹ * k, hc, k⁻¹, K.inv_mem hk, by group⟩ }
-  have hle : R ⊔ K ≤ T :=
-    sup_le (fun r hr => ⟨r, hr, 1, K.one_mem, mul_one r⟩) (fun k hk => ⟨1, R.one_mem, k, hk, one_mul k⟩)
-  exact hle hx
-
 theorem sup_uniq {H : Type*} [Group H] {V A : Subgroup H} (huniq : A ⊓ V = ⊥) (v v' : ↥V) (a a' : ↥A)
     (h : (v : H) * (a : H) = (v' : H) * (a' : H)) : v = v' ∧ a = a' := by
   have hx : (v' : H)⁻¹ * (v : H) = (a' : H) * (a : H)⁻¹ := by
@@ -254,54 +234,6 @@ end Counting
 section Order3
 
 variable {X : Type*} [Group X]
-
-theorem card_modEq_one_of_fixedPointFree [Finite X] {E : Subgroup X} (_hE : IsElemAbelian 2 E)
-    {x : X} (hx3 : x ^ 3 = 1) (hxE : ∀ e ∈ E, x * e * x⁻¹ ∈ E)
-    (hff : ∀ e ∈ E, x * e * x⁻¹ = e → e = 1) : Nat.card E ≡ 1 [MOD 3] := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let f : ↥E → ↥E := fun e => ⟨x * e * x⁻¹, hxE e e.2⟩
-  have hfinj : Function.Injective f := by
-    intro e e' h
-    have h' : x * (e : X) * x⁻¹ = x * (e' : X) * x⁻¹ := congrArg Subtype.val h
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h'))
-  let σ : Equiv.Perm ↥E := Equiv.ofBijective f ⟨hfinj, Finite.surjective_of_injective hfinj⟩
-  have hσf : ∀ e : ↥E, σ e = f e := fun e => rfl
-  have hσ3 : σ ^ 3 = 1 := by
-    ext e
-    have hcalc : x * (x * (x * (e : X) * x⁻¹) * x⁻¹) * x⁻¹ = (e : X) := by
-      have k1 : x * (x * (x * (e : X) * x⁻¹) * x⁻¹) * x⁻¹ = x ^ 3 * (e : X) * (x ^ 3)⁻¹ := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc, mul_inv_rev]
-      rw [k1, hx3, inv_one, mul_one, one_mul]
-    simp only [pow_succ, pow_zero, one_mul, Equiv.Perm.mul_apply, Equiv.Perm.one_apply, hσf]
-    exact hcalc
-  have hord : orderOf σ ∣ 3 ^ 1 := by
-    rw [pow_one]
-    exact orderOf_dvd_of_pow_eq_one hσ3
-  have hpG : IsPGroup 3 (Subgroup.zpowers σ) := by
-    rw [IsPGroup.iff_card]
-    obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hord
-    exact ⟨i, by rw [Nat.card_zpowers, hi]⟩
-  have hfix : MulAction.fixedPoints (Subgroup.zpowers σ) ↥E = {1} := by
-    ext e
-    rw [Set.mem_singleton_iff, MulAction.mem_fixedPoints]
-    constructor
-    · intro h
-      have hσe : σ e = e := by
-        have := h ⟨σ, Subgroup.mem_zpowers σ⟩
-        simpa using this
-      have h2 : f e = e := by rw [← hσf]; exact hσe
-      have hfe : x * (e : X) * x⁻¹ = e := congrArg Subtype.val h2
-      exact Subtype.ext (hff e e.2 hfe)
-    · rintro rfl m
-      have hst : Subgroup.zpowers σ ≤ MulAction.stabilizer (Equiv.Perm ↥E) (1 : ↥E) := by
-        rw [Subgroup.zpowers_le, MulAction.mem_stabilizer_iff, Equiv.Perm.smul_def, hσf]
-        exact Subtype.ext (by simp [f])
-      have hm := hst m.2
-      rw [MulAction.mem_stabilizer_iff] at hm
-      exact hm
-  have hcard := hpG.card_modEq_card_fixedPoints ↥E
-  rw [hfix] at hcard
-  simpa using hcard
 
 end Order3
 

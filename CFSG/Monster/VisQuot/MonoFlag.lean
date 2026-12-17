@@ -112,7 +112,7 @@ private theorem cocodeCoord_lamVec (v : Fin 24 → ZMod 2) :
 
 private theorem pair_omega_mul (a c : C) :
     pair Spin.ΩC (Submodule.Quotient.mk ((a : Fin 24 → ZMod 2) * (c : Fin 24 → ZMod 2))) = 0 := by
-  rw [Griess.pair_ΩC_mk, sum_eq_hammingNorm]
+  rw [B.pair_ΩC_mk, sum_eq_hammingNorm]
   exact (ZMod.natCast_eq_zero_iff _ _).2 (two_dvd_hammingNorm_mul a.2 c.2)
 
 private theorem modTwoEnd_gO_decomp (a : C) (x : L2) :

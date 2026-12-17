@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36Cc
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +50,7 @@ theorem S36_piece {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ 
   have h6 : (b₂ ^ 2) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, p2, one_pow]
   have hd3 : (b₁ * b₂ ^ 2) ^ 3 = 1 := by rw [hdcom.mul_pow, p1, h6, one_mul]
   have hdne : b₁ * b₂ ^ 2 ≠ 1 := by
-    rw [S36_sq_eq_inv p2]
+    rw [sq_eq_inv p2]
     exact b₁b₂inv_ne_one d.sec
   intro x hx
   obtain ⟨hxT, hxa⟩ := Subgroup.mem_inf.1 hx
@@ -136,7 +138,7 @@ theorem F6_product {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁
   have hgen :=
     CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_iSup_centralizer_of_coprime
       (p := 3) (A := Subgroup.zpowers b₁ ⊔ Subgroup.zpowers b₂) (U := Op 2 (Cen t)) hcard
-      (S36_not_three_dvd (S36_op2_isPGroup _)) hA
+      (S4.not_three_dvd_of_isPGroup_two (S36_op2_isPGroup _)) hA
   have hsub : Op 2 (Cen t) ≤ (Op 2 (Cen t) ⊓ Cen b₁) ⊔ (Op 2 (Cen t) ⊓ Cen b₂) := by
     refine hgen.trans ?_
     exact iSup₂_le (fun a ha => iSup_le (fun hne => S36_piece d h31 h33 ha hne))

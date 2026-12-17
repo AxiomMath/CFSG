@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -66,20 +67,6 @@ theorem mul_self_eq_one_of_fix (q : QuadraticForm (ZMod 2) V)
     _ = -v := by rw [zero_sub]
     _ = v := hvneg
 
-theorem card_linearEquiv_of_finrank_three {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-    (hW : finrank (ZMod 2) W = 3) : Nat.card (W ≃ₗ[ZMod 2] W) = 168 := by
-  have : Module.Finite (ZMod 2) W := Module.finite_of_finrank_pos (by rw [hW]; norm_num)
-  let b : Module.Basis (Fin 3) (ZMod 2) W := Module.finBasisOfFinrankEq (ZMod 2) W hW
-  calc
-    Nat.card (W ≃ₗ[ZMod 2] W)
-        = Nat.card (LinearMap.GeneralLinearGroup (ZMod 2) W) :=
-          (Nat.card_congr (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) W).toEquiv).symm
-    _ = Nat.card (GL (Fin 3) (ZMod 2)) :=
-          (Nat.card_congr (Matrix.GeneralLinearGroup.toLin' b).toEquiv).symm
-    _ = 168 := by
-          rw [Matrix.card_GL_field, Fin.prod_univ_three, ZMod.card]
-          norm_num
-
 theorem card_ne_nine_of_stab (q : QuadraticForm (ZMod 2) V)
     (hq : (polarBilin q).Nondegenerate) (hV : finrank (ZMod 2) V = 6)
     (W : Submodule (ZMod 2) V) (hW : ∀ w ∈ W, q w = 0) (hW3 : finrank (ZMod 2) W = 3)
@@ -131,7 +118,7 @@ theorem card_ne_nine_of_stab (q : QuadraticForm (ZMod 2) V)
     exact orderOf_eq_one_iff.mp h1
   have hdvd : Nat.card P ∣ Nat.card (W ≃ₗ[ZMod 2] W) :=
     Subgroup.card_dvd_of_injective φ hinj
-  rw [card_linearEquiv_of_finrank_three hW3, hP9] at hdvd
+  rw [natCard_linearEquiv hW3, hP9] at hdvd
   norm_num at hdvd
 
 end CFSG.GF2Type.Smith1979W3.CaseD

@@ -111,7 +111,7 @@ theorem Conf.timmesfeld_11_5 (hCE : CentralExtInput.{u_G}) : Nbar S g t ≤ S.Lb
     have hcQ := conj_mem_QG' S h.2 hy.hyp4.conj_mem
     have hcz := conj_ne_z' S h.2 hy.hyp4.conj_ne
     obtain ⟨b, k, hbE, hk, hbcl⟩ :=
-      K.exists_coimage hy (cl_mem_Vt htX) (cl_conj_z_ne_zero S hcQ hcz)
+      K.exists_coimage hy (cl_mem_Vt htX) (Setting.cl_conj_z_ne_zero S hcQ hcz)
     subst hk
     obtain ⟨hkz, -⟩ := K.base_of_mem hbE
     rw [Lbar_eq_of_cl_eq S hbE.1 hkz hcQ hbcl.symm, K.Lbar_inf_Nbar_eq hy hbE]

@@ -171,9 +171,6 @@ section Semilinear
 
 variable (h : UnitaryFieldData p f K)
 
-theorem norm_ne_zero_of_ne_zero {c : K} (hc : c ≠ 0) : h.norm c ≠ 0 :=
-  mul_ne_zero hc ((map_ne_zero h.bar).mpr hc)
-
 theorem diagonal_rkVec_mul (x y w x' y' w' : K) :
     diagonal (rkVec x y w) * diagonal (rkVec x' y' w') =
       diagonal (rkVec (x * x') (y * y') (w * w')) := by
@@ -198,10 +195,10 @@ theorem diagonal_rkVec_mulVec (x y w x' y' w' : K) :
   val := diagonal (rkVec (h.norm c) c 1)
   inv := diagonal (rkVec (h.norm c)⁻¹ (c : K)⁻¹ 1)
   val_inv := by
-    rw [diagonal_rkVec_mul, mul_inv_cancel₀ (norm_ne_zero_of_ne_zero h c.ne_zero),
+    rw [diagonal_rkVec_mul, mul_inv_cancel₀ (LieType.SeitzGeneration.singerU_norm_ne_zero h c.ne_zero),
       mul_inv_cancel₀ c.ne_zero, mul_one, diagonal_rkVec_one]
   inv_val := by
-    rw [diagonal_rkVec_mul, inv_mul_cancel₀ (norm_ne_zero_of_ne_zero h c.ne_zero),
+    rw [diagonal_rkVec_mul, inv_mul_cancel₀ (LieType.SeitzGeneration.singerU_norm_ne_zero h c.ne_zero),
       inv_mul_cancel₀ c.ne_zero, mul_one, diagonal_rkVec_one]
 
 theorem rkOneSMat_similitude (c : Kˣ) :
@@ -224,7 +221,7 @@ theorem rkOneSMat_similitude (c : Kˣ) :
 
 @[expose] noncomputable def rkOneSElt (c : Kˣ) (σ : K ≃+* K) : semilinearSimilitudes h 1 1 :=
   ⟨⟨rkOneSMat h c, σ⟩, mem_semilinearSimilitudes.mpr ⟨h.norm c,
-    norm_ne_zero_of_ne_zero h c.ne_zero, h.mem_fixedField.mp (h.norm_mem_fixedField c),
+    LieType.SeitzGeneration.singerU_norm_ne_zero h c.ne_zero, h.mem_fixedField.mp (h.norm_mem_fixedField c),
     rkOneSMat_similitude h c⟩⟩
 
 theorem rkOneSElt_left (c : Kˣ) (σ : K ≃+* K) :
@@ -261,7 +258,7 @@ theorem rkOneSElt_infL (c : Kˣ) (σ : K ≃+* K) :
   rw [rkOneSElt_span h c σ (coe_infL h), coe_infL, map_one, map_zero, mul_one, mul_zero,
     show rkVec (h.norm (c : K)) 0 0 = h.norm (c : K) • rkVec 1 0 0 by
       rw [rkVec_smul, mul_one, mul_zero],
-    span_singleton_smul_eq (IsUnit.mk0 _ (norm_ne_zero_of_ne_zero h c.ne_zero))]
+    span_singleton_smul_eq (IsUnit.mk0 _ (LieType.SeitzGeneration.singerU_norm_ne_zero h c.ne_zero))]
 
 theorem rkOneSElt_rkPtL (c : Kˣ) (σ : K ≃+* K) {a b : K} (hab : h.norm a + h.trace b = 0) :
     semilinearPointAction h 1 1 (rkOneSElt h c σ) (rkPtL h hab) =

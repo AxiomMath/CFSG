@@ -38,12 +38,12 @@ theorem w4q_X_le_O
   intro g hg
   rw [hc.O_eq_CV]
   refine ⟨Subgroup.le_normalizer hg, Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
-  exact (w4_X_comm hc.toCtx10.toCtx4 hg (w4_V_le_X t tau x₁ x₂ hv)).symm
+  exact (w4_X_comm hc.toCtx10.toCtx4 hg (p0b_fourGrp_le_ctxX t tau x₁ x₂ hv)).symm
 
 theorem w4q_V_le_O
     (hc : Ctx4C t L S x₁ x₂ lam rho tau) :
     fourGrp x₁ x₂ ≤ ctxO t tau x₁ x₂ :=
-  (w4_V_le_X t tau x₁ x₂).trans (w4q_X_le_O hc)
+  (p0b_fourGrp_le_ctxX t tau x₁ x₂).trans (w4q_X_le_O hc)
 
 theorem w4q_A_le_O (hc : Ctx4C t L S x₁ x₂ lam rho tau) :
     baseGrp x₁ x₂ ≤ ctxO t tau x₁ x₂ := by

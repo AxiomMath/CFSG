@@ -43,10 +43,6 @@ theorem NormalIn.commV_invariant {K : Subgroup (MulAut V)} (hn : NormalIn X K) {
   have h1 : x u ∈ commV (conjBy x K) := commV_apply_of_conjBy rfl hu
   rwa [hn.conjBy_eq hx] at h1
 
-omit [Finite V] in
-theorem eq_bot_of_commV_eq_bot {K : Subgroup (MulAut V)} (h : commV K = ⊥) : K = ⊥ :=
-  CFSG.Quasithin.FixVLat.eq_bot_of_commV_eq_bot h
-
 open Classical in
 theorem zpowers_mem_kRle_three (hV : ∀ v : V, v ^ 2 = 1) {c : MulAut V} {r : ℚ} (hcX : c ∈ X)
     (hc1 : c ≠ 1) (hc2 : c ^ 2 = 1) (hrk : (rk (commV (Subgroup.zpowers c)) : ℚ) ≤ r) :
@@ -54,7 +50,7 @@ theorem zpowers_mem_kRle_three (hV : ∀ v : V, v ^ 2 = 1) {c : MulAut V} {r : �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf c = 2 := orderOf_eq_prime hc2 hc1
   have hA2 : IsA2 X (Subgroup.zpowers c) := by
-    refine ⟨Subgroup.zpowers_le.mpr hcX, ?_, isElemAbelian2_zpowers151c hc2⟩
+    refine ⟨Subgroup.zpowers_le.mpr hcX, ?_, StabLat.isElemAbelian2_zpowers hc2⟩
     intro h
     rw [Subgroup.zpowers_eq_bot] at h
     exact hc1 h
@@ -125,7 +121,7 @@ theorem not_commV_le_closure (h : Setting151c X Tb Xc) {K : Subgroup (MulAut V)}
     ¬ commV K ≤ Subgroup.closure {x | ∃ g ∈ K, ∃ z ∈ fixV Tb ⊓ commV K, g z = x} := by
   intro hle
   have hKc : K ≤ Xc := le_Xc_of_fixV_ne_bot h hKX hn hfix
-  refine h.star (commV K) (fun e => hK1 (eq_bot_of_commV_eq_bot e))
+  refine h.star (commV K) (fun e => hK1 (FixVLat.eq_bot_of_commV_eq_bot e))
     (fun g hg w hw => hn.commV_invariant hg hw) (hle.trans (Subgroup.closure_mono ?_))
   rintro x ⟨g, hg, z, hz, rfl⟩
   exact ⟨g, hKc hg, z, hz, rfl⟩
@@ -196,7 +192,7 @@ theorem IsComp.block_le_or_commV_le_fixV {I : Finset (Subgroup (MulAut V))}
     · by_cases h2 : L' = L₂
       · exact Or.inl (by rw [h2]; exact le_sup_right)
       · refine Or.inr ?_
-        rw [fixV_sup]
+        rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
         exact le_inf (hI.triv L' hL' L hL h1) (hI.triv L' hL' L₂ hL₂ h2)
 
 open Classical in
@@ -226,7 +222,7 @@ theorem dich (h : Setting151c X Tb Xc) {I : Finset (Subgroup (MulAut V))}
         obtain ⟨L', hL', hnle⟩ := hex
         have hc := (hK.block_le_or_commV_le_fixV hI hL').resolve_left hnle
         rw [hfix0, le_bot_iff] at hc
-        exact hI.ne_bot L' hL' (eq_bot_of_commV_eq_bot hc)
+        exact hI.ne_bot L' hL' (FixVLat.eq_bot_of_commV_eq_bot hc)
     have hKX : K ≤ X := (hK.le_Jhat hI).trans (Jhat_le X)
     exact ⟨hfix, le_Xc_of_fixV_ne_bot h hKX hK.normalIn hfix,
       not_commV_le_closure h hKX hK.normalIn hKne hfix⟩

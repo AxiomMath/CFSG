@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.QuadDataOmega
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.TransData
 public import Certificates.Certificate25761
+import CFSG.Mathlib.Data.Nat.Init
+import Certificates.Kernel.M24QdQ.Check
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -28,7 +31,7 @@ theorem omegaW_pinned
         (∀ a ∈ A, (n * qdIota e qdOmega * n⁻¹) * a * (n * qdIota e qdOmega * n⁻¹)⁻¹ =
           (qdIota e qdOmega)⁻¹ * a * qdIota e qdOmega)) ∧
       ∀ a ∈ A, qdIota e qdOmega * a * (qdIota e qdOmega)⁻¹ = a → a = 1 := by
-  obtain ⟨hQlist, hQmem, hQhom, hQinj, hQfx⟩ := Certificates.certificate24849
+  obtain ⟨hQlist, hQmem, hQhom, hQinj, hQfx⟩ := CertificateChecks.KernelM24QdQ.qdQData
   obtain ⟨hωN, hω3, hωfree, hψ, henum⟩ := Certificates.certificate24848
   refine ⟨qdIota_mem_egNL e hAL he hωN.norm, ?_, ?_, ?_⟩
   · rw [← map_mul, ← map_mul, hω3, map_one]
@@ -47,8 +50,8 @@ theorem omegaW_pinned
       intro k hk j hj
       obtain ⟨hk1, hk2⟩ := hφ k hk
       obtain ⟨hj1, hj2⟩ := hφ j hj
-      obtain ⟨hkj1, hkj2⟩ := hφ (k ^^^ j) (qd_xor_lt_64 hk hj)
-      refine hQ' _ hkj1 _ (qd_xor_lt_64 hk1 hj1) ?_
+      obtain ⟨hkj1, hkj2⟩ := hφ (k ^^^ j) (Certificates.Kernel.RouteCK.xor_lt64 hk hj)
+      refine hQ' _ hkj1 _ (Certificates.Kernel.RouteCK.xor_lt64 hk1 hj1) ?_
       calc qdQ (φ (k ^^^ j)) = g * qdQ (k ^^^ j) * g⁻¹ := hkj2.symm
         _ = g * (qdQ k * qdQ j) * g⁻¹ := by
           rw [hQhom k (List.mem_range.2 hk) j (List.mem_range.2 hj)]
@@ -168,7 +171,7 @@ theorem sext3a6_of_type
     {G : Type} [Group G] {L A : Subgroup G} (h : SextetType L A) : Sext3A6 L A := by
   obtain ⟨hAL, e, he⟩ := h
   obtain ⟨hwN, hw3, -, hfix⟩ := omegaW_pinned e hAL he
-  obtain ⟨hna, hnb, ha3, hb3, x, hx, hxc⟩ := Certificates.certificate25761
+  obtain ⟨hna, hnb, ha3, hb3, x, hx, hxc⟩ := CertificateChecks.Batch25761.sext3Data_0
   refine ⟨qdIota e qdOmega, qdIota e sext3A, qdIota e sext3B, hwN,
     qdIota_mem_egNL e hAL he hna.norm, qdIota_mem_egNL e hAL he hnb.norm, hw3, ?_, ?_, hfix,
     omegaStrong_pinned e hAL he, qdIota e x, (qdIota_mem_A e he x).2 hx, Or.inl ?_⟩

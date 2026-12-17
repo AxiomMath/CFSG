@@ -5,6 +5,9 @@ public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusDoubleEdge
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.RankThree.Coprime.EvenCenterSectionCover
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusRootPair
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public noncomputable section
 
@@ -91,7 +94,7 @@ theorem exists_pow_card_add_one_eq_one {K K₂ : Type} [Field K] [Finite K] [Cha
   have hq1 : 1 ≤ Nat.card K := Nat.card_pos
   have heven : 2 ∣ Nat.card K := by
     have : Fintype K := Fintype.ofFinite K
-    have h0 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
+    have h0 : ((Fintype.card K : ℕ) : K) = 0 := Nat.cast_card_eq_zero K
     rw [Fintype.card_eq_nat_card] at h0
     exact (CharP.cast_eq_zero_iff K 2 _).1 h0
   have hq2' : 2 ≤ Nat.card K := Nat.le_of_dvd hq1 heven
@@ -214,7 +217,7 @@ theorem even_F4_qplus_A2_root_kernel_unitary_fixed_derived_group
   obtain ⟨-, -, -, -, htoriff, -, -, -, -, hconj⟩ :=
     even_F4_native_A2_root_groups_exact_SL3_restriction K₂ κ
   set J : Set (Fin Tag.F4.rank) := {κ.i, κ.j} with hJ
-  have hQC : subsystemGroup .F4 K₂ J ≤ adjointGroup .F4 K₂ := subsystemGroup_le_adjointGroup' J
+  have hQC : subsystemGroup .F4 K₂ J ≤ adjointGroup .F4 K₂ := subsystemGroup_le_adjointGroup_of_any J
   have hRQ : R ≤ subsystemGroup .F4 K₂ J := by
     rw [hR]
     exact inf_le_left
@@ -361,7 +364,7 @@ theorem even_F4_qplus_A2_root_kernel_unitary_fixed_derived_group
     have hQS := (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (F := K₂)
       (p := 2) (f := m) hcard le_rfl hnq).1
     have hQR : CFSG.IsQuasisimple R :=
-      CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm hQS
+      LocalCores.isQuasisimple_of_mulEquiv e.symm hQS
     exact ⟨hQR, hQR.1⟩
   have hRL : R ≤ standardLevi .F4 K₂ J := hRQ.trans (subsystemGroup_le_standardLevi J)
   have hconjcomm : ∀ h ∈ torusGroup .F4 K₂, ∀ (v : ModGL .F4 K₂)
@@ -454,7 +457,7 @@ theorem even_F4_qplus_A2_root_kernel_unitary_fixed_derived_group
   have : Fact p.Prime := ⟨hp⟩
   have hq4 : 4 ≤ Nat.card K := by
     have := Nat.le_of_dvd (Nat.succ_pos _) hpq
-    have := five_le_of_prime_of_three_lt hp hp3
+    have := five_le_of_prime hp hp3
     omega
   obtain ⟨hquasi, hperf⟩ := hq4part hq4
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hxT.1
@@ -463,9 +466,9 @@ theorem even_F4_qplus_A2_root_kernel_unitary_fixed_derived_group
     ext β
     constructor
     · rintro ⟨hβ, h1⟩
-      exact ⟨hβ, by rw [torusRootChar_rootDiagUnit b hβ, h1, Units.val_one]⟩
+      exact ⟨hβ, by rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b hβ, h1, Units.val_one]⟩
     · rintro ⟨hβ, h1⟩
-      rw [torusRootChar_rootDiagUnit b hβ, Units.val_eq_one] at h1
+      rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b hβ, Units.val_eq_one] at h1
       exact ⟨hβ, h1⟩
   have hob : orderOf b = p := (orderOf_rootDiagUnit b).symm.trans hx
   have hbp : b ^ p = 1 := hob ▸ pow_orderOf_eq_one b
@@ -496,8 +499,8 @@ theorem even_F4_qplus_A2_root_kernel_unitary_fixed_derived_group
     refine le_antisymm ?_ (hRperf.symm.le.trans (Subgroup.commutator_mono hRD hRD))
     rw [hR]
     exact le_inf ((Subgroup.commutator_mono hDle hDle).trans (commutator_standardLevi_le J))
-      ((commutator_self_le D).trans hDΓ)
-  have hlayer : CFSG.layer R = ⊤ := CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hquasi
+      ((Subgroup.commutator_le_self D).trans hDΓ)
+  have hlayer : CFSG.layer R = ⊤ := WholeGroup.layer_eq_top_of_isQuasisimple hquasi
   have hRne : R ≠ ⊥ := by
     intro hbot
     obtain ⟨-, hsimpQ, -⟩ := hquasi

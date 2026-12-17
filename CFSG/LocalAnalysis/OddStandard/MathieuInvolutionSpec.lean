@@ -148,14 +148,6 @@ theorem generatorTables_spec (hn : n < 2 ^ 32) {H : Subgroup (Equiv.Perm (Fin n)
   rw [hget, h1, h2]
   exact ⟨rep_toTable hn _, rep_toTable hn _, hH _ (List.getElem_mem hl')⟩
 
-theorem commT_iff {X Y : Table} {xg yg : Equiv.Perm (Fin n)} (hX : Rep n X xg) (hY : Rep n Y yg) :
-    commT n X Y = true ↔ xg * yg = yg * xg := by
-  refine ⟨eq_of_commT hX hY, fun h => ?_⟩
-  have h1 := Rep.compT hX hY
-  have h2 := Rep.compT hY hX
-  rw [h] at h1
-  exact tblEq_iff.2 fun i hi => (h1 i hi).trans (h2 i hi).symm
-
 @[expose] def commCountT (n : ℕ) (Ks : List Table) (x : Table) : ℕ :=
   Ks.countP fun y => commT n x y
 
@@ -348,7 +340,7 @@ theorem oddCoreRowsValid_of_check_card (hn : n < 2 ^ 32) (Q : RawSchreierDatum n
       refine Nat.mem_primeFactors.2 ⟨hq, hN ▸ hd, ?_⟩
       rintro rfl
       rw [Nat.primeFactors_zero] at hpf
-      exact Finset.insert_ne_empty _ _ hpf.symm
+      exact (Finset.insert_nonempty _ _).ne_empty hpf.symm
     rw [hpf] at hq'
     simpa [hq2] using hq'
 

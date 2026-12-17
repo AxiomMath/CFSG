@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeCentStruct
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -151,7 +152,7 @@ theorem exists_compat_beta
   have hs2 : s * s = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_mul, hs, Subgroup.coe_one]
-    exact clabelS_mul_clabelS u
+    exact HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS u
   have hsq : (SemidirectProduct.inl (ρ s).left * betaStarElt) ^ 2 = 1 := by
     rw [← hform, sq, ← map_mul ρ s s, hs2, map_one]
   rcases CFSG.Monster.B.E6.FieldInvF4.xor_conj_of_sq_eq_one hsq with ⟨⟨g, hg⟩, -⟩ | ⟨⟨g, hg⟩, -⟩
@@ -165,7 +166,7 @@ theorem exists_compat_beta
         (SemidirectProduct.inl g)⁻¹⁻¹ := by
       rw [hform]
       exact eq_conj_of_conj_eq hg
-    rw [hρs, CFSG.Monster.B.E6.FieldInvF4.card_centralizer_conj,
+    rw [hρs, natCard_centralizer_conj,
       CFSG.Monster.B.E6.FieldInvF4.card_centralizer_tStar] at hcs
     have hR := le_natCard_pairStab hP hT (u := u) hvu
     have hRC : Nat.card (vStab v ⊓ vStab u : Subgroup Shat) ≤

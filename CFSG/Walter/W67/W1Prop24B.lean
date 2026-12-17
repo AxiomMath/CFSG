@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.W67.W1Prop24A
 public import CFSG.Walter.W67.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,15 +13,6 @@ namespace CFSG.Walter.W67
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_normal (A B : Subgroup G) [A.Normal] :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ B)
-  rw [Subgroup.relIndex_sup_left, inf_eq_left.mpr le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [← h1, ← h2]
-  ring
 
 theorem Hyp.nonempty_iso_three (h : Hyp G) (hq : h.q = 3) :
     Nonempty (h.K ≃* PSL(2, GaloisField 3 1)) := by
@@ -29,12 +23,6 @@ theorem Hyp.nonempty_iso_three (h : Hyp G) (hq : h.q = 3) :
     subst hp hf
     exact e
   exact key (h.p_eq_three hq) (h.f_eq_one hq) ⟨h.iso⟩
-
-theorem odd_card_pPrimeCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.pPrimeCore 2 X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := CFSG.pPrimeCore_coprime_card (p := 2) (G := X)
-  rwa [Nat.coprime_two_left] at this
 
 namespace Frame
 
@@ -70,7 +58,7 @@ theorem K_inf_sup_le :
     h.K ⊓ (Y ⊔ CFSG.pPrimeCore 2 G) ≤ Y := by
   have := hY.normal
   set O := CFSG.pPrimeCore 2 G
-  have hO : Odd (Nat.card O) := odd_card_pPrimeCore G
+  have hO : Odd (Nat.card O) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G
   rintro x ⟨hxK, hxYO⟩
   have hON : O ≤ Subgroup.normalizer (Y : Set G) := by
     rw [Subgroup.normalizer_eq_top]; exact le_top
@@ -147,7 +135,7 @@ omit hidx in
 theorem card_sup_K :
     Nat.card (Y ⊔ h.K : Subgroup G) = 3 * Nat.card Y := by
   have := hY.normal
-  have h1 := card_sup_mul_card_inf_of_normal Y h.K
+  have h1 := pu_card_sup_mul_card_inf Y h.K
   rw [hY.inf_K_eq_T hq, fr.card_T, h.card_K_of_three hq] at h1
   omega
 
@@ -209,8 +197,8 @@ theorem assembly
       have hKEN : h.K ⊔ fr.E ≤
           Subgroup.normalizer ((Subgroup.zpowers h.J : Subgroup G) : Set G) := by
         intro m hm
-        refine JT.mem_normalizer_of_conj_mem fun j hj => ?_
-        rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with rfl | rfl
+        refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun j hj => ?_
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with rfl | rfl
         · rw [mul_one, mul_inv_cancel]; exact one_mem _
         · have hc := Subgroup.mem_centralizer_iff.mp (hdp.2.2 (Subgroup.mem_zpowers h.J)) m hm
           rw [hc, mul_inv_cancel_right]
@@ -218,7 +206,7 @@ theorem assembly
       obtain ⟨j, hj, m, hm, rfl⟩ := (mem_sup_iff_of_le_normalizer hKEN).mp hxH
       obtain ⟨k, hk, e, he, rfl⟩ := (mem_sup_iff_of_le_normalizer fr.E_le_normalizer_K).mp hm
       have hjL : j ∈ L := by
-        rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with rfl | rfl
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with rfl | rfl
         · exact one_mem _
         · exact Subgroup.mem_sup_left (hY.S_le fr.J_mem)
       have heL : e ∈ L := by

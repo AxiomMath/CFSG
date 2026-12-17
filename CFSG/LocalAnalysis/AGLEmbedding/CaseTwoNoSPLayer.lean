@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedNotConstrained
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

@@ -7,6 +7,7 @@ public import CFSG.LieType.Chevalley.E6SecondGraphFixedSubgroup
 public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
 public import CFSG.LieType.Chevalley.E6GraphFullDiagonalCoset
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,35 +15,6 @@ namespace CFSG.StandardType.NoOffTwE6Three
 
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Exceptional CFSG.Open CFSG.SeitzReduction.TwistedE6Pilot
-
-private theorem o3_etaAut_fixed_of_xiAut_fixed {f : ℕ} (hf : 1 ≤ f) {k K : Type} [Field k]
-    [Field K] [Algebra k K] [CharP K 2] (hk : Nat.card k = 2 ^ f)
-    (hK : Nat.card K = (2 ^ f) ^ 2) (σ : K →+* K) (hσ : ∀ c, σ c = c ^ 2 ^ f)
-    (x : ↥(graphFixedRootGroup TwistTag.E6 K σ))
-    (hx : xiAut σ (apply_apply_eq hK hσ) x = x) :
-    etaAut σ (apply_apply_eq hK hσ) x = x := by
-  obtain ⟨-, -, -, -, -, ⟨e₂, -, -, hsec⟩⟩ :=
-    even_E6_twisted_E6_second_graph_fixed_subgroup f hf k K hk hK σ hσ
-  obtain ⟨htJ, hJC', η₀, hη₀, -, -, -, hfixξ, -, -, -, -⟩ := hsec
-  obtain ⟨-, ⟨⟨η', hη', -, -, hfixJ, -⟩, -, -⟩⟩ :=
-    even_E6_twisted_E6_canonical_graph_fixed_subgroup f hf k K hk hK σ hσ
-  have hη₀e : η₀ = etaAut σ (apply_apply_eq hK hσ) :=
-    MulEquiv.ext fun g => Subtype.ext (by rw [hη₀, coe_etaAut])
-  have hη'e : η' = etaAut σ (apply_apply_eq hK hσ) :=
-    MulEquiv.ext fun g => Subtype.ext (by rw [hη', coe_etaAut])
-  have hξe : MulAut.conj (⟨_, hJC' htJ⟩ : ↥(graphFixedRootGroup TwistTag.E6 K σ)) * η₀ =
-      xiAut σ (apply_apply_eq hK hσ) := by
-    rw [hη₀e]
-    rfl
-  have hxfix : (MulAut.conj (⟨_, hJC' htJ⟩ : ↥(graphFixedRootGroup TwistTag.E6 K σ)) *
-      η₀) x = x := by
-    rw [hξe]
-    exact hx
-  have hxJ : (x : ModGL TwistTag.E6.tag K) ∈
-      (twistedFixedGroup TwistTag.E6 k (RingHom.id k)).map (baseChangeGL (algebraMap k K)) :=
-    ((hfixξ x).1 hxfix).1
-  have hfix' : η' x = x := (hfixJ x).2 hxJ
-  rwa [hη'e] at hfix'
 
 private theorem o3_exists_conj_of_commute {H : Type*} [Group H]
     (hinj : Function.Injective (MulAut.conj : H →* MulAut H))
@@ -60,7 +32,7 @@ private theorem o3_exists_conj_of_commute {H : Type*} [Group H]
     rw [hX'def] at hy
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
     obtain ⟨c, hc⟩ := hXI hx
-    exact ⟨φ c, by rw [← hc]; exact (mulAut_mul_conj_mul_inv φ c).symm⟩
+    exact ⟨φ c, by rw [← hc]; exact (Fischer.mul_conj_mul_inv φ c).symm⟩
   have hmap : Xh.map (MulAut.conj : H →* MulAut H) = X' :=
     Subgroup.map_comap_eq_self hX'I
   have hfirst : X.map (MulAut.conj φ).toMonoidHom = Xh.map (MulAut.conj : H →* MulAut H) := by
@@ -86,7 +58,7 @@ private theorem o3_exists_conj_of_commute {H : Type*} [Group H]
       rw [← hy]
       exact ht' y hyX
     have hconj : MulAut.conj (t' x) = MulAut.conj x := by
-      rw [← mulAut_mul_conj_mul_inv t' x, hcomm, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv t' x, hcomm, mul_inv_cancel_right]
     exact hinj hconj
   exact ⟨Xh, hfirst, hel, hcard, hfix⟩
 
@@ -155,7 +127,7 @@ theorem exists_conj_eq_map_conj_of_commute {f : ℕ} (hf : 1 ≤ f)
         rw [GaloisField.card 2 f (by omega)]
       obtain ⟨ι⟩ := CFSG.LieType.Chevalley.E6GraphFullCoset.nonempty_ringHom_of_card hf hk hK
       let : Algebra k (GaloisField 2 (2 * f)) := ι.toAlgebra
-      exact o3_etaAut_fixed_of_xiAut_fixed hf hk hK (frobQ 2 f) hσ x hfix
+      exact TwE6OuterGen.etaAut_apply_eq_of_xiAut_apply_eq hf hk hK (frobQ 2 f) hσ x hfix
   rw [← coe_etaAut (frobQ 2 f) (apply_apply_eq hK hσ) x, hgoal]
 
 end CFSG.StandardType.NoOffTwE6Three

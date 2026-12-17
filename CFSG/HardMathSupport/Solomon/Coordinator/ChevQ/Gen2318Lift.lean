@@ -104,7 +104,7 @@ theorem le_gammaPrime_of_fixed2 {B K : Subgroup X} (hperf : commutator ↥K = �
         rwa [actHom_mk] at this
       have h2 : ∃ j : ℕ, k' ^ (2 ^ j) = 1 := ⟨j', by rw [hk', ← map_pow, hk, map_one]⟩
       have h3 : k' = k := twoElem_unique hodd h2 ⟨j', hk⟩ h1
-      have h4 : (k' : X) = q * (k : X) * q⁻¹ := coe_normalizerMonoidHom K ⟨q, hqN⟩ k
+      have h4 : (k' : X) = q * (k : X) * q⁻¹ := actN_mk_coe K ⟨q, hqN⟩ k
       have h5 : q * (k : X) * q⁻¹ = (k : X) := by rw [← h4, h3]
       calc q * (k : X) = q * (k : X) * q⁻¹ * q := by group
         _ = (k : X) * q := by rw [h5]
@@ -191,7 +191,7 @@ theorem odd_center_gen2318 (hGA : CFSG.Open.GriessAllModelsStatement) {Y : Type}
     (hq : CFSG.Open.IsQuasisimple Y) (hQ : IsLieQuot Y Gen2318Index) :
     Odd (Nat.card (Subgroup.center Y)) := by
   obtain ⟨⟨d, hv⟩, hd, ⟨e⟩⟩ := hQ
-  have hq' := isQuasisimple_of_open_aux hq
+  have hq' := Quasithin.B1Red.isQuasisimple_of_open hq
   have key : ∀ {t : StatedLieTag} {n f : ℕ},
       CFSG.Models.LieModel (TauCeti.CFSGIndex.lie ⟨d, hv⟩).Group t n 2 f →
       Odd ((genericOrders t n 2 f).1 * (genericOrders t n 2 f).2 *

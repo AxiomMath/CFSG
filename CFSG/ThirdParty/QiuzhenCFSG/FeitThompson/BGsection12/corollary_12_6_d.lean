@@ -39,7 +39,7 @@ public theorem CFSG.corollary_12_6_d
     have hqE3 : q.val ∣ Nat.card E₃ :=
       hqX.trans (Subgroup.card_dvd_of_le hX_le_E3)
     exact hHallE3.p_in_pi_of_p_dvd_card q
-      (by simpa [natCard_subgroupOf_eq _ _ hE3E] using hqE3)
+      (by simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE3E] using hqE3)
   have hA_normX : A ≤ Subgroup.normalizer (X : Set G) :=
     section12_rankTwo_le_normalizer_of_le_E3_pre hM hEdata hA hX_le_E3
   have hCX : subgroupCentralizerIn (section10Msigma M) X = ⊥ :=

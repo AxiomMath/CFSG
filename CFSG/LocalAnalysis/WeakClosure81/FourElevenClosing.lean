@@ -13,7 +13,6 @@ public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.WeakCT.StandardPair
 public import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 public import CFSG.GH74.BNPair.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.L2.F1
 public import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
 public import CFSG.GH74.GLS.IVK.L2.Lemma19c
@@ -38,14 +37,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremC
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_19
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CoprimeActionNontrivialTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseComponentData
-public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character
-public import CFSG.Walter.J1
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+public import CFSG.Walter.J1.Local
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -122,7 +118,7 @@ theorem le_of_commutator_le_of_commuting_conj {L : Subgroup Q} [L.Normal] {p : �
   have hmapC : (Subgroup.centralizer ({zl} : Set ↥L)).map L.subtype =
       L ⊓ Subgroup.centralizer ({z} : Set Q) := by
     simpa [zl] using
-      CFSG.ClassicalInvolution.Models.SymplecticPairs.map_subtype_centralizer_singleton L zl
+      map_subtype_centralizer L zl
   have hEz_le_H : (Ez zl).map L.subtype ≤ H := by
     have h := Subgroup.map_mono (f := L.subtype) (Ez_le_commutator zl)
     rw [Subgroup.map_commutator, hmapC] at h
@@ -181,7 +177,7 @@ theorem le_of_centralizer_le_of_commuting_conj_three {L : Subgroup Q} [L.Normal]
   have hmapC : (Subgroup.centralizer ({zl} : Set ↥L)).map L.subtype =
       L ⊓ Subgroup.centralizer ({z} : Set Q) := by
     simpa [zl] using
-      CFSG.ClassicalInvolution.Models.SymplecticPairs.map_subtype_centralizer_singleton L zl
+      map_subtype_centralizer L zl
   have hO2z_le_H : (O2z zl).map L.subtype ≤ H := by
     have hcent : O2z zl ≤ Subgroup.centralizer ({zl} : Set ↥L) := by
       unfold O2z

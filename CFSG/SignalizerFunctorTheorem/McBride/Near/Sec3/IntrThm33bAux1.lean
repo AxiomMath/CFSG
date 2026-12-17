@@ -27,7 +27,7 @@ theorem inf_le_of_inf_dsub_le
   have hHN : Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) N :=
     sup_le (sup_le (hX₁X.trans hX) (inf_le_left.trans hX)) hA
   have hTadm : Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) (N ⊓ X₁) := hHN.inf (pair_admits_H hP)
-  rcases chief_dichotomy (pair_chief hP) hTadm inf_le_right with h1 | h1
+  rcases chief_dichotomy (Thm32.chief_of_mem_iPairsY hP) hTadm inf_le_right with h1 | h1
   · exact hcon h1
   · refine not_isSolvable_qimg_pair hP ?_
     have hX₁n : X₁ ≤ AChief.nrm X₂ := pair_le_nrm hP
@@ -257,21 +257,10 @@ theorem qimg_mem_iEset (h : NearAsolvAction p A X) (hX : X ≤ AChief.nrm N)
 
 open CFSG.SignalizerFunctorTheorem.Nonsolvable (oStar oStar_eq_comap_layer)
 
-theorem oStar_eq_top_iff_layer {H : Type*} [Group H] [Finite H] :
-    oStar H = ⊤ ↔ CFSG.layer (H ⧸ CFSG.solvableRadical H) = ⊤ := by
-  rw [oStar_eq_comap_layer]
-  constructor
-  · intro h
-    have := congrArg (Subgroup.map (QuotientGroup.mk' (CFSG.solvableRadical H))) h
-    rwa [Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _),
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at this
-  · intro h
-    rw [h, Subgroup.comap_top]
-
 theorem oStar_eq_top_of_surjective {H H' : Type*} [Group H] [Group H'] [Finite H]
     (hH : oStar H = ⊤) {f : H →* H'} (hf : Function.Surjective f) : oStar H' = ⊤ := by
   have : Finite H' := Finite.of_surjective f hf
-  rw [oStar_eq_top_iff_layer] at hH ⊢
+  rw [KAPI.oStar_eq_top_iff] at hH ⊢
   have hle : CFSG.solvableRadical H ≤ (CFSG.solvableRadical H').comap f :=
     Subgroup.map_le_iff_le_comap.mp (SolQuot.map_solvableRadical_le hf)
   let g : H ⧸ CFSG.solvableRadical H →* H' ⧸ CFSG.solvableRadical H' :=

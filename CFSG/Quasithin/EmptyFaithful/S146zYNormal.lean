@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.A3Structure36AQuasi
 
 public section
 
@@ -44,7 +49,7 @@ theorem normal_case_five (hR : NormalInputs) (hyp : SQTKHypCat Γ) (h36 : A36Cor
   have hinv := fun (W : Subgroup Γ) (hW : N ≤ Subgroup.normalizer (W : Set Γ)) =>
     inf_le_or_le_of_irreducible hPp hexp hNP hirr hW
   have hPD : P ≤ D := by
-    rcases hinv D (le_normalizer_of_normal hDn N) with h | h
+    rcases hinv D (sd_hBN hDn N) with h | h
     · exfalso
       have hPab : IsMulCommutative ↥P := IsPGroup.isMulCommutative_of_card_eq_prime_sq hcard
       have hcomm0 : ⁅P, P⁆ = ⊥ := Subgroup.commutator_self_eq_bot_iff.mpr hPab
@@ -53,16 +58,16 @@ theorem normal_case_five (hR : NormalInputs) (hyp : SQTKHypCat Γ) (h36 : A36Cor
       ·
         have hPL1 : P ⊓ L = ⊥ :=
           eq_bot_iff.mpr ((inf_le_inf_left P le_sup_left).trans hPD1.le)
-        exact false_of_normalizes' hrank hexp hc2 (le_normalizer_of_normal hLn P) hPL1 hpL
+        exact false_of_normalizes' hrank hexp hc2 (sd_hBN hLn P) hPL1 hpL
       · exact hR.outNoE25 p hp5 Γ L P hyp hLn hL hpL hPc hexp hcard hPD1
     · exact h
   have hPC : P ⊓ C ≤ ⁅P, P⁆ := by
-    rcases hinv C (le_normalizer_of_normal hCn N) with h | h
+    rcases hinv C (sd_hBN hCn N) with h | h
     · exact h
     · exact absurd h hLP
   have hZ : Nat.card (L ⊓ C : Subgroup Γ) = 1 ∨ Nat.card (L ⊓ C : Subgroup Γ) = 3 := by
-    rw [card_inf_centralizer]
-    exact card_center_of_a36Common' hL.1 (h36 L hLc).2.1
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer]
+    exact SBc13.card_center_of_quasisimple hL.1 (h36 L hLc).2.1
   have hPZ : P ⊓ (L ⊓ C) = ⊥ := by
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (hPp.to_le (inf_le_left : P ⊓ (L ⊓ C) ≤ P))
     have hdvd : Nat.card (P ⊓ (L ⊓ C) : Subgroup Γ) ∣ Nat.card (L ⊓ C : Subgroup Γ) :=
@@ -80,23 +85,23 @@ theorem normal_case_five (hR : NormalInputs) (hyp : SQTKHypCat Γ) (h36 : A36Cor
         have := Nat.le_of_dvd (by norm_num) hpd
         omega
   have hPL : P ≤ L := by
-    rcases hinv L (le_normalizer_of_normal hLn N) with h | h
+    rcases hinv L (sd_hBN hLn N) with h | h
     swap
     · exact h
     exfalso
     by_cases hpC : p ∣ Nat.card C
     · by_cases hPC1 : P ⊓ C = ⊥
-      · exact false_of_normalizes' hrank hexp hc2 (le_normalizer_of_normal hCn P) hPC1 hpC
+      · exact false_of_normalizes' hrank hexp hc2 (sd_hBN hCn P) hPC1 hpC
       by_cases hPL1 : P ⊓ L = ⊥
       · by_cases hpL : p ∣ Nat.card L
-        · exact false_of_normalizes' hrank hexp hc2 (le_normalizer_of_normal hLn P) hPL1 hpL
+        · exact false_of_normalizes' hrank hexp hc2 (sd_hBN hLn P) hPL1 hpL
         · apply hLP
           intro x hx
           exact mem_of_mem_sup_of_coprime (M := L) (M' := C) le_rfl hpL (hPD hx) (hexp x hx)
       have hle : (P ⊓ L) ⊔ (P ⊓ C) ≤ ⁅P, P⁆ := sup_le h hPC
       have hnorm : P ⊓ C ≤ Subgroup.normalizer ((P ⊓ L : Subgroup Γ) : Set Γ) :=
         le_normalizer_inf' (inf_le_left.trans Subgroup.le_normalizer)
-          (inf_le_right.trans (P134.centralizer_le_normalizer_self L))
+          (inf_le_right.trans (centralizer_le_normalizer_set L))
       have hdisj : Disjoint (P ⊓ L) (P ⊓ C) := by
         rw [disjoint_iff]
         refine eq_bot_iff.mpr fun x hx => ?_

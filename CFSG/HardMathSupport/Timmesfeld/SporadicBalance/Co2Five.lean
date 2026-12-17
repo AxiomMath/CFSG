@@ -4,6 +4,9 @@ public import CFSG.RankThree.Native.Co2FiveCentralizers
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Plane
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeKit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OuterTrivial
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Certificates.Kernel.Co2Five.LitStructures
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -92,24 +95,10 @@ theorem gLAPPrimeCoreOf_eq_bot_of_ambient [Finite G] {p : ℕ} (hp : p.Prime) {H
   · rw [Subgroup.card_map_of_injective H.subtype_injective]
     exact coprime_card_GLAPPrimeCoreOf hp _
 
-omit [Finite G] in
-theorem centralizer_eq_of_zpowers_eq {a b : G} (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  have e : ∀ c : G, Subgroup.centralizer ({c} : Set G) =
-      Subgroup.centralizer (Subgroup.zpowers c : Set G) := fun c => by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [e a, e b, h]
-
 end Generic
 
 section Co2Five
 
-
-theorem factorization_card_co2P_five : (Nat.card co2P).factorization 5 = 3 := by
-  rw [card_co2P, show (42305421312000 : ℕ) = 5 ^ 3 * 338443370496 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem eq_bot_of_le_co2FiveC0 {M : Subgroup (Equiv.Perm (Fin 2300))} (hMC : M ≤ co2FiveC0)
     (hMn : ∀ g ∈ co2FiveC0, ∀ m ∈ M, g * m * g⁻¹ ∈ M) (hM : Nat.Coprime 5 (Nat.card M)) :
@@ -174,8 +163,8 @@ theorem oPrimeCoreTrivialAt_co2P_five : OPrimeCoreTrivialAt 5 ↥co2P := by
       exact eq_bot_of_le_co2FiveC1 hM hMn hMc
   intro s hs
   have hso : orderOf (s : Equiv.Perm (Fin 2300)) = 5 := by rw [Subgroup.orderOf_coe]; exact hs
-  obtain ⟨g, hgP, hgQ⟩ := Co3T.exists_conj_mem_of_full hQP
-    (by rw [hQcard, factorization_card_co2P_five]; norm_num) s.2 hso
+  obtain ⟨g, hgP, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP
+    (by rw [hQcard, Co2FiveLit.factorization_card_co2P_five]; norm_num) s.2 hso
   set t := g⁻¹ * (s : Equiv.Perm (Fin 2300)) * g with htdef
   have htP : t ∈ co2P := co2P.mul_mem (co2P.mul_mem (co2P.inv_mem hgP) s.2) hgP
   have hto : orderOf t = 5 := by

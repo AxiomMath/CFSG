@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.A318PHatCore
 public import CFSG.RankThree.Asc83Table.Reduction
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -41,17 +43,6 @@ theorem HatData.of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L') (
           ext x
           simp [MulAut.conj_apply]
         rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, heq]
-
-theorem mem_zpowers_cube {G : Type*} [Group G] {c d : G} (hc : c ^ 3 = 1)
-    (hd : d ∈ Subgroup.zpowers c) : d = 1 ∨ d = c ∨ d = c ^ 2 := by
-  obtain ⟨k, hk⟩ := hd
-  have hk' : d = c ^ k := hk.symm
-  subst hk'
-  have h1 : c ^ k = c ^ (k % 3) := zpow_eq_zpow_emod' k hc
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg _ (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  rw [h1]
-  interval_cases (k % 3) <;> simp
 
 theorem exists_irr_of_conj {L : Type} [Group L] {a b n : L} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1)
     (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hba : b ≠ a) (hba2 : b ≠ a ^ 2)

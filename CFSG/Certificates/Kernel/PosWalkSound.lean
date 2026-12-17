@@ -10,13 +10,10 @@ namespace CFSG.KC.PosWalk
 
 open CFSG.KC.Loop CFSG.KS.PEnum
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem walkK_cons (Cl : Nat → Nat) (k l : Nat) (wd : List Nat) (x : Nat) :
     walkK Cl k (l :: wd) x = walkK Cl k wd (wstepK Cl k x l) := by
   change strictN (wstepK Cl k x l) (walkK Cl k wd) = _
-  rw [strictN_eq']
+  rw [KS.Ord.strictN_eqO]
 
 theorem walk_sound {α : Type*} {Cl : Nat → Nat} {T G : Nat → α} {pc : α → α → α} {k cnt : Nat}
     (hcl : ∀ x < cnt, ∀ l < k, wstepK Cl k x l < cnt ∧ T (wstepK Cl k x l) = pc (T x) (G l)) :
@@ -37,7 +34,7 @@ theorem pathPosK_succ (Cl PL : Nat → Nat) (k fuel x n : Nat) :
       wstepK Cl k (pathPosK Cl k PL fuel x (parOf PL (n + 1))) (labOf PL (n + 1)) := by
   change strictN (pathPosK Cl k PL fuel x (parOf PL (n + 1)))
     (fun p => wstepK Cl k p (labOf PL (n + 1))) = _
-  rw [strictN_eq']
+  rw [KS.Ord.strictN_eqO]
 
 theorem pathPos_sound {α : Type*} {Cl PL : Nat → Nat} {T G : Nat → α} {pc : α → α → α}
     {k cnt : Nat}

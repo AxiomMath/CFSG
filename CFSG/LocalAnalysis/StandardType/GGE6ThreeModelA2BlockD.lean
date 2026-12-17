@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelA2BlockB
 public import CFSG.RankThree.SteinbergR3ESL3RootPermutingFixed
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -22,40 +23,10 @@ section Helpers
 
 variable {K Ω : Type} [Field K] [Finite K] [Field Ω] [Algebra K Ω] [IsAlgClosure K Ω]
 
-omit [IsAlgClosure K Ω] in
-private theorem frobenius_algebraMap {Fr : Ω →+* Ω} (hFr : ∀ c, Fr c = c ^ Nat.card K)
-    (c : K) : Fr (algebraMap K Ω c) = algebraMap K Ω c := by
-  rw [hFr, ← map_pow]
-  have hpow : c ^ Nat.card K = c := by
-    have : Fintype K := Fintype.ofFinite K
-    rw [Nat.card_eq_fintype_card]
-    exact FiniteField.pow_card c
-  rw [hpow]
-
-private theorem frobE6_pinnedX {Fr : Ω →+* Ω} (γ : Fin Tag.E6.rank → ℤ) (c : Ω) :
-    frobE6 Fr (pinnedX Tag.E6 Ω γ c) = pinnedX Tag.E6 Ω γ (Fr c) := by
-  refine Units.ext ?_
-  change entrywiseHom Fr (pinnedX Tag.E6 Ω γ c : Module.End Ω (RootModule Tag.E6 Ω)) =
-    (pinnedX Tag.E6 Ω γ (Fr c) : Module.End Ω (RootModule Tag.E6 Ω))
-  exact entrywise_pinnedX Fr γ c
-
 private theorem frobE6_injective {Fr : Ω →+* Ω} : Function.Injective (frobE6 Fr) := by
   intro A B h
   refine Units.ext ?_
   exact entrywise_injective (σ := Fr) (congrArg Units.val h)
-
-private theorem frobE6_mem_rootSpan {Fr : Ω →+* Ω} {S : Set (Fin Tag.E6.rank → ℤ)}
-    {u : ModGL Tag.E6 Ω} (hu : u ∈ rootSpan Tag.E6 Ω S) :
-    frobE6 Fr u ∈ rootSpan Tag.E6 Ω S := by
-  rw [rootSpan_eq_closure] at hu ⊢
-  induction hu using Subgroup.closure_induction with
-  | mem x hx =>
-      obtain ⟨γ, hγ, c, rfl⟩ := hx
-      rw [frobE6_pinnedX]
-      exact Subgroup.subset_closure ⟨γ, hγ, Fr c, rfl⟩
-  | one => simp
-  | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
-  | inv x _ hx => rw [map_inv]; exact inv_mem hx
 
 omit [IsAlgClosure K Ω] in
 private theorem frobE6_baseChangeGL_eq {Fr : Ω →+* Ω}

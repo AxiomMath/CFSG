@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.N1322.MonoNormal2
 import Mathlib.GroupTheory.NoncommCoprod
 public import CFSG.RankThree.PartOne.S12.ReflThree
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -56,16 +58,13 @@ theorem P12_ne_Z (h2 : (2 : K) ≠ 0) : (permMono (swap 1 2) : GL (Fin 3) K) ≠
   rw [permMono_apply] at h
   have := congrFun (mono_injective h).2 1
   simp [zU, epsU] at this
-  exact neg_one_ne_one h2 this.symm
+  exact neg_one_ne_one_units_of_two_ne_zero h2 this.symm
 
 theorem P12_ne_P01 : (permMono (swap 1 2) : GL (Fin 3) K) ≠ permMono (swap 0 1) := by
   intro h
   rw [permMono_apply, permMono_apply] at h
   have := (mono_injective h).1
   revert this
-  decide
-
-theorem perm4_center : ∀ τ : Perm (Fin 4), (∀ σ : Perm (Fin 4), σ * τ = τ * σ) → τ = 1 := by
   decide
 
 theorem mult_two_cases : ∀ a : Multiplicative (ZMod 2), a = 1 ∨ Multiplicative.toAdd a = 1 := by
@@ -130,7 +129,7 @@ theorem mono_normal (h2 : (2 : K) ≠ 0) {d : CoreData K} (h : MonoHyp d) (hm : 
     have h'' : (mono 1 (fun _ => (-1 : Kˣ)) : GL (Fin 3) K) = 1 := congrArg Subtype.val h'
     rw [← mono_one] at h''
     have := congrFun (mono_injective h'').2 0
-    exact neg_one_ne_one h2 this
+    exact neg_one_ne_one_units_of_two_ne_zero h2 this
   have hcentral : ∀ w : d.X, Commute m w := by
     intro w
     apply Subtype.ext
@@ -171,7 +170,7 @@ theorem mono_normal (h2 : (2 : K) ≠ 0) {d : CoreData K} (h : MonoHyp d) (hm : 
         have := eq_inv_of_mul_eq_one_right hφ
         rw [this]; exact inv_eq_of_mul_eq_one_right hm2
       have hτ : τ = 1 := by
-        apply perm4_center
+        apply center_perm_four
         intro σ
         apply hΨinj
         rw [map_mul, map_mul, hΨτ]

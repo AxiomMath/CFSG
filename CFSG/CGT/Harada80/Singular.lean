@@ -359,7 +359,7 @@ omit [Finite G] in
 theorem pCoreOf_centralizer_conj {x y g : G} (h : g * x * g⁻¹ = y) :
     pCoreOf 2 (Subgroup.centralizer ({y} : Set G)) =
       (pCoreOf 2 (Subgroup.centralizer ({x} : Set G))).map (MulAut.conj g).toMonoidHom := by
-  rw [← h, ← CFSG.QuasiDihedralFusion.map_conj_centralizer_singleton g x]
+  rw [← h, ← map_conj_cen g x]
   exact CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 (MulAut.conj g)
     (Subgroup.centralizer ({x} : Set G))
 

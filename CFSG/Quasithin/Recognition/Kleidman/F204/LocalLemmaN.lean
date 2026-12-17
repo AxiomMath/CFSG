@@ -30,7 +30,7 @@ theorem four_le_relIndex_A (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P2 L1
       (M ⊓ Subgroup.centralizer {x}).relIndex M :=
     Subgroup.relIndex_le_of_le_left (L := M) hle Subgroup.index_ne_zero_of_finite
   suffices h : 3 ≤ (M ⊓ Subgroup.centralizer {x ^ j}).relIndex M by
-    have hp2 : IsPGroup 2 M := F7.isPGroup_of_isElemAbelian hM
+    have hp2 : IsPGroup 2 M := G92.isPGroup_two_of_elem hM
     have hdvd : (M ⊓ Subgroup.centralizer {x ^ j}).relIndex M ∣ Nat.card M := by
       have := Subgroup.relIndex_mul_card (H := M ⊓ Subgroup.centralizer {x ^ j}) (K := M)
       rw [inf_eq_left.mpr inf_le_left] at this

@@ -124,10 +124,10 @@ theorem card_B : Nat.card H.B = 336 := by
   have hBeq : H.B = H.NL ⊔ zpowers H.z := by
     refine le_antisymm (fun x hx => ?_) (sup_le H.NL_le_B (zpowers_le.2 H.z_mem_B))
     rcases H.mem_B_iff.1 hx with h | h
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have : x = (x * H.z) * H.z⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_left h) (inv_mem (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left h) (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))
   have hz : zpowers H.z ≤ centralizer (H.NL : Set G) :=
     zpowers_le.2 (Subgroup.mem_centralizer_iff.2 fun x hx =>
       H.comm_z (H.mem_NL_iff.1 hx).1)

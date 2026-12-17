@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP2Thm7b
 public import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -35,15 +36,6 @@ theorem comm_of_mul_self_eq_one {a b z : G} (ha : a * a = z) (hb : b * b = z) (h
     _ = b * a * (z * z) := by group
     _ = b * a := by rw [hz]; group
 
-theorem mem_closure_fst {x y w : G} : x ∈ Subgroup.closure ({x, y, w} : Set G) :=
-  Subgroup.subset_closure (by simp)
-
-theorem mem_closure_snd {x y w : G} : y ∈ Subgroup.closure ({x, y, w} : Set G) :=
-  Subgroup.subset_closure (by simp)
-
-theorem mem_closure_thd {x y w : G} : w ∈ Subgroup.closure ({x, y, w} : Set G) :=
-  Subgroup.subset_closure (by simp)
-
 end T7B
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
@@ -58,13 +50,13 @@ theorem hzK₃ (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) : IsUniqueInvolutio
   isUniqueInvolution_of_mem_twinSet h.std.hz h.hK₃
 
 theorem sq₁ (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₁ = z :=
-  T7A.sq_eq_of_orderOf_four h.std.hz h.hu₁.1 h.hu₁.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.std.hz h.hu₁.1 h.hu₁.2
 
 theorem sq₂ (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) : u₂ * u₂ = z :=
-  T7A.sq_eq_of_orderOf_four h.hzK' h.hu₂.1 h.hu₂.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hzK' h.hu₂.1 h.hu₂.2
 
 theorem sq₃ (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) : u₃ * u₃ = z :=
-  T7A.sq_eq_of_orderOf_four h.hzK₃ h.hu₃.1 h.hu₃.2
+  Uniform.U4.mul_self_eq_of_orderOf_four h.hzK₃ h.hu₃.1 h.hu₃.2
 
 theorem comm_z₁ (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) : z * u₁ = u₁ * z :=
   e189_commute_of_mem h.std.hz h.hu₁.1
@@ -76,10 +68,10 @@ theorem comm_z₃ (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) : z * u₃ = u�
   e189_commute_of_mem h.hzK₃ h.hu₃.1
 
 theorem sq_12 (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) : (u₁ * u₂) * (u₁ * u₂) = 1 :=
-  h.hB.2 _ T7B.mem_closure_fst
+  h.hB.2 _ mem_closure_fst
 
 theorem sq_23 (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) : (u₂ * u₃) * (u₂ * u₃) = 1 :=
-  h.hB.2 _ T7B.mem_closure_thd
+  h.hB.2 _ mem_closure_thd
 
 theorem comm₁₂ (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) : u₁ * u₂ = u₂ * u₁ :=
   T7B.comm_of_mul_self_eq_one h.sq₁ h.sq₂ h.std.hz.sq h.comm_z₁ h.sq_12
@@ -100,8 +92,8 @@ theorem eq_13 (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) :
 theorem mem_B_13 (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) :
     u₁ * u₃ ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [h.eq_13]
-  exact Subgroup.mul_mem _ T7B.mem_closure_snd
-    (Subgroup.mul_mem _ T7B.mem_closure_fst T7B.mem_closure_thd)
+  exact Subgroup.mul_mem _ mem_closure_snd
+    (Subgroup.mul_mem _ mem_closure_fst mem_closure_thd)
 
 theorem sq_13 (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) : (u₁ * u₃) * (u₁ * u₃) = 1 :=
   h.hB.2 _ h.mem_B_13
@@ -115,8 +107,8 @@ theorem closure_rotate (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) :
   apply le_antisymm
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl | rfl)
-    · exact T7B.mem_closure_thd
-    · exact T7B.mem_closure_snd
+    · exact mem_closure_thd
+    · exact mem_closure_snd
     · rw [← h.comm₁₃]
       exact h.mem_B_13
   · rw [Subgroup.closure_le]
@@ -146,8 +138,8 @@ theorem closure_swap (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) :
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl | rfl)
     · rw [← h.comm₁₂]
-      exact T7B.mem_closure_fst
-    · exact T7B.mem_closure_snd
+      exact mem_closure_fst
+    · exact mem_closure_snd
     · exact h.mem_B_13
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl | rfl)

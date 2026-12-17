@@ -38,10 +38,10 @@ theorem nine3_config (h : Nine3T79Setup V T A K S X p g x) {ρ : ↥K →* Equiv
   have hUc0 : (1 : ZMod p) ≠ 0 := one_ne_zero
   obtain ⟨e, heU, heR⟩ : ∃ e ∈ U, e ∉ pCoreOf 2 K := by
     obtain ⟨-, -, -, hnle⟩ := mem_omegaSet.mp hUΩ.1
-    exact IsConcreteLE.not_le_iff_exists.mp hnle
+    exact not_le_iff_exists_mem_notMem.mp hnle
   obtain ⟨a, haA, haR⟩ : ∃ a ∈ A, a ∉ pCoreOf 2 K := by
     obtain ⟨-, -, -, hnle⟩ := mem_omegaSet.mp hAΩ.1
-    exact IsConcreteLE.not_le_iff_exists.mp hnle
+    exact not_le_iff_exists_mem_notMem.mp hnle
   have hcard2 : 2 ≤ Nat.card ↥(nineOmegaIn V K S) := by
     obtain ⟨n, hn1, hn2⟩ := Nine3Core.card_nineOmegaIn hc.core
     have h2n : 2 ^ n = 2 ∨ 2 ^ n = 4 := by
@@ -79,7 +79,7 @@ theorem nine3_config (h : Nine3T79Setup V T A K S X p g x) {ρ : ↥K →* Equiv
     intro hle
     obtain ⟨y, hyA'g, hyR⟩ : ∃ y ∈ conjSubgroup A' g⁻¹, y ∉ pCoreOf 2 K := by
       obtain ⟨-, -, -, hnle⟩ := mem_omegaSet.mp hA'ginv_Ω.1
-      exact IsConcreteLE.not_le_iff_exists.mp hnle
+      exact not_le_iff_exists_mem_notMem.mp hnle
     have hyconj : g⁻¹ * y * g ∈ A' := by simpa using mem_conjSubgroup_iff.mp hyA'g
     have hyRg : g⁻¹ * y * g ∈ conjSubgroup (pCoreOf 2 K) g := hle hyconj
     have hy : y ∈ pCoreOf 2 K := by
@@ -105,7 +105,7 @@ theorem nine3_config (h : Nine3T79Setup V T A K S X p g x) {ρ : ↥K →* Equiv
     · exact hA'notleR (le_trans hle inf_le_right)
     · exact hA'notleRg (le_trans hle inf_le_right)
   obtain ⟨v, hvV, hvO0⟩ : ∃ v ∈ V, v ∉ pCoreOf 2 (nineH0 V K g) :=
-    IsConcreteLE.not_le_iff_exists.mp (nine3_dcal_not_le_pCore h hV0).1
+    not_le_iff_exists_mem_notMem.mp (nine3_dcal_not_le_pCore h hV0).1
   have hHnorm : nineH V K ≤
       Subgroup.normalizer ((pCoreOf 2 (nineH0 V K g) ⊓ nineH V K : Subgroup G) : Set G) :=
     (le_inf ((le_sup_left : nineH V K ≤ nineH0 V K g).trans

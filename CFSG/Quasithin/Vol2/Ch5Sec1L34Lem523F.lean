@@ -97,7 +97,7 @@ theorem commutator_mem_centralizer_of_mem_centralizer_autOn {Γ : Type*} [Group 
     group
   rw [Subgroup.mem_centralizer_iff]
   intro w hw
-  have h1 := conjAct_coe_apply W (⟨x, hxN⟩ * ⟨k, hkN⟩ * ⟨x, hxN⟩⁻¹ * ⟨k, hkN⟩⁻¹) ⟨w, hw⟩
+  have h1 := AutOn.coe_conjAct_apply W (⟨x, hxN⟩ * ⟨k, hkN⟩ * ⟨x, hxN⟩⁻¹ * ⟨k, hkN⟩⁻¹) ⟨w, hw⟩
   rw [hg1, MulAut.one_apply] at h1
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h1
   have h2 := congrArg (· * (x * k * x⁻¹ * k⁻¹)) h1

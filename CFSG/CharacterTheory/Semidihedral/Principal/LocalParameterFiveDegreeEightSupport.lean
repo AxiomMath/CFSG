@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveRegular
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -85,7 +87,7 @@ theorem card_dvd_of_faithful_rational_degree_eight {C : Type} [Group C] [Finite 
   have hfac : ∀ p : ℕ, (Nat.card C).factorization p =
       (240 : ℕ).factorization p + (Nat.card N).factorization p := by
     intro p
-    rw [hC, Nat.factorization_mul (by norm_num) hN0, Finsupp.add_apply]
+    rw [hC, Nat.factorization_mul (by norm_num) hN0, add_apply]
   have hsyl : ∀ (p : ℕ) [Fact p.Prime], p ^ (Nat.card C).factorization p ∣
       p ^ (8 / (p - 1)) * (8 / (p - 1)).factorial := by
     intro p _
@@ -259,7 +261,7 @@ theorem negative_eigenspace_degree_eight {G : Type} [Group G] [Fintype G] [IsSim
       rw [hNθ u hu] at h'
       linear_combination 2 * h'
     have hVu : V.representation u = 1 := by
-      apply CFSG.Section1.finite_order_eq_one_of_trace_eq_finrank (V.representation u)
+      apply BenderGlauberman.finite_order_eq_one_of_trace_eq_finrank (V.representation u)
         (orderOf_pos (u : G)).ne'
       · rw [← map_pow, pow_orderOf_eq_one, map_one]
       · change V.character u = _
@@ -346,7 +348,7 @@ theorem local_parameter_five_degree_eight_of_family
       B.val.map (fun c => Module.finrank ℂ (basis.representation c).vector) =
         {1, 125, 21, 105, 20, 126, 126, 126} := by
   intro B
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨-, ht2, -, -, -, -⟩ := supplied_t_s_facts hn fS ht
   obtain ⟨hn4, hCt, -, hrows⟩ := local_parameter_five_rows_of_family n hn S fS t ht hnonab

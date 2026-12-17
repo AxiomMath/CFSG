@@ -5,6 +5,8 @@ public import Certificates.Kernel.Sporadic.OddCore.SuzRFF
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic_2
 
 public section
 
@@ -26,11 +28,6 @@ local notation "cn" => canonK 1782 11 (mask 11) (1782 * 11)
 local notation "ie" => invEqK 1782 11 (mask 11) (1782 * 11)
 local notation "T1" => SuzInvT1.F 0
 
-theorem allN_congr {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) : allN n f = allN n g := by
-  refine Bool.eq_iff_iff.2 ?_
-  rw [CFSG.KS.Raw.Orb.allN_iff, CFSG.KS.Raw.Orb.allN_iff]
-  exact ⟨fun h' i hi => (h i hi) ▸ h' i hi, fun h' i hi => (h i hi).symm ▸ h' i hi⟩
-
 theorem all_gens (f : Tab → Bool) : s1Gens.all f = allN 4 (fun j => f s1Gens[j]!) := by
   refine Bool.eq_iff_iff.2 ?_
   rw [Array.all_eq_true, CFSG.KS.Raw.Orb.allN_iff]
@@ -50,7 +47,7 @@ theorem tabs_size : s1Enum.tabs.size = 8192 := by
 
 theorem pT {k : Nat} (hk : k < 8192) : P s1Enum.tabs[k]! (SuzRFS.T k) := by
   unfold s1Enum
-  rw [sE.1, rec_tabs (by rw [kCnt.2.2.2.2]; exact hk)]
+  rw [sE.1, SuzFb.rec_tabs (by rw [kCnt.2.2.2.2]; exact hk)]
   exact ⟨rfl, canS hk⟩
 
 theorem inv5 : ie Suz2306.B0 (SuzPairT 0) = true ∧ ie Suz2306.B1 (SuzPairT 1) = true ∧
@@ -130,19 +127,19 @@ theorem wit {k : Nat} (hk : k < 8192) :
   rw [e] at h
   have h2 : strictB (SuzRFS.T k) (fun X =>
       bAnd(zK X (wg SuzPairWZ k), z2K X (wg SuzPairW2 k))) = true := h
-  simp only [sB] at h2
+  simp only [CFSG.KS.PF.strictB_eqP] at h2
   exact band h2
 
 theorem ne_of_neC {X Y p : Nat} (hX : cn X = true) (hY : cn Y = true) (hp : p < 1782)
     (h : neC X Y p = true) : Nat.beq (pc X Y) (pc Y X) = false := by
-  refine beq_false fun e => not_beq h ?_
+  refine CFSG.KC.SlpM.chk_beq_false fun e => CFSG.ne_of_not_beq h ?_
   rw [← pg_pc hX hY hp, e, pg_pc hY hX hp]
 
 theorem ne_of_neZ {X Y q : Nat} (hX : cn X = true) (hY : cn Y = true) (hq : q < 1782)
     (h : neZ X Y q = true) : Nat.beq (pc X Y) (pc T1 (pc Y X)) = false := by
   have hYX : cn (pc Y X) = true := (pc' (a := unpack 1782 11 Y) (b := unpack 1782 11 X)
     ⟨rfl, hY⟩ ⟨rfl, hX⟩).2
-  refine beq_false fun e => not_beq h ?_
+  refine CFSG.KC.SlpM.chk_beq_false fun e => CFSG.ne_of_not_beq h ?_
   rw [← pg_pc hX hY hq, e, pg_pc pt1.2 hYX hq, pg_pc hY hX hq]
 
 theorem zK_sound {X e : Nat} (hX : cn X = true) (h : zK X e = true) :
@@ -150,13 +147,13 @@ theorem zK_sound {X e : Nat} (hX : cn X = true) (h : zK X e = true) :
   unfold zK at h
   by_cases h0 : e = 0
   · have hb : Nat.beq e 0 = true := by rw [h0]; rfl
-    rw [bif_t hb h, hb]
-  · have h' := bif_f (beq_false h0) h
-    simp only [sB] at h'
+    rw [Raw.bIf_of_true hb h, hb]
+  · have h' := CFSG.bif_f (CFSG.KC.SlpM.chk_beq_false h0) h
+    simp only [CFSG.KS.PF.strictB_eqP] at h'
     obtain ⟨hj, h2⟩ := band h'
     obtain ⟨hp, hn⟩ := band h2
     have hj' := Nat.blt_eq.mp hj
-    rw [beq_false h0]
+    rw [CFSG.KC.SlpM.chk_beq_false h0]
     refine Bool.eq_false_iff.2 fun ha => ?_
     have hc := CFSG.KS.Raw.Orb.allN_iff.1 ha _ hj'
     rw [ne_of_neC hX (pGen hj').2 (Nat.blt_eq.mp hp) hn] at hc
@@ -168,15 +165,15 @@ theorem z2K_sound {X e : Nat} (hX : cn X = true) (h : z2K X e = true) :
   unfold z2K at h
   by_cases h0 : e = 0
   · have hb : Nat.beq e 0 = true := by rw [h0]; rfl
-    rw [bif_t hb h, hb]
-  · have h' := bif_f (beq_false h0) h
-    simp only [sB] at h'
+    rw [Raw.bIf_of_true hb h, hb]
+  · have h' := CFSG.bif_f (CFSG.KC.SlpM.chk_beq_false h0) h
+    simp only [CFSG.KS.PF.strictB_eqP] at h'
     obtain ⟨hj, h2⟩ := band h'
     obtain ⟨hp, h3⟩ := band h2
     obtain ⟨hq, h4⟩ := band h3
     obtain ⟨hn, hz⟩ := band h4
     have hj' := Nat.blt_eq.mp hj
-    rw [beq_false h0]
+    rw [CFSG.KC.SlpM.chk_beq_false h0]
     refine Bool.eq_false_iff.2 fun ha => ?_
     have hc := CFSG.KS.Raw.Orb.allN_iff.1 ha _ hj'
     rw [ne_of_neC hX (pGen hj').2 (Nat.blt_eq.mp hp) hn,
@@ -217,7 +214,7 @@ theorem center_true : centerOK () = true := by
   rw [List.filter_congr (q := fun k => Nat.beq (wg SuzPairWZ k) 0) fun k hk => ?_, sel_spec kSelZ]
   · rfl
   · have hk' := List.mem_range.1 hk
-    rw [all_gens, allN_congr (g := fun j => Nat.beq (pc (SuzRFS.T k) (SuzRFS.G j))
+    rw [all_gens, CFSG.KC.U43Case.allN_congr (g := fun j => Nat.beq (pc (SuzRFS.T k) (SuzRFS.G j))
       (pc (SuzRFS.G j) (SuzRFS.T k))) fun j hj => commT_P (pT hk') (pGen hj)]
     exact zK_sound (canS hk') (wit hk').1
 
@@ -226,7 +223,7 @@ theorem z2_true : z2OK () = true := by
   rw [List.filter_congr (q := fun k => Nat.beq (wg SuzPairW2 k) 0) fun k hk => ?_, sel_spec kSel2]
   · rfl
   · have hk' := List.mem_range.1 hk
-    rw [all_gens, allN_congr (g := fun j => Nat.beq (pc (SuzRFS.T k) (SuzRFS.G j))
+    rw [all_gens, CFSG.KC.U43Case.allN_congr (g := fun j => Nat.beq (pc (SuzRFS.T k) (SuzRFS.G j))
       (pc (SuzRFS.G j) (SuzRFS.T k)) || Nat.beq (pc (SuzRFS.T k) (SuzRFS.G j))
         (pc T1 (pc (SuzRFS.G j) (SuzRFS.T k)))) fun j hj => by
       rw [commT_P (pT hk') (pGen hj), commZT_P (pT hk') (pGen hj)]]

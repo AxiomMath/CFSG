@@ -205,7 +205,7 @@ theorem testBit_imgM {P : Nat} {x : Equiv.Perm (Fin 360)} (hP : Orb.PRep 360 9 P
     (imgM P s).testBit y = true ↔ ∃ z : Fin 360, s.testBit z = true ∧ (x z).val = y := by
   unfold imgM
   rw [Orb.foldN_eq]
-  simp only [Orb.nIf_eq]
+  simp only [SlpM.chk_nIf]
   rw [testBit_foldImg]
   constructor
   · rintro ⟨z, hz, hb, he⟩
@@ -235,7 +235,7 @@ theorem testBit_imgW (hG : GRep G g) {B : List Nat} (hB : ∀ x ∈ B, x < 360) 
       exact hz
   | c :: w, y => by
     change (strictN (imgW G w (maskL B)) (fun t => imgM (gl G c) t)).testBit y = true ↔ _
-    rw [Orb.strictN_eq, testBit_imgM (hG c)]
+    rw [QMdlK.strictN_q, testBit_imgM (hG c)]
     constructor
     · rintro ⟨z, hz, hzy⟩
       obtain ⟨u, hu, huz⟩ := (testBit_imgW hG hB w z).1 hz

@@ -915,7 +915,7 @@ theorem isCoatom_centralizer_unitaryInvT_SU (h : UnitaryFieldData p f K) (hp2 : 
     fun v => unitaryInvT_apply_lineInv h v
   refine ⟨centralizer_unitaryInvT_ne_top h hp2, ?_⟩
   intro H hH
-  obtain ⟨u, huH, huC⟩ := _root_.IsConcreteLE.exists_of_lt hH
+  obtain ⟨u, huH, huC⟩ := _root_.exists_mem_notMem_of_lt hH
   let m : Fin 3 → K := u • x
   have huIso : ∀ a b, stdHermForm h 3 (u • a) (u • b) = stdHermForm h 3 a b := by
     intro a b

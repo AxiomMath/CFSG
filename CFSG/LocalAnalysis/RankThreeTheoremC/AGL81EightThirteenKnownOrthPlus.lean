@@ -139,14 +139,14 @@ private theorem g₂_conj : g₂ * t₁ * g₂⁻¹ = t₁ ∧ g₂ * s * g₂�
   decide +kernel
 
 private theorem g₁_mem : g₁ ∈ Subgroup.normalizer (X₁ : Set OM) := by
-  refine mem_normalizer_sup_zpowers ?_ ?_
+  refine RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup ?_ ?_
   · rw [g₁_conj.1]
     exact Subgroup.pow_mem _ (Subgroup.mem_sup_right (Subgroup.mem_zpowers _)) 2
   · rw [g₁_conj.2]
     exact Subgroup.pow_mem _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers _)) 2
 
 private theorem g₂_mem : g₂ ∈ Subgroup.normalizer (X₂ : Set OM) := by
-  refine mem_normalizer_sup_zpowers ?_ ?_
+  refine RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup ?_ ?_
   · rw [g₂_conj.1]
     exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
   · rw [g₂_conj.2]

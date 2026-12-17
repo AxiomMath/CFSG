@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Dvd
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -74,7 +75,7 @@ theorem card_le_of_inndiag (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     {E : Subgroup (MulAut (TwE6Delta.RecipeR K n))} (hE : IsElemAbelian 3 E) :
     Nat.card E ≤ 3 ^ 7 ∧ (¬ 3 ∣ n → Nat.card E ≤ 3 ^ 6) := by
   refine ⟨?_, fun h3n => hX E hE (le_recipeJ_of_not_dvd hn hK h3n hE)⟩
-  have hEJ := hX _ (TableB.isElemAbelian_mono hE inf_le_left) fun φ hφ => hφ.2
+  have hEJ := hX _ (RankThree.PartTwo.Sec5.isElemAbelian_of_le hE inf_le_left) fun φ hφ => hφ.2
   calc Nat.card E ≤ 3 * Nat.card (E ⊓ recipeJ K n :
         Subgroup (MulAut (TwE6Delta.RecipeR K n))) := card_le_three_mul_inf hn hK hE
     _ ≤ 3 * 3 ^ 6 := Nat.mul_le_mul_left _ hEJ

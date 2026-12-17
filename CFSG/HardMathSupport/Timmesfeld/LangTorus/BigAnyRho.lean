@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyTorus
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleLang
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -28,18 +29,11 @@ structure LangSetup.HexStep (S : LangSetup τ L p) : Prop where
 
 variable (S : LangSetup τ L p)
 
-theorem hexR_iter_neg (j : ℕ) (x : Fin τ.rank → ℤ) :
-    (S.ρ : (Fin τ.rank → ℤ) → _)^[j] (-x) = -((S.ρ : (Fin τ.rank → ℤ) → _)^[j] x) := by
-  induction j generalizing x with
-  | zero => rfl
-  | succ j ih =>
-    rw [Function.iterate_succ_apply, Function.iterate_succ_apply, S.frob.neg_eq, ih]
-
 theorem hexR_form01 (h : S.HexStep) (hτ : SimplyLacedTag τ) {γ : Fin τ.rank → ℤ}
     (hγ : IsRoot τ γ) : iform γ (S.ρ γ) = 1 := by
   have h1 : iform (S.ρ γ) (S.ρ (S.ρ γ)) = iform γ (S.ρ γ) := S.frob.iform_eq γ (S.ρ γ)
   rw [h.rel6 γ hγ, iform_sub_right, iform_comm (S.ρ γ) γ,
-    iform_self_eq_two hτ ((S.frob.isRoot_iff γ).2 hγ)] at h1
+    outer_iform_self_of_simplyLaced hτ ((S.frob.isRoot_iff γ).2 hγ)] at h1
   omega
 
 theorem hexR_rho3 (h : S.HexStep) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
@@ -52,7 +46,7 @@ theorem hexR_iter_add3 (h : S.HexStep) {δ : Fin τ.rank → ℤ} (hδ : IsRoot 
     (S.ρ : (Fin τ.rank → ℤ) → _)^[j + 3] δ = -((S.ρ : (Fin τ.rank → ℤ) → _)^[j] δ) := by
   rw [Function.iterate_add_apply]
   have : (S.ρ : (Fin τ.rank → ℤ) → _)^[3] δ = -δ := hexR_rho3 S h hδ
-  rw [this, hexR_iter_neg]
+  rw [this, rho_iterate_neg]
 
 theorem hexR_iter_six (h : S.HexStep) {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) :
     (S.ρ : (Fin τ.rank → ℤ) → _)^[6] δ = δ := by

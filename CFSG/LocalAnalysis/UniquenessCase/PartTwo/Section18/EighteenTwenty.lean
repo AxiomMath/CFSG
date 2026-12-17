@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenEighteen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.GammaTwoBarHyp18
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20a
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem eighteen_twenty_false (D : Data G) (V₀ V : Subgroup G) (p : ℕ) (L : 
   have hrm : ((4 * S17.nOf L - 1 + mSub V₀ : ℕ) : ℕ∞) < rMV D.M V :=
     lt_of_lt_of_le (by exact_mod_cast (by omega : 4 * S17.nOf L - 1 + mSub V₀ <
       4 * S17.nOf L + 1)) hr
-  have hMne : D.M ≠ ⊤ := uc22p20a_M_ne_top D
+  have hMne : D.M ≠ ⊤ := UC22.uc22br4_M_ne_top D
   have hrMVle : rMV D.M V ≤ (mSub V : ℕ∞) := by
     have hCbot : ¬ Subgroup.centralizer ((⊥ : Subgroup G) : Set G) ≤ D.M := by
       rw [show Subgroup.centralizer ((⊥ : Subgroup G) : Set G) = ⊤ by simp]

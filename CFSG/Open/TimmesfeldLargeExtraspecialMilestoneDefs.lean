@@ -94,3 +94,14 @@ attribute [eqns timmesfeldFStar.eq_sup] timmesfeldFStar
 @[expose] def timmesfeldOrderCo1 : ℕ := 2 ^ 21 * 3 ^ 9 * 5 ^ 4 * 7 ^ 2 * 11 * 13 * 23
 
 end CFSG.Open
+
+end
+
+namespace CFSG.GF2Type.Smith1979.W4O83
+open Subgroup
+open CFSG.Open
+
+public theorem normal_timmesfeldOddCore (K : Type*) [Group K] : (timmesfeldOddCore K).Normal :=
+  Subgroup.sSup_normal _ fun _ hN => hN.1
+
+end CFSG.GF2Type.Smith1979.W4O83

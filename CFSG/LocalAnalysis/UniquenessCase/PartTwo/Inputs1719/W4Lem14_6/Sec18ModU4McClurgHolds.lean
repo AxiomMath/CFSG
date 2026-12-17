@@ -17,6 +17,7 @@ public import CFSG.HardMathSupport.U4FF.ClassFinalRep
 public import CFSG.HardMathSupport.U4FF.ClassRank
 public import CFSG.HardMathSupport.U4FF.ClassRankF2
 public import CFSG.HardMathSupport.U4FF.OuterTransvection
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,13 +29,6 @@ open CFSG.QuasithinUnique.Setup.Family
 open CFSG.QuasithinUnique.Setup.SL2Modules (EndRing finite_endRing)
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Lem14_6
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
-
-theorem isU4Group_of_isU4' {U : Type} [CommGroup U] [Finite U] {S : Subgroup (MulAut U)}
-    {n : ℕ} (h : CFSG.LocalAnalysis.UniquenessCase.UC22.IsU4 ↥S n) : IsU4Group n S := by
-  have hC := CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-  obtain ⟨q, hv, hp, he, ⟨φ⟩⟩ :=
-    KSExact.exists_twistedA_of_statedClassicalModel_PSU (m := 3) hC
-  exact ⟨⟨_, hv⟩, ⟨q, hp, he, rfl⟩, ⟨φ⟩⟩
 
 private theorem naturalU4Mod_of_singleN
     {U : Type} [CommGroup U] [Finite U] [Fact (∀ s : U, s * s = 1)]
@@ -60,7 +54,7 @@ private theorem naturalU4Mod_of_singleN
     exact Lbl.dim_eq_four_of_singleN hSN
   have h2n : 2 * n ∣ d := Lbl.SingleN.two_mul_dvd hSN hinv
   have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
-  obtain ⟨ι⟩ := ClassFinal.exists_ringHom_of_dvd hK' hDcard h2n
+  obtain ⟨ι⟩ := exists_ringHom_of_dvd hK' hDcard h2n
   let : Algebra K (EndRing ρ) := ι.toAlgebra
   let b : Module.Basis (Fin 4) (EndRing ρ) (Additive U) :=
     Module.finBasisOfFinrankEq _ _ h4
@@ -71,8 +65,7 @@ private theorem naturalU4Mod_of_singleN
       (matRep (u4MatHomE b (RingHom.id (EndRing ρ)))) := by
     rw [matRep_u4MatHomE]
     exact Φ'
-  have hmap : ∀ x : ↥S, ((R x : GL (Fin 4) (EndRing ρ)) :
-      Matrix (Fin 4) (Fin 4) (EndRing ρ)).map (algebraMap (EndRing ρ) (EndRing ρ)) =
+  have hmap : ∀ x : ↥S, (R x).val.map (algebraMap (EndRing ρ) (EndRing ρ)) =
       u4MatHomE b (RingHom.id (EndRing ρ)) (η x) := fun x => by
     rw [hRval x, u4MatHomE_apply, Algebra.algebraMap_self]
   have hfr : ∀ (j : ℕ) (g : SU4 K n),
@@ -246,7 +239,7 @@ theorem k146U4OuterMcClurg_holds :
   intro U _ _ hU2 S n σ hU4 hn hirr hbig hσN hσS hσ2 hσm
   classical
   have : Fact (∀ s : U, s * s = 1) := ⟨fun s => by rw [← pow_two]; exact hU2 s⟩
-  have hL : IsU4Group n S := isU4Group_of_isU4' hU4
+  have hL : IsU4Group n S := isU4Group_of_isU4 hU4
   have hirrG : CFSG.LocalAnalysis.RankThreeUC.IsIrrOn S := fun J hJ => hirr.2.2.2 J hJ bot_le le_top
   have hbigD : ∀ t ∈ S, t ≠ 1 → t * t = 1 → 4 * n + 2 ≤ disp t := fun t ht ht1 ht2 => by
     simpa only [Thm14_5.rkIdx_fixV_zpowers_eq_disp] using hbig t ht ht1 ht2

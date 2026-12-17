@@ -11,9 +11,6 @@ namespace CFSG.KD.TwoHS
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.MulH CFSG.EvenSporadicStandard.TwoHS
 
-theorem wkPc_cn {p q : Nat} (hp : Cn p) (hq : Cn q) : Cn (pc p q) :=
-  CFSG.KC.BfsPin.canonK_pcomp hp hq
-
 theorem wkLettersOK_getD {Ls : List (List Nat)} (h : Ls.all lettersOK = true) (j : Nat) :
     lettersOK (Ls.getD j []) = true := by
   rw [List.getD_eq_getElem?_getD]
@@ -69,7 +66,7 @@ theorem wfoldK_cn {S : Nat → Nat} : ∀ (wd : List Nat), (∀ l ∈ wd, Cn (S 
     rw [CFSG.KS.MulH.wfoldK_cons]
     change Cn (wfoldK 11200 14 (mask 14) S rest (pc acc (S l)))
     exact wfoldK_cn rest (fun l' hl' => hS l' (List.mem_cons_of_mem _ hl')) _
-      (wkPc_cn h (hS l (List.mem_cons_self ..)))
+      (cPc h (hS l (List.mem_cons_self ..)))
 
 theorem wfoldK_pc {S : Nat → Nat} : ∀ (wd : List Nat), (∀ l ∈ wd, Cn (S l)) → ∀ acc, Cn acc →
     wfoldK 11200 14 (mask 14) S wd acc = pc acc (wfoldK 11200 14 (mask 14) S wd idK)
@@ -80,8 +77,8 @@ theorem wfoldK_pc {S : Nat → Nat} : ∀ (wd : List Nat), (∀ l ∈ wd, Cn (S 
     rw [CFSG.KS.MulH.wfoldK_cons, CFSG.KS.MulH.wfoldK_cons]
     change wfoldK 11200 14 (mask 14) S rest (pc acc (S l)) =
       pc acc (wfoldK 11200 14 (mask 14) S rest (pc idK (S l)))
-    rw [wfoldK_pc rest hS' _ (wkPc_cn h hl),
-      wfoldK_pc rest hS' _ (wkPc_cn cId hl), pc_idK_left hl,
+    rw [wfoldK_pc rest hS' _ (cPc h hl),
+      wfoldK_pc rest hS' _ (cPc cId hl), pc_idK_left hl,
       pc_assoc (wfoldK_cn rest hS' _ cId)]
 
 theorem L_cn {l : Nat} (h1 : 1 ≤ l) (h6 : l ≤ 6) : Cn (L l) := (harYs_getD h1 h6).2
@@ -109,7 +106,7 @@ theorem WK_sigWord : ∀ w : List Nat, WK (sigWord w) = wfoldK 11200 14 (mask 14
       WK_sigWord rest, CFSG.KS.MulH.wfoldK_cons]
     change pc (SGW a) (wfoldK 11200 14 (mask 14) SGW rest idK) =
       wfoldK 11200 14 (mask 14) SGW rest (pc idK (SGW a))
-    rw [wfoldK_pc rest (fun l _ => SGW_cn l) _ (wkPc_cn cId (SGW_cn a)), pc_idK_left (SGW_cn a)]
+    rw [wfoldK_pc rest (fun l _ => SGW_cn l) _ (cPc cId (SGW_cn a)), pc_idK_left (SGW_cn a)]
 
 @[expose] noncomputable def wfC (S : Nat → Nat) (wd : List Nat) (acc : Nat) : Nat :=
   List.rec (motive := fun _ => Nat → Nat) (fun acc => acc)
@@ -121,7 +118,7 @@ theorem wfoldK_eq_C (S : Nat → Nat) : ∀ (wd : List Nat) (acc : Nat),
   | l :: wd, acc => by
     rw [CFSG.KS.MulH.wfoldK_cons, wfoldK_eq_C S wd]
     change _ = strictN (pcompC 11200 14 (mask 14) acc (S l)) (wfC S wd)
-    rw [CFSG.KS.PEnum.strictN_app', CFSG.KS.PK.pcompC_eq]
+    rw [QMdlK.strictN_q, CFSG.KS.PK.pcompC_eq]
 
 theorem pc_eq_C (p q : Nat) : pc p q = pcompC 11200 14 (mask 14) p q :=
   (CFSG.KS.PK.pcompC_eq 11200 14 p q).symm
@@ -143,3 +140,12 @@ theorem not_wEq_of_beq {u v : List Nat} (hl : (lettersOK u && lettersOK v) = tru
 end CFSG.KD.TwoHS
 
 end
+
+namespace CFSG.KD.TwoHS
+
+public theorem sigWK {wd : List Nat} {v : Nat} (h : Nat.beq (wfC L wd idK) v = true) : WK wd = v := by
+  have e := Nat.eq_of_beq_eq_true h
+  rw [← wfoldK_eq_C] at e
+  exact e
+
+end CFSG.KD.TwoHS

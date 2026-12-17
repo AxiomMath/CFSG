@@ -18,21 +18,8 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 local notation "spMat " g =>
   (((g : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
 
-omit [CharP K 2] in
-theorem natCard_torus_two : Nat.card (torus 2 K) = (Nat.card K - 1) ^ 2 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h := Fintype.card_coeSort_range (f := torusHom (r := 2) (k := K)) torusHom_injective
-  have h1 : Nat.card (torus 2 K) = Nat.card (Fin 2 → Kˣ) := by
-    rw [torus, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    exact h
-  have h2 : Nat.card (Fin 2 → Kˣ) = Nat.card Kˣ ^ Nat.card (Fin 2) := Nat.card_fun
-  rw [Nat.card_fin] at h2
-  rw [Nat.card_units] at h2
-  rw [h1, h2]
-
 theorem odd_natCard_torus_two : Odd (Nat.card (torus 2 K)) := by
-  rw [natCard_torus_two]
+  rw [S19.tcsp_card_torus]
   have hq : Even (Nat.card K) := by
     have : Fintype K := Fintype.ofFinite K
     rw [Nat.card_eq_fintype_card]
@@ -145,7 +132,7 @@ theorem index_modEq_one (hK : 8 ≤ Nat.card K) {X : Subgroup (StatedSp 2 K)}
       [MOD (Nat.card K - 1) ^ 2] := by
   have hTodd : Odd (Nat.card (torus 2 K)) := odd_natCard_torus_two
   have h := CFSG.GroupTheory.index_normalizer_modEq_one hT hTodd ?_ ?_
-  · rwa [natCard_torus_two] at h
+  · rwa [S19.tcsp_card_torus] at h
   · intro m _ hmN hmOdd
     exact mem_torus_of_mem_normalizer_of_odd hK hmN hmOdd
   · intro x hx hne
@@ -245,7 +232,7 @@ theorem index_dvd {X : Subgroup (StatedSp 2 K)} (hT : torus 2 K ≤ X) :
       (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT).toEquiv).symm
     rw [hcard]
     exact Subgroup.card_dvd_of_le hTleM
-  rw [natCard_torus_two] at hTM
+  rw [S19.tcsp_card_torus] at hTM
   have hX : Nat.card ↥X ∣ Nat.card (StatedSp 2 K) := Subgroup.card_subgroup_dvd_card X
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two] at hX
   have hidx : M.index * Nat.card M = Nat.card ↥X := Subgroup.index_mul_card M

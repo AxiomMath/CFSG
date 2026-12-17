@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrCover
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -39,29 +41,6 @@ private theorem oddCentralCover_mk_oddCore {A : Type*} [Group A] [Finite A]
   · rw [QuotientGroup.ker_mk']
     exact CFSG.ComponentClassification.OddCore.odd_card A
 
-private theorem map_center_mem_center_of_surjective {A P : Type*} [Group A] [Group P]
-    (f : A →* P) (hf : Function.Surjective f) {x : A} (hx : x ∈ Subgroup.center A) :
-    f x ∈ Subgroup.center P := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  obtain ⟨m, rfl⟩ := hf y
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx m]
-
-private theorem mem_center_of_commutator_mem_center {A : Type*} [Group A] [Group.IsPerfect A]
-    {N : Subgroup A} (hN : N ≤ Subgroup.center A) {g : A} (hg : ∀ h : A, ⁅g, h⁆ ∈ N) :
-    g ∈ Subgroup.center A := by
-  have h1 : QuotientGroup.mk' (Subgroup.center A) g ∈
-      Subgroup.center (A ⧸ Subgroup.center A) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective _ y
-    have h2 : QuotientGroup.mk' (Subgroup.center A) ⁅g, h⁆ = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr (hN (hg h))
-    rw [map_commutatorElement] at h2
-    exact (commutatorElement_eq_one_iff_mul_comm.mp h2).symm
-  rw [Group.IsPerfect.center_quotient_center_eq_bot A, Subgroup.mem_bot] at h1
-  exact (QuotientGroup.eq_one_iff _).mp h1
-
 private theorem eq_of_ne_one_of_mem_center_card_two {A : Type*} [Group A]
     (hcard : Nat.card (Subgroup.center A) = 2) {x y : A} (hx : x ∈ Subgroup.center A)
     (hx1 : x ≠ 1) (hy : y ∈ Subgroup.center A) (hy1 : y ≠ 1) : x = y := by
@@ -96,7 +75,7 @@ theorem t5_exists_central_involution (hL : IsOm6Z2 L) : ∃ t ∈ centerIn L, or
     rw [map_commutatorElement]
     rw [hwρ, commutatorElement_eq_one_iff_mul_comm]
     exact (Subgroup.mem_center_iff.mp cZ.2 (ρ m)).symm
-  have hwcenter : w ∈ Subgroup.center ↥L := mem_center_of_commutator_mem_center hcore hwcomm
+  have hwcenter : w ∈ Subgroup.center ↥L := mem_center_of_commutator_mem_central hcore hwcomm
   have hc_ne : (cZ : ↥L ⧸ CFSG.oddCore ↥L) ≠ 1 := by
     intro h
     have hord1 : orderOf (cZ : ↥L ⧸ CFSG.oddCore ↥L) = 1 := by rw [h, orderOf_one]
@@ -137,9 +116,9 @@ theorem t5_central_involution_unique (hL : IsOm6Z2 L) {t t' : G} (ht : t ∈ cen
   have ha2 : a * a = 1 := by rw [← pow_two, ← ha_ord, pow_orderOf_eq_one]
   have hb2 : b * b = 1 := by rw [← pow_two, ← hb_ord, pow_orderOf_eq_one]
   have hρa : ρ a ∈ Subgroup.center (↥L ⧸ CFSG.oddCore ↥L) :=
-    map_center_mem_center_of_surjective ρ hρ.surjective ha
+    map_mem_center_of_surj ρ hρ.surjective ha
   have hρb : ρ b ∈ Subgroup.center (↥L ⧸ CFSG.oddCore ↥L) :=
-    map_center_mem_center_of_surjective ρ hρ.surjective hb
+    map_mem_center_of_surj ρ hρ.surjective hb
   have hρa_ne : ρ a ≠ 1 := by
     intro h
     have ha1 : a = 1 := hρ.eq_one_of_mul_self_eq_one (MonoidHom.mem_ker.mpr h) ha2
@@ -203,7 +182,7 @@ theorem t5_centerIn_eq (hL : IsOm6Z2 L) {t : G} (ht : t ∈ centerIn L) (ht2 : o
     exact h.symm
   have hww : w * w = 1 := by rw [← pow_two, ← hw_ord, pow_orderOf_eq_one]
   have hρw : ρ w ∈ Subgroup.center (↥L ⧸ CFSG.oddCore ↥L) :=
-    map_center_mem_center_of_surjective ρ hρ.surjective hw
+    map_mem_center_of_surj ρ hρ.surjective hw
   have hρw_ne : ρ w ≠ 1 := by
     intro h
     have hw1 : w = 1 := hρ.eq_one_of_mul_self_eq_one (MonoidHom.mem_ker.mpr h) hww
@@ -214,7 +193,7 @@ theorem t5_centerIn_eq (hL : IsOm6Z2 L) {t : G} (ht : t ∈ centerIn L) (ht2 : o
     · intro z hz
       obtain ⟨a, ha, haeq⟩ := Subgroup.mem_map.mp hz
       have hρa : ρ a ∈ Subgroup.center (↥L ⧸ CFSG.oddCore ↥L) :=
-        map_center_mem_center_of_surjective ρ hρ.surjective ha
+        map_mem_center_of_surj ρ hρ.surjective ha
       by_cases ha1 : ρ a = 1
       · have ha_ker : a ∈ CFSG.oddCore ↥L := (QuotientGroup.eq_one_iff a).mp ha1
         have hz_odd : z ∈ oddCoreIn L := by

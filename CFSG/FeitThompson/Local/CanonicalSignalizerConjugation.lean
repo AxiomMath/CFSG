@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
 import CFSG.FeitThompson.Local.PowerCentralizerTiCriterion
 import CFSG.FeitThompson.Local.SigmaCoreConjugation
 import CFSG.FeitThompson.Representations.ConjugationTransportsDadeSignalizers
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
 
 namespace CFSG.FeitThompson
 

@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.GraphFixedOddComponents
 public import CFSG.LieType.Chevalley.CoordinateFieldFixedOddComponents
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBFixedCentralQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 

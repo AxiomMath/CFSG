@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift
 public import CFSG.LocalAnalysis.GLTheoremA.S9.InputsClosing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -103,13 +109,9 @@ theorem Tphi_injective : Function.Injective Tphi := by
   apply Multiplicative.toAdd.injective
   exact Prod.ext e00.symm (Prod.ext e01.symm e11.symm)
 
-theorem pow_three_eq_one (a : Multiplicative (ZMod 3 × ZMod 3 × ZMod 3)) : a ^ 3 = 1 := by
-  revert a
-  decide
-
 theorem psp43_exists_E27 : ∃ E : Subgroup PSp43, IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 3 := by
-  refine ⟨Tphi.range, isElemAbelian_range Tphi pow_three_eq_one, ?_⟩
-  rw [card_range_eq_of_injective Tphi Tphi_injective,
+  refine ⟨Tphi.range, isElemAbelian_range Tphi chTrip_cube, ?_⟩
+  rw [card_range_of_injective' Tphi Tphi_injective,
     Nat.card_congr Multiplicative.toAdd, Nat.card_prod, Nat.card_prod, Nat.card_zmod]
   norm_num
 
@@ -165,17 +167,13 @@ theorem zbar_comm_Tphi2 (v : Multiplicative (ZMod 3 × ZMod 3)) :
   apply Units.ext
   exact zMat_comm_Um _ _
 
-theorem pow_three_eq_one₂ (a : Multiplicative (ZMod 3 × ZMod 3)) : a ^ 3 = 1 := by
-  revert a
-  decide
-
 theorem psp43_exists_inv_E9 : ∃ z : PSp43, z ^ 2 = 1 ∧ z ≠ 1 ∧ ∃ E : Subgroup PSp43,
     E ≤ Subgroup.centralizer {z} ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 2 := by
   refine ⟨zbar, zbar_sq, zbar_ne_one, (Tphi.comp emb2).range, ?_, ?_, ?_⟩
   · rintro _ ⟨v, rfl⟩
     exact Subgroup.mem_centralizer_singleton_iff.2 (zbar_comm_Tphi2 v).symm
-  · exact isElemAbelian_range _ pow_three_eq_one₂ 
-  · rw [card_range_eq_of_injective _ (fun x y h => emb2_injective (Tphi_injective h)),
+  · exact isElemAbelian_range _ UniquenessCase.PartOne.Section7.ThreeKIB.cube_nine 
+  · rw [card_range_of_injective' _ (fun x y h => emb2_injective (Tphi_injective h)),
       Nat.card_congr Multiplicative.toAdd, Nat.card_prod, Nat.card_zmod]
     norm_num
 
@@ -184,18 +182,18 @@ theorem psp43_exists_order3_normalizes_two : ∃ y : PSp43, orderOf y = 3 ∧
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hinj : Function.Injective (Tphi.comp emb2) := fun x y h => emb2_injective (Tphi_injective h)
   set y := (Tphi.comp emb2) (Multiplicative.ofAdd ((1 : ZMod 3), (0 : ZMod 3))) with hy
-  have hy3 : y ^ 3 = 1 := by rw [hy, ← map_pow, pow_three_eq_one₂, map_one]
+  have hy3 : y ^ 3 = 1 := by rw [hy, ← map_pow, UniquenessCase.PartOne.Section7.ThreeKIB.cube_nine, map_one]
   have hy1 : y ≠ 1 := by
     intro h
     have h' := hinj (h.trans (map_one (Tphi.comp emb2)).symm)
     have h'' := congrArg Multiplicative.toAdd h'
     simp at h''
   refine ⟨y, orderOf_eq_prime hy3 hy1, Subgroup.zpowers zbar,
-    isPGroup_zpowers_of_pow_eq_one zbar_sq, ?_, ?_⟩
+    isPGroup_zpowers_four zbar_sq, ?_, ?_⟩
   · intro h
     have : zbar ∈ (⊥ : Subgroup PSp43) := h ▸ Subgroup.mem_zpowers zbar
     exact zbar_ne_one (Subgroup.mem_bot.1 this)
-  · exact mem_normalizer_zpowers_of_commute (zbar_comm_Tphi2 _).symm
+  · exact zElement_mem_normalizer_zpowers_of_commute (zbar_comm_Tphi2 _).symm
 
 end U42
 
@@ -209,16 +207,16 @@ theorem center_pQuot_eq_bot_u4two (hGA : CFSG.Open.GriessAllModelsStatement) {J 
     (hq : CFSG.Open.IsQuasisimple (PQuot 3 J)) (h : catalogIs (PSimple 3 J) S9.isU4two) :
     Subgroup.center (PQuot 3 J) = ⊥ := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isU4two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
-  have hm := lieModel_twistedA' 3 q hv e
+  have hm := lieModel_twistedA_pp 3 q hv e
   rw [h1, h2] at hm
   have hdvd := card_center_dvd_of_table hGA hq hm (a := 1) (b := 1) (c := 2) (d := 1)
     (by decide) (by decide) (by norm_num)
   by_contra hne
   have : Nontrivial (Subgroup.center (PQuot 3 J)) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
   exact false_of_pGroup_dvd Nat.prime_three
-    (CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' Nat.prime_three J) hdvd
+    (l227_isPGroup_center_pQuot Nat.prime_three J) hdvd
     (by norm_num)
 
 end Centre
@@ -236,7 +234,7 @@ theorem i102U4At_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : I102U4At
   have hk3 : ¬ 3 ∣ Nat.card π.ker := not_three_dvd_card_ker J hkc hZ
   obtain ⟨E, hEel, hEcard⟩ := psp43_exists_E27
   obtain ⟨W, hWp, hWmap, hWinj⟩ := exists_pSubgroup_lift Nat.prime_three π hk3
-    (isPGroup_of_isElemAbelian hEel) (by rw [MonoidHom.range_eq_top_of_surjective π hπs]; exact le_top)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel) (by rw [MonoidHom.range_eq_top_of_surjective π hπs]; exact le_top)
   obtain ⟨hWel, hWcard⟩ := map_subtype_isElemAbelian_card π hWmap hWinj hEel
   exact ⟨W.map J.subtype, Subgroup.map_subtype_le _, hWel, hWcard.trans hEcard⟩
 
@@ -253,7 +251,7 @@ theorem i2811At_of_griess (hGA : CFSG.Open.GriessAllModelsStatement) : I2811At G
   obtain ⟨z, hz2, hzπ⟩ := exists_pow_lift Nat.prime_two π hk2
     (by rw [hrange]; exact Subgroup.mem_top _) hzb2
   obtain ⟨W, hWp, hWc, hWmap, hWinj⟩ := exists_pSubgroup_lift_centralizer Nat.prime_three
-    Nat.prime_two π hk3 hk2 hz2 (isPGroup_of_isElemAbelian hEbel)
+    Nat.prime_two π hk3 hk2 hz2 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEbel)
     (by rw [hrange]; exact le_top) (by rw [hzπ]; exact hEbc)
   obtain ⟨hWel, hWcard⟩ := map_subtype_isElemAbelian_card π hWmap hWinj hEbel
   refine ⟨(z : G), z.2, ?_, ?_, W.map J.subtype, ?_, hWel, hWcard.trans hEbcard⟩

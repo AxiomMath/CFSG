@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.AS35KFisA
 public import CFSG.LargeExtraspecial.AS35KBridgeMain
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -72,9 +75,9 @@ theorem false_of_component_zGen {K : Subgroup T.zGen}
       _ = k * (T.z * y) * k⁻¹ := by rw [hy']
       _ = (k * T.z) * y * k⁻¹ := by group
       _ = T.z * (k * (y : H) * k⁻¹) := by rw [hk']; group
-  have h1 := AS35K.isSubnormal_map T.zGen.subtype hK.2.1
+  have h1 := Quasithin.A3.subnormal_map T.zGen.subtype hK.2.1
   have h2 : IsSubnormal C T.M := IsSubnormal.step hCM hCn (IsSubnormal.refl _)
-  exact T.not_isComponentOf _ ⟨(map_mono hK.1).trans hCM, AS35K.isSubnormal_trans h1 h2,
+  exact T.not_isComponentOf _ ⟨(map_mono hK.1).trans hCM, Open.IsSubnormal.trans h1 h2,
     AS35K.isQuasisimple_map _ T.zGen.subtype_injective hK.2.2⟩
 
 omit [Finite H] in
@@ -108,8 +111,8 @@ theorem fischer_hyps (hs : IsSimpleGroup T.zGen) (hC : centralizer (T.zGen : Set
   have hna := T.exists_mul_ne_mul_zGen hC
   refine ⟨fun _ hd => T.orderOf_of_mem_DL hd, fun _ hd _ he => T.orderOf_mul_mem_DL h3 hd he,
     AS35K.closure_isConj_eq_top fun h => T.z_ne_one (congrArg Subtype.val h),
-    AS35K.center_eq_bot_of_simple hna, ?_⟩
-  exact ((MulEquiv.subgroupCongr (AS35K.commutator_eq_top_of_simple hna)).trans
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna, ?_⟩
+  exact ((MulEquiv.subgroupCongr (commutator_eq_top_of_simple hna)).trans
     Subgroup.topEquiv).isSimpleGroup
 
 theorem false_of_sporadic_zGen

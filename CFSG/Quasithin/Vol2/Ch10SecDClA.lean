@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD33E
 public import CFSG.Quasithin.Vol2.Ch10SecD33F
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -11,96 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_noncomm_alt5 : ∃ x y : alternatingGroup (Fin 5), x * y ≠ y * x :=
-  ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    ⟨Equiv.swap 2 3 * Equiv.swap 3 4, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    fun h => by
-      have h' := congrArg Subtype.val h
-      revert h'
-      decide⟩
-
-theorem isQuasisimple_of_mulEquiv_alt5 {Q : Type*} [Group Q]
-    (e : Q ≃* alternatingGroup (Fin 5)) : CFSG.IsQuasisimple Q := by
-  obtain ⟨a, b, hab⟩ : ∃ a b : Q, a * b ≠ b * a := by
-    obtain ⟨x, y, hxy⟩ := exists_noncomm_alt5
-    refine ⟨e.symm x, e.symm y, fun h => hxy ?_⟩
-    have := congrArg e h
-    simpa using this
-  have : Nontrivial Q := ⟨⟨a * b, b * a, hab⟩⟩
-  have hs : IsSimpleGroup Q :=
-    (alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)).isSimpleGroup_of_surjective
-      e.symm.toMonoidHom e.symm.surjective
-  have hZ : Subgroup.center Q = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exfalso
-      have ha : a ∈ Subgroup.center Q := h ▸ Subgroup.mem_top a
-      exact hab (Subgroup.mem_center_iff.mp ha b).symm
-  have hP : Group.IsPerfect Q := by
-    rw [Group.isPerfect_def]
-    rcases hs.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      have hc := Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [← commutator_def, h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hab hc
-    · exact h
-  have hmk : ∀ x y : Q, (QuotientGroup.mk x : Q ⧸ Subgroup.center Q) = QuotientGroup.mk y →
-      x = y := fun x y hxy => by
-    rw [QuotientGroup.eq, hZ, Subgroup.mem_bot] at hxy
-    exact inv_mul_eq_one.mp hxy
-  have : Nontrivial (Q ⧸ Subgroup.center Q) :=
-    ⟨⟨QuotientGroup.mk (a * b), QuotientGroup.mk (b * a), fun h => hab (hmk _ _ h)⟩⟩
-  refine ⟨hP, IsSimpleGroup.isSimpleGroup_of_surjective (QuotientGroup.mk' _)
-    (QuotientGroup.mk'_surjective _), QuotientGroup.mk a, QuotientGroup.mk b, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at h
-  exact hmk _ _ h
-
-theorem nonempty_alt5_of_card_sixty {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (hQ : Nat.card Q = 60) : Nonempty (Q ≃* alternatingGroup (Fin 5)) := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 5 Q) := inferInstance
-  have hP : Nat.card P = 5 := by
-    rw [Sylow.card_eq_multiplicity, hQ, show (60 : ℕ) = 5 * 12 by rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.Prime.factorization_self (by norm_num),
-      Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-    norm_num
-  have hnot_normal : ¬ (P : Subgroup Q).Normal := fun hN => by
-    rcases hN.eq_bot_or_eq_top with h | h
-    · rw [h, Subgroup.card_bot] at hP
-      omega
-    · rw [h, Subgroup.card_top, hQ] at hP
-      omega
-  have hcard : Nat.card (Sylow 5 Q) = 6 := by
-    have hmod := card_sylow_modEq_one 5 Q
-    have hdvd : Nat.card (Sylow 5 Q) ∣ 12 := by
-      have h := P.card_dvd_index
-      rwa [(P : Subgroup Q).index_eq_card, show Nat.card (Q ⧸ (P : Subgroup Q)) = 12 by
-        have := (P : Subgroup Q).card_mul_index
-        rw [hP, hQ, (P : Subgroup Q).index_eq_card] at this
-        omega] at h
-    have hpos : 0 < Nat.card (Sylow 5 Q) := Nat.card_pos
-    have hle := Nat.le_of_dvd (by norm_num) hdvd
-    have hne1 : Nat.card (Sylow 5 Q) ≠ 1 := fun h1 => by
-      have : Subsingleton (Sylow 5 Q) := (Nat.card_eq_one_iff_unique.mp h1).1
-      exact hnot_normal (Sylow.normal_of_subsingleton P)
-    unfold Nat.ModEq at hmod
-    interval_cases h : Nat.card (Sylow 5 Q) <;> simp_all
-  have hfaithful : FaithfulSMul Q (Sylow 5 Q) := by
-    let φ := MulAction.toPermHom Q (Sylow 5 Q)
-    rcases (MonoidHom.normal_ker φ).eq_bot_or_eq_top with hk | hk
-    · refine ⟨fun {g h} hgh => ?_⟩
-      have : φ g = φ h := Equiv.ext hgh
-      exact (MonoidHom.ker_eq_bot_iff φ).mp hk this
-    · refine absurd ?_ hnot_normal
-      rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
-      intro g _
-      have hg : g ∈ φ.ker := hk ▸ Subgroup.mem_top g
-      exact Sylow.smul_eq_iff_mem_normalizer.mp
-        (congrArg (fun σ : Equiv.Perm (Sylow 5 Q) => σ P) hg)
-  exact CFSG.Glauberman.Dickson.huppert_II_8_25_transitive_degree_six_order_sixty
-    (Ω := Sylow 5 Q) inferInstance hcard hQ
 
 omit [Finite G] in
 theorem card_quot_dvd_of_le {K H : Subgroup G} (hKH : K ≤ H) :
@@ -143,7 +56,7 @@ theorem nonempty_alt5_of_type {K : Subgroup G} (hns : ¬ Group.IsSolvable ↥K) 
       omega
     subst hm
     have := isSimpleGroup_of_sl2 φ le_rfl hF
-    exact nonempty_alt5_of_card_sixty (by rw [hc]; norm_num)
+    exact K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty (by rw [hc]; norm_num)
   · have : Fact p.Prime := ⟨hp⟩
     have hodd : Odd p := hp.odd_of_ne_two hp2
     have hFc : Nat.card (ZMod p) = p ^ 1 := by rw [Nat.card_zmod, pow_one]
@@ -175,6 +88,6 @@ theorem nonempty_alt5_of_type {K : Subgroup G} (hns : ¬ Group.IsSolvable ↥K) 
         infer_instance
       exact hns (isSolvable_of_barSub le_rfl hsol)
     · have := isSimpleGroup_of_psl2 le_rfl φ
-      exact nonempty_alt5_of_card_sixty (by rw [hc]; norm_num)
+      exact K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty (by rw [hc]; norm_num)
 
 end CFSG.Quasithin.Vol2.Ch10.SecD

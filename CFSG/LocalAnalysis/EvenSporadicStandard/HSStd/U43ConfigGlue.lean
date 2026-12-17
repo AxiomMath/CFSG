@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.U43ConfigSig
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Catalog
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -51,18 +53,6 @@ theorem card_five_conj {M : Type*} [Group M] (G : Subgroup M) {a : M} (ha : a �
     rw [e1, e2]
   rw [← hset]
   exact card_inf_centralizer_conj_set G ha _
-
-theorem eq_one_or_of_mem_zpowers {M : Type*} [Group M] {T : M} (hT2 : T * T = 1) {x : M}
-    (hx : x ∈ zpowers T) : x = 1 ∨ x = T := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hx
-  have hsq : T ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hT2
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    have : n = 2 * (n / 2) := by omega
-    rw [this, zpow_mul, hsq, one_zpow]
-  · right
-    have : n = 2 * (n / 2) + 1 := by omega
-    rw [this, zpow_add, zpow_mul, hsq, one_zpow, one_mul, zpow_one]
 
 theorem centre_transport {X M : Type} [Group X] [Group M] (ι : X →* M)
     (hι : Function.Injective ι) {t : X} (hT2 : ι t * ι t = 1)
@@ -113,7 +103,7 @@ theorem centre_transport {X M : Type} [Group X] [Group M] (ι : X →* M)
   have hmap : ι g ∈ zpowers (ι t) := by
     obtain ⟨n, hn⟩ := mem_zpowers_iff.1 hgz
     exact mem_zpowers_iff.2 ⟨n, by rw [← hn, map_zpow]⟩
-  rcases eq_one_or_of_mem_zpowers hι2 hmap with h | h
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hι2 hmap with h | h
   · left
     have : g = 1 := hι (by rw [h, map_one])
     have hz0 : z₀ = 1 := by

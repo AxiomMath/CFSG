@@ -29,14 +29,14 @@ theorem card_centralizer_Q_le_two_of_field (hKF : Foote5FieldCentralizerC)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hz2 := h.z_mul_self
   have ht2 := h.t_mul_self
-  have hrS : r ∈ S := conjugate_le_of_mem_normalizer hsN inf_le_left hr
+  have hrS : r ∈ S := RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer hsN inf_le_left hr
   have hrR : ∀ ρ ∈ S ⊓ L, r * ρ = ρ * r := fun ρ hρ =>
     h.commute_of_inf_conjugate_eq_bot hsN hRs hρ hr
   have hrz : r * z = z * r := h.zS r hrS
   have hzS := h.zS_mem
   have hz1 : actG L ε z = 1 := (h.actG_eq_one_iff_mem_Q ε hzS).mpr h.zQ
   set r' := s * r * s⁻¹ with hr'def
-  have hr' : r' ∈ S ⊓ L := mem_conjugate_iff.mp hr
+  have hr' : r' ∈ S ⊓ L := SolAltLit.mem_conjugate_iff_conj.mp hr
   have hr'2 : r' * r' = 1 := by
     rw [hr'def, show s * r * s⁻¹ * (s * r * s⁻¹) = s * (r * r) * s⁻¹ by group, hr2]
     group
@@ -101,8 +101,8 @@ theorem card_centralizer_Q_le_two_of_field (hKF : Foote5FieldCentralizerC)
     · rw [hw']
       exact hmemW _ (Or.inr (Or.inr (Or.inr (by group))))
   have hCW : conjugate (centralizer (W : Set G)) n₀⁻¹ = centralizer (W : Set G) := by
-    refine eq_of_le_of_card_ge (fun c hc => ?_) (by rw [card_conjugate_eq_card])
-    rw [mem_conjugate_iff, inv_inv] at hc
+    refine eq_of_le_of_card_ge (fun c hc => ?_) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hc
     refine mem_centralizer_iff.mpr fun w hw => ?_
     have h1 := mem_centralizer_iff.mp hc _ (hn₀W w hw)
     calc w * c = n₀ * ((n₀⁻¹ * w * n₀) * (n₀⁻¹ * c * n₀)) * n₀⁻¹ := by group
@@ -118,7 +118,7 @@ theorem card_centralizer_Q_le_two_of_field (hKF : Foote5FieldCentralizerC)
     · exact hxr.symm
     · exact hxz.symm
     · rw [one_mul, mul_one]
-  obtain ⟨S₁, hS₁, hXS₁⟩ := exists_isSylowOf_ge_of_le hXW
+  obtain ⟨S₁, hS₁, hXS₁⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hXW
     (h.isPGroup_Q.to_le inf_le_left)
   have hS₁' : IsSylowOf 2 (conjugate S₁ n₀⁻¹) (centralizer (W : Set G)) := by
     have h1 := Foote47.isSylowOf_conjugate hS₁ n₀⁻¹
@@ -129,7 +129,7 @@ theorem card_centralizer_Q_le_two_of_field (hKF : Foote5FieldCentralizerC)
     refine mem_normalizer_iff.mpr fun x => ?_
     have hx' : n * x * n⁻¹ = c⁻¹ * (n₀ * x * n₀⁻¹) * c := by rw [hn]; group
     have hconj : n₀ * x * n₀⁻¹ ∈ conjugate S₁ n₀⁻¹ ↔ x ∈ S₁ := by
-      rw [mem_conjugate_iff, show n₀⁻¹ * (n₀ * x * n₀⁻¹) * n₀⁻¹⁻¹ = x by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show n₀⁻¹ * (n₀ * x * n₀⁻¹) * n₀⁻¹⁻¹ = x by group]
     rw [hx', ← hc, hconj]
   have hcr : c * r = r * c :=
     (mem_centralizer_iff.mp hcW r (hmemW r (Or.inr (Or.inl rfl)))).symm

@@ -18,9 +18,9 @@ theorem card_center_dvd_genericOrders_fst (hGA : CFSG.Open.GriessAllModelsStatem
     (hn : 7 ≤ n) : Nat.card (Subgroup.center L) ∣ (genericOrders t n r f).1 := by
   have hdvd := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.center_dvd_table hGA
     ⟨⟨hq.1⟩, hq.2,
-      CFSG.HardMathSupport.Timmesfeld.ComponentBalance.exists_noncomm_quotient_center_of_quasisimple
+      LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian
         hq⟩
-    (MulEquiv.refl _) (CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical hcl)
+    (MulEquiv.refl _) (Quasithin.B69K.OddCovers.lieModel_of_stated hcl)
   have hb : (genericOrders t n r f).2 = 1 := by rcases ht with rfl | rfl <;> rfl
   have he : exceptionalOrders t n r f = (1, 1) := by
     rcases ht with rfl | rfl <;>
@@ -185,7 +185,7 @@ theorem nineTenPClosed_of_exceptional_two
     hX3 hL3 hexN
   have heq : (C.subgroupOf N) ⊔ centralizer (C.subgroupOf N : Set ↥N) =
       (C ⊔ centralizer (C : Set (StarGroup p H))).subgroupOf N := by
-    rw [CFSG.centralizer_subgroupOf_eq C N Subgroup.le_normalizer]
+    rw [l937z_df_centralizer_subgroupOf C N Subgroup.le_normalizer]
     rw [Subgroup.subgroupOf_sup Subgroup.le_normalizer
       (Subgroup.centralizer_le_normalizer (C : Set (StarGroup p H)))]
   rw [heq] at hres

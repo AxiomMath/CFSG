@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.Assembly
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,7 +19,7 @@ theorem OuterFixesE9.of_mulEquiv {K M : Type} [Group K] [Group M] (e : K ≃* M)
   have hβ3 : MulAut.congr e α ^ 3 = 1 := by rw [← map_pow, hα3, map_one]
   have hβo : MulAut.congr e α ∉ (MulAut.conj : M →* MulAut M).range := by
     rintro ⟨g, hg⟩
-    exact hαo ⟨e.symm g, (CFSG.RankThree.PartOne.CTP.eq_conj_of_congr_eq_conj e hg.symm).symm⟩
+    exact hαo ⟨e.symm g, (eq_conj_of_congr_eq_conj e hg.symm).symm⟩
   obtain ⟨E, hE, hE9, hfix⟩ := h _ hβ3 hβo
   refine ⟨E.map e.symm.toMonoidHom, CFSG.SectionRank.isElemAbelian_map hE _, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective e.symm.injective, hE9]
@@ -42,15 +43,6 @@ theorem outerFixesE9_of_descent {M : Type} [Group M]
     rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply, MulEquiv.symm_apply_apply,
       hfix y hy]
 
-theorem isElemAbelian_zpowers_of_cube_eq_one {M : Type} [Group M] {u : M} (hu3 : u ^ 3 = 1) :
-    IsElemAbelian 3 (zpowers u) := by
-  rw [Subgroup.zpowers_eq_closure]
-  refine IsElemAbelian.closure_of_commute (fun a ha b hb => ?_) (fun a ha => ?_)
-  · rw [Set.mem_singleton_iff] at ha hb
-    rw [ha, hb]
-  · rw [Set.mem_singleton_iff] at ha
-    rw [ha, hu3]
-
 theorem isElemAbelian_card_sup_zpowers_of_pair {M : Type} [Group M] [Finite M] {u v : M}
     (hu1 : u ≠ 1) (hu3 : u ^ 3 = 1) (hv3 : v ^ 3 = 1) (huv : u * v = v * u)
     (hvu : v ∉ zpowers u) :
@@ -60,8 +52,8 @@ theorem isElemAbelian_card_sup_zpowers_of_pair {M : Type} [Group M] [Finite M] {
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact ((Commute.zpow_left huv i).zpow_right j).eq
-  refine ⟨(isElemAbelian_zpowers_of_cube_eq_one hu3).sup_of_commute
-    (isElemAbelian_zpowers_of_cube_eq_one hv3) hcomm, ?_⟩
+  refine ⟨(HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hu3).sup_of_commute
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hv3) hcomm, ?_⟩
   have hc : ∀ e ∈ zpowers u, e * v = v * e := fun e he => hcomm e he v (Subgroup.mem_zpowers v)
   rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three (zpowers u) hv3 hvu hc,
     Nat.card_zpowers, orderOf_eq_prime hu3 hu1]

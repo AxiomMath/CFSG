@@ -29,7 +29,7 @@ theorem first_list (i : ℕ) : ∀ L : List ℕ, List.rec (motive := fun _ => Bo
   | [], h => absurd h (by intro h'; cases h')
   | e :: P, h => by
     dsimp only at h
-    rw [bOr_eq, Bool.or_eq_true] at h
+    rw [CFSG.KC.B3M.mmBOr, Bool.or_eq_true] at h
     rcases h with h | h
     · refine ⟨e, List.mem_cons_self, ?_⟩
       rw [Nat.beq_eq, low_eq] at h

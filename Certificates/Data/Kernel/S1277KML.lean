@@ -125,3 +125,31 @@ namespace CFSG.KC.S1277ML
 end CFSG.KC.S1277ML
 
 end
+
+namespace CFSG.KS.C7213
+open CFSG.KC.S1277ML
+
+public theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
+
+end CFSG.KS.C7213
+
+namespace CFSG.KS.C7213
+open CFSG.KC.S1277ML
+
+public theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
+
+end CFSG.KS.C7213
+
+namespace CFSG.KS.C7213
+open CFSG.KC.S1277ML
+
+public theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
+
+end CFSG.KS.C7213
+
+namespace CFSG.KS.C7213
+open CFSG.KC.S1277ML
+
+public theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
+
+end CFSG.KS.C7213

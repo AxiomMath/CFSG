@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallD
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallG
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallH
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,23 +30,23 @@ theorem exists_balanced_pump_seven
     {c e₀ : X} (hcB : c ∈ centralizer ((E ⊔ zpowers y : Subgroup X) : Set X))
     (htc : t * c = c * t) (hcN : c ∈ normalizer (J : Set X)) (hc : orderOf c = 2)
     (he₀ : e₀ ∈ J) (hce : c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hs4 : (coreImage θ he₀).support.card = 4)
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4)
     (hτc : ∀ (e : X) (he : e ∈ E), coreImage θ (S.le he) * coreImage θ he₀ =
       coreImage θ he₀ * coreImage θ (S.le he))
     (hdich : (∀ (e : X) (he : e ∈ E),
-        (coreImage θ (S.le he)).support ⊆ (coreImage θ he₀).support) ∨
+        (coreImage θ (S.le he)).supportFinset ⊆ (coreImage θ he₀).supportFinset) ∨
       (∀ (e : X) (he : e ∈ E),
-        (coreImage θ (S.le he)).support ⊆ (coreImage θ he₀).supportᶜ)) :
+        (coreImage θ (S.le he)).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ)) :
     ∃ Jc M : Subgroup X, Jc ≤ J ⊓ centralizer ({c} : Set X) ∧
       (∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-        (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc) ∧
+        (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc) ∧
       M ≤ centralizer ({c} : Set X) ∧ IsPComponent 2 (M.subgroupOf (centralizer ({c} : Set X))) ∧
       Jc ≤ M ⊔ M.map (MulAut.conj t).toMonoidHom ∧
       ¬ Jc ≤ UnbalancedLayer.coreActionKernel M ∧
       (∀ (g : X) (hgN : g ∈ normalizer (J : Set X)), g * c = c * g →
-        (∀ (x : X) (hx : x ∈ J), (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ →
-          (coreImage θ ((mem_normalizer_iff.mp hgN x).mp hx)).support ⊆
-            (coreImage θ he₀).supportᶜ) →
+        (∀ (x : X) (hx : x ∈ J), (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ →
+          (coreImage θ ((mem_normalizer_iff.mp hgN x).mp hx)).supportFinset ⊆
+            (coreImage θ he₀).supportFinsetᶜ) →
         g ∈ normalizer (Jc : Set X)) ∧
       ∀ a ∈ E ⊔ zpowers y, a ≠ 1 →
         ⁅M, (pPrimeCore 2 ↥(centralizer ({a} : Set X))).map
@@ -67,7 +72,7 @@ theorem exists_balanced_pump_seven
   have htcC : t ∈ centralizer ({c} : Set X) := mem_centralizer_singleton_iff.mpr htc
   obtain ⟨Jc, hJcJ, hJcpc, hinv, hsubP, χ, hχ⟩ :=
     exists_fixed_component_of_acts S.pair.1.2.1 S.pair.1.2.2.1 θ hcN hc2 he₀ hce (by omega)
-  have hβ : Fintype.card ↥((coreImage θ he₀).supportᶜ : Finset (Fin 11)) = 7 := by
+  have hβ : Fintype.card ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 11)) = 7 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
     omega
   let eJc : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃* alternatingGroup (Fin 7) :=
@@ -75,11 +80,11 @@ theorem exists_balanced_pump_seven
   have hJcCt : Jc ≤ centralizer ({t} : Set X) := (hJcJ.trans inf_le_left).trans S.pair.1.2.1
   have hJcCc : Jc ≤ centralizer ({c} : Set X) := hJcJ.trans inf_le_right
   have hJcC : Jc ≤ centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X) := le_inf hJcCt hJcCc
-  have hJcperf : ⁅Jc, Jc⁆ = Jc := UnbalancedCorr.commutator_eq_of_isPComponent hJcC hJcpc
+  have hJcperf : ⁅Jc, Jc⁆ = Jc := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJcC hJcpc
   have hres := primeResidual_eq_top_of_isPComponent hJcC hJcpc
-  have hCne : centralizer ({c} : Set X) ≠ ⊤ := centralizer_ne_top_of_ne_one S.nonab hc1
+  have hCne : centralizer ({c} : Set X) ≠ ⊤ := centralizer_ne_top S.nonab hc1
   have hK : SectionRank.IsKGroupCat ↥(centralizer ({c} : Set X)) :=
-    UnbalancedCorr.isKGroupCat_of_ne_top S.kProper hCne
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux S.kProper hCne
   have hTY : Jc ≤ centralizer ({c} : Set X) ⊓ centralizer ({t} : Set X) := by
     rw [inf_comm]
     exact hJcC
@@ -89,7 +94,7 @@ theorem exists_balanced_pump_seven
     exact hJcpc
   obtain ⟨M, hMC, hMpc, hJcM, hJcMpc, htype⟩ :=
     pump_type_in hPump hK htcC S.pair.1.1 hTY hTpc (by decide) (le_refl 7) eJc
-  have hMperf : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hMC hMpc
+  have hMperf : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMC hMpc
   have hJcK : ¬ Jc ≤ UnbalancedLayer.coreActionKernel M := by
     by_cases hfix : M.map (MulAut.conj t).toMonoidHom = M
     · have hJcM' : Jc ≤ M := by
@@ -108,8 +113,8 @@ theorem exists_balanced_pump_seven
   have hao : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact ha2) ha1
   have hac : a * c = c * a := mem_centralizer_iff.mp hcB a ha
   have hat : a * t = t * a := (S.t_comm ha).symm
-  have hCaN : Ca ≤ normalizer (Oa : Set X) := Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca)
-  have hCcN : Cc ≤ normalizer (Oc : Set X) := Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥Cc)
+  have hCaN : Ca ≤ normalizer (Oa : Set X) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca)
+  have hCcN : Cc ≤ normalizer (Oc : Set X) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥Cc)
   have htCa : t ∈ Ca := mem_centralizer_singleton_iff.mpr hat.symm
   have hXn : ∀ g ∈ Ca ⊓ Cc, ∀ x ∈ Oa ⊓ Cc, g * x * g⁻¹ ∈ Oa ⊓ Cc := by
     intro g hg x hx
@@ -127,7 +132,7 @@ theorem exists_balanced_pump_seven
   have hXa : Oa ⊓ Cc ≤ Ca := inf_le_left.trans (map_subtype_le _)
   obtain ⟨ρJ, hρJ⟩ := exists_isPermAction (M := J) (by norm_num) (by norm_num) θ
   have haJN := S.mem_normalizer ha
-  have hρJa : 5 ≤ 11 - (ρJ ⟨a, haJN⟩).support.card := by
+  have hρJa : 5 ≤ 11 - (ρJ ⟨a, haJN⟩).supportFinset.card := by
     obtain ⟨e₁, he₁, hae₁⟩ := S.exists_acts_like_E ha
     have hsplit : ρJ ⟨a, haJN⟩ = ρJ ⟨a * e₁⁻¹, hae₁.1⟩ * ρJ ⟨e₁, le_normalizer (S.le he₁)⟩ := by
       rw [← map_mul]
@@ -154,20 +159,20 @@ theorem exists_balanced_pump_seven
     have hS : zpowers a ≠ ⊥ := fun h => ha1 (zpowers_eq_bot.mp h)
     have hT : zpowers c ≠ ⊥ := fun h => hc1 (zpowers_eq_bot.mp h)
     have hST : zpowers a ≤ centralizer ((zpowers c : Subgroup X) : Set X) := by
-      rw [centralizer_zpowers_eq', zpowers_le, mem_centralizer_singleton_iff]
+      rw [centralizer_zpowers', zpowers_le, mem_centralizer_singleton_iff]
       exact hac
     obtain ⟨-, hbc, -⟩ := hbal X (zpowers a) (zpowers c) hS hT
       (IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact ha2))
       (IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact hc2)) hST
-    have hCc' : centralizer ((zpowers c : Subgroup X) : Set X) = Cc := centralizer_zpowers_eq' c
-    have hCa' : centralizer ((zpowers a : Subgroup X) : Set X) = Ca := centralizer_zpowers_eq' a
+    have hCc' : centralizer ((zpowers c : Subgroup X) : Set X) = Cc := centralizer_zpowers' c
+    have hCa' : centralizer ((zpowers a : Subgroup X) : Set X) = Ca := centralizer_zpowers' a
     rw [hCc', hCa'] at hbc
     obtain ⟨hXN, hcc⟩ := hbc M ⟨hMC, hMpc⟩
     obtain ⟨haN', -, hOM⟩ := hcc hMX
     have haM : a ∈ normalizer (M : Set X) := by
       obtain ⟨⟨g, hg⟩, hg1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp haN'
       obtain ⟨hga, hgN⟩ := mem_inf.mp hg
-      rcases eq_one_or_eq_of_mem_zpowers ha2 hga with h | h
+      rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hga with h | h
       · exact absurd (Subtype.ext h) hg1
       · exact h ▸ hgN
     have hOMC : (pPrimeCore 2 ↥M).map M.subtype ≤ Oc := pPrimeCore_le_of_isPComponent hMC hMpc
@@ -205,7 +210,7 @@ theorem exists_balanced_pump_seven
             rw [hCc']
             exact hMpc
           exact hN1 X S.nonab S.kProper S.unbal S.notU (zpowers c) m' M hT
-            (isPGroup_zpowers_of_mul_self hc2) hm' h9 hMC' hMpc' ⟨eM'⟩
+            (isPGroup_two_zpowers_of_mul_self hc2) hm' h9 hMC' hMpc' ⟨eM'⟩
         let θM : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin m') :=
           (QuotientGroup.quotientMulEquivOfEq hZM).symm.trans eM'
         exact hX (le_coreActionKernel_of_exact_pump_seven h9 hm' θM htN htt hJcM' hJcCt hJcMpc'
@@ -233,7 +238,7 @@ theorem exists_balanced_pump_seven
         hJcperf hres eJc haM ha2 haK hj haj hXodd hXNM hXa htX hXn hY)
   refine ⟨hbalM, ?_⟩
   have hXt : (Oa ⊓ Cc).map (MulAut.conj t).toMonoidHom = Oa ⊓ Cc :=
-    mem_normalizer_iff_map_conj_eq.mp (inf_mem_normalizer' (hCaN htCa) (le_normalizer htcC))
+    mem_normalizer_iff_map_conj_eq.mp (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hCaN htCa) (le_normalizer htcC))
   have hOt : Oc.map (MulAut.conj t).toMonoidHom = Oc :=
     mem_normalizer_iff_map_conj_eq.mp (hCcN htcC)
   calc ⁅M.map (MulAut.conj t).toMonoidHom, Oa ⊓ Cc⁆ =

@@ -45,32 +45,4 @@ theorem exists_lift {X : Type*} [Group X] {O : Subgroup X} {t c : X}
     _ = (n ^ (m + 1))⁻¹ * (n ^ (m + 1) * t * (n ^ (m + 1))⁻¹) * c := by rw [hct, h4]
     _ = t * ((n ^ (m + 1))⁻¹ * c) := by group
 
-theorem card_map_mk_mul_card_inf {X : Type*} [Group X] (N H : Subgroup X) [N.Normal] :
-    Nat.card (H.map (QuotientGroup.mk' N)) * Nat.card ↥(N ⊓ H) = Nat.card H := by
-  have h1 := Subgroup.relIndex_ker (K := H) (QuotientGroup.mk' N)
-  have h2 := Subgroup.relIndex_mul_card (H := (QuotientGroup.mk' N).ker) (K := H)
-  rw [QuotientGroup.ker_mk'] at h1 h2
-  rw [← h1]
-  exact h2
-
-theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
-theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] : Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_pPrimeCore_two]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-theorem le_oddCore {X : Type*} [Group X] {N : Subgroup X} (hN : N.Normal)
-    (hodd : Odd (Nat.card N)) : N ≤ CFSG.oddCore X :=
-  le_sSup ⟨hN, hodd⟩
-
-theorem odd_orderOf_of_mem_oddCore {X : Type*} [Group X] [Finite X] {x : X}
-    (hx : x ∈ CFSG.oddCore X) : Odd (orderOf x) :=
-  Odd.of_dvd_nat (odd_card_oddCore X) (Subgroup.orderOf_dvd_natCard _ hx)
-
 end CFSG.EvenSporadicStandard.RuStd.S2.Glue

@@ -73,12 +73,6 @@ theorem eq_of_conjAut_eq_normalForm (hm : 3 ≤ m) {X B : GL (Fin m) k} {τ : k 
     exact mem_semilinearAutGroup_iff.mpr ⟨X, 1, by rw [map_one, mul_one]⟩
 
 omit [Finite k] in
-theorem fieldAut_conj_conjAut (τ : k ≃+* k) (A : GL (Fin m) k) :
-    fieldAut m k τ * conjAut m k A * (fieldAut m k τ)⁻¹ =
-      conjAut m k (GeneralLinearGroup.map (τ : k →+* k) A) :=
-  (standard_automorphism_transport (n := m) (K := k)).2.2.1 τ A
-
-omit [Finite k] in
 theorem dualAut_conj_conjAut (A : GL (Fin m) k) :
     dualAut m k * conjAut m k A * (dualAut m k)⁻¹ =
       conjAut m k (GeneralLinearGroup.inverseTranspose A) := by
@@ -106,13 +100,13 @@ theorem normalForm_conj_conjAut (B U : GL (Fin m) k) (τ : k ≃+* k) :
   · calc (conjAut m k B * fieldAut m k τ) * conjAut m k U * (conjAut m k B * fieldAut m k τ)⁻¹
         = conjAut m k B * (fieldAut m k τ * conjAut m k U * (fieldAut m k τ)⁻¹) *
             (conjAut m k B)⁻¹ := by group
-      _ = _ := by rw [fieldAut_conj_conjAut, ← map_inv, ← map_mul, ← map_mul]
+      _ = _ := by rw [LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA.fieldAut_conj_conjAut, ← map_inv, ← map_mul, ← map_mul]
   · calc (conjAut m k B * fieldAut m k τ * dualAut m k) * conjAut m k U *
           (conjAut m k B * fieldAut m k τ * dualAut m k)⁻¹
         = conjAut m k B * (fieldAut m k τ * (dualAut m k * conjAut m k U * (dualAut m k)⁻¹) *
             (fieldAut m k τ)⁻¹) * (conjAut m k B)⁻¹ := by group
       _ = _ := by
-          rw [dualAut_conj_conjAut, fieldAut_conj_conjAut, ← map_inv, ← map_mul, ← map_mul]
+          rw [dualAut_conj_conjAut, LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA.fieldAut_conj_conjAut, ← map_inv, ← map_mul, ← map_mul]
           exact congrArg (conjAut m k) (congrArg (fun X => B * X * B⁻¹)
             (GeneralLinearGroup.map_inverseTranspose (τ : k →+* k) U))
 
@@ -180,7 +174,7 @@ theorem normalForm_conj_conjAut_dualAut (B S : GL (Fin m) k) (τ : k ≃+* k) :
             (fieldAut m k τ * dualAut m k * (fieldAut m k τ)⁻¹) * (conjAut m k B)⁻¹ := by group
       _ = conjAut m k B * conjAut m k (GeneralLinearGroup.map (τ : k →+* k) S) *
             (dualAut m k * (conjAut m k B)⁻¹) := by
-          rw [fieldAut_conj_conjAut, fieldAut_conj_dualAut]; group
+          rw [LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA.fieldAut_conj_conjAut, fieldAut_conj_dualAut]; group
       _ = _ := by rw [hdB, ← map_mul, ← mul_assoc, ← map_mul]
   · calc (conjAut m k B * fieldAut m k τ * dualAut m k) * (conjAut m k S * dualAut m k) *
           (conjAut m k B * fieldAut m k τ * dualAut m k)⁻¹
@@ -190,7 +184,7 @@ theorem normalForm_conj_conjAut_dualAut (B S : GL (Fin m) k) (τ : k ≃+* k) :
           group
       _ = conjAut m k B * conjAut m k (GeneralLinearGroup.map (τ : k →+* k)
             (GeneralLinearGroup.inverseTranspose S)) * (dualAut m k * (conjAut m k B)⁻¹) := by
-          rw [dualAut_conj_conjAut, fieldAut_conj_conjAut, fieldAut_conj_dualAut]; group
+          rw [dualAut_conj_conjAut, LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA.fieldAut_conj_conjAut, fieldAut_conj_dualAut]; group
       _ = _ := by
           rw [hdB, ← map_mul, ← mul_assoc, ← map_mul]
           exact congrArg (fun Z => conjAut m k Z * dualAut m k)
@@ -243,7 +237,7 @@ theorem graph_matrix_iff (B R T : GL (Fin m) k) (c : kˣ) :
       (B : Matrix (Fin m) (Fin m) k)ᵀ * R * B = (c : k) • (T : Matrix (Fin m) (Fin m) k) := by
   rw [Units.ext_iff]
   simp only [Units.val_mul, coe_inverseTranspose_inv, GeneralLinearGroup.coe_scalar,
-    scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
+    StandardType.lblk_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
 
 omit [Finite k] in
 theorem inverseTranspose_inv_map_of_symm (R : GL (Fin m) k)

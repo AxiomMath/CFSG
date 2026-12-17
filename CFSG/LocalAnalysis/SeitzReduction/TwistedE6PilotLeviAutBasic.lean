@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealizat
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviAutBasic
 public import CFSG.LieType.Chevalley.E6GraphLeviUnitary
 public import CFSG.LieType.Chevalley.E6GraphLeviTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,8 +12,7 @@ namespace CFSG.SeitzReduction.TwistedE6Pilot
 
 open Subgroup Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.SeitzReduction.E6Pilot (IsAutConj IsAutConjIn map_conj_map_conj_eq_conj_mul
-  map_map_conj_eq_map_conj)
+open CFSG.SeitzReduction.E6Pilot (IsAutConj IsAutConjIn)
 
 section TypeFree
 
@@ -29,7 +29,7 @@ theorem isAutConjIn_map_conj {M J : Subgroup C} (h : IsAutConjIn M J) (hJM : J �
     obtain ⟨m, hm, hmJ⟩ := h α
     refine ⟨⟨m, hm⟩, ?_⟩
     apply Subgroup.map_injective M.subtype_injective
-    rw [hmJ, map_map_conj_eq_map_conj, subgroupOf_map_subtype, inf_of_le_left hJM]
+    rw [hmJ, subgroup_map_conjugate, subgroupOf_map_subtype, inf_of_le_left hJM]
     rfl
   have h1 := hJ.isAutConjIn_map E
   have h2 : ((J.subgroupOf M).map E.toMonoidHom).map

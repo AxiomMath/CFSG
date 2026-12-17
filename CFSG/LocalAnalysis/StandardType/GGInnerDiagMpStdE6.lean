@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpStdE6Core
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpRestAssembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -48,7 +49,7 @@ variable {F : Type} [Field F] [Finite F] {K : Type} [Field K] [Finite K] (σ : F
 theorem center_chevH_eq_bot :
     Subgroup.center ↥(LargeEvenChevH (LargeEvenCartanE 6) K false) = ⊥ := by
   obtain ⟨T, -, -⟩ := InnerDiagE6.exists_largeEvenChevEquiv (τ := .E6) (K := K)
-  exact InnerDiagE6.center_eq_bot_of_mulEquiv T center_adjointGroup_eq_bot
+  exact center_eq_bot_congr T center_adjointGroup_eq_bot
 
 @[expose] noncomputable def stdHom :
     ↥(e6Data_valid.minGroup F) →* ↥(LargeEvenChevH (LargeEvenCartanE 6) K false) :=
@@ -70,22 +71,9 @@ theorem stdProj_surjective : Function.Surjective (stdProj σ T) :=
   (QuotientGroup.mk'_surjective _).comp (T.surjective.comp ((adjEquiv σ .E6).surjective.comp
     (e6Isogeny_surjective F)))
 
-theorem ker_e6Isogeny_eq_center :
-    (e6Isogeny F).ker = Subgroup.center ↥(e6Data_valid.minGroup F) := by
-  refine le_antisymm (CFSG.ClassicalInvolution.ModelFacts.ChevAut.e6Isogeny_ker_le_center F)
-    fun z hz => ?_
-  rw [MonoidHom.mem_ker]
-  have hzc : e6Isogeny F z ∈ Subgroup.center (adjointGroup .E6 F) := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    obtain ⟨y, rfl⟩ := e6Isogeny_surjective F x
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz y]
-  rw [center_adjointGroup_eq_bot] at hzc
-  exact hzc
-
 theorem ker_stdProj :
     (stdProj σ T).ker = Subgroup.center ↥(e6Data_valid.minGroup F) := by
-  rw [← ker_e6Isogeny_eq_center]
+  rw [← SeitzReduction.E6Pilot.ker_e6Isogeny_eq_center]
   ext u
   rw [MonoidHom.mem_ker, MonoidHom.mem_ker]
   show (QuotientGroup.mk (stdHom σ T u) :
@@ -167,7 +155,7 @@ theorem ggInndiag_le :
         (MulAut.congr (xiEquiv σ T)).toMonoidHom := by
     intro r
     refine ⟨⟨(xiEquiv σ T r : ModGL .E6 F), Subgroup.le_normalizer (xiEquiv σ T r).2⟩,
-      ⟨xiEquiv σ T r, (xiEquiv σ T r).2, 1, by rw [rootDiagUnit_one, mul_one]⟩,
+      ⟨xiEquiv σ T r, (xiEquiv σ T r).2, 1, by rw [LieType.Chevalley.rootDiagUnit_one, mul_one]⟩,
       MulEquiv.ext fun x => Subtype.ext ?_⟩
     show (xiEquiv σ T r : ModGL .E6 F) * x * (xiEquiv σ T r : ModGL .E6 F)⁻¹ =
       ((xiEquiv σ T (r * (xiEquiv σ T).symm x * r⁻¹) : adjointGroup .E6 F) : ModGL .E6 F)

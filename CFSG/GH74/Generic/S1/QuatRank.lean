@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.Certificates
 public import CFSG.GH74.Filter.ClassicalOdd.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -69,7 +71,7 @@ theorem card_le_four_of_quaternion_centralizer {Y : Type} [Group Y] [Finite Y] (
       _ = a * (a⁻¹ * b) * a := by rw [h2]
       _ = b * a := by group
   have hfa : q8Frattini a = 1 := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.quaternion_center a haz with
+    rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central a haz with
       rfl | rfl
     · exact map_one _
     · decide

@@ -56,7 +56,7 @@ theorem elation_ne_bot :
   have h2 := piP_injective_elation_zero (F := F) (a₁ := ⟨_, hm⟩) (a₂ := 1) (by
     simpa using h1)
   have h3 := congrArg (fun A : ↥(elationSubgroup (pt F 0)) => ((A : SL(3, F)) 0 1)) h2
-  simp [SpecialLinearGroup.transvection_coe] at h3
+  simp at h3
 
 end L3
 

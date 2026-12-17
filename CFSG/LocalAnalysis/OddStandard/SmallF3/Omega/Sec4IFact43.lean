@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4ILayer
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeLowCore
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L38Four
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IClass
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

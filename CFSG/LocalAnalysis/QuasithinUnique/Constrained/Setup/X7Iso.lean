@@ -92,7 +92,7 @@ theorem MatIso.equiv {R : G →* Matrix κ κ k} {R' : G →* Matrix κ' κ' k} 
       (by rw [← Matrix.mulVecLin_mul, h.inv_mul, Matrix.mulVecLin_one]))
     (fun g => by
       refine LinearMap.ext fun x => ?_
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_ofLinearMap,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_ofLinearMap,
         matRep_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, h.comm g])⟩
 
 theorem MatIso.card_eq {R : G →* Matrix κ κ k} {R' : G →* Matrix κ' κ' k} {P : Matrix κ' κ k}
@@ -123,11 +123,11 @@ theorem MatIso.exists_of_equiv {R : G →* Matrix κ κ k} {R' : G →* Matrix �
     have h1 : LinearMap.toMatrix' (matRep R g) = R g := by
       show LinearMap.toMatrix' (Matrix.mulVecLin (R g)) = R g
       rw [← Matrix.toLin'_apply']
-      exact LinearMap.toMatrix'_toLin' _
+      exact Matrix.toMatrix'_mulVecLin _
     have h2 : LinearMap.toMatrix' (matRep R' g) = R' g := by
       show LinearMap.toMatrix' (Matrix.mulVecLin (R' g)) = R' g
       rw [← Matrix.toLin'_apply']
-      exact LinearMap.toMatrix'_toLin' _
+      exact Matrix.toMatrix'_mulVecLin _
     rw [← h1, ← h2, ← LinearMap.toMatrix'_comp, ← LinearMap.toMatrix'_comp]
     exact congrArg LinearMap.toMatrix' hg
 

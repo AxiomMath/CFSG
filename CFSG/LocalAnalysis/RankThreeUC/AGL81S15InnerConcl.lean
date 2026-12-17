@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15InnerSemi
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15InnerField
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15InnerAbsorb
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -70,7 +72,7 @@ theorem inner_eq_rep_of_offender
     push Not at hcon
     obtain ⟨a, ha, c, y, hne⟩ := hcon
     have hlt := card_mul_card_fix_lt hn hF E A h2 hc hsemi ⟨a, ha, c, y, hne⟩
-    rw [(Nat.card_congr E.toEquiv).trans InnerCount.card_fin3_fun] at hoff
+    rw [(Nat.card_congr E.toEquiv).trans card_fin3] at hoff
     exact absurd hoff (not_le.mpr hlt)
   intro a ha
   obtain ⟨g, hg⟩ := exists_matrix_of_linear E A h2 a ha (hlin a ha)
@@ -90,7 +92,7 @@ theorem inner_false_of_two (h4 : 4 ≤ Nat.card Y)
   have hAcard := card_le_two_mul_sq E A h2 hc hsemi
   have hfix := card_fix_le_sq E A h2 hsemi hA1
   have hYcard : Nat.card Y = Fintype.card F ^ 3 :=
-    (Nat.card_congr E.toEquiv).trans InnerCount.card_fin3_fun
+    (Nat.card_congr E.toEquiv).trans card_fin3
   have hAF := Nat.mul_le_mul hAcard hfix
   rw [hYcard] at hoff
   have hq4 : 4 ≤ Fintype.card F := by

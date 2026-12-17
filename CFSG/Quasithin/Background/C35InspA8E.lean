@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Background.C35InspA8D
 public import CFSG.Quasithin.Background.C35InspA8A
 public import CFSG.Quasithin.Background.C35InspA8C
 public import CFSG.Quasithin.Background.C35InspL45D
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.StatedSLTwoField
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -81,15 +86,9 @@ theorem cover_data {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V)
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥K)
     rw [← hθker, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective θ hθs).toEquiv,
       hθker, hc2, ← Nat.card_congr (glEquivSL 4).toEquiv,
-      CFSG.GH74.Exceptional.card_GL_four_two] at h1
+      card_GL_four_two] at h1
     omega
   exact ⟨z, hz, hθz, hker, hzz, hz1', hD.quasisimple.1, by omega⟩
-
-omit [Finite A] in
-theorem commutator_coe {K : Subgroup A} (x y : ↥K) :
-    ((⁅x, y⁆ : ↥K) : A) = ⁅(x : A), (y : A)⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  rfl
 
 theorem a8_nat {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM₀K : M₀ ≤ K)
     (hc2 : Nat.card ↥(Subgroup.center ↥K) = 2) {I : Set ℕ} (h0 : 0 + 3 ≤ 4)
@@ -169,7 +168,7 @@ theorem a8_nat {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM₀K : M�
       rw [hβv, h2]
       funext i
       simp [colC, restrictBlk]
-  have hMV := le_normalizer_of_comm hD.V_comm
+  have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
   have hβs := beta_surjective (by norm_num) hMV α hαs β hequiv
     (exists_beta_ne_one hD hM₀K θ hθker β hβθ)
   have hO : ∀ y : ↥M₀, α y = 1 → ∃ v : ↥V, θ ⟨v, hM₀K (hD.V_le v.2)⟩ = θ ⟨y, hM₀K y.2⟩ := by
@@ -324,7 +323,7 @@ theorem a8_dual {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM₀K : M�
       rw [hβv, h2]
       funext i
       simp [rowC, restrictBlk]
-  have hMV := le_normalizer_of_comm hD.V_comm
+  have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
   have hβs := beta_surjective (by norm_num) hMV α' hα's β hequiv
     (exists_beta_ne_one hD hM₀K θ hθker β hβθ)
   have hO : ∀ y : ↥M₀, α' y = 1 → ∃ v : ↥V, θ ⟨v, hM₀K (hD.V_le v.2)⟩ = θ ⟨y, hM₀K y.2⟩ := by
@@ -385,30 +384,6 @@ theorem a8_dual {K Y M₀ V : Subgroup A} (hD : C35Data K Y M₀ V) (hM₀K : M�
   · rw [hzA]
     exact mem_centerOf_iff.2 hz
 
-theorem isQuasisimple_of_open_alt8 {X : Type} [Group X] (h : CFSG.Open.IsQuasisimple X) :
-    CFSG.IsQuasisimple X := by
-  refine ⟨⟨h.1⟩, h.2, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have hsimp := h.2
-  have htop : commutator (X ⧸ Subgroup.center X) = ⊤ := by
-    rw [← Subgroup.map_top_of_surjective (QuotientGroup.mk' (Subgroup.center X))
-      (QuotientGroup.mk'_surjective _), ← h.1, commutator_def, commutator_def,
-      Subgroup.map_commutator, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-  have hbot : commutator (X ⧸ Subgroup.center X) = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hcon y x
-  rw [htop] at hbot
-  obtain ⟨a, b, hab⟩ := hsimp.toNontrivial.exists_pair_ne
-  apply hab
-  have ha : a ∈ (⊥ : Subgroup (X ⧸ Subgroup.center X)) := hbot ▸ Subgroup.mem_top a
-  have hb : b ∈ (⊥ : Subgroup (X ⧸ Subgroup.center X)) := hbot ▸ Subgroup.mem_top b
-  rw [Subgroup.mem_bot] at ha hb
-  rw [ha, hb]
-
 theorem a8cover_holds : ∀ (A : Type) [Group A] [Finite A] (K Y M₀ V : Subgroup A),
     C35Data K Y M₀ V → Nat.card ↥(Subgroup.center ↥K) = 2 →
     (IsPSL 4 2 1 (↥K ⧸ Subgroup.center ↥K) ∨ IsAlt 8 (↥K ⧸ Subgroup.center ↥K)) →
@@ -418,9 +393,9 @@ theorem a8cover_holds : ∀ (A : Type) [Group A] [Finite A] (K Y M₀ V : Subgro
   have hM₀K : M₀ ≤ K := hD.eq_perfectCore ▸ (perfectCore_le Y).trans hD.parabolic.1
   obtain ⟨e, e'⟩ : Nonempty (↥K ⧸ Subgroup.center ↥K ≃* SpecialLinearGroup (Fin 4) (ZMod 2)) ∧
       Nonempty (↥K ⧸ Subgroup.center ↥K ≃* ↥(alternatingGroup (Fin 8))) := by
-    obtain ⟨φ, -⟩ := CFSG.Quasithin.exists_iso_alt8_carm
+    obtain ⟨φ, -⟩ := CGT.T75I.exists_iso_alt8_carm
     rcases hfam with h | h
-    · obtain ⟨e⟩ := CFSG.RankThree.PartOne.Sec109.exists_mulEquiv_sl_two h
+    · obtain ⟨e⟩ := StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl h
       exact ⟨⟨e⟩, ⟨e.trans ((glEquivSL 4).symm.trans φ.symm)⟩⟩
     · obtain ⟨e⟩ := h
       exact ⟨⟨(e.trans φ).trans (glEquivSL 4)⟩, ⟨e⟩⟩
@@ -447,6 +422,6 @@ theorem a8cover_holds : ∀ (A : Type) [Group A] [Finite A] (K Y M₀ V : Subgro
     rcases (by omega : a = 0 ∨ a = 1) with rfl | rfl
     · exact a8_nat hD hM₀K hc2 h hno θ hθs hθker α hαs hker hblk hcross hM
     · exact a8_dual hD hM₀K hc2 h hno θ hθs hθker α hαs hker hblk hcross hM
-  exact ⟨⟨isQuasisimple_of_open_alt8 hD.quasisimple, hc2, e'⟩, hconcl⟩
+  exact ⟨⟨E2.isQuasisimple_of_open hD.quasisimple, hc2, e'⟩, hconcl⟩
 
 end CFSG.Quasithin.C35Pf

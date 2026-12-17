@@ -6,6 +6,8 @@ import CFSG.FeitThompson.Representations.InducedFamilyIrreducibleRowOrthogonal
 import CFSG.FeitThompson.Representations.CoprimeAutomorphismCosetPartition
 import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
 import CFSG.FeitThompson.Representations.DisjointAntirealBlocksOrthogonal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -35,13 +37,6 @@ theorem mem_primeTIbridgeSupport_of_mem_of_ne_one {x : L} (hx : x ∈ K) (hx1 : 
 
 namespace IsPrimeCyclicTIHyp
 
-theorem mem_normalizer_coe_of_normal (K : Subgroup L) [K.Normal] (g : L) :
-    g ∈ Subgroup.normalizer (K : Set L) := by
-  rw [Subgroup.mem_set_normalizer_iff'']
-  intro y
-  exact ⟨fun hy => by simpa using ‹K.Normal›.conj_mem y hy g⁻¹,
-    fun hy => by simpa [mul_assoc] using ‹K.Normal›.conj_mem _ hy g⟩
-
 open Pointwise in
 theorem exists_conj_eq_mul_of_notMem [Finite L] (h : IsPrimeCyclicTIHyp K W₁ W₂) {x : L}
     (hx : x ∉ K) : ∃ w ∈ W₁, w ≠ 1 ∧ ∃ y ∈ W₂, IsConj (y * w) x := by
@@ -53,7 +48,7 @@ theorem exists_conj_eq_mul_of_notMem [Finite L] (h : IsPrimeCyclicTIHyp K W₁ W
   have hmem : k * w ∈ (K : Set L) * ({w} : Set L) :=
     Set.mul_mem_mul (SetLike.mem_coe.2 hk) rfl
   rw [← sUnion_centralizerCosetConjugates hcop (isOfFinOrder_of_finite w)
-    (mem_normalizer_coe_of_normal K w), Set.mem_sUnion] at hmem
+    (Quasithin.A10.mem_normalizer_of_normal K w), Set.mem_sUnion] at hmem
   obtain ⟨S, hS, hxS⟩ := hmem
   obtain ⟨g, hg, rfl⟩ := mem_centralizerCosetConjugates_iff.1 hS
   rw [mem_conjAct_smul_set_iff, mem_centralizerCoset_iff, h.centralizer_eq w hw hw1] at hxS

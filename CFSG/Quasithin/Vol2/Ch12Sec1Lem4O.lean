@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114Excl
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114Orders
 public import CFSG.GH74.Orders.LieType
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_13
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Open.MatrixModelCore
 
 public section
 
@@ -12,34 +15,9 @@ namespace CFSG.Quasithin.H13.Sec1214Orders
 open CFSG.Open (ordA quasithinG2)
 open CFSG.Blueprint CFSG.Assembly.LowTwoRank Matrix CFSG.Quasithin.H13.L34Orders
 
-theorem eq_of_two_pow_mul_odd {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ a * u = 2 ^ b * v) : a = b := by
-  have h1 := congrArg (fun x => x.factorization 2) h
-  rw [Nat.factorization_mul (by positivity) hu.pos.ne',
-    Nat.factorization_mul (by positivity) hv.pos.ne'] at h1
-  simp only [Finsupp.coe_add, Pi.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
-    Finsupp.single_eq_same] at h1
-  rw [Nat.factorization_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hu)),
-    Nat.factorization_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hv))] at h1
-  omega
-
-theorem odd_eq_of_two_pow_mul_odd {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ a * u = 2 ^ b * v) : u = v := by
-  rw [eq_of_two_pow_mul_odd hu hv h] at h
-  exact Nat.eq_of_mul_eq_mul_left (by positivity) h
-
-theorem odd_pow_sub_one {n k : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) : Odd ((2 ^ n) ^ k - 1) := by
-  rw [← pow_mul]
-  exact Nat.Even.sub_odd Nat.one_le_two_pow
-    ((Nat.even_pow' (Nat.mul_ne_zero hn hk)).mpr even_two) odd_one
-
-theorem odd_pow_add_one {n k : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) : Odd ((2 ^ n) ^ k + 1) := by
-  rw [← pow_mul]
-  exact ((Nat.even_pow' (Nat.mul_ne_zero hn hk)).mpr even_two).add_one
-
 theorem two_pow_mul_ne {c n a u v : ℕ} (hu : Odd u) (hv : Odd v) (h : c * n ≠ a) :
     (2 ^ n) ^ c * u ≠ 2 ^ a * v := fun he =>
-  h (eq_of_two_pow_mul_odd hu hv (by rw [← he, ← pow_mul, mul_comm n c]))
+  h (eq_of_pow_mul_odd hu hv (by rw [← he, ← pow_mul, mul_comm n c]))
 
 theorem ordA_one_two_pow {n : ℕ} (hn : n ≠ 0) : ordA 1 (2 ^ n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
   have hg : Nat.gcd 2 (2 ^ n - 1) = 1 :=
@@ -91,8 +69,8 @@ theorem OrderFacts.of_two_part {N a u : ℕ} (hN : N = 2 ^ a * u) (hu : Odd u) (
     · exact hN0 (by simpa [ordA] using h.symm)
     · rw [ordA_one_two_pow hn.ne', hN] at h
       have hodd := odd_pow_sub_one (k := 2) hn.ne' (by norm_num)
-      obtain rfl := eq_of_two_pow_mul_odd hodd hu h
-      exact hl2 ((odd_eq_of_two_pow_mul_odd hodd hu h).symm.trans (by rw [← pow_mul, mul_comm]))
+      obtain rfl := eq_of_pow_mul_odd hodd hu h
+      exact hl2 ((eq_of_two_pow_mul hodd hu h).symm.trans (by rw [← pow_mul, mul_comm]))
   ·
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · exact hN0 (by simpa [ordA] using h.symm)
@@ -123,13 +101,13 @@ theorem OrderFacts.of_two_part {N a u : ℕ} (hN : N = 2 ^ a * u) (hu : Odd u) (
         (odd_pow_add_one hn.ne' (by norm_num))) hu (by omega) (h.trans hN)
   ·
     rw [hN, mul_right_comm, ← pow_add, show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num] at h
-    exact hpow.1 (odd_eq_of_two_pow_mul_odd hu (by decide) h)
+    exact hpow.1 (eq_of_two_pow_mul hu (by decide) h)
   ·
     rw [hN, mul_right_comm, ← pow_add, show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num] at h
-    exact hpow.1 (odd_eq_of_two_pow_mul_odd hu (by decide) h)
+    exact hpow.1 (eq_of_two_pow_mul hu (by decide) h)
   ·
     rw [hN, mul_right_comm, ← pow_add, show (9999360 : ℕ) = 2 ^ 10 * 9765 by norm_num] at h
-    exact hpow.2 (odd_eq_of_two_pow_mul_odd hu (by decide) h)
+    exact hpow.2 (eq_of_two_pow_mul hu (by decide) h)
   ·
     rw [hN, mul_right_comm, ← pow_add] at h
     have h1 : 1485 ∣ 2 ^ (a + k) * u := (Dvd.intro_left 64 rfl).trans h
@@ -238,21 +216,6 @@ theorem simple_card_L33 {Q : Type} [Group Q] (h : StatedClassicalModel Q .PSL 3 
     exact (e.trans (projectiveSpecialLinearGroupEquivStatedProj 3 F).symm).isSimpleGroup
   · rw [CFSG.GH74.card_of_lieModel_PSL (by norm_num) (Or.inl ⟨by decide, h⟩)]
     decide
-
-theorem center_SL3_three : Subgroup.center (SpecialLinearGroup (Fin 3) (ZMod 3)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have key : ∀ s : ZMod 3, s ^ 3 = 1 → s = 1 := by decide
-  obtain rfl := key r (by simpa using hr)
-  rw [Subgroup.mem_bot]
-  exact Subtype.ext (by rw [← hA, map_one]; rfl)
-
-theorem isSimpleGroup_SL3_three : IsSimpleGroup (SpecialLinearGroup (Fin 3) (ZMod 3)) := by
-  have hs := CFSG.BenderSuzuki.External.huppert_II_6_13 (K := ZMod 3) 3 (by norm_num)
-    (Or.inl (by norm_num)) (Or.inl (by norm_num))
-  exact ((QuotientGroup.quotientMulEquivOfEq center_SL3_three).trans
-    QuotientGroup.quotientBot).symm.isSimpleGroup
 
 theorem simple_card_SL33 {Q : Type} [Group Q] (e : Q ≃* ↥(StatedSL 3 (ZMod 3))) :
     IsSimpleGroup Q ∧ Nat.card Q = 5616 := by

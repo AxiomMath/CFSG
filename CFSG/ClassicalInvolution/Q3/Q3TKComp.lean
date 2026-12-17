@@ -64,7 +64,7 @@ theorem commute_of_component_of_member {Y G F : Type} [Group Y] [Finite Y] [Grou
       exact MonoidHom.ofInjective (hjinj.comp hΦ)
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (e1.trans (Subgroup.subgroupOfEquivOfLe hEC).symm)
-      (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4)
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
   have hLC : L ≤ C := by rw [hCdef]; exact hz.le_centralizer
   have hLs : Group.IsSolvable (L.subgroupOf C) := by
     have := hz.isSolvable

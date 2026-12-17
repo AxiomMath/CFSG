@@ -18,7 +18,7 @@ theorem ggRootNormInner_e8
     (u : (ggU .E8 n f).K) :
     GGRootNormInner (ggRootSub (ggU .E8 n f).D (MonoidHom.id (ggU .E8 n f).K) β u) := by
   have hI : GGRootNormInner ((ggU .E8 n f).D.rootGroup β) :=
-    ExcInner.ggRootNormInner_adj_E78 .E8 (Or.inr rfl) hf hβ
+    ExcInner.l10sx78_inner_root .E8 (Or.inr rfl) hf hβ
   have h := ggRootNormInner_map_mulEquiv (MulAut.conj u) hI
   rw [ggRootSub, Subgroup.map_id]
   exact h

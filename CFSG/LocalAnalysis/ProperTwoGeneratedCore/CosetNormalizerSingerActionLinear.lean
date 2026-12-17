@@ -61,7 +61,7 @@ theorem exists_conj_psl2UpperUnipotentHom [Finite K] {f : ℕ} (hf : f ≠ 0)
 theorem isSingerAction_psl2 [Finite K] {f : ℕ} (hf : f ≠ 0) (hcard : Nat.card K = 2 ^ f)
     (Q : Sylow 2 (PSL2 K)) :
     IsSingerAction (involutionSubgroup (Q : Subgroup (PSL2 K))) (2 ^ f) := by
-  have : CharP K 2 := LinearModel.charP_two_of_card hcard
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   obtain ⟨Q₀, hQ₀⟩ := LinearModel.exists_sylow_eq_rootGroup hcard
   rw [← hcard]
   exact isSingerAction_sylow_of_range (psl2UpperUnipotentHom K)

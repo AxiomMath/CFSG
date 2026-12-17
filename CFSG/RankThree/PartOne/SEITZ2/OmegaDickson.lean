@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaPlane
 public import CFSG.RankThree.PartOne.SEITZ2.SL2Line
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -18,30 +19,13 @@ theorem eichler_ts_apply {u w : V} (hu : Q u = 0) (hw : Q w = 0) (huw : polar Q 
     eichler Q u w x = x + polar Q x u • w + polar Q x w • u := by
   rw [eichler_apply hu huw, hw, zero_mul, add_zero, sub_eq_add_neg, ← neg_smul, CharTwo.neg_eq]
 
-omit [CharP K 2] in
-theorem map_comb_eq_zero {u w : V} (hu : Q u = 0) (hw : Q w = 0) (huw : polar Q u w = 0)
-    (p q : K) : Q (p • u + q • w) = 0 := by
-  rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hu, hw, polar_smul_left_eq,
-    polar_smul_right_eq, huw]
-  ring
-
-omit [CharP K 2] in
-theorem polar_comb_eq_zero {u w : V} (hu : Q u = 0) (hw : Q w = 0) (huw : polar Q u w = 0)
-    (p q r s : K) : polar Q (p • u + q • w) (r • u + s • w) = 0 := by
-  have huu : polar Q u u = 0 := polar_self_eq_zero hu
-  have hww : polar Q w w = 0 := polar_self_eq_zero hw
-  have hwu : polar Q w u = 0 := by rw [polar_comm, huw]
-  simp only [polar_add_left, polar_add_right, polar_smul_left_eq, polar_smul_right_eq, huu, hww,
-    huw, hwu]
-  ring
-
 theorem eichler_change_basis {u w : V} (hu : Q u = 0) (hw : Q w = 0) (huw : polar Q u w = 0)
     (p q r s : K) :
     eichler Q (p • u + q • w) (r • u + s • w) = eichler Q u ((p * s + q * r) • w) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hu' := map_comb_eq_zero hu hw huw p q
-  have hw' := map_comb_eq_zero hu hw huw r s
-  have huw' := polar_comb_eq_zero hu hw huw p q r s
+  have hu' := LieType.SeitzGeneration.RootPairOrth.Q_plane hu hw huw p q
+  have hw' := LieType.SeitzGeneration.RootPairOrth.Q_plane hu hw huw r s
+  have huw' := LieType.SeitzGeneration.RootPairOrth.polar_plane hu hw huw p q r s
   have hsw : Q ((p * s + q * r) • w) = 0 := by rw [map_smul_eq_sq, hw, mul_zero]
   have hsuw : polar Q u ((p * s + q * r) • w) = 0 := by
     rw [polar_smul_right_eq, huw, mul_zero]
@@ -74,10 +58,10 @@ theorem exists_dual_pairs (he₁ : Q e₁ = 0) (he₂ : Q e₂ = 0) (he₁₂ : 
   have hδ' : δ⁻¹ * δ = 1 := inv_mul_cancel₀ hδ
   obtain ⟨c₁, hc₁⟩ : ∃ c₁ : V, c₁ = (δ⁻¹ * n) • u + (δ⁻¹ * m) • w := ⟨_, rfl⟩
   obtain ⟨c₂, hc₂⟩ : ∃ c₂ : V, c₂ = (δ⁻¹ * b) • u + (δ⁻¹ * a) • w := ⟨_, rfl⟩
-  have hQ₁ : Q c₁ = 0 := by rw [hc₁]; exact map_comb_eq_zero hu hw huw _ _
-  have hQ₂ : Q c₂ = 0 := by rw [hc₂]; exact map_comb_eq_zero hu hw huw _ _
+  have hQ₁ : Q c₁ = 0 := by rw [hc₁]; exact LieType.SeitzGeneration.RootPairOrth.Q_plane hu hw huw _ _
+  have hQ₂ : Q c₂ = 0 := by rw [hc₂]; exact LieType.SeitzGeneration.RootPairOrth.Q_plane hu hw huw _ _
   have hc₁c₂ : polar Q c₁ c₂ = 0 := by
-    rw [hc₁, hc₂]; exact polar_comb_eq_zero hu hw huw _ _ _ _
+    rw [hc₁, hc₂]; exact LieType.SeitzGeneration.RootPairOrth.polar_plane hu hw huw _ _ _ _
   have e₁c₁ : polar Q e₁ c₁ = 1 := by
     rw [hc₁, polar_add_right, polar_smul_right_eq, polar_smul_right_eq, ha, hb]
     linear_combination hδ' + (0 : K) * h2 - (δ⁻¹) * hδdef

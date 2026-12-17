@@ -5,6 +5,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddIndexCentralizesOrderThre
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.InvolutionNormalizerInfConjugate
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -111,10 +112,10 @@ public theorem secondCase_a7_inter_conjugate_le_A_centralizer
   have hAnormal : IsNormalIn A c.H := by
     simpa [A] using secondCase_a7_A_normal_H hmin c w d hA7 hmodel od
   have hyNA : y ∈ Subgroup.normalizer (A : Set G) :=
-    le_normalizer_of_isNormalIn hAnormal hyH
+    le_normalizer_of_isNormalIn_local hAnormal hyH
   have hyNC : y ∈
       Subgroup.normalizer (Subgroup.centralizer (D : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer_subgroup D hyND
+    normalizer_le_centralizer_normalizer D hyND
   have hyNZ0 : y ∈ Subgroup.normalizer (Z0 : Set G) := by
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hyNA, hyNC⟩
   have hZ0eqA : Z0 = A := by

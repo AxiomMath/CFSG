@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.PCore.PrimeCoreImages
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import CFSG.GH74.GLS.Stage1.Thm4.Pure
 import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -74,9 +75,6 @@ theorem ker_piH (x : X) [CentralInv x] :
     rw [piH, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
   rw [h1, pPrimeCore_Qx, Subgroup.comap_map_eq, QuotientGroup.ker_mk']
 
-theorem odd_card_pPrimeCore (Y : Type) [Group Y] [Finite Y] : Odd (Nat.card (pPrimeCore 2 Y)) :=
-  (Nat.coprime_two_left).1 (pPrimeCore_coprime_card (p := 2) (G := Y))
-
 theorem two_elt_mem_zpowers (x : X) [h : CentralInv x] {g : X}
     (hg : g ∈ pPrimeCore 2 X ⊔ zpowers x) {m : ℕ} (hgm : g ^ (2 ^ m) = 1) : g ∈ zpowers x := by
   obtain ⟨o, ho, s, hs, hos⟩ := Subgroup.mem_sup_of_normal_left.1 hg
@@ -90,7 +88,7 @@ theorem two_elt_mem_zpowers (x : X) [h : CentralInv x] {g : X}
   have key : ∀ {o' : X}, o' ∈ pPrimeCore 2 X → o' ^ (2 ^ (m + 1)) = 1 → o' = 1 := by
     intro o' ho' h'
     have h1 : (⟨o', ho'⟩ : pPrimeCore 2 X) ^ (2 ^ (m + 1)) = 1 := Subtype.ext (by simpa using h')
-    exact congrArg Subtype.val (Stage1.Thm4.eq_one_of_pow_two_pow_of_odd (odd_card_pPrimeCore X) h1)
+    exact congrArg Subtype.val (Stage1.Thm4.eq_one_of_pow_two_pow_of_odd (OddStandard.ThmC.O2.A8.oc_odd_card X) h1)
   rcases h.mem_zpowers hs with hs1 | hs1
   · rw [hs1] at hm ⊢
     have := key ho (by simpa using hm)
@@ -104,19 +102,14 @@ theorem two_elt_mem_zpowers (x : X) [h : CentralInv x] {g : X}
     have := key ho h2
     rw [this, one_mul]; exact Subgroup.mem_zpowers x
 
-omit [Finite X] in
-theorem orderOf_conj_eq {u : X} (c : X) : orderOf (c * u * c⁻¹) = orderOf u := by
-  have := orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective u
-  simpa using this
-
 theorem conj_lift (x : X) [h : CentralInv x] {u v : X} (hu : orderOf u = 2) (hv : orderOf v = 2)
     {c : X} (hc : piH x (c * u * c⁻¹) = piH x v) : IsConj u v ∨ IsConj (u * x) v := by
   have hker : v⁻¹ * (c * u * c⁻¹) ∈ (piH x).ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hc, inv_mul_cancel]
   rw [ker_piH] at hker
   obtain ⟨o, ho, s, hs, hos⟩ := Subgroup.mem_sup_of_normal_left.1 hker
-  have hcu : orderOf (c * u * c⁻¹) = 2 := by rw [orderOf_conj_eq, hu]
-  have hodd := odd_card_pPrimeCore X
+  have hcu : orderOf (c * u * c⁻¹) = 2 := by rw [C3.Layer1.Thm1.orderOf_conj_eq, hu]
+  have hodd := OddStandard.ThmC.O2.A8.oc_odd_card X
   have hu2 : u ^ 2 = 1 := by rw [← hu]; exact pow_orderOf_eq_one u
   rcases h.mem_zpowers hs with hs1 | hs1
   · left
@@ -157,7 +150,7 @@ theorem conj_lift (x : X) [h : CentralInv x] {u v : X} (hu : orderOf u = 2) (hv 
       calc c * (u * x) * c⁻¹ = c * u * (x * c⁻¹) := by group
         _ = c * u * (c⁻¹ * x) := by rw [← h.comm c⁻¹]
         _ = (c * u * c⁻¹) * x := by group
-    have hcw : orderOf (c * (u * x) * c⁻¹) = 2 := by rw [orderOf_conj_eq, hord]
+    have hcw : orderOf (c * (u * x) * c⁻¹) = 2 := by rw [C3.Layer1.Thm1.orderOf_conj_eq, hord]
     have hmem : (c * (u * x) * c⁻¹)⁻¹ * v ∈ pPrimeCore 2 X := by
       have : (c * (u * x) * c⁻¹)⁻¹ * v = o⁻¹ := by
         rw [hw']

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ34B0
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LH
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CG
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZA
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,18 +19,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isSylowTwoOf_map_conj {S X : Subgroup G} (hS : IsSylowTwoOf S X) (g : G) :
-    IsSylowTwoOf (S.map (MulAut.conj g).toMonoidHom) (X.map (MulAut.conj g).toMonoidHom) := by
-  have hinj := (MulAut.conj g).injective
-  refine ⟨Subgroup.map_mono hS.1,
-    hS.2.1.of_equiv (S.equivMapOfInjective (MulAut.conj g).toMonoidHom hinj), ?_⟩
-  have h := Subgroup.relIndex_map_map_of_injective S X (f := (MulAut.conj g).toMonoidHom) hinj
-  rw [IsSylowTwoOf] at hS
-  rw [show ((S.map (MulAut.conj g).toMonoidHom).subgroupOf
-    (X.map (MulAut.conj g).toMonoidHom)).index = (S.subgroupOf X).index from h]
-  exact hS.2.2
-
 theorem centralizes_of_sylow {X S : Subgroup G} {F : Type} [Field F] [Finite F] {m : ℕ}
     (hF : Nat.card F = 2 ^ m)
     (he : Nonempty (↥X ⧸ CFSG.pCore 2 ↥X ≃* Matrix.SpecialLinearGroup (Fin 2) F))
@@ -39,12 +29,12 @@ theorem centralizes_of_sylow {X S : Subgroup G} {F : Type} [Field F] [Finite F] 
     hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
   have hidx : ¬ 2 ∣ (S.subgroupOf X).index := hS.2.2
   have h := factOddAutCentSylow_holds ↥X F m hF he (hP.toSylow hidx) (conjAct X ⟨y, hyN⟩)
-    (SecA.odd_orderOf_conjAct hyN hyo) (fun s hs => Subtype.ext (by
-      rw [SecA.coe_conjAct_apply']
+    (H23P4.odd_orderOf_conjAct hyN hyo) (fun s hs => Subtype.ext (by
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       exact hyS s hs))
   intro x hx
   have h' := congrArg (fun φ : MulAut ↥X => ((φ ⟨x, hx⟩ : ↥X) : G)) h
-  simp only [SecA.coe_conjAct_apply', MulAut.one_apply] at h'
+  simp only [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply] at h'
   exact h'
 
 theorem eq_one_of_centralizes {X : Subgroup G} {F : Type} [Field F] [Finite F] {m : ℕ}
@@ -68,10 +58,10 @@ theorem eq_one_of_centralizes {X : Subgroup G} {F : Type} [Field F] [Finite F] {
     simp only [Subgroup.coe_mul]
     calc (x : G) * y = y * x * y⁻¹ * y := by rw [h]
       _ = y * x := by group
-  rw [center_sl2_eq_bot, Subgroup.mem_bot, ← map_one e, e.injective.eq_iff,
+  rw [center_SL2_eq_bot', Subgroup.mem_bot, ← map_one e, e.injective.eq_iff,
     QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hc
-  have hyO := (C10P34.mem_pCoreOf_iff hyX).mpr hc
-  exact eq_one_of_mem_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X) hyO hyo
+  have hyO := (LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff hyX).mpr hc
+  exact F53Push.eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X) hyO hyo
 
 variable {T L I H K : Subgroup G} {n k : ℕ} {b : G}
   {hel : IsElemAbelian 2 (VZ T H)} {I' : Finset (Subgroup (MulAut (IntMod (VZ T H) hel)))}

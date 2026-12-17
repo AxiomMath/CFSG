@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma72
 public import CFSG.Quasithin.H13.A7SectionRank
 import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
 import CFSG.LocalAnalysis.GL83PartI.I_27_9_3.Component
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -55,7 +58,7 @@ theorem permOfQ_injective {Q : Type} [Group Q] {n : ℕ} (e : Q ≃* ↥(alterna
     Function.Injective (permOfQ e) := fun _ _ h => e.injective (Subtype.ext h)
 
 theorem zpowers_inf_altFixSub_support {Q : Type} [Group Q] {n : ℕ} (e : Q ≃* ↥(alternatingGroup (Fin n))) (yb : Q) :
-    Subgroup.zpowers yb ⊓ altFixSub e ((permOfQ e yb).support : Set (Fin n)) = ⊥ := by
+    Subgroup.zpowers yb ⊓ altFixSub e ((permOfQ e yb).supportFinset : Set (Fin n)) = ⊥ := by
   classical
   rw [eq_bot_iff]
   rintro z ⟨hz, hzf⟩
@@ -65,11 +68,11 @@ theorem zpowers_inf_altFixSub_support {Q : Type} [Group Q] {n : ℕ} (e : Q ≃*
   rw [permOfQ_zpow] at *
   rw [permOfQ_one]
   refine Equiv.ext fun i => ?_
-  by_cases hi : i ∈ (permOfQ e yb).support
+  by_cases hi : i ∈ (permOfQ e yb).supportFinset
   · have := (mem_altFixSub_iff e _).1 hzf i (Finset.mem_coe.2 hi)
     rw [permOfQ_zpow] at this
     simpa using this
-  · simpa using Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self (Equiv.Perm.notMem_support.1 hi) k
+  · simpa using Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self (Equiv.Perm.notMem_supportFinset_iff.1 hi) k
 
 theorem exists_finset_movedLetters {Q : Type} [Group Q] {n k : ℕ} (e : Q ≃* ↥(alternatingGroup (Fin n)))
     {H : Subgroup Q} (h : MovesExactly e H k) :
@@ -94,7 +97,7 @@ theorem l73_card_B (hc : S6Ctx G 3) {B : Subgroup G} {x : G} {L : Subgroup G} {n
     {J : Subgroup G} (hB : IsSStarMax 3 B x L) (S : AltSetup 3 B x L n y J) (hn : n ≤ 11) :
     Nat.card ↥B = 3 ^ 4 := by
   have h4 := pow_four_le_card_of_bmax hc (IsSStarMax.bmax hB)
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hc.prime (IsSStarMax.bmax hB).1
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hc.prime (IsSStarMax.bmax hB).1
   have hrk : CFSG.Open.pRank 3 B = k :=
     pRank_eq_of_isElemAbelian_altSetup hc.prime.one_lt (IsSStarMax.bmax hB).1 hk
   have h1 := S.rank_B
@@ -116,8 +119,8 @@ theorem l73_card_B_mul {B : Subgroup G} {x : G} {L : Subgroup G} (hB : IsSStarMa
   have hzB : Subgroup.zpowers x ≤ B := (Subgroup.zpowers_le).2 hxB
   have hN : (B ⊓ L : Subgroup G) ≤ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
     fun g hg => Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun d hd =>
-      isElemAbelian_commute hBel (hzB hd) hg.1)
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hN
+      RankThreeUC.S15.tiPair_comm hBel (hzB hd) hg.1)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [← hdir.1, hdir.2, Subgroup.card_bot, Nat.card_zpowers, hxo] at h1
   simpa using h1
 
@@ -399,15 +402,6 @@ theorem preMod_le (p : ℕ) (L : Subgroup G) (H : Subgroup (PQuot p L)) : preMod
   exact l.2
 
 omit [Finite G] in
-theorem primeCoreOf_le_self (p : ℕ) (L : Subgroup G) : GLAPPrimeCoreOf p L ≤ L := by
-  rintro _ ⟨g, hg, rfl⟩
-  exact g.2
-
-omit [Finite G] in
-theorem imageMod_mono {p : ℕ} {L T T' : Subgroup G} (h : T ≤ T') : imageMod p L T ≤ imageMod p L T' :=
-  Subgroup.map_mono (Subgroup.comap_mono h)
-
-omit [Finite G] in
 theorem imageMod_sup {p : ℕ} {L T T' : Subgroup G} (hT : T ≤ L) (hT' : T' ≤ L) :
     imageMod p L (T ⊔ T') = imageMod p L T ⊔ imageMod p L T' := by
   unfold imageMod
@@ -437,10 +431,10 @@ theorem imageMod_sSup {p : ℕ} {L : Subgroup G} {S : Set (Subgroup G)} (hS : �
       refine ⟨hS J hJ hz, le_sSup (Set.mem_image_of_mem (imageMod p L) hJ) ?_⟩
       exact ⟨⟨z, hS J hJ hz⟩, Subgroup.mem_subgroupOf.2 hz, rfl⟩
     calc imageMod p L (sSup S) ≤ imageMod p L (preMod p L (sSup (imageMod p L '' S))) :=
-          imageMod_mono h
+          S8.L83.imageMod_mono h
       _ = sSup (imageMod p L '' S) := imageMod_preMod p L _
   · rintro _ ⟨J, hJ, rfl⟩
-    exact imageMod_mono (le_sSup hJ)
+    exact S8.L83.imageMod_mono (le_sSup hJ)
 
 omit [Finite G] in
 theorem mem_normalizer_preMod {p : ℕ} {L : Subgroup G} {Tb : Subgroup (PQuot p L)} {g : G}
@@ -627,10 +621,10 @@ theorem primeCore_le_of_imageMod_simple {p : ℕ} (hp : p.Prime) {L I : Subgroup
     (hs : IsSimpleGroup ↥(imageMod p L I)) (hdvd : p ∣ Nat.card ↥(imageMod p L I)) :
     GLAPPrimeCoreOf p I ≤ GLAPPrimeCoreOf p L := by
   have : Fact p.Prime := ⟨hp⟩
-  have hOI : GLAPPrimeCoreOf p I ≤ I := primeCoreOf_le_self p I
+  have hOI : GLAPPrimeCoreOf p I ≤ I := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p I
   have hOL : GLAPPrimeCoreOf p I ≤ L := hOI.trans hIL
   set M := imageMod p L (GLAPPrimeCoreOf p I) with hM
-  have hMI : M ≤ imageMod p L I := imageMod_mono hOI
+  have hMI : M ≤ imageMod p L I := S8.L83.imageMod_mono hOI
   have hMn : (M.subgroupOf (imageMod p L I)).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hMI).2 ?_
     rintro _ ⟨i, hi, rfl⟩
@@ -689,7 +683,7 @@ theorem exists_kleinFour_perm {n : ℕ} (Ω : Finset (Fin n)) (hΩ : Ω.card = 4
   let ψ : ↥(alternatingGroup ↥Ω) →* Perm (Fin n) :=
     (alternatingGroup (Fin n)).subtype.comp (alternatingGroup.ofSubtype Ω)
   set V : Subgroup (Perm (Fin n)) := (alternatingGroup.kleinFour ↥Ω).map ψ with hV
-  have hmem : ∀ v : Perm (Fin n), v ∈ V ↔ v.support ⊆ Ω ∧ (v = 1 ∨ v.cycleType = {2, 2}) := by
+  have hmem : ∀ v : Perm (Fin n), v ∈ V ↔ v.supportFinset ⊆ Ω ∧ (v = 1 ∨ v.cycleType = {2, 2}) := by
     intro v
     constructor
     · rintro ⟨w, hw, rfl⟩
@@ -748,17 +742,17 @@ theorem exists_kleinFour_perm {n : ℕ} (Ω : Finset (Fin n)) (hΩ : Ω.card = 4
       · left; push Not at hi; exact swap_apply_of_ne_of_ne hi.1 hi.2
     refine ⟨swap a b * swap c d, (hmem _).2 ⟨?_, Or.inr ?_⟩, ?_⟩
     · intro i hi
-      have := Equiv.Perm.support_mul_le (swap a b) (swap c d) hi
+      have := Equiv.Perm.supportFinset_mul_subset (swap a b) (swap c d) hi
       rcases Finset.mem_union.1 this with h | h
-      · rcases Equiv.eq_or_eq_of_swap_apply_ne_self (Equiv.Perm.mem_support.1 h) with rfl | rfl
+      · rcases Equiv.eq_or_eq_of_swap_apply_ne_self (Equiv.Perm.mem_supportFinset_iff.1 h) with rfl | rfl
         · exact ha
         · exact hb
-      · rcases Equiv.eq_or_eq_of_swap_apply_ne_self (Equiv.Perm.mem_support.1 h) with rfl | rfl
+      · rcases Equiv.eq_or_eq_of_swap_apply_ne_self (Equiv.Perm.mem_supportFinset_iff.1 h) with rfl | rfl
         · exact hcΩ
         · exact hdΩ
     · rw [hdisj.cycleType_mul, (Equiv.Perm.isCycle_swap hab).cycleType,
-        (Equiv.Perm.isCycle_swap hcd).cycleType, Equiv.Perm.card_support_swap hab,
-        Equiv.Perm.card_support_swap hcd]
+        (Equiv.Perm.isCycle_swap hcd).cycleType, Equiv.Perm.card_supportFinset_swap hab,
+        Equiv.Perm.card_supportFinset_swap hcd]
       rfl
     · simp [Perm.mul_apply, swap_apply_of_ne_of_ne (Ne.symm hca) (Ne.symm hda)]
   refine ⟨V, ⟨hcomm, hsq⟩, hcard, ?_, ?_, htrans, ?_⟩
@@ -768,7 +762,7 @@ theorem exists_kleinFour_perm {n : ℕ} (Ω : Finset (Fin n)) (hΩ : Ω.card = 4
   · ext i
     constructor
     · rintro ⟨v, hv, hvi⟩
-      exact ((hmem v).1 hv).1 (Equiv.Perm.mem_support.2 hvi)
+      exact ((hmem v).1 hv).1 (Equiv.Perm.mem_supportFinset_iff.2 hvi)
     · intro hi
       have hi' : i ∈ Ω := hi
       obtain ⟨j, hj, hji⟩ : ∃ j ∈ Ω, j ≠ i := by
@@ -800,18 +794,18 @@ theorem exists_kleinFour_perm {n : ℕ} (Ω : Finset (Fin n)) (hΩ : Ω.card = 4
       · intro e; have := congrArg (fun z => g⁻¹ * z * g) e; simpa [mul_assoc] using this
       · rintro rfl; simp
     rw [h1]
-    have h2 : (g * h * g⁻¹).support ⊆ Ω ↔ h.support ⊆ Ω := by
+    have h2 : (g * h * g⁻¹).supportFinset ⊆ Ω ↔ h.supportFinset ⊆ Ω := by
       constructor
       · intro hs i hi
-        have : g i ∈ (g * h * g⁻¹).support := by
-          rw [Equiv.Perm.mem_support]; simpa [Perm.mul_apply] using (Equiv.Perm.mem_support.1 hi)
+        have : g i ∈ (g * h * g⁻¹).supportFinset := by
+          rw [Equiv.Perm.mem_supportFinset_iff]; simpa [Perm.mul_apply] using (Equiv.Perm.mem_supportFinset_iff.1 hi)
         have := hginv _ (hs this)
         simpa using this
       · intro hs i hi
-        have : g⁻¹ i ∈ h.support := by
-          rw [Equiv.Perm.mem_support]
+        have : g⁻¹ i ∈ h.supportFinset := by
+          rw [Equiv.Perm.mem_supportFinset_iff]
           intro e
-          apply Equiv.Perm.mem_support.1 hi
+          apply Equiv.Perm.mem_supportFinset_iff.1 hi
           have e' : h (g.symm i) = g.symm i := e
           simp [Perm.mul_apply, e']
         have := hg _ (hs this)
@@ -1222,8 +1216,8 @@ theorem exists_fourGroup (e : Q ≃* ↥(alternatingGroup (Fin n))) (hn9 : 9 ≤
     ∃ Tb : Subgroup Q, FourGroupData e yb Tb ∧
       ((n = 10 ∨ n = 11) → E ≤ Subgroup.normalizer (Tb : Set Q)) := by
   classical
-  have hS3 : (permOfQ e yb).support.card = 3 := card_support_eq_of_cycleType hy
-  obtain ⟨ω, hωS, hωE⟩ : ∃ ω : Fin n, ω ∉ (permOfQ e yb).support ∧
+  have hS3 : (permOfQ e yb).supportFinset.card = 3 := card_support_eq_of_cycleType hy
+  obtain ⟨ω, hωS, hωE⟩ : ∃ ω : Fin n, ω ∉ (permOfQ e yb).supportFinset ∧
       ((n = 10 ∨ n = 11) → ∀ g ∈ E, permOfQ e g ω = ω) := by
     by_cases hn : n = 10 ∨ n = 11
     · obtain ⟨hEel, -, hybE⟩ := hE hn
@@ -1231,7 +1225,7 @@ theorem exists_fourGroup (e : Q ≃* ↥(alternatingGroup (Fin n))) (hn9 : 9 ≤
         ((alternatingGroup (Fin n)).subtype.comp e.toMonoidHom).comp E.subtype
       let : MulAction ↥E (Fin n) := MulAction.compHom (Fin n) ψ
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-      have hmod := (isPGroup_of_isElemAbelian hEel).card_modEq_card_fixedPoints (Fin n)
+      have hmod := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel).card_modEq_card_fixedPoints (Fin n)
       have hne : Nat.card (MulAction.fixedPoints ↥E (Fin n)) ≠ 0 := by
         intro h0
         rw [h0] at hmod
@@ -1244,25 +1238,25 @@ theorem exists_fourGroup (e : Q ≃* ↥(alternatingGroup (Fin n))) (hn9 : 9 ≤
       have hfix : ∀ g : ↥E, permOfQ e (g : Q) ω = ω := fun g => MulAction.mem_fixedPoints.1 hω g
       refine ⟨ω, ?_, fun _ g hg => hfix ⟨g, hg⟩⟩
       intro hmem
-      exact (Equiv.Perm.mem_support.1 hmem) (hfix ⟨yb, hybE⟩)
-    · have : ∃ ω : Fin n, ω ∉ (permOfQ e yb).support := by
+      exact (Equiv.Perm.mem_supportFinset_iff.1 hmem) (hfix ⟨yb, hybE⟩)
+    · have : ∃ ω : Fin n, ω ∉ (permOfQ e yb).supportFinset := by
         by_contra hcon
         push Not at hcon
-        have h1 : (permOfQ e yb).support = Finset.univ := Finset.eq_univ_of_forall hcon
+        have h1 : (permOfQ e yb).supportFinset = Finset.univ := Finset.eq_univ_of_forall hcon
         rw [h1, Finset.card_univ, Fintype.card_fin] at hS3
         omega
       obtain ⟨ω, hω⟩ := this
       exact ⟨ω, hω, fun h => absurd h hn⟩
-  set S := (permOfQ e yb).support with hSdef
+  set S := (permOfQ e yb).supportFinset with hSdef
   have hΩ4 : (insert ω S).card = 4 := by rw [Finset.card_insert_of_notMem hωS, hS3]
   obtain ⟨Tb, hel, hcard, hmoved, htrans, hnorm⟩ := exists_kleinFour e (insert ω S) hΩ4
   have hybpres : ∀ i ∈ insert ω S, permOfQ e yb i ∈ insert ω S := by
     intro i hi
     rcases Finset.mem_insert.1 hi with rfl | hiS
-    · have : permOfQ e yb i = i := Equiv.Perm.notMem_support.1 hωS
+    · have : permOfQ e yb i = i := Equiv.Perm.notMem_supportFinset_iff.1 hωS
       rw [this]
       exact hi
-    · exact Finset.mem_insert_of_mem (Equiv.Perm.apply_mem_support.2 hiS)
+    · exact Finset.mem_insert_of_mem (Equiv.Perm.apply_mem_supportFinset.2 hiS)
   have hFG : FourGroupData e yb Tb :=
     { elemAb := hel
       card_four := hcard
@@ -1273,7 +1267,7 @@ theorem exists_fourGroup (e : Q ≃* ↥(alternatingGroup (Fin n))) (hn9 : 9 ≤
         rw [hmoved, Set.ncard_coe_finset, hΩ4]
       supp_sub := fun i hi => by
         rw [hmoved]
-        exact Finset.mem_coe.2 (Finset.mem_insert_of_mem (Equiv.Perm.mem_support.2 hi))
+        exact Finset.mem_coe.2 (Finset.mem_insert_of_mem (Equiv.Perm.mem_supportFinset_iff.2 hi))
       trans := fun a ha b hb => by
         rw [hmoved] at ha hb
         exact htrans a (Finset.mem_coe.1 ha) b (Finset.mem_coe.1 hb) }
@@ -1288,8 +1282,8 @@ theorem exists_fourGroup (e : Q ≃* ↥(alternatingGroup (Fin n))) (hn9 : 9 ≤
       have h := congrArg Subtype.val (hEel.1.is_comm.comm ⟨g, hg⟩ ⟨yb, hybE⟩)
       rw [← permOfQ_mul, ← permOfQ_mul]
       exact congrArg (permOfQ e) h
-    have hi' : permOfQ e yb i ≠ i := Equiv.Perm.mem_support.1 hiS
-    refine Finset.mem_insert_of_mem (Equiv.Perm.mem_support.2 ?_)
+    have hi' : permOfQ e yb i ≠ i := Equiv.Perm.mem_supportFinset_iff.1 hiS
+    refine Finset.mem_insert_of_mem (Equiv.Perm.mem_supportFinset_iff.2 ?_)
     intro heq
     apply hi'
     have h1 : (permOfQ e yb) (permOfQ e g i) = (permOfQ e g) (permOfQ e yb i) := by
@@ -1310,10 +1304,10 @@ theorem isRootAlt_altFixSub (e : Q ≃* ↥(alternatingGroup (Fin n))) (Ω : Fin
     · intro hk i hi
       rw [Finset.mem_compl]
       intro hiΩ
-      exact (Equiv.Perm.mem_support.1 hi) (hk i (Finset.mem_coe.2 hiΩ))
+      exact (Equiv.Perm.mem_supportFinset_iff.1 hi) (hk i (Finset.mem_coe.2 hiΩ))
     · intro hk i hi
       by_contra hne
-      exact (Finset.mem_compl.1 (hk (Equiv.Perm.mem_support.2 hne))) (Finset.mem_coe.1 hi)
+      exact (Finset.mem_compl.1 (hk (Equiv.Perm.mem_supportFinset_iff.2 hne))) (Finset.mem_coe.1 hi)
   have hEq : altFixSub e (Ω : Set (Fin n)) = (altOn Ωᶜ).comap e.toMonoidHom := by
     unfold altFixSub
     rw [hfix]
@@ -1344,12 +1338,12 @@ theorem fourGroup_root (e : Q ≃* ↥(alternatingGroup (Fin n))) (hn9 : 9 ≤ n
 
 theorem fourGroup_le_J (e : Q ≃* ↥(alternatingGroup (Fin n))) {yb : Q} {Tb : Subgroup Q}
     (h : FourGroupData e yb Tb) :
-    altFixSub e (movedLettersOf e Tb) ≤ altFixSub e ((permOfQ e yb).support : Set (Fin n)) := by
+    altFixSub e (movedLettersOf e Tb) ≤ altFixSub e ((permOfQ e yb).supportFinset : Set (Fin n)) := by
   intro q hq
   unfold altFixSub at hq ⊢
   rw [Subgroup.mem_comap, mem_fixingSubgroup_iff] at hq ⊢
   intro i hi
-  exact hq i (h.supp_sub i (Equiv.Perm.mem_support.1 (Finset.mem_coe.1 hi)))
+  exact hq i (h.supp_sub i (Equiv.Perm.mem_supportFinset_iff.1 (Finset.mem_coe.1 hi)))
 
 theorem fourGroup_centralizes (e : Q ≃* ↥(alternatingGroup (Fin n))) {Tb : Subgroup Q} :
     altFixSub e (movedLettersOf e Tb) ≤ Subgroup.centralizer (Tb : Set Q) := by
@@ -1371,11 +1365,11 @@ theorem fourGroup_centralizes (e : Q ≃* ↥(alternatingGroup (Fin n))) {Tb : S
   simpa using hcomm.symm
 
 private theorem y5x_mem_support_iff_of_comm {σ π : Equiv.Perm (Fin n)} (hc : σ * π = π * σ)
-    (i : Fin n) : i ∈ σ.support ↔ π i ∈ σ.support := by
+    (i : Fin n) : i ∈ σ.supportFinset ↔ π i ∈ σ.supportFinset := by
   have h : σ (π i) = π (σ i) := by
     have := congrArg (fun f : Equiv.Perm (Fin n) => f i) hc
     simpa only [Equiv.Perm.mul_apply] using this
-  rw [Equiv.Perm.mem_support, Equiv.Perm.mem_support, h]
+  rw [Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.mem_supportFinset_iff, h]
   exact (π.injective.ne_iff).symm
 
 private theorem y5x_permOfQ_pow (e : Q ≃* ↥(alternatingGroup (Fin n))) (q : Q) (k : ℕ) :
@@ -1392,13 +1386,13 @@ theorem fourGroup_normCent (e : Q ≃* ↥(alternatingGroup (Fin n))) {yb : Q} {
   obtain ⟨Ω, hΩ, hΩ4⟩ := exists_finset_movedLetters e h.moves_four
   set σ : Equiv.Perm (Fin n) := permOfQ e yb with hσdef
   have hσ3 : σ ^ 3 = 1 := pow_eq_one_of_cycleType_eq h.yb_cyc
-  have hS3 : σ.support.card = 3 := card_support_eq_of_cycleType h.yb_cyc
+  have hS3 : σ.supportFinset.card = 3 := card_support_eq_of_cycleType h.yb_cyc
   have hσ3' : σ * (σ * σ) = 1 := by rw [← pow_three]; exact hσ3
-  have hSΩ : σ.support ⊆ Ω := by
+  have hSΩ : σ.supportFinset ⊆ Ω := by
     intro i hi
     rw [← Finset.mem_coe, hΩ]
-    exact h.supp_sub i (Equiv.Perm.mem_support.1 hi)
-  have hΩS : (Ω \ σ.support).card = 1 := by
+    exact h.supp_sub i (Equiv.Perm.mem_supportFinset_iff.1 hi)
+  have hΩS : (Ω \ σ.supportFinset).card = 1 := by
     rw [Finset.card_sdiff_of_subset hSΩ, hΩ4, hS3]
   have hpres : ∀ g ∈ Subgroup.normalizer (Tb : Set Q), ∀ i ∈ Ω, permOfQ e g i ∈ Ω := by
     intro g hg i hi
@@ -1415,14 +1409,14 @@ theorem fourGroup_normCent (e : Q ≃* ↥(alternatingGroup (Fin n))) {yb : Q} {
       exact fun heq => hti ((permOfQ e g).injective heq)
     rw [← hΩ] at hmem
     exact hmem
-  have hsupp : ∀ g : Q, yb * g = g * yb → ∀ i, i ∈ σ.support ↔ permOfQ e g i ∈ σ.support := by
+  have hsupp : ∀ g : Q, yb * g = g * yb → ∀ i, i ∈ σ.supportFinset ↔ permOfQ e g i ∈ σ.supportFinset := by
     intro g hg i
     refine y5x_mem_support_iff_of_comm (σ := σ) (π := permOfQ e g) ?_ i
     show permOfQ e yb * permOfQ e g = permOfQ e g * permOfQ e yb
     rw [← permOfQ_mul, ← permOfQ_mul, hg]
-  have hT : ∀ a ∈ σ.support, σ.support = {a, σ a, σ (σ a)} := by
+  have hT : ∀ a ∈ σ.supportFinset, σ.supportFinset = {a, σ a, σ (σ a)} := by
     intro a ha
-    have hne1 : σ a ≠ a := Equiv.Perm.mem_support.1 ha
+    have hne1 : σ a ≠ a := Equiv.Perm.mem_supportFinset_iff.1 ha
     have hne2 : σ (σ a) ≠ a := by
       intro h2
       have h3 : σ (σ (σ a)) = σ a := by rw [h2]
@@ -1431,13 +1425,13 @@ theorem fourGroup_normCent (e : Q ≃* ↥(alternatingGroup (Fin n))) {yb : Q} {
         simpa only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply] using this
       exact hne1 (h3.symm.trans h4)
     have hne3 : σ (σ a) ≠ σ a := fun h2 => hne1 (σ.injective h2)
-    have hsub : ({a, σ a, σ (σ a)} : Finset (Fin n)) ⊆ σ.support := by
+    have hsub : ({a, σ a, σ (σ a)} : Finset (Fin n)) ⊆ σ.supportFinset := by
       intro b hb
       simp only [Finset.mem_insert, Finset.mem_singleton] at hb
       rcases hb with rfl | rfl | rfl
       · exact ha
-      · exact Equiv.Perm.apply_mem_support.2 ha
-      · exact Equiv.Perm.apply_mem_support.2 (Equiv.Perm.apply_mem_support.2 ha)
+      · exact Equiv.Perm.apply_mem_supportFinset.2 ha
+      · exact Equiv.Perm.apply_mem_supportFinset.2 (Equiv.Perm.apply_mem_supportFinset.2 ha)
     have hn1 : a ∉ ({σ a, σ (σ a)} : Finset (Fin n)) := by
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
       exact ⟨fun h1 => hne1 h1.symm, fun h1 => hne2 h1.symm⟩
@@ -1447,7 +1441,7 @@ theorem fourGroup_normCent (e : Q ≃* ↥(alternatingGroup (Fin n))) {yb : Q} {
     have hcard : ({a, σ a, σ (σ a)} : Finset (Fin n)).card = 3 := by
       rw [Finset.card_insert_of_notMem hn1, Finset.card_insert_of_notMem hn2, Finset.card_singleton]
     exact (Finset.eq_of_subset_of_card_le hsub (by omega)).symm
-  have hT' : ∀ a ∈ σ.support, ∀ b ∈ σ.support, b = a ∨ b = σ a ∨ b = σ (σ a) := by
+  have hT' : ∀ a ∈ σ.supportFinset, ∀ b ∈ σ.supportFinset, b = a ∨ b = σ a ∨ b = σ (σ a) := by
     intro a ha b hb
     rw [hT a ha] at hb
     simpa only [Finset.mem_insert, Finset.mem_singleton] using hb
@@ -1457,13 +1451,13 @@ theorem fourGroup_normCent (e : Q ≃* ↥(alternatingGroup (Fin n))) {yb : Q} {
     have hcomm : σ * permOfQ e g = permOfQ e g * σ := by
       show permOfQ e yb * permOfQ e g = permOfQ e g * permOfQ e yb
       rw [← permOfQ_mul, ← permOfQ_mul, hgc]
-    have hfix : ∀ i ∈ Ω, i ∉ σ.support → permOfQ e g i = i := by
+    have hfix : ∀ i ∈ Ω, i ∉ σ.supportFinset → permOfQ e g i = i := by
       intro i hiΩ hiS
-      have hmem : permOfQ e g i ∈ Ω \ σ.support :=
+      have hmem : permOfQ e g i ∈ Ω \ σ.supportFinset :=
         Finset.mem_sdiff.2 ⟨hpres g hgN i hiΩ, fun hh => hiS ((hsupp g hgc i).2 hh)⟩
-      have hi : i ∈ Ω \ σ.support := Finset.mem_sdiff.2 ⟨hiΩ, hiS⟩
+      have hi : i ∈ Ω \ σ.supportFinset := Finset.mem_sdiff.2 ⟨hiΩ, hiS⟩
       exact Finset.card_le_one.1 (by omega) _ hmem _ hi
-    obtain ⟨a, ha⟩ : σ.support.Nonempty := by
+    obtain ⟨a, ha⟩ : σ.supportFinset.Nonempty := by
       rw [← Finset.card_pos]; omega
     obtain ⟨j, hj⟩ : ∃ j : ℕ, (σ ^ j) a = permOfQ e g a := by
       rcases hT' a ha (permOfQ e g a) ((hsupp g hgc a).1 ha) with h0 | h1 | h2
@@ -1487,12 +1481,12 @@ theorem fourGroup_normCent (e : Q ≃* ↥(alternatingGroup (Fin n))) {yb : Q} {
       rw [Equiv.Perm.mul_apply, ← hj, Equiv.Perm.inv_eq_iff_eq.2 rfl]
     have hD : ∀ i ∈ Ω, ((σ ^ j)⁻¹ * permOfQ e g) i = i := by
       intro i hiΩ
-      by_cases hiS : i ∈ σ.support
+      by_cases hiS : i ∈ σ.supportFinset
       · rcases hT' a ha i hiS with h1 | h1 | h1 <;> rw [h1]
         · exact hDa
         · rw [hDσ a, hDa]
         · rw [hDσ (σ a), hDσ a, hDa]
-      · have hσi : σ i = i := Equiv.Perm.notMem_support.1 hiS
+      · have hσi : σ i = i := Equiv.Perm.notMem_supportFinset_iff.1 hiS
         have hpi : permOfQ e g i = i := hfix i hiΩ hiS
         rw [Equiv.Perm.mul_apply, hpi, Equiv.Perm.inv_eq_iff_eq]
         exact (Equiv.Perm.pow_apply_eq_self_of_apply_eq_self hσi j).symm
@@ -1511,10 +1505,10 @@ theorem fourGroup_normCent (e : Q ≃* ↥(alternatingGroup (Fin n))) {yb : Q} {
       have hxC : x ∈ Subgroup.centralizer (Tb : Set Q) := fourGroup_centralizes e hx
       have hxN : x ∈ Subgroup.normalizer (Tb : Set Q) := Subgroup.centralizer_le_normalizer _ hxC
       have hdisj : Equiv.Perm.Disjoint (permOfQ e x) σ := fun i => by
-        by_cases hi : i ∈ σ.support
+        by_cases hi : i ∈ σ.supportFinset
         · have hiM : i ∈ movedLettersOf e Tb := by rw [← hΩ]; exact Finset.mem_coe.2 (hSΩ hi)
           exact Or.inl ((mem_altFixSub_iff e _).1 hx i hiM)
-        · exact Or.inr (Equiv.Perm.notMem_support.1 hi)
+        · exact Or.inr (Equiv.Perm.notMem_supportFinset_iff.1 hi)
       have hcomm' : permOfQ e x * σ = σ * permOfQ e x := hdisj.commute.eq
       have hxy : x * yb = yb * x := by
         apply e.injective
@@ -1597,8 +1591,8 @@ theorem fourGroup_component_le (e : Q ≃* ↥(alternatingGroup (Fin n))) (_hn9 
   have hXX : ⁅X, X⁆ ≤ I := by
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂
-    obtain ⟨c₁, hc₁, i₁, hi₁, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hyN (hX ▸ hg₁)
-    obtain ⟨c₂, hc₂, i₂, hi₂, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hyN (hX ▸ hg₂)
+    obtain ⟨c₁, hc₁, i₁, hi₁, rfl⟩ := mem_sup_decomp hyN (hX ▸ hg₁)
+    obtain ⟨c₂, hc₂, i₂, hi₂, rfl⟩ := mem_sup_decomp hyN (hX ▸ hg₂)
     obtain ⟨k₁, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc₁
     obtain ⟨k₂, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc₂
     have hiX : ∀ i ∈ I, i ∈ X := fun i hi => by rw [hX]; exact Subgroup.mem_sup_right hi
@@ -1643,50 +1637,50 @@ theorem fourGroup_layer (e : Q ≃* ↥(alternatingGroup (Fin n))) (hn9 : 9 ≤ 
     (le_sSup (fourGroup_isComponent e hn9 h))
 
 open Equiv in
-private theorem y5dr9_supp_le {n : ℕ} (x y z : Fin n) : (swap x y * swap x z).support ⊆ {x, y, z} := by
+private theorem y5dr9_supp_le {n : ℕ} (x y z : Fin n) : (swap x y * swap x z).supportFinset ⊆ {x, y, z} := by
   classical
   intro i hi
   by_contra hne
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hne
   obtain ⟨hx, hy, hz⟩ := hne
-  apply Perm.mem_support.1 hi
+  apply Perm.mem_supportFinset_iff.1 hi
   simp [Perm.mul_apply, swap_apply_of_ne_of_ne hx hz, swap_apply_of_ne_of_ne hx hy]
 
 open Equiv in
-private theorem y5dr9_nf {n : ℕ} {σ : Perm (Fin n)} (hσ : σ.IsThreeCycle) {a : Fin n} (ha : a ∈ σ.support) :
+private theorem y5dr9_nf {n : ℕ} {σ : Perm (Fin n)} (hσ : σ.IsThreeCycle) {a : Fin n} (ha : a ∈ σ.supportFinset) :
     σ = swap a (σ (σ a)) * swap a (σ a) ∧ σ a ≠ a ∧ σ (σ a) ≠ a ∧ σ (σ a) ≠ σ a ∧
-      σ.support = {a, σ a, σ (σ a)} := by
+      σ.supportFinset = {a, σ a, σ (σ a)} := by
   classical
   have h3 : σ ^ 3 = 1 := by rw [← hσ.orderOf]; exact pow_orderOf_eq_one σ
-  have h1 : σ a ≠ a := Perm.mem_support.1 ha
+  have h1 : σ a ≠ a := Perm.mem_supportFinset_iff.1 ha
   have h2 : σ (σ a) ≠ σ a := fun h => h1 (σ.injective h)
   have h4 : σ (σ (σ a)) = a := by
     have := congrArg (fun f : Perm (Fin n) => f a) h3
     simpa [pow_succ, Perm.mul_apply] using this
   have h5 : σ (σ a) ≠ a := by
     intro h; apply h1; rw [h] at h4; exact h4
-  have hsupp : σ.support = {a, σ a, σ (σ a)} := by
+  have hsupp : σ.supportFinset = {a, σ a, σ (σ a)} := by
     symm
     apply Finset.eq_of_subset_of_card_le
     · intro i hi
       simp only [Finset.mem_insert, Finset.mem_singleton] at hi
       rcases hi with rfl | rfl | rfl
       · exact ha
-      · exact Perm.apply_mem_support.2 ha
-      · exact Perm.apply_mem_support.2 (Perm.apply_mem_support.2 ha)
-    · rw [hσ.card_support, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
+      · exact Perm.apply_mem_supportFinset.2 ha
+      · exact Perm.apply_mem_supportFinset.2 (Perm.apply_mem_supportFinset.2 ha)
+    · rw [hσ.card_supportFinset, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
       · simpa using h2.symm
       · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨h1.symm, h5.symm⟩
   refine ⟨?_, h1, h5, h2, hsupp⟩
   ext i
-  by_cases hi : i ∈ σ.support
+  by_cases hi : i ∈ σ.supportFinset
   · rw [hsupp] at hi
     simp only [Finset.mem_insert, Finset.mem_singleton] at hi
     rcases hi with rfl | rfl | rfl
     · simp [Perm.mul_apply, swap_apply_of_ne_of_ne h1 h2.symm]
     · simp [Perm.mul_apply, swap_apply_left]
     · simp [Perm.mul_apply, swap_apply_of_ne_of_ne h5 h2, h4]
-  · have hfix : σ i = i := Perm.notMem_support.1 hi
+  · have hfix : σ i = i := Perm.notMem_supportFinset_iff.1 hi
     rw [hsupp] at hi
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
     obtain ⟨hia, hib, hic⟩ := hi
@@ -1695,7 +1689,7 @@ private theorem y5dr9_nf {n : ℕ} {σ : Perm (Fin n)} (hσ : σ.IsThreeCycle) {
 open Equiv in
 theorem eq_top_of_threeCycles_mem (e : Q ≃* ↥(alternatingGroup (Fin n))) (Ω : Finset (Fin n)) (hΩ : Ω.card = 4)
     (hn : 7 ≤ n) {H : Subgroup Q}
-    (hH : ∀ q : Q, (permOfQ e q).IsThreeCycle → ((permOfQ e q).support ∩ Ω).card ≤ 1 → q ∈ H) : H = ⊤ := by
+    (hH : ∀ q : Q, (permOfQ e q).IsThreeCycle → ((permOfQ e q).supportFinset ∩ Ω).card ≤ 1 → q ∈ H) : H = ⊤ := by
   classical
   let φ : Q →* Perm (Fin n) := (alternatingGroup (Fin n)).subtype.comp e.toMonoidHom
   have hφinj : Function.Injective φ := Subtype.val_injective.comp e.injective
@@ -1703,7 +1697,7 @@ theorem eq_top_of_threeCycles_mem (e : Q ≃* ↥(alternatingGroup (Fin n))) (Ω
   have hsurj : ∀ σ ∈ alternatingGroup (Fin n), ∃ q, φ q = σ := fun σ hσ =>
     ⟨e.symm ⟨σ, hσ⟩, by simp [φ]⟩
   have hR : 3 ≤ (Ωᶜ).card := by rw [Finset.card_compl, Fintype.card_fin]; omega
-  have hC1 : ∀ σ : Perm (Fin n), σ.IsThreeCycle → (σ.support ∩ Ω).card ≤ 1 → σ ∈ H' := by
+  have hC1 : ∀ σ : Perm (Fin n), σ.IsThreeCycle → (σ.supportFinset ∩ Ω).card ≤ 1 → σ ∈ H' := by
     intro σ hσ hc
     obtain ⟨q, rfl⟩ := hsurj σ hσ.mem_alternatingGroup
     exact ⟨q, hH q hσ hc, rfl⟩
@@ -1792,7 +1786,7 @@ theorem eq_top_of_threeCycles_mem (e : Q ≃* ↥(alternatingGroup (Fin n))) (Ω
     exact H'.mul_mem (H'.mul_mem hg hτ) (H'.inv_mem hg)
   have hall : ∀ σ : Perm (Fin n), σ.IsThreeCycle → σ ∈ H' := by
     intro σ hσ
-    by_cases hout : ∃ a ∈ σ.support, a ∉ Ω
+    by_cases hout : ∃ a ∈ σ.supportFinset, a ∉ Ω
     · obtain ⟨a, ha, haΩ⟩ := hout
       obtain ⟨heq, h1, h2, h3, hsupp⟩ := y5dr9_nf hσ ha
       by_cases hb : σ a ∈ Ω ∧ σ (σ a) ∈ Ω
@@ -1813,11 +1807,11 @@ theorem eq_top_of_threeCycles_mem (e : Q ≃* ↥(alternatingGroup (Fin n))) (Ω
           · rfl
           · exact absurd hiΩ hb
     · push Not at hout
-      obtain ⟨a, ha⟩ : σ.support.Nonempty := by
-        rw [← Finset.card_pos, hσ.card_support]; norm_num
+      obtain ⟨a, ha⟩ : σ.supportFinset.Nonempty := by
+        rw [← Finset.card_pos, hσ.card_supportFinset]; norm_num
       obtain ⟨heq, h1, h2, h3, hsupp⟩ := y5dr9_nf hσ ha
-      have hsa : σ a ∈ σ.support := Perm.apply_mem_support.2 ha
-      have hsa2 : σ (σ a) ∈ σ.support := Perm.apply_mem_support.2 hsa
+      have hsa : σ a ∈ σ.supportFinset := Perm.apply_mem_supportFinset.2 ha
+      have hsa2 : σ (σ a) ∈ σ.supportFinset := Perm.apply_mem_supportFinset.2 hsa
       rw [heq]
       exact hC3 a (σ a) (σ (σ a)) (hout a ha) (hout _ hsa) (hout _ hsa2) h1.symm h2.symm h3.symm
   have hAn : alternatingGroup (Fin n) ≤ H' := by
@@ -1834,21 +1828,21 @@ theorem altFixSub_join_generate (e : Q ≃* ↥(alternatingGroup (Fin n))) (Ω :
   classical
   refine eq_top_of_threeCycles_mem e Ω hΩ hn (fun q _ hq1 => ?_)
   obtain ⟨d, hdΩ, hd⟩ : ∃ d ∈ Ω, ∀ i ∈ Ω.erase d, permOfQ e q i = i := by
-    by_cases hempty : (permOfQ e q).support ∩ Ω = ∅
+    by_cases hempty : (permOfQ e q).supportFinset ∩ Ω = ∅
     · obtain ⟨d, hd⟩ : Ω.Nonempty := by
         rw [← Finset.card_pos]
         omega
       refine ⟨d, hd, fun i hi => ?_⟩
       by_contra hne
-      have : i ∈ (permOfQ e q).support ∩ Ω :=
-        Finset.mem_inter.2 ⟨Equiv.Perm.mem_support.2 hne, Finset.mem_of_mem_erase hi⟩
+      have : i ∈ (permOfQ e q).supportFinset ∩ Ω :=
+        Finset.mem_inter.2 ⟨Equiv.Perm.mem_supportFinset_iff.2 hne, Finset.mem_of_mem_erase hi⟩
       rw [hempty] at this
       exact absurd this (Finset.notMem_empty i)
-    · obtain ⟨d, hd⟩ := Finset.nonempty_iff_ne_empty.2 hempty
+    · obtain ⟨d, hd⟩ := Finset.ne_empty_iff_nonempty.1 hempty
       refine ⟨d, (Finset.mem_inter.1 hd).2, fun i hi => ?_⟩
       by_contra hne
-      have hi' : i ∈ (permOfQ e q).support ∩ Ω :=
-        Finset.mem_inter.2 ⟨Equiv.Perm.mem_support.2 hne, Finset.mem_of_mem_erase hi⟩
+      have hi' : i ∈ (permOfQ e q).supportFinset ∩ Ω :=
+        Finset.mem_inter.2 ⟨Equiv.Perm.mem_supportFinset_iff.2 hne, Finset.mem_of_mem_erase hi⟩
       exact (Finset.mem_erase.1 hi).1 (Finset.card_le_one.1 hq1 i hi' d hd)
   have hmem : q ∈ altFixSub e (↑(Ω.erase d) : Set (Fin n)) :=
     (mem_altFixSub_iff e _).2 fun i hi => hd i (Finset.mem_coe.1 hi)
@@ -1856,13 +1850,13 @@ theorem altFixSub_join_generate (e : Q ≃* ↥(alternatingGroup (Fin n))) (Ω :
 
 theorem fourGroup_gen (e : Q ≃* ↥(alternatingGroup (Fin n))) (hn9 : 9 ≤ n) {yb : Q} {Tb : Subgroup Q}
     (h : FourGroupData e yb Tb) :
-    Tb ⊔ altFixSub e ((permOfQ e yb).support : Set (Fin n)) = ⊤ := by
+    Tb ⊔ altFixSub e ((permOfQ e yb).supportFinset : Set (Fin n)) = ⊤ := by
   classical
   obtain ⟨Ω, hΩ, hΩ4⟩ := exists_finset_movedLetters e h.moves_four
-  set S := (permOfQ e yb).support with hS
+  set S := (permOfQ e yb).supportFinset with hS
   have hSΩ : S ⊆ Ω := fun i hi => by
     rw [← Finset.mem_coe, hΩ]
-    exact h.supp_sub i (Equiv.Perm.mem_support.1 hi)
+    exact h.supp_sub i (Equiv.Perm.mem_supportFinset_iff.1 hi)
   have hS3 : S.card = 3 := card_support_eq_of_cycleType h.yb_cyc
   obtain ⟨ω, hωΩ, hωS⟩ : ∃ ω ∈ Ω, ω ∉ S := by
     by_contra hcon
@@ -1943,7 +1937,7 @@ theorem fourGroup_E (e : Q ≃* ↥(alternatingGroup (Fin n))) (_hn : n = 10 ∨
       Subgroup.mem_centralizer_iff.2 hcomm
     have hA : Subgroup.zpowers yb ≤ Subgroup.normalizer ((altFixSub e (movedLettersOf e Tb) : Subgroup Q) : Set Q) :=
       (Subgroup.zpowers_le).2 (Subgroup.centralizer_le_normalizer _ hyc)
-    obtain ⟨a, ha, i, hi, hgai⟩ := exists_mul_of_mem_sup_of_le_normalizer hA hmem
+    obtain ⟨a, ha, i, hi, hgai⟩ := mem_sup_decomp hA hmem
     have haE : a ∈ E := ((Subgroup.zpowers_le).2 hyE) ha
     have hiE : i ∈ E := by
       have : i = a⁻¹ * g := by rw [hgai]; group
@@ -2031,7 +2025,7 @@ private theorem y5x_sylow_image {L : Subgroup G} {Tb : Subgroup (PQuot 3 L)} (hT
     rw [← hQ]
     exact hQtop.symm
   apply le_antisymm
-  · exact (imageMod_mono hSle).trans (imageMod_preMod 3 L Tb).le
+  · exact (S8.L83.imageMod_mono hSle).trans (imageMod_preMod 3 L Tb).le
   · intro t ht
     have ht' : (⟨t, ht⟩ : ↥Tb) ∈ P.toSubgroup.map f := by
       rw [hS]
@@ -2194,7 +2188,7 @@ theorem imageMod_normalizer_le {L T : Subgroup G} (hT : T ≤ L) (hT2 : IsPGroup
   have htimg : (QuotientGroup.mk (⟨t, htL⟩ : ↥L) : PQuot 3 L) ∈
       imageMod 3 L (Subgroup.normalizer (T : Set G) ⊓ L) := by
     obtain ⟨_, h⟩ := mem_preMod_iff.1 t.2
-    exact imageMod_mono (le_inf (fun x hx => Subgroup.le_normalizer hx) hT) h
+    exact S8.L83.imageMod_mono (le_inf (fun x hx => Subgroup.le_normalizer hx) hT) h
   have hnimg : (QuotientGroup.mk (⟨(t : G)⁻¹ * g, hnL⟩ : ↥L) : PQuot 3 L) ∈
       imageMod 3 L (Subgroup.normalizer (T : Set G) ⊓ L) :=
     ⟨⟨(t : G)⁻¹ * g, hnL⟩, Subgroup.mem_subgroupOf.2 ⟨hn, hnL⟩, rfl⟩
@@ -2314,7 +2308,7 @@ theorem imageMod_inf_centralizer_le {L N : Subgroup G} {y : G} (hy : y ∈ L) (h
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
     have hyk : y ^ k ∈ L := L.zpow_mem hy k
     have h1 : barAut 3 L ⟨y ^ k, hDK hd⟩ = MulAut.conj (QuotientGroup.mk (⟨y ^ k, hyk⟩ : ↥L) : PQuot 3 L) :=
-      barAut_eq_conj_of_mem hyk
+      i91_barAut_of_mem hyk
     rw [h1, MulAut.conj_apply]
     have hqy : q * modOf 3 L y hy = modOf 3 L y hy * q := Subgroup.mem_centralizer_singleton_iff.1 hqc
     have hmk : (QuotientGroup.mk (⟨y ^ k, hyk⟩ : ↥L) : PQuot 3 L) = (modOf 3 L y hy) ^ k := by
@@ -2326,7 +2320,7 @@ theorem imageMod_inf_centralizer_le {L N : Subgroup G} {y : G} (hy : y ∈ L) (h
     have := (hc.zpow_right k).eq
     rw [mul_inv_eq_iff_eq_mul]
     exact this.symm
-  have := imageMod_fixed_lift (isPGroup_zpowers_of_pow_eq_one hy3) hDK hDN hNL hqN hfix
+  have := imageMod_fixed_lift (ggIsPGroup_zpowers hy3) hDK hDN hNL hqN hfix
   rwa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] at this
 
 omit [Finite G] in
@@ -2372,7 +2366,7 @@ theorem imageMod_normCent {L T : Subgroup G} {x y : G} (hxL : L ≤ Subgroup.cen
   have h1 := imageMod_normalizer_le hT hT2 hSyl hq.1
   have h2 := imageMod_inf_centralizer_le hy (by rw [← hyo]; exact pow_orderOf_eq_one y) inf_le_right hyN'
     ⟨h1, hq.2⟩
-  refine imageMod_mono ?_ h2
+  refine S8.L83.imageMod_mono ?_ h2
   intro g hg
   have hgD : g ∈ L ⊓ Subgroup.centralizer (altDxy x y : Set G) := by
     rw [inf_centralizer_altDxy_eq hxL]
@@ -2381,7 +2375,7 @@ theorem imageMod_normCent {L T : Subgroup G} {x y : G} (hxL : L ≤ Subgroup.cen
 
 omit [Finite G] in
 theorem genByPElts_of_isElemAbelian {p : ℕ} {I : Subgroup G} (hI : IsElemAbelian p I) : GenByPElts p I :=
-  fun g hg => Subgroup.subset_closure ⟨hg, isPGroup_zpowers_of_pow_eq_one (hI.2 g hg)⟩
+  fun g hg => Subgroup.subset_closure ⟨hg, ggIsPGroup_zpowers (hI.2 g hg)⟩
 
 theorem genByPElts_layer {p : ℕ} (hp : p.Prime) (X : Subgroup G) : GenByPElts p (GLAPLayer p X) := by
   have : Fact p.Prime := ⟨hp⟩
@@ -2497,7 +2491,7 @@ private theorem y5x_mem_layer_of_imageMod {p : ℕ} (hp : p.Prime) {L Z : Subgro
   have hJZ : GLAPLayer p Z ≤ Z := sSup_le fun _ hL => hL.1
   have hJn : ((GLAPLayer p Z).subgroupOf Z).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hJZ).2 fun g hg =>
-      mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
+      HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
   have hgL : g ∈ L := hZL hgZ
   obtain ⟨m, hm⟩ := (isPGroup_zpowers_iff_exists_pow).1 hgp
   obtain ⟨u, hu, huv⟩ := Subgroup.mem_map.1 h
@@ -2572,27 +2566,6 @@ theorem coversMod_of_image_sup {p : ℕ} {L T J : Subgroup G} (hT : T ≤ L) (hJ
     rw [this]
     exact Subgroup.mul_mem_sup (Subgroup.mem_inf.2 ⟨hu', u.2⟩) hk
 
-omit [Finite G] in
-private theorem y5x_mem_sup_of_comm {H K : Subgroup G} (hHK : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G}
-    (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  let S : Subgroup G :=
-    { carrier := {u | ∃ h ∈ H, ∃ k ∈ K, h * k = u}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨h1, hh1, k1, hk1, rfl⟩ ⟨h2, hh2, k2, hk2, rfl⟩
-        refine ⟨h1 * h2, H.mul_mem hh1 hh2, k1 * k2, K.mul_mem hk1 hk2, ?_⟩
-        calc h1 * h2 * (k1 * k2) = h1 * (h2 * k1) * k2 := by group
-          _ = h1 * (k1 * h2) * k2 := by rw [hHK h2 hh2 k1 hk1]
-          _ = h1 * k1 * (h2 * k2) := by group
-      inv_mem' := by
-        rintro _ ⟨h1, hh1, k1, hk1, rfl⟩
-        refine ⟨h1⁻¹, H.inv_mem hh1, k1⁻¹, K.inv_mem hk1, ?_⟩
-        calc h1⁻¹ * k1⁻¹ = (k1 * h1)⁻¹ := by group
-          _ = (h1 * k1)⁻¹ := by rw [hHK h1 hh1 k1 hk1] }
-  have hsup : H ⊔ K ≤ S := sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, mul_one h⟩)
-    (fun k hk => ⟨1, H.one_mem, k, hk, one_mul k⟩)
-  exact hsup hx
-
 private theorem y5x_eq_one_of_pow3_mem_O {L : Subgroup G} {u : G} (hL : u ∈ L) (hu3 : u ^ 3 = 1)
     (hmk : (QuotientGroup.mk (⟨u, hL⟩ : ↥L) : PQuot 3 L) = 1) : u = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -2617,7 +2590,7 @@ theorem B_eq_of_image {B L T I : Subgroup G} {x y : G} {n : ℕ} {Ω : Set (Fin 
     (e : PQuot 3 L ≃* ↥(alternatingGroup (Fin n)))
     (_hcyc : (permOfMod 3 L n e y).cycleType = {3})
     (himg : imageMod 3 L I = altFixSub e Ω)
-    (_hIJ : altFixSub e Ω ≤ altFixSub e ((permOfMod 3 L n e y).support : Set (Fin n)))
+    (_hIJ : altFixSub e Ω ≤ altFixSub e ((permOfMod 3 L n e y).supportFinset : Set (Fin n)))
     (hE : imageMod 3 L (B ⊓ L) ≤ Subgroup.zpowers (modOf 3 L y hyL) ⊔ (imageMod 3 L (B ⊓ L) ⊓ altFixSub e Ω) ∧
       Subgroup.zpowers (modOf 3 L y hyL) ⊓ (imageMod 3 L (B ⊓ L) ⊓ altFixSub e Ω) = ⊥) :
     B = altDxy x y ⊔ (B ⊓ I) ∧ altDxy x y ⊓ (B ⊓ I) = ⊥ := by
@@ -2656,7 +2629,7 @@ theorem B_eq_of_image {B L T I : Subgroup G} {x y : G} {n : ℕ} {Ω : Set (Fin 
     have hbL : b ∈ L := hb.2
     have hmemB : (QuotientGroup.mk (⟨b, hbL⟩ : ↥L) : PQuot 3 L) ∈ imageMod 3 L (B ⊓ L) :=
       Subgroup.mem_map.2 ⟨⟨b, hbL⟩, Subgroup.mem_subgroupOf.2 hb, rfl⟩
-    obtain ⟨h, hh, k, hk, hhk⟩ := y5x_mem_sup_of_comm
+    obtain ⟨h, hh, k, hk, hhk⟩ := exists_mul_of_mem_sup'
       (H := Subgroup.zpowers (modOf 3 L y hyL)) (K := imageMod 3 L (B ⊓ L) ⊓ altFixSub e Ω)
       (fun h hh k hk => by
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
@@ -2693,7 +2666,7 @@ theorem B_eq_of_image {B L T I : Subgroup G} {x y : G} {n : ℕ} {Ω : Set (Fin 
     refine le_antisymm ?_ (sup_le (sup_le (Subgroup.zpowers_le.2 hxB) (Subgroup.zpowers_le.2 hyB)) inf_le_left)
     intro b hb
     rw [hdir.1] at hb
-    obtain ⟨h, hh, k, hk, hhk⟩ := y5x_mem_sup_of_comm (H := Subgroup.zpowers x) (K := B ⊓ L)
+    obtain ⟨h, hh, k, hk, hhk⟩ := exists_mul_of_mem_sup' (H := Subgroup.zpowers x) (K := B ⊓ L)
       (fun h hh k hk => by
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
         exact ((show Commute x k from hcomm x hxB k hk.1).zpow_left j).eq)
@@ -2708,7 +2681,7 @@ theorem B_eq_of_image {B L T I : Subgroup G} {x y : G} {n : ℕ} {Ω : Set (Fin 
     have huB : u ∈ B := hu2.1
     have huI : u ∈ I := hu2.2
     have huL : u ∈ L := hIL huI
-    obtain ⟨h, hh, k, hk, hhk⟩ := y5x_mem_sup_of_comm (H := Subgroup.zpowers x) (K := Subgroup.zpowers y)
+    obtain ⟨h, hh, k, hk, hhk⟩ := exists_mul_of_mem_sup' (H := Subgroup.zpowers x) (K := Subgroup.zpowers y)
       (fun h hh k hk => by
         obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
         obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
@@ -2760,7 +2733,7 @@ theorem l73_exists_y_in_B (hc : S6Ctx G 3) {B : Subgroup G} {x : G} {L : Subgrou
   obtain ⟨e⟩ := S.alt
   have hn9 : 9 ≤ n := by have := S.three_mul_le; omega
   have hBLel : IsElemAbelian 3 (B ⊓ L : Subgroup G) :=
-    isElemAbelian_mono (IsSStarMax.bmax hB).1 inf_le_left
+    MovingAround.l1110_isElemAbelian_of_le (IsSStarMax.bmax hB).1 inf_le_left
   obtain ⟨h1, h2⟩ := imageMod_elemAbelian hc.prime (inf_le_right : B ⊓ L ≤ L) hBLel
   have hcard : Nat.card ↥(imageMod 3 L (B ⊓ L)) = 3 ^ (n / 3) := by
     rw [h2, l73_card_BL hc hB S hn]
@@ -2810,9 +2783,9 @@ structure L73TI (B : Subgroup G) (x : G) (L : Subgroup G) (n : ℕ) (y : G) (J :
   gen : GenByPElts 3 I
   B_eq_I : (n = 10 ∨ n = 11) → B = altDxy x y ⊔ (B ⊓ I) ∧ altDxy x y ⊓ (B ⊓ I) = ⊥
   root : ∃ e : PQuot 3 L ≃* ↥(alternatingGroup (Fin n)), IsPCycleMod 3 L n e y ∧
-    (∃ Ω₄ : Finset (Fin n), Ω₄.card = 4 ∧ (permOfMod 3 L n e y).support ⊆ Ω₄ ∧
+    (∃ Ω₄ : Finset (Fin n), Ω₄.card = 4 ∧ (permOfMod 3 L n e y).supportFinset ⊆ Ω₄ ∧
       imageMod 3 L I = altFixSub e (Ω₄ : Set (Fin n))) ∧
-    imageMod 3 L J = altFixSub e ((permOfMod 3 L n e y).support : Set (Fin n))
+    imageMod 3 L J = altFixSub e ((permOfMod 3 L n e y).supportFinset : Set (Fin n))
 
 theorem l73_exists_TI (hc : S6Ctx G 3) {B : Subgroup G} {x : G} {L : Subgroup G} {n : ℕ} {y : G}
     {J : Subgroup G} (hB : IsSStarMax 3 B x L) (S : AltSetup 3 B x L n y J) (hn12 : n ≤ 12)
@@ -2835,13 +2808,13 @@ theorem l73_exists_TI (hc : S6Ctx G 3) {B : Subgroup G} {x : G} {L : Subgroup G}
       Nat.card ↥(imageMod 3 L (B ⊓ L)) = 3 ^ 3 ∧ modOf 3 L y hyL ∈ imageMod 3 L (B ⊓ L) := by
     intro hn
     have hyB : y ∈ B := hy (by omega)
-    have hel : IsElemAbelian 3 (B ⊓ L : Subgroup G) := isElemAbelian_mono (IsSStarMax.bmax hB).1 inf_le_left
+    have hel : IsElemAbelian 3 (B ⊓ L : Subgroup G) := MovingAround.l1110_isElemAbelian_of_le (IsSStarMax.bmax hB).1 inf_le_left
     obtain ⟨h1, h2⟩ := imageMod_elemAbelian hc.prime (inf_le_right : B ⊓ L ≤ L) hel
     refine ⟨h1, h2.trans (l73_card_BL hc hB S (by omega)), ?_⟩
     exact Subgroup.mem_map.2 ⟨⟨y, hyL⟩, Subgroup.mem_subgroupOf.2 ⟨hyB, hyL⟩, rfl⟩
   obtain ⟨Tb, hTb, hTbE⟩ := exists_fourGroup e hn9 hn12 (modOf 3 L y hyL) hcycQ (imageMod 3 L (B ⊓ L)) hE
-  have hTb2 : IsPGroup 2 Tb := isPGroup_of_isElemAbelian hTb.elemAb
-  have hDpg : IsPGroup 3 (altDxy x y) := isPGroup_of_isElemAbelian S.isElemAbelian_D
+  have hTb2 : IsPGroup 2 Tb := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hTb.elemAb
+  have hDpg : IsPGroup 3 (altDxy x y) := RankThreeTheoremC.isPGroup_of_openIsElemAbelian S.isElemAbelian_D
   have hTex : ∃ T : Subgroup G, T ≤ preMod 3 L Tb ∧ IsPGroup 2 T ∧ altDxy x y ≤ Subgroup.normalizer (T : Set G) ∧
       ((n = 10 ∨ n = 11) → B ≤ Subgroup.normalizer (T : Set G)) ∧ imageMod 3 L T = Tb ∧
       ∀ T' : Subgroup G, T' ≤ preMod 3 L Tb → IsPGroup 2 T' → T ≤ T' → T' = T := by
@@ -2863,7 +2836,7 @@ theorem l73_exists_TI (hc : S6Ctx G 3) {B : Subgroup G} {x : G} {L : Subgroup G}
   have himgX := imageMod_normCent hxL hyL S.y_order (by
     have := S.isElemAbelian_D.2 x (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
     exact this) (by
-    exact (isElemAbelian_commute S.isElemAbelian_D (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
+    exact (RankThreeUC.S15.tiPair_comm S.isElemAbelian_D (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
       (Subgroup.mem_sup_right (Subgroup.mem_zpowers y)))) hTL hT2 hDT hSyl'
   rw [hTimg] at himgX
   set I := GLAPLayer 3 X with hI
@@ -2873,11 +2846,11 @@ theorem l73_exists_TI (hc : S6Ctx G 3) {B : Subgroup G} {x : G} {L : Subgroup G}
   have hIX : I ≤ X := sSup_le fun K hK => hK.1
   have hIL : I ≤ L := hIX.trans hXL
   have hJL : J ≤ L := S.J_comp.1.trans inf_le_left
-  have hJimg : imageMod 3 L J = altFixSub e ((permOfMod 3 L n e y).support : Set (Fin n)) := by
+  have hJimg : imageMod 3 L J = altFixSub e ((permOfMod 3 L n e y).supportFinset : Set (Fin n)) := by
     unfold altFixSub
     rw [← hfix]
     exact (Subgroup.comap_map_eq_self_of_injective e.injective _).symm
-  have hIJim : altFixSub e (movedLettersOf e Tb) ≤ altFixSub e ((permOfMod 3 L n e y).support : Set (Fin n)) := by
+  have hIJim : altFixSub e (movedLettersOf e Tb) ≤ altFixSub e ((permOfMod 3 L n e y).supportFinset : Set (Fin n)) := by
     have := fourGroup_le_J e hTb
     rwa [hperm] at this
   refine ⟨T, I, hTL, hT2, ?_, hDT, hBT, ?_, rfl, ?_, ?_, ?_, genByPElts_layer hc.prime X, ?_, ⟨e, hcyc, ?_, hJimg⟩⟩
@@ -2911,7 +2884,7 @@ theorem l73_exists_TI (hc : S6Ctx G 3) {B : Subgroup G} {x : G} {L : Subgroup G}
   · obtain ⟨Ω₄, hΩ₄, hΩ₄4⟩ := exists_finset_movedLetters e hTb.moves_four
     refine ⟨Ω₄, hΩ₄4, fun i hi => ?_, by rw [himgI, hΩ₄]⟩
     have hi' : permOfQ e (modOf 3 L y hyL) i ≠ i := by
-      rw [hperm]; exact Equiv.Perm.mem_support.1 hi
+      rw [hperm]; exact Equiv.Perm.mem_supportFinset_iff.1 hi
     have := hTb.supp_sub i hi'
     rw [← hΩ₄] at this
     exact Finset.mem_coe.1 this

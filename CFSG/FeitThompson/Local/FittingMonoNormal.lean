@@ -19,15 +19,10 @@ theorem normal_map_subtype_fittingRaw {N : Subgroup G} (hN : N.Normal) :
   have : N.Normal := hN
   ConjAct.normal_of_characteristic_of_normal
 
-theorem isNilpotent_map_subtype_fittingRaw (N : Subgroup G) :
-    Group.IsNilpotent ((fittingRaw N).map N.subtype) :=
-  Group.nilpotent_of_mulEquiv
-    (Subgroup.equivMapOfInjective (fittingRaw N) N.subtype N.subtype_injective)
-
 theorem map_subtype_fittingRaw_le_fittingRaw {N : Subgroup G} (hN : N.Normal) :
     (fittingRaw N).map N.subtype ≤ fittingRaw G :=
   le_fittingRaw_of_normal_of_isNilpotent (normal_map_subtype_fittingRaw hN)
-    (isNilpotent_map_subtype_fittingRaw N)
+    (isNilpotent_map_fittingRaw N)
 
 theorem fittingRaw_le_subgroupOf_fittingRaw {N : Subgroup G} (hN : N.Normal) :
     fittingRaw N ≤ (fittingRaw G).subgroupOf N := fun _ hx =>

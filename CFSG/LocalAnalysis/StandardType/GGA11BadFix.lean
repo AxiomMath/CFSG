@@ -60,7 +60,7 @@ private lemma a11bf_minors_field {K : Type*} [Field K]
     (A : Matrix (Fin 4) (Fin 4) K) (h : A.rank ≤ 1) :
     ∀ i j k l : Fin 4, A i k * A j l = A i l * A j k := by
   have hspan : Module.finrank K (Submodule.span K (Set.range A.row)) ≤ 1 := by
-    rw [Matrix.rank_eq_finrank_span_row A] at h; exact h
+    rw [← Matrix.finrank_span_range_row A] at h; exact h
   have : Module.Free K (Submodule.span K (Set.range A.row)) :=
     Module.Free.of_divisionRing K _
   have : Module.Finite K (Submodule.span K (Set.range A.row)) := inferInstance

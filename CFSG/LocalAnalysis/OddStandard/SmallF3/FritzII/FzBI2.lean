@@ -92,3 +92,26 @@ structure FzbFacts (c : Bool) : Prop extends FzbFactsGen c where
 @[expose] def FzbFactsII : Prop := FzbFacts false ∧ FzbV1
 
 end CFSG.OddStandard.SmallF3.FritzII
+
+end
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+open Certificates.FzBU
+
+public theorem iterA_one (f : Array ℕ) (x : ℕ) : iterA f 1 x = f[x]! := rfl
+
+end CFSG.OddStandard.SmallF3.FritzII
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+open Certificates.FzBU
+
+public theorem iterA_two (f : Array ℕ) (x : ℕ) : iterA f 2 x = f[f[x]!]! := rfl
+
+end CFSG.OddStandard.SmallF3.FritzII
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+open Certificates.FzBU
+
+public theorem iterA_four (f : Array ℕ) (x : ℕ) : iterA f 4 x = f[f[f[f[x]!]!]!]! := rfl
+
+end CFSG.OddStandard.SmallF3.FritzII

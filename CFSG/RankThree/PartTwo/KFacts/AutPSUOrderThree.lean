@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.KFacts.AutPSUFaithful
 import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 import CFSG.RankThree.SteinbergR3ELinearTwoFieldDescent
 import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -370,5 +371,29 @@ theorem inducesKindSU3_inner_or_diagonal_or_field (hq : 2 < p ^ f) {x : G}
     rw [← map_pow, ← map_pow, inducedAutHom_pow_eq_one L e hx hx3, map_one, map_one]
 
 end Induced
+
+end CFSG.RankThree.PartTwo.KFacts
+
+end
+
+namespace CFSG.RankThree.PartTwo.KFacts
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut)
+open Matrix
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K]
+
+public theorem exists_psuConj_mul_psuField_pow (h : UnitaryFieldData p f K) (B : unitaryIsom3 h)
+    (δ : K ≃+* K) (n : ℕ) : ∃ B' : unitaryIsom3 h,
+      (psuConj h B * psuField h δ) ^ n = psuConj h B' * psuField h (δ ^ n) := by
+  induction n with
+  | zero => exact ⟨1, by rw [pow_zero, pow_zero, map_one, map_one, mul_one]⟩
+  | succ n ih =>
+    obtain ⟨B', hB'⟩ := ih
+    refine ⟨B' * ⟨glAut (δ ^ n) B, glAut_mem_unitaryIsom3 (δ ^ n) B.2⟩, ?_⟩
+    rw [pow_succ, hB', psuConj_mul_psuField_mul, ← pow_succ]
 
 end CFSG.RankThree.PartTwo.KFacts

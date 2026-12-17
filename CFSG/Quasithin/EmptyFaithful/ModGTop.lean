@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.ModGRed2
 public import CFSG.Quasithin.EmptyFaithful.S146F4
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

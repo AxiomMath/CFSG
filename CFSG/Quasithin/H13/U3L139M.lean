@@ -16,17 +16,6 @@ instance : DecidablePred InA4 := fun σ => by unfold InA4; infer_instance
 
 instance : DecidablePred Pres45 := fun σ => by unfold Pres45; infer_instance
 
-theorem pow_45_of_odd' {σ : Perm (Fin 6)} {m : ℕ} (hm : Odd m) (h : σ ^ m = 1) :
-    σ ^ 45 = 1 := by
-  rw [← orderOf_dvd_iff_pow_eq_one]
-  have h1 : orderOf σ ∣ m := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf σ ∣ 2 ^ 4 * 45 := by
-    have := orderOf_dvd_card (x := σ)
-    rwa [Fintype.card_perm, Fintype.card_fin] at this
-  have hcop : (orderOf σ).Coprime (2 ^ 4) :=
-    Nat.Coprime.pow_right 4 (Nat.coprime_two_right.2 (Odd.of_dvd_nat hm h1))
-  exact hcop.dvd_of_dvd_mul_left h2
-
 theorem inA4_of_pres45 : ∀ σ : Perm (Fin 6), Pres45 σ → σ ^ 45 = 1 → InA4 σ := by
   decide +kernel
 

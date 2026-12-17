@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Co1Odd71
 public import CFSG.Certificates.Kernel.Co1FixCount
 public import CFSG.Certificates.Kernel.Co1BTrSound
 public import CFSG.Certificates.Kernel.Co1M.FixRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,14 +16,6 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.KD.Co1Odd CFSG.KC.C
 theorem mulVec_unpack (M w : ℕ) :
     rowsMatrix 24 (unpackR 24 M) *ᵥ toVecD 24 w = toVecD 24 (vmF 24 (trK 24 M) w) := by
   rw [rowsMatrix_mulVec, CFSG.KC.F2W.transposeRows_unpackR, CFSG.KC.F2W.vecMulN_unpackR]
-
-theorem sub_eq_add2 (a b : Fin 24 → ZMod 2) : a - b = a + b := by
-  funext j
-  simp only [Pi.sub_apply, Pi.add_apply]
-  generalize a j = x
-  generalize b j = y
-  revert x y
-  decide
 
 theorem fix_le_of_rankOK {M : ℕ} {W : List ℕ} (h : rankOK M W = true) :
     {v : Fin 24 → ZMod 2 | rowsMatrix 24 (unpackR 24 M) *ᵥ v = v}.ncard ≤ 2 ^ 15 := by

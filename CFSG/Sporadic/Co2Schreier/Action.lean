@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Sporadic.Co2Schreier.Enum
+public import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -67,13 +68,13 @@ theorem entryAction_gen (hF : EnumFacts gens m E) (hgs : RepTuple 2300 gens gs)
     [hN : ((Subgroup.closure {g | g ∈ gs}).subgroupOf (Subgroup.closure {x | x ∈ cs})).Normal]
     (hcs : RepTuple 2300 conj cs) (hcinv : allInv conj = true) (hC : conjOK conj pis m E = true)
     {i : ℕ} (hi : i < cs.length) (hpi : isInvA m pis[i]! (invCand m pis[i]!) = true) :
-    entryAction hF hgs hHK ⟨cs.getD i 1, Subgroup.subset_closure (getD_mem hi)⟩ =
+    entryAction hF hgs hHK ⟨cs.getD i 1, Subgroup.subset_closure (getD_mem_listT hi)⟩ =
       permOfArr m pis[i]! := by
   have hrep := (rep_permOfArr hpi).1
   refine Equiv.ext fun k => ?_
   have hk' : (pis[i]!)[(k : ℕ)]! < m := (conjOK_spec hC (hcs.1 ▸ hi) k.2).1
   have key : MulAut.conjNormal (H := (Subgroup.closure {g | g ∈ gs}).subgroupOf
-      (Subgroup.closure {x | x ∈ cs})) ⟨cs.getD i 1, Subgroup.subset_closure (getD_mem hi)⟩
+      (Subgroup.closure {x | x ∈ cs})) ⟨cs.getD i 1, Subgroup.subset_closure (getD_mem_listT hi)⟩
         (entryEquiv hF hgs hHK k) = entryEquiv hF hgs hHK ⟨_, hk'⟩ := by
     refine Subtype.ext (Subtype.ext ?_)
     rw [MulAut.conjNormal_apply]
@@ -102,7 +103,7 @@ theorem entryAction_range_eq (hF : EnumFacts gens m E) (hgs : RepTuple 2300 gens
     congr 1
     exact Subtype.ext hci
   · rintro ⟨i, hi, rfl⟩
-    exact ⟨⟨cs.getD i 1, Subgroup.subset_closure (getD_mem hi)⟩, getD_mem hi,
+    exact ⟨⟨cs.getD i 1, Subgroup.subset_closure (getD_mem_listT hi)⟩, getD_mem_listT hi,
       entryAction_gen hF hgs hHK hcs hcinv hC hi (hpis i hi)⟩
 
 theorem card_range_conjNormal (hF : EnumFacts gens m E) (hgs : RepTuple 2300 gens gs)

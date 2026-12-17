@@ -2,6 +2,8 @@ module
 
 public import CFSG.Goldschmidt75.Descent
 public import CFSG.Goldschmidt75.Quotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,13 +43,6 @@ theorem subgroup_mul_of_le {S S₁ : Subgroup G} (h : S₁ ≤ S) :
     exact S.mul_mem ha (h hb)
   · intro x hx
     exact ⟨x, hx, 1, S₁.one_mem, mul_one x⟩
-
-theorem mem_normalizer_inf {A B : Subgroup G} {x : G} (hA : x ∈ normalizer (A : Set G))
-    (hB : x ∈ normalizer (B : Set G)) : x ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro y
-  simp only [mem_inf]
-  rw [hA y, hB y]
 
 theorem image_subtype_preimage {L : Subgroup G} {U : Set G} (hU : U ⊆ L) :
     (Subtype.val : L → G) '' ((Subtype.val : L → G) ⁻¹' U) = U := by
@@ -122,7 +117,7 @@ theorem baRel_of_subgroup (P : Sylow p G) {S S₀ : Subgroup G} (hSP : S ≤ P)
     rw [hrc]; intro x hx; exact (hPL x).2 ⟨hUh hx, x.2⟩
   obtain ⟨m, hm, heq⟩ := hL PL SL hSLP hSL UL hUL hl hULh
   have hmG : (m : G) ∈ normalizer (S₁ : Set G) :=
-    mem_normalizer_of_mem_normalizer_subgroupOf inf_le_right hm
+    GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf inf_le_right hm
   have hSLG : L.subtype '' (SL : Set L) = S₁ := by
     rw [← Subgroup.coe_map, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr inf_le_right]
   have heqG : rconj (m : G) ((S₁ : Set G) * U) = (S₁ : Set G) * rconj h U := by
@@ -134,7 +129,7 @@ theorem baRel_of_subgroup (P : Sylow p G) {S S₀ : Subgroup G} (hSP : S ≤ P)
     have hsN : s ∈ (P : Subgroup G) ⊓ normalizer (S₁ : Set G) :=
       ⟨hSP hs.1, Subgroup.le_normalizer hs⟩
     have huN : u ∈ (P : Subgroup G) ⊓ normalizer (S₁ : Set G) :=
-      ⟨(hU hu).1, mem_normalizer_inf (sylow_le_normalizer P hSP hS (hU hu).1)
+      ⟨(hU hu).1, mem_normalizer_inf_of_mem (sylow_le_normalizer P hSP hS (hU hu).1)
         (Subgroup.le_normalizer (hU hu).2)⟩
     exact Subgroup.mul_mem _ hsN huN
   have hU1h : rconj (m : G) ((S₁ : Set G) * U) ⊆ P := by

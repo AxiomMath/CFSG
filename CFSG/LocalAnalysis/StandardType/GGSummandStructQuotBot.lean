@@ -72,20 +72,6 @@ theorem ggMarking_quot_bot {S E : Subgroup X}
   have := hφ s s' hss'
   simpa [centerQuotCongr_mk, ggQuotBotEquiv_mk] using this
 
-theorem isElemAbelian_zpowers_of_mem {p : ℕ} {A : Subgroup X} (hA : IsElemAbelian p A) {b : X}
-    (hb : b ∈ A) : IsElemAbelian p (Subgroup.zpowers b) := by
-  refine ⟨?_, ?_⟩
-  · infer_instance
-  · intro y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    have h1 : b ^ p = 1 := hA.2 b hb
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h1, one_zpow]
-
-theorem centralizer_zpowers_eq (b : X) :
-    Subgroup.centralizer ((Subgroup.zpowers b : Subgroup X) : Set X) =
-      Subgroup.centralizer {b} := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 end Bot
 
 end CFSG.StandardType

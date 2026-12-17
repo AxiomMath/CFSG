@@ -5,6 +5,7 @@ import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LieType.BorelTits.Basic
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCShort
 public import CFSG.RankThree.PartTwo.Sec8.Hering611S3Odd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,36 +46,6 @@ private theorem three_subgroups_comm_eq_bot {W X : Subgroup G} {d : G}
     hW.trans (le_of_eq (Subgroup.commutator_comm W (Subgroup.zpowers d)))
   calc ⁅W, X⁆ ≤ ⁅⁅Subgroup.zpowers d, W⁆, X⁆ := Subgroup.commutator_mono hWc le_rfl
     _ = ⊥ := h3
-
-omit [Finite G] in
-private theorem normalizes_centralizer_of_comm {S : Subgroup G} {x : G}
-    (hx : ∀ s ∈ S, x * s = s * x) :
-    x ∈ Subgroup.normalizer ((Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) := by
-  have hxi : ∀ s ∈ S, x⁻¹ * s = s * x⁻¹ := by
-    intro s hs
-    calc x⁻¹ * s = x⁻¹ * (s * x) * x⁻¹ := by group
-      _ = x⁻¹ * (x * s) * x⁻¹ := by rw [hx s hs]
-      _ = s * x⁻¹ := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc s hs
-    calc s * (x * c * x⁻¹) = (s * x) * c * x⁻¹ := by group
-      _ = (x * s) * c * x⁻¹ := by rw [← hx s hs]
-      _ = x * (s * c) * x⁻¹ := by group
-      _ = x * (c * s) * x⁻¹ := by rw [hc s hs]
-      _ = x * c * (s * x⁻¹) := by group
-      _ = x * c * (x⁻¹ * s) := by rw [hxi s hs]
-      _ = x * c * x⁻¹ * s := by group
-  · intro hc s hs
-    have hsx : x⁻¹ * s * x = s := by
-      rw [mul_assoc, ← hx s hs, ← mul_assoc, inv_mul_cancel, one_mul]
-    calc s * c = (x⁻¹ * s * x) * c := by rw [hsx]
-      _ = x⁻¹ * (s * (x * c * x⁻¹)) * x := by group
-      _ = x⁻¹ * (x * c * x⁻¹ * s) * x := by rw [hc s hs]
-      _ = (x⁻¹ * x) * c * (x⁻¹ * s * x) := by group
-      _ = c * s := by rw [inv_mul_cancel, one_mul, hsx]
 
 private theorem step7_aux (hchar : CFSG.Assembly.IsCharTwoType G) {d : G} (hd3 : d ^ 3 = 1)
     {V X : Fin 2 → Subgroup G} (hV2 : ∀ i, IsPGroup 2 (V i)) (hV1 : ∀ i, V i ≠ ⊥)

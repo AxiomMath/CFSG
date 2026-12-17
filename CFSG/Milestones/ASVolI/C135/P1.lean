@@ -2,6 +2,9 @@ module
 
 public import CFSG.Milestones.ASVolI.C135.P2
 public import CFSG.Milestones.ASVolI.C135.N1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,29 +17,6 @@ open CFSG.Quasithin.H13.Ch4.C135 (slNat dualHom coe_dualHom coe_slNat moduleAct_
 open scoped Matrix commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem burnsideC135_centerOf_eq_map (P : Subgroup G) :
-    centerOf P = (Subgroup.center ↥P).map P.subtype := by
-  ext z
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hz
-    refine ⟨⟨z, hz.1⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hz.2 g g.2)
-  · rintro ⟨z', hz', rfl⟩
-    exact ⟨z'.2, Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp hz' ⟨y, hy⟩)⟩
-
-theorem burnsideC135_le_normalizer_of_conj {L W : Subgroup G}
-    (h : ∀ l ∈ L, ∀ w ∈ W, l * w * l⁻¹ ∈ W) : L ≤ Subgroup.normalizer (W : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨h l hl w, fun hw => ?_⟩
-  have := h l⁻¹ (L.inv_mem hl) _ hw
-  simpa [mul_assoc] using this
 
 section Case3
 
@@ -162,7 +142,7 @@ theorem burnsideC135_dualSplit_of_case3 (hα : IsModO2Surj L α) {Q : Subgroup G
     rw [hβeq l q _ rfl j, moduleAct_true_eq]
   have hnorm : ∀ i, L ≤ Subgroup.normalizer (W i : Set G) := by
     intro i
-    refine burnsideC135_le_normalizer_of_conj fun l hl w hw => ?_
+    refine le_normalizer_of_conj fun l hl w hw => ?_
     obtain ⟨hwQ, hw0⟩ := (hmemW i w).mp hw
     refine (hmemW i _).mpr ⟨(Subgroup.mem_normalizer_iff.mp (hLQ hl) _).mp hwQ, ?_⟩
     have := congrFun (hconj ⟨l, hl⟩ ⟨w, hwQ⟩) i
@@ -267,7 +247,7 @@ theorem burnsideC135_isSpecial (hα : IsModO2Surj L α) {n : ℕ} (hF : Fintype.
   have hsq := fun {x : G} (hx : x ∈ Q) => burnsideC135_sq_mem_U h2 hx
   have hmemZ : ∀ z : ↥Q, z ∈ Subgroup.center ↥Q ↔ (z : G) ∈ centerOf Q := by
     intro z
-    rw [burnsideC135_centerOf_eq_map, Subgroup.mem_map]
+    rw [SBd9.centerOf_eq_map, Subgroup.mem_map]
     constructor
     · intro hz
       exact ⟨z, hz, rfl⟩
@@ -283,7 +263,7 @@ theorem burnsideC135_isSpecial (hα : IsModO2Surj L α) {n : ℕ} (hF : Fintype.
       Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fun, Fintype.card_fin,
       Fintype.card_fin, pow_one]
   have hZcard : Nat.card (Subgroup.center ↥Q) = Nat.card ↥(centerOf Q) := by
-    rw [burnsideC135_centerOf_eq_map, Subgroup.card_map_of_injective Q.subtype_injective]
+    rw [SBd9.centerOf_eq_map, Subgroup.card_map_of_injective Q.subtype_injective]
   have hQcard : Nat.card ↥Q = Nat.card ↥(centerOf Q) * Fintype.card F ^ 6 := by
     have h := Subgroup.card_ker_mul_card_range β
     rw [MonoidHom.range_eq_top_of_surjective β hβs, Subgroup.card_top, hβk,
@@ -311,7 +291,7 @@ theorem burnsideC135_isSpecial (hα : IsModO2Surj L α) {n : ℕ} (hF : Fintype.
         rw [commutatorElement_def]
         exact hcomm ha hb
       have hLC : L ≤ Subgroup.normalizer (C : Set G) := fun l hl =>
-        CFSG.Quasithin.A4.mem_normalizer_commutator (hLQ hl) (hLQ hl)
+        mem_normalizer_commutator' (hLQ hl) (hLQ hl)
       have hCne : C ≠ ⊥ := by
         intro hC1
         have hab : ∀ x ∈ Q, x ∈ centerOf Q := by

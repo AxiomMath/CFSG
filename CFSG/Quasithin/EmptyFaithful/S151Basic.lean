@@ -5,6 +5,12 @@ public import CFSG.Quasithin.EmptyFaithful.S14117Basic
 public import CFSG.Quasithin.Background.D2Conj
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.D2Misc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Vol2.Ch3Sec1Defs
 
 public section
 
@@ -14,34 +20,14 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isTwoReducedIn_VZ {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) :
-    IsTwoReducedIn M (VZ T M) ∧ VZ T M ≤ T := by
-  obtain ⟨S, hS⟩ := h.exists_sylow
-  have hSM : (S : Subgroup G) ≤ M := hS ▸ hM.2
-  have hF : M ⊓ Subgroup.centralizer (pCoreOf 2 M : Set G) ≤ pCoreOf 2 M :=
-    h.qtke.2.1 M hM.1.1 ⟨S, hSM⟩
-  have hVred : IsTwoReducedIn M (VZ T M) := by
-    have := isTwoReducedIn_conjClosure M S hSM hF le_rfl
-    rwa [hS] at this
-  refine ⟨hVred, ?_⟩
-  have := le_sylow_of_isTwoReducedIn S hSM hVred
-  rwa [hS] at this
-
 theorem isElemAbelian_VZ {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) :
     IsElemAbelian 2 (VZ T M) :=
-  (isTwoReducedIn_VZ h hM).1.2.2.1
-
-omit [Finite G] in
-theorem le_normalizer_VZ (T M : Subgroup G) : M ≤ Subgroup.normalizer (VZ T M : Set G) :=
-  le_normalizer_conjClosure _ M
+  (s14118_isTwoReducedIn h hM).1.2.2.1
 
 omit [Finite G] in
 theorem VZ_le_self {T M : Subgroup G} (hTM : T ≤ M) : VZ T M ≤ M :=
   conjClosure_le fun _ hx _ hz =>
-    M.mul_mem (M.mul_mem hx (hTM (quasithinOmegaOneCenter_le_center T hz).1)) (M.inv_mem hx)
-
-omit [Finite G] in
-theorem thompsonJ_le_self151 (R : Subgroup G) : thompsonJ R ≤ R := iSup₂_le fun _ hA => hA.1
+    M.mul_mem (M.mul_mem hx (hTM (SzF53B2.B2Base.zb_le_S T hz).1)) (M.inv_mem hx)
 
 omit [Finite G] in
 theorem mem_preOn {M V : Subgroup G} {L : Subgroup (MulAut V)} {x : G} :
@@ -73,12 +59,12 @@ theorem autOn_preOn {M V : Subgroup G} {L : Subgroup (MulAut V)} (hL : L ≤ aut
     autOn (preOn M V L) V = L := by
   apply le_antisymm
   · intro φ hφ
-    obtain ⟨x, hx, hxK, rfl⟩ := mem_autOn_iff_exists.mp hφ
+    obtain ⟨x, hx, hxK, rfl⟩ := FLc.mem_autOn_iff.mp hφ
     obtain ⟨-, hxN', hxL⟩ := mem_preOn.mp hxK
     exact hxL
   · intro φ hφ
-    obtain ⟨x, hx, hxM, rfl⟩ := mem_autOn_iff_exists.mp (hL hφ)
-    exact mem_autOn_iff_exists.mpr ⟨x, hx, mem_preOn.mpr ⟨hxM, hx, hφ⟩, rfl⟩
+    obtain ⟨x, hx, hxM, rfl⟩ := FLc.mem_autOn_iff.mp (hL hφ)
+    exact FLc.mem_autOn_iff.mpr ⟨x, hx, mem_preOn.mpr ⟨hxM, hx, hφ⟩, rfl⟩
 
 theorem V154_eq_VZ {T Mc M : Subgroup G} (h : ¬ Case1512Six T Mc M) : V154 T Mc M = VZ T M := by
   unfold V154
@@ -118,13 +104,9 @@ theorem qOn_eq {M V : Subgroup G} (hV : IsElemAbelian 2 V) : qOn M V = qInt M V 
   split_ifs
   rfl
 
-theorem qhatInt_le_qInt' (M V : Subgroup G) (hV : IsElemAbelian 2 V) :
-    qhatInt M V hV ≤ qInt M V hV :=
-  @qhatOf_le_qOf ↥V (commGroupOfElemAbelian hV) inferInstance (autOn M V)
-
 theorem qhatOn_le_qOn {M V : Subgroup G} (hV : IsElemAbelian 2 V) : qhatOn M V ≤ qOn M V := by
   rw [qhatOn_eq hV, qOn_eq hV]
-  exact qhatInt_le_qInt' M V hV
+  exact qhatInt_le_qInt M V hV
 
 theorem qhatInt_congr {M M' V : Subgroup G} (hV : IsElemAbelian 2 V) (h : autOn M V = autOn M' V) :
     qhatInt M V hV = qhatInt M' V hV := by
@@ -136,17 +118,6 @@ theorem qInt_congr {M M' V : Subgroup G} (hV : IsElemAbelian 2 V) (h : autOn M V
   unfold qInt
   rw [h]
 
-omit [Finite G] in
-theorem le_normalizer_inf_centralizer' {A K V : Subgroup G}
-    (hK : A ≤ Subgroup.normalizer (K : Set G)) (hV : A ≤ Subgroup.normalizer (V : Set G)) :
-    A ≤ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := Subgroup.mem_normalizer_iff.mp (hK ha) x
-  have h2 := Subgroup.mem_normalizer_iff.mp (A4.mem_normalizer_centralizer (hV ha)) x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, h1, h2]
-
 
 theorem not_exists_normal_of_isUniqueM {M M₀ H : Subgroup G} (huniq : IsUniqueM M₀ M)
     (hHM : ¬ H ≤ M) :
@@ -155,7 +126,7 @@ theorem not_exists_normal_of_isUniqueM {M M₀ H : Subgroup G} (huniq : IsUnique
   rintro ⟨R₀, hR₀, hR₀le, hR₀N⟩
   have hR₀p : IsPGroup 2 R₀ := (pCoreOf_isPGroup 2 M₀).to_le hR₀le
   obtain ⟨K, hK, hNK⟩ :=
-    exists_maxTwoLocal_ge (L := Subgroup.normalizer (R₀ : Set G)) ⟨R₀, hR₀, hR₀p, rfl⟩
+    H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (R₀ : Set G)) ⟨R₀, hR₀, hR₀p, rfl⟩
   have hKM : K = M := huniq.2 K ⟨hK, (le_sup_left.trans hR₀N).trans hNK⟩
   exact hHM ((le_sup_right.trans hR₀N).trans (hNK.trans hKM.le))
 
@@ -164,17 +135,6 @@ theorem JhatOn_eq {M V : Subgroup G} (hV : IsElemAbelian 2 V) :
   unfold JhatOn
   split_ifs
   rfl
-
-theorem mem_Jhat_conj {W : Type*} [CommGroup W] [Finite W] {X : Subgroup (MulAut W)}
-    {g y : MulAut W} (hg : g ∈ X) (hy : y ∈ Jhat X) : g * y * g⁻¹ ∈ Jhat X := by
-  have key : (Jhat X).map (MulAut.conj g).toMonoidHom ≤ Jhat X := by
-    unfold Jhat
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun A => ?_
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun hA => ?_
-    exact le_iSup₂_of_le (conjBy g A) (conjBy_mem_QhatStar hA hg) le_rfl
-  exact key ⟨y, hy, rfl⟩
 
 theorem JhatOn_normalized {M V : Subgroup G} {g y : MulAut V} (hg : g ∈ autOn M V)
     (hy : y ∈ JhatOn M V) : g * y * g⁻¹ ∈ JhatOn M V := by
@@ -204,7 +164,7 @@ theorem le_normalizer_preOn {M V : Subgroup G} {L : Subgroup (MulAut V)}
         ((Subgroup.normalizer (V : Set G)).inv_mem hmN)
     refine mem_preOn.mpr ⟨M.mul_mem (M.mul_mem hm hxM) (M.inv_mem hm), hmxN, ?_⟩
     rw [conjAct_conj hmN hxN hmxN]
-    exact hL _ (mem_autOn_iff_exists.mpr ⟨m, hmN, hm, rfl⟩) _ hxL
+    exact hL _ (FLc.mem_autOn_iff.mpr ⟨m, hmN, hm, rfl⟩) _ hxL
   intro m hm
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -218,7 +178,7 @@ theorem le_normalizer_mJ154 {T M : Subgroup G} (hMV : M ≤ Subgroup.normalizer 
 
 theorem le_normalizer_uJ154 (T M : Subgroup G) : M ≤ Subgroup.normalizer (uJ154 T M : Set G) := by
   intro m hm
-  exact A4.mem_normalizer_commutator (le_normalizer_VZ T M hm)
+  exact mem_normalizer_commutator' (le_normalizer_VZ T M hm)
     (le_normalizer_mJ154 (le_normalizer_VZ T M) hm)
 
 theorem le_normalizer_V154 (T Mc M : Subgroup G) :
@@ -303,30 +263,13 @@ theorem one_lt_pRank_of_card {T V : Subgroup G} (hV : IsElemAbelian 2 V) (hVT : 
     by_contra hlt
     have h1 : 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  exact lt_of_lt_of_le (by omega) (le_pRank Nat.prime_two hVT hV hk)
-
-theorem pRank_two_map_mulEquiv151 (φ : G ≃* G) (H : Subgroup G) :
-    CFSG.Open.pRank 2 (H.map φ.toMonoidHom) = CFSG.Open.pRank 2 H := by
-  unfold CFSG.Open.pRank
-  have key : ∀ (ψ : G ≃* G) (K : Subgroup G) (k : ℕ),
-      (∃ E : Subgroup G, E ≤ K ∧ IsElemAbelian 2 E ∧ Nat.card E = 2 ^ k) →
-      (∃ E : Subgroup G, E ≤ K.map ψ.toMonoidHom ∧ IsElemAbelian 2 E ∧ Nat.card E = 2 ^ k) := by
-    rintro ψ K k ⟨E, hEK, hE, hk⟩
-    exact ⟨E.map ψ.toMonoidHom, (map_le_map_mulEquiv_iff ψ).mpr hEK,
-      (isElemAbelian_map_mulEquiv ψ).mpr hE, by rw [card_map_mulEquiv, hk]⟩
-  congr 1
-  ext k
-  constructor
-  · intro hk
-    have := key φ.symm (H.map φ.toMonoidHom) k hk
-    rwa [map_map_symm_mulEquiv] at this
-  · exact key φ H k
+  exact lt_of_lt_of_le (by omega) (HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two hVT hV hk)
 
 theorem isElemAbelianCorank_map_mulEquiv151 (φ : G ≃* G) {H A : Subgroup G} {i : ℕ} :
     IsElemAbelianCorank (H.map φ.toMonoidHom) i (A.map φ.toMonoidHom) ↔
       IsElemAbelianCorank H i A := by
   unfold IsElemAbelianCorank
-  rw [map_le_map_mulEquiv_iff, isElemAbelian_map_mulEquiv, card_map_mulEquiv,
+  rw [map_le_map_mulEquiv_iff, isElemAbelian_map_mulEquiv, QuasithinUnique.card_map_equiv,
     pRank_two_map_mulEquiv151]
 
 theorem thompsonJi_map_mulEquiv151 (φ : G ≃* G) (H : Subgroup G) (i : ℕ) :
@@ -341,9 +284,9 @@ theorem thompsonJi_map_mulEquiv151 (φ : G ≃* G) (H : Subgroup G) (i : ℕ) :
       (A.map φ.toMonoidHom) ((isElemAbelianCorank_map_mulEquiv151 φ).mpr hA) le_rfl
   · refine iSup₂_le fun B hB => ?_
     have hB' : IsElemAbelianCorank H i (B.map φ.symm.toMonoidHom) := by
-      rw [← isElemAbelianCorank_map_mulEquiv151 φ, map_symm_map_mulEquiv]
+      rw [← isElemAbelianCorank_map_mulEquiv151 φ, map_equiv_map_equiv_symm]
       exact hB
-    rw [← map_symm_map_mulEquiv φ B]
+    rw [← map_equiv_map_equiv_symm φ B]
     exact Subgroup.map_mono (le_iSup₂_of_le
       (f := fun (A : Subgroup G) (_ : IsElemAbelianCorank H i A) => A) _ hB' le_rfl)
 
@@ -351,26 +294,6 @@ theorem normalizer_le_normalizer_thompsonJi151 (S : Subgroup G) (i : ℕ) :
     Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (thompsonJi S i : Set G) :=
   normalizer_le_normalizer_of_map_mulEquiv (F := fun X => thompsonJi X i)
     (fun φ X => thompsonJi_map_mulEquiv151 φ X i) S
-
-omit [Finite G] in
-theorem isElemAbelian_mono151 {E F : Subgroup G} (hFE : F ≤ E) (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-omit [Finite G] in
-theorem isSylowTwoOf_of_le151 {T H : Subgroup G} (hT : quasithinIsSylowTwo T) (hTH : T ≤ H) :
-    IsSylowTwoOf T H :=
-  ⟨hTH, hT.1, fun h => hT.2 (h.trans (by
-    simpa [Subgroup.relIndex] using Subgroup.relIndex_dvd_index_of_le hTH))⟩
-
-omit [Finite G] in
-theorem le_normalizer_inf151 {S A B : Subgroup G}
-    (hA : S ≤ Subgroup.normalizer (A : Set G)) (hB : S ≤ Subgroup.normalizer (B : Set G)) :
-    S ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp (hA hg) x,
-    Subgroup.mem_normalizer_iff.mp (hB hg) x]
 
 theorem thompsonJi_one_ne_bot {T : Subgroup G} (hrank : 1 < CFSG.Open.pRank 2 T) :
     thompsonJi T 1 ≠ ⊥ := by
@@ -400,7 +323,7 @@ theorem commutator_inf_centralizer_eq_bot {V D : Subgroup G} (hV : IsElemAbelian
     have hdN := hD hd
     refine ⟨conjAct V ⟨d, hdN⟩ ⟨v⁻¹, V.inv_mem hv⟩ * (⟨v⁻¹, V.inv_mem hv⟩ : ↥V)⁻¹, ?_, ?_⟩
     · exact Subgroup.subset_closure ⟨conjAct V ⟨d, hdN⟩,
-        mem_autOn_iff_exists.mpr ⟨d, hdN, hd, rfl⟩, ⟨v⁻¹, V.inv_mem hv⟩, Subgroup.mem_top _, rfl⟩
+        FLc.mem_autOn_iff.mpr ⟨d, hdN, hd, rfl⟩, ⟨v⁻¹, V.inv_mem hv⟩, Subgroup.mem_top _, rfl⟩
     · have hc := congrArg Subtype.val (mul_comm (⟨v, hv⟩ : ↥V)
         (conjAct V ⟨d, hdN⟩ ⟨v⁻¹, V.inv_mem hv⟩))
       have hc' : v * (d * v⁻¹ * d⁻¹) = d * v⁻¹ * d⁻¹ * v := hc
@@ -413,7 +336,7 @@ theorem commutator_inf_centralizer_eq_bot {V D : Subgroup G} (hV : IsElemAbelian
   have hxz' : x = ⟨z, hzV⟩ := Subtype.ext hxz
   have h2 : (⟨z, hzV⟩ : ↥V) ∈ (⊤ : Subgroup ↥V) ⊓ fixV (autOn D V) := by
     refine ⟨Subgroup.mem_top _, fun y hy => ?_⟩
-    obtain ⟨d, hdN, hdD, rfl⟩ := mem_autOn_iff_exists.mp hy
+    obtain ⟨d, hdN, hdD, rfl⟩ := FLc.mem_autOn_iff.mp hy
     refine Subtype.ext ?_
     show d * z * d⁻¹ = z
     rw [Subgroup.mem_centralizer_iff.mp hzC d hdD]
@@ -441,8 +364,8 @@ theorem one_lt_pRank_T {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM
     (h157 : Lemma1517Concl T Mc M) : 1 < CFSG.Open.pRank 2 T := by
   have hMT : InM T M := hM.1.1
   exact one_lt_pRank_of_card
-    (isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ h hMT))
-    ((V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ h hMT).2)
+    (HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (V154_le_VZ T Mc M) (isElemAbelian_VZ h hMT))
+    ((V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn h hMT).2)
     (by have := sixteen_le_card_V154 h157; omega)
 
 theorem exists_isHStar {T M M' : Subgroup G} (hM' : InM T M') (hM : InM T M) (hne : M' ≠ M) :
@@ -457,3 +380,31 @@ theorem exists_isHStar {T M M' : Subgroup G} (hM' : InM T M') (hM : InM T M) (hn
   exact Subgroup.eq_of_le_of_card_ge hYH (hmin Y ⟨hY, hYM, hYH.trans hHM'⟩)
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.isElemAbelian_V154_c4 {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) :
+    IsElemAbelian 2 (V154 T Mc M) :=
+  HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (V154_le_VZ T Mc M) (isElemAbelian_VZ h hM.1.1)
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.H13.L32A.TJ1
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem normalizer_le_normalizer_D (R : Subgroup G) :
+    Subgroup.normalizer (R : Set G) ≤
+      Subgroup.normalizer (omegaOneCenterOf (thompsonJi R 1) : Set G) :=
+  normalizer_le_normalizer_of_map_mulEquiv (F := fun X => omegaOneCenterOf (thompsonJi X 1))
+    (fun φ X => by
+      show (omegaOneCenterOf (thompsonJi X 1)).map φ.toMonoidHom =
+        omegaOneCenterOf (thompsonJi (X.map φ.toMonoidHom) 1)
+      rw [omegaOneCenterOf_map_mulEquiv, thompsonJi_map_mulEquiv151]) R
+
+end CFSG.Quasithin.H13.L32A.TJ1

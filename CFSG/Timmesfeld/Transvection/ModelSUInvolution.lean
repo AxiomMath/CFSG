@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.ModelSULowSpan
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -106,7 +107,7 @@ theorem mem_lowRad_of_mem_centralizer [CharP F 2] (hσ : ∀ c, σ (σ c) = c) {
       (uForm_single_self (σ := σ) (lowIdx_ne_rev a a))
     have hTQ : T ≤ lowRad σ m :=
       le_lowRad_of_isUTransGroup (single_lowIdx_mem_lowSpan a) hT
-    exact suMat_mulVec_eq_of_commute hσ (single_one_ne_zero (lowIdx a)) hT hg
+    exact suMat_mulVec_eq_of_commute hσ (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero (lowIdx a)) hT hg
       fun t ht => hc t (hTQ ht)
   rw [mem_lowRad]
   constructor

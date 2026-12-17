@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLFourFourThreeNbr
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

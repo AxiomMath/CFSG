@@ -13,14 +13,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Visible CFSG.Monster.B CFSG.Monster.B.Rep4371 CFSG.Monster.B.TwoA
   CFSG.Monster.B.TwoA.Sp8 CFSG.Monster.B.TwoA.Sp8.WordRel
 
-private theorem unpackP_sign {y : Nat} (hy : y < 2 ^ 25) :
-    unpackP (y / 16777216 * 16777216) = ((unpackP y).1, 0, 0) := by
-  have h : y / 16777216 < 2 := by omega
-  have hs : (unpackP y).1 = Nat.beq (y / 16777216 % 2) 1 := rfl
-  rw [hs]
-  generalize y / 16777216 = t at h
-  interval_cases t <;> rfl
-
 theorem exists_conjQ {ℓ : XLetter} (h : okT ℓ = true) :
     ∃ P : Pvis, ∀ y, conjQ P (pauliQ y) = pauliQ (ℓ.conjN y) := by
   cases ℓ with

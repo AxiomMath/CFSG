@@ -8,8 +8,6 @@ namespace CFSG.Quasithin.H13.Par32Pack
 
 open Equiv CFSG.Permutation.FinPack
 
-theorem h16 : 6 ≤ 16 := by norm_num
-
 theorem enc_one : enc (1 : Perm (Fin 6)) = 5517840 := by decide +kernel
 
 @[expose] def cR1 : List ℕ :=

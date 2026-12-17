@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoOdd
 public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

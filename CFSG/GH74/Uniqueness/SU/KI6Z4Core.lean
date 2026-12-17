@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuaternionReduct
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
 public import CFSG.Goldschmidt.Steps.GSz8MultBasic
 public import CFSG.GH74.KGroups.KI5
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,18 +15,6 @@ open Subgroup CFSG
 section Z4Core
 
 variable {L : Type} [Group L]
-
-theorem z4_eq_one_or_eq {a x : L} (ha : a * a = 1) (hx : x ∈ zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul]
-    have : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-    rw [this, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, zpow_one]
-    have : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-    rw [this, one_zpow, one_mul]
 
 theorem z4_exists_sq_eq_one {c b : L} (hc : c ∈ center L) (hb : b * b ∈ zpowers (c ^ 2)) :
     ∃ i : ℤ, (b * c ^ (-i)) * (b * c ^ (-i)) = 1 := by
@@ -54,7 +43,7 @@ theorem z4_unique_involution {c x : L} (hcn : 2 ∣ orderOf c) (hx : x ∈ zpowe
   have hmem : c ^ m ∈ zpowers (c ^ n') := by
     rw [hm, zpow_mul, zpow_natCast]
     exact zpow_mem_zpowers _ _
-  have := z4_eq_one_or_eq hcn' hmem
+  have := eq_one_or_eq_of_mem_zpowers_of_mul_self hcn' hmem
   rw [hn', Nat.mul_div_cancel_left _ (by norm_num)]
   exact this
 
@@ -204,7 +193,7 @@ theorem z4_core
       have hEle : E ≤ zpowers t := by
         intro x hx
         have hxx : x * x = 1 := by
-          have := (SU1.isElemAbelian_iff.mp hE).2 x hx
+          have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 x hx
           rwa [pow_two] at this
         rcases z4_unique_involution h2n (hno x hx) hxx with h | h
         · rw [h]; exact one_mem _
@@ -214,7 +203,7 @@ theorem z4_core
       omega
     obtain ⟨e, heE, hec⟩ := hex
     have hee : e * e = 1 := by
-      have := (SU1.isElemAbelian_iff.mp hE).2 e heE
+      have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 e heE
       rwa [pow_two] at this
     have hπe1 : π e ≠ 1 := by
       intro h
@@ -234,7 +223,7 @@ theorem z4_core
       (by rw [pow_two]; exact hπee) (by rw [pow_two]; exact hπcc) hπe1
       (by
         intro h
-        rcases z4_eq_one_or_eq hπee h with h1 | h1
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hπee h with h1 | h1
         · exact hπc1 h1
         · exact hπec h1.symm)
       (by rw [← map_mul, ← map_mul, mem_center_iff.mp hcZ e])
@@ -277,7 +266,7 @@ theorem z4_core
       rw [hD, mem_comap, hb]
       exact hĒle hēĒ
     have hēē : ē * ē = 1 := by
-      have := (SU1.isElemAbelian_iff.mp hĒ).2 ē hēĒ
+      have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hĒ).2 ē hēĒ
       rwa [pow_two] at this
     have hbb : b * b ∈ Z₀ := by
       rw [← hπmem, map_mul, hb]
@@ -295,15 +284,15 @@ theorem z4_core
     have hb'1 : b' ≠ 1 := fun h => hb'Z₀ (h ▸ one_mem _)
     have hnot : t ∉ zpowers b' := by
       intro h
-      rcases z4_eq_one_or_eq hi h with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hi h with h1 | h1
       · exact ht1 h1
       · exact hb'Z₀ (h1 ▸ htZ0)
     obtain ⟨hel, hcard⟩ := SU1.isElemAbelian_card_sup_zpowers Nat.prime_two (a := b') (y := t)
       (by rw [pow_two]; exact hi) (by rw [pow_two]; exact htt) hb'1 hnot
       (mem_center_iff.mp htZ b')
     have hb'DZ : b' ∈ D ⊔ center L :=
-      mul_mem (mem_sup_left hbD) (mem_sup_right (zpow_mem hcZ _))
-    have htDZ : t ∈ D ⊔ center L := mem_sup_right htZ
+      mul_mem (Subgroup.mem_sup_left hbD) (Subgroup.mem_sup_right (zpow_mem hcZ _))
+    have htDZ : t ∈ D ⊔ center L := Subgroup.mem_sup_right htZ
     have hrk2 : 2 ≤ Open.pRank 2 (D ⊔ center L) :=
       SU1.le_pRank (by norm_num) (sup_le (zpowers_le.mpr hb'DZ) (zpowers_le.mpr htDZ)) hel hcard
     have hDZQ : D ⊔ center L ≤ (Q : Subgroup L) := sup_le hDQ hZQ
@@ -345,7 +334,7 @@ theorem z4_core
     have hle : center L ≤ zpowers t := by
       intro x hx
       have hxx : x * x = 1 := by
-        have := (SU1.isElemAbelian_iff.mp hel).2 x hx
+        have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel).2 x hx
         rwa [pow_two] at this
       rcases z4_unique_involution h2n (hZeq ▸ hx) hxx with h | h
       · rw [h]; exact one_mem _

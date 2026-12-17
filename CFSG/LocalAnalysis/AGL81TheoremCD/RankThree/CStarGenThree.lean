@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.AlmostStrongCoreMap
 public import CFSG.LocalAnalysis.AGL81TheoremC.SigmaPrimes
 public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
 import CFSG.LocalAnalysis.AGL81TheoremCD.FrobeniusRank
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -79,7 +80,7 @@ theorem exists_map_conj_eq_of_isWitness (hS : Standing G) {p : ℕ}
   obtain ⟨Q, hEQ⟩ := hEp.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.IsPretransitive.exists_smul_eq (M := G) P Q
   have hPQ : (Q : Subgroup G) = (P : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-    rw [← sylow_conjugate_eq_map, hg]
+    rw [← sylow_smul_subgroup_eq, hg]
   have hcw : IsCoreWitness p (Q : Subgroup G) (M.map (MulAut.conj g).toMonoidHom) := by
     have h := hw.isCoreWitness.map hqp.one_lt (MulAut.conj g)
     rwa [← hPQ] at h

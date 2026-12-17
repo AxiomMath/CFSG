@@ -3,6 +3,7 @@ module
 import all CFSG.Quasithin.Vol2.Ch12Sec2Ident
 public import CFSG.Quasithin.Vol2.Ch12Sec2Ident
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModF
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,47 +14,9 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem le_of_isPGroup_of_le_normalizer [Finite G] {T U : Subgroup G}
-    (hT : quasithinIsSylowTwo T) (hU : IsPGroup 2 U) (hTU : T ≤ Subgroup.normalizer (U : Set G)) :
-    U ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK : IsPGroup 2 (U ⊔ T : Subgroup G) := hU.to_sup_of_normal_left' hT.1 hTU
-  have hle : T ≤ U ⊔ T := le_sup_right
-  have hrel : T.relIndex (U ⊔ T) = 1 := by
-    have hp : IsPGroup 2 (T.subgroupOf (U ⊔ T)) :=
-      hT.1.of_equiv (Subgroup.subgroupOfEquivOfLe hle).symm
-    obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hK
-    have hdvd : T.relIndex (U ⊔ T) ∣ 2 ^ n := by
-      rw [← hn, Subgroup.relIndex]
-      exact Subgroup.index_dvd_card _
-    obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-    have hodd : ¬ 2 ∣ T.relIndex (U ⊔ T) := fun h2 =>
-      hT.2 (dvd_trans h2 ⟨_, (Subgroup.relIndex_mul_index hle).symm⟩)
-    rcases k with _ | k
-    · simpa using hk
-    · exact absurd (hk ▸ dvd_pow_self 2 (Nat.succ_ne_zero k)) hodd
-  have := Subgroup.relIndex_eq_one.1 hrel
-  exact le_sup_left.trans this
-
-theorem normalizer_of_maps [Finite G] {W : Subgroup G} {x : G}
-    (hmap : ∀ w ∈ W, x * w * x⁻¹ ∈ W) : x ∈ Subgroup.normalizer (W : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨hmap g, fun hg => ?_⟩
-  let f : ↥W → ↥W := fun w => ⟨x * w * x⁻¹, hmap w w.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨w, hw⟩ := Finite.surjective_of_injective hf ⟨_, hg⟩
-  have := congrArg Subtype.val hw
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact w.2
-
 theorem le_normalizer_of_maps [Finite G] {W K : Subgroup G}
     (hmap : ∀ x ∈ K, ∀ w ∈ W, x * w * x⁻¹ ∈ W) : K ≤ Subgroup.normalizer (W : Set G) :=
-  fun x hx => normalizer_of_maps (hmap x hx)
+  fun x hx => mem_normalizer_of_forall_conj_mem (hmap x hx)
 
 variable {V : Subgroup G} [IsMulCommutative ↥V]
 
@@ -105,11 +68,6 @@ theorem Coding.eq_subG (C : Coding ↥V) {l : List ℕ} {h0 : 0 ∈ l}
     exact (h ⟨g, C.subG_le l h0 hx hg⟩).2 ((C.mem_subG ⟨g, C.subG_le l h0 hx hg⟩).1 hg)
 
 omit [IsMulCommutative ↥V] in
-theorem conjAct_val {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) (v : ↥V) :
-    ((conjAct V ⟨x, hx⟩ v : ↥V) : G) = x * v * x⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V _ v
-
-omit [IsMulCommutative ↥V] in
 theorem mem_autOn' {K : Subgroup G} {a : MulAut ↥V} :
     a ∈ autOn K V ↔ ∃ x, ∃ hx : x ∈ Subgroup.normalizer (V : Set G), x ∈ K ∧
       conjAct V ⟨x, hx⟩ = a := by
@@ -129,12 +87,6 @@ theorem conjAct_eq_one' {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) :
     conjAct V ⟨x, hx⟩ = 1 ↔ x ∈ Subgroup.centralizer (V : Set G) :=
   A4.conjAct_eq_one_iff
 
-omit [IsMulCommutative ↥V] in
-theorem conjAct_mul' {x y : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
-    (hy : y ∈ Subgroup.normalizer (V : Set G)) :
-    conjAct V ⟨x * y, Subgroup.mul_mem _ hx hy⟩ = conjAct V ⟨x, hx⟩ * conjAct V ⟨y, hy⟩ :=
-  map_mul (conjAct V) ⟨x, hx⟩ ⟨y, hy⟩
-
 theorem cd_conj (C : Coding ↥V) {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) (v : ↥V) :
     C.cd ⟨x * v * x⁻¹, (Subgroup.mem_normalizer_iff.1 hx v).1 v.2⟩ =
       (C.cB (conjAct V ⟨x, hx⟩)).app (C.cd v) := by
@@ -147,10 +99,10 @@ theorem commute_iff_code (C : Coding ↥V) {x : G} (hx : x ∈ Subgroup.normaliz
   constructor
   · intro h
     apply Subtype.ext
-    rw [conjAct_val, h, mul_inv_cancel_right]
+    rw [SimsF5.tr_conjAct_apply, h, mul_inv_cancel_right]
   · intro h
     have := congrArg Subtype.val h
-    rw [conjAct_val] at this
+    rw [SimsF5.tr_conjAct_apply] at this
     calc x * v = x * v * x⁻¹ * x := by group
       _ = v * x := by rw [this]
 

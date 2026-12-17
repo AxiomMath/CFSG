@@ -44,7 +44,7 @@ theorem p09_sylT_le_M (hd : d.Hyp) : sylT d ≤ d.M := by
     exact hρ
   have hN : (d.ρ ⟨g, hgt⟩ : Equiv.Perm (Fin 1755)) ∈
       normalizer (Model.hatE : Set (Equiv.Perm (Fin 1755))) :=
-    Model.twoF4H_le_normalizer_hatE (Model.twoF4S_le_twoF4H hS)
+    Model.twoF4H_le_normalizer_hatE (CFSG.Quasithin.twoF4S_le_twoF4H hS)
   exact (hd.mem_normalizer_tSup_iff (X := Model.hatE)
     (Model.hatE_le_titsJ.trans titsJ_le_titsD) hgt).2 hN
 
@@ -54,7 +54,7 @@ theorem p09_parrottV_mem (i : ℕ) : Model.parrottV i ∈ Model.parrottU 1 := by
 
 theorem p09_parrottU_le_titsA : Model.parrottU 1 ≤ titsA := by
   rw [← Model.twoF4S_eq_closure]
-  exact Model.twoF4S_le_twoF4H.trans Model.twoF4H_le_titsA
+  exact CFSG.Quasithin.twoF4S_le_twoF4H.trans Model.twoF4H_le_titsA
 
 theorem p09_card_parrottU : Nat.card ((Model.parrottU 1).subgroupOf titsA) = 4096 := by
   rw [Nat.card_congr (subgroupOfEquivOfLe p09_parrottU_le_titsA).toEquiv,
@@ -157,12 +157,12 @@ theorem p09_sylT_eq (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S56
   apply le_antisymm
   · intro g hg
     rcases p09_comm_or h49 hd hz hg with h | h
-    · exact mem_sup_right (mem_inf.2 ⟨hg, mem_centralizer_singleton_iff.2 h⟩)
+    · exact Subgroup.mem_sup_right (mem_inf.2 ⟨hg, mem_centralizer_singleton_iff.2 h⟩)
     · have htg : d.t * g ∈ sylT d ⊓ centralizer ({z₀} : Set G) :=
         mem_inf.2 ⟨mul_mem (p09_t_mem_sylT hd) hg, mem_centralizer_singleton_iff.2 h⟩
       have e : g = d.t * (d.t * g) := by rw [← mul_assoc, hd.t_mul_self, one_mul]
       rw [e]
-      exact mul_mem (mem_sup_left (mem_zpowers d.t)) (mem_sup_right htg)
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers d.t)) (Subgroup.mem_sup_right htg)
   · exact sup_le (zpowers_le.2 (p09_t_mem_sylT hd)) inf_le_left
 
 theorem p09_v1v5_mem_titsD : Model.parrottV 1 * Model.parrottV 5 ∈ titsD := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCoverPresentation
 public import Mathlib.GroupTheory.PresentedGroup
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -56,7 +58,7 @@ theorem finite_closure_and_card_le_of_carmichael {G : Type*} [Group G] :
       | mul_left x hx g _ ih => exact hstep x hx g ih
       | inv_mul_cancel x hx g _ ih =>
         obtain ⟨j, rfl⟩ := hx
-        rw [inv_eq_sq_of_pow_three (ha j), sq, mul_assoc]
+        rw [inv_eq_sq (ha j), sq, mul_assoc]
         exact hstep _ ⟨j, rfl⟩ _ (hstep _ ⟨j, rfl⟩ g ih)
     let f : (Fin 3 ⊕ Fin m) × H → Subgroup.closure (Set.range a) := fun p =>
       ⟨carmichaelRep a' b p.1 * p.2, Subgroup.mul_mem _ (hrep _) (hHle p.2.2)⟩
@@ -143,17 +145,6 @@ theorem carmichaelPerm_mul (i j : CarmichaelIndex n) :
   rw [carmichaelPerm, carmichaelPerm, ← hconj]
   simp only [mul_assoc]
 
-theorem swap_mul_swap_sq_eq_one {a b c d : Fin n} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : (swap a b * swap c d) ^ 2 = 1 := by
-  have hcomm : swap a b * swap c d = swap c d * swap a b := by
-    have h := swap_apply_apply (swap a b) c d
-    rw [swap_apply_of_ne_of_ne hac.symm hbc.symm, swap_apply_of_ne_of_ne had.symm hbd.symm,
-      swap_inv] at h
-    conv_rhs => rw [h]
-    exact (mul_swap_mul_self _ _ _).symm
-  rw [sq, mul_assoc, ← mul_assoc (swap c d), ← hcomm, mul_assoc, swap_mul_self, mul_one,
-    swap_mul_self]
-
 theorem carmichaelCycle_mul_sq (i j : CarmichaelIndex n) (hij : i ≠ j) :
     (carmichaelCycle i * carmichaelCycle j) ^ 2 = 1 := by
   have hi := i.2
@@ -163,7 +154,7 @@ theorem carmichaelCycle_mul_sq (i j : CarmichaelIndex n) (hij : i ≠ j) :
   rw [Subgroup.coe_pow, Subgroup.coe_mul]
   change (carmichaelPerm i * carmichaelPerm j) ^ 2 = 1
   rw [carmichaelPerm_mul i j]
-  exact swap_mul_swap_sq_eq_one (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]; omega)
+  exact swap_mul_swap_sq (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff]; omega)
     (by simp [Fin.ext_iff]; omega) (by simp [Fin.ext_iff]; omega)
 
 theorem alternatingGroup_le_of_swap_mul_swap_mem (h : 1 < n) {H : Subgroup (Perm (Fin n))}
@@ -352,3 +343,43 @@ theorem alternating_carmichael_presentation_universal_map (hn : 3 ≤ n) {J : Ty
     simp [hφ]
 
 end CFSG.ComponentClassification.PresentationLocal
+
+end
+
+namespace CFSG.Quasithin.H13.L14332
+
+public theorem perm3sq_cube_mul {s t : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)} (hs : s ^ 3 = 1)
+    (ht : t ^ 3 = 1) : (s * t) ^ 3 = 1 := by
+  have h1 : s.1 ^ 3 = 1 := by rw [← Prod.pow_fst, hs, Prod.fst_one]
+  have h2 : s.2 ^ 3 = 1 := by rw [← Prod.pow_snd, hs, Prod.snd_one]
+  have h3 : t.1 ^ 3 = 1 := by rw [← Prod.pow_fst, ht, Prod.fst_one]
+  have h4 : t.2 ^ 3 = 1 := by rw [← Prod.pow_snd, ht, Prod.snd_one]
+  refine Prod.ext ?_ ?_
+  · rw [Prod.pow_fst, Prod.fst_mul, Prod.fst_one]
+    exact perm_three_mul_cube _ _ h1 h3
+  · rw [Prod.pow_snd, Prod.snd_mul, Prod.snd_one]
+    exact perm_three_mul_cube _ _ h2 h4
+
+end CFSG.Quasithin.H13.L14332
+
+namespace CFSG
+
+public theorem not_sq_dvd_336 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : ¬ r ^ 2 ∣ 336 := by
+  intro h
+  have hle : r ^ 2 ≤ 336 := Nat.le_of_dvd (by norm_num) h
+  have hr18 : r ≤ 18 := by nlinarith
+  interval_cases r <;> revert hr hr2 h <;> decide
+
+end CFSG
+
+namespace CFSG.Quasithin.Stroth
+open CFSG.Quasithin
+variable {n : ℕ}
+
+public theorem two_ne_zero_zmod (hn : 2 ≤ n) : (2 : ZMod (2 * n)) ≠ 0 := by
+  intro h
+  have hd : 2 * n ∣ 2 := (ZMod.natCast_eq_zero_iff 2 (2 * n)).mp h
+  have := Nat.le_of_dvd (by norm_num) hd
+  omega
+
+end CFSG.Quasithin.Stroth

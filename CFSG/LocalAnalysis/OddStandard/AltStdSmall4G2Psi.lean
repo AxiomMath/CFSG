@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G2Std
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G2Extr
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G2ModZ
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -44,8 +46,8 @@ variable (hd : Data ι z δ vec sv tv us dm)
 include hd
 
 theorem Data.zpow_val_mul (s s' : ZMod 2) : z ^ s.val * z ^ s'.val = z ^ (s + s').val := by
-  rcases zmod2_eq_zero_or_one s with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_one s' with rfl | rfl
+  rcases zmod2_cases s with rfl | rfl <;>
+    rcases zmod2_cases s' with rfl | rfl
   · show z ^ 0 * z ^ 0 = z ^ 0
     rw [pow_zero, one_mul]
   · show z ^ 0 * z ^ 1 = z ^ 1
@@ -57,7 +59,7 @@ theorem Data.zpow_val_mul (s s' : ZMod 2) : z ^ s.val * z ^ s'.val = z ^ (s + s'
 
 theorem Data.zpow_mul_el (s : ZMod 2) (x : Fin 3 → ZMod (2 ^ k)) :
     z ^ s.val * el ι x = el ι (us s • x) * z ^ s.val := by
-  rcases zmod2_eq_zero_or_one s with rfl | rfl
+  rcases zmod2_cases s with rfl | rfl
   · show z ^ 0 * el ι x = el ι (us 0 • x) * z ^ 0
     rw [hd.us_zero, one_smul, pow_zero, one_mul, mul_one]
   · show z ^ 1 * el ι x = el ι (us 1 • x) * z ^ 1
@@ -139,18 +141,18 @@ theorem mem_Mm_iff (hz : z ∉ Mm A δ.range) (p : H) : psi hd p ∈ Mm A δ.ran
   rw [psi_apply]
   constructor
   · intro hp
-    rcases zmod2_eq_zero_or_one (sv p) with h0 | h1
+    rcases zmod2_cases (sv p) with h0 | h1
     · exact h0
     · exfalso
       apply hz
       rw [h1, show (1 : ZMod 2).val = 1 from rfl, pow_one] at hp
-      have h2 := mul_mem (mul_mem (inv_mem (mem_sup_left (T := δ.range) (el_mem ι (vec p)))) hp)
-        (inv_mem (mem_sup_right (S := A) (MonoidHom.mem_range.2 ⟨tv p, rfl⟩)))
+      have h2 := mul_mem (mul_mem (inv_mem (Subgroup.mem_sup_left (T := δ.range) (el_mem ι (vec p)))) hp)
+        (inv_mem (Subgroup.mem_sup_right (S := A) (MonoidHom.mem_range.2 ⟨tv p, rfl⟩)))
       rwa [show (el ι (vec p))⁻¹ * (el ι (vec p) * (z * δ (tv p))) * (δ (tv p))⁻¹ = z by group]
         at h2
   · intro hs
     rw [hs, ZMod.val_zero, pow_zero, one_mul]
-    exact mul_mem (mem_sup_left (el_mem ι _)) (mem_sup_right ⟨tv p, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left (el_mem ι _)) (Subgroup.mem_sup_right ⟨tv p, rfl⟩)
 
 theorem psi_t (p : H) (hv : vec p = 0) (hs : sv p = 1) (ht : tv p = 1) : psi hd p = z := by
   rw [psi_apply, hv, hs, ht, el_zero, map_one, one_mul, mul_one, show (1 : ZMod 2).val = 1 from rfl,
@@ -204,31 +206,6 @@ theorem natCard_centralizer_psi {Ψ : H →* G} (hinj : Function.Injective Ψ) (
       exact Commute.of_map hinj hy
   rw [← e, card_map_of_injective hinj]
 
-theorem natCard_inf_centralizer_conj {T : Subgroup G} {y : G} (hy : y ∈ normalizer (T : Set G))
-    (x : G) : Nat.card (T ⊓ centralizer ({y * x * y⁻¹} : Set G) : Subgroup G) =
-      Nat.card (T ⊓ centralizer ({x} : Set G) : Subgroup G) := by
-  have hy' : y⁻¹ ∈ normalizer (T : Set G) := inv_mem hy
-  refine Nat.card_congr ⟨fun t => ⟨y⁻¹ * t * y, ?_⟩, fun t => ⟨y * t * y⁻¹, ?_⟩, fun t => ?_,
-    fun t => ?_⟩
-  · obtain ⟨htT, htC⟩ := Subgroup.mem_inf.1 t.2
-    refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-    · have := (mem_normalizer_iff.1 hy' t).1 htT
-      rwa [inv_inv] at this
-    · have ht := mem_centralizer_singleton_iff.1 htC
-      rw [mem_centralizer_singleton_iff]
-      calc y⁻¹ * ↑t * y * x = y⁻¹ * (↑t * (y * x * y⁻¹)) * y := by group
-        _ = y⁻¹ * (y * x * y⁻¹ * ↑t) * y := by rw [ht]
-        _ = x * (y⁻¹ * ↑t * y) := by group
-  · obtain ⟨htT, htC⟩ := Subgroup.mem_inf.1 t.2
-    refine Subgroup.mem_inf.2 ⟨(mem_normalizer_iff.1 hy t).1 htT, ?_⟩
-    have ht := mem_centralizer_singleton_iff.1 htC
-    rw [mem_centralizer_singleton_iff]
-    calc y * ↑t * y⁻¹ * (y * x * y⁻¹) = y * (↑t * x) * y⁻¹ := by group
-      _ = y * (x * ↑t) * y⁻¹ := by rw [ht]
-      _ = y * x * y⁻¹ * (y * ↑t * y⁻¹) := by group
-  · exact Subtype.ext (by group)
-  · exact Subtype.ext (by group)
-
 @[expose] def CondE (T : Subgroup G) (x : G) : Prop :=
   x = 1 ∨ (x * x = 1 ∧ (∃ g ∈ T, g * g = x) ∧
     2 ^ 8 ≤ Nat.card (T ⊓ centralizer ({x} : Set G) : Subgroup G))
@@ -241,7 +218,7 @@ theorem CondE.conj {T : Subgroup G} {y x : G} (hy : y ∈ normalizer (T : Set G)
   · right
     refine ⟨by rw [show y * x * y⁻¹ * (y * x * y⁻¹) = y * (x * x) * y⁻¹ by group, hx2]; group,
       ⟨y * g * y⁻¹, (mem_normalizer_iff.1 hy g).1 hg, by rw [← hgx]; group⟩, ?_⟩
-    rw [natCard_inf_centralizer_conj hy]
+    rw [card_inf_centralizer_conj_of_mem_normalizer hy]
     exact hc
 
 theorem condE_psi_iff {Ψ : H →* G} (hinj : Function.Injective Ψ) {T : Subgroup G}
@@ -280,7 +257,7 @@ theorem range_kapU (hn : 8 ≤ n) : (kapU θ hn).range = DU θ hn := by
 theorem kapU_inter (c : Config G L Q n θ z) (h : TermData θ c.hn8 z m A (DU θ c.hn8))
     (s : ZMod 2) (t : sylowT) (hst : z ^ s.val * kapU θ c.hn8 t ∈ A) : s = 0 ∧ t = 1 := by
   have hD : kapU θ c.hn8 t ∈ DU θ c.hn8 := kap_mem_DU θ c.hn8 t
-  rcases zmod2_eq_zero_or_one s with rfl | rfl
+  rcases zmod2_cases s with rfl | rfl
   · refine ⟨rfl, ?_⟩
     rw [ZMod.val_zero, pow_zero, one_mul] at hst
     have h1 : kapU θ c.hn8 t ∈ A ⊓ DU θ c.hn8 := Subgroup.mem_inf.2 ⟨hst, hD⟩
@@ -290,7 +267,7 @@ theorem kapU_inter (c : Config G L Q n θ z) (h : TermData θ c.hn8 z m A (DU θ
   · exfalso
     rw [show (1 : ZMod 2).val = 1 from rfl, pow_one] at hst
     apply h.z_not_mem_Mm c
-    have h1 := mul_mem (mem_sup_left (T := DU θ c.hn8) hst) (inv_mem (mem_sup_right hD))
+    have h1 := mul_mem (Subgroup.mem_sup_left (T := DU θ c.hn8) hst) (inv_mem (Subgroup.mem_sup_right hD))
     rwa [mul_inv_cancel_right] at h1
 
 @[expose] def tvOf (a b c : ZMod 2) : sylowT := tripleEquiv (a, b, c)

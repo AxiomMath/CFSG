@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6FourLift
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6OddTr
 public import CFSG.Open.Defs
 import CFSG.GroupTheory.ConjKerCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -12,12 +16,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.Asch6
 open CFSG.Quasithin Subgroup
 
 variable {V : Type*} [CommGroup V]
-
-private theorem mulAut_conj_apply_eq {X : Type*} [Group X] (f : MulAut X) (x : X) :
-    MulAut.conj (f x) = f * MulAut.conj x * f⁻¹ := by
-  ext y
-  rw [MulAut.conj_apply, MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply,
-    map_mul, map_mul, map_inv, MulAut.apply_inv_self]
 
 private theorem conj_mk_mul_conj_eq {L A : Subgroup (MulAut V)}
     (hAL : ∀ u ∈ A, ∀ l ∈ L, u * l * u⁻¹ ∈ L) {a : MulAut V} (haA : a ∈ A)
@@ -50,7 +48,7 @@ private theorem conj_mk_mul_conj_eq {L A : Subgroup (MulAut V)}
       β (QuotientGroup.mk g) * (QuotientGroup.mk g)⁻¹ := by
     conv_lhs => rw [hw']
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, hβ g]
-  rw [hπw, map_mul, map_inv, mulAut_conj_apply_eq β (QuotientGroup.mk g),
+  rw [hπw, map_mul, map_inv, conj_apply_eq β (QuotientGroup.mk g),
     inv_eq_of_mul_eq_one_right hβ2]
   group
 
@@ -81,7 +79,7 @@ theorem exists_odd_orderOf_mul_conj_eq [Finite V] {L A : Subgroup (MulAut V)}
     exact TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative
       (Group.IsPerfect.not_isMulCommutative X)
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center]
+    rw [← MonoidHom.ker_eq_bot_iff, UniquenessCase.PartOne.Section8.ker_conj]
     exact hZcenter
   set b : MulAut V := (g : MulAut V) * a * (g : MulAut V)⁻¹ with hbdef
   set w : MulAut V := a * b with hwdef
@@ -119,11 +117,6 @@ theorem exists_odd_orderOf_mul_conj_eq [Finite V] {L A : Subgroup (MulAut V)}
   have hworder : orderOf w' = m * r := by
     rw [hr, Nat.mul_div_cancel' hmdvd]
   rw [← hworder, ← Subgroup.orderOf_coe w']
-
-private theorem pow_eq_self_of_mul_self_eq_one_of_odd {G : Type*} [Group G] {x : G}
-    (hx : x * x = 1) {r : ℕ} (hr : Odd r) : x ^ r = x := by
-  obtain ⟨k, rfl⟩ := hr
-  rw [pow_add, pow_mul, pow_two, hx, one_pow, one_mul, pow_one]
 
 private theorem conj_mk_apply {G : Type*} [Group G] {N : Subgroup G} [N.Normal] (l m : G) :
     MulAut.conj (QuotientGroup.mk l : G ⧸ N) (QuotientGroup.mk m) =
@@ -260,7 +253,7 @@ private theorem commV_inf_commV_conj_lam_eq_bot [Finite V] {L A : Subgroup (MulA
     exact h4.symm
   have hβc : β c = c := by
     apply hinj
-    rw [mulAut_conj_apply_eq, ← hcomm]
+    rw [conj_apply_eq, ← hcomm]
     group
   have hmapc : (commY B β).map (MulAut.conj c).toMonoidHom = commY B β :=
     map_conj_commY_eq_self B hβc
@@ -326,7 +319,7 @@ theorem commV_inf_commV_mul_pow_half_eq_bot [Finite V] {L A : Subgroup (MulAut V
     exact TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative
       (Group.IsPerfect.not_isMulCommutative X)
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center]
+    rw [← MonoidHom.ker_eq_bot_iff, UniquenessCase.PartOne.Section8.ker_conj]
     exact hZcenter
   set b : MulAut V := (g : MulAut V) * a * (g : MulAut V)⁻¹ with hbdef
   set w : MulAut V := a * b with hwdef
@@ -392,7 +385,7 @@ theorem commV_inf_commV_mul_pow_half_eq_bot [Finite V] {L A : Subgroup (MulAut V
       _ = (β * β') ^ (o / 2) := by rw [hconj]
       _ = (β * β') ^ (m / 2 * r) := by rw [ho2]
       _ = ((β * β') ^ (m / 2)) ^ r := by rw [pow_mul]
-      _ = (β * β') ^ (m / 2) := pow_eq_self_of_mul_self_eq_one_of_odd ht2 hr_odd
+      _ = (β * β') ^ (m / 2) := pow_odd_of_mul_self_eq_one ht2 hr_odd
       _ = (β * β') ^ (orderOf (β * β') / 2) := by rw [hmdef]
   obtain ⟨j, hj | hj⟩ :=
     exists_conj_mul_pow_half (G := MulAut V) (a := a) (b := b)

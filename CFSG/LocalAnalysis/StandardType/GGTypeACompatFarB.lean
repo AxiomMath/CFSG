@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofMain
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKnownDefs
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarDiagB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -113,12 +115,12 @@ theorem ggTypeAFar_abab_mem_K (hN : GGTypeANbrCfg p B Bs x L D J n f y K)
     exact e
   have hPa : ψ.range ≤ K.map (MulAut.conj a).toMonoidHom := by
     rintro _ ⟨s, rfl⟩
-    refine mem_map_conj_iff.2 ⟨ψ s, hψK' s, ?_⟩
+    refine conj_map_mem.2 ⟨ψ s, hψK' s, ?_⟩
     rw [ha_comm s]
     group
   have hPb : ψ.range ≤ L.map (MulAut.conj b₁).toMonoidHom := by
     rintro _ ⟨s, rfl⟩
-    refine mem_map_conj_iff.2 ⟨ψ s, hψL s, ?_⟩
+    refine conj_map_mem.2 ⟨ψ s, hψL s, ?_⟩
     rw [hb₁_comm s]
     group
   have hperfY : Group.IsPerfect (SpecialLinearGroup (Fin m) (GaloisField 2 f)) :=
@@ -139,10 +141,10 @@ theorem ggTypeAFar_abab_mem_K (hN : GGTypeANbrCfg p B Bs x L D J n f y K)
     eq_map_conj_of_pComponents a b₁ hN.pComponent_K (hN.pComponent_L hpJ) hzw hPa hPb hY hgY hg1
       hgp
   have hbM : b ∈ L.map (MulAut.conj b₁).toMonoidHom :=
-    mem_map_conj_iff.2 ⟨b₀, hb₀L, hb₁b₀⟩
+    conj_map_mem.2 ⟨b₀, hb₀L, hb₁b₀⟩
   have haM : a * b * a⁻¹ ∈ L.map (MulAut.conj b₁).toMonoidHom := by
     rw [← hM]
-    exact mem_map_conj_iff.2 ⟨b, hbK, rfl⟩
+    exact conj_map_mem.2 ⟨b, hbK, rfl⟩
   have huM : u ∈ K.map (MulAut.conj a).toMonoidHom := by
     have e : u = (a * b * a⁻¹) * b := by rw [hu, ← ha, ← hb, ha']
     rw [e, hM]
@@ -154,7 +156,7 @@ theorem ggTypeAFar_abab_mem_K (hN : GGTypeANbrCfg p B Bs x L D J n f y K)
       _ = b * a * (b * b) * a * b := by rw [ha2]; group
       _ = b * (a * a) * b := by rw [hb2]; group
       _ = 1 := by rw [ha2, mul_one, hb2]
-  obtain ⟨k, hkK, hk⟩ := mem_map_conj_iff.1 huM
+  obtain ⟨k, hkK, hk⟩ := conj_map_mem.1 huM
   have hk' : k = u⁻¹ := by
     calc k = a⁻¹ * (a * k * a⁻¹) * a := by group
       _ = a⁻¹ * u * a := by rw [hk]
@@ -202,8 +204,8 @@ theorem ggTypeACompatFarExCfgInput_of_diagB (hD : GGTypeACompatDiagBInput) :
   rw [hs] at hh'
   have hperfK : Group.IsPerfect (SpecialLinearGroup (Fin (n + 1)) (GaloisField 2 f)) :=
     slPerfect_of_four_le_card (by omega) hN.four_le_natCard
-  exact commute_of_ggDiagConj_right h2 odd_natCard_units_of_charTwo hn hk₁ hk₂ hc hi hj rfl
+  exact commute_of_ggDiagConj_right h2 odd_card_units hn hk₁ hk₂ hc hi hj rfl
     hh' (fun hcent huu =>
-      eq_one_of_mem_range_of_centralizes hperfK odd_natCard_units_of_charTwo hk₂ ⟨s, hs⟩ hcent huu)
+      eq_one_of_mem_range_of_centralizes hperfK odd_card_units hk₂ ⟨s, hs⟩ hcent huu)
 
 end CFSG.StandardType

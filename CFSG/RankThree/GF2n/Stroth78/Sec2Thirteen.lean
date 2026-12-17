@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Three
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,15 +14,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {z : G} {E F : Subgroup G}
 
 omit [Finite G] in
-theorem QaOf_eq_map_conj (_S : Setting z E F) {a g : G}
-    (hg : g * z * g⁻¹ = a) :
-    QaOf a = (Q z).map (MulAut.conj g).toMonoidHom := by
-  have ha : a = g * z * g⁻¹ := hg.symm
-  show fStar (Subgroup.centralizer ({a} : Set G)) =
-    (fStar (Subgroup.centralizer ({z} : Set G))).map (MulAut.conj g).toMonoidHom
-  rw [ha, centralizer_map_conj z g, fStar_map_conj]
-
-omit [Finite G] in
 theorem centerIn_QaOf_eq_map_conj (S : Setting z E F) {a g : G}
     (hg : g * z * g⁻¹ = a) :
     centerIn (QaOf a) = (ZQ z).map (MulAut.conj g).toMonoidHom := by
@@ -29,7 +21,7 @@ theorem centerIn_QaOf_eq_map_conj (S : Setting z E F) {a g : G}
   have hQa : QaOf a = (Q z).map φ.toMonoidHom := QaOf_eq_map_conj S hg
   have hC : Subgroup.centralizer ((Q z).map φ.toMonoidHom : Set G) =
       (Subgroup.centralizer (Q z : Set G)).map φ.toMonoidHom :=
-    (CFSG.Literature.GL52.map_centralizer_subgroup φ (Q z)).symm
+    (map_centralizer_mulAut φ (Q z)).symm
   calc
     centerIn (QaOf a) = QaOf a ⊓ Subgroup.centralizer (QaOf a : Set G) := rfl
     _ = (Q z).map φ.toMonoidHom ⊓

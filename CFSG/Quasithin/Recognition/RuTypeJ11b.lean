@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.RuTypeJ11a
 public import CFSG.Quasithin.Recognition.RuTypeJ44f
 public import CFSG.Quasithin.Recognition.RuTypeJ44e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,7 +79,7 @@ theorem card_orbitRel_quotient_eq_three {S X : Type*} [Group S] [MulAction S X] 
     exact (hne j i this).symm
   have hs : Function.Surjective q := by
     intro w
-    refine Quotient.inductionOn' w fun z => ?_
+    refine Quotient.inductionOn w fun z => ?_
     have hz : z ∈ orbit S (x 0) ∪ orbit S (x 1) ∪ orbit S (x 2) := by
       rw [hcover]
       exact Set.mem_univ z
@@ -99,15 +100,15 @@ variable {G : Type} [Group G] [Finite G] (M : RuDataM G)
 theorem Q_conj_mem_F1 {q f : G} (hq : q ∈ ruQ M.T)
     (hf : f ∈ M.F1) : q * f * q⁻¹ ∈ M.F1 := by
   have hnorm : M.F1 ≤ Subgroup.normalizer (ruQ M.T : Set G) := fun _ hf =>
-    mem_normalizer_of_conj_mem fun _ hq => M.conj_mem_Q (M.F1_le_H hf) hq
+    A4.mem_normalizer_of_conj_mem fun _ hq => M.conj_mem_Q (M.F1_le_H hf) hq
   have hcard : Nat.card ↥(M.F1 ⊔ ruQ M.T) = 2 ^ 13 * 5 := by
-    have h := card_sup_mul_inf_of_normalizes hnorm
+    have h := card_sup_mul_card_inf_of_normalizes hnorm
     rw [M.F1_inf_Q, M.card_Y, M.card_F1, M.toRuData.card_Q] at h
     norm_num at h ⊢
     omega
   have hidx : (M.F1.subgroupOf (M.F1 ⊔ ruQ M.T)).index = 2 := by
     have h := Subgroup.card_mul_index (M.F1.subgroupOf (M.F1 ⊔ ruQ M.T))
-    rw [card_subgroupOf_of_le le_sup_left, hcard, M.card_F1] at h
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq le_sup_left, hcard, M.card_F1] at h
     omega
   have hN := Subgroup.normal_of_index_eq_two hidx
   have h := hN.conj_mem ⟨f, Subgroup.mem_sup_left hf⟩ (by rw [Subgroup.mem_subgroupOf]; exact hf)
@@ -135,7 +136,7 @@ theorem inf_H_eq_F1
   have hle : M.F1.subgroupOf (M.F1 ⊔ M.F2) ≤ (ruH M.T).subgroupOf (M.F1 ⊔ M.F2) :=
     fun x hx => M.F1_le_H hx
   have hcard : Nat.card (M.F1.subgroupOf (M.F1 ⊔ M.F2)) = 2 ^ 12 * 5 := by
-    rw [card_subgroupOf_of_le le_sup_left, M.card_F1]
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq le_sup_left, M.card_F1]
   rcases RuRank3.eq_or_eq_top_of_card_eq' φ hcard hle with h | h
   · have e := Subgroup.subgroupOf_inj.mp h
     rw [inf_comm, e, inf_eq_left.mpr le_sup_left]
@@ -161,7 +162,7 @@ theorem inf_conj_eq_F1
     rw [inv_inv] at h1
     exact Subgroup.mem_sup_left h1
   have hcard : Nat.card (M.F1.subgroupOf (M.F1 ⊔ M.F2)) = 2 ^ 12 * 5 := by
-    rw [card_subgroupOf_of_le le_sup_left, M.card_F1]
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq le_sup_left, M.card_F1]
   rcases RuRank3.eq_or_eq_top_of_card_eq' φ hcard hle with e | e
   · have e' := Subgroup.subgroupOf_inj.mp e
     rw [inf_comm, e', inf_eq_left.mpr le_sup_left]
@@ -169,7 +170,7 @@ theorem inf_conj_eq_F1
     have hFle : M.F1 ⊔ M.F2 ≤ (M.F1 ⊔ M.F2).map (MulAut.conj h).toMonoidHom :=
       Subgroup.subgroupOf_eq_top.mp e
     have hN : h⁻¹ ∈ Subgroup.normalizer ((M.F1 ⊔ M.F2 : Subgroup G) : Set G) :=
-      mem_normalizer_of_conj_mem fun x hx => by
+      A4.mem_normalizer_of_conj_mem fun x hx => by
         rw [inv_inv]
         exact (hconj x).mp (hFle hx)
     have hhF : h ∈ M.F1 ⊔ M.F2 := by

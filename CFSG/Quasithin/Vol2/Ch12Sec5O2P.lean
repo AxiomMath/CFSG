@@ -47,11 +47,6 @@ theorem oTwoUpper_P_le_of_three (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : 
     exact K.one_mem
   · exact hK x hG₁ h3
 
-omit [Finite G] in
-theorem mem_oPrimeResidualOf_of_orderOf {X : Subgroup G} {x : G} (hx : x ∈ X)
-    (h3 : orderOf x = 3) : x ∈ oPrimeResidualOf 3 X := by
-  exact Subgroup.subset_closure ⟨hx, 1, by rw [h3, pow_one]⟩
-
 theorem pCoreOf_G1_ne_bot (F : Frame125 T L V) :
     pCoreOf 2 (Subgroup.normalizer (F.V1 : Set G)) ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -84,7 +79,7 @@ theorem oTwoUpper_P_le_of_exclusion (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A
   have heq := eq_oPrimeResidualOf_three_of_exclusion hF h36 h38 hSQ hK hQ e hS
   refine oTwoUpper_P_le_of_three h1222 F hH fun x hx h3 => ?_
   rw [heq]
-  exact mem_oPrimeResidualOf_of_orderOf hx h3
+  exact U3.NLine.mem_oPrimeResidualOf_of_orderOf_three hx h3
 
 theorem oTwoUpper_P_le_of_list2
     (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A38ForSQTK) (h1222 : Stmt12_2_2)

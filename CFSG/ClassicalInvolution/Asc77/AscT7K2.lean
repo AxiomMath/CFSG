@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7K1
 public import CFSG.ClassicalInvolution.Asc77.AscT7BFuse23
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -53,7 +54,7 @@ theorem exists_conj_xy (hs : Hyp23Setting p f Ω K K' z) {u : G} (hu : u ∈ K �
   have hu'mem : m * u * m⁻¹ ∈ R₁ ⊔ R₂ := by
     rw [← hmV]
     exact conj_mem_conjSub (huV (Subgroup.mem_zpowers u))
-  obtain ⟨a, ha, b, hb, hab⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc hu'mem
+  obtain ⟨a, ha, b, hb, hab⟩ := ModelFacts.TG3.mem_sup_of_commutes hc hu'mem
   have hmz : m * z * m⁻¹ = z := by
     have := Subgroup.mem_centralizer_singleton_iff.mp (hMC hmM)
     calc m * z * m⁻¹ = (z * m) * m⁻¹ := by rw [this]
@@ -114,8 +115,8 @@ theorem exists_conj_xy (hs : Hyp23Setting p f Ω K K' z) {u : G} (hu : u ∈ K �
     have h1 : b * b = z⁻¹ := eq_inv_of_mul_eq_one_right (by rwa [haa] at hsq)
     rw [h1]
     exact inv_eq_of_mul_eq_one_right hzL.sq
-  have hx2 : x * x = z := T7B.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
-  have hy2 : y * y = z := T7B.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
+  have hx2 : x * x = z := Uniform.U4.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
+  have hy2 : y * y = z := Uniform.U4.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
   obtain ⟨k, hkL, hk⟩ := T7B.exists_conj_of_sq_eq hp hΩ hLΩ hzL haL (hR₁.1 hx) haa hx2
   set b₁ := k * b * k⁻¹ with hb₁
   have hb₁L' : b₁ ∈ L' := (Subgroup.mem_normalizer_iff.mp (hLN hkL) b).mp hbL'
@@ -133,7 +134,7 @@ theorem exists_conj_xy (hs : Hyp23Setting p f Ω K K' z) {u : G} (hu : u ∈ K �
   have hxy : x * y = y * x := hc x hx y hy
   obtain ⟨ℓ, hℓL', hℓ⟩ := T7B.exists_conj_of_sq_eq hp hΩ hL'Ω hzL' hb₁L' (hR₂.1 hy) hb₁2 hy2
   obtain ⟨ℓ', hℓ'L', hℓ'b, hℓ'x⟩ := T7B.exists_centralizing_conj hΩ hLΩ hL'Ω hne hzL hzL'
-    (hR₁.1 hx) (T7B.isPGroup_zpowers_of_orderOf_four ox) hℓL' hxb₁ hxy hℓ
+    (hR₁.1 hx) (isPGroup_zpowers_of_orderOf_four ox) hℓL' hxb₁ hxy hℓ
   have hLM : L ≤ K ⊔ K' := hM ▸ le_sup_left
   have hL'M : L' ≤ K ⊔ K' := hM ▸ le_sup_right
   refine ⟨ℓ' * k * m, Subgroup.mul_mem _ (Subgroup.mul_mem _ (hL'M hℓ'L') (hLM hkL))
@@ -195,7 +196,7 @@ theorem conj_mem_sup (hs : Hyp23Setting p f Ω K K' z) {c : G}
     have := congrArg (conjSub c⁻¹) h
     simpa [conjSub_inv_conjSub] using this)
   have hsup : conjSub c (K ⊔ K') = K ⊔ K' := by
-    rw [T7A.conjSub_sup_eq]
+    rw [AschTight.Sec7.conjSub_sup_eq]
     rcases hKK with h | h <;> rcases hK'K with h' | h'
     · exact absurd (h.trans h'.symm) hne
     · rw [h, h']

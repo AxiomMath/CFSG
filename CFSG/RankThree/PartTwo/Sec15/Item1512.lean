@@ -16,7 +16,6 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec15.Item157
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -99,7 +98,7 @@ theorem le_of_le_normalizer_of_theta {L Y : Subgroup G} (hLp : Group.IsPerfect L
   set θ := aschbacherSolvableCore 3 ↥L with hθdef
   set N := (L ⊓ Y).subgroupOf L with hN
   have hNn : N.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-    (Late.le_normalizer_inf Subgroup.le_normalizer hLY)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hLY)
   have hNcard : Nat.card N = Nat.card ↥(L ⊓ Y) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
   have hNmap : (N.map (QuotientGroup.mk' θ)).Normal :=

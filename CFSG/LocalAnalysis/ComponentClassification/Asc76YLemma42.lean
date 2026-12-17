@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YTheorem5
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,48 +13,6 @@ open Subgroup CFSG.ABGLocalTools CFSG.ComponentClassification.AschbacherTightEmb
 section CharTwo
 
 variable {F : Type*} [Field F] [CharP F 2]
-
-theorem sl2_mul_self_eq_trace_smul (g : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (g : Matrix (Fin 2) (Fin 2) F) * g =
-      ((g : Matrix (Fin 2) (Fin 2) F) 0 0 + (g : Matrix (Fin 2) (Fin 2) F) 1 1) • g + 1 := by
-  have hdet := g.2
-  rw [Matrix.det_fin_two] at hdet
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply, Matrix.smul_apply,
-      smul_eq_mul, Matrix.one_apply, Fin.isValue, Fin.zero_eta, Fin.mk_one] <;>
-    simp <;> first | ring1 | linear_combination (-1 : F) * hdet - h2
-
-theorem mul_self_eq_one_of_mul_self_eq {A : Matrix (Fin 2) (Fin 2) F} {t : F}
-    (hsq : A * A = t • A + 1) (h4 : A * A * (A * A) = 1) : A * A = 1 := by
-  have htt : t + t = 0 := CharTwo.add_self_eq_zero t
-  have hexp : A * A * (A * A) = t ^ 2 • (A * A) + 1 := by
-    calc A * A * (A * A) = (t • A + 1) * (t • A + 1) := by rw [hsq]
-      _ = t ^ 2 • (A * A) + (t + t) • A + 1 := by
-          simp only [add_mul, mul_add, smul_mul_smul_comm, one_mul, mul_one]
-          module
-      _ = t ^ 2 • (A * A) + 1 := by rw [htt, zero_smul, add_zero]
-  have hz : t ^ 2 • (A * A) = 0 := add_eq_right.1 (hexp.symm.trans h4)
-  have hAA : A * A ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at h4
-    exact zero_ne_one h4
-  have ht0 : t = 0 := by
-    rcases smul_eq_zero.1 hz with h | h
-    · exact pow_eq_zero_iff (n := 2) (by norm_num) |>.1 h
-    · exact absurd h hAA
-  rw [hsq, ht0, zero_smul, zero_add]
-
-theorem sl2_sq_eq_one_of_pow_four (g : Matrix.SpecialLinearGroup (Fin 2) F) (hg : g ^ 4 = 1) :
-    g ^ 2 = 1 := by
-  have hg' : g * g * (g * g) = 1 := by
-    rw [← hg]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  have h4 : (g : Matrix (Fin 2) (Fin 2) F) * g * (g * g) = 1 := congrArg Subtype.val hg'
-  have h2 := mul_self_eq_one_of_mul_self_eq (sl2_mul_self_eq_trace_smul g) h4
-  rw [pow_two]
-  exact Subtype.ext h2
 
 theorem sl2_sq_eq_one_of_pow_two_pow (g : Matrix.SpecialLinearGroup (Fin 2) F) {k : ℕ}
     (hg : g ^ 2 ^ k = 1) : g ^ 2 = 1 := by
@@ -103,7 +62,7 @@ theorem false_of_caseThree (hΩ : Assumption41 Ω) {K T : Subgroup G} (hK : K �
   have hρR : ρ ∈ R := hU.le (hρU ▸ mem_zpowers ρ)
   obtain ⟨k, hk⟩ := hR.isPGroup ⟨ρ, hρR⟩
   have hk' : ρ ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hρY : ρ ∈ oUpperTwoPrime (K ⊔ T) := mem_oUpperTwoPrime (mem_sup_left (hR.le hρR)) hk'
+  have hρY : ρ ∈ oUpperTwoPrime (K ⊔ T) := AS76b.mem_oUpperTwoPrime (Subgroup.mem_sup_left (hR.le hρR)) hk'
   have hy : (⟨ρ, hρY⟩ : oUpperTwoPrime (K ⊔ T)) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk')
   have hφ : φ ⟨ρ, hρY⟩ ^ 2 = 1 :=
     sq_eq_one_of_pow_two_pow_prod _ (k := k) (by rw [← map_pow, hy, map_one])
@@ -113,25 +72,6 @@ theorem false_of_caseThree (hΩ : Assumption41 Ω) {K T : Subgroup G} (hK : K �
   have h2 : ρ ^ 2 ∈ oddCoreIn K ⊓ R := ⟨by simpa using hy2, pow_mem hρR 2⟩
   rw [oddCoreIn_inf_eq_bot hR.isPGroup, mem_bot] at h2
   exact hU.gen_mul_self_ne_one hρo (by rw [← pow_two]; exact h2)
-
-theorem not_isCyclic_sylow_of_isPerfect {Q : Type*} [Group Q] [Finite Q] [Nontrivial Q]
-    [Group.IsPerfect Q] (P : Sylow 2 Q) : ¬ IsCyclic P := by
-  intro hPcyc
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : 2 ∣ Nat.card Q := dvd_trans (by norm_num) (four_dvd_card_of_isPerfect (Q := Q))
-  have hmin : (Nat.card Q).minFac = 2 := (Nat.minFac_eq_two_iff _).mpr h2
-  have hcomp := IsCyclic.isComplement' hmin hPcyc
-  have : Group.IsSolvable (P : Subgroup Q) := by
-    have := P.isPGroup.isNilpotent
-    infer_instance
-  rw [CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one
-    (MonoidHom.transferSylow P (hPcyc.normalizer_le_centralizer hmin)), MonoidHom.ker_one]
-    at hcomp
-  have h := hcomp.card_mul_card
-  rw [card_top] at h
-  have hP1 : Nat.card (P : Subgroup Q) = 1 :=
-    Nat.eq_of_mul_eq_mul_left Nat.card_pos (h.trans (mul_one _).symm)
-  exact Sylow.ne_bot_of_dvd_card P h2 (card_eq_one.mp hP1)
 
 omit [Finite G] in
 theorem imgOf_twoPrimeLayerIn (K : Subgroup G) :
@@ -159,7 +99,7 @@ theorem not_isCyclic_of_isSylowOf_twoPrimeLayerIn {K P : Subgroup G}
     ((Q : Subgroup (CFSG.layer (K ⧸ CFSG.Assembly.oddCore K))).equivMapOfInjective
       (CFSG.layer (K ⧸ CFSG.Assembly.oddCore K)).subtype (Subgroup.subtype_injective _)).trans
       (MulEquiv.subgroupCongr hQ)
-  exact not_isCyclic_sylow_of_isPerfect Q
+  exact Sec5.not_isCyclic_of_isPerfect Q
     (isCyclic_of_surjective e2.symm.toMonoidHom e2.symm.surjective)
 
 theorem oddCoreIn_eq_bot_of_normalIn (hO : CFSG.Open.standardComponentOddCore G = ⊥)
@@ -195,10 +135,10 @@ theorem commute_of_normalIn (hO : CFSG.Open.standardComponentOddCore G = ⊥) {K
   have hinf : twoPrimeLayerIn K ⊓ rightConjugate (twoPrimeLayerIn K) g = ⊥ := by
     have h1 : twoPrimeLayerIn K ⊓ rightConjugate (twoPrimeLayerIn K) g ≤
         oddCoreIn (twoPrimeLayerIn K) := by
-      apply le_oddCoreIn_of_le_normalizer inf_le_left
+      apply AS81.Sec3SHat.le_oddCoreIn_of_odd inf_le_left
       · exact fun x hx => inf_le_normalizer_inf ⟨le_normalizer hx, hEN' (hL.1 hx)⟩
       · exact (hK.2 g hg).of_dvd_nat (card_dvd_of_le (inf_le_inf (twoPrimeLayerIn_le K)
-          (rightConjugate_le_rightConjugate (twoPrimeLayerIn_le K) g)))
+          (AschbacherTheorem3.rightConjugate_le_rightConjugate (twoPrimeLayerIn_le K) g)))
     exact le_bot_iff.mp (h1.trans (oddCoreIn_eq_bot_of_normalIn hO hL).le)
   exact commute_of_inf_eq_bot (hL.1.trans hEN') (hLgE.trans hEN) hinf ha hb
 
@@ -242,9 +182,9 @@ theorem sylowNormalizes_of_normalIn (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω)
     Sec4.centralizer_le_normalizer hKt (twoPrimeLayerIn_le K heL) he1 hee
       (mem_centralizer_singleton_iff.mpr (commute_of_normalIn hΩ.oddCore hKt hL hg heL hx).symm)
   have hPg : rightConjugate P g ≤ rightConjugate K g ⊓ normalizer (K : Set G) :=
-    le_inf (rightConjugate_le_rightConjugate (hP.le.trans (twoPrimeLayerIn_le K)) g)
-      ((rightConjugate_le_rightConjugate hP.le g).trans hLgN)
-  obtain ⟨V, hV, hPV⟩ := exists_isSylowOf_le (isPGroup_rightConjugate hP.isPGroup g) hPg
+    le_inf (AschbacherTheorem3.rightConjugate_le_rightConjugate (hP.le.trans (twoPrimeLayerIn_le K)) g)
+      ((AschbacherTheorem3.rightConjugate_le_rightConjugate hP.le g).trans hLgN)
+  obtain ⟨V, hV, hPV⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le (isPGroup_rightConjugate hP.isPGroup g) hPg
   have hVc := not_isCyclic_of_rightConjugate_le hPc hPV
   have hV1 : V ≠ ⊥ := by
     rintro rfl

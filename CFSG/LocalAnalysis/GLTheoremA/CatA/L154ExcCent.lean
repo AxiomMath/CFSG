@@ -16,27 +16,10 @@ namespace CFSG.LocalAnalysis.GLTheoremA.K155X
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 
-theorem l154_subnormal_eq_or_le_center {G : Type*} [Group G] {J S : Subgroup G}
-    (h : CFSG.Open.IsSubnormal J S) (hS : CFSG.Open.IsQuasisimple ↥S) :
-    J = S ∨ J ≤ (Subgroup.center ↥S).map S.subtype := by
-  induction h with
-  | refl A => exact Or.inl rfl
-  | step hAM hn _ ih =>
-    rename_i A M
-    rcases ih hS with hMB | hM
-    · subst hMB
-      have hS' : CFSG.IsQuasisimple _ :=
-        ⟨⟨hS.1⟩, hS.2,
-          CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hS⟩
-      rcases CFSG.LocalCores.quasisimple_normal_subgroups hS' hn with h | h
-      · exact Or.inl (le_antisymm hAM (Subgroup.subgroupOf_eq_top.mp h))
-      · exact Or.inr fun x hx => ⟨⟨x, hAM hx⟩, h hx, rfl⟩
-    · exact Or.inr (hAM.trans hM)
-
 theorem l154_eq_of_subnormal_quasisimple {G : Type*} [Group G] {J S : Subgroup G}
     (h : CFSG.Open.IsSubnormal J S) (hS : CFSG.Open.IsQuasisimple ↥S) (hperf : ⁅J, J⁆ = J)
     (hne : J ≠ ⊥) : J = S := by
-  rcases l154_subnormal_eq_or_le_center h hS with h1 | h1
+  rcases HardMathSupport.Solomon.UniquenessMaximal.isSubnormal_eq_or_le_center h hS with h1 | h1
   · exact h1
   · exfalso
     apply hne
@@ -72,7 +55,7 @@ theorem l154_of_centMod {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S : Subgro
   have hJS : GLAPComponent p S J := by rwa [inf_eq_left.2 hcen] at hJ
   have hJeq : J = S :=
     l154_eq_of_subnormal_quasisimple hJS.2.1 hqS (glaPComponent_perfect hJS)
-      (CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hJS)
+      (MovingAround.glaPComponent_ne_bot' hJS)
   subst hJeq
   exact ⟨MI.field_nonInnDiag_any hJS hF, fun ⟨hp3, hT⟩ => MI.td4_not_field_holds (hp3 ▸ hT)
     (hp3 ▸ hF)⟩

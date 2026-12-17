@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDOmega
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDSettingB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,13 +14,6 @@ namespace CFSG.EvenSmallLie.UnitarySix.YamadaD
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem comm_of_mem_closure {S : Set G} (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) {a b : G}
-    (ha : a ∈ closure S) (hb : b ∈ closure S) : a * b = b * a := by
-  have h1 : closure S ≤ centralizer S :=
-    closure_le _ |>.mpr fun x hx => mem_centralizer_iff.mpr fun y hy => hS y hy x hx
-  have h2 := closure_le_centralizer_centralizer S ha
-  exact (mem_centralizer_iff.mp h2 b (h1 hb)).symm
 
 namespace Data
 
@@ -39,7 +36,7 @@ theorem K₂_comm_t {k : G} (hk : k ∈ d.K₂) : k * d.t = d.t * k :=
   mem_centralizer_singleton_iff.mp (h.K₂_le_H hB hk)
 
 theorem K₂_le_normalizer_C₂ [Finite G] : d.K₂ ≤ normalizer (d.C₂ : Set G) := fun _ hk =>
-  h.C₂_normal (mem_normalizer_sup (hB.K₂_le_normalizer hk)
+  h.C₂_normal (conj_sup_mem (hB.K₂_le_normalizer hk)
     (mem_normalizer_zpowers (h.K₂_comm_t hB hk)))
 
 theorem K₂_cent_z_normalizer_V₁ [Finite G] {k : G} (hk : k ∈ d.K₂) (hkz : k * d.z = d.z * k) :
@@ -126,7 +123,7 @@ theorem D₂gen_comm [Finite G] : ∀ x ∈ d.D₂gen, ∀ y ∈ d.D₂gen, x * 
       _ = k' * w * k'⁻¹ * (k * v * k⁻¹) := by group
 
 theorem D₂g_comm [Finite G] {x y : G} (hx : x ∈ d.D₂g) (hy : y ∈ d.D₂g) : x * y = y * x :=
-  comm_of_mem_closure (h.D₂gen_comm hB) hx hy
+  closure_comm (h.D₂gen_comm hB) hx hy
 
 theorem D₂g_le_C₂ [Finite G] : d.D₂g ≤ d.C₂ := closure_le _ |>.mpr (h.D₂gen_subset_C₂ hB)
 
@@ -144,7 +141,7 @@ theorem D₂g_le_D₂ [Finite G] : d.D₂g ≤ d.D₂ :=
 omit h in
 theorem K₂_le_normalizer_D₂g [Finite G] : d.K₂ ≤ normalizer (d.D₂g : Set G) := by
   intro k hk
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   have hle : d.D₂g ≤ d.D₂g.comap (MulAut.conj k).toMonoidHom := by
     refine closure_le _ |>.mpr ?_
     rintro x (hx | ⟨k', hk', v, hv, rfl⟩)
@@ -169,7 +166,7 @@ theorem card_ge_of_inv [Finite G] {E : Subgroup G} (hEC : E ≤ d.C₂) (hAE : d
     exact ⟨y, y.2, rfl⟩
   have hKB : d.K₂ ≤ normalizer (B : Set G) := by
     intro k hk
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro b hb
     obtain ⟨y, hyE, rfl⟩ := hBmem b hb
     rw [← crossed_conj (h.K₂_comm_t hB hk)]
@@ -292,7 +289,7 @@ theorem D₂_sq [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {x : G} (hx : x �
   have hAΩ : d.A₂ ≤ Ω := fun a ha => ⟨h.A₂_le_D₂ ha, h.A₂_sq a ha⟩
   have hKΩ : d.K₂ ≤ normalizer (Ω : Set G) := by
     intro k hk
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro y ⟨hy, hy2⟩
     refine ⟨(mem_normalizer_iff.mp (h.K₂_le_normalizer_D₂ hB hk) y).mp hy, ?_⟩
     calc k * y * k⁻¹ * (k * y * k⁻¹) = k * (y * y) * k⁻¹ := by group
@@ -312,11 +309,11 @@ theorem t_mem_normalizer_D₂ [Finite G] : d.t ∈ normalizer (d.D₂ : Set G) :
     have := t_mem_withT (d := d) d.A₂
     rw [← h.C₂_inf_H] at this
     exact this.1
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   obtain ⟨hyC, hyV⟩ := mem_inf.mp hy
   exact mem_inf.mpr ⟨mul_mem (mul_mem htC hyC) (inv_mem htC),
-    conj_mem_centralizer h.t_mem_normalizer_V₁ hyV⟩
+    conj_mem_centralizer_of_mem_normalizer h.t_mem_normalizer_V₁ hyV⟩
 
 end Hyp
 

@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Expand
 
 public section
 
@@ -76,12 +78,6 @@ theorem primitive_of_orderOf {n p : ℕ} (h : orderOf (3 : ZMod p) = n) :
   have := orderOf_dvd_of_pow_eq_one ((dvd_three_pow_sub_one_iff k).mp hpk)
   rw [h] at this
   exact absurd (Nat.le_of_dvd hk this) (not_le.mpr hkn)
-
-theorem three_ne_zero_zmod {p : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) : (3 : ZMod p) ≠ 0 := by
-  intro h3
-  have : ((3 : ℕ) : ZMod p) = 0 := by exact_mod_cast h3
-  rw [ZMod.natCast_eq_zero_iff] at this
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_three).mp this)
 
 theorem padicValNat_le_one {n p a m : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3)
     (ha : 0 < a) (hn : n = p ^ a * m) (hm : orderOf (3 : ZMod p) = m) (hm0 : 0 < m) :

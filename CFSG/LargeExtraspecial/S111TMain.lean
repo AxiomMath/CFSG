@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S111TFail
 public import CFSG.LargeExtraspecial.S111TEightB
 public import CFSG.LargeExtraspecial.S111AExists
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,7 +27,7 @@ theorem isTIModEF_of_oddCore_eq_bot (hE : Ebar S k k' ≠ ⊥)
   intro x hx
   have hNx : (Ebar S k k' ⊔ Ebar S k' k).map (MulAut.conj x).toMonoidHom =
       Ebar S k k' ⊔ Ebar S k' k :=
-    map_conj_eq_of_mem_normalizer (P.le_normalizer_EF hx)
+    CFSG.map_conj_eq_of_mem_normalizer' (P.le_normalizer_EF hx)
   by_cases hLx : (S.Lbar k).map (MulAut.conj x).toMonoidHom = S.Lbar k
   · left
     rw [Subgroup.map_sup, hLx, hNx]
@@ -33,21 +35,21 @@ theorem isTIModEF_of_oddCore_eq_bot (hE : Ebar S k k' ≠ ⊥)
   intro y hy
   obtain ⟨hy1, hy2⟩ := Subgroup.mem_inf.mp hy
   by_contra hyN
-  obtain ⟨l, hl, n, hn, rfl⟩ := exists_mul_of_mem_sup P.Lbar_le_normalizer_EF hy2
-  have hlE : l ∉ Ebar S k k' := fun hlE => hyN (mul_mem (mem_sup_left hlE) hn)
+  obtain ⟨l, hl, n, hn, rfl⟩ := gmh_exists_mul_of_mem_sup P.Lbar_le_normalizer_EF hy2
+  have hlE : l ∉ Ebar S k k' := fun hlE => hyN (mul_mem (Subgroup.mem_sup_left hlE) hn)
   have hlx : l ∈ (S.Lbar k).map (MulAut.conj x).toMonoidHom ⊔ (Ebar S k k' ⊔ Ebar S k' k) := by
     rw [Subgroup.map_sup, hNx] at hy1
-    have := mul_mem hy1 (mem_sup_right (inv_mem hn))
+    have := mul_mem hy1 (Subgroup.mem_sup_right (inv_mem hn))
     rwa [mul_inv_cancel_right] at this
   obtain ⟨w, hwY, hLw⟩ := P.exists_mem_Ybar hE hx hLx hl hlE hlx
   apply hLw
   have Z := P.zHyp hE
   refine P.map_conj_eq_of_conj_mem (Subgroup.mem_inf.mp hwY).1 fun l₁ hl₁ l₂ hl₂ => ?_
   have hc := Z.comm_mem_of_oddCore_eq_bot hO hwY hl₁
-  have hl₁₂ := Lbar_comm S P.memQ hl₁ hl₂
+  have hl₁₂ := Setting.Lbar_comm S P.memQ hl₁ hl₂
   have hc' : (w * l₁ * w⁻¹ * l₁⁻¹) * (l₂ * (w * l₁ * w⁻¹ * l₁⁻¹)⁻¹ * l₂⁻¹) ∈
       Ebar S k k' ⊔ Ebar S k' k :=
-    mul_mem hc (P.conj_mem_EF (mem_sup_left hl₂) (inv_mem hc))
+    mul_mem hc (P.conj_mem_EF (Subgroup.mem_sup_left hl₂) (inv_mem hc))
   have e : w * l₁ * w⁻¹ * l₂ * (w * l₁ * w⁻¹)⁻¹ =
       (w * l₁ * w⁻¹ * l₁⁻¹) * (l₂ * (w * l₁ * w⁻¹ * l₁⁻¹)⁻¹ * l₂⁻¹) * l₂ := by
     calc w * l₁ * w⁻¹ * l₂ * (w * l₁ * w⁻¹)⁻¹ =
@@ -55,7 +57,7 @@ theorem isTIModEF_of_oddCore_eq_bot (hE : Ebar S k k' ≠ ⊥)
       _ = (w * l₁ * w⁻¹ * l₁⁻¹) * (l₂ * l₁) * l₁⁻¹ * (w * l₁ * w⁻¹ * l₁⁻¹)⁻¹ := by rw [hl₁₂]
       _ = _ := by group
   rw [e]
-  exact mul_mem (mem_sup_right hc') (mem_sup_left hl₂)
+  exact mul_mem (Subgroup.mem_sup_right hc') (Subgroup.mem_sup_left hl₂)
 
 end Pair111
 
@@ -113,7 +115,7 @@ theorem Pair111.oddCore_eq_bot (P : Pair111 S g A h k k') (h6 : 6 ≤ S.width)
     (map_subtype_le _).trans (inf_le_left.trans (Lbar_sup_le_Mbar S k k'))
   have hodd : Odd (Nat.card F) := by
     rw [hFdef, Subgroup.card_map_of_injective (Ybar111 S k k').subtype_injective]
-    exact odd_card_oddCore_of_finite _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hnorm : ∀ s ∈ S.Lbar k ⊔ S.Lbar k', ∀ x ∈ F, s * x * s⁻¹ ∈ F := fun s hs x hx =>
     conj_mem_oddCore (fun y hy => Z.conj_mem_cen hs hy) (fun y hy => by
       have := Z.conj_mem_cen (inv_mem hs) hy
@@ -124,10 +126,10 @@ theorem Pair111.oddCore_eq_bot (P : Pair111 S g A h k k') (h6 : 6 ≤ S.width)
   · obtain ⟨⟨w, hwF⟩, hw1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hF
     have hw1' : w ≠ 1 := fun h1 => hw1 (Subtype.ext h1)
     obtain ⟨m, rfl⟩ := MonoidHom.mem_range.mp (hFM hwF)
-    have W := P.cfg.ord3_of_mem h6 P.mem P.ne hFM hodd (fun s hs => hnorm s (mem_sup_left hs))
+    have W := P.cfg.ord3_of_mem h6 P.mem P.ne hFM hodd (fun s hs => hnorm s (Subgroup.mem_sup_left hs))
       hwF hw1'
     have W' := P.swap.cfg.ord3_of_mem h6 P.mem' P.ne' hFM hodd
-      (fun s hs => hnorm s (mem_sup_right hs)) hwF hw1'
+      (fun s hs => hnorm s (Subgroup.mem_sup_right hs)) hwF hw1'
     have hc : ∀ n ∈ Ebar S k k' ⊔ Ebar S k' k, n * S.ρ m = S.ρ m * n := by
       obtain ⟨y, -, hy⟩ := hwF
       intro n hn
@@ -136,7 +138,7 @@ theorem Pair111.oddCore_eq_bot (P : Pair111 S g A h k k') (h6 : 6 ≤ S.width)
       exact hyc
     exact P.false_of_ord3 h6 W W' hc h8 hE
   · exact hF (P.cfg.eq_bot_of_odd h6 P.mem P.ne h16 hFM hodd
-      (fun s hs x hx => hnorm s (mem_sup_left hs) x hx))
+      (fun s hs x hx => hnorm s (Subgroup.mem_sup_left hs) x hx))
 
 theorem Pair111.isTIModEF (P : Pair111 S g A h k k') (h6 : 6 ≤ S.width)
     (hE : Ebar S k k' ≠ ⊥) : IsTIModEF S k k' :=

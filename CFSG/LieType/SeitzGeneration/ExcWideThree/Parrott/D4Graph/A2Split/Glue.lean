@@ -21,6 +21,6 @@ theorem d4GraphPairGen_of_nonsplit (h : D4GraphA2PairGenNonsplit) : D4GraphPairG
 
 theorem d4ThreeGraphPlanesEven_of_nonsplit (h : D4GraphA2PairGenNonsplit)
     (h2 : D4GraphPlanesTwo) : D4ThreeGraphPlanesEven :=
-  d4ThreeGraphPlanesEven_of_open (d4GraphA2PairGen_of_nonsplit h) h2
+  CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.d4ThreeGraphPlanesEven_of (d4GraphA2PairGen_of_nonsplit h) h2
 
 end CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph

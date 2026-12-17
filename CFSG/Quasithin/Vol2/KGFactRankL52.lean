@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFactRankSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -111,15 +112,6 @@ theorem card_le_of_sq_eq_one {E : Subgroup (SpecialLinearGroup (Fin 5) (ZMod 2))
     _ ≤ L.length := List.toFinset_card_le L
     _ = 192 := card_sqOK
 
-theorem eq_one_of_ne_zero_of_card_two' {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 2)
-    {a : K} (ha : a ≠ 0) : a = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hu : Fintype.card Kˣ = 1 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  have := Fintype.card_le_one_iff.mp hu.le (Units.mk0 a ha) 1
-  exact congrArg Units.val this
-
 theorem elemAbelianLt_sl52 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
     ElemAbelianLt (SpecialLinearGroup (Fin 5) F) (2 ^ 8) := by
   classical
@@ -129,7 +121,7 @@ theorem elemAbelianLt_sl52 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
     finite_field_prime_power_characteristic Nat.prime_two (k := 1) le_rfl (by rw [hF, pow_one])
   let σ : F ≃+* ZMod 2 := (ZMod.ringEquiv F hF').symm
   obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := F) 2 (n := 5) (by norm_num)
-  refine elemAbelianLt_of_le_sylow (isSylowTwoOf_top_of_sylow P₀) fun E hEP hE => ?_
+  refine elemAbelianLt_of_le_sylow (L32A.C.SkPf.isSylowTwoOf_sylow P₀) fun E hEP hE => ?_
   rw [hP₀] at hEP
   let ψ : SpecialLinearGroup (Fin 5) F →* SpecialLinearGroup (Fin 5) (ZMod 2) :=
     SpecialLinearGroup.map σ.toRingHom
@@ -160,7 +152,7 @@ theorem elemAbelianLt_psl52 {X : Type} [Group X] [Finite X]
   have hsc : scalars 5 F = ⊥ := by
     rw [eq_bot_iff]
     rintro A ⟨c, -, hA⟩
-    have hc : (c : F) = 1 := eq_one_of_ne_zero_of_card_two' hF2 c.ne_zero
+    have hc : (c : F) = 1 := eq_one_of_ne_zero_of_card_eq_two hF2 c.ne_zero
     rw [Subgroup.mem_bot]
     ext a b
     rw [hA, hc]

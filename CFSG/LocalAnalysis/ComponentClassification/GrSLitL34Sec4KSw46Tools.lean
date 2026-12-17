@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4KSwMemTools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5TWComp
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -31,7 +32,7 @@ theorem inf_eq_of_fixedLayer {J L F S T' : Subgroup G} (hSJ : IsSylowTwoIn (S �
     (hT2 : IsPGroup 2 T') : T' ⊓ L = S ⊓ J := by
   have hPF' : IsSylowTwoIn (S ⊓ J) F := GrS4.isSylowTwoIn_of_le hSJ hPF hFJ
   have hPL : IsSylowTwoIn (S ⊓ J) L :=
-    GrS5S.isSylowTwoIn_of_le_sup_oddIn hPF' hFL (by rw [sup_comm, hLsup])
+    GrS4.isSylowTwoIn_of_le_oddIn_sup hPF' hFL (by rw [sup_comm, hLsup])
   exact hPL.eq_of_le (le_inf (inf_le_left.trans hST) (hPF.trans hFL)) inf_le_right
     (hT2.to_le inf_le_left)
 
@@ -61,7 +62,7 @@ theorem normalizer_le_of_wGroup46 (hGW : GWTwoBalanced G) (h44 : L34Lemma44)
   obtain ⟨-, hU3, hL34, -, hS, -, hxS⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
   have hJc := hU3.2.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hSN : S ≤ normalizer (J : Set G) := hS.1
   set P : Subgroup G := S ⊓ J with hPdef
   have hP : IsSylowTwoIn P J := GrS4.isSylowTwoIn_inf hS
@@ -69,7 +70,7 @@ theorem normalizer_le_of_wGroup46 (hGW : GWTwoBalanced G) (h44 : L34Lemma44)
   have hZP : P ⊓ zStarIn J = S ⊓ zStarIn J := by
     rw [hPdef, inf_assoc, inf_eq_right.mpr hZJ]
   have hxU : IsL34Unitary J x := hU G a x J hU3 hL34
-  have hxP : x ∈ normalizer (P : Set G) := GrS4.inf_mem_normalizer (le_normalizer hxS) (hSN hxS)
+  have hxP : x ∈ normalizer (P : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hxS) (hSN hxS)
   obtain ⟨-, h8, -, -, -, hel, -, -⟩ := hC G J P x hJper hL34 hxU hP hxP
   set R : Subgroup G := P ⊓ centralizer ({x} : Set G) with hRdef
   have hR : IsEightGroup R := ⟨hel (by rwa [hZP]), h8⟩
@@ -102,7 +103,7 @@ theorem normalizer_le_of_wGroup46 (hGW : GWTwoBalanced G) (h44 : L34Lemma44)
 theorem inf_eq_of_sup_oddIn {J K S : Subgroup G} (hSJ : IsSylowTwoIn (S ⊓ J) J) (hJK : J ≤ K)
     (hKsup : J ⊔ oddIn K = K) (hS2 : IsPGroup 2 S) : S ⊓ K = S ⊓ J := by
   have hPK : IsSylowTwoIn (S ⊓ J) K :=
-    GrS5S.isSylowTwoIn_of_le_sup_oddIn hSJ hJK (by rw [sup_comm, hKsup])
+    GrS4.isSylowTwoIn_of_le_oddIn_sup hSJ hJK (by rw [sup_comm, hKsup])
   exact hPK.eq_of_le (inf_le_inf_left _ hJK) inf_le_right (hS2.to_le inf_le_left)
 
 theorem l34ZConjClosed_of_le_normalizer {J K S M : Subgroup G} (hJK : J ≤ K)

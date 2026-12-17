@@ -69,7 +69,7 @@ theorem isLBConfig_of
     (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
     {d : G} (hdZ : IsZCentral L d) : IsLBConfig A (Subgroup.closure {c, d}) c d L := by
   have hD := h.toSec13Data
-  have hLtop : L ≠ ⊤ := fun htop => Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp
+  have hLtop : L ≠ ⊤ := fun htop => Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp
     hD.ne_one (top_le_iff.mp (htop ▸ hD.le_centralizer))
   have hJ2 : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2) :=
     Sec12.gap128OTwoHJ ↥L (h.toTheoremFourHyp.sectionFourHyp hLtop)
@@ -105,7 +105,7 @@ theorem residual_le_k1523
     have hAC : A ≤ Subgroup.normalizer
         ((Subgroup.centralizer ({d} : Set G) : Subgroup G) : Set G) := fun a ha =>
       Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr (hD.commute ha hdA))
-    exact (Late.le_normalizer_inf hD.le_normalizer hAC).trans
+    exact (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hD.le_normalizer hAC).trans
       (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
         _)
   have hΔ := Proof15Res7.le_delta_of_map_eq_centralizer hS hJ hdA hd1 hdL ⟨S3, hdS, hSd⟩
@@ -212,7 +212,7 @@ theorem false_of_typeA6 {d : G} {K' : Subgroup G}
     have h3 : Nat.card K'' = Nat.card (K''.map C.subtype) :=
       (Subgroup.card_map_of_injective C.subtype_injective).symm
     have h81 : 81 ∣ Nat.card CFSG.Blueprint.NativeSporadic.ON := by
-      rw [CFSG.Sporadic.ON.card_ON]
+      rw [CFSG.Sporadic.ON.card_ON_eq]
       norm_num
     exact not_eightyOne_dvd_of_typeA6 hK'A6 (h3 ▸ h81.trans (h1.trans h2))
 
@@ -294,7 +294,7 @@ theorem onType_facts
     (isLBConfig_of h hJ hdZ) ⟨hdA, hdL⟩
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     hD.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S3, hdS, hSd⟩
   obtain ⟨K', hK', hJK⟩ :=

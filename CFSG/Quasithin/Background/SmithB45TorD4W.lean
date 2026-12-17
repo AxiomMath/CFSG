@@ -45,6 +45,7 @@ public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneOrthogonal
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -78,17 +79,8 @@ theorem map_perm_D4 (l : List (Fin TwistTag.D4.tag.rank)) :
       l.map (![1, 3, 2, 0] : Fin TwistTag.D4.tag.rank → Fin TwistTag.D4.tag.rank) :=
   List.map_congr_left fun k _ => d4_perm_vec k
 
-theorem conj_pow_succ' {G : Type*} [Group G] (M x : G) (k : ℕ) :
-    M ^ (k + 1) * x * (M ^ (k + 1))⁻¹ = M * (M ^ k * x * (M ^ k)⁻¹) * M⁻¹ := by
-  rw [pow_succ']
-  group
-
 theorem conj_mul_inv_conj {G : Type*} [Group G] (A P x : G) :
     A * P⁻¹ * (P * x * P⁻¹) * (A * P⁻¹)⁻¹ = A * x * A⁻¹ := by
-  group
-
-theorem conj_frob_eq {G : Type*} [Group G] (g n x : G) :
-    g * n * x * (g * n)⁻¹ = g * (n * x * n⁻¹) * g⁻¹ := by
   group
 
 end Words
@@ -174,18 +166,12 @@ variable [CharP Ω 2]
 theorem d4n_eq_canonicalRep (l : List (Fin TwistTag.D4.tag.rank)) :
     d4n Ω l = canonicalRep (coxeterSystem TwistTag.D4.tag) Ω
       ((coxeterSystem TwistTag.D4.tag).wordProd l) :=
-  (EvenF4QPlus.canonicalRep_wordProd_of_charTwo l).symm
+  (RankThree.PartOne.KE.qplus_canonicalRep_wordProd l).symm
 
 theorem d4n_eq_of_wordProd_eq {l l' : List (Fin TwistTag.D4.tag.rank)}
     (h : (coxeterSystem TwistTag.D4.tag).wordProd l = (coxeterSystem TwistTag.D4.tag).wordProd l') :
     d4n Ω l = d4n Ω l' := by
   rw [d4n_eq_canonicalRep, d4n_eq_canonicalRep, h]
-
-theorem weylElt_inv_of_charTwo (i : Fin TwistTag.D4.tag.rank) :
-    (weylElt TwistTag.D4.tag Ω i 1)⁻¹ = weylElt TwistTag.D4.tag Ω i 1 := by
-  have h := weylElt_one_mul_self TwistTag.D4.tag Ω i
-  rw [show (-1 : Ωˣ) = 1 from Units.ext (CharTwo.neg_eq (1 : Ω)), torusElt_one] at h
-  exact inv_eq_of_mul_eq_one_right h
 
 theorem d4n_reverse (l : List (Fin TwistTag.D4.tag.rank)) :
     d4n Ω l.reverse = (d4n Ω l)⁻¹ := by
@@ -210,7 +196,7 @@ theorem canonicalRep_conj_rootDiagUnit_eq (w : WeylGroup TwistTag.D4.tag)
   have e : (fun j => if i = j then (1 : ℤ) else 0) = Pi.single i 1 := by
     funext j
     simp [Pi.single_apply, eq_comm]
-  rw [e, smul_comm, rootChar_zsmul]
+  rw [e, smul_comm, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
 
 theorem d4n_conj_mem_torusGroup (l : List (Fin TwistTag.D4.tag.rank))
     {x : ModGL TwistTag.D4.tag Ω} (hx : x ∈ torusGroup TwistTag.D4.tag Ω) [IsAlgClosed Ω] :

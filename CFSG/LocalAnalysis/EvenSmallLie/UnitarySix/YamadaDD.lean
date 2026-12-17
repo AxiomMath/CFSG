@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDC4
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -166,7 +170,7 @@ theorem card_D [Finite G] : Nat.card d.D = 2 ^ 9 := by
     exact ⟨c, hc, by rw [hct, mul_assoc, h.t_sq, mul_one]⟩
 
 theorem NLA₃_le_X₄ [Finite G] : d.NLA₃ ≤ d.X₄ := fun _ hn =>
-  mem_normalizer_sup (h.NLA₃_le hn) (mem_normalizer_zpowers (h.comm_of_mem_L hn.1))
+  conj_sup_mem (h.NLA₃_le hn) (mem_normalizer_zpowers (h.comm_of_mem_L hn.1))
 
 theorem comm_A₃_C₄ [Finite G] {a c : G} (ha : a ∈ d.A₃) (hc : c ∈ d.C₄) :
     c * a * c⁻¹ * a⁻¹ ∈ d.withT d.A₄ := by
@@ -195,7 +199,7 @@ theorem comm_A₃_C₄ [Finite G] {a c : G} (ha : a ∈ d.A₃) (hc : c ∈ d.C�
   have hBN : d.NLA₃ ≤ normalizer (B : Set G) := by
     intro n hn
     have hnX := h.NLA₃_le_X₄ hn
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro b ⟨hb, hbc⟩
     refine ⟨(mem_normalizer_iff.mp hn.2 b).mp hb, fun c hc => ?_⟩
     have hc' : n⁻¹ * c * n ∈ d.C₄ := by
@@ -360,9 +364,9 @@ theorem X₄_le_normalizer_A₃ [Finite G] : d.X₄ ≤ normalizer (d.A₃ : Set
 theorem X₄_le_normalizer_D [Finite G] : d.X₄ ≤ normalizer (d.D : Set G) := by
   intro x hx
   rw [h.D_eq]
-  exact mem_normalizer_of_conj_mem fun y hy =>
+  exact mem_normalizer_of_forall fun y hy =>
     ⟨(mem_normalizer_iff.mp (X₄_le_normalizer_C₄ hx) y).mp hy.1,
-      conj_mem_centralizer (h.X₄_le_normalizer_A₃ hx) hy.2⟩
+      conj_mem_centralizer_of_mem_normalizer (h.X₄_le_normalizer_A₃ hx) hy.2⟩
 
 end Hyp
 

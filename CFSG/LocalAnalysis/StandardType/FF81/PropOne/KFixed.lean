@@ -5,7 +5,19 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.Mathlib.GroupTheory.LayerFixedJ
 public import CFSG.Open.StatedAPI
-public import CFSG.LocalAnalysis.SignalizerFunctor
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 @[expose] public section
 

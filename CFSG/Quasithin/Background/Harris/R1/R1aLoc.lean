@@ -123,7 +123,7 @@ theorem survivor11Loc_of
     apply (Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).mp
     rw [Subgroup.map_inf_eq _ _ _ X.subtype_injective, hmapL, hmapQ, hclQ]
     exact hLQ
-  obtain ⟨s, hsS, hsK⟩ := IsConcreteLE.not_le_iff_exists.mp hSK
+  obtain ⟨s, hsS, hsK⟩ := not_le_iff_exists_mem_notMem.mp hSK
   have hsX : s ∈ X := Subgroup.mem_sup_right hsS
   have hs : (⟨s, hsX⟩ : ↥X) ∉ g.Q ⊔ g.L := by
     intro hmem

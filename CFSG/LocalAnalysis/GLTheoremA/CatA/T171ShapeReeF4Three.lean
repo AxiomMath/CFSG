@@ -11,6 +11,9 @@ import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgExcTw
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcU1
 import CFSG.LieType.ChevTwo.OppositeFixedExcReeModel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInOmGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -140,9 +143,9 @@ theorem reeF4CompInnerThree_holds : ReeF4CompInnerThree := by
       hS.prime hS.pcomp
   have hpL : 3 ∣ Nat.card ↥L := hpJ.trans (Subgroup.card_dvd_of_le hJleL)
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hLperf : commutator ↥L = ⊤ := hS.qs.1
   have hLself : GLAPComponent 3 L L :=
     glaPComponent_self_of_dvd_card Nat.prime_three hS.qs hpL
@@ -229,7 +232,7 @@ theorem reeF4CompInnerThree_holds : ReeF4CompInnerThree := by
         rw [map_pow]
         exact hφd3
       have h2 : r_d ^ 3 ∈ Subgroup.center ↥(CFSG.LieType.Ree.ReeTag.F4.reeGamma K k) :=
-        (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma513Ns.conj_eq_one_iff_mem_center _).1 h1
+        (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).1 h1
       rwa [hZ, Subgroup.mem_bot] at h2
     have hrd1 : r_d ≠ 1 := by
       intro h1
@@ -260,7 +263,7 @@ theorem reeF4CompInnerThree_holds : ReeF4CompInnerThree := by
         Subgroup.centralizer ({r_d} : Set ↥(CFSG.LieType.Ree.ReeTag.F4.reeGamma K k)) := by
       change CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup
         (MulAut.conj r_d) = Subgroup.centralizer ({r_d} : Set _)
-      exact CFSG.ClassicalInvolution.Generic.fixedSubgroup_conj_eq_centralizer r_d
+      exact ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer r_d
     have hbd : b * d = d * b := by
       have h1 := hS.elem.1.is_comm.comm ⟨b, hS.b_mem⟩ ⟨d, hS.d_mem⟩
       exact congrArg Subtype.val h1
@@ -273,7 +276,7 @@ theorem reeF4CompInnerThree_holds : ReeF4CompInnerThree := by
     have hconj : MulAut.conj (r_b * r_d) = MulAut.conj (r_d * r_b) := by
       simpa only [map_mul] using hφcomm
     have hrcomm : r_b * r_d = r_d * r_b :=
-      CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hZ hconj
+      conj_injective_of_center_bot hZ hconj
     have hmemC : r_b ∈ Subgroup.centralizer ({r_d} :
         Set ↥(CFSG.LieType.Ree.ReeTag.F4.reeGamma K k)) := by
       rw [Subgroup.mem_centralizer_singleton_iff]

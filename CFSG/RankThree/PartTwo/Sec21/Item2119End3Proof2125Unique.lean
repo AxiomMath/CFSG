@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.RankThree.GroupTheory.SteinbergCEThetaSubnormalDichotomy
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,25 +21,6 @@ open scoped commutatorElement Pointwise
 namespace Item2119End3Proof
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem ne_bot_of_mem_thetaComponentsIn' {M K : Subgroup G} (hK : K ∈ thetaComponentsIn M) :
-    K ≠ ⊥ := by
-  obtain ⟨-, hK'⟩ := mem_thetaComponentsIn_iff.mp hK
-  have : Nontrivial (K.subgroupOf M ⧸ aschbacherSolvableCore 3 (K.subgroupOf M)) :=
-    CFSG.LocalCores.isQuasisimple_nontrivial hK'.2.2
-  rintro rfl
-  have hs : Subsingleton ((⊥ : Subgroup G).subgroupOf M) := by
-    rw [Subgroup.bot_subgroupOf]
-    infer_instance
-  obtain ⟨u, v, huv⟩ := exists_pair_ne
-    ((⊥ : Subgroup G).subgroupOf M ⧸ aschbacherSolvableCore 3 ((⊥ : Subgroup G).subgroupOf M))
-  apply huv
-  induction u using QuotientGroup.induction_on with
-  | H u =>
-  induction v using QuotientGroup.induction_on with
-  | H v =>
-  rw [Subsingleton.elim u v]
 
 theorem le_thetaQuotCentralizer_of_ne {M K L : Subgroup G} (hK : K ∈ thetaComponentsIn M)
     (hL : L ∈ thetaComponentsIn M) (hne : K ≠ L) : L ≤ Sec4.thetaQuotCentralizer K := by
@@ -66,20 +50,6 @@ theorem le_thetaQuotCentralizer_of_ne {M K L : Subgroup G} (hK : K ∈ thetaComp
       simp only [commutatorElement_def, inv_inv, Subgroup.coe_subtype, Subgroup.coe_mul,
         Subgroup.coe_inv]
       group
-
-omit [Finite G] in
-theorem center_eq_bot_of_mulEquiv' {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y)
-    (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have h : φ z ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro y
-    obtain ⟨x, rfl⟩ := φ.surjective y
-    rw [← map_mul, ← map_mul, hz x]
-  rw [hY, Subgroup.mem_bot] at h
-  rw [Subgroup.mem_bot]
-  exact φ.injective (by rw [h, map_one])
 
 theorem eq_one_of_mem_thetaQuotCentralizer {Le : Subgroup G}
     (hZ : Subgroup.center (lBar Le) = ⊥) {b : G} (hbL : b ∈ Le)
@@ -132,28 +102,6 @@ theorem not_mem_of_mem_thetaComponentsAt {e : G} {Le : Subgroup G}
   rw [show l⁻¹ * (e * l * e⁻¹) = 1 by rw [← hle]; group]
   exact Subgroup.one_mem _
 
-theorem mem_thetaQuotCentralizer_of_mem_thetaComponentsAt {e : G} {Le : Subgroup G}
-    (hLe : Le ∈ thetaComponentsAt 3 e) : e ∈ Sec4.thetaQuotCentralizer Le := by
-  have hLC : Le ≤ Subgroup.centralizer ({e} : Set G) :=
-    Sec6.le_centralizer_of_mem_thetaComponentsAt hLe
-  rw [Sec6.mem_thetaQuotCentralizer_iff]
-  refine ⟨Subgroup.mem_normalizer_fintype fun l hl => ?_, fun l hl => ?_⟩
-  · have hle : l * e = e * l := Subgroup.mem_centralizer_singleton_iff.mp (hLC hl)
-    rw [show e * l * e⁻¹ = l by rw [← hle]; group]
-    exact hl
-  · have hle : l * e = e * l := Subgroup.mem_centralizer_singleton_iff.mp (hLC hl)
-    rw [show l⁻¹ * (e * l * e⁻¹) = 1 by rw [← hle]; group]
-    exact Subgroup.one_mem _
-
-omit [Finite G] in
-theorem isElemAbelian_map' {H H' : Type*} [Group H] [Group H'] {S : Subgroup H}
-    (hS : IsElemAbelian 3 S) (φ : H →* H') : IsElemAbelian 3 (S.map φ) :=
-  CFSG.SectionRank.isElemAbelian_map hS _
-
-omit [Finite G] in
-theorem isElemAbelian_zpowers' {x : G} (hx3 : x ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx3
-
 theorem isElemAbelian_sup_zpowers {B : Subgroup G} (hB : IsElemAbelian 3 B) {x : G}
     (hx3 : x ^ 3 = 1) (hxB : ∀ b ∈ B, x * b = b * x) :
     IsElemAbelian 3 (B ⊔ Subgroup.zpowers x) ∧
@@ -168,7 +116,7 @@ theorem isElemAbelian_sup_zpowers {B : Subgroup G} (hB : IsElemAbelian 3 B) {x :
     congrArg Subtype.val (hB.1.is_comm.comm ⟨y, hy⟩ ⟨y', hy'⟩)
   have hZc : ∀ z ∈ Subgroup.zpowers x, ∀ z' ∈ Subgroup.zpowers x, z * z' = z' * z :=
     fun z hz z' hz' => congrArg Subtype.val
-      ((isElemAbelian_zpowers' hx3).1.is_comm.comm ⟨z, hz⟩ ⟨z', hz'⟩)
+      ((HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3).1.is_comm.comm ⟨z, hz⟩ ⟨z', hz'⟩)
   have hmem : ∀ u ∈ (B ⊔ Subgroup.zpowers x : Subgroup G), ∃ y ∈ B, ∃ z ∈ Subgroup.zpowers x,
       u = y * z := by
     intro u hu
@@ -189,7 +137,7 @@ theorem isElemAbelian_sup_zpowers {B : Subgroup G} (hB : IsElemAbelian 3 B) {x :
     exact (Commute.mul_left (h1.mul_right h2) (h3.mul_right h4)).eq
   · obtain ⟨y, hy, z, hz, rfl⟩ := hmem u hu
     have hyz : Commute y z := hc y hy z hz
-    rw [hyz.mul_pow, hB.2 y hy, (isElemAbelian_zpowers' hx3).2 z hz, one_mul]
+    rw [hyz.mul_pow, hB.2 y hy, (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3).2 z hz, one_mul]
   · have hx1 : x ≠ 1 := fun h => hxB' (h ▸ B.one_mem)
     have hZ3 : Nat.card (Subgroup.zpowers x) = 3 := by
       rw [Nat.card_zpowers, orderOf_eq_prime hx3 hx1]
@@ -278,7 +226,7 @@ theorem exists_elemAbelian_of_quot {Le : Subgroup G} {Eb : Subgroup (lBar Le)}
       simpa using h3
   refine ⟨((S : Subgroup P₀).map P₀.subtype).map Le.subtype, ?_, ?_, ?_⟩
   · exact Subgroup.map_subtype_le _
-  · exact isElemAbelian_map' (isElemAbelian_map' hSe P₀.subtype) Le.subtype
+  · exact HardMathSupport.Solomon.Coordinator.fi_elemAbelian_map (HardMathSupport.Solomon.Coordinator.fi_elemAbelian_map hSe P₀.subtype) Le.subtype
   · rw [Subgroup.card_map_of_injective Le.subtype_injective,
       Subgroup.card_map_of_injective P₀.subtype_injective, hS9]
 
@@ -302,9 +250,9 @@ theorem exists_elemAbelian_quot_of_le {L B : Subgroup G} (hBL : B ≤ L)
   have hinj := injOn_mk_of_isPGroup Nat.prime_three hB'p
   refine ⟨B'.map π, ?_, ?_, ?_⟩
   · intro x hx y hy
-    have h := (isElemAbelian_map' hB'e π).1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
+    have h := (HardMathSupport.Solomon.Coordinator.fi_elemAbelian_map hB'e π).1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
     exact congrArg Subtype.val h
-  · exact (isElemAbelian_map' hB'e π).2
+  · exact (HardMathSupport.Solomon.Coordinator.fi_elemAbelian_map hB'e π).2
   · have hinj' : Function.Injective (π.comp B'.subtype) := fun a b h =>
       Subtype.ext (hinj a.2 b.2 h)
     have hrange : (π.comp B'.subtype).range = B'.map π := by
@@ -319,7 +267,7 @@ theorem card_lBar_dvd_card_residual {K B : Subgroup G} (hKp : Group.IsPerfect K)
     Nat.card (lBar K) ∣
       Nat.card (inSubgroup perfectResidual (K ⊓ Subgroup.centralizer (B : Set G))) := by
   set Z := inSubgroup perfectResidual (K ⊓ Subgroup.centralizer (B : Set G)) with hZ
-  have hZK : Z ≤ K := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hZK : Z ≤ K := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   set ρ : Z →* lBar K :=
     (QuotientGroup.mk' (aschbacherSolvableCore 3 K)).comp (Subgroup.inclusion hZK)
   have hcov := Sec6.le_residual_inf_centralizer_sup_theta hKp hB3 hBK
@@ -365,14 +313,14 @@ theorem item2125UniqueOf_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2125
   have he3 : e ^ 3 = 1 := h3 e he
   have he1 : e ≠ 1 := fun h => hed (h ▸ Subgroup.one_mem _)
   have hZLe : Subgroup.center (lBar Le) = ⊥ :=
-    center_eq_bot_of_mulEquiv' (eLe.trans eL)
+    GorensteinWalter.center_eq_bot_of_mulEquiv (eLe.trans eL)
       (Item21Early2Proof.center_projSL_three_eq_bot hn0 hne)
   have heLe : e ∉ Le := not_mem_of_mem_thetaComponentsAt hLe hZLe he3 he1
   have hKLe : K ≤ Sec4.thetaQuotCentralizer Le :=
     le_thetaQuotCentralizer_of_ne hLe hK (Ne.symm hKne)
   have hLeK : Le ≤ Sec4.thetaQuotCentralizer K := le_thetaQuotCentralizer_of_ne hK hLe hKne
   have heC : e ∈ Sec4.thetaQuotCentralizer Le :=
-    mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hLe
+    Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hLe
   have hLeC : Le ≤ Subgroup.centralizer ({e} : Set G) :=
     Sec6.le_centralizer_of_mem_thetaComponentsAt hLe
   have hKC : K ≤ Subgroup.centralizer ({e} : Set G) :=
@@ -394,7 +342,7 @@ theorem item2125UniqueOf_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2125
     have hc : Commute (d₀ ^ k) a' := (Commute.zpow_left (hcomm d₀ hd₀AL.1 a' ha'A) k)
     rw [hc.eq]
     group
-  obtain ⟨hB0e, hB0card⟩ := isElemAbelian_sup_zpowers (isElemAbelian_zpowers' hd₀3) hw3 hwZ
+  obtain ⟨hB0e, hB0card⟩ := isElemAbelian_sup_zpowers (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hd₀3) hw3 hwZ
   have hB0L : Subgroup.zpowers d₀ ⊔ Subgroup.zpowers w ≤ L :=
     sup_le (Subgroup.zpowers_le.mpr hd₀AL.2) (Subgroup.zpowers_le.mpr hwL)
   have hB09 : Nat.card (Subgroup.zpowers d₀ ⊔ Subgroup.zpowers w : Subgroup G) = 9 := by
@@ -416,11 +364,11 @@ theorem item2125UniqueOf_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2125
   have hKp : Group.IsPerfect K := Sec6.isPerfect_of_mem_thetaComponentsAt hK
   have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsAt hK
   set Z := inSubgroup perfectResidual (K ⊓ Subgroup.centralizer (B : Set G)) with hZdef
-  have hZp : Group.IsPerfect Z := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hZp : Group.IsPerfect Z := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hZ1 : Z ≠ ⊥ := Sec6.residual_inf_centralizer_ne_bot hKp hKq hB3 hBK
-  have hZK : Z ≤ K := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hZK : Z ≤ K := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hZB : Z ≤ Subgroup.centralizer (B : Set G) :=
-    (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_right
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have hZ3 : 3 ∣ Nat.card Z := by
     refine dvd_trans ?_ (card_lBar_dvd_card_residual hKp hB3 hBK)
     have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 K)

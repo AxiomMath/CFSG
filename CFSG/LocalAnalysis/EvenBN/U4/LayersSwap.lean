@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.Layers
 public import CFSG.LocalAnalysis.EvenBN.Common.ProdFactors
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.StatementsH
@@ -29,16 +28,11 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Schreier.J4SSylow
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate110
@@ -54,10 +48,10 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -65,7 +59,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo card_sup_mul_card_inf_eq)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 theorem card_le_of_isPGroup_of_sl2 {X : Type*} [Group X] [Finite X] {k : Type*} [Field k]
@@ -223,7 +217,7 @@ theorem W_eq_sup [Fintype k] (hS : Setting h L η t Q T) (hk : Fintype.card k = 
     (𝓦 ⊓ prodFactorOne ψ) ⊔ (𝓦 ⊓ prodFactorTwo ψ) = 𝓦 ∧
       Nat.card (𝓦 ⊓ prodFactorOne ψ : Subgroup G) = (2 ^ f) ^ 2 ∧
       Nat.card (𝓦 ⊓ prodFactorTwo ψ : Subgroup G) = (2 ^ f) ^ 2 := by
-  have h1 := card_sup_mul_card_inf_eq (hS.W2_le_normalizer_W1 (ψ := ψ))
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hS.W2_le_normalizer_W1 (ψ := ψ))
   rw [hS.W1_inf_W2, card_bot, mul_one] at h1
   have hle : (𝓦 ⊓ prodFactorOne ψ) ⊔ (𝓦 ⊓ prodFactorTwo ψ) ≤ 𝓦 :=
     sup_le inf_le_left inf_le_left

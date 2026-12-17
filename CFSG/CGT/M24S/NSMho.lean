@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.M24S.NSForm
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -100,8 +102,8 @@ theorem IsCaseB.exists_lift_of_commute {x : G} (hx : IsCaseB c x)
     rw [c.vec_mul hc1 hc2, c.vec_mul hs'T (T.inv_mem hr), c.vec_conj (H.inv_mem hxH) hr, hxi,
       vec_inv c hr, hvs', c.vec_one]
     rw [show c.mat x *ᵥ c.vec r + (c.vec r + c.mat x *ᵥ c.vec r + c.vec r) =
-      (c.mat x *ᵥ c.vec r + c.mat x *ᵥ c.vec r) + (c.vec r + c.vec r) by abel, vec_add_self,
-      vec_add_self, add_zero]
+      (c.mat x *ᵥ c.vec r + c.mat x *ᵥ c.vec r) + (c.vec r + c.vec r) by abel, inv_add_self_fin,
+      inv_add_self_fin, add_zero]
   have hconj : (r * g) * x * (r * g)⁻¹ = x := by
     have e : (r * g) * x * (r * g)⁻¹ = r * (x * s') * r⁻¹ := by rw [hxs']; group
     rw [e]

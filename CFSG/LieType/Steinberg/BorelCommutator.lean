@@ -12,11 +12,6 @@ open scoped commutatorElement
 variable {K : Type*} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K}
   {H : Fin D.rank → Subgroup K}
 
-theorem iSup_torus_le_centralizer (hext : SteinbergExtras D n H) :
-    (⨆ i, H i) ≤ Subgroup.centralizer ((⨆ i, H i : Subgroup K) : Set K) := by
-  refine iSup_le fun i => Subgroup.le_centralizer_iff.2 (iSup_le fun j h' hh' => ?_)
-  exact Subgroup.mem_centralizer_iff.2 fun h hh => (hext.torus_commute i j h hh h' hh').eq
-
 theorem commutator_mem_posUnipotent_of_mem_borel
     (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
       (weylAction D.isFiniteType) D.roots D.rootGroup n H)
@@ -34,7 +29,7 @@ theorem commutator_mem_posUnipotent_of_mem_borel
   have hcomm : IsMulCommutative ↥((⨆ i, H i).subgroupOf (borel D H)) :=
     isMulCommutative_iff.2 fun x y => Subtype.ext (Subtype.ext
       (Subgroup.mem_centralizer_iff.1
-        (iSup_torus_le_centralizer hext (Subgroup.mem_subgroupOf.1 x.2)) _
+        (TitsSimplicity.iSup_le_centralizer_iSup hext (Subgroup.mem_subgroupOf.1 x.2)) _
         (Subgroup.mem_subgroupOf.1 y.2)).symm)
   have hle := Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
   have hmem : ⁅(⟨b, hb⟩ : borel D H), ⟨b', hb'⟩⁆ ∈ _root_.commutator (borel D H) :=

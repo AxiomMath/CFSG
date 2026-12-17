@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithCurtisChevType
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 set_option linter.unusedSectionVars false
 
@@ -14,10 +15,6 @@ open CFSG.Quasithin.SmithCurtis CFSG.Quasithin.SmithCurtis.Chev CFSG.Blueprint.C
 section Frobenius
 
 variable {k : Type*} [Field k] [CharP k 2]
-
-theorem frob_pow_injective (b : ℕ) {x y : k} (h : x ^ (2 ^ b) = y ^ (2 ^ b)) : x = y := by
-  have : (x - y) ^ (2 ^ b) = 0 := by rw [sub_pow_char_pow, h, sub_self]
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by positivity) |>.1 this)
 
 theorem pow_two_pow_sub {c : k} {a b : ℕ} (hab : b ≤ a) (ha : c ^ (2 ^ a) = c)
     (hb : c ^ (2 ^ b) = c) : c ^ (2 ^ (a - b)) = c := by

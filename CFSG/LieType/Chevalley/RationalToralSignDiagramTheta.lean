@@ -11,20 +11,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 
 variable {τ : Tag}
 
-theorem permLattice_symm_permLattice (π : Equiv.Perm (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    permLattice π.symm (permLattice π v) = v := by
-  ext j
-  simp [permLattice]
-
-theorem permLattice_injective (π : Equiv.Perm (Fin τ.rank)) :
-    Function.Injective (permLattice (τ := τ) π) := fun u v h => by
-  rw [← permLattice_symm_permLattice π u, h, permLattice_symm_permLattice]
-
-theorem height_permLattice (π : Equiv.Perm (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    height (permLattice π v) = height v := by
-  simp only [height, permLattice, Function.comp_apply]
-  exact Equiv.sum_comp π.symm v
-
 theorem iform_permLattice {π : Equiv.Perm (Fin τ.rank)}
     (hB : ∀ i j, τ.symmetrizedCartan (π i) (π j) = τ.symmetrizedCartan i j)
     (u v : Fin τ.rank → ℤ) : iform (permLattice π u) (permLattice π v) = iform u v := by

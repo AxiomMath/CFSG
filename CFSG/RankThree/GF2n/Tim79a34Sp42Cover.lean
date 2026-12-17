@@ -56,10 +56,6 @@ public import CFSG.Quasithin.H13.L32NSp4S36
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -78,6 +74,9 @@ public import Certificates.Certificate99
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -107,21 +106,13 @@ theorem frobNine_mul_self : frobNine * frobNine = 1 := by
     norm_num
   simpa [hcard] using FiniteField.pow_card x
 
-theorem c2_cases (x : Multiplicative (ZMod 2)) : x = 1 ∨ x = Multiplicative.ofAdd 1 := by
-  revert x
-  decide
-
-theorem c2_eps_mul_self :
-    (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd 1 = 1 := by
-  decide
-
 noncomputable def c2FieldHom : Multiplicative (ZMod 2) →* (GF9 ≃+* GF9) where
   toFun x := if x = 1 then 1 else frobNine
   map_one' := by simp
   map_mul' := by
     intro x y
-    rcases c2_cases x with rfl | rfl <;> rcases c2_cases y with rfl | rfl <;>
-      simp [c2_eps_mul_self, frobNine_mul_self]
+    rcases zmodTwo_cases x with rfl | rfl <;> rcases zmodTwo_cases y with rfl | rfl <;>
+      simp [ofAdd_one_mul_self, frobNine_mul_self]
 
 @[simp] theorem c2FieldHom_one : c2FieldHom 1 = 1 := map_one _
 
@@ -162,8 +153,8 @@ noncomputable def c2Act : Multiplicative (ZMod 2) →* MulAut SL2Nine where
   map_one' := by simp
   map_mul' := by
     intro x y
-    rcases c2_cases x with rfl | rfl <;> rcases c2_cases y with rfl | rfl <;>
-      simp [c2_eps_mul_self, frobSL_mul_self]
+    rcases zmodTwo_cases x with rfl | rfl <;> rcases zmodTwo_cases y with rfl | rfl <;>
+      simp [ofAdd_one_mul_self, frobSL_mul_self]
 
 @[simp] theorem c2Act_one : c2Act 1 = 1 := map_one _
 
@@ -189,7 +180,7 @@ theorem frobNine_ne_one : frobNine ≠ 1 := by
 
 theorem c2FieldHom_injective : Function.Injective c2FieldHom := by
   intro x y hxy
-  rcases c2_cases x with rfl | rfl <;> rcases c2_cases y with rfl | rfl
+  rcases zmodTwo_cases x with rfl | rfl <;> rcases zmodTwo_cases y with rfl | rfl
   · rfl
   · exfalso
     have h : (1 : GF9 ≃+* GF9) = frobNine := by simpa [c2FieldHom] using hxy
@@ -247,7 +238,7 @@ theorem fn_frobSL (n : SL2Nine) :
 noncomputable def Phi : CoverSp42 →* PGammaL2 GF9 :=
   SemidirectProduct.lift (φ := c2Act) (H := PGammaL2 GF9) fn fg (by
     intro g
-    rcases c2_cases g with rfl | rfl
+    rcases zmodTwo_cases g with rfl | rfl
     · apply MonoidHom.ext
       intro n
       simp [fg, MonoidHom.comp_apply]
@@ -308,7 +299,7 @@ theorem frobSL_neg_one : frobSL (-1 : SL2Nine) = -1 := by
 
 theorem c2Act_center {z : SL2Nine} (hz : z ∈ Subgroup.center SL2Nine)
     (g : Multiplicative (ZMod 2)) : c2Act g z = z := by
-  rcases c2_cases g with rfl | rfl
+  rcases zmodTwo_cases g with rfl | rfl
   · simp
   · rw [c2Act_ofAdd_one]
     rcases (CFSG.ClassicalInvolution.mem_center_sl2_iff z).mp hz with rfl | rfl

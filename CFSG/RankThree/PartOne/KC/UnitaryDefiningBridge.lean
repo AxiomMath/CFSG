@@ -11,10 +11,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
-theorem gramForm_one_apply (x y : Fin n → K) :
-    gramForm h (1 : Matrix (Fin n) (Fin n) K) x y = ∑ i, h.bar (x i) * y i := by
-  simp [gramForm_apply, dotProduct]
-
 theorem gramForm_one_isSymm : (gramForm h (1 : Matrix (Fin n) (Fin n) K)).IsSymm :=
   gramForm_isSymm h (by rw [Matrix.map_one _ (map_zero h.bar) (map_one h.bar),
     Matrix.transpose_one])

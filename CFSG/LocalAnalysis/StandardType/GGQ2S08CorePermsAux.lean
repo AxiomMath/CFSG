@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreDefs
 public import CFSG.LocalAnalysis.StandardType.GGRCMonomialRefl
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -145,12 +147,6 @@ theorem ggQ2s08k4_starScalar_insert
     ggQ2s08k4_starScalar i0 (insert a T) =
       ggQ2s08k4_pairScalar i0 a * ggQ2s08k4_starScalar i0 T := by
   rw [ggQ2s08k4_starScalar, Finset.prod_insert ha, ggQ2s08k4_starScalar]
-
-theorem ggQ2s08k4_zmod3_eq_one_or_neg_one
-    (a : ZMod 3) (ha : a ≠ 0) :
-    a = 1 ∨ a = (-1 : ZMod 3) := by
-  revert a
-  decide
 
 theorem ggQ2s08k4_starScalar_apply
     {N : ℕ} (i0 : Fin N) (T : Finset (Fin N))
@@ -309,7 +305,7 @@ theorem ggQ2s08k4_mono_mem
     by_cases hk : ε k = -1
     · rw [ggQ2s08k4_signScalar, ite_eq_left ((hSmem k).mpr hk)]; exact hk
     · rw [ggQ2s08k4_signScalar, ite_eq_right (fun h => hk ((hSmem k).mp h))]
-      rcases ggQ2s08k4_zmod3_eq_one_or_neg_one (ε k) (hε k) with h | h
+      rcases omm_sign_eq (ε k) (hε k) with h | h
       · exact h
       · exact absurd h hk
   rw [ggQ2s08k4_diag_congr f hεS hε (ggQ2s08k4_signScalar_ne S)]
@@ -333,7 +329,7 @@ theorem ggQ2s08k4_monoEven_mem
     · rw [ite_eq_left hi]; exact (hSmem i).mp hi
     · rw [ite_eq_right hi]
       have hne : ε i ≠ -1 := fun h => hi ((hSmem i).mpr h)
-      rcases ggQ2s08k4_zmod3_eq_one_or_neg_one (ε i) (hε i) with h | h
+      rcases omm_sign_eq (ε i) (hε i) with h | h
       · exact h
       · exact absurd h hne
   have hSeven : Even S.card := by
@@ -369,7 +365,7 @@ theorem ggQ2s08k4_monoEven_mem
         · rw [ite_eq_right hkT]
           have hkS : k ∉ S := fun h => hkT (Finset.mem_erase.mpr ⟨hk, h⟩)
           have hne : ε k ≠ -1 := fun h => hkS ((hSmem k).mpr h)
-          rcases ggQ2s08k4_zmod3_eq_one_or_neg_one (ε k) (hε k) with h | h
+          rcases omm_sign_eq (ε k) (hε k) with h | h
           · exact h
           · exact absurd h hne
     rw [ggQ2s08k4_diag_congr f hεstar hε (ggQ2s08k4_starScalar_ne i0 _)]
@@ -381,7 +377,7 @@ theorem ggQ2s08k4_monoEven_mem
       · rw [hk]
         rw [ite_eq_left rfl, show (-1 : ZMod 3) ^ S.card = 1 from Even.neg_one_pow hSeven]
         have hne : ε i0 ≠ -1 := fun h => hi0 ((hSmem i0).mpr h)
-        rcases ggQ2s08k4_zmod3_eq_one_or_neg_one (ε i0) (hε i0) with h | h
+        rcases omm_sign_eq (ε i0) (hε i0) with h | h
         · exact h
         · exact absurd h hne
       · rw [ite_eq_right hk]
@@ -390,40 +386,11 @@ theorem ggQ2s08k4_monoEven_mem
           exact (hSmem k).mp hkT
         · rw [ite_eq_right hkT]
           have hne : ε k ≠ -1 := fun h => hkT ((hSmem k).mpr h)
-          rcases ggQ2s08k4_zmod3_eq_one_or_neg_one (ε k) (hε k) with h | h
+          rcases omm_sign_eq (ε k) (hε k) with h | h
           · exact h
           · exact absurd h hne
     rw [ggQ2s08k4_diag_congr f hεstar hε (ggQ2s08k4_starScalar_ne i0 S)]
     exact ggQ2s08k4_diag_starScalar_mem f H i0 hpair S hi0
-theorem ggQ2s08k4_mono_data_eq
-    {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : ℕ}
-    (f : Module.Basis (Fin N) (ZMod 3) V)
-    {g : V ≃ₗ[ZMod 3] V} {σ τ : Equiv.Perm (Fin N)} {ε δ : Fin N → ZMod 3}
-    (hε : ∀ i, ε i ≠ 0) (_hδ : ∀ i, δ i ≠ 0)
-    (hg : ∀ i, g (f i) = ε i • f (σ i)) (hh : ∀ i, g (f i) = δ i • f (τ i)) :
-    σ = τ ∧ ε = δ := by
-  have hrepr : ∀ (a b : Fin N) (c : ZMod 3),
-      f.repr (c • f a) b = c * (if a = b then 1 else 0) := by
-    intro a b c
-    simp [map_smul, smul_eq_mul, Finsupp.single_apply]
-  have hστ : ∀ i, σ i = τ i := by
-    intro i
-    by_contra h
-    have h1 : f.repr (g (f i)) (σ i) = ε i := by
-      rw [hg i, hrepr, ite_eq_left rfl, mul_one]
-    have h2 : f.repr (g (f i)) (σ i) = 0 := by
-      rw [hh i, hrepr, ite_eq_right (Ne.symm h), mul_zero]
-    rw [h1] at h2
-    exact hε i h2
-  have hεδ : ε = δ := by
-    funext i
-    have h1 : f.repr (g (f i)) (σ i) = ε i := by
-      rw [hg i, hrepr, ite_eq_left rfl, mul_one]
-    have h2 : f.repr (g (f i)) (σ i) = δ i := by
-      rw [hh i, hrepr, ← hστ i, ite_eq_left rfl, mul_one]
-    rw [h1] at h2
-    exact h2
-  exact ⟨Equiv.ext hστ, hεδ⟩
 theorem ggQ2s08k4_prod_sign_single
     {N : ℕ}
     (c : Fin N → ZMod 3) (i0 : Fin N)

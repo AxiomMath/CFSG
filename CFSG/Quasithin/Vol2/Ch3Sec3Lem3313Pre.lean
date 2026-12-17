@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Wreath
 public import CFSG.Quasithin.EmptyFaithful.Der6DAux
 public import CFSG.Quasithin.Vol2.Ch10SecB4Lift2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -251,7 +252,7 @@ theorem comm_mem_pCoreOf_of_surjective (hF : FactAutL45Sylow) {K X : Subgroup G}
   set φ := Vol2.Ch10.SecB.conjLBar K X hEN with hφ
   set S : Subgroup (MulAut (↥K ⧸ CFSG.pCore 2 ↥K)) := (T.subgroupOf (K ⊔ X)).map φ with hS
   have hSyl : IsSylowTwoOf S ⊤ := by
-    have h := Vol2.Ch10.SecB.isSylowTwoOf_map_range hTE φ
+    have h := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hTE φ
     rwa [MonoidHom.range_eq_top.mpr hsurj] at h
   have key : ∀ (g : G) (hg : g ∈ K ⊔ X), g ∈ Subgroup.normalizer (T : Set G) →
       ∀ s ∈ S, φ ⟨g, hg⟩ * s * (φ ⟨g, hg⟩)⁻¹ ∈ S := by

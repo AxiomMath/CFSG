@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146F10
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -89,7 +90,7 @@ theorem input14617V_of_dec (iD : Input14617VDec) : Input14617V := by
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) H) := S.lemma_14_5_15_two hH
   have hcom : ∀ a, a ∈ conjClosure (VZ T M) H → ∀ b, b ∈ conjClosure (VZ T M) H →
       a * b = b * a :=
-    fun a ha b hb => isElemAbelian_comm hUab ha hb
+    fun a ha b hb => StandardType.a8nr_comm_of_mem hUab ha hb
   have hZV : quasithinOmegaOneCenter T ≤ VZ T M := le_conjClosure _ _
   have hVU : VZ T M ≤ conjClosure (VZ T M) H := le_conjClosure _ _
   have hZU : quasithinOmegaOneCenter T ≤ conjClosure (VZ T M) H := hZV.trans hVU
@@ -101,7 +102,7 @@ theorem input14617V_of_dec (iD : Input14617VDec) : Input14617V := by
     fun x hx b hb => hcom b (hZU hb) x hx
   have hTZ : ∀ τ ∈ T, ∀ z ∈ quasithinOmegaOneCenter T, τ * z * τ⁻¹ = z := by
     intro τ hτ z hz
-    have := Subgroup.mem_centralizer_iff.mp (le_centralizer_quasithinOmegaOneCenter T hτ) z hz
+    have := Subgroup.mem_centralizer_iff.mp (H13.A5.T_le_centralizer_omegaOneCenter T hτ) z hz
     rw [← this]
     group
   have hHZ : ∀ h ∈ H, ∀ z ∈ quasithinOmegaOneCenter T, h * z * h⁻¹ = z := by
@@ -188,7 +189,7 @@ theorem input14617V_of_dec (iD : Input14617VDec) : Input14617V := by
   have hU₁₂ : conjSub t (uHi T M H H₁) = uHi T M H H₂ := hdec.conjSub_uHi hred
   have hU₂₁ : conjSub t (uHi T M H H₂) = uHi T M H H₁ := by
     rw [← hU₁₂, ← conjSub_mul]
-    exact conjSub_eq_of_mem_normalizer (hdec.le_normalizer_uHi₁ S hred htt₀)
+    exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hdec.le_normalizer_uHi₁ S hred htt₀)
   have ht₁ : ∀ x ∈ uHi T M H H₁, t * x * t⁻¹ ∈ uHi T M H H₂ := by
     intro x hx
     have : t * x * t⁻¹ ∈ conjSub t (uHi T M H H₁) :=

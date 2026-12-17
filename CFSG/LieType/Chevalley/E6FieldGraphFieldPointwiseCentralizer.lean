@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.LargeReeAmbientPositiveCentralizer
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityCommon
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -46,8 +47,8 @@ theorem rootCoord_single_xUnit_mul_xUnit
     (i p q : Fin τ.rank) (s t : K) :
     rootCoord (single_pos i) (xUnit τ K p s * xUnit τ K q t) =
       (if p = i then s else 0) + (if q = i then t else 0) := by
-  rw [rootCoord_mul _ (mem_heightSeries_single (xUnit_mem_posUnipotent p s) i)
-    (mem_heightSeries_single (xUnit_mem_posUnipotent q t) i), rootCoord_single_xUnit,
+  rw [rootCoord_mul _ (mem_heightSeries_single (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent p s) i)
+    (mem_heightSeries_single (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent q t) i), rootCoord_single_xUnit,
     rootCoord_single_xUnit]
 
 theorem rootCoord_single_list_prod
@@ -59,7 +60,7 @@ theorem rootCoord_single_list_prod
       g ∈ heightSeries τ K (height (Pi.single j 1 : Fin τ.rank → ℤ)) := by
     intro g hg
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hg
-    exact mem_heightSeries_single (xUnit_mem_posUnipotent i _) j
+    exact mem_heightSeries_single (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i _) j
   rw [rootCoord_list_prod _ _ hL, List.map_map]
   exact congrArg List.sum (List.map_congr_left fun i _ => rootCoord_single_xUnit j i (c i))
 
@@ -287,7 +288,7 @@ theorem regularElt_mem_posUnipotent :
   rw [coe_regularElt]
   refine list_prod_mem fun x hx => ?_
   obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
-  exact xUnit_mem_posUnipotent i 1
+  exact SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i 1
 
 theorem rootCoord_regularElt
     [Finite K] (j : Fin TwistTag.E6.tag.rank) :
@@ -483,7 +484,7 @@ theorem centralizer_inf_eq_zpowers_of_fix {G : Type*} [Group G] {C J : Subgroup 
       ⟨j, Subgroup.mem_subgroupOf.2 hj, rfl⟩
     have h1 : MulAut.conj j * β = β * MulAut.conj j := Subgroup.mem_centralizer_iff.1 hβN _ hn
     have h2 : MulAut.conj (β j) = MulAut.conj j := by
-      rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
     exact hinj h2
   · refine Subgroup.zpowers_le.2 (Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_iff.2
       fun h hh => by rw [Set.mem_singleton_iff.1 hh], Subgroup.mem_centralizer_iff.2

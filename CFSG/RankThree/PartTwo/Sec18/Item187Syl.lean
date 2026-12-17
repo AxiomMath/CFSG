@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item187Min
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -69,7 +70,7 @@ theorem pCoreOf_le_pCoreOf_of_mem_scriptX (h186 : Item186H) (hH : Sec18H G A M H
     have hAN : A ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 M : Set G) := hAM.trans hMN
     have hsup : CFSG.Open.pCoreOf 2 M ⊔ S ≤ S :=
       hmax.2 (mem_invariantPiSubgroups_two (hpM.to_sup_of_normal_left' hS2 hSN)
-        (le_normalizer_sup hAN hAS)) le_sup_right
+        (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAN hAS)) le_sup_right
     exact le_sup_left.trans hsup
   have hOXS : CFSG.Open.pCoreOf 2 X ≤ S := by
     have hpX : IsPGroup 2 (CFSG.Open.pCoreOf 2 X) :=
@@ -81,7 +82,7 @@ theorem pCoreOf_le_pCoreOf_of_mem_scriptX (h186 : Item186H) (hH : Sec18H G A M H
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X)
     have hsup : CFSG.Open.pCoreOf 2 X ⊔ S ≤ S :=
       hmax.2 (mem_invariantPiSubgroups_two (hpX.to_sup_of_normal_left' hS2 hSNX)
-        (le_normalizer_sup hAX' hAS)) le_sup_right
+        (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAX' hAS)) le_sup_right
     exact le_sup_left.trans hsup
   refine ⟨?_, hOXS⟩
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hOMS.trans hSX)

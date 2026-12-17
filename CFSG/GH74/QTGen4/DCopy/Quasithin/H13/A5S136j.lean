@@ -25,7 +25,7 @@ theorem omegaOneCenter_inf_centralizer_L_F4 (h331 : Stmt3_3_1_F4) (h1327 : Stmt1
   have hCp : IsPGroup 2 C := S.isPGroup_T.to_le hCT
   have hLC : L ≤ Subgroup.normalizer (C : Set G) := by
     intro l hl
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · have hxl : l * x = x * l :=
         (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hx).2 l hl)
       have e : l * x * l⁻¹ = x := by rw [hxl]; group
@@ -41,7 +41,7 @@ theorem omegaOneCenter_inf_centralizer_L_F4 (h331 : Stmt3_3_1_F4) (h1327 : Stmt1
       exact hx
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := by
     intro t ht
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · have hxt : t * x = x * t :=
         (Subgroup.mem_centralizer_iff.mp (hZT (Subgroup.mem_inf.mp hx).1).2 t ht)
       have e : t * x * t⁻¹ = x := by rw [hxt]; group
@@ -57,7 +57,7 @@ theorem omegaOneCenter_inf_centralizer_L_F4 (h331 : Stmt3_3_1_F4) (h1327 : Stmt1
       exact hx
 
   have hloc : IsTwoLocal (Subgroup.normalizer (C : Set G)) := ⟨C, hC, hCp, rfl⟩
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'eq := S.uniqueM.2 M' ⟨hM', (sup_le hLC hTC).trans hM'le⟩
   have hNM : Subgroup.normalizer (C : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     hM'eq ▸ hM'le

@@ -49,7 +49,7 @@ theorem aeBarOver_normal {P : Subgroup (Equiv.Perm (Fin n))}
         exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes
           (Nat.Coprime.pow_right j (Nat.coprime_two_right.mpr hodd)) dvd_rfl
           (orderOf_dvd_of_pow_eq_one hj'))
-      have hy2 := mul_self_of_permBar_eq_one hp1
+      have hy2 := Sec13.endH_mul_self_of_permBar hp1
       have h1 : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hy2)
       have h1' : orderOf y = 1 := by
         rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
@@ -77,7 +77,7 @@ theorem aeBarOver_normal {P : Subgroup (Equiv.Perm (Fin n))}
   obtain ⟨b, hb, rfl⟩ := hNM hxN
   rw [permBar_mkQ] at hxa
   have hv : b⁻¹ * a = ofVec (b⁻¹ * a).vec := by
-    conv_lhs => rw [eq_ofVec_mul_ofPerm (b⁻¹ * a)]
+    conv_lhs => rw [PhilipHall.Frame.TwinPerpV3.A6S.CertB.eq_ofVec_mul_ofPerm (b⁻¹ * a)]
     rw [show (b⁻¹ * a).perm = 1 by rw [mul_perm, inv_perm, hxa, inv_mul_cancel], ofPerm_one,
       mul_one]
   have hsum : ∑ i, (b⁻¹ * a).vec i = 0 := (aeSubOver P).mul_mem ((aeSubOver P).inv_mem hb) ha |>.1.1

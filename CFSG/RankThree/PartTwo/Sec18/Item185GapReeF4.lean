@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec8.Hering611RInspectF4
 import CFSG.LieType.SeitzGeneration.ExcPlaneModel
 import CFSG.RankThree.PartTwo.Sec19.SimsC198Ree
 import CFSG.RankThree.PartTwo.Sec8.Item86ResProofOrders
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -39,18 +40,6 @@ private theorem not_comm_of_dvd {N : Type} [Group N] [IsSimpleGroup N] (h3 : 3 �
   have e3 := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h3
   have e13 := (Nat.prime_dvd_prime_iff_eq (by norm_num : Nat.Prime 13) hp).mp h13
   omega
-
-private theorem three_dvd_ordTwistedF4 (b : ℕ) : 3 ∣ ordTwistedF4 (2 ^ (2 * b + 1)) := by
-  unfold ordTwistedF4
-  have h : 3 ∣ (2 ^ (2 * b + 1)) ^ 3 + 1 := by
-    have h1 : (2 ^ (2 * b + 1)) ^ 3 = 8 ^ (2 * b + 1) := by
-      rw [← pow_mul, mul_comm, pow_mul]
-      norm_num
-    rw [h1]
-    have h2 := Odd.nat_add_dvd_pow_add_pow 8 1 (⟨b, rfl⟩ : Odd (2 * b + 1))
-    rw [one_pow] at h2
-    exact (show 3 ∣ 8 + 1 by norm_num).trans h2
-  exact (h.mul_left _).mul_right _
 
 private theorem centralizer_commutator_eq_bot {Y : Type} [Group Y] (hZ : Subgroup.center Y = ⊥)
     (hs : IsSimpleGroup ↥(commutator Y)) (hna : ¬ ∀ x y : ↥(commutator Y), x * y = y * x) :
@@ -118,13 +107,13 @@ private theorem exists_normal_simple_of_mulEquiv_reeGamma {Y : Type} [Group Y] {
   have : Finite Y := Finite.of_equiv _ e.symm.toEquiv
   obtain ⟨hs, hsq⟩ := Sec8.Hering611R.simple_commutator_reeGamma hk e
   have hZ : Subgroup.center Y = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e
+    GorensteinWalter.center_eq_bot_of_mulEquiv e
       (ReeTag.large_Ree_fixed_group_center_trivial b k hk)
   have hcard : Nat.card Y = ordTwistedF4 (2 ^ (2 * b + 1)) :=
     Sec8.Item86ResProof.card_of_mulEquiv_reeGamma b k hk e
   have h3 : 3 ∣ Nat.card ↥(commutator Y) :=
     prime_dvd_card_of_sq Nat.prime_three ⟨1, rfl⟩ hsq
-      (by rw [hcard]; exact three_dvd_ordTwistedF4 b)
+      (by rw [hcard]; exact Sec4.Ronan148L.three_dvd_ordTwistedF4 b)
   have h13 : 13 ∣ Nat.card ↥(commutator Y) :=
     prime_dvd_card_of_sq (by norm_num) ⟨6, rfl⟩ hsq
       (by rw [hcard]; exact Sec8.Hering611R.thirteen_dvd_ordTwistedF4 b)

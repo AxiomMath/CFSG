@@ -10,6 +10,8 @@ import CFSG.RankThree.GroupTheory.SteinbergBYHighTwoRankCover
 import CFSG.CGT.PushingUpLit.SolK.GenFourA8
 import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBKGF2ExtraspecialWidthFour
 public import CFSG.GH74.SectionalRank
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem card_Mbar_dvd_of_maxEA [CFSG.IsElementaryAbelian 2 A] (hw : S.width = 4)
     (hA : MaxEA S A) (hM : S.M ≤ normalizer (A : Set G)) : Nat.card S.Mbar ∣ 20160 := by
   obtain ⟨e⟩ := nonempty_linearEquiv_mulEquiv_GL (hA.finrank_clSub.trans hw)
   have h := Subgroup.card_dvd_of_injective (resAt S A hM) (hA.resAt_injective hM)
-  rwa [Nat.card_congr e.toEquiv, CFSG.GH74.Exceptional.card_GL_four_two] at h
+  rwa [Nat.card_congr e.toEquiv, card_GL_four_two] at h
 
 theorem sectionalTwoRankLE_Mbar [CFSG.IsElementaryAbelian 2 A] (hw : S.width = 4)
     (hA : MaxEA S A) (hM : S.M ≤ normalizer (A : Set G)) : SectionalTwoRankLE S.Mbar 4 := by
@@ -249,8 +251,8 @@ theorem pGeneratorRank_le_eleven_of_full_ker (hw : S.width = 4)
   obtain ⟨t, u, ht, hu, ht1, hu1, htu⟩ := exists_two_commutators hw hk hm
   set N := (toMbar S P).ker with hN
   set D : Subgroup P := (frattini N).map N.subtype ⊔ ⁅N, ⊤⁆ with hD
-  have htD : t ∈ D := mem_sup_right ht
-  have huD : u ∈ D := mem_sup_right hu
+  have htD : t ∈ D := Subgroup.mem_sup_right ht
+  have huD : u ∈ D := Subgroup.mem_sup_right hu
   have hD4 : 4 ≤ Nat.card D := by
     obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (hP.to_subgroup D)
     rcases j with _ | _ | j
@@ -375,7 +377,7 @@ theorem isReducible_of_lt {A : Subgroup G} (hlo : (center S.QG).map S.QG.subtype
   have hAQ : A ≤ S.QG := hhi.le
   have hzA : S.z ∈ A := hlo.le ((mem_center_map_QG_iff S).mpr (Or.inr rfl))
   refine ⟨S.clSub A, ?_, ?_, ?_⟩
-  · obtain ⟨x, hxA, hxn⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hlo).2
+  · obtain ⟨x, hxA, hxn⟩ := (lt_iff_le_and_exists_mem_notMem.mp hlo).2
     intro hbot
     have hxQ := hAQ hxA
     have h0 : S.cl x = 0 := by
@@ -422,7 +424,7 @@ theorem four_le_rank_of_eleven_generated {G : Type*} [Group G] [Finite G]
     (hgen : ∀ P : Subgroup G, IsPGroup 2 P →
       ∃ T : Finset G, T.card ≤ 11 ∧ closure (T : Set G) = P) :
     4 ≤ CFSG.Assembly.LargeEvenTwoLocalRank 3 G := by
-  have hchar' : CFSG.IsCharacteristicPType G 2 := CFSG.GH74.isCharTwoType_iff.mp hchar
+  have hchar' : CFSG.IsCharacteristicPType G 2 := Assembly.isCharTwoType_iff_isCharacteristicPType.mp hchar
   have he' : 4 ≤ CFSG.twoLocalOddRank G := by
     rw [CFSG.RankThree.GroupTheory.SteinbergBY.twoLocalOddRank_eq_evenRank]
     exact he
@@ -434,7 +436,7 @@ theorem exists_generators_le_eleven_of_witness {G : Type} [Group G] [Finite G] (
     (hsym : CFSG.Assembly.LargeEvenSymplecticType (CFSG.Assembly.pCoreOf 2 S.M))
     {B : Subgroup G} (hB : CFSG.Assembly.LargeEvenIsBmax 3 B) (hBM : B ≤ S.M) :
     ∀ P : Subgroup G, IsPGroup 2 P → ∃ T : Finset G, T.card ≤ 11 ∧ closure (T : Set G) = P := by
-  have hchar' : CFSG.IsCharacteristicPType G 2 := CFSG.GH74.isCharTwoType_iff.mp hchar
+  have hchar' : CFSG.IsCharacteristicPType G 2 := Assembly.isCharTwoType_iff_isCharacteristicPType.mp hchar
   obtain ⟨⟨z', -, -, -, -, -, -, hSyl⟩, -⟩ :=
     gf2_witness_centralizer_and_rank hchar' (M := S.M) (B := B) hmax hsym hB hBM
       (Q := CFSG.inSubgroup (CFSG.pCore 2) S.M) rfl (r := GLATwoLocalRank 3 G) rfl

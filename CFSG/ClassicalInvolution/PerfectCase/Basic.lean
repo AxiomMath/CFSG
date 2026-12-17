@@ -22,7 +22,7 @@ theorem classicalInvolutionWitness_of_quotientEquiv {A B : Type*} [Group A] [Gro
       Subgroup.center (JB ⧸ classicalInvolutionOddCore JB) := Subgroup.map_center_eq q
   rcases h with ⟨p, n, hp, hp2, hn, ⟨φ⟩⟩ | ⟨hqs, hcard, ⟨ψ⟩⟩
   · exact Or.inl ⟨p, n, hp, hp2, hn, ⟨q.symm.trans φ⟩⟩
-  · refine Or.inr ⟨Components.quasisimple_of_equiv q.symm hqs, ?_,
+  · refine Or.inr ⟨Open.IsQuasisimple.of_mulEquiv q.symm hqs, ?_,
       ⟨(QuotientGroup.congr _ _ q hZ).symm.trans ψ⟩⟩
     rw [← hcard, ← hZ]
     exact Subgroup.card_map_of_injective q.injective
@@ -30,22 +30,6 @@ theorem classicalInvolutionWitness_of_quotientEquiv {A B : Type*} [Group A] [Gro
 theorem isQuasisimple_specialLinearGroup_two {F : Type*} [Field F] [Finite F]
     (h4 : 4 ≤ Nat.card F) : CFSG.Open.IsQuasisimple SL(2, F) :=
   ⟨(sl2_isPerfect h4).commutator_eq_top, Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4⟩
-
-theorem not_isSolvable_of_open_isQuasisimple {P : Type*} [Group P] (h : CFSG.Open.IsQuasisimple P) :
-    ¬ Group.IsSolvable P := by
-  intro hs
-  have hne : Nontrivial P := Quasisimple.nontrivial h
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def P).mp hs
-  have hperf : ∀ k, Subgroup.derivedSeries P k = ⊤ := by
-    intro k
-    induction k with
-    | zero => exact Subgroup.derivedSeries_zero P
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ih, Subgroup.commutator_def]
-      exact h.1
-  rw [hperf n] at hn
-  exact (Subgroup.nontrivial_iff_ne_bot (⊤ : Subgroup P)).mp
-    (inferInstance : Nontrivial (⊤ : Subgroup P)) hn
 
 theorem isQuasisimple_oddCoreQuotient_of_witness {G : Type*} [Group G] [Finite G] {J : Subgroup G}
     (hw : classicalInvolutionWitness J) (hns : ¬ Group.IsSolvable J) :
@@ -68,7 +52,7 @@ theorem isQuasisimple_oddCoreQuotient_of_witness {G : Type*} [Group G] [Finite G
       have h2 : Group.IsSolvable (classicalInvolutionOddCore J) :=
         CFSG.FeitThompson.isSolvable_of_odd_natCard _ (OddCore.odd_card J)
       exact Group.isSolvable_of_subgroup_quotient (classicalInvolutionOddCore J)
-    · exact Components.quasisimple_of_equiv φ (isQuasisimple_specialLinearGroup_two (by omega))
+    · exact Open.IsQuasisimple.of_mulEquiv φ (isQuasisimple_specialLinearGroup_two (by omega))
   · exact hqs
 
 theorem exists_isTwoComponent_le {Y : Type*} [Group Y] [Finite Y] (M : Subgroup Y)
@@ -115,8 +99,8 @@ theorem twoResidual_le_subgroupOf_of_map_eq {Y : Type*} [Group Y] [Finite Y] {L 
   have hoddIndex := TwoResidual.odd_index_of_covering restriction hsurjective
     (by rw [hkernel]; exact OddCore.odd_card M) (L.subgroupOf M) hcovering
   have hlocalSubnormal : IsSubnormal (L.subgroupOf M) ⊤ :=
-    Components.chain_of_mathlib_subnormal
-      ((Components.mathlib_subnormal_of_chain hL Subgroup.IsSubnormal.top).subgroupOf)
+    IsSubnormal.of_mathlib
+      ((IsSubnormal.mathlib hL Subgroup.IsSubnormal.top).subgroupOf)
   exact TwoResidual.subnormal_contains_of_odd_index (L.subgroupOf M) hlocalSubnormal hoddIndex
 
 theorem mem_of_orderOf_eq_two_of_map_eq {Y : Type*} [Group Y] [Finite Y] {L M : Subgroup Y}

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S512RCore
 public import CFSG.Quasithin.MS93.S511SBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -93,8 +94,8 @@ theorem commutator_uSub_qv_le_stabCenter (h : PUHyp M T L) (hd : S5.IsSp4Data M 
     (hβε : (puAmalgam h.le).treeGraph.Adj (baseB _) ε) :
     ⁅S5.uSub h.le L ε, Qv _ δ⁆ ≤ stabCenter _ δ := by
   have hyp := h.hyp20
-  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (not_isMVtx_baseB _)
-  have hεM : IsMVtx _ ε := (isMVtx_iff_of_adj _ hβε.symm).2 (not_isMVtx_baseB _)
+  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (PU.not_isMVtx_baseB _)
+  have hεM : IsMVtx _ ε := (isMVtx_iff_of_adj _ hβε.symm).2 (PU.not_isMVtx_baseB _)
   have hVD : ⁅Vv _ δ, Qv _ δ⁆ ≤ S5.dSub h.le L δ := by
     obtain ⟨g, -, rfl⟩ := exists_mem_stab_smul _ (adj_baseA_baseB (puAmalgam h.le)).symm hβδ
     exact commutator_vv_qv_le_dSub_smul h hv g
@@ -115,7 +116,7 @@ theorem commutator_uSub_qv_le_stabCenter (h : PUHyp M T L) (hd : S5.IsSp4Data M 
   have hUst : S5.uSub h.le L ε ≤ stab _ δ :=
     ((S5B.uSub_le_zm h.le ε).trans (zm_le_qv_of_dist_lt _ hεM
       (by rw [dist_eq_one_of_adj _ hβε.symm]; omega))).trans (qv_le_stab_of_adj _ hβδ)
-  have h3 : ⁅S5.uSub h.le L ε, Qv _ δ⁆ ≤ stab _ δ := commutator_le_of_le hUst (qv_le_stab _ _)
+  have h3 : ⁅S5.uSub h.le L ε, Qv _ δ⁆ ≤ stab _ δ := commutator_le_M hUst (qv_le_stab _ _)
   intro x hx
   rw [S510.mem_stabCenter_iff]
   refine ⟨h3 hx, fun g hg => ?_⟩
@@ -138,8 +139,8 @@ theorem commutator_zm_qv_le_stabCenter (h32 : S32) (h53 : S53) (h : PUHyp M T L)
     (hβε : (puAmalgam h.le).treeGraph.Adj (baseB _) ε) :
     ⁅ZM _ ε, Qv _ δ⁆ ≤ stabCenter _ δ := by
   have hyp := h.hyp20
-  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (not_isMVtx_baseB _)
-  have hεM : IsMVtx _ ε := (isMVtx_iff_of_adj _ hβε.symm).2 (not_isMVtx_baseB _)
+  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (PU.not_isMVtx_baseB _)
+  have hεM : IsMVtx _ ε := (isMVtx_iff_of_adj _ hβε.symm).2 (PU.not_isMVtx_baseB _)
   have hZ := S511S.zm_le_sup' h32 h53 h hmin hb hd hεM
   have hn : stab _ δ ≤ Subgroup.normalizer (stabCenter _ δ : Set (puAmalgam h.le).Universal) := by
     have := stab_le_normalizer_inf_stabCenter h ⊤ δ
@@ -171,8 +172,8 @@ theorem commutator_nclStab_qv_le (h32 : S32) (h53 : S53) (h : PUHyp M T L)
     (hβε : (puAmalgam h.le).treeGraph.Adj (baseB _) ε) :
     ⁅S5.nclStab _ δ (ZM _ ε), Qv _ δ⁆ ≤ ZM _ ε ⊓ stabCenter _ δ := by
   have hyp := h.hyp20
-  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (not_isMVtx_baseB _)
-  have hεM : IsMVtx _ ε := (isMVtx_iff_of_adj _ hβε.symm).2 (not_isMVtx_baseB _)
+  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (PU.not_isMVtx_baseB _)
+  have hεM : IsMVtx _ ε := (isMVtx_iff_of_adj _ hβε.symm).2 (PU.not_isMVtx_baseB _)
   have hβst : Qv _ (baseB (puAmalgam h.le)) ≤ stab _ δ := qv_le_stab_of_adj _ hβδ
   have hZst : ZM _ ε ≤ stab _ δ :=
     (zm_le_qv_of_dist_lt _ hεM (by rw [dist_eq_one_of_adj _ hβε.symm]; omega)).trans hβst
@@ -186,7 +187,7 @@ theorem commutator_nclStab_qv_le (h32 : S32) (h53 : S53) (h : PUHyp M T L)
   · rintro _ ⟨z, hz, rfl⟩
     exact stab_le_normalizer_inf_stabCenter h _ δ
       (mul_mem (mul_mem g.2 (hZst hz)) (inv_mem g.2))
-  · have hQg := map_conj_eq_of_mem_normalizer (stab_le_normalizer_qv _ δ g.2)
+  · have hQg := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_qv _ δ g.2)
     rw [← hQg, ← Subgroup.map_commutator,
       map_conj_eq_of_le_stabCenter h (key.trans inf_le_right) g.2]
     exact key
@@ -224,7 +225,7 @@ theorem qv_le_vPre_qLine_core (h54 : S54) (h : PUHyp M T L) (hmin : PUMin M T L)
     dist_geo _ (by have := hc.2.1; omega)
   obtain ⟨hμM, -, -, hd4, hμρ, hρα, -, -, -, -, -, -⟩ := S512T.pair_facts h hb4 hcμ
   have hdαμ : (puAmalgam h.le).treeGraph.dist (baseA _) μ = 2 := by
-    have := dist_smul _ y (baseA (puAmalgam h.le)) γ
+    have := PU.dist_smul _ y (baseA (puAmalgam h.le)) γ
     rw [(mem_stab _).1 hy, ← hμy] at this
     rw [this, hdαγ]
   have hmid : geo _ μ γ 2 = baseA (puAmalgam h.le) := by

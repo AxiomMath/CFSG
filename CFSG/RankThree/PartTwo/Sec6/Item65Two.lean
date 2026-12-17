@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.Milestones.OO_odd_order_solvable
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,10 +44,10 @@ theorem rank3II_6_5_two (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : PartTwoS
   obtain ⟨a₀, ha₀A, ha₀1, hLa₀⟩ := mem_thetaComponentFamily_iff.mp hL
   have hAF := hA.1
   have hAab := hAF.1
-  have hA3 : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hAab
+  have hA3 : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAab
   have hBA : B ≤ A := hBAL.trans inf_le_left
   have hBC : B ≤ thetaQuotCentralizer L := hBAL.trans inf_le_right
-  have hB3 : IsPGroup 3 B := Sec5.isPGroup_of_isElemAbelian hBab
+  have hB3 : IsPGroup 3 B := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBab
   have hLp := isPerfect_of_mem_thetaComponentsAt hLa₀
   have hLq := isQuasisimple_of_mem_thetaComponentsAt hLa₀
   have hAL : A ≤ Subgroup.normalizer (L : Set G) :=
@@ -66,7 +67,7 @@ theorem rank3II_6_5_two (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : PartTwoS
     exact hno E₀ ⟨hE₀, hE₀eq ▸ le_sup_left⟩ (hE₀eq ▸ hBA)
   have hrank : 3 < CFSG.Open.pRank 3 A := by
     have hle : n ≤ CFSG.Open.pRank 3 A :=
-      le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three A)
+      le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three A)
         ⟨A, le_rfl, hAab, hAcard⟩
     omega
   refine ⟨hrank, ?_⟩
@@ -81,22 +82,22 @@ theorem rank3II_6_5_two (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : PartTwoS
   by_cases hL3 : 3 ∣ Nat.card L
   ·
     set Z := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer (B : Set G)) with hZ
-    have hZp : Group.IsPerfect Z := isPerfect_inSubgroup_perfectResidual _
-    have hZL : Z ≤ L := (inSubgroup_perfectResidual_le _).trans inf_le_left
+    have hZp : Group.IsPerfect Z := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
+    have hZL : Z ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
     have hZB : Z ≤ Subgroup.centralizer (B : Set G) :=
-      (inSubgroup_perfectResidual_le _).trans inf_le_right
+      (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
     have hcov := le_residual_inf_centralizer_sup_theta hLp hB3 hBC
     have hZ3 : 3 ∣ Nat.card Z := by
       have hLeq : Z ⊔ inSubgroup (aschbacherSolvableCore 3) L = L :=
         le_antisymm (sup_le hZL (theta_le L)) hcov
-      have h1 := card_sup_mul_card_inf (X := Z) (N := inSubgroup (aschbacherSolvableCore 3) L)
+      have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := Z) (N := inSubgroup (aschbacherSolvableCore 3) L)
         (hZL.trans (le_normalizer_theta L))
       rw [hLeq] at h1
       have h2 : 3 ∣ Nat.card Z * Nat.card (inSubgroup (aschbacherSolvableCore 3) L) :=
         h1 ▸ hL3.mul_right _
       rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h2 with h | h
       · exact h
-      · exact absurd h (theta_solvable_and_not_dvd L).2
+      · exact absurd h (Item422Proof.inSubgroup_theta_solvable_coprime L).2
     have hBZ : B ≤ Subgroup.centralizer (Z : Set G) := fun β hβ =>
       Subgroup.mem_centralizer_iff.mpr fun z hz =>
         (Subgroup.mem_centralizer_iff.mp (hZB hz) β hβ).symm
@@ -108,7 +109,7 @@ theorem rank3II_6_5_two (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : PartTwoS
     have hE27 : Nat.card E = 27 := by rw [hEcard, hB9]
     have hEAL : E ≤ A ⊔ L :=
       sup_le (hBA.trans le_sup_left) (Subgroup.zpowers_le.mpr (le_sup_right (a := A) (hZL heZ)))
-    have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEab
+    have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab
     have hZ1 : Z ≠ ⊥ := residual_inf_centralizer_ne_bot hLp hLq hB3 hBC
     obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := Z) 2 (two_dvd_card_of_isPerfect hZp hZ1)
     set T := Subgroup.zpowers (t : G) with hT
@@ -124,7 +125,7 @@ theorem rank3II_6_5_two (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : PartTwoS
       rw [this, orderOf_one] at ht
       norm_num at ht
     have hBT : B ≤ Subgroup.centralizer (T : Set G) := by
-      rw [hT, centralizer_zpowers_eq]
+      rw [hT, centralizer_zpowers']
       intro β hβ
       exact Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp (hZB t.2) β hβ)
@@ -143,7 +144,7 @@ theorem rank3II_6_5_two (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : PartTwoS
     have hQ2 : IsPGroup 2 Q := CFSG.pCore_isPGroup.map _
     have hBQ : B ≤ Subgroup.normalizer (Q : Set G) :=
       hBT.trans (Subgroup.le_normalizer.trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map
           (CFSG.pCore 2 (Subgroup.centralizer (T : Set G)))))
     have hBS : B ≤ Subgroup.normalizer (S : Set G) :=
       (le_inf hBQ (hBb.trans Subgroup.le_normalizer)).trans
@@ -157,7 +158,7 @@ theorem rank3II_6_5_two (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : PartTwoS
         exact Nat.Coprime.pow_right k (by norm_num)
       exact CFSG.BenderSuzuki.ig1114_commutator_idempotent_of_coprime S B hcop hBS
     have hRb : R ≤ Subgroup.centralizer ({b} : Set G) := hRS.trans inf_le_right
-    have hBR : B ≤ Subgroup.normalizer (R : Set G) := le_normalizer_commutator_right S B
+    have hBR : B ≤ Subgroup.normalizer (R : Set G) := Subgroup.normalizer_commutator_ge_right S B
     obtain ⟨K, hK, hLbK⟩ :=
       exists_mem_thetaComponentsAt_residual_le h48 hG hAF ha₀A ha₀1 hbA hb1 hLa₀ (hBC hbB)
     have heq : inSubgroup perfectResidual ((L ⊓ Subgroup.centralizer {b}) ⊔
@@ -191,13 +192,13 @@ theorem rank3II_6_5_two (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : PartTwoS
       Subgroup.mem_centralizer_singleton_iff.mpr (hec b hbB).symm
     set X := R ⊔ θb with hX
     have hEX : E ≤ Subgroup.normalizer (X : Set G) := by
-      refine sup_le (le_normalizer_sup_of_conj ?_ ?_) ?_
+      refine sup_le (LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup ?_ ?_) ?_
       · intro β hβ x hx
         exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hBR hβ) x).mp hx)
       · intro β hβ x hx
         exact Subgroup.mem_sup_right
           ((Subgroup.mem_normalizer_iff.mp (le_normalizer_theta _ (hBb hβ)) x).mp hx)
-      · refine le_normalizer_sup_of_conj (A := Subgroup.zpowers e) ?_ ?_
+      · refine LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup (H := Subgroup.zpowers e) ?_ ?_
         · intro g hg r hr
           have hgK : g ∈ K := (Subgroup.zpowers_le.mpr heK) hg
           have hr' : r⁻¹ ∈ thetaQuotCentralizer K := inv_mem (hRKC hr)
@@ -213,7 +214,7 @@ theorem rank3II_6_5_two (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : PartTwoS
           exact Subgroup.mem_sup_right
             ((Subgroup.mem_normalizer_iff.mp (le_normalizer_theta _ hgb) x).mp hx)
     have hX3 : ¬ 3 ∣ Nat.card X := not_dvd_card_sup_of_isPGroup Nat.prime_three (by norm_num) hR2
-      (hRb.trans (le_normalizer_theta _)) (theta_solvable_and_not_dvd _).2
+      (hRb.trans (le_normalizer_theta _)) (Item422Proof.inSubgroup_theta_solvable_coprime _).2
     obtain ⟨P, hEP⟩ :=
       CFSG.RankThreeEvenClassification.Helpers.exists_normalized_sylow_in_prime_complement_subgroup
         3 Nat.prime_three E X hE3 hX3 hEX 2 Nat.prime_two
@@ -250,7 +251,7 @@ theorem rank3II_6_5_two (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : PartTwoS
     have hS1 : (S : Subgroup L).map L.subtype ≠ ⊥ := by
       rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective]
       exact Sylow.ne_bot_of_dvd_card S (two_dvd_card_of_isPerfect hLp hL1)
-    obtain ⟨x, hxA, hxB⟩ := IsConcreteLE.exists_of_lt hBlt
+    obtain ⟨x, hxA, hxB⟩ := exists_mem_notMem_of_lt hBlt
     obtain ⟨hEab, hEcard⟩ := isElemAbelian_sup_zpowers_three hBab hxB (hAab.2 x hxA)
       (fun β hβ => hcommA β (hBA hβ) x hxA)
     exact hkey _ hEab (by rw [hEcard, hB9]) le_sup_left

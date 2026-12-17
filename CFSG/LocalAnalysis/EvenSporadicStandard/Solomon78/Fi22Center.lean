@@ -3,7 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.AutModelRow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fi22Classes
 public import Certificates.Certificate25611
-public import Certificates.Certificate25612
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Sporadic.Fi22.UmovGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Fi22CenterInputs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -125,7 +129,7 @@ theorem fi22_outerCentre
           _ = (fi22ExtRep k * fi22ExtRep k) * y * (g⁻¹ * z * g) := by group
           _ = y * (g⁻¹ * z * g) := by rw [htt, one_mul]
     rcases centerInv_fi22_outer_rep hk3 hk _ (fi22P_le_R hz'P) hz'z' hz't hcent with h | h
-    · apply ne_one_of_orderOf_eq_two hz2
+    · apply OddStandard.Solomon75.sca_ne_one hz2
       calc z = g * (g⁻¹ * z * g) * g⁻¹ := by group
         _ = 1 := by rw [h]; group
     · apply hwP
@@ -139,7 +143,7 @@ theorem exists_commuting_rep_fi22
     {i j : ℕ} (hi : i < 3) (hj : j < 6) :
     ∃ x ∈ fi22P, (x * fi22ExtRep i * x⁻¹) * fi22ExtRep j =
       fi22ExtRep j * (x * fi22ExtRep i * x⁻¹) := by
-  have h := Certificates.certificate25612
+  have h := CertificateChecks.KernelSpor.Fi22Um.fi22UmovData_true
   simp only [fi22UmovData, List.all_eq_true, List.mem_range] at h
   exact umovWit_spec (fun T g hT hs => (siftP_iff hT).1 hs) (rep_tT (by omega))
     (rep_tT hj) (h i hi j hj)

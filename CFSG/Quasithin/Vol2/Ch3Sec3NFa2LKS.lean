@@ -81,7 +81,7 @@ theorem a2_ksBounds
   have hkey := a2_keyBounds hG1 hG2 hG3 h5 h7 h9 h128 h37 h38 h39 c ht htK
     (A := a2UH L T H K) (Z₀ := a2Z T ⊓ a2UH L T H K) (hUX |> fun _ =>
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (a2G2 K T)).to_le hUT) hUX hXU
-    (F7.le_normalizer_inf hZN hXU) inf_le_right hxK (by rw [hx3]; decide) hx
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hZN hXU) inf_le_right hxK (by rw [hx3]; decide) hx
   have hnorm : ∀ r ∈ pCoreOf 2 H, r ∈ Subgroup.normalizer (a2UH L T H K : Set G) := fun r hr =>
     hXU (c.H_le_G2 (CFSG.LieType.BorelTits.pCoreOf_le 2 H hr))
   have hUZ : a2UH L T H K ≤ Subgroup.normalizer (a2Z T : Set G) := hUX.trans hZN

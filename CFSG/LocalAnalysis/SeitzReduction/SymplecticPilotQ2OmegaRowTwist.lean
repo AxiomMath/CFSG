@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaRowO2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -17,7 +23,7 @@ variable [CharP K 2]
 
 theorem reflect_apply_of_map_eq_one_two {w : V} (hw : Q w = 1) (u : V) :
     reflect Q w u = u + polar Q w u • w := by
-  rw [reflect_apply (by rw [hw]; exact one_ne_zero), hw, div_one, omegaInv_sub_eq_add K]
+  rw [reflect_apply (by rw [hw]; exact one_ne_zero), hw, div_one, OrthogonalLagrangian.vec_sub_eq_add K]
 
 theorem reflect_mul_reflect_apply_two {x z : V} (hx : Q x = 1) (hz : Q z = 1)
     (hxz : polar Q x z = 1) (w : V) :
@@ -70,7 +76,7 @@ theorem exists_apply_eq_of_commute_reflect_mul [CharP K 2] [FiniteDimensional K 
     exact zero_ne_one hxz
   have hxz' : ∀ c : K, x ≠ c • z := by
     intro c h
-    rw [h, polar_smul_left_eq, polar_self_eq_two_mul, omegaInv_two_eq_zero, zero_mul,
+    rw [h, polar_smul_left_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K, zero_mul,
       mul_zero] at hxz
     exact zero_ne_one hxz
   obtain ⟨y, hyz, hyx⟩ := omegaInv_exists_polar_eq_zero_polar_eq_one hQ hz0 hxz'
@@ -119,7 +125,7 @@ theorem apply_eq_self_of_nonsingular (hK : Nat.card K = 2) (hQ : (polarBilin Q).
     (hcomm : ∀ g ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
       TauCeti.QuadraticMap.orthogonalGroup Q⁆, g v = v → A * g = g * A)
     {x : V} (hxv : polar Q v x = 0) (hx : Q x = 1) (hxne : x ≠ v) : A x = x := by
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hv0 : v ≠ 0 := by
     intro h
     rw [h, QuadraticMap.map_zero] at hv
@@ -130,18 +136,18 @@ theorem apply_eq_self_of_nonsingular (hK : Nat.card K = 2) (hQ : (polarBilin Q).
     exact zero_ne_one hx
   have hxv' : ∀ c : K, x ≠ c • v := by
     intro c h
-    rcases omegaTwo_eq_zero_or_eq_one hK c with rfl | rfl
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
     · rw [zero_smul] at h
       exact hx0 h
     · rw [one_smul] at h
       exact hxne h
   have hvx : polar Q x v = 0 := by rw [polar_comm, hxv]
-  have hvv : polar Q v v = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hvv : polar Q v v = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   obtain ⟨z₀, hz₀v, hz₀x⟩ := omegaInv_exists_polar_eq_zero_polar_eq_one hQ hv0 hxv'
   obtain ⟨z₁, hz₁v, hz₁x, hQz₁⟩ : ∃ z₁, polar Q v z₁ = 0 ∧ polar Q x z₁ = 1 ∧ Q z₁ = 1 := by
     have hvz₀ : polar Q v z₀ = 0 := by rw [polar_comm, hz₀v]
     have hxz₀ : polar Q x z₀ = 1 := by rw [polar_comm, hz₀x]
-    rcases omegaTwo_eq_zero_or_eq_one hK (Q z₀) with h0 | h1
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q z₀) with h0 | h1
     · refine ⟨z₀ + v, ?_, ?_, ?_⟩
       · rw [polar_add_right, hvz₀, hvv, add_zero]
       · rw [polar_add_right, hxz₀, hvx, add_zero]
@@ -153,7 +159,7 @@ theorem apply_eq_self_of_nonsingular (hK : Nat.card K = 2) (hQ : (polarBilin Q).
   obtain ⟨w, hwv, hwx, hwz, hw0, hQw⟩ : ∃ w, polar Q v w = 0 ∧ polar Q x w = 0 ∧
       polar Q z₁ w = 0 ∧ w ≠ 0 ∧ Q w = 0 := by
     have hu0 : u ≠ 0 := fun h => huspan (h ▸ Submodule.zero_mem _)
-    rcases omegaTwo_eq_zero_or_eq_one hK (Q u) with h0 | h1
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q u) with h0 | h1
     · exact ⟨u, huv, hux, huz, hu0, h0⟩
     · refine ⟨u + v, by rw [polar_add_right, huv, hvv, add_zero],
         by rw [polar_add_right, hux, hvx, add_zero], by rw [polar_add_right, huz, hz₁v', add_zero],
@@ -176,8 +182,8 @@ theorem apply_eq_self_of_nonsingular (hK : Nat.card K = 2) (hQ : (polarBilin Q).
     (hcomm _ (reflect_mul_reflect_mem_omega hx hQz₂ hz₂x) (hfix hz₂v))
   have e : c₁ • x + c₂ • z₁ = d₁ • x + d₂ • z₁ + d₂ • w := by
     rw [← h1, h2', hz₂, smul_add, add_assoc]
-  have hxx : polar Q x x = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
-  have hz₁z₁ : polar Q z₁ z₁ = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hxx : polar Q x x = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
+  have hz₁z₁ : polar Q z₁ z₁ = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hz₁x' : polar Q z₁ x = 1 := by rw [polar_comm, hz₁x]
   have ex := congrArg (polar Q x) e
   have ez := congrArg (polar Q z₁) e
@@ -200,8 +206,8 @@ theorem apply_eq_self_of_mem_perp (hK : Nat.card K = 2) (hQ : (polarBilin Q).Non
     (hcomm : ∀ g ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
       TauCeti.QuadraticMap.orthogonalGroup Q⁆, g v = v → A * g = g * A)
     {x : V} (hxv : polar Q v x = 0) : A x = x := by
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
-  have hvv : polar Q v v = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
+  have hvv : polar Q v v = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hnons : ∀ y, polar Q v y = 0 → Q y = 1 → y ≠ v → A y = y := fun y hy hQy hyv =>
     apply_eq_self_of_nonsingular hK hQ hdim hv hcomm hy hQy hyv
   have hsing : ∀ y, polar Q v y = 0 → Q y = 0 → A y = y := by
@@ -214,7 +220,7 @@ theorem apply_eq_self_of_mem_perp (hK : Nat.card K = 2) (hQ : (polarBilin Q).Non
     have hvS : v ∈ Submodule.span K ({y, v} : Set V) := Submodule.subset_span (by simp)
     obtain ⟨n₁, hn₁v, hn₁y, hQn₁, hn₁ne, hn₁ne'⟩ : ∃ n₁, polar Q v n₁ = 0 ∧ polar Q y n₁ = 0 ∧
         Q n₁ = 1 ∧ n₁ ≠ v ∧ n₁ ≠ y + v := by
-      rcases omegaTwo_eq_zero_or_eq_one hK (Q u) with h0 | h1
+      rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q u) with h0 | h1
       · refine ⟨u + v, by rw [polar_add_right, huv, hvv, add_zero],
           by rw [polar_add_right, huy, hyv', add_zero], ?_, fun h => huspan ?_, fun h => huspan ?_⟩
         · rw [QuadraticMap.map_add Q, h0, hv, polar_comm, huv, zero_add, add_zero]
@@ -238,7 +244,7 @@ theorem apply_eq_self_of_mem_perp (hK : Nat.card K = 2) (hQ : (polarBilin Q).Non
     obtain ⟨u, huv, -, -, huspan⟩ := exists_perp_three_not_mem_span (Q := Q) v v v v v hdim
     have hvS : v ∈ Submodule.span K ({v, v} : Set V) := Submodule.subset_span (by simp)
     obtain ⟨s, hsv, hQs, hs0⟩ : ∃ s, polar Q v s = 0 ∧ Q s = 0 ∧ s ≠ 0 := by
-      rcases omegaTwo_eq_zero_or_eq_one hK (Q u) with h0 | h1
+      rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q u) with h0 | h1
       · exact ⟨u, huv, h0, fun h => huspan (h ▸ Submodule.zero_mem _)⟩
       · refine ⟨u + v, by rw [polar_add_right, huv, hvv, add_zero], ?_, fun h => huspan ?_⟩
         · rw [QuadraticMap.map_add Q, h1, hv, polar_comm, huv, add_zero, CharTwo.add_self_eq_zero]
@@ -250,7 +256,7 @@ theorem apply_eq_self_of_mem_perp (hK : Nat.card K = 2) (hQ : (polarBilin Q).Non
     have hvsne : v + s ≠ v := fun h => hs0 (add_eq_left.1 h)
     calc A v = A (v + s) - A s := by rw [map_add, add_sub_cancel_right]
       _ = v := by rw [hnons _ hvs hQvs hvsne, hsing s hsv hQs, add_sub_cancel_right]
-  rcases omegaTwo_eq_zero_or_eq_one hK (Q x) with h0 | h1
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q x) with h0 | h1
   · exact hsing x hxv h0
   · by_cases hxv' : x = v
     · rw [hxv']
@@ -283,7 +289,7 @@ theorem eq_one_or_eq_reflect_of_perp (hK : Nat.card K = 2) (hQ : (polarBilin Q).
     rw [polar_sub_right, polar_smul_right_eq] at h0
     rw [polar_sub_left, polar_smul_left_eq]
     linear_combination h0
-  rcases omegaTwo_eq_zero_or_eq_one hK (polar Q (A y - y) y) with h0 | h1
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (polar Q (A y - y) y) with h0 | h1
   · left
     have hAy : A y = y := by
       rw [h0, zero_smul] at hd

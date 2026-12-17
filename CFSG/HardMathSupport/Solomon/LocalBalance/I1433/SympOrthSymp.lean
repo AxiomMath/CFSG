@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.SympOrthUnitary
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.SympAut
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SympInnerExport
 import CFSG.RankThree.PartOne.KC.SymplecticInnerPlane
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,7 +44,7 @@ theorem sympl_inner_of_mem_commutator {ℓ f r : ℕ} {K : Type} [Field K] (hℓ
     Nat.prime_three (by norm_num) hD hβ'
   refine ⟨e.symm t, ?_⟩
   apply (MulAut.congr e).injective
-  rw [congr_conj_apply_so, MulEquiv.apply_symm_apply, ht]
+  rw [congr_conj_eq, MulEquiv.apply_symm_apply, ht]
 
 @[expose] noncomputable def sympPi {r : ℕ} {K : Type} [Field K] {S : Type} [Group S]
     (e : S ≃* StatedProj (StatedSp r K)) : StatedSp r K →* S :=
@@ -75,7 +76,7 @@ theorem sympl_perfectInLayer {ℓ f r : ℕ} {K : Type} [Field K] (hℓ : ℓ.Pr
     PerfectInLayer (MulAut.conj y) := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact pow_ne_zero _ hℓ.ne_zero)
   refine LieSemisimple.perfectInLayer_of_congr e _ ?_
-  rw [congr_conj_apply_so]
+  rw [congr_conj_eq]
   have hey : (e y) ^ 3 = 1 := by rw [← map_pow, hy, map_one]
   obtain ⟨x, hx, hx3⟩ := LieSemisimple.exists_proj_eq_pow_eq_one_sp (by omega)
     Nat.prime_three (by norm_num) hey
@@ -133,17 +134,6 @@ theorem sympBlockRestrict_self {r : ℕ} {K : Type} [Field K] (X : StatedSp r K)
   rw [coe_root_smul_primaryComponent]
   exact blockApply_sympBlockRestrict X c (selfCentralizer X) u.1 u.2
 
-
-theorem exists_noncomm_of_isQuasisimple {P : Type*} [Group P] (h : CFSG.IsQuasisimple P) :
-    ∃ a b : P, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h.2.2
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h' => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h'])⟩
-
-theorem spSupported_le_centralizer {r : ℕ} {K : Type} [Field K] (X : StatedSp r K) (O : Set K[X]) :
-    spSupported X O ≤ Subgroup.centralizer ({X} : Set (StatedSp r K)) := fun _g hg =>
-  Subgroup.mem_centralizer_singleton_iff.mpr (mem_spSupported.mp hg).1
 
 theorem eq_one_of_mem_spSupported_fixed {r ℓ f : ℕ} {K : Type} [Field K] {x : StatedSp r K}
     {a : StatedProj (StatedSp r K)} (blocks : SpPrimaryBlocks ℓ f 3 x a)
@@ -210,7 +200,7 @@ theorem sympl_hasLowRankBlock {ℓ f r : ℕ} {K : Type} [Field K] (hℓ : ℓ.P
     hcomm i.1 i.2 j.1 j.2 (fun h => hij (Subtype.ext h)) a ha b hb
   have htame : ∀ i, CFSG.IsQuasisimple ↥⁅A i, A i⁆ ∨ Group.IsSolvable ↥(A i) := fun O =>
     LieSemisimple.quasisimple_or_solvable_spSupported (by norm_num) hq hsq blocks O
-  have hfix := fixSubgroup_conj_eq_centralizer_so (sympPi e X)
+  have hfix := Coordinator.b3Lie_fixSubgroup_conj (sympPi e X)
   have hJ' : IsComponentOf J (fixSubgroup (MulAut.conj (sympPi e X))) := by rw [hfix]; exact hJ
   obtain ⟨i, hiq, hJi⟩ := LieComp.components_conj_of_orbit_family (sympPi e)
     (sympPi_surjective e) (sympPi_ker_le_center e) X A hc hjoin htame J hJ'
@@ -234,7 +224,7 @@ theorem sympl_hasLowRankBlock {ℓ f r : ℕ} {K : Type} [Field K] (hℓ : ℓ.P
   have hnonab : ∃ g₁ ∈ ⁅spSupported X {c, reciprocalPolynomial c},
       spSupported X {c, reciprocalPolynomial c}⁆, ∃ g₂ ∈ ⁅spSupported X {c, reciprocalPolynomial c},
       spSupported X {c, reciprocalPolynomial c}⁆, g₁ * g₂ ≠ g₂ * g₁ := by
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple hiq
+    obtain ⟨a, b, hab⟩ := ChevQ.E6Three.shiftQs_exists_noncomm hiq
     exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩
   by_cases hc1 : c = Polynomial.X - 1
   ·

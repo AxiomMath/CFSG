@@ -5,6 +5,10 @@ public import CFSG.Quasithin.H13.VolIC113
 public import CFSG.Quasithin.Background.C129NativeSet
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Sub
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,82 +19,14 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSylowTwoOf_sup_of_inf {R K : Subgroup G} (hR : IsPGroup 2 R)
-    (hRK : R ≤ Subgroup.normalizer (K : Set G)) (h : IsSylowTwoOf (R ⊓ K) K) :
-    IsSylowTwoOf R (K ⊔ R) := by
-  rw [A4.isSylowTwoOf_iff_maximal]
-  refine ⟨le_sup_right, hR, fun P hPH hP hRP => ?_⟩
-  intro t ht
-  have htH : t ∈ R ⊔ K := by rw [sup_comm]; exact hPH ht
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right R K hRK] at htH
-  obtain ⟨r, hr, k, hk, rfl⟩ := htH
-  have hkP : k ∈ P := by
-    have := P.mul_mem (P.inv_mem (hRP hr)) ht
-    simpa using this
-  have hmax := ((A4.isSylowTwoOf_iff_maximal).mp h).2.2 (P ⊓ K) inf_le_right (hP.to_inf_left)
-    (le_inf (inf_le_left.trans hRP) inf_le_right)
-  have hkR : k ∈ R := (hmax ⟨hkP, hk⟩).1
-  exact R.mul_mem hr hkR
-
-omit [Finite G] in
-theorem inf_normalizer_le_cgsIn_of_char {X T C : Subgroup G} (hCT : C ≤ T) (hC : C ≠ ⊥)
-    (hchar : (C.subgroupOf T).Characteristic) :
-    X ⊓ Subgroup.normalizer (C : Set G) ≤ cgsIn X T :=
-  le_iSup_of_le C (le_iSup_of_le hCT (le_iSup_of_le hC (le_iSup_of_le hchar le_rfl)))
-
-omit [Finite G] in
-theorem mem_normalizer_inf_of {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun h => ?_
-  constructor
-  · intro hh
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hA h).mp hh.1,
-      (Subgroup.mem_normalizer_iff.mp hB h).mp hh.2⟩
-  · intro hh
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hA h).mpr hh.1,
-      (Subgroup.mem_normalizer_iff.mp hB h).mpr hh.2⟩
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) : g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) :
-      Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem omegaOneCenterOf_ne_bot {T : Subgroup G} (hT : IsPGroup 2 T) (hT0 : T ≠ ⊥) :
-    omegaOneCenterOf T ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial T := (Subgroup.nontrivial_iff_ne_bot T).mpr hT0
-  have hZ : Nontrivial (Subgroup.center T) := hT.center_nontrivial
-  have h2 : 2 ∣ Nat.card (Subgroup.center T) := by
-    obtain ⟨k, hk⟩ := (hT.to_subgroup (Subgroup.center T)).exists_card_eq
-    have h1 : 1 < Nat.card (Subgroup.center T) := Finite.one_lt_card
-    rw [hk] at h1 ⊢
-    exact dvd_pow_self 2 (by rintro rfl; simp at h1)
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center T) 2 h2
-  intro hbot
-  have hzmem : ((z : T) : G) ∈ omegaOneCenterOf T := by
-    refine Subgroup.subset_closure ⟨?_, ?_⟩
-    · refine ⟨(z : T).2, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
-      have := Subgroup.mem_center_iff.mp z.2 ⟨x, hx⟩
-      exact congrArg (fun w : T => (w : G)) this
-    · have h3 : (z : Subgroup.center T) ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-      have h4 := congrArg (fun w : Subgroup.center T => ((w : T) : G)) h3
-      simpa using h4
-  rw [hbot, Subgroup.mem_bot] at hzmem
-  have h5 : z = 1 := Subtype.ext (Subtype.ext hzmem)
-  rw [h5, orderOf_one] at hz
-  exact absurd hz (by norm_num)
-
 theorem ne_bot_of_isBlock2 {X T L : Subgroup G} (hT : IsSylowTwoOf T X) (hL : IsBlock2 X L) :
     T ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLs : IsShort2 L := hL.1
   intro hbot
   have hU : blockU L ≤ T :=
-    ((C1.blockU_le_blockQ hLs).trans (A4.pCoreOf_le_of_subnormal 2 (IsBlock2.isSubnormal hL))).trans
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+    ((Ch4.G2Ru.blockU_le_blockQ hLs).trans (A4.pCoreOf_le_of_subnormal 2 (IsBlock2.isSubnormal hL))).trans
+      (pCoreOf_le_of_isSylowTwoOf hT)
   rw [hbot] at hU
   obtain ⟨hlt, -⟩ := hLs.2.2.2.2
   exact absurd (lt_of_lt_of_le hlt (hU.trans bot_le)) (lt_irrefl _)
@@ -109,7 +45,7 @@ theorem normalizer_inf_le_of_alt5 {X T M L : Subgroup G} (hX : CharTwo X)
       ((Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le 2 X)).mpr
         (le_normalizer_pCoreOf 2 X)) (pCoreOf_isPGroup 2 X)
       (L246C127.le_closure_oddPPow hLs.1)
-  have hOT : pCoreOf 2 X ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+  have hOT : pCoreOf 2 X ≤ T := pCoreOf_le_of_isSylowTwoOf hT
   have hT0 : T ≠ ⊥ := ne_bot_of_isBlock2 hT hL
   set T₁ := T ⊓ Subgroup.normalizer (L : Set G) with hT₁
   have hT₁L : T₁ ⊓ L = T ⊓ L := by
@@ -125,11 +61,11 @@ theorem normalizer_inf_le_of_alt5 {X T M L : Subgroup G} (hX : CharTwo X)
   obtain ⟨hQ, hUC⟩ := stmtC113c G L P hPsyl hPN hLs h5
   intro y hy
   obtain ⟨hyL, hyN⟩ := hy
-  have hΩT : omegaOneCenterOf T ≤ T := C1GN.omegaOneCenterOf_le_self T
-  refine hcgs (inf_normalizer_le_cgsIn_of_char hΩT
-    (omegaOneCenterOf_ne_bot hT.2.1 hT0) (Setup.characteristic_omegaOneCenterOf T)
+  have hΩT : omegaOneCenterOf T ≤ T := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T
+  refine hcgs (L246.C123.le_cgsIn_of_char hΩT
+    (LocalAnalysis.WeakClosure81.omegaOneCenterOf_ne_bot' hT.2.1 hT0) (Setup.characteristic_omegaOneCenterOf T)
     ⟨hL.2.1 hyL, ?_⟩)
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hLs).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (Ch4.G2Ru.blockU_le_blockQ hLs).trans (Setup.Campbell.blockQ_le_self L)
   have hUcent : blockU L ≤ Subgroup.centralizer
       ((P ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := fun u hu =>
     Subgroup.mem_centralizer_iff.mpr fun c hc =>
@@ -149,7 +85,7 @@ theorem normalizer_inf_le_of_alt5 {X T M L : Subgroup G} (hX : CharTwo X)
       refine le_pCoreOf_of_le_normalizer 2 (inf_le_right : pCoreOf 2 X ⊓ (L ⊔ T₁) ≤ L ⊔ T₁)
         (fun g hg => ?_) ((pCoreOf_isPGroup 2 X).to_le inf_le_left) ⟨hzO, ?_⟩
       · have hgX : g ∈ X := sup_le hL.2.1 (inf_le_left.trans hT.1) hg
-        exact mem_normalizer_inf_of (le_normalizer_pCoreOf 2 X hgX) (Subgroup.le_normalizer hg)
+        exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_pCoreOf 2 X hgX) (Subgroup.le_normalizer hg)
       · exact Subgroup.mem_sup_right ⟨hzT, hOL hzO⟩
     rw [hQ] at hzQ
     have hzQ' : z ∈ ((blockU L ⊔ (P ⊓ Subgroup.centralizer (L : Set G)) : Subgroup G) :
@@ -171,7 +107,7 @@ theorem normalizer_inf_le_of_alt5 {X T M L : Subgroup G} (hX : CharTwo X)
     calc y * (u * c) * y⁻¹ = (y * u * y⁻¹) * (y * c * y⁻¹) := by group
       _ = u * c := by rw [hyu, hyc]; group
   refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun w hw => ?_)
-  have hwZ : w ∈ centerOf T := C1GN.omegaOneCenterOf_le_centerOf T hw
+  have hwZ : w ∈ centerOf T := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hw
   have h1 := hcent w hwZ
   calc w * y = y * w * y⁻¹ * y := by rw [h1]
     _ = y * w := by group
@@ -189,68 +125,6 @@ theorem thompsonJ_eq_of_le {S R : Subgroup G} (hJ : thompsonJ S ≤ R) (hRS : R 
     exact (hA₀.2.2 B hBS hB).trans (hA.2.2 A₀ (hSR A₀ hA₀).1 hA₀.2.1)
   unfold thompsonJ
   exact iSup_congr fun A => iSup_congr_Prop (hiff A) fun _ => rfl
-
-omit [Finite G] in
-theorem thompsonJ_le_self (S : Subgroup G) : thompsonJ S ≤ S :=
-  iSup₂_le fun _ hA => hA.1
-
-omit [Finite G] in
-theorem thompsonJ_le_baum' (S : Subgroup G) : thompsonJ S ≤ baum S := by
-  refine le_inf (thompsonJ_le_self S) fun j hj => Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
-  have hxZ : x ∈ centerOf (thompsonJ S) :=
-    C1GN.omegaOneCenterOf_le_centerOf (thompsonJ S) hx
-  exact (Subgroup.mem_centralizer_iff.mp hxZ.2 j hj).symm
-
-omit [Finite G] in
-theorem mem_normalizer_thompsonJ {Y : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((thompsonJ Y : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  have h := thompsonJ_map_mulEquiv (MulAut.conj g) Y
-  rw [show (MulAut.conj g).toMonoidHom = (MulAut.conj g : G →* G) from rfl] at h
-  rw [h, hg]
-
-theorem thompsonJ_ne_bot {T : Subgroup G} (hT : IsPGroup 2 T) (hT0 : T ≠ ⊥) :
-    thompsonJ T ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial T := (Subgroup.nontrivial_iff_ne_bot T).mpr hT0
-  have h2 : 2 ∣ Nat.card T := by
-    obtain ⟨k, hk⟩ := hT.exists_card_eq
-    have h1 : 1 < Nat.card T := Finite.one_lt_card
-    rw [hk] at h1 ⊢
-    exact dvd_pow_self 2 (by rintro rfl; simp at h1)
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := T) 2 h2
-  obtain ⟨A, hA⟩ := exists_isMaxElemAbelian T
-  have hE : IsElemAbelian 2 (Subgroup.zpowers (t : G)) := by
-    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-    · obtain ⟨_, ⟨i, rfl⟩⟩ := a
-      obtain ⟨_, ⟨j, rfl⟩⟩ := b
-      apply Subtype.ext
-      simp only [Subgroup.coe_mul]
-      rw [← zpow_add, ← zpow_add, add_comm]
-    · obtain ⟨i, rfl⟩ := hx
-      have ht2 : (t : G) ^ 2 = 1 := by
-        have := congrArg Subtype.val (pow_orderOf_eq_one t)
-        rw [ht] at this
-        simpa using this
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht2, one_zpow]
-  have hle : Subgroup.zpowers (t : G) ≤ T := (Subgroup.zpowers_le).mpr t.2
-  have hcard := hA.2.2 _ hle hE
-  have htne : (t : G) ≠ 1 := by
-    intro h1
-    have : t = 1 := Subtype.ext h1
-    rw [this, orderOf_one] at ht
-    exact absurd ht (by norm_num)
-  have hz : 1 < Nat.card (Subgroup.zpowers (t : G)) := by
-    rw [Nat.card_zpowers, orderOf_submonoid t]
-    rw [ht]
-    norm_num
-  intro hbot
-  have hAb : A = ⊥ := by
-    rw [eq_bot_iff, ← hbot]
-    exact le_iSup₂_of_le A hA le_rfl
-  rw [hAb, Subgroup.card_bot] at hcard
-  omega
 
 omit [Finite G] in
 theorem not_le_normalizer_of_sl2Model {L S : Subgroup G} (hS : IsSylowTwoOf S L)
@@ -309,16 +183,16 @@ theorem isMinimalParabolic_sup {L R : Subgroup G} (hR : IsPGroup 2 R)
       ((L ⊓ Subgroup.normalizer ((R ⊓ L : Subgroup G) : Set G) : Subgroup G) : Set G) := by
     intro r hr
     have hrRL : r ∈ Subgroup.normalizer ((R ⊓ L : Subgroup G) : Set G) :=
-      mem_normalizer_inf_of (Subgroup.le_normalizer hr) (hRN hr)
-    exact mem_normalizer_inf_of (hRN hr) (Subgroup.le_normalizer hrRL)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hr) (hRN hr)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hRN hr) (Subgroup.le_normalizer hrRL)
   have hKset : (K : Set G) = ((L ⊓ Subgroup.normalizer ((R ⊓ L : Subgroup G) : Set G) :
       Subgroup G) : Set G) * (R : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left _ R hRB
-  refine ⟨isSylowTwoOf_sup_of_inf hR hRN (by rwa [inf_comm, inf_comm L]), fun h => hnot ?_,
+  refine ⟨A5.S2.isSylow_sup_of_inf hR hRN (by rwa [inf_comm, inf_comm L]), fun h => hnot ?_,
     K, le_sup_right, lt_of_le_of_ne (sup_le (inf_le_left.trans le_sup_left) le_sup_right) ?_,
     fun X hRX hX => ?_⟩
   · intro l hl
-    exact mem_normalizer_inf_of (h (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
   · intro hKeq
     apply hnot
     intro l hl
@@ -360,7 +234,7 @@ theorem normalizer_inf_le_of_lin2 {X T M L : Subgroup G}
   have hJN : thompsonJ T ≤ Subgroup.normalizer (L : Set G) := by
     have h := Subgroup.normalizer_commutator_ge_right L (thompsonJ T)
     rwa [hJ] at h
-  have hJT₁ : thompsonJ T ≤ T₁ := le_inf (thompsonJ_le_self T) hJN
+  have hJT₁ : thompsonJ T ≤ T₁ := le_inf (S152Fin.thompsonJ_le_left T) hJN
   have hJeq : thompsonJ T₁ = thompsonJ T := thompsonJ_eq_of_le hJT₁ inf_le_left
   have hT₁2 : IsPGroup 2 T₁ := hT.2.1.to_le inf_le_left
   have hT₁N : T₁ ≤ Subgroup.normalizer (L : Set G) := inf_le_right
@@ -387,22 +261,22 @@ theorem normalizer_inf_le_of_lin2 {X T M L : Subgroup G}
   have hYL : T ⊓ L = Y ⊓ L :=
     hYLsyl.eq_of_le (le_inf (inf_le_left.trans (hYT₁.trans inf_le_left)) inf_le_right)
       inf_le_right (hT.2.1.to_le inf_le_left)
-  have hO : pCoreOf 2 (L ⊔ Y) ≤ Y := B6.pCoreOf_two_le_of_isSylowTwoOf hBsyl
+  have hO : pCoreOf 2 (L ⊔ Y) ≤ Y := pCoreOf_le_of_isSylowTwoOf hBsyl
   have hYeq : Y = (T ⊓ L) ⊔ pCoreOf 2 (L ⊔ Y) := by
     refine le_antisymm ?_ (sup_le (hYL ▸ inf_le_left) hO)
     rw [hYL]
     exact hBle
   have hJY : thompsonJ Y = thompsonJ T := by
-    rw [thompsonJ_eq_of_le (thompsonJ_le_baum' T₁) inf_le_left, hJeq]
+    rw [thompsonJ_eq_of_le (C1GN.thompsonJ_le_baum T₁) inf_le_left, hJeq]
   intro y hy
   have hyY : y ∈ Subgroup.normalizer (Y : Set G) := by
     rw [hYeq]
-    exact mem_normalizer_sup hy.2 (le_normalizer_pCoreOf 2 (L ⊔ Y) (Subgroup.mem_sup_left hy.1))
+    exact mem_normalizer_sup_of_mem hy.2 (le_normalizer_pCoreOf 2 (L ⊔ Y) (Subgroup.mem_sup_left hy.1))
   have hyJ : y ∈ Subgroup.normalizer ((thompsonJ T : Subgroup G) : Set G) := by
     rw [← hJY]
-    exact mem_normalizer_thompsonJ hyY
-  exact hcgs (inf_normalizer_le_cgsIn_of_char (thompsonJ_le_self T)
-    (thompsonJ_ne_bot hT.2.1 (ne_bot_of_isBlock2 hT hL)) (Setup.characteristic_thompsonJ T)
+    exact CFSG.Quasithin.H13.mem_normalizer_thompsonJ_of_mem_normalizer hyY
+  exact hcgs (L246.C123.le_cgsIn_of_char (S152Fin.thompsonJ_le_left T)
+    (thompsonJ_ne_bot' hT.2.1 (ne_bot_of_isBlock2 hT hL)) (Setup.characteristic_thompsonJ T)
     ⟨hL.2.1 hy.1, hyJ⟩)
 
 theorem isBorelOfBlock_of_isChi0Block {X T M L : Subgroup G}
@@ -415,7 +289,7 @@ theorem isBorelOfBlock_of_isChi0Block {X T M L : Subgroup G}
   split_ifs at hU ⊢ with hc
   · exact hU
   · have h3 : ¬ IsAltType L 3 := fun h3 =>
-      hc (C2Six.natCard_pCore_quotient_of_isAltType_three h3)
+      hc (Sec77.card_quot_of_isAltType_three h3)
     have hmod : (∃ n : ℕ, 1 < n ∧ IsLin2Type L n) ∨ IsAltType L 5 := by
       rcases hL.2 with h | h3' | h5
       · exact Or.inl h

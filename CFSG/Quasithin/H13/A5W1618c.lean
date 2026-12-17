@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A5W1618b
 public import CFSG.Quasithin.Background.FFC4G2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,36 +15,12 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.A5Model
 
 local notation "StSL" => Assembly.LowTwoRank.StatedSL
 
-theorem exists_orderOf_four_alt6 : ∃ x : ↥(alternatingGroup (Fin 6)), orderOf x = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let σ : Equiv.Perm (Fin 6) := Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3 * Equiv.swap 4 5
-  have hσ : σ ∈ alternatingGroup (Fin 6) := Equiv.Perm.mem_alternatingGroup.mpr (by decide)
-  refine ⟨⟨σ, hσ⟩, ?_⟩
-  rw [Subgroup.orderOf_mk]
-  have h1 : ¬ σ ^ 2 ^ 1 = 1 := by decide
-  have h2 : σ ^ 2 ^ (1 + 1) = 1 := by decide
-  exact orderOf_eq_prime_pow h1 h2
-
-theorem card_sl2_lt {k n : ℕ} (h : k < n) : 2 ^ k * (4 ^ k - 1) < 2 ^ n * (4 ^ n - 1) := by
-  have h1 : 2 ^ k < 2 ^ n := Nat.pow_lt_pow_right (by norm_num) h
-  have h2 : 4 ^ k < 4 ^ n := Nat.pow_lt_pow_right (by norm_num) h
-  have h3 : 1 ≤ 4 ^ k := Nat.one_le_pow _ _ (by norm_num)
-  have h4 : 4 ^ k - 1 < 4 ^ n - 1 := by omega
-  calc 2 ^ k * (4 ^ k - 1) ≤ 2 ^ n * (4 ^ k - 1) := Nat.mul_le_mul_right _ h1.le
-    _ < 2 ^ n * (4 ^ n - 1) := Nat.mul_lt_mul_of_pos_left h4 (by positivity)
-
-theorem eq_of_card_sl2 {k n : ℕ} (h : 2 ^ k * (4 ^ k - 1) = 2 ^ n * (4 ^ n - 1)) : k = n := by
-  rcases Nat.lt_trichotomy k n with hlt | heq | hgt
-  · exact absurd h (card_sl2_lt hlt).ne
-  · exact heq
-  · exact absurd h (card_sl2_lt hgt).ne'
-
 theorem card_sl2_gt {n : ℕ} (hn : 3 ≤ n) : 120 < 2 ^ n * (4 ^ n - 1) := by
   calc 120 < 2 ^ 3 * (4 ^ 3 - 1) := by norm_num
     _ ≤ 2 ^ n * (4 ^ n - 1) := by
       rcases Nat.eq_or_lt_of_le hn with h3 | h3
       · rw [← h3]
-      · exact (card_sl2_lt h3).le
+      · exact (card_psl_lt h3).le
 
 variable {V : Type} [CommGroup V] [Finite V]
 
@@ -52,16 +32,16 @@ theorem piece_natural_real {G₁ : Subgroup (MulAut V)} {W C : Subgroup V} {F : 
   rcases hp with ⟨hW, ⟨k, K, _, _, hK, π, hπ⟩ | ⟨π, hπ⟩ | ⟨m, K, _, _, hK, π, hπ⟩⟩ |
     ⟨-, m, K, _, _, hK, I, π, -, -, -, hreal⟩ | ⟨⟨e₃⟩, -⟩
   · exact ⟨hW, k, K, inferInstance, inferInstance, π, hK, hπ⟩
-  · exact (false_of_injective_four e (FFC.injective_of_faithful_sec (FFC.symDn_faithful le_rfl) hπ)
+  · exact (false_of_injective_four e (FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful le_rfl) hπ)
       orderOf_cycle4).elim
-  · have : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK
+  · have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨γ, hγ⟩ := exists_orderOf_four_statedSL3 (K := K)
     exact (false_of_injective_four e
-      (FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ) hγ).elim
-  · have : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK
+      (FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ) hγ).elim
+  · have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨γ, hγ⟩ := exists_orderOf_four_statedSL3 (K := K)
     exact (false_of_injective_four e
-      (FFC.injective_of_faithful_sec (FFModel.nat_faithful _) (hreal 0)) hγ).elim
+      (FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0)) hγ).elim
   · obtain ⟨γ, hγ⟩ := exists_orderOf_four_statedSL3 (K := ZMod 2)
     exact (false_of_injective_four e (π := e₃.symm.toMonoidHom) e₃.symm.injective hγ).elim
 
@@ -73,12 +53,12 @@ theorem mem_of_pow_three {Γ : Type} [Group Γ] [Finite Γ] {J L T : Subgroup Γ
   have hTJ : T ≤ J := hJ ▸ le_sup_right
   have hidx : ∃ k : ℕ, (L.subgroupOf J).index = 2 ^ k := by
     have hTN : T ≤ Subgroup.normalizer (L : Set Γ) := fun t ht =>
-      B6.mem_normalizer_of_forall_mem (fun l hl => hLn t (hTJ ht) l hl) fun l hl => by
+      r5e_mem_normalizer_of_conj (fun l hl => hLn t (hTJ ht) l hl) fun l hl => by
         have := hLn t⁻¹ (J.inv_mem (hTJ ht)) l hl
         rwa [inv_inv] at this
     have h1 : L.relIndex (L ⊔ T) = (L ⊓ T).relIndex T := by
       rw [sup_comm, inf_comm]
-      exact (A4.relIndex_sup_eq_of_le_normalizer' hTN).trans (Subgroup.inf_relIndex_left T L).symm
+      exact (relIndex_sup_of_le_normalizer_ctl hTN).trans (Subgroup.inf_relIndex_left T L).symm
     have h2 : (L ⊓ T).relIndex T ∣ Nat.card ↥T :=
       Subgroup.index_dvd_card ((L ⊓ T).subgroupOf T)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -128,18 +108,18 @@ theorem eq_factor_of_sl2 {G N : Subgroup (MulAut V)} (hf : B56FactorList ↥G) (
     (hNn : ∀ x ∈ G, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hq : CFSG.IsQuasisimple ↥N) {F : Type}
     [Field F] [Finite F] {n : ℕ} (hn : 3 ≤ n) (hF : Nat.card F = 2 ^ n)
     (e : ↥N ≃* ↥(StSL 2 F)) : N = G := by
-  have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hcardN : Nat.card ↥N = 2 ^ n * (4 ^ n - 1) := by
-    rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow hF]
+    rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two hF]
   have hle : Nat.card ↥N ≤ Nat.card ↥G := Subgroup.card_le_of_le hNG
   rcases hf with ⟨k, K, _, _, hk1, hK, ⟨eG⟩⟩ | ⟨⟨eG⟩⟩ | ⟨m, K, _, _, hm1, hmodd, hK, ⟨eG⟩⟩
-  · have hcharK : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK
+  · have hcharK : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     rcases Nat.lt_or_ge k 2 with hk | hk
     · exfalso
       have hk1' : k = 1 := by omega
       subst hk1'
       have hG : Nat.card ↥G = 6 := by
-        rw [Nat.card_congr eG.toEquiv, R3c.card_statedSL_two_pow hK]
+        rw [Nat.card_congr eG.toEquiv, SmithD321.card_statedSL_two hK]
         norm_num
       have := card_sl2_gt hn
       omega
@@ -148,7 +128,7 @@ theorem eq_factor_of_sl2 {G N : Subgroup (MulAut V)} (hf : B56FactorList ↥G) (
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
       exact eq_of_normal_simple hNG hNn hq
-        (@MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo h4) eG)
+        (@MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 h4) eG)
   · exfalso
     have hG : Nat.card ↥G = 120 := by
       rw [Nat.card_congr eG.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -156,7 +136,7 @@ theorem eq_factor_of_sl2 {G N : Subgroup (MulAut V)} (hf : B56FactorList ↥G) (
     have := card_sl2_gt hn
     omega
   · exfalso
-    have hcharK : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK
+    have hcharK : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hs := @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_three_odd hK hmodd)
       eG
     have hNG' := eq_of_normal_simple hNG hNn hq hs
@@ -174,17 +154,17 @@ theorem sl2_natural_of_b56
       (π : ↥(StSL 2 K) →* ↥N), Nat.card K = 2 ^ n ∧ N ⊔ G₂ = J ∧ N ⊓ G₂ = ⊥ ∧
       (∀ a ∈ N, ∀ b ∈ G₂, a * b = b * a) ∧ (FFModel.nat (StSL 2 K)).RealizesVia N U C π ∧
       (∀ g ∈ N, ∀ c ∈ C, g c = c) ∧ (∀ g ∈ N, ∀ v : V, g v * v⁻¹ ∈ U) := by
-  have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hcardN : Nat.card ↥N = 2 ^ n * (4 ^ n - 1) := by
-    rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow hF]
+    rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two hF]
   have hKcard : ∀ {k : ℕ} {K : Type} [Field K] [Finite K] {U C : Subgroup V}
       {π : ↥(StSL 2 K) →* ↥N}, Nat.card K = 2 ^ k →
       (FFModel.nat (StSL 2 K)).RealizesVia N U C π → Nat.card K = 2 ^ n := by
     intro k K _ _ U C π hK hπ
-    have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hbij : Nat.card ↥(StSL 2 K) = Nat.card ↥N := Nat.card_eq_of_bijective π ⟨hinj, hπ.1⟩
-    rw [R3c.card_statedSL_two_pow hK, hcardN] at hbij
-    rw [hK, eq_of_card_sl2 hbij]
+    rw [SmithD321.card_statedSL_two hK, hcardN] at hbij
+    rw [hK, eq_of_two_pow_mul_four_pow_sub_one_eq hbij]
   have hcomm : ∀ {G : Subgroup (MulAut V)}, ∀ g ∈ G, ∀ v : V, g v * v⁻¹ ∈ commV G :=
     fun g hg v => Subgroup.subset_closure ⟨g, hg, v, rfl⟩
   have hfixJ : ∀ g ∈ N, ∀ c ∈ fixV J, g c = c := fun g hg c hc => hc g (hNJ hg)
@@ -269,14 +249,14 @@ theorem sl2_natural_of_b56
     have hNM : N ≤ G₁ ⊔ G₂ := by
       rw [← hp]
       exact (Subgroup.commutator_mono hNJ hNJ).trans
-        (commutator_le_of_zpowers hJt (mem_normalizer_sup ht₁ ht₂))
+        (commutator_le_of_zpowers hJt (Vol2.Ch10.SecA.Six.mem_normalizer_sup ht₁ ht₂))
     rcases le_or_le_of_qs_normal rfl hc hNM (fun x hx n hn => hNn x (hMJ hx) n hn) hq with
       h1 | h1
     · have hs : IsSimpleGroup ↥G₁ :=
         @MulEquiv.isSimpleGroup _ _ _ _ (alternatingGroup.isSimpleGroup (by simp)) e₁
       have hNe : N = G₁ := eq_of_normal_simple h1 (fun m hm n hn => hNn m (hG₁J hm) n hn) hq hs
       subst hNe
-      obtain ⟨x, hx⟩ := exists_orderOf_four_alt6
+      obtain ⟨x, hx⟩ := exists_orderOf_eq_four_alternating_six
       exact orderOf_ne_four_of_equiv e (e₁.symm x) (by rw [MulEquiv.orderOf_eq]; exact hx)
     · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       have : IsCyclic ↥G₂ := isCyclic_of_prime_card h3
@@ -299,13 +279,13 @@ theorem sl2_natural_of_b56
     · exact (hL3 e₁ hG₁J h1).elim
     · rcases hG₂ with ⟨⟨e₂⟩, -⟩ | ⟨k, K, _, _, hK, π, hπ⟩
       · exact (hL3 e₂ hG₂J h1).elim
-      · have hcharK : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK
-        have hi := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+      · have hcharK : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+        have hi := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
         let e₂ := MulEquiv.ofBijective π ⟨hi, hπ.1⟩
         have hle : Nat.card ↥N ≤ Nat.card ↥G₂ := Subgroup.card_le_of_le h1
         have hG₂card : Nat.card ↥G₂ = 2 ^ k * (4 ^ k - 1) := by
           rw [← Nat.card_congr e₂.toEquiv]
-          exact R3c.card_statedSL_two_pow hK
+          exact SmithD321.card_statedSL_two hK
         have hk : 2 ≤ k := by
           by_contra hk
           have : 2 ^ k * (4 ^ k - 1) ≤ 2 ^ 1 * (4 ^ 1 - 1) := by
@@ -323,7 +303,7 @@ theorem sl2_natural_of_b56
           calc 4 = 2 ^ 2 := by norm_num
             _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
         have hs : IsSimpleGroup ↥G₂ :=
-          @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo h4)
+          @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 h4)
             e₂.symm
         have hNe : N = G₂ := eq_of_normal_simple h1 (fun m hm n hn => hNn m (hG₂J hm) n hn) hq hs
         subst hNe

@@ -24,8 +24,8 @@ theorem sp_component_cover {k : Type} [Field k] [Finite k] {W : Type} [AddCommGr
   classical
   have hodd : Odd (Nat.card k) := by rw [hk]; exact (hℓ.odd_of_ne_two hℓ2).pow
   have hq := CatalogueBAlternatingIsometry.isometry_quasisimple_of_four_le B hB hnd (by omega) hodd
-  have hYtop := OddClassSelector.eq_top_of_isComponent_of_quasisimple hq
-    (isComponent_map_of_isComponent F hY)
+  have hYtop := OddSelector.eq_top_of_isComponent_quasisimple hq
+    (LocalCores.isComponent_map_mulEquiv F hY)
   obtain ⟨m, hd, ⟨eSp⟩⟩ := CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic B hB hnd
   have heq := CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := m) (K := k)
   let τ : StatedSp m k ≃* Y :=
@@ -91,7 +91,7 @@ theorem uni_anti_cases (hp : p ≠ 2) {A : GL (Fin 4) K}
   have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
     have h1 := congrArg h.fixedField.subtype h0
     rw [map_ofNat, map_zero] at h1
-    exact two_ne_zero_of_odd h hp h1
+    exact B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp h1
   have : Group.IsPerfect Y := ⟨hY.2.2.1⟩
   rcases hμ1 with hμ1 | hμ1
   swap
@@ -113,7 +113,7 @@ theorem uni_anti_cases (hp : p ≠ 2) {A : GL (Fin 4) K}
       TauCeti.QuadraticMap.orthogonalGroup (CatalogueBOrthogonalDescent.originalQuadratic B') :=
     (fixedCommutingEquiv h _ hτ₀ hτ₀B).trans
       (Φ.trans (MulEquiv.subgroupCongr (isometryGroup_eq_orthogonalGroup B' hsym h2)))
-  have hY' := isComponent_map_of_isComponent Φ' hY₁
+  have hY' := LocalCores.isComponent_map_mulEquiv Φ' hY₁
   let eYY' : Y ≃* (Y.subgroupOf (fixedSubgroup (antiConjA h hAu))).map Φ'.toMonoidHom :=
     eY.symm.trans ((Y.subgroupOf _).equivMapOfInjective _ Φ'.injective)
   by_cases hsplit : ∃ S : Submodule h.fixedField
@@ -126,7 +126,7 @@ theorem uni_anti_cases (hp : p ≠ 2) {A : GL (Fin 4) K}
   · right; left
     obtain ⟨hquasi, E', _, _, hE', ⟨eC⟩⟩ :=
       commutator_equiv_psl_of_nonsplit _ hQ' hKodd hdim hsplit
-    have hYeq := LocalAnalysis.ComponentInitial.eq_commutator_of_isComponent hY' hquasi
+    have hYeq := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hY' hquasi
     have h3K : 3 ≤ Nat.card h.fixedField := by
       rw [hK]
       have h3p : 3 ≤ p := by have := h.prime.two_le; omega

@@ -5,6 +5,7 @@ public import CFSG.GH74.Uniqueness.SU.SU13TB1Conj
 public import CFSG.GH74.Uniqueness.SU.SU13TB1Core
 public import CFSG.GH74.Uniqueness.SU.SU4Quot
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -148,7 +149,7 @@ theorem false_of_simple_quotient {C : Subgroup G} {z s : G} (hz : orderOf z = 2)
     exact congrArg Subtype.val h1
   have hdc : ∀ w ∈ oc C, (d : G) * w = w * d := (hmemD d).mp hdD
   have hz_eq : z = (d : G) * y₀⁻¹ := by rw [hy₀def]; group
-  have hz2 : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have hz2 : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have hS : ∀ y ∈ (oc C : Set G), y₀⁻¹ * y * y₀ ∈ (oc C : Set G) := by
     intro y hy
     have hy₀C' : y₀ ∈ C := oc_le C hy₀

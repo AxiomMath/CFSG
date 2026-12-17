@@ -23,8 +23,6 @@ public import CFSG.Assembly.OrderReductions.OddInversion
 public import Certificates.Certificate7
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -55,6 +53,10 @@ public import Mathlib.Logic.Equiv.Option
 public import Mathlib.NumberTheory.Fermat
 public import Mathlib.RingTheory.TensorProduct.Finite
 public import TauCeti.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -147,7 +149,7 @@ theorem gw56_card_centralizer_eq_index_mul {G : Type*} [Group G] [Finite G] {L :
     simp only [Set.mem_ofPred_eq, Set.mem_image]
     constructor
     · intro hu
-      have huL : u ∈ L := CFSG.Quasithin.I4.mem_of_odd_index hL (k := 1) (by rw [hu, pow_one])
+      have huL : u ∈ L := mem_of_odd_index hL (k := 1) (by rw [hu, pow_one])
       exact ⟨⟨u, huL⟩, by rw [Subgroup.orderOf_mk, hu], rfl⟩
     · rintro ⟨v, hv, rfl⟩
       rwa [Subgroup.orderOf_coe]
@@ -197,11 +199,11 @@ theorem gw56_trichotomy
     refine ⟨⟨f⟩, ?_⟩
     have hfz : orderOf (f z) = 2 := by rw [MulEquiv.orderOf_eq, hz]
     obtain ⟨g, hg⟩ := aSeven_involutions_conjugate (f z) a7t
-      (CFSG.Quasithin.I4.isInvolution_of_orderOf_eq_two hfz) a7t_involution
+      (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hfz) a7t_involution
     symm
     rw [← a7t_centralizer_card, ← hg]
     change Nat.card (Subgroup.centralizer {(MulAut.conj g) (f z)}) = _
-    rw [CFSG.Quasithin.I4.card_centralizer_map, CFSG.Quasithin.I4.card_centralizer_map]
+    rw [card_centralizer_map_equiv, card_centralizer_map_equiv]
   · right
     obtain ⟨p, f, hp, hpodd, hf, hFcard⟩ := hF
     have : Fact p.Prime := ⟨hp⟩
@@ -214,7 +216,7 @@ theorem gw56_trichotomy
       exact hLodd
     let eL : L' ≃* L := (L.equivMapOfInjective eQ.toMonoidHom eQ.injective).symm
     have hzL : z ∈ L' :=
-      CFSG.Quasithin.I4.mem_of_odd_index hL'odd (k := 1) (by rw [pow_one, hz])
+      mem_of_odd_index hL'odd (k := 1) (by rw [pow_one, hz])
     rcases hLmodel with hPSL | hPGL
     ·
       obtain ⟨ePSL⟩ := hPSL
@@ -230,7 +232,7 @@ theorem gw56_trichotomy
       have hcount := gw56_card_centralizer_eq_index_mul hL'odd hz hzL hinv hinvL
       have hCt : Nat.card (Subgroup.centralizer ({(⟨z, hzL⟩ : L')} : Set L')) =
           Nat.card (Subgroup.centralizer ({eL' ⟨z, hzL⟩} : Set (PSL2 F))) :=
-        (CFSG.Quasithin.I4.card_centralizer_map eL' ⟨z, hzL⟩).symm
+        (card_centralizer_map_equiv eL' ⟨z, hzL⟩).symm
       obtain ⟨h1, h3⟩ := CFSG.Walter.psl2_centralizer_involution F hFcard hpodd hf hz'
       refine ⟨F, inferInstance, inferInstance, L', hL'n, ⟨p, f, hp, hpodd, hf, hFcard⟩, hL'odd,
         ⟨eL'⟩, ?_, ?_⟩
@@ -283,14 +285,6 @@ theorem gw56_trichotomy
         exact Nat.eq_of_mul_eq_mul_left hpos this
       obtain ⟨M, hM⟩ := CFSG.Quasithin.I4.exists_index_two_of_index_eq_two_mul_odd hL'odd hidx
       exact gw56_index_ne_two hSyl hone M hM
-
-theorem gw56_card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-theorem gw56_card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
 
 theorem gw56_not_isPGroup_two {X : Type*} [Group X] [Finite X] {K : Subgroup X}
     (h : 3 ∣ Nat.card K) : ¬ IsPGroup 2 X := by
@@ -431,7 +425,7 @@ theorem gw56_five
     Nonempty (X ≃* alternatingGroup (Fin 6)) := by
   classical
   obtain ⟨eK⟩ := hK
-  have hKcard : Nat.card K = 60 := (Nat.card_congr eK.toEquiv).trans gw56_card_alt_five
+  have hKcard : Nat.card K = 60 := (Nat.card_congr eK.toEquiv).trans card_alternatingGroup_fin_five
   have hnot2 : ¬ IsPGroup 2 X :=
     gw56_not_isPGroup_two (K := K) (by rw [hKcard]; norm_num)
   rcases gw56_trichotomy hO hSyl hone hz hnot2 with ⟨-, h24⟩ | ⟨F, hFfield, hFfin, L, hLn,
@@ -468,7 +462,7 @@ theorem gw56_six
     Nonempty (X ≃* alternatingGroup (Fin 7)) := by
   classical
   obtain ⟨eK⟩ := hK
-  have hKcard : Nat.card K = 360 := (Nat.card_congr eK.toEquiv).trans gw56_card_alt_six
+  have hKcard : Nat.card K = 360 := (Nat.card_congr eK.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hnot2 : ¬ IsPGroup 2 X :=
     gw56_not_isPGroup_two (K := K) (by rw [hKcard]; norm_num)
   rcases gw56_trichotomy hO hSyl hone hz hnot2 with ⟨h7, -⟩ | ⟨F, hFfield, hFfin, L, hLn,
@@ -493,7 +487,7 @@ theorem gw56_six
     let eL6 : L ≃* alternatingGroup (Fin 6) := eL.trans e6
     have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup L := eL6.isSimpleGroup
-    have hLc : Nat.card L = 360 := (Nat.card_congr eL6.toEquiv).trans gw56_card_alt_six
+    have hLc : Nat.card L = 360 := (Nat.card_congr eL6.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     obtain ⟨eP⟩ := CFSG.GH74.KGroups.A6.equiv_of_alt6 ⟨eL6⟩
     exact gw56_no_normal_simple_index_three (CFSG.pPrimeCore_eq_bot_iff.mp hO) L hLc hidx
       (CFSG.GH74.KGroups.A6.card_mulAut eP)

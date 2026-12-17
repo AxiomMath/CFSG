@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3ParaA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
+import CFSG.Mathlib.FieldTheory.Finite.Basic.MatOrders9
 
 public section
 
@@ -11,29 +12,9 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Quasithin.Stellmacher.L3YC
 open CFSG.Quasithin.H13.A6.A6L76Of
 
-private theorem s16h_orders9 : ∀ a b c d e f g h i : ZMod 2,
-    (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 →
-    (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)) ^ 4 = 1 ∨
-      (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)) ^ 3 = 1 ∨
-      (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)) ^ 7 = 1 := by
-  decide
-
-private theorem s16h_mat_orders (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) (h : M.det = 1) :
-    M ^ 4 = 1 ∨ M ^ 3 = 1 ∨ M ^ 7 = 1 := by
-  have := s16h_orders9 (M 0 0) (M 0 1) (M 0 2) (M 1 0) (M 1 1) (M 1 2)
-    (M 2 0) (M 2 1) (M 2 2)
-  rw [← Matrix.eta_fin_three M] at this
-  exact this h
-
-private theorem s16h_det_GL32 (g : GL (Fin 3) (ZMod 2)) :
-    (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
-  have h1 : Matrix.GeneralLinearGroup.det g = 1 := Subsingleton.elim _ _
-  have h2 := congrArg (fun u : (ZMod 2)ˣ => (u : ZMod 2)) h1
-  simpa using h2
-
 private theorem s16h_orders_GL32 (g : GL (Fin 3) (ZMod 2)) :
     g ^ 4 = 1 ∨ g ^ 3 = 1 ∨ g ^ 7 = 1 := by
-  rcases s16h_mat_orders (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) (s16h_det_GL32 g) with h | h | h
+  rcases s16h_mat_orders (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) (H13.U3.L32Mod.det_eq_one_of_zmod_two g) with h | h | h
   · exact Or.inl (Units.ext (by rw [Units.val_pow_eq_pow_val, h]; rfl))
   · exact Or.inr (Or.inl (Units.ext (by rw [Units.val_pow_eq_pow_val, h]; rfl)))
   · exact Or.inr (Or.inr (Units.ext (by rw [Units.val_pow_eq_pow_val, h]; rfl)))

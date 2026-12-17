@@ -4,6 +4,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 import CFSG.LocalAnalysis.RankThreeEvenClassification.LocalRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -18,7 +19,7 @@ theorem localRank_three_le_of_centralizer {H : Type} [Group H] [Finite H] (m : �
   obtain ⟨L, hL, hLr⟩ := CFSG.RankThreeEvenClassification.Helpers.twoLocalRank_attained 3
     Nat.prime_three H (by change 0 < localRank 3 H; omega)
   change Assembly.pRank 3 L = localRank 3 H at hLr
-  obtain ⟨E, hEL, hE, hEc⟩ := CFSG.RankThreeEvenClassification.Helpers.pRank_attained 3
+  obtain ⟨E, hEL, hE, hEc⟩ := PreuniquenessRankFour.Helpers.pRank_attained 3
     Nat.prime_three L
   obtain ⟨P, hP, hP2, rfl⟩ := hL
   set k := Assembly.pRank 3 (Subgroup.normalizer (P : Set H)) with hk

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixG
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixF
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCN
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -65,7 +66,7 @@ theorem signalizerNineFusionCountSplitInput_of_six_local
     le_normalizer_of_sylow_kernel hHN hQK hQcard hQS hSH hS2 hsS
   set B₀ := Q ⊔ zpowers s with hB₀def
   have hB₀2 : IsPGroup 2 B₀ :=
-    hQ2.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self hs2) (zpowers_le.mpr hsNQ)
+    hQ2.to_sup_of_normal_left' (isPGroup_two_zpowers_of_mul_self hs2) (zpowers_le.mpr hsNQ)
   have hB₀H : B₀ ≤ H := sup_le (hQK.trans inf_le_left) (zpowers_le.mpr hsH)
   have hB₀N : B₀ ≤ normalizer (M : Set X) := hB₀H.trans hHN
   have hbB : ∀ (y : X) (hy : y ∈ B₀), b * ρ ⟨y, hB₀N hy⟩ = ρ ⟨y, hB₀N hy⟩ * b := by
@@ -90,8 +91,8 @@ theorem signalizerNineFusionCountSplitInput_of_six_local
     rw [h1]
     exact (mem_centralizer_singleton_iff.mp (mem_comap.mp hy')).symm
   obtain ⟨x, hxM, hxC, hx2, hρx⟩ := exists_lift_involution hρ hB₀N hB₀2 hbA hb2 hbB
-  have hxs : s * x = x * s := mem_centralizer_iff.mp hxC s (mem_sup_right (mem_zpowers s))
-  have hxt : t * x = x * t := mem_centralizer_iff.mp hxC t (mem_sup_left htQ)
+  have hxs : s * x = x * s := mem_centralizer_iff.mp hxC s (Subgroup.mem_sup_right (mem_zpowers s))
+  have hxt : t * x = x * t := mem_centralizer_iff.mp hxC t (Subgroup.mem_sup_left htQ)
   obtain ⟨f, hfdef⟩ : ∃ f, f = s * x := ⟨_, rfl⟩
   have hfH : f ∈ H := by rw [hfdef]; exact mul_mem hsH (hMH hxM)
   have hfN : f ∈ normalizer (M : Set X) := hHN hfH
@@ -114,9 +115,9 @@ theorem signalizerNineFusionCountSplitInput_of_six_local
     rw [h1, map_mul, hρx, hbdef, ← mul_assoc]
     change σ * σ * swap a (σ a) = swap a (σ a)
     rw [hρs2, one_mul]
-  have hf2pt : (ρ ⟨f, hfN⟩).support.card = 2 := by
+  have hf2pt : (ρ ⟨f, hfN⟩).supportFinset.card = 2 := by
     rw [hρf]
-    exact Perm.card_support_swap (Ne.symm ha)
+    exact Perm.card_supportFinset_swap (Ne.symm ha)
   have hftH : f * t ∈ H := mul_mem hfH htH
   have hftN : f * t ∈ normalizer (M : Set X) := hHN hftH
   have hft2 : f * t * (f * t) = 1 := by
@@ -127,7 +128,7 @@ theorem signalizerNineFusionCountSplitInput_of_six_local
   have hftt : f * t * t = t * (f * t) := by
     calc f * t * t = t * f * t := by rw [hft]
       _ = t * (f * t) := by group
-  have hft2pt : (ρ ⟨f * t, hftN⟩).support.card = 2 := by
+  have hft2pt : (ρ ⟨f * t, hftN⟩).supportFinset.card = 2 := by
     have h1 : (⟨f * t, hftN⟩ : ↥(normalizer (M : Set X))) = ⟨f, hfN⟩ * ⟨t, htN⟩ := Subtype.ext rfl
     rw [h1, map_mul, hρt, mul_one]
     exact hf2pt
@@ -165,21 +166,21 @@ theorem signalizerNineFusionCountSplitInput_of_six_local
   have hC₁ : ∀ y ∈ centralizer ({t₁} : Set X), g⁻¹ * y * g ∈ H := fun y hy =>
     hCt (mem_centralizer_singleton_iff.mpr (hback y t (mem_centralizer_singleton_iff.mp hy)))
   have ht₁N : t₁ ∈ normalizer (M : Set X) := hHN ht₁H
-  have h6le : 6 ≤ (ρ ⟨t₁, ht₁N⟩).support.card := hd4 t htQ hts ht1 ht₁N
+  have h6le : 6 ≤ (ρ ⟨t₁, ht₁N⟩).supportFinset.card := hd4 t htQ hts ht1 ht₁N
   have ht₁2 : t₁ * t₁ = 1 := hconj2 t ht2
   have hρt₁2 : ρ ⟨t₁, ht₁N⟩ ^ 2 ^ 1 = 1 := by
     rw [pow_one, sq, ← map_mul]
     have h1 : (⟨t₁, ht₁N⟩ : ↥(normalizer (M : Set X))) * ⟨t₁, ht₁N⟩ = 1 := Subtype.ext ht₁2
     rw [h1, map_one]
   have hev := two_dvd_card_support_of_pow_two_pow hρt₁2
-  have hle9 : (ρ ⟨t₁, ht₁N⟩).support.card ≤ 9 := by
-    have := Finset.card_le_univ (ρ ⟨t₁, ht₁N⟩).support
+  have hle9 : (ρ ⟨t₁, ht₁N⟩).supportFinset.card ≤ 9 := by
+    have := Finset.card_le_univ (ρ ⟨t₁, ht₁N⟩).supportFinset
     rwa [Fintype.card_fin] at this
-  have hne8 : (ρ ⟨t₁, ht₁N⟩).support.card ≠ 8 := fun h8 =>
+  have hne8 : (ρ ⟨t₁, ht₁N⟩).supportFinset.card ≠ 8 := fun h8 =>
     S₀.false_of_eight_of_conj h33 h35 hT13 hML hSch hL8 hW hMH hMpc hJM hHN hsup θ hρ
       hNoA9 hQK hQ2 hQcard htQ hQS hSH hS2 hScard htZ hCQ hd3 ht₁H ht₁2
       (by rw [inv_inv]) (fun h => hgH (by simpa using inv_mem h)) h8
-  have h6 : (ρ ⟨t₁, hHN ht₁H⟩).support.card = 6 := by omega
+  have h6 : (ρ ⟨t₁, hHN ht₁H⟩).supportFinset.card = 6 := by omega
   by_cases hKloc : KernelBalanceAt t J e (normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
       UnbalancedLayer.coreActionKernel M)
   ·
@@ -206,7 +207,7 @@ theorem signalizerNineFusionCountSplitInput_of_six_local
       by_contra hno
       push Not at hno
       exact hKloc (kernelBalanceAt_of_uniqueInvolution ht2 ht1 ⟨htH, htK⟩ hQK hQcard hno)
-    have hσ6 : (ρ ⟨s, hHN hsH⟩).support.card = 6 :=
+    have hσ6 : (ρ ⟨s, hHN hsH⟩).supportFinset.card = 6 :=
       card_support_eq_six_of_not_mem_alternatingGroup hρs2 h5 hsA
     have hR6 := S₀.inf_centralizer_le_zpowers_of_six hT13 hML hSch hPump hN1 hJM hsup hρ hNoA9 hHN
       hQK hQ2 htQ hCt hsH hts.symm hs2 hgs hd4 hρs2 hσ6

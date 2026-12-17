@@ -174,7 +174,7 @@ theorem exists_fixing_sign {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) 
         orthogonalGroup (Q.comp (negativeSquareKernel (T : V ≃ₗ[K] V) ((1 : Kˣ) : K)).subtype)),
       E' = (MulEquiv.subgroupCongr (centralizer_eq_orthogonalOperatorCentralizer T)).trans e :=
     ⟨_, rfl⟩
-  rcases fst_eq_or_snd_eq_of_isComponent_prod (isComponent_map_of_isComponent E' hL) with
+  rcases fst_eq_or_snd_eq_of_isComponent_prod (LocalCores.isComponent_map_mulEquiv E' hL) with
     h2 | h1
   · refine ⟨1, Or.inl rfl, hN0, fun x hx w hw => ?_⟩
     have h3 := h2 _ (Subgroup.mem_map_of_mem E'.toMonoidHom hx)

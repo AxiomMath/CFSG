@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,11 +12,11 @@ open Equiv
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem card_support_eq_three_of_le {b : Perm α} (hb1 : b ≠ 1) (hb3 : b ^ 3 = 1)
-    (hle : b.support.card ≤ 3) : b.support.card = 3 := by
-  have h2 := Perm.two_le_card_support_of_ne_one hb1
-  rcases (by omega : b.support.card = 2 ∨ b.support.card = 3) with h | h
+    (hle : b.supportFinset.card ≤ 3) : b.supportFinset.card = 3 := by
+  have h2 := Perm.two_le_card_supportFinset_of_ne_one hb1
+  rcases (by omega : b.supportFinset.card = 2 ∨ b.supportFinset.card = 3) with h | h
   · exfalso
-    obtain ⟨x, y, hxy, rfl⟩ := Perm.card_support_eq_two.1 h
+    obtain ⟨x, y, hxy, rfl⟩ := Perm.card_supportFinset_eq_two.1 h
     apply hb1
     have hs : swap x y * swap x y = 1 := swap_mul_self x y
     calc swap x y = swap x y ^ 3 * (swap x y * swap x y)⁻¹ := by group
@@ -23,23 +24,15 @@ theorem card_support_eq_three_of_le {b : Perm α} (hb1 : b ≠ 1) (hb3 : b ^ 3 =
   · exact h
 
 theorem support_subset_of_fix {b : Perm α} {S : Finset α} (h : ∀ x ∉ S, b x = x) :
-    b.support ⊆ S := by
+    b.supportFinset ⊆ S := by
   intro x hx
   by_contra hxS
-  exact (Perm.mem_support.1 hx) (h x hxS)
-
-theorem three_mul_le_three_pow (j : ℕ) : 3 * j ≤ 3 ^ j := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [pow_succ]
-    have : 1 ≤ 3 ^ j := Nat.one_le_pow _ _ (by norm_num)
-    omega
+  exact (Perm.mem_supportFinset_iff.1 hx) (h x hxS)
 
 theorem exists_card_support_eq_three :
     ∀ (m : ℕ) (B : Subgroup (Perm α)) (S : Finset α), 1 ≤ m → (∀ b ∈ B, b ^ 3 = 1) →
       (∀ a ∈ B, ∀ b ∈ B, a * b = b * a) → (∀ b ∈ B, ∀ x ∉ S, b x = x) → S.card ≤ 3 * m →
-      3 ^ m ≤ Nat.card B → ∃ b ∈ B, b.support.card = 3 := by
+      3 ^ m ≤ Nat.card B → ∃ b ∈ B, b.supportFinset.card = 3 := by
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>

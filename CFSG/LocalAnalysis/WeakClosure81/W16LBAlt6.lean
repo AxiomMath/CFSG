@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16LBDesc
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapBase
 public import CFSG.Quasithin.EmptyFaithful.R3c13A6
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open Subgroup CFSG.Open
 open scoped Pointwise
-
-private theorem w16l_mem_normalizer_closure_of_gen {G : Type*} [Group G] [Finite G]
-    {x : G} {s : Set G} (h : ∀ g ∈ s, x * g * x⁻¹ ∈ Subgroup.closure s) :
-    x ∈ Subgroup.normalizer (Subgroup.closure s : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : (Subgroup.closure s).map (MulAut.conj x).toMonoidHom ≤ Subgroup.closure s := by
-    rw [MonoidHom.map_closure]
-    refine (Subgroup.closure_le _).mpr ?_
-    rintro _ ⟨g, hg, rfl⟩
-    simpa [MulAut.conj_apply] using h g hg
-  have hcard : Nat.card ((Subgroup.closure s).map (MulAut.conj x).toMonoidHom) =
-      Nat.card (Subgroup.closure s) :=
-    Subgroup.card_map_of_injective (MulAut.conj x).injective
-  exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm)
 
 private theorem w16l_conjSubgroup_closure_pair {G : Type*} [Group G] (x y g : G) :
     CFSG.Quasithin.conjSubgroup (Subgroup.closure ({x, y} : Set G)) g =
@@ -530,7 +517,7 @@ theorem w16l_false_of_alt6 {X : Type} [Group X] [Finite X] {B : Subgroup X}
   let π : X →* X ⧸ Z := QuotientGroup.mk' Z
   let e : X ⧸ Z ≃* alternatingGroup (Fin 6) := hsh.some
   let f : X →* alternatingGroup (Fin 6) := e.toMonoidHom.comp π
-  have hZo : Odd (Nat.card Z) := odd_card_center_of_pCore_eq_bot hcore
+  have hZo : Odd (Nat.card Z) := GroupTheory.odd_card_center_of_pCore hcore
   have hB2 : IsPGroup 2 B := by
     rw [isPGroup_iff_pow_pow_eq_one]
     intro b

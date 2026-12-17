@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section10Lemma105
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CoprimeHall
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 namespace CFSG
 end CFSG
@@ -114,7 +115,7 @@ public theorem lemma106_extend_normal_complement
       (hC hc)
   have hCnormalQ : C ≤ Subgroup.normalizer (Q : Set X) := by
     intro c hc
-    apply mem_normalizer_sup_of_mem_normalizers
+    apply mem_normalizer_sup'
     · exact hCnormalH hc
     · exact centralizer_le_normalizer P (hCcentralP hc)
   have hDsupC : Q ⊔ C = D := by
@@ -338,8 +339,8 @@ public theorem lemma106_hall_subgroupOf_between
   refine isHallSubgroup_of (G := N) (π := pi) (H := C.subgroupOf N) ?_ ?_
   · intro p hp
     apply hHallD.p_in_pi_of_p_dvd_card p
-    simpa [natCard_subgroupOf_eq C N hCN,
-      natCard_subgroupOf_eq C D hCD] using hp
+    simpa [rankThree_card_subgroupOf_eq C N hCN,
+      rankThree_card_subgroupOf_eq C D hCD] using hp
   · intro p hpπ hpidx
     have hrel_eq :
         (C.subgroupOf N).index = (C.subgroupOf D).relIndex ND := by
@@ -387,7 +388,7 @@ public theorem lemma106_commutator_sup_eq
       (K ⊔ ⁅A, P⁆).mul_mem hkH hAPH
     have hsecond : k * ⁅a, p⁆ * k⁻¹ ∈ K ⊔ ⁅A, P⁆ :=
       (K ⊔ ⁅A, P⁆).mul_mem hfirst hkinvH
-    rw [← hka, commutator_mul_left]
+    rw [← hka, commutatorElement_mul_left_eq_conj_mul]
     exact (K ⊔ ⁅A, P⁆).mul_mem hsecond hKPH
   · have hKcomm_le : ⁅K, P⁆ ≤ ⁅K ⊔ A, P⁆ :=
       Subgroup.commutator_mono
@@ -452,7 +453,7 @@ public theorem lemma106_commutator_sup_right_eq
       rw [← hVeq]
       exact hx
     rcases Set.mem_mul.mp hxprod with ⟨a, ha, s, hs, has⟩
-    rw [← has, commutator_mul_left]
+    rw [← has, commutatorElement_mul_left_eq_conj_mul]
     have hsp : ⁅s, p⁆ = 1 := by
       have hps : p * s = s * p :=
         Subgroup.mem_centralizer_iff.mp (hPcomm hs) p hp

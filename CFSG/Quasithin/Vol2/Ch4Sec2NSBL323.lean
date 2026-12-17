@@ -15,38 +15,6 @@ section Lemma323
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem mem_normalizer_commutator_nsb323 {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅X, Y⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hX hY ⊢
-  rw [Subgroup.map_commutator, hX, hY]
-
-omit [Finite G] in
-private theorem mem_normalizer_centralizer_nsb323 {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    ∀ c ∈ Subgroup.centralizer (X : Set G), g * c * g⁻¹ ∈ Subgroup.centralizer (X : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ X := (Subgroup.mem_normalizer_iff''.mp hg v).mp hv
-  have h1 := (Subgroup.mem_centralizer_iff.mp hc) _ hv'
-  calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * v := by group
-
-private theorem sup_le_normalizer_vV_nsb323 {T M L I H K : Subgroup G}
-    (c : Conf4212 G T M L I H K) :
-    L ⊔ T ≤ Subgroup.normalizer ((vV T L : Subgroup G) : Set G) := by
-  have hTN : T ≤ Subgroup.normalizer (L : Set G) := c.hyp421.T_le.trans c.normal
-  have hLTN : L ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
-    _root_.sup_le Subgroup.le_normalizer hTN
-  have hRN : L ⊔ T ≤ Subgroup.normalizer (reducedAggregate (L ⊔ T) : Set G) := by
-    rw [← c.omega_eq]
-    exact (le_normalizer_pCoreOf 2 _).trans (normalizer_le_normalizer_omegaOneCenterOf _)
-  intro g hg
-  exact mem_normalizer_commutator_nsb323 (hRN hg) (hLTN hg)
-
 private theorem normalizer_vV_le_nsb323 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     {T M L I H K : Subgroup G} (c : Conf4212 G T M L I H K) :
     Subgroup.normalizer ((vV T L : Subgroup G) : Set G) ≤ M := by
@@ -60,8 +28,8 @@ private theorem normalizer_vV_le_nsb323 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h
       le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hV2
     rw [hbot] at h1
     exact c.hypC28.V_ne (le_bot_iff.mp h1)
-  exact isUniqueM_le_of_inH (c.hyp421.isUniqueM_sup h37 h38 h39).1
-    ⟨sup_le_normalizer_vV_nsb323 c, hpC⟩
+  exact le_of_isUniqueM (c.hyp421.isUniqueM_sup h37 h38 h39).1
+    ⟨sup_le_normalizer_V_nsb31b c, hpC⟩
 
 private theorem mem_centralizerSection_nsb323 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     (h39 : A39ForSQTK) {T M L Mm I H K : Subgroup G} {m k : ℕ}
@@ -140,7 +108,7 @@ theorem lemma323'_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     hc.pCoreOf_le_centralizer_V le_rfl
   have hodd : ¬ 2 ∣ (pCoreOf 2 (L ⊔ T)).relIndex (centralizerSection M L (pCoreOf 2 L)) := by
     have hT : IsSylowTwoOf T M :=
-      CFSG.Quasithin.H13.Ch4.isSylowTwoOf_of_le hc.hyp421.sylow hc.hyp421.T_le
+      isSylowTwoOf_of_isSylowTwo hc.hyp421.sylow hc.hyp421.T_le
     have hCM : M ≤ Subgroup.normalizer
         ((centralizerSection M L (pCoreOf 2 L) : Subgroup G) : Set G) :=
       centralizerSection_normal hc.normal
@@ -155,7 +123,7 @@ theorem lemma323'_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     rw [hea, pow_orderOf_eq_one]
   refine ⟨e, he, ?_⟩
   exact mem_centralizer_of_two_elt_nsb323 hRC hRW (Subgroup.centralizer_le_normalizer _)
-    (fun d hd w hw => mem_normalizer_centralizer_nsb323 hd w hw) hodd
+    (fun d hd w hw => fdata_conj_mem_centralizer hd w hw) hodd
     ((centralizerSection M L (pCoreOf 2 L)).pow_mem hzC e) (Subgroup.pow_mem _ hzN e) hpow
 
 end CFSG.Quasithin.H13.Ch4.NSB

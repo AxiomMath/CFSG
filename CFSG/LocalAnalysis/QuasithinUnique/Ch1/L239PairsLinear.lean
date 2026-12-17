@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherMaximalParabolics
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag3
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -39,7 +41,7 @@ theorem pt_g00 [Finite K] (hK : Nat.card K = 2) {g : SpecialLinearGroup (Fin (m 
     (hg : g ∈ flagStabilizer (m + 1) K {1}) : (g : Matrix (Fin (m + 1)) (Fin (m + 1)) K) 0 0 = 1 := by
   have hdet : (g : Matrix (Fin (m + 1)) (Fin (m + 1)) K).det = 1 := g.2
   rw [det_pt _ (mem_pt_iff.1 hg)] at hdet
-  rcases eq_zero_or_eq_one_of_card_two hK ((g : Matrix (Fin (m + 1)) (Fin (m + 1)) K) 0 0) with
+  rcases eq_zero_or_eq_one_of_natCard_two hK ((g : Matrix (Fin (m + 1)) (Fin (m + 1)) K) 0 0) with
     h0 | h1
   · rw [h0, zero_mul] at hdet
     exact absurd hdet zero_ne_one
@@ -191,7 +193,7 @@ theorem hyp_gll [Finite K] (hK : Nat.card K = 2) {g : SpecialLinearGroup (Fin (m
     (g : Matrix (Fin (m + 1)) (Fin (m + 1)) K) (Fin.last m) (Fin.last m) = 1 := by
   have hdet : (g : Matrix (Fin (m + 1)) (Fin (m + 1)) K).det = 1 := g.2
   rw [det_hyp _ (mem_hyp_iff.1 hg)] at hdet
-  rcases eq_zero_or_eq_one_of_card_two hK
+  rcases eq_zero_or_eq_one_of_natCard_two hK
     ((g : Matrix (Fin (m + 1)) (Fin (m + 1)) K) (Fin.last m) (Fin.last m)) with h0 | h1
   · rw [h0, zero_mul] at hdet
     exact absurd hdet zero_ne_one

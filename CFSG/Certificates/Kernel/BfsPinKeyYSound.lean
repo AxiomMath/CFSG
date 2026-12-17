@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.BfsPinKeyY
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.PGrpSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Prelude
 
 public section
 
@@ -20,7 +21,7 @@ theorem genStepY_eq (n w N : Nat) (ps : List Nat) (T : Nat → Nat) (t row g k c
       else if fget row k 16 = c then (if T c = pcomp n w (mask w) g t then c + 1 else 0)
       else 0 := by
   unfold genStepY
-  simp only [strictN_app, nIf_ite, Nat.beq_eq, Nat.blt_eq, bAnd_iff]
+  simp only [QMdlK.strictN_q, nIf_eq, Nat.beq_eq, Nat.blt_eq, bAnd_iff]
 
 theorem genStepY_zero (n w N : Nat) (ps : List Nat) (T : Nat → Nat) (t row g k : Nat) :
     genStepY n w N ps T t row g k 0 = 0 := by
@@ -95,7 +96,7 @@ theorem pointRecY_eq {n w ng N : Nat} {ps : List Nat} {G T E : Nat → Nat} (i :
     have e2 : Nat.succ (ng - (r + 1)) = ng - r := by omega
     have s1 : pointRecY n w ng N ps G T E i (r + 1) c = pointRecY n w ng N ps G T E i r
         (genStepY n w N ps T (T i) (E i) (G (Nat.sub (Nat.sub ng r) (nat_lit 1)))
-          (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) := strictN_app _ _
+          (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) := QMdlK.strictN_q _ _
     have s2 : pointFY n w N ps G T E i (r + 1) (ng - (r + 1)) c = pointFY n w N ps G T E i r
         (Nat.succ (ng - (r + 1)))
         (genStepY n w N ps T (T i) (E i) (G (ng - (r + 1))) (ng - (r + 1)) c) := rfl
@@ -108,7 +109,7 @@ theorem pointStepY_eq {n w ng N : Nat} {ps : List Nat} {G T E : Nat → Nat} (i 
   rw [Nat.sub_self] at h
   rw [← h]
   unfold pointStepY
-  rw [strictN_app, strictN_app]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
   rfl
 
 theorem pointFY_zero {n w N : Nat} {ps : List Nat} {G T E : Nat → Nat} (i : Nat) :
@@ -168,7 +169,7 @@ theorem runFY_succ {n w ng N : Nat} {ps : List Nat} {G T E : Nat → Nat} (len l
     runFY n w ng N ps G T E (len + 1) lo c =
       runFY n w ng N ps G T E len (Nat.succ lo)
         (nIf(Nat.blt lo c, pointStepY n w ng N ps G T E lo c, nat_lit 0)) :=
-  strictN_app _ _
+  QMdlK.strictN_q _ _
 
 theorem runFY_zero {n w ng N : Nat} {ps : List Nat} {G T E : Nat → Nat} :
     ∀ len lo, runFY n w ng N ps G T E len lo 0 = 0
@@ -306,14 +307,6 @@ theorem bfsK_of_keyed {n w ng N L K : Nat} {ps : List Nat} {SK : List Nat}
   unfold bfsK
   rw [hsz, hG, allN_of_forall hT, h0, hD, hR', Nat.beq_refl]
 
-theorem canon_eq_of_prep {n w P Q : Nat} {g : Equiv.Perm (Fin n)}
-    (hP : canonK n w (mask w) (n * w) P = true) (hQ : canonK n w (mask w) (n * w) Q = true)
-    (h1 : Orb.PRep n w P g) (h2 : Orb.PRep n w Q g) : P = Q := by
-  obtain ⟨-, hw, hp0, -⟩ := CFSG.KS.PF.canon_facts hP
-  obtain ⟨-, -, hq0, -⟩ := CFSG.KS.PF.canon_facts hQ
-  exact CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hp0 hq0 fun i hi =>
-    (h1 ⟨i, hi⟩).trans (h2 ⟨i, hi⟩).symm
-
 theorem pts_closed_of_card {n w N : Nat} {T : Nat → Nat} (H : Subgroup (Equiv.Perm (Fin n)))
     (hcard : Nat.card H ≤ N)
     (hT : ∀ i < N, canonK n w (mask w) (n * w) (T i) = true ∧ ∃ g ∈ H, Orb.PRep n w (T i) g)
@@ -328,11 +321,11 @@ theorem pts_closed_of_card {n w N : Nat} {T : Nat → Nat} (H : Subgroup (Equiv.
     intro a b e
     have e' : σ a = σ b := congrArg Subtype.val e
     have hab : T a = T b :=
-      canon_eq_of_prep (hT a a.2).1 (hT b b.2).1 (hσ a).2 (e' ▸ (hσ b).2)
+      ThreeChain.code_eq_of_prep (hT a a.2).1 (hT b b.2).1 (hσ a).2 (e' ▸ (hσ b).2)
     exact Fin.ext (hinj a a.2 b b.2 hab)
   obtain ⟨j, hj⟩ := (hf.bijective_of_nat_card_le (by rw [Nat.card_fin]; exact hcard)).2 ⟨g, hg⟩
   have e : σ j = g := congrArg Subtype.val hj
-  exact ⟨j, j.2, canon_eq_of_prep (hT j j.2).1 hy (e ▸ (hσ j).2) hyg⟩
+  exact ⟨j, j.2, ThreeChain.code_eq_of_prep (hT j j.2).1 hy (e ▸ (hσ j).2) hyg⟩
 
 end CFSG.KC.BfsPin
 

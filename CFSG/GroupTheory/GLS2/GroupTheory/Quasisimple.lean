@@ -26,27 +26,6 @@ theorem not_sylow_le_center_of_isQuasisimple (hG : IsQuasisimple G) (P : Sylow p
   exact hnot (CFSG.dvd_card_quotient_center_of_quasisimple hG Fact.out hpG)
 
 omit [Finite G] [Fact p.Prime] in
-private theorem oPrimeResidual_normal (p : ℕ) : (oPrimeResidual p G).Normal := by
-  refine ⟨?_⟩
-  intro x hx y
-  change (MulAut.conj y) x ∈
-    Subgroup.closure {z : G | ∃ k : ℕ, z ^ (p ^ k) = 1}
-  change x ∈ Subgroup.closure {z : G | ∃ k : ℕ, z ^ (p ^ k) = 1} at hx
-  induction hx using Subgroup.closure_induction with
-  | mem z hz =>
-      apply Subgroup.subset_closure
-      obtain ⟨k, hk⟩ := hz
-      refine ⟨k, ?_⟩
-      simpa only [map_pow, map_one] using congrArg (MulAut.conj y) hk
-  | one =>
-      simpa only [map_one, oPrimeResidual] using
-        (Subgroup.one_mem (oPrimeResidual p G))
-  | mul a b ha hb ia ib =>
-      simpa only [map_mul, oPrimeResidual] using (oPrimeResidual p G).mul_mem ia ib
-  | inv a ha ia =>
-      simpa only [map_inv, oPrimeResidual] using (oPrimeResidual p G).inv_mem ia
-
-omit [Finite G] [Fact p.Prime] in
 private theorem le_oPrimeResidual_of_isPGroup (P : Subgroup G) (hP : IsPGroup p P) :
     P ≤ oPrimeResidual p G := by
   intro x hx
@@ -56,7 +35,7 @@ private theorem le_oPrimeResidual_of_isPGroup (P : Subgroup G) (hP : IsPGroup p 
 
 theorem oPrimeResidual_eq_top_of_isQuasisimple (hG : IsQuasisimple G)
     (hpG : p ∣ Nat.card G) : oPrimeResidual p G = ⊤ := by
-  rcases LocalCores.quasisimple_normal_subgroups hG (oPrimeResidual_normal p) with h | h
+  rcases LocalCores.quasisimple_normal_subgroups hG (GH74.GLS.IVK.oPrimeResidual_normal_gen p) with h | h
   · exact h
   · let P : Sylow p G := Sylow.nonempty.some
     exact False.elim (not_sylow_le_center_of_isQuasisimple hG P hpG

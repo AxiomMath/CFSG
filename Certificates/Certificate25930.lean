@@ -21,7 +21,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.EvenSporadicStandard.M22Std.E32Check in
-theorem certificate25930 : check = true := CertificateChecks.Batch25930.check_0
-
 end Certificates

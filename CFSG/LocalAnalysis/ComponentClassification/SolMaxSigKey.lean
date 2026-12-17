@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig23
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78HMaxComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -23,7 +25,7 @@ theorem fusionZStar_isSolvable {L : Type*} [Group L] [Finite L] :
       fun x => by
         have hx : (x : L) ∈ (center (L ⧸ pPrimeCore 2 L)).comap
             (QuotientGroup.mk' (pPrimeCore 2 L)) := by
-          rw [← Sol78.fusionZStar_eq_comap]
+          rw [← GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
           exact x.2
         exact hx
   let f : ↥(pPrimeCore 2 L) →* ↥(Open.fusionZStar L) :=
@@ -58,7 +60,7 @@ theorem le_of_le_normalizer_of_perfect [Finite X] {L K N : Subgroup X} (hLperf :
     exfalso
     have hle : N' ≤ Open.fusionZStar ↥L := by
       intro x hx
-      rw [Sol78.fusionZStar_eq_comap, mem_comap]
+      rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap]
       have h1 : r (q x) = 1 := by
         rw [← mem_bot, ← h]
         exact mem_map_of_mem r (mem_map_of_mem q hx)
@@ -94,7 +96,7 @@ theorem le_of_le_normalizer_of_perfect [Finite X] {L K N : Subgroup X} (hLperf :
       have hl : r (q l) ∈ (N'.map q).map r := by rw [h]; exact mem_top _
       obtain ⟨_, ⟨n, hn, rfl⟩, hnl⟩ := hl
       have hz : n⁻¹ * l ∈ Open.fusionZStar ↥L := by
-        rw [Sol78.fusionZStar_eq_comap, mem_comap, map_mul, map_inv]
+        rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap, map_mul, map_inv]
         have h1 : ((QuotientGroup.mk' (pPrimeCore 2 ↥L) n : Q) : Q ⧸ center Q) =
             ((QuotientGroup.mk' (pPrimeCore 2 ↥L) l : Q) : Q ⧸ center Q) := hnl
         rw [QuotientGroup.eq] at h1
@@ -140,12 +142,12 @@ theorem exists_involution_commute_of_even [Finite X] {K : Subgroup X} {t : X} {s
     ext x
     rw [hσpow, hts, inv_one, one_mul, mul_one]
     rfl
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 2) (n := s) hσ
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 2) (n := s) hσ
   set C := K ⊓ centralizer ({t} : Set X) with hCdef
-  have hfix : σ.supportᶜ.card = Nat.card C := by
-    have h1 : σ.supportᶜ = Finset.univ.filter (fun x => σ x = x) := by
+  have hfix : σ.supportFinsetᶜ.card = Nat.card C := by
+    have h1 : σ.supportFinsetᶜ = Finset.univ.filter (fun x => σ x = x) := by
       ext x
-      simp [Equiv.Perm.mem_support]
+      simp [Equiv.Perm.mem_supportFinset_iff]
     rw [h1, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
     refine Nat.card_congr ⟨fun x => ⟨(x : ↥K), (x : ↥K).2, ?_⟩, fun c => ⟨⟨c, c.2.1⟩, ?_⟩,
       fun _ => rfl, fun _ => rfl⟩
@@ -183,7 +185,7 @@ theorem factorization_two_eq_of_coreQuot {P Q : Type*} [Group P] [Finite P] [Gro
     Nat.factorization_eq_zero_of_not_dvd fun h2 =>
       (Nat.not_even_iff_odd.mpr (Nat.coprime_two_left.mp pPrimeCore_coprime_card))
         (even_iff_two_dvd.mpr h2)
-  rw [h1, Nat.factorization_mul hQ Nat.card_pos.ne', Finsupp.add_apply, hO, add_zero]
+  rw [h1, Nat.factorization_mul hQ Nat.card_pos.ne', add_apply, hO, add_zero]
 
 namespace Sig36
 
@@ -210,10 +212,10 @@ theorem factorization_two_le (hT13 : Sol76T13.SolomonThm13Simple)
   have htu : u * t = t * u := mem_centralizer_singleton_iff.mp hut
   have hT2 : IsPGroup 2 (zpowers t ⊔ zpowers u : Subgroup X) :=
     IsPGroup.to_sup_of_normal_right' ht2 hu2
-      (zpowers_le.mpr (mem_normalizer_zpowers_of_commute htu))
+      (zpowers_le.mpr (mem_normalizer_zpowers_of_mul_eq_mul htu))
   have hT : (zpowers t ⊔ zpowers u : Subgroup X) ≠ ⊥ := by
     intro h
-    have ht : t ∈ zpowers t ⊔ zpowers u := mem_sup_left (mem_zpowers t)
+    have ht : t ∈ zpowers t ⊔ zpowers u := Subgroup.mem_sup_left (mem_zpowers t)
     rw [h, mem_bot] at ht
     have := S.pair.1.1
     rw [ht, orderOf_one] at this
@@ -221,7 +223,7 @@ theorem factorization_two_le (hT13 : Sol76T13.SolomonThm13Simple)
   have hN := Sol78H.le_normalizer_core_sup_of_thm13_centralizer hT13 hML hSch S.nonab S.kProper
     S.unbal S.notU S.pair.2.1 S.pair.2.2.1 ⟨t, J, S.pair.1⟩ S.pair.2.2.2.1 hT hT2 hJuC ⟨eJu⟩ hu
     hJuu
-  have hJuperf : ⁅Ju, Ju⁆ = Ju := UnbalancedCorr.commutator_eq_of_isPComponent hJuC.1 hJuC.2
+  have hJuperf : ⁅Ju, Ju⁆ = Ju := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJuC.1 hJuC.2
   have hJune : Ju ≠ ⊥ := by
     intro h0
     have : Nontrivial (alternatingGroup (Fin n)) :=

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8OneNine
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbs
 public import CFSG.GroupTheory.KleinFourAutomorphism
 public import CFSG.GH74.M12.HypGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,16 +20,6 @@ namespace L128P
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem isKleinFour_of_card_four {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) : IsKleinFour H := by
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with
-    h | h
-  · have : Subsingleton H := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : H)
-    omega
-  · exact h
-
 theorem sup_inf_centralizer_eq (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : ℕ}
     (h : Hyp1281One G T L V n) {V₁ V₂ : Subgroup G} (hV₁ : IsTSub T V V₁ 1)
     (hV₂ : IsTSub T V V₂ 2) (hle : V₁ ≤ V₂) :
@@ -37,7 +31,7 @@ theorem sup_inf_centralizer_eq (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : �
   refine le_antisymm ?_ (le_inf (pCoreOf_le 2 _) (pCoreOf_le_centralizer h1222 h hV₁ hV₂ hle))
   exact le_pCoreOf_of_le_normalizer 2 inf_le_left
     ((le_inf Subgroup.le_normalizer
-      (hKTN.trans (normalizer_le_normalizer_centralizer'' V₂))).trans
+      (hKTN.trans (normalizer_le_centralizer_normalizer V₂))).trans
       Subgroup.inf_normalizer_le_normalizer_inf)
     ((isPGroup_centralizer_p128 h1222 h hV₁ hle).to_le (inf_le_inf_right _ hKTP))
 
@@ -80,7 +74,7 @@ theorem autOn_eq_top (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : ℕ}
   have hpN : p ∈ Subgroup.normalizer (V₂ : Set G) := p128_le_normalizer le_rfl hV₂ hp
   refine ⟨⟨p, hpN⟩, hpKT, ?_⟩
   refine MulEquiv.ext fun v => Subtype.ext ?_
-  rw [conjAct_coe_apply]
+  rw [AutOn.coe_conjAct_apply]
   rcases eq_of_mem_four hle hV₁2 hV₂4 ha ha1 hbV₁ hb v.2 with e | e | e | e
   · have hv : v = 1 := Subtype.ext e
     rw [hv, map_one]
@@ -108,14 +102,14 @@ theorem nonempty_mulEquiv_perm_three (h1222 : Stmt12_2_2) {T L V : Subgroup G} {
   have hKTN : KT ≤ Subgroup.normalizer (V₂ : Set G) := by
     rw [hKT, oTwoUpper_sup_eq h]
     exact p128_le_normalizer le_rfl hV₂
-  have : IsKleinFour ↥V₂ := isKleinFour_of_card_four hV₂4 fun x => Subtype.ext (by
+  have : IsKleinFour ↥V₂ := isKleinFour_of_card_four_sq hV₂4 fun x => Subtype.ext (by
     simpa using hsq x (hV₂.1 x.2))
   have hcard : Nat.card (OTwoQuot KT) = 6 := by
-    have h1 := card_autOn_eq_relIndex hKTN
-    rw [autOn_eq_top h1222 h hV₁ hV₂ hle, Subgroup.card_top, kleinFour_automorphism_card,
+    have h1 := AutOn.card_autOn_eq_relIndex hKTN
+    rw [autOn_eq_top h1222 h hV₁ hV₂ hle, Subgroup.card_top, kleinFourAut_card,
       sup_inf_centralizer_eq h1222 h hV₁ hV₂ hle] at h1
     have hsub : (pCoreOf 2 KT).subgroupOf KT = CFSG.Open.pCore 2 ↥KT :=
-      map_subtype_subgroupOf' (CFSG.Open.pCore 2 ↥KT)
+      map_subtype_subgroupOf_eq (CFSG.Open.pCore 2 ↥KT)
     show (CFSG.Open.pCore 2 ↥KT).index = 6
     rw [← hsub]
     exact h1.symm

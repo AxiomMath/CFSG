@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeHigh
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFShapesAux
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -38,7 +39,7 @@ theorem fk_center_omegaProj :
     have hodd := hp.odd_of_ne_two (by norm_num)
     exact Nat.not_even_iff_odd.mpr hodd (by norm_num : Even 4952179814400)
   have hnc : ∃ a b : ↥(omegaProj (nondegenerate_quadPlus 4 (ZMod 3))), a * b ≠ b * a :=
-    ff_noncomm_of_simple_card hsimple (by rw [hcard]; exact hnotprime)
+    nonab_of_simple hsimple (by rw [hcard]; exact hnotprime)
   exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
     (Q := ↥(omegaProj (nondegenerate_quadPlus 4 (ZMod 3)))) hnc).2
 

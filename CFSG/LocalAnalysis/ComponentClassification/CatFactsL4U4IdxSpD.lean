@@ -32,7 +32,7 @@ theorem fixCat_psp [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1
     Idx.FixCat (StatedProj (StatedSp 2 K)) ((p ^ f) ^ 2 * (((p ^ f) ^ 2) ^ 2 - 1) / 2) := by
   intro α τ hα2 hα1 _ _ X hXp hXd hXα hXτ
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hrc : ringChar K ≠ 2 := by
     intro h
     apply h2

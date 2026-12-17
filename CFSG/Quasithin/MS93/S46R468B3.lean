@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S46R468C1
 public import CFSG.Quasithin.MS93.S46R468LvA
 public import CFSG.Quasithin.MS93.S46R468E
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -66,7 +68,7 @@ theorem relIndex_ptQ (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp46 M T 
     (Qv (puAmalgam c.pu.le) x).relIndex (ptQ _ x P) = Fintype.card F ^ 2 := by
   obtain ⟨ψ, hψs, hψU, hPco, -⟩ := exists_coord_pt h464 h465 h466a c hx hxm hP
   rw [← card_natImage_eq_relIndex c.pu c.via hx hψU (fun t ht => (mem_ptQ.mp ht).1),
-    natImage_ptQ c hx hψs hψU (le_uloc_of_isPtOn c hx hP) hPco, card_qPt,
+    natImage_ptQ c hx hψs hψU (le_uloc_of_isPtOn c hx hP) hPco, AS.card_qPt,
     Nat.card_eq_fintype_card]
 
 theorem isPtOn_of_le (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
@@ -163,9 +165,9 @@ theorem BadConf.exists_crit_pt (h464 : I464) (h465 : I465) (h466a : I466a)
     have e2 : Usup (puAmalgam c.pu.le) x (k • ℓ) =
         (Usup (puAmalgam c.pu.le) x ℓ).map (MulAut.conj k).toMonoidHom := by
       rw [← usup_smul, hkx]
-    rw [e1, e2, Usup, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
+    rw [e1, e2, Usup, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
       (stab_le_normalizer_of_smul _ (fun g' δ => zv_smul _ g' δ) x hk),
-      map_conj_eq_of_mem_normalizer hkN]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hkN]
   · have e3 : ptQ (puAmalgam c.pu.le) x (p.map (MulAut.conj k).toMonoidHom) =
         (ptQ (puAmalgam c.pu.le) x p).map (MulAut.conj k).toMonoidHom := by
       rw [← ptQ_smul, hkx]
@@ -284,7 +286,7 @@ theorem BadConf.commutator_commutator_mem_zm (h464 : I464) (h465 : I465) (h466a 
   have hZQn : ZM (puAmalgam c.pu.le) α'' ≤ Subgroup.normalizer (Qv (puAmalgam c.pu.le) x : Set _) :=
     hZs.trans (stab_le_normalizer_qv _ x)
   have hidx : (Qv (puAmalgam c.pu.le) x).relIndex (ZM _ α'' ⊔ Qv _ x) = Fintype.card F := by
-    rw [S46.relIndex_sup_of_le_normalizer hZQn]
+    rw [C5.relIndex_sup_eq_of_le_normalizer hZQn]
     exact hB''.relIndex_qv_zm h464 h465 h466a
   have hsub : ZM (puAmalgam c.pu.le) α'' ⊔ Qv _ x ≤ Qv _ ℓ ⊓ ptQ _ x P :=
     sup_le (le_inf hZT hZQ) (le_inf (qv_le_qv _ c.pu.hyp20 hx hxℓ) hQP)
@@ -390,9 +392,9 @@ theorem BadConf.commutator_pencil_ptQ_le_ptSub (h464 : I464) (h465 : I465) (h466
   refine I467.commutator_biSup_le_of (fun m hm => ?_) (fun m hm => ?_)
   · exact hB.commutator_vv_ptQ_le_ptSub h464 h465 h466a hx hm.1
       (isPtOn_of_le h464 h465 c hx hxβ hm.1 hP hm.2)
-  · refine le_normalizer_ptSub ((I466b.vv_le_vv_of_adj c.pu hx hm.1).trans (vv_le_stab_self c x))
+  · refine le_normalizer_ptSub ((I467.vv_adj_le_vv c.pu hx hm.1).trans (vv_le_stab_self c x))
       fun v hv => Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr
         fun a ha => (Subgroup.mem_centralizer_iff.mp (zm_le_centralizer_qv _ c.pu.hyp20 hx
-          (hPZ ha)) v (vv_le_qv c.pu hb hx (I466b.vv_le_vv_of_adj c.pu hx hm.1 hv))).symm)
+          (hPZ ha)) v (vv_le_qv c.pu hb hx (I467.vv_adj_le_vv c.pu hx hm.1 hv))).symm)
 
 end CFSG.Quasithin.MS93.S46R

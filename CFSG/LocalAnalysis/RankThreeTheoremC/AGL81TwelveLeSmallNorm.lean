@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.Proving.SmallOvergroupOrder
 public import CFSG.Quasithin.Background.FLcSL
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviCover
 
 public section
 
@@ -10,16 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TwelveLe.Small
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.HardMathSupport.Curtis.Proving
 open CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree
-
-theorem center_quotient_eq_bot {Q : Type} [Group Q] (hQ : Open.IsQuasisimple Q) :
-    Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ := by
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  obtain ⟨a, b, hab⟩ :=
-    CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center (Q ⧸ Subgroup.center Q)) with h | h
-  · exact h
-  · exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm hab
 
 theorem eq_one_of_normalizer_le {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X = ⊥)
     {j : ℕ} (hA : Nat.card (MulAut X) = 2 ^ j * Nat.card X) {S : Subgroup X} (hS : IsPGroup 2 S)
@@ -38,7 +30,7 @@ theorem eq_one_of_normalizer_le {X : Type} [Group X] [Finite X] (hZ : Subgroup.c
   obtain ⟨k, hk⟩ := hS ⟨x, hxS⟩
   have hxk : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hx3 : x ^ 3 = 1 := by
-    refine ParabComm.conj_injective_of_center hZ ?_
+    refine conj_inj_of_center_bot hZ ?_
     rw [map_pow, hx, hσ, map_one]
   have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
   have hord : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes hcop
@@ -139,7 +131,7 @@ theorem centralizes_of_normalizer_le {A : Type} [Group A] [Finite A] {Y T : Subg
         Set (↥Y ⧸ Subgroup.center ↥Y)) ≤
       (T.subgroupOf Y).map (QuotientGroup.mk' (Subgroup.center ↥Y))) :
     ∀ y ∈ Y, β * y = y * β := by
-  have hZ := center_quotient_eq_bot hY
+  have hZ := GLTheoremA.Y10F.center_centerQuot_eq_bot hY
   have hS2 : IsPGroup 2 ((T.subgroupOf Y).map (QuotientGroup.mk' (Subgroup.center ↥Y))) :=
     (hT.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hT.1).symm).map _
   have hc3 : (⟨β, hβY⟩ : ↥(Subgroup.normalizer (Y : Set A))) ^ 3 = 1 :=

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SimsF5Defs
 public import CFSG.GH74.Exceptional.UnitaryFourTwo
 public import CFSG.RankThree.PartTwo.KFacts.AutPSp4Odd
+import CFSG.Shared.GH74.Exceptional.UnitaryFourTwo
 
 public section
 
@@ -172,12 +173,6 @@ theorem card_rPlus : Nat.card ↥rPlus = 25920 := by
 
 theorem isGenLie_rPlus : CFSG.ASVolI.ChF.IsGenLie ↥rPlus CFSG.ASVolI.ChF.GLKind.U4 2 1 :=
   isGenLie_of_mulEquiv_U2 rPlusEquiv
-
-theorem isSimpleGroup_U2_four : IsSimpleGroup (CFSG.Fischer.Classification.Unitary.U2 4) := by
-  have : IsSimpleGroup CFSG.GH74.Exceptional.PSp43 :=
-    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 3) 2 (by norm_num)
-      (Or.inr (Or.inl ⟨by rw [Nat.card_eq_fintype_card, ZMod.card], le_rfl⟩))
-  exact CFSG.GH74.Exceptional.psp43EquivU2.symm.isSimpleGroup
 
 theorem isSimpleGroup_rPlus : IsSimpleGroup ↥rPlus := by
   have := isSimpleGroup_U2_four

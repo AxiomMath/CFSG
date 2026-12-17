@@ -27,11 +27,6 @@ theorem d8_commuting : ∀ a b : DihedralGroup 4, a * a = 1 → b * b = 1 → a 
     (∀ x : DihedralGroup 4, x * a = a * x) ∨ (∀ x : DihedralGroup 4, x * b = b * x) ∨
       ∃ x : DihedralGroup 4, x * a * x⁻¹ = b := by decide
 
-theorem d8_no_three : ∀ g : DihedralGroup 4, g ^ 3 = 1 → g = 1 := by decide
-
-theorem s3_no_commuting : ∀ a b : Equiv.Perm (Fin 3), a * a = 1 → b * b = 1 → a ≠ 1 → b ≠ 1 →
-    a ≠ b → a * b ≠ b * a := by decide
-
 theorem d12_six : ∃ g : DihedralGroup 6, g ^ 6 = 1 ∧ g ^ 3 ≠ 1 ∧ g ^ 2 ≠ 1 := by decide
 
 theorem d16_eight : ∃ g : DihedralGroup 8, g ^ 8 = 1 ∧ g ^ 4 ≠ 1 := by decide
@@ -145,11 +140,6 @@ theorem inverter_not_mem_torusImage (h' : Sec12Hyp G p B c' J E) (hc'E : c' ∈ 
     exact this
   rw [hcop, pow_one] at h5
   exact hc'1 h5
-
-theorem torusImage_le_reflectionGroup (hF' : Sec12Facts G p B c' J E) :
-    torusImage E J ≤ reflectionGroup p E := by
-  rw [hF'.three.1]
-  exact Subgroup.closure_mono (fun x hx => hx.1)
 
 end Members
 

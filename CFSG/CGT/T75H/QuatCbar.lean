@@ -4,6 +4,8 @@ public import CFSG.CGT.T75H.SylowData
 import CFSG.Adapters.Involutions
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.CGT.T75H.Split
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -50,7 +52,7 @@ theorem exists_unique_involution_sq {C : Subgroup G} {e : ℕ} (ϕ : QuaternionG
       exact (congrArg Subtype.val hp).symm
     · right
       have hord : orderOf p = 2 := orderOf_eq_prime (by rw [sq]; exact hpp) hp1
-      have hpa := CFSG.BrauerSuzuki.Helpers.quat_unique_order_two hord
+      have hpa := quaternionGroup_eq_a_of_orderOf_eq_two hord
       have hqa : q * q = QuaternionGroup.a ((2 ^ e : ℕ) : ZMod (2 * 2 ^ e)) := by
         rw [hq, ← sq]; exact QuaternionGroup.xa_sq 0
       have hpq : p = q * q := by rw [hqa]; exact hpa
@@ -86,19 +88,6 @@ theorem false_of_weakClosed_involution [Finite G] [IsSimpleGroup G]
     have h2 : 2 ∣ Nat.card G := hord ▸ orderOf_dvd_natCard z
     obtain ⟨k, hk⟩ := hNodd
     omega
-
-theorem conj_mem_centralizer {n c : G} (hn : n ∈ Subgroup.normalizer (T : Set G))
-    (hc : c ∈ Subgroup.centralizer (T : Set G)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (T : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro t ht
-  have ht' : n⁻¹ * t * n ∈ T := by
-    have := conj_mem_of_mem_normalizer ((Subgroup.normalizer (T : Set G)).inv_mem hn) ht
-    simpa using this
-  have h1 := hc _ ht'
-  calc t * (n * c * n⁻¹) = n * ((n⁻¹ * t * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * t * n)) * n⁻¹ := by rw [h1]
-    _ = (n * c * n⁻¹) * t := by group
 
 theorem isConj_mul_of_comm {x w z : G} (hxz : x * z = z * x) :
     IsConj (w * z) ((x * w * x⁻¹) * z) := by
@@ -150,7 +139,7 @@ theorem mem_of_comm_b {d : G} (hd : d ∈ sStar T T₁) (hdb : d * b = b * d) : 
 
 theorem mul_self_eq_one_of_comm_b {d : G} (hd : d ∈ sStar T T₁) (hdb : d * b = b * d) :
     d * d = 1 :=
-  elemAbelian_mul_self D.sec3.cfg.wc.1 (D.mem_of_comm_b hd hdb)
+  Sporadic.Co2Heavy.mul_self_of_isElemAbelian D.sec3.cfg.wc.1 (D.mem_of_comm_b hd hdb)
 
 theorem comm_a_sStar {d : G} (hd : d ∈ sStar T T₁) : d * a = a * d := by
   have hL₁N : normIn T₁ T ≤ Subgroup.normalizer (T : Set G) := fun w hw => (mem_normIn.1 hw).2
@@ -366,8 +355,8 @@ theorem exists_conj_fix_z (D : D8Data T T₁ ℓ a b y)
     intro n hn
     rw [Subgroup.mem_normalizer_iff]
     intro c
-    refine ⟨fun hc => conj_mem_centralizer hn hc, fun hc => ?_⟩
-    have := conj_mem_centralizer ((Subgroup.normalizer (T : Set G)).inv_mem hn) hc
+    refine ⟨fun hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc, fun hc => ?_⟩
+    have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer ((Subgroup.normalizer (T : Set G)).inv_mem hn) hc
     have e : n⁻¹ * (n * c * n⁻¹) * n⁻¹⁻¹ = c := by group
     rwa [e] at this
   have hP₀ := hSN.inf_of_le_normalizer hKN hNK
@@ -384,7 +373,7 @@ theorem exists_conj_fix_z (D : D8Data T T₁ ℓ a b y)
         h₁ * u * h₁⁻¹ ∈ (S : Subgroup G) ⊓ Subgroup.centralizer (T : Set G) := by
       intro u hu
       have hu' : h * u * h⁻¹ ∈ (S' : Subgroup G) ⊓ Subgroup.centralizer (T : Set G) := by
-        refine ⟨(hmem _).2 ?_, conj_mem_centralizer hhN hu.2⟩
+        refine ⟨(hmem _).2 ?_, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hhN hu.2⟩
         have e : h⁻¹ * (h * u * h⁻¹) * h = u := by group
         rw [e]
         exact hu.1

@@ -15,12 +15,6 @@ namespace CFSG.Quasithin.RonanE114
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b
 
-theorem quasithinIsSylowTwo_of_isSylowIn {G : Type} [Group G] {T : Subgroup G}
-    (h : IsSylowIn 2 T ⊤) : quasithinIsSylowTwo T :=
-  ⟨h.2.1, by
-    have h2 : ¬ 2 ∣ T.relIndex ⊤ := h.2.2
-    rwa [Subgroup.relIndex_top_right] at h2⟩
-
 theorem clause_one_typeLie
     (G : Type) [Group G] [Finite G] (T : Subgroup G) (hSQ : SQTKGroup G)
     (hFs : IsSimpleGroup ↥(CFSG.generalizedFitting G)) (hT : IsSylowIn 2 T ⊤)

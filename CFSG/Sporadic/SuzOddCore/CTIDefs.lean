@@ -11,16 +11,6 @@ open CFSG CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.PS
   CFSG.ComponentClassification.PSL3Four
 open scoped commutatorElement
 
-theorem invInnerGenArrs_size0 : (invInnerGenArrs 0).size = 22 := by
-  simp [invInnerGenArrs, invInnerGenCounts]
-
-theorem invInnerGenArrs_size1 : (invInnerGenArrs 1).size = 10 := by
-  simp [invInnerGenArrs, invInnerGenCounts]
-
-theorem dGens_size : dGens.size = 5 := by simp [dGens]
-
-theorem qGens_size : qGens.size = 6 := by simp [qGens]
-
 theorem tabRep_wordTab {m : ℕ} {gs : Array Tab} {f : ℕ → Equiv.Perm (Fin m)}
     (hgs : ∀ j < gs.size, TabRep gs[j]! (f j)) :
     ∀ w : List ℕ, (∀ j ∈ w, j < gs.size) → TabRep (wordTab m gs w) ((w.map f).prod)
@@ -61,11 +51,11 @@ theorem kpermOf_mem (hm : (fixList 0).length = 42) (k : ℕ) : kpermOf hm k ∈ 
 
 theorem tabRep_kpermOf (hm : (fixList 0).length = 42) {k : ℕ} (hk : k < 22) :
     TabRep (kGens 0)[k]! (kpermOf hm k) :=
-  tabRep_kGens (i := 0) (by norm_num) hm (by rw [invInnerGenArrs_size0]; exact hk)
+  tabRep_kGens (i := 0) (by norm_num) hm (by rw [EvenSporadicStandard.SuzN0.size_inner0]; exact hk)
 
 theorem tabRep_kpermOf_inv (hm : (fixList 0).length = 42) {k : ℕ} (hk : k < 22) :
     TabRep (kInvs 0)[k]! (kpermOf hm k)⁻¹ := by
-  have hs : k < (kGens 0).size := by simpa [kGens, invInnerGenArrs_size0] using hk
+  have hs : k < (kGens 0).size := by simpa [kGens, EvenSporadicStandard.SuzN0.size_inner0] using hk
   have e : (kInvs 0)[k]! = invTab 42 (kGens 0)[k]! := by
     rw [getElem!_pos (kInvs 0) k (by simpa [kInvs] using hs), getElem!_pos (kGens 0) k hs]
     simp [kInvs, hm]
@@ -111,11 +101,11 @@ theorem repPermOf_mem (hm : (fixList 0).length = 42) (l : ℕ) : repPermOf hm l 
 
 theorem tabRep_kperm1Of (hm : (fixList 1).length = 54) {k : ℕ} (hk : k < 10) :
     TabRep (kGens 1)[k]! (kperm1Of hm k) :=
-  tabRep_kGens (i := 1) (by norm_num) hm (by rw [invInnerGenArrs_size1]; exact hk)
+  tabRep_kGens (i := 1) (by norm_num) hm (by rw [ComponentClassification.AS81.SuzB0.invInnerGenArrs_one_size]; exact hk)
 
 theorem tabRep_kperm1Of_inv (hm : (fixList 1).length = 54) {k : ℕ} (hk : k < 10) :
     TabRep (kInvs 1)[k]! (kperm1Of hm k)⁻¹ := by
-  have hs : k < (kGens 1).size := by simpa [kGens, invInnerGenArrs_size1] using hk
+  have hs : k < (kGens 1).size := by simpa [kGens, ComponentClassification.AS81.SuzB0.invInnerGenArrs_one_size] using hk
   have e : (kInvs 1)[k]! = invTab 54 (kGens 1)[k]! := by
     rw [getElem!_pos (kInvs 1) k (by simpa [kInvs] using hs), getElem!_pos (kGens 1) k hs]
     simp [kInvs, hm]
@@ -127,7 +117,7 @@ theorem tabRep_kperm1Of_inv (hm : (fixList 1).length = 54) {k : ℕ} (hk : k < 1
 
 theorem tabRep_qpermOf (hm : (fixList 1).length = 54) {j : ℕ} (hj : j < 6) :
     TabRep qGens[j]! (qpermOf hm j) := by
-  have hsz : (kGens 1).size = 10 := by simp [kGens, invInnerGenArrs_size1]
+  have hsz : (kGens 1).size = 10 := by simp [kGens, ComponentClassification.AS81.SuzB0.invInnerGenArrs_one_size]
   rw [qGens, getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
   exact tabRep_wordTab (fun k hk => tabRep_kperm1Of hm (by rw [hsz] at hk; exact hk)) _
     (fun k hk => by rw [hsz]; exact qWords_lt j k hk)

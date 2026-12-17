@@ -17,6 +17,7 @@ public meta import CFSG.GH74.GLS.C3.Layer2.L5C4b
 public import CFSG.GH74.GLS.C3.Layer2.L5C4cInputs
 public meta import CFSG.GH74.GLS.C3.Layer2.L5C4cInputs
 public import Certificates.Certificate5064
+import Batteries.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -90,15 +91,6 @@ theorem nxor_aux1 (a b c : Nat) : b ^^^ ((a ^^^ b) ^^^ c) = a ^^^ c := by
   revert x y z
   decide
 
-theorem nxor_aux2 (a b : Nat) : a ^^^ (a ^^^ b) = b := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  generalize a.testBit i = x
-  generalize b.testBit i = y
-  revert x y
-  decide
-
 theorem redF_spec (E : List Nat) :
     ∀ (B : List (Nat × Nat)), (∀ pr ∈ B, Entails E pr.2) → ∀ m, Entails E (m ^^^ redF B m)
   | [], _, m => by
@@ -121,7 +113,7 @@ theorem addRow_sound (E : List Nat) (B : List (Nat × Nat)) (hB : ∀ pr ∈ B, 
     (e : Nat) (he : Entails E e) : ∀ pr ∈ addRow B e, Entails E pr.2 := by
   have hr : Entails E (redF B e) := by
     have h1 := redF_spec E B hB e
-    have h2 : redF B e = e ^^^ (e ^^^ redF B e) := (nxor_aux2 e (redF B e)).symm
+    have h2 : redF B e = e ^^^ (e ^^^ redF B e) := (Nat.xor_xor_cancel_left e (redF B e)).symm
     rw [h2]
     exact he.xor' h1
   intro pr hpr
@@ -176,19 +168,11 @@ theorem vi_lt (j k : Fin 8) (c : Nat) (hc : c < 4) : vi j.val k.val c < 256 := b
   unfold vi
   omega
 
-theorem Dg_bit_chk :
-    (List.finRange 8).all (fun j => (List.finRange 16).all fun v =>
-    (List.finRange 4).all fun c =>
-      decide ((Dg j v).val.testBit c.val =
-        xor (xor (xor (Mj j c.val 0 && v.val.testBit 0) (Mj j c.val 1 && v.val.testBit 1))
-          (Mj j c.val 2 && v.val.testBit 2)) (Mj j c.val 3 && v.val.testBit 3))) = true :=
-  Certificates.certificate5064.1
-
 theorem Dg_bit (j : Fin 8) (v : Fin 16) (c : Fin 4) :
     (Dg j v).val.testBit c.val =
       xor (xor (xor (Mj j c.val 0 && v.val.testBit 0) (Mj j c.val 1 && v.val.testBit 1))
         (Mj j c.val 2 && v.val.testBit 2)) (Mj j c.val 3 && v.val.testBit 3) := by
-  have h := Dg_bit_chk
+  have h := CertificateChecks.Batch5064.Dg_bit_chk_0
   simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   exact h j trivial v trivial c trivial
 
@@ -302,14 +286,10 @@ theorem fs_sound
     hbb _ 3 (by norm_num)]
   exact bool_fin _ _ _ _ _ _ h0
 
-theorem fsCheck_cc1 :
-    fsCheck cc1 eFdata bFdata = true :=
-  Certificates.certificate5064.2
-
 theorem fs_cc1 (f : Fin 8 → Fin 8 → Fin 16) (hf : IsCocyc f) :
     ∃ (ε : Bool) (b : Fin 8 → Fin 16), ∀ j k,
       f j k = xor16 (sel ε (cc1 j k))
         (xor16 (b j) (xor16 (Dg j (b k)) (b (mulIdx j k)))) :=
-  fs_sound cc1 eFdata bFdata fsCheck_cc1 f hf
+  fs_sound cc1 eFdata bFdata CertificateChecks.Batch5064.fsCheck_cc1_1 f hf
 
 end CFSG.GH74.GLS.C3.Layer2.L5.Rec1

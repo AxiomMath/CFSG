@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S9A
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S13Aut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S9Count
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S10Upper
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -34,7 +36,7 @@ theorem card_cent_le_48 {K : Type} [Group K] [Finite K] (hK : commutator K = ⊤
   have hΦ : Function.Injective Φ := (MulAut.congr e).injective.comp (autQuot_injective hK)
   have hΦ2 : Φ γ * Φ γ = 1 := by rw [← map_mul, h2, map_one]
   have hΦ1 : Φ γ ≠ 1 := fun h => h1 (hΦ (h.trans (map_one Φ).symm))
-  refine le_trans ?_ (card_centralizer_le_of_involution (Φ γ) hΦ2 hΦ1)
+  refine le_trans ?_ (CFSG.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Invol.card_centralizer_aut_le (Φ γ) hΦ2 hΦ1)
   refine Nat.card_le_card_of_injective
     (fun x => (⟨Φ x, ?_⟩ : centralizer ({Φ γ} : Set (MulAut (alternatingGroup (Fin 6)))))) ?_
   · have hx : Commute (x : MulAut K) γ := mem_centralizer_singleton_iff.1 x.2
@@ -94,7 +96,7 @@ theorem lower_contra (hb : PAB G L t E W z) (a : PA9 L t E z) (he4 : a.dcase = D
         rw [← hCPE]
         exact ⟨p.2, hpc⟩
       rw [hFe] at hpF
-      exact s3l_mem_zpowers_two hu2 hpF
+      exact RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hu2 hpF
     · intro h
       rw [hpd.rho_eq_one_iff]
       rcases h with h | h
@@ -107,8 +109,8 @@ theorem lower_contra (hb : PAB G L t E W z) (a : PA9 L t E z) (he4 : a.dcase = D
         have hc := hu.2
         rw [h]
         refine ⟨fun k hk => ?_, fun k hk => ?_⟩
-        · exact (mem_centralizer_iff.1 hc k (mem_sup_left hk)).symm
-        · exact (mem_centralizer_iff.1 hc _ (mem_sup_right (Subgroup.mem_map_of_mem _ hk))).symm
+        · exact (mem_centralizer_iff.1 hc k (Subgroup.mem_sup_left hk)).symm
+        · exact (mem_centralizer_iff.1 hc _ (Subgroup.mem_sup_right (Subgroup.mem_map_of_mem _ hk))).symm
   have hρz : hpd.rho zP = 1 := (hrho_one zP).2 (Or.inr rfl)
   have hker : ∀ p : ↥(Cen a.u), hpd.rho p = 1 → p = 1 ∨ p = zP := by
     intro p hp

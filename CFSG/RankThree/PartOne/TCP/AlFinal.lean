@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.TCP.AlCore
 public import CFSG.RankThree.PartOne.S11d.ThreeCompAL
 public import CFSG.RankThree.PartOne.TCP.AlSector
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,7 +12,6 @@ namespace CFSG.RankThree.PartOne.TCX
 open Subgroup CFSG CFSG.Blueprint CFSG.RankThree.PartOne CFSG.RankThree.PartOne.TCP
   CFSG.RankThree.PartOne.Sec66T CFSG.RankThree.PartOne.FieldFix
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedSp)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (fieldSp)
 
 theorem clauseA_of_mulEquiv {T S : Type} [Group T] [Group S] (e : T ≃* S) (α : MulAut T)
@@ -43,7 +43,7 @@ theorem clauseA_of_mulEquiv {T S : Type} [Group T] [Group S] (e : T ≃* S) (α 
         Subgroup.center ↥(D.map e.toMonoidHom) :=
       QuotientGroup.congr (Subgroup.center ↥D) (Subgroup.center ↥(D.map e.toMonoidHom)) e₁
         (Subgroup.map_center_eq e₁)
-    exact ⟨t', n', f', hf', lieModel_of_mulEquiv e₃.symm hmodel'⟩
+    exact ⟨t', n', f', hf', LieModel.of_mulEquiv e₃.symm hmodel'⟩
   · obtain ⟨u₁, hu₁, rfl⟩ := ht₁
     obtain ⟨u₂, hu₂, rfl⟩ := ht₂
     refine ⟨u₁, hu₁, e.injective ?_, u₂, hu₂, e.injective ?_, ?_, ?_, ?_⟩
@@ -74,7 +74,7 @@ theorem threeCompAL_PSp : ThreeCompAL .PSp := by
   have hD' : IsComponentOf (Subgroup.centralizer ({e x} : Set (StatedSp 2 K)))
       (D.map e.toMonoidHom) := by
     have h1 := isComponentOf_map_mulEquiv e hD
-    rwa [map_centralizer_singleton_mulEquiv_good e x] at h1
+    rwa [lmap_centralizer e x] at h1
   exact clauseA_of_mulEquiv e α (fieldSp 2 K σ) hcongr
     (psp_clauseA_core hp hp5 hf₀ hK hord' hkcard hxp' hx1' hσx' hD')
 

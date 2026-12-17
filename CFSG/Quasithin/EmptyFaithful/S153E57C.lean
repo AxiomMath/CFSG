@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E57B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,7 +18,7 @@ theorem card_eq_of_irr_compl [Finite Q] {K H : Subgroup (MulAut Q)} (hH : IsIrrO
     (h₂ : IsIrrOn153 K W₂) (hdis : W₁ ⊓ W₂ = ⊥) (hsup : W₁ ⊔ W₂ = ⊤) :
     Nat.card W₁ = Nat.card W₂ := by
   by_contra hne
-  have hcard : Nat.card ↥(W₁ ⊔ W₂) = Nat.card W₁ * Nat.card W₂ := card_sup_of_inf_eq_bot hdis
+  have hcard : Nat.card ↥(W₁ ⊔ W₂) = Nat.card W₁ * Nat.card W₂ := card_sup_of_inf hdis
   have hQ : Nat.card Q = Nat.card W₁ * Nat.card W₂ := by
     rw [← hcard, hsup, Subgroup.card_top]
   have hpos₁ : 0 < Nat.card W₁ := Nat.card_pos
@@ -45,7 +46,7 @@ theorem card_eq_of_irr_compl [Finite Q] {K H : Subgroup (MulAut Q)} (hH : IsIrrO
           · have : W₂ ≤ W' ⊔ W₁ := h ▸ inf_le_right
             rw [eq_top_iff, ← hsup]
             exact sup_le le_sup_right this
-        have h1 : Nat.card ↥(W' ⊔ W₁) = Nat.card W' * Nat.card W₁ := card_sup_of_inf_eq_bot hB
+        have h1 : Nat.card ↥(W' ⊔ W₁) = Nat.card W' * Nat.card W₁ := card_sup_of_inf hB
         rw [hX, Subgroup.card_top, hQ, hW'card] at h1
         have : Nat.card W₁ * Nat.card W₂ = Nat.card W₁ * Nat.card W₁ := by rw [h1]
         exact absurd (Nat.eq_of_mul_eq_mul_left hpos₁ this).symm hne
@@ -140,7 +141,7 @@ theorem dichotomy (s : ℕ) (hQ : Nat.card Q = 2 ^ (2 * (s + 2))) :
       nlinarith
     have hcard := card_eq_of_irr_compl hC.irr_H hC.normal hJ hCirr hJC hJCt
     have hmul : Nat.card J * Nat.card C = Nat.card Q := by
-      rw [← card_sup_of_inf_eq_bot hJC, hJCt, Subgroup.card_top]
+      rw [← card_sup_of_inf hJC, hJCt, Subgroup.card_top]
     rw [← hcard, hQ] at hmul
     have hsq : Nat.card J ^ 2 = (2 ^ (s + 2)) ^ 2 := by
       rw [pow_two, hmul, ← pow_mul, mul_comm]

@@ -79,7 +79,7 @@ theorem isType424_of_hasType424 {Γ : Type} [Group Γ] [Finite Γ] (N : Subgroup
     rw [commutatorElement_def]
     exact hcomm a b
   have hsn : (J.subgroupOf N).IsSubnormal := hJsn.comap N.subtype
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hN hsn with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hN hsn with
     htop | hcen
   · have hNJ : N ≤ J := fun y hy => by
       have : (⟨y, hy⟩ : N) ∈ J.subgroupOf N := htop ▸ Subgroup.mem_top _
@@ -101,22 +101,6 @@ theorem isType424_of_hasType424 {Γ : Type} [Group Γ] [Finite Γ] (N : Subgroup
     rw [hall u', hall v'] at huv
     exact huv rfl
 
-theorem aschbacherSolvableCore_le_center_of_isQuasisimple {N : Type*} [Group N] [Finite N]
-    (hN : IsQuasisimple N) : aschbacherSolvableCore 3 N ≤ Subgroup.center N := by
-  obtain ⟨hθs, -⟩ := solvable_prime_complement_core_characterization (H := N) Nat.prime_three
-  have hsn : (aschbacherSolvableCore 3 N).IsSubnormal :=
-    Subgroup.Normal.isSubnormal inferInstance
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hN hsn with h | h
-  · exfalso
-    have h2 : Group.IsSolvable ↥(⊤ : Subgroup N) := by rw [← h]; exact hθs
-    have h3 : Group.IsSolvable N :=
-      Group.isSolvable_of_surjective (f := (Subgroup.topEquiv : ↥(⊤ : Subgroup N) ≃* N).toMonoidHom)
-        (Subgroup.topEquiv : ↥(⊤ : Subgroup N) ≃* N).surjective
-    have : Nontrivial N := CFSG.LocalCores.isQuasisimple_nontrivial hN
-    have : Group.IsPerfect N := hN.1
-    exact Group.IsPerfect.not_isSolvable N h3
-  · exact h
-
 theorem ker_le_center_of_comp {Y N : Type*} [Group Y] [Group N] [Finite N] (hY : IsQuasisimple Y)
     (ρ : Y →* N) (hρ : Function.Surjective ρ) (hker : ρ.ker ≤ Subgroup.center Y) :
     ((QuotientGroup.mk' (aschbacherSolvableCore 3 N)).comp ρ).ker ≤ Subgroup.center Y := by
@@ -125,6 +109,6 @@ theorem ker_le_center_of_comp {Y N : Type*} [Group Y] [Group N] [Finite N] (hY :
   rw [← CFSG.LocalCores.comap_center_eq_of_perfect hY.1 ρ hρ hker]
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff] at hy
-  exact aschbacherSolvableCore_le_center_of_isQuasisimple hN hy
+  exact Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hN hy
 
 end CFSG.RankThree.PartTwo.Sec4.Item424Res3

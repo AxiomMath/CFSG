@@ -7,6 +7,8 @@ public import CFSG.CGT.Foote82.EF1Steps
 public import CFSG.GroupTheory.OddOrderClosure
 public import CFSG.GroupTheory.Commutator.SubgroupOf
 public import CFSG.GroupTheory.DedekindNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,7 +34,7 @@ theorem w7_9_map_conj_iSup {Y P : Subgroup G} {g : G} (hg : g ∈ Y) :
   rw [Subgroup.map_iSup]
   refine le_antisymm ?_ ?_
   · refine iSup_le fun y => ?_
-    rw [← map_conj_mul_eq P g (y : G)]
+    rw [← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul P g (y : G)]
     exact le_iSup (fun z : ↥Y => P.map (MulAut.conj (z : G)).toMonoidHom)
       ⟨g * (y : G), Y.mul_mem hg y.2⟩
   · refine iSup_le fun z => ?_
@@ -40,7 +42,7 @@ theorem w7_9_map_conj_iSup {Y P : Subgroup G} {g : G} (hg : g ∈ Y) :
     have h := le_iSup (fun y : ↥Y =>
       (P.map (MulAut.conj (y : G)).toMonoidHom).map (MulAut.conj g).toMonoidHom)
       ⟨g⁻¹ * (z : G), hgz⟩
-    rw [← map_conj_mul_eq P g (g⁻¹ * (z : G))] at h
+    rw [← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul P g (g⁻¹ * (z : G))] at h
     rwa [show g * (g⁻¹ * (z : G)) = (z : G) by group] at h
 
 theorem w7_9_le_normalizer_of_commutator_le_pCore {H L S : Subgroup G}
@@ -51,7 +53,7 @@ theorem w7_9_le_normalizer_of_commutator_le_pCore {H L S : Subgroup G}
       Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
   have hbot : ⁅barM H S, barM H L⁆ = ⊥ := by
     rw [barM, barM, ← Subgroup.map_commutator,
-      CFSG.GroupTheory.commutator_subgroupOf_eq hSH hL.le, Subgroup.map_eq_bot_iff]
+      qd46_commutator_subgroupOf hSH hL.le, Subgroup.map_eq_bot_iff]
     calc (⁅S, L⁆).subgroupOf H ≤ (pCoreOf 2 H).subgroupOf H :=
           Subgroup.subgroupOf_mono H hSL
       _ = CFSG.pCore 2 ↥H := hpc
@@ -78,7 +80,7 @@ theorem le_oUpperTwo_sup_of_isSylowTwoOf {X R Y A Q : Subgroup G} (hY : Y = X �
       rw [S17.oUpperTwo_eq_closure, ← CFSG.GroupTheory.oddOrderClosure_eq_closure]
       exact hk
     have hc : (x ^ 2 ^ k)⁻¹ * (x * r) ^ (2 ^ k) ∈ R :=
-      CFSG.AGLEmbedding.AscEightFive.pow_mul_mem_of_normalizes (hXR hx) hr (2 ^ k)
+      ABGTheoremB.inv_pow_mul_pow_mem (hXR hx) hr (2 ^ k)
     have hmul : (x * r) ^ (2 ^ k) =
         x ^ 2 ^ k * ((x ^ 2 ^ k)⁻¹ * (x * r) ^ (2 ^ k)) := by group
     refine ⟨k, ?_⟩
@@ -100,7 +102,7 @@ theorem le_oUpperTwo_sup_of_isSylowTwoOf {X R Y A Q : Subgroup G} (hY : Y = X �
   have hA : A = CFSG.GroupTheory.oddOrderClosure A ⊔ Q :=
     (CFSG.GroupTheory.sup_sylow_eq A hQ.1 hQ.2.1 hQ.2.2).symm
   have hN1 : A ⊓ (S17.oUpperTwo X ⊔ R) = S17.oUpperTwo X ⊔ (A ⊓ R) :=
-    CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer hOA
+    inf_sup_eq_sup_inf_of_le hOA
       ((S17.oUpperTwo_le X).trans hXR)
   have hRQ : A ⊓ R ≤ Q :=
     le_of_isSylowTwoOf_of_le_normalizer hQ inf_le_left (hR.to_inf_right (H := A))
@@ -149,7 +151,7 @@ theorem w7_9_exists_sylow_fixed {M X Y H L : Subgroup G} (hYM : Y ≤ M)
         rw [← Subgroup.mem_normalizer_iff_map_conj_eq.mp (hOK hx)]
         exact Subgroup.map_mono hKL
       have hle := opp_le_pCoreOf_of_le_conj hL hxH hne hKL hKx
-      rw [opp_opp] at hle
+      rw [PartOne.Section8.k891a94reduce_opp_idem] at hle
       exact hK hle
     obtain ⟨Q, hQ⟩ := exists_isSylowTwoOf (Y ⊓ Subgroup.normalizer (L : Set G))
     have hQN : Q ≤ Subgroup.normalizer (Opp 2 (M ⊓ L) : Set G) := by

@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoHexGroup
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
 import CFSG.LocalAnalysis.AGLEmbedding.SurvivorBlocks
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -60,7 +63,7 @@ theorem d1_exists_card_le_of_conj_mem_zpowers {X : Type} [Group X] [Finite X]
       calc (e : X) * z = ((e : X) * z * (e : X)⁻¹ * z⁻¹) * (z * e) := by group
         _ = z * e := by rw [h1, one_mul]
     exact h2
-  have hKe : IsElemAbelian 3 K := d1_isElemAbelian_of_le hE hKE
+  have hKe : IsElemAbelian 3 K := IsElemAbelian.mono hE hKE
   have hEK : Nat.card E ≤ Nat.card K * 3 := by
     rw [hKc, ← hcard]
     exact Nat.mul_le_mul_left _ hrange
@@ -179,7 +182,7 @@ theorem card_le_of_le_centralizer_barM_pgroup {M : Subgroup G} {z : G} (hzM : z 
     exact ⟨⟨g, hg⟩, Subtype.ext hgx⟩
   set Y' := Y.subgroupOf Cb with hY'
   have hY'3 : IsPGroup 3 Y' := hY.comap_subtype
-  obtain ⟨T, hT3, hTY⟩ := exists_isPGroup_map_eq' hf hY'3
+  obtain ⟨T, hT3, hTY⟩ := exists_isPGroup_map_eq_of_surjective hf hY'3
   set T₂ : Subgroup G := (T.map C.subtype).map M.subtype with hT₂
   have hT₂C : T₂ ≤ Subgroup.centralizer ({z} : Set G) := by
     rintro _ ⟨_, ⟨a, -, rfl⟩, rfl⟩

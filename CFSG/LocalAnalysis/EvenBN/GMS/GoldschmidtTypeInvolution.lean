@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightTypes
 public import CFSG.CGT.T75M.SzOut
 public import CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 
 public section
 
@@ -53,7 +55,7 @@ theorem goldschmidtSimpleType_cases {X : Type} [Group X] [Finite X]
     have hp2 : p ≠ 2 := by
       rintro rfl
       exact (Nat.not_even_iff_odd.mpr hodd) even_two
-    obtain ⟨k, hk, hkeq⟩ := FourEight.psl2_card_two_part h8
+    obtain ⟨k, hk, hkeq⟩ := psl2_card_two_part h8
     have h1 := CFSG.Glauberman.Dickson.MaxUp.card_psl2_galoisField (p := p) (m := f) hp2
       (by omega)
     refine Or.inr (Or.inr (Or.inr ⟨k, hk, Or.inl ?_⟩))
@@ -90,7 +92,7 @@ theorem two_dvd_card_of_goldschmidtSimpleType {X : Type} [Group X] [Finite X]
 
 theorem statedClassicalModel_of_mulEquiv_psu3 {X : Type} [Group X] {f : ℕ} (hf : 2 ≤ f)
     (e : X ≃* PSU3 2 f) : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSU 3 2 f :=
-  ⟨CFSG.ShultStronglyClosedTI.unitaryCover_psu_admissible f hf, GaloisField 2 (2 * f),
+  ⟨RankTwoShapes.statedLieAdmissible_PSU_three_two f hf, GaloisField 2 (2 * f),
     inferInstance, inferInstance,
     by rw [GaloisField.card 2 (2 * f) (by omega), ← pow_mul, Nat.mul_comm],
     ⟨e.trans (CFSG.ShultStronglyClosedTI.glaSUCanonicalEquivNative f).symm⟩⟩

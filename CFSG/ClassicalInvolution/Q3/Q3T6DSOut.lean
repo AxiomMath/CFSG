@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3SOut
 public import CFSG.ClassicalInvolution.Q3.Q3T6FaAut
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutInn
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ section Out
 theorem isInnerAut_commutator_of_equiv_sl2_three {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 3) {P : Type*} [Group P] (e : P ≃* SL(2, F)) (α β : MulAut P) :
     IsInnerAut (α * β * α⁻¹ * β⁻¹) := by
-  obtain ⟨ρ⟩ := Q3T6.Fa.nonempty_ringEquiv_zmod_three hF
+  obtain ⟨ρ⟩ := nonempty_ringEquiv_zmod_three hF
   let e' : P ≃* SL(2, ZMod 3) := e.trans (S19K.slMap2 ρ)
   rw [← isInnerAut_congr e']
   simp only [map_mul, map_inv]

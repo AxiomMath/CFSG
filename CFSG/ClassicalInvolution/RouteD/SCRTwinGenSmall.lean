@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinModels
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -29,12 +31,12 @@ theorem twinMFGenerationOn_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ} (hn3
     ring
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaOdd) (n := n) (e := e) trivial hadm
     (by omega)
-  have hnc := CFSG.ClassicalInvolution.Asc77.fund_noncentral_modelUniv (p := p) (e := e)
+  have hnc := Asc77.S28.fund_noncentral_center (p := p) (f := e)
     (t := .POmegaOdd) (n := n) trivial hadm (by simp)
   have hc := fundCorr_odd hp2 hq hadm
   have : Group.IsPerfect (spinGroup (quadOdd n (GaloisField p e))) :=
     isPerfect_spinGroup_quadOdd h2 hn3
-  exact twinMFGenerationOn_of_spin hodd (CFSG.ClassicalInvolution.Asc77.five_le_card_galoisField hq)
+  exact twinMFGenerationOn_of_spin hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadOdd n _ h2) (range_spinAction_quadOdd h2 hn3)
     (centerScalar_quadOdd h2 hn3) (by omega) (fun F₁ F₂ h => by
       have := CFSG.ClassicalInvolution.Asc77.finrank_eq_eight_of_proj hodd F₁ F₂ h
@@ -55,10 +57,10 @@ theorem twinMFGenerationOn_minus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ} (h
       (minusCoeffs p e).2)) := isPerfect_spinGroup_quadMinus hn4 (minusCoeffs_irr p e)
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaMinus) (n := n) (e := e) trivial hadm
     (by omega)
-  have hnc := CFSG.ClassicalInvolution.Asc77.fund_noncentral_modelUniv (p := p) (e := e)
+  have hnc := Asc77.S28.fund_noncentral_center (p := p) (f := e)
     (t := .POmegaMinus) (n := n) trivial hadm (by simp)
   have hc := fundCorr_minus hp2 hq hadm
-  exact twinMFGenerationOn_of_spin hodd (CFSG.ClassicalInvolution.Asc77.five_le_card_galoisField hq)
+  exact twinMFGenerationOn_of_spin hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadMinus_of_finite n _ (minusCoeffs_irr p e))
     (range_spinAction_quadMinus hn4 (minusCoeffs_irr p e))
     (centerScalar_quadMinus hn4 (minusCoeffs_irr p e)) (by omega)

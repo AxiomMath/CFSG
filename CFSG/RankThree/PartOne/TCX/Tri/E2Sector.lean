@@ -7,7 +7,6 @@ public import CFSG.RankThree.PartOne.TCX.Tri.E2Frame
 public import CFSG.RankThree.PartOne.TCX.Tri.Frame
 public import CFSG.RankThree.PartOne.TCX.Tri.RegularBound
 public import CFSG.RankThree.PartOne.KGD.D4QA3
-public import CFSG.RankThree.PartOne.KD4T.Certs
 
 public section
 
@@ -45,10 +44,6 @@ theorem e013_sum_check :
   decide +kernel
 
 variable {L : Type} [Field L]
-
-theorem not_isRoot_of_notMem {v : Fin TwistTag.D4.tag.rank → ℤ}
-    (h : List.ofFn v ∉ TwistTag.D4.tag.artifactRoots) : ¬ IsRoot TwistTag.D4.tag v :=
-  fun hv => h (isRoot_iff_mem_artifactRoots.1 hv)
 
 theorem commute_smul_single (w : WeylGroup TwistTag.D4.tag) {a b : Fin TwistTag.D4.tag.rank}
     (h0 : iform (Pi.single a 1 : Fin TwistTag.D4.tag.rank → ℤ) (Pi.single b 1) = 0)
@@ -138,12 +133,12 @@ theorem tri_sector_e2 (h : IsShintani p ι (triF0 L f₀) (triPhi L p f₀) α�
       IsRoot.smul (isRoot_single _ i3) w
     obtain ⟨o01, o03, o13⟩ := e013_orth
     obtain ⟨p01, m01, p03, m03, p13, m13⟩ := e013_sum_check
-    have c01 := fun A B : SL(2, L) => commute_smul_single w o01 (not_isRoot_of_notMem p01)
-      (not_isRoot_of_notMem m01) A B
-    have c03 := fun A B : SL(2, L) => commute_smul_single w o03 (not_isRoot_of_notMem p03)
-      (not_isRoot_of_notMem m03) A B
-    have c13 := fun A B : SL(2, L) => commute_smul_single w o13 (not_isRoot_of_notMem p13)
-      (not_isRoot_of_notMem m13) A B
+    have c01 := fun A B : SL(2, L) => commute_smul_single w o01 (CFSG.RankThree.PartOne.KGD.d4Q_not_isRoot p01)
+      (CFSG.RankThree.PartOne.KGD.d4Q_not_isRoot m01) A B
+    have c03 := fun A B : SL(2, L) => commute_smul_single w o03 (CFSG.RankThree.PartOne.KGD.d4Q_not_isRoot p03)
+      (CFSG.RankThree.PartOne.KGD.d4Q_not_isRoot m03) A B
+    have c13 := fun A B : SL(2, L) => commute_smul_single w o13 (CFSG.RankThree.PartOne.KGD.d4Q_not_isRoot p13)
+      (CFSG.RankThree.PartOne.KGD.d4Q_not_isRoot m13) A B
     have a01 : PAct L (w • (Pi.single i0 1 : Fin TwistTag.D4.tag.rank → ℤ))
         (w • (Pi.single i1 1 : Fin TwistTag.D4.tag.rank → ℤ)) :=
       pAct_smul_single hw (by rw [permLattice_single, perm_i0])

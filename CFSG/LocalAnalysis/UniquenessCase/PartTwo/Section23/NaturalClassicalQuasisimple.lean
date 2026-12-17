@@ -23,7 +23,7 @@ private theorem isQuasisimple_of_isSp4 {X : Type} [Group X] {n : ℕ}
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hbot := CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot (n := 2) (K := K)
   let eΩ : StatedProj (StatedSp 2 K) ≃* StatedSp 2 K :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
@@ -89,7 +89,7 @@ private theorem isQuasisimple_of_isOmegaMinus {X : Type} [Group X] {n a : ℕ}
   let : Field K := hKf
   let : Finite K := hKfin
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact isQuasisimple_of_statedProj_omegaMinus hm b c hirr e
 
 private theorem isQuasisimple_of_isOmegaPlus_six {X : Type} [Group X] {a : ℕ}
@@ -98,7 +98,7 @@ private theorem isQuasisimple_of_isOmegaPlus_six {X : Type} [Group X] {a : ℕ}
   let : Field K := hKf
   let : Finite K := hKfin
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   let Q : QuadraticForm K (Fin 3 ⊕ Fin 3 → K) := CFSG.LieType.Universal.Spin.quadPlus 3 K
   have hQ : ⇑Q = StatedQuadPlus 3 K :=
     CFSG.LieType.Universal.Spin.coe_quadPlus 3 K
@@ -138,7 +138,7 @@ private theorem isQuasisimple_of_isOmega8m {X : Type} [Group X] {n : ℕ}
   let : Field K := hKf
   let : Finite K := hKfin
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact isQuasisimple_of_statedProj_omegaMinus (m := 4) (by norm_num) b c hirr e
 
 theorem isQuasisimple_of_isNaturalClassicalModule_of_not_omegaPlus

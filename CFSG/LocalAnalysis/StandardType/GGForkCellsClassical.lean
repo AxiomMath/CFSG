@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGForkCellsExceptional
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -19,12 +20,6 @@ private theorem ggLeafPos_transpose {m : ℕ} {C₀ : Matrix (Fin m) (Fin m) ℤ
   unfold GGLeafPos
   simp only [Matrix.transpose_apply]
   constructor <;> rintro ⟨h1, h2, h3⟩ <;> exact ⟨h1, h3, h2⟩
-
-private theorem A_apply_of_adj (n : ℕ) {i j : Fin n}
-    (h : i.val + 1 = j.val ∨ j.val + 1 = i.val) (hne : i ≠ j) :
-    CartanMatrix.A n i j = -1 := by
-  simp only [CartanMatrix.A, Matrix.of_apply]
-  rw [ite_eq_right hne, ite_eq_left h]
 
 private theorem B_apply_of_adj (n : ℕ) {i j : Fin n}
     (h : i.val + 1 = j.val) (hj : j.val ≠ n - 1) (hne : i ≠ j) :

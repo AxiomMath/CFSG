@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15InnerDef
 public import CFSG.LocalAnalysis.QuasithinUnique.SteinbergBQSylowActionInnerTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinMaxL3
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,18 +16,10 @@ namespace InnerOut
 
 variable {K : Type*} [Group K]
 
-theorem conj_mem {L : Subgroup K} {b : K} (hb : b ∈ Subgroup.normalizer (L : Set K)) {k : K}
-    (hk : k ∈ L) : b * k * b⁻¹ ∈ L :=
-  (Subgroup.mem_normalizer_iff.mp hb k).mp hk
-
-theorem conj_inv_mem {L : Subgroup K} {b : K} (hb : b ∈ Subgroup.normalizer (L : Set K)) {k : K}
-    (hk : k ∈ L) : b⁻¹ * k * b ∈ L := by
-  simpa using conj_mem (inv_mem hb) hk
-
 @[expose] def conjAut (L : Subgroup K) (b : K) (hb : b ∈ Subgroup.normalizer (L : Set K)) :
     MulAut ↥L where
-  toFun k := ⟨b * k * b⁻¹, conj_mem hb k.2⟩
-  invFun k := ⟨b⁻¹ * k * b, conj_inv_mem hb k.2⟩
+  toFun k := ⟨b * k * b⁻¹, conj_mem_of_norm hb k.2⟩
+  invFun k := ⟨b⁻¹ * k * b, Quasithin.Asc94.conj_mem_of_normalizer hb k.2⟩
   left_inv k := Subtype.ext (by simp [mul_assoc])
   right_inv k := Subtype.ext (by simp [mul_assoc])
   map_mul' x y := Subtype.ext (by simp [mul_assoc])

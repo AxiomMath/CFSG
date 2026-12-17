@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.FaithfulAlt
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -41,14 +42,14 @@ theorem block_structure_sl (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlo
       autOn (thompsonJ T) (blockW E) = autOn (baum T) (blockW E) := by
   classical
   have hBN : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
-  have hJB : thompsonJ T ≤ baum T := B6.thompsonJ_le_baum T
+  have hJB : thompsonJ T ≤ baum T := C5.thompsonJ_le_baum' T
   have hJ : thompsonJ T ≤ Subgroup.normalizer (E : Set Γ) := hJB.trans hBN
   have h6 := six_four_d hG hT hE
   rw [blockW_eq_pCoreOf hE] at h6 ⊢
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hperf : ⁅E, W⁆ = W := by rw [Subgroup.commutator_comm]; exact hE.perfect
   have hT' : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   have hWT : W ≤ T := pCoreOf_le_sylow hG hT hE hT
@@ -70,7 +71,7 @@ theorem block_structure_sl (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlo
     exact Nat.le_self_pow (by omega) 2
   have hQ : IsPGroup 2 ↥(autOn (thompsonJ T) W) := isPGroup_autOn hJ2 hJW
   have hQN : autOn (thompsonJ T) W ≤ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hJW hJ
+    H13.Ch9.autOn_le_normalizer hJW hJ
   have hB : ∃ A, IsMaxElemAbelian T A ∧ ¬ A ≤ Subgroup.centralizer (W : Set Γ) := by
     by_contra hcon
     apply h6
@@ -94,8 +95,8 @@ theorem block_structure_sl (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlo
     have hAJ : A ≤ thompsonJ T := B6.le_thompsonJ hA
     have hAN : A ≤ Subgroup.normalizer (W : Set Γ) := hAJ.trans hJW
     refine ⟨autOn_le_autOn W hAJ, isElemAbelian2_autOn hWe hA.2.1 hAN,
-      autOn_ne_bot_of_not_le_centralizer hAN hAc, ?_⟩
-    rw [card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
+      AutOn.autOn_ne_bot_of_not_le_centralizer hAN hAc, ?_⟩
+    rw [AutOn.card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
     exact card_le_relIndex_mul_card_of_isMaxElemAbelian hA hWe hWT hAN
   obtain ⟨U, hUE, hUcard, hUeq, -, hfixed⟩ := sl_family D hF hQ hQN hne h𝒜
   have hJU : autOn (thompsonJ T) W = U := by
@@ -121,12 +122,12 @@ theorem block_structure_sl (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlo
     have hxw : (w : Γ) * (x : Γ) = (x : Γ) * (w : Γ) :=
       Subgroup.mem_centralizer_iff.mp hxB.2 w hwΩ
     apply Subtype.ext
-    rw [conjAct_apply']
+    rw [AutOn.coe_conjAct_apply]
     calc (x : Γ) * (w : Γ) * (x : Γ)⁻¹ = ((w : Γ) * x) * (x : Γ)⁻¹ := by rw [hxw]
       _ = w := by group
   have hQB : IsPGroup 2 ↥(autOn (baum T) W) := isPGroup_autOn hB2 hBW
   have hQBN : autOn (baum T) W ≤ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hBW hBN
+    H13.Ch9.autOn_le_normalizer hBW hBN
   obtain ⟨hBE, hBcard⟩ := hfixed _ hQB hQBN hfix
   have hUB : U ≤ autOn (baum T) W := hJU ▸ autOn_le_autOn W hJB
   have hUB' : U = autOn (baum T) W :=
@@ -156,14 +157,14 @@ theorem block_structure_alt (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBl
   classical
   subst hWE
   have hBN : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
-  have hJB : thompsonJ T ≤ baum T := B6.thompsonJ_le_baum T
+  have hJB : thompsonJ T ≤ baum T := C5.thompsonJ_le_baum' T
   have hJ : thompsonJ T ≤ Subgroup.normalizer (E : Set Γ) := hJB.trans hBN
   have h6 := six_four_d hG hT hE
   rw [blockW_eq_pCoreOf hE] at h6
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
   have hW2 : ∀ v : ↥W, v ^ 2 = 1 := fun v => Subtype.ext (by simpa [sq] using hWe.2 v v.2)
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hperf : ⁅E, W⁆ = W := by rw [Subgroup.commutator_comm]; exact hE.perfect
   have hWT : W ≤ T := pCoreOf_le_sylow hG hT hE hT
   have hJW : thompsonJ T ≤ Subgroup.normalizer (W : Set Γ) :=
@@ -183,7 +184,7 @@ theorem block_structure_alt (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBl
   have h5 : 5 ≤ 2 * m + 1 := by omega
   have hQ : IsPGroup 2 ↥(autOn (thompsonJ T) W) := isPGroup_autOn hJ2 hJW
   have hQN : autOn (thompsonJ T) W ≤ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hJW hJ
+    H13.Ch9.autOn_le_normalizer hJW hJ
   have hB : ∃ A, IsMaxElemAbelian T A ∧ ¬ A ≤ Subgroup.centralizer (W : Set Γ) := by
     by_contra hcon
     apply h6
@@ -207,8 +208,8 @@ theorem block_structure_alt (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBl
     have hAJ : A ≤ thompsonJ T := B6.le_thompsonJ hA
     have hAN : A ≤ Subgroup.normalizer (W : Set Γ) := hAJ.trans hJW
     refine ⟨autOn_le_autOn W hAJ, isElemAbelian2_autOn hWe hA.2.1 hAN,
-      autOn_ne_bot_of_not_le_centralizer hAN hAc, ?_⟩
-    rw [card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
+      AutOn.autOn_ne_bot_of_not_le_centralizer hAN hAc, ?_⟩
+    rw [AutOn.card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hWe hAN]
     exact card_le_relIndex_mul_card_of_isMaxElemAbelian hA hWe hWT hAN
   obtain ⟨-, hβbij, hψbij, hsup, ⟨k, hk1, hk2, hswap, hcard, hmax⟩, hfixed⟩ :=
     alt_family hW2 hodd h5 D hQ hQN hne h𝒜
@@ -234,12 +235,12 @@ theorem block_structure_alt (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBl
     have hxw : (w : Γ) * (x : Γ) = (x : Γ) * (w : Γ) :=
       Subgroup.mem_centralizer_iff.mp hxB.2 w hwΩ
     apply Subtype.ext
-    rw [conjAct_apply']
+    rw [AutOn.coe_conjAct_apply]
     calc (x : Γ) * (w : Γ) * (x : Γ)⁻¹ = ((w : Γ) * x) * (x : Γ)⁻¹ := by rw [hxw]
       _ = w := by group
   have hQB : IsPGroup 2 ↥(autOn (baum T) W) := isPGroup_autOn hB2 hBW
   have hQBN : autOn (baum T) W ≤ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hBW hBN
+    H13.Ch9.autOn_le_normalizer hBW hBN
   have hBJ : autOn (baum T) W ≤ ⨆ B ∈ 𝒜, B := hfixed _ hQB hQBN hfix
   have hJeq : autOn (thompsonJ T) W = autOn (baum T) W :=
     le_antisymm (autOn_le_autOn W hJB) (hJU ▸ hBJ)

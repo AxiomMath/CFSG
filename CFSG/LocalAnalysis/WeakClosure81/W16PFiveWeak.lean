@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveNine
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveKGp
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveNineGen
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsBar
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -91,7 +92,7 @@ theorem IsMinFam16.conj_eq_of_mem_of_le_S
   let kK : ↥K := ⟨k, hkK⟩
   have hC : conjSubgroup Y (φ kK) ≤ centralizer (Y : Set X) := by
     have hbc : SevenK.barSub K φ (conjSubgroup V k) = conjSubgroup Y (φ kK) :=
-      barSub_conjSubgroup (K := K) φ V kK
+      DichCfg.w16q_barSub_conjSubgroup (K := K) φ V kK
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
@@ -116,16 +117,16 @@ theorem IsMinFam16.conj_eq_of_mem_of_le_S
     rw [hbot] at hthis
     have hbot' : conjSubgroup Y (φ kK) = ⊥ := le_bot_iff.mp hthis
     have h1 : Nat.card Y = 1 := by
-      rw [← E3.card_conjSubgroup Y (φ kK), hbot', Subgroup.card_bot]
+      rw [← S153E.card_conjSubgroup153 Y (φ kK), hbot', Subgroup.card_bot]
     omega
   have hk_normK : k ∈ normalizer (K : Set G) := by
     change k ∈ normalizer (conjClosure V H : Set G)
     exact le_normalizer_conjClosure V H (hKH hkK)
   have hconjK : conjSubgroup V k ≤ K := by
-    calc conjSubgroup V k ≤ conjSubgroup K k := conjSubgroup_mono (le_conjClosure V H) k
+    calc conjSubgroup V k ≤ conjSubgroup K k := nineThree_conj_mono (le_conjClosure V H) k
       _ = K := conjSubgroup_eq_iff_mem_normalizer.mpr hk_normK
   have hbar : SevenK.barSub K φ (conjSubgroup V k) = SevenK.barSub K φ V := by
-    rw [barSub_conjSubgroup (K := K) φ V kK, hYeq]
+    rw [DichCfg.w16q_barSub_conjSubgroup (K := K) φ V kK, hYeq]
   have hVk_le : conjSubgroup V k ≤ V ⊔ pCoreOf 2 K :=
     le_sup_pCoreOf_of_barSub_eq hφ hconjK hbar
   have hkV : ∀ v ∈ V, k⁻¹ * v * (k⁻¹)⁻¹ ∈ V ⊔ pCoreOf 2 (conjClosure V H) := by

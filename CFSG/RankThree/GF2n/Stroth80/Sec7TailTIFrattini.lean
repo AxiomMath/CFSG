@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailTIConfig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -94,7 +98,7 @@ theorem sylow_of_maximal (h : TIConfig H V N) {S : Subgroup X} (hSK : S ≤ Norm
   have hZV : cenIn S ≤ V := h.cenIn_le_V h.N_le le_rfl hSK hSp hS
   by_contra hne
   have hnTS : ¬ T ≤ S := fun hle => hne (le_antisymm hle hST)
-  obtain ⟨x, hxT, hxN, hxS⟩ := exists_mem_normalizer_not_mem hTp hST hnTS
+  obtain ⟨x, hxT, hxN, hxS⟩ := exists_mem_normalizer_of_not_le hTp hST hnTS
   have hxV : x ∈ normalizer (V : Set X) := normalizer_le_normalizer_V h hSp hSne hZV hxN
   have hxK : x ∈ NormIn H V := mem_NormIn.mpr ⟨hTH hxT, hxV⟩
   have hpT : IsPGroup 2 (T ⊓ NormIn H V : Subgroup X) := hTp.to_inf_left
@@ -123,7 +127,7 @@ theorem frattini_core {Hn X' : Subgroup X} (hHX : Hn ≤ X')
   have hTH : T ≤ Hn := by
     intro x hx
     have h1 : g⁻¹ * x * g ∈ Hn := hSH ((hTmem x).mp hx)
-    have h2 := conj_mem_of_mem_normalizer hgN h1
+    have h2 := uq_conj_mem hgN h1
     rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h2
   have hTp : IsPGroup 2 T := hSp.comap_of_injective (MulAut.conj g⁻¹).toMonoidHom
     (MulAut.conj g⁻¹).injective
@@ -136,7 +140,7 @@ theorem frattini_core {Hn X' : Subgroup X} (hHX : Hn ≤ X')
     have hU'H : U' ≤ Hn := by
       intro x hx
       have h1 := hUH ((hU'mem x).mp hx)
-      have h2 := conj_mem_of_mem_normalizer hginvN h1
+      have h2 := uq_conj_mem hginvN h1
       rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at h2
     have hU'p : IsPGroup 2 U' := hUp.comap_of_injective (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective
@@ -159,14 +163,14 @@ theorem frattini_core {Hn X' : Subgroup X} (hHX : Hn ≤ X')
   obtain ⟨y, hyH, hy⟩ := exists_conj_of_max_pgroup hSH hTH hSp hTp hmax hTmax
   have hk : y⁻¹ * g ∈ X' := X'.mul_mem (X'.inv_mem (hHX hyH)) hg
   have hkS : y⁻¹ * g ∈ normalizer (S : Set X) := by
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     have hgz : g * z * g⁻¹ ∈ T := by
       rw [hTmem]
       rwa [show g⁻¹ * (g * z * g⁻¹) * g = z by group]
     have h1 := hy _ hgz
     rwa [show y⁻¹ * (g * z * g⁻¹) * y = y⁻¹ * g * z * (y⁻¹ * g)⁻¹ by group] at h1
   have hy' : g⁻¹ * y * g ∈ Hn := by
-    have h1 := conj_mem_of_mem_normalizer hginvN hyH
+    have h1 := uq_conj_mem hginvN hyH
     rwa [show g⁻¹ * y * g⁻¹⁻¹ = g⁻¹ * y * g by group] at h1
   exact ⟨y⁻¹ * g, hk, hkS, g⁻¹ * y * g, hy', by group⟩
 
@@ -195,10 +199,10 @@ theorem refined_frattini (h : TIConfig H V N) (hHn : ∀ x : X, x ∈ normalizer
   have hn : ∀ x ∈ normalizer (L : Set X),
       x ∈ normalizer ((normalizer (L : Set X) ⊓ H : Subgroup X) : Set X) := by
     intro x hx
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     obtain ⟨hzL, hzH⟩ := Subgroup.mem_inf.mp hz
     exact Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hzL)
-      (Subgroup.inv_mem _ hx), conj_mem_of_mem_normalizer (hHn x) hzH⟩
+      (Subgroup.inv_mem _ hx), uq_conj_mem (hHn x) hzH⟩
   obtain ⟨S, hNS, hSY, hSp, hS⟩ := exists_maximal_pgroup hNY h.N_pgroup
   have hZV : cenIn S ≤ V := h.cenIn_le_V hNY hY hSY hSp hS
   have hSne : S ≠ ⊥ := h.ne_bot_of_N_le hNS

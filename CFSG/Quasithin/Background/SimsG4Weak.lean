@@ -42,11 +42,11 @@ theorem weak_form
     have hinv : ∀ g ∈ G₀, ∀ w ∈ W.comap (b.equivFun : V →ₗ[F] (Fin 4 → F)),
         g w ∈ W.comap (b.equivFun : V →ₗ[F] (Fin 4 → F)) := by
       intro g hg w hw
-      rw [Submodule.mem_comap, LinearEquiv.coe_coe] at hw ⊢
+      rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap] at hw ⊢
       rw [← hact g hg]
       exact hW _ (hmem g hg) _ hw
     have hpull : ∀ x, b.equivFun.symm x ∈ W.comap (b.equivFun : V →ₗ[F] (Fin 4 → F)) ↔ x ∈ W :=
-      fun x => by rw [Submodule.mem_comap, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      fun x => by rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     rcases hirr _ hinv with h | h
     · left
       rw [eq_bot_iff]
@@ -69,7 +69,7 @@ theorem weak_form
           (b.equivFun : V →ₗ[F] (Fin 4 → F)) ∘ₗ ((d : V →ₗ[F] V) - LinearMap.id) := by
         refine LinearMap.ext fun x => ?_
         rw [LinearMap.comp_apply, LinearMap.comp_apply, Ch3E213M.G41.toLin'_sub_one_apply]
-        simp only [LinearEquiv.coe_coe, hact d hdG, LinearMap.sub_apply, LinearMap.id_apply,
+        simp only [LinearEquiv.coe_toLinearMap, hact d hdG, LinearMap.sub_apply, LinearMap.id_apply,
           map_sub]
       have hrank : Module.finrank F (LinearMap.range (Matrix.toLin'
           (glMat (spCoord B b hb ⟨d, hSp hdG⟩ : GL (Fin 4) F) - 1))) = 1 := by
@@ -122,9 +122,9 @@ theorem weak_form
     refine ⟨Q'.comp (b.equivFun : V →ₗ[F] (Fin 4 → F)), fun x y => ?_, fun g hg x => ?_⟩
     · have hcomp : QuadraticMap.polar (Q'.comp (b.equivFun : V →ₗ[F] (Fin 4 → F))) x y =
           QuadraticMap.polar Q' (b.equivFun x) (b.equivFun y) := by
-        simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_coe, map_add]
+        simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, map_add]
       rw [hcomp, hpolar, spBil_equivFun B b hb]
-    · simp only [QuadraticMap.comp_apply, LinearEquiv.coe_coe]
+    · simp only [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap]
       rw [← hact g hg, hinv _ (hmem g hg)]
   ·
     right
@@ -160,9 +160,9 @@ theorem weak_form
         rw [← Submodule.map_comp, ← Submodule.map_comp]
         congr 1
         refine LinearMap.ext fun x => ?_
-        rw [LinearMap.comp_apply, LinearMap.comp_apply, Ch3E213M.G41.natLin_apply']
+        rw [LinearMap.comp_apply, LinearMap.comp_apply, Ch3E213M.natLin_apply]
         apply b.equivFun.injective
-        rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply, ← hact g hg,
+        rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply, ← hact g hg,
           LinearEquiv.apply_symm_apply]
       rw [hcomm W₁, hcomm]
       rcases h4 _ (hmem g hg) with ⟨e1, e2⟩ | ⟨e1, e2⟩

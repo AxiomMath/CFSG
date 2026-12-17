@@ -29,17 +29,6 @@ private theorem fromG_eq_map (Y : Subgroup G) :
   unfold fromG
   rw [Subgroup.map_map]
 
-private theorem pCoreOf_map_injective {A B : Type*} [Group A] [Group B] (p : ℕ)
-    (f : A →* B) (hf : Function.Injective f) (H : Subgroup A) :
-    pCoreOf p (H.map f) = (pCoreOf p H).map f := by
-  let e : H ≃* ↥(H.map f) := H.equivMapOfInjective f hf
-  have hcore : (CFSG.pCore p H).map e.toMonoidHom = CFSG.pCore p ↥(H.map f) :=
-    CFSG.pCore_map_iso p e
-  have hh : (H.map f).subtype.comp e.toMonoidHom = f.comp H.subtype :=
-    MonoidHom.ext fun x => rfl
-  unfold pCoreOf
-  rw [← hcore, Subgroup.map_map, Subgroup.map_map, hh]
-
 private theorem map_center_mulEquiv {A : Type*} [Group A] {B : Type*} [Group B] (e : A ≃* B) :
     (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
   ext b
@@ -279,12 +268,12 @@ theorem pCoreOf_toG (p : ℕ) {M : Subgroup Γ} (hM : M ≤ L') :
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hM]
   have h1 : pCoreOf p M = (pCoreOf p (M.subgroupOf L')).map L'.subtype := by
     conv_lhs => rw [hMsub]
-    exact pCoreOf_map_injective p L'.subtype L'.subtype_injective (M.subgroupOf L')
+    exact LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective p L'.subtype L'.subtype_injective (M.subgroupOf L')
   have h2 : (pCoreOf p M).subgroupOf L' = pCoreOf p (M.subgroupOf L') := by
     rw [h1]
     exact Subgroup.comap_map_eq_self (f := L'.subtype)
       (by rw [Subgroup.ker_subtype]; exact bot_le)
-  rw [toG_eq_map, toG_eq_map, pCoreOf_map_injective p _ hψ, h2]
+  rw [toG_eq_map, toG_eq_map, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective p _ hψ, h2]
 
 theorem isElemAbelian_toG {p : ℕ} {E : Subgroup Γ} (_hE : E ≤ L') (h : IsElemAbelian p E) :
     IsElemAbelian p (τ.toG E) := by

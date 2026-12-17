@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.Inheritance.TransportA.AutCyclic
 public import CFSG.SignalizerFunctorTheorem.Inheritance.TransportA.Fixed
 public import CFSG.SignalizerFunctorTheorem.Inheritance.TransportA.NearPSolvable
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,7 +16,7 @@ theorem signalizerMcBrideHypothesisA_of_mulEquiv {X Y : Type*} [Group X] [Group 
     signalizerMcBrideHypothesisA p Y := by
   obtain ⟨hp, hsimple, ⟨a, b, hab⟩, hcop, hcyc, hrest⟩ := h
   refine ⟨hp, e.symm.isSimpleGroup, ⟨e a, e b, fun h => hab (e.injective (by simpa using h))⟩,
-    Nat.card_congr e.toEquiv ▸ hcop, TransportA.isCyclic_of_isPGroup_congr e hcyc, ?_⟩
+    Nat.card_congr e.toEquiv ▸ hcop, isCyclic_of_mulEquiv e hcyc, ?_⟩
   rcases hrest with hnear | hfix
   · exact Or.inl (TransportA.nearPSolvable_of_mulEquiv e hnear)
   · refine Or.inr fun f hf => ?_

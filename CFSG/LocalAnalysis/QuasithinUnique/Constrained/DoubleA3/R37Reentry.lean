@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.R37A1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,9 +25,9 @@ theorem isGamma2_of_witness (hcs : ConstrainedSetting G T M H S L) (hB : Basic31
     rw [hB.idx_T] at this
     omega
   have hcardS : Nat.card S = 2 * Nat.card (baum S) :=
-    GammaExtra.card_eq_two_mul_of_relIndex_eq_two inf_le_left hB.idx_R
+    card_of_relIndex_two inf_le_left hB.idx_R
   have h1 : Nat.card S ≤ Nat.card S₁ := by
-    have := GammaExtra.two_mul_card_le_of_lt hS₁R
+    have := two_mul_card_le_of_lt hS₁R
     omega
   have h2 : Nat.card S₁ ≤ twoPart X := card_le_twoPart hS₁X hS₁2
   obtain ⟨-, hext⟩ := hcs.gamma0.isGamma2_of_card_eq_two_mul hcs.setting hcs.sylow_inf hcardT
@@ -69,7 +73,7 @@ theorem A3A3K.exists_blocks_A1
     rw [h, Subgroup.card_bot] at hA1card
     omega
   have hpcore : blockA1 L s x ≤ pCoreOf 2 (normalizer (blockA1 L s x : Set G)) :=
-    le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl hA12
+    GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl hA12
   have hpc : pCoreOf 2 (normalizer (blockA1 L s x : Set G)) ≠ ⊥ := fun h =>
     hA1ne (le_bot_iff.mp (h ▸ hpcore))
   have hL₂N := hK.Ls_le_normalizer_blockA1 hD h27_1 hcomm
@@ -117,7 +121,7 @@ theorem A3A3K.exists_blocks_A1
   have hinf := hA4.inf_eq_bot hA4s hc'
   have hU0card : Nat.card ↥(blockU L' ⊔ blockU2 L' s') = 16 := by
     have hN : blockU L' ≤ normalizer (blockU2 L' s' : Set G) :=
-      C5.le_normalizer_of_commute fun a ha b hb => hc' a (hA4.le ha) b (hA4s.le hb)
+      shift_le_normalizer_of_comm fun a ha b hb => hc' a (hA4.le ha) b (hA4s.le hb)
     have h1 := C5.card_sup_mul_card_inf_of_le_normalizer hN
     rw [hinf, Subgroup.card_bot, hA4.card_U, hA4s.card_U] at h1
     omega
@@ -133,7 +137,7 @@ theorem A3A3K.exists_blocks_A1
     (C5.conjSubgroup_mono hUB s).trans (le_of_eq (C5.conjSubgroup_eq_self hsB))
   have hA1R : blockA1 L s x ≤ baum S := sup_le hU₂R (hUx.trans inf_le_left)
   have hA1P : blockA1 L s x ≤ P' := hA1R.trans ((le_inf hRT hRN).trans hcs'.sylow.le)
-  have hA1Q : blockA1 L s x ≤ pCoreOf 2 P' := le_pCoreOf_of_normalizes hA1P hP'H hA12
+  have hA1Q : blockA1 L s x ≤ pCoreOf 2 P' := GroupTheory.le_pCoreOf_of_le_normalizer' hA1P hP'H hA12
   have hA1eq : blockA1 L s x = blockU L' ⊔ blockU2 L' s' :=
     (Subgroup.eq_of_le_of_card_ge hA1Q (by rw [hQ16, hA1card])).trans hQeq.symm
   exact ⟨L', conjR L' s', blockU L', blockU2 L' s', s', hA4, hA4s, hc', hA1eq.symm,

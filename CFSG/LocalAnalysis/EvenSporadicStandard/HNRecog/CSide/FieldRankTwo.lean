@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Extraspecial.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 @[expose] public section
 
@@ -19,15 +20,6 @@ private def piAddHom (Q : Subgroup H) : Additive Q →+ Additive (Group.Abeliani
 
 private theorem piAddHom_apply (Q : Subgroup H) (x : Q) :
     piAddHom Q (Additive.ofMul x) = Additive.ofMul (Group.Abelianization.of x) := rfl
-
-private theorem natCard_toAddSubgroup (S : Subgroup H) :
-    Nat.card (S.toAddSubgroup) = Nat.card S :=
-  Nat.card_congr
-    { toFun := fun x => ⟨Additive.toMul x.1, (Additive.mem_toAddSubgroup S x.1).1 x.2⟩
-      invFun := fun x => ⟨Additive.ofMul x.1,
-        (Additive.mem_toAddSubgroup S (Additive.ofMul x.1)).2 (by simp)⟩
-      left_inv := by intro x; ext; simp
-      right_inv := by intro x; ext; simp }
 
 end FieldRankTwoAux
 

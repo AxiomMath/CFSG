@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Concl143Std
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.GroupTheory.SubnormalJoin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -69,7 +72,7 @@ theorem theta_le_pPrimeCoreOf_of_eq_sSup {b : G} {𝒳 : Set (Subgroup G)}
   rw [e1, Subgroup.map_inf_eq _ _ Cb.subtype Cb.subtype_injective,
     Subgroup.map_subgroupOf_eq_of_le hXCb] at h2
   rw [h2]
-  exact inf_le_right.trans (inSubgroup_theta_le_pPrimeCoreOf Cb)
+  exact inf_le_right.trans (Ronan148B.PS.inSubgroup_theta_le Cb)
 
 omit [Finite G] in
 theorem inf_le_theta_of_forall_normal {N X : Subgroup G}
@@ -126,7 +129,7 @@ theorem mem_normalizer_of_eq_sSup {b g : G} {𝒳 : Set (Subgroup G)}
     by_cases hP𝒳 : P ∈ 𝒳
     · exact hX ▸ le_sSup hP𝒳
     exfalso
-    have hPm : P ∈ thetaComponentsAt 3 b := Sec6.map_conj_mem_thetaComponentsAt hg (h𝒳 hL)
+    have hPm : P ∈ thetaComponentsAt 3 b := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hg (h𝒳 hL)
     have hPCb : P ≤ Cb := le_centralizer_of_mem_thetaComponentsAt hPm
     have hXcomm : X ≤ commutatorInSubgroup P N := by
       rw [hX]
@@ -136,7 +139,7 @@ theorem mem_normalizer_of_eq_sSup {b g : G} {𝒳 : Set (Subgroup G)}
       have hne : P ≠ L' := fun he => hP𝒳 (he ▸ hL')
       have h1 : ⁅p, x⁆ ∈ ⁅P, L'⁆ := Subgroup.commutator_mem_commutator hp hx
       exact (Sec6.commutator_le_theta_of_ne_mem_thetaComponentsAt hPm (h𝒳 hL') hne).trans
-        (inSubgroup_theta_le_pPrimeCoreOf Cb) h1
+        (Ronan148B.PS.inSubgroup_theta_le Cb) h1
     have hPle : P ≤ N ⊔ X := by
       rintro _ ⟨x, hx, rfl⟩
       exact (Subgroup.mem_normalizer_iff.mp hgN x).mp
@@ -145,7 +148,7 @@ theorem mem_normalizer_of_eq_sSup {b g : G} {𝒳 : Set (Subgroup G)}
       have hPp : Group.IsPerfect ↥P := Sec6.isPerfect_of_mem_thetaComponentsAt hPm
       rw [← (Subgroup.isPerfect_iff).mp hPp, Subgroup.commutator_le]
       intro p₁ hp₁ p₂ hp₂
-      obtain ⟨n, hn, x, hx, rfl⟩ := exists_mul_of_mem_sup hXN (hPle hp₂)
+      obtain ⟨n, hn, x, hx, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hXN (hPle hp₂)
       have h1 : ⁅p₁, n * x⁆ = ⁅p₁, n⁆ * (n * ⁅p₁, x⁆ * n⁻¹) := by
         simp only [commutatorElement_def]
         group
@@ -193,7 +196,7 @@ theorem le_normalizer_sup_left {N X' : Subgroup G}
     N ≤ Subgroup.normalizer ((N ⊔ X' : Subgroup G) : Set G) := by
   have key : ∀ m ∈ N, ∀ g ∈ N ⊔ X', m * g * m⁻¹ ∈ N ⊔ X' := by
     intro m hm g hg
-    obtain ⟨n', hn', x, hx, rfl⟩ := exists_mul_of_mem_sup hX'N hg
+    obtain ⟨n', hn', x, hx, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hX'N hg
     have h1 : m * (n' * x) * m⁻¹ = (m * n' * (x * m⁻¹ * x⁻¹)) * x := by group
     rw [h1]
     exact mul_mem (Subgroup.mem_sup_left (mul_mem (mul_mem hm hn')
@@ -302,7 +305,7 @@ theorem false_of_centralProduct_A6 {A L : Subgroup G} {c : G} (h : Sec14Std G A 
   have himg : ∀ q ∈ Q, ∃ n ∈ N, ∃ (y : G) (hy : y ∈ X), q = n * y ∧
       σ (π ⟨y, hy⟩) = π ⟨y, hy⟩ ∧ ∃ k : ℕ, Nat.Coprime k 3 ∧ π ⟨y, hy⟩ ^ k = 1 := by
     intro q hq
-    obtain ⟨n, hn, y, hy, rfl⟩ := exists_mul_of_mem_sup hXN (hQX hq)
+    obtain ⟨n, hn, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hXN (hQX hq)
     refine ⟨n, hn, y, hy, rfl, ?_, ?_⟩
     · have hqu : u * (n * y) * u⁻¹ = n * y := by
         have h1 := Subgroup.mem_centralizer_iff.mp ((hQY hq).2) u huB
@@ -327,7 +330,7 @@ theorem false_of_centralProduct_A6 {A L : Subgroup G} {c : G} (h : Sec14Std G A 
           exact orderOf_dvd_natCard _
         exact Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
           fun h3' => hQ3 (h3'.trans h1))
-      · obtain ⟨n', hn', hpow⟩ := exists_pow_eq_mul hXN hn hy (orderOf (n * y))
+      · obtain ⟨n', hn', hpow⟩ := mul_pow_mem_of_normalizing hXN hn hy (orderOf (n * y))
         rw [← map_pow, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
         have h1 : y ^ orderOf (n * y) = n'⁻¹ := by
           have h2 : n' * y ^ orderOf (n * y) = 1 := by rw [← hpow, pow_orderOf_eq_one]
@@ -421,9 +424,9 @@ theorem false_of_centralProduct_A6 {A L : Subgroup G} {c : G} (h : Sec14Std G A 
         (hmemXW y hy (hQW _ hfix hk)))
     have hM₀M : N ⊔ X ≤ Subgroup.normalizer (M : Set G) :=
       sup_le (le_normalizer_sup_left hXWN)
-        (le_normalizer_sup (A := X) hXN hXnorm)
+        (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := X) hXN hXnorm)
     have huM : u ∈ Subgroup.normalizer (M : Set G) :=
-      le_normalizer_sup (A := Subgroup.zpowers u) (Subgroup.zpowers_le.mpr (hCbN huCb))
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := Subgroup.zpowers u) (Subgroup.zpowers_le.mpr (hCbN huCb))
         (Subgroup.zpowers_le.mpr huXW) (Subgroup.mem_zpowers u)
     exact hQb (le_pPrimeCoreOf_of_trivial_on hu3 le_sup_left (sup_le le_sup_left
       (hXWX.trans le_sup_right)) (sup_le (pPrimeCoreOf_le 3 Cb) hXCb) hM₀M hCX huM (hY.2 huA)

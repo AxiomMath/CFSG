@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotNonsplit
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointSchreier
 public import CFSG.LieType.Chevalley.E7SupportedBruhat
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionX
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -118,15 +122,15 @@ theorem not_normal_neighbour_E7 {G : Type} [Group G] [Finite G] {L : Subgroup G}
       Nat.card U ≤ 2) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hXL : X ≤ L := hXJ.trans (map_subtype_le _)
   have htX : t ∈ centralizer (X : Set G) := centralizer_le hXL htC
   obtain ⟨g₁, y, hyD, hy1, hg₁, P, hP, ⟨eP⟩⟩ :=
@@ -136,8 +140,8 @@ theorem not_normal_neighbour_E7 {G : Type} [Group G] [Finite G] {L : Subgroup G}
   have hDL : ((EPilot.perpLevi .E7 K).map e.symm.toMonoidHom).map L.subtype ≤ L :=
     map_subtype_le _
   exact F4Pilot.not_normal_map_oddCore_centralizer_of_mulEquiv htX ht
-    (map_perpLevi_le_centralizer_E7 hq e hXJ) (F4Pilot.isQuasisimple_open_of_mulEquiv eD hDq)
-    (F4Pilot.center_eq_bot_congr eD (center_perpLevi_eq_bot_E7 hq))
+    (map_perpLevi_le_centralizer_E7 hq e hXJ) (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eD hDq)
+    (center_eq_bot_congr eD (center_perpLevi_eq_bot_E7 hq))
     ((CFSG.LocalAnalysis.ComponentInitial.outer_isomorphism eD).2.1 hOutD)
     (hDL.trans hLt) hsyl hyD hy1 hg₁ hP ⟨eP.trans eD⟩
 

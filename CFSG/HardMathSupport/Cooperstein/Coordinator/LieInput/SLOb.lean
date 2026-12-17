@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.SLLevi
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.SLChev
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.CentralLift
 public import CFSG.Quasithin.EmptyFaithful.R3c21A
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -68,8 +69,8 @@ theorem blockChev [Finite F] [CharP F 2] {Y : Type} [Group Y]
         Subgroup.center ↥(((coordHom (F := F) S).range).map π)) := by
   obtain ⟨e⟩ := exists_mulEquiv_map_range_coordHom π hker S ha
   obtain ⟨h1, h2⟩ := isChevComponent_sl (F := F) hNS
-  exact ⟨isQuasisimple_of_mulEquiv e.symm h1,
-    isClassicalTwoOrG2_of_mulEquiv (quotCenterCongr e.symm) h2⟩
+  exact ⟨LocalCores.isQuasisimple_of_mulEquiv e.symm h1,
+    AGLEmbedding.isClassicalTwoOrG2_of_iso (quotCenterCongr e.symm) h2⟩
 
 theorem range_coordHom_le_centralizer {N : ℕ} {S S' : Finset (Fin N)} (h : Disjoint S S') :
     (coordHom (F := F) S).range ≤
@@ -129,7 +130,7 @@ theorem leviOb_sl [Finite F] [CharP F 2] {Y : Type} [Group Y]
     (π : SpecialLinearGroup (Fin (m + 1)) F →* Y)
     (hker : π.ker ≤ Subgroup.center (SpecialLinearGroup (Fin (m + 1)) F))
     (hI : I ≠ Set.univ) : LeviOb (rootDatum m F) (torus m F) π I := by
-  obtain ⟨f, hf1, hfcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hfcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   have hext := steinbergExtras m F
   let blocks : Finset (Finset (Fin (m + 1))) := Finset.univ.image (blkSet I)
   let NSb : Finset (Fin (m + 1)) → Prop := fun B => 3 ≤ B.card ∨ (B.card = 2 ∧ 4 ≤ Nat.card F)

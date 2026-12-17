@@ -30,7 +30,6 @@ public import CFSG.Sporadic.ThSchreier.GlobalIndexBase1
 public import CFSG.Sporadic.ThSchreier.RowInputs
 public meta import Certificates.Data.CFSGNative.Th.Base
 public import CFSG.Sporadic.ThSchreier.TwoCentralizerInputs
-public meta import CFSG.Sporadic.ThSchreier.OrbitCheck819Base
 public meta import CFSG.Sporadic.Th.Max3.PacketBase1
 public import CFSG.Sporadic.ThSchreier.UASpaceInputs
 public meta import CFSG.Sporadic.ThSchreier.CentralizerData

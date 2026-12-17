@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitLocalBalanceTypes
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76LStruct
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Steps
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -22,12 +27,6 @@ section Transport
 
 variable {L L' : Type*} [Group L] [Group L']
 
-omit [Group L] [Group L'] in
-theorem mulAut_congr_conj [Group L] [Group L'] (e : L ≃* L') (l : L) :
-    MulAut.congr e (MulAut.conj l) = MulAut.conj (e l) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply, map_mul, map_inv]
-
 theorem isInvolutionCoreFree_of_mulEquiv [Finite L'] (e : L ≃* L')
     (h : IsInvolutionCoreFree L) : IsInvolutionCoreFree L' := by
   intro H' hH' x' hx'2
@@ -37,7 +36,7 @@ theorem isInvolutionCoreFree_of_mulEquiv [Finite L'] (e : L ≃* L')
   have hH : (MulAut.conj : L →* MulAut L).range ≤ H := by
     rintro _ ⟨l, rfl⟩
     show c (MulAut.conj l) ∈ H'
-    rw [hc, mulAut_congr_conj]
+    rw [hc, congr_conj_eq]
     exact hH' ⟨e l, rfl⟩
   set x : L := e.symm x' with hx
   have hx2 : x * x = 1 := by rw [hx, ← map_mul, hx'2, map_one]
@@ -63,8 +62,8 @@ theorem isInvolutionCoreFree_of_mulEquiv [Finite L'] (e : L ≃* L')
   have hga : g a' = ⟨MulAut.conj x, hH ⟨x, rfl⟩⟩ := by
     apply Subtype.ext
     show c.symm (MulAut.conj x') = MulAut.conj x
-    rw [MulEquiv.symm_apply_eq, hc, mulAut_congr_conj, hx, MulEquiv.apply_symm_apply]
-  have hle := map_involutionOddCore_le g hgsurj (isPGroup_zpowers_of_mul_self_eq_one ha'2)
+    rw [MulEquiv.symm_apply_eq, hc, congr_conj_eq, hx, MulEquiv.apply_symm_apply]
+  have hle := map_involutionOddCore_le g hgsurj (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq ha'2)
   rw [hga, h0] at hle
   exact (map_eq_bot_iff_of_injective _ hginj).mp (le_bot_iff.mp hle)
 
@@ -81,14 +80,14 @@ theorem involutionOddCore_eq_bot_of_rigidAt (hZ : center L = ⊥) {x : L}
     (H : Subgroup (MulAut L)) (hH : (MulAut.conj : L →* MulAut L).range ≤ H) :
     Assembly.Dichotomy.involutionOddCore (⟨MulAut.conj x, hH ⟨x, rfl⟩⟩ : H) = ⊥ := by
   have : Finite (MulAut L) := inferInstance
-  have hinj := GrSLit.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   set a : H := ⟨MulAut.conj x, hH ⟨x, rfl⟩⟩ with ha
   set A := Assembly.Dichotomy.involutionOddCore a with hA
   have hAodd : Odd (Nat.card A) := by
     rw [hA, involutionOddCore_eq_oddCoreCentralizer]
     exact odd_card_oddCoreCentralizer _
   have hAC : A ≤ Subgroup.centralizer ({a} : Set H) := by
-    rw [hA, involutionOddCore_eq_oddCoreCentralizer, ← centralizer_zpowers_eq]
+    rw [hA, involutionOddCore_eq_oddCoreCentralizer, ← centralizer_zpowers_om]
     exact oddCoreCentralizer_le_centralizer _
   rw [eq_bot_iff]
   intro σ hσ
@@ -96,7 +95,7 @@ theorem involutionOddCore_eq_bot_of_rigidAt (hZ : center L = ⊥) {x : L}
   have hσx : (σ : MulAut L) x = x := by
     have h1 : σ * a = a * σ := (mem_centralizer_singleton_iff.mp (hAC hσ))
     have h2 : MulAut.conj ((σ : MulAut L) x) = MulAut.conj x := by
-      rw [← GrSLit.mulAut_mul_conj_mul_inv]
+      rw [← mul_conj_mul_inv]
       have h3 := congrArg Subtype.val h1
       simp only [Subgroup.coe_mul, ha] at h3
       rw [h3, mul_inv_cancel_right]
@@ -107,7 +106,7 @@ theorem involutionOddCore_eq_bot_of_rigidAt (hZ : center L = ⊥) {x : L}
   have hconjC : ∀ c ∈ Subgroup.centralizer ((zpowers x : Subgroup L) : Set L),
       (⟨MulAut.conj c, hH ⟨c, rfl⟩⟩ : H) ∈ Subgroup.centralizer ({a} : Set H) := by
     intro c hc
-    rw [centralizer_zpowers_eq] at hc
+    rw [centralizer_zpowers_om] at hc
     rw [mem_centralizer_singleton_iff]
     have hxc : Commute x c := (mem_centralizer_singleton_iff.mp hc).symm
     exact Subtype.ext (by
@@ -141,7 +140,7 @@ theorem involutionOddCore_eq_bot_of_rigidAt (hZ : center L = ⊥) {x : L}
   have hσC : ∀ c ∈ Subgroup.centralizer ({x} : Set L), (σ : MulAut L) c = c := by
     intro c hc
     have hc' : c ∈ Subgroup.centralizer ((zpowers x : Subgroup L) : Set L) := by
-      rwa [centralizer_zpowers_eq]
+      rwa [centralizer_zpowers_om]
     set τ : H := ⟨MulAut.conj c, hH ⟨c, rfl⟩⟩ with hτ
     have hcomm : σ * τ * σ⁻¹ * τ⁻¹ ∈ A := by
       have h1 : τ * σ⁻¹ * τ⁻¹ ∈ A := by
@@ -156,8 +155,8 @@ theorem involutionOddCore_eq_bot_of_rigidAt (hZ : center L = ⊥) {x : L}
     have hmem : (σ : MulAut L) c * c⁻¹ ∈ Y := by
       refine mem_inf.mpr ⟨⟨σ * τ * σ⁻¹ * τ⁻¹, hcomm, ?_⟩, ?_⟩
       · simp only [coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, hτ]
-        rw [map_mul, map_inv, ← GrSLit.mulAut_mul_conj_mul_inv]
-      · rw [centralizer_zpowers_eq]
+        rw [map_mul, map_inv, ← mul_conj_mul_inv]
+      · rw [centralizer_zpowers_om]
         exact mul_mem hσc (inv_mem hc)
     have h1 := hYO hmem
     rw [mem_bot, mul_inv_eq_one] at h1
@@ -212,7 +211,7 @@ theorem commute_of_involutionCoreFree {L : Subgroup X} (hL : IsComponent L)
   have hρb : ρ b' = MulAut.conj bq := by
     show ComponentClassification.PerfectAutomorphisms.centerQuotientHom L
       (normalizerConjHom L b') = _
-    rw [hbq, ← ComponentClassification.OuterAutomorphisms.centerQuotient_conj]
+    rw [hbq, ← PerfectAutomorphisms.centerQuotientHom_conj]
     congr 1
   have hφb : φ b' = ⟨MulAut.conj bq, hInn ⟨bq, rfl⟩⟩ := Subtype.ext hρb
   have hfr := hfree ρ.range hInn bq hbq2
@@ -221,7 +220,7 @@ theorem commute_of_involutionCoreFree {L : Subgroup X} (hL : IsComponent L)
       subgroupOf_involutionOddCore_le b'
         ((Subgroup.mem_subgroupOf).mpr (hD ((Subgroup.mem_subgroupOf).mp hu)))
     refine (Subgroup.map_mono h1).trans ?_
-    refine (map_involutionOddCore_le φ hφ (isPGroup_zpowers_of_mul_self_eq_one hb'2)).trans ?_
+    refine (map_involutionOddCore_le φ hφ (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hb'2)).trans ?_
     rw [hφb, hfr]
   intro d hd x hx
   have hmem : φ ⟨d, hDM hd⟩ ∈ (⊥ : Subgroup ρ.range) :=
@@ -259,7 +258,7 @@ theorem commutator_le_oddCoreIn_of_involutionCoreFree {a b : G} {J : Subgroup G}
   have hOC : FooteLit.oddCoreIn C ≤ C := map_subtype_le _
   have hJN : J ≤ normalizer (FooteLit.oddCoreIn C : Set G) :=
     hJa.trans (le_normalizer_oddCoreIn C)
-  obtain ⟨o, ho, j, hj, rfl⟩ := exists_mul_of_mem_sup_normalizer hJN hbJ
+  obtain ⟨o, ho, j, hj, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hJN hbJ
   have hbC : o * j ∈ C := mul_mem (hOC ho) (hJa hj)
   set bC : C := ⟨o * j, hbC⟩ with hbCdef
   have hbK : π bC ∈ K := by
@@ -284,7 +283,7 @@ theorem commutator_le_oddCoreIn_of_involutionCoreFree {a b : G} {J : Subgroup G}
   have h2 : WC.map π ≤ Assembly.Dichotomy.involutionOddCore (π bC) :=
     (Subgroup.map_mono h1).trans
       (map_involutionOddCore_le π (QuotientGroup.mk'_surjective _)
-        (isPGroup_zpowers_of_mul_self_eq_one hbC2))
+        (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hbC2))
   have hcomm : ∀ d ∈ WC.map π, ∀ x ∈ K, d * x = x * d :=
     commute_of_involutionCoreFree hKc hfree hbK hπb2 h2
   have h4 : ⁅JC, WC⁆ ≤ pPrimeCore 2 C := by

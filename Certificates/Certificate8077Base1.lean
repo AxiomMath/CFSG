@@ -29,6 +29,7 @@ import CFSG.Certificates.Kernel.YModel.Sound
 import Certificates.Kernel.YModel.Basic
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Certificates.Kernel.Misc.Tits.Strong8077Base
 
 @[expose] public section
 
@@ -50,7 +51,7 @@ private theorem orbits : rawOrbitSizes 1755 titsPairStrong (titsPairBase.map Fin
     decide +kernel
   exact h.trans e
 
-private theorem isInv_d {j : Nat} (hj : j < 2) :
+public theorem isInv_d {j : Nat} (hj : j < 2) :
     isInvA 1755 titsGens[j]! (invCand 1755 titsGens[j]!) = true := by
   rw [gens_get.2 j hj, invCand_G (Gd_DS j)]
   exact isInvA_G (Gd_DS j)
@@ -112,7 +113,7 @@ private theorem prim : primCheck 1755 titsPairStrong 0 titsLabels titsRoots 5 ti
   exact primCheck_of_walk strong_get.1 strong_get.2 (CFSG.KS.Raw.Orb.allN_iff.1 perms)
     (fun p hp => labels_get hp) (fun i hi => roots_get hi) (by norm_num) walk
 
-private theorem titsPair_check_0 :
+public theorem titsPair_check_0 :
     isInvA 1755 titsA (invCand 1755 titsA) = true ∧
     isInvA 1755 titsB (invCand 1755 titsB) = true ∧
     lettersOK titsGens.size (titsAbWords.getD 0 []) = true ∧
@@ -139,16 +140,16 @@ private theorem titsPair_check_0 :
   · rw [a_eq, powA_G gdA, idA_G, eqA_G (gdA.pow 2) Gd.one]
     exact oa1
   · rw [a_eq, idA_G, eqA_G gdA Gd.one]
-    exact beq_false oa2
+    exact KernelCo3K.beqF oa2
   · rw [b_eq, powA_G gdB, idA_G, eqA_G (gdB.pow 3) Gd.one]
     exact ob1
   · rw [b_eq, idA_G, eqA_G gdB Gd.one]
-    exact beq_false ob2
+    exact KernelCo3K.beqF ob2
   · rw [a_eq, b_eq, compA_G gdA gdB, powA_G (gdA.mul gdB), idA_G,
       eqA_G ((gdA.mul gdB).pow 13) Gd.one]
     exact oc1
   · rw [a_eq, b_eq, compA_G gdA gdB, idA_G, eqA_G (gdA.mul gdB) Gd.one]
-    exact beq_false oc2
+    exact KernelCo3K.beqF oc2
 
 end CertificateChecks.Batch8077
 

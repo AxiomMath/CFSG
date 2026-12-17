@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.FiveCfg2
 public import CFSG.GH74.GLS.LU.Local.FiveLeaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -49,8 +52,8 @@ theorem Cfg.E_comm (b86 : Five86 t w₁ X₁ v) :
     (c.X2_central b (c.X6_le_R2 hb) a ha).symm
   have h46 := c.X4_comm_X6 b86
   have h246 : ∀ x ∈ XB t X₁ ⊔ X4 v t X₁, ∀ b ∈ X6 v t w₁ X₁, x * b = b * x :=
-    commute_sup_left h26 h46
-  exact commute_sup (commute_sup h2 h4 h24) h6 h246
+    comm_sup_left h26 h46
+  exact comm_sup_of (comm_sup_of h2 h4 h24) h6 h246
 
 theorem Cfg.E_pow (b86 : Five86 t w₁ X₁ v) : ∀ x ∈ EE v t w₁ X₁, x ^ 5 = 1 := by
   have h24 : ∀ a ∈ XB t X₁, ∀ b ∈ X4 v t X₁, a * b = b * a := fun a ha b hb =>
@@ -59,7 +62,7 @@ theorem Cfg.E_pow (b86 : Five86 t w₁ X₁ v) : ∀ x ∈ EE v t w₁ X₁, x ^
     (c.X2_central b (c.X6_le_R2 hb) a ha).symm
   have h46 := c.X4_comm_X6 b86
   have h246 : ∀ x ∈ XB t X₁ ⊔ X4 v t X₁, ∀ b ∈ X6 v t w₁ X₁, x * b = b * x :=
-    commute_sup_left h26 h46
+    comm_sup_left h26 h46
   exact sup_pow_eq_one h246
     (sup_pow_eq_one h24 (fun a ha => pow_five_of_card c.card_X2 ha)
       (fun a ha => pow_five_of_card c.card_X4 ha))
@@ -70,7 +73,7 @@ theorem Cfg.A_card : Nat.card ↥(XB t X₁ ⊔ X4 v t X₁ : Subgroup G) = 25 :
     apply eq_bot_iff.mpr
     calc XB t X₁ ⊓ X4 v t X₁ ≤ XB t X₁ ⊓ Y := inf_le_inf_left _ c.X4_le_Y
       _ = ⊥ := c.X2_inf_Y
-  rw [card_sup_of_commute_disjoint (fun a ha b hb =>
+  rw [card_sup_eq_mul (fun a ha b hb =>
     (c.X2_central b (c.X4_le_R2 hb) a ha).symm) hd, c.card_X2, c.card_X4]
 
 theorem Cfg.E_card (b86 : Five86 t w₁ X₁ v) : Nat.card ↥(EE v t w₁ X₁) = 5 ^ 3 := by
@@ -81,7 +84,7 @@ theorem Cfg.E_card (b86 : Five86 t w₁ X₁ v) : Nat.card ↥(EE v t w₁ X₁)
       _ = ⊥ := c.W_inf_Y'
   have hc : ∀ a ∈ XB t X₁ ⊔ X4 v t X₁, ∀ b ∈ X6 v t w₁ X₁, a * b = b * a :=
     fun a ha b hb => c.E_comm b86 a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_right hb)
-  rw [EE, card_sup_of_commute_disjoint hc hd, c.A_card, c.card_X6]
+  rw [EE, card_sup_eq_mul hc hd, c.A_card, c.card_X6]
   norm_num
 
 theorem Cfg.E_H : ∀ h ∈ H, cjL h (EE v t w₁ X₁) = EE v t w₁ X₁ :=
@@ -112,7 +115,7 @@ theorem Cfg.D_card (b86 : Five86 t w₁ X₁ v) : Nat.card ↥(DD v w₁ X₁) =
   have hAR : XB t X₁ ⊔ X4 v t X₁ ≤ RR t X₁ := sup_le c.X2_le_R2 c.X4_le_R2
   have hnorm : X5 v w₁ X₁ ≤ normalizer ((XB t X₁ ⊔ X4 v t X₁ : Subgroup G) : Set G) :=
     c.X5_le_R2.trans (c.R2_le_normalizer hA hAR)
-  have h := card_sup_mul_card_inf' hnorm
+  have h := nfCard_sup_mul_card_inf hnorm
   have hd : X5 v w₁ X₁ ⊓ (XB t X₁ ⊔ X4 v t X₁) = ⊥ := by
     apply eq_bot_iff.mpr
     calc X5 v w₁ X₁ ⊓ (XB t X₁ ⊔ X4 v t X₁) ≤ cjL w₁ Y ⊓ (XB t X₁ ⊔ Y) :=
@@ -160,7 +163,7 @@ theorem Cfg.ED_card : Nat.card ↥(RR t X₁ ⊔ X₁ : Subgroup G) = 5 ^ 6 := b
     apply eq_bot_iff.mpr
     calc X₁ ⊓ RR t X₁ ≤ K₁ ⊓ RR t X₁ := inf_le_inf_right _ c.b82.X₁_syl.1
       _ = ⊥ := c.K1_inf_RR
-  have h := card_sup_mul_card_inf' hnorm
+  have h := nfCard_sup_mul_card_inf hnorm
   rw [hd, Subgroup.card_bot, mul_one, c.card_X1, c.b85.R_card, sup_comm] at h
   rw [h]
   norm_num
@@ -188,7 +191,7 @@ theorem Cfg.D_le_normalizer_E (b86 : Five86 t w₁ X₁ v) :
   exact sup_le (sup_le h1 h3) h5
 
 theorem Cfg.ED_disj (b86 : Five86 t w₁ X₁ v) : EE v t w₁ X₁ ⊓ DD v w₁ X₁ = ⊥ := by
-  have h := card_sup_mul_card_inf' (c.D_le_normalizer_E b86)
+  have h := nfCard_sup_mul_card_inf (c.D_le_normalizer_E b86)
   have hsup : DD v w₁ X₁ ⊔ EE v t w₁ X₁ = RR t X₁ ⊔ X₁ := by rw [sup_comm]; exact c.ED_eq
   rw [hsup, c.ED_card, c.D_card b86, c.E_card b86] at h
   have h1 : Nat.card ↥(DD v w₁ X₁ ⊓ EE v t w₁ X₁ : Subgroup G) = 1 := by

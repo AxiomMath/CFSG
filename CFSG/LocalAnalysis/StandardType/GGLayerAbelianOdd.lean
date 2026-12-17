@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOddLayerCores
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -170,13 +171,13 @@ theorem goodA_all_abelianOdd (hK : CompTypesCyc) (hT : TitsCentSolv) :
     by_cases hTits : catalogIs S (onLie (· = TauCeti.LieTypeIndex.tits))
     · apply goodA_subtype_top_of_centFix
       intro P hP hPp
-      have := hT S hTits p hp hp2 (Subgroup.zpowers z) (isElemAbelian_zpowers hzp)
+      have := hT S hTits p hp hp2 (Subgroup.zpowers z) (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hzp)
         (by rw [Ne, Subgroup.zpowers_eq_bot]; exact hz1)
       have hPz : P ≤ I142.centFix (Subgroup.zpowers z) := by
         intro x hx
         rw [I142.centFix_zpowers]
         exact I142.mem_centFix.1 (hP hx) z hzE
-      have hPb := eq_bot_of_le_solvable (C := I142.centFix (Subgroup.zpowers z)) hPz hPp
+      have hPb := eq_bot_of_le_solvable (N := I142.centFix (Subgroup.zpowers z)) hPz hPp
       rw [hPb]
       exact bot_le
     · have hchev : IsChevSimple 2 S := hcl.resolve_right hTits

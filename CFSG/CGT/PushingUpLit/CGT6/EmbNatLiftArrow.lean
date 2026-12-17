@@ -62,8 +62,8 @@ theorem arrowNat_yuHol_of_natSection (hV : ∀ v : V, v ^ 2 = 1) (ha : 2 ≤ a) 
     have hxP : x ∈ pCore 2 ↥(yuHol Y) := Subgroup.commutator_le_left _ _ hx
     rw [pCore_yuHol Y hV, hpY, MonoidHom.comap_bot, ker_yuProj] at hxP
     obtain ⟨u, rfl⟩ := hxP
-    exact ⟨yuInc X ⟨(u : V), commV_mono hYX u.2⟩, ⟨_, rfl⟩, rfl⟩
-  · exact fun x hx => ⟨commV_mono hYX hx.1, hYX hx.2⟩
+    exact ⟨yuInc X ⟨(u : V), GroupTheory.commV_mono_g7m hYX u.2⟩, ⟨_, rfl⟩, rfl⟩
+  · exact fun x hx => ⟨GroupTheory.commV_mono_g7m hYX hx.1, hYX hx.2⟩
   · have h1 := yuTop'_image X hV hpX Y
     have h2 : (((yuHol Y).subgroupOf (yuHol X)).map
         (QuotientGroup.mk' (pCore 2 ↥(yuHol X)))).map

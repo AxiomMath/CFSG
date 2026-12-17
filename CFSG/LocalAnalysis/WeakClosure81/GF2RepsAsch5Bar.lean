@@ -13,28 +13,19 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (Bar2)
 @[expose] def barImage {Q : Type} [Group Q] (H T : Subgroup Q) : Subgroup (Bar2 H) :=
   (T.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))
 
-theorem pCore_two_bar2_eq_bot {Q : Type} [Group Q] (H : Subgroup Q) :
-    CFSG.pCore 2 (Bar2 H) = ⊥ :=
-  CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot (H := ↥H) (p := 2)
-
 theorem isSylowOf_two_iff_isSylowIn {G : Type} [Group G] [Finite G] {P K : Subgroup G} :
     CFSG.ABGLocalTools.IsSylowOf 2 P K ↔ IsSylowIn 2 P K :=
   CFSG.ABGLocalTools.isSylowOf_iff.trans Iff.rfl
 
-private theorem gf2_Bar_isSylowIn_subgroupOf_top {Q : Type} [Group Q] {H T : Subgroup Q}
-    (hT : IsSylowIn 2 T H) : IsSylowIn 2 (T.subgroupOf H) ⊤ := by
-  have := (E1.isSylowIn_subgroupOf_iff (p := 2) (H := H) hT.le le_rfl).mpr hT
-  rwa [Subgroup.subgroupOf_self] at this
-
 theorem pCore_le_subgroupOf_of_isSylowIn {Q : Type} [Group Q] {H T : Subgroup Q}
     (hT : IsSylowIn 2 T H) : CFSG.pCore 2 ↥H ≤ T.subgroupOf H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact IsSylowIn.le_of_normal (gf2_Bar_isSylowIn_subgroupOf_top hT) le_top inferInstance
+  exact IsSylowIn.le_of_normal (RonanE111.e2_sylow_subgroupOf_top hT) le_top inferInstance
     CFSG.pCore_isPGroup
 
 theorem isSylowIn_barImage {Q : Type} [Group Q] [Finite Q] {H T : Subgroup Q}
     (hT : IsSylowIn 2 T H) : IsSylowIn 2 (barImage H T) ⊤ :=
-  E1.isSylowIn_two_map_top (QuotientGroup.mk'_surjective _) (gf2_Bar_isSylowIn_subgroupOf_top hT)
+  E1.isSylowIn_two_map_top (QuotientGroup.mk'_surjective _) (RonanE111.e2_sylow_subgroupOf_top hT)
 
 theorem hasUniqueMaxOver_barImage {Q : Type} [Group Q] [Finite Q] {H T M : Subgroup Q}
     (hT : IsSylowIn 2 T H) (hU : calNIn H T = {M}) : HasUniqueMaxOver (barImage H T) := by

@@ -85,13 +85,13 @@ theorem w4q_cent_Q_rho
   have hρQ : ∀ q ∈ fourGrp x₁ x₂, rho * q * rho⁻¹ ∈ fourGrp x₁ x₂ :=
     fun q hq => hc.normal_V.2 rho hρM q hq
   have hρC : ∀ c ∈ ctxO t tau x₁ x₂, rho * c * rho⁻¹ ∈ ctxO t tau x₁ x₂ :=
-    fun c hcO => (p0_normal_O t tau x₁ x₂).2 rho hρM c hcO
+    fun c hcO => (L34.O_normal_M t tau x₁ x₂).2 rho hρM c hcO
   have hmain : ∀ x ∈ ⁅ctxO t tau x₁ x₂, zpowers rho⁆, x * rho = rho * x →
       x ∈ fourGrp x₁ x₂ :=
     comm_zpowers_inf_cent_le hρ3 (p0_isPGroup_O t tau x₁ x₂) (w4q_V_le_O hc)
       hQn hρQ hρC hco
   intro x hxQ hxrho
-  exact w4_fpf hc.toCtx10.toCtx4.toCtx.toCtx0 (hmain x hxQ hxrho) hxrho.symm
+  exact p0b_eq_one_of_commute_rho_of_mem_fourGrp hc.toCtx10.toCtx4.toCtx.toCtx0 (hmain x hxQ hxrho) hxrho.symm
 
 theorem w4q_Q_inf_tt
     (hc : Ctx4C t L S x₁ x₂ lam rho tau)
@@ -125,10 +125,10 @@ theorem w4q_O_eq_Q
     rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
     intro h
     constructor
-    · intro hh; exact (p0_normal_O t tau x₁ x₂).2 rho hρM h hh
+    · intro hh; exact (L34.O_normal_M t tau x₁ x₂).2 rho hρM h hh
     · intro hh
       have hinv : rho⁻¹ ∈ ctxM t tau x₁ x₂ := (ctxM t tau x₁ x₂).inv_mem hρM
-      have := (p0_normal_O t tau x₁ x₂).2 rho⁻¹ hinv (rho * h * rho⁻¹) hh
+      have := (L34.O_normal_M t tau x₁ x₂).2 rho⁻¹ hinv (rho * h * rho⁻¹) hh
       simpa [mul_assoc] using this
   have hRN : (zpowers rho : Subgroup G) ≤
       normalizer ((ctxQ t tau x₁ x₂ rho : Subgroup G) : Set G) := by

@@ -34,7 +34,7 @@ theorem nonempty_s5Frame {Y W : Subgroup G} [IsMulCommutative ↥W]
   obtain ⟨π, hπ⟩ : ∃ π : Perm (Fin 5) →* ↥(autOn Y W),
       (FFModel.symDn 5).RealizesVia (autOn Y W) ⊤ ⊥ π := hs
   have hπi : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (G64.symDn_faithful le_rfl) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (G64.symDn_faithful le_rfl) hπ
   have hπs : Function.Surjective π := hπ.1
   obtain ⟨vec, hvec_mul, hvec_ker, hvec_sum, hvec_surj, hvec_act⟩ := exists_s5_coords hπ
   let πe : Perm (Fin 5) ≃* ↥(autOn Y W) := MulEquiv.ofBijective π ⟨hπi, hπs⟩

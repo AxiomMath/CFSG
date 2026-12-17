@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFact
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -140,16 +142,9 @@ section SL
 
 variable {K : Type} [Field K]
 
-theorem q2_eq_one_of_ne_zero (hK : Nat.card K = 2) {c : K} (hc : c ≠ 0) : c = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hK, sq] at h
-  exact mul_left_cancel₀ hc (h.trans (mul_one c).symm)
-
 theorem det_eq_one_of_card_two (hK : Nat.card K = 2) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (y : GL ι K) : (y : Matrix ι ι K).det = 1 :=
-  q2_eq_one_of_ne_zero hK (Matrix.GeneralLinearGroup.det_ne_zero y)
+  eq_one_of_card_two hK (Matrix.GeneralLinearGroup.det_ne_zero y)
 
 variable (ε) in
 @[expose] noncomputable def q2Embed (hK : Nat.card K = 2) :
@@ -287,14 +282,9 @@ theorem q2GramMat_mul_mul_apply [CharP K 2] (M : Matrix (Fin (2 * N + ε)) (Fin 
     rw [q2GramMat_apply, ite_eq_right (fun h => hc (by rw [h, q2Par_q2Par])), mul_zero]
   · simp
 
-theorem neg_one_matrix_eq_one [CharP K 2] {ι : Type*} [Fintype ι] [DecidableEq ι] :
-    (-1 : Matrix ι ι K) = 1 := by
-  ext i j
-  rw [Matrix.neg_apply, CharTwo.neg_eq]
-
 theorem q2GramMat_mul_self [CharP K 2] :
     q2GramMat (K := K) (N := N) ε * q2GramMat ε = 1 := by
-  rw [q2GramMat, ← q2EmbedMat_mul, gram_mul_gram, neg_one_matrix_eq_one, q2EmbedMat_one]
+  rw [q2GramMat, ← q2EmbedMat_mul, gram_mul_gram, neg_one_matrix, q2EmbedMat_one]
 
 theorem q2GramMat_transpose [CharP K 2] :
     (q2GramMat (K := K) (N := N) ε)ᵀ = q2GramMat ε := by
@@ -326,7 +316,7 @@ theorem q2Embed_q2SpJ_inv [CharP K 2] (hK : Nat.card K = 2) :
   apply mat_injective
   have h1 : mat N K q2SpJ⁻¹ * mat N K q2SpJ = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
   calc mat N K q2SpJ⁻¹ = mat N K q2SpJ⁻¹ * (mat N K q2SpJ * mat N K q2SpJ) := by
-        rw [mat_q2SpJ, gram_mul_gram, neg_one_matrix_eq_one, Matrix.mul_one]
+        rw [mat_q2SpJ, gram_mul_gram, neg_one_matrix, Matrix.mul_one]
     _ = mat N K q2SpJ := by rw [← Matrix.mul_assoc, h1, Matrix.one_mul]
 
 theorem coe_q2Graph [CharP K 2] (hK : Nat.card K = 2) (x : SpecialLinearGroup (Fin (2 * N + ε)) K) :

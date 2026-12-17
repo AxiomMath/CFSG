@@ -72,7 +72,7 @@ theorem exists_triangle {K : Subgroup G} {z : G} (hs : Q3.Disc3.AscStand3 Ω K)
       _ = h * (x 1 * x 0) * h⁻¹ := by rw [hcomm 0 1]
       _ = h * x 1 * h⁻¹ * (h * x 0 * h⁻¹) := by group
   rw [← hy0] at hmem
-  rcases T3CII.closure_pair_cases (hy0 ▸ (hMu 0).sq) (hMu 1).sq (hy0 ▸ hzt) hmem with e | e | e | e
+  rcases TypeCSetup.mem_closure_pair (hy0 ▸ (hMu 0).sq) (hMu 1).sq (hy0 ▸ hzt) hmem with e | e | e | e
   · exact (hMu 2).ne_one e
   · exact hyd 2 0 (by decide) e
   · exact hyd 2 1 (by decide) e

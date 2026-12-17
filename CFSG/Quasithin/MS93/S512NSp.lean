@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.MSPBT
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -10,18 +11,6 @@ open Matrix CFSG.Assembly.LowTwoRank MSP
 
 variable {F : Type} [Field F]
 
-theorem eq_one_of_pow_two_pow [CharP F 2] {c : F} {n : ℕ} (h : c ^ 2 ^ n = 1) : c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : (c - 1) ^ 2 ^ n = 0 := by rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp ((pow_eq_zero_iff (by positivity)).mp h1)
-
-theorem mulVec_pow_of_eigen {g : Sp4 F} {v : V4 F} {c : F} (hv : mat g *ᵥ v = c • v) (m : ℕ) :
-    mat (g ^ m) *ᵥ v = c ^ m • v := by
-  induction m with
-  | zero => simp [mat_one]
-  | succ m ih =>
-    rw [pow_succ, mat_mul_mulVec, hv, mulVec_smul, ih, smul_smul, pow_succ, mul_comm]
-
 theorem mulVec_eq_of_mem_stab_point [CharP F 2] {g : Sp4 F} {n : ℕ} (hg : g ^ 2 ^ n = 1)
     {p : Submodule F (V4 F)} (hp : IsPoint p) (hgp : g ∈ stab p) {v : V4 F} (hv : v ∈ p) :
     mat g *ᵥ v = v := by
@@ -29,7 +18,7 @@ theorem mulVec_eq_of_mem_stab_point [CharP F 2] {g : Sp4 F} {n : ℕ} (hg : g ^ 
   have hgx : mat g *ᵥ x ∈ F ∙ x :=
     mulVec_mem_of_mem_stab hgp (Submodule.mem_span_singleton_self x)
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hgx
-  have h1 := mulVec_pow_of_eigen hc.symm (2 ^ n)
+  have h1 := S36SP.mat_pow_mulVec hc.symm (2 ^ n)
   rw [hg, mat_one, one_mulVec] at h1
   have hc1 : c ^ 2 ^ n = 1 := by
     have h2 : (c ^ 2 ^ n - 1) • x = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]

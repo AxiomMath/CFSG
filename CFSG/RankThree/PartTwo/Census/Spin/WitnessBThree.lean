@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessBShort
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessBTheta
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessTDFive
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -36,7 +37,7 @@ theorem chainWeyl_mul_cr_self : chainWeyl b i k * cr b i = -cr b k * chainWeyl b
           rw [cr_cr b k i]; noncomm_ring
       _ = cr b i := by rw [an_cr_self, mul_one]
   have e2 : E * cr b k * E = 0 := by
-    have hc := commute_mul_of_anticomm₂ (cr_an b hik) (cr_cr b i k)
+    have hc := mul_comm_of_anticomm (cr_an b hik) (cr_cr b i k)
     calc E * cr b k * E = cr b i * (an b k * cr b k) * cr b i * an b k := by
           rw [hEd]; noncomm_ring
       _ = an b k * cr b k * (cr b i * cr b i) * an b k := by rw [hc]; noncomm_ring
@@ -49,7 +50,7 @@ theorem chainWeyl_mul_cr_self : chainWeyl b i k * cr b i = -cr b k * chainWeyl b
           rw [cr_cr b i k]; noncomm_ring
       _ = cr b k := by rw [an_cr_self, mul_one]
   have e5 : F * cr b i * F = 0 := by
-    have hc := commute_mul_of_anticomm₂ (cr_an b hik.symm) (cr_cr b k i)
+    have hc := mul_comm_of_anticomm (cr_an b hik.symm) (cr_cr b k i)
     calc F * cr b i * F = cr b k * (an b i * cr b i) * cr b k * an b i := by
           rw [hFd]; noncomm_ring
       _ = an b i * cr b i * (cr b k * cr b k) * an b i := by rw [hc]; noncomm_ring
@@ -97,7 +98,7 @@ theorem chainWeyl_mul_an_self : chainWeyl b i k * an b i = -an b k * chainWeyl b
           rw [an_an b i k]; noncomm_ring
       _ = -an b i := by rw [cr_an_self, one_mul]
   have g4 : F * an b k * F = 0 := by
-    have hc := commute_mul_of_anticomm₂ (an_an b i k) (an_cr b hik.symm)
+    have hc := mul_comm_of_anticomm (an_an b i k) (an_cr b hik.symm)
     calc F * an b k * F = cr b k * (an b i * (an b k * cr b k)) * an b i := by
           rw [hFd]; noncomm_ring
       _ = cr b k * (an b k * cr b k) * (an b i * an b i) := by rw [hc]; noncomm_ring
@@ -110,7 +111,7 @@ theorem chainWeyl_mul_an_self : chainWeyl b i k * an b i = -an b k * chainWeyl b
           rw [an_an b k i]; noncomm_ring
       _ = -an b k := by rw [cr_an_self, one_mul]
   have g6 : E * an b i * E = 0 := by
-    have hc := commute_mul_of_anticomm₂ (an_an b k i) (an_cr b hik)
+    have hc := mul_comm_of_anticomm (an_an b k i) (an_cr b hik)
     calc E * an b i * E = cr b i * (an b k * (an b i * cr b i)) * an b k := by
           rw [hEd]; noncomm_ring
       _ = cr b i * (an b i * cr b i) * (an b k * an b k) := by rw [hc]; noncomm_ring
@@ -411,9 +412,9 @@ theorem tCl_rel :
   have hv0 : i0.val = 0 := rfl
   have hv1 : i1.val = 1 := rfl
   have hvl : l.val = n := rfl
-  have h01 : i0 ≠ i1 := fin_ne_of_val (by omega)
-  have h0l : i0 ≠ l := fin_ne_of_val (by omega)
-  have h1l : i1 ≠ l := fin_ne_of_val (by omega)
+  have h01 : i0 ≠ i1 := Fin.ne_of_val_ne (by omega)
+  have h0l : i0 ≠ l := Fin.ne_of_val_ne (by omega)
+  have h1l : i1 ≠ l := Fin.ne_of_val_ne (by omega)
   set w := weylL i0 i1 with hw
   set S := weylS n with hS
   set b := polarizationBasis n
@@ -498,9 +499,9 @@ theorem bthree_ops (hF : (rootData n K).IsFrobenius σ F)
   have hv0 : i0.val = 0 := rfl
   have hv1 : i1.val = 1 := rfl
   have hvl : l.val = n := rfl
-  have h01 : i0 ≠ i1 := fin_ne_of_val (by omega)
-  have h0l : i0 ≠ l := fin_ne_of_val (by omega)
-  have h1l : i1 ≠ l := fin_ne_of_val (by omega)
+  have h01 : i0 ≠ i1 := Fin.ne_of_val_ne (by omega)
+  have h0l : i0 ≠ l := Fin.ne_of_val_ne (by omega)
+  have h1l : i1 ≠ l := Fin.ne_of_val_ne (by omega)
   have hl1 : (⟨i1.val + 1, by omega⟩ : Fin (n + 1)) = l := Fin.ext (by simp only; omega)
   have hHn : ∀ (j : Fin (n + 1)), ∀ g ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆,
       nu j * g * (nu j)⁻¹ ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆ := fun j g hg =>
@@ -556,7 +557,7 @@ theorem conj_intMap {w c c' : Cl n} {W M M' : Matrix (Fin (dimension n)) (Fin (d
 omit [Field K] in
 theorem num_zeta (j : Fin (n + 1)) :
     crB n j * anB n j * zeta n - zeta n * (crB n j * anB n j) = 0 := by
-  rw [commute_mul_of_anticomm₂ (zeta_cr n j) (zeta_an n j), sub_self]
+  rw [mul_comm_of_anticomm (zeta_cr n j) (zeta_an n j), sub_self]
 
 theorem nu_pow_four (i : Fin (n + 1)) : (nu i : (rootData n K).G) ^ 4 = 1 := by
   have hp := (rootData n K).sqZero i
@@ -593,7 +594,7 @@ theorem bthree_T (hR : (rootData n K).RootsInCommutator σ F) (hn : n = 2) :
   have hv0 : i0.val = 0 := rfl
   have hv1 : i1.val = 1 := rfl
   have hvl : l.val = n := rfl
-  have h0l : i0 ≠ l := fin_ne_of_val (by omega)
+  have h0l : i0 ≠ l := Fin.ne_of_val_ne (by omega)
   have h1L : (1 : K) ∈ RootData.fixedField σ := (RootData.fixedField σ).one_mem
   have hm1L : (-1 : K) ∈ RootData.fixedField σ := (RootData.fixedField σ).neg_mem h1L
   have hnuD : ∀ j, (nu j : (rootData n K).G) ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆ := fun j =>
@@ -695,7 +696,7 @@ omit [Field K] in
 theorem num_comm {j : Fin (n + 1)} {v : Cl n} (hvc : v * crB n j = -(crB n j * v))
     (hva : v * anB n j = -(anB n j * v)) :
     crB n j * anB n j * v - v * (crB n j * anB n j) = 0 := by
-  rw [← commute_mul_of_anticomm₂ hvc hva, sub_self]
+  rw [← mul_comm_of_anticomm hvc hva, sub_self]
 
 omit [Field K] in
 theorem bracket_add_of {z x y u v : Cl n} (hx : z * x - x * z = u) (hy : z * y - y * z = v) :
@@ -718,9 +719,9 @@ theorem hasWitness_bthree_gen (hF : (rootData n K).IsFrobenius σ F)
   have hv0 : i0.val = 0 := rfl
   have hv1 : i1.val = 1 := rfl
   have hvl : l.val = n := rfl
-  have h01 : i0 ≠ i1 := fin_ne_of_val (by omega)
-  have h0l : i0 ≠ l := fin_ne_of_val (by omega)
-  have h1l : i1 ≠ l := fin_ne_of_val (by omega)
+  have h01 : i0 ≠ i1 := Fin.ne_of_val_ne (by omega)
+  have h0l : i0 ≠ l := Fin.ne_of_val_ne (by omega)
+  have h1l : i1 ≠ l := Fin.ne_of_val_ne (by omega)
   set b := polarizationBasis n
   obtain ⟨MZ, MFZ, hMZ, hMFZ, hMZR, hMFZR⟩ := exists_shortOp hF hc hn2 i0
   obtain ⟨M1, N1, hM1, hN1, -, -⟩ := exists_shortOp hF hc hn2 i1

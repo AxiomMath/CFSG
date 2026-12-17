@@ -28,16 +28,16 @@ theorem lemma47Conclusion (hTI : ∀ g : G, S.QG ⊓ S.Qa g ≠ ⊥ → g ∈ S.
   have hF : Frame S.QG (S.tiP g) := ⟨hPN, tiP_inf_QG S hTI hgM, hP2⟩
   have hSF : SylowFrame S.QG (S.tiP g) (S.QG ⊔ S.tiP g) :=
     { toFrame := hF
-      sylow := isSylowOf_self h2
-      sylow_normalizer := isSylowOf_self (h2.to_le inf_le_left) }
+      sylow := CGT.PushingUpLit.SolKNA.isSylowOf_self_two h2
+      sylow_normalizer := CGT.PushingUpLit.SolKNA.isSylowOf_self_two (h2.to_le inf_le_left) }
   have hH : Hyp43 S.QG (S.tiP g) (S.tiP g)
       ((S.QG ⊔ S.tiP g) ⊓ normalizer (S.tiP g : Set G)) :=
     { le := le_inf le_sup_right le_normalizer
       le_normalizer := inf_le_right
       le_sup := inf_le_left
-      sylow := isSylowOf_self hP2
+      sylow := CGT.PushingUpLit.SolKNA.isSylowOf_self_two hP2
       inf_eq_bot := fun y hy hyH => by
-        have hyN : y ∉ normalizer (S.tiP g : Set G) := fun h => hyH ⟨mem_sup_left hy, h⟩
+        have hyN : y ∉ normalizer (S.tiP g : Set G) := fun h => hyH ⟨Subgroup.mem_sup_left hy, h⟩
         have hyC : y ∉ normalizer (S.Qa g : Set G) := by
           rw [normalizer_Qa]
           intro hyt

@@ -113,7 +113,7 @@ theorem sigmaFixOm3_PSU {S : Type} [Group S]
   refine ⟨?_, ?_⟩
   · have e1 : ↥(sigmaFixGen A x) ≃* StatedSU 3 3 F9 :=
       ((sigmaFixGen A x).equivMapOfInjective φ hφinj).trans ((MulEquiv.subgroupCongr hY).trans eY)
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e1.symm
+    exact Blueprint.LieModel.of_mulEquiv e1.symm
       (Or.inl ⟨by decide, classicalModel_statedSU natCard_F9⟩)
   · rintro _ ⟨s, rfl⟩ hCx
     have hCF : (conjSub s A).map φ ∈ FixSet (A.map φ) ρ := ⟨⟨φ s, hφP s, conjSub_map φ s A⟩, by

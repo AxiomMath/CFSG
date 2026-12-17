@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotEndField
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -131,20 +134,12 @@ section TwoParts
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem gcd_two_two_pow_sub_one {f : ℕ} (hf : 1 ≤ f) : Nat.gcd 2 (2 ^ f - 1) = 1 := by
-  refine Nat.coprime_two_left.2 ?_
-  obtain ⟨r, rfl⟩ : ∃ r, f = r + 1 := ⟨f - 1, by omega⟩
-  refine ⟨2 ^ r - 1, ?_⟩
-  have h1 : 1 ≤ 2 ^ r := Nat.one_le_two_pow
-  rw [pow_succ]
-  omega
-
 theorem factorization_card_statedSp {n f : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ f) (hf : 1 ≤ f) :
     (Nat.card (StatedSp n K)).factorization 2 = f * n ^ 2 := by
   obtain ⟨m, hm, hSp⟩ :=
     CFSG.ComponentClassification.SymmetricLocal.card_statedSp_eq_two_pow_mul_odd hK hf hn
-  rw [hSp, Nat.factorization_mul (by positivity) hm.pos.ne', Finsupp.add_apply,
+  rw [hSp, Nat.factorization_mul (by positivity) hm.pos.ne', add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd
       (fun h => (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 h)), add_zero]
@@ -172,8 +167,8 @@ theorem factorization_card_le_of_le_centralizer_sp (hL : CFSG.Open.standardCompo
   have hf0 : f ≠ 0 := by omega
   have hN0 : Nat.card (StatedProj (StatedSp n K)) * f ≠ 0 := mul_ne_zero hP0 hf0
   have h5 := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' (mul_ne_zero two_ne_zero hN0)).2 h4 2
-  rw [Nat.factorization_mul two_ne_zero hN0, Finsupp.add_apply, Nat.factorization_mul hP0 hf0,
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two, hP,
+  rw [Nat.factorization_mul two_ne_zero hN0, add_apply, Nat.factorization_mul hP0 hf0,
+    add_apply, Nat.Prime.factorization_self Nat.prime_two, hP,
     factorization_card_statedSp (by omega) hK hf] at h5
   omega
 
@@ -183,7 +178,7 @@ section Outer
 
 theorem isPerfect_statedSp_of_charTwo {k : Type} [Field k] [Finite k] [CharP k 2] {r : ℕ}
     (hr : 3 ≤ r) : Group.IsPerfect (StatedSp r k) := by
-  obtain ⟨g, hg, hk⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := k)
+  obtain ⟨g, hg, hk⟩ := spFlag_card_eq_two_pow (K := k)
   have h : (Infinite k ∨ 4 ≤ Nat.card k) ∨ (Nat.card k = 3 ∧ 2 ≤ r) ∨
       (Nat.card k = 2 ∧ 3 ≤ r) := by
     rcases Nat.lt_or_ge g 2 with h | h
@@ -243,19 +238,6 @@ section OuterFixed
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem fixedSubgroup_conj_eq_map {X : Type*} [Group X] (c β : MulAut X) :
-    fixedSubgroup (c * β * c⁻¹) = (fixedSubgroup β).map c.toMonoidHom := by
-  ext x
-  rw [mem_map_equiv]
-  change (c * β * c⁻¹) x = x ↔ β (c.symm x) = c.symm x
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply]
-  constructor
-  · intro h
-    have h1 := congrArg c.symm h
-    rwa [MulEquiv.symm_apply_apply] at h1
-  · intro h
-    rw [h, MulEquiv.apply_symm_apply]
-
 theorem exists_subfield_of_not_inner [Finite K] [CharP K 2] (hr : 3 ≤ r)
     {β : MulAut (StatedSp r K)} (hβ : β * β = 1)
     (hβi : β ∉ (MulAut.conj : StatedSp r K →* MulAut (StatedSp r K)).range) :
@@ -263,7 +245,7 @@ theorem exists_subfield_of_not_inner [Finite K] [CharP K 2] (hr : 3 ≤ r)
       Nat.card (fixedSubgroup β) = Nat.card (StatedSp r k) ∧
       ⁅fixedSubgroup β, fixedSubgroup β⁆ = fixedSubgroup β := by
   obtain ⟨σ, hσ, h, rfl⟩ := exists_eq_conj_fieldSp_of_not_inner hr hβ hβi
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have hσσ : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
   have hσ1 : σ ≠ 1 := by
     rintro rfl

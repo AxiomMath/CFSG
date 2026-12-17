@@ -78,7 +78,7 @@ theorem Fbar_inf_Vt_le : Fbar S g K ⊓ Vt S g σ ≤ (ZMod 2) ∙ S.cl (g * S.z
 include hσ hk hk1 in
 theorem Fbar_le_U₀ : Fbar S g K ≤
     Vt S g σ ⊔ (Vt S g σ).map (k : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap := by
-  rw [← Y.span_pair_eq (cl_mem_Fbar Y.H) (cl_conj_z_ne_zero S Y.haQ Y.hne) hk hk1,
+  rw [← Y.span_pair_eq (cl_mem_Fbar Y.H) (Setting.cl_conj_z_ne_zero S Y.haQ Y.hne) hk hk1,
     Submodule.span_le]
   rintro _ ⟨i, rfl⟩
   fin_cases i

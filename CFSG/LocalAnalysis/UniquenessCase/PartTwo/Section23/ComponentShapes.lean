@@ -93,7 +93,7 @@ theorem hyp2120_two_of_s23_8 (hJ : J1NotSp4SU3) (D : Data G) (Ch : Choice2011 G)
       left
       have : IsSimpleGroup (Bar2 L) :=
         CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSp) (by decide) hsp
-      have hc : Subgroup.center (Bar2 L) = ⊥ := uc22p21k_center_eq_bot hL.2.2
+      have hc : Subgroup.center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
       obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 hc
       exact ⟨n, CFSG.Blueprint.LieModel.of_mulEquiv e.symm hsp⟩
     obtain ⟨hnotL2, hnotSz, -⟩ := uc22p21k_shape_not_list hJ hL hshape
@@ -114,8 +114,8 @@ theorem hyp2120_two_of_s23_8 (hJ : J1NotSp4SU3) (D : Data G) (Ch : Choice2011 G)
       · have : IsSimpleGroup (Bar2 L) :=
           CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide)
             hqL2Odd
-        have hc : Subgroup.center (Bar2 L) = ⊥ := uc22p21k_center_eq_bot hsu.1
-        obtain ⟨e⟩ := uc22p21k_quotCenter_equiv hc
+        have hc : Subgroup.center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hsu.1
+        obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv hc
         have hU : IsU3 (Bar2 L) n := CFSG.Blueprint.LieModel.of_mulEquiv e hsu.2
         exact not_isU3_of_isL2Odd hqL2Odd hU
       · exact (hJ (Bar2 L) hj1).2.2 n hsu

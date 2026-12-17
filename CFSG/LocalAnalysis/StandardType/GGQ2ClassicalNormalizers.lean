@@ -78,7 +78,7 @@ noncomputable section
   Submodule.Quotient.equiv (oneLine N) (oneLine N) (LinearEquiv.funCongrLeft F F σ.symm)
     (by
       ext w
-      simp only [Submodule.mem_map, LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply]
+      simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap, LinearEquiv.funCongrLeft_apply]
       constructor
       · rintro ⟨u, hu, rfl⟩
         obtain ⟨c, rfl⟩ := (mem_oneLine u).mp hu
@@ -131,3 +131,62 @@ theorem map_heart_permEquivQ (N : ℕ) (σ : Equiv.Perm (Fin N)) :
 end
 
 end CFSG.StandardType.GGQ2Frame.UnitRaw
+
+end
+
+namespace CFSG.StandardType.GGQ2Frame
+
+public lemma cpl_zero_normalizer_symp {t : ℕ} (ht : 4 ≤ t) (i : Fin t) :
+    PlaneRaw.normalizerOf .symplectic t (.zero (Finset.univ.erase i)) =
+      PlaneRaw.signedPermGroupOn t (Finset.univ.erase i) := by
+  have hcard : (Finset.univ.erase i : Finset (Fin t)).card = t - 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
+  simp only [PlaneRaw.normalizerOf]
+  rw [ite_eq_right]
+  omega
+
+end CFSG.StandardType.GGQ2Frame
+
+namespace CFSG.StandardType.GGQ2Frame.PlaneRaw
+
+public theorem swapEquiv_apply (t : ℕ) (i j : Fin t) (v : V t) (k : Fin t) :
+    swapEquiv t i j v k = v (Equiv.swap i j k) := by
+  simp [swapEquiv, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
+
+end CFSG.StandardType.GGQ2Frame.PlaneRaw
+
+namespace CFSG.StandardType.GGQ2Frame.OrthBlocks
+
+public lemma otb_swapEquiv_apply {m : ℕ} (i j : Fin m) (w : PlaneRaw.V m) (k : Fin m) :
+    PlaneRaw.swapEquiv m i j w k = w (Equiv.swap i j k) := by
+  simp [PlaneRaw.swapEquiv, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
+
+end CFSG.StandardType.GGQ2Frame.OrthBlocks
+
+namespace CFSG.StandardType.GGQ2Frame
+
+public lemma cpl_orient_mul_self {t : ℕ} (e : PlaneRaw.V t) :
+    PlaneRaw.orientEquiv t e * PlaneRaw.orientEquiv t e = 1 := by
+  ext w k
+  simp only [mul_apply_eq_comp, PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
+  split_ifs <;> simp
+
+end CFSG.StandardType.GGQ2Frame
+
+namespace CFSG.StandardType.GGQ2Frame.PlaneRaw
+
+public lemma orientEquiv_mul_self (t : ℕ) (e : V t) :
+    orientEquiv t e * orientEquiv t e = 1 := by
+  ext w k
+  simp only [mul_apply_eq_comp, orientEquiv, LinearEquiv.piCongrRight_apply]
+  split_ifs <;> simp
+
+end CFSG.StandardType.GGQ2Frame.PlaneRaw
+
+namespace CFSG.StandardType.GGQ2Frame
+
+public lemma cpl_orient_inv {t : ℕ} (e : PlaneRaw.V t) :
+    (PlaneRaw.orientEquiv t e)⁻¹ = PlaneRaw.orientEquiv t e :=
+  inv_eq_of_mul_eq_one_right (cpl_orient_mul_self e)
+
+end CFSG.StandardType.GGQ2Frame

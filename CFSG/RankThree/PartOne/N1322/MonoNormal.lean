@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.N1322.MonoAux
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -44,10 +46,6 @@ theorem aU_one (i j : Fin 3) : aU i j (1 : Kˣ) = fun _ => 1 := by
 theorem permMono_apply (σ : Perm (Fin 3)) :
     (permMono σ : GL (Fin 3) K) = mono σ (fun _ => 1) := rfl
 
-theorem perm_words : ∀ σ : Perm (Fin 3), σ = 1 ∨ σ = swap 0 1 ∨ σ = swap 1 2 ∨
-    σ = swap 0 1 * swap 1 2 ∨ σ = swap 1 2 * swap 0 1 ∨
-      σ = swap 0 1 * swap 1 2 * swap 0 1 := by decide
-
 theorem permMono_mem {X : Subgroup (GL (Fin 3) K)} (h01 : permMono (swap 0 1) ∈ X)
     (h12 : permMono (swap 1 2) ∈ X) (σ : Perm (Fin 3)) : permMono σ ∈ X := by
   rcases perm_words σ with rfl | rfl | rfl | rfl | rfl | rfl
@@ -57,13 +55,6 @@ theorem permMono_mem {X : Subgroup (GL (Fin 3) K)} (h01 : permMono (swap 0 1) �
   · rw [map_mul]; exact X.mul_mem h01 h12
   · rw [map_mul]; exact X.mul_mem h12 h01
   · rw [map_mul, map_mul]; exact X.mul_mem (X.mul_mem h01 h12) h01
-
-theorem pm_mul {a b : Kˣ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp
-
-theorem pm_inv {a : Kˣ} (ha : a = 1 ∨ a = -1) : a⁻¹ = 1 ∨ a⁻¹ = -1 := by
-  rcases ha with rfl | rfl <;> simp
 
 @[expose] def wb3 (K : Type*) [Field K] : Subgroup (GL (Fin 3) K) where
   carrier := {g | ∃ σ a, g = mono σ a ∧ ∀ j, a j = 1 ∨ a j = -1}
@@ -94,9 +85,9 @@ theorem wb3_finite_card (h2 : (2 : K) ≠ 0) : Finite (wb3 K) ∧ Nat.card (wb3 
     rcases (hspec g).2 j with hj | hj <;> rcases (hspec g').2 j with hj' | hj'
     · rw [hj, hj']
     · exfalso
-      simp [hj, hj', (neg_one_ne_one h2).symm] at e
+      simp [hj, hj', (neg_one_ne_one_units_of_two_ne_zero h2).symm] at e
     · exfalso
-      simp [hj, hj', (neg_one_ne_one h2).symm] at e
+      simp [hj, hj', (neg_one_ne_one_units_of_two_ne_zero h2).symm] at e
     · rw [hj, hj']
   have hfin : Finite (wb3 K) := Finite.of_injective f hinj
   have := Nat.card_le_card_of_injective f hinj

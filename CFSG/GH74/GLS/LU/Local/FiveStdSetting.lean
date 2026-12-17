@@ -93,3 +93,20 @@ theorem checkRep_spec {t u : E} (h : checkRep t u = true) :
     exact ⟨a, b, List.mem_of_mem_head? hh, h.1.1, h.1.2, h.2⟩
 
 end CFSG.GH74.GLS.LU.Local.Five
+
+end
+
+namespace CFSG.GH74.GLS.LU.Local.Five.FiveStdBase
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.LU.Local
+open scoped Pointwise
+open CFSG.GH74.GLS.LU.Local.FiveStd
+
+public theorem nodup_Cs (hb : baseCheck = true) : Cs.Nodup := by
+  obtain ⟨-, -, -, -, h5, -⟩ := baseCheck_spec hb
+  have h5' : ((Cs.map codeE).mergeSort (· ≤ ·)).Nodup := h5.imp (fun h => ne_of_lt h)
+  have h6 := (List.mergeSort_perm (Cs.map codeE) (fun a b => decide (a ≤ b))).nodup_iff.1 h5'
+  exact h6.of_map _
+
+end CFSG.GH74.GLS.LU.Local.Five.FiveStdBase

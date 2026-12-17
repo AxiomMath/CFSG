@@ -227,7 +227,7 @@ theorem Hyp.mem_B₂_of_commutator_N₂_mem_A₂ (hd : d.Hyp) {c : G}
       mul_mem (inv_mem (hd.L_le_centralizer (d.η_mem u))) hct
     exact Subgroup.mem_inf.2 ⟨huc, hηC⟩
   rw [show c = d.η u * ((d.η u)⁻¹ * c) by group]
-  exact mul_mem (mem_sup_right ⟨u, hu, rfl⟩) (mem_sup_left hut)
+  exact mul_mem (Subgroup.mem_sup_right ⟨u, hu, rfl⟩) (Subgroup.mem_sup_left hut)
 
 end Data
 

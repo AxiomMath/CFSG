@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.MS93.S512LHat
 public import CFSG.Quasithin.MS93.S512LRed
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -47,7 +54,7 @@ theorem offender_facts (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   have hρM := isIrrRep_of_irr h hsec hs hQ hirr
   have hβα := (adj_baseA_baseB (puAmalgam h.le)).symm
   have hEst : E ≤ stab _ (baseA (puAmalgam h.le)) := hEβ.trans (qv_le_stab_of_adj _ hβα)
-  have hE2 : IsPGroup 2 E := (isPGroup_qv _ h.hyp20 (not_isMVtx_baseB _)).to_le hEβ
+  have hE2 : IsPGroup 2 E := (isPGroup_qv _ h.hyp20 (PU.not_isMVtx_baseB _)).to_le hEβ
   have hAcard := card_map_eq h hv (voSub_le_vv h) hsec hs hirr hEst hE2
   have hAidx := index_fixV_le h hb (voSub_le_vv h) hs hWst hVW hEst hpair
   have hAel : IsElemAbelian2 ((E.subgroupOf (stab (puAmalgam h.le) (baseA _))).map ρ) := by
@@ -90,7 +97,7 @@ theorem ff_cases_q2 (h14 : MS14AS) (hSQ : SQTKQuot) (hT : S32.TypeFacts) (h : PU
   rcases hcases with hSL | hhat | hsp | hG2
   · exfalso
     obtain ⟨n, hn, hc⟩ := S38E.card_lstar_of_ffCaseSL3 hρ h hSL
-    exact S32.ordA_two_ne_360 hn (hc.symm.trans h360)
+    exact ordA_two_ne_360 hn (hc.symm.trans h360)
   · exact Or.inl hhat
   · rcases hsp with ⟨n, hn2, F', iF, fF, hcard, π, hπ⟩ | hA6
     · exfalso
@@ -187,7 +194,7 @@ theorem exists_setup_alt (h : PUHyp M T L)
   have hcK : Nat.card K = 360 := by
     rw [← Nat.card_congr (FFC.equivOfRealizes (FFC.altDn_faithful (by norm_num)) hπ).toEquiv]
     show Nat.card ↥(alternatingGroup (Fin 6)) = 360
-    rw [H13.card_alternatingGroup_fin 6 (by norm_num)]
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     decide
   have hcSp : Nat.card (MSP.Sp4 (ZMod 2)) = 720 := by
     rw [← Nat.card_congr (B5FinSp.theta (RingEquiv.refl (ZMod 2))).toEquiv,
@@ -211,7 +218,7 @@ theorem exists_setup_alt (h : PUHyp M T L)
     obtain ⟨y, hy, rfl⟩ := hgK
     obtain ⟨m, hm, hmy⟩ := Subgroup.mem_subgroupOf.1 hy
     refine ⟨S512N.eM h.le m, ?_, ?_⟩
-    · rw [S5B.puTrans_L_baseA h, S512N.coe_eM]
+    · rw [S5.puTrans_L_baseA h, S512N.coe_eM]
       exact (S512N.ofA_mem_imM_iff h.le m).2 (Subgroup.mem_subgroupOf.1 hm)
     · show φ (ρ.codRestrict _ hmemR (S512N.eM h.le m)) = φ y
       congr 1
@@ -235,7 +242,7 @@ theorem false_of_coreQ2 (h14 : MS14AS) (hSQ : SQTKQuot)
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
   have hb : 2 < critDist (puAmalgam h.le) := by omega
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hk : 1 < 2 ^ k := Nat.one_lt_two_pow (by omega)
   have hfin := S310.finite_stab_of_isMVtx h hα
   have hLn : (L.subgroupOf M).Normal :=
@@ -286,7 +293,7 @@ theorem false_of_coreQ2 (h14 : MS14AS) (hSQ : SQTKQuot)
   have hAV₀ : stab _ (baseA (puAmalgam h.le)) ≤ Subgroup.normalizer
       ((⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆ :
         Subgroup _) : Set _) :=
-    le_normalizer_commutator hAV₁ (stab_le_normalizer_puTrans h.le hLn _)
+    CFSG.le_normalizer_commutator_of hAV₁ (stab_le_normalizer_puTrans h.le hLn _)
   have hV₀V₁ : ⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆ ≤
       S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ) :=
     commutator_le_left_of_le_normalizer ((puTrans_le_stab h.le L _).trans hAV₁)
@@ -298,7 +305,7 @@ theorem false_of_coreQ2 (h14 : MS14AS) (hSQ : SQTKQuot)
     hV₀o.trans ((voSub_le_vv h).trans ((S310.vv_le_qv_baseA h hb).trans (qv_le_stab _ _)))
   have hV₀'st : ⁅⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆,
       ⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆⁆ ≤
-      stab _ (baseA (puAmalgam h.le)) := commutator_le_of_le hV₀st hV₀st
+      stab _ (baseA (puAmalgam h.le)) := commutator_le_M hV₀st hV₀st
   have : Finite ↥⁅⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆,
       ⁅S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ γ), puTrans h.le L (baseA _)⁆⁆ :=
     Finite.of_injective _ (Subgroup.inclusion_injective hV₀'st)
@@ -388,10 +395,10 @@ theorem coreQ2_holds
       rw [Nat.card_eq_fintype_card, Fintype.card_fin]
       norm_num
     have hZ : Subgroup.center P = ⊥ :=
-      center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot h8)
+      kdSporC_center_eq_bot_of_equiv e (alternatingGroup.center_eq_bot h8)
     have h20 : Nat.card (P ⧸ Subgroup.center P) = 20160 := by
-      rw [card_quot_center_eq hZ, ← Nat.card_congr e.toEquiv,
-        H13.card_alternatingGroup_fin 8 (by norm_num)]
+      rw [card_quotient_center_of_eq_bot hZ, ← Nat.card_congr e.toEquiv,
+        Vol2.Ch10.SecA.card_alt 8 (by norm_num)]
       decide
     have hE := (CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated
       (P ⧸ Subgroup.center P) (isPSL_three_two_two_of_card hR h20)).2.2 (Fin 8) (by simp)

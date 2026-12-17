@@ -52,17 +52,12 @@ theorem uMat_one_not_mem_center : uMat (1 : L) ∉ Subgroup.center SL(2, L) := b
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at h2
   simp [uMat, lMat, Matrix.mul_apply, Fin.sum_univ_two] at h2
 
-theorem conjSL_injective (M : GL (Fin 2) L) : Function.Injective (conjSL M) := by
-  intro A B h
-  have h1 := congrArg (conjSL M⁻¹) h
-  rwa [← conjSL_mul, ← conjSL_mul, inv_mul_cancel, conjSL_one, conjSL_one] at h1
-
 theorem conj_uMat_one {ℓ : ℕ} [CharP L ℓ] (Pm : GL (Fin 2) L) :
     conjSL Pm (uMat (1 : L)) ∉ Subgroup.center SL(2, L) ∧ conjSL Pm (uMat (1 : L)) ^ ℓ = 1 := by
   refine ⟨fun h => uMat_one_not_mem_center (L := L) ?_, by rw [← map_pow, uMat_one_pow_char, map_one]⟩
   rw [Subgroup.mem_center_iff] at h ⊢
   intro D
-  apply conjSL_injective Pm
+  apply EvenF4QPlus.conjSL_injective Pm
   rw [map_mul, map_mul]
   exact h (conjSL Pm D)
 
@@ -77,11 +72,6 @@ section Generic
     ∃ y ∈ P, y ≠ 1 ∧ y ^ ℓ = 1
 
 variable {τ : Tag} {L : Type} [Field L] {r₁ r₂ r₃ : Fin τ.rank → ℤ}
-
-theorem commutator_self_of_isQuasisimple {G : Type*} [Group G] {P : Subgroup G}
-    (h : CFSG.IsQuasisimple P) : ⁅P, P⁆ = P := by
-  have : Group.IsPerfect P := h.1
-  exact Subgroup.commutator_eq_self
 
 theorem three_A1_twisted_lfactor
     (hc12 : ∀ A B : SL2 L, Commute (rootSL2 τ L r₁ A) (rootSL2 τ L r₂ B))
@@ -106,7 +96,7 @@ theorem three_A1_twisted_lfactor
   obtain ⟨hPfin, hPq⟩ := threeA1Tw_map_isQuasisimple μ hker G₁ G₂ S₃ hq₃ ν hν
   have hρadj : ∀ r (A : SL2 L), rootSL2 τ L r A ∈ adjointGroup τ L := fun r A =>
     (exceptional_Lang_root_rank_one_data τ L r).2.2.2.2.1 A
-  refine ⟨S₃.map ν, hPfin, commutator_self_of_isQuasisimple hPq, ?_, ?_, ?_, ν x, ⟨x, hx, rfl⟩,
+  refine ⟨S₃.map ν, hPfin, Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hPq, ?_, ?_, ?_, ν x, ⟨x, hx, rfl⟩,
     ?_, ?_⟩
   · rintro _ ⟨X, -, rfl⟩
     rw [hν]

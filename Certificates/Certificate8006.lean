@@ -10,13 +10,13 @@ namespace CertificateChecks.Batch8006
 
 open CFSG.RankThree.PartTwo.Sec4.Census.TripleCoverSuz.Native
 
-private theorem suz_gen_check_0 : genOK = true := by
+public theorem suz_gen_check_0 : genOK = true := by
   decide +kernel
 
-private theorem suz_rels_check_1 : relsOK = true := by
+public theorem suz_rels_check_1 : relsOK = true := by
   decide +kernel
 
-private theorem suz_config_check_2 : configOK = true := by
+public theorem suz_config_check_2 : configOK = true := by
   decide +kernel
 
 end CertificateChecks.Batch8006

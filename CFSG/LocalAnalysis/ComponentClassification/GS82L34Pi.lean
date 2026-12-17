@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.Lemma212Aux
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29Layer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalInvolution.LBalance.Main
 
 public section
 
@@ -48,19 +50,6 @@ theorem exists_mul_comm_of_odd [Finite G] {Λ O : Subgroup G} (hOΛ : O ≤ Λ)
 
 variable [Finite G]
 
-theorem pPrimeCoreOf_le_of_isPCompIn {H J : Subgroup G} (hJ : IsPCompIn 2 H J) :
-    pPrimeCoreOf 2 J ≤ pPrimeCoreOf 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hJH, K', -, hsub, -⟩ := hJ
-  have h1 := CFSG.GH74.GLS.pPrimeCoreOf_le_of_subnormal (X := ↥H) 2 hsub
-  rw [TwoThin.pPrimeCoreOf_eq_map_subgroupOf hJH]
-  exact Subgroup.map_mono h1
-
-omit [Finite G] in
-theorem conj_mem_pPrimeCoreOf {Λ : Subgroup G} {g n : G} (hg : g ∈ Λ)
-    (hn : n ∈ pPrimeCoreOf 2 Λ) : g * n * g⁻¹ ∈ pPrimeCoreOf 2 Λ :=
-  (mem_normalizer_iff.mp (TwoThin.mem_normalizer_pPrimeCoreOf (le_normalizer hg)) n).mp hn
-
 @[expose] def commCoreSub (Λ : Subgroup G) (c : G) : Subgroup G where
   carrier := {y | y ∈ Λ ∧ y⁻¹ * (c⁻¹ * y * c) ∈ pPrimeCoreOf 2 Λ}
   one_mem' := ⟨one_mem _, by simp⟩
@@ -70,13 +59,13 @@ theorem conj_mem_pPrimeCoreOf {Λ : Subgroup G} {g n : G} (hg : g ∈ Λ)
     have e : (a * b)⁻¹ * (c⁻¹ * (a * b) * c) =
         (b⁻¹ * (a⁻¹ * (c⁻¹ * a * c)) * b⁻¹⁻¹) * (b⁻¹ * (c⁻¹ * b * c)) := by group
     rw [e]
-    exact mul_mem (conj_mem_pPrimeCoreOf (inv_mem hb) ha') hb'
+    exact mul_mem (Stage2.Signalizer.Odd87.conj_mem_pPrimeCoreOf_of_mem (inv_mem hb) ha') hb'
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
     refine ⟨inv_mem ha, ?_⟩
     have e : a⁻¹⁻¹ * (c⁻¹ * a⁻¹ * c) = a * (a⁻¹ * (c⁻¹ * a * c))⁻¹ * a⁻¹ := by group
     rw [e]
-    exact conj_mem_pPrimeCoreOf ha (inv_mem ha')
+    exact Stage2.Signalizer.Odd87.conj_mem_pPrimeCoreOf_of_mem ha (inv_mem ha')
 
 end PiAux
 
@@ -92,9 +81,9 @@ theorem lemmaPi {X : Type} [Group X] [Finite X] (t c : X) (ht : orderOf t = 2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Y := centralizer ({t} : Set X) with hY
   set Λ := pLayerOf 2 Y with hΛ
-  have hΛY : Λ ≤ Y := TwoThin.pLayerOf_le 2 Y
-  have hOΛ : pPrimeCoreOf 2 Λ ≤ Λ := TwoThin.pPrimeCoreOf_le Λ
-  have hOodd : Odd (Nat.card (pPrimeCoreOf 2 Λ)) := TwoThin.card_pPrimeCoreOf_odd Λ
+  have hΛY : Λ ≤ Y := Stage2.Local.P27.pLayerOf_le_P27 2 Y
+  have hOΛ : pPrimeCoreOf 2 Λ ≤ Λ := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le Λ
+  have hOodd : Odd (Nat.card (pPrimeCoreOf 2 Λ)) := Stage2.Signalizer.L52Two.odd_card_O Λ
   have hc2 : c * c = 1 := by rw [← pow_two, ← hc, pow_orderOf_eq_one]
   have ht2 : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
   have hct : c * t = t * c := mem_centralizer_singleton_iff.mp (hΛY hcL)
@@ -121,7 +110,7 @@ theorem lemmaPi {X : Type} [Group X] [Finite X] (t c : X) (ht : orderOf t = 2)
     have hk : φ.ker = (pPrimeCore 2 ↥Λ).comap (Subgroup.inclusion hQΛ) := by
       rw [hφ, ← MonoidHom.comap_ker, hπ, QuotientGroup.ker_mk']
     rw [hk]
-    exact Odd.of_dvd_nat (TwoThin.odd_card_pPrimeCore ↥Λ)
+    exact Odd.of_dvd_nat (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥Λ)
       (Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective hQΛ))
   have hΛall : ∀ z : ↥Λ, z ∈ ComponentClassification.TwoLayer.subgroup ↥Λ := by
     intro z
@@ -133,7 +122,7 @@ theorem lemmaPi {X : Type} [Group X] [Finite X] (t c : X) (ht : orderOf t = 2)
     rwa [show w = z from Subtype.ext hwz] at hw
   have hπodd : Odd (Nat.card π.ker) := by
     rw [hπ, QuotientGroup.ker_mk']
-    exact TwoThin.odd_card_pPrimeCore _
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
   have himg := ComponentClassification.TwoLayerTransport.image_of_odd_kernel π
     (QuotientGroup.mk'_surjective _) hπodd
   set t' : ↥Q := ⟨t, htQ⟩ with ht'
@@ -145,7 +134,7 @@ theorem lemmaPi {X : Type} [Group X] [Finite X] (t c : X) (ht : orderOf t = 2)
   have htLQ : t ∈ pLayerOf 2 Q := by
     rw [TwoThin.pLayerOf_two_eq_map]
     exact ⟨t', htQL, rfl⟩
-  have hzt := CFSG.GH74.Generic.BProg.centralizer_zpowers_eq t
+  have hzt := centralizer_zpowers' t
   set M := centralizer ({c} : Set X) ⊓ centralizer ((zpowers t : Subgroup X) : Set X) with hM
   have hQM : Q ≤ M := fun y hy => ⟨hy.2, by rw [hzt]; exact hΛY hy.1⟩
   have hnormal : (Q.subgroupOf M).Normal := by
@@ -161,7 +150,7 @@ theorem lemmaPi {X : Type} [Group X] [Finite X] (t c : X) (ht : orderOf t = 2)
   have htc : t ∈ centralizer ({c} : Set X) := mem_centralizer_singleton_iff.mpr hct.symm
   have h2 := Stage2.Signalizer.L52Two.I1.pLayerOf_inf_centralizer_le
     (H := centralizer ({c} : Set X)) (U := zpowers t) (zpowers_le.mpr htc)
-    (CFSG.GH74.Generic.BProg.isPGroup_two_zpowers ⟨1, by rw [pow_one, ← ht, pow_orderOf_eq_one]⟩)
+    (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers ⟨1, by rw [pow_one, ← ht, pow_orderOf_eq_one]⟩)
   exact h2 (h1 htLQ)
 
 theorem lemmaPi' {X : Type} [Group X] [Finite X] (t c : X) (K : Subgroup X)
@@ -172,8 +161,8 @@ theorem lemmaPi' {X : Type} [Group X] [Finite X] (t c : X) (K : Subgroup X)
   set Y := centralizer ({t} : Set X) with hY
   set Λ := pLayerOf 2 Y with hΛ
   have hKΛ : IsPCompIn 2 Λ K :=
-    CFSG.GH74.Generic.BProg.B3.Lemma212Aux.isPCompIn_of_le hK (le_sSup hK) (TwoThin.pLayerOf_le 2 Y)
-  have hOK : pPrimeCoreOf 2 K ≤ pPrimeCoreOf 2 Λ := pPrimeCoreOf_le_of_isPCompIn hKΛ
+    C3.Layer1.Iv251.isPCompIn_of_le hK (le_sSup hK) (Stage2.Local.P27.pLayerOf_le_P27 2 Y)
+  have hOK : pPrimeCoreOf 2 K ≤ pPrimeCoreOf 2 Λ := Th2.Bal.pPrimeCoreOf_le_of_pCompIn hKΛ
   suffices h : Λ ≤ commCoreSub Λ c from fun y hy => (h hy).2
   refine sSup_le fun L hL => ?_
   intro y hy
@@ -186,7 +175,7 @@ theorem lemmaPi' {X : Type} [Group X] [Finite X] (t c : X) (K : Subgroup X)
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq] at hcen
     have hmem : (⟨y, hy⟩ : ↥L)⁻¹ * (c'⁻¹ * ⟨y, hy⟩ * c') ∈ pPrimeCore 2 ↥L := by
-      rw [← fusionOddCore_eq_pPrimeCore]
+      rw [← EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
       convert hcen using 1
       group
     exact (Stage2.Signalizer.L52Two.I1.mem_pPrimeCoreOf_iff (G := X)

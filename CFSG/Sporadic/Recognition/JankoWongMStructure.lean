@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Recognition.JankoWongBSStep
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

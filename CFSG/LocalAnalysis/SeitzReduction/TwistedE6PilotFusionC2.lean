@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFusionC2Basic
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotClasses
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -169,7 +171,7 @@ theorem exists_conj_eq_mul_twoCentral_of_forall_inner_twistedE6 (hset : Standard
       ∃ U : Sylow 2 L, ∀ u ∈ (U : Subgroup L), (u : G) * z = z * u := by
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hCN : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
     centralizer_le_normalizer_of_standard hset.standard htC ht
   obtain ⟨M₀, hLM, htM, hM, hodd, x₀, hx₀, hgen, hlift⟩ :=

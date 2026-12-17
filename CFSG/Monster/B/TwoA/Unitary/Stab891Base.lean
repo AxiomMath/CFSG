@@ -15,6 +15,7 @@ public import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
 public import CFSG.Monster.B.TwoA.Unitary.Bridge
 public import CFSG.Monster.B.TwoA.Unitary.ActionInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -92,7 +93,7 @@ theorem exists_bW_sigmaW_eq_one :
   push Not at h
   apply sigmaW_ne_zero
   refine bW_nondegenerate.1 sigmaW fun y => ?_
-  rcases zmod2_cases' (bW sigmaW y) with h0 | h1
+  rcases CFSG.zmod2_cases (bW sigmaW y) with h0 | h1
   · exact h0
   · exact absurd h1 (h y)
 
@@ -137,7 +138,7 @@ theorem wAct_eq_one_of_fix
     rw [map_sub, map_smul, smul_eq_mul, ← hc] at h1
     rw [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul, mul_comm]
     exact h1
-  rcases zmod2_cases' c with h0 | h1
+  rcases CFSG.zmod2_cases c with h0 | h1
   · rw [h0, zero_smul, hd, sub_eq_zero] at hdc
     exact hdc
   · exfalso

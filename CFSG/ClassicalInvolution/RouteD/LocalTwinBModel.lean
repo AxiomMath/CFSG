@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.RouteD.TypeARecognition
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 public import CFSG.ClassicalInvolution.WeakCT.SpinOdd
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -213,7 +214,7 @@ theorem exists_theta_oddDatum {p f : ℕ} {n : ℕ} (hn : 5 ≤ n) {F : Type} [F
   have hLle : ∀ k, L k ≤ X := fun k => le_iSup L k
   obtain ⟨Ψ, hsurj, hker, -, -, -, hnodes⟩ := weakCT_spinOdd (n := n - 2) (p := p) (f := f) hadm hF
     hq (X := ↥X) (fun k => (L k).subgroupOf X)
-    (CFSG.ClassicalInvolution.Generic.iSup_subgroupOf_self L)
+    (iSup_subgroupOf_self L)
     (fun i j hij a ha b hb => by
       have hc : cartanB n (nodeB (n := n) (by omega) i) (nodeB (n := n) (by omega) j) = 0 := by
         have := i.isLt
@@ -234,7 +235,7 @@ theorem exists_theta_oddDatum {p f : ℕ} {n : ℕ} (hn : 5 ≤ n) {F : Type} [F
         congr 1
         exact Fin.ext (by simp only [nodeB]; omega)
       have hWle : W ≤ X := by
-        refine (linearBlockStandardPair_le_sup hW).trans (sup_le ?_ ?_)
+        refine (linearBlockStandardPair_le_sup' hW).trans (sup_le ?_ ?_)
         · rw [← hLi]; exact hLle i
         · rw [← hLj]; exact hLle j
       rw [hLi, hLj]

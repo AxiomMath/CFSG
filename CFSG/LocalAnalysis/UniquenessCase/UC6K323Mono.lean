@@ -53,9 +53,9 @@ theorem pow_pred_eq_one_of_diag {L : Fin 3 → Submodule (ZMod p) (Fin 3 → ZMo
     | zero => rw [Matrix.mulVec_zero]
     | add a b _ _ ha hb => rw [Matrix.mulVec_add, ha, hb]
   refine Units.ext ?_
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun w => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hall w, Units.val_one, Matrix.one_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hall w, Units.val_one, Matrix.one_mulVec]
 
 theorem iterate_two_of_fix : ∀ σ : Fin 3 → Fin 3, Function.Injective σ → ∀ i₀, σ i₀ = i₀ →
     ∀ i, σ (σ i) = i := by decide
@@ -99,10 +99,10 @@ theorem false_of_monomial (hp5 : 5 ≤ p) {G X : Subgroup (GL (Fin 3) (ZMod p))}
     ext w
     constructor
     · rintro ⟨u, hu, rfl⟩
-      rw [Matrix.toLin'_apply, hXZ g hgX u (hZi ▸ hu)]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hXZ g hgX u (hZi ▸ hu)]
       exact hu
     · intro hw
-      exact ⟨w, hw, by rw [Matrix.toLin'_apply]; exact hXZ g hgX w (hZi ▸ hw)⟩
+      exact ⟨w, hw, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hXZ g hgX w (hZi ▸ hw)⟩
   have hsq := translate_sq_eq hL hL1 hperm (hXG hgX) hgfix
   have hA : ∀ i, ∀ w ∈ L i, ((g ^ 2 : GL (Fin 3) (ZMod p)) :
       Matrix (Fin 3) (Fin 3) (ZMod p)) *ᵥ w ∈ L i := by

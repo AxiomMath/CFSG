@@ -30,7 +30,7 @@ theorem frobenius_complement_fixed_vector [Finite G] {K R : Subgroup G} [K.Norma
     have hku : (ρ k : V →ₗ[F] V) u ∈ fixedSubspace ρ R := by
       intro r hr
       have h1 := hu ((k : G)⁻¹ * r * k)
-        (CFSG.StronglyEmbedded.SteinbergBU.mem_conjugate_iff.mpr (by
+        (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr (by
           rw [show (k : G) * ((k : G)⁻¹ * r * k) * (k : G)⁻¹ = r by group]
           exact hr))
       have e : ρ r * ρ k = ρ k * ρ ((k : G)⁻¹ * r * k) := by

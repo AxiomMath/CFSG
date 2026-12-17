@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.BAux
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.BMain
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -17,18 +18,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.Monster.GMS
 
 @[expose] def BabyNoOrder68 : Prop := ∀ g : NativeSporadic.B, orderOf g ≠ 68
 
-theorem isPerfect_of_isSimpleGroup {F : Type*} [Group F] [Finite F] [IsSimpleGroup F]
-    (h : ¬ (Nat.card F).Prime) : Group.IsPerfect F := by
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator F) with h0 | h0
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := exists_noncomm_of_isSimpleGroup h
-    have hmem : x * y * x⁻¹ * y⁻¹ ∈ commutator F :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-    rw [h0, Subgroup.mem_bot, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at hmem
-    exact hxy hmem
-  · exact h0
-
 theorem rootClassLarge_of_simple_seventeen {Y : Type*} [Group Y] [Finite Y] {a : Y}
     (ha : orderOf a = 2) (hno : ∀ g : Y, orderOf g ≠ 68) {F : Subgroup Y}
     (hFle : F ≤ centralizer ({a} : Set Y)) [IsSimpleGroup F] (hF17 : 17 ∣ Nat.card F)
@@ -40,7 +29,7 @@ theorem rootClassLarge_of_simple_seventeen {Y : Type*} [Group Y] [Finite Y] {a :
   let eL : L ≃* F := Subgroup.subgroupOfEquivOfLe hFle
   have : IsSimpleGroup L := MulEquiv.isSimpleGroup eL
   have hLcard : Nat.card L = Nat.card F := Nat.card_congr eL.toEquiv
-  have hLperf : Group.IsPerfect L := isPerfect_of_isSimpleGroup (by rw [hLcard]; exact hFnp)
+  have hLperf : Group.IsPerfect L := Quasithin.H13.isPerfect_of_isSimpleGroup (by rw [hLcard]; exact hFnp)
   have hcent := isPerfect_centralizes_of_card_conj_le L hLperf n hle
   have : Fact (Nat.Prime 17) := ⟨by norm_num⟩
   obtain ⟨x, hx17⟩ := exists_prime_orderOf_dvd_card' (G := L) 17 (by rw [hLcard]; exact hF17)

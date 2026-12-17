@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.KIso
 public import CFSG.GH74.QTGen4.Recog.Ku.JIsoB
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -104,7 +105,7 @@ theorem exists_J_iso_of_conj (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA
     exact hrelKN
   have hgen : (oTwoUpper M ⊔ Ψ.L2).subgroupOf (oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H) ⊔
       (kuN P H).subgroupOf (oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H) = ⊤ :=
-    subgroupOf_sup_subgroupOf_eq_top (oTwoUpper M ⊔ Ψ.L2) (kuN P H)
+    sup_subgroupOf_sup_eq_top (oTwoUpper M ⊔ Ψ.L2) (kuN P H)
   let Φ' : ↥((oTwoUpper M ⊔ Ψ.L2).subgroupOf (oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H)) ≃*
       ↥(stabilizer M22 (0 : Fin 22)) :=
     (Subgroup.subgroupOfEquivOfLe hKJ).trans Φ

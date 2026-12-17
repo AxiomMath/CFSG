@@ -21,15 +21,15 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
 namespace CFSG.KC.J4Q
 
 open CFSG.Sporadic.J4.QT
-
-private theorem nrec_succ {α : Type} (z : α) (f : Nat → α → α) (n : Nat) :
-    Nat.rec (motive := fun _ => α) z f (n + 1) = f n (Nat.rec (motive := fun _ => α) z f n) := rfl
 
 private theorem recX_congr {f g : Nat → Nat} : ∀ n, (∀ k < n, f k = g k) →
     Nat.rec (motive := fun _ => Nat) 0 (fun k acc => acc ^^^ f k) n =
@@ -43,12 +43,6 @@ private theorem recX_lt {f : Nat → Nat} {w : Nat} : ∀ n, (∀ k < n, f k < 2
   | 0, _ => Nat.two_pow_pos w
   | n + 1, h => Nat.xor_lt_two_pow (recX_lt n fun k hk => h k (by omega)) (h n (by omega))
 
-private theorem testBit_recX (g : Nat → Nat) (i : Nat) : ∀ n,
-    (Nat.rec (motive := fun _ => Nat) 0 (fun k acc => acc ^^^ g k) n).testBit i =
-      Nat.rec (motive := fun _ => Bool) false (fun k acc => acc ^^ (g k).testBit i) n
-  | 0 => Nat.zero_testBit i
-  | n + 1 => (Nat.testBit_xor _ _ _).trans (congrArg (· ^^ (g n).testBit i) (testBit_recX g i n))
-
 private theorem recB_congr {f g : Nat → Bool} : ∀ n, (∀ k < n, f k = g k) →
     Nat.rec (motive := fun _ => Bool) false (fun k acc => acc ^^ f k) n =
       Nat.rec (motive := fun _ => Bool) false (fun k acc => acc ^^ g k) n
@@ -56,32 +50,14 @@ private theorem recB_congr {f g : Nat → Bool} : ∀ n, (∀ k < n, f k = g k) 
   | n + 1, h =>
     congrArg₂ (· ^^ ·) (recB_congr n fun k hk => h k (by omega)) (h n (by omega))
 
-private theorem recB_false : ∀ n,
-    Nat.rec (motive := fun _ => Bool) false (fun _ acc => acc ^^ false) n = false
-  | 0 => rfl
-  | n + 1 => (congrArg (· ^^ false) (recB_false n)).trans (Bool.xor_false false)
-
-private theorem foldl_range_rec {α : Type} (F : α → Nat → α) (a : α) : ∀ n,
-    (List.range n).foldl F a = Nat.rec (motive := fun _ => α) a (fun k acc => F acc k) n
-  | 0 => rfl
-  | n + 1 => by
-    rw [List.range_succ, List.foldl_append, foldl_range_rec F a n]
-    rfl
-
 private theorem rowsXor_rec (r : Nat → Nat) (m c : Nat) :
     rowsXor r m c = Nat.rec (motive := fun _ => Nat) 0
       (fun k acc => acc ^^^ if c.testBit k then r k else 0) m := by
   unfold rowsXor
-  rw [foldl_range_rec]
+  rw [foldl_range_eq_rec]
   congr
   funext k acc
   split <;> simp
-
-private theorem shr_and_one (c k : Nat) : (c >>> k) &&& 1 = if c.testBit k then 1 else 0 := by
-  rw [Nat.and_one_is_mod]
-  have ht : c.testBit k = decide ((c >>> k) % 2 = 1) := by
-    rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
-  rcases Nat.mod_two_eq_zero_or_one (c >>> k) with h | h <;> simp [ht, h]
 
 private theorem fldP_eq (p j : Nat) : fldP p j = (p >>> (11 * j)) &&& 2047 := rfl
 
@@ -148,14 +124,6 @@ private theorem spr_one_mul (a : Nat) : a * ONES = spr (fun _ => a) 11 := by
   rw [ONES_eq, Nat.mul_comm, mul_spr]
   simp
 
-private theorem testBit_ite_one (b : Bool) (i : Nat) :
-    (if b = true then 1 else 0 : Nat).testBit i = (b && decide (i = 0)) := by
-  cases b
-  · simp
-  · simp only [↓reduceIte]
-    rw [← Nat.pow_zero 2, Nat.testBit_two_pow]
-    simp [eq_comm]
-
 private theorem shr_and_ONES (q k : Nat) :
     (q >>> k) &&& ONES = spr (fun j => if q.testBit (11 * j + k) then 1 else 0) 11 := by
   have hb : ∀ j, (if q.testBit (11 * j + k) then 1 else 0 : Nat) < 2 ^ 11 := by
@@ -164,7 +132,7 @@ private theorem shr_and_ONES (q k : Nat) :
   apply Nat.eq_of_testBit_eq
   intro m
   rw [Nat.testBit_and, Nat.testBit_shiftRight, ONES_eq, testBit_spr (fun _ => by norm_num),
-    testBit_spr hb, testBit_ite_one]
+    testBit_spr hb, testBit_ite01]
   have h1 : (1 : Nat).testBit (m % 11) = decide (m % 11 = 0) := by
     rw [← Nat.pow_zero 2, Nat.testBit_two_pow]
     simp [eq_comm]
@@ -202,14 +170,14 @@ private theorem testBit_rec_spr (B : Nat → Nat → Nat) (hB : ∀ k j, B k j <
       (spr (fun j => Nat.rec (motive := fun _ => Nat) 0 (fun k acc => acc ^^^ B k j) n) 11).testBit m := by
   have hX : ∀ j, Nat.rec (motive := fun _ => Nat) 0 (fun k acc => acc ^^^ B k j) n < 2 ^ 11 :=
     fun j => recX_lt n fun k _ => hB k j
-  rw [testBit_recX, testBit_spr hX, testBit_recX]
+  rw [testBit_xorRec, testBit_spr hX, testBit_xorRec]
   by_cases hm : m < 11 * 11
   · rw [decide_eq_true hm, Bool.true_and]
     exact recB_congr n fun k _ => by rw [testBit_spr (hB k), decide_eq_true hm, Bool.true_and]
   · rw [decide_eq_false hm, Bool.false_and]
     rw [recB_congr n (g := fun _ => false) fun k _ => by
       rw [testBit_spr (hB k), decide_eq_false hm, Bool.false_and]]
-    exact recB_false n
+    exact rec_xor_false n
 
 private theorem unpackP_spr {c : Nat → Nat} (hc : ∀ j, c j < 2 ^ 11) :
     unpackP (spr c 11) = (List.range 11).map c := by
@@ -252,7 +220,7 @@ private theorem rowsXor_mulRec (r : Nat → Nat) (m c : Nat) :
   rw [rowsXor_rec]
   refine recX_congr m fun k _ => ?_
   change _ = (c >>> k &&& 1) * r k
-  rw [shr_and_one]
+  rw [CFSG.and_one_bit]
   split <;> simp
 
 private theorem actT_eq (p c : Nat) : actT (unpackP p) c = rowsXor (fldP p) 11 c :=

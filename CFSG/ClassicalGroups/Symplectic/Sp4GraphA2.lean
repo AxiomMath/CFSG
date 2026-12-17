@@ -32,7 +32,7 @@ private theorem rank_single_eq_one {m n : Type} [Fintype m] [Fintype n] [Decidab
       · simp [Pi.single_apply, Ne.symm ha, ha]
     rw [e]
     exact rank_vecMulVec_le _ _
-  · rw [Matrix.rank_eq_finrank_span_cols]
+  · rw [← Matrix.finrank_span_range_col]
     have hcol : (Matrix.single i j c : Matrix m n F).col j ≠ 0 := fun h => by
       have := congrFun h i
       simp at this
@@ -76,7 +76,8 @@ private theorem displacement_eq_orthogonal [CharP F 2] {g : StatedSp 2 F} (hg : 
   have hiso := isTotallyIsotropic_displacement hg
   have hle : displacement g ≤ (pairedSympForm F 2).orthogonal (displacement g) :=
     fun w hw n hn => hiso n hn w hw
-  have hdim : Module.finrank F (displacement g) = 2 := hrk
+  have hdim : Module.finrank F (displacement g) = 2 := by
+    exact (Matrix.finrank_range_mulVecLin (spMat g - 1)).trans hrk
   refine Submodule.eq_of_le_of_finrank_le hle ?_
   rw [LinearMap.BilinForm.finrank_orthogonal spForm_nondegenerate, hdim]
   simp

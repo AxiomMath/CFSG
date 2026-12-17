@@ -9,6 +9,8 @@ import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bar
 import CFSG.LocalAnalysis.GLTheoremB.Prop95Input18
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -27,7 +29,7 @@ theorem barX_pCoreOf_centralizer_normal {p : ℕ} (hp : p.Prime) {M : Subgroup G
       ∀ y ∈ barX p M (pCoreOf 2 (Subgroup.centralizer ({d} : Set G))),
         c * y * c⁻¹ ∈ barX p M (pCoreOf 2 (Subgroup.centralizer ({d} : Set G))) := by
   intro c hc y hy
-  have hdT : IsPGroup p (Subgroup.zpowers d) := isPGroup_zpowers_of_pow_eq_one' hdp
+  have hdT : IsPGroup p (Subgroup.zpowers d) := zjr_isPGroup_zpowers hdp
   have hcb : c ∈ barX p M (M ⊓ Subgroup.centralizer ({d} : Set G)) := by
     rw [barX_inf_centralizer hp hdM le_rfl (Subgroup.le_normalizer hdM) hdT, barX_self]
     exact Subgroup.mem_inf.2 ⟨Subgroup.mem_top _, hc⟩
@@ -46,20 +48,15 @@ end Lift
 
 section Main
 
-theorem isKGroup_catalog_of_open {X : Type} [Group X] [Finite X]
-    (h : CFSG.Open.IsKGroup X) : CFSG.IsKGroup X :=
-  KCore.KGroupNonab.kGroupAllSimple CFSG.Assembly.inCatalog_isoInvariant
-    CFSG.Assembly.inCatalog_containsAbelianSimple h
-
 theorem prop95iii_of_two : Prop95iii := by
   have h := input18Two_holds
   intro G _ _ m p hS M D hD L hL
-  have hp : p.Prime := prime_of_standing hS
-  have hp2 : p ≠ 2 := ne_two_of_standing hS
+  have hp : p.Prime := GLStanding.prime hS
+  have hp2 : p ≠ 2 := GLStanding.ne_two hS
   have hpF : Fact p.Prime := ⟨hp⟩
   have hMtop : M ≠ ⊤ := isTwoLocal_ne_top hS hD.twoLocal
   have hXK : CFSG.IsKGroup (↥M ⧸ GLAPPrimeCore p ↥M) :=
-    isKGroup_catalog_of_open (isKGroup_quotient' (isKGroup_of_isKProper hS.kProper hMtop) _)
+    AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open (Open.IsKGroup.quotient (isKGroup_of_isKProper hS.kProper hMtop) _)
   have hcore : GLAPPrimeCore p (↥M ⧸ GLAPPrimeCore p ↥M) = ⊥ :=
     glaPPrimeCore_quotient_eq_bot hp
   have hLbar : GLAPComponent p ⊤ (barX p M L) :=
@@ -100,7 +97,5 @@ theorem prop95iii_of_two : Prop95iii := by
   exact (barX_le_iff (hD.clause_a d hd hd1)).1 (key d hd hd1)
 
 end Main
-
-theorem prop95iii_holds : Prop95iii := prop95iii_of_two
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Parts

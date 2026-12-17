@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Fusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -38,7 +42,7 @@ theorem u_mul_self : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two S.u_order
 theorem perfect : commutator ↥L = ⊤ := Group.isPerfect_def.1 S.quasisimple.1
 
 theorem centralizer_t_le : centralizer ({t} : Set H) ≤ normalizer (L : Set H) :=
-  centralizer_le_normalizer_of_stdBare S.stdBare S.t_mem S.t_order
+  centralizer_le_normalizer_of_order_two S.stdBare S.t_mem S.t_order
 
 theorem eq_one_or_eq_t {x : H} (hx : x ∈ centralizer (L : Set H)) (hxx : x * x = 1)
     (hxt : x * t = t * x) : x = 1 ∨ x = t :=
@@ -47,13 +51,13 @@ theorem eq_one_or_eq_t {x : H} (hx : x ∈ centralizer (L : Set H)) (hxx : x * x
 theorem isolated_in_centralizer_u {m : H} (hm : m ∈ centralizer ({u} : Set H))
     (hc : (m * t * m⁻¹) * t = t * (m * t * m⁻¹)) : m * t * m⁻¹ = t := by
   have hmN : m ∈ normalizer (L : Set H) := S.hyp38 hm
-  have hx : m * t * m⁻¹ ∈ centralizer (L : Set H) := conj_mem_centralizer hmN S.t_mem
+  have hx : m * t * m⁻¹ ∈ centralizer (L : Set H) := ThStd.normalizer_conj_mem_centralizer hmN S.t_mem
   have hxx : (m * t * m⁻¹) * (m * t * m⁻¹) = 1 := by
     calc (m * t * m⁻¹) * (m * t * m⁻¹) = m * (t * t) * m⁻¹ := by group
       _ = 1 := by rw [S.t_mul_self]; group
   rcases S.eq_one_or_eq_t hx hxx hc with h1 | h1
   · exfalso
-    apply ne_one_of_orderOf_eq_two S.t_order
+    apply OddStandard.Solomon75.sca_ne_one S.t_order
     have : m * t * m⁻¹ = 1 := h1
     simpa using this
   · exact h1
@@ -67,7 +71,7 @@ theorem exists_oddNormal :
   have htM : t ∈ M := mem_centralizer_singleton_iff.2 S.u_comm_t.symm
   have ht1 : (⟨t, htM⟩ : M) ≠ 1 := by
     intro h
-    apply ne_one_of_orderOf_eq_two S.t_order
+    apply OddStandard.Solomon75.sca_ne_one S.t_order
     exact congrArg Subtype.val h
   have ht2 : (⟨t, htM⟩ : M) * ⟨t, htM⟩ = 1 := Subtype.ext S.t_mul_self
   have := Fintype.ofFinite M
@@ -102,19 +106,19 @@ theorem exists_oddNormal_conj (c : H) :
   · rw [Subgroup.card_map_of_injective (MulAut.conj c⁻¹).injective]
     exact hPodd
   · intro x hx
-    rw [mem_map_conj_iff] at hx
+    rw [GH74.GLS.Stage2.Signalizer.L48.mem_map_conj_inv] at hx
     have := mem_centralizer_singleton_iff.1 (hPle hx)
     calc x * (c⁻¹ * u * c) = c⁻¹ * ((c * x * c⁻¹) * u) * c := by group
       _ = c⁻¹ * (u * (c * x * c⁻¹)) * c := by rw [this]
       _ = (c⁻¹ * u * c) * x := by group
   · intro m hm x hx
-    rw [mem_map_conj_iff] at hx ⊢
+    rw [GH74.GLS.Stage2.Signalizer.L48.mem_map_conj_inv] at hx ⊢
     have h1 := hPnorm _ (hmu m hm) _ hx
     have e : c * (m * x * m⁻¹) * c⁻¹ = (c * m * c⁻¹) * (c * x * c⁻¹) * (c * m * c⁻¹)⁻¹ := by group
     rw [e]
     exact h1
   · intro m hm
-    rw [mem_map_conj_iff]
+    rw [GH74.GLS.Stage2.Signalizer.L48.mem_map_conj_inv]
     have h1 := hPt _ (hmu m hm)
     have e : c * (m * (c⁻¹ * t * c) * m⁻¹ * (c⁻¹ * t * c)⁻¹) * c⁻¹ =
         (c * m * c⁻¹) * t * (c * m * c⁻¹)⁻¹ * t⁻¹ := by group
@@ -250,7 +254,7 @@ theorem fusion_pair (hoc : AutOddCoreTrivial (↥L ⧸ center ↥L)) {t' : H}
     have h2 : t₂ ∈ centralizer (L : Set H) :=
       (normalizerAction_eq_one_iff S.perfect ⟨t₂, ht₂N⟩).1 h1
     rcases S.eq_one_or_eq_t h2 ht₂₂ ht₂t with h3 | h3
-    · apply ne_one_of_orderOf_eq_two S.t_order
+    · apply OddStandard.Solomon75.sca_ne_one S.t_order
       have h4 : c⁻¹ * t * c = 1 := ht₂.symm.trans h3
       have h5 : t = c * (c⁻¹ * t * c) * c⁻¹ := by group
       rw [h5, h4]

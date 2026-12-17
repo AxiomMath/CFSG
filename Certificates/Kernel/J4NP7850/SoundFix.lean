@@ -6,6 +6,8 @@ public import Certificates.Kernel.J4NP7850.ChecksNE
 public import Certificates.Kernel.J4Q.Orb
 public import CFSG.Sporadic.J4.QT2LocFixMain
 public import CFSG.Certificates.Kernel.J4Q.VOrbTree
+import Certificates.Kernel.J4Q.C4002
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -172,8 +174,8 @@ theorem dlt_code (hM : MatFacts) {ℓ cap : Nat} (hℓ : ℓ < 7) {CH SPC : List
       clB rm (rep 1 128 1024) [L0, L1, L2] ((pchK rm (repK ℓ) CH).getD i []) SPC.flatten = true)
     {v : Row} (hv : v ∈ Dlt ℓ) : ∃ x < 2 ^ 112, v = rowN x ∧ x ∈ SPC.flatten := by
   have hmem := VOrbTree.checked_membership
-    (forall_mem_of_getD (f := fun pc => inSK pc SPC.flatten) hin)
-    (forall_mem_of_getD (f := fun sc => spInK sc (pchK rm (repK ℓ) CH)) hsp)
+    (CFSG.cm72_forall_mem (f := fun pc => inSK pc SPC.flatten) hin)
+    (CFSG.cm72_forall_mem (f := fun sc => spInK sc (pchK rm (repK ℓ) CH)) hsp)
   have hAP : (pchK rm (repK ℓ) CH).flatten = vptsK rm (repK ℓ) CH.flatten := by
     simp only [pchK, List.flatten_cons, List.singleton_append, vptsK, List.map_flatten]
   let S : Set Row := {w | ∃ x < 2 ^ 112, w = rowN x ∧ x ∈ SPC.flatten}
@@ -251,10 +253,10 @@ theorem fix_code
       group
     have e2 : h⁻¹ * eta uJ 11 16 * h * (h⁻¹ * x) = h⁻¹ * (eta uJ 11 16 * x) := by group
     rw [e, smul_smul, e2, mul_smul, mul_smul, h16, mul_smul]
-  have hrw : v2N rootV < 2 ^ 112 := v2N_lt112 CertificateChecks.KernelJ4M4F.rootV_wf7253
+  have hrw : v2N rootV < 2 ^ 112 := v2N_lt112 KernelJ4Q.rootV_wf
   have hxe : x • w₀ = h • ((h⁻¹ * x) • w₀) := by
     rw [← mul_smul, mul_inv_cancel_left]
-  rcases fix2B_subset hF one_mem_tMasks h1 with e | ⟨h2, hh2, e⟩ | ⟨h2, hh2, e⟩
+  rcases fix2B_subset hF KernelJ4Q.one_mem h1 with e | ⟨h2, hh2, e⟩ | ⟨h2, hh2, e⟩
   · refine ⟨v2N rootV, hrw, ?_, Or.inl rfl⟩
     rw [hxe, e, smul_root_of_mem_Hj hM hhH, rowN_v2N hrw]
     rfl

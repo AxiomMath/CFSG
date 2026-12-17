@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_ExpAux1
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_Defs
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,21 +18,6 @@ open scoped Pointwise
 section General
 
 variable {X : Type*} [Group X]
-
-theorem zje_isPGroup_zpowers {p : ℕ} {x : X} (hx : ∃ k : ℕ, x ^ p ^ k = 1) :
-    IsPGroup p (zpowers x) := by
-  obtain ⟨k, hk⟩ := hx
-  exact IsPGroup.of_card_dvd_pow (n := k) (by
-    rw [Nat.card_zpowers]
-    exact orderOf_dvd_of_pow_eq_one hk)
-
-theorem zje_isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup X} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-theorem zje_exists_isSylowOf_ge {p : ℕ} [Fact p.Prime] {K Q : Subgroup X} (hQK : Q ≤ K)
-    (hQ : IsPGroup p Q) : ∃ S : Subgroup X, IsSylowOf p S K ∧ Q ≤ S := by
-  obtain ⟨T, hT⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(T : Subgroup K).map K.subtype, ⟨T, rfl⟩, fun y hy => ⟨⟨y, hQK hy⟩, hT hy, rfl⟩⟩
 
 theorem zje_mem_of_isSylowOf_centralizer {p : ℕ} [Fact p.Prime] [Finite X] {D : Subgroup X}
     (hsyl : IsSylowOf p D (centralizer (D : Set X))) {y : X}
@@ -43,33 +31,6 @@ theorem zje_mem_of_isSylowOf_centralizer {p : ℕ} [Fact p.Prime] [Finite X] {D 
       _ = (c⁻¹ * y * c) * c * c⁻¹ := by rw [← h1]
       _ = c⁻¹ * y * c := by group
   rwa [h2]
-
-theorem zje_conj_mem_centralizer {D : Subgroup X} {e : X} (he : e ∈ normalizer (D : Set X))
-    {c : X} (hc : c ∈ centralizer (D : Set X)) : e * c * e⁻¹ ∈ centralizer (D : Set X) := by
-  rw [mem_centralizer_iff]
-  intro u hu
-  have hu' : e⁻¹ * u * e ∈ D := by
-    simpa using (mem_normalizer_iff.1 (inv_mem he) u).1 hu
-  have h1 := mem_centralizer_iff.1 hc _ hu'
-  calc u * (e * c * e⁻¹) = e * ((e⁻¹ * u * e) * c) * e⁻¹ := by group
-    _ = e * (c * (e⁻¹ * u * e)) * e⁻¹ := by rw [h1]
-    _ = e * c * e⁻¹ * u := by group
-
-theorem zje_pow_mul_eq {a b z : X} (hzb : Commute z b) (hba : b * a = z * (a * b)) (m : ℕ) :
-    b ^ m * a = z ^ m * (a * b ^ m) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hzbm : Commute (z ^ m) (b ^ m) := (hzb.pow_left m).pow_right m
-    calc b ^ (m + 1) * a = b ^ m * (b * a) := by rw [pow_succ, mul_assoc]
-      _ = b ^ m * (z * (a * b)) := by rw [hba]
-      _ = z * (b ^ m * a) * b := by
-          rw [← mul_assoc, ← (hzb.pow_right m).eq]
-          simp only [mul_assoc]
-      _ = z * (z ^ m * (a * b ^ m)) * b := by rw [ih]
-      _ = z ^ (m + 1) * (a * b ^ (m + 1)) := by
-          rw [pow_succ' z m, pow_succ b m]
-          simp only [mul_assoc]
 
 theorem zje_mul_pow {a b z : X} (hza : Commute z a) (hzb : Commute z b)
     (hba : b * a = z * (a * b)) (n : ℕ) : (a * b) ^ n = a ^ n * b ^ n * z ^ n.choose 2 := by
@@ -145,7 +106,7 @@ theorem zje_exp_of_inverting (hp2 : p ≠ 2) (hD : IsElemAbelian p D) (hDc : Nat
     have := hp.one_lt
     nlinarith
   obtain ⟨w, hwD, hw1, hxw⟩ :=
-    zje_exists_fixed (zje_isPGroup_of_isElemAbelian hD) hDne hxN ⟨k, hk⟩
+    zje_exists_fixed (IsElemAbelian.isPGroup hD) hDne hxN ⟨k, hk⟩
   have hwp : w ^ p = 1 := hD.2 w hwD
   have hnotle : ¬ D ≤ zpowers w := by
     intro hle
@@ -153,7 +114,7 @@ theorem zje_exp_of_inverting (hp2 : p ≠ 2) (hD : IsElemAbelian p D) (hDc : Nat
     rw [Nat.card_zpowers, orderOf_eq_prime hwp hw1, hDc] at h1
     have := hp.one_lt
     nlinarith
-  obtain ⟨d, hdD, hdw⟩ := IsConcreteLE.not_le_iff_exists.1 hnotle
+  obtain ⟨d, hdD, hdw⟩ := not_le_iff_exists_mem_notMem.1 hnotle
   obtain ⟨b, hb0, hxd⟩ := zje_transvection_form hD hDc hwD hw1 ⟨k, hk⟩ hxN hxw hxC hdD hdw
   have hxw' : x * w * x⁻¹ = w := by rw [hxw, mul_inv_cancel_right]
   have hform : ∀ u ∈ D, ∃ t : ℕ, x * u * x⁻¹ = u * w ^ t := by
@@ -206,8 +167,8 @@ theorem zje_exp_of_inverting (hp2 : p ≠ 2) (hD : IsElemAbelian p D) (hDc : Nat
   have hxz : zpowers x ≤ normalizer ((centralizer (D : Set X) : Subgroup X) : Set X) := by
     rw [zpowers_le, mem_normalizer_iff]
     intro h
-    refine ⟨fun hh => zje_conj_mem_centralizer hxN hh, fun hh => ?_⟩
-    have := zje_conj_mem_centralizer (inv_mem hxN) hh
+    refine ⟨fun hh => centralizer_normalized hxN hh, fun hh => ?_⟩
+    have := centralizer_normalized (inv_mem hxN) hh
     have e : x⁻¹ * (x * h * x⁻¹) * x⁻¹⁻¹ = h := by group
     rwa [e] at this
   have hmulE := coe_mul_of_right_le_normalizer_left (centralizer (D : Set X)) (zpowers x) hxz
@@ -237,7 +198,7 @@ theorem zje_exp_of_inverting (hp2 : p ≠ 2) (hD : IsElemAbelian p D) (hDc : Nat
     have e3 : u = (x⁻¹ * c⁻¹ * x) * ((x⁻¹ * x') * c) := by rw [hu_def]; group
     rw [e3]
     refine mul_mem ?_ (mul_mem hyC hcC)
-    have := zje_conj_mem_centralizer (inv_mem hxN) (inv_mem hcC)
+    have := centralizer_normalized (inv_mem hxN) (inv_mem hcC)
     have e4 : x⁻¹ * c⁻¹ * x⁻¹⁻¹ = x⁻¹ * c⁻¹ * x := by rw [inv_inv]
     rwa [e4] at this
   have huD : u ∈ D := by

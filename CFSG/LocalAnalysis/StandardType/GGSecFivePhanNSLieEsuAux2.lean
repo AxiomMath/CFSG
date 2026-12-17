@@ -16,7 +16,7 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.ClassicalInvolution.Phan CFSG.ClassicalGroups.Unitary
 open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits Matrix
 
-private theorem ggNSLieN3A_conjTr_inv {K : Type} [Field K] {σ : K ≃+* K} {m : ℕ}
+public theorem ggNSLieN3A_conjTr_inv {K : Type} [Field K] {σ : K ≃+* K} {m : ℕ}
     (B : GL (Fin m) K) :
     conjTr σ ((B⁻¹ : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) =
       (conjTr σ (B : Matrix (Fin m) (Fin m) K))⁻¹ := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.GLADefs
 public import CFSG.LocalAnalysis.GLTheoremB.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,16 +62,6 @@ private theorem sylow_conj_aux {G : Type*} [Group G] [Finite G] {q : ℕ} [Fact 
       simpa [mul_assoc] using this
     exact (hx ⟨x, hxH'⟩).2 hx1
 
-private theorem exists_mul_of_mem_sup {G : Type*} [Group G] {T O : Subgroup G}
-    (hn : T ≤ Subgroup.normalizer (O : Set G)) {d : G} (hd : d ∈ T ⊔ O) :
-    ∃ t ∈ T, ∃ o ∈ O, d = t * o := by
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hn
-  have hd' : (⟨d, hd⟩ : ↥(T ⊔ O)) ∈ T.subgroupOf (T ⊔ O) ⊔ O.subgroupOf (T ⊔ O) := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-    trivial
-  obtain ⟨y, hy, z, hz, hyz⟩ := Subgroup.mem_sup_of_normal_right.1 hd'
-  exact ⟨y, hy, z, hz, by simpa using (congrArg Subtype.val hyz).symm⟩
-
 private theorem exists_conj_le {G : Type*} [Group G] [Finite G] {q : ℕ} [Fact q.Prime]
     {H P Q : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup q P)
     (hsyl : ∀ n : ℕ, q ^ n ∣ Nat.card H → q ^ n ∣ Nat.card P)
@@ -102,7 +93,7 @@ theorem sylow_sup_of_coprime {G : Type*} [Group G] [Finite G] {q : ℕ} [Fact q.
   have hf : Function.Surjective f := by
     intro x
     obtain ⟨d, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨t, ht, o, ho, hdo⟩ := exists_mul_of_mem_sup hn d.2
+    obtain ⟨t, ht, o, ho, hdo⟩ := mem_sup_of_normalizer hn d.2
     refine ⟨⟨t, ht⟩, ?_⟩
     change (QuotientGroup.mk (⟨t, _⟩ : ↥D) : ↥D ⧸ O') = QuotientGroup.mk d
     rw [QuotientGroup.eq]
@@ -146,7 +137,7 @@ theorem exists_mem_normalizer_of_sylow {G : Type*} [Group G] [Finite G] {q : ℕ
     intro n hn'
     rw [hcard]; exact hsyl n hn'
   obtain ⟨d, hdD, hd⟩ := sylow_conj_aux (le_sup_left : T ≤ D) hT hsyl hSD hSp hSsyl
-  obtain ⟨t, ht, o, ho, hdo⟩ := exists_mul_of_mem_sup hn hdD
+  obtain ⟨t, ht, o, ho, hdo⟩ := mem_sup_of_normalizer hn hdD
   have hmem : ∀ z, z ∈ T ↔ (j⁻¹ * d)⁻¹ * z * (j⁻¹ * d) ∈ T := by
     intro z
     have h1 : j * z * j⁻¹ ∈ S ↔ z ∈ T := by

@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.GroupTheory.QuasiDihedralFusion.OddKernel
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -12,17 +14,6 @@ namespace CFSG.ABGTheoremB.IV9DGroups
 open CFSG.QuasiDihedralFusion CFSG.ABGLocalTools
 
 variable {K : Type*} [Group K]
-
-theorem odd_card_of_forall_odd_orderOf [Finite K] {X : Subgroup K}
-    (h : ∀ x ∈ X, Odd (orderOf x)) : Odd (Nat.card X) := by
-  rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have hy' : orderOf (y : K) = 2 := by rw [Subgroup.orderOf_coe, hy]
-  have := h y y.2
-  rw [hy'] at this
-  exact absurd this (by decide)
 
 @[expose] def oddElements (N : Subgroup K)
     (hcomm : ∀ a ∈ N, ∀ b ∈ N, Odd (orderOf a) → Odd (orderOf b) → a * b = b * a) :
@@ -49,7 +40,7 @@ theorem mem_oddElements {g : K} : g ∈ oddElements N hcomm ↔ g ∈ N ∧ Odd 
 theorem oddElements_le : oddElements N hcomm ≤ N := fun _ hg => hg.1
 
 theorem odd_card_oddElements [Finite K] : Odd (Nat.card (oddElements N hcomm)) :=
-  odd_card_of_forall_odd_orderOf fun _ hg => hg.2
+  Semidihedral.FixedCoreNontrivial.odd_card_of_forall_odd fun _ hg => hg.2
 
 theorem oddElements_normal (hN : N.Normal) : (oddElements N hcomm).Normal := by
   constructor
@@ -68,16 +59,6 @@ theorem exists_pow_two_pow_mem_oddElements [Finite K] {n : K} (hn : n ∈ N) :
   exact hm
 
 end OddElements
-
-theorem mem_normalizer_sup [Finite K] {A B : Subgroup K} {g : K}
-    (hA : g ∈ Subgroup.normalizer (A : Set K)) (hB : g ∈ Subgroup.normalizer (B : Set K)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup K) : Set K) := by
-  refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha)
-    · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hB b).mp hb)
-  exact hle hn
 
 theorem normal_odd_of_centralizes_sylow [Finite K] {N E Ω : Subgroup K} [hNn : N.Normal]
     [hΩn : Ω.Normal] (hNE : N ⊔ E = ⊤) (hdisj : Disjoint N E) (hE : Odd (Nat.card E))
@@ -109,7 +90,7 @@ theorem normal_odd_of_centralizes_sylow [Finite K] {N E Ω : Subgroup K} [hNn : 
     Subgroup.le_normalizer hw
   have hPN : (P : Subgroup K) ≤ Subgroup.normalizer (W : Set K) := by
     intro p hp
-    refine mem_normalizer_sup ?_ ?_
+    refine conj_sup_mem ?_ ?_
     · rw [Subgroup.normalizer_eq_top_iff.mpr hΩn]
       exact Subgroup.mem_top p
     · refine Subgroup.mem_normalizer_fintype fun e he => ?_
@@ -151,7 +132,7 @@ theorem le_centralizer_of_kleinFour {T D Z : Subgroup K} [IsKleinFour T]
     Z ≤ Subgroup.centralizer ({x} : Set K) := by
   by_cases htx : t = x
   · rwa [← htx]
-  obtain ⟨d, hdD, hdC⟩ := IsConcreteLE.not_le_iff_exists.mp hDT
+  obtain ⟨d, hdD, hdC⟩ := not_le_iff_exists_mem_notMem.mp hDT
   have hdx : d * x * d⁻¹ = x := by
     rw [Subgroup.mem_centralizer_singleton_iff.mp (hxD hdD), mul_inv_cancel_right]
   have hdtT : d * t * d⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp (hDN hdD) t).mp htT

@@ -57,15 +57,15 @@ theorem permK_spec {c : ℕ} (h : permK c = true) :
     compL c idK = c ∧ (∀ i < 64, apL c i < 64) ∧
       (∀ i < 64, ∀ j < 64, apL c i = apL c j → i = j) ∧
       ∀ i < 64, ∀ j < 64, apL c (i ^^^ j) = apL c i ^^^ apL c j := by
-  obtain ⟨h0, h1⟩ := andB_eq_true h
+  obtain ⟨h0, h1⟩ := KS.Mat3.andB_true3 h
   have h1' := (allN_iff _ _).1 h1
-  refine ⟨Nat.eq_of_beq_eq_true h0, fun i hi => Nat.blt_eq.mp (andB_eq_true (h1' i hi)).1,
+  refine ⟨Nat.eq_of_beq_eq_true h0, fun i hi => Nat.blt_eq.mp (KS.Mat3.andB_true3 (h1' i hi)).1,
     fun i hi j hj hij => ?_, fun i hi j hj => ?_⟩
-  · have h2 := (allN_iff _ _).1 (andB_eq_true (h1' i hi)).2 j hj
+  · have h2 := (allN_iff _ _).1 (KS.Mat3.andB_true3 (h1' i hi)).2 j hj
     exact Nat.eq_of_beq_eq_true
-      (impB_eq_true (andB_eq_true h2).1 (by rw [hij]; exact Nat.beq_refl _))
-  · have h2 := (allN_iff _ _).1 (andB_eq_true (h1' i hi)).2 j hj
-    exact Nat.eq_of_beq_eq_true (andB_eq_true h2).2
+      (LQT.PH.impB_true (KS.Mat3.andB_true3 h2).1 (by rw [hij]; exact Nat.beq_refl _))
+  · have h2 := (allN_iff _ _).1 (KS.Mat3.andB_true3 (h1' i hi)).2 j hj
+    exact Nat.eq_of_beq_eq_true (KS.Mat3.andB_true3 h2).2
 
 theorem compL_idK_eq (c : ℕ) (hb : ∀ i < 64, apL c i < 64) :
     compL c idK =
@@ -126,11 +126,11 @@ theorem enum_sound {a0 a1 : Array ℕ} {g0 g1 N : ℕ} {E PA SG CT : ℕ → ℕ
     · exact he1.symm
     · exact absurd hj (by simp)
   have ht : ∀ k < N, treeAt compL idK (gen2 g0 g1) [x0, x1].length E PA k = true :=
-    fun k hk => (andB_eq_true (hchk k hk)).1
+    fun k hk => (KS.Mat3.andB_true3 (hchk k hk)).1
   have hs : ∀ k < N, sortAt N E SG k = true :=
-    fun k hk => (andB_eq_true (andB_eq_true (hchk k hk)).2).1
+    fun k hk => (KS.Mat3.andB_true3 (KS.Mat3.andB_true3 (hchk k hk)).2).1
   have hcl : ∀ k < N, closedAt compL (gen2 g0 g1) [x0, x1].length N E CT k = true :=
-    fun k hk => (andB_eq_true (andB_eq_true (hchk k hk)).2).2
+    fun k hk => (KS.Mat3.andB_true3 (KS.Mat3.andB_true3 (hchk k hk)).2).2
   obtain ⟨-, -, hfull⟩ := clos_card closEnc [x0, x1] hG hN ht hs
   obtain ⟨hcard, hall⟩ := hfull hcl
   have hpart := (clos_card closEnc [x0, x1] hG hN ht hs).1

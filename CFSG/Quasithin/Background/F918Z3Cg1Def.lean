@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F918Z4bL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -11,27 +13,6 @@ namespace Z3Cg1
 section Join
 
 variable {Γ : Type*} [Group Γ]
-
-theorem exists_mul_of_mem_sup {D X : Subgroup Γ} (hc : ∀ d ∈ D, ∀ x ∈ X, d * x = x * d) {z : Γ}
-    (hz : z ∈ D ⊔ X) : ∃ d ∈ D, ∃ x ∈ X, z = d * x := by
-  let S : Subgroup Γ :=
-    { carrier := {z | ∃ d ∈ D, ∃ x ∈ X, z = d * x}
-      one_mem' := ⟨1, D.one_mem, 1, X.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨d, hd, x, hx, rfl⟩ ⟨d', hd', x', hx', rfl⟩
-        refine ⟨d * d', D.mul_mem hd hd', x * x', X.mul_mem hx hx', ?_⟩
-        calc d * x * (d' * x') = d * (x * d') * x' := by group
-          _ = d * (d' * x) * x' := by rw [← hc d' hd' x hx]
-          _ = d * d' * (x * x') := by group
-      inv_mem' := by
-        rintro _ ⟨d, hd, x, hx, rfl⟩
-        refine ⟨d⁻¹, D.inv_mem hd, x⁻¹, X.inv_mem hx, ?_⟩
-        have h : Commute d x := hc d hd x hx
-        rw [mul_inv_rev, h.inv_inv.eq] }
-  have hle : D ⊔ X ≤ S :=
-    sup_le (fun d hd => ⟨d, hd, 1, X.one_mem, (mul_one d).symm⟩)
-      (fun x hx => ⟨1, D.one_mem, x, hx, (one_mul x).symm⟩)
-  exact hle hz
 
 end Join
 
@@ -93,24 +74,11 @@ theorem isElemAb2_range {Γ : Type*} [Group Γ] {A : Subgroup Γ} (hA : IsElemAb
 
 variable {G H₁ H₂ : Type*} [Group G] [Group H₁] [Group H₂] [Finite H₁] [Finite H₂]
 
-theorem card_le_of_pair_injective (f₁ : G →* H₁) (f₂ : G →* H₂)
-    (hinj : ∀ b, f₁ b = 1 → f₂ b = 1 → b = 1) :
-    Nat.card G ≤ Nat.card f₁.range * Nat.card f₂.range := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun b : G => (⟨f₁ b, b, rfl⟩, ⟨f₂ b, b, rfl⟩)) ?_
-  intro b c hbc
-  have h1 : f₁ b = f₁ c := congrArg (fun p => (p.1 : H₁)) hbc
-  have h2 : f₂ b = f₂ c := congrArg (fun p => (p.2 : H₂)) hbc
-  have : b⁻¹ * c = 1 := hinj _ (by rw [map_mul, map_inv, h1, inv_mul_cancel])
-    (by rw [map_mul, map_inv, h2, inv_mul_cancel])
-  exact (inv_mul_eq_one.1 this)
-
 theorem rk_le_add_of_pair_injective [Finite G] (hG : IsPGroup 2 G) (f₁ : G →* H₁) (f₂ : G →* H₂)
     (hinj : ∀ b, f₁ b = 1 → f₂ b = 1 → b = 1) : rk G ≤ rk f₁.range + rk f₂.range := by
   have h1 : IsPGroup 2 ↥f₁.range := hG.of_surjective f₁.rangeRestrict f₁.rangeRestrict_surjective
   have h2 : IsPGroup 2 ↥f₂.range := hG.of_surjective f₂.rangeRestrict f₂.rangeRestrict_surjective
-  have := card_le_of_pair_injective f₁ f₂ hinj
+  have := card_le_card_range_mul f₁ f₂ hinj
   rw [card_eq_two_pow_of_isPGroup hG, card_eq_two_pow_of_isPGroup h1,
     card_eq_two_pow_of_isPGroup h2, ← pow_add] at this
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1 this

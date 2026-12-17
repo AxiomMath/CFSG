@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153QDef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -106,41 +107,9 @@ theorem ZCtx.pt_inf_eq_bot [Finite W] (C : ZCtx W z) {o o' : Subgroup W} (ho : I
   by_contra hx1
   exact h (C.pt_eq_of_mem ho ho' hx.1 hx.2 hx1)
 
-theorem card_sup_of_inf_eq_bot [Finite W] {A B : Subgroup W} (h : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  let φ : ↥A × ↥B →* W :=
-    (A.subtype.comp (MonoidHom.fst _ _)) * (B.subtype.comp (MonoidHom.snd _ _))
-  have hφ : ∀ x : ↥A × ↥B, φ x = (x.1 : W) * (x.2 : W) := fun x => rfl
-  have hker : φ.ker = ⊥ := by
-    rw [Subgroup.eq_bot_iff_forall]
-    intro x hx
-    have hx' : (x.1 : W) * (x.2 : W) = 1 := by rw [← hφ]; exact hx
-    have hb : (x.1 : W) ∈ B := by
-      have : (x.1 : W) = (x.2 : W)⁻¹ := eq_inv_of_mul_eq_one_left hx'
-      rw [this]; exact B.inv_mem x.2.2
-    have h1 : (x.1 : W) = 1 := by
-      have : (x.1 : W) ∈ A ⊓ B := ⟨x.1.2, hb⟩
-      rw [h] at this
-      exact this
-    have h2 : (x.2 : W) = 1 := by
-      rw [h1, one_mul] at hx'
-      exact hx'
-    exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
-  have hrange : φ.range = A ⊔ B := by
-    ext x
-    rw [Subgroup.mem_sup]
-    constructor
-    · rintro ⟨⟨a, b⟩, rfl⟩
-      exact ⟨a, a.2, b, b.2, rfl⟩
-    · rintro ⟨a, ha, b, hb, rfl⟩
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  have hc := Subgroup.card_ker_mul_card_range φ
-  rw [hker, hrange, Subgroup.card_bot, one_mul, Nat.card_prod] at hc
-  exact hc
-
 theorem ZCtx.card_sup_pts [Finite W] (C : ZCtx W z) {o o' : Subgroup W} (ho : IsPt z o)
     (ho' : IsPt z o') (h : o ≠ o') : Nat.card ↥(o ⊔ o') = 16 := by
-  rw [card_sup_of_inf_eq_bot (C.pt_inf_eq_bot ho ho' h), ho.1, ho'.1]
+  rw [s16h_e3_card_sup_of_inf_eq_bot (C.pt_inf_eq_bot ho ho' h), ho.1, ho'.1]
 
 private theorem card_filter_mem [Fintype W] [DecidableEq W] (H : Subgroup W) [DecidablePred (· ∈ H)] :
     (Finset.univ.filter (· ∈ H)).card = Nat.card ↥H := by
@@ -239,7 +208,6 @@ theorem tau_four : tau 4 = 4 := by decide
 theorem tau_five : tau 5 = 5 := by decide
 theorem tau_cube : tau * tau * tau = 1 := by decide
 theorem tau_conj (a : Fin 3) : tau * S3 a * tau⁻¹ = S3 (a + 1) := by revert a; decide
-theorem fin3_add_one_ne (a : Fin 3) : a + 1 ≠ a := by revert a; decide
 
 end Finite
 

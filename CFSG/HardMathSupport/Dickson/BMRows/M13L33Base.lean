@@ -90,15 +90,12 @@ theorem l33HomQ_surjective : Function.Surjective l33HomQ := by
 
 section Card
 
-theorem card_pg_le : Finite (PG 2 l33Rels) ∧ Nat.card (PG 2 l33Rels) ≤ 5616 :=
-  Certificates.certificate17633
-
 noncomputable def l33Equiv : PG 2 l33Rels ≃* QP13.originalSubgroup :=
   MulEquiv.ofBijective l33HomQ (by
-    have := card_pg_le.1
+    have := Certificates.certificate17633.1
     refine l33HomQ_surjective.bijective_of_nat_card_le ?_
     rw [card_group QP13 QP13_ok, QP13_valid.2]
-    exact card_pg_le.2)
+    exact Certificates.certificate17633.2)
 
 theorem nonempty_equiv_psl :
     Nonempty (PG 2 l33Rels ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3)) := by
@@ -114,7 +111,7 @@ theorem isSimple_pg : IsSimpleGroup (PG 2 l33Rels) := by
 noncomputable def slEquivPsl :
     Matrix.SpecialLinearGroup (Fin 3) (ZMod 3) ≃*
       Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3) :=
-  QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq center_bot.symm)
+  QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq center_SL3_three.symm)
 
 theorem nonempty_equiv_sl :
     Nonempty (PG 2 l33Rels ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) := by

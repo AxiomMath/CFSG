@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Layer
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Maschke
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -284,33 +285,6 @@ theorem case2ab_core_le_pCore (h : Case2DataAb p P T D F x) (hInn : KFactInnerAc
     intro o ho
     exact case2ab_core_P_comm h o (case2ab_core_pCore_le_P h ho) t (h.pdata.T_le ht)
   exact centralizer_layer_inf_centralizer_pCore_le h.core ⟨hTE ht, h2⟩
-
-omit [Finite Y] in
-theorem case2ab_core_exists_mul_of_mem_sup (A C : Subgroup Y)
-    (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) :
-    ∀ v ∈ A ⊔ C, ∃ a ∈ A, ∃ c ∈ C, v = a * c := by
-  intro v hv
-  rw [Subgroup.sup_eq_closure] at hv
-  induction hv using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, C.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, C.one_mem, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, c, hc, rfl⟩ := hx
-    obtain ⟨a', ha', c', hc', rfl⟩ := hy
-    refine ⟨a * a', A.mul_mem ha ha', c * c', C.mul_mem hc hc', ?_⟩
-    have h1 := hcomm a' ha' c hc
-    calc a * c * (a' * c') = a * (c * a') * c' := by group
-      _ = a * (a' * c) * c' := by rw [← h1]
-      _ = a * a' * (c * c') := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, c, hc, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, c⁻¹, C.inv_mem hc, ?_⟩
-    have h1 := hcomm a ha c hc
-    calc (a * c)⁻¹ = (c * a)⁻¹ := by rw [h1]
-      _ = a⁻¹ * c⁻¹ := by group
 
 theorem case2ab_core_V_exp (h : Case2DataAb p P T D F x) : ∀ v ∈ T ⊔ zpowers x, v ^ p = 1 := by
   have hxp : x ^ p = 1 := by

@@ -5,6 +5,7 @@ import CFSG.Quasithin.Recognition.GoldschmidtF112RG24
 import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526U4ext
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Recognition.St84.Gen.U4qVFact
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -89,11 +90,11 @@ theorem u4q_ident_ext {L1 L2 S : Subgroup G} {f : ℕ} (hF : F112Hyp L1 L2 S) (h
   have hψ₀ : Function.Injective (ι.comp e.toMonoidHom) := hι.comp e.injective
   have hidx₀ : (ι.comp e.toMonoidHom).range.index ≤ 2 := by
     calc (ι.comp e.toMonoidHom).range.index = ι.range.index := by
-          rw [CFSG.Quasithin.H13.F431.U42.Am.range_comp_mulEquiv]
+          rw [range_comp_mulEquiv]
       _ ≤ 2 := le_of_eq hidx
   obtain ⟨ψ, hψ, hrange, hU⟩ := exists_adapted hK' hψ₀ hidx₀ hpair.1
   have hidx2 : ψ.range.index = 2 := by
-    rw [hrange, CFSG.Quasithin.H13.F431.U42.Am.range_comp_mulEquiv]
+    rw [hrange, range_comp_mulEquiv]
     exact hidx
   rw [← hrange] at hidx₀ hU
   have hnorm : ψ.range.Normal := Subgroup.normal_of_index_eq_two hidx2
@@ -129,7 +130,7 @@ theorem u4q_ident_ext {L1 L2 S : Subgroup G} {f : ℕ} (hF : F112Hyp L1 L2 S) (h
   obtain ⟨y₀, hy₀, -, hact⟩ := exists_frob_elt hK' ψ hψ hidx2 hC
   obtain ⟨i₂, hM₂N, hM₂R⟩ := inf_eq_of_adapted hK' ψ hψ hidx₀ hpair hU
   obtain ⟨i₁, hM₁N, hM₁R⟩ :=
-    inf_eq_of_adapted hK' ψ hψ hidx₀ (isYAmalgamPair_swap hpair) hU
+    inf_eq_of_adapted hK' ψ hψ hidx₀ (F431.yamPair_symm hpair) hU
   have hii : i₁ ≠ i₂ := by
     intro h
     apply hpair.2.1
@@ -148,7 +149,7 @@ theorem u4q_ident_ext {L1 L2 S : Subgroup G} {f : ℕ} (hF : F112Hyp L1 L2 S) (h
       obtain ⟨S₀, hS₀, -⟩ := exists_isSylowTwoOf_ge (J := Mh₂ ⊓ Mh₁) (X := ⊥)
         IsPGroup.of_bot bot_le
       obtain ⟨hc₂, hc₁, -⟩ := ext_facts hK' hf hψ hidx2 hC
-        (isYAmalgamPair_swap hpair) hU hM₂ hM₂ψ hM₁ hM₁ψ hS₀
+        (F431.yamPair_symm hpair) hU hM₂ hM₂ψ hM₁ hM₁ψ hS₀
       have hO₁ : pCoreOf 2 Mh₁ = (radQ hK').map ψ :=
         pCoreOf_normalizer_parP hK' hact hf hψ hidx2 hy₀ hM₁ hM₁ψ
       have hpc₂ : perfectCore Mh₂ = (perfectCore (parP2 hK')).map ψ :=

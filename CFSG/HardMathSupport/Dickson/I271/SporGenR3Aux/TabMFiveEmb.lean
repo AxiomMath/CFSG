@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMSevenEmb
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,18 +12,6 @@ open Subgroup
 section Subtype
 
 variable {G : Type*} [Group G]
-
-theorem card_centralizer_subtype {C : Subgroup G} (u : C) :
-    Nat.card (centralizer ({u} : Set C)) =
-      Nat.card (C ⊓ centralizer ({(u : G)} : Set G) : Subgroup G) := by
-  refine Nat.card_congr ?_
-  exact
-    { toFun := fun k => ⟨(k.1 : G), k.1.2, Subgroup.mem_centralizer_singleton_iff.mpr
-        (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp k.2))⟩
-      invFun := fun m => ⟨⟨m.1, m.2.1⟩, Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp m.2.2))⟩
-      left_inv := fun k => rfl
-      right_inv := fun m => rfl }
 
 theorem eq_of_involutions [Finite G] {C D : Subgroup G} (hDC : D ≤ C)
     (hcent : ∀ t ∈ D, orderOf t = 2 → C ⊓ centralizer ({t} : Set G) ≤ D)
@@ -44,14 +33,14 @@ theorem eq_of_involutions [Finite G] {C D : Subgroup G} (hDC : D ≤ C)
       exact Subgroup.mem_subgroupOf.2 (hcent (t : G) (Subgroup.mem_subgroupOf.1 ht)
         ((Subgroup.orderOf_coe t).trans ho) hc')
     · intro t ht u hu hto huo hcard
-      rw [card_centralizer_subtype, card_centralizer_subtype] at hcard
+      rw [card_centralizer_singleton, card_centralizer_singleton] at hcard
       obtain ⟨g, hg, hgu⟩ := hconj (t : G) (Subgroup.mem_subgroupOf.1 ht) (u : G)
         (Subgroup.mem_subgroupOf.1 hu) ((Subgroup.orderOf_coe t).trans hto)
         ((Subgroup.orderOf_coe u).trans huo) hcard
       exact ⟨⟨g, hDC hg⟩, Subgroup.mem_subgroupOf.2 hg, Subtype.ext hgu⟩
     · show Nat.card (centralizer ({(⟨t₀, hDC ht₀⟩ : C)} : Set C)) ≠
         Nat.card (centralizer ({(⟨t₁, hDC ht₁⟩ : C)} : Set C))
-      rw [card_centralizer_subtype, card_centralizer_subtype]
+      rw [card_centralizer_singleton, card_centralizer_singleton]
       exact hne
   exact le_antisymm hDC (Subgroup.subgroupOf_eq_top.1 key)
 

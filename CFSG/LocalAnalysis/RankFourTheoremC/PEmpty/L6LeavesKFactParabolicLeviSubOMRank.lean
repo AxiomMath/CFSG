@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubOUCore
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamBCDEvenOrthRank
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusData
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -14,21 +17,16 @@ open CFSG.Open Subgroup CFSG.AGLEmbedding.LeviBlock CFSG.LocalAnalysis.Component
   CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail CFSG.LieType.Universal.Spin
   CFSG.GroupTheory.WeirSylow
 
-theorem orthMinus_three_dvd_two_pow_sq_sub_one (f : ℕ) : 3 ∣ (2 ^ f) ^ 2 - 1 := by
-  rw [← pow_mul, mul_comm, pow_mul]
-  have := Nat.sub_one_dvd_pow_sub_one (2 ^ 2) f
-  simpa using this
-
 theorem orthMinus_three_dvd_ordTwistedD {f m : ℕ} (hf : 1 ≤ f) (hm : 1 ≤ m) :
     3 ∣ CFSG.Open.ordTwistedD (m + 1) (2 ^ f) := by
   rw [CFSG.Open.ordTwistedD, CFSG.Timmesfeld.ClassicalOrders.gcd_four_eq_one
-    (CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one hf (by omega)), Nat.div_one]
+    (GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf (by omega)), Nat.div_one]
   refine Dvd.dvd.mul_left ?_ _
   have h1 : (1 : ℕ) ∈ Finset.Icc 1 (m + 1 - 1) := Finset.mem_Icc.2 ⟨le_rfl, by omega⟩
   refine (?_ : 3 ∣ (2 ^ f) ^ (2 * 1) - 1).trans
     (Finset.dvd_prod_of_mem (fun i => (2 ^ f) ^ (2 * i) - 1) h1)
   rw [mul_one]
-  exact orthMinus_three_dvd_two_pow_sq_sub_one f
+  exact three_dvd_sq_sub_one f
 
 theorem orthMinus_not_dvd_card_of_two_pow {K : Type} [Field K] [Finite K] {f : ℕ}
     (hK : Nat.card K = 2 ^ f) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) : ¬ ℓ ∣ Nat.card K := by
@@ -58,13 +56,13 @@ theorem orthMinus_card_orthogonalGroup_tail_eq {f m : ℕ} (hK : Nat.card K = 2 
   rw [← hψ] at hO
   rw [hcard, CFSG.Open.ordTwistedD,
     CFSG.Timmesfeld.ClassicalOrders.gcd_four_eq_one
-      (CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one hf (by omega)), Nat.div_one]
+      (GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf (by omega)), Nat.div_one]
   apply Nat.cast_injective (R := ℤ)
   have hpow : ∀ i : ℕ, ((Nat.card K : ℤ) ^ 2) ^ i = (Nat.card K : ℤ) ^ (2 * i) :=
     fun i => (pow_mul _ 2 i).symm
   simp only [hpow] at hO
   rw [hO, hK]
-  push_cast [CFSG.Timmesfeld.ClassicalOrders.cast_prod_pow_sub_one
+  push_cast [cast_prod_pow_sub_one
     (Nat.one_le_pow f 2 (by norm_num))]
   ring
 
@@ -153,7 +151,7 @@ theorem orthMinus_two_le_pRank_three {r f : ℕ} (hr : 3 ≤ r) (hK : Nat.card K
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup
       ↥(orthElementaryGroup (quadTail r (minusTailForm K b c)))) :=
   orthMinus_two_le_pRank hr hK hirr Nat.prime_three (by norm_num)
-    (by rw [hK]; exact orthMinus_three_dvd_two_pow_sq_sub_one f)
+    (by rw [hK]; exact three_dvd_sq_sub_one f)
 
 end Rank
 

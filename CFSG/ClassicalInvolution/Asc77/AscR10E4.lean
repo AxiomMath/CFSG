@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscR10E2
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2UnitaryE8Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -205,9 +207,9 @@ theorem a2BranchLeft_e8_aux_odd (hadm : StatedLieAdmissible .E8 0 p e) (hU : A2U
           simp [hc₂', MulAut.conj_apply]; group
   rcases a2_normalized_E8_odd hadm hU hp2 hR₂'l hc₂'R ho₂' hcd hn' with ⟨W, hW⟩ | ⟨W, hW⟩
   · left
-    have h := linearBlockStandardPair_map_conj hW g
+    have h := StandardType.ggLinearBlockPair_map_conj hW g
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩
@@ -215,7 +217,7 @@ theorem a2BranchLeft_e8_aux_odd (hadm : StatedLieAdmissible .E8 0 p e) (hU : A2U
     have h := CFSG.ClassicalInvolution.Models.unitaryBlockStandardPair_map hW
       (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩

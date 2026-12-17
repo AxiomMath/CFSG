@@ -13,8 +13,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGeneral
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitWGroup
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Central
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34CentralZ
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -57,34 +55,14 @@ public import Certificates.Certificate41
 public import Certificates.Certificate42
 public import Certificates.Certificate43
 public import Certificates.Certificate44
-public import Certificates.Certificate2022
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
 public import Certificates.Certificate2195
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2198
-public import Certificates.Certificate2199
-public import Certificates.Certificate2200
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
-public import Certificates.Certificate2203
-public import Certificates.Certificate2204
-public import Certificates.Certificate2205
-public import Certificates.Certificate2233
 public import Certificates.Certificate2234
-public import Certificates.Certificate2235
-public import Certificates.Certificate2278
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3046
-public import Certificates.Certificate3086
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
 public import Certificates.Certificate3157
-public import Certificates.Certificate3168
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwoOddFourGroups
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P3Gen
@@ -110,9 +88,9 @@ theorem GSL34ClosedType.of_equiv {L M : Type} [Group L] [Group M]
     (e : L ⧸ Open.fusionZStar L ≃* M ⧸ Open.fusionZStar M) (h : GSL34ClosedType M) :
     GSL34ClosedType L := by
   rcases h with h | h | h
-  · exact Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
-  · exact Or.inr (Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv e.symm h))
-  · exact Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv e.symm h))
+  · exact Or.inl (Blueprint.LieModel.of_mulEquiv e.symm h)
+  · exact Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e.symm h))
+  · exact Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv e.symm h))
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -168,20 +146,6 @@ theorem eq_of_ordA_one_eq_168 {m : ℕ} (h : Open.ordA 1 m = 168) : m = 7 := by
   · subst h5
     exact absurd h (by decide)
   · exact h7
-
-theorem eq_and_eq_one_of_pow_eq_prime {p f q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : p ^ f = q) :
-    p = q ∧ f = 1 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at h
-    exact hq.one_lt.ne h
-  have hpq : p ∣ q := h ▸ dvd_pow_self p hf
-  rcases (Nat.dvd_prime hq).mp hpq with h1 | h1
-  · exact absurd h1 hp.one_lt.ne'
-  · subst h1
-    refine ⟨rfl, ?_⟩
-    have := Nat.pow_right_injective hp.two_le (show p ^ f = p ^ 1 by rw [pow_one, h])
-    exact this
 
 omit [Finite G] in
 theorem pumpUp_le_centralizer {J : Subgroup G} {t : G} :

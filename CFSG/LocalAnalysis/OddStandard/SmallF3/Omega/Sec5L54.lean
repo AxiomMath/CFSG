@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Fusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 
@@ -15,7 +17,7 @@ theorem asc82Lemma54_of (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h52a : Asc82L
     (h52b : Asc82Lemma52b) (h53 : Asc82Lemma53) (tab : Asc82Tab5) : Asc82Lemma54 := by
   intro G _ _ t L S z h g hC
   have hs2 : orderOf (g⁻¹ * z * g) = 2 := by
-    rw [orderOf_conjugate_eq, h.pocket.1]
+    rw [GF2Type.CenterFour.orderOf_conj_eq', h.pocket.1]
   have hsN : g⁻¹ * z * g ∈ normalizer (L : Set G) :=
     sec4_mem_normalizer h36 h.toSec3SettingLB (g⁻¹ * z * g) hC
   have hbot : layerCent L (g⁻¹ * z * g) = ⊥ :=

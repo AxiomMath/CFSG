@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarOuter
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78BasicUnitary
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFactsAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,42 +21,17 @@ variable {G : Type*} [Group G]
 
 theorem conj_mul_mul_inv_mul_inv (u : MulAut G) (c : G) :
     MulAut.conj c * u * (MulAut.conj c)⁻¹ * u⁻¹ = MulAut.conj (c * (u c)⁻¹) := by
-  rw [map_mul, map_inv, mulAut_conj_apply_eq]
+  rw [map_mul, map_inv, conj_apply_eq]
   group
-
-theorem zpowers_le_normalizer_of_conj_mem [Finite G] {E : Subgroup G} {u : G}
-    (hEu : ∀ e ∈ E, u * e * u⁻¹ ∈ E) : zpowers u ≤ normalizer (E : Set G) := by
-  rw [zpowers_le, mem_normalizer_iff]
-  have hle : E.map (MulAut.conj u).toMonoidHom ≤ E := by
-    rintro _ ⟨e, he, rfl⟩
-    exact hEu e he
-  have heq : E.map (MulAut.conj u).toMonoidHom = E :=
-    eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj u).injective])
-  intro h
-  refine ⟨hEu h, fun hh => ?_⟩
-  rw [← heq] at hh
-  obtain ⟨e, he, hee⟩ := hh
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hee
-  rwa [← mul_left_cancel (mul_right_cancel hee)]
 
 theorem exists_mul_zpow_of_mem_sup [Finite G] {E : Subgroup G} {u : G}
     (hEu : ∀ e ∈ E, u * e * u⁻¹ ∈ E) {h : G} (hh : h ∈ E ⊔ zpowers u) :
     ∃ e ∈ E, ∃ k : ℤ, h = e * u ^ k := by
   rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left E (zpowers u)
-    (zpowers_le_normalizer_of_conj_mem hEu), Set.mem_mul] at hh
+    (zpowers_le_normalizer hEu), Set.mem_mul] at hh
   obtain ⟨e, he, a, ha, rfl⟩ := hh
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
   exact ⟨e, he, k, rfl⟩
-
-theorem eq_one_of_mem_odd_of_mem_isPGroup {E T : Subgroup G} (hE : Odd (Nat.card E))
-    (hT : IsPGroup 2 T) {g : G} (hgE : g ∈ E) (hgT : g ∈ T) : g = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨g, hgT⟩
-  have h1 : orderOf g ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : orderOf g ∣ Nat.card E := Subgroup.orderOf_dvd_natCard E hgE
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card E) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hE)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2)
 
 theorem mem_zpowers_of_mem_sup_of_mem [Finite G] {E T : Subgroup G} {u : G}
     (hEu : ∀ e ∈ E, u * e * u⁻¹ ∈ E) (huT : u ∈ T) (hET : ∀ e ∈ E, e ∈ T → e = 1) {h : G}
@@ -193,7 +172,7 @@ theorem hypOneStar_u3_inner {D : Type} [Group D] [Finite D] {f : ℕ} (hf : 2 �
   have hzz : z * z = 1 := by rw [← sq]; exact hz2
   have huz : u z = z := by
     apply hinj
-    rw [mulAut_conj_apply_eq, ← hxz, ← hxu, mul_inv_cancel_right]
+    rw [conj_apply_eq, ← hxz, ← hxu, mul_inv_cancel_right]
   have hB := Asc76X.fusionBenderBorel_of_mulEquiv_psu3 hf e
   have hzP : IsPGroup 2 (zpowers z) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime hz2 hz1]; rfl)
@@ -224,9 +203,9 @@ theorem hypOneStar_u3_inner {D : Type} [Group D] [Finite D] {f : ℕ} (hf : 2 �
   have hIR2 : IsPGroup 2 IR := R.isPGroup.map _
   have hu2 : IsPGroup 2 (zpowers u) := IsPGroup.of_card (by rw [Nat.card_zpowers, hu_ord])
   have huN : zpowers u ≤ normalizer (IR : Set (MulAut D)) :=
-    zpowers_le_normalizer_of_conj_mem fun h hh => by
+    zpowers_le_normalizer fun h hh => by
       obtain ⟨r, hr, rfl⟩ := hh
-      exact ⟨u r, huRm r hr, mulAut_conj_apply_eq u r⟩
+      exact ⟨u r, huRm r hr, conj_apply_eq u r⟩
   set T : Subgroup (MulAut D) := zpowers u ⊔ IR with hT
   have hT2 : IsPGroup 2 T := IsPGroup.to_sup_of_normal_right' hu2 hIR2 huN
   have huT : u ∈ T := (le_sup_left : zpowers u ≤ T) (mem_zpowers u)

@@ -69,7 +69,7 @@ theorem commute_of_commute_conj (S : LangSetup .E6 L p) (hfaith : FaithfulAt S)
     · exact mul_mem (mul_mem (inv_mem hz) (inv_mem he)) hz
     · have h1 : (w * graphP L)⁻¹ * e⁻¹ * (w * graphP L) =
           graphP L * (w⁻¹ * e⁻¹ * w) * (graphP L)⁻¹ := by
-        have hPinv : (graphP L)⁻¹ = graphP L := diagramMap_E6_inv
+        have hPinv : (graphP L)⁻¹ = graphP L := E6SecondGraphFull.diagramMap_E6_inv
         rw [mul_inv_rev, hPinv]
         group
       rw [h1]
@@ -214,13 +214,13 @@ theorem rigid_single_gen (hAK : AnyKindCommuteT)
     exact hAK Tag.E6 L 3 S (by decide) a haT hd3 i (by omega) hQ z
       (fun x hx => hzX x ⟨a, Subgroup.mem_zpowers d, ha1, i, hbig Tag.E6 L S a haT ha1 i, hx⟩) _
       (pinnedX_mem_rootSpan hγi c)
-  have hdG : d ∈ adjointGroup .E6 L := torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup a)
+  have hdG : d ∈ adjointGroup .E6 L := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup a)
   have hxz : Commute z d := commute_of_commute_conj S hfaith hz hdG δ ex hδz hex hδx
   have hyG : ŷ ∈ adjointGroup .E6 L := by
     rw [hŷ]
     refine mul_mem (mul_mem (inv_mem (rootSpan_le_adjointGroup L _ hu)) (mul_mem ?_
       (canonicalRep_mem_adjointGroup _ L w))) (rootSpan_le_adjointGroup L _ hu)
-    exact torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup b)
+    exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup b)
   have hyz : Commute z ŷ := commute_of_commute_conj S hfaith hz hyG δ ey hδz hey hδy
   have hzu : Commute z u :=
     commute_rootSpan_of_commute_pinnedX (S := rootCharKernel a)

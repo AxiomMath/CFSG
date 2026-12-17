@@ -179,15 +179,6 @@ theorem isSimpleGroup_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* 
     [IsSimpleGroup X] : IsSimpleGroup Y :=
   e.symm.isSimpleGroup
 
-theorem hasDihedralSylowTwo_of_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X]
-    (e : X ≃* Y) (h : AschbacherKnownGroup.HasDihedralSylowTwo X) :
-    AschbacherKnownGroup.HasDihedralSylowTwo Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, n, hn, ⟨eS⟩⟩ := h
-  have hf : Function.Surjective e.toMonoidHom := e.surjective
-  exact ⟨S.mapSurjective hf, n, hn,
-    ⟨((S : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).symm.trans eS⟩⟩
-
 variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {r : ℕ}
   {Abar : Fin r → Subgroup (D ⧸ aschbacherThm5OddCore D)}
 
@@ -361,7 +352,7 @@ theorem centralizes_of_normalizes (hin : SectionSevenBase) (hC : Counterexample 
   set L := bar D (aschbacherThm5Preimage D (Abar k)) with hL
   have : IsSimpleGroup L := isSimpleGroup_of_mulEquiv (barFactorEquiv (Abar k))
   have hLd : AschbacherKnownGroup.HasDihedralSylowTwo L :=
-    hasDihedralSylowTwo_of_mulEquiv (barFactorEquiv (Abar k)) hsd.2
+    CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer (barFactorEquiv (Abar k)) hsd.2
   have hAN : aschbacherThm5Preimage D (Abar k) ≤ Subgroup.normalizer (D : Set G) :=
     (preimage_le D _).trans Subgroup.le_normalizer
   have haN : toBar D a ∈ Subgroup.normalizer (L : Set (Bar D)) :=

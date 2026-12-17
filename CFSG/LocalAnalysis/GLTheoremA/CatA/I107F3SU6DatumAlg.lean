@@ -9,6 +9,7 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.ReduceModChar
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 public section
 

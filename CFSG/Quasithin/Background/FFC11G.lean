@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B69Num
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -83,7 +84,7 @@ theorem card_ne_2520 {F : Type} [Group F] (h : E22Fam F)
       exact Nat.mul_right_comm _ _ _
     have hodd : Odd n := ⟨a, by omega⟩
     have h3 : ¬ 3 ∣ CFSG.Open.ordSuzuki (2 ^ n) :=
-      CFSG.QuasithinUnique.Fin257.not_three_dvd_suzuki hodd
+      LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow hodd
     rw [← hc, hN] at h3
     omega
   · have h1 := card_psu_three_mul h
@@ -99,7 +100,7 @@ theorem card_ne_2520 {F : Type} [Group F] (h : E22Fam F)
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
     have := big_three_2520 hq hg (Or.inl h1)
     omega
-  · have h1 := card_psl_three_mul h
+  · have h1 := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' h
     have hg : Nat.gcd 3 (2 ^ n - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
     rcases Nat.lt_or_ge n 3 with hn3 | hn3
     · interval_cases n
@@ -147,7 +148,7 @@ theorem card_ne_2520 {F : Type} [Group F] (h : E22Fam F)
       exact no_cube_dvd_2520 hp5 (by have := hpp.eq_two_or_odd; omega)
         (by simpa [hN] using (hcop.dvd_of_dvd_mul_right (hN ▸ hd)))
   · have hpp : p.Prime := h.1.1
-    have h1 := card_psl_three_mul h
+    have h1 := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' h
     rw [pow_one] at h1
     rcases Nat.lt_or_ge p 5 with hp5 | hp5
     · have hp3 : p = 3 := by

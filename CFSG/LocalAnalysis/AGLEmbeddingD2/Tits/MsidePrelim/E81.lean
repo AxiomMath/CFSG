@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.TwoOfThree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.ThompsonFactor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.ThompsonNontrivial
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.PermuteNine
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -28,13 +30,13 @@ theorem D2L34BetaConf3.two_le_pRank_of_isSylowTwoOf {d : TauCeti.ValidLieTypeInd
   set Z := quasithinOmegaOneCenter T with hZdef
   set V := CFSG.Quasithin.conjClosure Z M with hVdef
   have hVT : V ≤ T :=
-    (hVle.trans inf_le_left).trans (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+    (hVle.trans inf_le_left).trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT)
   have hZV : Z ≤ V := CFSG.Quasithin.le_conjClosure Z M
   have hT1 : T ≠ ⊥ := by
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have hZ1 : Z ≠ ⊥ := Setup.omegaOneCenterOf_ne_bot hT.2.1 hT1
   have hZ2 : IsPGroup 2 Z := hT.2.1.to_le (Setup.omegaOneCenterOf_le T)
   refine CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.two_le_pRank_of_elemAbelian hT.2.1 hVT
@@ -60,7 +62,7 @@ theorem D2L34BetaConf3.two_le_pRank_of_isSylowTwoOf {d : TauCeti.ValidLieTypeInd
   have hMZ : M ≤ Subgroup.normalizer (Z : Set G) := hZVeq ▸ hVred.2.1
   have hNZ : Subgroup.normalizer (Z : Set G) = M :=
     hc.esc.maxTwoLocal_M.2 _ ⟨Z, hZ1, hZ2, rfl⟩ hMZ
-  exact hNT ((normalizer_le_normalizer_quasithinOmegaOneCenter T).trans hNZ.le)
+  exact hNT ((Quasithin.normalizer_le_normalizer_quasithinOmegaOneCenter T).trans hNZ.le)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC
 
@@ -158,7 +160,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.false_of_two_
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have : Nontrivial ↥T := (Subgroup.nontrivial_iff_ne_bot T).mpr hT1
   have hT2 : IsPGroup 2 ↥T := hT.2.1
   have hne : ∀ C : Subgroup G, (C = Zc ∨ C = Jc ∨ C = Ec) → C ≠ ⊥ ∧ IsPGroup 2 C := by
@@ -262,7 +264,7 @@ theorem D2L34BetaConf.thompsonJ_not_le_centralizer
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have hZ1 : quasithinOmegaOneCenter T ≠ ⊥ := Setup.omegaOneCenterOf_ne_bot hT.2.1 hT1
   have hZ2 : IsPGroup 2 (quasithinOmegaOneCenter T) :=
     hT.2.1.to_le (Setup.omegaOneCenterOf_le T)
@@ -272,12 +274,12 @@ theorem D2L34BetaConf.thompsonJ_not_le_centralizer
   have hWp : IsPGroup 3 (W₁ ⊔ W₂ : Subgroup G) :=
     IsPGroup.of_card (n := 4) (by rw [hWc]; norm_num)
   exact D2L34BetaConf.false_of_two_escapes hc hstr hAll hT hNT hZ1 hZ2
-    (normalizer_le_normalizer_quasithinOmegaOneCenter T) hJ1 hJ2
+    (Quasithin.normalizer_le_normalizer_quasithinOmegaOneCenter T) hJ1 hJ2
     (GammaExtra.normalizer_le_normalizer_thompsonJ T) hW₁ hW₂
     (hWp.to_le le_sup_left) (hWp.to_le le_sup_right)
-    (not_isCyclic_of_isElemAbelian (isElemAbelian_of_le hWel le_sup_left)
+    (not_isCyclic_of_isElemAbelian (IsElemAbelian.mono hWel le_sup_left)
       (by rw [hW₁c]; norm_num))
-    (not_isCyclic_of_isElemAbelian (isElemAbelian_of_le hWel le_sup_right)
+    (not_isCyclic_of_isElemAbelian (IsElemAbelian.mono hWel le_sup_right)
       (by rw [hW₂c]; norm_num))
     hWp (by rw [hWc]; norm_num)
 

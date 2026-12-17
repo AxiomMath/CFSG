@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -41,10 +43,6 @@ theorem cA_ord : orderOf cA = 3 := by
 
 theorem cA_norm : ∀ _x ∈ kV, cA * _x * cA⁻¹ ∈ kV := fun _x hx => cc_norm _ hx
 
-theorem card_A5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 end A5Klein
 
 open A5Klein
@@ -61,26 +59,13 @@ theorem a5_klein_data {L : Type*} [Group L] (e : L ≃* alternatingGroup (Fin 5)
 
 variable {H : Type*} [Group H] [Finite H]
 
-theorem index_eq_relIndex_of_sup_eq_top {N L : Subgroup H} [L.Normal] (h : N ⊔ L = ⊤) :
-    N.index = (N ⊓ L).relIndex L := by
-  have h1 := Subgroup.relIndex_mul_index (inf_le_left : N ⊓ L ≤ N)
-  have h2 := Subgroup.relIndex_mul_index (inf_le_right : N ⊓ L ≤ L)
-  have h3 : (N ⊓ L).relIndex N = L.relIndex N := Subgroup.inf_relIndex_left N L
-  have h4 : L.relIndex (N ⊔ L) = L.relIndex N := Subgroup.relIndex_sup_right N L
-  rw [h, Subgroup.relIndex_top_right] at h4
-  rw [h3, ← h4] at h1
-  have hpos : 0 < L.index := Nat.pos_of_ne_zero Subgroup.FiniteIndex.index_ne_zero
-  have : L.index * N.index = L.index * (N ⊓ L).relIndex L := by
-    rw [h1, ← h2, mul_comm]
-  exact Nat.eq_of_mul_eq_mul_left hpos this
-
 theorem exists_normalized_two_subgroup {L : Subgroup H} [hL : L.Normal]
     (e : L ≃* alternatingGroup (Fin 5)) {A : Subgroup H} (hA : IsPGroup 3 A) :
     ∃ P : Subgroup H, P ≤ L ∧ IsPGroup 2 P ∧ P ≠ ⊥ ∧ ∀ a ∈ A, ∀ x ∈ P, a * x * a⁻¹ ∈ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨P0, c0, hP0, hc0, hnorm⟩ := a5_klein_data e
-  have hL60 : Nat.card L = 60 := by rw [Nat.card_congr e.toEquiv]; exact card_A5
+  have hL60 : Nat.card L = 60 := by rw [Nat.card_congr e.toEquiv]; exact card_alternatingGroup_fin_five
   have h2grp : IsPGroup 2 P0 := IsPGroup.of_card (n := 2) (by rw [hP0]; norm_num)
   have hidx : ¬ 2 ∣ P0.index := by
     have h := Subgroup.card_mul_index P0

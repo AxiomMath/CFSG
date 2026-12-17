@@ -69,7 +69,7 @@ theorem t_conj_mem_AW
   have hat : a * d.t = d.t * a := h.t_comm_of_mem_L (d.pull_le_L _ ha)
   rw [show d.t * (a * w) * d.t = (d.t * a) * (w * d.t) by group, ← hat,
     show a * d.t * (w * d.t) = a * (d.t * w * d.t) by group]
-  exact mul_mem (mem_sup_left ha) (mem_sup_right (h.t_conj_mem_W hw))
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (h.t_conj_mem_W hw))
 
 theorem mem_AWT_iff_or
     (h : d.Hyp) {x : G} :
@@ -121,7 +121,7 @@ theorem conj_mem_AW_of_mem_XW_of_elem
     (h : d.Hyp) {x : G} (hx : x ∈ d.XW) {k : G}
     (hk : k ∈ d.AW) : x * k * x⁻¹ ∈ d.AW := by
   obtain ⟨hxA, hxW⟩ := Subgroup.mem_inf.1 hx
-  refine h.mem_AW_of_mem_AWT_of_comm ((mem_normalizer_iff.1 hxA k).1 (mem_sup_left hk))
+  refine h.mem_AW_of_mem_AWT_of_comm ((mem_normalizer_iff.1 hxA k).1 (Subgroup.mem_sup_left hk))
     fun w hw => ?_
   have hw' : x⁻¹ * w * x ∈ d.W := by
     have := (mem_normalizer_iff.1 (inv_mem hxW) w).1 hw
@@ -135,7 +135,7 @@ theorem conj_t_mul_t_mem_AW
     (h : d.Hyp) {x : G}
     (hx : x ∈ d.XW) : x * d.t * x⁻¹ * d.t ∈ d.AW := by
   have hm : x * d.t * x⁻¹ ∈ d.AWT :=
-    (mem_normalizer_iff.1 (Subgroup.mem_inf.1 hx).1 _).1 (mem_sup_right (mem_zpowers _))
+    (mem_normalizer_iff.1 (Subgroup.mem_inf.1 hx).1 _).1 (Subgroup.mem_sup_right (mem_zpowers _))
   rcases (h.mem_AWT_iff_or).1 hm with hk | hk
   · exfalso
     apply h.t_not_mem_AW_of_elem
@@ -145,13 +145,13 @@ theorem conj_t_mul_t_mem_AW
 
 omit [Finite G] in
 theorem W_le_XW : d.W ≤ d.XW := fun _ hw =>
-  Subgroup.mem_inf.2 ⟨(d.AWT).le_normalizer (mem_sup_left (mem_sup_right hw)),
+  Subgroup.mem_inf.2 ⟨(d.AWT).le_normalizer (Subgroup.mem_sup_left (Subgroup.mem_sup_right hw)),
     (d.W).le_normalizer hw⟩
 
 theorem A₁_le_XW
     (h : d.Hyp) :
     d.A₁ ≤ d.XW := fun a ha =>
-  Subgroup.mem_inf.2 ⟨(d.AWT).le_normalizer (mem_sup_left (mem_sup_left ha)),
+  Subgroup.mem_inf.2 ⟨(d.AWT).le_normalizer (Subgroup.mem_sup_left (Subgroup.mem_sup_left ha)),
     mem_normalizer_fintype fun w hw => by
       rw [h.A₁_comm_W ha hw, mul_inv_cancel_right]
       exact hw⟩
@@ -163,7 +163,7 @@ theorem mem_normalizer_A₁_of_mem_XW_of_mem_H
   have hL : x * a * x⁻¹ ∈ d.L :=
     (mem_normalizer_iff.1 (h.H_le_normalizer hxH) a).1 (d.pull_le_L _ ha)
   obtain ⟨a', ha', w, hw, e⟩ :=
-    h.exists_eq_mul_of_mem_AW (h.conj_mem_AW_of_mem_XW_of_elem hx (mem_sup_left ha))
+    h.exists_eq_mul_of_mem_AW (h.conj_mem_AW_of_mem_XW_of_elem hx (Subgroup.mem_sup_left ha))
   have hwL : w ∈ d.L := by
     rw [show w = a'⁻¹ * (x * a * x⁻¹) by rw [← e]; group]
     exact mul_mem (inv_mem (d.pull_le_L _ ha')) hL
@@ -194,7 +194,7 @@ theorem conj_mem_UA₁
   have hgW := (Subgroup.mem_inf.1 hg).2
   refine mem_UA₁_iff.2 ⟨mul_mem (mul_mem hg (mem_UA₁_iff.1 hx).1) (inv_mem hg),
     fun a ha => ?_⟩
-  have hk : g⁻¹ * a * g⁻¹⁻¹ ∈ d.AW := h.conj_mem_AW_of_mem_XW_of_elem (inv_mem hg) (mem_sup_left ha)
+  have hk : g⁻¹ * a * g⁻¹⁻¹ ∈ d.AW := h.conj_mem_AW_of_mem_XW_of_elem (inv_mem hg) (Subgroup.mem_sup_left ha)
   rw [inv_inv] at hk
   obtain ⟨k1, k2⟩ := h.mem_W_of_mem_UA₁_of_mem_AW hx hk
   refine ⟨?_, ?_⟩
@@ -260,13 +260,13 @@ theorem mem_XW_of_comm_z_of_mem_H
   have hle : d.AWT ≤ d.AWT.comap (MulAut.conj k).toMonoidHom := by
     refine sup_le (sup_le ?_ ?_) ?_
     · intro a ha
-      exact mem_sup_left (mem_sup_left (h.conj_mem_A₁_of_comm_z hkH hkz ha))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (h.conj_mem_A₁_of_comm_z hkH hkz ha))
     · intro w hw
-      exact mem_sup_left (mem_sup_right ((mem_normalizer_iff.1 hkW w).1 hw))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right ((mem_normalizer_iff.1 hkW w).1 hw))
     · rw [zpowers_le]
       change k * d.t * k⁻¹ ∈ d.AWT
       rw [mem_centralizer_singleton_iff.1 hkH, mul_inv_cancel_right]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
   exact hle hy
 
 theorem NHA₁_le_XW
@@ -293,16 +293,16 @@ theorem V₂_le_D₁
       refine sup_le (sup_le (fun a ha => ?_) (fun w hw => ?_)) ?_
       · change v * a * v⁻¹ ∈ d.AWT
         rw [show v * a * v⁻¹ = (v * a * v⁻¹ * a⁻¹) * a by group]
-        exact mem_sup_left (mul_mem (mem_sup_right (hcW a ha)) (mem_sup_left ha))
+        exact Subgroup.mem_sup_left (mul_mem (Subgroup.mem_sup_right (hcW a ha)) (Subgroup.mem_sup_left ha))
       · change v * w * v⁻¹ ∈ d.AWT
         rw [← mem_centralizer_iff.1 hvC w hw, mul_inv_cancel_right]
-        exact mem_sup_left (mem_sup_right hw)
+        exact Subgroup.mem_sup_left (Subgroup.mem_sup_right hw)
       · rw [zpowers_le]
         change v * d.t * v⁻¹ ∈ d.AWT
         have hz := Z₂_le_A₁ (h.crossed_mem_Z₂_of_mem_V₂ hv)
         rw [show v * d.t * v⁻¹ = (v⁻¹ * d.t * v * d.t) * d.t by
           rw [hvi, mul_assoc _ d.t d.t, h.t_mul_t, mul_one]]
-        exact mul_mem (mem_sup_left (mem_sup_left hz)) (mem_sup_right (mem_zpowers _))
+        exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hz)) (Subgroup.mem_sup_right (mem_zpowers _))
     exact hle hy
   refine Subgroup.mem_inf.2 ⟨mem_UA₁_iff.2 ⟨Subgroup.mem_inf.2 ⟨hvA, hvN⟩, fun a ha => ?_⟩, hvC⟩
   have e : a⁻¹ * v * a * v⁻¹ = a⁻¹ * (v * a * v⁻¹ * a⁻¹) * a := by group
@@ -325,7 +325,7 @@ theorem exists_D₁_conj_t
     have hu₂N := (Subgroup.mem_inf.1 (mem_UA₁_iff.1 hu₂U).1).2
     obtain ⟨c, hc, hce⟩ : ∃ c ∈ d.W, u₂ * d.ι α * u₂⁻¹ = d.ι α * c :=
       ⟨_, (h.mem_W_of_mem_UA₁_of_mem_AW hu₂U
-        (mem_sup_left (⟨α, hα, rfl⟩ : d.ι α ∈ d.A₁))).1, by group⟩
+        (Subgroup.mem_sup_left (⟨α, hα, rfl⟩ : d.ι α ∈ d.A₁))).1, by group⟩
     obtain ⟨w₃, hw₃, hw₃e⟩ : ∃ w₃ ∈ d.W, u₂ * w₁ * u₂⁻¹ = w₃ :=
       ⟨_, (mem_normalizer_iff.1 hu₂N w₁).1 hw₁, rfl⟩
     have e₁' : u₁ * d.t * u₁⁻¹ = d.ι α * w₁ * d.t := by
@@ -393,8 +393,8 @@ theorem mem_NHA₁W_of_conj_t
       _ = w' * (w'⁻¹ * d.t * w') * x := by rw [hxtx, ← hw't]
       _ = d.t * (w' * x) := by group)
   have hX : w' * x ∈ d.XW := mul_mem (W_le_XW hw') hx
-  have := mul_mem (mem_sup_right (inv_mem hw') : w'⁻¹ ∈ (normalizer (d.A₁ : Set G) ⊓ d.H) ⊔ d.W)
-    (mem_sup_left (Subgroup.mem_inf.2 ⟨h.mem_normalizer_A₁_of_mem_XW_of_mem_H hX hH, hH⟩))
+  have := mul_mem (Subgroup.mem_sup_right (inv_mem hw') : w'⁻¹ ∈ (normalizer (d.A₁ : Set G) ⊓ d.H) ⊔ d.W)
+    (Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨h.mem_normalizer_A₁_of_mem_XW_of_mem_H hX hH, hH⟩))
   rwa [inv_mul_cancel_left] at this
 
 theorem XW_eq_sup
@@ -422,7 +422,7 @@ theorem XW_eq_sup
     rw [key]
     exact h.t_conj_mem_W hw₁
   have hy := h.mem_NHA₁W_of_conj_t (mul_mem (inv_mem (D₁_le_XW hu)) hx) hyt
-  have := mul_mem (mem_sup_right hu : u ∈ (normalizer (d.A₁ : Set G) ⊓ d.H) ⊔ d.D₁)
+  have := mul_mem (Subgroup.mem_sup_right hu : u ∈ (normalizer (d.A₁ : Set G) ⊓ d.H) ⊔ d.D₁)
     ((sup_le_sup_left h.W_le_D₁ _) hy)
   rwa [mul_inv_cancel_left] at this
 

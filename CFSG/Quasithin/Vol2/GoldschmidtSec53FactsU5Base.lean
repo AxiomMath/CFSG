@@ -73,7 +73,7 @@ theorem u5_sylow : IsSylowTwoOf (hypProjUnitriangular hK 2 1) ⊤ := by
   have := finite_hypPSU_five hK
   obtain ⟨-, -, -, -, ⟨P, hP⟩, -⟩ := unitary_order_and_Sylow hK (r := 2) (ε := 1) (by norm_num)
     (by norm_num)
-  have h2 := isSylowTwoOf_top_of_sylow (show Sylow 2 (hypPSU hK 2 1) from P)
+  have h2 := L32A.C.SkPf.isSylowTwoOf_sylow (show Sylow 2 (hypPSU hK 2 1) from P)
   rwa [show ((show Sylow 2 (hypPSU hK 2 1) from P) : Subgroup (hypPSU hK 2 1)) =
     hypProjUnitriangular hK 2 1 from hP] at h2
 

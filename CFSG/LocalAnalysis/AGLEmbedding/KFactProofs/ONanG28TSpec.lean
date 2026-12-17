@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28TCheck
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -45,11 +46,11 @@ theorem zOKc_spec {L : Array (Array ℕ)} {zc : Array ℕ} {gens : List (Array �
 
 theorem getElem!_aList (U Z : Array ℕ) {t : ℕ} (ht : t < 81) :
     (aList U Z)[t]! = mulCode (powCode U (t / 9)) (powCode Z (t % 9)) := by
-  rw [aList, getElem!_ofFn_nat' _ ht]
+  rw [aList, getElem!_ofFn_lt _ ht]
 
 theorem getElem!_qList (zc b : Array ℕ) {t : ℕ} (ht : t < 9) :
     (qList zc b)[t]! = mulCode (powCode zc (t / 3)) (powCode b (t % 3)) := by
-  rw [qList, getElem!_ofFn_nat' _ ht]
+  rw [qList, getElem!_ofFn_lt _ ht]
 
 theorem size_aList (U Z : Array ℕ) : (aList U Z).size = 81 := by simp [aList]
 

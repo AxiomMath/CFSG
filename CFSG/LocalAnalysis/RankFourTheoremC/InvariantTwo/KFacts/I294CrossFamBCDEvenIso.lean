@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossF
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamTransfer
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,13 +20,6 @@ instance instFiniteLinearEquivSelf {K V : Type*} [Field K] [Finite K] [AddCommGr
     [Module K V] [Module.Finite K V] : Finite (V ≃ₗ[K] V) := by
   have : Finite V := Module.finite_of_finite K
   exact Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V)) DFunLike.coe_injective
-
-theorem card_subgroup_prod {A B : Type*} [Group A] [Group B] (E : Subgroup A) (F : Subgroup B) :
-    Nat.card (E.prod F) = Nat.card E * Nat.card F := by
-  have h : Nat.card ((E : Set A) ×ˢ (F : Set B) : Set (A × B)) =
-      Nat.card (E : Set A) * Nat.card (F : Set B) := by
-    rw [Nat.card_congr (Equiv.Set.prod _ _), Nat.card_prod]
-  exact h
 
 theorem pRank_top_prod_ge {p : ℕ} (hp : 1 < p) {A A' : Type*} [Group A] [Finite A] [Group A']
     [Finite A'] :
@@ -113,10 +108,10 @@ theorem blockLE_injective {D C : Submodule K V} (hDC : IsCompl D C) {g h : D ≃
 
 theorem blockLE_mem {D C : Submodule K V} (hDC : IsCompl D C)
     (hperp : ∀ d ∈ D, ∀ c ∈ C, B d c = 0) (hperp' : ∀ c ∈ C, ∀ d ∈ D, B c d = 0)
-    {g : D ≃ₗ[K] D} (hg : g ∈ LinearMap.BilinForm.isometryGroup (B.restrict D))
-    {g' : C ≃ₗ[K] C} (hg' : g' ∈ LinearMap.BilinForm.isometryGroup (B.restrict C)) :
-    blockLE hDC g g' ∈ LinearMap.BilinForm.isometryGroup B := by
-  rw [LinearMap.BilinForm.mem_isometryGroup_iff] at hg hg' ⊢
+    {g : D ≃ₗ[K] D} (hg : g ∈ LinearMap.isometryGroup (B.restrict D))
+    {g' : C ≃ₗ[K] C} (hg' : g' ∈ LinearMap.isometryGroup (B.restrict C)) :
+    blockLE hDC g g' ∈ LinearMap.isometryGroup B := by
+  rw [LinearMap.mem_isometryGroup_iff] at hg hg' ⊢
   intro u v
   obtain ⟨⟨d₁, c₁⟩, rfl⟩ := (Submodule.prodEquivOfIsCompl D C hDC).surjective u
   obtain ⟨⟨d₂, c₂⟩, rfl⟩ := (Submodule.prodEquivOfIsCompl D C hDC).surjective v
@@ -131,24 +126,24 @@ theorem blockLE_mem {D C : Submodule K V} (hDC : IsCompl D C)
 
 @[expose] noncomputable def blockHom {D C : Submodule K V} (hDC : IsCompl D C)
     (hperp : ∀ d ∈ D, ∀ c ∈ C, B d c = 0) (hperp' : ∀ c ∈ C, ∀ d ∈ D, B c d = 0) :
-    LinearMap.BilinForm.isometryGroup (B.restrict D) ×
-      LinearMap.BilinForm.isometryGroup (B.restrict C) →* LinearMap.BilinForm.isometryGroup B where
+    LinearMap.isometryGroup (B.restrict D) ×
+      LinearMap.isometryGroup (B.restrict C) →* LinearMap.isometryGroup B where
   toFun gg := ⟨blockLE hDC gg.1 gg.2, blockLE_mem hDC hperp hperp' gg.1.2 gg.2.2⟩
   map_one' := Subtype.ext (blockLE_one hDC)
   map_mul' _ _ := Subtype.ext (blockLE_mul hDC _ _ _ _)
 
 theorem blockHom_coe {D C : Submodule K V} (hDC : IsCompl D C)
     (hperp : ∀ d ∈ D, ∀ c ∈ C, B d c = 0) (hperp' : ∀ c ∈ C, ∀ d ∈ D, B c d = 0)
-    (gg : LinearMap.BilinForm.isometryGroup (B.restrict D) ×
-      LinearMap.BilinForm.isometryGroup (B.restrict C)) :
-    ((blockHom hDC hperp hperp' gg : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) =
+    (gg : LinearMap.isometryGroup (B.restrict D) ×
+      LinearMap.isometryGroup (B.restrict C)) :
+    ((blockHom hDC hperp hperp' gg : LinearMap.isometryGroup B) : V ≃ₗ[K] V) =
       blockLE hDC gg.1 gg.2 := rfl
 
 theorem blockHom_injective {D C : Submodule K V} (hDC : IsCompl D C)
     (hperp : ∀ d ∈ D, ∀ c ∈ C, B d c = 0) (hperp' : ∀ c ∈ C, ∀ d ∈ D, B c d = 0) :
     Function.Injective (blockHom hDC hperp hperp') := by
   intro a b h
-  have h1 := congrArg (fun x : LinearMap.BilinForm.isometryGroup B => (x : V ≃ₗ[K] V)) h
+  have h1 := congrArg (fun x : LinearMap.isometryGroup B => (x : V ≃ₗ[K] V)) h
   obtain ⟨e1, e2⟩ := blockLE_injective hDC h1
   exact Prod.ext (Subtype.ext e1) (Subtype.ext e2)
 
@@ -170,27 +165,27 @@ theorem inv_apply_mem_of_pow_eq_one (y : V ≃ₗ[K] V) {p : ℕ} (hp : 0 < p) (
   rw [hinv]
   exact hpow n x hx
 
-@[expose] noncomputable def restrictIso (y : LinearMap.BilinForm.isometryGroup B) (W : Submodule K V)
+@[expose] noncomputable def restrictIso (y : LinearMap.isometryGroup B) (W : Submodule K V)
     (hW : ∀ x ∈ W, (y : V ≃ₗ[K] V) x ∈ W) (hW' : ∀ x ∈ W, (y : V ≃ₗ[K] V)⁻¹ x ∈ W) :
-    LinearMap.BilinForm.isometryGroup (B.restrict W) :=
+    LinearMap.isometryGroup (B.restrict W) :=
   ⟨LinearEquiv.ofSubmodules (y : V ≃ₗ[K] V) W W
       (le_antisymm (Submodule.map_le_iff_le_comap.2 hW)
         (fun x hx => ⟨(y : V ≃ₗ[K] V)⁻¹ x, hW' x hx, (y : V ≃ₗ[K] V).apply_symm_apply x⟩)),
     by
-      rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+      rw [LinearMap.mem_isometryGroup_iff]
       intro u v
       simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply,
         LinearEquiv.ofSubmodules_apply]
-      exact LinearMap.BilinForm.mem_isometryGroup_iff.1 y.2 u v⟩
+      exact LinearMap.mem_isometryGroup_iff.1 y.2 u v⟩
 
-theorem restrictIso_apply (y : LinearMap.BilinForm.isometryGroup B) (W : Submodule K V)
+theorem restrictIso_apply (y : LinearMap.isometryGroup B) (W : Submodule K V)
     (hW : ∀ x ∈ W, (y : V ≃ₗ[K] V) x ∈ W) (hW' : ∀ x ∈ W, (y : V ≃ₗ[K] V)⁻¹ x ∈ W) (x : W) :
-    (((restrictIso y W hW hW' : LinearMap.BilinForm.isometryGroup (B.restrict W)) :
+    (((restrictIso y W hW hW' : LinearMap.isometryGroup (B.restrict W)) :
       W ≃ₗ[K] W) x : V) = (y : V ≃ₗ[K] V) x := rfl
 
 theorem blockHom_restrictIso {D C : Submodule K V} (hDC : IsCompl D C)
     (hperp : ∀ d ∈ D, ∀ c ∈ C, B d c = 0) (hperp' : ∀ c ∈ C, ∀ d ∈ D, B c d = 0)
-    (y : LinearMap.BilinForm.isometryGroup B) (hD : ∀ x ∈ D, (y : V ≃ₗ[K] V) x ∈ D)
+    (y : LinearMap.isometryGroup B) (hD : ∀ x ∈ D, (y : V ≃ₗ[K] V) x ∈ D)
     (hD' : ∀ x ∈ D, (y : V ≃ₗ[K] V)⁻¹ x ∈ D) (hC : ∀ x ∈ C, (y : V ≃ₗ[K] V) x ∈ C)
     (hC' : ∀ x ∈ C, (y : V ≃ₗ[K] V)⁻¹ x ∈ C) :
     blockHom hDC hperp hperp' (restrictIso y D hD hD', restrictIso y C hC hC') = y := by
@@ -211,14 +206,14 @@ variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [Module
 
 theorem pRank_centralizer_le_block {D C : Submodule K V} (hDC : IsCompl D C)
     (hperp : ∀ d ∈ D, ∀ c ∈ C, B d c = 0) (hperp' : ∀ c ∈ C, ∀ d ∈ D, B c d = 0)
-    (y : LinearMap.BilinForm.isometryGroup B) (yD : LinearMap.BilinForm.isometryGroup (B.restrict D))
-    (yC : LinearMap.BilinForm.isometryGroup (B.restrict C))
+    (y : LinearMap.isometryGroup B) (yD : LinearMap.isometryGroup (B.restrict D))
+    (yC : LinearMap.isometryGroup (B.restrict C))
     (hy : blockHom hDC hperp hperp' (yD, yC) = y) :
-    CFSG.Open.pRank p (centralizer ({yD} : Set (LinearMap.BilinForm.isometryGroup (B.restrict D)))) ≤
-      CFSG.Open.pRank p (centralizer ({y} : Set (LinearMap.BilinForm.isometryGroup B))) := by
+    CFSG.Open.pRank p (centralizer ({yD} : Set (LinearMap.isometryGroup (B.restrict D)))) ≤
+      CFSG.Open.pRank p (centralizer ({y} : Set (LinearMap.isometryGroup B))) := by
   let ι := (blockHom hDC hperp hperp').comp
-    (MonoidHom.inl (LinearMap.BilinForm.isometryGroup (B.restrict D))
-      (LinearMap.BilinForm.isometryGroup (B.restrict C)))
+    (MonoidHom.inl (LinearMap.isometryGroup (B.restrict D))
+      (LinearMap.isometryGroup (B.restrict C)))
   have hι : Function.Injective ι :=
     (blockHom_injective hDC hperp hperp').comp (fun a b h => (Prod.ext_iff.1 h).1)
   refine (CFSG.SectionRank.pRank_le_map hp.out.one_lt ι hι _).trans
@@ -256,11 +251,11 @@ theorem exists_nondeg_subspace_alt (hB : B.IsAlt) (hnd : B.Nondegenerate) {m : �
 theorem exists_orderOf_isometry {e : ℕ} (he : 0 < e) (hee : Even e)
     (hpe : p ∣ Nat.card K ^ e - 1) {D : Type} [AddCommGroup D] [Module K D] [Module.Finite K D]
     (BD : BilinForm K D) (hB : BD.IsAlt) (hnd : BD.Nondegenerate) (hD : Module.finrank K D = e) :
-    ∃ g : LinearMap.BilinForm.isometryGroup BD, orderOf g = p := by
+    ∃ g : LinearMap.isometryGroup BD, orderOf g = p := by
   obtain ⟨m, hm⟩ := hee
   have hcard := CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup m BD hB hnd
     (by omega)
-  have hdvd : p ∣ Nat.card (LinearMap.BilinForm.isometryGroup BD) := by
+  have hdvd : p ∣ Nat.card (LinearMap.isometryGroup BD) := by
     rw [hcard]
     refine Dvd.dvd.mul_left ?_ _
     have hm0 : 1 ≤ m := by omega
@@ -281,7 +276,7 @@ theorem le_pRank_isometryGroup {e : ℕ} (he : 0 < e) (hee : Even e)
     (hpe : p ∣ Nat.card K ^ e - 1) :
     ∀ (k : ℕ) {V : Type} [AddCommGroup V] [Module K V] [Module.Finite K V] (B : BilinForm K V),
       B.IsAlt → B.Nondegenerate → k * e ≤ Module.finrank K V →
-      k ≤ CFSG.Open.pRank p (⊤ : Subgroup (LinearMap.BilinForm.isometryGroup B)) := by
+      k ≤ CFSG.Open.pRank p (⊤ : Subgroup (LinearMap.isometryGroup B)) := by
   intro k
   induction k with
   | zero => intros; exact Nat.zero_le _
@@ -311,8 +306,8 @@ theorem le_pRank_isometryGroup {e : ℕ} (he : 0 < e) (hee : Even e)
     obtain ⟨g, hg⟩ := exists_orderOf_isometry he ⟨m, hm⟩ hpe (B.restrict D) hDalt hDnd (by omega)
     have hDrank := one_le_pRank_of_orderOf hp.out.one_lt hg
     have hprod := pRank_top_prod_ge hp.out.one_lt
-      (A := LinearMap.BilinForm.isometryGroup (B.restrict D))
-      (A' := LinearMap.BilinForm.isometryGroup (B.restrict (B.orthogonal D)))
+      (A := LinearMap.isometryGroup (B.restrict D))
+      (A' := LinearMap.isometryGroup (B.restrict (B.orthogonal D)))
     have hinj := CFSG.SectionRank.pRank_top_le_of_injective hp.out.one_lt
       (blockHom hDC hperp hperp') (blockHom_injective hDC hperp hperp')
     omega
@@ -320,35 +315,35 @@ theorem le_pRank_isometryGroup {e : ℕ} (he : 0 < e) (hee : Even e)
 theorem isMulCommutative_of_isPGroup_isometry (hp2 : Odd p) (hpK : ¬ p ∣ Nat.card K) {e : ℕ}
     (he : 0 < e) (hpe : ∀ j : ℕ, p ∣ Nat.card K ^ j - 1 ↔ e ∣ j) {W : Type} [AddCommGroup W]
     [Module K W] [Module.Finite K W] (BW : BilinForm K W) (hne : Module.finrank K W / e < p)
-    {P : Subgroup (LinearMap.BilinForm.isometryGroup BW)} (hP : IsPGroup p P) :
+    {P : Subgroup (LinearMap.isometryGroup BW)} (hP : IsPGroup p P) :
     IsMulCommutative P := by
-  let ψ : LinearMap.BilinForm.isometryGroup BW →* (Module.End K W)ˣ :=
+  let ψ : LinearMap.isometryGroup BW →* (Module.End K W)ˣ :=
     ((LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm.toMonoidHom).comp
       (Subgroup.subtype _)
   have hψ : Function.Injective ψ :=
     (LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm.injective.comp
       (Subgroup.subtype_injective _)
-  exact isMulCommutative_of_map_injective ψ hψ
+  exact isMulCommutative_of_map ψ hψ
     (isMulCommutative_of_isPGroup_GL hp2 hpK he hpe hne (hP.map ψ))
 
 theorem three_le_pRank_centralizer_isometry (hp5 : 5 ≤ p) (hpK : ¬ p ∣ Nat.card K) {e : ℕ}
     (he : 0 < e) (hee : Even e) (hpe : ∀ j : ℕ, p ∣ Nat.card K ^ j - 1 ↔ e ∣ j)
     {V : Type} [AddCommGroup V] [Module K V] [Module.Finite K V] (B : BilinForm K V)
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (h3 : 3 * e ≤ Module.finrank K V)
-    (y : LinearMap.BilinForm.isometryGroup B) (hy : y ^ p = 1) :
-    3 ≤ CFSG.Open.pRank p (centralizer ({y} : Set (LinearMap.BilinForm.isometryGroup B))) := by
+    (y : LinearMap.isometryGroup B) (hy : y ^ p = 1) :
+    3 ≤ CFSG.Open.pRank p (centralizer ({y} : Set (LinearMap.isometryGroup B))) := by
   have hp2 : Odd p := hp.out.odd_of_ne_two (by omega)
-  have hp0 := natCast_ne_zero_of_not_dvd_card hp.out hpK
+  have hp0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp.out hpK
   have hrefl := hB.isRefl
   set yL : V ≃ₗ[K] V := (y : V ≃ₗ[K] V) with hyL
   have hyLp : yL ^ p = 1 := by
-    have := congrArg (fun x : LinearMap.BilinForm.isometryGroup B => (x : V ≃ₗ[K] V)) hy
+    have := congrArg (fun x : LinearMap.isometryGroup B => (x : V ≃ₗ[K] V)) hy
     simpa using this
   let yE : Module.End K V := LinearEquiv.automorphismGroup.toLinearMapMonoidHom yL
   have hyEp : yE ^ p = 1 := by
     rw [← map_pow, hyLp, map_one]
   have hyB : ∀ u v, B (yE u) (yE v) = B u v := fun u v =>
-    LinearMap.BilinForm.mem_isometryGroup_iff.1 y.2 u v
+    LinearMap.mem_isometryGroup_iff.1 y.2 u v
   have hdeg : ∀ f : K[X], Irreducible f → f ∣ X ^ p - 1 → f.natDegree ≤ e :=
     fun f hf hfP => natDegree_le_of_dvd_X_pow_sub_one he ((hpe e).2 dvd_rfl) hf hfP
   obtain ⟨W, hWinv, hWd, hW3, hW5⟩ :=
@@ -378,7 +373,7 @@ theorem three_le_pRank_centralizer_isometry (hp5 : 5 ≤ p) (hpK : ¬ p ∣ Nat.
     refine lt_of_lt_of_le ((Nat.div_lt_iff_lt_mul he).2 ?_) hp5
     have h5 : (3 + 2) * e = 5 * e := by ring
     omega
-  have hab : ∀ P : Sylow p (LinearMap.BilinForm.isometryGroup (B.restrict W)),
+  have hab : ∀ P : Sylow p (LinearMap.isometryGroup (B.restrict W)),
       IsMulCommutative (P : Subgroup _) := fun P =>
     isMulCommutative_of_isPGroup_isometry hp2 hpK he hpe (B.restrict W) hne P.isPGroup
   have hrank := le_pRank_isometryGroup he hee ((hpe e).2 dvd_rfl) 3 (B.restrict W) hWalt hWnd hW3

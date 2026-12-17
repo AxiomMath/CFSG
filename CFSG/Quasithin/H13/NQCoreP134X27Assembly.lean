@@ -13,6 +13,7 @@ public import CFSG.Quasithin.H13.NQCoreP134OutThreeHolds
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddAbel
 public import CFSG.Quasithin.Background.F6CatInstances
 public import CFSG.Quasithin.Vol2.F134Cyclic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -93,7 +94,7 @@ theorem prop134ThreeExtraspecial_of_three
     (hL33 : X27Psl3Three) (hplus : X27Psl3Plus) (hminus : X27Psu3Minus) :
     Prop134ThreeExtraspecial :=
   prop134ThreeExtraspecial_of_facts Vol2Native.a36CoreForSQTKCat_proved
-    Vol2Native.a37ForSQTKCat_proved Vol2.Ch10.SecA.a38ForSQTKCat_proved outThreeFact_holds
+    Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds outThreeFact_holds
     facts134Odd_outAbelian F6.nativeTheoremCSection (facts134X27_of hL33 hplus hminus)
 
 end CFSG.Quasithin.H13.NQCore

@@ -27,8 +27,8 @@ theorem pairOrder_z_ne_N10_one (hC : CentData z ι) (i j : Fin 2) :
     rw [← liftS8_ρ₄', ← map_mul, ρ₄'_mul_self, map_one]
   have hcardρ : Multiset.card ρ₄.cycleType = 4 := by
     rw [← liftS8_ρ₄', cycleType_liftS8, card_cycleType_ρ₄']
-  have hτσ : (τ₀ * ρ₄) * (τ₀ * ρ₄) = 1 := τ₀_mul_ρ₄_mul_self
-  have hcardτρ : Multiset.card (τ₀ * ρ₄).cycleType = 5 := card_cycleType_τ₀_mul_ρ₄
+  have hτσ : (τ₀ * ρ₄) * (τ₀ * ρ₄) = 1 := SwapPattern.tau0_mul_rho_four_mul_self
+  have hcardτρ : Multiset.card (τ₀ * ρ₄).cycleType = 5 := SwapPattern.card_cycleType_tau0_mul_rho_four
   have key : ∀ k : ℕ, (k = 4 ∨ k = 5) → N10 k ≠ N10 1 := by
     rintro k (rfl | rfl)
     · exact N10_one_ne_four.symm

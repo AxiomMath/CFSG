@@ -5,6 +5,9 @@ public import Certificates.Kernel.MonsterB.Fischer3067E1
 public import Certificates.Kernel.MonsterB.Fischer3067Orbit
 public import Certificates.Kernel.MonsterB.FischerLabels
 public import CFSG.Certificates.Kernel.MonsterB.FischerElimSound
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -79,7 +82,7 @@ theorem orbitCheck_true : orbitCheck = true := by
 theorem orbit_card_true : ∀ t < 8,
     ((Finset.range 2048).filter fun m => orbIdx m = t).card = orbLen t := by
   intro t ht
-  rw [Finset.card_filter, ← sum_map_range]
+  rw [Finset.card_filter, ← CFSG.list_sum_range]
   simp only [orbIdx_eq]
   exact kCard t ht
 
@@ -95,7 +98,7 @@ theorem tableRowOK_true {i : Nat} (hi : i < 78) : tableRowOK i = true := by
   unfold tableRowOK
   simp only
   rw [← hrow]
-  apply CFSG.KC.FischerK.all_range_congr
+  apply CFSG.all_range_congr
   intro j hj
   unfold tableEntryOK tableEntryT
   rw [jLabelArr_get hw' (CertificateChecks.KernelMonB.Fischer3066.basisPt_lt j hj)]

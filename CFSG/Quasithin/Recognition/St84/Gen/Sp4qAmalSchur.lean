@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.St84.Gen.Sp4qAmalDefs
 
 import CFSG.Quasithin.Recognition.St84.Gen.SL2Semilinear
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -29,11 +30,6 @@ private def sp4Lower (t : F) : SL(2, F) :=
 
 private def sp4Diag (a : F) (ha : a ≠ 0) : SL(2, F) :=
   ⟨!![a, 0; 0, a⁻¹], by rw [Matrix.det_fin_two]; simp [mul_inv_cancel₀ ha]⟩
-
-private theorem sp4RadMat_mulVec_e0 (M : SL(2, F)) (x : F) :
-    (sp4RadMat M).mulVec ![x, 0, 0] = ![x, 0, 0] := by
-  rw [sp4RadMat_mulVec]
-  simp
 
 private theorem sp4RadMat_mulVec_one (M : SL(2, F)) (v : Fin 3 → F) :
     ((sp4RadMat M).mulVec v) 1 = M 0 0 ^ 2 * v 1 + M 0 1 ^ 2 * v 2 := by
@@ -102,7 +98,7 @@ private theorem sp4AuxMap_proj {A : (Fin 3 → F) →+ (Fin 3 → F)}
   have hfix : ∀ M : SL(2, F), (sp4RadMat M).mulVec (A ![v 0, 0, 0]) = A ![v 0, 0, 0] := by
     intro M
     have h := hA M ![v 0, 0, 0]
-    rw [sp4RadMat_mulVec_e0] at h
+    rw [G2q.squareMap_radMat_axis] at h
     exact h.symm
   obtain ⟨h1, h2⟩ := sp4RadMat_fixed_coords hfix
   have hdecomp : v = ![v 0, 0, 0] + sp4Vec (sp4Proj v) := by
@@ -214,35 +210,6 @@ private theorem sp4AuxMap_commute [Finite F] [CharP F 2]
               rw [sp4RadMat_mulVec_two, hMN 1 0, hMN 1 1, hAw1, hAw2]
               simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-private theorem sq_add_one_ne_zero [CharP F 2] {a : F} (ha : a ≠ 1) :
-    a ^ 2 + 1 ≠ 0 := by
-  intro h0
-  have hsq : a ^ 2 = (1 : F) ^ 2 := by
-    simpa using (CharTwo.add_eq_zero.mp h0)
-  exact ha (CharTwo.sq_injective hsq)
-
-private theorem exists_ne_zero_one [Finite F] (hF : 4 ≤ Nat.card F) :
-    ∃ a : F, a ≠ 0 ∧ a ≠ 1 := by
-  classical
-  by_contra h
-  have h' : ∀ a : F, a = 0 ∨ a = 1 := by
-    intro a
-    by_cases h0 : a = 0
-    · exact Or.inl h0
-    · exact Or.inr (by
-        by_contra h1
-        exact h ⟨a, h0, h1⟩)
-  have hinj : Function.Injective (fun x : F => if x = 0 then (0 : Fin 2) else 1) := by
-    intro x y hxy
-    rcases h' x with rfl | rfl <;> rcases h' y with rfl | rfl
-    · rfl
-    · simp at hxy
-    · simp at hxy
-    · rfl
-  have hle := Nat.card_le_card_of_injective _ hinj
-  simp at hle
-  omega
-
 private theorem sp4AuxMap_smul_eq [Finite F] [CharP F 2] (hF : 4 ≤ Nat.card F)
     {A : (Fin 3 → F) →+ (Fin 3 → F)}
     (hA : ∀ (M : SL(2, F)) (v : Fin 3 → F),
@@ -281,7 +248,7 @@ private theorem sp4AuxMap_smul_eq [Finite F] [CharP F 2] (hF : 4 ≤ Nat.card F)
     have hv : B v = ![B v 0, 0, 0] := by
       ext i
       fin_cases i <;> simp [h1, h2]
-    rw [hv, sp4RadMat_mulVec_e0]
+    rw [hv, G2q.squareMap_radMat_axis]
   have hBcomm : ∀ (M : SL(2, F)) (v : Fin 3 → F),
       B ((sp4RadMat M).mulVec v) = (sp4RadMat M).mulVec (B v) := by
     intro M v
@@ -292,7 +259,7 @@ private theorem sp4AuxMap_smul_eq [Finite F] [CharP F 2] (hF : 4 ≤ Nat.card F)
       B ((sp4RadMat M).mulVec v - v) = 0 := by
     intro M v
     rw [map_sub, hBcomm M v, hBfix M v, sub_self]
-  obtain ⟨lam, hlam0, hlam1⟩ := exists_ne_zero_one hF
+  obtain ⟨lam, hlam0, hlam1⟩ := LargeExtraspecial.DW.exists_ne_zero_ne_one_of_four_le hF
   have hlam2 : lam ^ 2 + 1 ≠ 0 := sq_add_one_ne_zero hlam1
   have hlinv1 : lam⁻¹ ≠ 1 := by
     intro h

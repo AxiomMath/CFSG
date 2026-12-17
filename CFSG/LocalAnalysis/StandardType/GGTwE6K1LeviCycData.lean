@@ -23,11 +23,6 @@ theorem e6_nat_card_roots : Nat.card {v : Fin Tag.E6.rank → ℤ // IsRoot Tag.
   rw [Nat.card_eq_fintype_card, card_isRoot]
   rfl
 
-private theorem e6_rootReflection_single (j : Fin Tag.E6.rank) :
-    rootReflection (Pi.single j 1 : Fin Tag.E6.rank → ℤ) = simple Tag.E6 j := by
-  rw [rootReflection_eq_conj (w := 1) (j := j) (by simp)]
-  simp
-
 private theorem e6_base_fixed_count :
     ((rootFinset Tag.E6).filter
       (fun v => reflect Tag.E6 0 (reflect Tag.E6 2 v) = v)).card = 12 := by
@@ -86,15 +81,6 @@ private theorem e6_orth_a2_kerCount_ne :
       ((rootFinset Tag.E6).filter fun α => triPairing (vec3OfIndex n) α = 0).card ≠ 40 := by
   decide +kernel
 
-private theorem e6_ncard_kernelRoots_triChar (b : Fin Tag.E6.rank → ZMod 3) :
-    (kernelRoots (triChar b)).ncard =
-      ((rootFinset Tag.E6).filter fun α => triPairing b α = 0).card := by
-  rw [← Set.ncard_coe_finset]
-  congr 1
-  ext α
-  simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_rootFinset]
-  exact mem_kernelRoots_triChar
-
 private theorem e6_not_two_orth_a2 {b : Fin Tag.E6.rank → ZMod 3}
     {α β γ δ : Fin Tag.E6.rank → ℤ} (hp : IsA2Pair α β) (hq : IsA2Pair γ δ)
     (hpS : a2Roots α β ⊆ kernelRoots (triChar b)) (hqS : a2Roots γ δ ⊆ kernelRoots (triChar b))
@@ -116,7 +102,7 @@ private theorem e6_not_two_orth_a2 {b : Fin Tag.E6.rank → ZMod 3}
     exact hσ
   have hnc : (kernelRoots (triChar b)).ncard = (kernelRoots (triChar b')).ncard := by
     rw [himg, Set.ncard_image_of_injective _ (MulAction.injective u⁻¹)]
-  rw [hnc, e6_ncard_kernelRoots_triChar]
+  rw [hnc, KG87B.ncard_kernelRoots_triChar]
   have hαS : α ∈ kernelRoots (triChar b) := hpS (by simp [a2Roots])
   have hβS : β ∈ kernelRoots (triChar b) := hpS (by simp [a2Roots])
   have hγS : γ ∈ kernelRoots (triChar b) := hqS (by simp [a2Roots])
@@ -127,7 +113,7 @@ private theorem e6_not_two_orth_a2 {b : Fin Tag.E6.rank → ZMod 3}
   have hβδ : iform β δ = 0 := (horth β (by simp [a2Roots]) δ (by simp [a2Roots])).1
   have hγδ : iform γ δ = -1 := by
     have h2 := hq.two_iform
-    rw [iform_self_E6 hq.isRoot_fst] at h2
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hq.isRoot_fst] at h2
     omega
   have he0 : (Pi.single 0 1 : Fin Tag.E6.rank → ℤ) ∈ kernelRoots (triChar b') := by
     rw [hker, hu0]; exact hαS

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4EndGNormal
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4EndGPsl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,9 +22,6 @@ noncomputable def equivMapOfInjOn (hf : Set.InjOn f X) : X ≃* X.map f :=
   MulEquiv.ofBijective ((f.comp X.subtype).codRestrict (X.map f) fun x => ⟨x, x.2, rfl⟩)
     ⟨fun x y h => Subtype.ext (hf x.2 y.2 (congrArg Subtype.val h)),
       fun ⟨_, x, hx, hxy⟩ => ⟨⟨x, hx⟩, Subtype.ext hxy⟩⟩
-
-theorem card_map_of_injOn (hf : Set.InjOn f X) : Nat.card (X.map f) = Nat.card X :=
-  (Nat.card_congr (equivMapOfInjOn f hf).toEquiv).symm
 
 theorem twoPrimeLayerIn_map_of_injOn [Finite G] (hf : Set.InjOn f X) :
     twoPrimeLayerIn (X.map f) = (twoPrimeLayerIn X).map f := by
@@ -61,14 +60,6 @@ end InjOn
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem zpowers_normal_of_mem_center {a : G} (ha : a ∈ center G) : (zpowers a).Normal where
-  conj_mem n hn g := by
-    obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hn
-    have h := mem_center_iff.mp (zpow_mem ha i) g
-    rw [h, mul_inv_cancel_right]
-    exact hn
-
 theorem mem_sup_zpowers_iff {X : Subgroup G} {a : G} (ha : a ∈ center G) (ha2 : a ^ 2 = 1)
     (ha1 : a ≠ 1) {y : G} : y ∈ X ⊔ zpowers a ↔ y ∈ X ∨ y * a ∈ X := by
   have hN : zpowers a ≤ normalizer (X : Set G) := (zpowers_le).mpr (by
@@ -86,10 +77,10 @@ theorem mem_sup_zpowers_iff {X : Subgroup G} {a : G} (ha : a ∈ center G) (ha2 
     · right
       rwa [mul_assoc, haa, mul_one]
   · rintro (h | h)
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have : y = y * a * a := by rw [mul_assoc, haa, mul_one]
       rw [this]
-      exact mul_mem (mem_sup_left h) (mem_sup_right (mem_zpowers a))
+      exact mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (mem_zpowers a))
 
 omit [Finite G] in
 theorem toBar_mem_centralizer_of_mem_center {Q : Subgroup G} {a : G} (ha : a ∈ center G)
@@ -101,13 +92,6 @@ theorem toBar_mem_centralizer_of_mem_center {Q : Subgroup G} {a : G} (ha : a ∈
   rw [← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (mem_center_iff.mp ha h)
-
-omit [Finite G] in
-theorem mem_normalizer_of_mem_center {Q : Subgroup G} {a : G} (ha : a ∈ center G) :
-    a ∈ normalizer (Q : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  rw [(mem_center_iff.mp ha x).symm, mul_inv_cancel_right]
 
 namespace EndSetting
 
@@ -179,7 +163,7 @@ theorem tightlyEmbedded_map_mk
     [(zpowers a).Normal] (hinj : Set.InjOn (QuotientGroup.mk' (zpowers a)) Q) :
     TightlyEmbedded (Q.map (QuotientGroup.mk' (zpowers a))) := by
   set π := QuotientGroup.mk' (zpowers a) with hπ
-  refine ⟨by rw [card_map_of_injOn π hinj]; exact hE.main.tight.1, fun xb hxb => ?_⟩
+  refine ⟨by rw [RankThree.PartTwo.Sec13.card_map_eq_of_injOn π hinj]; exact hE.main.tight.1, fun xb hxb => ?_⟩
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (zpowers a) xb
   have hxH : x ∉ normalizer (Q : Set G) := fun h => hxb (le_normalizer_map π ⟨x, h, rfl⟩)
   by_contra hodd
@@ -198,7 +182,7 @@ theorem tightlyEmbedded_map_mk
     have := (mem_rightConjugate_iff _ _ _).mp hybx
     rw [mem_comap, map_mul, map_mul, map_inv]
     exact this
-  have haN := mem_normalizer_of_mem_center (Q := Q) ha
+  have haN := mem_normalizer_of_mem_center (L := Q) ha
   rcases (mem_sup_zpowers_iff ha ha2 ha1).mp hxq with h | h
   · exact hxH (hE.mem_normalizer_of_conj_mem hqQ hq2 hq1 h)
   ·
@@ -280,7 +264,7 @@ theorem thm4Case3_of_map_mk (M : PSLModel Q) {a : G} (ha : a ∈ center G) (ha2 
     exact h.of_equiv (equivMapOfInjOn π hinjT).symm
   have hTsyl : IsSylowOf 2 T (rightConjugate Q g) := by
     refine isSylowOf_of_card hTQg ?_
-    rw [← card_map_of_injOn π hinjT, hTmap, hTb.card_eq, ← hQg, card_map_of_injOn π hinjQg]
+    rw [← RankThree.PartTwo.Sec13.card_map_eq_of_injOn π hinjT, hTmap, hTb.card_eq, ← hQg, RankThree.PartTwo.Sec13.card_map_eq_of_injOn π hinjQg]
   have hTH : T ≤ normalizer (Q : Set G) := by
     intro y hy
     refine hE.mem_normalizer_of_conj_le ha ha2 ha1 fun q hqK => ?_
@@ -303,7 +287,7 @@ theorem thm4Case3_of_map_mk (M : PSLModel Q) {a : G} (ha : a ∈ center G) (ha2 
       (hT2.to_le ((zpowers_le).mpr ht))
     have hov : IsOverlapInv Q t := ⟨ht2, ht1, hTH ht, g, hgH, hTQg ht⟩
     apply hE.not_mem_bar_sup_centralizer hov
-    have haN := mem_normalizer_of_mem_center (Q := Q) ha
+    have haN := mem_normalizer_of_mem_center (L := Q) ha
     have : toBar Q ⟨t, hov.mem_normalizer⟩ =
         (toBar Q ⟨q, le_normalizer hq⟩)⁻¹ * toBar Q ⟨a, haN⟩ := by
       rw [← map_inv, ← map_mul]
@@ -335,7 +319,7 @@ theorem thm4Case3_of_map_mk (M : PSLModel Q) {a : G} (ha : a ∈ center G) (ha2 
   show π u ∈ (oddCoreIn Q).map π ↔ (u : G) ∈ oddCoreIn Q
   constructor
   · rintro ⟨y, hy, hyu⟩
-    have hyQT : y ∈ Q ⊔ T := mem_sup_left (oddCoreIn_le Q hy)
+    have hyQT : y ∈ Q ⊔ T := Subgroup.mem_sup_left (oddCoreIn_le Q hy)
     rw [← hinjQT hyQT (hUQT u.2) hyu]
     exact hy
   · intro hu
@@ -371,7 +355,7 @@ theorem false_of_mem_center
     refine ⟨E.map π, hKmap ▸ map_mono hEK, ?_, ?_⟩
     · rintro _ ⟨e, he, rfl⟩
       rw [← map_pow, hE2 e he, map_one]
-    · rw [card_map_of_injOn π (hinjK.mono hEK), hE4]
+    · rw [RankThree.PartTwo.Sec13.card_map_eq_of_injOn π (hinjK.mono hEK), hE4]
   have hne : twoPrimeLayerIn (Q.map π) ≠ oddCoreIn (Q.map π) := by
     intro h
     have h1 := odd_card_oddCoreIn (Q.map π)

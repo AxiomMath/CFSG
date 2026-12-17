@@ -12,8 +12,9 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyTw
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcToralityFive
 import CFSG.Fischer.Classification.Recognition.Basic
 public import Certificates.Certificate707001
-public import Certificates.Certificate707002
 public import Certificates.Data.E6TableT
+public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoDefs
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -33,20 +34,6 @@ private theorem q2cTE6_three_not_dvd {n : ℕ} (h3n : 3 ∣ 2 ^ n + 1) (h3m : 3 
     omega
   rw [heq] at hd
   exact (by norm_num : ¬ (3 : ℕ) ∣ 2) hd
-
-private theorem q2cTE6_labelIso_A5 {m : ℕ} {lab' : LargeEvenLabel}
-    (hiso : GGLabelIso lab' (⟨.A, 5, m⟩ : LargeEvenLabel)) :
-    lab' = ⟨.A, 5, m⟩ := by
-  unfold GGLabelIso at hiso
-  rcases hiso with h | h | h | h | h | h | h | h
-  · exact h
-  · exact False.elim (absurd h.2.1 (by simp))
-  · exact False.elim (absurd (congrArg LargeEvenLabel.rank h.2) (by norm_num))
-  · exact False.elim (absurd (congrArg LargeEvenLabel.tag h.2) (by simp))
-  · exact False.elim (absurd (congrArg LargeEvenLabel.tag h.2) (by simp))
-  · exact False.elim (absurd (congrArg LargeEvenLabel.tag h.2) (by simp))
-  · exact False.elim (absurd (congrArg LargeEvenLabel.rank h.2) (by norm_num))
-  · exact False.elim (absurd (congrArg LargeEvenLabel.tag h.1) (by simp))
 
 private theorem q2cTE6_e6TwoCompLabelT_iso_A5_false {m : ℕ} {lab' : LargeEvenLabel}
     (hc : TablePThreeKG.E6TwoCompLabelT lab')
@@ -131,7 +118,7 @@ private theorem q2cTE6_recipe {n m : ℕ} {Fld : Type} [Field Fld] [Finite Fld]
   have hchev : CFSG.Blueprint.ChevalleyExceptionalModel (q2cTE6G n Fld) .twistedE6 2 n :=
     ⟨⟨Nat.prime_two, hn, rfl⟩, twistedChevalleyModel_largeEven .E6 hFldcard⟩
   have hsimple : IsSimpleGroup (q2cTE6G n Fld) :=
-    CFSG.Timmesfeld.isSimpleGroup_of_lieModel (Or.inr (Or.inl ⟨rfl, by decide, hchev⟩))
+    Evidence.isSimpleGroup_of_lieModel (Or.inr (Or.inl ⟨rfl, by decide, hchev⟩))
   obtain ⟨hFinR, hcomm⟩ := q2c_twE6_recipe_perfect (n := n) hFldcard
   have : Finite (q2cTE6G n Fld) := hFinR
   have : Group.IsPerfect (q2cTE6G n Fld) := Group.isPerfect_def.mpr hcomm
@@ -195,7 +182,7 @@ private theorem q2cTE6_recipe {n m : ℕ} {Fld : Type} [Field Fld] [Finite Fld]
     have hc : (lab₁.tag = .E6 ∨ lab₁.tag = .twE6) ∧
         ∃ lab', LargeEvenInLambda2 lab' ∧ GGHasLabel lab' (↥J ⧸ Subgroup.center ↥J) ∧
           TablePThreeKG.E6CompLabel (2 ^ lab₁.n) lab' :=
-      TablePThreeKG.e6TwoLeaf_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun _ _ _ _ h => h.2.2.elim fun _ hh => hh) hraw₁)
     have hHas₁ : GGHasLabel lab₁ (q2cTE6G n Fld ⧸ Subgroup.center (q2cTE6G n Fld)) := by
       unfold GGHasLabel
@@ -218,7 +205,7 @@ private theorem q2cTE6_recipe {n m : ℕ} {Fld : Type} [Field Fld] [Finite Fld]
       exact ⟨K', inferInstance, inferInstance, hK', he⟩
     have hIso := ggLabelRigidInput_holds lab' (⟨.A, 5, m⟩ : LargeEvenLabel)
       (↥J ⧸ Subgroup.center ↥J) hΛ' hΛA hhas' hhasA
-    have heq' : lab' = ⟨.A, 5, m⟩ := q2cTE6_labelIso_A5 hIso
+    have heq' : lab' = ⟨.A, 5, m⟩ := ggLabelIso_a5_right hIso
     have hmn : m = n := by
       rcases hcompn with ⟨-, -, hp⟩ | ⟨-, -, hp⟩ | ⟨-, hp⟩ | ⟨hr2, hp, -⟩
       · rw [heq'] at hp
@@ -294,11 +281,6 @@ theorem q2c_twE6_three_false {p m : ℕ} {lab : LargeEvenLabel} (hlab : lab.tag 
       norm_num
   exact q2cTE6_recipe hFldcard h3n hm hpm u hu huo J hJ huniq K' hK' he
 
-private theorem q2cTE6_congr_congr_symm {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (f : MulAut H) : MulAut.congr e (MulAut.congr e.symm f) = f := by
-  refine MulEquiv.ext fun g => ?_
-  simp [MulAut.congr_apply, MulEquiv.trans_apply]
-
 theorem q2cTE6_five_transport {n m : ℕ} {Fld : Type} [Field Fld] [Finite Fld]
     (hFldcard : Nat.card Fld = (2 ^ n) ^ 2) (hm : 2 ≤ m)
     (u : MulAut (LargeEvenCenterQuot
@@ -330,7 +312,7 @@ theorem q2cTE6_five_transport {n m : ℕ} {Fld : Type} [Field Fld] [Finite Fld]
   let e : TwE6Delta.RecipeR Fld n ≃* ↥(graphFixedRootGroup TwistTag.E6 Fld σ.toRingHom) :=
     ε.symm
   let u' : MulAut ↥(graphFixedRootGroup TwistTag.E6 Fld σ.toRingHom) := MulAut.congr e u
-  have heu : MulAut.congr ε u' = u := q2cTE6_congr_congr_symm ε u
+  have heu : MulAut.congr ε u' = u := congr_congr_symm ε u
   have hu'i : u' ∈ (RecipeExcLang.twConj Fld σ).range :=
     (hε u').1 (by rw [heu]; exact hu)
   obtain ⟨w, hw⟩ := MonoidHom.mem_range.1 hu'i
@@ -362,15 +344,15 @@ theorem q2cTE6_five_transport {n m : ℕ} {Fld : Type} [Field Fld] [Finite Fld]
   have hpL : ((5 : ℕ) : AlgebraicClosure Fld) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne Nat.prime_two Nat.prime_five hFldcard (by norm_num)
   have hsmall : Tag.E6 = .G2 → 5 ≤ 5 ∨ 4 ≤ S.D.q := fun h => absurd h (by decide)
-  have hTame := langSetup_hTame_of_prime S Nat.prime_five hpL hsmall hT hap h1a
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_five hpL hsmall hT hap h1a
   let J' : Subgroup ↥(graphFixedRootGroup TwistTag.E6 Fld σ.toRingHom) := J.map e.toMonoidHom
   have hgg : ggAutFixedSubgroup u = fixSubgroup u := by
     ext x
     rw [mem_ggAutFixedSubgroup, mem_fixSubgroup]
   have hfix : (fixSubgroup u).map e.toMonoidHom = fixSubgroup u' :=
-    (fixSubgroup_congr e u).symm
+    (LocalAnalysis.GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e u).symm
   have hJ' : CFSG.Open.IsComponentOf J' (fixSubgroup u') := by
-    have h := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv e hJ
+    have h := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map e hJ
     rw [hgg] at h
     rw [hfix] at h
     exact h

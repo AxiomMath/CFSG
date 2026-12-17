@@ -12,81 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType CFSG.LieType.Chevalley CFSG.LieType.B
   CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag CFSG.LieType.RootSystem
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootVec_fixed_of_simple
-    {h : Module.End K (RootModule τ K)}
-    (hn : ∀ i, h * (weylElt τ K i 1 : Module.End K (RootModule τ K)) =
-      (weylElt τ K i 1 : Module.End K (RootModule τ K)) * h)
-    (hs : ∀ j, h (rootVec τ K (Pi.single j 1)) = rootVec τ K (Pi.single j 1))
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) : h (rootVec τ K α) = rootVec τ K α := by
-  induction hα with
-  | basis j => exact hs j
-  | reflect i hv ih => exact rootVec_fixed_reflect (hn i) hv ih
-
-theorem commute_weylElt
-    {h : Module.End K (RootModule τ K)} {i : Fin τ.rank}
-    (hx : h * xOp τ K i 1 = xOp τ K i 1 * h) (hy : h * yOp τ K i (-1) = yOp τ K i (-1) * h) :
-    h * (weylElt τ K i 1 : Module.End K (RootModule τ K)) =
-      (weylElt τ K i 1 : Module.End K (RootModule τ K)) * h := by
-  have hw : (weylElt τ K i 1 : Module.End K (RootModule τ K)) =
-      xOp τ K i 1 * yOp τ K i (-1) * xOp τ K i 1 := by
-    rw [coe_weylElt, inv_one, Units.val_one]
-  rw [hw]
-  calc h * (xOp τ K i 1 * yOp τ K i (-1) * xOp τ K i 1)
-      = (h * xOp τ K i 1) * yOp τ K i (-1) * xOp τ K i 1 := by simp only [mul_assoc]
-    _ = xOp τ K i 1 * (h * yOp τ K i (-1)) * xOp τ K i 1 := by
-      rw [hx]
-      simp only [mul_assoc]
-    _ = xOp τ K i 1 * yOp τ K i (-1) * (h * xOp τ K i 1) := by
-      rw [hy]
-      simp only [mul_assoc]
-    _ = xOp τ K i 1 * yOp τ K i (-1) * xOp τ K i 1 * h := by
-      rw [hx]
-      simp only [mul_assoc]
-
-theorem rootVec_fixed_of_foldr
-    {h : Module.End K (RootModule τ K)}
-    (hn : ∀ i, h * (weylElt τ K i 1 : Module.End K (RootModule τ K)) =
-      (weylElt τ K i 1 : Module.End K (RootModule τ K)) * h)
-    {v : Fin τ.rank → ℤ} (hv : IsRoot τ v) (u : List (Fin τ.rank))
-    (hfix : h (rootVec τ K (u.foldr (reflect τ) v)) = rootVec τ K (u.foldr (reflect τ) v)) :
-    h (rootVec τ K v) = rootVec τ K v := by
-  induction u with
-  | nil => exact hfix
-  | cons i u ih =>
-    apply ih
-    have hβ : IsRoot τ (u.foldr (reflect τ) v) := by
-      clear ih hfix
-      induction u with
-      | nil => exact hv
-      | cons j u ih' => exact .reflect j ih'
-    have := rootVec_fixed_reflect (hn i) (.reflect i hβ) hfix
-    rwa [reflect_reflect] at this
-
-theorem eq_one_of_fixes_simple
-    {h : Module.End K (RootModule τ K)}
-    (hx : ∀ i, h * xOp τ K i 1 = xOp τ K i 1 * h)
-    (hy : ∀ i, h * yOp τ K i (-1) = yOp τ K i (-1) * h)
-    (hs : ∀ j, h (rootVec τ K (Pi.single j 1)) = rootVec τ K (Pi.single j 1)) : h = 1 := by
-  have hr : ∀ α, IsRoot τ α → h (rootVec τ K α) = rootVec τ K α :=
-    fun α hα => rootVec_fixed_of_simple (fun i => commute_weylElt (hx i) (hy i)) hs hα
-  refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
-  rcases b with i | ⟨α, hα⟩
-  · change h (hVec τ K i) = hVec τ K i
-    have key := congrArg (fun f : Module.End K (RootModule τ K) =>
-      f (rootVec τ K (-Pi.single i 1))) (hx i)
-    simp only [mul_apply_eq_comp, hr _ (isRoot_neg_single τ i), xOp_rootVec_neg_single',
-      one_smul, one_pow, map_add, hr _ (isRoot_single τ i)] at key
-    exact add_left_cancel (add_right_cancel key)
-  · rw [← rootVec_eq_single hα]
-    exact hr α hα
-
-theorem wordProd_smul {τ : Tag} (l : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd l • v = l.foldr (reflect τ) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 theorem mem_shortModule_of_mem
     (hp : (ReeTag.F4.prime : K) = 0) {g : ModGL ReeTag.F4.tag K}
     (hg : g ∈ adjointGroup ReeTag.F4.tag K) {v : RootModule ReeTag.F4.tag K} (hv : v ∈
@@ -157,7 +82,7 @@ theorem shortKernel_normal
 theorem negOne_smul_single (i : Fin ReeTag.F4.tag.rank) :
     ReeTag.F4.negOne • (Pi.single i 1 : Fin ReeTag.F4.tag.rank → ℤ) = -Pi.single i 1 := by
   rw [show ReeTag.F4.negOne = (coxeterSystem ReeTag.F4.tag).wordProd ReeTag.F4.negOneWord from rfl,
-    wordProd_smul]
+    HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert i
   decide +kernel
 
@@ -221,7 +146,7 @@ theorem rootVec_single_fixed
       induction (ReeTag.F4.longWitness j).1 with
       | nil => exact .basis j
       | cons i u ih => exact .reflect i ih
-    exact rootVec_fixed_of_foldr hn (.basis j) _ (rootVec_fixed_of_witness hh (hx _) hα h1 h2
+    exact Ree.rootVec_fixed_of_foldr hn (.basis j) _ (Ree.rootVec_fixed_of_witness hh (hx _) hα h1 h2
       (isRoot_of_memDec h3) (not_isRoot_of_memDec h5) (hI _ (mem_shortRoots_of_memDec h3 h4)))
 
 theorem shortKernel_le_B
@@ -256,7 +181,7 @@ theorem preservesWeights_of_mem_shortKernel
       ReeTag.F4.shortKernel K := by
     have := (shortKernel_normal hp).conj_mem _ hg (n : adjointGroup ReeTag.F4.tag K)⁻¹
     rwa [inv_inv] at this
-  exact preservesWeights_of_isUpper n hn' (isUpper_of_mem_B S (shortKernel_le_B S hp hg))
+  exact Ree.preservesWeights_of_isUpper n hn' (isUpper_of_mem_B S (shortKernel_le_B S hp hg))
     (isUpper_of_mem_B S (shortKernel_le_B S hp hc))
 
 theorem commute_of_mem_shortKernel
@@ -268,7 +193,7 @@ theorem commute_of_mem_shortKernel
   have hz : g * x * g⁻¹ * x⁻¹ ∈ ReeTag.F4.shortKernel K := by
     have := mul_mem hg ((shortKernel_normal hp).conj_mem _ (inv_mem hg) x)
     rwa [← mul_assoc, ← mul_assoc] at this
-  exact commute_of_preservesWeights (preservesWeights_of_mem_shortKernel S hp hg)
+  exact Ree.commute_of_preservesWeights (preservesWeights_of_mem_shortKernel S hp hg)
     (preservesWeights_of_mem_shortKernel S hp (inv_mem hg))
     (preservesWeights_of_mem_shortKernel S hp hz) (raisesHeight_of_mem_X S hs hx)
 
@@ -289,9 +214,9 @@ theorem shortKernel_eq_bot_of_rootSubgroups
       (s := -1) (by simp [simpleRoot])
       ((S.mem_neg_simple i (yElement i (-1))).2 ⟨-1, rfl⟩))
     rwa [map_mul, map_mul] at this
-  have h1 : glRep _ g = 1 := eq_one_of_fixes_simple hx hy
+  have h1 : glRep _ g = 1 := Ree.eq_one_of_fixes_simple hx hy
     (rootVec_single_fixed (preservesWeights_of_mem_shortKernel S hp hg) hx
-      (fun i => commute_weylElt (hx i) (hy i))
+      (fun i => Ree.commute_weylElt (hx i) (hy i))
       (fun β hβ => hg _ (rootVec_mem_shortModule hβ)))
   exact glRep_injective _ (by rw [h1, map_one])
 

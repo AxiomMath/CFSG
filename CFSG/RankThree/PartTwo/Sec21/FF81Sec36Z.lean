@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF81Sec36C
 import CFSG.RankThree.PartTwo.Sec21.FF79KOneFive
 public import CFSG.RankThree.PartTwo.Sec21.FF81Sec36Loc
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -16,18 +19,9 @@ namespace S36
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem two_pow_mod_three (n : ℕ) : 2 ^ n % 3 = if n % 2 = 0 then 1 else 2 := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      rw [pow_succ, Nat.mul_mod, ih]
-      rcases Nat.mod_two_eq_zero_or_one n with h | h
-      · rw [ite_eq_left h, ite_eq_right (by omega)]
-      · rw [ite_eq_right (by omega), ite_eq_left (by omega)]
-
 theorem two_pow_odd_of_modEq {n : ℕ} (h : 2 ^ n ≡ 2 [MOD 3]) : n % 2 = 1 := by
   have h' : 2 ^ n % 3 = 2 := h
-  rw [two_pow_mod_three] at h'
+  rw [tc_two_pow_mod_three] at h'
   split_ifs at h' with h2 <;> omega
 
 theorem card_eq_two_pow {X : Subgroup G} (hX : IsPGroup 2 X) : ∃ n, Nat.card X = 2 ^ n :=
@@ -74,7 +68,7 @@ theorem eq_of_card_dvd_two_mul {Y K : Subgroup G} (hY : IsPGroup 2 Y) (hKY : K �
   · exfalso
     rw [hd, hn] at hYK
     have h1 : 2 ^ n * 2 % 3 = 2 ^ n % 3 := hYK
-    rw [Nat.mul_mod, two_pow_mod_three] at h1
+    rw [Nat.mul_mod, tc_two_pow_mod_three] at h1
     split_ifs at h1 <;> omega
 
 theorem le_cen_of_comm_mem {Y : Subgroup G} (hY : IsPGroup 2 Y) {t t₀ x : G}
@@ -171,7 +165,7 @@ theorem cenS_hyp_inf_cen (hB : FF81Basis b L B b₁ b₂ b₃) (i : Fin 13) :
       rw [← hB.ε3_smul, ← hB.ε3_add, sub_add_cancel]
     have hA : ε3 b₁ b₂ b₃ (w - d • hypZ i) ∈ hyp b₁ b₂ b₃ i := by
       refine (hB.mem_hyp i _).2 ?_
-      rw [vec3_eta w]
+      rw [eq_vec_three w]
       exact dot_sub_hypZ i _ _ _
     have h1 : ε3 b₁ b₂ b₃ (w - d • hypZ i) * c = c * ε3 b₁ b₂ b₃ (w - d • hypZ i) :=
       Subgroup.mem_centralizer_iff.mp hcA _ hA
@@ -226,7 +220,7 @@ theorem filter_y : Finset.univ.filter (fun i : Fin 13 => dot (hypF i) ![1, 1, 0]
     {2, 4, 11, 12} := by decide
 
 omit [Finite G] in
-theorem ε3_y : ε3 b₁ b₂ b₃ ![1, 1, 0] = b₁ * b₂ := by simp [ε3, val_one3]
+theorem ε3_y : ε3 b₁ b₂ b₃ ![1, 1, 0] = b₁ * b₂ := by simp [ε3, CFSG.val_one3]
 
 theorem exp_identities (hB : FF81Basis b L B b₁ b₂ b₃) {X : Subgroup G} (hXp : IsPGroup 2 X)
     (hX : L ≤ Nor X) :

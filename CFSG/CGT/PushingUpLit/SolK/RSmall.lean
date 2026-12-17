@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolK.Kernel
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,7 +30,7 @@ theorem RSmall.central (hR : RSmall S) {m r : G} (hm : m ∈ M) (hr : r ∈ rOf 
       have h2 := congrArg (fun t => m⁻¹ * t * m) h1
       simpa [mul_assoc] using h2)
     have hne' : (⟨r, hr⟩ : ↥(rOf M X)) ≠ 1 := fun h => hr1 (congrArg Subtype.val h)
-    exact congrArg Subtype.val (eq_of_card_le_two hR hne hne')
+    exact congrArg Subtype.val (eq_of_ne_one_of_card_le_two hR hne hne')
 
 theorem RSmall.sq (hR : RSmall S) {r : G} (hr : r ∈ rOf M X) : r ^ 2 = 1 := by
   by_contra h
@@ -38,7 +39,7 @@ theorem RSmall.sq (hR : RSmall S) {r : G} (hr : r ∈ rOf M X) : r ^ 2 = 1 := by
   have hr1 : (⟨r, hr⟩ : ↥(rOf M X)) ≠ 1 := fun h' => h (by
     have : r = 1 := congrArg Subtype.val h'
     rw [this]; simp)
-  have := eq_of_card_le_two hR hne hr1
+  have := eq_of_ne_one_of_card_le_two hR hne hr1
   have h3 : r ^ 2 = r := congrArg Subtype.val this
   apply hr1
   apply Subtype.ext

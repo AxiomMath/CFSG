@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkP89J2Norm
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -18,7 +20,7 @@ theorem pPrimeCoreOf_le_M_of_plane {D M Q : Subgroup G}
     (hQpow : ∀ q : ↥Q, q ^ 2 = 1) (hQM : ∀ q ∈ Q, q ≠ 1 → centralizer ({q} : Set G) ≤ M) :
     pPrimeCoreOf 2 D ≤ M := by
   have hKodd : ¬ 2 ∣ Nat.card ↥(pPrimeCoreOf 2 D) := by
-    have hodd := TwoThin.card_pPrimeCoreOf_odd D
+    have hodd := Stage2.Signalizer.L52Two.odd_card_O D
     rw [Nat.odd_iff] at hodd
     omega
   have hgen := CFSG.RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane
@@ -34,7 +36,7 @@ theorem v_mem_cent (v : G) : v ∈ centralizer ({v} : Set G) :=
 omit [Finite G] in
 theorem pPrimeCoreOf_cent_le (v : G) :
     pPrimeCoreOf 2 (centralizer ({v} : Set G)) ≤ centralizer ({v} : Set G) :=
-  TwoThin.pPrimeCoreOf_le _
+  Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _
 
 omit [Finite G] in
 theorem mem_normalizer_pPrimeCoreOf_cent {v c : G} (hc : c ∈ centralizer ({v} : Set G)) :
@@ -102,7 +104,7 @@ theorem U1_le_R : pPrimeCoreOf 2 (centralizer ({v} : Set G)) ≤ pPrimeCoreOf 2 
     rw [h1, map_mul, map_mul, map_inv]
   have hOodd : Odd (Nat.card ↥(imgM M (pPrimeCoreOf 2 (centralizer ({v} : Set G))))) := by
     have hdvd := Subgroup.card_dvd_of_surjective (f := toImgM hU1M) (toImgM_surjective hU1M)
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd (centralizer ({v} : Set G))) hdvd
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (centralizer ({v} : Set G))) hdvd
   have hEcomm : ∀ x ∈ imgM M (pPrimeCoreOf 2 (centralizer ({v} : Set G))), ∀ e ∈ Ebar,
       x * e = e * x := by
     intro x hx e he
@@ -172,23 +174,23 @@ theorem card_normal_two_le (hnot : ¬ centralizer ({v} : Set G) ≤ M)
     rw [hV]
     exact mem_preimgM_iff.2 ⟨v_mem_cent v, hz⟩
   have hVnorm : centralizer ({v} : Set G) ≤ normalizer (V : Set G) := fun c hc =>
-    CFSG.GH74.Generic.S45.EvSpor.mem_normalizer_of_conj_le (hVn c hc)
+    mem_normalizer_of_forall (hVn c hc)
   have hcardV : Nat.card ↥V =
       Nat.card ↥N * Nat.card ↥(pPrimeCoreOf 2 (centralizer ({v} : Set G))) := by
     rw [card_eq_card_imgM_mul (M := centralizer ({v} : Set G)) hVC, hV, imgM_preimgM,
       inf_eq_right.2 (hV ▸ hU1V)]
   have hU1odd : Odd (Nat.card ↥(pPrimeCoreOf 2 (centralizer ({v} : Set G)))) :=
-    TwoThin.card_pPrimeCoreOf_odd _
+    Stage2.Signalizer.L52Two.odd_card_O _
   have hfactV : (Nat.card ↥V).factorization 2 = k := by
-    rw [hcardV, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-      C3.Layer1.Back.Setup91.factorization_two_of_odd hU1odd, hk,
+    rw [hcardV, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+      factorization_two_of_odd hU1odd, hk,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hWC : IsSylowOf 2 W (centralizer ({v} : Set G)) := h.W_syl.of_le h.W_le_C le_top
   have hWV : IsSylowOf 2 (W ⊓ V) V := hWC.inf_of_le_normalizer hVC hVnorm
   have hcardWV : Nat.card ↥(W ⊓ V) = Nat.card ↥N := by
     rw [hWV.card_eq, hfactV, hk]
-  have hRodd : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := TwoThin.card_pPrimeCoreOf_odd M
+  have hRodd : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := Stage2.Signalizer.L52Two.odd_card_O M
   obtain ⟨V0, hV0⟩ : ∃ V0 : Subgroup G, V0 = V ⊓ M := ⟨_, rfl⟩
   have hV0M : V0 ≤ M := hV0 ▸ inf_le_right
   have hV0V : V0 ≤ V := hV0 ▸ inf_le_left
@@ -253,7 +255,7 @@ theorem card_normal_two_le (hnot : ¬ centralizer ({v} : Set G) ≤ M)
     h.W_syl.of_le (le_inf h.W_le_C h.W_le) le_top
   have hV0norm : centralizer ({v} : Set G) ⊓ M ≤ normalizer (V0 : Set G) := by
     intro c hc
-    refine CFSG.GH74.Generic.S45.EvSpor.mem_normalizer_of_conj_le fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hxV := hV0V hx
     have hxM := hV0M hx
     rw [hV0, Subgroup.mem_inf]
@@ -266,8 +268,8 @@ theorem card_normal_two_le (hnot : ¬ centralizer ({v} : Set G) ≤ M)
     Odd.of_dvd_nat hRodd (Subgroup.card_dvd_of_le inf_le_right)
   obtain ⟨j, hj⟩ := hVm2.exists_card_eq
   have hfactV0 : (Nat.card ↥V0).factorization 2 = j := by
-    rw [hcardV0, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-      C3.Layer1.Back.Setup91.factorization_two_of_odd hV0Rodd, hj,
+    rw [hcardV0, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+      factorization_two_of_odd hV0Rodd, hj,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hcardWVm : Nat.card ↥(W ⊓ V) = Nat.card ↥(imgM M V0) := by

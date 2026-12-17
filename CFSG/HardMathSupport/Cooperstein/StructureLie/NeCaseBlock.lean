@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Cooperstein.StructureLie.Transvection
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.ShortCommutator
 public import CFSG.LocalAnalysis.AGLEmbedding.AscTenThreeModule
 public import CFSG.Quasithin.Background.D14Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -46,19 +48,6 @@ theorem mem_ker_barIncl (hK : K ≤ X) {l : ↥K} :
     have : y = ⟨l, hK l.2⟩ := Subtype.ext hyl
     subst this
     exact (QuotientGroup.eq_one_iff _).mpr hy
-
-theorem barM_self (X : Subgroup G) : barM X X = ⊤ := by
-  rw [eq_top_iff]
-  intro γ _
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective γ
-  exact barHom_mem_barM x.2
-
-theorem barM_perfect {X K : Subgroup G} (hK : K ≤ X) (hperf : ⁅K, K⁆ = K) :
-    ⁅barM X K, barM X K⁆ = barM X K := by
-  have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hperf
-  have : Group.IsPerfect (barIncl X hK).range := Group.IsPerfect.range _
-  have h := Subgroup.isPerfect_iff.mp this
-  rwa [range_barIncl] at h
 
 end BarIncl
 
@@ -128,14 +117,14 @@ theorem yh_le_normalizer (hbot : EightNineBotCase)
         (IsSubnormal.step hY1 hY3 (IsSubnormal.step (neY_le_neX1 S L) hY1n (IsSubnormal.refl _)))
     have hbsub : IsSubnormal (barM (neX1 S L) (perfectCore Yh)) ⊤ := by
       have := isSubnormal_barM hsub (le_refl (neX1 S L))
-      rwa [barM_self] at this
+      rwa [AGLEmbeddingD2.McLaughlin.barM_self_eq_top] at this
     have hW : IsWeakSBlock (neX1 S L) S (perfectCore Yh) :=
       ⟨⟨hL1X1, hsub, perfectCore_perfect Yh,
-        ⟨le_top, hbsub, open_isQuasisimple_of_mulEquiv e.symm
-          (open_isQuasisimple_of_isQuasisimple hQ'qs)⟩⟩, hnot⟩
+        ⟨le_top, hbsub, RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm
+          (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hQ'qs)⟩⟩, hnot⟩
     have hcl : IsClassicalTwoOrG2 (↥(barM (neX1 S L) (perfectCore Yh)) ⧸
         Subgroup.center ↥(barM (neX1 S L) (perfectCore Yh))) :=
-      CFSG.HardMathSupport.Cooperstein.Proving.isClassicalTwoOrG2_of_mulEquiv
+      AGLEmbedding.isClassicalTwoOrG2_of_iso
         (QuotientGroup.congr (Subgroup.center _) (Subgroup.center Q') e
           (Subgroup.map_center_eq e)).symm hQ'cl
     have hbot0 : barM (neX1 S L) (S ⊓ perfectCore Yh) = ⊥ := by
@@ -190,7 +179,7 @@ theorem yh_le_normalizer (hbot : EightNineBotCase)
       exact barHom_comm_iff.mpr (hcommQ (z : G) hzR (x : G) hxL1)
     have hbotL1 : barM X (perfectCore Yh) = ⊥ :=
       perfect_eq_bot_of_decomp (isPGroup_barM (hA.twoRadical.isPGroup.to_le inf_le_left))
-        (barM_mono inf_le_right) (barM_perfect hL1X (perfectCore_perfect Yh)) hdec
+        (AGLEmbedding.barM_mono inf_le_right) (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hL1X (perfectCore_perfect Yh)) hdec
     apply hnot
     intro l hl
     have hlX : l ∈ X := hL1X hl

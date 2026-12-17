@@ -4,6 +4,11 @@ public import Mathlib.GroupTheory.PGroup
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
 import CFSG.RankThree.PartOne.K1327.Trick
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -20,24 +25,11 @@ private theorem l34c_mem_normalizer_iSup {ι : Type} {H : ι → Subgroup G} {g 
   rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_iSup]
   exact iSup_congr fun i => mem_normalizer_iff_map_conj_eq.mp (h i)
 
-private theorem l34c_mem_normalizer_sup {H₁ H₂ : Subgroup G} {g : G}
-    (h₁ : g ∈ normalizer (H₁ : Set G)) (h₂ : g ∈ normalizer (H₂ : Set G)) :
-    g ∈ normalizer ((H₁ ⊔ H₂ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_sup, mem_normalizer_iff_map_conj_eq.mp h₁,
-    mem_normalizer_iff_map_conj_eq.mp h₂]
-
-private theorem l34c_mem_normalizer_inf {H₁ H₂ : Subgroup G} {g : G}
-    (h₁ : g ∈ normalizer (H₁ : Set G)) (h₂ : g ∈ normalizer (H₂ : Set G)) :
-    g ∈ normalizer ((H₁ ⊓ H₂ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at h₁ h₂ ⊢
-  intro h
-  simpa only [SetLike.mem_coe, mem_inf] using and_congr (h₁ h) (h₂ h)
-
 private theorem l34c_le_of_le_sup_commutator [Finite G] {p : ℕ} [Fact p.Prime]
     {K H : Subgroup G} (hK : IsPGroup p K) (hHK : H ≤ K) (hle : K ≤ H ⊔ ⁅K, K⁆) : K ≤ H := by
   have : Fact (IsPGroup p K) := ⟨hK⟩
   have hKK : ⁅K, K⁆ ≤ K :=
-    CFSG.LargeEvenClassification.Helpers.commutator_le_of_normalized K K le_normalizer
+    commutator_le_of_normalized K K le_normalizer
   have hcomm : (⁅K, K⁆ : Subgroup G).subgroupOf K = _root_.commutator K := by
     have hmap : ⁅K, K⁆ = (_root_.commutator K).map K.subtype := by
       rw [_root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype]
@@ -49,7 +41,7 @@ private theorem l34c_le_of_le_sup_commutator [Finite G] {p : ℕ} [Fact p.Prime]
       _ = H.subgroupOf K ⊔ _root_.commutator K := by rw [subgroupOf_sup hHK hKK, hcomm]
       _ ≤ H.subgroupOf K ⊔ frattini K :=
         sup_le_sup_left (CFSG.commutator_le_frattini_of_isPGroup (p := p)) _
-  exact subgroupOf_eq_top.mp (CFSG.lemma_1_7_a (p := p) _ htop)
+  exact subgroupOf_eq_top.mp (frattini_nongenerating_of_isPGroup (p := p) _ htop)
 
 private theorem l34c_le_of_commutator_eq [Finite G] {p : ℕ} [Fact p.Prime] {K A H : Subgroup G}
     (hK : IsPGroup p K) (hAK : A ≤ normalizer (K : Set G)) (hKA : ⁅K, A⁆ = K) (hHK : H ≤ K)
@@ -57,11 +49,11 @@ private theorem l34c_le_of_commutator_eq [Finite G] {p : ℕ} [Fact p.Prime] {K 
     K ≤ H := by
   set D : Subgroup G := H ⊔ ⁅K, K⁆
   have hKK : ⁅K, K⁆ ≤ K :=
-    CFSG.LargeEvenClassification.Helpers.commutator_le_of_normalized K K le_normalizer
+    commutator_le_of_normalized K K le_normalizer
   have hDK : D ≤ K := sup_le hHK hKK
   have hAD : ∀ a ∈ A, ∀ d ∈ D, a * d * a⁻¹ ∈ D := fun a ha d hd =>
-    (mem_normalizer_iff.mp (l34c_mem_normalizer_sup (hAH ha)
-      (CFSG.LargeEvenClassification.Helpers.normalizes_commutator_pair A K K hAK hAK ha)) d).mp hd
+    (mem_normalizer_iff.mp (mem_normalizer_sup_of_mem (hAH ha)
+      (normalizes_commutator_pair A K K hAK hAK ha)) d).mp hd
   have hKD : ∀ k ∈ K, ∀ d ∈ D, k * d * k⁻¹ ∈ D := by
     intro k hk d hd
     have he : k * d * k⁻¹ = ⁅k, d⁆ * d := by rw [commutatorElement_def]; group
@@ -117,14 +109,14 @@ theorem l34_stepF [Finite G] {S₁ U M : Subgroup G} {x : G} (hS₁ : IsPGroup 2
   have hKK := CFSG.LargeEvenClassification.Helpers.coprime_normalized_commutator_idempotent
     Nat.prime_three (zpowers x) S₁ hx3 hS3 hxS
   set K : Subgroup G := ⁅S₁, zpowers x⁆
-  have hKS : K ≤ S₁ := CFSG.LargeEvenClassification.Helpers.commutator_le_of_normalized S₁ _ hxS
+  have hKS : K ≤ S₁ := commutator_le_of_normalized S₁ _ hxS
   have hUx : U ≤ normalizer (zpowers x : Set G) := by
     intro u hu
     refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun g hg => ?_)
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
     exact (Commute.zpow_left (hUab x hxU u hu) k).eq
   have hUK : U ≤ normalizer (K : Set G) :=
-    CFSG.LargeEvenClassification.Helpers.normalizes_commutator_pair U S₁ (zpowers x) hUS hUx
+    normalizes_commutator_pair U S₁ (zpowers x) hUS hUx
   have hK3 : ¬ 3 ∣ Nat.card K := fun h => hS3 (h.trans (card_dvd_of_le hKS))
   have hUe : CFSG.Open.IsElemAbelian 3 U :=
     ⟨⟨⟨fun a b => Subtype.ext (hUab a a.2 b b.2)⟩⟩, hU⟩
@@ -135,7 +127,7 @@ theorem l34_stepF [Finite G] {S₁ U M : Subgroup G} {x : G} (hS₁ : IsPGroup 2
   have hHM : H ≤ M := iSup_le fun u => inf_le_right.trans (hC u.1 u.2.1 u.2.2)
   have hxH : zpowers x ≤ normalizer (H : Set G) := by
     refine zpowers_le.mpr (l34c_mem_normalizer_iSup fun u =>
-      l34c_mem_normalizer_inf (hUK hxU) (le_normalizer ?_))
+      WeakClosure81.seven_twelve_root_mem_normalizer_inf (hUK hxU) (le_normalizer ?_))
     exact mem_centralizer_singleton_iff.mpr (hUab x hxU u.1 u.2.1)
   have hgen : K ≤ K ⊓ centralizer (zpowers x : Set G) ⊔ H := by
     refine hgen0.trans (iSup_le fun b => ?_)

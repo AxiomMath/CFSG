@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLCtC1a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -36,20 +37,6 @@ theorem fitK1_conj_pow_mem (K : Subgroup G) {g : G} (hg : ∀ a ∈ K, g * a * g
     have h2 : g ^ (n + 1) * a * (g ^ (n + 1))⁻¹ = g ^ n * (g * a * g⁻¹) * (g ^ n)⁻¹ := by
       rw [pow_succ, mul_inv_rev]; simp only [mul_assoc]
     rwa [h2]
-
-theorem fitK1_mem_normalizer [Finite G] {K : Subgroup G} {g : G} (hg : ∀ a ∈ K, g * a * g⁻¹ ∈ K) :
-    g ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro a
-  refine ⟨fun ha => hg a ha, fun h => ?_⟩
-  have hpos : 0 < orderOf g := orderOf_pos g
-  have hinv : g ^ (orderOf g - 1) = g⁻¹ := by
-    refine (inv_eq_of_mul_eq_one_right ?_).symm
-    rw [← pow_succ', Nat.sub_add_cancel hpos, pow_orderOf_eq_one]
-  have h2 := fitK1_conj_pow_mem K hg (orderOf g - 1) _ h
-  rw [hinv, inv_inv] at h2
-  have h3 : g⁻¹ * (g * a * g⁻¹) * g = a := by group
-  rwa [h3] at h2
 
 end Aux
 
@@ -167,7 +154,7 @@ theorem fit_K1_side (hA1 : SPLFitA1) {G : Type} [Group G] [Finite G] (D : SPLNot
       Odd.of_dvd_nat hYodd (Subgroup.orderOf_dvd_natCard Y hy)
     have hyC : y ∈ D.C := (hYle hy).1
     exact mem_fitK1N.mpr ⟨hYle hy,
-      fitK1_mem_normalizer (fitK1_normalizes_of_odd D hs hu₁ hu₁sq hyC hodd)⟩
+      mem_normalizer_of_forall_conj_mem (fitK1_normalizes_of_odd D hs hu₁ hu₁sq hyC hodd)⟩
   have hWodd : Odd (Nat.card ↥(Y.subgroupOf (fitK1N D u))) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYN).toEquiv]
     exact hYodd

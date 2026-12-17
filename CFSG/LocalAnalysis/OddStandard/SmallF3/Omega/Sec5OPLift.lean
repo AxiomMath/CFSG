@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OPW
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OPGen
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OP6Core
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516Tools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,7 +62,7 @@ theorem sec5op_lift_odd (hyp : Sec5OPHyp t z T π) (c : Sec5GBar (sec5op_Tb z T 
       sec5op_cls hyp ⟨y, hy⟩ = c := by
   have htY : t ∈ sec5op_Y t z := sec5op_t_mem_Y t z
   obtain ⟨y0, hy0⟩ := sec5op_cls_surjective hyp c
-  obtain ⟨g, hgodd, hgimg⟩ := CFSG.ComponentClassification.GSThmB.exists_pow_odd_orderOf_map_eq
+  obtain ⟨g, hgodd, hgimg⟩ := exists_odd_pow_map_eq
     (sec5op_cls hyp) y0 (by rwa [hy0])
   let y1 : G := (y0 ^ g : ↥(sec5op_Y t z))
   have hy1 : y1 ∈ sec5op_Y t z := (y0 ^ g).2

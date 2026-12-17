@@ -13,6 +13,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_9
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.NoncyclicAbelianPGroup
 import Mathlib.Data.Nat.Factorization.PrimePow
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 namespace CFSG
 end CFSG
@@ -29,28 +30,6 @@ open PFchapter1section3
 -/
 
 /- Checked Bruhat-cover portion of Chapter I, Section 3, Lemma 4. -/
-
-private theorem lemma_4_braid_of_order_three_involutions
-    {G : Type*} [Group G] {s t : G}
-    (hs : IsInvolution s) (ht : IsInvolution t)
-    (hst : orderOf (s * t) = 3) :
-    t * s * t = s * t * s := by
-  have ht2 : t * t = 1 := by
-    simpa [pow_two] using ht.sq_eq_one
-  have hs_inv : s⁻¹ = s := hs.inv_eq_self
-  have ht_inv : t⁻¹ = t := ht.inv_eq_self
-  have hpow : (s * t) ^ 3 = 1 := by
-    simpa [hst] using pow_orderOf_eq_one (s * t)
-  have hinv : (s * t)⁻¹ = (s * t) ^ 2 := by
-    calc
-      (s * t)⁻¹ = (s * t)⁻¹ * 1 := by simp
-      _ = (s * t)⁻¹ * ((s * t) ^ 3) := by rw [hpow]
-      _ = (s * t) ^ 2 := by simp [pow_succ, mul_assoc]
-  calc
-    t * s * t = (s * t)⁻¹ * t := by
-      simp [mul_inv_rev, hs_inv, ht_inv, mul_assoc]
-    _ = (s * t) ^ 2 * t := by rw [hinv]
-    _ = s * t * s := by simp [pow_two, ht2, mul_assoc]
 
 private theorem lemma_4_rightConjugate_Q0_mem_of_K
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -267,23 +246,6 @@ private theorem lemma_4_q0K_mul_union_mem_union
   · exact
       lemma_4_q0K_mul_q0KtQ0_mem_union H D Q K V W Q0 S Q1 t s hsec
         q k q₂ k₂ r₂ hq hk hq₂ hk₂ hr₂
-
-private theorem lemma_4_q0KUnionQ0KtQ0_subset_generated
-    {G : Type*} [Group G] (Q0 K : Subgroup G) (t : G) :
-    q0KUnionQ0KtQ0 Q0 K t ⊆ (psl2GeneratedSubgroup Q0 K t : Set G) := by
-  intro x hx
-  let L : Subgroup G := psl2GeneratedSubgroup Q0 K t
-  have hQ0_le : Q0 ≤ L := by
-    intro q hq
-    exact Subgroup.subset_closure (Or.inl (Or.inl hq))
-  have hK_le : K ≤ L := by
-    intro k hk
-    exact Subgroup.subset_closure (Or.inl (Or.inr hk))
-  have ht_mem : t ∈ L := Subgroup.subset_closure (Or.inr rfl)
-  rcases hx with ⟨q, k, hq, hk, rfl⟩ | ⟨q, k, q', hq, hk, hq', rfl⟩
-  · exact L.mul_mem (hQ0_le hq) (hK_le hk)
-  · simpa [mul_assoc] using
-      L.mul_mem (L.mul_mem (L.mul_mem (hQ0_le hq) (hK_le hk)) ht_mem) (hQ0_le hq')
 
 private theorem lemma_4_t_conjugate_Q0_subset_union_of_braid
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -587,21 +549,6 @@ private theorem lemma_4_union_inv_mem_union
             rw [ht_sq]
             group
 
-private theorem lemma_4_generator_mem_union
-    {G : Type*} [Group G] (Q0 K : Subgroup G) (t : G) :
-    ∀ x : G,
-      x ∈ ((Q0 : Set G) ∪ (K : Set G) ∪ ({t} : Set G)) →
-        x ∈ q0KUnionQ0KtQ0 Q0 K t := by
-  intro x hx
-  rcases hx with (hxQ0 | hxK) | hxT
-  · left
-    exact ⟨x, 1, hxQ0, K.one_mem, by simp⟩
-  · left
-    exact ⟨1, x, Q0.one_mem, hxK, by simp⟩
-  · right
-    refine ⟨1, 1, 1, Q0.one_mem, K.one_mem, Q0.one_mem, ?_⟩
-    simpa using hxT
-
 private theorem lemma_4_generated_subgroup_le_union_of_braid_obligation
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q K V W Q0 S Q1 : Subgroup G) (t s : G)
@@ -629,7 +576,7 @@ private theorem lemma_4_generated_subgroup_le_union_of_braid_obligation
   exact
     Subgroup.closure_induction
       (p := fun g _ => g ∈ q0KUnionQ0KtQ0 Q0 K t)
-      (fun y hy => lemma_4_generator_mem_union Q0 K t y hy)
+      (fun y hy => PFchapter1section3.lemma_4_generator_mem_union Q0 K t y hy)
       (by
         left
         exact ⟨1, 1, Q0.one_mem, K.one_mem, by simp⟩)
@@ -665,7 +612,7 @@ private theorem lemma_4_generated_subgroup_eq_of_braid
   exact Set.Subset.antisymm
     (lemma_4_generated_subgroup_le_union_of_braid_obligation
       H D Q K V W Q0 S Q1 t s hsec hbraid)
-    (lemma_4_q0KUnionQ0KtQ0_subset_generated Q0 K t)
+    (PFchapter1section3.lemma_4_q0KUnionQ0KtQ0_subset_generated Q0 K t)
 
 private theorem lemma_4_generated_subgroup_eq_obligation
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -857,69 +804,6 @@ private theorem claim_13_generated_subgroup_card
   norm_num at hcard ⊢
   exact hcard.symm
 
-private theorem claim_13_prime_dvd_504_ne_two {r : ℕ}
-    (hr : Nat.Prime r) (hr_dvd : r ∣ 504) (hr_ne_two : r ≠ 2) :
-    r = 3 ∨ r = 7 := by
-  have hfac : 504 = 8 * 9 * 7 := by norm_num
-  rw [hfac] at hr_dvd
-  rcases (Nat.Prime.dvd_mul hr).mp hr_dvd with h89 | h7
-  · rcases (Nat.Prime.dvd_mul hr).mp h89 with h8 | h9
-    · have h2 : r = 2 := by
-        have h8' : r ∣ 2 ^ 3 := by simpa using h8
-        exact Nat.prime_eq_prime_of_dvd_pow hr Nat.prime_two h8'
-      exact (hr_ne_two h2).elim
-    · have h3 : r = 3 := by
-        have h9' : r ∣ 3 ^ 2 := by simpa using h9
-        exact Nat.prime_eq_prime_of_dvd_pow hr Nat.prime_three h9'
-      exact Or.inl h3
-  · have h7eq : r = 7 := by
-      have h7' : r ∣ 7 ^ 1 := by simpa using h7
-      exact Nat.prime_eq_prime_of_dvd_pow hr (by decide) h7'
-    exact Or.inr h7eq
-
-private theorem claim_13_fixed_cover_of_card_le_two
-    {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
-    {X : Subgroup G} {a b z : Ω}
-    (ha : a ∈ fixedPointsOfSubgroup G Ω X)
-    (hb : b ∈ fixedPointsOfSubgroup G Ω X)
-    (hz : z ∈ fixedPointsOfSubgroup G Ω X)
-    (hab : a ≠ b)
-    (hcard : Nat.card {ω : Ω // ω ∈ fixedPointsOfSubgroup G Ω X} ≤ 2) :
-    z = a ∨ z = b := by
-  classical
-  by_contra hcover
-  have hza : z ≠ a := fun h => hcover (Or.inl h)
-  have hzb : z ≠ b := fun h => hcover (Or.inr h)
-  let Fixed : Type _ := {ω : Ω // ω ∈ fixedPointsOfSubgroup G Ω X}
-  let pa : Fixed := ⟨a, ha⟩
-  let pb : Fixed := ⟨b, hb⟩
-  let pz : Fixed := ⟨z, hz⟩
-  have hpa_ne_pb : pa ≠ pb := fun h => hab (congrArg Subtype.val h)
-  have hpa_ne_pz : pa ≠ pz := fun h => hza (congrArg Subtype.val h).symm
-  have hpb_ne_pz : pb ≠ pz := fun h => hzb (congrArg Subtype.val h).symm
-  have hthree_le : 3 ≤ Nat.card Fixed := by
-    let f : Fin 3 → Fixed := fun i => if i = 0 then pa else if i = 1 then pb else pz
-    have hf_inj : Function.Injective f := by
-      intro i j hij
-      fin_cases i <;> fin_cases j <;>
-        simp [f, hpa_ne_pb, hpa_ne_pb.symm, hpa_ne_pz, hpa_ne_pz.symm,
-          hpb_ne_pz, hpb_ne_pz.symm] at hij ⊢
-    have : Fintype Fixed := Fintype.ofFinite Fixed
-    simpa [Nat.card_eq_fintype_card] using Fintype.card_le_of_injective f hf_inj
-  have hcard' : Nat.card Fixed ≤ 2 := by simpa [Fixed] using hcard
-  omega
-
-private theorem claim_13_stronglyReal_rightConjugateElem
-    {G : Type*} [Group G] {x : G} (g : G) (hx : IsStronglyReal x) :
-    IsStronglyReal (rightConjugateElem x g) := by
-  rcases hx with ⟨u, v, hu, hv, huv⟩
-  refine ⟨rightConjugateElem u g, rightConjugateElem v g,
-    isInvolution_rightConjugateElem hu, isInvolution_rightConjugateElem hv, ?_⟩
-  calc
-    rightConjugateElem x g = rightConjugateElem (u * v) g := by rw [huv]
-    _ = rightConjugateElem u g * rightConjugateElem v g := by
-      simp [rightConjugateElem, mul_assoc]
-
 private theorem claim_13_centralizer_order_seven_le_D
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q K V W Q0 S Q1 : Subgroup G) (t : G)
@@ -1024,9 +908,9 @@ private theorem claim_13_centralizer_order_seven_le_D
       subst x
       exact hkfix
     exact fun x hx => hle hx
-  have hcbase_cases := claim_13_fixed_cover_of_card_le_two
+  have hcbase_cases := PFchapter1section2.proposition_1_a_fixed_cover_of_card_le_two
     hbase_fixed hbeta_fixed hcbase_fixed hbase_ne_beta hfixed_le
-  have hcbeta_cases := claim_13_fixed_cover_of_card_le_two
+  have hcbeta_cases := PFchapter1section2.proposition_1_a_fixed_cover_of_card_le_two
     hbase_fixed hbeta_fixed hcbeta_fixed hbase_ne_beta hfixed_le
   have hmem_D_of_fixes (g : G) (hgb : g • base = base) (hgβ : g • beta = beta) :
       g ∈ D := by
@@ -1188,7 +1072,7 @@ private theorem claim_13_exists_prime_order_invertingSet
   let YX : Subgroup X := Y.subgroupOf X
   have hY_le_X : Y ≤ X := inf_le_left
   have hYXcard : Nat.card YX = Nat.card Y := by
-    simpa [YX] using natCard_subgroupOf_eq Y X hY_le_X
+    simpa [YX] using rankThree_card_subgroupOf_eq Y X hY_le_X
   have hYXindex : YX.index = Nat.card J := by
     apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := Y))
     calc
@@ -1239,7 +1123,7 @@ private theorem claim_13_exists_prime_order_invertingSet
           t * (t * x * t) * t = (t * t) * x * (t * t) := by group
           _ = x := by rw [htt]; simp
       rwa [hconj_twice] at hback
-  obtain ⟨z, hzPG, hznotC⟩ := IsConcreteLE.not_le_iff_exists.mp hPG_not_le_Ct
+  obtain ⟨z, hzPG, hznotC⟩ := not_le_iff_exists_mem_notMem.mp hPG_not_le_Ct
   have hPGp : IsPGroup r PG :=
     IsPGroup.map (p := r) (H := (P : Subgroup X)) P.isPGroup X.subtype
   have hPGodd : Odd (Nat.card PG) := by
@@ -1291,41 +1175,6 @@ private theorem claim_13_exists_prime_order_invertingSet
       simp [x]
     simpa [MulAut.conj_apply, rightConjugateElem] using hx_conj
   · exact orderOf_pow_orderOf_div (orderOf_pos z0).ne' hr_dvd_order
-
-private theorem claim_13_strongly_real_of_inverted_by_involution
-    {G : Type*} [Group G] {x s : G}
-    (hs : IsInvolution s) (hxinv : rightConjugateElem x s = x⁻¹)
-    (hx2 : x ^ 2 ≠ 1) :
-    IsStronglyReal x := by
-  have hs_inv : s⁻¹ = s := by
-    have hs_mul : s * s = 1 := by
-      simpa [pow_two] using hs.sq_eq_one
-    calc
-      s⁻¹ = s⁻¹ * 1 := by simp
-      _ = s⁻¹ * (s * s) := by rw [hs_mul]
-      _ = s := by simp
-  have hs_mul : s * s = 1 := by
-    simpa [pow_two] using hs.sq_eq_one
-  have hconj : s * x * s = x⁻¹ := by
-    simpa [rightConjugateElem, hs_inv, mul_assoc] using hxinv
-  have hxs_sq : (x * s) ^ 2 = 1 := by
-    calc
-      (x * s) ^ 2 = x * (s * x * s) := by
-        simp [pow_two, mul_assoc]
-      _ = 1 := by
-        rw [hconj]
-        simp
-  have hxs_ne : x * s ≠ 1 := by
-    intro hxs
-    have hx_eq_s : x = s := by
-      calc
-        x = x * 1 := by simp
-        _ = x * (s * s) := by rw [hs_mul]
-        _ = (x * s) * s := by simp [mul_assoc]
-        _ = s := by rw [hxs]; simp
-    exact hx2 (by simpa [hx_eq_s] using hs.sq_eq_one)
-  refine ⟨x * s, s, ⟨hxs_ne, hxs_sq⟩, hs, ?_⟩
-  simp [hs_mul, mul_assoc]
 
 private theorem claim_13_invertingSet_mem_strongly_real
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -1515,7 +1364,7 @@ private theorem chapter2_claim13_strong_real_psl28_prime_divisor_three_or_seven
   have hr_dvd_L : r ∣ Nat.card L := by
     rw [← hyorder]
     simpa using orderOf_dvd_natCard (⟨y, hyL⟩ : L)
-  exact claim_13_prime_dvd_504_ne_two hr (by simpa [hLcard] using hr_dvd_L) hr_ne_two
+  exact psl28_prime_dvd_504_ne_two hr (by simpa [hLcard] using hr_dvd_L) hr_ne_two
 
 /- Claim (13): the order-seven branch in the inverting set is impossible after
 transporting the `PSL(2,8)` centralizer information back to the ambient
@@ -1644,7 +1493,7 @@ private theorem chapter2_claim13_psl28_excludes_seven_in_invertingSet
       hcover hQ0card hKcard
   let KL : Subgroup L := K.subgroupOf L
   have hKLcard : Nat.card KL = 7 := by
-    simpa [KL, natCard_subgroupOf_eq K L
+    simpa [KL, rankThree_card_subgroupOf_eq K L
       (show K ≤ L from fun _ hk => Subgroup.subset_closure (Or.inl (Or.inr hk)))]
       using hKcard
   let : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩

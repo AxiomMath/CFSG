@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S0a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARem
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,24 +16,12 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 
 
 omit [Finite G] in
-private lemma mem_zpowers_eq_one_or_eq {z x : G} (hz : z * z = 1) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
-
-omit [Finite G] in
 private theorem mem_ctxN_cases_of {w : G} (hw2 : w * w = 1)
     (hcomm : ∀ v ∈ fourGrp x₁ x₂, w * v = v * w) {u : G} (hu : u ∈ ctxN w x₁ x₂) :
     u ∈ fourGrp x₁ x₂ ∨ ∃ v ∈ fourGrp x₁ x₂, u = w * v := by
   have hcomm' : ∀ a ∈ fourGrp x₁ x₂, ∀ b ∈ zpowers w, a * b = b * a := by
     intro a ha b hb
-    rcases mem_zpowers_eq_one_or_eq hw2 hb with h1 | h1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 hb with h1 | h1
     · rw [h1, mul_one, one_mul]
     · rw [h1]; exact (hcomm a ha).symm
   have hle : ctxN w x₁ x₂ ≤ fourGrp x₁ x₂ ⊔ zpowers w := by
@@ -44,7 +33,7 @@ private theorem mem_ctxN_cases_of {w : G} (hw2 : w * w = 1)
     · exact Subgroup.mem_sup_left (Subgroup.subset_closure (by simp))
     · exact Subgroup.mem_sup_left (Subgroup.subset_closure (by simp))
   obtain ⟨a, ha, b, hb, hua⟩ := (mem_sup_iff_of_commute hcomm').mp (hle hu)
-  rcases mem_zpowers_eq_one_or_eq hw2 hb with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 hb with h1 | h1
   · left
     rw [hua, h1, mul_one]
     exact ha
@@ -53,20 +42,6 @@ private theorem mem_ctxN_cases_of {w : G} (hw2 : w * w = 1)
 
 variable (hc : Ctx4Q t L S x₁ x₂ lam rho tau)
 include hc
-
-theorem lam_mem_L : lam ∈ L := by
-  have h : lam ∈ S ⊓ L := by rw [hc.inf_eq]; exact subset_closure (by simp)
-  exact h.2
-
-theorem fourGrp_le_L : fourGrp x₁ x₂ ≤ L := by
-  have hV : fourGrp x₁ x₂ ≤ wreathGrp x₁ x₂ lam := by
-    rw [fourGrp, wreathGrp, closure_le]
-    rintro _ (rfl | rfl)
-    · exact pow_mem (subset_closure (by simp)) 2
-    · exact pow_mem (mul_mem (subset_closure (by simp)) (subset_closure (by simp))) 2
-  intro a ha
-  have h' : a ∈ S ⊓ L := by rw [hc.inf_eq]; exact hV ha
-  exact h'.2
 
 theorem t_comm_L {g : G} (hg : g ∈ L) : t * g = g * t :=
   (mem_centralizer_iff.mp hc.hyp.mem_centralizer g hg).symm
@@ -168,7 +143,7 @@ theorem t_conj_tz : ∃ n : G, n * t * n⁻¹ = t * (x₁ * x₂) ^ 2 := by
 theorem inv_tl_field : ∀ u ∈ fourGrp x₁ x₂, (t * lam * u) * (t * lam * u) = 1 →
     ∃ g : G, g * t * g⁻¹ = t * lam * u := by
   intro u hu he
-  have heL : lam * u ∈ L := mul_mem (lam_mem_L hc) (fourGrp_le_L hc hu)
+  have heL : lam * u ∈ L := mul_mem (L34.lam_mem_L hc) (L34.fourGrp_le_L hc hu)
   have hne : lam * u ≠ 1 := by
     intro h
     apply lam_not_mem_O hc
@@ -209,13 +184,13 @@ theorem inv_l_field : ∀ u ∈ fourGrp x₁ x₂, (lam * u) * (lam * u) = 1 →
     rw [h2]
     exact inv_mem (V_le_O hc hu)
   obtain ⟨c, -, hcz⟩ :=
-    hc.invol_L (lam * u) (mul_mem (lam_mem_L hc) (fourGrp_le_L hc hu)) he hne
+    hc.invol_L (lam * u) (mul_mem (L34.lam_mem_L hc) (L34.fourGrp_le_L hc hu)) he hne
   exact ⟨c, hcz⟩
 
 theorem inv_tltau_field : ∀ u ∈ fourGrp x₁ x₂, (t * lam * tau * u) * (t * lam * tau * u) = 1 →
     ∃ g : G, g * (t * tau) * g⁻¹ = t * lam * tau * u := by
   intro u hu he
-  have heL : lam * u ∈ L := mul_mem (lam_mem_L hc) (fourGrp_le_L hc hu)
+  have heL : lam * u ∈ L := mul_mem (L34.lam_mem_L hc) (L34.fourGrp_le_L hc hu)
   have heq : (t * tau) * (lam * u) = t * lam * tau * u := by
     have hmid : t * tau * lam = t * lam * tau := by
       calc t * tau * lam = t * (tau * lam) := by rw [mul_assoc]
@@ -232,7 +207,7 @@ theorem inv_tltau_field : ∀ u ∈ fourGrp x₁ x₂, (t * lam * tau * u) * (t 
 theorem inv_ltau_field : ∀ u ∈ fourGrp x₁ x₂, (lam * tau * u) * (lam * tau * u) = 1 →
     ∃ g : G, g * tau * g⁻¹ = lam * tau * u := by
   intro u hu he
-  have heL : lam * u ∈ L := mul_mem (lam_mem_L hc) (fourGrp_le_L hc hu)
+  have heL : lam * u ∈ L := mul_mem (L34.lam_mem_L hc) (L34.fourGrp_le_L hc hu)
   have heq : tau * (lam * u) = lam * tau * u := by
     calc tau * (lam * u) = (tau * lam) * u := by rw [mul_assoc]
       _ = (lam * tau) * u := by rw [hc.tau_lam]

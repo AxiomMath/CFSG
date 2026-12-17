@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -59,7 +63,7 @@ theorem autElliptic_of_oddFixedBorelTits (hZ : Subgroup.center X = ⊥) (hO : Ou
   · have h1 : MulAut.conj d * p * (MulAut.conj d)⁻¹ * p⁻¹ ∈ P :=
       mul_mem ((Subgroup.mem_normalizer_iff.mp (hPN ⟨d, hd, rfl⟩) p).mp hp) (inv_mem hp)
     have h2 : MulAut.conj d * p * (MulAut.conj d)⁻¹ * p⁻¹ = MulAut.conj (d * (p d)⁻¹) := by
-      rw [map_mul, map_inv, ← mul_conj_mul_inv p d]
+      rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv p d]
       group
     rw [h2] at h1
     have h3 := hPI _ h1
@@ -78,7 +82,7 @@ theorem outTwoCyclic_of_mulEquiv (e : X ≃* Y) (h : OutTwoCyclic Y) : OutTwoCyc
     rintro _ ⟨⟨p, hp, rfl⟩, y, hy⟩
     have hp' : p = MulAut.conj (e.symm y) := by
       apply Φ.injective
-      rw [congr_conj, MulEquiv.apply_symm_apply]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply]
       exact (show Φ p = MulAut.conj y from hy.symm)
     have : p ∈ P ⊓ (MulAut.conj : X →* MulAut X).range := ⟨hp, e.symm y, hp'.symm⟩
     rw [hPI, Subgroup.mem_bot] at this
@@ -153,9 +157,9 @@ theorem autTorusBorelTits_of_mulEquiv (e : X ≃* Y) (h : AutTorusBorelTits Y) :
       exact hyfix
     refine ⟨MulAut.conj (e.symm y), hinner _ hx3 hxfix, ?_⟩
     change Φ (MulAut.conj (e.symm y)) = MulAut.conj y
-    rw [congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
   · obtain ⟨x, hx3, hxZ, hxfix⟩ := hfix
-    exact ⟨e x, by rwa [MulEquiv.orderOf_eq], fun h => hxZ ((mem_center_iff_of_mulEquiv e x).mp h),
+    exact ⟨e x, by rwa [MulEquiv.orderOf_eq], fun h => hxZ ((mem_center_iff_equiv e x).mp h),
       (fixed_map_congr_iff e E x).mpr hxfix⟩
   · intro h1
     apply hT1

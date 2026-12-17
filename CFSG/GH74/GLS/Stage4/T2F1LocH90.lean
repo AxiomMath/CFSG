@@ -1,17 +1,13 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
 namespace CFSG.GH74.GLS.Stage4.Rest.F1Loc
 
-private theorem pow_succ_apply {F : Type} [Field F] (σ : F ≃+* F) (n : ℕ) (z : F) :
-    (σ ^ (n + 1)) z = σ ((σ ^ n) z) := by
-  rw [pow_succ']
-  rfl
-
-private theorem mul_apply_prod_range {F : Type} [Field F] (σ : F ≃+* F) (x : F) (i : ℕ) :
+public theorem mul_apply_prod_range {F : Type} [Field F] (σ : F ≃+* F) (x : F) (i : ℕ) :
     x * σ (∏ j ∈ Finset.range i, (σ ^ j) x) = ∏ j ∈ Finset.range (i + 1), (σ ^ j) x := by
   rw [Finset.prod_range_succ', map_prod, mul_comm]
   simp [pow_succ_apply]

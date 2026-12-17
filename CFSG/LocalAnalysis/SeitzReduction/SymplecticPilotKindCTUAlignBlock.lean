@@ -168,13 +168,13 @@ theorem exists_conj_glAut_of_mulAut_ctuBlock (hF : Nat.card F = (2 ^ f) ^ 2) (hf
   have hαx := isBlkOn_of_mem_ctuBlock_ctua (α x).2
   have hP : IsBlkOn (ctuaIdx R ε) (blockExt he (A : Matrix (Fin (2 * Rᶜ.card + ε))
       (Fin (2 * Rᶜ.card + ε)) F) * (mat (unitaryInvolution F 2 f) (2 * N + ε) x).map φ) :=
-    isBlkOn_mul (isBlkOn_blockExt he _) (isBlkOn_map_ctua hx φ)
+    LieType.Steinberg.CentralExt.SUOddFieldThree.isBlkOn_mul (isBlkOn_blockExt he _) (isBlkOn_map_ctua hx φ)
   change mat (unitaryInvolution F 2 f) (2 * N + ε) (α x) = blockExt he
     (A : Matrix (Fin (2 * Rᶜ.card + ε)) (Fin (2 * Rᶜ.card + ε)) F) *
       (mat (unitaryInvolution F 2 f) (2 * N + ε) x).map φ * blockExt he
         ((A⁻¹ : GL (Fin (2 * Rᶜ.card + ε)) F) :
           Matrix (Fin (2 * Rᶜ.card + ε)) (Fin (2 * Rᶜ.card + ε)) F)
-  refine eq_of_isBlkOn_of_submatrix_eq hαx (isBlkOn_mul hP (isBlkOn_blockExt he _)) ?_
+  refine LieType.Steinberg.CentralExt.SUOddFieldThree.isBlkOn_ext hαx (LieType.Steinberg.CentralExt.SUOddFieldThree.isBlkOn_mul hP (isBlkOn_blockExt he _)) ?_
   rw [submatrix_mul_of_isBlkOn he hP, submatrix_mul_of_isBlkOn he (isBlkOn_blockExt he _),
     submatrix_blockExt, submatrix_blockExt, submatrix_map]
   have h1 : B (α x) = α' (B x) := by

@@ -32,7 +32,7 @@ theorem ggCover_weyl {G R : Type} [Group G] [Group R] {Bs X : Subgroup G}
       ggAutomizer X Bs = Subgroup.closure (Set.range fun k => ggConjAut Bs (hn k)) := by
   classical
   have hci : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.mulAut_conj_injective hZR
+    conj_injective_of_center_bot hZR
   let A₀ : Subgroup (MulAut R) := E.map (MulAut.conj : R →* MulAut R)
   let P : Subgroup (MulAut ↥E) := ggAutomizer (⊤ : Subgroup R) E
   let Q : Subgroup (MulAut ↥A₀) := ggAutomizer (MulAut.conj : R →* MulAut R).range A₀

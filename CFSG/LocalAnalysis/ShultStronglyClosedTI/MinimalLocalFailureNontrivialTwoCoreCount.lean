@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFinalChainBasic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLinearPointKernelCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -11,11 +13,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_of_normal_subgroupOf {Q H : Subgroup G} (hQH : Q ≤ H)
-    (hQn : (Q.subgroupOf H).Normal) {g y : G} (hg : g ∈ H) (hy : y ∈ Q) : g * y * g⁻¹ ∈ Q := by
-  have h1 := hQn.conj_mem ⟨y, hQH hy⟩ hy ⟨g, hg⟩
-  rwa [Subgroup.mem_subgroupOf] at h1
 
 theorem sup_zpowers_of_commute [Finite G] {p : ℕ} {x w : G} (hx : orderOf x = p)
     (hw : orderOf w = p) (hxw : x * w = w * x)
@@ -86,7 +83,7 @@ variable [Finite G]
 theorem card_eq_relIndex_mul_card_inf {H M B : Subgroup G} (hMB : M ⊔ B = H) (hBH : B ≤ H)
     (hBM : B ≤ Subgroup.normalizer (M : Set G)) :
     Nat.card M = B.relIndex H * Nat.card (M ⊓ B : Subgroup G) := by
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hBM
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hBM
   have h2 := Subgroup.relIndex_mul_card B H
   rw [inf_eq_left.mpr hBH] at h2
   rw [hMB, ← h2] at h1

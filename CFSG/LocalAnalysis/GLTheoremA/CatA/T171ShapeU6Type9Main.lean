@@ -23,8 +23,9 @@ import CFSG.LocalAnalysis.GLTheoremA.S10.Bridge
 import CFSG.LocalAnalysis.GLTheoremA.S11.Defs
 import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs
 import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.Quasithin.Background.A3ComponentsAmbient
+import CFSG.Quasithin.Background.F7Basic
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -53,9 +54,9 @@ theorem u6Type9_of_core (hcore : U6Type9Core) : U6Type9 := by
   classical
   have : Finite K := h.finite
   have hdA : d ∈ A := hS.d_mem
-  have hd3 : d ^ 3 = 1 := pow_eq_one_of_mem_isElemAbelian hS.elem hdA
+  have hd3 : d ^ 3 = 1 := Quasithin.F7.isElemAbelian_pow_eq_one hS.elem hdA
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hdA
+    S11.le_normalizer_of_innerDiag hS.idiag hdA
   have hconjmem : ∀ y : G, y ∈ L → d⁻¹ * y * d ∈ L := by
     intro y hy
     have hd' : d⁻¹ ∈ Subgroup.normalizer (L : Set G) := Subgroup.inv_mem _ hdN

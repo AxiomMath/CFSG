@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofShort
+import CFSG.LieType.Chevalley.SL2OppositeRootScalar
 
 public section
 
@@ -63,19 +64,6 @@ theorem diagConj_HSL (a : Lˣ) (u : Lˣ) : diagConj a (HSL u) = HSL u :=
     coe_HSL]) (by simp [coe_diagConj, diagConjMat, coe_HSL]) (by simp [coe_diagConj, diagConjMat,
     coe_HSL])
 
-theorem HSL_mul_units (a b : Lˣ) : (HSL a : SL2 L) * HSL b = HSL (a * b) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_HSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
-theorem HSL_units_one : (HSL (1 : Lˣ) : SL2 L) = 1 :=
-  SL2_ext (by simp [coe_HSL]) (by simp [coe_HSL]) (by simp [coe_HSL]) (by simp [coe_HSL])
-
-theorem WSL_eq : (WSL : SL2 L) = uSL 1 * vSL (-1) * uSL 1 :=
-  SL2_ext (by simp [coe_uSL, coe_vSL, coe_WSL, Matrix.mul_apply, Fin.sum_univ_two])
-    (by simp [coe_uSL, coe_vSL, coe_WSL, Matrix.mul_apply, Fin.sum_univ_two])
-    (by simp [coe_uSL, coe_vSL, coe_WSL, Matrix.mul_apply, Fin.sum_univ_two])
-    (by simp [coe_uSL, coe_vSL, coe_WSL, Matrix.mul_apply, Fin.sum_univ_two])
-
 end DiagConj
 
 section RankOne
@@ -130,7 +118,7 @@ theorem rootDiagUnit_conj_rankOneHom (b : Fin TwistTag.D4.tag.rank → Lˣ)
         rankOneHom_HSL, diagConj_HSL]
       rw [rootDiagUnit_mul_comm_of_mem_torusGroup b (torusElt_mem_torusGroup i u),
         mul_inv_cancel_right])
-    (by rw [WSL_eq, map_mul, map_mul, map_mul, map_mul, hu, hv])
+    (by rw [LieType.Chevalley.WSL_eq_uSL_mul_vSL_mul_uSL, map_mul, map_mul, map_mul, map_mul, hu, hv])
   exact DFunLike.congr_fun h A
 
 end RankOne
@@ -237,9 +225,6 @@ theorem eq_one_or_neg_one_of_commute (i : Fin TwistTag.D4.tag.rank) {A : SL2 L}
     rw [hsc, h1, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one, map_neg,
       map_one]
 
-theorem neg_one_eq_HSL : (-1 : SL2 L) = HSL (-1) :=
-  SL2_ext (by simp [coe_HSL]) (by simp [coe_HSL]) (by simp [coe_HSL]) (by simp [coe_HSL])
-
 theorem outerTriple_ker {A B C : SL2 L} (h : outerTriple L (A, B, C) = 1) :
     (A = 1 ∨ A = -1) ∧ (B = 1 ∨ B = -1) ∧ (C = 1 ∨ C = -1) ∧ A * B * C = 1 := by
   rw [outerTriple_apply] at h
@@ -286,16 +271,16 @@ theorem outerTriple_ker {A B C : SL2 L} (h : outerTriple L (A, B, C) = 1) :
   refine ⟨hA, hB, hC, ?_⟩
   obtain ⟨a, ha2, rfl⟩ : ∃ a : Lˣ, a ^ 2 = 1 ∧ A = HSL a := by
     rcases hA with rfl | rfl
-    · exact ⟨1, one_pow 2, HSL_units_one.symm⟩
-    · exact ⟨-1, by norm_num, neg_one_eq_HSL⟩
+    · exact ⟨1, one_pow 2, LieType.Chevalley.HSL_one.symm⟩
+    · exact ⟨-1, by norm_num, ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL⟩
   obtain ⟨b, hb2, rfl⟩ : ∃ b : Lˣ, b ^ 2 = 1 ∧ B = HSL b := by
     rcases hB with rfl | rfl
-    · exact ⟨1, one_pow 2, HSL_units_one.symm⟩
-    · exact ⟨-1, by norm_num, neg_one_eq_HSL⟩
+    · exact ⟨1, one_pow 2, LieType.Chevalley.HSL_one.symm⟩
+    · exact ⟨-1, by norm_num, ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL⟩
   obtain ⟨c, hc2, rfl⟩ : ∃ c : Lˣ, c ^ 2 = 1 ∧ C = HSL c := by
     rcases hC with rfl | rfl
-    · exact ⟨1, one_pow 2, HSL_units_one.symm⟩
-    · exact ⟨-1, by norm_num, neg_one_eq_HSL⟩
+    · exact ⟨1, one_pow 2, LieType.Chevalley.HSL_one.symm⟩
+    · exact ⟨-1, by norm_num, ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL⟩
   have hd := outerTriple_HSL_units (L := L) a b c
   rw [outerTriple_apply] at hd
   simp only at hd
@@ -308,7 +293,7 @@ theorem outerTriple_ker {A B C : SL2 L} (h : outerTriple L (A, B, C) = 1) :
   have habc : a * b * c = 1 := by
     have : (a⁻¹ * b⁻¹ * c⁻¹)⁻¹ = (1 : Lˣ)⁻¹ := by rw [← h2]
     simpa only [mul_inv, inv_inv, inv_one] using this
-  rw [HSL_mul_units, HSL_mul_units, habc, HSL_units_one]
+  rw [PartOne.HSL_mul_HSL', PartOne.HSL_mul_HSL', habc, LieType.Chevalley.HSL_one]
 
 end Outer
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec717CorBHypProof
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -196,37 +197,37 @@ theorem sec717_bar_eq_or_eq_of_inv (hInv : Sec717InvStatement) (hc : Ctx M Q Z B
     intro z hz
     have hzM : z ∈ M := hc.centre_le_M t hZ0 hz
     have h1 : QuotientGroup.mk' (Q.subgroupOf M) (⟨z, hzM⟩ : M) ∈ bar M Q Z0 :=
-      (mk_mem_bar_iff_sec4 hQZ0 _).mpr hz
+      (mk_mem_bar_iff hQZ0 _).mpr hz
     have h3 : (⟨_, hbZ h1⟩ : ↥(bar M Q (H0 M Z))) ∈ T := hVT (mem_subgroupOf.mpr h1)
     have h4 : QuotientGroup.mk' (Q.subgroupOf M) (⟨z, hzM⟩ : M) ∈ bar M Q A := by
       rw [hA]
       exact ⟨_, h3, rfl⟩
-    exact (mk_mem_bar_iff_sec4 hQA _).mp h4
+    exact (mk_mem_bar_iff hQA _).mp h4
   have hAL : A ≤ L := by
     intro a ha
     have haM : a ∈ M := hAM ha
     have h1 : QuotientGroup.mk' (Q.subgroupOf M) (⟨a, haM⟩ : M) ∈ bar M Q A :=
-      (mk_mem_bar_iff_sec4 hQA _).mpr ha
+      (mk_mem_bar_iff hQA _).mpr ha
     rw [hA] at h1
     obtain ⟨b, hbT, hb⟩ := mem_map.mp h1
     have h2 : (b : Mbar M Q) ∈ bar M Q L := mem_subgroupOf.mp (hTL hbT)
     have hb' : (b : Mbar M Q) = QuotientGroup.mk' (Q.subgroupOf M) (⟨a, haM⟩ : M) := hb
     rw [hb'] at h2
-    exact (mk_mem_bar_iff_sec4 hQL _).mp h2
+    exact (mk_mem_bar_iff hQL _).mp h2
   have hAR : ∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r A = A := by
     intro r hr
     have hrM : r ∈ M := hc.Rt_le_M t hr
-    have hrL : r ∈ normalizer (L : Set G) := conjSubgroup_eq_self_iff.mp (hL.2.2.2.1 r hr)
+    have hrL : r ∈ normalizer (L : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hL.2.2.2.1 r hr)
     have hmem : QuotientGroup.mk' (Q.subgroupOf M) (⟨r, hrM⟩ : M) ∈ bar M Q (H0 M Z) :=
-      (mk_mem_bar_iff_sec4 hQH _).mpr (hc.Rt_le_H0 t hr)
+      (mk_mem_bar_iff hQH _).mpr (hc.Rt_le_H0 t hr)
     have h1 : (⟨_, hmem⟩ : ↥(bar M Q (H0 M Z))) ∈ normalizer
         (((bar M Q L).subgroupOf (bar M Q (H0 M Z)) : Subgroup ↥(bar M Q (H0 M Z))) :
           Set ↥(bar M Q (H0 M Z))) := by
-      rw [mem_normalizer_subgroupOf_iff' hbL]
+      rw [mem_normalizer_subgroupOf_iff_coe_mem hbL]
       exact mk_mem_normalizer_bar_of_normalizer hQL _ hrL
     have h2 := hTn _ h1
-    rw [hTA, mem_normalizer_subgroupOf_iff' hbA] at h2
-    exact conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_mk_mem_normalizer_bar hQA hAM _ h2)
+    rw [hTA, mem_normalizer_subgroupOf_iff_coe_mem hbA] at h2
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_mk_mem_normalizer hQA hAM _ h2)
   rcases hInv G M Q Z B hc n t hs hp3 Z0 hZ0 A hZA (hAL.trans hLCN) hAR with h | h | h
   · left
     rw [hTA, h]
@@ -254,17 +255,17 @@ theorem sec717_exists_bar_move (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hy
   have hLH : L ≤ H0 M Z := fun x hx => hc.Rt_le_H0 t (hCNR (hL.2.1 hx))
   have hbL : bar M Q L ≤ bar M Q (H0 M Z) := bar_mono' hLH
   have hbZ : bar M Q Z0 ≤ bar M Q (H0 M Z) := bar_mono' (hZ0.le.trans (hc.Rt_le_H0 t))
-  obtain ⟨k, hk, hkN⟩ := IsConcreteLE.not_le_iff_exists.mp hmove
+  obtain ⟨k, hk, hkN⟩ := not_le_iff_exists_mem_notMem.mp hmove
   have hkH : k ∈ H0 M Z := (mem_inf.mp hk).1
   have hkV : k ∉ normalizer (Z0 : Set G) := fun h => hkN (mem_inf.mpr ⟨hkH, h⟩)
   have hkM : k ∈ M := (mem_inf.mp hkH).1
   have hmem : QuotientGroup.mk' (Q.subgroupOf M) (⟨k, hkM⟩ : M) ∈ bar M Q (H0 M Z) :=
-    (mk_mem_bar_iff_sec4 hQH _).mpr hkH
+    (mk_mem_bar_iff hQH _).mpr hkH
   refine ⟨⟨_, hmem⟩, ?_, ?_⟩
-  · rw [mem_normalizer_subgroupOf_iff' hbL]
+  · rw [mem_normalizer_subgroupOf_iff_coe_mem hbL]
     exact mk_mem_normalizer_bar_of_normalizer hQL _ (mem_inf.mp hk).2
-  · rw [mem_normalizer_subgroupOf_iff' hbZ]
-    exact fun h => hkV (mem_normalizer_of_mk_mem_normalizer_bar hQZ0 hZ0M _ h)
+  · rw [mem_normalizer_subgroupOf_iff_coe_mem hbZ]
+    exact fun h => hkV (mem_normalizer_of_mk_mem_normalizer hQZ0 hZ0M _ h)
 
 theorem sec717Involution_of_frame (hF : Sec717MoveFrameStatement) (hInv : Sec717InvStatement) :
     Sec717InvolutionStatement := by

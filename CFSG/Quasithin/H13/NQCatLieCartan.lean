@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,34 +28,6 @@ section Equiv
 
 variable {S T : Type} [Group S] [Group T]
 
-theorem isElemAbelian_map {E : Subgroup S} (hE : IsElemAbelian 2 E) (f : S →* T) :
-    IsElemAbelian 2 (E.map f) := CFSG.SectionRank.isElemAbelian_map hE _
-
-theorem centralizer_map_equiv (e : S ≃* T) (A : Subgroup S) :
-    Subgroup.centralizer ((A.map e.toMonoidHom : Subgroup T) : Set T) =
-      (Subgroup.centralizer (A : Set S)).map e.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h a ha
-    have h1 := h (e a) ⟨a, ha, rfl⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h1
-  · rintro h _ ⟨a, ha, rfl⟩
-    have h1 := congrArg e (h a ha)
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h1
-    exact h1
-
-theorem isSylowTwoOf_top_map_equiv (e : S ≃* T) {P : Subgroup S} (hP : IsSylowTwoOf P ⊤) :
-    IsSylowTwoOf (P.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hP.2.1.map _, ?_⟩
-  have h1 := hP.2.2
-  rw [show (P.subgroupOf ⊤).index = P.index from Subgroup.relIndex_top_right P] at h1
-  rw [show ((P.map e.toMonoidHom).subgroupOf ⊤).index = (P.map e.toMonoidHom).index from
-    Subgroup.relIndex_top_right _, MulEquiv.toMonoidHom_eq_coe, Subgroup.index_map_equiv]
-  exact h1
-
 theorem TorusConcl.of_mulEquiv {alt : Prop} (e : S ≃* T) (h : TorusConcl T alt) :
     TorusConcl S alt := by
   intro P Y E hP hYN hYodd hYcard hEP hE hEcard hEZ
@@ -63,16 +38,16 @@ theorem TorusConcl.of_mulEquiv {alt : Prop} (e : S ≃* T) (h : TorusConcl T alt
   have hcY : Nat.card (Y.map e.toMonoidHom) = Nat.card Y :=
     Subgroup.card_map_of_injective hinj
   obtain ⟨h1, h2, h3⟩ := h (P.map e.toMonoidHom) (Y.map e.toMonoidHom) (E.map e.toMonoidHom)
-    (isSylowTwoOf_top_map_equiv e hP) (hN ▸ Subgroup.map_mono hYN) (hcY ▸ hYodd)
+    (AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hP) (hN ▸ Subgroup.map_mono hYN) (hcY ▸ hYodd)
     (by rw [hN, hcY, Subgroup.card_map_of_injective hinj, Subgroup.card_map_of_injective hinj,
       hYcard])
-    (Subgroup.map_mono hEP) (isElemAbelian_map hE _)
+    (Subgroup.map_mono hEP) (LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hE _)
     (by rw [Subgroup.card_map_of_injective hinj, hEcard])
-    (by rw [centralizer_map_equiv]; exact Subgroup.map_mono hEZ)
+    (by rw [fiCentralizer_map_mulEquiv]; exact Subgroup.map_mono hEZ)
   have hC : Y.map e.toMonoidHom ⊓ Subgroup.centralizer
       ((E.map e.toMonoidHom : Subgroup T) : Set T) =
       (Y ⊓ Subgroup.centralizer (E : Set S)).map e.toMonoidHom := by
-    rw [centralizer_map_equiv, Subgroup.map_inf_eq _ _ _ hinj]
+    rw [fiCentralizer_map_mulEquiv, Subgroup.map_inf_eq _ _ _ hinj]
   refine ⟨fun a ha b hb => e.injective ?_, ?_, fun h0 => h3 ?_⟩
   · rw [map_mul, map_mul]
     exact h1 (e a) ⟨a, ha, rfl⟩ (e b) ⟨b, hb, rfl⟩
@@ -102,14 +77,6 @@ theorem map_cj_cj_inv (A : Subgroup S) (c : S) : (A.map (cj c)).map (cj c⁻¹) 
 theorem map_cj_of_mem {A : Subgroup S} {c : S} (hc : c ∈ A) : A.map (cj c) = A :=
   Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer hc)
 
-theorem inf_eq_bot_of_two_odd [Finite S] {A B : Subgroup S} (hA : IsPGroup 2 A)
-    (hB : Odd (Nat.card B)) : A ⊓ B = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hA.exists_card_eq
-  refine disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard ?_)
-  rw [hn]
-  exact Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hB)
-
 theorem card_mul_of_le_sup [Finite S] {A B N : Subgroup S} (hAN : A ≤ N) (hBN : B ≤ N)
     (hnorm : N ≤ Subgroup.normalizer (A : Set S)) (hA : IsPGroup 2 A) (hB : Odd (Nat.card B))
     (hsup : N ≤ A ⊔ B) : Nat.card A * Nat.card B = Nat.card N := by
@@ -124,7 +91,7 @@ theorem card_mul_of_le_sup [Finite S] {A B N : Subgroup S} (hAN : A ≤ N) (hBN 
     rw [Subgroup.disjoint_def]
     intro x hxA hxB
     have h1 : (x : S) ∈ A ⊓ B := ⟨hxA, hxB⟩
-    rw [inf_eq_bot_of_two_odd hA hB, Subgroup.mem_bot] at h1
+    rw [inf_eq_bot_of_two hA hB, Subgroup.mem_bot] at h1
     exact Subtype.ext h1
   have hmul : (A.subgroupOf N : Set N) * (B.subgroupOf N : Set N) = Set.univ := by
     rw [← Subgroup.normal_mul, htop, Subgroup.coe_top]
@@ -169,7 +136,7 @@ theorem exists_conj_of_complement [Finite S] {U H Y : Subgroup S} (hU2 : IsPGrou
     rw [Subgroup.disjoint_def]
     intro x hxP hxA
     have h1 : (x : S) ∈ P ⊓ A := ⟨hxP, hxA⟩
-    rw [inf_eq_bot_of_two_odd hP2 hA, Subgroup.mem_bot] at h1
+    rw [inf_eq_bot_of_two hP2 hA, Subgroup.mem_bot] at h1
     exact Subtype.ext h1
   have hcY : Subgroup.IsComplement' P₀ Y₀ :=
     Subgroup.isComplement'_of_card_mul_and_disjoint (by rw [cP, cY, mul_comm, hYcard])
@@ -227,11 +194,11 @@ theorem torusConcl_of_torus [Finite S] {U H : Subgroup S} {alt : Prop}
   have hCE : Subgroup.centralizer ((E : Subgroup S) : Set S) =
       (Subgroup.centralizer (E' : Set S)).map (cj c) := by
     rw [hEE']
-    exact centralizer_map_equiv (MulAut.conj c) E'
+    exact fiCentralizer_map_mulEquiv (MulAut.conj c) E'
   obtain ⟨h1, h2⟩ := h E' (by rw [hE', ← map_cj_cj_inv U c]; exact Subgroup.map_mono hEP)
-    (isElemAbelian_map hE _) (by rw [Subgroup.card_map_of_injective hinj', hEcard])
+    (LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hE _) (by rw [Subgroup.card_map_of_injective hinj', hEcard])
     (by
-      rw [← map_cj_cj_inv U c, centralizer_map_equiv (MulAut.conj c⁻¹), hE']
+      rw [← map_cj_cj_inv U c, fiCentralizer_map_mulEquiv (MulAut.conj c⁻¹), hE']
       exact Subgroup.map_mono hEZ)
   have hYC : H.map (cj c) ⊓ Subgroup.centralizer ((E : Subgroup S) : Set S) =
       (H ⊓ Subgroup.centralizer (E' : Set S)).map (cj c) := by

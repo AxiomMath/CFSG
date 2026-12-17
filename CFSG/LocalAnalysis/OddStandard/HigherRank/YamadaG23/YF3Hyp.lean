@@ -51,3 +51,22 @@ theorem f3_oddH_eq_bot (hS : HRSetting G L) (s : Setting3 G L) : s.oddH = ⊥ :=
   rw [hS.balanced s.t s.t_order, Subgroup.map_bot]
 
 end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.Open
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y7a_card_AB {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
+    Nat.card ↥(s.fr.A ⊓ s.fr.B) = 16 := by
+  change Nat.card ↥((frameWith s 1).A ⊓ (frameWith s 1).B) = 16
+  obtain ⟨eD⟩ := hH.hLF.fact14.2.2.2.1.2.1.2.2.2
+  rw [Nat.card_congr eD.toEquiv, Nat.card_prod]
+  simp only [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card, DihedralGroup.card]
+
+end CFSG.OddStandard.HigherRank.YamadaG23

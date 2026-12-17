@@ -8,6 +8,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,31 +20,6 @@ open CFSG CFSG.Open Subgroup
 
 section E0
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-
-omit [Finite G] in
-theorem kd291_aux_A_mem_sup {E F : Subgroup G} (hc : ∀ a ∈ E, ∀ b ∈ F, a * b = b * a)
-    {g : G} (hg : g ∈ E ⊔ F) : ∃ a ∈ E, ∃ b ∈ F, a * b = g := by
-  have hEFc : E ⊔ F = Subgroup.closure ((E : Set G) ∪ F) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-  rw [hEFc] at hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, F.one_mem, mul_one x⟩
-    · exact ⟨1, E.one_mem, x, hx, one_mul x⟩
-  | one => exact ⟨1, E.one_mem, 1, F.one_mem, mul_one 1⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ihx
-    obtain ⟨a', ha', b', hb', rfl⟩ := ihy
-    refine ⟨a * a', E.mul_mem ha ha', b * b', F.mul_mem hb hb', ?_⟩
-    calc a * a' * (b * b') = a * (a' * b) * b' := by simp only [mul_assoc]
-      _ = a * (b * a') * b' := by rw [hc a' ha' b hb]
-      _ = a * b * (a' * b') := by simp only [mul_assoc]
-  | inv x _ ihx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ihx
-    refine ⟨a⁻¹, E.inv_mem ha, b⁻¹, F.inv_mem hb, ?_⟩
-    rw [mul_inv_rev]
-    exact hc a⁻¹ (E.inv_mem ha) b⁻¹ (F.inv_mem hb)
 
 theorem kd291_aux_A_inf_eq_bot {E F : Subgroup G} (hF : Nat.card F = p) (hFE : ¬ F ≤ E) :
     E ⊓ F = ⊥ := by
@@ -58,46 +36,6 @@ theorem kd291_aux_A_inf_eq_bot {E F : Subgroup G} (hF : Nat.card F = p) (hFE : �
     have hy' : y ∈ E ⊓ F := by rw [hKeq]; exact hy
     exact (Subgroup.mem_inf.1 hy').1
 
-omit [Finite G] [Fact (Nat.Prime p)] in
-theorem kd291_aux_A_isElemAbelian_zpowers {y : G} (hy : y ^ p = 1) :
-    IsElemAbelian p (zpowers y) := by
-  rw [Subgroup.zpowers_eq_closure]
-  refine IsElemAbelian.closure_of_commute ?_ ?_
-  · intro a ha b hb
-    rw [Set.mem_singleton_iff.1 ha, Set.mem_singleton_iff.1 hb]
-  · intro a ha
-    rw [Set.mem_singleton_iff.1 ha]
-    exact hy
-
-omit [Finite G] in
-theorem kd291_card_sup_of_commute {E F : Subgroup G} (hEF : E ⊓ F = ⊥)
-    (hc : ∀ a ∈ E, ∀ b ∈ F, a * b = b * a) :
-    Nat.card ↥(E ⊔ F) = Nat.card E * Nat.card F := by
-  have hbij : Function.Bijective (fun ab : E × F =>
-      (⟨(ab.1 : G) * (ab.2 : G), Subgroup.mul_mem_sup ab.1.2 ab.2.2⟩ : ↥(E ⊔ F))) := by
-    refine ⟨?_, ?_⟩
-    · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ h
-      have h' : a * b = a' * b' := congrArg Subtype.val h
-      have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-        calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-          _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h']
-          _ = b' * b⁻¹ := by group
-      have hmem : a'⁻¹ * a ∈ E ⊓ F := by
-        refine Subgroup.mem_inf.2 ⟨E.mul_mem (E.inv_mem ha') ha, ?_⟩
-        rw [h1]
-        exact F.mul_mem hb' (F.inv_mem hb)
-      rw [hEF, Subgroup.mem_bot] at hmem
-      have ha_eq : a' = a := inv_mul_eq_one.1 hmem
-      subst ha_eq
-      have hb_eq : b = b' := mul_left_cancel h'
-      subst hb_eq
-      rfl
-    · rintro ⟨g, hg⟩
-      obtain ⟨a, ha, b, hb, hab⟩ := kd291_aux_A_mem_sup hc hg
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_eq_of_bijective _ hbij).symm
-
 theorem kd291_pair_data {x z : G} (hxz : Commute x z) (hx : orderOf x = p) (hz : orderOf z = p)
     (hzx : z ∉ zpowers x) :
     IsElemAbelian p (zpowers x ⊔ zpowers z) ∧
@@ -111,9 +49,9 @@ theorem kd291_pair_data {x z : G} (hxz : Commute x z) (hx : orderOf x = p) (hz :
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (hxz.zpow_zpow n m).eq
   have hEab : IsElemAbelian p (zpowers x) :=
-    kd291_aux_A_isElemAbelian_zpowers (by rw [← hx]; exact pow_orderOf_eq_one x)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hx]; exact pow_orderOf_eq_one x)
   have hFab : IsElemAbelian p (zpowers z) :=
-    kd291_aux_A_isElemAbelian_zpowers (by rw [← hz]; exact pow_orderOf_eq_one z)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hz]; exact pow_orderOf_eq_one z)
   refine ⟨CFSG.Open.IsElemAbelian.sup_of_commute hEab hFab hc, ?_⟩
   rw [kd291_card_sup_of_commute hEF hc, Nat.card_zpowers, Nat.card_zpowers, hx, hz, sq]
 
@@ -134,7 +72,7 @@ theorem kd291_mem_of_rank (hG : pRank p (⊤ : Subgroup G) ≤ 2) {B : Subgroup 
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     have hcu : Commute a u := (huc a ha).symm
     exact (hcu.zpow_right n).eq
-  have hZ : IsElemAbelian p (zpowers u) := kd291_aux_A_isElemAbelian_zpowers hu
+  have hZ : IsElemAbelian p (zpowers u) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu
   have hsup : IsElemAbelian p (B ⊔ zpowers u) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hB hZ hc
   have hcard : Nat.card ↥(B ⊔ zpowers u) = p ^ 3 := by
@@ -156,11 +94,6 @@ theorem kd291_mem_of_rank (hG : pRank p (⊤ : Subgroup G) ≤ 2) {B : Subgroup 
     have h3 : p ^ r ≤ Nat.card ↥(⊤ : Subgroup G) := by rw [← hr]; exact h1
     exact le_of_lt (lt_of_lt_of_le h2 h3)
   omega
-
-omit [Finite G] [Fact (Nat.Prime p)] in
-theorem kd291_pCore_le_sylow (Q : Sylow p G) : CFSG.pCore p G ≤ (Q : Subgroup G) := by
-  have hN : (CFSG.pCore p G).Normal := CFSG.pCore_normal
-  exact IsPGroup.le_sylow_of_normal CFSG.pCore_isPGroup Q
 
 omit [Finite G] [Fact (Nat.Prime p)] in
 theorem kd291_aux_B_comm {x z : G} (hxc : x ∈ Subgroup.center G)
@@ -276,16 +209,6 @@ theorem kd291_isPGroup_centralizer_pair (hp2 : p ≠ 2) {x z : G} (hxc : x ∈ S
   exact IsPGroup.of_card (Nat.eq_prime_pow_of_unique_prime_dvd hpos hprime)
 
 omit [Finite G] in
-theorem kd291_aux_C_mul_pair {x z : G} (hxz : Commute x z) (a b c d : ℤ) :
-    x ^ a * z ^ b * (x ^ c * z ^ d) = x ^ (a + c) * z ^ (b + d) := by
-  have h1 : z ^ b * x ^ c = x ^ c * z ^ b := (hxz.zpow_zpow c b).eq.symm
-  calc x ^ a * z ^ b * (x ^ c * z ^ d) = x ^ a * (z ^ b * x ^ c) * z ^ d := by
-        simp only [mul_assoc]
-    _ = x ^ a * (x ^ c * z ^ b) * z ^ d := by rw [h1]
-    _ = (x ^ a * x ^ c) * (z ^ b * z ^ d) := by simp only [mul_assoc]
-    _ = x ^ (a + c) * z ^ (b + d) := by rw [zpow_add, zpow_add]
-
-omit [Finite G] in
 theorem kd291_aux_C_unique {x z : G} (hx : orderOf x = p) (hz : orderOf z = p)
     (hzx : z ∉ zpowers x) (i j : ℤ) (h : x ^ i * z ^ j = 1) :
     (p : ℤ) ∣ i ∧ (p : ℤ) ∣ j := by
@@ -320,8 +243,8 @@ theorem kd291_aux_C_eq {x z : G} (hxz : Commute x z) (hx : orderOf x = p)
     (h : x ^ i * z ^ j = x ^ k * z ^ l) :
     (i : ZMod p) = (k : ZMod p) ∧ (j : ZMod p) = (l : ZMod p) := by
   have h1 : x ^ (i - k) * z ^ (j - l) = 1 := by
-    rw [sub_eq_add_neg i k, sub_eq_add_neg j l, ← kd291_aux_C_mul_pair hxz i j (-k) (-l), h,
-      kd291_aux_C_mul_pair hxz k l (-k) (-l)]
+    rw [sub_eq_add_neg i k, sub_eq_add_neg j l, ← nf_mul hxz i j (-k) (-l), h,
+      nf_mul hxz k l (-k) (-l)]
     simp
   obtain ⟨hi, hj⟩ := kd291_aux_C_unique hx hz hzx _ _ h1
   exact ⟨((ZMod.intCast_eq_intCast_iff_dvd_sub k i p).mpr hi).symm,
@@ -334,13 +257,13 @@ theorem kd291_aux_C_form {x z : G} (hxz : Commute x z) :
     { carrier := {b | ∃ i j : ℤ, b = x ^ i * z ^ j}
       mul_mem' := by
         rintro _ _ ⟨i, j, rfl⟩ ⟨k, l, rfl⟩
-        exact ⟨i + k, j + l, kd291_aux_C_mul_pair hxz i j k l⟩
+        exact ⟨i + k, j + l, nf_mul hxz i j k l⟩
       one_mem' := ⟨0, 0, by simp⟩
       inv_mem' := by
         rintro _ ⟨i, j, rfl⟩
         refine ⟨-i, -j, ?_⟩
         have h2 : x ^ i * z ^ j * (x ^ (-i) * z ^ (-j)) = 1 := by
-          rw [kd291_aux_C_mul_pair hxz i j (-i) (-j)]
+          rw [nf_mul hxz i j (-i) (-j)]
           simp
         exact (eq_inv_of_mul_eq_one_right h2).symm }
   have hle : zpowers x ⊔ zpowers z ≤ S := by
@@ -613,7 +536,7 @@ theorem kd291_aux_E_main {x : Y} (hx : orderOf x = p)
   have hle : zpowers (⟨x, hxC⟩ : ↥C) ≤ CFSG.pCore p ↥C :=
     le_sSup ⟨hzpC_norm, hzpC_ip⟩
   have hxCQc : (⟨x, hxC⟩ : ↥C) ∈ (Qc : Subgroup ↥C) :=
-    kd291_pCore_le_sylow Qc (hle (Subgroup.mem_zpowers _))
+    fusedPCore_le_sylow Qc (hle (Subgroup.mem_zpowers _))
   have hxQ' : x ∈ (Q' : Subgroup Y) := hQ'le (Subgroup.mem_map_of_mem C.subtype hxCQc)
   have hnc : ∃ y ∈ (Q' : Subgroup Y), y * x ≠ x * y := by
     by_contra hcon
@@ -672,7 +595,7 @@ theorem kd291_aux_E_main {x : Y} (hx : orderOf x = p)
   refine ⟨⟨z, hzC⟩, ?_, ?_, ?_⟩
   · intro y hy
     apply Subtype.ext
-    have hyQc : y ∈ (Qc : Subgroup ↥C) := kd291_pCore_le_sylow Qc hy
+    have hyQc : y ∈ (Qc : Subgroup ↥C) := fusedPCore_le_sylow Qc hy
     have hyQ' : (y : Y) ∈ (Q' : Subgroup Y) := hQ'le (Subgroup.mem_map_of_mem C.subtype hyQc)
     exact hzc (y : Y) hyQ'
   · exact ((Subgroup.orderOf_coe (⟨z, hzC⟩ : ↥C)).symm).trans hzord

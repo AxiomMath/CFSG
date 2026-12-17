@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec71Good
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -45,10 +46,10 @@ theorem cap_case_three (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j)
     · exact ⟨z, hzY, 1, by simp [hF], by rw [hd.sq_r, mul_one]⟩
     · exact ⟨1, Y₀.one_mem, t * r, by simp [hF], by group⟩
     · exact ⟨1, Y₀.one_mem, r * t * r, by simp [hF], by group⟩
-    · refine ⟨t * z * t⁻¹, conj_mem_of_mem_normalizer htN hzY, t, by simp [hF], ?_⟩
+    · refine ⟨t * z * t⁻¹, conj_mem_of_mem_normalizer' htN hzY, t, by simp [hF], ?_⟩
       rw [← hd.sq_r]
       group
-    · refine ⟨r * t * z * (r * t)⁻¹, conj_mem_of_mem_normalizer (Subgroup.mul_mem _ hrN htN) hzY,
+    · refine ⟨r * t * z * (r * t)⁻¹, conj_mem_of_mem_normalizer' (Subgroup.mul_mem _ hrN htN) hzY,
         r * t, by simp [hF], ?_⟩
       rw [← hd.sq_r]
       group
@@ -59,12 +60,12 @@ theorem cap_case_three (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j)
     · exact ⟨1, Y₀.one_mem, t, by simp [hF], by group⟩
     · exact ⟨1, Y₀.one_mem, r * t, by simp [hF], by group⟩
     · exact ⟨j, hjY, 1, by simp [hF], by rw [hd'.sq_r, mul_one]⟩
-    · refine ⟨r * j * r⁻¹, conj_mem_of_mem_normalizer hrN hjY, r, by simp [hF], ?_⟩
+    · refine ⟨r * j * r⁻¹, conj_mem_of_mem_normalizer' hrN hjY, r, by simp [hF], ?_⟩
       rw [← hd'.sq_r]
       group
     · exact ⟨y₁, hy₁, r * t * r, by simp [hF], hb⟩
     · refine ⟨y₁⁻¹ * (t * r * j * (t * r)⁻¹), Y₀.mul_mem (Y₀.inv_mem hy₁)
-        (conj_mem_of_mem_normalizer (Subgroup.mul_mem _ htN hrN) hjY), t * r, by simp [hF], ?_⟩
+        (conj_mem_of_mem_normalizer' (Subgroup.mul_mem _ htN hrN) hjY), t * r, by simp [hF], ?_⟩
       have h' : r * t * r = y₁⁻¹ * (t * r * t) := by rw [hb]; group
       rw [h', ← hd'.sq_r]
       group

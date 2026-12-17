@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFiveCentSeven
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -23,20 +26,12 @@ private theorem factorization_five_babyCentOrder {k : Fin 4} (hk : k ≠ 1) :
 
 variable {G : Type*} [Group G]
 
-private theorem orderOf_conj_eq (g y : G) : orderOf (g * y * g⁻¹) = orderOf y := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 private theorem mul_comm_of_mem_inf {a b y : G}
     (hy : y ∈ centralizer ({a} : Set G) ⊓ centralizer ({b} : Set G)) :
     y * (a * b) = a * b * y := by
   have ha : y * a = a * y := mem_centralizer_singleton_iff.1 (mem_inf.1 hy).1
   have hb : y * b = b * y := mem_centralizer_singleton_iff.1 (mem_inf.1 hy).2
   rw [← mul_assoc, ha, mul_assoc, hb, mul_assoc]
-
-private theorem exists_le_card_of_dvd [Finite G] {p n : ℕ} [Fact p.Prime] {H : Subgroup G}
-    (h : p ^ n ∣ Nat.card H) : ∃ K ≤ H, Nat.card K = p ^ n := by
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime p h
-  exact ⟨K.map H.subtype, map_subtype_le K, by rw [card_map_of_injective H.subtype_injective, hK]⟩
 
 private theorem exists_conj_mem_of_conj [Finite G] {t t₀ c y₀ : G} (hct : c * t * c⁻¹ = t₀)
     {F : Subgroup G} (hFt : F ≤ centralizer ({t} : Set G))
@@ -80,7 +75,7 @@ theorem exists_fiveA_mem_of_witness_B (hT3 : BabyTableIII) {k : Fin 4} (hk : k �
   obtain ⟨g, hg⟩ := exists_conj_mem_of_conj hct hFt
     (by rw [hF, ht₀.2, factorization_five_babyCentOrder hk])
     (by rw [← hy₀]; exact pow_orderOf_eq_one y₀) hc
-  exact ⟨_, hg, (orderOf_conj_eq g y₀).trans hy₀,
+  exact ⟨_, hg, (Monster.GMS.orderOf_conj_aux g y₀).trans hy₀,
     (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.rank_bMat_conj g y₀).trans hr₀⟩
 
 
@@ -112,7 +107,7 @@ theorem exists_fiveA_mem_of_babyInv_three_B
     Set.nonempty_of_ncard_ne_zero (by
       rw [(CFSG.Monster.Existence.babyTableIV alphaB hα).2.2 1]
       decide)
-  have hN := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal.card_inf_mul_babyOrbitSize
+  have hN := CFSG.Monster.GMS.BabyTableIV.card_inf_mul
     CFSG.Monster.Existence.babyTableIV hα hs hαs
   have h25 : 5 ^ 2 ∣ Nat.card (centralizer ({alphaB} : Set NativeSporadic.B) ⊓
       centralizer ({s} : Set NativeSporadic.B) : Subgroup NativeSporadic.B) := by
@@ -120,7 +115,7 @@ theorem exists_fiveA_mem_of_babyInv_three_B
     refine hco.dvd_of_dvd_mul_right ?_
     rw [hN]
     decide
-  obtain ⟨K, hKH, hKc⟩ := exists_le_card_of_dvd h25
+  obtain ⟨K, hKH, hKc⟩ := KC.A8Part.exists_le_card_pow h25
   obtain ⟨y₀, hy₀K, hy₀, hr₀⟩ :=
     exists_fiveA_mem_of_babyInv_zero_B hα (hKH.trans inf_le_left) hKc
   have hc := mul_comm_of_mem_inf (hKH hy₀K)

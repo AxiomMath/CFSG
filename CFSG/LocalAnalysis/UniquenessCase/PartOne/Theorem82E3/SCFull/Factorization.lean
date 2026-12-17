@@ -45,7 +45,7 @@ private theorem isSylowOf_map_theta_top {C : Type*} [Group C] [Finite C] {O : Su
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
   have hfac3 : (Nat.card C).factorization 3 = (Nat.card (C ⧸ O)).factorization 3 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup O,
-      Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply,
+      Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hO, add_zero]
   refine CFSG.ABGLocalTools.isSylowOf_of_card le_top ?_
   rw [hcard, hQ.card_eq, Subgroup.card_top, hfac3, Subgroup.card_top]

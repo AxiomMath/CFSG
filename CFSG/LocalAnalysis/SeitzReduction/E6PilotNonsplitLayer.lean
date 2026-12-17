@@ -79,7 +79,7 @@ theorem centralizer_le_highTorusLine_sup (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .
       EPilot.highTorusLine_le_normalizer_perpLevi] at hm
   obtain ⟨t, ht, d, hd, htd⟩ := Set.mem_mul.1 hm
   have hg' : g = ⟨t, highTorusLine_le_adjointGroup hτ ht⟩ *
-      ⟨d, EPilot.rootSpan_le_adjointGroup' _ hd⟩ := Subtype.ext htd.symm
+      ⟨d, HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hd⟩ := Subtype.ext htd.symm
   rw [hg']
   exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.2 ht))
     (Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.2 hd))
@@ -121,7 +121,7 @@ theorem inSubgroup_layer_inf_centralizer_nonsplit_E6 {G : Type} [Group G] {L : S
       ((a5Levi K).map e.symm.toMonoidHom).map L.subtype := by
   obtain ⟨hcen, -, hXD⟩ := centralizer_nonsplit_E6 hXJ hX hcyc
   exact F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e hcen hXD
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc) isQuasisimple_a5Levi
+    (le_centralizer_self_of_isCyclic hcyc) isQuasisimple_a5Levi
 
 theorem inf_centralizer_nonsplit_E6 {G : Type} [Group G] {L : Subgroup G}
     (e : L ≃* adjointGroup .E6 K) {X : Subgroup (adjointGroup .E6 K)}

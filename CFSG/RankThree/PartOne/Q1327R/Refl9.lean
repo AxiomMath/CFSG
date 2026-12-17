@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.Q1327R.Frame9
 public import CFSG.RankThree.PartOne.KF.U4Refl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem perm_mul_self_eq_one {w : G} (hwF : w ∈ Subgroup.normalizer (F : Set G
   have hxΓ := C.torus_le x hx
   have hmem : C.phi ⟨x, hxΓ⟩ ∈ F := (C.phi_mem_F_iff _).mpr hx
   have h1 := congrArg (fun φ : MulAut F => ((φ ⟨C.phi ⟨x, hxΓ⟩, hmem⟩ : F) : G)) ht2
-  simp only [MulAut.mul_apply, coe_conj_apply, MulAut.one_apply] at h1
+  simp only [MulAut.mul_apply, CFSG.normalizerMonoidHom_apply_val, MulAut.one_apply] at h1
   have h2 : C.phi (g * (g * ⟨x, hxΓ⟩ * g⁻¹) * g⁻¹) = C.phi ⟨x, hxΓ⟩ := by
     rw [← h1, ← hg]
     simp [map_mul, map_inv]
@@ -49,7 +50,7 @@ theorem perm_ne_one {w : G} (hwF : w ∈ Subgroup.normalizer (F : Set G)) {g : u
   rintro rfl
   have h1 : F.normalizerMonoidHom ⟨w, hwF⟩ = 1 := by
     refine MulEquiv.ext fun e => Subtype.ext ?_
-    rw [coe_conj_apply, ← hg]
+    rw [normalizerMonoidHom_apply_val, ← hg]
     obtain ⟨x, hx, hxe⟩ := C.exists_decomp e.2
     rw [hxe, C.conj_phi]
     have hgx : g * x * g⁻¹ = x := by

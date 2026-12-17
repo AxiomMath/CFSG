@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.M12.T1Syl
 public import CFSG.GH74.M12.T1GL
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -12,24 +16,6 @@ open Subgroup CFSG.Quasithin
 open CFSG.GH74.M12 (Asc03Hyp)
 
 variable {G : Type*} [Group G] {z : G}
-
-theorem isSimpleGroup_GL3_two : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  let e₁ : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) ≃*
-      Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) :=
-    MulEquiv.ofBijective Matrix.ProjectiveSpecialLinearGroup.toPGL
-      ⟨Matrix.ProjectiveSpecialLinearGroup.toPGL_injective,
-        Matrix.ProjectiveSpecialLinearGroup.toPGL_surj_of_roots fun r =>
-          ⟨1, Subsingleton.elim _ _⟩⟩
-  have hZ : Subgroup.center (GL (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-    rintro _ ⟨r, rfl⟩
-    rw [Subsingleton.elim r 1, map_one]
-    exact Subgroup.one_mem _
-  let e₂ : Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) ≃* GL (Fin 3) (ZMod 2) :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact (e₁.trans e₂).symm.isSimpleGroup
 
 theorem z_mem_of_normal_of_mem [Finite G] (hyp : Asc03Hyp G z) {X : Subgroup G} (hX : X.Normal)
     {q : G} (hqX : q ∈ X) (hqQ : q ∈ ascQ z) (hq1 : q ≠ 1) : z ∈ X := by
@@ -168,7 +154,7 @@ theorem eq_ascQ_of_comm [Finite G] (hyp : Asc03Hyp G z) {y : G} (hy : y ∈ ascH
       have := Subgroup.card_le_of_le hle
       rw [card_ascQ hyp] at this
       omega
-    obtain ⟨q, hqQ, hqU⟩ := IsConcreteLE.not_le_iff_exists.1 hne
+    obtain ⟨q, hqQ, hqU⟩ := not_le_iff_exists_mem_notMem.1 hne
     set C : Set G := {x | x ∈ ascQ z ∧ q⁻¹ * x ∈ U} with hC
     have hyC : ∀ x ∈ C, y * x * y⁻¹ ∈ C := by
       rintro x ⟨hxQ, hxU⟩
@@ -232,7 +218,7 @@ theorem false_of_cent_le_conj [Finite G] (hyp : Asc03Hyp G z) {g : G} (hgz : g *
   have hle : ascQ z ⊓ Subgroup.centralizer ({g * z * g⁻¹} : Set G) ≤
       ascQ z ⊓ (ascQ z).map (MulAut.conj g).toMonoidHom := by
     intro x hx
-    refine ⟨hx.1, (mem_map_conj_iff _ g x).2 (h x hx.1 ?_)⟩
+    refine ⟨hx.1, (ffTorus_mem_map_conj_iff _ g x).2 (h x hx.1 ?_)⟩
     exact Subgroup.mem_centralizer_singleton_iff.1 hx.2
   have := Subgroup.card_le_of_le hle
   rw [h16, hE8] at this
@@ -414,10 +400,10 @@ theorem nonsimple_conclusion [Finite G] (hyp : Asc03Hyp G z) (hns : ¬ IsSimpleG
     have hMcard : Nat.card ↥M = 1344 := by
       have hdvd := card_normalizer_dvd h8 hDe hC
       have h192 : 192 ∣ Nat.card ↥M := by
-        rw [← card_ascH' hyp]; exact Subgroup.card_dvd_of_le hHM
+        rw [← AscModel.card_ascH hyp]; exact Subgroup.card_dvd_of_le hHM
       have hne : Nat.card ↥M ≠ 192 := by
         intro h
-        have : ascH z = M := Subgroup.eq_of_le_of_card_ge hHM (by rw [h, card_ascH' hyp])
+        have : ascH z = M := Subgroup.eq_of_le_of_card_ge hHM (by rw [h, AscModel.card_ascH hyp])
         exact hgH (this ▸ hgD)
       obtain ⟨k, hk⟩ := h192
       obtain ⟨m, hm⟩ := hdvd
@@ -445,11 +431,11 @@ theorem nonsimple_conclusion [Finite G] (hyp : Asc03Hyp G z) (hns : ¬ IsSimpleG
         (Subgroup.le_normalizer : D ≤ M)).toEquiv, h8, hMcard] at h1
       rw [← MonoidHom.range_eq_top]
       apply Subgroup.eq_top_of_card_eq
-      rw [card_GL3_two]
+      rw [card_GL_three_two]
       omega
     have hNMn : (N.subgroupOf M).Normal := Subgroup.Normal.subgroupOf hN M
     have hRn := hNMn.map ρ hsurj
-    have hsimp := isSimpleGroup_GL3_two
+    have hsimp := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (G := GL (Fin 3) (ZMod 2))
       ((N.subgroupOf M).map ρ) with hbot | htop
     ·
@@ -593,7 +579,7 @@ theorem nonsimple_conclusion [Finite G] (hyp : Asc03Hyp G z) (hns : ¬ IsSimpleG
         exact N.mul_mem (Subgroup.mem_subgroupOf.1 hn) hk.1
       have : ascH z ≤ D := fun h hh => ⟨hMN h (hHM hh), hh⟩
       have := Subgroup.card_le_of_le this
-      rw [card_ascH' hyp, h8] at this
+      rw [AscModel.card_ascH hyp, h8] at this
       omega
 
 end CFSG.GH74.M12.Thm1

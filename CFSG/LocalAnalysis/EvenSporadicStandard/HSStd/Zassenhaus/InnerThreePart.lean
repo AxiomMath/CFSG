@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerFullness
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.SylowCard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Three
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.FeitThompson.Representations.ColumnOrthogonalityCentralizerOrders
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,36 +17,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus
 open Subgroup Wreath CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 
 section General
-
-theorem card_comap_of_surj {P Q : Type*} [Group P] [Group Q] [Finite P] (f : P →* Q)
-    (hf : Function.Surjective f) (H : Subgroup Q) :
-    Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  have : Finite Q := Finite.of_surjective f hf
-  have h1 := Subgroup.card_mul_index (H.comap f)
-  have h2 := Subgroup.card_mul_index H
-  have h3 := Subgroup.card_ker_mul_card_range f
-  rw [MonoidHom.range_eq_top_of_surjective f hf, Subgroup.card_top] at h3
-  rw [Subgroup.index_comap_of_surjective _ hf] at h1
-  have hi : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hi)
-  rw [h1, ← h3, ← h2, mul_assoc]
-
-theorem card_centralizer_singleton_equiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) (a : A) :
-    Nat.card (centralizer ({φ a} : Set B)) = Nat.card (centralizer ({a} : Set A)) :=
-  Nat.card_congr
-    { toFun := fun k => ⟨φ.symm k, by
-        rw [mem_centralizer_singleton_iff]
-        simpa using (mem_centralizer_singleton_iff.1 k.2).map (φ.symm : B →* A)⟩
-      invFun := fun k => ⟨φ k, by
-        rw [mem_centralizer_singleton_iff]
-        exact (mem_centralizer_singleton_iff.1 k.2).map (φ : A →* B)⟩
-      left_inv := fun k => by ext; simp
-      right_inv := fun k => by ext; simp }
-
-theorem congr_conj {A B : Type*} [Group A] [Group B] (φ : A ≃* B) (a : A) :
-    MulAut.congr φ (MulAut.conj a) = MulAut.conj (φ a) := by
-  ext y
-  simp [MulAut.congr_apply]
 
 theorem swapChar_mapEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) (w : Wr2 A) :
     swapChar (mapEquiv φ w) = swapChar w := by
@@ -118,7 +94,7 @@ theorem X3_facts
     rw [mem_centralizer_singleton_iff]
     exact h.map c.eL₁
   refine ⟨?_, ?_, ?_⟩
-  · rw [← card_centralizer_subtype c.L₁ c.x_mem, ← card_centralizer_singleton_equiv c.eL₁, h9]
+  · rw [← card_centralizer_subtype c.L₁ c.x_mem, ← card_centralizer_equiv c.eL₁, h9]
   · intro a ha b hb
     have := hcomm _ (key a ha) _ (key b hb)
     rw [← map_mul, ← map_mul] at this
@@ -312,12 +288,6 @@ theorem isConj_x_of_mem
     have h3 : IsConj c.x (t * c.x * t⁻¹) := isConj_iff.2 ⟨t, rfl⟩
     exact h3.trans (isConj_iff.2 ⟨p, h2⟩)
 
-theorem card_centralizer_one {A : Type*} [Group A] :
-    Nat.card (centralizer ({1} : Set A)) = Nat.card A := by
-  have : centralizer ({1} : Set A) = ⊤ :=
-    eq_top_iff.2 fun g _ => mem_centralizer_singleton_iff.2 (by simp)
-  rw [this, Subgroup.card_top]
-
 theorem card_P_inf_centralizer_x (hsurj : c.rho.range = ⊤)
     (hT2 : ∀ x : alternatingGroup (Fin 6), orderOf x = 3 →
       Nat.card (centralizer ({MulAut.conj x} : Set (MulAut (alternatingGroup (Fin 6))))) = 18) :
@@ -326,12 +296,12 @@ theorem card_P_inf_centralizer_x (hsurj : c.rho.range = ⊤)
   let xh : ↥c.L₁ := ⟨c.x, c.x_mem⟩
   have hρx' : c.rho x' = base (MulAut.congr c.eL₁ (MulAut.conj xh)) 1 := by
     rw [rho_apply, c.pair.rho_of_mem c.x c.x_mem, mapEquiv_base, map_one]
-  have hρx : c.rho x' = base (MulAut.conj (c.eL₁ xh)) 1 := by rw [hρx', congr_conj]
+  have hρx : c.rho x' = base (MulAut.conj (c.eL₁ xh)) 1 := by rw [hρx', congr_conj_eq]
   have ha1 : MulAut.conj (c.eL₁ xh) ≠ 1 := by
     intro h
     have h2 : MulAut.conj xh = 1 := by
       apply (MulAut.congr c.eL₁).injective
-      rw [congr_conj, h, map_one]
+      rw [congr_conj_eq, h, map_one]
     have h3 : xh = 1 := c.conj_injective_L₁ (by rw [h2, map_one])
     exact c.x_ne_one (congrArg Subtype.val h3)
   have hcomap : (c.P ⊓ centralizer ({c.x} : Set G)).subgroupOf c.P =
@@ -368,7 +338,7 @@ theorem card_P_inf_centralizer_x (hsurj : c.rho.range = ⊤)
       exact mul_inv_eq_iff_eq_mul.1 hkx
   have hsurj' : Function.Surjective c.rho := MonoidHom.range_eq_top.1 hsurj
   rw [← Nat.card_congr (subgroupOfEquivOfLe (inf_le_left : c.P ⊓ centralizer ({c.x} : Set G) ≤ c.P)).toEquiv,
-    hcomap, card_comap_of_surj c.rho hsurj', c.card_ker_rho, hρx,
+    hcomap, card_comap_of_surjective c.rho hsurj', c.card_ker_rho, hρx,
     card_centralizer_base_of_not_isConj (a := MulAut.conj (c.eL₁ xh)) (b := 1)
       (fun h => ha1 (isConj_one_left.1 h)),
     c.orderOf_eL₁_x |> hT2 _, card_centralizer_one, CFSG.QuasithinUnique.Setup.X3Aut.card_mulAut_alt6]
@@ -378,7 +348,7 @@ theorem not_isConj_x_y (hsurj : c.rho.range = ⊤)
       Nat.card (centralizer ({MulAut.conj x} : Set (MulAut (alternatingGroup (Fin 6))))) = 18) :
     ¬ IsConj c.x c.y := by
   intro h
-  have h1 := card_centralizer_eq_of_isConj h
+  have h1 := FeitThompson.natCard_centralizer_eq_of_isConj h
   rw [c.card_centralizer_y] at h1
   have h2 := Subgroup.card_dvd_of_le
     (inf_le_right : c.P ⊓ centralizer ({c.x} : Set G) ≤ centralizer ({c.x} : Set G))
@@ -420,7 +390,7 @@ theorem InnerD8Config.factorization_three (c : InnerD8Config L t)
   · intro a ha ha1 b hb hb1 Q hQ hVQ hQC
     have hconj := c.isConj_y_mul hT1 hsurj hcube ha ha1 hb hb1
     have hcard : Nat.card (centralizer ({a * b} : Set G)) = 259200 := by
-      rw [card_centralizer_eq_of_isConj hconj.symm, c.card_centralizer_y]
+      rw [FeitThompson.natCard_centralizer_eq_of_isConj hconj.symm, c.card_centralizer_y]
     have hQdvd : Nat.card Q ∣ 259200 := hcard ▸ Subgroup.card_dvd_of_le hQC
     have hVdvd : 81 ∣ Nat.card Q := c.card_V3 h9 ▸ Subgroup.card_dvd_of_le hVQ
     obtain ⟨m, hm⟩ := hQ.exists_card_eq

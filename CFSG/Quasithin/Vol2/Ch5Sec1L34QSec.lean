@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem516
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -51,7 +52,7 @@ theorem isDiagramNontrivial_tildeOf {H K T : Subgroup G}
     exact secMk_mem_normalizer_secImg hxN
   have hC : T ≤ Subgroup.normalizer (P : Set G) := by
     intro t ht
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have hxK : x ∈ K := hx.2
     have hxN : x ∈ Subgroup.normalizer (Z₁ : Set G) := hKN hxK
@@ -78,7 +79,7 @@ theorem isDiagramNontrivial_tildeOf {H K T : Subgroup G}
         rintro y ⟨hyK, hyN⟩
         obtain ⟨k, hk, rfl⟩ := mem_secImg.mp hyK
         refine secMk_mem_secImg (hPQ (hB ⟨hk, ?_⟩))
-        apply mem_normalizer_of_forall_conj_mem'
+        apply mem_normalizer_of_forall_conj_mem
         intro x hx
         have hxN : x ∈ Subgroup.normalizer (Z₁ : Set G) := hKN hx.2
         refine ⟨?_, K.mul_mem (K.mul_mem hk hx.2) (K.inv_mem hk)⟩

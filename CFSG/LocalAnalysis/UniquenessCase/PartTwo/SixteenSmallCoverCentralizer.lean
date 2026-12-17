@@ -43,10 +43,10 @@ theorem s16_exists_perfect_centralizer_of_three_calC
   have hSNorm₃ : S ≤ Subgroup.normalizer (K₃ : Set G) :=
     sup_le (calC_le_normalizer_of_ne h₃ h₂ h23.symm) Subgroup.le_normalizer
   have hsub₂ : CFSG.Open.IsSubnormal K₂ S :=
-    CFSG.Quasithin.A4.subnormal_of_normal hK₂S
+    Quasithin.A3.subnormal_of_normal hK₂S
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hK₂S).2 hSNorm₂)
   have hsub₃ : CFSG.Open.IsSubnormal K₃ S :=
-    CFSG.Quasithin.A4.subnormal_of_normal hK₃S
+    Quasithin.A3.subnormal_of_normal hK₃S
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hK₃S).2 hSNorm₃)
   have hbNS : b ∈ Subgroup.normalizer (S : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]

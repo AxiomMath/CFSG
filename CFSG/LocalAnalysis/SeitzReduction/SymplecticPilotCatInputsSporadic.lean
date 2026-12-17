@@ -5,6 +5,10 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatAlt
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatTypeDet
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.LieModelSimple
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -12,8 +16,7 @@ namespace CFSG.SeitzReduction.SymplecticPilot
 
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalComponentsInput
-  isComponent_map_mulEquiv mulAut_conj_injective_of_simple)
+open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalComponentsInput)
 open CFSG.SeitzReduction.F4Pilot (FixedCentralizerTwoFree)
 open CFSG.SeitzReduction.LinearPilot (FixedCentralizerTwoSmall)
 
@@ -93,22 +96,22 @@ theorem false_of_monster_sp2m (hMinn : MonsterInnerInput) (hMcomp : MonsterLocal
   have := hS
   obtain ⟨t, rfl⟩ := hMinn S hS ⟨e⟩ σ
   have ht : orderOf t = 2 := by
-    rw [← orderOf_injective _ (mulAut_conj_injective_of_simple hna) t]
+    rw [← orderOf_injective _ (conj_injective_of_simple hna) t]
     exact hσ
-  let φ := MulEquiv.subgroupCongr (F4Pilot.fixedSubgroup_conj t)
-  have hB := isComponent_map_mulEquiv φ hD
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t)
+  have hB := Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hD
   obtain ⟨h41, h42⟩ := hMcomp S hS ⟨e⟩ t ht _ hB
   let eB : D ≃* D.map φ.toMonoidHom := D.equivMapOfInjective φ.toMonoidHom φ.injective
-  have hsD : IsSimpleGroup D := F4Pilot.isSimpleGroup_of_lieModel_PSp hDm
+  have hsD : IsSimpleGroup D := ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hDm
   have hsB : IsSimpleGroup (D.map φ.toMonoidHom) := eB.symm.isSimpleGroup
-  have hZB : center (D.map φ.toMonoidHom) = ⊥ := F4Pilot.center_eq_bot_of_isQuasisimple hB.1 hsB
+  have hZB : center (D.map φ.toMonoidHom) = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hB.1 hsB
   have hcard : Nat.card ((D.map φ.toMonoidHom) ⧸ center (D.map φ.toMonoidHom)) = Nat.card D :=
     (Nat.card_congr (F4Pilot.mulEquivCenterQuotient hZB).toEquiv).trans
       (Nat.card_congr eB.symm.toEquiv)
   rw [hcard] at h41 h42
   obtain ⟨A, hA, hDA⟩ := card_of_lieModel_PSp_eq_two_pow_mul_odd hDm
   rw [hDA] at h41 h42
-  have h1 := F4Pilot.le_of_two_pow_dvd_two_pow_mul_odd hA h41
+  have h1 := StandardType.ggAKFG_le_of_two_pow_dvd hA h41
   have h2 : f * (m * m) < 42 := by
     by_contra h
     exact h42 ((pow_dvd_pow 2 (by omega)).trans (dvd_mul_right _ _))
@@ -164,7 +167,7 @@ theorem sp2mSporadicResidual_of_dvd {m f : ℕ} (hm : 2 ≤ m) (hf : 1 ≤ f) (h
   case He => exact gen _ Sporadic.He.fam_he_order.1 (by decide) (by decide)
   case Ru => exact gen _ Sporadic.Ru.card_Ru (by decide) (by decide)
   case Suz => exact gen _ Sporadic.Suz.card_Suz (by decide) (by decide)
-  case ONan => exact gen _ Sporadic.ON.card_ON (by decide) (by decide)
+  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON_eq (by decide) (by decide)
   case Co1 => exact gen _ Sporadic.Co1.card_Co1 (by decide) (by decide)
   case Co2 => exact gen _ Sporadic.Co2.card_Co2 (by decide) (by decide)
   case Co3 => exact gen _ Sporadic.Co3.card_Co3 (by decide) (by decide)
@@ -172,8 +175,8 @@ theorem sp2mSporadicResidual_of_dvd {m f : ℕ} (hm : 2 ≤ m) (hf : 1 ≤ f) (h
   case Fi23 => exact gen _ Sporadic.Fi23.card_Fi23 (by decide) (by decide)
   case Fi24Prime => exact gen _ Sporadic.Fi24.card_Fi24prime (by decide) (by decide)
   case HN => exact gen _ Sporadic.HN.card_HN (by decide) (by decide)
-  case Ly => exact gen _ Sporadic.Ly.card_Ly (by decide) (by decide)
-  case Th => exact gen _ Monster.Existence.Compat.card_nativeTh (by decide) (by decide)
+  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly' (by decide) (by decide)
+  case Th => exact gen _ Monster.Existence.natCard_Th_eq_monsterThOrder (by decide) (by decide)
   case B => exact gen _ Monster.Existence.card_nativeB (by decide) (by decide)
   case M => exact absurd rfl hs
 

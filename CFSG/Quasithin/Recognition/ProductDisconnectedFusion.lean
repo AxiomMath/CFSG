@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.ProductDisconnected
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,18 +22,6 @@ theorem centralizer_conj_le {E : Subgroup G} {y e : G} (he : e ∈ E)
   have h2 : c = e * (e⁻¹ * c * e) * e⁻¹ := by group
   rw [h2]
   exact E.mul_mem (E.mul_mem he (hy h1)) (E.inv_mem he)
-
-theorem orderOf_mul_of_commute {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2)
-    (hab : a * b = b * a) (hne : a ≠ b) : orderOf (a * b) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have ha2 : a ^ 2 = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
-  have hb2 : b ^ 2 = 1 := by rw [← hb]; exact pow_orderOf_eq_one b
-  refine orderOf_eq_prime ?_ ?_
-  · rw [Commute.mul_pow hab 2, ha2, hb2, one_mul]
-  · intro h
-    apply hne
-    have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hb2)
-    rw [eq_inv_of_mul_eq_one_left h, hbinv]
 
 theorem zd_conditions_of_fusion {E : Subgroup G} {d : G}
     (hCd : Subgroup.centralizer ({d} : Set G) ≤ E)

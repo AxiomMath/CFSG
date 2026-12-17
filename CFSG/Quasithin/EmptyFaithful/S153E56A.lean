@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153EDefs2
 public import CFSG.Quasithin.EmptyFaithful.S153E51A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,55 +20,17 @@ section Ortho
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 
-omit [Finite G] in
-theorem eq_of_card_two {K : Subgroup G} (hK : Nat.card K = 2) {x y : G} (hx : x ∈ K) (hy : y ∈ K)
-    (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  obtain ⟨y₀, -, hu⟩ := (Nat.card_eq_two_iff' (1 : ↥K)).mp hK
-  have h1 : (⟨x, hx⟩ : ↥K) = y₀ := hu _ (fun e => hx1 (congrArg Subtype.val e))
-  have h2 : (⟨y, hy⟩ : ↥K) = y₀ := hu _ (fun e => hy1 (congrArg Subtype.val e))
-  exact congrArg Subtype.val (h1.trans h2.symm)
-
-omit [Finite G] in
-theorem sq_of_card_two {K : Subgroup G} (hK : Nat.card K = 2) {x : G} (hx : x ∈ K) : x * x = 1 := by
-  have h := pow_card_eq_one' (G := ↥K) (x := ⟨x, hx⟩)
-  rw [hK] at h
-  have := congrArg Subtype.val h
-  simpa [pow_two] using this
-
-open scoped Classical in
-omit [Finite G] in
-theorem ite_mul_of_card_two {K : Subgroup G} (hK : Nat.card K = 2) {x y : G} (hx : x ∈ K)
-    (hy : y ∈ K) :
-    (if x * y = 1 then (0 : ZMod 2) else 1) =
-      (if x = 1 then 0 else 1) + (if y = 1 then 0 else 1) := by
-  by_cases hx1 : x = 1
-  · simp [hx1]
-  by_cases hy1 : y = 1
-  · simp [hy1]
-  have hxy : x = y := eq_of_card_two hK hx hy hx1 hy1
-  subst hxy
-  have h1 : x * x = 1 := sq_of_card_two hK hx
-  simp only [h1, hx1, ite_true, ite_false]
-  decide
-
 theorem Z_comm_U (cx : Ctx15350 T Mc M V₁ V₂ t) {z u : G} (hz : z ∈ quasithinOmegaOneCenter T)
     (hu : u ∈ UH153 T M V₁ Mc) : z * u = u * z := by
   have hu' : u ∈ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
     cx.hF.H_le_centralizer ((U_le_T cx).trans (T_le_Mc cx) hu)
   exact Subgroup.mem_centralizer_iff.mp hu' z hz
 
-theorem Z_le_U (cx : Ctx15350 T Mc M V₁ V₂ t) : quasithinOmegaOneCenter T ≤ UH153 T M V₁ Mc :=
-  (Z_le_ZS cx).trans (ZS_le_U cx)
-
-theorem sq_Z (cx : Ctx15350 T Mc M V₁ V₂ t) {z : G} (hz : z ∈ quasithinOmegaOneCenter T) :
-    z * z = 1 :=
-  sq_of_card_two cx.c.hyp.lemma_15_3_2_two.2 hz
-
 theorem pwr_mul_Z (cx : Ctx15350 T Mc M V₁ V₂ t) {u z : G} (hu : u ∈ UH153 T M V₁ Mc)
     (hz : z ∈ quasithinOmegaOneCenter T) : pwr153 (u * z) = pwr153 u := by
   have hc : Commute u z := (Z_comm_U cx hz hu).symm
   have e : (u * z) ^ 2 = u ^ 2 := by
-    rw [hc.mul_pow, pow_two z, sq_Z cx hz, mul_one]
+    rw [hc.mul_pow, pow_two z, S153EH60.sq_eq_one_of_mem_Z cx hz, mul_one]
   unfold pwr153
   rw [e]
 

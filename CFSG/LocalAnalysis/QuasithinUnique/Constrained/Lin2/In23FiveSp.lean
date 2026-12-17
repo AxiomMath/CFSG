@@ -20,7 +20,7 @@ variable (F : Type) [Field F]
     (QuotientGroup.mk' ((StatedScalars (Fin 2 ⊕ Fin 2) F).subgroupOf (StatedSp 2 F)))
     ⟨by
       rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk']
-      exact CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot 2,
+      exact SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot 2,
      QuotientGroup.mk'_surjective _⟩
 
 @[expose] noncomputable def projEquivSymplectic [CharP F 2] :
@@ -88,3 +88,17 @@ theorem isSylowTwoOf_of_card {G : Type*} [Group G] {K R₀ : Subgroup G} {F : Ty
   · exact hodd 4 (by norm_num) h
 
 end CFSG.QuasithinUnique.Lin2.Five
+
+end
+
+namespace CFSG.Quasithin.Sp4
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
+open CFSG.QuasithinUnique.Lin2.Five
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+omit [Finite F] in
+public theorem proj_injective : Function.Injective (proj 2 F) := fun _ _ h =>
+  (projEquiv F).injective h
+
+end CFSG.Quasithin.Sp4

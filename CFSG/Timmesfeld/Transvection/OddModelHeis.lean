@@ -835,3 +835,20 @@ theorem conj_suLong_of_mat_diagonal
 
 
 end CFSG.Timmesfeld.Transvection.Pres
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Unitary
+open CFSG.Timmesfeld.Transvection.Pres
+
+public theorem gPSUr_mem_rootGroup_short {F : Type} [Field F] {n : ℕ}
+    (σ : F ≃+* F) (hσ : ∀ c, σ (σ c) = c) {A B : Fin (n / 2) ⊕ Fin (n / 2)}
+    (hAB : idx A ≠ idx B) {γ : Fin (n / 2) → ℤ} (hγ : toStd n γ = rt A B) (g : SU σ n) :
+    g ∈ rootGroup σ hσ n γ ↔ ∃ c : F, suElt σ hσ A B c = g := by
+  by_cases he : Even n
+  · exact mem_rootGroup_iff_suElt (m := n) hσ he hAB hγ g
+  · exact mem_rootGroup_iff_suElt_odd (m := n) hσ hAB hγ g
+
+end CFSG.StandardType.ClassicalPosition

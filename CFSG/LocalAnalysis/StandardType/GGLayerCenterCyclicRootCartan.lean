@@ -2,6 +2,7 @@ module
 
 public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classification
 public import CFSG.HardMathSupport.Timmesfeld.Proving.SimpleRootsCartan
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -125,19 +126,30 @@ theorem kerDetect_C (hp2 : 2 < p) {n : ℕ} (hn : 0 < n) :
   · rw [show i = ⟨0, hn⟩ from Fin.ext hi]
     exact h0
 
+theorem KerDetect.of_submatrix {ι : Type*} [Fintype ι] {M : Matrix ι ι ℤ} {p : ℕ} (e : ι ≃ ι)
+    {i₀ : ι} (h : KerDetect (M.submatrix e e) p i₀) : KerDetect M p (e i₀) := by
+  intro x hx hx0 i
+  have := h (x ∘ e) (fun j => by
+    simp only [Matrix.submatrix_apply, Function.comp_apply]
+    rw [Equiv.sum_comp e (fun i => x i * (M i (e j) : ZMod p))]
+    exact hx (e j)) hx0 (e.symm i)
+  simpa using this
+
+/-- Kernel detection for the type `D` Cartan matrix in Bourbaki's numbering. -/
 theorem kerDetect_D (hp2 : 2 < p) {n : ℕ} (hn : 4 ≤ n) :
-    KerDetect (CartanMatrix.D n) p ⟨0, by omega⟩ := by
+    KerDetect ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) p ⟨0, by omega⟩ := by
   classical
   intro x hx h0
   have harm : ∀ i : Fin n, i.val < n - 2 → x i = 0 := by
     refine eq_zero_of_chain hp2 hx (n - 2) (by omega) ?_ ?_ (fun i hi => ?_)
     · intro k hk i hM
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] at hM
+      simp only [CFSG.D_apply'] at hM
       split_ifs at hM with h1 h2 h3 h4 h5 h6
       all_goals omega
     · intro k hk
-      have h : CartanMatrix.D n ⟨k + 1, by omega⟩ ⟨k, by omega⟩ = -1 := by
-        simp only [CartanMatrix.D, Matrix.of_apply, Fin.mk.injEq, true_and]
+      have h : (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨k + 1, by omega⟩ ⟨k, by omega⟩ =
+          -1 := by
+        simp only [CFSG.D_apply', true_and]
         split_ifs <;> omega
       rw [h]
       decide
@@ -146,12 +158,12 @@ theorem kerDetect_D (hp2 : 2 < p) {n : ℕ} (hn : 4 ≤ n) :
   have hend : ∀ m : ℕ, ∀ hm : m < n, n - 2 ≤ m → x ⟨m, hm⟩ = 0 := by
     intro m hm hm2
     refine eq_zero_of_forcing hp2 hx (j := ⟨m, hm⟩) ?_ ?_ ?_
-    · simp [CartanMatrix.D]
-    · simp [CartanMatrix.D]
+    · simp
+    · simp
     · intro i hne hM
       refine harm i ?_
       have hne' : i.val ≠ m := fun h => hne (Fin.ext h)
-      simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] at hM
+      simp only [CFSG.D_apply'] at hM
       split_ifs at hM with h1 h2 h3 h4 h5 h6
       all_goals omega
   intro i
@@ -255,8 +267,8 @@ theorem exists_kerDetect (hp2 : 2 < p) {t : DynkinType} (ht : t.Valid) :
     exact ⟨⟨0, show 0 < n by have := DynkinType.valid_C.mp ht; omega⟩, kerDetect_C hp2 _⟩
   | D n =>
     rw [DynkinType.cartanMatrix_D]
-    exact ⟨⟨0, show 0 < n by have := DynkinType.valid_D.mp ht; omega⟩,
-      kerDetect_D hp2 (DynkinType.valid_D.mp ht)⟩
+    exact ⟨Fin.revPerm ⟨0, show 0 < n by have := DynkinType.valid_D.mp ht; omega⟩,
+      (kerDetect_D hp2 (DynkinType.valid_D.mp ht)).of_submatrix Fin.revPerm⟩
   | E6 =>
     rw [DynkinType.cartanMatrix_E6]
     exact ⟨(0 : Fin 6), kerDetect_E6 hp2⟩
@@ -340,3 +352,24 @@ end LayerCycRoot
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open LayerCycRoot
+
+public theorem ggLK_kerDetect_E6_five {p : ℕ} [Fact p.Prime] (hp2 : 2 < p) :
+    KerDetect (CartanMatrix.E 6) p 5 := by
+  intro x hx h5
+  have h4 : x 4 = 0 := eq_zero_of_forcing_finset hp2 hx {5} (by simpa using h5) (k := 4)
+    (j := 5) (by decide) (by decide) (by decide)
+  have h3 : x 3 = 0 := eq_zero_of_forcing_finset hp2 hx {4, 5} (by simp [h4, h5]) (k := 3)
+    (j := 4) (by decide) (by decide) (by decide)
+  have h1 : x 1 = 0 := eq_zero_of_forcing_finset hp2 hx {3} (by simp [h3]) (k := 1) (j := 1)
+    (by decide) (by decide) (by decide)
+  have h2 : x 2 = 0 := eq_zero_of_forcing_finset hp2 hx {1, 3, 4} (by simp [h1, h3, h4])
+    (k := 2) (j := 3) (by decide) (by decide) (by decide)
+  have h0 : x 0 = 0 := eq_zero_of_forcing_finset hp2 hx {2, 3} (by simp [h2, h3]) (k := 0)
+    (j := 2) (by decide) (by decide) (by decide)
+  intro i
+  fin_cases i <;> assumption
+
+end CFSG.StandardType

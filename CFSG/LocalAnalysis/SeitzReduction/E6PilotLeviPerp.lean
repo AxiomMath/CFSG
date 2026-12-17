@@ -30,7 +30,7 @@ theorem disjoint_highRootSL2_rootSpan_a5LeviRoots [Finite K] [CharP K 2] :
     Disjoint (EPilot.highRootSL2 .E6 K) (rootSpan .E6 K a5LeviRoots) := by
   rw [disjoint_iff_inf_le]
   rintro g ⟨hgJ, hgD⟩
-  have hgC : g ∈ adjointGroup .E6 K := rootSpan_le_adjointGroup_E6 _ hgD
+  have hgC : g ∈ adjointGroup .E6 K := RankThree.Lattice.e6RootSpan_le_adjointGroup _ hgD
   have hz : (⟨⟨g, hgC⟩, mem_a5Levi_iff.2 hgD⟩ : a5Levi K) ∈ center (a5Levi K) := by
     rw [Subgroup.mem_center_iff]
     intro y

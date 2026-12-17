@@ -21,7 +21,7 @@ theorem pCoreOf_sup_eq_of_hyp1223_F4 (h1222 : Stmt12_2_2_F4) (h3228 : Stmt3_2_2_
   obtain ⟨-, -, hall⟩ := h3 L hyp.maximal hyp.faithful hyp.quasisimple
   obtain ⟨⟨-, hTV, -, hfsu⟩, -, -, -⟩ := hall V hyp.irrPlus
   obtain ⟨-, -, hO⟩ := h3228 G T L V hfsu
-  rwa [hyp.conjClosure_eq, conjClosure_eq_of_le_normalizer hTV] at hO
+  rwa [hyp.conjClosure_eq, conjClosure_eq_self_of_normalizes hTV] at hO
 
 theorem lemma12_4_5_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hpre : Pre1242_F4)
     (h3228 : Stmt3_2_2_eight) (h1229 : Stmt12_2_9_F4) (h51 : AsB51) :
@@ -48,7 +48,7 @@ theorem lemma12_4_5_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hpre : 
   obtain ⟨hWT, hWel, hVW, hZW⟩ := omegaOneCenter_pCore_facts hf hQ
   have hQW : pCoreOf 2 (L ⊔ T) ≤
       Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 (L ⊔ T)) : Set G) :=
-    Subgroup.le_centralizer_iff.1 ((A4.omegaOneCenterOf_le_centerOf _).trans
+    Subgroup.le_centralizer_iff.1 ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans
       (A4.centerOf_le_centralizer _))
 
   have hWZ : omegaOneCenterOf (pCoreOf 2 (L ⊔ T)) ⊓ Subgroup.centralizer (L : Set G) ≤

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Sec13Base
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -25,11 +26,6 @@ theorem ElemData.of_isElementaryAbelian (hp : p.Prime) (hp2 : p ≠ 2)
   ⟨hp, hp2, fun a b => hE.is_comm.comm a b, fun a =>
     Monoid.exponent_dvd_iff_forall_pow_eq_one.mp (IsElementaryAbelian.exponent_dvd_p p ↥E) a⟩
 
-omit [Finite G] in
-theorem mul_self_eq_one {t : MulAut E} (ht : IsAutReflection p E t) : t * t = 1 := by
-  have h2 : t ^ 2 = 1 := ht.1 ▸ pow_orderOf_eq_one t
-  rwa [pow_two] at h2
-
 theorem autMoved_le_of_move (hd : ElemData p E) {t : MulAut E} (ht : IsAutReflection p E t)
     {B : Subgroup E} {b : E} (hbB : b ∈ B) (htb : t b ∈ B) (hne : t b ≠ b) :
     autMoved E t ≤ B := by
@@ -52,7 +48,7 @@ theorem autMoved_le_of_move (hd : ElemData p E) {t : MulAut E} (ht : IsAutReflec
 omit [Finite G] in
 theorem t_apply_inv_of_mem_autMoved (hd : ElemData p E) {t : MulAut E}
     (ht : IsAutReflection p E t) {m : E} (hm : m ∈ autMoved E t) : t m = m⁻¹ := by
-  have htt := mul_self_eq_one ht
+  have htt := S15K.ReflCtx.mul_self_eq_one_of ht
   have hm' : m ∈ (Sec13Base.moveHom hd.comm t).range := by
     rw [Sec13Base.range_moveHom hd.comm t]
     exact hm
@@ -62,13 +58,13 @@ theorem t_apply_inv_of_mem_autMoved (hd : ElemData p E) {t : MulAut E}
 
 theorem inf_fixed_sup_autMoved (hd : ElemData p E) {t : MulAut E} (ht : IsAutReflection p E t)
     {B : Subgroup E} (hB : autMoved E t ≤ B) : (B ⊓ autFixed E t) ⊔ autMoved E t = B := by
-  have htt := mul_self_eq_one ht
+  have htt := S15K.ReflCtx.mul_self_eq_one_of ht
   have hsup := Sec13Base.fixed_sup_moved hd.comm t hd.prime hd.ne_two hd.pow htt
   apply le_antisymm
   · exact sup_le inf_le_left hB
   · intro b hb
     have hbtop : b ∈ autFixed E t ⊔ autMoved E t := by rw [hsup]; trivial
-    obtain ⟨f, hf, m, hm, rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨f, hf, m, hm, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun k _ l _ => hd.comm k l) hbtop
     have hfB : f ∈ B := by
       have : f = (f * m) * m⁻¹ := by group
@@ -79,7 +75,7 @@ theorem inf_fixed_sup_autMoved (hd : ElemData p E) {t : MulAut E} (ht : IsAutRef
 theorem card_eq_inf_fixed_mul (hd : ElemData p E) {t : MulAut E} (ht : IsAutReflection p E t)
     {B : Subgroup E} (hB : autMoved E t ≤ B) :
     Nat.card B = Nat.card ↥(B ⊓ autFixed E t) * p := by
-  have htt := mul_self_eq_one ht
+  have htt := S15K.ReflCtx.mul_self_eq_one_of ht
   have hinf := Sec13Base.fixed_inf_moved hd.comm t hd.prime hd.ne_two hd.pow htt
   have hdisj : Disjoint (B ⊓ autFixed E t) (autMoved E t) :=
     disjoint_iff.mpr (le_bot_iff.mp (by
@@ -119,7 +115,7 @@ theorem pow_prime_fixes_of_same_fixed (hd : ElemData p E) {t s : MulAut E}
     intro r hr hmr hBH b hb
     have hb' : b ∈ (B ⊓ autFixed E r) ⊔ autMoved E r := by
       rw [inf_fixed_sup_autMoved hd hr hmr]; exact hb
-    obtain ⟨h, hh, m, hm, rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨h, hh, m, hm, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun k _ l _ => hcomm k l) hb'
     have hhH : h ∈ H := hBH ▸ hh
     have hrh : r h = h := hh.2

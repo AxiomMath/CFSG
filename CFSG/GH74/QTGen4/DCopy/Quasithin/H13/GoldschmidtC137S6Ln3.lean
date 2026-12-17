@@ -25,7 +25,7 @@ theorem line_block_F4 (hC132 : CFSG.Quasithin.ASInputs.AS_C_1_32_F4)
   have hJ1 := F.line_J_eq hP hR h5 hJ
   have hRS : autI h.hVe (pCoreOf 2 P) ≤ autI h.hVe (baum (pCoreOf 2 P)) := by
     rw [hR, ← hJ1]
-    exact autI_mono h.hVe (B2F.thompsonJ_le_baum _)
+    exact autI_mono h.hVe (C5.thompsonJ_le_baum' _)
   have hn1 : ∀ C : Subgroup G, C ≤ baum (pCoreOf 2 P) → C ≠ ⊥ →
       (C.subgroupOf (baum (pCoreOf 2 P))).Characteristic → ¬ X ≤ normalizer (C : Set G) :=
     fun C h1 h2 h3 h4 => hCN ⟨C, h1, h2, h3, h4⟩

@@ -6,6 +6,8 @@ import CFSG.FeitThompson.OddOrder.SemidirectReassociation
 import CFSG.FeitThompson.OddOrder.CoprimeNilpotentSubgroupsCommute
 import CFSG.FeitThompson.OddOrder.NoncentralComplementHallCore
 import CFSG.FeitThompson.OddOrder.OuterFactorFreeOnInnerComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson
 
@@ -18,10 +20,6 @@ open Pointwise Subgroup
 
 variable {M : Type*} [Group M]
 
-theorem natCard_subgroupOf {K L : Subgroup M} (h : K ≤ L) :
-    Nat.card (K.subgroupOf L) = Nat.card K :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem exists_zpowers_eq_of_prime_natCard {B : Subgroup M} (hB : (Nat.card B).Prime) :
     ∃ b ∈ B, b ≠ 1 ∧ Subgroup.zpowers b = B := by
   have hfact := Fact.mk hB
@@ -32,10 +30,6 @@ theorem exists_zpowers_eq_of_prime_natCard {B : Subgroup M} (hB : (Nat.card B).P
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp
     (mem_zpowers_of_prime_card (p := Nat.card B) rfl ha (g' := ⟨x, hx⟩))
   exact Subgroup.mem_zpowers_iff.mpr ⟨n, by simpa using congrArg (Subgroup.subtype B) hn⟩
-
-theorem centralizer_coe_eq_centralizer_singleton {B : Subgroup M} {b : M}
-    (hb : Subgroup.zpowers b = B) : centralizer (B : Set M) = centralizer {b} := by
-  rw [← hb, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 structure IsPTypeConfig (H J U B F W2 : Subgroup M) : Prop where
   finite : Finite M
@@ -121,7 +115,7 @@ theorem inf_centralizer_B_eq_W2 : H ⊓ centralizer (B : Set M) = W2 := by
   obtain ⟨b, hbB, hb1, hbgen⟩ := exists_zpowers_eq_of_prime_natCard hc.prime_natCard_B
   have h1 : H ⊓ centralizer {b} = H ⊓ (J ⊓ centralizer {b}) := by
     rw [← inf_assoc, inf_eq_left.2 hc.le_J_H]
-  rw [centralizer_coe_eq_centralizer_singleton hbgen, h1, hc.inf_centralizer_eq_W2 b hbB hb1,
+  rw [centralizer_coe_eq_of_zpowers_eq hbgen, h1, hc.inf_centralizer_eq_W2 b hbB hb1,
     inf_eq_right.2 hc.le_H_W2]
 
 theorem not_le_centralizer_H : ¬ U ≤ centralizer (H : Set M) :=

@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.Spor.ONTauK
 public import CFSG.Certificates.Kernel.Spor.ONCSound
+import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Certificates.Data.Kernel.Spor.ONTauK
 
 public section
 
@@ -70,7 +73,7 @@ theorem wordK_reps {L : Int → Nat} {gen : ℤ → G} (hL : ∀ z, Reps φ (L z
     exact h
   | z :: w, acc, x, h => by
     have e : wordK (mul3 LL HH CM RM) L (z :: w) acc =
-        wordK (mul3 LL HH CM RM) L w (mul3 LL HH CM RM acc (L z)) := strictN_eq' _ _
+        wordK (mul3 LL HH CM RM) L w (mul3 LL HH CM RM acc (L z)) := QMdlK.strictN_q _ _
     have e2 : CFSG.Sporadic.Th.wordG gen (z :: w) = gen z * CFSG.Sporadic.Th.wordG gen w := by
       simp [CFSG.Sporadic.Th.wordG]
     rw [e, e2, ← mul_assoc]
@@ -85,30 +88,10 @@ theorem genK_reps {Gs : List Nat} {g : ℕ → G} (hG : ∀ i < Gs.length, Reps 
     exact h
   | i :: w, acc, x, hw, h => by
     have e : genK (mul3 LL HH CM RM) Gs (i :: w) acc =
-        genK (mul3 LL HH CM RM) Gs w (mul3 LL HH CM RM acc (Gs.getD i 0)) := strictN_eq' _ _
+        genK (mul3 LL HH CM RM) Gs w (mul3 LL HH CM RM acc (Gs.getD i 0)) := QMdlK.strictN_q _ _
     rw [e, List.map_cons, List.prod_cons, ← mul_assoc]
     exact genK_reps hG w _ _ (fun j hj => hw j (List.mem_cons_of_mem _ hj))
       (reps_mul h (hG i (hw i List.mem_cons_self)))
-
-theorem gensK_eq (mul : Nat → Nat → Nat) (L : Int → Nat) (one : Nat) (gw : List (List Int))
-    (k : List Nat → Bool) :
-    gensK mul L one gw k = k (gw.map fun w => wordK mul L w one) := by
-  unfold gensK
-  suffices h : ∀ (gw : List (List Int)) (Gs : List Nat),
-      List.rec (motive := fun _ => List Nat → Bool) (fun G => k G.reverse)
-        (fun w _ ih G => strictB (wordK mul L w one) fun g => ih (g :: G)) gw Gs =
-        k (Gs.reverse ++ gw.map fun w => wordK mul L w one) by
-    simpa using h gw []
-  intro gw
-  induction gw with
-  | nil => intro Gs; simp
-  | cons w gw ih =>
-    intro Gs
-    change strictB (wordK mul L w one) (fun g => List.rec (motive := fun _ => List Nat → Bool)
-      (fun G => k G.reverse) (fun w _ ih G => strictB (wordK mul L w one) fun g => ih (g :: G))
-        gw (g :: Gs)) = _
-    rw [strictB_eq', ih]
-    simp
 
 theorem pairsK_spec (mul : Nat → Nat → Nat) (one : Nat) (Gs : List Nat) :
     ∀ ps : List (List Nat × List Nat), pairsK mul one Gs ps = true →
@@ -117,7 +100,7 @@ theorem pairsK_spec (mul : Nat → Nat → Nat) (one : Nat) (Gs : List Nat) :
   | q :: ps, h, p, hp => by
     have h' : bAnd(Nat.beq (genK mul Gs q.1 one) (genK mul Gs q.2 one), pairsK mul one Gs ps) =
       true := h
-    rw [bAnd_iff'] at h'
+    rw [bAnd_iff] at h'
     rcases List.mem_cons.1 hp with rfl | hp
     · exact Nat.eq_of_beq_eq_true h'.1
     · exact pairsK_spec mul one Gs ps h'.2 p hp
@@ -172,8 +155,8 @@ theorem relsK_conj {mul : Nat → Nat → Nat → Nat → Nat → Nat → Nat}
       pairsK (mul L₀ H₀ cm₀ rm₀) one₀
         (gw.map fun w => wordK (mul L₀ H₀ cm₀ rm₀) (seedL a a b bi) w one₀) ps = true := by
   subst ha hb hbi
-  simp only [strictB_eq'] at h
-  rw [bAnd_iff', bAnd_iff', gensK_eq] at h
+  simp only [PackFld.strictB_eqP] at h
+  rw [bAnd_iff, bAnd_iff, gensK_eq] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1, h.2.2⟩
 
 theorem relsK_sound {FA FB : Nat → Nat} {gw : List (List Int)} {ps : List (List Nat × List Nat)}

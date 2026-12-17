@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSG1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResHLevelFData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCStruct
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSHeis
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -33,7 +34,7 @@ theorem perfect_le_of_centralizer (hs : LocalSetting G L z) {H : Subgroup G}
     obtain ⟨l₂, hl₂, x₂, hx₂, rfl⟩ := key g₂ (hH hg₂)
     obtain ⟨k₁, rfl⟩ := mem_zpowers_iff.1 hx₁
     obtain ⟨k₂, rfl⟩ := mem_zpowers_iff.1 hx₂
-    rw [commutator_mul_central (hxl l₂ hl₂ _ hx₁) (Commute.zpow_zpow_self z k₁ k₂).eq
+    rw [commutator_mul_commuting (hxl l₂ hl₂ _ hx₁) (Commute.zpow_zpow_self z k₁ k₂).eq
       (hxl l₁ hl₁ _ hx₂), commutatorElement_def]
     exact L.mul_mem (L.mul_mem (L.mul_mem hl₁ hl₂) (L.inv_mem hl₁)) (L.inv_mem hl₂)
   intro g hg
@@ -54,7 +55,7 @@ theorem exists_E (h : CSide.Setup L A C z) (hst : SextetType L A)
   obtain ⟨z1, c, d, hz1, hz1ne, hz2, hu, hune, hc, hd, hc3, hd3, hcd⟩ :=
     hY.heisenberg_pair hS hZO hHeis
   have hzN : z ∈ normalizer (C : Set G) := CSide.z_mem_normalizer_C h
-  have hzz : z * z = 1 := Quad.z_mul_self h.hs
+  have hzz : z * z = 1 := Octad.z_mul_self h.hs
   have hzi : z⁻¹ = z := Quad.z_inv h.hs
   obtain ⟨zN, hzNdef⟩ : ∃ zN : normalizer (C : Set G), (zN : G) = z := ⟨⟨z, hzN⟩, rfl⟩
   have hzt : ((zN : normalizer (C : Set G)) :

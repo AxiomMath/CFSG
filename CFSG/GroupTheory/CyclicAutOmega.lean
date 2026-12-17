@@ -40,7 +40,7 @@ theorem normalizer_le_normalizer_omega₁_map_subtype {X : Type*} [Group X] (Q :
     Subgroup.normalizer (Q : Set X) ≤
       Subgroup.normalizer ((CFSG.omega₁ ↥Q (p := 3)).map Q.subtype : Set X) := by
   have : (CFSG.omega₁ ↥Q (p := 3)).Characteristic := CFSG.omega₁_characteristic ↥Q
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map
     (CFSG.omega₁ ↥Q (p := 3))
 
 theorem exists_mem_normalizer_conj_eq_inv_of_perfect

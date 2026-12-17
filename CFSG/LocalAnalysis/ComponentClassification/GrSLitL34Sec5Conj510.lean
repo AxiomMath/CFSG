@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inputs510C
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma44
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inputs510
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -54,12 +55,12 @@ theorem exists_conj_inv_mul_mem_zStarIn
     constructor
     · intro hx
       refine ⟨x, ?_, rfl⟩
-      rw [Sol78.fusionZStar_eq_comap]
+      rw [GrS4.fusionZStar_eq_comap_pPrimeCore]
       exact hx
     · rintro ⟨x', hx', hxx'⟩
       have : x' = x := Subtype.ext hxx'
       subst this
-      rw [Sol78.fusionZStar_eq_comap] at hx'
+      rw [GrS4.fusionZStar_eq_comap_pPrimeCore] at hx'
       exact hx'
   set a : ↥L := ⟨l₁, hl₁⟩ with ha
   set b : ↥L := ⟨l₂, hl₂⟩ with hb

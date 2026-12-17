@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LK
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3313He
 public import CFSG.Quasithin.Background.F918H3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -35,7 +37,7 @@ theorem isSylowTwoOf_sup_zpowers (hyp : Hyp10 G T L I) {K₁ : Subgroup G}
     (Subgroup.relIndex_mul_relIndex (T1 T L) B (Subgroup.zpowers n ⊔ B) le_sup_right
       le_sup_right).symm
   have h2 : B.relIndex (Subgroup.zpowers n ⊔ B) = B.relIndex (Subgroup.zpowers n) :=
-    relIndex_sup_of_le_normalizer_aux hnB
+    relIndex_sup_of_le_normalizer_ctl hnB
   have h3 : B.relIndex (Subgroup.zpowers n) ∣ orderOf n := by
     rw [← Nat.card_zpowers]
     exact Subgroup.index_dvd_card (B.subgroupOf (Subgroup.zpowers n))

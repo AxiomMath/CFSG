@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.D2Basic
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -14,25 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
 open CFSG.Quasithin Subgroup
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private lemma omSevenC_inv_mapsTo {U : Subgroup W} {t : MulAut W}
-    (ht : ∀ u ∈ U, t u ∈ U) : ∀ u ∈ U, t⁻¹ u ∈ U := by
-  have hle : U.map (t : W →* W) ≤ U := by
-    rw [Subgroup.map_le_iff_le_comap]
-    intro u hu
-    exact ht u hu
-  have hcard : Nat.card ↥(U.map (t : W →* W)) = Nat.card ↥U :=
-    Subgroup.card_map_of_injective t.injective
-  have heq : U.map (t : W →* W) = U := by
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [hcard]
-  intro u hu
-  have hu' : u ∈ U.map (t : W →* W) := by rw [heq]; exact hu
-  obtain ⟨v, hv, hv_eq⟩ := hu'
-  have hvu : (t⁻¹ : MulAut W) u = v := by
-    rw [MulAut.inv_apply, ← hv_eq]
-    exact MulEquiv.symm_apply_apply t v
-  rwa [hvu]
 
 private lemma omSevenC_zpow_mapsTo {U : Subgroup W} {t : MulAut W}
     (ht : ∀ u ∈ U, t u ∈ U) (k : ℤ) : ∀ u ∈ U, (t ^ k) u ∈ U := by

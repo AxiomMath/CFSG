@@ -227,7 +227,7 @@ theorem rankFive_row_three
     rw [Set.inter_comm]
     exact (native_coset_graph_order_four_common_neighbors.1 v w hw).2.1
   have h2 : (cgraph.neighborSet w ∩ sphereThree v).ncard = 663552 := by
-    have hv : v ∈ sphereFour w := mem_sphereFour_comm.1 hw
+    have hv : v ∈ sphereFour w := mem_sphereFour_symm.1 hw
     obtain ⟨-, Ω, -, -, -, -, -, -, -, hsub, hpart, horb, hcard, -⟩ :=
       native_type_four_pair_eight_neighborhood_orbits w v hv
     rw [(fischer_remaining_orbit_global_types_of hamb native_maximal_clique_ncard).2 w v hv Ω

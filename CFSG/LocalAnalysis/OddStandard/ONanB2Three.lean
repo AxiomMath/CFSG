@@ -7,6 +7,9 @@ public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L34GL32
 public import CFSG.GroupTheory.WielandtProductAux
 public import CFSG.Sporadic.He.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -43,35 +46,10 @@ theorem exists_conj_of_card_nine {H : Type*} [Group H] [Finite H] (hH : ¬ 27 �
   rw [← hSP, ← hc, ← hSQ, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
   rfl
 
-theorem le_normalizer_of_comm {R L : Subgroup G} (hcomm : ∀ r ∈ R, ∀ l ∈ L, r * l = l * r) :
-    R ≤ normalizer (L : Set G) := by
-  intro r hr
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [hcomm r hr h hh, mul_inv_cancel_right]
-    exact hh
-  · intro hh
-    have e := hcomm r hr _ hh
-    have : h = r * h * r⁻¹ := by
-      calc h = r⁻¹ * (r * h * r⁻¹) * r := by group
-        _ = r⁻¹ * (r * (r * h * r⁻¹)) := by rw [mul_assoc r⁻¹, ← e]
-        _ = r * h * r⁻¹ := by group
-    rw [this]
-    exact hh
-
-theorem exists_mul_of_mem_sup {R L : Subgroup G} (hcomm : ∀ r ∈ R, ∀ l ∈ L, r * l = l * r)
-    {x : G} (hx : x ∈ R ⊔ L) : ∃ r ∈ R, ∃ l ∈ L, x = r * l := by
-  have hx' : x ∈ ((R ⊔ L : Subgroup G) : Set G) := hx
-  rw [coe_mul_of_left_le_normalizer_right R L (le_normalizer_of_comm hcomm)] at hx'
-  obtain ⟨r, hr, l, hl, rfl⟩ := hx'
-  exact ⟨r, hr, l, hl, rfl⟩
-
 theorem mem_right_of_pow_two {R L : Subgroup G} (hcomm : ∀ r ∈ R, ∀ l ∈ L, r * l = l * r)
     (hRL : R ⊓ L = ⊥) (hRodd : Odd (Nat.card R)) {x : G} (hx : x ∈ R ⊔ L) {n : ℕ}
     (hxn : x ^ (2 ^ n) = 1) : x ∈ L := by
-  obtain ⟨r, hr, l, hl, rfl⟩ := exists_mul_of_mem_sup hcomm hx
+  obtain ⟨r, hr, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
   have hc : Commute r l := hcomm r hr l hl
   rw [hc.mul_pow] at hxn
   have hr1 : r ^ (2 ^ n) ∈ R ⊓ L := by
@@ -250,14 +228,6 @@ theorem card_centralizer_of_psi {j : G}
     (ψ : centralizer ({j} : Set G) ≃* M480) : Nat.card (centralizer ({j} : Set G)) = 161280 := by
   rw [Nat.card_congr ψ.toEquiv, card_M480 cmBoundCheck_cert cmModelCheck_cert]
 
-omit [Finite G] in
-theorem comm_of_card_nine {P : Subgroup G} (hP9 : Nat.card P = 9) {x y : G} (hx : x ∈ P)
-    (hy : y ∈ P) : x * y = y * x := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (G := P)
-    (by rw [hP9]; norm_num)).is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
-  exact congrArg Subtype.val this
-
 theorem exists_centralizer_eq_sup
     {j : G} (ψ : centralizer ({j} : Set G) ≃* M480) {P : Subgroup G}
     (hP : P ≤ centralizer ({j} : Set G)) (hP9 : Nat.card P = 9) :
@@ -319,7 +289,7 @@ theorem exists_centralizer_eq_sup
     intro x hx
     rw [mem_centralizer_iff]
     intro y hy
-    exact comm_of_card_nine hP9 hy hx
+    exact commute_of_card_nine hP9 hy hx
   refine ⟨S, le_inf hSC hSP, ?_, le_antisymm ?_ (sup_le (le_inf hP hPcomm) (le_inf hSC hSP))⟩
   · obtain ⟨e⟩ := nonempty_S0G ψ
     exact ⟨(S0.equivMapOfInjective _ (MulAut.conj (c : G)).injective).symm.trans e⟩
@@ -386,7 +356,7 @@ theorem card_of_seven {X : Type} [Group X] (K : Type) [Field K] [Finite K]
     (h7 : Nat.card K = 7) (e : X ≃* PSL2 K) : Nat.card X = 168 := by
   obtain ⟨⟨g⟩, -⟩ := nonempty_equiv_GL32 K h7 e
   rw [Nat.card_congr g.toEquiv]
-  exact CFSG.LieType.SteinbergBR.AutGL32.card_GL32
+  exact LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL
 
 theorem not_dvd_card_mulAut {X : Type} [Group X] (K : Type) [Field K] [Finite K]
     (hq : Nat.card K = 7 ∨ Nat.card K = 9) (e : X ≃* PSL2 K) : ¬ 64 ∣ Nat.card (MulAut X) := by
@@ -739,11 +709,6 @@ open CFSG.QuasithinUnique.DoubleA3
 
 variable {G : Type} [Group G] {i : G} (ψ : centralizer ({i} : Set G) ≃* M480)
 
-theorem mem_sylow_smul_iff {A : Type*} [Group A] {p : ℕ} (P : Sylow p A) (β x : A) :
-    x ∈ ((β • P : Sylow p A) : Subgroup A) ↔ β⁻¹ * x * β ∈ (P : Subgroup A) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  rfl
-
 theorem isInner_of_conj {Y : Type} [Group Y] {α β : MulAut Y} (h : IsInner (β * α * β⁻¹)) :
     IsInner α := by
   obtain ⟨k, hk⟩ := h
@@ -978,29 +943,6 @@ theorem threeLocal_R1
       CFSG.LocalAnalysis.ComponentInitial.unique_field_nine_projective_linear_alternating_six_isomorphism
         K' (by rw [Fintype.card_eq_nat_card, h9])
     exact ⟨eK.trans e6⟩
-
-omit [Finite G] in
-theorem centralizer_map_conj (c : G) (H : Subgroup G) :
-    centralizer ((H.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (H : Set G)).map (MulAut.conj c).toMonoidHom := by
-  ext x
-  constructor
-  · intro hx
-    refine ⟨c⁻¹ * x * c, ?_, by simp [mul_assoc]⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro h hh
-    have h1 := mem_centralizer_iff.1 hx (c * h * c⁻¹) ⟨h, hh, rfl⟩
-    calc h * (c⁻¹ * x * c) = c⁻¹ * ((c * h * c⁻¹) * x) * c := by group
-      _ = c⁻¹ * (x * (c * h * c⁻¹)) * c := by rw [h1]
-      _ = c⁻¹ * x * c * h := by group
-  · rintro ⟨y, hy, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨h, hh, rfl⟩
-    have h1 := mem_centralizer_iff.1 hy h hh
-    show c * h * c⁻¹ * (c * y * c⁻¹) = c * y * c⁻¹ * (c * h * c⁻¹)
-    calc c * h * c⁻¹ * (c * y * c⁻¹) = c * (h * y) * c⁻¹ := by group
-      _ = c * (y * h) * c⁻¹ := by rw [h1]
-      _ = c * y * c⁻¹ * (c * h * c⁻¹) := by group
 
 end Main
 

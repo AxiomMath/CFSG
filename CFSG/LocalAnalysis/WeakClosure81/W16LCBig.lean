@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenSixteenL2
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 public import CFSG.ClassicalGroups.Unitary.ThreeEven
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -13,12 +15,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.WeakClosure81.SevenK
-
-private theorem w16l_two_pow_sq (n : ℕ) : (2 ^ n) ^ 2 = 4 ^ n := by
-  have h1 : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, mul_comm]
-  have h2 : 4 ^ n = 2 ^ (2 * n) := by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num, pow_mul]
-  rw [h1, h2]
 
 private theorem w16l_ordA_one_two_pow (n : ℕ) (hn : 1 ≤ n) :
     ordA 1 (2 ^ n) = 2 ^ n * (4 ^ n - 1) := by
@@ -29,7 +25,7 @@ private theorem w16l_ordA_one_two_pow (n : ℕ) (hn : 1 ≤ n) :
     exact Nat.coprime_two_left.mpr
       (Nat.Even.sub_odd Nat.one_le_two_pow (Even.pow_of_ne_zero even_two (by omega)) odd_one)]
   rw [Nat.div_one]
-  rw [show (1 : ℕ) * (1 + 1) / 2 = 1 by norm_num, pow_one, w16l_two_pow_sq n]
+  rw [show (1 : ℕ) * (1 + 1) / 2 = 1 by norm_num, pow_one, two_pow_sq n]
 
 private theorem w16l_card_of_isL2 {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)
     (h : IsL2 X n) : Nat.card X = 2 ^ n * (4 ^ n - 1) := by
@@ -47,15 +43,6 @@ private theorem w16l_isL2OrSz_of_isL2_or_isSz {X : Type} [Group X] {n : ℕ}
   rcases h with h | h
   · exact Or.inl (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)
   · exact Or.inr (CFSG.Blueprint.LieModel.suzukiModel h).2
-
-private theorem w16l_center_eq_bot_of_isSimpleGroup_of_perfect {X : Type} [Group X]
-    [IsSimpleGroup X] (hperf : commutator X = ⊤) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hbot : commutator X = ⊥ := (commutator_eq_bot_iff_center_eq_top X).mpr h
-    rw [hbot] at hperf
-    exact bot_ne_top hperf
 
 private theorem w16l_not_isPGroup_two_of_isSimpleGroup_of_perfect {X : Type} [Group X] [Finite X]
     (hsimple : IsSimpleGroup X) (hperf : commutator X = ⊤) : ¬ IsPGroup 2 X := by
@@ -85,7 +72,7 @@ private theorem w16l_ker_pair_eq_bot {L S₀ : Type} [Group L] [Group S₀] {n :
   have hperfJ : commutator ↥J = ⊤ :=
     CFSG.Quasithin.E2.commutator_eq_top_of_psl_or_sz hn hJO
   have hcenterJ : Subgroup.center ↥J = ⊥ :=
-    w16l_center_eq_bot_of_isSimpleGroup_of_perfect hperfJ
+    x101Cover_center_eq_bot hperfJ
   rcases hsimpleJ.eq_bot_or_eq_top_of_normal (ψ.comp J.subtype).ker with h | h
   · exact h
   · exfalso
@@ -229,7 +216,7 @@ private theorem w16l_ordSuzuki_not_dvd_L2 {n : ℕ} (hn : 1 ≤ n) :
     ¬ ordSuzuki (2 ^ n) ∣ 2 ^ n * (4 ^ n - 1) := by
   intro h
   set q := 2 ^ n with hq
-  have hqsq : q ^ 2 = 4 ^ n := by rw [hq, w16l_two_pow_sq n]
+  have hqsq : q ^ 2 = 4 ^ n := by rw [hq, two_pow_sq n]
   rw [← hqsq] at h
   have hqeven : Even q := by
     rw [hq]
@@ -243,7 +230,7 @@ private theorem w16l_L2_not_dvd_ordSuzuki {n : ℕ} (hn : 1 ≤ n) :
     ¬ 2 ^ n * (4 ^ n - 1) ∣ ordSuzuki (2 ^ n) := by
   intro h
   set q := 2 ^ n with hq
-  have hqsq : q ^ 2 = 4 ^ n := by rw [hq, w16l_two_pow_sq n]
+  have hqsq : q ^ 2 = 4 ^ n := by rw [hq, two_pow_sq n]
   rw [← hqsq] at h
   have hqeven : Even q := by
     rw [hq]
@@ -356,7 +343,7 @@ theorem w16l_lift_U3 {L S₀ : Type} [Group L] [Finite L] [Group S₀] {n : ℕ}
   have : Group.IsPerfect S₀ := CFSG.ClassicalGroups.Unitary.isPerfect_of_lieModel_psu3 hS
   have hperfS : commutator S₀ = ⊤ := Group.IsPerfect.commutator_eq_top
   have hcenterS : Subgroup.center S₀ = ⊥ :=
-    w16l_center_eq_bot_of_isSimpleGroup_of_perfect hperfS
+    x101Cover_center_eq_bot hperfS
   have hcenter_le : Subgroup.center L ≤ ψ.ker := MonoidHom.center_le_ker ψ hψ hcenterS
   have hcenter_eq : Subgroup.center L = ψ.ker := le_antisymm hcenter_le hker
   have hPSUquot : IsPSUGp (L ⧸ Subgroup.center L) 3 n := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81Sec36Geom
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.E9TwoGroup
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -58,8 +60,6 @@ theorem _root_.CFSG.RankThree.PartTwo.Sec21.FF81.FF81Basis.ε3_smul (hB : FF81Ba
 omit [Finite G] in
 theorem ε3_zero : ε3 b₁ b₂ b₃ 0 = 1 := by simp [ε3]
 
-theorem val_one3 : (1 : ZMod 3).val = 1 := rfl
-
 theorem _root_.CFSG.RankThree.PartTwo.Sec21.FF81.FF81Basis.ε3_inj (hB : FF81Basis b L B b₁ b₂ b₃) {x y : Fin 3 → ZMod 3}
     (h : ε3 b₁ b₂ b₃ x = ε3 b₁ b₂ b₃ y) : x = y := by
   rw [ε3_eq b, ε3_eq b] at h
@@ -85,9 +85,9 @@ theorem _root_.CFSG.RankThree.PartTwo.Sec21.FF81.FF81Basis.exists_ε3 (hB : FF81
   induction hy using Subgroup.closure_induction with
   | mem z hz =>
       rcases hz with rfl | rfl | rfl
-      · exact ⟨![1, 0, 0], by simp [ε3, val_one3]⟩
-      · exact ⟨![0, 1, 0], by simp [ε3, val_one3]⟩
-      · exact ⟨![0, 0, 1], by simp [ε3, val_one3]⟩
+      · exact ⟨![1, 0, 0], by simp [ε3, CFSG.val_one3]⟩
+      · exact ⟨![0, 1, 0], by simp [ε3, CFSG.val_one3]⟩
+      · exact ⟨![0, 0, 1], by simp [ε3, CFSG.val_one3]⟩
   | one => exact ⟨0, ε3_zero⟩
   | mul _ _ _ _ ih₁ ih₂ =>
       obtain ⟨x, rfl⟩ := ih₁
@@ -178,7 +178,7 @@ theorem _root_.CFSG.RankThree.PartTwo.Sec21.FF81.FF81Basis.mem_hyp (hB : FF81Bas
         obtain ⟨x, rfl, hx⟩ := ih
         exact ⟨-x, hB.ε3_neg x, by rw [dot_neg, hx, neg_zero]⟩
   · intro h
-    rw [vec3_eta z] at h ⊢
+    rw [eq_vec_three z] at h ⊢
     obtain ⟨c, d, hcd⟩ := span_of_dot i _ _ _ h
     rw [hcd, hB.ε3_add, hB.ε3_smul, hB.ε3_smul]
     exact Subgroup.mul_mem _ (Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) _)
@@ -255,7 +255,7 @@ theorem card_mul_pow_twelve (hB : FF81Basis b L B b₁ b₂ b₃) {S : Subgroup 
     simp only [Fintype.sum_sum_type, H, m, n, Sum.elim_inl, Sum.elim_inr, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, Subgroup.mem_bot,
       hB.mem_hyp, hB.ε3_eq_one, hg, ite_true, ite_self, Finset.sum_const_zero, add_zero, zero_add]
-    rw [vec3_eta x]
+    rw [eq_vec_three x]
     exact count1 _ _ _
   have h := wielandt_conj hS hcop' hsolv H hH m n hcoeff
   simp only [Fintype.prod_sum_type, H, m, n, Sum.elim_inl, Sum.elim_inr, Fin.prod_univ_two,
@@ -296,8 +296,8 @@ theorem card_cen_mul_pow_three (hB : FF81Basis b L B b₁ b₂ b₃) {S : Subgro
     simp only [Fintype.sum_sum_type, H, m, n, Sum.elim_inl, Sum.elim_inr, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, hB.mem_zpowers_ε3,
       hB.mem_hyp, hg, ite_true, ite_self, Finset.sum_const_zero, add_zero, zero_add]
-    rw [vec3_eta x, vec3_eta z]
-    rw [vec3_eta x] at hx
+    rw [eq_vec_three x, eq_vec_three z]
+    rw [eq_vec_three x] at hx
     exact count2 _ _ _ _ _ _ hx
   have h := wielandt_conj hS hcop' hsolv H hH m n hcoeff
   simp only [Fintype.prod_sum_type, H, m, n, Sum.elim_inl, Sum.elim_inr, Fin.prod_univ_two,

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmSp2Pair
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -26,9 +27,9 @@ set_option linter.unusedSectionVars false
 theorem leaf_j1 {n : ℕ} : NoTwinS n fun F _ => NativeSporadic.IsSporadic F .J1 := by
   intro Y _ _ R S t h _ hF
   have := h.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+    centralizer_genFittingFStar_eq_bot h.core.nonab
   obtain ⟨f, hf⟩ := CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.embedsAut_mulAut _ Y
     (genFittingFStar Y) ⟨MulEquiv.refl _⟩ hC
   have hY : Nat.card Y ∣ 175560 :=

@@ -91,7 +91,7 @@ theorem evenLieOrder_ne_three_sixty_of_admissible {t : StatedLieTag} {n f : ℕ}
   | E7 => exact (profile_ordE7' hf).ne_of_ne h45 (by omega)
   | E8 => exact (profile_ordE8' hf).ne_of_ne h45 (by omega)
   | twistedE6 => exact (profile_ordTwistedE6' hf).ne_of_ne h45 (by omega)
-  | G2 => exact (profile_ordG2' hf).ne_of_ne h45 (by omega)
+  | G2 => exact (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hf).ne_of_ne h45 (by omega)
   | trialityD4 => exact (profile_ordTrialityD4' hf).ne_of_ne h45 (by omega)
   | twistedB2 => exact (profile_ordSuzuki' hf).ne_of_ne h45 (by omega)
   | twistedG2 => exact absurd hadm.2.2.2.1 (by norm_num)
@@ -178,7 +178,7 @@ theorem ggNonsplitNbrAltSixInput_holds : GGNonsplitNbrAltSixInput := by
   have h1 := CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hX'
   rw [hcard] at h1
   exact evenLieOrder_ne_three_sixty_of_admissible
-    (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hX') h1.symm
+    (LieModel.admissible hX') h1.symm
 
 end Input
 

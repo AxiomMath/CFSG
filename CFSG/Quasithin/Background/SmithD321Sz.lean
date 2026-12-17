@@ -7,6 +7,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34D38Pair
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySuzukiModule
 public import CFSG.Quasithin.Background.SmithD310UCount
 public import CFSG.Quasithin.Background.SmithD321StepU
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -100,11 +104,6 @@ section Qhat
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-theorem le_stabSub_of_inv {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (hU : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U) : X ≤ stabSub U :=
-  CFSG.Quasithin.S153EB6.le_stabSub_of_inv hU
-
-omit [Finite W] in
 theorem conj_mem_autSub_of_normalizes {M X : Subgroup (MulAut W)} {I : Subgroup W}
     (hN : ∀ g ∈ M, g ∈ stabSub I → g ∈ Subgroup.normalizer (X : Set (MulAut W)))
     {e k : MulAut ↥I} (he : e ∈ autSub M I) (hk : k ∈ autSub X I) :
@@ -114,42 +113,6 @@ theorem conj_mem_autSub_of_normalizes {M X : Subgroup (MulAut W)} {I : Subgroup 
   refine mem_autSub.2 ⟨g * x * g⁻¹, ?_, by simp only [map_mul, map_inv]⟩
   exact (Subgroup.mem_normalizer_iff.1 (hN g hgM g.2) x).1 hxX
 
-theorem pCoreOf_two_eq_bot_of_simple' {Y : Type*} [Group Y] [Finite Y] {K : Subgroup Y}
-    (hs : IsSimpleGroup ↥K) (hnot : ¬ IsPGroup 2 ↥K) : CFSG.Open.pCoreOf 2 K = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases hs.eq_bot_or_eq_top_of_normal ((CFSG.Open.pCoreOf 2 K).subgroupOf K) with h | h
-  · rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, CFSG.LieType.BorelTits.pCoreOf_le 2 K hx⟩ : ↥K) ∈
-        (CFSG.Open.pCoreOf 2 K).subgroupOf K := hx
-    rw [h, Subgroup.mem_bot] at this
-    rw [Subgroup.mem_bot]
-    exact congrArg Subtype.val this
-  · exfalso
-    apply hnot
-    intro x
-    have hx : x ∈ (CFSG.Open.pCoreOf 2 K).subgroupOf K := by rw [h]; trivial
-    obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨(x : Y), hx⟩
-    exact ⟨k, Subtype.ext (by simpa using congrArg Subtype.val hk)⟩
-
-
-theorem not_isPGroup_two_of_isQuasisimple {Y : Type*} [Group Y] [Finite Y]
-    (hY : CFSG.IsQuasisimple Y) : ¬ IsPGroup 2 Y := by
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent Y := IsPGroup.isNilpotent h2
-  have : Group.IsPerfect Y := hY.1
-  have : Nontrivial Y := by
-    obtain ⟨a, b, hab⟩ := hY.2.2
-    by_contra h
-    rw [not_nontrivial_iff_subsingleton] at h
-    apply hab
-    induction a using QuotientGroup.induction_on with
-    | H x =>
-      induction b using QuotientGroup.induction_on with
-      | H y =>
-        rw [Subsingleton.elim x 1, Subsingleton.elim y 1]
-  exact Group.IsPerfect.not_isSolvable Y inferInstance
 
 omit [Finite W] in
 theorem mem_fixV_iff_of_mem_normalizer {X : Subgroup (MulAut W)} {g : MulAut W}
@@ -176,7 +139,7 @@ theorem two_le_qhatOf_autSub_of_isSz (hB45 : AsB45)
     (hN : ∀ g ∈ M, g ∈ stabSub I → g ∈ Subgroup.normalizer (X : Set (MulAut W))) :
     ((2 : ℚ) : WithTop ℚ) ≤ qhatOf (autSub M I) := by
   obtain ⟨hXI, hcomm, hlt, hmax⟩ := mem_irrPlus_top_iff.1 hI
-  have hXs' : X ≤ stabSub I := le_stabSub_of_inv hXI
+  have hXs' : X ≤ stabSub I := RonanD34.leStab_of_inv hXI
   set K := autSub X I with hK
   set C : Subgroup ↥I := (I ⊓ fixV X).subgroupOf I with hC
   have hexp : ∀ w : ↥I, w ^ 2 = 1 := fun w => Subtype.ext (by simp [hW])
@@ -242,7 +205,7 @@ theorem two_le_qhatOf_autSub_of_isSz (hB45 : AsB45)
       have hu : (u : W) ∈ J.map I.subtype := by rw [h]; exact u.2
       exact (Subgroup.mem_map_iff_mem (x := u) I.subtype_injective).mp hu
   have hO2 : CFSG.Open.pCoreOf 2 K = ⊥ :=
-    pCoreOf_two_eq_bot_of_simple' hKs (not_isPGroup_two_of_isQuasisimple hKq)
+    He7.pCoreOf_two_eq_bot_of_simple hKs (Vol2.Ch10.A312A.not_isPGroup_two_of_quasisimple hKq)
   have hKfaith : K ⊓ centSec ⊤ C = ⊥ :=
     InternalSec.inf_centSec_eq_bot_of_pCoreOf hexp hKstab hCfix hO2
   refine le_kq_iff.2 fun E hE hE3 => ?_
@@ -408,9 +371,9 @@ theorem exists_irrPlus_ge_commV (hSzA : H13.SzTwoAutInnerFact)
     · show (l⁻¹ * a)⁻¹ w ∈ W₁
       rw [mul_inv_rev, inv_inv, MulAut.mul_apply]
       exact hW₁A _ (A.inv_mem ha) _ (hW₁X _ hlX w hw)
-  have hAI : A ≤ stabSub I := fun a ha => mem_stabSub_iff_map_eq.2 (hstab a ha)
+  have hAI : A ≤ stabSub I := fun a ha => StabLat.mem_stabSub_iff_map.2 (hstab a ha)
   have hXI' : ∀ a ∈ A, ∀ w ∈ I, a w ∈ I := fun a ha w hw => ((hAI ha) w).2 hw
-  have hXs' : X ≤ stabSub I := le_stabSub_of_inv hXI
+  have hXs' : X ≤ stabSub I := RonanD34.leStab_of_inv hXI
   have hne : ¬ X ≤ centSub I := by
     intro h
     apply hlt.not_ge
@@ -437,7 +400,7 @@ theorem exists_irrPlus_ge_commV (hSzA : H13.SzTwoAutInnerFact)
     apply hne
     refine le_of_mem_of_isSimpleGroup hXs (fun x hx => ?_) (hAX ha₀A)
       (fun v hv => (mem_fixV.1 (h hv)) a₀ ha₀A) ha₀
-    refine SmithD39Two.mem_normalizer_of_conj (fun y hy g hg u hu => ?_) hx
+    refine altMod_mem_normalizer_of_conj_mem (fun y hy g hg u hu => ?_) hx
     have hyu : y⁻¹ u ∈ I := ((hXs' (X.inv_mem hy)) u).2 hu
     show y (g (y⁻¹ u)) = u
     rw [hg _ hyu, MulAut.apply_inv_self]
@@ -458,7 +421,7 @@ theorem exists_irrPlus_ge_commV (hSzA : H13.SzTwoAutInnerFact)
     exact I.mul_mem (hXI' a ha i hi) (I.inv_mem hi)
   have hXsec : X ≤ centSec ⊤ I := by
     refine le_of_mem_of_isSimpleGroup hXs (fun x hx => ?_) (hAX ha₀A) (hAsec a₀ ha₀A) ha₀
-    refine SmithD39Two.mem_normalizer_of_conj (fun y hy g hg => ?_) hx
+    refine altMod_mem_normalizer_of_conj_mem (fun y hy g hg => ?_) hx
     refine ⟨fun _ => Iff.rfl, fun w _ => ?_⟩
     have h1 := hg.2 (y⁻¹ w) trivial
     have h2 : (y * g * y⁻¹) w * w⁻¹ = y (g (y⁻¹ w) * (y⁻¹ w)⁻¹) := by
@@ -508,7 +471,7 @@ theorem mem_irrPlus_of_sup {X X' : Subgroup (MulAut W)} {J : Subgroup W}
       obtain ⟨x, hx, hgx⟩ := exists_act_of_mem_sup hJX hX'J hg
       rw [hgx w hw]
       exact (mem_fixV.1 hwX) x hx
-    · exact inf_le_inf_left _ (fixV_anti le_sup_left)
+    · exact inf_le_inf_left _ (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti le_sup_left)
   refine mem_irrPlus_top_iff.2 ⟨hJX, le_antisymm (commSub_le_of_invariant hJX) ?_,
     by rw [hfix]; exact hlt, fun K hK hCK hKJ => ?_⟩
   · calc J = commSub J (X ⊔ X') := hcomm.symm
@@ -556,7 +519,7 @@ theorem commV_le_sup_fixV (hSzA : H13.SzTwoAutInnerFact)
     intro j hj
     have : j ∈ I ⊓ fixV X := by rw [← h]; exact Subgroup.mem_sup_left hj
     exact ⟨hj, this.2⟩
-  · rw [fixV_sup]
+  · rw [RankThree.S4Free.Stell.fixV_sup_eq_inf]
     calc commV X ≤ I := hUI
       _ = J ⊔ (I ⊓ fixV X) := h.symm
       _ ≤ J ⊔ (fixV X ⊓ fixV X') :=
@@ -567,28 +530,6 @@ end Z1
 section Rank
 
 variable {G : Type} [Group G]
-
-theorem mem_centralizer_sup {H K : Subgroup G} {b : G} (hH : b ∈ Subgroup.centralizer (H : Set G))
-    (hK : b ∈ Subgroup.centralizer (K : Set G)) :
-    b ∈ Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have hle : H ⊔ K ≤ Subgroup.centralizer ({b} : Set G) :=
-    sup_le (fun h hh => Subgroup.mem_centralizer_iff.2 fun g hg => by
-        rw [Set.mem_singleton_iff.1 hg]
-        exact ((Subgroup.mem_centralizer_iff.1 hH) h hh).symm)
-      (fun k hk => Subgroup.mem_centralizer_iff.2 fun g hg => by
-        rw [Set.mem_singleton_iff.1 hg]
-        exact ((Subgroup.mem_centralizer_iff.1 hK) k hk).symm)
-  refine Subgroup.mem_centralizer_iff.2 fun y hy => ?_
-  exact ((Subgroup.mem_centralizer_iff.1 (hle hy)) b rfl).symm
-
-theorem center_eq_bot_of_isSimpleGroup {X : Type*} [Group X] [hs : IsSimpleGroup X]
-    (h : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h' | h'
-  · exact h'
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have : a ∈ Subgroup.center X := by rw [h']; trivial
-    exact hab ((Subgroup.mem_center_iff.1 this b).symm)
 
 theorem card_le_of_isSz (hSzA : H13.SzTwoAutInnerFact)
     {X E : Subgroup G} {n : ℕ} (hX : IsSz n ↥X) (hXs : IsSimpleGroup ↥X)
@@ -628,7 +569,7 @@ theorem card_le_of_isSz (hSzA : H13.SzTwoAutInnerFact)
     | H a =>
       induction b using QuotientGroup.induction_on with
       | H b => exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
-  have hZ : Subgroup.center ↥X = ⊥ := center_eq_bot_of_isSimpleGroup hnc
+  have hZ : Subgroup.center ↥X = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   set ι : ↥X →* MulAut ↥X := MulAut.conj with hι
   have hιinj : Function.Injective ι := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -687,11 +628,6 @@ theorem isSz_Lt (hS : D321Sit M Mp T L V t A r) {n : ℕ} (hSz : IsSz n ↥L) :
   H13.suzukiModel_congr (Subgroup.equivMapOfInjective L (MulAut.conj t).toMonoidHom
     (MulAut.conj t).injective).symm hSz
 
-theorem le_normalizer_Lt (hS : D321Sit M Mp T L V t A r)
-    (hAN : A ≤ Subgroup.normalizer (L : Set (MulAut W))) :
-    A ≤ Subgroup.normalizer (conjAutSub t L : Set (MulAut W)) := fun _ ha =>
-  mem_normalizer_iff_conjAutSub.2 (hS.conj_Lt_of_mem_normalizer (hS.A_le ha) (hAN ha))
-
 theorem conjAutSub_Mp (hS : D321Sit M Mp T L V t A r) {g : MulAut W} (hg : g ∈ M) :
     conjAutSub g Mp = Mp :=
   mem_normalizer_iff_conjAutSub.1 (hS.hD.hyp.Mp_normal hg)
@@ -723,7 +659,7 @@ theorem false_of_le_normalizer_Lt (hSzA : H13.SzTwoAutInnerFact)
     refine irrPlus_map (fun x hx => hS.conj_mem_Mp hS.t_mem hx) (fun x hx => ?_) hS.hD.hyp.irr
     simpa using hS.conj_mem_Mp (M.inv_mem hS.t_mem) hx
   have hJU : V.map t.toMonoidHom ≤ commV (conjAutSub t L) := by
-    rw [← map_commV_conjAutSub]
+    rw [← map_commV_conj]
     exact Subgroup.map_mono (hS.V_le_commV hVt)
   have h := commV_le_sup_fixV hSzA hB45 hF hA21 hS.exp hS.hD.hyp.qsqtk hS.Lt_le hS.Lt_simp
     hS.Lt_quasi (hS.isSz_Lt hSz) hswap (hS.commV_Lt_le_fixV hVt) hS.hr hS.hr2 hS.hAQ
@@ -731,8 +667,8 @@ theorem false_of_le_normalizer_Lt (hSzA : H13.SzTwoAutInnerFact)
     hJU
   rw [show conjAutSub t L ⊔ L = Mp by rw [sup_comm, hS.hMp]] at h
   have h2 := Subgroup.map_mono (f := (t⁻¹).toMonoidHom) h
-  rw [map_commV_conjAutSub, conjAutSub_inv_conjAutSub, Subgroup.map_sup, Subgroup.map_map,
-    map_fixV_conjAutSub, hS.conjAutSub_Mp (M.inv_mem hS.t_mem)] at h2
+  rw [map_commV_conj, conjAutSub_inv_conjAutSub, Subgroup.map_sup, Subgroup.map_map,
+    map_fixV_conj, hS.conjAutSub_Mp (M.inv_mem hS.t_mem)] at h2
   have e : (t⁻¹).toMonoidHom.comp t.toMonoidHom = MonoidHom.id W := by
     ext w
     simp
@@ -747,7 +683,7 @@ theorem smul_tildeU_of_mem (hS : D321Sit M Mp T L V t A r) {g : MulAut W} (hg : 
   rw [smul_tildeQ hS.hD.hyp.Mp_normal]
   congr 1
   show (commV L).map g.toMonoidHom = commV L
-  rw [map_commV_conjAutSub, mem_normalizer_iff_conjAutSub.1 hgL]
+  rw [map_commV_conj, mem_normalizer_iff_conjAutSub.1 hgL]
 
 theorem smul_tildeU_of_not_mem (hS : D321Sit M Mp T L V t A r) {g : MulAut W} (hg : g ∈ M)
     (hgL : g ∉ Subgroup.normalizer (L : Set (MulAut W))) :
@@ -757,7 +693,7 @@ theorem smul_tildeU_of_not_mem (hS : D321Sit M Mp T L V t A r) {g : MulAut W} (h
   rw [hS.smul_tildeU, smul_tildeQ hS.hD.hyp.Mp_normal]
   congr 1
   show (commV L).map g.toMonoidHom = commV (conjAutSub t L)
-  rw [map_commV_conjAutSub, (hS.conj_swap hg hgL).1]
+  rw [map_commV_conj, (hS.conj_swap hg hgL).1]
 
 theorem isInv_tildeU (hS : D321Sit M Mp T L V t A r) :
     letI := qAct hS.hD.hyp.Mp_normal

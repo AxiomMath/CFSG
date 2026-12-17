@@ -135,3 +135,21 @@ theorem Inputs47.toNoD4
   reeLang := h.reeLang
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec11.RonanD4Odd
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.autFix_inv' {Y : Type} [Group Y] (α : MulAut Y) : Sec4.autFix α⁻¹ = Sec4.autFix α := by
+  ext x
+  rw [Sec4.mem_autFix, Sec4.mem_autFix]
+  constructor
+  · intro h
+    have := congrArg α h
+    rw [MulAut.inv_apply, MulEquiv.apply_symm_apply] at this
+    exact this.symm
+  · intro h
+    rw [MulAut.inv_apply, MulEquiv.symm_apply_eq]
+    exact h.symm
+
+end CFSG.RankThree.PartTwo.Sec11.RonanD4Odd

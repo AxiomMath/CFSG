@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterD48Arr
 public import CFSG.Open.QuasithinDefs
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -89,17 +90,6 @@ theorem nil_comm_neg23 :
     nilM (quasithinD4Root 2 false) * nilM (quasithinD4Root 3 false) =
       nilM (quasithinD4Root 3 false) * nilM (quasithinD4Root 2 false) := by
   decide +kernel
-
-theorem mul_three_comm {M : Type*} [Monoid M] {x y z x' y' z' : M} (h1 : y * x' = x' * y)
-    (h2 : z * x' = x' * z) (h3 : z * y' = y' * z) :
-    x * y * z * (x' * y' * z') = x * x' * (y * y') * (z * z') := by
-  have hz : z * (x' * y') = x' * y' * z := by
-    rw [← mul_assoc, h2, mul_assoc, h3, ← mul_assoc]
-  calc x * y * z * (x' * y' * z') = x * y * (z * (x' * y')) * z' := by simp only [mul_assoc]
-    _ = x * y * (x' * y' * z) * z' := by rw [hz]
-    _ = x * (y * x') * y' * (z * z') := by simp only [mul_assoc]
-    _ = x * (x' * y) * y' * (z * z') := by rw [h1]
-    _ = x * x' * (y * y') * (z * z') := by simp only [mul_assoc]
 
 @[expose] def Xm (a : GF512) : Matrix (Fin 8) (Fin 8) GF512 :=
   quasithinRootElt (quasithinD4Root 0 true) a * quasithinRootElt (quasithinD4Root 2 true) (a ^ 8) *

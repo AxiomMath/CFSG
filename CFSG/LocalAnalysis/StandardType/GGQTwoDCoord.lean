@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLin
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLDType
 public import Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -16,17 +19,7 @@ namespace CFSG.StandardType
   else
     (if (j : ℕ) + 2 = m ∨ (j : ℕ) + 1 = m then 1 else 0)
 
-private lemma ggQ2x_sum_nat_indicator (p m : ℕ) (k : ℕ) (hk : k < m)
-    (c : ZMod p) (g : Fin m → ZMod p) :
-    ∑ l : Fin m, (if (l:ℕ) = k then c else 0) * g l = c * g ⟨k, hk⟩ := by
-  rw [Finset.sum_eq_single ⟨k, hk⟩]
-  · simp
-  · intro b _ hb
-    have hb' : (b:ℕ) ≠ k := fun h => hb (Fin.ext h)
-    simp [hb']
-  · intro h; exact absurd (Finset.mem_univ _) h
-
-private lemma ggQ2x_sum_ggDSimple (p m : ℕ) (i : Fin m) (hi : (i:ℕ)+1 < m)
+public lemma ggQ2x_sum_ggDSimple (p m : ℕ) (i : Fin m) (hi : (i:ℕ)+1 < m)
     (g : Fin m → ZMod p) :
     ∑ l : Fin m, ggDSimple p m i l * g l = g i - g ⟨(i:ℕ)+1, hi⟩ := by
   have hpoint : ∀ l : Fin m, ggDSimple p m i l =
@@ -48,8 +41,8 @@ private lemma ggQ2x_sum_ggDSimple (p m : ℕ) (i : Fin m) (hi : (i:ℕ)+1 < m)
         (∑ l : Fin m, (if (l:ℕ) = (i:ℕ)+1 then (-1:ZMod p) else 0) * g l) := by
           rw [Finset.sum_add_distrib]
     _ = 1 * g i + (-1) * g ⟨(i:ℕ)+1, hi⟩ := by
-          rw [ggQ2x_sum_nat_indicator (k := (i:ℕ)) (hk := i.isLt),
-            ggQ2x_sum_nat_indicator (k := (i:ℕ)+1) (hk := hi)]
+          rw [ggBCDE_sum_nat_indicator (k := (i:ℕ)) (hk := i.isLt),
+            ggBCDE_sum_nat_indicator (k := (i:ℕ)+1) (hk := hi)]
     _ = g i - g ⟨(i:ℕ)+1, hi⟩ := by ring
 
 private lemma ggQ2x_sum_ggDSimple_fork (p m : ℕ) (hm : 2 ≤ m) (i : Fin m)
@@ -83,11 +76,11 @@ private lemma ggQ2x_sum_ggDSimple_fork (p m : ℕ) (hm : 2 ≤ m) (i : Fin m)
         (∑ l : Fin m, (if (l:ℕ) = m-1 then (1:ZMod p) else 0) * g l) := by
           rw [Finset.sum_add_distrib]
     _ = 1 * g ⟨m-2, by omega⟩ + 1 * g ⟨m-1, by omega⟩ := by
-          rw [ggQ2x_sum_nat_indicator (k := m-2) (hk := by omega),
-            ggQ2x_sum_nat_indicator (k := m-1) (hk := by omega)]
+          rw [ggBCDE_sum_nat_indicator (k := m-2) (hk := by omega),
+            ggBCDE_sum_nat_indicator (k := m-1) (hk := by omega)]
     _ = g ⟨m-2, by omega⟩ + g ⟨m-1, by omega⟩ := by ring
 
-private lemma ggQ2x_eval_chain (p m : ℕ) (j : Fin m) (hj : (j:ℕ)+1 < m) (l : Fin m) :
+public lemma ggQ2x_eval_chain (p m : ℕ) (j : Fin m) (hj : (j:ℕ)+1 < m) (l : Fin m) :
     ggDSimple p m j l =
       (if (l:ℕ) = (j:ℕ) then (1:ZMod p) else 0) +
       (if (l:ℕ) = (j:ℕ)+1 then (-1:ZMod p) else 0) := by
@@ -99,58 +92,58 @@ private lemma ggQ2x_eval_chain (p m : ℕ) (j : Fin m) (hj : (j:ℕ)+1 < m) (l :
     · simp [h2]
     · simp [h1, h2]
 
-private lemma ggQ2x_eval_fork (p m : ℕ) (j : Fin m) (hj : ¬ (j:ℕ)+1 < m) (l : Fin m) :
+public lemma ggQ2x_eval_fork (p m : ℕ) (j : Fin m) (hj : ¬ (j:ℕ)+1 < m) (l : Fin m) :
     ggDSimple p m j l =
       (if (l:ℕ)+2 = m ∨ (l:ℕ)+1 = m then (1:ZMod p) else 0) := by
   rw [ggDSimple, ite_eq_right hj]
 
-private lemma ggQ2x_dot_cc (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
+public lemma ggQ2x_dot_cc (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
     (hi : (i:ℕ)+1 < m) (hj : (j:ℕ)+1 < m) :
     (∑ l : Fin m, ggDSimple p m i l * ggDSimple p m j l) =
-      (CartanMatrix.D m i j : ZMod p) := by
+      ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod p) := by
   have hi' : (i:ℕ) < m := i.isLt
   have hj' : (j:ℕ) < m := j.isLt
   rw [ggQ2x_sum_ggDSimple p m i hi]
   rw [ggQ2x_eval_chain p m j hj i, ggQ2x_eval_chain p m j hj ⟨(i:ℕ)+1, hi⟩]
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  simp only [D_apply']
   split_ifs <;> first | (exfalso; omega) | norm_num
 
-private lemma ggQ2x_dot_cf (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
+public lemma ggQ2x_dot_cf (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
     (hi : (i:ℕ)+1 < m) (hj : ¬ (j:ℕ)+1 < m) :
     (∑ l : Fin m, ggDSimple p m i l * ggDSimple p m j l) =
-      (CartanMatrix.D m i j : ZMod p) := by
+      ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod p) := by
   have hi' : (i:ℕ) < m := i.isLt
   have hj' : (j:ℕ) < m := j.isLt
   rw [ggQ2x_sum_ggDSimple p m i hi]
   rw [ggQ2x_eval_fork p m j hj i, ggQ2x_eval_fork p m j hj ⟨(i:ℕ)+1, hi⟩]
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  simp only [D_apply']
   split_ifs <;> first | (exfalso; omega) | norm_num
 
-private lemma ggQ2x_dot_fc (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
+public lemma ggQ2x_dot_fc (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
     (hi : ¬ (i:ℕ)+1 < m) (hj : (j:ℕ)+1 < m) :
     (∑ l : Fin m, ggDSimple p m i l * ggDSimple p m j l) =
-      (CartanMatrix.D m i j : ZMod p) := by
+      ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod p) := by
   have hi' : (i:ℕ) < m := i.isLt
   have hj' : (j:ℕ) < m := j.isLt
   rw [ggQ2x_sum_ggDSimple_fork p m (by omega) i hi]
   rw [ggQ2x_eval_chain p m j hj ⟨m-2, by omega⟩, ggQ2x_eval_chain p m j hj ⟨m-1, by omega⟩]
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  simp only [D_apply']
   split_ifs <;> first | (exfalso; omega) | norm_num
 
-private lemma ggQ2x_dot_ff (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
+public lemma ggQ2x_dot_ff (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
     (hi : ¬ (i:ℕ)+1 < m) (hj : ¬ (j:ℕ)+1 < m) :
     (∑ l : Fin m, ggDSimple p m i l * ggDSimple p m j l) =
-      (CartanMatrix.D m i j : ZMod p) := by
+      ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod p) := by
   have hi' : (i:ℕ) < m := i.isLt
   have hj' : (j:ℕ) < m := j.isLt
   rw [ggQ2x_sum_ggDSimple_fork p m (by omega) i hi]
   rw [ggQ2x_eval_fork p m j hj ⟨m-2, by omega⟩, ggQ2x_eval_fork p m j hj ⟨m-1, by omega⟩]
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  simp only [D_apply']
   split_ifs <;> first | (exfalso; omega) | norm_num
 
-private lemma ggQ2x_simple_dot (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m) :
+public lemma ggQ2x_simple_dot (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m) :
     ∑ l : Fin m, ggDSimple p m i l * ggDSimple p m j l =
-      (CartanMatrix.D m i j : ZMod p) := by
+      ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod p) := by
   by_cases hi : (i:ℕ)+1 < m
   · by_cases hj : (j:ℕ)+1 < m
     · exact ggQ2x_dot_cc p m hm i j hi hj
@@ -267,7 +260,7 @@ private lemma ggQ2x_fvec_mem (p m : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (hm : 4 
   have hm2 : 2 ≤ m := by omega
   have hm1 : m - 1 < m := by omega
   have hm2' : m - 2 < m := by omega
-  have h2ne : (2:ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2ne : (2:ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hchain2 : (⟨m-2, hm2'⟩ : Fin m).val + 1 < m := by simp; omega
   have hchain' : ggDSimple p m ⟨m-2, hm2'⟩ =
       ggQ2x_fvec p m ⟨m-2, hm2'⟩ - ggQ2x_fvec p m ⟨m-1, hm1⟩ := by
@@ -329,9 +322,10 @@ private lemma ggQ2x_linearIndependent (p m : ℕ) [Fact p.Prime] (hp2 : p ≠ 2)
   apply linearIndependent_of_top_le_span_of_card_eq_finrank (ggQ2x_span_top p m hp2 hm)
   simp [Fintype.card_fin, Module.finrank_fintype_fun_eq_card]
 
-private lemma ggQ2x_cartan_D {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {m : ℕ}
+public lemma ggQ2x_cartan_D {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {m : ℕ}
     (e : Fin m ≃ D.ι) (he : D.coxeter = (ggCoxeterMatrixD m).reindex e) (i j : Fin m) :
-    D.cartan (e i) (e j) = CartanMatrix.D m i j := by
+    D.cartan (e i) (e j) = (CartanMatrix.D m).submatrix Fin.rev Fin.rev i j := by
+  rw [Matrix.submatrix_apply]
   by_cases hij : i = j
   · subst hij
     rw [D.isCartan.1 (e i)]; simp
@@ -339,11 +333,11 @@ private lemma ggQ2x_cartan_D {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {m : ℕ}
     have hcox : D.coxeter (e i) (e j) = ggCoxeterMatrixD m i j := by
       rw [he, CoxeterMatrix.reindex_apply]; simp
     have hlabel : ggCoxeterMatrixD m i j = 2 ∨ ggCoxeterMatrixD m i j = 3 := by
-      by_cases h : CartanMatrix.D m i j = 0
+      by_cases h : CartanMatrix.D m i.rev j.rev = 0
       · exact Or.inl (by rw [ggCoxeterMatrixD_apply]; simp [hij, h])
       · exact Or.inr (by rw [ggCoxeterMatrixD_apply]; simp [hij, h])
     rcases hlabel with h2 | h3
-    · have hD0 : CartanMatrix.D m i j = 0 := by
+    · have hD0 : CartanMatrix.D m i.rev j.rev = 0 := by
         by_contra h0
         rw [ggCoxeterMatrixD_apply, ite_eq_right hij] at h2
         simp [h0] at h2
@@ -354,10 +348,10 @@ private lemma ggQ2x_cartan_D {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {m : ℕ}
       · rw [hcox] at hm; omega
       · rw [hcox] at hm; omega
       · rw [hcox] at hm; omega
-    · have hDne : CartanMatrix.D m i j ≠ 0 := by
+    · have hDne : CartanMatrix.D m i.rev j.rev ≠ 0 := by
         intro h0; rw [ggCoxeterMatrixD_apply, ite_eq_right hij, h0] at h3; simp at h3
-      have hDneg : CartanMatrix.D m i j = -1 := by
-        rcases (CartanMatrix.isSimplyLaced_D m) hij with h | h
+      have hDneg : CartanMatrix.D m i.rev j.rev = -1 := by
+        rcases (CartanMatrix.isSimplyLaced_D m) (Fin.rev_injective.ne hij) with h | h
         · exact absurd h hDne
         · exact h
       rw [hDneg]
@@ -405,12 +399,12 @@ theorem ggQ2_D_coordinates {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (D : GGQ2Lin
     apply b.ext
     intro j
     simp only [φ, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply,
-      LinearMap.proj_apply, smul_eq_mul, LinearEquiv.coe_coe]
+      LinearMap.proj_apply, smul_eq_mul, LinearEquiv.coe_toLinearMap]
     rw [hb j, D.pairing, ggQ2x_cartan_D D e he i j, hτ j]
     exact (ggQ2x_simple_dot p m hm i j).symm
   rw [hφ]
   simp only [φ, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply,
-    LinearMap.proj_apply, smul_eq_mul, LinearEquiv.coe_coe]
+    LinearMap.proj_apply, smul_eq_mul, LinearEquiv.coe_toLinearMap]
 
 private noncomputable def ggQ2x_dotLin (p m : ℕ) (u : Fin m → ZMod p) :
     (Fin m → ZMod p) →ₗ[ZMod p] ZMod p where
@@ -864,7 +858,7 @@ private lemma ggQ2x_tau_x_zero (p m : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (hm : 
       have : (2:ZMod p) * w ⟨m-2, hm2⟩ = w ⟨m-2, hm2⟩ + w ⟨m-1, hm1⟩ := by
         rw [← hstep]; ring
       rw [this, hfr]
-    exact (mul_eq_zero.mp h2).resolve_left (zmod_two_ne_zero hp2)
+    exact (mul_eq_zero.mp h2).resolve_left (two_ne_zero_of_ne_two hp2)
   have key : ∀ n, ∀ j : Fin m, 1 ≤ (j:ℕ) → (j:ℕ) + n = m-2 → w j = w ⟨m-2, hm2⟩ := by
     intro n
     induction n with

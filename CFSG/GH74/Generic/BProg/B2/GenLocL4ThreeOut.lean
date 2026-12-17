@@ -5,6 +5,11 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocL4ThreeSplit
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4ThreeExt
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4ThreeDa
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4ThreeDbLoc
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 public section
 

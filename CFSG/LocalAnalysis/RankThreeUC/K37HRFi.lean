@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KP.Fi22Unitary
 public import CFSG.RankThree.PartOne.KP.UnitaryTorus
 public import CFSG.Sporadic.Fi23.Fischer
 public import CFSG.Sporadic.Fi24.ExtFi23
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -47,9 +48,9 @@ theorem k37R_coverRankFour_fi24J :
   have hC : K37RCoverRankFour ↥CFSG.Sporadic.Fi24.M :=
     k37R_coverRankFour_Fi23.of_mulEquiv CFSG.Sporadic.Fi24.fi23Equiv
   have hperf : commutator ↥CFSG.Sporadic.Fi24.M = ⊤ :=
-    @k37R_commutator_eq_top_of_mulEquiv ↥CFSG.Sporadic.Fi24.M CFSG.Blueprint.NativeSporadic.Fi23
+    @commutator_eq_top_of_equiv ↥CFSG.Sporadic.Fi24.M CFSG.Blueprint.NativeSporadic.Fi23
       inferInstance inferInstance CFSG.Sporadic.Fi24.fi23Equiv
-      (@k37R_commutator_eq_top_of_mulEquiv CFSG.Blueprint.NativeSporadic.Fi23 ↥CFSG.Sporadic.Fi23.J
+      (@commutator_eq_top_of_equiv CFSG.Blueprint.NativeSporadic.Fi23 ↥CFSG.Sporadic.Fi23.J
         inferInstance inferInstance CFSG.Sporadic.Fi23.fi23EquivJ CFSG.Sporadic.Fi23.commutator_J)
   exact hC.of_section (M := CFSG.Sporadic.Fi24.M) hperf (MonoidHom.id _) Function.surjective_id
     (by simp)

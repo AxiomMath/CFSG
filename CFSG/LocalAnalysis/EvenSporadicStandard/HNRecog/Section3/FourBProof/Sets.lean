@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.FourBProof.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -23,36 +24,29 @@ theorem fourBSetP_swap_three (a z p q : G) : fourBSetP a z q p 3 = fourBSetP a z
 
 theorem fourBSetP_swap_four (a z p q : G) : fourBSetP a z q p 4 = fourBSetP a z p q 6 := rfl
 
-private lemma fourB_conj_fix {x k : G} (hk : k ∈ Gx x) : k * x * k⁻¹ = x := by
-  have h : k * x = x * k := (mem_Gx.mp hk).symm
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
-
-private lemma fourB_isConj_conj {u v k : G} (h : IsConj u v) : IsConj u (k * v * k⁻¹) :=
-  h.trans (isConj_iff.2 ⟨k, rfl⟩)
-
 private lemma fourB_conj_mem_orb2A {a x k c : G} (hk : k ∈ Gx x) (hc : c ∈ orb2A a x) :
     k * c * k⁻¹ ∈ orb2A a x := by
-  refine ⟨fourB_isConj_conj hc.1, ?_⟩
-  rw [mul_conj_of_fix (fourB_conj_fix hk)]
-  exact fourB_isConj_conj hc.2
+  refine ⟨sixA_isConj_conj hc.1, ?_⟩
+  rw [mul_conj_of_fix (sixA_conj_fix hk)]
+  exact sixA_isConj_conj hc.2
 
 private lemma fourB_conj_mem_orb2B {a z x k c : G} (hk : k ∈ Gx x) (hc : c ∈ orb2B a z x) :
     k * c * k⁻¹ ∈ orb2B a z x := by
-  refine ⟨fourB_isConj_conj hc.1, ?_⟩
-  rw [mul_conj_of_fix (fourB_conj_fix hk)]
-  exact fourB_isConj_conj hc.2
+  refine ⟨sixA_isConj_conj hc.1, ?_⟩
+  rw [mul_conj_of_fix (sixA_conj_fix hk)]
+  exact sixA_isConj_conj hc.2
 
 private lemma fourB_conj_mem_orb2AB {a z x k c : G} (hk : k ∈ Gx x) (hc : c ∈ orb2AB a z x) :
     k * c * k⁻¹ ∈ orb2AB a z x := by
-  refine ⟨fourB_isConj_conj hc.1, ?_⟩
-  rw [mul_conj_of_fix (fourB_conj_fix hk)]
-  exact fourB_isConj_conj hc.2
+  refine ⟨sixA_isConj_conj hc.1, ?_⟩
+  rw [mul_conj_of_fix (sixA_conj_fix hk)]
+  exact sixA_isConj_conj hc.2
 
 private lemma fourB_conj_mem_orb2BB {a z x k c : G} (hk : k ∈ Gx x) (hc : c ∈ orb2BB a z x) :
     k * c * k⁻¹ ∈ orb2BB a z x := by
-  refine ⟨fourB_isConj_conj hc.1, ?_⟩
-  rw [mul_conj_of_fix (fourB_conj_fix hk)]
-  exact fourB_isConj_conj hc.2
+  refine ⟨sixA_isConj_conj hc.1, ?_⟩
+  rw [mul_conj_of_fix (sixA_conj_fix hk)]
+  exact sixA_isConj_conj hc.2
 
 private lemma fourB_classes_of_mem (H : FourBHyps a z) (P : FourBPair a p q) {i : Fin 7}
     {t : G} (ht : t ∈ fourBSetP a z p q i) :

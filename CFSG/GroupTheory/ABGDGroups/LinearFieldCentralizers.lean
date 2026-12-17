@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGDGroups.LinearDecomposition
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public noncomputable section
 
@@ -137,7 +138,7 @@ theorem centralizer_fieldSubgroup_mulEquiv (hd : IsLinearDecomposition ι L E S)
   set f₀ : PGL2 (F0 F A) →* PGammaL2 F :=
     (SemidirectProduct.inl : PGL2 F →* PGammaL2 F).comp (pglInclusion F A)
   have hf₀ : Function.Injective f₀ := SemidirectProduct.inl_injective.comp
-    (CFSG.Semidihedral.FixedFieldCentralizer.pgl_map_injective _)
+    (pgl_map_injective _)
   have hmap : (linearCore ι ⊓ Subgroup.centralizer (E₀ : Set H)).map ι = J₀.map f₀ := by
     ext x
     constructor

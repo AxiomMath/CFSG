@@ -186,7 +186,7 @@ theorem card_le_index_pow [Finite S] {m : ℕ} (C : Bridge.Alt57.Ctx G L m)
     exact hvL
   have h1 := Subgroup.index_iInf_le K
   rw [hK, Subgroup.index_bot] at h1
-  have h2 : ∀ i, (K i).index = (fixV A).index := fun i => B42A57.index_fixV_conj A _
+  have h2 : ∀ i, (K i).index = (fixV A).index := fun i => B45Exc.HSRu.index_fixV_map_conj A _
   simp only [h2, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at h1
   exact h1
 

@@ -33,7 +33,7 @@ theorem largeEvenLabelAll_rowPlain_typeA {p : ℕ} {lab : LargeEvenLabel} (hp : 
   · have := RecipeFieldLinear.conj_mem_recI (d := l + 1) (K := K) g
     rwa [← SetLike.mem_coe, RecipeFieldLinear.coe_recI] at this
   · rw [← hr]
-    exact TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+    exact TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (TypeA.ggTorusLift_sub_two hp hpK (by omega) (TypeA.slHasSections_of_five_le (by omega)))
   · rw [← hr]
     exact ggTorusNoLine_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)

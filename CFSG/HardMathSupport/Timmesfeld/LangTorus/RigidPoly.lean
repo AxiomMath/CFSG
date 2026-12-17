@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -229,16 +230,6 @@ theorem coeff_two_prodList {q : ℕ} (hq : 3 ≤ q) (a b : ℕ → A) (ks : List
 
 end Bounds
 
-theorem geom_sum_aux (q s : ℕ) (hq : 1 ≤ q) :
-    (q - 1) * ∑ k ∈ Finset.range s, q ^ k + 1 = q ^ s := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = m + 1 := ⟨q - 1, by omega⟩
-  induction s with
-  | zero => simp
-  | succ s ih =>
-    rw [Finset.sum_range_succ, Nat.add_sub_cancel, pow_succ]
-    simp only [Nat.add_sub_cancel] at ih
-    nlinarith [ih]
-
 theorem sum_pow_list_le (q s : ℕ) (ks : List ℕ) (hnd : ks.Nodup) (hks : ∀ k ∈ ks, k < s) :
     (ks.map (q ^ ·)).sum ≤ ∑ k ∈ Finset.range s, q ^ k := by
   rw [← List.sum_toFinset (fun k => q ^ k) hnd]
@@ -302,7 +293,7 @@ theorem no_twisted_conj (ι : K →+* L) {r f j s : ℕ} (hr : r.Prime) (hj0 : 0
   have hr2 := hr.two_le
   have hcq : c < q := Nat.pow_lt_pow_right hr.one_lt hjf
   have hc2' : 2 ≤ c := (le_trans hr2 (Nat.le_self_pow hj0.ne' r))
-  have hσ : (q - 1) * σ + 1 = q ^ s := geom_sum_aux q s (by omega)
+  have hσ : (q - 1) * σ + 1 = q ^ s := geom_two_pow q s (by omega)
   set N := Fintype.card K - 1 with hNdef
   have hQq : q ≤ q ^ s := Nat.le_self_pow hs.ne' q
   have hNeq : N + 1 = q ^ s := by
@@ -450,7 +441,7 @@ theorem twisted_conj_q4 (ι : K →+* L) {s : ℕ} (hs : 0 < s) (hQ : Fintype.ca
       evAt (ι t) (prodList 4 a b ks)) : (z : A) * a' 0 * (↑z⁻¹ : A) = b 0 := by
   classical
   set σ := ∑ k ∈ Finset.range s, 4 ^ k with hσdef
-  have hσ : (4 - 1) * σ + 1 = 4 ^ s := geom_sum_aux 4 s (by omega)
+  have hσ : (4 - 1) * σ + 1 = 4 ^ s := geom_two_pow 4 s (by omega)
   set N := Fintype.card K - 1 with hNdef
   have hQq : 4 ≤ 4 ^ s := Nat.le_self_pow hs.ne' 4
   have hNeq : N + 1 = 4 ^ s := by

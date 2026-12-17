@@ -3,31 +3,13 @@ module
 public import CFSG.GH74.GLS.TwoThin.G.Shape
 public import CFSG.GH74.GLS.TwoThin.G.OrdersB2
 public import CFSG.GH74.GLS.TwoThin.G.Reduction
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.GH74.GLS.TwoThin
 
 open Subgroup Blueprint CFSG.Open CFSG.GH74 CFSG.GH74.Generic CFSG.GH74.GLS CFSG.GH74.E2
-
-theorem ker_le_center_of_surjective {L K₀ : Type*} [Group L] [Group K₀] (hq : IsQuasisimple L)
-    (ψ : L →* K₀) (hψ : Function.Surjective ψ) [Nontrivial K₀] : ψ.ker ≤ center L := by
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hq (MonoidHom.normal_ker ψ) with htop | hle
-  · exfalso
-    obtain ⟨k, hk⟩ := exists_ne (1 : K₀)
-    obtain ⟨l, rfl⟩ := hψ k
-    apply hk
-    exact (MonoidHom.mem_ker.mp (htop ▸ Subgroup.mem_top l))
-  · exact hle
-
-theorem center_eq_bot_of_simple {S : Type*} [Group S] (hs : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ := by
-  rcases (inferInstance : (center S).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    apply hab
-    exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a
 
 theorem equiv_or_center_bot_of_surjective {L K₀ : Type} [Group L] [Finite L] [Group K₀]
     (hq : IsQuasisimple L) (hc2 : Nat.card (center L) = 2) (ψ : L →* K₀)
@@ -43,7 +25,7 @@ theorem equiv_or_center_bot_of_surjective {L K₀ : Type} [Group L] [Finite L] [
     let e : (L ⧸ center L) ≃* K₀ :=
       (QuotientGroup.quotientMulEquivOfEq hkc.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
-    have hS : center (L ⧸ center L) = ⊥ := center_eq_bot_of_simple hq.2.1 hq.2.2
+    have hS : center (L ⧸ center L) = ⊥ := sd_center_eq_bot_of_simple hq.2.1 hq.2.2
     rw [← Subgroup.map_center_eq e, hS, Subgroup.map_bot]
 
 theorem twoThinC2CoverG

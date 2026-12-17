@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NoncentralCenter
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -62,13 +67,13 @@ theorem degree64_noncentral_alternatives [Finite G] {D₁ C₁ C₂ K₀ M E₁C
       exact ha
     exact (mem_inf.1 h).1
   have hb₁Z : b₁ ∈ Z := by
-    rw [hZdef, mem_map_center_subtype_iff]
+    rw [hZdef, Quasithin.SteinbergBQ.mem_map_center_subtype]
     exact ⟨hAC hb₁A, fun c hc => hb₁c c (hD₁N (hC₁D hc))⟩
   have hIZ : zpowers b₁ ≤ Z := zpowers_le.2 hb₁Z
   have hgZ' : zpowers g ≤ Z := zpowers_le.2 hgZ
   have hZcomm : ∀ x ∈ Z, ∀ y ∈ Z, x * y = y * x := fun x hx y hy => by
-    obtain ⟨hxC, -⟩ := mem_map_center_subtype_iff.1 hx
-    obtain ⟨-, hyc⟩ := mem_map_center_subtype_iff.1 hy
+    obtain ⟨hxC, -⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hx
+    obtain ⟨-, hyc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hy
     exact hyc x hxC
   have hZ2 : ∀ x ∈ Z, x ∈ zpowers b₁ ∨ x * g⁻¹ ∈ zpowers b₁ := by
     intro x hx
@@ -77,9 +82,9 @@ theorem degree64_noncentral_alternatives [Finite G] {D₁ C₁ C₂ K₀ M E₁C
     · right
       have hxF : x ∈ (C₁ : Set G) ∩ {d | d ∈ D₁ ∧ z⁻¹ * (d⁻¹ * z * d) ∈ zpowers b₁} := by
         rw [hCF]
-        exact mem_sup_right hx
+        exact Subgroup.mem_sup_right hx
       have hxz : z⁻¹ * (x⁻¹ * z * x) = b₁ := by
-        rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hb₁ord hxF.2.2 with h | h
+        rcases GH72.eq_one_or_eq_of_mem_zpowers hb₁ord hxF.2.2 with h | h
         · exfalso
           apply hxB
           rw [← hD₁H]
@@ -92,8 +97,8 @@ theorem degree64_noncentral_alternatives [Finite G] {D₁ C₁ C₂ K₀ M E₁C
         · exact h
       have hxg : x * g⁻¹ ∈ Z := mul_mem hx (inv_mem hgZ)
       refine hZB (mem_inf.2 ⟨hxg, ?_⟩)
-      have hgC : g ∈ C₁ := (mem_map_center_subtype_iff.1 hgZ).1
-      have hxC : x ∈ C₁ := (mem_map_center_subtype_iff.1 hx).1
+      have hgC : g ∈ C₁ := (Quasithin.SteinbergBQ.mem_map_center_subtype.1 hgZ).1
+      have hxC : x ∈ C₁ := (Quasithin.SteinbergBQ.mem_map_center_subtype.1 hx).1
       have hb₁g : g * b₁ = b₁ * g := hb₁c g (hD₁N (hC₁D hgC))
       have h1 : x⁻¹ * z * x = z * b₁ := by rw [← hxz]; group
       have h2 : g⁻¹ * z * g = z * b₁ := by rw [← hgz]; group
@@ -116,11 +121,11 @@ theorem degree64_noncentral_alternatives [Finite G] {D₁ C₁ C₂ K₀ M E₁C
       calc x * g⁻¹ * z = x * g⁻¹ * ((x * g⁻¹)⁻¹ * z * (x * g⁻¹)) := by rw [h4]
         _ = z * (x * g⁻¹) := by group
   have hgnI : g ∉ zpowers b₁ := fun h =>
-    hgB (mem_sup_left ((zpowers_le.2 hb₁A) h))
+    hgB (Subgroup.mem_sup_left ((zpowers_le.2 hb₁A) h))
   refine ⟨?_, ?_, ?_, ?_, fun h0 => ?_, fun h1 => ?_, ?_⟩
   · apply le_antisymm
     · intro x hx
-      exact hZB (mem_inf.2 ⟨(mem_inf.1 hx).1, mem_sup_left (mem_inf.1 hx).2⟩)
+      exact hZB (mem_inf.2 ⟨(mem_inf.1 hx).1, Subgroup.mem_sup_left (mem_inf.1 hx).2⟩)
     · exact le_inf hIZ (zpowers_le.2 hb₁A)
   · exact hZK.trans hKC
   · apply Set.Subset.antisymm
@@ -166,8 +171,8 @@ theorem degree64_noncentral_alternatives [Finite G] {D₁ C₁ C₂ K₀ M E₁C
       intro x hx
       obtain ⟨⟨i, j⟩, rfl⟩ : ∃ p, Multiplicative.ofAdd p = x := ⟨Multiplicative.toAdd x, rfl⟩
       change g ^ i.val * b₁ ^ j.val = 1 at hx
-      rcases zmod_two_eq_zero_or_eq_one i with rfl | rfl <;>
-        rcases zmod_two_eq_zero_or_eq_one j with rfl | rfl
+      rcases zmod2_cases i with rfl | rfl <;>
+        rcases zmod2_cases j with rfl | rfl
       · rfl
       · rw [ZMod.val_zero, ZMod.val_one, pow_zero, pow_one, one_mul] at hx
         exact absurd hx hb₁ne
@@ -193,7 +198,7 @@ theorem degree64_noncentral_alternatives [Finite G] {D₁ C₁ C₂ K₀ M E₁C
         (by rw [show (2 : ℕ) ^ (1 + 1) = 2 * 2 from rfl, pow_mul, hgsq, hb₁sq])
       rw [h]
       rfl
-    obtain ⟨hgC, hgc⟩ := mem_map_center_subtype_iff.1 hgZ
+    obtain ⟨hgC, hgc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hgZ
     set g' : center C₁ := ⟨⟨g, hgC⟩, mem_center_iff.2 fun y => Subtype.ext (hgc y y.2)⟩ with hg'
     have hcard : Nat.card (center C₁) = Nat.card (Multiplicative (ZMod 4)) := by
       rw [hZc, Nat.card_eq_fintype_card]

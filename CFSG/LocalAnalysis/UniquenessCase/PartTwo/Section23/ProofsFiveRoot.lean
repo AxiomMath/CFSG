@@ -242,7 +242,7 @@ theorem exists_isNaturalClassicalModule (D : Data G) (Ch : Choice2011 G)
 
 theorem card_Ztil (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) :
     Nat.card (c.Ztil hV) = Nat.card D.Z := by
-  have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   rw [Ctx23L.Ztil, imgTil,
     Subgroup.card_map_of_injective (TwelveShort.mkTilEquiv c.V hV).injective]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZleV).toEquiv
@@ -254,7 +254,7 @@ theorem phiL_apply_mkTil (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
         (actStab (⊥ : Subgroup G) c.V hV ⟨x, c.L_le_stabTil x.2⟩ v) :=
   actTil_mk (⊥ : Subgroup G) c.V hV ⟨x, c.L_le_stabTil x.2⟩ v
 
-private theorem phiL_apply_mkTil_of_mem_centralizer (c : Ctx23L D Ch)
+public theorem phiL_apply_mkTil_of_mem_centralizer (c : Ctx23L D Ch)
     (hV : IsElemAbelian 2 c.V) {x : ↥c.L}
     (hcent : (x : G) ∈ Subgroup.centralizer (D.Z : Set G)) (v : IntMod c.V hV)
     (hvZ : v.val ∈ D.Z) :
@@ -270,7 +270,7 @@ private theorem phiL_apply_mkTil_of_mem_centralizer (c : Ctx23L D Ch)
     rw [actStab_apply_val, hcomm]
   rw [hact]
 
-private theorem image_Ztil_le_of_mem_normalizer (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
+public theorem image_Ztil_le_of_mem_normalizer (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     {x : ↥c.L} (hxN : (x : G) ∈ Subgroup.normalizer (D.Z : Set G)) :
     (c.Ztil hV).map (c.phiL hV x : MulAut (c.W hV)).toMonoidHom ≤ c.Ztil hV := by
   intro w hw
@@ -293,7 +293,7 @@ private theorem mem_normalizer_of_image_Ztil_eq (c : Ctx23L D Ch) (hV : IsElemAb
     {x : ↥c.L}
     (h : (c.Ztil hV).map (c.phiL hV x : MulAut (c.W hV)).toMonoidHom = c.Ztil hV) :
     (x : G) ∈ Subgroup.normalizer (D.Z : Set G) := by
-  have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   apply Subgroup.eq_of_le_of_card_ge
   · intro w hw
@@ -450,7 +450,7 @@ theorem phiL_mem_fixingSubgroup_Ztil_iff (c : Ctx23L D Ch) (hV : IsElemAbelian 2
   · intro hfix
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    have hzV : z ∈ c.V := uc22p22v_le_conjClosure c.N D.Z hz
+    have hzV : z ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z hz
     have hz' : mkTil (⊥ : Subgroup G) c.V hV (IntMod.mk hV ⟨z, hzV⟩) ∈ c.Ztil hV := by
       rw [Ctx23L.Ztil, mem_imgTil]
       exact ⟨IntMod.mk hV ⟨z, hzV⟩, hz, rfl⟩

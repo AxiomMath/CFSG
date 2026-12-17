@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLargeFixDefs
 import CFSG.LocalAnalysis.StandardType.GGRCArith
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -27,13 +28,6 @@ private lemma l04fD3_lin (m : ℕ) (hm : 12 ≤ m) : 2 * (m + 1) ≤ 3 ^ (m - 3)
   have h2 : m - 12 + 9 = m - 3 := by omega
   rwa [h1, h2] at h
 
-private lemma l04fD3_tri_aux (j : ℕ) : j + j * (j - 1) / 2 = (j + 1) * j / 2 := by
-  have h1 : j * (j - 1) / 2 = j.choose 2 := (Nat.choose_two_right j).symm
-  have h2 : (j + 1) * j / 2 = (j + 1).choose 2 := by
-    rw [Nat.choose_two_right (j + 1)]
-    simp
-  rw [h1, h2, Nat.choose_succ_succ j 1, Nat.choose_one_right j]
-
 private lemma l04fD3_tri (m : ℕ) (hm : 3 ≤ m) :
     (m - 2) + (m - 2) * (m - 3) / 2 = (m - 1) * (m - 2) / 2 := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (show 2 ≤ m by omega)
@@ -41,7 +35,7 @@ private lemma l04fD3_tri (m : ℕ) (hm : 3 ≤ m) :
   have h2 : 2 + j - 3 = j - 1 := by omega
   have h3 : 2 + j - 1 = j + 1 := by omega
   rw [h1, h2, h3]
-  exact l04fD3_tri_aux j
+  exact ggQ2s08_tri j
 
 private lemma l04fD3_base {p : ℕ} (hp3 : 3 ≤ p) :
     8 * (p ^ 12 * (6 * (p - 1) * (2 ^ 12 * Nat.factorial 12))) <

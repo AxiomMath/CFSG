@@ -125,7 +125,7 @@ theorem even_G2_field_power_of_posUnipotent
     (CFSG.ComponentClassification.UnbalancedCatalog.even_G2_exact_automorphism_normal_form
       hf k hk).1 α
   simp only at hgδ
-  obtain ⟨i, hi, hδi⟩ := exists_pow_two_pow_of_ringEquiv hf1 hk δ
+  obtain ⟨i, hi, hδi⟩ := StandardType.D4Inner.semilin_exists_lt_frobenius_pow hf1 hk δ
   set δ' : ModGL .G2 k →* ModGL .G2 k := Units.map (entrywiseHom δ.toRingHom) with hδ'
   have hδU : Up.map δ' = Up := ((chevalley_root_character_and_field_conjugation .G2 k).2.2.2.2.1
     δ).2.1

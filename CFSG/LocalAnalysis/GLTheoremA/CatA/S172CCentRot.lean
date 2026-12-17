@@ -17,12 +17,6 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V]
   {U : Fin r → Submodule F V}
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-theorem pow_apply_eq_self {f : V ≃ₗ[F] V} {x : V} (h : f x = x) (k : ℕ) : (f ^ k) x = x := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ, mul_apply_eq_comp, h, ih]
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 theorem pow_apply_eq_of_apply_eq {f g : V ≃ₗ[F] V} {W : Submodule F V} (hgW : ∀ x ∈ W, g x ∈ W)
     (h : ∀ x ∈ W, f x = g x) (k : ℕ) : ∀ x ∈ W, (f ^ k) x = (g ^ k) x := by
   induction k with
@@ -201,7 +195,7 @@ theorem IsPlaneDecomp.closure_eq_of_exists_pow (hU : IsPlaneDecomp Q Bb ⊤ U)
             _ = x := by rw [inv_mul_cancel]; rfl
         · have hbx : (b : V ≃ₗ[F] V) x = x :=
             h i (fun hi' => (Finset.mem_insert.1 hi').elim hia hi) x hx
-          have hex : ((e a : V ≃ₗ[F] V) ^ k) x = x := pow_apply_eq_self (hother i a hia x hx) k
+          have hex : ((e a : V ≃ₗ[F] V) ^ k) x = x := T173U.exists_mem_normalizer_map_eq_aux20 (hother i a hia x hx) k
           calc (((e a ^ k)⁻¹ * b : ↥(orthDerived Q)) : V ≃ₗ[F] V) x
               = ((e a : V ≃ₗ[F] V) ^ k)⁻¹ ((b : V ≃ₗ[F] V) x) := rfl
             _ = x := by rw [hbx]; exact hinv x _ hex

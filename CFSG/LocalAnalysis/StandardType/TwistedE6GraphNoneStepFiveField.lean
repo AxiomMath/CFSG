@@ -81,7 +81,7 @@ private lemma twE6_step5_f4Component_fixed {K L : Type} [Field K] [Field L] [Alg
   change Units.map (entrywiseHom θ) (((e6FixedF4EquivAll L)
     ⟨baseChangeGL (algebraMap K L) (x : ModGL TwistTag.E6.tag K), hΓ x x.2⟩ :
       adjointGroup Tag.F4 L) : ModGL Tag.F4 L) = _
-  rw [units_map_entrywiseHom_eq_baseChangeGL_self, coe_e6FixedF4EquivAll,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, coe_e6FixedF4EquivAll,
     ← e6FixedToF4_baseChangeGL θ ⟨_, hΓ x x.2⟩]
   have hsub : (⟨baseChangeGL θ (baseChangeGL (algebraMap K L) (x : ModGL TwistTag.E6.tag K)),
       baseChangeGL_mem_twistedFixedGroup θ (hΓ x x.2)⟩ :
@@ -89,7 +89,7 @@ private lemma twE6_step5_f4Component_fixed {K L : Type} [Field K] [Field L] [Alg
     Subtype.ext (by
       change baseChangeGL θ (baseChangeGL (algebraMap K L) (x : ModGL TwistTag.E6.tag K)) =
         baseChangeGL (algebraMap K L) (x : ModGL TwistTag.E6.tag K)
-      rw [← units_map_entrywiseHom_eq_baseChangeGL_self, hθ x x.2])
+      rw [← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, hθ x x.2])
   rw [hsub]
   rfl
 
@@ -123,7 +123,7 @@ private lemma twE6_step5_descent_to_prime_field {K L : Type} [Field K] [Field L]
     have ha : a = 1 := Subsingleton.elim _ _
     rw [ha, rootDiagUnit_one, map_one, one_mul] at hr
     exact ⟨⟨u0, hu0⟩, hr.symm⟩
-  refine ⟨hι₂', hdesc, (isElemAbelian_range hE φ).comap hι₂', ?_, ?_⟩
+  refine ⟨hι₂', hdesc, (LocalAnalysis.RankThreeUC.AGL81C.isElemAbelian_range_gen hE φ).comap hι₂', ?_, ?_⟩
   · exact Subgroup.map_comap_eq_self (by
       rintro u ⟨x, rfl⟩
       obtain ⟨y, hy⟩ := hdesc x
@@ -212,7 +212,7 @@ private lemma twE6_step5_lang_torus_element {K : Type} [Field K]
   have hyE : y ∈ E₂ := by
     rw [hE₂def, Subgroup.mem_comap, hy]
     exact ⟨_, rfl⟩
-  obtain ⟨c, hc⟩ := exists_rootDiagUnit_of_mem_torusGroup
+  obtain ⟨c, hc⟩ := ggKGEc_exists_rootDiagUnit_of_mem_torusGroup
     ((mem_twistedTorusOf.1 (hmemT y hyE)).1)
   have hy3 : ((y : adjointGroup Tag.F4 (ZMod 2)) : ModGL Tag.F4 (ZMod 2)) ^ 3 = 1 := by
     rw [← Subgroup.coe_pow, hE₂.2 _ hyE, Subgroup.coe_one]
@@ -227,7 +227,7 @@ private lemma twE6_step5_lang_torus_element {K : Type} [Field K]
         fun g x => by simp only [pow_succ, pow_zero, one_mul]; group
       rw [e, ← map_pow, hy3, map_one, mul_one, inv_mul_cancel]
     intro k
-    exact congrFun (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h1) k
+    exact congrFun (HardMathSupport.C14W1.rootDiagUnit_injective' h1) k
   exact ⟨D, w, y, c, hΦ, hDn, hw1, hmemT, hyE, hy, hc, hc3⟩
 
 private lemma twE6_step5_component {K : Type} [Field K] {σ : K →+* K}
@@ -291,7 +291,7 @@ private lemma twE6_step5_weyl_inverts_torus (D : LangDatum Tag.F4 L2) (w : WeylG
     have h2 := CFSG.HardMathSupport.Timmesfeld.Tables.T1b.canonicalRep_conj_rootDiagUnit
       (K := L2) w b'
     rw [← hDn, hDnω] at h2
-    rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective (h1.symm.trans h2)]
+    rw [HardMathSupport.C14W1.rootDiagUnit_injective' (h1.symm.trans h2)]
     funext i
     simp only [CFSG.HardMathSupport.Timmesfeld.Tables.T1b.weylAct, Pi.inv_apply]
     have hi : w⁻¹ • (Pi.single i 1 : Fin Tag.F4.rank → ℤ) = -Pi.single i 1 := by
@@ -302,15 +302,15 @@ private lemma twE6_step5_weyl_inverts_torus (D : LangDatum Tag.F4 L2) (w : WeylG
         _ = _ := inv_smul_smul w _
     rw [hi, show rootChar b' (-Pi.single i 1) = (rootChar b' (Pi.single i 1))⁻¹ by
       simp only [rootChar, Pi.neg_apply, zpow_neg, Finset.prod_inv_distrib],
-      CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_single]
+      CTTorus.rootChar_single]
   refine ⟨hwF, ?_⟩
   intro b'
-  have hb' := rootDiagUnit_mem_adjointGroup_of_isAlgClosed (τ := Tag.F4) (L := L2) b'
+  have hb' := ExcFrames.rootDiagUnit_mem_adjointGroup (τ := Tag.F4) (L := L2) b'
   have h1 := hconjW b' hb'
   have h2 := weylWord_conj_rootDiagUnit (τ := Tag.E6) (L := L2) (unfoldF4 ω)
     (fun i => b' (e6IndexToF4 i))
   rw [h1, hwF] at h2
-  exact (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h2).symm
+  exact (HardMathSupport.C14W1.rootDiagUnit_injective' h2).symm
 
 private lemma twE6_step5_finish {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = (2 ^ 1) ^ 2) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ (2 ^ 1))
@@ -373,7 +373,7 @@ private theorem twE6_step5_core {K : Type} [Field K] [Finite K] [CharP K 2]
   obtain ⟨ω, hDnω, hgP, _, hlang, hconj, hconjW⟩ :=
     CFSG.StandardType.E6GraphNoneSteps.f4LangDatum_transport D (iterateFrobenius L2 2 1) hΦ
   obtain ⟨_, hwE⟩ := twE6_step5_weyl_inverts_torus D w ω hDn hDnω hw1 hconjW
-  have hcm := rootDiagUnit_mem_adjointGroup_of_isAlgClosed (τ := Tag.F4) (L := L2) c
+  have hcm := ExcFrames.rootDiagUnit_mem_adjointGroup (τ := Tag.F4) (L := L2) c
   have hbg := hconj c hcm
   have hyb : (⟨D.g0, D.g0_mem⟩ * ⟨_, hcm⟩ * ⟨D.g0, D.g0_mem⟩⁻¹ : adjointGroup Tag.F4 L2) =
       e6FixedF4EquivAll L2 ⟨baseChangeGL ι b, hΓ b hb⟩ :=
@@ -383,7 +383,7 @@ private theorem twE6_step5_core {K : Type} [Field K] [Finite K] [CharP K 2]
       rw [← hy, hc]
       group
       rfl)
-  rw [hyb, CFSG.StandardType.E6GraphNoneSteps.coe_embE6F4, MulEquiv.symm_apply_apply] at hbg
+  rw [hyb, embE6F4_coe_eq_twistedFixedGroup, MulEquiv.symm_apply_apply] at hbg
   exact twE6_step5_finish hK hσ ((embE6F4 L2 ⟨D.g0, D.g0_mem⟩ : adjointGroup .E6 L2)).2 hgP
     (unfoldF4 ω) hlang hwE hc3 hbg
 

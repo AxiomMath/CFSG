@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixTwoQ
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoType
 public import CFSG.CGT.PushingUpLit.BHS6.NatBridge
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem isQuasisimple_autOn [V.Normal] (h : PerfCtx V Y X) (hX : InClassX ↥X)
     rw [commutator_def, ← Subgroup.map_top_of_surjective f hf, ← Subgroup.map_commutator,
       ← commutator_def, hperfX]
   refine ⟨hperfE, ?_⟩
-  have hEne : autOn X V ≠ ⊥ := autOn_ne_bot_of_not_le_centralizer hXV hXC
+  have hEne : autOn X V ≠ ⊥ := AutOn.autOn_ne_bot_of_not_le_centralizer hXV hXC
   have hZtop : Subgroup.center ↥(autOn X V) ≠ ⊤ := by
     intro hZ
     have hbot : (⊤ : Subgroup ↥(autOn X V)) ≤ ⊥ := by
@@ -108,7 +109,7 @@ theorem autOn_isSubnormal [V.Normal] (hXs : X.IsSubnormal) :
     CFSG.Open.IsSubnormal (autOn X V) (autOn ⊤ V) := by
   have h0 : (X.subgroupOf (Subgroup.normalizer (V : Set G))).IsSubnormal :=
     isSubnormal_subgroupOf_of_isSubnormal hXs _
-  have h1 := Quasithin.A3.subnormal_map (conjAct V) (open_isSubnormal_top_of_isSubnormal h0)
+  have h1 := Quasithin.A3.subnormal_map (conjAct V) (Open.IsSubnormal.of_mathlib h0)
   have h2 : (⊤ : Subgroup ↥(Subgroup.normalizer (V : Set G))).map (conjAct V) = autOn ⊤ V := by
     unfold autOn
     congr 1
@@ -134,7 +135,7 @@ theorem conj_mem_sup_centralizer_of_autOn [V.Normal] {A X : Subgroup G}
   obtain ⟨x', hx', hxx'⟩ := mem_autOn_iff.mp h1
   have h2 : conjAct V (x'⁻¹ * (⟨a, hAN ha⟩ * ⟨x, hXV hx⟩ * ⟨a, hAN ha⟩⁻¹)) = 1 := by
     rw [map_mul, map_inv, hxx', inv_mul_cancel]
-  have h3 := (conjAct_eq_one_iff V _).mp h2
+  have h3 := (Quasithin.conjAct_eq_one_iff''' V _).mp h2
   have h4 : (x'⁻¹ : G) * (a * x * a⁻¹) ∈ Subgroup.centralizer (V : Set G) := by
     simpa using h3
   have h5 : a * x * a⁻¹ = (x' : G) * ((x' : G)⁻¹ * (a * x * a⁻¹)) := by group

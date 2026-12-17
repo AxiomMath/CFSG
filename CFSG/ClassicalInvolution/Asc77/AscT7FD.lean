@@ -78,7 +78,7 @@ theorem exists_conj_reps_of_mem_omegaStarNbr {K₁ J₁ : Subgroup G} (hK₁ : K
     mem_normalizer_iff_conjSub_eq.mpr (hRU u hu)
   obtain ⟨S₁, hS₁⟩ := (hU2.to_sup_of_normal_right' hRK.2.1 hUR).exists_le_sylow
   obtain ⟨S, hWS⟩ := exists_sylow_ge_of_mem_WSet c.hW
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₁ S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₁ S
   have hUS : conjSub g U ≤ (S : Subgroup G) := by
     have := conjSub_mono (n := g) (le_sup_left.trans hS₁)
     rwa [hg] at this
@@ -165,7 +165,7 @@ theorem Hyp21.not_rLayer_le_sigmaGen (h : Hyp21 p f Ω K K' z u J t W)
   have hMN : MGrp Ω W ≤ sigmaNorm Ω K :=
     (h.mGrp_le_rLayer_tz hne).trans (hD.trans (T7A.sigmaGen_le_sigmaNorm hΩ.conjInvariant hK))
   obtain ⟨K₁, hK₁d, J₁, hJ₁, hJ₁n⟩ := exists_boundary_of_dComp_ne hp hq hΩ hK hne
-  have hK₁Ω : K₁ ∈ Ω := mem_of_mem_dComp' hK hK₁d
+  have hK₁Ω : K₁ ∈ Ω := T7A.mem_of_mem_dComp hK hK₁d
   obtain ⟨g, ρ₁, σ₁, hρ₁, hσ₁⟩ := c.exists_conj_reps_of_mem_omegaStarNbr hK₁Ω hJ₁
   obtain ⟨m₁, hm₁, hm₁K⟩ := c.exists_conj_of_rep hnc ρ ρ₁
   obtain ⟨m₂, hm₂, hm₂K⟩ := c.exists_conj_of_rep hnc ρ σ₁

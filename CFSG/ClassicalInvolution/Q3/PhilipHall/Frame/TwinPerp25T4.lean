@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25T0
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf62E4Inj
 public import CFSG.ClassicalInvolution.Q3.TL3T35
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -49,20 +51,6 @@ theorem toHom_of_pSpan_eq_top {n : ℕ} (hgen : TC.Thin.pSpan Φ = ⊤)
     · rintro ⟨x, hx, rfl⟩
       exact ⟨ε x, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
 
-theorem mem_normalizer_of_comm {G : Type} [Group G] {L : Subgroup G} {x : G}
-    (hc : ∀ y ∈ L, x * y = y * x) : x ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [hc y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have h1 := hc _ hy
-    have h2 : x * y * x⁻¹ = y :=
-      mul_left_cancel (h1.trans (show x * y * x⁻¹ * x = x * y by group))
-    rwa [h2] at hy
-
 theorem injOn {n : ℕ} (hn : 5 ≤ n) (f : X →* AE.AEQ n) {L : Subgroup X} (h8 : Nat.card ↥L = 8)
     {α : Finset (Fin n)} {h : α.card = 4} {b : Bool} (hlab : L.map f = AE.memBar α h b) {l₁ l₂ : X}
     (h₁ : l₁ ∈ L) (h₂ : l₂ ∈ L) (he : f l₁ = f l₂) : l₁ = l₂ := by
@@ -95,7 +83,7 @@ theorem commutes_of_map_comm (hC : TwinSecCtx X Φ) {n : ℕ} (f : X →* AE.AEQ
     (hc : ∀ x ∈ M.map f, ∀ y ∈ M'.map f, x * y = y * x) : Commutes M M' := by
   have hm : ∀ {L : Subgroup X}, L ∈ Φ → IsPGroup 2 ↥(L.map f) := fun hL => (hC.two _ hL).map f
   have hN : M.map f ≤ Subgroup.normalizer (M'.map f : Set (AE.AEQ n)) :=
-    fun x hx => mem_normalizer_of_comm (hc x hx)
+    fun x hx => normalizer_of_commute (hc x hx)
   have hsup : IsPGroup 2 ↥(M.map f ⊔ M'.map f) := (hm hM).to_sup_of_normal_right' (hm hM') hN
   have hP : IsPGroup 2 ↥((M.map f ⊔ M'.map f).comap f) := hsup.comap_of_ker_isPGroup f hN2
   exact TL4.commutes_of_le_two hC.S.hyp hC.two hM hM' hne hP
@@ -112,7 +100,7 @@ theorem false_of_labelled {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)
     (hlabel : ∀ L ∈ Φ, ∃ α ∈ 𝒜, ∃ (h : α.card = 4) (b : Bool), L.map f = AE.memBar α h b)
     (hsurj : ∀ α ∈ 𝒜, ∀ (h : α.card = 4) (b : Bool), ∃ L ∈ Φ, L.map f = AE.memBar α h b)
     (hM : AENC4 n 𝒜) : False := by
-  have hN2 : IsPGroup 2 ↥f.ker := (TL4.Vtx.isPGroup_center_of_oddFree hC.S.oddFree).to_le hker
+  have hN2 : IsPGroup 2 ↥f.ker := (Generic.isPGroup_center_of_corefree hC.S.oddFree).to_le hker
   have h8 : ∀ L ∈ Φ, Nat.card ↥L = 8 := by
     intro L hL
     obtain ⟨e⟩ := hC.q8 L hL
@@ -187,7 +175,7 @@ theorem false_of_labelled {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)
       have hnbr : L₂' ∈ omegaNbr Φ L₂ := by
         refine ⟨hL₂', hne, L₂', TL4.mem_RSet_self hL₂' (hC.two L₂' hL₂'), le_rfl, ?_⟩
         intro x hx
-        exact Lab.mem_normalizer_of_comm (fun y hy => hcomm x hx y hy)
+        exact normalizer_of_commute (fun y hy => hcomm x hx y hy)
       exact (hC.twin_inv hL₂ hnbr hs₂ hcs).symm
     ·
       have hAeq : conjSub y₁ L₂ = L₂ := hinj _ hAΦ L₂ hL₂ (hAf.trans hL₂f.symm)

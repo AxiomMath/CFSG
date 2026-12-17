@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S218XE3
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218XE3D4
 import CFSG.RankThree.PartOne.KF.ClsExcD4
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ThreeD4RankBounds
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem levi218_3D4 {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hY : Is3D4 Y n) (
     by_cases hp3 : p ∣ 2 ^ (2 * n) + 2 ^ n + 1
     · have hq : p ∣ 2 ^ (3 * n) - 1 := by
         rw [show 2 ^ (3 * n) = (2 ^ n) ^ 3 by rw [← pow_mul, mul_comm],
-          CFSG.RankThree.PartOne.KFU.cube_sub_one _ Nat.one_le_two_pow]
+          cube_sub_one _ Nat.one_le_two_pow]
         exact dvd_mul_of_dvd_right (by simpa only [pow_mul, mul_comm 2 n] using hp3) _
       have h6 : 2 ^ (6 * n) = (2 ^ (3 * n)) ^ 2 := by rw [← pow_mul]; congr 1; ring
       rw [h6]

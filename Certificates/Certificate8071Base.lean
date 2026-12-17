@@ -34,6 +34,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
+import CFSG.Shared.Mathlib.Order.Lattice
 
 @[expose] public section
 
@@ -49,13 +50,6 @@ private theorem sOK : allN 2 (fun j => Nat.beq (TitsCh.S j) (TitsD.S j)) = true 
 
 private theorem sEq {j : Nat} (hj : j < 2) : TitsCh.S j = TitsD.S j :=
   Nat.eq_of_beq_eq_true (allN_spec sOK j hj)
-
-private theorem textLines_nl (cs : List Char) :
-    CFSG.YGroups.ModelNative.textLines (String.ofList ('\n' :: cs)) =
-      CFSG.YGroups.ModelNative.textLines (String.ofList cs) := by
-  rw [CFSG.KS.DecLines.textLines_ofList, CFSG.KS.DecLines.textLines_ofList,
-    List.splitOnP_cons_eq_ite_modifyHead]
-  simp
 
 private theorem words_eq : titsWords = TitsCT.words.toArray := by
   have h := (CFSG.KC.YModel.decBind_chain (by decide) TitsCT.ok).2
@@ -78,11 +72,6 @@ private theorem baseOK : allN 7 (fun t => Nat.beq ((titsBase.map Fin.val).toArra
 private theorem perms : allN 14 (fun j => permOK 1755 11 (mask 11) (1755 * 11) (TitsCh.S j)
     (TitsCh.SI j)) = true := by
   quickRfl
-
-private theorem rep2 (A : Array (List Int)) {j : Nat} (hj : j < 2) :
-    (Array.replicate 2 ([] : List Int) ++ A)[j]! = [] := by
-  rw [getElem!_pos _ j (by simp; omega), Array.getElem_append_left (by simp; omega)]
-  simp
 
 private theorem words_raw : titsRawWords =
     CFSG.Sporadic.Schreier.Co3.Native.wordsArr 2 14 TitsCT.words := by

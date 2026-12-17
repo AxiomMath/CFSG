@@ -232,15 +232,15 @@ theorem Data.card_Y7 (h : Data U Y) : Nat.card (Y 7) = 2 ^ 7 * 3 * 5 := by
   rfl
 
 theorem Data.Y10_solvable [Finite Γ] (h : Data U Y) : Group.IsSolvable ↥(Y 10) :=
-  A312Ru.isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 1)
+  StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 1)
     h.card_Y10
 
 theorem Data.Y11_solvable [Finite Γ] (h : Data U Y) : Group.IsSolvable ↥(Y 11) :=
-  A312Ru.isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 1)
+  StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 1)
     h.card_Y11
 
 theorem Data.Y15_solvable [Finite Γ] (h : Data U Y) : Group.IsSolvable ↥(Y 15) :=
-  A312Ru.isSolvable_of_card_pq Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 2)
+  StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) (a := 7) (b := 2)
     h.card_Y15
 
 theorem Data.Y7_not_solvable [Finite Γ] (h : Data U Y) (hU : IsPGroup 2 ↥U) :

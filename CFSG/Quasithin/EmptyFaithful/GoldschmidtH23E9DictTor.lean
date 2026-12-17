@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9DictRefl
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9ModComm
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9ModSub
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9Pre
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -40,11 +41,11 @@ theorem exists_torus {x₁ x₂ : MulAut (IntMod (V154 T Mc M) hVe)} (r : ReflDa
   refine ⟨ε₁, ε₂, ⟨⟨g1, ?_⟩, g2, g3, g4, g5, g6, g7⟩, ⟨⟨h1, ?_⟩, h2, h3, h4, h5, h6, h7⟩⟩
   · have hc : ε₁ * x₁ = x₁ * ε₁ :=
       d.S.reflection_commute_eps₁ hW d.hcard d.hnorm hτ hA0M g1 g2 g3 g4 g5 r.x₁_mem.1 r.x₁_two
-    exact SixData151b.iff_of_forall_mem'
+    exact iff_of_forall_mem'
       (d.S.maps_vEMod_of_comm₁ g3 (fun w hw => (g6 w).mp hw) hc)
   · have hc : ε₂ * x₂ = x₂ * ε₂ :=
       d.S.reflection_commute_eps hW d.hcard d.hnorm hτ hA0M h1 h2 h3 h4 h5 r.x₂_mem.1 r.x₂_two
-    exact SixData151b.iff_of_forall_mem'
+    exact iff_of_forall_mem'
       (d.S.maps_vEMod_of_comm h3 (fun w hw => (h7 w).mp hw) hc)
 
 theorem ReflData.tau_mem_stab {x₁ x₂ : MulAut (IntMod (V154 T Mc M) hVe)}
@@ -70,7 +71,7 @@ theorem ReflData.tau_mem_stab {x₁ x₂ : MulAut (IntMod (V154 T Mc M) hVe)}
       _ = (d.S.τ * (d.S.τ⁻¹ * y * d.S.τ)) w := by group
       _ = d.S.τ ((d.S.τ⁻¹ * y * d.S.τ) w) := rfl
       _ = d.S.τ w := by rw [h1]
-  exact SixData151b.iff_of_forall_mem' hmap
+  exact iff_of_forall_mem' hmap
 
 theorem ReflData.exists_lift {x₁ x₂ : MulAut (IntMod (V154 T Mc M) hVe)}
     (_r : ReflData T Mc M d x₁ x₂) {φ : MulAut (IntMod (V154 T Mc M) hVe)}

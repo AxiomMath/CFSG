@@ -92,3 +92,18 @@ end Sub
 end CFSG.LocalAnalysis.GLTheoremA.T156
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T158
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.GLTheoremA.S10
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem main_card2_subgroupOf {p : ℕ} (hp : p.Prime) {X L : Subgroup G} (hLX : L ≤ X) :
+    card2 p (L.subgroupOf X) = card2 p L := by
+  unfold card2
+  rw [Nat.card_congr (T156.pquotIsoOf hp (Subgroup.map_subgroupOf_eq_of_le hLX)).toEquiv]
+
+end CFSG.LocalAnalysis.GLTheoremA.T158

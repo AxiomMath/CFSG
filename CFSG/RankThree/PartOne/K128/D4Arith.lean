@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.F128Order
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,13 +13,6 @@ namespace CFSG.RankThree.PartOne.K128
   | 3, Q => Q ^ 2 + Q + 1
   | 6, Q => Q ^ 2 - Q + 1
   | _, _ => 0
-
-theorem cube_add_one_eq (x : ℕ) (hx : 1 ≤ x) : x ^ 3 + 1 = (x + 1) * (x ^ 2 - x + 1) := by
-  obtain ⟨w, rfl⟩ : ∃ w, x = w + 1 := ⟨x - 1, by omega⟩
-  have h : (w + 1) ^ 2 = (w + 1) + (w * (w + 1)) := by ring
-  have h2 : (w + 1) ^ 2 - (w + 1) = w * (w + 1) := by omega
-  rw [h2]
-  ring
 
 theorem not_dvd_succ_of_dvd_phi6 {p x : ℕ} (hp5 : 5 ≤ p) (hx : 2 ≤ x) (h : p ∣ x ^ 2 - x + 1) :
     ¬ p ∣ x + 1 := by
@@ -40,7 +34,7 @@ theorem factorization_cube_add_one {p q : ℕ} (hp5 : 5 ≤ p) (hq : 2 ≤ q) (h
     (q ^ 3 + 1).factorization p = (q + 1).factorization p := by
   have hnd := not_dvd_phi6_of_dvd_succ hp5 hq h
   have hne : q ^ 2 - q + 1 ≠ 0 := by omega
-  rw [cube_add_one_eq q (by omega), Nat.factorization_mul (by omega) hne, Finsupp.add_apply,
+  rw [cube_add_one q (by omega), Nat.factorization_mul (by omega) hne, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
 
 theorem cast_phiNat_pow {p q m : ℕ} [Fact p.Prime] (hq : 1 ≤ q)
@@ -90,7 +84,7 @@ theorem factorization_phi6_pow {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 
     rwa [ZMod.pow_card] at h'
   have hq3 : ¬ p ∣ q ^ 3 := fun h' => hpq (hp.dvd_of_dvd_pow h')
   have hc : p ∣ q ^ 3 + 1 := by
-    rw [cube_add_one_eq q (by omega)]
+    rw [cube_add_one q (by omega)]
     exact dvd_mul_of_dvd_right h _
   have e1 := factorization_pow_add_one hp hp2 hq3
   simp only [hc, ↓reduceIte] at e1
@@ -99,11 +93,11 @@ theorem factorization_phi6_pow {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 
     have : 2 ≤ (q ^ p) ^ 2 := by nlinarith
     omega
   have f1 : (q ^ 3 + 1).factorization p = (q ^ 2 - q + 1).factorization p := by
-    rw [cube_add_one_eq q (by omega), Nat.factorization_mul (by omega) hne1, Finsupp.add_apply,
+    rw [cube_add_one q (by omega), Nat.factorization_mul (by omega) hne1, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnd1, zero_add]
   have f2 : ((q ^ p) ^ 3 + 1).factorization p = ((q ^ p) ^ 2 - q ^ p + 1).factorization p := by
-    rw [cube_add_one_eq (q ^ p) (by omega), Nat.factorization_mul (by omega) hne2,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hnd2, zero_add]
+    rw [cube_add_one (q ^ p) (by omega), Nat.factorization_mul (by omega) hne2,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hnd2, zero_add]
   have e2 : (q ^ p) ^ 3 + 1 = (q ^ 3) ^ p + 1 := by rw [← pow_mul, ← pow_mul, mul_comm]
   rw [← f2, e2, e1, f1]
 

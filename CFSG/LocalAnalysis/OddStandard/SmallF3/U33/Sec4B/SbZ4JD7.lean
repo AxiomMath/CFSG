@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,9 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {H : Type} [Group H] [Finite H] {Q Y V V' B : Subgroup H} {ρ t τ l y z v₁ v₂ : H}
-
-private theorem zj_comm_swap {G : Type*} [Group G] (n m : G) : ⁅n, m⁆ = ⁅m, n⁆⁻¹ := by
-  rw [← inv_inv ⁅n, m⁆, commutatorElement_inv]
 
 private theorem zj_mul_inv {G : Type*} [Group G] (A B : G) : B * A⁻¹ = (A * B⁻¹)⁻¹ := by
   rw [mul_inv_rev, inv_inv]
@@ -71,7 +69,7 @@ theorem Mc_comm_rho_mem_V {m : H} (hm : m ∈ Mc) :
   have hnm'V : ⁅m * (ρ * m * ρ⁻¹) * (ρ⁻¹ * m * ρ), ρ * m * ρ⁻¹⁆ ∈ V := by
     have h1 : ⁅ρ * m * ρ⁻¹, m * (ρ * m * ρ⁻¹) * (ρ⁻¹ * m * ρ)⁆ ∈ V :=
       h.Mh_comm_Q hMh hm'Mh hnQ
-    rw [zj_comm_swap]
+    rw [lemma4_1a]
     exact V.inv_mem h1
   have hcBV : ⁅m * (ρ * m * ρ⁻¹), ⁅ρ * m * ρ⁻¹, ρ⁻¹ * m * ρ⁆⁆ ∈ V :=
     h.Mh_comm_Q hMh (Mh.mul_mem hmMh hm'Mh) hBQ

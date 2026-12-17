@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KS.Ru
 public import CFSG.RankThree.PartOne.S11c.SporadicPlaneKit
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -41,7 +42,7 @@ theorem sporadicPlanesCentralize_Ru :
   · by_cases hp5 : p = 5
     · exact Or.inl (by simp [hp5])
     · refine Or.inr ?_
-      rw [card_ruP_five, show (145926144000 : ℕ) = 2 ^ 14 * 3 ^ 3 * 5 ^ 3 * 2639 by norm_num]
+      rw [Sporadic.RuSchreier.card_ruP, show (145926144000 : ℕ) = 2 ^ 14 * 3 ^ 3 * 5 ^ 3 * 2639 by norm_num]
       exact not_sq_dvd_mul_of_coprime (B := 51) hp (coprime_two_three_five_pow hp hp3 hp5 14 3 3)
         (by norm_num) (by decide) (by norm_num)
   · rw [Finset.mem_singleton] at hp

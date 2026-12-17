@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHCore
 public import CFSG.Models.PGLSimple
 public import CFSG.GH74.GLS.Balance.SolvCompBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -40,20 +41,6 @@ theorem Good429.of_map {C : Subgroup S} (f : S →* G') (hf : Function.Injective
       refine ⟨⟨x, hKC hxK⟩, hxK, Subtype.ext ?_⟩
       rw [heC]
   rwa [heq] at hmap
-
-theorem map_centralizer_singleton (f : S →* G') (hf : Function.Injective f) (s : S) :
-    (Subgroup.centralizer ({s} : Set S)).map f =
-      Subgroup.centralizer ({f s} : Set G') ⊓ f.range := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    MonoidHom.mem_range]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨hx.map f, x, rfl⟩
-  · rintro ⟨hy, x, rfl⟩
-    refine ⟨x, hf ?_, rfl⟩
-    rw [map_mul, map_mul]
-    exact hy
 
 theorem Good429.map_mulEquiv {C : Subgroup S} (φ : S ≃* G') (h : Good429 C) :
     Good429 (C.map φ.toMonoidHom) := by
@@ -123,18 +110,10 @@ theorem Good429.of_mulEquiv_centralizer (e : S ≃* G') {s : S}
     (h : Good429 (Subgroup.centralizer ({e s} : Set G'))) :
     Good429 (Subgroup.centralizer ({s} : Set S)) := by
   refine Good429.of_map e.toMonoidHom e.injective ?_
-  have hm := map_centralizer_singleton e.toMonoidHom e.injective s
+  have hm := k329o3f_centralizer_map e.toMonoidHom e.injective s
   rw [MonoidHom.range_eq_top_of_surjective _ e.surjective, inf_top_eq] at hm
   rw [hm]
   exact h
-
-theorem card_centralizer_mulEquiv (e : S ≃* G') (s : S) :
-    Nat.card (Subgroup.centralizer ({e s} : Set G')) =
-      Nat.card (Subgroup.centralizer ({s} : Set S)) := by
-  have h := map_centralizer_singleton e.toMonoidHom e.injective s
-  rw [MonoidHom.range_eq_top_of_surjective _ e.surjective, inf_top_eq] at h
-  rw [show (e.toMonoidHom s) = e s from rfl] at h
-  rw [← h, Subgroup.card_map_of_injective e.injective]
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence) in
 theorem not_three_dvd_outer_of_mulEquiv (e : S ≃* G')
@@ -167,48 +146,11 @@ end Transport
 
 section CriteriaFree
 
-theorem isQuasisimple_of_isSimpleGroup' {X : Type*} [Group X] [IsSimpleGroup X]
-    [Group.IsPerfect X] : IsQuasisimple X := by
-  have hZ : Subgroup.center X = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
-  have e : X ⧸ Subgroup.center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨inferInstance, e.isSimpleGroup, ?_⟩
-  have hnc := Group.IsPerfect.not_isMulCommutative X
-  by_contra hc
-  push Not at hc
-  apply hnc
-  refine ⟨⟨fun a b => ?_⟩⟩
-  apply e.symm.injective
-  rw [map_mul, map_mul]
-  exact hc _ _
-
 theorem not_isPGroup_of_isPerfect {X : Type*} [Group X] [Finite X] [Group.IsPerfect X]
     [Nontrivial X] {p : ℕ} [Fact p.Prime] (h : IsPGroup p X) : False :=
   Group.IsPerfect.not_isNilpotent X h.isNilpotent
 
 variable {S : Type} [Group S] [Finite S]
-
-omit [Finite S] in
-theorem isPGroup_three_of_pow_three {K : Subgroup S} (h : ∀ k ∈ K, k ^ 3 = 1) :
-    IsPGroup 3 K := by
-  intro k
-  exact ⟨1, by rw [pow_one]; exact Subtype.ext (h k k.2)⟩
-
-theorem pCore_two_le_center' {Q : Type} [Group Q] [Finite Q] (hQ : IsQuasisimple Q) :
-    CFSG.pCore 2 Q ≤ Subgroup.center Q := by
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ
-      (inferInstance : (CFSG.pCore 2 Q).Normal) with h | h
-  · exfalso
-    have h2 : IsPGroup 2 (CFSG.pCore 2 Q) := CFSG.pCore_isPGroup
-    rw [h] at h2
-    have hp : IsPGroup 2 Q := h2.of_equiv Subgroup.topEquiv
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := hQ.1
-    have : Nontrivial Q := by
-      have : Nontrivial (Q ⧸ Subgroup.center Q) := hQ.2.1.toNontrivial
-      exact (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-    exact Group.IsPerfect.not_isNilpotent Q hp.isNilpotent
-  · exact h
 
 theorem good429_of_isQuasisimple {C : Subgroup S} (hC : IsQuasisimple C)
     (hZ : IsPGroup 3 (Subgroup.center C)) {B : ℕ} (hB : Nat.card C < B ^ 3)
@@ -217,13 +159,13 @@ theorem good429_of_isQuasisimple {C : Subgroup S} (hC : IsQuasisimple C)
   have := hKp
   have := nontrivial_of_isType429 hT
   have : Nontrivial K := (QuotientGroup.mk'_surjective (CFSG.pCore 2 K)).nontrivial
-  rcases Res429.eq_top_or_le_center_of_isSubnormal hC hKs with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hC hKs with htop | hcen
   · have hKeq : K = C := le_antisymm hKC (Subgroup.subgroupOf_eq_top.mp htop)
     subst hKeq
     have hO : CFSG.pCore 2 K = ⊥ := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-      have hle := pCore_two_le_center' hC
+      have hle := GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hC
       have h2 : IsPGroup 2 (CFSG.pCore 2 K) := CFSG.pCore_isPGroup
       rw [eq_bot_iff]
       intro x hx
@@ -309,7 +251,7 @@ theorem good429_of_simple_small_index {C E : Subgroup S} (hEC : E ≤ C) [hEs : 
   have := nontrivial_of_isType429 hT
   have hE0 : 0 < Nat.card E := Nat.card_pos
   refine not_isType429_of_dvd hE0 hB hfree ?_ hT
-  obtain ⟨a, ha⟩ := exists_card_eq_mul_two_pow K
+  obtain ⟨a, ha⟩ := Quasithin.card_eq_quot_mul_two_pow K
   have h1 : Nat.card (K ⧸ CFSG.pCore 2 K) ∣ Nat.card K := ha ▸ Dvd.intro _ rfl
   exact h1.trans (Subgroup.card_dvd_of_le hKE)
 
@@ -375,7 +317,7 @@ theorem isComponent_subgroupOf_of_isType429 {C K : Subgroup S} (hKC : K ≤ C)
     have := nontrivial_of_isType429 hT
     have : Nontrivial K := eQ.symm.toEquiv.nontrivial
     exact eK.toEquiv.nontrivial
-  exact isQuasisimple_of_isSimpleGroup'
+  exact Quasithin.H13.isQuasisimple_of_isSimpleGroup_of_isPerfect
 
 end Simple
 

@@ -71,7 +71,7 @@ theorem thm6TypedBelowU_three_of_citBelowT {n : ℕ} (hn : CITBelowT (.sl2 3 1) 
     obtain ⟨R, hR, S, hS, hRS⟩ := exists_commuting_fund hp2 ht hadm hG2 hD4 hA1 h3' (M.cls_sub hR₀)
     have hK := M.map_mem (M.fund_subset_cls hne hG2 hD4 hR)
     have hJ := M.map_mem (M.fund_subset_cls hne hG2 hD4 hS)
-    have hcomm : Commutes (R.map M.ψ) (S.map M.ψ) := ih8_commutes_map M.ψ hRS
+    have hcomm : Commutes (R.map M.ψ) (S.map M.ψ) := RouteD.commutes_map M.ψ hRS
     obtain ⟨z, hz⟩ := hΩ.classical _ hK
     obtain ⟨x, hx, y, hy, hxy⟩ := hz.exists_noncomm
     have hne' : R.map M.ψ ≠ S.map M.ψ := by

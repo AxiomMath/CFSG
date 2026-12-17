@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.AscEightFiveAux
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.AGLEmbedding.LocalCGTBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -41,13 +44,6 @@ theorem eq_top_of_perfect_of_odd_index {P : Type*} [Group P] [Finite P] (hP : co
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd)
   exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ this
 
-theorem eq_top_of_perfect_of_isPGroup {P : Type*} [Group P] [Finite P] (hP : commutator P = ⊤)
-    (N : Subgroup P) [N.Normal] (h2 : IsPGroup 2 (P ⧸ N)) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine eq_top_of_perfect_of_isSolvable hP N ?_
-  have := h2.isNilpotent
-  infer_instance
-
 end PerfectQuot
 
 section EightFiveCent
@@ -81,25 +77,6 @@ theorem hBar_le_normalizer_cBar :
       _ = g * (c * (g⁻¹ * y * g)) * g⁻¹ := by rw [this]
       _ = g * c * g⁻¹ * y := by group
   simpa using key
-
-omit [Finite G] in
-theorem pow_mul_mem_of_normalizes {Γ : Type*} [Group Γ] {C : Subgroup Γ} {s c : Γ}
-    (hs : s ∈ Subgroup.normalizer (C : Set Γ)) (hc : c ∈ C) (m : ℕ) :
-    (s ^ m)⁻¹ * (s * c) ^ m ∈ C := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have h1 : s⁻¹ * ((s ^ m)⁻¹ * (s * c) ^ m) * s ∈ C := by
-      have hsi : s⁻¹ ∈ Subgroup.normalizer (C : Set Γ) := inv_mem hs
-      have := (Subgroup.mem_normalizer_iff.mp hsi _).mp ih
-      simpa using this
-    have h2 := C.mul_mem h1 hc
-    have : (s ^ (m + 1))⁻¹ * (s * c) ^ (m + 1) =
-        s⁻¹ * ((s ^ m)⁻¹ * (s * c) ^ m) * s * c := by
-      rw [pow_succ, pow_succ, mul_inv_rev]
-      group
-    rw [this]
-    exact h2
 
 theorem not_hBar_le (hyp : Asc81bHyp X S) (hL : IsTwoPrimeComponent X L)
     (hsyl : IsSylowTwoOf (S ⊓ L) L) :
@@ -162,10 +139,10 @@ theorem not_hBar_le (hyp : Asc81bHyp X S) (hL : IsTwoPrimeComponent X L)
       refine ⟨k, ?_⟩
       rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
       have hsc' : s * c = ℓ := hsc
-      have := pow_mul_mem_of_normalizes (hCN (hSH hs)) hc (2 ^ k)
+      have := ABGTheoremB.inv_pow_mul_pow_mem (hCN (hSH hs)) hc (2 ^ k)
       rw [hs1, inv_one, one_mul, hsc'] at this
       simpa using this
-  have hCtop := eq_top_of_perfect_of_isPGroup hperf _ h2
+  have hCtop := CFSG.eq_top_of_isPGroup_quotient hperf _ h2
   have hLC : Lb ≤ Cb := fun x hx =>
     (show (⟨x, hx⟩ : ↥Lb) ∈ Cb.subgroupOf Lb from hCtop ▸ Subgroup.mem_top _)
   have hcomm : ∀ a b : ↥Lb, a * b = b * a := by
@@ -232,7 +209,7 @@ theorem exists_block5 (hLF : CFSG.CGT.PushingUpLit.AschbacherLocalFactorization)
     le_sup_of_le_right (le_inf (cgsIn_le _ _)
       ((AscEightFour.cgsIn_mono hHX).trans (hyp.cgs.le.trans inf_le_right)))
   refine hLF.relative (LocalCGT.kProper_of_isKGroup (AscEightFour.isKGroup_mono hK hHX))
-    (LocalCGT.isCharacteristicP_of_charTwo (charTwo_of_le hyp twoCore_le_hGrp5 hHX))
+    (GH74.QTGen4.U42.VertexGen4.isCharP_of_charTwo (charTwo_of_le hyp twoCore_le_hGrp5 hHX))
     (LocalCGT.isSylowOf_of_isSylowTwoOf (isSylowTwoOf_hGrp5 hyp hL hsyl)) ?_ ?_
     (not_hGrp5_le_mGrp5 hyp hL hsyl)
   · exact (LocalCGT.centralizer_inf_le_cgsIn hyp.twoRadical.isPGroup hyp.twoRadical.2.1).trans hcg

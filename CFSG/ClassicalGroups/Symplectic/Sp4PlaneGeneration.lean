@@ -258,7 +258,7 @@ private theorem not_swapPlanes_inv_of_presPlanes {g : StatedSp 2 K} (h : PresPla
   have hv : spEnd g⁻¹ (Pi.single (Sum.inl (0 : Fin 2)) 1) ∈ spPlane (1 : Fin 2) :=
     h0 _ (single_mem_spPlane (inl_mem_coords 0))
   have hmem := h.2 _ hv
-  rw [spEnd_spEnd_inv_apply] at hmem
+  rw [RankThree.PartOne.CTP.spEnd_spEnd_inv] at hmem
   exact single_notMem_spPlane (k := (1 : Fin 2)) (a := Sum.inl (0 : Fin 2)) (by decide) hmem
 
 private theorem not_presPlanes_inv_of_swapPlanes {g : StatedSp 2 K} (h : SwapPlanes g) :
@@ -267,7 +267,7 @@ private theorem not_presPlanes_inv_of_swapPlanes {g : StatedSp 2 K} (h : SwapPla
   have hv : spEnd g⁻¹ (Pi.single (Sum.inl (0 : Fin 2)) 1) ∈ spPlane (0 : Fin 2) :=
     h0 _ (single_mem_spPlane (inl_mem_coords 0))
   have hmem := h.1 _ hv
-  rw [spEnd_spEnd_inv_apply] at hmem
+  rw [RankThree.PartOne.CTP.spEnd_spEnd_inv] at hmem
   exact single_notMem_spPlane (k := (1 : Fin 2)) (a := Sum.inl (0 : Fin 2)) (by decide) hmem
 
 private theorem presPlanes_or_swapPlanes {g : StatedSp 2 K}
@@ -293,7 +293,7 @@ private theorem presPlanes_or_swapPlanes {g : StatedSp 2 K}
       rw [spPlane_sup_spPlane]
       exact Submodule.mem_top
     obtain ⟨y0, hy0, y1, hy1, hy01⟩ := Submodule.mem_sup.mp hw
-    have hgw : spEnd g (spEnd g⁻¹ w) = w := spEnd_spEnd_inv_apply g w
+    have hgw : spEnd g (spEnd g⁻¹ w) = w := RankThree.PartOne.CTP.spEnd_spEnd_inv g w
     rw [← hgw, ← hy01, map_add]
     exact Submodule.add_mem _ (hP0 (Submodule.mem_map_of_mem hy0))
       (hP1 (Submodule.mem_map_of_mem hy1))

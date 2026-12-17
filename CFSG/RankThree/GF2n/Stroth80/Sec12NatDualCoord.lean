@@ -170,7 +170,7 @@ theorem B_inl_inr_eq_zero_of_dot (hn : 2 ≤ n) (hrange : ρ'.range = StatedSL n
     obtain ⟨s, hs⟩ := exists_eq_of_mem_statedSL hrange hg
     have := Q.B_eq_of_isometry (ρ s).toLinearMap.toAddMonoidHom (fun e => hQρ s e)
       (C.inl x) (C.inr y)
-    simp only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_coe, C.ρ_inl, C.ρ_inr, hs] at this
+    simp only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_toLinearMap, C.ρ_inl, C.ρ_inr, hs] at this
     exact this
   exact pairing_eq_zero_of_statedSL_invariant hn (C.pairing Q) hinv h
 

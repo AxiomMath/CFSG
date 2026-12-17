@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.KE.PlaneOdd
 public import CFSG.RankThree.PartOne.KE.A1E6Five
 public import CFSG.RankThree.PartOne.KE.A1TwE6Ten
 public import CFSG.RankThree.PartOne.KE.E8FiveKernel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -47,23 +49,6 @@ theorem e8Five_hΦ_neg {p : ℕ} (q : ℕ)
     (((-1 : ℤ) : ZMod p) * (q : ZMod p)) ^ 4 + (((-1 : ℤ) : ZMod p) * (q : ZMod p)) ^ 3 +
       (((-1 : ℤ) : ZMod p) * (q : ZMod p)) ^ 2 + (((-1 : ℤ) : ZMod p) * (q : ZMod p)) + 1 = 0 := by
   simpa using h
-
-theorem exists_ne_one_ker_of_card_sq {A : Type*} [Group A] [Finite A] {L : Type*} [Field L]
-    {p : ℕ} (hp : p.Prime) (hA : Nat.card A = p ^ 2) (χ : A →* Lˣ) (hχ : ∀ a, χ a ^ p = 1) :
-    ∃ a : A, a ≠ 1 ∧ χ a = 1 := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective χ := (injective_iff_map_eq_one χ).2 fun a ha => by
-    by_contra hne
-    exact hcon a hne ha
-  have hle : Nat.card A ≤ Nat.card (rootsOfUnity p L) :=
-    Nat.card_le_card_of_injective (fun a => (⟨χ a, (mem_rootsOfUnity p (χ a)).2 (hχ a)⟩ :
-      rootsOfUnity p L)) fun a b hab => hinj (congrArg Subtype.val hab)
-  have h2 := card_rootsOfUnity L p
-  have hp2 := hp.two_le
-  rw [hA] at hle
-  nlinarith
 
 end Arith
 
@@ -172,7 +157,7 @@ theorem e8_five_perx (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Pri
       hg0C hg0 hperf hp hordW hS hSn P hPfin hPq hPQ hPR hPadj hPnorm hPcent hx c hcS hkerZ
   have hkd := e8Five_kernel_of_fixed δ hδ Fr hFr hp hp5 hΦ hb hap hb1
   have hrootneg : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   rcases hkd with hA | ⟨v, hSeq, hs, hu⟩
   ·
     have hspan : rootSpan .E8 L (rootCharKernel b) = ⊥ := by
@@ -316,7 +301,7 @@ theorem e8_five_main (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Pri
   have hC : Subgroup.center (adjointGroup .E8 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup .E8 K) :=
     A.comap (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)) = A := by
@@ -348,7 +333,7 @@ theorem e8_five_main (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Pri
   let χ : A₀ →* Lˣ :=
     { toFun := fun q => rootChar (β q) α₀
       map_one' := by rw [hβone]; exact CTTorus.rootChar_one α₀
-      map_mul' := fun q q' => by rw [hβmul, CTTorus.rootChar_mul] }
+      map_mul' := fun q q' => by rw [hβmul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   have hpow : ∀ a ∈ A, a ^ p = 1 := fun a ha =>
     elemPow_eq_one_of_isElementaryAbelian (p := p) (A := A) a ha
   have hχp : ∀ q : A₀, χ q ^ p = 1 := fun q => by
@@ -360,7 +345,7 @@ theorem e8_five_main (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Pri
     have h2 : (q : adjointGroup .E8 K) ^ p = 1 := hIntinj (h1.trans (map_one _).symm)
     have h3 : q ^ p = 1 := Subtype.ext h2
     rw [h3, map_one]
-  obtain ⟨q, hq1, hqχ⟩ := exists_ne_one_ker_of_card_sq hp hA₀card χ hχp
+  obtain ⟨q, hq1, hqχ⟩ := exists_ne_one_ker hp hA₀card χ hχp
   set x : adjointGroup .E8 K := (q : adjointGroup .E8 K) with hxdef
   have hx1 : x ≠ 1 := fun h => hq1 (Subtype.ext h)
   have hxp : x ^ p = 1 := by

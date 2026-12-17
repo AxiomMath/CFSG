@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SporadicTable
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineFiveSteps
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -40,12 +41,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
       NormOrderInMax L 546061824000000 11 440 ∧ NormOrderInMax L 546061824000000 19 342 ∧
       NormOrderInMax L 46500000 31 93 ∧
       NormOrder L 11 13200 ∧ NormOrder L 19 684 ∧ NormOrder L 31 465)
-
-theorem eq_or_dvd_of_dvd_pow_mul {d q e m : ℕ} (hd : d.Prime) (hq : q.Prime)
-    (h : d ∣ q ^ e * m) : d = q ∨ d ∣ m := by
-  rcases hd.dvd_mul.1 h with h1 | h1
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hd hq).1 (hd.dvd_of_dvd_pow h1))
-  · exact Or.inr h1
 
 theorem pow_dvd_of_factorization {q k n m : ℕ} (hq : q.Prime) (hn : n ≠ 0) (hk : q ^ k ∣ n)
     (h : q ^ n.factorization q ∣ m) : q ^ k ∣ m :=

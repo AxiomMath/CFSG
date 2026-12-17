@@ -19,25 +19,6 @@ variable {G : Type} [Group G] {K : Subgroup G}
   ∀ (i : Fin 6) (hi : B.b i.succ ∈ K),
     ((e ⟨B.b i.succ, hi⟩ : ↥Om12) : V12 ≃ₗ[ZMod 2] V12) = frameRot i
 
-private theorem mem_normalizer_of_conj {H : Subgroup G} {g : G}
-    (h₁ : ∀ z ∈ H, g * z * g⁻¹ ∈ H) (h₂ : ∀ z ∈ H, g⁻¹ * z * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨h₁ z, fun hz => ?_⟩
-  have h := h₂ _ hz
-  rwa [show g⁻¹ * (g * z * g⁻¹) * g = z by group] at h
-
-private theorem conj_inv_eq {M : Type} [Group M] {r : M} (hr : r ^ 3 = 1) (y : M) :
-    r⁻¹ * y * r = r * (r * y * r⁻¹) * r⁻¹ := by
-  have h : r⁻¹ = r * r := by
-    rw [inv_eq_iff_mul_eq_one, ← pow_three]
-    exact hr
-  have h' : r⁻¹ * r⁻¹ = r := by
-    rw [← mul_inv_rev, ← h, inv_inv]
-  calc r⁻¹ * y * r = (r * r) * y * (r⁻¹ * r⁻¹) := by rw [← h, h']
-    _ = r * (r * y * r⁻¹) * r⁻¹ := by group
-
 theorem span_le_normalizer_tr {b₀ : G} {E : Subgroup G} {B : Basis3 G 7}
     (hB : Adapted B b₀ K E) (hKC : K ≤ Subgroup.centralizer ({b₀} : Set G))
     {e : ↥K ≃* ↥Om12} (he : IsFrameModel B e) (hrot : ∀ i, frameRot i ^ 3 = 1)
@@ -53,7 +34,7 @@ theorem span_le_normalizer_tr {b₀ : G} {E : Subgroup G} {B : Basis3 G 7}
       have := Subgroup.mem_centralizer_iff.mp (hKC (tr_le_K e X hz)) b₀ rfl
       rw [hB.2.1]
       exact this
-    refine mem_normalizer_of_conj (fun z hz => ?_) (fun z hz => ?_)
+    refine mem_normalizer_of_conj' (fun z hz => ?_) (fun z hz => ?_)
     · rw [hc z hz, mul_inv_cancel_right]
       exact hz
     · rw [mul_assoc, ← hc z hz, inv_mul_cancel_left]
@@ -78,7 +59,7 @@ theorem span_le_normalizer_tr {b₀ : G} {E : Subgroup G} {B : Basis3 G 7}
         simp only [map_mul, map_inv, inv_inv, Subgroup.coe_mul, Subgroup.coe_inv, hb]
         rw [conj_inv_eq (hrot i)]
         exact hX i _ (hX i _ hmem)
-    refine mem_normalizer_of_conj (fun z hz => ?_) (fun z hz => ?_)
+    refine mem_normalizer_of_conj' (fun z hz => ?_) (fun z hz => ?_)
     · exact hconj z hz ⟨B.b i.succ, hbK⟩ (Or.inl rfl)
     · have h := hconj z hz (⟨B.b i.succ, hbK⟩ : ↥K)⁻¹ (Or.inr rfl)
       simpa using h
@@ -150,7 +131,7 @@ theorem exists_closure_tr (e : ↥K ≃* ↥Om12) {X : Subgroup (V12 ≃ₗ[ZMod
 theorem pull_pair (e : ↥K ≃* ↥Om12) {W H₁ H₂ : Subgroup G} (h₁ : H₁ ≤ K) (h₂ : H₂ ≤ K)
     (h : LinearBlockStandardPair (ZMod 2) W H₁ H₂) :
     ∃ W', LinearBlockStandardPair (ZMod 2) W' (pull e H₁) (pull e H₂) := by
-  have hW : W ≤ K := (CFSG.StandardType.linearBlockStandardPair_eq_sup h) ▸ sup_le h₁ h₂
+  have hW : W ≤ K := (ClassicalInvolution.Asc77.T7Z.linearBlockStandardPair_range_eq_sup h) ▸ sup_le h₁ h₂
   have hpull : ∀ H : Subgroup G, pull e H = (H.subgroupOf K).map (Om12.subtype.comp e.toMonoidHom) := by
     intro H
     ext y
@@ -161,7 +142,7 @@ theorem pull_pair (e : ↥K ≃* ↥Om12) {W H₁ H₂ : Subgroup G} (h₁ : H�
       exact ⟨e k, by simpa [Subgroup.mem_subgroupOf] using hk, rfl⟩
   rw [hpull, hpull]
   exact ⟨_, CFSG.ClassicalInvolution.Models.linearBlockStandardPair_map
-    (CFSG.StandardType.linearBlockStandardPair_subgroupOf K hW h)
+    (ClassicalInvolution.Models.OrthogonalPairs.linearBlockStandardPair_subgroupOf K hW h)
     (Om12.subtype.comp e.toMonoidHom) (Subtype.val_injective.comp e.injective)⟩
 
 theorem tr_le_of_rootHost (e : ↥K ≃* ↥Om12) {x : G} (hxK : x ∈ K) {L : Subgroup G}

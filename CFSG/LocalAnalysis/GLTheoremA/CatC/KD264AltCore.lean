@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264AltRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264AltUtil
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264Orbit
 public import CFSG.LocalAnalysis.GLTheoremA.S6.AltAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -57,13 +59,13 @@ theorem indep_pow {p : ℕ} (_hp : p.Prime) {α : Type*} [Fintype α] [Decidable
 
 theorem support_mul_eq {α : Type*} [Fintype α] [DecidableEq α] (x y : Perm α) (A B : Finset α)
     (hA : ∀ t, x t ≠ t ↔ t ∈ A) (hB : ∀ t, y t ≠ t ↔ t ∈ B) (hAB : Disjoint A B) :
-    (x * y).support = A ∪ B := by
+    (x * y).supportFinset = A ∪ B := by
   ext t
-  rw [Equiv.Perm.mem_support, Finset.mem_union]
+  rw [Equiv.Perm.mem_supportFinset_iff, Finset.mem_union]
   constructor
   · intro ht
-    have h1 := support_mul_subset' x y (Equiv.Perm.mem_support.2 ht)
-    rw [Finset.mem_union, Equiv.Perm.mem_support, Equiv.Perm.mem_support] at h1
+    have h1 := support_mul_subset' x y (Equiv.Perm.mem_supportFinset_iff.2 ht)
+    rw [Finset.mem_union, Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.mem_supportFinset_iff] at h1
     rcases h1 with h1 | h1
     · exact Or.inl ((hA t).1 h1)
     · exact Or.inr ((hB t).1 h1)
@@ -133,7 +135,7 @@ theorem alt_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} (hn : 5 ≤ 
   have hrank : Nat.card E₀ ≤ Nat.card P :=
     card_le_range_of_elemAbelian hp hp2 hn K hK hZ e B hB hmax E₀ hE₀
   set P' : Subgroup (Perm (Fin n)) := P.map (alternatingGroup (Fin n)).subtype with hP'def
-  have hP'el : CFSG.Open.IsElemAbelian p P' := isElemAbelian_map_of_hom hPel _
+  have hP'el : CFSG.Open.IsElemAbelian p P' := GLTheoremB.MovingAround.Lemma1112b.isElemAbelian_map hPel _
   have hP'card : Nat.card P' = Nat.card P :=
     Subgroup.card_map_of_injective (Subgroup.subtype_injective _)
   obtain ⟨hPk, horb⟩ := CFSG.LocalAnalysis.GLTheoremA.KD264Orbit.orbit_pCycles hp hp3' P' hP'el
@@ -171,7 +173,7 @@ theorem alt_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} (hn : 5 ≤ 
       (H := (⊥ : Subgroup Y)) (L := C) (n := 3) (by simp)
       (by rw [hc]; exact pow_dvd_pow p hc3) bot_le
     have hEB : E ≤ B := hEC.trans hCle
-    have hEel : CFSG.Open.IsElemAbelian p E := isElemAbelian_mono hB hEB
+    have hEel : CFSG.Open.IsElemAbelian p E := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB hEB
     have hpsiE : psiImage K hK e hp hp2 hn B hB' E = ⊥ := by
       rw [eq_bot_iff]
       rintro g hg
@@ -201,9 +203,9 @@ theorem alt_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} (hn : 5 ≤ 
     have hA1 : ∀ t, a t ≠ t ↔ t ∈ A := fun t => by
       simpa using hA 1 (Nat.Prime.not_dvd_one hp) t
     have hAne : A.Nonempty := Finset.card_pos.1 (by omega)
-    have hsuppx : (x : Perm (Fin n)).support = A := by
+    have hsuppx : (x : Perm (Fin n)).supportFinset = A := by
       ext t
-      rw [Equiv.Perm.mem_support, hxval]
+      rw [Equiv.Perm.mem_supportFinset_iff, hxval]
       exact hA1 t
     have hx1 : x ≠ 1 := by
       rintro rfl
@@ -215,23 +217,23 @@ theorem alt_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} (hn : 5 ≤ 
     have hQcard : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hxord]
     have hEcard : Nat.card (((Subgroup.zpowers x).comap ψ).map B.subtype : Subgroup Y) = p ^ 3 := by
       rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
-        card_comap_eq_mul ψ _ hQP, hQcard, ← hkerC, hc, hc2]
+        card_comap_eq ψ _ hQP, hQcard, ← hkerC, hc, hc2]
       ring
     have hEB : (((Subgroup.zpowers x).comap ψ).map B.subtype : Subgroup Y) ≤ B :=
       Subgroup.map_subtype_le _
-    have hEel := isElemAbelian_mono hB hEB
+    have hEel := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB hEB
     have hpsiE := psiImage_comap hp hp2 hn K hK e B hB' (Subgroup.zpowers x) hQP
     have hτ : x ∈ psiImage K hK e hp hp2 hn B hB' (((Subgroup.zpowers x).comap ψ).map B.subtype : Subgroup Y) := by
       rw [hpsiE]
       exact Subgroup.mem_zpowers x
-    have hQle : Subgroup.zpowers x ≤ altOn (x : Perm (Fin n)).support :=
+    have hQle : Subgroup.zpowers x ≤ altOn (x : Perm (Fin n)).supportFinset :=
       Subgroup.zpowers_le.2 (mem_altOn_iff.2 subset_rfl)
     have hsupp : ∀ g ∈ psiImage K hK e hp hp2 hn B hB' (((Subgroup.zpowers x).comap ψ).map B.subtype : Subgroup Y),
-        (g : Perm (Fin n)).support ⊆ (x : Perm (Fin n)).support := by
+        (g : Perm (Fin n)).supportFinset ⊆ (x : Perm (Fin n)).supportFinset := by
       intro g hg
       rw [hpsiE] at hg
       exact mem_altOn_iff.1 (hQle hg)
-    have hcardx : (x : Perm (Fin n)).support.card = p := by rw [hsuppx, hAc]
+    have hcardx : (x : Perm (Fin n)).supportFinset.card = p := by rw [hsuppx, hAc]
     refine ⟨_, hEB, hEel, hEcard, ?_⟩
     refine glaPLayer_ne_bot_of_psi K hK e hp hp2 hn B hB' _ hEB x hτ hsupp ?_ ?_
     · rw [hcardx]
@@ -318,32 +320,32 @@ theorem alt_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} (hn : 5 ≤ 
     have hQP : Subgroup.zpowers x ⊔ Subgroup.zpowers y ≤ P :=
       sup_le (Subgroup.zpowers_le.2 hxP) (Subgroup.zpowers_le.2 hyP)
     have hQcard : Nat.card ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y) = p * p := by
-      have h1 := card_sup_mul_card_inf_of_le_normalizer hyN
+      have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hyN
       rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hxord, hyord] at h1
       exact h1
     have hEcard : Nat.card (((((Subgroup.zpowers x ⊔ Subgroup.zpowers y)).comap ψ).map B.subtype :
         Subgroup Y)) = p ^ 3 := by
       rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
-        card_comap_eq_mul ψ _ hQP, hQcard, ← hkerC, hc, hc1']
+        card_comap_eq ψ _ hQP, hQcard, ← hkerC, hc, hc1']
       ring
     have hEB : ((((Subgroup.zpowers x ⊔ Subgroup.zpowers y)).comap ψ).map B.subtype : Subgroup Y) ≤ B :=
       Subgroup.map_subtype_le _
-    have hEel := isElemAbelian_mono hB hEB
+    have hEel := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB hEB
     have hpsiE := psiImage_comap hp hp2 hn K hK e B hB' _ hQP
     have hτ : x * y ∈ psiImage K hK e hp hp2 hn B hB'
         ((((Subgroup.zpowers x ⊔ Subgroup.zpowers y)).comap ψ).map B.subtype : Subgroup Y) := by
       rw [hpsiE]
       exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers y))
-    have hxsupp : (x : Perm (Fin n)).support = A := by
+    have hxsupp : (x : Perm (Fin n)).supportFinset = A := by
       ext t
-      rw [Equiv.Perm.mem_support, hxval]
+      rw [Equiv.Perm.mem_supportFinset_iff, hxval]
       exact hA1 t
-    have hysupp : (y : Perm (Fin n)).support = B' := by
+    have hysupp : (y : Perm (Fin n)).supportFinset = B' := by
       ext t
-      rw [Equiv.Perm.mem_support, hyval]
+      rw [Equiv.Perm.mem_supportFinset_iff, hyval]
       exact hB1 t
-    have hτsupp : ((x * y : alternatingGroup (Fin n)) : Perm (Fin n)).support = A ∪ B' := by
+    have hτsupp : ((x * y : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset = A ∪ B' := by
       rw [Subgroup.coe_mul, hxval, hyval]
       exact support_mul_eq a b A B' hA1 hB1 hAB
     have hQle : Subgroup.zpowers x ⊔ Subgroup.zpowers y ≤ altOn (A ∪ B') :=
@@ -351,12 +353,12 @@ theorem alt_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} (hn : 5 ≤ 
         (Subgroup.zpowers_le.2 (mem_altOn_iff.2 (by rw [hysupp]; exact Finset.subset_union_right)))
     have hsupp : ∀ g ∈ psiImage K hK e hp hp2 hn B hB'
         ((((Subgroup.zpowers x ⊔ Subgroup.zpowers y)).comap ψ).map B.subtype : Subgroup Y),
-        (g : Perm (Fin n)).support ⊆ ((x * y : alternatingGroup (Fin n)) : Perm (Fin n)).support := by
+        (g : Perm (Fin n)).supportFinset ⊆ ((x * y : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset := by
       intro g hg
       rw [hpsiE] at hg
       rw [hτsupp]
       exact mem_altOn_iff.1 (hQle hg)
-    have hcard_union : ((x * y : alternatingGroup (Fin n)) : Perm (Fin n)).support.card = p + p := by
+    have hcard_union : ((x * y : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card = p + p := by
       rw [hτsupp, Finset.card_union_of_disjoint hAB, hAc, hBc]
     refine ⟨_, hEB, hEel, hEcard, ?_⟩
     refine glaPLayer_ne_bot_of_psi K hK e hp hp2 hn B hB' _ hEB (x * y) hτ hsupp ?_ ?_

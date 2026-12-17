@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoWDatumTransport
 public import CFSG.LocalAnalysis.StandardType.GGQTwoCaseIIDual
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112WeylA
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112Lin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -118,7 +120,7 @@ theorem GGQ2WDatum.root_linearIndependent_of_finrank {p : ℕ} [Fact p.Prime] (h
       intro h0
       have h3 := D.root_coroot_self i
       rw [h0, map_zero] at h3
-      exact zmod_two_ne_zero hp h3.symm
+      exact two_ne_zero_of_ne_two hp h3.symm
     exact (smul_eq_zero.mp h2).resolve_right hc
   have hrange : LinearMap.range Φ = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
@@ -231,7 +233,7 @@ theorem GGQ2WDatum.pmW_of_inner (D : GGQ2WDatum 3) (u : D.V)
       rw [← hv]
       exact hS v
     exact D.coroot_not_mem_span_of_fix rfl u hfix j hj
-  have hc01 : c = 1 ∨ c = -1 := ggQ2_zmod3_eq_one_or_neg_one c hc_ne
+  have hc01 : c = 1 ∨ c = -1 := omm_sign_eq c hc_ne
   have hTw : ∀ v : D.V, T (w⁻¹ v) = S v := by
     intro v
     have hT_eq : T = w * S := by

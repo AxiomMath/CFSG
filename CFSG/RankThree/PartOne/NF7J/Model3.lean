@@ -244,7 +244,7 @@ theorem isIota_unique (hdvd : p ∣ 2 ^ f - 1) (hodd : 2 ^ f % 3 = 2) {x : GL (F
     (by rw [hlift]; exact rho_pow_fix_c X j)
   rw [hS, hS']
   calc conjBy w B.R = conjBy w (conjBy (w⁻¹ * w') B.R) := by rw [hfix.1]
-    _ = conjBy w' B.R := by rw [← conjBy_mul']; congr 1; group
+    _ = conjBy w' B.R := by rw [← HESS.conjBy_mul']; congr 1; group
 
 theorem isIota_conj {x : GL (Fin 3) (ZMod 2)} {S : Subgroup G} (h : IsIota B x S)
     (hh : GL (Fin 3) (ZMod 2)) {w₂ : G} (hw₂ : w₂ ∈ Subgroup.normalizer (E : Set G))
@@ -256,7 +256,7 @@ theorem isIota_conj {x : GL (Fin 3) (ZMod 2)} {S : Subgroup G} (h : IsIota B x S
     group
   · rw [conjAut_mul' hw₂ hw, hw₂e, hwe, map_mul]
     rfl
-  · rw [hS, conjBy_mul']
+  · rw [hS, HESS.conjBy_mul']
 
 include X in
 theorem conjBy_y_R (hdvd : p ∣ 2 ^ f - 1) (hodd : 2 ^ f % 3 = 2) {y : G}
@@ -275,7 +275,7 @@ theorem conjBy_y_R (hdvd : p ∣ 2 ^ f - 1) (hodd : 2 ^ f % 3 = 2) {y : G}
     exact (D.ν_comm _).symm)
   have hfd := (B.fix_of X hdvd hodd hd (by rw [hd1]; simp) (by rw [hd1]; rfl)).1
   have e1 : y * w = w * y * (y⁻¹ * w⁻¹ * y * w) := by group
-  rw [← conjBy_mul', e1, conjBy_mul', conjBy_mul', hfd, hRy]
+  rw [← HESS.conjBy_mul', e1, HESS.conjBy_mul', HESS.conjBy_mul', hfd, hRy]
 
 include X in
 theorem isIota_inv (hdvd : p ∣ 2 ^ f - 1) (hodd : 2 ^ f % 3 = 2) {x : GL (Fin 3) (ZMod 2)}
@@ -311,7 +311,7 @@ theorem isIota_inv (hdvd : p ∣ 2 ^ f - 1) (hodd : 2 ^ f % 3 = 2) {x : GL (Fin 
       _ = x⁻¹ := by rw [← hk]; group
   · rw [conjAut_mul' hw hua, hwe, huae, map_mul, MulEquiv.symm_apply_apply]
     rfl
-  · rw [hyS, conjBy_mul', hR1]
+  · rw [hyS, HESS.conjBy_mul', hR1]
   · rw [hyS, hS]
     intro heq
     have hinj : Function.Injective (conjBy w : Subgroup G → Subgroup G) :=

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuReachRow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RowLink
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -42,7 +45,7 @@ theorem ru_link_pair (hf : RuLocalFacts) (hS : RuSuzukiModel) (hmult : OddMultTr
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.oddCore ↥K₁)
     rw [hc] at h1
     exact h1
-  have hodd : Odd (Nat.card ↥(CFSG.oddCore ↥K₁)) := odd_card_oddCore' ↥K₁
+  have hodd : Odd (Nat.card ↥(CFSG.oddCore ↥K₁)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K₁
   have hcardL : Nat.card ↥L = 145926144000 := ru_pinned_card ↥L hL
   have hne : K₁ ≠ L := by
     intro hKL
@@ -149,7 +152,7 @@ theorem ru_hautC (hf : RuLocalFacts) (hS : RuSuzukiModel) (hmult : OddMultTrivia
       exact inf_le_right.trans hQ.2.2.1
     have hcard : Nat.card ↥(autCentralizer L N₀) ≤ 4 :=
       ru_card_autCentralizer_le hLRu hN₀L (by rw [hN₀]; exact h4.le)
-    have hcomm : IsMulCommutative ↥(autCentralizer L N₀) := isMulCommutative_of_card_le_four hcard
+    have hcomm : IsMulCommutative ↥(autCentralizer L N₀) := commutative_of_card_le_four hcard
     refine ⟨inferInstance, ?_, fun E _ _ => (Subgroup.card_le_card_group E).trans hcard,
       fun _ => ruAut_inner hLRu⟩
     have hdvd : 2 ^ twoAdic (autCentralizer L N₀) ∣ Nat.card ↥(autCentralizer L N₀) :=

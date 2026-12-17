@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartOne.KE.CTCasesE6Glue
 public import CFSG.RankThree.PartOne.KE.CTTwistedArith
 public import CFSG.RankThree.PartOne.KE.E7EightBlock
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -359,7 +360,7 @@ theorem e7Eight_family {K L : Type} [Field K] [Finite K] [CharP K 2] [Field L] [
       let ρ' : Matrix.SpecialLinearGroup (Fin (0 + 2)) k₂ →* ModGL .E7 L :=
         (pairHom hc23 Fr).comp (Matrix.SpecialLinearGroup.map ι₂)
       have hρ'inj : Function.Injective ρ' :=
-        (pairHom_injective hc23 hinj23 Fr).comp (map_specialLinear_injective _)
+        (pairHom_injective hc23 hinj23 Fr).comp (sl2_map_injective _)
       have hS₂eq : (Matrix.SpecialLinearGroup.map ι₂).range.map (conjSL (1 : GL (Fin 2) L)) =
           (Matrix.SpecialLinearGroup.map ι₂).range := by
         ext B

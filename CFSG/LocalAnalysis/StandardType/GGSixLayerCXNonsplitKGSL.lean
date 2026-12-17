@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGSLBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplit
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDiv
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -145,7 +146,7 @@ theorem exists_goodBlock_le [∀ i, Finite (D i)] [∀ i, CharP (D i) 2] [∀ i,
       rw [h₂, Units.val_one]
   have hSq : CFSG.IsQuasisimple Sb := isQuasisimple_comap_blockSL hθinj hb
   obtain ⟨s₀, hs₀⟩ : ∃ s : Sb, s ≠ 1 := by
-    obtain ⟨a, a', haa⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hSq
+    obtain ⟨a, a', haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hSq
     refine ⟨a, fun h => haa ?_⟩
     rw [h, one_mul, mul_one]
   obtain ⟨γ₀, hγ₀, hγ₀1⟩ := key s₀ s₀.2
@@ -171,7 +172,7 @@ theorem exists_goodBlock_le [∀ i, Finite (D i)] [∀ i, CharP (D i) 2] [∀ i,
       simp
     · rw [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_of_ne hi]
       exact (hγ1 i fun h => hi (huniq i j₀ h hvj₀)).symm
-  have hperf : ⁅Sb, Sb⁆ = Sb := ggCommutator_eq_of_isQuasisimple hSq
+  have hperf : ⁅Sb, Sb⁆ = Sb := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hSq
   have hle : Sb.map ι ≤ R.map θ' := Subgroup.map_le_iff_le_comap.mpr fun s hs => hsupp s hs
   have hder : ∀ k, Sb.map ι ≤ (ggDer R k).map θ' := by
     intro k
@@ -225,7 +226,7 @@ theorem exists_isComponentOf_le [Finite G] [Finite F] [CharP F 2]
   have hιinj : Function.Injective ι := SpecialLinearGroup.toGL_injective
   obtain ⟨r, D, d, _, _, _, Φ, θ, -, -, -, hθinj, hθrange, hθΦ⟩ :=
     exists_piMat_commutant (LinTorus.inducedMatrices ψ (Subgroup.zpowers x))
-      (natCast_card_inducedMatrices_ne_zero hker hp hp2 (ggIsPGroup_zpowers_of_pow_eq_one hx))
+      (natCast_card_inducedMatrices_ne_zero hker hp hp2 (isPGroup_zpowers_four hx))
   have : ∀ i, CharP (D i) 2 := fun i =>
     charP_of_injective_algebraMap (algebraMap F (D i)).injective 2
   have hC₀θ : ggCentSL ψ (Subgroup.zpowers x) = θ.range.comap ι := by rw [hθrange]; rfl
@@ -261,11 +262,11 @@ theorem exists_isComponentOf_le [Finite G] [Finite F] [CharP F 2]
     exact (Nat.card_congr (MonoidHom.ofInjective (blockEmbed_injective (E := D) (m := d)
       b.1)).toEquiv).symm
   have hpS : ¬ p ∣ Nat.card (SpecialLinearGroup (Fin (d b.1)) (D b.1)) := fun h =>
-    hpK (LayerPDiv.dvd_card_map_of_perfect ψ hker (ggCommutator_eq_of_isQuasisimple (hSq b)) hp
+    hpK (LayerPDiv.dvd_card_map_of_perfect ψ hker (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hSq b)) hp
       (hcardS ▸ h))
   obtain ⟨r', D', d', _, _, _, Φ', θ', hd', hΦ'inj, hΦ'range, hθ'inj, hθ'range, hθ'Φ'⟩ :=
     exists_piMat_commutant (LinTorus.inducedMatrices ψ (Subgroup.zpowers y))
-      (natCast_card_inducedMatrices_ne_zero hker hp hp2 (ggIsPGroup_zpowers_of_pow_eq_one hy))
+      (natCast_card_inducedMatrices_ne_zero hker hp hp2 (isPGroup_zpowers_four hy))
   have : ∀ i, CharP (D' i) 2 := fun i =>
     charP_of_injective_algebraMap (algebraMap F (D' i)).injective 2
   have hBmem : B ∈ LinTorus.inducedMatrices ψ (Subgroup.zpowers y) :=

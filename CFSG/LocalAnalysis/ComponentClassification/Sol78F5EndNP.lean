@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F5EndX
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F5EndLift
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -65,7 +66,7 @@ theorem not_isSolvable_centralizer_mul_of_ne {z t : G} {K K₂ : Subgroup G}
   have hFs : Group.IsSolvable ↥F :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hFC)
   have hQs : Group.IsSolvable (↥K₂ ⧸ pPrimeCore 2 ↥K₂) := Group.isSolvable_of_surjective hsurj
-  exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
     (isQuasisimple_quotient_of_isPComponent hK₂.2.1 hK₂.2.2) hQs
 
 namespace Hyp
@@ -88,8 +89,8 @@ theorem footeF_le_of_component (hK : AschbacherKnownGroup.AschbacherKnownGroupFa
   have hbN : b ∈ N := hBN hbB
   have hKC : footeF L₀ b ≤ N ⊓ centralizer ({b} : Set G) := le_inf hMN hM.2.1
   obtain ⟨B', hB'N, hB', hMB', -⟩ := foote_lemma_2_1_iv_subgroup hbN hb2 hKC
-    (isPComponent_subgroupOf_of_le hKC inf_le_right hM.2.2)
-  have hBb : conjugate B b = B := CFSG.conjugate_eq_self_of_mem_normalizer (le_normalizer hbB)
+    (GSThmB.B5a.isPComponent_subgroupOf_of_le hKC inf_le_right hM.2.2)
+  have hBb : conjugate B b = B := Quasithin.SteinbergBS.conjugate_of_mem_normalizer (le_normalizer hbB)
   by_cases hB'B : B' = B
   · rw [hB'B, hBb, sup_idem] at hMB'
     exact hMB'
@@ -99,14 +100,14 @@ theorem footeF_le_of_component (hK : AschbacherKnownGroup.AschbacherKnownGroupFa
     constructor
     · intro hx
       have h1 : b⁻¹ * x * b ∈ conjugate B' b := by
-        rw [UnbalancedLayer.mem_conjugate_iff, show b * (b⁻¹ * x * b) * b⁻¹ = x by group]
+        rw [SolAltLit.mem_conjugate_iff_conj, show b * (b⁻¹ * x * b) * b⁻¹ = x by group]
         exact hx
       rw [h] at h1
       rw [show x = b * (b⁻¹ * x * b) * b⁻¹ by group]
       exact mul_mem (mul_mem hbB h1) (inv_mem hbB)
     · intro hx
       have h1 : b⁻¹ * x * b ∈ B := mul_mem (mul_mem (inv_mem hbB) hx) hbB
-      rw [← h, UnbalancedLayer.mem_conjugate_iff,
+      rw [← h, SolAltLit.mem_conjugate_iff_conj,
         show b * (b⁻¹ * x * b) * b⁻¹ = x by group] at h1
       exact h1)
   have hle1 := le_coreActionKernel_of_ne hB'N hBN hB' hB hB'B
@@ -117,7 +118,7 @@ theorem footeF_le_of_component (hK : AschbacherKnownGroup.AschbacherKnownGroupFa
     (le_normalizer H.sec5.tL) ((hMB'.trans (sup_le hle1 hle2)) htM)
   have : IsSimpleGroup (L ⧸ pPrimeCore 2 L) := H.sec5.quotient_simple.1
   exact center_ne_bot_of_mem_coreActionKernel H.sec5.tL H.sec5.t2 htL
-    (center_eq_bot_of_isSimpleGroup H.sec5.quotient_nonabelian)
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative H.sec5.quotient_nonabelian)
 
 theorem noPumpUp (hK : AschbacherKnownGroup.AschbacherKnownGroupFacts)
     (hcalc : FooteSmallCentralizers) {N B : Subgroup G}

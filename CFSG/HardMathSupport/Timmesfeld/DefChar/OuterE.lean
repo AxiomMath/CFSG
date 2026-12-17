@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.DefChar.Families
 public import CFSG.LieType.Chevalley.OrdinaryEOuterOrder
 public import CFSG.Adapters.TauCetiExceptional.BridgeAll
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoSemilinear
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -85,7 +86,7 @@ theorem exists_inner_of_elemAbelian_adjointE (hτ : τ = .E6 ∨ τ = .E7 ∨ τ
       (QuotientGroup.eq_one_iff (N := inner (adjointGroup τ K)) _).1 (orderOf_eq_one_iff.1 hord)
     exact Subtype.ext (hno x ⟨x.2, hxin⟩)
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hcyc : IsCyclic D := isCyclic_of_injective Ψ hinj
   have hexpD : Monoid.exponent D ∣ p :=
     Monoid.exponent_dvd_of_forall_pow_eq_one fun a => Subtype.ext (hexp a a.2)

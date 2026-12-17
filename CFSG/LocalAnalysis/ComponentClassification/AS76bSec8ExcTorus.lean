@@ -41,10 +41,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -63,20 +67,6 @@ section General
 
 variable {A C : Type*} [Group A] [Group C] (f : A →* C)
 
-theorem pow_conj_eq_of_mem_center {a h : A} (hz : a * h * a⁻¹ * h⁻¹ ∈ center A) (n : ℕ) :
-    a ^ n * h * (a ^ n)⁻¹ = (a * h * a⁻¹ * h⁻¹) ^ n * h := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hzn := Subgroup.pow_mem _ hz n
-    calc a ^ (n + 1) * h * (a ^ (n + 1))⁻¹ = a * (a ^ n * h * (a ^ n)⁻¹) * a⁻¹ := by group
-      _ = a * ((a * h * a⁻¹ * h⁻¹) ^ n * h) * a⁻¹ := by rw [ih]
-      _ = (a * h * a⁻¹ * h⁻¹) ^ n * (a * h * a⁻¹) := by
-        rw [show a * ((a * h * a⁻¹ * h⁻¹) ^ n * h) * a⁻¹ =
-          (a * (a * h * a⁻¹ * h⁻¹) ^ n) * h * a⁻¹ by group, (mem_center_iff.1 hzn a)]
-        group
-      _ = (a * h * a⁻¹ * h⁻¹) ^ (n + 1) * h := by rw [pow_succ]; group
-
 theorem mem_map_centralizer_of_pow (hfs : Function.Surjective f) (hker : f.ker ≤ center A)
     (hodd : Odd (Nat.card f.ker)) (H : Subgroup A) {c : C}
     (hc : c ∈ centralizer ((H.map f : Subgroup C) : Set C)) {k : ℕ} (hck : c ^ 2 ^ k = 1) :
@@ -89,13 +79,13 @@ theorem mem_map_centralizer_of_pow (hfs : Function.Surjective f) (hker : f.ker �
     group
   have hzc := hker hzk
   have ha : a ^ 2 ^ k ∈ f.ker := by rw [MonoidHom.mem_ker, map_pow, hck]
-  have h1 := pow_conj_eq_of_mem_center hzc (2 ^ k)
+  have h1 := pow_conj_eq_of_central hzc (2 ^ k)
   rw [← mem_center_iff.1 (hker ha) h, mul_inv_cancel_right] at h1
   have hz2 : (a * h * a⁻¹ * h⁻¹) ^ 2 ^ k = 1 := by
     have := congrArg (· * h⁻¹) h1
     simpa using this.symm
   have hzo : Odd (orderOf (a * h * a⁻¹ * h⁻¹)) :=
-    CFSG.ComponentClassification.RankTwoL3Even.odd_orderOf_of_mem hodd hzk
+    ABGTheoremB.odd_orderOf_of_mem hodd hzk
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hz2)
   have hi0 : i = 0 := by
     rcases Nat.eq_zero_or_pos i with h0 | h0
@@ -111,7 +101,7 @@ theorem le_normalizer_map_centralizer (hfs : Function.Surjective f) (hker : f.ke
     (H : Subgroup A) :
     centralizer ((H.map f : Subgroup C) : Set C) ≤
       normalizer (((centralizer (H : Set A)).map f : Subgroup C) : Set C) :=
-  CFSG.LieType.Chevalley.EvenOddRadical.le_normalizer_of_conj_mem fun c hc y hy => by
+  HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun c hc y hy => by
     obtain ⟨a, rfl⟩ := hfs c
     obtain ⟨d, hd, rfl⟩ := hy
     refine ⟨a * d * a⁻¹, mem_centralizer_iff.2 fun h hh => ?_, by simp only [map_mul, map_inv]⟩
@@ -176,14 +166,14 @@ theorem not_le_normalizer_qLift_of_oTwo_of_inf [Finite C] (h4 : Asc75Theorem4) (
     {Ql : Subgroup C} (hQodd : Odd (Nat.card Ql)) :
     ¬ centralizer (qLift ψ T Ql : Set G) ⊓ centralizer (T : Set G) ≤ normalizer (R : Set G) := by
   intro hle
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hsw := hc.swap
   set R₁ := rightConjugate R g⁻¹ with hR₁
   have hX : CFSG.Quasithin.perfectCore (A ⊓ centralizer (T : Set G)) = rightConjugate
       (CFSG.Quasithin.perfectCore (A ⊓ centralizer (R₁ : Set G))) g := by
     rw [hc.perfectCore_eq h32 h4 h34 hOut, RankTwoClassical.rightConjugate_perfectCore,
-      RankTwoClassical.rightConjugate_inf, ← AS76b.centralizer_rightConjugate,
-      RankTwoClassical.rightConjugate_inv_rightConjugate]
+      AschbacherTheorem3.rightConjugate_inf, ← AS76b.centralizer_rightConjugate,
+      Asc76.L28.rightConjugate_inv_cancel']
   have hM₁ : ∀ w ∈ qLift ψ T Ql, g * w * g⁻¹ ∈ A ⊓ centralizer (R₁ : Set G) := by
     intro w hw
     have h1 : w ∈ CFSG.Quasithin.perfectCore (A ⊓ centralizer (T : Set G)) := (mem_inf.1 hw).1
@@ -211,7 +201,7 @@ theorem not_le_normalizer_qLift_of_oTwo_of_inf [Finite C] (h4 : Asc75Theorem4) (
     rw [← img_centralizer_eq hZC hψ hZA hr₀N hr₀2 hx']
     exact img_mono hQ₁le
   have hSodd : Odd (Nat.card (img ψ Q₁)) := by
-    refine AS76b.Lemma22.odd_card_of_forall_orderOf_ne_two fun c hc' h2 => ?_
+    refine odd_card_of_no_involution fun c hc' h2 => ?_
     obtain ⟨v, hv, hvN, hvc⟩ := mem_img.1 hc'
     have hvo : Odd (orderOf v) := by
       have h1 := odd_orderOf_of_mem_qLift hψ hZA hQodd ((hQ₁mem v).1 hv)
@@ -325,7 +315,7 @@ theorem not_le_normalizer_qLift_of_oTwo_of_inf [Finite C] (h4 : Asc75Theorem4) (
   have hWZ : img ψ R₁ ≤ Mb ⊓ centralizer (Mb : Set C) := le_inf hWM' hWM
   have hSZ : centralizer (img ψ Q₁ : Set C) ≤
       normalizer ((Mb ⊓ centralizer (Mb : Set C) : Subgroup C) : Set C) :=
-    CFSG.LieType.Chevalley.EvenOddRadical.le_normalizer_of_conj_mem fun c hc z hz => by
+    HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun c hc z hz => by
       refine mem_inf.2 ⟨(mem_normalizer_iff.1 (hMN hc) z).1 (mem_inf.1 hz).1,
         mem_centralizer_iff.2 fun m hm => ?_⟩
       have hm' : c⁻¹ * m * c⁻¹⁻¹ ∈ Mb := (mem_normalizer_iff.1 (hMN (inv_mem hc)) m).1 hm
@@ -335,7 +325,7 @@ theorem not_le_normalizer_qLift_of_oTwo_of_inf [Finite C] (h4 : Asc75Theorem4) (
         _ = c * (z * (c⁻¹ * m * c)) * c⁻¹ := by rw [h1]
         _ = c * z * c⁻¹ * m := by group
   have hZW : Mb ⊓ centralizer (Mb : Set C) ≤ normalizer (img ψ R₁ : Set C) :=
-    CFSG.LieType.Chevalley.EvenOddRadical.le_normalizer_of_conj_mem fun z hz w hw => by
+    HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun z hz w hw => by
       have h1 := mem_centralizer_iff.1 (mem_inf.1 hz).2 w (hWM' hw)
       rw [show z * w * z⁻¹ = w by rw [← h1]; group]
       exact hw
@@ -360,9 +350,9 @@ theorem config814_of_pinned_of_oTwo_of_inf [Finite C] (h4 : Asc75Theorem4) (h32 
     (hLC : LeviClassData D (zx y₀) Dl Ql Hl Ll)
     (h3 : D.IsTrialityFour → Nat.Coprime 3 (Nat.card (center ↥A))) :
     Config814 D g R T (qLift ψ T Ql) := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hlevi' := hLC.levi
-  have hLlp := commutator_eq_of_isQuasisimple hlevi'.quasisimple
+  have hLlp := QuasithinUnique.L246C127.MAbs.comm_eq_self hlevi'.quasisimple
   have hQodd := hlevi'.odd_Q
   have hlay := layerCentralizer_qLift hZC hψ h4 h32 h34 hc hT hlevi'
   refine
@@ -427,7 +417,7 @@ theorem config814_of_pinned_of_oTwo_of_inf [Finite C] (h4 : Asc75Theorem4) (h32 
   · intro hD hL3
     rw [hlay] at hL3 ⊢
     obtain ⟨y, hy, hy3, hyL⟩ :=
-      hLC.diag hD (statedPSL_of_mulEquiv (quotEquiv_leviLift hZC hψ hLlp).symm hL3)
+      hLC.diag hD (QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv (quotEquiv_leviLift hZC hψ hLlp).symm hL3)
     exact exists_diag hZC hψ (h3 hD) qLift_le (fun w hw => exists_of_mem_qLift hw) hLlp hy hy3
       hyL
 
@@ -521,7 +511,7 @@ theorem exists_config814_of_torus_of_sec3 (h32 : Lemma32) (h4 : Asc75Theorem4)
       have hs1 : s ≠ 1 := by
         rintro rfl
         apply hw1
-        refine RankTwoHypIIY.conj_injective_of_center_eq_bot hZC ?_
+        refine conj_injective_of_center_bot hZC ?_
         rw [← hsw, map_one]
         exact map_one ψ
       obtain ⟨a, ha, hc', hsT', hsN', hsy⟩ := exists_pin hψ hc hsT hsN hsw hyw

@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183Br1Fam
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASCtx
 public import CFSG.LocalAnalysis.WeakClosure81.W18Asch5
 public import CFSG.GroupTheory.IsCyclicOfLeOfPRankLeOne
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC6R2
 
 public section
 
@@ -25,53 +27,6 @@ theorem w183fu_isU3_cj {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   CFSG.Blueprint.LieModel.of_mulEquiv
     (Subgroup.equivMapOfInjective A (MulAut.conj y).toMonoidHom
       (MulAut.conj y).injective) h
-
-omit [Finite G] in
-private theorem w183fu_hasQuotShape_of_mulEquiv {K L L' : Subgroup G} (e : ↥L ≃* ↥L')
-    (hK : ∀ l : ↥L, (l : G) ∈ K ↔ (e l : G) ∈ K) {P : ∀ (X : Type) [Group X], Prop}
-    (hQ : HasQuotShape L K P) : HasQuotShape L' K P := by
-  obtain ⟨X, hX, φ, hφs, hφk, hPX⟩ := hQ
-  refine ⟨X, hX, φ.comp e.symm.toMonoidHom, hφs.comp e.symm.surjective, ?_, hPX⟩
-  intro k
-  change φ (e.symm k) = 1 ↔ (k : G) ∈ K
-  rw [hφk (e.symm k)]
-  have h := hK (e.symm k)
-  rwa [show e (e.symm k) = k from e.apply_symm_apply k] at h
-
-omit [Finite G] in
-private theorem w183fu_isComponentModN_map_mulEquiv {K H L : Subgroup G} (e : G ≃* G)
-    (hK : K.map e.toMonoidHom = K) (hH : H.map e.toMonoidHom = H)
-    (h : IsComponentModN K H L) :
-    IsComponentModN K H (L.map e.toMonoidHom) := by
-  have hfe : Function.Injective e.toMonoidHom := fun a _b hab => e.injective (by simpa using hab)
-  refine ⟨h.1, ?_, ?_, ?_, ?_⟩
-  · intro k hk
-    have hk' : e.symm k ∈ K := by
-      rw [← hK] at hk
-      obtain ⟨k', hk'K, hk'eq⟩ := Subgroup.mem_map.1 hk
-      have hkk : k' = e.symm k := by
-        rw [← hk'eq]
-        change k' = e.symm (e k')
-        rw [e.symm_apply_apply]
-      rwa [hkk] at hk'K
-    exact Subgroup.mem_map.2 ⟨e.symm k, h.2.1 hk', by simp⟩
-  · rintro x ⟨l, hl, rfl⟩
-    rw [← hH]
-    exact Subgroup.mem_map_of_mem e.toMonoidHom (h.2.2.1 hl)
-  · have hsub := h.2.2.2.1.map e.toMonoidHom
-    rwa [hH] at hsub
-  · refine w183fu_hasQuotShape_of_mulEquiv
-      (Subgroup.equivMapOfInjective L e.toMonoidHom hfe) ?_ h.2.2.2.2
-    intro l
-    constructor
-    · intro hl
-      rw [Subgroup.coe_equivMapOfInjective_apply, ← hK]
-      exact Subgroup.mem_map_of_mem e.toMonoidHom hl
-    · intro hl
-      rw [Subgroup.coe_equivMapOfInjective_apply, ← hK] at hl
-      obtain ⟨k, hkK, hkeq⟩ := Subgroup.mem_map.1 hl
-      have hkl : k = l := e.injective hkeq
-      rwa [hkl] at hkK
 
 omit [Finite G] in
 theorem w183fu_component_conj {K H L : Subgroup G} (h : IsComponentModN K H L) {t : G}
@@ -97,9 +52,9 @@ theorem w183fu_component_conj {K H L : Subgroup G} (h : IsComponentModN K H L) {
     change (l : G) ∈ K ↔ (MulAut.conj t⁻¹) (l : G) ∈ K
     have h := (Subgroup.mem_normalizer_iff'' (H := K) (g := t)).mp htK (l : G)
     simpa [MulAut.conj_apply] using h
-  have hLc := w183fu_isComponentModN_map_mulEquiv (K := K) (H := H) (L := L)
+  have hLc := w183_isComponentModN_map_mulEquiv (K := K) (H := H) (L := L)
     (MulAut.conj t⁻¹) hKmap hHmap h
-  have hQ' := w183fu_hasQuotShape_of_mulEquiv (K := K)
+  have hQ' := w183_hasQuotShape_of_mulEquiv (K := K)
     (Subgroup.equivMapOfInjective L (MulAut.conj t⁻¹).toMonoidHom
       (fun a b hab => (MulAut.conj t⁻¹).injective hab)) hKmem hQ
   constructor
@@ -229,7 +184,7 @@ theorem fourU34Two_of_inputs (h210 : Asch2_10) (h22 : Asch2_2One) : FourU34Two G
   have hQbase : HasQuotShape L (kerMV V H : Set G)
       (fun X _ => IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a) := by
     obtain ⟨X, hXg, φ, hφs, hφk, hP⟩ := hQ
-    exact ⟨X, hXg, φ, hφs, hφk, w183tp_shape_base (Or.inr hP)⟩
+    exact ⟨X, hXg, φ, hφs, hφk, w183four24_simple_nonab_of_shape (Or.inr hP)⟩
   have hshape : IsU3 ↥(M.img L) 2 :=
     x.br1_shape_transport M hK hLH
       (fun X Y _ _ e h => CFSG.Blueprint.LieModel.of_mulEquiv e h) hQ

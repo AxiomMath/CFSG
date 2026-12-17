@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithB42Sp4Real
 public import CFSG.Quasithin.Background.SmithB42Sp4Nat
 public import CFSG.Quasithin.Background.SmithB42Families
 public import CFSG.Quasithin.Background.SmithB51LnB42
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +46,7 @@ theorem natural_facts (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)} (h
     (∀ B, IsFFStarOffender G B → B ≤ L) ∧ (∀ B, IsFFStarOffender G B → (2 / 3 : ℚ) ≤ rAV B) ∧
       ∃ R, IsFFStarOffender G R ∧ rAV R = 2 / 3 := by
   classical
-  have : CharP K 2 := CFSG.QuasithinUnique.Setup.X7b.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨π, hπ⟩ := hreal
   obtain ⟨e, he⟩ := exists_mulEquiv_of_realizesVia (StatedSp 2 K) hπ
   have hLe : L.map (congrHom e) = natImage (StatedSp 2 K) :=
@@ -71,7 +72,7 @@ theorem natural_facts (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)} (h
       rw [← hLe, map_congrHom_le_iff] at h
       exact hBL h
     have hlt := FFC.Sp4Off.card_mul_card_fixV_lt hn hK hEN hEel hEnot
-    have hff := B42L2.card_le_of_offender hB
+    have hff := ASVolI.burnsideB49x_offender_card hB
     rw [card_map_congrHom, card_fixV_map_congrHom, ← hcardV] at hlt
     omega
   refine ⟨hinL, fun B hB => ?_, ?_⟩

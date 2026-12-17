@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -56,40 +58,7 @@ theorem isElemAbelian_of_map (hf : ∀ x ∈ T, ∀ y ∈ T, f x = f y → x = y
     rw [map_pow, map_one]
     exact hx _ (Subgroup.mem_map_of_mem f hxE)
 
-omit [Finite G] in
-theorem map_inf_comap_of_le {E : Subgroup G'} (h : E ≤ T.map f) :
-    (T ⊓ E.comap f).map f = E := by
-  apply le_antisymm
-  · rintro _ ⟨x, ⟨_, hx⟩, rfl⟩
-    exact hx
-  · intro y hy
-    obtain ⟨x, hxT, rfl⟩ := h hy
-    exact ⟨x, ⟨hxT, hy⟩, rfl⟩
-
 end Map
-
-omit [Finite G] in
-theorem map_conj_eq_self_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    refine (Subgroup.mem_normalizer_iff.mp hg _).mpr ?_
-    simpa [mul_assoc] using hx
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · rw [← h]
-    exact Subgroup.mem_map_of_mem _ hx
-  · rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := (MulAut.conj g).injective hyx
-    rwa [← this]
 
 end ThompsonJAux
 
@@ -186,16 +155,16 @@ theorem mem_normalizer_thompsonJ {T : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (T : Set G)) :
     g ∈ Subgroup.normalizer (thompsonJ q T : Set G) := by
   have h := cj_thompsonJ q g T
-  rw [map_conj_eq_self_of_mem_normalizer hg] at h
-  exact mem_normalizer_of_map_conj_eq h
+  rw [map_conj_eq_of_mem_normalizer' hg] at h
+  exact mem_normalizer_of_map_conj_eq' h
 
 omit [Finite G] in
 theorem mem_normalizer_omegaCenter {T : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (T : Set G)) :
     g ∈ Subgroup.normalizer (omegaCenter q T : Set G) := by
   have h := cj_omegaCenter q g T
-  rw [map_conj_eq_self_of_mem_normalizer hg] at h
-  exact mem_normalizer_of_map_conj_eq h
+  rw [map_conj_eq_of_mem_normalizer' hg] at h
+  exact mem_normalizer_of_map_conj_eq' h
 
 theorem thompsonJ_le_of_isSylowOf (hq : q.Prime) {U S : Subgroup G} (hS : IsSylowOf q S U) :
     thompsonJ q S ≤ thompsonJ q U := by

@@ -315,3 +315,40 @@ theorem eq_or_eq_of_le_sup {Y N M M' : Subgroup G} (hN : N ≤ Y)
   exact hxy (by rw [h1 x, h1 y])
 
 end CFSG.ComponentClassification.GSLit
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.QPUJ
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedLayer
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+public theorem nonempty_fixedLayer_quot_equiv {J E : Subgroup G}
+    (hJq : IsQuasisimple (↥J ⧸ pPrimeCore 2 ↥J)) (hE : E ≤ coreActionKernel J)
+    (hE2 : IsPGroup 2 E) :
+    Nonempty (↥(GSLit.fixedLayer J E) ⧸ pPrimeCore 2 ↥(GSLit.fixedLayer J E) ≃*
+      ↥J ⧸ pPrimeCore 2 ↥J) := by
+  classical
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hJEJ : GSLit.fixedLayer J E ≤ J := (GSLit.fixedLayer_le_inf J E).trans inf_le_left
+  obtain ⟨hsup, -⟩ := GSLit.fixedLayer_sup_pPrimeCore hJq hE hE2
+  have hY : Function.Surjective ((QuotientGroup.mk' (pPrimeCore 2 ↥J)).comp
+      ((GSLit.fixedLayer J E).subgroupOf J).subtype) := by
+    have h1 : (GSLit.fixedLayer J E).subgroupOf J ⊔ pPrimeCore 2 ↥J = ⊤ := by
+      have h2 : (GSLit.fixedLayer J E ⊔ (pPrimeCore 2 ↥J).map J.subtype).subgroupOf J = ⊤ := by
+        rw [hsup]
+        exact subgroupOf_self J
+      have h3 : ((pPrimeCore 2 ↥J).map J.subtype).subgroupOf J = pPrimeCore 2 ↥J :=
+        comap_map_eq_self_of_injective J.subtype_injective _
+      rwa [subgroupOf_sup hJEJ (map_subtype_le _), h3] at h2
+    rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, range_subtype]
+    have h2 := congrArg (Subgroup.map (QuotientGroup.mk' (pPrimeCore 2 ↥J))) h1
+    rwa [Subgroup.map_sup, QuotientGroup.map_mk'_self, sup_bot_eq,
+      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
+  obtain ⟨φ, -⟩ := UnbalancedGS.FixedPrimeLayer.exists_quotient_mulEquiv _ hY
+  exact ⟨(UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+    (subgroupOfEquivOfLe hJEJ)).symm.trans φ⟩
+
+end CFSG.ComponentClassification.GSThmB.QPUJ

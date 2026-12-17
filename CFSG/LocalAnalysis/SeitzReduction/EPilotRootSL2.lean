@@ -36,7 +36,7 @@ theorem centralizer_highRootSL2_eq [Finite K] [CharP K 2] (hτ : τ = .E6 ∨ τ
       rootSpan τ K (perpRoots τ) := by
   have hK : ringChar K = 2 := ringChar.eq K 2
   refine le_antisymm (fun g hg => ?_)
-    (le_inf (rootSpan_le_adjointGroup' _) (rootSpan_perpRoots_le_centralizer_highRootSL2 hτ))
+    (le_inf (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _) (rootSpan_perpRoots_le_centralizer_highRootSL2 hτ))
   obtain ⟨hgC, hgJ⟩ := Subgroup.mem_inf.1 hg
   obtain ⟨c, hc⟩ := F4Pilot.exists_three_le_orderOf hq
   have hd := rootDiagUnit_highDiag_mem_highRootSL2 (K := K) hτ c
@@ -79,7 +79,7 @@ theorem centralizer_perpLevi_subgroupOf [Finite K] [CharP K 2]
   rw [Subgroup.mem_subgroupOf, ← centralizer_perpLevi_eq hτ hq, Subgroup.mem_inf]
   refine ⟨fun h => ⟨g.2, Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩,
     fun h => Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩
-  · have := Subgroup.mem_centralizer_iff.1 h ⟨y, rootSpan_le_adjointGroup' _ hy⟩
+  · have := Subgroup.mem_centralizer_iff.1 h ⟨y, HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hy⟩
       (Subgroup.mem_subgroupOf.2 hy)
     exact congrArg Subtype.val this
   · exact Subtype.ext (Subgroup.mem_centralizer_iff.1 h.2 y (Subgroup.mem_subgroupOf.1 hy))

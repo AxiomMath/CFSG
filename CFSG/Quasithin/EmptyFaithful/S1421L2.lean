@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421Lem14
 public import CFSG.Quasithin.EmptyFaithful.S14117Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -40,7 +43,7 @@ theorem mem_pCoreOf_y_of_two_element (F : Facts1422 T M)
   have hyP : y ∈ yOfL22 T M ⊔ T := Subgroup.mem_sup_left hy
   have h3 := psi_y_pow_three e hy
   have h2 : psi e ⟨y, hyP⟩ ^ 2 = 1 := by
-    refine perm3_two (k := k) ?_
+    refine perm3_sq_of_two_pow (k := k) ?_
     rw [← map_pow]
     have : (⟨y, hyP⟩ : ↥(yOfL22 T M ⊔ T)) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
     rw [this, map_one]
@@ -64,7 +67,7 @@ theorem relIndex_pCoreOf_y (h : Hyp1421 G T M) (F : Facts1422 T M) :
     (pCoreOf 2 (yOfL22 T M)).relIndex (yOfL22 T M) = 3 := by
   have hYN : yOfL22 T M ≤ Subgroup.normalizer (VZ T M : Set G) :=
     (yOfL22_le T M).trans (isTwoReducedIn_VZ_of_hyp h).1.2.1
-  have h1 := card_autOn_eq_relIndex hYN
+  have h1 := AutOn.card_autOn_eq_relIndex hYN
   rw [F.y_card, ← F.y_oTwo] at h1
   exact h1.symm
 
@@ -103,27 +106,6 @@ theorem commutator_mem_y (h : Hyp1421 G T M) {y s : G} (hy : y ∈ yOfL22 T M) (
   have : ⁅y, s⁆ = y * (s * y⁻¹ * s⁻¹) := by simp only [commutatorElement_def]; group
   rw [this]
   exact (yOfL22 T M).mul_mem hy h1
-
-theorem perm3_no_normal_two (N : Subgroup (Equiv.Perm (Fin 3))) [N.Normal] (hp : IsPGroup 2 N) :
-    N = ⊥ := by
-  have key : ∀ x : Equiv.Perm (Fin 3), ¬ (x ^ 2 = 1 ∧ x ≠ 1 ∧
-      (x * ((Equiv.swap 0 1 * Equiv.swap 1 2) * x * (Equiv.swap 0 1 * Equiv.swap 1 2)⁻¹)) ^ 2 =
-        1) := by decide
-  rw [eq_bot_iff]
-  intro x hx
-  by_contra hx1
-  have hx1' : x ≠ 1 := by simpa using hx1
-  have hx2 : x ^ 2 = 1 := by
-    obtain ⟨k, hk⟩ := hp ⟨x, hx⟩
-    exact perm3_two (k := k) (by simpa using congrArg Subtype.val hk)
-  have hxc : (Equiv.swap 0 1 * Equiv.swap 1 2) * x * (Equiv.swap 0 1 * Equiv.swap 1 2)⁻¹ ∈ N :=
-    Subgroup.Normal.conj_mem (H := N) x hx _
-  have hprod := N.mul_mem hx hxc
-  have h2 : (x * ((Equiv.swap 0 1 * Equiv.swap 1 2) * x *
-      (Equiv.swap 0 1 * Equiv.swap 1 2)⁻¹)) ^ 2 = 1 := by
-    obtain ⟨k, hk⟩ := hp ⟨_, hprod⟩
-    exact perm3_two (k := k) (by simpa using congrArg Subtype.val hk)
-  exact key x ⟨hx2, hx1', h2⟩
 
 theorem perm3_gen2_aux : ∀ a b x : Equiv.Perm (Fin 3),
     ¬ (a ^ 3 = 1 ∧ b ^ 2 = 1 ∧ a * b ≠ b * a ∧
@@ -185,7 +167,7 @@ theorem l2_inf_normalizer_s2 (h : Hyp1421 G T M) (F : Facts1422 T M)
         have hmul := (comm_mem_pCore_iff h F e hy hs'T).mp hcomm1
         have hb2 : psi e ⟨s', Subgroup.mem_sup_right hs'T⟩ ^ 2 = 1 := by
           obtain ⟨k, hk⟩ := h.sylow.1 ⟨s', hs'T⟩
-          refine perm3_two (k := k) ?_
+          refine perm3_sq_of_two_pow (k := k) ?_
           rw [← map_pow]
           have : (⟨s', Subgroup.mem_sup_right hs'T⟩ : ↥(yOfL22 T M ⊔ T)) ^ 2 ^ k = 1 :=
             Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -218,7 +200,7 @@ theorem oTwoQuot_l2_equiv_perm3 (h : Hyp1421 G T M) (F : Facts1422 T M)
     have hs0T : s0 ∈ T := s2_le_T h hs0
     have hb2 : psi e ⟨s0, Subgroup.mem_sup_right hs0T⟩ ^ 2 = 1 := by
       obtain ⟨k, hk⟩ := h.sylow.1 ⟨s0, hs0T⟩
-      refine perm3_two (k := k) ?_
+      refine perm3_sq_of_two_pow (k := k) ?_
       rw [← map_pow]
       have : (⟨s0, Subgroup.mem_sup_right hs0T⟩ : ↥(yOfL22 T M ⊔ T)) ^ 2 ^ k = 1 :=
         Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -238,7 +220,7 @@ theorem oTwoQuot_l2_equiv_perm3 (h : Hyp1421 G T M) (F : Facts1422 T M)
       have hN : (CFSG.Open.pCore 2 ↥(l2Of T H (yOfL22 T M))).map φ = ⊥ := by
         have : ((CFSG.Open.pCore 2 ↥(l2Of T H (yOfL22 T M))).map φ).Normal :=
           Subgroup.Normal.map (CFSG.LieType.BorelTits.pCore_normal 2) φ hsurj
-        exact perm3_no_normal_two _ ((CFSG.LieType.BorelTits.pCore_isPGroup 2).map φ)
+        exact normal_isPGroup_perm_three_eq_bot _ ((CFSG.LieType.BorelTits.pCore_isPGroup 2).map φ)
       have hz' : φ z ∈ (CFSG.Open.pCore 2 ↥(l2Of T H (yOfL22 T M))).map φ := ⟨z, hz, rfl⟩
       rw [hN, Subgroup.mem_bot] at hz'
       exact hz'
@@ -275,7 +257,7 @@ theorem vz_le_y (h : Hyp1421 G T M) (F : Facts1422 T M) : VZ T M ≤ yOfL22 T M 
     have : ⁅y, v⁆ = (y * v * y⁻¹) * v⁻¹ := by simp only [commutatorElement_def]
     rw [this]
     exact (VZ T M).mul_mem h1 ((VZ T M).inv_mem hv)
-  have hYW : yOfL22 T M ≤ Subgroup.normalizer (W : Set G) := le_normalizer_commutator_left'
+  have hYW : yOfL22 T M ≤ Subgroup.normalizer (W : Set G) := commutator_le_normalizer_commutator
   have hdvd : Nat.card W ∣ 4 := h.rank_two ▸ Subgroup.card_dvd_of_le hWV
   by_cases h4 : Nat.card W = 4
   · have hWeq : W = VZ T M := Subgroup.eq_of_le_of_card_ge hWV (by rw [h4, h.rank_two])
@@ -359,11 +341,11 @@ theorem not_y_le_normalizer_Z (h : Hyp1421 G T M) (F : Facts1422 T M) :
   have hmul := Subgroup.coe_mul_of_left_le_normalizer_right
     (M ⊓ Subgroup.centralizer (VZ T M : Set G)) (pCoreOf 2 (M ⊓ mcOf T)) hRN
   have hRT : pCoreOf 2 (M ⊓ mcOf T) ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf
+    F53Push.pCoreOf_le_of_sylow
       (isSylowTwoOf_of_isSylowTwo h.sylow (le_inf (T_le_M h) h.toQTFE14.t_le_mc))
   have hle : autOn (yOfL22 T M) (VZ T M) ≤ autOn T (VZ T M) := by
     intro a ha
-    obtain ⟨y, hyV, hyY, rfl⟩ := mem_autOn_iff_exists.mp ha
+    obtain ⟨y, hyV, hyY, rfl⟩ := FLc.mem_autOn_iff.mp ha
     have hy : y ∈ M ⊓ mcOf T := Subgroup.mem_inf.mpr ⟨yOfL22_le T M hyY, hYC hyY⟩
     rw [F.mmc_eq] at hy
     have hy' : y ∈ (((M ⊓ Subgroup.centralizer (VZ T M : Set G)) ⊔ pCoreOf 2 (M ⊓ mcOf T) :
@@ -373,7 +355,7 @@ theorem not_y_le_normalizer_Z (h : Hyp1421 G T M) (F : Facts1422 T M) :
     have hrT : r ∈ T := hRT hr
     have hrV : r ∈ Subgroup.normalizer (VZ T M : Set G) := hVred.2.1 (T_le_M h hrT)
     have hcV : c ∈ Subgroup.normalizer (VZ T M : Set G) := hVred.2.1 hc.1
-    refine mem_autOn_iff_exists.mpr ⟨r, hrV, hrT, ?_⟩
+    refine FLc.mem_autOn_iff.mpr ⟨r, hrV, hrT, ?_⟩
     have e1 : (⟨c * r, hyV⟩ : Subgroup.normalizer (VZ T M : Set G)) = ⟨c, hcV⟩ * ⟨r, hrV⟩ := rfl
     have hc1 : conjAct (VZ T M) ⟨c, hcV⟩ = 1 := A4.conjAct_eq_one_iff.mpr hc.2
     rw [e1, map_mul, hc1, one_mul]
@@ -381,7 +363,7 @@ theorem not_y_le_normalizer_Z (h : Hyp1421 G T M) (F : Facts1422 T M) :
   have h3 : 3 ∣ Nat.card (autOn (yOfL22 T M) (VZ T M)) := by rw [F.y_card]
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := autOn (yOfL22 T M) (VZ T M)) 3 h3
   have haT := hle a.2
-  obtain ⟨x, hxV, hxT, hxa⟩ := mem_autOn_iff_exists.mp haT
+  obtain ⟨x, hxV, hxT, hxa⟩ := FLc.mem_autOn_iff.mp haT
   obtain ⟨k, hk⟩ := h.sylow.1 ⟨x, hxT⟩
   have hk' : (⟨x, hxV⟩ : Subgroup.normalizer (VZ T M : Set G)) ^ 2 ^ k = 1 :=
     Subtype.ext (by simpa using congrArg Subtype.val hk)

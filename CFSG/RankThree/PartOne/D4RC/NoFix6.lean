@@ -48,24 +48,24 @@ theorem rcn_exists_fixed {G : Type*} [Group G] {A : Subgroup G} [Finite A] {y : 
     refine Equiv.ext fun a => Subtype.ext ?_
     rw [hσdef, Equiv.Perm.subtypePerm_pow]
     simp only [Equiv.Perm.subtypePerm_apply, hf, Equiv.Perm.one_apply]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
-  have h1 : (1 : A) ∈ σ.supportᶜ := by
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have h1 : (1 : A) ∈ σ.supportFinsetᶜ := by
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
     refine Subtype.ext ?_
     rw [hσdef, Equiv.Perm.subtypePerm_apply]
     change f 1 = 1
     rw [hfa, mul_one, mul_inv_cancel]
-  have hcard : 1 < σ.supportᶜ.card := by
+  have hcard : 1 < σ.supportFinsetᶜ.card := by
     by_contra hle
     push Not at hle
-    have hc1 : σ.supportᶜ.card = 1 := le_antisymm hle (Finset.card_pos.2 ⟨1, h1⟩)
+    have hc1 : σ.supportFinsetᶜ.card = 1 := le_antisymm hle (Finset.card_pos.2 ⟨1, h1⟩)
     rw [hc1] at hmod
     apply hA
     rw [Nat.card_eq_fintype_card]
     exact (Nat.modEq_iff_dvd' (by rwa [Nat.card_eq_fintype_card] at hA1)).1 hmod
   obtain ⟨a, ha, ha1⟩ := Finset.exists_mem_ne hcard 1
   refine ⟨a, a.2, fun h => ha1 (Subtype.ext h), ?_⟩
-  rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at ha
+  rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at ha
   have h2 := congrArg Subtype.val ha
   rw [hσdef, Equiv.Perm.subtypePerm_apply] at h2
   have h3 : y * (a : G) * y⁻¹ = a := by

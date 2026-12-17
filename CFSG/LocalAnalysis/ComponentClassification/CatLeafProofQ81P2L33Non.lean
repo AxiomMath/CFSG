@@ -5,6 +5,7 @@ public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.RankThree.PartTwo.KFacts.KS21U34Unique
 public import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -73,23 +74,6 @@ theorem cyclic_of_lieModel_psl2 {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp3
   · exact cyclic_of_sylow (fun R => SectionRank.OddCover.psl_two_sylow_isCyclic hp hp2 hF
       (by norm_num) (Ne.symm hp3) R) Q hQ
 
-theorem not_three_dvd_suzuki_order (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have hq2 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  have h3 : Nat.Prime 3 := Nat.prime_three
-  intro h
-  rcases (Nat.Prime.dvd_mul h3).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul h3).1 h with h | h
-    · have := h3.dvd_of_dvd_pow h
-      omega
-    · omega
-  · omega
-
 theorem cyclic_of_suzukiModel {Y : Type} [Group Y] [Finite Y]
     {p f : ℕ} (h : Blueprint.SuzukiModel Y p f) (P : Subgroup Y) (hP : IsPGroup 3 P) :
     IsCyclic P := by
@@ -101,7 +85,7 @@ theorem cyclic_of_suzukiModel {Y : Type} [Group Y] [Finite Y]
 theorem cyclic_of_lieModel_psu34 {Y : Type} [Group Y] (h : Blueprint.LieModel Y .PSU 3 2 2)
     (P : Subgroup Y) (hP : IsPGroup 3 P) : IsCyclic P := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hX := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  have hX := T1.F3FG.lieModel_classical (by decide) h
   by_cases hP1 : P = ⊥
   · subst hP1
     infer_instance

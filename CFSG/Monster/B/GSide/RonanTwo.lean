@@ -13,20 +13,6 @@ namespace CFSG.Monster.B.GSide
 
 open SimpleGraph CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Amalgam CFSG.Monster.B.TwoA.Unitary
 
-theorem mem_sphereFour_comm
-    {v w : CVert} : w ∈ sphereFour v ↔ v ∈ sphereFour w := by
-  have h : ∀ a b : CVert, LabelFour a b → LabelFour b a := fun a b h => by
-    have e : orderOf (clabel b * clabel a) = orderOf (clabel a * clabel b) := by
-      have e1 : clabel b * clabel a = MulAut.conj (clabel a)⁻¹ (clabel a * clabel b) := by
-        rw [MulAut.conj_apply, inv_inv]
-        group
-      rw [e1, MulEquiv.orderOf_eq]
-    show orderOf (clabel b * clabel a) = 4 ∨ orderOf (clabel b * clabel a) = 8
-    rw [e]
-    exact h
-  exact ⟨fun hw => ⟨SimpleGraph.dist_comm.trans hw.1, h v w hw.2⟩,
-    fun hv => ⟨SimpleGraph.dist_comm.trans hv.1, h w v hv.2⟩⟩
-
 theorem ne_of_labelThree
     {z u : CVert} (h : LabelThree z u) : z ≠ u := by
   rintro rfl
@@ -120,7 +106,7 @@ theorem cgraph_ronan_two
   · exact strong (caseA v x y hx3 hy hxy)
   obtain ⟨hvx, hnvx, -⟩ := cgraph_dist_eq_two_iff.1 hx
   obtain ⟨hvy, hnvy, -⟩ := cgraph_dist_eq_two_iff.1 hy
-  have hvx4 : v ∈ sphereFour x := mem_sphereFour_comm.1 hx4
+  have hvx4 : v ∈ sphereFour x := Amalgam.mem_sphereFour_symm.1 hx4
   obtain ⟨x', Ω, R, φ, α, ⟨s, hxs, hvs⟩, -, -, -, -, hΩpart, hΩorb, hΩcard, -, hΩ0, -, hΩpi,
     -⟩ := native_type_four_pair_eight_neighborhood_orbits x v hvx4
   obtain ⟨i, hi, -⟩ := hΩpart y hxy

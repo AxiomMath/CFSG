@@ -3,6 +3,10 @@ module
 public import CFSG.CGT.PushingUpLit.A78G0.KData
 import CFSG.CGT.PushingUpLit.A78G0.Fibers
 public import CFSG.CGT.PushingUpLit.A78G0.Cliques
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -194,7 +198,7 @@ theorem ncard_conjK (hK : KData h K A) : (conjK L₁ K).ncard = 2 ^ (2 * e) := b
         _ = (v * v') * k := by rw [(h.jst.abelian_V v' hv' v hv).eq]
         _ = v * (v' * k) := by group
     · intro hz
-      refine le_normalizer_of_conj' (A := Z) (B := K) (fun z hz k hk => ?_) hz
+      refine le_normalizer_of_conj (T := Z) (X := K) (fun z hz k hk => ?_) hz
       have hcomm := Subgroup.mem_centralizer_iff.1 (h.pair.side₁.Z_cent hz) k (hK.le_L hk)
       have : z * k * z⁻¹ = k := by rw [← hcomm]; group
       rw [this]

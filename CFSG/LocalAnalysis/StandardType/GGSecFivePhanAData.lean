@@ -84,7 +84,7 @@ theorem ggSecFiveData_of_phanA_system
     · intro k l hkl
       obtain ⟨W₀, hW₀⟩ := hpair (e' k) (e' l) (by rw [hlab]; exact hkl)
       have h1 := CFSG.GH74.L5U5.unitaryBlockStandardPair_subgroupOf hK hq2 hW₀ H (hSH _) (hSH _)
-      have h2 := CFSG.GH74.L5U5.unitaryBlockStandardPair_eq_sup hK hq2 h1
+      have h2 := ClassicalInvolution.RouteD.typeU_standardPair_eq_sup hK hq2 h1
       rw [h2] at h1
       exact h1
     · apply Subgroup.map_injective H.subtype_injective

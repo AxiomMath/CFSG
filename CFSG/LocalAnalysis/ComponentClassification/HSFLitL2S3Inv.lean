@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2S3Odd
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Skeleton
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,8 +20,6 @@ theorem k8_comm_R8 : ∀ u : (ZMod 8)ˣ, ∀ c : ZMod 8, (u = 1 ∨ u = -1) →
   decide
 
 theorem k8_mul_k8 : k8 * k8 = 1 := by decide
-
-theorem k8_not_mem_R8 : k8 ∉ R8 := by decide
 
 theorem x8_mul_y8_ne : x8 * y8 ≠ y8 * x8 := by decide
 
@@ -48,17 +48,6 @@ theorem dbit8_eq_one_of_not_mem_R8 {u : (ZMod 8)ˣ} {b : ZMod 8} (hu : u = 1 ∨
   rcases zmod2_cases (dbit8 b) with h0 | h1
   · exact absurd ((type8_eq_one_iff_aux u b).mp ⟨h0, hf⟩) h
   · exact h1
-
-theorem mem_zpowers_of_orderOf_eq_four {G : Type*} [Group G] {c g : G} (hc : orderOf c = 4)
-    (hg : g ∈ zpowers c) : g = 1 ∨ g = c ∨ g = c ^ 2 ∨ g = c ^ 3 := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-  rw [← zpow_mod_orderOf, hc]
-  have h0 : 0 ≤ k % ((4 : ℕ) : ℤ) := Int.emod_nonneg _ (by norm_num)
-  have h4 : k % ((4 : ℕ) : ℤ) < 4 := Int.emod_lt_of_pos _ (by norm_num)
-  obtain ⟨m, hm⟩ : ∃ m : ℕ, k % ((4 : ℕ) : ℤ) = m := ⟨_, (Int.toNat_of_nonneg h0).symm⟩
-  rw [hm] at h4 ⊢
-  have hm4 : m < 4 := by omega
-  interval_cases m <;> simp
 
 namespace L2Data
 
@@ -166,7 +155,7 @@ theorem exists_inv_not_mem_R8 (hH : HaradaInput) (hnot : ¬ SectRank4 X) :
     have hk2 : k ^ 2 ∈ A.K := A.sq_mem_K hk (by rw [hψk]; exact k8_mul_k8)
     refine ⟨k, hk, ?_, fun i hi hi2 => ?_⟩
     · rcases A.eq_one_or_eq_t_of_card hK hk2 with h | h
-      · exact absurd (hψk ▸ hall k hk h) k8_not_mem_R8
+      · exact absurd (hψk ▸ hall k hk h) L2K.k8_not_mem_R8
       · exact h
     · obtain ⟨r, hr, κ, hκ, rfl⟩ := A.exists_eq_mul_of_mem_R8 hi (hall i hi hi2)
       have hkr : k * r = r * k := A.commute_R_of_ψ_comm hk hr (by
@@ -203,7 +192,7 @@ theorem conj_eq_or_eq_inv {c g : X} (hcK : c ∈ A.K) (hco : orderOf c = 4) (hc2
     calc g * t * g⁻¹ = t * g * g⁻¹ := by rw [A.commute_t hg]
       _ = t := by group
   have hc4 : c ^ 4 = 1 := by rw [← hco, pow_orderOf_eq_one]
-  rcases mem_zpowers_of_orderOf_eq_four hco hmem with h | h | h | h
+  rcases mem_zpowers_cases_four hco hmem with h | h | h | h
   · rw [h, one_pow] at hsq
     exact absurd hsq.symm ht1
   · exact Or.inl h

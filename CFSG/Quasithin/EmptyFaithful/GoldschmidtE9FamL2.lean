@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamDefs
 public import CFSG.Quasithin.EmptyFaithful.T1521SL2EAll
 public import CFSG.Quasithin.EmptyFaithful.T1521SBlkAutTK
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

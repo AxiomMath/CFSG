@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.InductionSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.Isolated
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,59 +16,12 @@ section General
 
 variable {X : Type} [Group X]
 
-theorem centralizer_zpowers_eq_centralizer (y : X) :
-    centralizer ((zpowers y : Subgroup X) : Set X) = centralizer ({y} : Set X) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-theorem mul_self_eq_one_of_orderOf_eq_two {x : X} (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← sq, ← hx, pow_orderOf_eq_one]
-
-theorem eq_one_or_eq_of_mem_zpowers {z x : X} (hz : orderOf z = 2) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
-theorem eq_one_or_eq_or_eq_inv_of_mem_zpowers {s x : X} (hs : orderOf s = 3)
-    (hx : x ∈ zpowers s) : x = 1 ∨ x = s ∨ x = s⁻¹ := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hs, Nat.cast_ofNat]
-  have h3 : s ^ (3 : ℤ) = 1 := by rw [zpow_ofNat, ← hs, pow_orderOf_eq_one]
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with h | h | h <;> rw [h]
-  · exact Or.inl (zpow_zero s)
-  · exact Or.inr (Or.inl (zpow_one s))
-  · refine Or.inr (Or.inr (eq_inv_of_mul_eq_one_left ?_))
-    rw [← zpow_add_one, show (2 : ℤ) + 1 = 3 by norm_num, h3]
-
-theorem normalizer_le_normalizer_centralizer (A : Subgroup X) :
-    normalizer (A : Set X) ≤ normalizer (centralizer (A : Set X) : Set X) := by
-  intro n hn
-  have hA := mem_normalizer_iff.mp hn
-  refine mem_normalizer_iff.mpr fun x => ?_
-  simp only [SetLike.mem_coe, mem_centralizer_iff]
-  constructor
-  · intro hx a ha
-    have ha' : n⁻¹ * a * n ∈ A := (hA _).mpr (by rwa [show n * (n⁻¹ * a * n) * n⁻¹ = a by group])
-    calc a * (n * x * n⁻¹) = n * ((n⁻¹ * a * n) * x) * n⁻¹ := by group
-      _ = n * (x * (n⁻¹ * a * n)) * n⁻¹ := by rw [hx _ ha']
-      _ = n * x * n⁻¹ * a := by group
-  · intro hx a ha
-    have h := hx _ ((hA a).mp ha)
-    calc a * x = n⁻¹ * ((n * a * n⁻¹) * (n * x * n⁻¹)) * n := by group
-      _ = n⁻¹ * ((n * x * n⁻¹) * (n * a * n⁻¹)) * n := by rw [h]
-      _ = x * a := by group
-
 theorem normalizer_le_centralizer_of_involution {R : Subgroup X} {z : X} (hzR : z ∈ R)
     (hz : orderOf z = 2) (h : ∀ x ∈ R, orderOf x = 2 → x = z) :
     normalizer (R : Set X) ≤ centralizer ({z} : Set X) := by
   intro n hn
   have h1 : n * z * n⁻¹ = z :=
-    h _ ((mem_normalizer_iff.mp hn z).mp hzR) (by rw [orderOf_conj_eq, hz])
+    h _ ((mem_normalizer_iff.mp hn z).mp hzR) (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hz])
   rw [mem_centralizer_singleton_iff]
   calc n * z = n * z * n⁻¹ * n := by group
     _ = z * n := by rw [h1]
@@ -147,7 +103,7 @@ theorem card_le_of_isConj {a b : X} (hab : IsConj a b) {R S : Subgroup X} (hR : 
   rw [← Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
     (MulAut.conj g).injective]
   refine card_le_of_isSylowOf hS (hR.map _) ?_
-  rw [centralizer_conj]
+  rw [centralizer_conj_eq]
   exact Subgroup.map_mono hRa
 
 end General

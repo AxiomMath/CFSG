@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4Blocks
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofUModel
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
 
 public section
 
@@ -59,13 +60,6 @@ theorem blk3_mul_diagonal (A : Matrix (Fin 3) (Fin 3) F) (ω : F) :
   ext i j
   rw [mul_diagonal, diagonal_mul]
   fin_cases i <;> fin_cases j <;> simp [blk3, mul_comm]
-
-theorem pattern_of_commute {g : Matrix (Fin 4) (Fin 4) F} {ω : F} (hω : ω ≠ 1)
-    (h : g * diagonal ![ω, ω, ω, 1] = diagonal ![ω, ω, ω, 1] * g) :
-    g 0 3 = 0 ∧ g 1 3 = 0 ∧ g 2 3 = 0 ∧ g 3 0 = 0 ∧ g 3 1 = 0 ∧ g 3 2 = 0 :=
-  ⟨U4Lines.entry_eq_zero_of_commute h hω, U4Lines.entry_eq_zero_of_commute h hω,
-    U4Lines.entry_eq_zero_of_commute h hω, U4Lines.entry_eq_zero_of_commute h hω.symm,
-    U4Lines.entry_eq_zero_of_commute h hω.symm, U4Lines.entry_eq_zero_of_commute h hω.symm⟩
 
 theorem eq_blk3_of_pattern {g : Matrix (Fin 4) (Fin 4) F}
     (hpat : g 0 3 = 0 ∧ g 1 3 = 0 ∧ g 2 3 = 0 ∧ g 3 0 = 0 ∧ g 3 1 = 0 ∧ g 3 2 = 0)
@@ -185,7 +179,7 @@ theorem commutator_mem_blk3SU {D : GL (Fin 4) K} {ω : K} (hω : ω ≠ 1)
 
 theorem commutator_blk3SU [Finite K] (hf : 1 < f) :
     ⁅blk3SU h, blk3SU h⁆ = blk3SU h := by
-  have hK := card_sq_of_unitary h
+  have hK := HardMathSupport.Curtis.UnitaryLevi.card_unitary h
   have hq : (3, 2 ^ f) ≠ (3, 2) := by
     intro he
     have h2 : 2 ^ f = 2 ^ 1 := by simpa using he
@@ -216,7 +210,7 @@ theorem perfectResidual_blk3SU [Finite K] (hf : 1 < f) {D : GL (Fin 4) K}
 
 theorem isSLThreePiAt_blk3SU [Finite K] (hf : Odd f) : Sec4.IsSLThreePiAt (blk3SU h) (2 ^ f) := by
   have e := statedSU_eq_uS h 3
-  refine ⟨K, inferInstance, inferInstance, Or.inr ⟨card_sq_of_unitary h, ?_,
+  refine ⟨K, inferInstance, inferInstance, Or.inr ⟨HardMathSupport.Curtis.UnitaryLevi.card_unitary h, ?_,
     ⟨(blk3SUEquiv h).trans (MulEquiv.subgroupCongr e.symm)⟩⟩⟩
   obtain ⟨k, rfl⟩ := hf
   rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]

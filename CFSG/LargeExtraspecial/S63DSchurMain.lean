@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S63BD4
 public import CFSG.LargeExtraspecial.S63DSchurGroup
 public import CFSG.LargeExtraspecial.S63DSchurAt
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -133,7 +134,7 @@ theorem center_eq_bot_of_split (hFU : F ≤ normalClosure ({ζ} : Set X))
   have hTF : ⁅T, T⁆ ≤ F.comap (normalClosure ({ζ} : Set X)).subtype :=
     commutator_le.mpr fun g hg h hh => commutator_mem_of_le_normalizer hA hAB hg hh
   have hZT : center ↥(normalClosure ({ζ} : Set X)) ≤ T :=
-    fun z hz => mem_sup_right (subset_closure (Or.inl hz))
+    fun z hz => Subgroup.mem_sup_right (subset_closure (Or.inl hz))
   have hindex : Odd T.index := by
     have hle : (iota (F := F) hs).range ⊔
         closure ({piU ζ x₁, piU ζ x₂, piU ζ x₃} : Set (UZ ζ)) ≤ T.map (piU ζ) := by
@@ -141,13 +142,13 @@ theorem center_eq_bot_of_split (hFU : F ≤ normalClosure ({ζ} : Set X))
       · rintro _ ⟨f, rfl⟩
         have hfU := hFU (Finn_le ζ F f.2)
         rw [iota_of_mem_U hs f hfU]
-        exact mem_map_of_mem _ (mem_sup_left (show ⟨(f : X), hfU⟩ ∈
+        exact mem_map_of_mem _ (Subgroup.mem_sup_left (show ⟨(f : X), hfU⟩ ∈
           F.comap (normalClosure ({ζ} : Set X)).subtype from Finn_le ζ F f.2))
       · rw [closure_le]
         intro a ha
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
         have hx : ∀ x ∈ ({x₁, x₂, x₃} : Set ↥(normalClosure ({ζ} : Set X))), x ∈ T :=
-          fun x hx => mem_sup_right (subset_closure (Or.inr hx))
+          fun x hx => Subgroup.mem_sup_right (subset_closure (Or.inr hx))
         rcases ha with rfl | rfl | rfl
         · exact mem_map_of_mem _ (hx _ (by simp))
         · exact mem_map_of_mem _ (hx _ (by simp))
@@ -176,7 +177,7 @@ end SmithConf
 
 theorem smith58Input_of_split (hD : D42CentInput) (hS : D42SplitInput) : Smith58Input := by
   intro X _ _ ζ F hC hD4
-  have hs : IsSimpleGroup (UZ ζ) := Timmesfeld.isSimpleGroup_of_lieModel hD4
+  have hs : IsSimpleGroup (UZ ζ) := Evidence.isSimpleGroup_of_lieModel hD4
   have hFeq := hC.Finn_eq_of_odd (odd_card_outer_of_trialityD4 hD4)
   obtain ⟨hNC, hNn, hN2, hsN, hcardN⟩ := hC.iota_range_props hs
   have hcen : ∀ n ∈ (SmithConf.iota (F := F) hs).range,

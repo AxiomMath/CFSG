@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoSpinEndpoint
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordFix
 import CFSG.LocalAnalysis.StandardType.GGTBRowSignedFrameAux
 import CFSG.LocalAnalysis.StandardType.GGSecFivePumpBstar
+import CFSG.Mathlib.Data.Fintype.Basic
 
 public section
 
@@ -44,14 +45,6 @@ theorem aPermutationFull_sup_bBlockOn (p : ℕ) {n : ℕ} {I : Finset (Fin n)} (
     exact mul_mem (mul_mem hτ hs) (inv_mem hτ)
   · exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨a, b, hab, rfl⟩)
 
-private theorem nonempty_compl_pair {n : ℕ} (hn : 3 ≤ n) (a a' : Fin n) :
-    ({a, a'} : Finset (Fin n))ᶜ.Nonempty := by
-  by_contra h
-  rw [Finset.not_nonempty_iff_eq_empty, Finset.compl_eq_empty_iff] at h
-  have h2 := Finset.card_le_two (a := a) (b := a')
-  rw [h, Finset.card_univ, Fintype.card_fin] at h2
-  omega
-
 theorem ggG0_eq_sup_of_spPairCell (hJ : BMaxJoinInput) {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)}
     (hR : GGSecFiveRouteCfg p B Bs x L D J 𝒦) {n : ℕ}
@@ -69,7 +62,7 @@ theorem ggG0_eq_sup_of_spPairCell (hJ : BMaxJoinInput) {G : Type} [Group G] [Fin
   apply Subgroup.map_injective (f := (MulAut.congr eta).toMonoidHom) (MulAut.congr eta).injective
   rw [hJoin]
   simp only [ggAutomizerJoin, Finset.iSup_singleton, Subgroup.map_sup, hAut, hC.2.2.2]
-  exact aPermutationFull_sup_bBlockOn p (nonempty_compl_pair hn a a')
+  exact aPermutationFull_sup_bBlockOn p (compl_pair_nonempty hn a a')
 
 section Rows
 

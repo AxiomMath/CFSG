@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Tables
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Rank
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH4Count
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,42 +14,9 @@ namespace CFSG.EvenSporadicStandard.M24Std.CU43
 
 open Subgroup CFSG.Sporadic.SmallOddCore
 
-theorem comm_of_sq_eq_one {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : (a * b) * (a * b) = 1) : a * b = b * a := by
-  have h1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have h2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab
-  calc a * b = (a * b)⁻¹ := h3.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [h1, h2]
-
 theorem arith_frame (m : ℕ) (h8 : m ∣ 8) (h : m * 720 ∣ 4320) : m ≤ 2 := by
   have : m ≤ 8 := Nat.le_of_dvd (by norm_num) h8
   interval_cases m <;> omega
-
-theorem card_inf_centralizer_conj_normal {X : Type*} [Group X] (E : Subgroup X) [E.Normal]
-    (x t : X) :
-    Nat.card ↥(E ⊓ centralizer ({x * t * x⁻¹} : Set X)) =
-      Nat.card ↥(E ⊓ centralizer ({t} : Set X)) := by
-  have h : E ⊓ centralizer ({x * t * x⁻¹} : Set X) =
-      (E ⊓ centralizer ({t} : Set X)).map (MulAut.conj x).toMonoidHom := by
-    ext y
-    simp only [mem_inf, mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    constructor
-    · rintro ⟨hy, hyt⟩
-      refine ⟨x⁻¹ * y * x, ⟨?_, ?_⟩, by group⟩
-      · simpa using Normal.conj_mem y hy x⁻¹
-      · calc x⁻¹ * y * x * t = x⁻¹ * (y * (x * t * x⁻¹)) * x := by group
-          _ = x⁻¹ * ((x * t * x⁻¹) * y) * x := by rw [hyt]
-          _ = t * (x⁻¹ * y * x) := by group
-    · rintro ⟨w, ⟨hw, hwt⟩, rfl⟩
-      refine ⟨Normal.conj_mem w hw x, ?_⟩
-      calc x * w * x⁻¹ * (x * t * x⁻¹) = x * (w * t) * x⁻¹ := by group
-        _ = x * (t * w) * x⁻¹ := by rw [hwt]
-        _ = x * t * x⁻¹ * (x * w * x⁻¹) := by group
-  rw [h]
-  exact Subgroup.card_map_of_injective (MulAut.conj x).injective
 
 section Frame
 
@@ -117,12 +88,12 @@ theorem frame_index [Finite X] [E.Normal]
       intro h
       apply hne
       rw [← hcomap, h, Subgroup.comap_top]
-    obtain ⟨q, hqN, hqT⟩ := IsConcreteLE.exists_of_lt (hnc _ hT'lt)
+    obtain ⟨q, hqN, hqT⟩ := exists_mem_notMem_of_lt (hnc _ hT'lt)
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
     have hxT : x ∉ T := fun h => hqT (mem_map_of_mem (QuotientGroup.mk' E) h)
     have hζ'T : x * ζ * x⁻¹ ∈ T := by
       have h1 := (mem_normalizer_iff.1 hqN (QuotientGroup.mk' E ζ)).1
-        (mem_map_of_mem (QuotientGroup.mk' E) (mem_sup_right (mem_zpowers ζ)))
+        (mem_map_of_mem (QuotientGroup.mk' E) (Subgroup.mem_sup_right (mem_zpowers ζ)))
       have h2 : x * ζ * x⁻¹ ∈ (T.map (QuotientGroup.mk' E)).comap (QuotientGroup.mk' E) := by
         rw [Subgroup.mem_comap]
         simpa [map_mul, map_inv] using h1
@@ -171,7 +142,7 @@ theorem frame_index [Finite X] [E.Normal]
     have hlow : 2880 ≤ Nat.card Cz := by
       have hEU : E ⊓ Cz ≤ Cz ⊓ T := le_inf inf_le_right (inf_le_left.trans hET)
       have hζU : ζ ∈ Cz ⊓ T :=
-        mem_inf.2 ⟨mem_centralizer_singleton_iff.2 rfl, mem_sup_right (mem_zpowers ζ)⟩
+        mem_inf.2 ⟨mem_centralizer_singleton_iff.2 rfl, Subgroup.mem_sup_right (mem_zpowers ζ)⟩
       have h1 : 720 ∣ Nat.card ↥(Cz ⊓ T) := by
         rw [← h720]
         exact Subgroup.card_dvd_of_le hEU

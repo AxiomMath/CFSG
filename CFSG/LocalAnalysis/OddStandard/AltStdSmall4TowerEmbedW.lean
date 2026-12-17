@@ -64,7 +64,7 @@ theorem exists_wreath_compl (c : Config G L Q n θ z) (hH : HData θ c.hn8 z T)
     intro x hx
     obtain ⟨y, hy, rfl⟩ := mem_conjSub.1 hx
     exact mul_mem (mul_mem hzN (hF₁N hy)) (inv_mem hzN)
-  refine ⟨X, sup_le (sup_le hF₁N hFzN) (zpowers_le.2 hzN), mem_sup_right (mem_zpowers z), ?_, ?_,
+  refine ⟨X, sup_le (sup_le hF₁N hFzN) (zpowers_le.2 hzN), Subgroup.mem_sup_right (mem_zpowers z), ?_, ?_,
     ?_⟩
   ·
     refine eq_bot_iff.2 fun x hx => ?_
@@ -121,14 +121,14 @@ theorem exists_wreath_compl (c : Config G L Q n θ z) (hH : HData θ c.hn8 z T)
       rw [← hEF, conjSub, Subgroup.map_sup]
       refine sup_le ?_ ((le_sup_right.trans le_sup_left).trans le_sup_left)
       rintro _ ⟨e, he, rfl⟩
-      refine mem_sup_right (hTC ?_)
+      refine Subgroup.mem_sup_right (hTC ?_)
       exact (mem_normalizer_iff.1 hzN e).1 (mem_inf.1 he).2
     exact hNle.trans (sup_le (sup_le (sup_le hK₁le hKzle) (hOC.trans le_sup_right))
-      (zpowers_le.2 (mem_sup_left (mem_sup_right (mem_zpowers z)))))
+      (zpowers_le.2 (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers z)))))
   ·
     have hB : Nat.card (F₁ ⊔ conjSub z F₁ : Subgroup G) = 168 * 168 := by
       let f : F₁ × conjSub z F₁ → (F₁ ⊔ conjSub z F₁ : Subgroup G) := fun p =>
-        ⟨(p.1 : G) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
+        ⟨(p.1 : G) * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
       have hf : Function.Bijective f := by
         refine ⟨fun a b h => ?_, fun y => ?_⟩
         · obtain ⟨h1, h2⟩ := hWr.eq_of_mul_eq a.1.2 b.1.2 a.2.2 b.2.2 (congrArg Subtype.val h)

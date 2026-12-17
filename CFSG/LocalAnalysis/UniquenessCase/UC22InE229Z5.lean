@@ -74,7 +74,7 @@ theorem uc22ine229_card_map {Y X : Subgroup G} (hXY : X ≤ Y) {q : ℕ} (hq : q
     intro x hxX hxO
     exact UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hq hq2 hXq.comap_subtype
       CFSG.pCore_isPGroup hxX hxO
-  rw [UC6S846.card_map_of_disjoint_ker _ _ hdisj, ← hXc]
+  rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ hdisj, ← hXc]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXY).toEquiv
 
 theorem uc22ine229_exists_not_mem_centralizer {M Y : Subgroup G} (hY : Y ∈ calC M) {q : ℕ}

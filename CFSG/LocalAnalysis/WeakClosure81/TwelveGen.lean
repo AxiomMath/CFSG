@@ -10,42 +10,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Open Subgroup
 open CFSG.GH74.Uniqueness.Bender
 
-private theorem b12_TwelveGen_isPGroup_of_isElemAbelian {G : Type} [Group G]
-    {A : Subgroup G} (hA : IsElemAbelian 2 A) : IsPGroup 2 A := fun a => ⟨1, by
-  have h : a ^ 2 = 1 := Subtype.ext (hA.2 a a.2)
-  simpa using h⟩
-
-private theorem b12_TwelveGen_isElemAbelian_conj {G : Type} [Group G]
-    {A : Subgroup G} (hA : IsElemAbelian 2 A) (g : G) :
-    IsElemAbelian 2 (A.map (MulAut.conj g).toMonoidHom) := by
-  have hmul : ∀ x : G, x ∈ A.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ A := by
-    intro x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      rw [show (MulAut.conj g).toMonoidHom y = g * y * g⁻¹ by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply],
-        show g⁻¹ * (g * y * g⁻¹) * g = y by group]
-      exact hy
-    · intro hx
-      exact ⟨g⁻¹ * x * g, hx, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-  refine ⟨IsMulCommutative.of_comm fun x y => Subtype.ext ?_, fun x hx => ?_⟩
-  · have hx' : g⁻¹ * x.1 * g ∈ A := (hmul x.1).mp x.2
-    have hy' : g⁻¹ * y.1 * g ∈ A := (hmul y.1).mp y.2
-    have hc : (g⁻¹ * x.1 * g) * (g⁻¹ * y.1 * g)
-        = (g⁻¹ * y.1 * g) * (g⁻¹ * x.1 * g) := by
-      have hcomm := hA.1.is_comm.comm (⟨g⁻¹ * x.1 * g, hx'⟩ : A) ⟨g⁻¹ * y.1 * g, hy'⟩
-      exact congrArg Subtype.val hcomm
-    show x.1 * y.1 = y.1 * x.1
-    calc x.1 * y.1 = g * ((g⁻¹ * x.1 * g) * (g⁻¹ * y.1 * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * y.1 * g) * (g⁻¹ * x.1 * g)) * g⁻¹ := by rw [hc]
-      _ = y.1 * x.1 := by group
-  · obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    have hy2 : y ^ 2 = 1 := hA.2 y hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [pow_two, show (g * y * g⁻¹) * (g * y * g⁻¹) = g * (y * y) * g⁻¹ by group,
-      ← pow_two, hy2]
-    simp
-
 section Generation
 
 variable {G : Type} [Group G] [Finite G] {n : ℕ}
@@ -279,7 +243,7 @@ theorem rankOne_zpowers_conj_sup_eq_top
     (hgen : A ⊔ A.map (MulAut.conj g).toMonoidHom = ⊤) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
     Subgroup.zpowers (g * a * g⁻¹) ⊔ A = ⊤ := by
   let A' : Subgroup G := A.map (MulAut.conj g).toMonoidHom
-  have hA' : IsElemAbelian 2 A' := b12_TwelveGen_isElemAbelian_conj hA g
+  have hA' : IsElemAbelian 2 A' := ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hA g
   have hA'S : A' ≤ ((g • S : Sylow 2 G) : Subgroup G) := by
     intro z hz
     simp only [A'] at hz
@@ -339,7 +303,7 @@ theorem twelveOne_partOne {ρ : G →* LGL 2 V} {B : Subgroup G}
     Conclusion121 ρ.range (A.map ρ) (ρ g) (fun a => ∃ a₀ ∈ A, a₀ ≠ 1 ∧ ρ a₀ = a) := by
   obtain ⟨S, rfl⟩ := exists_sylow_of_isBorelIn h.borel
   have hAS : A ≤ (S : Subgroup G) :=
-    le_sylow_of_le_normalizer (b12_TwelveGen_isPGroup_of_isElemAbelian h.A_elem) h.A_le_B
+    b12_TwelveSubgroup_le_sylow_of_le_normalizer (b12_TwelveSubgroup_isPGroup_of_isElemAbelian h.A_elem) h.A_le_B
   have hgen' : ρ.range = A.map ρ ⊔ cj (ρ g) (A.map ρ) := by
     rw [MonoidHom.range_eq_map, ← hgen, Subgroup.map_sup, map_conj_map_eq_cj]
   refine conclusion121_of_gen

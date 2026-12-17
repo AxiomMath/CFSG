@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SevenSq
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DataThree
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsComp
 public import CFSG.Quasithin.Background.Asc81cTenFourA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ private theorem w16g_card_mulAut_dvd_six {W : Type} [CommGroup W] [Finite W]
   have hcardW : Nat.card W = 2 ^ rk ↥(⊤ : Subgroup W) := by
     rw [← Subgroup.card_top]
     exact card_eq_two_pow hW ⊤
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := W)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := W)
     (fun a b => mul_comm a b) hW hcardW
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   set n := rk ↥(⊤ : Subgroup W) with hn
@@ -73,7 +74,7 @@ theorem w16f_diag_dichotomy (hW : ∀ w : W, w ^ 2 = 1) {Y K : Subgroup (MulAut 
   classical
   let T : Subgroup W := commSub ⊤ (Subgroup.zpowers t)
   have hKt : IsComponentOf (K.map (MulAut.conj t).toMonoidHom) Y :=
-    isComponentOf_map_conj_of_mem hK ht
+    HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hK ht
   have hcomm : ∀ k ∈ K.map (MulAut.conj t).toMonoidHom, ∀ l ∈ K, k * l = l * k := by
     rcases eq_or_commute_of_isComponentOf hK hKt with hEq | hcom
     · exact absurd hEq.symm hmove
@@ -140,7 +141,7 @@ theorem w16f_diag_dichotomy (hW : ∀ w : W, w ^ 2 = 1) {Y K : Subgroup (MulAut 
     rw [MonoidHom.map_zpowers, h1]
   have hTmap : ∀ a : ↥K, T.map (δ a).toMonoidHom = T := by
     intro a
-    have h := Asc81c.commSub_map_conj (Subgroup.zpowers t) (δ a)
+    have h := PartTwo.s15_Infra_commSub_top_map_conj (Subgroup.zpowers t) (δ a)
     rw [hzp a] at h
     exact h.symm
   have hstab : ∀ a : ↥K, δ a ∈ stabSub T := by
@@ -202,7 +203,7 @@ theorem w16f_diag_dichotomy (hW : ∀ w : W, w ^ 2 = 1) {Y K : Subgroup (MulAut 
     · exact hT3
     · have hcardT : Nat.card ↥T = 2 ^ 3 := by
         rw [card_eq_two_pow hW T, hT3]
-      obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+      obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
         (W := ↥T) (fun a b => mul_comm a b) hT2 (n := 3) hcardT
       refine ⟨(CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp δ', ?_⟩
       have hsurj : Function.Surjective δ' := by

@@ -18,7 +18,7 @@ theorem Ctx.mem_normalizer_LB_of_normalizer (hc : Ctx M Q Z B) {a : G} (haM : a 
     (haV : a ∈ Subgroup.normalizer ((B ⊔ Z : Subgroup G) : Set G)) :
     a ∈ Subgroup.normalizer (LB M Q B : Set G) := by
   have hc' := hc.conj_of_mem haM
-  have hVa : conjSubgroup a (B ⊔ Z : Subgroup G) = B ⊔ Z := conjSubgroup_eq_self_iff.mpr haV
+  have hVa : conjSubgroup a (B ⊔ Z : Subgroup G) = B ⊔ Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr haV
   have hle : conjSubgroup a B ≤ Z ⊔ B := by
     have h1 : conjSubgroup a B ≤ conjSubgroup a (B ⊔ Z : Subgroup G) :=
       Subgroup.map_mono le_sup_left
@@ -28,8 +28,8 @@ theorem Ctx.mem_normalizer_LB_of_normalizer (hc : Ctx M Q Z B) {a : G} (haM : a 
   have hpL : p ∈ LB M Q B := Subgroup.mem_sup_left hp
   have hpM : p ∈ M := hc.hyp.Q_normal.1 hp
   have hLp : conjSubgroup p (LB M Q B) = LB M Q B :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
-  refine conjSubgroup_eq_self_iff.mp ?_
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
+  refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
   rw [← hc.LB_conj haM, ← hpB, hc.LB_conj hpM, hLp]
 
 theorem Ctx.mem_sup_of_comm_LB (hc : Ctx M Q Z B) {x : G} (hx : x ∈ Q ⊓ QB B)
@@ -164,16 +164,16 @@ theorem stroth_11_1a (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n)
   have hcA : Ctx M Q Z (conjSubgroup m B) := hc.conj_of_mem hm
   have hLAB : LB M Q (conjSubgroup m B) = LB M Q B := by
     rw [hc.LB_conj hm]
-    exact conjSubgroup_eq_self_iff.mpr hmL
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hmL
   have hne : ¬ conjSubgroup m B ≤ B ⊔ Z := by
     intro hle
     apply hmV
     have hle1 : (conjSubgroup m B ⊔ Z : Subgroup G) ≤ B ⊔ Z := sup_le hle le_sup_right
     have heq : (conjSubgroup m B ⊔ Z : Subgroup G) = B ⊔ Z :=
       Subgroup.eq_of_le_of_card_ge hle1 (by
-        rw [hcA.card_sup_Z, hc.card_sup_Z, card_conjSubgroup])
-    refine conjSubgroup_eq_self_iff.mp ?_
-    rw [conjSubgroup_sup', hc.conj_Z_eq hm]
+        rw [hcA.card_sup_Z, hc.card_sup_Z, natCard_conjSubgroup])
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
+    rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hm]
     exact heq
   have h1 := hc.card_LB_le_of_LB_eq hcA hLAB hne
   have h2 := hc.card_LB_ge hw (by omega : 1 ≤ n)

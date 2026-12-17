@@ -44,16 +44,6 @@ theorem mul_inv_mem_Uθ_of_coord_eq {q q' : ModGL τ K} (hq : q ∈ Qθ τ K) (h
   rw [heisCoord_inv hq', ← h, add_neg_cancel] at hm
   exact ((heisCoord_spec τ K).eq_zero_iff _ (mul_mem hq (inv_mem hq'))).1 hm
 
-theorem Lθ_conj_mem_Qθ {l q : ModGL τ K} (hl : l ∈ Lθ τ K) (hq : q ∈ Qθ τ K) :
-    l * q * l⁻¹ ∈ Qθ τ K :=
-  (Subgroup.mem_normalizer_iff.1 (parabolicSubgroup_le_normalizer_parabolicRadical (τ := τ)
-    (K := K) (Jθ τ) (parabolicLevi_le_parabolicSubgroup (Jθ τ) hl)) q).1 hq
-
-theorem Lθ_conj_mem_Uθ {l u : ModGL τ K} (hl : l ∈ Lθ τ K) (hu : u ∈ Uθ τ K) :
-    l * u * l⁻¹ ∈ Uθ τ K :=
-  (Subgroup.mem_normalizer_iff.1 (Pθ_le_normalizer_Uθ τ K
-    (parabolicLevi_le_parabolicSubgroup (Jθ τ) hl)) u).1 hu
-
 theorem Qθ_le_of_M_element {X₁ X₂ H : Subgroup (ModGL τ K)} (h : TwFrameHyp X₁ X₂)
     (hXH : X₁ ⊔ X₂ ≤ H) {m : ModGL τ K} (hmH : m ∈ H) (hmQ : m ∈ Qθ τ K)
     (hmS : heisCoord τ K m ∉ VS (X₁ ⊔ X₂)) : Qθ τ K ≤ H := by

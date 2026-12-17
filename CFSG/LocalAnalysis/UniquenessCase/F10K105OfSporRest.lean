@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67SmallKGJ1
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.OutNoOdd
 import CFSG.ClassicalInvolution.Q3.Q3TLTShapeAb
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -86,7 +87,7 @@ private theorem k105r_dvd_21 {B : Subgroup G} (hG : IsJ1 G)
 private theorem k105r_card_ne_21 {B : Subgroup G} (hG : IsJ1 G) (hBab : IsMulCommutative ↥B) :
     Nat.card ↥B ≠ 21 := by
   intro h21
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨eJ⟩ := hG
   let f : G ≃* walterJ1 := eJ.trans CFSG.Walter.walterJ1EquivNative.symm

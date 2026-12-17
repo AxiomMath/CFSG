@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.R3c23PairAFac
 public import CFSG.Quasithin.EmptyFaithful.S153MTwoA
 import CFSG.Quasithin.H13.NQRigidWMGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -59,7 +63,7 @@ private theorem TwoCompData.false_of_case1 (P : TwoCompData J L₁ L₂)
       CFSG.Open.IsSubnormal.step hAL hA
         (CFSG.Open.IsSubnormal.step hLJ hLJn (CFSG.Open.IsSubnormal.refl J))
     have hc : CFSG.Open.IsComponentOf A J :=
-      ⟨hAL.trans hLJ, hsub, B1Red.isQuasisimple_to_open hAq⟩
+      ⟨hAL.trans hLJ, hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hAq⟩
     exact (le_sSup (show A ∈ {K | CFSG.Open.IsComponentOf K J} from hc)).trans le_sup_right
   have hL₁F : L₁ ≤ F := hcomp le_sup_left hL₁n P.q₁
   have hL₂F : L₂ ≤ F := hcomp le_sup_right hL₂n P.q₂
@@ -68,9 +72,9 @@ private theorem TwoCompData.false_of_case1 (P : TwoCompData J L₁ L₂)
     ⟨fun n hn g => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       exact P.norm g (hFJ g.2) n hn⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
-    (B1Red.isQuasisimple_to_open hF) ((L₁ ⊔ L₂).subgroupOf F) with hcen | htop
-  · refine InternalSec.not_commute_of_isQuasisimple P.q₁ fun a ha b hb => ?_
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hF) ((L₁ ⊔ L₂).subgroupOf F) with hcen | htop
+  · refine not_commute_of_isQuasisimple1527d P.q₁ fun a ha b hb => ?_
     have h1 : (⟨a, hL₁F ha⟩ : ↥F) ∈ Subgroup.center ↥F :=
       hcen (show (⟨a, hL₁F ha⟩ : ↥F) ∈ (L₁ ⊔ L₂).subgroupOf F from Subgroup.mem_sup_left ha)
     have h2 := Subgroup.mem_center_iff.mp h1 ⟨b, hL₁F hb⟩
@@ -83,13 +87,13 @@ private theorem TwoCompData.false_of_case1 (P : TwoCompData J L₁ L₂)
     have h2 : L₂ = F := twoG_eq_of_normal_of_isQuasisimple hL₂F
       (fun x hx k hk => hL₂n x (hFL hx) k hk) P.q₂ hF
     have h12 : L₁ = L₂ := h1.trans h2.symm
-    exact InternalSec.not_commute_of_isQuasisimple P.q₁ fun a ha b hb =>
+    exact not_commute_of_isQuasisimple1527d P.q₁ fun a ha b hb =>
       P.comm a ha b (h12 ▸ hb)
 
 private theorem TwoCompData.false_of_case4 (P : TwoCompData J L₁ L₂) (h4 : B56Case4 J) : False := by
   obtain ⟨G₁, G₂, t, hJt, -, hcomm, ⟨e₁⟩, hc₂, -, -, -, -, -, ht₁, ht₂, -, -⟩ := h4
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have htN := InternalSec.mem_normalizer_sup ht₁ ht₂
+  have htN := mem_normalizer_sup_of_mem ht₁ ht₂
   have hsol : Group.IsSolvable ↥G₂ := by
     have := isCyclic_of_prime_card hc₂
     infer_instance
@@ -101,7 +105,7 @@ private theorem TwoCompData.false_of_case4 (P : TwoCompData J L₁ L₂) (h4 : B
       (h1.trans (InternalSec.commutator_le_of_zpowers htN)) hLq.1 hsol
   have hsup : L₁ ⊔ L₂ ≤ G₁ := sup_le (hle L₁ P.le₁ P.q₁) (hle L₂ P.le₂ P.q₂)
   have h1 := Subgroup.card_le_of_le hsup
-  have h2 := twoG_card_mul_le_card_sup P.inf
+  have h2 := sa_card_mul_le_sup P.inf
   have hcard : Nat.card ↥G₁ = 360 := by
     rw [Nat.card_congr e₁.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
       Fintype.card_fin]
@@ -115,13 +119,13 @@ private theorem TwoCompData.false_of_case5 (P : TwoCompData J L₁ L₂) (h5 : B
     CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_three_odd (m := 1) (by simp) odd_one
   have hs' : IsSimpleGroup ↥G₁ := e₁.isSimpleGroup
   have hcard : Nat.card ↥G₁ = 168 := by
-    rw [Nat.card_congr e₁.toEquiv, twoG_card_statedSL_three, Nat.card_zmod]
+    rw [Nat.card_congr e₁.toEquiv, card_statedSL_three1527d, Nat.card_zmod]
     norm_num
   have hq : CFSG.IsQuasisimple ↥G₁ := twoG_isQuasisimple_of_simple (by rw [hcard]; norm_num)
   have hG₁J : G₁ ≤ J := by rw [← hsup]; exact le_sup_left
   have hn₁ : ∀ x ∈ J, ∀ g ∈ G₁, x * g * x⁻¹ ∈ G₁ := fun x hx g hg =>
     InternalSec.conj_mem_of_mem_sup_of_commute hc x (by rw [hsup]; exact hx) g hg
-  rcases twoG_eq_or_eq_of_normal P.comm P.q₁ P.q₂ P.le₁ P.le₂ P.two hG₁J hn₁ hq with h | h
+  rcases S153M.twoA_eq_or_eq_of_normal P.comm P.q₁ P.q₂ P.le₁ P.le₂ P.two hG₁J hn₁ hq with h | h
   · exact P.ne₁ (by rw [← h]; exact hcard)
   · exact P.ne₂ (by rw [← h]; exact hcard)
 
@@ -138,7 +142,7 @@ private theorem TwoCompData.case3 (P : TwoCompData J L₁ L₂) (h3 : B56Case3 J
   have hne : ∀ L : Subgroup (MulAut V), CFSG.IsQuasisimple ↥L → L ≠ ⊥ := by
     intro L hL hbot
     have : Nontrivial ↥L :=
-      CFSG.ComponentClassification.Quasisimple.nontrivial (B1Red.isQuasisimple_to_open hL)
+      CFSG.ComponentClassification.Quasisimple.nontrivial (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hL)
     have : Subsingleton ↥L := by rw [hbot]; infer_instance
     exact not_subsingleton ↥L ‹_›
   have key : ∀ {A B : Subgroup (MulAut V)}, A ⊔ B = J → A ⊓ B = ⊥ →
@@ -153,8 +157,8 @@ private theorem TwoCompData.case3 (P : TwoCompData J L₁ L₂) (h3 : B56Case3 J
         intro x hx k hk
         have hx' : x ∈ A ⊔ B := by rw [hsupAB]; exact hx
         obtain ⟨a, ha, b, hb, rfl⟩ :=
-          (B19Aux.mem_sup_iff_of_le_normalizer
-            (InternalSec.le_normalizer_of_commute hcAB)).1 hx'
+          (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+            (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcAB)).1 hx'
         have hbk : b * k = k * b := (hcAB k (hKA hk) b hb).symm
         have e : a * b * k * (a * b)⁻¹ = a * k * a⁻¹ := by
           calc a * b * k * (a * b)⁻¹ = a * (b * k) * b⁻¹ * a⁻¹ := by group
@@ -162,7 +166,7 @@ private theorem TwoCompData.case3 (P : TwoCompData J L₁ L₂) (h3 : B56Case3 J
             _ = a * k * a⁻¹ := by group
         rw [e]
         exact hKn a ha k hk
-      have hKL := twoG_eq_or_eq_of_normal P.comm P.q₁ P.q₂ P.le₁ P.le₂ P.two (hKA.trans hAJ) hKJn
+      have hKL := S153M.twoA_eq_or_eq_of_normal P.comm P.q₁ P.q₂ P.le₁ P.le₂ P.two (hKA.trans hAJ) hKJn
         hKq
       rcases hKL with h | h
       · refine Or.inl ⟨by rw [← h]; exact hKA, ?_⟩

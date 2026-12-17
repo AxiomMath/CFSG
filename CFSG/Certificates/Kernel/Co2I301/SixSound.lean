@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Co2I301.Six
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -14,19 +16,6 @@ open CFSG.KC.Enum CFSG.KC.Co2I301 CFSG.KS CFSG.KS.Raw.Orb
 @[expose] def R7 (P : ℕ) (g : Equiv.Perm (Fin 63)) : Prop := PRep 63 7 P g
 
 theorem mask7 : CFSG.KS.mask 7 = 127 := by decide
-
-theorem bIf_true {c t e : Bool} (h : bIf(c, t, e) = true) : (c = true → t = true) ∧
-    (c = false → e = true) := by
-  cases c <;> simp_all
-
-theorem beq_true {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem blt_true {a b : ℕ} (h : Nat.blt a b = true) : a < b := by rwa [Nat.blt_eq] at h
-
-theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (beq_true e) h
 
 theorem pt_eq (p i : ℕ) : pt p i = pg 7 (CFSG.KS.mask 7) p i := by rw [mask7]; rfl
 
@@ -98,7 +87,7 @@ theorem incr_lt {R : ℕ → ℕ} {N : ℕ} (h : ∀ j < N, incr R N j = true) :
     unfold incr at hs
     have hb : Nat.blt (Nat.succ j) N = true := by rw [Nat.blt_eq]; exact hj
     rw [hb] at hs
-    have hjj : cd (R j) < cd (R (j + 1)) := blt_true hs
+    have hjj : cd (R j) < cd (R (j + 1)) := lt_of_blt hs
     rcases Nat.lt_succ_iff_lt_or_eq.1 hij with hl | rfl
     · exact (ih hl (by omega)).trans hjj
     · exact hjj
@@ -135,22 +124,22 @@ theorem oRec_spec {O : ℕ → ℕ} {N X : ℕ} {PI PII : ℕ → ℕ} {j : ℕ}
     incr O N j = true := by
   unfold oRec at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  obtain ⟨ht, he⟩ := bIf_true h1
-  refine ⟨fun e => beq_true (ht (by rw [e]; rfl)), fun e => ?_, h2⟩
-  obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (he (beq_false e))
+  obtain ⟨ht, he⟩ := KC.Co2R3.Snd.bif_true h1
+  refine ⟨fun e => Nat.eq_of_beq_eq_true (ht (by rw [e]; rfl)), fun e => ?_, h2⟩
+  obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (he (nbeqF e))
   obtain ⟨b, c⟩ := (bAnd_iff _ _).1 b
-  exact ⟨blt_true a, beq_true b, beq_true c⟩
+  exact ⟨lt_of_blt a, Nat.eq_of_beq_eq_true b, Nat.eq_of_beq_eq_true c⟩
 
 theorem kRec_spec {K : ℕ → ℕ} {N : ℕ} {FK : ℕ → ℕ} {j : ℕ} (h : kRec K N FK j = true) :
     (kDep (K j) = 0 → cd (K j) = idc) ∧
     (kDep (K j) ≠ 0 → kPar (K j) < N ∧ kDep (K (kPar (K j))) + 1 = kDep (K j) ∧
       cd (K j) = cp (cd (K (kPar (K j)))) (FK (kLet (K j)))) := by
   unfold kRec at h
-  obtain ⟨ht, he⟩ := bIf_true h
-  refine ⟨fun e => beq_true (ht (by rw [e]; rfl)), fun e => ?_⟩
-  obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (he (beq_false e))
+  obtain ⟨ht, he⟩ := KC.Co2R3.Snd.bif_true h
+  refine ⟨fun e => Nat.eq_of_beq_eq_true (ht (by rw [e]; rfl)), fun e => ?_⟩
+  obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (he (nbeqF e))
   obtain ⟨b, c⟩ := (bAnd_iff _ _).1 b
-  exact ⟨blt_true a, beq_true b, beq_true c⟩
+  exact ⟨lt_of_blt a, Nat.eq_of_beq_eq_true b, Nat.eq_of_beq_eq_true c⟩
 
 theorem lRec_spec {L : ℕ → ℕ} {N : ℕ} {K : ℕ → ℕ} {NK : ℕ} {A : ℕ → ℕ} {F1 F2 j : ℕ}
     (h : lRec L N K NK A F1 F2 j = true) :
@@ -163,15 +152,15 @@ theorem lRec_spec {L : ℕ → ℕ} {N : ℕ} {K : ℕ → ℕ} {NK : ℕ} {A : 
   obtain ⟨b, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨c, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨d, h⟩ := (bAnd_iff _ _).1 h
-  refine ⟨blt_true a, blt_true b, beq_true c, d, fun h1 h2 => ?_⟩
-  have hc := (bIf_true h).1 (by rw [h1, h2])
+  refine ⟨lt_of_blt a, lt_of_blt b, Nat.eq_of_beq_eq_true c, d, fun h1 h2 => ?_⟩
+  have hc := (KC.Co2R3.Snd.bif_true h).1 (by rw [h1, h2])
   cases e0 : Nat.beq (cd (L j)) (A 0)
   · rw [e0] at hc
     cases e1 : Nat.beq (cd (L j)) (A 1)
     · rw [e1] at hc
-      exact Or.inr (Or.inr (beq_true hc))
-    · exact Or.inr (Or.inl (beq_true e1))
-  · exact Or.inl (beq_true e0)
+      exact Or.inr (Or.inr (Nat.eq_of_beq_eq_true hc))
+    · exact Or.inr (Or.inl (Nat.eq_of_beq_eq_true e1))
+  · exact Or.inl (Nat.eq_of_beq_eq_true e0)
 
 theorem tRec_spec {T : ℕ → ℕ} {N : ℕ} {TG S : ℕ → ℕ} {NS j : ℕ}
     (h : tRec T N TG S NS j = true) :
@@ -186,22 +175,22 @@ theorem tRec_spec {T : ℕ → ℕ} {N : ℕ} {TG S : ℕ → ℕ} {NS j : ℕ}
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h
-  obtain ⟨ht, he⟩ := bIf_true h1
-  refine ⟨fun e => beq_true (ht (by rw [e]; rfl)), fun e => ?_, h2, fun g hg => ?_,
+  obtain ⟨ht, he⟩ := KC.Co2R3.Snd.bif_true h1
+  refine ⟨fun e => Nat.eq_of_beq_eq_true (ht (by rw [e]; rfl)), fun e => ?_, h2, fun g hg => ?_,
     fun e1 e2 => ?_⟩
-  · obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (he (beq_false e))
+  · obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (he (nbeqF e))
     obtain ⟨b, c⟩ := (bAnd_iff _ _).1 b
     obtain ⟨c, d⟩ := (bAnd_iff _ _).1 c
-    exact ⟨blt_true a, blt_true b, beq_true c, beq_true d⟩
+    exact ⟨lt_of_blt a, lt_of_blt b, Nat.eq_of_beq_eq_true c, Nat.eq_of_beq_eq_true d⟩
   · obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (allN_spec h3 g hg)
-    exact ⟨blt_true a, beq_true b⟩
+    exact ⟨lt_of_blt a, Nat.eq_of_beq_eq_true b⟩
   · have hc : bAnd(Nat.beq (cp (cd (T j)) (cd (T j))) idc, Bool.not (Nat.beq (cd (T j)) idc)) =
         true := by
       rw [show Nat.beq (cp (cd (T j)) (cd (T j))) idc = true by rw [e1]; exact Nat.beq_refl _,
-        beq_false e2]
+        nbeqF e2]
       rfl
-    obtain ⟨a, b⟩ := (bAnd_iff _ _).1 ((bIf_true h4).1 hc)
-    exact ⟨blt_true a, beq_true b⟩
+    obtain ⟨a, b⟩ := (bAnd_iff _ _).1 ((KC.Co2R3.Snd.bif_true h4).1 hc)
+    exact ⟨lt_of_blt a, Nat.eq_of_beq_eq_true b⟩
 
 theorem sRec_spec {S : ℕ → ℕ} {N : ℕ} {PI PII HL HLI : ℕ → ℕ} {j : ℕ}
     (h : sRec S N PI PII HL HLI j = true) :
@@ -213,9 +202,9 @@ theorem sRec_spec {S : ℕ → ℕ} {N : ℕ} {PI PII HL HLI : ℕ → ℕ} {j :
   obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h4, h5⟩ := (bAnd_iff _ _).1 h
-  refine ⟨fun g hg => ?_, blt_true h3, blt_true h4, fun e => ?_⟩
+  refine ⟨fun g hg => ?_, lt_of_blt h3, lt_of_blt h4, fun e => ?_⟩
   · obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (allN_spec h2 g hg)
-    exact ⟨blt_true a, beq_true b⟩
+    exact ⟨lt_of_blt a, Nat.eq_of_beq_eq_true b⟩
   · rw [e, Nat.beq_refl] at h5
     exact Bool.noConfusion h5
 
@@ -243,7 +232,7 @@ theorem r7_wL {PI PII : ℕ → ℕ} {π : ℕ → Equiv.Perm (Fin 63)} (hPI : �
   by_cases h : c % 2 = 0
   · rw [ite_eq_left h, show Nat.beq (c % 2) 0 = true by rw [h]; rfl]
     exact hPI _ (by omega)
-  · rw [ite_eq_right h, show Nat.beq (c % 2) 0 = false from beq_false h]
+  · rw [ite_eq_right h, show Nat.beq (c % 2) 0 = false from nbeqF h]
     exact hPII _ (by omega)
 
 theorem r7_wP {PI PII : ℕ → ℕ} {π : ℕ → Equiv.Perm (Fin 63)} (hPI : ∀ g < 2, R7 (PI g) (π g))

@@ -4,6 +4,10 @@ public import Certificates.Kernel.SporSch.Tits.Rank4193K
 public import Certificates.Certificate27580
 public import CFSG.Certificates.Kernel.Misc.TitsPiSound
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Certificates.Kernel.Misc.Tits.Pi7092
 
 public section
 
@@ -16,40 +20,12 @@ open CFSG.Monster.B.Co2.Native CFSG.Sporadic.Schreier.Tits CFSG.Certificates.Nat
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.Tits2268 CertificateChecks.KernelEvenBN
 open CFSG.Quasithin.F112S
 
-theorem sB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem mem_surv' {L : Array Level} {q : Array Nat → Bool} {x : Array Nat}
-    (h : x ∈ survivors5 1755 L q) : q x = true := by
-  simp only [survivors5, List.mem_flatMap, List.mem_filter, List.mem_map, List.mem_range] at h
-  obtain ⟨_, _, _, _, _, _, _, _, ⟨_, _, _⟩, hq⟩ := h
-  exact hq
-
-theorem all_congr' {l : List Nat} {F G : Nat → Bool} (h : ∀ y ∈ l, F y = G y) :
-    l.all F = l.all G := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun y hy => h y (List.mem_cons_of_mem a hy)]
-
-theorem allN_eq_all (n : Nat) (f : Nat → Bool) : allN n f = (List.range n).all f := by
-  rw [Bool.eq_iff_iff, List.all_eq_true]
-  constructor
-  · intro h y hy
-    exact CFSG.KS.allN_spec h y (List.mem_range.1 hy)
-  · intro h
-    exact CFSG.KS.Raw.allN_of_forall fun y hy => h y (List.mem_range.2 hy)
-
-theorem bIf_true (c e : Bool) : bIf(c, true, e) = (c || e) := by cases c <;> rfl
-
-theorem bIf_true' (c t : Bool) : bIf(c, t, true) = (!c || t) := by cases c <;> rfl
-
 theorem memB_eq (y : Nat) (l : List Nat) : memB y l = l.contains y := by
   induction l with
   | nil => rfl
   | cons x l ih =>
     change bIf(Nat.beq y x, true, memB y l) = _
-    rw [bIf_true, ih, List.contains_cons]
+    rw [CFSG.KC.B3M.mmBOr, ih, List.contains_cons]
     cases h : Nat.beq y x
     · have : (y == x) = false := by
         rw [beq_eq_false_iff_ne]
@@ -75,13 +51,7 @@ theorem forceL_eq (l : List Nat) (k : List Nat → Bool) : forceL l k = k l := b
   | nil => rfl
   | cons x l ih =>
     change strictB x (fun x' => forceL l (fun xs => k (x' :: xs))) = _
-    rw [sB_eq, ih]
-
-theorem blt_eq_decide (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
-
-theorem ble_eq_decide (a b : Nat) : Nat.ble a b = decide (a ≤ b) := by
-  rw [Bool.eq_iff_iff, Nat.ble_eq, decide_eq_true_iff]
+    rw [CFSG.KS.PF.strictB_eqP, ih]
 
 theorem searchK_eq (N : Nat) (m : Nat → Nat → Nat) :
     ∀ f sp lo, searchK N m f sp lo = search N m f sp lo := by
@@ -95,11 +65,11 @@ theorem searchK_eq (N : Nat) (m : Nat → Nat → Nat) :
           bIf(allR (fun s => Nat.ble y (m y s)) sp,
             forceL (y :: (sp ++ sp.map (m y))) (fun sp' => searchK N m f sp' (Nat.succ y)), true),
           true)))) = _
-    rw [allN_eq_all, search]
-    refine all_congr' fun y _ => ?_
-    rw [bIf_true, bIf_true, bIf_true', bIf_true', forceL_eq, ih, allR_eq, allR_eq, memB_eq,
-      blt_eq_decide]
-    simp only [blt_eq_decide, ble_eq_decide, Bool.or_assoc]
+    rw [CFSG.KS.Raw.Orb.allN_eq, search]
+    refine CFSG.all_congr_mem fun y _ => ?_
+    rw [CFSG.KC.B3M.mmBOr, CFSG.KC.B3M.mmBOr, CFSG.KC.B3M.tmBImp, CFSG.KC.B3M.tmBImp, forceL_eq, ih, allR_eq, allR_eq, memB_eq,
+      CFSG.KS.Raw.Orb.blt_dec]
+    simp only [CFSG.KS.Raw.Orb.blt_dec, CFSG.ble_dec, Bool.or_assoc]
 
 theorem search_congr (N : Nat) {m m' : Nat → Nat → Nat} (hm : ∀ i < N, ∀ j < N, m i j = m' i j) :
     ∀ f sp lo, (∀ s ∈ sp, s < N) → search N m f sp lo = search N m' f sp lo := by
@@ -109,12 +79,12 @@ theorem search_congr (N : Nat) {m m' : Nat → Nat → Nat} (hm : ∀ i < N, ∀
   | succ f ih =>
     intro sp lo hsp
     rw [search, search]
-    refine all_congr' fun y hy => ?_
+    refine CFSG.all_congr_mem fun y hy => ?_
     have hyN := List.mem_range.1 hy
     have e1 : (sp.all fun s => decide (m y s < N)) = sp.all fun s => decide (m' y s < N) :=
-      all_congr' fun s hs => by rw [hm y hyN s (hsp s hs)]
+      CFSG.all_congr_mem fun s hs => by rw [hm y hyN s (hsp s hs)]
     have e2 : (sp.all fun s => decide (y ≤ m y s)) = sp.all fun s => decide (y ≤ m' y s) :=
-      all_congr' fun s hs => by rw [hm y hyN s (hsp s hs)]
+      CFSG.all_congr_mem fun s hs => by rw [hm y hyN s (hsp s hs)]
     rw [e1, e2]
     cases hc : sp.all fun s => decide (m' y s < N)
     · simp
@@ -174,13 +144,13 @@ theorem rep_sg {i : Nat} (hi : i < 143) : CFSG.Monster.B.Co2.Rep 1755 invs[i]! (
   (CFSG.Monster.B.Co2.rep_permOfArr ((props.1 _ (invs_mem hi)).1)).1
 
 theorem sg_sq {i : Nat} (hi : i < 143) : sg i * sg i = 1 := by
-  have h2 := mem_surv' (L := titsSLevels) (q := isInv) (invs_mem hi)
+  have h2 := CertificateChecks.KernelSporSch.TitsInv.mem_surv (L := titsSLevels) (q := isInv) (invs_mem hi)
   simp only [isInv, Bool.and_eq_true] at h2
   exact CFSG.Monster.B.Co2.eq_of_eqA (CFSG.Monster.B.Co2.rep_compA (rep_sg hi) (rep_sg hi))
     CFSG.Monster.B.Co2.rep_idA h2.1
 
 theorem sg_ne_one {i : Nat} (hi : i < 143) : sg i ≠ 1 := by
-  have h2 := mem_surv' (L := titsSLevels) (q := isInv) (invs_mem hi)
+  have h2 := CertificateChecks.KernelSporSch.TitsInv.mem_surv (L := titsSLevels) (q := isInv) (invs_mem hi)
   simp only [isInv, Bool.and_eq_true, Bool.not_eq_true'] at h2
   intro h1
   have := (CFSG.Monster.B.Co2.eqA_iff (rep_sg hi) CFSG.Monster.B.Co2.rep_idA).2 h1
@@ -201,22 +171,6 @@ theorem sg_inj {i j : Nat} (hi : i < 143) (hj : j < 143) (h : sg i = sg j) : i =
     rw [(CFSG.Monster.B.Co2.eqA_iff (rep_sg hj) (rep_sg hi)).2 h.symm] at this
     exact Bool.false_ne_true this.symm
 
-theorem prodAt_eq' {i j : Nat} (hi : i < numInvs) (hj : j < numInvs) :
-    prodAt i j = prodIdx i j := by
-  unfold prodAt prodTab
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn,
-    getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
-
-theorem exists_of_allN_false {n : Nat} {f : Nat → Bool} (h : allN n f = false) :
-    ∃ i < n, f i = false := by
-  by_contra hc
-  have : allN n f = true := CFSG.KS.Raw.allN_of_forall fun i hi => by
-    cases hf : f i
-    · exact absurd ⟨i, hi, hf⟩ hc
-    · rfl
-  rw [h] at this
-  exact absurd this (by decide)
-
 theorem pt_IT {i x : Nat} (hi : i < 143) (hx : x < 1755) :
     pg 11 (mask 11) (IT i) x = ((sg i) ⟨x, hx⟩ : Nat) := by
   rw [← unpack_getT hx, ← invs_IT hi]
@@ -227,7 +181,7 @@ theorem groupS : ∃ G : Subgroup (Equiv.Perm (Fin 1755)),
     ∀ γ ∈ G, (∀ t < 5, ∀ h : (baseArr 1755 titsSBase)[t]! < 1755,
       γ ⟨(baseArr 1755 titsSBase)[t]!, h⟩ = ⟨(baseArr 1755 titsSBase)[t]!, h⟩) → γ = 1 := by
   obtain ⟨G, hmem, hsep⟩ := chain_group bindsS TitsS.head TitsS.hl (NS := 220) (CH := 8)
-    (by norm_num) TitsS.hs CertificateChecks.Batch27580.ndS
+    (by norm_num) TitsS.hs TitsCentral.ndSc
   exact ⟨G, fun i hi => (hmem _ _ (rep_sg hi)).1 (props.1 _ (invs_mem hi)).2, hsep⟩
 
 theorem base_fix_of {A B C : Nat} {f g h : Equiv.Perm (Fin 1755)} {L : Array Nat}
@@ -238,7 +192,7 @@ theorem base_fix_of {A B C : Nat} {f g h : Equiv.Perm (Fin 1755)} {L : Array Nat
     ∀ t < 5, ∀ hb : L[t]! < 1755, (h⁻¹ * (f * g)) ⟨L[t]!, hb⟩ = ⟨L[t]!, hb⟩ := by
   intro t ht hb
   have e := allN_spec hb0 t ht
-  rw [sB_eq, ← hBP t ht, Nat.beq_eq] at e
+  rw [CFSG.KS.PF.strictB_eqP, ← hBP t ht, Nat.beq_eq] at e
   rw [hB _ hb, hA _ (g _).2, hC _ hb] at e
   rw [Equiv.Perm.mul_apply, Equiv.Perm.inv_eq_iff_eq, Equiv.Perm.mul_apply]
   exact Fin.ext e
@@ -319,9 +273,10 @@ theorem prodAt_eq_mulT {i j : Nat} (hi : i < 143) (hj : j < 143) : prodAt i j = 
       rwa [show Nat.add 108 (i - 108) = i by change 108 + (i - 108) = i; omega] at this
   have hp : CFSG.Monster.B.Co2.Rep 1755 (compA 1755 invs[i]! invs[j]!) (sg i * sg j) :=
     CFSG.Monster.B.Co2.rep_compA (rep_sg hi) (rep_sg hj)
-  rw [prodAt_eq' (by rw [numInvs_eq]; exact hi) (by rw [numInvs_eq]; exact hj), prodIdx]
+  rw [CFSG.Quasithin.F112S.prodAt_eq (by rw [numInvs_eq]; exact hi) (by rw [numInvs_eq]; exact hj), prodIdx]
+  dsimp only
   unfold pcK at hc
-  rw [sB_eq, sB_eq, sB_eq] at hc
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hc
   cases hlt : Nat.blt (mulT i j) 143
   · rw [hlt] at hc
     change bAnd(Nat.beq (mulT i j) 143, bIf(Nat.beq i j, true, movedK (IT i) (IT j))) = true at hc
@@ -345,7 +300,7 @@ theorem invsOK_k : invsOK = true := by
   intro i hi
   have hi' : i < 143 := by rw [← numInvs_eq]; exact hi
   have e : invs[i] = invs[i]! := (getElem!_pos invs i hi).symm
-  rw [e, (props.1 _ (invs_mem hi')).1, mem_surv' (L := titsSLevels) (q := isInv) (invs_mem hi')]
+  rw [e, (props.1 _ (invs_mem hi')).1, CertificateChecks.KernelSporSch.TitsInv.mem_surv (L := titsSLevels) (q := isInv) (invs_mem hi')]
   rfl
 
 theorem invsDistinct_k : invsDistinct = true := by
@@ -393,9 +348,6 @@ theorem search_k : search numInvs prodAt 6 [] 0 = true := by
     (by simp), ← searchK_eq]
   exact ch4193srch
 
-theorem piArr_eq : CFSG.Quasithin.titsPiArr = unpack 1755 11 CertificateChecks.KernelMisc.TitsPi.P :=
-  CFSG.KC.TitsPi.cmpL_sound CertificateChecks.KernelMisc.TitsPi.bind
-
 theorem outerOK_k : outerOK = true := by
   have cP := (CertificateChecks.KernelSpor.Tits2264.permC_spec CertificateChecks.KernelMisc.TitsPi.perm).2.1
   obtain ⟨-, -, -, rP⟩ := canonK_facts cP
@@ -412,9 +364,9 @@ theorem outerOK_k : outerOK = true := by
   rw [Bool.not_eq_true', Bool.eq_false_iff]
   intro he
   have e := CFSG.Monster.B.Co2.allLt_spec he hx
-  rw [beq_iff_eq, CFSG.Monster.B.Co2.idA_get hx, CFSG.Monster.B.Co2.compA_get hx,
-    CFSG.Monster.B.Co2.compA_get hx, piArr_eq, unpack_getT hx, (hg _ (rP x hx)).1,
-    CFSG.Monster.B.Co2.compA_get (hg _ (rP x hx)).2, unpack_getT (hg _ (rP x hx)).2,
+  rw [beq_iff_eq, CFSG.Monster.B.Co2.idA_get hx, OddCore.compA_get hx,
+    OddCore.compA_get hx, KernelMisc.TitsJ47.pi_eq, unpack_getT hx, (hg _ (rP x hx)).1,
+    OddCore.compA_get (hg _ (rP x hx)).2, unpack_getT (hg _ (rP x hx)).2,
     (hg _ (rP _ (hg _ (rP x hx)).2)).1] at e
   change Nat.beq (gpt 11 (mask 11) t0 t1 t2 t3 t4 (pg 11 (mask 11) CertificateChecks.KernelMisc.TitsPi.P
     (gpt 11 (mask 11) t0 t1 t2 t3 t4 (pg 11 (mask 11) CertificateChecks.KernelMisc.TitsPi.P x)))) x =

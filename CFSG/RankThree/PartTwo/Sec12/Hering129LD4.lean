@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorusLayer
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL1
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL3Model
 import CFSG.LieType.SteinbergBROddLinearThreeParabolic
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -18,24 +20,6 @@ open CFSG.RankThree.PartTwo.Sec19 CFSG.RankThree.PartTwo.Sec11 CFSG.RankThree.Pa
 open CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof CFSG.LieType.Chevalley
 
 section Arith
-
-theorem eq_of_sl3Order_eq' {s t : ℕ} (hs : 2 ≤ s) (ht : 2 ≤ t)
-    (h : s ^ 3 * ((s ^ 2 - 1) * (s ^ 3 - 1)) = t ^ 3 * ((t ^ 2 - 1) * (t ^ 3 - 1))) : s = t := by
-  rw [← mul_assoc, ← mul_assoc] at h
-  rcases lt_trichotomy s t with hst | hst | hst
-  · exact absurd h (KFacts.sl3Order_lt (by omega) hst).ne
-  · exact hst
-  · exact absurd h.symm (KFacts.sl3Order_lt (by omega) hst).ne
-
-theorem two_pow_mod_three_of_even {m : ℕ} (h : Even m) : 2 ^ m % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := h
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_of_odd {m : ℕ} (h : Odd m) : 2 ^ m % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := h
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 end Arith
 
@@ -55,11 +39,11 @@ theorem d4_layer_threeA (P : D4Par n X σ) (hn : 2 ≤ n) {z : C0 σ} (hx : IsCl
     have hq4 : 4 ≤ 2 ^ n := by
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-    have hFc : Nat.card F = 2 ^ n := eq_of_sl3Order_eq' (by omega) (by omega) hcard
+    have hFc : Nat.card F = 2 ^ n := LocalAnalysis.GLTheoremA.CatB.SL3Tor.sl_card_inj (by omega) (by omega) hcard
     have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) F) :=
       (CFSG.RankThree.Classical2.isQuasisimple_specialLinearGroup (by norm_num)).1
     refine ⟨Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective, ?_⟩
-    refine ⟨F, hFf, hFfin, Or.inl ⟨hFc, two_pow_mod_three_of_even hev, ⟨?_⟩⟩⟩
+    refine ⟨F, hFf, hFfin, Or.inl ⟨hFc, two_pow_mod_three_even hev, ⟨?_⟩⟩⟩
     exact e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F)
   · obtain ⟨F, hFf, hF, e, -⟩ := layer_unitary_model P hn hodd hx
     have hq2 : 2 < 2 ^ n := lt_of_lt_of_le (by norm_num)
@@ -67,7 +51,7 @@ theorem d4_layer_threeA (P : D4Par n X σ) (hn : 2 ≤ n) {z : C0 σ} (hx : IsCl
     have hperf : Group.IsPerfect ↥(CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 n F 3) :=
       KFacts.isPerfect_unitarySU_three hF hq2
     refine ⟨Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective, ?_⟩
-    refine ⟨F, hFf, hF.finite, Or.inr ⟨?_, two_pow_mod_three_of_odd hodd, ⟨?_⟩⟩⟩
+    refine ⟨F, hFf, hF.finite, Or.inr ⟨?_, two_pow_mod_three_odd hodd, ⟨?_⟩⟩⟩
     · rw [hF.card, ← pow_mul, mul_comm]
     · exact e.trans (MulEquiv.subgroupCongr
         (show CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 n F 3 =
@@ -89,7 +73,7 @@ theorem d4_isThreeA (P : D4Par n X σ) (hn : 2 ≤ n) {z : C0 σ} (hzA : z ∈ A
     · show inSubgroup perfectResidual ((⊤ : Subgroup (C0 σ)) ⊓
         Subgroup.centralizer ({z} : Set (C0 σ))) ≤ _
       rw [top_inf_eq]
-      exact inSubgroup_perfectResidual_le_commutator' _
+      exact Sec21.U4Lines.inSubgroup_perfectResidual_le_commutator _
     · have hle : layerSub σ z ≤ (⊤ : Subgroup (C0 σ)) ⊓
           Subgroup.centralizer ({z} : Set (C0 σ)) := by
         refine le_inf le_top ?_
@@ -121,7 +105,7 @@ theorem d4_resCent_threeB (P : D4Par n X σ) (hn : 2 ≤ n) {t : C0 σ} (htB : t
   · show inSubgroup perfectResidual ((⊤ : Subgroup (C0 σ)) ⊓
       Subgroup.centralizer ({t} : Set (C0 σ))) ≤ _
     rw [top_inf_eq]
-    exact (inSubgroup_perfectResidual_le_commutator' _).trans
+    exact (Sec21.U4Lines.inSubgroup_perfectResidual_le_commutator _).trans
       (centralizer_comm_le_asub σ n P.one_le P.card P.frob htB ht3 ht1)
   · have hperf : Group.IsPerfect ↥(Asub σ) := (isQuasisimple_d4ShortSL2 P.sigma_pow_three hX4).1
     have hle : Asub σ ≤ (⊤ : Subgroup (C0 σ)) ⊓ Subgroup.centralizer ({t} : Set (C0 σ)) := by

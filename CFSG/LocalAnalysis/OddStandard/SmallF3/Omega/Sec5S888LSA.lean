@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Ctx
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -50,25 +53,6 @@ section Ctx
 
 variable [Finite G] {t : G} {L S : Subgroup G} {z r : G} {B A K₁ K₂ : Subgroup G} {h : G}
 
-omit [Finite G] in
-private theorem l515S_twoRes_le (H : Subgroup G) : twoRes H ≤ H := by
-  rw [twoRes]
-  exact (Subgroup.closure_le H).mpr fun _ hx => hx.1
-
-theorem l515S_sup_le_L (c : Sec5HCtx G t L S z r B A K₁ K₂ h) : K₁ ⊔ K₂ ≤ L := by
-  rw [c.prod]
-  exact (l515S_twoRes_le _).trans inf_le_left
-
-omit [Finite G] in
-private theorem l515S_sq_of_orderOf {d : G} (hd : orderOf d = 2) : d * d = 1 := by
-  rw [← pow_two, ← hd, pow_orderOf_eq_one]
-
-omit [Finite G] in
-private theorem l515S_ne_one_of_orderOf {d : G} (hd : orderOf d = 2) : d ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hd
-  omega
-
 theorem l515S_tclass_K34 (h37 : Asc82Lemma37) (h514 : Asc82Lemma514)
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h) {d : G} (hd2 : orderOf d = 2) (hdz : d ≠ z)
     (hd : d ∈ CFSG.conjugate K₁ h ⊔ CFSG.conjugate K₂ h) :
@@ -83,7 +67,7 @@ theorem l515S_tclass_K34 (h37 : Asc82Lemma37) (h514 : Asc82Lemma514)
   have hdq : d ∈ Kfam5 K₁ K₂ h 2 ⊔ Kfam5 K₁ K₂ h 3 := by rw [hK2, hK3]; exact hd
   have htq : t ∈ Kfam5 K₁ K₂ h 2 ⊔ Kfam5 K₁ K₂ h 3 := by rw [hK2, hK3]; exact c.t_mem_sup₃₄
   obtain ⟨y, hy, hyd⟩ := hq.pair_invol_conj h23 htq c.t_mul_self c.t_ne_one (c.t_ne_z h37) hdq
-    (l515S_sq_of_orderOf hd2) (l515S_ne_one_of_orderOf hd2) hdz
+    (mul_self_eq_one_of_orderOf_eq_two hd2) (Solomon75.sca_ne_one hd2) hdz
   have hcent : ∀ l : Fin 4, l ≠ 2 → l ≠ 3 → Kfam5 K₁ K₂ h l ≤ centralizer ({y} : Set G) :=
     fun l hl2 hl3 => hq.le_centralizer_of_mem_pair hl2 hl3 hy
   have hK1y : K₁ ≤ centralizer ({y} : Set G) := hK0 ▸ hcent 0 (by decide) (by decide)
@@ -101,14 +85,14 @@ theorem l515S_tclass_K34 (h37 : Asc82Lemma37) (h514 : Asc82Lemma514)
   · simp [Gamma5]
   · simp [Gamma5]
   · intro w hw
-    rw [sec5b_mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have hwc : y * w * y⁻¹ = w := by
       have hw' : w ∈ centralizer ({y} : Set G) := (sup_le hK1y hK2y) hw
       have := Subgroup.mem_centralizer_singleton_iff.mp hw'
       calc y * w * y⁻¹ = (w * y) * y⁻¹ := by rw [this]
         _ = w := by group
     rw [hwc]
-    exact l515S_sup_le_L c hw
+    exact l16a_sup_le_L c hw
 
 theorem l515S_tclass_K12 (h37 : Asc82Lemma37) (h514 : Asc82Lemma514)
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h) {d : G} (hd2 : orderOf d = 2) (hdz : d ≠ z)
@@ -139,7 +123,7 @@ theorem l515S_tclass_K12 (h37 : Asc82Lemma37) (h514 : Asc82Lemma514)
       _ = z := by rw [hhz]; group
   have hsq : h⁻¹ * t * h ∈ Kfam5 K₁ K₂ h 0 ⊔ Kfam5 K₁ K₂ h 1 := by rw [hK0, hK1]; exact c.h_t
   obtain ⟨y, hy, hyd⟩ := hq.pair_invol_conj h01 hsq hs2 hs1 hsz hdq
-    (l515S_sq_of_orderOf hd2) (l515S_ne_one_of_orderOf hd2) hdz
+    (mul_self_eq_one_of_orderOf_eq_two hd2) (Solomon75.sca_ne_one hd2) hdz
   have hcent : ∀ l : Fin 4, l ≠ 0 → l ≠ 1 → Kfam5 K₁ K₂ h l ≤ centralizer ({y} : Set G) :=
     fun l hl0 hl1 => hq.le_centralizer_of_mem_pair hl0 hl1 hy
   have hK3y : CFSG.conjugate K₁ h ≤ centralizer ({y} : Set G) :=
@@ -166,7 +150,7 @@ theorem l515S_tclass_K12 (h37 : Asc82Lemma37) (h514 : Asc82Lemma514)
   · have := hq.ne (i := 2) (j := 3) (by decide)
     rwa [hK2, hK3] at this
   · intro w hw
-    rw [sec5b_mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have hwy : y * w * y⁻¹ = w := by
       have hw' : w ∈ centralizer ({y} : Set G) := (sup_le hK3y hK4y) hw
       have := Subgroup.mem_centralizer_singleton_iff.mp hw'
@@ -174,12 +158,12 @@ theorem l515S_tclass_K12 (h37 : Asc82Lemma37) (h514 : Asc82Lemma514)
         _ = w := by group
     have hwh : h * w * h⁻¹ ∈ K₁ ⊔ K₂ := by
       rw [← sec5b_conjugate_sup K₁ K₂ h] at hw
-      exact sec5b_mem_conjugate_iff.mp hw
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hw
     have : (h * y) * w * (h * y)⁻¹ = h * w * h⁻¹ := by
       calc (h * y) * w * (h * y)⁻¹ = h * (y * w * y⁻¹) * h⁻¹ := by group
         _ = h * w * h⁻¹ := by rw [hwy]
     rw [this]
-    exact l515S_sup_le_L c hwh
+    exact l16a_sup_le_L c hwh
 
 theorem l515S_tclass (h37 : Asc82Lemma37) (h514 : Asc82Lemma514)
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h) {d : G} (hd2 : orderOf d = 2) (hdz : d ≠ z)

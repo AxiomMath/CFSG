@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotNeighbourStandardB
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerT
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotAutD
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotAutDY
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,13 +18,6 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Che
 section General
 
 variable {M : Type*} [Group M]
-
-theorem subgroupOf_le_centralizer_subgroupOf {Y D C : Subgroup M}
-    (h : Y ≤ centralizer (D : Set M)) : Y.subgroupOf C ≤ centralizer (D.subgroupOf C : Set C) := by
-  intro y hy
-  rw [mem_centralizer_iff]
-  intro d hd
-  exact Subtype.ext (mem_centralizer_iff.1 (h (mem_subgroupOf.1 hy)) d (mem_subgroupOf.1 hd))
 
 theorem isSimpleGroup_map_conj {D : Subgroup M} [IsSimpleGroup D] (n : M) :
     IsSimpleGroup (D.map (MulAut.conj n).toMonoidHom) :=
@@ -117,9 +113,9 @@ theorem centralizer_thetaTorus_conj_subgroupOf (hf2 : 2 ≤ f) (hk : Nat.card k 
           (graphFixedRootGroup TwistTag.E6 K σ) := by
   have hf : 1 ≤ f := by omega
   have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
-  refine centralizer_subgroupOf_eq_sup (map_conj_le (thetaTorus_le_C0 hf hk hK hσ) n.2)
-    (map_conj_le (thetaTorus_le_C0 hf hk hK hσ) n.2)
-    (map_conj_le (su6Levi_le_graphFixedRootGroup σ) n.2) ?_
+  refine centralizer_subgroupOf_eq_sup (MaxTorusPart.map_conj_le (thetaTorus_le_C0 hf hk hK hσ) n.2)
+    (MaxTorusPart.map_conj_le (thetaTorus_le_C0 hf hk hK hσ) n.2)
+    (MaxTorusPart.map_conj_le (su6Levi_le_graphFixedRootGroup σ) n.2) ?_
   rw [centralizer_map_conj_inf n.2, (centralizer_thetaTorus_inf_eq hf2 hk hK hσ).1,
     Subgroup.map_sup]
 
@@ -133,7 +129,7 @@ theorem isQuasisimple_su6Levi_conj_subgroupOf (hf : 1 ≤ f) (hk : Nat.card k = 
   have := isPerfect_su6Levi hf hk hK hσ
   have := isSimpleGroup_map_conj (D := su6Levi σ) (n : ModGL TwistTag.E6.tag K)
   have := isPerfect_map_conj (D := su6Levi σ) (n : ModGL TwistTag.E6.tag K)
-  exact isQuasisimple_subgroupOf (map_conj_le (su6Levi_le_graphFixedRootGroup σ) n.2)
+  exact isQuasisimple_subgroupOf (MaxTorusPart.map_conj_le (su6Levi_le_graphFixedRootGroup σ) n.2)
 
 end Data
 
@@ -154,8 +150,8 @@ theorem neighbour_layer_2E6_X (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
   subst hX hDe
   exact ⟨(F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e
       (centralizer_thetaTorus_subgroupOf hf2 hk hK hσ)
-      (subgroupOf_le_centralizer_subgroupOf (centralizer_thetaTorus_inf_eq hf2 hk hK hσ).2.2)
-      (subgroupOf_le_centralizer_subgroupOf (thetaTorus_le_centralizer_self _))
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (centralizer_thetaTorus_inf_eq hf2 hk hK hσ).2.2)
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (thetaTorus_le_centralizer_self _))
       (isQuasisimple_su6Levi_subgroupOf hf hk hK hσ)).symm,
     isQuasisimple_map_symm e (isQuasisimple_su6Levi_subgroupOf hf hk hK hσ)⟩
 
@@ -174,9 +170,9 @@ theorem neighbour_layer_2E6_conj (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
   subst hX hDe
   exact ⟨(F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e
       (centralizer_thetaTorus_conj_subgroupOf hf2 hk hK hσ w)
-      (subgroupOf_le_centralizer_subgroupOf (map_conj_le_centralizer_map_conj
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (map_conj_le_centralizer_map_conj
         (centralizer_thetaTorus_inf_eq hf2 hk hK hσ).2.2 _))
-      (subgroupOf_le_centralizer_subgroupOf (map_conj_le_centralizer_map_conj
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (map_conj_le_centralizer_map_conj
         (thetaTorus_le_centralizer_self _) _))
       (isQuasisimple_su6Levi_conj_subgroupOf hf hk hK hσ w)).symm,
     isQuasisimple_map_symm e (isQuasisimple_su6Levi_conj_subgroupOf hf hk hK hσ w)⟩
@@ -193,8 +189,8 @@ theorem neighbour_layer_2E6_Y (hf2 : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
   subst hX hDe
   exact ⟨(F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e
       (centralizer_shortRootTorus_subgroupOf hf2 hk hK hσ)
-      (subgroupOf_le_centralizer_subgroupOf (centralizer_w1Torus_inf_eq hf2 hk hK hσ (k := k)).2.1)
-      (subgroupOf_le_centralizer_subgroupOf (w1Complement_le_centralizer_self σ))
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (centralizer_w1Torus_inf_eq hf2 hk hK hσ (k := k)).2.1)
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (w1Complement_le_centralizer_self σ))
       (isQuasisimple_omegaMinusLevi_subgroupOf hf hK hσ)).symm,
     isQuasisimple_map_symm e (isQuasisimple_omegaMinusLevi_subgroupOf hf hK hσ)⟩
 
@@ -238,8 +234,8 @@ theorem neighbour_standard_2E6_X (hset : SeitzSetting G L) (hf2 : 2 ≤ f)
   exact neighbour_standard_of_centralizer_eq_sup_gen hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_twistedE6 hset hf hK hσ e htC ht) e
     (centralizer_thetaTorus_subgroupOf hf2 hk hK hσ)
-    (subgroupOf_le_centralizer_subgroupOf (centralizer_thetaTorus_inf_eq hf2 hk hK hσ).2.2)
-    (subgroupOf_le_centralizer_subgroupOf (thetaTorus_le_centralizer_self _))
+    (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (centralizer_thetaTorus_inf_eq hf2 hk hK hσ).2.2)
+    (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (thetaTorus_le_centralizer_self _))
     (isQuasisimple_su6Levi_subgroupOf hf hk hK hσ)
     (fun β hβX hβD n hβn => eq_one_of_fix_su6Levi hf2 hk hK hσ β
       (fun x hx => hβX x (mem_subgroupOf.2 hx)) (fun x hx => hβD x (mem_subgroupOf.2 hx)) n hβn)
@@ -273,9 +269,9 @@ theorem neighbour_standard_2E6_conj (hset : SeitzSetting G L) (hf2 : 2 ≤ f)
   exact neighbour_standard_of_centralizer_eq_sup_gen hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_twistedE6 hset hf hK hσ e htC ht) e
     (centralizer_thetaTorus_conj_subgroupOf hf2 hk hK hσ w)
-    (subgroupOf_le_centralizer_subgroupOf (map_conj_le_centralizer_map_conj
+    (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (map_conj_le_centralizer_map_conj
       (centralizer_thetaTorus_inf_eq hf2 hk hK hσ).2.2 _))
-    (subgroupOf_le_centralizer_subgroupOf (map_conj_le_centralizer_map_conj
+    (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (map_conj_le_centralizer_map_conj
       (thetaTorus_le_centralizer_self _) _))
     (isQuasisimple_su6Levi_conj_subgroupOf hf hk hK hσ w)
     (fun β hβX hβD n hβn => eq_one_of_fix_su6Levi_conj hf2 hk hK hσ w β
@@ -335,8 +331,8 @@ theorem neighbour_standard_2E6_Y (hset : SeitzSetting G L) (hf2 : 2 ≤ f)
   exact neighbour_standard_of_centralizer_eq_sup_gen hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_twistedE6 hset hf hK hσ e htC ht) e
     (centralizer_shortRootTorus_subgroupOf hf2 hk hK hσ)
-    (subgroupOf_le_centralizer_subgroupOf (centralizer_w1Torus_inf_eq hf2 hk hK hσ).2.1)
-    (subgroupOf_le_centralizer_subgroupOf (w1Complement_le_centralizer_self σ))
+    (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (centralizer_w1Torus_inf_eq hf2 hk hK hσ).2.1)
+    (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (w1Complement_le_centralizer_self σ))
     (isQuasisimple_omegaMinusLevi_subgroupOf hf hK hσ)
     (fun β hβX hβD n hβn => eq_one_of_fix_omegaMinusLevi hf2 hk hK hσ β
       (fun x hx => hβX x (mem_subgroupOf.2 hx)) (fun x hx => hβD x (mem_subgroupOf.2 hx)) n hβn)
@@ -379,9 +375,9 @@ theorem exists_neighbour_standard_2E6_X (hset : SeitzSetting G L) (hf2 : 2 ≤ f
   have htX : t ∈ centralizer (X : Set G) := centralizer_le hXL htC
   have hDX : D ≤ centralizer (X : Set G) := le_centralizer_iff.1
     (F4Pilot.map_le_centralizer_map _ (F4Pilot.map_le_centralizer_map _
-      (subgroupOf_le_centralizer_subgroupOf (centralizer_thetaTorus_inf_eq hf2 hk hK hσ).2.2)))
-  have hDt : D ≤ centralizer ({t} : Set G) := hDL.trans (le_centralizer_of_mem_centralizer htC)
-  have hlie : LieModel D .PSU 6 2 f := lieModel_of_mulEquiv
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (centralizer_thetaTorus_inf_eq hf2 hk hK hσ).2.2)))
+  have hDt : D ≤ centralizer ({t} : Set G) := hDL.trans (le_centralizer_singleton_of_mem htC)
+  have hlie : LieModel D .PSU 6 2 f := LieModel.of_mulEquiv
     ((subgroupOfEquivOfLe (su6Levi_le_graphFixedRootGroup σ)).symm.trans
       ((((su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).equivMapOfInjective
         e.symm.toMonoidHom e.symm.injective).trans
@@ -430,8 +426,8 @@ theorem exists_neighbour_standard_2E6_Y (hset : SeitzSetting G L) (hf2 : 2 ≤ f
     F4Pilot.map_le_centralizer_map _ (F4Pilot.map_le_centralizer_map _ (by
       rw [centralizer_shortRootTorus_subgroupOf hf2 hk hK hσ]
       exact le_sup_right))
-  have hDt : D ≤ centralizer ({t} : Set G) := hDL.trans (le_centralizer_of_mem_centralizer htC)
-  have hlie : LieModel D .POmegaMinus 4 2 f := lieModel_of_mulEquiv
+  have hDt : D ≤ centralizer ({t} : Set G) := hDL.trans (le_centralizer_singleton_of_mem htC)
+  have hlie : LieModel D .POmegaMinus 4 2 f := LieModel.of_mulEquiv
     ((subgroupOfEquivOfLe (omegaMinusLevi_le_graphFixedRootGroup σ)).symm.trans
       ((((omegaMinusLevi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ)).equivMapOfInjective
         e.symm.toMonoidHom e.symm.injective).trans

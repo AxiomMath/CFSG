@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.PrimeCore
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic
 
 public section
 

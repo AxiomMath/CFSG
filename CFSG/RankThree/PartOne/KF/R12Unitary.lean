@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF.R12Lin
 public import CFSG.RankThree.PartOne.KF.R12TwoLift
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
 public import CFSG.RankThree.PartOne.KF.ToralQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -360,7 +361,7 @@ theorem exists_eigenspace_ne_bot {ζ : K} (hζ : IsPrimitiveRoot ζ 5) (a : GL (
   have hu5 : u 5 = 0 := by
     have h1 : Q 5 = Polynomial.X ^ 5 - 1 := prod_range_X_sub_C hζ
     simp only [u, h1, map_sub, map_pow, Polynomial.aeval_X, map_one]
-    simp [hN w]
+    rw [LinearMap.sub_apply, hN w, one_apply_eq_self, sub_self]
   have hustep : ∀ k, u (k + 1) =
       (toL a - ζ ^ k • (LinearMap.id : (Fin 5 → K) →ₗ[K] (Fin 5 → K))) (u k) := by
     intro k
@@ -396,7 +397,7 @@ theorem mem_scalars_of_toL_eq (a : GL (Fin 5) K) (c : K) (h : ∀ v, toL a v = c
     refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
     have := h v
     rw [toL_apply] at this
-    simp [Matrix.toLin'_apply, this]
+    simp [this]
   have hc0 : c ≠ 0 := by
     rintro rfl
     rw [zero_smul] at hM
@@ -724,3 +725,37 @@ theorem toral_conj_of_contains (hU : UnitaryFieldData 2 f K) (h5 : 5 ∣ 2 ^ f +
 end PLevel
 
 end CFSG.RankThree.PartOne.KFU
+
+end
+
+namespace CFSG.RankThree.PartOne.KFOUT3
+open CFSG
+open CFSG.RankThree.PartOne
+open CFSG.RankThree.PartOne.KFU
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+variable {f : ℕ} {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem scalarsU_le_torus (hU : UnitaryFieldData 2 f K) :
+    scalarsU K f ≤ (torusSU 5 5 K).subgroupOf (unitarySU 2 f K 5) := by
+  intro w hw
+  have hw' : (w : GL (Fin 5) K) ∈ StatedScalars (Fin 5) K := Subgroup.mem_subgroupOf.mp hw
+  obtain ⟨c, hc⟩ := hw'
+  have hdet := ((mem_unitarySU_iff hU).mp w.2).1
+  have hc5 : c ^ 5 = 1 := by
+    rw [← hc] at hdet
+    have h2 : ((Matrix.GeneralLinearGroup.scalar (Fin 5) c : GL (Fin 5) K) :
+        Matrix (Fin 5) (Fin 5) K) = (c : K) • (1 : Matrix (Fin 5) (Fin 5) K) := by
+      simp [Matrix.GeneralLinearGroup.scalar, Matrix.smul_one_eq_diagonal]
+    rw [h2, det_smul_one_five] at hdet
+    exact Units.ext (by simpa using hdet)
+  have h1 : Matrix.GeneralLinearGroup.scalar (Fin 5) c = diagU (fun _ => c) := by
+    apply Units.ext
+    rw [diagU_val]
+    simp [Matrix.GeneralLinearGroup.scalar]
+  rw [Subgroup.mem_subgroupOf, ← hc, h1]
+  exact mem_torusSU_iff.mpr ⟨fun _ => c, fun _ => hc5, by simp [Finset.prod_const, hc5], rfl⟩
+
+end CFSG.RankThree.PartOne.KFOUT3

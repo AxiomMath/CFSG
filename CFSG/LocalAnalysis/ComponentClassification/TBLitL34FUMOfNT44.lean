@@ -43,7 +43,7 @@ theorem l34_center_card_sixteen_false {G : Type} [Group G] [Finite G] [IsSimpleG
     fun z hz => CFSG.ComponentClassification.GSThmB.three_le_pRank_centralizer_of_not_catalog
       hnonab hnotCat z hz
   have hIL2 : CFSG.GH74.GLS.IsIL2Pair x L := ⟨hx, hL.1, hL.2⟩
-  have hperf := CFSG.ComponentClassification.UnbalancedCorr.commutator_eq_of_isPComponent
+  have hperf := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn
     hL.1 hL.2
   have hIndex : (CFSG.pPrimeCore 2 ↥L).index = 322560 :=
     (CFSG.ComponentClassification.GrSLit.L34GM.card_center_of_index hperf hLie).mpr h16
@@ -82,7 +82,7 @@ theorem l34_zStar_ratio_false {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     exact hratio
   have hOpos : 0 < Nat.card ↥(CFSG.pPrimeCore 2 ↥L) := Nat.card_pos
   have hcenter : Nat.card ↥(Subgroup.center (↥L ⧸ CFSG.pPrimeCore 2 ↥L)) = 16 := by
-    have hcard := CFSG.ComponentClassification.GrSLit.L34GM.card_fusionZStar_eq (↥L)
+    have hcard := GrSLit.GrS4.card_fusionZStar (↥L)
     have h' : Nat.card ↥(CFSG.pPrimeCore 2 ↥L) *
         Nat.card ↥(Subgroup.center (↥L ⧸ CFSG.pPrimeCore 2 ↥L)) =
         Nat.card ↥(CFSG.pPrimeCore 2 ↥L) * 16 := by

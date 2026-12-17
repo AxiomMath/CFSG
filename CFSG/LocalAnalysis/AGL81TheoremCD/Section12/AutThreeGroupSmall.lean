@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 import CFSG.Monster.B.TwoA.Base.ElemAut
 import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,7 +30,7 @@ private theorem exists_frattiniQuotient_coordinates {W : Type*} [Group W] [Finit
   · have h9 : (9 : ℕ) = 3 ^ 2 := by norm_num
     rw [hcard, h9] at hsmall
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).mp hsmall
-  · exact CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  · exact nonempty_mulEquiv_of_elementary
       (fun a b => hcomm.is_comm.comm a b) hpow hcard
 
 private theorem card_GL_fin_le_two (d : ℕ) (hd : d ≤ 2) :

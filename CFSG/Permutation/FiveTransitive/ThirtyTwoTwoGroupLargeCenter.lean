@@ -16,7 +16,7 @@ private theorem free_of_min_support
     (R : Subgroup (Equiv.Perm X)) (htrans : IsPretransitive R X)
     (hZ : 16 ≤ Nat.card (Subgroup.center R))
     (K : Subgroup (Equiv.Perm X)) (hKR : K ≤ R)
-    (hmin : ∀ k : K, k ≠ 1 → 27 ≤ k.val.support.card) :
+    (hmin : ∀ k : K, k ≠ 1 → 27 ≤ k.val.supportFinset.card) :
     ∀ (k : K) (x : X), k • x = x → k = 1 := by
   intro k x hx
   by_contra hk
@@ -37,8 +37,8 @@ private theorem free_of_min_support
   rw [Nat.card_eq_fintype_card (α := Function.fixedPoints k.val),Equiv.Perm.card_fixedPoints,k.val.sum_cycleType,
     ← Nat.card_eq_fintype_card (α := X),hX] at hb
   have hm := hmin k hk
-  have hle : k.val.support.card ≤ 32 := by
-    have hh := Finset.card_le_univ k.val.support
+  have hle : k.val.supportFinset.card ≤ 32 := by
+    have hh := Finset.card_le_univ k.val.supportFinset
     rwa [← Nat.card_eq_fintype_card,hX] at hh
   omega
 
@@ -47,7 +47,7 @@ theorem card_le_thirty_two
     (R : Subgroup (Equiv.Perm X)) (htrans : IsPretransitive R X)
     (hZ : 16 ≤ Nat.card (Subgroup.center R))
     (K : Subgroup (Equiv.Perm X)) (hKR : K ≤ R)
-    (hmin : ∀ k : K, k ≠ 1 → 27 ≤ k.val.support.card) : Nat.card K ≤ 32 := by
+    (hmin : ∀ k : K, k ≠ 1 → 27 ≤ k.val.supportFinset.card) : Nat.card K ≤ 32 := by
   have hn : Nonempty X := Finite.card_pos_iff.mp (by omega)
   obtain ⟨x⟩ := hn
   have hb := Nat.card_le_card_of_injective (fun k : K => k • x)

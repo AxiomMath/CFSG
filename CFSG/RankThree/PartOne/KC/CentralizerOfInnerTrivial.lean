@@ -38,26 +38,12 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartOne
-
-theorem conj_injective_of_center_eq_bot {T : Type*} [Group T] (hZ : Subgroup.center T = ⊥) :
-    Function.Injective (MulAut.conj : T →* MulAut T) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center T := Subgroup.mem_center_iff.2 fun t => by
-    have ht := congrArg (fun φ : MulAut T => φ t) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at ht
-    calc t * g = g * t * g⁻¹ * g := by rw [ht]
-      _ = g * t := by group
-  rwa [hZ, Subgroup.mem_bot] at hc
-
-theorem mulAut_conj_apply_eq_conj_apply {T : Type*} [Group T] (s : MulAut T) (x : T) :
-    s * MulAut.conj x * s⁻¹ = MulAut.conj (s x) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem mulAut_eq_one_of_commute_conj_of_closure_eq_top {T : Type*} [Group T]
     (hinj : Function.Injective (MulAut.conj : T →* MulAut T)) {S : Set T}
@@ -77,7 +63,7 @@ theorem mulAut_eq_one_of_commute_conj_of_closure_eq_top {T : Type*} [Group T]
     exact this.symm
   ext x
   have h1 : MulAut.conj (s x) = MulAut.conj x := by
-    rw [← mulAut_conj_apply_eq_conj_apply, hall x, mul_assoc, mul_inv_cancel, mul_one]
+    rw [← Fischer.mul_conj_mul_inv, hall x, mul_assoc, mul_inv_cancel, mul_one]
   simpa using hinj h1
 
 theorem mulAut_eq_one_of_commute_conj_of_surjective {G T : Type*} [Group G] [Group T]

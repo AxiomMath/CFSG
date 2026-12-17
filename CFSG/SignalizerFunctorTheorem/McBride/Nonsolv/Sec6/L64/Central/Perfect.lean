@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64.Central.Orbit
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64.Central.Lift
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64.Central.Diagonal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.QuotientGroup.Defs_2
 
 public section
 
@@ -46,8 +48,8 @@ theorem liftOf_inf_eq_bot [Finite Γ] [Z.Normal] (h : Setup p A W Z T)
     apply hgg'
     have e1 := congrArg (fun K => K.map (MulAut.conj (QuotientGroup.mk' Z (g : Γ)⁻¹)).toMonoidHom)
       hJeq
-    simp only [map_conj_map_conj, ← map_mul] at e1
-    rw [inv_mul_cancel, map_one, map_conj_one] at e1
+    simp only [szz_map_conj_mul, ← map_mul] at e1
+    rw [inv_mul_cancel, map_one, map_conj_one'] at e1
     have hmem : (g : Γ)⁻¹ * g' ∈ stab A Z J ⊓ Subgroup.zpowers a := by
       refine Subgroup.mem_inf.mpr ⟨mem_stab_iff.mpr
         ⟨mul_mem (inv_mem (hzA g.2)) (hzA g'.2), ?_⟩, mul_mem (inv_mem g.2) g'.2⟩

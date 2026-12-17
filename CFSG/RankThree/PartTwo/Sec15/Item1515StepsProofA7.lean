@@ -3,9 +3,6 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofPoints
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofA10
 public import Certificates.Certificate2195
-public import Certificates.Certificate2202
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
 public import Certificates.Certificate3157
 import CFSG.RankThree.PartTwo.Sec15.Item1514StepsQuot
 import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
@@ -32,8 +29,6 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 public import Certificates.Certificate2326
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate43
 public import Certificates.Certificate8166
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
@@ -44,6 +39,15 @@ import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public import Certificates.Data.CFSGNative.ON.Certificate
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -56,19 +60,13 @@ namespace Proof1515
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem not_isLThreeEpsAt_of_card_2520 {X : Type} [Group X] (hX : Nat.card X = 2520) (p f : ℕ)
-    [Fact p.Prime] : ¬ IsLThreeEpsAt X p f :=
-  KFacts.KS14.not_isLThreeEpsAt_of_card hX
-    (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) Proof1514.checkSL_a7)
-    (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) Proof1514.checkSU_a7) p f
-
 omit [Finite G] in
 theorem conj_eq_of_mem_normalizer_zpowers_of_pow {c w : G} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1)
     (hw : w ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G)) {k : ℕ} (hwk : w ^ 3 ^ k = 1) :
     w * c * w⁻¹ = c := by
   have hmem : w * c * w⁻¹ ∈ Subgroup.zpowers c :=
     (Subgroup.mem_normalizer_iff.mp hw c).mp (Subgroup.mem_zpowers c)
-  rcases Sec13.eq_of_mem_zpowers_of_pow_three hc3 hmem with h1 | h1 | h1
+  rcases mem_zpowers_cube hc3 hmem with h1 | h1 | h1
   · exfalso
     apply hc1
     have : c = w⁻¹ * (w * c * w⁻¹) * w := by group
@@ -115,7 +113,7 @@ theorem facts_of_a7_or_m22
   have hcard : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 2520 ∨
       Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 443520 := by
     rcases hL with hφ | hφ <;> obtain ⟨φ⟩ := hφ
-    · exact Or.inl (by rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_seven])
+    · exact Or.inl (by rw [Nat.card_congr φ.toEquiv, card_alt7])
     · exact Or.inr (by rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_nativeM22])
   obtain ⟨⟨hM22p, hM22z⟩, ⟨hM12p, hM12z⟩, ⟨hJ2p, hJ2z⟩⟩ := sporadicModels131
   rcases cases131 h131 sporadicModels131 slTwoCenter hD with ⟨hcL, h9, hprod, -⟩ |
@@ -132,9 +130,9 @@ theorem facts_of_a7_or_m22
   · exfalso
     obtain ⟨⟨p, e, hp, -, hiso⟩, -, -⟩ := facts_of_isZ3PGLThreePi hD hPGL
     rcases hL with hφ | hφ <;> obtain ⟨φ⟩ := hφ
-    · exact Proof1514.not_isoLThreePi_of_card_2520 (by rw [Nat.card_congr φ.toEquiv,
-        card_alternatingGroup_seven]) p e hiso
-    · exact KFacts.KS14.not_isoLThreePi_M22 p e (isoLThreePi_congr φ hiso)
+    · exact Item148Rank.not_isoLThreePi_of_card_2520 (by rw [Nat.card_congr φ.toEquiv,
+        card_alt7]) p e hiso
+    · exact KFacts.KS14.not_isoLThreePi_M22 p e (isoLThreePi_of_mulEquiv' φ hiso)
   · exact (h.hypS.2.2 c h.zpowers_mem_omegaA L h.mem_lA hcL').elim
 
 theorem false_of_wStarS4
@@ -184,7 +182,7 @@ theorem false_of_wStarS4
     normalizer_le_of_omegaA_eq hΩ hwN
   have h3L : 3 ∣ Nat.card L := by
     rcases hL with hφ | hφ <;> obtain ⟨φ⟩ := hφ
-    · exact three_dvd_card_of_mulEquiv φ (by rw [card_alternatingGroup_seven]; norm_num)
+    · exact three_dvd_card_of_mulEquiv φ (by rw [card_alt7]; norm_num)
     · exact three_dvd_card_of_mulEquiv φ (by rw [KFacts.KS14.card_nativeM22]; norm_num)
   have hwL : w ∈ Subgroup.normalizer (L : Set G) :=
     Sec16.normalizer_zpowers_le_normalizer_L h h3L hwH
@@ -197,7 +195,7 @@ theorem false_of_wStarS4
     rw [hτ, ← map_pow, ← map_pow, h1, map_one, map_one]
   obtain ⟨x, hx⟩ := hinn τ ⟨k, hτk⟩
   have hxk : x ^ 3 ^ k = 1 := by
-    apply KFacts.KS14.conj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_pow, ← hx, hτk, map_one]
   have hx3 : x ^ 3 = 1 := hpow3 x ⟨k, hxk⟩
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) with hπ
@@ -276,7 +274,7 @@ theorem false_of_wStarS4
   apply hσm
   rw [← hwσ]
   ext a
-  rw [Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
   have := Subgroup.mem_centralizer_singleton_iff.mp (hAC a.2)
   calc w * (a : G) * w⁻¹ = (a : G) * w * w⁻¹ := by rw [this]
     _ = a := mul_inv_cancel_right _ _
@@ -292,7 +290,7 @@ theorem step1515A7Trans_of (h148 : Item148R) (hbot : Item145BotS14) : Step1515A7
   have hY4 : Y ∈ scriptY4 A (lB A) := hY.prop.1
   have hYΔ := eq_deltaZero_of_mem_scriptY4 hbot h hY4
   have h3L : 3 ∣ Nat.card L :=
-    three_dvd_card_of_mulEquiv φL (by rw [card_alternatingGroup_seven]; norm_num)
+    three_dvd_card_of_mulEquiv φL (by rw [card_alt7]; norm_num)
   have hpt : ∀ (c' : G) (L' : Subgroup G), Subgroup.zpowers c' ∈ omegaA A → L' ∈ lA A c' →
       Nonempty (↥L' ⧸ aschbacherSolvableCore 3 ↥L' ≃* alternatingGroup (Fin 7)) := by
     intro c' L' hc' hL'
@@ -302,7 +300,7 @@ theorem step1515A7Trans_of (h148 : Item148R) (hbot : Item145BotS14) : Step1515A7
       Nat.card (↥L' ⧸ aschbacherSolvableCore 3 ↥L') = 2520 := by
     intro c' L' hc' hL'
     obtain ⟨e⟩ := hpt c' L' hc' hL'
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr e.toEquiv, card_alt7]
   rcases cases148_of_mem_scriptY4 (h148 G A c L h) h.isElemAbelian.1 hY4 hYΔ with
     ⟨c', hc', -, L', hL', hcases⟩ | ⟨c', L', hc', hL', ⟨φJ⟩, -⟩ | ⟨h10, -, -⟩ |
       ⟨c', L', n, m, hc', hL', -, -, -, hε⟩
@@ -313,7 +311,7 @@ theorem step1515A7Trans_of (h148 : Item148R) (hbot : Item145BotS14) : Step1515A7
         multFree_alternatingGroup_seven)
     · exact Or.inl (nonempty_quot_pCore_two_equiv_of_multFree hY4 h7
         multFree_alternatingGroup_seven)
-    · exact (Proof1514.not_isoLThreePi_of_card_2520 (hcard c' L' hc' hL') p (f * e) hiso).elim
+    · exact (Item148Rank.not_isoLThreePi_of_card_2520 (hcard c' L' hc' hL') p (f * e) hiso).elim
     · obtain ⟨φJ⟩ := hJ
       have h1 := hcard c' L' hc' hL'
       rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2] at h1
@@ -323,7 +321,7 @@ theorem step1515A7Trans_of (h148 : Item148R) (hbot : Item145BotS14) : Step1515A7
     omega
   · exact Or.inr (nonempty_quot_pCore_two_equiv_of_multFree hY4 h10
       multFree_alternatingGroup_ten)
-  · exact (not_isLThreeEpsAt_of_card_2520 (hcard c' L' hc' hL') 2 (n * m) hε).elim
+  · exact (Item148Rank.not_isLThreeEpsAt_of_card_2520 (hcard c' L' hc' hL') 2 (n * m) hε).elim
 
 theorem step1515A7Omega_of
     (h148 : Item148R) (hbot : Item145BotS14) (h131 : Item131)
@@ -333,7 +331,7 @@ theorem step1515A7Omega_of
   obtain ⟨φL⟩ := hL7
   obtain ⟨X, hX4, hXLY⟩ := hm
   have h3L : 3 ∣ Nat.card L :=
-    three_dvd_card_of_mulEquiv φL (by rw [card_alternatingGroup_seven]; norm_num)
+    three_dvd_card_of_mulEquiv φL (by rw [card_alt7]; norm_num)
   have hpt : ∀ (c' : G) (L' : Subgroup G), Subgroup.zpowers c' ∈ omegaA A → L' ∈ lA A c' →
       L' = L := by
     intro c' L' hc' hL'
@@ -342,7 +340,7 @@ theorem step1515A7Omega_of
       exact hc'
     exact eq_of_mem_lA_of_zpowers_eq h.toSec14Std h3L hcc hL'
   have hL2520 : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) = 2520 := by
-    rw [Nat.card_congr φL.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr φL.toEquiv, card_alt7]
   have key : ∀ Z ∈ scriptY4 A (lB A),
       Nonempty (↥Z ⧸ CFSG.pPrimeCore 3 ↥Z ≃* alternatingGroup (Fin 7)) := by
     intro Z hZ4
@@ -355,7 +353,7 @@ theorem step1515A7Omega_of
       · obtain ⟨φ⟩ := hφ
         exact ⟨φ.trans φL⟩
       · exact h7
-      · exact (Proof1514.not_isoLThreePi_of_card_2520 hL2520 p (f * e) hiso).elim
+      · exact (Item148Rank.not_isoLThreePi_of_card_2520 hL2520 p (f * e) hiso).elim
       · obtain ⟨φJ⟩ := hJ
         rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2] at hL2520
         omega
@@ -364,20 +362,20 @@ theorem step1515A7Omega_of
       omega
     · exact (false_of_wStarS4 h131 h (Or.inl ⟨φL⟩) hΩ hWS).elim
     · obtain rfl := hpt c' L' hc' hL'
-      exact (not_isLThreeEpsAt_of_card_2520 hL2520 2 (n * m) hε).elim
+      exact (Item148Rank.not_isLThreeEpsAt_of_card_2520 hL2520 2 (n * m) hε).elim
   have hXY : X ≤ Y := hXLY.trans inf_le_right
   have hXL : X ≤ L := hXLY.trans inf_le_left
   obtain ⟨φX⟩ := key X hX4
   have hX2520 : Nat.card (↥X ⧸ CFSG.pPrimeCore 3 ↥X) = 2520 := by
-    rw [Nat.card_congr φX.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr φX.toEquiv, card_alt7]
   obtain ⟨φY⟩ := nonempty_quot_pCore_two_equiv_of_multFree hY.prop.1 (key Y hY.prop.1)
     multFree_alternatingGroup_seven
   have hYX : Y = X ⊔ CFSG.Open.pCoreOf 2 Y := eq_sup_pCoreOf_two_of_card hXY (by
-    rw [Nat.card_congr φY.toEquiv, card_alternatingGroup_seven, hX2520])
+    rw [Nat.card_congr φY.toEquiv, card_alt7, hX2520])
   have hLX : L = X ⊔ (aschbacherSolvableCore 3 ↥L).map L.subtype :=
     eq_sup_theta_of_card hXL (by rw [hL2520, hX2520])
   have : Nontrivial (alternatingGroup (Fin 7)) := by
-    rw [← Finite.one_lt_card_iff_nontrivial, card_alternatingGroup_seven]
+    rw [← Finite.one_lt_card_iff_nontrivial, card_alt7]
     norm_num
   have hθ : aschbacherSolvableCore 3 ↥L = CFSG.pCore 2 ↥L :=
     theta_eq_pCore_two_of_multFree (h135 G A c L h.toSec13Data h.hypS_or_hypT) ⟨φL⟩

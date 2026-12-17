@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153PDef
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -30,9 +31,6 @@ theorem zzp_mul_zzp (hP : Pts z zp u₀ u₀') : z * zp * (z * zp) = 1 := by
 theorem z_inv (hP : Pts z zp u₀ u₀') : z⁻¹ = z := inv_eq_of_mul_eq_one_right hP.z_sq
 
 theorem zp_inv (hP : Pts z zp u₀ u₀') : zp⁻¹ = zp := inv_eq_of_mul_eq_one_right hP.zp_sq
-
-theorem conj_mul (g a b : G) : g * (a * b) * g⁻¹ = g * a * g⁻¹ * (g * b * g⁻¹) := by
-  group
 
 def V4 (hP : Pts z zp u₀ u₀') : Subgroup G where
   carrier := {x | x = 1 ∨ x = z ∨ x = zp ∨ x = z * zp}
@@ -106,7 +104,7 @@ theorem mem_normalizer_V0 (hP : Pts z zp u₀ u₀') {g : G}
       exact one_mem _
     · exact h1
     · exact h2
-    · rw [conj_mul]
+    · rw [conj_mul_eq_mul_conj]
       exact mul_mem h1 h2
   have hfin : ((V0of z zp : Subgroup G) : Set G).Finite := by
     have hsub : ((V0of z zp : Subgroup G) : Set G) ⊆ {1, z, zp, z * zp} := by
@@ -146,7 +144,7 @@ theorem Pts.u₀_sq_cent {z zp u₀ u₀' : G} (hP : Pts z zp u₀ u₀') :
   rw [PB.mem_centralizer_V0 hP]
   refine ⟨?_, ?_⟩
   · rw [e, hP.u₀_z, hP.u₀_z]
-  · rw [e, hP.u₀_zp, PB.conj_mul, hP.u₀_z, hP.u₀_zp, PB.z_mul_zzp hP]
+  · rw [e, hP.u₀_zp, conj_mul_eq_mul_conj, hP.u₀_z, hP.u₀_zp, PB.z_mul_zzp hP]
 
 theorem Pts.j_not_cent {z zp u₀ u₀' : G} (hP : Pts z zp u₀ u₀') :
     (u₀' * u₀) ∉ Subgroup.centralizer ((V0of z zp : Subgroup G) : Set G) := by
@@ -154,7 +152,7 @@ theorem Pts.j_not_cent {z zp u₀ u₀' : G} (hP : Pts z zp u₀ u₀') :
   have h2 := ((PB.mem_centralizer_V0 hP).1 hc).2
   have e : u₀' * u₀ * zp * (u₀' * u₀)⁻¹ = u₀' * (u₀ * zp * u₀⁻¹) * u₀'⁻¹ := by
     group
-  rw [e, hP.u₀_zp, PB.conj_mul, hP.u₀'_z, hP.u₀'_zp, PB.zzp_mul_zp hP] at h2
+  rw [e, hP.u₀_zp, conj_mul_eq_mul_conj, hP.u₀'_z, hP.u₀'_zp, PB.zzp_mul_zp hP] at h2
   exact hP.z_ne_zp h2
 
 theorem Pts.j_cube_cent {z zp u₀ u₀' : G} (hP : Pts z zp u₀ u₀') :
@@ -166,9 +164,9 @@ theorem Pts.j_cube_cent {z zp u₀ u₀' : G} (hP : Pts z zp u₀ u₀') :
   have hzp : u₀' * u₀ * zp * (u₀' * u₀)⁻¹ = z := by
     have e : u₀' * u₀ * zp * (u₀' * u₀)⁻¹ = u₀' * (u₀ * zp * u₀⁻¹) * u₀'⁻¹ := by
       group
-    rw [e, hP.u₀_zp, PB.conj_mul, hP.u₀'_z, hP.u₀'_zp, PB.zzp_mul_zp hP]
+    rw [e, hP.u₀_zp, conj_mul_eq_mul_conj, hP.u₀'_z, hP.u₀'_zp, PB.zzp_mul_zp hP]
   have hzzp : u₀' * u₀ * (z * zp) * (u₀' * u₀)⁻¹ = zp := by
-    rw [PB.conj_mul, hz, hzp, PB.zzp_mul_z hP]
+    rw [conj_mul_eq_mul_conj, hz, hzp, PB.zzp_mul_z hP]
   have e : ∀ x : G, (u₀' * u₀) ^ 3 * x * ((u₀' * u₀) ^ 3)⁻¹ =
       (u₀' * u₀) * ((u₀' * u₀) * ((u₀' * u₀) * x * (u₀' * u₀)⁻¹) * (u₀' * u₀)⁻¹) * (u₀' * u₀)⁻¹ := by
     intro x

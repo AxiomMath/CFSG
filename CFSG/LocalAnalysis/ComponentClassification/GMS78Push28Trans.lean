@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Push28Frame
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma315
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma314
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,28 +54,6 @@ theorem card_eq_card_delta_mul [Finite G] {X Q₀ : Subgroup G} {Δ : Set (Subgr
   rw [MulAction.index_stabilizer, horbit, hcard, ← Nat.card_coe_set_eq] at h1
   rw [← h1, mul_comm]
 
-theorem conj_eq_of_odd_of_eq_mul {x b a : G} (hx : Odd (orderOf x))
-    (hxa : x * a = a * x) (ha : a * a = 1) (hxb : x * b * x⁻¹ = b * a) : x * b * x⁻¹ = b := by
-  have hpow : ∀ k : ℕ, x ^ k * b * (x ^ k)⁻¹ = b * a ^ k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have hxak : x * a ^ k * x⁻¹ = a ^ k := by
-        rw [(Commute.pow_right hxa k).eq]
-        group
-      calc x ^ (k + 1) * b * (x ^ (k + 1))⁻¹ = x * (x ^ k * b * (x ^ k)⁻¹) * x⁻¹ := by group
-        _ = x * b * x⁻¹ * (x * a ^ k * x⁻¹) := by rw [ih]; group
-        _ = b * a ^ (k + 1) := by rw [hxb, hxak, pow_succ']; group
-  obtain ⟨m, hm⟩ := hx
-  have h1 := hpow (orderOf x)
-  rw [pow_orderOf_eq_one, one_mul, inv_one, mul_one, hm] at h1
-  have h2 : a ^ (2 * m + 1) = a := by
-    rw [pow_succ, pow_mul, sq, ha, one_pow, one_mul]
-  rw [h2] at h1
-  rw [hxb]
-  exact h1.symm
-
 namespace Sec3
 
 variable [Finite G] {L T : Subgroup G} {f : ℕ}
@@ -93,7 +72,7 @@ theorem inf_centralizer_eq_of_psl2
   refine le_antisymm (fun x hx => ?_) (le_inf hVT (le_centralizer_iff_isMulCommutative.mpr hVel.1))
   obtain ⟨hxT, hxC⟩ := mem_inf.mp hx
   exact h.mem_V_of_commute hf e hxT fun a ha =>
-    (mem_centralizer_iff.mp hxC a (mem_sup_left ha)).symm
+    (mem_centralizer_iff.mp hxC a (Subgroup.mem_sup_left ha)).symm
 
 theorem commute_of_odd_of_mem_gmsTrans_of_psl2
     (h : Sec3 G L T) (hF : Foundation) (hf : 3 ≤ f)
@@ -108,7 +87,7 @@ theorem commute_of_odd_of_mem_gmsTrans_of_psl2
   intro v hv
   have hav : x * v * x⁻¹ * v⁻¹ ∈ gmsA L T := conj_mul_inv_mem hx hv
   have hcomm : v * (x * v * x⁻¹ * v⁻¹) = (x * v * x⁻¹ * v⁻¹) * v :=
-    congrArg Subtype.val (hVel.1.is_comm.comm ⟨v, hv⟩ ⟨_, mem_sup_left hav⟩)
+    congrArg Subtype.val (hVel.1.is_comm.comm ⟨v, hv⟩ ⟨_, Subgroup.mem_sup_left hav⟩)
   have h1 := conj_eq_of_odd_of_eq_mul hxo (commute_of_mem_gmsTrans hx hav)
     (by rw [← pow_two]; exact hA₁sq _ hav) (b := v) (by rw [hcomm]; group)
   calc v * x = x * v * x⁻¹ * x := by rw [h1]
@@ -155,7 +134,7 @@ theorem inf_normalizer_eq_of_psl2
   refine le_antisymm (fun r hr => hR.mem_gmsV_of_psl2 h313 h hF hf e hX (mem_inf.mp hr).1
     mem_delta_T₀ (mem_inf.mp hr).2) (le_inf (hR.gmsV_le_of_psl2 h hf e) fun v hv => ?_)
   refine Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun t ht => ?_)
-  exact congrArg Subtype.val (hVel.1.is_comm.comm ⟨t, mem_sup_right ht⟩ ⟨v, hv⟩)
+  exact congrArg Subtype.val (hVel.1.is_comm.comm ⟨t, Subgroup.mem_sup_right ht⟩ ⟨v, hv⟩)
 
 theorem card_eq_of_psl2
     (hR : IsR L T R) (h313 : Lemma313 L T (2 ^ f)) (h : Sec3 G L T) (hF : Foundation)
@@ -182,7 +161,7 @@ theorem isSylowOf_sup_of_psl2
   have hp : IsPGroup 2 (R ⊔ T : Subgroup G) := by
     rw [sup_comm]
     exact h.sylow.isPGroup.to_sup_of_normal_right' hR.isPGroup hR.le_normalizer
-  obtain ⟨S, hS, hRS⟩ := AS76b.exists_isSylowOf_le hle hp
+  obtain ⟨S, hS, hRS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hle hp
   have hSle : S ≤ R ⊔ T := by
     intro s hs
     have hsV : s ∈ normalizer (gmsV L T : Set G) := hS.le hs
@@ -193,12 +172,12 @@ theorem isSylowOf_sup_of_psl2
         rw [← rightConjugate_mul, ← hrs, rightConjugate_mul, inv_mul_cancel, rightConjugate_one]
       have := inv_mem ((rightConjugate_eq_self_iff T₀ _).mp h1)
       rwa [mul_inv_rev, inv_inv] at this
-    have hrsS : r⁻¹ * s ∈ S := mul_mem (inv_mem (hRS (mem_sup_left hr))) hs
+    have hrsS : r⁻¹ * s ∈ S := mul_mem (inv_mem (hRS (Subgroup.mem_sup_left hr))) hs
     have hrsT : r⁻¹ * s ∈ T :=
       h.mem_of_mem_normalizer hS.isPGroup (le_sup_right.trans hRS) hrsS (h.normalizer_T₀_le hN)
     have : s = r * (r⁻¹ * s) := by group
     rw [this]
-    exact mul_mem (mem_sup_left hr) (mem_sup_right hrsT)
+    exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right hrsT)
   rwa [le_antisymm hSle hRS] at hS
 
 theorem sec4Frame_of_psl2 (hR : IsR L T R) (h : Sec3 G L T)

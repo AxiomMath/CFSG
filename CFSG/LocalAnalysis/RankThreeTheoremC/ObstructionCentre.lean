@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionShape
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +24,7 @@ theorem ExtremalObstruction.mem_center_of_mem_centralizer {p : ℕ} {P : Sylow p
   have hZD : Z ≤ D := map_subtype_le _
   have hZc : Nat.card Z = p := hext.card_center_eq hp hp2 hD
   have hZcomm : ∀ z ∈ Z, ∀ d ∈ D, d * z = z * d := fun z hz d hd =>
-    mul_comm_of_mem_center_map hz hd
+    commute_of_mem_center_map hz hd
   have hZe : CFSG.IsElementaryAbelian p Z :=
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p Z).2
       ⟨⟨⟨fun a b => Subtype.ext (hZcomm b b.2 a (hZD a.2))⟩⟩, fun z hz => hpow z (hZD hz)⟩
@@ -55,7 +57,7 @@ theorem ExtremalObstruction.mem_center_of_mem_centralizer {p : ℕ} {P : Sylow p
       (zpowers_le.mpr (mem_centralizer_iff.mpr fun e he => hEa e he))
   have hFle : (Z ⊔ zpowers x) ⊔ zpowers a ≤
       D ⊔ ((P : Subgroup G) ⊓ centralizer (D : Set G)) :=
-    sup_le (hED.trans le_sup_left) (zpowers_le.mpr (mem_sup_right ⟨haP, haC⟩))
+    sup_le (hED.trans le_sup_left) (zpowers_le.mpr (Subgroup.mem_sup_right ⟨haP, haC⟩))
   have h3 : 3 ≤ CFSG.Open.pRank p (D ⊔ ((P : Subgroup G) ⊓ centralizer (D : Set G))) := by
     unfold CFSG.Open.pRank
     exact le_csSup (pRank_set_bddAbove p hp.one_lt _) ⟨_, hFle,
@@ -106,15 +108,6 @@ theorem ExtremalObstruction.center_le_centralizer {p : ℕ} {P : Sylow p G} {M D
   rw [← heq]
   exact zpowers_le.mpr hzc
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (D : Subgroup G) :
-    normalizer (D : Set G) ≤ normalizer ((centralizer (D : Set G) : Subgroup G) : Set G) := by
-  intro n hn
-  have hn' : D.map (MulAut.conj n).toMonoidHom = D := mem_normalizer_iff_map_conj_eq.mp hn
-  apply mem_normalizer_iff_map_conj_eq.mpr
-  change (centralizer (D : Set G)).map (MulAut.conj n).toMonoidHom = centralizer (D : Set G)
-  rw [centralizer_map_automorphism, hn']
-
 theorem ExtremalObstruction.mem_center_of_mem_centralizer_of_le_normalizer {p : ℕ}
     {P : Sylow p G} {M D : Subgroup G} (hext : ExtremalObstruction p P M D) (hp : p.Prime)
     (hp2 : p ≠ 2) (hD : ¬ IsMulCommutative D)
@@ -125,7 +118,7 @@ theorem ExtremalObstruction.mem_center_of_mem_centralizer_of_le_normalizer {p : 
   have hPsyl : CFSG.ABGLocalTools.IsSylowOf p (P : Subgroup G) (normalizer (D : Set G)) :=
     ⟨P.subtype hPD, by rw [Sylow.coe_subtype, map_subgroupOf_eq_of_le hPD]⟩
   have hCsyl := hPsyl.inf_of_le_normalizer (centralizer_le_normalizer (D : Set G))
-    (normalizer_le_normalizer_centralizer D)
+    (normalizer_le_normalizer_CE D)
   have hye : CFSG.IsElementaryAbelian p (zpowers y) :=
     CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hyp
   have hyg : IsPGroup p (zpowers y) := CFSG.IsElementaryAbelian.isPGroup p (zpowers y)

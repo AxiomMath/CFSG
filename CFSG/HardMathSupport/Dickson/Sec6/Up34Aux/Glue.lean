@@ -18,7 +18,7 @@ theorem up34Core_of_leaves (hAlt : Up34AltLeaf) (hSpor : Up34SporLeaf) (hOdd : U
   have hnab : ∃ a b : Q ⧸ Subgroup.center Q, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hq
   have hpS := Up34Pumpup.descend hq hpump
-  obtain ⟨i, ⟨f⟩⟩ := isCatalogGroup_center_quotient_of_isKGroup hK hq
+  obtain ⟨i, ⟨f⟩⟩ := LocalAnalysis.GLTheoremA.I2611.isCatalogGroup_center_quotient' hK hq
   cases i with
   | cyclic p hp =>
     exfalso

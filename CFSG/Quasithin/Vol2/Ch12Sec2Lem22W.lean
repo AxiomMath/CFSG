@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22V
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -31,20 +34,6 @@ theorem exists_conj_mem_of_isPGroup {p : ℕ} [Fact p.Prime] {H P R : Subgroup G
   rw [hg, IsPGroup.toSylow_coe] at h2
   have h3 := Subgroup.mem_subgroupOf.mp h2
   simpa [MulAut.conj_apply] using h3
-
-omit [Finite G] in
-theorem pow_mul_inv_mem {Q : Subgroup G} {e p : G} (he : e ∈ Q)
-    (hp : p ∈ Subgroup.normalizer (Q : Set G)) : ∀ k : ℕ, (e * p) ^ k * (p ^ k)⁻¹ ∈ Q := by
-  intro k
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have e1 : (e * p) ^ (k + 1) * (p ^ (k + 1))⁻¹ =
-        ((e * p) ^ k * (p ^ k)⁻¹) * (p ^ k * e * (p ^ k)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e1]
-    exact Q.mul_mem ih ((Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hp k) e).mp he)
 
 omit [Finite G] in
 theorem mem_of_pow_two_pow_mem {R : Subgroup G} {y : G} (hy : y ^ 3 = 1) :
@@ -90,7 +79,7 @@ theorem exists_grow {H P Q V Φ R : Subgroup G} (hPH : P ≤ H) (hexp : ∀ x �
     refine ⟨hconjR a ha g, fun hg => ?_⟩
     have := hconjR a⁻¹ (P.inv_mem ha) _ hg
     simpa [mul_assoc] using this
-  obtain ⟨x, hxP, hxR⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hRP hRne)
+  obtain ⟨x, hxP, hxR⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hRP hRne)
   obtain ⟨n, hnt, hnP, hninv⟩ := hinv t htV htQ
   obtain ⟨q₀, hq₀, rfl⟩ : ∃ q₀ ∈ Q, q₀ * n = t :=
     ⟨t * n⁻¹, by simpa using Q.inv_mem hnt, by group⟩
@@ -125,7 +114,7 @@ theorem exists_grow {H P Q V Φ R : Subgroup G} (hPH : P ≤ H) (hexp : ∀ x �
   have hp₁N : p₁ ∈ Subgroup.normalizer (Q : Set G) := hHQ (hPH hp₁P)
   have hp₁3 : p₁ ^ 3 = 1 := hexp p₁ hp₁P
   have hc3 : c ^ 3 ∈ Q := by
-    have := pow_mul_inv_mem heQ hp₁N 3
+    have := mul_pow_mul_inv_mem heQ hp₁N 3
     rwa [hp₁3, inv_one, mul_one, ← hce] at this
   set N := Nat.card ↥Q with hN
   set y := c ^ N with hy
@@ -135,7 +124,7 @@ theorem exists_grow {H P Q V Φ R : Subgroup G} (hPH : P ≤ H) (hexp : ∀ x �
     rw [hy, ← pow_mul, mul_comm, pow_mul, h2]
   have hyR : y ∉ R := by
     intro h0
-    have h1 := pow_mul_inv_mem heQ hp₁N N
+    have h1 := mul_pow_mul_inv_mem heQ hp₁N N
     rw [← hce, ← hy] at h1
     have h2 : y * (p₁ ^ N)⁻¹ ∈ P := P.mul_mem (hRP h0) (P.inv_mem (P.pow_mem hp₁P N))
     have h3 := hPQ _ h2 h1
@@ -314,22 +303,6 @@ theorem exists_mem_centralizer_of_norm {V Q : Subgroup G} {z v : G} (hz3 : z ^ 3
         = (z * (v * (z * v * z⁻¹) * (z⁻¹ * v * z)) * z⁻¹) * z := by group
       _ = (v * (z * v * z⁻¹) * (z⁻¹ * v * z)) * z := by rw [h3]
 
-theorem exists_gen_of_card_three {Φ : Subgroup G} (hΦ3 : Nat.card Φ = 3) :
-    ∃ z ∈ Φ, z ≠ 1 ∧ z ^ 3 = 1 ∧ Subgroup.zpowers z = Φ := by
-  have hΦ1 : Φ ≠ ⊥ := fun h0 => by rw [h0, Subgroup.card_bot] at hΦ3; norm_num at hΦ3
-  obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hΦ1
-  have hz1' : z ≠ 1 := fun h0 => hz1 (Subtype.ext h0)
-  have hz3 : z ^ 3 = 1 := by
-    have h1 : (⟨z, hz⟩ : ↥Φ) ^ Nat.card ↥Φ = 1 := pow_card_eq_one'
-    rw [hΦ3] at h1
-    simpa using congrArg Subtype.val h1
-  refine ⟨z, hz, hz1', hz3, ?_⟩
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hz) ?_
-  rw [hΦ3, Nat.card_zpowers]
-  rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hz3) with h4 | h4
-  · exact absurd (orderOf_eq_one_iff.mp h4) hz1'
-  · rw [h4]
-
 omit [Finite G] in
 theorem mem_centralizer_of_gen {Φ : Subgroup G} {z w : G} (hzp : Subgroup.zpowers z = Φ)
     (hzw : z * w = w * z) : w ∈ Subgroup.centralizer (Φ : Set G) := by
@@ -416,7 +389,7 @@ theorem false_of_fix (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {T L V H P U I : Su
     congrArg Subtype.val (hcommV.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hmin := Lem7.minParabolic h331 hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hO2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hHO : H ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
@@ -438,7 +411,7 @@ theorem false_of_fix (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {T L V H P U I : Su
   have hPQ : ∀ y ∈ P, y ∈ Q → y = 1 := fun y hyP hyQ =>
     eq_one_of_mem_of_mem Nat.prime_three (by norm_num) hPp hO2 hyP hyQ
   obtain ⟨z, hz, -, hz3, hzp⟩ := exists_gen_of_card_three hΦ3
-  obtain ⟨v, hvV, hvQ⟩ := IsConcreteLE.not_le_iff_exists.mp hVO
+  obtain ⟨v, hvV, hvQ⟩ := not_le_iff_exists_mem_notMem.mp hVO
   have hzv : z * v * z⁻¹ * v⁻¹ ∈ Q := by
     have := Q.inv_mem (hVΦ v hvV z hz)
     have e : (v * z * v⁻¹ * z⁻¹)⁻¹ = z * v * z⁻¹ * v⁻¹ := by group

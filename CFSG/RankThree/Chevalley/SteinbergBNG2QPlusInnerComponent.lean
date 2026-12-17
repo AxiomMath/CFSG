@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2CyclotomicComponent
 public import CFSG.RankThree.Chevalley.SteinbergBNG2QPlusInnerActor
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -73,7 +74,7 @@ theorem odd_G2_qplus_inner_actor_actual_component_odd_action {G : Type}
     have hQ : MulAut.congr e.symm (Finkelstein1977.automizer L ⟨t, hEL ht⟩) ∈
         (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)).range := by
       obtain ⟨x, hx⟩ := hinn
-      rw [← hx, mulAutCongr_conj]
+      rw [← hx, congr_conj_eq]
       exact ⟨_, rfl⟩
     obtain ⟨hset, hWN, hodd, -, -⟩ :=
       component_local_core_odd_action_of_plane_at hp hp2 hE hEcard ht ht1 hL hEL hSL hplane hQ

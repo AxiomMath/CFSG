@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleSplit
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -103,76 +104,34 @@ end Quasi
 
 section Image
 
-theorem commute_of_forall_commutator_mem_center {C : Type*} [Group C] (hC : Group.IsPerfect C)
-    {c : C} (hc : ∀ x : C, ⁅c, x⁆ ∈ Subgroup.center C) : c ∈ Subgroup.center C := by
-  let φ : C →* Subgroup.center C :=
-    { toFun := fun x => ⟨⁅c, x⁆, hc x⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        ext
-        have hz : ⁅c, y⁆ ∈ Subgroup.center C := hc y
-        have h1 : ⁅c, x * y⁆ = ⁅c, x⁆ * (x * ⁅c, y⁆ * x⁻¹) := by
-          simp only [commutatorElement_def]; group
-        have h2 : x * ⁅c, y⁆ * x⁻¹ = ⁅c, y⁆ := by
-          have := (Subgroup.mem_center_iff.1 hz x)
-          rw [this]; group
-        simp only [Subgroup.coe_mul]
-        rw [h1, h2] }
-  have hker : commutator C ≤ φ.ker := by
-    rw [commutator_def C, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker]
-    have h1 : φ ⁅a, b⁆ = ⁅φ a, φ b⁆ := map_commutatorElement φ a b
-    rw [h1]
-    exact commutatorElement_eq_one_iff_mul_comm.2
-      (Subtype.ext (Subgroup.mem_center_iff.1 (φ b).2 (φ a : C)))
-  have htop : commutator C = ⊤ := Group.isPerfect_def.1 hC
-  rw [htop] at hker
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have h3 : φ x = 1 := hker (Subgroup.mem_top x)
-  have h4 : ⁅c, x⁆ = 1 := congrArg Subtype.val h3
-  rw [commutatorElement_eq_one_iff_mul_comm] at h4
-  exact h4.symm
-
-theorem isQuasisimple_range_of_ker_le_center {C G : Type*} [Group C] [Group G]
-    (hC : CFSG.IsQuasisimple C) (f : C →* G) (hker : f.ker ≤ Subgroup.center C) :
-    CFSG.IsQuasisimple f.range := by
-  obtain ⟨hperf, hsimple, a, b, hab⟩ := hC
-  set H : Subgroup G := f.range with hH
-  set f' : C →* H := f.rangeRestrict with hf'
-  have hsurj : Function.Surjective f' := f.rangeRestrict_surjective
-  have hf'ker : f'.ker = f.ker := f.ker_rangeRestrict
-  have hcenter : ∀ c : C, f' c ∈ Subgroup.center H ↔ c ∈ Subgroup.center C := by
-    intro c
-    constructor
-    · intro hc
-      refine commute_of_forall_commutator_mem_center hperf fun x => ?_
-      have h1 : f' ⁅c, x⁆ = 1 := by
-        rw [map_commutatorElement]
-        exact commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hc (f' x)).symm
-      exact hker (by rw [← hf'ker]; exact h1)
-    · intro hc
-      rw [Subgroup.mem_center_iff]
-      intro h
-      obtain ⟨x, rfl⟩ := hsurj h
-      rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hc x).symm]
-  set Φ : C →* H ⧸ Subgroup.center H := (QuotientGroup.mk' (Subgroup.center H)).comp f' with hΦ
-  have hΦsurj : Function.Surjective Φ := (QuotientGroup.mk'_surjective _).comp hsurj
-  have hΦker : Φ.ker = Subgroup.center C := by
-    ext c
-    rw [MonoidHom.mem_ker, hΦ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff]
-    exact hcenter c
-  let e : C ⧸ Subgroup.center C ≃* H ⧸ Subgroup.center H :=
-    (QuotientGroup.quotientMulEquivOfEq hΦker.symm).trans
-      (QuotientGroup.quotientKerEquivOfSurjective Φ hΦsurj)
-  have hperfH : Group.IsPerfect H := Group.IsPerfect.ofSurjective hsurj
-  have hsimp : IsSimpleGroup (C ⧸ Subgroup.center C) := hsimple
-  refine ⟨hperfH, MulEquiv.isSimpleGroup e.symm, e a, e b, fun h => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul]
-  exact h
-
 end Image
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.LieType.Chevalley
+open scoped Matrix
+set_option linter.unusedSectionVars false
+variable {L : Type} [Field L] [IsAlgClosed L]
+
+public theorem outer_fixSubfield_card {r n : ℕ} [Fact r.Prime] [CharP L r] (hn : 0 < n)
+    (σ : L ≃+* L) (hσ : ∀ c, σ c = c ^ (r ^ n)) :
+    Finite (fixSubfield σ) ∧ Nat.card (fixSubfield σ) = r ^ n := by
+  obtain ⟨hfinset, hcardset⟩ := ncard_pow_eq_self (L := L) r n hn
+  have hset : (fixSubfield σ : Set L) = {c : L | c ^ (r ^ n) = c} := by
+    ext c
+    show c ∈ fixSubfield σ ↔ _
+    rw [mem_fixSubfield, hσ]
+    rfl
+  refine ⟨?_, ?_⟩
+  · have h1 : (fixSubfield σ : Set L).Finite := by
+      rw [hset]
+      exact hfinset
+    exact h1.to_subtype
+  · have h1 : Nat.card (fixSubfield σ) = (fixSubfield σ : Set L).ncard :=
+      Nat.card_coe_set_eq (fixSubfield σ : Set L)
+    rw [h1, hset, hcardset]
 
 end CFSG.HardMathSupport.Timmesfeld.LangTorus

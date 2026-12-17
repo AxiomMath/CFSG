@@ -17,6 +17,6 @@ theorem inCatalog
   rcases S.inCatalog_or_centralizer_eq_bot hNode hSTT with h | hC1
   · exact h
   · obtain ⟨R, rep, hc⟩ := S.exists_hexaCoord
-    exact S.inCatalog_of_centralizer_eq_bot hNode modelFacts dModelFacts hc hC1
+    exact S.inCatalog_of_centralizer_eq_bot hNode Certificates.certificate840001 dModelFacts hc hC1
 
 end CFSG.CGT.Hall82.Setting

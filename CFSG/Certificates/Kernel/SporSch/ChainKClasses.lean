@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.ChainKCount
 public import CFSG.Certificates.Kernel.SporSch.ConjClosureSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -25,7 +26,7 @@ theorem prep_gens {g : Nat} (hg : g < gens.length) :
   have h1 := prep_of_imageList (hQ.2.2.2.1 g hg)
   have hk := kS_eq hQ
   have h2 := prep_PS (binds_of hQ) (chainK_perm hQ) (j := g) (by omega)
-  have e := prep_unique h2.1 h1
+  have e := Suz27216.suzPrep_eq h2.1 h1
   rw [e] at h2
   exact ⟨h1, h2.2⟩
 
@@ -47,7 +48,7 @@ theorem inv_facts {LB CJ RP : Nat → Nat} {c j : Nat}
   have hr := prep_pcomp h32 hP.1 (prep_pcomp h32 (prep_elemK hQ j) hP.2)
   rw [← Nat.eq_of_beq_eq_true h6] at hr
   refine ⟨h4, Nat.eq_of_beq_eq_true h5, ?_⟩
-  rw [prep_unique (prep_elemK hQ _) hr, mul_assoc]
+  rw [Suz27216.suzPrep_eq (prep_elemK hQ _) hr, mul_assoc]
 
 theorem rep_facts {LB RP SZ ZC : Nat → Nat} {l : Nat}
     (h : clsRepK n w (mask w) (n * w) (pidn n w) LR TR k LB RP SZ ZC (ordK LR k) l = true) :
@@ -93,7 +94,7 @@ theorem of_blocks {f : Nat → Bool} {L NB : Nat} (hL : ordK LR k ≤ NB * L)
       omega
     · exact h0
   have hb := h (j / L) ((Nat.div_lt_iff_lt_mul hLpos).2 (by omega))
-  rw [allBlk_eq, List.all_eq_true] at hb
+  rw [PK.allBlk_eq, List.all_eq_true] at hb
   have := hb (j % L) (List.mem_range.2 (Nat.mod_lt j hLpos))
   rwa [Nat.div_add_mod' j L] at this
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.IdxFourIdentMon
 public import CFSG.GF2Type.Smith1979.IdxFourIdentLevi360
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -96,16 +97,6 @@ theorem permConjD5_of_mem_zpowers (σ : Equiv.Perm (Fin 6)) {d : D5}
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hd
   refine Subtype.ext ?_
   rw [coe_permConjD5, ← hn, (Commute.zpow_right (permE_mul_theta0e σ) n).eq, mul_inv_cancel_right]
-
-theorem perm_mem_alternatingGroup_of_pow_three {π : Equiv.Perm (Fin 6)} (h : π ^ 3 = 1) :
-    π ∈ alternatingGroup (Fin 6) := by
-  rw [Equiv.Perm.mem_alternatingGroup]
-  have h3 := congrArg Equiv.Perm.sign h
-  rw [map_pow, map_one] at h3
-  rcases Int.units_eq_one_or (Equiv.Perm.sign π) with h1 | h1
-  · exact h1
-  · rw [h1] at h3
-    exact absurd h3 (by decide)
 
 section Action
 

@@ -125,16 +125,6 @@ theorem cnt_all : ((Finset.range 31671).filter fun t =>
     fixCnt_eq (by norm_num) cnt3, fixCnt_eq (by norm_num) cnt4, fixCnt_eq (by norm_num) cnt5,
     fixCnt_eq (by norm_num) cnt6, fixCnt_eq (by norm_num) cnt7]
 
-theorem wordProd_congr {G : Type*} [Group G] {x y : ℕ → G} :
-    ∀ w : List (ℕ × Bool), (∀ l ∈ w, x l.1 = y l.1) → wordProd x w = wordProd y w
-  | [], _ => rfl
-  | l :: w, h => by
-    simp only [wordProd, List.map_cons, List.prod_cons] at *
-    rw [h l List.mem_cons_self]
-    have := wordProd_congr w (fun l' hl' => h l' (List.mem_cons_of_mem l hl'))
-    simp only [wordProd] at this
-    rw [this]
-
 noncomputable abbrev pE : E := fi24PrimeGroupMulEquivCommutator (wordProd (presGen fi24PrimePresentation) pv)
 
 noncomputable abbrev eA : E := fi24PrimeGroupMulEquivCommutator
@@ -147,7 +137,7 @@ theorem coe_iso_wordProd (w : List (ℕ × Bool)) (hw : ∀ l ∈ w, l.1 < 11) :
     (presGen fi24PrimePresentation) w
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype] at h
   rw [h]
-  exact wordProd_congr w fun l hl => iso_presGen (hw l hl)
+  exact CFSG.Quasithin.M12Amal.wordProd_congr w fun l hl => iso_presGen (hw l hl)
 
 theorem pE_eq : (pE : Fi24AutomorphismGroup) = (PW.map g0).prod := by
   rw [coe_iso_wordProd pv pv_lt]
@@ -266,7 +256,7 @@ theorem certificate1017_proof : ∃ Γ : Subgroup (GL (Fin 781) (ZMod 3)),
     intro u
     simp [σE]
   have hσgen : ∀ k < 11, σ (presGen fi24PrimePresentation k) = x k := fun k hk =>
-    presHom_presGen _ _ _ (by rw [gcount]; exact hk)
+    presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]; exact hk)
   have hst0 : ∀ (h : Fi24AutomorphismGroup), h ∈ H0 → ∀ hh : h ∈ E, σE ⟨h, hh⟩ ∈ stab V0 := by
     intro h hm
     induction hm using Subgroup.closure_induction with
@@ -314,7 +304,7 @@ theorem certificate1017_proof : ∃ Γ : Subgroup (GL (Fin 781) (ZMod 3)),
     intro q e
     rw [hFdef, subOf_mul q e⁻¹, map_inv, inv_inv]
   have hσp : σE pE = wordProd x pv := by
-    rw [hσE, presHom_wordProd _ _ _ _ (fun l hl => by rw [gcount]; exact pv_lt l hl)]
+    rw [hσE, presHom_wordProd _ _ _ _ (fun l hl => by rw [TauCeti.Sporadic.fi24PrimePresentation_generatorCount]; exact pv_lt l hl)]
   have hFp : F pE = (CFSG.Sporadic.Fi24.pt 0).sp := by
     rw [hFdef, subOf_eq_of_mem _ pE.2]
     change act (σE pE)⁻¹ V0 = _

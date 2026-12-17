@@ -538,7 +538,7 @@ private theorem pairSLHom_blockSLk_mem_left {K : Type} [Field K] {g : K[X]}
       have hBapply : B (pairBasis (g := g) ε hij (C.equivFin x)) =
           (A ((rootPB g).basis a), 0) := by
         rw [hq_basis]
-        simp [B, blockSLk_apply]
+        simp [B, LinearAlgebra.RootGroupSL.blockSLk_apply_aux]
       have hentry := matrix_entry_pairSLHom_of_mem_pair (g := g) ε hij B x p
       rw [hentry, hBapply, frameCoords_pairFrame_fst_zero (g := g) ε
         (A ((rootPB g).basis a)) hpCi]
@@ -552,7 +552,7 @@ private theorem pairSLHom_blockSLk_mem_left {K : Type} [Field K] {g : K[X]}
       have hBapply : B (pairBasis (g := g) ε hij (C.equivFin x)) =
           pairBasis (g := g) ε hij (C.equivFin x) := by
         rw [hq_basis]
-        simp [B, blockSLk_apply]
+        simp [B, LinearAlgebra.RootGroupSL.blockSLk_apply_aux]
       have hentry := matrix_entry_pairSLHom_of_mem_pair (g := g) ε hij B x p
       rw [hentry, hBapply, frameCoords_pairFrame_pairBasis (g := g) ε hij x]
       simp [Pi.single_apply]
@@ -609,7 +609,7 @@ private theorem pairSLHom_blockSLk_prodComm_mem_right {K : Type} [Field K] {g : 
       have hBapply : B (pairBasis (g := g) ε hij (C.equivFin x)) =
           pairBasis (g := g) ε hij (C.equivFin x) := by
         rw [hq_basis]
-        simp [B, LinearEquiv.prodComm_apply, blockSLk_apply]
+        simp [B, LinearEquiv.prodComm_apply, LinearAlgebra.RootGroupSL.blockSLk_apply_aux]
       have hentry := matrix_entry_pairSLHom_of_mem_pair (g := g) ε hij B x p
       rw [hentry, hBapply, frameCoords_pairFrame_pairBasis (g := g) ε hij x]
       simp [Pi.single_apply]
@@ -623,7 +623,7 @@ private theorem pairSLHom_blockSLk_prodComm_mem_right {K : Type} [Field K] {g : 
       have hBapply : B (pairBasis (g := g) ε hij (C.equivFin x)) =
           (0, A ((rootPB g).basis a)) := by
         rw [hq_basis]
-        simp [B, LinearEquiv.prodComm_apply, blockSLk_apply]
+        simp [B, LinearEquiv.prodComm_apply, LinearAlgebra.RootGroupSL.blockSLk_apply_aux]
       have hentry := matrix_entry_pairSLHom_of_mem_pair (g := g) ε hij B x p
       rw [hentry, hBapply, frameCoords_pairFrame_snd_zero (g := g) ε
         (A ((rootPB g).basis a)) hpCj]

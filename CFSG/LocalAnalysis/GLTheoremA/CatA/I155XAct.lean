@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.ChevQ
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I155XBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,7 +67,7 @@ theorem actImage_mono {p : ℕ} {K S T : Subgroup G} (h : S ≤ T) :
 omit [Finite G] in
 theorem isSubnormal_actImage {p : ℕ} {K J C : Subgroup G} (hJC : IsSubnormal J C) :
     IsSubnormal (actImage p K J) (actImage p K C) :=
-  isSubnormal_map' (chevAut p K) (isSubnormal_comap' (Subgroup.normalizer (K : Set G)).subtype hJC)
+  IsSubnormal.map (chevAut p K) (IsSubnormal.comap (Subgroup.normalizer (K : Set G)).subtype hJC)
 
 omit [Finite G] in
 theorem act_mem_range {p : ℕ} {K : Subgroup G} {k : G} (hk : k ∈ K) :
@@ -88,7 +90,7 @@ theorem conj_injective {p : ℕ} (hp : p.Prime) {X K : Subgroup G} (hK : GLAPCom
     Function.Injective (MulAut.conj : PSimple p K →* MulAut (PSimple p K)) := by
   obtain ⟨hs, hna⟩ := chev_pSimple_simple_nonabelian hp hK
   have := hs
-  have hz : Subgroup.center (PSimple p K) = ⊥ := chev_center_eq_bot_of_simple_nonabelian hna
+  have hz : Subgroup.center (PSimple p K) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   intro s t hst
   have hzc : t * s⁻¹ ∈ Subgroup.center (PSimple p K) := by
     rw [Subgroup.mem_center_iff]
@@ -149,37 +151,10 @@ theorem not_coprime_card_psimple {p : ℕ} (hp : p.Prime) {X K : Subgroup G}
   exact ((Subgroup.nontrivial_iff_ne_bot (⊤ : Subgroup (PSimple p K))).1 inferInstance) htop
 
 omit [Finite G] in
-theorem conj_mem_centMod' {p : ℕ} {L : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) (hc : c ∈ centModSubgroup p L) :
-    g * c * g⁻¹ ∈ centModSubgroup p L := by
-  obtain ⟨hcN, hcJ⟩ := hc
-  refine ⟨?_, fun l hl => ?_⟩
-  · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hcN) (Subgroup.inv_mem _ hg)
-  · have hl' : g⁻¹ * l * g ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) l).1 hl
-      simpa using this
-    have h1 := hcJ _ hl'
-    have h2 : g * ⁅g⁻¹ * l * g, c⁆ * g⁻¹ ∈ GLAPPrimeCoreOf p L :=
-      (Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_glaPPrimeCoreOf p L hg) _).1 h1
-    have h3 : ⁅l, g * c * g⁻¹⁆ = g * ⁅g⁻¹ * l * g, c⁆ * g⁻¹ := by
-      simp only [commutatorElement_def]; group
-    rw [h3]; exact h2
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centMod' (p : ℕ) (L : Subgroup G) :
-    Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (centModSubgroup p L : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => conj_mem_centMod' hb hy, fun hy => ?_⟩
-  have := conj_mem_centMod' (Subgroup.inv_mem _ hb) hy
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem mem_sup_centMod {p : ℕ} {L : Subgroup G} {x : G} (hx : x ∈ L ⊔ centModSubgroup p L) :
     ∃ l ∈ L, ∃ n ∈ centModSubgroup p L, x = l * n := by
   have h : L ≤ Subgroup.normalizer (centModSubgroup p L : Set G) := fun l hl =>
-    normalizer_le_normalizer_centMod' p L (Subgroup.le_normalizer hl)
+    normalizer_le_normalizer_centModSubgroup p L (Subgroup.le_normalizer hl)
   have hx' : x ∈ ((L ⊔ centModSubgroup p L : Subgroup G) : Set G) := hx
   rw [Subgroup.coe_mul_of_left_le_normalizer_right L _ h] at hx'
   obtain ⟨a, ha, n, hn, rfl⟩ := Set.mem_mul.1 hx'
@@ -190,7 +165,7 @@ theorem mem_sup_centMod' {p : ℕ} {L A : Subgroup G} (hA : A ≤ Subgroup.norma
     {x : G} (hx : x ∈ A ⊔ centModSubgroup p L) :
     ∃ a ∈ A, ∃ n ∈ centModSubgroup p L, x = a * n := by
   have hA' : A ≤ Subgroup.normalizer (centModSubgroup p L : Set G) :=
-    hA.trans (normalizer_le_normalizer_centMod' p L)
+    hA.trans (normalizer_le_normalizer_centModSubgroup p L)
   have hx' : x ∈ ((A ⊔ centModSubgroup p L : Subgroup G) : Set G) := hx
   rw [Subgroup.coe_mul_of_left_le_normalizer_right A _ hA'] at hx'
   obtain ⟨a, ha, n, hn, rfl⟩ := Set.mem_mul.1 hx'
@@ -235,7 +210,7 @@ theorem act_core_eq_one {x : G} {p : ℕ} (hp : p.Prime) (hx : x ^ p = 1)
     IsSubnormal.step hNKs hnorm (IsSubnormal.refl Ks)
   have hsn := isSubnormal_actImage (p := p) (K := K) hsub
   have hKs_img : actImage p K Ks = (MulAut.conj : PSimple p K →* MulAut (PSimple p K)).range :=
-    actImage_sup_eq_range hp hK (le_closureIn_self K _) hKsS
+    actImage_sup_eq_range hp hK (T173S.le_closureIn_self K _) hKsS
   rw [hKs_img] at hsn
   have hNN : GLAPPrimeCoreOf p Ks ≤ Subgroup.normalizer (K : Set G) := hNKs.trans hKsN
   have himg : actImage p K (GLAPPrimeCoreOf p Ks) = ⊥ := by

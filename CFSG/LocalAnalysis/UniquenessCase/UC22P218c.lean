@@ -17,6 +17,9 @@ public import CFSG.LocalAnalysis.RankThreeUC.Asc1930
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,25 +29,19 @@ open Subgroup CFSG.Open
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.QuasithinUnique (IsSylowTwoOf)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (projUnipotent proj)
-open CFSG.Quasithin.H13.L32A.C.SkPf (mem_centMod le_centMod map_congr_symm_eq pow_two_pow_congr exists_map_conj_eq
-  isSylowTwoOf_map_symm map_map_symm mem_normalizer_of_map_conj_eq map_mul_eq map_inv_eq isSylowTwoOf_sylow sp4T
-  spTau tauAut_sp4T fieldAut_sp4T sp4T_mem_iff sp4T_range_le sp4_comm_mem map_std_sp4 exists_conj_mul_std_sp4
-  isSylowTwoOf_projUnipotent_two)
+open CFSG.Quasithin.H13.L32A.C.SkPf (mem_centMod le_centMod map_congr_symm_eq pow_two_pow_congr
+  exists_map_conj_eq isSylowTwoOf_map_symm map_map_symm map_mul_eq isSylowTwoOf_sylow sp4T spTau
+  tauAut_sp4T fieldAut_sp4T sp4T_mem_iff sp4T_range_le sp4_comm_mem map_std_sp4
+  exists_conj_mul_std_sp4)
 open CFSG.QuasithinUnique.Lin2.Five (tauAut)
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_mk rhoL_mk_coe)
-
-theorem uc22p218c_pow_two_pow_mul_eq {M : Type*} [Monoid M] {t : M} {a : ℕ} (ha : t ^ 2 ^ a = t) (j : ℕ) :
-    t ^ 2 ^ (a * j) = t := by
-  induction j with
-  | zero => simp
-  | succ j ih => rw [Nat.mul_succ, pow_add, pow_mul, ih, ha]
+open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (rhoL rhoL_mk)
 
 theorem uc22p218c_pow_two_pow_eq_of_two_mul {M : Type*} [Monoid M] {t : M} {s B : ℕ} (hs : Odd s)
     (h1 : t ^ 2 ^ s = t) (h2 : t ^ 2 ^ (2 * B) = t) : t ^ 2 ^ B = t := by
   obtain ⟨m, rfl⟩ := hs
-  have h3 := uc22p218c_pow_two_pow_mul_eq h2 (m + 1)
+  have h3 := iter_two_pow_eq_self h2 (m + 1)
   rwa [show 2 * B * (m + 1) = (2 * m + 1) * B + B by ring, pow_add, pow_mul,
-    uc22p218c_pow_two_pow_mul_eq h1 B] at h3
+    iter_two_pow_eq_self h1 B] at h3
 
 theorem uc22p218c_pow_two_pow_eq_of_mul_two_pow {M : Type*} [Monoid M] {t : M} {s : ℕ} (hs : Odd s)
     (h1 : t ^ 2 ^ s = t) {A : ℕ} (e : ℕ) (h2 : t ^ 2 ^ (A * 2 ^ e) = t) : t ^ 2 ^ A = t := by
@@ -92,11 +89,11 @@ theorem uc22p218c_exists_torus_action (α : MulAut (StatedProj (StatedSp 2 K)))
     ∃ i ε : ℕ, ε ≤ 1 ∧ ∀ t : Fin 2 → Kˣ,
       α (sp4T K t) * (sp4T K ((spTau^[ε] t) ^ 2 ^ i))⁻¹ ∈ projUnipotent 2 K := by
   obtain ⟨y, σ, ε, hε, rfl⟩ := exists_conj_mul_std_sp4 α
-  obtain ⟨i, hi⟩ := uc22pwlie_ringEquiv_pow σ
+  obtain ⟨i, hi⟩ := exists_frob_pow σ
   have hy : y ∈ normalizer ((projUnipotent 2 K : Subgroup (StatedProj (StatedSp 2 K))) :
       Set (StatedProj (StatedSp 2 K))) := by
-    apply mem_normalizer_of_map_conj_eq
-    have h1 := map_mul_eq hαU (map_inv_eq (map_std_sp4 σ ε))
+    apply mem_normalizer_of_map_conj_eq_self
+    have h1 := map_mul_eq hαU (r872_map_inv_of_map_eq_self (map_std_sp4 σ ε))
     rwa [mul_inv_cancel_right] at h1
   have htau : ∀ (m : ℕ) (u : Fin 2 → Kˣ), (tauAut ^ m) (sp4T K u) = sp4T K (spTau^[m] u) := by
     intro m
@@ -309,7 +306,7 @@ theorem uc22p218c_exists_mulEquiv_map {X : Type} [Group X] (e : X ≃* StatedPro
     {U : Subgroup X} (hU : IsSylowTwoOf U ⊤) :
     ∃ φ : StatedProj (StatedSp 2 K) ≃* X, (projUnipotent 2 K).map φ.toMonoidHom = U := by
   have hU₁ : IsSylowTwoOf (U.map e.toMonoidHom) ⊤ := isSylowTwoOf_map_symm e.symm hU
-  obtain ⟨g, hg⟩ := exists_map_conj_eq isSylowTwoOf_projUnipotent_two hU₁
+  obtain ⟨g, hg⟩ := exists_map_conj_eq ASVolI.burnsideAut_c5Sp4_isSylow hU₁
   refine ⟨(MulAut.conj g).trans e.symm, ?_⟩
   show (projUnipotent 2 K).map (e.symm.toMonoidHom.comp (MulAut.conj g).toMonoidHom) = U
   rw [← Subgroup.map_map, hg]
@@ -326,7 +323,7 @@ theorem uc22p218c_exists_mem_centMod_sp4 {n s : ℕ} (hX : IsSp4 X n) {U : Subgr
     ∃ d : X, orderOf d = 2 ^ s - 1 ∧ ∀ α : MulAut X, (∃ e : ℕ, α ^ 2 ^ e = 1) →
       U.map α.toMonoidHom = U → d ∈ CFSG.Quasithin.H13.L32A.C.SkPf.centMod U α := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨φ, hφ⟩ := uc22p218c_exists_mulEquiv_map e hU
   obtain ⟨t, ht⟩ := uc22p218c_exists_orderOf_units hK hsn
   obtain ⟨k, rfl⟩ := hs
@@ -346,7 +343,7 @@ theorem uc22p218c_exists_mem_centMod_sp4 {n s : ℕ} (hX : IsSp4 X n) {U : Subgr
 theorem uc22p218c_pRank_eq_two_sp4 [Finite X] {n r : ℕ} (hX : IsSp4 X n) (hr : r.Prime) (hrn : r ∣ 2 ^ n - 1) :
     CFSG.Open.pRank r (⊤ : Subgroup X) = 2 := by
   obtain ⟨⟨-, hn1, -, -⟩, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hr.one_lt e]
   exact uc22p218c_pRank_model hr (uc22p218c_ne_two_of_dvd hn1 hrn) (by rw [hK]; exact hrn)
 
@@ -377,7 +374,7 @@ theorem uc22p218c_conj_mul_inv_mem_of_mem_centMod {L : Subgroup G} (Q : Sylow 2 
   rw [rhoL_mk, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul] at hx2
   obtain ⟨q, hq, hqe⟩ := mem_map.1 hx2
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq] at hqe
-  have h1 := mul_mem hq (CFSG.fitting_pCore_le_sylow Q hqe)
+  have h1 := mul_mem hq (BenderSuzuki.External.hkt_pCore_le_sylow Q hqe)
   rw [mul_inv_cancel_left] at h1
   refine mem_map.2 ⟨_, h1, ?_⟩
   simp
@@ -393,7 +390,7 @@ theorem uc22p218c_rhoL_pow_and_map {L : Subgroup G} (Q : Sylow 2 ↥L) {t : G} (
     rw [← map_pow, h1, map_one]
   · obtain ⟨q, hq, rfl⟩ := mem_map.1 hu
     have h1 : ((Subgroup.normalizerMonoidHom L ⟨t, htL⟩ q : ↥L) : G) ∈ (Q : Subgroup ↥L).map L.subtype := by
-      rw [rhoL_mk_coe]
+      rw [actN_mk_coe]
       exact (mem_normalizer_iff.1 htS q).1 (mem_map_of_mem L.subtype hq)
     exact mem_map.2 ⟨_, (mem_map_iff_mem L.subtype_injective).1 h1, (rhoL_mk L ⟨t, htL⟩ q).symm⟩
 

@@ -38,7 +38,7 @@ theorem isElemAbelian_HK {B K : Subgroup Y} (hB : IsElemAbelian 3 B) :
     obtain ⟨n, rfl⟩ := MonoidHom.mem_range.1 hb
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (isElemAbelian_commute hB (NBK_mem_B m) (NBK_mem_B n))
+    exact Subtype.ext (RankThreeUC.S15.tiPair_comm hB (NBK_mem_B m) (NBK_mem_B n))
   · intro a ha
     obtain ⟨m, rfl⟩ := MonoidHom.mem_range.1 ha
     rw [← map_pow]

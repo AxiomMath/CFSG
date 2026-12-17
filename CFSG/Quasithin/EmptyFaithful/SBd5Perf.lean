@@ -4,6 +4,7 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,29 +18,17 @@ section Perf
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_commutator_of {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅X, Y⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    (Subgroup.mem_normalizer_iff_map_conj_eq).mp hX, (Subgroup.mem_normalizer_iff_map_conj_eq).mp hY]
-
-theorem commutator_eq_bot_of_double' {E Y : Subgroup G} (hE : ⁅E, E⁆ = E)
-    (h : ⁅⁅Y, E⁆, E⁆ = ⊥) : ⁅Y, E⁆ = ⊥ := by
-  have h1 : ⁅⁅E, Y⁆, E⁆ = ⊥ := by rw [Subgroup.commutator_comm E Y]; exact h
-  have h2 := Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := E) (H₂ := E) (H₃ := Y) h1 h
-  rwa [hE, Subgroup.commutator_comm] at h2
-
 theorem commutator_commutator_eq_self {W L : Subgroup G} (hperf : ⁅L, L⁆ = L)
     (hLW : L ≤ Subgroup.normalizer (W : Set G)) (hW : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) :
     ⁅⁅W, L⁆, L⁆ = ⁅W, L⁆ := by
   have hUW : ⁅W, L⁆ ≤ W := Subgroup.le_normalizer_iff_commutator_le_left.mp hLW
   have hLU : L ≤ Subgroup.normalizer ((⁅W, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_commutator_of (hLW hg) (Subgroup.le_normalizer hg)
+    mem_normalizer_commutator_of_mem (hLW hg) (Subgroup.le_normalizer hg)
   have hNU : ⁅⁅W, L⁆, L⁆ ≤ ⁅W, L⁆ := Subgroup.le_normalizer_iff_commutator_le_left.mp hLU
   refine le_antisymm hNU ?_
   set N : Subgroup G := ⁅⁅W, L⁆, L⁆ with hN
   have hLN : L ≤ Subgroup.normalizer (N : Set G) := fun g hg =>
-    mem_normalizer_commutator_of (hLU hg) (Subgroup.le_normalizer hg)
+    mem_normalizer_commutator_of_mem (hLU hg) (Subgroup.le_normalizer hg)
   have hnW : ∀ n ∈ N, n ∈ W := fun n hn => hUW (hNU hn)
   have hWN : W ≤ Subgroup.normalizer (N : Set G) := fun w hw =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr
@@ -69,7 +58,7 @@ theorem commutator_commutator_eq_self {W L : Subgroup G} (hperf : ⁅L, L⁆ = L
     exact this
   have hperf' : ⁅L₁.map π, L₁.map π⁆ = L₁.map π := by
     rw [← Subgroup.map_commutator, hL₁]
-  have h2 := commutator_eq_bot_of_double' hperf' h1
+  have h2 := commutator_eq_bot_of_double hperf' h1
   rw [← Subgroup.map_commutator] at h2
   have h3 : ⁅W₁, L₁⁆ ≤ N.subgroupOf H := by
     rw [hker]

@@ -9,6 +9,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate136207 : CFSG.HardMathSupport.MathTwE6.M3BIrr.irrCheck () = true := KernelM3BIrr.irrCheck_true
-
 end Certificates

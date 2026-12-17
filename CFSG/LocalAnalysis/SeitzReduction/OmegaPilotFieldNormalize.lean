@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotLeviFactQuot
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotLeviFactSigned
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFactGL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -172,22 +173,6 @@ section Generic
 
 variable {E M : Type*} [Group E] [Group M]
 
-theorem commutatorElement_mul_left_of_mem_center (a c : E) {z : E} (hz : z ∈ center E) :
-    ⁅a * z, c⁆ = ⁅a, c⁆ := by
-  have h := mem_center_iff.1 hz c
-  rw [commutatorElement_def, commutatorElement_def, _root_.mul_inv_rev]
-  calc a * z * c * (z⁻¹ * a⁻¹) * c⁻¹ = a * (z * c) * z⁻¹ * a⁻¹ * c⁻¹ := by group
-    _ = a * (c * z) * z⁻¹ * a⁻¹ * c⁻¹ := by rw [h]
-    _ = a * c * a⁻¹ * c⁻¹ := by group
-
-theorem commutatorElement_mul_right_of_mem_center (c a : E) {z : E} (hz : z ∈ center E) :
-    ⁅c, a * z⁆ = ⁅c, a⁆ := by
-  have h := mem_center_iff.1 hz c⁻¹
-  rw [commutatorElement_def, commutatorElement_def, _root_.mul_inv_rev]
-  calc c * (a * z) * c⁻¹ * (z⁻¹ * a⁻¹) = c * a * (z * c⁻¹) * z⁻¹ * a⁻¹ := by group
-    _ = c * a * (c⁻¹ * z) * z⁻¹ * a⁻¹ := by rw [h]
-    _ = c * a * c⁻¹ * a⁻¹ := by group
-
 theorem le_of_map_le_of_perfect {π : E →* M} (hker : π.ker ≤ center E) {A B : Subgroup E}
     (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B) (hAB : A.map π ≤ B.map π) : A ≤ B := by
   have hdec : ∀ a ∈ A, ∃ b ∈ B, ∃ z ∈ center E, a = b * z := by
@@ -199,8 +184,8 @@ theorem le_of_map_le_of_perfect {π : E →* M} (hker : π.ker ≤ center E) {A 
   intro a₁ ha₁ a₂ ha₂
   obtain ⟨b₁, hb₁, z₁, hz₁, rfl⟩ := hdec a₁ (hA ▸ ha₁)
   obtain ⟨b₂, hb₂, z₂, hz₂, rfl⟩ := hdec a₂ (hA ▸ ha₂)
-  rw [commutatorElement_mul_left_of_mem_center _ _ hz₁,
-    commutatorElement_mul_right_of_mem_center _ _ hz₂]
+  rw [commutatorElement_mul_of_mem_center_left _ _ hz₁,
+    commutatorElement_mul_of_mem_center_right _ _ hz₂]
   exact Subgroup.commutator_mem_commutator (hB ▸ hb₁) (hB ▸ hb₂)
 
 theorem eq_of_map_eq_of_perfect {π : E →* M} (hker : π.ker ≤ center E) {A B : Subgroup E}
@@ -355,11 +340,6 @@ theorem flipGL_empty {F : Type} [Field F] : flipGL F (∅ : Finset (Fin m)) = 1 
     ext a
     rcases a with i | i <;> simp [flipPerm_apply, flipPermFun]
   rw [this, Matrix.permMatrix_one]
-
-theorem map_conj_one_eq {M : Type*} [Group M] (H : Subgroup M) :
-    H.map (MulAut.conj (1 : M)).toMonoidHom = H := by
-  ext x
-  simp
 
 theorem preimagePlanes_empty (k : Fin (m + 1)) : preimagePlanes k ∅ = ∅ := by
   ext i

@@ -2,6 +2,12 @@ module
 
 public import CFSG.Monster.Tri.ASegFactsLocal
 public import CFSG.Monster.Tri.ASegFactsTransfer
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +56,7 @@ variable {G : Type} [Group G] [Finite G] {d₀ : B} {a z₀ : G}
 theorem aseg_hinv_of
     (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀) :
     ∀ g : G, g ≠ 1 → g * g = 1 → IsConj a g ∨ g ∈ {w : G | IsConj z₀ w} := fun _ hg1 hgg =>
-  s31_five I.sls I.tableV I.leech hG I.leechInv (orderOf_eq_two_of_mul_self hgg hg1)
+  s31_five I.sls I.tableV I.leech hG I.leechInv (orderOf_eq_two' hgg hg1)
 
 theorem aseg_h810_of
     (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀) (F : ASegFacts a z₀) :
@@ -59,7 +65,7 @@ theorem aseg_h810_of
         ∃ v : ConjVert a, i * v = v * i ∧ (twoAGraph a).Adj v x ∧ (twoAGraph a).Adj v y := by
   intro i hii hi1 x y hix hiy hd hxy
   have ha : orderOf a = 2 := hG.1.1
-  have hi2 : orderOf i = 2 := orderOf_eq_two_of_mul_self hii hi1
+  have hi2 : orderOf i = 2 := orderOf_eq_two' hii hi1
   have hxx := mul_self_of_vertex ha x
   have hyy := mul_self_of_vertex ha y
   obtain ⟨-, -, w, hxw, hwy⟩ := dist_eq_two_iff.1 hd
@@ -73,8 +79,8 @@ theorem aseg_h810_of
   rcases dist_two_cases I hG F.gammaCover hd with h | h | h | h | h
   ·
     exfalso
-    have hz2 : orderOf ((x : G) * y) = 2 := (orderOf_eq_of_isConj h.2).symm.trans hG.2.1
-    exact hxy (commute_of_mul_self hxx hyy (mul_self_eq_one_of_orderOf hz2))
+    have hz2 : orderOf ((x : G) * y) = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h.2).symm.trans hG.2.1
+    exact hxy (comm_of_sq_eq_one hxx hyy (mul_self_of_orderOf_eq_two hz2))
   ·
     have hJ := card_centralizer_inf_of_mem_fourANbr I.sls I.tableV I.leech I.leechPair hG x.2 h
     have hS := (s342_two I.sls I.tableV I.leech I.tableIII I.tableIVBaby I.threeSwap I.leechPair
@@ -108,9 +114,6 @@ section Eight13
 
 variable {G : Type} [Group G] [Finite G] {d₀ : B} {a z₀ : G}
 
-theorem fin3_cases (k : Fin 3) : k = 0 ∨ k = 1 ∨ k = 2 := by
-  fin_cases k <;> simp
-
 theorem aseg_h813_1_of
     (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀) (F : ASegFacts a z₀) :
     ∀ z : G, z * z = 1 → z ≠ 1 → IsConj z₀ z → ∀ x y : ConjVert a, z * x = x * z →
@@ -119,7 +122,7 @@ theorem aseg_h813_1_of
         orderOf ((x : G) * y) = 3 := by
   intro z hzz hz1 hz x y hzx hzy
   have ha : orderOf a = 2 := hG.1.1
-  have hz2 : orderOf z = 2 := orderOf_eq_two_of_mul_self hzz hz1
+  have hz2 : orderOf z = 2 := orderOf_eq_two' hzz hz1
   by_cases hc : (x : G) * y = y * x
   · exact Or.inl ⟨x, hzx, rfl, hc.symm⟩
   rcases Nat.even_or_odd (orderOf ((x : G) * y)) with hev | hodd
@@ -142,7 +145,7 @@ theorem aseg_h813_1_of
     · exact Or.inr (S36Lines.orderOf_mul_of_mem_typeSet ha hG.2.1 (K := .threeC) ⟨hy, hk⟩)
     · left
       obtain ⟨hfus, t, ht, t', ht', htt', hta, ht'z, -⟩ := F.fiveA x y x.2 ⟨hy, hk⟩
-      have ht'2 : orderOf t' = 2 := (orderOf_eq_of_isConj ht'z).symm.trans hG.2.1
+      have ht'2 : orderOf t' = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five ht'z).symm.trans hG.2.1
       obtain ⟨g, hgJ, hg⟩ := hfus t' ht' z hzJ ht'2 hz2 (Or.inr ⟨ht'z, hz⟩)
       obtain ⟨hgx, hgy⟩ := Subgroup.mem_inf.1 hgJ
       obtain ⟨htx, hty⟩ := Subgroup.mem_inf.1 ht

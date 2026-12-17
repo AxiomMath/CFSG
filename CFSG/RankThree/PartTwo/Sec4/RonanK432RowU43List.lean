@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowU43ListCen
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432SylowCenter
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemU43
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.U43.Final
 
 public section
 
@@ -70,9 +72,9 @@ theorem hw_sylX (hsyl : uSylCheck = true) :
 
 theorem listRow_UX : ListRow UX :=
   listRow_of_sylow_center 6 sylX
-    (by rw [card_sylX uSylCheck_true, card_UX, factorization_three_card_UX])
+    (by rw [card_sylX KC.U43.uSylCheck_kc, card_UX, factorization_three_card_UX])
     (by rw [card_UX]; norm_num)
-    (hw_sylX uSylCheck_true)
+    (hw_sylX KC.U43.uSylCheck_kc)
 
 theorem listRow_u43 : ListRow (projSU 4 3 1) :=
   haveI : Finite (projSU 4 3 1) := Finite.of_equiv UX projSUEquivUX.symm.toEquiv

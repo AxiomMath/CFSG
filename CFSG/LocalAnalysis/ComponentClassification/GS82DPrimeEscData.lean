@@ -160,7 +160,7 @@ theorem theoremDPrimeEscData_holds
     have hcL : c ∈ pLayerOf 2 (centralizer ({t} : Set X)) := hK₀L hcK₀
     have htLc := GSThmB.lemmaPi t c ht hc htL hcL (GSThmB.lemmaPi' t c K₀ hK₀ hcK₀ hcZ)
     exact vertical_step' hVC hCI hCE ht hc htc (hK c hc) hI hTypI hcI hNI hNp hNSL hcN hNc hL hLt
-      hIL (mem_sup_right htLc)
+      hIL (Subgroup.mem_sup_right htLc)
   · obtain ⟨u, hsu, Iu, Nu, hu, hIu, hTypIu, huIu, hNuIu, hNup, hNuSL, huNu, hNuu, hsE⟩ :=
       diagonal_step hq₀ h5 hCI hDT ht hc htc hI hTypI hNI hNSL hcN hL hAB hIδ
     obtain ⟨-, -, Lu, hLu, hcasesu, -⟩ := pumpupY_structure (orderOf_mk_centralizer hsu hc)
@@ -171,7 +171,7 @@ theorem theoremDPrimeEscData_holds
       exact ⟨_, hsE, rfl⟩
     rcases hcasesu with ⟨-, hIuL⟩ | ⟨hne, -, -⟩
     · exact vertical_step' hVC hCI hCE hc hu hsu (hK u hu) hIu hTypIu huIu hNuIu hNup hNuSL huNu
-        hNuu hLu hLus hIuL (mem_sup_right hcLu)
+        hNuu hLu hLus hIuL (Subgroup.mem_sup_right hcLu)
     · exact absurd hLus hne
 
 end CFSG.ComponentClassification.GS82PumpInputs

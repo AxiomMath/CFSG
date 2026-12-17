@@ -16,10 +16,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem cmap_one_self (L : Subgroup G) : cmap 1 L = L := by
-  ext x
-  simp
-
 variable [Finite G]
 
 theorem rigid_normalizes_or_swaps (hquat : II4_4_quat) (hG : IsKProperSimple G) (hgen : Gen4 G) {t : G}

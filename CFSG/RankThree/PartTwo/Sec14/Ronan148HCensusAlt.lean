@@ -4,10 +4,12 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusInner
 import CFSG.Milestones.ASVolI.A3OddFacts
 import CFSG.Mathlib.Decide.Bounded
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148HCensusTools
-public import Certificates.Certificate291400
 import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
-import CFSG.Walter.J1Props
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ONTwoRankInputs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -64,29 +66,11 @@ section Rows
 
 set_option linter.unusedSectionVars false
 
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h : 2 * Nat.card (alternatingGroup (Fin 5)) = 120 := by
-    rw [two_mul_nat_card_alternatingGroup, Nat.card_perm, Nat.card_fin]; rfl
-  omega
-
-theorem noncomm_alt_five : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a :=
-  ⟨⟨swap 0 1 * swap 1 2, Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    ⟨swap 0 1 * swap 1 3, Perm.mem_alternatingGroup.mpr (by decide)⟩, by decide⟩
-
 theorem olRow_alt_five : OLRow (fun T _ => Nonempty (T ≃* alternatingGroup (Fin 5))) := by
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  refine olRow_of_inner _ noncomm_alt_five
+  refine olRow_of_inner _ Sec15.Y4Core.alternatingGroup_five_nonabelian
     (fun α hα => CFSG.ASVolI.burnsideA315x_alt_odd_inner (Or.inl rfl) hα)
-    (fun B V => not_innerCfg_of_not_dvd (by rw [card_alt_five]; norm_num) B V)
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h : 2 * Nat.card (alternatingGroup (Fin 6)) = 720 := by
-    rw [two_mul_nat_card_alternatingGroup, Nat.card_perm, Nat.card_fin]; rfl
-  omega
-
-theorem noncomm_alt_six : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a :=
-  ⟨⟨swap 0 1 * swap 1 2, Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    ⟨swap 0 1 * swap 1 3, Perm.mem_alternatingGroup.mpr (by decide)⟩, by decide⟩
+    (fun B V => not_innerCfg_of_not_dvd (by rw [card_alternatingGroup_fin_five]; norm_num) B V)
 
 @[expose] def b0Six : Finset (Perm (Fin 6)) :=
   let a : Perm (Fin 6) := swap 0 1 * swap 1 2
@@ -110,7 +94,7 @@ theorem b0Six_noInv : ∀ x ∈ b0Six, x ≠ 1 → ∀ v : Perm (Fin 6), Perm.si
 
 theorem olRow_alt_six : OLRow (fun T _ => Nonempty (T ≃* alternatingGroup (Fin 6))) := by
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  refine olRow_of_inner _ noncomm_alt_six
+  refine olRow_of_inner _ LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     (fun α hα => CFSG.ASVolI.burnsideA315x_alt6_odd_inner hα) (fun B V hc => ?_)
   set B₀' := finsetSubgroup b0Six b0Six_one b0Six_mul b0Six_inv with hB₀'
   have hB₀A : B₀' ≤ alternatingGroup (Fin 6) := fun x hx => b0Six_even x hx
@@ -119,8 +103,8 @@ theorem olRow_alt_six : OLRow (fun T _ => Nonempty (T ≃* alternatingGroup (Fin
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB₀A).toEquiv, card_finsetSubgroup,
       b0Six_card]
   have h9 : (Nat.card (alternatingGroup (Fin 6))).factorization 3 = 2 := by
-    rw [card_alt_six, show (360 : ℕ) = 3 ^ 2 * 40 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, show (360 : ℕ) = 3 ^ 2 * 40 by norm_num,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   obtain ⟨V₀, hc₀⟩ := exists_innerCfg_of_sylow h9 hc B₀ hB₀card
@@ -140,15 +124,6 @@ theorem olRow_alt_six : OLRow (fun T _ => Nonempty (T ≃* alternatingGroup (Fin
   have key := b0Six_noInv (b : Perm (Fin 6)) hbB (fun h => hb1 (Subtype.ext h)) (v : Perm (Fin 6))
     (Perm.mem_alternatingGroup.mp v.2) (congrArg Subtype.val hv2) (congrArg Subtype.val hvb)
   exact hv1 (Subtype.ext (Subtype.ext key))
-
-theorem card_alt_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h : 2 * Nat.card (alternatingGroup (Fin 7)) = 5040 := by
-    rw [two_mul_nat_card_alternatingGroup, Nat.card_perm, Nat.card_fin]; rfl
-  omega
-
-theorem noncomm_alt_seven : ∃ a b : alternatingGroup (Fin 7), a * b ≠ b * a :=
-  ⟨⟨swap 0 1 * swap 1 2, Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    ⟨swap 0 1 * swap 1 3, Perm.mem_alternatingGroup.mpr (by decide)⟩, by decide⟩
 
 @[expose] def b0Seven : Finset (Perm (Fin 7)) :=
   let a : Perm (Fin 7) := swap 0 1 * swap 1 2
@@ -229,14 +204,14 @@ theorem mem_invariant_seven {F : Finset (Perm (Fin 7))} (h1 : (1 : Perm (Fin 7))
   refine ⟨le_top, isPiSubgroup_of_not_dvd ?_, ?_⟩
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, card_finsetSubgroup, hcard]
     norm_num
-  · refine le_normalizer_of_conj_mem' fun b hb v hv => ?_
+  · refine le_normalizer_of_conj_mem fun b hb v hv => ?_
     show ((b * v * b⁻¹ : alternatingGroup (Fin 7)) : Perm (Fin 7)) ∈ F
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
     exact hnorm _ hb _ hv
 
 theorem olRow_alt_seven : OLRow (fun T _ => Nonempty (T ≃* alternatingGroup (Fin 7))) := by
   have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
-  refine olRow_of_inner _ noncomm_alt_seven
+  refine olRow_of_inner _ alt7_nonab
     (fun α hα => CFSG.ASVolI.burnsideA315x_alt_odd_inner (Or.inr le_rfl) hα) (fun B V hc => ?_)
   set B₀' := finsetSubgroup b0Seven b0Seven_one b0Seven_mul b0Seven_inv with hB₀'
   have hB₀A : B₀' ≤ alternatingGroup (Fin 7) := fun x hx => b0Seven_even x hx
@@ -245,8 +220,8 @@ theorem olRow_alt_seven : OLRow (fun T _ => Nonempty (T ≃* alternatingGroup (F
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB₀A).toEquiv, card_finsetSubgroup,
       b0Seven_card]
   have h9 : (Nat.card (alternatingGroup (Fin 7))).factorization 3 = 2 := by
-    rw [card_alt_seven, show (2520 : ℕ) = 3 ^ 2 * 280 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [card_alt7, show (2520 : ℕ) = 3 ^ 2 * 280 by norm_num,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   obtain ⟨V₀, hc₀⟩ := exists_innerCfg_of_sylow h9 hc B₀ hB₀card

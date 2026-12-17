@@ -26,7 +26,7 @@ theorem isUniqueInvolution_of_tight (ht : S19R.TightStdDelta p f K z) : IsUnique
 theorem conjSub_eq_conjSub_of_tight (ht : S19R.TightStdDelta p f K z) {a b : G}
     (h : a * z * a⁻¹ = b * z * b⁻¹) : conjSub a K = conjSub b K := by
   have hn : b⁻¹ * a ∈ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight ht, Subgroup.mem_centralizer_singleton_iff]
+    rw [S19R.TightStdDelta.normEq ht, Subgroup.mem_centralizer_singleton_iff]
     calc b⁻¹ * a * z = b⁻¹ * (a * z * a⁻¹) * a := by group
       _ = b⁻¹ * (b * z * b⁻¹) * a := by rw [h]
       _ = z * (b⁻¹ * a) := by group

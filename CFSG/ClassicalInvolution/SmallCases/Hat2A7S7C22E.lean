@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7C22D
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S8Alpha
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,7 +93,7 @@ theorem exists_frame3_extend (hΩ : HypOmegaGen Ω) {L L' M R R' : Subgroup G} {
     Sec6Gen.commutes_of_twin_of_isPGroup hΩ hL' hM h23.symm hzL' hzM hR'.1 hR''.1
       (hV.to_le (sup_le_sup_right le_sup_right _))
   obtain ⟨w, hw, hw4⟩ :=
-    Hat2A7M.P25.exists_orderOf_eq_four_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hM hR'')
+    T7F25.P25.exists_orderOf_eq_four_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hM hR'')
   exact ⟨R'', w,
     { mem₁ := hL, mem₂ := hL', mem₃ := hM, hz₁ := hzL, hz₂ := hzL', hz₃ := hzM, ne₁₂ := h12,
       ne₁₃ := h13, ne₂₃ := h23, syl₁ := hR, syl₂ := hR', syl₃ := hR'', comm₁₂ := hc,

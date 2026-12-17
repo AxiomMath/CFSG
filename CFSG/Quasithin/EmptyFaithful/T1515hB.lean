@@ -19,7 +19,7 @@ variable {G : Type} [Group G] [Finite G]
     (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockU L ℓ.2) u).mp u.2⟩
 
 @[expose] def a7UL {L : Subgroup G} (hL : IsShort2 L) (x : ↥(blockU L)) : ↥L :=
-  ⟨x, C1.blockQ_le L (C1.blockU_le_blockQ hL x.2)⟩
+  ⟨x, Setup.Campbell.blockQ_le_self L (H13.Ch4.G2Ru.blockU_le_blockQ hL x.2)⟩
 
 structure A7Coh (L : Subgroup G) (α : ↥L →* alternatingGroup (Fin 7))
     (γ : ↥(blockU L) →* Multiplicative ↥(evenWeight 7)) (h : G) : Prop where
@@ -95,7 +95,7 @@ noncomputable def PhiU (H : A7Coh L α γ h) : ↥(blockU L) →* Multiplicative
     have : a7UL H.short (1 : ↥(blockU L)) = 1 := rfl
     simp [this, F_one]
   map_mul' x y := by
-    have hq : ((a7UL H.short x : ↥L) : G) ∈ blockQ L := C1.blockU_le_blockQ H.short x.2
+    have hq : ((a7UL H.short x : ↥L) : G) ∈ blockQ L := H13.Ch4.G2Ru.blockU_le_blockQ H.short x.2
     have e : a7UL H.short (x * y) = a7UL H.short x * a7UL H.short y := rfl
     show Multiplicative.ofAdd (H.F (a7UL H.short (x * y))) = _
     rw [e, F_Q_mul H _ _ hq]
@@ -104,7 +104,7 @@ noncomputable def PhiU (H : A7Coh L α γ h) : ↥(blockU L) →* Multiplicative
 theorem PhiU_ker (H : A7Coh L α γ h) : γ.ker ≤ (PhiU H).ker := by
   intro x hx
   have hxZ : (x : G) ∈ blockZ L := (H.γ_ker x).mp hx
-  have hxQ : ((a7UL H.short x : ↥L) : G) ∈ blockQ L := C1.blockU_le_blockQ H.short x.2
+  have hxQ : ((a7UL H.short x : ↥L) : G) ∈ blockQ L := H13.Ch4.G2Ru.blockU_le_blockQ H.short x.2
   have hfix : ∀ a : alternatingGroup (Fin 7),
       permWeight 7 (a : Equiv.Perm (Fin 7)) (H.F (a7UL H.short x)) = H.F (a7UL H.short x) := by
     intro a
@@ -132,7 +132,7 @@ theorem PhiU_act (H : A7Coh L α γ h) (a : alternatingGroup (Fin 7)) (x : ↥(b
   show H.F (a7UL H.short (a7ConjU L ℓ x)) =
     permWeight 7 (α ℓ : Equiv.Perm (Fin 7)) (H.F (a7UL H.short x))
   rw [uL_conj H]
-  exact F_conj_Q H ℓ _ (C1.blockU_le_blockQ H.short x.2)
+  exact F_conj_Q H ℓ _ (H13.Ch4.G2Ru.blockU_le_blockQ H.short x.2)
 
 theorem PhiU_dichotomy (H : A7Coh L α γ h) : (∀ x, PhiU H x = 1) ∨ (∀ x, PhiU H x = γ x) :=
   a7_schur_hom γ (PhiU H) H.γ_surj (PhiU_ker H) (PhiU_act H)
@@ -281,7 +281,7 @@ theorem final (H : A7Coh L α γ h) (u : ↥(blockU L)) (d : Fin 7)
     have h1 := hy t
     rw [hFt, hta] at h1
     exact (sub_eq_zero.mp h1.symm)
-  have hUL : (u : G) ∈ L := C1.blockQ_le L (C1.blockU_le_blockQ H.short u.2)
+  have hUL : (u : G) ∈ L := Setup.Campbell.blockQ_le_self L (H13.Ch4.G2Ru.blockU_le_blockQ H.short u.2)
   rcases a7_fixed_of_partition hP hd y hyfix with h0 | h1
   ·
     have hγx : γ x = 1 := by

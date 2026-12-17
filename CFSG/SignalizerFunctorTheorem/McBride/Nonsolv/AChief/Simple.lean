@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.Inheritance.HypB
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Sections
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.DirectProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,20 +21,6 @@ variable {Γ : Type u} [Group Γ]
 section Components
 
 variable [Finite Γ] {E Y : Subgroup Γ}
-
-omit [Finite Γ] in
-theorem eq_one_of_forall_commute {J : Subgroup Γ} (hJ : IsSimpleGroup J)
-    (hnc : ∃ x ∈ J, ∃ y ∈ J, x * y ≠ y * x) {x : Γ} (hx : x ∈ J)
-    (h : ∀ y ∈ J, y * x = x * y) : x = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center J) with hc | hc
-  · have hx' : (⟨x, hx⟩ : J) ∈ Subgroup.center J :=
-      Subgroup.mem_center_iff.mpr fun g => Subtype.ext (h g g.2)
-    rw [hc, Subgroup.mem_bot] at hx'
-    exact congrArg Subtype.val hx'
-  · exfalso
-    obtain ⟨a, ha, b, hb, hab⟩ := hnc
-    have : (⟨a, ha⟩ : J) ∈ Subgroup.center J := hc ▸ Subgroup.mem_top _
-    exact hab (congrArg Subtype.val (Subgroup.mem_center_iff.mp this ⟨b, hb⟩).symm)
 
 omit [Finite Γ] in
 theorem map_conj_mem_simpleComponents {e : Γ} (he : e ∈ Subgroup.normalizer (Y : Set Γ))
@@ -74,7 +62,7 @@ theorem isDirectProduct_simpleComponents (hA : IsASimple E Y) :
     have hPc : sSup (simpleComponents Y \ {J}) ≤ Subgroup.centralizer (J : Set Γ) :=
       sSup_le fun L hL => (hA.components_commute hL.1 hJ hL.2).1
     have hxc := Subgroup.mem_centralizer_iff.mp (hPc hxP)
-    exact Subgroup.mem_bot.mpr (eq_one_of_forall_commute hJ.2.2.1 hJ.2.2.2 hxJ fun y hy =>
+    exact Subgroup.mem_bot.mpr (eq_one_of_commute_of_simple hJ.2.2.1 hJ.2.2.2 hxJ fun y hy =>
       hxc y hy)
   sSup_eq := by rw [sSup_eq_iSup]; exact hA.iSup_components
 
@@ -130,28 +118,14 @@ section Embedding
 variable [Finite Γ] {E Y : Subgroup Γ}
 
 omit [Finite Γ] in
-theorem map_conj_map_conj (g h : Γ) (X : Subgroup Γ) :
-    (X.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      X.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-omit [Finite Γ] in
-theorem map_conj_one (X : Subgroup Γ) : X.map (MulAut.conj (1 : Γ)).toMonoidHom = X := by
-  ext x
-  simp [Subgroup.mem_map]
-
-omit [Finite Γ] in
 theorem mem_normalizer_of_map_conj_eq {T J J' : Subgroup Γ} {a a' e : Γ}
     (hJ : J = T.map (MulAut.conj a).toMonoidHom) (hJ' : J' = T.map (MulAut.conj a').toMonoidHom)
     (he : J.map (MulAut.conj e).toMonoidHom = J') :
     a'⁻¹ * e * a ∈ Subgroup.normalizer (T : Set Γ) := by
   rw [Subgroup.mem_normalizer_iff_map_conj_eq, mul_assoc]
   change T.map (MulAut.conj (a'⁻¹ * (e * a))).toMonoidHom = T
-  rw [← map_conj_map_conj, ← map_conj_map_conj, ← hJ, he, hJ', map_conj_map_conj, inv_mul_cancel,
-    map_conj_one]
+  rw [← ct2_map_map, ← ct2_map_map, ← hJ, he, hJ', ct2_map_map, inv_mul_cancel,
+    map_conj_one']
 
 theorem exists_injective_fixed_hom (hA : IsASimple E Y) {T : Subgroup Γ}
     (hT : T ∈ simpleComponents Y) :
@@ -188,7 +162,7 @@ theorem exists_injective_fixed_hom (hA : IsASimple E Y) {T : Subgroup Γ}
       have hJ : J'.map (MulAut.conj e⁻¹).toMonoidHom ∈ simpleComponents Y :=
         hperm e⁻¹ (inv_mem he) J' hJ'
       have hJJ' : (J'.map (MulAut.conj e⁻¹).toMonoidHom).map (MulAut.conj e).toMonoidHom = J' := by
-        rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]
+        rw [ct2_map_map, mul_inv_cancel, map_conj_one']
       have h1 := hK.coord_conj he' hJ (φ₁ t).2
       have h2 := hK.coord_val_congr (he' _ hJ) hJ' hJJ' ⟨e * ((φ₁ t : ↥Y) : Γ) * e⁻¹, hy'⟩
       apply Subtype.ext

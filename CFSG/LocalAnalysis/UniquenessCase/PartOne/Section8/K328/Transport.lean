@@ -37,8 +37,8 @@ theorem pos_of_k328_hyps {G : Type} [Group G] [Finite G] {K Z X : Subgroup G}
   have hZK : Z ≤ K := hZX.trans hXK
   have hCK : Subgroup.centralizer (Z : Set G) ⊓ K ≤ K := inf_le_right
   let eX : ↥X ≃* ↥(X.subgroupOf K) := (Subgroup.subgroupOfEquivOfLe hXK).symm
-  refine ⟨?_, ?_, ?_, ?_, isQuasisimple_of_mulEquiv' eX hXq, ?_, ?_⟩
-  · rw [card_subgroupOf_of_le hZK, hZ]
+  refine ⟨?_, ?_, ?_, ?_, GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eX hXq, ?_, ?_⟩
+  · rw [PartTwo.s16c4v1_shp_card_subgroupOf hZK, hZ]
   · intro z hz
     exact Subgroup.mem_subgroupOf.2 (hZX (Subgroup.mem_subgroupOf.1 hz))
   · rw [← subgroupOf_centralizer_inf_eq K Z hZK]

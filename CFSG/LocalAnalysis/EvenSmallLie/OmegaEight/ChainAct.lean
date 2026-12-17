@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainTransfer
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainAffine
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,7 +41,7 @@ theorem mul_t_sq {b : G} (hb : b ∈ A) (ht2 : t * t = 1) : b * t * (b * t) = 1 
 theorem conj_mem_A [Finite G] {g : G} (hg : g ∈ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G))
     {x : G} (hx : x ∈ A) : g * x * g⁻¹ ∈ A := by
   have hAt : ∀ y ∈ A, g * y * g⁻¹ ∈ A ⊔ zpowers t := fun y hy =>
-    (mem_normalizer_iff.1 hg y).1 (mem_sup_left hy)
+    (mem_normalizer_iff.1 hg y).1 (Subgroup.mem_sup_left hy)
   have key : ∀ y ∈ A, y * y ≠ 1 → g * y * g⁻¹ ∈ A := by
     intro y hy hy1
     obtain ⟨b, hb, hb' | hb'⟩ := hC.mem_At hS (hAt y hy)
@@ -81,7 +84,7 @@ theorem conj_mem_A [Finite G] {g : G} (hg : g ∈ normalizer ((A ⊔ zpowers t :
 omit hinv in
 theorem wOf_mem [Finite G] {g : G}
     (hg : g ∈ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G)) : wOf t g ∈ A := by
-  have hgt : g * t * g⁻¹ ∈ A ⊔ zpowers t := (mem_normalizer_iff.1 hg t).1 (mem_sup_right
+  have hgt : g * t * g⁻¹ ∈ A ⊔ zpowers t := (mem_normalizer_iff.1 hg t).1 (Subgroup.mem_sup_right
     (mem_zpowers t))
   obtain ⟨b, hb, hb' | hb'⟩ := hC.mem_At hS hgt
   · exact absurd (hb' ▸ hb) (hC.conj_not_mem_A hS g)
@@ -93,7 +96,7 @@ theorem wOf_mem [Finite G] {g : G}
 theorem normalizes_Q [Finite G] {g : G}
     (hg : g ∈ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G)) :
     g ∈ normalizer (Q : Set G) := by
-  refine mem_normalizer_of_conj_mem fun q hq => ?_
+  refine mem_normalizer_of_forall fun q hq => ?_
   refine hC.level.mem_Q _ (hC.conj_mem_A hS hinv hg (hC.level.Q_le hq)) ?_
   rw [show g * q * g⁻¹ * (g * q * g⁻¹) = g * (q * q) * g⁻¹ by group, hS.rad.Q_mul_self hq]
   group
@@ -124,12 +127,12 @@ theorem A_le_N1 : A ≤ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G) :=
 
 omit hinv in
 theorem P_le_N1 [Finite G] : P ≤ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G) := fun y hy =>
-  mem_normalizer_sup (mem_normalizer_of_conj_mem (hC.P_norm y hy))
-    (mem_normalizer_zpowers (hS.commute_of_mem_P hy))
+  mem_normalizer_sup' (mem_normalizer_of_forall (hC.P_norm y hy))
+    (normalizer_zpowers_of_commute (hS.commute_of_mem_P hy))
 
 omit hS hC hinv in
 theorem t_mem_N1 : t ∈ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G) :=
-  le_normalizer (mem_sup_right (mem_zpowers t))
+  le_normalizer (Subgroup.mem_sup_right (mem_zpowers t))
 
 omit hC hinv in
 theorem cOf_eq_zero_of_commute {g : G} (hg : g * t = t * g) : cOf ψ t k g = 0 := by
@@ -170,13 +173,13 @@ theorem mem_NA_of_cOf_eq_zero [Finite G] {g : G}
   have hxN : x ∈ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G) :=
     mul_mem (inv_mem (A_le_N1 hb)) hg
   have hxE : x ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
-    mem_normalizer_sup (hC.normalizes_Q hS hinv hxN) (mem_normalizer_zpowers hxt)
+    mem_normalizer_sup' (hC.normalizes_Q hS hinv hxN) (normalizer_zpowers_of_commute hxt)
   have hxPt : x ∈ P ⊔ zpowers t := by
     rw [← hS.shape.normalizer_eq]
     exact ⟨mem_centralizer_singleton_iff.2 hxt, hxE⟩
   have : g = b * x := by simp only [x]; group
   rw [this]
-  exact mul_mem (mem_sup_left hb) (mem_sup_right hxPt)
+  exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right hxPt)
 
 omit hC hinv in
 theorem cOf_one : cOf ψ t k 1 = 0 := cOf_eq_zero_of_commute hS (by group)
@@ -216,7 +219,7 @@ theorem affHomN_apply [Finite G] (g : normalizer ((A ⊔ zpowers t : Subgroup G)
 omit hS hinv in
 theorem mem_normalizer_Q_of_mem_A [Finite G] {b : G} (hb : b ∈ A) :
     b ∈ normalizer (Q : Set G) :=
-  mem_normalizer_of_conj_mem fun q hq => by
+  mem_normalizer_of_forall fun q hq => by
     rw [hC.level.comm b hb q (hC.level.Q_le hq), mul_inv_cancel_right]
     exact hq
 
@@ -240,7 +243,7 @@ theorem dichotomy [Finite G] :
     rw [hS.rad.lin_add hgQ, hS.rad.lin_add hgQ]
     have e : ∀ c u v w : V6, c + (u + v + w) = c + u + (c + v) + (c + w) := by
       intro c u v w
-      have := v6_add_self c
+      have := CPrime.add_self_V6 c
       calc c + (u + v + w) = c + u + v + w + (c + c) := by rw [this, add_zero]; abel
         _ = c + u + (c + v) + (c + w) := by abel
     exact e _ _ _ _
@@ -255,9 +258,9 @@ theorem dichotomy [Finite G] :
       have := h0
       rwa [affHomN_apply, hlin0, add_zero] at this
     have hgNA := hC.mem_NA_of_cOf_eq_zero hS hinv g.2 hc
-    obtain ⟨b, hb, x, hx, hbx⟩ := exists_mul_of_mem_sup_normalizer hC.PT_le_normalizer hgNA
+    obtain ⟨b, hb, x, hx, hbx⟩ := exists_mul_of_sup hC.PT_le_normalizer hgNA
     obtain ⟨y, hy, hxy⟩ := (hS.shape.mem_sup_iff hS.rad.P_le_L).1 hx
-    have htQ : t ∈ normalizer (Q : Set G) := mem_normalizer_of_conj_mem fun q hq => by
+    have htQ : t ∈ normalizer (Q : Set G) := mem_normalizer_of_forall fun q hq => by
       rw [← hS.shape.commute_of_mem (hS.rad.Q_le_L hq), mul_inv_cancel_right]
       exact hq
     have hyQ := hS.rad.P_le_normalizer hy

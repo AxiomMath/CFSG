@@ -200,38 +200,6 @@ theorem bL_kapL (hΛ : HSCtx) (hF : FourHyp G L f) (ι : L ≃* HSCover) {c : Li
   rw [this]
   rfl
 
-theorem conj_mem_of_closure {S : Set G} {x : G} (h : ∀ s ∈ S, x * s * x⁻¹ ∈ closure S) :
-    ∀ g ∈ closure S, x * g * x⁻¹ ∈ closure S := by
-  intro g hg
-  induction hg using Subgroup.closure_induction with
-  | mem y hy => exact h y hy
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have e : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha =>
-    have e : x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ ha
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {x : G} (h : ∀ g ∈ H, x * g * x⁻¹ ∈ H) :
-    x ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro g
-  refine ⟨h g, fun hg => ?_⟩
-  let φ : H → H := fun e => ⟨x * e * x⁻¹, h e e.2⟩
-  have hinj : Function.Injective φ := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only [φ] at this
-    exact Subtype.ext (by simpa using this)
-  obtain ⟨e, he⟩ := Finite.surjective_of_injective hinj ⟨x * g * x⁻¹, hg⟩
-  have : x * (e : G) * x⁻¹ = x * g * x⁻¹ := congrArg Subtype.val he
-  have h3 : (e : G) = g := by simpa using this
-  rw [← h3]
-  exact e.2
-
 theorem colOf_getD (d : List ℕ) (j : ℕ) (i : ℕ) (hi : i < 4) :
     (colOf d j).getD i 0 = d.getD (4 * i + j) 0 := by
   simp [colOf, List.getD_eq_getElem?_getD, hi]

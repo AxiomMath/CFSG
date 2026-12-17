@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDD8
 public import CFSG.Milestones.ASVolI.C61.PAppDJ
 public import CFSG.Milestones.ASVolI.C61.PAppDC61a
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -100,9 +106,9 @@ theorem Yv_decomp {v : G} (hv : v ∈ conjR (C.U) x) {y : G} (hy : y ∈ GYv C.U
     Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_iff.2 hXv)
   have hcomm2 : ∀ a ∈ X', ∀ b ∈ Subgroup.zpowers v, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.1 (hzp hb) a ha
-  obtain ⟨a, ha, b, hb, rfl⟩ := C5.mem_sup_of_commute hcomm2 (show y ∈ X' ⊔ Subgroup.zpowers v from hy)
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm2 (show y ∈ X' ⊔ Subgroup.zpowers v from hy)
   refine ⟨a, hXQ ha, ?_⟩
-  rcases eq_one_or_of_mem_zpowers hv2 hb with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq hv2 hb with h | h
   · left; rw [h, mul_one]
   · right; rw [h]
 
@@ -142,7 +148,7 @@ theorem B_le_normalizer_Y
     have h := C.mem_im_conj_inv (inv_mem hbS) hYS (g := g)
     rw [inv_inv] at h
     rw [h, C.P.pf_inv (hbS), inv_inv, GMate.Yv_type (m := m) C hv hπ]
-    exact conj_E_cases _ hbE g
+    exact CertificateChecks.Batch17017.conj_E_cases_0 _ hbE g
   have heq := GMate.eq_Yv_of_type_t1 (m := m) C hA' hty hv hπ
   rw [← conjSubgroup_eq_iff_mem_normalizer, heq]
 
@@ -150,7 +156,7 @@ theorem nonempty_four : Nonempty (GFour C x) := by
   obtain ⟨r, hrS, hrB⟩ := C.exists_r
   have hVN : conjR (C.U) x ≤ S := (GMate.V_le_S (m := m) C)
   have ht1 : swap (0 : Fin 5) 1 ∈ C.P.im (conjR C.U x) := by
-    rw [GMate.im_V (m := m) C]; exact (mem_Estd _).2 t1_mem_Eset
+    rw [GMate.im_V (m := m) C]; exact (mem_Estd _).2 A5.StdCfg.cert14951_swap_zero_one_mem_Eset
   obtain ⟨v, hv, hπ⟩ := (C.P.mem_im_pf hVN).1 ht1
   exact ⟨⟨r, hrS, hrB, v, hv, hπ⟩⟩
 
@@ -200,7 +206,7 @@ theorem type_conj_Y {s : G} (hsS : s ∈ S) (hsB : s ∉ baum S) :
     rw [C.hS] at this
     exact (mem_Dstd _).1 this
   have hnE : C.P.pf s ∉ Eset := fun h => hsB (GMate.mem_B_of_pf (m := m) C hsS h)
-  exact conj_D_cases _ hD hnE g
+  exact CertificateChecks.Batch17017.conj_D_cases_1 _ hD hnE g
 
 theorem type_Y' : ∀ g, g ∈ C.P.im F.Y' ↔ g = 1 ∨ g = swap 2 3 :=
   GMate.type_conj_Y (m := m) C F F.hrS F.hrB
@@ -213,7 +219,7 @@ theorem mem1_iff
     simp
   · show swap (0 : Fin 5) 1 ∈ C.P.im (conjR (pCoreOf 2 H) x) ↔ _
     rw [GMate.Qx_type_E (m := m) C]
-    simp [t1_mem_Eset]
+    simp [A5.StdCfg.cert14951_swap_zero_one_mem_Eset]
   · show swap (0 : Fin 5) 1 ∈ C.P.im (GYv C.U (blockD S L) F.v) ↔ _
     rw [GMate.Yv_type (m := m) C F.hv F.hπ]
     simp
@@ -229,7 +235,7 @@ theorem mem2_iff
     simp
   · show swap (2 : Fin 5) 3 ∈ C.P.im (conjR (pCoreOf 2 H) x) ↔ _
     rw [GMate.Qx_type_E (m := m) C]
-    simp [t2_mem_Eset]
+    simp [A5.StdCfg.cert14951_swap_two_three_mem_Eset]
   · show swap (2 : Fin 5) 3 ∈ C.P.im (GYv C.U (blockD S L) F.v) ↔ _
     rw [GMate.Yv_type (m := m) C F.hv F.hπ]
     simp [swap01_ne_swap23.symm]

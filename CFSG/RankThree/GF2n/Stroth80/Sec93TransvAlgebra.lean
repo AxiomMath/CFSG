@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.ListWCLinPair
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -15,7 +16,7 @@ theorem exists_vecMulVec_of_forall_vecMul_eq_zero {K : Type*} [Field K] {m : ℕ
   have hcol : ∀ j : Fin m, (fun i => N i j) ∈ Submodule.span K {c} := by
     intro j
     by_contra hnot
-    obtain ⟨χ, h0, h1⟩ := CFSG.CGT.Timmesfeld75.exists_dot_of_notMem
+    obtain ⟨χ, h0, h1⟩ := exists_dot_of_notMem
       (S := Submodule.span K {c}) (d := fun i => N i j) hnot
     have hχ : χ ᵥ* N = 0 := h χ (h0 c (Submodule.mem_span_singleton_self c))
     have hj : χ ⬝ᵥ (fun i => N i j) = 0 := congrFun hχ j

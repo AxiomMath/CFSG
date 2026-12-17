@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseBLevi
 public import CFSG.Timmesfeld.ARS.CaseD4Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_mem_levi_conjSub_eq {B B' : Subgroup G} (hB : B ∈ leviSet R A A
     (hB' : B' ∈ leviSet R A A₀) : ∃ v ∈ levi R A A₀, conjSub B v = B' := by
   by_cases hne : B = B'
   · exact ⟨1, one_mem _, by rw [conjSub_one, hne]⟩
-  obtain ⟨y, hy, hyB⟩ := exists_mem_sup_conjSub_eq_of_opposite h.root hB.1.1
+  obtain ⟨y, hy, hyB⟩ := Sec3.exists_mem_sup_conjSub_eq h.root hB.1.1
     (opposite_of_mem_leviSet h hA h8 hA₀ hΔ hAΔ hB hB' hne)
   refine ⟨y, ?_, hyB⟩
   rw [levi_eq_sup_of_ne h hA h8 hA₀ hΔ hAΔ hB hB' hne]

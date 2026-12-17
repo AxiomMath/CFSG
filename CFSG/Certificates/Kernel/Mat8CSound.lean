@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Mat8C
 public import CFSG.Certificates.Kernel.Mat8SSound
+import CFSG.Init.Core
 
 public section
 

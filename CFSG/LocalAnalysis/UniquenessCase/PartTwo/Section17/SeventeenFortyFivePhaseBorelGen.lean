@@ -54,7 +54,7 @@ theorem exists_abelian_of_pslModel {X : Type} [Group X] [Finite X] {L A₁ A₂ 
     (hAodd : Odd (Nat.card ↥(A₁ ⊔ A₂))) (hAB : ⁅A₁ ⊔ A₂, B⁆ = A₁ ⊔ A₂)
     (hS : CFSG.ABGLocalTools.IsSylowOf 2 S L) (hAS : A₁ ⊔ A₂ ≤ normalizer (S : Set X)) :
     ∃ C : Subgroup X, IsMulCommutative C ∧ A₁ ≤ C ∧ L ≤ S ⊔ (L ⊓ normalizer (C : Set X)) := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.AGLEmbedding.ParabAutIrr.exists_equiv_projectiveSL hE.1
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.SteinbergBY.exists_projectiveSL_of_statedPSL hE.1
   have : Fintype K := Fintype.ofFinite K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := f)

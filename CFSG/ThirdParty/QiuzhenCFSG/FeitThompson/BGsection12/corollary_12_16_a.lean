@@ -17,14 +17,7 @@ section Section12
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
 omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_card_conjBy_local (H : Subgroup G) (g : G) :
-    Nat.card (H.conjBy g) = Nat.card H := by
-  simpa [Subgroup.conjBy] using
-    (Subgroup.card_map_of_injective
-      (K := H) (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective)
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_conjBy_le_of_subgroupOf_conjBy_le_local
+public theorem CFSG.section12_conjBy_le_of_subgroupOf_conjBy_le_local
     {H K M : Subgroup G} {g : G}
     (hgM : g ∈ M) (hHM : H ≤ M)
     (hsub :
@@ -49,28 +42,6 @@ private theorem CFSG.section12_conjBy_le_of_subgroupOf_conjBy_le_local
     simpa [xM, yM, MulAut.conj_apply] using hyx
   exact (hsub hxM_conj : x ∈ K)
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_mem_normalizer_of_conjBy_eq_local
-    {H : Subgroup G} {g : G} (hg : H.conjBy g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g :=
-      Subgroup.mem_map.mpr ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    simpa [hg] using hx'
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g := by simpa [hg] using hx
-    rcases Subgroup.mem_map.mp hx' with ⟨y, hy, hyx⟩
-    have hxy : x = y := by
-      calc
-        x = g⁻¹ * (g * x * g⁻¹) * g := by simp [mul_assoc]
-        _ = g⁻¹ * (g * y * g⁻¹) * g := by
-          rw [show g * x * g⁻¹ = g * y * g⁻¹ by simpa [MulAut.conj_apply] using hyx.symm]
-        _ = y := by simp [mul_assoc]
-    simpa [hxy] using hy
-
 omit [IsMinCE G] in
 public theorem CFSG.section12Mbeta_subgroupOf_eq {M : Subgroup G} :
     (section10Mbeta M).subgroupOf M = section10MbetaSubgroup M := by
@@ -91,18 +62,6 @@ public theorem CFSG.section12_local_sup_eq_top_of_sup_eq
       rw [hsup]
       simp
 
-omit [IsMinCE G] in
-private theorem CFSG.section12_primeRank_conjBy_eq_local
-    (H : Subgroup G) (q : ℕ) (g : G) :
-    primeRank q (H.conjBy g) = primeRank q H := by
-  let e : H ≃* H.conjBy g :=
-    Subgroup.equivMapOfInjective
-      (f := (MulAut.conj g).toMonoidHom) H
-      (EquivLike.injective (MulAut.conj g))
-  exact le_antisymm
-    (section12_primeRank_le_of_equiv (R := H) (S := H.conjBy g) q e)
-    (section12_primeRank_le_of_equiv (R := H.conjBy g) (S := H) q e.symm)
-
 public theorem CFSG.section12_exists_rankTwo_in_subgroup_of_two_le_primeRank
     {N : Subgroup G} {p : Nat.Primes}
     (hrank : 2 ≤ primeRank p.val N) :
@@ -110,7 +69,7 @@ public theorem CFSG.section12_exists_rankTwo_in_subgroup_of_two_le_primeRank
   classical
   have : Fact p.val.Prime := ⟨p.property⟩
   obtain ⟨B, hBp, _hBcomm, hBgen⟩ :=
-    section12_exists_pSubgroup_two_le_generatorRank_of_two_le_primeRank
+    CFSG.section10_exists_pSubgroup_two_le_generatorRank_of_two_le_primeRank_pre
       (R := N) (p := p.val) hrank
   let BG : Subgroup G := B.map N.subtype
   have hBGp : IsPGroup p.val BG := by
@@ -131,23 +90,6 @@ public theorem CFSG.section12_exists_rankTwo_in_subgroup_of_two_le_primeRank
     rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
     exact y.property
   exact ⟨A, section12_rankTwo_mono hA_BG hBG_le_N⟩
-
-omit [IsMinCE G] in
-public theorem CFSG.section12_rankTwo_noncyclic
-    {H A : Subgroup G} {p : Nat.Primes}
-    (hA : A ∈ section12RankTwoElementaryAbelianIn p H) :
-    ¬ IsCyclic A := by
-  classical
-  have : Fact p.val.Prime := ⟨p.property⟩
-  intro hcyc
-  rcases section12_rankTwo_elementary hA with ⟨hcard, hElem⟩
-  have : IsElementaryAbelian p.val A := hElem
-  have hgen : 2 ≤ generatorRank A :=
-    section12_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq
-      (p := p.val) hcard
-  have hle : generatorRank A ≤ 1 :=
-    generatorRank_le_one_of_isCyclic (G := A) hcyc
-  omega
 
 private theorem CFSG.section12_exists_rankTwo_in_product_factor_of_rankTwo
     {H K U A : Subgroup G} {π : Set Nat.Primes} {p : Nat.Primes}
@@ -172,7 +114,7 @@ private theorem CFSG.section12_exists_rankTwo_in_product_factor_of_rankTwo
     have hAHcyc : IsCyclic AH := Subgroup.isCyclic_of_le hAH_le_T
     let eAH : AH ≃* A :=
       Subgroup.subgroupOfEquivOfLe (H := A) (K := H) (section12_rankTwo_le hA)
-    exact section12_rankTwo_noncyclic (G := G) (H := H) hA (eAH.isCyclic.mp hAHcyc)
+    exact CFSG.section12_rankTwo_not_isCyclic_pre (G := G) (M := H) hA (eAH.isCyclic.mp hAHcyc)
   let Usub : Subgroup H := U.subgroupOf H
   let S : Sylow p.val Usub := Classical.choice (Sylow.nonempty (p := p.val) (G := Usub))
   rcases section12_sylow_map_subtype_of_sup_hall
@@ -288,8 +230,8 @@ private theorem CFSG.section12_conjugate_pi_subgroup_into_product_factor
         rw [Set.disjoint_left] at hdis
         exact hdis hqπ
       have hUnot : ¬ q.val ∣ Usub.index :=
-        section12_prime_not_dvd_index_of_sup_hall
-          (H := H) (π := ρ) (K := K.subgroupOf H) (U := Usub)
+        BenderSuzuki.External.hkt_prime_not_dvd_index_of_sup_hall
+          (G := H) (π := ρ) (K := K.subgroupOf H) (U := Usub)
           hKHall hqρ hKU
       have hidx : LUH.index = LU.index * Usub.index := by
         simpa [LUH] using Subgroup.index_map_subtype (H := Usub) LU
@@ -442,22 +384,22 @@ public theorem CFSG.section12_subgroupNormalizerIn_conjBy_eq_local
     have hx_eq : x = g * y * g⁻¹ := by
       simpa [MulAut.conj_apply] using hyx.symm
     have hYg_fix : (Y.conjBy g).conjBy x = Y.conjBy g :=
-      section11_conjBy_eq_of_mem_normalizer hxNormYg
+      CFSG.conjBy_eq_of_mem_normalizer_local hxNormYg
     have hYy_fix : Y.conjBy y = Y := by
       have htmp : (Y.conjBy y).conjBy g = Y.conjBy g := by
         calc
           (Y.conjBy y).conjBy g = Y.conjBy (g * y) := by
-            simpa [mul_assoc] using section11_conjBy_conjBy (G := G) Y y g
+            simpa [mul_assoc] using Subgroup.conjBy_conjBy (G := G) Y y g
           _ = (Y.conjBy g).conjBy x := by
             rw [hx_eq]
             simpa [mul_assoc] using
-              (section11_conjBy_conjBy (G := G) Y g (g * y * g⁻¹)).symm
+              (Subgroup.conjBy_conjBy (G := G) Y g (g * y * g⁻¹)).symm
           _ = Y.conjBy g := hYg_fix
       have htmp' := congrArg (fun K : Subgroup G => K.conjBy g⁻¹) htmp
-      simpa [section11_conjBy_inv, section11_conjBy_inv'] using htmp'
+      simpa [section11_conjBy_inv, Subgroup.conjBy_inv'] using htmp'
     refine Subgroup.mem_map.mpr ⟨y, ?_, ?_⟩
     · exact mem_subgroupNormalizerIn.mpr
-        ⟨section12_mem_normalizer_of_conjBy_eq_local (G := G) hYy_fix, hyH⟩
+        ⟨CFSG.mem_normalizer_of_conjBy_eq_local (G := G) hYy_fix, hyH⟩
     · simpa [MulAut.conj_apply] using hyx
   · intro x hx
     rcases Subgroup.mem_map.mp hx with ⟨y, hyN, hyx⟩
@@ -465,17 +407,17 @@ public theorem CFSG.section12_subgroupNormalizerIn_conjBy_eq_local
     have hx_eq : x = g * y * g⁻¹ := by
       simpa [MulAut.conj_apply] using hyx.symm
     have hY_fix : Y.conjBy y = Y :=
-      section11_conjBy_eq_of_mem_normalizer hyNormY
+      CFSG.conjBy_eq_of_mem_normalizer_local hyNormY
     have hxNormYg : x ∈ Subgroup.normalizer (Y.conjBy g : Set G) := by
-      apply section12_mem_normalizer_of_conjBy_eq_local (G := G)
+      apply CFSG.mem_normalizer_of_conjBy_eq_local (G := G)
       calc
         (Y.conjBy g).conjBy x = Y.conjBy (x * g) := by
-          simpa [mul_assoc] using section11_conjBy_conjBy (G := G) Y g x
+          simpa [mul_assoc] using Subgroup.conjBy_conjBy (G := G) Y g x
         _ = Y.conjBy (g * y) := by
           rw [hx_eq]
           simp [mul_assoc]
         _ = (Y.conjBy y).conjBy g := by
-          simpa [mul_assoc] using (section11_conjBy_conjBy (G := G) Y y g).symm
+          simpa [mul_assoc] using (Subgroup.conjBy_conjBy (G := G) Y y g).symm
         _ = Y.conjBy g := by rw [hY_fix]
     have hxHg : x ∈ H.conjBy g := by
       exact Subgroup.mem_map.mpr ⟨y, hyH, by simpa [MulAut.conj_apply] using hyx⟩
@@ -503,7 +445,7 @@ private theorem CFSG.section12_corollary_12_16_rank_bound_of_le_msigma
     ⟨q, X, hXleY, hXne, hXq, hNormY_le_NormX⟩
   have : Fact q.val.Prime := ⟨q.property⟩
   have hXσ : X ≤ section10Msigma M := hXleY.trans hYleσ
-  have hX_le_M : X ≤ M := hXσ.trans (section12_Msigma_le M)
+  have hX_le_M : X ≤ M := hXσ.trans (CFSG.section11_msigma_le M)
   have hXH : X ≤ H := hXleY.trans hH.2
   have hqY : q ∈ subgroupPrimeSet Y := by
     have hXnontrivial : Nontrivial X := (Subgroup.nontrivial_iff_ne_bot X).2 hXne
@@ -520,7 +462,7 @@ private theorem CFSG.section12_corollary_12_16_rank_bound_of_le_msigma
     section12_exists_rankTwo_in_subgroup_of_two_le_primeRank
       (G := G) (N := subgroupNormalizerIn H (Y : Set G)) (p := p) hrank_ge
   have hA_H : A ≤ H :=
-    (section12_rankTwo_le hA_N).trans (subgroupNormalizerIn_le H (Y : Set G))
+    (section12_rankTwo_le hA_N).trans (CFSG.section10_subgroupNormalizerIn_le H (Y : Set G))
   by_cases hNXM : Subgroup.normalizer (X : Set G) ≤ M
   · have hN_le_M : subgroupNormalizerIn H (Y : Set G) ≤ M := by
       intro x hx
@@ -634,12 +576,12 @@ private theorem CFSG.section12_corollary_12_16_rank_bound_of_le_msigma
         exact
           section12_local_sup_eq_top_of_sup_eq
             (G := G) (H := Mstar) (A := section10Msigma Mstar) (B := U)
-            (section12_Msigma_le Mstar) hU_le_Mstar hsup
+            (CFSG.section11_msigma_le Mstar) hU_le_Mstar hsup
       obtain ⟨B, hB_U⟩ :=
         section12_exists_rankTwo_in_product_factor_of_rankTwo
           (G := G) (H := Mstar) (K := section10Msigma Mstar) (U := U)
           (A := A) (π := section10SigmaPrimes Mstar) (p := p)
-          (section12_Msigma_le Mstar) hU_le_Mstar hσHall hpσstar hKU hA_Mstar
+          (CFSG.section11_msigma_le Mstar) hU_le_Mstar hσHall hpσstar hKU hA_Mstar
       have hB_M : B ∈ section12RankTwoElementaryAbelianIn p M :=
         section12_rankTwo_mono hB_U hU_le_M
       have hB_Mstar : B ≤ Mstar :=
@@ -715,13 +657,13 @@ public theorem CFSG.section12_corollary_12_16_exists_conjugating_element
     have hYgσ : IsPiSubgroup (G := G) (section10SigmaPrimes M) Yg := by
       intro p hpYg
       have hpY : p ∈ subgroupPrimeSet Y := by
-        simpa [Yg, subgroupPrimeSet, section12_card_conjBy_local (G := G) Y g⁻¹] using hpYg
+        simpa [Yg, subgroupPrimeSet, CFSG.section10_conjBy_card (G := G) Y g⁻¹] using hpYg
       exact hYσ p hpY
     rcases section12_conjugate_sigma_subgroup_into_msigma_of_le
         (G := G) (M := M) (Z := Yg) hM hYg_le_M hYgσ with
       ⟨a, hYga_le_sigma⟩
     refine ⟨(a : G) * g⁻¹, ?_⟩
-    simpa [Yg, section11_conjBy_conjBy, mul_assoc] using hYga_le_sigma
+    simpa [Yg, Subgroup.conjBy_conjBy, mul_assoc] using hYga_le_sigma
   · have hHnot : section12NotConjugate H M := by
       intro g hHg
       exact hconj ⟨g⁻¹, by
@@ -756,12 +698,12 @@ public theorem CFSG.section12_corollary_12_16_exists_conjugating_element
     have hYgσ : IsPiSubgroup (G := G) (section10SigmaPrimes M) Yg := by
       intro p hpYg
       have hpY : p ∈ subgroupPrimeSet Y := by
-        simpa [Yg, subgroupPrimeSet, section12_card_conjBy_local (G := G) Y a⁻¹] using hpYg
+        simpa [Yg, subgroupPrimeSet, CFSG.section10_conjBy_card (G := G) Y a⁻¹] using hpYg
       exact hYσ p hpY
     have hXgne : Xg ≠ ⊥ := by
       intro hXgbot
       have hXeq : X = Xg.conjBy a := by
-        simpa [Xg] using (section11_conjBy_inv' (G := G) X a).symm
+        simpa [Xg] using (Subgroup.conjBy_inv' (G := G) X a).symm
       have hXbot : X = ⊥ := by
         calc
           X = Xg.conjBy a := hXeq
@@ -776,38 +718,38 @@ public theorem CFSG.section12_corollary_12_16_exists_conjugating_element
         Subgroup.normalizer (Yg : Set G) ≤ Subgroup.normalizer (Xg : Set G) := by
       intro n hnYg
       have hYfix : Yg.conjBy n = Yg :=
-        section11_conjBy_eq_of_mem_normalizer (H := Yg) hnYg
+        CFSG.conjBy_eq_of_mem_normalizer_local (H := Yg) hnYg
       have hconj_n_normY : a * n * a⁻¹ ∈ Subgroup.normalizer (Y : Set G) := by
-        apply section12_mem_normalizer_of_conjBy_eq_local (G := G) (H := Y)
+        apply CFSG.mem_normalizer_of_conjBy_eq_local (G := G) (H := Y)
         calc
           Y.conjBy (a * n * a⁻¹) = (Yg.conjBy n).conjBy a := by
             calc
               Y.conjBy (a * n * a⁻¹) = (Y.conjBy a⁻¹).conjBy (a * n) := by
                 simpa [mul_assoc] using
-                  (section11_conjBy_conjBy (G := G) Y a⁻¹ (a * n)).symm
+                  (Subgroup.conjBy_conjBy (G := G) Y a⁻¹ (a * n)).symm
               _ = (Yg.conjBy n).conjBy a := by
                 change (Y.conjBy a⁻¹).conjBy (a * n) = ((Y.conjBy a⁻¹).conjBy n).conjBy a
                 simpa [mul_assoc] using
-                  (section11_conjBy_conjBy (G := G) (Y.conjBy a⁻¹) n a).symm
+                  (Subgroup.conjBy_conjBy (G := G) (Y.conjBy a⁻¹) n a).symm
           _ = Yg.conjBy a := by rw [hYfix]
           _ = Y := by
-            simpa [Yg] using (section11_conjBy_inv' (G := G) Y a)
+            simpa [Yg] using (Subgroup.conjBy_inv' (G := G) Y a)
       have hconj_n_normX : a * n * a⁻¹ ∈ Subgroup.normalizer (X : Set G) :=
         hNormY_le_NormX hconj_n_normY
       have hXfix : X.conjBy (a * n * a⁻¹) = X :=
-        section11_conjBy_eq_of_mem_normalizer (H := X) hconj_n_normX
-      apply section12_mem_normalizer_of_conjBy_eq_local (G := G) (H := Xg)
+        CFSG.conjBy_eq_of_mem_normalizer_local (H := X) hconj_n_normX
+      apply CFSG.mem_normalizer_of_conjBy_eq_local (G := G) (H := Xg)
       calc
         Xg.conjBy n = (X.conjBy (a * n * a⁻¹)).conjBy a⁻¹ := by
           calc
             Xg.conjBy n = X.conjBy (n * a⁻¹) := by
               simpa [Xg, mul_assoc] using
-                (section11_conjBy_conjBy (G := G) X a⁻¹ n)
+                (Subgroup.conjBy_conjBy (G := G) X a⁻¹ n)
             _ = X.conjBy (a⁻¹ * (a * n * a⁻¹)) := by
               simp [mul_assoc]
             _ = (X.conjBy (a * n * a⁻¹)).conjBy a⁻¹ := by
               simpa [mul_assoc] using
-                (section11_conjBy_conjBy (G := G) X (a * n * a⁻¹) a⁻¹).symm
+                (Subgroup.conjBy_conjBy (G := G) X (a * n * a⁻¹) a⁻¹).symm
         _ = X.conjBy a⁻¹ := by rw [hXfix]
         _ = Xg := by rfl
     by_cases hNXgM : Subgroup.normalizer (Xg : Set G) ≤ M
@@ -817,7 +759,7 @@ public theorem CFSG.section12_corollary_12_16_exists_conjugating_element
           (G := G) (M := M) (Z := Yg) hM hYg_le_M hYgσ with
         ⟨g, hg⟩
       refine ⟨(g : G) * a⁻¹, ?_⟩
-      simpa [Yg, section11_conjBy_conjBy, mul_assoc] using hg
+      simpa [Yg, Subgroup.conjBy_conjBy, mul_assoc] using hg
     · have hNXgne_top : Subgroup.normalizer (Xg : Set G) ≠ ⊤ := by
         intro hNtop
         have hXgnormal : Xg.Normal := Subgroup.normalizer_eq_top_iff.mp hNtop
@@ -829,7 +771,7 @@ public theorem CFSG.section12_corollary_12_16_exists_conjugating_element
             apply hYne_top
             calc
               Y = Yg.conjBy a := by
-                simpa [Yg] using (section11_conjBy_inv' (G := G) Y a).symm
+                simpa [Yg] using (Subgroup.conjBy_inv' (G := G) Y a).symm
               _ = (⊤ : Subgroup G).conjBy a := by rw [hYgtop]
               _ = ⊤ := by
                 ext x
@@ -924,7 +866,7 @@ public theorem CFSG.section12_corollary_12_16_exists_conjugating_element
             exact
               section12_local_sup_eq_top_of_sup_eq
                 (G := G) (H := Mstar) (A := section10Msigma Mstar) (B := U)
-                (section12_Msigma_le Mstar) hU_le_Mstar hsup
+                (CFSG.section11_msigma_le Mstar) hU_le_Mstar hsup
           exact
             section12_conjugate_pi_subgroup_into_product_factor
               (G := G) (H := Mstar) (K := section10Msigma Mstar) (U := U)
@@ -934,14 +876,14 @@ public theorem CFSG.section12_corollary_12_16_exists_conjugating_element
       have hYgmσ : IsPiSubgroup (G := G) (section10SigmaPrimes M) (Yg.conjBy (m : G)) := by
         intro p hpYgm
         have hpYg : p ∈ subgroupPrimeSet Yg := by
-          simpa [subgroupPrimeSet, section12_card_conjBy_local (G := G) Yg (m : G)] using hpYgm
+          simpa [subgroupPrimeSet, CFSG.section10_conjBy_card (G := G) Yg (m : G)] using hpYgm
         exact hYgσ p hpYg
       rcases section12_conjugate_sigma_subgroup_into_msigma_of_le
           (G := G) (M := M) (Z := Yg.conjBy (m : G))
           hM (hYgm_le_U.trans hU_le_M) hYgmσ with
         ⟨b, hb⟩
       refine ⟨(b : G) * (m : G) * a⁻¹, ?_⟩
-      simpa [Yg, section11_conjBy_conjBy, mul_assoc] using hb
+      simpa [Yg, Subgroup.conjBy_conjBy, mul_assoc] using hb
 
 private theorem CFSG.section12_corollary_12_16_rank_bound
     {M E E₁₂ E₁ E₂ E₃ Y H : Subgroup G} {p : Nat.Primes}
@@ -966,17 +908,17 @@ private theorem CFSG.section12_corollary_12_16_rank_bound
   have hYgσ : IsPiSubgroup (G := G) (section10SigmaPrimes M) Yg := by
     intro r hrYg
     have hrY : r ∈ subgroupPrimeSet Y := by
-      simpa [Yg, subgroupPrimeSet, section12_card_conjBy_local (G := G) Y g] using hrYg
+      simpa [Yg, subgroupPrimeSet, CFSG.section10_conjBy_card (G := G) Y g] using hrYg
     exact hYσ r hrY
   have hHg_cont : Hg ∈ section9MaximalSubgroupsContaining Yg := by
-    refine ⟨section12_maximal_conjBy_local (G := G) hH.1 g, ?_⟩
+    refine ⟨CFSG.section10_maximal_conjBy (G := G) hH.1 g, ?_⟩
     change Y.map ((MulAut.conj g).toMonoidHom) ≤
       H.map ((MulAut.conj g).toMonoidHom)
     exact Subgroup.map_mono hH.2
   have hHg_not : section12NotConjugate Hg M := by
     intro k hk
     exact hHnot (k * g) (by
-      simpa [Hg, section11_conjBy_conjBy, mul_assoc] using hk)
+      simpa [Hg, Subgroup.conjBy_conjBy, mul_assoc] using hk)
   have hcore :
       primeRank p.val (subgroupNormalizerIn Hg (Yg : Set G)) ≤ 1 :=
     section12_corollary_12_16_rank_bound_of_le_msigma
@@ -995,7 +937,7 @@ private theorem CFSG.section12_corollary_12_16_rank_bound
   have hrank_eq :
       primeRank p.val ((subgroupNormalizerIn H (Y : Set G)).conjBy g) =
         primeRank p.val (subgroupNormalizerIn H (Y : Set G)) :=
-    section12_primeRank_conjBy_eq_local
+    CFSG.section12_primeRank_conjBy_eq_pre
       (G := G) (subgroupNormalizerIn H (Y : Set G)) p.val g
   simpa [hrank_eq] using hcore'
 

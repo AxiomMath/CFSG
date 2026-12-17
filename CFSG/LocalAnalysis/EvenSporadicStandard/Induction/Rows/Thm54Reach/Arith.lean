@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableDefs
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly_2
 
 public section
 
@@ -32,29 +35,14 @@ private instance (s : TauCeti.SporadicName) (c : ℕ) : Decidable (SporadicInner
 private instance (s : TauCeti.SporadicName) (c : ℕ) : Decidable (SporadicOuterRow s c) := by
   cases s <;> simp only [SporadicOuterRow] <;> infer_instance
 
-private theorem odd_two_pow_add_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k + 1) := by
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  rw [pow_succ]
-  exact ⟨2 ^ j, by ring⟩
-
-private theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  have hp : 1 ≤ 2 ^ j := Nat.one_le_pow j 2 (by norm_num)
-  rw [pow_succ]
-  exact ⟨2 ^ j - 1, by omega⟩
-
-private theorem one_le_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : 1 ≤ 2 ^ k - 1 := by
+public theorem one_le_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : 1 ≤ 2 ^ k - 1 := by
   have h : 2 ≤ 2 ^ k := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
   omega
 
-private theorem one_le_two_pow_add_one (k : ℕ) : 1 ≤ 2 ^ k + 1 :=
+public theorem one_le_two_pow_add_one (k : ℕ) : 1 ≤ 2 ^ k + 1 :=
   Nat.le_add_left 1 (2 ^ k)
-
-private theorem one_le_mul' {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) : 1 ≤ a * b :=
-  Nat.one_le_iff_ne_zero.mpr
-    (Nat.mul_ne_zero (Nat.one_le_iff_ne_zero.mp ha) (Nat.one_le_iff_ne_zero.mp hb))
 
 private theorem two_pow_sub_one_lt (k : ℕ) : 2 ^ k - 1 < 2 ^ k := by
   have : 0 < 2 ^ k := by positivity
@@ -65,7 +53,7 @@ private theorem two_pow_add_one_le (k : ℕ) : 2 ^ k + 1 ≤ 2 ^ (k + 1) := by
   have hp : 1 ≤ 2 ^ k := Nat.one_le_pow k 2 (by norm_num)
   omega
 
-private theorem coprime_two_pow (k : ℕ) {d : ℕ} (hd : d = 1 ∨ d = 5) :
+public theorem coprime_two_pow (k : ℕ) {d : ℕ} (hd : d = 1 ∨ d = 5) :
     Nat.Coprime (2 ^ k) d := by
   rcases hd with rfl | rfl
   · exact Nat.coprime_one_right _
@@ -76,25 +64,25 @@ private theorem Thm54Order.exists_two_pow_mul_odd {c : ℕ} (hc : Thm54Order c) 
   rcases hc with ⟨f, hf, _, rfl⟩ | ⟨m, hm, rfl⟩ | ⟨m, hm, rfl⟩ | ⟨m, hm, rfl⟩ |
     ⟨m, d, hm, hd, hcd⟩ | ⟨m, d, hm, hd, hcd⟩
   · exact ⟨2 * f, (2 ^ (2 * f) + 1) * (2 ^ f - 1), ⟨f, by ring⟩, rfl,
-      (odd_two_pow_add_one (by omega)).mul (odd_two_pow_sub_one (by omega))⟩
+      (odd_two_pow_add_one_of_pos (by omega)).mul (odd_two_pow_sub_one' (by omega))⟩
   · exact ⟨4 * m, (2 ^ (2 * m) - 1) * (2 ^ (4 * m) - 1), ⟨2 * m, by ring⟩, rfl,
-      (odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))⟩
+      (odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega))⟩
   · exact ⟨6 * m, (2 ^ (2 * m) - 1) * ((2 ^ (3 * m) + 1) * (2 ^ (4 * m) - 1)),
       ⟨3 * m, by ring⟩, rfl,
-      (odd_two_pow_sub_one (by omega)).mul
-        ((odd_two_pow_add_one (by omega)).mul (odd_two_pow_sub_one (by omega)))⟩
+      (odd_two_pow_sub_one' (by omega)).mul
+        ((odd_two_pow_add_one_of_pos (by omega)).mul (odd_two_pow_sub_one' (by omega)))⟩
   · exact ⟨6 * m, (2 ^ (2 * m) - 1) * ((2 ^ (3 * m) - 1) * (2 ^ (4 * m) - 1)),
       ⟨3 * m, by ring⟩, rfl,
-      (odd_two_pow_sub_one (by omega)).mul
-        ((odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega)))⟩
+      (odd_two_pow_sub_one' (by omega)).mul
+        ((odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega)))⟩
   · have hcop : Nat.Coprime (2 ^ (10 * m)) d := coprime_two_pow _ hd
     have hdvd : 2 ^ (10 * m) ∣ c :=
       hcop.dvd_of_dvd_mul_right (by rw [hcd]; exact dvd_mul_right _ _)
     have hRodd : Odd ((2 ^ (2 * m) - 1) * ((2 ^ (3 * m) + 1) *
         ((2 ^ (4 * m) - 1) * (2 ^ (5 * m) + 1)))) :=
-      (odd_two_pow_sub_one (by omega)).mul
-        ((odd_two_pow_add_one (by omega)).mul
-          ((odd_two_pow_sub_one (by omega)).mul (odd_two_pow_add_one (by omega))))
+      (odd_two_pow_sub_one' (by omega)).mul
+        ((odd_two_pow_add_one_of_pos (by omega)).mul
+          ((odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_add_one_of_pos (by omega))))
     have hrd : (c / 2 ^ (10 * m)) * d = (2 ^ (2 * m) - 1) * ((2 ^ (3 * m) + 1) *
         ((2 ^ (4 * m) - 1) * (2 ^ (5 * m) + 1))) := by
       have h1 : 2 ^ (10 * m) * ((c / 2 ^ (10 * m)) * d) = 2 ^ (10 * m) *
@@ -110,9 +98,9 @@ private theorem Thm54Order.exists_two_pow_mul_odd {c : ℕ} (hc : Thm54Order c) 
       hcop.dvd_of_dvd_mul_right (by rw [hcd]; exact dvd_mul_right _ _)
     have hRodd : Odd ((2 ^ (2 * m) - 1) * ((2 ^ (3 * m) - 1) *
         ((2 ^ (4 * m) - 1) * (2 ^ (5 * m) - 1)))) :=
-      (odd_two_pow_sub_one (by omega)).mul
-        ((odd_two_pow_sub_one (by omega)).mul
-          ((odd_two_pow_sub_one (by omega)).mul (odd_two_pow_sub_one (by omega))))
+      (odd_two_pow_sub_one' (by omega)).mul
+        ((odd_two_pow_sub_one' (by omega)).mul
+          ((odd_two_pow_sub_one' (by omega)).mul (odd_two_pow_sub_one' (by omega))))
     have hrd : (c / 2 ^ (10 * m)) * d = (2 ^ (2 * m) - 1) * ((2 ^ (3 * m) - 1) *
         ((2 ^ (4 * m) - 1) * (2 ^ (5 * m) - 1))) := by
       have h1 : 2 ^ (10 * m) * ((c / 2 ^ (10 * m)) * d) = 2 ^ (10 * m) *
@@ -142,18 +130,6 @@ private theorem two_pow_le_factorial_sq {k : ℕ} (hk : 14 ≤ k) :
         _ ≤ 64 * n.factorial ^ 2 := Nat.mul_le_mul_left _ ih
         _ ≤ (n + 1) ^ 2 * n.factorial ^ 2 :=
             Nat.mul_le_mul (by nlinarith [hn]) (le_refl _)
-
-private theorem three_dvd_factorial_div_two {k : ℕ} (hk : 5 ≤ k) : 3 ∣ k.factorial / 2 := by
-  have h6 : 6 ∣ k.factorial := by
-    rcases Nat.lt_or_ge k 6 with hk5 | hk6
-    · have : k = 5 := by omega
-      subst this
-      norm_num
-    · exact Nat.dvd_factorial (m := 6) (n := k) (by norm_num) hk6
-  obtain ⟨t, ht⟩ := h6
-  refine ⟨t, ?_⟩
-  rw [ht, show 6 * t = 2 * (3 * t) by ring]
-  exact Nat.mul_div_right (3 * t) (by norm_num)
 
 private theorem factorial_div_two_ne {V c k : ℕ} (hV : 12 ≤ V) (hdvd : 2 ^ V ∣ c)
     (hlt : c < 2 ^ (3 * V - 5)) (hk2 : 2 ≤ k) (hk : k.factorial / 2 = c) : False := by
@@ -237,9 +213,9 @@ theorem Thm54Order.ge {c : ℕ} (hc : Thm54Order c) : 29120 ≤ c := by
         Nat.mul_le_mul h1 (Nat.mul_le_mul h2 (Nat.mul_le_mul h3 h4))
   · have hR : 1 ≤ (2 ^ (2 * m) - 1) * ((2 ^ (3 * m) + 1) *
         ((2 ^ (4 * m) - 1) * (2 ^ (5 * m) + 1))) :=
-      one_le_mul' (one_le_two_pow_sub_one (by omega))
-        (one_le_mul' (one_le_two_pow_add_one _)
-          (one_le_mul' (one_le_two_pow_sub_one (by omega)) (one_le_two_pow_add_one _)))
+      one_le_mul_of_one_le (one_le_two_pow_sub_one (by omega))
+        (one_le_mul_of_one_le (one_le_two_pow_add_one _)
+          (one_le_mul_of_one_le (one_le_two_pow_sub_one (by omega)) (one_le_two_pow_add_one _)))
     have hNum : 2 ^ 30 ≤ 2 ^ (10 * m) * ((2 ^ (2 * m) - 1) * ((2 ^ (3 * m) + 1) *
         ((2 ^ (4 * m) - 1) * (2 ^ (5 * m) + 1)))) := by
       calc 2 ^ 30 ≤ 2 ^ (10 * m) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -259,9 +235,9 @@ theorem Thm54Order.ge {c : ℕ} (hc : Thm54Order c) : 29120 ≤ c := by
     exact le_trans h29120 hcle
   · have hR : 1 ≤ (2 ^ (2 * m) - 1) * ((2 ^ (3 * m) - 1) *
         ((2 ^ (4 * m) - 1) * (2 ^ (5 * m) - 1))) :=
-      one_le_mul' (one_le_two_pow_sub_one (by omega))
-        (one_le_mul' (one_le_two_pow_sub_one (by omega))
-          (one_le_mul' (one_le_two_pow_sub_one (by omega)) (one_le_two_pow_sub_one (by omega))))
+      one_le_mul_of_one_le (one_le_two_pow_sub_one (by omega))
+        (one_le_mul_of_one_le (one_le_two_pow_sub_one (by omega))
+          (one_le_mul_of_one_le (one_le_two_pow_sub_one (by omega)) (one_le_two_pow_sub_one (by omega))))
     have hNum : 2 ^ 30 ≤ 2 ^ (10 * m) * ((2 ^ (2 * m) - 1) * ((2 ^ (3 * m) - 1) *
         ((2 ^ (4 * m) - 1) * (2 ^ (5 * m) - 1)))) := by
       calc 2 ^ 30 ≤ 2 ^ (10 * m) := Nat.pow_le_pow_right (by norm_num) (by omega)

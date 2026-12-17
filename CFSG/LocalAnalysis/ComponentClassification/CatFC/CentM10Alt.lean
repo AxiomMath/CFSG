@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.AltFixedCard
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -66,23 +68,6 @@ theorem alt_numeric_720 {n r : ℕ} (hr : 1 ≤ r) (hrn : 2 * r ≤ n)
     omega
   interval_cases r <;> interval_cases m <;> norm_num [Nat.factorial] at h; omega
 
-private theorem alt8_orderOf_eq_six {G : Type*} [Group G] {g : G} (h6 : g ^ 6 = 1)
-    (h2 : g ^ 2 ≠ 1) (h3 : g ^ 3 ≠ 1) : orderOf g = 6 := by
-  have hd : orderOf g ∣ 6 := orderOf_dvd_of_pow_eq_one h6
-  have hk : g ^ orderOf g = 1 := pow_orderOf_eq_one g
-  have hle : orderOf g ≤ 6 := Nat.le_of_dvd (by norm_num) hd
-  generalize orderOf g = k at hd hk hle ⊢
-  interval_cases k
-  · norm_num at hd
-  · rw [pow_one] at hk
-    subst hk
-    exact absurd (one_pow 2) h2
-  · exact absurd hk h2
-  · exact absurd hk h3
-  · norm_num at hd
-  · norm_num at hd
-  · rfl
-
 private theorem alt8_transport {π π₀ g₀ : Equiv.Perm (Fin 8)} (hconj : IsConj π π₀)
     (hsign : Equiv.Perm.sign g₀ = 1) (hcomm : g₀ * π₀ = π₀ * g₀) (hord : orderOf g₀ = 6) :
     ∃ g : Equiv.Perm (Fin 8), Equiv.Perm.sign g = 1 ∧ g * π = π * g ∧ orderOf g = 6 := by
@@ -99,48 +84,19 @@ private theorem alt8_transport {π π₀ g₀ : Equiv.Perm (Fin 8)} (hconj : IsC
       _ = c⁻¹ * π₀ * c * (c⁻¹ * g₀ * c) := by group
   · rw [← SemiconjBy.orderOf_eq c⁻¹ hS, hord]
 
-private theorem alt8_ct_swap {x y : Fin 8} (h : x ≠ y) :
-    (Equiv.swap x y).cycleType = {2} :=
-  Equiv.Perm.isSwap_iff_cycleType.1 (Equiv.Perm.swap_isSwap_iff.2 h)
-
-private theorem alt8_ct_two :
-    (Equiv.swap (0 : Fin 8) 1 * Equiv.swap 2 3).cycleType = Multiset.replicate 2 2 :=
-  Equiv.Perm.cycleType_swap_mul_swap_of_nodup (by decide)
-
-private theorem alt8_ct_three :
-    (Equiv.swap (0 : Fin 8) 1 * Equiv.swap 2 3 * Equiv.swap 4 5).cycleType =
-      Multiset.replicate 3 2 := by
-  have hd : Equiv.Perm.Disjoint (Equiv.swap (0 : Fin 8) 1 * Equiv.swap 2 3) (Equiv.swap 4 5) :=
-    Equiv.Perm.Disjoint.mul_left (Equiv.Perm.disjoint_swap_swap (by decide))
-      (Equiv.Perm.disjoint_swap_swap (by decide))
-  rw [hd.cycleType_mul, alt8_ct_two, alt8_ct_swap (by decide : (4 : Fin 8) ≠ 5)]
-  rfl
-
-private theorem alt8_ct_four :
-    (Equiv.swap (0 : Fin 8) 1 * Equiv.swap 2 3 * Equiv.swap 4 5 * Equiv.swap 6 7).cycleType =
-      Multiset.replicate 4 2 := by
-  have hd : Equiv.Perm.Disjoint (Equiv.swap (0 : Fin 8) 1 * Equiv.swap 2 3 * Equiv.swap 4 5)
-      (Equiv.swap 6 7) :=
-    Equiv.Perm.Disjoint.mul_left
-      (Equiv.Perm.Disjoint.mul_left (Equiv.Perm.disjoint_swap_swap (by decide))
-        (Equiv.Perm.disjoint_swap_swap (by decide)))
-      (Equiv.Perm.disjoint_swap_swap (by decide))
-  rw [hd.cycleType_mul, alt8_ct_three, alt8_ct_swap (by decide : (6 : Fin 8) ≠ 7)]
-  rfl
-
 private theorem alt8_std_one : ∃ π₀ g₀ : Equiv.Perm (Fin 8),
     π₀.cycleType = Multiset.replicate 1 2 ∧ Equiv.Perm.sign g₀ = 1 ∧ g₀ * π₀ = π₀ * g₀ ∧
       orderOf g₀ = 6 :=
   ⟨Equiv.swap 0 1, Equiv.swap 0 1 * Equiv.swap 5 6 * (Equiv.swap 2 3 * Equiv.swap 3 4),
-    alt8_ct_swap (by decide), by decide, by decide,
-    alt8_orderOf_eq_six (by decide) (by decide) (by decide)⟩
+    cycleType_swap8 (by decide), by decide, by decide,
+    orderOf_eq_six (by decide) (by decide) (by decide)⟩
 
 private theorem alt8_std_two : ∃ π₀ g₀ : Equiv.Perm (Fin 8),
     π₀.cycleType = Multiset.replicate 2 2 ∧ Equiv.Perm.sign g₀ = 1 ∧ g₀ * π₀ = π₀ * g₀ ∧
       orderOf g₀ = 6 :=
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3,
     Equiv.swap 0 2 * Equiv.swap 1 3 * (Equiv.swap 4 5 * Equiv.swap 5 6),
-    alt8_ct_two, by decide, by decide, alt8_orderOf_eq_six (by decide) (by decide) (by decide)⟩
+    cycleType_s2, by decide, by decide, orderOf_eq_six (by decide) (by decide) (by decide)⟩
 
 private theorem alt8_std_three : ∃ π₀ g₀ : Equiv.Perm (Fin 8),
     π₀.cycleType = Multiset.replicate 3 2 ∧ Equiv.Perm.sign g₀ = 1 ∧ g₀ * π₀ = π₀ * g₀ ∧
@@ -148,8 +104,8 @@ private theorem alt8_std_three : ∃ π₀ g₀ : Equiv.Perm (Fin 8),
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5,
     Equiv.swap 0 2 * Equiv.swap 2 4 * (Equiv.swap 1 3 * Equiv.swap 3 5) * Equiv.swap 6 7 *
       (Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5),
-    alt8_ct_three, by decide, by decide,
-    alt8_orderOf_eq_six (by decide +kernel) (by decide) (by decide)⟩
+    GF2Type.Smith1979W3.CaseD.cycleType_s3, by decide, by decide,
+    orderOf_eq_six (by decide +kernel) (by decide) (by decide)⟩
 
 private theorem alt8_std_four : ∃ π₀ g₀ : Equiv.Perm (Fin 8),
     π₀.cycleType = Multiset.replicate 4 2 ∧ Equiv.Perm.sign g₀ = 1 ∧ g₀ * π₀ = π₀ * g₀ ∧
@@ -157,13 +113,13 @@ private theorem alt8_std_four : ∃ π₀ g₀ : Equiv.Perm (Fin 8),
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5 * Equiv.swap 6 7,
     Equiv.swap 0 2 * Equiv.swap 2 4 * (Equiv.swap 1 3 * Equiv.swap 3 5) *
       (Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5 * Equiv.swap 6 7),
-    alt8_ct_four, by decide, by decide,
-    alt8_orderOf_eq_six (by decide +kernel) (by decide) (by decide)⟩
+    GF2Type.Smith1979W3.CaseD.cycleType_s4, by decide, by decide,
+    orderOf_eq_six (by decide +kernel) (by decide) (by decide)⟩
 
 private theorem alt8_centralizer_six (π : Equiv.Perm (Fin 8)) (h : π * π = 1) (h1 : π ≠ 1) :
     ∃ g : Equiv.Perm (Fin 8), Equiv.Perm.sign g = 1 ∧ g * π = π * g ∧ orderOf g = 6 := by
   obtain ⟨a, ha1, ha2, hc⟩ :=
-    CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer.cycleType_eq_replicate_two π h h1
+    EvenSporadicStandard.M24Std.KForm.Mod.cycleType_eq_replicate_two' π h h1
   have ha4 : a ≤ 4 := by omega
   interval_cases a
   · obtain ⟨π₀, g₀, h₀, hs, hcm, ho⟩ := alt8_std_one

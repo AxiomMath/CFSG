@@ -15,14 +15,15 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 import CFSG.RankThree.PartTwo.Sec14.Item1446
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
-public import Certificates.Certificate3139
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-import Certificates.Certificate10019
-import Certificates.Certificate10019Base
+public import Certificates.Data.CFSGNative.Mathieu.M22
+import Certificates.Data.CFSGNative.SporadicSchreier.MathieuOddCore
+import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckInputs
+import Certificates.Data.CFSGNative.J2.Certificate
+public import Certificates.Data.CFSGNative.J2.Certificate
+public import Certificates.Data.CFSGNative.Mathieu.M12
 
 public section
 
@@ -123,7 +124,7 @@ theorem false_of_prod_of_isZ3PGLThreePi {A L : Subgroup G} {c : G} (hD : Sec13Da
   have hcB : c ∉ A ⊓ L := fun h => hcL h.2
   have hAa := eq_sup_of_card_nine hD h9 hcB
   have hEH : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    hD.A_le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)
+    hD.A_le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)
   have hEc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy => hD.commute hx hy
   have hcl : ∀ (k : ℤ), ∀ y ∈ L, c ^ k * y = y * c ^ k := fun k y hy =>
     (Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.mp (hD.le_centralizer hy)).symm
@@ -161,7 +162,7 @@ theorem false_of_prod_of_isZ3PGLThreePi {A L : Subgroup G} {c : G} (hD : Sec13Da
         ← QuotientGroup.mk_mul]
       congr 1
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hax : a * (x : G) * a⁻¹ ∈ L :=
         mul_mem (mul_mem ha.2 x.2) (inv_mem ha.2)
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev]
@@ -260,10 +261,10 @@ theorem rank3II_15_15_of
   obtain ⟨⟨hM22p, hM22z⟩, ⟨hM12p, hM12z⟩, ⟨hJ2p, hJ2z⟩⟩ := sporadicModels131
   have hAHY : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer (Y : Set G) :=
-    le_inf (hD.A_le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c))
+    le_inf (hD.A_le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c))
       hY.prop.1.1.2
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
-  obtain ⟨P, hP, hAP⟩ := Item134SylowBarProof.exists_isSylowOf_le hAHY hA3
+  obtain ⟨P, hP, hAP⟩ := Ronan148D.exists_isSylowOf_ge hAHY hA3
   rcases cases131 h131 sporadicModels131 slTwoCenter hD with
     ⟨hcL, h9, hprod, hcase⟩ | ⟨-, -, hMJ, -⟩ | ⟨hcL, hPGL, -, -⟩ | ⟨hcL, -⟩
   ·

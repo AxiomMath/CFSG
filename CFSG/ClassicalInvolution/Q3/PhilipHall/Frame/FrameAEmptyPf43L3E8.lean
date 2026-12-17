@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8En
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8CentLe
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43Sigma
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75Theorem3
+import CFSG.Shared.Goldschmidt.Final
 
 public section
 
@@ -47,7 +48,7 @@ theorem frameC201L3E8False_of_rows
   have hs : L3E8Std R t J zJ H :=
     ⟨⟨hh.nonabelian, hh.datum, hh.viol, hh.ne, hT⟩, hH, hrow⟩
   obtain ⟨Q, E, S, cfg⟩ := l3e8_cfg_exists hs
-  exact l3e8_endgame h39 cfg (l3e8_cent_le cfg cfg.unique_coset hh.cit hh.pkg)
+  exact l3e8_endgame h39 cfg (L3E8Cfg.cent_le_of_pkg cfg cfg.unique_coset hh.cit hh.pkg)
 
 end Target
 

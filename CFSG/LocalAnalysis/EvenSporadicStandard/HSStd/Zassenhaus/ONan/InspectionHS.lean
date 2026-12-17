@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.OutS
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.CenterFree
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.HSThreeCent
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,25 +15,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan
 
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.Sporadic.SmallOddCore
   CFSG.Sporadic.Schreier
-
-private lemma card_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    Nat.card (centralizer ({e x} : Set H)) = Nat.card (centralizer ({x} : Set G)) := by
-  refine Nat.card_congr ?_
-  refine
-    { toFun := fun y => ⟨e.symm y, ?_⟩
-      invFun := fun y => ⟨e y, ?_⟩
-      left_inv := ?_
-      right_inv := ?_ }
-  · rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using (Subgroup.mem_centralizer_singleton_iff.mp y.2).map e.symm
-  · rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using (Subgroup.mem_centralizer_singleton_iff.mp y.2).map e
-  · intro y
-    apply Subtype.ext
-    simp
-  · intro y
-    apply Subtype.ext
-    simp
 
 theorem nonempty_mulEquiv_hsR
     {Y : Type} [Group Y] [Finite Y] {N : Subgroup Y} [N.Normal]
@@ -81,7 +64,7 @@ theorem false_of_mulEquiv_hsR
     simpa [x'] using hcent
   have hycent : Nat.card (centralizer ({y₀} : Set Y)) =
       Nat.card (centralizer ({x'} : Set ↥hsR)) := by
-    simpa [y₀] using card_centralizer_mulEquiv e.symm x'
+    simpa [y₀] using card_centralizer_equiv e.symm x'
   have hycent720 : 720 ≤ Nat.card (centralizer ({y₀} : Set Y)) := by
     rw [hycent]
     exact hcent'

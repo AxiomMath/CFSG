@@ -66,3 +66,60 @@ theorem kFactThreeSevenTwoThree_of_forall_goal
   exact h X K E S ⟨hcat, hK, hq, hc, hE, hE9, h23, hG, hKG, hS, hSN⟩ hSC
 
 end CFSG.LocalAnalysis.RankThreeUC.S15.K37
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.K37H
+open CFSG.Open
+open CFSG.LocalAnalysis.RankThreeUC.S15.K37
+variable {X : Type} [Group X] [Finite X]
+
+public theorem k37b_isQuasisimple {K E S : Subgroup X} (h : K37Setting X K E S) :
+    CFSG.Open.IsQuasisimple ↥K :=
+  ⟨h.quasi.1.commutator_eq_top, h.quasi.2.1⟩
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.K37H
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.K37H
+open CFSG.Open
+open CFSG.LocalAnalysis.RankThreeUC.S15.K37
+open CFSG.LocalAnalysis.GLTheoremB
+variable {X : Type} [Group X] [Finite X]
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeUC.S15.K37.K37Setting.inf_centralizer_eq_bot {K E S : Subgroup X} (h : K37Setting X K E S) :
+    E ⊓ Subgroup.centralizer (K : Set X) = ⊥ := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  rw [eq_bot_iff]
+  rintro f ⟨hfE, hfC⟩
+  by_contra hf
+  have hf1 : f ≠ 1 := fun h1 => hf (Subgroup.mem_bot.2 h1)
+  have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => by
+    have := h.elem.1
+    exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : E) ⟨y, hy⟩)
+  set Q := Subgroup.zpowers f with hQ
+  have hQE : Q ≤ E := (Subgroup.zpowers_le).2 hfE
+  have hQel : IsElemAbelian 3 Q :=
+    ⟨⟨⟨fun a b => Subtype.ext (hcomm a.1 (hQE a.2) b.1 (hQE b.2))⟩⟩,
+      fun x hx => h.elem.2 x (hQE hx)⟩
+  have hcard : Nat.card Q = 3 ^ 1 := by
+    rw [hQ, Nat.card_zpowers, pow_one]
+    exact orderOf_eq_prime (h.elem.2 f hfE) hf1
+  have hrank : 1 ≤ CFSG.Open.pRank 3 Q := RankThreeTheoremC.final62x_le_pRank (by norm_num) le_rfl hQel hcard
+  refine h.not_le fun k hk => MovingAround.Lemma1210.normalizer_le_GLBCore' hQE hrank ?_
+  refine Subgroup.centralizer_le_normalizer (Q : Set X)
+    (Subgroup.mem_centralizer_iff.2 fun x hx => ?_)
+  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
+  have hkf : Commute k f := Subgroup.mem_centralizer_iff.1 hfC k hk
+  exact (hkf.symm.zpow_left n).eq
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.K37H
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.K37.K37Setting
+variable {X : Type} [Group X] [Finite X] {K : Subgroup X} {E : Subgroup X} {S : Subgroup X}
+
+public theorem le_normalizer_K (h : K37Setting X K E S) : E ≤ Subgroup.normalizer (K : Set X) := by
+  have := h.normal
+  rw [Subgroup.normalizer_eq_top]
+  exact le_top
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.K37.K37Setting

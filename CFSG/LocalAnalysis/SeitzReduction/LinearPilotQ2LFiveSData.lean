@@ -1,15 +1,21 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSSwap
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.SeitzReduction.LinearPilot
 
 open Subgroup
-open CFSG.ComponentClassification.M12Cover.CyclicKernel (exists_mul_of_mem_sup_of_commute
-  eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two)
 
 variable {G : Type*} [Group G] [Finite G]
 
@@ -36,12 +42,12 @@ theorem exists_root_factor_five {W₀ A : Subgroup G} {t u y : G} (ht : t * t = 
   have hE'E : E'.map (MulAut.conj t).toMonoidHom = E := by
     rw [← hEE', map_conj_map_conj_of_mul_self ht]
   have hcEE : ∀ a ∈ E, ∀ b ∈ E', a * b = b * a := fun a ha b hb => hc a ha.2 b hb.2
-  have htt : ∀ z : G, t * (t * z * t⁻¹) * t⁻¹ = z := conj_conj_of_mul_self ht
+  have htt : ∀ z : G, t * (t * z * t⁻¹) * t⁻¹ = z := conj_conj_of_sq ht
   have htE : ∀ e ∈ E, t * e * t⁻¹ ∈ E' := fun e he => hEE' ▸ ⟨e, he, rfl⟩
   have htE' : ∀ e ∈ E', t * e * t⁻¹ ∈ E := fun e he => hE'E ▸ ⟨e, he, rfl⟩
   obtain ⟨x, hxA, hux⟩ := exists_eq_mul_conj_of_mem_sup ht hinf hc huA hut
   set x' : G := t * x * t⁻¹ with hx'
-  have hx'A' : x' ∈ A' := (mem_map_conj_iff_of_mul_self ht).2 (by rw [htt]; exact hxA)
+  have hx'A' : x' ∈ A' := (diag_mem_map_conj_iff ht).2 (by rw [htt]; exact hxA)
   have hxx' : x * x' = x' * x := hc x hxA x' hx'A'
   have hx2 : x * x = 1 := by
     have h1 : (x * x) * (x' * x') = 1 := by
@@ -67,8 +73,8 @@ theorem exists_root_factor_five {W₀ A : Subgroup G} {t u y : G} (ht : t * t = 
   have huE' : ∀ e ∈ E', u * e * u⁻¹ ∈ E' := fun e he => Subgroup.mem_inf.2
     ⟨(mem_normalizer_iff.1 huW₀ e).1 he.1, (mem_normalizer_iff.1 huNA' e).1 he.2⟩
   have hu2' : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
-  have huNE : u ∈ normalizer (E : Set G) := mem_normalizer_of_mul_self_of_conj_mem hu2 huE
-  have huNE' : u ∈ normalizer (E' : Set G) := mem_normalizer_of_mul_self_of_conj_mem hu2 huE'
+  have huNE : u ∈ normalizer (E : Set G) := mem_normalizer_of_involution hu2 huE
+  have huNE' : u ∈ normalizer (E' : Set G) := mem_normalizer_of_involution hu2 huE'
   have hxE : ∀ e ∈ E, x * e * x⁻¹ = u * e * u⁻¹ := by
     intro e he
     have h1 : e * x' = x' * e := hc e he.2 x' hx'A'
@@ -80,15 +86,15 @@ theorem exists_root_factor_five {W₀ A : Subgroup G} {t u y : G} (ht : t * t = 
     intro e he
     rw [hc x hxA e he.2, mul_inv_cancel_right]
   have hxNE : x ∈ normalizer (E : Set G) :=
-    mem_normalizer_of_mul_self_of_conj_mem hx2 fun e he => (hxE e he) ▸ huE e he
+    mem_normalizer_of_involution hx2 fun e he => (hxE e he) ▸ huE e he
   have hxNE' : x ∈ normalizer (E' : Set G) :=
-    mem_normalizer_of_mul_self_of_conj_mem hx2 fun e he => (hxE' e he).symm ▸ he
+    mem_normalizer_of_involution hx2 fun e he => (hxE' e he).symm ▸ he
   have hxNW₀ : x ∈ normalizer (W₀ : Set G) := by
-    refine mem_normalizer_of_mul_self_of_conj_mem hx2 fun w hw => ?_
+    refine mem_normalizer_of_involution hx2 fun w hw => ?_
     rw [← hEE] at hw ⊢
-    obtain ⟨e, he, e', he', rfl⟩ := exists_mul_of_mem_sup_of_commute hcEE hw
+    obtain ⟨e, he, e', he', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcEE hw
     rw [show x * (e * e') * x⁻¹ = (x * e * x⁻¹) * (x * e' * x⁻¹) by group, hxE' e' he']
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 hxNE e).1 he)) (mem_sup_right he')
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hxNE e).1 he)) (Subgroup.mem_sup_right he')
   have hxCE : x ∉ centralizer (E : Set G) := by
     intro hxC
     apply huC
@@ -107,7 +113,7 @@ theorem exists_root_factor_five {W₀ A : Subgroup G} {t u y : G} (ht : t * t = 
     rw [mem_centralizer_iff]
     intro w hw
     rw [← hEE] at hw
-    obtain ⟨e, he, e', he', rfl⟩ := exists_mul_of_mem_sup_of_commute hcEE hw
+    obtain ⟨e, he, e', he', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcEE hw
     have h1 : u * (e * e') * u⁻¹ = e * e' := by
       rw [show u * (e * e') * u⁻¹ = (u * e * u⁻¹) * (u * e' * u⁻¹) by group, huCE e he,
         huCE' e' he']
@@ -138,11 +144,11 @@ theorem swapData_five {W₀ A : Subgroup G} {t u y : G} (ht : t * t = 1)
   have hx1 : x ≠ 1 := fun h => hxC (h ▸ one_mem _)
   have hox : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact hx2) hx1
   refine ⟨zpowers x, hE1, (zpowers_le).2 huA, (zpowers_le).2 huW₀,
-    isPGroup_zpowers_of_mul_self_eq_one hx2, (zpowers_le).2 hxA, (zpowers_le).2 hxN, ?_, ?_⟩
+    isPGroup_two_zpowers_of_mul_self hx2, (zpowers_le).2 hxA, (zpowers_le).2 hxN, ?_, ?_⟩
   · rw [eq_bot_iff]
     intro z hz
     obtain ⟨hzx, hzC⟩ := Subgroup.mem_inf.1 hz
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hox hzx with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hox hzx with h | h
     · exact h ▸ one_mem _
     · exact absurd (h ▸ hzC) hxC
   · rw [Nat.card_zpowers, hox]

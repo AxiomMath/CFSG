@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingPointGroup
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -32,7 +33,7 @@ theorem all_class_counting_excludes_single_point_central_involution_cosets [Fini
     exact hQ.2 z (mem_and_ne_one_of_sdiff_eq_conjugacyWithin hQz).1
   obtain ⟨β, hβ⟩ := exists_ne_of_one_lt_card hΩ α
   obtain ⟨r, hr, hrα, -, γ, hγ, hwrγ⟩ := exists_isConj_commute_mul_smul_eq_self htrans hβ hz2
-    (mul_self_eq_one_of_orderOf_eq_two hw)
+    (mul_self_of_orderOf_eq_two hw)
     (fun h => hwQ (mem_of_isConj_of_smul_eq_self hQz hzfix h hwα)) hzfix hwfix hcomm hprod
   exact ⟨r, mem_of_isConj_of_smul_eq_self hQz hzfix hr hrα, γ, hγ, hwrγ⟩
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11P34Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SignalizerNoncentral2_7KFact
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1L44c
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairMaximal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,10 +23,6 @@ structure P34YData (Y : Type) [Group Y] [Finite Y] (L : Subgroup Y) : Prop where
   commutative : IsMulCommutative (centralizer (L : Set Y))
   inf_eq_bot : L ⊓ centralizer (L : Set Y) = ⊥
 
-theorem p34_comm_of_isMulCommutative {Y : Type*} [Group Y] {H : Subgroup Y}
-    (hH : IsMulCommutative H) {a b : Y} (ha : a ∈ H) (hb : b ∈ H) : a * b = b * a :=
-  congrArg Subtype.val (hH.is_comm.comm (⟨a, ha⟩ : H) ⟨b, hb⟩)
-
 namespace P34YData
 
 variable {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y}
@@ -42,21 +39,17 @@ theorem mem_center (h : P34YData Y L) (hKM : CFSG.AGLEmbeddingD2.KFactM11Three) 
   intro y
   obtain ⟨ℓ, hℓ, d', hd', rfl⟩ := h.decomp hKM y
   have h1 : ℓ * d = d * ℓ := mem_centralizer_iff.mp hd ℓ hℓ
-  have h2 : d' * d = d * d' := p34_comm_of_isMulCommutative h.commutative hd' hd
+  have h2 : d' * d = d * d' := szb_comm_of_isMulComm h.commutative hd' hd
   calc ℓ * d' * d = ℓ * (d' * d) := mul_assoc _ _ _
     _ = ℓ * (d * d') := by rw [h2]
     _ = (ℓ * d) * d' := (mul_assoc _ _ _).symm
     _ = (d * ℓ) * d' := by rw [h1]
     _ = d * (ℓ * d') := mul_assoc _ _ _
 
-omit [Finite Y] in
-theorem center_le (L : Subgroup Y) : center Y ≤ centralizer (L : Set Y) := fun _ hz =>
-  mem_centralizer_iff.mpr fun l _ => (mem_center_iff.mp hz l)
-
 theorem inf_center_eq_bot (h : P34YData Y L) : L ⊓ center Y = ⊥ :=
   eq_bot_iff.mpr fun z hz => by
     have := h.inf_eq_bot
-    exact (eq_bot_iff.mp this) ⟨hz.1, center_le L hz.2⟩
+    exact (eq_bot_iff.mp this) ⟨hz.1, Timmesfeld.Bridge.Asc72.center_le_centralizer L hz.2⟩
 
 theorem centralizer_le_sylow (h : P34YData Y L) (S : Sylow 3 Y) :
     centralizer (L : Set Y) ≤ (S : Subgroup Y) := by
@@ -95,8 +88,8 @@ theorem sylow_isMulCommutative (h : P34YData Y L) (hKM : CFSG.AGLEmbeddingD2.KFa
   obtain ⟨ℓ₁, hℓ₁, d₁, hd₁, ha⟩ := h.sylow_eq_mul hKM S a.2
   obtain ⟨ℓ₂, hℓ₂, d₂, hd₂, hb⟩ := h.sylow_eq_mul hKM S b.2
   have hel := (h.inf_elemAbelian hKM hKA S).1
-  have h1 : ℓ₁ * ℓ₂ = ℓ₂ * ℓ₁ := p34_comm_of_isMulCommutative hel.1 hℓ₁ hℓ₂
-  have h2 : d₁ * d₂ = d₂ * d₁ := p34_comm_of_isMulCommutative h.commutative hd₁ hd₂
+  have h1 : ℓ₁ * ℓ₂ = ℓ₂ * ℓ₁ := szb_comm_of_isMulComm hel.1 hℓ₁ hℓ₂
+  have h2 : d₁ * d₂ = d₂ * d₁ := szb_comm_of_isMulComm h.commutative hd₁ hd₂
   have h3 : d₁ * ℓ₂ = ℓ₂ * d₁ := (mem_centralizer_iff.mp hd₁ ℓ₂ hℓ₂.2).symm
   have h4 : d₂ * ℓ₁ = ℓ₁ * d₂ := (mem_centralizer_iff.mp hd₂ ℓ₁ hℓ₁.2).symm
   apply Subtype.ext

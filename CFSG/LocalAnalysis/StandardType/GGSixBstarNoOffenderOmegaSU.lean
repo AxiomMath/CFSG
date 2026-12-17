@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderOmegaSUFrame
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderUOSU
 public import CFSG.LocalAnalysis.StandardType.GGSUNonsplitTwoBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -275,7 +276,7 @@ theorem ggSixBstarMonoFrameOn_PSUNonsplit : GGSixBstarMonoFrameOn GGPSUNonsplit 
       rw [SubgroupClass.coe_pow, hYc, conj_pow, ← map_pow, ← SubgroupClass.coe_pow,
         ((hmemA X).mp hX).1, OneMemClass.coe_one, map_one, mul_one, mul_inv_cancel]
     · rw [hYψ]
-      exact NoOffOm.inv_mul_mul_mem hgB ((hmemA X).mp hX).2
+      exact inv_conj_mem_of_mem_normalizer hgB ((hmemA X).mp hX).2
   have hTsurj : ∀ w : Fin n → GaloisField 2 (2 * (f + 1)), ∃ v,
       (fun i => θ.symm ((((A'⁻¹ : GL (Fin n) (GaloisField 2 (2 * (f + 1)))) :
         Matrix (Fin n) (Fin n) (GaloisField 2 (2 * (f + 1)))) *ᵥ v) i)) = w := by

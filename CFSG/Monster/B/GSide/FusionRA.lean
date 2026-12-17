@@ -52,7 +52,7 @@ theorem isConj_cV0_iff
   constructor
   · intro h
     obtain ⟨g, hg⟩ := isConj_iff.1 h
-    have hc : g * cV0 = cV0 * g := Subgroup.mem_center_iff.1 cV0_mem_center_vStab g
+    have hc : g * cV0 = cV0 * g := Subgroup.mem_center_iff.1 cV0_mem_center_H g
     calc y = g⁻¹ * (g * y * g⁻¹) * g := by group
       _ = g⁻¹ * cV0 * g := by rw [hg]
       _ = cV0 := by rw [mul_assoc, ← hc, inv_mul_cancel_left]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45Sp4Herm
 public import CFSG.Quasithin.Background.SmithB42Sp4Ident
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +36,7 @@ theorem map_frob_map_frob {a : ℕ} (hF : Nat.card F = 2 ^ (2 * a)) (X : Matrix 
     (X.map (iterateFrobenius F 2 a)).map (iterateFrobenius F 2 a) = X := by
   ext i j
   simp only [Matrix.map_apply, iterateFrobenius_def]
-  exact pow_pow_frob hF _
+  exact frob_frob hF _
 
 omit [Fintype κ] [Fintype κ'] [Finite F] in
 theorem permMat_map_frob [DecidableEq κ'] (a : ℕ) (e : κ ≃ κ') :
@@ -145,7 +147,7 @@ theorem exists_tensor_coords {a : ℕ} (ha : 1 ≤ a) (hF : Fintype.card F = 2 ^
         hPmσ]
       have hσσ : σ (σ l) = l := by
         rw [hσ, iterateFrobenius_def, iterateFrobenius_def]
-        exact pow_pow_frob hFcard l
+        exact frob_frob hFcard l
       rw [hσσ]
     rw [e1, add_comm]
   have hσQ' : Q'.map σ = Pm * Q' := by

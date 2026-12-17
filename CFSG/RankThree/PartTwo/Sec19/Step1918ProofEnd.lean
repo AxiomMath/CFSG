@@ -33,7 +33,7 @@ theorem map_conj_eq_of_mem (hctx : Ctx1912 G A c L E M)
   have hJM : J ∈ oTwoComponentsIn M := Sec18.map_conj_mem_oTwoComponentsIn hK hm
   have hJK : J ≠ K := hne
   have hF₂ : CFSG.Assembly.IsElemAbelian 3 (F.map (MulAut.conj m).toMonoidHom) :=
-    Sec13.isElemAbelian_map hF _
+    Quasithin.H.ZTrans.isElemAbelian_map_hom hF _
   have hF₂9 : Nat.card (F.map (MulAut.conj m).toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj m).injective, hF9]
   have hF₂J : F.map (MulAut.conj m).toMonoidHom ≤ J :=
@@ -81,7 +81,7 @@ theorem map_conj_eq_of_le (hctx : Ctx1912 G A c L E M)
   have hYR : Y ≤ Subgroup.normalizer (R : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y
   have hF₂ : CFSG.Assembly.IsElemAbelian 3 (F.map (MulAut.conj g).toMonoidHom) :=
-    Sec13.isElemAbelian_map hF _
+    Quasithin.H.ZTrans.isElemAbelian_map_hom hF _
   have hF₂9 : Nat.card (F.map (MulAut.conj g).toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hF9]
   have hF₂J : F.map (MulAut.conj g).toMonoidHom ≤ J := Subgroup.map_mono (hFL.trans hLK)

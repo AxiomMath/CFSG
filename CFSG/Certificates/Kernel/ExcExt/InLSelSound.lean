@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.ExcExt.InLSelTwin
 public import CFSG.Certificates.Kernel.ExcExt.InLNbrSound
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtExcLine
 public import CFSG.LocalAnalysis.StandardType.GGQ2InLSelFrameAut
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Nat.Fold
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -215,7 +218,7 @@ theorem ls_lw_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K 
   | d6 w L L' =>
     have h' : selD6K K (Nat.land (zmK K cv) (zmK K cy)) (zmK K (Chk.combN (dim m) cv cy a b)) w L
         L' = true := h
-    rw [zmK_eq hT, zmK_eq hT, zmK_eq hT, xk_land] at h'
+    rw [zmK_eq hT, zmK_eq hT, zmK_eq hT, raw_land] at h'
     exact Or.inl (Or.inr ⟨_, _, _, selD6K_sound hT h'⟩)
   | e6 =>
     have h' : memE6K (zmK K (Chk.combN (dim m) cv cy a b)) Es = true := h
@@ -240,10 +243,10 @@ theorem ls_cands_scan {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m 
   rw [Nat.sub_zero, e1, e2, bor_iff, hT.hd, combK_eq] at hj
   rcases hj with hr | hw
   · obtain ⟨e, he, hok⟩ := refCK_sound hT hr
-    refine cen_orL ?_
+    refine Lean.Grind.Bool.or_eq_of_eq_true_left ?_
     simp only [lsearchOf, he]
     exact hok
-  · exact cen_orR (ls_lw_sound hT hw)
+  · exact Lean.Grind.Bool.or_eq_of_eq_true_right (ls_lw_sound hT hw)
 
 theorem scanLineLK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat}
     (hT : TabsOK m K fx hx fx' hx') {Es : List KE6} {L : KLLine}
@@ -306,9 +309,6 @@ theorem sgnR_spec (hT : Chk.tabsOK m T = true) (u t : Root m) :
   rw [e]
   exact ⟨h1, h2⟩
 
-theorem ls_refl_refl (u : Root m) (v : V m) : reflection m u (reflection m u v) = v :=
-  Module.involutive_reflection (root_coroot m u) v
-
 theorem pairing_rtR_mod (hT : Chk.tabsOK m T = true) (u a b : Root m) :
     ((pairing m (rtR hT u a) (rtR hT u b) : ℤ) : ZMod 3) =
       (((sgnR hT u a : ℤˣ) : ℤ) * ((sgnR hT u b : ℤˣ) : ℤ) * pairing m a b : ℤ) := by
@@ -336,12 +336,9 @@ theorem pairing_rtR (hT : Chk.tabsOK m T = true) (hdiag : ∀ a : Root m, pairin
     rcases hs (sgnR hT u a) with ha | ha <;> rcases hs (sgnR hT u b) with hb | hb <;>
       rw [ha, hb] at hmod ⊢ <;> push_cast at hmod ⊢ <;> omega
 
-theorem ls_refl_inv (u : Root m) : (reflection m u)⁻¹ = reflection m u :=
-  inv_eq_of_mul_eq_one_right (LinearEquiv.ext fun v => ls_refl_refl u v)
-
 theorem ls_conj_refl (hT : Chk.tabsOK m T = true) (u t : Root m) :
     (MulAut.conj (reflection m u)).toMonoidHom (reflection m t) = reflection m (rtR hT u t) := by
-  rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ls_refl_inv]
+  rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ExcRaw.reflection_inv]
   exact (reflection_rt hT u t).symm
 
 theorem inLSelD6Raw_reflection (hT : Chk.tabsOK m T = true)
@@ -350,11 +347,13 @@ theorem inLSelD6Raw_reflection (hT : Chk.tabsOK m T = true)
     {j k : Finset (Root m)} (h : InLSelD6Raw (excRaw m) j k) :
     InLSelD6Raw (excRaw m) (reflCode hT u j) (reflCode hT u k) := by
   have h' : ∃ (e : Fin 6 → Root m) (ε : Fin 6 → ℤˣ) (b : Fin 6), (b = 4 ∨ b = 5) ∧
-      (∀ i i', ((ε i : ℤ) * ε i') * pairing m (e i) (e i') = CartanMatrix.D 6 i i') ∧
+      (∀ i i', ((ε i : ℤ) * ε i') * pairing m (e i) (e i') =
+        (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i i') ∧
       normalizerGroup m k = Subgroup.closure (reflection m '' Set.range e) ∧
       normalizerGroup m j = Subgroup.closure (reflection m '' (e '' {i | i ≠ b})) := h
   change ∃ (e : Fin 6 → Root m) (ε : Fin 6 → ℤˣ) (b : Fin 6), (b = 4 ∨ b = 5) ∧
-      (∀ i i', ((ε i : ℤ) * ε i') * pairing m (e i) (e i') = CartanMatrix.D 6 i i') ∧
+      (∀ i i', ((ε i : ℤ) * ε i') * pairing m (e i) (e i') =
+        (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i i') ∧
       normalizerGroup m (reflCode hT u k) = Subgroup.closure (reflection m '' Set.range e) ∧
       normalizerGroup m (reflCode hT u j) =
         Subgroup.closure (reflection m '' (e '' {i | i ≠ b}))

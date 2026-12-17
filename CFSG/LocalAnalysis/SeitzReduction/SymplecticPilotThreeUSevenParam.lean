@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeUSevenStdSiegel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeUSevenSiegel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -49,7 +50,7 @@ theorem spThreeUOddNormalized_of_witt {f : ℕ} {e : L ≃* StatedSp 3 K} {t : G
     exact (h.mem_fixedField.1 (ι' c).2)
   set E := ctuOddGramEquiv h hC₀ (RingEquiv.refl K') P hP with hE
   refine ⟨K', inferInstance, inferInstance, inferInstance, hF, ι, hι, Φ.comp E.toMonoidHom,
-    ?_, fun x hx => mem_center_of_mulEquiv_mem_center E (hker hx), fun x => ?_, fun y => ?_⟩
+    ?_, fun x hx => mem_center_of_equiv E (hker hx), fun x => ?_, fun y => ?_⟩
   · rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 (MulEquiv.surjective _),
       ← MonoidHom.range_eq_map, hrange]
   · change Φ (E (ctuEmbed 1 le_rfl (unitaryInvolution K' 2 f) ι hι (cond b (tauSp x) x))) = _

@@ -7,6 +7,7 @@ import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.GH74.Exceptional.UnitaryFourTwo
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ open TauCeti CFSG.Assembly.LowTwoRank CFSG.Adapters.RankTwoModelTransports
 
 theorem nonempty_ringEquiv_validIndex_fixedField (d : ValidLieTypeIndex) (K : Type) [Field K]
     [Finite K] (hK : Nat.card K = d.fieldOrder) : Nonempty (K ≃+* ↥d.fixedField) := by
-  have _ : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have _ : Finite ↥d.fixedField := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   exact ⟨CFSG.ClassicalInvolution.Upgrade.fieldIsoOfCard
     (hK.trans (ValidLieTypeIndex.card_fixedField d).symm)⟩
 
@@ -116,7 +117,7 @@ theorem statedClassicalModel_POmegaMinus_inCatalog (G : Type) [Group G] (n p f :
   obtain ⟨φ⟩ := nonempty_ringEquiv_validIndex_fixedField ⟨.twistedD n q, hv⟩ K (by
     simp [ValidLieTypeIndex.fieldOrder, q, hK])
   have _ : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := n) (by omega)
     (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
   let e1 := statedProjCongr (glCongr φ)
@@ -125,14 +126,6 @@ theorem statedClassicalModel_POmegaMinus_inCatalog (G : Type) [Group G] (n p f :
         rfl))
     (glCongr_statedScalars φ)
   exact ⟨.lie ⟨.twistedD n q, hv⟩, ⟨((θ.trans e1).trans e2).trans eT.symm⟩⟩
-
-theorem eq_three_one_of_pow_eq_three {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (h : p ^ f = 3) :
-    p = 3 ∧ f = 1 := by
-  have hp3 : p = 3 := by
-    have hdvd : p ∣ 3 := h ▸ dvd_pow_self p (by omega)
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hdvd
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3) (h.trans (pow_one 3).symm)⟩
 
 theorem inCatalog_of_statedClassicalModel (G : Type) [Group G]
     (t : StatedLieTag) (n p f : ℕ) (h : StatedClassicalModel G t n p f) :
@@ -144,7 +137,7 @@ theorem inCatalog_of_statedClassicalModel (G : Type) [Group G]
     obtain ⟨hp, hf, hn, -⟩ := h.1
     rcases (show n = 2 ∨ 3 ≤ n by omega) with rfl | hn3
     · by_cases h3 : p ^ f = 3
-      · obtain ⟨rfl, rfl⟩ := eq_three_one_of_pow_eq_three hp hf h3
+      · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf h3
         exact statedClassicalModel_PSp_two_three_inCatalog G h
       · exact statedClassicalModel_PSp_inCatalog G 2 p f h (Or.inr ⟨rfl, h3⟩)
     · by_cases hp2 : p = 2
@@ -156,3 +149,19 @@ theorem inCatalog_of_statedClassicalModel (G : Type) [Group G]
   all_goals exact h.2.elim
 
 end CFSG.ClassicalModels
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
+open CFSG.Assembly.LowTwoRank
+open CFSG.AGLEmbedding
+open TauCeti
+open CFSG.Adapters.RankTwoModelTransports
+
+open CFSG.Quasithin.SmithC27 in
+public theorem _root_.CFSG.StandardType.ClassicalPosition.fePSp_dualPair_statedSp_center_eq_bot {n : ℕ} {F : Type} [Field F] [CharP F 2] :
+    Subgroup.center (StatedSp n F) = ⊥ := by
+  rw [CFSG.LieType.Universal.Symplectic.center_eq,
+    SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot]
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput

@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -19,10 +21,6 @@ theorem detOne_of_mul_eq_one {n : ℕ} {M N : Matrix (Fin n) (Fin n) (ZMod 2)} (
   have h1 : M.det * N.det = 1 := by rw [← Matrix.det_mul, h, Matrix.det_one]
   have key : ∀ x y : ZMod 2, x * y = 1 → x = 1 := by decide
   exact key _ _ h1
-
-theorem conj_eq_of_mul_eq {G : Type*} [Group G] {g x y : G} (h : g * x = y * g) :
-    g * x * g⁻¹ = y := by
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
 
 namespace W6
 
@@ -184,12 +182,8 @@ theorem wreathFacts : WreathFacts T tw where
   conj2 := conj2_T
   t_ne := t_ne_T
 
-theorem card_SL6 : Nat.card SL(6, ZMod 2) = 20158709760 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), Nat.card_zmod]
-  decide
-
 theorem factorization_card_SL6 : (Nat.card SL(6, ZMod 2)).factorization 3 = 4 := by
-  rw [card_SL6, show (20158709760 : ℕ) = 3 ^ 4 * 248872960 by norm_num,
+  rw [card_SL6_zmod_two, show (20158709760 : ℕ) = 3 ^ 4 * 248872960 by norm_num,
     Item434AltPerm.factorization_three_pow_mul 4 (by norm_num)]
 
 theorem card_wreathW : Nat.card (wreathW T tw) = 81 := by
@@ -226,7 +220,7 @@ theorem exists_rep {E : Subgroup SL(6, ZMod 2)} (hE : CFSG.Assembly.IsElemAbelia
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := wreathW T tw)
     (by rw [card_wreathW, factorization_card_SL6]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hle := Item434AltPerm.map_conj_inv_le hg
   have hcard : Nat.card (E.map (MulAut.conj g⁻¹).toMonoidHom) = 27 := by
     rw [Subgroup.card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom)
@@ -471,7 +465,7 @@ theorem exists_rep {E : Subgroup SL(7, ZMod 2)} (hE : CFSG.Assembly.IsElemAbelia
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := wreathW T tw)
     (by rw [card_wreathW, factorization_card_SL7]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hle := Item434AltPerm.map_conj_inv_le hg
   have hcard : Nat.card (E.map (MulAut.conj g⁻¹).toMonoidHom) = 27 := by
     rw [Subgroup.card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom)
@@ -506,3 +500,21 @@ end W7
 end CFSG.RankThree.PartTwo.Sec4.RonanK429F
 
 end
+
+namespace CFSG.StandardType.GGFF
+open scoped MatrixGroups
+open CFSG.RankThree.PartTwo.Sec4.RonanK429F
+
+public theorem T1_inv6 : (W6.T 1)⁻¹ = W6.T 1 ^ 2 :=
+  inv_eq_of_mul_eq_one_left (by rw [← pow_succ]; exact W6.pow_T 1)
+
+end CFSG.StandardType.GGFF
+
+namespace CFSG.StandardType.GGFF
+open scoped MatrixGroups
+open CFSG.RankThree.PartTwo.Sec4.RonanK429F
+
+public theorem T1_inv7 : (W7.T 1)⁻¹ = W7.T 1 ^ 2 :=
+  inv_eq_of_mul_eq_one_left (by rw [← pow_succ]; exact W7.pow_T 1)
+
+end CFSG.StandardType.GGFF

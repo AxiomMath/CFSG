@@ -14,10 +14,6 @@ section Diagonal
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem layer_le_normalizer {W : Subgroup G} (hW : IsComponent W) :
-    layer G ≤ normalizer (W : Set G) :=
-  CFSG.LocalCores.layer_le_normalizer hW
-
 theorem exists_component_centralizer_of_conj_ne {g : G} (hg : g * g = 1) {W : Subgroup G}
     (hW : IsComponent W) (hne : W.map (MulAut.conj g).toMonoidHom ≠ W) :
     ∃ D : Subgroup ↥(centralizer ({g} : Set G)), IsComponent D := by
@@ -91,7 +87,7 @@ theorem exists_component_centralizer_of_conj_ne {g : G} (hg : g * g = 1) {W : Su
     have hcg : c' * g = g * c' := mem_centralizer_singleton_iff.mp
       (c : centralizer ({g} : Set G)).2
     have hcW : c' * x * c'⁻¹ ∈ W :=
-      (mem_normalizer_iff.mp (layer_le_normalizer hW hcl) x).mp x.2
+      (mem_normalizer_iff.mp (LocalCores.layer_le_normalizer hW hcl) x).mp x.2
     refine ⟨⟨_, hcW⟩, Subtype.ext ?_⟩
     change (c' * x * c'⁻¹) * (g * (c' * x * c'⁻¹) * g⁻¹) =
       c' * ((n : centralizer ({g} : Set G)) : G) * c'⁻¹
@@ -108,7 +104,7 @@ end Diagonal
 section Transfer
 
 open CFSG.LocalAnalysis.ComponentInitial (isPComponent_map_of_isPComponent
-  not_le_of_isComponent_of_isSolvable isPComponent_of_isComponent_of_not_le ne_bot_of_isComponent)
+  not_le_of_isComponent_of_isSolvable isPComponent_of_isComponent_of_not_le)
 
 variable {G : Type*} [Group G] [Finite G]
 
@@ -180,7 +176,7 @@ theorem conj_eq_of_pLayer_centralizer_eq_bot {a : G} (ha : orderOf a = 2)
       ∃ k : ℕ, orderOf x = 2 ^ k} ≤ pLayer ↥(centralizer ({a} : Set G)) 2 := le_sSup hMp
   rw [hL, le_bot_iff] at hM
   rw [hM, Subgroup.map_bot] at hMD
-  exact ne_bot_of_isComponent hD hMD.symm
+  exact Quasithin.E2.E22N.E111R.ne_bot_of_isComponent' hD hMD.symm
 
 end Transfer
 

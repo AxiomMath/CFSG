@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.Setup
 public import CFSG.LocalAnalysis.EvenBN.G2.Torus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -17,54 +21,7 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem conj_mem_center_of_mem_normalizer {R : Subgroup G} {n z : G}
-    (hn : n ∈ normalizer (R : Set G)) (hz : z ∈ R) (hzc : ∀ r ∈ R, z * r = r * z) :
-    n * z * n⁻¹ ∈ R ∧ ∀ r ∈ R, n * z * n⁻¹ * r = r * (n * z * n⁻¹) := by
-  refine ⟨(mem_normalizer_iff.1 hn z).1 hz, fun r hr => ?_⟩
-  have hr' : n⁻¹ * r * n ∈ R := by
-    have := (mem_normalizer_iff.1 (inv_mem hn) r).1 hr
-    simpa using this
-  have h1 := hzc _ hr'
-  calc n * z * n⁻¹ * r = n * (z * (n⁻¹ * r * n)) * n⁻¹ := by group
-    _ = n * ((n⁻¹ * r * n) * z) * n⁻¹ := by rw [h1]
-    _ = r * (n * z * n⁻¹) := by group
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} [Finite H] {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  have hinj : Function.Injective (fun x : H => (⟨g * x * g⁻¹, h x x.2⟩ : H)) := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only [mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  have hsurj := Finite.injective_iff_surjective.1 hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h n, fun hn => ?_⟩
-  obtain ⟨k, hk⟩ := hsurj ⟨g * n * g⁻¹, hn⟩
-  have hkn : (k : G) = n := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  rw [← hkn]
-  exact k.2
-
 variable [Finite G]
-
-theorem exists_conj_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {T H X : Subgroup G}
-    (hT : IsSylowOf p T H) (hXH : X ≤ H) (hX : IsPGroup p X) :
-    ∃ c ∈ H, ∀ x ∈ X, c⁻¹ * x * c ∈ T := by
-  obtain ⟨S, rfl⟩ := hT
-  obtain ⟨Q, hQ⟩ := (hX.comap_subtype (K := H)).exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq H S Q
-  refine ⟨c, c.2, fun x hx => ?_⟩
-  have hxQ : (⟨x, hXH hx⟩ : H) ∈ (Q : Subgroup H) := hQ hx
-  rw [← hc, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hxQ
-  obtain ⟨s, hs, hsx⟩ := hxQ
-  refine ⟨s, hs, ?_⟩
-  have : (c : G) * s * (c : G)⁻¹ = x := by
-    have := congrArg Subtype.val hsx
-    simpa [MulAut.smul_def, MulAut.conj_apply] using this
-  rw [Subgroup.subtype_apply, ← this]
-  group
 
 end Generic
 
@@ -163,7 +120,7 @@ theorem exists_conj_xv [Finite K] {w : G} (hw : w ∈ d.W) (hwY : w ∉ d.Y) :
     hSN _ (Model.rootSubgroup_yamadaRoot_le_S 5 (mem_rootSubgroup.2 ⟨F / D, rfl⟩))
   have hn₃' : n₃ ∈ adjointGroup .G2 K ⊓ normalizer (Model.W K : Set _) := by
     rw [hNW]
-    exact mem_sup_right (mem_sup_right hn₃)
+    exact Subgroup.mem_sup_right (Subgroup.mem_sup_right hn₃)
   have hn := mul_mem (mul_mem hn₃' hn₂) hn₁
   refine ⟨d.emb ⟨_, hn.1⟩, ?_, ?_⟩
   · rw [G2Data.W, ← d.image_inf_normalizer Model.W_le_adjointGroup]
@@ -249,7 +206,7 @@ theorem exists_conj_xc_or_xv [Finite K] {l : G} (hl : l ∈ L) (hl2 : orderOf l 
 theorem exists_xv_mul_xv [Finite K] (hK : 4 ≤ Nat.card K) :
     ∃ v₁ v₂ y : G, v₁ ∈ d.W ∧ v₁ ∉ d.Y ∧ v₂ ∈ d.W ∧ v₂ ∉ d.Y ∧ v₁ * v₂ = d.xv ∧
       y ∈ d.Y ∧ y ≠ 1 ∧ d.xc * y ≠ 1 := by
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one hK
+  obtain ⟨ω, hω0, hω1⟩ := RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
   have hω1' : 1 + ω ≠ 0 := fun h0 => hω1 (by
     rw [← sub_eq_zero, sub_eq_add_neg, CharTwo.neg_eq, add_comm]
     exact h0)
@@ -328,10 +285,10 @@ theorem mem_sup_zpowers_iff (h : Setup G L f t) {E : Subgroup G} (hEL : E ≤ L)
       rw [hk, hcomm e he t (mem_zpowers t), ← mul_assoc, h.t_mul_t, one_mul]
       exact he
   · rintro (hx | hx)
-    · exact mem_sup_left hx
+    · exact Subgroup.mem_sup_left hx
     · have e : x = t * (t * x) := by rw [← mul_assoc, h.t_mul_t, one_mul]
       rw [e]
-      exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hx)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hx)
 
 theorem mem_or_mul_mem_of_mem_sup_kernel (h : Setup G L f t) {x : G}
     (hx : x ∈ L ⊔ (centralizer (L : Set G) ⊓ centralizer ({t} : Set G))) (hx2 : x * x = 1) :
@@ -416,7 +373,7 @@ theorem exists_mul_of_mem_center_yamadaR (_h : Setup G L f t) (d : G2Data L K) {
   refine ⟨s, ?_, c, hc, rfl⟩
   rw [← (d.yamada_3_12_centers).1]
   refine Subgroup.mem_inf.2 ⟨hs, mem_centralizer_iff.2 fun r hr => ?_⟩
-  have h1 := hzc r (mem_sup_left hr)
+  have h1 := hzc r (Subgroup.mem_sup_left hr)
   have h2 : r * c = c * r := S_commute_kernel d t r hr c hc
   have h3 : s * r * c = r * s * c := by
     calc s * r * c = s * (r * c) := by group
@@ -429,7 +386,7 @@ theorem exists_mul_of_mem_center_yamadaR (_h : Setup G L f t) (d : G2Data L K) {
 theorem exists_conj_eq_mul_of_mem_normalizer (h : Setup G L f t) (d : G2Data L K)
     (hK : Nat.card K = 2 ^ f) {n : G} (hn : n ∈ normalizer (yamadaR d t : Set G)) :
     ∃ u ∈ d.U, n * t * n⁻¹ = t * u := by
-  have htR : t ∈ yamadaR d t := mem_sup_right h.t_mem_kernel
+  have htR : t ∈ yamadaR d t := Subgroup.mem_sup_right h.t_mem_kernel
   have htc : ∀ r ∈ yamadaR d t, r * t = t * r := fun r hr =>
     mem_centralizer_singleton_iff.1 (h.yamadaR_le_centralizer d hr)
   have hzR : n * t * n⁻¹ ∈ yamadaR d t := (mem_normalizer_iff.1 hn t).1 htR
@@ -486,7 +443,7 @@ theorem inf_normalizer_le_normalizer_yamadaR (_h : Setup G L f t) (d : G2Data L 
       _ = j * s * (j⁻¹ * (c * j)) * j⁻¹ := by rw [hjc]
       _ = j * s * j⁻¹ * c := by group
   rw [e]
-  exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 hjS s).1 hs)) (mem_sup_right hc')
+  exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hjS s).1 hs)) (Subgroup.mem_sup_right hc')
 
 theorem conj_set_normalizer_yamadaR (h : Setup G L f t) (d : G2Data L K)
     (hK : Nat.card K = 2 ^ f) {n : G} (hn : n ∈ normalizer (yamadaR d t : Set G))
@@ -535,7 +492,7 @@ theorem exists_normalizer_yamadaR_conj_eq (h : Setup G L f t) (d : G2Data L K)
   have hC : (centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom =
       centralizer ({y} : Set G) := by
     ext z
-    rw [mem_map_conj_iff, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+    rw [mem_map_conj_iff', mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
     constructor
     · intro hz
       calc z * y = g * ((g⁻¹ * z * g) * t) * g⁻¹ := by rw [hydef]; group
@@ -554,15 +511,15 @@ theorem exists_normalizer_yamadaR_conj_eq (h : Setup G L f t) (d : G2Data L K)
       exact hdvd
   have hRy : yamadaR d t ≤ centralizer ({y} : Set G) := fun r hr =>
     mem_centralizer_singleton_iff.2 (hy r hr)
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le_of_isSylowOf hQ' hRy (h.isSylowOf_yamadaR d).isPGroup
+  obtain ⟨c, hcC, hc⟩ := TrialityD4.exists_conj_le_of_isSylowOf_D4 hQ' hRy (h.isSylowOf_yamadaR d).isPGroup
   have hcgQ : ∀ r ∈ yamadaR d t, (c * g)⁻¹ * r * (c * g) ∈ Q := by
     intro r hr
     have h1 := hc r hr
-    rw [mem_map_conj_iff] at h1
+    rw [mem_map_conj_iff'] at h1
     rwa [show g⁻¹ * (c⁻¹ * r * c) * g = (c * g)⁻¹ * r * (c * g) by group] at h1
   have hcgR := h.conj_mem_yamadaR d hK hQ.isPGroup hQ.le hRQ hcgQ
   have hN : (c * g)⁻¹ ∈ normalizer (yamadaR d t : Set G) :=
-    mem_normalizer_of_conj_mem fun r hr => by
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun r hr => by
       rw [inv_inv]
       exact hcgR r hr
   refine ⟨c * g, by simpa using inv_mem hN, ?_⟩

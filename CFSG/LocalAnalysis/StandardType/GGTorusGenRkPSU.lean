@@ -16,25 +16,7 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.StandardType.LineU
 open CFSG.LocalAnalysis.ComponentInitial
 
-private theorem ggtorus_conjN_eq_self_of_diag {d n : ℕ} {K : Type} [Field K]
-    (D : GL (Fin d) K)
-    (hD : D ∈ Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K)))
-    {t v : Fin d → K}
-    (hDt : (D : Matrix (Fin d) (Fin d) K) = diagonal t)
-    (s : ↥(unitarySU 2 n K d))
-    (hs : ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) :
-    conjN D hD s = s := by
-  refine Subtype.ext ?_
-  rw [coe_conjN]
-  have hcomm : D * (s : GL (Fin d) K) = (s : GL (Fin d) K) * D := by
-    refine Units.ext ?_
-    simp only [Units.val_mul]
-    rw [hDt, hs]
-    exact Matrix.commute_diagonal t v
-  rw [hcomm]
-  group
-
-private theorem ggtorus_commute_of_diag {d n : ℕ} {K : Type} [Field K]
+public theorem ggtorus_commute_of_diag {d n : ℕ} {K : Type} [Field K]
     {x y : ↥(unitarySU 2 n K d)}
     (hx : ∃ v : Fin d → K, ((x : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v)
     (hy : ∃ w : Fin d → K, ((y : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal w) :
@@ -47,38 +29,6 @@ private theorem ggtorus_commute_of_diag {d n : ℕ} {K : Type} [Field K]
   simp only [Subgroup.coe_mul, Units.val_mul]
   rw [hv, hw]
   exact Matrix.commute_diagonal v w
-
-private theorem ggtorus_exists_diag_pPart
-    {d n p : ℕ} {K : Type} [Field K] [Finite K]
-    {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'}
-    (hp : p.Prime) (s0 : ↥(unitarySU 2 n K d))
-    (hs0 : ∃ v : Fin d → K, ((s0 : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v)
-    {c : L'} (hc : φ s0 = c) (hcp : ∃ k : ℕ, c ^ p ^ k = 1) :
-    ∃ s : ↥(unitarySU 2 n K d),
-      (∃ v : Fin d → K, ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) ∧
-      (∃ k : ℕ, s ^ p ^ k = 1) ∧ φ s = c := by
-  classical
-  have : Finite ↥(unitarySU 2 n K d) := by infer_instance
-  obtain ⟨m, hm⟩ := hcp
-  have hN : orderOf s0 ≠ 0 := (orderOf_pos s0).ne'
-  obtain ⟨e, n', hn'p, hN⟩ := Nat.exists_eq_pow_mul_and_not_dvd hN p hp.ne_one
-  have hcop : p.Coprime n' := (Nat.Prime.coprime_iff_not_dvd hp).mpr hn'p
-  have hc' : (p ^ m).Coprime n' := (hcop.symm.pow_right m).symm
-  obtain ⟨t, ht⟩ := Nat.chineseRemainder hc' 1 0
-  have ht1 : t ≡ 1 [MOD p ^ m] := ht.1
-  have ht0 : t ≡ 0 [MOD n'] := ht.2
-  refine ⟨s0 ^ t, ?_, ?_, ?_⟩
-  · obtain ⟨v, hv⟩ := hs0
-    exact ⟨v ^ t, by rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val, hv, diagonal_pow]⟩
-  · obtain ⟨q, hq⟩ := Nat.modEq_zero_iff_dvd.mp ht0
-    refine ⟨e, ?_⟩
-    have hNpow : s0 ^ (p ^ e * n') = 1 := by rw [← hN, pow_orderOf_eq_one]
-    calc (s0 ^ t) ^ p ^ e = s0 ^ (t * p ^ e) := by rw [pow_mul]
-      _ = s0 ^ (n' * q * p ^ e) := by rw [hq]
-      _ = s0 ^ (q * (p ^ e * n')) := by congr 1; ring
-      _ = (s0 ^ (p ^ e * n')) ^ q := by rw [← pow_mul]; congr 1; ring
-      _ = 1 := by rw [hNpow, one_pow]
-  · rw [map_pow, hc, pow_eq_pow_of_modEq ht1 hm, pow_one]
 
 theorem ggTorusGenTableBRk_PSU_of_ne_six_one
     {d n p : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n)
@@ -175,7 +125,7 @@ theorem ggTorusGenTableBRk_PSU_of_ne_six_one
       obtain ⟨v, hv⟩ := ((hGen_mem x).mp hx).2.1
       obtain ⟨t', D, hD, hDt, hact⟩ := hdiagE ⟨e, hE₁E he⟩
       have hconj := hact x
-      rw [ggtorus_conjN_eq_self_of_diag D hD hDt x hv] at hconj
+      rw [GGQ2CentPort.conjN_eq_self_of_diag D hD hDt x hv] at hconj
       have hcoe := Subgroup.normalizerMonoidHom_apply_apply_coe L' ⟨e, hE (hE₁E he)⟩ (φ x)
       have h1 : e * ((φ x : L') : M) * e⁻¹ = ((φ x : L') : M) := by
         rw [← hcoe, hconj]

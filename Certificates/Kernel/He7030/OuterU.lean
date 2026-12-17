@@ -20,15 +20,12 @@ def xiU :
     MulAut J :=
   (phiU).symm xiUP
 
-theorem pinv (σ : Equiv.Perm (Fin 8330)) (x : Fin 8330) : σ (σ⁻¹ x) = x :=
-  σ.apply_symm_apply x
-
 theorem smul_lift {G : Type} [Monoid G] [MulAction G (Fin 8330)] (π : Equiv.Perm (Fin 8330))
     (z : G) (y : Equiv.Perm (Fin 8330)) (j : Fin 8330) (h : ∀ i, y i = π⁻¹ (z • π i)) :
     z • j = π (y (π⁻¹ j)) := by
   have h1 := h (π⁻¹ j)
-  rw [pinv] at h1
-  calc z • j = π (π⁻¹ (z • j)) := (pinv π _).symm
+  rw [Sporadic.HeldB.perm_apply_inv_self] at h1
+  calc z • j = π (π⁻¹ (z • j)) := (Sporadic.HeldB.perm_apply_inv_self π _).symm
     _ = π (y (π⁻¹ j)) := by rw [h1]
 
 

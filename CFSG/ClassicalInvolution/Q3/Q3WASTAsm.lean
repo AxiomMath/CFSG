@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3WASTClosure
 public import CFSG.ClassicalInvolution.Q3.Q3WASTImg
 public import CFSG.ClassicalInvolution.Q3.Q3WANodes
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,28 +22,6 @@ open CFSG.ClassicalInvolution.Phan (UnitaryBlockStandardPair)
 section Products
 
 variable {G : Type} [Group G]
-
-theorem le_centralizer_of_mul_left3 {N : Subgroup G} {a b : G}
-    (h₁ : N ≤ Subgroup.centralizer ({a} : Set G))
-    (h₂ : N ≤ Subgroup.centralizer ({a * b} : Set G)) :
-    N ≤ Subgroup.centralizer ({b} : Set G) := by
-  intro n hn
-  have c₁ : Commute n a := Subgroup.mem_centralizer_singleton_iff.mp (h₁ hn)
-  have c₂ : Commute n (a * b) := Subgroup.mem_centralizer_singleton_iff.mp (h₂ hn)
-  have := c₁.inv_right.mul_right c₂
-  rw [inv_mul_cancel_left] at this
-  exact Subgroup.mem_centralizer_singleton_iff.mpr this
-
-theorem le_centralizer_of_mul_right3 {N : Subgroup G} {a b : G}
-    (h₁ : N ≤ Subgroup.centralizer ({b} : Set G))
-    (h₂ : N ≤ Subgroup.centralizer ({a * b} : Set G)) :
-    N ≤ Subgroup.centralizer ({a} : Set G) := by
-  intro n hn
-  have c₁ : Commute n b := Subgroup.mem_centralizer_singleton_iff.mp (h₁ hn)
-  have c₂ : Commute n (a * b) := Subgroup.mem_centralizer_singleton_iff.mp (h₂ hn)
-  have := c₂.mul_right c₁.inv_right
-  rw [mul_inv_cancel_right] at this
-  exact Subgroup.mem_centralizer_singleton_iff.mpr this
 
 end Products
 
@@ -64,7 +45,7 @@ theorem twin_condition_x3
       have h₂ : N ≤ Subgroup.centralizer ({z * w₀} : Set G) := by
         rw [hx]
         exact hN.2
-      have h₃ := le_centralizer_of_mul_left3 h₁ h₂
+      have h₃ := le_centralizer_of_mul_left h₁ h₂
       by_cases hNj : N = j₀
       · exact Or.inl hNj
       · exact Or.inr (hD1all j₀ hj₀ w₀ hw₀ N ⟨hN.1, h₃⟩ hNj).symm
@@ -75,7 +56,7 @@ theorem twin_condition_x3
       have h₂ : N ≤ Subgroup.centralizer ({z * w₀} : Set G) := by
         rw [hx]
         exact hN.2
-      have h₁ := le_centralizer_of_mul_right3 h₃ h₂
+      have h₁ := le_centralizer_of_mul_right h₃ h₂
       by_cases hNK : N = K
       · exact Or.inl hNK
       · exact Or.inr (hD1all K hK z hz N ⟨hN.1, h₁⟩ hNK).symm
@@ -120,7 +101,7 @@ theorem centralizes_layer3 [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * 
     intro k hk
     rw [Subgroup.mem_centralizer_singleton_iff]
     have c₁ : Commute k z :=
-      Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hz.subnormal hk)
+      Subgroup.mem_centralizer_singleton_iff.mp (Open.IsSubnormal.le hz.subnormal hk)
     have c₂ : Commute k w₀ := hKj₀ k hk w₀ hw₀.mem
     exact c₁.mul_right c₂
   have hjt : conjSub (z * w₀) j₁ = j₁ := by
@@ -151,21 +132,6 @@ section LocAut
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
-theorem map_conjSub_hom3 {X : Type*} [Group X] (ψ : G →* X) (g : G) (H : Subgroup G) :
-    (conjSub g H).map ψ = conjSub (ψ g) (H.map ψ) := by
-  unfold conjSub
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
-theorem locAut_eq_conj3 (hΩ : ConjInvariant Ω) {w z : G} (hzY : z ∈ locLayer Ω w)
-    (hzw : z * w * z⁻¹ = w) (a : locQuot Ω w) :
-    locAut hΩ hzw a = locMk Ω w ⟨z, hzY⟩ * a * (locMk Ω w ⟨z, hzY⟩)⁻¹ := by
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ a
-  rw [locAut_mk, ← map_inv, ← map_mul, ← map_mul]
-  congr 1
-
 theorem locAut_mul3 (hΩ : ConjInvariant Ω) {w t z : G} (ht : t * w * t⁻¹ = w)
     (hz : z * w * z⁻¹ = w) (htz : (t * z) * w * (t * z)⁻¹ = w) (a : locQuot Ω w) :
     locAut hΩ htz a = locAut hΩ ht (locAut hΩ hz a) := by
@@ -175,11 +141,6 @@ theorem locAut_mul3 (hΩ : ConjInvariant Ω) {w t z : G} (ht : t * w * t⁻¹ = 
   apply Subtype.ext
   rw [coe_layerAut, coe_layerAut, coe_layerAut]
   group
-
-theorem locImg_sup3 {x : G} {A B : Subgroup G} (hA : A ≤ locLayer Ω x) (hB : B ≤ locLayer Ω x) :
-    locImg Ω x (A ⊔ B) = locImg Ω x A ⊔ locImg Ω x B := by
-  unfold locImg
-  rw [← Subgroup.map_sup, ← Subgroup.subgroupOf_sup hA hB]
 
 end LocAut
 
@@ -227,7 +188,7 @@ theorem exists_twin_chain3 [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * 
     refine ⟨hK, fun k hk => ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have c₁ : Commute k z :=
-      Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hz.subnormal hk)
+      Subgroup.mem_centralizer_singleton_iff.mp (Open.IsSubnormal.le hz.subnormal hk)
     have c₂ : Commute k w₀ := hKj₀ k hk w₀ hw₀.mem
     exact c₁.mul_right c₂
   have hMx : j₀ ∈ centralizingMembers Ω {z * w₀} := by
@@ -237,15 +198,15 @@ theorem exists_twin_chain3 [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * 
       Subgroup.mem_centralizer_singleton_iff.mp
         (le_centralizer_of_commutes3 hKj₀.symm hz.mem hk)
     have c₂ : Commute k w₀ :=
-      Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hw₀.subnormal hk)
+      Subgroup.mem_centralizer_singleton_iff.mp (Open.IsSubnormal.le hw₀.subnormal hk)
     exact c₁.mul_right c₂
   have hβx : β ∈ centralizingMembers Ω {z * w₀} := ⟨hβ.1, hlay β hβ hβj₁⟩
   have hx2 : orderOf (z * w₀) = 2 :=
-    orderOf_mul_of_commute_involutions hz.orderOf_eq_two hw₀.orderOf_eq_two hzw₀ hzw
+    orderOf_mul_of_commute hz.orderOf_eq_two hw₀.orderOf_eq_two hzw₀ hzw
   have hxc : ¬ ({z * w₀} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have h' : z * w₀ ∈ Subgroup.center G := hsub (Set.mem_singleton _)
-    rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at h'
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at h'
     rw [h', orderOf_one] at hx2
     omega
   have hβw₁ : Commutes j₁ β := hD1all j₁ hj₁ w₁ hw₁ β hβ hβj₁
@@ -257,7 +218,7 @@ theorem exists_twin_chain3 [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * 
     intro hc
     have h₁ : β ≤ Subgroup.centralizer ({w₀} : Set G) := le_centralizer_of_commutes3 hc hw₀.mem
     have h₂ : β ≤ Subgroup.centralizer ({z * w₀} : Set G) := hβx.2
-    have h₃ := le_centralizer_of_mul_right3 h₁ h₂
+    have h₃ := le_centralizer_of_mul_right h₁ h₂
     exact hnKβ (hD1 β ⟨hβ.1, h₃⟩ hKβ.symm)
   have htwin := twin_condition_x3 hD1all hK hj₀ hz hw₀ hKj₀ rfl
   have hs := chainSign_images3 hΩ hex hIH hxc hP1x hO3x hz hv hw₀ hKx hβx hMx rfl hzw hKj₀

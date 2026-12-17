@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2G4Red
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -105,9 +108,6 @@ theorem coe_iota31 (Y : SL(3, F)) :
 
 @[expose] noncomputable def phi31 : SL(3, F) →* projectiveSL 4 F := (proj 4 F).comp iota31
 
-theorem zero_of_eq_neg (h2 : (2 : F) ≠ 0) {a : F} (h : a = -a) : a = 0 :=
-  (mul_eq_zero.mp (show (2 : F) * a = 0 by linear_combination h)).resolve_left h2
-
 theorem dMd_apply (M : Matrix (Fin 4) (Fin 4) F) (i j : Fin 4) :
     (E1521.blk (1 : F) 1 0 0 (-1) * M * E1521.blk (1 : F) 1 0 0 (-1)) i j =
       (if i = 3 then -1 else 1) * (if j = 3 then -1 else 1) * M i j := by
@@ -117,7 +117,7 @@ theorem dMd_apply (M : Matrix (Fin 4) (Fin 4) F) (i j : Fin 4) :
 theorem exists_iota31_of_fix [Finite F] (hF : Nat.card F = 3) (g : SL(4, F))
     (hg : conjAut 4 F (E1521.dGL F) (proj 4 F g) = proj 4 F g) :
     ∃ Y : SL(3, F), proj 4 F (iota31 Y) = proj 4 F g := by
-  have h2 := E1521.card3_two_ne_zero hF
+  have h2 := two_ne_zero_of_card_three hF
   rw [conjAut_proj] at hg
   obtain ⟨c, -, hcm⟩ := CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4.proj_eq_exists hg
   rw [coe_slConjugation] at hcm
@@ -222,7 +222,7 @@ theorem range_phi31 [Finite F] (hF : Nat.card F = 3) :
   rw [mem_fixSub]
   constructor
   · rintro ⟨Y, rfl⟩
-    exact E1521.conjAut_proj_eq_of_comm _ _ (by rw [coe_iota31]; exact blk31_comm_d _)
+    exact HardMathSupport.Lang.UnitaryAutomorphisms.fixed_conjAut_of_commute _ _ (by rw [coe_iota31]; exact blk31_comm_d _)
   · intro hy
     obtain ⟨g, rfl⟩ := proj_surjective 4 F y
     obtain ⟨Y, hY⟩ := exists_iota31_of_fix hF g hy

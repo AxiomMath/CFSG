@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitMaximalFamilyCharacter
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitUnipotentInvariant
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -21,7 +23,7 @@ theorem map_swapPair_flag (hr : 0 < r) :
   apply le_antisymm
   · rintro _ ⟨v, hv, rfl⟩
     rw [SetLike.mem_coe, mem_flag_top] at hv
-    rw [mem_Xstar, LinearEquiv.coe_coe, swapPair_apply, Equiv.swap_apply_left]
+    rw [mem_Xstar, LinearEquiv.coe_toLinearMap, swapPair_apply, Equiv.swap_apply_left]
     refine ⟨hv _, fun k hk => ?_⟩
     rw [swapPair_apply, Equiv.swap_apply_of_ne_of_ne Sum.inr_ne_inl (by simpa using hk)]
     exact hv k
@@ -34,19 +36,19 @@ theorem map_swapPair_flag (hr : 0 < r) :
         exact hv.1
       · rw [Equiv.swap_apply_of_ne_of_ne Sum.inr_ne_inl (by simpa using hk)]
         exact hv.2 k hk
-    · rw [LinearEquiv.coe_coe, ← mul_apply_eq_comp, swapPair_mul_self]
+    · rw [LinearEquiv.coe_toLinearMap, ← mul_apply_eq_comp, swapPair_mul_self]
       rfl
 
 theorem map_swapPair_Xstar (hr : 0 < r) :
     (Xstar r K hr).map (swapPair K (⟨r - 1, by omega⟩ : Fin r) :
       (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)) = flag r K r := by
-  rw [← map_swapPair_flag hr, ← map_mul_linearEquiv, swapPair_mul_self]
+  rw [← map_swapPair_flag hr, ← map_coe_mul, swapPair_mul_self]
   exact map_one_linearEquiv _
 
 theorem Xstar_mem_singularSubspaces (hr : 0 < r) :
     Xstar r K hr ∈ singularSubspaces (quadPlus r K) r := by
   rw [← map_swapPair_flag hr]
-  exact map_mem_singularSubspaces (swapIso K _).2 (flag_mem_singularSubspaces le_rfl)
+  exact ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces (swapIso K _).2 (flag_mem_singularSubspaces le_rfl)
 
 theorem eq_flag_or_eq_Xstar (hr : 0 < r) {L : Submodule K (Fin r ⊕ Fin r → K)}
     (hL : L ∈ singularSubspaces (quadPlus r K) r) (hF : flag r K (r - 1) ≤ L) :
@@ -156,7 +158,7 @@ theorem orthogonal_geometry_split_maximal_family_orbits {K : Type*} [Field K] [F
         singularSubspaces (quadPlus r K) r := by
     intro Y hY L hL
     obtain ⟨a, ha, rfl⟩ := mem_orbit_elementary.1 hL
-    exact map_mem_singularSubspaces (orthElementaryGroup_le _ ha) hY
+    exact ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces (orthElementaryGroup_le _ ha) hY
   have hcover : ∀ L ∈ singularSubspaces (quadPlus r K) r,
       L ∈ MulAction.orbit (orthElementaryGroup (quadPlus r K)) (flag r K r) ∨
         L ∈ MulAction.orbit (orthElementaryGroup (quadPlus r K)) (Xstar r K hr0) := by
@@ -164,7 +166,7 @@ theorem orthogonal_geometry_split_maximal_family_orbits {K : Type*} [Field K] [F
     obtain ⟨g, hg, hgL⟩ := exists_isometry_map_eq le_rfl hL
     obtain ⟨a, ha, hag⟩ := exists_elementary_map_flag_eq (by omega) hg
     have hL' : a⁻¹ • L ∈ singularSubspaces (quadPlus r K) r :=
-      map_mem_singularSubspaces (orthElementaryGroup_le _ (inv_mem ha)) hL
+      ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces (orthElementaryGroup_le _ (inv_mem ha)) hL
     have hF : flag r K (r - 1) ≤ a⁻¹ • L := by
       have h1 : a • flag r K (r - 1) = g • flag r K (r - 1) := hag (r - 1) le_rfl
       have h2 : g • flag r K (r - 1) ≤ L := by

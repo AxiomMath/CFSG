@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpCases
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpQv
+import CFSG.Mathlib.Algebra.Module.LinearMap.DivisionRing
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -12,43 +15,17 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (formJ)
 
 variable {r : ℕ} {K : Type} [Field K]
 
-private lemma spForm_add_right (y z w : Fin r ⊕ Fin r → K) :
-    spForm y (z + w) = spForm y z + spForm y w := by
-  simp [spForm, Matrix.mulVec_add, dotProduct_add]
-
-private lemma spForm_smul_right (y z : Fin r ⊕ Fin r → K) (c : K) :
-    spForm y (c • z) = c * spForm y z := by
-  simp [spForm, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
-
 private lemma spForm_sub_right (y z w : Fin r ⊕ Fin r → K) :
     spForm y (z - w) = spForm y z - spForm y w := by
   simp [spForm, Matrix.mulVec_sub, dotProduct_sub]
 
-private lemma spForm_neg_left (y z : Fin r ⊕ Fin r → K) :
-    spForm (-y) z = -spForm y z := by
-  simp [spForm, dotProduct, Finset.sum_neg_distrib]
-
-private lemma spT_smul_right (c a : Fin r ⊕ Fin r → K) (s : K) :
-    spT c (s • a) = s • spT c a := by
-  simp only [spT, smul_vecMulVec]
-
-private lemma spT_smul_left (c a : Fin r ⊕ Fin r → K) (s : K) :
-    spT (s • c) a = s • spT c a := by
-  simp only [spT, Matrix.mulVec_smul, vecMulVec_smul]
-
 private lemma spN_smul_left (a c : Fin r ⊕ Fin r → K) (s : K) :
     spN (s • a) c = s • spN a c := by
-  rw [spN, spN, spT_smul_right, spT_smul_left, smul_add]
+  rw [spN, spN, Three.spT_smul_right, Three.spT_smul_left, smul_add]
 
 private lemma spN_smul_right (a c : Fin r ⊕ Fin r → K) (s : K) :
     spN a (s • c) = s • spN a c := by
-  rw [spN, spN, spT_smul_left, spT_smul_right, smul_add]
-
-private lemma spN_mul_spN (a c a' c' : Fin r ⊕ Fin r → K) :
-    spN a c * spN a' c' = spForm a' c • spT c' a + spForm c' c • spT a' a +
-      spForm a' a • spT c' c + spForm c' a • spT a' c := by
-  simp only [spN, Matrix.add_mul, Matrix.mul_add, spT_mul_spT]
-  abel
+  rw [spN, spN, Three.spT_smul_left, Three.spT_smul_right, smul_add]
 
 private lemma isSp_sub {M N : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K}
     (hM : Mᵀ * formJ r K + formJ r K * M = 0)
@@ -60,10 +37,6 @@ private lemma isSp_sub {M N : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K}
     abel
   rw [h, hM, hN, sub_zero]
 
-private lemma mulVec_mulVec_eq {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {d : K}
-    (hd : a * a = d • 1) (y : Fin r ⊕ Fin r → K) : a *ᵥ (a *ᵥ y) = d • y := by
-  rw [Matrix.mulVec_mulVec, hd, Matrix.smul_mulVec, Matrix.one_mulVec]
-
 private lemma mulVec_ne_zero {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {d : K}
     (hd : a * a = d • 1) (hd0 : d ≠ 0) {y : Fin r ⊕ Fin r → K} (hy : y ≠ 0) :
     a *ᵥ y ≠ 0 := by
@@ -72,76 +45,6 @@ private lemma mulVec_ne_zero {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} 
   have h1 := mulVec_mulVec_eq hd y
   rw [h, Matrix.mulVec_zero] at h1
   exact (smul_eq_zero.mp h1.symm).resolve_left hd0
-
-private lemma isSquare_of_eigen {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {d : K}
-    (hd : a * a = d • 1) {y : Fin r ⊕ Fin r → K} (hy : y ≠ 0) (c : K)
-    (h : a *ᵥ y = c • y) : IsSquare d := by
-  have h1 : d • y = (c * c) • y := by
-    rw [← mulVec_mulVec_eq hd y, h, Matrix.mulVec_smul, h, smul_smul]
-  have h2 : (d - c * c) • y = 0 := by rw [sub_smul, h1, sub_self]
-  have h3 : d - c * c = 0 := (smul_eq_zero.mp h2).resolve_right hy
-  exact ⟨c, by rw [← sub_eq_zero]; exact h3⟩
-
-private lemma notMem_span_singleton_of_nonsquare {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K}
-    {d : K} (hd : a * a = d • 1) (hdsq : ¬ IsSquare d) {y : Fin r ⊕ Fin r → K}
-    (hy : y ≠ 0) : a *ᵥ y ∉ Submodule.span K {y} := by
-  intro h
-  rw [Submodule.mem_span_singleton] at h
-  obtain ⟨c, hc⟩ := h
-  exact hdsq (isSquare_of_eigen hd hy c hc.symm)
-
-private lemma transpose_formJ_mul_eq {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {d : K}
-    (hA : aᵀ * formJ r K * a = d • formJ r K) (hd : a * a = d • 1) (hd0 : d ≠ 0) :
-    aᵀ * formJ r K = formJ r K * a := by
-  have h1 : a * (d⁻¹ • a) = 1 := by
-    rw [Matrix.mul_smul, hd, smul_smul, inv_mul_cancel₀ hd0, one_smul]
-  have h2 : aᵀ * formJ r K * (a * (d⁻¹ • a)) = d • (formJ r K * (d⁻¹ • a)) := by
-    rw [← Matrix.mul_assoc, hA, Matrix.smul_mul]
-  calc aᵀ * formJ r K = aᵀ * formJ r K * 1 := (Matrix.mul_one _).symm
-    _ = aᵀ * formJ r K * (a * (d⁻¹ • a)) := by rw [h1]
-    _ = d • (formJ r K * (d⁻¹ • a)) := h2
-    _ = d • (d⁻¹ • (formJ r K * a)) := by rw [Matrix.mul_smul]
-    _ = formJ r K * a := by rw [smul_smul, mul_inv_cancel₀ hd0, one_smul]
-
-private lemma spForm_self_adjoint {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {d : K}
-    (hA : aᵀ * formJ r K * a = d • formJ r K) (hd : a * a = d • 1) (hd0 : d ≠ 0)
-    (y z : Fin r ⊕ Fin r → K) : spForm (a *ᵥ y) z = spForm y (a *ᵥ z) := by
-  have hJA := transpose_formJ_mul_eq hA hd hd0
-  simp only [spForm]
-  rw [← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hJA,
-    ← Matrix.mulVec_mulVec]
-
-private lemma span_four_lt_top (hr : 3 ≤ r) (x₁ x₂ x₃ x₄ : Fin r ⊕ Fin r → K) :
-    Submodule.span K ({x₁, x₂, x₃, x₄} : Set (Fin r ⊕ Fin r → K)) < ⊤ := by
-  classical
-  have hle : Set.finrank K ({x₁, x₂, x₃, x₄} : Set (Fin r ⊕ Fin r → K)) ≤ 4 := by
-    have h := finrank_span_finset_le_card (R := K)
-      ({x₁, x₂, x₃, x₄} : Finset (Fin r ⊕ Fin r → K))
-    have hcard : ({x₁, x₂, x₃, x₄} : Finset (Fin r ⊕ Fin r → K)).card ≤ 4 := by
-      have h1 := Finset.card_insert_le x₁ ({x₂, x₃, x₄} : Finset (Fin r ⊕ Fin r → K))
-      have h2 := Finset.card_insert_le x₂ ({x₃, x₄} : Finset (Fin r ⊕ Fin r → K))
-      have h3 := Finset.card_insert_le x₃ ({x₄} : Finset (Fin r ⊕ Fin r → K))
-      have h4 : ({x₄} : Finset (Fin r ⊕ Fin r → K)).card ≤ 1 := by simp
-      omega
-    simpa using le_trans h hcard
-  rw [lt_top_iff_ne_top]
-  intro htop
-  have h2 : Module.finrank K (⊤ : Submodule K (Fin r ⊕ Fin r → K)) ≤ 4 := htop ▸ hle
-  rw [finrank_top, Module.finrank_fintype_fun_eq_card] at h2
-  simp only [Fintype.card_sum, Fintype.card_fin] at h2
-  omega
-
-private lemma mem_span_three {V : Type} [AddCommGroup V] [Module K V] (v e g x : V)
-    (h : x ∈ Submodule.span K ({v, e, g} : Set V)) :
-    ∃ α β γ : K, x = α • v + β • e + γ • g := by
-  rw [show ({v, e, g} : Set V) = insert v (insert e {g}) by simp] at h
-  rw [Submodule.mem_span_insert] at h
-  obtain ⟨α, z, hz, rfl⟩ := h
-  rw [Submodule.mem_span_insert] at hz
-  obtain ⟨β, w, hw, rfl⟩ := hz
-  rw [Submodule.mem_span_singleton] at hw
-  obtain ⟨γ, rfl⟩ := hw
-  exact ⟨α, β, γ, by rw [add_assoc]⟩
 
 private lemma notMem_span_image {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {d : K}
     (hd : a * a = d • 1) (hdsq : ¬ IsSquare d) {v e f : Fin r ⊕ Fin r → K}
@@ -201,16 +104,6 @@ private lemma notMem_span_image {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) 
       _ = (γ * γ)⁻¹ := by rw [h7, mul_one]
   exact ⟨γ⁻¹, by rw [h9, ← _root_.mul_inv_rev]⟩
 
-private lemma spForm_mulVec_self_eq_zero {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K}
-    (hself : ∀ y z, spForm (a *ᵥ y) z = spForm y (a *ᵥ z)) (h2 : (2 : K) ≠ 0)
-    (y : Fin r ⊕ Fin r → K) : spForm (a *ᵥ y) y = 0 := by
-  have h3 : spForm (a *ᵥ y) y = -spForm (a *ᵥ y) y := by
-    calc spForm (a *ᵥ y) y = spForm y (a *ᵥ y) := hself y y
-      _ = -spForm (a *ᵥ y) y := spForm_swap (a *ᵥ y) y
-  have h4 : (2 : K) * spForm (a *ᵥ y) y = 0 := by
-    rw [two_mul, (eq_neg_iff_add_eq_zero).mp h3]
-  exact (mul_eq_zero.mp h4).resolve_left h2
-
 theorem exists_heis_inv_ext (hr : 3 ≤ r) (h2 : (2 : K) ≠ 0) (A : GL (Fin r ⊕ Fin r) K) {d : K}
     (hA : (A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)ᵀ * formJ r K * A = d • formJ r K)
     (hd : (A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) * A = d • 1) (hdsq : ¬ IsSquare d) :
@@ -265,7 +158,7 @@ theorem exists_heis_inv_ext (hr : 3 ≤ r) (h2 : (2 : K) ≠ 0) (A : GL (Fin r �
   have hy₂v : spForm v y₂ = 0 := hy₂ v (by simp)
   obtain ⟨u, hu⟩ : ∃ u, u ∉ Submodule.span K ({v, e, y₁, y₂} : Set (Fin r ⊕ Fin r → K)) := by
     obtain ⟨u, -, hu⟩ :=
-      (IsConcreteLE.lt_iff_le_and_exists.mp (span_four_lt_top hr v e y₁ y₂)).2
+      (lt_iff_le_and_exists_mem_notMem.mp (span_four_lt_top hr v e y₁ y₂)).2
     exact ⟨u, hu⟩
   obtain ⟨f, hfW, hvf, hef⟩ : ∃ f : Fin r ⊕ Fin r → K,
       f ∉ Submodule.span K ({v, e} : Set (Fin r ⊕ Fin r → K)) ∧
@@ -289,10 +182,10 @@ theorem exists_heis_inv_ext (hr : 3 ≤ r) (h2 : (2 : K) ≠ 0) (A : GL (Fin r �
       exact Submodule.add_mem _
         (Submodule.add_mem _ (hsub hfmem) (Submodule.smul_mem _ _ hy₁m))
         (Submodule.smul_mem _ _ hy₂m)
-    · rw [spForm_sub_right, spForm_sub_right, spForm_smul_right, spForm_smul_right,
+    · rw [spForm_sub_right, spForm_sub_right, Three.spForm_smul_right, Three.spForm_smul_right,
         hy₁v, hy₂v]
       ring
-    · rw [spForm_sub_right, spForm_sub_right, spForm_smul_right, spForm_smul_right,
+    · rw [spForm_sub_right, spForm_sub_right, Three.spForm_smul_right, Three.spForm_smul_right,
         hy₁e, hy₂e]
       ring
   let g : Fin r ⊕ Fin r → K := a *ᵥ f

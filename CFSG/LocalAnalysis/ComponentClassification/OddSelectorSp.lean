@@ -4,6 +4,9 @@ public import CFSG.LieType.Steinberg.Classical.Symplectic.RankOne
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIsometryNative
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorQuaternion
 public import CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public noncomputable section
 
@@ -31,7 +34,7 @@ theorem not_small_source_of_cover_quaternion_card [Group.IsPerfect H] (σ : H �
       QuotientGroup.eq_one_iff] at hx
     exact hx
   have hτq : Function.Injective (τ.comp q) := by
-    refine injective_of_quaternion _ fun h => hq (hker ?_)
+    refine CatLeafProof.injective_of_quaternion_a_two _ fun h => hq (hker ?_)
     exact h
   have hcard : Nat.card H = Nat.card τ.range * Nat.card τ.ker := by
     rw [(τ.ker).card_eq_card_quotient_mul_card_subgroup,
@@ -50,12 +53,6 @@ end Card
 section LongSL
 
 variable {k : Type} [Field k] {r : ℕ}
-
-theorem transvection_inl_inr (i : Fin r) (c : k) :
-    transvection (Sum.inl i : Fin r ⊕ Fin r) (Sum.inr i) c =
-      fromBlocks 1 (single i i c) 0 1 := by
-  ext (a | a) (b | b) <;>
-    simp [transvection, Matrix.one_apply, Matrix.single_apply, fromBlocks]
 
 theorem transvection_inr_inl (i : Fin r) (c : k) :
     transvection (Sum.inr i : Fin r ⊕ Fin r) (Sum.inl i) c =
@@ -113,31 +110,6 @@ end LongSL
 section Center
 
 variable {k : Type} [Field k] {r : ℕ}
-
-theorem exists_scalar_of_mem_center_statedSp {g : StatedSp r k}
-    (hg : g ∈ center (StatedSp r k)) :
-    ∃ c : kˣ, (g : GL (Fin r ⊕ Fin r) k) = GeneralLinearGroup.scalar _ c := by
-  have heq := CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := r) (K := k)
-  have hg2 : (g : GL (Fin r ⊕ Fin r) k) ∈ TauCeti.GLSymplectic (Fin r) k := by
-    rw [← heq]
-    exact g.2
-  set g' : TauCeti.GLSymplectic (Fin r) k := ⟨g, hg2⟩
-  have hg' : g' ∈ center (TauCeti.GLSymplectic (Fin r) k) := by
-    rw [mem_center_iff]
-    intro h
-    have hh : (h : GL (Fin r ⊕ Fin r) k) ∈ StatedSp r k := by
-      rw [heq]
-      exact h.2
-    have := congrArg Subtype.val (mem_center_iff.mp hg ⟨h, hh⟩)
-    exact Subtype.ext this
-  rw [CFSG.ClassicalGroups.Symplectic.center_GLSymplectic_eq, mem_subgroupOf, StatedScalars,
-    MonoidHom.mem_range] at hg'
-  obtain ⟨c, hc⟩ := hg'
-  exact ⟨c, hc.symm⟩
-
-theorem scalar_mem_statedSp_iff' (hr : 1 ≤ r) (c : kˣ) :
-    GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c ∈ StatedSp r k ↔ c ^ 2 = 1 :=
-  CFSG.Open.StatedAPI.scalar_mem_statedSp_iff hr c
 
 theorem coprime_card_center_statedSp [Finite k] (hr : 1 ≤ r) {l : ℕ} (hl : l.Prime)
     (hl2 : l ≠ 2) : Nat.Coprime l (Nat.card (center (StatedSp r k))) := by

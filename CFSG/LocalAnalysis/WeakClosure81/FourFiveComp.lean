@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
 public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,28 +20,6 @@ structure FourFiveNMN {Q : Type} [Group Q] (N : Subgroup Q) : Prop where
   nonabelian : ¬ IsMulCommutative N
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-private theorem fourFive_isMulCommutative_of_mulEquiv {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : IsMulCommutative A) : IsMulCommutative B :=
-  IsMulCommutative.of_comm fun a b => by
-    obtain ⟨a', rfl⟩ := e.surjective a
-    obtain ⟨b', rfl⟩ := e.surjective b
-    rw [← map_mul, ← map_mul, h.is_comm.comm a' b']
-
-private theorem fourFive_open_isQuasisimple_of_simple_nonabelian {A : Type*} [Group A]
-    [IsSimpleGroup A] (h : ¬ IsMulCommutative A) : CFSG.Open.IsQuasisimple A :=
-  ⟨(TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative h).commutator_eq_top, by
-    have hZ := TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative h
-    exact MulEquiv.isSimpleGroup ((QuotientGroup.quotientMulEquivOfEq hZ).trans
-      QuotientGroup.quotientBot)⟩
-
-private theorem fourFive_open_isQuasisimple_nontrivial {A : Type*} [Group A]
-    (h : CFSG.Open.IsQuasisimple A) : Nontrivial A := by
-  have : IsSimpleGroup (A ⧸ Subgroup.center A) := h.2
-  obtain ⟨a, b, hne⟩ := exists_pair_ne (A ⧸ Subgroup.center A)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨x, y, fun hxy => hne (by rw [hxy])⟩
 
 private theorem fourFive_isQuasisimple_of_open {A : Type*} [Group A]
     (h : CFSG.Open.IsQuasisimple A) : CFSG.IsQuasisimple A := by
@@ -58,20 +38,6 @@ private theorem fourFive_isQuasisimple_of_open {A : Type*} [Group A]
   have : Subsingleton (A ⧸ Subgroup.center A) :=
     QuotientGroup.subsingleton_iff.mpr (top_le_iff.mp hle)
   exact not_subsingleton (A ⧸ Subgroup.center A) inferInstance
-
-omit [Finite Q] in
-private theorem fourFive_map_conj_eq_of_normal {N : Subgroup Q} (hN : N.Normal) (t : Q) :
-    N.map (MulAut.conj t).toMonoidHom = N := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    exact hN.conj_mem y hy t
-  · intro hx
-    refine Subgroup.mem_map.mpr ⟨t⁻¹ * x * t, ?_, ?_⟩
-    · simpa using hN.conj_mem x hx t⁻¹
-    · change t * (t⁻¹ * x * t) * t⁻¹ = x
-      group
 
 private structure FourFiveData (N : Subgroup Q) where
   r : ℕ
@@ -160,7 +126,7 @@ private theorem fourFive_component_eq_factor {N : Subgroup Q} (_hN : FourFiveNMN
       rwa [inf_eq_left.mpr hJSi] at h
     rcases CFSG.Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsub (D.simple i) with h | h
     · exfalso
-      have : Nontrivial ↥J := fourFive_open_isQuasisimple_nontrivial hJ.2.2
+      have : Nontrivial ↥J := CGT.Foote82.nontrivial_of_isQuasisimple_inh hJ.2.2
       exact not_subsingleton ↥J (by rw [h]; infer_instance)
     · exact h
   · exfalso
@@ -210,7 +176,7 @@ theorem fourFive_nmn_components_sup {N : Subgroup Q} (hN : FourFiveNMN N) :
     have : IsSimpleGroup ↥(D.S i) := D.simple i
     have hcomp : IsComponentOf (D.S i) N :=
       ⟨D.le i, CFSG.Open.IsSubnormal.step (D.le i) (D.normal i) (CFSG.Open.IsSubnormal.refl N),
-        fourFive_open_isQuasisimple_of_simple_nonabelian (D.nonabelian i)⟩
+        RankThree.GF2n.Tim79a.bar_isQuasisimple (D.nonabelian i)⟩
     exact le_iSup₂ (f := fun J (_ : IsComponentOf J N) => J) (D.S i) hcomp
   rwa [D.iSup_eq] at hle
 
@@ -222,7 +188,7 @@ theorem fourFive_nmn_component_conj {N J : Subgroup Q} (hN : FourFiveNMN N)
     rw [mem_conjSub_iff] at hx
     simpa [mul_assoc] using hN.normal.conj_mem (t⁻¹ * x * t) (hJ.1 hx) t
   · have h := CFSG.Open.IsSubnormal.map (MulAut.conj t).toMonoidHom hJ.2.1
-    rw [fourFive_map_conj_eq_of_normal hN.normal t] at h
+    rw [GroupTheory.ThreeTranspositions.map_conj_eq_of_normal hN.normal t] at h
     simpa [conjSub] using h
   · exact CFSG.Open.IsQuasisimple.of_mulEquiv
       (Subgroup.equivMapOfInjective J (MulAut.conj t).toMonoidHom

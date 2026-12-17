@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecD557NatA
 public import CFSG.Quasithin.Background.OperatorJordanHolder
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3F
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -186,7 +187,7 @@ theorem eq_bot_of_normal_isPGroup (hF : Nat.card F = 4) {N : Subgroup ↥(Stated
       h2.of_equiv ((MulEquiv.subgroupCongr h).trans Subgroup.topEquiv)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨k, hk⟩ := hp.exists_card_eq
-    rw [Nat.card_congr (SecD.statedSLEquiv' 2 F).toEquiv, C11P9A.card_SL2_four hF] at hk
+    rw [Nat.card_congr (SecD.statedSLEquiv' 2 F).toEquiv, card_sl2_four hF] at hk
     have h3 : 3 ∣ 2 ^ k := by rw [← hk]; norm_num
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega

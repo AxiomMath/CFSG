@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,14 +15,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
 
 set_option linter.unusedSectionVars false
 
-
-theorem normal_commutator_subgroupOf {G : Type*} [Group G] (D : Subgroup G) :
-    (⁅D, D⁆.subgroupOf D).Normal := by
-  have h : (⁅D, D⁆.subgroupOf D) = commutator D := by
-    rw [← Subgroup.map_subtype_commutator]
-    exact Subgroup.comap_map_eq_self_of_injective D.subtype_injective _
-  rw [h]
-  infer_instance
 
 theorem isSubnormal_commutator_subgroupOf {G : Type*} [Group G] (D : Subgroup G) :
     (⁅D, D⁆.subgroupOf D).IsSubnormal :=

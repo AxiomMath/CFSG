@@ -106,7 +106,7 @@ theorem exists_plane_of_omega {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {R :
   by_cases h3 : p ^ 3 ≤ Nat.card ↥(V ⊔ U)
   · refine ⟨V ⊔ U, fun w hw => ?_, hVU, h3⟩
     rw [mem_centralizer_singleton_iff]
-    exact hcomm (V ⊔ U) w hw u (mem_sup_right huU)
+    exact hcomm (V ⊔ U) w hw u (Subgroup.mem_sup_right huU)
   ·
     have hpg : IsPGroup p ↥(V ⊔ U) := CFSG.IsElementaryAbelian.isPGroup p _
     obtain ⟨k, hk⟩ := hpg.exists_card_eq
@@ -119,7 +119,7 @@ theorem exists_plane_of_omega {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {R :
       exact Nat.pow_le_pow_right hp.out.pos (by omega)
     have huV : u ∈ V := by
       rw [hVsup]
-      exact mem_sup_right huU
+      exact Subgroup.mem_sup_right huU
     refine ⟨(A ⊓ C) ⊔ V, fun w hw => ?_, hWe, hW3⟩
     rw [mem_centralizer_singleton_iff]
     exact hcomm ((A ⊓ C) ⊔ V) w hw u (hVW huV)

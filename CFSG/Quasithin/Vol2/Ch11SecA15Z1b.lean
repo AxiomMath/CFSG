@@ -25,7 +25,7 @@ theorem kindSp4_of_modO2Surj (hG2 : FactG2DerivedOrder) (h1102 : Stmt11_0_2)
       exact absurd this (lt_irrefl 1)
     · exact hm
   have hc : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 2 ^ (4 * m) * oSp4 m := by
-    rw [card_quot_of_modO2Surj hα, card_Sp4_oSp4 hF']
+    rw [card_quot_of_modO2Surj hα, card_Sp_four hF']
   rcases card_quot_cases hG2 h1102 h with ⟨-, hc'⟩ | ⟨hk, hc'⟩ | ⟨-, hc'⟩ <;> rw [hc] at hc'
   · have h1 := eq_of_two_pow_mul_odd (odd_oSp4 hm) (odd_oSL3 (by omega)) hc'
     rw [h1] at hc'

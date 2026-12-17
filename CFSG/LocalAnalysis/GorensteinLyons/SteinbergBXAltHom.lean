@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Dual.Basis
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Fintype.Prod
 
 public section
 
@@ -25,43 +26,6 @@ variable {F V}
 
 theorem mem_altHom {T : Dual F V →ₗ[F] V} : T ∈ altHom F V ↔ ∀ f : Dual F V, f (T f) = 0 :=
   Iff.rfl
-
-theorem card_lt_pairs (n : ℕ) :
-    Fintype.card {p : Fin n × Fin n // p.1 < p.2} = n * (n - 1) / 2 := by
-  classical
-  have hsplit : (Finset.univ : Finset (Fin n)).offDiag =
-      (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2) ∪
-        (Finset.univ.filter fun p : Fin n × Fin n => p.2 < p.1) := by
-    ext p
-    simp only [Finset.mem_offDiag, Finset.mem_univ, true_and, Finset.mem_union,
-      Finset.mem_filter]
-    exact ⟨fun h => lt_or_gt_of_ne h, fun h => h.elim ne_of_lt ne_of_gt⟩
-  have hdisj : Disjoint (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2)
-      (Finset.univ.filter fun p : Fin n × Fin n => p.2 < p.1) := by
-    rw [Finset.disjoint_filter]
-    intro p _ h1 h2
-    exact lt_asymm h1 h2
-  have hswap : (Finset.univ.filter fun p : Fin n × Fin n => p.2 < p.1).card =
-      (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2).card := by
-    refine Finset.card_bij (fun p _ => p.swap) ?_ ?_ ?_
-    · intro p hp
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
-      exact hp
-    · intro p _ q _ h
-      exact Prod.swap_injective h
-    · intro q hq
-      refine ⟨q.swap, ?_, Prod.swap_swap q⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq ⊢
-      exact hq
-  have hcard := Finset.offDiag_card (Finset.univ : Finset (Fin n))
-  rw [hsplit, Finset.card_union_of_disjoint hdisj, hswap, Finset.card_univ, Fintype.card_fin]
-    at hcard
-  rw [Fintype.card_subtype]
-  have h1 : n * n - n = n * (n - 1) := by
-    rcases n with _ | n
-    · rfl
-    · rw [Nat.add_sub_cancel, Nat.mul_succ, Nat.add_sub_cancel]
-  omega
 
 section Basis
 
@@ -163,6 +127,6 @@ end Basis
 theorem finrank_altHom [FiniteDimensional F V] :
     finrank F (altHom F V) = finrank F V * (finrank F V - 1) / 2 := by
   rw [LinearEquiv.finrank_eq (LinearEquiv.ofBijective _ (altCoords_bijective (finBasis F V))),
-    Module.finrank_pi, card_lt_pairs]
+    Module.finrank_pi, card_pairs_lt]
 
 end CFSG.LocalAnalysis.GorensteinLyons

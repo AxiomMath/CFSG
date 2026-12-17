@@ -114,11 +114,6 @@ theorem mem_normalizer_alpha_of_mem_dComp (hΩ : HypOmegaGen Ω)
   rw [← h2]
   exact heq.symm
 
-theorem mem_of_mem_dComp {K M : Subgroup G} (hK : K ∈ Ω) (hM : M ∈ dComp Ω K) : M ∈ Ω := by
-  induction hM with
-  | refl => exact hK
-  | tail _ hbc => exact hbc.1
-
 theorem dComp_le_normalizer_alpha (hΩ : HypOmegaGen Ω)
     (htr : ∀ M ∈ Ω, ∀ N ∈ Ω, ∃ g : G, conjSub g M = N) (hhyp : ∀ A ∈ frameSet Ω, Hyp51 A)
     {K K' J : Subgroup G} {z u t : G} (h : TwinFrameData Ω K K' z u J t)
@@ -126,7 +121,7 @@ theorem dComp_le_normalizer_alpha (hΩ : HypOmegaGen Ω)
       alphaOf A = alphaOf (Subgroup.closure ({u, z} : Set G)))
     {M : Subgroup G} (hM : M ∈ dComp Ω K) :
     M ≤ Subgroup.normalizer (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) := by
-  obtain ⟨g, rfl⟩ := htr K h.mem M (mem_of_mem_dComp h.mem hM)
+  obtain ⟨g, rfl⟩ := htr K h.mem M (Hat2A7S8.T21.mem_of_mem_dComp h.mem hM)
   have hg := mem_normalizer_alpha_of_mem_dComp hΩ htr hhyp h hM
   have hK := twin_le_normalizer_alpha hΩ h hα (mem_twinSet_self h.mem h.hz)
   intro x hx

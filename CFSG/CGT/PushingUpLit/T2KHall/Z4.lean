@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.T2KHall.Weak
 public import CFSG.CGT.PushingUpLit.T2K.FourFourB
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem z4_not_weaklyClosed_of_weak (hE9 : HallWeaklyClosedFourWeak)
       intro hQT
       exact hne (le_antisymm hTQ hQT)
     have hnil : Group.IsNilpotent ↥(Q : Subgroup G) := Q.isPGroup.isNilpotent
-    obtain ⟨⟨n, hnQ⟩, hnN, hnT⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨⟨n, hnQ⟩, hnN, hnT⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (G := ↥(Q : Subgroup G)) _ hlt)
     have hnT' : n ∉ T := fun hn => hnT hn
     have hnormT : ∀ t ∈ T, n * t * n⁻¹ ∈ T := by
@@ -54,7 +55,7 @@ theorem z4_not_weaklyClosed_of_weak (hE9 : HallWeaklyClosedFourWeak)
     have hnM : n ∈ M := by
       rw [← hNX, Subgroup.mem_normalizer_iff]
       intro y
-      have h1 := mem_map_conj_iff n (Subgroup.centralizer (L : Set G)) (n * y * n⁻¹)
+      have h1 := mem_conj_map_iff n (Subgroup.centralizer (L : Set G)) (n * y * n⁻¹)
       rw [hnX] at h1
       have e : n⁻¹ * (n * y * n⁻¹) * n = y := by group
       rw [e] at h1

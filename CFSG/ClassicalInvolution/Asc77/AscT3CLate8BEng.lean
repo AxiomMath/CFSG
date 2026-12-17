@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate8AEng
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -61,7 +63,7 @@ theorem Std20G.late_stepA (d : Std20G K K' J S R R' W V z t)
       fun a ha => Subgroup.centralizer_le_normalizer
         ((((W ⊓ J) ⊔ (W ⊓ K) : Subgroup G)) : Set G)
         (Subgroup.mem_centralizer_iff.mpr fun y₀ hy₀ => (hAcomm a ha y₀ hy₀).symm)
-    obtain ⟨η₀, hη₀, a, ha, hya⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hAN hyY
+    obtain ⟨η₀, hη₀, a, ha, hya⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hAN hyY
     have hzY : z ∈ (W ⊓ J) ⊔ (W ⊓ K) :=
       Subgroup.mem_sup_right ⟨d.late_z_mem_W, d.viol.hzK.mem⟩
     have haY : a ∈ (W ⊓ J) ⊔ (W ⊓ K) := (Subgroup.zpowers_le.mpr hzY) (hAz ha)
@@ -73,13 +75,13 @@ theorem Std20G.late_stepA (d : Std20G K K' J S R R' W V z t)
     calc W = conjSub u₀ W := hu₀W.symm
       _ = conjSub u₀ ((W ⊓ K) ⊔ (W ⊓ J)) := congrArg (conjSub u₀) d.late_hW
       _ = (conjSub u₀ W ⊓ conjSub u₀ K) ⊔ (conjSub u₀ W ⊓ conjSub u₀ J) := by
-        rw [late_conjSub_supE, late_conjSub_infE, late_conjSub_infE]
+        rw [Sec7.conjSub_sup_eq, late_conjSub_infE, late_conjSub_infE]
       _ = (W ⊓ K') ⊔ (W ⊓ conjSub u₀ J) := by rw [hu₀W, hu₀K]
   have hN' : W ⊓ conjSub u₀ J ≤ Subgroup.normalizer ((W ⊓ K' : Subgroup G) : Set G) :=
     fun g hg => Subgroup.centralizer_le_normalizer ((W ⊓ K' : Subgroup G) : Set G)
       (Subgroup.mem_centralizer_iff.mpr fun h hh => hWc h hh.1 g hg.1)
   have hyW' : y ∈ (W ⊓ K') ⊔ (W ⊓ conjSub u₀ J) := hWeq' ▸ hyW
-  obtain ⟨a₁, ha₁, b₁, hb₁, hyab⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hN' hyW'
+  obtain ⟨a₁, ha₁, b₁, hb₁, hyab⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hN' hyW'
   have ha₁R' : a₁ ∈ R' := by
     rw [d.late_R'_eq]
     exact ⟨ha₁.2, d.hWS ha₁.1⟩

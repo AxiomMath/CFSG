@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P3
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -108,7 +109,7 @@ theorem exists_central_involution_not_isConj_of_normalizer_le {M S : Subgroup G}
       ¬ IsConj z w ∧ ¬ IsConj z (z * w) ∧ ¬ IsConj w (z * w) := by
   exact exists_central_involution_not_isConj_of_normalizer_le_of_involution_mem
     hSN hSz hNS hSM hzM hfix hfixN
-    (fun u hu hu2 => subset_closure ⟨mem_sup_left hu, 1, by rw [hu2, pow_one]⟩)
+    (fun u hu hu2 => subset_closure ⟨Subgroup.mem_sup_left hu, 1, by rw [hu2, pow_one]⟩)
 
 theorem not_isConj_of_isSylowOf_centralizer_of_twoData {S T P : Subgroup G} {t z : G}
     {Q₀ : Subgroup G}
@@ -121,17 +122,17 @@ theorem not_isConj_of_isSylowOf_centralizer_of_twoData {S T P : Subgroup G} {t z
   obtain ⟨g, hg⟩ := isConj_iff.mp htx
   have hSt : conjugate S g ≤ centralizer ({t} : Set G) := by
     intro y hy
-    have hy' := mem_conjugate_iff.mp hy
+    have hy' := SolAltLit.mem_conjugate_iff_conj.mp hy
     have h1 := hxc _ hy'
     rw [← hg] at h1
     rw [mem_centralizer_singleton_iff]
     calc y * t = g⁻¹ * ((g * y * g⁻¹) * (g * t * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * t * g⁻¹) * (g * y * g⁻¹)) * g := by rw [h1]
       _ = t * y := by group
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hPsyl hSt (hSp.map _)
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hPsyl hSt (hSp.map _)
   have hcard : Nat.card S ≤ Nat.card P := by
     have h1 := Subgroup.card_le_of_le (conjugate_le_of_forall hk)
-    rwa [card_conjugate_eq_card, card_conjugate_eq_card] at h1
+    rwa [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at h1
   have hPS : P ≤ S := hP ▸ inf_le_left
   have hPeq : P = S := Subgroup.eq_of_le_of_card_ge hPS hcard
   have htc : ∀ y ∈ T, t * y = y * t := fun y hy => by
@@ -160,7 +161,7 @@ theorem exists_p4Data (h : FooteSec4 G L) (hA5 : GSThmB.AschbacherTheorem5Input)
     have hv2 : orderOf v = 2 := by rw [← hv, Subgroup.orderOf_mk]
     have hvp : IsPGroup 2 (zpowers v) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hv2, pow_one])
-    obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hRM (zpowers_le.mpr hvM) hvp
+    obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hRM (zpowers_le.mpr hvM) hvp
     have h1 := hk v (mem_zpowers v)
     rw [hb, mem_bot] at h1
     have h2 : v = 1 := by
@@ -175,7 +176,7 @@ theorem exists_p4Data (h : FooteSec4 G L) (hA5 : GSThmB.AschbacherTheorem5Input)
     have hzO := c.hv.hM.inf_coreActionKernel_le h (mem_inf.mpr ⟨hzM, dz.hzC⟩)
     have hzp : IsPGroup 2 (zpowers z) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h1, pow_one])
-    have h2 := eq_one_of_mem_of_odd hzp (odd_card_oddCoreIn M) (mem_zpowers z) hzO
+    have h2 := eq_one_of_pgroup_of_odd hzp (odd_card_oddCoreIn M) (mem_zpowers z) hzO
     rw [h2, orderOf_one] at h1
     omega
   have hfixed : footeFixed M z = footeF L z :=
@@ -186,7 +187,7 @@ theorem exists_p4Data (h : FooteSec4 G L) (hA5 : GSThmB.AschbacherTheorem5Input)
       (by rw [hfixed]; exact dz.centralizer_le_normalizer h)
   have hwF : w ∈ footeF L t := by
     rw [← (foote_lemma_4_5_i h c.hv.hM c.hv.ht c.hv.htC).1]
-    exact subset_closure ⟨mem_sup_left ⟨hwM, mem_centralizer_singleton_iff.mpr
+    exact subset_closure ⟨Subgroup.mem_sup_left ⟨hwM, mem_centralizer_singleton_iff.mpr
       (hwc t (hTS c.htT)).symm⟩, 1, by rw [hw, pow_one]⟩
   refine ⟨w, ⟨c, hNS, hSG, hwM, hwS, hw, hwc, hwF, hzw, hzzw, hwzw, ?_⟩⟩
   exact not_isConj_of_isSylowOf_centralizer_of_twoData c.hP c.hPsyl hTS c.htT c.hv.ht hd hSp

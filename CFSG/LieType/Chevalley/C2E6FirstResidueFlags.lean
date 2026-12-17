@@ -119,7 +119,7 @@ theorem suLin_one : suLin (1 : SU6) = 1 := by
   mono _ _ hab := Submodule.map_mono (F.mono hab)
   isotropic := by
     rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩
-    rw [LinearEquiv.coe_coe, suLin_apply, suLin_apply, herm6_mulVec_of_mem_SU6 h.2]
+    rw [LinearEquiv.coe_toLinearMap, suLin_apply, suLin_apply, herm6_mulVec_of_mem_SU6 h.2]
     exact F.isotropic v hv w hw
 
 instance : MulAction SU6 IsoFlag6 where
@@ -188,7 +188,7 @@ theorem map_scalar_eq {W : Submodule K (Fin 6 → K)} {z : SpecialLinearGroup (F
     W.map (SpecialLinearGroup.toLin' z : (Fin 6 → K) →ₗ[K] (Fin 6 → K)) = W := by
   have hzv : ∀ v : Fin 6 → K, (SpecialLinearGroup.toLin' z : (Fin 6 → K) →ₗ[K] (Fin 6 → K)) v =
       c • v := fun v => by
-    rw [LinearEquiv.coe_coe, SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply, hz]
+    rw [LinearEquiv.coe_toLinearMap, SpecialLinearGroup.toLin'_apply, hz]
     funext i
     rw [scalar_apply, mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
   ext v
@@ -291,7 +291,7 @@ theorem oppFlag_sub (k : Fin 3) :
   rw [smul_sub, baseFlag_sub, preSpan_eq_span, Submodule.map_span, Set.image_image]
   congr 1
   ext v
-  simp only [Set.mem_image, Set.mem_ofPred_eq, LinearEquiv.coe_coe, suLin_revSU_uVec]
+  simp only [Set.mem_image, Set.mem_ofPred_eq, LinearEquiv.coe_toLinearMap, suLin_revSU_uVec]
   constructor
   · rintro ⟨j, hj, rfl⟩
     exact ⟨Fin.rev j, by rw [Fin.val_rev]; omega, rfl⟩
@@ -308,9 +308,6 @@ theorem frob6_apply (v : Fin 6 → K) (i : Fin 6) : frob6 v i = bar (v i) :=
 
 theorem bar_sum {ι : Type*} (s : Finset ι) (f : ι → K) : bar (∑ i ∈ s, f i) = ∑ i ∈ s, bar (f i) :=
   map_sum barHom f s
-
-theorem barHom_bijective : Function.Bijective barHom :=
-  Function.Involutive.bijective (f := barHom) bar_bar
 
 theorem frob6_frob6 (v : Fin 6 → K) : frob6 (frob6 v) = v :=
   funext fun i => bar_bar (v i)

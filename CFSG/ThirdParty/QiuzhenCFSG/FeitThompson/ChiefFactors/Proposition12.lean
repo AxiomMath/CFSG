@@ -83,23 +83,13 @@ public lemma CFSG.centralizerOfChiefFactor_map_mk' (H : Subgroup G) (M : Subgrou
 
 variable [Finite G]
 
-/-- The Fitting subgroup of a subgroup `H` is nilpotent. -/
-public lemma CFSG.fittingSubgroupOf_isNilpotent (H : Subgroup G) :
-    Group.IsNilpotent (fittingSubgroupOf (G := G) H) := by
-  classical
-  have : Group.IsNilpotent (fittingSubgroup (↥H)) := by infer_instance
-  change Group.IsNilpotent ((fittingSubgroup (↥H)).map H.subtype)
-  let e : fittingSubgroup (↥H) ≃* (fittingSubgroup (↥H)).map H.subtype :=
-    Subgroup.equivMapOfInjective (f := H.subtype) (fittingSubgroup (↥H)) H.subtype_injective
-  exact Group.nilpotent_of_mulEquiv e
-
 /-- If `H` is normal in `G`, then its Fitting subgroup, viewed inside `G`, lies in `F(G)`. -/
 public lemma CFSG.fittingSubgroupOf_le_fittingSubgroup (H : Subgroup G) (hH : H.Normal) :
     fittingSubgroupOf (G := G) H ≤ fittingSubgroup G := by
   have hF_norm : (fittingSubgroupOf (G := G) H).Normal :=
     fittingSubgroupOf_normal (G := G) H hH
   have hF_nil : Group.IsNilpotent (fittingSubgroupOf (G := G) H) :=
-    fittingSubgroupOf_isNilpotent (G := G) H
+    OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := G) H
   exact le_sSup ⟨hF_norm, hF_nil⟩
 
 /-- The centralizer of a chief factor `cf` relative to `H`, viewed as a subgroup of `H`.
@@ -258,18 +248,6 @@ private def CFSG.subgroupToMap_local
     intro x
     exact Subgroup.mem_map_of_mem f x.property)
 
-private theorem CFSG.card_quotient_lt_of_ne_bot_local
-    {G : Type u} [Group G] [Finite G] (N : Subgroup G) (hN_ne_bot : N ≠ ⊥) :
-    Nat.card (G ⧸ N) < Nat.card G := by
-  classical
-  have hN_one_lt : 1 < Nat.card (↥N) :=
-    (Subgroup.one_lt_card_iff_ne_bot (H := N)).2 hN_ne_bot
-  have hcard : Nat.card G = Nat.card (G ⧸ N) * Nat.card (↥N) := by
-    simpa using (Subgroup.card_eq_card_quotient_mul_card_subgroup (α := G) (s := N))
-  have : Nat.card (G ⧸ N) * 1 < Nat.card (G ⧸ N) * Nat.card (↥N) :=
-    Nat.mul_lt_mul_of_pos_left hN_one_lt (Nat.card_pos (α := G ⧸ N))
-  simpa [hcard] using this
-
 private theorem CFSG.comap_fittingSubgroupOf_map_le_fittingSubgroupOf
     {G : Type u} [Group G] [Finite G] {H M : Subgroup G} [M.Normal]
     (hH : H.Normal) (hM_le_H : M ≤ H) (hH_le_centM : H ≤ Subgroup.centralizer (M : Set G)) :
@@ -299,7 +277,7 @@ private theorem CFSG.comap_fittingSubgroupOf_map_le_fittingSubgroupOf
         (fittingSubgroupOf (G := G ⧸ M) Hbar))
   have hPmap_nil : Group.IsNilpotent (↥(P.map π)) := by
     rw [hP_map]
-    exact fittingSubgroupOf_isNilpotent (G := G ⧸ M) Hbar
+    exact OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := G ⧸ M) Hbar
   let _ : Group.IsNilpotent (↥(P.map π)) := hPmap_nil
   have hker_le_center :
       (subgroupToMap_local (G := G) π P).ker ≤ Subgroup.center P := by
@@ -390,7 +368,7 @@ public theorem CFSG.normal_le_fittingSubgroupOf_of_centralizes_restricted_chiefF
       have hlt : Nat.card Hbar < Nat.card H := by
         rw [show Nat.card Hbar = Nat.card (H ⧸ M.subgroupOf H) by
           simpa [Hbar, π] using natCard_map_mk'_eq H M]
-        exact card_quotient_lt_of_ne_bot_local (G := ↥H) (N := M.subgroupOf H) hMsub_ne_bot
+        exact CFSG.card_quotient_lt_of_ne_bot (G := ↥H) (N := M.subgroupOf H) hMsub_ne_bot
       simpa [hcard] using hlt
     have hfitbar_comap_le_fitH :
         (fittingSubgroupOf (G := G ⧸ M) Hbar).comap π ≤ fittingSubgroupOf (G := G) H :=
@@ -482,7 +460,7 @@ public theorem CFSG.proposition_1_2 {G : Type*} [Group G] [Finite G] (hsolv : Gr
   let F : Subgroup G := fittingSubgroupOf (G := G) H
   have hF_le_H : F ≤ H := fittingSubgroupOf_le (G := G) H
   have hF_norm : F.Normal := fittingSubgroupOf_normal (G := G) H hH
-  have hF_nil : Group.IsNilpotent F := fittingSubgroupOf_isNilpotent (G := G) H
+  have hF_nil : Group.IsNilpotent F := OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := G) H
   let : Group.IsSolvable G := hsolv
 
   -- FIRST EQUALITY
@@ -892,5 +870,140 @@ public theorem CFSG.isNilpotent_of_le_centralizerOfChiefFactor
   have hF_eq : fittingSubgroupOf (G := G) H = H := le_antisymm hF_le_H hH_le_F
   let e : fittingSubgroupOf (G := G) H ≃* H := MulEquiv.subgroupCongr hF_eq
   have : Group.IsNilpotent (fittingSubgroupOf (G := G) H) :=
-    fittingSubgroupOf_isNilpotent (G := G) H
+    OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := G) H
   exact Group.nilpotent_of_mulEquiv e
+
+namespace CFSG.Quasithin.C1Pack
+variable {G : Type} [Group G] [Finite G]
+
+public theorem exists_minimal_not_le {S Y M : Subgroup G} (hSY : S ≤ Y) (hY : ¬ Y ≤ M) :
+    ∃ P : Subgroup G, S ≤ P ∧ P ≤ Y ∧ ¬ P ≤ M ∧
+      ∀ P' : Subgroup G, S ≤ P' → P' < P → P' ≤ M := by
+  obtain ⟨P, hP⟩ := (Set.toFinite {P : Subgroup G | S ≤ P ∧ P ≤ Y ∧ ¬ P ≤ M}).exists_minimal
+    ⟨Y, hSY, le_rfl, hY⟩
+  refine ⟨P, hP.prop.1, hP.prop.2.1, hP.prop.2.2, fun P' hSP' hlt => ?_⟩
+  by_contra hP'M
+  exact absurd (hP.2 ⟨hSP', hlt.le.trans hP.prop.2.1, hP'M⟩ hlt.le) (not_le_of_gt hlt)
+
+end CFSG.Quasithin.C1Pack
+
+section
+
+public theorem CFSG.theorem_3_7_chief_conj_range_pCore_eq_bot
+    {G : Type*} [Group G] [Finite G] (cf : ChiefFactor G) [cf.V.Normal]
+    {q : ℕ} [Fact q.Prime]
+    (hUq_elem :
+      let π : G →* G ⧸ cf.V := QuotientGroup.mk' cf.V
+      let Uq : Subgroup (G ⧸ cf.V) := cf.U.map π
+      letI : Uq.Normal := cf.isChief.normal_H.map π (QuotientGroup.mk'_surjective cf.V)
+      IsElementaryAbelian q (↥Uq)) :
+    let π : G →* G ⧸ cf.V := QuotientGroup.mk' cf.V
+    let Uq : Subgroup (G ⧸ cf.V) := cf.U.map π
+    letI : Uq.Normal := cf.isChief.normal_H.map π (QuotientGroup.mk'_surjective cf.V)
+    let φ : (G ⧸ cf.V) →* MulAut Uq := MulAut.conjNormal (H := Uq)
+    pCore q φ.range = ⊥ := by
+  classical
+  let π : G →* G ⧸ cf.V := QuotientGroup.mk' cf.V
+  let Uq : Subgroup (G ⧸ cf.V) := cf.U.map π
+  have hmin :
+      Uq.Normal ∧ Uq ≠ ⊥ ∧
+        (∀ K : Subgroup (G ⧸ cf.V), K.Normal → K ≤ Uq → K ≠ ⊥ → K = Uq) := by
+    simpa [π, Uq] using chiefFactor_quotient_minimal (G := G) cf
+  let : Uq.Normal := hmin.1
+  let : IsElementaryAbelian q (↥Uq) := by simpa using hUq_elem
+  let φ : (G ⧸ cf.V) →* MulAut Uq := MulAut.conjNormal (H := Uq)
+  let A : Subgroup (MulAut Uq) := φ.range
+  have hUq_p : IsPGroup q Uq := IsElementaryAbelian.isPGroup q Uq
+  let P : Subgroup A := pCore q A
+  have hP_p : IsPGroup q P := by
+    dsimp [P]
+    exact pCore_isPGroup (G := A) (p := q)
+  have hUq_dvd : q ∣ Nat.card Uq := by
+    have hUq_nontrivial : Nontrivial Uq := (Subgroup.nontrivial_iff_ne_bot Uq).2 hmin.2.1
+    rcases (IsPGroup.nontrivial_iff_card (p := q) (G := Uq) (hG := hUq_p)).1 hUq_nontrivial with
+      ⟨n, hn, hcard⟩
+    rw [hcard]
+    exact dvd_pow_self q (Nat.pos_iff_ne_zero.mp hn)
+  let F : Subgroup Uq := fixedPointSubgroup P Uq
+  have hF_ne_bot : F ≠ ⊥ := by
+    have hone_fix : (1 : Uq) ∈ MulAction.fixedPoints P Uq := by
+      simp [MulAction.mem_fixedPoints]
+    obtain ⟨u, hu_fix, hu_ne_one'⟩ :=
+      hP_p.exists_fixed_point_of_prime_dvd_card_of_fixed_point
+        (α := Uq) hUq_dvd hone_fix
+    have hu_ne_one : u ≠ 1 := by
+      intro hu
+      exact hu_ne_one' hu.symm
+    intro hbot
+    have hu_mem : u ∈ F := by
+      change u ∈ fixedPointSubgroup P Uq
+      rw [FixedPoints.mem_subgroup]
+      exact MulAction.mem_fixedPoints.mp hu_fix
+    have hu_bot : u ∈ (⊥ : Subgroup Uq) := by
+      simpa [hbot] using hu_mem
+    exact hu_ne_one (Subgroup.mem_bot.mp hu_bot)
+  have : P.Normal := by
+    dsimp [P]
+    infer_instance
+  have hF_inv : IsInvariant A Uq F := by
+    refine ⟨?_⟩
+    intro a u
+    constructor
+    · intro hu
+      change u ∈ fixedPointSubgroup P Uq at hu
+      change a • u ∈ fixedPointSubgroup P Uq
+      rw [FixedPoints.mem_subgroup] at hu ⊢
+      exact smul_mem_fixedPoints_of_normal (H := P) a hu
+    · intro hu
+      change a • u ∈ fixedPointSubgroup P Uq at hu
+      change u ∈ fixedPointSubgroup P Uq
+      rw [FixedPoints.mem_subgroup] at hu ⊢
+      have hsmul := smul_mem_fixedPoints_of_normal (H := P) a⁻¹ hu
+      intro p
+      simpa [mul_smul] using hsmul p
+  let Fmap : Subgroup (G ⧸ cf.V) := F.map Uq.subtype
+  have hFmap_normal : Fmap.Normal := by
+    refine ⟨?_⟩
+    intro x hx g
+    rcases Subgroup.mem_map.mp hx with ⟨u, huF, rfl⟩
+    let ag : A := ⟨φ g, ⟨g, rfl⟩⟩
+    refine Subgroup.mem_map.mpr ?_
+    refine ⟨ag • u, (hF_inv.invariant ag u).1 huF, ?_⟩
+    change (((φ g) u : Uq) : G ⧸ cf.V) = g * (u : G ⧸ cf.V) * g⁻¹
+    simp [φ, MulAut.conjNormal_apply]
+  have hFmap_le_Uq : Fmap ≤ Uq := by
+    exact Subgroup.map_subtype_le F
+  have hFmap_ne_bot : Fmap ≠ ⊥ := by
+    intro hbot
+    have : F = ⊥ := by
+      exact
+        (Subgroup.map_eq_bot_iff_of_injective (H := F) (f := Uq.subtype)
+          Uq.subtype_injective).1 (by simpa [Fmap] using hbot)
+    exact hF_ne_bot this
+  have hFmap_eq_Uq : Fmap = Uq :=
+    hmin.2.2 Fmap hFmap_normal hFmap_le_Uq hFmap_ne_bot
+  have htop_map_Uq : (⊤ : Subgroup Uq).map Uq.subtype = Uq := by
+    simpa [MonoidHom.range_eq_map] using
+      (Uq.range_subtype : Uq.subtype.range = Uq)
+  have hF_top : F = ⊤ := by
+    have hinj : Function.Injective (Subgroup.map Uq.subtype) :=
+      Subgroup.map_injective (f := Uq.subtype) Uq.subtype_injective
+    apply hinj
+    simpa [Fmap, htop_map_Uq] using hFmap_eq_Uq
+  have htriv : ActsTrivially (A := P) (G := Uq) := by
+    intro a u
+    have huF : u ∈ F := by
+      simp [F, hF_top]
+    exact (FixedPoints.mem_subgroup (M := P) (a := u)).mp huF a
+  have hsub : Subsingleton P := by
+    refine ⟨?_⟩
+    intro a b
+    apply Subtype.ext
+    ext u
+    exact congrArg (fun z : Uq => (z : G ⧸ cf.V))
+      ((htriv a u).trans (htriv b u).symm)
+  have hcard_one : Nat.card P = 1 := Nat.card_eq_one_iff_unique.mpr ⟨hsub, ⟨1⟩⟩
+  change P = ⊥
+  exact (Subgroup.card_eq_one (H := P)).1 hcard_one
+
+end

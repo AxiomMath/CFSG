@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L54Two
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L54Fin
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,20 +17,6 @@ open CFSG.ComponentClassification.AschbacherTheorem3 (Theorem3Statement)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_zpowers_invol {t s : G} (ht : t * t = 1) (hs : s ∈ Subgroup.zpowers t) :
-    s = 1 ∨ s = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h]
-    simp
-  · right
-    rw [h]
-    simp
 
 omit [Finite G] in
 theorem conj_mem_iff {N : Subgroup G} {t x : G} (ht : t ∈ N) : t * x * t⁻¹ ∈ N ↔ x ∈ N := by
@@ -53,7 +42,7 @@ theorem part_two (h3 : Theorem3Statement) (hA : FooteTheoremA) {z₀ : G} (hz₀
     refine ⟨L54.isPGroup_zpowers (twoElem_of_mul_self ht₀2),
       Subgroup.zpowers_le.2 (Subgroup.mem_inf.2 ⟨ht₀J, ht₀M⟩), b, hb, ?_⟩
     intro s hs
-    rcases mem_zpowers_invol ht₀2 hs with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht₀2 hs with rfl | rfl
     · rw [rightConjugate_one]
       exact fun h => hb1 h.symm
     · exact fun h => hb2 h.symm
@@ -80,7 +69,7 @@ theorem part_two (h3 : Theorem3Statement) (hA : FooteTheoremA) {z₀ : G} (hz₀
     intro x
     simp only [hX, Subgroup.mem_inf]
     rw [h1 x, h2 x]
-  obtain ⟨Q, hQ, hTQ⟩ := L54.exists_invariant_sylow hT2 hTX
+  obtain ⟨Q, hQ, hTQ⟩ := ComponentClassification.Foote47L216.d8lift_exists_invariant_sylow hT2 hTX
   have hQ2 : IsPGroup 2 Q := hQ.isPGroup
   have hQX : Q ≤ X := hQ.le
   have hQL : Q ≤ Lgen J T := hQX.trans inf_le_left
@@ -92,7 +81,7 @@ theorem part_two (h3 : Theorem3Statement) (hA : FooteTheoremA) {z₀ : G} (hz₀
     rw [Subgroup.mem_bot]
     by_contra hs1
     obtain ⟨c', hc', hX1, -⟩ := hth.exists_notin_g g (rightConjugate J g) (rightConjugate J g)
-    refine hg (c.kp_g hs1 (two_elem_of_mem hQ2 hsQ) hb hc' ?_ ?_)
+    refine hg (c.kp_g hs1 (Quasithin.St84.Setup.exists_pow_two_of_mem hQ2 hsQ) hb hc' ?_ ?_)
     · intro x hx
       exact (c.Lgen_comm hTM hb hnd s (hQL hsQ) x hx).symm
     · intro x hx
@@ -123,8 +112,8 @@ theorem part_two (h3 : Theorem3Statement) (hA : FooteTheoremA) {z₀ : G} (hz₀
       apply hnot
       intro q hq
       exact hKN (hKH' ▸ (le_sup_right : Q ≤ H) hq)
-    obtain ⟨y, hyH, hyK, hyKn⟩ := L54.exists_mem_normalizer_not_mem hH2 hKH hKne
-    obtain ⟨t, ht, q, hq, rfl⟩ := exists_mul_of_mem_sup hTQ hyH
+    obtain ⟨y, hyH, hyK, hyKn⟩ := exists_normalizer_gt hH2 hKH hKne
+    obtain ⟨t, ht, q, hq, rfl⟩ := mem_sup_prod hTQ hyH
     have hqK : q ∈ Subgroup.normalizer (K : Set G) := by
       have ht' : t ∈ Subgroup.normalizer (K : Set G) :=
         Subgroup.le_normalizer (le_sup_left (a := T) (b := R) ht)
@@ -153,7 +142,7 @@ theorem part_two (h3 : Theorem3Statement) (hA : FooteTheoremA) {z₀ : G} (hz₀
         rw [e]
         exact le_sup_left (a := T) (b := R) hsT
       exact (Subgroup.mem_normalizer_iff.1 hqK x).2 this
-    obtain ⟨t', ht', r, hr, htr⟩ := exists_mul_of_mem_sup hTR hxK
+    obtain ⟨t', ht', r, hr, htr⟩ := mem_sup_prod hTR hxK
     have hrQ : r ∈ Q := (Subgroup.mem_inf.1 hr).1
     have hr1 : r ≠ 1 := by
       rintro rfl
@@ -170,7 +159,7 @@ theorem part_two (h3 : Theorem3Statement) (hA : FooteTheoremA) {z₀ : G} (hz₀
       exact (mem_rightConjugate_iff _ _ _).1 (hTJ hsT)
     obtain ⟨c', hc', hX1, hX2⟩ :=
       hth.exists_notin_g g (rightConjugate J g) (rightConjugate J (g * q * g⁻¹ * g))
-    refine hg (c.kp_g hr1 (two_elem_of_mem hQ2 hrQ) hb hc' ?_ ?_)
+    refine hg (c.kp_g hr1 (Quasithin.St84.Setup.exists_pow_two_of_mem hQ2 hrQ) hb hc' ?_ ?_)
     · intro y hy
       exact (c.Lgen_comm hTM hb hnd r (hQL hrQ) y hy).symm
     · intro y hy
@@ -235,7 +224,7 @@ theorem part_two (h3 : Theorem3Statement) (hA : FooteTheoremA) {z₀ : G} (hz₀
     push Not at hnot
     have ha'2 : ∃ n : ℕ, a' ^ 2 ^ n = 1 := twoElem_of_mul_self ha'a'
     have hTn : T ≤ Subgroup.normalizer ((Subgroup.zpowers a' : Subgroup G) : Set G) := fun t ht =>
-      mem_normalizer_zpowers (hnot t ht a' ha'Jg)
+      LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hnot t ht a' ha'Jg)
     have hT₂2 : IsPGroup 2 ↥(T ⊔ Subgroup.zpowers a') :=
       hT2.to_sup_of_normal_right' (L54.isPGroup_zpowers ha'2) hTn
     obtain ⟨b', hb', hb1', hb2'⟩ := hth.exists_notin J (rightConjugate J a')
@@ -243,9 +232,9 @@ theorem part_two (h3 : Theorem3Statement) (hA : FooteTheoremA) {z₀ : G} (hz₀
       refine ⟨hT₂2, sup_le hTle (Subgroup.zpowers_le.2 (Subgroup.mem_inf.2 ⟨ha'Jg, ha'M⟩)),
         b', hb', ?_⟩
       intro s hs
-      obtain ⟨t, ht, z, hz, rfl⟩ := exists_mul_of_mem_sup hTn hs
+      obtain ⟨t, ht, z, hz, rfl⟩ := mem_sup_prod hTn hs
       rw [← rightConjugate_mul, (rightConjugate_eq_self_iff J t).2 (hTN ht)]
-      rcases mem_zpowers_invol ha'a' hz with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha'a' hz with rfl | rfl
       · rw [rightConjugate_one]
         exact fun h => hb1' h.symm
       · exact fun h => hb2' h.symm
@@ -291,7 +280,7 @@ theorem part_two (h3 : Theorem3Statement) (hA : FooteTheoremA) {z₀ : G} (hz₀
       (∀ e ∈ E, ∀ q ∈ Q, e * q = q * e) → Nat.card E ≤ Nat.card T := by
     intro E hE2 hEJ hEQ
     have hEM : E ≤ M := fun e he =>
-      c.centralizer_le_of_mem ha₁J (two_elem_of_mem hQ2 ha₁Q) ha₁1
+      c.centralizer_le_of_mem ha₁J (Quasithin.St84.Setup.exists_pow_two_of_mem hQ2 ha₁Q) ha₁1
         (Subgroup.mem_centralizer_singleton_iff.2 (hEQ e he _ ha₁Q))
     have hEN : ∀ e ∈ E, e ∈ Subgroup.normalizer (J : Set G) := by
       intro e he
@@ -311,7 +300,7 @@ theorem part_two (h3 : Theorem3Statement) (hA : FooteTheoremA) {z₀ : G} (hz₀
     rw [(rightConjugate_eq_self_iff J s).2 (hEN s hs)]
     exact fun h => ha₂1 h.symm
   by_cases hQT_le : Nat.card Q ≤ Nat.card T
-  · obtain ⟨t₁, ht₁T, ht₁1, ht₁2⟩ := L54.exists_involution_of_isPGroup hT2 hT0
+  · obtain ⟨t₁, ht₁T, ht₁1, ht₁2⟩ := exists_involution_of_isPGroup hT2 hT0
     refine c.fin h3 hth hg hT2 hTJ hTN hTZ ?_
     intro E hE2 hEJ hEc
     have hEX : E ≤ X := by
@@ -319,7 +308,7 @@ theorem part_two (h3 : Theorem3Statement) (hA : FooteTheoremA) {z₀ : G} (hz₀
       refine Subgroup.mem_inf.2 ⟨le_Lgen J T (hEJ he), ?_⟩
       exact c.centralizer_le_conj (hTJ ht₁T) (twoElem_of_mul_self ht₁2) ht₁1
         (Subgroup.mem_centralizer_singleton_iff.2 (hEc e he t₁ ht₁T))
-    exact (card_le_of_isSylowOf hQ hEX hE2).trans hQT_le
+    exact (ComponentClassification.Asc76.Sec5.card_le_of_isSylowOf hQ hEX hE2).trans hQT_le
   · push Not at hQT_le
     have hc' := c.transport g
     have hJ' : rightConjugate (rightConjugate J g) g⁻¹ = J := by

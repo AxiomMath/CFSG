@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenResultsB
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreeSmall
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,10 +27,6 @@ theorem exists_conj_le_of_not_dvd_index {C : Type*} [Group C] [Finite C] {p : �
   have h2 := K.inv_mem (QuotientGroup.eq.1 h1)
   have e : ((s * g)⁻¹ * g)⁻¹ = g⁻¹ * s * g := by group
   rwa [e] at h2
-
-theorem not_isCyclic_map {A B : Type*} [Group A] [Group B] {S : Subgroup A} (f : A →* B)
-    (hf : Function.Injective f) (h : ¬ IsCyclic S) : ¬ IsCyclic (S.map f) :=
-  fun hc => h ((MulEquiv.isCyclic (S.equivMapOfInjective f hf)).2 hc)
 
 theorem exists_noncyclic_pSubgroup_le {C P : Type*} [Group C] [Finite C] [Group P] (g : C →* P)
     (hg : Function.Surjective g) {p : ℕ} [Fact p.Prime] {K : Subgroup C} (hK : ¬ p ∣ K.index)
@@ -115,7 +112,7 @@ theorem centralizer_le_of_noncyclic_bar (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ
   have hx1 : x.val ≠ 1 := fun h => hx0 (h ▸ V₀.one_mem)
   have hx2 : ∃ n : ℕ, x.val ^ (2 ^ n) = 1 := ⟨1, by simpa using hV.2 x.val x.val_mem⟩
   exact centralizer_le_of_noncyclic D h61 hp (fun y hy => (Subgroup.mem_inf.1 (hX'K hy)).1)
-    (hXp.map _) (SpLift.not_isCyclic_map _ (Subgroup.subtype_injective _) hXc) hx1 hx2
+    (hXp.map _) (not_isCyclic_map _ (Subgroup.subtype_injective _) hXc) hx1 hx2
     (fun y hy => (Subgroup.mem_inf.1 (hX'K hy)).2)
 
 theorem centralizer_le_of_isG2Two (D : Data G) (h61 : UC6.R6_1 D) (h3 : 3 ∈ D.sig)
@@ -134,22 +131,14 @@ theorem centralizer_le_of_isG2Two (D : Data G) (h61 : UC6.R6_1 D) (h3 : 3 ∈ D.
     exact Subtype.mem _
   exact centralizer_le_of_noncyclic_bar D h61 Nat.prime_three (by norm_num) h3 hV hP hcase h4 x hx0
     hZ ((hE₀p.map D'.subtype).map Z.subtype)
-    (SpLift.not_isCyclic_map _ (Subgroup.subtype_injective _)
-      (SpLift.not_isCyclic_map _ (Subgroup.subtype_injective _) hE₀nc))
+    (not_isCyclic_map _ (Subgroup.subtype_injective _)
+      (not_isCyclic_map _ (Subgroup.subtype_injective _) hE₀nc))
 
 end Lift
 
 section Result
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem quadF2_one {W : Type*} [CommGroup W] {Q : W → ZMod 2} (hQ : IsQuadF2 Q) :
-    Q 1 = 0 := by
-  have h := hQ.1 1 1 1
-  simp only [polarQ, mul_one] at h
-  generalize Q 1 = a at h ⊢
-  revert a
-  decide
 
 @[expose] def R16_26_fin (D : Data G) : Prop :=
   ∀ (V₀ V L : Subgroup G) (hV : IsElemAbelian 2 V), Sect16 D V₀ V L hV →
@@ -189,5 +178,24 @@ theorem R16_26_of_fin (D : Data G) (h61 : UC6.R6_1 D) (h : R16_26_fin D) : R16_2
   exact centralizer_le_of_isG2Two D h61 h3 hV hP hcase h4 x hx0 (hx ▸ hG w hw)
 
 end Result
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {V₀ : Subgroup G} {V : Subgroup G} {hV : IsElemAbelian 2 V}
+
+omit [Finite G] in
+public theorem s16t3_barSub_map_subtype {V₀ V S : Subgroup G} {hV : IsElemAbelian 2 V}
+    (hS : S ≤ stabTil V₀ V) (Y : Subgroup ↥S) :
+    barSub V₀ V hV (Y.map S.subtype) =
+      Y.map ((actTil V₀ V hV).comp (Subgroup.inclusion hS)) := by
+  unfold barSub
+  rw [s16t3_subgroupOf_map_subtype hS Y, Subgroup.map_map]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

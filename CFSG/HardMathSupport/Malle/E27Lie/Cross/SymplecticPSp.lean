@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SymplecticOrder
 public import CFSG.HardMathSupport.Malle.E27Lie.Cross.MapPerfect
 public import CFSG.HardMathSupport.Malle.E27Lie.Cross.PrimaryCount
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -47,14 +49,7 @@ theorem spBlockFacts_nontrivial_three {ℓ f : ℕ} {x : StatedSp r K} (hq4 : 4 
         rw [hP.card_field]
         omega
       have : Finite (AdjoinRoot (h : K[X])) := Nat.finite_of_card_ne_zero (by omega)
-      exact exists_finset_card_four_of_card hcard
-
-theorem three_dvd_card_sq_sub_one {Q : ℕ} (hQ : ¬ 3 ∣ Q) : 3 ∣ Q ^ 2 - 1 := by
-  have h1 : Q % 3 = 1 ∨ Q % 3 = 2 := by omega
-  have h2 : Q ^ 2 % 3 = 1 := by
-    rcases h1 with h | h <;> simp [pow_two, Nat.mul_mod, h]
-  have : 1 ≤ Q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  omega
+      exact exists_finset_card_four_of_le hcard
 
 variable [Finite K]
 
@@ -72,7 +67,7 @@ theorem three_dvd_card_spFixedFactor {ℓ f p : ℕ} {x : StatedSp r K}
   change 3 ∣ Nat.card ↥(spSupported x {X - 1})
   rw [Nat.card_congr (φ.trans e).toEquiv, SymplecticFlag.card_statedSp]
   refine Dvd.dvd.mul_left ?_ _
-  refine (three_dvd_card_sq_sub_one hnd |>.trans ?_)
+  refine (rest_three_dvd_sq_sub_one hnd |>.trans ?_)
   have h1 : (1 : ℕ) ∈ Finset.Icc 1 s' := Finset.mem_Icc.2 ⟨le_rfl, hs1⟩
   have := Finset.dvd_prod_of_mem (fun j => Nat.card K ^ (2 * j) - 1) h1
   simpa using this
@@ -124,14 +119,14 @@ theorem exists_perfect_three_dvd_centralizer_psp {ℓ f : ℕ} (hℓ : ℓ.Prime
   ·
     have hd : 2 ≤ spFixedDim x := by
       have h2 : 2 ≤ primaryMultiplicity (spEnd x) (X - 1) := by rw [← h1]; exact hm
-      rw [show (X - 1 : K[X]) = X - C 1 by rw [C_1], primaryMultiplicity_X_sub_C_eq] at h2
+      rw [show (X - 1 : K[X]) = X - C 1 by rw [C_1], KCUnitaryScalar.primaryMultiplicity_X_sub_C] at h2
       exact h2
     have hcard4 : 4 ≤ Nat.card K := by rw [hK]; exact hq4
     have hl : SpFixedListed x := ⟨hd, by omega⟩
     have h42 : ¬ (spFixedDim x = 4 ∧ Nat.card K = 2) := by omega
     have hqs := spFixedFactor_isQuasisimple hK hℓ hf blocks hl h42
     have hperf : ⁅spFixedFactor x, spFixedFactor x⁆ = spFixedFactor x :=
-      commutator_eq_of_isPerfect hqs.1
+      RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hqs.1
     have hnd : ¬ 3 ∣ Nat.card K := by
       rw [hK]
       intro hd3
@@ -150,7 +145,7 @@ theorem exists_perfect_three_dvd_centralizer_psp {ℓ f : ℕ} (hℓ : ℓ.Prime
     obtain ⟨hle, hqm, -⟩ := spListed_facts (p := 3) Nat.prime_three
       (B := ⊤) le_top hinj hcent (spPull_le_centralizer x _) (spPull_normalized x _) hqs
     refine ⟨(spPull x (h : K[X])).map (proj r K), hle, ?_, ?_⟩
-    · exact commutator_eq_of_isPerfect hqm.1
+    · exact RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hqm.1
     · have := dvd_card_spBlockImage (K := K) (r := r) (by omega) Nat.prime_three (by norm_num)
         blocks h h1 hm2
       rwa [spBlockImage_eq] at this

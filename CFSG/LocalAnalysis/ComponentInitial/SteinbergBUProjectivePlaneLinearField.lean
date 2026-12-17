@@ -180,3 +180,15 @@ theorem linearFieldPart_eq (hn : 3 ≤ n) {A : GL (Fin n) K} {σ : K ≃+* K} {�
   exact (standard_form_unique hn hη hε h.symm).1
 
 end CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.TwoF4.L3
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open LinearFlag
+open FieldFourCover
+variable {K : Type} [Field K]
+
+end CFSG.LocalAnalysis.EvenBN.TwoF4.L3

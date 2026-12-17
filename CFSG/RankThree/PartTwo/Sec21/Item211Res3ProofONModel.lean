@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec13.Item134ONProof
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,14 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.RankThree.Native.ONTriple
 open Subgroup
 open scoped commutatorElement
-
-theorem isPGroup_zpowers_of_pow_three {X : Type*} [Group X] {k : X} (hk : k ^ 3 = 1) :
-    IsPGroup 3 (zpowers k) := by
-  intro g
-  obtain ⟨n, hn⟩ := mem_zpowers_iff.mp g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, ← hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, hk, one_zpow, Subgroup.coe_one]
 
 section Model
 
@@ -41,7 +35,7 @@ theorem model_exists_centralizer_two {k₁ k₂ : GM} (h1 : k₁ ^ 3 = 1) (h2 : 
     (hc : ⁅k₁, k₂⁆ ∈ zpowers zG) :
     ∃ x : GM, x ^ 3 = 1 ∧ x * k₁ = k₁ * x ∧ x * k₂ = k₂ * x ∧ x ∉ zpowers zG := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hz3 : IsPGroup 3 (zpowers zG) := isPGroup_zpowers_of_pow_three relG.xcube
+  have hz3 : IsPGroup 3 (zpowers zG) := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three relG.xcube
   have hzN : ∀ g : GM, g ∈ normalizer (zpowers zG : Set GM) := by
     intro g
     refine mem_normalizer_fintype fun y hy => ?_
@@ -51,7 +45,7 @@ theorem model_exists_centralizer_two {k₁ k₂ : GM} (h1 : k₁ ^ 3 = 1) (h2 : 
     exact zpow_mem_zpowers zG n
   set K := zpowers k₂ ⊔ zpowers zG with hK
   have hK3 : IsPGroup 3 K :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_three h2) hz3
+    IsPGroup.to_sup_of_normal_right' (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three h2) hz3
       (fun g _ => hzN g)
   have hk₁K : k₁ ∈ normalizer (K : Set GM) := by
     have hle : K.map (MulAut.conj k₁).toMonoidHom ≤ K := by
@@ -62,22 +56,22 @@ theorem model_exists_centralizer_two {k₁ k₂ : GM} (h1 : k₁ ^ 3 = 1) (h2 : 
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
           group
         rw [e]
-        exact mul_mem (mem_sup_right hc) (mem_sup_left (mem_zpowers k₂))
+        exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left (mem_zpowers k₂))
       · rw [MonoidHom.map_zpowers, zpowers_le]
         have e : (MulAut.conj k₁).toMonoidHom zG = zG := conj_zG_eq k₁
         rw [e]
-        exact mem_sup_right (mem_zpowers zG)
+        exact Subgroup.mem_sup_right (mem_zpowers zG)
     exact mem_normalizer_fintype fun y hy => hle ⟨y, hy, rfl⟩
   have hH : IsPGroup 3 (zpowers k₁ ⊔ K : Subgroup GM) :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_three h1) hK3
+    IsPGroup.to_sup_of_normal_right' (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three h1) hK3
       (zpowers_le.mpr hk₁K)
   obtain ⟨P, hP⟩ := hH.exists_le_sylow
   obtain ⟨n, hn⟩ := sylow_eq_threeQ P
   set rel := relG_conj n with hrel
   set Q := threeQ (MulAut.conj n zG) (fun i => MulAut.conj n (xG i)) with hQ
   have hzQ : MulAut.conj n zG = zG := conj_zG_eq n
-  have hk₁P : k₁ ∈ Q := hn ▸ hP (mem_sup_left (mem_zpowers k₁))
-  have hk₂P : k₂ ∈ Q := hn ▸ hP (mem_sup_right (mem_sup_left (mem_zpowers k₂)))
+  have hk₁P : k₁ ∈ Q := hn ▸ hP (Subgroup.mem_sup_left (mem_zpowers k₁))
+  have hk₂P : k₂ ∈ Q := hn ▸ hP (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers k₂)))
   have hcardQ : Nat.card Q = 243 := rel.card_threeQ
   have hidx : ∀ (k : GM) (hk : k ∈ Q), (centralizer {(⟨k, hk⟩ : Q)}).index ≤ 3 := by
     intro k hk

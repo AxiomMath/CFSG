@@ -73,7 +73,7 @@ theorem dichotomy {X D : Subgroup G} (hX : InClassXG X) (hD : D ∈ WindowFamily
   by_cases heq : D = D₁
   · subst heq
     exact ⟨(hX.2 D hD₁).1.2, Or.inl hD₁⟩
-  · obtain ⟨x, hxD₁, hxN, hxD⟩ := exists_mem_normalizer_not_mem hD₁.2.1 hDD₁ heq
+  · obtain ⟨x, hxD₁, hxN, hxD⟩ := OddStandard.ChengHeld.exists_mem_normalizer_of_lt hD₁.2.1 hDD₁ heq
     have hDD' : D ≤ Subgroup.normalizer (D : Set G) ⊓ D₁ := le_inf Subgroup.le_normalizer hDD₁
     have hD'2 : IsPGroup 2 (Subgroup.normalizer (D : Set G) ⊓ D₁ : Subgroup G) :=
       hD₁.2.1.to_le inf_le_right
@@ -108,7 +108,7 @@ theorem isSylowOf_inf {X D N : Subgroup G} (hD : D ∈ WindowFamily X)
   by_cases heq : D = D₂
   · rw [heq]
     exact hD₂
-  · obtain ⟨x, hxD₂, hxN, hxD⟩ := exists_mem_normalizer_not_mem hD₂.2.1 hDD₂ heq
+  · obtain ⟨x, hxD₂, hxN, hxD⟩ := OddStandard.ChengHeld.exists_mem_normalizer_of_lt hD₂.2.1 hDD₂ heq
     have hDD'' : D ≤ Subgroup.normalizer (D : Set G) ⊓ D₂ := le_inf Subgroup.le_normalizer hDD₂
     have hle : Subgroup.normalizer (D : Set G) ⊓ D₂ ≤ centralizerModCore X ⊓ N :=
       inf_le_right.trans hD₂.1
@@ -161,7 +161,7 @@ theorem inClassXGIn_of_anchored {X D N : Subgroup G} (hX : InClassXG X) (hD : D 
         ((hX.2 D hsyl).2).resolve_right fun h => hJ h.2
       have hXS : X = ⁅jIn S, X⁆ := commutator_jIn_of_isSylowOf hX.1 hS hX1
       have hSK : IsSylowOf 2 S (Subgroup.normalizer (X : Set G) ⊓ N) :=
-        isSylowOf_of_le_of_le hS (le_inf hS.1 hSN) inf_le_left
+        CGT6.isSylowOf_mono hS (le_inf hS.1 hSN) inf_le_left
       have hJS : jIn S ≤ jIn (Subgroup.normalizer (X : Set G) ⊓ N) :=
         jIn_mono_of_pRank_eq hSK.1 (pRank_eq_of_isSylowOf hSK)
       refine le_antisymm (hXS.le.trans (Subgroup.commutator_mono hJS le_rfl)) ?_
@@ -183,9 +183,9 @@ theorem exists_window (_hchar : CFSG.Assembly.IsCharTwoType G) {X : Subgroup G}
     ∃ D : Subgroup G, IsPGroup 2 D ∧ oTwoIn X ≤ D ∧ D ≤ centralizerModCore X ∧
       (∃ N, AnchoredWitness X D N) ∧ (∀ N, AnchoredWitness X D N → InClassXGIn N X) := by
   have h0 : oTwoIn X ∈ WindowFamily X := by
-    refine ⟨ThreeFromEight.isPGroup_oTwoIn X, le_rfl, oTwoIn_le_centralizerModCore X, N₀, ?_,
+    refine ⟨SixThree.isPGroup_oTwoIn X, le_rfl, Glue.oTwoIn_le_centralizerModCore X, N₀, ?_,
       hnot⟩
-    rw [sup_eq_left.mpr (oTwoIn_le X)]
+    rw [sup_eq_left.mpr (SixThree.oTwoIn_le X)]
     exact hN₀
   obtain ⟨D, hD, hmax⟩ : ∃ D ∈ WindowFamily X, ∀ D' ∈ WindowFamily X, D ≤ D' → D' ≤ D := by
     obtain ⟨D, hD⟩ := (Set.toFinite (WindowFamily X)).exists_maximal ⟨oTwoIn X, h0⟩

@@ -10,6 +10,10 @@ import CFSG.Sporadic.Bridge.M12
 import CFSG.Sporadic.Bridge.M22
 import CFSG.Sporadic.Bridge.J2
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Models.Blueprint
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Models.Transport
 
 public section
 
@@ -60,22 +64,22 @@ structure TwoCoverRanks : Prop where
   f42 : 3 < CFSG.pRank 3 (TauCeti.CFSGIndex.lie f4TwoIndex).Group
 
 theorem odd_tableOrder_psl_two_even {n : ℕ} (hn : 3 ≤ n) : Odd (tableOrder .PSL 2 2 n) := by
-  refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_sub_one (by omega))) odd_one ?_
+  refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_sub_one' (by omega))) odd_one ?_
   unfold exceptionalOrders
   split <;> simp_all
 
 theorem odd_tableOrder_psl_three_even {n : ℕ} (hn : 3 ≤ n) : Odd (tableOrder .PSL 3 2 n) := by
-  refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_sub_one (by omega))) odd_one ?_
+  refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_sub_one' (by omega))) odd_one ?_
   unfold exceptionalOrders
   split <;> simp_all
 
 theorem odd_tableOrder_psp_two_even {n : ℕ} (hn : 1 ≤ n) : Odd (tableOrder .PSp 2 2 n) := by
-  refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_sub_one hn)) odd_one ?_
+  refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_sub_one' hn)) odd_one ?_
   unfold exceptionalOrders
   split <;> simp_all
 
 theorem odd_tableOrder_psu_four_even {n : ℕ} (hn : 2 ≤ n) : Odd (tableOrder .PSU 4 2 n) := by
-  refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_add_one (by omega))) odd_one ?_
+  refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_add_one_of_pos (by omega))) odd_one ?_
   unfold exceptionalOrders
   split <;> simp_all
 
@@ -106,7 +110,7 @@ theorem pRank_two_le_of_psl_two (hGA : GriessMultipliersAllModels)
     Ring.two_ne_zero (by rw [ringChar.eq (GaloisField p f) p]; exact hp2)
   have : Finite (Matrix.SpecialLinearGroup (Fin 2) (GaloisField p f)) :=
     Finite.of_equiv _ g.toEquiv
-  rw [pRank_congr_mulEquiv one_lt_two g]
+  rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv one_lt_two g]
   exact pRank_two_SL2_le h2F
 
 theorem lieModel_psl_two_five_of_alternating {X : Type} [Group X]
@@ -140,12 +144,12 @@ theorem twoCoverCensus_of (h42 : Item4_2) (hGA : GriessMultipliersAllModels)
   have hr3 : ∀ {X : Type} [Group X], (J ⧸ center J ≃* X) → 3 < CFSG.pRank 3 X → False :=
     fun e h => by
       have : Finite _ := Finite.of_equiv _ e.toEquiv
-      rw [← pRank_congr_mulEquiv (by norm_num) e] at h
+      rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv (by norm_num) e] at h
       omega
   have hrp : ∀ {X : Type} [Group X] (q : ℕ), q.Prime → 3 < q → (J ⧸ center J ≃* X) →
       3 ≤ CFSG.pRank q X → False := fun q hq' hq3 e h => by
     have : Finite _ := Finite.of_equiv _ e.toEquiv
-    rw [← pRank_congr_mulEquiv hq'.one_lt e] at h
+    rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hq'.one_lt e] at h
     have := hstar q hq' hq3
     omega
   rcases h42 (J ⧸ center J) hS this hq.2.2 with
@@ -164,8 +168,8 @@ theorem twoCoverCensus_of (h42 : Item4_2) (hGA : GriessMultipliersAllModels)
         have h2 := (Prod.mk.inj h).2
         rw [h2] at hodd'
         exact (Nat.not_even_iff_odd.mpr hodd') even_two
-      have hm := blueprint_lieModel_of_classical (by decide)
-        (lieModel_of_mulEquiv f (lieModel_projSL hadm))
+      have hm := Models.LieModel.toBlueprint (by decide)
+        (KFacts.KS21Mult.lieModel_of_mulEquiv f (lieModel_projSL hadm))
       have := pRank_two_le_of_psl_two hGA hGC hq hZ2 hZnt hpp hp hm
       omega
   ·
@@ -271,7 +275,7 @@ theorem twoCoverCensus_of (h42 : Item4_2) (hGA : GriessMultipliersAllModels)
       · have hm := lieModel_projSL (n := 2) (p := 2) (e := 2)
           ⟨Nat.prime_two, by norm_num, by decide⟩
         obtain ⟨e5⟩ := PSL2_four_alternating_five_model _
-          (blueprint_lieModel_of_classical (by decide) (lieModel_of_mulEquiv f hm))
+          (Models.LieModel.toBlueprint (by decide) (KFacts.KS21Mult.lieModel_of_mulEquiv f hm))
         have := pRank_two_le_of_psl_two hGA hGC hq hZ2 hZnt (by norm_num) (by norm_num)
           (lieModel_psl_two_five_of_alternating e5)
         omega
@@ -292,7 +296,7 @@ theorem twoCoverCensus_of (h42 : Item4_2) (hGA : GriessMultipliersAllModels)
           ⟨Nat.prime_two, by norm_num, by decide⟩
         have := pRank_two_le_of_psl_two hGA hGC hq hZ2 hZnt (by norm_num) (by norm_num)
           (PSL3_two_PSL2_seven_paired_isomorphism _
-            (blueprint_lieModel_of_classical (by decide) (lieModel_of_mulEquiv f hm)))
+            (Models.LieModel.toBlueprint (by decide) (KFacts.KS21Mult.lieModel_of_mulEquiv f hm)))
         omega
       · obtain ⟨hcyc, hZ⟩ := hcov.psl34 J (hc f) hm2
         exact Or.inr (Or.inr (Or.inr ⟨⟨f⟩, hcyc, hZ⟩))
@@ -474,3 +478,13 @@ theorem rank3II_4_4_of_inputs (h41 : Item4_1) (h42 : Item4_2)
   rank3II_4_4_of_census (quasisimpleCensus_of_inputs h41 h42 hGA hGC hSpor hcov) hL34
 
 end CFSG.RankThree.PartTwo.Sec4.Census
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator
+
+public theorem sporadicMultiplierOrder_dvd_twelve (s : TauCeti.SporadicName) :
+    sporadicMultiplierOrder s ∣ 12 := by
+  cases s <;> decide
+
+end CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator

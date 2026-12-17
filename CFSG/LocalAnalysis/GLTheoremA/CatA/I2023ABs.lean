@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2023ARank
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,14 +28,6 @@ structure TD4Facts (S : Type) [Group S] [Finite S] (q : TauCeti.PrimePower) : Pr
       (∀ e ∈ E, φ e = e) ∧
       ∃ U : Subgroup S, IsPGroup 2 U ∧ 8 < Nat.card U ∧ (∀ u ∈ U, φ u ∈ U) ∧
         (∀ e ∈ E, ∀ u ∈ U, e * u * e⁻¹ ∈ U) ∧ ∃ u ∈ U, φ u ≠ u
-
-theorem mem_center_of_conj_eq_one {S : Type} [Group S] {c : S} (h : MulAut.conj c = 1) :
-    c ∈ Subgroup.center S := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hg := congrArg (fun φ : MulAut S => φ g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at hg
-  exact (mul_inv_eq_iff_eq_mul.1 hg).symm
 
 theorem exists_bs {q : TauCeti.PrimePower} {x : G} {L : Subgroup G}
     (hL : GLAPComponent 3 (cx x) L) (hXN : cx x ≤ Subgroup.normalizer (L : Set G))
@@ -86,10 +79,10 @@ theorem exists_bs {q : TauCeti.PrimePower} {x : G} {L : Subgroup G}
           ⟨(g' : G) * b₀, hbsN⟩ ^ 3 := rfl
       rw [e, map_pow, hψ3]
     rw [rho_inner] at h1
-    have h2 := mem_center_of_conj_eq_one h1
+    have h2 := ii4_mem_center_of_conj_eq_one h1
     rw [hZ, Subgroup.mem_bot] at h2
     have h3 : (y : G) ∈ GLAPPrimeCoreOf 3 L :=
-      (mem_core_iff y).2 ((QuotientGroup.eq_one_iff y).1 h2)
+      (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff y).2 ((QuotientGroup.eq_one_iff y).1 h2)
     exact hOL h3
   refine ⟨(g' : G) * b₀, hbs, ⟨g', rfl⟩, hbs3, ?_, ?_, ?_, ?_⟩
   · exact hψ3
@@ -113,7 +106,7 @@ theorem card_ge_81 {L : Subgroup G} (hZ : Subgroup.center (PQuot 3 L) = ⊥)
       rho L ⟨s, hs⟩ = MulAut.conj d)
     {sb : G} (hsbS : sb ∈ S) (hsb : sb ∈ Subgroup.normalizer (L : Set G))
     (hψ : rho L ⟨sb, hsb⟩ ∉ innerAutS (PQuot 3 L)) : 81 ≤ Nat.card S := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   set R := (rhoSub L S hSL).range with hR
   have hcard := card_eq_range_mul_ker L S hSL
   have hker : 3 ≤ Nat.card (rhoSub L S hSL).ker := by

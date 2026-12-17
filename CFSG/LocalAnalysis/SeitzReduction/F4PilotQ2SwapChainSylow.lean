@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapChainRoots
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsSwap
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -118,11 +121,6 @@ theorem mem_b2LeviRoots_of_check {β : Fin (Tag.rank .F4) → ℤ} (h : β ∈ r
     (h0 : β 0 = 0) (h3 : β 3 = 0) : β ∈ b2LeviRoots :=
   mem_b2LeviRoots.2 ⟨mem_rootFinset.1 h, h0, h3⟩
 
-theorem factorization_720_three : (720 : ℕ).factorization 3 = 2 := by
-  rw [Nat.factorization_def _ Nat.prime_three, show (720 : ℕ) = 3 ^ 2 * 80 by norm_num,
-    Nat.multiplicity_mul (by positivity) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by decide)]
-
 theorem exists_conj_std (hK : Nat.card K = 2) {X₀ : Subgroup (adjointGroup .F4 K)}
     (hXJ : X₀ ≤ (highestRootRankOne K).subgroupOf (adjointGroup .F4 K)) (hcyc : IsCyclic X₀)
     (hX₀ : Nat.card X₀ = 3) :
@@ -178,12 +176,12 @@ theorem exists_conj_std (hK : Nat.card K = 2) {X₀ : Subgroup (adjointGroup .F4
     have hdisj : X₀ ⊓ stdX K = ⊥ :=
       le_bot_iff.1 ((inf_le_inf_left _ hF.xPP_le).trans (disjoint_iff.1 hdis).le)
     have hcX : Nat.card (stdX K) = 3 := card_stdX
-    rw [hT, card_sup_eq_mul_of_le_centralizer hAB hdisj, hX₀, hcX]
+    rw [hT, card_sup_of_commute hAB hdisj, hX₀, hcX]
   have hcT' : Nat.card T' = 9 := by
     rw [hT', Subgroup.card_map_of_injective (f := (graphAutF4 K).toMonoidHom)
       (graphAutF4 K).injective, hcT]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hfac : (Nat.card (B12 K)).factorization 3 = 2 := by rw [card_B12 hK, factorization_720_three]
+  have hfac : (Nat.card (B12 K)).factorization 3 = 2 := by rw [card_B12 hK, fac720_three]
   have hcP : Nat.card (T'.subgroupOf (B12 K)) = 3 ^ (Nat.card (B12 K)).factorization 3 := by
     rw [hfac, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT'B).toEquiv, hcT']
     rfl

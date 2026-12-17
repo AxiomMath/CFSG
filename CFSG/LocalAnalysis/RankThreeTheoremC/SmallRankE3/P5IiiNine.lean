@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P5IiiApply
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630NineD
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yCommon
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P5IiiPx
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -95,11 +96,11 @@ theorem stepNineFPF3_of (hI : KFactI2026) (hL613 : L613f3E3) (hS6 : SigmaSixSect
     simpa using hFe.2 e e.2
   obtain ⟨hscal, hinv⟩ := hI f F hf hf2 hcomm hexp hFc _ _ _ hPX hPcard hSX hSO hSP hSQ8
   set Γ : Subgroup (MulAut F) := ψ.range with hΓdef
-  have hOX : rankThreePrimeCore 2 Γ ≤ Γ := rankThreePrimeCore_le_self 2 Γ
-  have hQX : pCoreOf 2 Γ ≤ Γ := pCoreOf_le_self 2 Γ
+  have hOX : rankThreePrimeCore 2 Γ ≤ Γ := stepA_primeCore_le 2 Γ
+  have hQX : pCoreOf 2 Γ ≤ Γ := RankThreeUC.Section5.uc59_pCoreOf_le 2 Γ
   have hOn : ((rankThreePrimeCore 2 Γ).subgroupOf Γ).Normal :=
     rankThreePrimeCore_subgroupOf_normal Nat.prime_two Γ
-  have hQn : ((pCoreOf 2 Γ).subgroupOf Γ).Normal := pCoreOf_subgroupOf_normal 2 Γ
+  have hQn : ((pCoreOf 2 Γ).subgroupOf Γ).Normal := StandardType.pCoreOf_normal_subgroupOf' 2 Γ
   have hK0n : (((rankThreePrimeCore 2 Γ) ⊔ pCoreOf 2 Γ).subgroupOf Γ).Normal :=
     sup_subgroupOf_normal Γ _ _ hOX hQX hOn hQn
   set K0 : Subgroup Γ := ((rankThreePrimeCore 2 Γ) ⊔ pCoreOf 2 Γ).subgroupOf Γ with hK0def
@@ -115,7 +116,7 @@ theorem stepNineFPF3_of (hI : KFactI2026) (hL613 : L613f3E3) (hS6 : SigmaSixSect
       fun Q hQ => x_not_mem_frattini3 hL.setting hL.situation hL.point hQ
     have hxC : x ∈ C := mem_centralizer_iff.mpr
       (fun a ha => mem_centralizer_singleton_iff.mp (smallRankF_le_centralizer (p := 5) hf ha))
-    have hzNC : z ∈ normalizer (C : Set G) := normalizer_centralizer_of_mem hzN
+    have hzNC : z ∈ normalizer (C : Set G) := mem_normalizer_centralizer_of_mem_normalizer hzN
     have hzC : z ∉ C := by
       intro hzC
       obtain ⟨a', ha'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hFne

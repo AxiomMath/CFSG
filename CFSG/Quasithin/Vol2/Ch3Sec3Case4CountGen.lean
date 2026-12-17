@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Case4CountTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -173,7 +174,7 @@ theorem kills_rad1 (hR : Data G T L R α) {P : Subgroup G} (hAP : qL L T ≤ P)
     {g : G} (hgL : g ∈ L) (hg : α ⟨g, hgL⟩ = x1) : Kills true g (qL L T) P := by
   refine hR.kills_of_rad hR.RY1 hAP hPY (Rad := rad1) (fun x hx => ?_) hgL (fun r hr => ?_)
   · refine hR.mem_rad1_of_le ((inf_le_inf_right L hPY).trans (inf_le_liftPre hR.RQ1 hR.RY1))
-      (hP2.to_le inf_le_left) (fun y hy => OperatorJH.mem_normalizer_inf_of (hYP hy)
+      (hP2.to_le inf_le_left) (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hYP hy)
         (Subgroup.le_normalizer (liftCore_le α _ hy))) hx
   · rw [hg]
     exact cubAct_x1_rad1 r hr
@@ -184,7 +185,7 @@ theorem kills_rad3 (hR : Data G T L R α) {P : Subgroup G} (hAP : qL L T ≤ P)
     {h : G} (hhL : h ∈ L) (hh : α ⟨h, hhL⟩ = x3) : Kills false h (qL L T) P := by
   refine hR.kills_of_rad hR.RY3 hAP hPY (Rad := rad3) (fun x hx => ?_) hhL (fun r hr => ?_)
   · refine hR.mem_rad3_of_le ((inf_le_inf_right L hPY).trans (inf_le_liftPre hR.RQ3 hR.RY3))
-      (hP2.to_le inf_le_left) (fun y hy => OperatorJH.mem_normalizer_inf_of (hYP hy)
+      (hP2.to_le inf_le_left) (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hYP hy)
         (Subgroup.le_normalizer (liftCore_le α _ hy))) hx
   · rw [hh]
     exact cubAct_x3_rad3 r hr

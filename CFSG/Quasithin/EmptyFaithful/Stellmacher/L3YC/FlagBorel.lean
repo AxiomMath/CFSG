@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCF3
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -52,7 +54,7 @@ theorem exists_flag_data (hF : Fintype.card F = 2) {W : AddSubgroup (Fin 3 → F
       ∀ D : Subgroup (GL (Fin 3) F), Nat.card D = 8 →
         (∀ h ∈ D, glAct h a = a ∧ ∀ w ∈ W, glAct h w ∈ W) → b ∈ D := by
   classical
-  have hc01 := Stellmacher.PU.L3YC.eq_zero_or_one_of_card_two hF
+  have hc01 := LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF
   have h2 : (2 : F) = 0 := by
     have : (1 : F) + 1 = 0 := by
       rcases hc01 ((1 : F) + 1) with h | h

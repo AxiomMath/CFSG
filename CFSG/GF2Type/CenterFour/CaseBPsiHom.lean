@@ -12,16 +12,10 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {z : G} {n : ℕ}
 
 omit [Finite G] in
-private lemma cfg_mul_self (hC : Config z n) : z * z = 1 := by
-  have h := pow_orderOf_eq_one z
-  rw [hC.orderOf_eq, sq] at h
-  exact h
-
-omit [Finite G] in
-private lemma cfg_conj_mul_self (hC : Config z n) (g : G) :
+public lemma cfg_conj_mul_self (hC : Config z n) (g : G) :
     g⁻¹ * z * g * (g⁻¹ * z * g) = 1 := by
   calc g⁻¹ * z * g * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g := by group
-    _ = 1 := by rw [cfg_mul_self hC]; group
+    _ = 1 := by rw [mul_self_eq_one_of_config hC]; group
 
 omit [Finite G] in
 private lemma cfg_core_comm_center (hC : Config z n) {x y : G} (hx : x ∈ coreAt z)
@@ -107,7 +101,7 @@ theorem CaseB.psi_sq_mul (hC : Config z n) {g : G}
       (hC.core_le_centralizer (psi_mem_core hC hz₁ hH hq'))
   have hz2 : z ^ 2 = 1 := by
     rw [sq]
-    exact cfg_mul_self hC
+    exact mul_self_eq_one_of_config hC
   rw [CaseB.psi_mul hz₁ q q']
   rcases CaseB.conj_psi hC hH hq hq' with h | h
   · rw [h, hab.mul_pow 2]
@@ -126,7 +120,7 @@ theorem CaseB.psi_mul_generator (hC : Config z n) {g : G}
   have hz1inv : (g⁻¹ * z * g)⁻¹ = g⁻¹ * z * g := inv_eq_of_mul_eq_one_right hz₁
   have hkk : k⁻¹ * k⁻¹ = z := by
     rw [← mul_inv_rev, ← sq, hkz]
-    exact inv_eq_of_mul_eq_one_right (cfg_mul_self hC)
+    exact inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_config hC)
   have hpk : psi (g⁻¹ * z * g) k = z := by
     have key : g⁻¹ * z * g * (k * (g⁻¹ * z * g) * k⁻¹)
         = g⁻¹ * z * g * k * (g⁻¹ * z * g)⁻¹ * k⁻¹ := by

@@ -78,7 +78,7 @@ theorem ker_actHom_le_CxK (x : G) :
   have hJc : ((c : ↥(centralizer ({x} : Set G))) : G) ∈ normalizer ((Jx x : Subgroup G) : Set G) :=
     S45.mem_normalizer_Jx c.2
   refine ⟨c.2, hJc, TwoThin.mem_normalizer_pPrimeCoreOf hJc, fun k hk => ?_⟩
-  have hkC : k ∈ centralizer ({x} : Set G) := P34.Jx_le_centralizer x hk
+  have hkC : k ∈ centralizer ({x} : Set G) := Prop28.Jx_le_cen x hk
   set K : Subgroup ↥(centralizer ({x} : Set G)) :=
     (Jx x).subgroupOf (centralizer ({x} : Set G)) with hK
   let y : ↥K := ⟨⟨k, hkC⟩, Subgroup.mem_subgroupOf.2 hk⟩
@@ -89,7 +89,7 @@ theorem ker_actHom_le_CxK (x : G) :
   have h2 : y / (MulAut.conjNormal (H := K) c y) ∈ pPrimeCore 2 ↥K :=
     (QuotientGroup.eq_iff_div_mem).1 h1.symm
   let ι : ↥K ≃* ↥(Jx x) :=
-    Subgroup.subgroupOfEquivOfLe (P34.Jx_le_centralizer x : Jx x ≤ centralizer ({x} : Set G))
+    Subgroup.subgroupOfEquivOfLe (Prop28.Jx_le_cen x : Jx x ≤ centralizer ({x} : Set G))
   have h3 : ι (y / (MulAut.conjNormal (H := K) c y)) ∈ pPrimeCore 2 ↥(Jx x) := by
     rw [← pPrimeCore_map_iso 2 ι]
     exact Subgroup.mem_map_of_mem _ h2
@@ -107,7 +107,7 @@ theorem commutator_mem_J_sup_CxK {x : G} (hOut : OutAbel (↥(Jx x) ⧸ pPrimeCo
   set K : Subgroup ↥(centralizer ({x} : Set G)) :=
     (Jx x).subgroupOf (centralizer ({x} : Set G)) with hK
   let ι : ↥K ≃* ↥(Jx x) :=
-    Subgroup.subgroupOfEquivOfLe (P34.Jx_le_centralizer x : Jx x ≤ centralizer ({x} : Set G))
+    Subgroup.subgroupOfEquivOfLe (Prop28.Jx_le_cen x : Jx x ≤ centralizer ({x} : Set G))
   have hOut' : OutAbel (↥K ⧸ pPrimeCore 2 ↥K) :=
     OutAbel.of_mulEquiv (QuotientGroup.congr (pPrimeCore 2 ↥K) (pPrimeCore 2 ↥(Jx x)) ι
       (pPrimeCore_map_iso 2 ι)).symm hOut
@@ -115,7 +115,7 @@ theorem commutator_mem_J_sup_CxK {x : G} (hOut : OutAbel (↥(Jx x) ⧸ pPrimeCo
   have h2 : (⁅a, b⁆ : G) ∈ (K ⊔ (actHom K).ker).map (centralizer ({x} : Set G)).subtype :=
     ⟨_, h, rfl⟩
   have e : K.map (centralizer ({x} : Set G)).subtype = Jx x :=
-    Subgroup.map_subgroupOf_eq_of_le (P34.Jx_le_centralizer x : Jx x ≤ centralizer ({x} : Set G))
+    Subgroup.map_subgroupOf_eq_of_le (Prop28.Jx_le_cen x : Jx x ≤ centralizer ({x} : Set G))
   rw [Subgroup.map_sup, e] at h2
   exact (sup_le_sup_left (ker_actHom_le_CxK x) _) h2
 
@@ -129,7 +129,7 @@ theorem le_oPrimeResidualOf_of_perfect {X P : Subgroup G} (hPX : P ≤ X) (hP : 
     P ≤ oPrimeResidualOf 2 X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hRn : (oPrimeResidual 2 ↥X).Normal :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec6.P49H.oPrimeResidual_two_normal ↥X
+    Stage1.Thm3.Sec7.Leaf.oPrimeResidual_normal_two ↥X
   set M : Subgroup ↥(P.subgroupOf X) := (oPrimeResidual 2 ↥X).subgroupOf (P.subgroupOf X) with hM
   have hPperf : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.mpr hP
   have hPperf' : Group.IsPerfect ↥(P.subgroupOf X) :=
@@ -165,16 +165,6 @@ theorem le_oPrimeResidualOf_of_perfect {X P : Subgroup G} (hPX : P ≤ X) (hP : 
   have : (⟨⟨p, hpX⟩, Subgroup.mem_subgroupOf.2 hp⟩ : ↥(P.subgroupOf X)) ∈ M := hMtop ▸ Subgroup.mem_top _
   exact ⟨⟨p, hpX⟩, this, rfl⟩
 
-omit [Finite G] in
-theorem le_oPrimeResidualOf_of_isPGroup' {X T : Subgroup G} (hTX : T ≤ X) (hT : IsPGroup 2 ↥T) :
-    T ≤ oPrimeResidualOf 2 X := by
-  intro t ht
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  refine ⟨⟨t, hTX ht⟩, Subgroup.subset_closure ⟨k, ?_⟩, rfl⟩
-  apply Subtype.ext
-  have := congrArg (fun u : ↥T => (u : G)) hk
-  simpa using this
-
 theorem fullF_res {x : G} {T : Subgroup G} (hT : IsSylowOf 2 T (centralizer ({x} : Set G)))
     (hOut : OutAbel (↥(Jx x) ⧸ pPrimeCore 2 ↥(Jx x))) (hE : HasNormal2Compl (CxK x (Jx x))) :
     oPrimeResidualOf 2 (centralizer ({x} : Set G)) ⊔ pPrimeCoreOf 2 (centralizer ({x} : Set G)) =
@@ -190,7 +180,7 @@ theorem fullF_res {x : G} {T : Subgroup G} (hT : IsSylowOf 2 T (centralizer ({x}
     have hz : IsPGroup 2 ↥(zpowers (c : G)) :=
       IsPGroup.of_card_dvd_pow (n := k) (by
         rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one hck)
-    obtain ⟨k₀, hk₀, hconj⟩ := exists_conj_le_of_isSylowOf hT (R := zpowers (c : G))
+    obtain ⟨k₀, hk₀, hconj⟩ := Bg.Pu5.L295B.exists_conj_forall_mem hT (R := zpowers (c : G))
       ((Subgroup.zpowers_le).2 c.2) hz
     set t : G := k₀⁻¹ * (c : G) * k₀ with ht
     have htT : t ∈ T := hconj (c : G) (Subgroup.mem_zpowers _)
@@ -209,10 +199,34 @@ theorem fullF_res {x : G} {T : Subgroup G} (hT : IsSylowOf 2 T (centralizer ({x}
     rw [hceq]
     exact Subgroup.mul_mem _ hcom' (hTle htT)
   · refine sup_le (sup_le le_sup_right ?_) ?_
-    · exact le_sup_of_le_left (le_oPrimeResidualOf_of_perfect (P34.Jx_le_centralizer x)
+    · exact le_sup_of_le_left (le_oPrimeResidualOf_of_perfect (Prop28.Jx_le_cen x)
         (pLayerOf_two_perfect_P27 _))
-    · exact le_sup_of_le_left (le_oPrimeResidualOf_of_isPGroup' hT.le hT.isPGroup)
+    · exact le_sup_of_le_left (P34NS.le_oPrimeResidualOf_of_isPGroup hT.le hT.isPGroup)
 
 end Residual
 
 end CFSG.GH74.GLS.Stage2.Local.P27
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Local
+open CFSG.GH74.GLS.Stage2.Local.P27
+open CFSG.ABGLocalTools
+variable {G : Type} [Group G] [Finite G]
+
+public theorem res_eq_of_le {x : G} {T : Subgroup G} (hT : IsSylowOf 2 T (centralizer ({x} : Set G)))
+    (hle : oPrimeResidualOf 2 (centralizer ({x} : Set G)) ⊔ pPrimeCoreOf 2 (centralizer ({x} : Set G)) ≤
+      pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ Jx x ⊔ T) :
+    oPrimeResidualOf 2 (centralizer ({x} : Set G)) ⊔ pPrimeCoreOf 2 (centralizer ({x} : Set G)) =
+      pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ Jx x ⊔ T := by
+  refine le_antisymm hle (sup_le (sup_le le_sup_right ?_) ?_)
+  · exact le_sup_of_le_left (le_oPrimeResidualOf_of_perfect (Prop28.Jx_le_cen x)
+      (pLayerOf_two_perfect_P27 _))
+  · exact le_sup_of_le_left (P34NS.le_oPrimeResidualOf_of_isPGroup hT.le hT.isPGroup)
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

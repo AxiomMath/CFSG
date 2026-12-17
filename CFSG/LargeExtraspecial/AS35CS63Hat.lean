@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35CS63Wall
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -77,7 +78,7 @@ variable {t : G} (htQ : t ∈ S.QG) (ht2 : t * t = 1)
 include htQ ht2
 
 theorem mem_Z2_iff {a : G} : a ∈ Z2 S t ↔ a = 1 ∨ a = S.z ∨ a = t ∨ a = S.z * t :=
-  mem_closure_pair_iff S.z_mul_z ht2 (S.z_comm_QG htQ).symm
+  mem_closure_pair_of_invol S.z_mul_z ht2 (S.z_comm_QG htQ).symm
 
 theorem mem_Z2_of {a : G} (ha : a = 1 ∨ a = S.z ∨ a = t ∨ a = t * S.z) : a ∈ Z2 S t := by
   rw [mem_Z2_iff htQ ht2]

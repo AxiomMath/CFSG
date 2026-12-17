@@ -48,13 +48,13 @@ private theorem exists_mem_forall_aux
   have hZQ : Z ≤ Q := hZCH.trans hCQ
   have hQ3 : IsPGroup 3 Q := Qh.isPGroup.map H.subtype
   have hQM : Q ≤ M :=
-    CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup
+    k891hrank_le_of_mem_uniqueSet_of_isPGroup
       hmax hZU hZQ hQ3
   have hQis : CFSG.ABGLocalTools.IsSylowOf 3 Q H := ⟨Qh, rfl⟩
   have hZg3 : IsPGroup 3 (Z.map (MulAut.conj g⁻¹).toMonoidHom) :=
     (hPp.to_le hZP).map (MulAut.conj g⁻¹).toMonoidHom
   obtain ⟨c, hcH, hcQ⟩ :=
-    CFSG.GH74.GLS.C3.Layer2.exists_mem_conj_le_of_isSylowOf hQis hZgH hZg3
+    EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hQis hZgH hZg3
   have hZgcQ : (Z.map (MulAut.conj g⁻¹).toMonoidHom).map
       (MulAut.conj c⁻¹).toMonoidHom ≤ Q := by
     intro y hy

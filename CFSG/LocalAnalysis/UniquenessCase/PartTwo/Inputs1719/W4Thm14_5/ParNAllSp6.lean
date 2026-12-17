@@ -38,7 +38,7 @@ theorem nParam_eq_of_natSp6 {H S P : Subgroup (MulAut W)} {k n : ℕ}
       ((Subgroup.map_subtype_le _).trans Subgroup.le_normalizer)
       ((hS.toSylow.isPGroup).map H.subtype) le_rfl
   obtain ⟨-, K, _, _, hK, hreal⟩ := h.2
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

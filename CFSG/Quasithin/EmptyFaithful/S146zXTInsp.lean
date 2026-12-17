@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He4Main
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -49,27 +50,22 @@ theorem insp_of_card'
   · have hmod : StatedClassicalModel ↥(imageOTwoQuot X L) .PSL 4 2 1 :=
       CFSG.SectionRank.statedClassicalModel_of_mulEquiv hLt h
     have hm : Nat.card ↥(imageOTwoQuot X L) = 2 ^ (2 * 3) * 315 := by
-      rw [F420.card_of_l42 hmod]
+      rw [Open.StatedAPI.card_of_statedClassicalModel_psl_four_two hmod]
       norm_num
     exact ⟨4, Or.inl rfl, nonempty_mulEquiv_mulAut_psl hY (by norm_num) (by norm_num) hm
       (by decide) hO2 hmod (noInvCommNine_l42 hmod)⟩
   · have hmod : StatedClassicalModel ↥(imageOTwoQuot X L) .PSL 5 2 1 :=
       CFSG.SectionRank.statedClassicalModel_of_mulEquiv hLt h
     have hm : Nat.card ↥(imageOTwoQuot X L) = 2 ^ (2 * 5) * 9765 := by
-      rw [F420.card_of_l52 hmod]
+      rw [Open.StatedAPI.card_of_statedClassicalModel_psl_five_two hmod]
       norm_num
     exact ⟨5, Or.inr rfl, nonempty_mulEquiv_mulAut_psl hY (by norm_num) (by norm_num) hm
       (by decide) hO2 hmod (noInvCommNine_l52 hmod)⟩
 
-theorem center_specialLinearGroup_zmod_two (n : ℕ) :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ := by
-  rw [← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center]
-  exact CFSG.QuasithinUnique.Setup.Family.scalars_zmod_two n
-
 @[expose] noncomputable def projSpecialLinearEquivSpecialLinearTwo (n : ℕ) :
     Matrix.ProjectiveSpecialLinearGroup (Fin n) (ZMod 2) ≃*
       Matrix.SpecialLinearGroup (Fin n) (ZMod 2) :=
-  (QuotientGroup.quotientMulEquivOfEq (center_specialLinearGroup_zmod_two n)).trans
+  (QuotientGroup.quotientMulEquivOfEq (Vol2.Ch10.SecC.C10P4F.center_SL_eq_bot n)).trans
     QuotientGroup.quotientBot
 
 theorem insp_of_card

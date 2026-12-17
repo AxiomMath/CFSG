@@ -3,6 +3,8 @@ module
 public import Certificates.Data.K426J3
 import Certificates.Kernel.SporSch.J3K426.Glue
 import Certificates.Kernel.SporSch.J3K426.C5170
+import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -22,8 +24,8 @@ theorem certificate5170 : CFSG.RankThree.Native.commA 6156 j3tLines[4]! j3tReps[
       eqA_PP (pL.mul ppX1) (ppX1.mul pL)]
     exact comm5170
   · rw [hL (by norm_num), hX1, eqA_PP pL ppX1]
-    exact not_of_bIf ne5170
+    exact CFSG.KS.MaxD2.bnot_e ne5170
   · rw [hL (by norm_num), hX1, (pow_eq ppX1 2).1, eqA_PP pL (pow_eq ppX1 2).2]
-    exact not_of_bIf ne5170sq
+    exact CFSG.KS.MaxD2.bnot_e ne5170sq
 
 end Certificates

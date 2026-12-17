@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Algebra.Order.Algebra
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.RingTheory.LocalRing.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -45,16 +46,6 @@ theorem mul_colMat {S : Matrix (Fin 3) (Fin 3) K} (hS : S * S = 1) {σ : Fin 3 �
     linear_combination (-(S r r)) * hk
   · simp [hrk]
     linear_combination (-(S r k)) * hk
-
-theorem mul_submatrix {S M : Matrix (Fin 3) (Fin 3) K} {σ : Fin 3 → K}
-    (h : S * M = M * Matrix.diagonal σ) (π : Equiv.Perm (Fin 3)) :
-    S * M.submatrix id π = M.submatrix id π * Matrix.diagonal (σ ∘ π) := by
-  ext r k
-  have h1 : (S * M) r (π k) = (M * Matrix.diagonal σ) r (π k) := by rw [h]
-  rw [Matrix.mul_diagonal] at h1
-  rw [Matrix.mul_diagonal]
-  simp only [Matrix.mul_apply, Matrix.submatrix_apply, Function.comp_apply, id] at h1 ⊢
-  exact h1
 
 theorem eigenbasis_aux {S : Matrix (Fin 3) (Fin 3) K} (hS : S * S = 1) {σ : Fin 3 → K}
     (hσ : ∀ k, σ k = 1 ∨ σ k = -1) (hdet : (colMat S σ).det ≠ 0) (π : Equiv.Perm (Fin 3))

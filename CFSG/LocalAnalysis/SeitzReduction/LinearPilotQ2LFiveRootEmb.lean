@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34Automizer
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWModel
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -140,7 +141,7 @@ theorem not_injective_projectiveSL_three_four_five_two (hF : Nat.card F = 4)
     (hK : Nat.card K = 2) {ρ : projectiveSL 3 F →* projectiveSL 5 K}
     (hρ : Function.Injective ρ) : False := by
   set π : Matrix.SpecialLinearGroup (Fin 5) K ≃* projectiveSL 5 K :=
-    MulEquiv.ofBijective (proj 5 K) ⟨proj_injective_of_natCard_eq_two hK, proj_surjective 5 K⟩
+    MulEquiv.ofBijective (proj 5 K) ⟨proj_injective_of_card_two hK, proj_surjective 5 K⟩
   exact not_injective_projectiveSL_three_four_specialLinear_five_two hF hK
     (ρ := π.symm.toMonoidHom.comp ρ) (π.symm.injective.comp hρ)
 

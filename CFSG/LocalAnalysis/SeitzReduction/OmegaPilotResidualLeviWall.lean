@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualLeviCore
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthModel
+import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalOrthogonalShearCModel
 
 public section
 
@@ -85,10 +86,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 variable {K : Type} [Field K] [CharP K 2] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
 omit [CharP K 2] in
-theorem matrixLinearEquiv_mem_orthogonalGroup (s : matrixIsometries Q) :
-    matrixLinearEquiv s.val ∈ TauCeti.QuadraticMap.orthogonalGroup Q := s.2
-
-omit [CharP K 2] in
 theorem polar_sNil_left (s : matrixIsometries Q) (hss : s * s = 1) (x y : Fin d → K) :
     QuadraticMap.polarBilin Q (sNil s.val x) y = QuadraticMap.polarBilin Q x (sNil s.val y) := by
   have hs2 : matrixLinearEquiv s.val (matrixLinearEquiv s.val y) = y := by
@@ -100,7 +97,7 @@ theorem polar_sNil_left (s : matrixIsometries Q) (hss : s * s = 1) (x y : Fin d 
   congr 1
   conv_lhs => rw [← hs2]
   exact TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup
-    (matrixLinearEquiv_mem_orthogonalGroup s) x (matrixLinearEquiv s.val y)
+    (OrthogonalShearC.matrixLinearEquiv_mem_orthogonalGroup s) x (matrixLinearEquiv s.val y)
 
 theorem polar_projLift (hQ : ∃ v, Q v ≠ 0) (x : matrixProjectiveDerived Q) (a b : Fin d → K) :
     QuadraticMap.polarBilin Q (projLift hQ x a) (projLift hQ x b) =

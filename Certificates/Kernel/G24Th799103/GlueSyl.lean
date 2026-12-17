@@ -4,6 +4,7 @@ public import Certificates.Kernel.G24Th799103.GlueM
 public import CFSG.RankThree.Asc83Table.E9
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Prelude
 
 public section
 
@@ -16,9 +17,6 @@ open CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.RankThree.PartTwo.Sec21.Holder214Theta
 open CFSG.Sporadic.Co1Block (twoBD xBar yBar)
 open CertificateChecks.KernelG24.Tri27206
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  rwa [Nat.blt_eq] at h
 
 theorem closure_mul_mem {s : Set Pm} {S : Finset Pm} (hS : ∀ g ∈ s, ∀ t ∈ S, g * t ∈ S) {x : Pm}
     (hx : x ∈ Subgroup.closure s) : ∀ t ∈ S, x * t ∈ S := by
@@ -48,19 +46,19 @@ theorem toPerm_powG {g : Nat} (hg : PP 1365 11 g) :
     rw [toPerm_mulG hg hp, he, pow_succ']
 
 theorem pp_pG : ∀ k < 2, PP 1365 11 (pG k) := fun k hk =>
-  pp_of (band (Orb.allN_iff.1 (band ch799103_bpd).1 k hk)).1
+  pp_of (CFSG.and_of (Orb.allN_iff.1 (CFSG.and_of ch799103_bpd).1 k hk)).1
 
 theorem pp_dK : ∀ k < 4, PP 1365 11 (dK k) := fun k hk =>
-  pp_of (band (Orb.allN_iff.1 (band ch799103_bpd).2 k hk)).1
+  pp_of (CFSG.and_of (Orb.allN_iff.1 (CFSG.and_of ch799103_bpd).2 k hk)).1
 
-theorem PL_len : PL.length = 27 := Nat.eq_of_beq_eq_true (band ch799103_bpl).2
+theorem PL_len : PL.length = 27 := Nat.eq_of_beq_eq_true (CFSG.and_of ch799103_bpl).2
 
 theorem pL_facts : ∀ i < 27, PP 1365 11 (pL i) ∧
     toPerm 1365 11 (pL i) ∈ Subgroup.closure (gens 1365 11 pG 2) := fun i hi => by
   have hr : PL.getD i (0, 0, 0, 0) ∈ PL := by
     rw [List.getD_eq_getElem _ _ (by rw [PL_len]; exact hi)]
     exact List.getElem_mem _
-  exact (mulRecK_sound g24sz pp_pG (band ch799103_bpl).1).1 _ hr
+  exact (mulRecK_sound g24sz pp_pG (CFSG.and_of ch799103_bpl).1).1 _ hr
 
 noncomputable abbrev gP3 : Subgroup Pm := Subgroup.closure (gens 1365 11 pG 2)
 
@@ -71,8 +69,8 @@ theorem mem_P3_iff {x : Pm} (hx : x ∈ gP3) : ∃ i < 27, toPerm 1365 11 (pL i)
     rintro _ ⟨k, hk, rfl⟩ t ht
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 ht
     have hi' : i < 27 := Finset.mem_range.1 hi
-    obtain ⟨hlt, he⟩ := band (Orb.allN_iff.1 (Orb.allN_iff.1 ch799103_bcl i hi') k hk)
-    have hc := lt_of_blt hlt
+    obtain ⟨hlt, he⟩ := CFSG.and_of (Orb.allN_iff.1 (Orb.allN_iff.1 ch799103_bcl i hi') k hk)
+    have hc := CFSG.KS.Co2LE.blt_lt' hlt
     refine Finset.mem_image.2 ⟨_, Finset.mem_range.2 hc, ?_⟩
     rw [← eq_of_beq he, toPerm_mulG (pp_pG k hk) (pL_facts i hi').1]
   have h0 := pL_facts 0 (by norm_num)
@@ -84,7 +82,7 @@ theorem mem_P3_iff {x : Pm} (hx : x ∈ gP3) : ∃ i < 27, toPerm 1365 11 (pL i)
 
 theorem card_P3 : Nat.card gP3 = 27 := by
   classical
-  refine le_antisymm ?_ (PL_len ▸ le_card_of_mulRecK g24sz pp_pG (band ch799103_bpl).1)
+  refine le_antisymm ?_ (PL_len ▸ le_card_of_mulRecK g24sz pp_pG (CFSG.and_of ch799103_bpl).1)
   have hsub : (gP3 : Set Pm) ⊆ ↑((Finset.range 27).image fun i => toPerm 1365 11 (pL i)) :=
     fun x hx => by
       obtain ⟨i, hi, rfl⟩ := mem_P3_iff hx
@@ -99,10 +97,10 @@ theorem card_P3 : Nat.card gP3 = 27 := by
 theorem cube_pL {i : Nat} (hi : i < 27) :
     toPerm 1365 11 (pL i) ^ 2 = toPerm 1365 11 (pL (SQ.getD i 0)) ∧
       toPerm 1365 11 (pL i) ^ 3 = 1 := by
-  obtain ⟨h12, h3⟩ := band (Orb.allN_iff.1 ch799103_bsq i hi)
-  obtain ⟨h1, h2⟩ := band h12
+  obtain ⟨h12, h3⟩ := CFSG.and_of (Orb.allN_iff.1 ch799103_bsq i hi)
+  obtain ⟨h1, h2⟩ := CFSG.and_of h12
   have p := (pL_facts i hi).1
-  have q := (pL_facts _ (lt_of_blt h1)).1
+  have q := (pL_facts _ (CFSG.KS.Co2LE.blt_lt' h1)).1
   have e2 := eq_of_beq h2
   rw [toPerm_mulG p p] at e2
   have e3 := eq_of_beq h3
@@ -114,7 +112,7 @@ theorem cube_pL {i : Nat} (hi : i < 27) :
 theorem P3_le : gP3 ≤ twoBD := by
   rw [Subgroup.closure_le]
   rintro _ ⟨k, hk, rfl⟩
-  exact mem_D_of_inDK (pp_pG k hk) (band (Orb.allN_iff.1 (band ch799103_bpd).1 k hk)).2
+  exact mem_D_of_inDK (pp_pG k hk) (CFSG.and_of (Orb.allN_iff.1 (CFSG.and_of ch799103_bpd).1 k hk)).2
 
 theorem exists_conj_le_P3 {E : Subgroup Pm} (hED : E ≤ twoBD) (hE9 : Nat.card E = 9) :
     ∃ g ∈ twoBD, E.map (MulAut.conj g).toMonoidHom ≤ gP3 := by
@@ -200,9 +198,9 @@ theorem exists_conj_eq_E0_of_le {F : Subgroup Pm} (hFP : F ≤ gP3) (hF9 : Nat.c
   obtain ⟨j, hj, rfl⟩ := mem_P3_iff (hFP hyF)
   have pi := (pL_facts i hi).1
   have pj := (pL_facts j hj).1
-  obtain ⟨hcj12, hcj⟩ := band ch799103_bcj
-  obtain ⟨hpo, -⟩ := band hcj12
-  have hPO : PO < 1365 := lt_of_blt hpo
+  obtain ⟨hcj12, hcj⟩ := CFSG.and_of ch799103_bcj
+  obtain ⟨hpo, -⟩ := CFSG.and_of hcj12
+  have hPO : PO < 1365 := CFSG.KS.Co2LE.blt_lt' hpo
   have h' := Orb.allN_iff.1 (Orb.allN_iff.1 ch799103_bpairs i hi) j hj
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at h'
   rcases h' with ((((h' | h') | h') | h') | h') | h'
@@ -218,7 +216,7 @@ theorem exists_conj_eq_E0_of_le {F : Subgroup Pm} (hFP : F ≤ gP3) (hF9 : Nat.c
   rw [List.any_eq_true] at h'
   obtain ⟨k, hk, hk'⟩ := h'
   rw [List.mem_range] at hk
-  obtain ⟨hki, hkj⟩ := band hk'
+  obtain ⟨hki, hkj⟩ := CFSG.and_of hk'
   have hconj : ∀ m (hm : m < 27), Nat.blt (CJ.getD (Nat.add (Nat.mul 27 k) m) 9) 9 = true →
       toPerm 1365 11 (dK k) * toPerm 1365 11 (pL m) * (toPerm 1365 11 (dK k))⁻¹ ∈ gE0 := by
     intro m hm hlt
@@ -239,11 +237,11 @@ theorem exists_conj_eq_E0_of_le {F : Subgroup Pm} (hFP : F ≤ gP3) (hF9 : Nat.c
       rw [Nat.blt_eq] at hlt
       omega
     · rw [← toPerm_conjP (pp_dK k hk) (pL_facts m hm).1, eq_of_beq e]
-      exact e9_mem (lt_of_blt hlt)
+      exact e9_mem (CFSG.KS.Co2LE.blt_lt' hlt)
   have hdx := hconj i hi hki
   have hdy := hconj j hj hkj
   have hdD : toPerm 1365 11 (dK k) ∈ twoBD :=
-    mem_D_of_inDK (pp_dK k hk) (band (Orb.allN_iff.1 (band ch799103_bpd).2 k hk)).2
+    mem_D_of_inDK (pp_dK k hk) (CFSG.and_of (Orb.allN_iff.1 (CFSG.and_of ch799103_bpd).2 k hk)).2
   refine ⟨_, hdD, ?_⟩
   set x := toPerm 1365 11 (pL i)
   set y := toPerm 1365 11 (pL j)

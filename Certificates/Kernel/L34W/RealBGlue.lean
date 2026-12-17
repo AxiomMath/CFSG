@@ -6,6 +6,7 @@ public import Certificates.Kernel.L34W.Glue
 public import Certificates.Kernel.L34W.OutCov
 public import Certificates.Kernel.LocalComp.L34Cert
 public import CFSG.Certificates.Kernel.L34W.RealBSound
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -54,16 +55,16 @@ theorem c6OK_true : c6OK = true := by
 theorem repS_found {i : ℕ} (hi : i < 36) (h : repSK GT L34S.T i = true) :
     found (indexOf (pts 42 6 20160 L34S.T)) (pts 42 6 20160 L34S.T) (repTab i) = true := by
   unfold repSK at h
-  rw [strictB_eq', notB_eq', Bool.not_eq_true'] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KC.O8.PA.ctNotB_eq, Bool.not_eq_true'] at h
   rw [(repK_eq gensG hi).2]
   by_contra hne
   have h1 : ∀ q < 20160, notB (Nat.beq (L34S.T q) (repK GT i)) = true := by
     intro q hq
-    rw [notB_eq', Bool.not_eq_true']
+    rw [CFSG.KC.O8.PA.ctNotB_eq, Bool.not_eq_true']
     cases hq' : Nat.beq (L34S.T q) (repK GT i)
     · rfl
     · exact absurd (by unfold pts; exact found_pts hq (Nat.eq_of_beq_eq_true hq')) hne
-  exact absurd ((allN_iff'.2 h1).symm.trans h) (by decide)
+  exact absurd ((Orb.allN_iff.2 h1).symm.trans h) (by decide)
 
 theorem repS_found_at {i q : ℕ} (hi : i < 36) (hq : q < 20160)
     (h : Nat.beq (L34S.T q) (repK GT i) = true) :

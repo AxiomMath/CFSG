@@ -148,8 +148,8 @@ theorem un_triEmb_fieldActor_nine [Finite K₄] {σ₄ ε : K₄ ≃+* K₄}
     RingHom.ext fun c => by simp [hσ₄, iterateFrobenius_def, map_pow]
   have h1 : triEmb K₄ σ₄ L (fieldActor (t := TwistTag.D4) σ₄ ε y) =
       Units.map (entrywiseHom (iterateFrobenius L p (9 * f))) (triEmb K₄ σ₄ L y) := by
-    rw [triEmb_apply, triEmb_apply, coe_fieldActor, units_map_entrywiseHom_eq_baseChangeGL,
-      units_map_entrywiseHom_eq_baseChangeGL, CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL,
+    rw [triEmb_apply, triEmb_apply, coe_fieldActor, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomm9]
   rw [h1]
   exact un_frob_nine _ (triEmb_fixed _ hcomm4 y)
@@ -282,7 +282,7 @@ theorem un_diag_matrix [Finite K₄] (σ₄ : K₄ ≃+* K₄) (b₄ : K₄ˣ) (
     (s₄ : ModGL TwistTag.D4.tag K₄) = rootDiagUnit TwistTag.D4.tag ![1, 1, b₄, 1] := by
   refine baseChangeGL_injective (algebraMap K₄ L) ?_
   rw [← triEmb_apply (σ := σ₄), hs₄]
-  refine Eq.trans ?_ (baseChangeGL_rootDiagUnit (algebraMap K₄ L) (τ := TwistTag.D4.tag)
+  refine Eq.trans ?_ (SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (algebraMap K₄ L) (τ := TwistTag.D4.tag)
     ![1, 1, b₄, 1]).symm
   congr 1
   funext i

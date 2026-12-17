@@ -13,6 +13,8 @@ import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsAlt
 import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsHatSixCore
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCOut
 import CFSG.HardMathSupport.Solomon.LocalBalance.ONFacts
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Rank_3
 
 public section
 
@@ -176,7 +178,7 @@ theorem rank_sub_one_eq_of_central_covers {Y : Type} [Group Y] [Finite Y] {m : �
   have hodd : Odd (Nat.card (Subgroup.center (SUG m))) :=
     odd_natCard_of_le_center_SU SUσ le_rfl
   have hγs : γ t = s :=
-    CFSG.SeitzReduction.F4Pilot.eq_of_mk_eq_of_mul_self_eq_one hodd hγt2 hs2 hγt
+    CFSG.eq_of_mk_eq_of_mul_self_eq_one hodd hγt2 hs2 hγt
   rw [← hγs]
   exact (rckSU_rank_mulAut_sub_one hm γ t).symm
 
@@ -231,7 +233,7 @@ theorem rank_eq_two_of_shortAt_of_central_cover
   have hs2 : s * s = 1 := by
     rw [← hφt, ← map_mul, ht2, map_one]
   have hrsq : r * r = 1 := by simpa [pow_two] using hr2
-  have hsr : s = r := CFSG.SeitzReduction.F4Pilot.eq_of_mk_eq_of_mul_self_eq_one
+  have hsr : s = r := CFSG.eq_of_mk_eq_of_mul_self_eq_one
     hoddJ hs2 hrsq hs
   have hφtr : φ t = r := hφt.trans hsr
   have ht1 : t ≠ 1 := by

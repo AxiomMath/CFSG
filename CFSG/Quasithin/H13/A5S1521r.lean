@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.HMathieuStatements
 public import CFSG.Quasithin.Background.D2Involutions
 public import CFSG.Quasithin.Background.D2Misc
 public import CFSG.Quasithin.Background.A1aFStar
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -35,11 +36,6 @@ variable {V : Type} [CommGroup V] [Finite V]
   (∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ∧
     ∃ π : ↥(StatedSL 3 F) →* ↥L, Function.Surjective π) ∨
   ∃ A : Subgroup (MulAut V), Rows1321Remaining G L A
-
-theorem card_field_ne_one (K : Type) [Field K] [Finite K] : Nat.card K ≠ 1 := by
-  intro h
-  have := Finite.one_lt_card (α := K)
-  omega
 
 omit [Finite V] in
 theorem not_binaryNaturalSp4_zero (H : Subgroup (MulAut V)) : ¬ BinaryNaturalSp4 H ⊤ ⊥ 0 := by

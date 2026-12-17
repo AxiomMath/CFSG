@@ -43,7 +43,7 @@ theorem subgroupOf_inf_center_eq_bot_of_o2Trivial {W : Type} [CommGroup W] [Fini
         · intro x hx
           obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.1 hx
           simpa using hA.2 x'.1 (Subgroup.mem_subgroupOf.1 hx'.1)
-      exact E3.isPGroup_of_isElemAbelian2 hPel
+      exact IsElemAbelian2.isPGroup hPel
   have hP'bot : A' ⊓ Z = ⊥ := by
     apply Subgroup.map_injective L.subtype_injective
     rw [Subgroup.map_bot]

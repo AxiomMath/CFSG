@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2NSBFData
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBFTwist
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBFLemC
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBKFlipD
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 

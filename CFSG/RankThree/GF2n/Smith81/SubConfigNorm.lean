@@ -6,6 +6,7 @@ import CFSG.RankThree.GF2n.Smith81.SubConfigOrders
 import CFSG.RankThree.GF2n.Stroth80.Sec7EndClassical
 import CFSG.RankThree.GF2n.Smith81.InspOrth
 import CFSG.Adapters.StatedQuasisimple
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -170,7 +171,7 @@ theorem card_quot_dvd_or_eq_of_prod (hc : Ctx M Q Z B) (hQN : Q ≤ Nt M (LB M Q
     [Group Bg] [Finite A] [Finite Bg] [IsSimpleGroup Bg]
     (eAB : ↥S ⧸ (SubCfgQ M Q Z (Nt M (LB M Q B) t)).subgroupOf S ≃* A × Bg) :
     Nat.card X ∣ Nat.card A ∨ Nat.card X = Nat.card Bg := by
-  have hRH := Rt_le_H0 hc t
+  have hRH := Ctx.Rt_le_H0 hc t
   let ψ : ↥S →* A × Bg := eAB.toMonoidHom.comp (QuotientGroup.mk' _)
   have hψ : ψ.ker = (SubCfgQ M Q Z (Nt M (LB M Q B) t)).subgroupOf S := by
     ext x
@@ -200,7 +201,7 @@ theorem card_quot_of_SL (hc : Ctx M Q Z B) (hQN : Q ≤ Nt M (LB M Q B) t)
     (hφk : φ.ker = (SubCfgQ M Q Z (Nt M (LB M Q B) t)).subgroupOf S) :
     Nat.card X ∣ Nat.card (GL (Fin n) K) ∧
       (3 ≤ n → Nat.card X = Nat.card (Matrix.SpecialLinearGroup (Fin n) K)) := by
-  have hRH := Rt_le_H0 hc t
+  have hRH := Ctx.Rt_le_H0 hc t
   have hker := ker_rho hRH hRS φ hQN hφk
   have eR : ↥(rho hRH hRS φ).range ≃* X := (rhoRangeEquiv _ _ hker).trans e
   refine ⟨?_, fun hn3 => ?_⟩
@@ -285,7 +286,7 @@ theorem subConfigE4_main (hc : Ctx M Q Z B) (h4 : CaseE4 M Q Z B t)
     interval_cases f <;> norm_num at h4
   obtain ⟨hQN, -⟩ := card_subCfgQ_of hc hN17
   obtain ⟨hn, K, _, _, hK, ⟨e⟩⟩ := hR
-  have := Timmesfeld.ClassicalOrders.charP_two_of_card_eq (hK.trans hf)
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK.trans hf)
   have hK4 : 4 ≤ Nat.card K := hK ▸ hc.hyp.q4
   obtain ⟨hΩs, h16, -⟩ := endg_omegaPlus_facts (K := K) hK4 (m := 4) (by norm_num)
   have hΩp := CFSG.LieType.Universal.Spin.isPerfect_statedOmega_quadPlus (K := K) (n := 4)
@@ -310,7 +311,7 @@ theorem subConfigE4_main (hc : Ctx M Q Z B) (h4 : CaseE4 M Q Z B t)
     linarith
   have hd17 : 17 ≤ d + 1 := Nat.le_of_dvd (by omega) h17
   have hgf : g ≤ f := by nlinarith
-  have hRH := Rt_le_H0 hc t
+  have hRH := Ctx.Rt_le_H0 hc t
   have hR'M := bar_Rt_le_subCfgM (Q := Q) (Z := Z) (M := M) (LB M Q B) t
   have hRC := bar_Rt_centralizes hc t hF hΩp e
   have hRH' : bar (H0 M Z) Q (Rt M (LB M Q B) t) ≤
@@ -323,7 +324,7 @@ theorem subConfigE4_main (hc : Ctx M Q Z B) (h4 : CaseE4 M Q Z B t)
   have hQS : SubCfgQ M Q Z (Nt M (LB M Q B) t) ≤
       Lgen (SubCfgM M Q Z (Nt M (LB M Q B) t))
         (LB (SubCfgM M Q Z (Nt M (LB M Q B) t)) (SubCfgQ M Q Z (Nt M (LB M Q B) t)) B') :=
-    le_sup_left.trans (le_Lgen_self _ _)
+    le_sup_left.trans (le_Lgen_aux _ _)
   have hdich := dichotomy ((Nt M (LB M Q B) t).subgroupOf (Rt M (LB M Q B) t)) (barMap hRH)
     (barMap_surjective hRH) (fun x => (barMap_mem_bar_iff hRH hQN x).trans
       Subgroup.mem_subgroupOf.symm) hQS hR'M hNorm hNS
@@ -349,7 +350,7 @@ theorem subConfigE4_main (hc : Ctx M Q Z B) (h4 : CaseE4 M Q Z B t)
       have : Finite A := Finite.of_equiv _ eA.symm.toEquiv
       have : Finite Bg := Finite.of_equiv _ eB.symm.toEquiv
       have hKB' : Nat.card KB = 2 ^ g := hKB.trans hg
-      have := Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKB'
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKB'
       have : IsSimpleGroup Bg := @MulEquiv.isSimpleGroup _ _ _ _
         (endg_omegaPlus_facts (K := KB) (by rw [hKB']; exact hg ▸ hq'4) (by omega)).1 eB
       rcases card_quot_dvd_or_eq_of_prod hc hQN e hNorm hRS eAB with hA | hB
@@ -370,7 +371,7 @@ theorem subConfigE4_main (hc : Ctx M Q Z B) (h4 : CaseE4 M Q Z B t)
       have : Finite A := Finite.of_equiv _ eA.symm.toEquiv
       have : Finite Bg := Finite.of_equiv _ eB.symm.toEquiv
       have hKB' : Nat.card KB = 2 ^ g := hKB.trans hg
-      have := Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKB'
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKB'
       have : IsSimpleGroup Bg := @MulEquiv.isSimpleGroup _ _ _ _
         (endg_omegaMinus_facts (K := KB) (by rw [hKB']; exact hg ▸ hq'4) hm2 hirr).1 eB
       rcases card_quot_dvd_or_eq_of_prod hc hQN e hNorm hRS eAB with hA | hB
@@ -447,7 +448,7 @@ theorem subConfigE5_main (hc : Ctx M Q Z B) (h5 : CaseE5 M Q Z B t)
     interval_cases f <;> norm_num at h4
   obtain ⟨hQN, -⟩ := card_subCfgQ_of hc hN33
   obtain ⟨hn, K, _, _, hK, ⟨e⟩⟩ := hR
-  have := Timmesfeld.ClassicalOrders.charP_two_of_card_eq (hK.trans hf)
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK.trans hf)
   have hK4 : 4 ≤ Nat.card K := hK ▸ hc.hyp.q4
   obtain ⟨hΩs, h16, -⟩ := endg_omegaPlus_facts (K := K) hK4 (m := 6) (by norm_num)
   have hΩp := CFSG.LieType.Universal.Spin.isPerfect_statedOmega_quadPlus (K := K) (n := 6)
@@ -472,7 +473,7 @@ theorem subConfigE5_main (hc : Ctx M Q Z B) (h5 : CaseE5 M Q Z B t)
     linarith
   have hd11 : 11 ≤ d + 1 := Nat.le_of_dvd (by omega) h11
   have hgf : g ≤ 3 * f := by nlinarith
-  have hRH := Rt_le_H0 hc t
+  have hRH := Ctx.Rt_le_H0 hc t
   have hR'M := bar_Rt_le_subCfgM (Q := Q) (Z := Z) (M := M) (LB M Q B) t
   have hRC := bar_Rt_centralizes hc t hF hΩp e
   have hRH' : bar (H0 M Z) Q (Rt M (LB M Q B) t) ≤
@@ -485,7 +486,7 @@ theorem subConfigE5_main (hc : Ctx M Q Z B) (h5 : CaseE5 M Q Z B t)
   have hQS : SubCfgQ M Q Z (Nt M (LB M Q B) t) ≤
       Lgen (SubCfgM M Q Z (Nt M (LB M Q B) t))
         (LB (SubCfgM M Q Z (Nt M (LB M Q B) t)) (SubCfgQ M Q Z (Nt M (LB M Q B) t)) B') :=
-    le_sup_left.trans (le_Lgen_self _ _)
+    le_sup_left.trans (le_Lgen_aux _ _)
   have hdich := dichotomy ((Nt M (LB M Q B) t).subgroupOf (Rt M (LB M Q B) t)) (barMap hRH)
     (barMap_surjective hRH) (fun x => (barMap_mem_bar_iff hRH hQN x).trans
       Subgroup.mem_subgroupOf.symm) hQS hR'M hNorm hNS
@@ -512,7 +513,7 @@ theorem subConfigE5_main (hc : Ctx M Q Z B) (h5 : CaseE5 M Q Z B t)
       have : Finite A := Finite.of_equiv _ eA.symm.toEquiv
       have : Finite Bg := Finite.of_equiv _ eB.symm.toEquiv
       have hKB' : Nat.card KB = 2 ^ g := hKB.trans hg
-      have := Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKB'
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKB'
       have : IsSimpleGroup Bg := @MulEquiv.isSimpleGroup _ _ _ _
         (endg_omegaPlus_facts (K := KB) (by rw [hKB']; exact hg ▸ hq'4) hm3).1 eB
       rcases card_quot_dvd_or_eq_of_prod hc hQN e hNorm hRS eAB with hA | hB
@@ -528,7 +529,7 @@ theorem subConfigE5_main (hc : Ctx M Q Z B) (h5 : CaseE5 M Q Z B t)
       have : Finite A := Finite.of_equiv _ eA.symm.toEquiv
       have : Finite Bg := Finite.of_equiv _ eB.symm.toEquiv
       have hKB' : Nat.card KB = 2 ^ g := hKB.trans hg
-      have := Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKB'
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKB'
       have : IsSimpleGroup Bg := @MulEquiv.isSimpleGroup _ _ _ _
         (endg_omegaMinus_facts (K := KB) (by rw [hKB']; exact hg ▸ hq'4) hm2 hirr).1 eB
       rcases card_quot_dvd_or_eq_of_prod hc hQN e hNorm hRS eAB with hA | hB

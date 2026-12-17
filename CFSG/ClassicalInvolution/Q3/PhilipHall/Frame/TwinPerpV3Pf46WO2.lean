@@ -110,7 +110,7 @@ theorem exists_inverting {K K' K₃ : Subgroup Y} {u₁ u₂ u₃ : Y} (hStd : V
   have hzK' := hd.hzK'
   obtain ⟨e⟩ := members_q8_of_isPGroup hStd.perp h2g K hd.mem
   have hu₁ := hd.hu₁
-  have hsq : u₁ * u₁ = t := T7A.sq_eq_of_orderOf_four hz hu₁.1 hu₁.2
+  have hsq : u₁ * u₁ = t := U4.mul_self_eq_of_orderOf_four hz hu₁.1 hu₁.2
   have hq : ∀ a : QuaternionGroup 2, a ^ 2 ≠ 1 → ∃ b : QuaternionGroup 2, b * a * b⁻¹ = a⁻¹ := by
     decide +kernel
   have ha2 : (e ⟨u₁, hu₁.1⟩) ^ 2 ≠ 1 := by

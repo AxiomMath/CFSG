@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Recognition.LyonsAS4Centr
 public import CFSG.Sporadic.Recognition.LyonsAS4Two
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -134,7 +135,7 @@ theorem zpow_eq_one_of_conj_mul (D : LyData G t ρ) {x₁ x₂ x₃ : ↥(centra
     D.cover.commute_of_rho_commute_pow_three S.pow₁
       (by rw [S.rho₁, S.rho₂]; exact disjoint_x1p_x2p.commute.symm.eq)
   have hu : (ρ x₂).cycleType = {3} := by rw [S.rho₂, cycleType_x2p]
-  rcases zpow_cases hX3 k with h1 | h1 | h1
+  rcases zpow_eq_of_pow_three hX3 k with h1 | h1 | h1
   · exact h1
   · exfalso
     rw [h1] at hm
@@ -180,3 +181,34 @@ end LyData
 end Setup
 
 end CFSG.Sporadic.Recognition.LyonsSims
+
+end
+
+namespace CFSG.Sporadic.Recognition.LyonsSims.Ly0
+open Equiv
+open Equiv.Perm
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {ρ : ↥(centralizer ({t} : Set G)) →* Perm (Fin 11)} {x₁ : ↥(centralizer ({t} : Set G))} {x₂ : ↥(centralizer ({t} : Set G))} {x₃ : ↥(centralizer ({t} : Set G))}
+
+omit [Finite G] in
+public theorem x₁_pow_three (S : LyStd ρ x₁ x₂ x₃) : (x₁ : G) ^ 3 = 1 := by
+  have := congrArg Subtype.val S.pow₁
+  simpa using this
+
+end CFSG.Sporadic.Recognition.LyonsSims.Ly0
+
+namespace CFSG.Sporadic.Recognition.LyonsSims.Ly0
+open Equiv
+open Equiv.Perm
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {ρ : ↥(centralizer ({t} : Set G)) →* Perm (Fin 11)} {x₁ : ↥(centralizer ({t} : Set G))} {x₂ : ↥(centralizer ({t} : Set G))} {x₃ : ↥(centralizer ({t} : Set G))}
+
+omit [Finite G] in
+public theorem x₁_ne_one (S : LyStd ρ x₁ x₂ x₃) : (x₁ : G) ≠ 1 := by
+  intro h
+  have : x₁ = 1 := Subtype.ext h
+  have h2 := S.rho₁
+  rw [this, map_one] at h2
+  exact absurd h2 (by decide)
+
+end CFSG.Sporadic.Recognition.LyonsSims.Ly0

@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Certificate11001
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,7 +34,7 @@ theorem rootCount_two_of_table {G : Type*} [Group G] {N : ℕ} {mul : Fin N → 
     {mulN : ℕ → ℕ → ℕ} (hmul : ∀ x y, (mul x y : ℕ) = mulN x y) {enc : Fin N ≃ G}
     (h : IsTableModel mul enc) (z : Fin N) :
     rootCount 2 (enc z) = (List.range N).countP fun x => mulN x x == z := by
-  rw [IsTableModel.rootCount_two h, ← card_fin_subtype_eq_countP]
+  rw [IsTableModel.rootCount_two h, ← card_fin_subtype_eq_countP']
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
   rw [Fin.ext_iff, hmul, beq_iff_eq]
 
@@ -40,51 +42,32 @@ theorem rootCount_four_of_table {G : Type*} [Group G] {N : ℕ} {mul : Fin N →
     {mulN : ℕ → ℕ → ℕ} (hmul : ∀ x y, (mul x y : ℕ) = mulN x y) {enc : Fin N ≃ G}
     (h : IsTableModel mul enc) (z : Fin N) :
     rootCount 4 (enc z) = (List.range N).countP fun x => mulN (mulN x x) (mulN x x) == z := by
-  rw [IsTableModel.rootCount_four h, ← card_fin_subtype_eq_countP]
+  rw [IsTableModel.rootCount_four h, ← card_fin_subtype_eq_countP']
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
   rw [Fin.ext_iff, hmul, hmul, beq_iff_eq]
 
 theorem card_center_of_check {G : Type*} [Group G] {N : ℕ} {enc : Fin N ≃ G}
     (hc : ∀ z : Fin N, enc z ∈ Subgroup.center G ↔ isCentralLabel z = true) :
     Nat.card (Subgroup.center G) = (List.range N).countP isCentralLabel := by
-  rw [← card_fin_subtype_eq_countP]
+  rw [← card_fin_subtype_eq_countP']
   exact (Nat.card_congr (enc.subtypeEquiv fun z => (hc z).symm)).symm
 
-theorem isElementaryAbelian_center_of {G : Type*} [Group G]
-    (h : ∀ w ∈ Subgroup.center G, w ^ 2 = 1) : IsElementaryAbelian 2 (Subgroup.center G) where
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun w =>
-    Subtype.ext (by simpa using h w w.2)
-
 theorem star_val (x y : Fin 128) : (star x y : ℕ) = starN x y := rfl
-
-theorem centerCheck_R : centerCheckN 128 starN = true :=
-  Certificates.certificate11001.1
 
 theorem mem_center_R (w : R) :
     w ∈ Subgroup.center R ↔ w = encR 0 ∨ w = encR 27 ∨ w = encR 64 ∨ w = encR 91 := by
   obtain ⟨z, rfl⟩ := encR.surjective w
-  rw [center_of_check (by norm_num) star_val isTableModel_star centerCheck_R z,
+  rw [center_of_check (by norm_num) star_val isTableModel_star CertificateChecks.Batch11001.centerCheck_R_0 z,
     encR.injective.eq_iff, encR.injective.eq_iff, encR.injective.eq_iff, encR.injective.eq_iff]
   unfold isCentralLabel
   simp only [Bool.or_eq_true, beq_iff_eq, Fin.ext_iff, or_assoc]
   exact Iff.rfl
 
-theorem rootCounts_R_check :
-    ((List.range 128).countP fun x => starN x x == 27) = 0 ∧
-    ((List.range 128).countP fun x => starN (starN x x) (starN x x) == 27) = 0 ∧
-    ((List.range 128).countP fun x => starN x x == 64) = 24 ∧
-    ((List.range 128).countP fun x => starN (starN x x) (starN x x) == 64) = 0 ∧
-    ((List.range 128).countP fun x => starN x x == 91) = 24 ∧
-    ((List.range 128).countP fun x => starN (starN x x) (starN x x) == 91) = 32 ∧
-    starN 27 27 = 0 ∧ starN 64 64 = 0 ∧ starN 91 91 = 0 ∧
-    (List.range 128).countP isCentralLabel = 4 :=
-  Certificates.certificate11001.2.1
-
 theorem rootCounts_R :
     (rootCount 2 (encR 27), rootCount 4 (encR 27)) = (0, 0) ∧
     (rootCount 2 (encR 64), rootCount 4 (encR 64)) = (24, 0) ∧
     (rootCount 2 (encR 91), rootCount 4 (encR 91)) = (24, 32) := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ := rootCounts_R_check
+  obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ := CertificateChecks.Batch11001.rootCounts_R_check_1
   simp only [rootCount_two_of_table star_val isTableModel_star,
     rootCount_four_of_table star_val isTableModel_star]
   exact ⟨Prod.ext h1 h2, Prod.ext h3 h4, Prod.ext h5 h6⟩
@@ -95,15 +78,15 @@ theorem sq_encR {z : Fin 128} (hz : starN z z = 0) : encR z ^ 2 = 1 := by
 
 theorem center_R_elementary :
     IsElementaryAbelian 2 (Subgroup.center R) ∧ Nat.card (Subgroup.center R) = 4 := by
-  obtain ⟨-, -, -, -, -, -, h27, h64, h91, hc⟩ := rootCounts_R_check
-  refine ⟨isElementaryAbelian_center_of fun w hw => ?_, ?_⟩
+  obtain ⟨-, -, -, -, -, -, h27, h64, h91, hc⟩ := CertificateChecks.Batch11001.rootCounts_R_check_1
+  refine ⟨J2Cover.Rigid.isElementaryAbelian_center_of fun w hw => ?_, ?_⟩
   · rcases (mem_center_R w).1 hw with rfl | rfl | rfl | rfl
     · rw [encR_zero, one_pow]
     · exact sq_encR h27
     · exact sq_encR h64
     · exact sq_encR h91
   · rw [card_center_of_check (center_of_check (by norm_num) star_val isTableModel_star
-      centerCheck_R), hc]
+      CertificateChecks.Batch11001.centerCheck_R_0), hc]
 
 theorem encR_ne_one {z : Fin 128} (hz : z ≠ 0) : encR z ≠ 1 := by
   rw [← encR_zero]
@@ -230,48 +213,22 @@ theorem isTableModel_tmul (ε : ZMod 2) : IsTableModel (tmul ε.val) (encT ε) :
     rw [← Nat.cast_add]
     exact zmod2_eq_of_mod (Nat.mod_mod _ _)
 
-theorem centerCheck_T (ε : ZMod 2) : centerCheckN 256 (tmulN ε.val) = true :=
-  Certificates.certificate11001.2.2.1 ε
-
 theorem mem_center_T (ε : ZMod 2) (w : T ε) :
     w ∈ Subgroup.center (T ε) ↔
       w = encT ε 0 ∨ w = encT ε 27 ∨ w = encT ε 64 ∨ w = encT ε 91 := by
   obtain ⟨z, rfl⟩ := (encT ε).surjective w
-  rw [center_of_check (by norm_num) (tmul_val _) (isTableModel_tmul ε) (centerCheck_T ε) z,
+  rw [center_of_check (by norm_num) (tmul_val _) (isTableModel_tmul ε) (CertificateChecks.Batch11001.centerCheck_T_2 ε) z,
     (encT ε).injective.eq_iff, (encT ε).injective.eq_iff, (encT ε).injective.eq_iff,
     (encT ε).injective.eq_iff]
   unfold isCentralLabel
   simp only [Bool.or_eq_true, beq_iff_eq, Fin.ext_iff, or_assoc]
   exact Iff.rfl
 
-theorem rootCounts_T0_check :
-    ((List.range 256).countP fun x => tmulN 0 x x == 27) = 0 ∧
-    ((List.range 256).countP fun x => tmulN 0 (tmulN 0 x x) (tmulN 0 x x) == 27) = 0 ∧
-    ((List.range 256).countP fun x => tmulN 0 x x == 64) = 24 ∧
-    ((List.range 256).countP fun x => tmulN 0 (tmulN 0 x x) (tmulN 0 x x) == 64) = 32 ∧
-    ((List.range 256).countP fun x => tmulN 0 x x == 91) = 40 ∧
-    ((List.range 256).countP fun x => tmulN 0 (tmulN 0 x x) (tmulN 0 x x) == 91) = 32 :=
-  Certificates.certificate11001.2.2.2.1
-
-theorem rootCounts_T1_check :
-    ((List.range 256).countP fun x => tmulN 1 x x == 27) = 16 ∧
-    ((List.range 256).countP fun x => tmulN 1 (tmulN 1 x x) (tmulN 1 x x) == 27) = 0 ∧
-    ((List.range 256).countP fun x => tmulN 1 x x == 64) = 40 ∧
-    ((List.range 256).countP fun x => tmulN 1 (tmulN 1 x x) (tmulN 1 x x) == 64) = 32 ∧
-    ((List.range 256).countP fun x => tmulN 1 x x == 91) = 24 ∧
-    ((List.range 256).countP fun x => tmulN 1 (tmulN 1 x x) (tmulN 1 x x) == 91) = 32 :=
-  Certificates.certificate11001.2.2.2.2.1
-
-theorem squares_T_check (ε : ZMod 2) :
-    tmulN ε.val 27 27 = 0 ∧ tmulN ε.val 64 64 = 0 ∧ tmulN ε.val 91 91 = 0 ∧
-    (List.range 256).countP isCentralLabel = 4 :=
-  Certificates.certificate11001.2.2.2.2.2 ε
-
 theorem rootCounts_T0 :
     (rootCount 2 (encT 0 27), rootCount 4 (encT 0 27)) = (0, 0) ∧
     (rootCount 2 (encT 0 64), rootCount 4 (encT 0 64)) = (24, 32) ∧
     (rootCount 2 (encT 0 91), rootCount 4 (encT 0 91)) = (40, 32) := by
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := rootCounts_T0_check
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := CertificateChecks.Batch11001.rootCounts_T0_check_3
   simp only [rootCount_two_of_table (tmul_val _) (isTableModel_tmul 0),
     rootCount_four_of_table (tmul_val _) (isTableModel_tmul 0)]
   exact ⟨Prod.ext h1 h2, Prod.ext h3 h4, Prod.ext h5 h6⟩
@@ -280,7 +237,7 @@ theorem rootCounts_T1 :
     (rootCount 2 (encT 1 27), rootCount 4 (encT 1 27)) = (16, 0) ∧
     (rootCount 2 (encT 1 64), rootCount 4 (encT 1 64)) = (40, 32) ∧
     (rootCount 2 (encT 1 91), rootCount 4 (encT 1 91)) = (24, 32) := by
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := rootCounts_T1_check
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := CertificateChecks.Batch11001.rootCounts_T1_check_4
   simp only [rootCount_two_of_table (tmul_val _) (isTableModel_tmul 1),
     rootCount_four_of_table (tmul_val _) (isTableModel_tmul 1)]
   exact ⟨Prod.ext h1 h2, Prod.ext h3 h4, Prod.ext h5 h6⟩
@@ -305,15 +262,15 @@ theorem sq_encT (ε : ZMod 2) {z : Fin 256} (hz : tmulN ε.val z z = 0) : encT �
 
 theorem center_T_elementary (ε : ZMod 2) :
     IsElementaryAbelian 2 (Subgroup.center (T ε)) ∧ Nat.card (Subgroup.center (T ε)) = 4 := by
-  obtain ⟨h27, h64, h91, hc⟩ := squares_T_check ε
-  refine ⟨isElementaryAbelian_center_of fun w hw => ?_, ?_⟩
+  obtain ⟨h27, h64, h91, hc⟩ := CertificateChecks.Batch11001.squares_T_check_5 ε
+  refine ⟨J2Cover.Rigid.isElementaryAbelian_center_of fun w hw => ?_, ?_⟩
   · rcases (mem_center_T ε w).1 hw with rfl | rfl | rfl | rfl
     · rw [encT_zero, one_pow]
     · exact sq_encT ε h27
     · exact sq_encT ε h64
     · exact sq_encT ε h91
   · rw [card_center_of_check (center_of_check (by norm_num) (tmul_val _) (isTableModel_tmul ε)
-      (centerCheck_T ε)), hc]
+      (CertificateChecks.Batch11001.centerCheck_T_2 ε)), hc]
 
 theorem aut_fixes_center_T0 (φ : MulAut (T 0)) : ∀ w ∈ Subgroup.center (T 0), φ w = w := by
   obtain ⟨h27, h64, h91⟩ := rootCounts_T0

@@ -24,8 +24,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.LU.Ident
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
@@ -62,12 +60,17 @@ public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.Transfer
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.GH74.Generic.BProg.B1.PilotS4
 import CFSG.GH74.Generic.S3.LeavesFine
 import CFSG.GH74.Generic.S3.Lem37
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+import CFSG.Shared.GH74.Generic.BProg.Stage2Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -104,27 +107,6 @@ theorem mem_normalizer_closure {Kb L : Subgroup X} {t : X} (hKt : ∀ k ∈ Kb, 
   have heq : L = L.map f := Subgroup.eq_of_le_of_card_ge hle (by rw [hcard])
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq.symm
 
-omit [Finite X] in
-theorem mem_normalizer_centralizer {L : Subgroup X} {t : X} (ht : t ∈ normalizer (L : Set X)) :
-    t ∈ normalizer ((centralizer (L : Set X) : Subgroup X) : Set X) := by
-  have key : ∀ {s : X}, s ∈ normalizer (L : Set X) → ∀ c ∈ centralizer (L : Set X),
-      s * c * s⁻¹ ∈ centralizer (L : Set X) := by
-    intro s hs c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro l hl
-    have h1 : s⁻¹ * l * s ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.1 (inv_mem hs) l).1 hl
-      simpa using this
-    have h2 := hc _ h1
-    calc l * (s * c * s⁻¹) = s * ((s⁻¹ * l * s) * c) * s⁻¹ := by group
-      _ = s * (c * (s⁻¹ * l * s)) * s⁻¹ := by rw [h2]
-      _ = s * c * s⁻¹ * l := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key ht c, fun hc => ?_⟩
-  have := key (inv_mem ht) _ hc
-  simpa [mul_assoc] using this
-
 theorem exists_involution_comm {L : Subgroup X} {t : X} (ht : orderOf t = 2)
     (htL : t ∈ normalizer (L : Set X)) {b : X} (hb2 : orderOf b = 2) (hbL : ∀ l ∈ L, b * l = l * b) :
     ∃ a : X, orderOf a = 2 ∧ (∀ l ∈ L, a * l = l * a) ∧ a * t = t * a := by
@@ -133,7 +115,7 @@ theorem exists_involution_comm {L : Subgroup X} {t : X} (ht : orderOf t = 2)
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
   have hPA : zpowers t ≤ normalizer ((centralizer (L : Set X) : Subgroup X) : Set X) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_centralizer htL
+    exact mem_normalizer_centralizer_of_mem_normalizer htL
   have hbC : b ∈ centralizer (L : Set X) :=
     Subgroup.mem_centralizer_iff.2 fun l hl => (hbL l hl).symm
   have hA : Even (Nat.card (centralizer (L : Set X))) := by
@@ -147,7 +129,7 @@ theorem exists_involution_comm {L : Subgroup X} {t : X} (ht : orderOf t = 2)
 theorem isTwoComponent_of_isCompIn {t : X} {Kb : Subgroup X}
     (hKc : IsCompIn (centralizer ({t} : Set X)) Kb) :
     TwoComponents.IsTwoComponent (Kb.subgroupOf (centralizer ({t} : Set X))) :=
-  (TwoThin.isPCompIn_two_iff.1 ⟨hKc.1, isPComponent_two_of_isComponent hKc.2⟩).2
+  (TwoThin.isPCompIn_two_iff.1 ⟨hKc.1, E2.isPComponent_two_of_component hKc.2⟩).2
 
 theorem le_layer_of_isCompIn (hcore : pPrimeCore 2 X = ⊥) {t : X} (ht : orderOf t = 2)
     {Kb : Subgroup X} (hKc : IsCompIn (centralizer ({t} : Set X)) Kb) : Kb ≤ CFSG.layer X :=
@@ -194,7 +176,7 @@ theorem socle_of_noInv (hcore : pPrimeCore 2 X = ⊥) {L : Subgroup X} (hLsub : 
     have hFn : (fittingSubgroup X).Normal := inferInstance
     have hFp : IsPGroup 2 ↥(fittingSubgroup X) :=
       isPGroup_of_nilpotent_normal (fittingSubgroup X) hFn inferInstance hcore
-    obtain ⟨b, hbF, hb2⟩ := Th2.exists_involution_mem hFp hne
+    obtain ⟨b, hbF, hb2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hFp hne
     have hcomm : ⁅fittingSubgroup X, CFSG.layer X⁆ = ⊥ := CFSG.LocalCores.fitting_layer_commute
     refine hno b hb2 fun l hl => ?_
     have h1 := Subgroup.commutator_mem_commutator hbF (hlayerL ▸ hl : l ∈ CFSG.layer X)
@@ -216,18 +198,10 @@ theorem socle_of_noInv (hcore : pPrimeCore 2 X = ⊥) {L : Subgroup X} (hLsub : 
   exact ⟨hlayerL, hFstar, hZ⟩
 
 omit [Finite X] in
-theorem isSimpleGroup_of_center_eq_bot {Q : Type*} [Group Q] (hQ : IsQuasisimple Q)
-    (hZ : center Q = ⊥) : IsSimpleGroup Q := by
-  have hs : IsSimpleGroup (Q ⧸ center Q) := hQ.2.1
-  let e : Q ≃* (Q ⧸ center Q) :=
-    (QuotientGroup.quotientBot (G := Q)).symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  exact e.isSimpleGroup
-
-omit [Finite X] in
 theorem eq_of_isComponent_le {J Λ : Subgroup X} (hJ : IsComponent J) (hΛ : IsComponent Λ)
     (h : J ≤ Λ) : J = Λ := by
   have hsub : (J.subgroupOf Λ).IsSubnormal := hJ.2.subgroupOf
-  rcases quasisimple_subnormal_subgroups hΛ.1 hsub with h1 | h1
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hΛ.1 hsub with h1 | h1
   · exact le_antisymm h (Subgroup.subgroupOf_eq_top.1 h1)
   · exfalso
     have hJperf : ⁅J, J⁆ = J := Subgroup.isPerfect_iff.mp hJ.1.1
@@ -239,7 +213,7 @@ theorem eq_of_isComponent_le {J Λ : Subgroup X} (hJ : IsComponent J) (hΛ : IsC
       have := Subgroup.mem_center_iff.mp
         (h1 (show (⟨k1, h hk1⟩ : ↥Λ) ∈ J.subgroupOf Λ from hk1)) ⟨k2, h hk2⟩
       exact congrArg Subtype.val this
-    exact ne_bot_of_isComponent hJ (by rw [← hJperf, hbot])
+    exact Quasithin.E2.E22N.E111R.ne_bot_of_isComponent' hJ (by rw [← hJperf, hbot])
 
 omit [Finite X] in
 theorem center_eq_bot_of_factor {L L₁ L₂ : Subgroup X} (hL : L = L₁ ⊔ L₂) (hZ : center ↥L = ⊥)
@@ -298,7 +272,7 @@ theorem trichotomy (hcore : pPrimeCore 2 X = ⊥) {t : X} (ht : orderOf t = 2) {
       have hLe : L = Λ := le_antisymm hLΛ hΛL
       refine Or.inl ⟨hFstar, ?_⟩
       rw [hLe] at hZ ⊢
-      exact isSimpleGroup_of_center_eq_bot hΛ.1 hZ
+      exact Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hΛ.1 hZ
     ·
       have ht' : t⁻¹ = t := inv_eq_self_of_orderOf_eq_two ht
       set L₂ : Subgroup X := conjSub t⁻¹ Λ with hL₂
@@ -320,7 +294,7 @@ theorem trichotomy (hcore : pPrimeCore 2 X = ⊥) {t : X} (ht : orderOf t = 2) {
         center_eq_bot_of_factor (sup_comm Λ L₂ ▸ hLsup) hZ
           (fun a ha b hb => (hcomm12 b hb a ha).symm)
       refine Or.inr ⟨hFstar, Λ, L₂, hΛ, hL₂c, fun h => hΛt h.symm,
-        isSimpleGroup_of_center_eq_bot hΛ.1 hZ1, isSimpleGroup_of_center_eq_bot hL₂c.1 hZ2,
+        Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hΛ.1 hZ1, Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hL₂c.1 hZ2,
         hLsup, ?_, ?_⟩
       · show Λ.map (MulAut.conj t).toMonoidHom = Λ.map (MulAut.conj t⁻¹).toMonoidHom
         rw [ht']
@@ -336,7 +310,7 @@ theorem trichotomy (hcore : pPrimeCore 2 X = ⊥) {t : X} (ht : orderOf t = 2) {
             have c2 : ⁅J, L₂⁆ = ⊥ :=
               (CFSG.LocalCores.component_subnormal_subgroup hJ hL₂c.2).resolve_left h2
             rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at c1 c2
-            apply ne_bot_of_isComponent hJ
+            apply Quasithin.E2.E22N.E111R.ne_bot_of_isComponent' hJ
             rw [eq_bot_iff]
             intro j hj
             rw [Subgroup.mem_bot]
@@ -422,7 +396,7 @@ theorem barIn_K_isCompIn_at (hB : B_B2_g4) (hyp : Hyp2 G) (hMtop : M ≠ ⊤) (h
     rw [hW, Subgroup.mem_comap]
     show sbar g hg ∈ PumpCalc.bar e Λ ↔ _
     rw [sbar_mem_bar_iff hg hΛC]
-    exact mem_sup_iff_mul_of_le_normalizer (le_normalizer_O hΛC)
+    exact OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (le_normalizer_O hΛC)
   set D : Subgroup (Mb M) := centralizer ({eb M heM} : Set (Mb M)) with hD
   set Oe : Subgroup G := pPrimeCoreOf 2 (centralizer ({e} : Set G)) with hOe
   obtain ⟨Z, hZsub, hZmem⟩ := exists_subnormal_transport heM he2 hWsub
@@ -431,7 +405,7 @@ theorem barIn_K_isCompIn_at (hB : B_B2_g4) (hyp : Hyp2 G) (hMtop : M ≠ ⊤) (h
     rw [hD, mem_centralizer_singleton_iff]
     exact Subgroup.mem_centralizer_iff.1 hecent k hk
   have hΛb : imgM M Λ = imgM M K := imgM_eq_of_cover hKM hΛK hΛ.cover hKq
-  have hOeC : Oe ≤ centralizer ({e} : Set G) := TwoThin.pPrimeCoreOf_le _
+  have hOeC : Oe ≤ centralizer ({e} : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _
   have hObD : imgM M Oe ≤ D := by
     intro w hw
     obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 hw
@@ -491,7 +465,7 @@ theorem barIn_K_isCompIn_at (hB : B_B2_g4) (hyp : Hyp2 G) (hMtop : M ≠ ⊤) (h
         (Subgroup.card_map_of_injective M.subtype_injective).symm
       rw [h3]
       exact Subgroup.card_dvd_of_le (by rintro _ ⟨m, hm, rfl⟩; exact hm)
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd _) (h1.trans h2)
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O _) (h1.trans h2)
   have hR : R' ≤ pPrimeCore 2 ↥D := le_sSup ⟨hRnorm, Nat.coprime_two_left.2 hRodd⟩
   have hKperf : ⁅K, K⁆ = K :=
     commutator_self_of_isTwoComponent (isPCompIn_two_iff.1 hcomp).1 (isPCompIn_two_iff.1 hcomp).2
@@ -536,7 +510,7 @@ theorem exists_lift {x : G} {M : Subgroup G} (hxM : x ∈ M) (hx2 : orderOf x = 
     rw [map_pow, hcb, hb2sq]
   have hodd : Odd (orderOf (c0 ^ 2)) := by
     have hdvd := Subgroup.orderOf_dvd_natCard (pPrimeCore 2 ↥M) hsq
-    exact Odd.of_dvd_nat (TwoThin.odd_card_pPrimeCore ↥M) (by simpa using hdvd)
+    exact Odd.of_dvd_nat (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥M) (by simpa using hdvd)
   set m := orderOf (c0 ^ 2) with hm
   have hg2 : (c0 ^ m) ^ 2 = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, hm, pow_orderOf_eq_one]

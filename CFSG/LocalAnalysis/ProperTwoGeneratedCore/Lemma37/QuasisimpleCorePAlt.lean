@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreP
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.CoversAbelian
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneInner
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneOuter
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.S81ZUniform
 public import CFSG.RankThree.GF2n.Smith81.S81ZG1
 public import CFSG.RankThree.GF2n.Smith81.S81E5Point
 public import CFSG.RankThree.GF2n.Smith81.S81E5Stab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -20,15 +21,6 @@ section M2
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem eq_map_conj_of_map_conj_eq {H : Type*} [Group H] {A U : Subgroup H} {g : H}
-    (h : A.map (MulAut.conj g).toMonoidHom = U) : A = U.map (MulAut.conj g⁻¹).toMonoidHom := by
-  rw [← h, Subgroup.map_map]
-  conv_lhs => rw [← Subgroup.map_id A]
-  congr 1
-  refine MonoidHom.ext fun x => ?_
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MonoidHom.id_apply]
-  group
-
 omit [Finite K] [CharP K 2] in
 theorem lvlU_top_eq_UA : lvlU e7Data_valid K (fWt Tag.E7.rank) (7 ^ 6) = UA K a7 := by
   have h1 := map_lvlU_top_eq_rootRad7 (K := K)
@@ -37,7 +29,7 @@ theorem lvlU_top_eq_UA : lvlU e7Data_valid K (fWt Tag.E7.rank) (7 ^ 6) = UA K a7
 
 theorem e7M2_holds : E7M2 K := fun A hel hcard => by
   obtain ⟨g, hg⟩ := exists_map_conj_eq_lvlU_top A hel hcard
-  exact ⟨g⁻¹, eq_map_conj_of_map_conj_eq (hg.trans lvlU_top_eq_UA)⟩
+  exact ⟨g⁻¹, eq_map_conj_inv_of_map_conj_eq (hg.trans lvlU_top_eq_UA)⟩
 
 end M2
 
@@ -59,7 +51,7 @@ theorem smith24E5Uniform_of_inputs (hG1 : E5G1Statement)
     rw [hf0, pow_zero] at hf
     have := hctx.hyp.q4
     omega
-  have : CharP K 2 := Smith81.charP_two_of_card_eq hf1 (hKcard.trans hf)
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two hf1 (hKcard.trans hf)
   obtain ⟨K', _, _, _, hK'card, θ₁, hθ₁s, hθ₁k⟩ := hG1 G M Q Z B IH hc h5
   have := Fintype.ofFinite K
   have := Fintype.ofFinite K'

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2UniResC
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -19,14 +21,6 @@ open Matrix
 section Indep
 
 variable {ℓ f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData ℓ f K}
-
-theorem diagonal_apply_pow_three_eq_one {n : ℕ} {X : GL (Fin n) K} {d : Fin n → K}
-    (hX3 : X ^ 3 = 1) (hd : (X : Matrix (Fin n) (Fin n) K) = diagonal d) (t : Fin n) :
-    d t ^ 3 = 1 := by
-  have h2 := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) t t) hX3
-  simp only [Units.val_pow_eq_pow_val, hd, diagonal_pow, diagonal_apply_eq, Units.val_one,
-    one_apply_eq] at h2
-  exact h2
 
 theorem conjHom_eq_one_or_mem_zpowers_of_eq_off {n : ℕ}
     {X₁ X₂ : primeFormUnitary h (idGram K n)} {d₁ d₂ : Fin n → K}
@@ -181,7 +175,7 @@ theorem glaPLayer_ne_bot_of_eigenbasis_four {f : ℕ} (h : UnitaryFieldData 2 f 
       Matrix (Fin 4) (Fin 4) K) = diagonal (ν ∘ ![i, j, k, l]) := by
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hR']
     exact hRB
-  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (F := K) Nat.prime_three
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (K := K) Nat.prime_three
     (three_dvd_card_sub_one h h3)
   have hω3 : ζ ^ 3 = 1 := hζ.pow_eq_one
   have hω : ζ ^ 2 + ζ + 1 = 0 := by
@@ -275,7 +269,7 @@ theorem goodSubThree_primeFormP_four {ℓ f : ℕ} (h : UnitaryFieldData ℓ f K
   intro A hA hA27 T hT2 hT hAT
   have hne : ¬ (4 = 3 ∧ 2 ^ f = 2) := fun h' => by omega
   have h3 : 3 ∣ 2 ^ f + 1 := by
-    have := CFSG.two_pow_mod_three_of_odd hf
+    have := T123C.two_pow_mod_three hf
     omega
   have hf2 : 2 ≤ f := by
     obtain ⟨m, hm⟩ := hf
@@ -283,7 +277,7 @@ theorem goodSubThree_primeFormP_four {ℓ f : ℕ} (h : UnitaryFieldData ℓ f K
   have hAf := card_le_three_mul_card_inf_primeFormD_of_le h (by norm_num) hne (B := A)
     (fun b hb => hA.2 b hb)
   have hE : IsElemAbelian 3 (A ⊓ primeFormD h (idGram K 4) :
-      Subgroup (MulAut (primeFormP h (idGram K 4)))) := isElemAbelian_mono hA inf_le_left
+      Subgroup (MulAut (primeFormP h (idGram K 4)))) := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA inf_le_left
   have h9 : 3 ^ 2 ≤ Nat.card (A ⊓ primeFormD h (idGram K 4) :
       Subgroup (MulAut (primeFormP h (idGram K 4)))) := by
     have h27 : (27 : ℕ) ≤ Nat.card A := hA27
@@ -291,7 +285,7 @@ theorem goodSubThree_primeFormP_four {ℓ f : ℕ} (h : UnitaryFieldData ℓ f K
         Subgroup (MulAut (primeFormP h (idGram K 4)))) := by omega
     exact this
   obtain ⟨D, hDE, hD9⟩ := CFSG.LocalAnalysis.GLTheoremA.exists_sub_card_pow Nat.prime_three hE h9
-  have hD : IsElemAbelian 3 D := isElemAbelian_mono hE hDE
+  have hD : IsElemAbelian 3 D := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE hDE
   have hD9' : Nat.card D = 9 := hD9
   have hD1 : D ≠ ⊥ := by
     intro h0

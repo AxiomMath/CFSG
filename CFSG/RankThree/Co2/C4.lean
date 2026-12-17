@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.Co2.C4Data
 public import CFSG.RankThree.Co2.Lemma210
 public import CFSG.RankThree.Co2.Three
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -162,7 +166,7 @@ open _root_.Classical in
 
 theorem gl_conj (x y : G) : h.gl (y * x * y⁻¹) = h.gl x := by
   unfold gl
-  rw [isConj_conj_right, isConj_conj_right, isConj_conj_right]
+  rw [isConj_conj_iff, isConj_conj_iff, isConj_conj_iff]
 
 theorem gl_eq {x : G} {c : ℕ} (hA : IsConj h.z x ↔ inA c = true)
     (hB : IsConj (h.rG 1) x ↔ inB c = true) (hC : IsConj (h.rG 8) x ↔ inC c = true ∨ c = 9) :
@@ -379,8 +383,8 @@ theorem not_swap {w : G} (hw8 : w * h.rG 8 = h.rG 8 * w) (hwz : IsConj h.z w)
   obtain ⟨P, hP⟩ := exists_sylow_conj_mem hw2 hwX
   have hUcard : Nat.card (h.UG.subgroupOf h.XG) =
       2 ^ (Nat.card h.XG).factorization 2 := by
-    rw [card_subgroupOf_eq h.UG_le, h.card_UG, h.card_XG,
-      factorization_two_eq (by norm_num : 737280 = 2 ^ 14 * 45) (by decide)]
+    rw [natCard_subgroupOf h.UG_le, h.card_UG, h.card_XG,
+      OddStandard.AltStdSmall4.factorization_two_of_eq (by norm_num : 737280 = 2 ^ 14 * 45) (by decide)]
     norm_num
   obtain ⟨y, hy⟩ := MulAction.exists_smul_eq h.XG (Sylow.ofCard _ hUcard) P
   have hyz : (y : G) * h.z = h.z * y :=
@@ -452,8 +456,8 @@ theorem not_swap {w : G} (hw8 : w * h.rG 8 = h.rG 8 * w) (hwz : IsConj h.z w)
   have hpe : ∀ m < 16, w' * h.zx m * w'⁻¹ = h.zx (p m) := fun m hm => (hp m hm).2
   have hlin : ∀ a < 16, ∀ b < 16, p (a ^^^ b) = p a ^^^ p b := by
     intro a ha b hb
-    have hab := xor_lt16 ha hb
-    apply h.zx_inj (hplt _ hab) (xor_lt16 (hplt a ha) (hplt b hb))
+    have hab := CFSG.Monster.B.TwoA.Co2Inv.xor_lt_sixteen ha hb
+    apply h.zx_inj (hplt _ hab) (CFSG.Monster.B.TwoA.Co2Inv.xor_lt_sixteen (hplt a ha) (hplt b hb))
     rw [← hpe _ hab, ← h.zx_mul (hplt a ha) (hplt b hb), ← hpe a ha, ← hpe b hb,
       ← h.zx_mul ha hb]
     group
@@ -482,7 +486,7 @@ theorem not_swap {w : G} (hw8 : w * h.rG 8 = h.rG 8 * w) (hwz : IsConj h.z w)
       rw [← hσ m hm, ← hσ _ (hplt m hm)]
       exact ⟨hpp m hm, hlab m hm⟩)
   rw [← hσ m hm] at hm1
-  have hmp := xor_lt16 hm (hplt m hm)
+  have hmp := CFSG.Monster.B.TwoA.Co2Inv.xor_lt_sixteen hm (hplt m hm)
   have hs : IsConj h.z (h.zx (m ^^^ p m)) := by
     rw [h.zuLab_eq hmp] at hm1
     by_contra hns
@@ -507,15 +511,6 @@ theorem not_swap {w : G} (hw8 : w * h.rG 8 = h.rG 8 * w) (hwz : IsConj h.z w)
     rw [Subgroup.mem_centralizer_singleton_iff.1 hw'H, mul_inv_cancel_right]
   rw [hw'z] at this
   exact h.rG_seven_ne_z this
-
-theorem mem_map_conj_inv {N : Subgroup G} {c y : G} :
-    y ∈ N.map (MulAut.conj c⁻¹).toMonoidHom ↔ c * y * c⁻¹ ∈ N := by
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    simpa [mul_assoc] using hn
-  · intro hy
-    refine ⟨c * y * c⁻¹, hy, ?_⟩
-    simp [mul_assoc]
 
 theorem exists_class_seven_mem_J : ∃ π₀ ∈ subW jWords, IsConj (rep 7) π₀ := by
   have h : 0 < Nat.card {j : subW jWords // IsConj (rep 7) (j : Cr)} := by
@@ -598,7 +593,7 @@ theorem exists_normal_of_quotient {L : Type*} [Group L] [Finite L] {t : L} (ht2 
   have hNcard : Nat.card N = Nat.card K * Nat.card Nb :=
     QuotientGroup.card_preimage_mk K (Nb : Set (L ⧸ K))
   have : (K.subgroupOf N).Normal := Subgroup.normal_comap N.subtype
-  have hK'card : Nat.card (K.subgroupOf N) = 2 := by rw [card_subgroupOf_eq hKN, hKcard]
+  have hK'card : Nat.card (K.subgroupOf N) = 2 := by rw [natCard_subgroupOf hKN, hKcard]
   have hK'idx : (K.subgroupOf N).index = Nat.card Nb := by
     have := (K.subgroupOf N).card_mul_index
     rw [hK'card, hNcard, hKcard] at this

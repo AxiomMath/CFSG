@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTOF
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L4
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

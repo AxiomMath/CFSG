@@ -6,6 +6,8 @@ public import CFSG.CGT.Timmesfeld75.BenderInputs5
 public import CFSG.CGT.Timmesfeld75.MaxPairDichotomy
 public import CFSG.CGT.Timmesfeld75.Sec4TwoBender
 public import CFSG.CGT.Timmesfeld75.ListWCLinPSL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -109,7 +111,7 @@ theorem rootGroup_u3 (hAsc : AschbacherNoPolarInput) {m : ℕ}
     (hm : 2 ≤ m) (hG : CFSG.Assembly.LowTwoRank.StatedClassicalModel K .PSU 3 2 m)
     (hT : IsWC Tb) (hT1 : Tb ≠ ⊥) (hf : 2 ≤ f) (ρ : ↥(Y3 Tb c₁ c₂) →* PSU3Model f)
     (hρ : Function.Surjective ρ) : Y3 Tb c₁ c₂ = ⊤ := by
-  obtain ⟨e⟩ := exists_psu3_of_statedClassicalModel hm hG
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hm hG
   have hK : IsBenderGroup K := .isPSU3 m hm (e.trans (MulEquiv.subgroupCongr
     (show CFSG.Open.PSU3 2 m = PSU3Model m from rfl)))
   obtain ⟨⟨hTcard, -, -⟩, -⟩ := psu3_wc hm hG hT hT1
@@ -165,7 +167,7 @@ theorem rootGroup_u3 (hAsc : AschbacherNoPolarInput) {m : ℕ}
       exact Subtype.ext (inv_mul_eq_one.1 h1)
     have hcardA : Nat.card (imgA ρ Tb) = Nat.card Tb := by
       unfold imgA
-      rw [card_map_of_injOn ρ hinj, ← Subgroup.card_map_of_injective
+      rw [card_map_eq_of_injOn' ρ hinj, ← Subgroup.card_map_of_injective
         (Subgroup.subtype_injective (Y3 Tb c₁ c₂)),
         Subgroup.map_subgroupOf_eq_of_le (show Tb ≤ Y3 Tb c₁ c₂ from T3_le_Y3 Tb c₁ c₂ 0)]
     have hle : 2 ^ m ≤ 2 ^ f := by
@@ -179,7 +181,7 @@ theorem rootGroup_u3 (hAsc : AschbacherNoPolarInput) {m : ℕ}
       exact hKcard'
     have hdvd : Nat.card (PSU3Model f) ∣ Nat.card K := card_psu3_dvd_card ρ hρ
     have h3f : 3 * f ≤ 3 * m := by
-      refine le_of_two_pow_dvd_mul_odd hr' ?_
+      refine StandardType.ggAKFG_le_of_two_pow_dvd hr' ?_
       rw [← hKcard]
       exact (Dvd.intro _ hQcard.symm).trans hdvd
     have hfm : f = m := by omega

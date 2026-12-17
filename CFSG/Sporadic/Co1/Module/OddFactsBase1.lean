@@ -4,6 +4,7 @@ module
 
 public import CFSG.Sporadic.Co1.Module.OddBuildBase1
 public import CFSG.Sporadic.Co1.Module.FormsBase1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 @[expose] public section
 
@@ -42,8 +43,8 @@ theorem nondeg_sRep
     have := k.isLt
     omega
   rcases hk' with h | h
-  · exact gram_nondeg (k := k.val) (by rw [h]; exact gramOK_1)
-  · exact gram_nondeg (k := k.val) (by rw [h]; exact gramOK_2)
+  · exact gram_nondeg (k := k.val) (by rw [h]; exact CertificateChecks.KernelCo1M.c73_gram1)
+  · exact gram_nondeg (k := k.val) (by rw [h]; exact CertificateChecks.KernelCo1M.c73_gram2)
 
 theorem nondeg_conj
     {k : Fin 3} (hk : k ≠ 0) {z : NativeSporadic.Co1}

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.T2KR.Count1
 public import CFSG.CGT.PushingUpLit.T2KR.Wc
 public import CFSG.CGT.PushingUpLit.T2KR.CfgFacts
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -22,7 +23,7 @@ noncomputable def MData.ofSec6 (hE1 : FooteNonsolvableSimple) (hs : Sec6 G L M T
   normal := hs.sec4.hyp.normal hE1
   C_G := hs.C_G
   Q_comm := fun _ ha _ hb => elemAbelian_mul_comm hs.Q_abelian ha hb
-  Q_sq := fun _ ha => elemAbelian_mul_self hs.Q_abelian ha
+  Q_sq := fun _ ha => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hs.Q_abelian ha
 
 abbrev Aof (L M : Subgroup G) (g : G) : Subgroup G := conjSubgroup g (QOf L M)
 
@@ -49,7 +50,7 @@ include hs in
 theorem D_le_A : D ≤ Aof L M g := D_le_conjSubgroup hs.D_lt_Q.le ⟨g, hs.g_mem⟩
 
 include hs in
-theorem A_isElemAbelian : IsElemAbelian 2 (Aof L M g) := isElemAbelian_map_conj hs.sec6.Q_abelian g
+theorem A_isElemAbelian : IsElemAbelian 2 (Aof L M g) := ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hs.sec6.Q_abelian g
 
 include hs in
 theorem A_le_Hc : Aof L M g ≤ Hc D := fun _ ha => Subgroup.mem_centralizer_iff.2 fun _ hd =>
@@ -138,8 +139,8 @@ theorem pairFacts_of_sit64 (hE1 : FooteNonsolvableSimple) (hs : Sit64 G L M T n 
       intro q hq
       have : q ∈ normIn (QOf L M) (Aof L M g) := by rw [hPQ]; exact hq
       exact this.2
-    have hA2 : IsPGroup 2 (Aof L M g) := isPGroup_two_of_isElemAbelian (A_isElemAbelian hs)
-    have hQ2 : IsPGroup 2 (QOf L M) := isPGroup_two_of_isElemAbelian hs.sec6.Q_abelian
+    have hA2 : IsPGroup 2 (Aof L M g) := Quasithin.G92.isPGroup_two_of_elem (A_isElemAbelian hs)
+    have hQ2 : IsPGroup 2 (QOf L M) := Quasithin.G92.isPGroup_two_of_elem hs.sec6.Q_abelian
     have hS : IsPGroup 2 ↥(Aof L M g ⊔ QOf L M) := hA2.to_sup_of_normal_left' hQ2 hQN
     have hAM : Aof L M g ≤ M := le_sup_left.trans (hs.two_le_M _ hS le_sup_right)
     exact hs.g_not_M (mem_of_conjSubgroup_le hs.sec6 hAM)
@@ -148,7 +149,7 @@ theorem pairFacts_of_sit64 (hE1 : FooteNonsolvableSimple) (hs : Sit64 G L M T n 
       P_le_Q := inf_le_left
       D_le_B := hDB
       B_le_M := ?_
-      B_sq := fun x hx => elemAbelian_mul_self (A_isElemAbelian hs) hx.1
+      B_sq := fun x hx => Sporadic.Co2Heavy.mul_self_of_isElemAbelian (A_isElemAbelian hs) hx.1
       B_comm := fun x hx y hy => elemAbelian_mul_comm (A_isElemAbelian hs) hx.1 hy.1
       B_inf_Q := ?_
       D_ne_B := fun h => B_not_le_D hs h.symm.le
@@ -169,13 +170,13 @@ theorem pairFacts_of_sit64 (hE1 : FooteNonsolvableSimple) (hs : Sit64 G L M T n 
   ·
     have h1 := c.card_normIn_eq hconj
     rw [hNiP, hNiB, card_star hPH, card_star hBH] at h1
-    have h2 := PairFacts.relIndex_mul_card_of_le hDP
-    have h3 := PairFacts.relIndex_mul_card_of_le hDB
+    have h2 := relIndex_mul_card_of_le hDP
+    have h3 := relIndex_mul_card_of_le hDB
     rw [h1] at h2
     rw [← h2, ← h3]
   ·
     intro p hp
-    obtain ⟨t, htQ, htP⟩ := IsConcreteLE.not_le_iff_exists.1
+    obtain ⟨t, htQ, htP⟩ := not_le_iff_exists_mem_notMem.1
       (fun h : QOf L M ≤ normIn (QOf L M) (Aof L M g) => hPneQ (le_antisymm inf_le_left h))
     have ht' : pi D ⟨t, hQH htQ⟩ ∈ star D (QOf L M) := (mem_star_iff hDQ _).2 htQ
     have htL : pi D ⟨t, hQH htQ⟩ ∉ normIn (star D (QOf L M)) (star D (Aof L M g)) := by

@@ -34,7 +34,7 @@ theorem factorization_ordF4_of_dvd_add_one {p q : ℕ} (hp : p.Prime) (hp5 : 5 �
       omega
   have hdQ : p ∣ q ^ 2 - 1 := hsq ▸ dvd_mul_of_dvd_right hd _
   have hsq0 : (q ^ 2 - 1).factorization p = (q + 1).factorization p := by
-    rw [hsq, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+    rw [hsq, Nat.factorization_mul (by omega) (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hpq1, zero_add]
   have hnd : ∀ k : ℕ, k = 3 ∨ k = 4 ∨ k = 6 → ¬ p ∣ k := by
     intro k hk h
@@ -59,7 +59,7 @@ theorem factorization_ordF4_of_dvd_add_one {p q : ℕ} (hp : p.Prime) (hp5 : 5 �
   rw [Nat.factorization_mul (mul_ne_zero (mul_ne_zero (mul_ne_zero hq24 e12) e8) e6) e2,
     Nat.factorization_mul (mul_ne_zero (mul_ne_zero hq24 e12) e8) e6,
     Nat.factorization_mul (mul_ne_zero hq24 e12) e8, Nat.factorization_mul hq24 e12]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [h12, h8, h6, hpow 6 (by omega), hpow 4 (by omega), hpow 3 (by omega), hsq0,
     Nat.factorization_eq_zero_of_not_dvd (fun h => hpq (hp.dvd_of_dvd_pow h))]
   ring
@@ -115,7 +115,7 @@ theorem exists_conj_into_twistedTorus_F4 {Fr : L →+* L} (hFr : ∀ c, Fr c = c
   have hq2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have : NeZero (((Nat.card K + 1 : ℕ)) : L) := ⟨by
     rw [Nat.cast_add, hK0, zero_add, Nat.cast_one]
@@ -135,7 +135,7 @@ theorem exists_conj_into_twistedTorus_F4 {Fr : L →+* L} (hFr : ∀ c, Fr c = c
     rw [Subgroup.card_top, card_twModelF4 K L hFr hg0C hg0,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hH₀M).toEquiv, hH₀card, hord,
       factorization_ordF4_of_dvd_add_one hp hp5 hq2 hpq, Nat.factorization_pow,
-      Finsupp.smul_apply, smul_eq_mul]
+      smul_apply, smul_eq_mul]
     rfl
   obtain ⟨g, -, hg⟩ := CFSG.RankThree.PartOne.K133H.exists_conj_le_of_sylow (p := p) (Y := ⊤)
     (H := H₀.subgroupOf M)

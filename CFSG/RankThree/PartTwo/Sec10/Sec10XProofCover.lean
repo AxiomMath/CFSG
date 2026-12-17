@@ -48,31 +48,6 @@ theorem listFacts_of_quotient_center {S : Type} [Group S] (hQ : CFSG.IsQuasisimp
     exact (Nat.not_even_iff_odd.mpr hModd) (even_iff_two_dvd.mpr h2Q)
   · exact hcard (by rw [hSQ]; exact (Subgroup.index_dvd_of_le hMZ).trans hdvd)
 
-theorem isPGroup_center_of_theta_eq_bot (hθ : aschbacherSolvableCore 3 Q = ⊥) :
-    IsPGroup 3 (Subgroup.center Q) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨-, -, -, hmax, -⟩ :=
-    solvable_prime_complement_core_characterization (H := Q) Nat.prime_three
-  rw [IsPGroup.iff_card]
-  refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {r} hr hrdvd => ?_⟩
-  by_contra hr3
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' r hrdvd
-  have hzc : Subgroup.zpowers (z : Q) ≤ Subgroup.center Q :=
-    Subgroup.zpowers_le.mpr z.2
-  have hN : (Subgroup.zpowers (z : Q)).Normal := Subgroup.normal_of_le_center hzc
-  have hS : Group.IsSolvable (Subgroup.zpowers (z : Q)) :=
-    Group.isSolvable_of_comm fun x y => Subtype.ext (Subgroup.mem_center_iff.mp (hzc y.2) x)
-  have hz3 : ¬ 3 ∣ Nat.card (Subgroup.zpowers (z : Q)) := by
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hz]
-    intro h3
-    exact hr3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hr).mp h3).symm
-  have hle := hmax _ hN hS hz3
-  rw [hθ, le_bot_iff, Subgroup.zpowers_eq_bot] at hle
-  have h1 : z = 1 := Subtype.ext hle
-  rw [h1, orderOf_one] at hz
-  exact hr.one_lt.ne hz
-
 theorem center_eq_bot_of_psl2_27
     [Group.IsPerfect Q] (hZ : IsPGroup 3 (Subgroup.center Q))
     (e : Q ⧸ Subgroup.center Q ≃* GorensteinWalter.PSL2 (GaloisField 3 3)) :
@@ -146,7 +121,7 @@ theorem solvableRadical_eq_comap_center
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hY hn with htop | hle
     · exfalso
       have : Group.IsSolvable (⊤ : Subgroup (Y ⧸ θ)) := htop ▸ hs
-      exact Sec4.false_of_isQuasisimple_of_isSolvable hY
+      exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hY
         (Group.isSolvable_of_surjective
           (f := (Subgroup.topEquiv : (⊤ : Subgroup (Y ⧸ θ)) ≃* Y ⧸ θ).toMonoidHom)
           Subgroup.topEquiv.surjective)

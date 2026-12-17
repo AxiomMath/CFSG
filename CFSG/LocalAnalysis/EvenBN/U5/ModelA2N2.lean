@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3B4Model
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelSylowA2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -78,8 +79,8 @@ theorem exists_torus_N₂sub (h : UnitaryFieldData 2 f K) {a : K} (ha : a ≠ 0)
 theorem N₂sub_sup_Isub_le_normalizer_A₂sub :
     N₂sub h ⊔ Isub h ≤ normalizer (A₂sub h : Set (hypSU h 2 1)) := by
   have := finite_hypSU (hK := h)
-  refine sup_le (fun n hn => mem_normalizer_of_conj_le fun g hg => ?_)
-    (fun t ht => mem_normalizer_of_conj_le fun g hg => torus_conj_mem_patSub isPattern_sA₂ ht hg)
+  refine sup_le (fun n hn => mem_normalizer_of_forall fun g hg => ?_)
+    (fun t ht => mem_normalizer_of_forall fun g hg => torus_conj_mem_patSub isPattern_sA₂ ht hg)
   rw [mem_A₂sub_iff, mat_mul, mat_mul]
   refine isFlagUni_mul_mul ιe₁_ne_ιf₁ (by rw [← mat_mul, mul_inv_cancel, mat_one])
     (by rw [← mat_mul, inv_mul_cancel, mat_one]) (fun c hc => ?_) (fun k hk => ?_)

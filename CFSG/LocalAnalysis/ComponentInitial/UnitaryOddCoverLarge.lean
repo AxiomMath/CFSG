@@ -20,20 +20,20 @@ theorem levi_injective_even :
   exact Subgroup.mem_bot.mpr (SpecialLinearGroup.toGL_injective (h1.trans (map_one _).symm))
 
 theorem lHom_diagGL_conj_even (t : Fin r → Kˣ) (A : SpecialLinearGroup (Fin r) K) :
-    ∃ B : SpecialLinearGroup (Fin r) K, lHom h r (TauCeti.diagGL t) *
-      lHom h r (SpecialLinearGroup.toGL A) * (lHom h r (TauCeti.diagGL t))⁻¹ =
+    ∃ B : SpecialLinearGroup (Fin r) K, lHom h r (Matrix.GeneralLinearGroup.diagonal t) *
+      lHom h r (SpecialLinearGroup.toGL A) * (lHom h r (Matrix.GeneralLinearGroup.diagonal t))⁻¹ =
         lHom h r (SpecialLinearGroup.toGL B) ∧
       (B : Matrix (Fin r) (Fin r) K) = diagonal (fun i => (t i : K)) *
         (A : Matrix (Fin r) (Fin r) K) * (diagonal fun i => (t i : K))⁻¹ := by
-  refine ⟨⟨(TauCeti.diagGL t : Matrix (Fin r) (Fin r) K) * A *
-      ((TauCeti.diagGL t)⁻¹ : GL (Fin r) K), by
+  refine ⟨⟨(Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin r) (Fin r) K) * A *
+      ((Matrix.GeneralLinearGroup.diagonal t)⁻¹ : GL (Fin r) K), by
     rw [det_mul, det_mul, A.2, mul_one, ← det_mul, ← Units.val_mul, mul_inv_cancel,
       Units.val_one, det_one]⟩, ?_, ?_⟩
   · rw [← map_inv, ← map_mul, ← map_mul]
     exact congrArg _ (Units.ext rfl)
-  · change (TauCeti.diagGL t : Matrix (Fin r) (Fin r) K) * A *
-      (((TauCeti.diagGL t)⁻¹ : GL (Fin r) K) : Matrix (Fin r) (Fin r) K) = _
-    rw [coe_units_inv, TauCeti.diagGL_coe]
+  · change (Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin r) (Fin r) K) * A *
+      (((Matrix.GeneralLinearGroup.diagonal t)⁻¹ : GL (Fin r) K) : Matrix (Fin r) (Fin r) K) = _
+    rw [coe_units_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply]
 
 variable [CharP K 2] {E : Type*} [Group E] {θ : E →* hypPSU h r 1}
 
@@ -57,7 +57,7 @@ theorem exists_levi_lift_even [Finite E] (hθ : Function.Surjective θ)
       obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
         (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; omega)
       exact CFSG.LinearGroups.special_linear_isPerfect le_rfl (Or.inr ⟨s, hs⟩)
-    · exact CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hr3
+    · exact ClassicalModels.specialLinear_isPerfect_of_three_le hr3
   have : Group.IsPerfect ι.range := Group.IsPerfect.range _
   set H := ι.range.comap θ with hH
   set Y := ⁅H, H⁆ with hY
@@ -78,9 +78,9 @@ theorem exists_levi_lift_even [Finite E] (hθ : Function.Surjective θ)
         (by omega) hcard θF hθF hcenF h2F
     ·
       set α : (Fin 3 → Kˣ) →* MulAut E := (BinarySymplecticSix.liftConj hθ hC).comp
-        ((hypProj h 3 1).comp ((lHom h 3).comp TauCeti.diagGL)) with hα
-      have hαapp : ∀ t x, θ (α t x) = hypProj h 3 1 (lHom h 3 (TauCeti.diagGL t)) * θ x *
-          (hypProj h 3 1 (lHom h 3 (TauCeti.diagGL t)))⁻¹ := fun t x =>
+        ((hypProj h 3 1).comp ((lHom h 3).comp Matrix.GeneralLinearGroup.diagonal)) with hα
+      have hαapp : ∀ t x, θ (α t x) = hypProj h 3 1 (lHom h 3 (Matrix.GeneralLinearGroup.diagonal t)) * θ x *
+          (hypProj h 3 1 (lHom h 3 (Matrix.GeneralLinearGroup.diagonal t)))⁻¹ := fun t x =>
         BinarySymplecticSix.map_liftConj_apply hθ hC _ x
       have hαH : ∀ t, ∀ x ∈ H, α t x ∈ H := by
         rintro t x ⟨A, hxA⟩

@@ -8,6 +8,10 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -139,7 +143,7 @@ theorem Setup27.exists_rep :
   have hWt := H.sit.hWt
   have hWab := hS.elem_inf_Wt hSy hWt
   exact exists_gl_rep (W := ↥(Sy ⊓ Wt))
-    (fun a b => Subtype.ext (L34.comm_of_isElemAbelian hWab a.2 b.2))
+    (fun a b => Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hWab a.2 b.2))
     (fun a => Subtype.ext (by
       have := hWab.2 a.1 a.2
       rwa [sq] at this)) (hS.card_inf_Wt hSy hWt) (alpha27 (Sy ⊓ Wt)) (alpha27_injective _)
@@ -167,7 +171,7 @@ theorem Setup27.facData (hF : H.FacSit S₁ S₂) :
   obtain ⟨hs₂, hc₂⟩ := oddCore_lieModel_psl_two_two_two hF.lie₂
   have hcent := centralizer_layer_eq_bot27 H.local27
   have hT : TwoComp (Ntil27 (Sy ⊓ Wt)) S₁ S₂ :=
-    ⟨hs₁, hs₂, exists_noncomm_of_simple_card_sixty hc₁, exists_noncomm_of_simple_card_sixty hc₂,
+    ⟨hs₁, hs₂, exists_mul_ne_of_card_sixty hc₁, exists_mul_ne_of_card_sixty hc₂,
       hF.sup_eq, hF.disj, hF.comm, hcent⟩
   obtain ⟨κ, ρ, hρ, -⟩ := H.exists_rep
   have hmapH := map_fHhat H.piH27_surjective hT hc₁ hc₂
@@ -336,7 +340,7 @@ theorem Setup27.Xh_perfect :
     ⁅H.piHP.range, H.piHP.range⁆ = H.piHP.range := by
   obtain ⟨e⟩ := H.Xh_equiv
   exact Subgroup.isPerfect_iff.mp
-    (Group.isPerfect_def.mpr (s27_commutator_eq_top_of_equiv_alt5 e))
+    (Group.isPerfect_def.mpr (commutator_eq_top_of_alt_five e))
 
 theorem Setup27.Xh_le_Hhat (hF : H.FacSit S₁ S₂) :
     H.piHP.range ≤ fHhat H.piH27 S₁ S₂ :=
@@ -819,9 +823,9 @@ theorem facSetup (hF : H.FacSit S₁ S₂) :
       norm₂ := fun x hx y hy => ?_
       normK := fun x hx k hk => ?_
       W_le := fun w hw => mem_centralizer_iff.mpr fun h hh =>
-        L34.comm_of_isElemAbelian hWab hh hw
+        LocalAnalysis.RankThreeTheoremC.parity_comm hWab hh hw
       W_pgroup := hSy.isPGroup.to_inf_left
-      W_comm := fun w hw w' hw' => L34.comm_of_isElemAbelian hWab hw hw'
+      W_comm := fun w hw w' hw' => LocalAnalysis.RankThreeTheoremC.parity_comm hWab hw hw'
       W_central := fun w hw k hk => mem_centralizer_iff.mp hk w hw
       W_idx := hS.not_two_dvd_relIndex_centralizer_W hSy hWt
       F₁_le := coordSub_le
@@ -860,7 +864,7 @@ theorem facSetup (hF : H.FacSit S₁ S₂) :
     exact D.Lam₂_norm hxH hyL
   · have hxN : x ∈ normalizer ((Sy ⊓ Wt : Subgroup G) : Set G) :=
       preN_le_normalizer _ (hHsup hx)
-    exact (mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer_W (Sy ⊓ Wt) hxN) k).mp hk
+    exact (mem_normalizer_iff.mp (normalizer_le_normalizer_CE (Sy ⊓ Wt) hxN) k).mp hk
   · obtain ⟨hxN, hxL⟩ := Setup27.mem_Hp₁.mp hx
     refine Setup27.mem_Hp₂.mpr ⟨mul_mem (mul_mem htN hxN) (inv_mem htN), ?_⟩
     rw [qG_conj htN hxN, hqt]

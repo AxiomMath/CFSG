@@ -176,7 +176,7 @@ theorem nParam_top_le_of_levi {N : Subgroup Q} [N.Normal]
         rw [Subgroup.mem_center_iff]
         intro y
         exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hkC y y.2)
-      rw [CFSG.Quasithin.Vol2.Ch11.SecE3.center_eq_bot_of_simple hLnab, Subgroup.mem_bot] at hz
+      rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hLnab, Subgroup.mem_bot] at hz
       exact congrArg Subtype.val hz
     set C' : Subgroup Q := C.comap (QuotientGroup.mk' R) with hC'def
     have hC'n : C'.Normal := Subgroup.normal_comap _

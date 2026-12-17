@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,11 +13,6 @@ open Subgroup CFSG.Open CFSG.ComponentClassification.AschbacherToolkit
 open CFSG.ComponentClassification.AschbacherToolkit.Bender
 
 variable {M : Type*} [Group M]
-
-theorem mulAut_mul_conj (α : MulAut M) (x : M) :
-    α * MulAut.conj x = MulAut.conj (α x) * α := by
-  ext y
-  simp [MulAut.conj_apply, map_mul, map_inv]
 
 theorem conj_smul_eq_iff {p : ℕ} {S : Sylow p M} {x : M} :
     MulAut.conj x • S = S ↔ x ∈ normalizer ((S : Subgroup M) : Set M) := by
@@ -29,30 +26,13 @@ theorem isPGroup_zpowers_of_mul_self (γ : MulAut M) (hγ : γ * γ = 1) :
   · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
   · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
-theorem mem_normalizer_zpowers_of_commute {G : Type*} [Group G] {α β : G}
-    (h : β * α = α * β) : β ∈ normalizer ((zpowers α : Subgroup G) : Set G) := by
-  have hc : ∀ x ∈ zpowers α, β * x * β⁻¹ = x := by
-    intro x hx
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-    rw [mul_inv_eq_iff_eq_mul]
-    exact ((Commute.zpow_right (show Commute β α from h) k).eq)
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => (hc x hx).symm ▸ hx, fun hx => ?_⟩
-  have h1 := hc _ hx
-  have : x = β * x * β⁻¹ := by
-    calc x = β⁻¹ * (β * x * β⁻¹) * β := by group
-      _ = β⁻¹ * (β * (β * x * β⁻¹) * β⁻¹) * β := by rw [h1]
-      _ = β * x * β⁻¹ := by group
-  exact this ▸ hx
-
 theorem exists_common_fixed_sylow [Finite M] (α β : MulAut M) (hα : α * α = 1) (hβ : β * β = 1)
     (hαβ : α * β = β * α) : ∃ S : Sylow 2 M, α • S = S ∧ β • S = S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hE : IsPGroup 2 (zpowers β ⊔ zpowers α : Subgroup (MulAut M)) :=
     IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_mul_self β hβ)
       (isPGroup_zpowers_of_mul_self α hα)
-      (zpowers_le.mpr (mem_normalizer_zpowers_of_commute hαβ.symm))
+      (zpowers_le.mpr (Quasithin.F6.mem_normalizer_zpowers_of_commute hαβ.symm))
   have hnd : ¬ 2 ∣ Nat.card (Sylow 2 M) := by
     intro h
     have := (card_sylow_modEq_one 2 M).symm.dvd
@@ -70,7 +50,7 @@ theorem mul_self_adjust {R R₀ : Sylow 2 M}
     ((MulAut.conj r)⁻¹ * γ) * ((MulAut.conj r)⁻¹ * γ) = 1 := by
   have hsq : ((MulAut.conj r)⁻¹ * γ) * ((MulAut.conj r)⁻¹ * γ) =
       MulAut.conj (r⁻¹ * γ r⁻¹) := by
-    rw [← map_inv, mul_assoc, ← mul_assoc γ, mulAut_mul_conj, mul_assoc, hγ, mul_one, ← map_mul]
+    rw [← map_inv, mul_assoc, ← mul_assoc γ, aut_mul_conj, mul_assoc, hγ, mul_one, ← map_mul]
   have hs : r⁻¹ * γ r⁻¹ ∈ (R : Subgroup M) :=
     (R : Subgroup M).mul_mem ((R : Subgroup M).inv_mem hr)
       (InvInner.apply_mem_of_smul_eq hγR ((R : Subgroup M).inv_mem hr))
@@ -132,7 +112,7 @@ theorem exists_inner_of_commute_of_form [IsSimpleGroup M] {R R₀ : Sylow 2 M}
     calc α₂ * β₂ = MulAut.conj r⁻¹ * (α₁ * MulAut.conj s⁻¹) * β₁ := by
           rw [hα₂, hβ₂, map_inv, map_inv]
           group
-      _ = MulAut.conj r⁻¹ * (MulAut.conj (α₁ s⁻¹) * α₁) * β₁ := by rw [mulAut_mul_conj]
+      _ = MulAut.conj r⁻¹ * (MulAut.conj (α₁ s⁻¹) * α₁) * β₁ := by rw [aut_mul_conj]
       _ = MulAut.conj (r⁻¹ * α₁ s⁻¹) * (α₁ * β₁) := by
           rw [map_mul]
           group
@@ -182,7 +162,7 @@ theorem E4Inner.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (h 
       ∃ y, γ = MulAut.conj y := by
     rintro γ ⟨y, hy⟩
     refine ⟨e.symm y, (MulAut.congr e).injective ?_⟩
-    rw [hy, AutTransport.congr_conj, MulEquiv.apply_symm_apply]
+    rw [hy, congr_mulAutConj, MulEquiv.apply_symm_apply]
   have h' := h (MulAut.congr e α) (MulAut.congr e β) (by rw [← map_mul, hα, map_one])
     (by rw [← map_mul, hβ, map_one]) (by rw [← map_mul, hαβ, map_mul])
   rcases h' with ha | hb | hab

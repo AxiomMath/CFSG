@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CentralAu
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CentralAuxDescentCore
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CentralAuxFrob
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Frame
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public noncomputable section
 
@@ -13,13 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.SeitzRe
 open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
 
 set_option linter.unusedSectionVars false
-
-theorem sum_range_shift {M : Type*} [AddCommGroup M] (f : ℕ → M) (N : ℕ) (h : f N = f 0) :
-    ∑ j ∈ Finset.range N, f (j + 1) = ∑ j ∈ Finset.range N, f j := by
-  have h1 := Finset.sum_range_succ' f N
-  have h2 := Finset.sum_range_succ f N
-  rw [h2, h] at h1
-  exact (add_right_cancel h1).symm
 
 section ArtinSchreier
 
@@ -68,7 +63,7 @@ theorem Yprod_spec {β : ℕ → Fin τ.rank → ℤ} (hβ : ∀ j, β j ∈ Deg
   | zero => rw [Yprod_zero, Finset.sum_range_zero]; exact ⟨one_mem _, heisCoord_one⟩
   | succ N ih =>
     obtain ⟨hQ, hc⟩ := ih
-    have hQa := pinnedX_mem_Qθ_of_mem_Deg1 (K := L) (hβ N) (s N)
+    have hQa := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 (F := L) (hβ N) (s N)
     refine ⟨by rw [Yprod_succ]; exact mul_mem hQ hQa, ?_⟩
     rw [Yprod_succ, (heisCoord_spec τ L).mul _ hQ _ hQa, hc,
       (heisCoord_spec τ L).pinnedX_deg1 _ (hβ N), Finset.sum_range_succ]
@@ -132,7 +127,7 @@ theorem exists_fixed_lift (N : ℕ) (β : ℕ → Fin τ.rank → ℤ) (hβ : �
   have hcoords : heisCoord τ D.L (Yprod (fun j => β (j + 1)) (fun j => s (j + 1)) N) =
       heisCoord τ D.L (Yprod β s N) := by
     rw [hZc, hYc]
-    exact sum_range_shift (fun j => (Pi.single (β j) (s j) : (Fin τ.rank → ℤ) → D.L)) N
+    exact LieType.SeitzGeneration.HeisP.sum_range_shift (fun j => (Pi.single (β j) (s j) : (Fin τ.rank → ℤ) → D.L)) N
       (by simp only [hβN, hsN])
   have hu : (Yprod β s N)⁻¹ * Yprod (fun j => β (j + 1)) (fun j => s (j + 1)) N ∈ Uθ τ D.L := by
     refine (hspec.eq_zero_iff _ (mul_mem (inv_mem hYQ) hZQ)).1 ?_
@@ -154,14 +149,6 @@ end Twist
 section Frame
 
 variable {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup τ}
-
-theorem mem_frame_iff' (D : LangLevi τ K w) (S : Set (Fin τ.rank → ℤ)) (x : ModGL τ K) :
-    x ∈ D.frame S ↔ x ∈ adjointGroup τ K ∧
-      D.g⁻¹ * baseChangeGL (algebraMap K D.L) x * D.g ∈ rootSpan τ D.L S := by
-  unfold LangLevi.frame
-  rw [Subgroup.mem_inf, Subgroup.mem_comap]
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply, inv_inv]
 
 @[expose] def hat (D : LangLevi τ K w) (x : ModGL τ K) : ModGL τ D.L :=
   D.g⁻¹ * baseChangeGL (algebraMap K D.L) x * D.g
@@ -278,7 +265,7 @@ theorem centralizes_deg1 {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGro
       rw [Fm_conj_g, hz]
     obtain ⟨y₀, hy₀Q, hy₀⟩ := exists_rational_of_fixed D.Fr D.hFr hyQ hyF
     have hy₀S : y₀ ∈ D.frame S := by
-      rw [mem_frame_iff']
+      rw [TwCardAux.mem_frame_iff]
       refine ⟨Qθ_le_adjointGroup τ K hy₀Q, ?_⟩
       rw [hy₀]
       have e : D.g⁻¹ * (D.g * ŷ * D.g⁻¹) * D.g = ŷ := by group

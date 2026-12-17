@@ -113,22 +113,6 @@ theorem mem_of_isUniqueInvolution_of_quat {R P : Subgroup T} {t : T}
   · exact absurd h hx1
   · exact h ▸ x.2
 
-theorem le_centralizer_of_isUniqueInvolution {R : Subgroup T} {t : T}
-    (hu : IsUniqueInvolution R t) : R ≤ Subgroup.centralizer ({t} : Set T) := by
-  intro k hk
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have hmem : k * t * k⁻¹ ∈ R := R.mul_mem (R.mul_mem hk hu.mem) (R.inv_mem hk)
-  have hsq : k * t * k⁻¹ * (k * t * k⁻¹) = 1 := by
-    calc k * t * k⁻¹ * (k * t * k⁻¹) = k * (t * t) * k⁻¹ := by group
-      _ = 1 := by rw [hu.sq]; group
-  rcases hu.unique _ hmem hsq with h | h
-  · exfalso
-    apply hu.ne_one
-    calc t = k⁻¹ * (k * t * k⁻¹) * k := by group
-      _ = 1 := by rw [h]; group
-  · calc k * t = k * t * k⁻¹ * k := by group
-      _ = t * k := by rw [h]
-
 theorem FrameTightDatum.q8TwinDatum {R : Subgroup T} {t : T} (hD : FrameTightDatum R t)
     (S : Sylow 2 R) :
     QuaternionBridge.Q8TwinDatum R S t ∧ Nonempty (↥(S : Subgroup R) ≃* QuaternionGroup 2) := by
@@ -139,7 +123,7 @@ theorem FrameTightDatum.q8TwinDatum {R : Subgroup T} {t : T} (hD : FrameTightDat
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine ⟨⟨⟨3, le_rfl, hq⟩, mem_of_isUniqueInvolution_of_quat hD.unique hPsyl.1 ⟨e⟩,
     orderOf_eq_prime (by rw [pow_two]; exact hD.unique.sq) hD.unique.ne_one,
-    le_centralizer_of_isUniqueInvolution hD.unique, hD.twoGroup⟩, hq⟩
+    T7FU.CentQ.le_centralizer_of_uniq hD.unique, hD.twoGroup⟩, hq⟩
 
 end Datum
 
@@ -204,7 +188,7 @@ theorem fStarTwinMemberFreeLargeTB_of_recog (h : Q8TwinRecogLarge) (hA : FrameAE
     exact hfree _ _ hL
   · rcases hex with hsp | hd4
     · rw [hF0] at hsp
-      exact hTY (frameExitSp62_proved Y T hTn (centralizer_fstar_eq_bot hnab)
+      exact hTY (frameExitSp62_proved Y T hTn (centralizer_genFittingFStar_eq_bot hnab)
         (lieModel_psp_three_two_of_mulEquiv (Subgroup.topEquiv (G := ↥T)) hsp))
     · rw [hF0] at hd4
       exact hD4 Y hnab hBelow Ω K hΩ hK htrans hgen htwin hsup hfree h3

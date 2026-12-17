@@ -17,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {F : Type} [Field F] [Fintype F]
 theorem whv_smul_smul {M T L : Subgroup G} (h : PUHyp M T L) (g : (puAmalgam h.le).Universal)
     (δ μ : Vtx (puAmalgam h.le)) :
     whv h (g • δ) (g • μ) = (whv h δ μ).map (MulAut.conj g).toMonoidHom := by
-  rw [whv, whv, conjCl_map_conj, Subgroup.map_sup, ← vcirc_smul h, ← zm_smul, ← stab_smul]
+  rw [whv, whv, conjCl_map_conj, Subgroup.map_sup, ← vcirc_smul h, ← zm_smul, ← PU.stab_smul]
 
 namespace Ctx
 

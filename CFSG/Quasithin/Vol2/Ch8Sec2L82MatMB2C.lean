@@ -247,10 +247,6 @@ section OfMasks
 
 variable {V : Type*} [CommGroup V] {n d : ℕ}
 
-theorem maskCoords_vm_inv (mc : MaskCoords V n) (x : ℕ) : (mc.vm x)⁻¹ = mc.vm x := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  rw [← mc.vm_xor, Nat.xor_self, mc.vm_zero]
-
 structure MaskCoordsData (mc : MaskCoords V n) (B U : Subgroup V) (d : ℕ)
     (LB LU LC : List ℕ) : Prop where
   mem_B : ∀ v, v ∈ B ↔ ∃ m ∈ combos LB, mc.vm m = v
@@ -310,11 +306,11 @@ noncomputable def coords : QCoords (QMod B U) d where
     have h1 : mc.vm (actM LC (a ^^^ b)) ∈ U := by
       have e : (↑(h.lift a) : V) * (↑(h.lift b))⁻¹ = mc.vm (actM LC (a ^^^ b)) := by
         show mc.vm (actM LC a) * (mc.vm (actM LC b))⁻¹ = _
-        rw [maskCoords_vm_inv mc, ← mc.vm_xor, actM_xor LC a b]
+        rw [B45Mat.vm_inv_eq mc, ← mc.vm_xor, actM_xor LC a b]
       rwa [e] at hab
     have h2 : actM LC (a ^^^ b) ∈ combos LU :=
       (h.vm_mem_U_iff (h.actM_lt_C _)).1 h1
-    exact eq_of_xor_eq_zero (h.inj _ (Nat.xor_lt_two_pow ha hb) h2)
+    exact Nat.eq_of_xor_eq_zero (h.inj _ (Nat.xor_lt_two_pow ha hb) h2)
   vm_surj q := by
     obtain ⟨b, rfl⟩ := QMod.mk_surjective _ _ q
     obtain ⟨x, hx, hxb⟩ := (h.mem_B _).1 b.2
@@ -335,7 +331,7 @@ noncomputable def coords : QCoords (QMod B U) d where
     obtain ⟨m, hm, hmem⟩ := hT x hx
     refine ⟨m, hm, ?_⟩
     show QMod.mk _ _ (h.lift m) = QMod.mk _ _ b
-    rw [QMod.mk_eq_mk_iff, ← hxb, maskCoords_vm_inv mc]
+    rw [QMod.mk_eq_mk_iff, ← hxb, B45Mat.vm_inv_eq mc]
     show mc.vm (actM LC m) * mc.vm x ∈ U
     rw [← mc.vm_xor, Nat.xor_comm]
     exact (h.mem_U _).2 ⟨_, hmem, rfl⟩
@@ -367,7 +363,7 @@ theorem rep_of_induces {g : MulAut V} {cols M : List ℕ}
     simpa only [e1, e2] using this
   rw [hb']
   show g (mc.vm (actM LC m)) * (mc.vm (actM LC (actM M m)))⁻¹ ∈ _
-  rw [hg, maskCoords_vm_inv mc, ← mc.vm_xor]
+  rw [hg, B45Mat.vm_inv_eq mc, ← mc.vm_xor]
   exact (h.mem_U _).2 ⟨_, key, rfl⟩
 
 end MaskCoordsData
@@ -398,14 +394,9 @@ theorem hgens_two {n : ℕ} {mc : MaskCoords V n} {a b : MulAut V} {ca cb : List
   · exact ha m
   · exact hb m
 
-theorem getD_mem_of_lt {α : Type*} {l : List α} {i : ℕ} (d : α) (h : i < l.length) :
-    l.getD i d ∈ l := by
-  rw [List.getD_eq_getElem _ _ h]
-  exact List.getElem_mem h
-
 theorem gen_mem_genGroup (gens : List (MulAut V)) {i : ℕ} (hi : i < gens.length) :
     gens.getD i 1 ∈ genGroup gens :=
-  Subgroup.subset_closure (getD_mem_of_lt 1 hi)
+  Subgroup.subset_closure (StandardType.lr7sc_getD_mem 1 hi)
 
 structure MB2Model (d : ℕ) (B U : Subgroup V) (gens : List (MulAut V)) where
   c : QCoords (QMod B U) d
@@ -435,7 +426,7 @@ structure MB2Model (d : ℕ) (B U : Subgroup V) (gens : List (MulAut V)) where
   len_M := hlen_M
   lt := hlt
   rep i hi γ hγ := hc.rep_of_induces (hgens i hi)
-    (hlen_M _ (getD_mem_of_lt [] (by rw [hlen]; exact hi))) (hcheck i hi) hγ
+    (hlen_M _ (StandardType.lr7sc_getD_mem [] (by rw [hlen]; exact hi))) (hcheck i hi) hγ
   inv_B := hB
   inv_U := hU
 
@@ -446,7 +437,7 @@ variable {d : ℕ} {B U : Subgroup V} {gens : List (MulAut V)} (M : MB2Model d B
 include M
 
 theorem col_mem {i : ℕ} (hi : i < gens.length) : M.Ms.getD i [] ∈ M.Ms :=
-  getD_mem_of_lt [] (by rw [M.len]; exact hi)
+  StandardType.lr7sc_getD_mem [] (by rw [M.len]; exact hi)
 
 theorem col_lt {i : ℕ} (hi : i < gens.length) : ∀ x ∈ M.Ms.getD i [], x < 2 ^ d :=
   M.lt _ (M.col_mem hi)
@@ -468,7 +459,7 @@ theorem mem_commutant_iff {φ : AddMonoid.End (QMod B U)} :
   constructor
   · intro h i hi m hm
     obtain ⟨γ, hγ⟩ := M.exists_induces_gen hi
-    have h1 := h _ (getD_mem_of_lt 1 hi) γ hγ
+    have h1 := h _ (StandardType.lr7sc_getD_mem 1 hi) γ hγ
     have h2 := ((QCoords.Rep.eq_iff ((M.rep i hi γ hγ).mul (M.c.rep_mat φ))
       ((M.c.rep_mat φ).mul (M.rep i hi γ hγ))).1 h1) m
     have h3 : actM (M.Ms.getD i []) (M.c.mat φ m) < 2 ^ d := actM_lt (M.col_lt hi) _

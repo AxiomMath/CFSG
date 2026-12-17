@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm11_1RowH
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowAutInner
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowDihedral
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Ly
-public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.LyDihedral67
+import Certificates.Kernel.W4RowLane.LyGlue
 
 public section
 
@@ -28,9 +28,9 @@ theorem w4Thm11_1RowM_Ly_holds :
   have : Fact (Nat.Prime 67) := ⟨by norm_num⟩
   have h67 : 67 ∣ Nat.card (NativeSporadic.Carrier .Ly) := by
     change 67 ∣ Nat.card NativeSporadic.Ly
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num
   exact W4Row.le_mParam_of_dihedral hW hO2 (fun t ht _ => hYL.le ht) e (p := 67) (by norm_num)
-    h67 (by rw [orderOf_two_zmod_67]) ly_dihedral67
+    h67 (by rw [orderOf_two_zmod_67]) KD.W4RowLane.Ly.ly_dih67
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

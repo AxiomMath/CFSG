@@ -45,7 +45,7 @@ theorem commutator_eq_bot_of_alternatingNatural_of_mem_aSet_two {W : Type} [Comm
     (hI : AlternatingNatural L I ⊥ 5) (hAN : A ≤ Subgroup.normalizer (L : Set (MulAut W)))
     (hA : A ∈ E3.aSet 2 Y) : ⁅L, A⁆ = ⊥ := by
   classical
-  have hP : IsPGroup 2 ↥A := CFSG.Quasithin.E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hP : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA.2.2.1
   obtain ⟨s, φ, hφinj, hφeq, hcent⟩ :=
     exists_equivariant_copy_of_alternatingNatural hW hI hAN hP
   have hs2 : ∀ g : ↥A, s g * s g = 1 := by

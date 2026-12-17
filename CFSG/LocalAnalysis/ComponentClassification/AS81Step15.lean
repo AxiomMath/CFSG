@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15Abs
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15Cent
 public import CFSG.LocalAnalysis.ComponentClassification.AS81PlaneTrans
 public import CFSG.LocalAnalysis.ComponentClassification.AS81OstromWagner
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -57,7 +58,7 @@ theorem step15_of_frame
         exact ⟨hx.1, hx.2.2⟩
       · rw [← inf_eq_bot_of_mem_pointsIn_frame h11 hE16 hF hL hodd Q hQ hQR]
         exact ⟨hx.1, hx.2.2⟩
-    · obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hF.R_le_E hF.E_le he
+    · obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hF.R_le_E hF.E_le he
       exact ⟨a, ha, r, hr, rfl⟩
     · have hne : E ⊓ A ≠ ⊥ := fun h => by
         rw [h, card_bot] at hEA16

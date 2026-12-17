@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Closed
 public import CFSG.Goldschmidt.Steps.G53Tools
 public import CFSG.GroupTheory.PCore.CommutingBalance
 import CFSG.Adapters.GeneralizedFitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.GeneralizedFitting
 
 public section
 
@@ -12,18 +14,9 @@ open scoped commutatorElement
 
 namespace CFSG.GH74.GLS.Stage2.Bender.Thm2.IG512Proof
 
-theorem gfs_top_eq (Y : Type) [Group Y] [Finite Y] :
-    generalizedFittingSubgroupOf (⊤ : Subgroup Y) = CFSG.generalizedFitting Y :=
-  CFSG.Adapters.generalizedFittingSubgroupOf_top_eq_foundations Y
-
-theorem Fs_eq {G : Type} [Group G] [Finite G] (M : Subgroup G) :
-    Fs M = generalizedFittingSubgroupOf M := by
-  rw [← generalizedFittingSubgroupOf_subgroup_top_eq M, gfs_top_eq]
-  rfl
-
 theorem Fs_eq_Op_iff {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (X : Subgroup G) :
     Fs X = Op p X ↔ IsPGroup p ↥(generalizedFittingSubgroupOf X) := by
-  rw [Fs_eq X]
+  rw [Thm1.BenderProof.Fs_eq X]
   constructor
   · intro h
     have : generalizedFittingSubgroupOf X = qCoreOf X p := h
@@ -33,7 +26,7 @@ theorem Fs_eq_Op_iff {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (X
     have hRA := generalizedFittingSubgroupOf_isNormalIn X
     apply le_antisymm
     · exact le_qCoreOf_of_normal_isPGroup X _ p hRA.1
-        ((Subgroup.normal_subgroupOf_iff_le_normalizer hRA.1).mpr (le_normalizer_of_isNormalIn hRA)) hpg
+        ((Subgroup.normal_subgroupOf_iff_le_normalizer hRA.1).mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local hRA)) hpg
     · exact (qCoreOf_le_fittingSubgroupOf X p hp).trans (le_sup_left)
 
 theorem isPGroup_gfs_inf_centralizer {G : Type} [Group G] [Finite G] {X U : Subgroup G} {p : ℕ}
@@ -49,10 +42,10 @@ theorem isPGroup_gfs_inf_centralizer {G : Type} [Group G] [Finite G] {X U : Subg
   have hU' : IsPGroup p (U.subgroupOf X) := hU.of_equiv (Subgroup.subgroupOfEquivOfLe hUX).symm
   have h := (bender1970_1_8_centralizerNormalizer_pGroup (G := X) p hp hX' _ hU').1
   have hmap := h.map X.subtype
-  rw [CFSG.Walter.generalizedFittingSubgroupOf_map_subtype'] at hmap
+  rw [GorensteinWalter.generalizedFittingSubgroupOf_map_subtype] at hmap
   have hc : (Subgroup.centralizer ((U.subgroupOf X : Subgroup X) : Set X)).map X.subtype =
       X ⊓ Subgroup.centralizer (U : Set G) := by
-    rw [CFSG.centralizer_subgroupOf_eq U X hUX, Subgroup.subgroupOf_map_subtype, inf_comm]
+    rw [l937z_df_centralizer_subgroupOf U X hUX, Subgroup.subgroupOf_map_subtype, inf_comm]
   rwa [hc] at hmap
 
 theorem gfs_normalizer_pGroup_of_centralizer {G : Type} [Group G] [Finite G] {p : ℕ}
@@ -99,7 +92,7 @@ theorem gfs_normalizer_pGroup_of_centralizer {G : Type} [Group G] [Finite G] {p 
       exact h5.symm
     have hQC : qCoreOf Y q ≤ C := le_inf (hQnorm.1.trans hYN) hQcent
     have hCnorm : C ≤ Subgroup.normalizer (qCoreOf Y q : Set G) :=
-      hCY.trans (le_normalizer_of_isNormalIn hQnorm)
+      hCY.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local hQnorm)
     have hQCnorm : ((qCoreOf Y q).subgroupOf C).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hQC).mpr hCnorm
     have hQle : qCoreOf Y q ≤ generalizedFittingSubgroupOf C :=
@@ -161,8 +154,6 @@ theorem ig_5_12_thm : CFSG.GH74.GLS.Stage2.Bender.Thm2.IG_5_12 := by
 end CFSG.GH74.GLS.Stage2.Bender.Thm2.IG512Proof
 
 namespace CFSG.GH74.GLS.Stage2.Bender.Thm2
-
-theorem ig_5_12_thm : IG_5_12 := IG512Proof.ig_5_12_thm
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm2
 

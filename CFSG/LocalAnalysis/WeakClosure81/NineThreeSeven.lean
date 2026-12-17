@@ -12,26 +12,10 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ}
 
 omit [Finite G] in
-theorem nineThree_conj_mono {B C : Subgroup G} (h : B ≤ C) (g : G) :
-    conjSubgroup B g ≤ conjSubgroup C g :=
-  fun _ hx => mem_conjSubgroup_iff.2 (h (mem_conjSubgroup_iff.1 hx))
-
-omit [Finite G] in
-theorem nineThree_conj_inv (B : Subgroup G) (g : G) :
-    conjSubgroup (conjSubgroup B g) g⁻¹ = B := by
-  rw [CFSG.Quasithin.conjSubgroup_conjSubgroup, mul_inv_cancel,
-    CFSG.Quasithin.conjSubgroup_one]
-
-omit [Finite G] in
 theorem nineThree_conj_inv' (B : Subgroup G) (g : G) :
     conjSubgroup (conjSubgroup B g⁻¹) g = B := by
   rw [CFSG.Quasithin.conjSubgroup_conjSubgroup, inv_mul_cancel,
     CFSG.Quasithin.conjSubgroup_one]
-
-omit [Finite G] in
-theorem nineThree_conj_injective {B C : Subgroup G} {g : G}
-    (e : conjSubgroup B g = conjSubgroup C g) : B = C := by
-  rw [← nineThree_conj_inv B g, e, nineThree_conj_inv]
 
 omit [Finite G] in
 theorem nineThree_conj_le_iff {P B : Subgroup G} {n : G} (hn : n ∈ normalizer (P : Set G)) :
@@ -42,7 +26,7 @@ theorem nineThree_conj_le_iff {P B : Subgroup G} {n : G} (hn : n ∈ normalizer 
   constructor
   · intro h
     have h1 := nineThree_conj_mono h n⁻¹
-    rwa [nineThree_conj_inv, hP'] at h1
+    rwa [UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv, hP'] at h1
   · intro h
     have h1 := nineThree_conj_mono h n
     rwa [hP] at h1
@@ -58,32 +42,12 @@ theorem nineThree_le_of_normalizer {P Q : Subgroup G} (hQ : IsPGroup 2 Q) (hPQ :
     rw [Subgroup.subgroupOf_eq_top] at htop
     exact not_le_of_gt hlt htop
   have hgrow := Group.normalizerCondition_of_isNilpotent (G := ↥Q) _ hlt'
-  obtain ⟨x, hxN, hxQ⟩ := _root_.IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨x, hxN, hxQ⟩ := _root_.exists_mem_notMem_of_lt hgrow
   have hxN' : (x : G) ∈ Subgroup.normalizer (P : Set G) := by
     have := hxN
     rw [← Subgroup.subgroupOf_normalizer_eq hlt.le] at this
     exact this
   exact hxQ (Subgroup.mem_subgroupOf.2 (h _ x.2 hxN'))
-
-theorem nineThree_le_of_isSylowIn {Q P K : Subgroup G} (hQ : IsSylowIn 2 Q K) (hQP : Q ≤ P)
-    (hPK : P ≤ K) (hP : IsPGroup 2 P) : P ≤ Q := by
-  have h1 : Q.relIndex P ∣ Q.relIndex K :=
-    ⟨P.relIndex K, (Subgroup.relIndex_mul_relIndex Q P K hQP hPK).symm⟩
-  have h2 : Q.relIndex P = 2 ^ E3.mQuot P Q := E3.relIndex_eq_two_pow hP Q
-  by_contra hne
-  have h3 : Q.relIndex P ≠ 1 := fun h => hne (Subgroup.relIndex_eq_one.1 h)
-  have h4 : 2 ∣ Q.relIndex P := by
-    rw [h2]
-    refine dvd_pow_self 2 fun h0 => h3 ?_
-    rw [h2, h0, pow_zero]
-  exact hQ.not_dvd_relIndex (h4.trans h1)
-
-omit [Finite G] in
-theorem nineThree_isSylowIn_of_le {P K K' : Subgroup G} (hP : IsSylowIn 2 P K)
-    (hPK' : P ≤ K') (hK'K : K' ≤ K) : IsSylowIn 2 P K' := by
-  refine ⟨hPK', hP.isPGroup, fun h => hP.not_dvd_relIndex ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex P K' K hPK' hK'K]
-  exact h.mul_right _
 
 theorem nineThree_mem_stab_of_mapsTo {g : G}
     (hg : ∀ B ∈ nineDelta V S, conjSubgroup B g ∈ nineDelta V S) : g ∈ nineDeltaStab V S := by
@@ -115,7 +79,7 @@ theorem S_le_nineDeltaStab (_h : Nine3Core V T A K S X p) : S ≤ nineDeltaStab 
     rw [CFSG.Quasithin.conjSubgroup_conjSubgroup]
   · rintro ⟨⟨g, hg⟩, hB⟩
     refine ⟨⟨g * s⁻¹, ?_⟩, (nineThree_conj_le_iff hsn).1 hB⟩
-    rw [← CFSG.Quasithin.conjSubgroup_conjSubgroup, ← hg, nineThree_conj_inv]
+    rw [← CFSG.Quasithin.conjSubgroup_conjSubgroup, ← hg, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
 
 theorem le_centralizer_of_mem_nineDelta (h : Nine3Core V T A K S X p) {B : Subgroup G}
     (hB : B ∈ nineDelta V S) : B ≤ T ⊓ centralizer (A : Set G) := by
@@ -147,7 +111,7 @@ theorem nine_three_seven (h : Nine3Core V T A K S X p) :
   obtain ⟨S1, hS1, hPS1⟩ := exists_isSylowIn_ge 2
     (inf_le_right : P ≤ centralizer (A : Set G)) hP2
   have h1 : S1 ⊓ normalizer (V : Set G) ≤ P :=
-    nineThree_le_of_isSylowIn h.syl (le_inf hPS1 hPM)
+    E6.le_of_isSylowIn_of_le h.syl (le_inf hPS1 hPM)
       (fun x hx => ⟨hx.2, hS1.le hx.1⟩) (hS1.isPGroup.to_le inf_le_left)
   have h2 : ∀ n ∈ S1, n ∈ normalizer (P : Set G) → n ∈ P := by
     intro n hn1 hn2
@@ -182,12 +146,12 @@ theorem nine_three_seven (h : Nine3Core V T A K S X p) :
       _ = x * a := by group
   have hWg2 : IsPGroup 2 (conjSubgroup (nineW V S) g₀) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hW2
-    exact IsPGroup.iff_card.2 ⟨n, by rw [E3.card_conjSubgroup, hn]⟩
+    exact IsPGroup.iff_card.2 ⟨n, by rw [S153E.card_conjSubgroup153, hn]⟩
   obtain ⟨c, hcC, hWc⟩ := E3.exists_le_conj_of_isSylowIn hPsyl hWgC hWg2
   have hWg' : conjSubgroup (nineW V S) (g₀ * c⁻¹) ≤ P := by
     rw [← CFSG.Quasithin.conjSubgroup_conjSubgroup]
     have := nineThree_conj_mono hWc c⁻¹
-    rwa [nineThree_conj_inv] at this
+    rwa [UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv] at this
   have hVg' : conjSubgroup V (g₀ * c⁻¹) = A := by
     rw [← CFSG.Quasithin.conjSubgroup_conjSubgroup, ← hg₀]
     exact conjSubgroup_eq_iff_mem_normalizer.2
@@ -217,7 +181,7 @@ theorem exists_mem_nineDeltaStab_conj_eq (h : Nine3Core V T A K S X p) {B : Subg
     (hB : B ∈ nineDelta V S) : ∃ n ∈ nineDeltaStab V S, conjSubgroup V n = B := by
   by_cases hBV : B = V
   · exact ⟨1, Subgroup.one_mem _, by rw [hBV, CFSG.Quasithin.conjSubgroup_one]⟩
-  obtain ⟨n₀, hn₀, hn₀M⟩ := IsConcreteLE.not_le_iff_exists.1 (nine_three_seven h)
+  obtain ⟨n₀, hn₀, hn₀M⟩ := not_le_iff_exists_mem_notMem.1 (nine_three_seven h)
   have hV1 : conjSubgroup V n₀ ∈ nineDelta V S :=
     (mem_nineDeltaStab.1 hn₀ V).1 h.V_mem_nineDelta
   have hV2 : conjSubgroup V n₀ ≠ V := fun e =>
@@ -237,14 +201,14 @@ theorem nine_three_two_transitive (h : Nine3Core V T A K S X p) {B₁ B₂ C₁ 
   obtain ⟨m₂, hm₂, hm₂C⟩ := h.exists_mem_nineDeltaStab_conj_eq hC₁
   have ha : m₁⁻¹ ∈ nineDeltaStab V S := Subgroup.inv_mem _ hm₁
   have hb : m₂⁻¹ ∈ nineDeltaStab V S := Subgroup.inv_mem _ hm₂
-  have hB₁V : conjSubgroup B₁ m₁⁻¹ = V := by rw [← hm₁B, nineThree_conj_inv]
-  have hC₁V : conjSubgroup C₁ m₂⁻¹ = V := by rw [← hm₂C, nineThree_conj_inv]
+  have hB₁V : conjSubgroup B₁ m₁⁻¹ = V := by rw [← hm₁B, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
+  have hC₁V : conjSubgroup C₁ m₂⁻¹ = V := by rw [← hm₂C, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
   have hB₂a : conjSubgroup B₂ m₁⁻¹ ∈ nineDelta V S := (mem_nineDeltaStab.1 ha B₂).1 hB₂
   have hC₂b : conjSubgroup C₂ m₂⁻¹ ∈ nineDelta V S := (mem_nineDeltaStab.1 hb C₂).1 hC₂
   have hB₂V : conjSubgroup B₂ m₁⁻¹ ≠ V := fun e =>
-    hB (nineThree_conj_injective (e.trans hB₁V.symm)).symm
+    hB (UniquenessCase.PartTwo.s16c167_conjSubgroup_inj (e.trans hB₁V.symm)).symm
   have hC₂V : conjSubgroup C₂ m₂⁻¹ ≠ V := fun e =>
-    hC (nineThree_conj_injective (e.trans hC₁V.symm)).symm
+    hC (UniquenessCase.PartTwo.s16c167_conjSubgroup_inj (e.trans hC₁V.symm)).symm
   obtain ⟨s, hs, hsB⟩ := h.exists_conj_of_mem_nineDelta hB₂a hC₂b hB₂V hC₂V
   have hsV : conjSubgroup V s = V :=
     conjSubgroup_eq_iff_mem_normalizer.2 (h.S_le_normalizer hs)
@@ -253,6 +217,6 @@ theorem nine_three_two_transitive (h : Nine3Core V T A K S X p) {B₁ B₂ C₁ 
   · rw [← CFSG.Quasithin.conjSubgroup_conjSubgroup, ← CFSG.Quasithin.conjSubgroup_conjSubgroup,
       hB₁V, hsV, inv_inv, hm₂C]
   · rw [← CFSG.Quasithin.conjSubgroup_conjSubgroup, ← CFSG.Quasithin.conjSubgroup_conjSubgroup,
-      hsB, nineThree_conj_inv]
+      hsB, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
 
 end CFSG.LocalAnalysis.WeakClosure81

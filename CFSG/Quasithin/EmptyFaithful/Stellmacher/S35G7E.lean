@@ -20,29 +20,16 @@ open S35.Std
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-theorem Kb_le_Qv_nbr (hS : Sit H M S) {γ μ : Geo H M} (hγ : vtype γ = false) (hμ : μ ∈ nbrs γ) :
-    Kb γ ≤ Qv μ := by
-  intro u hu
-  have hμv : vtype μ = true := vtype_nbr_S5 hγ hμ
-  have hu1 : u ∈ stab μ := Qv_le_stab hS hμ hu.1
-  have hu2 : u ∈ Subgroup.centralizer (Zv μ : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    have := Subgroup.mem_centralizer_iff.mp hu.2 z (Zv_le_Vn hμ hz)
-    exact this
-  rw [← centralizer_Zv_eq_Qv_of_bAt hS.glob.amalg (hS.glob.crit μ hμv)]
-  exact ⟨hu1, hu2⟩
-
 theorem claim16d (hS : Sit H M S) (hI : CaseI H M) (hZ : HypZ H M) (hR : HypR H M) :
     Claim16d H M := by
   intro γ μ δ hγ hμ hδ hne u hu v hv
   have hC : Ch.Ctx H M S := ⟨hS, hI, hZ, hR⟩
-  have hμv : vtype μ = true := vtype_nbr_S5 hγ hμ
-  have hδv : vtype δ = false := vtype_nbr_S3 hμv hδ
+  have hμv : vtype μ = true := S34.cii_vtype_true hγ hμ
+  have hδv : vtype δ = false := Kleidman.F204.vtype_nbr_false hμv hδ
   have hδμ : μ ∈ nbrs δ := mem_nbrs_symm.mp hδ
-  have huμ : u ∈ Qv μ := Kb_le_Qv_nbr hS hγ hμ hu
+  have huμ : u ∈ Qv μ := At.Kb_le_Qv_nbr hS hγ hμ hu
   have huδ : u ∈ stab δ := Qv_le_stab hS hδ huμ
-  have huμs : u ∈ stab μ := Ch.Qv_le_stab' μ huμ
+  have huμs : u ∈ stab μ := S29.S29Step5.Qv_le_stab_self μ huμ
   obtain ⟨c⟩ := hC.nonempty_chart hδv
   have hRle : Ch.Rl δ μ ≤ Vn γ ⊓ Vn δ := by
     refine le_inf ?_ ?_

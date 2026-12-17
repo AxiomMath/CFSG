@@ -13,13 +13,6 @@ open scoped Matrix
 
 variable {G : Type*} [Group G]
 
-theorem conj_pow' (g y : G) (n : ℕ) : g⁻¹ * y ^ n * g = (g⁻¹ * y * g) ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, pow_succ, ← ih]
-    group
-
 variable [Finite G]
 
 namespace Rel

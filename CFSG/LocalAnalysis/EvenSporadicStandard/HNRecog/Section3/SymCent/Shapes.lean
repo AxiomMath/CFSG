@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SymCent.T
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SymCent.Dt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SymCent.Tt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SymCent.Model
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,19 +27,6 @@ private theorem symCentShapes_perm_zero (X : Type) [Group X] :
     Nonempty ((X × Sym 0) ≃* X) := by
   exact ⟨MulEquiv.prodUnique⟩
 
-private theorem symCentShapes_z2_forall : ∀ ε : Z 2,
-    ε = 1 ∨ ε = Multiplicative.ofAdd (1 : ZMod 2) := by
-  decide +kernel
-
-private theorem symCentShapes_neg_one_ne_one : (-1 : ℤˣ) ≠ 1 := by
-  intro h
-  have hv : ((-1 : ℤˣ) : ℤ) = ((1 : ℤˣ) : ℤ) := congrArg (fun u : ℤˣ => (u : ℤ)) h
-  norm_num at hv
-
-private theorem symCentShapes_g_mul_g :
-    Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd (1 : ZMod 2) = 1 := by
-  decide
-
 theorem symModel_shape_D8 {u : Z 2 × Sym 6} (hu : orderOf u = 2) (hne : u ≠ symZeta)
     (hder : u ∈ _root_.commutator (Z 2 × Sym 6) ∨
       u * symZeta ∈ _root_.commutator (Z 2 × Sym 6)) :
@@ -55,7 +45,7 @@ theorem symModel_shape_D8 {u : Z 2 × Sym 6} (hu : orderOf u = 2) (hne : u ≠ s
   rcases sym6_involution_types hσ2 with hσ1 | ⟨hct, hsign⟩ | ⟨hct, hsign⟩ | ⟨hct, hsign⟩
   · exfalso
     subst hσ1
-    rcases symCentShapes_z2_forall ε with hε | hε
+    rcases z2_eq_one_or_gen ε with hε | hε
     · exact hne_one (by rw [hε]; rfl)
     · exact hne (by simp [symZeta, hε])
   · exfalso
@@ -102,7 +92,7 @@ theorem symModel_shape_S4 {u : Z 2 × Sym 6} (hu : orderOf u = 2) (hne : u ≠ s
   rcases sym6_involution_types hσ2 with hσ1 | ⟨hct, hsign⟩ | ⟨hct, hsign⟩ | ⟨hct, hsign⟩
   · exfalso
     subst hσ1
-    rcases symCentShapes_z2_forall ε with hε | hε
+    rcases z2_eq_one_or_gen ε with hε | hε
     · exact hne_one (by rw [hε]; rfl)
     · exact hne (by simp [symZeta, hε])
   · obtain ⟨e1⟩ := symCent_prod ε σ
@@ -110,7 +100,7 @@ theorem symModel_shape_S4 {u : Z 2 × Sym 6} (hu : orderOf u = 2) (hne : u ≠ s
     obtain ⟨e4⟩ := symCent_elem2 (Sym 4)
     exact ⟨(e1.trans (MulEquiv.prodCongr (MulEquiv.refl (Z 2)) e2)).trans e4⟩
   · exfalso
-    rcases symCentShapes_z2_forall ε with hε | hε
+    rcases z2_eq_one_or_gen ε with hε | hε
     · apply h1
       rw [symModel_mem_derived_iff]
       exact ⟨hε, hsign⟩
@@ -119,7 +109,7 @@ theorem symModel_shape_S4 {u : Z 2 × Sym 6} (hu : orderOf u = 2) (hne : u ≠ s
       refine ⟨?_, ?_⟩
       · show (ε * Multiplicative.ofAdd (1 : ZMod 2)) = 1
         rw [hε]
-        exact symCentShapes_g_mul_g
+        exact ofAdd_one_mul_self
       · show Equiv.Perm.sign σ = 1
         exact hsign
   · obtain ⟨e1⟩ := symCent_prod ε σ

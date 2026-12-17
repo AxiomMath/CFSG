@@ -20,7 +20,7 @@ theorem centralizer_sylow_inf_le_sup_of_psl2GF {p n : ℕ} [Fact p.Prime] (hp2 :
     Subgroup.centralizer ((((Rb : Subgroup Y) ⊓ K : Subgroup Y)) : Set Y) ≤
       ((Rb : Subgroup Y) ⊓ K) ⊔ Subgroup.centralizer (K : Set Y) := by
   obtain ⟨e⟩ := hK
-  obtain ⟨T, hT⟩ := exists_sylow_map_subtype_eq_inf K Rb
+  obtain ⟨T, hT⟩ := RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rb
   have hTmem : ∀ t ∈ (T : Subgroup K), (t : Y) ∈ (Rb : Subgroup Y) ⊓ K := fun t ht =>
     hT ▸ Subgroup.mem_map_of_mem K.subtype ht
   have hes : Function.Surjective (e : K →* PSL2GF p n) := e.surjective

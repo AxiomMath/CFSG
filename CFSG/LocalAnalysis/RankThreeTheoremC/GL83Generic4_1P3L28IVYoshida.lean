@@ -21,7 +21,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
@@ -38,6 +37,8 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1End
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Abstract
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -63,7 +64,7 @@ theorem l28iv_mem_plane_of_pow_three {T Z : Subgroup G} {t₀ x : G} (hT : T = z
     refine ⟨h3, ?_⟩
     rw [h3] at h2
     exact inv_eq_one.mp h2.symm
-  have hcx : c ∈ zpowers x := mem_zpowers_of_isCyclic_of_pow_three hZc hxZ hcZ hx1 hx3 hac3.2
+  have hcx : c ∈ zpowers x := mem_zpowers_of_isCyclic hZc hxZ hcZ hx1 hx3 hac3.2
   have h9 : t₀ ^ 9 = 1 := by rw [← ht₀]; exact pow_orderOf_eq_one t₀
   have huT : t₀ ^ 3 ∈ T := by rw [hT]; exact pow_mem (mem_zpowers t₀) 3
   have hu3 : (t₀ ^ 3) ^ 3 = 1 := by rw [← pow_mul, show 3 * 3 = 9 from rfl, h9]
@@ -73,8 +74,8 @@ theorem l28iv_mem_plane_of_pow_three {T Z : Subgroup G} {t₀ x : G} (hT : T = z
     omega
   have hTcyc : IsCyclic ↥T := by rw [hT]; infer_instance
   have hau : a ∈ zpowers (t₀ ^ 3) :=
-    mem_zpowers_of_isCyclic_of_pow_three hTcyc huT haT hu1 hu3 hac3.1
-  exact Subgroup.mul_mem _ (mem_sup_left hau) (mem_sup_right hcx)
+    mem_zpowers_of_isCyclic hTcyc huT haT hu1 hu3 hac3.1
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hau) (Subgroup.mem_sup_right hcx)
 
 theorem l28iv_exists_outside (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : KFactL28Three)
     (hp : 3 ∈ rankThreeSigmaA G) {P : Sylow 3 G} {M : Subgroup G} (hM : IsCoreMaxLocal 3 P M)

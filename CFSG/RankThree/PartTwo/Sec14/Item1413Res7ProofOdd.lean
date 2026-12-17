@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -70,7 +72,7 @@ theorem transOn_of_isSolvable_of_point (h142 : Item142AllS14) {A L : Subgroup G}
     Nat.prime_two hA3 hY3 hY.2 hSs hTs hAS hAT
   have hCYA : Y ⊓ Subgroup.centralizer (A : Set G) ≤ xA A := by
     refine le_pPrimeCoreOf_centralizer hbot (mem_scriptQ_of_le hYQ inf_le_left ?_) inf_le_right
-    exact le_normalizer_inf hY.2 (hAC.trans Subgroup.le_normalizer)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hY.2 (hAC.trans Subgroup.le_normalizer)
   exact ⟨x, ⟨hCYA hx, (Subgroup.mem_inf.mp hx).1⟩, hxT⟩
 
 theorem transOn_of_fail (h142 : Item142AllS14) (hbot : Item145BotS14) {A L : Subgroup G} {c : G}
@@ -109,9 +111,9 @@ theorem not_two_dvd_xA_of_l3
     (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hc'A))
   have hCH : Subgroup.centralizer ({c'} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c' : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers c'
+    ggCentralizer_le_normalizer_zpowers c'
   have hCN : Subgroup.centralizer ({c'} : Set G) ≤ Subgroup.normalizer (L' : Set G) :=
-    centralizer_le_normalizer_of_three_dvd h' (Proof1413Res3.three_dvd_card_of_card_inf h9)
+    centralizer_le_normalizer_of_three_dvd h' (three_dvd_card_L h9)
   by_cases hp2 : p = 2
   ·
     exfalso
@@ -156,13 +158,13 @@ theorem not_two_dvd_xA_of_l3
     omega
   have hYY : Y ∈ scriptY A := by
     refine ⟨fun hYt => ?_, hAY⟩
-    apply centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hc'1
+    apply AGLEmbedding.centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hc'1
     exact eq_top_iff.mpr (hYt ▸ hYle.trans inf_le_left)
   have hR2 : IsPGroup 2 (Subgroup.zpowers (r : G)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hro, pow_one])
   have hrQ : Subgroup.zpowers (r : G) ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_point h142All h' (Subgroup.zpowers_le.mpr (hCH (hXC hrX)))
-      (not_three_dvd_of_two hR2) (hAr.trans (centralizer_singleton_le_normalizer_zpowers _))
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hR2) (hAr.trans (ggCentralizer_le_normalizer_zpowers _))
   have hrC : Subgroup.zpowers (r : G) ≤ Subgroup.centralizer ({(r : G)} : Set G) :=
     Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
   have hRY : Subgroup.zpowers (r : G) ≤ Y :=
@@ -170,7 +172,7 @@ theorem not_two_dvd_xA_of_l3
   have hO2 : CFSG.Open.pCoreOf 2 Y ≠ ⊥ := by
     intro hb
     have h1 := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hRY
-      ((hYle.trans inf_le_right).trans (centralizer_singleton_le_normalizer_zpowers _)) hR2
+      ((hYle.trans inf_le_right).trans (ggCentralizer_le_normalizer_zpowers _)) hR2
     rw [hb, le_bot_iff] at h1
     have h2 : (r : G) = 1 := by
       have := Subgroup.mem_zpowers (r : G)
@@ -193,7 +195,7 @@ theorem not_two_dvd_xA_of_l3
       (le_normalizer_thetaPre hD hAa hab) hAr hr2 hrΘ hΘ2 hθodd
     have hSL : S ≤ L' := (hSΘ.trans inf_le_left).trans (thetaPre_le L' ab)
     have hSq : S ∈ scriptQ A (lB A) := mem_scriptQ_of_point h142All h'
-      (hSL.trans (hD.le_centralizer.trans hCH)) (not_three_dvd_of_two hS2) hAS
+      (hSL.trans (hD.le_centralizer.trans hCH)) (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS2) hAS
     have hSY : S ≤ Y := le_delta hSq (le_inf (hSL.trans hD.le_centralizer)
       (hSΘ.trans inf_le_right))
     exact ⟨S, ⟨⟨hSq, hSY⟩, (isPiSubgroup_piOf_iff Nat.prime_two S).mpr hS2⟩, s, hsS,

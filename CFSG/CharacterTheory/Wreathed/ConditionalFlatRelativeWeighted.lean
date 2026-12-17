@@ -4,6 +4,7 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Mathlib.Basic.Complex.Basic
 
 public section
 
@@ -43,9 +44,6 @@ theorem weight_sign {δ s : ℂ} (hδ : δ = 1 ∨ δ = -1) (hs : s ^ 2 = 1) (f 
   rw [← sq, hs, div_mul_sign hδ]
 
 theorem cast_sign {x : ℤ} (hx : x = 1 ∨ x = -1) : (x : ℂ) = 1 ∨ (x : ℂ) = -1 := by
-  rcases hx with rfl | rfl <;> simp
-
-theorem cast_sign_sq {x : ℤ} (hx : x = 1 ∨ x = -1) : (x : ℂ) ^ 2 = 1 := by
   rcases hx with rfl | rfl <;> simp
 
 theorem weighted_first {q ε β δ₀ δ₁ δ₂ δ₃ f₀ f₁ f₂ f₃ : ℤ} (hε : ε = 1 ∨ ε = -1)

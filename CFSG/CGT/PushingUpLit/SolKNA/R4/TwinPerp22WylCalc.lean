@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22WylFrame
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Free
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Alpha
 public import CFSG.ClassicalInvolution.Asc77.WP3S28BIndep
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -116,7 +118,7 @@ variable {Y : Type} [Group Y] [Finite Y]
 
 theorem conj_of_mem {J : Subgroup Y} {w x : Y} (hw : IsUniqueInvolution J w) (hx : x ∈ J) :
     x * w * x⁻¹ = w := by
-  have h := Subgroup.mem_centralizer_singleton_iff.mp (isUniqueInvolution_le_centralizer hw hx)
+  have h := Subgroup.mem_centralizer_singleton_iff.mp (PhilipHall.Frame.le_centralizer_of_unique hw hx)
   calc x * w * x⁻¹ = (w * x) * x⁻¹ := by rw [h]
     _ = w := by group
 
@@ -159,7 +161,7 @@ theorem a_mem_K (i : Fin 4) : F.a i ∈ (F.ρ i).K := (F.ρ i).hRK.1 (F.ha i).1.
 theorem a_mem_W (i : Fin 4) : F.a i ∈ W := (F.ha i).1.2
 
 theorem a_sq (i : Fin 4) : F.a i * F.a i = z :=
-  T7A.sq_eq_of_orderOf_four (F.hz i) (F.a_mem_K i) (F.ha i).2
+  Uniform.U4.mul_self_eq_of_orderOf_four (F.hz i) (F.a_mem_K i) (F.ha i).2
 
 theorem z_sq : z * z = 1 := (F.hz 0).sq
 
@@ -209,9 +211,9 @@ variable {Y : Type} [Group Y] [Finite Y] {Ω : Set (Subgroup Y)} {W : Subgroup Y
 include F c hc
 
 theorem E_sq : ∀ x ∈ F.E, x * x = 1 :=
-  Perp24.closure_pair_sq F.z_sq F.t'_sq (F.zt' c hc)
+  mul_self_eq_one_of_mem_closure_pair F.z_sq F.t'_sq (F.zt' c hc)
 
-theorem E_isPGroup : IsPGroup 2 F.E := Perp24.isPGroup_two_of_sq (F.E_sq c hc)
+theorem E_isPGroup : IsPGroup 2 F.E := isPGroup_two_of_sq (F.E_sq c hc)
 
 theorem E_card : Nat.card F.E = 4 :=
   S28B.card_closure_pair_eq_four F.z_sq F.t'_sq (F.zt' c hc) F.z_ne_one F.t'_ne_one F.t'_ne_z

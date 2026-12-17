@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S10EightB
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -34,8 +37,8 @@ theorem conj_mem_centreGroup {c : U} {e : U ≃ₗ[ZMod 2] U} (he : e ∈ centre
 theorem eq_one_of_mem_centreGroup {c c' : U} (hcc : c ≠ c')
     {e : U ≃ₗ[ZMod 2] U} (he : e ∈ centreGroup U c) (he' : e ∈ centreGroup U c') : e = 1 := by
   refine LinearEquiv.ext fun u => ?_
-  have h1 := OrthoF2.mem_span_singleton_iff.mp (he u)
-  have h2 := OrthoF2.mem_span_singleton_iff.mp (he' u)
+  have h1 := mem_span_singleton_iff.mp (he u)
+  have h2 := mem_span_singleton_iff.mp (he' u)
   have h0 : e u - u = 0 := by
     rcases h1 with h1 | h1
     · exact h1
@@ -111,8 +114,8 @@ theorem Rbar_eq_of_linCase (hCE : CentralExtInput.{u}) {τ : S.O} (hτ : τ ∈ 
   have hdim := D.finrank_Vt_of_linCase hCE hτ hL
   set a := S.cl (g * S.z * g⁻¹) with ha
   set α := S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹) with hα
-  have ha0 : a ≠ 0 := cl_conj_z_ne_zero S X.haQ X.H.conj_ne
-  have hα0 : α ≠ 0 := cl_conj_z_ne_zero S (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne)
+  have ha0 : a ≠ 0 := Setting.cl_conj_z_ne_zero S X.haQ X.H.conj_ne
+  have hα0 : α ≠ 0 := Setting.cl_conj_z_ne_zero S (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne)
   have hli : LinearIndependent (ZMod 2) ![a, α] :=
     OrthoF2.linearIndependent_pair_iff.mpr ⟨ha0, hα0, Ne.symm hne⟩
   have hspan : Submodule.span (ZMod 2) {a, α} ≤ Vt S g τ := by
@@ -128,9 +131,9 @@ theorem Rbar_eq_of_linCase (hCE : CentralExtInput.{u}) {τ : S.O} (hτ : τ ∈ 
   rw [← heq, Submodule.mem_span_pair] at hc
   obtain ⟨c₁, c₂, hc⟩ := hc
   have hcQ := conj_mem_QG' S h.2 X.haQ
-  have hc0 := cl_conj_z_ne_zero S hcQ (conj_ne_z' S h.2 X.H.conj_ne)
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one c₁ with rfl | rfl <;>
-    rcases OrthoF2.zmod2_eq_zero_or_eq_one c₂ with rfl | rfl
+  have hc0 := Setting.cl_conj_z_ne_zero S hcQ (conj_ne_z' S h.2 X.H.conj_ne)
+  rcases A2Mod.zmodTwo_eq_zero_or_one c₁ with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one c₂ with rfl | rfl
   · exact absurd (by rw [← hc]; simp) hc0
   · rw [zero_smul, zero_add, one_smul] at hc
     rw [Lbar_eq_of_cl_eq S (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne) hcQ

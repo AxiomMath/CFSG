@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,92 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem sec11_eq_of_orderOf_eq_two_of_isCyclic {G : Type*} [Group G] {K : Subgroup G}
-    [Finite K] (hK : IsCyclic K) {x y : G} (hx : x ∈ K) (hy : y ∈ K)
-    (hx2 : orderOf x = 2) (hy2 : orderOf y = 2) : x = y := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h2 : 2 ∣ Fintype.card K := by
-    rw [← Nat.card_eq_fintype_card, ← hx2]
-    exact Subgroup.orderOf_dvd_natCard K hx
-  have h := IsCyclic.card_orderOf_eq_totient (α := K) h2
-  rw [Nat.totient_two] at h
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h
-  have hxa : (⟨x, hx⟩ : K) ∈ ({a} : Finset K) :=
-    ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rwa [Subgroup.orderOf_mk]⟩
-  have hya : (⟨y, hy⟩ : K) ∈ ({a} : Finset K) :=
-    ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rwa [Subgroup.orderOf_mk]⟩
-  rw [Finset.mem_singleton] at hxa hya
-  exact congrArg Subtype.val (hxa.trans hya.symm)
-
-private theorem sec11_eq_one_or_eq_of_sq_eq_one_of_isCyclic [Finite G] {K : Subgroup G}
-    (hK : IsCyclic K) {t x : G} (ht : t ∈ K) (ht2 : orderOf t = 2) (hx : x ∈ K)
-    (hx2 : x ^ 2 = 1) : x = 1 ∨ x = t := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_cases h1 : x = 1
-  · exact Or.inl h1
-  · exact Or.inr
-      (sec11_eq_of_orderOf_eq_two_of_isCyclic hK hx ht (orderOf_eq_prime hx2 h1) ht2)
-
-private theorem sec11_mul_comm_of_isCyclic {K : Subgroup G} (hK : IsCyclic K) {x y : G}
-    (hx : x ∈ K) (hy : y ∈ K) : x * y = y * x := by
-  have := hK
-  have h := (IsCyclic.isMulCommutative (α := K)).is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
-  simpa using congrArg Subtype.val h
-
-private theorem sec11_exists_orderOf_eq_four_of_isCyclic [Finite G] {K : Subgroup G}
-    (hK : IsCyclic K) (hK2 : IsPGroup 2 K) (hcard : 2 < Nat.card K) :
-    ∃ a ∈ K, orderOf a = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hK
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hK2
-  obtain ⟨γ, hγ⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := K)
-  have h4 : 4 ∣ Nat.card K := by
-    rw [hn]
-    have h2n : 2 ≤ n := by
-      by_contra h
-      have hn' : n = 0 ∨ n = 1 := by omega
-      rcases hn' with rfl | rfl <;> rw [hn] at hcard <;> norm_num at hcard
-    exact (pow_dvd_pow 2 h2n : 2 ^ 2 ∣ 2 ^ n)
-  refine ⟨((γ ^ (orderOf γ / 4) : K) : G), (γ ^ (orderOf γ / 4)).2, ?_⟩
-  rw [Subgroup.orderOf_coe]
-  exact orderOf_pow_orderOf_div (by rw [hγ]; exact Nat.card_pos.ne') (by rw [hγ]; exact h4)
-
-private theorem sec11_eq_or_eq_inv_of_orderOf_eq_four [Finite G] {K : Subgroup G}
-    (hK : IsCyclic K) {a x : G} (ha : a ∈ K) (hx : x ∈ K) (ha4 : orderOf a = 4)
-    (hx4 : orderOf x = 4) : x = a ∨ x = a⁻¹ := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h4 : 4 ∣ Fintype.card K := by
-    rw [← Nat.card_eq_fintype_card, ← ha4]
-    exact Subgroup.orderOf_dvd_natCard K ha
-  have h := IsCyclic.card_orderOf_eq_totient (α := K) h4
-  rw [show Nat.totient 4 = 2 by decide] at h
-  have hne : (⟨a, ha⟩ : K) ≠ ⟨a⁻¹, K.inv_mem ha⟩ := by
-    intro he
-    have h1 : a * a = 1 := by
-      have h' : a = a⁻¹ := congrArg Subtype.val he
-      calc a * a = a * a⁻¹ := by rw [← h']
-        _ = 1 := mul_inv_cancel a
-    have h2 : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, h1])
-    rw [ha4] at h2
-    exact absurd h2 (by decide)
-  have hsub : ({⟨a, ha⟩, ⟨a⁻¹, K.inv_mem ha⟩} : Finset K) ⊆
-      Finset.univ.filter fun y : K => orderOf y = 4 := by
-    intro y hy
-    rw [Finset.mem_insert, Finset.mem_singleton] at hy
-    rw [Finset.mem_filter]
-    rcases hy with rfl | rfl
-    · exact ⟨Finset.mem_univ _, by rw [Subgroup.orderOf_mk, ha4]⟩
-    · exact ⟨Finset.mem_univ _, by rw [Subgroup.orderOf_mk, orderOf_inv, ha4]⟩
-  have heq := Finset.eq_of_subset_of_card_le hsub (by rw [h, Finset.card_pair hne])
-  have hxm : (⟨x, hx⟩ : K) ∈ Finset.univ.filter fun y : K => orderOf y = 4 :=
-    Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rw [Subgroup.orderOf_mk, hx4]⟩
-  rw [← heq, Finset.mem_insert, Finset.mem_singleton] at hxm
-  rcases hxm with h1 | h1
-  · exact Or.inl (congrArg Subtype.val h1)
-  · exact Or.inr (congrArg Subtype.val h1)
 
 theorem sec11_exists_X_abstract {P : Type} [Group P] [Finite P] (hP2 : IsPGroup 2 P)
     {Y : Subgroup P} (hY : IsCyclic Y) (hYi : Y.index = 2) {z d : P} (hz2 : z * z = 1)
@@ -105,7 +22,7 @@ theorem sec11_exists_X_abstract {P : Type} [Group P] [Finite P] (hP2 : IsPGroup 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hYnorm : Y.Normal := Subgroup.normal_of_index_eq_two hYi
   have hYcomm : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a :=
-    fun a ha b hb => sec11_mul_comm_of_isCyclic hY ha hb
+    fun a ha b hb => mul_comm_of_isCyclic hY ha hb
   have hzY : z ∈ Y := by
     by_contra hznot
     have hdec : ∀ x : P, x ∈ Y ∨ ∃ y ∈ Y, x = z * y := by
@@ -172,21 +89,21 @@ theorem sec11_exists_X_abstract {P : Type} [Group P] [Finite P] (hP2 : IsPGroup 
   have hYbig : 2 < Nat.card Y := by
     rw [hk]
     have h4le : 4 ≤ 2 ^ k := by
-      have := pow_le_pow_right' (a := 2) (by norm_num : 1 ≤ 2) hk2
+      have := pow_le_pow_right (a := 2) (by norm_num : 1 ≤ 2) hk2
       simpa using this
     omega
   obtain ⟨e, heY, heord⟩ : ∃ e ∈ Y, orderOf e = 4 :=
-    sec11_exists_orderOf_eq_four_of_isCyclic hY hY2 hYbig
+    sec11d2_exists_orderOf_eq_four hY hY2 hYbig
   have hzord : orderOf z = 2 :=
     orderOf_eq_prime (by rw [pow_two]; exact hz2) hz1
   have hee2 : orderOf (e * e) = 2 := by
     rw [← pow_two, orderOf_pow, heord]
     norm_num
   have hee : e * e = z :=
-    sec11_eq_of_orderOf_eq_two_of_isCyclic hY (Y.mul_mem heY heY) hzY hee2 hzord
+    eq_of_orderOf_eq_two_of_isCyclic_subgroup hY (Y.mul_mem heY heY) hzY hee2 hzord
   have hdnotY : d ∉ Y := by
     intro hdY
-    rcases sec11_eq_one_or_eq_of_sq_eq_one_of_isCyclic hY hzY hzord hdY
+    rcases eq_one_or_eq_of_sq_eq_one hY hzY hzord hdY
         (by rw [pow_two]; exact hd2) with h | h
     · exact hdz (h ▸ Subgroup.one_mem (zpowers z))
     · exact hdz (h ▸ Subgroup.mem_zpowers z)
@@ -206,7 +123,7 @@ theorem sec11_exists_X_abstract {P : Type} [Group P] [Finite P] (hP2 : IsPGroup 
       norm_num at hdvd
     exact orderOf_eq_prime_pow (p := 2) (n := 1) (by simpa using h2ne) (by simpa using h4eq)
   have hcase : d * e * d⁻¹ = e ∨ d * e * d⁻¹ = e⁻¹ :=
-    sec11_eq_or_eq_inv_of_orderOf_eq_four hY heY hdedY heord hded4
+    eq_or_inv_of_orderOf_four hY heY hdedY heord hded4
   have hcomm1 : d * e * d⁻¹ * e⁻¹ ∈ zpowers z := by
     rcases hcase with h | h
     · rw [h, mul_inv_cancel]

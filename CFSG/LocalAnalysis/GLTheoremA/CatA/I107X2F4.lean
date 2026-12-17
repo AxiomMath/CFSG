@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Filter.Lie.SepWitness
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107LCore
 public import CFSG.LocalAnalysis.StandardType.MarkingChevalley
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,21 +23,9 @@ open CFSG.LieType.Chevalley
 
 theorem f4Seven_check : f4Seven.check = true := by decide +kernel
 
-theorem charP_two_of_card' {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hc, m, hp, hcard⟩ := FiniteField.card' K
-  rw [← Nat.card_eq_fintype_card, hK] at hcard
-  have hdvd : p ∣ 2 ^ n := by
-    rw [hcard]
-    exact dvd_pow_self p m.ne_zero
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd)
-  subst hp2
-  exact hc
-
 theorem f4Seven_pRank {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
     7 * n ≤ CFSG.Open.pRank 2 (⊤ : Subgroup (adjointGroup Tag.F4 K)) := by
-  have : CharP K 2 := charP_two_of_card' hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact SepWitness.le_pRank (p := 2) f4Seven_check hK
 
 theorem twoRankLow_F4_holds (S : Type) [Group S] [Finite S] (lab : GLALabel) (hS : IsSimpleGroup S)

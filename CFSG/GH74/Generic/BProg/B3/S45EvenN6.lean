@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.BProg.B3.S45EvenN3
 public import CFSG.GH74.Generic.BProg.B3.S45EvenN4
 public import CFSG.GH74.Generic.BProg.B3.S45EvenN5
 public import CFSG.GH74.Generic.BProg.B3.S45TableB
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,16 +40,16 @@ theorem N6_table
   ·
     rcases hrow with ⟨hp2, hm | hm | hm | hm | hm | hm⟩ | ⟨hp2, hmod, hm⟩ | ⟨hp2, hmod, hm⟩ |
       ⟨hmod, hm⟩ | ⟨hmod, hm⟩ | hm | ⟨hp2, hm | hm | hm | hm | hm⟩
-    · exact (false_of_center_ne_bot_psl2_w hKp hZ2 hZ1 hp2 (stated_of_lieModel_PSL hm) hd).elim
+    · exact (false_of_center_ne_bot_psl2_w hKp hZ2 hZ1 hp2 (B2.T4.T4OutCore.stated_PSL hm) hd).elim
     · exact (hZ1 (hF.noTwoCover_psl3 p f hp hp2 _ hm X hq hZ2 ⟨MulEquiv.refl _⟩)).elim
     · exact (hZ1 (hF.noTwoCover_psu3 p f hp hp2 _ hm X hq hZ2 ⟨MulEquiv.refl _⟩)).elim
     · rcases hF.psp4_cover p f hp hp2 X hq hZ2 hm with hbot | ⟨F, _, _, hFc, ⟨eX⟩⟩
       · exact (hZ1 hbot).elim
-      · exact (N2_sp4 (ringChar_ne_two_of_card_eq hp hp2 hFc) eX hd).elim
+      · exact (N2_sp4 (ringChar_ne_two_of_card hp hp2 hFc) eX hd).elim
     · exact (hZ1 (hF.noTwoCover_g2 p f hp hp2 _ hm X hq hZ2 ⟨MulEquiv.refl _⟩)).elim
     · exact (hZ1 (hF.noTwoCover_3D4 p f hp hp2 _ hm X hq hZ2 ⟨MulEquiv.refl _⟩)).elim
     · obtain ⟨-, -, F, _, _, hFc, ⟨eS⟩⟩ := lieModel_psl_data hm
-      have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card_eq hp hp2 hFc
+      have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card hp hp2 hFc
       have hodd : Odd (Nat.card F) := by rw [hFc]; exact (hp.odd_of_ne_two hp2).pow
       obtain ⟨π, hπ, hcompat⟩ := hF.psl4_cover X hq hZ2 F hodd eS
       rcases cover_branch_SL4 hF2 eS π hπ hcompat hZ1 with ⟨hmod4, ⟨eX⟩⟩ | ⟨-, hc⟩

@@ -15,23 +15,8 @@ namespace SixThree
 
 variable {G : Type} [Group G]
 
-theorem oTwoIn_le (X : Subgroup G) : oTwoIn X ≤ X := Subgroup.map_subtype_le _
-
-theorem isPGroup_oTwoIn (X : Subgroup G) : IsPGroup 2 (oTwoIn X) :=
-  (pCore_isPGroup (p := 2) (G := ↥X)).map X.subtype
-
-theorem normalizer_le_normalizer_oTwoIn (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (oTwoIn X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => conj_mem_oTwoIn hg hh, fun hh => ?_⟩
-  have := conj_mem_oTwoIn (inv_mem hg) hh
-  have e : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
-  rwa [e] at this
-
 theorem le_normalizer_oTwoIn (X : Subgroup G) : X ≤ Subgroup.normalizer (oTwoIn X : Set G) :=
-  Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn X)
+  Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn X)
 
 theorem le_oTwoIn_of_isPGroup {X N : Subgroup G} (hNX : N ≤ X) (hN : IsPGroup 2 N)
     (hn : X ≤ Subgroup.normalizer (N : Set G)) : N ≤ oTwoIn X := by
@@ -44,17 +29,11 @@ theorem le_oTwoIn_of_isPGroup {X N : Subgroup G} (hNX : N ≤ X) (hN : IsPGroup 
 theorem commutator_oTwoIn_le (X : Subgroup G) : ⁅oTwoIn X, X⁆ ≤ oTwoIn X :=
   Subgroup.le_normalizer_iff_commutator_le_left.mp (le_normalizer_oTwoIn X)
 
-theorem map_shortU (Y : Subgroup G) : (shortU ↥Y).map Y.subtype = ⁅oTwoIn Y, Y⁆ := by
-  unfold shortU oTwoIn inSubgroup
-  rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-
-theorem U_le_oTwoIn (Y : Subgroup G) : ⁅oTwoIn Y, Y⁆ ≤ oTwoIn Y := commutator_oTwoIn_le Y
-
 @[expose] def shortCIn (Y : Subgroup G) : Subgroup G := (shortC ↥Y).map Y.subtype
 
 theorem U_comm {Y : Subgroup G} [Finite G] (hY : IsShortGroup ↥Y) :
     ∀ u ∈ ⁅oTwoIn Y, Y⁆, ∀ w ∈ ⁅oTwoIn Y, Y⁆, u * w = w * u := by
-  rw [← map_shortU]
+  rw [← CGT6.map_shortU]
   rintro _ ⟨u, hu, rfl⟩ _ ⟨w, hw, rfl⟩
   have hup : shortU ↥Y ≤ pCore 2 ↥Y := Subgroup.commutator_le_left _ _
   obtain ⟨z, hz, hzu⟩ := hY.U_le_center hu
@@ -69,7 +48,7 @@ theorem U_comm {Y : Subgroup G} [Finite G] (hY : IsShortGroup ↥Y) :
   exact congrArg Subtype.val h2.symm
 
 theorem shortCIn_le_U (Y : Subgroup G) : shortCIn Y ≤ ⁅oTwoIn Y, Y⁆ := by
-  rw [← map_shortU]
+  rw [← CGT6.map_shortU]
   exact Subgroup.map_mono inf_le_left
 
 theorem shortCIn_le_centralizer (Y : Subgroup G) :
@@ -83,13 +62,13 @@ theorem shortCIn_le_centralizer (Y : Subgroup G) :
 theorem irreducible_ambient {Y N : Subgroup G} [Finite G] (hY : IsShortGroup ↥Y)
     (hNU : N ≤ ⁅oTwoIn Y, Y⁆) (hCN : shortCIn Y ≤ N) (hYN : Y ≤ Subgroup.normalizer (N : Set G)) :
     N = shortCIn Y ∨ N = ⁅oTwoIn Y, Y⁆ := by
-  have hNY : N ≤ Y := hNU.trans ((U_le_oTwoIn Y).trans (oTwoIn_le Y))
+  have hNY : N ≤ Y := hNU.trans ((commutator_oTwoIn_le Y).trans (oTwoIn_le Y))
   have hnorm : (N.subgroupOf Y).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hYN
   have h1 : N.subgroupOf Y ≤ shortU ↥Y := by
     intro x hx
     have hxN : (x : G) ∈ N := hx
     have hxU : (x : G) ∈ (shortU ↥Y).map Y.subtype := by
-      rw [map_shortU]
+      rw [CGT6.map_shortU]
       exact hNU hxN
     obtain ⟨u, hu, hux⟩ := hxU
     have : u = x := Subtype.ext hux
@@ -103,7 +82,7 @@ theorem irreducible_ambient {Y N : Subgroup G} [Finite G] (hY : IsShortGroup ↥
     rwa [Subgroup.map_subgroupOf_eq_of_le hNY] at this
   · right
     have := congrArg (Subgroup.map Y.subtype) h
-    rwa [Subgroup.map_subgroupOf_eq_of_le hNY, map_shortU] at this
+    rwa [Subgroup.map_subgroupOf_eq_of_le hNY, CGT6.map_shortU] at this
 
 theorem commutator_eq_U [Finite G] {Y V : Subgroup G} (hY : IsShortGroup ↥Y)
     (hV : IsPGroup 2 V) (hVY : Y ≤ Subgroup.normalizer (V : Set G)) (hle : ⁅V, Y⁆ ≤ oTwoIn Y)

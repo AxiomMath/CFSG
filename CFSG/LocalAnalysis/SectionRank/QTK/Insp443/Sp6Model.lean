@@ -13,8 +13,6 @@ open Equiv CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2.Native
   CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native
   CFSG.Sporadic.Schreier.Co3 CFSG.Quasithin.KGC31.Native CFSG.SectionRank.QTK.Insp443.PermKit.Native
 
-theorem hn36 : 36 < 2 ^ 32 := by norm_num
-
 
 theorem valid : ValidSchreier co3Sp36Chain :=
   (validSchreier_of_chainOK co3Sp36Arrays (by norm_num) co3Sp36_check.1).1

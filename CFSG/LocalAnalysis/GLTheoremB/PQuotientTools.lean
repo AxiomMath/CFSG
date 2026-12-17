@@ -53,7 +53,7 @@ theorem exists_elemAbelian_lift [hp : Fact p.Prime] (N : Subgroup Z) [N.Normal]
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow p P))
   have hScard : Nat.card S = p ^ k := by
     rw [Sylow.card_eq_multiplicity, hPcard, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero _ hp.out.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero _ hp.out.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN, Nat.Prime.factorization_pow hp.out,
       Finsupp.single_eq_same, zero_add]
   set ι : S →* Z := P.subtype.comp (S : Subgroup P).subtype
@@ -190,7 +190,7 @@ theorem glaTwoLocalRank_quotient_le (hp : p.Prime) (hp2 : p ≠ 2) (N : Subgroup
     rw [hP', Subgroup.card_map_of_injective W.subtype_injective, Sylow.card_eq_multiplicity,
       hWcard] at h1
     have h2 : 0 < (Nat.card N * 2 ^ j).factorization 2 := by
-      rw [Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero _ two_ne_zero), Finsupp.add_apply,
+      rw [Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero _ two_ne_zero), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
       omega
     have := Nat.one_lt_pow h2.ne' (by norm_num : 1 < 2)
@@ -247,7 +247,7 @@ theorem normalizer_map_quotient_le [Fact p.Prime] (N : Subgroup Z) [N.Normal]
     exact QuotientGroup.card_preimage_mk N (Eb : Set (Z ⧸ N))
   have hfact : (Nat.card W).factorization p = a := by
     rw [hWcard, Nat.factorization_mul Nat.card_pos.ne'
-      (pow_ne_zero _ (Fact.out : p.Prime).ne_zero), Finsupp.add_apply,
+      (pow_ne_zero _ (Fact.out : p.Prime).ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN, Nat.Prime.factorization_pow Fact.out,
       Finsupp.single_eq_same, zero_add]
   have hPEcard : Nat.card (E.subgroupOf W) = p ^ (Nat.card W).factorization p := by

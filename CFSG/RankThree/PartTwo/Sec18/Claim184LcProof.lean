@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KS18OuterZ3
 public import CFSG.RankThree.PartTwo.KFacts.KS18OuterHeis
 public import CFSG.RankThree.PartTwo.KFacts.KS14SL34
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -24,13 +26,6 @@ namespace Claim184LcProof
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem map_inSubgroup_perfectResidual {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y]
-    (f : X →* Y) (P : Subgroup X) :
-    (inSubgroup perfectResidual P).map f = inSubgroup perfectResidual (P.map f) := by
-  have h := map_perfectResidual_eq (f := f.subgroupMap P) (f.subgroupMap_surjective P)
-  rw [inSubgroup, inSubgroup, ← h, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem quotient_mulEquiv_map {H K : Subgroup G} (hKH : K ≤ H)
     (hO : CFSG.Open.pCoreOf 2 K ≤ CFSG.Open.pCoreOf 2 H) :
     Nonempty (K ⧸ CFSG.pCore 2 K ≃*
@@ -41,7 +36,7 @@ theorem quotient_mulEquiv_map {H K : Subgroup G} (hKH : K ≤ H)
   have hmem : ∀ x : K, φ x = 1 ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 H := by
     intro x
     rw [hφ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      mem_pCore_iff_mem_pCoreOf]
+      Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
     rfl
   have hrange : φ.range = (K.subgroupOf H).map π := by
     ext y
@@ -60,7 +55,7 @@ theorem quotient_mulEquiv_map {H K : Subgroup G} (hKH : K ≤ H)
         (φ.ker.equivMapOfInjective _ K.subtype_injective).symm
     · intro x hx
       rw [MonoidHom.mem_ker, hmem]
-      exact hO ((mem_pCore_iff_mem_pCoreOf x).mp hx)
+      exact hO ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf x).mp hx)
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     ((QuotientGroup.quotientKerEquivRange φ).trans (MulEquiv.subgroupCongr hrange))⟩
 
@@ -75,7 +70,7 @@ theorem quotient_mulEquiv_of_le_sup {L R N : Subgroup G} (hLN : L ≤ N) (hNLR :
   have hker : ∀ l : L, φ l = 1 ↔ (l : G) ∈ CFSG.Open.pCoreOf 2 N := by
     intro l
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      mem_pCore_iff_mem_pCoreOf]
+      Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
     rfl
   have hsurj : Function.Surjective φ := by
     intro q
@@ -84,7 +79,7 @@ theorem quotient_mulEquiv_of_le_sup {L R N : Subgroup G} (hLN : L ≤ N) (hNLR :
     refine ⟨⟨l, hl⟩, ?_⟩
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_eq_mk']
     refine ⟨⟨l⁻¹ * n, N.mul_mem (N.inv_mem (hLN hl)) n.2⟩,
-      (mem_pCore_iff_mem_pCoreOf _).mpr hln, ?_⟩
+      (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mpr hln, ?_⟩
     apply Subtype.ext
     simp
   have hkerle : φ.ker ≤ CFSG.pCore 2 L := by
@@ -157,7 +152,7 @@ theorem not_inducesOuterTheta_of_forall_mem {L : Subgroup G} {x : G}
   rw [QuotientGroup.eq]
   have h1 := hx _ (L.inv_mem l.2)
   have h2 : ((Sec4.compAction L ⟨x, hxN⟩ l)⁻¹ * l : L) ∈ CFSG.pCore 2 L := by
-    rw [mem_pCore_iff_mem_pCoreOf]
+    rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
     have : (((Sec4.compAction L ⟨x, hxN⟩ l)⁻¹ * l : L) : G) =
         x * (l : G)⁻¹ * x⁻¹ * (l : G)⁻¹⁻¹ := by
       simp [Sec4.compAction, Subgroup.normalizerMonoidHom_apply_apply_coe, mul_assoc]
@@ -271,7 +266,7 @@ theorem map_perfectResidual_inf_centralizer {H : Subgroup G} {c : G} (hcH : c �
         (CFSG.perfect_residual_characterization (G := H)).2.2.1
       rw [Subgroup.isPerfect_iff] at hp
       rw [hW, ← Subgroup.map_commutator, hp]
-    rw [map_inSubgroup_perfectResidual]
+    rw [Quasithin.H13.S125KG.map_inSubgroup_perfectResidual]
     exact le_inSubgroup_perfectResidual hWp hWP
 
 theorem pCoreOf_le_of_map_eq {H K : Subgroup G} (hKH : K ≤ H)
@@ -313,7 +308,7 @@ theorem pCoreOf_le_of_map_eq {H K : Subgroup G} (hKH : K ≤ H)
   have h1 : π ⟨x, hxH⟩ = 1 := by
     have : π ⟨x, hxH⟩ ∈ N := ⟨⟨x, hxH⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
     exact Subgroup.mem_bot.mp (hOW (hNO this))
-  rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at h1
+  rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h1
   exact h1
 
 theorem not_mem_pCoreOf_of_inducesOuterTheta {H K Y : Subgroup G} {s : G} (hsH : s ∈ H)
@@ -332,7 +327,7 @@ theorem not_mem_pCoreOf_of_inducesOuterTheta {H K Y : Subgroup G} {s : G} (hsH :
   have hLH : L ≤ H := Subgroup.map_subtype_le _
   have hmemR : ∀ x : H, π x = 1 ↔ (x : G) ∈ R := by
     intro x
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   have hsY : s ∈ Y := CFSG.LieType.BorelTits.pCoreOf_le 2 Y hsO
   have hsK : ∀ k ∈ K, s * k * s⁻¹ * k⁻¹ ∈ R := by
     intro k hk
@@ -376,7 +371,7 @@ theorem not_mem_pCoreOf_of_inducesOuterTheta {H K Y : Subgroup G} {s : G} (hsH :
     group
   refine hRL ⟨(hmemR _).mp h2, ?_⟩
   have hlL : (l' : G) ∈ L := ⟨l', hl', rfl⟩
-  have hsN : s ∈ Subgroup.normalizer (L : Set G) := le_normalizer_inSubgroup_perfectResidual H hsH
+  have hsN : s ∈ Subgroup.normalizer (L : Set G) := Sec6.le_normalizer_residual H hsH
   exact L.mul_mem ((Subgroup.mem_normalizer_iff.mp hsN _).mp hlL) (L.inv_mem hlL)
 
 theorem inducesInnerMod_of_mem {H K K' : Subgroup G} {X : Subgroup (H ⧸ CFSG.pCore 2 H)}
@@ -395,7 +390,7 @@ theorem inducesInnerMod_of_mem {H K K' : Subgroup G} {X : Subgroup (H ⧸ CFSG.p
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hmemR : ∀ x : H, π x = 1 ↔ (x : G) ∈ R := by
     intro x
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   have hK'K : K' ≤ K := hKK' ▸ le_sup_left
   have hKO : K ≤ Subgroup.normalizer (O : Set G) := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K
   refine ⟨haK, ?_⟩
@@ -476,13 +471,13 @@ theorem exists_mem_centralizer {A H : Subgroup G} (hA : IsE27 A) (hAH : A ≤ H)
       Subgroup.centralizer ((V.map X.subtype : Subgroup _) : Set (H ⧸ CFSG.pCore 2 H)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hk : Nat.card (GaloisField 2 2) = 4 := KFacts.L34.card_galoisField_two_two
+  have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   set π : H →* H ⧸ CFSG.pCore 2 H := QuotientGroup.mk' (CFSG.pCore 2 H) with hπ
   set R := CFSG.Open.pCoreOf 2 H with hRdef
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hmemR : ∀ x : H, π x = 1 ↔ (x : G) ∈ R := by
     intro x
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   set f : A.subgroupOf H →* H ⧸ CFSG.pCore 2 H := π.comp (A.subgroupOf H).subtype with hf
   have hfinj : Function.Injective f := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -593,7 +588,7 @@ theorem exists_mem_thetaComponentsAt_of_used (h4443 : Sec4.Item4_44_3SLUsed) {A 
   have hLO : CFSG.Open.pCoreOf 2 L ≤ CFSG.Open.pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLH)
-      ((le_normalizer_inSubgroup_perfectResidual H).trans
+      ((Sec6.le_normalizer_residual H).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
   have hLimg : (L.subgroupOf H).map π = Lb := by
@@ -606,7 +601,7 @@ theorem exists_mem_thetaComponentsAt_of_used (h4443 : Sec4.Item4_44_3SLUsed) {A 
   have hLcH : Lc ≤ H := hLcHC.trans inf_le_left
   have hLcp : ⁅Lc, Lc⁆ = Lc := commutator_inSubgroup_perfectResidual _
   have hLcN : H ⊓ C ≤ Subgroup.normalizer (Lc : Set G) :=
-    le_normalizer_inSubgroup_perfectResidual _
+    Sec6.le_normalizer_residual _
   have hcL : π ⟨c, hcH⟩ ∈ Subgroup.centralizer (Lb : Set (H ⧸ CFSG.pCore 2 H)) := by
     rw [hLbV]
     exact hcV
@@ -662,7 +657,7 @@ theorem exists_mem_thetaComponentsAt_of_used (h4443 : Sec4.Item4_44_3SLUsed) {A 
       exact ⟨l, hl, rfl⟩
     obtain ⟨y, hy, hyl⟩ := hlb
     have h1 : π (y⁻¹ * l) = 1 := by rw [map_mul, map_inv, hyl, inv_mul_cancel]
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at h1
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h1
     have heq : (l : G) = (y : G) * ((y⁻¹ * l : H) : G) := by simp
     change (l : G) ∈ Lc ⊔ CFSG.Open.pCoreOf 2 H
     rw [heq]
@@ -718,7 +713,7 @@ theorem claim184LcLe_of_used
   have hLO : CFSG.Open.pCoreOf 2 L ≤ CFSG.Open.pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLH)
-      ((le_normalizer_inSubgroup_perfectResidual H).trans
+      ((Sec6.le_normalizer_residual H).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
   have hLimg : (L.subgroupOf H).map π = Lb := by
@@ -728,7 +723,7 @@ theorem claim184LcLe_of_used
   obtain ⟨eL⟩ := Claim184LcProof.quotient_mulEquiv_map hLH hLO
   have hLbcard : Nat.card Lb = 60480 := by
     rw [← hLimg, ← Nat.card_congr eL.toEquiv, Nat.card_congr hSL.some.toEquiv,
-      KFacts.KS14.card_SL_three_four]
+      Sec4.RonanK429F.card_SL3_gf4]
   have hAX : ∀ a (ha : a ∈ H), a ∈ A → π ⟨a, ha⟩ ∈ X := by
     intro a ha haA
     refine mem_of_isPGroup_quotient hq2 (k := 1) ?_
@@ -739,7 +734,7 @@ theorem claim184LcLe_of_used
   ·
     exfalso
     obtain ⟨e⟩ := he
-    have hk : Nat.card (GaloisField 2 2) = 4 := KFacts.L34.card_galoisField_two_two
+    have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
     set e' := e.trans (MulEquiv.prodCongr (MulEquiv.refl _)
       (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2))) with he'
     have hcomm := KFacts.KS18.commutator_eq_range e'

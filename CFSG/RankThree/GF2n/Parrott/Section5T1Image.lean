@@ -82,7 +82,7 @@ private theorem card_sylow_sigma1Nine {T₁ : Subgroup G}
   have hfac : Nat.factorization 10368 2 = 7 := by
     have h10368 : 10368 = 2 ^ 7 * 81 := by norm_num
     rw [h10368, Nat.factorization_mul (a := (2 : ℕ) ^ 7) (b := 81) (by norm_num) (by norm_num)]
-    rw [Finsupp.add_apply, Nat.factorization_pow_self Nat.prime_two,
+    rw [add_apply, Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ (81 : ℕ)), add_zero]
   have hcard := hT₁.card_eq
   rw [hK, hfac] at hcard

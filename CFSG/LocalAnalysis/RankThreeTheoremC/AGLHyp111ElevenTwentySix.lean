@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111E16
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -104,12 +106,6 @@ theorem map_eq_of_isAltTwoP {H N W : Subgroup G} (hWH : W ≤ H) (hWN : W ≤ N)
   calc Nat.card φ₂.ker * 360 ≤ Nat.card φ₁.ker * 360 := Nat.mul_le_mul_right _ hkle
     _ = Nat.card φ₂.ker * Nat.card φ₂.range := by rw [hk, hk']
 
-theorem pRank_le_three_of_twoLocal (hS : Setting G) {N : Subgroup G} (hN : IsTwoLocal N) :
-    Open.pRank 3 N ≤ 3 := by
-  have h2 := local_pRank_le_evenRank 3 Nat.prime_three (by norm_num) N hN
-  rw [hS.rank] at h2
-  exact h2
-
 theorem factor_of_cover (hS : Setting G) (h9 : AGL81NineCompetitorQ G)
     (h98 : AGL81NineEightTwo G) (h984 : AGL81NineEightFour G)
     (h101 : AGL81TenOneExists G) (h115 : AGL81ElevenFiveAt G) (h3σ : 3 ∈ rankThreeSigmaA G)
@@ -194,7 +190,7 @@ theorem escape_local (hS : Setting G) (h9 : AGL81NineCompetitorQ G) (h98 : AGL81
     · exact hb3
     · exfalso
       have h1 := hKC _ _ _ (hatH.list (d1KBar_ne_bot_of_isAltTwoP hA6)) hL (le_d1KBar hL hLX) hLt
-      have h2 := card_of_isLinThreeFour h1
+      have h2 := AGLEmbedding.card_of_isLinThreeFour h1
       rw [card_of_isAltTwoP_three hA6] at h2
       norm_num at h2
   obtain ⟨-, hOH, hHM⟩ := h984 hS 3 P M H R he H R hR he.le_H he.maxTwoLocal_H he.not_le hsyl hb3

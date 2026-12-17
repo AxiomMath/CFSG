@@ -13,51 +13,6 @@ namespace CFSG.StandardType.QTwo
 
 open CFSG.Assembly CFSG.ClassicalInvolution.Phan
 
-private theorem p9uLU_refl_eq_swap
-    {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {Bs X : Subgroup G} (hBs : IsElemAbelian p Bs) {n : ℕ}
-    (ε : Equiv.Perm (Fin n) ≃* ↥(ggAutomizer X Bs))
-    (hεrefl : ∀ a b : Fin n, a ≠ b →
-      GGIsReflection p ((ε (Equiv.swap a b) : ↥(ggAutomizer X Bs)) : MulAut ↥Bs))
-    {r : MulAut ↥Bs} (hrA : r ∈ ggAutomizer X Bs) (hr : GGIsReflection p r) :
-    ∃ a b : Fin n, a ≠ b ∧ r = ((ε (Equiv.swap a b) : ↥(ggAutomizer X Bs)) : MulAut ↥Bs) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨V, hVadd, hVmod, ⟨ι⟩⟩ := exists_ggLinData (p := p) hBs
-  let : AddCommGroup V := hVadd
-  let : Module (ZMod p) V := hVmod
-  have : Finite V := Finite.of_equiv (Additive ↥Bs) ι.toEquiv
-  let T : Equiv.Perm (Fin n) →* (V ≃ₗ[ZMod p] V) :=
-    (ggLin (p := p) ι).comp ((Subgroup.subtype (ggAutomizer X Bs)).comp ε.toMonoidHom)
-  have hT : ∀ π : Equiv.Perm (Fin n),
-      T π = ggLin (p := p) ι (((ε π : ↥(ggAutomizer X Bs)) : MulAut ↥Bs)) := fun _ => rfl
-  have hlin : ∀ {φ : MulAut ↥Bs}, GGIsReflection p φ → IsLinRefl (ggLin (p := p) ι φ) := by
-    intro φ hφ
-    obtain ⟨x, f, hfx, hrepr⟩ := exists_of_ggIsReflection (p := p) ι hφ
-    rw [ggLin_eq_reflection ι hfx hrepr]
-    exact ⟨x, f, hfx, fun v => Module.reflection_apply v hfx⟩
-  have hinj : Function.Injective T := by
-    intro x y hxy
-    exact ε.injective (Subtype.ext (ggLin_injective ι hxy))
-  have hsw : ∀ a b : Fin n, a ≠ b → IsLinRefl (T (Equiv.swap a b)) := by
-    intro a b hab
-    rw [hT]
-    exact hlin (hεrefl a b hab)
-  let π : Equiv.Perm (Fin n) := ε.symm ⟨r, hrA⟩
-  have hπ : IsLinRefl (T π) := by
-    rw [hT]
-    have hval : ((ε π : ↥(ggAutomizer X Bs)) : MulAut ↥Bs) = r := by
-      change ((ε (ε.symm ⟨r, hrA⟩) : ↥(ggAutomizer X Bs)) : MulAut ↥Bs) = r
-      simp
-    rw [hval]
-    exact hlin hr
-  obtain ⟨a, b, hab, hswap⟩ := isSwap_of_isLinRefl hp2 T hinj hsw hπ
-  refine ⟨a, b, hab, ?_⟩
-  have hval : ((ε (Equiv.swap a b) : ↥(ggAutomizer X Bs)) : MulAut ↥Bs) = r := by
-    rw [← hswap]
-    change ((ε (ε.symm ⟨r, hrA⟩) : ↥(ggAutomizer X Bs)) : MulAut ↥Bs) = r
-    simp
-  exact hval.symm
-
 theorem qtwoDL1_local_unit {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs X : Subgroup G}
     {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} {ψ : Su K 2 1 n →* G}
     (hK : Nat.card K = 4) (h : GGNSLocalHyp p B Bs K 1 n ψ) (hrange : ψ.range = X)
@@ -68,8 +23,8 @@ theorem qtwoDL1_local_unit {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs X : S
   rw [← hrange] at hrX hr'X ⊢
   obtain ⟨ε, hact, hεrefl⟩ := ggNSDiag_automizer_perm (f := 1) h hd
   have hBs : IsElemAbelian p Bs := h.bstar.2.1
-  obtain ⟨a, b, hab, hr_eq⟩ := p9uLU_refl_eq_swap h.prime h.odd hBs ε hεrefl hrX hr
-  obtain ⟨c, d, hcd, hr'_eq⟩ := p9uLU_refl_eq_swap h.prime h.odd hBs ε hεrefl hr'X hr'
+  obtain ⟨a, b, hab, hr_eq⟩ := ggPhanNSAPairAux_refl_eq_swap h.prime h.odd hBs ε hεrefl hrX hr
+  obtain ⟨c, d, hcd, hr'_eq⟩ := ggPhanNSAPairAux_refl_eq_swap h.prime h.odd hBs ε hεrefl hr'X hr'
   have hnc : Equiv.swap a b * Equiv.swap c d ≠ Equiv.swap c d * Equiv.swap a b := by
     intro hswap
     apply hne

@@ -5,7 +5,6 @@ public import Certificates.Kernel.VecCert.HS
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHSInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -18,6 +17,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBaseVec
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRep
 public import CFSG.Sporadic.HS
 public import Certificates.Certificate113
+public import CFSG.Foundations.Catalog
 
 set_option maxRecDepth 400000
 set_option maxHeartbeats 0
@@ -58,17 +58,15 @@ theorem tables : ∀ i < 1100,
 
 @[expose] noncomputable def tb : List Nat := (List.range 1100).map (lk BT 32)
 
-theorem n_eq : (hsData ()).n = 1100 := rfl
-
 theorem ta_eq : hsTa = ta.toArray := by
   unfold hsTa ta
-  rw [n_eq]
+  rw [C4140.n_eq]
   congr 1
   exact List.map_congr_left fun i hi => (tables i (List.mem_range.1 hi)).1
 
 theorem tb_eq : hsTb = tb.toArray := by
   unfold hsTb tb
-  rw [n_eq]
+  rw [C4140.n_eq]
   congr 1
   exact List.map_congr_left fun i hi => (tables i (List.mem_range.1 hi)).2
 

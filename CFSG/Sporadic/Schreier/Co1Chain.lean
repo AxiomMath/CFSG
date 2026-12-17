@@ -22,9 +22,6 @@ open CFSG.Sporadic.SmallF2.Native Matrix
 
 attribute [local instance] vecAct
 
-theorem vecAct_smul (g : GL24) (v : Vec24) :
-    g • v = (g : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v := rfl
-
 noncomputable def vChain (G : Subgroup GL24) (base : List ℕ) : ℕ → Subgroup GL24
   | 0 => G
   | i + 1 => (MulAction.stabilizer (vChain G base i) (toVecD 24 (base.getD i 0))).map

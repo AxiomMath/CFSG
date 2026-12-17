@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.M22A6
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutFactsUnique
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,11 +13,6 @@ namespace CFSG.EvenSporadicStandard.M22Std
 
 open Subgroup CFSG.EvenSporadicStandard.M22Std.TabCheck CFSG.Blueprint.NativeSporadic
   CFSG.EvenSporadicStandard.M23Std
-
-theorem aut_mul_conj_mul_inv {Y : Type*} [Group Y] (α : MulAut Y) (x : Y) :
-    α * MulAut.conj x * α⁻¹ = MulAut.conj (α x) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem mem_normalizer_innerImage_iff {Y : Type*} [Group Y] (hinj : Function.Injective
     (MulAut.conj : Y →* MulAut Y)) {F : Subgroup Y} {α : MulAut Y} :
@@ -27,12 +24,12 @@ theorem mem_normalizer_innerImage_iff {Y : Type*} [Group Y] (hinj : Function.Inj
   constructor
   · intro h x
     have := h (MulAut.conj x)
-    rwa [hmem, aut_mul_conj_mul_inv, hmem] at this
+    rwa [hmem, Fischer.mul_conj_mul_inv, hmem] at this
   · intro h γ
     constructor
     · rintro hγ
       obtain ⟨x, hx, rfl⟩ := hγ
-      rw [aut_mul_conj_mul_inv]
+      rw [Fischer.mul_conj_mul_inv]
       exact ⟨α x, (h x).1 hx, rfl⟩
     · intro hγ
       obtain ⟨f, hf, hfγ⟩ := hγ
@@ -40,7 +37,7 @@ theorem mem_normalizer_innerImage_iff {Y : Type*} [Group Y] (hinj : Function.Inj
         rw [hfγ]
         group
       have h2 : α⁻¹ * MulAut.conj f * α = MulAut.conj (α⁻¹ f) := by
-        have := aut_mul_conj_mul_inv α⁻¹ f
+        have := Fischer.mul_conj_mul_inv α⁻¹ f
         rwa [inv_inv] at this
       refine ⟨α⁻¹ f, ?_, by rw [h1, h2]⟩
       have := (h (α⁻¹ f)).2

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.FieldThreeMultiplier
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

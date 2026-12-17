@@ -6,7 +6,6 @@ public import CFSG.Quasithin.H13.VolIA36
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCore
@@ -16,9 +15,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellThompson
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -40,6 +37,8 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem512
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversLift
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 

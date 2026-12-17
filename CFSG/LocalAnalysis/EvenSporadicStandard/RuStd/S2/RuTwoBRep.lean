@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.Interfaces
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +38,7 @@ theorem RuTwoBFacts.of_rep {Y : Type} [Group Y] (a : Y)
       apply hne
       simpa using h
     · intro x hx
-      have h1 := centralizer_singleton_map (MulAut.conj c) a
+      have h1 := centralizer_map (MulAut.conj c) a
       rw [show (MulAut.conj c) a = c * a * c⁻¹ from rfl] at h1
       rw [h1] at hx
       obtain ⟨x0, hx0, rfl⟩ := hx

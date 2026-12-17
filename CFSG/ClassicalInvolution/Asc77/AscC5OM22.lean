@@ -159,13 +159,6 @@ theorem le_of_perfect_of_le_sup_center {H A Z : Subgroup G} (hH : ⁅H, H⁆ = H
 
 end Perfect
 
-theorem spScalars_le_center {F : Type} [Field F] :
-    spScalars 2 F ≤ Subgroup.center (StatedSp 2 F) := by
-  intro z hz
-  rcases mem_spScalars_iff.mp hz with rfl | rfl
-  · exact one_mem _
-  · exact negOne_mem_center
-
 variable {F : Type} [Field F]
   {Y₁ : Type} [Group Y₁] {Φ₁ : Set (Subgroup Y₁)} {A₁ A₁' : Subgroup Y₁} {z₁ : Y₁}
   {Y₂ : Type} [Group Y₂] {Φ₂ : Set (Subgroup Y₂)} {A₂ A₂' : Subgroup Y₂} {z₂ : Y₂}
@@ -210,14 +203,14 @@ theorem lift_longInv [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F)
       exact Subgroup.mem_sup_left hl
     · rw [MulEquiv.coe_toMonoidHom, h]
       exact Subgroup.mul_mem_sup hl negOne_mem_spScalars
-  have hle := le_of_perfect_of_le_sup_center Subgroup.commutator_eq_self spScalars_le_center hHle
+  have hle := le_of_perfect_of_le_sup_center Subgroup.commutator_eq_self Q3.TL4.E1521.spScalars_le_center hHle
   have hi : α (longInv F 2 0) ∈ longRootSp2 F 2 0 :=
     hle ⟨_, longInv_mem_longRootSp2 0, rfl⟩
   have hsq : α (longInv F 2 0) * α (longInv F 2 0) = 1 := by
     rw [← map_mul, longInv_mul_self, map_one]
   rcases sq_eq_one_of_mem_L h2 0 hi hsq with h | h
   · exfalso
-    apply longInv_ne_one h2 0
+    apply NDB.Model.longInv_ne_one h2 0
     exact α.injective (by rw [h, map_one])
   · exact h
 

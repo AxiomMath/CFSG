@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingle
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigCross
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,14 +60,14 @@ theorem wGroup_eq_of_le_centralizer_right (hq : QuasisimpleTwoPartInput)
   obtain ⟨P, hPY, hP2, hVP, k, hkY, hUk⟩ :=
     exists_pGroup_conj_le hVY (isPGroup_of_isKleinFour hV) hUY (isPGroup_of_isKleinFour hU)
   have hgoodUk : wGroup E (U.map (MulAut.conj k).toMonoidHom) = wGroup B V := by
-    rw [← hpgroup hP2 hPY hV hVP (isKleinFour_map_conj hU k) hUk]
+    rw [← hpgroup hP2 hPY hV hVP (isKleinFour_map_conj_aux hU k) hUk]
     exact hgoodV
   have hEk : E.map (MulAut.conj k⁻¹).toMonoidHom = E :=
     map_conj_eq_of_mem_centralizer (inv_mem (hYE hkY))
   have hWk : (wGroup B V).map (MulAut.conj k⁻¹).toMonoidHom = wGroup B V :=
     mem_normalizer_iff_map_conj_eq.mp (inv_mem (hK'W hkY.1))
   have h3 : (U.map (MulAut.conj k).toMonoidHom).map (MulAut.conj k⁻¹).toMonoidHom = U := by
-    have := map_conj_map_conj_inv U k⁻¹
+    have := map_conj_cancel U k⁻¹
     rwa [inv_inv] at this
   have h4 : (wGroup E (U.map (MulAut.conj k).toMonoidHom)).map (MulAut.conj k⁻¹).toMonoidHom =
       (wGroup B V).map (MulAut.conj k⁻¹).toMonoidHom := by rw [hgoodUk]
@@ -75,10 +81,10 @@ theorem exists_isGoodFor_of_mem_right_all (hq : QuasisimpleTwoPartInput)
   classical
   have hP' := hP
   obtain ⟨hK, hK', hne, hV, hVK', hBQ, hBV, hB, hB8, hBN, E, hE, hEB, hEK⟩ := hP'
-  have hB2 : IsPGroup 2 B := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 B hB
+  have hB2 : IsPGroup 2 B := RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 B hB
   have hcov := inf_centralizer_sup_oddCoreIn_eq hB2 hBQ
   obtain ⟨m, hm, hmY⟩ := exists_conj_mem_of_sup_oddCoreIn inf_le_left hcov hx hx2
-  have hm2 : orderOf (m⁻¹ * x * m) = 2 := by rw [orderOf_inv_mul_mul, hx2]
+  have hm2 : orderOf (m⁻¹ * x * m) = 2 := by rw [orderOf_kconj, hx2]
   have hm1 : m⁻¹ * x * m ≠ 1 := fun h => by rw [h, orderOf_one] at hm2; norm_num at hm2
   obtain ⟨U, hUY, hU, hxU⟩ :=
     exists_isKleinFour_mem (two_le_pRank_inf_centralizer hK' hB2 hBQ) hmY hm2

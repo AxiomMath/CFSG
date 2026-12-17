@@ -196,22 +196,22 @@ theorem objOKAt_of (hmO : Rep 920808 (mTabs ())[0]! (gO 0) ∧ Rep 920808 (mTabs
     exact ⟨hpt (by decide) (by decide) (by decide) h0, hpt (by decide) (by decide) (by decide) h1⟩
   ·
     unfold epsInvOK
-    rw [allIn_eq_true]
+    rw [CFSG.KS.PK.mth_allIn_iff]
     intro j _ hj
     exact invoOK_of_rep (hR _ (by unfold epsReg; omega)) (eps_sq hj)
   ·
     unfold epsCommOK
-    rw [allIn_eq_true]
+    rw [CFSG.KS.PK.mth_allIn_iff]
     intro i _ hi
-    rw [allIn_eq_true]
+    rw [CFSG.KS.PK.mth_allIn_iff]
     intro j _ hj
     exact commOK_of_rep (hR _ (by unfold epsReg; omega)) (hR _ (by unfold epsReg; omega))
       (eps_comm hi hj)
   ·
     unfold epsPlaneOK
-    rw [allIn_eq_true]
+    rw [CFSG.KS.PK.mth_allIn_iff]
     intro j _ hj
-    rw [allIn_eq_true]
+    rw [CFSG.KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq]
     have h := pck_all (24 * j + i) (by have h' : 24 * j + i < 264 := (by omega); exact h')
@@ -223,7 +223,7 @@ theorem objOKAt_of (hmO : Rep 920808 (mTabs ())[0]! (gO 0) ∧ Rep 920808 (mTabs
     exact hpt (by unfold epsReg; omega) hp hp h
   ·
     unfold abPlaneOK
-    rw [allIn_eq_true]
+    rw [CFSG.KS.PK.mth_allIn_iff]
     intro i _ hi
     simp only [Bool.and_eq_true, beq_iff_eq]
     obtain ⟨hp, hpa, hpb⟩ := planeArr_lt i hi

@@ -4,6 +4,11 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Rank2
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Family8
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightResidualStable
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthD4Reduce
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,13 +27,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbit
 open scoped Pointwise
 
 section Abstract
-
-theorem isElemAbelian_map_three {M M' : Type*} [Group M] [Group M'] (f : M →* M')
-    {E : Subgroup M} (hE : IsElemAbelian 3 E) : IsElemAbelian 3 (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
-theorem isElemAbelian_of_le_three {M : Type*} [Group M] {E F : Subgroup M}
-    (hE : IsElemAbelian 3 E) (h : F ≤ E) : IsElemAbelian 3 F := CFSG.Open.IsElemAbelian.mono hE h
 
 theorem pow_smul_mod_three {G X : Type*} [Group G] [MulAction G X] {g : G} {a : X}
     (h3 : g ^ 3 • a = a) (n : ℕ) : g ^ n • a = g ^ (n % 3) • a := by
@@ -148,17 +146,12 @@ section D4
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem mulAut_congr_conj {T T' : Type*} [Group T] [Group T'] (φ : T ≃* T') (t : T) :
-    MulAut.congr φ (MulAut.conj t) = MulAut.conj (φ t) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem map_congr_le_innerAut {T T' : Type*} [Group T] [Group T'] (φ : T ≃* T')
     {A : Subgroup (MulAut T)} (hA : A ≤ innerAut T) :
     A.map (MulAut.congr φ).toMonoidHom ≤ innerAut T' := by
   rintro _ ⟨a, ha, rfl⟩
   obtain ⟨t, rfl⟩ := hA ha
-  exact ⟨φ t, (mulAut_congr_conj φ t).symm⟩
+  exact ⟨φ t, (congr_conj_eq φ t).symm⟩
 
 theorem innerAut_le_map_congr {T T' : Type*} [Group T] [Group T'] (φ : T ≃* T')
     {H : Subgroup (MulAut T)} (hH : innerAut T ≤ H) :
@@ -166,7 +159,7 @@ theorem innerAut_le_map_congr {T T' : Type*} [Group T] [Group T'] (φ : T ≃* T
   rintro _ ⟨t', rfl⟩
   refine ⟨MulAut.conj (φ.symm t'), hH ⟨_, rfl⟩, ?_⟩
   change MulAut.congr φ (MulAut.conj (φ.symm t')) = _
-  rw [mulAut_congr_conj, MulEquiv.apply_symm_apply]
+  rw [congr_conj_eq, MulEquiv.apply_symm_apply]
 
 theorem d4two_eq_one_of_mem_image (hK : Nat.card K = 2)
     {D : Subgroup (MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)))}
@@ -195,7 +188,7 @@ theorem d4two_eq_one_of_mem_image (hK : Nat.card K = 2)
         (by rw [hback]; exact hgE)
     exact ⟨σ, F, hF, μ, hμ, hQF, hind⟩
   obtain ⟨G, hGO, hGg⟩ := exists_isometry_of_inducedBySemilinear hK hsemi
-  have h1 := orth2_eq_one_of_isometry_eight hK hQ hT h8 (isElemAbelian_map_three _ hD)
+  have h1 := orth2_eq_one_of_isometry_eight hK hQ hT h8 (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD)
     (by rw [Subgroup.card_map_of_injective (MulAut.congr φ).injective]; exact hcard)
     (map_congr_le_innerAut φ hDinn) (innerAut_le_map_congr φ hH) hg' hGO
     (fun y => by obtain ⟨_, h⟩ := hGg y; exact h)
@@ -220,8 +213,8 @@ theorem d4two_eq_one_of_inner (hK : Nat.card K = 2)
     ⟨g, hg, rfl⟩
   have hgin' : MulAut.congr φ g ∈ innerAut (ProjOrthDerived (coordinateQuadPlus 4 K)) := by
     obtain ⟨t, rfl⟩ := hgin
-    exact ⟨φ t, (mulAut_congr_conj φ t).symm⟩
-  have h1 := orth2_eq_one_of_inner_rank_two hK hQ hT h8 (isElemAbelian_map_three _ hD)
+    exact ⟨φ t, (congr_conj_eq φ t).symm⟩
+  have h1 := orth2_eq_one_of_inner_rank_two hK hQ hT h8 (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD)
     (by rw [Subgroup.card_map_of_injective (MulAut.congr φ).injective]; exact hcard)
     (map_congr_le_innerAut φ hDinn) (innerAut_le_map_congr φ hH) hg' hgin'
   exact (MulAut.congr φ).injective (h1.trans (map_one _).symm)
@@ -230,11 +223,11 @@ theorem d4two_mem_innerAut_of_mem_image (hK : Nat.card K = 2)
     {β : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K))}
     (hβ : β ∈ matrixProjectiveImage (coordinateQuadPlus 4 K)) (h3 : β ^ 3 = 1) :
     β ∈ innerAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)) := by
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   have hK' : Nat.card K = 2 ^ 1 := by rw [hK]; norm_num
   rcases CFSG.SeitzReduction.OmegaPilot.smul_plusCX_of_mem_image hβ with ⟨hX, -⟩ | ⟨hX, hX'⟩
   · obtain ⟨x, hx⟩ := CFSG.SeitzReduction.OmegaPilot.eq_conj_of_smul_plusCX_of_fp_eq_one le_rfl
-      hK' hβ hX (KCSpFull.ringEquiv_eq_refl_of_card_two hK _)
+      hK' hβ hX (ringEquiv_eq_refl_of_card_two hK _)
     exact ⟨x, hx.symm⟩
   · exfalso
     apply CFSG.SeitzReduction.OmegaPilot.plusCX_ne_plusCXstar 4 K (by norm_num)
@@ -243,16 +236,10 @@ theorem d4two_mem_innerAut_of_mem_image (hK : Nat.card K = 2)
     rw [h3, one_smul] at h1
     exact h1
 
-theorem ncard_triple_le {α : Type*} (a b c : α) : ({a, b, c} : Set α).ncard ≤ 3 := by
-  have h1 := Set.ncard_insert_le a ({b, c} : Set α)
-  have h2 := Set.ncard_insert_le b ({c} : Set α)
-  rw [Set.ncard_singleton] at h2
-  omega
-
 theorem d4two_isLocallyBalancedAbs_three (hK : Nat.card K = 2) :
     IsLocallyBalancedAbs 3 3 (matrixProjectiveDerived (coordinateQuadPlus 4 K)) := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   have hp : Nat.Prime 3 := Nat.prime_three
   intro D hD hcard H hH _
   refine eq_bot_iff.2 fun g hg => ?_
@@ -290,7 +277,7 @@ theorem d4two_isLocallyBalancedAbs_three (hK : Nat.card K = 2) :
       exact hδO.trans hPO.symm
     exact d4two_eq_one_of_mem_image hK hD hcard (fun d hd => hDinn d hd (hall d)) hH hg (hall g)
   have hO3 : O = {P, X, X'} :=
-    Set.eq_of_subset_of_ncard_le hsub (by rw [h3]; exact ncard_triple_le P X X')
+    Set.eq_of_subset_of_ncard_le hsub (by rw [h3]; exact ncard_le_three P X X')
   have hPX : P ≠ X := fun h => by
     have h4 := h3
     rw [hO3, ← h, Set.insert_eq_of_mem (Set.mem_insert P _)] at h4
@@ -334,15 +321,15 @@ theorem d4two_isLocallyBalancedAbs_three (hK : Nat.card K = 2) :
       obtain ⟨t, rfl⟩ := hDinn' hd
       refine ⟨β⁻¹ t, ?_⟩
       change MulAut.conj (β⁻¹ t) = β⁻¹ * MulAut.conj t * β⁻¹⁻¹
-      rw [CFSG.SeitzReduction.OmegaPilot.mul_conj_mul_inv]
+      rw [Fischer.mul_conj_mul_inv]
     have hH' : innerAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)) ≤
         H.map (MulAut.conj β⁻¹).toMonoidHom := by
       rintro _ ⟨t, rfl⟩
       refine ⟨MulAut.conj (β t), hH ⟨_, rfl⟩, ?_⟩
       change β⁻¹ * MulAut.conj (β t) * β⁻¹⁻¹ = MulAut.conj t
-      rw [CFSG.SeitzReduction.OmegaPilot.mul_conj_mul_inv, MulAut.inv_apply,
+      rw [Fischer.mul_conj_mul_inv, MulAut.inv_apply,
         MulEquiv.symm_apply_apply]
-    have h1 := d4two_eq_one_of_mem_image hK (isElemAbelian_map_three _ hD)
+    have h1 := d4two_eq_one_of_mem_image hK (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD)
       (by rw [Subgroup.card_map_of_injective (MulAut.conj β⁻¹).injective]; exact hcard)
       hD' hH' hg' hg'E
     have h2 : g = β⁻¹⁻¹ * (β⁻¹ * g * β⁻¹⁻¹) * β⁻¹ := by group
@@ -388,7 +375,7 @@ theorem d4two_isLocallyBalancedAbs_three (hK : Nat.card K = 2) :
           exact hXX' (h''.symm.trans hgX'')
     have hK' : Nat.card K = 2 ^ 1 := by rw [hK]; norm_num
     obtain ⟨x, hx⟩ := CFSG.SeitzReduction.OmegaPilot.eq_conj_of_smul_plusCX_of_fp_eq_one le_rfl
-      hK' hgE hgX (KCSpFull.ringEquiv_eq_refl_of_card_two hK _)
+      hK' hgE hgX (ringEquiv_eq_refl_of_card_two hK _)
     have hginn : g ∈ innerAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)) :=
       ⟨x, hx.symm⟩
     have hidx : E.index ≤ 3 := by
@@ -412,7 +399,7 @@ theorem d4two_isLocallyBalancedAbs_three (hK : Nat.card K = 2) :
       · norm_num at hge
       · rfl
       · exact absurd rfl hne
-    exact d4two_eq_one_of_inner hK (isElemAbelian_of_le_three hD inf_le_left) h9
+    exact d4two_eq_one_of_inner hK (Solomon.Coordinator.fi_elemAbelian_of_le hD inf_le_left) h9
       (fun d hd => hDinn d hd.1 hd.2) hH (localDeltaIn_antitone H inf_le_left hg) hginn
 
 end D4
@@ -427,7 +414,7 @@ theorem crossCharFamAt_D_four_two : CrossCharFamAt .D regimeDFourTwo := by
   change d = _ at hd
   subst hd
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hK : Nat.card F = 2 := card_fixedField_eq_two_of_card (Or.inl rfl) hq2
   let e₁ := Carrier.SpinD.typeDGroupEquivStatedProj_of_valid 4 q hv
   exact IsLocallyBalancedAbs.of_mulEquiv (coordinatePlusWitnessEquiv F e₁)

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.K1320X.CommClause
 public import CFSG.RankThree.PartOne.K1320X.U4Cover
 public import CFSG.RankThree.PartOne.KF.F132Row6Qs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,7 +46,7 @@ theorem sup_model_of_conj {p : ℕ} {E : Subgroup G} {t₂ r₁ : MulAut E} {w x
     rw [← this, Equivariance.conjBy_inv_conjBy]
   have h3 : kZero p E t₂ ⊔ conjBy w⁻¹ (conjBy x Kt) =
       conjBy w⁻¹ (conjBy x (kZero p E r₁ ⊔ Kt)) := by
-    rw [h1, conjBy_sup, conjBy_sup]
+    rw [h1, CTP.conjBy_sup, CTP.conjBy_sup]
   rw [h3]
   exact (Equivariance.statedClassicalModel_conjBy_iff w⁻¹ _).mpr
     ((Equivariance.statedClassicalModel_conjBy_iff x _).mpr hmod)
@@ -58,7 +60,7 @@ theorem kf1320UThreeAt_five
   have hp := h.prime
   have hp5 := Sec12Three.five_le h
   have hp2 : p ≠ 2 := by omega
-  have hf3 := three_le_of_dvd_two_pow_sub_one hp5 hf1 hpf
+  have hf3 := three_le_of_dvd hp5 hf1 hpf
   obtain ⟨z, hz⟩ := exists_inverter h hF13 eX
   have hn8 : ¬ ∃ f' : ℕ, 1 ≤ f' ∧ p ∣ 2 ^ f' + 1 ∧
       StatedClassicalModel (L ⧸ Subgroup.center L) .PSL 4 2 f' :=
@@ -85,7 +87,7 @@ theorem kf1320UThreeAt_five
       rw [Equivariance.conjBy_conjBy_inv]
       exact ktLift_of_kfKt hKs₁
     have hcomm := chain_comm_clauseX hS h133 hDistX h hF hF13 hT hEA hn8 hz hch hw hs₁ hs₁L hK₁ hq0
-      hKA₃ (hpf.trans (S13K.two_pow_sub_one_dvd_mul f 2))
+      hKA₃ (hpf.trans (two_pow_sub_one_dvd f 2))
     have hL3 := chain_pair_L3 hGA hS h133 h hF hF13 hT hEA hn8 hz hch hKA₂
       (PAIR22.pairLift_of_kfAt hKA₃)
     have hUr := row6_sup_model hGA hF13 (by omega : 2 ≤ f) hK ε hε hq hr₀s hr₀L hr₁s hr₁L hKF₁ hKt
@@ -102,7 +104,7 @@ theorem kf1320UThreeAt_five
     have h₁I : conjBy w⁻¹ (conjBy x Kt) ≤ lieGenerated p E := by rw [hI]; exact le_sup_right
     have hCT := extCurtisTitsCThreeU_ambient CFSG.RankThree.PartTwo.CTU6.extCurtisTitsCThreeU
       (by omega : 2 ≤ f) hp hpf h.E_elem hEI h₃I h₂I h₁I hI.symm hKA₃.2.1 hKA₂.2.1 hk₁.2.2.1
-      (Sec1320.commuting_symm hcomm) hL3 hU4 htor hstd
+      (commuting_symm hcomm) hL3 hU4 htor hstd
     have hperf : Group.IsPerfect ↥(lieGenerated p E) := by
       rw [hI]
       exact isPerfect_sup_three (S13K.isQuasisimple_of_model_psl_two hKA₃.2.1).1

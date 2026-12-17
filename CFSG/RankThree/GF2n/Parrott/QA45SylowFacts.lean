@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.QA45ListGroups
 public import CFSG.GroupTheory.ConjTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,14 +34,14 @@ private theorem sylowFive_facts {G : Type*} [Group G] [Finite G] {b w : G}
     (by rw [hindex B hB]; norm_num) (by rw [hindex _ hB₀]; norm_num)
   subst hg
   have hC₀ : Nat.card (Subgroup.centralizer (Subgroup.zpowers b : Set G)) = 10 := by
-    rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+    rw [ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq]
     exact hC
   have hCeq : Subgroup.centralizer (Subgroup.zpowers b : Set G) =
       Subgroup.zpowers b ⊔ Subgroup.zpowers w := by
     have hWle : Subgroup.zpowers b ⊔ Subgroup.zpowers w ≤
         Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
       refine sup_le (Subgroup.le_centralizer _) (Subgroup.zpowers_le.2 ?_)
-      rw [CFSG.GroupTheory.centralizer_zpowers_eq]
+      rw [ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq]
       exact Subgroup.mem_centralizer_singleton_iff.2 hbw.symm
     have h10 : 10 ≤ Nat.card ↥(Subgroup.zpowers b ⊔ Subgroup.zpowers w) := by
       have h5 : 5 ∣ Nat.card ↥(Subgroup.zpowers b ⊔ Subgroup.zpowers w) := by
@@ -98,7 +99,7 @@ theorem qa45_sylowFive :
         c * b5 * c⁻¹ ∈ [1, b5, b5 * b5, b5 * b5 * b5, b5 * b5 * b5 * b5])
     rw [← qa45L1Facts.b5_normalizer, b5NormalizerCount_eq, ← h]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun c => ?_)
-    rw [CFSG.GroupTheory.mem_normalizer_zpowers_iff,
+    rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff,
       CFSG.GroupTheory.mem_zpowers_five_iff hbord]
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     have hy : ∀ y : A45, (y = 1 ∨ y = b ∨ y = b * b ∨ y = b * b * b ∨ y = b * b * b * b) ↔
@@ -118,13 +119,13 @@ theorem qa45_sylowFive :
       refine Subtype.ext ?_
       change u * v * (u * v) = 1
       calc u * v * (u * v) = u * (v * u) * v := by group
-        _ = u * (u * v) * v := by rw [u_commute_v]
+        _ = u * (u * v) * v := by rw [CertificateChecks.Parrott946.Alg.u_commute_v]
         _ = (u * u) * (v * v) := by group
-        _ = 1 := by rw [u_sq, v_sq, one_mul]
+        _ = 1 := by rw [CertificateChecks.Parrott946.Alg.u_sq, CertificateChecks.Parrott946.Alg.v_sq, one_mul]
     refine orderOf_eq_prime (by rw [sq]; exact hsq) fun h => ?_
     have h1 : u * v = 1 := by simpa using congrArg Subtype.val h
     have h2 : v = u := by
-      calc v = (u * u) * v := by rw [u_sq, one_mul]
+      calc v = (u * u) * v := by rw [CertificateChecks.Parrott946.Alg.u_sq, one_mul]
         _ = u * (u * v) := by rw [mul_assoc]
         _ = u := by rw [h1, mul_one]
     exact v_not_mem_Q (h2 ▸ u_mem_Q)

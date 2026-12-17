@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Classification.PartII.Twins.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -75,14 +76,6 @@ theorem insert_twinClass_eq (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
         have hyx := isTwin_localClass hP hZ hS hy.2.1.1 hdx (Ne.symm hxd)
         exact Or.inr (isTwin_trans hy hyx)
 
-theorem conj_mul_self_eq (hP : Pair G D) {d c : G} (hd : d ∈ D) (hc : c ∈ D)
-    (hcd : c * d ≠ d * c) : d * c * d * (d * c)⁻¹ = c := by
-  have e1 : d * c * d = c * d * c := Pair.mul_mul_eq hP hd hc fun h => hcd h.symm
-  calc d * c * d * (d * c)⁻¹ = d * c * d * (c⁻¹ * d⁻¹) := by rw [mul_inv_rev]
-    _ = c * d * (c * c) * d := by
-        rw [e1, Pair.inv_eq hP hc, Pair.inv_eq hP hd]; simp only [mul_assoc]
-    _ = c := by rw [Pair.mul_self hP hc, mul_one, mul_assoc, Pair.mul_self hP hd, mul_one]
-
 theorem twinFree_muSet (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
     (hS : IsSimpleGroup (commutator G)) {d c : G} (hd : d ∈ D) (hc : c ∈ D)
     (hcd : c * d ≠ d * c) : TwinFree (LocalClass D d) (muSet D d c) := by
@@ -95,7 +88,7 @@ theorem twinFree_muSet (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
     rw [mul_inv_eq_iff_eq_mul, mul_assoc, ← hxc, ← mul_assoc, ← hxd, mul_assoc]
   have hc' : IsTwin (LocalClass D c) a b := by
     have h' := LocalU.isTwin_conj hP (d * c) h
-    rwa [conj_mul_self_eq hP hd hc hcd, hfix a ha, hfix b hb] at h'
+    rwa [Pair.conj_mul_left hP hd hc hcd, hfix a ha, hfix b hb] at h'
   have h1 := isTwin_localClass hP hZ hS hd h hab
   have h2 := isTwin_localClass hP hZ hS hc hc' hab
   exact hcd (isTwin_trans h1 (isTwin_symm h2)).2.2.1.symm

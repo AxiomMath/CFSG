@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33Spor
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,18 +17,6 @@ theorem not_isPGroup_of_pow {G : Type*} [Group G] {g : G} {m : ℕ} (hm : Odd m)
   have h2 : orderOf g = 1 :=
     Nat.Coprime.eq_one_of_dvd hc (orderOf_dvd_of_pow_eq_one hg)
   exact h1 (orderOf_eq_one_iff.mp h2)
-
-theorem not_isPGroup_of_prime_dvd {G : Type*} [Group G] [Finite G] {q : ℕ} (hq : q.Prime)
-    (hq2 : q ≠ 2) (h : q ∣ Nat.card G) : ¬ IsPGroup 2 G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hP
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hP
-  rw [hn] at h
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h))
-
-theorem not_isPGroup_of_three_dvd {G : Type*} [Group G] [Finite G] (h : 3 ∣ Nat.card G) :
-    ¬ IsPGroup 2 G :=
-  not_isPGroup_of_prime_dvd Nat.prime_three (by norm_num) h
 
 theorem not_isPGroup_of_le {G : Type*} [Group G] {H K : Subgroup G} (hHK : H ≤ K)
     (hH : ¬ IsPGroup 2 H) : ¬ IsPGroup 2 K :=
@@ -67,7 +57,7 @@ theorem not_isPGroup_fixedPoints_conj {P : Type} [Group P] (hZ : center P = ⊥)
     (ht : orderOf (MulAut.conj t) = 2) : ¬ IsPGroup 2 ↥(fixedPoints (MulAut.conj t)) := by
   rw [← Hin.centralizer_eq_fixedPoints_conj]
   refine hC t ?_
-  rw [← orderOf_injective _ (Hin.conj_injective_of_center hZ) t]
+  rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t]
   exact ht
 
 theorem forall_of_inner {P : Type} [Group P] (hZ : center P = ⊥)
@@ -119,3 +109,22 @@ theorem not_isPGroup_inf_centralizer_conj {M : Type*} [Group M] {H : Subgroup M}
   exact Subtype.ext (by simpa using h')
 
 end CFSG.ComponentClassification.HarrisLit.L33.SR
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.L33.SR.E2
+open CFSG
+open Subgroup
+
+public theorem not_isPGroup_of_odd_commute {G : Type*} [Group G] {t c : G} (hc : c * t = t * c)
+    {m : ℕ} (hm : Odd m) (hcm : c ^ m = 1) (h1 : c ≠ 1) :
+    ¬ IsPGroup 2 ↥(centralizer ({t} : Set G)) := by
+  refine not_isPGroup_of_pow
+    (g := (⟨c, mem_centralizer_singleton_iff.mpr hc⟩ : ↥(centralizer ({t} : Set G)))) hm ?_ ?_
+  · apply Subtype.ext
+    change c ^ m = 1
+    exact hcm
+  · intro h
+    exact h1 (congrArg Subtype.val h)
+
+end CFSG.ComponentClassification.HarrisLit.L33.SR.E2

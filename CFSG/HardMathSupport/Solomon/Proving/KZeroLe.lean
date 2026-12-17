@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Bridge
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,30 +15,11 @@ section Elements
 
 variable {G : Type} [Group G]
 
-theorem conj_cent_singleton {x k s : G} (hxs : x * s = s * x) (hks : k * s = s * k) :
-    (x * k * x⁻¹) * s = s * (x * k * x⁻¹) := by
-  have hxs' : x⁻¹ * s = s * x⁻¹ := (Commute.inv_left (show Commute x s from hxs)).eq
-  have e1 : (x * k * x⁻¹) * s = x * (k * s) * x⁻¹ := by
-    calc (x * k * x⁻¹) * s = x * k * (x⁻¹ * s) := by rw [mul_assoc]
-      _ = x * k * (s * x⁻¹) := by rw [hxs']
-      _ = x * (k * s) * x⁻¹ := by simp only [mul_assoc]
-  have e2 : s * (x * k * x⁻¹) = x * (s * k) * x⁻¹ := by
-    calc s * (x * k * x⁻¹) = (s * x) * k * x⁻¹ := by simp only [mul_assoc]
-      _ = (x * s) * k * x⁻¹ := by rw [← hxs]
-      _ = x * (s * k) * x⁻¹ := by simp only [mul_assoc]
-  rw [e1, e2, hks]
-
 end Elements
 
 section Helpers
 
 variable {G : Type} [Group G]
-
-theorem subsingleton_of_isPerfect_isPGroup {p : ℕ} [Fact p.Prime] {H : Type} [Group H] [Finite H]
-    [Group.IsPerfect H] (hH : IsPGroup p H) : Subsingleton H := by
-  by_contra hns
-  have : Nontrivial H := not_subsingleton_iff_nontrivial.1 hns
-  exact Group.IsPerfect.not_isNilpotent H hH.isNilpotent
 
 theorem glaPComponent_le_of_normal_sup_pGroup [Finite G] {p : ℕ} (hp : p.Prime)
     {X Y A : Subgroup G} (hYX : Y ≤ X) (hn : (Y.subgroupOf X).Normal) (hAX : A ≤ X)
@@ -92,7 +75,7 @@ theorem glaPLayer_le_of_normal_le [Finite G] {p : ℕ} (hp : p.Prime) {Y M : Sub
     (hYM : Y ≤ M) (hn : (Y.subgroupOf M).Normal) : GLAPLayer p Y ≤ GLAPLayer p M := by
   unfold GLAPLayer
   refine sSup_le fun J hJ => le_sSup ?_
-  exact CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns.glaPComponent_of_normal_sub
+  exact LocalBalance.l28b_T3_component_of_normal
     hp hYM hn hJ
 
 end Helpers
@@ -122,7 +105,7 @@ theorem kZeroOf_le_layer_inf_centralizer
     have hkC : k * a = a * k := Subgroup.mem_centralizer_singleton_iff.1 (hYa hk)
     have hhC : h * a = a * h := Subgroup.mem_centralizer_singleton_iff.1 (hAa hh)
     exact Subgroup.mem_inf.2 ⟨hAN' h hh k hkK,
-      Subgroup.mem_centralizer_singleton_iff.2 (conj_cent_singleton hhC hkC)⟩
+      Subgroup.mem_centralizer_singleton_iff.2 (conj_mul_comm hhC hkC)⟩
   have hYY : Y ≤ Subgroup.normalizer (Y : Set G) :=
     Subgroup.le_normalizer_iff.2 fun h hh k hk => Y.mul_mem (Y.mul_mem hh hk) (Y.inv_mem hh)
   have hXY : X ≤ Subgroup.normalizer (Y : Set G) := sup_le hYY hAY
@@ -148,7 +131,7 @@ theorem kZeroOf_le_layer_inf_centralizer
     refine Subgroup.mem_centralizer_iff.2 fun s hs => ?_
     have hxs : x * s = s * x := ((Subgroup.mem_centralizer_iff.1 hxC) s hs).symm
     have hks : k * s = s * k := ((Subgroup.mem_centralizer_iff.1 hkC) s hs).symm
-    exact (conj_cent_singleton hxs hks).symm
+    exact (conj_mul_comm hxs hks).symm
   have hn' : ((K ⊓ Subgroup.centralizer (A : Set G)).subgroupOf
       (X ⊓ Subgroup.centralizer (A : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hYM).2 hX'N

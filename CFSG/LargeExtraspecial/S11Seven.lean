@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S11SevenA
 public import CFSG.LargeExtraspecial.S2FiveMod
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIsometryBasis
 public import CFSG.LargeExtraspecial.S2FiveT
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -249,7 +250,7 @@ theorem Conf.timmesfeld_11_7 : Tt S g t = Vt S g t := by
     have hwL : (w : S.Qt) ∈ fixSub S (S.Lbar g) :=
       fun x hx => hwR x (Lbar_le_Rbar K.mem_Lbar hx)
     rw [hy.hyp4.fixSub_eq] at hwL
-    rcases mem_span_cl_iff.mp hwL with h0 | h0
+    rcases mem_span_singleton_iff.mp hwL with h0 | h0
     · exact Subtype.ext h0
     · exfalso
       obtain ⟨v, hv, hvs⟩ : ∃ v ∈ Vt S g t, v ∉ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := by

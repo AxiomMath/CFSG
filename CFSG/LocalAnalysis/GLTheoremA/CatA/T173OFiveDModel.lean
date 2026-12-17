@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OFiveDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Facts
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -181,11 +182,6 @@ private lemma conjEnd_mem_G₀ {g : Γ} (hgN : g ∈ Subgroup.normalizer (G₀ :
     {x : Γ} (hx : x ∈ G₀) : conjEnd g x ∈ G₀ := by
   simpa [conjEnd, MulAut.conj_apply] using (Subgroup.mem_normalizer_iff.mp hgN x).mp hx
 
-private lemma conjEnd_inv_mem_G₀ {g : Γ} (hgN : g ∈ Subgroup.normalizer (G₀ : Set Γ))
-    {x : Γ} (hx : x ∈ G₀) : g⁻¹ * x * g ∈ G₀ := by
-  simpa [MulAut.conj_apply] using
-    (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hgN) x).mp hx
-
 private lemma conjEnd_mem_Ghat {g : Γ} (hg : g ∈ Ghat) {x : Γ} (hx : x ∈ Ghat) :
     conjEnd g x ∈ Ghat := by
   simpa [conjEnd, MulAut.conj_apply] using
@@ -201,7 +197,7 @@ private lemma conjG₀_surj (M : S172DModel S B G₀ Ghat) {g : Γ}
     (hgN : g ∈ Subgroup.normalizer (G₀ : Set Γ)) :
     Function.Surjective ((conjG₀ g hgN).comp M.π) := by
   intro y
-  obtain ⟨s, hs⟩ := M.surj ⟨g⁻¹ * (y : Γ) * g, conjEnd_inv_mem_G₀ hgN y.2⟩
+  obtain ⟨s, hs⟩ := M.surj ⟨g⁻¹ * (y : Γ) * g, inv_conj_mem_of_mem_normalizer hgN y.2⟩
   refine ⟨s, ?_⟩
   apply Subtype.ext
   have hy : ((M.π s : ↥G₀) : Γ) = g⁻¹ * (y : Γ) * g := by rw [hs]
@@ -236,7 +232,7 @@ private lemma conjG₀_conj (M : S172DModel S B G₀ Ghat) {g : Γ}
 private lemma conjModel_le (M : S172DModel S B G₀ Ghat) {g : Γ}
     (hg : g ∈ Ghat) (hgN : g ∈ Subgroup.normalizer (G₀ : Set Γ)) : G₀ ≤ Ghat := by
   intro y hy
-  have h1 : g⁻¹ * (y : Γ) * g ∈ G₀ := conjEnd_inv_mem_G₀ hgN hy
+  have h1 : g⁻¹ * (y : Γ) * g ∈ G₀ := inv_conj_mem_of_mem_normalizer hgN hy
   have h2 : g⁻¹ * (y : Γ) * g ∈ Ghat := M.le h1
   have e : (y : Γ) = g * (g⁻¹ * (y : Γ) * g) * g⁻¹ := by group
   rw [e]

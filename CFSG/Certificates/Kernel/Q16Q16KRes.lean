@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Census.RestrictSound
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,7 +24,7 @@ theorem noQ16Q16_of_res {n m : ℕ} {X : Set (Equiv.Perm (Fin n))} {Y : Set (Equ
     obtain ⟨g, hg, hgσ⟩ := hY σ hσ
     exact ⟨⟨g, subset_closure hg⟩, resHom_eq hO hgσ⟩
   have hinj : Function.Injective f :=
-    injective_of_card_le_range f (hcard.trans (card_le_of_le hle))
+    injective_of_card_le f (hcard.trans (card_le_of_le hle))
   have hR : Nat.card (closure X) = Nat.card f.range :=
     Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
   have heq : closure Y = f.range := eq_of_le_of_card_ge hle (hR ▸ hcard)

@@ -19,24 +19,6 @@ section Ident
 variable {P : Set (Subgroup G)}
 
 omit [Finite G] in
-private theorem aeIdent_map_comm {n : ℕ} (I : AEIdent P n) {L M : Subgroup G} (hL : L ∈ P)
-    (hM : M ∈ P) (hc : Commutes L M) :
-    ∀ x ∈ (L.subgroupOf (pSpan P)).map I.φ, ∀ y ∈ (M.subgroupOf (pSpan P)).map I.φ,
-      x * y = y * x := by
-  intro x hx y hy
-  obtain ⟨l, hl, rfl⟩ := I.exists_of_mem_map hL hx
-  obtain ⟨m, hm, rfl⟩ := I.exists_of_mem_map hM hy
-  rw [← map_mul, ← map_mul]
-  congr 1
-  exact Subtype.ext (hc l hl m hm)
-
-omit [Finite G] in
-private theorem conj_mem_pSpan {g : G} (hg : ∀ L ∈ P, conjSub g L ∈ P) {y : G}
-    (hy : y ∈ pSpan P) : g * y * g⁻¹ ∈ pSpan P :=
-  (pSpan_le (H := (pSpan P).comap (MulAut.conj g).toMonoidHom) fun L hL _ hl =>
-    le_pSpan (hg L hL) (conj_mem_conjSub hl)) hy
-
-omit [Finite G] in
 private theorem exists_conj_of_aut (I : AEIdent P 5)
     (c : ↥(pSpan P) ≃* ↥(pSpan P))
     (hc : ∀ L ∈ P, ∃ L' ∈ P,
@@ -151,7 +133,7 @@ theorem false_of_aeIdent_three {P : Set (Subgroup G)} (hP : P ⊆ Ω) (I : AEIde
     · rw [← hb, ← hb']
       exact fun he => hMM' (h.aeIdent_map_injective hP I hM hM' he)
     · rw [← hb, ← hb']
-      exact aeIdent_map_comm I hM hM' hc
+      exact endY_map_comm I hM hM' hc
   obtain ⟨α₁, e₁, b₁, hb₁⟩ := I.label L₁ h₁
   obtain ⟨α₂, e₂, b₂, hb₂⟩ := I.label L₂ h₂
   obtain ⟨α₃, e₃, b₃, hb₃⟩ := I.label L₃ h₃
@@ -234,7 +216,7 @@ theorem mem_dstarComp_of_aeIdent {a : G}
     exact fun he => hne (h.aeIdent_map_injective hPΩ I hK hK' he)
   have hcm : ∀ y ∈ AE.memBar α hα b, ∀ z ∈ AE.memBar α' hα' b', y * z = z * y := by
     rw [← hKl, ← hK'l]
-    exact aeIdent_map_comm I hK hK' hKK'
+    exact endY_map_comm I hK hK' hKK'
   have hαα := AE5Star.eq_of_commutes hα hα' hd hcm
   subst hαα
   have hxK := hxfix K hK hgK

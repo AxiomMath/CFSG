@@ -30,7 +30,7 @@ theorem plane_core (M : Model 5) (π : M.W →* orth.W)
         intro x hx
         exact Subtype.ext (hinj x x.2 hx)
       have e1 : U.map π = (π.comp U.subtype).range := by
-        ext w; simp [MonoidHom.mem_range]
+        ext w; simp
       rw [e1, ← hcard]
       exact (Nat.card_congr (MonoidHom.ofInjective hinj').toEquiv).symm
   have hmem : ∀ u ∈ U, π u ∈ P0 := fun u hu => hPi ▸ ⟨u, hu, rfl⟩

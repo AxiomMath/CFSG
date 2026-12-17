@@ -42,7 +42,7 @@ private theorem exists_hom_mulAut_of_induces {Ω : Type} [Group Ω] {S B : Subgr
   classical
   choose! φ hφI hφ using hind
   have hBc : ∀ u v : ↥B, (u : Ω) * v = v * u := fun u v =>
-    isElemAbelian_commute hB u.2 v.2
+    RankThreeUC.S15.tiPair_comm hB u.2 v.2
   have hmem : ∀ (b : Ω), b ∈ B → ∀ l : ↥S, b⁻¹ * (l : Ω) * b ∈ S := by
     intro b hb l
     have := (Subgroup.mem_normalizer_iff.1 (inv_mem (hN hb)) l).1 l.2
@@ -105,7 +105,7 @@ private theorem exists_lift_hom_twE6 {Ω : Type} [Group Ω] {B : Subgroup Ω} {p
   have hcomm : ∀ u v : ↥B, α u * α v = α v * α u := by
     intro u v
     rw [← map_mul, ← map_mul,
-      show u * v = v * u from Subtype.ext (isElemAbelian_commute hB u.2 v.2)]
+      show u * v = v * u from Subtype.ext (RankThreeUC.S15.tiPair_comm hB u.2 v.2)]
   have hg_one : g 1 = 1 := by
     apply hinj
     calc twistedE6InndiagConj K σ (g 1) = (α 1)⁻¹ := hg_spec 1

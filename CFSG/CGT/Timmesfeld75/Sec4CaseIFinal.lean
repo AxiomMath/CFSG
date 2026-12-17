@@ -31,28 +31,6 @@ theorem mem_normalizer_closure {Δ : Set G} {x : G} (h : ∀ d ∈ Δ, x * d * x
     rw [e]
     exact Subgroup.inv_mem _ hu
 
-omit [Finite G] in
-theorem card_inf_centralizer_conj_of_mem_normalizer {T : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (T : Set G)) (d : G) :
-    Nat.card ↥(T ⊓ Subgroup.centralizer ({n * d * n⁻¹} : Set G)) =
-      Nat.card ↥(T ⊓ Subgroup.centralizer ({d} : Set G)) := by
-  have e : T ⊓ Subgroup.centralizer ({n * d * n⁻¹} : Set G) =
-      conjSubgroup n (T ⊓ Subgroup.centralizer ({d} : Set G)) := by
-    ext s
-    rw [mem_conjSubgroup, Subgroup.mem_inf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-    have hT : s ∈ T ↔ n⁻¹ * s * n ∈ T := by
-      have h1 := Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (T : Set G)).inv_mem hn) s
-      simpa using h1
-    refine and_congr hT ⟨fun hc => ?_, fun hc => ?_⟩
-    · calc n⁻¹ * s * n * d = n⁻¹ * (s * (n * d * n⁻¹)) * n := by group
-        _ = n⁻¹ * ((n * d * n⁻¹) * s) * n := by rw [hc]
-        _ = d * (n⁻¹ * s * n) := by group
-    · calc s * (n * d * n⁻¹) = n * ((n⁻¹ * s * n) * d) * n⁻¹ := by group
-        _ = n * (d * (n⁻¹ * s * n)) * n⁻¹ := by rw [hc]
-        _ = (n * d * n⁻¹) * s := by group
-  rw [e, card_conjSubgroup]
-
 theorem Sec3.card_le_sq_card_normIn {T U : Subgroup G} (hS : Sec3 T U) (hI : Sec3Iso T U) :
     Nat.card T ≤ Nat.card (normIn T U) ^ 2 := by
   obtain ⟨hN, f, hf, he⟩ := hI

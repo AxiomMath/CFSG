@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.AS35ISE
 public import CFSG.Goldschmidt.Steps.G3aBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,13 +15,6 @@ namespace CFSG.LargeExtraspecial.Asc22
 open Subgroup CFSG.Open
 
 variable {X : Type} [Group X] {Q M : Subgroup X}
-
-theorem fusionIsBenderGroup_transport {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.fusionIsBenderGroup A) : CFSG.Open.fusionIsBenderGroup B := by
-  rcases hA with ⟨f, hf, ⟨m⟩⟩ | ⟨f, hf, ⟨m⟩⟩ | ⟨a, ha, ⟨m⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans m⟩⟩
-  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans m⟩⟩)
-  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.symm.trans m⟩⟩)
 
 namespace AbsTI
 
@@ -66,7 +61,7 @@ theorem borel_facts [Finite X] [IsSimpleGroup X] (hQ1 : Q ≠ ⊥) (hM : M ≠ �
     have hodd := hSE.2.2 g hgM
     have hTle : (T : Subgroup X) ≤ M ⊓ M.map (MulAut.conj g⁻¹).toMonoidHom := by
       intro t ht
-      refine mem_inf.2 ⟨hTM ht, CFSG.Timmesfeld.Bridge.mem_map_conj_inv_iff.2 (hTM ?_)⟩
+      refine mem_inf.2 ⟨hTM ht, mem_conjMap.2 (hTM ?_)⟩
       exact (mem_normalizer_iff.1 hg t).1 ht
     have hdvd := card_dvd_of_le hTle
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 T.isPGroup
@@ -140,7 +135,7 @@ theorem fusionIsBenderGroup [Finite X] (hQ2 : 2 < Nat.card Q) (hM : M ≠ ⊤)
         have hn : Q ≤ normalizer (M₀ : Set X) := by
           rw [normalizer_eq_top_iff.2 hM₀]
           exact le_top
-        have h2 := card_sup_mul_card_inf hn
+        have h2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hn
         rw [hMQ, card_top, hdisj, card_bot, mul_one] at h2
         have h3 : Nat.card ↥N₀ = Nat.card X := by rw [hN₀top, card_top]
         have hM₀pos : 0 < Nat.card M₀ := Nat.card_pos

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsParabolic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsEights
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSylowPosition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -79,10 +81,10 @@ theorem isElemTwo_U1_comap
   have h2 := isElemTwo_zpowers (h.ilift_mul_self (d := (2, 1, 0, 2)) (by decide))
   have h4 := isElemTwo_zpowers (h.ilift_mul_self (d := (4, 1, 1, 1)) (by decide))
   have h8 := isElemTwo_zpowers (h.ilift_mul_self (d := (8, 1, 0, 0)) (by decide))
-  have hW := h1.sup (h2.sup (h4.sup h8 (commute_zpowers_zpowers c48))
-      (commute_sup_right (commute_zpowers_zpowers c24) (commute_zpowers_zpowers c28)))
-    (commute_sup_right (commute_zpowers_zpowers c12)
-      (commute_sup_right (commute_zpowers_zpowers c14) (commute_zpowers_zpowers c18)))
+  have hW := h1.sup (h2.sup (h4.sup h8 (zpowers_cross_comm c48))
+      (commute_sup_right (zpowers_cross_comm c24) (zpowers_cross_comm c28)))
+    (commute_sup_right (zpowers_cross_comm c12)
+      (commute_sup_right (zpowers_cross_comm c14) (zpowers_cross_comm c18)))
   have hK : IsElemTwo q.ker :=
     ⟨fun x hx y _ => (mem_center_iff.mp (h.ker_le hx) y).symm, hk2⟩
   have hWK := hW.sup hK fun x _ y hy => mem_center_iff.mp (h.ker_le hy) x
@@ -93,18 +95,18 @@ theorem isElemTwo_U1_comap
     rintro g ⟨w, hw, rfl⟩
     simp only [wU₁, List.mem_cons, List.mem_nil_iff, or_false] at hw
     rcases hw with rfl | rfl | rfl | rfl
-    · exact ⟨_, mem_sup_left (mem_zpowers _), h.q_ilift (by norm_num)⟩
-    · exact ⟨_, mem_sup_right (mem_sup_left (mem_zpowers _)), h.q_ilift (by norm_num)⟩
-    · exact ⟨_, mem_sup_right (mem_sup_right (mem_sup_left (mem_zpowers _))),
+    · exact ⟨_, Subgroup.mem_sup_left (mem_zpowers _), h.q_ilift (by norm_num)⟩
+    · exact ⟨_, Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _)), h.q_ilift (by norm_num)⟩
+    · exact ⟨_, Subgroup.mem_sup_right (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))),
         h.q_ilift (by norm_num)⟩
-    · exact ⟨_, mem_sup_right (mem_sup_right (mem_sup_right (mem_zpowers _))),
+    · exact ⟨_, Subgroup.mem_sup_right (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))),
         h.q_ilift (by norm_num)⟩
   obtain ⟨w, hw, hwe⟩ := hU1W he
   have hk : w⁻¹ * e ∈ q.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hwe, inv_mul_cancel]
   have e' : e = w * (w⁻¹ * e) := by group
   rw [e']
-  exact mul_mem (mem_sup_left hw) (mem_sup_right hk)
+  exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right hk)
 
 end IsQSetting
 

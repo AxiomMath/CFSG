@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.FiveW
 public import CFSG.GH74.GLS.LU.Local.FiveCfg2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -89,7 +91,7 @@ theorem Cfg2W.K1_inf_K2_sq (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) :
   have hz : x ∈ zpowers z := by
     rw [← c.hc.cen₁]
     exact Subgroup.mem_map.mpr ⟨_, hmem, rfl⟩
-  rcases mem_zpowers_of_sq_eq_one c.z_sq hz with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.z_sq hz with h | h
   · rw [h]; simp
   · rw [h]; exact c.z_sq
 

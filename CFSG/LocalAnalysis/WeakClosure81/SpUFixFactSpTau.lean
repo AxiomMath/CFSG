@@ -25,10 +25,6 @@ private theorem spUFix_spEnd_injective (g : StatedSp 2 F) : Function.Injective (
   rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
     one_apply_eq_self, one_apply_eq_self] at h1
 
-private theorem spUFix_spEnd_inv_apply (g : StatedSp 2 F) (y : Fin 2 ⊕ Fin 2 → F) :
-    spEnd g⁻¹ (spEnd g y) = y := by
-  rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
-
 private theorem spUFix_smul_single (c : F) (i j : Fin 2 ⊕ Fin 2) :
     c • Matrix.single i j (1 : F) = Matrix.single i j c := by
   ext p q
@@ -80,7 +76,7 @@ private theorem spUFix_spEnd_conj_sub_one_apply (H G0 : StatedSp 2 F) (y : Fin 2
   have hmul : spEnd (H * G0 * H⁻¹) = spEnd H * spEnd G0 * spEnd H⁻¹ := by
     rw [spEnd_mul, spEnd_mul]
   simp only [hmul, LinearMap.sub_apply, one_apply_eq_self, mul_apply_eq_comp,
-    spUFix_spEnd_inv_apply H y, map_sub]
+    SpSeitz.spEnd_inv_apply H y, map_sub]
 
 private theorem spUFix_conj_tauSp_ne [CharP F 2] (H : StatedSp 2 F) {c : F} (hc : c ≠ 0)
     (b : Fin 2 ⊕ Fin 2 → F) (s : F) :
@@ -171,11 +167,11 @@ theorem spUFix_tauSp_spTransvection_ne [Finite F] [CharP F 2] {a : Fin 2 ⊕ Fin
     intro hz
     have h := congrFun hz (Sum.inl (0 : Fin 2))
     simp at h
-  obtain ⟨h, hh⟩ := exists_spEnd_eq he ha
+  obtain ⟨h, hh⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' he ha
   have hconj : spTransvection a c =
       h * spTransvection (Pi.single (Sum.inl (0 : Fin 2)) 1) c * h⁻¹ := by
     rw [← hh]
-    exact (spTransvection_conj h (Pi.single (Sum.inl (0 : Fin 2)) 1) c).symm
+    exact (RankThree.PartOne.CTP.spTransvection_conj h (Pi.single (Sum.inl (0 : Fin 2)) 1) c).symm
   have hG : tauSp (spTransvection a c) =
       tauSp h * tauSp (spTransvection (Pi.single (Sum.inl (0 : Fin 2)) 1) c) * (tauSp h)⁻¹ := by
     rw [hconj, map_mul, map_mul, map_inv]
@@ -195,7 +191,7 @@ theorem spUFix_eq_tau_spTransvection_ne [Finite F] [CharP F 2] {α : MulAut ↥(
     rw [← h1]
     group
   have h3 : fieldSp 2 F σ (tauSp (spTransvection a c)) = spTransvection (spEnd s₀⁻¹ b) s := by
-    have hc1 := spTransvection_conj s₀⁻¹ b s
+    have hc1 := RankThree.PartOne.CTP.spTransvection_conj s₀⁻¹ b s
     rw [inv_inv] at hc1
     exact h2.trans hc1
   have h4 : tauSp (spTransvection a c) =

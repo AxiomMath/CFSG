@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMismatchTables
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRoots
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -60,15 +61,6 @@ end Card
 section Diagonal
 
 variable {n : ℕ} {F : Type*} [Field F]
-
-theorem mul_apply_of_offDiag_eq_zero {d x : Matrix (Fin n) (Fin n) F}
-    (hd : ∀ i j, i ≠ j → d i j = 0) (i j : Fin n) :
-    (d * x) i j = d i i * x i j ∧ (x * d) i j = x i j * d j j := by
-  refine ⟨?_, ?_⟩
-  · rw [Matrix.mul_apply, Finset.sum_eq_single i (fun k _ hki => by rw [hd i k (Ne.symm hki), zero_mul])
-      (fun h => absurd (Finset.mem_univ i) h)]
-  · rw [Matrix.mul_apply, Finset.sum_eq_single j (fun k _ hkj => by rw [hd k j hkj, mul_zero])
-      (fun h => absurd (Finset.mem_univ j) h)]
 
 theorem diag_ne_zero_of_offDiag_eq_zero {d : SpecialLinearGroup (Fin n) F}
     (hd : ∀ i j, i ≠ j → (d : Matrix (Fin n) (Fin n) F) i j = 0) (i : Fin n) :
@@ -265,7 +257,7 @@ theorem commutatorElement_mem_sup_of_twoBlockDiag (h : Disjoint I₁ I₂)
         · rw [hM i j hij hi₁ hi₂, one_apply_ne hij]
           ring
   rw [heq]
-  exact mul_mem (mem_sup_left ha₁) (mem_sup_right ha₂)
+  exact mul_mem (Subgroup.mem_sup_left ha₁) (Subgroup.mem_sup_right ha₂)
 
 theorem perfectCore_centralizer_eq_sup_of_two_blocks [Finite F] (h : Disjoint I₁ I₂)
     (D : Set (SpecialLinearGroup (Fin n) F))

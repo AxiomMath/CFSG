@@ -56,37 +56,6 @@ section Basics
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_closure_of_commute {s : Set G} (hcomm : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a)
-    (hsq : ∀ a ∈ s, a ^ 2 = 1) : IsElemAbelian 2 (closure s) := by
-  have h1 : closure s ≤ centralizer s :=
-    (closure_le _).2 fun a ha => mem_centralizer_iff.2 fun b hb => hcomm b hb a ha
-  have h2 : ∀ a ∈ closure s, ∀ b ∈ closure s, a * b = b * a := by
-    intro a ha b hb
-    have h3 : closure s ≤ centralizer ({b} : Set G) := (closure_le _).2 fun c hc =>
-      mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 (h1 hb) c hc)
-    exact (mem_centralizer_singleton_iff.1 (h3 ha))
-  refine ⟨⟨⟨fun a b => Subtype.ext (h2 _ a.2 _ b.2)⟩⟩, fun a ha => ?_⟩
-  induction ha using closure_induction with
-  | mem x hx => exact hsq x hx
-  | one => exact one_pow 2
-  | mul a b ha hb iha ihb => rw [Commute.mul_pow (h2 a ha b hb), iha, ihb, one_mul]
-  | inv a _ iha => rw [inv_pow, iha, inv_one]
-
-theorem omegaOneCenterOf_le_centerOf (X : Subgroup G) : omegaOneCenterOf X ≤ centerOf X :=
-  (closure_le _).2 fun _ hx => hx.1
-
-theorem isElemAbelian_omegaOneCenterOf' (X : Subgroup G) : IsElemAbelian 2 (omegaOneCenterOf X) :=
-  isElemAbelian_closure_of_commute
-    (fun a ha _b hb => mem_centralizer_iff.1 (mem_inf.1 hb.1).2 a (mem_inf.1 ha.1).1)
-    fun _ ha => ha.2
-
-theorem isElemAbelian_of_le {A B : Subgroup G} (hB : IsElemAbelian 2 B) (hAB : A ≤ B) :
-    IsElemAbelian 2 A := by
-  obtain ⟨hc, hsq⟩ := hB
-  have hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  exact ⟨⟨⟨fun a b => Subtype.ext (hcomm _ (hAB a.2) _ (hAB b.2))⟩⟩, fun a ha => hsq a (hAB ha)⟩
-
 theorem centerOf_map_of_injective {H : Type*} [Group H] {f : G →* H}
     (hf : Function.Injective f) (X : Subgroup G) : centerOf (X.map f) = (centerOf X).map f := by
   ext y
@@ -115,30 +84,9 @@ theorem omegaOneCenterOf_map_of_injective' {H : Type*} [Group H] {f : G →* H}
   · rintro ⟨x, ⟨hx, hx2⟩, rfl⟩
     exact ⟨⟨x, hx, rfl⟩, by rw [← map_pow, hx2, map_one]⟩
 
-theorem normal_omegaOneCenterOf' (N : Subgroup G) [N.Normal] : (omegaOneCenterOf N).Normal := by
-  have hZ : (centerOf N).Normal := by
-    have : (centralizer (N : Set G)).Normal := Subgroup.normal_centralizer
-    exact Subgroup.normal_inf_normal _ _
-  refine ⟨fun x hx g => ?_⟩
-  have hle : (omegaOneCenterOf N).map (MulAut.conj g).toMonoidHom ≤ omegaOneCenterOf N := by
-    rw [omegaOneCenterOf, omegaOneOf, MonoidHom.map_closure]
-    refine closure_mono ?_
-    rintro _ ⟨z, ⟨hz, hz2⟩, rfl⟩
-    refine ⟨hZ.conj_mem z hz g, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [conj_pow, hz2, mul_one, mul_inv_cancel]
-  exact hle ⟨x, hx, by simp⟩
-
 theorem map_omegaOneCenterOf_top (α : G ≃* G) :
     (omegaOneCenterOf (⊤ : Subgroup G)).map α.toMonoidHom = omegaOneCenterOf ⊤ := by
   rw [← omegaOneCenterOf_map_of_injective' α.injective, map_top_of_surjective _ α.surjective]
-
-theorem isElemAbelian_map {H : Type*} [Group H] {A : Subgroup G} (hA : IsElemAbelian 2 A)
-    (f : G →* H) : IsElemAbelian 2 (A.map f) := by
-  obtain ⟨hc, hsq⟩ := hA
-  refine ⟨Subgroup.map_isMulCommutative A f, ?_⟩
-  rintro _ ⟨a, ha, rfl⟩
-  rw [← map_pow, hsq a ha, map_one]
 
 theorem isMaxElemAbelian_top_map {A : Subgroup G} (hA : IsMaxElemAbelian (⊤ : Subgroup G) A)
     (α : G ≃* G) : IsMaxElemAbelian (⊤ : Subgroup G) (A.map α.toMonoidHom) := by
@@ -176,7 +124,7 @@ theorem omegaOneCenterOf_top_le_thompsonJ [Finite G] :
     mem_centralizer_iff.1 (mem_inf.1 hzc).2 g (mem_top g)
   let s : Set G := (A : Set G) ∪ {z}
   have hs : IsElemAbelian 2 (closure s) := by
-    refine isElemAbelian_closure_of_commute ?_ ?_
+    refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
     · rintro a (ha | rfl) b (hb | rfl)
       · exact congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
       · exact hzcent a
@@ -244,7 +192,7 @@ theorem map_pResidual_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X] (p :
     exact ⟨k, by simpa [mem_comap] using hk⟩
   · have : ((pResidual p X).map e.toMonoidHom).Normal := hN.map _ e.surjective
     refine pResidual_le fun y => ?_
-    obtain ⟨k, hk⟩ := exists_pow_mem_pResidual p (e.symm y)
+    obtain ⟨k, hk⟩ := G6.exists_pow_mem_pResidual p (e.symm y)
     exact ⟨k, ⟨_, hk, by simp⟩⟩
 
 theorem oTwo_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
@@ -312,7 +260,7 @@ theorem omegaOneCenterOf_thompsonJ_mem_stellWSet [Finite S] :
   refine ⟨omegaOneCenterOf_top_le_thompsonJ, fun X _ ι h => ?_⟩
   have := h.normal_thompsonJ
   rw [← omegaOneCenterOf_map_of_injective' h.admissible.injective]
-  exact normal_omegaOneCenterOf' _
+  exact PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_normal _
 
 theorem omegaOneCenterOf_le_stellW : omegaOneCenterOf (⊤ : Subgroup S) ≤ stellW 𝒦 S :=
   le_sInf fun _ hU => hU.1
@@ -322,7 +270,7 @@ theorem stellW_le_omegaOneCenterOf_thompsonJ [Finite S] :
   sInf_le omegaOneCenterOf_thompsonJ_mem_stellWSet
 
 theorem isElemAbelian_stellW [Finite S] : IsElemAbelian 2 (stellW 𝒦 S) :=
-  isElemAbelian_of_le (isElemAbelian_omegaOneCenterOf' _) stellW_le_omegaOneCenterOf_thompsonJ
+  isElemAbelian_of_le (PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _) stellW_le_omegaOneCenterOf_thompsonJ
 
 theorem stellW_normal_of_type [Finite S] {X : Type u} [Group X] {ι : S →* X}
     (h : F1Host 𝒦 ι) : ((stellW 𝒦 S).map ι).Normal := by

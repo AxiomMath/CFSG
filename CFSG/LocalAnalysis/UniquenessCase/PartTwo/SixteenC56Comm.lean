@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4GenEich
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Model
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefsB
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -15,7 +16,7 @@ namespace OmegaModel
 
 variable {W : Type} [CommGroup W] (S : OmegaModel W)
 
-private theorem ofMat_add {K : Type} [Add K] (X Y : Matrix (Fin 2) (Fin 2) K) :
+public theorem ofMat_add {K : Type} [Add K] (X Y : Matrix (Fin 2) (Fin 2) K) :
     ofMat (X + Y) = ofMat X + ofMat Y := by
   funext i
   rcases i with i | i <;> fin_cases i <;> simp [ofMat]

@@ -139,7 +139,7 @@ theorem s16c4_r52_one (D : Data G) (h61 : UC6.R6_1 D) (h22 : R1622 D)
   have hcardX : Nat.card (barSub V₀ V hV (conjSubgroup V g)) =
       2 ^ E3.mQuot (barSub V₀ V hV (conjSubgroup V g)) ⊥ := by
     rw [E3.mQuot, Subgroup.relIndex_bot_left]
-    exact card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hX2)
+    exact card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hX2)
   have hcard :
       2 ^ (2 * 1) ≤ Nat.card ↥(F.suSub (barSub V₀ V hV (conjSubgroup V g))) := by
     rw [F.card_suSub hAL, hcardX]

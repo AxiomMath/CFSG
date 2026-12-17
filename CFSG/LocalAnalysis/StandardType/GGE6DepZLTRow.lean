@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6DepZLTHat
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelHoldsT
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem tFrame_zl_row {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
           = ⁅(w i * (α (û i))⁻¹) * α (û i), (1 : L') * α (ĥ i)⁆ := by
             rw [inv_mul_cancel_right, one_mul]
         _ = ⁅α (û i), α (ĥ i)⁆ :=
-            CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center
+            commutatorElement_mul_central'
               (hker hz) (Subgroup.one_mem _) _ _
         _ = α (ĥ i) := by
             rw [← map_commutatorElement, hqc i]

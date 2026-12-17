@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Field
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Rank
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.RingTheory.PiTensorProduct
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 

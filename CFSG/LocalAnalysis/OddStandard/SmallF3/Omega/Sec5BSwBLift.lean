@@ -12,16 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-private theorem sec5b_map_conjugate {G N : Type*} [Group G] [Group N] (f : G →* N)
-    (A : Subgroup G) (c : G) :
-    (CFSG.conjugate A c).map f = CFSG.conjugate (A.map f) (f c) := by
-  rw [CFSG.conjugate, CFSG.conjugate, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-  rw [MulAut.conj_apply, MulAut.conj_apply]
-  simp only [map_mul, map_inv]
-
 private theorem sec5b_conj_gen {G : Type*} [Group G] {A : Subgroup G} {c : G}
     (hA : A ≤ Subgroup.closure {a : G | a ∈ A ∧ Odd (orderOf a)}) :
     CFSG.conjugate A c ≤
@@ -44,7 +34,7 @@ theorem sw_conj_of_img {Λ X : Type} [Group Λ] [Group X] [Finite Λ] {τ : Λ �
     (hτ : SwCentralTwo τ) {A₁ A₂ : Subgroup Λ} {z : Λ} (S : SwSetup A₁ A₂ z) {c : Λ}
     (h : CFSG.conjugate (A₁.map τ) (τ c) = A₂.map τ) : CFSG.conjugate A₁ c = A₂ := by
   have hmap : (CFSG.conjugate A₁ c).map τ = A₂.map τ := by
-    rw [sec5b_map_conjugate, h]
+    rw [GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate', h]
   refine le_antisymm ?_ ?_
   · refine le_trans (sec5b_conj_gen S.pocket₁.gen)
       ((Subgroup.closure_le A₂).2 ?_)

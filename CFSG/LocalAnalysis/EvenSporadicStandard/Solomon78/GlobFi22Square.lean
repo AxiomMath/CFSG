@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobFi22Model
-public import Certificates.Certificate26560
+import Certificates.Kernel.Sporadic.Fi22.Sq26560Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSquareFacts
 
 public section
 
@@ -12,15 +13,10 @@ open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Smal
 open CFSG.Sporadic.FischerOddCore CFSG.Monster.B.Fischer CFSG.EvenSporadicStandard.HypOne
 open CFSG.EvenSporadicStandard.HypOne.Fi22
 
-theorem fi22_sylowSquareFacts :
-    ∃ (S : Subgroup (Equiv.Perm (Fin 3510))) (d : Equiv.Perm (Fin 3510)),
-      SylowSquareFacts (centralizerIn fi22P (fi22ExtRep 2)) S (fi22ExtRep 2) d :=
-  Certificates.certificate26560
-
 theorem fi22_squareFacts :
     ∃ (S : Subgroup (Equiv.Perm (Fin 3510))) (d : Equiv.Perm (Fin 3510)),
       SquareFacts (centralizerIn fi22P (fi22ExtRep 2)) S (fi22ExtRep 2) d := by
-  obtain ⟨S, d, h⟩ := fi22_sylowSquareFacts
+  obtain ⟨S, d, h⟩ := CertificateChecks.KernelSpor.Fi22Sq26560.sylowSquareFacts
   exact ⟨S, d,
     { toSylowSquareFacts := h
       u_mem := mem_centralizerIn.2 ⟨fi22ExtRep_two_mem, rfl⟩

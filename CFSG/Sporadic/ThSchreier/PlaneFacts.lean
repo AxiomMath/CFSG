@@ -27,6 +27,9 @@ public import Certificates.Data.CFSGNative.Th.Certificate
 public import CFSG.Sporadic.Th.Max3.Data
 public import CFSG.Sporadic.ThSchreier.Transporter
 public import CFSG.Sporadic.ThSchreier.UASpace
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -66,7 +69,7 @@ theorem iota_mem_planeY_iff (i : Fin nPlanes) : iota i ∈ planeY ↔ i.val ∈ 
     have hmem := (a_smul_iota_iff_mem hF hS i).1 hfix
     obtain ⟨k, hk, hke⟩ := List.getElem_of_mem hmem
     have h := ScanFacts.fixedImage hS k (by simpa [centFixedArr] using hk)
-    rw [show centFixedArr[k]! = centFixedIdx[k] from getElem!_toArray_eq hk, hke] at h
+    rw [show centFixedArr[k]! = centFixedIdx[k] from GL33.toArray_getElem! hk, hke] at h
     rw [iota_eq_rowPlane hF hS, rowPlane_subset_planeUA_iff] at hsub
     have h' : inUAT (frTable rowsUAQ)
           (imageKey (frTable (transposeRows fcRows)) (readKey (thBFS ()).keys i)).u = true ∧
@@ -137,7 +140,7 @@ theorem planeStar_eq_iota :
     ∃ h : 120754 < nPlanes, planeStar = iota ⟨120754, h⟩ ∧ iota ⟨120754, h⟩ ∈ planeY := by
   obtain ⟨hlt, hkey⟩ := ScanFacts.star hS
   have hlt' : 120754 < nPlanes := nPlanes_eq_nX hF hS ▸ hlt
-  refine ⟨hlt', ?_, (iota_mem_planeY_iff hF hS _).2 native_star_mem⟩
+  refine ⟨hlt', ?_, (iota_mem_planeY_iff hF hS _).2 Certificates.certificate2317⟩
   rw [iota_eq_rowPlane hF hS, planeStar_eq_rowPlane]
   exact congrArg rowPlane hkey.symm
 

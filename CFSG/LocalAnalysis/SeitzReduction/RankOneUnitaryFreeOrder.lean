@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryFreeBound
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_5
 
 public section
 
@@ -21,7 +22,7 @@ theorem card_lt_of_card_sylow (h : U3Start G L f t T)
     Nat.card T < (2 ^ f) ^ 6 := by
   obtain ⟨φ, hφ, -⟩ := h.exists_outHom_of_card_sylow hS2
   obtain ⟨e, Q, hB, -, -⟩ := h.exists_bender_of_card_sylow hS2
-  have : Finite (MulAut L) := finite_mulAut L
+  have : Finite (MulAut L) := QuasithinUnique.Out21.finite_mulAut L
   obtain ⟨Dd, hDn, -, hDcard, -, hQcard⟩ := hB.outer_unitary
   have hout : Nat.card (Outer L) = Nat.gcd 3 (2 ^ f + 1) * (2 * f) := by
     rw [← hDcard, ← hQcard, mul_comm]

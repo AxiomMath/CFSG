@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Gen
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -34,7 +35,7 @@ theorem false_of_section_all {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb J :
     (hns : ¬ Group.IsSolvable Q) (hQ : ¬ KindFactorAll Kind.ly Q)
     (hsec : ∀ u : ↥J ⧸ center ↥J, orderOf u = 2 →
       IsSection Q ↥(centralizer ({u} : Set (↥J ⧸ center ↥J)))) : False := by
-  have hnsY : ¬ Group.IsSolvable (↥J ⧸ center ↥J) := not_isSolvable_quot_of_quasisimple hJ.1
+  have hnsY : ¬ Group.IsSolvable (↥J ⧸ center ↥J) := EvenSporadicStandard.Induction.Hyp.not_isSolvable_cq_of_isQuasisimple hJ.1
   obtain ⟨ub, hub⟩ := exists_involution_of_not_solvable hnsY
   have hnk : ¬ KindFactorAll Kind.ly (↥J ⧸ center ↥J) := fun h =>
     hQ (kfa_of_isSection h (IsSection.of_le _ (hsec ub hub)))

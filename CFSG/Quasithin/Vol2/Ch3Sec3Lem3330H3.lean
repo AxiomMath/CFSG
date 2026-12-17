@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330H
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330H2
 public import CFSG.Quasithin.H13.L32A753g
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOrigImages
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -60,7 +62,7 @@ theorem g2Natural_top
 theorem b42TypeU33_of_isPSU
     {Q : Type} [Group Q] (h : IsPSU 3 3 1 Q) : B42TypeU33 Q := by
   have hs : IsSimpleGroup Q := G2Blk.isSimple_of_isPSU h
-  have hcard : Nat.card Q = 6048 := F420.card_of_u33 h
+  have hcard : Nat.card Q = 6048 := StatedAPI.card_of_statedClassicalModel_psu_three_three h
   have hZ : Subgroup.center Q = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with hb | ht
     · exact hb
@@ -83,7 +85,7 @@ theorem b42TypeU33_of_isPSU
       · have h3 := Nat.card_zpowers x
         rw [h2, Subgroup.card_top, hcard, hx] at h3
         exact absurd h3 (by norm_num)
-  exact ⟨hZ, isPSU_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
+  exact ⟨hZ, IsPSU.of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hZ).trans
     QuotientGroup.quotientBot).symm h⟩
 
 section Image
@@ -94,7 +96,7 @@ omit [Finite G] [IsMulCommutative ↥V] in
 theorem card_eq_mul (hCQ : T ⊓ Subgroup.centralizer (V : Set G) = V) {B : Subgroup G} (hBT : B ≤ T)
     (hBN : B ≤ Subgroup.normalizer (V : Set G)) :
     Nat.card B = Nat.card (autOn B V) * Nat.card ↥(B ⊓ V) := by
-  have h1 := card_autOn_eq_relIndex hBN
+  have h1 := AutOn.card_autOn_eq_relIndex hBN
   have hVC : V ≤ Subgroup.centralizer (V : Set G) := fun x hx => (hCQ.ge hx).2
   have h2 : B ⊓ Subgroup.centralizer (V : Set G) = B ⊓ V := by
     ext x
@@ -112,13 +114,13 @@ theorem card_eq_mul (hCQ : T ⊓ Subgroup.centralizer (V : Set G) = V) {B : Subg
 omit [Finite G] in
 theorem card_fixV_eq {B : Subgroup G} (hBN : B ≤ Subgroup.normalizer (V : Set G)) :
     Nat.card (fixV (autOn B V)) = Nat.card ↥(V ⊓ Subgroup.centralizer (B : Set G)) := by
-  rw [fixV_autOn hBN, ← Subgroup.inf_subgroupOf_left]
+  rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hBN, ← Subgroup.inf_subgroupOf_left]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
 
 omit [Finite G] [IsMulCommutative ↥V] in
 theorem le_of_autOn_eq_bot (hCQ : T ⊓ Subgroup.centralizer (V : Set G) = V) {B : Subgroup G}
     (hBT : B ≤ T) (hBN : B ≤ Subgroup.normalizer (V : Set G)) (hB : autOn B V = ⊥) : B ≤ V := by
-  have h1 := card_autOn_eq_relIndex hBN
+  have h1 := AutOn.card_autOn_eq_relIndex hBN
   rw [hB, Subgroup.card_bot] at h1
   have h2 := Subgroup.relIndex_eq_one.1 h1.symm
   rw [← hCQ]
@@ -148,19 +150,19 @@ theorem insp3_3_30H_of
   set X := autOn (L ⊔ T) V with hX
   set K := autOn L V with hK
   set Tb := autOn T V with hTb
-  have hKX : K ≤ X := autOn_mono le_sup_left
+  have hKX : K ≤ X := SBc17.autOn_mono_left le_sup_left
   have hXN : X ≤ Subgroup.normalizer (K : Set (MulAut ↥V)) :=
     CFSG.QuasithinUnique.Setup.Lift.autOn_le_normalizer_autOn hHV hLV
       (sup_le Subgroup.le_normalizer hTL)
-  have hTbX : Tb ≤ X := autOn_mono le_sup_right
+  have hTbX : Tb ≤ X := SBc17.autOn_mono_left le_sup_right
   have hsyl : CFSG.QuasithinUnique.IsSylowTwoOf Tb X :=
-    CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn h.toSetup331.isSylowTwoOf hHV
+    AutOn.isSylowTwoOf_autOn h.toSetup331.isSylowTwoOf hHV
   have hP : B42TypeU33 ↥K := by
     obtain ⟨hLV', hO, hbij⟩ := G2Blk.bijective_autOn h38 h39 h hTL hG2
-    exact b42TypeU33_of_isPSU (isPSU_congr (MulEquiv.ofBijective _ hbij) hG2.2.1)
+    exact b42TypeU33_of_isPSU (IsPSU.of_mulEquiv (MulEquiv.ofBijective _ hbij) hG2.2.1)
   obtain ⟨e, hKe, hXe, hTbS⟩ := M3330.exists_coordT hXN hnat hTbX hsyl.2.1
   have hBX : ∀ {B : Subgroup G}, B ≤ T → autOn B V ≤ X := fun hBT =>
-    autOn_mono (hBT.trans le_sup_right)
+    SBc17.autOn_mono_left (hBT.trans le_sup_right)
   have h1 : ∀ B : Subgroup G, B ≤ T → IsElemAbelian 2 B → Nat.card ↥B ≤ Nat.card ↥V := by
     intro B hBT hBe
     have hBN := hBT.trans hTV
@@ -172,7 +174,7 @@ theorem insp3_3_30H_of
         rw [card_fixV_eq hBN]
         refine Subgroup.card_le_of_le fun x hx => ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun b hb =>
           ?_⟩
-        exact F7.isElemAbelian_comm hBe hb hx.1
+        exact StandardType.a8nr_comm_of_mem hBe hb hx.1
       rw [card_eq_mul hCQ hBT hBN, ← (fixV (autOn B V)).card_mul_index,
         mul_comm (Nat.card (fixV _))]
       exact Nat.mul_le_mul hle hBV
@@ -191,7 +193,7 @@ theorem insp3_3_30H_of
       rw [card_fixV_eq hBN]
       refine Subgroup.card_le_of_le fun x hx => ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun b hb =>
         ?_⟩
-      exact F7.isElemAbelian_comm hBe hb hx.1
+      exact StandardType.a8nr_comm_of_mem hBe hb hx.1
     have hmul := card_eq_mul hCQ hBT hBN
     have hidx := (fixV (autOn B V)).card_mul_index
     refine heq ?_
@@ -217,7 +219,7 @@ theorem insp3_3_30H_of
       rw [Set.mem_singleton_iff] at hy
       subst hy
       have h4 : (⟨x, hxV⟩ : ↥V) ∈ fixV (autOn B V) := by
-        rw [fixV_autOn hBN]
+        rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hBN]
         exact hxC
       rw [hfix] at h4
       have h5 := congrArg Subtype.val (h4 c (Subgroup.mem_zpowers c))
@@ -227,24 +229,24 @@ theorem insp3_3_30H_of
     · rintro ⟨hxV, hxC⟩
       refine ⟨hxV, ?_⟩
       have h4 : (⟨x, hxV⟩ : ↥V) ∈ fixV (Subgroup.zpowers c) := by
-        refine L32A.M753.mem_fixV_zpowers_of (Subtype.ext ?_)
+        refine LocalAnalysis.UniquenessCase.PartTwo.TwelveNineteen.mem_fixV_zpowers_of (Subtype.ext ?_)
         rw [hbact]
         have h5 := Subgroup.mem_centralizer_iff.1 hxC b (Set.mem_singleton b)
         change b * x * b⁻¹ = x
         rw [h5, mul_inv_cancel_right]
-      rw [← hfix, fixV_autOn hBN] at h4
+      rw [← hfix, Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hBN] at h4
       exact h4
   · intro B B' hB hB' hTB hTB' hBV hB'V
     obtain ⟨h8, hf8, hBK, -⟩ := h2data B hB hBV
     obtain ⟨h8', hf8', -, -⟩ := h2data B' hB' hB'V
-    have hTbK : ¬ Tb ≤ K := fun hle => hBK ((autOn_mono hB.1).trans hle)
+    have hTbK : ¬ Tb ≤ K := fun hle => hBK ((SBc17.autOn_mono_left hB.1).trans hle)
     have hTbeq := M3330.map_eq_sSubG hKX hKe hXe hTbS hsyl hTbK
     have hN : Tb ≤ Subgroup.normalizer (autOn B V : Set (MulAut ↥V)) :=
       CFSG.QuasithinUnique.Setup.Lift.autOn_le_normalizer_autOn hTV (hB.1.trans hTV) hTB
     have hN' : Tb ≤ Subgroup.normalizer (autOn B' V : Set (MulAut ↥V)) :=
       CFSG.QuasithinUnique.Setup.Lift.autOn_le_normalizer_autOn hTV (hB'.1.trans hTV) hTB'
-    have heq := M3330.eq_of_normal_offenders hTbeq (autOn_mono hB.1) hN
-      (isElemAbelian2_autOn' hVe hB.2.1 (hB.1.trans hTV)) h8 hf8 (autOn_mono hB'.1) hN'
+    have heq := M3330.eq_of_normal_offenders hTbeq (SBc17.autOn_mono_left hB.1) hN
+      (isElemAbelian2_autOn' hVe hB.2.1 (hB.1.trans hTV)) h8 hf8 (SBc17.autOn_mono_left hB'.1) hN'
       (isElemAbelian2_autOn' hVe hB'.2.1 (hB'.1.trans hTV)) h8' hf8'
     have key : ∀ {B B' : Subgroup G}, B ≤ T → B' ≤ T → autOn B V = autOn B' V →
         B ≤ B' ⊔ V := by

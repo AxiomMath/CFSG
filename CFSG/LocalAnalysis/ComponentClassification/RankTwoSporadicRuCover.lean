@@ -21,11 +21,11 @@ theorem ruCentralTwoGroupOrderBound_of_checks
   obtain ⟨hpos, hle⟩ := card_griessHopfMultiplier_J_le hTab hL0
   have f := CFSG.Sporadic.Bridge.Ru.nativeEquiv
   have e' : L ⧸ center L ≃* J ruVec := e.trans f
-  have h := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess (S := J ruVec) hperf e'
+  have h := AGLEmbedding.KlingenSpFour.card_center_dvd_griess (S := J ruVec) hperf e'
   exact (Nat.le_of_dvd hpos h).trans hle
 
 theorem ruJEquivP_a :
-    ruJEquivP (a ruD) = ⟨ruA0, ruA0_mem⟩ :=
+    ruJEquivP (a ruD) = ⟨ruA0, EvenSporadicStandard.Induction.TMemRu.tmA0_mem⟩ :=
   Subtype.ext ruJtoP_a
 
 theorem ruDoubleCoverTwoBLift_of_checks
@@ -60,10 +60,10 @@ theorem ruDoubleCoverTwoBLift_of_checks
     ext x
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker, hqx, MulEquiv.map_eq_one_iff]
   have hcen : zpowers t ≤ center L := hZ ▸ le_rfl
-  have hA0 : e ⟨ruA0, ruA0_mem⟩ = a ruVec := by
-    show (e ⟨ruA0, ruA0_mem⟩ : J ruD) = a ruD
+  have hA0 : e ⟨ruA0, EvenSporadicStandard.Induction.TMemRu.tmA0_mem⟩ = a ruVec := by
+    show (e ⟨ruA0, EvenSporadicStandard.Induction.TMemRu.tmA0_mem⟩ : J ruD) = a ruD
     rw [he, MulEquiv.symm_apply_eq, ruJEquivP_a]
-  have hπv : π v = ⟨g, hg⟩ * ⟨ruA0, ruA0_mem⟩ * (⟨g, hg⟩ : ↥ruP)⁻¹ := Subtype.ext hgv.symm
+  have hπv : π v = ⟨g, hg⟩ * ⟨ruA0, EvenSporadicStandard.Induction.TMemRu.tmA0_mem⟩ * (⟨g, hg⟩ : ↥ruP)⁻¹ := Subtype.ext hgv.symm
   have hv : q v = e ⟨g, hg⟩ * a ruVec * (e ⟨g, hg⟩)⁻¹ := by
     rw [hqx, hπv, map_mul, map_mul, map_inv, hA0]
   exact sq_eq_of_lift_conj_a hTab hRho hL0 q hq ht hqker hcen hv

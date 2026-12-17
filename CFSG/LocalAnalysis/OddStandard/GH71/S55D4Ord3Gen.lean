@@ -79,7 +79,7 @@ theorem ord3_disj_of_alt {Y : Type} [Group Y] {r : ℕ} {b : MulAut Y} (hNoR : N
 theorem noR_two_of_lieModel_D4 {Y : Type} [Group Y] {r f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (hf : 1 ≤ f) (hm : CFSG.Blueprint.LieModel Y .trialityD4 0 r f) : NoR 2 Y := by
   intro K _ _ hK ⟨e⟩
-  have hmK := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm
+  have hmK := Blueprint.LieModel.of_mulEquiv e.symm hm
   have hZ := CFSG.GH74.GLS.Stage2.Bender.Thm1.d4_center_eq_bot hK hr hr2 hf hmK
   rw [hZ, Subgroup.card_bot]
   decide

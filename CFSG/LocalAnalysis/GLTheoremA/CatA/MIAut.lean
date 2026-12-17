@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.ChevTwoMarking
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -119,7 +120,7 @@ theorem inner_innDiag_holds (hp : p.Prime) {X L : Subgroup G} {g : G} (hL : GLAP
     exact Subgroup.zpow_mem _ ((indAut_mem_inner_iff hp hL hg).2 hin) k
   obtain ⟨s, hs⟩ := hmem
   refine ⟨MulAut.congr θ (indAut p L (g ^ k) hak), ?_, (induces_indRel_iff hak θ).2 rfl⟩
-  rw [← hs, congr_conj]
+  rw [← hs, congr_conj']
   exact hinn _
 
 omit [Finite G] in
@@ -148,3 +149,114 @@ end Clauses
 end MI
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.FP
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA.MI
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem indAut_pow_eq_one {p : ℕ} {L : Subgroup G} {b : G}
+    (hbN : b ∈ Subgroup.normalizer (L : Set G)) (hbp : b ^ p = 1) : indAut p L b hbN ^ p = 1 := by
+  unfold indAut
+  rw [← map_pow]
+  have h : (⟨b⁻¹, Subgroup.inv_mem _ hbN⟩ : ↥(Subgroup.normalizer (L : Set G))) ^ p = 1 :=
+    Subtype.ext (by simp [inv_pow, hbp])
+  rw [h, map_one]
+
+end CFSG.LocalAnalysis.GLTheoremA.FP
+
+namespace CFSG.LocalAnalysis.GLTheoremA.FP
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA.MI
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.F151.sympTrans_indAut_zpow {p : ℕ} {L : Subgroup G} {b : G}
+    (hbN : b ∈ Subgroup.normalizer (L : Set G)) (k : ℤ) :
+    indAut p L (b ^ k) (Subgroup.zpow_mem _ hbN k) = indAut p L b hbN ^ k := by
+  unfold indAut
+  rw [← map_zpow]
+  congr 1
+  exact Subtype.ext (by simp [zpow_neg])
+
+end CFSG.LocalAnalysis.GLTheoremA.FP
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T156
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA.MI
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.T158.t158i_indAut_mul {p : ℕ} {L : Subgroup G} {g h : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
+    (hh : h ∈ Subgroup.normalizer (L : Set G)) :
+    indAut p L (g * h) (Subgroup.mul_mem _ hg hh) = indAut p L h hh * indAut p L g hg := by
+  unfold indAut
+  rw [← map_mul]
+  congr 1
+  apply Subtype.ext
+  simp
+
+end CFSG.LocalAnalysis.GLTheoremA.T156
+
+namespace CFSG.LocalAnalysis.GLTheoremA.F151
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA.S10
+
+public theorem sympTrans_congr_indAut {G G' : Type} [Group G] [Group G']
+    {p : ℕ} {J : Subgroup G} {J' : Subgroup G'} {b : G} {b' : G'}
+    (e : PSimple p J ≃* PSimple p J')
+    (hbN : b ∈ Subgroup.normalizer (J : Set G))
+    (hb'N : b' ∈ Subgroup.normalizer (J' : Set G'))
+    (hIso : ∀ s s' : PSimple p J, indRelS p J b s s' →
+      indRelS p J' b' (e s) (e s')) :
+    MulAut.congr e (MI.indAut p J b hbN) = MI.indAut p J' b' hb'N := by
+  ext s
+  obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective (e.symm s)
+  have hs : s = e (QuotientGroup.mk q) := by rw [hq, MulEquiv.apply_symm_apply]
+  obtain ⟨q', hq'⟩ := MI.indRel_total hbN q
+  have hrelS : indRelS p J b (QuotientGroup.mk q) (QuotientGroup.mk q') :=
+    ⟨q, q', hq', rfl, rfl⟩
+  obtain ⟨r, r', hr, hrq, hrq'⟩ := hIso _ _ hrelS
+  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, ← hq,
+    MI.indAut_apply_mk hbN hq', ← hrq', ← MI.indAut_apply_mk hb'N hr, hrq, ← hs]
+
+end CFSG.LocalAnalysis.GLTheoremA.F151
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T171Sh.KExit
+
+public theorem indAut_zpow {Γ : Type} [Group Γ] {p : ℕ} {J : Subgroup Γ} {a : Γ}
+    (haJ : a ∈ Subgroup.normalizer (J : Set Γ)) (k : ℤ)
+    (hk : a ^ k ∈ Subgroup.normalizer (J : Set Γ)) :
+    MI.indAut p J (a ^ k) hk = (MI.indAut p J a haJ) ^ k := by
+  unfold MI.indAut
+  rw [← map_zpow]
+  congr 1
+  exact Subtype.ext (by simp [zpow_neg])
+
+end CFSG.LocalAnalysis.GLTheoremA.T171Sh.KExit
+
+namespace CFSG.LocalAnalysis.GLTheoremA.F151
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA.S10
+
+public theorem sympTrans_congr_indAut_zpow {G G' : Type} [Group G] [Group G']
+    {p : ℕ} {J : Subgroup G} {J' : Subgroup G'} {b : G} {b' : G'}
+    (e : PSimple p J ≃* PSimple p J')
+    (hbN : b ∈ Subgroup.normalizer (J : Set G))
+    (hb'N : b' ∈ Subgroup.normalizer (J' : Set G'))
+    (hIso : ∀ s s' : PSimple p J, indRelS p J b s s' →
+      indRelS p J' b' (e s) (e s')) (k : ℤ) :
+    MulAut.congr e (MI.indAut p J (b ^ k) (Subgroup.zpow_mem _ hbN k)) =
+      MI.indAut p J' (b' ^ k) (Subgroup.zpow_mem _ hb'N k) := by
+  rw [sympTrans_indAut_zpow hbN k, sympTrans_indAut_zpow hb'N k, map_zpow,
+    sympTrans_congr_indAut e hbN hb'N hIso]
+
+end CFSG.LocalAnalysis.GLTheoremA.F151

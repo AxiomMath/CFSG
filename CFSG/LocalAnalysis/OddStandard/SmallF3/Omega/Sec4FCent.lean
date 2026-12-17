@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FCentSq
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +27,7 @@ theorem Sec4FSetup.cent_two_elt (h : Sec4FSetup t L S z A B φ) {c : G}
   have hmem : c ∈ B ⊔ centralizer (L : Set G) := h.mem_B_sup_cent hcN hcB
   have hcomm : ∀ a ∈ B, ∀ b ∈ centralizer (L : Set G), a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.mp hb a (h.B_le_L ha)
-  obtain ⟨b, hbB, h', hh'C, hceq⟩ := sec4F_mem_sup_comm hcomm hmem
+  obtain ⟨b, hbB, h', hh'C, hceq⟩ := exists_mul_of_mem_sup_of_comm hcomm hmem
   have hbA : b ∈ A := h.B_le_A hbB
   have hbc : Commute b c := hcA b hbA
   have hbsq : b * b = 1 := h.A_sq hbA

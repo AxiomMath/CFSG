@@ -27,7 +27,7 @@ theorem kFactOvergroupL2 : KFactOvergroupL2 := by
   simp only at hd
   subst hd
   have hmodel :=
-    ThreeRankCls.statedClassical_of_lieModel (by omega) (lieModel_A 1 q hv e2)
+    LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (lieModel_A 1 q hv e2)
   obtain ⟨-, F, instF, instFin, hF, ⟨eF⟩⟩ := hmodel
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have e3 : K ≃* PSL2MatrixGroup F :=

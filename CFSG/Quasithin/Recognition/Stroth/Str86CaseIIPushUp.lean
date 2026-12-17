@@ -100,7 +100,7 @@ theorem str86_cartan_supplement {L1 L2 S : Subgroup G}
         rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
         exact MonoidHom.mem_ker.mpr h1
       have h3 : ((((a⁻¹ * b : ↥(D2.subgroupOf L2)) : ↥L2)) : G) ∈ pCoreOf 2 L2 :=
-        (F1.mem_pCore_iff_coe _).mp h2
+        (A38c8.mem_pCore_iff_coe' _).mp h2
       have h4 : (((a⁻¹ * b : ↥(D2.subgroupOf L2)) : ↥L2) : G) ∈ D2 :=
         Subgroup.mem_subgroupOf.mp (a⁻¹ * b).2
       have h5 : (((a⁻¹ * b : ↥(D2.subgroupOf L2)) : ↥L2) : G) = 1 := by
@@ -184,7 +184,7 @@ theorem str86_cartan_supplement {L1 L2 S : Subgroup G}
       have hmem : (⟨r2, hr2L⟩ : ↥L2) ∈ pCore 2 ↥L2 := by
         rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
         exact MonoidHom.mem_ker.mpr h
-      have hr2O : r2 ∈ pCoreOf 2 L2 := (F1.mem_pCore_iff_coe _).mp hmem
+      have hr2O : r2 ∈ pCoreOf 2 L2 := (A38c8.mem_pCore_iff_coe' _).mp hmem
       have hr2Q : r2 ∈ Q := by
         simpa [Q, P2, bigB_comm] using
           (CFSG.Quasithin.Hyp111.pCoreOf_le_pCoreOf_vertex hF.1.symm) hr2O
@@ -196,7 +196,7 @@ theorem str86_cartan_supplement {L1 L2 S : Subgroup G}
       have hmem : (⟨s2, hs2L⟩ : ↥L2) ∈ pCore 2 ↥L2 := by
         rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
         exact MonoidHom.mem_ker.mpr h
-      have hs2O : s2 ∈ pCoreOf 2 L2 := (F1.mem_pCore_iff_coe _).mp hmem
+      have hs2O : s2 ∈ pCoreOf 2 L2 := (A38c8.mem_pCore_iff_coe' _).mp hmem
       have hs2Q : s2 ∈ Q := by
         simpa [Q, P2, bigB_comm] using
           (CFSG.Quasithin.Hyp111.pCoreOf_le_pCoreOf_vertex hF.1.symm) hs2O
@@ -240,7 +240,7 @@ theorem str86_cartan_supplement {L1 L2 S : Subgroup G}
         rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
         exact MonoidHom.mem_ker.mpr himg
       have hO : d⁻¹ * r2 * d * s2⁻¹ ∈ pCoreOf 2 L2 :=
-        (F1.mem_pCore_iff_coe _).mp hmem
+        (A38c8.mem_pCore_iff_coe' _).mp hmem
       simpa [Q, P2, bigB_comm] using
         (CFSG.Quasithin.Hyp111.pCoreOf_le_pCoreOf_vertex hF.1.symm) hO
     have hq' : s2 * ((d⁻¹ * qr * d) * qs⁻¹) * s2⁻¹ ∈ Q := by
@@ -365,7 +365,7 @@ theorem str86_cartan_transitive {L1 L2 S : Subgroup G}
         rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
         exact MonoidHom.mem_ker.mpr h1
       have h3 : ((((a⁻¹ * b : ↥(D2.subgroupOf L2)) : ↥L2)) : G) ∈ pCoreOf 2 L2 :=
-        (F1.mem_pCore_iff_coe _).mp h2
+        (A38c8.mem_pCore_iff_coe' _).mp h2
       have h4 : (((a⁻¹ * b : ↥(D2.subgroupOf L2)) : ↥L2) : G) ∈ D2 :=
         Subgroup.mem_subgroupOf.mp (a⁻¹ * b).2
       have h5 : (((a⁻¹ * b : ↥(D2.subgroupOf L2)) : ↥L2) : G) = 1 := by
@@ -449,7 +449,7 @@ theorem str86_cartan_transitive {L1 L2 S : Subgroup G}
     have hmem : (⟨x2, hx2L⟩ : ↥L2) ∈ pCore 2 ↥L2 := by
       rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
       exact MonoidHom.mem_ker.mpr h
-    have hx2O : x2 ∈ pCoreOf 2 L2 := (F1.mem_pCore_iff_coe _).mp hmem
+    have hx2O : x2 ∈ pCoreOf 2 L2 := (A38c8.mem_pCore_iff_coe' _).mp hmem
     have hx2Q : x2 ∈ Q := by
       simpa [Q, P2, bigB_comm] using
         (CFSG.Quasithin.Hyp111.pCoreOf_le_pCoreOf_vertex hF.1.symm) hx2O
@@ -461,7 +461,7 @@ theorem str86_cartan_transitive {L1 L2 S : Subgroup G}
     have hmem : (⟨y2, hy2L⟩ : ↥L2) ∈ pCore 2 ↥L2 := by
       rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
       exact MonoidHom.mem_ker.mpr h
-    have hy2O : y2 ∈ pCoreOf 2 L2 := (F1.mem_pCore_iff_coe _).mp hmem
+    have hy2O : y2 ∈ pCoreOf 2 L2 := (A38c8.mem_pCore_iff_coe' _).mp hmem
     have hy2Q : y2 ∈ Q := by
       simpa [Q, P2, bigB_comm] using
         (CFSG.Quasithin.Hyp111.pCoreOf_le_pCoreOf_vertex hF.1.symm) hy2O
@@ -505,7 +505,7 @@ theorem str86_cartan_transitive {L1 L2 S : Subgroup G}
       rw [← QuotientGroup.ker_mk' (pCore 2 ↥L2)]
       exact MonoidHom.mem_ker.mpr himg
     have hO : d⁻¹ * x2 * d * y2⁻¹ ∈ pCoreOf 2 L2 :=
-      (F1.mem_pCore_iff_coe _).mp hmem
+      (A38c8.mem_pCore_iff_coe' _).mp hmem
     simpa [Q, P2, bigB_comm] using
       (CFSG.Quasithin.Hyp111.pCoreOf_le_pCoreOf_vertex hF.1.symm) hO
   have hq' : y2 * ((d⁻¹ * qx * d) * qy⁻¹) * y2⁻¹ ∈ Q := by

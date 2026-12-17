@@ -25,7 +25,7 @@ theorem isSylowOf_card_p {H P : Subgroup G} (h : IsSylowOf p P H) :
     exact Nat.card_pos.ne' h1.symm
   have hf : (P.relIndex H).factorization p = 0 :=
     Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop)
-  rw [← h1, Nat.factorization_mul hne (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply, hf,
+  rw [← h1, Nat.factorization_mul hne (pow_ne_zero _ hp.ne_zero), add_apply, hf,
     Nat.Prime.factorization_pow hp, Finsupp.single_eq_same, zero_add, ha]
 
 theorem isSylowOf_of_card_p {H P : Subgroup G} (hle : P ≤ H)
@@ -44,7 +44,7 @@ theorem isSylowOf_of_card_p {H P : Subgroup G} (hle : P ≤ H)
     Nat.Prime.factorization_pos_of_dvd hp hne hdvd
   have h2 : (P.relIndex H * p ^ (Nat.card H).factorization p).factorization p =
       (Nat.card H).factorization p := by rw [h1]
-  rw [Nat.factorization_mul hne (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply,
+  rw [Nat.factorization_mul hne (pow_ne_zero _ hp.ne_zero), add_apply,
     Nat.Prime.factorization_pow hp, Finsupp.single_eq_same] at h2
   omega
 
@@ -87,10 +87,6 @@ theorem exists_conj_le_sylowOf_p {H P Q : Subgroup G} (hP : IsSylowOf p P H) (hQ
   rw [this]
   exact hsP
 
-omit [Finite G] in
-theorem card_conjBy (g : G) (H : Subgroup G) : Nat.card ↥(conjBy g H) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem isSylowOf_conjBy {H P : Subgroup G} (h : IsSylowOf p P H) (g : G) :
     IsSylowOf p (conjBy g P) (conjBy g H) := by
   refine isSylowOf_of_card_p (Subgroup.map_mono h.1) ?_
@@ -117,31 +113,8 @@ theorem exists_conjBy_eq_sylowOf {H P Q : Subgroup G} (hP : IsSylowOf p P H)
     exact hkQ y hy
   · rw [card_conjBy, isSylowOf_card_p hP, isSylowOf_card_p hQ]
 
-theorem mem_nor_of_forall {V : Subgroup G} {m : G} (h : ∀ y ∈ V, m * y * m⁻¹ ∈ V) :
-    m ∈ Nor V := by
-  have hle : conjBy m V ≤ V := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have heq : conjBy m V = V :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjBy])
-  refine Subgroup.mem_set_normalizer_iff.mpr (fun y => ⟨h y, fun hy => ?_⟩)
-  have : m * y * m⁻¹ ∈ conjBy m V := by rw [heq]; exact hy
-  obtain ⟨y', hy', hyy⟩ := this
-  have : y' = y := by
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyy
-    have h1 : y' * m⁻¹ = y * m⁻¹ := mul_left_cancel (a := m) (by simpa [mul_assoc] using hyy)
-    exact mul_right_cancel h1
-  exact this ▸ hy'
-
 omit [Finite G] [Fact (Nat.Prime p)] in
 theorem Op_le (H : Subgroup G) : Op p H ≤ H := Subgroup.map_subtype_le _
-
-omit [Finite G] [Fact (Nat.Prime p)] in
-theorem Op_conj_mem {H : Subgroup G} {g z : G} (hg : g ∈ H) (hz : z ∈ Op p H) :
-    g * z * g⁻¹ ∈ Op p H := by
-  obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
-  refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * z' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
-  exact (CFSG.pCore_normal (p := p) (G := H)).conj_mem z' hz' ⟨g, hg⟩
 
 omit [Finite G] [Fact (Nat.Prime p)] in
 theorem Op_isPGroup (H : Subgroup G) : IsPGroup p (Op p H) :=
@@ -227,3 +200,18 @@ theorem centralizes_of_comm_central {J : Subgroup G} (hJ : Group.IsPerfect ↥J)
   exact Subgroup.mem_centralizer_singleton_iff.mp h2
 
 end CFSG.RankThree.PartTwo.Sec21.FF79.L41
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF79.AS
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_nor_sup_of {g : G} {H K : Subgroup G}
+    (hH : H ≤ (H ⊔ K).comap (MulAut.conj g).toMonoidHom)
+    (hK : K ≤ (H ⊔ K).comap (MulAut.conj g).toMonoidHom) : g ∈ Nor (H ⊔ K) :=
+  StandardType.GGFF.mem_nor_of_conj_mem fun y hy => by simpa using (sup_le hH hK) hy
+
+end CFSG.RankThree.PartTwo.Sec21.FF79.AS

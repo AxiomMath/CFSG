@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item163Proof
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofOrbit
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -62,9 +63,9 @@ theorem omega_transitive_of_ten {A Y : Subgroup G} (hA : CFSG.Assembly.IsElemAbe
     have h2 : b ^ 2 ^ m = 1 := by
       have := congrArg Subtype.val hm
       simpa using this
-    exact Step163Alt.eq_one_of_two_three h2 (by rw [pow_one]; exact hA'el.2 b hb)
+    exact Quasithin.He9.WrH.eq_one_of_pow_two_three h2 (by rw [pow_one]; exact hA'el.2 b hb)
   set E := A'.map κ with hE
-  have hEel : CFSG.Assembly.IsElemAbelian 3 E := Step163Alt.isElemAbelian_map_hom κ hA'el
+  have hEel : CFSG.Assembly.IsElemAbelian 3 E := StandardType.ltqSl_isElemAbelian_map κ hA'el
   have hEcomm : ∀ x ∈ E, ∀ z ∈ E, x * z = z * x := fun x hx z hz =>
     congrArg Subtype.val (hEel.1.is_comm.comm ⟨x, hx⟩ ⟨z, hz⟩)
   have hE27 : Nat.card E = 27 := by

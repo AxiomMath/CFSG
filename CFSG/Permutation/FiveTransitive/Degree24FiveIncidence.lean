@@ -27,7 +27,7 @@ private theorem sylow_five_card_one_hundred_twenty_five_data
       P.subtype.comp
         ((fixingSubgroup P t).subtype.comp
           (S : Subgroup (fixingSubgroup P t)).subtype)
-    Nat.card {u : S // (inclusion u).support.card = 10} = 24 ∧
+    Nat.card {u : S // (inclusion u).supportFinset.card = 10} = 24 ∧
       Nat.card
         (MulAction.fixedPoints S
           (SubMulAction.ofFixingSubgroup P t)) = 1 := by
@@ -64,19 +64,19 @@ private theorem sylow_five_card_one_hundred_twenty_five_data
         (((S : Subgroup L).subtype u : L) : P).prop
     have hne : (r.1 : Equiv.Perm X) ≠ 1 := by
       intro hrone
-      rw [hrone, Equiv.Perm.support_one] at hr
+      rw [hrone, Equiv.Perm.supportFinset_one] at hr
       norm_num at hr
     exact False.elim (hnotAlt
       (alternatingGroup_le_of_nontrivial_support_le_seven
         X P hcard h5 hmem hne (by omega)))
   · refine ⟨?_, ?_⟩
     let C :=
-      {u : S // (inclusion u).support.card = 10}
+      {u : S // (inclusion u).supportFinset.card = 10}
     let D :=
-      {r : R // r.1.support.card = 10}
+      {r : R // r.1.supportFinset.card = 10}
     let Esupport : C ≃ D := {
       toFun := fun u => ⟨eSR u.1, by
-        change (inclusion u.1).support.card = 10
+        change (inclusion u.1).supportFinset.card = 10
         exact u.prop⟩
       invFun := fun r => ⟨eSR.symm r.1, by
         rw [show inclusion (eSR.symm r.1) = r.1 by
@@ -518,7 +518,7 @@ private theorem card_fixedBy_three_point_complement_of_support_ten
     (u : fixingSubgroup P t)
     (hu :
       (((u : fixingSubgroup P t) : P) :
-        Equiv.Perm X).support.card = 10) :
+        Equiv.Perm X).supportFinset.card = 10) :
     Nat.card
         (MulAction.fixedBy
           (SubMulAction.ofFixingSubgroup P t) u) =
@@ -567,7 +567,7 @@ private theorem card_fixedBy_three_point_complement_of_support_ten
       hcard]
     change 24 -
         ((((u : fixingSubgroup P t) : P) :
-          Equiv.Perm X).support.card) = 14
+          Equiv.Perm X).supportFinset.card) = 14
     rw [hu]
   have hsplit :=
     Set.ncard_sdiff_add_ncard_of_subset htFixed
@@ -632,7 +632,7 @@ private theorem card_sylow_five_containing_support_ten
     (u : fixingSubgroup P t)
     (huSupport :
       (((u : fixingSubgroup P t) : P) :
-        Equiv.Perm X).support.card = 10)
+        Equiv.Perm X).supportFinset.card = 10)
     (huSylow :
       ∃ S : Sylow 5 (fixingSubgroup P t),
         u ∈ (S : Subgroup (fixingSubgroup P t))) :
@@ -840,11 +840,11 @@ private theorem three_point_stabilizer_card_not_ten_thousand_five_hundred_or_twe
     Σ S : Sylow 5 L,
       {u : S //
         (((((u : S) : L) : P) :
-          Equiv.Perm X).support.card = 10)}
+          Equiv.Perm X).supportFinset.card = 10)}
   let U :=
     {u : L //
       (((u : L) : P) :
-          Equiv.Perm X).support.card = 10 ∧
+          Equiv.Perm X).supportFinset.card = 10 ∧
         ∃ S : Sylow 5 L,
           u ∈ (S : Subgroup L)}
   let B :=
@@ -855,7 +855,7 @@ private theorem three_point_stabilizer_card_not_ten_thousand_five_hundred_or_twe
       Nat.card
           {u : S //
             (((((u : S) : L) : P) :
-              Equiv.Perm X).support.card = 10)} =
+              Equiv.Perm X).supportFinset.card = 10)} =
         24 := by
     exact
       (sylow_five_card_one_hundred_twenty_five_data

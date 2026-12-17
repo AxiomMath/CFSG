@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.AS91Sec5Line
 public import CFSG.Quasithin.H13.AS91Sec5Gamma
 public import CFSG.Quasithin.H13.AS91Sec5Prim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,21 +19,6 @@ open Subgroup CFSG.Open MulAction CFSG.Quasithin.Asc94
 namespace Loc49
 
 variable {G : Type} [Group G] [Finite G] {z : G} (c : Loc49 G z)
-
-omit [Finite G] in
-theorem mem_conjSub_iff (E : Subgroup G) (g x : G) :
-    x ∈ E.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ E := by
-  constructor
-  · rintro ⟨e, he, rfl⟩
-    have : g⁻¹ * ((MulAut.conj g).toMonoidHom e) * g = e := by
-      show g⁻¹ * (g * e * g⁻¹) * g = e
-      group
-    rw [this]
-    exact he
-  · intro h
-    refine ⟨g⁻¹ * x * g, h, ?_⟩
-    show g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
 
 theorem z_mem_E : z ∈ c.E := by
   have hz : z ∈ (center (c.T : Subgroup G)).map (c.T : Subgroup G).subtype := by
@@ -74,7 +60,7 @@ theorem lineU_of_2c (h2c : ∀ y ∈ c.ptsL, y ≠ c.x0 → ∀ g ∈ c.G2, g �
   have hnE := Subgroup.mem_normalizer_iff.mp hn
   have hZ : ∀ x : G, x ∈ c.Z ↔ (g₀⁻¹ * x * g₀ ∈ c.E ∧ x ∈ c.E) := by
     intro x
-    rw [← h2, Subgroup.mem_inf, mem_conjSub_iff]
+    rw [← h2, Subgroup.mem_inf, gamma_le_of_le_lift_aux_mem_map_conj]
   show m ∈ normalizer (c.Z : Set G)
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -152,7 +138,7 @@ theorem gamma2_base (hJ : HypJ4 G z)
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem huG1) z).mp hzE
     simpa using this
   have hz'E' : u⁻¹ * z * u ∈ c.E.map (MulAut.conj (u⁻¹ * t)).toMonoidHom := by
-    rw [mem_conjSub_iff]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj]
     have e1 : (u⁻¹ * t)⁻¹ * (u⁻¹ * z * u) * (u⁻¹ * t) = (h⁻¹ * t)⁻¹ * z * (h⁻¹ * t) := by
       calc (u⁻¹ * t)⁻¹ * (u⁻¹ * z * u) * (u⁻¹ * t) = t⁻¹ * z * t := by group
         _ = t⁻¹ * (h * z * h⁻¹) * t := by rw [hzh]

@@ -278,7 +278,7 @@ theorem exists_odd_coatom_of_unique_max {K : Type} [Group K] [Finite K] {M : Sub
     exact (Nat.not_even_iff_odd.mpr hCodd) (even_iff_two_dvd.mpr hdvd)
   · intro V hCV
     have hCVle : C ≤ V := le_of_lt hCV
-    obtain ⟨v, hvV, hvC⟩ := IsConcreteLE.exists_of_lt hCV
+    obtain ⟨v, hvV, hvC⟩ := exists_mem_notMem_of_lt hCV
     have hxvC : x * v ∈ C := (hclub v).resolve_left hvC
     have hxV : x ∈ V := by
       have h1 : (x * v) * v⁻¹ ∈ V := V.mul_mem (hCVle hxvC) (V.inv_mem hvV)

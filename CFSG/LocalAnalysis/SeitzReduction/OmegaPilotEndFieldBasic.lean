@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotEndOddBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotEndFieldBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -107,7 +109,7 @@ theorem exists_normal_index_two_of_graphField {M : Subgroup G} (ρ : M →* MulA
   obtain ⟨z, hzA, hΦz, hzpow, hz1⟩ := hzA
   have hcpow : c ^ 2 ^ (a - 1) = ι := by
     have h2a : 2 ^ (a - 1) * 2 = 2 ^ a := by rw [← pow_succ]; congr 1; omega
-    refine EPilot.eq_of_sq_eq_one_of_ne_one_of_isCyclic ?_ hι2 ?_ hι1
+    refine eq_of_sq_eq_one_of_isCyclic ?_ hι2 ?_ hι1
     · rw [← pow_mul, h2a, ← hco, pow_orderOf_eq_one]
     · intro h1
       have := orderOf_le_of_pow_eq_one (by positivity) h1
@@ -118,7 +120,7 @@ theorem exists_normal_index_two_of_graphField {M : Subgroup G} (ρ : M →* MulA
     have hΦo : orderOf (Φ z) ∣ orderOf z := orderOf_map_dvd Φ z
     rw [hΦz, hco] at hΦo
     exact Nat.dvd_antisymm (orderOf_dvd_of_pow_eq_one hz1) hΦo
-  obtain ⟨x, hxρ, hxo⟩ := LinearPilot.exists_orderOf_eq_of_odd_ker ρ hker hzA hzo
+  obtain ⟨x, hxρ, hxo⟩ := exists_orderOf_eq_of_odd_ker ρ hker hzA hzo
   have hxQ : orderOf (QuotientGroup.mk' H ⟨(x : G), x.2⟩) = 2 ^ a := by
     rw [hordQ, Subtype.coe_eta, hxρ, hΦz, hco]
   have hxpowM : (x : G) ^ 2 ^ (a - 1) ∈ M := pow_mem x.2 _

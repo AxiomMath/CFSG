@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBE6ThreeEndCoroot
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeLabel
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeBstar
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -149,7 +151,7 @@ theorem autEndNode_of_le_hatAut [Finite K] [CharP K 2] (h3 : 3 ∣ Nat.card K - 
     exact ⟨⟨x, hφ⟩, rfl⟩
   obtain ⟨Q₀⟩ := (inferInstance : Nonempty (Sylow 3 Y))
   have hXp : IsPGroup 3 (⊤ : Subgroup X) := fun g => by
-    obtain ⟨k, hk⟩ := TableB.isPGroup_of_isElemAbelian hX ⟨g.1, g.1.2⟩
+    obtain ⟨k, hk⟩ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hX ⟨g.1, g.1.2⟩
     exact ⟨k, Subtype.ext hk⟩
   have hQ : (Q₀ : Subgroup Y).map f = ⊤ :=
     (Q₀.mapSurjective hfs).maximal_isPGroup.eq_of_le hXp le_top
@@ -175,7 +177,7 @@ theorem autEndNode_of_le_hatAut [Finite K] [CharP K 2] (h3 : 3 ∣ Nat.card K - 
           map_inv]
     rw [hP', Subgroup.map_map, hcomp, ← Subgroup.map_map, hPX]
   have hcardP' : Nat.card P' = Nat.card X := by
-    rw [← card_map_eq_of_ker κ hker, hP'X,
+    rw [← Quasithin.RonanE43.card_map_of_injOn κ hker, hP'X,
       Subgroup.card_map_of_injective (MulAut.conj (κ c)).injective]
   have hcardE : Nat.card E = Nat.card X := by
     rw [hEdef, Subgroup.card_map_of_injective (hatGroup .E6 K).subtype_injective, hcardP']

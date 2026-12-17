@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S6Eight
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -10,19 +11,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial
 
 open Subgroup Module CFSG.LargeExtraspecial.S4
-
-theorem dvd_natCard_of_forall_dvd_ncard_orbit {H α : Type*} [Group H] [MulAction H α]
-    [Finite α] {n : ℕ} (h : ∀ x : α, n ∣ (MulAction.orbit H x).ncard) : n ∣ Nat.card α := by
-  classical
-  have := Fintype.ofFinite (MulAction.orbitRel.Quotient H α)
-  rw [Nat.card_congr (MulAction.selfEquivSigmaOrbits' H α), Nat.card_sigma]
-  refine Finset.dvd_sum fun ω _ => ?_
-  induction ω using Quotient.inductionOn with
-  | h x =>
-    rw [Nat.card_coe_set_eq]
-    change n ∣ (MulAction.orbitRel.Quotient.orbit (Quotient.mk'' x)).ncard
-    rw [MulAction.orbitRel.Quotient.orbit_mk (G := H) x]
-    exact h x
 
 theorem pow_two_dvd_of_dvd_two_pow_of_le {n k m : ℕ} (hn : n ∣ 2 ^ m) (h : 2 ^ k ≤ n) :
     2 ^ k ∣ n := by
@@ -293,7 +281,7 @@ theorem card_conj_inter_QG_eq (H : Hyp4 S g) (hF : S6.FusionCtl S g) :
       · exact ⟨μ, h.symm⟩
       · have hx_eq : x = ((μ : G) * a * (μ : G)⁻¹) * S.z := by
           rw [h, mul_assoc, S.z_mul_z, mul_one]
-        obtain ⟨q, hq, hqa⟩ := S.exists_conj_eq_mul_z haQ (S4.conj_z_ne_one S g) hane
+        obtain ⟨q, hq, hqa⟩ := S.exists_conj_eq_mul_z haQ (Setting.s12_conj_z_ne_one S g) hane
         have hqM : q ∈ S.M := S.QG_le_M hq
         have hzμ : S.z * (μ : G)⁻¹ = (μ : G)⁻¹ * S.z :=
           (S.z_comm (S.M.inv_mem μ.2)).symm

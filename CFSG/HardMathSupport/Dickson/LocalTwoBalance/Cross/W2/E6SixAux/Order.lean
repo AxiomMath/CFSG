@@ -26,11 +26,6 @@ theorem e6Six_dvd_sq_cube_sub_one {p q : ℕ} (hq : 1 ≤ q)
     exact Dvd.dvd.mul_right (Dvd.dvd.mul_right hpq _) _
   exact_mod_cast h2
 
-theorem e6Six_dvd_card_SL3 {F : Type} [Field F] [Finite F] {p : ℕ} (h : p ∣ Nat.card F ^ 3 - 1) :
-    p ∣ Nat.card (SL(3, F)) := by
-  rw [← CFSG.Open.StatedAPI.card_statedSL, CFSG.Open.StatedAPI.card_statedSL_three]
-  exact Dvd.dvd.mul_left (Dvd.dvd.mul_left h _) _
-
 section Order
 
 
@@ -74,7 +69,7 @@ theorem e6_six_p_dvd_card_P {K : Type} [Field K] [Finite K] {Ω : Type} [Field �
     rw [hk₂card]
     exact pow_ne_zero _ (pow_ne_zero _ hℓ.ne_zero))
   have hdvd : p ∣ Nat.card SL(3, k₂) := by
-    apply e6Six_dvd_card_SL3
+    apply TwE6Three.dvd_card_SL3
     rw [hk₂card]
     exact e6Six_dvd_sq_cube_sub_one (Nat.one_le_pow _ _ hℓ.pos) hpq
   have hkerc : φ.ker ≤ Subgroup.center SL(3, k₂) := by

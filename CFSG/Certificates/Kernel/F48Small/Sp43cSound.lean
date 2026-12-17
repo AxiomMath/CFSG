@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.F48Small.Sp43c
 public import CFSG.Certificates.Kernel.F48Small.PackSound
 public import CFSG.Milestones.ASVolI.F48.Small.Sp43ChartInputs
 import all CFSG.Certificates.Kernel.F48Small.PackSound
+import CFSG.Certificates.Kernel.Spor.PK.MiscBase
 
 public section
 
@@ -16,7 +17,7 @@ theorem nodupT_sound : ∀ (L : List ℕ) (t : NT), OrdN t → nodupT L t = true
   | [], _, _, _ => ⟨by simp, List.nodup_nil⟩
   | x :: L, t, ho, h => by
     change CFSG.KC.Ord.andB (CFSG.KC.Ord.notB (memT t x)) (nodupT L (insT t x)) = true at h
-    rw [andB_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
+    rw [KS.PK.andB_eq, KS.PK.notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
     obtain ⟨hx, hL⟩ := h
     have hx' : ¬ memN t x := fun hm => by
       rw [(memT_iff ho x).2 hm] at hx
@@ -46,7 +47,7 @@ theorem groupB_of {m : ℕ} {gl gli : Fin m → List ℕ} {LS LSi : List (List �
       = true) :
     burnsideF48s_sp43c_groupB gl gli W n = true := by
   change CFSG.KC.Ord.andB _ _ = true at hk
-  rw [andB_eq, Bool.and_eq_true] at hk
+  rw [KS.PK.andB_eq, Bool.and_eq_true] at hk
   obtain ⟨hnd, hcl⟩ := hk
   have hev : (fun w => encL (burnsideF48s_eEvL 45 LS LSi w)) =
       evK 45 (LS.map encL) (LSi.map encL) := funext (encL_ev h)
@@ -84,13 +85,13 @@ theorem codesLt10_sound : ∀ (L : List (List ℕ)), codesLt10 L = true → ∀ 
       | cons c v ih =>
         intro hv
         change CFSG.KC.Ord.andB (Nat.blt c 10) _ = true at hv
-        rw [andB_eq, Bool.and_eq_true, Nat.blt_eq] at hv
+        rw [KS.PK.andB_eq, Bool.and_eq_true, Nat.blt_eq] at hv
         intro d hd
         rcases List.mem_cons.1 hd with rfl | hd
         · exact hv.1
         · exact ih hv.2 d hd
     change CFSG.KC.Ord.andB _ (codesLt10 L) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [KS.PK.andB_eq, Bool.and_eq_true] at h
     intro v hv
     rcases List.mem_cons.1 hv with rfl | hv
     · exact hw _ h.1

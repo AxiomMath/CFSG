@@ -32,7 +32,7 @@ noncomputable def endConj {M M' : Type} [AddCommMonoid M] [Module F M]
   map_add' φ φ' := by ext x; simp
   map_smul' c φ := by
     ext x
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, LinearMap.smul_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, LinearMap.smul_apply,
       RingHom.id_apply]
     exact e.toLinearMap.map_smul_of_tower c _
   left_inv φ := by ext x; simp

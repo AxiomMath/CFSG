@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Lift
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -13,10 +15,6 @@ open Equiv Equiv.Perm CFSG.RankThree.PartTwo CFSG.QuasithinUnique
 open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
 
 variable {m : ℕ}
-
-theorem sum_evenWeight (x : evenWeight m) : ∑ i, (x : Fin m → ZMod 2) i = 0 := by
-  have h := x.2
-  simpa [evenWeight] using h
 
 theorem const_off_of_fix (S : Finset (Fin m)) (hS : S.card + 3 ≤ m) (x : Fin m → ZMod 2)
     (hx : ∀ σ : alternatingGroup (Fin m), (∀ p ∈ S, (σ : Perm (Fin m)) p = p) →
@@ -41,7 +39,7 @@ theorem const_off_of_fix (S : Finset (Fin m)) (hS : S.card + 3 ≤ m) (x : Fin m
   have h := hx σ hfix j
   have hσj : (σ : Perm (Fin m))⁻¹ j = i := by
     rw [Perm.inv_eq_iff_eq]
-    exact (swap_mul_swap_apply_left hij (Ne.symm hki)).symm
+    exact (AGLEmbeddingD2.AltSurvivor.swap_mul_swap_apply_left hij (Ne.symm hki)).symm
   rw [hσj] at h
   exact h
 
@@ -93,7 +91,7 @@ theorem heart_fix_one_lift (hm : Odd m) (hm4 : 4 ≤ m) (b : Fin m) {z : altHear
     exact ⟨k, by omega⟩
   rw [hm1, zero_mul, add_zero, Finset.sum_singleton] at hsum
   refine ⟨hsum, fun i hi => ?_⟩
-  rcases zmod_two_cases ((x : Fin m → ZMod 2) j₀) with h0 | h1
+  rcases zmod2_cases ((x : Fin m → ZMod 2) j₀) with h0 | h1
   · exfalso
     apply hz0
     rw [← hx]
@@ -148,10 +146,10 @@ theorem heart_eq_pair_of_fix_two_swap (hm : Odd m) (hm5 : 5 ≤ m) {c d e f : Fi
     rw [ZMod.natCast_eq_one_iff_odd]
     obtain ⟨k, hk⟩ := hm
     exact ⟨k - 1, by omega⟩
-  rw [hm2, one_mul, zmod2_add_self, zero_add] at hsum
+  rw [hm2, one_mul, two_add_self, zero_add] at hsum
   have hoff : ∀ i, i ∉ ({c, d} : Finset (Fin m)) → (x : Fin m → ZMod 2) i = 0 :=
     fun i hi => (hconst i j₀ hi hj₀).trans hsum
-  rcases zmod_two_cases ((x : Fin m → ZMod 2) c) with h0 | h1
+  rcases zmod2_cases ((x : Fin m → ZMod 2) c) with h0 | h1
   · exfalso
     apply hz0
     refine mk_eq_zero_of_forall_eq (c := 0) fun i => ?_
@@ -168,8 +166,6 @@ theorem heart_eq_pair_of_fix_two_swap (hm : Odd m) (hm5 : 5 ≤ m) {c d e f : Fi
       · simp [hcd.symm, ← hτx, h1]
     · simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
       simp [hoff i (by simp [hi.1, hi.2]), hi.1, hi.2]
-
-private theorem zmod2_eq_of_add_eq_zero' : ∀ p q : ZMod 2, p + q = 0 → q = p := by decide
 
 private theorem zmod2_cases_add (p r : ZMod 2) : p = r ∨ p = 1 + r := by
   revert p r; decide
@@ -195,7 +191,7 @@ theorem heart_eq_pair_of_fix_two (hm : Even m) (hm5 : 5 ≤ m) {c d : Fin m} (hc
     obtain ⟨k, hk⟩ := hm
     exact ⟨k - 1, by omega⟩
   rw [hm2, zero_mul, add_zero] at hsum
-  have hdc := zmod2_eq_of_add_eq_zero' _ _ hsum
+  have hdc := z2_eq_of_add_eq_zero _ _ hsum
   set r := (x : Fin m → ZMod 2) j₀ with hr
   have hoff : ∀ i, i ∉ ({c, d} : Finset (Fin m)) → (x : Fin m → ZMod 2) i = r :=
     fun i hi => hconst i j₀ hi hj₀

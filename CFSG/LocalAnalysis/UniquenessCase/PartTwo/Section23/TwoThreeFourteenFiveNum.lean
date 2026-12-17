@@ -21,13 +21,7 @@ theorem T_le_normalizer_conjClosure {S H T : Subgroup G}
     (hH : T ≤ Subgroup.normalizer (H : Set G)) :
     T ≤ Subgroup.normalizer (conjClosure H S : Set G) := by
   rw [← quasithin_conjClosure_eq]
-  exact CFSG.Quasithin.Vol2.Ch11.SecA.le_normalizer_conjClosure_of_le hS hH
-
-omit [Finite G] in
-theorem H_le_normalizer_conjClosure (H S : Subgroup G) :
-    H ≤ Subgroup.normalizer (conjClosure H S : Set G) := by
-  rw [← quasithin_conjClosure_eq]
-  exact CFSG.Quasithin.le_normalizer_conjClosure S H
+  exact Quasithin.le_normalizer_conjClosure_of_le15129 hS hH
 
 theorem aBar_bounds_W4Thm14_5 {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     (h1A : S23_1A D Ch) (h1930 : H1930 D)
@@ -57,10 +51,10 @@ theorem aBar_bounds_W4Thm14_5 {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     exact (Subgroup.le_centralizer_iff.mp hZ).trans
       (Subgroup.centralizer_le_normalizer (D.Z : Set G))
   have hTS : D.T ≤ Subgroup.normalizer (S : Set G) :=
-    hSdef ▸ CFSG.GroupTheory.FT63ChII.le_normalizer_inf_of_le hTN hTZ
+    hSdef ▸ H13.QRC.le_normalizer_inf hTN hTZ
   have hTL0 : D.T ≤ Subgroup.normalizer (c.L0 : Set G) := c.T_le_normalizer_L0
   have hL0W : c.L0 ≤ Subgroup.normalizer (WB : Set G) :=
-    hWBdef ▸ H_le_normalizer_conjClosure c.L0 S
+    hWBdef ▸ uc22p22v_le_normalizer_conjClosure c.L0 S
   have hTW : D.T ≤ Subgroup.normalizer (WB : Set G) :=
     hWBdef ▸ T_le_normalizer_conjClosure hTS hTL0
   let TA : Subgroup (MulAut (Vtil (⊥ : Subgroup G) A hA)) := barSub (⊥ : Subgroup G) A hA D.T

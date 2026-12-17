@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87NatMod
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3S4Pgrp
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,28 +10,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 open Subgroup CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open scoped MatrixGroups commutatorElement
-
-theorem card_specialLinear_four {F : Type} [Field F] [Finite F] :
-    Nat.card SL(4, F) = Nat.card F ^ 6 * (Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1) *
-      (Nat.card F ^ 4 - 1) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hq : 2 ≤ Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_four, Nat.card_eq_fintype_card (α := F)]
-  generalize Fintype.card F = q at hq ⊢
-  apply Nat.div_eq_of_eq_mul_left (by omega)
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h2 : 1 ≤ q ^ 3 := Nat.one_le_pow _ _ (by omega)
-  have h3 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ (by omega)
-  have h4 : q ≤ q ^ 4 := by
-    nlinarith [pow_pos (show 0 < q by omega) 2, pow_pos (show 0 < q by omega) 3]
-  have h5 : q ^ 2 ≤ q ^ 4 := by nlinarith [pow_pos (show 0 < q by omega) 2]
-  have h6 : q ^ 3 ≤ q ^ 4 := by nlinarith [pow_pos (show 0 < q by omega) 3]
-  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one]
-  have h7 : ((3 : Fin 4) : ℕ) = 3 := rfl
-  rw [h7]
-  zify [h1, h2, h3, h4, h5, h6, show 1 ≤ q by omega]
-  ring
 
 theorem l4_exists_lift {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {X : Subgroup (projectiveSL 4 F)} (hX : IsPGroup p ↥X) :

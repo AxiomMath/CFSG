@@ -19,59 +19,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-private theorem q2li_comap_comm_of_diag {d : ℕ} {K : Type} [Field K]
-    {E : Subgroup (MulAut (LargeEvenProj (LargeEvenSLGroup (Fin d) K)))}
-    {A₀ : GL (Fin d) K}
-    (hA₀ : ∀ A : GL (Fin d) K,
-      conjAut d K A ∈ E.map (MulAut.congr (TypeA.recipeEquiv d K)).toMonoidHom →
-      ∀ i j, i ≠ j →
-        ((A₀ : Matrix (Fin d) (Fin d) K) * (A : Matrix (Fin d) (Fin d) K) *
-          ((A₀⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)) i j = 0) :
-    IsMulCommutative (E.comap (TableB.linConjAut (Fin d) K)) := by
-  refine ⟨⟨fun a b => ?_⟩⟩
-  apply Subtype.ext
-  have hmem : ∀ c : E.comap (TableB.linConjAut (Fin d) K),
-      conjAut d K (c : GL (Fin d) K) ∈
-        E.map (MulAut.congr (TypeA.recipeEquiv d K)).toMonoidHom := by
-    intro c
-    rw [← q1CentLin_congr_linConjAut (c : GL (Fin d) K)]
-    exact Subgroup.mem_map_of_mem _ c.2
-  set D : GL (Fin d) K := A₀ * (a : GL (Fin d) K) * A₀⁻¹ with hD
-  set D' : GL (Fin d) K := A₀ * (b : GL (Fin d) K) * A₀⁻¹ with hD'
-  have hDdiag : (D : Matrix (Fin d) (Fin d) K) =
-      Matrix.diagonal (fun i => (D : Matrix (Fin d) (Fin d) K) i i) :=
-    CFSG.RankThree.CALinearPlane.eq_diagonal_of_offDiag (fun i j hij => by
-      rw [hD, Units.val_mul, Units.val_mul]
-      exact hA₀ _ (hmem a) i j hij)
-  have hD'diag : (D' : Matrix (Fin d) (Fin d) K) =
-      Matrix.diagonal (fun i => (D' : Matrix (Fin d) (Fin d) K) i i) :=
-    CFSG.RankThree.CALinearPlane.eq_diagonal_of_offDiag (fun i j hij => by
-      rw [hD', Units.val_mul, Units.val_mul]
-      exact hA₀ _ (hmem b) i j hij)
-  have hcomm : D * D' = D' * D := by
-    apply Units.ext
-    change (D : Matrix (Fin d) (Fin d) K) * (D' : Matrix (Fin d) (Fin d) K) =
-      (D' : Matrix (Fin d) (Fin d) K) * (D : Matrix (Fin d) (Fin d) K)
-    rw [hDdiag, hD'diag, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-    congr 1
-    funext i
-    exact mul_comm _ _
-  calc (a : GL (Fin d) K) * (b : GL (Fin d) K)
-      = A₀⁻¹ * (A₀ * (a : GL (Fin d) K) * A₀⁻¹ *
-          (A₀ * (b : GL (Fin d) K) * A₀⁻¹)) * A₀ := by group
-    _ = A₀⁻¹ * (A₀ * (b : GL (Fin d) K) * A₀⁻¹ *
-          (A₀ * (a : GL (Fin d) K) * A₀⁻¹)) * A₀ := by
-        rw [← hD, ← hD']
-        exact congrArg (fun x => A₀⁻¹ * x * A₀) hcomm
-    _ = (b : GL (Fin d) K) * (a : GL (Fin d) K) := by group
-
-private theorem q2li_two_le_n {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hpq : p ∣ 2 ^ n - 1) :
-    2 ≤ n := by
-  by_contra h
-  have hn1 : n = 1 := by omega
-  subst hn1
-  exact hp.not_dvd_one (by simpa using hpq)
-
 section Rows
 
 
@@ -138,7 +85,7 @@ theorem q2_comm_of_large_gamma {G : Type} [Group G] [Finite G] {p : ℕ}
   obtain ⟨A₀, hA₀⟩ := TypeA.ggPGLTorality_holds (d := d' + 1) hp hp2 hpF X hXelem hXsub
     (by rw [hcardX, hcardE]; exact hcard) (by rw [hcardX, hcardE]; exact hcard3)
   have hcommE : IsMulCommutative (E.comap (TableB.linConjAut (Fin (d' + 1)) F)) :=
-    q2li_comap_comm_of_diag hA₀
+    l02qt6_comap_comm_of_diag hA₀
   have hLift : Q2LinearLift ((ggBsAut hN).range.map (centerQuotAut ↥J)) := by
     refine ⟨d' + 1, F, inferInstance, inferInstance, θJ,
       E.comap (TableB.linConjAut (Fin (d' + 1)) F), hcommE, ?_⟩
@@ -163,7 +110,7 @@ theorem q2RowSolver_e7Seven_holds : Q2RowSolverInput .e7Seven := by
   have htag' : tag = .E7 := htag
   subst htag'
   have hQ' : Nat.card K = 2 ^ n := hQ
-  have hn : 2 ≤ n := q2li_two_le_n (n := n) hp hΛ.1 (by rw [← hQ']; exact hpq)
+  have hn : 2 ≤ n := two_le_of_dvd_two_pow_sub_one (n := n) hp hΛ.1 (by rw [← hQ']; exact hpq)
   obtain ⟨KL, _, _, hKL, -, -, θL, -⟩ := hraw
   have : CharP KL 2 := charP_two_of_card hKL
   have hpKL : 7 ∣ Nat.card KL - 1 := by
@@ -185,7 +132,7 @@ theorem q2RowSolver_e8Three_holds : Q2RowSolverInput .e8Three := by
   have htag' : tag = .E8 := htag
   subst htag'
   have hQ' : Nat.card K = 2 ^ n := hQ
-  have hn : 2 ≤ n := q2li_two_le_n (n := n) hp hΛ.1 (by rw [← hQ']; exact hpq)
+  have hn : 2 ≤ n := two_le_of_dvd_two_pow_sub_one (n := n) hp hΛ.1 (by rw [← hQ']; exact hpq)
   obtain ⟨KL, _, _, hKL, -, -, θL, -⟩ := hraw
   have : CharP KL 2 := charP_two_of_card hKL
   have hpKL : 3 ∣ Nat.card KL - 1 := by
@@ -207,7 +154,7 @@ theorem q2RowSolver_e6Three_holds : Q2RowSolverInput .e6Three := by
   have htag' : tag = .E6 := htag
   subst htag'
   have hQ' : Nat.card K = 2 ^ n := hQ
-  have hn : 2 ≤ n := q2li_two_le_n (n := n) hp hΛ.1 (by rw [← hQ']; exact hpq)
+  have hn : 2 ≤ n := two_le_of_dvd_two_pow_sub_one (n := n) hp hΛ.1 (by rw [← hQ']; exact hpq)
   obtain ⟨KL, _, _, hKL, -, -, θL, -⟩ := hraw
   have : CharP KL 2 := charP_two_of_card hKL
   have hpKL : 3 ∣ Nat.card KL - 1 := by

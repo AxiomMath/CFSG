@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointCore
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointTransport
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNumeratorEquivariant
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -87,7 +88,7 @@ theorem pair_element_transports_triple_odd_core [Finite G]
         pairOddCore H beta ⊓ triplePointStabilizer H (rightConjugateElem z b) beta := by
   have hJ : rightConjugate (pairOddCore H beta) b = pairOddCore H beta := by
     apply Subgroup.mem_normalizer_iff_map_conj_eq.mp
-    exact (generatedPairGrowth_normalizer_le_characteristic_image
+    exact (normalizer_le_normalizer_characteristic_map
       (pairPointStabilizer H beta) (CFSG.oddCore (pairPointStabilizer H beta))
       (CFSG.ComponentClassification.OddCore.characteristic _))
         (Subgroup.le_normalizer ((pairPointStabilizer H beta).inv_mem hb))

@@ -73,12 +73,6 @@ private theorem eq_one_of_smul_hypVec_inl_eq_self {A : Type} [AddCommGroup A] [M
       hypVec K A (Sum.inl (⟨0, hr⟩ : Fin r))) : c = 1 :=
   smul_left_injective K (hypVec_inl_zero_ne_zero (K := K) (A := A) hr) (by simpa using h)
 
-private theorem eq_one_of_conj_eq_one {G : Type} [Group G] {e g : G} (h : e * g * e⁻¹ = 1) :
-    g = 1 := by
-  calc g = e⁻¹ * (e * g * e⁻¹) * e := by group
-    _ = e⁻¹ * 1 * e := by rw [h]
-    _ = 1 := by group
-
 private theorem minusPhi_apply_hypVec_inl_of_mem_vecStab {k : ℕ}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     {t : ↥(StatedOmega (StatedQuadMinus (k + 3) K b c))}
@@ -175,7 +169,7 @@ private theorem om6m_eq_one_of_mem_hinf_of_fixes (hirr : ∀ s : K, s ^ 2 + b * 
       fin_cases i <;> simp
     rw [h1, tailDiag_one_one]
     rfl
-  exact eq_one_of_conj_eq_one hτ1
+  exact Kleidman.VBEven.eq_one_of_conj_eq_one hτ1
 
 private theorem om6m_minusPhi_mem_of_mem_hinf_vecStab
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
@@ -295,7 +289,7 @@ private theorem om8m_eq_one_of_mem_hinf_of_fixes (hirr : ∀ s : K, s ^ 2 + b * 
       fin_cases i <;> simp
     rw [h1, map_one, map_one]
     rfl
-  exact eq_one_of_conj_eq_one hτ1
+  exact Kleidman.VBEven.eq_one_of_conj_eq_one hτ1
 
 private theorem om8m_minusPhi_mem_of_mem_hinf_vecStab
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)

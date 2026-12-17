@@ -37,15 +37,6 @@ section E64
 
 variable {K L : Type} [Group K] [Group L]
 
-theorem isE64_map_of_injective {f : K →* L} (hf : Function.Injective f) {A : Subgroup K}
-    (hA : IsE64 A) : IsE64 (A.map f) := by
-  obtain ⟨hcomm, hsq, hcard⟩ := hA
-  refine ⟨?_, ?_, by rw [Subgroup.card_map_of_injective hf, hcard]⟩
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, hcomm a ha b hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_mul, hsq a ha, map_one]
-
 theorem isE64_comap_of_injective {f : K →* L} (hf : Function.Injective f) {A : Subgroup L}
     (hA : IsE64 A) (hAf : A ≤ f.range) : IsE64 (A.comap f) := by
   obtain ⟨hcomm, hsq, hcard⟩ := hA
@@ -154,7 +145,7 @@ theorem exists_sylow_of_hat {G : Type} [Group G] [Finite G] {E B : Subgroup G}
   set A : Subgroup G := (A0.comap f).map T₀.subtype
   have hA0f : A0 ≤ f.range := hrange ▸ A0_le_S0
   have hAE : IsE64 A :=
-    isE64_map_of_injective T₀.subtype_injective (isE64_comap_of_injective hf isE64_A0 hA0f)
+    I1.isE64_map T₀.subtype_injective (isE64_comap_of_injective hf isE64_A0 hA0f)
   refine ⟨A, Subgroup.map_subtype_le _, hAE, fun x hx => ?_, fun A' hA'T hA' => ?_⟩
   · constructor
     · rintro ⟨a, ha, rfl⟩
@@ -165,7 +156,7 @@ theorem exists_sylow_of_hat {G : Type} [Group G] [Finite G] {E B : Subgroup G}
     have hA'' : IsE64 (A'.comap T₀.subtype) :=
       isE64_comap_of_injective T₀.subtype_injective hA' (by rw [Subgroup.range_subtype]; exact hA'T)
     have himg := eq_A0_of_isE64 _ (by rw [← hrange]; exact Subgroup.map_le_range f _)
-      (isE64_map_of_injective hf hA'')
+      (I1.isE64_map hf hA'')
     have hle : A' ≤ A := by
       intro x hx
       refine ⟨⟨x, hA'T hx⟩, ?_, rfl⟩

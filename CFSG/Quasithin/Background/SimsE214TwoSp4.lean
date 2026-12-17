@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelSp4
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.SimsE213MSp4
 public import CFSG.Quasithin.Vol2.E2FourteenA
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_18
 
 public section
 
@@ -51,43 +56,6 @@ theorem map_le_rootGroupOfParabolic (φ : X ≃* Y) {P R : Subgroup X}
     have h1 := Subgroup.mem_centralizer_iff.mp hr2 x hx
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul, h1]
-
-theorem isParabolic2_map (φ : X ≃* Y) {P : Subgroup X} (h : IsParabolic2 ⊤ P) :
-    IsParabolic2 ⊤ (P.map φ.toMonoidHom) := by
-  obtain ⟨-, S, hS, hSP⟩ := h
-  refine ⟨le_top, S.map φ.toMonoidHom, E2.isSylowTwoOf_map_mulEquiv φ hS, ?_⟩
-  rw [top_inf_eq, ← Subgroup.map_equiv_normalizer_eq]
-  rw [top_inf_eq] at hSP
-  exact Subgroup.map_mono hSP
-
-theorem isMaxParabolic2_map (φ : X ≃* Y) {P : Subgroup X} (h : IsMaxParabolic2 ⊤ P) :
-    IsMaxParabolic2 ⊤ (P.map φ.toMonoidHom) := by
-  obtain ⟨hP, hPt, hmax⟩ := h
-  have hback : ∀ Q : Subgroup Y, (Q.map φ.symm.toMonoidHom).map φ.toMonoidHom = Q := by
-    intro Q
-    rw [Subgroup.map_map]
-    convert Subgroup.map_id Q
-    ext y
-    simp
-  refine ⟨isParabolic2_map φ hP, fun h1 => hPt ?_, fun Q hQ hQt hPQ => ?_⟩
-  · have h2 := congrArg (Subgroup.map φ.symm.toMonoidHom) h1
-    rw [Subgroup.map_map] at h2
-    convert h2 using 1
-    · convert (Subgroup.map_id P).symm
-      ext x
-      simp
-    · rw [Subgroup.map_top_of_surjective _ φ.symm.surjective]
-  · have hQ' := isParabolic2_map φ.symm hQ
-    have hQt' : Q.map φ.symm.toMonoidHom ≠ ⊤ := by
-      intro h1
-      apply hQt
-      rw [← hback Q, h1, Subgroup.map_top_of_surjective _ φ.surjective]
-    have hPQ' : P ≤ Q.map φ.symm.toMonoidHom := by
-      intro x hx
-      refine ⟨φ x, hPQ ⟨x, hx, rfl⟩, ?_⟩
-      simp
-    have h1 := hmax _ hQ' hQt' hPQ'
-    rw [← hback Q, h1]
 
 end Transport
 
@@ -222,7 +190,7 @@ theorem isMaxParabolic2_normalizer_radA2 {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card
         q * x * q⁻¹ ∈ antiUnipotent K := by
       intro q hq x hx
       rw [antiUnipotent_eq_radA1_sup_radA2] at hx ⊢
-      exact Fin257.conj_mem_sup (fun y hy => (Subgroup.mem_normalizer_iff.mp (hPQ hq) y).mp hy)
+      exact keyRR_fwd (fun y hy => (Subgroup.mem_normalizer_iff.mp (hPQ hq) y).mp hy)
         (fun y hy => (Subgroup.mem_normalizer_iff.mp hq y).mp hy) x hx
     have hle : Subgroup.normalizer (radA2 K : Set (antiSp K)) ≤
         Subgroup.normalizer (antiUnipotent K : Set (antiSp K)) := by
@@ -268,23 +236,11 @@ theorem minorAut_parabolic {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) :
         (Subgroup.normalizer (radA2 K : Set (antiSp K))).map (minorAut K).toMonoidHom ∧
       rootShort K ≤ rootGroupOfParabolic
         ((Subgroup.normalizer (radA2 K : Set (antiSp K))).map (minorAut K).toMonoidHom) := by
-  refine ⟨isMaxParabolic2_map (minorAut K) (isMaxParabolic2_normalizer_radA2 hn hK), ?_, ?_⟩
+  refine ⟨E2.isMaxParabolic2_map_equiv (minorAut K) (isMaxParabolic2_normalizer_radA2 hn hK), ?_, ?_⟩
   · rw [← map_minorAut_normalizer]
     exact Subgroup.map_mono Fin257.Sp4.normalizer_U_le_normalizer_radA2
   · rw [← map_minorAut_rootLong]
     exact map_le_rootGroupOfParabolic (minorAut K) rootLong_le_rootGroupOfParabolic
-
-omit [CharP K 2] in
-theorem exists_ne_zero_ne_one (hk : 4 ≤ Nat.card K) : ∃ t : K, t ≠ 0 ∧ t ≠ 1 := by
-  classical
-  have := Fintype.ofFinite K
-  have hcard : ({0, 1} : Finset K).card < (Finset.univ : Finset K).card := by
-    have h1 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    omega
-  obtain ⟨t, -, ht⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ht
-  exact ⟨t, ht.1, ht.2⟩
 
 omit [Finite K] in
 theorem exists_torus_conj {x : K} (hx0 : x ≠ 0) (hx1 : x ≠ 1) (β₀ γ₀ : K) :
@@ -442,7 +398,7 @@ theorem star_eq_center_of_sp4 {T M V I : Subgroup G} {g : G}
     ·
       exfalso
       refine hroot ((Subgroup.normalizer (radA2 K : Set (antiSp K))).map θ.symm.toMonoidHom)
-        (isMaxParabolic2_map θ.symm (isMaxParabolic2_normalizer_radA2 hk hK)) ?_ ?_
+        (E2.isMaxParabolic2_map_equiv θ.symm (isMaxParabolic2_normalizer_radA2 hk hK)) ?_ ?_
       · intro m hm
         refine ⟨θ m, Fin257.Sp4.normalizer_U_le_normalizer_radA2 ((hθM m).mp hm), ?_⟩
         simp
@@ -455,7 +411,7 @@ theorem star_eq_center_of_sp4 {T M V I : Subgroup G} {g : G}
       exfalso
       obtain ⟨hmax, hBP, hroot'⟩ := minorAut_parabolic (K := K) hk hK
       refine hroot (((Subgroup.normalizer (radA2 K : Set (antiSp K))).map
-        (minorAut K).toMonoidHom).map θ.symm.toMonoidHom) (isMaxParabolic2_map θ.symm hmax) ?_ ?_
+        (minorAut K).toMonoidHom).map θ.symm.toMonoidHom) (E2.isMaxParabolic2_map_equiv θ.symm hmax) ?_ ?_
       · intro m hm
         refine ⟨θ m, hBP ((hθM m).mp hm), ?_⟩
         simp
@@ -467,7 +423,7 @@ theorem star_eq_center_of_sp4 {T M V I : Subgroup G} {g : G}
       ext y
       rw [hmemW, h, hθZ]
   refine ⟨hVeq, comm_of_star hp fun z hz hz1 => ?_⟩
-  obtain ⟨x, hx0, hx1⟩ := exists_ne_zero_ne_one hK4
+  obtain ⟨x, hx0, hx1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hK4
   have hzW : θ z ∈ antiUnipotentCenter K := by
     rw [← hVs, hVeq] at hz
     exact (hθZ z).mp hz
@@ -508,10 +464,10 @@ theorem two_of_sp4
   have hXs := E2.isSimpleGroup_of_isPSp4 hY
   have hXp := E2.commutator_eq_top_of_isPSp4 hY
   have := hXs.toNontrivial
-  have hXna := E2.nonabelian_of_commutator_eq_top hXp
+  have hXna := simpleFactors_exists_noncomm hXp
   set e := hp.quotJbarEquiv
   have hS : commutator (E2.Pair.Xbar (M ⊓ I) V I g ⧸ E2.Pair.Jbar (M ⊓ I) V I g) = ⊤ :=
-    E2.Pair.commutator_eq_top_of_mulEquiv e hXp
+    commutator_eq_top_of_mulEquiv' e hXp
   have hsimp : IsSimpleGroup (E2.Pair.Xbar (M ⊓ I) V I g ⧸ E2.Pair.Jbar (M ⊓ I) V I g) :=
     MulEquiv.isSimpleGroup e
   have hna : ∃ a b : E2.Pair.Xbar (M ⊓ I) V I g ⧸ E2.Pair.Jbar (M ⊓ I) V I g, a * b ≠ b * a := by

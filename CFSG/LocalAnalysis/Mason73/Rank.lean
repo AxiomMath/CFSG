@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.Mason73.Omega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -55,14 +56,6 @@ theorem patFix_of_comm (hn : 3 ≤ n) {s : L4Model n} {p : Fin 2 × Fin 2 × Fin
     simp only [Pi.sub_apply, pv, wv]
     ring
 
-theorem mul_comm_of_mul_self {G : Type*} [Group G] {E : Subgroup G} (hE : ∀ x ∈ E, x * x = 1)
-    {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_left (hE x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_left (hE y hy)
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_left (hE _ (E.mul_mem hx hy))).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hx', hy']
-
 theorem card_eq_card_inf_A_mul (E : Subgroup (L4Model n)) :
     Nat.card E = Nat.card (E ⊓ A n : Subgroup (L4Model n)) * Nat.card (E.map piT) := by
   set f : E →* Fin81.R0 := piT.comp E.subtype
@@ -75,7 +68,7 @@ theorem card_eq_card_inf_A_mul (E : Subgroup (L4Model n)) :
         right_inv := fun _ => rfl }
   have hrange : f.range = E.map piT := by
     ext π
-    simp [f, MonoidHom.mem_range, Subgroup.mem_map]
+    simp [f, Subgroup.mem_map]
   have h := Subgroup.card_ker_mul_card_of_surjective f.rangeRestrict_surjective
   rw [MonoidHom.ker_rangeRestrict, hker] at h
   rw [← h, hrange]
@@ -169,7 +162,7 @@ theorem card_le_sixteen_of_mul_self (hn : 3 ≤ n) (E : Subgroup (L4Model n))
   · push Not at hall
     obtain ⟨g, hg, hg1⟩ := hall
     have h4 := card_inf_A_le_four hn E hE hg1 fun x hx =>
-      mul_comm_of_mul_self hE hg (Subgroup.mem_inf.1 hx).1
+      comm_of_sq hE hg (Subgroup.mem_inf.1 hx).1
     calc _ ≤ 4 * 4 := Nat.mul_le_mul h4 (card_map_piT_le_four E hE)
       _ = 16 := rfl
 
@@ -187,7 +180,7 @@ theorem card_le_eight_of_piT_mem (hn : 3 ≤ n) (E : Subgroup (L4Model n))
   · push Not at hall
     obtain ⟨g, hg, hg1⟩ := hall
     have h4 := card_inf_A_le_four hn E hE hg1 fun x hx =>
-      mul_comm_of_mul_self hE hg (Subgroup.mem_inf.1 hx).1
+      comm_of_sq hE hg (Subgroup.mem_inf.1 hx).1
     calc _ ≤ 4 * 2 := Nat.mul_le_mul h4 (card_map_piT_le_two E hτ)
       _ = 8 := rfl
 
@@ -217,7 +210,7 @@ theorem card_le_eight_of_le_centralizer (hn : 3 ≤ n) {g : L4Model n}
           (fun h => heg (Subtype.ext (h.trans hg.symm))))
       · rintro s (rfl | rfl) x hx
         · exact hcomm x (Subgroup.mem_inf.1 hx).1
-        · exact mul_comm_of_mul_self hE he (Subgroup.mem_inf.1 hx).1
+        · exact comm_of_sq hE he (Subgroup.mem_inf.1 hx).1
       · intro p hp
         simp only [Finset.mem_filter, Finset.mem_univ, true_and]
         exact ⟨hg ▸ hp g (by simp), hp e (by simp)⟩

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.BSeed.Seed
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -29,11 +30,6 @@ theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := 
 
 theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
-
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 theorem range'_join {a b c : Nat} (h1 : a ≤ b) (h2 : b ≤ c) :
     List.range' a (b - a) ++ List.range' b (c - b) = List.range' a (c - a) := by
@@ -81,7 +77,7 @@ theorem seedRun_body {d i1 : Nat} {R : Nat → Nat} : ∀ (bs : List Nat) (i j r
         · exact Or.inl rfl
         · exact ha c hc'
       · simpa using hc
-    have hb10 : Nat.beq c 10 = false := beq_false h10
+    have hb10 : Nat.beq c 10 = false := nbeqF h10
     rw [hb10] at h
     cases h48 : Nat.ble 48 c
     · rw [h48] at h
@@ -128,7 +124,7 @@ theorem seedRun_body {d i1 : Nat} {R : Nat → Nat} : ∀ (bs : List Nat) (i j r
       refine ⟨hmem ha, by omega, ?_⟩
       rw [hcons, hc, hdig, show i1 * d - (i * d + j) = (i1 * d - (i * d + j + 1)) + 1 by omega,
         List.range'_succ, List.map_cons]
-    · have e : Nat.beq (j + 1) d = false := beq_false hjd
+    · have e : Nat.beq (j + 1) d = false := nbeqF hjd
       simp only [e] at h
       rw [strictB_eq] at h
       obtain ⟨ha, hb, hc⟩ := seedRun_body bs i (j + 1) (R i >>> j >>> 1)
@@ -149,7 +145,7 @@ theorem seedRun_hdr {d i1 : Nat} {R : Nat → Nat} : ∀ (bs : List Nat) (i j r 
     by_cases h10 : c = 10
     · subst h10
       exact ⟨[], bs, rfl, fun _ h => absurd h List.not_mem_nil, h⟩
-    · rw [beq_false h10] at h
+    · rw [nbeqF h10] at h
       obtain ⟨pre, rest, rfl, hpre, hr⟩ := seedRun_hdr bs i j r h
       refine ⟨c :: pre, rest, rfl, fun c' hc' => ?_, hr⟩
       rcases List.mem_cons.1 hc' with rfl | hc'
@@ -215,7 +211,7 @@ theorem decode_of_seedChunkOK {d K : Nat} {B : Nat → List Nat} {st R : Nat →
     by_cases hk0 : k = 0
     · subst hk0
       exact h2
-    · rw [beq_false hk0] at h2
+    · rw [nbeqF hk0] at h2
       simp only [hk0, ↓reduceIte]
       exact h2
   have inv : ∀ k, st k < st (k + 1) → 0 < d ∧ R (st k) = R (st k) >>> 0 :=

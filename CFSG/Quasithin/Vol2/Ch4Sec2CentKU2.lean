@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKU1
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Irr
 public import CFSG.HardMathSupport.Cooperstein.Proving.EvenWeightCard
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -40,33 +41,6 @@ private theorem card_eq_sixteen_of_altNaturalSection_CentKU2 {A V Z : Subgroup G
     (CFSG.Quasithin.altHeart_mk_bijective (by decide : Odd 5)))]
   rw [CFSG.HardMathSupport.Cooperstein.Proving.card_evenWeight 5 (by norm_num)]; norm_num
 
-omit [Finite G] in
-private theorem psl2_order_strictMono_CentKU2 {a b : ℕ} (hab : a < b) :
-    2 ^ a * (4 ^ a - 1) < 2 ^ b * (4 ^ b - 1) := by
-  have h1 : 2 ^ a < 2 ^ b := Nat.pow_lt_pow_right (by norm_num) hab
-  have h2 : 4 ^ a ≤ 4 ^ b := Nat.pow_le_pow_right (by norm_num) hab.le
-  have h3 : 4 ^ a - 1 ≤ 4 ^ b - 1 := Nat.sub_le_sub_right h2 1
-  have h4 : 4 ≤ 4 ^ b := by
-    calc 4 = 4 ^ 1 := by norm_num
-      _ ≤ 4 ^ b := Nat.pow_le_pow_right (by norm_num) (by omega)
-  rcases Nat.eq_zero_or_pos a with rfl | ha
-  · have hpos : 0 < 2 ^ b * (4 ^ b - 1) := Nat.mul_pos (by positivity) (by omega)
-    simpa using hpos
-  · have h5 : 4 ≤ 4 ^ a := by
-      calc 4 = 4 ^ 1 := by norm_num
-        _ ≤ 4 ^ a := Nat.pow_le_pow_right (by norm_num) ha
-    calc 2 ^ a * (4 ^ a - 1) < 2 ^ b * (4 ^ a - 1) :=
-          Nat.mul_lt_mul_of_pos_right h1 (by omega)
-      _ ≤ 2 ^ b * (4 ^ b - 1) := Nat.mul_le_mul_left _ h3
-
-omit [Finite G] in
-private theorem psl2_order_inj_CentKU2 {a b : ℕ}
-    (h : 2 ^ a * (4 ^ a - 1) = 2 ^ b * (4 ^ b - 1)) : a = b := by
-  rcases lt_trichotomy a b with hab | rfl | hba
-  · exact absurd h (ne_of_lt (psl2_order_strictMono_CentKU2 hab))
-  · rfl
-  · exact absurd h.symm (ne_of_lt (psl2_order_strictMono_CentKU2 hba))
-
 theorem isC134Case2_of_conf (s : Setting28 T M L Mm I H K n)
     {H₁ K₁ : Subgroup G} (c₁ : Conf4212 G T M L I H₁ K₁)
     (hL₁ : perfectCore (L ⊓ H₁) = perfectCore (L ⊓ H)) :
@@ -88,7 +62,7 @@ theorem isC134Case2_of_conf (s : Setting28 T M L Mm I H K n)
   ·
     obtain ⟨n', hpsl', hrest⟩ := h1
     have hnn : n' = n :=
-      psl2_order_inj_CentKU2 ((F420.card_of_statedPSL_two_two hpsl').symm.trans
+      eq_of_two_pow_mul_four_pow_sub_one_eq ((F420.card_of_statedPSL_two_two hpsl').symm.trans
         (F420.card_of_statedPSL_two_two s.hn))
     rcases hrest with hA | hB | hC
     ·

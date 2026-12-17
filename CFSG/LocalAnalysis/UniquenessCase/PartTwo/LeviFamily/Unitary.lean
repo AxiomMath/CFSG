@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.LeviFamily.Parabolic
 import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.Unitary
 import CFSG.Adapters.CatalogueFieldBridges.UnitarySU
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -28,7 +30,7 @@ private theorem isLeviBlock_hypSU_one_zero_of_two_le {K : Type} [Field K] [Finit
   obtain ⟨F, hFfield, hFfin, hFcard, ⟨e⟩⟩ := exists_hypSU_one_zero_mulEquiv h
   let : Field F := hFfield
   have : Finite F := hFfin
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFcard
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   have hne : Nat.card F ≠ 2 := by
     rw [hFcard]
     have h4 : 4 ≤ 2 ^ f := by
@@ -54,7 +56,7 @@ private theorem isLeviBlock_hypSU_one_zero_of_eq_one {K : Type} [Field K] [Finit
   have : CharP F 2 := by
     apply charP_of_card_eq_prime_pow (f := 1)
     simpa using hF
-  obtain ⟨e2⟩ := CFSG.StandardType.RCSPSL.nonempty_sl2_equiv_perm (F := F) hF
+  obtain ⟨e2⟩ := RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := F) hF
   exact Or.inl ⟨e.trans e2⟩
 
 private theorem isLeviBlock_hypSU_one_one_two {K : Type} [Field K] [Finite K]
@@ -377,9 +379,9 @@ private theorem three_dvd_quotient_center_hypSU_one_zero {K : Type} [Field K] [F
   obtain ⟨F, hFfield, hFfin, hFcard, ⟨e⟩⟩ := exists_hypSU_one_zero_mulEquiv hU
   let : Field F := hFfield
   have : Finite F := hFfin
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFcard
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   have h := three_dvd_card_quotient_center_range_toGL (K := F) (m := 2) (by norm_num)
-  rw [← CFSG.AGLEmbedding.LeviBlock.card_centerQuotient_congr
+  rw [← card_quotient_center_congr
     (e.trans (slEquivToGLRange (K := F) 2))] at h
   exact h
 
@@ -535,7 +537,7 @@ private theorem exists_beta_data {X : Type} [Group X] {f t s ε : ℕ}
   · rw [hrange]
     exact pi_uniBlockSub_le_range hU hε hI
   · rw [hrange]
-    exact le_normalizer_of_commutator_le (pi_uniBlockSub_le_range hU hε hI)
+    exact le_normalizer_of_commutator_self (pi_uniBlockSub_le_range hU hε hI)
       (commutator_range_le_pi hU hε hI)
   · rw [hrange]
     exact not_two_dvd_relIndex_pi_uniLeviHom hU hε hI
@@ -594,7 +596,7 @@ private theorem exists_tauCeti_equiv_of_stated {S K : Type} [Group S] [Field K] 
     congr 1
     omega
   have hK2 : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 2 * f) hcard'
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * f) hcard'
   obtain ⟨q', hv, hq'p, hq'card, ⟨eC⟩⟩ :=
     CFSG.Adapters.CatalogueFieldBridges.exists_twistedA_mulEquiv_centerQuotient_statedSU
       (K := K) (m := n) (q := 2 ^ f) (by rw [Fintype.card_eq_nat_card]; exact hcard) hn3 hnq

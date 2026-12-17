@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SOInputs
 public import CFSG.Sporadic.Recognition.ONMultiplierCert
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.GroupTheory.PCore.Defs
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -30,7 +33,7 @@ theorem isPGroup_two_center_of_oddCore_eq_bot {Q : Type} [Group Q] [Finite Q]
   have hodd : Odd (Nat.card (zpowers y)) := by
     rw [Nat.card_zpowers, hord]
     exact hm
-  have hle := le_oddCore_of_normal_odd hnorm hodd
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnorm hodd
   rw [h, le_bot_iff, zpowers_eq_bot] at hle
   have : orderOf y = 1 := by rw [hle, orderOf_one]
   have hm1 : m = 1 := hord ▸ this
@@ -48,7 +51,7 @@ theorem onOddCenter_of_certificate : ONOddCenter := by
   have hQperf : Group.IsPerfect (X ⧸ CFSG.oddCore X) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (CFSG.oddCore X))
       (QuotientGroup.mk'_surjective _)
-  have hO : CFSG.oddCore (X ⧸ CFSG.oddCore X) = ⊥ := oddCore_quotient_eq_bot
+  have hO : CFSG.oddCore (X ⧸ CFSG.oddCore X) = ⊥ := SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
   have hZ2 : IsPGroup 2 (center (X ⧸ CFSG.oddCore X)) :=
     isPGroup_two_center_of_oddCore_eq_bot hO
   obtain ⟨e₁⟩ := cqEquiv_of_cover (QuotientGroup.mk' (CFSG.oddCore X))
@@ -60,6 +63,6 @@ theorem onOddCenter_of_certificate : ONOddCenter := by
     (QuotientGroup.mk'_surjective _) hker
   rw [QuotientGroup.ker_mk', hbot, Subgroup.card_bot, mul_one] at h
   rw [h]
-  exact odd_card_oddCore' X
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
 
 end CFSG.EvenSporadicStandard.Induction

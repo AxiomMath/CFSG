@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Z
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -17,7 +20,7 @@ theorem pPrimeCore_centralizer_three {X : Type} [Group X] [Finite X] {p f : ℕ}
   obtain ⟨K, _, _, e, hK3, het⟩ := exists_mulEquiv_spinSeven_three h3 hX ht htZ
   have hK : Nat.card K = 3 ^ 1 := by rw [hK3, pow_one]
   have hmapC : (centralizer ({t} : Set X)).map e.toMonoidHom = centralizer {tSeven K} := by
-    rw [← het, map_centralizer_singleton_mulEquiv e t]
+    rw [← het, lmap_centralizer e t]
   have φ := ((centralizer ({t} : Set X)).equivMapOfInjective e.toMonoidHom e.injective).trans
     (MulEquiv.subgroupCongr hmapC)
   have h := pPrimeCore_map_iso 2 φ
@@ -33,7 +36,7 @@ theorem eq_one_or_eq_conj_of_fix_three {X : Type} [Group X] [Finite X] {p f : �
   have hK : Nat.card K = 3 ^ 1 := by rw [hK3, pow_one]
   have hp : Nat.Prime 3 := Nat.prime_three
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_spin hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have : Group.IsPerfect X := by
     obtain ⟨hq, -⟩ := hX
     exact hq.1
@@ -43,7 +46,7 @@ theorem eq_one_or_eq_conj_of_fix_three {X : Type} [Group X] [Finite X] {p f : �
     have hJX : IsSolvableTwoComponentIn (J.map e.symm.toMonoidHom) (centralizer {t}) := by
       have h := isSolvableTwoComponentIn_map_mulEquiv e.symm
         (isSolvableTwoComponentIn_spinJ_three hK3 hJ).1
-      rwa [map_centralizer_singleton_mulEquiv e.symm, ← het, MulEquiv.symm_apply_apply] at h
+      rwa [lmap_centralizer e.symm, ← het, MulEquiv.symm_apply_apply] at h
     exact hα _ hJX _ ⟨s, hs, rfl⟩
   set κX : X →* ProjOrthDerived (quadOdd 3 K) := (spinProj h2 (le_refl 3)).comp e.toMonoidHom
     with hκX
@@ -91,7 +94,7 @@ theorem eq_one_or_eq_conj_of_fix_three {X : Type} [Group X] [Finite X] {p f : �
     intro A v
     have h := hcomm _ (Or.inr (Or.inr rfl)) _ ⟨A, rfl⟩ v
     rwa [spinAction_longSL2, show (oddFrame 3 K).toHypFrame.toFrame fin3_zero_ne_one true false =
-      (frame01 K).swap from toFrame_not _ fin3_zero_ne_one true true] at h
+      (frame01 K).swap from LieType.SeitzGeneration.ExcHigh.toFrame_not' _ fin3_zero_ne_one true true] at h
   have hS : ∀ (s : Bool) (c : K) v,
       F (spinAction (quadOdd 3 K) ((oddFrame 3 K).shortRoot 2 s (.ofAdd c)) v) =
         spinAction (quadOdd 3 K) ((oddFrame 3 K).shortRoot 2 s (.ofAdd c)) (F v) := by
@@ -122,7 +125,7 @@ theorem eq_one_or_eq_conj_of_fix_three {X : Type} [Group X] [Finite X] {p f : �
     have h3 : PerfectAutomorphisms.onCenterQuotient α =
         PerfectAutomorphisms.onCenterQuotient (MulAut.conj t) := by
       apply (MulAut.congr ε).injective
-      rw [← hαb, h1, onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
+      rw [← hαb, h1, GMS78.onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
       congr 1
       rw [show QuotientGroup.mk' (center X) t = (QuotientGroup.mk t : X ⧸ center X) from rfl,
         hεmk, hκX, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, het, spinProj_apply]

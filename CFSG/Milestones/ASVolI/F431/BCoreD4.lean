@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qStructAut
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModD4Trans
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qLocBase
 import CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -145,7 +146,7 @@ theorem burnsideF4m_D4_chart {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
   have hchar : ringChar K = 2 := ringChar.eq K 2
   have hΓ := twistedFixedGroup_eq_graphFixedRootGroup_triality σ hσ3 (Or.inl hchar)
   obtain ⟨-, -, -, -, -, hD, hZ, -⟩ := even_triality_exact_automorphism_normal_form hf K hK σ hσ'
-  obtain ⟨e, he⟩ := burnsideF4gD4_exists_derivedEquiv _ _ hD hZ
+  obtain ⟨e, he⟩ := burnsideF4h_tits_exists_derivedEquiv _ _ hD hZ
   let φ : Cm σ ≃* ↥Gp := e.symm.trans marking
   have hmap0 : ∀ P : Subgroup (ModGL TwistTag.D4.tag K),
       ((derivedImage (twistedFixedGroup TwistTag.D4 K σ.toRingHom) P).map marking.toMonoidHom) =
@@ -155,7 +156,7 @@ theorem burnsideF4m_D4_chart {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
       refine MonoidHom.ext fun q => ?_
       simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.trans_apply,
         MulEquiv.symm_apply_apply, φ]
-    rw [← burnsideF4gD4_map_derivedImage _ _ P hD e he, Subgroup.map_map, hcomp]
+    rw [← burnsideF4h_tri_map_derivedImage _ _ P hD e he, Subgroup.map_map, hcomp]
   have h0 := burnsideF4gD4_trialityParabolic_zero σ.toRingHom hΓ
   have h1' := burnsideF4gD4_trialityParabolic_one σ.toRingHom hΓ
   refine ⟨K, fK, finK, hCharP, σ, hσ3, hf, hK, hσ, φ, ?_, ?_⟩

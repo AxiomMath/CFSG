@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -149,7 +150,7 @@ theorem isSylowTwoOf_Tv_of_le (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hy
   have hTW : T ≤ W := le_sup_right.trans hLW
   have hTvH : Tv T v ≤ W ⊓ Gv v := inf_le_inf_right _ hTW
   refine ⟨hTvH, hH.hyp.sylow.1.to_le inf_le_left, ?_⟩
-  have hT := isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow hTW
+  have hT := isSylowTwoOf_of_isSylowTwo hH.hyp.sylow hTW
   have h1 := Subgroup.relIndex_mul_relIndex (Tv T v) (W ⊓ Gv v) W hTvH inf_le_left
   have h2 := Subgroup.relIndex_mul_relIndex (Tv T v) T W inf_le_left hTW
   rw [relIndex_C h1222 F hH hv hβ (le_sup_left.trans hLW) hW] at h1
@@ -165,38 +166,13 @@ theorem isSylowTwoOf_Tv (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G
     (le_inf (sup_le Subgroup.le_normalizer hH.hyp.normalizes)
       (sup_le hH.hyp.irrPlus.2.2.1 (S126L19b.T_le_normalizer_V h1222 hH)))
 
-omit [Finite G] in
-theorem two_pow_mem_of_mem_sup {L T : Subgroup G} (hT : IsPGroup 2 T)
-    (hTL : T ≤ Subgroup.normalizer (L : Set G)) {c : G} (hc : c ∈ L ⊔ T) :
-    ∃ k : ℕ, c ^ 2 ^ k ∈ L := by
-  have hc' : c ∈ (L : Set G) * (T : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left L T hTL]
-    exact hc
-  obtain ⟨l, hl, t, ht, rfl⟩ := hc'
-  have key : ∀ m : ℕ, ∃ l' ∈ L, (l * t) ^ m = l' * t ^ m := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, one_mem _, by simp⟩
-    | succ m ih =>
-      obtain ⟨l', hl', h⟩ := ih
-      refine ⟨l' * (t ^ m * l * (t ^ m)⁻¹), mul_mem hl' ?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.1 (hTL (pow_mem ht m)) l).1 hl
-      · rw [pow_succ, h]
-        group
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  have htk : t ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨l', hl', h⟩ := key (2 ^ k)
-  exact ⟨k, by rw [h, htk, mul_one]; exact hl'⟩
-
 omit [IsMulCommutative ↥V] in
 theorem isPGroup_CLT_V (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) :
     IsPGroup 2 ↥((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) := by
   have hT2 : IsPGroup 2 T := hH.hyp.sylow.1
   have hCL := S126L19a.isPGroup_ker h1222 hH
   intro c
-  obtain ⟨k, hk⟩ := two_pow_mem_of_mem_sup hT2 hH.hyp.normalizes c.2.1
+  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 hH.hyp.normalizes c.2.1
   obtain ⟨m, hm⟩ := hCL ⟨⟨_, hk⟩, Subgroup.pow_mem _ c.2.2 _⟩
   have hm' : ((c : G) ^ 2 ^ k) ^ 2 ^ m = 1 := by
     have := congrArg (fun z : ↥((Subgroup.centralizer (V : Set G)).subgroupOf L) =>

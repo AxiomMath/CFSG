@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11d.FixedFacts
 public import CFSG.RankThree.PartOne.S11c.Sec66D4Tri
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalTrialityMain
 public import CFSG.SignalizerFunctorTheorem.NonLocal.TrialityTwo
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -12,7 +13,6 @@ namespace CFSG.RankThree.PartOne.FieldFix
 open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.Chevalley SteinbergBT CFSG.RankThree.PartOne CFSG.RankThree.PartOne.Sec66T
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized)
 
 
@@ -45,7 +45,7 @@ theorem tagFixedFacts_trialityD4 : TagFixedFacts .trialityD4 := by
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ 2 ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord, hff']; exact ⟨p, by ring⟩),
       hφord, hff', show 3 * (p * f') = 3 * f' * p by ring, Nat.mul_div_cancel_left p (by omega)]
@@ -104,7 +104,7 @@ theorem tagFixedFacts_trialityD4 : TagFixedFacts .trialityD4 := by
     · exact Or.inr fun c => by rw [hσ0pow' c, ← pow_mul]
   have hXmodel : LieModel ↥J .trialityD4 0 2 f₀ := by
     rw [← hf'f₀]
-    exact lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       ((graphFixedRootGroup TwistTag.D4 (fixSubfield δc)
         (fixSubfieldRestrict σ δc).toRingHom).equivMapOfInjective _ (baseChangeGL_injective _))
       (lieModel_graphFixedRootGroup_trialityD4 hd hK0 (fixSubfieldRestrict σ δc) hσ0orient)

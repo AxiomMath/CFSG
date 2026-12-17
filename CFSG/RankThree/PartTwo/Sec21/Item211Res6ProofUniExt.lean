@@ -22,10 +22,6 @@ section UniExt
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
-theorem glAut_eq_map (σ : K ≃+* K) (X : GL (Fin 3) K) :
-    UnitaryHigher.glAut σ X = GeneralLinearGroup.map (σ : K →+* K) X :=
-  Units.ext rfl
-
 variable {h}
 
 theorem conjAut_fieldAut_eq_of_psu [Finite K] {A B : unitaryIsom3 h} {σ τ : K ≃+* K}

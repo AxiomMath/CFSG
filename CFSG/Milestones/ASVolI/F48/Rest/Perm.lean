@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F48.Rest.PermCheck
 public import CFSG.Sporadic.HNOddCore.SixB
 public import CFSG.Milestones.ASVolI.F48.Small.Pres
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -55,7 +56,7 @@ theorem burnsideF48t_pcomp_arr {t u : Array ℕ} {σ τ : Equiv.Perm (Fin N)} (h
   congr 1
   funext i
   have := h i
-  rw [pcomp_get i.2] at this
+  rw [KS.PW.pcomp_get' i.2] at this
   exact this
 
 theorem burnsideF48t_pid_arr : pid N = burnsideF48t_arr (1 : Equiv.Perm (Fin N)) := by

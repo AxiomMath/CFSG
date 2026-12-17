@@ -13,14 +13,6 @@ namespace CFSG.StandardType.ClassicalPosition
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.StandardType CFSG.StandardType.S2MathFi1035Pos
 
-private theorem grcPOm_quadVec_ne_zero {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {n : ℕ} (F : Spin.HypFrame Q n) (i : Fin n) (s : Bool) :
-    F.vec i s ≠ 0 := by
-  intro h
-  have h1 := F.polar_vec_not i s
-  rw [h, QuadraticMap.polar_zero_left] at h1
-  exact zero_ne_one h1
-
 private theorem grcPOm_polar_spinAction {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     (Q : QuadraticForm K V) (u : spinGroup Q) (x y : V) :
     QuadraticMap.polar Q (Spin.spinAction Q u x) (Spin.spinAction Q u y) =
@@ -34,7 +26,7 @@ private theorem grcPOm_spinAction_ne_zero {K V : Type} [Field K] [AddCommGroup V
     {Q : QuadraticForm K V} {n : ℕ} (F : Spin.HypFrame Q n) (i : Fin n) (s : Bool)
     (u : spinGroup Q) : Spin.spinAction Q u (F.vec i s) ≠ 0 := by
   intro h
-  exact grcPOm_quadVec_ne_zero F i s ((Spin.spinAction Q u).injective (by simpa using h))
+  exact ClassicalInvolution.ModelFacts.OrthAut.polar_vec_ne_zero F i s ((Spin.spinAction Q u).injective (by simpa using h))
 
 private theorem grcPOm_rootGroup_eq_long
     (n f : ℕ) (hn : 4 ≤ n)
@@ -105,13 +97,6 @@ private theorem grcPOm_linearIndependent_pair_image {K V : Type} [Field K] [AddC
   rw [hfun2] at hpair
   exact hpair
 
-private theorem grcPOm_conj_eq_siegel {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {n : ℕ} (F : Spin.HypFrame Q n) {i j : Fin n} (hij : i ≠ j)
-    (s t : Bool) (u : spinGroup Q) :
-    (((F.longRoot hij s t).range.map (MulAut.conj u).toMonoidHom).map (Spin.spinAction Q)) =
-      siegelGroup Q (Spin.spinAction Q u (F.vec j t)) (Spin.spinAction Q u (F.vec i s)) := by
-  exact Geo.map_conj_range_longRoot_eq_siegelGroup F hij s t u
-
 theorem exists_siegelGroup_eq_rootGroup_POmegaMinus
     (n f
         : ℕ) (hn : 4 ≤ n)
@@ -147,6 +132,6 @@ theorem exists_siegelGroup_eq_rootGroup_POmegaMinus
         (Spin.spinAction Q u (Fr.vec i s)) = 0
     exact (grcPOm_side_conditions Fr hij s t u).2.2
   · rw [hX]
-    exact grcPOm_conj_eq_siegel Fr hij s t u
+    exact Geo.map_conj_range_longRoot_eq_siegelGroup Fr hij s t u
 
 end CFSG.StandardType.ClassicalPosition

@@ -28,7 +28,7 @@ theorem false_of_strong_natural_sl2 {V : Type} [CommGroup V] [Finite V] (hV : �
   have hAA : IsA2 X A := ⟨hAX, hA1, hA2⟩
   obtain ⟨B, -, hB, hBr⟩ := B1_4_4_lt hV hAA ((rAV_lt_one_iff hV hAA).2 hlt)
   have hlt' : Nat.card V < Nat.card B * Nat.card (fixV B) := (rAV_lt_one_iff hV hB.isA2).1 hBr
-  have hBL : B ≤ L := hJ ▸ B6.le_ffJ hB
+  have hBL : B ≤ L := hJ ▸ B19.le_ffJ hB
   have h1 := not_strong_of_natural_sl2 hV hnat hBL hB.2.1 hB.2.2.1
   have h2 := card_le_card_inf_mul_index (fixV B) (commV L)
   have h3 : Nat.card ↥(commV L) * (commV L).index = Nat.card V := Subgroup.card_mul_index (commV L)

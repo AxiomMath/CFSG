@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.W67.W1Prop24B
 public import CFSG.Walter.W67.CentralExt
 import CFSG.Walter.W67.Lemma26i
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -18,7 +19,7 @@ theorem exists_normal_card_seven {Q : Type*} [Group Q] [Finite Q] (hQ : Nat.card
   obtain ⟨P⟩ : Nonempty (Sylow 7 Q) := inferInstance
   have hP : Nat.card (P : Subgroup Q) = 7 := by
     rw [Sylow.card_eq_multiplicity, hQ, show (21 : ℕ) = 7 * 3 by rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -33,12 +34,6 @@ theorem exists_normal_card_seven {Q : Type*} [Group Q] [Finite Q] (hQ : Nat.card
     exact ⟨P, Sylow.normal_of_subsingleton P, hP⟩
   · rw [h3] at hmod
     exact absurd hmod (by decide)
-
-theorem not_sq_dvd_168 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 2 ∣ 168 := by
-  intro hdvd
-  have hle : p ^ 2 ≤ 168 := Nat.le_of_dvd (by norm_num) hdvd
-  have hp12 : p ≤ 12 := by nlinarith
-  interval_cases p <;> (revert hp hp2 hdvd; norm_num)
 
 theorem isMulCommutative_of_sq_not_dvd_index {X : Type*} [Group X] [Finite X] {p : ℕ}
     [Fact p.Prime] {Z : Subgroup X} (hZ : Z ≤ Subgroup.center X) (hidx : ¬ p ^ 2 ∣ Z.index)
@@ -82,7 +77,7 @@ theorem exists_yData_of_normal
       ∃ Y : Subgroup G, fr.YData Y ∧ Nat.card Y = 56 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := CFSG.pPrimeCore 2 G with hOdef
-  have hO : Odd (Nat.card O) := odd_card_pPrimeCore G
+  have hO : Odd (Nat.card O) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G
   have hSn : (fr.S : Subgroup G).Normal := Subgroup.normalizer_eq_top_iff.mp hN
   have hEn : fr.E.Normal := ⟨fun x hx g => fr.conj_mem_E (hN ▸ Subgroup.mem_top g) hx⟩
   have hEO : fr.E ≤ O := le_sSup ⟨hEn, Nat.coprime_two_left.mpr fr.odd_card_E⟩

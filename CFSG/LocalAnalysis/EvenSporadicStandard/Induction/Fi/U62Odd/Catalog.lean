@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatEvenInner
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatEvenOuterHolds
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpArmsHolds
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -127,7 +130,7 @@ theorem overgroup_of_catalog {Y : Type} [Group Y] [Finite Y] {N' : Subgroup Y}
   have : N'.Normal := hN.normal
   have hSimple := hN.isSimpleGroup
   have hna := hN.nonabelian
-  have hPN : P ≤ N' := Hyp.le_of_perfect_of_index_le_two hidx hq.1
+  have hPN : P ≤ N' := le_of_perfect_of_index_le_two hidx hq.1
   obtain ⟨t, ht2, hcomp⟩ := hP.exists_involution
   obtain ⟨σ, D, hσ, hD, hin, ⟨e⟩, hDP⟩ := exists_fixedComponent_conjNormal' hN ht2 hcomp hPN
   have eQ : ↥D ⧸ center ↥D ≃* ↥P ⧸ center ↥P := centerQuotientEquiv e

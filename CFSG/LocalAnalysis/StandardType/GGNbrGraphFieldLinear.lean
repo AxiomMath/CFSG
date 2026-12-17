@@ -17,19 +17,6 @@ namespace NbrGraphLinear
 
 variable {d : ℕ} {K : Type} [Field K]
 
-theorem symm_congr_conjAut_mem (A : GL (Fin d) K) :
-    (MulAut.congr (TypeA.recipeEquiv d K)).symm (conjAut d K A) ∈
-      LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ := by
-  refine ⟨A, Set.mem_univ _, fun h h' hh' => ?_⟩
-  rw [MulAut.congr_symm_apply]
-  change (TypeA.recipeEquiv d K).symm
-    (conjAut d K A (TypeA.recipeEquiv d K (LargeEvenProjMk _ h))) = LargeEvenProjMk _ h'
-  rw [TypeA.recipeEquiv_mk, conjAut_proj, MulEquiv.symm_apply_eq, TypeA.recipeEquiv_mk]
-  congr 1
-  ext i j
-  rw [coe_slConjugation, TypeA.coe_slKerEquiv, TypeA.coe_slKerEquiv, hh', Units.val_mul,
-    Units.val_mul]
-
 theorem symm_congr_fieldAut_mem (σ : K ≃+* K) :
     (MulAut.congr (TypeA.recipeEquiv d K)).symm (fieldAut d K σ) ∈
       LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) := by

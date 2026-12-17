@@ -76,16 +76,13 @@ public import Certificates.Certificate1952
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13604
 public import Certificates.Certificate13657
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
-public import Certificates.Certificate830101
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoCartan
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512
@@ -98,12 +95,12 @@ public import CFSG.Quasithin.Background.SmithB42Alt7Ctx
 public import CFSG.Quasithin.Background.SmithB42Alt7Model
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
+public import Certificates.Data.TwE6WKMatrix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 
 public section
@@ -218,7 +215,7 @@ variable {K : Type*} [Field K]
 theorem reflection7_apply (M : Matrix (Fin 7) (Fin 7) K) (i : Fin 6) (x : Fin 7 → K) :
     reflection7 M i x = x - (Matrix.mulVec M x) (Fin.castSucc i) • Pi.single (Fin.castSucc i) 1 := by
   ext r
-  simp only [reflection7, Matrix.toLin'_apply, Matrix.mulVec, Pi.sub_apply, Pi.smul_apply, Pi.single_apply, dotProduct]
+  simp only [reflection7, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, Pi.sub_apply, Pi.smul_apply, Pi.single_apply, dotProduct]
   simp only [Matrix.sub_apply, Matrix.one_apply]
   by_cases h : r = Fin.castSucc i
   · simp only [h]
@@ -595,7 +592,7 @@ theorem ggIsTransvection_commutator_of_reflections
       rw [map_mul, map_mul, map_mul, map_inv, map_inv]
     intro v
     rw [hmap, hφr, hψr,
-      reflection_commutator_apply (K := ZMod p) (zmod_two_ne_zero hp2) hfy hgz hfz hgy v]
+      reflection_commutator_apply (K := ZMod p) (two_ne_zero_of_ne_two hp2) hfy hgz hfz hgy v]
     simp only [LinearMap.smul_apply, smul_eq_mul, mul_comm]
 
 theorem kOnlyE6_no_mixed_cross
@@ -930,8 +927,8 @@ theorem e6_actual_independent_six_chart
       exact Subgroup.subset_closure ⟨e i, rfl⟩
     have hfixb : φi ⟨x, hH.1.tableB_facts.2.2.1⟩ =
         ⟨x, hH.1.tableB_facts.2.2.1⟩ :=
-      CFSG.StandardType.E6Dep.ggAutomizer_fix_of_centralizes
-        (Bs := Bs) (K := L) (y := x) hH.1.tableB_facts.2.2.1 hLx φi hφi
+      ggResII_automizer_fix
+        (Bs := Bs) (X := L) (z := x) hH.1.tableB_facts.2.2.1 hLx φi hφi
     have hfixV : ggLin (p := 3) ι φi xV = xV := by
       rw [show xV = ι (Additive.ofMul (⟨x, hH.1.tableB_facts.2.2.1⟩ : ↥Bs)) from rfl,
         ggLin_apply_ofMul, hfixb]
@@ -1396,10 +1393,6 @@ theorem r_ne_zero : r ≠ 0 := by
   have h0 := congrArg (fun v : Fin 6 → ZMod 3 => v 0) h
   norm_num [r] at h0
 
-theorem norm_cases (x : ZMod 3) : x = 0 ∨ x = 1 ∨ x = 2 := by
-  have h : ∀ y : ZMod 3, y = 0 ∨ y = 1 ∨ y = 2 := by decide
-  exact h x
-
 omit [Finite G] in
 @[simp] theorem e6WordAut_nil {ι : Type} (φ : ι → MulAut ↥Bs) :
     e6WordAut φ ([] : List ι) = 1 := rfl
@@ -1598,7 +1591,7 @@ theorem e6_added_mem_of_chart
     intro h0
     rw [h0, zero_mul] at hself_mu
     exact (by decide : (2 : ZMod 3) ≠ 0) hself_mu.symm
-  rcases norm_cases (norm w) with h0 | h1 | h2
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (norm w) with h0 | h1 | h2
   · exfalso
     rw [h0, mul_zero] at hself_mu
     exact (by decide : (0 : ZMod 3) ≠ 2) hself_mu
@@ -1644,7 +1637,7 @@ theorem e6_added_mem_of_chart
   · obtain ⟨m, t, hdecW⟩ := (norm_two_iff w).mp h2
     have hmu1 : mu = 1 := by
       rw [h2] at hself_mu
-      rcases norm_cases mu with hm0 | hm1 | hm2
+      rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases mu with hm0 | hm1 | hm2
       · exfalso
         rw [hm0] at hself_mu
         exact (by decide : (0 : ZMod 3) * 2 ≠ 2) hself_mu
@@ -2384,7 +2377,7 @@ theorem toBilin_block_congruence
   have hTE : ∀ z : (Fin 6 ⊕ Fin 1) → ZMod 3, TE z = blockM a lam *ᵥ z := by
     intro z
     ext w
-    rw [Matrix.toLin'OfInv_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'OfInv_apply]
   refine ⟨TE, ?_, ?_, ?_⟩
   · intro i
     have hcol : (blockM a lam).col (Sum.inl i) = Pi.single (Sum.inl i) (1 : ZMod 3) := by
@@ -2408,7 +2401,7 @@ theorem toBilin_block_congruence
     rw [hcong] at hcomp
     have hxy := congrArg (fun B : LinearMap.BilinForm (ZMod 3) ((Fin 6 ⊕ Fin 1) → ZMod 3) =>
       B x y) hcomp
-    simpa only [B7Block, LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply] using hxy
+    simpa only [B7Block, LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply] using hxy
 
 theorem exists_block_normalizer (c : Fin 6 → ZMod 3) (d : ZMod 3)
     (hc : c ⬝ᵥ cartanE6KernelVec ≠ 0) :

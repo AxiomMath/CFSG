@@ -199,7 +199,7 @@ theorem mem_AG_or_of_fix {s : G} (hs2 : s * s = 1) (hsx : s * (x₁ : G) * s⁻�
     (a : Fin 3 → ↥(ptsAG (x₁ : G) A)) (ha : ∀ i, a i ≠ pt0 (x₁ : G) A)
     (hai : Function.Injective a) (hfix : ∀ i, actPerm (x₁ : G) A k (a i) = a i) :
     (k : G) ∈ preimQ (x₁ : G) A ∨ (k : G) * s ∈ preimQ (x₁ : G) A := by
-  have hx3 := x₁_pow_three S
+  have hx3 := Ly0.x₁_pow_three S
   have hx1 : (x₁ : G) ≠ 1 := by
     intro h
     have h3 := orderOf_x₁ S

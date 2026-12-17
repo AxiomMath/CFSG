@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModToolModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,12 +30,6 @@ theorem mul_ne_one (h : FourFrame a b) : a * b ≠ 1 := fun h1 =>
     rw [h2]
     exact inv_eq_of_mul_eq_one_right (h.sq b))
 
-theorem zmod_two_cases : ∀ i : ZMod 2, i = 0 ∨ i = 1 := by decide
-
-theorem val_zero_zmod_two : (0 : ZMod 2).val = 0 := rfl
-
-theorem val_one_zmod_two : (1 : ZMod 2).val = 1 := rfl
-
 @[expose] def psi (h : FourFrame a b) : Multiplicative (ZMod 2 × ZMod 2) →* W where
   toFun x := a ^ (Multiplicative.toAdd x).1.val * b ^ (Multiplicative.toAdd x).2.val
   map_one' := by simp
@@ -51,8 +46,8 @@ theorem psi_injective (h : FourFrame a b) : Function.Injective h.psi := by
   rw [injective_iff_map_eq_one]
   have hij : ∀ i j : ZMod 2, a ^ i.val * b ^ j.val = 1 → i = 0 ∧ j = 0 := by
     intro i j hx
-    rcases zmod_two_cases i with rfl | rfl <;> rcases zmod_two_cases j with rfl | rfl <;>
-      simp only [val_zero_zmod_two, val_one_zmod_two, pow_zero, pow_one, mul_one, one_mul]
+    rcases zmod2_cases i with rfl | rfl <;> rcases zmod2_cases j with rfl | rfl <;>
+      simp only [CFSG.val_zero2, CFSG.val_one2, pow_zero, pow_one, mul_one, one_mul]
         at hx ⊢
     all_goals first
       | exact ⟨trivial, trivial⟩
@@ -70,9 +65,9 @@ theorem psi_surjective (h : FourFrame a b) : Function.Surjective h.psi := by
   intro w
   rcases h.span w with rfl | rfl | rfl | rfl
   · exact ⟨1, map_one _⟩
-  · exact ⟨Multiplicative.ofAdd (1, 0), by simp [psi_apply, val_one_zmod_two]⟩
-  · exact ⟨Multiplicative.ofAdd (0, 1), by simp [psi_apply, val_one_zmod_two]⟩
-  · exact ⟨Multiplicative.ofAdd (1, 1), by simp [psi_apply, val_one_zmod_two]⟩
+  · exact ⟨Multiplicative.ofAdd (1, 0), by simp [psi_apply, CFSG.val_one2]⟩
+  · exact ⟨Multiplicative.ofAdd (0, 1), by simp [psi_apply, CFSG.val_one2]⟩
+  · exact ⟨Multiplicative.ofAdd (1, 1), by simp [psi_apply, CFSG.val_one2]⟩
 
 noncomputable def equiv (h : FourFrame a b) : Multiplicative (ZMod 2 × ZMod 2) ≃* W :=
   MulEquiv.ofBijective h.psi ⟨h.psi_injective, h.psi_surjective⟩
@@ -82,20 +77,20 @@ theorem exists_mulEquiv {W' : Type} [CommGroup W'] {a' b' : W'} (h : FourFrame a
   refine ⟨h.equiv.symm.trans h'.equiv, ?_, ?_⟩
   · have e1 : h.equiv (Multiplicative.ofAdd (1, 0)) = a := by
       show h.psi _ = a
-      simp [psi_apply, val_one_zmod_two]
+      simp [psi_apply, CFSG.val_one2]
     have e2 : h'.equiv (Multiplicative.ofAdd (1, 0)) = a' := by
       show h'.psi _ = a'
-      simp [psi_apply, val_one_zmod_two]
+      simp [psi_apply, CFSG.val_one2]
     have e3 : h.equiv.symm a = Multiplicative.ofAdd (1, 0) := by
       rw [MulEquiv.symm_apply_eq]
       exact e1.symm
     rw [MulEquiv.trans_apply, e3, e2]
   · have e1 : h.equiv (Multiplicative.ofAdd (0, 1)) = b := by
       show h.psi _ = b
-      simp [psi_apply, val_one_zmod_two]
+      simp [psi_apply, CFSG.val_one2]
     have e2 : h'.equiv (Multiplicative.ofAdd (0, 1)) = b' := by
       show h'.psi _ = b'
-      simp [psi_apply, val_one_zmod_two]
+      simp [psi_apply, CFSG.val_one2]
     have e3 : h.equiv.symm b = Multiplicative.ofAdd (0, 1) := by
       rw [MulEquiv.symm_apply_eq]
       exact e1.symm

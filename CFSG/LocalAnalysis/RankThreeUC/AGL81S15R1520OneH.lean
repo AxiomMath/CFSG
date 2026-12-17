@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1520OneC
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1520OneG
 import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,7 +40,7 @@ theorem pRank_le_of_inner_action {X : Type*} [Group X] [Finite X] {p : ℕ} (hp 
   have hidx := not_dvd_index_of_commutator_mem hnp hN
   obtain ⟨E, hEY, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt Y
   have hEp : IsPGroup p E := fun g => ⟨1, Subtype.ext (by simpa [pow_one] using hE.2 g g.2)⟩
-  have hEN : E ≤ N := le_of_isPGroup_of_not_dvd_index hEp hidx
+  have hEN : E ≤ N := i1810_le_of_not_dvd_index hEp hidx
   have hES : E ≤ S := by
     intro y hy
     obtain ⟨s, hs, hsz⟩ := hNS y (hEN hy)
@@ -206,18 +207,9 @@ theorem exists_pComponent_map_eq {H Y : Type} [Group H] [Finite H] [Group Y] {p 
     rfl
   have hLK : L.map f = K := by
     rw [hfe, ← Subgroup.map_map, hLmap]
-    exact CFSG.LocalCores.map_map_symm e.symm K
+    exact LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e.symm K
   have hdvd := Subgroup.card_map_dvd (H := L) f
   rwa [hLK] at hdvd
-
-theorem pPrimeCore_eq_bot_of_normal {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    (hX : CFSG.pPrimeCore p X = ⊥) (Y : Subgroup X) [Y.Normal] : CFSG.pPrimeCore p ↥Y = ⊥ := by
-  have : ((CFSG.pPrimeCore p ↥Y).map Y.subtype).Normal := inferInstance
-  have hcop : Nat.Coprime p (Nat.card ((CFSG.pPrimeCore p ↥Y).map Y.subtype)) := by
-    rw [Subgroup.card_map_of_injective Y.subtype_injective]
-    exact CFSG.pPrimeCore_coprime_card
-  have hbot := (CFSG.pPrimeCore_eq_bot_iff (p := p) (G := X)).1 hX _ inferInstance hcop
-  exact (Subgroup.map_eq_bot_iff_of_injective _ Y.subtype_injective).1 hbot
 
 theorem pRank_generalizedFitting_le_one
     (hSz : CFSG.RankThree.PartTwo.KFacts.KPSz) {M : Type} [Group M] [Finite M]
@@ -289,7 +281,7 @@ theorem exists_pComponent_dvd_three_of_two_le_pRank
     fun N hNn => by
       rw [← Subgroup.index_comap_of_surjective N hsurj]
       exact hnp _ (hNn.comap _)
-  have hO := pPrimeCore_eq_bot_of_normal (CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot p)
+  have hO := RankThree.PartTwo.Sec13.F135Last.r3L1_pPrimeCore_eq_bot_of_normal (CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot p)
     (H.map (QuotientGroup.mk' (CFSG.pPrimeCore p M)))
   obtain ⟨K, hKc, h3K, hpK⟩ := exists_component_dvd_three_of_two_le_pRank hSz (hK.quotient _) hp
     hp5 hnpX hO hrkY (pRank_generalizedFitting_le_one hSz hK hp hp2 hM hT hN _)

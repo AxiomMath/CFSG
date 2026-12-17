@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.B6Struct
 public import CFSG.Quasithin.Background.B6Aut
 public import CFSG.GroupTheory.SolvableHallNodes
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -29,20 +31,6 @@ theorem isMaxSubgroupIn_top_iff {U : Subgroup X} : IsMaxSubgroupIn ⊤ U ↔ IsC
 
 theorem comap_map_eq_of_ker_le {U : Subgroup X} (hU : φ.ker ≤ U) : (U.map φ).comap φ = U := by
   rw [Subgroup.comap_map_eq, sup_eq_left.mpr hU]
-
-theorem isCoatom_map_of_surjective (hφ : Function.Surjective φ) {U : Subgroup X}
-    (hU : φ.ker ≤ U) (hc : IsCoatom U) : IsCoatom (U.map φ) := by
-  have h1 : (U.map φ).comap φ = U := comap_map_eq_of_ker_le hU
-  refine ⟨?_, fun V hV => ?_⟩
-  · intro htop
-    apply hc.1
-    rw [← h1, htop, Subgroup.comap_top]
-  · have hlt : U < V.comap φ := by
-      rw [← h1]
-      exact (Subgroup.comap_lt_comap_of_surjective hφ).mpr hV
-    have := hc.2 _ hlt
-    rw [← Subgroup.map_comap_eq_self_of_surjective hφ V, this, Subgroup.map_top,
-      MonoidHom.range_eq_top.mpr hφ]
 
 theorem kerIn_map_top (hφ : Function.Surjective φ) {M : Subgroup X} (hM : φ.ker ≤ M) :
     kerIn (M.map φ) ⊤ = (kerIn M ⊤).map φ := by
@@ -297,12 +285,6 @@ theorem exists_conj_le_of_odd_relIndex [Finite G] {H T Y : Subgroup G} (hT : IsS
   rw [hgS, ← conjSub_mul, inv_mul_cancel, conjSub_one]
   exact hS.1
 
-theorem pCoreOf_top (r : ℕ) (X : Type*) [Group X] :
-    pCoreOf r (⊤ : Subgroup X) = CFSG.Open.pCore r X := by
-  unfold pCoreOf
-  have := CFSG.LieType.BorelTits.map_pCore_mulEquiv r (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X)
-  exact this
-
 instance instNormalPCore (p : ℕ) (X : Type*) [Group X] : (CFSG.Open.pCore p X).Normal :=
   CFSG.LieType.BorelTits.pCore_normal p
 
@@ -330,7 +312,7 @@ instance instNormalKerIn (M : Subgroup X) : (kerIn M ⊤).Normal :=
 
 theorem pCore_le_M (h : MinParabolic (⊤ : Subgroup X) T M) : CFSG.Open.pCore 2 X ≤ M := by
   rw [← pCoreOf_top]
-  exact (pCoreOf_two_le_of_isSylowTwoOf h.isSylow).trans h.le
+  exact (pCoreOf_le_of_isSylowTwoOf h.isSylow).trans h.le
 
 theorem map_kerIn_eq_frattini (h : MinParabolic (⊤ : Subgroup X) T M) :
     (kerIn M ⊤).map (QuotientGroup.mk' (CFSG.Open.pCore 2 X)) =
@@ -702,8 +684,8 @@ theorem kerIn_eq_frattini_twoResidual (h : MinParabolic (⊤ : Subgroup Y) T M)
   have : Fact p.Prime := ⟨hpp⟩
   have : Fact (IsPGroup p K) := ⟨hKp⟩
   have hΦn : (⊤ : Subgroup Y) ≤ Subgroup.normalizer (Φ : Set Y) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := K) (frattini K)
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := K) (frattini K)
     rw [Subgroup.normalizer_eq_top_iff.mpr hKn] at h1
     exact h1
   have hJK : J ≤ K := by
@@ -1236,3 +1218,240 @@ theorem nonsolvable_structure (h : MinParabolic (⊤ : Subgroup X) T M)
 end MinParabolic
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.AGLEmbeddingD2.GN
+open CFSG.Quasithin
+open CFSG.Quasithin.B6
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_O2_of_odd {H : Subgroup G} {x : G} (hx : x ∈ H) (ho : Odd (orderOf x)) :
+    x ∈ twoResidual H := by
+  obtain ⟨b, hb⟩ := twoResidual_isTwoQuotient H x hx
+  exact B6.mem_of_pow_mem_of_coprime hb (Nat.Coprime.pow_right b (Odd.coprime_two_right ho))
+
+end CFSG.AGLEmbeddingD2.GN
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22f_pCore_quotient {P : Type*} [Group P] :
+    CFSG.pCore 2 (P ⧸ CFSG.pCore 2 P) = ⊥ := by
+  set N : Subgroup P := CFSG.pCore 2 P with hN
+  set K : Subgroup P := (CFSG.pCore 2 (P ⧸ N)).comap (QuotientGroup.mk' N) with hK
+  have hKp : IsPGroup 2 K := by
+    rintro ⟨k, hk⟩
+    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := P ⧸ N) (p := 2)) ⟨_, hk⟩
+    have h1 : k ^ 2 ^ a ∈ N := by
+      have := congrArg Subtype.val ha
+      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
+      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
+    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := P) (p := 2)) ⟨_, h1⟩
+    refine ⟨a + b, Subtype.ext ?_⟩
+    have := congrArg Subtype.val hb
+    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
+    rw [pow_add, pow_mul]
+    exact this
+  have hKN : K ≤ N := le_sSup ⟨inferInstance, hKp⟩
+  rw [eq_bot_iff]
+  intro x hx
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
+  have hy : y ∈ N := hKN hx
+  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+  exact hy
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.P22s
+open Subgroup
+open CFSG.Quasithin (MinParabolic IsTwoReducedIn VZ thompsonJ baum kerIn)
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.P22s
+
+namespace CFSG.ASVolI
+
+public theorem burnsideA26_pCore_quotient {L : Type} [Group L] [Finite L] :
+    pCore 2 (L ⧸ pCore 2 L) = ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set N : Subgroup L := pCore 2 L
+  set M : Subgroup (L ⧸ N) := pCore 2 (L ⧸ N)
+  have hMp : IsPGroup 2 (M.comap (QuotientGroup.mk' N)) := by
+    refine IsPGroup.comap_of_ker_isPGroup (CFSG.pCore_isPGroup) _ ?_
+    rw [QuotientGroup.ker_mk']
+    exact CFSG.pCore_isPGroup
+  have : (M.comap (QuotientGroup.mk' N)).Normal := Subgroup.Normal.comap inferInstance _
+  have hle : M.comap (QuotientGroup.mk' N) ≤ N :=
+    le_sSup (show M.comap (QuotientGroup.mk' N) ∈ {K : Subgroup L | K.Normal ∧ IsPGroup 2 K} from
+      ⟨inferInstance, hMp⟩)
+  rw [eq_bot_iff]
+  intro m hm
+  obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective m
+  have hl : l ∈ M.comap (QuotientGroup.mk' N) := hm
+  exact (QuotientGroup.eq_one_iff l).2 (hle hl)
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+
+public theorem a1b4_pCore_quotient_pCore_eq_bot {H : Type*} [Group H] {p : ℕ} :
+    CFSG.pCore p (H ⧸ CFSG.pCore p H) = ⊥ := by
+  set N : Subgroup H := CFSG.pCore p H with hN
+  set K : Subgroup H := (CFSG.pCore p (H ⧸ N)).comap (QuotientGroup.mk' N) with hK
+  have hKp : IsPGroup p K := by
+    rintro ⟨k, hk⟩
+    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := H ⧸ N) (p := p)) ⟨_, hk⟩
+    have h1 : k ^ p ^ a ∈ N := by
+      have := congrArg Subtype.val ha
+      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
+      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
+    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := H) (p := p)) ⟨_, h1⟩
+    refine ⟨a + b, Subtype.ext ?_⟩
+    have := congrArg Subtype.val hb
+    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
+    rw [pow_add, pow_mul]
+    exact this
+  have hKN : K ≤ N := le_sSup ⟨inferInstance, hKp⟩
+  rw [eq_bot_iff]
+  intro x hx
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
+  have hy : y ∈ N := hKN hx
+  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+  exact hy
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.SmithC27
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem card_quot_eq_of_surj {K : Subgroup G} {Q : Type*} [Group Q] (φ : ↥K →* Q)
+    (hφ : Function.Surjective φ) (hker : φ.ker = CFSG.pCore 2 ↥K) :
+    Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = Nat.card Q :=
+  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
+    (QuotientGroup.quotientKerEquivOfSurjective φ hφ)).toEquiv
+
+end CFSG.Quasithin.SmithC27
+
+namespace CFSG.Quasithin.B69
+open CFSG.Open
+open scoped commutatorElement
+variable {V : Type} [CommGroup V] [Finite V]
+
+public theorem component_le_twoResidual {X L : Subgroup (MulAut V)} (hL : CFSG.Open.IsComponentOf L X) :
+    L ≤ twoResidual X := by
+  have hLperf : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hL.2.2.1
+  have hcomm : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.1 hLperf
+  have hperf : Group.IsPerfect ↥(L.subgroupOf X) := by
+    rw [Subgroup.isPerfect_iff]
+    apply Subgroup.map_injective X.subtype_injective
+    rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hL.1, hcomm]
+  have h1 : L.subgroupOf X ≤ twoResidual (⊤ : Subgroup ↥X) := B6.perfect_le_twoResidual
+  rw [B6.twoResidual_top_eq_subgroupOf] at h1
+  intro l hl
+  have := h1 (Subgroup.mem_subgroupOf.2 hl : (⟨l, hL.1 hl⟩ : ↥X) ∈ L.subgroupOf X)
+  exact Subgroup.mem_subgroupOf.1 this
+
+end CFSG.Quasithin.B69
+
+namespace CFSG.Quasithin.F6.PushS3
+open Subgroup
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type*} [Group G] {P : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.F112R.St84.f112_charTwo_top (hP : CharTwo P) : CharTwo (⊤ : Subgroup ↥P) := by
+  intro x hx
+  rw [CFSG.Quasithin.B6.pCoreOf_top] at hx ⊢
+  have hxc : (x : G) ∈ Subgroup.centralizer ((CFSG.Open.pCoreOf 2 P : Subgroup G) : Set G) := by
+    rw [Subgroup.mem_centralizer_iff]
+    rintro _ ⟨q, hq, rfl⟩
+    have := Subgroup.mem_centralizer_iff.mp hx.2 q hq
+    exact congrArg Subtype.val this
+  obtain ⟨y, hy, hyx⟩ := hP ⟨x.2, hxc⟩
+  have : y = x := Subtype.ext hyx
+  rwa [this] at hy
+
+end CFSG.Quasithin.F6.PushS3
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49
+
+public theorem pCore_alt5_eq_bot : CFSG.pCore 2 (alternatingGroup (Fin 5)) = ⊥ := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+  have : Group.IsPerfect (alternatingGroup (Fin 5)) :=
+    Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top (α := Fin 5) (by simp))
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
+      (CFSG.pCore 2 (alternatingGroup (Fin 5))) with h | h
+  · exact h
+  · exfalso
+    have hP : IsPGroup 2 (alternatingGroup (Fin 5)) := by
+      have hpc := CFSG.pCore_isPGroup (p := 2) (G := alternatingGroup (Fin 5))
+      rw [h] at hpc
+      exact hpc.of_equiv Subgroup.topEquiv
+    have : Group.IsNilpotent (alternatingGroup (Fin 5)) := hP.isNilpotent
+    exact Group.IsPerfect.not_isSolvable (alternatingGroup (Fin 5)) inferInstance
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {p : ℕ}
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.uc22r3e5c_pCoreOf_le_of_sylow {N S : Subgroup G} (hS : CFSG.QuasithinUnique.IsSylowTwoOf S N) :
+    pCoreOf 2 N ≤ S := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨hSN, hS2, hSi⟩ := hS
+  let P2 : Sylow 2 ↥N := (hS2.comap_subtype : IsPGroup 2 (S.subgroupOf N)).toSylow hSi
+  have h1 : CFSG.pCore 2 ↥N ≤ (P2 : Subgroup ↥N) :=
+    (CFSG.pCore_isPGroup (p := 2) (G := ↥N)).le_sylow_of_normal P2
+  have h2 : (CFSG.pCore 2 ↥N).map N.subtype ≤ (S.subgroupOf N).map N.subtype :=
+    Subgroup.map_mono h1
+  rwa [Subgroup.map_subgroupOf_eq_of_le hSN] at h2
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.C421
+
+public theorem two_dvd_card_of_isQuasisimple {Q : Type} [Group Q] [Finite Q]
+    (hQ : CFSG.IsQuasisimple Q) : 2 ∣ Nat.card Q := by
+  by_contra h
+  have hodd : Odd (Nat.card Q) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h)
+  have : Group.IsSolvable Q := CFSG.FeitThompson.isSolvable_of_odd_natCard Q hodd
+  have : Nontrivial Q := CFSG.LocalCores.isQuasisimple_nontrivial hQ
+  have : Group.IsPerfect Q := hQ.1
+  exact Group.IsPerfect.not_isSolvable Q inferInstance
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.C421
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open CFSG.Open
+open Subgroup
+
+public theorem k1471s3_surjective {G : Type} [Group G] {L C : Subgroup G} (hCL : C ≤ L)
+    (hL : L = C ⊔ pCoreOf 2 L) :
+    Function.Surjective
+      ((QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion hCL)) := by
+  have hsup : C.subgroupOf L ⊔ CFSG.pCore 2 ↥L = ⊤ := by
+    have h := congrArg (fun K : Subgroup G => K.subgroupOf L) hL.symm
+    simp only [Subgroup.subgroupOf_self] at h
+    rwa [Subgroup.subgroupOf_sup hCL (RankThreeUC.Section5.uc59_pCoreOf_le 2 L), CFSG.openPCoreOf_subgroupOf] at h
+  have hbot : (CFSG.pCore 2 ↥L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) = ⊥ :=
+    (Subgroup.map_eq_bot_iff _).mpr (le_of_eq (QuotientGroup.ker_mk' _).symm)
+  have hmap : (C.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) = ⊤ := by
+    have h := congrArg (Subgroup.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) hsup
+    rwa [Subgroup.map_sup, hbot, sup_bot_eq, Subgroup.map_top,
+      MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective _)] at h
+  intro b
+  have hb : b ∈ (C.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) := by
+    rw [hmap]
+    exact Subgroup.mem_top b
+  obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hb
+  exact ⟨⟨k, Subgroup.mem_subgroupOf.mp hk⟩, rfl⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

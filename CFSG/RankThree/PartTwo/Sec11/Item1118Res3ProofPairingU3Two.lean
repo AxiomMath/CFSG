@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item219LieProofD4U2
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofPairingU3Sc
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofPairingU3Cent
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofPairingU3Zs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -126,7 +127,7 @@ theorem d4PairingTransTwo_of_mod_two
   have hy : ∀ x : R, (⟨c₀ * d * c₀⁻¹, hyR⟩ : R) * x = x * ⟨c₀ * d * c₀⁻¹, hyR⟩ := fun x =>
     Subtype.ext (Subgroup.mem_centralizer_iff.1 (hRC x.2) (c₀ * d * c₀⁻¹) (Set.mem_singleton _))
   have hyc3 : (c₀ * d * c₀⁻¹) ^ 3 = 1 := by
-    rw [Item1118Res3ProofU3Main.conj_pow_eq_conj, hd3, mul_one, mul_inv_cancel]
+    rw [conj_pow_W, hd3, mul_one, mul_inv_cancel]
   have hy3 : (⟨c₀ * d * c₀⁻¹, hyR⟩ : R) ^ 3 = 1 :=
     Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hyc3)
   have hy1 : (⟨c₀ * d * c₀⁻¹, hyR⟩ : R) ≠ 1 := fun h => hd1 (by
@@ -134,7 +135,7 @@ theorem d4PairingTransTwo_of_mod_two
     calc d = c₀⁻¹ * (c₀ * d * c₀⁻¹) * c₀ := by group
       _ = 1 := by rw [h']; group)
   have hcc3 : (c₀ * c * c₀⁻¹) ^ 3 = 1 := by
-    rw [Item1118Res3ProofU3Main.conj_pow_eq_conj, hc3, mul_one, mul_inv_cancel]
+    rw [conj_pow_W, hc3, mul_one, mul_inv_cancel]
   have hcR3 : (⟨c₀ * c * c₀⁻¹, hcR⟩ : R) ^ 3 = 1 :=
     Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hcc3)
   have hcR1 : (⟨c₀ * c * c₀⁻¹, hcR⟩ : R) ≠ 1 := fun h => hc1 (by
@@ -185,7 +186,7 @@ theorem d4PairingTransTwo_of_mod_two
           exact h'
         calc c = c₀⁻¹ * (c₀ * c * c₀⁻¹) * c₀ := by group
           _ = c₀⁻¹ * (c₀ * d * c₀⁻¹) ^ 2 * c₀ := by rw [e2]
-          _ = d ^ 2 := by rw [Item1118Res3ProofU3Main.conj_pow_eq_conj]; group
+          _ = d ^ 2 := by rw [conj_pow_W]; group
     have hcS' : c ∈ S := by
       rcases hcd' with h | h
       · rw [h]; exact hd

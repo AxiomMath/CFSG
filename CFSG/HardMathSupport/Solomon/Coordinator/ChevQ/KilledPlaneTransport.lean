@@ -135,13 +135,6 @@ theorem exists_kernelBlocks_conj {S S' : Set (Fin τ.rank → ℤ)} {t w' : Weyl
   obtain ⟨B, hB⟩ := h
   exact ⟨B.conj t hS' hS, B.conj_cyclic hS' hS hB⟩
 
-private theorem iform_neg_left (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  have h := iform_smul_left (-1) x y
-  rwa [neg_one_smul, neg_one_mul] at h
-
-private theorem iform_neg_right (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [iform_comm, iform_neg_left, iform_comm]
-
 theorem CyclicTriple.conj {S S' : Set (Fin τ.rank → ℤ)} {w' t : WeylGroup τ}
     (h : CyclicTriple τ S' w') (hS : ∀ α, α ∈ S ↔ t⁻¹ • α ∈ S') :
     CyclicTriple τ S (t * w' * t⁻¹) := by
@@ -171,7 +164,7 @@ theorem exists_kernelBlocks_of_cyclicTriple {S : Set (Fin τ.rank → ℤ)} {w :
       rw [e] at this
       exact (hpos j').ne' this
     · have := horth j j' hjj'
-      rw [e, iform_neg_left] at this
+      rw [e, Timmesfeld.CrossChar.iform_neg_fst] at this
       have := hpos j'
       omega
   have hmem : ∀ j, γ j ∈ S ∧ -γ j ∈ S := fun j =>
@@ -214,7 +207,7 @@ theorem exists_kernelBlocks_of_cyclicTriple {S : Set (Fin τ.rank → ℤ)} {w :
   · rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hα hδ
     have h0 := horth j j' hjj'
     rcases hα with rfl | rfl <;> rcases hδ with rfl | rfl <;>
-      simp only [iform_neg_left, iform_neg_right, h0, neg_zero]
+      simp only [Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero]
   · rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hα hδ
     have hr : rootReflection (γ j) ∈ Subgroup.closure (rootReflection '' S) :=
       Subgroup.subset_closure ⟨γ j, (hmem j).1, rfl⟩

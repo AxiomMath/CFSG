@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.PSLnAlt8Blocks
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.PSLnPlane
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -47,20 +48,6 @@ theorem isPGroup_altA0 :
     exact ((Commute.zpow_right (altC_comm : Commute altC1 altC2) n).eq).symm
   rw [Subgroup.zpowers_le]
   exact Subgroup.centralizer_le_normalizer _ hmem
-
-theorem card_perm_eight : Nat.card (Perm (Fin 8)) = 40320 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
-
-theorem factorization_perm_eight : (Nat.card (Perm (Fin 8))).factorization 3 = 2 := by
-  rw [card_perm_eight]
-  have h : (40320 : ℕ) = 3 ^ 2 * 4480 := by norm_num
-  have h1 : (3 ^ 2 : ℕ).factorization 3 = 2 := by
-    rw [Nat.Prime.factorization_pow Nat.prime_three]
-    simp
-  have h2 : (4480 : ℕ).factorization 3 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  rw [h, Nat.factorization_mul_apply_of_coprime (by norm_num), h1, h2]
 
 theorem alt8Init_comm : ∀ t ∈ alt8Init,
     altC1 * cycT t = cycT t * altC1 ∨ altC2 * cycT t = cycT t * altC2 := by decide +kernel

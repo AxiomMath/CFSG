@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FD4
 public import CFSG.CGT.T75P.A8ExclPGL
 public import CFSG.ClassicalInvolution.AschTight.S19GD4Inv
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87D4Out
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -29,7 +32,7 @@ theorem center_eq_bot_fd4 {Y : Type} [Group Y] {p f : ℕ} (hp : p.Prime) (hp2 :
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card .D4 hp hf htw
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
     odd_triality_exact_automorphism_normal_form hp hp2 hf M hM σ hσ
-  exact center_eq_bot_of_mulEquiv_target e hZ
+  exact center_bot_of_mulEquiv e hZ
 
 theorem exists_ne_fd4 {Y : Type} [Group Y] [IsSimpleGroup Y] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hf : 1 ≤ f) (hLie : LieModel Y .trialityD4 0 p f) :
@@ -54,9 +57,9 @@ theorem card_le_eight_fd4 {Y : Type} [Group Y] {p f : ℕ} (hp : p.Prime) (hp2 :
   obtain ⟨φ⟩ := exists_equiv_concrete hp2 hL
   obtain ⟨hσ, hK, hC₀, hgF, -, hoddF⟩ := d4_model_data (p := p) hp2 hf
   have h2 : (2 : fixedField (sig0 p f)) ≠ 0 :=
-    CFSG.ClassicalInvolution.Disconnected.AschTight.S19F.two_ne_zero_of_odd hoddF
+    two_ne_zero_of_odd_card' hoddF
   have hle := CFSG.CGT.T75P.a8x_card_le_eight_of_chart
-    (CFSG.RankThree.PartOne.ringChar_ne_two_of_odd_card hoddF) (slLong _ hσ) (slLong_injective hσ)
+    (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hoddF) (slLong _ hσ) (slLong_injective hσ)
     (tauL_mul_self hσ) (tauL_ne_one hσ hK)
     (fun x y hx hy hx1 hy1 =>
       CFSG.ClassicalInvolution.Balance.Bootstrap.trialityD4_involutions_conj hp2 hf hx hy hx1 hy1)
@@ -79,7 +82,7 @@ theorem not_kindFactorAll_fd4 {k : Kind} (hk : IsClassicalKind k) {Y : Type} [Gr
 theorem admRank3_fd4 {k : Kind} (hk : IsClassicalKind k) {Y : Type} [Group Y] [Finite Y]
     {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hp2 : p ≠ 2) (hLie : LieModel Y .trialityD4 0 p f) :
     AdmRank3 k Y := by
-  refine admRank3_of_inner (conj_injective_of_center (center_eq_bot_fd4 hp hp2 hf hLie))
+  refine admRank3_of_inner (conj_inj_of_center_bot (center_eq_bot_fd4 hp hp2 hf hLie))
     (fun W hW => ?_) fun x hxx hnot => ?_
   · have := hW
     refine card_le_eight_fd4 hp hp2 hf hLie W fun x hx => ?_
@@ -88,7 +91,7 @@ theorem admRank3_fd4 {k : Kind} (hk : IsClassicalKind k) {Y : Type} [Group Y] [F
   · obtain ⟨e', he', hs, hnab, hm⟩ :=
       td4_outer_involution_fixed hp hp2 hf hLie x (by rw [sq]; exact hxx) hnot
     exact not_admAut_of_le (K := fixedSubgroupFCP x) (fun y hy => hy)
-      (not_isSolvable_of_exists_ne hnab)
+      (mcl_not_solvable_of_simple hnab)
       (not_kindFactorAll_of_not_kindFactor hk (td4_bad_of_model hnab hp hp2 he' hm))
 
 end RkD4

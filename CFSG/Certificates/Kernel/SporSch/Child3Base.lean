@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.SporSch.MathieuOC2Sound
 public import CFSG.Sporadic.Schreier.PairWords
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.BfsPinBaseSound
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -58,14 +61,6 @@ theorem repKB_facts {j : Nat} (h : repKB n w GP GIP g CS OFF CI E P L K S SI N c
     simp only [bAnd_iff, Nat.blt_eq] at this
     exact ⟨this.1, this.2.1⟩
 
-theorem getD_mem_closure {m : Nat} (T : List (Equiv.Perm (Fin m))) (i : Nat) :
-    T.getD i 1 ∈ Subgroup.closure {x | x ∈ T} := by
-  by_cases hi : i < T.length
-  · rw [List.getD_eq_getElem _ _ hi]
-    exact Subgroup.subset_closure (List.getElem_mem hi)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    exact Subgroup.one_mem _
-
 theorem evalCodes_mem_closure {m : Nat} (T : List (Equiv.Perm (Fin m))) :
     ∀ wd : List Int, evalCodes T wd ∈ Subgroup.closure {x | x ∈ T}
   | [] => Subgroup.one_mem _
@@ -87,12 +82,6 @@ theorem getD_map_evalCodes_mem {m : Nat} (T : List (Equiv.Perm (Fin m))) (W : Li
 section Base
 
 variable {H : Subgroup (Equiv.Perm (Fin n))} {gs reps : List (Equiv.Perm (Fin n))}
-
-theorem pg_of_img {y : Equiv.Perm (Fin n)} {Y : Nat} (hy : imageList y = (unpack n w Y).toList)
-    (i : Fin n) : ((y i : Fin n) : Nat) = pg w (mask w) Y i := by
-  have hl : i.val < (imageList y).length := by simp [imageList]
-  have e := List.getElem_of_eq hy hl
-  simpa [imageList, unpack] using e
 
 theorem eq_of_base_pg (hF : BaseFaithful H bs) {x z : Equiv.Perm (Fin n)} (hx : x ∈ H) (hz : z ∈ H)
     {X Z : Nat} (hX : imageList x = (unpack n w X).toList)
@@ -133,7 +122,7 @@ theorem mem_of_repKB : ∀ j < N, ∃ x ∈ H, imageList x = (unpack n w (E j)).
       refine ⟨gs.getD (L j) 1 * y * (gs.getD (L j) 1)⁻¹,
         H.mul_mem (H.mul_mem hgm hy) (H.inv_mem hgm), ?_⟩
       rw [← hc]
-      exact mulK_rep hsz (mulK_rep hsz hgi hyi) (invK_rep hgi (hp _ hL))
+      exact SporSch.MOC.mulK_rep' hsz (SporSch.MOC.mulK_rep' hsz hgi hyi) (SporSch.MOC.invK_rep' hgi (hp _ hL))
 
 theorem repK_of_repKB
     (hgc : ∀ l < g, canonK n w (mask w) (n * w) (GP l) = true ∧
@@ -150,13 +139,13 @@ theorem repK_of_repKB
     have hN : lget OFF (CI j) + K (g * j + l) < N := by
       have := sum_take_le CS (CI j + 1)
       rw [sum_take_succ' CS h1] at this
-      rw [lget_eq CS] at hq
+      rw [E3.lget_eq3 CS] at hq
       rw [ho _ h1]
       omega
     obtain ⟨x, hx, hxi⟩ := hM _ hN
     obtain ⟨y, hy, hyi⟩ := hM j hj
     obtain ⟨hgi, hgm⟩ := hg l hl
-    have hzi := mulK_rep hsz (mulK_rep hsz hgi hyi) (invK_rep hgi (hp l hl))
+    have hzi := SporSch.MOC.mulK_rep' hsz (SporSch.MOC.mulK_rep' hsz hgi hyi) (SporSch.MOC.invK_rep' hgi (hp l hl))
     obtain ⟨hn24, hw, hX0, -⟩ := PF.canon_facts (repKB_facts (h _ hN)).2.2.2.1
     obtain ⟨-, -, -, hGr⟩ := PF.canon_facts (hgc l hl).2
     have hn : n < 2 ^ 32 := by omega

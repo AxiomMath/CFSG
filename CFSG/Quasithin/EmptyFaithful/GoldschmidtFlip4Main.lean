@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFlip4Cuts
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFlip4Cent
 public import CFSG.Quasithin.EmptyFaithful.S151S0
 public import CFSG.Quasithin.EmptyFaithful.T1515eA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -42,7 +43,7 @@ theorem flip4_star_all {G : Type} [Group G] [Finite G] (h37 : A37ForSQTK) (h38 :
       sqtkGroup_of_pCoreOf_ne_bot hq.qtke hq.simple hq.nonabelian hpc
     exact eq_oPrimeResidualOf_three_of_exclusion hF h36 h38 hH hc.hL.comp hc.hL.quasi e hS'
   have hYL : oPrimeResidualOf 3 (M ⊓ g1_1516 Z₁) ≤ L :=
-    hLeq ▸ oPrimeResidualOf_mono1516 3 (inf_le_right : M ⊓ g1_1516 Z₁ ≤ g1_1516 Z₁)
+    hLeq ▸ S152U.oPrimeResidualOf_mono_aux 3 (inf_le_right : M ⊓ g1_1516 Z₁ ≤ g1_1516 Z₁)
   have hYM : oPrimeResidualOf 3 (M ⊓ g1_1516 Z₁) ≤ M :=
     (Subgroup.closure_le M).mpr fun _ hx => hx.1.1
   have hYK : oPrimeResidualOf 3 (M ⊓ g1_1516 Z₁) ≤ M ⊓ L := le_inf hYM hYL
@@ -50,9 +51,9 @@ theorem flip4_star_all {G : Type} [Group G] [Finite G] (h37 : A37ForSQTK) (h38 :
   have hSM : S ≤ M := (s1516_le T Z₁).trans hMf.1.1.2
   have hSMZ : S ≤ mZ1516 Mc Z₁ := s1516_le_mZ1516 hc.h18
   have hKS : S ≤ Subgroup.normalizer ((M ⊓ L : Subgroup G) : Set G) := fun s hs =>
-    zb_mem_normalizer_inf (Subgroup.le_normalizer (hSM hs)) (hSN hs)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSM hs)) (hSN hs)
   have hMLS : S ≤ Subgroup.normalizer ((mZ1516 Mc Z₁ ⊓ L : Subgroup G) : Set G) := fun s hs =>
-    zb_mem_normalizer_inf (Subgroup.le_normalizer (hSMZ hs)) (hSN hs)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSMZ hs)) (hSN hs)
   have hBK : S ⊓ L ≤ M ⊓ L := le_inf (inf_le_left.trans hSM) inf_le_right
   have hBM : S ⊓ L ≤ mZ1516 Mc Z₁ ⊓ L := le_inf (inf_le_left.trans hSMZ) inf_le_right
   have hKL' : M ⊓ L ≠ L := fun h => hc.h20.one (by rw [← h]; exact inf_le_left)

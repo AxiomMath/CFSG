@@ -202,3 +202,15 @@ structure L34Config {G : Type} [Group G] [Finite G] (M A T R H' : Subgroup G) : 
               Subgroup.normalizer (A : Set G) ≤ M
 
 end CFSG.LocalAnalysis.RankThreeUC.S15
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.R1511C
+
+public theorem isLThreeTwoPow_of_equiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
+    (h : IsLThreeTwoPow S') : IsLThreeTwoPow S := by
+  rcases h with ⟨d, hd, ⟨e'⟩⟩ | ⟨d, hd, ⟨e'⟩⟩
+  · exact Or.inl ⟨d, hd, ⟨e.trans e'⟩⟩
+  · exact Or.inr ⟨d, hd, ⟨e.trans e'⟩⟩
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.R1511C

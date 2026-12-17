@@ -21,6 +21,9 @@ public import CFSG.RankThree.PartOne.FOC.CompCommutator
 public import CFSG.RankThree.PartOne.KC.OrthogonalAnchoredGeneration
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Logic.Equiv.Fin.Rotate
+import CFSG.Shared.LieType.SeitzGeneration.HeisTorusU87Arith
 
 public section
 
@@ -32,131 +35,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K] [Finite K] [CharP K 2]
   {E : QuadExt F K (unitaryInvolution K 2 1)}
-
-private theorem oaK_viaEmbedding_castSucc {m : ℕ} (σ : Equiv.Perm (Fin m)) (i : Fin m) :
-    (Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin m ↪ Fin (m + 1)) σ) (Fin.castSucc i) =
-      Fin.castSucc (σ i) := by
-  rw [Equiv.Perm.viaEmbeddingHom_apply]
-  exact Equiv.Perm.viaEmbedding_apply σ Fin.castSuccEmb i
-
-private theorem oaK_finRotate_castSucc {k : ℕ} {j : Fin (k + 3)}
-    (hj : j ≠ Fin.last (k + 2)) :
-    finRotate (k + 4) (Fin.castSucc j) = Fin.castSucc (finRotate (k + 3) j) := by
-  apply Fin.ext
-  rw [coe_finRotate (i := Fin.castSucc j)]
-  simp only [Fin.val_castSucc]
-  rw [coe_finRotate (i := j)]
-  rw [ite_eq_right (Fin.castSucc_ne_last j), ite_eq_right hj]
-
-private theorem oaK_finRotate_castSucc_last {k : ℕ} :
-    finRotate (k + 4) (Fin.castSucc (Fin.last (k + 2))) = Fin.last (k + 3) := by
-  exact finRotate_of_lt (n := k + 3) (k := k + 2) (by omega : k + 2 < k + 3)
-
-private theorem oaK_pi₂'_castSucc_of_ne_last {k n : ℕ} {π₁' π₂' : Fin (k + 4) ≃ Fin n}
-    (hπ₂' : π₂' = (finRotate (k + 4)).trans π₁') {j : Fin (k + 3)}
-    (hj : j ≠ Fin.last (k + 2)) :
-    π₂' (Fin.castSucc j) = π₁' (Fin.castSucc (finRotate (k + 3) j)) := by
-  rw [hπ₂', Equiv.trans_apply, oaK_finRotate_castSucc hj]
-
-private theorem oaK_pi₂'_castSucc_last {k n : ℕ} {π₁' π₂' : Fin (k + 4) ≃ Fin n}
-    (hπ₂' : π₂' = (finRotate (k + 4)).trans π₁') :
-    π₂' (Fin.castSucc (Fin.last (k + 2))) = π₁' (Fin.last (k + 3)) := by
-  rw [hπ₂', Equiv.trans_apply, oaK_finRotate_castSucc_last]
-
-private theorem oaK_image_via {k n : ℕ} {π π' : Fin (k + 4) ≃ Fin n}
-    {σ : Equiv.Perm (Fin (k + 3))}
-    (hπ : π' =
-      (Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin (k + 3) ↪ Fin (k + 4)) σ).trans π)
-    (P : Finset (Fin (k + 3))) :
-    (fun i => π i.castSucc) '' ((P.image σ : Finset (Fin (k + 3))) : Set (Fin (k + 3))) =
-      (fun i => π' i.castSucc) '' (P : Set (Fin (k + 3))) := by
-  rw [Finset.coe_image, Set.image_image]
-  congr 1
-  funext i
-  rw [hπ]
-  change π (Fin.castSucc (σ i)) =
-    π ((Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin (k + 3) ↪ Fin (k + 4)) σ)
-      (Fin.castSucc i))
-  rw [show (Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin (k + 3) ↪ Fin (k + 4)) σ)
-      (Fin.castSucc i) = Fin.castSucc (σ i) from by
-    rw [Equiv.Perm.viaEmbeddingHom_apply, ← Fin.castSuccEmb_apply i,
-      Equiv.Perm.viaEmbedding_apply, Fin.castSuccEmb_apply]]
-
-private theorem oaK_image_rot {k n : ℕ} {π₁' π₂' : Fin (k + 4) ≃ Fin n}
-    (hπ₂' : π₂' = (finRotate (k + 4)).trans π₁') {P : Finset (Fin (k + 3))}
-    (hP : P ⊆ Finset.univ.erase (0 : Fin (k + 3))) :
-    (fun i => π₁' i.castSucc) '' (P : Set (Fin (k + 3))) =
-      (fun j => π₂' j.castSucc) ''
-        ((P.image (finRotate (k + 3)).symm : Finset (Fin (k + 3))) : Set (Fin (k + 3))) := by
-  have hsymm_ne : ∀ i : Fin (k + 3), i ≠ 0 →
-      (finRotate (k + 3)).symm i ≠ Fin.last (k + 2) := by
-    intro i hi hlast
-    apply hi
-    calc i = (finRotate (k + 3)) ((finRotate (k + 3)).symm i) :=
-          (Equiv.apply_symm_apply _ i).symm
-      _ = (finRotate (k + 3)) (Fin.last (k + 2)) := by rw [hlast]
-      _ = 0 := finRotate_last
-  have hi0_of_mem : ∀ {i : Fin (k + 3)}, i ∈ P → i ≠ 0 := by
-    intro i hi
-    have h := hP (by simpa using hi)
-    simpa using h
-  ext x
-  constructor
-  · rintro ⟨i, hi, rfl⟩
-    refine ⟨(finRotate (k + 3)).symm i, ?_, ?_⟩
-    · rw [Finset.mem_coe, Finset.mem_image]
-      exact ⟨i, by simpa using hi, rfl⟩
-    · change π₂' (Fin.castSucc ((finRotate (k + 3)).symm i)) = π₁' (Fin.castSucc i)
-      rw [oaK_pi₂'_castSucc_of_ne_last hπ₂' (hsymm_ne i (hi0_of_mem hi)),
-        Equiv.apply_symm_apply]
-  · rintro ⟨j, hj, rfl⟩
-    rw [Finset.mem_coe, Finset.mem_image] at hj
-    obtain ⟨i, hi, rfl⟩ := hj
-    refine ⟨i, by simpa using hi, ?_⟩
-    change π₁' (Fin.castSucc i) = π₂' (Fin.castSucc ((finRotate (k + 3)).symm i))
-    rw [oaK_pi₂'_castSucc_of_ne_last hπ₂' (hsymm_ne i (hi0_of_mem hi)),
-      Equiv.apply_symm_apply]
-
-private theorem oaK_image_rot' {k n : ℕ} {π₁' π₂' : Fin (k + 4) ≃ Fin n}
-    (hπ₂' : π₂' = (finRotate (k + 4)).trans π₁') {P : Finset (Fin (k + 3))}
-    (hP : P ⊆ Finset.univ.erase (Fin.last (k + 2))) :
-    (fun j => π₂' j.castSucc) '' (P : Set (Fin (k + 3))) =
-      (fun i => π₁' i.castSucc) ''
-        ((P.image (finRotate (k + 3)) : Finset (Fin (k + 3))) : Set (Fin (k + 3))) := by
-  have hjne_of_mem : ∀ {j : Fin (k + 3)}, j ∈ P → j ≠ Fin.last (k + 2) := by
-    intro j hj
-    have h := hP (by simpa using hj)
-    simpa using h
-  ext x
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    refine ⟨finRotate (k + 3) j, ?_, ?_⟩
-    · rw [Finset.mem_coe, Finset.mem_image]
-      exact ⟨j, by simpa using hj, rfl⟩
-    · change π₁' (Fin.castSucc (finRotate (k + 3) j)) = π₂' (Fin.castSucc j)
-      rw [oaK_pi₂'_castSucc_of_ne_last hπ₂' (hjne_of_mem hj)]
-  · rintro ⟨i, hi, rfl⟩
-    rw [Finset.mem_coe, Finset.mem_image] at hi
-    obtain ⟨j, hj, rfl⟩ := hi
-    refine ⟨j, by simpa using hj, ?_⟩
-    change π₂' (Fin.castSucc j) = π₁' (Fin.castSucc (finRotate (k + 3) j))
-    rw [oaK_pi₂'_castSucc_of_ne_last hπ₂' (hjne_of_mem hj)]
-
-private theorem oaK_map_normBlock_conj {F K : Type} [Field F] [Field K] [Algebra F K]
-    [Finite K] [CharP K 2] {f : ℕ} (E : QuadExt F K (unitaryInvolution K 2 f))
-    {G : Type} [Group G] {n : ℕ} (hn : 3 ≤ n) (σ : Equiv.Perm (Fin n))
-    (P : Finset (Fin n)) (κ : normOmega E n →* G) :
-    (normBlock E n P).map (κ.comp (MulAut.conj (normPerm E hn σ)).toMonoidHom) =
-      (normBlock E n (P.image σ)).map κ := by
-  rw [← Subgroup.map_map]
-  rw [map_normBlock_normPerm]
-
-private theorem oaK_image_erase_finRotate {k : ℕ} :
-    (Finset.univ.erase (Fin.last (k + 2))).image (finRotate (k + 3)) =
-      Finset.univ.erase (0 : Fin (k + 3)) := by
-  rw [Finset.image_erase (Equiv.injective (finRotate (k + 3)))]
-  rw [Finset.image_univ_equiv]
-  rw [finRotate_last]
 
 theorem GGSecFiveBPermOmKFrame.exists_overlap_calibration {G : Type} [Group G]
     {Bs X₁ X₂ : Subgroup G} {n k : ℕ} {eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod 3))}
@@ -204,7 +82,7 @@ theorem GGSecFiveBPermOmKFrame.exists_overlap_calibration {G : Type} [Group G]
   let κ₁' : normOmega E (k + 3) →* G :=
     κ₁.comp (MulAut.conj (normPerm E (by omega : 3 ≤ k + 3) σ₁)).toMonoidHom
   have h₁' : GGSecFiveBPermOmKFrame E Bs X₁ eta π₁' κ₁' χ :=
-    h₁.comp_normPerm (by omega) (oaK_viaEmbedding_castSucc σ₁)
+    h₁.comp_normPerm (by omega) (oaG_viaEmbedding_castSucc σ₁)
   have hvE₁ : (Equiv.Perm.viaEmbeddingHom (Fin.castSuccEmb : Fin (k + 3) ↪ Fin (k + 4))
       σ₁) (0 : Fin (k + 4)) = Fin.castSucc j₁ := by
     rw [Equiv.Perm.viaEmbeddingHom_apply]
@@ -259,7 +137,7 @@ theorem GGSecFiveBPermOmKFrame.exists_overlap_calibration {G : Type} [Group G]
     κ₂.comp (MulAut.conj (normPerm E (by omega : 3 ≤ k + 3) σ₂)).toMonoidHom
   have h₂' : GGSecFiveBPermOmKFrame E Bs X₂ eta π₂' κ₂' χ := by
     rw [hπ₂eq]
-    exact h₂.comp_normPerm (by omega) (oaK_viaEmbedding_castSucc σ₂)
+    exact h₂.comp_normPerm (by omega) (oaG_viaEmbedding_castSucc σ₂)
   let S₁ : Finset (Fin (k + 3)) := Finset.univ.erase 0
   let S₂ : Finset (Fin (k + 3)) := Finset.univ.erase (Fin.last (k + 2))
   have hcardS₁ : 2 ≤ S₁.card := by
@@ -308,16 +186,16 @@ theorem GGSecFiveBPermOmKFrame.exists_overlap_calibration {G : Type} [Group G]
             Set (Fin (k + 3))) =
           (fun j => π₂ j.castSucc) '' ((P₂.image σ₂ : Finset (Fin (k + 3))) :
             Set (Fin (k + 3))) := by
-        rw [oaK_image_via (π := π₁) (π' := π₁') (σ := σ₁) rfl P,
-          oaK_image_via (π := π₂) (π' := π₂') (σ := σ₂) hπ₂eq P₂]
-        exact oaK_image_rot (π₁' := π₁') (π₂' := π₂') rfl (by simpa [S₁] using hPS)
+        rw [oaG_image_via (π := π₁) (π' := π₁') (σ := σ₁) rfl P,
+          oaG_image_via (π := π₂) (π' := π₂') (σ := σ₂) hπ₂eq P₂]
+        exact oaG_image_rot (π₁' := π₁') (π₂' := π₂') rfl (by simpa [S₁] using hPS)
       have hpairEq := hpair (P.image σ₁) (P₂.image σ₂) hQ₁card hQ₂card himg
       calc (normBlock E (k + 3) P).map κ₁'
           = (normBlock E (k + 3) (P.image σ₁)).map κ₁ :=
-            oaK_map_normBlock_conj E (by omega : 3 ≤ k + 3) σ₁ P κ₁
+            oaG_map_normBlock_conj E (by omega : 3 ≤ k + 3) σ₁ P κ₁
         _ = (normBlock E (k + 3) (P₂.image σ₂)).map κ₂ := hpairEq
         _ = (normBlock E (k + 3) P₂).map κ₂' :=
-            (oaK_map_normBlock_conj E (by omega : 3 ≤ k + 3) σ₂ P₂ κ₂).symm
+            (oaG_map_normBlock_conj E (by omega : 3 ≤ k + 3) σ₂ P₂ κ₂).symm
         _ ≤ (normBlock E (k + 3) S₂).map κ₂' :=
             Subgroup.map_mono (normBlock_mono E (k + 3) hP₂sub)
     · rw [normBlock_eq_iSup_pairs E (k + 3) S₂ hcardS₂, Subgroup.map_iSup]
@@ -351,16 +229,16 @@ theorem GGSecFiveBPermOmKFrame.exists_overlap_calibration {G : Type} [Group G]
             Set (Fin (k + 3))) =
           (fun j => π₂ j.castSucc) '' ((P.image σ₂ : Finset (Fin (k + 3))) :
             Set (Fin (k + 3))) := by
-        rw [oaK_image_via (π := π₁) (π' := π₁') (σ := σ₁) rfl P₁,
-          oaK_image_via (π := π₂) (π' := π₂') (σ := σ₂) hπ₂eq P]
-        exact (oaK_image_rot' (π₁' := π₁') (π₂' := π₂') rfl (by simpa [S₂] using hPS)).symm
+        rw [oaG_image_via (π := π₁) (π' := π₁') (σ := σ₁) rfl P₁,
+          oaG_image_via (π := π₂) (π' := π₂') (σ := σ₂) hπ₂eq P]
+        exact (oaG_image_rot' (π₁' := π₁') (π₂' := π₂') rfl (by simpa [S₂] using hPS)).symm
       have hpairEq := hpair (P₁.image σ₁) (P.image σ₂) hQ₁card hQ₂card himg
       calc (normBlock E (k + 3) P).map κ₂'
           = (normBlock E (k + 3) (P.image σ₂)).map κ₂ :=
-            oaK_map_normBlock_conj E (by omega : 3 ≤ k + 3) σ₂ P κ₂
+            oaG_map_normBlock_conj E (by omega : 3 ≤ k + 3) σ₂ P κ₂
         _ = (normBlock E (k + 3) (P₁.image σ₁)).map κ₁ := hpairEq.symm
         _ = (normBlock E (k + 3) P₁).map κ₁' :=
-            (oaK_map_normBlock_conj E (by omega : 3 ≤ k + 3) σ₁ P₁ κ₁).symm
+            (oaG_map_normBlock_conj E (by omega : 3 ≤ k + 3) σ₁ P₁ κ₁).symm
         _ ≤ (normBlock E (k + 3) S₁).map κ₁' :=
             Subgroup.map_mono (normBlock_mono E (k + 3) hP₁sub)
   let ι₂ : normOmega E (k + 2) →* normOmega E (k + 3) := normOmegaCast E (by omega)
@@ -376,7 +254,7 @@ theorem GGSecFiveBPermOmKFrame.exists_overlap_calibration {G : Type} [Group G]
     change Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj
       (normPerm E (by omega : 3 ≤ k + 3) (finRotate (k + 3)))) )
       (normBlock E (k + 3) S₂) = _
-    rw [map_normBlock_normPerm, oaK_image_erase_finRotate]
+    rw [map_normBlock_normPerm, oaG_image_erase_finRotate]
   let φ₁ : normOmega E (k + 2) →* G := κ₁'.comp ι₁
   let φ₂ : normOmega E (k + 2) →* G := κ₂'.comp ι₂
   have hφ₁ : Function.Injective φ₁ :=
@@ -475,7 +353,7 @@ theorem GGSecFiveBPermOmKFrame.exists_overlap_calibration {G : Type} [Group G]
               _ = eta b₂ (π₂' (Fin.castSucc ((finRotate (k + 3)).symm y))) :=
                     hb₂coord.symm
               _ = eta b₂ (π₁' (Fin.castSucc y)) := by
-                  rw [oaK_pi₂'_castSucc_of_ne_last rfl hyne, Equiv.apply_symm_apply]
+                  rw [oaG_pi2_castSucc_of_ne_last rfl hyne, Equiv.apply_symm_apply]
         · subst hlast
           have hb₁coord : eta b₁ i0 = 1 := by
             have hb₁X : (b₁ : G) ∈ X₁ := by
@@ -484,7 +362,7 @@ theorem GGSecFiveBPermOmKFrame.exists_overlap_calibration {G : Type} [Group G]
             exact hX₁ b₁ hb₁X
           have hb₂coord : eta b₂ i0 = 1 := by
             have hc : i0 = π₂' (Fin.castSucc (Fin.last (k + 2))) := by
-              rw [oaK_pi₂'_castSucc_last rfl]
+              rw [oaG_pi2_castSucc_last rfl]
               exact hπ₁'_last.symm
             rw [hc]
             have hcoord := h₂'.coords_normPlaneTorus (by omega : 2 ≤ k + 3) hSC ũ

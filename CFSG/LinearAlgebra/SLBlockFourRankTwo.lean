@@ -39,19 +39,19 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
   have hN_apply : ∀ x : ι → F, N x = (r₀ : Matrix ι ι F).mulVec x - x := by
     intro x
     change Matrix.toLin' ((r₀ : Matrix ι ι F) - 1) x = _
-    rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
   have hV_apply : ∀ x : ι → F, V x = (v : Matrix ι ι F).mulVec x := by
     intro x
     change (V : (ι → F) →ₗ[F] (ι → F)) x = _
     rw [show (V : (ι → F) →ₗ[F] (ι → F)) = Matrix.toLin' (v : Matrix ι ι F) from
       Matrix.SpecialLinearGroup.toLin'_to_linearMap v]
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hR_apply : ∀ x : ι → F, R x = (r₀ : Matrix ι ι F).mulVec x := by
     intro x
     change (R : (ι → F) →ₗ[F] (ι → F)) x = _
     rw [show (R : (ι → F) →ₗ[F] (ι → F)) = Matrix.toLin' (r₀ : Matrix ι ι F) from
       Matrix.SpecialLinearGroup.toLin'_to_linearMap r₀]
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hNW : ∀ w ∈ W, N w ∈ W := by
     intro w hw
     rw [hN_apply]
@@ -74,11 +74,11 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
     rw [Module.End.mul_eq_comp,
       show (R : (ι → F) →ₗ[F] (ι → F)) = Matrix.toLin' (r₀ : Matrix ι ι F) from
         Matrix.SpecialLinearGroup.toLin'_to_linearMap r₀,
-      ← Matrix.toLin'_mul, hrr, Matrix.toLin'_one]
+      Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hrr, Matrix.mulVecLin_one]
     rfl
   have hRN : N = (R : (ι → F) →ₗ[F] (ι → F)) - 1 := by
     rw [show N = Matrix.toLin' ((r₀ : Matrix ι ι F) - 1) from rfl, map_sub,
-      Matrix.toLin'_one]
+      Matrix.toLin'_apply' (1 : Matrix ι ι F), Matrix.mulVecLin_one]
     rw [show Matrix.toLin' (r₀ : Matrix ι ι F) = (R : (ι → F) →ₗ[F] (ι → F)) from
       (Matrix.SpecialLinearGroup.toLin'_to_linearMap r₀).symm]
     rfl
@@ -164,8 +164,8 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
         = ((r₀ : Matrix ι ι F) - 1) * (v : Matrix ι ι F) := by
       rw [mul_sub, sub_mul, mul_one, one_mul, hvrM]
     have h := congrArg Matrix.toLin' hm
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, ← Matrix.SpecialLinearGroup.toLin'_to_linearMap v]
-      at h
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul,
+      ← Matrix.SpecialLinearGroup.toLin'_to_linearMap v] at h
     exact h
   have hVN_apply : ∀ x : ι → F, V (N x) = N (V x) := by
     intro x
@@ -334,9 +334,9 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
         exact congrArg (fun e : SpecialLinearGroup F (ι → F) =>
           (e : (ι → F) ≃ₗ[F] (ι → F))) h
       have hy_mat : Matrix.toLin' (y : Matrix ι ι F) = (Y : (ι → F) →ₗ[F] (ι → F)) := by
-        rw [← Matrix.SpecialLinearGroup.toLin'_to_linearMap, hy]
+        rw [Matrix.toLin'_apply', ← Matrix.SpecialLinearGroup.toLin'_to_linearMap, hy]
       have hS_mat : Matrix.toLin' ((y : Matrix ι ι F) - 1) = S := by
-        rw [map_sub, hy_mat, Matrix.toLin'_one, hYlin]
+        rw [map_sub, hy_mat, Matrix.toLin'_apply', Matrix.mulVecLin_one, hYlin]
         exact add_sub_cancel_left _ _
       have h1 : ∀ x : ι → F, Matrix.toLin' ((y : Matrix ι ι F) - 1) x ∈ U := by
         intro x
@@ -425,7 +425,7 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
   have hD_apply : ∀ x : ι → F, D x = V x - x := by
     intro x
     change Matrix.toLin' ((v : Matrix ι ι F) - 1) x = _
-    rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, ← hV_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, ← hV_apply]
   have hD : D = (V : (ι → F) →ₗ[F] (ι → F)) - 1 := LinearMap.ext hD_apply
   have hDU : ∀ u ∈ U, D u = 0 := by
     intro u hu

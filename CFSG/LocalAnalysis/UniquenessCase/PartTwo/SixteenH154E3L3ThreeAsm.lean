@@ -10,10 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem s16h_e3_finite_mulAut (W : Type) [Group W] [Finite W] : Finite (MulAut W) :=
-  Finite.of_injective (fun _f : MulAut W => (_f : W → W))
-    (fun _f _g h => MulEquiv.ext (congrFun h))
-
 private theorem s16h_e3_centerless_elem {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     (hL : IsL3 ↥L 1) : ∀ a ∈ L, (∀ b ∈ L, a * b = b * a) → a = 1 := by
   intro a ha hc
@@ -100,7 +96,7 @@ theorem s16h_e3_l3_three_asm {W : Type} [CommGroup W] [Finite W]
       ∀ e ∈ E, e w = w := by
   intro w hwU hw1
   classical
-  have : Finite (MulAut W) := s16h_e3_finite_mulAut W
+  have : Finite (MulAut W) := quotFiniteMulAut W
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_contra hno
   have hbadw : ∀ E : Subgroup (MulAut W), E ≤ X → IsElemAbelian 3 E →
@@ -326,8 +322,8 @@ theorem s16h_e3_l3_three_asm {W : Type} [CommGroup W] [Finite W]
     · exact Subgroup.zpowers_le.mpr (F.le_x' hyWL')
   have hEab : IsElemAbelian 3 E := by
     apply IsElemAbelian.sup_of_commute
-    · exact isElemAbelian_zpowers hx3
-    · exact isElemAbelian_zpowers hyW3
+    · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3
+    · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyW3
     · intro a ha b hb
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb

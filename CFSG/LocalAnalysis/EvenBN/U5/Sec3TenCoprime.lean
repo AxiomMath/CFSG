@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -11,15 +13,6 @@ open Subgroup
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem s4o_inf_subgroupOf (H K L : Subgroup G) :
-    H.subgroupOf L ⊓ K.subgroupOf L = (H ⊓ K).subgroupOf L := by
-  ext x
-  simp [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-
-theorem s4o_card_subgroupOf {X Y : Subgroup G} (hY : Y ≤ X) :
-    Nat.card ↥(Y.subgroupOf X) = Nat.card ↥Y :=
-  Nat.card_congr (subgroupOfEquivOfLe hY).toEquiv
 
 theorem s4o_card_inf_centralizer_mul {X A B : Subgroup G} (H : Subgroup G)
     (hA : A ≤ X) (hB : B ≤ X) (hAB : A ⊓ B = ⊥)
@@ -181,9 +174,9 @@ theorem s4o_card_mul_card_of_equivariant
         exact Subgroup.mem_subgroupOf.2 hn
       rw [← he, hee, map_mul, hn1, mul_one]
   have hKcard : Nat.card K = Nat.card ↥(X ⊓ centralizer (H : Set G)) :=
-    s4o_card_subgroupOf inf_le_left
+    toAConfig_aux_card inf_le_left
   have hCcard : Nat.card C = Nat.card ↥(A ⊓ centralizer (H : Set G)) :=
-    s4o_card_subgroupOf inf_le_left
+    toAConfig_aux_card inf_le_left
   have h1 : Nat.card (K.map ψ) * Nat.card ↥(ψ.ker ⊓ K) = Nat.card K := by
     rw [← Subgroup.relIndex_ker (K := K) (f := ψ)]
     exact Subgroup.relIndex_mul_card _ _
@@ -194,11 +187,11 @@ theorem s4o_card_mul_card_of_equivariant
   rw [QuotientGroup.ker_mk'] at h2
   rw [hker] at h1
   have h3 : N.subgroupOf X ⊓ K = (N ⊓ centralizer (H : Set G)).subgroupOf X := by
-    rw [hK, s4o_inf_subgroupOf, ← inf_assoc, inf_of_le_left hNX]
+    rw [hK, subgroupOf_inf_subgroupOf, ← inf_assoc, inf_of_le_left hNX]
   have h4 : B.subgroupOf A ⊓ C = (B ⊓ centralizer (H : Set G)).subgroupOf A := by
-    rw [hC, s4o_inf_subgroupOf, ← inf_assoc, inf_of_le_left hBA]
-  rw [h3, s4o_card_subgroupOf (inf_le_left.trans hNX), hKcard] at h1
-  rw [h4, s4o_card_subgroupOf (inf_le_left.trans hBA), hCcard] at h2
+    rw [hC, subgroupOf_inf_subgroupOf, ← inf_assoc, inf_of_le_left hBA]
+  rw [h3, toAConfig_aux_card (inf_le_left.trans hNX), hKcard] at h1
+  rw [h4, toAConfig_aux_card (inf_le_left.trans hBA), hCcard] at h2
   rw [hmap] at h1
   calc Nat.card ↥(X ⊓ centralizer (H : Set G)) * Nat.card ↥(B ⊓ centralizer (H : Set G))
       = (Nat.card (C.map (QuotientGroup.mk' (B.subgroupOf A))) *

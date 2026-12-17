@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofFaith
 import CFSG.RankThree.PartTwo.Sec19.Item194Proof
 import CFSG.RankThree.PartTwo.Sec19.Step199Proof
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -63,7 +65,7 @@ theorem le_sup_of_closure_fix_iUnion_eq_top {X E : Subgroup G}
       have := X.mul_mem x.2 (hOX hy₁)
       simpa using this
     refine ⟨⟨y₁, hy₁X⟩, Subgroup.mem_subgroupOf.mpr (hS'S (hS' y₁ hy₁X hy₁F)), ?_⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Item194Proof.mem_pCore_iff, Subgroup.coe_mul,
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff, Subgroup.coe_mul,
       Subgroup.coe_inv]
     have := O.inv_mem hy₁
     simpa using this
@@ -82,7 +84,7 @@ theorem le_sup_of_closure_fix_iUnion_eq_top {X E : Subgroup G}
       · rintro ⟨b, hbE⟩ ⟨m, rfl⟩
         have hb : (⟨c ^ m, hbE⟩ : E) = ⟨c, hcE⟩ ^ m := Subtype.ext (by simp)
         rw [hb, map_zpow]
-        exact Item19Res4Proof.zpow_apply_eq_self hy m
+        exact zpow_apply_eq_self hy m
     · obtain ⟨F, hyF⟩ := Set.mem_iUnion.1 hy
       obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
       have hFS : X ⊓ Subgroup.centralizer ((F : Subgroup G) : Set G) ≤ S := by
@@ -99,7 +101,7 @@ theorem le_sup_of_closure_fix_iUnion_eq_top {X E : Subgroup G}
   intro x hx
   have hxT : ((⟨x, hx⟩ : X) : X ⧸ CFSG.pCore 2 X) ∈ T := by rw [hTtop]; trivial
   obtain ⟨s, hs, hsx⟩ := hxT
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Item194Proof.mem_pCore_iff, Subgroup.coe_mul,
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff, Subgroup.coe_mul,
     Subgroup.coe_inv] at hsx
   have hsS : (s : G) ∈ S := Subgroup.mem_subgroupOf.mp hs
   have hOS : O ≤ S := le_sup_right

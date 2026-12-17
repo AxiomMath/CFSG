@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11Lie5ProofConjRep
 public import CFSG.LieType.Chevalley.TrialityFullAmbientFixedGroup
 public import CFSG.RankThree.PartOne.BRANCH.RankArith
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie5ProofOut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -29,7 +31,7 @@ theorem exists_tup_of_rootDiagUnit_pow
     {K : Type} [Field K] {ω : Kˣ} (hω : orderOf ω = 3) {l : Fin TwistTag.D4.tag.rank → Kˣ}
     (hl : rootDiagUnit TwistTag.D4.tag l ^ 3 = 1) : ∃ γ : Exp3, l = tup ω γ := by
   have h1 : rootDiagUnit TwistTag.D4.tag (l ^ 3) = rootDiagUnit TwistTag.D4.tag 1 := by
-    rw [rootDiagUnit_pow', hl, rootDiagUnit_one]
+    rw [StandardType.SmallExcC12.rootDiagUnit_pow_eq, hl, rootDiagUnit_one]
   have h2 := CFSG.LieType.Chevalley.rootDiagUnit_injective h1
   exact exists_tup_of_pow_three hω fun i => congrFun h2 i
 
@@ -97,7 +99,7 @@ theorem exists_conj_commute_tup_gA2 {K : Type} [Field K] [Finite K] {ℓ f : ℕ
     ring_nf
   have hσ₂3 : σ₂ ^ 3 = 1 := by
     refine RingEquiv.ext fun c => ?_
-    rw [ringEquiv_pow_three_apply, hσ₂, hσ₂, hσ₂, ← pow_mul, ← pow_mul]
+    rw [iter_three, hσ₂, hσ₂, hσ₂, ← pow_mul, ← pow_mul]
     have e : (ℓ ^ (2 * f)) ^ 2 * ((ℓ ^ (2 * f)) ^ 2 * (ℓ ^ (2 * f)) ^ 2) =
         (ℓ ^ (2 * f)) ^ 3 * (ℓ ^ (2 * f)) ^ 3 := by ring
     rw [e, pow_mul, hcube₂, hcube₂]
@@ -201,7 +203,7 @@ theorem exists_conj_commute_tup_gA2 {K : Type} [Field K] [Finite K] {ℓ f : ℕ
     apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one]
     change rootDiagUnit TwistTag.D4.tag (tup ω gA2) ^ 3 = 1
-    rw [← rootDiagUnit_pow', tup_pow_three hω3, rootDiagUnit_one]
+    rw [← StandardType.SmallExcC12.rootDiagUnit_pow_eq, tup_pow_three hω3, rootDiagUnit_one]
   have ha₀1 : a₀ ≠ 1 := by
     intro h
     have h1 : rootDiagUnit TwistTag.D4.tag (tup ω gA2) = rootDiagUnit TwistTag.D4.tag 1 := by
@@ -238,7 +240,7 @@ theorem exists_conj_commute_tup_gA2 {K : Type} [Field K] [Finite K] {ℓ f : ℕ
       rw [Subgroup.coe_pow]
       change (y₁ : ModGL TwistTag.D4.tag K₂) * rootDiagUnit TwistTag.D4.tag (tup ω gA2) *
         (y₁ : ModGL TwistTag.D4.tag K₂)⁻¹ = rootDiagUnit TwistTag.D4.tag (tup ω gA2) ^ 2
-      rw [hconj, h, tup_two_mul hω3, rootDiagUnit_pow']
+      rw [hconj, h, tup_two_mul hω3, StandardType.SmallExcC12.rootDiagUnit_pow_eq]
   have hy₁3 : y₁ ^ 3 = 1 := by
     rw [hy₁, show g⁻¹ * z₂ * g = g⁻¹ * z₂ * g⁻¹⁻¹ by rw [inv_inv], conj_pow, hz₂3]
     group
@@ -251,7 +253,7 @@ theorem exists_conj_commute_tup_gA2 {K : Type} [Field K] [Finite K] {ℓ f : ℕ
     rw [hζdef, orderOf_injective _ (Units.map_injective jr.injective) ω, hω]
   have hjd : baseChangeGL jr (rootDiagUnit TwistTag.D4.tag (tup ω gA2)) =
       rootDiagUnit TwistTag.D4.tag (tup ζ gA2) := by
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext i
     simp only [tup, map_pow, hζdef]

@@ -69,14 +69,14 @@ theorem pos_of_isDominant (hirr : IsIrreducible A) {δ : I → ℤ} (hd : IsDomi
   by_contra hk
   have hk0 : δ k = 0 := le_antisymm (not_lt.1 hk) (h0 k)
   have hki : k ≠ i := fun e => hk (e ▸ hi)
-  have hAki : A k i < 0 := lt_of_le_of_ne (hA.apply_le_zero_of_ne hki)
-    fun e => hik (hA.apply_eq_zero_iff.2 e)
+  have hAki : A k i < 0 := lt_of_le_of_ne (hA.isGeneralizedCartan.offDiag_nonpos _ _ hki)
+    fun e => hik ((hA.isGeneralizedCartan.zero_comm _ _).2 e)
   have hle : ∑ l, A k l * δ l ≤ A k i * δ i := by
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
     have : ∑ l ∈ Finset.univ.erase i, A k l * δ l ≤ 0 := Finset.sum_nonpos fun l hl => by
       by_cases hlk : l = k
       · rw [hlk, hk0, mul_zero]
-      · exact mul_nonpos_of_nonpos_of_nonneg (hA.apply_le_zero_of_ne (Ne.symm hlk)) (h0 l)
+      · exact mul_nonpos_of_nonpos_of_nonneg (hA.isGeneralizedCartan.offDiag_nonpos _ _ (Ne.symm hlk)) (h0 l)
     linarith
   have hc : coroot A k δ < 0 := by
     rw [coroot_apply]
@@ -284,3 +284,53 @@ theorem exists_isHighestRoot (hirr : IsIrreducible D.cartan) (hdiv : D.divisible
 end Datum
 
 end CFSG.LieType.HighestRoot
+
+end
+
+namespace CFSG.StandardType.RCKK1I
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open CFSG.StandardType
+open CFSG.LieType.Steinberg
+open CFSG.LieType.HighestRoot
+open CFSG.ClassicalInvolution.ModelFacts
+
+public theorem rckK1Ilrc_isLongestRoot_of_maxHeight
+    {K : Type*} [Group K] {D : UniversalRootDatum K}
+    (hirr : IsIrreducible D.cartan) (hdiv : D.divisible = ∅)
+    {γ₀ : Fin D.rank → ℤ} (hγ₀ : γ₀ ∈ D.roots)
+    (hmax : ∀ δ ∈ D.roots, ht δ ≤ ht γ₀) : IsLongestRoot D γ₀ := by
+  have hrank : 0 < D.rank := by
+    obtain ⟨w, i, -⟩ | ⟨w, i, -, -⟩ := hγ₀
+    · exact Fin.pos i
+    · exact Fin.pos i
+  obtain ⟨r, hr⟩ := exists_isHighestRoot D hirr hdiv hrank
+  have hdom : IsDominant D.isFiniteType γ₀ :=
+    isDominant_of_ht_le D.isFiniteType fun k =>
+      hmax _ (weylAction_mem_roots D.isFiniteType _ hγ₀)
+  have h0 : (0 : Fin D.rank → ℤ) ≤ γ₀ := nonneg_of_isDominant D.isFiniteType hγ₀ hdom
+  rcases hr.mem_roots with ⟨w, i, hwi⟩ | ⟨w, i, hi, hwi⟩
+  · have hle : γ₀ ≤ r :=
+      le_of_nonneg D.isFiniteType hirr hwi hr.longest hr.dominant hγ₀ h0
+    have hht : ht γ₀ = ht r :=
+      le_antisymm (hr.height_le γ₀ hγ₀) (hmax r hr.mem_roots)
+    have hsum : ∑ k, (r - γ₀) k = 0 := by
+      have h1 : (∑ k, r k) - (∑ k, γ₀ k) = 0 := by
+        have : ht r = ht γ₀ := hht.symm
+        simpa only [ht] using sub_eq_zero.mpr this
+      calc ∑ k, (r - γ₀) k = (∑ k, r k) - (∑ k, γ₀ k) := by
+            simp only [Pi.sub_apply, Finset.sum_sub_distrib]
+        _ = 0 := h1
+    have heq : γ₀ = r := by
+      have hsub : r - γ₀ = 0 := by
+        by_contra hne
+        have h0' : 0 ≤ r - γ₀ := sub_nonneg.mpr hle
+        have h1 := one_le_sum_of_nonneg h0' hne
+        omega
+      exact (sub_eq_zero.mp hsub).symm
+    rw [heq]
+    exact hr.isLongestRoot
+  · rw [hdiv] at hi
+    exact absurd hi (Set.notMem_empty i)
+
+end CFSG.StandardType.RCKK1I

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35YSWDec
 public import CFSG.LargeExtraspecial.AS35YSWNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,26 +14,6 @@ namespace CFSG.LargeExtraspecial
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 
 namespace AS35YS
-
-theorem card_le_two_mul {H : Type*} [Group H] [Finite H] {A B : Subgroup H}
-    (h : ∀ x ∈ A, ∀ y ∈ A, x ∉ B → y ∉ B → x⁻¹ * y ∈ B) : Nat.card A ≤ 2 * Nat.card B := by
-  by_cases hAB : ∀ x ∈ A, x ∈ B
-  · have := Subgroup.card_le_of_le (show A ≤ B from hAB)
-    omega
-  push Not at hAB
-  obtain ⟨x₀, hx₀A, hx₀B⟩ := hAB
-  have hsub : (A : Set H) ⊆ (B : Set H) ∪ (fun b => x₀ * b) '' (B : Set H) := by
-    intro a ha
-    by_cases haB : a ∈ B
-    · exact Or.inl haB
-    · exact Or.inr ⟨x₀⁻¹ * a, h x₀ hx₀A a ha hx₀B haB, by simp⟩
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 := Set.ncard_union_le (B : Set H) ((fun b => x₀ * b) '' (B : Set H))
-  have h3 : ((fun b => x₀ * b) '' (B : Set H)).ncard = (B : Set H).ncard :=
-    Set.ncard_image_of_injective _ (mul_right_injective x₀)
-  have hA : Nat.card A = (A : Set H).ncard := Nat.card_coe_set_eq _
-  have hB : Nat.card B = (B : Set H).ncard := Nat.card_coe_set_eq _
-  omega
 
 end AS35YS
 
@@ -88,14 +69,14 @@ theorem commute_of_fiveNine_YS (hS : S.SixHyp) {g : G} (ht : g * S.z * g⁻¹ �
   set A : Subgroup G := S.Qa g ⊓ centralizer ({y} : Set G) with hA
   set B : Subgroup G := A ⊓ S.M with hB
   have h1 : Nat.card (S.Qa g) ≤ 2 * Nat.card A := by
-    refine AS35YS.card_le_two_mul fun x hx x' hx' hxA hx'A => ?_
+    refine card_le_two_mul_of_coset fun x hx x' hx' hxA hx'A => ?_
     have hxy : x * y ≠ y * x := fun h => hxA (mem_inf.mpr ⟨hx, mem_centralizer_singleton_iff.mpr h⟩)
     have hx'y : x' * y ≠ y * x' := fun h =>
       hx'A (mem_inf.mpr ⟨hx', mem_centralizer_singleton_iff.mpr h⟩)
     exact mem_inf.mpr ⟨(S.Qa g).mul_mem ((S.Qa g).inv_mem hx) hx',
       mem_centralizer_singleton_iff.mpr (inv_mul_commute_YS hx hx' hyQt hxy hx'y)⟩
   have h2 : Nat.card A ≤ 2 * Nat.card B := by
-    refine AS35YS.card_le_two_mul fun a ha a' ha' haB ha'B => ?_
+    refine card_le_two_mul_of_coset fun a ha a' ha' haB ha'B => ?_
     have hconj : ∀ {w : G}, w ∈ A → w ∉ B → w * S.z * w⁻¹ = d := by
       intro w hw hwB
       rcases h59 w (mem_centralizer_singleton_iff.mp (mem_inf.mp hw).2) with h | h

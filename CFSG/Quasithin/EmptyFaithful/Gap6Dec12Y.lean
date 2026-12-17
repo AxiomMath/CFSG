@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Gap6Dec12Alg
 public import CFSG.Quasithin.EmptyFaithful.Gap6Dec12Sec
 public import CFSG.Quasithin.EmptyFaithful.S153Ofour
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -73,7 +75,7 @@ theorem secImg_commutator_HL {L L' : Subgroup (MulAut ↥(tildeOf Z ⁅U, H⁆))
   have hHLU : HL hc L ≤ Subgroup.normalizer (U : Set G) := (HL_le L).trans hc.hHU
   have hHLN : HL hc L ≤ Subgroup.normalizer (Z : Set G) := (HL_le L).trans hc.hZ
   have hcomm : ⁅U, HL hc L⁆ ≤ Subgroup.normalizer (Z : Set G) :=
-    (S145.commutator_le_of_le_normalizer hHLU).trans hc.hUZ
+    (commutator_le_left_of_le_normalizer hHLU).trans hc.hUZ
   have hLr : L ≤ (actW hc).range := hO.L₁_le
   rw [tildeOf_sup_self hcomm]
   have e0 : tildeOf Z ⁅U, HL hc L⁆ = ⁅tildeOf Z U, tildeOf Z (HL hc L)⁆ :=
@@ -130,7 +132,7 @@ variable {L₁ L₂ : Subgroup (MulAut ↥(tildeOf Z ⁅U, H⁆))} {t : MulAut �
 
 theorem Yle_N (L : Subgroup (MulAut ↥(tildeOf Z ⁅U, H⁆))) :
     ⁅U, HL hc L⁆ ⊔ Z ≤ Subgroup.normalizer (Z : Set G) :=
-  sup_le ((S145.commutator_le_of_le_normalizer ((HL_le L).trans hc.hHU)).trans hc.hUZ)
+  sup_le ((commutator_le_left_of_le_normalizer ((HL_le L).trans hc.hHU)).trans hc.hUZ)
     Subgroup.le_normalizer
 
 theorem Yle_K (L : Subgroup (MulAut ↥(tildeOf Z ⁅U, H⁆))) : ⁅U, HL hc L⁆ ⊔ Z ≤ ⁅U, H⁆ ⊔ Z :=
@@ -281,7 +283,7 @@ theorem exists_data (hc : Dec12Ctx Z U H)
           refine conjSub_HL ht fun x => ?_
           rw [← hconj, B1.mem_conjAut]
         refine ⟨fun hN => ?_, hconj'.symm⟩
-        have h1 := F7.conjSub_eq_of_mem_normalizer hN
+        have h1 := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hN
         rw [hconj'] at h1
         exact hO'.L₁_ne_L₂ (HL_injective hL₂ hL₁ h1).symm
       dir_inf := Y_inf hO'

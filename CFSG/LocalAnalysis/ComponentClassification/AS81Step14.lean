@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step13
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -52,7 +53,7 @@ theorem step14_of (h11 : Step11) {d : L34E16Cert}
       obtain ⟨⟨h, hh, rfl⟩, hhR⟩ := hy
       exact ⟨h, ⟨hHT hh, mem_center_iff.mpr fun a =>
         Subtype.ext (mem_centralizer_iff.mp (hRA hhR) a a.2)⟩, rfl⟩
-    have hprod := card_sup_mul_card_inf (H := H.map A.subtype) (R := R)
+    have hprod := card_sup_mul_card_inf_ch62 (A := H.map A.subtype) (C := R)
       ((le_centralizer_iff.mp hH'R).trans (Subgroup.centralizer_le_normalizer _))
     rw [hinf, card_map_of_injective A.subtype_injective,
       card_map_of_injective A.subtype_injective, hHc, ← hkerc, hR4] at hprod
@@ -70,7 +71,7 @@ theorem step14_of (h11 : Step11) {d : L34E16Cert}
   have hinfZ : (H₁.map A.subtype ⊔ R) ⊓ (H₂.map A.subtype ⊔ R) = centerIn D := by
     apply le_antisymm
     · intro y hy
-      refine ⟨hEF ▸ mem_sup_left hy.1, ?_⟩
+      refine ⟨hEF ▸ Subgroup.mem_sup_left hy.1, ?_⟩
       show y ∈ centralizer (D : Set G)
       rw [mem_centralizer_iff]
       intro d hd
@@ -91,7 +92,7 @@ theorem step14_of (h11 : Step11) {d : L34E16Cert}
       exact le_inf ((map_mono inf_le_left).trans le_sup_left)
         ((map_mono inf_le_right).trans le_sup_left)
   have hRRg16 : Nat.card (R ⊔ rightConjugate R g : Subgroup G) ≤ 16 := by
-    have h := card_sup_mul_card_inf (H := R) (R := rightConjugate R g)
+    have h := card_sup_mul_card_inf_ch62 (A := R) (C := rightConjugate R g)
       (hgc.trans (Subgroup.centralizer_le_normalizer _))
     rw [rightConjugate_card, hR4] at h
     have hpos : 0 < Nat.card (R ⊓ rightConjugate R g : Subgroup G) := Nat.card_pos

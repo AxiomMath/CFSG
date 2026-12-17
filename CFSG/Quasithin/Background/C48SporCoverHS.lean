@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C48SporCoverZ4
 public import CFSG.Quasithin.Background.C31SporL
 public import CFSG.Quasithin.Background.C48PfFourModPfGrp
 public import CFSG.Sporadic.Recognition.HSMultiplierCert
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -150,7 +151,7 @@ theorem c48SporCoverHS_holds
   have hV2' : ∀ v ∈ V', v ^ 2 = 1 := fun v hv =>
     Subtype.ext (by simpa using h.V_elem.2 _ hv)
   have hVM' : ⁅V', M₀'⁆ = V' := by
-    rw [hV', hM₀', ← C48Spor.commutator_subgroupOf_of_le (h.V_le.trans hM₀K) hM₀K, h.V_comm]
+    rw [hV', hM₀', ← commutator_subgroupOf_insp (h.V_le.trans hM₀K) hM₀K, h.V_comm]
   have ht : ∃ t ∈ M₀', t ^ 7 ∈ Subgroup.center ↥K ∧
       ∃ x ∈ O, (t * x * t⁻¹)⁻¹ * x ∉ Subgroup.center ↥K := by
     by_contra hcon

@@ -4,7 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12TwoSpec
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12Two
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12Count
 public import CFSG.Sporadic.SmallOddCore.J3Aut
-public import Certificates.Certificate5248
+import Certificates.Kernel.Ivk8J3.Final
+public import Certificates.Data.GH74.Ivk8J3
+public meta import Certificates.Data.GH74.Ivk8J3
 
 public section
 
@@ -24,7 +26,7 @@ theorem not_threeCfg_j3R :
     ctuc_j3_all_involution_fixed_subgroups_odd_core_trivial
   obtain ⟨-, -, -, -, -, -, -, hnormal, hRcard, -⟩ :=
     ctuc_j3_normalizing_involution_permutation_model
-  have hcheck := Certificates.certificate5248
+  have hcheck := CertificateChecks.KernelIvk8J3.j3TwoOK_true
   simp only [Certificates.Ivk8Two.J3.j3TwoOK, Bool.and_eq_true] at hcheck
   obtain ⟨⟨h2, hc⟩, ht9⟩ := hcheck
   set gG : List (Equiv.Perm (Fin 6156)) :=
@@ -59,7 +61,7 @@ theorem not_threeCfg_j3R :
     two_spec hn hgT hgN h2
   have hcenG := central_spec hn hgT hc
   have hat : a = tp 6156 (j3CentTbl 9) := by
-    have h19 := (tblEq_eq_iff (hrep 1 (by norm_num)) (hrep 9 (by norm_num))).1 ht9
+    have h19 := (KS.Tbl.tblEq_iff_eq (hrep 1 (by norm_num)) (hrep 9 (by norm_num))).1 ht9
     have hev : evalCodes gG [1] = tp 6156 (j3CentTbl 1) := by
       rw [evalCodes, evalCodes, ite_eq_left_of_eq_true _ _ (eq_true (by norm_num : (0 : ℤ) < 1)),
         mul_one]
@@ -145,7 +147,7 @@ theorem not_threeCfg_j3R :
   have hCodd : ∀ N : Subgroup ↥(j3P ⊓ centralizer ({a} : Set (Equiv.Perm (Fin 6156)))),
       N.Normal → Odd (Nat.card N) → N = ⊥ := by
     intro N hNn hNodd
-    have hle := CFSG.ComponentClassification.SmallLocal.le_oddCore_of_normal_odd hNn hNodd
+    have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hNn hNodd
     rw [hoddcore a hr1 hr2, le_bot_iff] at hle
     exact hle
   exact not_three_of_odd_trivial hr5 hCodd hTC hTcard hĒC hĒ3 hĒne hTN

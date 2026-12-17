@@ -17,14 +17,6 @@ open scoped Pointwise
 
 universe u
 
-public theorem isCyclic_subgroupOf
-    {G : Type*} [Group G] {M A : Subgroup G}
-    (hAM : A ≤ M) (hAcyc : IsCyclic A) :
-    IsCyclic (A.subgroupOf M) := by
-  let : IsCyclic A := hAcyc
-  exact (Subgroup.subgroupOfEquivOfLe hAM).isCyclic.mpr
-    (inferInstance : IsCyclic A)
-
 public theorem subgroupOf_ne_bot
     {G : Type*} [Group G] [Finite G] {M A : Subgroup G}
     (hAM : A ≤ M) (hAne : A ≠ ⊥) :

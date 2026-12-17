@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Models.LinearPairs.RootSL2
 public import CFSG.LieType.Universal.SpecialLinear
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,24 +36,24 @@ theorem eigSpace_conj_aux {P Q : Matrix (Fin n) (Fin n) K} (hPQ : P * Q = 1) (hQ
       rw [e] at h1
       rw [mulVec_mulVec]
       exact h1
-    · simp [Matrix.toLin'_apply, mulVec_mulVec, hPQ]
+    · simp [Matrix.toLin'_apply', mulVec_mulVec, hPQ]
   · rintro ⟨u, hu, rfl⟩
     rw [mem_eigSpace] at hu ⊢
     have e : (P * N * Q) * P = P * N := by
       rw [Matrix.mul_assoc, Matrix.mul_assoc, hQP, Matrix.mul_one]
-    rw [Matrix.toLin'_apply, mulVec_mulVec, e, ← mulVec_mulVec, hu, Matrix.mulVec_smul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, e, ← mulVec_mulVec, hu, Matrix.mulVec_smul]
 
 theorem eigSpace_conj (g : SL(n, K)) (N : Matrix (Fin n) (Fin n) K) (c : K) :
     eigSpace ((g : Matrix (Fin n) (Fin n) K) * N * ((g⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K))
         c = (eigSpace N c).map (Matrix.toLin' (g : Matrix (Fin n) (Fin n) K)) :=
-  eigSpace_conj_aux (coe_mul_coe_inv g) (coe_inv_mul_coe g) N c
+  eigSpace_conj_aux (sl_coe_mul_inv g) (sl_coe_inv_mul g) N c
 
 theorem finrank_map_toLin' {P Q : Matrix (Fin n) (Fin n) K} (hQP : Q * P = 1)
     (U : Submodule K (Fin n → K)) : finrank K (U.map (Matrix.toLin' P)) = finrank K U := by
   have hinj : Function.Injective (Matrix.toLin' P) := by
     intro u u' h
     have := congrArg (fun w => Q *ᵥ w) h
-    simpa [Matrix.toLin'_apply, mulVec_mulVec, hQP] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, hQP] using this
   exact (LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj U)).symm
 
 theorem eigSpace_negBlock_neg_one (h2 : (2 : K) ≠ 0) {j : ℕ} (hj : j + 2 ≤ n) :
@@ -95,7 +98,7 @@ theorem finrank_eigSpace_conj_neg_one (h2 : (2 : K) ≠ 0) (hn : 2 ≤ n) (g : S
       (g : Matrix (Fin n) (Fin n) K) * negBlock K n 0 *
         ((g⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) := by
     simp only [Matrix.SpecialLinearGroup.coe_mul, coe_rootInv]
-  rw [e, eigSpace_conj, finrank_map_toLin' (coe_inv_mul_coe g),
+  rw [e, eigSpace_conj, finrank_map_toLin' (sl_coe_inv_mul g),
     finrank_eigSpace_negBlock h2 (by omega)]
 
 end Eigen
@@ -569,21 +572,41 @@ theorem commute_or_linearBlockStandardPair (h2 : (2 : K) ≠ 0) {hn : 2 ≤ n} (
   · exact Or.inl ((mem_centralizer_iff_forall_comm h2 hn3 h₁ h₂ hc hne).mp hmem)
   · exact Or.inr ⟨hmem, linearBlockStandardPair_of_not_mem_centralizer h2 hn3 h₁ h₂ hc hne hmem⟩
 
-theorem linearBlockStandardPair_map {X Y : Type} [Group X] [Group Y] {W U V : Subgroup X}
-    (h : LinearBlockStandardPair K W U V) (φ : X →* Y) (hφ : Function.Injective φ) :
-    LinearBlockStandardPair K (W.map φ) (U.map φ) (V.map φ) := by
-  obtain ⟨θ, c, hrange, hker, h'⟩ := h
-  refine ⟨φ.comp θ, c, ?_, ?_, ?_⟩
-  · rw [MonoidHom.range_comp, hrange]
-  · rwa [MonoidHom.ker_comp_of_injective θ φ hφ]
-  · rcases h' with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · left
-      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
-      exact ⟨rfl, rfl⟩
-    · right
-      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
-      exact ⟨rfl, rfl⟩
-
 end Main
 
 end CFSG.ClassicalInvolution.Models
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD
+open CFSG.ClassicalInvolution.WeakCT
+open CFSG.ClassicalInvolution.Models
+open scoped MatrixGroups commutatorElement
+variable {F : Type} [Field F]
+
+public theorem linearBlockStandardPair_le_sup' {X : Type} [Group X] {W U V : Subgroup X}
+    (h : LinearBlockStandardPair F W U V) : W ≤ U ⊔ V := by
+  obtain ⟨θ, c, hrange, -, hcases⟩ := h
+  have hB : (B12 F).map (MulAut.conj c⁻¹).toMonoidHom ⊔ (B23 F).map (MulAut.conj c⁻¹).toMonoidHom =
+      ⊤ := by
+    rw [← Subgroup.map_sup, CFSG.ClassicalInvolution.Models.B12_sup_B23]
+    exact Subgroup.map_top_of_surjective _ (MulEquiv.surjective _)
+  have hW : W = ((B12 F).map (MulAut.conj c⁻¹).toMonoidHom).map θ ⊔
+      ((B23 F).map (MulAut.conj c⁻¹).toMonoidHom).map θ := by
+    rw [← hrange, MonoidHom.range_eq_map, ← hB, Subgroup.map_sup]
+  rcases hcases with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · rw [hW, h1, h2]
+  · rw [hW, h1, h2, sup_comm]
+
+end CFSG.ClassicalInvolution.RouteD
+
+namespace CFSG.StandardType.FrameRoute.FS81.E7Frame
+open CFSG.ClassicalInvolution.WeakCT
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.StandardType.FrameRoute.FS81.D6M.pair_map_conj {W U V : Subgroup G} (h : LinearBlockStandardPair (ZMod 2) W U V) (g : G) :
+    LinearBlockStandardPair (ZMod 2) (W.map (MulAut.conj g).toMonoidHom)
+      (U.map (MulAut.conj g).toMonoidHom) (V.map (MulAut.conj g).toMonoidHom) :=
+  CFSG.ClassicalInvolution.Models.linearBlockStandardPair_map h _ (MulAut.conj g).injective
+
+end CFSG.StandardType.FrameRoute.FS81.E7Frame

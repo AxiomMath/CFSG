@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec6.Item64
 public import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.RankThree.SubgroupLists.ExtraspecialCore
 
 public section
 
@@ -28,25 +32,6 @@ namespace Res611E81
 section General
 
 variable {H : Type*} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem card_eq_card_map_mul_card_inf_ker {X : Type*} [Group X] (f : H →* X) (S : Subgroup H) :
-    Nat.card S = Nat.card (S.map f) * Nat.card (S ⊓ f.ker : Subgroup H) := by
-  set g : S →* X := f.comp S.subtype with hg
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv] at h1
-  have hr : g.range = S.map f := by
-    rw [hg, MonoidHom.range_comp, Subgroup.range_subtype]
-  have hk : Nat.card g.ker = Nat.card (S ⊓ f.ker : Subgroup H) := by
-    have hmem : ∀ x : S, x ∈ g.ker ↔ (x : H) ∈ f.ker := fun x => by
-      rw [MonoidHom.mem_ker, MonoidHom.mem_ker, hg, MonoidHom.comp_apply, Subgroup.coe_subtype]
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1 : H), Subgroup.mem_inf.mpr ⟨x.1.2, (hmem x.1).mp x.2⟩⟩
-        invFun := fun y => ⟨⟨y.1, (Subgroup.mem_inf.mp y.2).1⟩,
-          (hmem _).mpr (Subgroup.mem_inf.mp y.2).2⟩
-        left_inv := fun x => rfl
-        right_inv := fun y => rfl }
-  rw [h1, hr, hk]
 
 theorem exists_conj_sylow_three {C P₁ P₂ : Subgroup H}
     (h₁ : P₁ ≤ C ∧ IsPGroup 3 P₁ ∧ ¬ 3 ∣ P₁.relIndex C)
@@ -177,55 +162,9 @@ end General
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {L S : Subgroup G} (hSL : S ≤ L) {t : L}
-    (ht : t ∈ Subgroup.normalizer ((S.subgroupOf L : Subgroup L) : Set L)) :
-    (t : G) ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h := (Subgroup.mem_normalizer_iff.mp ht ⟨x, hSL hx⟩).mp (Subgroup.mem_subgroupOf.mpr hx)
-    exact Subgroup.mem_subgroupOf.mp h
-  · intro hx
-    have hxL : x ∈ L := by
-      have h1 := L.mul_mem (L.mul_mem (L.inv_mem t.2) (hSL hx)) t.2
-      simpa [mul_assoc] using h1
-    have h := (Subgroup.mem_normalizer_iff.mp ht ⟨x, hxL⟩).mpr (Subgroup.mem_subgroupOf.mpr hx)
-    exact Subgroup.mem_subgroupOf.mp h
-
-theorem inf_theta_eq_bot {L B : Subgroup G} (hB : IsPGroup 3 B) :
-    B ⊓ inSubgroup (aschbacherSolvableCore 3) L = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := hB.exists_card_eq
-  exact (Subgroup.disjoint_of_coprime_natCard (by
-    rw [hk]
-    exact Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-      (theta_solvable_and_not_dvd L).2))).eq_bot
-
-omit [Finite G] in
-theorem pow_three_of_mem_zpowers {c x : G} (hc : c ^ 3 = 1) (hx : x ∈ Subgroup.zpowers c) :
-    x ^ 3 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc, one_zpow]
-
-omit [Finite G] in
 theorem card_theta_eq (L : Subgroup G) :
     Nat.card (aschbacherSolvableCore 3 L) = Nat.card (inSubgroup (aschbacherSolvableCore 3) L) :=
   (Subgroup.card_map_of_injective L.subtype_injective).symm
-
-theorem zpowers_inf_eq_bot {L : Subgroup G} {c : G} (hc3 : orderOf c = 3) (hcL : c ∉ L) :
-    Subgroup.zpowers c ⊓ L = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [eq_bot_iff]
-  rintro y ⟨hy, hyL⟩
-  rw [Subgroup.mem_bot]
-  by_contra hy1
-  have hy3 : y ^ 3 = 1 := pow_three_of_mem_zpowers (by rw [← hc3, pow_orderOf_eq_one]) hy
-  have hyo : orderOf y = 3 := orderOf_eq_prime hy3 hy1
-  have heq : Subgroup.zpowers y = Subgroup.zpowers c :=
-    Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hy)
-      (by rw [Nat.card_zpowers, Nat.card_zpowers, hc3, hyo])
-  exact hcL ((Subgroup.zpowers_le.mpr hyL) (heq ▸ Subgroup.mem_zpowers c))
 
 theorem card_eq_three_mul_card_inf {D L : Subgroup G} (hDe : CFSG.Assembly.IsElemAbelian 3 D)
     {c : G} (hcD : c ∈ D) (hc1 : c ≠ 1) (hcL : c ∉ L) (hdec : D = Subgroup.zpowers c ⊔ (D ⊓ L)) :
@@ -246,7 +185,7 @@ theorem card_eq_three_mul_card_inf {D L : Subgroup G} (hDe : CFSG.Assembly.IsEle
       ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ hx₂) hx₁, by
         rw [hxb]
         exact L.mul_mem (Subgroup.mem_inf.mp hb₂).2 (L.inv_mem (Subgroup.mem_inf.mp hb₁).2)⟩
-    rw [zpowers_inf_eq_bot hc3 hcL, Subgroup.mem_bot] at hmem
+    rw [v_zpowers_inf_eq_bot hc3 hcL, Subgroup.mem_bot] at hmem
     have hx : x₁ = x₂ := (eq_of_inv_mul_eq_one hmem).symm
     subst hx
     have hb : b₁ = b₂ := mul_left_cancel h'
@@ -263,7 +202,7 @@ theorem item611E81Lift_of (h45 : Sec4.Item4_5) (hK : KS611E81Inv) : Item611E81Li
   intro G _ _ hst A hA hrank c hcA hc1 L hL hCA E hE hLE T hT hTL hTθ hcase
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hAe : CFSG.Assembly.IsElemAbelian 3 A := hA.1.1
-  have hAp : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hAe
+  have hAp : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe
   have hAcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hAe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hLc : L ∈ thetaComponentsAt 3 c := hL.1
@@ -354,7 +293,7 @@ theorem item611E81Lift_of (h45 : Sec4.Item4_5) (hK : KS611E81Inv) : Item611E81Li
       CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 ρ A₀
         (isElemAbelian_subgroupOf hAe)
     have hB81 : 81 ≤ Nat.card B := by
-      have h := card_eq_card_map_mul_card_inf_ker ρ A₀
+      have h := SubgroupLists.card_eq_card_map_mul_card_inf_ker ρ A₀
       have hle : Nat.card (A₀ ⊓ ρ.ker : Subgroup L) ≤ 3 :=
         (Subgroup.card_le_of_le fun x hx =>
           hkerA₀ x (Subgroup.mem_inf.mp hx).1 (Subgroup.mem_inf.mp hx).2).trans hC₀card.le
@@ -371,7 +310,7 @@ theorem item611E81Lift_of (h45 : Sec4.Item4_5) (hK : KS611E81Inv) : Item611E81Li
     obtain ⟨t₀, ht₀N, ht₀2, ht₀ρ⟩ :=
       exists_involution_lift ρ hρs (N := θ) hθ3 hθρ hkerle hkerodd hA₀p htbN htb2
     have htN : (t₀ : G) ∈ Subgroup.normalizer (A : Set G) :=
-      mem_normalizer_of_mem_normalizer_subgroupOf hAL ht₀N
+      OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hAL ht₀N
     have ht1 : (t₀ : G) ≠ 1 := fun h => htb1 (by
       rw [← ht₀ρ, show t₀ = 1 from Subtype.ext h, map_one])
     have ht2 : (t₀ : G) ^ 2 = 1 := by
@@ -406,7 +345,7 @@ theorem item611E81Lift_of (h45 : Sec4.Item4_5) (hK : KS611E81Inv) : Item611E81Li
       set D₀ : Subgroup L := D.subgroupOf L with hD₀
       have hD₀card : Nat.card D₀ = Nat.card D :=
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDL).toEquiv
-      have h := card_eq_card_map_mul_card_inf_ker ρ D₀
+      have h := SubgroupLists.card_eq_card_map_mul_card_inf_ker ρ D₀
       have hker : D₀ ⊓ ρ.ker = C₀ := by
         apply le_antisymm
         · intro x hx
@@ -478,7 +417,7 @@ theorem item611E81Lift_of (h45 : Sec4.Item4_5) (hK : KS611E81Inv) : Item611E81Li
             _ = (t₀ : G) * a := by group
       rw [himg, htbC, hker, hC₀card] at h
       rw [← hD₀card, h]
-    refine ⟨isElemAbelian_of_le hAe inf_le_left, hDcard, Subgroup.zpowers (t₀ : G), ?_, ?_, ?_⟩
+    refine ⟨HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAe inf_le_left, hDcard, Subgroup.zpowers (t₀ : G), ?_, ?_, ?_⟩
     · intro h
       exact ht1 (Subgroup.mem_bot.mp (h ▸ Subgroup.mem_zpowers _))
     · exact IsPGroup.of_card (n := 1) (by
@@ -502,7 +441,7 @@ theorem item611E81Lift_of (h45 : Sec4.Item4_5) (hK : KS611E81Inv) : Item611E81Li
     set B : Subgroup (L ⧸ θ) := A₀.map π with hB
     have hBe : CFSG.Assembly.IsElemAbelian 3 B :=
       CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π A₀
-        (isElemAbelian_subgroupOf (isElemAbelian_of_le hAe inf_le_left))
+        (isElemAbelian_subgroupOf (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAe inf_le_left))
     have hinj : Set.InjOn π (A₀ : Set L) := injOn_mk_of_isPGroup Nat.prime_three hA₀p
     have hBcard : Nat.card B = Nat.card A₀ := by
       change Nat.card ((A₀.map π : Set (L ⧸ θ))) = Nat.card (A₀ : Set L)
@@ -513,7 +452,7 @@ theorem item611E81Lift_of (h45 : Sec4.Item4_5) (hK : KS611E81Inv) : Item611E81Li
       (by rw [hπker]) (by rw [hπker]; exact le_sup_right) (by rw [hπker]; exact hθord) hA₀p
       htbN htb2
     have htAL : (t₀ : G) ∈ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
-      mem_normalizer_of_mem_normalizer_subgroupOf hAL ht₀N
+      OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hAL ht₀N
     have htc : (t₀ : G) * c = c * (t₀ : G) :=
       Subgroup.mem_centralizer_singleton_iff.mp (hLC t₀.2)
     have htN : (t₀ : G) ∈ Subgroup.normalizer (A : Set G) := by
@@ -528,7 +467,7 @@ theorem item611E81Lift_of (h45 : Sec4.Item4_5) (hK : KS611E81Inv) : Item611E81Li
       rw [← Subgroup.coe_pow, ht₀2, Subgroup.coe_one]
     refine ⟨t₀, t₀.2, htN, ht1, ht2, ?_⟩
     set D := A ⊓ Subgroup.centralizer ({(t₀ : G)} : Set G) with hD
-    have hDe : CFSG.Assembly.IsElemAbelian 3 D := isElemAbelian_of_le hAe inf_le_left
+    have hDe : CFSG.Assembly.IsElemAbelian 3 D := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAe inf_le_left
     have hcD : c ∈ D := ⟨hcA, Subgroup.mem_centralizer_singleton_iff.mpr htc.symm⟩
     have hDL9 : Nat.card (D ⊓ L : Subgroup G) = 9 := by
       have hDLL : D ⊓ L ≤ L := inf_le_right

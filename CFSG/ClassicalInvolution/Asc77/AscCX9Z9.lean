@@ -47,7 +47,7 @@ theorem diagWit_U (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) {F : Type} [Fi
     (hB' : (blockEmb K p f 4 2 2 (by norm_num)).range.map θ ≤
       Goldschmidt75.perfRes (fixSubgroup β')) :
     DiagWit p (centTG _ _ β hA hA') (centTG _ _ β' hB hB') := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   have hmapX : (Goldschmidt75.perfRes (fixSubgroup β)).map (cHatU θ hθ hker).toMonoidHom =
       Goldschmidt75.perfRes (fixSubgroup β') := by
     rw [hX₁, hX₂, map_cHatU, map_d0SU_spU]

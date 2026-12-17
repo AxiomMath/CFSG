@@ -59,7 +59,7 @@ theorem diagModelHom_commute (σ : Perm (Fin 6)) :
 theorem diagModelThree_pow : diagModelThree ^ 3 = 1 := by
   ext x; revert x; decide
 
-theorem card_support_diag : (diagModelEquiv.permCongrHom diagModelThree).support.card = 18 := by
+theorem card_support_diag : (diagModelEquiv.permCongrHom diagModelThree).supportFinset.card = 18 := by
   decide
 
 theorem exists_perfect_of_cycleType_card_six (π : Perm (Fin 20)) (h3 : π ^ 3 = 1)
@@ -111,21 +111,21 @@ theorem exists_perfect_le_centralizer_of_pow_three (π : Perm (Fin 20)) (h3 : π
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hct := cycleType_of_pow_prime_eq_one h3
-  have hsup : π.support.card = 3 * π.cycleType.card := by
+  have hsup : π.supportFinset.card = 3 * π.cycleType.card := by
     rw [← sum_cycleType]
     conv_lhs => rw [hct]
     simp [mul_comm]
   have hpos : 1 ≤ π.cycleType.card := by
     rw [Nat.one_le_iff_ne_zero, Ne, Multiset.card_eq_zero, Equiv.Perm.cycleType_eq_zero]
     exact h1
-  have hle : π.support.card ≤ 20 := by simpa using Finset.card_le_univ π.support
+  have hle : π.supportFinset.card ≤ 20 := by simpa using Finset.card_le_univ π.supportFinset
   by_cases hc : π.cycleType.card = 6
   · exact exists_perfect_of_cycleType_card_six π h3 hc
   · apply exists_perfect_of_five_le_fixed
-    have hfix : Fintype.card {x // π x = x} = 20 - π.support.card := by
+    have hfix : Fintype.card {x // π x = x} = 20 - π.supportFinset.card := by
       rw [Fintype.card_subtype]
-      have : (Finset.univ.filter fun x => π x = x) = π.supportᶜ := by
-        ext x; simp [Equiv.Perm.mem_support]
+      have : (Finset.univ.filter fun x => π x = x) = π.supportFinsetᶜ := by
+        ext x; simp [Equiv.Perm.mem_supportFinset_iff]
       rw [this, Finset.card_compl]
       simp
     rw [hfix]

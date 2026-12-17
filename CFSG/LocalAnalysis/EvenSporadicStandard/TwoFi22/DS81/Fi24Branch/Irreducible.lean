@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Core3
+import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBSharedCore
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -119,7 +121,7 @@ theorem rIrred (c : Core3 E t z) : RIrred E t z := by
         rw [Subgroup.commutator_le]
         intro e he p hp
         have hp' : p ∈ U ⊔ E := by rw [hUE]; exact hp
-        obtain ⟨u, hu, e', he', hpe⟩ := (mem_sup_of_le_normalizer hU_le_Nrm).mp hp'
+        obtain ⟨u, hu, e', he', hpe⟩ := (ComponentClassification.UnbalancedGS.mem_sup_iff_exists_mul hU_le_Nrm).mp hp'
         rw [← hpe, commutatorElement_mul_right_eq_mul_conj]
         have h1 : ⁅e, e'⁆ = 1 :=
           commutatorElement_eq_one_iff_mul_comm.mpr (E_comm hc1 e he e' he')
@@ -181,7 +183,7 @@ theorem rIrred (c : Core3 E t z) : RIrred E t z := by
         · exact le_inf (inf_le_left.trans hUR) inf_le_right
         · exact le_inf (hWE7 ▸ inf_le_left) inf_le_right
       have hcardU : Nat.card ↥U = 2 ^ 13 := by
-        have h := card_sup_mul_card_inf_of_le_normalizer (A := E) (B := U) hU_le_Nrm
+        have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := E) (B := U) hU_le_Nrm
         rw [sup_comm, hUE, inf_comm, hUinfE, c.m24.card_E, c.cocode.card_P, hcard_E7] at h
         have h' : (2 : ℕ) ^ 11 * 2 ^ 13 = 2 ^ 11 * Nat.card ↥U := by
           rw [← h]; norm_num

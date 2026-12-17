@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Setting
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -92,7 +93,7 @@ theorem charTwo_sup_of_le_normalizer {K N : Subgroup G} (hK : CharTwo K) (hN : I
     rw [← hkn]
     exact Subgroup.mul_mem_sup hkY' hn
   have hJC : J ≤ Subgroup.normalizer ((J ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf J J _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le J J _
       Subgroup.le_normalizer
       (hJD.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer D))
   have hCR : J ⊓ Subgroup.centralizer (D : Set G) ≤ pCoreOf 2 J :=
@@ -335,7 +336,7 @@ theorem exists_component_of_maximal (h : UniqueSetting G T M) {H S : Subgroup G}
   obtain ⟨-, hinv⟩ := IsGamma0.centralizer_le_and_inverts_oddCoreIn h hT.gamma0 hT.sylow_inf
     h.isSylowTwoOf_M hST hzT hT.z_ne_one hT.z_sq
   have hFstar := centralizer_pCore_oddCore_le_of_no_component hE
-  have hY : H ≤ Subgroup.normalizer (oddCoreIn H : Set G) := le_normalizer_oddCoreIn H
+  have hY : H ≤ Subgroup.normalizer (oddCoreIn H : Set G) := E3.le_normalizer_oddCoreIn H
   have hzz : z⁻¹ = z := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hT.z_sq)
   have hzinv : ∀ y ∈ oddCoreIn H, z * y * z⁻¹ = y⁻¹ := by
     intro y hy
@@ -428,7 +429,7 @@ theorem exists_component_of_maximal (h : UniqueSetting G T M) {H S : Subgroup G}
     have key : HU ≤ Subgroup.normalizer
         ((pCoreOf 2 HU ⊓ (pCoreOf 2 H ⊔ Subgroup.zpowers z ⊔ oddCoreIn H) : Subgroup G) :
           Set G) :=
-      CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _ hHUN
+      SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _ hHUN
         (hHUH.trans hDYn)
     rwa [← hDeq'] at key
   exact hpair.1.2.2.2.2 (hHUD.trans hNM)

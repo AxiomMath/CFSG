@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4312Lev
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -19,14 +21,6 @@ variable {T M L : Subgroup G} {n : ℕ} {I H K : Subgroup G} {t : G} {m : ℕ} {
   [Fintype F] {α : ↥K →* ↥(StatedSL 3 F)} {β : ↥(u4311 I K) →* Multiplicative (Fin 3 → F)}
   {W' : Submodule F (Fin 3 → F)} {ZS K₂ R₂ : Subgroup G} {μ : Fˣ} {y : G}
 
-theorem K₂_inf_pCoreOf_le' {K₂ KZ : Subgroup G} (hK₂ : K₂ ≤ KZ) :
-    K₂ ⊓ pCoreOf 2 KZ ≤ pCoreOf 2 K₂ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-    ((pCoreOf_isPGroup 2 KZ).to_le inf_le_right)
-  intro k hk
-  exact mem_normalizer_inf (Subgroup.le_normalizer hk) (le_normalizer_pCoreOf 2 KZ (hK₂ hk))
-
 variable (s : Setting4311 G T M L n I H K t m F α β W' ZS K₂ R₂ μ y)
 include s
 
@@ -39,16 +33,16 @@ theorem mem_pCoreOf_of_commutator_mem {v : G} (hv : v ∈ K₂)
     obtain ⟨k, rfl⟩ := s.levi_surjective g
     have h1 : s.levi (⟨v, hv⟩ * k * ⟨v, hv⟩⁻¹ * k⁻¹) = 1 := by
       rw [← MonoidHom.mem_ker, s.ker_levi]
-      exact (mem_pCoreOf_iff' _).mp (hc k k.2)
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp (hc k k.2)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
     calc s.levi k * s.levi ⟨v, hv⟩ =
           (s.levi ⟨v, hv⟩ * s.levi k * (s.levi ⟨v, hv⟩)⁻¹ * (s.levi k)⁻¹)⁻¹ *
             (s.levi ⟨v, hv⟩ * s.levi k) := by group
       _ = s.levi ⟨v, hv⟩ * s.levi k := by rw [h1, inv_one, one_mul]
-  rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.mem_bot] at hz
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at hz
   have : (⟨v, hv⟩ : ↥K₂) ∈ s.levi.ker := hz
   rw [s.ker_levi] at this
-  exact (mem_pCoreOf_iff' _).mpr this
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr this
 
 theorem pRank_KZ_le_one (hF : A318Facts) (h135 : AsC135Three) (hR : L2RankOneSylowFact)
     (hC : LemmaC53C56Six) (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
@@ -132,7 +126,7 @@ theorem pRank_KZ_le_one (hF : A318Facts) (h135 : AsC135Three) (hR : L2RankOneSyl
       have hvQ : v ∉ pCoreOf 2 K₂ := fun h => by
         have h1 : s.levi ⟨v, hvK₂⟩ = 1 := by
           rw [← MonoidHom.mem_ker, s.ker_levi]
-          exact (mem_pCoreOf_iff' _).mp h
+          exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp h
         have h2 := congrFun (congrFun (congrArg Subtype.val h1) 0) 1
         rw [hvl'] at h2
         simp at h2
@@ -200,7 +194,7 @@ theorem pRank_KZ_le_one (hF : A318Facts) (h135 : AsC135Three) (hR : L2RankOneSyl
         refine hvQ (s.mem_pCoreOf_of_commutator_mem hvK₂ fun k hk => ?_)
         have hvk : v * k * v⁻¹ * k⁻¹ ∈ K₂ :=
           mul_mem (mul_mem (mul_mem hvK₂ hk) (inv_mem hvK₂)) (inv_mem hk)
-        exact K₂_inf_pCoreOf_le' hK₂ (Subgroup.mem_inf.mpr ⟨hvk, hcomm k (hK₂ hk)⟩)
+        exact U3.inf_pCoreOf_le_pCoreOf_of_le hK₂ (Subgroup.mem_inf.mpr ⟨hvk, hcomm k (hK₂ hk)⟩)
       have hvso : orderOf vs = 2 := by
         have hd : orderOf vs ∣ 2 := orderOf_dvd_of_pow_eq_one hvs2
         rcases (Nat.dvd_prime Nat.prime_two).mp hd with h | h

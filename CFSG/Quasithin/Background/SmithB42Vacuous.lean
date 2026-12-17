@@ -22,8 +22,8 @@ theorem offender_data {G L A : Subgroup (MulAut V)} (hHyp : B4Hyp G L)
       A ≤ Subgroup.normalizer (L : Set (MulAut V)) ∧
       Nat.card V ≤ Nat.card A * Nat.card (fixV A) := by
   obtain ⟨-, hLeq, hq, hirr⟩ := hHyp
-  refine ⟨?_, hq.1, Bridge.TypeList.irr_of_isIrrSec hirr, ?_, ?_⟩
-  · obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt hirr.1
+  refine ⟨?_, hq.1, B42Ln.irr_of_isIrrSec hirr, ?_, ?_⟩
+  · obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt hirr.1
     exact ⟨⟨x, 1, fun h1 => hx (by rw [h1]; exact Subgroup.one_mem _)⟩⟩
   · rw [hLeq]
     exact hA.1.trans (le_normalizer_quasithinGenFitting G)

@@ -17,21 +17,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggNbrLangAxisInnerFNIAux_centerQuotEquiv
-    {A B : Type*} [Group A] [Group B] (f : A →* B) (hf : Function.Surjective f)
-    (hker : f.ker ≤ Subgroup.center A) (hperf : commutator A = ⊤) :
-    ∃ e : A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B,
-      ∀ a : A, e (a : A ⧸ Subgroup.center A) = (f a : B ⧸ Subgroup.center B) := by
-  have : Group.IsPerfect A := ⟨hperf⟩
-  exact ⟨CFSG.ComponentClassification.PerfectCentralQuotient.equivalence f hf hker, fun _ => rfl⟩
-
-private theorem ggNbrLangAxisInnerFNIAux_kgInducedAut_mk {K R : Type*} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (α : MulAut K) (k : K) :
-    kgInducedAut θ α (θ (QuotientGroup.mk k)) = θ (QuotientGroup.mk (α k)) := by
-  change (MulAut.congr θ) ((centerQuotAut K) α) (θ (QuotientGroup.mk k)) = _
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply, centerQuotAut_mk]
-
 theorem ggNbrLangAxisInnerOn_open_notT3 (hsub : GGNbrSubcomponentInput)
     (hLID : GGBstarInnerDiagLInputOn fun _ _ => True) (hQ1 : GGBstarInnerDiagJInput)
     (hFNI : KGFieldNotInnerInput) :
@@ -127,7 +112,7 @@ theorem ggNbrLangAxisInnerOn_open_notT3 (hsub : GGNbrSubcomponentInput)
     have hc := congrArg (fun z : ↥K => (z : G)) (Subgroup.mem_center_iff.mp hjZ
       (Subgroup.inclusion hJK y))
     simpa using hc
-  obtain ⟨e, he⟩ := ggNbrLangAxisInnerFNIAux_centerQuotEquiv ρJ hρJsurj hkerJ hJperf
+  obtain ⟨e, he⟩ := l02qt1_exists_quotientCentralEquiv ρJ hρJsurj hkerJ hJperf
   have hJ₀comp : CFSG.Assembly.IsComponentOf J₀ (MonoidHom.eqLocus
       (ggLAut K θ ⟨x, hN hxBs⟩ : R →* R) (MonoidHom.id R)) := by
     have hfixK : (K ⊓ Subgroup.centralizer ({x} : Set G)).subgroupOf K =
@@ -137,14 +122,14 @@ theorem ggNbrLangAxisInnerOn_open_notT3 (hsub : GGNbrSubcomponentInput)
       constructor
       · rintro ⟨-, hk⟩
         apply Subtype.ext
-        rw [normalizerMonoidHom_coe]
+        rw [nmh_coe]
         have hkC : (k : G) * x = x * (k : G) := Subgroup.mem_centralizer_singleton_iff.mp hk
         calc x * (k : G) * x⁻¹ = (k : G) * x * x⁻¹ := by rw [← hkC]
           _ = (k : G) := by group
       · intro hk
         refine ⟨k.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
         have h2 := congrArg Subtype.val hk
-        rw [normalizerMonoidHom_coe] at h2
+        rw [nmh_coe] at h2
         calc (k : G) * x = (x * (k : G) * x⁻¹) * x := by rw [h2]
           _ = x * (k : G) := by group
     have hJs := ggIsComponentOf_subgroupOf hJc inf_le_left
@@ -210,14 +195,14 @@ theorem ggNbrLangAxisInnerOn_open_notT3 (hsub : GGNbrSubcomponentInput)
         rw [hθ' j]
         rw [show θJ' (j : ↥J ⧸ Subgroup.center ↥J) =
             (e.symm.trans θJ') (ρJ j : ↥J₀ ⧸ Subgroup.center ↥J₀) from (hθ' j).symm]
-        rw [ggNbrLangAxisInnerFNIAux_kgInducedAut_mk]
+        rw [KGUniv.kgInducedAut_apply_mk]
         rw [hψ j]
         rw [hθ' (J.normalizerMonoidHom ⟨b₀, hb₀J⟩ j)]
         rw [hθ' j]
         exact (hφ₀ind j (J.normalizerMonoidHom ⟨b₀, hb₀J⟩ j) (by
           change ((J.normalizerMonoidHom ⟨b₀, hb₀J⟩ j : ↥J) : G) =
             (b₀⁻¹)⁻¹ * (j : G) * b₀⁻¹
-          rw [normalizerMonoidHom_coe, inv_inv])).symm
+          rw [nmh_coe, inv_inv])).symm
       rw [hcoher]
       exact hφ₀I
   obtain ⟨-, lab', hlab', hraw'⟩ := hKG _ hP₀

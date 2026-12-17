@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1Mem2
 public import CFSG.Quasithin.Background.E3ClosedTwo
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem isE_one_self_of_almostSimple_image {Y : Type} [Group Y] [Finite Y]
   have hSyl : IsSylowIn 2 (T ⊓ H) H := by rwa [inf_eq_left.mpr hTH]
   refine ⟨le_rfl, le_inf (E1.tauOf_le _ _ _) ((E1.tauOf_le _ _ _).trans hTH), hSyl, Or.inr ?_⟩
   set C : Subgroup Y := Subgroup.centralizer (K : Set Y) with hCdef
-  have hZ := SecE3.center_eq_bot_of_simple hnab
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hKC : K ⊓ C = ⊥ := by
     refine le_bot_iff.mp fun x hx => ?_
     obtain ⟨hxK, hxC⟩ := Subgroup.mem_inf.mp hx
@@ -45,7 +46,7 @@ theorem isE_one_self_of_almostSimple_image {Y : Type} [Group Y] [Finite Y]
     rw [hkerψ]
     exact IsPGroup.comap_of_ker_isPGroup hC2 φ hker
   have hO2 : CFSG.Open.pCore 2 (Y ⧸ C) = ⊥ :=
-    le_bot_iff.mp (E3.pCore_two_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le)
+    le_bot_iff.mp (Timmesfeld.Bridge.pCore_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le)
   have hZC : E1.IsTwoClosed ((CFSG.Open.pCore 2 (Y ⧸ C)).comap ψ) := by
     rw [hO2, MonoidHom.comap_bot]
     exact ⟨ψ.ker, ⟨le_rfl, hkerψ2, by rw [Subgroup.relIndex_self]; norm_num⟩,
@@ -68,8 +69,8 @@ theorem isE_one_self_of_almostSimple_image {Y : Type} [Group Y] [Finite Y]
     rw [hkerψ, Subgroup.mem_comap] at h2
     exact h2
   have hkerS : ψ.ker ≤ (T ⊓ H).subgroupOf H := by
-    have h2 := B6.pCoreOf_two_le_of_isSylowTwoOf hSylQ
-    rw [E1.pCoreOf_top_eq] at h2
+    have h2 := pCoreOf_le_of_isSylowTwoOf hSylQ
+    rw [B6.pCoreOf_top] at h2
     exact (CFSG.LieType.BorelTits.le_pCore 2 inferInstance hkerψ2).trans h2
   have hres : twoResidual (⊤ : Subgroup ↥H) = perfectCore (⊤ : Subgroup ↥H) :=
     E1.twoResidual_eq_perfectCore_of_surjective ψ hψ hSylQ

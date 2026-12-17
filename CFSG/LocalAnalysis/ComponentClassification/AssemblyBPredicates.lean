@@ -57,3 +57,22 @@ theorem isComponentType_iff_open (G : Type*) [Group G] :
       (isComponentOf_iff_open component ⊤).mpr hcomponent⟩
 
 end CFSG.ComponentClassification.AssemblyBPredicates
+
+end
+
+namespace CFSG.CGT.PushingUpLit.CGT6.EndQuot
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {Γ : Type} [Group Γ] {Λ : Subgroup Γ} [Λ.Normal]
+
+omit [Λ.Normal] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.S11.y10xA_fnd_iff_open (Q : Type) [Group Q] :
+    CFSG.IsQuasisimple Q ↔ CFSG.Open.IsQuasisimple Q := by
+  constructor
+  · rintro ⟨hperf, hsimple, -⟩
+    exact ⟨hperf.commutator_eq_top, hsimple⟩
+  · intro h
+    exact ⟨⟨h.1⟩, h.2, ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q h⟩
+
+end CFSG.CGT.PushingUpLit.CGT6.EndQuot

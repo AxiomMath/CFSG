@@ -9,6 +9,8 @@ public import CFSG.LieType.SeitzGeneration.ExcPlaneModel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AGrp
 public import CFSG.RankThree.PartOne.K159.CoverLift
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Aux.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,7 +35,7 @@ theorem three_pow_five_mul_card_inf_le {G : Type} [Group G] [Finite G] {L : Subg
   have hcardI : Nat.card ↥((R.map L.subtype) ⊓ Subgroup.centralizer (L : Set G)) =
       Nat.card ↥(R ⊓ Subgroup.center ↥L) := (card_inf_center_map_eq (L := L) (E := R)).2
   have hcardR : Nat.card ↥(R ⊓ π.ker) * Nat.card (R.map π) = Nat.card R :=
-    card_inf_ker_mul_card_map π R
+    sec12J_card_inf_ker_mul π R
   rw [hcardE, hcardI, ← hker]
   calc 3 ^ 5 * Nat.card ↥(R ⊓ π.ker)
       ≤ Nat.card (R.map π) * Nat.card ↥(R ⊓ π.ker) := Nat.mul_le_mul_right _ hR
@@ -228,7 +230,7 @@ theorem lowerE6_holds : LowerE6 := by
     · intro hbot
       exact hR₂1 ((Subgroup.map_eq_bot_iff_of_injective R₂ (Subgroup.subtype_injective L)).1
         hbot)
-    · exact map_le_normalizer_map L.subtype hR₂N
+    · exact transfer_normalizer L.subtype hR₂N
     · exact three_pow_five_mul_card_inf_le (π := π) (R := R) hπker hRcard
   · exact hQi.elim
 

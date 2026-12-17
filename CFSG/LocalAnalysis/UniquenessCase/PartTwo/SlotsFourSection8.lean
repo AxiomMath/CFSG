@@ -12,7 +12,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6Inst
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
 public import CFSG.Open.UniquenessExclusionRankFourMilestoneDefs
 public import CFSG.Yardstones.Mf4cdcdf2e013.Definitions
-public import Certificates.Certificate12617
 import CFSG.LocalAnalysis.AGLEmbedding.CatalogSchreier
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.StrongThree
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622KDEvenHolds
@@ -57,9 +56,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeKIBSmall
 import CFSG.LocalAnalysis.UniquenessCase.UC7R76Four
 import CFSG.LocalAnalysis.UniquenessCase.UCK35wHolds
 import CFSG.Milestones.CL_LIT_Griess_Schur_multipliers_Lie_type
-public import Certificates.Certificate5171
 public import Certificates.Certificate8176
-public import Certificates.Certificate10050
 public import Certificates.Certificate1015335
 public import CFSG.GroupTheory.PRankQuotientLift
 public import CFSG.HardMathSupport.Solomon.Coordinator.L5Conj
@@ -106,14 +103,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432WitArr
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoDFourThreeA
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 public import Certificates.Certificate14959
-public import Certificates.Certificate24510
-public import Certificates.Certificate24511
-public import Certificates.Certificate24512
-public import Certificates.Certificate25170
-public import Certificates.Certificate25171
-public import Certificates.Certificate25172
 public import Certificates.Certificate26683
-public import Certificates.Certificate26991
 import CFSG.CGT.PushingUpLit.LIT.Foote.GroupAux2
 import CFSG.ClassicalGroups.SpecialLinear.DiagonalTorusRank
 import CFSG.ClassicalGroups.SpecialLinear.QuasisimpleCartanRank
@@ -137,7 +127,6 @@ import CFSG.LocalAnalysis.RankFourTheoremC.RelativePair.ZJGe
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3InnerNotQRankTwo
@@ -179,11 +168,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.R69CenterApps
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.UpperCentralTwo
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12b
 import CFSG.Quasithin.Background.F918Fine4Pf
-import CFSG.Quasithin.Background.F918V2C
 import CFSG.Quasithin.Background.F918V2Main
 import CFSG.Quasithin.Background.F918V3E2
 import CFSG.Quasithin.Background.F918V3Main
-import CFSG.Quasithin.Background.F918V3QC
 import CFSG.Quasithin.Background.F918V3QD1
 import CFSG.Quasithin.Background.F918V3SLA
 import CFSG.Quasithin.Background.F918V3SLB
@@ -196,7 +183,6 @@ import CFSG.Quasithin.Background.RonanF918FiveO2
 import CFSG.Quasithin.EmptyFaithful.S151cCasei
 import CFSG.Quasithin.EmptyFaithful.S153ZQ
 import CFSG.Quasithin.H13.U3L134K
-import CFSG.Quasithin.Vol2.Ch10SecB3GL4
 import CFSG.Quasithin.Vol2.Ch10SecB3SixZ
 import CFSG.Quasithin.Vol2.Ch10SecC8Main12
 import CFSG.Quasithin.Vol2.Ch10SecC9Entry
@@ -246,6 +232,13 @@ import CFSG.RankThree.PartTwo.Sec21.Item2110Res2ProofTwelve
 import CFSG.RankThree.PartTwo.Sec21.Item2110Res2ProofTwo
 import CFSG.RankThree.PartTwo.Sec21.Item2113ProofU4
 import CFSG.RankThree.PartTwo.Sec21.Item218Res2ProofAssembly
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1PinCheck
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Co1CenterInputs
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Co1TwoBInputs
+public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCTitsInputs
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.HeTcData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.HeTcData
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -260,7 +253,7 @@ theorem h880_dataOfSetup4_of_r856
   intro G _ _ hS hU S hMS hPart
   have hG3 := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hSE3 : PartOne.Section7.StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hSg := UC6S846.sigmaStd_dataOfSetup4 hS hU S
   have h63 := UC6.r6_3_dataOfSetup4 hS hU S hPart.1
@@ -293,7 +286,7 @@ theorem h869_dataOfSetup4_of_r856
   have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hBNS3 := PartOne.Section7.badNoStrongThree_holds
   have hSE3 : PartOne.Section7.StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hSg := UC6S846.sigmaStd_dataOfSetup4 hS hU S
   have h63 := UC6.r6_3_dataOfSetup4 hS hU S hPart.1
@@ -307,7 +300,7 @@ theorem h869_dataOfSetup4_of_r856
         CFSG.LocalAnalysis.UniquenessCase.UCK.kFactSmallIdent_holds
         CFSG.LocalAnalysis.UniquenessCase.UCK.kFactOneLieTorus_holds
         CFSG.LocalAnalysis.UniquenessCase.UCK.stronglyEmbeddedCyclicOuter_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
         CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4) hSg
     (PartOne.Section8.sec7CoreOdd_dataOfSetup4 hSE5 hBNS3 hS hU S hMS hPart) h847
   have h872 := PartOne.Section8.r872_of_inputs _

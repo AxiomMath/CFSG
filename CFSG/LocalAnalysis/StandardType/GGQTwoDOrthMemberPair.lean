@@ -51,7 +51,7 @@ theorem qtwoOrth_pair_card_core (hF : Nat.card Φ.F = 2) {ρ ρ' : MulAut ↥Bs}
     qtwoOrth_rankOneIn_core Φ hF hρ hr hx,
     qtwoOrth_rankOneIn_core Φ hF hρ' hr' hy]
   obtain ⟨w, hw, hw0, hw1⟩ := omSigned_conj_pair (Fact.out : p.Prime) (by omega : 3 ≤ Φ.r) hxy
-  obtain ⟨μ, hμ, hμw⟩ := qtwoOrth_realize Φ hF hw
+  obtain ⟨μ, hμ, hμw⟩ := OrthFrameCore.exists_realize Φ hF hw
   obtain ⟨m, hm⟩ : ∃ m, Φ.r = m + 1 := ⟨Φ.r - 1, by omega⟩
   have hm3 : 3 ≤ m := by omega
   obtain ⟨alg, E, χ, -, -, _hχQ, -, h1, h2⟩ := qtwoOrth_std_torus Φ hF m hm3 hm

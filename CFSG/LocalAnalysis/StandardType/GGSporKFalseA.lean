@@ -33,7 +33,7 @@ theorem ggSporK_sylow_dvd_card {W : Type} [Group W] [Finite W] {p : ℕ} {H E : 
   have hW : Nat.card W = p ^ a * S.index := by rw [← ha]; exact (Subgroup.card_mul_index S).symm
   have hfac : (Nat.card W).factorization p = a := by
     have hidx0 : S.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-    rw [hW, Nat.factorization_mul (pow_ne_zero a hp.ne_zero) hidx0, Finsupp.add_apply,
+    rw [hW, Nat.factorization_mul (pow_ne_zero a hp.ne_zero) hidx0, add_apply,
       hp.factorization_pow, Nat.factorization_eq_zero_of_not_dvd hidx]
     simp
   rw [hfac, ← ha]

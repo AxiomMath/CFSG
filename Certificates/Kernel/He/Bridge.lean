@@ -13,16 +13,6 @@ namespace CertificateChecks.KernelHe
 
 open CFSG.KC CFSG.KC.LceS CFSG.Certificates CFSG.Certificates.LCE TauCeti
 
-theorem gens_eq : Sporadic.hePresentation.generatorCount = 2 := by
-  simp [Sporadic.hePresentation_generatorCount]
-
-theorem bval_one {G : Type*} [Group G] (gen : ℕ → G) (c : ℕ) (hc : c < 256) :
-    bval gen c 1 = letV gen c := by
-  rw [bval_succ, bval_zero, mul_one]
-  congr 1
-  have h := wLet_zero (W := 0) hc
-  rwa [Nat.mul_zero, Nat.add_zero] at h
-
 theorem he : Finite SporadicName.He.Group ∧ Nat.card SporadicName.He.Group ≤ 4030387200 := by
   let gen := KB.tcGen Sporadic.hePresentation
   let g1 : Sporadic.hePresentation.Group := bval gen (wWord (HeB.sub 1)) (wLen (HeB.sub 1))
@@ -39,7 +29,7 @@ theorem he : Finite SporadicName.He.Group ∧ Nat.card SporadicName.He.Group ≤
     have e8 : HeB.rel 0 = 8 := rfl
     rw [e8, (by decide : wWord 8 = 0), (by decide : wLen 8 = 2),
       bval_succ, bval_one gen (0 / 256) (by norm_num)] at h
-    simpa [letV, wLet_eq] using h
+    simpa [letV, KernelCo2.wLet_eq] using h
   have hu : u 0 * u 0 = 1 := haa
   have hC : ∀ {c wid R k : ℕ}, c < 2 ^ 20 → wid < 2048 →
       HeB.cycOK CFSG.KD.HeBC.blk CFSG.KD.HeBC.selWT CFSG.KD.HeBC.LB 1628 c wid R
@@ -51,7 +41,7 @@ theorem he : Finite SporadicName.He.Group ∧ Nat.card SporadicName.He.Group ≤
     interval_cases r
     · rw [Nat.eq_of_beq_eq_true HeB.Route.q_sq, (by decide : wWord 8 = 0),
         (by decide : wLen 8 = 2), bval_succ, bval_one u (0 / 256) (by norm_num)]
-      simpa [letV, wLet_eq] using hu
+      simpa [letV, KernelCo2.wLet_eq] using hu
     · exact hC (by norm_num) (by norm_num) CFSG.KD.HeBC.sY0
     · exact hC (by norm_num) (by norm_num) CFSG.KD.HeBC.sY1
     · exact hC (by norm_num) (by norm_num) CFSG.KD.HeBC.sY2
@@ -97,7 +87,7 @@ theorem he : Finite SporadicName.He.Group ∧ Nat.card SporadicName.He.Group ≤
     lceOk_sound P.ok gen (fun r _ => (rel_ok r).2)
   have e24 : {g : ℕ | 2 * g < 4} = {g | g < Sporadic.hePresentation.generatorCount} := by
     ext g
-    simp only [Set.mem_ofPred_eq, gens_eq]
+    simp only [Set.mem_ofPred_eq, TauCeti.Sporadic.hePresentation_generatorCount]
     omega
   have htop : Subgroup.closure (gen '' {g | 2 * g < 4}) = ⊤ := by
     rw [e24]

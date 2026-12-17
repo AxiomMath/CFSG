@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.SeitzRows.F4Assembly
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.SeitzRows.F4SixEven
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,37 +18,6 @@ open Subgroup CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance
 open scoped commutatorElement
 
 set_option linter.unusedSectionVars false
-
-theorem dvd_sq_sub_self_add_one_of_orderOf_eq_six {p n : ℕ} (hp : p.Prime)
-    (h : orderOf ((n : ℕ) : ZMod p) = 6) : p ∣ n ^ 2 - n + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h6 : ((n : ℕ) : ZMod p) ^ 6 = 1 := by
-    rw [← h]
-    exact pow_orderOf_eq_one _
-  have h3 : ((n : ℕ) : ZMod p) ^ 3 ≠ 1 := fun h' => by
-    have := orderOf_dvd_of_pow_eq_one h'
-    rw [h] at this
-    omega
-  have h2 : ((n : ℕ) : ZMod p) ^ 2 ≠ 1 := fun h' => by
-    have := orderOf_dvd_of_pow_eq_one h'
-    rw [h] at this
-    omega
-  have hx1 : ((n : ℕ) : ZMod p) + 1 ≠ 0 := fun h' => by
-    have : ((n : ℕ) : ZMod p) = -1 := eq_neg_of_add_eq_zero_left h'
-    apply h2
-    rw [this]
-    exact neg_one_sq
-  have h4 : (((n : ℕ) : ZMod p) ^ 3 - 1) * (((n : ℕ) : ZMod p) ^ 3 + 1) = 0 := by
-    linear_combination h6
-  have h5 : ((n : ℕ) : ZMod p) ^ 3 + 1 = 0 :=
-    (mul_eq_zero.1 h4).resolve_left (sub_ne_zero.2 h3)
-  have h7 : (((n : ℕ) : ZMod p) + 1) * (((n : ℕ) : ZMod p) ^ 2 - ((n : ℕ) : ZMod p) + 1) = 0 := by
-    linear_combination h5
-  have h8 : ((n : ℕ) : ZMod p) ^ 2 - ((n : ℕ) : ZMod p) + 1 = 0 :=
-    (mul_eq_zero.1 h7).resolve_left hx1
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add, Nat.cast_sub (Nat.le_self_pow two_ne_zero n)]
-  push_cast
-  exact h8
 
 
 section Six
@@ -80,7 +50,7 @@ theorem innerPlaneBalance_catF4_of_orderOf_six (q : TauCeti.PrimePower)
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.f4 q hv
   have hpd : p ∣ Nat.card K ^ 2 - Nat.card K + 1 := by
     rw [hK]
-    exact dvd_sq_sub_self_add_one_of_orderOf_eq_six hp he
+    exact dvd_sq_sub_add_one_of_orderOf hp he
   exact InnerPlaneBalance.of_mulEquiv e (innerPlaneBalance_adjointF4_six K hp (by omega) hpd)
 
 theorem innerPlaneBalanceAt_F4_six : InnerPlaneBalanceAt .F4 6 :=

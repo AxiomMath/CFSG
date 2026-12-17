@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Inst
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,7 +66,7 @@ theorem V_le_Lay (hS : SchreierFor Blueprint.Catalog) [IsSimpleGroup X]
     (h : Hyp52 X) (y : X) (hB0 : B0 h y ≠ ⊥) : h.V ≤ Lay h y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsch : ∀ M : Subgroup X, M ≠ ⊤ → LBalance.SchreierSections ↥M := fun M hM =>
-    schreierSections_of_isKGroupCat hS (isKGroupCat_of_ne_top' hK hM)
+    schreierSections_of_isKGroupCat hS (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hM)
   have hNt : ∀ A' : Subgroup X, A' ≠ ⊥ → IsPGroup 2 A' → normalizer (A' : Set X) ≠ ⊤ :=
     fun A' h1 h2 => normalizer_ne_top_of_simple hnonab h1 h2
   have h1 := LBalance.lBalancePLayer_normalizer_le_centralizer (p := 2) h.B h.isPGroup_B
@@ -81,7 +83,7 @@ theorem mem_normalizer_T_of {h : Hyp52 X} {y : X} (hyP : y ∈ h.P)
     refine ⟨fun hw => h.conj_mem_P hyS hw, fun hw => ?_⟩
     have := h.conj_mem_P (inv_mem hyS) hw
     rwa [show y⁻¹ * (y * w * y⁻¹) * y⁻¹⁻¹ = w by group] at this
-  exact mem_normalizer_inf hyQ hyN
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hyQ hyN
 
 end Seven
 

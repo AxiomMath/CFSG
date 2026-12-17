@@ -2,19 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGModRank
 public import CFSG.LocalAnalysis.StandardType.GGWeylCartan
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.LieType.RootSystem
-
-private theorem ggZMod_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by simpa using h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp hdvd)
 
 private noncomputable def ggWeylLin {ι : Type} [Fintype ι] [DecidableEq ι]
     {C : Matrix ι ι ℤ} (hC : TauCeti.IsFiniteType C) (p : ℕ)
@@ -29,7 +23,7 @@ private theorem ggWeylLin_one {ι : Type} [Fintype ι] [DecidableEq ι]
     ext a b
     rw [Matrix.map_apply, Matrix.one_apply, Matrix.one_apply]
     split_ifs <;> simp
-  rw [ggWeylLin, ggWeylMat, map_one, LinearMap.toMatrix'_one, hmap1, Matrix.toLin'_one]
+  rw [ggWeylLin, ggWeylMat, map_one, LinearMap.toMatrix'_one, hmap1, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   rfl
 
 private theorem ggWeylLin_mul {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -38,7 +32,7 @@ private theorem ggWeylLin_mul {ι : Type} [Fintype ι] [DecidableEq ι]
     ggWeylLin hC p (w * w') = ggWeylLin hC p w * ggWeylLin hC p w' := by
   refine LinearMap.ext fun c => ?_
   rw [ggWeylLin, ggWeylLin, ggWeylLin, ggWeylMat, ggWeylMat, map_mul,
-    LinearMap.toMatrix'_mul, Matrix.map_mul, Matrix.toLin'_mul]
+    LinearMap.toMatrix'_mul, Matrix.map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
   rfl
 
 private theorem ggWeylLin_mul_apply {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -53,7 +47,7 @@ private theorem ggWeylLin_simple_apply {ι : Type} [Fintype ι] [DecidableEq ι]
     ggWeylLin hC p ((coxeterMatrix hC).toCoxeterSystem.simple i)
       (fun j => (v j : ZMod p)) = fun k => (reflection C i v k : ZMod p) := by
   funext k
-  rw [ggWeylLin, ggWeylMat, weylAction_simple, Matrix.toLin'_apply]
+  rw [ggWeylLin, ggWeylMat, weylAction_simple, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   change ((LinearMap.toMatrix' (reflection C i)).map (Int.castRingHom (ZMod p))).mulVec
       ((Int.castRingHom (ZMod p)) ∘ v) k = ((reflection C i v k : ℤ) : ZMod p)
   rw [← RingHom.map_mulVec (Int.castRingHom (ZMod p))
@@ -298,7 +292,7 @@ theorem ggRefl_minus_finrank {ι : Type} [Fintype ι] [DecidableEq ι] {C : Matr
       have hcc := eq_neg_iff_add_eq_zero.mp hneg
       have h2 : (2 : ZMod p) • d = 0 := by rwa [two_smul]
       rcases smul_eq_zero.mp h2 with h | h
-      · exact absurd h (ggZMod_two_ne_zero hp2)
+      · exact absurd h (two_ne_zero_of_ne_two hp2)
       · exact h
     apply Subtype.ext
     have hzero : (c1 : ι → ZMod p) - (c2 : ι → ZMod p) = 0 := by rwa [← hd]
@@ -325,7 +319,7 @@ theorem ggRefl_minus_finrank {ι : Type} [Fintype ι] [DecidableEq ι] {C : Matr
       rw [map_smul, map_sub, hπT c0, hc0']
       have h2y : (y : V) - -(y : V) = (2 : ZMod p) • (y : V) := by
         rw [two_smul]; abel
-      rw [hyK.1, h2y, smul_smul, inv_mul_cancel₀ (ggZMod_two_ne_zero hp2), one_smul]
+      rw [hyK.1, h2y, smul_smul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2), one_smul]
   have heq : Module.finrank (ZMod p) E = Module.finrank (ZMod p) K :=
     LinearEquiv.finrank_eq (LinearEquiv.ofBijective φ ⟨hinj, hsurj⟩)
   have hEeq : E = LinearMap.ker

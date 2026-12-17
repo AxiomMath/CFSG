@@ -37,8 +37,8 @@ theorem loc_k_ge_four (h : LocCfg Γ Λ S V) (hΛ : IsPSL 3 2 1 ↥Λ)
         exact hcC
       rw [hgx, hc1, one_mul]
       exact hx
-    have hLs : Λ ≤ stabSub V := le_stabSub_of_forall_mem (loc_irr_data h).1
-    have hSs : S ≤ stabSub V := le_stabSub_of_forall_mem (loc_S_inv h)
+    have hLs : Λ ≤ stabSub V := RonanD34.leStab_of_inv (loc_irr_data h).1
+    have hSs : S ≤ stabSub V := RonanD34.leStab_of_inv (loc_S_inv h)
     have hVtop : V = ⊤ := by
       refine eq_top_iff.2 ?_
       rw [← h.std.hyp.gen]

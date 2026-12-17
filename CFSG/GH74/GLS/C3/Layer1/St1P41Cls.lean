@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpCalc
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpClass
 public import CFSG.GroupTheory.NonabelianSimpleOrderSixty
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -25,19 +27,13 @@ variable {G : Type} [Group G] [Finite G] {z u : G} {J H Λ : Subgroup G}
 
 theorem eq_five_of_ordA_sixty {q : ℕ} (hq : Odd q) (h : ordA 1 q = 60) : q = 5 := by
   obtain ⟨k, rfl⟩ := hq
-  rw [PumpClass.ordA_one_odd] at h
+  rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd] at h
   have hk : k ≤ 3 := by
     by_contra hk
     have hk4 : 4 ≤ k := by omega
     have : 2 * 4 * (4 + 1) * (2 * 4 + 1) ≤ 2 * k * (k + 1) * (2 * k + 1) := by gcongr
     omega
   interval_cases k <;> omega
-
-theorem isSimple_of_quasisimple_center_bot {Q : Type} [Group Q] (hq : CFSG.IsQuasisimple Q)
-    (hc : center Q = ⊥) : IsSimpleGroup Q := by
-  have e : Q ⧸ center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  exact (MulEquiv.isSimpleGroup_congr e).mp hq.2.1
 
 theorem false_of_shape2M12_of_center_bot {K : Type} [Group K] (h : Shape2M12 K) (hc : center K = ⊥) :
     False := by
@@ -56,7 +52,7 @@ theorem bar_lam_quasisimple (hG : IsKProperSimple G)
   have hz : orderOf z = 2 := hlt.1.1
   have hzY : z ∈ centralizer ({u} : Set G) := mem_centralizer_symm hlt.2.2.1
   set Y' := centralizer ({u} : Set G) with hY'
-  have hY'ne : Y' ≠ ⊤ := centralizer_involution_ne_top hG.1 hG.2.1 hu
+  have hY'ne : Y' ≠ ⊤ := barC_proper hG.1 hG.2.1 hu
   have hX : IsKGroupNative (barQ ↥Y') :=
     isKGroupNative_of_surjective (X := ↥Y') (isKGroupNative_of_kProper hG.2.2 hY'ne) ⊤
       ((barMk ↥Y').comp (⊤ : Subgroup ↥Y').subtype)
@@ -91,7 +87,7 @@ theorem lam_eq_of_central (hlt : PumpUpLT 2 z J u H) (hΛ : IsLam z u J Λ)
   have hΛ2 := isTwoComponent_centralizer_mk hΛ.pcW hzY
   have hmap2 := isTwoComponent_map_barMk hso hΛC hΛ2
   have hsubC : ((bar u Λ).subgroupOf (centralizer ({sbar z hzY} : Set _))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain hmap2.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib hmap2.1 Subgroup.IsSubnormal.top
   have hHC : bar u H ≤ centralizer ({sbar z hzY} : Set _) := fun l hl =>
     mem_centralizer_singleton_iff.mpr (by
       have := hcen l hl
@@ -101,7 +97,7 @@ theorem lam_eq_of_central (hlt : PumpUpLT 2 z J u H) (hΛ : IsLam z u J Λ)
   have hqs : CFSG.IsQuasisimple ↥(bar u H) :=
     (AssemblyBPredicates.isQuasisimple_iff_native _).1
       (assembly_isQuasisimple_of_isComponent (isComponent_bar hH))
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hqs hsubH with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hqs hsubH with
     htop | hcent
   · refine le_antisymm hΛL fun l hl => ?_
     have : (⟨l, hl⟩ : ↥(bar u H)) ∈ (bar u Λ).subgroupOf (bar u H) := by rw [htop]; trivial
@@ -156,7 +152,7 @@ theorem pumpup_rank4 (T : Rank4Tables) (hG : IsKProperSimple G)
   ·
     have hEq := lam_eq_of_central hlt hΛ hzY hzH hcen
     by_cases hZ : center ↥(bar u H) = ⊥
-    · exact Or.inl (stable_trivial hlt hΛ hzY hzH hcen (isSimple_of_quasisimple_center_bot hqH hZ))
+    · exact Or.inl (stable_trivial hlt hΛ hzY hzH hcen (Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hqH hZ))
     · exfalso
       obtain ⟨φ, hφs, -, -⟩ := exists_phi hΛJ hΛY hΛ.cover
       have hqΛ : CFSG.IsQuasisimple ↥(bar u Λ) :=
@@ -202,7 +198,7 @@ theorem pumpup_rank4 (T : Rank4Tables) (hG : IsKProperSimple G)
       rcases T.c2shape _ hC hP with ⟨hc0, hsimple⟩ | h2M | h2S
       · exfalso
         rcases hsimple with ⟨p, f, hp, hp2, hfm, hlie⟩ | hL28 | hL33 | hU33 | hSz | hM11
-        · have hf1 : 1 ≤ f := (CFSG.GH74.Generic.stated_of_lieModel_PSL hlie).1.2.1
+        · have hf1 : 1 ≤ f := (Generic.BProg.B2.T4.T4OutCore.stated_PSL hlie).1.2.1
           exact hcen (sbar_central hlt hΛ hzY hzH ⟨p, f, hp, hf1, hfm, hlie⟩)
         · exact false_of_shape2M12_of_center_bot
             (T.k0fixed _ (K0Shape.of_L28 hL28) σ hσ2 hσ1 L' hF hL'q) hc0

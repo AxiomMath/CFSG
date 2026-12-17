@@ -26,7 +26,7 @@ private theorem q2cE6_card_le_pow_six_of_le_inner {K : Type} [Field K] [Finite K
     CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
   have hconj : Function.Injective
       (MulAut.conj : adjointGroup Tag.E6 K →* MulAut (adjointGroup Tag.E6 K)) :=
-    CFSG.ComponentClassification.SmallLocal.mulAut_conj_injective hZ
+    conj_injective_of_center_bot hZ
   let A₀ : Subgroup (adjointGroup Tag.E6 K) := A.comap (MulAut.conj)
   have hA₀ : IsElemAbelian p A₀ := hA.comap hconj
   have hcard : Nat.card A₀ = Nat.card A := by
@@ -62,7 +62,7 @@ private theorem q2cE6_card_le_pow_six_of_le_hatAut_of_ne_three
     have : N.Normal := CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _
     have : ((MulAut.conj : adjointGroup Tag.E6 K →*
         MulAut (adjointGroup Tag.E6 K)).range).Normal :=
-      CFSG.StandardType.AutSt.normal_range_conj
+      LocalAnalysis.RankThreeTheoremC.Hyp111.normal_range_conj
     have hdet : Nat.card Φ.ker ∣ 3 := by
       have h := hdvd
       rwa [show Tag.E6.cartan.det.natAbs = 3 by

@@ -2,13 +2,14 @@ module
 
 public import CFSG.RankThree.Native.ONSevenArrays
 import CFSG.Certificates.Kernel.SporSch.KeyBfsSound
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
 namespace CFSG.KS.ONOrb
 
 open CFSG.RankThree.Native CFSG.Sporadic.ON.Native
-open CFSG.KS.KeyBfs (forIn_range'_done push_lt push_eq)
+open CFSG.KS.KeyBfs (forIn_range'_done)
 
 structure ORec (gs : Array (Array Nat)) (cnt : Nat) (T D : Nat → Nat) : Prop where
   k_pos : 0 < gs.size
@@ -103,10 +104,10 @@ theorem inv_step (R : ORec gs cnt T D) {h j : Nat} (hj : j < gs.size)
       change (s.1.push (T q))[i]! = T i
       rw [Array.size_push] at hi
       rcases Nat.lt_or_ge i s.1.size with a | a
-      · rw [push_lt a]
+      · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt a]
         exact hget i a
       · have e : i = s.1.size := by omega
-        rw [e, push_eq, ← hqs]
+        rw [e, BfsReplay.push_eq, ← hqs]
     · change (s.2.insert (T q) s.1.size).contains x = true ↔ ∃ i < (s.1.push (T q)).size, T i = x
       rw [Array.size_push, Std.HashMap.contains_insert, Bool.or_eq_true, beq_iff_eq, hK]
       constructor

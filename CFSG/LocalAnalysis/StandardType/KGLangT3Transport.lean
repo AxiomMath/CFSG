@@ -6,31 +6,13 @@ import CFSG.LocalAnalysis.StandardType.GGIOneExcLift
 import CFSG.LocalAnalysis.StandardType.GGTriD4KnownInputsModel
 import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestTri
 import CFSG.LieType.Simplicity.TrialityD4
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private lemma l02qj8_two_pow_mod_three_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ', pow_mul]
-  norm_num [Nat.mul_mod, Nat.pow_mod]
-
-private lemma l02qj8_even_of_three_dvd_two_pow_sub_one {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
-    Even n := by
-  rcases Nat.even_or_odd n with hev | hodd
-  · exact hev
-  · exfalso
-    have h1 : 2 ^ n % 3 = 2 := l02qj8_two_pow_mod_three_odd hodd
-    have h2 : 2 ^ n % 3 = 1 := by
-      have hx : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      have h0 : (2 ^ n - 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
-      calc 2 ^ n % 3 = (2 ^ n - 1 + 1) % 3 := by rw [Nat.sub_add_cancel hx]
-        _ = ((2 ^ n - 1) % 3 + 1 % 3) % 3 := by rw [Nat.add_mod]
-        _ = 1 := by simp [h0]
-    omega
 
 private lemma l02qj8_quotientCongr_symm_mk {G H : Type*} [Group G] [Group H]
     (G' : Subgroup G) (H' : Subgroup H) [G'.Normal] [H'.Normal]
@@ -134,7 +116,7 @@ theorem kgLangT3_cont_of_strong {n : ℕ} (hn : 1 ≤ n) (K : Type) [Field K] [F
   let J' : Subgroup (GGTriD4R n K) := J₀.map ψ
   let eJ : ↥J₀ ≃* ↥J' := Subgroup.equivMapOfInjective J₀ ψ hinjψ
   have hJ' : IsComponentOf J' (Subgroup.centralizer ({ψ hg} : Set (GGTriD4R n K))) := by
-    have h1 := isComponentOf_map_of_injective ψ hinjψ hJ₀
+    have h1 := E6ThreeModel.isComponentOf_map_of_injective ψ hinjψ hJ₀
     rw [l02qj8_map_centralizer_singleton ψ hψ hinjψ hg] at h1
     exact h1
   let hcJ : Subgroup.map (eJ : ↥J₀ →* ↥J') (Subgroup.center ↥J₀) =
@@ -218,9 +200,9 @@ theorem kgLangAxisT3Input_of_strong
   refine ⟨K, inferInstance, inferInstance, hK, hQK, ?_⟩
   have hn2 : 2 ≤ n := by
     have hn' : 1 ≤ n := hn
-    obtain ⟨m, hm⟩ := l02qj8_even_of_three_dvd_two_pow_sub_one h3
+    obtain ⟨m, hm⟩ := even_of_three_dvd h3
     omega
   exact kgLangT3_cont_of_strong hn K hK
-    (h n K hn2 (l02qj8_even_of_three_dvd_two_pow_sub_one h3) hK) _
+    (h n K hn2 (even_of_three_dvd h3) hK) _
 
 end CFSG.StandardType

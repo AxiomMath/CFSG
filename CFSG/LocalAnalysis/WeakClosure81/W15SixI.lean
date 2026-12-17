@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W15SixH
 public import CFSG.Quasithin.EmptyFaithful.S1565L4
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -61,7 +62,7 @@ theorem not_le_pCoreOf_centralizer (hB : Asc80ThmB)
   obtain ⟨A, X, hmin⟩ := h.exists_isMinPair156
   have hA2 : IsPGroup 2 A := by
     obtain ⟨g, rfl⟩ := hmin.pair.conj
-    exact (isElemAbelian_conjSubgroup' h.hyp.elemAbelian₀ g).isPGroup
+    exact (Quasithin.conjSubgroup_isElemAbelian h.hyp.elemAbelian₀ g).isPGroup
   obtain ⟨T, hT, hAT⟩ := exists_isSylowIn_ge 2 hmin.pair.A_le hA2
   exact Cex156.contradiction hB hMult h122 ⟨hS, h, hCH, hmin, hT, hAT⟩
 

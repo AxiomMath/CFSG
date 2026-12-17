@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GTriRed
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTriD4Conj
 public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOtherCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU64Glue
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,11 +51,6 @@ theorem triRecipe_equiv {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
     rw [hσdef, iterateFrobeniusEquiv_apply, iterateFrobenius_def]
   exact ⟨σ, hσ, triRecipe_equiv_of hn hK σ hσ⟩
 
-theorem tri_congr_conj {G H : Type} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext t
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem tri_not_inner_of_not_mem {R Y : Type} [Group R] [Group Y] (e : R ≃* Y) {u : MulAut R}
     {I : Set (MulAut R)} (hI : ∀ g : R, (MulAut.conj g : MulAut R) ∈ I) (hu : u ∉ I) :
     MulAut.congr e u ∉ (MulAut.conj : Y →* MulAut Y).range := by
@@ -63,14 +59,9 @@ theorem tri_not_inner_of_not_mem {R Y : Type} [Group R] [Group Y] (e : R ≃* Y)
   have h1 : MulAut.congr e.symm (MulAut.congr e u) = u := by
     ext t
     simp [MulAut.congr_apply]
-  rw [← hy, tri_congr_conj] at h1
+  rw [← hy, congr_conj'] at h1
   rw [← h1]
   exact hI _
-
-theorem tri_inn_mem_idImage {r : ℕ} (A : Matrix (Fin r) (Fin r) ℤ) (K : Type) [Field K]
-    (H : Subgroup (LargeEvenChevGL A K)) (g : LargeEvenCenterQuot H) :
-    (MulAut.conj g : MulAut (LargeEvenCenterQuot H)) ∈ LargeEvenChevIDImage A K H :=
-  Subgroup.subset_closure (Or.inl ⟨g, rfl⟩)
 
 
 

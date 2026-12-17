@@ -31,22 +31,6 @@ theorem sup_of_le_normalizer_of_inf_eq_bot {V P : Subgroup G}
   rw [sup_comm] at key
   exact key
 
-theorem card_sup_mul_card_inf_of_le_normalizer [Finite G] {A C : Subgroup G}
-    (hC : C ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (C ⊔ A : Subgroup G) * Nat.card (A ⊓ C : Subgroup G) = Nat.card A * Nat.card C := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hC
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hC
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient C A hC
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf C)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf (C ⊔ A))
-  have h3 : Nat.card (A.subgroupOf (C ⊔ A)) = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  have h4 : Nat.card (A.subgroupOf C) = Nat.card (A ⊓ C : Subgroup G) := by
-    rw [← Subgroup.inf_subgroupOf_right]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  have h5 := Nat.card_congr e.toEquiv
-  rw [h2, h3, ← h5, ← h4, mul_comm (Nat.card _) (Nat.card A), mul_assoc, ← h1]
-
 theorem exists_sylow_of_le_of_card_eq [Finite G] {N S : Subgroup G}
     (hlift : ∀ T : Sylow 2 N, ∃ T' : Sylow 2 G,
       (T' : Subgroup G) = (T : Subgroup N).map N.subtype)

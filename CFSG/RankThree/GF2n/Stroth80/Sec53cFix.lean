@@ -116,12 +116,12 @@ theorem sec53c_fix_of_partner (hc : Ctx M Q Z B) {n : ℕ} {t r : G} (hs : Sec5H
       x ∈ (QB X ⊓ Sec8W1 M Q Z B t r) ⊔ Sec8V1 M Q Z B t r := by
   have hyQ : conjSubgroup y Q = Q := hc.conj_Q_eq hyM
   have hyV : conjSubgroup y (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hyR)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hyR)
   have hgQ : conjSubgroup g Q = Q := hc.conj_Q_eq hgM
   have hgV : conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hgR)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hgR)
   have hyV₁' : conjSubgroup y (Sec8V1 M Q Z B t r) = Sec8V1 M Q Z B t r :=
-    conjSubgroup_eq_self_iff.mpr hyV₁
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hyV₁
   have hyW₁ : conjSubgroup y (Sec8W1 M Q Z B t r) = Sec8W1 M Q Z B t r := by
     show conjSubgroup y (Wt Q (Sec8V1 M Q Z B t r)) = Wt Q (Sec8V1 M Q Z B t r)
     rw [conjSubgroup_Wt hyQ, hyV₁']
@@ -135,9 +135,9 @@ theorem sec53c_fix_of_partner (hc : Ctx M Q Z B) {n : ℕ} {t r : G} (hs : Sec5H
     have h1 : conjSubgroup y (Sec8V1 M Q Z B t r) ≤
         conjSubgroup y ((Q ⊓ QB X') ⊔ Vt M (LB M Q B) B Z t) := fun x hx =>
       mem_conjSubgroup.mpr (hV₁X' (mem_conjSubgroup.mp hx))
-    rwa [hyV₁', conjSubgroup_sup', conjSubgroup_inf, ← QB_conj, hyQ, hyV] at h1
+    rwa [hyV₁', Tim77.conjSubgroup_sup_t77, conjSubgroup_inf, ← QB_conj, hyQ, hyV] at h1
   have hEq : Sec8V1 M Q Z B t r = conjSubgroup g (Sec8V1 M Q Z B t s) :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup]; exact hcardle)
+    Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup]; exact hcardle)
   have hWEq : conjSubgroup g (Sec8W1 M Q Z B t s) = Sec8W1 M Q Z B t r := by
     show conjSubgroup g (Wt Q (Sec8V1 M Q Z B t s)) = Wt Q (Sec8V1 M Q Z B t r)
     rw [conjSubgroup_Wt hgQ, ← hEq]
@@ -148,11 +148,11 @@ theorem sec53c_fix_of_partner (hc : Ctx M Q Z B) {n : ℕ} {t r : G} (hs : Sec5H
         ((QB (conjSubgroup s B) ⊓ Sec8W1 M Q Z B t s) ⊔ Sec8V1 M Q Z B t s)) ≤
         conjSubgroup g (Sec8V1 M Q Z B t s) := fun x hx =>
       mem_conjSubgroup.mpr (hinf' (mem_conjSubgroup.mp hx))
-    rwa [conjSubgroup_inf, conjSubgroup_sup', conjSubgroup_sup', conjSubgroup_inf,
+    rwa [conjSubgroup_inf, Tim77.conjSubgroup_sup_t77, Tim77.conjSubgroup_sup_t77, conjSubgroup_inf,
       conjSubgroup_inf, ← QB_conj, ← QB_conj, hgB, hgs, hWEq, ← hEq] at h1
   have hmap : conjSubgroup y ((QB X' ⊓ Sec8W1 M Q Z B t r) ⊔ Sec8V1 M Q Z B t r) =
       (QB (conjSubgroup y X') ⊓ Sec8W1 M Q Z B t r) ⊔ Sec8V1 M Q Z B t r := by
-    rw [conjSubgroup_sup', conjSubgroup_inf, ← QB_conj, hyW₁, hyV₁']
+    rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_inf, ← QB_conj, hyW₁, hyV₁']
   have hQV : Sec8W1 M Q Z B t r ≤ Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) :=
     (inf_le_left : Sec8W1 M Q Z B t r ≤ Q).trans (hc.Q_le_normalizer_vone t)
   exact sec52b_fixed_of_map hQV (sup_le inf_le_right hVW) (sup_le inf_le_right hVW) hfac

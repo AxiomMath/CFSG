@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 import CFSG.RankThree.PartOne.S10.PlaneAuxiliary
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofCenter
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -39,7 +43,7 @@ theorem exists_mem_conj_eq_of_inv_mul_mem {G : Type*} [Group G] [Finite G] {N : 
   have hY'p : IsPGroup 3 Y' := fun v => ⟨1, Subtype.ext (Subtype.ext (by
     simpa using hpow hy _ (Subgroup.mem_subgroupOf.mp v.2)))⟩
   obtain ⟨T, hXT⟩ := hX'p.exists_le_sylow
-  obtain ⟨p, hp⟩ := KFacts.exists_conj_mem_sylow T hY'p
+  obtain ⟨p, hp⟩ := exists_conj_le T hY'p
   have hyT : p * ⟨y, hyP⟩ * p⁻¹ ∈ (T : Subgroup P) :=
     hp _ (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_zpowers y))
   have hxT : (⟨x, hxP⟩ : P) ∈ (T : Subgroup P) :=
@@ -160,7 +164,7 @@ theorem mem_zpowers_of_thetaQuotMulAut_eq_one (h3 : localRank 3 G ≤ 3) {a : G}
             Y₀.map H.subtype ⧸ aschbacherSolvableCore 3 (Y₀.map H.subtype)) := rfl
       have h3 : ι y₁ = compAction (Y₀.map H.subtype) ⟨w, hwN⟩ (ι ⟨y₀, hy₀⟩) := by
         apply Subtype.ext
-        have h4 := normalizerMonoidHom_apply_coe hwN (ι ⟨y₀, hy₀⟩)
+        have h4 := StandardType.GGRootNorm.coe_normalizerMonoidHom hwN (ι ⟨y₀, hy₀⟩)
         refine Eq.trans ?_ h4.symm
         rfl
       rw [h1, h2, h3, ← thetaQuotMulAut_mk, hwtriv, MulAut.one_apply]
@@ -244,7 +248,7 @@ theorem exists_mul_eq_of_mem (h3 : localRank 3 G ≤ 3) {A : Subgroup G} (hAF : 
     exact (KFacts.isInnerAut_congr e _).mp h1
   set Y0 := ρ.range.comap (MulAut.conj : (Y ⧸ aschbacherSolvableCore 3 Y) →*
     MulAut (Y ⧸ aschbacherSolvableCore 3 Y)) with hY0
-  have hconjinj := Item812Res2.mulAutConj_injective hZ
+  have hconjinj := conj_injective_of_center_bot hZ
   have hY0map : Y0.map (MulAut.conj : (Y ⧸ aschbacherSolvableCore 3 Y) →*
       MulAut (Y ⧸ aschbacherSolvableCore 3 Y)) = ρ.range := by
     rw [hY0, Subgroup.map_comap_eq]
@@ -260,7 +264,7 @@ theorem exists_mul_eq_of_mem (h3 : localRank 3 G ≤ 3) {A : Subgroup G} (hAF : 
     have h1 : ρ ⟨a', ha'⟩ * MulAut.conj y * (ρ ⟨a', ha'⟩)⁻¹ = MulAut.conj y := by
       rw [← hd, hcomm]
       group
-    rw [KFacts.mul_mulAutConj_mul_inv] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     exact hconjinj h1
   have hY0ab : CFSG.Assembly.IsElemAbelian 3 Y0 := by
     refine ⟨⟨⟨fun y y' => Subtype.ext (hconjinj ?_)⟩⟩, fun y hy => hconjinj ?_⟩
@@ -376,7 +380,7 @@ theorem fin812Frattini_of (hK : KF812AutY) : Fin812Frattini := by
     le_centralizer_of_mem_thetaComponentsAt_three hY
   have hNY := h.normalizer_zpowers_le_normalizer_Y
   have hAN : A ≤ Subgroup.normalizer (Y : Set G) := fun y hy =>
-    hNY (Item812Res2.mem_normalizer_zpowers_of_commute (hAc y hy a haA))
+    hNY (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hAc y hy a haA))
   obtain ⟨M, _, hM, ⟨e⟩, hKM⟩ : ∃ (M : Type) (_ : Group M), IsYModel M ∧
       Nonempty (Y ⧸ aschbacherSolvableCore 3 Y ≃* M) ∧
       (Nonempty (M ≃* alternatingGroup (Fin 9)) ∨
@@ -448,7 +452,7 @@ theorem fin812Frattini_of (hK : KF812AutY) : Fin812Frattini := by
     Subgroup.mem_centralizer_singleton_iff.mp (hYa hu)
   have hNk : ∀ u ∈ Y, u⁻¹ * g ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G) := fun u hu =>
     Subgroup.mul_mem _ (Subgroup.inv_mem _
-      (Item812Res2.mem_normalizer_zpowers_of_commute (hYc u hu))) hg
+      (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hYc u hu))) hg
   rcases hjcases with h0 | h1 | h2
   · exfalso
     rw [hjmod, h0, zpow_zero] at hj
@@ -464,7 +468,7 @@ theorem fin812Frattini_of (hK : KF812AutY) : Fin812Frattini := by
     have hgai : g * a ^ i * g⁻¹ = a ^ i := by rw [← conj_zpow, ← hj]
     have huai : u * a ^ i = a ^ i * u := (Commute.zpow_right (hYc u huY) i).eq
     refine ⟨u, huY, u⁻¹ * g, ⟨hNk u huY, ?_⟩, by group⟩
-    refine Item812Res2.mem_normalizer_zpowers_of_commute ?_
+    refine LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm ?_
     have hkb : u⁻¹ * g * b * (u⁻¹ * g)⁻¹ = b := by
       calc u⁻¹ * g * b * (u⁻¹ * g)⁻¹ = u⁻¹ * (g * a ^ i * g⁻¹) * (g * s * g⁻¹) * u := by
             rw [hbs]; group
@@ -501,7 +505,7 @@ theorem fin812Frattini_of (hK : KF812AutY) : Fin812Frattini := by
         _ = s⁻¹ * a ^ (-i) := hsai.symm
         _ = b⁻¹ := by rw [hbs]; group
     have hkinv : (u⁻¹ * g)⁻¹⁻¹ * b * (u⁻¹ * g)⁻¹ = b⁻¹ := by rw [inv_inv]; exact hkb
-    have := mem_normalizer_zpowers_of_conj_eq_inv hkinv
+    have := mem_normalizer_zpowers_of_inv_conj hkinv
     simpa using Subgroup.inv_mem _ this
 
 end Final

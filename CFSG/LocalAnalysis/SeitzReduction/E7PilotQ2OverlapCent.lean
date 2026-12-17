@@ -90,7 +90,7 @@ theorem mem_parabolicSubgroup_overlapNodes_of_commute (hK1 : ∀ u : Kˣ, u = 1)
     (hgx : g * pinnedX .E7 K d6HighRoot 1 = pinnedX .E7 K d6HighRoot 1 * g) :
     g ∈ parabolicSubgroup .E7 K overlapNodes := by
   have hH := torusGroup_eq_bot_of_forall_units_eq_one (τ := .E7) hK1
-  have hgC : g ∈ adjointGroup .E7 K := rootSpan_le_adjointGroup' _ hgD
+  have hgC : g ∈ adjointGroup .E7 K := HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hgD
   have hDM : rootSpan .E7 K (perpRoots .E7) ≤ parabolicLevi .E7 K (perpNodes .E7) := by
     rw [← parabolicRoots_perpNodes, ← subsystemGroup_eq_rootSpan]
     exact le_sup_right
@@ -274,7 +274,7 @@ theorem adjointGroup_inf_centralizer_highRootSL2_inf_centralizer_d6HighRootSL2 [
     adjointGroup .E7 K ⊓ centralizer (highRootSL2 .E7 K : Set (ModGL .E7 K)) ⊓
         centralizer (d6HighRootSL2 K : Set (ModGL .E7 K)) =
       rootSpan .E7 K (parabolicRoots .E7 overlapNodes) := by
-  refine le_antisymm (fun g hg => ?_) (le_inf (le_inf (rootSpan_le_adjointGroup' _)
+  refine le_antisymm (fun g hg => ?_) (le_inf (le_inf (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)
     rootSpan_overlapNodes_le_centralizer_highRootSL2)
       rootSpan_overlapNodes_le_centralizer_d6HighRootSL2)
   obtain ⟨hg1, hgJ'⟩ := mem_inf.1 hg
@@ -283,7 +283,7 @@ theorem adjointGroup_inf_centralizer_highRootSL2_inf_centralizer_d6HighRootSL2 [
     rw [← adjointGroup_inf_centralizer_highRootSL2_eq_of_charTwo (Or.inr (Or.inl rfl))]
     exact mem_inf.2 ⟨hgC, hgJ⟩
   have hx : pinnedX .E7 K d6HighRoot 1 ∈ d6HighRootSL2 K :=
-    mem_sup_left (mem_rootSubgroup.2 ⟨1, rfl⟩)
+    Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨1, rfl⟩)
   have hgP := mem_parabolicSubgroup_overlapNodes_of_commute hK1 hgD
     (mem_centralizer_iff.1 hgJ' _ hx).symm
   exact mem_rootSpan_overlapNodes_of_mem_parabolicSubgroup hK1 hgP hgJ hgJ'

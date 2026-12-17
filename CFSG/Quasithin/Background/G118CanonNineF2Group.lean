@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G118S3
 public import CFSG.Quasithin.Background.G118Alt
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -80,7 +82,7 @@ theorem exists_decomp (hN : ∀ γ ∈ Γ, ∀ h ∈ H, γ * h * γ⁻¹ ∈ H)
         show γ * ((a : G) * (b : G)) * γ⁻¹ = (γ * (a : G) * γ⁻¹) * (γ * (b : G) * γ⁻¹)
         group }
   let α : MulAut (Equiv.Perm (Fin 3)) := e.symm.trans (n.trans e)
-  obtain ⟨g, hg⟩ := G118.g118_perm_three_aut_inner α
+  obtain ⟨g, hg⟩ := perm_three_aut_inner α
   set c₀ : ↥(cC Γ H) := e.symm g with hc₀
   have hconj : ∀ x : ↥(cC Γ H), γ * (x : G) * γ⁻¹ = (c₀ : G) * x * (c₀ : G)⁻¹ := by
     intro x
@@ -219,16 +221,6 @@ section Iso
 variable {Γ H : Subgroup G} [Finite G]
 
 omit [Finite G] in
-theorem card_H_eq (φ : ↥H ≃* ↥(alternatingGroup (Fin 5))) : Nat.card H = 60 := by
-  rw [Nat.card_congr φ.toEquiv]
-  have h1 := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  have h2 : Nat.factorial (Nat.card (Fin 5)) = 120 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_fin]
-    decide
-  rw [Nat.card_perm, h2] at h1
-  omega
-
-omit [Finite G] in
 theorem card_mulAut_H (φ : ↥H ≃* ↥(alternatingGroup (Fin 5))) (hAut : G118.AutA5Input) :
     Nat.card (MulAut ↥H) = 120 := by
   rw [Nat.card_congr (MulAut.congr φ).toEquiv, ← Nat.card_congr (Equiv.ofBijective _ hAut),
@@ -238,7 +230,7 @@ theorem card_mulAut_H (φ : ↥H ≃* ↥(alternatingGroup (Fin 5))) (hAut : G11
 theorem card_cD_cases (hN : ∀ γ ∈ Γ, ∀ h ∈ H, γ * h * γ⁻¹ ∈ H) (hHΓ : H ≤ Γ)
     (e : ↥(cC Γ H) ≃* Equiv.Perm (Fin 3)) (φ : ↥H ≃* ↥(alternatingGroup (Fin 5)))
     (hAut : G118.AutA5Input) : Nat.card (cD Γ H) = 60 ∨ Nat.card (cD Γ H) = 120 := by
-  have hH60 := card_H_eq φ
+  have hH60 := card_of_alt5 φ
   have hdvd1 : 60 ∣ Nat.card (cD Γ H) := hH60 ▸ Subgroup.card_dvd_of_le (le_cD hHΓ)
   have hdvd2 : Nat.card (cD Γ H) ∣ 120 := by
     have h := Subgroup.card_subgroup_dvd_card (actD hN hHΓ).range
@@ -258,7 +250,7 @@ theorem card_cD_cases (hN : ∀ γ ∈ Γ, ∀ h ∈ H, γ * h * γ⁻¹ ∈ H) 
 
 theorem eq_of_card_sixty (hHΓ : H ≤ Γ) (φ : ↥H ≃* ↥(alternatingGroup (Fin 5)))
     (h60 : Nat.card (cD Γ H) = 60) : H = cD Γ H :=
-  Subgroup.eq_of_le_of_card_ge (le_cD hHΓ) (by rw [card_H_eq φ, h60])
+  Subgroup.eq_of_le_of_card_ge (le_cD hHΓ) (by rw [card_of_alt5 φ, h60])
 
 noncomputable def eD60 (hHΓ : H ≤ Γ) (φ : ↥H ≃* ↥(alternatingGroup (Fin 5)))
     (h60 : Nat.card (cD Γ H) = 60) : ↥(cD Γ H) ≃* ↥(alternatingGroup (Fin 5)) :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5TwoCover
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5TwoCount
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,7 +45,7 @@ theorem NA_conj_mem {H A : Subgroup X} (hA : Sec5Comp X n H A) {d c : X}
   set D := K0 X n H with hD
   obtain ⟨⟨hcA, hcO, hcom⟩, hcD⟩ := mem_NA.1 hc
   have hdA : d ∈ normalizer (A : Set X) := K0_le_normalizer_comp hA hd
-  have hdO : d ∈ normalizer (pPrimeCoreOf 2 D : Set X) := mem_normalizer_pPrimeCoreOf_of_mem hd
+  have hdO : d ∈ normalizer (pPrimeCoreOf 2 D : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hd
   refine mem_NA.2 ⟨⟨?_, ?_, ?_⟩, D.mul_mem (D.mul_mem hd hcD) (D.inv_mem hd)⟩
   · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hdA hcA) (Subgroup.inv_mem _ hdA)
   · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hdO hcO) (Subgroup.inv_mem _ hdO)
@@ -64,22 +65,22 @@ theorem core_le_NA {H A : Subgroup X} (hA : Sec5Comp X n H A) :
   have hoD : o ∈ D := oddCoreOf_le D ho
   refine mem_NA.2 ⟨⟨core_le_normalizer_comp hA ho, Subgroup.le_normalizer ho, ?_⟩, hoD⟩
   intro a ha
-  have hAD : a ∈ D := comp_le_K0 hA ha
+  have hAD : a ∈ D := sca_le_K0 hA ha
   have e : ⁅a, o⁆ = (a * o * a⁻¹) * o⁻¹ := by simp only [commutatorElement_def]
   rw [e]
   exact (pPrimeCoreOf 2 D).mul_mem
-    ((Subgroup.mem_normalizer_iff.1 (mem_normalizer_pPrimeCoreOf_of_mem hAD) o).1 ho)
+    ((Subgroup.mem_normalizer_iff.1 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hAD) o).1 ho)
     ((pPrimeCoreOf 2 D).inv_mem ho)
 
 theorem comp_le_NA {H A A' : Subgroup X} (hA : Sec5Comp X n H A) (hA' : Sec5Comp X n H A')
     (hne : A' ≠ A) : A' ≤ NA (K0 X n H) A := by
   set D := K0 X n H with hD
   intro a' ha'
-  have hD' : a' ∈ D := comp_le_K0 hA' ha'
+  have hD' : a' ∈ D := sca_le_K0 hA' ha'
   have hC : a' ∈ normalizer (H : Set X) := Subgroup.le_normalizer (comp_le hA' ha')
   have hcomm : ∀ a ∈ A, ⁅a, a'⁆ ∈ pPrimeCoreOf 2 D := fun a ha =>
     comm_mem_of_ne hA hA' (Ne.symm hne) a ha a' ha'
-  exact mem_NA.2 ⟨⟨(normalizes_of_comm hA hC hcomm).1, mem_normalizer_pPrimeCoreOf_of_mem hD',
+  exact mem_NA.2 ⟨⟨(normalizes_of_comm hA hC hcomm).1, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hD',
     hcomm⟩, hD'⟩
 
 theorem z_mem_NA (h : Sec5Data X n z (zpowers z) S) {A : Subgroup X}
@@ -87,7 +88,7 @@ theorem z_mem_NA (h : Sec5Data X n z (zpowers z) S) {A : Subgroup X}
     z ∈ NA (K0 X n (centralizer ({z} : Set X))) A := by
   set D := K0 X n (centralizer ({z} : Set X)) with hD
   have hzD : z ∈ D := z_mem_K0 h hA
-  refine mem_NA.2 ⟨⟨K0_le_normalizer_comp hA hzD, mem_normalizer_pPrimeCoreOf_of_mem hzD, ?_⟩,
+  refine mem_NA.2 ⟨⟨K0_le_normalizer_comp hA hzD, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hzD, ?_⟩,
     hzD⟩
   intro a ha
   have : ⁅a, z⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (comm_z_of_mem_comp hA ha)
@@ -101,7 +102,7 @@ theorem K0_eq_mul_NA {H A : Subgroup X} (hA : Sec5Comp X n H A) {d : X} (hd : d 
     intro a ha
     rw [Subgroup.mem_normalizer_iff]
     intro c
-    have haD : a ∈ D := comp_le_K0 hA ha
+    have haD : a ∈ D := sca_le_K0 hA ha
     constructor
     · intro hc
       exact NA_conj_mem hA haD hc
@@ -114,7 +115,7 @@ theorem K0_eq_mul_NA {H A : Subgroup X} (hA : Sec5Comp X n H A) {d : X} (hd : d 
     by_cases heq : A' = A
     · rw [heq]; exact le_sup_left
     · exact (comp_le_NA hA hA' heq).trans le_sup_right
-  exact exists_mul_of_mem_sup hAn (hle hd)
+  exact mem_sup_decomp hAn (hle hd)
 
 theorem z_mem_zStar_K0_cen (h : Sec5Data X n z (zpowers z) S) {A : Subgroup X}
     (hA : Sec5Comp X n (centralizer ({z} : Set X)) A) {w : X} (hw2 : orderOf w = 2)
@@ -182,7 +183,7 @@ theorem eq_z_of_mem_zStar (h : Sec5Data X n z (zpowers z) S) {B : Subgroup X}
   have huD : u ∈ D := hBD hu.1
   have hcomm : ∀ A : Subgroup X, Sec5Comp X n C A → ∀ a ∈ A, ⁅a, u⁆ ∈ O := by
     intro A hA a ha
-    have hAD : A ≤ D := comp_le_K0 hA
+    have hAD : A ≤ D := sca_le_K0 hA
     have hON : pPrimeCoreOf 2 A ≤ NA D A :=
       (oddCoreOf_le_of_isPCompIn (comp_isPCompIn_K0 hA)).trans (core_le_NA hA)
     have hidx := relIndex_lt_factorial hn2 hAD NA_le (fun d hd c hc => NA_conj_mem hA hd hc)
@@ -191,12 +192,12 @@ theorem eq_z_of_mem_zStar (h : Sec5Data X n z (zpowers z) S) {B : Subgroup X}
       mem_of_central_mod_core hn2 hBD NA_le (fun d hd c hc => NA_conj_mem hA hd hc) hB hidx hu.1
         huu hu1 hu.2.2.2
     exact (mem_NA.1 huN).1.2.2 a ha
-  have huO : u ∈ normalizer (O : Set X) := mem_normalizer_pPrimeCoreOf_of_mem huD
+  have huO : u ∈ normalizer (O : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem huD
   have huZD : u ∈ zStar D := by
     refine ⟨huD, Subgroup.le_normalizer huD, huO, ?_⟩
     intro k hk
     have hS : ∀ A ∈ {A : Subgroup X | Sec5Comp X n C A}, A ≤ normalizer (O : Set X) :=
-      fun A hA a ha => mem_normalizer_pPrimeCoreOf_of_mem (comp_le_K0 hA ha)
+      fun A hA a ha => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (sca_le_K0 hA ha)
     refine forall_comm_mem_of_sSup huO hS hcomm k ?_
     rw [← K0_eq_sSup_sec5Comp]
     exact hk
@@ -207,8 +208,8 @@ theorem eq_z_of_mem_zStar (h : Sec5Data X n z (zpowers z) S) {B : Subgroup X}
     have := h.z_mem_K0
     rwa [normalizer_zpowers_eq_centralizer h.orderOf_z] at this
   have hzn : zpowers z ≤ normalizer (O : Set X) :=
-    Subgroup.zpowers_le.2 (mem_normalizer_pPrimeCoreOf_of_mem hzD)
-  obtain ⟨ζ, hζ, o, ho, hu_eq⟩ := exists_mul_of_mem_sup hzn hmem
+    Subgroup.zpowers_le.2 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hzD)
+  obtain ⟨ζ, hζ, o, ho, hu_eq⟩ := mem_sup_decomp hzn hmem
   rcases zpowers_eq_of_orderOf_two h.orderOf_z ζ hζ with e | e
   · exfalso
     rw [e, one_mul] at hu_eq
@@ -246,7 +247,7 @@ theorem isSylowTwoIn_zStar_K0_cen (h : Sec5Data X n z (zpowers z) S) {A : Subgro
   have hW : ∀ L : Subgroup X, (∃ u, IsIntrinsicIn X H L u) →
       IsDoubleCoverOfAlt (↥L ⧸ pPrimeCore 2 ↥L) n → ∃ u ∈ ({z} : Set X), IsIntrinsicIn X H L u := by
     rintro L ⟨u₀, hu₀⟩ hLn
-    have hLF : L ≤ F := comp_le_K0 (A := L) ⟨⟨u₀, hu₀⟩, hLn⟩
+    have hLF : L ≤ F := sca_le_K0 (A := L) ⟨⟨u₀, hu₀⟩, hLn⟩
     have huL : u₀ ∈ L := hu₀.2.1
     have huC : u₀ ∈ centralizer ({z} : Set X) := (hu₀.2.2.1.1 huL).2
     have hu0z : u₀ = z := eq_z_of_mem_zStar h (hLF.trans hFD) hLn hu₀.mem_zStar hu₀.1 huC
@@ -260,7 +261,7 @@ theorem isSylowTwoIn_zStar_K0_cen (h : Sec5Data X n z (zpowers z) S) {A : Subgro
   have hZKfin : zStar K ≤ pPrimeCoreOf 2 K ⊔ zpowers z :=
     hZK.trans (sup_le le_sup_left (hZF'.trans (sup_le (hOF.trans le_sup_left) le_sup_right)))
   exact isSylowTwoIn_of_le_sup_odd (Subgroup.zpowers_le.2 hzK) h.isPGroup_Z
-    (odd_card_oddCoreOf K) (Subgroup.zpowers_le.2 (mem_normalizer_pPrimeCoreOf_of_mem hzK.1))
+    (odd_card_oddCoreOf K) (Subgroup.zpowers_le.2 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hzK.1))
     hZKfin
 
 theorem cen_eq_oddCoreOf_sup_of_comm (h : Sec5Data X n z (zpowers z) S) {A : Subgroup X}

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.Entries
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -23,7 +24,8 @@ open TauCeti
   | .A n, ℓ, b => (ℓ.val = 0 ∧ b.val = 1) ∨ (ℓ.val + 1 = n ∧ b.val + 2 = n)
   | .B n, ℓ, b => 3 ≤ n ∧ ℓ.val = 0 ∧ b.val = 1
   | .C _, _, _ => False
-  | .D n, ℓ, b => (ℓ.val = 0 ∧ b.val = 1) ∨ ((ℓ.val + 2 = n ∨ ℓ.val + 1 = n) ∧ b.val + 3 = n)
+  | .D n, ℓ, b => (ℓ.rev.val = 0 ∧ b.rev.val = 1) ∨
+      ((ℓ.rev.val + 2 = n ∨ ℓ.rev.val + 1 = n) ∧ b.rev.val + 3 = n)
   | .E6, ℓ, b => (ℓ.val = 0 ∧ b.val = 2) ∨ (ℓ.val = 1 ∧ b.val = 3) ∨ (ℓ.val = 5 ∧ b.val = 4)
   | .E7, ℓ, b => (ℓ.val = 0 ∧ b.val = 2) ∨ (ℓ.val = 1 ∧ b.val = 3) ∨ (ℓ.val = 6 ∧ b.val = 5)
   | .E8, ℓ, b => (ℓ.val = 0 ∧ b.val = 2) ∨ (ℓ.val = 1 ∧ b.val = 3) ∨ (ℓ.val = 7 ∧ b.val = 6)
@@ -112,15 +114,16 @@ theorem leafCase_B {ℓ b : Fin n} (h : LeafPairM (CartanMatrix.B n) ℓ b) :
     have h2 : ℓ.val + 1 < n := by omega
     exact key ⟨ℓ.val + 1, h2⟩ (by simp) (by simp; omega) (by simp)
 
-theorem leafCase_D {ℓ b : Fin n} (h : LeafPairM (CartanMatrix.D n) ℓ b) :
+theorem leafCase_D {ℓ b : Fin n}
+    (h : LeafPairM ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ℓ b) :
     (ℓ.val = 0 ∧ b.val = 1) ∨ ((ℓ.val + 2 = n ∨ ℓ.val + 1 = n) ∧ b.val + 3 = n) := by
   obtain ⟨hne, hall, hb1, -⟩ := h
   have hne' : ℓ.val ≠ b.val := fun h => hne (Fin.ext h)
-  rw [D_eq_neg_one_iff] at hb1
+  rw [Matrix.submatrix_apply, D_eq_neg_one_iff, Fin.rev_rev, Fin.rev_rev] at hb1
   have key : ∀ x : Fin n, x.val ≠ ℓ.val → x.val ≠ b.val → DAdj n ℓ x → False := by
     intro x h1 h2 hx
     have := (hall x (fun e => h1 (by rw [e])) (fun e => h2 (by rw [e]))).1
-    rw [D_eq_zero_iff] at this
+    rw [Matrix.submatrix_apply, D_eq_zero_iff, Fin.rev_rev, Fin.rev_rev] at this
     exact this.2 hx
   have hℓ := ℓ.isLt
   have hb := b.isLt
@@ -151,6 +154,16 @@ theorem leafCase_D {ℓ b : Fin n} (h : LeafPairM (CartanMatrix.D n) ℓ b) :
       omega
   · right
     exact ⟨by omega, by omega⟩
+
+private theorem leafPairM_D_rev {ℓ b : Fin n} (h : LeafPairM (CartanMatrix.D n) ℓ b) :
+    LeafPairM ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ℓ.rev b.rev := by
+  obtain ⟨hne, hall, h1, h2⟩ := h
+  refine ⟨fun e => hne (Fin.rev_injective e), fun x hx hb => ?_, ?_, ?_⟩
+  · have hx' : x.rev ≠ ℓ := fun e => hx (by rw [← e, Fin.rev_rev])
+    have hb' : x.rev ≠ b := fun e => hb (by rw [← e, Fin.rev_rev])
+    simpa only [Matrix.submatrix_apply, Fin.rev_rev] using hall x.rev hx' hb'
+  · simpa only [Matrix.submatrix_apply, Fin.rev_rev] using h1
+  · simpa only [Matrix.submatrix_apply, Fin.rev_rev] using h2
 
 theorem symmetrizer_C {d : Fin n → ℤ}
     (hd : ∀ i j, d i * (CartanMatrix.C n).transpose i j = d j * (CartanMatrix.C n).transpose j i)
@@ -302,7 +315,7 @@ theorem leafCase_of_leafPair {t : DynkinType} {ℓ b : Fin t.rank} (h : LeafPair
   | D n =>
     have h' : LeafPairM (CartanMatrix.D n).transpose ℓ b := by
       rw [← stdCartan_D_eq]; exact h
-    exact leafCase_D h'.of_transpose
+    exact leafCase_D (leafPairM_D_rev (n := n) h'.of_transpose)
   | E6 =>
     have h' : LeafPairM (CartanMatrix.E 6).transpose ℓ b := by
       rw [← stdCartan_E6_eq]; exact h

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Misc.YamakiRepF
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -14,33 +15,10 @@ variable {R : ℕ → ℕ} {st : ℕ → ℕ → ℕ} {o n : ℕ}
 theorem strictY_eq (y : ℕ) (k : ℕ → Bool) : strictY y k = k y := by
   cases y <;> rfl
 
-theorem recAndY_iff (f : ℕ → Bool) : ∀ m : ℕ,
-    Nat.rec (motive := fun _ => Bool) true (fun i acc => bAnd(f i, acc)) m = true ↔
-      ∀ i < m, f i = true
-  | 0 => by simp
-  | m + 1 => by
-    change Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true (fun i acc => bAnd(f i, acc)) m) (f m) = true ↔ _
-    cases e : f m
-    · constructor
-      · intro h
-        exact (Bool.false_ne_true h).elim
-      · intro h
-        exact absurd (h m (by omega)) (by rw [e]; exact Bool.false_ne_true)
-    · change Nat.rec (motive := fun _ => Bool) true (fun i acc => bAnd(f i, acc)) m = true ↔ _
-      rw [recAndY_iff f m]
-      constructor
-      · intro h i hi
-        rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-        · exact h i hi
-        · exact e
-      · intro h i hi
-        exact h i (by omega)
-
 theorem allBelow_two {f : ℕ → Bool} (h0 : f 0 = true) (h1 : f 1 = true) :
     allBelow 2 1 f = true := by
   unfold allBelow
-  refine (recAndY_iff _ 1).2 fun h' _ => (recAndY_iff (fun l => (fun i =>
+  refine (allRec_iff _ 1).2 fun h' _ => (allRec_iff (fun l => (fun i =>
     bIf(Nat.blt i 2, f i, true)) (Nat.add (Nat.shiftLeft h' 6) l)) 64).2 fun l _ => ?_
   dsimp only
   by_cases hb : Nat.blt (Nat.add (Nat.shiftLeft h' 6) l) 2 = true

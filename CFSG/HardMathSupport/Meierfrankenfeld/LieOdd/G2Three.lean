@@ -14,32 +14,16 @@ public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.B1MoreNineG
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearFlagElation
 
 public section
 
 namespace CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.Blueprint.Chevalley
-
-theorem scalars_eq_bot_of_charP_three {K : Type} [Field K] [CharP K 3] :
-    LinearFlag.scalars 3 K = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [eq_bot_iff]
-  rintro A ⟨c, hc, hA⟩
-  rw [Subgroup.mem_bot]
-  have hc1 : (c : K) = 1 := by
-    have h := congrArg (fun x : Kˣ => (x : K)) hc
-    simp only [Units.val_pow_eq_pow_val, Units.val_one] at h
-    have hf := (frobenius_inj K 3)
-    apply hf
-    simp [frobenius_def, h]
-  apply Subtype.ext
-  rw [hA, hc1]
-  simp
 
 
 theorem exists_projectiveSL_three_to_adjointG2 {K : Type} [Field K] [Finite K] [CharP K 3] :

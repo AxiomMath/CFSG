@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.C35InspLevi
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListLevi
 public import CFSG.Quasithin.Background.C35InspL45B
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -34,7 +36,7 @@ theorem exists_noncomm_of_parabolicFacts {G : Type*} [Group G] [Finite G] {C P Q
       Subtype.ext ((Subgroup.eq_bot_iff_forall _).1 hbot z z.2)
     rw [h1 a', h1 b']
   rcases hF.levi with hle | ⟨hQ, -⟩
-  · exact absurd (C48Pf.FMod.eq_bot_of_perfect_of_isPGroup (perfectCore_perfect P)
+  · exact absurd (eq_bot_of_perfect_of_isPGroup (perfectCore_perfect P)
       (hF.pGroup.to_le hle)) hP1
   · have hQ1 : Q ≠ ⊥ := by
       intro h
@@ -89,7 +91,7 @@ theorem img_perfectCore_ne_bot [Finite A] {Y : Subgroup A} (hZ : IsPGroup 2 ↥(
       ⟨⟨x, hXK hx⟩, Subgroup.mem_subgroupOf.2 hx, rfl⟩
     rw [h, Subgroup.mem_bot] at h1
     exact mem_centerOf_iff.2 (hθ h1)
-  exact C48Pf.FMod.eq_bot_of_perfect_of_isPGroup (perfectCore_perfect Y) (hZ.to_le hXZ)
+  exact eq_bot_of_perfect_of_isPGroup (perfectCore_perfect Y) (hZ.to_le hXZ)
 
 theorem exists_residual [Finite A] {Y : Subgroup A} (hZ : IsPGroup 2 ↥(centerOf K))
     (hpar : IsParabolic2 K Y) (hne : Y ≠ K) (hX0 : perfectCore Y ≠ ⊥) {S : Type} [Group S]
@@ -104,8 +106,8 @@ theorem exists_residual [Finite A] {Y : Subgroup A} (hZ : IsPGroup 2 ↥(centerO
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 (img θ Y) hUY hne' hns
   refine ⟨θ, j, by rw [hθ, ker_conj_comp]; exact hker, ?_⟩
   rw [img_perfectCore θ hpar.1,
-    ← CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore, hd,
-    CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore]
+    ← A5.Kc3G2.dInf_eq_perfectCore', hd,
+    A5.Kc3G2.dInf_eq_perfectCore']
 
 theorem leviConcl_of_residual [Finite A] {Y : Subgroup A} (hZ : IsPGroup 2 ↥(centerOf K))
     (hpar : IsParabolic2 K Y) (hne : Y ≠ K) (hX0 : perfectCore Y ≠ ⊥) {S : Type} [Group S]

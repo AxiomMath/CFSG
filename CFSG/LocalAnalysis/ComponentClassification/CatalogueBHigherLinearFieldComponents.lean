@@ -78,7 +78,7 @@ theorem field_fixed_pComponent_quasisimple
   have hquasi := (projective_pComponent_classification n (fixedField K sigma) hn p
     (fixedComponentSubfieldImage n K sigma L) hM).2.2.2.2
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (fixedComponentEquivSubfieldImage n K sigma L)
+    (Open.IsQuasisimple.of_mulEquiv (fixedComponentEquivSubfieldImage n K sigma L)
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
 
 @[expose] def fieldFixedPComponentEquivPSL

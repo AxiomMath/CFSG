@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 

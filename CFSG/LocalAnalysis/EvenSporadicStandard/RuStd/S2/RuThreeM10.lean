@@ -1,8 +1,11 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuThreeCheck
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuThreeInv
+public import Certificates.Certificate24945
+public import Certificates.Certificate24946
+public import Certificates.Certificate24947
+public import Certificates.Certificate24948
 
 public section
 
@@ -57,14 +60,14 @@ theorem ruThreeKeys11_lt : ∀ q ∈ ruThreeKeys11, q < 11 := by decide
 
 theorem ruThreeM11_enum :
     enumOK 11 ruThreeM11 ruThreeKeys11 ruThreeM11Cert = true :=
-  ruThree_M10_check.1
+  Certificates.certificate24948.1
 
 theorem ruThreeT_enum :
     enumOK 11 ruThreeM ruThreeKeys11 ruThreeTCert = true :=
-  ruThree_M10_check.2.1
+  Certificates.certificate24948.2.1
 
 theorem range_M10emb : M10emb.range = ruThreeT := by
-  obtain ⟨-, -, hstab, hcover, -, -⟩ := ruThree_M10_check
+  obtain ⟨-, -, hstab, hcover, -, -⟩ := Certificates.certificate24948
   apply le_antisymm
   · rintro _ ⟨m, rfl⟩
     obtain ⟨⟨g, hg⟩, hs⟩ := m
@@ -104,7 +107,7 @@ theorem exists_M10emb_eq {t : Equiv.Perm (Fin 11)}
   exact ht
 
 theorem center_M10_eq_bot : Subgroup.center M10 = ⊥ := by
-  obtain ⟨-, -, -, -, hcenter, -⟩ := ruThree_M10_check
+  obtain ⟨-, -, -, -, hcenter, -⟩ := Certificates.certificate24948
   rw [eq_bot_iff]
   intro z hz
   rw [Subgroup.mem_bot]
@@ -130,7 +133,7 @@ theorem center_M10_eq_bot : Subgroup.center M10 = ⊥ := by
 
 theorem M10_no_odd_normal (K : Subgroup M10) [K.Normal]
     (hodd : Odd (Nat.card K)) : K = ⊥ := by
-  obtain ⟨-, -, -, -, -, hoddOK⟩ := ruThree_M10_check
+  obtain ⟨-, -, -, -, -, hoddOK⟩ := Certificates.certificate24948
   rw [eq_bot_iff]
   intro k hk
   rw [Subgroup.mem_bot]

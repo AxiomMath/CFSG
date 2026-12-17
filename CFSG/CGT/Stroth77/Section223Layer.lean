@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Stroth77.Section223Frame
 public import CFSG.CGT.Stroth77.Section41
 public import CFSG.CGT.Stroth77.Section224A
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -117,21 +119,6 @@ end StrothTypeIndex
 namespace S223
 
 variable {G : Type} [Group G]
-
-theorem inv_mul_mem_of_relIndex_eq_two {H K : Subgroup G} (hidx : H.relIndex K = 2) {y z : G}
-    (hy : y ∈ K) (hz : z ∈ K) (hyH : y ∉ H) (hzH : z ∉ H) : y⁻¹ * z ∈ H := by
-  have h2 : (H.subgroupOf K).index = 2 := hidx
-  have hmem := (Subgroup.mul_mem_iff_of_index_two h2 (a := (⟨y, hy⟩ : K)⁻¹) (b := ⟨z, hz⟩)).2
-    ⟨fun h => absurd (by simpa [Subgroup.mem_subgroupOf] using h) hyH,
-      fun h => absurd (by simpa [Subgroup.mem_subgroupOf] using h) hzH⟩
-  simpa [Subgroup.mem_subgroupOf] using hmem
-
-theorem relIndex_eq_two_of_card [Finite G] {H K : Subgroup G} (hHK : H ≤ K)
-    (h : Nat.card K = 2 * Nat.card H) : H.relIndex K = 2 := by
-  have hmul := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [inf_of_le_left hHK, h] at hmul
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  exact Nat.eq_of_mul_eq_mul_right hpos hmul
 
 theorem comm_mul {D : Subgroup G} (hcomm : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x) {g : G}
     (hg : g ∈ Subgroup.normalizer (D : Set G)) {x y : G} (hx : x ∈ D) (hy : y ∈ D) :
@@ -430,9 +417,9 @@ theorem eq_A_of_le_omegaIn_two (h : F.IsD D dD) {X : Subgroup G} (h1 : omegaIn 1
   have htA : F.dA.t ∈ Subgroup.normalizer (F.A : Set G) := F.dA.t_mem
   have hρA : F.dA.ρ ∈ Subgroup.normalizer (F.A : Set G) := F.dA.ρ_mem
   have hidx : F.A.relIndex (omegaIn 2 D) = 2 :=
-    S223.relIndex_eq_two_of_card hAΩ₂ (by rw [hcΩ₂, hcA])
+    relIndex_eq_two_of_card hAΩ₂ (by rw [hcΩ₂, hcA])
   have hcoset : ∀ y ∈ omegaIn 2 D, ∀ z ∈ omegaIn 2 D, y ∉ F.A → z ∉ F.A → y⁻¹ * z ∈ F.A :=
-    fun y hy z hz hyA hzA => S223.inv_mul_mem_of_relIndex_eq_two hidx hy hz hyA hzA
+    fun y hy z hz hyA hzA => inv_mul_mem_of_relIndex_two hidx hy hz hyA hzA
   have hconjA : ∀ {g : G}, g ∈ Subgroup.normalizer (F.A : Set G) → ∀ y : G,
       y ∈ F.A ↔ g⁻¹ * y * g ∈ F.A := fun hg y => Subgroup.mem_normalizer_iff''.mp hg y
   have hcommA : ∀ {g : G}, g ∈ Subgroup.normalizer (D : Set G) →
@@ -535,9 +522,9 @@ theorem eq_A_of_le_omegaIn_two (h : F.IsD D dD) {X : Subgroup G} (h1 : omegaIn 1
     · norm_num
     · exact absurd (by norm_num) hne32
   have hidx₁ : (omegaIn 1 D).relIndex P₀ = 2 :=
-    S223.relIndex_eq_two_of_card hΩ₁P₀ (by rw [hcP₀, hcΩ₁])
+    relIndex_eq_two_of_card hΩ₁P₀ (by rw [hcP₀, hcΩ₁])
   have hpq : p⁻¹ * q ∈ omegaIn 1 D :=
-    S223.inv_mul_mem_of_relIndex_eq_two hidx₁ ⟨hpX, hpA⟩ ⟨hqX, hqA⟩ hpΩ hqΩ
+    inv_mul_mem_of_relIndex_two hidx₁ ⟨hpX, hpA⟩ ⟨hqX, hqA⟩ hpΩ hqΩ
   have hzρ : z₀⁻¹ * (F.dA.ρ⁻¹ * z₀ * F.dA.ρ) ∈ omegaIn 1 F.A := by
     rw [← hΩ₁]
     have := mul_mem (mul_mem (inv_mem hpz) hpq) hqz
@@ -561,7 +548,7 @@ theorem le_normalizer_A (h : F.IsD D dD) {T : Subgroup G} (hT : IsPGroup 2 T)
     exact Subgroup.mem_subgroupOf.mp hmem
   have : Group.IsNilpotent T := hT.isNilpotent
   obtain ⟨g, hgN, hgH⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent H hHlt)
+    _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent H hHlt)
   set X : Subgroup G := F.A.map (MulAut.conj ((g : G)⁻¹)).toMonoidHom with hX
   have hmemX : ∀ x : G, x ∈ X ↔ (g : G) * x * (g : G)⁻¹ ∈ F.A := by
     intro x

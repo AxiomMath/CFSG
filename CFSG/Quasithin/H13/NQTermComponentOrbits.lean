@@ -2,36 +2,13 @@ module
 
 public import CFSG.Quasithin.SteinbergBTCommutingFactorsPrimeRank
 public import CFSG.Quasithin.H13.NQTermComponentPair
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
 namespace CFSG.Quasithin.H13.NQTerm
 
 open Subgroup
-
-theorem exists_odd_prime_dvd_card_of_isSimpleGroup {S : Type*} [Group S] [Finite S]
-    [IsSimpleGroup S] (hnab : ∃ a b : S, a * b ≠ b * a) :
-    ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ∣ Nat.card S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hno
-  push Not at hno
-  have hS2 : IsPGroup 2 S := by
-    refine IsPGroup.of_card (n := (Nat.card S).primeFactorsList.length) ?_
-    exact Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' fun {d} hd hdS => by
-      by_contra hd2
-      exact hno d hd hd2 hdS
-  have : Nontrivial S := IsSimpleGroup.toNontrivial
-  have hZ : Nontrivial (center S) := hS2.center_nontrivial
-  have hZtop : center S = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h | h
-    · exfalso
-      rw [h] at hZ
-      exact (not_nontrivial_iff_subsingleton.mpr inferInstance) hZ
-    · exact h
-  obtain ⟨a, b, hab⟩ := hnab
-  apply hab
-  have ha : a ∈ center S := by rw [hZtop]; exact Subgroup.mem_top a
-  exact ((Subgroup.mem_center_iff.mp ha) b).symm
 
 variable {H : Type*} [Group H] [Finite H]
 
@@ -45,7 +22,7 @@ theorem odd_rank_two_component_orbits_and_normalization
       (Set.range (CFSG.conjugate K)).ncard ≤ 2 := by
     intro K hK
     have : IsSimpleGroup (K ⧸ center K) := hK.1.2.1
-    obtain ⟨r, hr, hr2, hrd⟩ := exists_odd_prime_dvd_card_of_isSimpleGroup hK.1.2.2
+    obtain ⟨r, hr, hr2, hrd⟩ := exists_odd_prime_dvd_card hK.1.2.2
     have hdvd : ∀ g : H, r ∣ Nat.card (CFSG.conjugate K g ⧸ center (CFSG.conjugate K g)) := by
       intro g
       let e : K ≃* CFSG.conjugate K g := K.equivMapOfInjective _ (MulAut.conj g⁻¹).injective
@@ -76,8 +53,8 @@ theorem odd_rank_two_component_orbits_and_normalization
       intro i j hij
       obtain ⟨gi, hgi⟩ := hLc i
       obtain ⟨gj, hgj⟩ := hLc j
-      rcases CFSG.LocalCores.distinct_components_commute (hgi ▸ isComponent_conjugate hK gi)
-          (hgj ▸ isComponent_conjugate hK gj) with h | h
+      rcases CFSG.LocalCores.distinct_components_commute (hgi ▸ ComponentClassification.UnbalancedLayer.isComponent_conjugate hK gi)
+          (hgj ▸ ComponentClassification.UnbalancedLayer.isComponent_conjugate hK gj) with h | h
       · exact absurd h (hLne i j hij)
       · exact h
     have h3 := CFSG.Quasithin.SteinbergBT.commuting_central_quotient_factors_force_prime_rank hr

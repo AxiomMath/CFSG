@@ -30,7 +30,7 @@ theorem aimg_thompsonJ [Finite G] (S₀ : Subgroup G) (α : S₀ ≃* S₀) :
     intro β
     have h1 : thompsonJ S₀ ≤ aimg S₀ β.symm (thompsonJ S₀) := by
       refine thompsonJ_le_of_forall fun A hA => ?_
-      have h2 := maxElem_le_thompsonJ (isMaxElemAbelian_aimg β hA)
+      have h2 := B6.le_thompsonJ (isMaxElemAbelian_aimg β hA)
       have h3 := aimg_mono (S := S₀) (α := β.symm) h2
       rwa [aimg_symm_aimg hA.1] at h3
     have h2 := aimg_mono (S := S₀) (α := β) h1

@@ -124,7 +124,7 @@ theorem hN_U (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hy : ActsAsD K p f (θ y) 3) :
     ∀ n ∈ involutionOddCore (ι (QuotientGroup.mk (zA K p f))), n * y = y * n := by
   intro n hn
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have : ι.range.Normal := range_normal hθ hι
   have hLz := layerData_zU hK h2 hq hι
   have hι' := ι_injective hι (centre_trivial_PU hK hq)
@@ -207,7 +207,7 @@ theorem d0_not_comm (h2 : (2 : K) ≠ 0) :
 theorem z_ne_one_U (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hι : ∀ x, θ (ι x) = MulAut.conj x) : ι (QuotientGroup.mk (zA K p f)) ≠ 1 := by
   intro h
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hι' := ι_injective hι (centre_trivial_PU hK hq)
   have h1 : (QuotientGroup.mk (zA K p f) : PU K p f) = 1 := hι' (h.trans (map_one ι).symm)
   have hz : zA K p f ∈ Subgroup.center (Su K p f 4) := (QuotientGroup.eq_one_iff _).mp h1
@@ -223,7 +223,7 @@ theorem z_ne_one_U (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p 
 theorem y_ne_one_U (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p ^ f) {y : X}
     (hy : ActsAsD K p f (θ y) 3) : y ≠ 1 := by
   intro h1
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hθ1 : θ y = 1 := by rw [h1, map_one]
   apply d3_not_comm h2
   refine comm_of_fix_U hK hq h2 (j := 3) (g := sU K p f) ?_
@@ -235,7 +235,7 @@ theorem zy_ne_one_U (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p
     (hι : ∀ x, θ (ι x) = MulAut.conj x) {y : X} (hy : ActsAsD K p f (θ y) 3) :
     ι (QuotientGroup.mk (zA K p f)) * y ≠ 1 := by
   intro h1
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hzy : θ (ι (QuotientGroup.mk (zA K p f)) * y) =
       MulAut.conj (QuotientGroup.mk (zA K p f) : PU K p f) * θ y := by rw [map_mul, hι]
   have hD0 := actsAsD_zy hy
@@ -251,7 +251,7 @@ theorem alphaOf_klein_diagU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq :
     (hθ : Function.Injective θ) (hι : ∀ x, θ (ι x) = MulAut.conj x) {y : X}
     (hy : ActsAsD K p f (θ y) 3) :
     alphaOf (Subgroup.closure ({ι (QuotientGroup.mk (zA K p f)), y} : Set X)) = ⊥ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hzy : θ (ι (QuotientGroup.mk (zA K p f)) * y) =
       MulAut.conj (QuotientGroup.mk (zA K p f) : PU K p f) * θ y := by rw [map_mul, hι]
   have hD0 : ActsAsD K p f (θ (ι (QuotientGroup.mk (zA K p f)) * y)) 0 := by

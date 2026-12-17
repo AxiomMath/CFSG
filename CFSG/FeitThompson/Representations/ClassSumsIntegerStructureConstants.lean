@@ -70,15 +70,15 @@ variable {k}
 theorem coeff_classSum (K : ConjClasses G) (g : G) :
     (classSum k K).coeff g = if ConjClasses.mk g = K then 1 else 0 := by
   rw [classSum, MonoidAlgebra.coeff_sum]
-  simp only [Finsupp.finsetSum_apply, MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single,
+  simp only [sum_apply, MonoidAlgebra.of_apply, MonoidAlgebra.coeff_single,
     Finsupp.single_apply]
-  rw [Finset.sum_ite_eq' K.carrier.toFinset g (fun _ => (1 : k))]
+  rw [Finset.sum_ite_eq K.carrier.toFinset g (fun _ => (1 : k))]
   simp [ConjClasses.mem_carrier_iff_mk_eq]
 
 theorem coeff_sum_smul_classSum (c : ConjClasses G → k) (g : G) :
     (∑ M, c M • classSum k M).coeff g = c (ConjClasses.mk g) := by
   rw [MonoidAlgebra.coeff_sum]
-  simp only [Finsupp.finsetSum_apply, MonoidAlgebra.coeff_smul, Finsupp.smul_apply,
+  simp only [sum_apply, MonoidAlgebra.coeff_smul, _root_.smul_apply,
     coeff_classSum, smul_eq_mul, mul_ite, mul_one, mul_zero]
   simp
 
@@ -87,10 +87,9 @@ theorem classSum_one : classSum k (1 : ConjClasses G) = 1 := by
   refine MonoidAlgebra.coeff_inj.1 ?_
   ext g
   rw [coeff_classSum, MonoidAlgebra.one_def, MonoidAlgebra.coeff_single, Finsupp.single_apply]
-  have h : (ConjClasses.mk g = (1 : ConjClasses G)) ↔ (1 : G) = g := by
+  have h : (ConjClasses.mk g = (1 : ConjClasses G)) ↔ g = (1 : G) := by
     rw [show (1 : ConjClasses G) = ConjClasses.mk 1 from rfl, ConjClasses.mk_eq_mk_iff_isConj,
       isConj_one_left]
-    exact ⟨fun h => h.symm, fun h => h.symm⟩
   simp only [h]
 
 theorem classSum_mem_center (K : ConjClasses G) :
@@ -165,8 +164,8 @@ theorem classStructureConstant_eq_card (K L : ConjClasses G) (z : G) :
 theorem coeff_classSum_mul_classSum (K L : ConjClasses G) (g : G) :
     (classSum k K * classSum k L).coeff g = ((classProdPairs K L g).card : k) := by
   rw [classSum, classSum, Finset.sum_mul_sum, ← Finset.sum_product', MonoidAlgebra.coeff_sum]
-  simp only [Finsupp.finsetSum_apply, MonoidAlgebra.of_apply, MonoidAlgebra.single_mul_single,
-    mul_one, MonoidAlgebra.coeff_single, Finsupp.single_apply]
+  simp only [sum_apply, MonoidAlgebra.of_apply, MonoidAlgebra.single_mul_single,
+    mul_one, MonoidAlgebra.coeff_single, Finsupp.single_apply, @eq_comm _ g]
   rw [Finset.sum_boole (p := fun p : G × G => p.1 * p.2 = g)]
   rfl
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf47WIso
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf47WR1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem aStar_eq_of_thm3One {Δ : Set (Subgroup Y)} (hΔ : TypeRHyp Δ) {K : Sub
   have hcomm : ∀ M ∈ aStar Δ K, ⁅L, M⁆ ≤ oddCoreOf L := fun M hM =>
     (h31.2 L hL hLV M (h31.1 ▸ hM)).trans inf_le_left
   have hLn : ∀ M ∈ aStar Δ K, M ≤ Subgroup.normalizer (L : Set Y) := fun M hM =>
-    T3.le_normalizer_of_commutator_le (by
+    late_le_normalizer_of_comm_le (by
       rw [Subgroup.commutator_comm]
       exact (hcomm M hM).trans (oddCoreOf_le_self L))
   have hLN : Subgroup.normalizer (L : Set Y) = ⊤ := top_le_iff.mp (hgen ▸ iSup₂_le hLn)

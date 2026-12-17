@@ -3,6 +3,7 @@ module
 import all Certificates.Data.Census
 public import CFSG.Certificates.Kernel.GilmanCensus.DetSound
 public import CFSG.Certificates.Kernel.GilmanCensus.ExtSound
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -93,7 +94,7 @@ theorem dgBody_struct (C : Array (Array Int)) (m : Nat) :
       · rfl
       split
       · rfl
-      rw [forIn_yieldG (fun a j => if (C[m - 1]![j]! != 0) = true then a + 1 else a) _
+      rw [CFSG.forIn_yieldL (fun a j => if (C[m - 1]![j]! != 0) = true then a + 1 else a) _
         (fun j a => by split <;> rfl), foldl_count, Nat.zero_add, ← List.range_eq_range']
       rfl
   · intro i s
@@ -186,7 +187,7 @@ theorem dgInner_eq (C : Array (Array Int)) (i m : Nat) (s : Nat × Array Nat) :
     Id.run (forIn [0:m] s (dgInner C i)) = (List.range m).foldl (dgStep C i) s := by
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
-  rw [forIn_yieldG (dgStep C i) _ (fun j s => by unfold dgInner dgStep; split <;> rfl),
+  rw [CFSG.forIn_yieldL (dgStep C i) _ (fun j s => by unfold dgInner dgStep; split <;> rfl),
     ← List.range_eq_range']
   rfl
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.TwistNativeAct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Co1B.C21141
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,7 +96,7 @@ theorem mem_aList {p : ℕ × ℕ} :
 theorem uOK_parts :
     (∀ c < 64, ∀ v ∈ wVecs, actW (mprodCols c) v = v) ∧
     ∀ c < 64, ∀ c' < 64, colsApply (mprodCols c) 16 = colsApply (mprodCols c') 16 → c = c' := by
-  have h := tw_u_check
+  have h := CertificateChecks.KernelCo1B.tw_u
   simp only [uOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     Bool.or_eq_true, bne_iff_ne, ne_eq] at h
   refine ⟨h.1, fun c hc c' hc' he => ?_⟩
@@ -114,7 +117,7 @@ theorem isoCols_congr {m m' : List ℕ} (h : ∀ k < 8, m.getD k 0 = m'.getD k 0
 theorem uSetOK_parts : ∀ bs ∈ allBools 6, ∀ mu < 256,
     isoCols (candCols bs mu) = true →
       ∃ c < 64, ∀ k < 8, (mprodCols c).getD k 0 = (candCols bs mu).getD k 0 := by
-  have h := tw_uSet_check
+  have h := CertificateChecks.KernelCo1B.tw_uSet
   simp only [uSetOK, List.all_eq_true, List.mem_range, Bool.or_eq_true, Bool.not_eq_true',
     List.any_eq_true, beq_iff_eq] at h
   intro bs hbs mu hmu hiso
@@ -147,7 +150,7 @@ theorem eq_yprodH_of_phi {q : centralizer ({aNC} : Set NativeSporadic.Co1)}
   have hv : typeSystemC.vec (q⁻¹ * yprodH (enc (typeSystemC.vec q))) = 0 := by
     rw [typeSystemC.vec_mul q⁻¹ _ (by rw [map_inv, hq, inv_one]) (phi_yprodH _),
       typeSystemC.vec_inv hq, vec_yprodH, bv_enc]
-    exact vec_add_self _
+    exact inv_add_self_fin _
   rcases (typeSystemC.vec_eq_zero (q⁻¹ * yprodH (enc (typeSystemC.vec q))) hφ).1 hv with h1 | h1
   · exact Or.inl (inv_mul_eq_one.1 h1)
   · right
@@ -211,7 +214,7 @@ theorem hcH_mul_aElt_mem {c : ℕ} (hc : c < 64) {p : ℕ × ℕ} (hp : p ∈ aL
     rw [actV, phi_aElt, OneMemClass.coe_one, FunLike.coe_one_eq_id, id, clean_of_mem hx]
   rw [ha, ← bv_enc x]
   have h1 := (hasCols_hcH c).apply (enc x)
-  simp only [LinearEquiv.coe_coe] at h1
+  simp only [LinearEquiv.coe_toLinearMap] at h1
   rw [actV, h1, clean_bv]
   exact congrArg bv (uOK_parts.1 c hc _ (enc_mem_wVecs hx))
 
@@ -311,7 +314,7 @@ theorem eq_of_phi_hcH {c c' : ℕ} (hc : c < 64) (hc' : c' < 64)
         (Fin 8 → ZMod 2) ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) (bv 16) := by rw [hφ]
   have e1 := (hasCols_hcH c).apply 16
   have e2 := (hasCols_hcH c').apply 16
-  simp only [LinearEquiv.coe_coe] at e1 e2
+  simp only [LinearEquiv.coe_toLinearMap] at e1 e2
   rw [e1, e2] at h16
   exact uOK_parts.2 c hc c' hc' (bv_inj (colsApply_lt (mprodCols_getD_lt c) _)
     (colsApply_lt (mprodCols_getD_lt c') _) h16)

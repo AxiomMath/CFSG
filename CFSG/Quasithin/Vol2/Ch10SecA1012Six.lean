@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Background.B5Part3
 public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.Vol2.Ch10SecAElemAb
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoBase
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -14,14 +20,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Assembly.LowTwoRank
 namespace Six
 
 variable {V : Type} [CommGroup V]
-
-theorem card_sup_le [Finite V] (H K : Subgroup V) :
-    Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
-  have h := card_sup_mul_card_inf H K
-  have hpos : 0 < Nat.card ↥(H ⊓ K) := Nat.card_pos
-  calc Nat.card ↥(H ⊔ K) ≤ Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) :=
-        Nat.le_mul_of_pos_right _ hpos
-    _ = _ := h
 
 theorem card_iSup_eq_prod [Finite V] {ι : Type} [Fintype ι] [DecidableEq ι] (J : ι → Subgroup V)
     (hJ : ∀ k, J k ⊓ (⨆ (m : ι) (_ : m ≠ k), J m) = ⊥) :
@@ -73,7 +71,7 @@ theorem peel [Finite V] {W R : Subgroup V} (hsup : W ⊔ R = ⊤) (hinf : W ⊓ 
     2 * e * Nat.card V ≤ Nat.card ↥(D ⊓ centSub W) * Nat.card (fixV (D ⊓ centSub W)) := by
   set B := D ⊓ centSub W with hB
   have h1 : Nat.card (fixV D) ≤ Nat.card ↥(W ⊓ fixV D) * Nat.card ↥(R ⊓ fixV D) :=
-    (Subgroup.card_le_of_le (fixV_le_sup hsup hinf hW hR)).trans (card_sup_le _ _)
+    (Subgroup.card_le_of_le (fixV_le_sup hsup hinf hW hR)).trans (card_sup_le_mul627 _ _)
   have h2 : Nat.card ↥(R ⊓ fixV D) ≤ Nat.card ↥(R ⊓ fixV B) :=
     Subgroup.card_le_of_le (inf_le_inf_left R (B1.fixV_le_fixV inf_le_left))
   have h3 : Nat.card W * Nat.card ↥(R ⊓ fixV B) ≤ Nat.card (fixV B) := by
@@ -158,23 +156,6 @@ theorem allTwoChiefFactorsCentral_of_simple {K : Subgroup (MulAut V)} [hs : IsSi
       norm_num at h7
     · exact hlt.ne (le_antisymm hBK (Subgroup.subgroupOf_eq_top.mp hB) |>.trans hAeq.symm)
 
-theorem mem_commV_of_mem_normalizer {K : Subgroup (MulAut V)} {a : MulAut V}
-    (ha : a ∈ Subgroup.normalizer (K : Set (MulAut V))) {w : V} (hw : w ∈ commV K) :
-    a w ∈ commV K :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer ha hw
-
-theorem mem_fixV_of_mem_normalizer {H : Subgroup (MulAut V)} {a : MulAut V}
-    (ha : a ∈ Subgroup.normalizer (H : Set (MulAut V))) {w : V} (hw : w ∈ fixV H) :
-    a w ∈ fixV H :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer ha hw
-
-theorem mem_normalizer_sup {K₁ K₂ : Subgroup (MulAut V)} {a : MulAut V}
-    (h₁ : a ∈ Subgroup.normalizer (K₁ : Set (MulAut V)))
-    (h₂ : a ∈ Subgroup.normalizer (K₂ : Set (MulAut V))) :
-    a ∈ Subgroup.normalizer ((K₁ ⊔ K₂ : Subgroup (MulAut V)) : Set (MulAut V)) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h₁ h₂ ⊢
-  rw [Subgroup.map_sup, h₁, h₂]
-
 theorem le_centralizer_sup {B K₁ K₂ : Subgroup (MulAut V)}
     (h₁ : ∀ b ∈ B, ∀ k ∈ K₁, b * k = k * b) (h₂ : ∀ b ∈ B, ∀ k ∈ K₂, b * k = k * b) :
     B ≤ Subgroup.centralizer ((K₁ ⊔ K₂ : Subgroup (MulAut V)) : Set (MulAut V)) := by
@@ -188,7 +169,7 @@ variable {K : Subgroup (MulAut V)} {π : ↥(StatedSL 3 (ZMod 2)) →* ↥K}
 
 theorem le_stabSub_of_realizes {I : Subgroup V}
     (hI : (FFModel.nat (StatedSL 3 (ZMod 2))).RealizesVia K I ⊥ π) : K ≤ stabSub I :=
-  B1.le_stabSub_of_invariant fun k hk u hu => hI.2.2.2.1 ⟨k, hk⟩ u hu
+  le_stabSub_of_forall fun k hk u hu => hI.2.2.2.1 ⟨k, hk⟩ u hu
 
 theorem card_of_realizes {I : Subgroup V}
     (hI : (FFModel.nat (StatedSL 3 (ZMod 2))).RealizesVia K I ⊥ π) : Nat.card ↥I = 2 ^ 3 := by
@@ -297,16 +278,6 @@ theorem fix_of_fix [Finite V] (hV : ∀ v : V, v ^ 2 = 1) [IsSimpleGroup ↥K]
   rw [hcen, map_one] at h
   exact h.symm
 
-theorem two_pow_le_eight {n : ℕ} (h : 2 ^ n ∣ 168) : 2 ^ n ≤ 8 := by
-  by_contra hc
-  push Not at hc
-  have h4 : 4 ≤ n := by
-    by_contra h'
-    push Not at h'
-    interval_cases n <;> simp_all
-  have : 2 ^ 4 ∣ 168 := (Nat.pow_dvd_pow 2 h4).trans h
-  norm_num at this
-
 theorem summand_bound [Finite V] (hV : ∀ v : V, v ^ 2 = 1) [IsSimpleGroup ↥K]
     (hc : Nat.card ↥K = 168) (hnc : ∃ a b : ↥K, a * b ≠ b * a) {W : Subgroup V}
     (hsum : DirectSumOfCopies K W ⊥ (FFModel.nat (StatedSL 3 (ZMod 2))) 4)
@@ -359,7 +330,7 @@ theorem summand_bound [Finite V] (hV : ∀ v : V, v ^ 2 = 1) [IsSimpleGroup ↥K
       exact two_pow_le_eight hdvd
     rw [hcent, ← hcard]
     exact Nat.mul_le_mul_right _ h8
-  · obtain ⟨d, hd, hdW⟩ := IsConcreteLE.not_le_iff_exists.mp hnt
+  · obtain ⟨d, hd, hdW⟩ := not_le_iff_exists_mem_notMem.mp hnt
     have hnti : ∀ i, ∃ u ∈ I i, d u ≠ u := by
       intro i
       by_contra hne
@@ -475,13 +446,13 @@ theorem not_isFFModule_of_four_copies {V : Type} [CommGroup V] [Finite V]
     (hO2 : ∀ Q : Subgroup (MulAut V), Q ≤ Y → (Q.subgroupOf Y).Normal → IsPGroup 2 Q → Q = ⊥)
     (h3 : ¬ 3 ∣ Nat.card ↥Y) : ¬ IsFFModule X := by
   intro hFF
-  have := CFSG.QuasithinUnique.Vol2Native.A312L.Seven.slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hs₁ : IsSimpleGroup ↥K₁ := e₁.isSimpleGroup
   have hs₂ : IsSimpleGroup ↥K₂ := e₂.isSimpleGroup
   have hc₁ : Nat.card ↥K₁ = 168 :=
-    (Nat.card_congr e₁.toEquiv).trans CFSG.QuasithinUnique.Vol2Native.A312L.Seven.card_slThree
+    (Nat.card_congr e₁.toEquiv).trans E9P2.FinL3.card_sl3
   have hc₂ : Nat.card ↥K₂ = 168 :=
-    (Nat.card_congr e₂.toEquiv).trans CFSG.QuasithinUnique.Vol2Native.A312L.Seven.card_slThree
+    (Nat.card_congr e₂.toEquiv).trans E9P2.FinL3.card_sl3
   have hnc : ∀ {K : Subgroup (MulAut V)}, (↥K ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) →
       ∃ a b : ↥K, a * b ≠ b * a := by
     intro K e
@@ -505,11 +476,11 @@ theorem not_isFFModule_of_four_copies {V : Type} [CommGroup V] [Finite V]
     rw [B1.card_bot_mul_card_fixV] at h
     simpa using h
   have hW₁ : ∀ a ∈ A, ∀ w ∈ commV K₁, a w ∈ commV K₁ := fun a ha w hw =>
-    mem_commV_of_mem_normalizer (hN₁ ha) hw
+    LRed4.commV_invariant_of_normalizer (hN₁ ha) hw
   have hW₂ : ∀ a ∈ A, ∀ w ∈ commV K₂, a w ∈ commV K₂ := fun a ha w hw =>
-    mem_commV_of_mem_normalizer (hN₂ ha) hw
+    LRed4.commV_invariant_of_normalizer (hN₂ ha) hw
   have hC : ∀ a ∈ A, ∀ w ∈ fixV (K₁ ⊔ K₂), a w ∈ fixV (K₁ ⊔ K₂) := fun a ha w hw =>
-    mem_fixV_of_mem_normalizer (mem_normalizer_sup (hN₁ ha) (hN₂ ha)) hw
+    RonanF918.apply_mem_fixV_of_mem_normalizer (mem_normalizer_sup (hN₁ ha) (hN₂ ha)) hw
   have hR₁ : ∀ a ∈ A, ∀ w ∈ commV K₂ ⊔ fixV (K₁ ⊔ K₂), a w ∈ commV K₂ ⊔ fixV (K₁ ⊔ K₂) :=
     isInv_sup hW₂ hC
   have hR₂ : ∀ a ∈ A, ∀ w ∈ commV K₁ ⊔ fixV (K₁ ⊔ K₂), a w ∈ commV K₁ ⊔ fixV (K₁ ⊔ K₂) :=
@@ -539,7 +510,7 @@ theorem not_isFFModule_of_four_copies {V : Type} [CommGroup V] [Finite V]
       (∃ a b : ↥K, a * b ≠ b * a) → ⁅K, A⁆ = K →
       ∀ a ∈ A, ∀ I ∈ IrrPlus K ⊤, I.map a.toMonoidHom = I := by
     intro K _ hcK hncK h
-    exact B1_5_3 hV hA (C2Nine.oTwoUpper_eq_of_perfect (commutator_self_eq hncK)) h
+    exact B7_2_2 hV hA (H13.A5.oTwoUpper_eq_of_perfect' (commutator_self_eq hncK)) h
       (allTwoChiefFactorsCentral_of_simple hcK)
   rcases commutator_eq_bot_or hN₁ with h₁ | h₁ <;> rcases commutator_eq_bot_or hN₂ with h₂ | h₂
   ·

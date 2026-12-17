@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMMod
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUCoord
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.StandardType CFSG.Blueprint CFSG.Open CFSG.StandardType.UCoord CFSG.St
 open Multiplicative
 open Subgroup
 open scoped BigOperators
-
-theorem qTwoLMH_exists_ne_three {m : ℕ} (hm : 4 ≤ m) (a b c : Fin m) :
-    ∃ x : Fin m, x ≠ a ∧ x ≠ b ∧ x ≠ c := by
-  classical
-  obtain ⟨i, -, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b, c} : Finset (Fin m))) (t := Finset.univ)
-    (by rw [Finset.card_univ, Fintype.card_fin]
-        exact Finset.card_le_three.trans_lt (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
-  exact ⟨i, hi.1, hi.2.1, hi.2.2⟩
 
 theorem qTwoLMH_card_comap_subtype {X : Type} [Group X] (B H : Subgroup X) (hHB : H ≤ B) :
     Nat.card (H.comap B.subtype) = Nat.card H := by
@@ -118,24 +109,6 @@ theorem qTwoLMH_card_fix_of_index_three {X V : Type} [Group X] [Group V] [Fintyp
   have hpos : 0 < Nat.card (Subgroup.zpowers z) := Nat.card_pos
   exact (Nat.mul_right_cancel hpos hEq).symm
 
-theorem qTwoLMH_ofAdd_one_pow (n : ℕ) :
-    (ofAdd (1 : ZMod 3)) ^ n = ofAdd (n : ZMod 3) := by
-  induction n with
-  | zero => simp
-  | succ k ih => rw [pow_succ, ih, ← ofAdd_add, Nat.cast_succ]
-
-theorem qTwoLMH_card_perm (m : ℕ) :
-    Nat.card (Fin m → Multiplicative (ZMod 3)) = 3 ^ m := by
-  rw [Nat.card_fun, Nat.card_fin]
-  congr 1
-  show Nat.card (ZMod 3) = 3
-  rw [Nat.card_zmod]
-
-theorem qTwoLMH_crd_oneVec {m : ℕ} (h3 : 3 ∣ m) (k : Fin m) :
-    crd (qTwoOneVec m h3) k = 1 := by
-  change toAdd ((fun _ : Fin m => Multiplicative.ofAdd (1 : ZMod 3)) k) = 1
-  simp
-
 theorem qTwoLMH_mem_zpowers_oneVec {m : ℕ} (h3 : 3 ∣ m) (hm : 1 ≤ m)
     (w : ↥(sumZero m 3)) :
     w ∈ Subgroup.zpowers (qTwoOneVec m h3) ↔ ∀ i j, crd w i = crd w j := by
@@ -207,7 +180,7 @@ theorem qTwoLMH_card_sumZero {m : ℕ} (hm : 1 ≤ m) :
       (Nat.card_congr (QuotientGroup.quotientKerEquivRange aug).toEquiv).trans hrange
     rw [h2, hker] at h1
     exact (mul_comm _ _).trans h1.symm
-  have hcardP : Nat.card (Fin m → Multiplicative (ZMod 3)) = 3 ^ m := qTwoLMH_card_perm m
+  have hcardP : Nat.card (Fin m → Multiplicative (ZMod 3)) = 3 ^ m := okEq_card_coords m
   have hpow : 3 ^ m = 3 ^ (m - 1) * 3 := by
     rw [← pow_succ]
     congr 1

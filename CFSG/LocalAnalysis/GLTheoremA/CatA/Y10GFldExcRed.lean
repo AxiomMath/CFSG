@@ -23,7 +23,7 @@ theorem solvable_no_perfect {X : Type} [Group X] {C Q : Subgroup X} (hC : Group.
   have : Group.IsSolvable ↥Q := hsol
   have : Nontrivial ↥Q := (Subgroup.nontrivial_iff_ne_bot Q).mpr hne
   have hcomm : commutator ↥Q = ⊤ := by
-    rw [← CFSG.StandardType.ggCommutator_subgroupOf Q, hperf, Subgroup.subgroupOf_self]
+    rw [← ggCommutator_subgroupOf Q, hperf, Subgroup.subgroupOf_self]
   have hlt : commutator ↥Q < ⊤ := Group.IsSolvable.commutator_lt_top_of_nontrivial ↥Q
   rw [hcomm] at hlt
   exact lt_irrefl _ hlt

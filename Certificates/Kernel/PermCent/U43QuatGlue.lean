@@ -12,6 +12,7 @@ public import CFSG.Certificates.Kernel.QuatPackSound
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4CheckD
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Chain
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Check
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 
@@ -107,7 +108,7 @@ theorem crep_fr {x : ℕ} {X : Equiv.Perm (Fin 820)} (hx : PRep 820 10 x X) :
 theorem prep_rIn : PRep 820 10 rF (tRep 0) :=
   prep_matOK (detOf_spec (detOf_rep 0 (by norm_num))).1 binds_facts.2.1
 
-theorem conj_r0 : phi (qE 0) = tRep 0 := prep_eq (crep_fr (prep_qE (by norm_num))).1 prep_rIn
+theorem conj_r0 : phi (qE 0) = tRep 0 := Suz27216.suzPrep_eq (crep_fr (prep_qE (by norm_num))).1 prep_rIn
 
 theorem crep_rF : CRep 820 10 rF (tRep 0) := by
   rw [← conj_r0]
@@ -123,7 +124,7 @@ theorem prep_ofPk {p : ℕ} {g : Equiv.Perm (Fin 820)} (h : PRep 820 10 p g) :
   Classical.epsilon_spec ⟨g, h⟩
 
 theorem ofPk_eq {p : ℕ} {g : Equiv.Perm (Fin 820)} (h : PRep 820 10 p g) : ofPk p = g :=
-  prep_eq (prep_ofPk h) h
+  Suz27216.suzPrep_eq (prep_ofPk h) h
 
 theorem cen0_facts :
     (∀ y ∈ psi.range ⊓ centralizer ({tRep 0} : Set (Equiv.Perm (Fin 820))),
@@ -193,7 +194,7 @@ theorem ident_frame {K : Subgroup (Equiv.Perm (Fin 820))}
     exact h
   have hwinv : (phi (qE 7))⁻¹ = phi (qE 7) := inv_eq_of_mul_eq_one_right hww'
   have hW : List.Forall₂ (fun c C => CRep 820 10 c.1 C ∧ CRep 820 10 c.2 C⁻¹) [(w0F, w0F)]
-      [phi (qE 7)] := .cons ⟨hw0, hwinv ▸ hw0⟩ .nil
+      [phi (qE 7)] := .cons ⟨hw0, by rw [hwinv]; exact hw0⟩ .nil
   have hLs : List.Forall₂ (List.Forall₂ (CRep 820 10)) [l0F, l1F]
       [q8Elems (tRep 0) (phi (qE 1)) (phi (qE 2)), q8Elems (tRep 0) (phi (qE 3)) (phi (qE 4))] :=
     .cons (forall₂_q8F (by norm_num) (by norm_num))

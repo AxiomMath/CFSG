@@ -64,8 +64,9 @@ theorem eq_of_mulVec_eq {A B : GL (Fin n) k}
     (h : ∀ v : Fin n → k,
       (A : Matrix (Fin n) (Fin n) k) *ᵥ v = (B : Matrix (Fin n) (Fin n) k) *ᵥ v) :
     A = B :=
-  Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h v]))
+  Units.ext (Matrix.mulVecLin_injective (LinearMap.ext fun v => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h v]))
+
 
 theorem linearConjGL_eq_scalar_iff (ψ : (Fin n → k) ≃ₗ[k] V) (f : V ≃ₗ[k] V) (c : kˣ) :
     linearConjGL ψ f = GeneralLinearGroup.scalar (Fin n) c ↔ ∀ X, f X = (c : k) • X := by
@@ -335,23 +336,12 @@ theorem center_projectiveSL_eq_bot {n : ℕ} (hn : 3 ≤ n) : center (projective
       mem_center_iff.mp (h ▸ mem_top b) a
     exact Group.IsPerfect.not_isSolvable _ (Group.isSolvable_of_comm hcomm)
 
-theorem conj_injective_projectiveSL {n : ℕ} (hn : 3 ≤ n) :
-    Function.Injective (MulAut.conj : projectiveSL n k →* MulAut (projectiveSL n k)) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [← center_projectiveSL_eq_bot (k := k) hn, mem_center_iff]
-  intro z
-  have := congrArg (fun φ : MulAut (projectiveSL n k) => φ z) (MonoidHom.mem_ker.mp hx)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc z * x = x * z * x⁻¹ * x := by rw [this]
-    _ = x * z := by group
-
 theorem mem_conj_map_iff {n : ℕ} (hn : 3 ≤ n) (J : Subgroup (projectiveSL n k))
     (x : projectiveSL n k) :
     MulAut.conj x ∈ J.map MulAut.conj ↔ x ∈ J := by
   constructor
   · rintro ⟨y, hy, hxy⟩
-    rwa [← conj_injective_projectiveSL hn hxy]
+    rwa [← ProjectivePlane.conj_injective_projectiveSL hn hxy]
   · intro hx
     exact ⟨x, hx, rfl⟩
 
@@ -361,7 +351,7 @@ theorem not_isStandardSubgroup_conj_map {n : ℕ} (hn : 3 ≤ n) (J : Subgroup (
     (A : Subgroup (MulAut (projectiveSL n k)))
     (hA : OuterAutomorphisms.inner (projectiveSL n k) ≤ A) :
     ¬ IsStandardSubgroup ((J.map MulAut.conj).subgroupOf A) := by
-  have hinj := conj_injective_projectiveSL (k := k) hn
+  have hinj := ProjectivePlane.conj_injective_projectiveSL (F := k) hn
   have hmem : ∀ x : projectiveSL n k, MulAut.conj x ∈ A := fun x => hA ⟨x, rfl⟩
   set t' : A := ⟨MulAut.conj t, hmem t⟩
   set g' : A := ⟨MulAut.conj g, hmem g⟩
@@ -405,7 +395,7 @@ theorem not_isStandardSubgroup_of_conj_witness {n : ℕ} (hn : 3 ≤ n)
     {ρ : A →* MulAut (projectiveSL n k)} (hinj : Function.Injective ρ)
     (hinn : OuterAutomorphisms.inner (projectiveSL n k) ≤ ρ.range) {L : Subgroup A}
     (hL : L.map ρ = J.map MulAut.conj) : ¬ IsStandardSubgroup L := by
-  have hcj := conj_injective_projectiveSL (k := k) hn
+  have hcj := ProjectivePlane.conj_injective_projectiveSL (F := k) hn
   obtain ⟨tA, htA⟩ := hinn ⟨t, rfl⟩
   obtain ⟨gA, hgA⟩ := hinn ⟨g, rfl⟩
   have hmemL : ∀ y ∈ J, ∃ x ∈ L, ρ x = MulAut.conj y := fun y hy => by
@@ -467,12 +457,6 @@ theorem splitQuatI_mul_self :
   (proj 4 k).comp (splitRightSL ψ hq)
 
 omit [Finite k] in
-theorem scalar_eq_smul_one {n : ℕ} (c : k) :
-    Matrix.scalar (Fin n) c = c • (1 : Matrix (Fin n) (Fin n) k) := by
-  rw [smul_one_eq_diagonal]
-  rfl
-
-omit [Finite k] in
 theorem mem_scalars_two_of_eq_smul {U : SpecialLinearGroup (Fin 2) k} {c : kˣ}
     (hU : (U : Matrix (Fin 2) (Fin 2) k) = (c : k) • 1) : U ∈ scalars 2 k := by
   have hdet : (c : k) ^ 2 = 1 := by
@@ -480,7 +464,7 @@ theorem mem_scalars_two_of_eq_smul {U : SpecialLinearGroup (Fin 2) k} {c : kˣ}
     change (U : Matrix (Fin 2) (Fin 2) k).det = 1 at h
     rwa [hU, det_smul, det_one, mul_one, Fintype.card_fin] at h
   refine ⟨c, Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one]), ?_⟩
-  rw [hU, scalar_eq_smul_one]
+  rw [hU, StandardType.lblk_scalar_eq_smul_one]
 
 theorem splitLeftP_ker (hq : 5 ≤ Nat.card k) : (splitLeftP ψ hq).ker = scalars 2 k := by
   ext U
@@ -491,7 +475,7 @@ theorem splitLeftP_ker (hq : 5 ≤ Nat.card k) : (splitLeftP ψ hq).ker = scalar
     exact mem_scalars_two_of_eq_smul h
   · rintro ⟨c, hc, hU⟩
     refine ⟨c, by rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, hc, one_pow], ?_⟩
-    have h := (splitLeftHom_eq_scalar_iff ψ U c).mpr (by rw [hU, scalar_eq_smul_one])
+    have h := (splitLeftHom_eq_scalar_iff ψ U c).mpr (by rw [hU, StandardType.lblk_scalar_eq_smul_one])
     exact congrArg Units.val h
 
 theorem splitRightP_ker (hq : 5 ≤ Nat.card k) : (splitRightP ψ hq).ker = scalars 2 k := by
@@ -509,7 +493,7 @@ theorem splitRightP_ker (hq : 5 ≤ Nat.card k) : (splitRightP ψ hq).ker = scal
       rw [← hr, map_zero, det_zero] at hdet
       exact zero_ne_one hdet
     exact mem_scalars_two_of_eq_smul (c := Units.mk0 r hr0) (by
-      rw [← hr, Units.val_mk0, scalar_eq_smul_one])
+      rw [← hr, Units.val_mk0, StandardType.lblk_scalar_eq_smul_one])
   · rintro ⟨c, hc, hW⟩
     refine ⟨c, by rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, hc, one_pow], ?_⟩
     have hWW : W * W = 1 := Subtype.ext (by
@@ -520,7 +504,7 @@ theorem splitRightP_ker (hq : 5 ≤ Nat.card k) : (splitRightP ψ hq).ker = scal
       rw [splitRightHom, MonoidHom.comp_apply, linearConjGL_eq_scalar_iff]
       intro X
       change (specialRho (1, W)).val X = (c : k) • X
-      rw [specialRho_apply, hWi, hW, scalar_eq_smul_one]
+      rw [specialRho_apply, hWi, hW, StandardType.lblk_scalar_eq_smul_one]
       simp
     exact congrArg Units.val h
 
@@ -543,7 +527,7 @@ theorem orderOf_splitRightP_quatI (hq : 5 ≤ Nat.card k) (h2 : (2 : k) ≠ 0) :
     obtain ⟨c, -, hc⟩ := hmem
     apply not_forall_commute_of_sq_eq_neg_one h2 splitQuatI_mul_self QuaternionMatrices.det_quatI
     intro X
-    rw [hc, scalar_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul]
+    rw [hc, StandardType.lblk_scalar_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul]
 
 theorem orderOf_splitLeftP_quatI (hq : 5 ≤ Nat.card k) (h2 : (2 : k) ≠ 0) :
     orderOf (splitLeftP ψ hq splitQuatI) = 2 := by
@@ -564,7 +548,7 @@ theorem orderOf_splitLeftP_quatI (hq : 5 ≤ Nat.card k) (h2 : (2 : k) ≠ 0) :
     obtain ⟨c, -, hc⟩ := hmem
     apply not_forall_commute_of_sq_eq_neg_one h2 splitQuatI_mul_self QuaternionMatrices.det_quatI
     intro X
-    rw [hc, scalar_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul]
+    rw [hc, StandardType.lblk_scalar_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul]
 
 omit [Finite k] in
 theorem toGL_splitShearSL (Z : Matrix (Fin 2) (Fin 2) k) {ℓ : ℕ} [Fact ℓ.Prime] [CharP k ℓ] :
@@ -610,7 +594,7 @@ theorem proj_splitShearSL_not_mem_normalizer (hq : 5 ≤ Nat.card k) (h2 : (2 : 
     QuaternionMatrices.det_quatI c U fun X => ?_
   have h1 := congrArg (fun A : GL (Fin 4) k => (A : Matrix (Fin 4) (Fin 4) k) *ᵥ ψ.symm X) hc
   simp only [Units.val_mul, ← Matrix.mulVec_mulVec, linearConjGL_mulVec, splitLeftHom_mulVec,
-    LinearEquiv.apply_symm_apply, GeneralLinearGroup.coe_scalar, scalar_eq_smul_one,
+    LinearEquiv.apply_symm_apply, GeneralLinearGroup.coe_scalar, StandardType.lblk_scalar_eq_smul_one,
     Matrix.smul_mulVec, Matrix.one_mulVec, map_smul] at h1
   apply ψ.symm.injective
   rw [Matrix.mul_smul] at h1
@@ -687,7 +671,7 @@ theorem proj_splitShearTSL_not_mem_normalizer (hq : 5 ≤ Nat.card k) (h2 : (2 :
   refine splitShear_not_normalizes h2 hZT hdetT c Nᵀ fun Y => ?_
   have h1 := congrArg (fun A : GL (Fin 4) k => (A : Matrix (Fin 4) (Fin 4) k) *ᵥ ψ.symm Yᵀ) hc
   simp only [Units.val_mul, ← Matrix.mulVec_mulVec, linearConjGL_mulVec, splitRightHom_mulVec,
-    LinearEquiv.apply_symm_apply, GeneralLinearGroup.coe_scalar, scalar_eq_smul_one,
+    LinearEquiv.apply_symm_apply, GeneralLinearGroup.coe_scalar, StandardType.lblk_scalar_eq_smul_one,
     Matrix.smul_mulVec, Matrix.one_mulVec, map_smul] at h1
   have h3 := congrArg transpose (ψ.symm.injective h1)
   change (splitShearT Z ((splitShearT Z).symm Yᵀ * _))ᵀ = _ at h3

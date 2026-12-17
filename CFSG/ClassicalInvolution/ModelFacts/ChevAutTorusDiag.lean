@@ -175,7 +175,7 @@ theorem eq_one_of_char_eq [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
     obtain ⟨hφ, hcd, hc2⟩ := frob_cong hp2 hq φ (fun j => D.cartan (π j) k)
       (fun j => pair D.cartan (weylAction D.isFiniteType w (Pi.single k 1)) j) (π.symm k)
       (π.symm j') (fun j => abs_pair_le D.isFiniteType hlong hγ' j)
-      (by simp [D.isFiniteType.apply_self])
+      (by simp [D.isFiniteType.isGeneralizedCartan.diag])
       (fun j hj => hAij (π j) k (fun h => hj (by rw [← h]; simp)))
       (by simp [hj'])
       (fun s j => by
@@ -193,7 +193,7 @@ theorem eq_one_of_char_eq [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
         by_cases hj : j = π.symm k
         · subst hj
           rw [h2]
-          simp [D.isFiniteType.apply_self]
+          simp [D.isFiniteType.isGeneralizedCartan.diag]
         · rw [hcd j hj]
           ring
       exact sub_eq_zero.1 (eq_zero_of_pair_eq_zero D.isFiniteType hz)
@@ -201,7 +201,7 @@ theorem eq_one_of_char_eq [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
       have hneg := eq_neg_single_of_pair_eq_neg_two D.isFiniteType hlong hγ' h2
       obtain ⟨j'', hj''⟩ := hnb (π.symm k)
       have hne : j'' ≠ π.symm k := fun h => by
-        rw [h, D.isFiniteType.apply_self] at hj''
+        rw [h, D.isFiniteType.isGeneralizedCartan.diag] at hj''
         omega
       have h3 := hcd j'' hne
       have h4 : D.cartan (π j'') k = -1 := by

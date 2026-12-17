@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.F1Basic
 
 public section
 
@@ -11,18 +13,6 @@ open CFSG Subgroup CFSG.LocalCores CFSG.ComponentClassification.FooteLit
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {N : Subgroup G}
-
-omit [Finite G] in
-theorem sup_inf_le_sup_inf_of_le {X A M : Subgroup G} (hXM : X ≤ M)
-    (hXA : X ≤ normalizer (A : Set G)) : (X ⊔ A) ⊓ M ≤ X ⊔ (A ⊓ M) := by
-  rintro y ⟨hy, hyM⟩
-  rw [sup_comm] at hy
-  obtain ⟨a, ha, k, hk, rfl⟩ := exists_mul_of_mem_sup_normalizer hXA hy
-  have haM : a ∈ M := by
-    have e : a = a * k * k⁻¹ := by group
-    rw [e]
-    exact M.mul_mem hyM (M.inv_mem (hXM hk))
-  exact mul_mem (mem_sup_right ⟨ha, haM⟩) (mem_sup_left hk)
 
 theorem exists_twoComponent_sup_eq_of_single (hq : QuasisimpleTwoPartInput)
     (hR1 : Lemma32ConditionTwoInputFor simpleAmbient) (hG : SimpleAmbient G)
@@ -41,7 +31,7 @@ theorem exists_twoComponent_sup_eq_of_single (hq : QuasisimpleTwoPartInput)
   obtain ⟨P, hP, B', hB', hPB', hK'B', hPH⟩ :=
     exists_pump_le hq hR1 hG hN hKH hLH hK' hK hne.symm hxK hx2
   have hB'M : B' = M := eq_of_le_of_le_isTwoComponentIn hB' hM hK'B' (hall K' hK')
-    (UnbalancedCorr.commutator_eq_of_isPComponent hK'.1.1 hK'.1.2)
+    (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK'.1.1 hK'.1.2)
     (exists_orderOf_eq_two_of_mem_solomonKStar hK'.2)
   have hPM : P ≤ M := hB'M ▸ hPB'
   have hPC : P ≤ C := hPH.1.trans inf_le_right
@@ -70,10 +60,10 @@ theorem exists_twoComponent_sup_eq_of_single (hq : QuasisimpleTwoPartInput)
   have hYC : Y ≤ C := hY2.1.trans inf_le_right
   have hPY : P ≤ Y ⊔ O' := by
     have h := le_inf (le_sup_left.trans (hsup.symm ▸ le_rfl : P ⊔ A ≤ Y ⊔ A)) hPM
-    exact (h.trans (sup_inf_le_sup_inf_of_le hYM (hYC.trans hCA))).trans (sup_le_sup_left hAO _)
+    exact (h.trans (Quasithin.Stroth.Rq.Track.inf_sup_le_sup_inf hYM (hYC.trans hCA))).trans (sup_le_sup_left hAO _)
   have hYP : Y ≤ P ⊔ O' := by
     have h := le_inf (le_sup_left.trans (hsup ▸ le_rfl : Y ⊔ A ≤ P ⊔ A)) hYM
-    exact (h.trans (sup_inf_le_sup_inf_of_le hPM (hPC.trans hCA))).trans (sup_le_sup_left hAO _)
+    exact (h.trans (Quasithin.Stroth.Rq.Track.inf_sup_le_sup_inf hPM (hPC.trans hCA))).trans (sup_le_sup_left hAO _)
   exact le_antisymm (sup_le hPY le_sup_right) (sup_le hYP le_sup_right)
 
 @[expose] def SingleComponentCatalogFor : Prop :=
@@ -125,13 +115,13 @@ theorem singleComponentExcludedFor_of_catalog (hq : QuasisimpleTwoPartInput)
       have h2 : 2 ∣ Nat.card G := hb2 ▸ orderOf_dvd_natCard b
       exact absurd (Nat.Coprime.eq_one_of_dvd hodd h2) (by norm_num)
   have : IsSimpleGroup ((↥M ⧸ pPrimeCore 2 ↥M) ⧸ center (↥M ⧸ pPrimeCore 2 ↥M)) := hMq.2.1
-  have hcat := QuasithinUnique.catalog_of_kProper_of_surjective hG.2.2 M hMtop _ hMq.2.2
+  have hcat := EvenSporadicStandard.Induction.Hyp.catalog_of_kProper_of_surjective hG.2.2 M hMtop _ hMq.2.2
     ((QuotientGroup.mk' (center (↥M ⧸ pPrimeCore 2 ↥M))).comp
       (QuotientGroup.mk' (pPrimeCore 2 ↥M)))
     ((QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _))
   exact hC G M hMq hcat K K' (hall K hK) (hall K' hK')
-    (UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2)
-    (UnbalancedCorr.commutator_eq_of_isPComponent hK'.1.1 hK'.1.2)
+    (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2)
+    (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK'.1.1 hK'.1.2)
     (isQuasisimple_quotient_of_isPComponent hK.1.1 hK.1.2)
     (isQuasisimple_quotient_of_isPComponent hK'.1.1 hK'.1.2)
     (two_le_pRank_of_mem_solomonKStar hK.2) (two_le_pRank_of_mem_solomonKStar hK'.2)

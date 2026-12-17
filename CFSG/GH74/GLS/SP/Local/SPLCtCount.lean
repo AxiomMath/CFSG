@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLCtAx
 public import CFSG.GH74.GLS.SP.Local.SPLCtCnt
 public import CFSG.GH74.GLS.SP.Local.SPLCtT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -13,38 +19,6 @@ open CFSG.GH74.GLS.LU.Local CFSG.GH74.GLS.SP
 open scoped Pointwise commutatorElement
 
 section Count
-
-theorem card_sup_of_le_normalizer {G : Type} [Group G] {A B : Subgroup G}
-    (hB : B ≤ normalizer (A : Set G)) (hinf : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  let f : ↥A × ↥B → ↥(A ⊔ B) := fun p =>
-    ⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hinj : Function.Injective f := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ h
-    have h' : (a : G) * b = a' * b' := congrArg Subtype.val h
-    have h1 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-      calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-        _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h']
-        _ = b' * (b : G)⁻¹ := by group
-    have h2 : (a' : G)⁻¹ * a ∈ A ⊓ B :=
-      ⟨A.mul_mem (A.inv_mem a'.2) a.2, h1 ▸ B.mul_mem b'.2 (B.inv_mem b.2)⟩
-    rw [hinf, Subgroup.mem_bot] at h2
-    have ha : (a : G) = a' := by
-      calc (a : G) = a' * ((a' : G)⁻¹ * a) := by group
-        _ = a' := by rw [h2, mul_one]
-    have hb : (b : G) = b' := by
-      have h3 : (a : G) * b = a * b' := by rw [h', ← ha]
-      exact mul_left_cancel h3
-    exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-  have hsurj : Function.Surjective f := by
-    rintro ⟨g, hg⟩
-    have hset := Subgroup.coe_mul_of_right_le_normalizer_left A B hB
-    have : g ∈ (↑(A ⊔ B) : Set G) := hg
-    rw [hset] at this
-    obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.mp this
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)).symm
 
 variable {G : Type} [Group G] [Finite G] {D : SPLNot1 G}
 
@@ -67,7 +41,7 @@ theorem ct_hModd (hA : SPLCtA D) (hK2 : SPLCenIAt D) {T T₀ T₁ : Subgroup G} 
     ∀ P : Subgroup G, P ≤ D.CcI → Odd (Nat.card ↥P) → P ≤ D.Act := by
   intro P hPM hPodd p hp
   have hpM : p ∈ D.Act ⊔ T₀ := (ct_cenI D hA hK2 hT) ▸ hPM hp
-  obtain ⟨a, ha, t₀, ht₀, hpe⟩ := sup_decomp_of_le_normalizer (T₀_norm_Act hT) hpM
+  obtain ⟨a, ha, t₀, ht₀, hpe⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (T₀_norm_Act hT) hpM
   have hNodd : Odd (orderOf p) := by
     have : orderOf p ∣ Nat.card ↥P := by
       rw [← Subgroup.orderOf_mk p hp]; exact orderOf_dvd_natCard _
@@ -97,9 +71,9 @@ theorem ct_hgen (hs : SPLSetup D.toSPLNot0) (hA : SPLCtA D) (hK2 : SPLCenIAt D)
   obtain ⟨a, ha, s, hsT, c₁, hc₁, hcdec⟩ := ct_decomp D hs hA hK2 hT c hc
   have hTeq : T = (T₀ ⊔ T₁) ⊔ zpowers y := hT.T_eq
   obtain ⟨w₁, hw₁, k, hk, hsw⟩ :=
-    sup_decomp_of_le_normalizer hT.y_norm_T₀T₁ (hTeq ▸ hsT)
+    Quasithin.SBd8.mem_sup_of_le_normalizer hT.y_norm_T₀T₁ (hTeq ▸ hsT)
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hk
-  obtain ⟨t₀, ht₀, t₁, ht₁, hw₁e⟩ := mem_sup_of_commute hT.T₀_T₁ hw₁
+  obtain ⟨t₀, ht₀, t₁, ht₁, hw₁e⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hT.T₀_T₁ hw₁
   have hc₁M : c₁ ∈ (zpowers D.z ⊔ zpowers D.t) ⊔ (D.Ict ⊔ D.F₀) := by
     rw [← CCt_eq D hs]; exact hc₁
   have hcomm : ∀ a ∈ zpowers D.z ⊔ zpowers D.t, ∀ b ∈ D.Ict ⊔ D.F₀, a * b = b * a := by
@@ -107,8 +81,8 @@ theorem ct_hgen (hs : SPLSetup D.toSPLNot0) (hA : SPLCtA D) (hK2 : SPLCenIAt D)
     have hbM : b ∈ D.C ⊓ D.Ct := by
       rw [CCt_eq D hs]; exact Subgroup.mem_sup_right hb
     exact zt_comm_CCt D hbM a ha
-  obtain ⟨ζ, hζ, v, hv, hc₁e⟩ := mem_sup_of_commute hcomm hc₁M
-  obtain ⟨i', hi', f, hf, hve⟩ := sup_decomp_of_le_normalizer (F₀_le_normalizer_I D hs) hv
+  obtain ⟨ζ, hζ, v, hv, hc₁e⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hc₁M
+  obtain ⟨i', hi', f, hf, hve⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (F₀_le_normalizer_I D hs) hv
   have hζT₀ : ζ ∈ T₀ :=
     (sup_le (zpowers_le.mpr hT.z_T₀) (zpowers_le.mpr hT.t_T₀) : zpowers D.z ⊔ zpowers D.t ≤ T₀) hζ
   have hy2 : orderOf y = 2 := by
@@ -121,7 +95,7 @@ theorem ct_hgen (hs : SPLSetup D.toSPLNot0) (hA : SPLCtA D) (hK2 : SPLCenIAt D)
   have hMm : ∀ x₁ ∈ T₀, a * x₁ ∈ D.CcI := fun x₁ hx₁ =>
     D.CcI.mul_mem (Act_le_CcI D hA ha) (T₀_le_CcI D hT hx₁)
   have hζt₁ : ζ * t₁ = t₁ * ζ := hT.T₀_T₁ ζ hζT₀ t₁ ht₁
-  rcases zpow_cases_two' hy2 j with hyk | hyk
+  rcases zpow_eq_one_or_self_of_orderOf_eq_two hy2 j with hyk | hyk
   · refine ⟨a * t₀ * ζ, ?_, t₁ * i', ?_, f, hf, 0, ?_⟩
     · exact D.CcI.mul_mem (hMm t₀ ht₀) (T₀_le_CcI D hT hζT₀)
     · exact D.Ict.mul_mem (by have : t₁ ∈ T ⊓ D.Ict := hT.T₁_eq ▸ ht₁; exact this.2) hi'
@@ -188,7 +162,7 @@ theorem ct_count (hs : SPLSetup D.toSPLNot0) (hA : SPLCtA D) (hK2 : SPLCenIAt D)
   have hodd : Odd D.e := e_odd D.ext3 hs
   have he : 0 < D.e := hodd.pos
   have hEcard : Nat.card ↥(D.Eu u) = D.e * D.e := by
-    rw [← hsupE, IVK.Proofs2.card_sup_eq_mul hcommE hinfE, hcard₁, hcard₂]
+    rw [← hsupE, card_sup_eq_mul hcommE hinfE, hcard₁, hcard₂]
   have hFnorm : D.F ≤ normalizer ((D.Eu u : Subgroup G) : Set G) := by
     intro f hf
     have hfC : f ∈ D.C := F_le_C hs hf
@@ -245,12 +219,12 @@ theorem ct_count (hs : SPLSetup D.toSPLNot0) (hA : SPLCtA D) (hK2 : SPLCenIAt D)
       rw [e] at h1
       exact h1
   have hEFcard : Nat.card ↥(D.Eu u ⊔ D.F) = D.e * D.e * Nat.card ↥D.F := by
-    rw [card_sup_of_le_normalizer hFnorm hK3.Eu_inf_F, hEcard]
+    rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hFnorm hK3.Eu_inf_F, hEcard]
   have hEFeq : D.Eu u ⊔ D.F = pPrimeCoreOf 2 (D.C ⊓ centralizer ({u} : Set G)) := hK3.O2_eq.symm
   have hEFodd : Odd (Nat.card ↥(D.Eu u ⊔ D.F)) := by
-    rw [hEFeq]; exact TwoThin.card_pPrimeCoreOf_odd _
+    rw [hEFeq]; exact Stage2.Signalizer.L52Two.odd_card_O _
   have hEFle : D.Eu u ⊔ D.F ≤ D.C ⊓ centralizer ({u} : Set G) := by
-    rw [hEFeq]; exact TwoThin.pPrimeCoreOf_le _
+    rw [hEFeq]; exact Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _
   set R : Subgroup G := (D.Eu u ⊔ D.F).map (MulAut.conj g).toMonoidHom with hR
   have hRcard : Nat.card ↥R = Nat.card ↥(D.Eu u ⊔ D.F) :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective

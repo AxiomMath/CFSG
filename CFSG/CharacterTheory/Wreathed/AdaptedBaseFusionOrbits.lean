@@ -67,11 +67,6 @@ end Group
 
 variable {G : Type u} [Group G]
 
-theorem coe_mem_zpowers {K : Subgroup G} {x y : K} (hx : x ∈ Subgroup.zpowers y) :
-    (x : G) ∈ Subgroup.zpowers (y : G) := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  exact Subgroup.mem_zpowers_iff.mpr ⟨k, (Subgroup.coe_zpow _ y k).symm⟩
-
 theorem conjAut_pow_eq_one_iff (U : Subgroup G) {x : G}
     (hx : x ∈ Subgroup.normalizer (U : Set G)) (k : ℕ) :
     conjAut U hx ^ k = 1 ↔ x⁻¹ ^ k ∈ Subgroup.centralizer (U : Set G) := by

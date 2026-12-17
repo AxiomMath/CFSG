@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Five
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47Frat
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47Half
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47Star
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,29 +18,6 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem s16c1_G47_conj_zpowers_fix {z h c : G} (hh : h ∈ centralizer ({z} : Set G))
-    (hc : c ∈ Subgroup.zpowers z) : h * c * h⁻¹ = c := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-  have hzh : Commute z h := (Subgroup.mem_centralizer_iff.1 hh) z (Set.mem_singleton z)
-  exact mul_inv_eq_iff_eq_mul.2 (hzh.zpow_left m).eq.symm
-
-omit [Finite G] in
-theorem s16c1_G47_conj_zpowers {z h : G} (hh : h ∈ centralizer ({z} : Set G)) :
-    conjSubgroup (Subgroup.zpowers z) h = Subgroup.zpowers z := by
-  ext y
-  rw [mem_conjSubgroup_iff]
-  constructor
-  · intro hy
-    have h1 := s16c1_G47_conj_zpowers_fix ((centralizer ({z} : Set G)).inv_mem hh) hy
-    have h2 : y = h * y * h⁻¹ := by
-      calc y = h⁻¹ * (h * y * h⁻¹) * h⁻¹⁻¹ := by group
-        _ = h * y * h⁻¹ := h1
-    rw [h2]
-    exact hy
-  · intro hy
-    rwa [s16c1_G47_conj_zpowers_fix hh hy]
 
 theorem s16c1_G47_irr_card (D : Data G) (hkit : OmegaKit) (h41 : R16_41 D)
     {V L : Subgroup G} {hV : IsElemAbelian 2 V} {x : IntMod V hV}
@@ -70,7 +48,7 @@ theorem s16c1_G47_irr_card (D : Data G) (hkit : OmegaKit) (h41 : R16_41 D)
     exact hNst (g : G) hg y.val hyN
   have hIrr := (hkit (Vtil (⊥ : Subgroup G) V hV) (lBar (⊥ : Subgroup G) V hV L)
     hc.2.1).2.1 _ hz1 h960 _ hstab
-  rwa [s16c1_card_imgTil_bot hV hNV] at hIrr
+  rwa [s16c167_card_imgTil_bot hV hNV] at hIrr
 
 omit [Finite G] in
 theorem s16c1_G47_conj_comm_UQ {V : Subgroup G} {z g : G} (hgH : g ∈ centralizer ({z} : Set G))
@@ -79,7 +57,7 @@ theorem s16c1_G47_conj_comm_UQ {V : Subgroup G} {z g : G} (hgH : g ∈ centraliz
       ⁅uOne V z, pCoreOf 2 (centralizer ({z} : Set G))⁆ ⊔ Subgroup.zpowers z := by
   have hconjU := s16c1_conjSubgroup_uOne_eq hgH hgV
   have hconjQ := s16c1_conjSubgroup_pCoreOf_self (centralizer ({z} : Set G)) hgH
-  have hconjz := s16c1_G47_conj_zpowers hgH
+  have hconjz := s16c1_conjSubgroup_zpowers_eq hgH
   have hcomm : conjSubgroup ⁅uOne V z, pCoreOf 2 (centralizer ({z} : Set G))⁆ g =
       ⁅uOne V z, pCoreOf 2 (centralizer ({z} : Set G))⁆ := by
     rw [conjSubgroup, Subgroup.map_commutator]
@@ -120,7 +98,7 @@ theorem s16c1_G47_comm_UQ (D : Data G) (hkit : OmegaKit) (h41 : R16_41 D) {V L :
     intro q hq
     have hqH : q ∈ centralizer ({x.val} : Set G) := Subgroup.map_subtype_le _ hq
     exact (conjSubgroup_eq_iff_mem_normalizer (A := Subgroup.zpowers x.val) (g := q)).1
-      (s16c1_G47_conj_zpowers hqH)
+      (s16c1_conjSubgroup_zpowers_eq hqH)
   have hlt := CFSG.GroupTheory.commutator_sup_lt_of_isPGroup (p := 2) (X := uOne V x.val)
     (Q := pCoreOf 2 (centralizer ({x.val} : Set G))) (V := Subgroup.zpowers x.val)
     inf_le_right hQ2 (s16c1_pCoreOf_le_normalizer_uOne hP) hQz hzU hne
@@ -167,14 +145,14 @@ theorem s16c1_G47_comm_EQ {V : Subgroup G} {z : G}
         refine ⟨(centralizer ({z} : Set G)).mul_mem haH hbH, fun r hr => ?_⟩
         have e1 : r * (a * b) * r⁻¹ * (a * b)⁻¹ =
             (r * a * r⁻¹ * a⁻¹) * (a * (r * b * r⁻¹ * b⁻¹) * a⁻¹) := by group
-        rw [e1, s16c1_G47_conj_zpowers_fix haH (hb r hr)]
+        rw [e1, conj_eq_of_mem_centralizer_of_mem_zpowers haH (hb r hr)]
         exact (Subgroup.zpowers z).mul_mem (ha r hr) (hb r hr)
       one_mem' := ⟨(centralizer ({z} : Set G)).one_mem, fun r _ => by simp⟩
       inv_mem' := by
         rintro a ⟨haH, ha⟩
         refine ⟨(centralizer ({z} : Set G)).inv_mem haH, fun r hr => ?_⟩
         have e1 : r * a⁻¹ * r⁻¹ * (a⁻¹)⁻¹ = a⁻¹ * (r * a * r⁻¹ * a⁻¹)⁻¹ * (a⁻¹)⁻¹ := by group
-        rw [e1, s16c1_G47_conj_zpowers_fix ((centralizer ({z} : Set G)).inv_mem haH)
+        rw [e1, conj_eq_of_mem_centralizer_of_mem_zpowers ((centralizer ({z} : Set G)).inv_mem haH)
           ((Subgroup.zpowers z).inv_mem (ha r hr))]
         exact (Subgroup.zpowers z).inv_mem (ha r hr) }
   have hEK : eOne V z ≤ K := by
@@ -188,14 +166,14 @@ theorem s16c1_G47_comm_EQ {V : Subgroup G} {z : G}
     refine ⟨hyH, fun r hr => ?_⟩
     have hu : (h : G) * y * (h : G)⁻¹ ∈ uOne V z := mem_conjSubgroup_iff.1 hy
     have hq : (h : G) * r * (h : G)⁻¹ ∈ pCoreOf 2 (centralizer ({z} : Set G)) :=
-      s16c1_G47_conj_mem_pCoreOf h.2 hr
+      H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a h.2 hr
     have hc : ⁅(h : G) * y * (h : G)⁻¹, (h : G) * r * (h : G)⁻¹⁆ ∈ Subgroup.zpowers z :=
       hUQ (Subgroup.commutator_mem_commutator hu hq)
     have e1 : r * y * r⁻¹ * y⁻¹ =
         (h : G)⁻¹ * ⁅(h : G) * y * (h : G)⁻¹, (h : G) * r * (h : G)⁻¹⁆⁻¹ * ((h : G)⁻¹)⁻¹ := by
       simp only [commutatorElement_def]
       group
-    rw [e1, s16c1_G47_conj_zpowers_fix ((centralizer ({z} : Set G)).inv_mem h.2)
+    rw [e1, conj_eq_of_mem_centralizer_of_mem_zpowers ((centralizer ({z} : Set G)).inv_mem h.2)
       ((Subgroup.zpowers z).inv_mem hc)]
     exact (Subgroup.zpowers z).inv_mem hc
   intro r hr e he
@@ -229,7 +207,7 @@ theorem s16c1_G47_comm_V_of_w {V : Subgroup G} {z : G}
     have e1 : ⁅v, e⁆ = w * ⁅w⁻¹ * v, e⁆ * w⁻¹ * ⁅w, e⁆ := by
       simp only [commutatorElement_def]
       group
-    rw [e1, s16c1_G47_conj_zpowers_fix hwH ha]
+    rw [e1, conj_eq_of_mem_centralizer_of_mem_zpowers hwH ha]
     exact (Subgroup.zpowers z).mul_mem ha (hall e he)
 
 theorem s16c1_G47_cent_le_B {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}

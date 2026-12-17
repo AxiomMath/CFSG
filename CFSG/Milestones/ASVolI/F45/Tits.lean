@@ -15,9 +15,6 @@ section OPPrime
 
 variable {G : Type} [Group G]
 
-theorem burnsideF45_oPPrime_le (p : ℕ) (H : Subgroup G) : oPPrime p H ≤ H :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1
-
 theorem burnsideF45_le_oPPrime {p : ℕ} (hp : p.Prime) {H : Subgroup G} (hH : IsPGroup p H) :
     H ≤ oPPrime p H := by
   intro x hx
@@ -65,13 +62,13 @@ theorem burnsideF45_excKind_Tits : burnsideF45_ExcKind .Tits := by
       · obtain ⟨g, hg, hgw⟩ := T.six_x_trans hw₁.1 hw₁.2 hw₂.1 hw₂.2
         exact ⟨g, burnsideF45_le_oPPrime hp hpB hg, hgw⟩
       · rw [hQ]
-        exact T.six_x_free (burnsideF45_oPPrime_le 2 _ hg) hw.1 hw.2 hgw
+        exact T.six_x_free (burnsideF4k_oPPrime_le 2 _ hg) hw.1 hw.2 hgw
     have hl : burnsideF45_C6cd 2 Gp M₁ M₂ (incl M₁ M₂).lv (incl M₁ M₂).xv := by
       refine ⟨fun w₁ hw₁ w₂ hw₂ => ?_, fun g hg w hw hgw => ?_⟩
       · obtain ⟨g, hg, hgw⟩ := T.six_l_trans hw₁.1 hw₁.2 hw₂.1 hw₂.2
         exact ⟨g, burnsideF45_le_oPPrime hp hpB' hg, hgw⟩
       · rw [hQ]
-        exact T.six_l_free (burnsideF45_oPPrime_le 2 _ hg) hw.1 hw.2 hgw
+        exact T.six_l_free (burnsideF4k_oPPrime_le 2 _ hg) hw.1 hw.2 hgw
     exact fun u v huv => burnsideF45_C6_of_base hyp hp hm hP hx hl huv
   ·
     refine ⟨T.transX, T.transL, T.line_orbits, ?_⟩

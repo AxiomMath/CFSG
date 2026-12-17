@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIISpSiegel
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSp
 public import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeOrthPieces
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -13,11 +15,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 open CFSG.LieType.BorelTits CFSG.StandardType.LieKnownR2.Short CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher CFSG.QuasithinUnique.B113Lie.Sp
 open scoped Matrix commutatorElement
-
-lemma rckSpP_spJ_dotProduct_comm {n : ℕ} {K : Type} [Field K] [CharP K 2]
-    (u v : Fin n ⊕ Fin n → K) :
-    ((spJ n K) *ᵥ u) ⬝ᵥ v = u ⬝ᵥ ((spJ n K) *ᵥ v) := by
-  rw [← Matrix.vecMul_transpose, Matrix.dotProduct_mulVec, spJ_transpose_char_two]
 
 lemma rckSpP_spAct_eq_of_smul_ofVec_eq {m : ℕ}
     {g : ↥(StatedSp m (GaloisField 2 1))} {u v : Fin m ⊕ Fin m → GaloisField 2 1}
@@ -39,7 +36,7 @@ lemma rckSpP_spAct_eq_of_smul_ofVec_eq {m : ℕ}
   have hcard : Nat.card (GaloisField 2 1) = 2 := by
     simpa using CFSG.LieType.Catalog.card_galoisField 2 1 (by norm_num)
   have hlam1 : lam = 1 :=
-    (CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_one_of_card_two hcard lam).resolve_left
+    (eq_zero_or_eq_one_of_natCard_two hcard lam).resolve_left
       hlam0
   rw [hlam1, one_smul] at hlam
   exact hlam.symm

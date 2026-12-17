@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.P4GLAut
 public import CFSG.Quasithin.EmptyFaithful.SBd8FlagL4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -151,10 +152,6 @@ theorem slConjugation_eq_conj (A : GL (Fin n) (ZMod 2)) :
   rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation,
     MulAut.conj_apply, map_mul, map_mul, map_inv, hA]
 
-theorem map_conj_of_mem {G : Type} [Group G] {H : Subgroup G} {b : G} (hb : b ∈ H) :
-    H.map (MulAut.conj b).toMonoidHom = H :=
-  CFSG.Quasithin.A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer hb)
-
 theorem map_flagStabilizer_of_ne_conj (hn : 3 ≤ n)
     {α : MulAut (SpecialLinearGroup (Fin n) (ZMod 2))}
     (hα : (unitriangular n (ZMod 2)).map α.toMonoidHom = unitriangular n (ZMod 2))
@@ -177,13 +174,13 @@ theorem map_flagStabilizer_of_ne_conj (hn : 3 ≤ n)
   have hbU : b ∈ unitriangular n (ZMod 2) := by
     have h1 := hmap (unitriangular n (ZMod 2))
     rw [hα, map_revGraph_unitriangular] at h1
-    have h2 := CFSG.Quasithin.A38.map_conj_eq_iff.mp h1.symm
+    have h2 := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1.symm
     rw [normalizer_unitriangular, upperTriangular_eq_unitriangular (Nat.card_zmod 2)] at h2
     exact h2
   have hbQ : b ∈ flagStabilizer n (ZMod 2) (revCuts n C) :=
     upperTriangular_le_flagStabilizer _
       ((upperTriangular_eq_unitriangular (Nat.card_zmod 2)).symm ▸ hbU)
-  rw [hmap, map_revGraph_flagStabilizer hC, map_conj_of_mem hbQ]
+  rw [hmap, map_revGraph_flagStabilizer hC, ggRCS_map_conj_eq_of_mem hbQ]
 
 theorem revCuts_eq_of_map_eq (hn : 3 ≤ n) {α : MulAut (SpecialLinearGroup (Fin n) (ZMod 2))}
     (hα : (unitriangular n (ZMod 2)).map α.toMonoidHom = unitriangular n (ZMod 2))

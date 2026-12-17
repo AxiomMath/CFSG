@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.WidthCore
 public import CFSG.GF2Type.Aschbacher1976Full.WidthCbit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,7 +80,7 @@ theorem commutator_Fz (hD : Width.Z4Data z 2 Z A) (hz : orderOf z = 2) :
         (by rw [hD.card_A]; norm_num)
       have h1 : ⁅a, b⁆ ∈ Subgroup.zpowers z := Width.comm_mem_zpowers_A hD hz ha hb
       have h2 : ⁅a, b⁆ ≠ 1 := fun h => hab (commutatorElement_eq_one_iff_mul_comm.mp h)
-      have h3 : ⁅a, b⁆ = z := (Width.mem_zpowers_involution hz h1).resolve_left h2
+      have h3 : ⁅a, b⁆ = z := (ProperTwoGeneratedCore.involution_zpowers_elements hz h1).resolve_left h2
       have haF : a ∈ Fz z := by rw [← hD.sup_eq]; exact Subgroup.mem_sup_right ha
       have hbF : b ∈ Fz z := by rw [← hD.sup_eq]; exact Subgroup.mem_sup_right hb
       have hmem := Subgroup.commutator_mem_commutator haF hbF

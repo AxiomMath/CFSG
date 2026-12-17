@@ -424,8 +424,41 @@ theorem lieModel_of_simplyLacedFrame {adj : Fin D.rank → Fin D.rank → Prop}
     (hnt : ∃ k c, u k c ≠ 1) : LieModel H t n p f := by
   obtain ⟨-, -, -, -, -, -, -, hmodel⟩ :=
     exists_surjective_of_simplyLacedFrame hCT hL hD hfr hgen hnt
-  exact lieModel_of_center_eq_bot hZ hmodel
+  exact LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot hZ hmodel
 
 end Recognition
 
 end CFSG.Timmesfeld
+
+end
+
+namespace CFSG.ComponentClassification.CatLeafProof
+open Matrix
+open CFSG.Timmesfeld
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem tv_val {n : ℕ} {i j : Fin n} (h : i ≠ j) (c : F) :
+    (tv i j c : SL(n, F)).val = 1 + single i j c := by
+  rw [tv_of_ne h]
+  rfl
+
+end CFSG.ComponentClassification.CatLeafProof
+
+namespace CFSG.Timmesfeld.LieEmbed
+variable {A : Type} {B : Type} [Field A] [Field B] (ε : A →+* B) {n : ℕ}
+
+public theorem _root_.CFSG.Timmesfeld.ARS.CaseOANSL.map_tv_ringHom (i j : Fin n) (c : A) :
+    Matrix.SpecialLinearGroup.map ε (tv i j c) = tv i j (ε c) := by
+  by_cases h : i = j
+  · subst h
+    simp [tv]
+  · rw [tv_of_ne h, tv_of_ne h]
+    apply Subtype.ext
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe,
+      Matrix.SpecialLinearGroup.transvection_coe]
+    ext a b
+    simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, Matrix.map_apply]
+    split_ifs <;> simp
+
+end CFSG.Timmesfeld.LieEmbed

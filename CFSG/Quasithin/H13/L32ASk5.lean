@@ -56,3 +56,16 @@ end L32A
                 ¬ Y₀ ≤ Subgroup.normalizer (L : Set G))))
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.L32A.R727
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem o2z_le (Y : Subgroup G) : o2z Y ≤ Y := by
+  rintro _ ⟨y, -, rfl⟩
+  exact y.2
+
+end CFSG.Quasithin.H13.L32A.R727

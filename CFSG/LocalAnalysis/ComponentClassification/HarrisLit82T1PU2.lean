@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PFrame
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU3
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RC
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinear
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -89,7 +92,7 @@ theorem eq_one_or_eq_conj_of_fix {X : Type} [Group X] [Finite X] {p f : ℕ} (h5
     (hα : ∀ J : Subgroup X, IsTwoComponentIn J (centralizer {t}) → ∀ j ∈ J, α j = j) :
     α = 1 ∨ α = MulAut.conj t := by
   obtain ⟨K, _, _, e, hK, hp, hp2, het⟩ := exists_mulEquiv_spinSeven h5 hX ht htZ
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_spin hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have : Group.IsPerfect X := by
     obtain ⟨hq, -⟩ := hX
     exact hq.1
@@ -99,7 +102,7 @@ theorem eq_one_or_eq_conj_of_fix {X : Type} [Group X] [Finite X] {p f : ℕ} (h5
     have hJX : IsTwoComponentIn (J.map e.symm.toMonoidHom) (centralizer {t}) := by
       have h := L35.isTwoComponentIn_map_of_injective e.symm.toMonoidHom e.symm.injective
         (isTwoComponentIn_spinJ hp hp2 hK h5 hJ)
-      rwa [map_centralizer_singleton_mulEquiv e.symm, ← het, MulEquiv.symm_apply_apply] at h
+      rwa [lmap_centralizer e.symm, ← het, MulEquiv.symm_apply_apply] at h
     exact hα _ hJX _ ⟨s, hs, rfl⟩
   set κX : X →* ProjOrthDerived (quadOdd 3 K) := (spinProj h2 (le_refl 3)).comp e.toMonoidHom
     with hκX
@@ -147,7 +150,7 @@ theorem eq_one_or_eq_conj_of_fix {X : Type} [Group X] [Finite X] {p f : ℕ} (h5
     intro A v
     have h := hcomm _ (Or.inr (Or.inr rfl)) _ ⟨A, rfl⟩ v
     rwa [spinAction_longSL2, show (oddFrame 3 K).toHypFrame.toFrame fin3_zero_ne_one true false =
-      (frame01 K).swap from toFrame_not _ fin3_zero_ne_one true true] at h
+      (frame01 K).swap from LieType.SeitzGeneration.ExcHigh.toFrame_not' _ fin3_zero_ne_one true true] at h
   have hS : ∀ (s : Bool) (c : K) v,
       F (spinAction (quadOdd 3 K) ((oddFrame 3 K).shortRoot 2 s (.ofAdd c)) v) =
         spinAction (quadOdd 3 K) ((oddFrame 3 K).shortRoot 2 s (.ofAdd c)) (F v) := by
@@ -178,7 +181,7 @@ theorem eq_one_or_eq_conj_of_fix {X : Type} [Group X] [Finite X] {p f : ℕ} (h5
     have h3 : PerfectAutomorphisms.onCenterQuotient α =
         PerfectAutomorphisms.onCenterQuotient (MulAut.conj t) := by
       apply (MulAut.congr ε).injective
-      rw [← hαb, h1, onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
+      rw [← hαb, h1, GMS78.onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
       congr 1
       rw [show QuotientGroup.mk' (center X) t = (QuotientGroup.mk t : X ⧸ center X) from rfl,
         hεmk, hκX, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, het, spinProj_apply]

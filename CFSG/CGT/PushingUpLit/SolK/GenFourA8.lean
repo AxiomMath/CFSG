@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.SectionalRank
 public import CFSG.GH74.Exceptional.LinearFourTwo
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,19 +14,6 @@ open CFSG.GH74 Matrix
 section Greedy
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem two_mul_card_le_of_lt' {A B : Subgroup X} (h : A < B) : 2 * Nat.card A ≤ Nat.card B := by
-  have hd : Nat.card A ∣ Nat.card B := Subgroup.card_dvd_of_le h.le
-  obtain ⟨c, hc⟩ := hd
-  have hlt : Nat.card A < Nat.card B := Subgroup.card_lt_of_lt h
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  rcases c with _ | _ | c
-  · simp at hc
-    omega
-  · simp at hc
-    omega
-  · rw [hc]
-    nlinarith
 
 theorem exists_gen_of_start (P : Subgroup X) (s₀ : Finset X) (hs₀ : (s₀ : Set X) ⊆ P) (e : ℕ)
     (h₀ : 2 ^ (s₀.card + e) ≤ Nat.card (Subgroup.closure (s₀ : Set X))) :
@@ -43,7 +32,7 @@ theorem exists_gen_of_start (P : Subgroup X) (s₀ : Finset X) (hs₀ : (s₀ : 
       · exact ⟨s, hsP, hP, by simpa [hP] using hs⟩
       · have hle : Subgroup.closure (s : Set X) ≤ P := (Subgroup.closure_le P).2 hsP
         have hlt : Subgroup.closure (s : Set X) < P := lt_of_le_of_ne hle hP
-        obtain ⟨g, hgP, hgs⟩ := IsConcreteLE.exists_of_lt hlt
+        obtain ⟨g, hgP, hgs⟩ := exists_mem_notMem_of_lt hlt
         have hgs' : g ∉ Subgroup.closure (s : Set X) := hgs
         have hgnot : g ∉ s := fun h => hgs' (Subgroup.subset_closure h)
         have hsub : (insert g s : Finset X).card = s.card + 1 := Finset.card_insert_of_notMem hgnot
@@ -55,7 +44,7 @@ theorem exists_gen_of_start (P : Subgroup X) (s₀ : Finset X) (hs₀ : (s₀ : 
             apply hgs'
             rw [heq]
             exact Subgroup.subset_closure (by simp)
-        have h2 := two_mul_card_le_of_lt' hlt1
+        have h2 := two_mul_card_le_of_lt hlt1
         have hsub' : ((insert g s : Finset X) : Set X) ⊆ P := by
           intro y hy
           rw [Finset.coe_insert] at hy
@@ -329,7 +318,7 @@ theorem sectionalTwoRankLE_uSub : SectionalTwoRankLE ↥uSub 4 := by
 noncomputable def uSylow : Sylow 2 (GL (Fin 4) (ZMod 2)) :=
   IsPGroup.toSylow (P := uSub) (IsPGroup.of_card (n := 6) (by rw [card_uSub]; norm_num)) (by
     have h := Subgroup.card_mul_index uSub
-    rw [card_uSub, CFSG.GH74.Exceptional.card_GL_four_two] at h
+    rw [card_uSub, card_GL_four_two] at h
     have : uSub.index = 315 := by omega
     rw [this]
     norm_num)

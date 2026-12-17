@@ -52,7 +52,7 @@ theorem facts134Five_d4Even :
       NoE25Config fun (X : Type) [Group X] => ChevalleyExceptionalModel X .trialityD4 2 n := by
   intro n A _ _ L P T hL hcfg
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hn, -⟩ := exists_mulEquiv_graphFixedRootGroup hL
+  obtain ⟨hn, -⟩ := Setup.X6.exists_mulEquiv_triality_model hL
   rcases Nat.lt_or_ge n 2 with hlt | hn2
   ·
     obtain rfl : n = 1 := by omega

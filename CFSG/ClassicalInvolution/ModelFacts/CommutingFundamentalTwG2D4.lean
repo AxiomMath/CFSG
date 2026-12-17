@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairG2
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpin
 public import CFSG.ClassicalInvolution.ModelFacts.FundamentalSL2Tags
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -58,7 +59,7 @@ theorem fundCentral_sq_of_all_nodes (t : StatedLieTag) (n p e : ℕ) [hp : Fact 
       exact absurd hi (Set.notMem_empty i)
   obtain ⟨g', hg'⟩ := exists_map_conj_rankOne hct w
   have h1 := hg' (Pi.single i 1) (Or.inl ⟨1, i, by simp⟩)
-  rw [← h1, CFSG.LieType.Chevalley.map_conj_map_conj] at hcR hcc
+  rw [← h1, ct2_map_map] at hcR hcc
   obtain ⟨c₀, hc₀, rfl⟩ := hcR
   have hc₀c : ∀ r ∈ rankOne (modelUniv t n p e hp.out).D.rootGroup i,
       c₀ * r = r * c₀ := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscL62Aut
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -13,12 +14,6 @@ open scoped MatrixGroups Pointwise
 section General
 
 variable {F : Type} [Field F]
-
-theorem psl2MulAutOf_mul (α β : MulAut SL(2, F)) :
-    psl2MulAutOf (α * β) = psl2MulAutOf α * psl2MulAutOf β := by
-  ext x
-  induction x using QuotientGroup.induction_on with
-  | H b => rfl
 
 theorem toGL_semilinHom (G : GL (Fin 2) F) (σ : F ≃+* F) (b : SL(2, F)) :
     SpecialLinearGroup.toGL (semilinHom G σ b) =
@@ -129,7 +124,7 @@ theorem false_of_semilinHom_fixes_index_two (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (h
   have hf0 : f ≠ 0 := by
     rintro rfl
     simp at hq
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp hq
   have hF2 : ringChar (GaloisField p f) ≠ 2 := by
     rw [ringChar.eq (GaloisField p f) p]
     exact hp
@@ -171,7 +166,7 @@ theorem false_of_semilinHom_fixes_index_two (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (h
     exact Nat.le_of_dvd Nat.card_pos (Subgroup.orderOf_dvd_natCard C₀ hx₀C₀)
   have hDC₀ : D ≤ C₀ := by
     by_contra hDC
-    obtain ⟨g, hgD, hgC⟩ := IsConcreteLE.not_le_iff_exists.mp hDC
+    obtain ⟨g, hgD, hgC⟩ := not_le_iff_exists_mem_notMem.mp hDC
     have hsmall : C₀ ⊓ D ≤ Subgroup.zpowers (-1 : SL(2, GaloisField p f)) := by
       intro c ⟨hcC, hcD⟩
       have h1 := conj_eq_inv_of_not_mem hquat hzP' hC₀P hC₀c hC₀card (hDP₀ hgD) hgC hcC

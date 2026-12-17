@@ -65,16 +65,16 @@ theorem fixes_of_commute_alt (Z : Finset Q) (h4 : 4 ≤ Fintype.card Q - Z.card)
 theorem eq_one_of_even_of_fix_compl (Z : Finset Q) (hZ : Z.card ≤ 2) {n : Equiv.Perm Q}
     (hn : n ∈ alternatingGroup Q) (hfix : ∀ x, x ∉ Z → n x = x) : n = 1 := by
   by_contra hne
-  have hsub : n.support ⊆ Z := by
+  have hsub : n.supportFinset ⊆ Z := by
     intro x hx
     by_contra hxZ
-    exact (Equiv.Perm.mem_support.1 hx) (hfix x hxZ)
-  have hle : n.support.card ≤ 2 := le_trans (Finset.card_le_card hsub) hZ
-  have hne0 : n.support.card ≠ 0 := fun h =>
-    hne ((Equiv.Perm.card_support_eq_zero).1 h)
-  have hne1 : n.support.card ≠ 1 := Equiv.Perm.card_support_ne_one n
-  have h2 : n.support.card = 2 := by omega
-  have hswap : n.IsSwap := (Equiv.Perm.card_support_eq_two).1 h2
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hx) (hfix x hxZ)
+  have hle : n.supportFinset.card ≤ 2 := le_trans (Finset.card_le_card hsub) hZ
+  have hne0 : n.supportFinset.card ≠ 0 := fun h =>
+    hne ((Equiv.Perm.card_supportFinset_eq_zero).1 h)
+  have hne1 : n.supportFinset.card ≠ 1 := Equiv.Perm.card_supportFinset_ne_one n
+  have h2 : n.supportFinset.card = 2 := by omega
+  have hswap : n.IsSwap := (Equiv.Perm.card_supportFinset_eq_two).1 h2
   have hsign : Equiv.Perm.sign n = -1 := hswap.sign_eq
   have hsign1 : Equiv.Perm.sign n = 1 := (Equiv.Perm.mem_alternatingGroup).1 hn
   exact (by decide : (1 : ℤˣ) ≠ -1) (hsign1 ▸ hsign)

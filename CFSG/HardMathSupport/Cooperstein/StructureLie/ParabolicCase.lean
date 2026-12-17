@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Setting
 public import CFSG.HardMathSupport.Cooperstein.Proving.PCoreSup
 public import CFSG.Quasithin.Background.SmithC27RDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,19 +16,10 @@ section Normalizer
 
 variable {Q : Type} [Group Q]
 
-theorem mem_normalizer_of_conj_mem {H : Subgroup Q} {x : Q}
-    (h : ∀ y ∈ H, x * y * x⁻¹ ∈ H) (h' : ∀ y ∈ H, x⁻¹ * y * x ∈ H) :
-    x ∈ Subgroup.normalizer (H : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  have := h' _ hy
-  rwa [show x⁻¹ * (x * y * x⁻¹) * x = y by group] at this
-
 theorem mem_normalizer_pCoreOf {p : ℕ} {H : Subgroup Q} {g : Q}
     (hg : g ∈ Subgroup.normalizer (H : Set Q)) :
     g ∈ Subgroup.normalizer (pCoreOf p H : Set Q) :=
-  mem_normalizer_of_conj_mem (fun _ hx => conj_mem_pCoreOf hg hx) fun _ hx => by
+  mem_normalizer_of_conj' (fun _ hx => conj_mem_pCoreOf hg hx) fun _ hx => by
     simpa using conj_mem_pCoreOf ((Subgroup.normalizer (H : Set Q)).inv_mem hg) hx
 
 end Normalizer
@@ -172,7 +164,7 @@ theorem barHom_conj_mem_barM {Y : Subgroup G} {x : ↥X}
 theorem barHom_mem_normalizer_of_mem {Y : Subgroup G} {x : ↥X}
     (hx : (x : G) ∈ Subgroup.normalizer (Y : Set G)) :
     barHom X x ∈ Subgroup.normalizer (barM X Y : Set (↥X ⧸ CFSG.pCore 2 ↥X)) := by
-  refine mem_normalizer_of_conj_mem (fun γ hγ => barHom_conj_mem_barM hx hγ) fun γ hγ => ?_
+  refine mem_normalizer_of_conj' (fun γ hγ => barHom_conj_mem_barM hx hγ) fun γ hγ => ?_
   have hx' : ((x⁻¹ : ↥X) : G) ∈ Subgroup.normalizer (Y : Set G) := by
     simpa using (Subgroup.normalizer (Y : Set G)).inv_mem hx
   simpa using barHom_conj_mem_barM hx' hγ
@@ -189,7 +181,7 @@ theorem mem_normalizer_of_barHom_mem_normalizer (hQ : pCoreOf 2 X ≤ S) (hSX : 
         barHom X (z * ⟨s, hSX hs⟩ * z⁻¹) := by simp
     rw [h2] at h1
     exact mem_of_barHom_mem hQ h1
-  refine mem_normalizer_of_conj_mem (key x hx) fun s hs => ?_
+  refine mem_normalizer_of_conj' (key x hx) fun s hs => ?_
   have hx' : barHom X x⁻¹ ∈ Subgroup.normalizer (barM X S : Set (↥X ⧸ CFSG.pCore 2 ↥X)) := by
     rw [map_inv]
     exact Subgroup.inv_mem _ hx
@@ -252,11 +244,11 @@ theorem le_barM_of_normalizer_le (hA : Asc81bHyp X S) (hL : IsTwoPrimeComponent 
       · simpa using h1
       · exact (Subgroup.mem_normalizer_iff.mp hg.2 _).mp huL
     intro g hg
-    refine mem_normalizer_of_conj_mem (key g hg) fun u hu => ?_
+    refine mem_normalizer_of_conj' (key g hg) fun u hu => ?_
     simpa using key g⁻¹ ((X ⊓ Subgroup.normalizer (S : Set G) ⊓
       Subgroup.normalizer (L : Set G)).inv_mem hg) u hu
   have hU'S : U' ≤ S :=
-    Coordinator.le_of_le_twoPrimeComponent hA hL hU'L hU'p hN'
+    Asc81bHyp.le_of_le_twoPrimeComponent hA hL hU'L hU'p hN'
   intro γ hγ
   obtain ⟨x, hx, rfl⟩ := mem_barM_iff.mp (hUL hγ)
   exact barHom_mem_barM (hU'S (hmemU'.mpr ⟨x, hγ, rfl, hx⟩))

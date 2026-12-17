@@ -4,34 +4,14 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Defs
 import CFSG.RankThree.PartTwo.Sec5.Item37
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4FStar
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R3
 
 open scoped commutatorElement
-
-private theorem t28q_not_three_dvd_card {X : Type*} [Group X] [Finite X] (hX : IsPGroup 2 X) :
-    ¬ 3 ∣ Nat.card X := by
-  obtain ⟨n, hn⟩ := hX.exists_card_eq
-  rw [hn]
-  intro h3
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  omega
-
-private theorem t28q_commutator_mem_centralizer {Q : Type*} [Group Q] {K : Subgroup Q} {u x : Q}
-    (hu : u ∈ Subgroup.normalizer (K : Set Q)) (hx : x ∈ Subgroup.centralizer (K : Set Q)) :
-    ⁅u, x⁆ ∈ Subgroup.centralizer (K : Set Q) := by
-  have h1 : u * x * u⁻¹ ∈ Subgroup.centralizer (K : Set Q) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have hk' : u⁻¹ * k * u ∈ K := (Subgroup.mem_normalizer_iff''.mp hu k).mp hk
-    have hc := Subgroup.mem_centralizer_iff.mp hx _ hk'
-    calc k * (u * x * u⁻¹) = u * ((u⁻¹ * k * u) * x) * u⁻¹ := by group
-      _ = u * (x * (u⁻¹ * k * u)) * u⁻¹ := by rw [hc]
-      _ = u * x * u⁻¹ * k := by group
-  rw [commutatorElement_def]
-  exact mul_mem h1 (inv_mem hx)
 
 namespace Res3Q
 
@@ -42,7 +22,7 @@ theorem isElemAbelian_A {Q : Type} [Group Q] [Finite Q] {c d g : Q}
     ⟨IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (by rw [h.B₀_card]; norm_num),
       h.B₀_pow⟩
   have hc : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers c) :=
-    CFSG.Open.isElemAbelian_zpowers h.c_pow
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.c_pow
   rw [h.A_eq]
   refine CFSG.Open.IsElemAbelian.sup_of_commute hB hc fun a ha b hb => ?_
   exact Subgroup.mem_centralizer_iff.mp (Subgroup.zpowers_le.mpr h.c_cent hb) a (h.B₀_le ha)
@@ -63,7 +43,7 @@ theorem commutator_pCore_V₀ {Q : Type} [Group Q] [Finite Q] {c d g : Q}
     rw [Subgroup.normalizer_eq_top]
     exact le_top
   exact Sec5.rank3II_3_7 Q 3 Nat.prime_three (by norm_num) A V₀ (CFSG.pCore 3 Q)
-    h.isElemAbelian_A (t28q_not_three_dvd_card h.V₀_isPGroup) hAV CFSG.pCore_isPGroup hAP hVP
+    h.isElemAbelian_A (stepBAction_not_three_dvd_card h.V₀_isPGroup) hAV CFSG.pCore_isPGroup hAP hVP
     fun y hy hy3 => h.A_max y (Subgroup.mem_inf.mp hy).2 hy3
 
 theorem U_le_centralizer_K {Q : Type} [Group Q] [Finite Q] {c d g : Q}
@@ -73,7 +53,7 @@ theorem U_le_centralizer_K {Q : Type} [Group Q] [Finite Q] {c d g : Q}
   have hcK : Subgroup.zpowers c ≤ Subgroup.centralizer (K : Set Q) :=
     Subgroup.zpowers_le.mpr h.c_cent
   refine h.U_comm_c.symm.le.trans (Subgroup.commutator_le.mpr fun u hu x hx => ?_)
-  exact t28q_commutator_mem_centralizer
+  exact commutator_mem_centralizer_of_normalizes
     (hC.normalizes K hKc u (h.V₀_le (h.U_le hu))) (hcK hx)
 
 theorem exists_isComponent {Q : Type} [Group Q] [Finite Q] {c d g : Q}
@@ -95,7 +75,7 @@ theorem exists_isComponent {Q : Type} [Group Q] [Finite Q] {c d g : Q}
     CFSG.pPrimeCore_eq_bot_iff.mpr fun N hN hcop =>
       h.oThreePrime N hN ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hcop)
   have hO2 : CFSG.pCore 2 Q = ⊥ :=
-    h.oThreePrime _ CFSG.pCore_normal (t28q_not_three_dvd_card CFSG.pCore_isPGroup)
+    h.oThreePrime _ CFSG.pCore_normal (stepBAction_not_three_dvd_card CFSG.pCore_isPGroup)
   have hcomm : CFSG.pCore 3 Q ≤ Subgroup.centralizer (V₀ : Set Q) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp h.commutator_pCore_V₀
   have hF : ∀ x ∈ CFSG.fittingSubgroup Q, (u : Q) * x = x * u := by

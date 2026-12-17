@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KASp4Easy
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -16,29 +19,11 @@ section Field
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem kaQ3I_pow_three (h3 : Nat.card F = 3) (r : F) : r ^ 3 = r := by
-  have := Fintype.ofFinite F
-  have h := FiniteField.pow_card r
-  rwa [← Nat.card_eq_fintype_card, h3] at h
-
-theorem kaQ3I_ringChar_ne_two (h3 : Nat.card F = 3) : ringChar F ≠ 2 := by
-  intro h
-  have h' : ((2 : ℕ) : F) = 0 := (ringChar.spec F 2).2 (by rw [h])
-  have h2 : (2 : F) = 0 := by exact_mod_cast h'
-  have h30 := CFSG.LieType.HighestRoot.three_eq_zero h3
-  exact one_ne_zero (show (1 : F) = 0 by linear_combination h30 - h2)
-
-theorem kaQ3I_sq_one (h3 : Nat.card F = 3) {a : F} (ha : a ≠ 0) : a ^ 2 = 1 := by
-  have h := kaQ3I_pow_three h3 a
-  have h1 : a * (a ^ 2 - 1) = 0 := by linear_combination h
-  have h2 := (mul_eq_zero.mp h1).resolve_left ha
-  linear_combination h2
-
 theorem kaQ3I_cube_mk (h3 : Nat.card F = 3) (a : F) (x : QuadraticAlgebra F a 0) :
     x ^ 3 = ⟨x.re, a * x.im⟩ := by
   have hu := kaQ3I_pow_three h3 x.re
   have hv := kaQ3I_pow_three h3 x.im
-  have h30 := CFSG.LieType.HighestRoot.three_eq_zero h3
+  have h30 := three_eq_zero_of_card h3
   ext
   · simp only [pow_succ, pow_zero, one_mul, QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul]
     simp
@@ -51,7 +36,7 @@ theorem kaQ3I_pow_nine (h3 : Nat.card F = 3) {a : F} (ha : a ≠ 0)
     (x : QuadraticAlgebra F a 0) : x ^ 9 = x := by
   have h : x ^ 9 = (x ^ 3) ^ 3 := by rw [← pow_mul]
   rw [h, kaQ3I_cube_mk h3 a x, kaQ3I_cube_mk h3 a ⟨x.re, a * x.im⟩]
-  have ha2 := kaQ3I_sq_one h3 ha
+  have ha2 := ClassicalInvolution.Q3.Q3MFO.sq_eq_one_of_ne_zero h3 ha
   ext
   · rfl
   · show a * (a * x.im) = x.im
@@ -179,19 +164,15 @@ theorem kaQ3I_normal_pGroup_eq_bot {G : Type*} [Group G] (J : Subgroup G)
   have := Subgroup.card_le_of_le hJX
   omega
 
-theorem kaQ3I_scalar_sq {F : Type} [Field F] {z : StatedSp 2 F} (hz : z ∈ spScalars 2 F) :
-    z * z = 1 :=
-  CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.ka_easy_scalar_sq hz
-
 theorem kaQ3I_odd_mem_JI {F : Type} [Field F] [Finite F] (h3 : Nat.card F = 3) {a : F}
     (ha : a ≠ 0) {x : StatedSp 2 F} (hx : x ∈ fixI a ha) {m : ℕ} (hm : Odd m)
     (hx1 : proj 2 F x ^ m = 1) : proj 2 F x ∈ JI ha := by
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (kaQ3I_ringChar_ne_two h3)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three h3)
   set g : fixI a ha := ⟨x, hx⟩
   have hscal : ((g ^ m : fixI a ha) : StatedSp 2 F) ∈ spScalars 2 F := by
     rw [← ker_proj, MonoidHom.mem_ker, Subgroup.coe_pow, map_pow]
     exact hx1
-  have hsq : g ^ m * g ^ m = 1 := Subtype.ext (kaQ3I_scalar_sq hscal)
+  have hsq : g ^ m * g ^ m = 1 := Subtype.ext (ka_easy_scalar_sq hscal)
   obtain ⟨k, hk⟩ := hm
   have hgm : (g ^ (m + 1)) ^ m = 1 := by
     rw [← pow_mul, mul_comm, pow_mul]
@@ -205,7 +186,7 @@ theorem kaQ3I_odd_mem_JI {F : Type} [Field F] [Finite F] (h3 : Nat.card F = 3) {
 
 theorem kaSp4IThree_thm : KASp4IThree := by
   intro F _ _ h3 a ha
-  have hodd : ringChar F ≠ 2 := kaQ3I_ringChar_ne_two h3
+  have hodd : ringChar F ≠ 2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three h3
   have hθα : ∀ g, alphaI ha (proj 2 F g) = proj 2 F (conjSp 2 F (aIgsp ha) g) :=
     fun g => conjAut_proj (aIgsp ha) g
   refine ka_all_of_oddcore (ka_conj_inj_psp4 hodd) (JI ha) ?_ ?_ ?_ ?_ (ka_outCyc_psp4 hodd)

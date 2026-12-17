@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148SGood
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowSporM24
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.M24KFact
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRowRuJ4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,18 +19,6 @@ open CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.Sec4.RonanK429
 section E9
 
 variable {S : Type} [Group S] [Finite S]
-
-omit [Finite S] in
-theorem isElemAbelian_zpowers_of_pow {s : S} (hs : s ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers s) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp b.2
-    simp only [Subgroup.coe_mul]
-    rw [← hi, ← hj]
-    exact ((Commute.refl s).zpow_zpow i j).eq
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hs, one_zpow]
 
 theorem e9_of_commute {s f : S} (hs3 : s ^ 3 = 1) (hs1 : s ≠ 1) (hf3 : f ^ 3 = 1)
     (hsf : s * f = f * s) (hfs : f ∉ Subgroup.zpowers s) :
@@ -56,30 +48,11 @@ theorem e9_of_commute {s f : S} (hs3 : s ^ 3 = 1) (hs1 : s ≠ 1) (hf3 : f ^ 3 =
     have heq := Subgroup.eq_of_le_of_card_ge hle hcard
     have hfx : f ∈ Subgroup.zpowers x := heq ▸ Subgroup.mem_zpowers f
     exact (Subgroup.zpowers_le.mpr hxs) hfx
-  refine ⟨Sec13.isElemAbelian_sup (isElemAbelian_zpowers_of_pow hs3)
-    (isElemAbelian_zpowers_of_pow hf3) hcomm, ?_⟩
+  refine ⟨Sec13.isElemAbelian_sup (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hs3)
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hf3) hcomm, ?_⟩
   have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcomm).1
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hos, hof] at h
   exact h
-
-theorem mem_normalizer_of_map_le {F : Subgroup S} {n : S}
-    (h : F.map (MulAut.conj n).toMonoidHom ≤ F) : n ∈ Subgroup.normalizer (F : Set S) := by
-  have hinj : Function.Injective (MulAut.conj n).toMonoidHom := (MulAut.conj n).injective
-  have heq : F.map (MulAut.conj n).toMonoidHom = F :=
-    Subgroup.eq_of_le_of_card_ge h (by rw [Subgroup.card_map_of_injective hinj])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : (MulAut.conj n).toMonoidHom x ∈ F.map (MulAut.conj n).toMonoidHom := ⟨x, hx, rfl⟩
-    rw [heq] at this
-    simpa using this
-  · intro hx
-    have hx' : (MulAut.conj n).toMonoidHom x ∈ F.map (MulAut.conj n).toMonoidHom := by
-      rw [heq]
-      simpa using hx
-    obtain ⟨y, hy, hyx⟩ := hx'
-    rwa [hinj hyx] at hy
 
 theorem move_of_conj {s f n : S} (hfs : f ∉ Subgroup.zpowers s) (h1 : n * s * n⁻¹ = f)
     (h2 : n * f * n⁻¹ = s * f) :
@@ -141,26 +114,6 @@ theorem SurvE.of_mulEquiv [Finite S] (e : S ≃* S') (h : SurvE S' T) : SurvE S 
 
 end SurvEAt
 
-theorem not_mem_zpowers_of_ne {S : Type} [Group S] {s f : S} (hs3 : s ^ 3 = 1) (h1 : f ≠ 1)
-    (h2 : f ≠ s) (h3 : f ≠ s⁻¹) : f ∉ Subgroup.zpowers s := by
-  intro hf
-  by_cases hs1 : s = 1
-  · subst hs1
-    rw [Subgroup.zpowers_one_eq_bot, Subgroup.mem_bot] at hf
-    exact h1 hf
-  have hos : orderOf s = 3 := orderOf_eq_prime hs3 hs1
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hf
-  have hk : s ^ k = s ^ (k % 3) := by
-    rw [← zpow_mod_orderOf, hos]
-    norm_num
-  have hmod : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hmod with h | h | h <;> rw [hk, h] at h1 h2 h3
-  · exact h1 (zpow_zero s)
-  · exact h2 (zpow_one s)
-  · apply h3
-    rw [show (2 : ℤ) = 3 - 1 by norm_num, zpow_sub, zpow_one,
-      show s ^ (3 : ℤ) = 1 by rw [zpow_ofNat]; exact hs3, one_mul]
-
 @[expose] def m24N0W : List ℤ :=
   [-1, -2, -1, -2, -1, -2, -1, -2, -1, -2, -1, 2, -1, -2, -1, -2, -1, 2, -1, -2, -1, 2, -1, -2,
    -1, 2, 2, 1, 2, 1, -2, 1, -2, 1, -2, 1, 2, 1, 2, 1, 2, 1, 2, 1, -2, 1, -2, -2, 1, -2, 1, -2,
@@ -182,7 +135,6 @@ theorem m24N0_facts :
 section M24
 
 open CFSG.AGLEmbeddingD2.Wilson.ThreeCore.M24 CFSG.AGLEmbeddingD2.Wilson.Census219
-open CFSG.AGLEmbeddingD2.Wilson.ThreeCore (map_subtype_centralizer)
 open CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.RealThree (tp_eq_of_rep)
 open CFSG.Sporadic.SmallOddCore (tp)
 
@@ -217,7 +169,7 @@ theorem survEAt_m24y : SurvEAt m24y (alternatingGroup (Fin 6)) := by
     rw [h, orderOf_one] at this
     exact absurd this (by norm_num)
   have hfy3 : f ^ 3 = 1 := by rw [hf, conj_pow, hy3]; group
-  have hfs := not_mem_zpowers_of_ne hy3 hf1 hf2 hf3
+  have hfs := Sporadic.Recognition.LyonsSims.notMem_zpowers hy3 hf1 hf2 hf3
   obtain ⟨hE, hE9⟩ := e9_of_commute hy3 hy1 hfy3 hc.symm hfs
   obtain ⟨hn, hns⟩ := move_of_conj hfs rfl hnf
   refine ⟨Subgroup.zpowers m24y ⊔ Subgroup.zpowers f, ?_, hE, hE9, m24N0, hn, hns⟩
@@ -229,7 +181,7 @@ theorem card_centralizer_m24B {t : Blueprint.NativeSporadic.M24}
     (ht : (t : Equiv.Perm (Fin 24)) = tp 24 m24Row3B.rep) :
     Nat.card ↥(Subgroup.centralizer ({t} : Set Blueprint.NativeSporadic.M24)) = 504 := by
   rw [← Subgroup.card_map_of_injective Blueprint.NativeSporadic.M24.subtype_injective,
-    map_subtype_centralizer, ht]
+    map_subtype_centralizer_eq, ht]
   exact m24_threeSpec_rowB
 
 theorem survE_m24 : SurvE ↥Blueprint.NativeSporadic.M24 (alternatingGroup (Fin 6)) := by
@@ -259,14 +211,6 @@ theorem survE_m24 : SurvE ↥Blueprint.NativeSporadic.M24 (alternatingGroup (Fin
 end M24
 
 section Row
-
-theorem checkSL_m24' : ∀ q < 626, 2 ≤ q → q ^ 3 ∣ 244823040 →
-    244823040 * Nat.gcd 3 (q - 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-  decide +kernel
-
-theorem checkSU_m24' : ∀ q < 626, 2 ≤ q → q ^ 3 ∣ 244823040 →
-    244823040 * Nat.gcd 3 (q + 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
-  decide +kernel
 
 
 theorem rankTwo_spor_m24 : RankTwoData (Spor .M24) := by
@@ -303,8 +247,8 @@ theorem rowOf425_m24
   have hc : Nat.card (L ⧸ Subgroup.center L) = 244823040 := by
     rw [Nat.card_congr ((e'.trans e).trans b'.symm).toEquiv, CFSG.Sporadic.Mathieu.card_M24]
   exact center_eq_bot_of_card hS hL hZ3 (N := 244823040) hc
-    (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSL_m24')
-    (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSU_m24')
+    (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSL_m24)
+    (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSU_m24)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 

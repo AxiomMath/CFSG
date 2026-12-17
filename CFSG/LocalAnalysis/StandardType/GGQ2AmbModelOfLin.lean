@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAmbModelBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,7 +53,7 @@ theorem mem_ggFixedSubmodule_closure_iff (hp2 : p ≠ 2) (ι : Additive E ≃+ V
     rw [hlin, sub_eq_self] at hfix
     have hh : h i ≠ 0 := by
       intro h0
-      apply zmod_two_ne_zero hp2
+      apply two_ne_zero_of_ne_two hp2
       rw [← hdiag i, h0, map_zero]
     exact (smul_eq_zero.mp hfix).resolve_right hh
   · intro hv ψ hψ

@@ -8,60 +8,6 @@ namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nTM_two_mul_pred_sub {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N) (hN : 2 ≤ N) :
-    (2 : ZMod p) * ((N - 1 : ℕ) : ZMod p) - ((N - 2 : ℕ) : ZMod p) = 0 := by
-  have hNcast : ((N : ℕ) : ZMod p) = 0 := (CharP.cast_eq_zero_iff (ZMod p) p N).2 hpN
-  have hcast : ((N : ℕ) : ZMod p) = 2 * ((N - 1 : ℕ) : ZMod p) - ((N - 2 : ℕ) : ZMod p) := by
-    have h1 : ((N - 1 : ℕ) : ZMod p) = (N : ZMod p) - 1 := by
-      rw [Nat.cast_sub (show 1 ≤ N by omega)]; norm_num
-    have h2 : ((N - 2 : ℕ) : ZMod p) = (N : ZMod p) - 2 := by
-      rw [Nat.cast_sub (show 2 ≤ N by omega)]; norm_num
-    rw [h1, h2]; ring
-  rw [← hcast, hNcast]
-
-private theorem l05nTM_A_mul_d {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N)
-    (j : Fin (N - 1)) :
-    ∑ k : Fin (N - 1), (CartanMatrix.A (N - 1) j k : ZMod p) *
-      (((k : ℕ) + 1 : ℕ) : ZMod p) = 0 := by
-  let d : Fin (N - 1) → ZMod p := fun k => (((k : ℕ) + 1 : ℕ) : ZMod p)
-  change ∑ k, (CartanMatrix.A (N - 1) j k : ZMod p) * d k = 0
-  rw [cartanA_row d j]
-  have hc' : ∀ m : ℕ, (fun m => if hm : m < N - 1 then d ⟨m, hm⟩ else 0) m =
-      (if m < N - 1 then (((m : ℕ) + 1 : ℕ) : ZMod p) else 0) := by
-    intro m
-    by_cases hm : m < N - 1
-    · simp [d, hm]
-    · simp [hm]
-  have hprev : (j : ℕ) - 1 < N - 1 := by omega
-  simp only [hc']
-  by_cases hlast : (j : ℕ) + 1 < N - 1
-  · rw [ite_eq_left j.isLt, ite_eq_left hlast]
-    by_cases hj0 : (j : ℕ) = 0
-    · rw [ite_eq_left hj0, hj0]; norm_num
-    · rw [ite_eq_right hj0, ite_eq_left hprev]
-      have hsub : ((↑j - 1 : ℕ) : ZMod p) = (↑j : ZMod p) - 1 := by
-        rw [Nat.cast_sub (by omega : 1 ≤ (j : ℕ))]
-        norm_num
-      simp only [Nat.cast_add, Nat.cast_one]
-      rw [hsub]; ring
-  · rw [ite_eq_left j.isLt, ite_eq_right hlast]
-    have hlast' : (j : ℕ) + 1 = N - 1 := by omega
-    by_cases hj0 : (j : ℕ) = 0
-    · rw [ite_eq_left hj0, hj0]
-      have hN : N = 2 := by omega
-      have h2 : (2 : ZMod p) = 0 := by
-        have hNcast : ((N : ℕ) : ZMod p) = 0 := (CharP.cast_eq_zero_iff (ZMod p) p N).2 hpN
-        simpa [hN] using hNcast
-      norm_num
-      exact h2
-    · rw [ite_eq_right hj0, ite_eq_left hprev]
-      have hjval : (j : ℕ) = N - 2 := by omega
-      have e1 : (N - 2 : ℕ) + 1 = N - 1 := by omega
-      have e2 : (N - 2 : ℕ) - 1 + 1 = N - 2 := by omega
-      rw [hjval, e1, e2]
-      convert l05nTM_two_mul_pred_sub (p := p) (N := N) hpN (by omega) using 1
-      ring
-
 private lemma l05nTM_sum_ggTWh {p N : ℕ} :
     (∑ i : Fin (N - 1), (((i : ℕ) + 1 : ℕ) : ZMod p) • ggTWh p N i) = 0 := by
   funext j
@@ -190,7 +136,7 @@ private lemma l05nTM_kernel_eq_zero {p N : ℕ} [Fact p.Prime] {V : Type} [AddCo
             rw [mul_comm]
         _ = 0 := hh
     have hdA : ∀ j, ∑ k, (CartanMatrix.A (N - 1) j k : ZMod p) * d k = 0 :=
-      fun j => l05nTM_A_mul_d F.dvd j
+      fun j => l05nDF2_A_mul_d F.dvd j
     have hd0 : d ≠ 0 := by
       intro hz
       have := congrFun hz ⟨0, by omega⟩

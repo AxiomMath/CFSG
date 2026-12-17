@@ -82,10 +82,6 @@ private theorem letterG_eight : letterG Co1T.lG 8 = ElemThree.g 1 := by
 section Basis
 
 
-theorem eProd_injective : Function.Injective eProd := fun b b' h =>
-  Multiplicative.ofAdd.injective
-    (eHom_injective (show eHom (Multiplicative.ofAdd b) = eHom (Multiplicative.ofAdd b') from h))
-
 theorem acts_unique {x : GL24} {M N : Matrix (Fin 6) (Fin 6) (ZMod 3)} (hM : Acts x M)
     (hN : Acts x N) : M = N :=
   Matrix.ext_iff_mulVec.2 fun b => eProd_injective ((hM b).symm.trans (hN b))

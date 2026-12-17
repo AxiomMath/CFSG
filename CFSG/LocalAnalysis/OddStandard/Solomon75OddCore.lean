@@ -15,7 +15,7 @@ section Aschbacher
 
 theorem aschbacherProperTwoGeneratedCore : ClassicalInvolution.AschbacherProperTwoGeneratedCore :=
   fun G _ _ _ hnonab S hrank hcore =>
-    Milestones.cl_lit_aschbacher_proper_two_generated_core G hnonab S hrank hcore
+    ProperTwoGeneratedCore.Lemma37.aschbacher_proper_two_generated_core G hnonab S hrank hcore
 
 theorem solomon44OddCore_of_data {n : ℕ} (hn : 8 ≤ n) (hn10 : n ≤ 10) (hD : CoverSylowData n)
     (hB : AlternatingBalanceData n) : Solomon44OddCore n :=

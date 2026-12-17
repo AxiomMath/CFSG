@@ -5,6 +5,7 @@ public import CFSG.Walter.SimpleCaseStronglyEmbedded
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedReverse
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -33,7 +34,7 @@ theorem nonempty_mulEquiv_psl2_eight_of_simple {G : Type} [Group G] [Finite G] [
   rcases CFSG.Walter.isTypeL2_of_stronglyEmbedded G hnonab hab _ hM with
     ⟨f, hf, ⟨e⟩⟩ | ⟨p, f, hp, hpodd, hf, -, h8, ⟨e⟩⟩
   · have hcard : Nat.card G = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, CFSG.Walter.psl2_even_card (by omega)]
+      rw [Nat.card_congr e.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)]
     rw [hG] at hcard
     have hf3 : f = 3 := by
       rcases Nat.lt_or_ge f 4 with h | h

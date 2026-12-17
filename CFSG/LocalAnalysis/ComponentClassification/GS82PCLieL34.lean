@@ -5,6 +5,11 @@ public import CFSG.Milestones.ASVolI.I2Covers
 public import CFSG.GH74.Generic.BProg.B2.L2Cover
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93L52
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,7 +46,7 @@ theorem l34_fixed_simple
   have hσ'2 : σ' * σ' = 1 := by
     refine MulEquiv.ext fun t => ?_
     show σ' (σ' t) = t
-    rw [hσ'def, Sporadic.HeldB.congr_apply', Sporadic.HeldB.congr_apply',
+    rw [hσ'def, congr_apply', congr_apply',
       MulEquiv.symm_apply_apply, hσ, MulEquiv.apply_symm_apply]
   have hr2 : r * r = 1 := e.injective (by rw [map_mul, her, hσ'2, map_one])
   set F := FixedCommutingProduct.fixedSubgroup σ with hFdef
@@ -110,22 +115,15 @@ theorem l34_fixed_simple
       have : IsSimpleGroup ↥C₂ := isSimpleGroup_C₂
       obtain ⟨ε⟩ := hsimple C₂ ψ
       exact ⟨ε.isSimpleGroup, Or.inl ⟨(Nat.card_congr ε.toEquiv).trans card_C₂,
-        LieType.CurtisTits.lieModel_of_mulEquiv ε.symm lieModel_C₂⟩⟩
+        Blueprint.LieModel.of_mulEquiv ε.symm lieModel_C₂⟩⟩
     · obtain ⟨ψ⟩ := key C₃ r₃ rfl (eq_conj_of_isConj h)
       have : IsSimpleGroup ↥C₃ := isSimpleGroup_C₃
       obtain ⟨ε⟩ := hsimple C₃ ψ
       exact ⟨ε.isSimpleGroup, Or.inr ⟨(Nat.card_congr ε.toEquiv).trans card_C₃,
-        LieType.CurtisTits.lieModel_of_mulEquiv ε.symm lieModel_C₃⟩⟩
+        Blueprint.LieModel.of_mulEquiv ε.symm lieModel_C₃⟩⟩
     · obtain ⟨ψ⟩ := key C₄ r₄ rfl (eq_conj_of_isConj h)
       have : Group.IsSolvable ↥C₄ := isSolvable_C₄
       exact absurd hPF₁ (not_isPComponent_of_equiv_solvable ψ _)
-
-theorem exists_mul_ne_of_simple_of_not_prime {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
-    (hX : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let _ : CommGroup X := { ‹Group X› with mul_comm := hc }
-  exact hX IsSimpleGroup.prime_card
 
 theorem false_of_l34_fixed_cover
     {K : Type} [Group K] [Finite K] (hK : IsQuasisimple K)
@@ -143,7 +141,7 @@ theorem false_of_l34_fixed_cover
   have hP2 : 2 ∣ Nat.card P := by
     rcases hPcard with ⟨h1, -⟩ | ⟨h1, -⟩ <;> rw [h1] <;> norm_num
   have hPnab : ∃ a b : P, a * b ≠ b * a :=
-    exists_mul_ne_of_simple_of_not_prime (by rcases hPcard with ⟨h1, -⟩ | ⟨h1, -⟩ <;> rw [h1] <;>
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rcases hPcard with ⟨h1, -⟩ | ⟨h1, -⟩ <;> rw [h1] <;>
       norm_num)
   let ρ : T →* P := (π.comp T.subtype).codRestrict P fun t => mem_map_of_mem π t.2
   have hρs : Function.Surjective ρ := by
@@ -200,7 +198,7 @@ theorem false_of_l34_fixed_cover
         intro y
         obtain ⟨u, rfl⟩ := hρs y
         rw [← map_mul, ← map_mul, mem_center_iff.mp ht u]
-      rw [center_eq_bot_of_simple hPnab, mem_bot] at hc
+      rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hPnab, mem_bot] at hc
       exact (hρker t).mp hc
     · intro ht
       rw [mem_center_iff]

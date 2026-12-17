@@ -9,7 +9,6 @@ import CFSG.LieType.Chevalley.KernelComponentRoots
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.LinearAlgebra.Basis.Defs
 import Mathlib.LinearAlgebra.StdBasis
-public import Certificates.Certificate709545
 
 public section
 
@@ -31,7 +30,7 @@ theorem qV_redV_of_isRoot
     qV (redV β) = 1 := by
   rw [← qForm_apply, qForm_redV]
   have hbb : CFSG.LieType.Steinberg.Adjoint.iform β β = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self
       (Or.inr (Or.inr (Or.inl rfl))) hβ
   rw [hbb]
   decide +kernel

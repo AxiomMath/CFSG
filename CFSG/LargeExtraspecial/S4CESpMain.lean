@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S4CESpLift
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIsometryBasis
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,7 +33,7 @@ theorem spY_of_ne (c : Basis (Fin n ⊕ Fin n) (ZMod 2) V) {p q : Fin n ⊕ Fin 
 section Rels
 
 variable [FiniteDimensional (ZMod 2) V]
-  (h : CEHyp π E a (LinearMap.BilinForm.isometryGroup β) (spPointRadical β a))
+  (h : CEHyp π E a (LinearMap.isometryGroup β) (spPointRadical β a))
   (hβ : β.IsAlt) (hnd : β.Nondegenerate) (ha : a ≠ 0) {c : Basis (Fin n ⊕ Fin n) (ZMod 2) V}
   (hc : IsSpBasis β c)
 include h hβ hnd ha hc
@@ -71,7 +72,7 @@ theorem spY_symm {p q : Fin n ⊕ Fin n} (hq : q ≠ Sum.swap p) (t : ZMod 2) :
   · subst hqp
     rfl
   rw [spY_of_ne c (ofPos_ne hq), spY_of_ne c hq, spElt_comm hq t]
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one t with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one t with rfl | rfl
   · rw [spElt_zero, map_one, h.liftPt_one (exists_apply_eq_spBasis h hβ hnd ha q),
       h.liftPt_one (exists_apply_eq_spBasis h hβ hnd ha p)]
   have hsw : ∀ {x y : Fin n ⊕ Fin n}, x ≠ y → Sum.swap x ≠ Sum.swap y := fun hxy e =>
@@ -130,13 +131,13 @@ end Rels
 theorem ker_eq_bot_of_spPair
     [FiniteDimensional (ZMod 2) V] (hβ : β.IsAlt) (hnd : β.Nondegenerate) (ha : a ≠ 0)
     (hdim : 4 ≤ finrank (ZMod 2) V)
-    (h : CEHyp π E a (LinearMap.BilinForm.isometryGroup β) (spPointRadical β a)) :
+    (h : CEHyp π E a (LinearMap.isometryGroup β) (spPointRadical β a)) :
     π.ker = ⊥ := by
   obtain ⟨b, hb⟩ : ∃ b, β a b ≠ 0 := by
     by_contra! h'
     exact ha (hnd.1 a h')
   obtain ⟨m, c, hm, h1, h2, h3, hca, -⟩ := exists_symplectic_basis_prescribed_pair
-    β hβ hnd a b (OrthoF2.zmod2_eq_one_of_ne_zero hb)
+    β hβ hnd a b (zmod_two_eq_one hb)
   have hc : IsSpBasis β c := IsSpBasis.of_pairs hβ h1 h2 h3
   have hn : 2 ≤ m + 1 := by omega
   set R := spRels h hβ hnd ha hc

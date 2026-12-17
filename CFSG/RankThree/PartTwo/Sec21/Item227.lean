@@ -41,13 +41,6 @@ theorem not_isMulCommutative_dihedral_four : ¬ IsMulCommutative (DihedralGroup 
   revert this
   decide
 
-theorem isMulCommutative_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsMulCommutative X) : IsMulCommutative Y :=
-  ⟨⟨fun a b => by
-    apply e.symm.injective
-    rw [map_mul, map_mul]
-    exact h.is_comm.comm _ _⟩⟩
-
 theorem rank3II_22_7_of (h2131 : Item2131One) (h221 : Item221) (h222 : Item222)
     (h225 : Item225) :
     ∀ (G : Type) [Group G] [Finite G] (A E U : Subgroup G) (c : G) (L : Subgroup G),
@@ -85,10 +78,10 @@ theorem rank3II_22_7_of (h2131 : Item2131One) (h221 : Item221) (h222 : Item222)
       exact h1
     rcases hcase0 with ⟨-, n, -, -, -, -, ⟨e⟩⟩ | ⟨-, n, -, -, -, -, ⟨e⟩⟩ |
         ⟨-, n, -, -, -, -, ⟨e⟩⟩ | ⟨-, -, -, ⟨e⟩⟩ | ⟨h81, -⟩
-    · exact not_isMulCommutative_perm_three (isMulCommutative_of_mulEquiv e hab)
-    · exact not_isMulCommutative_dihedral_four (isMulCommutative_of_mulEquiv e hab)
-    · exact not_isMulCommutative_dihedral_four (isMulCommutative_of_mulEquiv e hab)
-    · exact not_isMulCommutative_dihedral_four (isMulCommutative_of_mulEquiv e hab)
+    · exact not_isMulCommutative_perm_three (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e hab)
+    · exact not_isMulCommutative_dihedral_four (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e hab)
+    · exact not_isMulCommutative_dihedral_four (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e hab)
+    · exact not_isMulCommutative_dihedral_four (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e hab)
     · rw [hA27] at h81
       norm_num at h81
   have himg := image_eq_swapRefl_or_eq_monoRefl hAc f hG₀m eG₀' hDm hDr hinv

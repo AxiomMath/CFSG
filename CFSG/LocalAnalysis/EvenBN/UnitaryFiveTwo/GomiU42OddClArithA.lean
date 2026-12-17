@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClOrd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,15 +11,11 @@ theorem u42_arithA_three_le_pow {f : ℕ} (hf : 1 ≤ f) : 3 ≤ 3 ^ f :=
   calc (3 : ℕ) = 3 ^ 1 := by norm_num
     _ ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) hf
 
-theorem u42_arithA_not_three_dvd_sub_one {f : ℕ} (hf : 1 ≤ f) : ¬ 3 ∣ 3 ^ f - 1 := by
-  have h := u42_not_three_dvd_pow_sub_one (i := 1) hf le_rfl
-  rwa [pow_one] at h
-
 theorem u42_arithA_v3_mul_pow (n k : ℕ) (hn : ¬ 3 ∣ n) : (3 ^ k * n).factorization 3 = k := by
   have hn0 : n ≠ 0 := by
     rintro rfl
     exact hn (dvd_zero 3)
-  rw [Nat.factorization_mul (pow_ne_zero k (by norm_num : (3 : ℕ) ≠ 0)) hn0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero k (by norm_num : (3 : ℕ) ≠ 0)) hn0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hn, add_zero]
 
@@ -34,10 +31,10 @@ theorem u42_arithA_v3_e {f n e : ℕ} (hf : 1 ≤ f) (he : e ∣ Nat.gcd n (3 ^ 
     e.factorization 3 = 0 := by
   apply Nat.factorization_eq_zero_of_not_dvd
   intro h3
-  exact u42_arithA_not_three_dvd_sub_one hf (dvd_trans h3 (dvd_trans he (Nat.gcd_dvd_right _ _)))
+  exact not_three_dvd_three_pow_sub_one hf (dvd_trans h3 (dvd_trans he (Nat.gcd_dvd_right _ _)))
 
 theorem u42_arithA_v3_sub_one {f : ℕ} (hf : 1 ≤ f) : (3 ^ f - 1).factorization 3 = 0 :=
-  Nat.factorization_eq_zero_of_not_dvd (u42_arithA_not_three_dvd_sub_one hf)
+  Nat.factorization_eq_zero_of_not_dvd (not_three_dvd_three_pow_sub_one hf)
 
 theorem u42_arithA_v3_eps {ε : ℕ} (hε : ε = 1 ∨ ε = 2) : ε.factorization 3 = 0 := by
   apply Nat.factorization_eq_zero_of_not_dvd
@@ -70,7 +67,7 @@ theorem u42_arith_psl_split {f r s ε e C₀ : ℕ} (hf : 1 ≤ f) (hr : 1 ≤ r
     rw [h]
   rw [Nat.factorization_mul (mul_ne_zero hC0 he0) hq1, Nat.factorization_mul hC0 he0,
     Nat.factorization_mul hε0 (mul_ne_zero hGLr hGLs), Nat.factorization_mul hGLr hGLs] at hv
-  simp only [Finsupp.add_apply] at hv
+  simp only [add_apply] at hv
   rw [u42_arithA_v3_C0 hC₀, u42_arithA_v3_e hf he, u42_arithA_v3_sub_one hf,
     u42_arithA_v3_eps hε, u42_factorization_three_u42GL hf,
     u42_factorization_three_u42GL hf] at hv
@@ -121,7 +118,7 @@ theorem u42_arith_psl_quad {f m ε e C₀ : ℕ} (hf : 1 ≤ f) (hm : 1 ≤ m)
     rw [h]
   rw [Nat.factorization_mul (mul_ne_zero hC0 he0) hq1, Nat.factorization_mul hC0 he0,
     Nat.factorization_mul hε0 hGL] at hv
-  simp only [Finsupp.add_apply] at hv
+  simp only [add_apply] at hv
   rw [u42_arithA_v3_C0 hC₀, u42_arithA_v3_e hf he, u42_arithA_v3_sub_one hf,
     u42_arithA_v3_eps hε, u42_factorization_three_u42GL (by omega : 1 ≤ f * 2)] at hv
   have hkey : f * 2 * (m * (m - 1) / 2) = 4 := by omega

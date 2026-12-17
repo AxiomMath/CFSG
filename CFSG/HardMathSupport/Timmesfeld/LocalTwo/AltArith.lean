@@ -6,23 +6,16 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.Timmesfeld.LocalTwo
 
-theorem two_mul_add_one_le_pow_of_three_le {p : ℕ} (hp : 3 ≤ p) (a : ℕ) :
-    2 * a + 1 ≤ p ^ a := by
-  induction a with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ]
-    nlinarith
-
 theorem arith_contra_two {p n β q a : ℕ} (hp : 7 ≤ p) (h1 : p ^ 2 ≤ n)
     (h2 : p ^ 2 * β ≤ 2 * n + p ^ 2) (hq : q = (n - 4) / p) (h4 : q * p ^ a ≤ a + β) :
     False := by
-  have hpa := two_mul_add_one_le_pow_of_three_le (by omega : 3 ≤ p) a
+  have hpa := two_mul_add_one_le_pow (by omega : 3 ≤ p) a
   have hp2' : p ^ 2 = p * p := by ring
   rw [hp2'] at h1 h2
   have hn4 : 4 + p + 3 ≤ n := by nlinarith

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixMData
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -78,7 +79,7 @@ theorem modelToG_pointRadical_le (hK : Nat.card K = 2) (e : L ≃* LinearFlag.pr
   have hφapp : ∀ A, φ A = ((e.symm (LinearFlag.proj n K A) : L) : G) := fun A => rfl
   have hsingle : ∀ (j : Fin n) (x : K), φ (pointRadElem c (Pi.single j x)) ∈ H := by
     intro j x
-    rcases eq_zero_or_eq_one_of_natCard_eq_two hK x with rfl | rfl
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK x with rfl | rfl
     · rw [Pi.single_zero, pointRadElem_zero, map_one]
       exact one_mem H
     · by_cases hjc : j = c
@@ -157,8 +158,8 @@ theorem eq_one_or_of_pointRadElem (hK : Nat.card K = 2) (e : L ≃* LinearFlag.p
     · right
       rw [pointRadElem_single_eq hcj.symm]
       rfl
-  rcases hsingle b hcb (r b) (eq_zero_or_eq_one_of_natCard_eq_two hK _) with h1 | h1 <;>
-    rcases hsingle a hca (r a) (eq_zero_or_eq_one_of_natCard_eq_two hK _) with h2 | h2 <;>
+  rcases hsingle b hcb (r b) (CFSG.eq_zero_or_eq_one_of_card_eq_two hK _) with h1 | h1 <;>
+    rcases hsingle a hca (r a) (CFSG.eq_zero_or_eq_one_of_card_eq_two hK _) with h2 | h2 <;>
     rw [hv, h1, h2]
   · left; group
   · right; right; left; group
@@ -176,7 +177,7 @@ theorem eq_one_or_of_pointRadElem_one (hK : Nat.card K = 2) (e : L ≃* LinearFl
       simp
     · simp [hja, hr j hja]
   rw [hr']
-  rcases eq_zero_or_eq_one_of_natCard_eq_two hK (r a) with h | h <;> rw [h]
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (r a) with h | h <;> rw [h]
   · left
     rw [Pi.single_zero, pointRadElem_zero, map_one, map_one, Subgroup.coe_one]
   · right

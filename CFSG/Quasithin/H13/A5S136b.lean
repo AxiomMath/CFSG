@@ -61,7 +61,7 @@ theorem mQuot_le_one_of_pair {G : Type} [Group G] [Finite G] {A C : Subgroup G} 
     subst this
     rw [mQuot_self]
     omega
-  · obtain ⟨a₀, ha₀A, ha₀C⟩ := IsConcreteLE.not_le_iff_exists.mp hAC
+  · obtain ⟨a₀, ha₀A, ha₀C⟩ := not_le_iff_exists_mem_notMem.mp hAC
     have h2 : (C.subgroupOf A).index = 2 := by
       rw [Subgroup.index_eq_two_iff_exists_notMem_and']
       refine ⟨⟨a₀, ha₀A⟩, fun hm => ha₀C (Subgroup.mem_subgroupOf.mp hm), fun b => ?_⟩
@@ -293,7 +293,7 @@ theorem wClos_le (h137 : Thm13_6_7) (h1326 : Input1326Two)
       rw [← hx₂, ← hc a ha]
       exact hP2 a ha
     have hP3 : ∃ a ∈ A, a * (x₃ : G) ≠ x₃ * a := by
-      obtain ⟨a, ha, haV⟩ := IsConcreteLE.not_le_iff_exists.mp hAC
+      obtain ⟨a, ha, haV⟩ := not_le_iff_exists_mem_notMem.mp hAC
       refine ⟨a, ha, fun h3 => haV ?_⟩
       have h3' := (hc a ha x₃).mp h3
       rw [hx₃] at h3'
@@ -330,7 +330,7 @@ theorem isUniqueM_normalizer :
     S.V_ne_bot_of_z (le_bot_iff.mp (h ▸ S.V_le_pCoreOf_LT))
   have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (L ⊔ T) : Set G)) :=
     ⟨pCoreOf 2 (L ⊔ T), hne, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T), rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'eq := S.uniqueM.2 M' ⟨hM', hLT.trans hle⟩
   subst hM'eq
   refine ⟨⟨hM', hle⟩, fun M'' hM'' => S.uniqueM.2 M'' ⟨hM''.1, hLT.trans hM''.2⟩⟩

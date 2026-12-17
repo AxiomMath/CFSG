@@ -36,7 +36,7 @@ theorem s16c11_v1_hard_alt_eight (D : Data G) (hin : In10 D) (h1217 : R1217 D) (
     s16e_two_fam_alt D hV (by omega) hA hsum'
   have hfpf := s16c11_v1_z_fpf D hin h1217 hc hs hF hK
   obtain ⟨J₀, hM⟩ :=
-    s16c11_v1_model_of_fpf (s15_Infra_vtil_sq_eq_one ⊥ V hV) inf_le_left hK hfpf
+    s16c11_v1_model_of_fpf (s15_LP_vtil_sq_eq_one ⊥ V hV) inf_le_left hK hfpf
   have hr :=
     s16c11_v1_alt_eight_rank D hin h1217 h1610 hc hs hout hsig hK hdir hL₀ hA hsum hV1 hM
   have hD1 :=

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergCFERootSL2Traces
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
 public import CFSG.LieType.Chevalley.CLSOddE7RationalDerivedIndex
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -58,7 +59,7 @@ theorem twisted_E6_descended_root_SL2_pointwise_actors_relative_field_free {ℓ 
           ((y : ModGL TwistTag.E6.tag K) : Module.End K (RootModule TwistTag.E6.tag K))) := by
     intro y
     rw [hηcoe, Units.val_mul, Units.val_mul, LinearMap.trace_conj,
-      units_map_entrywiseHom_eq_baseChangeGL, trace_baseChangeGL]
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, trace_baseChangeGL]
     rfl
   let _ : Algebra (fixSubfield σ) M := ((algebraMap K M).comp (fixSubfield σ).subtype).toAlgebra
   have hk : ∀ c : fixSubfield σ, δ c = c := by
@@ -93,7 +94,7 @@ theorem twisted_E6_descended_root_SL2_pointwise_actors_relative_field_free {ℓ 
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       (by omega : 1 ≤ 2 * f) hK2
   have hσfr : σ = fr ^ f := RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hfr f c]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hfr f c]
   have hσo : orderOf σ = 2 := by
     rw [hσfr, orderOf_pow_of_dvd (by omega) (by rw [hord]; exact Dvd.intro_left 2 rfl), hord,
       Nat.mul_div_cancel _ (by omega)]
@@ -125,7 +126,7 @@ theorem twisted_E6_descended_root_SL2_pointwise_actors_relative_field_free {ℓ 
   have hgF : twistHom TwistTag.E6 K σ.toRingHom (g : ModGL TwistTag.E6.tag K) = g :=
     (graphFixedRootGroup_le TwistTag.E6 K σ.toRingHom g.2).2
   have hDΩ : baseChangeGL (algebraMap K Ω) D ∈ adjointGroup TwistTag.E6.tag Ω := by
-    rw [← hD, baseChangeGL_rootDiagUnit]
+    rw [← hD, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag Ω _).1
   have hcomm : (algebraMap K Ω).comp σ.toRingHom = Fr.comp (algebraMap K Ω) :=
     RingHom.ext fun c => by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.AS35MSixEightE
 public import CFSG.LargeExtraspecial.AS35HSixEightF
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,7 +39,7 @@ theorem sixEightTwoE (ih : S14.AschbacherBelow (Nat.card G)) (hS : S.SixHyp)
   have hbb : b * b = 1 := S.mul_self_of_isConj (S.isConj_of_mem_ESet hb.1)
   have hab3 : orderOf (a * b) = 3 := by
     rw [← haeq, ← hbeq, show d⁻¹ * S.z * d⁻¹⁻¹ * (d⁻¹ * k * S.z * (d⁻¹ * k)⁻¹) =
-      d⁻¹ * (S.z * (k * S.z * k⁻¹)) * d⁻¹⁻¹ by group, orderOf_conj_eq]
+      d⁻¹ * (S.z * (k * S.z * k⁻¹)) * d⁻¹⁻¹ by group, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact h3
   have hinv : b * a = (a * b)⁻¹ := by
     rw [mul_inv_rev, inv_eq_of_mul_eq_one_right haa, inv_eq_of_mul_eq_one_right hbb]

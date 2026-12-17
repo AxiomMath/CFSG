@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegreeEight
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeCanonicalOrder512
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeFullNormalizerSylowControl
 public import CFSG.CharacterTheory.Semidihedral.Local.TransferCosetOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -46,16 +53,6 @@ theorem subVal_conj {M : Subgroup G} (χ : M →* Multiplicative (ZMod 2)) {m : 
       have := M.mul_mem (M.mul_mem (M.inv_mem hm) h) hm
       rwa [show m⁻¹ * (m * w * m⁻¹) * m = w by group] at this)
     rw [subVal_of_notMem χ h', subVal_of_notMem χ hw]
-
-theorem multiplicative_zmod_two_cases (x : Multiplicative (ZMod 2)) :
-    x = 1 ∨ x = Multiplicative.ofAdd 1 := by
-  have h : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-  rcases h (Multiplicative.toAdd x) with h | h
-  · exact Or.inl (by rw [← ofAdd_toAdd x, h, ofAdd_zero])
-  · exact Or.inr (by rw [← ofAdd_toAdd x, h])
-
-theorem one_ne_ofAdd_one : (1 : Multiplicative (ZMod 2)) ≠ Multiplicative.ofAdd 1 := fun h =>
-  zero_ne_one (α := ZMod 2) (congrArg Multiplicative.toAdd h)
 
 theorem rightCosetMul_one (M : Subgroup G) (D : Quotient (QuotientGroup.rightRel M)) :
     rightCosetMul M 1 D = D := by
@@ -137,7 +134,7 @@ theorem transfer_eq_of_unique_fixed_coset [Finite G] {M P : Subgroup G} {z : G} 
   have hprodS : ∏ D, c D = Multiplicative.ofAdd ((S.card : ℕ) : ZMod 2) := by
     rw [Finset.prod_congr rfl fun D _ => (show c D =
         if c D = Multiplicative.ofAdd 1 then Multiplicative.ofAdd 1 else 1 by
-      rcases multiplicative_zmod_two_cases (c D) with h | h
+      rcases zmodTwo_cases (c D) with h | h
       · rw [h, ite_eq_right one_ne_ofAdd_one]
       · rw [h, ite_eq_left rfl]), Finset.prod_ite, Finset.prod_const, Finset.prod_const_one,
       mul_one, ← ofAdd_nsmul, nsmul_one]
@@ -277,7 +274,7 @@ theorem consequences_of_character {G : Type*} [Group G] {z : G}
     Function.Surjective ν ∧ z ∉ commutator G ∧ ν.ker.Normal ∧ ν.ker.index = 2 ∧
       commutator G ≠ ⊤ ∧ (IsSimpleGroup G → ∀ a b : G, a * b = b * a) := by
   have hsurj : Function.Surjective ν := fun x => by
-    rcases multiplicative_zmod_two_cases x with rfl | rfl
+    rcases zmodTwo_cases x with rfl | rfl
     · exact ⟨1, map_one ν⟩
     · exact ⟨z, hν⟩
   have hz : z ∉ commutator G := fun h => one_ne_ofAdd_one
@@ -475,13 +472,13 @@ theorem exists_character_of_rankOne_orbit
     have h : (s : G) ∈ D ⊓ 𝒮 := mem_inf.2 ⟨hCGD hs, s.2⟩
     rw [hDN₀] at h
     exact hAJ (hCR _ hs h)
-  have hzS : z ∈ 𝒮 := hRS (mem_sup_right (mem_zpowers z))
+  have hzS : z ∈ 𝒮 := hRS (Subgroup.mem_sup_right (mem_zpowers z))
   have hzz : z * z = 1 := by rw [← sq, ← hz, pow_orderOf_eq_one]
   have hcover : ∀ s ∈ 𝒮, s ∈ ℒ ∨ s * z ∈ ℒ := fun s hs => by
     rw [(stab_eq hzC hsup hinf φ (e := e)).1,
       mem_sup_of_le_centralizer (zpowers_le_centralizer_levi hzC φ)] at hs
     obtain ⟨l, hl, t, ht, rfl⟩ := hs
-    rcases eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz ht with rfl | rfl
     · left
       rwa [mul_one]
     · right
@@ -496,8 +493,8 @@ theorem exists_character_of_rankOne_orbit
     intro x hx
     have hF : (ℛ).map (MulAut.conj x).toMonoidHom = ℛ :=
       huniq _ (by rintro _ ⟨p, hp, rfl⟩; exact hx p hp)
-        (BinarySymThreeOrbit.isElemAbelian_map hRea _)
-        (by rw [BinarySymThreeOrbit.card_map_conj, hR128])
+        (QuasithinUnique.Setup.Campbell.isElemAbelian_map hRea _)
+        (by rw [card_map_conj, hR128])
     rw [mem_normalizer_iff]
     intro h
     constructor
@@ -505,11 +502,11 @@ theorem exists_character_of_rankOne_orbit
       rw [← hF]
       exact ⟨h, hh, rfl⟩
     · intro hh
-      rw [← hF, BinarySymThreeOrbit.mem_map_conj] at hh
+      rw [← hF, mem_map_conj_iff'] at hh
       rwa [show x⁻¹ * (x * h * x⁻¹) * x = h by group] at hh
   exact ⟨χ.transfer, transfer_eq_of_unique_fixed_coset hzN hzz
-    (BinarySymThreeOrbit.isPGroup_of_isElemAbelian hRea) le_normalizer
-    (fun p hp => BinarySymThreeOrbit.elemAbelian_comm hRea hp (mem_sup_right (mem_zpowers z)))
+    (Quasithin.G92.isPGroup_two_of_elem hRea) le_normalizer
+    (fun p hp => RankThreeTheoremC.parity_comm hRea hp (Subgroup.mem_sup_right (mem_zpowers z)))
     hfix χ ((hχ ⟨z, hzS⟩).trans hχ₀z)⟩
 
 end Setting

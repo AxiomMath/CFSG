@@ -14,7 +14,7 @@ open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.Monster.B.Fischer
 theorem fi22CoverFive_holds :
     Fi22CoverFive := by
   intro Y _ _ hq hFi hcore
-  have hZ := isPGroup_center_of_pPrimeCore_eq_bot Nat.prime_five hcore
+  have hZ := Lemma55Ns.t4_isPGroup_center Nat.prime_five hcore
   obtain ⟨e₀⟩ := hFi
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Fi22.nonempty_mulEquiv
   have b' : CFSG.Blueprint.NativeSporadic.Fi22 ≃*

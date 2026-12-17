@@ -7,6 +7,15 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatSeed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathTransfer4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,7 +52,7 @@ theorem iSup_conj_le (hXY : X ≤ Y) (hHY : H ≤ normalizer (Y : Set G)) :
 theorem le_normalizer_iSup_conj [Finite G] :
     H ≤ normalizer ((⨆ (g : G) (_ : g ∈ H), X.map (MulAut.conj g).toMonoidHom : Subgroup G) :
       Set G) := by
-  apply le_normalizer_of_conj_mem_of_finite
+  apply J4ZCent.le_normalizer_of_conj_mem
   intro g hg y hy
   have hle : (⨆ (h : G) (_ : h ∈ H), X.map (MulAut.conj h).toMonoidHom).map
       (MulAut.conj g).toMonoidHom ≤ ⨆ (h : G) (_ : h ∈ H), X.map (MulAut.conj h).toMonoidHom := by
@@ -79,21 +88,6 @@ theorem mem_map_normalizerMonoidHom {b : G} (hb : b ∈ B) (hbN : b ∈ normaliz
       (B.subgroupOf (normalizer (V : Set G))).map V.normalizerMonoidHom :=
   ⟨⟨b, hbN⟩, hb, rfl⟩
 
-theorem normalizerMonoidHom_eq_one_iff {x : ↥(normalizer (V : Set G))} :
-    V.normalizerMonoidHom x = 1 ↔ (x : G) ∈ centralizer (V : Set G) := by
-  constructor
-  · intro h
-    rw [mem_centralizer_iff]
-    intro v hv
-    have h1 := congrArg (fun σ : MulAut ↥V => ((σ ⟨v, hv⟩ : ↥V) : G)) h
-    simp only [normalizerMonoidHom_apply_apply_coe, MulAut.one_apply] at h1
-    calc v * x = (x * v * (x : G)⁻¹) * x := by rw [h1]
-      _ = x * v := by group
-  · intro h
-    refine MulEquiv.ext fun v => Subtype.ext ?_
-    rw [normalizerMonoidHom_apply_apply_coe, MulAut.one_apply, ← mem_centralizer_iff.mp h v v.2,
-      mul_inv_cancel_right]
-
 theorem map_normalizerMonoidHom_eq_bot_iff (hBN : B ≤ normalizer (V : Set G)) :
     (B.subgroupOf (normalizer (V : Set G))).map V.normalizerMonoidHom = ⊥ ↔
       B ≤ centralizer (V : Set G) := by
@@ -101,21 +95,21 @@ theorem map_normalizerMonoidHom_eq_bot_iff (hBN : B ≤ normalizer (V : Set G)) 
   constructor
   · intro h b hb
     have hb' : (⟨b, hBN hb⟩ : ↥(normalizer (V : Set G))) ∈ B.subgroupOf _ := hb
-    exact normalizerMonoidHom_eq_one_iff.mp (MonoidHom.mem_ker.mp (h hb'))
+    exact A4.normalizerMonoidHom_eq_one_iff.mp (MonoidHom.mem_ker.mp (h hb'))
   · intro h x hx
-    exact MonoidHom.mem_ker.mpr (normalizerMonoidHom_eq_one_iff.mpr (h hx))
+    exact MonoidHom.mem_ker.mpr (A4.normalizerMonoidHom_eq_one_iff.mpr (h hx))
 
 theorem card_map_normalizerMonoidHom_mul [Finite G] (hBN : B ≤ normalizer (V : Set G)) :
     Nat.card ↥((B.subgroupOf (normalizer (V : Set G))).map V.normalizerMonoidHom) *
       Nat.card ↥(B ⊓ centralizer (V : Set G)) = Nat.card ↥B := by
-  have h1 := Wreath.card_map_mul_card_inf_ker V.normalizerMonoidHom
+  have h1 := card_map_mul_card_inf V.normalizerMonoidHom
     (B.subgroupOf (normalizer (V : Set G)))
   have h2 : Nat.card ↥(B.subgroupOf (normalizer (V : Set G))) = Nat.card ↥B :=
     Nat.card_congr (subgroupOfEquivOfLe hBN).toEquiv
   have h3 : B.subgroupOf (normalizer (V : Set G)) ⊓ V.normalizerMonoidHom.ker =
       (B ⊓ centralizer (V : Set G)).subgroupOf (normalizer (V : Set G)) := by
     ext x
-    simp only [mem_inf, mem_subgroupOf, MonoidHom.mem_ker, normalizerMonoidHom_eq_one_iff]
+    simp only [mem_inf, mem_subgroupOf, MonoidHom.mem_ker, A4.normalizerMonoidHom_eq_one_iff]
   have h4 : Nat.card ↥((B ⊓ centralizer (V : Set G)).subgroupOf (normalizer (V : Set G))) =
       Nat.card ↥(B ⊓ centralizer (V : Set G)) :=
     Nat.card_congr (subgroupOfEquivOfLe (inf_le_left.trans hBN)).toEquiv
@@ -130,7 +124,7 @@ theorem card_fixedPoints_map_normalizerMonoidHom (hBN : B ≤ normalizer (V : Se
       ↥((B.subgroupOf (normalizer (V : Set G))).map V.normalizerMonoidHom) ↥V ↔
         (v : G) ∈ centralizer (B : Set G) := by
     intro v
-    rw [SteinbergBQ.mem_fixedPoints_subgroup_mulAut_iff, mem_centralizer_iff]
+    rw [mem_fixedPoints_subgroup_mulAut_iff, mem_centralizer_iff]
     constructor
     · intro h b hb
       have h1 := congrArg Subtype.val (h _ (mem_map_normalizerMonoidHom hb (hBN hb)))
@@ -204,7 +198,7 @@ theorem isElementaryAbelian_subgroupOf_of_isElemAbelian {A : Subgroup G}
     (hA : CFSG.Open.IsElemAbelian 2 A) (K : Subgroup G) :
     CFSG.IsElementaryAbelian 2 ↥(A.subgroupOf K) := by
   have := hA.1
-  exact BlueprintB2.isElementaryAbelian_iff.mpr
+  exact RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr
     ⟨fun a ha b hb => Subtype.ext (setLike_mul_comm (mem_subgroupOf.mp ha) (mem_subgroupOf.mp hb)),
       fun a ha => Subtype.ext (by simpa using hA.2 _ ha)⟩
 
@@ -319,7 +313,7 @@ theorem exists_subgroup_forall_commutator_mem_left [Finite G] {H U P C : Subgrou
       inv_mem' := fun {a} ha => ⟨U.inv_mem ha.1, fun q hq => by
         rw [hinv q hq a ha.1]
         exact C.inv_mem (ha.2 q hq)⟩ }
-  refine ⟨Z, fun u hu => hu.1, le_normalizer_of_conj_mem_of_finite fun g hg u hu =>
+  refine ⟨Z, fun u hu => hu.1, J4ZCent.le_normalizer_of_conj_mem fun g hg u hu =>
     ⟨(mem_normalizer_iff.mp (hHU hg) u).mp hu.1, fun q hq => ?_⟩, fun u => Iff.rfl⟩
   have hq' : g⁻¹ * q * g ∈ P := by simpa using (mem_normalizer_iff.mp (hHP (H.inv_mem hg)) q).mp hq
   have e : ⁅g * u * g⁻¹, q⁆ = g * ⁅u, g⁻¹ * q * g⁆ * g⁻¹ := by
@@ -371,7 +365,7 @@ theorem iSup_conj_le_centralizer_of_single_chief_factor [Finite G] {H T K Q V U 
   have hIU : ⁅U, K⁆ ≤ U := le_normalizer_iff_commutator_le_left.mp (hKH.trans hHU)
   set D := V ⊓ centralizer (K : Set G) with hD
   have hKD : K ≤ normalizer (D : Set G) := by
-    apply le_normalizer_of_conj_mem_of_finite
+    apply J4ZCent.le_normalizer_of_conj_mem
     intro k hk d hd
     rw [mem_centralizer_iff.mp hd.2 k hk, mul_inv_cancel_right]
     exact hd
@@ -389,18 +383,18 @@ theorem iSup_conj_le_centralizer_of_single_chief_factor [Finite G] {H T K Q V U 
       _ = g * x * g⁻¹ * d := by group
   have hUVI : U ≤ V ⊔ ⁅U, K⁆ := by
     refine hU.le.trans (iSup_conj_le_of_forall fun g hg v hv => ?_)
-    obtain ⟨k, hk, t, ht, rfl⟩ := Layer.mem_sup_mul (hTH.trans hHK) (hKT hg)
+    obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_sup (hTH.trans hHK) (hKT hg)
     have hv' : t * v * t⁻¹ ∈ V := hconj (hTV ht) v hv
     have e : k * t * v * (k * t)⁻¹ = ⁅t * v * t⁻¹, k⁆⁻¹ * (t * v * t⁻¹) := by
       rw [commutatorElement_def]; group
     rw [e]
-    exact mul_mem (mem_sup_right (inv_mem (commutator_mem_commutator (hVU hv') hk)))
-      (mem_sup_left hv')
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem (commutator_mem_commutator (hVU hv') hk)))
+      (Subgroup.mem_sup_left hv')
   have hVD : ¬ V ≤ D := by
     intro hle
     apply hVH
     refine hKT.trans (sup_le ?_ hTV)
-    apply le_normalizer_of_conj_mem_of_finite
+    apply J4ZCent.le_normalizer_of_conj_mem
     intro k hk v hv
     rw [mem_centralizer_iff.mp (hle hv).2 k hk, mul_inv_cancel_right]
     exact hv
@@ -408,7 +402,7 @@ theorem iSup_conj_le_centralizer_of_single_chief_factor [Finite G] {H T K Q V U 
     by_contra hne
     have hWU : ⁅U, Q₁⁆ ≤ U := le_normalizer_iff_commutator_le_left.mp hQ₁U
     have hHW : H ≤ normalizer ((⁅U, Q₁⁆ : Subgroup G) : Set G) :=
-      le_normalizer_commutator_of_le hHU hHQ₁
+      LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hHU hHQ₁
     have hWK : ⁅⁅U, Q₁⁆, K⁆ ≠ ⊥ := by
       intro h0
       apply hne
@@ -437,11 +431,11 @@ theorem iSup_conj_le_centralizer_of_single_chief_factor [Finite G] {H T K Q V U 
     exact hvq q q.2
   have hHCv : H ≤ normalizer (ψ.range : Set G) := by
     refine hKT.trans (sup_le ?_ ?_)
-    · apply le_normalizer_of_conj_mem_of_finite
+    · apply J4ZCent.le_normalizer_of_conj_mem
       intro k hk c hc
       rw [mem_centralizer_iff.mp (hCvD hc).2 k hk, mul_inv_cancel_right]
       exact hc
-    · apply le_normalizer_of_conj_mem_of_finite
+    · apply J4ZCent.le_normalizer_of_conj_mem
       intro t ht c hc
       obtain ⟨q, rfl⟩ := hc
       have htq : t * (q : G) * t⁻¹ ∈ Q₁ := hconj (hHQ₁ (hTH ht)) q q.2
@@ -493,7 +487,7 @@ theorem iSup_conj_le_centralizer_of_single_chief_factor [Finite G] {H T K Q V U 
     (mem_centralizer_iff.mp (hQ₁D hq) d hd).symm
   have hEe : CFSG.IsElementaryAbelian 2
       ↥((Q₁.subgroupOf (normalizer (V : Set G))).map V.normalizerMonoidHom) := by
-    refine BlueprintB2.isElementaryAbelian_iff.mpr ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
+    refine RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
     · obtain ⟨q₁, hq₁, ha'⟩ := exists_of_mem_map_normalizerMonoidHom ha
       obtain ⟨q₂, hq₂, hb'⟩ := exists_of_mem_map_normalizerMonoidHom hb
       refine MulEquiv.ext fun x => Subtype.ext ?_
@@ -631,7 +625,7 @@ theorem solvable_unique_maximal_bridge [Finite G] {H T MH : Subgroup G} (hT : Is
       intro x hx
       have hxo : Odd (orderOf (π x)) := Odd.of_dvd_nat hx (orderOf_map_dvd π x)
       have hmem : π x ∈ P ⊔ (T' : Subgroup ↥H).map π := by rw [hPS]; exact mem_top _
-      obtain ⟨a, ha, s, hs, hxs⟩ := Layer.mem_sup_mul
+      obtain ⟨a, ha, s, hs, hxs⟩ := exists_mul_of_sup
         (fun y _ => (normalizer_eq_top_iff.mpr hPn).ge (mem_top y)) hmem
       obtain ⟨m, hm⟩ := hS2 ⟨s, hs⟩
       have hm' : s ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
@@ -684,18 +678,6 @@ theorem solvable_unique_maximal_bridge [Finite G] {H T MH : Subgroup G} (hT : Is
       rw [hπker] at hmem
       exact ⟨c, ⟨c, hc, rfl⟩, ⟨c⁻¹ * ⟨k, hKH hk⟩, hmem, rfl⟩⟩
 
-
-theorem exists_mul_pow_eq {L : Subgroup G} {l t : G} (hl : l ∈ L)
-    (ht : t ∈ normalizer (L : Set G)) (n : ℕ) : ∃ l' ∈ L, (l * t) ^ n = l' * t ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', e⟩ := ih
-    have h1 : t ^ n * l * (t ^ n)⁻¹ ∈ L :=
-      (mem_normalizer_iff.mp (pow_mem ht n) l).mp hl
-    refine ⟨l' * (t ^ n * l * (t ^ n)⁻¹), L.mul_mem hl' h1, ?_⟩
-    rw [pow_succ, e, pow_succ]
-    group
 
 theorem le_oddOrderSubgroup_sup_of_isSylowTwoOf [Finite G] {H T : Subgroup G}
     (hT : IsSylowTwoOf T H) : H ≤ oddOrderSubgroup H ⊔ T := by
@@ -753,18 +735,18 @@ theorem le_iSup_conj_and_eq_commutator [Finite G] {H T MH Q A : Subgroup G}
     exact hLMH (le_sup_left.trans (hMHT _ le_sup_right hlt))
   have hKL : oddOrderSubgroup H ≤ L := by
     refine oddOrderSubgroup_le_of_pow_mem fun h hh => ?_
-    obtain ⟨l, hl, t, ht, rfl⟩ := Layer.mem_sup_mul (hTH.trans hHL) (hLT hh)
+    obtain ⟨l, hl, t, ht, rfl⟩ := exists_mul_of_sup (hTH.trans hHL) (hLT hh)
     obtain ⟨m, hm⟩ := hT2 ⟨t, ht⟩
     have hm' : t ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-    obtain ⟨l', hl', e⟩ := exists_mul_pow_eq hl (hHL (hTH ht)) (2 ^ m)
+    obtain ⟨l', hl', e⟩ := mul_pow_mem_of_normalizes hl (hHL (hTH ht)) (2 ^ m)
     exact ⟨m, by rw [e, hm', mul_one]; exact hl'⟩
   have hLKA : L ≤ A ⊔ ⁅oddOrderSubgroup H, A⁆ := iSup_conj_le_of_forall fun g hg a ha => by
-    obtain ⟨k, hk, t, ht, rfl⟩ := Layer.mem_sup_mul (hTH.trans hHK) (hKT hg)
+    obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_sup (hTH.trans hHK) (hKT hg)
     have ha' : t * a * t⁻¹ ∈ A := hconj (hTA ht) a ha
     have e : k * t * a * (k * t)⁻¹ = ⁅k, t * a * t⁻¹⁆ * (t * a * t⁻¹) := by
       rw [commutatorElement_def]; group
     rw [e]
-    exact mul_mem (mem_sup_right (commutator_mem_commutator hk ha')) (mem_sup_left ha')
+    exact mul_mem (Subgroup.mem_sup_right (commutator_mem_commutator hk ha')) (Subgroup.mem_sup_left ha')
   have hKAK : ⁅oddOrderSubgroup H, A⁆ ≤ oddOrderSubgroup H :=
     le_normalizer_iff_commutator_le_left.mp ((hAT.trans hTH).trans hHK)
   refine ⟨hKL, le_antisymm ?_ hKAK⟩
@@ -778,10 +760,10 @@ theorem le_iSup_conj_and_eq_commutator [Finite G] {H T MH Q A : Subgroup G}
       have hx : (x : G) ∈ ⁅oddOrderSubgroup H, A⁆ ⊔ A := by
         rw [sup_comm]
         exact (hKL.trans hLKA) x.2
-      obtain ⟨c, hc, a, ha, hca⟩ := Layer.mem_sup_mul (normalizer_commutator_ge_right _ _) hx
+      obtain ⟨c, hc, a, ha, hca⟩ := exists_mul_of_sup (normalizer_commutator_ge_right _ _) hx
       obtain ⟨m, hm⟩ := hT2 ⟨a, hAT ha⟩
       have hm' : a ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-      obtain ⟨c', hc', e⟩ := exists_mul_pow_eq hc (normalizer_commutator_ge_right _ _ ha) (2 ^ m)
+      obtain ⟨c', hc', e⟩ := mul_pow_mem_of_normalizes hc (normalizer_commutator_ge_right _ _ ha) (2 ^ m)
       refine ⟨m, ?_⟩
       rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, mem_subgroupOf, SubgroupClass.coe_pow,
         hca, e, hm', mul_one]
@@ -798,21 +780,21 @@ theorem le_commutator_of_hasNoTwoQuotient [Finite G] {K P₀ C : Subgroup G}
   have hKL : K ≤ normalizer ((⁅P₀, K⁆ : Subgroup G) : Set G) := normalizer_commutator_ge_right _ _
   have hMK : ⁅P₀, K⁆ ⊔ C ≤ K := sup_le (hLP₀.trans hP₀K) hCK
   have hCM : C ≤ normalizer ((⁅P₀, K⁆ ⊔ C : Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le (hCK.trans hKL) le_normalizer
+    le_normalizer_sup' (hCK.trans hKL) le_normalizer
   have hP₀M : P₀ ≤ normalizer ((⁅P₀, K⁆ ⊔ C : Subgroup G) : Set G) := by
-    apply le_normalizer_of_conj_mem_of_finite
+    apply J4ZCent.le_normalizer_of_conj_mem
     intro x hx y hy
     have hle : (⁅P₀, K⁆ ⊔ C).map (MulAut.conj x).toMonoidHom ≤ ⁅P₀, K⁆ ⊔ C := by
       rw [Subgroup.map_sup]
       refine sup_le ?_ ?_
-      · rw [RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer (hKL (hP₀K hx))]
+      · rw [map_conj_eq_of_mem_normalizer' (hKL (hP₀K hx))]
         exact le_sup_left
       · rintro _ ⟨c, hc, rfl⟩
         have e : (MulAut.conj x).toMonoidHom c = ⁅x, c⁆ * c := by
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
           group
         rw [e]
-        exact mul_mem (mem_sup_left (commutator_mem_commutator hx (hCK hc))) (mem_sup_right hc)
+        exact mul_mem (Subgroup.mem_sup_left (commutator_mem_commutator hx (hCK hc))) (Subgroup.mem_sup_right hc)
     exact hle ⟨y, hy, rfl⟩
   have hKM : K ≤ normalizer ((⁅P₀, K⁆ ⊔ C : Subgroup G) : Set G) := by
     intro k hk
@@ -834,7 +816,7 @@ theorem le_commutator_of_hasNoTwoQuotient [Finite G] {K P₀ C : Subgroup G}
       have e : x = (⟨c, hCK hc⟩ : ↥K) * ⟨c⁻¹ * x, hcxK⟩ := Subtype.ext (by simp)
       rw [e, QuotientGroup.mk_mul,
         (QuotientGroup.eq_one_iff _).mpr (show (⟨c, hCK hc⟩ : ↥K) ∈ (⁅P₀, K⁆ ⊔ C).subgroupOf K
-          from mem_sup_right hc), one_mul, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff,
+          from Subgroup.mem_sup_right hc), one_mul, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff,
         mem_subgroupOf]
       rw [SubgroupClass.coe_pow]
       show (c⁻¹ * (x : G)) ^ 2 ^ m ∈ _
@@ -842,7 +824,7 @@ theorem le_commutator_of_hasNoTwoQuotient [Finite G] {K P₀ C : Subgroup G}
       exact one_mem _
   have hKM' : K ≤ ⁅P₀, K⁆ ⊔ C := subgroupOf_eq_top.mp (hK _ h2)
   intro y hy
-  obtain ⟨l, hl, c, hc, rfl⟩ := Layer.mem_sup_mul (hCK.trans hKL) (hKM' (hP₀K hy))
+  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_sup (hCK.trans hKL) (hKM' (hP₀K hy))
   have hcP : c ∈ P₀ := by
     have e : c = l⁻¹ * (l * c) := by group
     rw [e]
@@ -931,9 +913,9 @@ theorem le_centralizer_of_irreducible [Finite G] {H I D : Subgroup G}
       have hd' : d ∈ D ⊓ centralizer (I : Set G) ⊔ (S : Subgroup ↥D).map D.subtype := by
         rw [sup_comm]
         exact hDS hd
-      obtain ⟨c, hc, s, hs, rfl⟩ := Layer.mem_sup_mul (hS₂D.trans hDCc) hd'
+      obtain ⟨c, hc, s, hs, rfl⟩ := exists_mul_of_sup (hS₂D.trans hDCc) hd'
       have hsv : s * v = v * s := by
-        have := hvS s (mem_sup_left hs)
+        have := hvS s (Subgroup.mem_sup_left hs)
         rw [mem_bot] at this
         exact (commutatorElement_eq_one_iff_mul_comm.mp this).symm
       have hcv : c * v = v * c := (mem_centralizer_iff.mp hc.2 v hvI).symm
@@ -1005,7 +987,7 @@ theorem single_noncentral_chief_factor_forces_normal_core_intersection_and_resid
     hTn ((normal_subgroupOf_iff_le_normalizer hTH).mpr h)
   have hQH : Q ≤ H := hQ ▸ Subgroup.map_subtype_le _
   have hHQ : H ≤ normalizer (Q : Set G) := hQ ▸ le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 ↥H))
+    (CFSG.Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 ↥H))
   have hQ2 : IsPGroup 2 Q := hQ ▸ (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).map _
   have hQT : Q ≤ T := by
     have hT2' : IsPGroup 2 ↥(T.subgroupOf H) := hT2.of_equiv (subgroupOfEquivOfLe hTH).symm
@@ -1105,7 +1087,7 @@ theorem single_noncentral_chief_factor_forces_normal_core_intersection_and_resid
     have h1 := hMHu Y' hY'.1.2 hmax (hTY.trans hY'.1.1)
     rw [← h1]
     exact hY'.1.1
-  have hTR : T ≤ normalizer (R : Set G) := hR ▸ le_normalizer_inf_of_le le_normalizer
+  have hTR : T ≤ normalizer (R : Set G) := hR ▸ CFSG.le_normalizer_inf_of_le le_normalizer
     fun t ht => mem_normalizer_centralizer_of_mem_normalizer (hTV ht)
   have hRQ : ¬ R ≤ Q := fun h => hJQ (hJTR.trans h)
   obtain ⟨hKLR, hKR⟩ := le_iSup_conj_and_eq_commutator hTH hT2 hKT hMHT hU1' hRT hTR hRQ
@@ -1129,7 +1111,7 @@ theorem single_noncentral_chief_factor_forces_normal_core_intersection_and_resid
     exact ((hXQ k).mp (hKXQ hk)).2 q hq
   have hP₀K : oddOrderSubgroup H ⊓ Q ≤ oddOrderSubgroup H := inf_le_left
   have hKP₀ : oddOrderSubgroup H ≤ normalizer ((oddOrderSubgroup H ⊓ Q : Subgroup G) : Set G) :=
-    le_normalizer_inf_of_le le_normalizer (hKH.trans hHQ)
+    CFSG.le_normalizer_inf_of_le le_normalizer (hKH.trans hHQ)
   have hP₀2 : IsPGroup 2 ↥(oddOrderSubgroup H ⊓ Q) := hQ2.to_le inf_le_right
   have hKCc' : ∀ k ∈ oddOrderSubgroup H, ∃ c ∈ Cc, c⁻¹ * k ∈ oddOrderSubgroup H ⊓ Q := by
     intro k hk
@@ -1142,7 +1124,7 @@ theorem single_noncentral_chief_factor_forces_normal_core_intersection_and_resid
   have hO2K : (CFSG.pCore 2 ↥(oddOrderSubgroup H)).map (oddOrderSubgroup H).subtype ≤
       oddOrderSubgroup H ⊓ Q := by
     refine le_inf (Subgroup.map_subtype_le _) (hQmax _ ((Subgroup.map_subtype_le _).trans hKH)
-      (hHK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _))
+      (hHK.trans (CFSG.Holt.General.NoRelevant.normalizer_le_normalizer_map _))
       ((CFSG.pCore_isPGroup (p := 2) (G := ↥(oddOrderSubgroup H))).map _))
   have hCcP₀ : Cc ⊓ (oddOrderSubgroup H ⊓ Q) = ⊥ := by
     obtain ⟨a, ha⟩ := hP₀2.exists_card_eq
@@ -1158,7 +1140,7 @@ theorem single_noncentral_chief_factor_forces_normal_core_intersection_and_resid
     obtain ⟨c, hc, hck⟩ := hKCc' k hk
     have e : k = c * (c⁻¹ * k) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hc) (mem_sup_right hck)
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hck)
   have hcardK : Nat.card ↥(oddOrderSubgroup H) =
       Nat.card ↥Cc * Nat.card ↥(oddOrderSubgroup H ⊓ Q) := by
     have h1 := C5.card_sup_mul_card_inf_of_le_normalizer (hCcK.trans hKP₀)
@@ -1203,7 +1185,7 @@ theorem single_noncentral_chief_factor_forces_normal_core_intersection_and_resid
     exact (Nat.not_even_iff_odd.mpr hCco) (even_iff_two_dvd.mpr this)
   have hIU : ⁅U, oddOrderSubgroup H⁆ ≤ U := le_normalizer_iff_commutator_le_left.mp (hKH.trans hHU)
   have hHI : H ≤ normalizer ((⁅U, oddOrderSubgroup H⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of_le hHU hHK
+    CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hHU hHK
   have hIne : ⁅U, oddOrderSubgroup H⁆ ≠ ⊥ := by
     intro h0
     apply hVH
@@ -1211,7 +1193,7 @@ theorem single_noncentral_chief_factor_forces_normal_core_intersection_and_resid
       rw [commutator_comm] at h0
       exact commutator_eq_bot_iff_le_centralizer.mp h0
     refine hKT.trans (sup_le ?_ hTV)
-    apply le_normalizer_of_conj_mem_of_finite
+    apply CFSG.Quasithin.J4ZCent.le_normalizer_of_conj_mem
     intro k hk v hv
     rw [← mem_centralizer_iff.mp (hKU hk) v (hVU hv), mul_inv_cancel_right]
     exact hv
@@ -1239,10 +1221,10 @@ theorem single_noncentral_chief_factor_forces_normal_core_intersection_and_resid
       rw [← le_bot_iff, ← hICK]
       exact le_inf hXI this
   have hIQ : ⁅U, oddOrderSubgroup H⁆ ≤ Q := hIU.trans (hUQ₀.trans hQ₀Q)
-  have hIe : CFSG.Open.IsElemAbelian 2 ⁅U, oddOrderSubgroup H⁆ := isElemAbelian_mono hUe hIU
+  have hIe : CFSG.Open.IsElemAbelian 2 ⁅U, oddOrderSubgroup H⁆ := CFSG.RankThree.S4Free.isElemAbelian_of_le hUe hIU
   have hICQ : ⁅U, oddOrderSubgroup H⁆ ≤ centralizer (Q : Set G) := by
     have hX : H ≤ normalizer ((⁅U, oddOrderSubgroup H⁆ ⊓ centralizer (Q : Set G) : Subgroup G) :
-        Set G) := le_normalizer_inf_of_le hHI fun h hh =>
+        Set G) := CFSG.le_normalizer_inf_of_le hHI fun h hh =>
       mem_normalizer_centralizer_of_mem_normalizer (hHQ hh)
     rcases hirr _ inf_le_left hX with h0 | h1
     · exfalso
@@ -1269,7 +1251,7 @@ theorem single_noncentral_chief_factor_forces_normal_core_intersection_and_resid
         exact Subtype.ext (h x hx)
     have hDH : D'.map H.subtype ≤ H := Subgroup.map_subtype_le _
     have hHD : H ≤ normalizer ((D'.map H.subtype : Subgroup G) : Set G) := by
-      apply le_normalizer_of_conj_mem_of_finite
+      apply CFSG.Quasithin.J4ZCent.le_normalizer_of_conj_mem
       rintro h hh _ ⟨d, hd, rfl⟩
       exact ⟨⟨h, hh⟩ * d * ⟨h, hh⟩⁻¹, hD'n.conj_mem d hd _, rfl⟩
     have hD2 : ∀ d ∈ D'.map H.subtype, ∃ k : ℕ, d ^ 2 ^ k ∈

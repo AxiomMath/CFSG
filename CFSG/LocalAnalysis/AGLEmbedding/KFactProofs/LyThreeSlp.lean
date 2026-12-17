@@ -16,14 +16,10 @@ open CFSG.RankThree.Asc83Table CFSG.RankThree.Asc83Table.Native CFSG.SectionRank
   CFSG.Sporadic.LySchreier.Native
 open Certificates.certificate3085 (lySeed)
 
-private theorem lyEquivJ_val_aux (u : NativeSporadic.Ly) :
+public theorem lyEquivJ_val_aux (u : NativeSporadic.Ly) :
     (((lyEquivJ lySeed u : J lySeed) : GL (Fin 111) (ZMod 5)) : Matrix (Fin 111) (Fin 111) (ZMod 5)) =
       u.val.val :=
   NativeSporadic.matrixSeedEquiv_val 5 111 (by norm_num) mA mB _ _ u
-
-theorem lyEquivJ_val (u : NativeSporadic.Ly) :
-    (((lyEquivJ lySeed u : J lySeed) : GL (Fin 111) (ZMod 5)) : Matrix (Fin 111) (Fin 111) (ZMod 5)) =
-      u.val.val := lyEquivJ_val_aux u
 
 theorem ly_closure_eq_top
     {S : Set NativeSporadic.Ly} {z c0 c1 l t : NativeSporadic.Ly} (hz : lyEquivJ lySeed z = lyz lySeed)
@@ -91,7 +87,7 @@ theorem ly_ident_of_rep {r e : ℕ} (hf : MFact.ord r e ∈ C.facts)
     (specP 5 111).toMat_eq trivial trivial hr
   apply Subtype.ext
   apply Units.ext
-  exact (lyEquivJ_val _).trans (h2.trans (h3.trans hX))
+  exact (lyEquivJ_val_aux _).trans (h2.trans (h3.trans hX))
 
 theorem ly_ident_seeds (h0 : MFact.ord 0 2 ∈ C.facts)
     (h1 : MFact.ord 1 5 ∈ C.facts)

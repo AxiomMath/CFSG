@@ -26,8 +26,8 @@ open CFSG.ClassicalInvolution.Models.SymplecticPairs
   CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterSp4
 
 theorem sqNoRootC_psp2 : SqNoRootC (CompData.model .PSp 2) := by
-  have hadm : StatedLieAdmissible .PSp 2 3 1 := Q3Z.statedLieAdmissible_psp2
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have hadm : StatedLieAdmissible .PSp 2 3 1 := Q3Z.admissible_psp_two_three
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have : Group.IsPerfect (modelUniv .PSp 2 3 1 Nat.prime_three).K :=
     Group.isPerfect_def.2 (modelClauseZero .PSp 2 3 1 Nat.prime_three trivial hadm).1.1
   refine sqNoRootC_of_autSq (CompData.model .PSp 2) (proj 2 (GaloisField 3 1))
@@ -47,7 +47,7 @@ open CFSG.ClassicalInvolution.ModelFacts.Orth15 CFSG.LocalAnalysis.ComponentInit
 
 theorem sqNoRootC_psl4 (hadm : StatedLieAdmissible .PSL 4 3 1) :
     SqNoRootC (CompData.model .PSL 4) := by
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hnsq : ¬ IsSquare (-1 : GaloisField 3 1) :=
     Asc77.not_isSquare_neg_one_galoisField (p := 3) (e := 1) (by norm_num) one_ne_zero
   have : Group.IsPerfect (modelUniv .PSL 4 3 1 Nat.prime_three).K :=

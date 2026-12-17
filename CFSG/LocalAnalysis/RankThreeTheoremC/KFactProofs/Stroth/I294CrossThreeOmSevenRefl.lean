@@ -21,16 +21,6 @@ theorem reflect_neg_vec (v : V) : reflect Q (-v) = reflect Q v := by
     rw [reflect_apply hv, reflect_apply hv', polar_neg_left, QuadraticMap.map_neg, neg_div,
       neg_smul, smul_neg, neg_neg]
 
-theorem reflect_mul_comm_of_polar_eq_zero {v w : V} (h : polar Q v w = 0) :
-    reflect Q v * reflect Q w = reflect Q w * reflect Q v := by
-  have h1 := reflect_conj (reflect_mem_orthogonalGroup Q v) w
-  rw [reflect_apply_of_polar_eq_zero h] at h1
-  exact mul_inv_eq_iff_eq_mul.1 h1
-
-theorem reflect_apply_vec_self {v : V} (hv : Q v ≠ 0) : reflect Q v v = -v := by
-  rw [reflect_apply hv, polar_self_eq_two_mul, mul_div_assoc, div_self hv, mul_one]
-  module
-
 theorem reflect_mul_reflect_pow_three {x y : V} (hxy : Q x = Q y) (hB : polar Q x y = Q y)
     (hy : Q y ≠ 0) : (reflect Q x * reflect Q y) ^ 3 = 1 := by
   have hx : Q x ≠ 0 := hxy ▸ hy

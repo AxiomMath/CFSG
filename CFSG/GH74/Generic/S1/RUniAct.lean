@@ -42,7 +42,7 @@ theorem risom_glAut (h : UnitaryFieldData p f F) {N : GL (Fin 4) F}
   have h2 : ((N : Matrix (Fin 4) (Fin 4) F).map σ).map h.bar =
       ((N : Matrix (Fin 4) (Fin 4) F).map h.bar).map σ := by
     ext i j
-    simp [rrep_comm_bar h σ]
+    simp [UnitaryHigher.map_bar_comm h σ]
   rw [h2, ← Matrix.transpose_map, ← map_mul_σ, hN]
   exact map_one_σ σ
 

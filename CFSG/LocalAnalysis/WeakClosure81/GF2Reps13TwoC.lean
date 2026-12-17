@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoLem
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13Bridge
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFifteenExtra
 public import CFSG.Quasithin.EmptyFaithful.S145Cop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,14 +41,14 @@ private theorem w16g_three_cube_dvd_card_of_noncomm {A : Type*} [Group A] [Finit
   rw [hk]
   exact pow_dvd_pow 3 hk3
 
-private theorem w16g_card_mulAut_eq_card_GL_of_rk (hW : ∀ w : W, w ^ 2 = 1) :
+public theorem w16g_card_mulAut_eq_card_GL_of_rk (hW : ∀ w : W, w ^ 2 = 1) :
     Nat.card (MulAut W) =
       Nat.card (GL (Fin (rk ↥(⊤ : Subgroup W))) (ZMod 2)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcardW : Nat.card W = 2 ^ rk ↥(⊤ : Subgroup W) := by
     rw [← Subgroup.card_top]
     exact card_eq_two_pow hW ⊤
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm a b) hW hcardW
   exact CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e
 
@@ -56,53 +58,17 @@ private theorem w16g_card_mulAut_of_rk_eq_two (hW : ∀ w : W, w ^ 2 = 1)
     CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2) 2]
   norm_num [Fin.prod_univ_succ]
 
-private theorem w16g_card_mulAut_of_rk_eq_four (hW : ∀ w : W, w ^ 2 = 1)
+public theorem w16g_card_mulAut_of_rk_eq_four (hW : ∀ w : W, w ^ 2 = 1)
     (hrk : rk ↥(⊤ : Subgroup W) = 4) : Nat.card (MulAut W) = 20160 := by
   rw [w16g_card_mulAut_eq_card_GL_of_rk hW, hrk,
     CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2) 4]
   norm_num [Fin.prod_univ_succ]
 
-private theorem w16g_card_mulAut_of_rk_eq_six (hW : ∀ w : W, w ^ 2 = 1)
+public theorem w16g_card_mulAut_of_rk_eq_six (hW : ∀ w : W, w ^ 2 = 1)
     (hrk : rk ↥(⊤ : Subgroup W) = 6) : Nat.card (MulAut W) = 20158709760 := by
   rw [w16g_card_mulAut_eq_card_GL_of_rk hW, hrk,
     CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2) 6]
   norm_num [Fin.prod_univ_succ]
-
-private theorem w16g_isZ3WrZ3_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsZ3WrZ3 X) : IsZ3WrZ3 Y := by
-  obtain ⟨hcard, z, b, hz, hcomm, hb, hconj, hgen⟩ := h
-  refine ⟨?_, fun i => e (z i), e b, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← Nat.card_congr e.toEquiv, hcard]
-  · intro i; rw [← map_pow, hz i, map_one]
-  · intro i j; exact (hcomm i j).map e
-  · rw [← map_pow, hb, map_one]
-  · intro i
-    rw [← map_inv, ← map_mul, ← map_mul, hconj i]
-  · have himg : Set.range (fun i => e (z i)) ∪ {e b} =
-        (e : X →* Y) '' (Set.range z ∪ {b}) := by
-      ext y
-      simp only [Set.mem_union, Set.mem_range, Set.mem_singleton_iff, Set.mem_image]
-      constructor
-      · rintro (⟨i, rfl⟩ | rfl)
-        · exact ⟨z i, Or.inl ⟨i, rfl⟩, rfl⟩
-        · exact ⟨b, Or.inr rfl, rfl⟩
-      · rintro ⟨x, hx | rfl, rfl⟩
-        · obtain ⟨i, rfl⟩ := hx; exact Or.inl ⟨i, rfl⟩
-        · exact Or.inr rfl
-    have hmap := MonoidHom.map_closure (e : X →* Y) (Set.range z ∪ {b})
-    rw [hgen, Subgroup.map_top_of_surjective _ e.surjective] at hmap
-    rw [← himg] at hmap
-    exact hmap.symm
-
-private theorem w16g_isPOnePlusTwo_of_mulEquiv {p : ℕ} {X Y : Type} [Group X] [Group Y]
-    (e : X ≃* Y) (h : IsPOnePlusTwo p X) : IsPOnePlusTwo p Y := by
-  obtain ⟨hX, hc, hp⟩ := h
-  have : CFSG.IsExtraspecial p X := hX
-  refine ⟨isExtraspecial_of_mulEquiv e.symm, ?_, ?_⟩
-  · rw [← Nat.card_congr e.toEquiv]; exact hc
-  · intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_pow, hp x, map_one]
 
 private theorem w16g_commSub_zpowers_eq_top {z : MulAut W}
     (hfix : ∀ u : W, z u = u → u = 1) :
@@ -114,7 +80,7 @@ private theorem w16g_commSub_zpowers_eq_top {z : MulAut W}
     rw [ker_commHom, eq_bot_iff]
     intro u hu
     rw [Subgroup.mem_bot]
-    exact hfix u (mem_fixV_zpowers_iff.mp hu)
+    exact hfix u (Quasithin.mem_fixV_zpowers_iff_apply.mp hu)
   have hcard : Nat.card (commHom z).range = Nat.card W := by
     have h := Subgroup.card_ker_mul_card_range (commHom z)
     rw [hker, Subgroup.card_bot, one_mul] at h
@@ -208,7 +174,7 @@ theorem w16h_inverted_rank (h : Cfg132 t P) (hind : NoDecomp132 t P)
   have hfix : ∀ u : W, z u = u → u = 1 := by
     intro u hu
     have hu' : u ∈ fixV (Subgroup.zpowers z) :=
-      CFSG.Quasithin.mem_fixV_zpowers_iff.mpr hu
+      Quasithin.mem_fixV_zpowers_iff_apply.mpr hu
     have h2 : u ∈ (⊥ : Subgroup W) := by
       rw [← hfixZ]
       exact hu'
@@ -579,7 +545,7 @@ private theorem w16g_isZ3WrZ3_ZWr_one : IsZ3WrZ3 (ZWr 1) := by
       simp [z, b, hb_inv, el_mul_one, show (1 : ZMod 3) + 2 = 0 by decide]
   have hbe_all : ∀ e : ZMod 3, el 1 0 0 0 e = b ^ e.val := by
     intro e
-    rcases zmod3_cases e with rfl | rfl | rfl
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases e with rfl | rfl | rfl
     · rw [show (0 : ZMod 3).val = 0 by decide, pow_zero, el_zero_zero]
     · rw [show (1 : ZMod 3).val = 1 by decide]
       simp
@@ -666,13 +632,13 @@ private noncomputable def w16g_Viso :
     Multiplicative (Fin 6 → ZMod 2) ≃* w16g_V :=
   w16g_Viso1.trans (w16g_Viso2.trans (w16g_Viso3.trans w16g_Viso4))
 
-private theorem w16g_exists_wr_subgroup_aux
+public theorem w16g_exists_wr_subgroup_aux
     (hW : ∀ w : W, w ^ 2 = 1) (hrk6 : rk ↥(⊤ : Subgroup W) = 6) :
     ∃ S : Subgroup (MulAut W), Nat.card S = 81 ∧ IsZ3WrZ3 ↥S := by
   classical
   have hcardW : Nat.card W = 2 ^ 6 := by
     rw [← Subgroup.card_top, card_eq_two_pow hW ⊤, hrk6]
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm a b) hW hcardW
   let WV : W ≃* w16g_V := e.trans w16g_Viso
   let phiW : ZWr 1 →* MulAut W := (MulAut.congr WV.symm).toMonoidHom.comp w16g_phi
@@ -691,11 +657,6 @@ private theorem w16g_exists_wr_subgroup_aux
     exact w16g_isZ3WrZ3_of_mulEquiv hiso w16g_isZ3WrZ3_ZWr_one
 
 end W16GWrConstruction
-
-theorem w16g_exists_wr_subgroup (hW : ∀ w : W, w ^ 2 = 1)
-    (hrk6 : rk ↥(⊤ : Subgroup W) = 6) :
-    ∃ S : Subgroup (MulAut W), Nat.card S = 81 ∧ IsZ3WrZ3 ↥S :=
-  w16g_exists_wr_subgroup_aux hW hrk6
 
 private theorem w16g_sylow_conj (hW : ∀ w : W, w ^ 2 = 1) (hrk6 : rk ↥(⊤ : Subgroup W) = 6)
     {P Q : Subgroup (MulAut W)} (hP : Nat.card P = 81) (hQ : Nat.card Q = 81) :
@@ -740,7 +701,7 @@ private theorem w16g_wr_unique_extraspecial {X : Type} [Group X] (hX : IsZ3WrZ3 
 
 theorem w16h_isZ3WrZ3_of_card_81 (hW : ∀ w : W, w ^ 2 = 1) (hrk6 : rk ↥(⊤ : Subgroup W) = 6)
     (_hP : IsPGroup 3 ↥P) (hcard : Nat.card P = 81) : IsZ3WrZ3 ↥P := by
-  obtain ⟨S, hScard, hSwr⟩ := w16g_exists_wr_subgroup hW hrk6
+  obtain ⟨S, hScard, hSwr⟩ := w16g_exists_wr_subgroup_aux hW hrk6
   obtain ⟨g, hg⟩ := w16g_sylow_conj hW hrk6 (P := S) (Q := P) hScard hcard
   have h := w16g_isZ3WrZ3_of_mulEquiv
     (Subgroup.equivMapOfInjective S (MulAut.conj g).toMonoidHom (MulAut.conj g).injective) hSwr
@@ -759,7 +720,7 @@ theorem w16h_wr_extraspecial (hrk6 : rk ↥(⊤ : Subgroup W) = 6) (hwr : IsZ3Wr
     exact Subtype.ext (hzc y.1 y.2)
   have hzM : (⟨z, hzP⟩ : ↥P) ∈ M := hMcent _ hzcent
   refine ⟨M.map P.subtype, ⟨Subgroup.map_subtype_le M, ?_, ?_⟩, ?_⟩
-  · exact w16g_isPOnePlusTwo_of_mulEquiv
+  · exact W16GTwoCB.w16g_isPOnePlusTwo_of_iso
       (Subgroup.equivMapOfInjective M P.subtype P.subtype_injective) hMext
   · have htop : commSub ⊤ (Subgroup.zpowers z) = ⊤ := w16g_commSub_zpowers_eq_top hfix
     have hzQ : z ∈ M.map P.subtype := Subgroup.mem_map.mpr ⟨⟨z, hzP⟩, hzM, rfl⟩
@@ -773,7 +734,7 @@ theorem w16h_wr_extraspecial (hrk6 : rk ↥(⊤ : Subgroup W) = 6) (hwr : IsZ3Wr
     exact hrk6
   · rintro Q ⟨hQP, hQext, -⟩
     have hQsubext : IsPOnePlusTwo 3 ↥(Q.subgroupOf P) :=
-      w16g_isPOnePlusTwo_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hQP).symm hQext
+      W16GTwoCB.w16g_isPOnePlusTwo_of_iso (Subgroup.subgroupOfEquivOfLe hQP).symm hQext
     have hQsub : Q.subgroupOf P = M := hMuniq _ hQsubext
     have h1 : (Q.subgroupOf P).map P.subtype = Q := by
       rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQP]

@@ -49,43 +49,30 @@ public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
-public import Certificates.Certificate2049
 public import Certificates.Certificate2051
-public import Certificates.Certificate2053
-public import Certificates.Certificate2054
 public import Certificates.Certificate2055
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
 public import Certificates.Certificate2059
 public import Certificates.Certificate2060
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate3032
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -93,12 +80,7 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -110,22 +92,13 @@ public import Certificates.Certificate3080
 public import Certificates.Certificate3081
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3124
@@ -137,7 +110,6 @@ public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate16001
 public import Certificates.Certificate16003
@@ -156,7 +128,6 @@ public import Certificates.Certificate16036
 public import Certificates.Certificate16040
 public import Certificates.Certificate16042
 public import Certificates.Certificate16951
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.SubnormalClosure
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.GH74.Generic.Front.Final
@@ -182,23 +153,21 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureConjug
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPair
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.J3Aut
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -246,7 +215,7 @@ theorem sporNoTwoFix_B
     rw [← h2] at h4
     norm_num at h4
   let eP : NativeSporadic.Carrier .B ≃* Sbp :=
-    nonempty_pinnedB_equiv_Cbar.some.trans (MulEquiv.inv' Cbar)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.nonempty_B_equiv_Cbar.some.trans (MulEquiv.inv' Cbar)
   refine sporNoTwoFix_of_mulEquiv eP
     (forall_of_inner_reps hZ (fun α => ?_) [rs 1, rs 0, rs 5, rs 3] (fun t ht => ?_) ?_)
   · obtain ⟨g, hg⟩ := inner_of_mulEquiv_pinnedB Sbp ⟨eP.symm⟩ α

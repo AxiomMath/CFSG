@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G2F2
+public import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,10 +13,8 @@ open Matrix
 
 variable {k : ℕ}
 
-theorem two_dvd_two_pow (hk : 1 ≤ k) : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
-
 @[expose] def castTwo (hk : 1 ≤ k) : ZMod (2 ^ k) →+* ZMod 2 :=
-  ZMod.castHom (two_dvd_two_pow hk) (ZMod 2)
+  ZMod.castHom (CFSG.two_dvd_two_pow hk) (ZMod 2)
 
 theorem castTwo_apply (hk : 1 ≤ k) (x : ZMod (2 ^ k)) : castTwo hk x = ZMod.cast x := rfl
 
@@ -118,9 +119,6 @@ theorem red_eq_inv (hk : 1 ≤ k) {M N : Matrix (Fin 3) (Fin 3) (ZMod (2 ^ k))}
         rw [← mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mul]
     _ = _ := by rw [h, mul_one]
 
-theorem mat_add_self_F2 : ∀ X : Matrix (Fin 3) (Fin 3) (ZMod 2), X + X = 0 := by
-  decide +kernel
-
 theorem pow_two_pow_eq_one_of_red {A : Matrix (Fin 3) (Fin 3) (ZMod (2 ^ k))}
     (hA : red k A = 1) : A ^ 2 ^ (k - 1) = 1 := by
   have hk := one_le_of_red_eq_one hA
@@ -179,7 +177,7 @@ theorem stab_step (hk : 1 ≤ k) {j : ℕ} (hj : 1 ≤ j) (hjk : j < k) {u μ c 
       exact add_left_cancel h
     have h1 := red_eq_zero_of_two_pow_smul hjk h0
     rw [red_sub hk, hred, sub_eq_zero] at h1
-    rw [h1, mat_add_self_F2]
+    rw [h1, m3_add_self]
   · have hμc : (ZMod.cast (μ * c) : ZMod 2) = 1 := by
       rw [ZMod.cast_mul (two_dvd_two_pow hk), hμ1, hc, one_mul]
     have h' : (2 : ZMod (2 ^ k)) ^ j • (M * Z * N - u • Z) = (2 * μ * c) • 1 := by
@@ -203,7 +201,7 @@ theorem stab_step (hk : 1 ≤ k) {j : ℕ} (hj : 1 ≤ j) (hjk : j < k) {u μ c 
       have h1 := red_eq_zero_of_two_pow_smul hjk h0
       rw [red_sub hk, red_sub hk, red_smul hk, red_smul hk, red_one hk, hred, hu1, hμc, one_smul,
         one_smul, sub_sub, sub_eq_zero] at h1
-      rw [h1, add_comm (red k Z) 1, add_assoc, mat_add_self_F2, add_zero]
+      rw [h1, add_comm (red k Z) 1, add_assoc, m3_add_self, add_zero]
     · exfalso
       have h0 : (2 : ZMod (2 ^ k)) ^ 1 •
           ((2 : ZMod (2 ^ k)) ^ (j - 1) • (M * Z * N - u • Z) - (μ * c) • 1) = 0 := by
@@ -303,8 +301,6 @@ theorem sq_eq_one_of_u {u : ZMod (2 ^ k)} (hu : u = -1 ∨ (3 ≤ k ∧ u = -1 +
         1 - 2 * 2 ^ (k - 1) + 2 ^ (k - 1) * 2 ^ (k - 1) := by ring
       _ = 1 := by rw [h1, h2]; ring
 
-theorem cube_eq_one_F2 : ∀ y : ZMod 2, y ^ 3 = 1 → y = 1 := by decide
-
 theorem eq_of_cube {u c : ZMod (2 ^ k)} (hu : u ^ 2 = 1) (hc : c ^ 3 = 1 ∨ c ^ 3 = u) :
     c = 1 ∨ c = u := by
   rcases Nat.eq_zero_or_pos k with rfl | hk0
@@ -320,7 +316,7 @@ theorem eq_of_cube {u c : ZMod (2 ^ k)} (hu : u ^ 2 = 1) (hc : c ^ 3 = 1 ∨ c ^
   have hxc : (ZMod.cast (c * v) : ZMod 2) = 1 := by
     have h := congrArg (castTwo hk) hx3
     rw [map_pow, map_one] at h
-    exact cube_eq_one_F2 _ h
+    exact eq_one_of_cube _ h
   have hx : c * v = 1 :=
     (pow_eq_one_iff_of_coprime (Nat.Coprime.pow_right (k - 1) (by norm_num : Nat.Coprime 3 2))).1
       ⟨hx3, pow_two_pow_eq_one_of_cast hk hxc⟩

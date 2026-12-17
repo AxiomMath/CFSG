@@ -57,6 +57,7 @@ public import CFSG.RankThree.PartOne.FOC.CompCommutator
 public import CFSG.RankThree.PartOne.KC.OrthogonalAnchoredGeneration
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -149,26 +150,6 @@ namespace CFSG.StandardType
 open CFSG.ClassicalGroups.Orthogonal.UnitaryOmega CFSG.ClassicalInvolution.PhanDn
   CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.LieType.BorelTits
 
-private theorem center_eq_bot_of_simple_of_perfect {Q : Type*} [Group Q]
-    (hs : IsSimpleGroup Q) (hp : Group.IsPerfect Q) : Subgroup.center Q = ⊥ := by
-  have hcomm : commutator Q = ⊤ := by
-    rw [commutator_def]
-    exact Group.IsPerfect.commutator_eq_top
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    have hab : commutator Q = ⊥ := by
-      rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro a _
-      rw [Subgroup.mem_centralizer_iff]
-      intro b _
-      exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b)
-    have htop : (⊤ : Subgroup Q) = ⊥ := hcomm.symm.trans hab
-    obtain ⟨a, b, hab'⟩ := (IsSimpleGroup.toNontrivial (G := Q)).exists_pair_ne
-    exact hab' ((Subgroup.mem_bot.mp (htop ▸ Subgroup.mem_top a)).trans
-      (Subgroup.mem_bot.mp (htop ▸ Subgroup.mem_top b)).symm)
-
 private theorem assembly_isQuasisimple_of_simple_of_perfect {Q : Type*} [Group Q]
     (hs : IsSimpleGroup Q) (hp : Group.IsPerfect Q) : CFSG.Assembly.IsQuasisimple Q := by
   have hcomm : commutator Q = ⊤ := by
@@ -176,7 +157,7 @@ private theorem assembly_isQuasisimple_of_simple_of_perfect {Q : Type*} [Group Q
     exact Group.IsPerfect.commutator_eq_top
   have := hs
   exact ⟨hcomm, ((QuotientGroup.quotientMulEquivOfEq
-    (center_eq_bot_of_simple_of_perfect hs hp)).trans
+    (center_eq_bot_of_simple_perfect' hs hp)).trans
       (QuotientGroup.quotientBot (G := Q))).isSimpleGroup⟩
 
 variable {G : Type} [Group G] [Finite G] {f : ℕ} {F K : Type} [Field F] [Field K] [Algebra F K]
@@ -602,7 +583,7 @@ private theorem center_map_eq_bot_of_simple_of_perfect {X : Type*} [Group X] {H 
   let e : ↥H ≃* ↥(H.map κ) := Subgroup.equivMapOfInjective H κ hκ
   have := hs
   have := hp
-  exact center_eq_bot_of_simple_of_perfect e.symm.isSimpleGroup
+  exact center_eq_bot_of_simple_perfect' e.symm.isSimpleGroup
     (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective)
 
 private theorem lab_eq_twD_four_one {lab : CFSG.Assembly.LargeEvenLabel}
@@ -986,7 +967,7 @@ theorem GGSecFiveRouteCfg.isComponentOf_ggBlockComm_centralizer_of_qTwoOrth_four
       (Subgroup.centralizer ({w * x * w⁻¹} : Set G)) := by
     have h := (hS3.2.2.2.1.2.1 : CFSG.Assembly.IsSubnormal L
       (Subgroup.centralizer ({x} : Set G))).map (MulAut.conj w).toMonoidHom
-    rw [CFSG.centralizer_singleton_map, MulAut.conj_apply] at h
+    rw [map_centralizer_singleton_eq, MulAut.conj_apply] at h
     exact h
   have hdP : ∀ i : Fin (4 - 1),
       eta ⟨d₀, hd₀B⟩ ((π.trans (Equiv.swap i0 ca)) i.castSucc) = 1 ↔
@@ -1066,7 +1047,7 @@ theorem GGSecFiveRouteCfg.isComponentOf_ggBlockComm_centralizer_of_qTwoOrth_four
   obtain ⟨-, hJd₀⟩ := ggPComponent_eq_of_oddRadical_of_SL2_of_pGroup ψ lam hlam t ht hψt hA hJA
     hJ hpJ hJZ hxA hx3 hxc hodd hQ₁J hQ₂J hQ₂ hCQ₂ hC hCp hQ₁C
   have hfin := isComponentOf_map_conj_aux hJd₀ g
-  rw [hJblk, ggBlockComm_map_conj hg hτ, hτS, CFSG.centralizer_singleton_map] at hfin
+  rw [hJblk, ggBlockComm_map_conj hg hτ, hτS, map_centralizer_singleton_eq] at hfin
   have hgd : (MulAut.conj g) d₀ = d := by
     rw [MulAut.conj_apply, hd₀_def]
     group

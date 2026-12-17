@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGMaxRankJModel
 public import CFSG.HardMathSupport.Meierfrankenfeld.Proving.E7Curtis.E7Arith
 public import CFSG.LocalAnalysis.StandardType.GGTBJE7LeviEnnModel
 public import CFSG.LocalAnalysis.StandardType.GGTBJE7LeviDatum
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -46,7 +47,7 @@ private theorem exists_conj_torusPow_range_e7
     MonoidHom.ext fun _ => rfl
   rw [hcomp, hhom, ← Subgroup.map_map, hA, Subgroup.map_map, ← hg, Subgroup.map_map]
   exact congrArg (fun h => E.map h)
-    (MonoidHom.ext fun x => congr_conj (MulAut.conj g) x)
+    (MonoidHom.ext fun x => congr_conj' (MulAut.conj g) x)
 
 private theorem largeEvenLabelAll_torusLift_e7Split
     {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpn : p ∣ 2 ^ n - 1) :
@@ -206,9 +207,9 @@ theorem e7Split_frame
   have hC : Tag.E7.cartan = CartanMatrix.E 7 := cartanE_eq 7
   have hM : CFSG.LieType.RootSystem.coxeterMatrix
       (CFSG.LieType.Chevalley.isFiniteType_cartan .E7) = CoxeterMatrix.E₇ :=
-    FrameRoute.coxeterE7_eq.symm
+    pnx_hmat_E7.symm
   have hCsymm : (Tag.E7.cartan).IsSymm := hC.symm ▸ CartanMatrix.E_isSymm 7
-  obtain ⟨l⟩ := E8SplitTorus.exists_rootValue_equiv (K := K)
+  obtain ⟨l⟩ := exists_unitValue_equiv (K := K)
   let φ := E7SplitTorus.coordHom (K := K)
   let E := TableBExc.torusPow .E7 K p
   have hnformula : ∀ k (a : Fin Tag.E7.rank → Kˣ),
@@ -230,7 +231,7 @@ theorem e7Split_frame
     have hpos : 1 < Nat.card K := Finite.one_lt_card
     exact ⟨k - 1, by omega⟩
   have hdetq : IsUnit ((Tag.E7.cartan.det : ℤ) : ZMod (Nat.card K - 1)) := by
-    rw [det_cartan_E7]
+    rw [CFSG.LieType.Chevalley.det_cartan_E7]
     simpa using (ZMod.isUnit_iff_coprime 2 (Nat.card K - 1)).mpr
       (Nat.coprime_two_left.mpr hm)
   obtain ⟨B, hCB', hBC'⟩ := exists_int_matrix_inverse_mod_of_isUnit_det Tag.E7.cartan hdetq

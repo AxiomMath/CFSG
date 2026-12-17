@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64Q
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

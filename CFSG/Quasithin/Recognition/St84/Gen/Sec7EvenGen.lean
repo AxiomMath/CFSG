@@ -9,6 +9,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.L2CoreNatural
 import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -152,7 +153,7 @@ theorem card_Q_inf_gen (hc : CharTwoStab (V := V) (G := G)) (hs : IsSingularity 
       rw [← pow_add, show X.n 0 + 2 * X.n 0 = 3 * X.n 0 by ring]
       exact h
     exact Nat.eq_of_mul_eq_mul_right (pow_pos (by norm_num) _) h'
-  have hsecond := CFSG.Quasithin.SzR1.MNU.Norm.relIndex_sup_eq_of_le_normalizer
+  have hsecond := relIndex_sup_of_le_normalizer_ctl
     (D := X.Q 1) (T := X.Q 0) hnorm
   rw [hsup] at hsecond
   have hrel1 : (X.Q 1).relIndex (X.Q 0) = 2 ^ X.n 0 := by

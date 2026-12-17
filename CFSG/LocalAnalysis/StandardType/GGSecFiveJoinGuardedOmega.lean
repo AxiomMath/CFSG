@@ -53,7 +53,7 @@ theorem card_eq_two_of_guarded_component_of_linearBlock
     (componentEquivStatedSLOfMulEquiv e hC).trans
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m E).symm
   have hmodel : LieModel (C ⧸ Subgroup.center C) .PSL m 2 f :=
-    CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2.lieModel_centerQuotient_of_equiv_SL_c2
+    HardMathSupport.Dickson.Sec6.lieModel_centerQuotient_of_equiv_SL
       hadm hcard ec
   obtain ⟨lab, -, R, _, I, F0, theta, -, -, hguard, hmarked⟩ :=
     largeEvenMarking_exists_markedModel hmark
@@ -166,8 +166,8 @@ theorem fixed_omega_block_of_guarded_component
   classical
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let M : Matrix ι ι K := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
-  have hM : IsUnit M.det := TableC.polarGram_isUnit_det Φ hΦ
-  have hMt : Matrix.transpose M = M := TableC.polarGram_transpose Φ
+  have hM : IsUnit M.det := polarGram_isUnit_det Φ hΦ
+  have hMt : Matrix.transpose M = M := nbrpom_polar_matrix_transpose_eq Φ
   have hS : ∀ s ∈ ({b} : Set (GL ι K)), ∀ s' ∈ ({b} : Set (GL ι K)), Commute s s' := by
     intro s hs s' hs'
     have hs0 := Set.mem_singleton_iff.mp hs
@@ -181,7 +181,7 @@ theorem fixed_omega_block_of_guarded_component
     have hs0 := Set.mem_singleton_iff.mp hs
     subst s
     have hg : ∀ v : ι → K, Φ (Matrix.mulVec (b : Matrix ι ι K) v) = Φ v :=
-      CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega hb
+      LieType.Steinberg.preserves_of_mem_statedOmega hb
     have h := CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.gram_invariant (Q := Φ) hg
     simpa [M, Matrix.map_id,
       CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.polarGram_eq_toMatrix₂'] using h

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBruhat
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherParabolicData
 public import CFSG.ClassicalGroups.Alternating.Transvections
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public noncomputable section
 
@@ -320,9 +321,6 @@ theorem not_spOrth_of_ne_of_rank_one (hr : r = 1) {L M : SpPoint r K} (hLM : L �
     SymplecticFlag.pairedSympForm_nondegenerate finrank_standard hiso
   omega
 
-theorem single_ne_zero (x : Fin r ⊕ Fin r) : (Pi.single x (1 : K) : Fin r ⊕ Fin r → K) ≠ 0 :=
-  fun h => one_ne_zero (α := K) (by simpa using congrFun h x)
-
 theorem symplectic_projective_orbits :
     MulAction.IsPretransitive (StatedSp r K) (SpPoint r K) ∧
     (∀ L M L' M' : SpPoint r K, L ≠ M → L' ≠ M' →
@@ -444,7 +442,8 @@ theorem symplectic_projective_primitivity (hr : 1 ≤ r) :
       rw [map_neg, LinearMap.neg_apply, pairedSympForm_isAlt.neg_eq, huv]
     have hZ : finrank K ((pairedSympForm K r).orthogonal (span K {u, -v})) + 2 = 2 * r := by
       rw [← finrank_standard (r := r) (K := K)]
-      exact pairedSympForm_isAlt.finrank_orthogonal_span_pair_add_two hfe
+      exact pairedSympForm_isAlt.finrank_orthogonal_span_pair_add_two
+        (LinearMap.BilinForm.IsAlt.isUnit_apply_of_apply_eq_one pairedSympForm_isAlt hfe).ne_zero
     obtain ⟨n, hnZ, hn0⟩ : ∃ n ∈ (pairedSympForm K r).orthogonal (span K {u, -v}), n ≠ 0 :=
       Submodule.exists_mem_ne_zero_of_ne_bot (fun h => by
         rw [h, finrank_bot] at hZ
@@ -510,7 +509,7 @@ theorem exists_scalar_of_forall_smul_eq {g : StatedSp r K} (h : ∀ L : SpPoint 
       Matrix.scalar (Fin r ⊕ Fin r) a := by
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     have := LinearMap.congr_fun ha v
     change spAct g v = _ at this
     rw [spAct, mulVecLin_apply] at this

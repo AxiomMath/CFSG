@@ -80,7 +80,7 @@ theorem odd_E6_graph_coset_fixed_no_normal_even_SL2
   have hxG : x ∈ adjointGroup TwistTag.E6.tag k :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag k b).1
   have hdb : baseChangeGL ι (rootDiagUnit TwistTag.E6.tag a) = rootDiagUnit TwistTag.E6.tag b :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hPι : baseChangeGL ι (diagramMap TwistTag.E6 F) = P := baseChangeGL_diagramMap ι TwistTag.E6
   have hxconj : ∀ h : adjointGroup TwistTag.E6.tag F,
       x * P * baseChangeGL ι (h : ModGL TwistTag.E6.tag F) * (x * P)⁻¹ =
@@ -252,7 +252,7 @@ theorem odd_twisted_E6_outer_fixed_no_normal_even_SL2
     hHG hgH
   have hbG := (exceptional_Lang_adjoint_diagonal_lift TwistTag.E6.tag k b).1
   have hxG : x ∈ adjointGroup TwistTag.E6.tag k := mul_mem hgG hbG
-  have hdb : baseChangeGL ι D = rootDiagUnit TwistTag.E6.tag b := baseChangeGL_rootDiagUnit ι _
+  have hdb : baseChangeGL ι D = rootDiagUnit TwistTag.E6.tag b := SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι _
   have hPι : baseChangeGL ι (diagramMap TwistTag.E6 F) = P := baseChangeGL_diagramMap ι TwistTag.E6
   have hxconj : ∀ h : graphFixedRootGroup TwistTag.E6 F σ.toRingHom,
       x * P * baseChangeGL ι (h : ModGL TwistTag.E6.tag F) * (x * P)⁻¹ =

@@ -78,16 +78,6 @@ theorem exists_sylow_map_subtype_eq {G : Type*} [Group G] {H P : Subgroup G} (hP
   refine ⟨hp.toSylow hidx, ?_⟩
   rw [IsPGroup.toSylow_coe, hP', Subgroup.subgroupOf_map_subtype, inf_of_le_left hPH]
 
-theorem eq_one_of_mem_odd_of_pow_two_pow {H : Type*} [Group H] {Z : Subgroup H}
-    (hZodd : Odd (Nat.card Z)) {x : H} (hx : x ∈ Z) {j : ℕ} (hxj : x ^ 2 ^ j = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hxj
-  have h2 : orderOf x ∣ Nat.card Z := by
-    rw [← Subgroup.orderOf_mk x hx]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ j) (Nat.card Z) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hZodd)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 theorem units_eq_neg_one_of_orderOf_eq_two {K : Type*} [Field K] {x : Kˣ} (hx : orderOf x = 2) :
     x = -1 := by
   have h2 : x ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
@@ -100,16 +90,6 @@ theorem units_eq_neg_one_of_orderOf_eq_two {K : Type*} [Field K] {x : Kˣ} (hx :
   rcases mul_self_eq_one_iff.mp hK with h | h
   · exact absurd (Units.ext h) h1
   · exact Units.ext (by rw [h, Units.val_neg, Units.val_one])
-
-theorem exists_orderOf_eq_of_dvd_natCard {α : Type*} [Group α] [Finite α] [IsCyclic α] {d : ℕ}
-    (hd : d ∣ Nat.card α) : ∃ a : α, orderOf a = d := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := α)
-  have hpos : 0 < Nat.card α := Nat.card_pos
-  obtain ⟨e, he⟩ := hd
-  have he0 : e ≠ 0 := by rintro rfl; rw [mul_zero] at he; omega
-  refine ⟨g ^ e, ?_⟩
-  rw [orderOf_pow_of_dvd he0 ⟨d, by rw [hg, he, mul_comm]⟩, hg, he,
-    Nat.mul_div_cancel _ (Nat.pos_of_ne_zero he0)]
 
 theorem semidihedral_sup_zpowers {P : Type*} [Group P] {m : ℕ} (hm : 2 ≤ m) {h t : P}
     (hh : orderOf h = 2 ^ (m + 1)) (ht : t ^ 2 = 1) (hconj : t * h * t⁻¹ = h ^ (2 ^ m - 1)) :

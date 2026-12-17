@@ -2,6 +2,8 @@ module
 
 public import CFSG.Dihedral.Glauberman.DicksonMaxSubfield
 public import CFSG.Dihedral.Glauberman.DicksonMaxTraceField
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -43,7 +45,7 @@ theorem trace_cond_of_pow_matrix {A : Matrix (Fin 2) (Fin 2) F} (hdet : A.det = 
     {ε : F} (hA : A ^ (n + 1) = ε • 1) :
     (chAB A.trace n).1 = 0 ∨ A.trace ^ 2 = 4 := by
   have hCH : A * A = A.trace • A - 1 := by
-    have := TraceField.sq_eq_trace_smul_sub A
+    have := cayley_hamilton_two A
     rwa [hdet, one_smul] at this
   have hpow := pow_succ_eq_chAB hCH n
   by_cases ha : (chAB A.trace n).1 = 0
@@ -103,40 +105,6 @@ theorem mem_of_sq_eq_four {K₀ : Subfield F} {t : F} (h : t ^ 2 = 4) : t ∈ K�
 
 theorem pow_lift {A : SL(2, F)} {n : ℕ} (h : mk A ^ n = 1) : A ^ n = 1 ∨ A ^ n = -1 := by
   rwa [← map_pow, mk_eq_one_iff] at h
-
-theorem eq_one_or_neg_of_mul_self (h2 : (2 : F) ≠ 0) {B : SL(2, F)} (hB : B * B = 1) :
-    B = 1 ∨ B = -1 := by
-  have hdet : (B : Matrix (Fin 2) (Fin 2) F).det = 1 := B.2
-  have hCH := TraceField.sq_eq_trace_smul_sub (B : Matrix (Fin 2) (Fin 2) F)
-  rw [hdet, one_smul] at hCH
-  have hB' : (B : Matrix (Fin 2) (Fin 2) F) * B = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, hB, Matrix.SpecialLinearGroup.coe_one]
-  rw [hB'] at hCH
-  have htB : (B : Matrix (Fin 2) (Fin 2) F).trace • (B : Matrix (Fin 2) (Fin 2) F) =
-      (2 : F) • (1 : Matrix (Fin 2) (Fin 2) F) := by
-    rw [two_smul]
-    exact (eq_sub_iff_add_eq.mp hCH).symm
-  have ht : (B : Matrix (Fin 2) (Fin 2) F).trace ≠ 0 := by
-    intro h0
-    rw [h0, zero_smul] at htB
-    have h00 := congrFun (congrFun htB 0) 0
-    rw [Matrix.zero_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h00
-    exact h2 h00.symm
-  have hBl : (B : Matrix (Fin 2) (Fin 2) F) = (2 / (B : Matrix (Fin 2) (Fin 2) F).trace) • 1 := by
-    rw [div_eq_inv_mul, mul_smul, ← htB, smul_smul, inv_mul_cancel₀ ht, one_smul]
-  generalize 2 / (B : Matrix (Fin 2) (Fin 2) F).trace = l at hBl
-  have hl2 : l ^ 2 = 1 := by
-    rw [hBl, Matrix.det_smul, Matrix.det_one, Fintype.card_fin, mul_one] at hdet
-    exact hdet
-  have hl' : (l - 1) * (l + 1) = 0 := by linear_combination hl2
-  rcases mul_eq_zero.mp hl' with h | h
-  · left
-    apply Subtype.ext
-    rw [hBl, show l = 1 by linear_combination h, one_smul, Matrix.SpecialLinearGroup.coe_one]
-  · right
-    apply Subtype.ext
-    rw [hBl, show l = -1 by linear_combination h, Matrix.SpecialLinearGroup.coe_neg,
-      Matrix.SpecialLinearGroup.coe_one, neg_smul, one_smul]
 
 theorem lift_involution (h2 : (2 : F) ≠ 0) {A : SL(2, F)} (ha2 : mk A * mk A = 1)
     (ha1 : mk A ≠ 1) : A * A = -1 := by

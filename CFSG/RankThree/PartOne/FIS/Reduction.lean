@@ -3,6 +3,8 @@ module
 public import CFSG.Fischer.Classification.Basic.Trichotomy
 public import CFSG.Fischer.Classification.Basic.Covering
 public import CFSG.RankThree.PartOne.FIS.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -210,7 +212,7 @@ theorem centralizer_eq_bot_of_minimal {X : Type} [Group X] {E : Set X} (hP : Pai
     rw [Subgroup.mem_centralizer_iff] at hc ⊢
     intro n hn
     have hn' : g⁻¹ * n * g ∈ N := by simpa using hNn.conj_mem n hn g⁻¹
-    have := (conj_comm_iff g (g⁻¹ * n * g) c).2 (hc _ hn')
+    have := (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff g (g⁻¹ * n * g) c).2 (hc _ hn')
     rw [show g * (g⁻¹ * n * g) * g⁻¹ = n by group] at this
     exact this⟩
   obtain ⟨M, hMn, hMC, hMbot, hMmin⟩ := CFSG.exists_minimal_normal_le _ hCn hCbot

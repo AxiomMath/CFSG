@@ -23,7 +23,6 @@ import CFSG.Quasithin.Background.B1More13Defs
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B5FinOut
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B69E22Pre
 import CFSG.Quasithin.Background.B69Final
 import CFSG.Quasithin.Background.B69Iso
@@ -42,8 +41,7 @@ import CFSG.Quasithin.Background.InternalSecB4
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 import CFSG.Quasithin.EmptyFaithfulMultiple.InputD15Proof
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +60,7 @@ theorem uc22mc_pCoreOf_le_T (D : Data G) {L : Subgroup G} (hLM : L ≤ D.M)
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLM)
     (hN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)).trans ?_
-  exact uc22p22e_pCoreOf_le_T D
+  exact uc22p22c_pCoreOf_le_T D
 
 theorem uc22mc_conj_mem_jOf (D : Data G) {L : Subgroup G} (hLM : L ≤ D.M)
     (hN : D.M ≤ normalizer (L : Set G)) (hJL : ⁅jOf D.T, L⁆ ≤ pCoreOf 2 L) {y : G}
@@ -94,20 +92,6 @@ theorem uc22mc_le_normalizer_proofE (D : Data G) {L : Subgroup G} (hLM : L ≤ D
   uc22mc_mem_normalizer_proofE D (uc22mc_conj_mem_jOf D hLM hN hJL hy)
     (fun x hx => by simpa using uc22mc_conj_mem_jOf D hLM hN hJL (L.inv_mem hy) x hx)
 
-omit [Finite G] in
-theorem uc22mc_conj_mem_centralizer {E : Subgroup G} {y c : G}
-    (hy : y ∈ normalizer (E : Set G)) (hc : c ∈ centralizer (E : Set G)) :
-    y * c * y⁻¹ ∈ centralizer (E : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro e he
-  have he' : y⁻¹ * e * y ∈ E := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy) e).mp he
-    simpa using this
-  have h := Subgroup.mem_centralizer_iff.mp hc _ he'
-  calc e * (y * c * y⁻¹) = y * ((y⁻¹ * e * y) * c) * y⁻¹ := by group
-    _ = y * (c * (y⁻¹ * e * y)) * y⁻¹ := by rw [h]
-    _ = y * c * y⁻¹ * e := by group
-
 theorem uc22mc_inf_centralizer_le_pCoreOf (D : Data G) {L : Subgroup G} (hLM : L ≤ D.M)
     (hN : D.M ≤ normalizer (L : Set G)) (hsimple : IsSimpleGroup (Bar2 L))
     (hU1 : D.U ⊓ centralizer (L : Set G) = ⊥) (hLE : L ≤ normalizer (proofE D : Set G)) :
@@ -116,7 +100,7 @@ theorem uc22mc_inf_centralizer_le_pCoreOf (D : Data G) {L : Subgroup G} (hLM : L
   have hNn : ((L ⊓ centralizer (proofE D : Set G)).subgroupOf L).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    refine ⟨?_, uc22mc_conj_mem_centralizer (hLE g.2) hn.2⟩
+    refine ⟨?_, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLE g.2) hn.2⟩
     exact L.mul_mem (L.mul_mem g.2 n.2) (L.inv_mem g.2)
   have hmapn := hNn.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (QuotientGroup.mk'_surjective _)
   rcases hmapn.eq_bot_or_eq_top with hbot | htop
@@ -131,7 +115,7 @@ theorem uc22mc_inf_centralizer_le_pCoreOf (D : Data G) {L : Subgroup G} (hLM : L
     apply uc22main1_Z_ne_bot D
     rw [eq_bot_iff, ← hU1]
     intro z hz
-    refine Subgroup.mem_inf.mpr ⟨uc22main1_Z_le_U D hz, ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨Data.Z_le_U D hz, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     have hl1 : QuotientGroup.mk' (CFSG.pCore 2 ↥L) ⟨l, hl⟩ ∈
@@ -167,7 +151,7 @@ theorem uc22mc_le_normalizer_proofS_of_comm_le (D : Data G) {L : Subgroup G} (hL
       have hsT : s ∈ D.T := hs.1
       have hsC : s ∈ centralizer (proofE D : Set G) := hs.2
       have hc1 : y * s * y⁻¹ ∈ centralizer (proofE D : Set G) :=
-        uc22mc_conj_mem_centralizer (hLE hy) hsC
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLE hy) hsC
       have hsN : s ∈ normalizer (L : Set G) := hN (D.sylowM.le hsT)
       have hcomm : ⁅y, s⁆ ∈ L ⊓ centralizer (proofE D : Set G) := by
         refine ⟨?_, ?_⟩
@@ -190,7 +174,7 @@ theorem uc22mc_le_normalizer_proofS_of_comm_le (D : Data G) {L : Subgroup G} (hL
   · rw [Subgroup.mem_normalizer_iff]
     have key : ∀ y ∈ D.T, ∀ s ∈ proofS D, y * s * y⁻¹ ∈ proofS D := fun y hy s hs =>
       ⟨D.T.mul_mem (D.T.mul_mem hy hs.1) (D.T.inv_mem hy),
-        uc22mc_conj_mem_centralizer (hTE hy) hs.2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hTE hy) hs.2⟩
     intro s
     refine ⟨fun hs => key t ht s hs, fun hs => ?_⟩
     have := key t⁻¹ (D.T.inv_mem ht) _ hs
@@ -212,7 +196,7 @@ theorem uc22mc_le_normalizer_proofS_of_core (D : Data G) {X R : Subgroup G} (hTX
     intro y hy
     rw [Subgroup.mem_normalizer_iff]
     have key : ∀ g ∈ X, ∀ c ∈ Y, g * c * g⁻¹ ∈ Y := fun g hg c hc =>
-      ⟨X.mul_mem (X.mul_mem hg hc.1) (X.inv_mem hg), uc22mc_conj_mem_centralizer (hXE hg) hc.2⟩
+      ⟨X.mul_mem (X.mul_mem hg hc.1) (X.inv_mem hg), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hXE hg) hc.2⟩
     intro c
     refine ⟨fun hc => key y hy c hc, fun hc => ?_⟩
     have := key y⁻¹ (X.inv_mem hy) _ hc
@@ -226,35 +210,5 @@ theorem uc22mc_le_normalizer_proofS_of_core (D : Data G) {X R : Subgroup G} (hTX
     · exact fun c hc => ⟨hTX hc.1, hc.2⟩
   rw [← hYS]
   exact hXY
-
-omit [Finite G] in
-theorem uc22mc_isPGroup_of_le_sup {N T Y : Subgroup G} (hTN : T ≤ normalizer (N : Set G))
-    (hT : IsPGroup 2 ↥T) (hYS : Y ≤ N ⊔ T) (hYN : IsPGroup 2 ↥(Y ⊓ N)) : IsPGroup 2 ↥Y := by
-  intro y
-  have hNS : (N.subgroupOf (N ⊔ T)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-      (sup_le Subgroup.le_normalizer hTN)
-  have hyS : (y : G) ∈ N ⊔ T := hYS y.2
-  have hyS' : (⟨y, hyS⟩ : ↥(N ⊔ T)) ∈ N.subgroupOf (N ⊔ T) ⊔ T.subgroupOf (N ⊔ T) := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-    exact Subgroup.mem_top _
-  obtain ⟨n, hn, t, ht, hnt⟩ := (Subgroup.mem_sup_of_normal_left
-    (s := N.subgroupOf (N ⊔ T)) (t := T.subgroupOf (N ⊔ T))).1 hyS'
-  obtain ⟨l, hl⟩ := hT ⟨(t : G), Subgroup.mem_subgroupOf.mp ht⟩
-  have hl' : t ^ 2 ^ l = 1 := Subtype.ext (by simpa using congrArg Subtype.val hl)
-  set π := QuotientGroup.mk' (N.subgroupOf (N ⊔ T)) with hπ
-  have hn1 : π n = 1 := (QuotientGroup.eq_one_iff n).mpr hn
-  have hπy : π ⟨y, hyS⟩ = π t := by
-    rw [← hnt, map_mul, hn1, one_mul]
-  have hpow : π (⟨y, hyS⟩ ^ 2 ^ l) = 1 := by rw [map_pow, hπy, ← map_pow, hl', map_one]
-  have hmemN : ((⟨y, hyS⟩ : ↥(N ⊔ T)) ^ 2 ^ l : ↥(N ⊔ T)) ∈ N.subgroupOf (N ⊔ T) :=
-    (QuotientGroup.eq_one_iff _).mp hpow
-  have hyN : (y : G) ^ 2 ^ l ∈ N := by
-    have := Subgroup.mem_subgroupOf.mp hmemN
-    simpa using this
-  obtain ⟨m, hm⟩ := hYN ⟨(y : G) ^ 2 ^ l, Y.pow_mem y.2 _, hyN⟩
-  have hm' : ((y : G) ^ 2 ^ l) ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-  refine ⟨l + m, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, pow_add, pow_mul, hm', Subgroup.coe_one]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch210Rec
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch210Sec
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch210Orbit
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

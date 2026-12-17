@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Representations.DadeSignalizersCanonicalNormalHall
 import Mathlib.CategoryTheory.Category.Init
 import Mathlib.Tactic.ContinuousFunctionalCalculus
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson
 
@@ -33,7 +35,7 @@ theorem index_subgroupOf_commutator : ((⁅S, S⁆ : Subgroup G).subgroupOf S).i
   rwa [natCard_subgroupOf hp.le_left_W₁] at h
 
 theorem le_commutator_W₂ : W₂ ≤ ⁅S, S⁆ := by
-  have := normal_subgroupOf_commutator_self S
+  have := normal_commutator_subgroupOf S
   have hcop : (Nat.card (W₂.subgroupOf S)).Coprime ((⁅S, S⁆ : Subgroup G).subgroupOf S).index := by
     rw [hp.index_subgroupOf_commutator, natCard_subgroupOf hp.le_left_W₂]
     exact hp.coprime_natCard.symm

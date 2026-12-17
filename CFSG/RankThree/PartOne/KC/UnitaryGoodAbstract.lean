@@ -196,9 +196,9 @@ theorem commutator_core_plane {p : ℕ} (hp : p.Prime) (B H J A : Subgroup Γ) (
   have hbH : b ∈ H := hAH hb
   have hbCB : b ∈ CB :=
     ⟨hHB hbH, Subgroup.mem_centralizer_singleton_iff.mpr (hAcomm b hb a haA)⟩
-  have hsCB : s ∈ CB := inSubgroup_core_le p CB hs
-  have hs' : b * s * b⁻¹ ∈ S := conj_mem_inSubgroup_core p CB hbCB hs
-  have hs'CB : b * s * b⁻¹ ∈ CB := inSubgroup_core_le p CB hs'
+  have hsCB : s ∈ CB := KCSpComm.inSubgroup_core_le p CB hs
+  have hs' : b * s * b⁻¹ ∈ S := KCSpComm.conj_mem_inSubgroup_core p CB hbCB hs
+  have hs'CB : b * s * b⁻¹ ∈ CB := KCSpComm.inSubgroup_core_le p CB hs'
   set c := s⁻¹ * (b * s * b⁻¹) with hc
   have hcS : c ∈ S := mul_mem (inv_mem hs) hs'
   have hcH : c ∈ H := by

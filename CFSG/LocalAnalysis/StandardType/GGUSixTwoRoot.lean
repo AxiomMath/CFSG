@@ -20,7 +20,7 @@ theorem exists_twoGroup_lift {L' : Type} [Group L'] [Finite L'] {A : Subgroup (M
     (hUbA : ∀ a' ∈ A.map (qAutHom L'), ∀ u ∈ Ub, a' u ∈ Ub) :
     ∃ U : Subgroup L', U ≤ LargeEvenLayer (ggFix a) ∧ U ≠ ⊥ ∧ IsPGroup 2 U ∧
       ∀ a' ∈ A, ∀ u ∈ U, a' u ∈ U := by
-  have hmap := layer_map_eq (π := qmk L') qmk_surjective qmk_ker_le_center (qAutHom_compat a)
+  have hmap := layer_map_eq (π := qmk L') qmk_surjective qmk_ker_le_center (qAutHom_mk a)
   have hlift : ∀ xb ∈ LargeEvenLayer (ggFix (qAutHom L' a)),
       ∃ x ∈ LargeEvenLayer (ggFix a), qmk L' x = xb := fun xb hxb => by
     rw [← hmap] at hxb
@@ -82,7 +82,7 @@ theorem ggIOneUnitaryDvdRootSixTwo_holds :
     rintro - ⟨a₁, hend₁, hns₁⟩
     rcases hS45 with h5 | h4
     ·
-      have hc : ∀ l, qAutHom L' a₀ (qmk L' l) = qmk L' (a₀ l) := qAutHom_compat a₀
+      have hc : ∀ l, qAutHom L' a₀ (qmk L' l) = qmk L' (a₀ l) := qAutHom_mk a₀
       have hmapE := layer_map_eq (π := qmk L') qmk_surjective qmk_ker_le_center hc
       have hψeq : ψb.comp (qmk L') = ψ := MonoidHom.ext hψbmk
       refine not_largeEvenSmall_of_map_big ψ _ ?_

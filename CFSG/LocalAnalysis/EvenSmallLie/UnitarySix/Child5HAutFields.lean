@@ -105,7 +105,7 @@ theorem Λ_comm_CA₄_of (hΘ : ThetaSpec t e Θ)
       _ = (s * l) * a * (l⁻¹ * x) * x⁻¹ * a⁻¹ * s⁻¹ := by rw [hls, hxl]
       _ = s * (l * a * l⁻¹ * a⁻¹) * s⁻¹ := by group
   rw [key]
-  exact mem_sup_left ((mem_normalizer_iff.mp (d_Sig_le_NA₃ hs) _).mp (mul_mem hla (inv_mem ha)))
+  exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp (d_Sig_le_NA₃ hs) _).mp (mul_mem hla (inv_mem ha)))
 
 theorem center_CA₄_of (hΘ : ThetaSpec t e Θ)
     (hdec : ∀ y ∈ autT, y ∈ centralizer (chA4.grp : Set (Equiv.Perm (Fin 693))) →
@@ -137,7 +137,7 @@ theorem center_CA₄_of (hΘ : ThetaSpec t e Θ)
       have h3 : ⁅s, s'⁆ = (s * (a * (s' * a⁻¹ * s'⁻¹)) * s⁻¹)⁻¹ * ⁅s * a * x, s'⁆ := by
         rw [key, inv_mul_cancel_left]
       rw [h3]
-      exact mul_mem (inv_mem (mem_sup_left hf)) h1
+      exact mul_mem (inv_mem (Subgroup.mem_sup_left hf)) h1
     have h4 : ⁅s, s'⁆ ∈ (sec3DData e t).A₃ := by
       have hL : ⁅s, s'⁆ ∈ L := by
         rw [commutatorElement_def]
@@ -160,7 +160,7 @@ theorem center_CA₄_of (hΘ : ThetaSpec t e Θ)
     rw [one_mul, pow_three, pow_three]
     group
   rw [e3]
-  exact mul_mem (mem_sup_left (mul_mem (mul_mem ha hxa) hxxa)) (mem_sup_right hx3)
+  exact mul_mem (Subgroup.mem_sup_left (mul_mem (mul_mem ha hxa) hxxa)) (Subgroup.mem_sup_right hx3)
 
 end Dec
 

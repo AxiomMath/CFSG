@@ -34,6 +34,15 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Re
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwoF
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294KDOutTwE6
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -101,8 +110,8 @@ theorem mem_normalizer_of_pow_three_pow_k {C J : Subgroup X} (hJ : CFSG.Open.IsC
     intro i
     fin_cases i
     · exact hA5
-    · exact nonempty_a5_map (MulAut.conj g) hA5
-    · exact nonempty_a5_map (MulAut.conj (g ^ 2)) hA5
+    · exact a5Center_map (MulAut.conj g) hA5
+    · exact a5Center_map (MulAut.conj (g ^ 2)) hA5
   have h60 := sixty_pow_dvd_of_pairwise_commute H hcomm (fun i => (hH i).1) hA5'
   rw [show Fintype.card (Fin 3) = 3 by rfl] at h60
   exact h5 ((pow_dvd_pow_of_dvd (by norm_num : 5 ∣ 60) 3).trans
@@ -125,7 +134,7 @@ theorem commutator_mul_comm_of_three_group_k {A' R : Subgroup X} [Finite A'] {m 
     (MulAut.congr e).toMonoidHom.comp ((autQuotCenter ↥R).comp (conjAutOfNormalizes R A' hnorm))
   have hrange : Nat.card ψ.range ∣ 3 := by
     refine dvd_three_of_dvd_pow_of_dvd_120 (m := m) ((Subgroup.card_range_dvd ψ).trans hA') ?_
-    rw [← card_mulAut_alternatingGroup_five_k]
+    rw [← RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five]
     exact Subgroup.card_subgroup_dvd_card _
   have hcomm : ∀ p q : ψ.range, p * q = q * p := by
     rcases (Nat.dvd_prime Nat.prime_three).1 hrange with h1 | h3
@@ -228,10 +237,6 @@ section E6Rest
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem not_dvd_ordE6_two_k : ¬ 5 ^ 3 ∣ CFSG.Open.ordE6 2 := by
-  unfold CFSG.Open.ordE6
-  norm_num
-
 theorem pow_three_eq_one_of_commute_phi0_k (hK : Nat.card K = 2) {Z₁ Z₂ : SL(6, K)}
     (hZ : ∀ M : SL(6, K), M * Z₁ = Z₁ * M → M * Z₂ = Z₂ * M → M ^ 3 = 1)
     {x : adjointGroup .E6 K} (hx0 : x * uE6Two 0 = uE6Two 0 * x)
@@ -325,7 +330,7 @@ theorem commutator_mul_comm_of_mem_psiHom_k (hK : Nat.card K = 2) {v : Fin 4 →
   have hcardA' : Nat.card A' ∣ 3 ^ 6 := hP₀card ▸ Subgroup.card_dvd_of_le inf_le_left
   have h5 : ¬ 5 ^ 3 ∣ Nat.card (adjointGroup .E6 K) := by
     rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E6, hK]
-    exact not_dvd_ordE6_two_k
+    exact FieldFiveRank.not_dvd_ordE6
   have hnorm : ∀ g ∈ A', ∀ r ∈ J, g * r * g⁻¹ ∈ J := by
     intro g hg r hr
     have hg6 : g ^ (3 ^ 6) = 1 := by
@@ -543,7 +548,7 @@ theorem map_conj_centralizer_genWord_k (h2 : (2 : K) = 0) (w : List (Fin 6))
         Subgroup.centralizer ({torusE6Two h2 (.ofAdd (wordAct w v))} :
           Set (adjointGroup .E6 K)) := by
   rw [← genWord_conj_torus h2 w v]
-  exact CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3.map_conj_centralizer _ _
+  exact map_conj_cen _ _
 
 theorem noA5Comp_centralizer_u0u3_E6_two (hK : Nat.card K = 2) {J : Subgroup (adjointGroup .E6 K)}
     (hJ : CFSG.Open.IsComponentOf J
@@ -555,7 +560,7 @@ theorem noA5Comp_centralizer_u0u3_E6_two (hK : Nat.card K = 2) {J : Subgroup (ad
     (MulAut.conj (genWord K [3, 0])) hJ
   rw [uE6Two_zero_mul_three_eq_k h2, map_conj_centralizer_genWord_k h2,
     show wordAct [3, 0] ![1, 0, 0, 1] = ![0, 1, 2, 0] by decide] at hJ'
-  exact false_of_comp_e6Two_d4t2_k hK hJ' (nonempty_a5_map _ hA5)
+  exact false_of_comp_e6Two_d4t2_k hK hJ' (a5Center_map _ hA5)
 
 theorem noA5Comp_centralizer_u0u2u3_E6_two (hK : Nat.card K = 2)
     {J : Subgroup (adjointGroup .E6 K)}
@@ -568,7 +573,7 @@ theorem noA5Comp_centralizer_u0u2u3_E6_two (hK : Nat.card K = 2)
     (MulAut.conj (genWord K [3, 0, 0])) hJ
   rw [uE6Two_zero_mul_two_mul_three_eq_k h2, map_conj_centralizer_genWord_k h2,
     show wordAct [3, 0, 0] ![1, 0, 1, 1] = ![2, 2, 2, 0] by decide] at hJ'
-  exact false_of_comp_e6Two_a2cube_k hK hJ' (nonempty_a5_map _ hA5)
+  exact false_of_comp_e6Two_a2cube_k hK hJ' (a5Center_map _ hA5)
 
 end E6Transport
 
@@ -597,7 +602,7 @@ theorem noA5_comp_of_congr_conj {S X : Type*} [Group S] [Group X] (e : S ≃* X)
     rw [map_pow, ht₁, ← map_pow, hβ, map_one, map_one]
   have hJ' := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
   rw [← fixSubgroup_congr_k, ← ht₁] at hJ'
-  exact h t₁ ht3 _ hJ' (nonempty_a5_map e hA5)
+  exact h t₁ ht3 _ hJ' (a5Center_map e hA5)
 
 end Inner
 
@@ -681,8 +686,8 @@ end FE78On
 section TwE6
 
 open CFSG.LieType.Steinberg.Adjoint CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterInAux
-  (exists_ghat conj_ghat_mem_model cocycle_mem_toralRootGroup_of_nonInner exists_model_conj_dV)
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoOuterInAux (exists_ghat
+  conj_ghat_mem_model cocycle_mem_toralRootGroup_of_nonInner)
 
 @[expose] def NoA5TwE6TwoExotic :
     Prop :=
@@ -717,7 +722,7 @@ theorem noA5Comp_twE6_two_of_exotic (hexo : NoA5TwE6TwoExotic) {K : Type} [Field
     ¬ Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃* alternatingGroup (Fin 5)) := by
   classical
   intro hA5
-  have hchar : CharP K 2 := charP_two_of_card_four hK4
+  have hchar : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK4
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   have : Finite (twistedE6RootGroup K σ) := Subtype.finite
   obtain ⟨g0, hg0C, hg0⟩ := exists_twE6Two_lang K
@@ -730,7 +735,7 @@ theorem noA5Comp_twE6_two_of_exotic (hexo : NoA5TwE6TwoExotic) {K : Type} [Field
   have h5Γ : ¬ 5 ^ 9 ∣ Nat.card ↥(⁅twE6TwoModel (AlgebraicClosure K),
       twE6TwoModel (AlgebraicClosure K)⁆ : Subgroup (ModGL Tag.E6 (AlgebraicClosure K))) := by
     rwa [← Nat.card_congr eΓ.toEquiv]
-  obtain ⟨ω₀, hω₀⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_four hK4])
+  obtain ⟨ω₀, hω₀⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_three hK4])
   set ω : (AlgebraicClosure K)ˣ := Units.map ι.toMonoidHom ω₀ with hωdef
   have hω : orderOf ω = 3 := by
     rw [hωdef, orderOf_injective (Units.map ι.toMonoidHom) (Units.map_injective ι.injective), hω₀]
@@ -748,8 +753,8 @@ theorem noA5Comp_twE6_two_of_exotic (hexo : NoA5TwE6TwoExotic) {K : Type} [Field
     obtain ⟨m', hm'M, y, hm'⟩ :=
       twE6TwoFusion_holds K hK4 σ hσ2 g0 hg0C hg0 ω hω _ (eΓ t₀).2 hs3
     have hJ' := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map eΓ hJ
-    rw [← fixSubgroup_congr_k, congr_conj_k, fixSubgroup_conj_eq_subgroupOf] at hJ'
-    exact false_of_comp_twE6Two hω h5Γ hm'M hm' hJ' (nonempty_a5_map eΓ hA5)
+    rw [← fixSubgroup_congr_k, congr_conj_eq, fixSubgroup_conj_eq_subgroupOf] at hJ'
+    exact false_of_comp_twE6Two hω h5Γ hm'M hm' hJ' (a5Center_map eΓ hA5)
   ·
     obtain ⟨ĝ, hĝ, hĝC, hĝ3, hĝδ⟩ := exists_ghat hK4 σ hσ2 hδ3 hinn
     set m : ModGL Tag.E6 (AlgebraicClosure K) := g0⁻¹ * baseChangeGL ι ĝ * g0 with hm
@@ -795,7 +800,7 @@ theorem noA5Comp_twE6_two_of_exotic (hexo : NoA5TwE6TwoExotic) {K : Type} [Field
     by_cases hnon : rootChar a e6Omega3 = 1
     ·
       exact hexo K hK4 σ hσ2 g0 hg0C hg0 m hmM hmΓ hm3 y hyG a ha3 hnon hsy _ hJm
-        (nonempty_a5_map eΓ hA5)
+        (a5Center_map eΓ hA5)
     ·
       have hprim : IsPrimitiveRoot (ω : AlgebraicClosure K) 3 :=
         IsPrimitiveRoot.coe_units_iff.2 (IsPrimitiveRoot.iff_orderOf.2 hω)
@@ -811,8 +816,8 @@ theorem noA5Comp_twE6_two_of_exotic (hexo : NoA5TwE6TwoExotic) {K : Type} [Field
         rw [hω] at this
         exact this.symm
       have hcoc := cocycle_mem_toralRootGroup_of_nonInner hmM hyG ha3 hsy hnon
-      obtain ⟨m', hm'M, hm'⟩ := exists_model_conj_dV hyG hsy hcoc hax
-      exact false_of_comp_twE6Two hω h5Γ hm'M hm' hJm (nonempty_a5_map eΓ hA5)
+      obtain ⟨m', hm'M, hm'⟩ := SmallQ3.exists_twE6TwoModel_conj_dV hyG hsy hcoc hax
+      exact false_of_comp_twE6Two hω h5Γ hm'M hm' hJm (a5Center_map eΓ hA5)
 
 end TwE6
 
@@ -871,9 +876,9 @@ theorem noA5Comp_centralizer_u0_E6_two (hK : Nat.card K = 2) {J : Subgroup (adjo
   have hJL : J ≤ leviB0 K := hJperf ▸ (Subgroup.commutator_mono hJ.1 hJ.1).trans hCC
   have hLC : leviB0 K ≤ C := fun j hj =>
     Subgroup.mem_centralizer_singleton_iff.2 (uE6Two_zero_comm_of_mem_leviB0 hj).symm
-  have hsub := CFSG.LocalAnalysis.GLTheoremB.isSubnormal_of_le_of_le hJ.2.1 hJL hLC
+  have hsub := Quasithin.A3.subnormal_of_le_of_le hJ.2.1 hJL hLC
   have hLq : CFSG.Open.IsQuasisimple (leviB0 K) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple isQuasisimple_leviB0
+    GLTheoremA.T263.DX.open_of_native isQuasisimple_leviB0
   by_cases hJeq : J = leviB0 K
   ·
     subst hJeq
@@ -893,25 +898,13 @@ theorem noA5Comp_centralizer_u0_E6_two (hK : Nat.card K = 2) {J : Subgroup (adjo
       CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hJ.2.2
     exact hab (Subtype.ext (hc a a.2 b (hJL b.2)))
 
-theorem fixSubgroup_conj_eq_centralizer {G : Type*} [Group G] (t : G) :
-    fixSubgroup (MulAut.conj t) = Subgroup.centralizer ({t} : Set G) := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    calc x * t = t * x * t⁻¹ * t := by rw [h]
-      _ = t * x := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem noA5Comp_E6_two (hK : Nat.card K = 2)
     {t : adjointGroup .E6 K} (ht3 : t ^ 3 = 1) (ht1 : t ≠ 1) {J : Subgroup (adjointGroup .E6 K)}
     (hJ : CFSG.Open.IsComponentOf J (fixSubgroup (MulAut.conj t))) :
     ¬ Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃* alternatingGroup (Fin 5)) := by
   obtain ⟨c, hc⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3E6.exists_conj_eq_rep_E6_two hK t ht3 ht1
-  rw [fixSubgroup_conj_eq_centralizer] at hJ
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJ
   have hJ' := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map (MulAut.conj c) hJ
   have hmap : (Subgroup.centralizer ({t} : Set (adjointGroup .E6 K))).map
       (MulAut.conj c : adjointGroup .E6 K →* adjointGroup .E6 K) =
@@ -934,7 +927,7 @@ theorem noA5Comp_E6_two (hK : Nat.card K = 2)
         _ = t * (c⁻¹ * z * c) := by group
   rw [hmap] at hJ'
   intro hA5
-  have hA5' := nonempty_a5_map (MulAut.conj c) hA5
+  have hA5' := a5Center_map (MulAut.conj c) hA5
   rcases hc with h | h | h
   · rw [h] at hJ'
     exact noA5Comp_centralizer_u0_E6_two hK hJ' hA5'
@@ -959,7 +952,7 @@ theorem noA5CompOn_twE6_two_of_exotic (hexo : NoA5TwE6TwoExotic) :
   dsimp only at hq
   subst hq
   have hq2 : q.card = 2 := h2
-  obtain ⟨hp, hexp⟩ := Inputs295d.p_eq_two_of_card_two hq2
+  obtain ⟨hp, hexp⟩ := primePower_card_two hq2
   obtain ⟨K, _, σ, hK, hσ, ⟨eK⟩⟩ := CFSG.LieType.SeitzGeneration.exists_catEquiv_twistedE6 q hv
   have hK4 : Nat.card K = 4 := by rw [hK, hp, hexp]; norm_num
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK4]; norm_num)
@@ -978,7 +971,7 @@ theorem noA5CompOn_twE6_two_of_exotic (hexo : NoA5TwE6TwoExotic) :
   rw [← fixSubgroup_congr_k] at hJ'
   intro hA5
   exact noA5Comp_twE6_two_of_exotic hexo hK4 σ hσ2 (by rw [hcard]; exact not_dvd_orderTwistedE6_two)
-    hδ3 hJ' (nonempty_a5_map θ hA5)
+    hδ3 hJ' (a5Center_map θ hA5)
 
 theorem noA5On_twE6_two_of_exotic (hexo : NoA5TwE6TwoExotic) :
     Inputs256d.NoA5On fun d => Inputs256c.defField d.1 = 2 ∧
@@ -1007,7 +1000,7 @@ theorem noA5CompOn_E6_two :
     have hcard : Nat.card S = lieOrderFormula (TauCeti.LieTypeIndex.E6 q) :=
       CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds ⟨_, hv⟩ S ⟨e⟩
     have hc2 : (TauCeti.LieTypeIndex.E6 q).characteristic = 2 := by
-      have hp := (Inputs295d.p_eq_two_of_card_two (q := q) h2).1
+      have hp := (primePower_card_two (Q := q) h2).1
       simpa using hp
     exact Inputs256h.noA5_comp_one hna (by
       rw [hcard]
@@ -1031,7 +1024,7 @@ theorem noA5CompOn_E6_two :
   · exfalso
     apply hσ1
     refine RingEquiv.ext fun c => ?_
-    rcases eq_zero_or_eq_one_of_card_two hK2 c with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hK2 c with rfl | rfl
     · rw [map_zero]; rfl
     · rw [map_one]; rfl
   · obtain ⟨b, j, hj, rfl⟩ := hh
@@ -1047,7 +1040,7 @@ theorem noA5CompOn_E6_two :
     intro hA5
     have hJ' := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e' hJ
     rw [← fixSubgroup_congr_k, ← ht₁] at hJ'
-    exact noA5Comp_E6_two hK2 ht3 ht1 hJ' (nonempty_a5_map e' hA5)
+    exact noA5Comp_E6_two hK2 ht3 ht1 hJ' (a5Center_map e' hA5)
 
 theorem noA5On_E6_two :
     Inputs256d.NoA5On fun d => Inputs256c.defField d.1 = 2 ∧
@@ -1127,7 +1120,7 @@ theorem not_nonempty_a5_rationalComponent_a2out_k (D : TwE6LineLang K σ 2 h)
   have hmodel := kys_rationalComponent_psu_model D hdim (by norm_num) hout i
   rw [hℓ2, he1, one_mul] at hmodel
   have hcard := CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_eight hmodel
-  rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_five_k] at hcard
+  rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_fin_five] at hcard
   norm_num at hcard
 
 theorem not_nonempty_a5_rationalComponent_d4_k (D : TwE6LineLang K σ 2 h)
@@ -1192,7 +1185,7 @@ theorem not_nonempty_a5_rationalComponent_d4_k (D : TwE6LineLang K σ 2 h)
       D.hℓ D.he D.hSq
     rw [hs1, Nat.mul_one, hℓ2, he1] at hmodel
     have hcard := (CFSG.Timmesfeld.card_statedClassicalModel_two hmodel).2.2.2.1 rfl
-    rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_five_k] at hcard
+    rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_fin_five] at hcard
     exact absurd hcard (by decide)
   ·
     have hTp : rootDiagUnit Tag.E6 D.a ^ 3 = 1 := by
@@ -1275,7 +1268,7 @@ theorem noA5TwE6TwoExotic_holds : NoA5TwE6TwoExotic := by
       Subgroup.center ↥(rationalComponent D.S.ρ D.S.Γ (rootCharHom D.a) i)) ≃*
         alternatingGroup (Fin 5)) := by
     rw [← hi]
-    exact nonempty_a5_map_of_injective_k D.ι D.hinj (nonempty_a5_map e.symm hA5)
+    exact nonempty_a5_map_of_injective_k D.ι D.hinj (a5Center_map e.symm hA5)
   rcases htype with h18 | h24
   · exact not_nonempty_a5_rationalComponent_a2out_k D (by rw [hdimA, h18]) hfout i hA5R
   · exact not_nonempty_a5_rationalComponent_d4_k D (by rw [hdimA, h24]) i hA5R

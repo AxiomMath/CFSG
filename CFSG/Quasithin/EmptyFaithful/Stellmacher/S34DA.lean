@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.CommZvSurj
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.ZvCentralizer
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42B1Tri
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,8 +20,6 @@ namespace S34
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-theorem perm3_sixth : ∀ σ : Perm (Fin 3), σ ^ 6 = 1 := by decide
-
 theorem perm3_odd_cube : ∀ σ : Perm (Fin 3), ∀ r : Fin 6, r.val % 2 = 1 → σ ^ r.val = 1 →
     σ ^ 3 = 1 := by decide
 
@@ -33,20 +32,6 @@ theorem perm3_mul_cube : ∀ σ τ : Perm (Fin 3), σ ^ 2 = 1 → τ ^ 2 = 1 →
 theorem perm3_mul_ne : ∀ σ τ : Perm (Fin 3), σ ^ 2 = 1 → τ ^ 2 = 1 → σ ≠ 1 → τ ≠ 1 →
     σ ≠ τ → σ * τ ≠ 1 := by decide
 
-theorem perm3_pow_three_of_odd {σ : Perm (Fin 3)} {m : ℕ} (hm : Odd m) (h : σ ^ m = 1) :
-    σ ^ 3 = 1 := by
-  have h6 : σ ^ m = σ ^ (m % 6) := by
-    conv_lhs => rw [← Nat.div_add_mod m 6, pow_add, pow_mul, perm3_sixth, one_pow, one_mul]
-  have hlt : m % 6 < 6 := Nat.mod_lt _ (by norm_num)
-  have hodd : (m % 6) % 2 = 1 := by
-    obtain ⟨k, rfl⟩ := hm
-    omega
-  exact perm3_odd_cube σ ⟨m % 6, hlt⟩ hodd (h6 ▸ h)
-
-theorem mem_normalizer_of_conj_mem {Y : Subgroup G} {g : G} (h : ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) :
-    g ∈ Subgroup.normalizer (Y : Set G) :=
-  Subgroup.mem_normalizer_fintype h
-
 omit [Finite G] in
 theorem conj_mem_sup_of {A B : Subgroup G} (g : G) (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A ⊔ B)
     (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ A ⊔ B) : ∀ y ∈ A ⊔ B, g * y * g⁻¹ ∈ A ⊔ B := by
@@ -54,12 +39,6 @@ theorem conj_mem_sup_of {A B : Subgroup G} (g : G) (hA : ∀ a ∈ A, g * a * g�
     sup_le (fun a ha => hA a ha) (fun b hb => hB b hb)
   intro y hy
   exact h hy
-
-theorem mem_normalizer_of_comm {Y : Subgroup G} {u : G} (h : ∀ y ∈ Y, u * y = y * u) :
-    u ∈ Subgroup.normalizer (Y : Set G) := by
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
-  rw [h y hy, mul_assoc, mul_inv_cancel, mul_one]
-  exact hy
 
 open EmptyFaithful.Stellmacher.OrdinaryProofs in
 theorem rel3 (hA : F53Amalgam H M S) {μ δ : Geo H M} (hμ : vtype μ = true) (hδ : δ ∈ nbrs μ)
@@ -112,7 +91,7 @@ theorem rel3 (hA : F53Amalgam H M S) {μ δ : Geo H M} (hμ : vtype μ = true) (
       rw [Set.mem_singleton_iff] at hw'
       subst hw'
       have hσ : ψ ⟨x, hx⟩ ^ 3 = 1 := by
-        refine perm3_pow_three_of_odd hm ?_
+        refine H13.U3.perm3_cube_of_odd hm ?_
         rw [← map_pow]
         have : (⟨x, hx⟩ : ↥(stab μ)) ^ m = 1 := Subtype.ext hxm
         rw [this, map_one]

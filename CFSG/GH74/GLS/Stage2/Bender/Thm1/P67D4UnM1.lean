@@ -17,17 +17,13 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg
 
 section Aux
 
-theorem unM1_foldIdx_one : foldIdx 1 = 1 := by decide
-
-theorem unM1_foldIdx_neg_one : foldIdx (-1) = -1 := by decide
-
 variable {k l : Type*} [Field k] [Field l]
 
 theorem unM1_sl2W_eq :
     (unSL2W : Matrix.SpecialLinearGroup (Fin 2) k) = sl2Upper 1 * sl2Lower (-1) * sl2Upper 1 := by
   refine Subtype.ext ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.LieType.Steinberg.coe_sl2Lower,
-    CFSG.LieType.Steinberg.coe_sl2Upper, coe_unSL2W, Matrix.mul_fin_two]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
+    CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, coe_unSL2W, Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
@@ -95,20 +91,20 @@ theorem A2Core.unSlFix_injective : Function.Injective (unSlFix h φ hφ) := by
 include hφ in
 theorem A2Core.unSlFix_upper_mem (a : UnK σ) :
     unSlFix h φ hφ (sl2Upper a) ∈ (unD h φ hφ).root 1 := by
-  rw [(unD_spec h φ hφ).root 1 ⟨one_ne_zero, by decide⟩, mem_foldRoot, unM1_foldIdx_one]
+  rw [(unD_spec h φ hφ).root 1 ⟨one_ne_zero, by decide⟩, mem_foldRoot, SP.bruhat_foldIdx_one]
   exact (un_hex_one_iff h φ hφ _).2 ⟨(a : K), a.2, by rw [coe_unSlFix, unSl_upper]⟩
 
 include hφ in
 theorem A2Core.unSlFix_upper_surj {y : ↥(foldFix (a2Phi h φ))} (hy : y ∈ (unD h φ hφ).root 1) :
     ∃ a : UnK σ, y = unSlFix h φ hφ (sl2Upper a) := by
-  rw [(unD_spec h φ hφ).root 1 ⟨one_ne_zero, by decide⟩, mem_foldRoot, unM1_foldIdx_one] at hy
+  rw [(unD_spec h φ hφ).root 1 ⟨one_ne_zero, by decide⟩, mem_foldRoot, SP.bruhat_foldIdx_one] at hy
   obtain ⟨c, hc, hyc⟩ := (un_hex_one_iff h φ hφ _).1 hy
   exact ⟨⟨c, hc⟩, Subtype.ext (by rw [coe_unSlFix, unSl_upper]; exact hyc)⟩
 
 include hφ in
 theorem A2Core.unSlFix_lower_mem (a : UnK σ) :
     unSlFix h φ hφ (sl2Lower a) ∈ (unD h φ hφ).root (-1) := by
-  rw [(unD_spec h φ hφ).root (-1) ⟨by norm_num, by decide⟩, mem_foldRoot, unM1_foldIdx_neg_one]
+  rw [(unD_spec h φ hφ).root (-1) ⟨by norm_num, by decide⟩, mem_foldRoot, SP.bruhat_foldIdx_neg_one]
   exact (un_hex_neg_one_iff h φ hφ _).2 ⟨(a : K), a.2, by rw [coe_unSlFix, unSl_lower]⟩
 
 include hφ in

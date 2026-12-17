@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.D4Levi
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.Omega8ParabolicSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,7 +20,7 @@ theorem kFactOmega8ParabolicLines_proved : KFactOmega8ParabolicLines := by
   have hT₀L : T₀ ≤ Lb := hT₀.1
   have hNJ : Subgroup.normalizer ((T : Subgroup ↥Lb) : Set ↥Lb) ≤ P.subgroupOf Lb := by
     intro y hy
-    rw [hT, mem_normalizer_iff_map, Subgroup.map_subgroupOf_eq_of_le hT₀L] at hy
+    rw [hT, mem_normalizer_map_subtype_iff, Subgroup.map_subgroupOf_eq_of_le hT₀L] at hy
     exact Subgroup.mem_subgroupOf.mpr (hN ⟨y.2, hy⟩)
   obtain ⟨⟨-, -, -⟩, F, hF, hFfin, hcard, ⟨e⟩⟩ := Lie.statedClassicalModel_of_isOmegaEightPlus hΩ
   have := Fintype.ofFinite F

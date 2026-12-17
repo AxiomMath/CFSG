@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.Dihedral2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,7 +36,7 @@ theorem A_inf_B₀B₁ : D.A ⊓ (D.B₀ ⊔ D.B₁) = ⊥ :=
   eq_bot_iff.2 ((inf_le_inf_left _ D.B₀B₁_le_B).trans D.A_inf_B.le)
 
 theorem mem_T₁_iff {g : G} : g ∈ D.T₁ ↔ ∃ x ∈ D.A, ∃ w ∈ D.B₀ ⊔ D.B₁, g = x * w :=
-  mem_sup_iff_of_le_normalizer (le_normalizer_of_comm D.A_comm_B₀B₁)
+  SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute D.A_comm_B₀B₁)
 
 theorem eq_of_mul_eq_mul_T₀ {x x' y y' : G} (hx : x ∈ D.A) (hx' : x' ∈ D.A) (hy : y ∈ D.B)
     (hy' : y' ∈ D.B) (h : x * y = x' * y') : x = x' ∧ y = y' :=
@@ -64,10 +65,10 @@ theorem mem_T₁_or_mul_s_mem_T₁ {g : G} (hg : g ∈ D.T₀) : g ∈ D.T₁ �
 theorem T₀_le_T₁_sup_s : D.T₀ ≤ D.T₁ ⊔ zpowers D.s := by
   intro g hg
   rcases D.mem_T₁_or_mul_s_mem_T₁ hg with h | h
-  · exact mem_sup_left h
+  · exact Subgroup.mem_sup_left h
   · have e : g = g * D.s * D.s := by rw [mul_assoc, D.s_mul_s, mul_one]
     rw [e]
-    exact mul_mem (mem_sup_left h) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem s_not_mem_T₁ : D.s ∉ D.T₁ := by
   intro hs
@@ -81,7 +82,7 @@ theorem exists_conj_t_of_mem_A {x : G} (hx : x ∈ D.A) (hxt : x * D.t * (x * D.
   obtain ⟨e⟩ := D.At_iso
   obtain ⟨eA⟩ := D.A_iso
   have hAAt : D.A ≤ D.A ⊔ zpowers D.t := le_sup_left
-  have htAt : D.t ∈ D.A ⊔ zpowers D.t := mem_sup_right (mem_zpowers _)
+  have htAt : D.t ∈ D.A ⊔ zpowers D.t := Subgroup.mem_sup_right (mem_zpowers _)
   have hxtAt : x * D.t ∈ D.A ⊔ zpowers D.t := mul_mem (hAAt hx) htAt
   set H' : Subgroup (DihedralGroup (2 ^ m)) := (D.A.subgroupOf (D.A ⊔ zpowers D.t)).map
     e.toMonoidHom with hH'
@@ -273,7 +274,7 @@ theorem sDiag_range : D.sDiag.range = (D.B₀ ⊔ D.B₁) ⊓ centralizer {D.s} 
   · rintro _ ⟨u, rfl⟩
     refine mem_inf.2 ⟨?_, mem_centralizer_singleton_iff.2 (D.sDiag_comm_s u)⟩
     rw [sDiag_apply]
-    exact mul_mem (mem_sup_left u.2) (mem_sup_right (D.conj_s_mem_B₁ u.2))
+    exact mul_mem (Subgroup.mem_sup_left u.2) (Subgroup.mem_sup_right (D.conj_s_mem_B₁ u.2))
   · intro w hw'
     obtain ⟨hw, hws⟩ := mem_inf.1 hw'
     rw [mem_centralizer_singleton_iff] at hws
@@ -309,7 +310,7 @@ theorem mem_A_sup_of_comm {x a₁ : G} (hx : x ∈ D.T₁) (ha₁ : a₁ ∈ D.A
       _ = (a₁ * y) * (D.s * w) := by group
   obtain ⟨-, hws⟩ := D.eq_of_mul_eq_mul_T₀ (mul_mem hy ha₁) (mul_mem ha₁ hy)
     (mul_mem hwB D.s_mem_B) (mul_mem D.s_mem_B hwB) h
-  exact mul_mem (mem_sup_left hy) (mem_sup_right ⟨hw, mem_centralizer_singleton_iff.2 hws⟩)
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right ⟨hw, mem_centralizer_singleton_iff.2 hws⟩)
 
 end FooteCore
 

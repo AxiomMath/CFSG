@@ -27,7 +27,7 @@ theorem cenIn_autOn_eq {V A W : Subgroup Γ} (hV : IsElemAbelian 2 V) (hW : W �
     intro w hw
     have h1 := hxW ⟨w, hW hw⟩ (Subgroup.mem_subgroupOf.mpr hw)
     have h2 := congrArg (fun v : ↥V => (v : Γ)) h1
-    simp only [conjAct_apply'] at h2
+    simp only [AutOn.coe_conjAct_apply] at h2
     calc w * (a : Γ) = ((a : Γ) * w * (a : Γ)⁻¹) * a := by rw [h2]
       _ = (a : Γ) * w := by group
   · intro hx
@@ -35,7 +35,7 @@ theorem cenIn_autOn_eq {V A W : Subgroup Γ} (hV : IsElemAbelian 2 V) (hW : W �
     refine ⟨mem_autOn_iff.mpr ⟨a, haA, rfl⟩, ?_⟩
     intro w hw
     apply Subtype.ext
-    rw [conjAct_apply']
+    rw [AutOn.coe_conjAct_apply]
     have h1 := Subgroup.mem_centralizer_iff.mp haW w (Subgroup.mem_subgroupOf.mp hw)
     calc (a : Γ) * (w : Γ) * (a : Γ)⁻¹ = ((w : Γ) * a) * (a : Γ)⁻¹ := by rw [h1]
       _ = w := by group
@@ -60,7 +60,7 @@ theorem relIndex_cenIn_autOn {V A W : Subgroup Γ} (hV : IsElemAbelian 2 V)
     exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, hCV h.2⟩, h.2⟩⟩
   have h1 := Subgroup.relIndex_mul_card (autOn A' V) (autOn A V)
   rw [inf_eq_left.mpr (autOn_le_autOn V hA'A)] at h1
-  rw [card_autOn_eq_relIndex hA'V, card_autOn_eq_relIndex hA, hinf] at h1
+  rw [AutOn.card_autOn_eq_relIndex hA'V, AutOn.card_autOn_eq_relIndex hA, hinf] at h1
   have hle : A ⊓ Subgroup.centralizer (V : Set Γ) ≤ A' := by
     rw [← hinf]
     exact inf_le_left

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTU4R
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4G2
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 

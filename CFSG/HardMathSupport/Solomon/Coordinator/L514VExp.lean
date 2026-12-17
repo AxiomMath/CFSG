@@ -30,7 +30,7 @@ theorem inputL2exp_of_facts (h1 : L2Aut3Classification) (h0 : L2CentreThree) (hC
     rw [← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext hgh)
   refine l2exp_core Proving.l2OrderUnique_holds h1 l2FieldFixed_holds h0 hC hQ hO hs
-    (barAut_pow_three hgN hg3) (barAut_pow_three hhN hh3) hcomm (fun y hy => hnot ⟨hgN, ?_⟩) hcomp hr'
+    (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hgN hg3) (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hhN hh3) hcomm (fun y hy => hnot ⟨hgN, ?_⟩) hcomp hr'
   exact Subgroup.mem_sup_left ⟨y, hy⟩
 
 theorem inputL2exp_holds :

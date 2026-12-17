@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmDefs
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.UnitaryModel
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -10,19 +11,10 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 open CFSG.Open CFSG.HardMathSupport.Dickson.I271 CFSG.Yardstones.Md0ec50421ce4
   CFSG.LocalAnalysis.GLTheoremB
 
-theorem kdI204U3_notMulComm {G : Type} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : ¬ IsMulCommutative G := fun hc =>
-  h ((@Group.is_simple_iff_prime_card G _ hc).1 inferInstance)
-
-theorem kdI204U3_center_bot {G : Type} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : Subgroup.center G = ⊥ :=
-  (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G)).resolve_right fun ht =>
-    kdI204U3_notMulComm h (Subgroup.center_eq_top_iff.1 ht)
-
 theorem kdI204U3_commutator_top {G : Type} [Group G] [IsSimpleGroup G]
     (h : ¬ (Nat.card G).Prime) : commutator G = ⊤ :=
   (IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G)).resolve_left fun hb =>
-    kdI204U3_notMulComm h ((commutator_eq_bot_iff G).1 hb)
+    OddTranspositions.PartFour.not_isMulCommutative_of_not_prime h ((commutator_eq_bot_iff G).1 hb)
 
 theorem kdI204U3_pPrimeCore_bot {p : ℕ} (hp : p.Prime) {Z : Type} [Group Z] [Finite Z]
     {L : Subgroup Z} (hLn : L.Normal) [IsSimpleGroup ↥L] (hpL : p ∣ Nat.card ↥L)
@@ -99,13 +91,13 @@ theorem chev204Hyp_of_U3p {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {Z : Type} [G
     have h4 : 4 ≤ 2 ^ (Nat.card ↥L).factorization 2 := hform.2.2.2.1
     rw [Nat.factorization_eq_zero_of_not_dvd h2, pow_zero] at h4
     omega
-  have hZL : Subgroup.center ↥L = ⊥ := kdI204U3_center_bot hnp
+  have hZL : Subgroup.center ↥L = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime hnp
   have hcomm : commutator ↥L = ⊤ := kdI204U3_commutator_top hnp
   let eQ : (↥L ⧸ Subgroup.center ↥L) ≃* ↥L :=
     (QuotientGroup.quotientMulEquivOfEq hZL).trans QuotientGroup.quotientBot
   have hsimpQ : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := eQ.isSimpleGroup
   have hchevQ : IsChevSimple p (↥L ⧸ Subgroup.center ↥L) :=
-    isChevSimple_of_mulEquiv eQ.symm hchevL
+    GLTheoremA.I141F.isChevSimple_congr' eQ.symm hchevL
   have hq : CFSG.Open.IsQuasisimple ↥L := by
     unfold CFSG.Open.IsQuasisimple
     exact ⟨hcomm, hsimpQ⟩

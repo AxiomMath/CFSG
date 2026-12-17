@@ -86,7 +86,7 @@ private theorem eq_one_of_mem_centralFix_of_coprime (A : Subgroup (WeylGroup .E6
     apply IsPGroup.of_card (n := 6)
     rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin,
       show Tag.E6.rank = 6 by decide]
-  have hAp : IsPGroup 3 A := TableB.isPGroup_of_isElemAbelian hA
+  have hAp : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let action : A →* MulAut (Multiplicative (Fin Tag.E6.rank → ZMod 3)) :=
     adActHom.comp A.subtype
@@ -195,7 +195,7 @@ private theorem isPGroup_sup_zpowers (A : Subgroup (WeylGroup .E6)) (hA : IsElem
         Subgroup.normalizer_le_normalizer_closure {y}
       _ = Subgroup.normalizer (Subgroup.zpowers y : Set (WeylGroup .E6)) := by
         rw [Subgroup.zpowers_eq_closure]
-  exact IsPGroup.to_sup_of_normal_right' (TableB.isPGroup_of_isElemAbelian hA) hzy hnorm
+  exact IsPGroup.to_sup_of_normal_right' (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA) hzy hnorm
 
 private theorem isMulCommutative_sup_zpowers (A : Subgroup (WeylGroup .E6))
     (hA : IsElemAbelian 3 A) {y : WeylGroup .E6} (hycomm : ∀ a ∈ A, y * a = a * y) :
@@ -515,8 +515,8 @@ private theorem elemAbelian_or_order_nine (A : Subgroup (WeylGroup .E6))
     have hy3eq : y ^ 3 ≠ 1 := by
       intro h
       apply hB
-      have hzyp : IsElemAbelian 3 (Subgroup.zpowers y) := CFSG.Open.isElemAbelian_zpowers h
-      refine TableB.isElemAbelian_sup hA hzyp ?_
+      have hzyp : IsElemAbelian 3 (Subgroup.zpowers y) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one h
+      refine HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hA hzyp ?_
       intro a ha c hc
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hc
       rw [← hk]
@@ -558,7 +558,7 @@ private theorem exists_conj_le_range
       Nat.card {x : Fin Tag.E6.rank → ZMod 3 //
         ∀ b ∈ B, adAct .E6 3 b x = x} := by
   have hidx : ¬ 3 ∣ modelHomE6.range.index := by
-    rw [NoOffExc.index_eq_of_card card_range_modelHomE6 NoOffExc.card_weyl_E6
+    rw [NoOffExc.index_eq_of_card card_range_modelHomE6 HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
       (show 81 * 640 = 51840 by norm_num) (by norm_num)]
     norm_num
   obtain ⟨g, hgB⟩ := TableBF4.exists_conj_le_of_not_dvd_index Nat.prime_three hidx hB3

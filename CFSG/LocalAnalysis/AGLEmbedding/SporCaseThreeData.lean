@@ -3,18 +3,13 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeSporAlt
 import CFSG.LocalAnalysis.AGLEmbedding.SporCaseThreeDataAux
 import CFSG.LocalAnalysis.AGLEmbedding.SporadicBeta
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.AGLEmbedding
 
 open CFSG.Open CFSG.RankThree.PartOne.StrongP
-
-theorem exists_surjective_ker_eq_center {K X : Type} [Group K] [Group X]
-    (e : K ⧸ Subgroup.center K ≃* X) :
-    ∃ π : K →* X, Function.Surjective π ∧ π.ker = Subgroup.center K :=
-  ⟨e.toMonoidHom.comp (QuotientGroup.mk' _), e.surjective.comp (QuotientGroup.mk'_surjective _),
-    by ext x; simp⟩
 
 theorem center_eq_bot_of_kernelTrivialAt {X : Type} [Group X] {p : ℕ} (h : KernelTrivialAt X p)
     {K : Type} [Group K] [Finite K] [Group.IsPerfect K] (e : K ⧸ Subgroup.center K ≃* X)

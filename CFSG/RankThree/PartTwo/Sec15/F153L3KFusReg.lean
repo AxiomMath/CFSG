@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item1513Res2ProofPGL
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -76,7 +79,7 @@ theorem exists_regular_eigenbasis_of_heis {Ω : Type} [Field Ω] [IsAlgClosed Ω
   obtain ⟨v, hv⟩ := hc.exists_hasEigenvector
   have hv_eq : Y *ᵥ v = c • v := by
     have h1 := hv.apply_eq_smul
-    rw [Matrix.toLin'_apply] at h1
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h1
     exact h1
   have hv_ne : v ≠ 0 := (Module.End.hasEigenvector_iff.mp hv).2
   have hc0 : c ≠ 0 := by
@@ -119,7 +122,7 @@ theorem exists_regular_eigenbasis_of_heis {Ω : Type} [Field Ω] [IsAlgClosed Ω
   have hEV : ∀ (u : Fin 3 → Ω) (μ : Ω), Y *ᵥ u = μ • u → u ≠ 0 →
       Module.End.HasEigenvector (Matrix.toLin' Y) μ u := by
     intro u μ hu hu0
-    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact ⟨hu, hu0⟩
   have hli : LinearIndependent Ω ![v, Y' *ᵥ v, Y' *ᵥ (Y' *ᵥ v)] := by
     refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' Y)
@@ -172,16 +175,12 @@ open Matrix (ProjGenLinGroup)
 
 namespace CFSG.RankThree.PartTwo.Sec15.F153L3K.FusNI
 
-theorem l3ni_coe_scalar {K : Type} [Field K] (u : K) :
-    (Matrix.scalar (Fin 3) u : Matrix (Fin 3) (Fin 3) K) = u • (1 : Matrix (Fin 3) (Fin 3) K) := by
-  rw [Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
 theorem l3ni_smul_of_mk_eq {K : Type} [Field K] {A B : GL (Fin 3) K}
     (h : Matrix.ProjGenLinGroup.mk A = Matrix.ProjGenLinGroup.mk B) :
     ∃ κ : K, (B : Matrix (Fin 3) (Fin 3) K) = κ • (A : Matrix (Fin 3) (Fin 3) K) := by
   obtain ⟨u, hu⟩ := Matrix.ProjGenLinGroup.mk_eq_mk_iff.mp h
   refine ⟨(u : K), ?_⟩
-  rw [← hu, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, l3ni_coe_scalar, Matrix.mul_smul,
+  rw [← hu, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, scalar_eq_smul_one, Matrix.mul_smul,
     Matrix.mul_one]
 
 theorem l3ni_smul_one_of_mk_sq {K : Type} [Field K] {A : GL (Fin 3) K}
@@ -193,7 +192,7 @@ theorem l3ni_smul_one_of_mk_sq {K : Type} [Field K] {A : GL (Fin 3) K}
     MonoidHom.mem_range] at h
   obtain ⟨u, hu⟩ := h
   refine ⟨(u : K), u.ne_zero, ?_⟩
-  rw [← Units.val_mul, ← hu, Matrix.GeneralLinearGroup.coe_scalar, l3ni_coe_scalar]
+  rw [← Units.val_mul, ← hu, Matrix.GeneralLinearGroup.coe_scalar, scalar_eq_smul_one]
 
 theorem l3ni_mk_eq_one_of_smul_one {K : Type} [Field K] {g : GL (Fin 3) K} {c : K}
     (h : (g : Matrix (Fin 3) (Fin 3) K) = c • (1 : Matrix (Fin 3) (Fin 3) K)) :
@@ -339,11 +338,6 @@ open scoped Matrix
 
 namespace CFSG.RankThree.PartTwo.Sec15.F153L3K.FusHB
 
-theorem comm_of_mem_isElemAbelian {G : Type} [Group G] {E : Subgroup G}
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) {x y : G} (hx : x ∈ E) (hy : y ∈ E) :
-    x * y = y * x :=
-  congrArg Subtype.val (hE.1.is_comm.comm (⟨x, hx⟩ : E) ⟨y, hy⟩)
-
 theorem commute_of_conj_one {K : Type} [Field K] {Y y : GL (Fin 3) K}
     (h : Y * y * Y⁻¹ = Matrix.GeneralLinearGroup.scalar (Fin 3) (1 : Kˣ) * y) :
     Y * y = y * Y := by
@@ -366,7 +360,7 @@ theorem not_commute_of_conj_scalar {K : Type} [Field K] [CharP K 2] {Y Y' : GL (
       (c : K) • ((Y' : Matrix (Fin 3) (Fin 3) K) * (Y : Matrix (Fin 3) (Fin 3) K)) := by
     have h := congrArg Units.val hGL
     simp only [Units.val_mul] at h
-    rw [h, CFSG.RankThree.PartTwo.Sec4.coe_scalar_eq_smul, smul_mul_assoc, one_mul]
+    rw [h, coe_scalar_eq_smul, smul_mul_assoc, one_mul]
   have hinv : (Y' : Matrix (Fin 3) (Fin 3) K) * (Y : Matrix (Fin 3) (Fin 3) K) =
       (c : K)⁻¹ • ((Y : Matrix (Fin 3) (Fin 3) K) * (Y' : Matrix (Fin 3) (Fin 3) K)) := by
     rw [hM, smul_smul, inv_mul_cancel₀ (Units.ne_zero c), one_smul]
@@ -383,10 +377,10 @@ theorem noInvolution_of_heis {K : Type} [Field K] [CharP K 2] (h3 : (3 : K) ≠ 
     ∀ a ∈ E, a ≠ 1 → ∀ t : Matrix.ProjGenLinGroup (Fin 3) K, orderOf t = 2 → t * a ≠ a * t := by
   intro a ha ha1 t ht
   obtain ⟨Y, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective a
-  obtain ⟨c₁, hc₁⟩ := CFSG.RankThree.PartTwo.Sec15.Proof1513Res2.exists_scalar_of_mk_comm
-    (comm_of_mem_isElemAbelian hE ha h₁)
-  obtain ⟨c₂, hc₂⟩ := CFSG.RankThree.PartTwo.Sec15.Proof1513Res2.exists_scalar_of_mk_comm
-    (comm_of_mem_isElemAbelian hE ha h₂)
+  obtain ⟨c₁, hc₁⟩ := exists_conj_of_mk_comm
+    (LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hE ha h₁)
+  obtain ⟨c₂, hc₂⟩ := exists_conj_of_mk_comm
+    (LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hE ha h₂)
   by_cases hc1 : c₁ = 1
   · by_cases hc2 : c₂ = 1
     · exfalso

@@ -19,6 +19,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResE6Module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperRestOrth
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperMoreOrth
 public import CFSG.LocalAnalysis.GL83PartI.I713.Chain
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_unitaryModel_of_cover
     ∃ ψ : ↥(unitarySU 2 n F d) →* ↥X, UnitTB.Model ψ ∧
       ∀ a ∈ (ggGamma X hN).range, ∃ t : Fin d → F, ActsDiagU ψ a t := by
   have hp : p.Prime := Fact.out
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hdq : (d, 2 ^ n) ≠ (3, 2) := by
     intro h
     have := congrArg Prod.fst h
@@ -532,7 +533,7 @@ theorem GGResHyp.not_exactThree_K_of_six_two_cell_B_lt_Bs
     SmallU.isSolvable_unitarySU_small hδ.field (by norm_num) (by norm_num)
   have hsolJ : Group.IsSolvable ↥J :=
     Group.isSolvable_of_surjective (f := δ) hδ.surj
-  exact not_isSolvable_of_isQuasisimple hJqNat hsolJ
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hJqNat hsolJ
 
 
 theorem GGResHyp.unitary_six_two_K_fix_mem_centralizer_noOdd
@@ -670,7 +671,7 @@ theorem GGResHyp.unitary_six_two_K_fix_mem_centralizer_noOdd
     have : Group.IsSolvable ↥Jbar := Group.isSolvable_of_surjective hMJ.surj
     have hJbarqNat : CFSG.IsQuasisimple ↥Jbar :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥Jbar).mp hJbarq
-    exact not_isSolvable_of_isQuasisimple hJbarqNat inferInstance
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hJbarqNat inferInstance
   have hBsbar : IsElemAbelian 3 Bbar := isElemAbelian_redB hN hBs
   have hSCbar : ∀ g ∈ Subgroup.centralizer (Bbar : Set (RedGrp K)),
       g ^ 3 = 1 → g ∈ Bbar := redSC hN hBs hSC
@@ -1276,7 +1277,7 @@ theorem GGResHyp.rankFiveK3_original_facts
     rw [hAJ, hr]
     norm_num
   have hnodd : Odd n :=
-    CFSG.RankThree.PartTwo.Census.odd_of_three_dvd_two_pow_add_one
+    odd_of_three_dvd_two_pow_add_one
       (by simpa [hp3] using hpq)
   have hn3 : 3 ≤ n := by
     by_contra h

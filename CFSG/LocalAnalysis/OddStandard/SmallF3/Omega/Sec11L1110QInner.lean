@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L1110Q8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {E : Type} [Group E] {z : E} {Q1 Q2 : Subgroup E}
-
-private theorem conj_eqOn_of_closure_pair {Q : Subgroup E} {s u a b : E}
-    (hQ : Q = Subgroup.closure ({a, b} : Set E))
-    (ha : s * a * s⁻¹ = u * a * u⁻¹) (hb : s * b * s⁻¹ = u * b * u⁻¹) :
-    ∀ x ∈ Q, s * x * s⁻¹ = u * x * u⁻¹ := by
-  have hf : Set.EqOn ((MulAut.conj s).toMonoidHom) ((MulAut.conj u).toMonoidHom)
-      ({a, b} : Set E) := by
-    intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl
-    · simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using ha
-    · simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hb
-  have h2 := MonoidHom.eqOn_closure hf
-  intro x hx
-  have hx' : x ∈ Subgroup.closure ({a, b} : Set E) := hQ ▸ hx
-  simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using h2 hx'
 
 private theorem inner1 (P : Sec11Q8Pair z Q1 Q2) {s : E} (h : ActsTrivModZ z s Q1) :
     ∃ u ∈ Q1, ∀ x ∈ Q1, s * x * s⁻¹ = u * x * u⁻¹ := by

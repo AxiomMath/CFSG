@@ -5,6 +5,7 @@ public import CFSG.OddTranspositions.PartThree.EightSeven
 public import CFSG.OddTranspositions.PartTwoSec6
 public import CFSG.OddTranspositions.PartFour.LineSpan
 public import CFSG.OddTranspositions.PartFour.SeventeenTwo
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -91,7 +92,7 @@ theorem commute_of_commute_mk (h113 : PartThree.Theorem11_3) (hC : HypothesisC D
     rw [hvdinv, orderOf_inv]
     exact hodd
   have hvd1 : v * d = 1 :=
-    CFSG.Timmesfeld.Bridge.OddTransp.eq_one_of_isPGroup_of_odd
+    Quasithin.F53Push.eq_one_of_odd_of_mem
       (CFSG.pCore_isPGroup (G := H) (p := 2)) hvdQ' hoddvd
   have hveq : v = d := by
     have h1 : v = d⁻¹ := eq_inv_of_mul_eq_one_left hvd1

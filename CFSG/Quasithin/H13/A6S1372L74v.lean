@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372L74s
 public import CFSG.Quasithin.H13.A6S1372L74c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +48,7 @@ theorem eq_pCoreOf_or_eq_of_simple {K N : Subgroup G}
         (N.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K)) :=
       ⟨⟨x, hNK hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
     rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact (mem_pCoreOf_iff _).2 h1
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 h1
   · right
     refine le_antisymm hNK fun k hk => ?_
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥K) ⟨k, hk⟩ ∈
@@ -55,7 +57,7 @@ theorem eq_pCoreOf_or_eq_of_simple {K N : Subgroup G}
       exact Subgroup.mem_top _
     obtain ⟨n, hn, hnk⟩ := h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hnk
-    have h2 : ((n⁻¹ * ⟨k, hk⟩ : ↥K) : G) ∈ pCoreOf 2 K := (mem_pCoreOf_iff _).2 hnk
+    have h2 : ((n⁻¹ * ⟨k, hk⟩ : ↥K) : G) ∈ pCoreOf 2 K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 hnk
     have e : k = (n : G) * ((n⁻¹ * ⟨k, hk⟩ : ↥K) : G) := by simp
     rw [e]
     exact N.mul_mem (Subgroup.mem_subgroupOf.mp hn) (hON h2)
@@ -79,7 +81,7 @@ theorem exists_minimal_centralizer [Finite G] {K X X' W : Subgroup G} (hKX : K �
     le_antisymm hU'U (hmin' ⟨hU'U.trans hUW, hX'U', hC'⟩ hU'U)
   refine ⟨U, hUW, hX'U, hCU, ?_, hmin''⟩
   have hXU : X ≤ Subgroup.normalizer (U : Set G) := hXX'.trans hX'U
-  have hUe : IsElemAbelian 2 U := A1b.isElemAbelian_of_le hUW hWe
+  have hUe : IsElemAbelian 2 U := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hUW hWe
   have hX'O : X' ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
     hX'X.trans (normalizer_le_normalizer_pCoreOf 2 X)
   have hD : ∀ d ∈ pCoreOf 2 X, ∃ k : ℕ, d ^ 2 ^ k ∈ Subgroup.centralizer (U : Set G) := by
@@ -93,7 +95,7 @@ theorem exists_minimal_centralizer [Finite G] {K X X' W : Subgroup G} (hKX : K �
     (pCoreOf_le 2 X) (le_normalizer_pCoreOf 2 X) hD
   have hX'C : X' ≤ Subgroup.normalizer
       ((U ⊓ Subgroup.centralizer (pCoreOf 2 X : Set G) : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_inf_of (hX'U hg) (InternalSec.le_normalizer_centralizer hX'O hg)
+    fun g hg => mem_normalizer_inf_of (hX'U hg) (CFSG.le_normalizer_centralizer_of_le hX'O hg)
   have hle := hmin'' _ inf_le_left hX'C hkey
   have h2 : U ≤ Subgroup.centralizer (pCoreOf 2 X : Set G) :=
     calc U = U ⊓ Subgroup.centralizer (pCoreOf 2 X : Set G) := hle.symm

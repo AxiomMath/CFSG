@@ -9,11 +9,11 @@ public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.SporadicWitnesses
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_4
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.Defs
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -30,58 +30,15 @@ theorem map_rankTwoX (f : G →* H) (hf : Function.Surjective f) (A : Subgroup G
     (rankTwoX A).map f = rankTwoX (A.map f) := by
   simp only [rankTwoX, Subgroup.map_normalClosure _ f hf, Subgroup.coe_map]
 
-theorem le_centralizer_rankTwoX {A N : Subgroup G} [N.Normal]
-    (h : N ≤ centralizer (A : Set G)) : N ≤ centralizer (rankTwoX A : Set G) := by
-  rw [le_centralizer_iff] at h ⊢
-  exact normalClosure_le_normal h
-
-theorem commutator_rankTwoX_eq_top {A : Subgroup G} (hA : commutator A = ⊤) :
-    commutator (rankTwoX A) = ⊤ := by
-  have : Group.IsPerfect ↥A := (Group.isPerfect_def).2 hA
-  have hle : A ≤ rankTwoX A := le_normalClosure
-  have hN : (rankTwoX A).Normal := normalClosure_normal
-  have hder : A ≤ ⁅rankTwoX A, rankTwoX A⁆ := by
-    calc A = ⁅A, A⁆ := Subgroup.commutator_eq_self.symm
-      _ ≤ ⁅rankTwoX A, rankTwoX A⁆ := Subgroup.commutator_mono hle hle
-  have heq : ⁅rankTwoX A, rankTwoX A⁆ = rankTwoX A :=
-    le_antisymm (Subgroup.commutator_le_self _) (normalClosure_le_normal hder)
-  exact (Group.isPerfect_def).1 (Subgroup.isPerfect_iff.mpr heq)
-
 end NormalClosure
-
-theorem center_eq_bot_of_not_prime {S : Type*} [Group S] [IsSimpleGroup S]
-    (h : ¬ (Nat.card S).Prime) : center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with hb | ht
-  · exact hb
-  · exfalso
-    have : IsMulCommutative S := ⟨⟨fun a b => by
-      have hb : b ∈ center S := ht ▸ mem_top b
-      exact (mem_center_iff.mp hb a)⟩⟩
-    exact h ((Group.is_simple_iff_prime_card).mp inferInstance)
-
-theorem exists_ne_of_not_prime {S : Type*} [Group S] [IsSimpleGroup S]
-    (h : ¬ (Nat.card S).Prime) : ∃ a b : S, a * b ≠ b * a := by
-  by_contra hc
-  have : IsMulCommutative S := ⟨⟨fun a b => by
-    by_contra hab
-    exact hc ⟨a, b, hab⟩⟩⟩
-  exact h ((Group.is_simple_iff_prime_card).mp inferInstance)
 
 theorem center_Suz_eq_bot : center NativeSporadic.Suz = ⊥ := by
   have := CFSG.Sporadic.Suz.isSimpleGroup_Suz
-  exact center_eq_bot_of_not_prime (by rw [CFSG.Sporadic.Suz.card_Suz]; norm_num)
+  exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [CFSG.Sporadic.Suz.card_Suz]; norm_num)
 
 section Central
 
 variable {Q S : Type} [Group Q] [Group S]
-
-theorem ker_eq_center {f : Q →* S} (hf : Function.Surjective f) (hker : f.ker ≤ center Q)
-    (hS : center S = ⊥) : f.ker = center Q := by
-  refine le_antisymm hker fun z hz => ?_
-  rw [MonoidHom.mem_ker, ← mem_bot, ← hS, mem_center_iff]
-  intro s
-  obtain ⟨q, rfl⟩ := hf s
-  rw [← map_mul, ← map_mul, (mem_center_iff.mp hz q)]
 
 end Central
 
@@ -89,17 +46,12 @@ section Quotient
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem statedClassicalModel_of_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
-    {n p f : ℕ} (h : Assembly.LowTwoRank.StatedClassicalModel Q' .PSL n p f) :
-    Assembly.LowTwoRank.StatedClassicalModel Q .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
-
 theorem rankTwoHyp_map {A : Subgroup G} (hH : RankTwoHypNF G A) :
     RankTwoHypNF (G ⧸ standardComponentOddCore G)
         (A.map (QuotientGroup.mk' (standardComponentOddCore G))) ∧
       Nonempty (rankTwoQuot A ≃*
         rankTwoQuot (A.map (QuotientGroup.mk' (standardComponentOddCore G)))) := by
-  have hodd := RankTwoSporadic.odd_card_standardComponentOddCore (G := G)
+  have hodd := GMS78.odd_card_standardComponentOddCore' (H := G)
   have hNA := RankTwoSporadic.standardComponentOddCore_le_centralizer hH.standard hH.rank
   refine ⟨⟨?_, ?_, ?_⟩, ⟨RankTwoSporadic.quotCenterEquivMap hNA hH.standard.1.1⟩⟩
   · exact RankTwoSporadic.standard_map hH.standard hodd hNA
@@ -214,9 +166,9 @@ theorem l34General_of_oddCoreFree
     L34General := by
   intro G _ _ A hH hL
   obtain ⟨hH', ⟨e⟩⟩ := rankTwoHyp_map hH
-  exact l34Conclusion_of_map hSuz RankTwoSporadic.odd_card_standardComponentOddCore
+  exact l34Conclusion_of_map hSuz GMS78.odd_card_standardComponentOddCore'
     (RankTwoSporadic.standardComponentOddCore_le_centralizer hH.standard hH.rank)
-    hH.standard.1.1 (h _ _ hH' (statedClassicalModel_of_mulEquiv e.symm hL)
+    hH.standard.1.1 (h _ _ hH' (QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv e.symm hL)
       RankTwoSporadic.standardComponentOddCore_quotient_eq_bot)
 
 theorem oddCoreFreeConclusion_of_l34Conclusion {G : Type} [Group G] [Finite G] {A : Subgroup G}
@@ -257,9 +209,9 @@ theorem l34Step_of_oddCoreFree
     Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)
   have hbelow' : L34GeneralBelow (Nat.card (G ⧸ standardComponentOddCore G)) :=
     fun G' _ _ A' hG' => hbelow G' A' (by omega)
-  exact l34Conclusion_of_map hSuz RankTwoSporadic.odd_card_standardComponentOddCore
+  exact l34Conclusion_of_map hSuz GMS78.odd_card_standardComponentOddCore'
     (RankTwoSporadic.standardComponentOddCore_le_centralizer hH.standard hH.rank)
-    hH.standard.1.1 (hstep _ _ hbelow' hH' (statedClassicalModel_of_mulEquiv e.symm hL)
+    hH.standard.1.1 (hstep _ _ hbelow' hH' (QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv e.symm hL)
       RankTwoSporadic.standardComponentOddCore_quotient_eq_bot)
 
 theorem l34General_of_step

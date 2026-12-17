@@ -8,6 +8,7 @@ public import CFSG.Sporadic.SuzOddCore.CTIComponents
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUSporSR
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIURowsCom
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -17,10 +18,6 @@ open CFSG Subgroup CFSG.Blueprint
 open scoped MatrixGroups
 
 namespace QPUJ6Cl3
-
-theorem card_of_lieModel_psl_four_three {X : Type} [Group X] (h : LieModel X .PSL 4 3 1) :
-    Nat.card X = 6065280 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_three (h.statedClassicalModel (by decide))
 
 end QPUJ6Cl3
 
@@ -32,7 +29,7 @@ theorem cfQPUJ6ThreeSpor_holds :
     hJc, hJmod, -⟩ := hcfg
   have : IsSimpleGroup (M ⧸ center M) := hMq.2.1
   obtain ⟨-, -, -, F, _, _, hF, ⟨eJ⟩⟩ := HarrisLit.exists_psl2_of_lieModel hJmod
-  have : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := HarrisLit.isSimpleGroup_of_lieModel_psl2 hJmod
+  have : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := LieModel.isSimpleGroup_psl_two hJmod
   have : IsSimpleGroup (PSL(2, F)) := eJ.symm.isSimpleGroup
   have hna : ∃ a b : PSL(2, F), a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := HarrisLit.nonabelian_of_lieModel_psl2 hJmod

@@ -321,7 +321,7 @@ theorem ntCore_of_mulEquiv {p : ℕ} {R Γ : Type} [Group R] [Group Γ] (Θ : R 
       rw [h2, hΘr]
     have hconjr : MulAut.conj r ∈ Ebar := hSat r hrp hfixr hfixfr
     have hconjrr : MulAut.conj r' = ψ (MulAut.conj r) := by
-      rw [← hΘr, ← mulAut_congr_conj Θ r]
+      rw [← hΘr, ← congr_conj_eq Θ r]
     rw [hconjrr]
     exact ⟨MulAut.conj r, hconjr, rfl⟩
   obtain ⟨s, hs, c, k, hk, hmod, hcommute, hexp, hcentral, ha⟩ :=

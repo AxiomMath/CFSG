@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -55,17 +57,6 @@ variable {S ι : Type*} [Group S] [MulAction S ι] (e : ι → S) (x : S)
 @[expose] def twinSub : Subgroup S := Subgroup.closure (twinProd e x)
 
 variable {e x}
-
-theorem twin_conj_comm_iff (g a b : S) :
-    (g * a * g⁻¹) * (g * b * g⁻¹) = (g * b * g⁻¹) * (g * a * g⁻¹) ↔ a * b = b * a := by
-  have e1 : (g * a * g⁻¹) * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-  have e2 : (g * b * g⁻¹) * (g * a * g⁻¹) = g * (b * a) * g⁻¹ := by group
-  rw [e1, e2]
-  constructor
-  · intro H
-    exact mul_left_cancel (mul_right_cancel H)
-  · intro H
-    rw [H]
 
 theorem e_comm_of_fix (hconj : ∀ (g : S) (i : ι), e (g • i) = g * e i * g⁻¹) {a : ι}
     (ha : x • a = a) : e a * x = x * e a := by
@@ -93,7 +84,7 @@ theorem twin_smul (hconj : ∀ (g : S) (i : ι), e (g • i) = g * e i * g⁻¹)
     fun h => hab (MulAction.injective g h), ?_, ?_⟩
   · rw [hconj, hconj]
     intro H
-    exact hnc ((twin_conj_comm_iff g (e a) (e b)).1 H)
+    exact hnc ((Solomon.Coordinator.Fi24PumpProof.conj_comm_iff g (e a) (e b)).1 H)
   · intro c hcx hca hcb
     obtain ⟨c', rfl⟩ : ∃ c', c = g • c' := ⟨g⁻¹ • c, by rw [smul_inv_smul]⟩
     have hc'x : x • c' = c' := by
@@ -103,7 +94,7 @@ theorem twin_smul (hconj : ∀ (g : S) (i : ι), e (g • i) = g * e i * g⁻¹)
     have hc'a : c' ≠ a := fun h => hca (by rw [h])
     have hc'b : c' ≠ b := fun h => hcb (by rw [h])
     have h2 := hc c' hc'x hc'a hc'b
-    rw [hconj g c', hconj g a, hconj g b, twin_conj_comm_iff, twin_conj_comm_iff]
+    rw [hconj g c', hconj g a, hconj g b, Solomon.Coordinator.Fi24PumpProof.conj_comm_iff, Solomon.Coordinator.Fi24PumpProof.conj_comm_iff]
     exact h2
 
 theorem twinProd_comm_x (hconj : ∀ (g : S) (i : ι), e (g • i) = g * e i * g⁻¹) :
@@ -203,7 +194,7 @@ theorem pow_three_eq_one_of_fix (hconj : ∀ (g : S) (i : ι), e (g • i) = g *
     have h2 : e a = r * e a * r⁻¹ := by
       have := hconj r a
       rwa [hrF a ha] at this
-    have := twin_conj_comm_iff r (e (c t)) (e a)
+    have := Solomon.Coordinator.Fi24PumpProof.conj_comm_iff r (e (c t)) (e a)
     rw [← h1, ← h2] at this
     exact this
   have hc := cube_smul_eq hrx hx3 (c t) (hK4 t (r • c t) hprof)

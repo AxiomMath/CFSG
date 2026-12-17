@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.N143.JFacts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,17 +32,6 @@ theorem order_sl2_injective : Function.Injective (fun f : ℕ => 2 ^ f * (2 ^ (2
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conj_mem_commutator {N : Subgroup G} {x : G} (hx : ∀ n ∈ N, x * n * x⁻¹ ∈ N) {k : G}
-    (hk : k ∈ ⁅N, N⁆) : x * k * x⁻¹ ∈ ⁅N, N⁆ := by
-  have hN : N.map (MulAut.conj x).toMonoidHom ≤ N := by
-    rintro _ ⟨n, hn, rfl⟩
-    exact hx n hn
-  have h1 : (⁅N, N⁆).map (MulAut.conj x).toMonoidHom ≤ ⁅N, N⁆ := by
-    rw [Subgroup.map_commutator]
-    exact Subgroup.commutator_mono hN hN
-  exact h1 ⟨k, hk, rfl⟩
-
 section Share
 
 variable {p : ℕ} {A : Subgroup G}
@@ -66,7 +56,7 @@ theorem JGood.conj_mem_Kof {c : G} {J : Subgroup G} (h : JGood p A c J) {t : Mul
     (ht : t ∈ torusImage A J) {x : G}
     (hx : x ∈ Subgroup.centralizer (autFixedInG A t : Set G)) {k : G} (hk : k ∈ Kof A J t) :
     x * k * x⁻¹ ∈ Kof A J t := by
-  refine conj_mem_commutator (N := Nt A J t) (fun n hn => ?_) hk
+  refine y7a_comm_conj_mem (O := Nt A J t) (fun n hn => ?_) hk
   exact ⟨(Subgroup.mem_normalizer_iff.1 (h.centralizer_fixed_le_normalizer ht hx) n).1 hn.1,
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hn.2) (Subgroup.inv_mem _ hx)⟩
 

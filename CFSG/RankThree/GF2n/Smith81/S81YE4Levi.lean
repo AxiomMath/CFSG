@@ -59,7 +59,7 @@ theorem nBeta_comm_theta4 [CharP K 2] {β : Fin (Tag.rank .E7) → ℤ} (hβ : �
       ((e7Data_valid.commutator_xm K isRoot_theta4 hβr hne1).2 hnr1 a 1)
   have hc2 : Commute (e7Data_valid.xm K theta4 a) (e7Data_valid.xm K (-β) 1) :=
     commutatorElement_eq_one_iff_commute.1
-      ((e7Data_valid.commutator_xm K isRoot_theta4 (isRoot_neg hβr) hne2).2 hnr2 a 1)
+      ((e7Data_valid.commutator_xm K isRoot_theta4 (GF2Type.SmithTypeE.E8.F.isRoot_neg hβr) hne2).2 hnr2 a 1)
   have hc : Commute (e7Data_valid.xm K theta4 a) (nBeta K β) := by
     unfold nBeta
     exact (hc1.mul_right hc2).mul_right hc1

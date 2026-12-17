@@ -52,7 +52,7 @@ theorem conj_ne_of_card_eq
   intro hgat
   obtain ⟨hVc, hVel, -, -, -⟩ := hX.vFacts h hF
   set V := gmsV L T with hVdef
-  have haV : a ∈ V := mem_sup_left ha
+  have haV : a ∈ V := Subgroup.mem_sup_left ha
   have hle : U₁ ⊔ V ≤ centralizer ({a} : Set G) := by
     refine sup_le (fun u hu => mem_centralizer_singleton_iff.mpr (hE.comm hu (hE.A_le ha)))
       fun v hv => mem_centralizer_singleton_iff.mpr ?_

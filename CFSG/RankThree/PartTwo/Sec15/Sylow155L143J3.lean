@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CentralizerA6
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CentralizerCard
 public import CFSG.Open.LocalVocabulary
 public import CFSG.Sporadic.Schreier.PairJ3CertBase
+import Certificates.Kernel.LocalQT.SR.J3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -80,7 +82,7 @@ private theorem l143Row_of_mulEquiv_J3
     have hy3 : orderOf ((ψ x : CFSG.Sporadic.Schreier.j3P) : Equiv.Perm (Fin 6156)) = 3 := by
       rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
       exact hx
-    have hcard := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv ψ x
+    have hcard := card_centralizer_of_mulEquiv ψ x
     have h5 : 5 ∣ Nat.card (Subgroup.centralizer
         ({((ψ x : CFSG.Sporadic.Schreier.j3P) : Equiv.Perm (Fin 6156))} :
           Set (Equiv.Perm (Fin 6156))) ⊓ CFSG.Sporadic.Schreier.j3P :
@@ -129,7 +131,7 @@ theorem l143RowsT_J3
     (T : Type) [Group T]
     (hT : Nonempty (T ≃* CFSG.Blueprint.NativeSporadic.J3)) : L143Rows T := by
   obtain ⟨e⟩ := hT
-  obtain ⟨E, hE, hEcard⟩ := CFSG.SectionRank.J3_elementary_three_rank_three
+  obtain ⟨E, hE, hEcard⟩ := CertificateChecks.KernelLocalQT.j3_elem
   refine fun x hx3 hx1 => l143Row_of_mulEquiv_J3
     ⟨E, fun a ha b hb => ?_, hE.2, by rw [hEcard]; norm_num⟩ e hx3 hx1
   simpa using congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)

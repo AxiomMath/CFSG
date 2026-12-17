@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74F1Lin
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74FDefs
+public import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -57,16 +58,12 @@ theorem mul_comm_of_spinAction (h2 : (2 : K) ≠ 0) {x g : spinGroup (quadOdd 3 
     rw [map_mul, map_mul, map_inv, hc, mul_inv_cancel_right])
   exact mul_inv_eq_iff_eq_mul.mp h1
 
-theorem fin3_zero_ne_two : (0 : Fin 3) ≠ 2 := by decide
-
-theorem fin3_one_ne_two : (1 : Fin 3) ≠ 2 := by decide
-
 noncomputable abbrev rootThreeHom (K : Type) [Field K] :
     Fin 5 → (Multiplicative K →* spinGroup (quadOdd 3 K)) :=
-  ![(oddFrame 3 K).toHypFrame.longRoot fin3_zero_ne_two true true,
-    (oddFrame 3 K).toHypFrame.longRoot fin3_zero_ne_two false true,
-    (oddFrame 3 K).toHypFrame.longRoot fin3_one_ne_two true true,
-    (oddFrame 3 K).toHypFrame.longRoot fin3_one_ne_two false true,
+  ![(oddFrame 3 K).toHypFrame.longRoot CFSG.fin_three_zero_ne_two true true,
+    (oddFrame 3 K).toHypFrame.longRoot CFSG.fin_three_zero_ne_two false true,
+    (oddFrame 3 K).toHypFrame.longRoot one_ne_two_three true true,
+    (oddFrame 3 K).toHypFrame.longRoot one_ne_two_three false true,
     (oddFrame 3 K).shortRoot 2 true]
 
 abbrev vecFive (K : Type) [Field K] : Fin 5 → Fin 3 ⊕ Fin 3 ⊕ Unit → K :=
@@ -76,10 +73,10 @@ theorem spinAction_rootThree (i : Fin 5) (c : K) :
     spinAction (quadOdd 3 K) (rootThreeHom K i (.ofAdd c)) =
       eichler (quadOdd 3 K) (oddVec 3 K 2 true) (c • vecFive K i) := by
   fin_cases i
-  · exact HypFrame.spinAction_longRoot_eq_eichler _ fin3_zero_ne_two true true c
-  · exact HypFrame.spinAction_longRoot_eq_eichler _ fin3_zero_ne_two false true c
-  · exact HypFrame.spinAction_longRoot_eq_eichler _ fin3_one_ne_two true true c
-  · exact HypFrame.spinAction_longRoot_eq_eichler _ fin3_one_ne_two false true c
+  · exact HypFrame.spinAction_longRoot_eq_eichler _ fin_three_zero_ne_two true true c
+  · exact HypFrame.spinAction_longRoot_eq_eichler _ fin_three_zero_ne_two false true c
+  · exact HypFrame.spinAction_longRoot_eq_eichler _ one_ne_two_three true true c
+  · exact HypFrame.spinAction_longRoot_eq_eichler _ one_ne_two_three false true c
   · exact OddFrame.spinAction_shortRoot_eq_eichler _ 2 true c
 
 theorem polar_eTwo_vecFive (i : Fin 5) :

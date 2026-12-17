@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148HRow425G2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,23 +20,6 @@ open CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof
 
 
 variable {F : Type} [Field F]
-
-theorem eq_one_of_mem_center_sl2_of_pow_three {B : SL(2, F)}
-    (hB : B ∈ Subgroup.center SL(2, F)) (hB3 : B ^ 3 = 1) : B = 1 := by
-  obtain ⟨r, hr, hrB⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hB
-  rw [Fintype.card_fin] at hr
-  have hr3 : r ^ 3 = 1 := by
-    have h := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) hB3
-    simp only [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one,
-      Matrix.one_apply_eq] at h
-    rw [← hrB, ← map_pow, Matrix.scalar_apply, Matrix.diagonal_apply_eq] at h
-    exact h
-  have hr1 : r = 1 := by
-    have h' : r ^ 3 = r * r ^ 2 := by ring
-    rw [hr, mul_one, hr3] at h'
-    exact h'.symm
-  apply Subtype.ext
-  rw [← hrB, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
 
 theorem false_of_threeB_odd [Finite F] (hchar : ringChar F ≠ 3) (h4 : 4 ≤ Nat.card F)
     {z : adjointGroup .G2 F} (hzM : z ∈ g2LongSL2 F) (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1)
@@ -61,7 +45,7 @@ theorem false_of_threeB_odd [Finite F] (hchar : ringChar F ≠ 3) (h4 : 4 ≤ Na
       rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
       exact hz3)
     rw [this, map_one]
-  have h1 := eq_one_of_mem_center_sl2_of_pow_three hBc hB3
+  have h1 := center_eq_one_of_pow_three hBc hB3
   apply hz1
   have : (⟨z, hzS⟩ : g2ShortSL2 F) = 1 := by rw [← heB, h1, map_one]
   exact congrArg Subtype.val this
@@ -145,7 +129,7 @@ theorem isSLThreePiAt_g2_prime [Finite F] {p : ℕ} [Fact p.Prime] (hp3 : 3 < p)
     rw [Ne, map_eq_one_iff _ e.injective]
     exact hz1
   have hz'J : e z ∈ J.map (e : adjointGroup .G2 F →* adjointGroup .G2 F) := ⟨z, hzJ, rfl⟩
-  refine isSLThreePiAt_of_mulEquiv eJ ?_
+  refine Res417.isSLThreePiAt_congr eJ ?_
   rcases hg with hS | hM
   · rw [← hez] at hS
     have hp : p % 3 = 1 ∨ p % 3 = 2 := by

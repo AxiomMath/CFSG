@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.SP.Local.SPLSetBasic
 public import CFSG.GH74.GLS.SP.GenOrder
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma48a
 public import CFSG.GH74.GLS.SP.Assembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,11 +17,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.GH74.GLS CFSG.GH
 open CFSG.GH74.GLS.LU.Local CFSG.GH74.GLS.SP
 open scoped Pointwise commutatorElement
 
-
-theorem card_psp4 (Fq : Type) [Field Fq] [Finite Fq] (hodd : Odd (Nat.card Fq)) :
-    2 * Nat.card (StatedProj (StatedSp 2 Fq)) =
-      Nat.card Fq ^ 4 * (Nat.card Fq ^ 2 - 1) * (Nat.card Fq ^ 4 - 1) :=
-  CFSG.GH74.GLS.IVK.Proofs2.Lemma48a.card_proj_statedSp_two Fq hodd
 
 
 variable {G : Type} [Group G]
@@ -380,7 +376,7 @@ theorem spGlueData_of_stage [Finite G] (hG : IsKProperSimple G) {Fq : Type} [Fie
     have hEq : E.q = Nat.card Fq := by rw [hE]; exact hq
     rw [← hEq, hqk]
     exact Odd.pow (h0.prime.eq_two_or_odd'.resolve_left h0.p_ne_two)
-  have hq2 := card_psp4 Fq hodd
+  have hq2 := IVK.Proofs2.Lemma48a.card_proj_statedSp_two Fq hodd
   have hG2 := hord.card_G
   have hEq : E.q = Nat.card Fq := by rw [hE]; exact hq
   rw [hEq] at hG2

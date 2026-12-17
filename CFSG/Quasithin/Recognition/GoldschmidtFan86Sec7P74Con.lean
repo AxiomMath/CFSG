@@ -12,6 +12,7 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec7P74Rot
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec7P74Sq2
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1S82Base
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1S82Geo
+import CFSG.Mathlib.Algebra.Group.Action.Defs
 
 public section
 
@@ -67,10 +68,10 @@ theorem nbrStab_const (h40 : Fan40 F) (h64 : Fan64 F) (h65 : Fan65 F) (h71a : Fa
     exact this.symm
   have hd4 : Γ.dist (P.vert 4) w' = 4 := by
     have := dist_smul F (xe L P ^ j) (P.vert 4) w'
-    rw [zpow_smul_of_smul_eq hxα j, hxw', hw] at this
+    rw [eZpow_fix hxα j, hxw', hw] at this
     exact this.symm
   obtain ⟨k, hk, hkw⟩ := exists_nbrStab_smul h65 h71a h71c h5 hd5 hd4
-  have := P71.finite_nbrStab F (P.vert 4)
+  have := FanTree.finite_nbrStab F (P.vert 4)
   obtain ⟨d, hd, c, hcK, hxc, hkdc⟩ := exists_mul_of_comm hx5 (F.nbrStab_isPGroup _)
     (fun k hk => nbrStab_conj_stab F hxα hk) hk
   have hcc : c ∈ L.calpha P := by

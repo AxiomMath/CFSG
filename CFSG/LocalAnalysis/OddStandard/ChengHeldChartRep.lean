@@ -50,7 +50,7 @@ theorem repOf_mem (h : Hyp G A) (P : Pos d) {k : Kind} {y : G} (hk : repOf d P k
 theorem repOf_cover (h : Hyp G A) (P : Pos d) {y : G} (hy : y ∈ d.X) (hyQS : y ∉ d.QS) :
     ∃ (k : Kind) (y0 : G), repOf d P k = some y0 ∧ ∃ u ∈ d.QS, y = u * y0 := by
   obtain ⟨k₀, hk₀, t, ht, hreal, s, hs, hys, hp⟩ := pure_exists d P hy
-  have hsQS : s ∈ d.QS := mem_sup_right hs
+  have hsQS : s ∈ d.QS := Subgroup.mem_sup_right hs
   have hk1 : k₀ ≠ 0 := by
     intro hk0
     subst hk0
@@ -59,7 +59,7 @@ theorem repOf_cover (h : Hyp G A) (P : Pos d) {y : G} (hy : y ∈ d.X) (hyQS : y
     have hQ : y * s ∈ d.Q := ⟨hys, hc⟩
     have : y = y * s * s⁻¹ := by group
     rw [this]
-    exact d.QS.mul_mem (mem_sup_left hQ) (d.QS.inv_mem hsQS)
+    exact d.QS.mul_mem (Subgroup.mem_sup_left hQ) (d.QS.inv_mem hsQS)
   obtain ⟨k, hkk⟩ : ∃ k : Kind, kindIdx k = k₀ := by
     interval_cases k₀
     · exact absurd rfl hk1
@@ -71,8 +71,8 @@ theorem repOf_cover (h : Hyp G A) (P : Pos d) {y : G} (hy : y ∈ d.X) (hyQS : y
   obtain ⟨hy0X, hp0⟩ := repOf_spec d P hy0
   have hc := pure_unique d h P.isQ.lsurj hp hp0
   refine ⟨k, y0, hy0, (y * s * y0⁻¹) * (y0 * s⁻¹ * y0⁻¹), ?_, by group⟩
-  exact d.QS.mul_mem (mem_sup_left hc)
-    (mem_sup_right (by simpa [mul_assoc] using d.conj_mem_S hy0X (d.S.inv_mem hs)))
+  exact d.QS.mul_mem (Subgroup.mem_sup_left hc)
+    (Subgroup.mem_sup_right (by simpa [mul_assoc] using d.conj_mem_S hy0X (d.S.inv_mem hs)))
 
 end Rep
 

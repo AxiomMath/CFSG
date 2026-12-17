@@ -20,10 +20,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Mathieu CFSG.KS.M11 CFSG.KS.MEnum CFSG.Certifi
     (fun j => if powId nb g 2 = true ∧ powId nb g 1 = false ∧
         allFrom (fun i => Nat.beq (g i) (pg w m (rAt Rs j).1 i)) n 0 = true then 1 else 0)
 
-private theorem nIfB_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem cntZB_eq (n nb w m ky r : Nat) (Rs : List (Nat × Nat)) (g : Nat → Nat) (s : Nat) :
     cntZB n nb w m ky r Rs g s = s + dsum (cfldB n nb w m ky r Rs g) (2 + 2 * Rs.length) := by
   rw [dsum_split]

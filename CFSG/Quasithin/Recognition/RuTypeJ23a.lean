@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.RuTypeNorm2
 public import CFSG.Quasithin.Recognition.RuTypeSL3b
 public import CFSG.Quasithin.Recognition.RuTypeJ22d
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -364,7 +365,7 @@ theorem mem_U_iff {s : G} (hs : s ∈ ruS N.L) :
     have hXS : X ≤ ruS N.L := fun x ⟨hx, _⟩ => hx
     have hcardX : Nat.card X ≤ 32 := by
       have hX := Subgroup.card_ker_mul_card_range (N.χ.comp (X.subgroupOf (ruS N.L)).subtype)
-      rw [card_subgroupOf_of_le hXS] at hX
+      rw [GH74.GLS.TwoThin.card_subgroupOf_eq hXS] at hX
       have hker : Nat.card (N.χ.comp (X.subgroupOf (ruS N.L)).subtype).ker ≤ 8 := by
         rw [← N.toRuData.card_V]
         refine Nat.card_le_card_of_injective (fun x => ⟨x.1.1.1, ?_⟩) ?_
@@ -471,8 +472,8 @@ theorem card_ψU_V : Nat.card (((ruV M.L).subgroupOf (ruU M.L M.T)).map M.ψU) =
     intro x hx
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact M.toRuData.Z_le_V hx
-  rw [inf_eq_left.mpr hker, h, M.ψU_ker, card_subgroupOf_of_le M.two.Z_le_U, M.toRuData.card_Z,
-    card_subgroupOf_of_le M.V_le_U, M.toRuData.card_V] at h2
+  rw [inf_eq_left.mpr hker, h, M.ψU_ker, GH74.GLS.TwoThin.card_subgroupOf_eq M.two.Z_le_U, M.toRuData.card_Z,
+    GH74.GLS.TwoThin.card_subgroupOf_eq M.V_le_U, M.toRuData.card_V] at h2
   omega
 
 theorem ψU_V_eq : ((ruV M.L).subgroupOf (ruU M.L M.T)).map M.ψU = lineSub := by
@@ -557,8 +558,8 @@ theorem exists_S_of_U0 {g : SigmaL2F4} (hg : g ∈ Sigma.U0) :
       rw [Subgroup.mem_subgroupOf] at hx ⊢
       rw [← M.Q_sup_S]
       exact Subgroup.mem_sup_left hx
-    rw [inf_eq_left.mpr hk, h1, M.φ_ker, card_subgroupOf_of_le hQH, M.toRuData.card_Q,
-      card_subgroupOf_of_le hR1H, M.card_R1] at h2
+    rw [inf_eq_left.mpr hk, h1, M.φ_ker, GH74.GLS.TwoThin.card_subgroupOf_eq hQH, M.toRuData.card_Q,
+      GH74.GLS.TwoThin.card_subgroupOf_eq hR1H, M.card_R1] at h2
     omega
   have hXle : X ≤ Sigma.U0 := by
     rintro _ ⟨⟨s, hsH⟩, hs, rfl⟩
@@ -576,11 +577,6 @@ theorem stAct_zero (g : SL(3, ZMod 2)) : stAct g 0 = 0 := by
 theorem isTraceZero_stA0 : IsTraceZero SL3.stA0 := by
   unfold IsTraceZero
   decide
-
-theorem neg_vec3 (v : Fin 3 → ZMod 2) : -v = v := by
-  funext i
-  have : ∀ x : ZMod 2, -x = x := by decide
-  exact this _
 
 omit [Finite G] in
 theorem cform_zero {A : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hA : IsTraceZero A) :
@@ -931,3 +927,59 @@ theorem card_centralizer_S {t : G} (ht : t ∈ ruS M.L) (htV : t ∉ ruV M.L) :
 end RuDataM
 
 end CFSG.Quasithin.RuType
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_row0_inv {G : Type} [Group G] [Finite G] (M : RuDataM G)
+    {B : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hB : IsTraceZero B) (hr : SL3.IsRow0 B) :
+    ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd B ∧ (s : G) ^ 2 = 1 := by
+  have hmem : ((M.sOf B : ruS M.L) : G) ∈ ruU M.L M.T := by
+    refine (M.mem_U_iff (M.sOf B).2).mpr ?_
+    have : M.χ ⟨((M.sOf B : ruS M.L) : G), (M.sOf B).2⟩ = Multiplicative.ofAdd B :=
+      M.χ_sOf hB
+    rw [this, toAdd_ofAdd]
+    exact hr
+  exact ⟨M.sOf B, M.χ_sOf hB, M.U_sq hmem⟩
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_mem_R1_of_φ {G : Type} [Group G] [Finite G] (M : RuDataM G) {x : G}
+    (hxH : x ∈ ruH M.T) (hx : M.φ ⟨x, hxH⟩ ∈ Sigma.U0) : x ∈ M.R1 := by
+  obtain ⟨s, hs, hφs⟩ := M.exists_S_of_U0 hx
+  have hsH : s ∈ ruH M.T := M.toRuData.T_le_H (M.toRuData.S_le_T hs)
+  have hk : (⟨x, hxH⟩ : ruH M.T) * ⟨s, hsH⟩⁻¹ ∈ M.φ.ker := by
+    rw [MonoidHom.mem_ker, map_mul, map_inv, hφs, mul_inv_cancel]
+  rw [M.φ_ker, Subgroup.mem_subgroupOf] at hk
+  have hk' : x * s⁻¹ ∈ ruQ M.T := hk
+  rw [← M.Q_sup_S]
+  have e : x = (x * s⁻¹) * s := by group
+  rw [e]
+  exact Subgroup.mul_mem_sup hk' hs
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_E_conj (g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2))
+    (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) (hA : A * A = 0 ∨ A * A * A + A + 1 = 0) :
+    stAct g A * stAct g A = 0 ∨ stAct g A * stAct g A * stAct g A + stAct g A + 1 = 0 := by
+  rcases hA with h | h
+  · left
+    rw [← burnsideJ28_stAct_mul, h, RuDataM.stAct_zero]
+  · right
+    have := congrArg (stAct g) h
+    rw [SL3.stAct_add, SL3.stAct_add, burnsideJ28_stAct_mul, burnsideJ28_stAct_mul,
+      burnsideJ28_stAct_one, RuDataM.stAct_zero] at this
+    exact this
+
+end CFSG.ASVolI

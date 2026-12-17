@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153G23
 public import CFSG.Quasithin.Background.C1PackS15207
 public import CFSG.Quasithin.EmptyFaithful.S153D51
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -34,26 +37,6 @@ namespace SBd2
 section Generic
 
 variable {Q : Type} [Group Q]
-
-theorem exists_mul_of_mem_sup' {A B : Subgroup Q} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Q}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let P : Subgroup Q :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [hAB a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h1 : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := hAB a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-        rw [mul_inv_rev, h1] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
 
 theorem inf_eq_bot_or_eq_of_card_three [Finite Q] {A : Subgroup Q} (hA : Nat.card A = 3)
     (E : Subgroup Q) : E ⊓ A = ⊥ ∨ E ⊓ A = A := by
@@ -259,11 +242,6 @@ theorem le_sup_pCoreOf_of_image_le {Y X Z : Subgroup G} (hX : X ≤ Y)
   rw [e]
   exact Subgroup.mul_mem_sup hzZ h1
 
-omit [Finite G] in
-theorem oTwoUpper_le_of_le_sup_two {X A B : Subgroup G} (hXAB : X ≤ A ⊔ B) (hB : IsPGroup 2 B)
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) : oTwoUpper X ≤ A :=
-  oTwoUpper_le_of_pow_mem fun _ hx => C1Pack153.exists_pow_mem_of_mem_sup_two hB hBA (hXAB hx)
-
 end StarFacts
 
 section PartA
@@ -304,8 +282,8 @@ theorem ycEq_of_comm (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hres : YLCommSL) :
   have hDM : M ≤ Subgroup.normalizer (D : Set G) := by
     intro m hm
     exact normalizer_le_normalizer_oTwoUpper _ (Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_Y153 Mc M hm, B2F.le_normalizer_centralizer hMN hm⟩)
-  have hDO : D = oTwoUpper D := (A4.oTwoUpper_oTwoUpper _).symm
+      ⟨le_normalizer_Y153 Mc M hm, B6.le_normalizer_centralizer hMN hm⟩)
+  have hDO : D = oTwoUpper D := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
   have hDYpN : Yp ≤ Subgroup.normalizer (D : Set G) := hYpM.trans hDM
   have hDc : D ≤ Subgroup.centralizer (VZ T M : Set G) := (oTwoUpper_le _).trans inf_le_right
   have hD1 : D ≠ ⊥ := by
@@ -336,8 +314,8 @@ theorem ycEq_of_comm (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hres : YLCommSL) :
   have hYLY : YLg ≤ Yp := hYLle.trans inf_le_left
   have hYCsec : YCg ≤ C := oTwoUpper_le _
   have hYCY : YCg ≤ Yp := fun y hy => (hYCsec hy).1
-  have hYLO : YLg = oTwoUpper YLg := (A4.oTwoUpper_oTwoUpper _).symm
-  have hYCO : YCg = oTwoUpper YCg := (A4.oTwoUpper_oTwoUpper _).symm
+  have hYLO : YLg = oTwoUpper YLg := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
+  have hYCO : YCg = oTwoUpper YCg := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
   have hYCn : Yp ≤ Subgroup.normalizer (YCg : Set G) := fun g hg =>
     normalizer_le_normalizer_oTwoUpper _ (A4.mem_normalizer_of_conj_mem fun k hk =>
       conj_mem_centralizerSection (Subgroup.le_normalizer hg) (hYN hg) (hPN' hg) hk)
@@ -513,8 +491,8 @@ theorem l3Branch2_of_yc (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hyc : YCEqCentral
   have hDM : M ≤ Subgroup.normalizer (D : Set G) := by
     intro m hm
     exact normalizer_le_normalizer_oTwoUpper _ (Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_Y153 Mc M hm, B2F.le_normalizer_centralizer hMN hm⟩)
-  have hDO : D = oTwoUpper D := (A4.oTwoUpper_oTwoUpper _).symm
+      ⟨le_normalizer_Y153 Mc M hm, B6.le_normalizer_centralizer hMN hm⟩)
+  have hDO : D = oTwoUpper D := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
   have hDleM : D ≤ M := (oTwoUpper_le _).trans (inf_le_left.trans (Y153_le Mc M))
   have hD1 : D ≠ ⊥ := by
     intro hbot
@@ -564,7 +542,7 @@ theorem yLCommSL_of_l3 (hres : L3SolvableOverSylow) : YLCommSL := by
   have hSYN : Yp ⊔ Sgp153 T V₁ ≤ Subgroup.normalizer (Yp : Set G) :=
     S153D.sup_Sgp153_le_normalizer_Yp hh15 hI hF
   have hSL : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-    S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hLc) hF.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLc) hF.sylow
   have hYsolv : Group.IsSolvable ↥Yp := S153D.isSolvable_Yp hF
   have hZsolv : Group.IsSolvable ↥(Yp ⊓ L) :=
     Group.isSolvable_of_isSolvable_injective

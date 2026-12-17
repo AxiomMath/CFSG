@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Sec68C
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -165,7 +166,7 @@ theorem Ki_zero_centralizes_mod (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 �
   have hX0C : X.X0 ≤ X.Cmod := X.X0_le_Cmod hc hn0 hs hodd h5 hX hGT hreg
   have hCL : X.Cmod ≤ X.L 0 := fun g hg => hg.1
   have hQL : X.Q 0 ≤ X.L 0 := fun q hq =>
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 0)) (X.Q_le_Gi 0) hq
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)) (X.Q_le_Gi 0) hq
   have hL0X : X.L 0 = X.X0 ⊔ X.Q 0 := by
     rw [X.L_zero_eq_Z_four_sup hc (Or.inl hn0) hs hodd h5 hX hGT hreg]
     rfl
@@ -192,12 +193,12 @@ theorem Ki_zero_centralizes_mod (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 �
     have hinv : (q ^ orderOf k)⁻¹ ∈ X.Cmod := by
       simpa [hkpow] using hkmem
     simpa using X.Cmod.inv_mem hinv
-  obtain ⟨mq, hmq⟩ := pCoreOf_isPGroup' (X.Gi 0) ⟨q, hqQ⟩
+  obtain ⟨mq, hmq⟩ := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0) ⟨q, hqQ⟩
   have hq2 : q ^ (2 ^ mq) = 1 := by simpa using congrArg Subtype.val hmq
   have hoddk : Odd (orderOf k) := X.odd_orderOf_of_mem_Ki_zero hk
   have hcop : Nat.Coprime (orderOf k) (2 ^ mq) := hoddk.coprime_two_right.pow_right mq
   have hqC : q ∈ X.Cmod :=
-    CFSG.Quasithin.E1.mem_of_pow_mem_of_coprime hcop hqjC
+    mem_of_pow_mem_of_pow_mem hcop hqjC
       (by rw [hq2]; exact X.Cmod.one_mem)
   have hkC : k ∈ X.Cmod := by
     rw [← hcq]
@@ -224,7 +225,7 @@ theorem A_eq_D_sup_V0 (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 ≤ X.n 0)
     (hKi_le.trans (X.K_le_Gi 0)).trans (X.Gi_zero_le_normalizer_A hc hn0 hs hodd h5 hX hGT hreg)
   let : MulDistribMulAction ↥(X.Ki 0) ↥X.A :=
     Subgroup.conjMulDistribMulActionOfLeNormalizer (X.Ki 0) X.A hKA
-  have hA2 : IsPGroup 2 ↥X.A := (pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_left
+  have hA2 : IsPGroup 2 ↥X.A := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le inf_le_left
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hnil : Group.IsNilpotent ↥X.A := hA2.isNilpotent
   have hsolv : Group.IsSolvable ↥X.A := Group.IsNilpotent.to_isSolvable
@@ -345,7 +346,7 @@ private theorem exists_centralizing_conj_Z_three {k : G}
       (X.adj 1).symm (X.adj 2)
   have hZg : X.Z 3 = conjSub g (X.Z 1) := (X.Z_conj hg13).symm
   have hQL2 : X.Q 2 ≤ X.L 2 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 2)) (X.Q_le_Gi 2)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)) (X.Q_le_Gi 2)
   have hQ2n : (X.Q 2).subgroupOf (X.L 2) |>.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (H := X.Q 2) (K := X.L 2) hQL2).mpr
       ((X.L_le_Gi 2).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 2)))
@@ -731,7 +732,7 @@ private theorem D_inf_Q_four_eq_QT (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2
   have hPfin : Finite ↥P :=
     finite_of_le_stabilizer X.hyp (H := P) (hPQ0.trans (X.Q_le_Gi 0))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP2 : IsPGroup 2 ↥P := (pCoreOf_isPGroup' (X.Gi 0)).to_le hPQ0
+  have hP2 : IsPGroup 2 ↥P := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le hPQ0
   let U : Subgroup ↥P := X.QT.subgroupOf P
   have hU : U < ⊤ := by
     rw [lt_top_iff_ne_top, Ne, Subgroup.subgroupOf_eq_top]
@@ -745,7 +746,7 @@ private theorem D_inf_Q_four_eq_QT (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2
     have h := CFSG.GroupTheory.lt_inf_normalizer_of_isPGroup (p := 2) (P := ⊤) (S := U)
       htop2 hU
     simpa using h
-  obtain ⟨x, hxN, hxU⟩ := _root_.IsConcreteLE.exists_of_lt hltN
+  obtain ⟨x, hxN, hxU⟩ := _root_.exists_mem_notMem_of_lt hltN
   have hnP : (x : G) ∈ P := x.2
   have hnQD : (x : G) ∈ X.D := hnP.1
   have hnQ0 : (x : G) ∈ X.Q 0 := hnQD.1

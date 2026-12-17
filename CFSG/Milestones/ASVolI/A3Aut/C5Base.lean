@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3Aut.Case5b
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,7 +17,7 @@ variable {G : Type} [Group G]
 theorem burnsideAut_c5_center_eq_bot {L T B : Subgroup G} (h : CFSG.Quasithin.A315Hyp L T B)
     {M : Type} [Group M] (e : ↥L ≃* M) : Subgroup.center M = ⊥ := by
   have : IsSimpleGroup ↥L := h.simple
-  have hLZ : Subgroup.center ↥L = ⊥ := burnsideAut_center_eq_bot h.nonabelian
+  have hLZ : Subgroup.center ↥L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonabelian
   rw [eq_bot_iff]
   intro x hx
   have h1 : e.symm x ∈ Subgroup.center ↥L := by

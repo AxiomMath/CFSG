@@ -12,32 +12,20 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem ffOutFFRankAutRed_bdd [Finite G] (H : Subgroup G) :
-    BddAbove {k | ∃ E : Subgroup G, E ≤ H ∧ CFSG.Open.IsElemAbelian 2 E ∧ Nat.card E = 2 ^ k} := by
-  refine ⟨Nat.card G, ?_⟩
-  rintro k ⟨E, -, -, hE⟩
-  have h1 : 2 ^ k ≤ Nat.card G := hE ▸ Subgroup.card_le_card_group E
-  exact (Nat.lt_two_pow_self.le).trans h1
-
-private theorem ffOutFFRankAutRed_le_pRank [Finite G] {H E : Subgroup G} (hle : E ≤ H)
-    (hel : CFSG.Open.IsElemAbelian 2 E) {k : ℕ} (hk : Nat.card E = 2 ^ k) :
-    k ≤ CFSG.Open.pRank 2 H :=
-  le_csSup (ffOutFFRankAutRed_bdd H) ⟨E, hle, hel, hk⟩
-
 theorem ffRA_rank_of_aut [Finite G] {Y E : Subgroup G} (hY : IsQuasisimple Y)
     (hs : IsSimpleGroup (↥Y ⧸ oddCore ↥Y)) (hEN : E ≤ normalizer (Y : Set G))
     (_hE : CFSG.Open.IsElemAbelian 2 E) {b : ℕ}
     (hbound : ∀ X : Subgroup (MulAut (↥Y ⧸ oddCore ↥Y)), (∀ x ∈ X, x * x = 1) →
       Nat.card X ≤ 2 ^ b) :
     CFSG.Open.pRank 2 E ≤ CFSG.Open.pRank 2 (E ⊓ centralizer (Y : Set G)) + b := by
-  have : (oddCore ↥Y).Characteristic := oddCore_characteristic_of ↥Y
+  have : (oddCore ↥Y).Characteristic := HigherRank.YamadaG23.lit_oddCore_characteristic ↥Y
   obtain ⟨E', hE'E, hE'el, hE'card⟩ : ∃ E' : Subgroup G, E' ≤ E ∧ CFSG.Open.IsElemAbelian 2 E' ∧
       Nat.card E' = 2 ^ CFSG.Open.pRank 2 E := by
     have hne : {k | ∃ E' : Subgroup G, E' ≤ E ∧ CFSG.Open.IsElemAbelian 2 E' ∧
         Nat.card E' = 2 ^ k}.Nonempty :=
       ⟨0, ⊥, bot_le, ⟨⟨⟨fun a b => Subsingleton.elim _ _⟩⟩,
         fun x hx => by rw [(Subgroup.mem_bot.mp hx), one_pow]⟩, by simp⟩
-    exact Nat.sSup_mem hne (ffOutFFRankAutRed_bdd E)
+    exact Nat.sSup_mem hne (QuasithinUnique.rankSet_bddAbove E)
   have hE'N : E' ≤ normalizer (Y : Set G) := hE'E.trans hEN
   let c : ↥E' →* MulAut ↥Y := Y.normalizerMonoidHom.comp (Subgroup.inclusion hE'N)
   let ρ : ↥E' →* MulAut (↥Y ⧸ oddCore ↥Y) := (autQuot ↥Y (oddCore ↥Y)).comp c
@@ -83,7 +71,7 @@ theorem ffRA_card_autIn_le [Finite G] {Y U : Subgroup G} (hY : IsQuasisimple Y)
     (hbound : ∀ X : Subgroup (MulAut (↥Y ⧸ oddCore ↥Y)), IsPGroup 2 X → IsMulCommutative X →
       Nat.card X ≤ n) :
     Nat.card (autIn U Y) ≤ n := by
-  have : (oddCore ↥Y).Characteristic := oddCore_characteristic_of ↥Y
+  have : (oddCore ↥Y).Characteristic := HigherRank.YamadaG23.lit_oddCore_characteristic ↥Y
   have hΦ : Function.Injective (autQuot ↥Y (oddCore ↥Y)) := by
     rw [injective_iff_map_eq_one]
     intro α hα

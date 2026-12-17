@@ -3,6 +3,7 @@ module
 public import Mathlib.RingTheory.Coprime.Lemmas
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.Algebra.Group.Int.Defs
 
 public section
 
@@ -34,10 +35,6 @@ theorem coprime_pow_two {f : ℕ} (hf : 1 ≤ f) (k : ℕ) : IsCoprime ((2 : ℤ
   refine IsCoprime.pow_right ?_
   obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
   exact ⟨-1, 2 ^ g, by ring⟩
-
-theorem seven_le {f : ℕ} (hf : 3 ≤ f) : (7 : ℤ) ≤ 2 ^ f - 1 := by
-  have : (2 : ℤ) ^ 3 ≤ 2 ^ f := pow_le_pow_right₀ (by norm_num) hf
-  norm_num at this; linarith
 
 theorem pow_eq_of_dvd {f : ℕ} (hf : 3 ≤ f) {e₁ e₂ : ℕ} (h₁ : e₁ < f) (h₂ : e₂ < f)
     (h : ((2 : ℤ) ^ f - 1) ∣ 2 ^ e₁ - 2 ^ e₂) : e₁ = e₂ := by

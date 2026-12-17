@@ -21,10 +21,6 @@ theorem tauhat_conj_xhat' : tauhat * xhat * tauhat⁻¹ = xhat * yhat := by
   rw [tauhat_conj_xhat, ← xbar_mul_zbar, map_mul]
   rfl
 
-theorem tauhat_conj_yhat : tauhat * yhat * tauhat⁻¹ = xhat := by
-  rw [tauhat, yhat, ← map_inv, ← map_mul, ← map_mul, taubar_conj_zbar]
-  rfl
-
 theorem tauhat_conj_dhat (i j : Fin 24) : tauhat * dhat i j * tauhat⁻¹ = dhat i j := by
   rw [tauhat_mul_dhat, mul_inv_cancel_right]
 

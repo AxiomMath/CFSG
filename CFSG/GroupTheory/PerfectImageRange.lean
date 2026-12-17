@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.IsPerfect
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 import CFSG.GroupTheory.PerfectCentralExtensionUnique
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -109,7 +110,7 @@ theorem range_le_of_perfect_of_quotient {S Y K : Type} [Group S] [Group Y] [Grou
       _ ≤ Nat.card ↥(S₁ ⊔ Subgroup.center S) * (Nat.card N * Nat.card ↥Φ.ker) :=
           Nat.mul_le_mul_left _ hinf
   have htop : S₁ = ⊤ :=
-    eq_top_of_sup_le_center_of_isPerfect (L := S₁) (Z := Subgroup.center S) le_rfl hsupTop
+    ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center (H := S₁) (Z := Subgroup.center S) le_rfl hsupTop
   intro k hk
   obtain ⟨s, rfl⟩ := MonoidHom.mem_range.mp hk
   have hs : s ∈ S₁ := htop.symm ▸ Subgroup.mem_top s

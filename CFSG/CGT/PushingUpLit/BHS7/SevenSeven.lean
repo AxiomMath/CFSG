@@ -51,7 +51,7 @@ theorem mem_normalizer_sigmaJoin {G E U : Subgroup Γ} {y : Γ}
     refine iSup_le fun hK => ?_
     exact le_iSup₂_of_le (f := fun (K' : Subgroup Γ) (_ : K' ∈ sigmaSet G E U) => K')
       (A1b.conjSub z K) (hz K hK) le_rfl
-  exact mem_normalizer_of_conjSub_le (key y hy) (key y⁻¹ hy')
+  exact FourTwoTools.mem_normalizer_of_conjSub_le (key y hy) (key y⁻¹ hy')
 
 theorem sigmaJoin_le_normalizer {G E U : Subgroup Γ}
     (h : ∀ K ∈ sigmaSet G E U, K ≤ Subgroup.normalizer (E : Set Γ)) :
@@ -142,7 +142,7 @@ theorem sigma_eq_of_maximal (h : MinCex G T) (h4 : Seven4 G T) (hE : E ∈ bStar
       isSubnormal_of_le_of_le_normalizer (le_sigmaJoin hEsig) hEN
     have hsubN : IsSubnormal (sigmaJoin G E L) G :=
       isSubnormal_of_le_of_le_normalizer (sigmaJoin_le.trans hL.1.le) hGN
-    exact h4 E ⟨1, G.one_mem, by rwa [A1b.conjSub_one]⟩ (A3.subnormal_trans hsubE hsubN)
+    exact h4 E ⟨1, G.one_mem, by rwa [A1b.conjSub_one]⟩ (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsubE hsubN)
   have hNL : G ⊓ Subgroup.normalizer ((sigmaJoin G E L : Subgroup Γ) : Set Γ) = L :=
     hL.2 _ hLle hlt
   have hb : ∀ K ∈ sigmaSet G E L, K ∈ sigmaSet G E Y := fun K hK =>

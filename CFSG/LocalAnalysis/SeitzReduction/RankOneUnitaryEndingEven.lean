@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingNormalizer
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingNormalizerBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -55,7 +57,7 @@ theorem u3EndingSylowNormalizerInput_of_normalConj
     sup_le le_normalizer inf_le_right
   obtain ⟨P, hP2, hQP, hPN, hmax⟩ := exists_le_maximal_pGroup hQ2 hQN
   obtain ⟨S, hS⟩ := exists_sylow_eq_of_normalizer_le hP2 hmax (fun z hz _ => by
-    have hPz : P.map (MulAut.conj z).toMonoidHom = P := mem_normalizer_iff_map_conj_eq'.mp hz
+    have hPz : P.map (MulAut.conj z).toMonoidHom = P := mem_normalizer_iff_map.mp hz
     have hle : U₁.map (MulAut.conj z).toMonoidHom ≤ P := by
       rw [← hPz]
       exact map_mono (le_sup_left.trans hQP)
@@ -64,7 +66,7 @@ theorem u3EndingSylowNormalizerInput_of_normalConj
       refine mem_normalizer_map_conj_of_mem_normalizer (hPN ?_)
       have h1 := (mem_normalizer_iff.mp (inv_mem hz) y).mp hy
       rwa [inv_inv] at h1
-    exact mem_normalizer_iff_map_conj_eq'.mpr
+    exact mem_normalizer_iff_map.mpr
       (hK G L f t T R₂ U₁ s v Y₁ Y₂ hD hvT hv2 hvS hsv hY hinf hcomm ht₁ ht₂ P hP2 hQP hPN z hle
         hPN'))
   exact ⟨S, hS ▸ hPN⟩

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.NQS1312R
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS1312D
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS1312F
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3Codim3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Quasithin.Vol2.KGFactC31Red
 
 public section
 
@@ -106,7 +108,7 @@ theorem centralizer_line_le_F4
   have hYHM : Y ≤ H ⊓ M := le_inf (inf_le_right.trans hCVH) inf_le_left
   have hYN : H ⊓ M ≤ normalizer (Y : Set G) := fun x hx =>
     inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx.2,
-      normalizer_le_normalizer_centralizer V (hHM hx)⟩
+      normalizer_le_normalizer_CE V (hHM hx)⟩
   have hRR₀ : R = R₀ := by
     apply le_antisymm
     · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -121,7 +123,7 @@ theorem centralizer_line_le_F4
   have hQp : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hQsyl := isSylowTwoOf_Q hH hF
   have hR₀Q : R₀ ≤ Q := by
-    have h1 := eq_of_isSylowTwoOf_le hQsyl le_sup_right
+    have h1 := KGC31.eq_of_isSylowTwoOf_le hQsyl le_sup_right
       (sup_le (CFSG.LieType.BorelTits.pCoreOf_le 2 Y) hQsyl.1)
       (IsPGroup.to_sup_of_normal_left' hR₀p hQp
         (hQsyl.1.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)))
@@ -142,9 +144,9 @@ theorem centralizer_line_le_F4
     refine le_trans ?_ (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y)
     refine sup_le (fun l hl => ?_) (fun t ht => ?_)
     · exact inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (Subgroup.le_normalizer hl),
-        normalizer_le_normalizer_centralizer V (hLV hl)⟩
+        normalizer_le_normalizer_CE V (hLV hl)⟩
     · exact inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (hTL ht),
-        normalizer_le_normalizer_centralizer V (hTV ht)⟩
+        normalizer_le_normalizer_CE V (hTV ht)⟩
   have hNR₀ : normalizer (R₀ : Set G) ≤ M :=
     normalizer_le_of_le_Q_F4 h1332 hH hR₀1 hR₀p hR₀Q hLT
 

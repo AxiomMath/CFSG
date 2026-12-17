@@ -55,3 +55,54 @@ theorem Ctx.exists_swap (hc : Ctx M Q Z B) :
   exact ⟨n, h1.trans hQB.symm, by rw [hQB]; exact h2⟩
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80.HS93
+open CFSG
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G}
+
+omit [Finite G] in
+public theorem norm_Q (hc : Ctx M Q Z B) {g : G} (hgM : g ∈ M) {a : G} (ha : a ∈ Q) :
+    g * a * g⁻¹ ∈ Q :=
+  (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hgM) a).mp ha
+
+end CFSG.RankThree.GF2n.Stroth80.HS93
+
+namespace CFSG.RankThree.GF2n.Stroth80.Gl37
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.GF2n.Stroth80.Ctx.conj_mem_Q_of_mem_M (hc : Ctx M Q Z B) {t : G} (htM : t ∈ M) :
+    (∀ x ∈ Q, t * x * t⁻¹ ∈ Q) ∧ ∀ x ∈ Q, t⁻¹ * x * t ∈ Q := by
+  refine ⟨fun x hx => (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 htM) x).mp hx,
+    fun x hx => ?_⟩
+  have := (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (M.inv_mem htM)) x).mp hx
+  simpa using this
+
+end CFSG.RankThree.GF2n.Stroth80.Gl37
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G} {K : Type} [Field K] [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
+
+omit [Finite K] in
+omit [Finite G] in
+public theorem Ctx.conj_mem_img_aux (hc : Ctx M Q Z B) {φ : ↥(H0 M Z) →* (M₀.E ≃ₗ[K] M₀.E)}
+    (hφπ : ∀ (m : H0 M Z) (x : G), x ∈ Q → M₀.π ((m : G) * x * (m : G)⁻¹) = φ m (M₀.π x))
+    (a : H0 M Z) {m : G} {p : M₀.E} (hp : p ∈ M₀.img (conjSubgroup m B)) :
+    φ a p ∈ M₀.img (conjSubgroup ((a : G) * m) B) := by
+  obtain ⟨x, hxB, hxQ, rfl⟩ := hp
+  have haM : (a : G) ∈ M := (a.2 : (a : G) ∈ M ⊓ _).1
+  rw [← hφπ a x hxQ]
+  refine M₀.pi_mem_img ?_ ((hc.conj_mem_Q_of_mem_M haM).1 x hxQ)
+  rw [conjSubgroup_mul, mem_conjSubgroup,
+    show (a : G)⁻¹ * ((a : G) * x * (a : G)⁻¹) * (a : G) = x by group]
+  exact hxB
+
+end CFSG.RankThree.GF2n.Stroth80

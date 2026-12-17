@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113D42Type
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113ModOrth
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -114,11 +119,11 @@ theorem le_inf_of_inverts_d42 [Finite G] [Finite F] [CharP F 2] {m : ℕ}
   have hY₀odd : Odd (P.relIndex Y₀) := by
     have h2 := Subgroup.relIndex_mul_relIndex P Y₀ B le_sup_left hY₀B
     exact hBodd.of_dvd_nat (Dvd.intro _ h2)
-  have hPE : P ⊓ E = ⊥ := inf_eq_bot_of_odd_of_isPGroup hP2 hEodd
+  have hPE : P ⊓ E = ⊥ := inf_eq_bot_of_two hP2 hEodd
   have hPD1 : P ⊓ (D ⊓ Y₀) = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
-    rw [← inf_eq_bot_of_odd_of_isPGroup hP2 hDodd]
+    rw [← inf_eq_bot_of_two hP2 hDodd]
     exact ⟨hy.1, hy.2.1⟩
   have hPD2 : P ⊔ (D ⊓ Y₀) = Y₀ := by
     apply le_antisymm (sup_le le_sup_left inf_le_right)
@@ -280,7 +285,7 @@ theorem mod_orth_d42 (h513 : Stmt5_1_3) (h432 : Stmt4_3_2)
   have hV := m.module
   set Z := quasithinOmegaOneCenter T with hZdef
   have hT2 : IsPGroup 2 T := h.sylow.1
-  have hTZ : T ≤ Subgroup.centralizer (Z : Set G) := Main513.T_le_centralizer_omega T
+  have hTZ : T ≤ Subgroup.centralizer (Z : Set G) := A5.T_le_centralizer_omegaOneCenter T
   have hTX : T ≤ X := hX ▸ hTZ
   have hKh₁X : Kh₁ ≤ X := A3.subnormal_le m.hat.1.2.2.1
   have hKhX : conjClosure Kh₁ T ≤ X := conjClosure_le fun t ht y hy =>
@@ -303,7 +308,7 @@ theorem mod_orth_d42 (h513 : Stmt5_1_3) (h432 : Stmt4_3_2)
     exact this
   have hTH : IsSylowTwoOf T H := h.isSylowTwoOf m.hyp.hStar.1.1
   have hKT : oTwoUpper H ⊔ T = H := by
-    rw [sup_comm, ← F6.twoResidual_eq_oTwoUpper]
+    rw [sup_comm, ← twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hTH
   have hKZ : oTwoUpper H ≤ Subgroup.centralizer (Z : Set G) :=
     (m.lt.le.trans hKhX).trans hX.le
@@ -342,12 +347,12 @@ theorem mod_orth_d42 (h513 : Stmt5_1_3) (h432 : Stmt4_3_2)
     have hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a := fun a ha b hb =>
       hRel.1.is_comm.comm ⟨a, hsup ▸ Subgroup.mem_sup_left ha⟩
         ⟨b, hsup ▸ Subgroup.mem_sup_right hb⟩ |> congrArg Subtype.val
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm (hsup.symm ▸ hzR)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm (hsup.symm ▸ hzR)
     have hfix : d * (a * b) * d⁻¹ = a * b := by
       rw [← Subgroup.mem_centralizer_iff.mp hdZ (a * b) hzZ, mul_inv_cancel_right]
     have hda : d * a * d⁻¹ ∈ W₁ := (Subgroup.mem_normalizer_iff.mp (hL₁ hdL) a).mp ha
     have hdb : d * b * d⁻¹ ∈ W₂ := (Subgroup.mem_normalizer_iff.mp (hL₂ hdL) b).mp hb
-    have hab := eq_of_mul_eq hdisj hda ha hdb hb
+    have hab := CFSG.eq_of_mul_eq_of_inf_eq_bot hdisj hda ha hdb hb
       (by rw [← hfix]; group)
     by_cases ha1 : a = 1
     · have hb1 : b ≠ 1 := fun hb1 => hz1 (by rw [ha1, hb1, mul_one])
@@ -359,7 +364,7 @@ theorem mod_orth_d42 (h513 : Stmt5_1_3) (h432 : Stmt4_3_2)
     have hLR : L ≤ Subgroup.normalizer (R : Set G) := le_sup_left.trans hredR.2.1
     have hNR : N ≤ R := Subgroup.le_normalizer_iff_commutator_le_left.mp hLR
     have hTN : T ≤ Subgroup.normalizer (N : Set G) :=
-      le_normalizer_commutator_of hTR h.T_le_normalizer
+      A5.le_normalizer_commutator hTR h.T_le_normalizer
     obtain ⟨F', _, _, _, -, ψ', Y', hc⟩ := h3.exists_qcoord hS
     have hNL : ⁅N, L⁆ ≠ ⊥ := fun hb =>
       hc.not_le_centralizer (Subgroup.le_centralizer_iff.mp
@@ -405,7 +410,7 @@ theorem mod_d42 (h513 : Stmt5_1_3) (h432 : Stmt4_3_2)
   have hV := m.module
   set Z := quasithinOmegaOneCenter T with hZdef
   have hT2 : IsPGroup 2 T := h.sylow.1
-  have hTZ : T ≤ Subgroup.centralizer (Z : Set G) := Main513.T_le_centralizer_omega T
+  have hTZ : T ≤ Subgroup.centralizer (Z : Set G) := A5.T_le_centralizer_omegaOneCenter T
   have hTX : T ≤ X := hX ▸ hTZ
   have hKh₁X : Kh₁ ≤ X := A3.subnormal_le m.hat.1.2.2.1
   have hKhX : conjClosure Kh₁ T ≤ X := conjClosure_le fun t ht y hy =>
@@ -428,7 +433,7 @@ theorem mod_d42 (h513 : Stmt5_1_3) (h432 : Stmt4_3_2)
     exact this
   have hTH : IsSylowTwoOf T H := h.isSylowTwoOf m.hyp.hStar.1.1
   have hKT : oTwoUpper H ⊔ T = H := by
-    rw [sup_comm, ← F6.twoResidual_eq_oTwoUpper]
+    rw [sup_comm, ← twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hTH
   have hKZ : oTwoUpper H ≤ Subgroup.centralizer (Z : Set G) :=
     (m.lt.le.trans hKhX).trans hX.le
@@ -449,12 +454,12 @@ theorem mod_d42 (h513 : Stmt5_1_3) (h432 : Stmt4_3_2)
     have hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a := fun a ha b hb =>
       hVel.1.is_comm.comm ⟨a, hsup ▸ Subgroup.mem_sup_left ha⟩
         ⟨b, hsup ▸ Subgroup.mem_sup_right hb⟩ |> congrArg Subtype.val
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm (hsup.symm ▸ hzV)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm (hsup.symm ▸ hzV)
     have hfix : d * (a * b) * d⁻¹ = a * b := by
       rw [← Subgroup.mem_centralizer_iff.mp hdZ (a * b) hzZ, mul_inv_cancel_right]
     have hda : d * a * d⁻¹ ∈ W₁ := (Subgroup.mem_normalizer_iff.mp (hL₁ hdL) a).mp ha
     have hdb : d * b * d⁻¹ ∈ W₂ := (Subgroup.mem_normalizer_iff.mp (hL₂ hdL) b).mp hb
-    have hab := eq_of_mul_eq hdisj hda ha hdb hb
+    have hab := CFSG.eq_of_mul_eq_of_inf_eq_bot hdisj hda ha hdb hb
       (by rw [← hfix]; group)
     by_cases ha1 : a = 1
     · have hb1 : b ≠ 1 := fun hb1 => hz1 (by rw [ha1, hb1, mul_one])
@@ -467,7 +472,7 @@ theorem mod_d42 (h513 : Stmt5_1_3) (h432 : Stmt4_3_2)
     set N := ⁅V, L⁆ with hNdef
     have hNV : N ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
     have hTN : T ≤ Subgroup.normalizer (N : Set G) :=
-      le_normalizer_commutator_of hTV h.T_le_normalizer
+      A5.le_normalizer_commutator hTV h.T_le_normalizer
     obtain ⟨F, _, _, _, -, ψ, Y, hc⟩ := h3.exists_qcoord hS
     have hNL : ⁅N, L⁆ ≠ ⊥ := fun hb =>
       hc.not_le_centralizer (Subgroup.le_centralizer_iff.mp

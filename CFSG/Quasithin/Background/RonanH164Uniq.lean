@@ -24,9 +24,6 @@ theorem card_eq_pow_rk (H : Subgroup W10) : Nat.card ↥H = 2 ^ rk ↥H := by
 theorem card_of_rk (H : Subgroup W10) (n : ℕ) (h : rk ↥H = n) : Nat.card ↥H = 2 ^ n := by
   rw [card_eq_pow_rk H, h]
 
-theorem card_W10 : Nat.card W10 = 2 ^ 10 := by
-  rw [Nat.card_eq_fintype_card, card_Wn]
-
 theorem V5_le_U9 : V5 ≤ U9 := by
   rintro _ ⟨m, hm, rfl⟩
   have h : ∀ m ∈ combos c5, m ∈ combos b9 := by decide +kernel
@@ -64,9 +61,9 @@ theorem unique_chain163
       have c4 := Subgroup.card_mul_index U4
       have c8 := Subgroup.card_mul_index U8
       have c88 := Subgroup.card_mul_index V₈
-      rw [card_W10, cU4] at c4
-      rw [card_W10, cU8] at c8
-      rw [card_W10, cV8] at c88
+      rw [CFSG.Quasithin.RonanH163.ch_card_W10, cU4] at c4
+      rw [CFSG.Quasithin.RonanH163.ch_card_W10, cU8] at c8
+      rw [CFSG.Quasithin.RonanH163.ch_card_W10, cV8] at c88
       have i4 : U4.index = 64 := by omega
       have i8 : U8.index = 4 := by omega
       have iV : V₈.index = 4 := by omega

@@ -42,7 +42,7 @@ theorem commutator_eq_of_index_three [Finite H] (Q : Subgroup H) [Q.Normal]
     have hdvd : Q.relIndex (Q ⊔ zpowers t) ∣ 3 := Dvd.intro _ hrel
     rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
     · exfalso
-      exact htQ (relIndex_eq_one.mp h1 (mem_sup_right (mem_zpowers t)))
+      exact htQ (relIndex_eq_one.mp h1 (Subgroup.mem_sup_right (mem_zpowers t)))
     · have h4 : (Q ⊔ zpowers t).index = 1 := by
         rw [h3] at hrel; omega
       exact index_eq_one.mp h4
@@ -58,7 +58,7 @@ theorem commutator_eq_of_index_three [Finite H] (Q : Subgroup H) [Q.Normal]
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hs'
     have e : t ^ n * (u * t ^ k) * (t ^ n)⁻¹ = (t ^ n * u * (t ^ n)⁻¹) * t ^ k := by group
     rw [e]
-    exact mul_mem (mem_sup_left (hUn.conj_mem u hu _)) (mem_sup_right (mem_zpowers_iff.mpr ⟨k, rfl⟩))
+    exact mul_mem (Subgroup.mem_sup_left (hUn.conj_mem u hu _)) (Subgroup.mem_sup_right (mem_zpowers_iff.mpr ⟨k, rfl⟩))
   have htconj : ∀ q ∈ Q, q * t * q⁻¹ ∈ M := by
     intro q hq
     have hcomm : ⁅t⁻¹, q⁆ ∈ U := by
@@ -68,7 +68,7 @@ theorem commutator_eq_of_index_three [Finite H] (Q : Subgroup H) [Q.Normal]
     have e : q * t * q⁻¹ = t * ⁅t⁻¹, q⁆ := by
       rw [commutatorElement_def]; group
     rw [e]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hcomm)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hcomm)
   have hconj_Q : ∀ q ∈ Q, ∀ m ∈ M, q * m * q⁻¹ ∈ M := by
     intro q hq m hm
     obtain ⟨u, hu, s, hs, rfl⟩ := mem_sup_of_normal_left.mp hm
@@ -80,7 +80,7 @@ theorem commutator_eq_of_index_three [Finite H] (Q : Subgroup H) [Q.Normal]
       rw [hpow]
       exact zpow_mem (htconj q hq) n
     rw [e]
-    exact mul_mem (mem_sup_left (hUn.conj_mem u hu _)) hpowmem
+    exact mul_mem (Subgroup.mem_sup_left (hUn.conj_mem u hu _)) hpowmem
   have hMn : M.Normal := by
     refine ⟨fun m hm g => ?_⟩
     obtain ⟨q, hq, s, hs, rfl⟩ := hdec g
@@ -91,7 +91,7 @@ theorem commutator_eq_of_index_three [Finite H] (Q : Subgroup H) [Q.Normal]
     refine hcl1 M (fun g => ?_)
     obtain ⟨q, hq, s, hs, hg⟩ := hdec g
     obtain ⟨k, hk⟩ := hQ2 q hq
-    have hsM : s ∈ M := mem_sup_right hs
+    have hsM : s ∈ M := Subgroup.mem_sup_right hs
     have hs1 : (QuotientGroup.mk s : H ⧸ M) = 1 := (QuotientGroup.eq_one_iff s).mpr hsM
     have hgq : (QuotientGroup.mk g : H ⧸ M) = QuotientGroup.mk q := by
       rw [← hg, QuotientGroup.mk_mul, hs1, mul_one]

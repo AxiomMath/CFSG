@@ -44,7 +44,7 @@ theorem fieldKind_of_fieldOn {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgr
   have hS : commutator (PSimple p L) = ⊤ :=
     (Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center (PQuot p L)))
       (QuotientGroup.mk'_surjective _)).commutator_eq_top
-  obtain ⟨-, lab, hlam, hraw⟩ := FP.canon_marking_and_labelAll_simple' (P' := FP.DataFacts p)
+  obtain ⟨-, lab, hlam, hraw⟩ := I2015.largeEvenMarking_and_all (P' := FP.DataFacts p)
     (fun lab hlab => FP.canonDataFacts hp hp2 hlab) hF.2
   obtain ⟨_, _, _, _, -, -, -, ⟨hlt, -⟩, -⟩ :=
     CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw

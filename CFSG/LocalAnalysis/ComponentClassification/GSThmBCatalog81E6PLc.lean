@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PLn
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PLs
 public import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -12,21 +14,6 @@ open CFSG Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ComponentClassification.CatFactsL4U4 InvClassL HBlocks
 
 variable {F : Type} [Field F]
-
-theorem X1_one_mul_self : (X1 (1 : F)) * X1 1 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [X1, Matrix.mul_apply, Fin.sum_univ_four]
-
-theorem v2_sq_sub_one_split {q : ℕ} (hq3 : 3 ≤ q) :
-    padicValNat 2 (q ^ 2 - 1) = padicValNat 2 (q - 1) + padicValNat 2 (q + 1) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-    have : 1 ≤ q := by omega
-    zify [this, Nat.one_le_pow 2 q (by omega)]
-    ring
-  rw [h]
-  simp only [Nat.padicValNat_def]
-  rw [Nat.multiplicity_mul (p := 2) (by omega) (by omega)]
 
 theorem one_le_v2_succ {q : ℕ} (hq : Odd q) : 1 ≤ padicValNat 2 (q + 1) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -77,7 +64,7 @@ theorem false_of_conjAut (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f
   rcases classify_inv hchar hX (Units.ne_zero c) hns with
     ⟨l, hl0, -, -, P, hP⟩ | ⟨l, hl0, -, -, P, s, hs, hP⟩ | ⟨hnsq, -⟩
   ·
-    let D : GL (Fin 4) F := ⟨X1 1, X1 1, X1_one_mul_self, X1_one_mul_self⟩
+    let D : GL (Fin 4) F := ⟨X1 1, X1 1, GH74.GLS.Stage2.Signalizer.Odd87.X1_one_mul_self, GH74.GLS.Stage2.Signalizer.Odd87.X1_one_mul_self⟩
     have hAP : A * P = GeneralLinearGroup.scalar (Fin 4) (Units.mk0 l hl0) * (P * D) := by
       apply Units.ext
       rw [Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_apply,
@@ -130,13 +117,13 @@ theorem false_of_conjAut (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f
       show padicValNat 2 ((p ^ f) ^ 3) = 3 * padicValNat 2 (p ^ f) by
         simp only [Nat.padicValNat_def]
         exact Nat.multiplicity_pow (p := 2) _ 3,
-      v2_odd hqodd, mul_zero, zero_add,
+      padicValNat_two_of_odd hqodd, mul_zero, zero_add,
       show padicValNat 2 (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 - 1))
           = padicValNat 2 ((p ^ f) ^ 2 - 1) + padicValNat 2 ((p ^ f) ^ 3 - 1) by
         simp only [Nat.padicValNat_def]
         exact Nat.multiplicity_mul (p := 2) hq2 hq3',
       v2_cube_sub_one hqodd hq3] at h3
-    have hsplit := v2_sq_sub_one_split hq3
+    have hsplit := v2_sq_sub hq3
     have hsucc := one_le_v2_succ hqodd
     omega
   ·
@@ -159,7 +146,7 @@ theorem false_of_conjAut (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f
       show padicValNat 2 ((p ^ f) ^ 2) = 2 * padicValNat 2 (p ^ f) by
         simp only [Nat.padicValNat_def]
         exact Nat.multiplicity_pow (p := 2) _ 2,
-      v2_odd hqodd, mul_zero, zero_add, v2_four hqodd hq3] at h3
+      padicValNat_two_of_odd hqodd, mul_zero, zero_add, v2_four hqodd hq3] at h3
     omega
 
 theorem false_of_symmetric (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f)
@@ -203,7 +190,7 @@ theorem false_of_symmetric (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card F = p ^
     show padicValNat 2 ((p ^ f) ^ 2) = 2 * padicValNat 2 (p ^ f) by
       simp only [Nat.padicValNat_def]
       exact Nat.multiplicity_pow (p := 2) _ 2,
-    v2_odd hqodd, mul_zero, zero_add,
+    padicValNat_two_of_odd hqodd, mul_zero, zero_add,
     show padicValNat 2 (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1))
         = padicValNat 2 ((p ^ f) ^ 2 - 1) + padicValNat 2 ((p ^ f) ^ 4 - 1) by
       simp only [Nat.padicValNat_def]

@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3ASound
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3Corr
 public import Certificates.Data.Kernel.G2Three.Sec1T3D
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -29,11 +32,6 @@ theorem recLorL_bit (g : ℕ → ℕ) (k : ℕ) : ∀ n,
       rcases Nat.lt_succ_iff_lt_or_eq.1 ht with ht | rfl
       · exact Or.inr ⟨t, ht, h⟩
       · exact Or.inl h
-
-theorem shift6_add (h l : ℕ) : Nat.add (Nat.shiftLeft h 6) l = 64 * h + l := by
-  change h <<< 6 + l = _
-  rw [Nat.shiftLeft_eq]
-  ring
 
 theorem nIf_blt_testBit (m i k : ℕ) (v : ℕ) :
     (nIf(Nat.blt i m, v, 0)).testBit k = true ↔ i < m ∧ v.testBit k = true := by
@@ -137,8 +135,8 @@ theorem maxBelow_spec {m hi : ℕ} (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
 theorem allBelow_iff {m hi : ℕ} {f : ℕ → Bool} (hm : m ≤ 64 * hi) :
     allBelow m hi f = true ↔ ∀ i < m, f i = true := by
   refine ⟨fun h => allBelow_spec h hm, fun h => ?_⟩
-  refine (recAnd_iff _ hi).2 fun j _ => ?_
-  refine (recAnd_iff (fun l => (fun i => bIf(Nat.blt i m, f i, true))
+  refine (allRec_iff _ hi).2 fun j _ => ?_
+  refine (allRec_iff (fun l => (fun i => bIf(Nat.blt i m, f i, true))
     (Nat.add (Nat.shiftLeft j 6) l)) 64).2 fun l _ => ?_
   dsimp only
   rw [shift6_add]
@@ -265,7 +263,7 @@ theorem stepM_mset (m M : ℕ) :
     mset elt (stepM C m M) = mset elt M ∪ {y | ∃ g ∈ mset elt m, ∃ x ∈ mset elt M, x * g = y} := by
   have e : stepM C m M = Nat.rec (motive := fun _ => Nat) M (fun g acc =>
       nIf(hasB m g, Nat.lor acc (imgR (rowT C g) M), acc)) 128 := by
-    simp only [stepM, strictN_eq]
+    simp only [stepM, KS.Ord.strictN_eqO]
   ext y
   constructor
   · rintro ⟨k, hk, hb, rfl⟩
@@ -293,7 +291,7 @@ theorem stepM_mset (m M : ℕ) :
 omit hR in
 theorem closM_succ (m R : ℕ) : closM C m (R + 1) = stepM C m (closM C m R) := by
   change strictN (closM C m R) (stepM C m) = _
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
 
 theorem closM_closure {m R : ℕ} (hc : closMOK C m R = true) :
     mset elt (closM C m R) = (Subgroup.closure (mset elt m) : Set G) := by
@@ -356,7 +354,7 @@ theorem closM_closure {m R : ℕ} (hc : closMOK C m R = true) :
 theorem joinK_sound {U R T : ℕ} (h : joinK C U R T = true) :
     mset elt T = (Subgroup.closure (mset elt U) : Set G) := by
   change strictB U (fun U => bAnd(closMOK C U R, Nat.beq (closM C U R) T)) = true at h
-  rw [strictB_eq, bAnd_eq, Bool.and_eq_true] at h
+  rw [strictB_eq, C690.gcBA, Bool.and_eq_true] at h
   rw [← Nat.eq_of_beq_eq_true h.2]
   exact closM_closure hR h.1
 
@@ -380,7 +378,7 @@ theorem rgK_spec {L RG m : ℕ} (h : rgK L RG m = true) (hm : m ≤ 448) :
   intro k hk
   have := allBelow_spec h (by omega) k hk
   dsimp only at this
-  rw [bAnd_eq, Bool.and_eq_true] at this
+  rw [C690.gcBA, Bool.and_eq_true] at this
   exact ⟨Nat.le_of_ble_eq_true this.1, this.2⟩
 
 theorem outB_spec {H g : ℕ} (h : outB H g = true) :
@@ -462,9 +460,9 @@ theorem secC_bit {Q L m X N : ℕ} (hm : m ≤ 448) (k : ℕ) :
     hasB (secC Q L m X N) k = true ↔ k < m ∧ subM N (entL L k) = true ∧
       subM (entL L k) X = true ∧ subM (imgR Q (entL L k)) N = true := by
   rw [hasB_eq]
-  simp only [secC, strictN_eq]
+  simp only [secC, KS.Ord.strictN_eqO]
   rw [orBelow_single_bit _ k hm]
-  simp only [bAnd_eq, Bool.and_eq_true]
+  simp only [C690.gcBA, Bool.and_eq_true]
 
 theorem maxIdx_bit {L Cm m : ℕ} (hm : m ≤ 448) (k : ℕ) :
     hasB (maxIdx L Cm m) k = true ↔ k < m ∧ hasB Cm k = true ∧
@@ -473,11 +471,11 @@ theorem maxIdx_bit {L Cm m : ℕ} (hm : m ≤ 448) (k : ℕ) :
   have e : maxIdx L Cm m = orBelow m 7 fun k => nIf(bAnd(hasB Cm k, allBelow m 7 fun k' =>
       bIf(hasB Cm k', bIf(subM (entL L k) (entL L k'), Nat.beq (entL L k) (entL L k'), true),
         true)), Nat.shiftLeft 1 k, 0) := by
-    simp only [maxIdx, strictN_eq, strictB_eq]
+    simp only [maxIdx, KS.Ord.strictN_eqO, strictB_eq]
     congr 1
     funext k
     cases hasB Cm k <;> rfl
-  rw [e, orBelow_single_bit _ k hm, bAnd_eq, Bool.and_eq_true, allBelow_iff (by omega)]
+  rw [e, orBelow_single_bit _ k hm, C690.gcBA, Bool.and_eq_true, allBelow_iff (by omega)]
   refine and_congr_right fun _ => and_congr_right fun _ => forall₂_congr fun k' _ => ?_
   cases h1 : hasB Cm k'
   · simp
@@ -547,7 +545,7 @@ theorem eaMaxK_sound {L m Xm Nm k1 k2 : ℕ} {G₀ X N K₁ K₂ : Subgroup G} (
     ∀ K : Subgroup G, IsMaxSq N X K ↔ K = K₁ ∨ K = K₂ := by
   change bAnd(not (Nat.beq k1 k2), Nat.beq (maxIdx L (secC Q L m Xm Nm) m)
     (Nat.lor (Nat.shiftLeft 1 k1) (Nat.shiftLeft 1 k2))) = true at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [C690.gcBA, Bool.and_eq_true] at h
   have hbit : ∀ j, hasB (maxIdx L (secC Q L m Xm Nm) m) j = true ↔ j = k1 ∨ j = k2 := by
     intro j
     rw [Nat.eq_of_beq_eq_true h.2, hasB_eq]
@@ -585,8 +583,8 @@ theorem abR_spec {g N : ℕ} (h : abR P C V g N = true) :
       ⁅elt (genAt g t), elt (genAt g u)⁆ ∈ mset elt N := by
   intro t ht u hu
   unfold abR at h
-  have h1 := (recAnd_iff _ _).1 h t ht
-  have h2 := (recAnd_iff _ _).1 h1 u hu
+  have h1 := (allRec_iff _ _).1 h t ht
+  have h2 := (allRec_iff _ _).1 h1 u hu
   rw [← commE_elt hR (genAt_lt _ _) (genAt_lt _ _)]
   exact ⟨_, atR_lt _ _, h2, rfl⟩
 
@@ -595,9 +593,9 @@ theorem jC_bit {L RG m X N : ℕ} (hm : m ≤ 448) (k : ℕ) :
     hasB (jC P C V L RG m X N) k = true ↔ k < m ∧ subM N (entL L k) = true ∧
       subM (entL L k) X = true ∧ abR P C V (rgAt RG k) N = true := by
   rw [hasB_eq]
-  simp only [jC, strictN_eq]
+  simp only [jC, KS.Ord.strictN_eqO]
   rw [orBelow_single_bit _ k hm]
-  simp only [bAnd_eq, Bool.and_eq_true]
+  simp only [C690.gcBA, Bool.and_eq_true]
 
 theorem jC_sound {L RG m Xm Nm : ℕ} {G₀ X N : Subgroup G} (_hL : LatOK elt L m G₀) (hm : m ≤ 448)
     (hgen : ∀ k < m, ∀ K : Subgroup G, RepM elt (entL L k) (K : Set G) →
@@ -621,7 +619,7 @@ theorem jC_sound {L RG m Xm Nm : ℕ} {G₀ X N : Subgroup G} (_hL : LatOK elt L
     exact hs t ht u hu
   · intro h
     unfold abR
-    refine (recAnd_iff _ _).2 fun t ht => (recAnd_iff _ _).2 fun u hu => ?_
+    refine (allRec_iff _ _).2 fun t ht => (allRec_iff _ _).2 fun u hu => ?_
     have hgK : ∀ t < Nat.land (rgAt RG k) 7, elt (genAt (rgAt RG k) t) ∈ K := fun t ht => by
       rw [hKc]
       exact Subgroup.subset_closure ⟨t, ht, rfl⟩
@@ -651,7 +649,7 @@ theorem omN_eq (K N : ℕ) :
   have e : {x | x ∈ mset elt K ∧ x * x ∈ mset elt N} =
       elt '' ↑((Finset.range 128).filter fun i => bAnd(hasB K i, hasB N (atR Q i)) = true) := by
     ext g
-    simp only [Set.mem_ofPred_eq, Finset.coe_filter, Finset.mem_range, Set.mem_image, bAnd_eq,
+    simp only [Set.mem_ofPred_eq, Finset.coe_filter, Finset.mem_range, Set.mem_image, C690.gcBA,
       Bool.and_eq_true]
     constructor
     · rintro ⟨⟨i, hi, hb, rfl⟩, hsq⟩
@@ -790,7 +788,7 @@ theorem j0U_sound {L RG m Xm : ℕ} {G₀ X : Subgroup G} (hL : LatOK elt L m G�
   have e : j0U P C V L RG m Xm = orBelow m 7 fun k => nIf(hasB (jC P C V L RG m Xm 1) k,
       nIf(Nat.beq (pop (entL L k)) (maxBelow m 7 fun k => nIf(hasB (jC P C V L RG m Xm 1) k,
         pop (entL L k), 0)), entL L k, 0), 0) := by
-    simp only [j0U, strictN_eq]
+    simp only [j0U, KS.Ord.strictN_eqO]
   rw [e, hu]
   rfl
 
@@ -821,10 +819,23 @@ theorem jrU_sound {L RG m Xm Nm : ℕ} {G₀ X N : Subgroup G} (hL : LatOK elt L
   have e : jrU P C V Q L RG m Xm Nm = orBelow m 7 fun k => nIf(hasB (jC P C V L RG m Xm Nm) k,
       nIf(Nat.beq (omN Q (entL L k) Nm) (maxBelow m 7 fun k => nIf(hasB (jC P C V L RG m Xm Nm) k,
         omN Q (entL L k) Nm, 0)), entL L k, 0), 0) := by
-    simp only [jrU, strictN_eq]
+    simp only [jrU, KS.Ord.strictN_eqO]
   rw [e, hu]
   rfl
 
 end Unions
+
+end CFSG.KC.G2Three.Sec1T3
+
+end
+
+namespace CFSG.KC.G2Three.Sec1T3
+open CFSG.KD.G2Three.Sec1T3
+open scoped commutatorElement
+variable {Γ : Type} [Group Γ] {elt : ℕ → Γ}
+
+omit [Group Γ] in
+public theorem f15a_subM {X Y : ℕ} (h : subM X Y = true) : mset elt X ⊆ mset elt Y :=
+  subset_of_land (Nat.eq_of_beq_eq_true h)
 
 end CFSG.KC.G2Three.Sec1T3

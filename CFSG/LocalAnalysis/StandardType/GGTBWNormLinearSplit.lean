@@ -76,7 +76,7 @@ theorem ggTorusWNormSC_coprime {K : Type} [Field K] [Finite K] [CharP K 2] {d p 
     intro a ha
     obtain ⟨D, ⟨t, hD⟩, -, haD⟩ := hdiag a ha
     refine ⟨t, SpecialLinearGroup.toGL D, hD, fun x => ?_⟩
-    simpa only [TypeANbrDvd.slConjugation_toGL_eq, MulAut.conj_apply] using haD x
+    simpa only [ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, MulAut.conj_apply] using haD x
   have hr : p ^ (d - 1) ≤ Nat.card A :=
     TypeANbrDvd.pow_sub_one_le_card_of_selfCent hp hpK (by omega) hpd hη'ker hsc hdiag'
   let W := ggAutomizer (MulAut.conj : L' →* MulAut L').range A
@@ -149,7 +149,7 @@ theorem ggTorusWNormSC_coprime {K : Type} [Field K] [Finite K] [CharP K 2] {d p 
   have : Nontrivial ↥A := Finite.one_lt_card_iff_nontrivial.mp
     (lt_of_lt_of_le (by simpa using (Nat.one_lt_pow (by norm_num : 3 ≠ 0) hp.one_lt)) h3)
   have : Nontrivial V := ι.injective.nontrivial
-  have : (MulAut.conj : L' →* MulAut L').range.Normal := RootCentExc.normal_range_mulAutConj
+  have : (MulAut.conj : L' →* MulAut L').range.Normal := mulAut_conj_range_normal
   exact ggWNormConcl_of_centerless ι φ h α hgen hZW hNI hscalar
     (mem_normalizer_ggAutomizer_of_mem_ggInduced_of_normal hs)
 

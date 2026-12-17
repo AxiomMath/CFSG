@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KR.TorusPair
 public import CFSG.CGT.Timmesfeld75.Sec3OddSubgroup
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -25,14 +26,6 @@ local notation "TQ" =>
 set_option quotPrecheck false in
 local notation "T₁Q" =>
   (T₁.subgroupOf (T ⊔ T₁)).map (QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁)))
-
-omit [Finite G] in
-theorem exists_eq_mul_cfgM_of_map_mem_right {y : G} (hy : y ∈ T ⊔ T₁)
-    (h : QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁)) ⟨y, hy⟩ ∈ T₁Q) :
-    ∃ t ∈ T₁, ∃ m ∈ cfgM T T₁, y = t * m := by
-  obtain ⟨z, hz, hzy⟩ := h
-  have h1 : (z : G)⁻¹ * y ∈ cfgM T T₁ := Subgroup.mem_subgroupOf.1 (QuotientGroup.eq.1 hzy)
-  exact ⟨z, Subgroup.mem_subgroupOf.1 hz, _, h1, by group⟩
 
 omit [Finite G] in
 theorem map_mem_conjSubgroup_map_right {t y : G} (ht : t ∈ T ⊔ T₁) (hy : y ∈ T ⊔ T₁)
@@ -66,7 +59,7 @@ theorem Sec3.exists_odd_normalizing_pair (hS : Sec3 T T₁) (hS' : Sec3 T₁ T) 
     rw [hHcard]
     exact osg_odd_two_pow_sub_one hf0
   have hM2 : IsPGroup 2 ((cfgM T T₁).subgroupOf (T ⊔ T₁)) :=
-    (isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM).comap_subtype
+    (Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM).comap_subtype
   obtain ⟨K₀, hK₀card, hK₀H, hK₀1⟩ :=
     osg_exists_lift ((cfgM T T₁).subgroupOf (T ⊔ T₁)) hM2 H hodd
   have h4 : 4 ≤ 2 ^ f := by
@@ -102,7 +95,7 @@ theorem Sec3.exists_odd_normalizing_pair (hS : Sec3 T T₁) (hS' : Sec3 T₁ T) 
         (QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁)) ⟨((k : ↥(T ⊔ T₁)) : G), hkX⟩)
         T₁Q = T₁Q := mem_normalizer_iff_conjSubgroup_eq.1 (hHT₁ hπk)
     rw [h2] at h1
-    obtain ⟨t, ht, m, hm, rfl⟩ := exists_eq_mul_cfgM_of_map_mem_right hzX h1
+    obtain ⟨t, ht, m, hm, rfl⟩ := Timmesfeld75.exists_eq_mul_cfgM_of_map_mem hzX h1
     exact ⟨t, ht, m, by rw [cfgM_symm]; exact hm, rfl⟩
   · exact fun h1 => hk1' (Subtype.ext h1)
   · have hπ1 : QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁))

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.ComponentTypeLift
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinTransport
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.ComponentInitial.BlockTransporter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,10 +19,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 section Bridges
 
 variable {X : Type*} [Group X]
-
-theorem assembly_isSubnormal_iff_subgroupOf {K H : Subgroup X} (hKH : K ≤ H) :
-    CFSG.Assembly.IsSubnormal K H ↔ (K.subgroupOf H).IsSubnormal :=
-  CFSG.Assembly.IsSubnormal.iff_subgroupOf hKH
 
 theorem isTwoPComponent_iff_isPComponent (L : Subgroup X) :
     CFSG.Assembly.ComponentType.IsTwoPComponent L ↔ CFSG.IsPComponent 2 L := by
@@ -54,7 +53,7 @@ theorem two_components_ordinary_of_localB {G : Type*} [Group G] [Finite G]
     ∀ L : Subgroup F, CFSG.IsPComponent 2 L → CFSG.IsComponent L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF'sub : (F.subgroupOf (normalizer (S0 : Set G))).IsSubnormal :=
-    (assembly_isSubnormal_iff_subgroupOf hFN).1 hsub
+    (Assembly.IsSubnormal.iff_subgroupOf hFN).1 hsub
   let e : F ≃* F.subgroupOf (normalizer (S0 : Set G)) := (Subgroup.subgroupOfEquivOfLe hFN).symm
   intro L hL
   have hL' : CFSG.IsPComponent 2 (L.map e.toMonoidHom) := isPComponent_map_of_isPComponent 2 e hL
@@ -62,7 +61,7 @@ theorem two_components_ordinary_of_localB {G : Type*} [Group G] [Finite G]
   have hcomp := hB S0 hS0 hS02 _ ((isTwoPComponent_iff_isPComponent _).2 hL'')
   have hle : (L.map e.toMonoidHom).map (F.subgroupOf (normalizer (S0 : Set G))).subtype ≤
       F.subgroupOf (normalizer (S0 : Set G)) := map_subtype_le _
-  have hcompF := isComponentOf_of_le hcomp hle le_top
+  have hcompF := Assembly.IsComponentOf.of_le_of_le hcomp hle le_top
   rw [isComponentOf_iff_isComponent_subgroupOf hle] at hcompF
   have hsub_eq : ((L.map e.toMonoidHom).map
       (F.subgroupOf (normalizer (S0 : Set G))).subtype).subgroupOf
@@ -84,21 +83,6 @@ theorem mem_normalizer_iSup {ι : Type*} {K : ι → Subgroup G} {g : G}
     exact iSup_mono fun j => le_of_eq (conjSub_eq_of_mem_normalizer (h j))
   · rw [conjSub, Subgroup.map_iSup]
     exact iSup_mono fun j => le_of_eq (conjSub_eq_of_mem_normalizer (inv_mem (h j)))
-
-theorem mem_normalizer_inf {X Y : Subgroup G} {g : G} (hX : g ∈ normalizer (X : Set G))
-    (hY : g ∈ normalizer (Y : Set G)) : g ∈ normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hX hY ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hX, hY]
-
-theorem normal_centralizer_subgroupOf_normalizer (S : Subgroup G) :
-    ((centralizer (S : Set G)).subgroupOf (normalizer (S : Set G))).Normal := by
-  rw [normal_subgroupOf_iff (centralizer_le_normalizer _)]
-  intro h k hh hk
-  have hS : conjSub k S = S := conjSub_eq_of_mem_normalizer hk
-  have := conj_mem_centralizer_conjSub hh k
-  rwa [hS] at this
 
 end Normalizers
 
@@ -332,7 +316,7 @@ theorem original_three_factor_empty_fixed_layer_core_configuration {G : Type} [G
     have h2n : (F.subgroupOf N).Normal := by
       rw [normal_subgroupOf_iff_le_normalizer h2]
       intro n hn
-      exact mem_normalizer_iSup fun j => mem_normalizer_inf (hMnormA j (Subgroup.mem_inf.1 hn).1)
+      exact mem_normalizer_iSup fun j => mem_normalizer_inf_of_mem (hMnormA j (Subgroup.mem_inf.1 hn).1)
         (le_normalizer (Subgroup.mem_inf.1 hn).2)
     have h3 : N ≤ centralizer (S0 : Set G) := by
       intro n hn
@@ -353,9 +337,9 @@ theorem original_three_factor_empty_fixed_layer_core_configuration {G : Type} [G
         intro z hz
         rw [Set.mem_singleton_iff.1 hz]
         exact hwu.symm
-      exact mem_normalizer_inf (hCcH hwc') (le_normalizer hwu')
+      exact mem_normalizer_inf_of_mem (hCcH hwc') (le_normalizer hwu')
     have h4 : centralizer (S0 : Set G) ≤ normalizer (S0 : Set G) := centralizer_le_normalizer _
-    have h4n := normal_centralizer_subgroupOf_normalizer S0
+    have h4n := centralizer_normal_normalizer S0
     refine ⟨CFSG.Assembly.IsSubnormal.step h1 h1n (CFSG.Assembly.IsSubnormal.step h2 h2n
       (CFSG.Assembly.IsSubnormal.step h3 h3n (CFSG.Assembly.IsSubnormal.step h4 h4n
         (CFSG.Assembly.IsSubnormal.refl _)))), h1.trans (h2.trans (h3.trans h4))⟩

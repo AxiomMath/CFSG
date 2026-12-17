@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -12,22 +15,6 @@ open scoped commutatorElement
 section Stable
 
 variable {Y : Type} [Group Y]
-
-theorem commutatorElement_mul_central_left {x w c : Y} (hc : ∀ g : Y, g * c = c * g) :
-    ⁅x * c, w⁆ = ⁅x, w⁆ := by
-  have h1 : c * w * c⁻¹ = w := by
-    calc c * w * c⁻¹ = w * c * c⁻¹ := by rw [← hc w]
-      _ = w := by group
-  calc ⁅x * c, w⁆ = x * (c * w * c⁻¹) * x⁻¹ * w⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅x, w⁆ := by rw [h1, commutatorElement_def]
-
-theorem commutatorElement_mul_central_right {x y c : Y} (hc : ∀ g : Y, g * c = c * g) :
-    ⁅x, y * c⁆ = ⁅x, y⁆ := by
-  have h1 : c * x⁻¹ * c⁻¹ = x⁻¹ := by
-    calc c * x⁻¹ * c⁻¹ = x⁻¹ * c * c⁻¹ := by rw [← hc x⁻¹]
-      _ = x⁻¹ := by group
-  calc ⁅x, y * c⁆ = x * y * (c * x⁻¹ * c⁻¹) * y⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅x, y⁆ := by rw [h1, commutatorElement_def]
 
 theorem commutator_centralizer_le {Q A : Subgroup Y} [Q.Normal]
     (hQA : ∀ q ∈ Q, ∀ a ∈ A, q * a = a * q) (hgen : Q ⊔ A = ⊤) :
@@ -55,7 +42,7 @@ theorem commutator_centralizer_le {Q A : Subgroup Y} [Q.Normal]
   intro x hx y hy
   obtain ⟨q₁, hq₁, a₁, rfl, hc₁⟩ := hdec x hx
   obtain ⟨q₂, hq₂, a₂, rfl, hc₂⟩ := hdec y hy
-  rw [commutatorElement_mul_central_left hc₁, commutatorElement_mul_central_right hc₂,
+  rw [lemma102_comm_mul_central_left hc₁, lemma102_comm_mul_central_right hc₂,
     commutatorElement_def]
   exact Q.mul_mem (Q.mul_mem (Q.mul_mem hq₁ hq₂) (Q.inv_mem hq₁)) (Q.inv_mem hq₂)
 
@@ -85,14 +72,6 @@ theorem apply_mem_of_perfect_of_fixed {Q A : Subgroup Y} [Q.Normal]
     rintro _ ⟨x, hx, rfl⟩
     exact hαC x (hQC hx)
   exact hcc (Subgroup.commutator_mono h3 h3 h2)
-
-theorem commutator_subgroup_eq_self {Q : Subgroup Y} (h : commutator Q = ⊤) : ⁅Q, Q⁆ = Q := by
-  have h1 : (⊤ : Subgroup Q).map Q.subtype = Q := by
-    rw [Subgroup.map_top, Subgroup.range_subtype]
-  calc ⁅Q, Q⁆ = ⁅(⊤ : Subgroup Q).map Q.subtype, (⊤ : Subgroup Q).map Q.subtype⁆ := by rw [h1]
-    _ = (⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆).map Q.subtype := (Subgroup.map_commutator _ _ _).symm
-    _ = (⊤ : Subgroup Q).map Q.subtype := by rw [← commutator_def, h]
-    _ = Q := h1
 
 end Stable
 
@@ -137,30 +116,8 @@ section CenterQuot
 
 variable {Q : Type} [Group Q]
 
-theorem apply_mem_center_iff (β : MulAut Q) (x : Q) :
-    β x ∈ Subgroup.center Q ↔ x ∈ Subgroup.center Q := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    apply β.injective
-    rw [map_mul, map_mul]
-    exact h (β g)
-  · intro h g
-    obtain ⟨g', rfl⟩ := β.surjective g
-    rw [← map_mul, ← map_mul, h g']
-
-theorem map_center_eq (β : MulAut Q) :
-    (Subgroup.center Q).map (β : Q →* Q) = Subgroup.center Q := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (apply_mem_center_iff β y).mpr hy
-  · intro hx
-    obtain ⟨y, rfl⟩ := β.surjective x
-    exact ⟨y, (apply_mem_center_iff β y).mp hx, rfl⟩
-
 @[expose] noncomputable def centerQuotAut (β : MulAut Q) : MulAut (Q ⧸ Subgroup.center Q) :=
-  QuotientGroup.congr (Subgroup.center Q) (Subgroup.center Q) β (map_center_eq β)
+  QuotientGroup.congr (Subgroup.center Q) (Subgroup.center Q) β (map_center_eq_self β)
 
 theorem centerQuotAut_mk (β : MulAut Q) (q : Q) :
     centerQuotAut β (QuotientGroup.mk' (Subgroup.center Q) q) =
@@ -188,16 +145,6 @@ end CenterQuot
 section Cocycle
 
 variable {Q : Type} [Group Q]
-
-theorem odd_natCard_of_forall_odd_orderOf {G : Type*} [Group G] [Finite G] (H : Subgroup G)
-    (h : ∀ x ∈ H, Odd (orderOf x)) : Odd (Nat.card H) := by
-  by_contra hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) 2
-    (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hne))
-  have h1 := h x x.2
-  rw [Subgroup.orderOf_coe, hx] at h1
-  exact absurd h1 (by decide)
 
 @[expose] def cocycle (β : MulAut Q) (c : Q) : Q := c⁻¹ * β c
 
@@ -403,25 +350,5 @@ theorem cocycle_mem_oddCoreIn [Finite Q] (β : MulAut Q) {m : ℕ} (hm : Odd m) 
   exact hgen c hc
 
 end Cocycle
-
-theorem eq_one_of_perfect_of_central_ratio {Q : Type} [Group Q] (hperf : commutator Q = ⊤)
-    (β : MulAut Q) (h : ∀ q : Q, q⁻¹ * β q ∈ Subgroup.center Q) : β = 1 := by
-  have hc : ∀ a b : Q, β ⁅a, b⁆ = ⁅a, b⁆ := by
-    intro a b
-    have ha : β a = a * (a⁻¹ * β a) := by group
-    have hb : β b = b * (b⁻¹ * β b) := by group
-    rw [map_commutatorElement β a b, ha, hb,
-      commutatorElement_mul_central_right (Subgroup.mem_center_iff.mp (h b)),
-      commutatorElement_mul_central_left (Subgroup.mem_center_iff.mp (h a))]
-  have hS : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ ≤
-      MonoidHom.eqLocus (β : Q →* Q) (MonoidHom.id Q) := by
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    exact hc a b
-  ext q
-  have hq : q ∈ ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ := by
-    rw [← commutator_def, hperf]
-    trivial
-  exact hS hq
 
 end CFSG.ClassicalInvolution.Q3.Q3TIY

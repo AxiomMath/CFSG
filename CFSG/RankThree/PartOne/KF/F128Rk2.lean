@@ -36,7 +36,7 @@ theorem kf128Rk2c_of_syl (hT : ∀ t, TagFixedFacts t) (hK2 : ∀ t, Sec66T_K2 t
   have hap : a ^ p = 1 := hEpow a haE
   have hcp : c ^ p = 1 := hEpow c hcE
   have hdp : d ^ p = 1 := hEpow d hdE
-  have hac : a * c = c * a := Torsion37.mul_comm_of_isElementaryAbelian hEel haE hcE
+  have hac : a * c = c * a := Quasithin.SteinbergBT.commute_of_isElementaryAbelian hEel haE hcE
   have hu : a ∈ Subgroup.normalizer (J : Set G) := hfa.1
   have huJ : a ∉ J ⊔ Subgroup.centralizer (J : Set G) := hfa.2.1
   have hs1 : ¬ (p : ℤ) ∣ 1 := by
@@ -62,7 +62,7 @@ theorem kf128Rk2c_of_syl (hT : ∀ t, TagFixedFacts t) (hK2 : ∀ t, Sec66T_K2 t
     (by rw [QuotientGroup.ker_mk']) p hp hp5 (by rw [QuotientGroup.ker_mk']; exact hZ) hLR2 α hαp
     hinn hLRA hF hrkT
   have hEp : IsPGroup p E := fun g => ⟨1, Subtype.ext (by simpa using hEpow g.1 g.2)⟩
-  obtain ⟨P, hP, hEP⟩ := exists_invariant_sylowOf hEN hEp
+  obtain ⟨P, hP, hEP⟩ := PartTwo.Sec21.Item2110Res3Proof.exists_invariant_sylowOf hEN hEp
   have hPJ : P ≤ J := hP.le
   have hdord : orderOf d = p := orderOf_eq_prime hdp hd1
   have hdP : d ∈ P :=
@@ -122,7 +122,7 @@ theorem kf128Rk2c_of_syl (hT : ∀ t, TagFixedFacts t) (hK2 : ∀ t, Sec66T_K2 t
   have hpow := K128.pow_apply_eq_mul σ hσd hy₀
   obtain ⟨t, n, f₀, hf₀, hM, hX⟩ := hF.fieldAutT
   have hK2T := hK2 t (↥J ⧸ Subgroup.center ↥J) p hp hp5
-    ⟨n, p * f₀, statedLieAdmissible_of_lieModel hM, hM⟩ hLR2
+    ⟨n, p * f₀, LieModel.admissible hM, hM⟩ hLR2
   have hLRA' : ∀ (v : G) (hv : v ∈ E),
       LocalRankAut p (↥J ⧸ Subgroup.center ↥J) (centerQuotientConj J ⟨v, hEN hv⟩) := by
     intro v hv
@@ -132,7 +132,7 @@ theorem kf128Rk2c_of_syl (hT : ∀ t, TagFixedFacts t) (hK2 : ∀ t, Sec66T_K2 t
     · have hvJ : v ∉ J ⊔ Subgroup.centralizer (J : Set G) := fun h =>
         hvin ((centerQuotientConj_mem_innerAut_iff hq.1 (hEN hv)).2 h)
       exact localRankAut_of_evenRank he hp hp2 hZ (hEN hv) (hEpow v hv) hvJ hcC hc1 hcp
-        (Torsion37.mul_comm_of_isElementaryAbelian hEel hv hcE)
+        (Quasithin.SteinbergBT.commute_of_isElementaryAbelian hEel hv hcE)
   have hay : a * (y₀ : G) * a⁻¹ * (y₀ : G)⁻¹ = d⁻¹ := by
     have := congrArg Subtype.val hy₀
     rw [Subgroup.coe_mul, hσx, Subgroup.coe_inv, Subgroup.coe_inv] at this

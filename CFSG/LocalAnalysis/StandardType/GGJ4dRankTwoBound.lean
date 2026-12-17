@@ -83,7 +83,7 @@ private theorem isRootComponent_of_RComp_eq
   by_cases hS : S = ∅
   · exact Or.inl hS
   · right
-    obtain ⟨x, hxS⟩ := Set.nonempty_iff_ne_empty.2 hS
+    obtain ⟨x, hxS⟩ := Set.ne_empty_iff_nonempty.1 hS
     by_cases hαS : α ∈ S
     · apply Set.Subset.antisymm hSsub
       intro y hyF
@@ -108,7 +108,7 @@ theorem ncard_eq_two_of_closed_rank_one
   obtain ⟨α, hαD⟩ := hDne
   have hαroot : IsRoot τ α := hDroot α hαD
   have hαα : iform α α = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hαroot
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hαroot
   have hα0 : α ≠ 0 := hαroot.ne_zero
   have hαne : α ≠ -α := by
     intro h
@@ -145,7 +145,7 @@ theorem ncard_eq_two_of_closed_rank_one
     intro β hβD
     have hβroot : IsRoot τ β := hDroot β hβD
     have hββ : iform β β = 2 :=
-      CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hβroot
+      HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hβroot
     have hβS : f β ∈ S := Submodule.subset_span ⟨β, hβD, rfl⟩
     have hβT : f β ∈ T := by
       rw [hT_eq]
@@ -276,7 +276,7 @@ theorem j4d_closed_ncard_le_six_of_compRank_le_two
       intro hnegC
       exact hxC (by simpa using hCneg (-x) hnegC)
     have hDne : D.Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro hDempty
       apply hCne
       have hsub : F ⊆ C := by

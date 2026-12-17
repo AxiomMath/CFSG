@@ -3,6 +3,8 @@ module
 
 public import Certificates.Kernel.HN1408.M11Facts
 public import Certificates.Kernel.HN1408.Tr2Defs
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -29,12 +31,6 @@ structure Tr2OK (ws : List (List Nat)) (Zw : List Nat) (n0 n1 nS : Nat)
 
 variable {ws : List (List Nat)} {Zw : List Nat} {n0 n1 nS : Nat} {G T0 P0 S SR T1 P1 : Nat → Nat}
 
-theorem repC_idK : RepC idK 1 := ⟨cId, by rw [← idT_eq]; exact Rep.idT (by norm_num)⟩
-
-theorem repC_of_pt {X : Nat} {g : Equiv.Perm (Fin 1408)} (hX : Cn X)
-    (h : ∀ x (hx : x < 1408), pt X x = (g ⟨x, hx⟩).val) : RepC X g :=
-  ⟨hX, fun x hx => by rw [ap_eq hX hx, h x hx, idx_of_lt g hx, Equiv.Perm.smul_def]⟩
-
 theorem gen_mem {l : Nat} (hl : l < ws.length) : elemW (ws.getD l []) ∈ genC ws := by
   refine subset_closure ⟨_, ?_, rfl⟩
   change ws.getD l [] ∈ ws
@@ -46,10 +42,10 @@ theorem headK_parts (h : headK ws Zw G T0 T1 = true) :
       T0 0 = idK ∧ T1 0 = idK := by
   unfold headK at h
   generalize WK Zw = Z at h ⊢
-  obtain ⟨h1, h⟩ := mkA h
-  obtain ⟨h2, h⟩ := mkA h
-  obtain ⟨h3, h4⟩ := mkA h
-  rw [strictB_app] at h2
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
+  rw [CFSG.KS.Raw.strictB_eq] at h2
   exact ⟨fun l hl => Nat.eq_of_beq_eq_true (allN_spec h1 l hl), fun l hl => allN_spec h2 l hl,
     Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
 
@@ -63,10 +59,10 @@ theorem treeK_parts {m : Nat} {i : Nat} (h : treeK m n0 G T0 P0 i = true) (h0 : 
   unfold treeK at h
   have e0 : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun h'' => h0 (Nat.eq_of_beq_eq_true h'')
   rw [e0] at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, d⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, d⟩ := SporSch.Pf.band_t h
   exact ⟨_, _, Nat.blt_eq.mp a, Nat.blt_eq.mp b, Nat.eq_of_beq_eq_true c,
     Nat.eq_of_beq_eq_true d⟩
 
@@ -80,7 +76,7 @@ theorem t0_mem (h : Tr2OK ws Zw n0 n1 nS G T0 P0 S SR T1 P1) :
     intro i hd hi
     by_cases h0 : i = 0
     · subst h0
-      exact ⟨1, one_mem _, by rw [(headK_parts h.head).2.2.1]; exact repC_idK⟩
+      exact ⟨1, one_mem _, by rw [(headK_parts h.head).2.2.1]; exact Cent3.repC_idK⟩
     · obtain ⟨p, l, hp, hl, hdp, e⟩ := treeK_parts (allN_spec h.tree i hi) h0
       obtain ⟨g, hg, hgR⟩ := ih _ (by omega) p rfl hp
       exact ⟨_, mul_mem (gen_mem hl) hg, by rw [e]; exact repC_pc (repC_G h hl) hgR⟩
@@ -88,11 +84,11 @@ theorem t0_mem (h : Tr2OK ws Zw n0 n1 nS G T0 P0 S SR T1 P1) :
 theorem schK_parts {m r : Nat} (h : schK m n0 G T0 S SR r = true) :
     ∃ p q l, p < n0 ∧ q < n0 ∧ l < m ∧ Cn (S r) ∧ pc (T0 q) (S r) = pc (G l) (T0 p) := by
   unfold schK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, h⟩ := mkA h
-  obtain ⟨d, f⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, f⟩ := SporSch.Pf.band_t h
   exact ⟨_, _, _, Nat.blt_eq.mp b, Nat.blt_eq.mp c, Nat.blt_eq.mp d, a, Nat.eq_of_beq_eq_true f⟩
 
 theorem s_mem (h : Tr2OK ws Zw n0 n1 nS G T0 P0 S SR T1 P1) {r : Nat} (hr : r < nS) :
@@ -102,7 +98,7 @@ theorem s_mem (h : Tr2OK ws Zw n0 n1 nS G T0 P0 S SR T1 P1) {r : Nat} (hr : r < 
   obtain ⟨b, hb, hbR⟩ := t0_mem h p hp
   have hu := repC_G h hl
   refine ⟨a⁻¹ * (elemW (ws.getD l []) * b),
-    mul_mem (inv_mem ha) (mul_mem (gen_mem hl) hb), repC_of_pt hX fun x hx => ?_⟩
+    mul_mem (inv_mem ha) (mul_mem (gen_mem hl) hb), Cent3.repC_of_pt hX fun x hx => ?_⟩
   have hy : pt (S r) x < 1408 := pt_lt hX hx
   have h1 : pt (pc (T0 q) (S r)) x = (a ⟨pt (S r) x, hy⟩).val := by
     rw [pt_pc haR.1 hx, repC_pt haR hy]
@@ -117,17 +113,17 @@ theorem t1K_parts {j : Nat} (h : t1K nS S T1 P1 j = true) :
     pt (T1 j) 0 = 0 ∧ (∀ j' < j, pt (T1 j) 1 ≠ pt (T1 j') 1) ∧
       (j ≠ 0 → ∃ p r, p < j ∧ r < nS ∧ T1 j = pc (S r) (T1 p)) := by
   unfold t1K at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
   refine ⟨Nat.eq_of_beq_eq_true a, fun j' hj' => ?_, fun h0 => ?_⟩
-  · have h' := mkNot (allN_spec b j' hj')
+  · have h' := MaxD2.bnot_e (allN_spec b j' hj')
     exact fun e => by rw [e] at h'; simp at h'
   · have e0 : Nat.beq j 0 = false := Bool.eq_false_iff.2 fun h'' => h0 (Nat.eq_of_beq_eq_true h'')
     rw [e0] at h
     simp only at h
-    obtain ⟨c, h⟩ := mkA h
-    obtain ⟨d, f⟩ := mkA h
+    obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨d, f⟩ := SporSch.Pf.band_t h
     exact ⟨_, _, Nat.blt_eq.mp c, Nat.blt_eq.mp d, Nat.eq_of_beq_eq_true f⟩
 
 theorem t1_mem (h : Tr2OK ws Zw n0 n1 nS G T0 P0 S SR T1 P1) :
@@ -138,7 +134,7 @@ theorem t1_mem (h : Tr2OK ws Zw n0 n1 nS G T0 P0 S SR T1 P1) :
     intro hj
     by_cases h0 : j = 0
     · subst h0
-      exact ⟨1, one_mem _, by rw [(headK_parts h.head).2.2.2]; exact repC_idK⟩
+      exact ⟨1, one_mem _, by rw [(headK_parts h.head).2.2.2]; exact Cent3.repC_idK⟩
     · obtain ⟨p, r, hp, hr, e⟩ := (t1K_parts (allN_spec h.t1 j hj)).2.2 h0
       obtain ⟨g, hg, hgR⟩ := ih p hp (by omega)
       obtain ⟨s, hs, hsR⟩ := s_mem h hr

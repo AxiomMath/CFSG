@@ -54,6 +54,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import CFSG.ClassicalInvolution.RouteD.NonClassicalTwin
 public import CFSG.ClassicalInvolution.RouteD.TypeUFive
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -98,11 +99,6 @@ end Abstract
 section Models
 
 variable {p f : ℕ} [Fact p.Prime]
-
-theorem eq_commutator_of_le {G : Type} [Group G] {R : Subgroup G} (h : R ≤ ⁅R, R⁆) :
-    ⁅R, R⁆ = R :=
-  le_antisymm (Subgroup.commutator_le.mpr fun _ ha _ hb =>
-    R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)) h
 
 theorem te6_false_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}
     (hadm : StatedLieAdmissible .POmegaOdd n p f)

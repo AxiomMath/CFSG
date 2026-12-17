@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFixedPointModelHypotheses
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.PairInvolutionFixedField
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructureTransport
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -111,20 +112,6 @@ theorem proper_pair_hull_inf_pair_stabilizer_eq
   apply Subgroup.eq_of_le_of_card_ge (le_inf hXK hXB)
   rw [hcardKB, hcard, hXcard]
 
-
-theorem exists_ne_ne_of_three_le_card {Ω : Type*} [Finite Ω] (h : 3 ≤ Nat.card Ω) (a b : Ω) :
-    ∃ c : Ω, c ≠ a ∧ c ≠ b := by
-  by_contra hnone
-  push Not at hnone
-  have hsub : (Set.univ : Set Ω) ⊆ {a, b} := fun c _ => by
-    by_cases hca : c = a
-    · exact Or.inl hca
-    · exact Or.inr (hnone c hca)
-  have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_univ] at hle
-  have hpair : ({a, b} : Set Ω).ncard ≤ 2 :=
-    (Set.ncard_insert_le _ _).trans (by rw [Set.ncard_singleton])
-  omega
 
 omit [Finite G] in
 theorem aligned_flip_inv_smul (H K : Subgroup G) {t : G} (htK : t ∈ K)
@@ -276,7 +263,7 @@ theorem proper_pair_linear_branch
   let k := BinaryGaloisField a
   have hcard : Nat.card k = 2 ^ a := by
     simpa [k, BinaryGaloisField] using GaloisField.card 2 a (by omega)
-  let : CharP k 2 := LinearModel.charP_two_of_card hcard
+  let : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   obtain ⟨ψ, hψ₀, hψ₁⟩ := proper_pair_hull_linear_aligned h hcomm hsmallerR1 hbeta ht hproper hO ha e₀
   obtain ⟨-, hQ4, -⟩ := proper_pair_cyclic_commutator h hcomm hsmallerR1 hbeta ht hproper
   have hinv := proper_pair_card_point_involutions h hcomm hbeta ht hproper
@@ -301,7 +288,7 @@ theorem proper_pair_linear_branch
     rw [← LinearModel.torus_eq_borel_inf_stabilizer_zero, LinearModel.card_torus, hcard, hQ]
   have htK : t ∈ K := minimalLocalFailureProperPair_flip_mem H z beta t
   obtain ⟨f, hf, hfeq, hfα, hfβ⟩ := aligned_orbit_equiv H K (flip_coset_eq H ht) htK ψ hψ₀ hψ₁
-    htwo hthree LinearModel.infinity_ne_zero
+    htwo hthree QuasithinUnique.Setup.SL2Modules.infinity_ne_zero
   refine ⟨hQ, hKB, k, inferInstance, inferInstance, hcard.trans hQ.symm, ψ, hψ₀, hψ₁, ?_, f, hf,
     hfeq, hfα, hfβ, ?_⟩
   · rw [pair_stabilizer_subgroupOf_map H K ht, hψ₀, hψ₁,

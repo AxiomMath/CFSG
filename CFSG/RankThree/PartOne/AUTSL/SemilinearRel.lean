@@ -63,7 +63,7 @@ theorem exists_semilinear_relation (hn : 3 ≤ n) (β : MulAut (SpecialLinearGro
             ((P⁻¹ : GL (Fin n) K') : Matrix (Fin n) (Fin n) K') * A₃ =
             A₃ * Matrix.diagonal (fun i => (d i)⁻¹ ^ 2 ^ j))) := by
   obtain ⟨A, σ, hA⟩ := exists_matrix_form_of_mulAut_sl hn β
-  obtain ⟨j, hj⟩ := exists_ringEquiv_eq_pow_two σ
+  obtain ⟨j, hj⟩ := Quasithin.RonanF13.ringEquiv_eq_frobenius σ
   have : ExpChar K' 2 := ExpChar.prime Nat.prime_two
   let ι : K →+* K' := algebraMap K K'
   let σ' : K' →+* K' := iterateFrobenius K' 2 j

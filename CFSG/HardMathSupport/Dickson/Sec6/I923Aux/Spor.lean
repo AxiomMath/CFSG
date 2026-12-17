@@ -8,37 +8,13 @@ public import CFSG.Sporadic.FischerOddCore.Fi23Aut
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicBetaSmall2
 public import CFSG.Sporadic.ONOddCore.OuterOrder
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.Sec6.I923
 
 open CFSG CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem card_outer_le_two_of_center_bot {G : Type*} [Group G] [Finite G]
-    (hz : Subgroup.center G = ⊥) (h : Nat.card (MulAut G) ≤ 2 * Nat.card G) :
-    Nat.card (Outer G) ≤ 2 := by
-  have hinj : Function.Injective (MulAut.conj : G →* MulAut G) := by
-    apply (MonoidHom.ker_eq_bot_iff _).mp
-    apply le_antisymm _ bot_le
-    intro g hg
-    have hc : g ∈ Subgroup.center G := by
-      apply Subgroup.mem_center_iff.mpr
-      intro k
-      have hk := congrArg (fun a : MulAut G => a k) hg
-      change g * k * g⁻¹ = k at hk
-      have heq := congrArg (fun a : G => a * g) hk
-      simpa only [mul_assoc, inv_mul_cancel, mul_one] using heq.symm
-    rwa [hz] at hc
-  have hinner : Nat.card (inner G) = Nat.card G := by
-    change Nat.card (MulAut.conj : G →* MulAut G).range = Nat.card G
-    exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  have hq := (inner G).card_eq_card_quotient_mul_card_subgroup
-  rw [hinner] at hq
-  change Nat.card (MulAut G) = Nat.card (MulAut G ⧸ inner G) * Nat.card G at hq
-  change Nat.card (MulAut G ⧸ inner G) ≤ 2
-  have hG : 0 < Nat.card G := Nat.card_pos
-  nlinarith
 
 section Spor
 

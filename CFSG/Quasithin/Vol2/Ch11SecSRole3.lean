@@ -113,7 +113,7 @@ theorem lOf_one_eq_J (hPT : FactParabTwo) (hNP : NatPointFacts) (hLevi : FactL34
   have hSI : QuasithinUnique.IsSylowTwoOf (T ⊓ J) J :=
     A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
       le_sup_left (sup_le Subgroup.le_normalizer hJ.normal)
-  have hOT : pCoreOf 2 J ≤ T := (pCoreOf_two_le_of_isSylowTwoOf hSI).trans inf_le_left
+  have hOT : pCoreOf 2 J ≤ T := (F53Push.pCoreOf_le_of_sylow hSI).trans inf_le_left
   exact (eq_of_modO2Image_eq_of_perfect hK₀J ((perfectCore_le _).trans inf_le_left)
     (k0Of_perfect K P₂) (perfectCore_perfect _) (hOT.trans (h.T_le_normalizer_k0Of hP))
     (hOT.trans (T_le_normalizer_lOf hJ.normal hU₁.2)) hbar).symm

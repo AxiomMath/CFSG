@@ -4,6 +4,7 @@ module
 public import CFSG.Monster.B.TwoA.Unitary.WStabBase
 public import CFSG.Monster.B.Classical.Derived22Coordinates
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -384,7 +385,7 @@ theorem eq_one_of_smul_eq (x : SigmaL3) (h : ∀ p : PlanePoint, x • p = p) : 
   obtain ⟨c, hc⟩ := scalar_of_fix_frame _ hk h1
   have hA1 : (A : PSL(3, F4)) = 1 := mk_eq_one_of_scalar A c hc
   have hε0 : ε = 0 := by
-    rcases zmod2_cases ε with hε' | hε'
+    rcases CFSG.zmod2_cases ε with hε' | hε'
     · exact hε'
     · exfalso
       obtain ⟨a, ha⟩ := key _ omega_vec_ne_zero
@@ -393,31 +394,21 @@ theorem eq_one_of_smul_eq (x : SigmaL3) (h : ∀ p : PlanePoint, x • p = p) : 
   rw [hx, hA1, hε0]
   rfl
 
-theorem card_F4 : Fintype.card F4 = 4 := F4.card
-
-theorem natCard_GL3 : Nat.card (GL (Fin 3) F4) = 181440 := by
-  rw [Matrix.card_GL_field, card_F4, Fin.prod_univ_three]
-  rfl
-
-theorem natCard_SL3 : Nat.card SL(3, F4) = 60480 := by
-  rw [Matrix.card_SL_field, card_F4, Fin.prod_univ_three]
-  rfl
-
 theorem rootsOfUnity_eq_top : rootsOfUnity 3 F4 = ⊤ := by
   ext u
   simp only [mem_rootsOfUnity, Subgroup.mem_top, iff_true]
   have h := pow_card_eq_one (G := F4ˣ) (x := u)
-  rwa [Fintype.card_units, card_F4] at h
+  rwa [Fintype.card_units, CFSG.Fischer.F4.card] at h
 
 theorem natCard_center : Nat.card (Subgroup.center SL(3, F4)) = 3 := by
   rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 3)).toEquiv]
   have e : Fintype.card (Fin 3) = 3 := Fintype.card_fin 3
   rw [e, rootsOfUnity_eq_top, Subgroup.card_top, Nat.card_eq_fintype_card, Fintype.card_units,
-    card_F4]
+    CFSG.Fischer.F4.card]
 
 theorem natCard_PSL3 : Nat.card PSL(3, F4) = 20160 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center SL(3, F4))
-  rw [natCard_SL3, natCard_center] at h
+  rw [EvenSmallLie.UnitarySix.YamadaSec3.card_SL3F4, natCard_center] at h
   change Nat.card (SL(3, F4) ⧸ Subgroup.center SL(3, F4)) = 20160
   omega
 

@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.LU.Local.ActBridge
 public import CFSG.GH74.GLS.LU.Local.FiveL83a
 public import CFSG.GH74.GLS.LU.Local.FiveCfg2
 public import CFSG.GH74.GLS.LU.Local.Torus1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -25,7 +27,7 @@ theorem FiveCtx.hc (c : FiveCtx G p f z S K₁ K₂ t u) : LUComps G (p ^ f) z K
 theorem FiveCtx.hs (c : FiveCtx G p f z S K₁ K₂ t u) : LUSyl G z S K₁ K₂ t u := c.hyp.2.1
 
 theorem FiveCtx.card_A0 (c : FiveCtx G p f z S K₁ K₂ t u) : Nat.card ↥(A0 z) = 1 := by
-  have hodd : Odd (Nat.card ↥(A0 z)) := odd_card_pPrimeCoreOf (Cz z)
+  have hodd : Odd (Nat.card ↥(A0 z)) := Stage2.Signalizer.L52Two.odd_card_O (Cz z)
   have hd := c.eps.A0_dvd
   rw [c.pf] at hd
   have h4 : Nat.card ↥(A0 z) ∣ 4 := by
@@ -90,7 +92,7 @@ theorem centralizes_of_centralizes_sylow {K R : Subgroup G} {z : G} {r : ℕ}
     have := congrArg (fun a : SL(2, ZMod 5) => ((e a : ↥K) : G)) hy₀r
     simpa [hk] using this
   have hk1 : k = 1 := by
-    rcases mem_zpowers_of_sq_eq_one hz2 hkZ with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hkZ with h | h
     · exact h
     · have hodd : Odd r := hr.odd_of_ne_two hr2
       obtain ⟨m, hm⟩ := hodd
@@ -194,7 +196,7 @@ theorem FiveCtx.card_Cz (c : FiveCtx G p f z S K₁ K₂ t u) : Nat.card ↥(Cz 
       have h2 := c.hc5.conj_sup_mem ((Cz z).inv_mem (c.hs.S_le_Cz hs)) hx
       have e : s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x := by group
       rwa [e] at h2
-  have h := card_sup_mul_card_inf' hS
+  have h := nfCard_sup_mul_card_inf hS
   have hcS := c.hs.card_S
   have hK := c.card_K
   have hpos : 0 < Nat.card ↥((S : Subgroup G) ⊓ (K₁ ⊔ K₂)) := Nat.card_pos

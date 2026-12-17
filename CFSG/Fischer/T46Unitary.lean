@@ -39,3 +39,19 @@ theorem suQuotEquiv_mk (g : SU0) : (suQuotEquiv (QuotientGroup.mk g) : Equiv.Per
   rfl
 
 end CFSG.Fischer
+
+end
+
+namespace CFSG.GGQ2Prime
+open Subgroup
+open CFSG.Fischer
+
+public theorem rhoTFrame_card_ker_le :
+    Nat.card piSU.ker ≤ 3 := by
+  have h1 := card_SU0_eq
+  rw [range_piSU, card_T46] at h1
+  have h2 := card_SU0_mul_three_le
+  have h3 := card_GU0_le
+  omega
+
+end CFSG.GGQ2Prime

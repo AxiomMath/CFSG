@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2113Res2ProofHJ
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -114,7 +118,7 @@ theorem zpowers_eq_of_mem_cube {x y : G} (hx3 : x ^ 3 = 1) (hy : y ∈ zpowers x
     zpowers y = zpowers x := by
   apply le_antisymm (zpowers_le.mpr hy)
   rw [zpowers_le]
-  rcases mem_zpowers_cube hx3 hy with h1 | h1 | h1
+  rcases mem_zpowers_of_pow_three hx3 hy with h1 | h1 | h1
   · exact absurd h1 hy1
   · rw [h1]; exact mem_zpowers x
   · have : (x ^ 2) ^ 2 = x := by
@@ -133,13 +137,13 @@ theorem noFusion_zpowers [Finite G] (hNF : Item2112NoFusion) {A E U L : Subgroup
   have hNF₀' : ∀ y : G, y * c * y⁻¹ ≠ d⁻¹ := hNF G A E U c L E U c L hpair hL hpair hL d⁻¹
     (inv_mem hdA) (inv_ne_one.mpr hd1) hdinv
   refine ⟨fun y hy => ?_, fun y hy => ?_⟩
-  · rcases mem_zpowers_cube hD.d3 hy with h1 | h1 | h1
+  · rcases mem_zpowers_of_pow_three hD.d3 hy with h1 | h1 | h1
     · apply hD.c1
       have := congrArg (fun z => y⁻¹ * z * y) h1
       simpa [mul_assoc] using this
     · exact hNF₀ y h1
-    · exact hNF₀' y (h1.trans (sq_eq_inv_of_cube hD.d3))
-  · rcases mem_zpowers_cube hD.c3 hy with h1 | h1 | h1
+    · exact hNF₀' y (h1.trans (pow_two_eq_inv hD.d3))
+  · rcases mem_zpowers_of_pow_three hD.c3 hy with h1 | h1 | h1
     · apply hD.d1
       have := congrArg (fun z => y⁻¹ * z * y) h1
       simpa [mul_assoc] using this
@@ -148,7 +152,7 @@ theorem noFusion_zpowers [Finite G] (hNF : Item2112NoFusion) {A E U L : Subgroup
       simp only [inv_inv]
       simpa [mul_assoc] using this.symm
     · apply hNF₀' y⁻¹
-      rw [sq_eq_inv_of_cube hD.c3] at h1
+      rw [pow_two_eq_inv hD.c3] at h1
       have h2 : y * d⁻¹ * y⁻¹ = c := by
         rw [show y * d⁻¹ * y⁻¹ = (y * d * y⁻¹)⁻¹ by group, h1, inv_inv]
       have := congrArg (fun z => y⁻¹ * z * y) h2

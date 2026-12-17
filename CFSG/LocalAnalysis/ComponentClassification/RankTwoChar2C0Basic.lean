@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SmallCases.EvenLie.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.ParabolicLocalCharacteristicTransfer
 import CFSG.GroupTheory.Fitting.MulEquiv
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,21 +35,6 @@ theorem isCharacteristicP_of_le_normalizer {F : Type*} [Group F] {H Q : Subgroup
     exact normal_centralizer
   change centralizer (pCore 2 H : Set H) ≤ pCore 2 H
   exact (centralizer_le hUO).trans (le_sSup ⟨hCn, hCp⟩)
-
-theorem isCharacteristicP_centralizer_of_normal_pGroup_le {F : Type*} [Group F] {z : F}
-    {Q : Subgroup F} (hQC : Q ≤ centralizer {z}) (hQp : IsPGroup 2 Q)
-    (hnorm : ∀ c ∈ centralizer ({z} : Set F), ∀ q ∈ Q, c * q * c⁻¹ ∈ Q)
-    (hcen : ∀ c ∈ centralizer ({z} : Set F), (∀ q ∈ Q, c * q = q * c) → c ∈ Q) :
-    IsCharacteristicP 2 (centralizer ({z} : Set F)) := by
-  refine isCharacteristicP_of_le_normalizer hQC hQp (fun c hc => ?_) (fun c hc hcQ => ?_)
-  · rw [mem_normalizer_iff]
-    intro q
-    refine ⟨fun hq => hnorm c hc q hq, fun hq => ?_⟩
-    have h1 := hnorm c⁻¹ (inv_mem hc) _ hq
-    have h2 : c⁻¹ * (c * q * c⁻¹) * c⁻¹⁻¹ = q := by group
-    rwa [h2] at h1
-  · obtain ⟨k, hk⟩ := hQp ⟨c, hcen c hc fun q hq => (mem_centralizer_iff.mp hcQ q hq).symm⟩
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem isCharacteristicP_centralizer_of_two_radical {F M : Type*} [Group F] [Group M]
     (φ : F →* M) (hφ : Function.Injective φ) {z : F} (R : Subgroup M)
@@ -94,20 +80,6 @@ theorem isCharacteristicP_centralizer_of_two_radical {F M : Type*} [Group F] [Gr
     obtain ⟨k, hk⟩ := hcent _ (hφC c hc) hxc
     exact ⟨k, hφ (by rw [map_pow, hk, map_one])⟩
 
-theorem map_centralizer_mulEquiv {T X : Type*} [Group T] [Group X] (e : T ≃* X) (u : T) :
-    (centralizer ({u} : Set T)).map e.toMonoidHom = centralizer ({e u} : Set X) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff]
-    exact hx.map e.toMonoidHom
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_centralizer_singleton_iff] at hy
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    simpa using hy.map e.symm.toMonoidHom
-
 theorem isCharacteristicP_centralizer_of_mulEquiv {T X : Type*} [Group T] [Group X] {p : ℕ}
     (e : T ≃* X)
     (h : ∀ x : X, orderOf x = 2 → IsCharacteristicP p (centralizer ({x} : Set X))) :
@@ -116,7 +88,7 @@ theorem isCharacteristicP_centralizer_of_mulEquiv {T X : Type*} [Group T] [Group
   have hu' : orderOf (e u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
   exact isCharacteristicP_of_mulEquiv
     (((centralizer ({u} : Set T)).equivMapOfInjective e.toMonoidHom e.injective).trans
-      (MulEquiv.subgroupCongr (map_centralizer_mulEquiv e u))).symm (h (e u) hu')
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e u))).symm (h (e u) hu')
 
 theorem isCharacteristicP_centralizer_of_two_element {F : Type*} [Group F] [Finite F]
     (h : ∀ z : F, orderOf z = 2 → IsCharacteristicP 2 (centralizer ({z} : Set F)))
@@ -164,35 +136,14 @@ theorem isCharacteristicP_centralizer_of_two_element {F : Type*} [Group F] [Fini
     exact (Commute.pow_right (mem_centralizer_singleton_iff.mp hc) _).eq
   obtain ⟨-, hH, -, hcore⟩ := parabolic_containing_subgroup_local_characteristic_transfer
     (p := 2) (H := centralizer ({x} : Set F)) hUP hUn hUp hCU hQP hQp
-    (Or.inr (CFSG.ClassicalInvolution.centralizer_zpowers_eq x).symm) hHP
+    (Or.inr (centralizer_zpowers_om x).symm) hHP
   exact ⟨hH, hcore⟩
-
-theorem isCharacteristicP_of_normal {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
-    (N : Subgroup K) [N.Normal] (hK : IsCharacteristicP p K) : IsCharacteristicP p ↥N := by
-  have hKF := (isCharacteristicP_iff_generalizedFitting_eq_pCore K p).mp hK
-  have hmono := CFSG.ComponentClassification.GeneralizedFitting.normal_monotone N
-  rw [← generalizedFitting_eq_componentClassification,
-    ← generalizedFitting_eq_componentClassification, hKF] at hmono
-  have hFp : IsPGroup p ↥(generalizedFitting ↥N) := by
-    have h := (pCore_isPGroup (p := p) (G := K)).to_le hmono
-    exact h.of_injective ((generalizedFitting ↥N).equivMapOfInjective N.subtype
-      N.subtype_injective).toMonoidHom (MulEquiv.injective _)
-  have hFn : (generalizedFitting ↥N).Normal := by
-    rw [generalizedFitting_eq_componentClassification]
-    exact CFSG.ComponentClassification.GeneralizedFitting.normal _
-  have hFO : generalizedFitting ↥N ≤ pCore p ↥N := le_sSup ⟨hFn, hFp⟩
-  change centralizer (pCore p ↥N : Set ↥N) ≤ pCore p ↥N
-  exact (centralizer_le hFO).trans ((centralizer_generalizedFitting_le ↥N).trans hFO)
-
-theorem map_fittingSubgroup_le {C R : Type*} [Group C] [Group R] [Finite C] (ψ : C →* R)
-    (hψ : Function.Surjective ψ) : (fittingSubgroup C).map ψ ≤ fittingSubgroup R :=
-  CFSG.WholeGroup.fittingSubgroup_map_le_of_surjective ψ hψ
 
 theorem map_generalizedFitting_le {C R : Type*} [Group C] [Group R] [Finite C] (ψ : C →* R)
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ center C) :
     (generalizedFitting C).map ψ ≤ generalizedFitting R := by
   rw [generalizedFitting, generalizedFitting, Subgroup.map_sup]
-  refine sup_le_sup (map_fittingSubgroup_le ψ hψ) ?_
+  refine sup_le_sup (WholeGroup.fittingSubgroup_map_le_of_surjective ψ hψ) ?_
   rw [layer_eq_componentClassification, layer_eq_componentClassification,
     CentralComponentQuotients.layer_map ψ hψ hker]
 
@@ -282,7 +233,7 @@ theorem generalizedFitting_centralizer_of_isCharacteristicP {A : Subgroup G} {a 
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hg, ← hψ, hc]
     simp
   have hR : IsCharacteristicP 2 ψ.range := by
-    have h1 := isCharacteristicP_of_normal (ψ.range.subgroupOf D) hchar
+    have h1 := CGT.PushingUpLit.T2K.isCharacteristicP_of_normal' (ψ.range.subgroupOf D) hchar
     exact isCharacteristicP_of_mulEquiv (subgroupOfEquivOfLe hψD) h1
   have hkerZ : ∀ c : C, c ∈ ψ.ker → (c : G) ∈ (center A).map A.subtype := by
     intro c hc

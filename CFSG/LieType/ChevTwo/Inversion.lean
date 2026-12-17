@@ -2,32 +2,15 @@ module
 
 public import CFSG.LieType.ChevTwo.InversionBase
 
-public import Certificates.Certificate214001
+import CFSG.LieType.ChevTwo.InversionMath
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
 namespace CFSG.LieType.ChevTwo
 
 namespace GL4Native
-
-theorem chk_all :
-    ∀ v : Fin 16 → ZMod 2, chk (List.ofFn v) = true :=
-  Certificates.certificate214001
-
-theorem key_matrix (A : Matrix (Fin 4) (Fin 4) (ZMod 2))
-    (h315 : A ^ 315 = 1) (htr : A.trace = (A ^ 314).trace) : A = 1 ∨ A ^ 3 = 1 ∨ A ^ 5 = 1 := by
-  have hc : chk (toL A) = true := chk_all (fun k => A (ij k).1 (ij k).2)
-  unfold chk at hc
-  have h315' : toL (A ^ 315) = oneL := by rw [h315, oneL_toL]
-  have hne : decide (trL (toL A) ≠ trL (toL (A ^ 314))) = false := by
-    rw [trL_toL, trL_toL, htr]
-    simp
-  simp only [powL_toL, h315', hne, decide_true, Bool.not_true, Bool.false_or] at hc
-  simp only [Bool.or_false, Bool.or_eq_true, decide_eq_true_eq] at hc
-  rcases hc with (h | h) | h
-  · exact Or.inl (toL_injective (h.trans oneL_toL.symm))
-  · exact Or.inr (Or.inl (toL_injective (h.trans oneL_toL.symm)))
-  · exact Or.inr (Or.inr (toL_injective (h.trans oneL_toL.symm)))
 
 end GL4Native
 
@@ -60,7 +43,7 @@ theorem gl4_stronglyReal (x t : GL (Fin 4) (ZMod 2))
   have hm314 : (x : Matrix (Fin 4) (Fin 4) (ZMod 2)) ^ 314 = ((x ^ 314 : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2)) := by
     rw [Units.val_pow_eq_pow_val]
   rw [← hm314] at htr
-  rcases GL4Native.key_matrix _ hm htr with h | h | h
+  rcases GL4Math.key_matrix_math _ hm htr with h | h | h
   · left
     apply orderOf_eq_one_iff.mpr
     exact Units.ext (by simpa using h)
@@ -168,13 +151,13 @@ theorem odd_inverted_of_offender {V : Type}
   have hAT : ∀ v, a (T v) = T (x⁻¹ (a v)) := by
     intro v
     have h1 : x (x⁻¹ (a v)) = a v := hxinv _
-    have h2 := OffNative.neg_eq_self_of_zmod2 (x⁻¹ (a v) - a v)
+    have h2 := neg_V (x⁻¹ (a v) - a v)
     rw [neg_sub] at h2
     rw [hTv, map_sub, hAX, hTv, h1]
     exact h2.symm
   have hWx : ∀ w ∈ W, x w ∈ W := by
     rintro w ⟨v, rfl⟩
-    exact ⟨x v, by simp only [T, LinearMap.sub_apply, LinearMap.id_apply, map_sub, LinearEquiv.coe_coe]⟩
+    exact ⟨x v, by simp only [T, LinearMap.sub_apply, LinearMap.id_apply, map_sub, LinearEquiv.coe_toLinearMap]⟩
   have hWa : ∀ w ∈ W, a w ∈ W := by
     rintro w ⟨v, rfl⟩
     exact ⟨x⁻¹ (a v), (hAT v).symm⟩
@@ -306,12 +289,12 @@ theorem odd_inverted_of_offender {V : Type}
     · rintro ⟨w, hwK, rfl⟩
       refine ⟨w.2, ?_⟩
       have h0 : R (w : V) = 0 := LinearMap.mem_ker.mp hwK
-      rw [hRdef, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe] at h0
+      rw [hRdef, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap] at h0
       exact sub_eq_zero.mp h0
     · rintro ⟨hsW, has⟩
       refine ⟨⟨s, hsW⟩, ?_, rfl⟩
       show R s = 0
-      rw [hRdef, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, has, sub_self]
+      rw [hRdef, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, has, sub_self]
   have hKS : Module.finrank (ZMod 2) K' = Module.finrank (ZMod 2) S :=
     (Submodule.finrank_map_subtype_eq W K').symm
   have hWdim : Module.finrank (ZMod 2) (LinearMap.range R') + Module.finrank (ZMod 2) K' =

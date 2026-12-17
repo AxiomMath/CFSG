@@ -17,7 +17,7 @@ omit [Finite G] in
 theorem not_dvd_card_sup_of_coprime {S W : Subgroup G} (hSW : S ≤ Subgroup.normalizer (W : Set G))
     (hS : ¬ 3 ∣ Nat.card S) (hW : ¬ 3 ∣ Nat.card W) : ¬ 3 ∣ Nat.card (S ⊔ W : Subgroup G) := by
   intro hd
-  have h := Lemma85Aux.card_sup_mul_card_inf' hSW
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hSW
   have h1 : 3 ∣ Nat.card S * Nat.card W := h ▸ Dvd.dvd.mul_right hd _
   rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h1 with h2 | h2
   · exact hS h2

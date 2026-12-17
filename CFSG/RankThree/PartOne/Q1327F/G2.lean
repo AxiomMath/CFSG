@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartOne.K133.G2Char
 public import CFSG.RankThree.PartOne.SEITZ3.G2Odd
 public import CFSG.RankThree.PartTwo.Sec4.Census.BridgeG2
 import CFSG.RankThree.PartOne.K133H.G2Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.RankThree.PartOne.Q1327S.Core
 
 public section
 
@@ -18,27 +20,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Ra
   CFSG.Timmesfeld.ExceptionalOrders
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedLieTag)
 open CFSG.RankThree.PartOne.Census3 (IsoLie)
-
-theorem simple_nonabelian_of_model {K : Type} [Group K] {g : ℕ}
-    (hm : StatedClassicalModel K .PSL 2 2 g) :
-    IsSimpleGroup K ∧ ∃ a b : K, a * b ≠ b * a :=
-  CFSG.RankThree.PartOne.K133H.simple_nonabelian_of_model hm
-
-theorem mem_normalizer_of_commutes {G : Type} [Group G] {U : Subgroup G} {k : G}
-    (hcomm : ∀ x ∈ U, x * k = k * x) : k ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have e : k * x * k⁻¹ = x := by rw [← hcomm x hx, mul_inv_cancel_right]
-    rw [e]
-    exact hx
-  · intro hx
-    have h : k * x * k⁻¹ * k = k * (k * x * k⁻¹) := hcomm _ hx
-    have h1 : k * x = k * (k * x * k⁻¹) := by rw [← h]; group
-    have e : x = k * x * k⁻¹ := mul_left_cancel h1
-    rw [e]
-    exact hx
 
 set_option linter.unusedSectionVars false
 
@@ -82,7 +63,7 @@ theorem row8U3At_leaf4_zero
   ·
     exfalso
     obtain ⟨c, hcE, hc1, Kb, x, hKbc, -, hKbm, -, -, -⟩ := h.conf
-    obtain ⟨hKbs, hKbn⟩ := simple_nonabelian_of_model hKbm
+    obtain ⟨hKbs, hKbn⟩ := Q1327S.simple_of_model hKbm
     have hcp : c ^ p = 1 := CFSG.elemPow_eq_one_of_isElementaryAbelian (A := Ē) c hcE
     let Kb' : Subgroup (adjointGroup .G2 K) := Kb.map eQ.toMonoidHom
     let ε : Kb ≃* Kb' := Subgroup.equivMapOfInjective Kb eQ.toMonoidHom eQ.injective
@@ -104,7 +85,7 @@ theorem row8U3At_leaf4_zero
       hKn' hU hUp ?_
     intro k hk
     obtain ⟨k₀, hk₀, rfl⟩ := Subgroup.mem_map.1 hk
-    apply mem_normalizer_of_commutes
+    apply sixH_mem_normalizer_of_comm
     intro u hu
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     have hk₀c : k₀ * c = c * k₀ := by

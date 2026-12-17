@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ON25Holds
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCSylowUM
 public import CFSG.HardMathSupport.Solomon.Coordinator.I27_1Fam
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCOut
+import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -52,7 +54,7 @@ theorem i271ONLow_holds : I271ONLow := by
     refine iSup₂_le fun E hE => ?_
     have hE3 : 3 ≤ CFSG.Open.pRank 3 E := by
       have := hE.2
-      rw [i271h_pRank_coe, i271h_pRank_coe] at this
+      rw [SectionRank.pRank_coe_eq_openPRank, SectionRank.pRank_coe_eq_openPRank] at this
       omega
     exact i271h_le_coreIn_of_le_centralizer hE.1 hE3 (sSup_le fun _ hL => hL.1)
   · have hr3' : r = 3 := by omega

@@ -45,7 +45,7 @@ theorem lieSemisimpleCentSymplecticOrthogonal :
           hp hp2 hpq _ (hβ' e')
       · have hm : StatedClassicalModel S .POmegaOdd r q.p q.exponent :=
           ⟨⟨q.prime_p, q.exponent_pos, hr3, hq2⟩, _, inferInstance,
-            CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _, hK,
+            ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, hK,
             ⟨e.trans (CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r
               q hv hq2 hr3)⟩⟩
         exact perfectInLayer_omega (Or.inl rfl) hm hp hp2 hpq (fun h => absurd h (by decide)) β
@@ -70,7 +70,7 @@ theorem lieSemisimpleCentSymplecticOrthogonal :
     have hpq : p ≠ q.p := (LieTypeIndex.characteristic_D r q) ▸ hpc
     have hm : StatedClassicalModel S .POmegaPlus r q.p q.exponent :=
       ⟨⟨q.prime_p, q.exponent_pos, hr⟩, _, inferInstance,
-        CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _, hK,
+        ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, hK,
         ⟨e.trans (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r
           q hv)⟩⟩
     by_cases h43 : r = 4 ∧ p = 3
@@ -90,7 +90,7 @@ theorem lieSemisimpleCentSymplecticOrthogonal :
         r q hv
     have hm : StatedClassicalModel S .POmegaMinus r q.p q.exponent :=
       ⟨⟨q.prime_p, q.exponent_pos, hr⟩, _, inferInstance,
-        CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _, hK, b, c, hirr, ⟨e.trans e'⟩⟩
+        ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, hK, b, c, hirr, ⟨e.trans e'⟩⟩
     exact perfectInLayer_omega (Or.inr (Or.inr rfl)) hm hp hp2 hpq
       (fun h => absurd h (by decide)) β hβp
   | _ => simp [CFSG.Yardstones.Md42047359a2a.lieFamily] at hF

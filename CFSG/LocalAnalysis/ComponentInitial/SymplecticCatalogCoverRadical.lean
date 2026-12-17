@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticSixCoverCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public noncomputable section
 

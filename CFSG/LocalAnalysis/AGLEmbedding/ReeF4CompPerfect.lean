@@ -61,7 +61,7 @@ theorem D1ReeF4Data.coprime_of_perfect {P : Sylow 5 G} {M H R X : Subgroup G}
     rintro _ ⟨x, hx, rfl⟩
     exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr (hP'N ⟨x, hx, rfl⟩))
   exact Nat.Coprime.coprime_dvd_right ((Subgroup.card_dvd_of_le hWN).trans
-    (card_barM_dvd h.surv.ph3.primeCore_le)) (glbPrimeCore_coprime 5 H)
+    (LocalAnalysis.RankThreeTheoremC.card_barM_dvd h.surv.ph3.primeCore_le)) (glbPrimeCore_coprime 5 H)
 
 end Aux2
 

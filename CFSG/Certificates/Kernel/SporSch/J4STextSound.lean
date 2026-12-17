@@ -37,8 +37,6 @@ private theorem drop_succ {L : List Int} {i : Nat} {x : Int} {rest : List Int}
   rw [← List.drop_drop, h]
   rfl
 
-private theorem ent_eq (w P i : Nat) : ent w P i = pg w (mask w) P i := rfl
-
 private theorem run_sound {w n k : Nat} {T : Nat → Nat} {L : List Int} :
     ∀ (rest : List Int) (j c acc : Nat), run w n k T rest j c acc = true →
     L.drop (n * j + c) = rest → c < n →
@@ -60,7 +58,7 @@ private theorem run_sound {w n k : Nat} {T : Nat → Nat} {L : List Int} :
             run w n k T rest j (Nat.succ c) acc'))))) = true at h
     rw [hjk, strictB_eqP, bAnd_iff, strictB_eqP] at h
     obtain ⟨hlt, h⟩ := h
-    have hw : Nat.shiftLeft 1 w = 2 ^ w := by rw [shl_eq, Nat.one_mul]
+    have hw : Nat.shiftLeft 1 w = 2 ^ w := by rw [PF.shl_eq, Nat.one_mul]
     rw [hw, Nat.blt_eq] at hlt
     have hx : natOf w x = (L.toArray[n * j + c]!).toNat := by
       rw [toArr_get hd]
@@ -108,7 +106,7 @@ private theorem run_sound {w n k : Nat} {T : Nat → Nat} {L : List Int} :
         subst this
         rw [← hT]
         refine ⟨fun e he => ?_, by rw [← hn]; exact hacc'⟩
-        rw [ent_eq, pg_of_fld hF' (by simp only [hn, he, ↓reduceIte]; exact hv' e (by omega))]
+        rw [ent_pg, pg_of_fld hF' (by simp only [hn, he, ↓reduceIte]; exact hv' e (by omega))]
         simp [hn, he]
     · have e1 : Nat.beq (Nat.succ c) n = false := Bool.eq_false_iff.2 (by rw [Ne, Nat.beq_eq]; omega)
       rw [e1] at h
@@ -170,7 +168,7 @@ theorem natsK_sound {w k : Nat} {L : List Int} {T : Nat → Nat} (h : permsK w 1
     have hj : j < k := by simpa [tokNats] using h1
     obtain ⟨hf, hlt⟩ := permsK_fields h j hj
     have e0 := hf 0 Nat.one_pos
-    rw [ent_eq, Nat.one_mul, Nat.add_zero] at e0
+    rw [ent_pg, Nat.one_mul, Nat.add_zero] at e0
     have e1 : pg w (mask w) (T j) 0 = T j := by
       rw [Nat.mul_one] at hlt
       have := pg_of_fld (w := w) (X := T j) (g := fun i => if i = 0 then T j else 0) (i := 0)

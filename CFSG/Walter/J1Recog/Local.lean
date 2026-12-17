@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.J1Recog.Setup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -117,7 +119,7 @@ theorem pow_five {x : G} (hx : orderOf x = 2) (hxm : x * X.m = X.m * x) (hxt : x
     (mem_centralizer_zpowers_iff' _ _).mpr hxm
   have htx : X.t * x ∈ A := mul_mem_of_index_two hidx X.t_mem_centralizer_m hxC
     (not_mem_of_two hA X.h.orderOf_t) (not_mem_of_two hA hx)
-  have hx2 : x * x = 1 := (orderOf_eq_two_iff.mp hx).1
+  have hx2 : x * x = 1 := (orderOf_two_iff.mp hx).1
   have h15 : (X.t * x) ^ 15 = 1 := by
     have := Subgroup.orderOf_dvd_natCard A htx
     rw [hA] at this
@@ -152,10 +154,6 @@ theorem pow_five {x : G} (hx : orderOf x = 2) (hxm : x * X.m = X.m * x) (hxt : x
   calc x = X.t * (X.t * x) := by rw [← mul_assoc, X.t_mul_t, one_mul]
     _ = X.t := by rw [h1, mul_one]
 
-omit [Finite G] in
-theorem orderOf_conj' (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 theorem exists_u {s : G} (hs : orderOf s = 2) (hsm : s * X.m = X.m * s) (hst : s ≠ X.t) :
     ∃ u : G, orderOf u = 2 ∧ u * X.t = X.t * u ∧ u * s = s * u ∧ u * X.m * u⁻¹ = X.m⁻¹ := by
   have hm15 : X.m ^ 15 = 1 := by
@@ -165,7 +163,7 @@ theorem exists_u {s : G} (hs : orderOf s = 2) (hsm : s * X.m = X.m * s) (hst : s
   have hu₀t : u₀ * X.t = X.t * u₀ := X.h.commute_of_mem_F hu₀F
   have hu₀sq : u₀ * u₀ = 1 := by rw [← pow_two]; exact hu₀2
   have hu₀inv : u₀⁻¹ = u₀ := inv_eq_of_mul_eq_one_right hu₀sq
-  have hs2 : s * s = 1 := (orderOf_eq_two_iff.mp hs).1
+  have hs2 : s * s = 1 := (orderOf_two_iff.mp hs).1
   have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs2
   have htinv : X.t⁻¹ = X.t := X.h.t_inv
   obtain ⟨hp5, hp1⟩ := X.pow_five hs hsm hst
@@ -185,7 +183,7 @@ theorem exists_u {s : G} (hs : orderOf s = 2) (hsm : s * X.m = X.m * s) (hst : s
     calc q * X.m = X.m * (X.m⁻¹ * q) * X.m := by group
       _ = X.m * (q * X.m⁻¹) * X.m := by rw [h1]
       _ = X.m * q := by group
-  have hqo : orderOf q = 5 := by rw [hq, orderOf_conj', hpo]
+  have hqo : orderOf q = 5 := by rw [hq, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hpo]
   have hq5 : q ^ 5 = 1 := by rw [← hqo]; exact pow_orderOf_eq_one q
   have hqA : q ∈ A := hodd q ((mem_centralizer_zpowers_iff' _ _).mpr hqm) (by rw [hqo]; decide)
   have hqmem : q ∈ Subgroup.zpowers p := mem_zpowers_of_comm habel (p := 5) (by norm_num)
@@ -206,7 +204,7 @@ theorem exists_u {s : G} (hs : orderOf s = 2) (hsm : s * X.m = X.m * s) (hst : s
   interval_cases k
   · exact absurd hmod (by decide)
   ·
-    refine ⟨u₀, orderOf_eq_two_iff.mpr ⟨hu₀sq, hu₀1⟩, hu₀t, ?_, hu₀m⟩
+    refine ⟨u₀, orderOf_two_iff.mpr ⟨hu₀sq, hu₀1⟩, hu₀t, ?_, hu₀m⟩
     have hup : u₀ * p = p * u₀ := by
       rw [pow_one] at hqk
       rw [← mul_inv_eq_iff_eq_mul, ← hq, hqk]
@@ -219,7 +217,7 @@ theorem exists_u {s : G} (hs : orderOf s = 2) (hsm : s * X.m = X.m * s) (hst : s
       rw [eq_inv_iff_mul_eq_one, ← pow_succ, hp5]
     have hup : u₀ * p * u₀⁻¹ = p⁻¹ := by rw [← hq, hqk, hp4]
     refine ⟨u₀ * X.t, ?_, ?_, ?_, ?_⟩
-    · refine orderOf_eq_two_iff.mpr ⟨?_, ?_⟩
+    · refine orderOf_two_iff.mpr ⟨?_, ?_⟩
       · calc u₀ * X.t * (u₀ * X.t) = u₀ * (X.t * u₀) * X.t := by group
           _ = 1 := by rw [← hu₀t, ← mul_assoc, hu₀sq, one_mul, X.t_mul_t]
       · intro h1

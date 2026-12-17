@@ -46,7 +46,7 @@ theorem simple_oddFree_of_lieModel {S : Type} [Group S] [Finite S]
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl <;> exact trivial
   have hne : ¬ ExceptionalFundTag3 t := by
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl <;> simp [ExceptionalFundTag3]
-  have hmod := Upgrade.statedClassicalModel_of_lieModel hcl hS
+  have hmod := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical hcl hS
   have hsimp : IsSimpleGroup S :=
     (LieType.Simplicity.fam_classical_converse S ⟨t, n, 3, 1, hmod⟩).2.2
   refine ⟨hsimp, fun s hs => ?_⟩

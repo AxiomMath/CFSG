@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscSCH19
 public import CFSG.ClassicalInvolution.Asc77.AscSCH07
 public import CFSG.RankThree.CentralLift.ClassicalScalarCover
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -102,10 +104,6 @@ theorem suTorusHom_injective : Function.Injective (suTorusHom h) := by
 @[expose] def swapMat : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K :=
   Matrix.fromBlocks !![0, 1; 1, 0] 0 0 !![0, 1; 1, 0]
 
-theorem swap2_mul_self : (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) K) * !![0, 1; 1, 0] = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem swapMat_mul_self : swapMat * swapMat = (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) := by
   rw [swapMat, fromBlocks_multiply]
   simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, swap2_mul_self, fromBlocks_one]
@@ -176,7 +174,7 @@ theorem factorization_su4_le_one {q : ℕ} (h3 : 3 ∣ q - 1) (hq : 2 ≤ q) :
   have n5 : q ≠ 0 := by omega
   rw [d2, d3, d4, fac_mul (by positivity) (by positivity), fac_mul (by positivity) (by positivity),
     fac_mul (by positivity) (by positivity), fac_mul n1 n2, fac_mul n2 n3,
-    fac_mul n1 (by positivity), fac_mul n2 n4, Nat.factorization_pow, Finsupp.smul_apply,
+    fac_mul n1 (by positivity), fac_mul n2 n4, Nat.factorization_pow, smul_apply,
     smul_eq_mul, fac_zero hqn, fac_zero hq1, fac_zero hq2, fac_zero hq4]
   omega
 

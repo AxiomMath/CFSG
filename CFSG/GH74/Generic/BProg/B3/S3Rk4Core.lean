@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3Rk4KGrp
 public import CFSG.GH74.Generic.BProg.B3.S3Rk4Layer
 public import CFSG.GH74.Generic.BProg.B3.S3Rk3B
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,8 +25,8 @@ theorem isPCompIn_conj_pair {x y y' x' w : G} (hw1 : w * x' * w⁻¹ = x) (hw2 :
   have hX : (centralizer ({x} : Set G) ⊓ centralizer ({y'} : Set G)).map
       (MulAut.conj w⁻¹).toMonoidHom = centralizer ({x'} : Set G) ⊓ centralizer ({y} : Set G) := by
     have hinj : Function.Injective ((MulAut.conj w⁻¹).toMonoidHom) := (MulAut.conj w⁻¹).injective
-    rw [Subgroup.map_inf _ _ _ hinj, GLS.Stage1.Thm2.Recip.map_centralizer_singleton_conj,
-      GLS.Stage1.Thm2.Recip.map_centralizer_singleton_conj]
+    rw [Subgroup.map_inf _ _ _ hinj, map_centralizer_singleton_conj,
+      map_centralizer_singleton_conj]
     have e1 : w⁻¹ * x * w⁻¹⁻¹ = x' := by rw [← hw1]; group
     have e2 : w⁻¹ * y' * w⁻¹⁻¹ = y := by rw [← hw2]; group
     rw [e1, e2]

@@ -19,9 +19,9 @@ theorem entV_sound {C : Ctx} {ds : List ℕ} {a M : ℕ} {e : YEnt} {cands : Lis
     ∃ c ∈ cands, candOK C.AT C.BT C.BC C.FK C.FC ds a (Nat.land M e.2.1)
       (pc (Nat.land M e.2.1)) c = true := by
   unfold entV at h
-  rw [ble_false h1, Bool.cond_false] at h
+  rw [J3Tk.nLEf' h1, Bool.cond_false] at h
   simp only at h
-  rw [ble_false h2, Bool.cond_false] at h
+  rw [J3Tk.nLEf' h2, Bool.cond_false] at h
   cases cands with
   | nil => exact (none_ne_some h).elim
   | cons c rest =>
@@ -113,12 +113,13 @@ theorem grpsV_sound {C : Ctx} {ds : List ℕ} {d M nM : ℕ} :
   | [], _, _, _, _, _, ht, _, _, _, _, _ => absurd ht (by simp)
   | g :: gs, s, cands, l, h, t, ht, e, he, h0, h1, h2 => by
     rw [grpsV] at h
+    dsimp only at h
     cases t with
     | zero =>
       have h0' : 16384 < 2 ^ (d + 4 + s) * nM := h0
       have h1' : 16384 < 2 ^ (d + 4 + s) * e.2.2 := h1
       have h2' : 16384 < 2 ^ (d + 4 + s) * pc (Nat.land M e.2.1) := h2
-      rw [ble_false h0', Bool.cond_false] at h
+      rw [J3Tk.nLEf' h0', Bool.cond_false] at h
       cases hE : entsV C ds (2 ^ (d + 4 + s)) M g cands with
       | none =>
         rw [hE] at h

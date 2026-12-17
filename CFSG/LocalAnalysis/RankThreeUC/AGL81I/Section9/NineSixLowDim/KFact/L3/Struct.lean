@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineSixLowDim.KFact.L3.Defs
 public import CFSG.RepresentationTheory.UniqueVectorOrbitTwisting
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -113,16 +115,6 @@ theorem conj_mem_closure_fixSetThree {p : ℕ} {A : Subgroup (GL (Fin 3) F)}
     (Subgroup.closure_le _).mpr fun y hy => Subgroup.subset_closure (conj_mem_fixSetThree he hy)
   simpa using hle hx
 
-private lemma le_ker_of_isPerfect {G Q : Type*} [Group G] [Group Q] [Group.IsSolvable Q]
-    (H : Subgroup G) [Group.IsPerfect H] (f : G →* Q) : H ≤ f.ker := by
-  have : Group.IsPerfect (H.map f) := Group.IsPerfect.map f
-  have : Subsingleton (H.map f) := by
-    by_contra h
-    rw [not_subsingleton_iff_nontrivial] at h
-    exact Group.IsPerfect.not_isSolvable (H.map f) inferInstance
-  rw [← Subgroup.map_eq_bot_iff]
-  exact Subgroup.eq_bot_of_subsingleton _
-
 private lemma isSolvable_of_commutator_mem_center {G : Type*} [Group G] (A : Subgroup G)
     (hA : ∀ g ∈ A, ∀ h ∈ A, g * h * g⁻¹ * h⁻¹ ∈ Subgroup.center G) : Group.IsSolvable A := by
   let Z := (Subgroup.center G).subgroupOf A
@@ -165,7 +157,7 @@ theorem le_closure_fixSetThree_of_isPerfect {p : ℕ} {A : Subgroup (GL (Fin 3) 
   have : Group.IsPerfect (H.subgroupOf (A ⊔ N)) :=
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hle').symm.toMonoidHom)
       (MulEquiv.surjective _)
-  have hker := le_ker_of_isPerfect (H.subgroupOf (A ⊔ N)) π
+  have hker := le_ker_of_isPerfect_of_isSolvable (H.subgroupOf (A ⊔ N)) π
   rw [QuotientGroup.ker_mk'] at hker
   intro h hh
   exact Subgroup.mem_subgroupOf.mp
@@ -192,13 +184,6 @@ private lemma commute_of_diagonal_injective {n : Type*} [Fintype n] [DecidableEq
     diagonal_mul_diagonal]
   congr 1; funext i; ring
 
-private lemma injective_fin_three {α : Type*} {e : Fin 3 → α} (h01 : e 0 ≠ e 1)
-    (h02 : e 0 ≠ e 2) (h12 : e 1 ≠ e 2) : Function.Injective e := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;>
-    first | rfl | exact absurd h h01 | exact absurd h h02 | exact absurd h h12 |
-      exact absurd h.symm h01 | exact absurd h.symm h02 | exact absurd h.symm h12
-
 private def polyThree (M : Matrix (Fin 3) (Fin 3) F) (c : Fin 3 → F) : Matrix (Fin 3) (Fin 3) F :=
   c 0 • 1 + c 1 • M + c 2 • (M * M)
 
@@ -215,7 +200,7 @@ private lemma commute_of_cyclic {M x y : Matrix (Fin 3) (Fin 3) F} (v : Fin 3 �
     obtain ⟨c, hc⟩ := hspan (N *ᵥ v)
     refine ⟨c, Matrix.toLin'.injective (LinearMap.ext fun w => ?_)⟩
     obtain ⟨c', rfl⟩ := hspan w
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [mulVec_mulVec, (hP N hN c').eq, ← mulVec_mulVec, hc, mulVec_mulVec, (hPP c' c).eq,
       ← mulVec_mulVec]
   obtain ⟨c, rfl⟩ := key x hx

@@ -104,6 +104,7 @@ theorem Agrp_le :
   · exact A0_mem
   · exact A1_mem
 
+set_option maxRecDepth 100000 in
 theorem wAct_alphaN_wvec
     {j : ℕ} (hj : j < 24) (x : Ω) :
     wAct v0 ⟨alphaN j, alphaN_mem j⟩ (wvec x) = wvec (pLetter.pPermN j x) := by

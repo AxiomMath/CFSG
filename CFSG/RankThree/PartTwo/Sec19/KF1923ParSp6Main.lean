@@ -15,17 +15,13 @@ open CFSG.Assembly.RankThreeEven (projSp)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
   CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher CFSG.Assembly.LowTwoRank
 
-theorem card_stated_three : Nat.card (StatedSp 3 (ZMod 2)) = 1451520 := by
-  rw [card_statedSp, Nat.card_zmod]
-  decide
-
 theorem card_borel_three : Nat.card (borelSubgroup 3 (ZMod 2)) = 512 := by
   rw [card_borelSubgroup, Nat.card_zmod]
   norm_num
 
 theorem borel_index_odd : ¬ 2 ∣ (borelSubgroup 3 (ZMod 2)).index := by
   have h := (borelSubgroup 3 (ZMod 2)).card_mul_index
-  rw [card_borel_three, card_stated_three] at h
+  rw [card_borel_three, LocalAnalysis.GLTheoremA.CatB.U4Sp8.card_sp_three] at h
   have hi : (borelSubgroup 3 (ZMod 2)).index = 2835 := by omega
   rw [hi]
   decide
@@ -54,7 +50,7 @@ theorem conj_injective_three :
 theorem not_alt10_three : ¬ Nonempty (StatedSp 3 (ZMod 2) ≃* alternatingGroup (Fin 10)) := by
   rintro ⟨e⟩
   have h1 := Nat.card_congr e.toEquiv
-  rw [card_stated_three] at h1
+  rw [LocalAnalysis.GLTheoremA.CatB.U4Sp8.card_sp_three] at h1
   have h2 : Nat.card (alternatingGroup (Fin 10)) = 1814400 := by
     have h := two_mul_nat_card_alternatingGroup (α := Fin 10)
     have hp : Nat.card (Equiv.Perm (Fin 10)) = 3628800 := by
@@ -159,7 +155,7 @@ theorem flag_one_no_E9 (D : Subgroup (StatedSp 3 (ZMod 2)))
   have hWn : (Sec4.oTwoP 3 ↥P1).Normal := by
     unfold Sec4.oTwoP
     infer_instance
-  have hWs : Group.IsSolvable ↥(Sec4.oTwoP 3 ↥P1) := sp6_oTwoP_solvable ↥P1
+  have hWs : Group.IsSolvable ↥(Sec4.oTwoP 3 ↥P1) := ksm_solvable_oTwoP ↥P1
   obtain ⟨ψ⟩ : Nonempty (StatedSp 2 (ZMod 2) ≃* Equiv.Perm (Fin 6)) :=
     CFSG.RankThree.CASymplecticSubfield.nonempty_statedSp_two_mulEquiv_perm (ZMod.card 2)
   have hNn : ((Sec4.oTwoP 3 ↥P1).map leviS).Normal :=

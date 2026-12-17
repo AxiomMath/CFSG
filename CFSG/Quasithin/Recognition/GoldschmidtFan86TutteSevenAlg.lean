@@ -129,7 +129,7 @@ theorem shift_rel (K : List ℤ) (hK : Even K.length)
     tx r l 7 * ((tx r l 1)⁻¹ * (tx r l 7 * (tx r l 1)⁻¹)) = nfw r l 1 (K.map (· + 1)) := by
   have e1 := nfw_shift_l r l 1 [6, 0, 6, 0] ⟨2, rfl⟩
   have e2 := nfw_shift_l r l 1 K hK
-  have e3 : nfw r l 1 [6, 0, 6, 0] = tx r l 6 * tx r l 6 := by simp [nfw, tx_zero]
+  have e3 : nfw r l 1 [6, 0, 6, 0] = tx r l 6 * tx r l 6 := by simp [nfw, Xvii.tx_zero]
   rw [e3, hrel, e2] at e1
   have e4 : nfw r l 1 ([6, 0, 6, 0].map (· + 1)) =
       tx r l 7 * ((tx r l 1)⁻¹ * (tx r l 7 * (tx r l 1)⁻¹)) := by simp [nfw]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUnique
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotEndField
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSylowUnique
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -138,7 +140,7 @@ theorem false_of_simple_globalGraphField [IsSimpleGroup G] (hnonab : ∃ a b : G
       graphFieldAut h n (ψ (x : G₀ ⧸ center G₀)))
     (huniq : ∀ g : G, g⁻¹ * t * g ∈ normalizer (G₀ : Set G) → g ∈ normalizer (G₀ : Set G)) :
     False :=
-  CFSG.SeitzReduction.RankOne.Endings.not_exists_normal_index_two hnonab
+  not_exists_normal_index_two hnonab
     (exists_normal_index_two_of_globalGraphField h hn ht htG₀ ψ hψt huniq)
 
 end Endgame
@@ -168,7 +170,7 @@ theorem false_of_graphFieldNeighbourParam_unitaryRootTorus (hset : SeitzSetting 
     (hparam : ∀ (a b : Fin (m + 1)) (hab : a ≠ b),
       Nonempty (GraphFieldNeighbourParam e t (modelToG e (unitaryRootTorus h hab))
         ({a, b}ᶜ : Finset (Fin (m + 1))))) : False := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hnq : (m + 1, 2 ^ f) ≠ (3, 2) := fun h' => by
     have := congrArg Prod.fst h'
     simp only at this
@@ -187,7 +189,7 @@ theorem false_of_graphFieldNeighbourParam_unitaryRootTorus_of_nonempty (hset : S
       ({a, b}ᶜ : Finset (Fin (m + 1))))) : False :=
   false_of_graphFieldNeighbourParam_unitaryRootTorus h hset e hm ht hKt hTD fun _ _ hab' =>
     nonempty_graphFieldNeighbourParam_rootTorus_of_nonempty
-      (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) hab hP hab'
+      (mem_centralizer_of_inf_eq_zpowers hKt) hab hP hab'
 
 end FieldRow
 

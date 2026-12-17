@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.L3OvContra
 import CFSG.LocalAnalysis.EvenBN.GMSK.U3Perfect
 import CFSG.ClassicalGroups.PCoreSection
 import CFSG.LargeExtraspecial.S63AJ2CentAbs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -36,7 +37,7 @@ theorem l3Overgroup_holds : L3Overgroup := by
     · subst hℓ
       have hK1 := eq_bot_of_isPerfect_of_le_normalizer_of_lieModel_PSU3
         hL (CFSG.ClassicalGroups.PCoreSection.isPGroup_pCoreOf 2 K) hQ
-        (CFSG.LargeExtraspecial.S63.isPerfect_of_commutator_eq hKK)
+        (isPerfect_of_comm_eq hKK)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)
       have hZ1 : Nat.card Z = 1 := by
         rw [Subgroup.card_eq_one, eq_bot_iff]

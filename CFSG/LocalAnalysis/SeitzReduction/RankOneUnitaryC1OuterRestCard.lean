@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterRestBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem outerRest_card_le_card (h : U3Start G L f t T) {Q : Subgroup G}
   have hTsyl : CFSG.ABGLocalTools.IsSylowOf 2 T (centralizer ({t} : Set G)) := by
     obtain ⟨P₀, hP₀⟩ := h.sylow
     exact ⟨P₀, by rw [hP₀, subgroupOf_map_subtype, inf_eq_left.mpr h.le]⟩
-  obtain ⟨a, -, ha⟩ := exists_conj_mem_of_isSylowOf hTsyl hQC hQ
+  obtain ⟨a, -, ha⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hTsyl hQC hQ
   have hle : Q.map (MulAut.conj a⁻¹).toMonoidHom ≤ T := by
     rintro _ ⟨x, hx, rfl⟩
     simpa [MulAut.conj_apply] using ha x hx
@@ -124,13 +125,13 @@ theorem outerRest_card_szR (hc : U3C1OuterConf G L f t T R₂ D V k)
   have hVc : ∀ y ∈ szT₁ L T, ∀ u ∈ V, y * u = u * y := fun y hy u hu =>
     mem_centralizer_iff.mp (hc.le_centralizer hu) y hy
   have htN : zpowers t ≤ normalizer ((szT₁ L T ⊔ V : Subgroup G) : Set G) :=
-    zpowers_le.mpr (h.sup_le_normalizer_sup_szT₁ hS2 hVc hc.T_le (mem_sup_left htT))
+    zpowers_le.mpr (h.sup_le_normalizer_sup_szT₁ hS2 hVc hc.T_le (Subgroup.mem_sup_left htT))
   have hprod := CFSG.QuasithinUnique.C5.card_sup_mul_card_inf_of_le_normalizer htN
   have hinf : zpowers t ⊓ (szT₁ L T ⊔ V) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxt, hxH⟩ := mem_inf.mp hx
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hxt with rfl | rfl
+    rcases mem_zpowers_of_sq h.sq_eq_one hxt with rfl | rfl
     · exact one_mem _
     · exact absurd hxH (hc.outerRest_t_not_mem h hS2 hk)
   have ht2 : Nat.card (zpowers t) = 2 := by rw [Nat.card_zpowers, h.inv]
@@ -198,12 +199,12 @@ theorem outerRest_card_stab_le
     intro x hx
     obtain ⟨hxY, h1⟩ := (hc.mem_outerRestStab_iff h hS2 hk).mp (hQ hx)
     obtain ⟨s, hs, hst⟩ := hc.outerRest_exists_of_pt_eq_one h hS2 hk hxY h1
-    have hc' : s⁻¹ * x ∈ C := mem_inf.mpr ⟨mul_mem (inv_mem (mem_sup_right hs)) (mem_sup_left hx),
+    have hc' : s⁻¹ * x ∈ C := mem_inf.mpr ⟨mul_mem (inv_mem (Subgroup.mem_sup_right hs)) (Subgroup.mem_sup_left hx),
       mem_centralizer_singleton_iff.mpr hst⟩
     rw [show x = s * (s⁻¹ * x) by group]
-    exact mul_mem (mem_sup_right hs) (mem_sup_left hc')
+    exact mul_mem (Subgroup.mem_sup_right hs) (Subgroup.mem_sup_left hc')
   have hA₁le : szA₁ (szT₁ L T) ≤ C ⊓ V := fun b hb =>
-    mem_inf.mpr ⟨mem_inf.mpr ⟨mem_sup_right (hc.le hb), mem_centralizer_singleton_iff.mpr
+    mem_inf.mpr ⟨mem_inf.mpr ⟨Subgroup.mem_sup_right (hc.le hb), mem_centralizer_singleton_iff.mpr
       (mem_centralizer_iff.mp h.mem_centralizer_szT₁ b (szA₁_le _ hb))⟩, hc.le hb⟩
   have h2 : 2 ^ f ≤ Nat.card (C ⊓ V : Subgroup G) := hA₁card ▸ Subgroup.card_le_of_le hA₁le
   have h3 : Nat.card Q ≤ Nat.card (C ⊔ V : Subgroup G) := Subgroup.card_le_of_le hQle
@@ -237,7 +238,7 @@ theorem outerRest_isSylowOf
   have hTU2 : IsPGroup 2 (T ⊔ u3C1U L T V t : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' h.isPGroup hU2 (hTY.trans hYU)
   rw [sup_comm] at hTU2
-  obtain ⟨P, hP, hUTP⟩ := exists_isSylowOf_le_of_isPGroup (sup_le u3C1U_le_normalizer hTY) hTU2
+  obtain ⟨P, hP, hUTP⟩ := LocalAnalysis.RankThreeTheoremC.zje_exists_isSylowOf_ge (sup_le u3C1U_le_normalizer hTY) hTU2
   have hPcard := (hc.outerRest_card_le h hS2 hk hP.le).1
   have hPS := hc.outerRest_card_stab_le h hS2 hk (inf_le_right : P ⊓ outerRestStab L T V t ≤ _)
     (hP.isPGroup.to_le inf_le_left)

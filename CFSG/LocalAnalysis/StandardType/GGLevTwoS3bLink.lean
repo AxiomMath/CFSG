@@ -10,12 +10,6 @@ namespace CFSG.StandardType.LevTwo
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.LieType.RootSystem
 
-theorem levTwoS3b_combo_apply {τ : Tag} (K : KacData τ) (n : Option (Fin τ.rank) → ℕ)
-    (j : Fin τ.rank) :
-    K.combo n j = -(n none : ℤ) * K.θ j + (n (some j) : ℤ) := by
-  rw [KacData.combo, Fintype.sum_option]
-  simp [KacData.extRoot, Pi.single_apply]
-
 theorem levTwoS3b_mem_rootsOf_iff
     {τ : Tag} (K : KacData τ) (hK : K.Facts)
     (D : Finset (Option (Fin τ.rank))) (hD : D ≠ Finset.univ) {β : Fin τ.rank → ℤ}
@@ -54,13 +48,13 @@ theorem levTwoS3b_mem_rootsOf_iff
           have hkey : (n none : ℤ) * K.θ j ≤ K.θ j := by
             rcases hβn with h | h
             · have hβj : β j = -(n none : ℤ) * K.θ j := by
-                rw [h, levTwoS3b_combo_apply, hnj]; ring
+                rw [h, CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData.combo_apply, hnj]; ring
               rw [hβj, abs_mul, abs_neg, abs_of_nonneg (Nat.cast_nonneg _),
                 abs_of_pos hθpos] at habs
               exact habs
             · have hβj : β j = (n none : ℤ) * K.θ j := by
                 rw [h]
-                simp only [Pi.neg_apply, levTwoS3b_combo_apply, hnj]
+                simp only [Pi.neg_apply, CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData.combo_apply, hnj]
                 ring
               rw [hβj, abs_of_nonneg (mul_nonneg (Nat.cast_nonneg _) hθpos.le)] at habs
               exact habs
@@ -76,11 +70,11 @@ theorem levTwoS3b_mem_rootsOf_iff
         · exact Or.inl he
         · exact Or.inr (hnD none he)
       · intro j
-        rw [h, levTwoS3b_combo_apply]
+        rw [h, CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData.combo_apply]
         have : (0 : ℤ) ≤ (n (some j) : ℤ) := Nat.cast_nonneg _
         linarith
       · intro j
-        rw [h, levTwoS3b_combo_apply]
+        rw [h, CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData.combo_apply]
         intro hj
         refine hnD (some j) (fun h0 => hj ?_)
         rw [h0]; ring
@@ -90,12 +84,12 @@ theorem levTwoS3b_mem_rootsOf_iff
         · exact Or.inr (hnD none he)
       · intro j
         rw [h]
-        simp only [Pi.neg_apply, levTwoS3b_combo_apply]
+        simp only [Pi.neg_apply, CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData.combo_apply]
         have : (0 : ℤ) ≤ (n (some j) : ℤ) := Nat.cast_nonneg _
         linarith
       · intro j
         rw [h]
-        simp only [Pi.neg_apply, levTwoS3b_combo_apply]
+        simp only [Pi.neg_apply, CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData.combo_apply]
         intro hj
         refine hnD (some j) (fun h0 => hj ?_)
         rw [h0]; ring
@@ -123,7 +117,7 @@ theorem levTwoS3b_mem_rootsOf_iff
     · rcases hsgn with hsgn | hsgn
       · left
         funext j
-        rw [levTwoS3b_combo_apply, hn_none, hn_some, hsgn, one_mul]
+        rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData.combo_apply, hn_none, hn_some, hsgn, one_mul]
         have h2 : (0 : ℤ) ≤ β j + (e : ℤ) * K.θ j := by
           have := hnonneg j
           rw [hsgn, one_mul] at this
@@ -133,7 +127,7 @@ theorem levTwoS3b_mem_rootsOf_iff
       · right
         funext j
         simp only [Pi.neg_apply]
-        rw [levTwoS3b_combo_apply, hn_none, hn_some, hsgn, neg_one_mul]
+        rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData.combo_apply, hn_none, hn_some, hsgn, neg_one_mul]
         have h2 : (0 : ℤ) ≤ -β j + (e : ℤ) * K.θ j := by
           have := hnonneg j
           rw [hsgn, neg_one_mul] at this

@@ -46,7 +46,7 @@ theorem conjTree_sound {Gs Gi : Array (Array ℕ)} {root : Array ℕ}
   unfold ctOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨hpos, hroot⟩, hall⟩, hdist⟩ := h
-  have hpt := CFSG.Sporadic.Th.allIn_eq_true.1 hall
+  have hpt := KS.PK.mth_allIn_iff.1 hall
   have hinvmat : ∀ l < Gs.size, μ (kk l)⁻¹ = rowsMatrix 24 Gi[l]! := by
     intro l hl
     apply map_inv_eq_of_mul μ
@@ -96,7 +96,7 @@ theorem prodTree_sound (hμ : Function.Injective μ) {Gs : Array (Array ℕ)} {T
   unfold gtOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨hpos, -⟩, -⟩, hall⟩, hdist⟩, hclosed⟩ := h
-  have hpt := CFSG.Sporadic.Th.allIn_eq_true.1 hall
+  have hpt := KS.PK.mth_allIn_iff.1 hall
   have hvalid : ∀ i < T.pts.size, validRows T.pts[i]! = true := by
     intro i hi
     have hp := hpt i (Nat.zero_le _) hi
@@ -134,8 +134,8 @@ theorem prodTree_sound (hμ : Function.Injective μ) {Gs : Array (Array ℕ)} {T
       ∃ j < T.pts.size, T.pts[j]! = mulRows 24 T.pts[i]! Gs[l]! := by
     intro i hi l hl
     unfold gtClosed at hclosed
-    have h1 := CFSG.Sporadic.Th.allIn_eq_true.1 hclosed i (Nat.zero_le _) hi
-    have h2 := CFSG.Sporadic.Th.allIn_eq_true.1 h1 l (Nat.zero_le _) hl
+    have h1 := KS.PK.mth_allIn_iff.1 hclosed i (Nat.zero_le _) hi
+    have h2 := KS.PK.mth_allIn_iff.1 h1 l (Nat.zero_le _) hl
     rw [Std.HashSet.contains_ofList] at h2
     have h3 := List.contains_iff_mem.1 h2
     obtain ⟨j, hj, hje⟩ := List.getElem_of_mem h3

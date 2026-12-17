@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.E6EighteenHeResG
 public import CFSG.Quasithin.Background.E6ThreeOpenHeRes
 public import CFSG.Quasithin.Background.E6TwentyThreeN
 public import CFSG.Quasithin.H13.KGFactE623A3
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
 
 public section
 
@@ -32,9 +34,9 @@ theorem as_E_6_3_of_thm104_over
   have h311 : Theorem311Stmt := theorem311_of_solvable_nonsolvable
     (EmptyFaithfulMultiple.input311Solvable_of (G64.inputC512G64_of_lemmaG64
       (G64.lemmaG64_of_b5 asB56_holds))) C58NS.theorem311Nonsolvable_proved
-  have hlist : Lemma115_3_List := Ch1.lemma115_3_List_proved
+  have hlist : Lemma115_3_List := QuasithinUnique.list115_proved
   have hI31 : AS_I_3_1_three :=
-    VolI.as_I_3_1_three_of Vol2Native.a36CoreForSQTKCat_proved H13.A5.a38ForSQTKCat_holds
+    VolI.as_I_3_1_three_of Vol2Native.a36CoreForSQTKCat_proved H13.A7.a38ForSQTKCat_holds
   have h618 : E618Stmt := e618Stmt_holds
   have h621 : E621Stmt := e621_of (e620_of h311 (e619_of h311 hlist h618 e619Insp_holds))
   have h622 : E622Stmt := e622_of h311 hlist h618 h621 Spor.e68CentComp_holds

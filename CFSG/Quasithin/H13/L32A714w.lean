@@ -19,7 +19,7 @@ theorem false_of_conj_le_centralizer {D : Subgroup G} (hD1 : D ≠ ⊥) (hD2 : I
     (hcent : ∀ g : G, Quasithin.conjSub g D ≤ pCoreOf 2 (l1 T L V ⊔ T) →
       Quasithin.conjSub g D ≤ Subgroup.centralizer (fsuU T V : Set G)) : False := by
   have h := E.S.hyp
-  have h13322 := stmt13_3_2_two_of E.h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 E.h1332
   obtain ⟨hH, -⟩ := E.lemma14_7_15_three_of hF
   have hnot : ¬ hz T V ≤ Subgroup.normalizer (L : Set G) := hH ▸ E.S.hz.2.2
   obtain ⟨hQR, hR1T⟩ := E.qh_le_r1
@@ -50,7 +50,7 @@ theorem false_of_conj_le_centralizer {D : Subgroup G} (hD1 : D ≠ ⊥) (hD2 : I
         Quasithin.conjSub (y * g) D ≤ pCoreOf 2 (l1 T L V ⊔ T)) →
       Y ≤ Subgroup.normalizer (Subgroup.closure S : Set G) := by
     intro Y hY y hy
-    refine mem_normalizer_of_forall_conj (Q := Y) (R := Subgroup.closure S)
+    refine GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := Y) (L := Subgroup.closure S)
       (fun q hq x hx => ?_) hy
     have hle : Subgroup.closure S ≤ (Subgroup.closure S).comap (MulAut.conj q).toMonoidHom := by
       rw [Subgroup.closure_le]
@@ -64,13 +64,13 @@ theorem false_of_conj_le_centralizer {D : Subgroup G} (hD1 : D ≠ ⊥) (hD2 : I
     hnorm (L ⊔ T) fun y hy g hg => by
       rw [Quasithin.conjSub_mul]
       have h2 : Quasithin.conjSub y (pCoreOf 2 (L ⊔ T)) = pCoreOf 2 (L ⊔ T) :=
-        conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ hy)
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ hy)
       exact ((Quasithin.conjSub_mono y ((hgen g hg).trans inf_le_left)).trans h2.le).trans hQR₁
   have hHX : hz T V ≤ Subgroup.normalizer (Subgroup.closure S : Set G) :=
     hnorm (hz T V) fun y hy g hg => by
       rw [Quasithin.conjSub_mul]
       have h2 : Quasithin.conjSub y (pCoreOf 2 (hz T V)) = pCoreOf 2 (hz T V) :=
-        conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ hy)
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ hy)
       exact ((Quasithin.conjSub_mono y ((hgen g hg).trans inf_le_right)).trans h2.le).trans hQR
   have hDX : D ≤ Subgroup.closure S := by
     have hD1' : Quasithin.conjSub 1 D ≤ pCoreOf 2 (l1 T L V ⊔ T) := by

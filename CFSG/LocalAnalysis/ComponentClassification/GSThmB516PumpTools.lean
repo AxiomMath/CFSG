@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aFStar
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -11,25 +14,7 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_sSup {S : Set (Subgroup G)} {t : G}
-    (h : ∀ K ∈ S, t ∈ normalizer (K : Set G)) :
-    t ∈ normalizer ((sSup S : Subgroup G) : Set G) := by
-  have hle : ∀ g : G, (∀ K ∈ S, g ∈ normalizer (K : Set G)) →
-      (sSup S).map (MulAut.conj g).toMonoidHom ≤ sSup S := by
-    intro g hg
-    rw [map_le_iff_le_comap]
-    refine sSup_le fun K hK => ?_
-    rw [← map_le_iff_le_comap]
-    rintro _ ⟨k, hk, rfl⟩
-    exact le_sSup hK ((mem_normalizer_iff.mp (hg K hK) k).mp hk)
-  refine LocalAnalysis.ComponentInitial.mem_normalizer_of_conjSub_le (hle t h)
-    (hle t⁻¹ fun K hK => inv_mem (h K hK))
-
 variable [Finite G]
-
-theorem layer_le_normalizer {L : Subgroup G} (hL : IsComponent L) :
-    layer G ≤ normalizer (L : Set G) :=
-  CFSG.LocalCores.layer_le_normalizer hL
 
 theorem not_le_coreActionKernel_of_isPComponent {L : Subgroup G} (hL : IsPComponent 2 L) :
     ¬ L ≤ coreActionKernel L := by
@@ -119,7 +104,7 @@ theorem exists_mem_le_of_le_sSup {M : Subgroup G} {t : G} (hMC : M ≤ centraliz
   classical
   have hMne : ∀ S : Finset (Subgroup G), M ≤ sSup (S : Set (Subgroup G)) → S.Nonempty := by
     intro S hS
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     rw [Finset.coe_empty, sSup_empty, le_bot_iff] at hS
     have : Nontrivial M := B5a.nontrivial_of_isPComponent_subgroupOf hMC hM
@@ -149,7 +134,7 @@ theorem exists_mem_le_of_le_sSup {M : Subgroup G} {t : G} (hMC : M ≤ centraliz
       · exact absurd h hK'.1
       · exact commutator_eq_bot_iff_le_centralizer.mp h
     have hnormS' : t ∈ normalizer ((sSup (S' : Set (Subgroup G)) : Subgroup G) : Set G) :=
-      mem_normalizer_sSup fun K hK => hnorm K (Finset.mem_of_mem_erase hK)
+      mem_normalizer_sSup_of_forall fun K hK => hnorm K (Finset.mem_of_mem_erase hK)
     rw [hsplit] at hMS
     rcases le_or_le_of_isPComponent_centralizer hcommute (hnorm L hL) hnormS' hMC hM hMS with
       h | h

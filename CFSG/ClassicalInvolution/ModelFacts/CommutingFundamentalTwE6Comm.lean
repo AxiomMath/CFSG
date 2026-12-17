@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.TwistedE6.Local
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -29,11 +30,6 @@ end Roots
 
 section Extraction
 
-private theorem commutatorElement_mul_expand {G : Type*} [Group G] (A B X : G) :
-    ⁅A * B, X⁆ = ⁅A, ⁅B, X⁆⁆ * ⁅B, X⁆ * ⁅A, X⁆ := by
-  simp only [commutatorElement_def]
-  group
-
 variable {k : Type*} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
 
 theorem commutator_xPair_xFixed {a b : Fin (Tag.rank .E6) → ℤ} (ha : IsRoot .E6 a)
@@ -59,7 +55,7 @@ theorem commutator_xPair_xFixed {a b : Fin (Tag.rank .E6) → ℤ} (ha : IsRoot 
     have hεθ : θ ((twistSign a : ℤ) : k) = ((twistSign a : ℤ) : k) := map_intCast θ _
     simp only [map_mul, hσθ _ hσ₃, hσθ _ hσ₂, hεθ, hθ, map_one]
     ring
-  · have e1 := commutatorElement_mul_expand (e6Data_valid.xm k a t)
+  · have e1 := gmp_comm_mul_comm (e6Data_valid.xm k a t)
       (e6Data_valid.xm k (rho a) ((twistSign a : k) * θ t)) (e6Data_valid.xm k b 1)
     have e2 := h₂ ((twistSign a : k) * θ t) 1
     have e3 := h₁ t 1

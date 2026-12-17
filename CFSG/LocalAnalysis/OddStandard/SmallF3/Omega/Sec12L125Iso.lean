@@ -1,26 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-theorem sec125_sup_mulEquiv {H : Type*} [Group H] {T Y : Subgroup H}
-    (hc : ∀ a ∈ T, ∀ b ∈ Y, a * b = b * a) (hd : T ⊓ Y = ⊥) :
-    Nonempty (↥(T ⊔ Y) ≃* ↥T × ↥Y) := by
-  have hcom : ∀ (a : ↥T) (b : ↥Y), Commute (T.subtype a) (Y.subtype b) :=
-    fun a b => hc a a.2 b b.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod T.subtype Y.subtype hcom) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨T.subtype_injective, Y.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype]
-    exact disjoint_iff.mpr hd
-  have hrange : (MonoidHom.noncommCoprod T.subtype Y.subtype hcom).range = T ⊔ Y := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  exact ⟨(MulEquiv.subgroupCongr hrange.symm).trans (MonoidHom.ofInjective hinj).symm⟩
 
 theorem sec125_zpowers_equiv {H : Type*} [Group H] {g : H} (hg2 : g * g = 1) (hg1 : g ≠ 1) :
     Nonempty (↥(zpowers g) ≃* Multiplicative (ZMod 2)) := by
@@ -64,7 +51,7 @@ theorem sec125_equiv_of_split {H : Type*} [Group H] {g : H} {P Y : Subgroup H}
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     have hgb : Commute g b := hc b hb
     exact (hgb.zpow_left k).eq
-  obtain ⟨e1⟩ := sec125_sup_mulEquiv hcomm hdisj
+  obtain ⟨e1⟩ := nonempty_mulEquiv_prod hcomm hdisj
   obtain ⟨e2⟩ := sec125_zpowers_equiv hg2 hg1
   exact ⟨(MulEquiv.subgroupCongr hPeq.symm).trans (e1.trans (e2.prodCongr (MulEquiv.refl _)))⟩
 

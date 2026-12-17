@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL3Block
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -12,12 +13,6 @@ open scoped MatrixGroups
 section Adapted
 
 variable {K : Type} [Field K]
-
-theorem eq_of_forall_mulVec {A B : Matrix (Fin 3) (Fin 3) K} (h : ∀ x, A *ᵥ x = B *ᵥ x) :
-    A = B := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
 
 theorem exists_adapted_basis_of_line {B : Matrix (Fin 3) (Fin 3) K}
     (U W : Submodule K (Fin 3 → K)) (hUW : IsCompl U W)
@@ -98,7 +93,7 @@ theorem exists_adapted_basis (h2 : (2 : K) ≠ 0) {A : Matrix (Fin 3) (Fin 3) K}
   let E : Module.End K (Fin 3 → K) := (2 : K)⁻¹ • (1 + f)
   have hEx : ∀ x, E x = (2 : K)⁻¹ • (x + A *ᵥ x) := by
     intro x
-    simp [E, f, Matrix.toLin'_apply]
+    simp [E, f, Matrix.toLin'_apply']
   have hAA : ∀ x, A *ᵥ (A *ᵥ x) = x := by
     intro x
     rw [Matrix.mulVec_mulVec, hA2, Matrix.one_mulVec]
@@ -141,7 +136,7 @@ theorem exists_adapted_basis (h2 : (2 : K) ≠ 0) {A : Matrix (Fin 3) (Fin 3) K}
       intro x
       have hx : x ∈ LinearMap.ker E := LinearMap.mem_ker.2 (by rw [hE0]; rfl)
       rw [hAx' x hx, Matrix.neg_mulVec, Matrix.one_mulVec]
-    have hneg : A = -1 := eq_of_forall_mulVec hall
+    have hneg : A = -1 := matrix_eq_of_mulVec hall
     have hd : A.det = -1 := by
       rw [hneg, Matrix.det_neg, Matrix.det_one, Fintype.card_fin]
       norm_num
@@ -157,7 +152,7 @@ theorem exists_adapted_basis (h2 : (2 : K) ≠ 0) {A : Matrix (Fin 3) (Fin 3) K}
         exact congrArg (fun F : Module.End K (Fin 3 → K) => F x) hEE.eq
       have hx : x ∈ LinearMap.range E := (LinearMap.IsIdempotentElem.mem_range_iff hEE).2 hxE
       rw [hAx x hx, Matrix.one_mulVec]
-    exact hA1 (eq_of_forall_mulVec hall)
+    exact hA1 (matrix_eq_of_mulVec hall)
   have hp1 : 1 ≤ Module.finrank K (LinearMap.range E) := Submodule.one_le_finrank_iff.2 hne1
   have hp2 : 1 ≤ Module.finrank K (LinearMap.ker E) := Submodule.one_le_finrank_iff.2 hne2
   have hcases :

@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Certificate3084Base
 import Certificates.Kernel.J4Count.PrimBase
 import CFSG.Sporadic.Schreier.J4SOrbitsBase
 meta import CFSG.Sporadic.Schreier.J4SOrbitsBase
@@ -21,6 +20,7 @@ import Certificates.Certificate4008
 public import CFSG.Perm.ChainSpec
 public import CFSG.Sporadic.J4.CertParts
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 

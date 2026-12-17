@@ -12,6 +12,10 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsBridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -19,71 +23,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped Pointwise
-
-private theorem s1611e3_factorization_prime_pow_mul {p : ℕ} (hp : p.Prime) (k m : ℕ)
-    (hm : ¬ p ∣ m) (hm0 : m ≠ 0) : (p ^ k * m).factorization p = k := by
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_pow_self hp]
-  simp [Nat.factorization_eq_zero_of_not_dvd hm]
-
-private theorem s1611e3_eq_two_pow_mul_three_pow (n : ℕ) (hn : n ≠ 0)
-    (h : ∀ p : ℕ, p.Prime → p ∣ n → p = 2 ∨ p = 3) :
-    n = 2 ^ n.factorization 2 * 3 ^ n.factorization 3 := by
-  have h32 : (Nat.factorization 3) 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  have h23 : (Nat.factorization 2) 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  apply Nat.eq_of_factorization_eq hn (by positivity)
-  intro p
-  by_cases hp : p.Prime
-  · by_cases h2 : p = 2
-    · subst h2
-      simp [Nat.factorization_mul, Nat.factorization_pow, Nat.prime_two.factorization, h32]
-    · by_cases h3 : p = 3
-      · subst h3
-        simp [Nat.factorization_mul, Nat.factorization_pow, Nat.prime_three.factorization, h23]
-      · have hnd : ¬ p ∣ n := fun hd => by
-          rcases h p hp hd with rfl | rfl
-          · exact h2 rfl
-          · exact h3 rfl
-        have h0 : n.factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd hnd
-        rw [h0]
-        have h2' : (Nat.factorization 2) p = 0 :=
-          Nat.factorization_eq_zero_of_not_dvd
-            (fun hd => h2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hd))
-        have h3' : (Nat.factorization 3) p = 0 :=
-          Nat.factorization_eq_zero_of_not_dvd
-            (fun hd => h3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hd))
-        simp [Nat.factorization_mul, Nat.factorization_pow, h2', h3']
-  · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
-
-private theorem s1611e3_mul_eq_of_card {G : Type} [Group G] [Finite G]
-    {A T Y : Subgroup G} (hAY : A ≤ Y) (hTY : T ≤ Y) (hAT : A ⊓ T = ⊥)
-    (hcard : Nat.card A * Nat.card T = Nat.card Y) :
-    (A : Set G) * (T : Set G) = (Y : Set G) := by
-  have hsub : (A : Set G) * (T : Set G) ⊆ (Y : Set G) := by
-    rintro _ ⟨a, ha, t, ht, rfl⟩
-    exact Y.mul_mem (hAY ha) (hTY ht)
-  have hinj : Set.InjOn (fun p : G × G => p.1 * p.2) ((A : Set G) ×ˢ (T : Set G)) := by
-    rintro ⟨a, t⟩ ⟨ha, ht⟩ ⟨a', t'⟩ ⟨ha', ht'⟩ h
-    simp only at h
-    have h1 : a'⁻¹ * a = t' * t⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * t) * t⁻¹ := by group
-        _ = a'⁻¹ * (a' * t') * t⁻¹ := by rw [h]
-        _ = t' * t⁻¹ := by group
-    have h2 : a'⁻¹ * a ∈ A ⊓ T :=
-      ⟨A.mul_mem (A.inv_mem ha') ha, h1 ▸ T.mul_mem ht' (T.inv_mem ht)⟩
-    rw [hAT, Subgroup.mem_bot] at h2
-    have hae : a = a' := by
-      calc a = a' * (a'⁻¹ * a) := by group
-        _ = a' := by rw [h2, mul_one]
-    have hte : t = t' := by
-      rw [hae] at h
-      exact mul_left_cancel h
-    rw [hae, hte]
-  have hncard : ((A : Set G) * (T : Set G)).ncard = (Y : Set G).ncard := by
-    rw [← Set.image_mul_prod, hinj.ncard_image, Set.ncard_prod, ← Nat.card_coe_set_eq,
-      ← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
-    exact hcard
-  exact Set.eq_of_subset_of_ncard_le hsub hncard.ge (Set.toFinite _)
 
 theorem s1611e3_lift_three {H Q : Type} [Group H] [Finite H] [Group Q] (f : H →* Q)
     (hf : Function.Surjective f) (h3 : ¬ 3 ∣ Nat.card ↥f.ker) {S : Subgroup H}
@@ -102,7 +41,7 @@ theorem s1611e3_lift_three {H Q : Type} [Group H] [Finite H] [Group Q] (f : H �
   set Q₀ : Subgroup H := S ⊓ K with hQ₀
   set Wbar : Subgroup Q := Xbar ⊔ S.map f with hWbar
   have hWbar_coe : (Wbar : Set Q) = (Xbar : Set Q) * (S.map f : Set Q) :=
-    CFSG.ABGTheoremB.V56.coe_sup_of_permutable hperm
+    coe_sup_eq_mul_of_mul_comm hperm
   have hQ0S : Q₀ ≤ S := by rw [hQ₀]; exact inf_le_left
   have hQ0K : Q₀ ≤ K := by rw [hQ₀]; exact inf_le_right
   have hSK' : IsSylowIn 2 Q₀ K := by rw [hQ₀]; exact hSK
@@ -198,7 +137,7 @@ theorem s1611e3_lift_three {H Q : Type} [Group H] [Finite H] [Group Q] (f : H �
   have hdisj_ws : Xbar ⊓ S.map f = ⊥ :=
     disjoint_iff.mp (IsPGroup.disjoint_of_ne 3 2 (by norm_num) Xbar (S.map f) hX3 (hS2.map f))
   have hWbar_card : Nat.card ↥Wbar = Nat.card ↥Xbar * Nat.card ↥(S.map f) :=
-    CFSG.ABGTheoremB.V56.card_sup_of_permutable hperm hdisj_ws
+    AGLEmbeddingD2.Tits.S3AmalgamBound.card_sup_of_permutable hperm hdisj_ws
   obtain ⟨a, ha⟩ := hX3.exists_card_eq
   obtain ⟨b, hb⟩ := (hS2.map f).exists_card_eq
   have hWbarsolv : Group.IsSolvable ↥Wbar :=
@@ -265,14 +204,14 @@ theorem s1611e3_lift_three {H Q : Type} [Group H] [Finite H] [Group Q] (f : H �
     have hm_ne : Nat.card ↥Xbar * d ≠ 0 := mul_ne_zero (Nat.card_pos.ne') hd_ne0
     have hkey : (Nat.card ↥Y).factorization 2 = k := by
       rw [hY_decomp, hk,
-        s1611e3_factorization_prime_pow_mul Nat.prime_two k _ hnot2 hm_ne]
+        factorization_prime_pow_mul Nat.prime_two k _ hnot2 hm_ne]
     rw [hkey, ← hk]
   have hS2Y : IsSylowIn 2 S Y := isSylowIn_of_card_eq hS_Y hS2Y_card
   have hd_dvd_Nb : d ∣ Nat.card ↥Nb := by rw [hNb_card]; exact dvd_mul_right d _
   have hd_dvd_K : d ∣ Nat.card ↥K := hd_dvd_Nb.trans (Subgroup.card_dvd_of_le hNbK)
   have h3d : ¬ 3 ∣ d := fun hh => h3 (hh.trans hd_dvd_K)
   have hWbar_fact3 : (Nat.card ↥Wbar).factorization 3 = a := by
-    rw [hWbar_card, ha, hb, s1611e3_factorization_prime_pow_mul Nat.prime_three a _ ?_ ?_]
+    rw [hWbar_card, ha, hb, factorization_prime_pow_mul Nat.prime_three a _ ?_ ?_]
     · intro hh
       have h1 := Nat.prime_three.dvd_of_dvd_pow hh
       norm_num at h1
@@ -281,7 +220,7 @@ theorem s1611e3_lift_three {H Q : Type} [Group H] [Finite H] [Group Q] (f : H �
     have h1 : (Nat.card ↥Y).factorization 3 =
         (Nat.card ↥Wbar).factorization 3 + (Nat.card ↥Nb).factorization 3 := by
       rw [hY_card2, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-        Finsupp.add_apply]
+        add_apply]
     rw [h1, hWbar_fact3, Nat.factorization_eq_zero_of_not_dvd h3Nb, add_zero]
   set SY : Subgroup ↥Y := S.subgroupOf Y with hSY
   have hSYcard_eq : Nat.card ↥SY = Nat.card ↥S :=
@@ -323,9 +262,9 @@ theorem s1611e3_lift_three {H Q : Type} [Group H] [Finite H] [Group Q] (f : H �
       (2 ^ (Nat.card ↥H23).factorization 2)]
     exact hH23_card.symm
   have hprod1 : (X1Y : Set ↥Y) * (SY : Set ↥Y) = (H23 : Set ↥Y) :=
-    s1611e3_mul_eq_of_card (Subgroup.map_subtype_le _) hSH23 hdisj_X1S hcard_prod
+    uc22p22r_mul_eq_of_card (Subgroup.map_subtype_le _) hSH23 hdisj_X1S hcard_prod
   have hprod2 : (SY : Set ↥Y) * (X1Y : Set ↥Y) = (H23 : Set ↥Y) :=
-    s1611e3_mul_eq_of_card hSH23 (Subgroup.map_subtype_le _) (by rw [inf_comm]; exact hdisj_X1S)
+    uc22p22r_mul_eq_of_card hSH23 (Subgroup.map_subtype_le _) (by rw [inf_comm]; exact hdisj_X1S)
       (by rw [mul_comm]; exact hcard_prod)
   set X : Subgroup H := X1Y.map Y.subtype with hX
   have hXle : X ≤ Y := Subgroup.map_subtype_le _
@@ -399,34 +338,6 @@ theorem s1611e3_lift_three {H Q : Type} [Group H] [Finite H] [Group Q] (f : H �
     let := hcyc
     exact hXnc (isCyclic_of_surjective e.toMonoidHom e.surjective)
   exact ⟨X, hX3p, hXncFin, hXexpFin, hXS⟩
-
-private theorem s1611e3_permutes_subgroupOf {G : Type} [Group G] {A B N : Subgroup G}
-    (hA : A ≤ N) (hB : B ≤ N) (h : Permutes A B) :
-    Permutes (A.subgroupOf N) (B.subgroupOf N) := by
-  unfold Permutes at h ⊢
-  ext x
-  rw [Set.mem_mul, Set.mem_mul]
-  constructor
-  · rintro ⟨a, ha, b, hb, hab⟩
-    have ha' : (a : G) ∈ A := ha
-    have hb' : (b : G) ∈ B := hb
-    have hx : (x : G) ∈ (B : Set G) * (A : Set G) := by
-      rw [← h]
-      exact ⟨(a : G), ha', (b : G), hb', by simpa using congrArg Subtype.val hab⟩
-    obtain ⟨b', hb', a', ha', hbax⟩ := Set.mem_mul.mp hx
-    exact Set.mem_mul.mpr
-      ⟨⟨b', hB hb'⟩, Subgroup.mem_subgroupOf.mpr hb', ⟨a', hA ha'⟩,
-        Subgroup.mem_subgroupOf.mpr ha', Subtype.ext hbax⟩
-  · rintro ⟨b, hb, a, ha, hba⟩
-    have ha' : (a : G) ∈ A := ha
-    have hb' : (b : G) ∈ B := hb
-    have hx : (x : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [h]
-      exact ⟨(b : G), hb', (a : G), ha', by simpa using congrArg Subtype.val hba⟩
-    obtain ⟨a', ha', b', hb', habx⟩ := Set.mem_mul.mp hx
-    exact Set.mem_mul.mpr
-      ⟨⟨a', hA ha'⟩, Subgroup.mem_subgroupOf.mpr ha', ⟨b', hB hb'⟩,
-        Subgroup.mem_subgroupOf.mpr hb', Subtype.ext habx⟩
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -522,7 +433,7 @@ theorem s1611e3_case9_lift_three (D : Data G) {V₀ V : Subgroup G} (hV : IsElem
     exact hXexp (x : MulAut (Vtil V₀ V hV)) (Subgroup.mem_subgroupOf.mp hx)
   have hperm' : Permutes Xb ((D.T.subgroupOf D.M).map f) := by
     rw [hSf]
-    exact s1611e3_permutes_subgroupOf hXM (barSub_mono V₀ V hV D.sylowM.le) hperm
+    exact UC22.permutes_subgroupOf hXM (barSub_mono V₀ V hV D.sylowM.le) hperm
   obtain ⟨X', hX'3, hX'nc, hX'exp, hX'perm⟩ :=
     s1611e3_lift_three f hf h3' hS2 hSK hX3' hXnc' hXexp' hperm'
   refine ⟨X'.map D.M.subtype, Subgroup.map_subtype_le _, hX'3.map D.M.subtype, ?_, ?_, ?_⟩

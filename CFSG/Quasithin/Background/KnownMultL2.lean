@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.KnownMultOdd
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2DihedralSylow
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_surjective_ker_eq_of_mulEquiv_stated_psl {X : Type*} [Group X] (Z
   let e2 : X ⧸ Z ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
     e.trans (projectiveSpecialLinearGroupEquivStatedProj 2 K).symm
   exact ⟨e2.toMonoidHom.comp (QuotientGroup.mk' Z),
-    e2.surjective.comp (QuotientGroup.mk'_surjective Z), ker_mk_comp_mulEquiv Z e2⟩
+    e2.surjective.comp (QuotientGroup.mk'_surjective Z), ker_mulEquiv_comp_mk Z e2⟩
 
 theorem isPGroup_two_of_mulEquiv_stated_psl_two_odd {X : Type*} [Group X] [Finite X]
     [Group.IsPerfect X] (Z : Subgroup X) [Z.Normal] (hZ : Z ≤ Subgroup.center X) {K : Type}
@@ -66,3 +67,48 @@ theorem l2MultiplierFact : L2MultiplierFact := by
   rwa [hker] at this
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.KG12618
+open CFSG.Blueprint
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+open Equiv
+open CFSG.Assembly.LowTwoRank
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem sq_eq_one_of_pow_four_sl2 (h2 : (2 : F) = 0) (x : ↥(StatedSL 2 F)) (hx : x ^ 4 = 1) :
+    x ^ 2 = 1 := by
+  set m : Matrix (Fin 2) (Fin 2) F := ((x : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) with hmdef
+  have hdet : m.det = 1 := det_eq_one_of_mem_statedSL_ch615 x.2
+  have hm4 : m ^ 4 = 1 := by
+    have := congrArg (fun A : ↥(StatedSL 2 F) => ((A : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F))
+      hx
+    simpa only [Subgroup.coe_pow, Units.val_pow_eq_pow_val, OneMemClass.coe_one,
+      Units.val_one] using this
+  set t := m 0 0 + m 1 1
+  have hdet' : m 0 0 * m 1 1 - m 0 1 * m 1 0 = 1 := by rw [← Matrix.det_fin_two]; exact hdet
+  have htr : (m ^ 4).trace = (1 : Matrix (Fin 2) (Fin 2) F).trace := by rw [hm4]
+  simp only [Matrix.trace_fin_two, pow_succ, pow_zero, Matrix.one_mul, Matrix.mul_apply,
+    Fin.sum_univ_two, Matrix.one_apply_eq] at htr
+  have ht4 : t ^ 4 = 0 := by
+    linear_combination htr + (2 * t ^ 2 * (m 0 0 * m 1 1 - m 0 1 * m 1 0) -
+      (m 0 0 * m 1 1 - m 0 1 * m 1 0) ^ 2 + 1) * h2
+  have ht : t = 0 := pow_eq_zero_iff (by norm_num) |>.mp ht4
+  have hm2 : m ^ 2 = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [sq, Matrix.mul_apply, Fin.sum_univ_two] <;>
+      first
+        | linear_combination (m 0 1) * ht
+        | linear_combination (m 1 0) * ht
+        | linear_combination (m 0 0) * ht - hdet' - h2
+        | linear_combination (m 1 1) * ht - hdet' - h2
+  apply Subtype.ext
+  apply Units.ext
+  rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val]
+  exact hm2
+
+end CFSG.Quasithin.H13.KG12618

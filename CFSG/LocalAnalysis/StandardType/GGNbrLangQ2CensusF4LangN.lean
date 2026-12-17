@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265CDynO2
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.CGT.PushingUpLit.A78.L3List
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FDynExc
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -17,12 +18,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   CFSG.ComponentClassification.OuterAutomorphisms CFSG.LocalAnalysis.GLTheoremA.CanonTriL
 
-
-private theorem q2cF4N_labelIso_BA_false {b n d m : ℕ} :
-    ¬ GGLabelIso (⟨.B, b, n⟩ : LargeEvenLabel) ⟨.A, d - 1, m⟩ := by
-  intro h
-  unfold GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h <;> simp_all [LargeEvenLabel.mk.injEq]
 
 private theorem q2cF4N_centerQuot_statedSp {X : Type} [Group X] {m k : ℕ}
     {K : Type} [Field K] [Finite K] (hm : 2 ≤ m) (hne : ¬(m = 2 ∧ Nat.card K = 2))
@@ -37,7 +32,7 @@ private theorem q2cF4N_centerQuot_statedSp {X : Type} [Group X] {m k : ℕ}
     (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.spFactorFacts_holds K m hm hne').perfect
   obtain ⟨e₁⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.center_quot_equiv_of_surjective
     hSpPerf g hg hker
-  have hchar : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨e₂⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_sp
     (s := m) hm hne hchar (MulEquiv.refl _)
   exact ⟨e₁.trans e₂⟩
@@ -60,8 +55,8 @@ theorem q2cF4_langN_not_psl5
   have hp2 : (5 : ℕ) ≠ 2 := by norm_num
   have hp2' : 5 % 2 = 1 := by norm_num
   have hℓp : ringChar L ≠ 5 := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((5 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((5 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rintro ⟨θ⟩
   by_cases hinner : twistInner (componentRoots (rootCharHom a) i)
       ((S.ρ : (Fin Tag.F4.rank → ℤ) → _)^[componentOrbitLength S.ρ
@@ -133,7 +128,7 @@ theorem q2cF4_langN_not_psl5
           (↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
             Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i))
           hΛB hΛA hhasB hhasA
-        exact (q2cF4N_labelIso_BA_false (d := 5) hiso).elim
+        exact (q2cSp_labelIso_BA_false (d := 5) hiso).elim
       · obtain ⟨K', hfin, hK2, ⟨eR⟩⟩ :=
           exists_sp42_equiv_rationalComponent S hT i v hroots hinner (not_le.1 hQ) hqs
         have := hfin
@@ -228,7 +223,7 @@ theorem q2cF4_langN_not_psl5
         (↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
           Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i))
         hΛB hΛA hhasB hhasA
-      exact (q2cF4N_labelIso_BA_false (d := 5) hiso).elim
+      exact (q2cSp_labelIso_BA_false (d := 5) hiso).elim
   · rcases f4_nonA_casesP hp hp2' S hpL hTp h1 i hnonA with ⟨hr, hn⟩ | ⟨_, _, -, -, hr, hn⟩
     · exact (hinner (twistInner_of_shape S hT i 2 8 hr hn (by omega) (by omega) (by omega)
         (by omega))).elim

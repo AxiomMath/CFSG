@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelUnitaryEmbed
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeRecogEdge
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -145,7 +148,7 @@ theorem map_perfectCore_centralizer_uStdTorus_le (hk : 4 ≤ Nat.card h.fixedFie
   have : Finite h.fixedField := fixedField_finite h
   have hK' : 4 ≤ Nat.card K' := hk.trans (natCard_fixedField_le h)
   obtain ⟨κ₀, hκ₀⟩ := exists_units_ne_one_of_four_le hk
-  have hne := coe_units_ne_inv_of_ne_one hκ₀
+  have hne := units_ne_inv_of_ne_one hκ₀
   have e1 : ((κ₀ : h.fixedField) : K') ≠ 1 := fun e => hκ₀ (Units.ext (Subtype.ext e))
   have e2 : (((κ₀⁻¹ : h.fixedFieldˣ) : h.fixedField) : K') ≠ 1 := fun e =>
     hκ₀ (inv_eq_one.1 (Units.ext (Subtype.ext e)))
@@ -343,21 +346,6 @@ section Centre
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem center_SL_two_eq_bot_of_charTwo :
-    center (SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h0 : (r - 1) ^ 2 = 0 := by
-    have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-    linear_combination hr2 + (1 - r) * h2
-  have hr1 : r = 1 := sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h0)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one]
-  rfl
-
 end Centre
 
 section Card
@@ -383,7 +371,7 @@ theorem natCard_map_range_lambdaU {E : Type*} [Group E]
       apply lambdaU_injective h hC₀
       rw [map_mul, map_mul]
       exact Subgroup.mem_center_iff.1 hc (lambdaU h hC₀ B)
-    rw [center_SL_two_eq_bot_of_charTwo] at hAc
+    rw [center_SL2_eq_bot'] at hAc
     exact hAc
   rw [MonoidHom.range_eq_map, Subgroup.map_map, ← MonoidHom.range_eq_map]
   exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm

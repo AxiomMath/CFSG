@@ -55,7 +55,7 @@ variable {x}
 
 theorem toLinAlgEquiv'_eq_toLin' (M : Matrix (Fin n) (Fin n) K) :
     (Matrix.toLinAlgEquiv' M : Module.End K (Fin n → K)) = Matrix.toLin' M :=
-  LinearMap.ext fun v => by rw [Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply]
+  LinearMap.ext fun v => by rw [Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 @[expose] noncomputable def commutantUnitOfCommute (a g : GL (Fin n) K)
     (hax : Matrix.toLin' (a : Matrix (Fin n) (Fin n) K) = x) (h : g * a = a * g) :

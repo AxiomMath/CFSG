@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InCount
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -107,10 +109,10 @@ theorem exists_singer {U W Z D : Subgroup G} {e : ℕ} (he : 2 ≤ e)
     have := hinv d⁻¹ (D.inv_mem hd) y hy
     simpa using this
   have hN : φ.range ≤ Subgroup.normalizer (Z : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => hW_comm a (hZW ha) b (hZ''W hb)
+    le_normalizer_of_elementwise_commute fun a ha b hb => hW_comm a (hZW ha) b (hZ''W hb)
   have hsup : Z ⊔ φ.range = W := by
     apply le_antisymm (sup_le hZW hZ''W)
-    have h := card_sup_mul_card_inf hN
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN
     rw [hZZ, Subgroup.card_bot, mul_one, hrange, sup_comm] at h
     refine (Subgroup.eq_of_le_of_card_ge (sup_le hZW hZ''W) ?_).symm.le
     rw [h, hcardW]
@@ -119,7 +121,7 @@ theorem exists_singer {U W Z D : Subgroup G} {e : ℕ} (he : 2 ≤ e)
     · rw [Subgroup.commutator_le]
       intro w hw d hd
       have hwmem : w ∈ Z ⊔ φ.range := by rw [hsup]; exact hw
-      obtain ⟨z, hz, y, hy, hwzy⟩ := (mem_sup_iff_of_le_normalizer hN).1 hwmem
+      obtain ⟨z, hz, y, hy, hwzy⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hN).1 hwmem
       have hzd : d * z = z * d := hDZ d hd z hz
       have hzdz : z * d * z⁻¹ = d := by rw [← hzd]; group
       have hzy : z * y = y * z := hW_comm z (hZW hz) y (hZ''W hy)

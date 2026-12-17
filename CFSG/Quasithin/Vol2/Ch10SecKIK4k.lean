@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeB42
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4c
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,7 +31,7 @@ theorem b42_case5 (hV : ∀ v : V, v ^ 2 = 1) (hB : B4Hyp G L) (hA : IsFFStarOff
   · exact (false_of_sl3 hK hX π hR.1).elim
   · exfalso
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hsp.exists_equiv
-    have h1 := one_le_of_card hK
+    have h1 := one_le_of_card_field hK
     rcases Nat.lt_or_ge n 2 with h2 | h2
     · have hn : n = 1 := by omega
       subst hn
@@ -40,7 +41,7 @@ theorem b42_case5 (hV : ∀ v : V, v ^ 2 = 1) (hB : B4Hyp G L) (hA : IsFFStarOff
       exact false_of_sp4 hK hX e'.toMonoidHom e'.surjective
   · exfalso
     obtain ⟨K, _, _, hK, π, hR⟩ := hg2
-    have h1 := one_le_of_card hK
+    have h1 := one_le_of_card_field hK
     rcases Nat.lt_or_ge n 2 with h2 | h2
     · have hn : n = 1 := by omega
       subst hn

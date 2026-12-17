@@ -20,6 +20,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import Mathlib.FieldTheory.Finite.Trace
 import Mathlib.RingTheory.ZMod.Torsion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,42 +42,6 @@ variable {F : Type*} [Field F]
 
 local notation "SL2" => Matrix.SpecialLinearGroup (Fin 2) F
 
-theorem sl2_eq_one_or_neg_one_of_sq_eq_one (h2 : (2 : F) ≠ 0) {A : SL2} (hA : A ^ 2 = 1) :
-    A = 1 ∨ A = -1 := by
-  have hsq := pow_succ_eq A 1
-  rw [hA, Matrix.SpecialLinearGroup.coe_one] at hsq
-  simp only [U_add_two, U_one, U_zero, zero_add, mul_one, sub_zero, one_smul] at hsq
-  set τ := Matrix.trace (A : Matrix (Fin 2) (Fin 2) F) with hτ
-  have hτA : τ • (A : Matrix (Fin 2) (Fin 2) F) = (2 : F) • 1 := by
-    rw [two_smul, sub_eq_iff_eq_add.mp hsq.symm]
-  by_cases hτ0 : τ = 0
-  · exfalso
-    rw [hτ0, zero_smul] at hτA
-    have := congrFun (congrFun hτA 0) 0
-    simp at this
-    exact h2 this.symm
-  · have hAc : (A : Matrix (Fin 2) (Fin 2) F) = (τ⁻¹ * 2) • 1 := by
-      have := congrArg (fun M => τ⁻¹ • M) hτA
-      simp only [smul_smul, inv_mul_cancel₀ hτ0, one_smul] at this
-      exact this
-    have hdet := det_eq A
-    have h00 := congrFun (congrFun hAc 0) 0
-    have h11 := congrFun (congrFun hAc 1) 1
-    have h01 := congrFun (congrFun hAc 0) 1
-    have h10 := congrFun (congrFun hAc 1) 0
-    simp at h00 h11 h01 h10
-    rw [h00, h11, h01, h10] at hdet
-    set c := τ⁻¹ * 2
-    have : (c - 1) * (c + 1) = 0 := by linear_combination hdet
-    rcases mul_eq_zero.mp this with hc | hc
-    · left
-      apply Subtype.ext
-      rw [hAc, Matrix.SpecialLinearGroup.coe_one, sub_eq_zero.mp hc, one_smul]
-    · right
-      apply Subtype.ext
-      rw [hAc, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-        eq_neg_of_add_eq_zero_left hc, neg_smul, one_smul]
-
 theorem sl2_neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : SL2) ≠ 1 := by
   intro h
   have := congrArg (fun A : SL2 => A 0 0) h
@@ -79,27 +49,6 @@ theorem sl2_neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : SL2) ≠ 1 := by
   simp at this
   apply h2
   linear_combination -this
-
-theorem sl2_mem_center_iff {A : SL2} : A ∈ center SL2 ↔ A = 1 ∨ A = -1 := by
-  constructor
-  · intro hA
-    obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    simp only [Fintype.card_fin] at hr
-    have : (r - 1) * (r + 1) = 0 := by linear_combination hr
-    rcases mul_eq_zero.mp this with h | h
-    · left
-      apply Subtype.ext
-      rw [← hrA, sub_eq_zero.mp h, Matrix.SpecialLinearGroup.coe_one, map_one]
-    · right
-      apply Subtype.ext
-      rw [← hrA, eq_neg_of_add_eq_zero_left h, Matrix.SpecialLinearGroup.coe_neg,
-        Matrix.SpecialLinearGroup.coe_one, map_neg, map_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · rw [Matrix.SpecialLinearGroup.mem_center_iff]
-      refine ⟨-1, by simp, ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp
 
 theorem two_ne_zero_of_odd_card [Finite F] (hodd : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
   classical
@@ -115,19 +64,6 @@ theorem two_ne_zero_of_odd_card [Finite F] (hodd : Odd (Nat.card F)) : (2 : F) �
   rw [← Nat.card_eq_fintype_card] at heven
   have := Nat.odd_iff.mp hodd
   omega
-
-theorem isOddPrimePower_card [Finite F] (hodd : Odd (Nat.card F)) :
-    IsOddPrimePower (Nat.card F) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨r, hr, n, hrp, hn⟩ := FiniteField.card' (K := F)
-  rw [← Nat.card_eq_fintype_card] at hn
-  refine ⟨r, n, hrp, ?_, n.pos, hn⟩
-  rcases hrp.eq_two_or_odd' with h | h
-  · exfalso
-    rw [hn, h] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, n.ne_zero⟩)
-  · exact h
 
 end SL2Basics
 
@@ -152,7 +88,7 @@ theorem psl2_exists_not_commute :
     rw [Matrix.SpecialLinearGroup.coe_mul]
     simp [a, b, coe_uT]
     norm_num
-  rcases sl2_mem_center_iff.mp h with h1 | h1
+  rcases mem_center_specialLinearGroup_two_iff.mp h with h1 | h1
   · rw [h1, mul_one] at hba
     have := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) K => A 0 0) hba
     simp only [hab, hba'] at this
@@ -173,36 +109,6 @@ theorem psl2_exists_not_commute :
 
 variable [Finite K]
 
-theorem alternatingGroup_four_index_ne_two (M : Subgroup (alternatingGroup (Fin 4))) :
-    M.index ≠ 2 := by
-  classical
-  intro hM
-  have hsub' : Subgroup.closure {σ : Equiv.Perm (Fin 4) | σ.IsThreeCycle} ≤
-      M.map (alternatingGroup (Fin 4)).subtype := by
-    rw [Subgroup.closure_le]
-    intro σ hσ
-    have hσA : σ ∈ alternatingGroup (Fin 4) := Equiv.Perm.IsThreeCycle.mem_alternatingGroup hσ
-    refine ⟨⟨σ, hσA⟩, ?_, rfl⟩
-    have h3 : (⟨σ, hσA⟩ : alternatingGroup (Fin 4)) ^ 3 = 1 := by
-      apply Subtype.ext
-      rw [Subgroup.coe_pow, ← Equiv.Perm.IsThreeCycle.orderOf hσ, pow_orderOf_eq_one]
-      rfl
-    have hsq := Subgroup.sq_mem_of_index_two hM ((⟨σ, hσA⟩ : alternatingGroup (Fin 4)) ^ 2)
-    rw [← pow_mul, show 2 * 2 = 3 + 1 by rfl, pow_succ, h3, one_mul] at hsq
-    exact hsq
-  have hsub : (alternatingGroup (Fin 4) : Subgroup (Equiv.Perm (Fin 4))) ≤
-      M.map (alternatingGroup (Fin 4)).subtype := by
-    rw [Equiv.Perm.closure_three_cycles_eq_alternating] at hsub'
-    exact hsub'
-  have htop : M = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    obtain ⟨y, hy, hyx⟩ := hsub x.2
-    have : y = x := Subtype.ext hyx
-    exact this ▸ hy
-  rw [htop, Subgroup.index_top] at hM
-  exact absurd hM (by norm_num)
-
 theorem psl2_index_ne_two (hK : Odd (Nat.card K)) (M : Subgroup (PSL2 K)) : M.index ≠ 2 := by
   classical
   have : Fintype K := Fintype.ofFinite K
@@ -213,7 +119,7 @@ theorem psl2_index_ne_two (hK : Odd (Nat.card K)) (M : Subgroup (PSL2 K)) : M.in
     let e : PSL2 K ≃* alternatingGroup (Fin 4) :=
       (CFSG.GorensteinWalter.psl2RingEquiv eK).symm.trans
         CFSG.GorensteinWalter.psl2_three_equiv_alternatingGroup
-    apply alternatingGroup_four_index_ne_two (M.map e.toMonoidHom)
+    apply alternatingFour_index_ne_two (M.map e.toMonoidHom)
     rw [Subgroup.index_map_of_bijective e.bijective]
     exact hM
   · have hK4 : 4 ≤ Nat.card K := by
@@ -261,42 +167,11 @@ theorem psl2_card_values {k : ℕ} (hk : Odd k) (h3 : 3 ≤ k) :
     have : 336 ≤ (2 * m + 1) * ((2 * m + 1) ^ 2 - 1) := by nlinarith
     omega
 
-theorem eq_of_mul_sq_sub_one_div_two_eq {x y : ℕ} (hx : 1 ≤ x) (hy : 1 ≤ y)
-    (h : x * (x ^ 2 - 1) / 2 = y * (y ^ 2 - 1) / 2) : x = y := by
-  have key : ∀ a b : ℕ, 1 ≤ a → a < b → a * (a ^ 2 - 1) + 6 ≤ b * (b ^ 2 - 1) := by
-    intro a b ha hab
-    obtain ⟨n, rfl⟩ : ∃ n, a = n + 1 := ⟨a - 1, by omega⟩
-    have h1 : (n + 1) ^ 2 - 1 = n * (n + 2) := by
-      have : (n + 1) ^ 2 = n * (n + 2) + 1 := by ring
-      omega
-    have h2 : (n + 2) ^ 2 - 1 = (n + 1) * (n + 3) := by
-      have : (n + 2) ^ 2 = (n + 1) * (n + 3) + 1 := by ring
-      omega
-    have hmono : (n + 2) * ((n + 2) ^ 2 - 1) ≤ b * (b ^ 2 - 1) := by
-      apply Nat.mul_le_mul (by omega)
-      apply Nat.sub_le_sub_right
-      exact Nat.pow_le_pow_left (by omega) 2
-    rw [h1]
-    rw [h2] at hmono
-    nlinarith
-  rcases lt_trichotomy x y with hxy | hxy | hxy
-  · have := key x y hx hxy
-    omega
-  · exact hxy
-  · have := key y x hy hxy
-    omega
-
 end Arithmetic
 
 section GroupHelpers
 
 variable {G G' : Type*} [Group G] [Group G'] [Finite G]
-
-omit [Finite G] in
-theorem card_eq_card_ker_mul_of_surjective {f : G →* G'} (hf : Function.Surjective f) :
-    Nat.card G = Nat.card f.ker * Nat.card G' := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker, mul_comm,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
 
 theorem le_center_of_normal_of_card_eq_two {M : Subgroup G} (hM : M.Normal)
     (h2 : Nat.card M = 2) : M ≤ Subgroup.center G := by
@@ -356,10 +231,6 @@ theorem center_perm_fin_four_eq_bot : Subgroup.center (Equiv.Perm (Fin 4)) = ⊥
   rw [← Subgroup.map_center_eq CFSG.GorensteinWalter.pgl2_three_equiv_perm,
     CFSG.GorensteinWalter.pgl2_center_eq_bot, Subgroup.map_bot]
 
-theorem center_eq_bot_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (h : Subgroup.center G' = ⊥) : Subgroup.center G = ⊥ := by
-  rw [← Subgroup.map_center_eq e.symm, h, Subgroup.map_bot]
-
 omit [Finite K] in
 theorem false_of_comm_of_surjective {G : Type*} [Group G] {θ : G →* PSL2 K}
     (hθ : Function.Surjective θ) (hcomm : ∀ a b : G, a * b = b * a) : False := by
@@ -367,15 +238,6 @@ theorem false_of_comm_of_surjective {G : Type*} [Group G] {θ : G →* PSL2 K}
   obtain ⟨a, rfl⟩ := hθ x
   obtain ⟨b, rfl⟩ := hθ y
   exact hxy (by rw [← map_mul, ← map_mul, hcomm])
-
-theorem three_le_card_of_odd (hK : Odd (Nat.card K)) : 3 ≤ Nat.card K := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h2 : 2 ≤ Nat.card K := by
-    have := Fintype.one_lt_card (α := K)
-    rw [Nat.card_eq_fintype_card]; omega
-  rcases hK with ⟨m, hm⟩
-  omega
 
 theorem psl2_card_cases (hK : Odd (Nat.card K)) :
     (Nat.card (PSL2 K) = 12 ∧ Nat.card K = 3) ∨ (Nat.card (PSL2 K) = 60 ∧ Nat.card K = 5) ∨
@@ -467,7 +329,7 @@ theorem false_of_perm_four (hK : Odd (Nat.card K)) {G : Type*} [Group G] [Finite
     simp [Nat.factorial]
   have hs := card_psl2_of_dvd_24 hK (h24 ▸ card_psl2_dvd_of_surjective hθ)
   exact card_ne_two_mul_of_center_eq_bot
-    (center_eq_bot_of_mulEquiv e center_perm_fin_four_eq_bot) hθ (by omega)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e center_perm_fin_four_eq_bot) hθ (by omega)
 
 theorem false_of_semidirect (hK : Odd (Nat.card K)) {G : Type*} [Group G] [Finite G]
     {θ : G →* PSL2 K} (hθ : Function.Surjective θ) {r : ℕ} (hr : r.Prime) (hrodd : Odd r)
@@ -536,7 +398,7 @@ theorem false_of_pgl2_subfield (hK : Odd (Nat.card K)) {G : Type} [Group G] [Fin
   have hq0 : Nat.card (GaloisField r m) = r ^ m := GaloisField.card r m hm
   have hGF : Odd (Nat.card (GaloisField r m)) := by rw [hq0]; exact hrodd.pow
   have hZ : Subgroup.center G = ⊥ :=
-    center_eq_bot_of_mulEquiv e (CFSG.GorensteinWalter.pgl2_center_eq_bot _)
+    GorensteinWalter.center_eq_bot_of_mulEquiv e (CFSG.GorensteinWalter.pgl2_center_eq_bot _)
   have hGcard : Nat.card G = r ^ m * ((r ^ m) ^ 2 - 1) := by
     rw [Nat.card_congr e.toEquiv, ← hq0]
     exact CFSG.GorensteinWalter.pgl2_card_formula _
@@ -679,7 +541,7 @@ theorem sl2_quotient_core
       rw [hx] at h
       have := congrArg Subtype.val h
       simpa using this
-    rcases sl2_eq_one_or_neg_one_of_sq_eq_one h2F hx2 with h | h
+    rcases specialLinear_two_eq_one_or_neg_one h2F hx2 with h | h
     · exfalso
       have : x = 1 := Subtype.ext h
       rw [this, orderOf_one] at hx
@@ -691,7 +553,7 @@ theorem sl2_quotient_core
       rw [← map_pow]
       have : m1 ^ 2 = 1 := Subtype.ext (by simp [m1])
       rw [this, map_one]
-    exact sl2_mem_center_iff.mpr (sl2_eq_one_or_neg_one_of_sq_eq_one h2K this)
+    exact mem_center_specialLinearGroup_two_iff.mpr (specialLinear_two_eq_one_or_neg_one h2K this)
   let ρ : X →* PSL2 F := (QuotientGroup.mk' ZF).comp X.subtype
   let θ0 : X →* PSL2 K := (QuotientGroup.mk' ZK).comp φ
   have hle : ρ.ker ≤ θ0.ker := by
@@ -701,7 +563,7 @@ theorem sl2_quotient_core
     rw [MonoidHom.mem_ker]
     change QuotientGroup.mk' ZK (φ x) = 1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    rcases sl2_mem_center_iff.mp hxZ with h | h
+    rcases mem_center_specialLinearGroup_two_iff.mp hxZ with h | h
     · have : x = 1 := Subtype.ext h
       rw [this, map_one]
       exact one_mem _
@@ -720,7 +582,7 @@ theorem sl2_quotient_core
       QuotientGroup.lift_mk, θ0]
   obtain ⟨hHcard, hK35⟩ := dickson_core hF hK hchar ρ.range θ hθ
   refine ⟨hK35, ?_⟩
-  have hX := card_eq_card_ker_mul_of_surjective (f := ρ.rangeRestrict) ρ.rangeRestrict_surjective
+  have hX := card_eq_card_ker_mul_of_surjective (ρ := ρ.rangeRestrict) ρ.rangeRestrict_surjective
   rw [MonoidHom.ker_rangeRestrict] at hX
   have hker : Nat.card ρ.ker ≤ 2 := by
     have hinj : Function.Injective (fun x : ρ.ker => (⟨((x : X) : Matrix.SpecialLinearGroup
@@ -813,3 +675,17 @@ theorem sl2DicksonQuotient : SL2DicksonQuotient := by
       · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hpp Nat.prime_five).mp h)
 
 end CFSG.ABGLocalTools
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi
+
+public theorem fong_not_dvd_card_sub_one {F : Type} [Field F] [Finite F] {p : ℕ}
+    (hpq : ¬ p ∣ Nat.card F ^ 2 - 1) : ¬ p ∣ Nat.card F - 1 := by
+  intro h
+  apply hpq
+  have hq : 1 ≤ Nat.card F := (Finite.one_lt_card (α := F)).le
+  rw [sq_sub_one _ hq]
+  exact Dvd.dvd.mul_right h _
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi

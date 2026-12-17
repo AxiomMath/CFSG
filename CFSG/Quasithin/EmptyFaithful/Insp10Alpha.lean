@@ -20,7 +20,7 @@ theorem exists_tau_NR (c : Ctx153 G T Mc M V₁ V₂ t) (r49 : Res15349 T Mc M V
   have h := c.hyp
   have hsylMc : IsSylowTwoOf T Mc :=
     isSylowTwoOf_of_quasithinIsSylowTwo h.qtfe.sylow h.qtfe.t_le_mc
-  have hQT : pCoreOf 2 Mc ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsylMc
+  have hQT : pCoreOf 2 Mc ≤ T := F53Push.pCoreOf_le_of_sylow hsylMc
   have hQn : T ≤ Subgroup.normalizer (pCoreOf 2 Mc : Set G) :=
     h.qtfe.t_le_mc.trans (le_normalizer_pCoreOf 2 Mc)
   have hQ : ¬ pCoreOf 2 Mc ≤ Subgroup.centralizer (VZ T M : Set G) := by

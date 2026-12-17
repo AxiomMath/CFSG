@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeAFrame
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Frame
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -166,7 +167,7 @@ theorem orth_chainFam_su (h2 : (2 : K) ≠ 0) (u : ℕ → SUid σ N) {k : ℕ} 
     exact h (chainChar_injective h2 hk (funext hcon))
   refine herm_eq_zero_of_eigen (u a) (chainFam_mulVec_eq hv a)
     (chainFam_mulVec_eq hw a) ?_
-  have hne := neg_one_ne_one_of_two_ne_zero h2
+  have hne := neg_one_ne_one_of_two h2
   rcases chainChar_cases_su (K := K) k o a with h1 | h1 <;>
     rcases chainChar_cases_su (K := K) k o' a with h3 | h3 <;>
     rw [h1, h3] at ha ⊢

@@ -14,13 +14,6 @@ open CFSG.Assembly.LowTwoRank (StatedSp)
 
 namespace C10KH
 
-theorem isSylowTwoOf_subgroupOf_top {X : Type} [Group X] {S H : Subgroup X}
-    (hS : IsSylowTwoOf S H) : IsSylowTwoOf (S.subgroupOf H) ⊤ := by
-  refine ⟨le_top, hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm, ?_⟩
-  rw [show ((S.subgroupOf H).subgroupOf ⊤).index = (S.subgroupOf H).index from
-    Subgroup.relIndex_top_right _]
-  exact hS.2.2
-
 end C10KH
 
 open CFSG.Quasithin CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
@@ -40,9 +33,9 @@ theorem factK3Sp4 : FactK3Sp4 := by
   have hK4 : ∃ s : Finset F, s.card = 4 :=
     CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four hK4'
   have hU : IsSylowTwoOf (R ⊓ J) J :=
-    CFSG.Quasithin.A312.isSylowTwoOf_inf_of_subnormal
+    L246C127.isSylowTwoOf_inf_of_isSubnormal'
       (CFSG.Quasithin.subnormal_of_mem_cComp hJ) hR
-  have hU₀ : IsSylowTwoOf ((R ⊓ J).subgroupOf J) ⊤ := C10KH.isSylowTwoOf_subgroupOf_top hU
+  have hU₀ : IsSylowTwoOf ((R ⊓ J).subgroupOf J) ⊤ := isSylowTwoOf_top_subgroupOf hU
   have hL₀ : L.subgroupOf J ∈ CFSG.Quasithin.lFamily ((R ⊓ J).subgroupOf J) := by
     have h1 : L ∈ CFSG.Quasithin.cComp (L ⊔ (R ⊓ J)) :=
       CFSG.Quasithin.cComp_mem_of_le hL le_sup_left (sup_le_sup_left inf_le_left L)

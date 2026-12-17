@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Q3.AE.Bar
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,8 +18,6 @@ open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 
 variable {n : ℕ}
 
-theorem one_symm_apply (x : Fin n) : (1 : Equiv.Perm (Fin n)).symm x = x := rfl
-
 theorem one_symm_apply_four (x : Fin 4) : (1 : Equiv.Perm (Fin 4)).symm x = x := rfl
 
 theorem vec_conj_embed (ι : Fin 4 ↪ Fin n) {w : Wr n} (hw : w.perm = 1) (a : Wr 4) :
@@ -25,14 +25,14 @@ theorem vec_conj_embed (ι : Fin 4 ↪ Fin n) {w : Wr n} (hw : w.perm = 1) (a : 
       embed ι (ofVec (fun i => w.vec (ι i)) * a * (ofVec (fun i => w.vec (ι i)))⁻¹) := by
   refine Wr.ext (funext fun x => ?_) ?_
   · rw [mul_vec, mul_vec, inv_vec, embed_vec]
-    simp only [mul_perm, hw, one_mul, one_symm_apply, Equiv.Perm.one_apply, embed_vec,
+    simp only [mul_perm, hw, one_mul, CFSG.c2slomqmtv_one_symm_apply, Equiv.Perm.one_apply, embed_vec,
       embed_perm]
     by_cases hx : x ∈ Set.range ι
     · obtain ⟨i, rfl⟩ := hx
       rw [embedVec_apply, embedVec_apply, embedPerm_symm_apply, mul_vec, mul_vec, inv_vec]
       simp only [ofVec, mul_perm, one_mul, one_symm_apply_four, Equiv.Perm.one_apply]
     · rw [embedVec_of_not_mem ι _ hx, embedVec_of_not_mem ι _ hx, embedPerm_symm_of_not_mem ι _ hx,
-        add_zero, zmod_two_add_self]
+        add_zero, zmod2_add_self]
   · simp only [mul_perm, inv_perm, hw, one_mul, inv_one, mul_one, embed_perm, ofVec]
 
 theorem kList_conj_vec : ∀ u : Fin 4 → ZMod 2,

@@ -4,6 +4,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5Y1367b
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
 public import CFSG.Quasithin.H13.A5W1620L32a
 public import CFSG.Quasithin.H13.A5Z1367i
+import CFSG.Shared.LieType.SteinbergBRAutGL32
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public section
 
@@ -38,11 +40,11 @@ theorem Lv_le_of_not_commute_red_F4 (h1222 : Stmt12_2_2_F4)
   set Kp := S.plus K with hKp
   have hplus : ∀ k (hk : k ∈ K₀), conjAct W ⟨k, hKW hk⟩ ∈ Kp := fun k hk => by
     rw [← hK₀W]
-    exact Setup.mem_autOn_iff.2 ⟨⟨k, hKW hk⟩, hk, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hKW hk⟩, hk, rfl⟩
   have hmemKp : ∀ x ∈ Kp, ∃ g : ↥(Subgroup.normalizer ((W : Subgroup G) : Set G)),
       (g : G) ∈ K₀ ∧ conjAct W g = x := fun x hx => by
     rw [← hK₀W] at hx
-    exact Setup.mem_autOn_iff.1 hx
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
 
   have hconj : ∀ (g k : G) (hg : g ∈ Subgroup.normalizer ((W : Subgroup G) : Set G))
       (hk : k ∈ Subgroup.normalizer ((W : Subgroup G) : Set G)),
@@ -56,7 +58,7 @@ theorem Lv_le_of_not_commute_red_F4 (h1222 : Stmt12_2_2_F4)
   have hnorm : ∀ g (hg : g ∈ S.Lv),
       conjAct W ⟨g, hLvW hg⟩ ∈ Subgroup.normalizer (Kp : Set (MulAut ↥W)) := by
     intro g hg
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · obtain ⟨k, hkK, rfl⟩ := hmemKp x hx
       rw [hconj]
       exact hplus _ ((Subgroup.mem_normalizer_iff.mp (hLvK hg) k).mp hkK)
@@ -95,7 +97,7 @@ theorem Lv_le_of_not_commute_red_F4 (h1222 : Stmt12_2_2_F4)
       Subtype.ext (by rw [SubgroupClass.coe_pow]; exact hyP3)
     rw [h1, map_one]
   have hαx : ∀ x : ↥Kp, ((α x : ↥Kp) : MulAut ↥W) = yP * x * yP⁻¹ := fun x =>
-    Setup.coe_conjAct_apply _ x
+    F95gens_conjAct_apply _ x
   obtain ⟨e₀⟩ := L32.nonempty_equiv_GL32 hF2
   set E : ↥Kp ≃* CFSG.QuasithinUnique.Setup.Family.GL32 := e.trans e₀ with hE
   obtain ⟨c, hc⟩ := L32.exists_conj_of_pow_three E α hα3
@@ -115,7 +117,7 @@ theorem Lv_le_of_not_commute_red_F4 (h1222 : Stmt12_2_2_F4)
       intro g
       obtain ⟨x, rfl⟩ := E.surjective g
       rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hcen) x]
-    rw [CFSG.QuasithinUnique.Setup.Family.center_GL32, Subgroup.mem_bot] at hEc
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot] at hEc
     exact E.injective (hEc.trans (map_one E).symm)
   by_cases hc1 : c = 1
   ·
@@ -170,7 +172,7 @@ theorem Lv_le_of_not_commute_red_F4 (h1222 : Stmt12_2_2_F4)
         _ = x := by rw [h2]; group
     have hQN : S.LvQ ≤ Subgroup.normalizer (N : Set G) := by
       intro q hq
-      refine B6.mem_normalizer_of_forall_mem (fun g hg => key q hq g hg) fun g hg => ?_
+      refine r5e_mem_normalizer_of_conj (fun g hg => key q hq g hg) fun g hg => ?_
       have h1 := key q⁻¹ (S.LvQ.inv_mem hq) g hg
       rwa [inv_inv] at h1
     have hyN : y ∈ N := hmemN y (hLvW hyLv) hyC
@@ -185,7 +187,7 @@ theorem Lv_le_of_not_commute_red_F4 (h1222 : Stmt12_2_2_F4)
             conjAct W ⟨l, hlW⟩ := by group
         _ = conjAct W ⟨k, hKW hk⟩ * conjAct W ⟨l, hlW⟩ := by rw [h1]
     have h3 := congrArg (fun φ : MulAut ↥W => ((φ ⟨w, hw⟩ : ↥W) : G)) h2
-    simp only [MulAut.mul_apply, Setup.coe_conjAct_apply] at h3
+    simp only [MulAut.mul_apply, F95gens_conjAct_apply] at h3
     exact hne' h3.symm
   · have hco : orderOf c = 3 := orderOf_eq_prime hc3 hc1
     by_cases hall : ∀ t ∈ S.Tv ⊓ K₀, y * t * y⁻¹ * t⁻¹ ∈ S.LvQ
@@ -225,7 +227,7 @@ theorem Lv_le_of_not_commute_red_F4 (h1222 : Stmt12_2_2_F4)
         show yP * conjAct W ⟨t, hKW ht.2⟩ * yP⁻¹ = conjAct W ⟨y * t * y⁻¹, hKW (hyT t ht).2⟩
         rw [hyP, hconj]
       have hcP : e c ∈ Subgroup.normalizer (P : Set ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)) := by
-        refine B6.mem_normalizer_of_forall_mem ?_ ?_
+        refine r5e_mem_normalizer_of_conj ?_ ?_
         · rintro _ ⟨_, ⟨b, hb, rfl⟩, rfl⟩
           have hb' : (b : G) ∈ S.Tv ⊓ K₀ := Subgroup.mem_subgroupOf.mp hb
           refine ⟨_, ⟨⟨y * b * y⁻¹, (hyT b hb').2⟩, Subgroup.mem_subgroupOf.mpr (hyT b hb'),

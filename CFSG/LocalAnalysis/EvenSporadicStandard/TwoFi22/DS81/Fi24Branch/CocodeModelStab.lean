@@ -44,7 +44,7 @@ theorem t0_mul_z0_mem_V0 : t0 * z0 ∈ V0 := V0.mul_mem t0_mem_V0 z0_mem_V0
 
 theorem mem_V0_iff {x : W11} : x ∈ V0 ↔ x = 1 ∨ x = t0 ∨ x = z0 ∨ x = t0 * z0 := by
   have hT : t0 * t0 = 1 := t0_mul_self
-  have hZ : z0 * z0 = 1 := lat_z0_mul_self
+  have hZ : z0 * z0 = 1 := H153.z0_mul_self
   have hTi : t0⁻¹ = t0 := inv_eq_of_mul_eq_one_right hT
   have hZi : z0⁻¹ = z0 := inv_eq_of_mul_eq_one_right hZ
   have h1 : t0 * (t0 * z0) = z0 := by rw [← mul_assoc, hT, one_mul]
@@ -110,7 +110,7 @@ theorem apply_z0_of_mem_stab {g : MulAut W11}
     (hg : g ∈ img11 AutPerm ⊓ stabSub V0) : g z0 = z0 := by
   have hz : g z0 ∈ V0 := (hg.2 z0).2 z0_mem_V0
   rcases mem_V0_iff.1 hz with h | h | h | h
-  · exact absurd (g.injective (h.trans (map_one g).symm)) pair_z0_ne_one
+  · exact absurd (g.injective (h.trans (map_one g).symm)) coc24_z0_ne_one
   · exact absurd h (apply_z0_ne_of_duad hg.1 t0_mem_Duad)
   · exact h
   · exact absurd h (apply_z0_ne_of_duad hg.1 t0_mul_z0_mem_Duad)
@@ -190,7 +190,7 @@ theorem orbit_t0_stab :
       exact ⟨⟨g, hmem⟩, hgt⟩
 
 theorem ncard_orbit_t0_stab : ({t0, t0 * z0} : Set W11).ncard = 2 := by
-  refine Set.ncard_pair fun h => pair_z0_ne_one (mul_left_cancel (a := t0) ?_)
+  refine Set.ncard_pair fun h => coc24_z0_ne_one (mul_left_cancel (a := t0) ?_)
   rw [mul_one]
   exact h.symm
 
@@ -344,9 +344,6 @@ theorem le_KM_of_normal_isPGroup
   have hq' : q ∈ MV ⊓ piM.ker := ⟨hQMV hq, hker hq⟩
   rwa [inf_ker_MV_eq] at hq'
 
-theorem O2In_le_self {G : Type} [Group G] (H : Subgroup G) : O2In H ≤ H :=
-  Subgroup.map_subtype_le _
-
 theorem O2In_conj_mem {G : Type} [Group G] {H : Subgroup G} {u h : G} (hu : u ∈ O2In H)
     (hh : h ∈ H) : h * u * h⁻¹ ∈ O2In H := by
   obtain ⟨x, hx, rfl⟩ := hu
@@ -366,11 +363,11 @@ theorem O2In_stab_V0 :
   refine le_antisymm ?_ ?_
   · have hrange : O2In H ≤ rhoM.range := by
       rw [range_rhoM, img11_MY0_eq_Sz]
-      exact (O2In_le_self H).trans hHS
+      exact (TwoB.O2In_le H).trans hHS
     have hQ : (O2In H).comap rhoM ≤ KM := by
       refine le_KM_of_normal_isPGroup ?_ ?_ ?_
       · intro q hq
-        exact (O2In_le_self H hq).2
+        exact (TwoB.O2In_le H hq).2
       · exact (isPGroup_O2In H).comap_of_injective rhoM rhoM_injective
       · intro τ hτ q hq
         show rhoM (τ * q * τ⁻¹) ∈ O2In H

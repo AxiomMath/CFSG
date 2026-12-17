@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S14612EC
 public import CFSG.Quasithin.EmptyFaithful.Gap6Dec12Sec
 public import CFSG.Quasithin.Background.C1PackS14612One
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -204,7 +206,7 @@ theorem tildeOf_comm_HLb (h : HypF91 T V L V₁ Vp H)
   have hHLN : HLb (resBeta (rhoH h)) Lb ≤ Subgroup.normalizer (V₁ : Set G) :=
     (HLb_le Lb).trans h.H_normalizes_V₁
   have hcomm : ⁅conjClosure Vp H, HLb (resBeta (rhoH h)) Lb⁆ ≤ Subgroup.normalizer (V₁ : Set G) :=
-    (S145.commutator_le_of_le_normalizer ((HLb_le Lb).trans hHU)).trans hUN
+    (commutator_le_left_of_le_normalizer ((HLb_le Lb).trans hHU)).trans hUN
   rw [tildeOf_sup_self hcomm]
   have e0 : tildeOf V₁ ⁅conjClosure Vp H, HLb (resBeta (rhoH h)) Lb⁆ =
       ⁅tildeOf V₁ (conjClosure Vp H), tildeOf V₁ (HLb (resBeta (rhoH h)) Lb)⁆ :=

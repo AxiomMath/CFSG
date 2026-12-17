@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCStar
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRest
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCSylowHolds
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCOutHolds
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -17,8 +18,8 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data Bar2 KStrongEmbedded72)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F07 (R72 R76Sig)
 open CFSG.LocalAnalysis.UniquenessCase.UC6 (R6_14 R6_38)
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846
-  (SigmaStd not_solvable_of_mem_calC sp_of_mem_sig sig_subset_sig1 le_pRank')
+open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd not_solvable_of_mem_calC sp_of_mem_sig
+  sig_subset_sig1)
 
 theorem false_of_abelian_sylow_of_bar_of_R6_14
     {G : Type} [Group G] [Finite G] {D : Data G} {L S E : Subgroup G} {r : ℕ}
@@ -67,7 +68,7 @@ theorem false_of_starWitness_of_choiceX_of_sigmaStd {G : Type} [Group G] [Finite
   have hEL : E ≤ L := hEle.trans inf_le_right
   have hEM : E ≤ D.M := (hEle.trans inf_le_left).trans hSyl.le
   have h1 : 1 < CFSG.Open.pRank r L := by
-    have := le_pRank' hr hEL hEel hEcard
+    have := GLTheoremA.S11.y10xE_le_pRank hr hEL hEel hEcard
     omega
   have hnot : ¬ IsStronglyPEmbedded r D.M :=
     not_stronglyEmbedded_of_choiceX_of_leaves h72 hKF7 hX hLX hS hr (by omega) h1
@@ -81,13 +82,13 @@ theorem false_of_starWitness_of_choiceX_of_sigmaStd {G : Type} [Group G] [Finite
   have hpr := D.sig_prime p hpσ
   have hΓ : rankThreeGamma 1 r E ≤ D.M := by
     refine h76 p hpσ hpr.2 (sp_of_mem_sig hSg hns hpσ) r hr E hEM hEel hEcard ?_ ?_
-    · have := le_pRank' hpr.1 (le_inf hBM hBE) hBel hBcard
+    · have := GLTheoremA.S11.y10xE_le_pRank hpr.1 (le_inf hBM hBE) hBel hBcard
       omega
     · intro Y hYE _
       have hBY : B ≤ D.M ⊓ normalizer (Y : Set G) :=
         le_inf hBM (hBE.trans ((Subgroup.centralizer_le hYE).trans
           (Subgroup.centralizer_le_normalizer (Y : Set G))))
-      have := le_pRank' hpr.1 hBY hBel hBcard
+      have := GLTheoremA.S11.y10xE_le_pRank hpr.1 hBY hBel hBcard
       omega
   exact false_of_abelian_sylow_of_bar_of_R6_14 h614 (sig_subset_sig1 hSg hns) hr (by omega)
     hrsig hnot hLM hLnorm hSyl hdec hab hSL hEle hEel hEcard hΓ
@@ -131,7 +132,7 @@ theorem list863_of_lieModel_g2_of_choiceX_of_sigmaStd
     exact Or.inr (Or.inr (Or.inr (Or.inr hK)))
   exact (false_of_lie_families_of_choiceX_of_sigmaStd g2NonsplitSylowInput_holds
     trialityTorusSylowInput_holds lieOutCyclicInput_holds hSg h614 h638 h858 h72 h76 hKF7 hX hLX
-    (CFSG.Timmesfeld.isSimpleGroup_of_lieModel hK)
+    (Evidence.isSimpleGroup_of_lieModel hK)
     (Or.inl ⟨p, f, hK, hp, hp3, hf, h3q, h5, h7, h17⟩)).elim
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

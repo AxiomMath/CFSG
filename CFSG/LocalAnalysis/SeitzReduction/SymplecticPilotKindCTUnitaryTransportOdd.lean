@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -456,7 +457,7 @@ variable {G : Type} [Group G] {L : Subgroup G} {K₀ : Type} [Field K₀] [CharP
     (ctuOddGramEquiv h hC₀ θ P hP)).toMonoidHom)
   ker_le := by
     intro x hx
-    exact mem_center_of_mulEquiv_mem_center _ (Pa.ker_le hx)
+    exact mem_center_of_equiv _ (Pa.ker_le hx)
   range_eq := by
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 (MulEquiv.surjective _),
       ← MonoidHom.range_eq_map, Pa.range_eq]

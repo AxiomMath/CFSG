@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S4A432S
 public import CFSG.Quasithin.MS93.S4A432T
 public import CFSG.Quasithin.MS93.S4A433
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -242,7 +243,7 @@ theorem commutator_le_zloc_or_eq_usup {F : Type} [Field F] [Fintype F]
   have hZs : ZM (puAmalgam h.le) μ ≤ stab _ μ := (zm_le_qv_self _ hμ hb0).trans hQs
   have hUn : stab (puAmalgam h.le) μ ≤
       Subgroup.normalizer (Uloc h.le L μ : Set (puAmalgam h.le).Universal) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ
   have hBn : stab (puAmalgam h.le) μ ≤
       Subgroup.normalizer (Bloc h.le L μ : Set (puAmalgam h.le).Universal) :=
     stab_le_normalizer_of_smul (F := fun δ => Bloc h.le L δ) _ (fun g δ => bloc_smul h g δ) μ
@@ -251,7 +252,7 @@ theorem commutator_le_zloc_or_eq_usup {F : Type} [Field F] [Fintype F]
   have hWc := zloc_le_centralizer_stab h hfull hμ
   have hWn : stab (puAmalgam h.le) μ ≤
       Subgroup.normalizer (Zloc h.le L μ : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp hWc)
+    le_normalizer_of_le_centralizer' (Subgroup.le_centralizer_iff.mp hWc)
   have hZcQ : ZM (puAmalgam h.le) μ ≤ Subgroup.centralizer (Qv (puAmalgam h.le) μ : Set _) :=
     zm_le_centralizer_qv _ h20 hμ
   have hZνZ : ZH (puAmalgam h.le) ν ≤ ZM (puAmalgam h.le) μ := zh_le_zm _ hμν

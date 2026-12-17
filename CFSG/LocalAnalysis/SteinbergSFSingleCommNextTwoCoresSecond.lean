@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommNextTwoCoresBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -171,7 +175,7 @@ theorem exists_K_not_comm_t (h : FCHyp L K n φ t) (k : Axis) :
     rw [← coordG_zero φ k] at h1
     exact one_ne_zero (coordG_injective φ k h1)
   obtain ⟨f, hf, hfu⟩ := exists_kappa_eq_Fi h k hu
-  refine ⟨f, mem_sup_right hf, fun hc => hu1 ?_⟩
+  refine ⟨f, Subgroup.mem_sup_right hf, fun hc => hu1 ?_⟩
   rw [← hfu, show f⁻¹ * t * f = t by rw [mul_assoc, ← hc, inv_mul_cancel_left], inv_mul_cancel]
 
 theorem mem_X_iff (h : FCHyp L K n φ t) (i : Axis) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥)
@@ -182,7 +186,7 @@ theorem mem_X_iff (h : FCHyp L K n φ t) (i : Axis) (hbot : ⁅𝐀[i.swap], �
     exact (mem_centralizer_iff.mp (X_le_centralizer_K h i hbot hx) k hk).symm
   · intro hc
     have htX : t ∈ normalizer ((𝐗[i.swap] : Subgroup G) : Set G) :=
-      R_le_normalizer_X h i.swap (Qi_le_R h i.swap (mem_sup_left (mem_sup_right (mem_zpowers t))))
+      R_le_normalizer_X h i.swap (Qi_le_R h i.swap (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers t))))
     have he' : e ∈ 𝐗[i.swap] ⊔ zpowers t := (X_sup_t h i.swap).2.ge he
     rcases mem_or_mul_mem h.setup.t_mul_t htX he' with h1 | h1
     · exact h1
@@ -273,7 +277,7 @@ theorem conj_t_mem_X (h : FCHyp L K n φ t) (i : Axis) (hbot : ⁅𝐀[i.swap], 
   have hgt : g * t * g⁻¹ ∈ 𝐗[i.swap] ⊔ zpowers t := (X_sup_t h i.swap).2.ge
     ((mem_normalizer_iff.mp (mem_inf.mp hg).1 t).mp (t_mem_E h i.swap))
   have htX : t ∈ normalizer ((𝐗[i.swap] : Subgroup G) : Set G) :=
-    R_le_normalizer_X h i.swap (Qi_le_R h i.swap (mem_sup_left (mem_sup_right (mem_zpowers t))))
+    R_le_normalizer_X h i.swap (Qi_le_R h i.swap (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers t))))
   rcases mem_or_mul_mem h.setup.t_mul_t htX hgt with h1 | h1
   · exfalso
     apply t_not_mem_X h i.swap
@@ -368,9 +372,9 @@ theorem mem_Q_sup_J_of_cent (h : FCHyp L K n φ t) (k : Axis) {c : G} (hcC : c �
       linear_combination hdet
   have hx : a₀ * (dHom K k l * sHom K k M) ∈ antiUnipotent K ⊔ diagTorus K := by
     rw [hMdec, map_mul]
-    exact mul_mem (mem_sup_left (rootA_le_antiUnipotent _ ha₀))
-      (mul_mem (mem_sup_right (dHom_mem _ l)) (mul_mem (mem_sup_right (sHom_diagSL_mem _ _))
-        (mem_sup_left (sHom_upperSL_mem _ _))))
+    exact mul_mem (Subgroup.mem_sup_left (rootA_le_antiUnipotent _ ha₀))
+      (mul_mem (Subgroup.mem_sup_right (dHom_mem _ l)) (mul_mem (Subgroup.mem_sup_right (sHom_diagSL_mem _ _))
+        (Subgroup.mem_sup_left (sHom_upperSL_mem _ _))))
   set x := a₀ * (dHom K k l * sHom K k M) with hxdef
   have hα' : normAct φ ⟨c, h.setup.cent_le hcC⟩ = MulAut.conj (φ (φ.symm x)) := by
     rw [MulEquiv.apply_symm_apply]
@@ -382,7 +386,7 @@ theorem mem_Q_sup_J_of_cent (h : FCHyp L K n φ t) (k : Axis) {c : G} (hcC : c �
     rw [← pull_sup]
     exact symm_mem_pull.mpr hx
   rw [show c = ((φ.symm x : L) : G) * (((φ.symm x : L) : G)⁻¹ * c) by group]
-  exact mul_mem ((sup_le_sup_right le_sup_left 𝐉) hxG) (mem_sup_left (mem_sup_right hτ))
+  exact mul_mem ((sup_le_sup_right le_sup_left 𝐉) hxG) (Subgroup.mem_sup_left (Subgroup.mem_sup_right hτ))
 
 theorem D_eq_sup_K (h : FCHyp L K n φ t) (k : Axis) : 𝐃[k] = zpowers t ⊔ 𝐊[k] :=
   (K_sup_t h k).2.symm.trans (sup_comm _ _)
@@ -413,7 +417,7 @@ theorem mem_cStar (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 
 
 theorem R_le_normalizer_Hk (h : FCHyp L K n φ t) (k : Axis) :
     𝐑[k] ≤ normalizer ((𝐇 ⊓ 𝐄[k] : Subgroup G) : Set G) := fun _ hr =>
-  mem_normalizer_of_conj_le fun _ hx => mem_inf.mpr
+  mem_normalizer_of_forall fun _ hx => mem_inf.mpr
     ⟨(mem_normalizer_iff.mp (R_le_normalizer_H h k hr) _).mp (mem_inf.mp hx).1,
       conj_mem_E h k hr (mem_inf.mp hx).2⟩
 
@@ -434,7 +438,7 @@ theorem cStar_le_N (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓
   have h1 := hgc t htH
   have hgt : g * t * g⁻¹ ∈ zpowers t ⊔ 𝐊[i.swap] := by
     rw [show g * t * g⁻¹ = (g * t * g⁻¹ * t⁻¹) * t by group]
-    exact mul_mem (mem_sup_right h1) (mem_sup_left (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left (mem_zpowers t))
   have hgD : g ∈ normalizer (𝐃[i.swap] : Set G) := mem_normalizer_D_of h i.swap hgK hgt
   rw [← normalizer_D_swap_eq h i hne hbot]
   exact hgD
@@ -455,7 +459,7 @@ theorem cStar_comm_U (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) {c : G} (hc : c ∈ cStar h i hne hbot) (hcC : c ∈ 𝐂)
     {u : G} (hu : u ∈ 𝐔[i]) : c * u * c⁻¹ = u := by
   obtain ⟨hcY, hcc⟩ := (mem_cStar h i hne hbot).mp hc
-  have huZ : u ∈ 𝐙 := pull_mono φ (rootU_le_center _) hu
+  have huZ : u ∈ 𝐙 := pull_mono φ (OneAxisRadical.rootU_le_center _) hu
   obtain ⟨e, he, heu⟩ := exists_kappa_eq h huZ
   have heH : e ∈ 𝐇 ⊓ 𝐄[i.swap] := mem_inf.mpr ⟨E0_le_H h he, E0_le_E i.swap he⟩
   have hk := hcc e heH
@@ -492,17 +496,17 @@ theorem mem_R_of_cStar (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅
     (fun m => normalizer_Q_le_N h i hne hbot m hcQ) fun u hu => cStar_comm_U h i hne hbot hcS hcC hu
   have hQR : 𝐐 ≤ 𝐑[i.swap] := le_sup_left
   have hs : r * c ∈ 𝐑[i.swap] ⊔ 𝐉 :=
-    mul_mem (mem_sup_left hr) ((sup_le_sup_right hQR 𝐉) hcJ)
+    mul_mem (Subgroup.mem_sup_left hr) ((sup_le_sup_right hQR 𝐉) hcJ)
   exact mem_of_two_pow (fun j hj => (mem_inf.mp (J_le_NRB h i hne hbot i.swap hj)).1)
     (odd_card_sub_one h) (fun j hj => torus_pow_card_sub_one hj) hs hge
 
 theorem Y_le_normalizer_R (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : 𝐘[i, i.swap] ≤ normalizer (𝐑[i.swap] : Set G) := by
   intro y hy
-  refine mem_normalizer_of_conj_le fun r hr => ?_
+  refine mem_normalizer_of_forall fun r hr => ?_
   have hS : y * r * y⁻¹ ∈ cStar h i hne hbot :=
     conj_mem_quotCent hy (R_le_cStar h i hne hbot hr)
-  obtain ⟨e, he⟩ := exists_two_pow_eq_one (R_isPGroup h i.swap) hr
+  obtain ⟨e, he⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem (R_isPGroup h i.swap) hr
   refine mem_R_of_cStar h i hne hbot hS (e := e) ?_
   rw [conj_pow, he, mul_one, mul_inv_cancel]
 
@@ -532,14 +536,14 @@ theorem Y_le_normalizer_E (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], �
   set S := (𝐄[i.swap]).map (MulAut.conj y).toMonoidHom with hSdef
   have hSR : S ≤ 𝐑[i.swap] := by
     rintro _ ⟨e, he, rfl⟩
-    exact (mem_normalizer_iff.mp hyR e).mp (mem_sup_right he)
+    exact (mem_normalizer_iff.mp hyR e).mp (Subgroup.mem_sup_right he)
   have hSsq : ∀ s ∈ S, s * s ∈ 𝐃[i.swap] := by
     rintro _ ⟨e, he, rfl⟩
     have hee : e * e ∈ 𝐀[i.swap] := by
       rw [← closure_sq_E h i.swap]
       exact subset_closure ⟨e, he, rfl⟩
     have h1 : y * (e * e) * y⁻¹ ∈ 𝐊[i.swap] :=
-      (mem_normalizer_iff.mp hyK _).mp (mem_sup_left hee)
+      (mem_normalizer_iff.mp hyK _).mp (Subgroup.mem_sup_left hee)
     have e2 : (MulAut.conj y).toMonoidHom e * (MulAut.conj y).toMonoidHom e =
         y * (e * e) * y⁻¹ := by
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -547,7 +551,7 @@ theorem Y_le_normalizer_E (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], �
     rw [e2]
     exact K_le_D h i.swap h1
   rcases le_E_or_le_H h i.swap hSR hSsq with hSE | hSH
-  · exact mem_normalizer_of_conj_le fun e he => hSE ⟨e, he, rfl⟩
+  · exact mem_normalizer_of_forall fun e he => hSE ⟨e, he, rfl⟩
   · exfalso
     have hEH : 𝐄[i.swap] ≤ 𝐇 ⊓ 𝐄[i.swap] := by
       intro e he
@@ -581,8 +585,8 @@ theorem exists_Y_not_N (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅
   omega
 
 theorem N_le_En (h : FCHyp L K n φ t) (k : Axis) : 𝐍[k] ≤ 𝐄𝐧[k] := fun _ hg =>
-  mem_inf.mpr ⟨mem_normalizer_of_conj_le fun _ he => conj_mem_pCore_map hg he,
-    mem_normalizer_of_conj_le fun _ hx =>
+  mem_inf.mpr ⟨mem_normalizer_of_forall fun _ he => conj_mem_pCore_map hg he,
+    mem_normalizer_of_forall fun _ hx =>
       conj_mem_K_of_normalizer_D h k (N_le_normalizer_D h k hg) hx⟩
 
 theorem aff₂_zero_eq_zero_iff (h : FCHyp L K n φ t) (i : Axis)
@@ -593,7 +597,7 @@ theorem aff₂_zero_eq_zero_iff (h : FCHyp L K n φ t) (i : Axis)
   · intro hk
     have hgt : (g : G) * t * (g : G)⁻¹ ∈ zpowers t ⊔ 𝐊[i.swap] := by
       rw [show (g : G) * t * (g : G)⁻¹ = t * (t⁻¹ * ((g : G) * t * (g : G)⁻¹)) by group]
-      exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right hk)
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right hk)
     have hgD : (g : G) ∈ normalizer (𝐃[i.swap] : Set G) :=
       mem_normalizer_D_of h i.swap (mem_inf.mp g.2).2 hgt
     exact (normalizer_D_swap_eq h i hne hbot).le hgD
@@ -603,7 +607,7 @@ theorem aff₂_zero_eq_zero_iff (h : FCHyp L K n φ t) (i : Axis)
     rw [h.orbit_N i.swap] at hmem
     obtain ⟨a, ha, he⟩ := hmem
     rw [he, ← mul_assoc, inv_mul_cancel, one_mul]
-    exact mem_sup_left ha
+    exact Subgroup.mem_sup_left ha
 
 theorem aff₂_E (h : FCHyp L K n φ t) (i : Axis) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) {e : G}
     (he : e ∈ 𝐄[i.swap]) :
@@ -615,7 +619,7 @@ theorem aff₂_E (h : FCHyp L K n φ t) (i : Axis) (hbot : ⁅𝐀[i.swap], 𝐅
   have hc : (t * a)⁻¹ * (e * (t * a) * e⁻¹) ∈ 𝐊[i.swap] := by
     have := commutator_mem_closure_sq htaE (inv_mem he)
     rw [closure_sq_E h i.swap, inv_inv] at this
-    exact mem_sup_left this
+    exact Subgroup.mem_sup_left this
   have e1 : t⁻¹ * (e * (t * a) * e⁻¹) = a * ((t * a)⁻¹ * (e * (t * a) * e⁻¹)) := by group
   rw [e1, (actHyp₂ h i hbot).add a ha _ (K_le_X h i.swap hc),
     (psiX_eq_zero_iff h i.swap (K_le_X h i.swap hc)).mpr hc, add_zero]
@@ -769,7 +773,7 @@ theorem conj_mem_translations' {f τ : Equiv.Perm (Fin 2 → K)}
   obtain ⟨b, g, hfg⟩ := hf
   obtain ⟨c, hc⟩ := hτ
   refine ⟨g c, fun x => ?_⟩
-  have hy : f (f⁻¹ x) = x := perm_apply_inv f x
+  have hy : f (f⁻¹ x) = x := ComponentClassification.RankTwoAlt.perm_apply_inv f x
   rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hc, hfg, map_add, ← add_assoc, ← hfg, hy]
 
 omit [Finite G] [CharP K 2] [Finite K] in
@@ -1082,7 +1086,7 @@ theorem mem_X_of_comm_P₂ (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 
     rw [← P₂_inf_N h i hne hbot]
     exact mem_inf.mpr ⟨hx, mem_N_of_comm_t h i hne hbot (P₂_le _ hx) hxt⟩
   have htX : t ∈ normalizer ((𝐗[i.swap] : Subgroup G) : Set G) :=
-    R_le_normalizer_X h i.swap (Qi_le_R h i.swap (mem_sup_left (mem_sup_right (mem_zpowers t))))
+    R_le_normalizer_X h i.swap (Qi_le_R h i.swap (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers t))))
   have hxE' : x ∈ 𝐗[i.swap] ⊔ zpowers t := (X_sup_t h i.swap).2.ge hxE
   rcases mem_or_mul_mem h.setup.t_mul_t htX hxE' with h1 | h1
   · exact h1
@@ -1131,7 +1135,7 @@ theorem sq_P₂_mem_X (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 
     rfl
   have hp2E : p * p ∈ 𝐄[i.swap] := (aff₂_eq_one_iff h i hne hbot _).mp hsq
   have htX : t ∈ normalizer ((𝐗[i.swap] : Subgroup G) : Set G) :=
-    R_le_normalizer_X h i.swap (Qi_le_R h i.swap (mem_sup_left (mem_sup_right (mem_zpowers t))))
+    R_le_normalizer_X h i.swap (Qi_le_R h i.swap (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers t))))
   have hp2E' : p * p ∈ 𝐗[i.swap] ⊔ zpowers t := (X_sup_t h i.swap).2.ge hp2E
   rcases mem_or_mul_mem h.setup.t_mul_t htX hp2E' with h1 | h1
   · exact h1
@@ -1169,7 +1173,7 @@ theorem sq_P₂_mem_X (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 
       exact subset_closure ⟨p', hp'E, rfl⟩
     rw [hp'2] at hp'A
     apply t_not_mem_K h i.swap
-    have := mul_mem (mem_sup_left hp'A : t * k ∈ 𝐊[i.swap]) (inv_mem hk)
+    have := mul_mem (Subgroup.mem_sup_left hp'A : t * k ∈ 𝐊[i.swap]) (inv_mem hk)
     rwa [mul_inv_cancel_right] at this
 
 theorem closure_sq_P₂_le (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
@@ -1195,7 +1199,7 @@ theorem closure_sq_P₂_sup_K (h : FCHyp L K n φ t) (i : Axis)
     rwa [inv_inv] at this
   rw [show x = (t⁻¹ * ((z : G) * t * (z : G)⁻¹)) * ((t⁻¹ * ((z : G) * t * (z : G)⁻¹))⁻¹ * x) by
     group]
-  exact mul_mem (mem_sup_left h2) (mem_sup_right h1)
+  exact mul_mem (Subgroup.mem_sup_left h2) (Subgroup.mem_sup_right h1)
 
 end SecondCore
 

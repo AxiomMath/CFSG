@@ -27,40 +27,32 @@ theorem mk_mem_bar_iff (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) {A : Su
 
 theorem sup_le_normalizer_pCoreOf (h618 : Stage618 M H K z) :
     K ⊔ pCoreOf 2 H ≤ normalizer (pCoreOf 2 H : Set G) :=
-  sup_le (h618.comp.le.trans (le_normalizer_pCoreOf 2 H)) le_normalizer
+  sup_le (h618.comp.le.trans (LieType.BorelTits.le_normalizer_pCoreOf 2 H)) le_normalizer
 
 theorem exists_mul_of_mem_sup (h618 : Stage618 M H K z) {y : G} (hy : y ∈ K ⊔ pCoreOf 2 H) :
     ∃ k ∈ K, ∃ o ∈ pCoreOf 2 H, y = k * o := by
   have h : y ∈ ((K ⊔ pCoreOf 2 H : Subgroup G) : Set G) := hy
   rw [coe_mul_of_left_le_normalizer_right K (pCoreOf 2 H)
-    (h618.comp.le.trans (le_normalizer_pCoreOf 2 H))] at h
+    (h618.comp.le.trans (LieType.BorelTits.le_normalizer_pCoreOf 2 H))] at h
   obtain ⟨k, hk, o, ho, rfl⟩ := h
   exact ⟨k, hk, o, ho, rfl⟩
 
 theorem pCoreOf_le_kRad (hyp : Hyp P M x z H S) : pCoreOf 2 H ≤ kRad H S K :=
   le_inf hyp.optimal.core_le le_sup_right
 
-omit [Finite G] in
-theorem kRad_le_sup : kRad H S K ≤ K ⊔ pCoreOf 2 H :=
-  inf_le_right
-
 theorem pCoreOf_le_kPar (hyp : Hyp P M x z H S) : pCoreOf 2 H ≤ kPar H S K :=
   le_inf le_sup_right ((pCoreOf_le_kRad hyp).trans le_normalizer)
-
-omit [Finite G] in
-theorem kPar_le_sup : kPar H S K ≤ K ⊔ pCoreOf 2 H :=
-  inf_le_left
 
 theorem conj_mem_kRad (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z) {g : K}
     (hg : kbarMk K g ∈ normalizer (bar K (kRad H S K) : Set (Kbar K))) {s : G}
     (hs : s ∈ kRad H S K) : (g : G) * s * (g : G)⁻¹ ∈ kRad H S K := by
   have hO := pCoreOf_le_kRad (K := K) hyp
-  obtain ⟨k, hk, o, ho, rfl⟩ := exists_mul_of_mem_sup h618 (kRad_le_sup hs)
+  obtain ⟨k, hk, o, ho, rfl⟩ := exists_mul_of_mem_sup h618 (P614G.Ctx.kRad_le_KO hs)
   have hkR : k ∈ kRad H S K := by
     have h := mul_mem hs (inv_mem (hO ho))
     rwa [mul_inv_cancel_right] at h
   have hgo : (g : G) * o * (g : G)⁻¹ ∈ pCoreOf 2 H :=
-    (mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H (h618.comp.le g.2)) o).mp ho
+    (mem_normalizer_iff.mp (LieType.BorelTits.le_normalizer_pCoreOf 2 H (h618.comp.le g.2)) o).mp ho
   have hgk : (g : G) * k * (g : G)⁻¹ ∈ K := mul_mem (mul_mem g.2 hk) (inv_mem g.2)
   have hbar : kbarMk K ⟨(g : G) * k * (g : G)⁻¹, hgk⟩ ∈ bar K (kRad H S K) := by
     have h1 : (⟨(g : G) * k * (g : G)⁻¹, hgk⟩ : K) = g * ⟨k, hk⟩ * g⁻¹ := rfl
@@ -78,7 +70,7 @@ theorem mk_mem_normalizer_bar_kRad_iff (hyp : Hyp P M x z H S) (h618 : Stage618 
   have hO := pCoreOf_le_kRad (K := K) hyp
   constructor
   · intro hk
-    refine mem_inf.mpr ⟨mem_sup_left k.2, ?_⟩
+    refine mem_inf.mpr ⟨Subgroup.mem_sup_left k.2, ?_⟩
     rw [mem_normalizer_iff]
     intro s
     refine ⟨fun hs => conj_mem_kRad hyp h618 hk hs, fun hs => ?_⟩
@@ -113,8 +105,8 @@ theorem isPGroup_bar_kRad (hyp : Hyp P M x z H S) : IsPGroup 2 (bar K (kRad H S 
 
 theorem bar_kRad_ne_bot (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z)
     (hL : LieCase M H S K x z) : bar K (kRad H S K) ≠ ⊥ := by
-  obtain ⟨s, hs, hsO⟩ := _root_.IsConcreteLE.exists_of_lt hL.rad_gt
-  obtain ⟨k, hk, o, ho, rfl⟩ := exists_mul_of_mem_sup h618 (kRad_le_sup hs)
+  obtain ⟨s, hs, hsO⟩ := _root_.exists_mem_notMem_of_lt hL.rad_gt
+  obtain ⟨k, hk, o, ho, rfl⟩ := exists_mul_of_mem_sup h618 (P614G.Ctx.kRad_le_KO hs)
   have hO := pCoreOf_le_kRad (K := K) hyp
   have hkR : k ∈ kRad H S K := by
     have h := mul_mem hs (inv_mem (hO ho))
@@ -127,9 +119,9 @@ theorem bar_kRad_ne_bot (hyp : Hyp P M x z H S) (h618 : Stage618 M H K z)
 theorem relIndex_eq_relIndex_sup (h618 : Stage618 M H K z) {A : Subgroup G}
     (hOA : pCoreOf 2 H ≤ A) : A.relIndex K = A.relIndex (K ⊔ pCoreOf 2 H) := by
   have hKH : K ≤ H := h618.comp.le
-  have hOH : pCoreOf 2 H ≤ H := pCoreOf_le 2 H
+  have hOH : pCoreOf 2 H ≤ H := LieType.BorelTits.pCoreOf_le 2 H
   have hN : ((pCoreOf 2 H).subgroupOf H).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hOH).2 (le_normalizer_pCoreOf 2 H)
+    (normal_subgroupOf_iff_le_normalizer hOH).2 (LieType.BorelTits.le_normalizer_pCoreOf 2 H)
   let f : H →* H ⧸ (pCoreOf 2 H).subgroupOf H := QuotientGroup.mk' _
   have hA : ((A.subgroupOf H).map f).comap f = A.subgroupOf H := by
     rw [comap_map_eq, QuotientGroup.ker_mk', sup_eq_left]
@@ -196,9 +188,9 @@ theorem pCoreOf_normalizer_bar_kRad (hyp : Hyp P M x z H S) (h618 : Stage618 M H
     (hL : LieCase M H S K x z) :
     pCoreOf 2 (normalizer (bar K (kRad H S K) : Set (Kbar K))) = bar K (kRad H S K) := by
   refine le_antisymm ?_ (le_pCoreOf_normalizer (isPGroup_bar_kRad hyp))
-  have hQN := pCoreOf_le 2 (normalizer (bar K (kRad H S K) : Set (Kbar K)))
-  have hQ2 := isPGroup_pCoreOf 2 (normalizer (bar K (kRad H S K) : Set (Kbar K)))
-  have hNQ := le_normalizer_pCoreOf 2 (normalizer (bar K (kRad H S K) : Set (Kbar K)))
+  have hQN := LieType.BorelTits.pCoreOf_le 2 (normalizer (bar K (kRad H S K) : Set (Kbar K)))
+  have hQ2 := RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 (normalizer (bar K (kRad H S K) : Set (Kbar K)))
+  have hNQ := LieType.BorelTits.le_normalizer_pCoreOf 2 (normalizer (bar K (kRad H S K) : Set (Kbar K)))
   set Q := pCoreOf 2 (normalizer (bar K (kRad H S K) : Set (Kbar K))) with hQdef
   set W₀ : Subgroup G := (Q.comap (kbarMk K)).map K.subtype with hW₀def
   have hO := pCoreOf_le_kPar (K := K) hyp
@@ -214,29 +206,29 @@ theorem pCoreOf_normalizer_bar_kRad (hyp : Hyp P M x z H S) (h618 : Stage618 M H
     have h2 : (w : G) ^ 2 ^ n ∈ pCoreOf 2 H := by
       have h3 := (kbarMk_eq_one_iff hyp h618 _).1 h1
       simpa using h3
-    obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow (isPGroup_pCoreOf 2 H) h2
+    obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H) h2
     refine ⟨k, Subtype.ext ?_⟩
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
     rw [← hk]
     exact pow_orderOf_eq_one _
   have hW₀O : W₀ ≤ normalizer (pCoreOf 2 H : Set G) :=
-    (map_subtype_le _).trans (h618.comp.le.trans (le_normalizer_pCoreOf 2 H))
+    (map_subtype_le _).trans (h618.comp.le.trans (LieType.BorelTits.le_normalizer_pCoreOf 2 H))
   have hW2 : IsPGroup 2 (W₀ ⊔ pCoreOf 2 H : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_right' hW₀2 (isPGroup_pCoreOf 2 H) hW₀O
+    IsPGroup.to_sup_of_normal_right' hW₀2 (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H) hW₀O
   have hWle : W₀ ⊔ pCoreOf 2 H ≤ kPar H S K := sup_le hW₀ hO
   have hWnorm : kPar H S K ≤ normalizer ((W₀ ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
     intro y hy
-    obtain ⟨k, hk, o, ho, rfl⟩ := exists_mul_of_mem_sup h618 (kPar_le_sup hy)
+    obtain ⟨k, hk, o, ho, rfl⟩ := exists_mul_of_mem_sup h618 (P614G.Ctx.kPar_le_KO hy)
     have hkP : k ∈ kPar H S K := by
       have h := mul_mem hy (inv_mem (hO ho))
       rwa [mul_inv_cancel_right] at h
     have hkN := (mk_mem_normalizer_bar_kRad_iff hyp h618 ⟨k, hk⟩).2 hkP
     have hk1 : k ∈ normalizer (W₀ : Set G) := mem_normalizer_map_comap (hNQ hkN)
     have hk2 : k ∈ normalizer (pCoreOf 2 H : Set G) :=
-      le_normalizer_pCoreOf 2 H (h618.comp.le hk)
+      LieType.BorelTits.le_normalizer_pCoreOf 2 H (h618.comp.le hk)
     have hk3 := inf_normalizer_le_normalizer_sup W₀ (pCoreOf 2 H) ⟨hk1, hk2⟩
     have ho3 : o ∈ normalizer ((W₀ ⊔ pCoreOf 2 H : Subgroup G) : Set G) :=
-      le_normalizer (mem_sup_right ho)
+      le_normalizer (Subgroup.mem_sup_right ho)
     exact mul_mem hk3 ho3
   have hWcore : W₀ ⊔ pCoreOf 2 H ≤ kRad H S K := by
     rw [← hL.par_core]
@@ -250,6 +242,6 @@ theorem pCoreOf_normalizer_bar_kRad (hyp : Hyp P M x z H S) (h618 : Stage618 M H
   intro q hq
   obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective _ q
   have hw : (w : G) ∈ W₀ := ⟨w, hq, rfl⟩
-  exact (mk_mem_bar_iff hyp h618 (pCoreOf_le_kRad hyp) w).2 (hWcore (mem_sup_left hw))
+  exact (mk_mem_bar_iff hyp h618 (pCoreOf_le_kRad hyp) w).2 (hWcore (Subgroup.mem_sup_left hw))
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614H

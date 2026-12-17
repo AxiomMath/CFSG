@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.ConstrainedGlobalization
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.InvariantQuotientFixedPoints
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairTwoCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Cand
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -108,23 +112,6 @@ theorem exists_mem_centralizer_of_quotient_fixed {q : ℕ} (hq : q.Prime) {Q Y N
   · have hmem : t⁻¹ * ⟨y, hy⟩ ∈ N.subgroupOf Y := (QuotientGroup.eq (s := N.subgroupOf Y)).mp ht
     exact hmem
 
-omit [Finite G] in
-theorem inv_mul_mem_normalizer_of_map_conj_eq {K : Subgroup G} {a b : G}
-    (h : K.map (MulAut.conj a).toMonoidHom = K.map (MulAut.conj b).toMonoidHom) :
-    b⁻¹ * a ∈ normalizer (K : Set G) := by
-  have h1 := conjugate_map_mul K b⁻¹ a
-  have h2 := conjugate_map_mul K b⁻¹ b
-  rw [h] at h1
-  rw [inv_mul_cancel] at h2
-  have h3 : K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
-    have : (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G := by
-      ext
-      simp
-    rw [this, Subgroup.map_id]
-  refine mem_normalizer_iff_map_conj_eq.mpr ?_
-  change K.map (MulAut.conj (b⁻¹ * a)).toMonoidHom = K
-  rw [← h1, h2, h3]
-
 theorem IsOptimalRelPair.card_pCoreOf_lt_of_conj (hS : Setting G) (hD1 : TheoremD1 G)
     {p : ℕ} (hp : p ∈ rankThreeSigmaA G) (hR : TransitivityReduction G)
     (h13 : GL83InvariantTwoSylow G) {P : Sylow p G} {M D R T H V : Subgroup G}
@@ -171,9 +158,9 @@ theorem IsOptimalRelPair.card_pCoreOf_lt_of_conj (hS : Setting G) (hD1 : Theorem
   have hT₀2 : IsPGroup 2 T₀ := hTsmax.1.to_inf_left
   have hDVs : D ≤ normalizer (Vs : Set G) := hVsmax.2.2.1
   have hDT₀ : D ≤ normalizer (T₀ : Set G) :=
-    common_normalizer_le_normalizer_inf D Ts _ hTsmax.2.1 (hDVs.trans le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le D Ts _ hTsmax.2.1 (hDVs.trans le_normalizer)
   have hVsT₀ : Vs < T₀ :=
-    pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two Ts Vs hTsmax.1 hVsTs
+    pgroup_normalizer_strict_growth 2 Nat.prime_two Ts Vs hTsmax.1 hVsTs
   have hT₀N : T₀ ≤ normalizer (Vs : Set G) := inf_le_right
   have hHN : normalizer (S₀ : Set G) = H := hopt.normalizer_pCoreOf_eq
   have hstab : ∀ t ∈ T₀, t ∈ normalizer (S₀ : Set G) → t ∈ Vs := by
@@ -183,13 +170,13 @@ theorem IsOptimalRelPair.card_pCoreOf_lt_of_conj (hS : Setting G) (hD1 : Theorem
       exact hDH.trans le_normalizer
     have hB2 : IsPGroup 2 (T₀ ⊓ normalizer (S₀ : Set G) : Subgroup G) := hT₀2.to_inf_left
     have hDB : D ≤ normalizer ((T₀ ⊓ normalizer (S₀ : Set G) : Subgroup G) : Set G) :=
-      common_normalizer_le_normalizer_inf D T₀ _ hDT₀ hDNS₀
+      SignalizerFunctor.Helpers.normalizer_inf_of_le D T₀ _ hDT₀ hDNS₀
     have hBH : (T₀ ⊓ normalizer (S₀ : Set G) : Subgroup G) ≤ H := hHN ▸ inf_le_right
     have hVsB : Vs ≤ (T₀ ⊓ normalizer (S₀ : Set G) : Subgroup G) :=
       le_inf hVsT₀.le (hHN ▸ hVsmax.1)
     have := hVsmax.2.2.2 _ hBH hB2 hDB hVsB
     exact this ▸ (⟨htT₀, htN⟩ : t ∈ (T₀ ⊓ normalizer (S₀ : Set G) : Subgroup G))
-  obtain ⟨t₁, ht₁T₀, ht₁Vs⟩ := IsConcreteLE.exists_of_lt hVsT₀
+  obtain ⟨t₁, ht₁T₀, ht₁Vs⟩ := exists_mem_notMem_of_lt hVsT₀
   have ht₁N : t₁ ∈ normalizer (Vs : Set G) := hT₀N ht₁T₀
   have ht₁S₀ : t₁ ∉ normalizer (S₀ : Set G) := fun h => ht₁Vs (hstab t₁ ht₁T₀ h)
   have hS₀t₁ : S₀.map (MulAut.conj t₁).toMonoidHom = S₁ := by
@@ -201,7 +188,7 @@ theorem IsOptimalRelPair.card_pCoreOf_lt_of_conj (hS : Setting G) (hD1 : Theorem
     rcases hS₁ t (hT₀N htT₀) with h | h
     · exact Or.inl (hstab t htT₀ (mem_normalizer_iff_map_conj_eq.mpr h))
     · refine Or.inr (hstab _ (T₀.mul_mem (T₀.inv_mem ht₁T₀) htT₀) ?_)
-      exact inv_mul_mem_normalizer_of_map_conj_eq (h.trans hS₀t₁.symm)
+      exact Quasithin.H13.L1233.mem_normalizer_inv_mul_of_map_eq (h.trans hS₀t₁.symm)
   have hDfix : ∀ d ∈ D, d * t₁ * d⁻¹ * t₁⁻¹ ∈ Vs := by
     intro d hd'
     have hu : d * t₁ * d⁻¹ ∈ T₀ := (mem_normalizer_iff.mp (hDT₀ hd') t₁).mp ht₁T₀
@@ -233,17 +220,17 @@ theorem IsOptimalRelPair.card_pCoreOf_lt_of_conj (hS : Setting G) (hD1 : Theorem
     refine (le_inf ?_ ?_).trans (Subgroup.inf_normalizer_le_normalizer_sup S₀ (zpowers t))
     · exact hHN ▸ hDH
     · intro x hx
-      exact centralizer_singleton_le_normalizer_zpowers t
+      exact ggCentralizer_le_normalizer_zpowers t
         (mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp htC x hx))
   have hS₀sM : S₀ ⊔ zpowers t ≤ M :=
     sup_le ((hopt.pCoreOf_le_V hd).trans hVM) (zpowers_le.mpr (hCD htC))
   have hlt : Nat.card S₀ < Nat.card (S₀ ⊔ zpowers t : Subgroup G) := by
     refine Subgroup.card_lt_of_lt (lt_of_le_of_ne le_sup_left fun h => htVs (hS₀Vs ?_))
     rw [h]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   obtain ⟨a, haC, haM, haT⟩ := hd.ext.exists_mem_centralizer_map_le hS hD1 hp
     hd.not_le_normalizer hR h13 hd.maxT hd.le_T hS₀sM hS₀s2 hDS₀s
-  have hDa : D.map (MulAut.conj a).toMonoidHom = D := map_conj_eq_of_mem_centralizer_subgroup haC
+  have hDa : D.map (MulAut.conj a).toMonoidHom = D := map_conj_eq_of_mem_centralizer haC
   have hTss : rankTwoMaximalInvariantTwoSubgroup D (Ts.map (MulAut.conj a).toMonoidHom) := by
     have := rankTwoMaximalInvariantTwoSubgroup_map D Ts (MulAut.conj a) hTsmax
     rwa [hDa] at this
@@ -277,7 +264,7 @@ theorem IsOptimalRelPair.false_of_card_pCoreOf_lt (hS : Setting G) (hD1 : Theore
   have hpair := hopt.pair
   have hVM : V ≤ M := (hopt.invariantTwoMaximalWithin_H hd).1
   have hSlt : (R ⊓ T : Subgroup G) < relPairBase R T :=
-    pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two T (R ⊓ T) hd.maxT.1
+    pgroup_normalizer_strict_growth 2 Nat.prime_two T (R ⊓ T) hd.maxT.1
       (inf_lt_of_rankTwoMaximal hd.maxR hd.maxT hd.not_le_R hd.le_T)
   have hSV : (R ⊓ T : Subgroup G) < V := lt_of_lt_of_le hSlt hpair.base_le
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hpair.maximal.2.1

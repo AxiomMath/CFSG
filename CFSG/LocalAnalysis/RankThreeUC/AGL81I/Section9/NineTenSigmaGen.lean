@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineTenQuotGen
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenSigma
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

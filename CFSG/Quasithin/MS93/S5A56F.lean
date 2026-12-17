@@ -5,6 +5,9 @@ public import CFSG.Quasithin.MS93.S5A56FStmt
 public import CFSG.Quasithin.MS93.S5A56FW
 public import CFSG.Quasithin.MS93.S33SpS5
 public import CFSG.Quasithin.MS93.S5A56L
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -79,7 +82,7 @@ theorem exists_caseLbf {l : Submodule F (V4 F)} (hl : IsLine l) {J : Subgroup (S
     rw [hS]
     have hw2 := commutator_le_sup_w2o hq h₁ h₂
     have hσ := Subgroup.map_mono (f := (MulAut.conj (sig F)).toMonoidHom) hw2
-    rw [Subgroup.map_sup, Subgroup.map_sup, map_conj_map_conj', sig_mul_self, map_conj_one]
+    rw [Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_conj_map_conj, sig_mul_self, map_conj_one']
       at hσ
     refine le_trans ?_ (hσ.trans (le_of_eq ?_))
     · intro x hx
@@ -107,8 +110,8 @@ theorem exists_caseLbf {l : Submodule F (V4 F)} (hl : IsLine l) {J : Subgroup (S
         have hds := nuE_mem_stab a
         refine ⟨xAlt F * nuE a, ?_, mul_mem (fixer_le_stab _ xAlt_mem_Q₁) hds, xAltNu_opp a, g,
           hg, by rwa [hcomm hds g hg]⟩
-        rcases card_eq_two_or_four_le (F := F) with h2 | h4
-        · rcases eq_zero_or_eq_one_of_card_two h2 a with rfl | rfl
+        rcases spFlag_card_eq_two_or_four_le (K := F) with h2 | h4
+        · rcases eq_zero_or_eq_one_of_card h2 a with rfl | rfl
           · exfalso
             refine hmv ?_
             have h0 : nuE (0 : F) = 1 := by
@@ -323,7 +326,7 @@ theorem concl56f_of (hd : IsSp4Data M T L k F a) {α' : Vtx (puAmalgam h.le)}
         (Matrix.mulVecLin (MSP.mat (a y)⁻¹))) := by
     rw [show (puAmalgam h.le).ofA m₀ * (puAmalgam h.le).ofA y = (puAmalgam h.le).ofA (m₀ * y)
       from (map_mul _ _ _).symm, hconj, vIm_vPre h hd, MSP.qLine_map, MSP.qLine_map,
-      MSP.map_conj_map_conj, map_mul, _root_.mul_inv_rev]
+      szz_map_conj_mul, map_mul, _root_.mul_inv_rev]
   refine ⟨(puAmalgam h.le).ofA m₀, hgst, (puAmalgam h.le).ofA y, hxL,
     ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
   ·
@@ -355,7 +358,7 @@ theorem concl56f_of (hd : IsSp4Data M T L k F a) {α' : Vtx (puAmalgam h.le)}
       exact sup_le (hvK₂ ▸ vIm_mono' h le_sup_right) (hvQ₁ ▸ vIm_mono' h le_sup_left)
     rintro z ⟨⟨hzZ, hz₁⟩, hz₂⟩
     have hzst : z ∈ stab (puAmalgam h.le) (baseA _) :=
-      (zm_le_qv_self _ (isMVtx_baseA _) h.critDist_pos |>.trans (qv_le_stab _ _)) hzZ
+      (zm_le_qv_self _ (PU.isMVtx_baseA _) h.critDist_pos |>.trans (qv_le_stab _ _)) hzZ
     have hle : stab (puAmalgam h.le) (baseA _) ≤ Subgroup.centralizer {z} := by
       rw [← hK]
       refine sup_le (fun w hw => ?_) (fun w hw => ?_)
@@ -418,9 +421,9 @@ theorem s56f_of (h51 : S51) : S56f := by
   have := hd.charP
   have hb0 := h.critDist_pos
   have hTst : imSp a T ≤ MSP.stab l := by
-    have := vIm_le_of_le_vPre' h.le hTl
+    have := S5B.vIm_le_of_le_vPre h.le hTl
     rwa [puAmalgam.qv_baseB, vIm_imM h] at this
-  have hJst := vIm_le_of_le_vPre' h.le hJl
+  have hJst := S5B.vIm_le_of_le_vPre h.le hJl
   rw [jOff_baseA h, vIm_imM h] at hJst
   have hJM : jOffM M T L (2 ^ k) ≤ M := iSup₂_le fun E hE => (offSetM_le _ hE).trans h.le
   have hJq : jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) ≤
@@ -476,7 +479,7 @@ theorem s56f_of (h51 : S51) : S56f := by
     exact le_top
   ·
     have hZ2 : IsPGroup 2 (ZM (puAmalgam h.le) α') :=
-      (isPGroup_qv _ h.hyp20 (not_isMVtx_baseB _)).to_le (zm_le_qv_baseB h hc hβ)
+      (isPGroup_qv _ h.hyp20 (PU.not_isMVtx_baseB _)).to_le (zm_le_qv_baseB h hc hβ)
     by_cases hhat : ∃ t₁ t₂ t₃, IsHatTriple _ (baseA (puAmalgam h.le)) α' t₁ t₂ t₃ ∧
         t₃ ∉ Subgroup.closure ({t₁, t₂} : Set (puAmalgam h.le).Universal) ⊔ Qv _ α'
     · obtain ⟨t₁, t₂, t₃, ht, hn⟩ := hhat
@@ -497,7 +500,7 @@ theorem s56f_of (h51 : S51) : S56f := by
         intro e
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (e ▸ Submodule.mem_span_singleton_self v₂ :
           v₂ ∈ F ∙ v₁)
-        rcases eq_zero_or_eq_one_of_card_two hq c with rfl | rfl
+        rcases eq_zero_or_eq_one_of_card hq c with rfl | rfl
         · exact h₂ (by rw [← hc, zero_smul])
         · exact h₁₂ (by rw [← hc, one_smul])
       have hperp : (F ∙ v₂) ≤ MSP.perp (F ∙ v₁) :=
@@ -551,7 +554,7 @@ theorem s56f_of (h51 : S51) : S56f := by
         rw [card_vIm h hd hZst hZ2, hd.nat_card_eq]
         exact hrel2
       have hJ2 : IsPGroup 2 (jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _)) :=
-        (isPGroup_qv _ h.hyp20 (not_isMVtx_baseB _)).to_le (iSup₂_le fun _ hE => hE.1.1)
+        (isPGroup_qv _ h.hyp20 (PU.not_isMVtx_baseB _)).to_le (iSup₂_le fun _ hE => hE.1.1)
       obtain ⟨g₀, x₀, hx₀c, hx₀s, hopp, hopp', hopp'', hcc⟩ := exists_caseLf hl
         (IsSp4Data.isPGroup_imSp (a := a) h) hTst hA
         hJst hq2 hZT hZc (commSp_le_fixSp_zm h hd hc) hfin

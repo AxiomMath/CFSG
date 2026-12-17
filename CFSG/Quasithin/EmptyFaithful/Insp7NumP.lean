@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL2Aut
 public import CFSG.Quasithin.EmptyFaithful.Insp7NumA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -153,25 +154,13 @@ theorem pow_eq_one_of_sq_inner {L Gc : Type} [Group L] [Group Gc] (hZ : Subgroup
       rw [map_mul, map_mul, map_inv, map_mul, h1]
       simp
     have h4 : l * z * (z * l)⁻¹ ∈ Subgroup.center L := by
-      rw [← ker_conj_eq_center]
+      rw [← qtwoDB40_ker_conj]
       exact h3
     rw [hZ, Subgroup.mem_bot] at h4
     exact mul_inv_eq_one.mp h4
   have h5 := hcl l h2
   apply hρ
   rw [map_pow, map_one, pow_succ, pow_mul', pow_two, hl, ← map_pow, h5, map_one]
-
-theorem map_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (d : G) :
-    (Subgroup.centralizer ({d} : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ d} : Set H) := by
-  ext h
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact hg.map φ.toMonoidHom
-  · intro hh
-    refine ⟨φ.symm h, ?_, by simp⟩
-    simpa using (hh.symm.map φ.symm.toMonoidHom).symm
 
 theorem numFactAt_oddL2 : NumFactAt OddL2Fam := by
   intro L _ _ hq hF z hz2 hzc Gc _ _ ρ hρ hinn ž hž Ŝ hŜ2 hŜodd hŜC hcard hC9
@@ -191,7 +180,7 @@ theorem numFactAt_oddL2 : NumFactAt OddL2Fam := by
   have hez2 : e z * e z = 1 := by rw [← map_mul, hz2, map_one]
   obtain ⟨a, ha⟩ := exists_two_pow_card_centralizer_psl2 hFM hKp hchar hp5 hez1 hez2
   have hcardL : Nat.card (Subgroup.centralizer ({z} : Set L)) = 2 ^ a := by
-    rw [← ha, ← map_centralizer_singleton_mulEquiv e z]
+    rw [← ha, ← map_centralizer_singleton_eq e z]
     exact (Nat.card_congr (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).toEquiv)
   have hcl : ∀ l : L, l * z = z * l → l ^ (2 ^ a) = 1 := by
     intro l hl

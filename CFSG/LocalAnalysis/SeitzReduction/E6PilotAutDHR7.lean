@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotAutD
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,8 +74,8 @@ theorem neighbour_standard_E6 [Finite G] (hL : standardComponentIsStandard L) {t
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hDq : CFSG.Open.IsQuasisimple D := hDe ▸ isQuasisimple_open_map_a5Levi e
   exact F4Pilot.standard_inheritance_of_forall_fix_eq_one hL htC ht hK htX hD hDq
     (eq_one_of_fix_map_a5Levi hf hKc e hDe hXc hYD hYodd)
@@ -102,8 +104,8 @@ theorem neighbour_standard_E6_of_centralizer_eq_sup [Finite G]
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   refine neighbour_standard_E6 hL htC ht hK hf hKc e htX hYD hYodd ?_ hDe ?_
   · rw [hX, F4Pilot.map_subgroupOf_map_symm, hA]
   · rw [hX, F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e hA hYD hYc isQuasisimple_a5Levi,

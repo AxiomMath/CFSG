@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H42
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

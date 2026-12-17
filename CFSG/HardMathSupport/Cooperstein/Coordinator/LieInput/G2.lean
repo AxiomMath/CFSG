@@ -61,7 +61,7 @@ theorem simpleStmt_of_g2 {F : Type} [Field F] [Finite F] [CharP F 2] (hF4 : 4 �
     rw [QuotientGroup.eq, hcen, Subgroup.mem_bot] at h2
     exact inv_mul_eq_one.mp h2
   let φ := MulEquiv.ofBijective _ ⟨hinj, hb.surj⟩
-  have hq : CFSG.IsQuasisimple Y := isQuasisimple_of_mulEquiv φ hqK
+  have hq : CFSG.IsQuasisimple Y := LocalCores.isQuasisimple_of_mulEquiv φ hqK
   have hZ : Subgroup.center Y = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     intro y hy

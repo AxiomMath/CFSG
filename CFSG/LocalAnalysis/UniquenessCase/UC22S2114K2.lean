@@ -17,6 +17,7 @@ import CFSG.Models.PGL
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVTorus
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -86,7 +87,7 @@ theorem uc22s2114_isPowTwo_n_of_isL3 {D : Data G} {Ch : Choice2011 G} (c : Ctx21
     (hBL : c.B0 ≤ normalizer (L : Set G)) (hfaith : ∀ b ∈ c.B0, CentralizesBar b L → b = 1)
     (hn3 : 3 ≤ c.n) : IsPowTwo c.n ∧ 4 ∣ c.n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTL : IsSylowOf 2 (D.T ⊓ L) L := uc22p2214_isSylowOf_inf D.sylowM hL.1
+  have hTL : IsSylowOf 2 (D.T ⊓ L) L := ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1
   obtain ⟨e, m, hm, hnm⟩ := Nat.exists_eq_two_pow_mul_odd (n := c.n) (by omega)
   have hm1 : m = 1 := by
     by_contra hm1

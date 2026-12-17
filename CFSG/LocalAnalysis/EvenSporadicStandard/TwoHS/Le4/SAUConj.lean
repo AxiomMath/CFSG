@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAUModel
+import Certificates.Kernel.TwoHSLe4.S9Glue
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_conj_coord (hHN : HNCentralizerFacts) (h : Sect7Hyps G L f s y S�
   obtain ⟨hΛ, ι, y₁, hy₁mem, hy₁L, hy₁sq, hy₁conj⟩ :=
     exists_model hHN hF h.yy h.y_not h.cent_eq h.quot
   let M : ModelData G L y := ⟨hΛ, ι, y₁, hy₁mem, hy₁L, hy₁sq, hy₁conj⟩
-  have hLF : ListFacts := Certificates.certificate26753
+  have hLF : ListFacts := CertificateChecks.KernelTwoHSLe4.S9.listFacts
   have hshat : ∀ A ∈ shatList, A ∈ q0List :=
     (Certificates.certificate26420 : Q0Facts).shat_sub
   obtain ⟨hactN, hcent⟩ := ModelData.count_core hF h.yy h.yf h.cent_eq M
@@ -85,7 +86,7 @@ theorem ZData.congr_E {C C' : ECoord G} (hE : C.E = C'.E) {r w ρ : G}
 
 theorem ECoord.E_eq_of_sect8Hyp {C C' : ECoord G}
     (h : Sect8Hyp C f n S₀) (h' : Sect8Hyp C' f n S₀) : C'.E = C.E := by
-  have hLF : ListFacts := Certificates.certificate26753
+  have hLF : ListFacts := CertificateChecks.KernelTwoHSLe4.S9.listFacts
   have hle : C'.E ≤ C.E := by
     refine C.le_of_abelian_of_mat_mem C'.E (fun a ha b hb => C'.comm ha hb)
       (le_of_eq C'.natCard_E.symm) (fun x hx => h.S₀_norm x (h'.E_le hx))

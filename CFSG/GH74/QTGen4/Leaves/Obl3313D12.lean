@@ -67,7 +67,7 @@ theorem obl3_3_13D12_gen4 : Obl3_3_13D12_Gen4 := by
   exfalso
   obtain ⟨P, rfl⟩ := exists_sylow_of_quasithinIsSylowTwo h.sylow
   have hX : InH (P : Subgroup G) (H ⊔ D) := ⟨hH.1.trans le_sup_left, hO⟩
-  have hd := modO2_dvd_of_inH hG h.qtke.2.1 P hX (K := K) (le_of_isSubnormal hK.2.2.1)
+  have hd := modO2_dvd_of_inH hG h.qtke.2.1 P hX (K := K) (IsSubnormal.le hK.2.2.1)
   exact false_of_psl_two_prime_of_dvd_20160 hq (by omega) hmod hd
 
 end CFSG.GH74.QTGen4.Leaves

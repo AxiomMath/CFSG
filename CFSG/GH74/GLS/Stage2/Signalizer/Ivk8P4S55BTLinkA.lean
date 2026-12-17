@@ -2,18 +2,13 @@ module
 
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.GroupTheory.QuotientGroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT
 
 variable {D Y₁ Y₂ : Type*} [Group D] [Group Y₁] [Group Y₂]
-
-theorem not_isSolvable_of_simple [IsSimpleGroup Y₂] (hY₂ : ∃ a b : Y₂, a * b ≠ b * a) :
-    ¬ Group.IsSolvable Y₂ := by
-  intro hsol
-  obtain ⟨a, b, hab⟩ := hY₂
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable (G := Y₂)).mpr hsol a b)
 
 theorem ker_eq_of_solvable [IsSimpleGroup Y₁] [IsSimpleGroup Y₂]
     (hY₂ : ∃ a b : Y₂, a * b ≠ b * a) {f₁ : D →* Y₁} {f₂ : D →* Y₂}
@@ -27,7 +22,7 @@ theorem ker_eq_of_solvable [IsSimpleGroup Y₁] [IsSimpleGroup Y₂]
       rw [hbot, Subgroup.mem_bot] at this
       exact this
     · exfalso
-      apply not_isSolvable_of_simple hY₂
+      apply q_not_solvable_of_simple hY₂
       have hs : Group.IsSolvable ↥(f₁.ker.map f₂) :=
         Group.isSolvable_of_surjective (f₂.subgroupMap_surjective f₁.ker)
       rw [htop] at hs

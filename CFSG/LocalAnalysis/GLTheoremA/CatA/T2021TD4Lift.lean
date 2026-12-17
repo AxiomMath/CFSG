@@ -209,7 +209,7 @@ theorem t2021TD4_lift {H : Type} [Group H] [Finite H] {𝔅 : Type} [Group 𝔅]
     refine ⟨e * m * e⁻¹, hMn e he m hm, ?_⟩
     rw [map_mul, map_mul, map_inv, hmv, hek]
     rfl
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hKq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hKq
     ((M.map π).subgroupOf K) with hc | ht
   · have hUc : U.subgroupOf K ≤ Subgroup.center ↥K := fun u hu =>
       hc (Subgroup.mem_subgroupOf.2 (hUM (Subgroup.mem_subgroupOf.1 hu)))

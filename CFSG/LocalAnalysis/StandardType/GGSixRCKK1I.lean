@@ -22,65 +22,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 open CFSG.Open (StatedLieTag StatedLieAdmissible)
 open CFSG.StandardType.RCKSmall (RCKSmallTag)
 
-private theorem rckK1Ias_center_quotient_bot_of_center_bot {K : Type*} [Group K]
-    (h : Subgroup.center K = ⊥) :
-    Subgroup.center (K ⧸ Subgroup.center K) = ⊥ := by
-  let e : K ⧸ Subgroup.center K ≃* K :=
-    (QuotientGroup.quotientMulEquivOfEq h).trans (QuotientGroup.quotientBot (G := K))
-  rw [eq_bot_iff]
-  intro q hq
-  rw [Subgroup.mem_bot]
-  apply e.injective
-  rw [map_one]
-  have hqe : e q ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨q', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hq q']
-  exact Subgroup.mem_bot.mp (le_of_eq h hqe)
-
-private theorem rckK1Ias_ker_comp_mk_le_center {K Jb : Type*} [Group K] [Group Jb]
-    (φ : K →* Jb) (hkerφ : φ.ker ≤ Subgroup.center K)
-    (hZ2 : Subgroup.center (K ⧸ Subgroup.center K) = ⊥) :
-    ((QuotientGroup.mk' (Subgroup.center Jb)).comp φ).ker ≤ Subgroup.center K := by
-  intro x hx
-  have hxφ : φ x ∈ Subgroup.center Jb := by
-    have hx' : (QuotientGroup.mk' (Subgroup.center Jb)) (φ x) = 1 := hx
-    exact (QuotientGroup.eq_one_iff (N := Subgroup.center Jb) (φ x)).mp hx'
-  rw [Subgroup.mem_center_iff] at hxφ
-  have hmkx : (QuotientGroup.mk' (Subgroup.center K)) x ∈
-      Subgroup.center (K ⧸ Subgroup.center K) := by
-    rw [Subgroup.mem_center_iff]
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center K) q
-    have hcomm : x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center K := by
-      apply hkerφ
-      rw [MonoidHom.mem_ker]
-      simp only [map_mul, map_inv]
-      rw [(hxφ (φ y)).symm]
-      group
-    have h1 : (QuotientGroup.mk' (Subgroup.center K)) (x * y * x⁻¹ * y⁻¹) = 1 :=
-      (QuotientGroup.eq_one_iff (N := Subgroup.center K) _).mpr hcomm
-    have h1' : (QuotientGroup.mk' (Subgroup.center K)) x *
-        (QuotientGroup.mk' (Subgroup.center K)) y *
-        ((QuotientGroup.mk' (Subgroup.center K)) x)⁻¹ *
-        ((QuotientGroup.mk' (Subgroup.center K)) y)⁻¹ = 1 := by
-      simpa only [map_mul, map_inv] using h1
-    have key : (QuotientGroup.mk' (Subgroup.center K)) x *
-        (QuotientGroup.mk' (Subgroup.center K)) y =
-        ((QuotientGroup.mk' (Subgroup.center K)) x *
-          (QuotientGroup.mk' (Subgroup.center K)) y *
-          ((QuotientGroup.mk' (Subgroup.center K)) x)⁻¹ *
-          ((QuotientGroup.mk' (Subgroup.center K)) y)⁻¹) *
-          ((QuotientGroup.mk' (Subgroup.center K)) y *
-          (QuotientGroup.mk' (Subgroup.center K)) x) := by group
-    rw [key, h1', one_mul]
-  rw [hZ2, Subgroup.mem_bot] at hmkx
-  rw [Subgroup.mem_center_iff]
-  intro y
-  exact (Subgroup.mem_center_iff.mp
-    ((QuotientGroup.eq_one_iff (N := Subgroup.center K) x).mp hmkx)) y
-
 private theorem rckK1Ias_simple_centerQuot {Jb : Type*} [Group Jb]
     (hmark : LargeEvenMarking Jb (fun lab _ _ _ _ _ =>
       ggSixRCKLabelRow lab = .I ∧ ¬ RCKSmallTag lab.tag)) :
@@ -90,15 +31,6 @@ private theorem rckK1Ias_simple_centerQuot {Jb : Type*} [Group Jb]
   obtain ⟨hRsimple, -, hθ⟩ := hq
   obtain ⟨θ, -⟩ := hθ
   exact θ.isSimpleGroup
-
-private theorem rckK1Ias_center_bot_triD4
-    {F : Type} [Field F] [Finite F] {σ : F →+* F}
-    {g : ℕ} (hF : TriField F σ g) :
-    Subgroup.center (triD4Universal F σ).K = ⊥ := by
-  have hq : 2 ≤ 2 ^ g := Nat.le_self_pow (by have := hF.1; omega) 2
-  have h := CFSG.LieType.Steinberg.CentralExt.TrialityClosed.twistedGroup_center_eq_bot_of_card
-    (K := F) hq hF.2.1 hF.2.2
-  exact h
 
 private theorem rckK1Ias_le_of_isPGroup_le_sup {K : Type*} [Group K] [Finite K]
     {H Z P : Subgroup K} [Z.Normal]
@@ -250,7 +182,7 @@ theorem rckRowK1_I_of
       (QuotientGroup.mk' (Subgroup.center Jb)).comp φ
     have hψsurj : Function.Surjective ψ := (QuotientGroup.mk'_surjective _).comp hφsurj
     have hψker : ψ.ker ≤ Subgroup.center (ggU t n f).K :=
-      rckK1Ias_ker_comp_mk_le_center φ hφker hZ2
+      rckBP_ker_comp_mk_le_center φ hφker hZ2
     have hfin : Finite (ggU t n f).K :=
       CFSG.StandardType.LieKnownR2.OddCenter.finite_ggU ht hadm
     have hZodd : Odd (Nat.card ψ.ker) :=
@@ -346,15 +278,15 @@ theorem rckRowK1_I_of
       change Finite (CFSG.LieType.Steinberg.TwistedD4.twistedGroup σ)
       infer_instance
     have hZcenter : Subgroup.center (triD4Universal F σ).K = ⊥ :=
-      rckK1Ias_center_bot_triD4 hTri
+      rckK1Ilat_center_bot_triD4 hTri
     have hZ2 : Subgroup.center ((triD4Universal F σ).K ⧸
         Subgroup.center (triD4Universal F σ).K) = ⊥ :=
-      rckK1Ias_center_quotient_bot_of_center_bot hZcenter
+      center_quot_center_eq_bot hZcenter
     let ψ : (triD4Universal F σ).K →* Jb ⧸ Subgroup.center Jb :=
       (QuotientGroup.mk' (Subgroup.center Jb)).comp φ
     have hψsurj : Function.Surjective ψ := (QuotientGroup.mk'_surjective _).comp hφsurj
     have hψker : ψ.ker ≤ Subgroup.center (triD4Universal F σ).K :=
-      rckK1Ias_ker_comp_mk_le_center φ hφker hZ2
+      rckBP_ker_comp_mk_le_center φ hφker hZ2
     have hZodd : Odd (Nat.card ψ.ker) := by
       have hZoddK : Odd (Nat.card (Subgroup.center (triD4Universal F σ).K)) := by
         rw [hZcenter]

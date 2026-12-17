@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairG2
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public noncomputable section
 
@@ -30,7 +31,7 @@ theorem canonicalRep_mem_normalizer_rootPair {γ : Fin τ.rank → ℤ} (hγ : I
     {w : WeylGroup τ} (hw : w • γ = γ ∨ w • γ = -γ) :
     canonicalRep (coxeterSystem τ) K w ∈
       Subgroup.normalizer (rootPair τ K γ : Set (ModGL τ K)) := by
-  apply mem_normalizer_of_map_eq
+  apply mem_normalizer_of_map_conj_eq'
   have h1 := (canonical_weyl_root_transport τ K).2.1 w γ hγ
   have h2 := (canonical_weyl_root_transport τ K).2.1 w (-γ) (IsRoot.neg hγ)
   rw [rootPair, Subgroup.map_sup, h1, h2, smul_neg]
@@ -55,10 +56,6 @@ theorem iform_ne_g2 {α β : Fin Tag.G2.rank → ℤ} {a : Fin Tag.G2.rank → K
   rcases h with ⟨-, rfl, rfl⟩ | ⟨-, rfl, rfl⟩ | ⟨-, rfl, rfl⟩ <;>
     simp [iform, Tag.symmetrizedCartan] <;> decide
 
-theorem iform_neg_self {τ : Tag} (x : Fin τ.rank → ℤ) : iform (-x) (-x) = iform x x := by
-  rw [← neg_one_smul ℤ x, iform_smul_left, iform_smul_right]
-  ring
-
 theorem eq_or_eq_neg_of_iform_eq {τ : Tag} {α β x y : Fin τ.rank → ℤ}
     (hne : iform α α ≠ iform β β) (hx : x = α ∨ x = -α ∨ x = β ∨ x = -β)
     (hy : y = α ∨ y = -α ∨ y = β ∨ y = -β) (h : iform y y = iform x x) : y = x ∨ y = -x := by
@@ -69,7 +66,7 @@ theorem eq_or_eq_neg_of_iform_eq {τ : Tag} {α β x y : Fin τ.rank → ℤ}
     | exact Or.inr rfl
     | exact Or.inr (neg_neg _).symm
     | (exfalso
-       try simp only [iform_neg_self] at h
+       try simp only [LieType.HighestRoot.iform_neg_neg] at h
        first
        | exact hne h
        | exact hne h.symm)
@@ -132,7 +129,7 @@ theorem exists_signKernel_g2 (hK : ringChar K ≠ 2) {γ : Fin Tag.G2.rank → �
     · simp [Odd.neg_one_zpow h]
   set c := weylTuple w b with hc
   have hcsign : ∀ j, c j = 1 ∨ c j = -1 := fun j =>
-    unit_eq_one_or_neg_one_of_sq_eq_one (weylTuple_sq_eq_one hbsq w j)
+    pgl_units_eq_one_or_neg_one (weylTuple_sq_eq_one hbsq w j)
   have hcχ : rootChar c γ = 1 := by
     rw [hc, rootChar_weylTuple, ← hw, inv_smul_smul]
     have h2 := rootChar_nsmul_single b i 1

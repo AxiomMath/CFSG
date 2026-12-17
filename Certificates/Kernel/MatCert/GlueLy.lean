@@ -44,8 +44,8 @@ theorem lyThree : lyCheck (opsP 5 111) NativeSporadic.LySeed1 NativeSporadic.LyS
   have w0 := allN_spec LyBS.vCF 0 (by norm_num)
   have w1 := allN_spec LyBS.vCF 1 (by norm_num)
   beta_reduce at w0 w1
-  have vc0 : LyBS.vld (LyBS.CF 0) = true := (LyBSF.andOf w0).1
-  have vc1 : LyBS.vld (LyBS.CF 1) = true := (LyBSF.andOf w1).1
+  have vc0 : LyBS.vld (LyBS.CF 0) = true := (CFSG.KS.SporSch.Pf.band_t w0).1
+  have vc1 : LyBS.vld (LyBS.CF 1) = true := (CFSG.KS.SporSch.Pf.band_t w1).1
   have q0 : (opsP 5 111).eq ((opsP 5 111).regsOf NativeSporadic.LySeed1 NativeSporadic.LySeed2
       lyThreeN lyThreeProg)[lyTzSpec.gen.rc0]! (CFSG.KS.SporSch.LyM.unpackL 111 12 1332 (LyBS.CF 0)) =
       OL.eq (getN Rl lyTzSpec.gen.rc0) (LyBS.CF 0) :=
@@ -78,7 +78,7 @@ theorem lyFive : ly5Check (opsP 5 111) NativeSporadic.LySeed1 NativeSporadic.LyS
     intro j hj
     have w := allN_spec LySv.vAF j hj
     beta_reduce at w
-    exact (LyBSF.andOf w).1
+    exact (CFSG.KS.SporSch.Pf.band_t w).1
   have hels' : (List.range 5).all (fun j =>
       (opsP 5 111).eq ((opsP 5 111).regsOf NativeSporadic.LySeed1 NativeSporadic.LySeed2 lyFiveN
           lyFiveProg)[(lyTzSpec5.gen.els.getD j default).reg]!

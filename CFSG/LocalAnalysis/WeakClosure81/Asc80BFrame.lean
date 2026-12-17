@@ -7,6 +7,7 @@ import CFSG.Adapters.TauCetiLieModels
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.LocalAnalysis.WeakClosure81.FiveFiveBase
 public import CFSG.LocalAnalysis.WeakClosure81.FiveFour
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_2
 
 public section
 
@@ -45,29 +46,12 @@ theorem asc80ThmB_of_cases
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem fstar_self_centralizing_in (H : Subgroup G) :
-    H ⊓ Subgroup.centralizer (Fstar H : Set G) ≤ Fstar H := by
-  intro x hx
-  obtain ⟨hxH, hxC⟩ := hx
-  let xH : ↥H := ⟨x, hxH⟩
-  have hxHcent : xH ∈ Subgroup.centralizer (genFittingFStar ↥H : Set ↥H) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    apply Subtype.ext
-    have hyF : (y : G) ∈ Fstar H := by
-      unfold Fstar
-      exact Subgroup.mem_map.mpr ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_centralizer_iff.mp hxC) (y : G) hyF
-  have hxH' := CFSG.Adapters.generalized_fitting_self_centralizing (G := ↥H) hxHcent
-  unfold Fstar
-  exact Subgroup.mem_map.mpr ⟨xH, hxH', rfl⟩
-
 private theorem inf_centralizer_fstar_eq_bot (H : Subgroup G)
     (hs : IsSimpleGroup ↥(Fstar H))
     (hnab : ∃ a b : ↥(Fstar H), a * b ≠ b * a) :
     H ⊓ Subgroup.centralizer (Fstar H : Set G) = ⊥ := by
   let C : Subgroup G := H ⊓ Subgroup.centralizer (Fstar H : Set G)
-  have hCF : C ≤ Fstar H := fstar_self_centralizing_in H
+  have hCF : C ≤ Fstar H := GF2Reps86.centralizer_fstar_le H
   have hcenter : C.subgroupOf (Fstar H) ≤ Subgroup.center ↥(Fstar H) := by
     intro z hz
     rw [Subgroup.mem_center_iff]
@@ -103,8 +87,8 @@ private theorem b5_eq_bot_or_fstar_le_of_normal {H N : Subgroup G}
     intro x g hx hg
     obtain ⟨hxN, hxF⟩ := Subgroup.mem_inf.mp hx
     exact Subgroup.mem_inf.mpr
-      ⟨(Subgroup.normal_subgroupOf_iff hNH).1 hN x g hxN (fstar_le_group H hg),
-        conj_mem_fstar (fstar_le_group H hg) hxF⟩
+      ⟨(Subgroup.normal_subgroupOf_iff hNH).1 hN x g hxN (GF2Reps86.fstar_le H hg),
+        conj_mem_fstar (GF2Reps86.fstar_le H hg) hxF⟩
   have := hCn
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       ((N ⊓ Fstar H).subgroupOf (Fstar H)) with hCbot | hCtop
@@ -118,7 +102,7 @@ private theorem b5_eq_bot_or_fstar_le_of_normal {H N : Subgroup G}
       refine ⟨hNH hxN, Subgroup.mem_centralizer_iff.mpr ?_⟩
       intro f hf
       have hmemN : f * x⁻¹ * f⁻¹ ∈ N :=
-        (Subgroup.normal_subgroupOf_iff hNH).1 hN x⁻¹ f (N.inv_mem hxN) (fstar_le_group H hf)
+        (Subgroup.normal_subgroupOf_iff hNH).1 hN x⁻¹ f (N.inv_mem hxN) (GF2Reps86.fstar_le H hf)
       have hcN : x * f * x⁻¹ * f⁻¹ ∈ N := by
         have heq : x * f * x⁻¹ * f⁻¹ = x * (f * x⁻¹ * f⁻¹) := by group
         rw [heq]
@@ -152,7 +136,7 @@ private theorem ne_bot_of_maxOver_eq_singleton_of_noncomm {H M A : Subgroup G}
   intro hAbot
   rw [hAbot] at hM
   obtain ⟨hMmax, -, hunique⟩ := isUniqueMaxOver_iff.mp hM
-  obtain ⟨x, hxH, hxM⟩ := _root_.IsConcreteLE.exists_of_lt hMmax.1
+  obtain ⟨x, hxH, hxM⟩ := _root_.exists_mem_notMem_of_lt hMmax.1
   have hzx : Subgroup.zpowers x = H := by
     by_contra hne
     have hlt : Subgroup.zpowers x < H :=
@@ -170,7 +154,7 @@ private theorem ne_bot_of_maxOver_eq_singleton_of_noncomm {H M A : Subgroup G}
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hi, ← hj]
     exact zpow_mul_comm x i j
   obtain ⟨a, b, hab⟩ := hnab
-  have h := hcommH ⟨(a : G), fstar_le_group H a.2⟩ ⟨(b : G), fstar_le_group H b.2⟩
+  have h := hcommH ⟨(a : G), GF2Reps86.fstar_le H a.2⟩ ⟨(b : G), GF2Reps86.fstar_le H b.2⟩
   apply hab
   apply Subtype.ext
   simpa using congrArg (fun t : ↥H => (t : G)) h
@@ -232,7 +216,7 @@ theorem asc80BSetup {H A M : Subgroup G} (hs : IsSimpleGroup ↥(Fstar H))
       have hH2 : IsPGroup 2 H := hTeq ▸ hT.isPGroup
       have hF2 : IsPGroup 2 (Fstar H) :=
         (hH2.to_subgroup ((Fstar H).subgroupOf H)).of_equiv
-          (Subgroup.subgroupOfEquivOfLe (fstar_le_group H))
+          (Subgroup.subgroupOfEquivOfLe (GF2Reps86.fstar_le H))
       have hsol : Group.IsSolvable ↥(Fstar H) := by
         have : Group.IsNilpotent ↥(Fstar H) := IsPGroup.isNilpotent hF2
         exact Group.IsNilpotent.to_isSolvable
@@ -250,7 +234,7 @@ theorem asc80BSetup {H A M : Subgroup G} (hs : IsSimpleGroup ↥(Fstar H))
   have hnotF : ¬ Fstar H ≤ M := by
     intro hFM
     have hle : Fstar H ≤ kerMOf M H :=
-      le_kerMOf_of_normal (fstar_le_group H) (normal_subgroupOf_fstar H) hFM
+      le_kerMOf_of_normal (GF2Reps86.fstar_le H) (normal_subgroupOf_fstar H) hFM
     rw [hker] at hle
     have hbot : Fstar H = ⊥ := le_bot_iff.mp hle
     obtain ⟨a, b, hab⟩ := hnab
@@ -259,14 +243,14 @@ theorem asc80BSetup {H A M : Subgroup G} (hs : IsSimpleGroup ↥(Fstar H))
     exact hab (by simp [ha, hb])
   have hmin : IsMinNormalOver H (kerMOf M H) (Fstar H) := by
     rw [hker]
-    refine ⟨bot_lt_iff_ne_bot.mpr ?_, fstar_le_group H, normal_subgroupOf_fstar H, ?_⟩
+    refine ⟨bot_lt_iff_ne_bot.mpr ?_, GF2Reps86.fstar_le H, normal_subgroupOf_fstar H, ?_⟩
     · intro hFbot
       obtain ⟨a, b, hab⟩ := hnab
       have ha : a = 1 := Subtype.ext (Subgroup.mem_bot.mp (hFbot ▸ a.2))
       have hb : b = 1 := Subtype.ext (Subgroup.mem_bot.mp (hFbot ▸ b.2))
       exact hab (by simp [ha, hb])
     · intro Z hZ hZF hZN
-      rcases b5_eq_bot_or_fstar_le_of_normal hs hnab (hZF.trans (fstar_le_group H)) hZN with hb | hle
+      rcases b5_eq_bot_or_fstar_le_of_normal hs hnab (hZF.trans (GF2Reps86.fstar_le H)) hZN with hb | hle
       · exact Or.inl hb
       · exact Or.inr (le_antisymm hZF hle)
   exact { sec5 := hsec5
@@ -318,7 +302,7 @@ theorem Asc80BSetup.exists_maximal {H A M : Subgroup G} (h : Asc80BSetup H A M) 
       rw [Subgroup.mem_centralizer_iff]
       intro f hf
       exact congrArg (fun t : ↥H => (t : G))
-        (hcomm.is_comm.comm ⟨f, fstar_le_group H hf⟩ ⟨x, hxH⟩)
+        (hcomm.is_comm.comm ⟨f, GF2Reps86.fstar_le H hf⟩ ⟨x, hxH⟩)
     have hHbot : H = ⊥ := by
       have hle : H ≤ H ⊓ Subgroup.centralizer (Fstar H : Set G) := le_inf le_rfl hHC
       rw [h.inf_centralizer] at hle
@@ -356,7 +340,7 @@ theorem asc80ThmBCase_of_noUMax {P : ∀ (X : Type) [Group X], Prop}
   obtain ⟨T, hT, hAT⟩ := exists_isSylowIn_ge 2 hAH hA.isPGroup
   let L : Subgroup ↥H := (Fstar H).subgroupOf H
   let T' : Subgroup ↥H := T.subgroupOf H
-  let e : ↥L ≃* ↥(Fstar H) := Subgroup.subgroupOfEquivOfLe (fstar_le_group H)
+  let e : ↥L ≃* ↥(Fstar H) := Subgroup.subgroupOfEquivOfLe (GF2Reps86.fstar_le H)
   have hsetup := asc80BSetup hs hnab hAH hA hM
   have hMmax : IsMaxSubgroupIn H M := (isUniqueMaxOver_iff.mp hM).1
   exfalso
@@ -381,7 +365,7 @@ theorem asc80ThmBCase_of_noUMax {P : ∀ (X : Type) [Group X], Prop}
         refine ⟨x.2, ?_⟩
         rw [Subgroup.mem_centralizer_iff]
         intro f hf
-        let fH : ↥H := ⟨f, fstar_le_group H hf⟩
+        let fH : ↥H := ⟨f, GF2Reps86.fstar_le H hf⟩
         have hfL : fH ∈ L := by
           change (fH : G) ∈ Fstar H
           exact hf

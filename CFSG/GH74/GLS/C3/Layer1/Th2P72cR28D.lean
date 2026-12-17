@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR28A
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR28B
 public import CFSG.GH74.GLS.IVK.Lifted.DSDGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,10 +31,6 @@ structure DSDShape (Q A : Subgroup G) (ρ x : G) : Prop where
   x2 : x * x = 1
   x1 : x ≠ 1
   xc : ∀ q ∈ Q, q * x = x * q
-
-theorem orderOf_conj' (s a : G) : orderOf (s * a * s⁻¹) = orderOf a := by
-  have := orderOf_injective (MulAut.conj s).toMonoidHom (MulAut.conj s).injective a
-  simpa [MulAut.conj_apply] using this
 
 @[expose] def Cl3G (Q : Subgroup G) (x : G) : Prop :=
   ∀ a ∈ Q, ∀ b ∈ Q, ∀ c ∈ Q, a * a = 1 → b * b = 1 → c * c = 1 → a ≠ 1 → b ≠ 1 → c ≠ 1 →
@@ -79,7 +78,7 @@ include D in
 theorem A_inv {a : G} (ha : a ∈ A) (ha2 : a * a = 1) : a = 1 ∨ a = x := by
   by_cases h : a = 1
   · exact Or.inl h
-  · exact Or.inr (Stage1.Thm3.Sec6.B.cyclic_invol_unique D.cyc ha D.x_mem_A ha2 D.x2 h D.x1)
+  · exact Or.inr (cyc_inv_unique D.cyc ha D.x_mem_A ha2 D.x2 h D.x1)
 
 include D in
 theorem relIndex_le : A.relIndex Q ≤ 2 := by
@@ -116,7 +115,7 @@ theorem A_T {T : Subgroup G} (hQn : ∀ s ∈ T, ∀ q ∈ Q, s * q * s⁻¹ ∈
   have hsgA : s * (g : G) * s⁻¹ ∈ A := by
     by_contra hn
     have h1 := D.out _ hsgQ hn
-    rw [orderOf_conj', hgord] at h1
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hgord] at h1
     exact lt_irrefl _ h1
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hg ⟨a, ha⟩)
   have hak : a = (g : G) ^ k := by simpa using (congrArg Subtype.val hk).symm
@@ -192,7 +191,7 @@ theorem sq_of_comm {b a : G} (hbQ : b ∈ Q) (hbA : b ∉ A) (haA : a ∈ A) (ha
   have ha'A : a' ∈ A := A.pow_mem haA _
   have hcomm : a' * b = b * a' := (Commute.pow_left (show Commute a b from hab) _).eq
   have hρb : b * ρ = ρ * b := by
-    rcases IVK.Lifted.eq_or_inv_of_orderOf_four D.cyc D.ρA ha'A D.ρ4 ha'4 with h | h
+    rcases eq_or_inv_of_orderOf_four D.cyc D.ρA ha'A D.ρ4 ha'4 with h | h
     · rw [h] at hcomm
       exact hcomm.symm
     · rw [h] at hcomm
@@ -211,8 +210,8 @@ include D in
 theorem conj_ρ {T : Subgroup G} (hQn : ∀ s ∈ T, ∀ q ∈ Q, s * q * s⁻¹ ∈ Q) {s : G} (hs : s ∈ T) :
     s * ρ * s⁻¹ = ρ ∨ s * ρ * s⁻¹ = ρ⁻¹ := by
   have hA := D.A_T hQn hs D.ρA
-  have h4 : orderOf (s * ρ * s⁻¹) = 4 := by rw [orderOf_conj', D.ρ4]
-  exact IVK.Lifted.eq_or_inv_of_orderOf_four D.cyc D.ρA hA D.ρ4 h4
+  have h4 : orderOf (s * ρ * s⁻¹) = 4 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, D.ρ4]
+  exact eq_or_inv_of_orderOf_four D.cyc D.ρA hA D.ρ4 h4
 
 omit [Finite G] in
 include D in
@@ -363,7 +362,7 @@ theorem case_f (hIG : Stage1.Thm3.Sec5.IG_15_16_ext)
       have hyqR : y * q ∉ P ⊔ Q := by
         intro hR
         apply S.yR
-        have := (P ⊔ Q).mul_mem hR ((P ⊔ Q).inv_mem (mem_sup_right hq : q ∈ P ⊔ Q))
+        have := (P ⊔ Q).mul_mem hR ((P ⊔ Q).inv_mem (Subgroup.mem_sup_right hq : q ∈ P ⊔ Q))
         have e : y * q * q⁻¹ = y := by group
         rwa [e] at this
       have hyqt : y * q * t = t * (y * q) := by

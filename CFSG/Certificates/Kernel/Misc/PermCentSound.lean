@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.Misc.PermCent
 public import CFSG.Certificates.Kernel.Misc.PermClosWSound
 public import Mathlib.GroupTheory.OrderOfElement
 import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -58,10 +63,10 @@ private noncomputable def csDfs (n w : ℕ) (G : ℕ → ℕ) (nG : ℕ) (O : �
         (assignOK w U (O k) t used))
     m
 
-private theorem csBit (u v : ℕ) : bitB u v = u.testBit v := CFSG.KC.LQT.P.bit_eq u v
+private theorem csBit (u v : ℕ) : bitB u v = u.testBit v := CoPair.blt_land_shiftLeft u v
 
 private theorem csLor (u v : ℕ) : Nat.lor u (Nat.shiftLeft (nat_lit 1) v) = u ||| 2 ^ v :=
-  CFSG.KC.LQT.P.lor_eq u v
+  cctOr_eq u v
 
 private theorem csCov_list (n w : ℕ) (R U : ℕ → ℕ) (k : ℕ) (c : ℕ → Bool) :
     ∀ (L : List ℕ) (u : ℕ),
@@ -83,9 +88,9 @@ private theorem csCov_list (n w : ℕ) (R U : ℕ → ℕ) (k : ℕ) (c : ℕ �
     obtain ⟨hq, h⟩ := CFSG.KC.LQT.P.andB_iff.1 h
     obtain ⟨hb, h⟩ := CFSG.KC.LQT.P.andB_iff.1 h
     obtain ⟨hU, hL⟩ := CFSG.KC.LQT.P.andB_iff.1 h
-    rw [CFSG.KC.LQT.P.blt_iff] at hq
+    rw [blt_eq_true] at hq
     rw [CFSG.KC.LQT.P.notB_iff, csBit] at hb
-    rw [CFSG.KC.LQT.P.beq_iff] at hU
+    rw [beq_eq_true] at hU
     obtain ⟨h1, h2, h3, u', hc, hu'⟩ := csCov_list n w R U k c L _ hL
     rw [csLor] at h3 hu'
     have hb' : u.testBit q = false := by simpa using hb
@@ -117,7 +122,7 @@ private theorem csCov_spec (n w : ℕ) (R : ℕ → ℕ) (O : ℕ → List ℕ) 
         (∀ v < n, used.testBit v = true ∨ v ∈ csPts O k m)
   | 0, k, used, h => by
     change Nat.beq used (Nat.sub (Nat.shiftLeft (nat_lit 1) n) (nat_lit 1)) = true at h
-    rw [CFSG.KC.LQT.P.beq_iff] at h
+    rw [beq_eq_true] at h
     have e : used = 2 ^ n - 1 := by
       rw [h]
       change (1 <<< n) - 1 = 2 ^ n - 1
@@ -168,7 +173,7 @@ private theorem csAssignOK {w : ℕ} {U F : ℕ → ℕ} {t : ℕ} :
   | q :: L, used, hU, hb, hnd => by
     change CFSG.KC.LQT.P.letB (pg w (mask w) (U q) t) (fun v => andB (notB (bitB used v))
       (assignOK w U L t (Nat.lor used (Nat.shiftLeft (nat_lit 1) v)))) = true
-    rw [CFSG.KC.LQT.P.letB_eq, hU q List.mem_cons_self, CFSG.KC.LQT.P.andB_iff,
+    rw [E6Std.letB_eq', hU q List.mem_cons_self, CFSG.KC.LQT.P.andB_iff,
       CFSG.KC.LQT.P.notB_iff, csBit, csLor]
     rw [List.map_cons, List.nodup_cons] at hnd
     refine ⟨by simp [hb q List.mem_cons_self], csAssignOK L _
@@ -234,7 +239,7 @@ private theorem csDfs_step {n w : ℕ} {G : ℕ → ℕ} {nG : ℕ} {O : ℕ →
       Bool.rec (motive := fun _ => Bool) true
         (csDfs n w G nG O U f m (Nat.succ k) X' (assignU w U (O k) t used))
         (commAt w G nG (O k) X')) = true at h1
-  rw [CFSG.KC.LQT.P.letB_eq, hc] at h1
+  rw [E6Std.letB_eq', hc] at h1
   exact h1
 
 private theorem csImg {n : ℕ} (σ : Perm (Fin n)) {i : ℕ} (hi : i < n) :
@@ -325,7 +330,7 @@ private theorem csMain {n w nO : ℕ} (hw : n + 1 < 2 ^ w) (gs : List (Perm (Fin
       simpa [hq] using h
     have hc : commAt w G gs.length (O k) (assignX w U (O k) t X) = true := by
       refine (CFSG.KC.LQT.P.allL_iff _ _).2 fun q hq => (CFSG.KC.LQT.P.allN_iff _ _).2
-        fun j hj => (CFSG.KC.LQT.P.beq_iff).2 ?_
+        fun j hj => (beq_eq_true).2 ?_
       have hqn := hOk q hq
       have hgq := hcl k hkn q hq j hj
       rw [hpgX q hq, hpgX _ hgq]
@@ -372,11 +377,11 @@ theorem centDfs_sound {n w nO : ℕ} (hw : n + 1 < 2 ^ w) (hn : n < 16777216)
       change CFSG.KC.Ord.andB (Nat.blt (R k) n) (CFSG.KC.LQT.P.allL (O k) fun q =>
         CFSG.KC.LQT.P.allN gs.length fun j => CFSG.KC.LQT.P.anyL (O k) fun q' =>
           Nat.beq (pg w (mask w) (G j) q) q') = true at h
-      rw [CFSG.KC.LQT.P.andB_iff, CFSG.KC.LQT.P.blt_iff, CFSG.KC.LQT.P.allL_iff] at h
+      rw [CFSG.KC.LQT.P.andB_iff, blt_eq_true, CFSG.KC.LQT.P.allL_iff] at h
       refine ⟨h.1, fun q hq j hj => ?_⟩
       obtain ⟨q', hq', e⟩ := (CFSG.KC.LQT.P.anyL_iff _ _).1
         ((CFSG.KC.LQT.P.allN_iff _ _).1 (h.2 q hq) j hj)
-      rw [CFSG.KC.LQT.P.beq_iff] at e
+      rw [beq_eq_true] at e
       rw [e]
       exact hq'
   have hxc : ∀ u ∈ Subgroup.closure {g | g ∈ gs}, x * u = u * x := by
@@ -398,7 +403,7 @@ theorem centDfs_sound {n w nO : ℕ} (hw : n + 1 < 2 ^ w) (hn : n < 16777216)
     have h := hwd q hqn
     change CFSG.KC.Ord.andB (lettersK gs.length (UW q))
       (Nat.beq (wWord n w G gs.length (UW q)) (U q)) = true at h
-    rw [CFSG.KC.LQT.P.andB_iff, CFSG.KC.LQT.P.beq_iff] at h
+    rw [CFSG.KC.LQT.P.andB_iff, beq_eq_true] at h
     obtain ⟨u, hu, hwu⟩ := wword_mem hw hn gs hG h.1
     rw [h.2] at hwu
     have huR : (u ⟨R k, hRk⟩ : ℕ) = q := by

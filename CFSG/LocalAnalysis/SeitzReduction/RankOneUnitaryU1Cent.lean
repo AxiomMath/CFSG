@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryU1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -51,18 +53,6 @@ theorem exists_commutator_eq_of_regular {Ω : Type*} [Finite Ω] {E : Subgroup (
     simpa using this
   obtain ⟨x, hx⟩ := (Finite.injective_iff_surjective.mp hinj) ⟨e, he⟩
   exact ⟨x, x.2, (congrArg Subtype.val hx).symm⟩
-
-theorem conj_pow_eq_mul_pow_of_conj {G : Type*} [Group G] {k r a : G} (hkr : k * r * k⁻¹ = r * a)
-    (hka : k * a * k⁻¹ = a) (n : ℕ) : k ^ n * r * (k ^ n)⁻¹ = r * a ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hkan : k * a ^ n * k⁻¹ = a ^ n := by
-      rw [← MulAut.conj_apply, map_pow, MulAut.conj_apply, hka]
-    calc k ^ (n + 1) * r * (k ^ (n + 1))⁻¹ = k * (k ^ n * r * (k ^ n)⁻¹) * k⁻¹ := by
-          rw [pow_succ']; group
-      _ = (k * r * k⁻¹) * (k * a ^ n * k⁻¹) := by rw [ih]; group
-      _ = r * a ^ (n + 1) := by rw [hkr, hkan, pow_succ']; group
 
 end General
 
@@ -148,7 +138,7 @@ theorem torus_facts_of_card_sylow (h : U3Start G L f t T)
     have hkr : k * r * k⁻¹ = r * a := by rw [ha_def]; group
     have hka : k * a * k⁻¹ = a := by
       rw [← mem_centralizer_iff.mp hkC a ha, mul_inv_cancel_right]
-    have hpow := conj_pow_eq_mul_pow_of_conj hkr hka b
+    have hpow := pow_conj_eq_mul_pow hkr hka b
     rw [hkb, one_mul, inv_one, mul_one] at hpow
     have hab : a ^ b = 1 := by
       have h2 := congrArg (fun x => r⁻¹ * x) hpow
@@ -316,7 +306,7 @@ theorem u3U₁_facts_of_card_sylow (h : U3Start G L f t T)
     refine le_antisymm (fun u hu => ?_) (sup_le inf_le_left
       (zpowers_le.mpr (hR₁U (mem_szR_right _ _ _))))
     obtain ⟨u₁, hu₁, z, hz, rfl⟩ := hdecomp u hu
-    exact mul_mem (mem_sup_left hu₁) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left hu₁) (Subgroup.mem_sup_right hz)
   refine ⟨?_, hHU₁, fun ht => htC (mem_inf.mp ht).2, hUeq, ?_, ?_⟩
   ·
     intro y hy
@@ -332,7 +322,7 @@ theorem u3U₁_facts_of_card_sylow (h : U3Start G L f t T)
     refine le_antisymm (fun x hx => ?_) (le_inf hHU₁ hHR₁)
     obtain ⟨hxU₁, hxR₁⟩ := mem_inf.mp hx
     obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_of_mem_szR hR hxR₁
-    rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+    rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
     · rw [hz1, mul_one]
       exact hw
     · exfalso
@@ -346,7 +336,7 @@ theorem u3U₁_facts_of_card_sylow (h : U3Start G L f t T)
     obtain ⟨u₁, hu₁, z, hz, rfl⟩ := hdecomp u hu
     refine ⟨u₁, hu₁, r, hr, ?_⟩
     have hzt : z * t * z⁻¹ = t := by
-      rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+      rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
       · rw [hz1]; group
       · rw [hz1]; group
     rw [← hut]

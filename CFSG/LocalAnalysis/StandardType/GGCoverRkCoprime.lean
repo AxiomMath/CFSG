@@ -26,7 +26,7 @@ theorem ggCoverPTableB_PSU_coprime
           LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))))
       DFunLike.coe_injective
   have hA : IsElemAbelian p (ggLAutImage L' θ E) :=
-    ggIsElemAbelian_map (ggIsElemAbelian_subgroupOf hP.2.1 _) (ggLAut L' θ)
+    ggIsElemAbelian_map (Open.IsElemAbelian.subgroupOf hP.2.1 _) (ggLAut L' θ)
   have hI : (ggLAutImage L' θ E : Set
         (MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))))) ⊆
       LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))

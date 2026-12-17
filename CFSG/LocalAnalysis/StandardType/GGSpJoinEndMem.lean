@@ -63,7 +63,7 @@ theorem ggSpEnd_mem (hMp : GGInnerDiagMpInput) (hlift : GGSpLiftInput) {G : Type
     intro l hl
     exact Subgroup.mem_centralizer_singleton_iff.mp (hLx hl)
   have hx1 : x ≠ 1 := hS.2.2.1
-  have hxK : x ∉ Subgroup.centralizer (K : Set G) := ggNbr_x_not_mem_centralizer hnbr
+  have hxK : x ∉ Subgroup.centralizer (K : Set G) := not_mem_centralizer_of_nbr hnbr
   have hy1 : y ≠ 1 := hnbr.1.2.2.1
   have : Fact p.Prime := ⟨hp⟩
   have hBsL : Bs ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x := by

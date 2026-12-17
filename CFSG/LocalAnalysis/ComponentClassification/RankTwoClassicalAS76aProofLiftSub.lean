@@ -2,6 +2,8 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,12 +31,7 @@ theorem mem_liftSub {x : G} : x ∈ liftSub θ S ↔ ∃ hx : x ∈ A, θ ⟨x, 
 
 theorem liftSub_le : liftSub θ S ≤ A := fun _ hx => (mem_liftSub.1 hx).1
 
-theorem commutator_self_le (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  commutator_le.2 fun _ ha _ hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-theorem levLift_le_liftSub : levLift θ S ≤ liftSub θ S := commutator_self_le _
+theorem levLift_le_liftSub : levLift θ S ≤ liftSub θ S := sd_commutator_self_le _
 
 theorem levLift_le : levLift θ S ≤ A := levLift_le_liftSub.trans liftSub_le
 
@@ -49,20 +46,6 @@ theorem levLift_eq_map : levLift θ S = (⁅S.comap θ, S.comap θ⁆).map A.sub
 theorem theta_mem_of_mem_levLift {l : G} (hl : l ∈ levLift θ S) :
     θ ⟨l, levLift_le hl⟩ ∈ S :=
   (mem_liftSub.1 (levLift_le_liftSub hl)).2
-
-theorem commutatorElement_mul_mul_of_commute' {M : Type*} [Group M] {a b z w : M}
-    (hzb : z * b = b * z) (hwa : w * a = a * w) (hzw : z * w = w * z) :
-    ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def]
-  have h : w * a⁻¹ = a⁻¹ * w := by
-    calc w * a⁻¹ = a⁻¹ * (a * w) * a⁻¹ := by group
-      _ = a⁻¹ * (w * a) * a⁻¹ := by rw [hwa]
-      _ = a⁻¹ * w := by group
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (z * w * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzb]; group
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by rw [hzw, mul_inv_cancel_right]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h]; group
 
 variable (hker : θ.ker = center ↥A)
 include hker
@@ -94,7 +77,7 @@ theorem levLift_le_centralizer {w : G} (hw : w ∈ A)
   have hconj : w * ⁅a, b⁆ * w⁻¹ = ⁅a, b⁆ := by
     rw [show w * ⁅a, b⁆ * w⁻¹ = ⁅w * a * w⁻¹, w * b * w⁻¹⁆ by
       simp only [commutatorElement_def]; group, hz₁, hz₂]
-    exact commutatorElement_mul_mul_of_commute' (hcomm hz₁A hz₁Z b (liftSub_le hb))
+    exact comm_mul_comm (hcomm hz₁A hz₁Z b (liftSub_le hb))
       (hcomm hz₂A hz₂Z a (liftSub_le ha)) (hcomm hz₁A hz₁Z z₂ hz₂A)
   calc ⁅a, b⁆ * w = w * ⁅a, b⁆ * w⁻¹ * w := by rw [hconj]
     _ = w * ⁅a, b⁆ := by group
@@ -150,7 +133,7 @@ theorem exists_mem_levLift_inv_mul_mem {a : G} (ha : a ∈ liftSub θ S) :
   rw [h1, map_mul, map_inv, hlθ, inv_mul_cancel]
 
 theorem commutator_levLift : ⁅levLift θ S, levLift θ S⁆ = levLift θ S := by
-  refine le_antisymm (commutator_self_le _) ?_
+  refine le_antisymm (sd_commutator_self_le _) ?_
   conv_lhs => rw [levLift]
   rw [commutator_le]
   intro a ha b hb
@@ -162,7 +145,7 @@ theorem commutator_levLift : ⁅levLift θ S, levLift θ S⁆ = levLift θ S := 
     have e1 : a = l₁ * (l₁⁻¹ * a) := by group
     have e2 : b = l₂ * (l₂⁻¹ * b) := by group
     rw [e1, e2]
-    exact commutatorElement_mul_mul_of_commute' (hcomm hz₁A hz₁ l₂ (levLift_le hl₂))
+    exact comm_mul_comm (hcomm hz₁A hz₁ l₂ (levLift_le hl₂))
       (hcomm hz₂A hz₂ l₁ (levLift_le hl₁)) (hcomm hz₁A hz₁ _ hz₂A)
   rw [hab]
   exact commutator_mem_commutator hl₁ hl₂

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.SL4ModClassSpec
 public import CFSG.Certificates.Kernel.SL4ModSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_equiv_of_validClass_ref {d : ℕ} {refs : Array (Array (Array ℕ
     by_contra h
     have hsz0 : c.L.size = 0 := Nat.eq_zero_of_not_pos h
     have hnil : c.L = #[] := Array.size_eq_zero_iff.mp hsz0
-    have h0 : c.L[0]! = 0 := by rw [getElem!_eq_toList_getD, hnil]; rfl
+    have h0 : c.L[0]! = 0 := by rw [arr_getD, hnil]; rfl
     rw [h0] at hL0
     exact hm0 (hL0 ▸ CFSG.Sporadic.SmallF2.toVecD_zero 105)
   have hS_le : spanB c.L ≤ X := by

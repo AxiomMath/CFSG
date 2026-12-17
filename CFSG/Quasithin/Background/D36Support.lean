@@ -105,21 +105,6 @@ end AutSub
 
 section Sylow
 
-theorem isSylowTwoOf_map_hom {G K : Type*} [Group G] [Group K] {H S : Subgroup G}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* K) :
-    IsSylowTwoOf ((S.subgroupOf H).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ρ.range =
-      (S.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  rw [h1]
-  intro hd
-  apply hS.2.2
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
-
 variable {W : Type} [CommGroup W]
 
 theorem autSub_eq_map {X : Subgroup (MulAut W)} {U : Subgroup W} (hXS : X ≤ stabSub U)
@@ -136,7 +121,7 @@ theorem autSub_eq_map {X : Subgroup (MulAut W)} {U : Subgroup W} (hXS : X ≤ st
 theorem isSylowTwoOf_autSub {X T : Subgroup (MulAut W)} {U : Subgroup W}
     (hXS : X ≤ stabSub U) (hTX : T ≤ X) (hT : IsSylowTwoOf T X) :
     IsSylowTwoOf (autSub T U) (autSub X U) := by
-  have h := isSylowTwoOf_map_hom hT ((resHom U).comp (Subgroup.inclusion hXS))
+  have h := A38c7.isSylowTwoOf_map_hom_range hT ((resHom U).comp (Subgroup.inclusion hXS))
   rw [← autSub_eq_map hXS hTX] at h
   have hX : autSub X U = ((resHom U).comp (Subgroup.inclusion hXS)).range := by
     rw [autSub_eq_map hXS le_rfl, Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map]
@@ -164,14 +149,6 @@ theorem mem_orbSup_of_mem_Mp {Mp T : Subgroup (MulAut W)} {V : Subgroup W}
     rw [e]
     exact map_le_orbSup hs ⟨(s⁻¹ * x * s) v, hV _ hy v hv, rfl⟩
   exact this ⟨u, hu, rfl⟩
-
-theorem le_stabSub_orbSup_Mp {Mp T : Subgroup (MulAut W)} {V : Subgroup W}
-    (hTn : T ≤ Subgroup.normalizer (Mp : Set (MulAut W)))
-    (hV : ∀ x ∈ Mp, ∀ v ∈ V, x v ∈ V) : Mp ≤ stabSub (orbSup T V) := by
-  intro x hx u
-  refine ⟨fun h => ?_, fun h => mem_orbSup_of_mem_Mp hTn hV hx u h⟩
-  have := mem_orbSup_of_mem_Mp hTn hV (Mp.inv_mem hx) _ h
-  simpa using this
 
 theorem exists_conj_commSub_ne_bot {T D : Subgroup (MulAut W)} {V U VT : Subgroup W}
     (hVT : VT = orbSup T V) (hVU : V ≤ U) (hnot : ¬ VT ≤ fixV D) :
@@ -299,7 +276,7 @@ theorem part2_aux {W : Type} [CommGroup W] [Finite W] (hexp : ∀ w : W, w ^ 2 =
   have h3 : kq (autSub X U) 3 ≤
       kq ((autSub (autSub X VT) (U.subgroupOf VT)).map
         ((MulAut.congr (Subgroup.subgroupOfEquivOfLe hUV)).toMonoidHom)) 3 :=
-    kq_le_kq_of_le216 (map_autSub_autSub_le hUV) 3
+    kq_le_of_leE (map_autSub_autSub_le hUV) 3
   exact h3.trans (h2.trans (h1.trans (WithTop.coe_le_coe.mpr hr2)))
 
 end Part2

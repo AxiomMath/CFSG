@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.OuterInvolution
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Involutions
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public noncomputable section
 
@@ -80,7 +82,7 @@ theorem exists_elementaryAbelian_fixed_of_mulEquiv {X : Type*} [Group X]
   set E₁ : Subgroup (gramSU h (miyamotoJ4 K)) := E₀.subgroupOf (gramSU h (miyamotoJ4 K))
   have hE₁c : Nat.card E₁ = Nat.card E₀ := Nat.card_congr (subgroupOfEquivOfLe hE₀S).toEquiv
   have : CFSG.IsElementaryAbelian 2 E₁ := by
-    refine isElementaryAbelian_two_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+    refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
     · have e : (x : GL (Fin 4) K) * y = y * x :=
         congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : E₀) ⟨y, hy⟩)
       exact Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_mul, e])

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs103
 public import CFSG.Adapters.TauCetiExceptional.EvenAll
 public import CFSG.LocalAnalysis.StandardType.Marking
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -143,7 +144,7 @@ theorem recOmegaMinus_deg {n j : ℕ} (hn4 : 4 ≤ n) (Q : LargeEvenRawCont)
     (h : LargeEvenRecipeOmegaMinus (n - 1) (2 ^ j) Q) :
     LargeEvenRecipeOmegaMinus (n - 1) (2 ^ j) (DegCont (2 * j) Q) := by
   obtain ⟨K, hF, hfin, hK, b, c, hirr, hQ⟩ := h
-  have : CharP K 2 := charP_two_of_card_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact ⟨K, hF, hfin, hK, b, c, hirr, hQ, phiQ_orderOf_dvd hn4 hirr hK⟩
 
 theorem recChevalley_deg {r : ℕ} (A : Matrix (Fin r) (Fin r) ℤ) {j : ℕ} (derived : Bool)
@@ -282,7 +283,7 @@ theorem fieldNAt_marking {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup 
     CFSG.Assembly.LargeEvenMarking (PQuot p L) fun lab R _ I F θ => P lab R I F θ ∧ p ∣ lab.n := by
   have h1 := CFSG.StandardType.Canonical.largeEvenMarking_markedModel
     (fieldOn_marking_transport hp hp2 hF hP)
-  have h2 := canon_marking_and_labelAll_simple' (P' := FieldDegDvd)
+  have h2 := I2015.largeEvenMarking_and_all (P' := FieldDegDvd)
     (fun lab hlab => (canonFieldDeg hlab).mono fun R _ I F h _ _ => h) h1
   refine Canonical.largeEvenMarking_mono ?_ h2
   rintro lab R _ I F θ ⟨⟨⟨hPθ, hadm⟩, hMM⟩, hdeg⟩

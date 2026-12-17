@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixSym
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixQ16
 import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixSPhiProof
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
 
 public section
 

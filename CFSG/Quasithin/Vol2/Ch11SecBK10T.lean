@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK10I
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -71,7 +72,7 @@ theorem apply_eq_of_sq {σ : K ≃+* K} (hσ : Odd (orderOf σ)) {x : K} (h : (�
     rw [← pow_mul, show 2 * (m + 1) = orderOf σ + 1 by omega, pow_succ, pow_orderOf_eq_one,
       one_mul]
   rw [h1]
-  exact L2.pow_apply_eq h _
+  exact fixed_pow h _
 
 theorem apply_eq_of_add_inv {σ : K ≃+* K} (hσ : Odd (orderOf σ)) {m : K} (hm : m ≠ 0)
     (h : σ (m + m⁻¹) = m + m⁻¹) : σ m = m := by
@@ -79,7 +80,7 @@ theorem apply_eq_of_add_inv {σ : K ≃+* K} (hσ : Odd (orderOf σ)) {m : K} (h
     refine L2.eq_or_eq_inv_of_add_inv ((map_ne_zero σ).mpr hm) hm ?_
     rw [← map_inv₀, ← map_add, h]
   refine apply_eq_of_sq hσ ?_
-  rw [sq, L2.ringAut_mul_apply]
+  rw [sq, ringAut_mul_apply]
   rcases h1 with e | e
   · rw [e, e]
   · rw [e, map_inv₀, e, inv_inv]
@@ -108,7 +109,7 @@ theorem eq_of_mem_four {σ : K ≃+* K} (hσ : Odd (orderOf σ)) {m₁ m₂ : K}
   have hσB : σ B = A ∨ σ B = B := hAB m₂ H₂
   have hA' : σ A = A := by
     refine apply_eq_of_sq hσ ?_
-    rw [sq, L2.ringAut_mul_apply]
+    rw [sq, ringAut_mul_apply]
     rcases hσA with e | e
     · rw [e, e]
     · rcases hσB with e' | e'

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64Cen
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64CompletionCommon
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64CentralAlternatives
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NoncentralAlternatives
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -243,7 +246,7 @@ theorem standard_binary_symplectic_six_degree64_lagrangian_subgroup_completion
           (center C₁).map C₁.subtype ⊓ ptSub φ z hb e ≤ zpowers (ptB₁ he hb φ hzC hz) ∧
           (center C₁).map C₁.subtype ≤ D₂ ∧
           g ∈ (center C₁).map C₁.subtype ∧ g ∉ ptSub φ z hb e) := by
-    rcases zmod_two_eq_zero_or_eq_one lam with h0 | h1
+    rcases zmod2_cases lam with h0 | h1
     · obtain ⟨-, C₁, τ₁, β, hC₁D, hC₁n, hC₁c, hC₁z, hC₁B, hτz, hτmul, hτsurj, hτker, hsq, hCC,
         hsq₀, hEc, hEcard, e₀, he₀C, he₀τ, -, he₀D₂⟩ :=
         degree64_central_lift_full he hb hnd φ hzC hsup hinf hz σ hσ hσcol hσker h0 hD₁N hD₁n
@@ -264,7 +267,7 @@ theorem standard_binary_symplectic_six_degree64_lagrangian_subgroup_completion
       obtain ⟨hZB, hZz, ⟨g, hgZ, hgB⟩, hZD⟩ :=
         noncentral_center_facts he hb hnd φ hzC hinf hz h1 hD₁N hD₁n hD₁H hν₁surj hact₁' hb₁c
           hC₁D hC₁n hC₁z hC₁B hZc hCF hact₂ hRD₂ hprod₂ σ hσ hσker hκ₂'
-      obtain ⟨hgC, hgc⟩ := mem_map_center_subtype_iff.1 hgZ
+      obtain ⟨hgC, hgc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 hgZ
       exact ⟨C₁, g, hC₁D, hC₁n, hC₁c, hC₁z, hC₁B, hC₁sq.le, hgC, hZD hgZ, hZz g hgZ hgB,
         fun c hc => (hgc c hc).symm, fun h => absurd (h1.symm.trans h) (by decide),
         fun _ => ⟨hC₁C, hC₁sq, hZc, hCF, hZB, hZD, hgZ, hgB⟩⟩
@@ -368,7 +371,7 @@ theorem standard_binary_symplectic_six_degree64_lagrangian_subgroup_completion
     obtain ⟨hsq0, hcomm0⟩ := hε0 h0
     refine ⟨hsq0, hcomm0, ?_⟩
     ext x
-    rw [mem_map_center_subtype_iff]
+    rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
     exact ⟨fun h => h.1, fun hx => ⟨hx, fun y hy => hcomm0 y hy x hx⟩⟩
   · intro h1
     obtain ⟨hexp, hcl1, hcomm1, hcen1, hinv1⟩ := hε1 h1
@@ -395,7 +398,7 @@ theorem standard_binary_symplectic_six_degree64_lagrangian_subgroup_completion
     · obtain ⟨hsq0, hcomm0⟩ := hε0' h0
       refine ⟨hsq0, hcomm0, ?_⟩
       ext x
-      rw [mem_map_center_subtype_iff]
+      rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
       exact ⟨fun h => h.1, fun hx => ⟨hx, fun y hy => hcomm0 y hy x hx⟩⟩
     · obtain ⟨hC, hS, hZiff, hiso⟩ := hε1' h1
       refine ⟨by rw [hI₁]; exact hC, by rw [hI₁]; exact hS, ?_, hiso⟩
@@ -420,7 +423,7 @@ theorem standard_binary_symplectic_six_degree64_lagrangian_subgroup_completion
       have hxF : x ∈ (C₁ : Set G) ∩ {d | d ∈ D₁ ∧
           z⁻¹ * (d⁻¹ * z * d) ∈ zpowers (ptB₁ he hb φ hzC hz)} := by
         rw [hCF]
-        exact mem_sup_right hx
+        exact Subgroup.mem_sup_right hx
       exact mem_inf.2 ⟨mem_inf.2 ⟨hxF.1, (hF₁ x).2 hxF.2⟩, hKC (hZK hx)⟩
     have hJE : pullSub φ (pointRadical b hb (e (Sum.inl 0)) (e (Sum.inr 0))) ⊓
         pullSub φ (pointwiseStabilizer b (lagrangianOf e)) ≤ C₁ ⊓ F₁ ⊓ C₂ := by

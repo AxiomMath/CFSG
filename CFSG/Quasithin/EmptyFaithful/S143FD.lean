@@ -86,7 +86,7 @@ theorem Counter.conj_ne_coset {t : G} (htT : t ∈ T) (htRQ : t ∉ rOf T M ⊔ 
   have hrange : ρ.range = orthogonalGroupOf q :=
     (range_actTilde _ _ _ hHN hHU).trans hq6
   have hT' : IsSylowTwoOf ((T.subgroupOf (mcOf T)).map ρ) (orthogonalGroupOf q) := by
-    have := isSylowTwoOf_map_range' (sylow_G1_of_hyp h) ρ
+    have := A38c7.isSylowTwoOf_map_hom_range (sylow_G1_of_hyp h) ρ
     rwa [hrange] at this
   have hRT : rOf T M ≤ T := rOf_le_T_of_hyp h
   have hR''T : ((rOf T M).subgroupOf (mcOf T)).map ρ ≤ (T.subgroupOf (mcOf T)).map ρ :=

@@ -6,6 +6,10 @@ import CFSG.GH74.GLS.LU.Local.Transport
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Defs18
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GH74.GLS.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -27,30 +31,10 @@ theorem isCompIn_of_normal {H X J : Subgroup G} (hXH : X ≤ H)
   CFSG.GH74.GLS.LU.Local.isCompIn_of_normal hJ hXH
     (fun _ hc a ha => (mem_normalizer_iff.mp (hn hc) a).mp ha)
 
-theorem le_Em_of_isCompIn {X J : Subgroup G} (hJ : IsCompIn X J) : J ≤ Em X := by
-  rw [Em_eq]
-  obtain ⟨hJX, hJc⟩ := hJ
-  have hsub : (J.subgroupOf X).map X.subtype = J := Subgroup.map_subgroupOf_eq_of_le hJX
-  rw [← hsub]
-  exact Subgroup.map_mono (le_sSup hJc)
-
-theorem Em_le_of_comps_le {X T : Subgroup G} (h : ∀ J : Subgroup G, IsCompIn X J → J ≤ T) :
-    Em X ≤ T := by
-  rw [Em_eq, Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun K hK => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  have hsub : (K.map X.subtype).subgroupOf X = K :=
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective K
-  exact h (K.map X.subtype) ⟨Subgroup.map_subtype_le K, by rw [hsub]; exact hK⟩
-
-theorem Em_le (X : Subgroup G) : Em X ≤ X := by
-  rw [Em_eq]
-  exact Subgroup.map_subtype_le _
-
 theorem Em_Em (X : Subgroup G) : Em (Em X) = Em X := by
-  refine le_antisymm (Em_le _) (Em_le_of_comps_le fun J hJ => ?_)
+  refine le_antisymm (Bender.Thm1.Em_le _) (Em_le_of_comps_le fun J hJ => ?_)
   have hJE : J ≤ Em X := le_Em_of_isCompIn hJ
-  exact le_Em_of_isCompIn (CFSG.GH74.GLS.LU.Local.isCompIn_mono' hJ hJE (Em_le X))
+  exact le_Em_of_isCompIn (E2.isCompIn_mono hJ hJE (Bender.Thm1.Em_le X))
 
 theorem Em_eq_of_isQuasisimple {D : Subgroup G} (hD : IsQuasisimple ↥D) : Em D = D := by
   rw [Em_eq]
@@ -86,14 +70,6 @@ end Layer
 section Rank
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem le_pRank_of_card {p : ℕ} (hp : 1 < p) {H : Type} [Group H] [Finite H] (E : Subgroup H)
-    (hE : IsElementaryAbelian p ↥E) {k : ℕ} (hk : Nat.card ↥E = p ^ k) : k ≤ pRank p H := by
-  refine le_csSup ⟨Nat.card H, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card H := Subgroup.card_le_card_group B
 
 theorem two_le_pRank_of_klein {Y : Subgroup G} {a b : G} (ha : a ∈ Y) (hb : b ∈ Y)
     (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) (hab : a ≠ b) (hc : a * b = b * a) :
@@ -132,7 +108,7 @@ theorem two_le_pRank_of_klein {Y : Subgroup G} {a b : G} (ha : a ∈ Y) (hb : b 
     have heq : zpowers a' = zpowers a' ⊔ zpowers b' := Subgroup.eq_of_le_of_card_ge le_sup_left hle
     have hbmem : b' ∈ zpowers a' := heq ▸ (le_sup_right : zpowers b' ≤ _) (Subgroup.mem_zpowers b')
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hbmem
-    rcases P2S4a.zpow_involution_cases ha'' n with h1 | h1
+    rcases zpow_eq_one_or_eq ha'' n with h1 | h1
     · have : b' = 1 := by rw [← hn, h1]
       have hb1 : orderOf b = 1 := by
         have h3 : b = 1 := congrArg Subtype.val this
@@ -140,7 +116,7 @@ theorem two_le_pRank_of_klein {Y : Subgroup G} {a b : G} (ha : a ∈ Y) (hb : b 
       omega
     · have h3 : a' = b' := by rw [← hn, h1]
       exact hab (congrArg Subtype.val h3)
-  have := le_pRank_of_card one_lt_two (zpowers a' ⊔ zpowers b') hel hm
+  have := P2S3.le_pRank_of_card one_lt_two (zpowers a' ⊔ zpowers b') hel hm
   omega
 
 end Rank
@@ -148,26 +124,6 @@ end Rank
 section Misc
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_forall_conj {D : Subgroup G} {g : G}
-    (h : ∀ d ∈ D, g * d * g⁻¹ ∈ D) : g ∈ normalizer (D : Set G) := by
-  have hle : D.map (MulAut.conj g).toMonoidHom ≤ D := by
-    rintro _ ⟨d, hd, rfl⟩
-    simpa [MulAut.conj_apply] using h d hd
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle ?_)
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-theorem odd_orderOf_of_mem_pPrimeCoreOf {K : Subgroup G} {v : G} (hv : v ∈ pPrimeCoreOf 2 K) :
-    Odd (orderOf v) := by
-  obtain ⟨w, hw, rfl⟩ := hv
-  have h1 : orderOf w ∣ Nat.card ↥(pPrimeCore 2 ↥K) := by
-    have := orderOf_dvd_natCard (⟨w, hw⟩ : ↥(pPrimeCore 2 ↥K))
-    rwa [Subgroup.orderOf_mk] at this
-  have h2 : Nat.Coprime 2 (Nat.card ↥(pPrimeCore 2 ↥K)) := pPrimeCore_coprime_card
-  have h3 : Odd (orderOf w) :=
-    Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right h1 h2)
-  show Odd (orderOf (w : G))
-  rwa [Subgroup.orderOf_coe]
 
 omit [Finite G] in
 theorem normalizer_eq_of_coatom (hs : IsSimpleGroup G) {M Z : Subgroup G} (hM : IsCoatom M)
@@ -186,9 +142,6 @@ end Misc
 section Omega
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem omega1Z_le (p : ℕ) (P : Subgroup G) : omega1Z p P ≤ P := fun _ hx => hx.1
 
 omit [Finite G] in
 theorem omega1Z_conj_mem {p : ℕ} {P : Subgroup G} {m : G} (hm : m ∈ normalizer (P : Set G))
@@ -324,7 +277,7 @@ theorem mem_normalizer_of_mem_range_diagHom [Finite G] {z : G} {J : Subgroup G}
   obtain ⟨u, hu⟩ := hz
   rw [diagHom_apply] at hu
   have hz' : z = (u : G) * (z * (u : G) * z⁻¹) := hu.symm
-  refine mem_normalizer_of_forall_conj fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   have hw : z * (u : G) * z⁻¹ ∈ J.map (MulAut.conj z).toMonoidHom :=
     ⟨u, u.2, by simp [MulAut.conj_apply]⟩
   have hc := hcomm y hy _ hw

@@ -11,6 +11,9 @@ public import CFSG.Quasithin.Background.SmithB45L2Main
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.HJModel
 public import CFSG.Quasithin.Background.E3MParamAttained
 public import CFSG.Timmesfeld.TransvectionActions.InvolutionFixedSpace
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -55,7 +58,7 @@ theorem finrank_eq_of_mParam_eq_add_two {F : Type} [Field F] [Fintype F] [CharP 
     rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero]
     constructor
     · intro hv b hb
-      rcases UC22.K147L2Fac.eq_one_or_eq_of_mem_zpowers ht2 hb with rfl | rfl
+      rcases mem_zpowers_involution ht2 hb with rfl | rfl
       · simp
       · exact hv
     · intro hv
@@ -80,7 +83,7 @@ theorem k14_3Exc_holds :
   rcases hL2orSz with hL2 | hSz
   ·
     obtain ⟨F, _, _, hF, ⟨φ⟩⟩ := CFSG.Quasithin.Vol2.Ch11.OE2.exists_sl2_of_lieModel hL2
-    have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have : Fintype F := Fintype.ofFinite F
     have hF' : Fintype.card F = 2 ^ n := by rw [← Nat.card_eq_fintype_card, hF]
     obtain ⟨W, _, _, _, ⟨θ⟩⟩ :=
@@ -91,7 +94,7 @@ theorem k14_3Exc_holds :
       ⟨B45L2.repOf_isIrreducible θ φ (isIrrSec_of_isIrrOn_top hirr)⟩
     have hdim := finrank_eq_of_mParam_eq_add_two hn hn4 hF' hI θ hLX hLn hirr φ hm
     obtain ⟨rfl, hD⟩ := sixtyFourDescent_of_finrank hn hn4 hF' (B45L2.repOf θ φ)
-      (B45L2.repOf_nontrivial θ φ) hdim
+      (SmithD37.repOf_ne_one θ φ) hdim
     refine ⟨rfl, hL2, ?_⟩
     refine RonanE42.aParam_le_of_aSet_empty X 2 (fun A hA => ?_)
     by_cases hAL : A ≤ L

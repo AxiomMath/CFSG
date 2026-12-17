@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.RichardWeiss.Coordinator.AltNormalizerSq.SmallDegreeSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -99,6 +100,6 @@ theorem exists_isComponentOf_fixSubgroup_of_map {Y : Type} [Group Y] [Finite Y] 
     have hnorm : (K.subgroupOf (K₁ ⊓ fixSubgroup α)).Normal :=
       (normal_subgroupOf_iff hKK).2 fun h g hh hg => hconj h g hh hg.1
     exact IsSubnormal.step hKK hnorm h2
-  exact ⟨K, ⟨hfix, hsub, LieSemisimple.open_isQuasisimple hKq'⟩, hKmap⟩
+  exact ⟨K, ⟨hfix, hsub, GLTheoremA.T263.DX.open_of_native hKq'⟩, hKmap⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TwelveLe

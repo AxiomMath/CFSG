@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -58,11 +61,6 @@ section Inner
 
 variable {T : Type*} [Group T]
 
-theorem conj_apply_eq (φ : MulAut T) (x : T) :
-    MulAut.conj (φ x) = φ * MulAut.conj x * φ⁻¹ := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem map_centralizer_le {B : Subgroup (MulAut T)}
     (hB : (MulAut.conj : T →* MulAut T).range ≤ B) (x : T) :
     (Subgroup.centralizer {x}).map (MulAut.conj : T →* MulAut T) ≤
@@ -99,12 +97,6 @@ theorem mem_map_centralizer_of_mem_range
   apply hinj
   rw [map_mul, map_mul]
   exact hcx
-
-theorem conj_mem_range (φ : MulAut T) {c : MulAut T}
-    (hc : c ∈ (MulAut.conj : T →* MulAut T).range) :
-    φ * c * φ⁻¹ ∈ (MulAut.conj : T →* MulAut T).range := by
-  obtain ⟨y, rfl⟩ := hc
-  exact ⟨φ y, conj_apply_eq φ y⟩
 
 end Inner
 
@@ -163,7 +155,7 @@ theorem core_conj_mul_mem_map_centralizer {p : ℕ}
     obtain ⟨y, -, rfl⟩ := hbC
     exact ⟨y, rfl⟩
   refine mem_map_centralizer_of_mem_range hinj ?_ ?_
-  · have h1 := conj_mem_range (s' : MulAut T)⁻¹ hrange
+  · have h1 := conj_mem_range_conj' (s' : MulAut T)⁻¹ hrange
     rw [inv_inv] at h1
     have h2 : (s' : MulAut T)⁻¹ * (b * s' * b⁻¹) =
         ((s' : MulAut T)⁻¹ * b * s') * b⁻¹ := by group

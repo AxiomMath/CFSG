@@ -12,8 +12,8 @@ open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.U
 open CFSG.ComponentClassification.Burgoyne.C (uBlockProjEquiv subsingleton_statedSU_of_le_one
-  statedSUCongr uBlock_mono isSolvable_SL_two_of_card_three commutator_le_uBlock_sup
-  isSubnormal_map_mk le_map_commutator_of_perfect_mk)
+  statedSUCongr uBlock_mono commutator_le_uBlock_sup isSubnormal_map_mk
+  le_map_commutator_of_perfect_mk)
 open CFSG.ComponentClassification.Burgoyne.PSL (signMat compInd)
 open CFSG.ComponentClassification.CatLeafProof.EndOddCore
 open scoped MatrixGroups commutatorElement
@@ -71,7 +71,7 @@ theorem eq_prPhi_scalar_of_commute (hu : UnitaryFieldData p f K) (h2 : (2 : K) �
     simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add] at h1
     obtain ⟨e1, e2, e3, e4⟩ := fromBlocks_inj.1 h1
     exact ⟨e1, e2, e3, e4⟩
-  obtain ⟨η, hη0, hη⟩ := exists_skew hu
+  obtain ⟨η, hη0, hη⟩ := GH74.Generic.S45.Uni.exists_bar_neg hu
   have hbar1 : hu.bar 1 = 1 := map_one hu.bar
   obtain ⟨a, ha⟩ := mem_range_scalar_of_commute_single (M := Y.toBlocks₁₁) fun i j hij =>
     ((hblk i j hij 1).1).symm
@@ -129,7 +129,7 @@ theorem false_of_config_psu_paired (hu : UnitaryFieldData p f K) (hp2 : p ≠ 2)
     (hA : ((A : GL (Fin (m + m)) K) : Matrix (Fin (m + m)) (Fin (m + m)) K) = prA m l)
     {L D : Subgroup (StatedProj (StatedSU (m + m) (p ^ f) K))} (h : Config (projH _ A) L D) :
     False := by
-  have h2 := two_ne_zero_of_unitary hu hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two hu hp2
   have hZ := scalars_subgroupOf_le_center (H := StatedSU (m + m) (p ^ f) K)
   set L₀ := (prSLHom (m := m) hu h2 hl hN).range with hL₀
   have hcent : ∀ g : StatedSU (m + m) (p ^ f) K, g ∈ centralizer ({A} : Set _) →

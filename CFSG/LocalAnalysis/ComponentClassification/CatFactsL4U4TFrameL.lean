@@ -42,7 +42,7 @@ theorem exists_frame_t2_L4 (h2 : (2 : F) ≠ 0) {X : Matrix (Fin 4) (Fin 4) F} (
   classical
   set T := Matrix.toLin' X with hT
   have hTT : ∀ v, T (T v) = v := fun v => by
-    rw [hT, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hXX,
+    rw [hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hXX,
       Matrix.one_mulVec]
   have hc := isCompl_ker_of_sq h2 hTT
   obtain ⟨Vp, hVp⟩ : ∃ V : Submodule F (Fin 4 → F), V = LinearMap.ker (T - 1) := ⟨_, rfl⟩
@@ -56,11 +56,11 @@ theorem exists_frame_t2_L4 (h2 : (2 : F) ≠ 0) {X : Matrix (Fin 4) (Fin 4) F} (
       add_eq_zero_iff_eq_neg] at hv
     rw [neg_one_smul, hv]
   have hdetT := det_eq_of_isCompl_smul hc hTp hTm
-  have hdX : LinearMap.det T = 1 := by rw [hT, LinearMap.det_toLin', hdet]
+  have hdX : LinearMap.det T = 1 := by rw [hT, Matrix.toLin'_apply', Matrix.det_mulVecLin, hdet]
   rw [hdX, one_pow, one_mul] at hdetT
   have hsum := Submodule.finrank_add_eq_of_isCompl hc
   rw [Module.finrank_fin_fun] at hsum
-  have hXv : ∀ v, X *ᵥ v = T v := fun v => by rw [hT, Matrix.toLin'_apply]
+  have hXv : ∀ v, X *ᵥ v = T v := fun v => by rw [hT, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hdp : Module.finrank F Vp ≠ 0 := by
     intro h0
     apply hm1

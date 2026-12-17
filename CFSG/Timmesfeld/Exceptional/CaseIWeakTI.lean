@@ -35,7 +35,7 @@ theorem collinear_of_isWeakTILine [Finite G] (hclass : ∃ d₀ : G, D = {g | Is
       rcases commute_or_orderOf_mul_eq_four_or_odd hD ha hn' with hc | h4 | ⟨hodd', -⟩
       · exfalso
         apply hD.ne_one hb
-        rw [← hsq, (commute_iff_mul_sq_eq_one ha2 (hD.mul_self_eq_one hn')).1 hc]
+        rw [← hsq, (commute_iff_sq_eq_one ha2 (hD.mul_self_eq_one hn')).1 hc]
       · exact h4
       · exfalso
         have h41 : (a * n') ^ 4 = 1 := by
@@ -68,7 +68,7 @@ theorem mul_mem_of_conj_eq_mul (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
     rcases commute_or_orderOf_mul_eq_four_or_odd hD hb hs with hc | h4 | ⟨hodd, -⟩
     · exfalso
       apply hD.ne_one ha
-      rw [← hsq, (commute_iff_mul_sq_eq_one hb2 (hD.mul_self_eq_one hs)).1 hc]
+      rw [← hsq, (commute_iff_sq_eq_one hb2 (hD.mul_self_eq_one hs)).1 hc]
     · exact h4
     · exfalso
       have h41 : (b * s) ^ 4 = 1 := by

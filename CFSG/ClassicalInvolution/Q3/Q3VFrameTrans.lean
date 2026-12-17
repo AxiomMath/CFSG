@@ -10,7 +10,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3V.Frame
 
 open Matrix CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (planeGroup IsHyperbolicPlane
-  planeGroup_map_conj mem_center_of_conj_mem_center)
+  planeGroup_map_conj)
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat)
 
 variable {m : ℕ} {G : Type} [Group G] {Ω : Set (Subgroup G)} {L : Subgroup G}
@@ -53,7 +53,7 @@ theorem IsLocLift.relabel (h : IsLocLift m Ω L Θ) (γ : StatedSp m (GaloisFiel
     IsLocLift m Ω L (Θ.comp (MulAut.conj γ).toMonoidHom) where
   ker_le := fun x hx => by
     have h1 : γ * x * γ⁻¹ ∈ Θ.ker := hx
-    exact mem_center_of_conj_mem_center (h.ker_le h1)
+    exact mem_center_of_conj (h.ker_le h1)
   comm := by
     have hr : (Θ.comp (MulAut.conj γ).toMonoidHom).range = Θ.range := by
       ext y

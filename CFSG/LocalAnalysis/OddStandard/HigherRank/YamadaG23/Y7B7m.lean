@@ -71,13 +71,13 @@ theorem y7b_g_mem_X0 (c : Ctx7 G L) (hb : B5Std c) (hRT : c.s.R ≠ c.s.T) :
         _ = c.g * m := by group
     exact Subgroup.centralizer_le_normalizer (M3 c.s : Set G) hgc
   have hgNzt : c.g ∈ normalizer (zpowers c.s.t : Set G) :=
-    mem_normalizer_zpowers (by rw [hgt]; group)
+    RankThree.PartTwo.Sec11.TheoremO.mem_normalizer_zpowers_of_conj_eq (by rw [hgt]; group)
   have hgNC3 : c.g ∈ normalizer (C3 c.s : Set G) := by
     rw [y54_C3_eq_M3 c.toCtx5 hb.hH]
-    exact mem_normalizer_sup hgNM3 hgNzt
+    exact b5_mem_normalizer_sup hgNM3 hgNzt
   have hgNW : c.g ∈ normalizer (y7bW c.s : Set G) := by
     rw [y7bW]
-    exact mem_normalizer_sup hgNB hgNC3
+    exact b5_mem_normalizer_sup hgNB hgNC3
   have hBM : ∀ u ∈ y7bBM c.s, ⁅u, c.g⁆ ∈ M3 c.s := by
     intro u hu
     obtain ⟨b, hbB, m, hm, rfl⟩ := (y7b_mem_BM c hb).mp hu
@@ -161,7 +161,7 @@ theorem y7b_V2_eq_cen_M2 (c : Ctx7 G L) (hb : B5Std c) :
     obtain ⟨hxM2, hxC⟩ := Subgroup.mem_inf.mp hx
     rw [hb.h72.1.1] at hxM2
     obtain ⟨b, hbB, v, hv, rfl⟩ :=
-      (mem_sup_iff_exists_mul_of_le_normalizer (H := c.s.fr.B) (K := V2 c.e) hBN).mp hxM2
+      (mem_sup_exists_mul_of_le_normalizer_aux (H := c.s.fr.B) (K := V2 c.e) hBN).mp hxM2
     have hb_comm_B : b ∈ Subgroup.centralizer (c.s.fr.B : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro b' hb'B
@@ -188,6 +188,6 @@ theorem y7b_NH_le_NV2 (c : Ctx7 G L) (hb : B5Std c) :
         (n * m * n⁻¹) hm
       rwa [show n⁻¹ * (n * m * n⁻¹) * (n⁻¹)⁻¹ = m by group] at h
   rw [y7b_V2_eq_cen_M2 c hb]
-  exact mem_normalizer_inf hnM2 (mem_normalizer_centralizer hnM2)
+  exact mem_normalizer_inf_of hnM2 (mem_normalizer_centralizer hnM2)
 
 end CFSG.OddStandard.HigherRank.YamadaG23

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrS5
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -62,10 +63,6 @@ theorem S4_le_of_D8_lt {K : Subgroup (Perm (Fin 5))} (hK : D8 ≤ K) (hne : K �
     rw [Equiv.Perm.subgroup_eq_top_of_isPreprimitive_of_isSwap_mem hprim (swap 0 2)
       ⟨0, 2, by decide, rfl⟩ (hK (by decide))]
     exact le_top
-
-theorem card_perm_five : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem not_two_dvd_index {H : Subgroup (Perm (Fin 5))} (hH : Nat.card H = 8) : ¬ 2 ∣ H.index := by
   have h := H.card_mul_index

@@ -22,7 +22,7 @@ theorem isSporadic_m11_of_nonempty_mulEquiv_statedM11 {F : Type} [Group F]
     (h : Nonempty (F ≃* StatedM11)) : CFSG.Blueprint.NativeSporadic.IsSporadic F .M11 := by
   obtain ⟨e⟩ := h
   exact ⟨e.trans (MulEquiv.subgroupCongr
-    CFSG.Semidihedral.GL2Recognition.lowTwoRankStatedM11_eq_nativeM11)⟩
+    Semidihedral.GL2Recognition.statedM11_eq_nativeM11)⟩
 
 theorem oddLieType_or_m11_of_rankTwoTypes {F : Type} [Group F] [Finite F] [IsSimpleGroup F]
     (hnab : ∃ a b : F, a * b ≠ b * a) {K : Subgroup F}

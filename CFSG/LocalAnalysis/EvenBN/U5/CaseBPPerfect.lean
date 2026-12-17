@@ -77,7 +77,7 @@ theorem hperf_card_sup_zpowers_of_mem_normalizer {t : G} (htt : t * t = 1) {Y : 
     (htN : t ∈ normalizer (Y : Set G)) (htY : t ∉ Y) :
     Nat.card (Y ⊔ zpowers t : Subgroup G) = 2 * Nat.card Y := by
   have hrel := CFSG.SeitzReduction.relIndex_inf_eq_two htt htN htY (le_refl (Y ⊔ zpowers t))
-    (mem_sup_right (mem_zpowers t))
+    (Subgroup.mem_sup_right (mem_zpowers t))
   rw [inf_eq_right.2 le_sup_left] at hrel
   have h := Subgroup.relIndex_mul_card Y (Y ⊔ zpowers t)
   rw [inf_eq_left.2 le_sup_left, hrel] at h
@@ -98,12 +98,12 @@ theorem hperf_odd_card_centralizer_sup_of_not_four_dvd {L G₀ : Subgroup G} {t 
   have hLD : L ≤ D := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := hsurj y hy
-    exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨x, hx, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨x, hx, rfl⟩)
   have hCL : C ≤ centralizer (L : Set G) := centralizer_le (SetLike.coe_subset_coe.2 hLD)
   have htD : t ∈ normalizer (D : Set G) :=
     CFSG.SeitzReduction.F4Pilot.mem_normalizer_sup_of_map_conj_eq htt rfl
   have htC : t ∈ normalizer (C : Set G) :=
-    CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup D htD
+    normalizer_le_centralizer_normalizer D htD
   have htnC : t ∉ C := by
     intro htC'
     obtain ⟨hpA, hbA, -⟩ :=
@@ -111,7 +111,7 @@ theorem hperf_odd_card_centralizer_sup_of_not_four_dvd {L G₀ : Subgroup G} {t 
     have hG₁c : G₀ ≤ centralizer (G₀ : Set G) := by
       intro x hx
       have hxt : t * x * t⁻¹ = x := by
-        have := mem_centralizer_iff.mp htC' x (mem_sup_left hx)
+        have := mem_centralizer_iff.mp htC' x (Subgroup.mem_sup_left hx)
         calc t * x * t⁻¹ = x * t * t⁻¹ := by rw [← this]
           _ = x := by group
       exact h₁₂ ⟨x, hx, hxt⟩

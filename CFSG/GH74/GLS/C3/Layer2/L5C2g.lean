@@ -39,10 +39,6 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
 
 namespace Fus
 
-theorem chk1_true :
-    chk1 = true :=
-  Certificates.certificate5144
-
 end Fus
 
 open Fus
@@ -51,7 +47,7 @@ theorem engine1
     {E : ↥Sh1 → ↥Sh1 → Prop} (h : FusionHyp ↥Sh1 embHom1 E)
     (hR : RExact ↥Sh1 embHom1 E) : False := by
   let _ := sh1D.grp
-  have hc := chk1_true
+  have hc := Certificates.certificate5144
   simp only [chk1, Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at hc
   obtain ⟨⟨hok, hsurv⟩, a, -, b, -, ⟨⟨hia, hib⟩, hbl⟩, hnoA⟩ := hc
   obtain ⟨ld, hld, hblk⟩ := fusion_blocks h sh1D hok

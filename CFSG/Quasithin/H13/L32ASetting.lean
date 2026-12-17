@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma6
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

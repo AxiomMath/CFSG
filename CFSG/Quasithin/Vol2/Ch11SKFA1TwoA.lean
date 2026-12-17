@@ -66,7 +66,7 @@ theorem exists_two_subgroup_normalized {R : Subgroup (Y ⧸ center Y)} (hR : R �
       have h := (mem_normalizer_iff.mp hw) (π u)
       simp only [hU, Subgroup.mem_comap, map_mul, map_inv] at h ⊢
       exact h
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map
       (S : Subgroup U) hwU
 
 end Lift

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenTypeAModel
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenKGDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionSLRepCases
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Finset.Insert
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -17,27 +21,6 @@ open scoped commutatorElement
 section Block
 
 variable {d p : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] [CharP K 2] in
-theorem eq_one_of_mem_coordBlockSL_of_mem_scalars {J : Finset (Fin d)} {m : Fin d} (hm : m ∉ J)
-    {s : SpecialLinearGroup (Fin d) K} (hs : s ∈ coordBlockSL K J) (hz : s ∈ scalars d K) :
-    s = 1 := by
-  obtain ⟨c, -, hc⟩ := mem_scalars.mp hz
-  have h1 := mem_coordBlockSL_iff.mp hs m m (Or.inl hm)
-  rw [ite_eq_left rfl, hc, scalar_apply, diagonal_apply_eq] at h1
-  ext i j
-  rw [hc, h1, map_one]
-  rfl
-
-private theorem exists_ne_three (hd : 4 ≤ d) (a b c : Fin d) :
-    ∃ m : Fin d, m ≠ a ∧ m ≠ b ∧ m ≠ c := by
-  obtain ⟨m, -, hm⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b, c} : Finset (Fin d))) (t := Finset.univ) (by
-      rw [Finset.card_univ, Fintype.card_fin]
-      have h3 : ({a, b, c} : Finset (Fin d)).card ≤ 3 := Finset.card_le_three
-      omega)
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hm
-  exact ⟨m, hm.1, hm.2.1, hm.2.2⟩
 
 omit [CharP K 2] in
 private theorem exists_diag_separating (hp : p.Prime) (hp2 : p ≠ 2)
@@ -139,44 +122,6 @@ private theorem compIndicator_comm_of_mem_pairCent (hp : p.Prime) (hp2 : p ≠ 2
   · simp [ha, hb]
 
 omit [Finite K] [CharP K 2] in
-private theorem diag2n_mem_coordBlockSL {J : Finset (Fin d)} {i j : Fin d} (hij : i ≠ j)
-    (hi : i ∈ J) (hj : j ∈ J) {a : K} (ha : a ≠ 0) :
-    Matrix.SpecialLinearGroup.diag2n hij a ha ∈ coordBlockSL K J := by
-  rw [mem_coordBlockSL_iff]
-  intro r s hrs
-  rw [Matrix.SpecialLinearGroup.diag2n_coe, Matrix.diagonal_apply]
-  by_cases h : r = s
-  · have hrJ : r ∉ J := by
-      rcases hrs with h1 | h1
-      · exact h1
-      · rwa [← h] at h1
-    have hri : r ≠ i := fun hri => hrJ (by rw [hri]; exact hi)
-    have hrj : r ≠ j := fun hrj => hrJ (by rw [hrj]; exact hj)
-    rw [ite_eq_left h, ite_eq_left h]
-    simp [hri, hrj]
-  · rw [ite_eq_right h, ite_eq_right h]
-
-omit [Finite K] [CharP K 2] in
-private theorem diag2n_pow_eq_one {i j : Fin d} (hij : i ≠ j) {a : K} (ha : a ≠ 0)
-    {n : ℕ} (han : a ^ n = 1) :
-    Matrix.SpecialLinearGroup.diag2n hij a ha ^ n = 1 := by
-  apply Subtype.ext
-  ext r s
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.diag2n_coe,
-    Matrix.diagonal_pow, Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply,
-    Matrix.diagonal_apply, Pi.pow_apply]
-  by_cases hrs : r = s
-  · rw [ite_eq_left hrs, ite_eq_left hrs]
-    by_cases hri : r = i
-    · rw [ite_eq_left hri]
-      exact han
-    · rw [ite_eq_right hri]
-      by_cases hrj : r = j
-      · rw [ite_eq_left hrj, inv_pow, han, inv_one]
-      · rw [ite_eq_right hrj, one_pow]
-  · rw [ite_eq_right hrs, ite_eq_right hrs]
-
-omit [Finite K] [CharP K 2] in
 private theorem diag2n_eq_mul {i j m : Fin d} (hij : i ≠ j) (him : i ≠ m) (hmj : m ≠ j) {c : K}
     (hc : c ≠ 0) :
     Matrix.SpecialLinearGroup.diag2n hij c hc =
@@ -199,18 +144,6 @@ private theorem diag2n_eq_mul {i j m : Fin d} (hij : i ≠ j) (him : i ≠ m) (h
           simp [hri, hrj, inv_mul_cancel₀ hc]
         · simp [hri, hrj, hrm]
   · rw [ite_eq_right hrs, ite_eq_right hrs]
-
-private theorem exists_notMem_pair (hd : 3 ≤ d) (i j : Fin d) :
-    ∃ m : Fin d, m ∉ ({i, j} : Finset (Fin d)) := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin d)) ⊆ ({i, j} : Finset (Fin d)) :=
-    fun m _ => h m
-  have hle : d ≤ ({i, j} : Finset (Fin d)).card := by
-    have := Finset.card_le_card hsub
-    rwa [Finset.card_univ, Fintype.card_fin] at this
-  have h2 : ({i, j} : Finset (Fin d)).card ≤ 2 := Finset.card_le_two
-  omega
 
 private theorem pair_ne_of_notMem {i j m : Fin d} (hm : m ∉ ({i, j} : Finset (Fin d))) :
     ({i, m} : Finset (Fin d)) ≠ {i, j} ∧ ({m, j} : Finset (Fin d)) ≠ {i, j} := by
@@ -261,7 +194,7 @@ theorem iSup_coordBlockSL_pairs (hd : 3 ≤ d) (i₀ j₀ : Fin d) :
       ∃ m : Fin d, i ≠ m ∧ m ≠ j ∧ ({i, m} : Finset (Fin d)) ≠ {i₀, j₀} ∧
         ({m, j} : Finset (Fin d)) ≠ {i₀, j₀} := by
     intro i j hne'
-    obtain ⟨m, hm'⟩ := exists_notMem_pair hd i j
+    obtain ⟨m, hm'⟩ := exists_not_mem_pair hd i j
     have hm := hm'
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hm
     exact ⟨m, Ne.symm hm.1, hm.2, hne' ▸ (pair_ne_of_notMem hm').1,
@@ -575,7 +508,7 @@ theorem isComponentOf_coordBlockSL_pair (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p 
   have hinj : ∀ x ∈ J₀, φ x = 1 → x = 1 := by
     intro x hx h1
     rw [hJ₀] at hx
-    exact eq_one_of_mem_coordBlockSL_of_mem_scalars hm hx (hφker x h1)
+    exact coordBlockSL_inf_scalars_of_not_mem hm hx (hφker x h1)
   have hq : CFSG.IsQuasisimple J₀ := by
     rw [hJ₀]
     exact isQuasisimple_coordBlockSL (k := K) (J := ({i, j} : Finset (Fin d)))
@@ -619,8 +552,8 @@ theorem dvd_card_coordBlockSL_pair (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) (
     exact hζ1 hii
   have hφD1_ne : φ D₁ ≠ 1 := by
     intro h
-    obtain ⟨m, hm⟩ := exists_notMem_pair hd i j
-    exact hD1_ne_one (eq_one_of_mem_coordBlockSL_of_mem_scalars hm hD1_mem (hφker D₁ h))
+    obtain ⟨m, hm⟩ := exists_not_mem_pair hd i j
+    exact hD1_ne_one (coordBlockSL_inf_scalars_of_not_mem hm hD1_mem (hφker D₁ h))
   have hD1φ_pow : (φ D₁) ^ p = 1 := by rw [← map_pow, hD1_pow, map_one]
   have : Fact p.Prime := ⟨hp⟩
   have hmem : φ D₁ ∈ (coordBlockSL K ({i, j} : Finset (Fin d))).map φ := ⟨D₁, hD1_mem, rfl⟩

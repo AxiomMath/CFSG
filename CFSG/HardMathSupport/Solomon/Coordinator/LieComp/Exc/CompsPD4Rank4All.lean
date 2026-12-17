@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Class
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4TwClass
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4TwLayers
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDRest2
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -199,8 +200,8 @@ theorem excRationalLieTypesOuterDP_proved {p : ℕ} (hp : p.Prime) :
     have hc : (componentRoots (rootCharHom a) i).ncard = 24 := by
       rw [hshape.2, hr4]
     have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-    have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+    have hTp := Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
     exact rationalLieType_of_rank_four_all S hp hpL hT hTp h1 i hr4 hc hout
 
 end Rank4All

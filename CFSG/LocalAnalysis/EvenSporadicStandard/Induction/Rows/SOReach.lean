@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.ReachGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm24Gen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzONKFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.RowFacts
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -22,7 +25,7 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStan
 theorem soR_iso : GroupClass.IsoInv SOR := by
   intro X Y _ _ e h
   rcases h with ⟨n, hn, hX⟩ | hS | hH | hO
-  · exact Or.inl ⟨n, hn, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hX⟩
+  · exact Or.inl ⟨n, hn, LieModel.of_mulEquiv e hX⟩
   · obtain ⟨f⟩ := hS
     exact Or.inr (Or.inl ⟨e.symm.trans f⟩)
   · obtain ⟨f⟩ := hH
@@ -61,8 +64,8 @@ theorem fi23Excl_of_card_ne {s : TauCeti.SporadicName} {n : ℕ}
   have hsimple : IsSimpleGroup X :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Fi23.isSimpleGroup_Fi23 e'
   have hnc : ∃ a b : X, a * b ≠ b * a :=
-    nonabelian_of_isSimpleGroup_of_not_prime (by rw [hcard]; norm_num)
-  have hZ : center X = ⊥ := center_eq_bot_of_isSimpleGroup_nonabelian hnc
+    exists_noncomm_of_simple_not_prime (by rw [hcard]; norm_num)
+  have hZ : center X = ⊥ := center_eq_bot_of_nonabelian hnc
   have h1 : Nat.card (X ⧸ center X) = Nat.card X :=
     Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).toEquiv
   exact hn (by rw [← hs _ hXs, h1, hcard])
@@ -95,7 +98,7 @@ theorem suz_thm24 (lo : LieModelOrders) : ∀ s ∈ [TauCeti.SporadicName.Suz],
   rcases List.mem_singleton.1 hs with rfl
   refine Or.inr ⟨by decide, fun X _ hq hodd hX => thm24Hex_of_card lo (N := 448345497600)
     suz_card_pinned (by norm_num)
-    (factorial_div_two_ne_of_between (n₀ := 14) (by norm_num [Nat.factorial])
+    (factorial_div_two_ne_aux (n₀ := 14) (by norm_num [Nat.factorial])
       (by norm_num [Nat.factorial])) X hq hodd hX⟩
 
 theorem on_thm24 (lo : LieModelOrders) : ∀ s ∈ [TauCeti.SporadicName.ONan],
@@ -104,7 +107,7 @@ theorem on_thm24 (lo : LieModelOrders) : ∀ s ∈ [TauCeti.SporadicName.ONan],
   rcases List.mem_singleton.1 hs with rfl
   refine Or.inr ⟨by decide, fun X _ hq hodd hX => thm24Hex_of_card lo (N := 460815505920)
     on_card_pinned (by norm_num)
-    (factorial_div_two_ne_of_between (n₀ := 14) (by norm_num [Nat.factorial])
+    (factorial_div_two_ne_aux (n₀ := 14) (by norm_num [Nat.factorial])
       (by norm_num [Nat.factorial])) X hq hodd hX⟩
 
 theorem so_fStar_cases {Y : Type} [Group Y] [Finite Y] (h46 : Sol78Thm46FSAt Y) {N' : Subgroup Y}

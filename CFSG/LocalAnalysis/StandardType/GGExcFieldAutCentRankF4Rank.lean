@@ -8,6 +8,7 @@ import CFSG.LieType.SeitzGeneration.ExcTorusF4Two
 import CFSG.LieType.SeitzGeneration.Lift
 import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
 import CFSG.RankThree.PartOne.KE.EDualStabilizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,35 +20,6 @@ open CFSG.Open (IsElemAbelian)
 section Rank
 
 
-private theorem exists_ringHom_of_dvd_card {F D : Type} [Field F] [Field D] [Finite F] [Finite D]
-    [CharP F 2] [CharP D 2] {f d : ℕ} (hF : Nat.card F = 2 ^ f) (hD : Nat.card D = 2 ^ d)
-    (hfd : f ∣ d) : Nonempty (F →+* D) := by
-  let _ : Algebra (ZMod 2) F := ZMod.algebra F 2
-  let _ : Algebra (ZMod 2) D := ZMod.algebra D 2
-  have : Fintype F := Fintype.ofFinite F
-  have : Fintype D := Fintype.ofFinite D
-  have hfF : Module.finrank (ZMod 2) F = f := by
-    have h := Module.card_eq_pow_finrank (K := ZMod 2) (V := F)
-    rw [ZMod.card, Fintype.card_eq_nat_card, hF] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  have hfD : Module.finrank (ZMod 2) D = d := by
-    have h := Module.card_eq_pow_finrank (K := ZMod 2) (V := D)
-    rw [ZMod.card, Fintype.card_eq_nat_card, hD] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  obtain ⟨ι⟩ := FiniteField.nonempty_algHom_of_finrank_dvd (F := ZMod 2) (K := F) (L := D)
-    (by rw [hfF, hfD]; exact hfd)
-  exact ⟨ι.toRingHom⟩
-
-private theorem zmod3_smul_eq_zero (v : Fin 3 → ZMod 3) : (3 : ℕ) • v = 0 := by
-  have h3 : ((3 : ℕ) : ZMod 3) = 0 := CharP.cast_eq_zero (ZMod 3) 3
-  calc (3 : ℕ) • v = ((3 : ℕ) : ZMod 3) • v := (Nat.cast_smul_eq_nsmul (ZMod 3) 3 v).symm
-    _ = 0 := by rw [h3, zero_smul]
-
-private theorem ofAdd_pow_three (x : Multiplicative (Fin 3 → ZMod 3)) : x ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  exact zmod3_smul_eq_zero (Multiplicative.toAdd x)
-
 private theorem isElemAbelian_range_torusE (K : Type) [Field K] [CharP K 2] :
     IsElemAbelian 3 (CFSG.StandardType.TableBF4Two.torusE K).range := by
   have htop : IsElemAbelian 3 (⊤ : Subgroup (Multiplicative (Fin 3 → ZMod 3))) := by
@@ -56,7 +28,7 @@ private theorem isElemAbelian_range_torusE (K : Type) [Field K] [CharP K 2] :
     · intro a _ b _
       exact mul_comm a b
     · intro a _
-      exact ofAdd_pow_three a
+      exact pow_three_multiplicative_fin_three a
   have hmap := CFSG.Open.IsElemAbelian.map htop (CFSG.StandardType.TableBF4Two.torusE K)
   rwa [Subgroup.map_top] at hmap
 
@@ -106,7 +78,7 @@ theorem card_le_pow_four {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (
     rw [hK'card, ← hq2]
     exact hd
   have hdvd : (f : ℕ) ∣ 2 * (f : ℕ) := ⟨2, by ring⟩
-  obtain ⟨ι⟩ := exists_ringHom_of_dvd_card hKcard hK'card hdvd
+  obtain ⟨ι⟩ := exists_ringHom_of_dvd hKcard hK'card hdvd
   have hT : CFSG.StandardType.GGF4ToralRankInput K' p := by
     rcases eq_or_ne p 3 with hp3 | hp3
     · subst hp3

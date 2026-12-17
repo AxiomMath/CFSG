@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.Q1327T.R8Weights
 public import CFSG.RankThree.PartOne.N143X.EvenSmall
 public import CFSG.RankThree.PartOne.Q1327T.R8Core
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_weight_set [CharP K 2] {f : ℕ} (hK : Nat.card K = 2 ^ f) {p : �
       (∀ χ ∈ X, chPow p (c : ZMod p) χ ∈ X) := by
   classical
   have hp := (Fact.out : p.Prime)
-  have hpK : (p : K) ≠ 0 := N143X.natCast_ne_zero_of_card_two_pow hK hp (by omega)
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_card_two_pow hK hp (by omega)
   let L := AlgebraicClosure K
   have hpL : (p : L) ≠ 0 := fun h0 =>
     hpK ((algebraMap K L).injective (by rw [map_natCast, map_zero]; exact h0))

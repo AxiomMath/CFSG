@@ -87,26 +87,14 @@ end TwoLocal
 
 section KGroup
 
-theorem isKGroup_of_le {X : Type*} [Group X] (hX : IsKGroup X) (C : Subgroup X) :
-    IsKGroup ↥C :=
-  hX.subgroup C
-
 end KGroup
 
 section ElemAbelian
 
 variable {G : Type*} [Group G] {p : ℕ}
 
-theorem isElemAbelian_of_le {E F : Subgroup G} (hE : IsElemAbelian p E) (h : F ≤ E) :
-    IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE h
-
 theorem isPGroup_of_isElemAbelian (_hp : p.Prime) {E : Subgroup G} (hE : IsElemAbelian p E) :
     IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-theorem exists_card_eq_of_isElemAbelian [Finite G] (hp : p.Prime) {E : Subgroup G}
-    (hE : IsElemAbelian p E) : ∃ k, Nat.card E = p ^ k := by
-  have := Fact.mk hp
-  exact IsPGroup.iff_card.1 (isPGroup_of_isElemAbelian hp hE)
 
 theorem pRank_eq_of_card [Finite G] (hp : 1 < p) {E : Subgroup G} (hE : IsElemAbelian p E)
     {k : ℕ} (hk : Nat.card E = p ^ k) : CFSG.Open.pRank p E = k :=
@@ -121,3 +109,15 @@ theorem pRank_gLBConj [Finite G] (hp : 1 < p) (g : G) (H : Subgroup G) :
 end ElemAbelian
 
 end CFSG.HardMathSupport.Timmesfeld.ComponentBalance
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround
+open CFSG.Open
+open scoped MatrixGroups Pointwise
+
+public theorem isKGroup_barX_quotient {G : Type} [Group G] [Finite G] {p : ℕ} {C : Subgroup G}
+    (hC : CFSG.Open.IsKGroup ↥C) : CFSG.Open.IsKGroup (↥C ⧸ GLAPPrimeCore p ↥C) :=
+  CFSG.KCore.KGroupNonab.quotient GLTheoremA.H248.isoInvariant_isCatalogGroup hC (GLAPPrimeCore p ↥C)
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround

@@ -82,7 +82,7 @@ theorem e18_6NotO2Q8_of (hD : D2Supply) (hEx : ExactO2Q8) (hE8 : E8ExitQ8) (hAE5
       rw [hW'] at this
       exact this
     refine c.proper (eq_top_iff.mpr fun g _ => ?_)
-    refine c.mem_of_conjSub_eq_W (etaAbelian_of_gen hΩ) (n := g) ?_
+    refine c.mem_of_conjSub_eq_W (TwinThmE.etaAbelian_of_gen hΩ) (n := g) ?_
     have hmem := WSet.conj hΩ.conjInvariant c.stand.hW.1 g
     rw [hW'] at hmem
     exact (Set.mem_singleton_iff.mp hmem).trans hWW.symm

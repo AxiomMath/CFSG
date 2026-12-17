@@ -46,7 +46,7 @@ theorem trialityTwoThreePlanes_holds :
   have : Finite (Cat ⟨.trialityD4 q, hv⟩) := hfs.1
   have : IsSimpleGroup (Cat ⟨.trialityD4 q, hv⟩) := hfs.2
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hel : IsElementaryAbelian 3 ↥E := isElementaryAbelian_of_isElemAbelian hE
+  have hel : IsElementaryAbelian 3 ↥E := IsElemAbelian.isElementaryAbelian hE
   rw [planeGen_iff_closure_fixUnion]
   refine closure_fixUnion_eq_top_of_inner_equiv
     (exists_noncommuting_of_isElementaryAbelian_aut hel hc) φ ?_ E hc

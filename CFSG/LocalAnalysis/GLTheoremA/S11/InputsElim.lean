@@ -76,3 +76,27 @@ open scoped commutatorElement
     Y ≤ K ⊓ Subgroup.centralizer (E : Set G) → GLAPLayer p' Y ≠ ⊥ → GLAPLayer p' (K ⊓ Subgroup.centralizer (E : Set G)) ≠ ⊥
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T1428
+open CFSG.Open
+
+public theorem canonLabel_n_dvd_two_mul (lab : GLALabel) : (canonLabel lab).n ∣ 2 * lab.n := by
+  obtain ⟨t, r, n⟩ := lab
+  cases t
+  case D =>
+    simp only [canonLabel]
+    split_ifs <;> exact dvd_mul_left n 2
+  case twD =>
+    simp only [canonLabel]
+    split_ifs
+    · exact dvd_mul_left n 2
+    · exact dvd_rfl
+    · exact dvd_mul_left n 2
+  case B2der => exact one_dvd _
+  case G2der => exact one_dvd _
+  case twF4der => exact one_dvd _
+  all_goals exact dvd_mul_left n 2
+
+end CFSG.LocalAnalysis.GLTheoremA.T1428

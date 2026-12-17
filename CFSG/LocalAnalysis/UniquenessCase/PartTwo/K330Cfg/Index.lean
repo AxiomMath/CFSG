@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.Generic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

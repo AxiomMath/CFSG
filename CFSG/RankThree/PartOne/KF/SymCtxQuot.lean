@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.SymCtx
 public import CFSG.RankThree.PartOne.KF.CentralQuot
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -101,7 +102,7 @@ theorem ofCentralQuot (SM : SymCtx p n K (⊤ : Subgroup M) T) (q : M →* P) (h
     intro l m hm hl σ hσ
     refine MulEquiv.ext fun f => ?_
     obtain ⟨d, rfl⟩ := tor.surjective f
-    rw [congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     have h1 : l * Fl (tor d) * l⁻¹ = Fl (tor (symAct p K σ d)) := by
       apply hε.eq_of_map_eq
@@ -110,7 +111,7 @@ theorem ofCentralQuot (SM : SymCtx p n K (⊤ : Subgroup M) T) (q : M →* P) (h
       · exact hFlexp _
       · rw [map_mul, map_mul, map_inv, hl, hrel, hrel]
         have h2 := congrArg (fun x : T => (x : M)) (DFunLike.congr_fun hσ (SM.tor d))
-        simp only [congr_apply_tor] at h2
+        simp only [congr_apply_mk] at h2
         have h3 : m * (SM.tor d : M) * m⁻¹ = (SM.tor (symAct p K σ d) : M) := h2
         rw [← map_inv, ← map_mul, ← map_mul, h3]
     exact congrArg (fun x : ↥L => (x : G)) h1

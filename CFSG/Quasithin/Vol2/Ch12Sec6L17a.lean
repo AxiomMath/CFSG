@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2Syl
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2Stmts
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,34 +20,6 @@ namespace S126T2
 section PGroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_of_inf_normalizer_le {R Q : Subgroup G} (hR : IsPGroup 2 ↥R) (hQR : Q ≤ R)
-    (hN : R ⊓ Subgroup.normalizer (Q : Set G) ≤ Q) : Q = R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  have hlt : Q.subgroupOf R < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hne (le_antisymm hQR ?_)
-    exact Subgroup.subgroupOf_eq_top.1 h
-  have : Group.IsNilpotent ↥R := hR.isNilpotent
-  have hU := Group.normalizerCondition_of_isNilpotent (Q.subgroupOf R) hlt
-  obtain ⟨x, hx, hxQ⟩ := IsConcreteLE.exists_of_lt hU
-  apply hxQ
-  have hxN : (x : G) ∈ Subgroup.normalizer (Q : Set G) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      have h1 : (⟨y, hQR hy⟩ : ↥R) ∈ Q.subgroupOf R := hy
-      have h2 := (Subgroup.mem_normalizer_iff.1 hx _).1 h1
-      exact h2
-    · intro hy
-      have hyR : y ∈ R := by
-        have h1 : x⁻¹ * (x * y * x⁻¹) * x ∈ R :=
-          R.mul_mem (R.mul_mem (R.inv_mem x.2) (hQR hy)) x.2
-        simpa [mul_assoc] using h1
-      have h1 : x * (⟨y, hyR⟩ : ↥R) * x⁻¹ ∈ Q.subgroupOf R := hy
-      exact (Subgroup.mem_normalizer_iff.1 hx _).2 h1
-  exact hN ⟨x.2, hxN⟩
 
 end PGroup
 
@@ -95,7 +68,7 @@ theorem Rsec_eq_Rv (h1222 : Stmt12_2_2) (hD2 : Lemma12_6_4_5) {F : Frame126 T L 
     CFSG.QuasithinUnique.IsSylowTwoOf.eq_of_le hTvM (le_inf hC.tv_le hTvM.1) inf_le_right
       (hS2.to_le inf_le_left)
   have hRvR' : Rv T L v ≤ Rsec L Kv S v := hRvR ▸ inf_le_left
-  refine (eq_of_inf_normalizer_le (R := Rsec L Kv S v) (Q := Rv T L v) (hS2.to_le hRS) hRvR'
+  refine (eq_of_inf_normalizer_le (A := Rsec L Kv S v) (Q := Rv T L v) (hS2.to_le hRS) hRvR'
     ?_).symm
   rintro r ⟨hrR, hrN⟩
   have hrT : r ∈ Tv T v := hSM ▸ ⟨hRS hrR, hN hrN, hSG (hRS hrR)⟩

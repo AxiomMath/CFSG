@@ -183,7 +183,7 @@ theorem _root_.CFSG.IsExtraspecialPGroup.exists_centralizer_eq_prod (hQ : IsExtr
     have : Nat.card Φ.ker ≤ 2 := hZ ▸ Subgroup.card_le_of_le hle
     omega
   have hext : IsExtraspecialPGroup 2 ↥Φ.ker := by
-    refine CFSG.RankThree.PartOne.PlaneCommuting.isExtraspecialPGroup_of_pairing
+    refine Quasithin.RonanF95.isExtraspecial_of_pairing
       (hQ.1.to_subgroup _) (Z := (center Q).subgroupOf Φ.ker) ?_ ?_ ?_ ?_ ?_ hnab
     · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hcZ).toEquiv]; exact hZ
     · intro x hx

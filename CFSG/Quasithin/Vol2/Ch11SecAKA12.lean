@@ -30,7 +30,7 @@ theorem delta_fix [Finite K] [Finite W] (hf : IsCoord (linModelNat (StatedSp 2 K
   constructor
   · intro h
     refine hfix u fun x hx => ?_
-    rw [h x ((mem_pCoreOf_iff' _ x).mpr hx), mul_inv_cancel]
+    rw [h x ((S1421NS.val_mem_pCoreOf_two_iff_mem_pCore_two _ x).mpr hx), mul_inv_cancel]
     exact one_mem Z
   · intro hu s hs
     exact Ch11.SecS.C11P9A.fix_gammaW_one hf hZ g s (Subgroup.map_subtype_le _ hs) u hu
@@ -48,7 +48,7 @@ theorem delta_line [Finite K] [Finite W] (hf : IsCoord (linModelNat (StatedSp 2 
         R ≤ Ch11.SecA.stabW U → U = hf.pre (gmapSp g (spPlane K)).toAddSubgroup := by
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   intro R hR hRP U h1U hU3 hidx hRU
-  rw [eq_of_isSylowTwoOf_le hR hRP hPΓ hP2] at hRU
+  rw [H13.F431.AG.eq_of_le_of_isSylowTwoOf hR hRP hPΓ hP2] at hRU
   have hZU : Z ≤ U := (hf.le_pre _).trans h1U
   have hZU₁ : Z.relIndex (hf.pre (gmapSp g (spLine K)).toAddSubgroup) = Nat.card K := by
     rw [← hf.card_img, hf.img_pre, ← card_spLine (K := K), ← card_gmapSp g (spLine K)]

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,19 +36,6 @@ theorem uc22s218_rhoK_mk (L : Subgroup G) (K : Subgroup ↥L) [K.Characteristic]
     (m : ↥(normalizer (L : Set G))) (x : ↥L) :
     uc22s218_rhoK L K m (QuotientGroup.mk x) =
       QuotientGroup.mk (Subgroup.normalizerMonoidHom L m x) := rfl
-
-omit [Finite G] in
-theorem uc22s218_map_subtype_subgroupOf (L : Subgroup G) (K : Subgroup ↥L) :
-    (K.map L.subtype).subgroupOf L = K :=
-  Subgroup.comap_map_eq_self_of_injective L.subtype_injective K
-
-omit [Finite G] in
-theorem uc22s218_le_normalizer_map_subtype (L : Subgroup G) (K : Subgroup ↥L) [K.Normal] :
-    L ≤ normalizer ((K.map L.subtype : Subgroup G) : Set G) := by
-  have h : ((K.map L.subtype).subgroupOf L).Normal := by
-    rw [uc22s218_map_subtype_subgroupOf]
-    infer_instance
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le K)).1 h
 
 omit [Finite G] in
 theorem uc22s218_normalizer_le_normalizer_map_subtype (L : Subgroup G) (K : Subgroup ↥L)
@@ -179,7 +167,7 @@ theorem uc22s218_exists_pair_of_kernel_elem {L M : Subgroup G} (hLM : L ≤ M)
   obtain ⟨β, hβc, hβ⟩ := uc22s218_exists_lift_centralizer hML K hpK hxM hxo hρ _ hcop
   have hβinj : Function.Injective β := fun a b hab =>
     Subtype.ext ((hβ a).symm.trans ((congrArg (QuotientGroup.mk' K) hab).trans (hβ b)))
-  have hyP : y ∈ E₀ ⊔ zpowers y := mem_sup_right (Subgroup.mem_zpowers y)
+  have hyP : y ∈ E₀ ⊔ zpowers y := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   have hE₀P : E₀ ≤ E₀ ⊔ zpowers y := le_sup_left
   let χ : ↥E₀ →* G := (L.subtype.comp β).comp (Subgroup.inclusion hE₀P)
   have hχinj : Function.Injective χ :=

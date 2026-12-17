@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8Phi
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7M1
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23CtBase
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -46,7 +49,7 @@ theorem mem_pCoreOf_of_conj_comm {M : Subgroup Q} {x : Q} (hxM : x ∈ M) (hx2 :
         = m₁ * (x * ((m₁⁻¹ * m₂) * x * (m₁⁻¹ * m₂)⁻¹)) * m₁⁻¹ := by group
       _ = m₁ * (((m₁⁻¹ * m₂) * x * (m₁⁻¹ * m₂)⁻¹) * x) * m₁⁻¹ := by rw [h]
       _ = m₂ * x * m₂⁻¹ * (m₁ * x * m₁⁻¹) := by group
-  have hNc := F7I.closure_comm hXc
+  have hNc := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hXc
   have hN2 : ∀ y ∈ N, y * y = 1 := by
     intro y hy
     induction hy using Subgroup.closure_induction with
@@ -110,7 +113,7 @@ theorem pCoreOf_normal {M : Subgroup Q} (hMn : M.Normal) : (pCoreOf 2 M).Normal 
     have := hMn.conj_mem _ hh g⁻¹
     have e : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
     rwa [e] at this
-  have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have := Holt.General.NoRelevant.normalizer_le_normalizer_map
     (CFSG.Open.pCore 2 ↥M) hg
   exact (Subgroup.mem_normalizer_iff.mp this x).mp hx
 
@@ -253,7 +256,7 @@ theorem p23E8PhiAE_of_comm (hU : P23E8UEComm n) : P23E8PhiAE n := by
     have hx2 : ((c : Y) * u * (c : Y)⁻¹) * (c * u * c⁻¹) = 1 := by
       calc ((c : Y) * u * (c : Y)⁻¹) * (c * u * c⁻¹) = c * (u * u) * c⁻¹ := by group
         _ = 1 := by rw [hd.hu2, mul_one]; simp
-    obtain ⟨k, hk⟩ := T3Core.exists_conj_of_mul_mem_odd hd.hu2 hx2 hodd
+    obtain ⟨k, hk⟩ := exists_conj_eq_of_odd hd.hu2 hx2 hodd
     have hgO : (u * ((c : Y) * u * (c : Y)⁻¹)) ^ k ∈ oddCoreOf C := (oddCoreOf C).pow_mem hO1 k
     have hgC : (u * ((c : Y) * u * (c : Y)⁻¹)) ^ k ∈ C := oddCoreOf_le_self C hgO
     refine ⟨⟨_, C.inv_mem hgC⟩ * c, ?_, ?_⟩
@@ -370,7 +373,7 @@ theorem p23E8PhiAE_of_comm (hU : P23E8UEComm n) : P23E8PhiAE n := by
         = γ * (ee * ((γ⁻¹ * δ) * ee * (γ⁻¹ * δ)⁻¹)) * γ⁻¹ := by group
       _ = γ * (((γ⁻¹ * δ) * ee * (γ⁻¹ * δ)⁻¹) * ee) * γ⁻¹ := by rw [h]
       _ = (δ * ee * δ⁻¹) * (γ * ee * γ⁻¹) := by group
-  apply F7I.closure_comm
+  apply GH74.GLS.Stage2.Signalizer.Odd87.closure_comm
   rintro _ ⟨x, ⟨c, hcC, hx⟩, rfl⟩ _ ⟨y, ⟨d, hdC, hy⟩, rfl⟩
   have ex : x = ⟨c, hcC⟩ * ⟨e, heC⟩ * ⟨c, hcC⟩⁻¹ := Subtype.ext (by rw [hx, one_mul]; rfl)
   have ey : y = ⟨d, hdC⟩ * ⟨e, heC⟩ * ⟨d, hdC⟩⁻¹ := Subtype.ext (by rw [hy, one_mul]; rfl)

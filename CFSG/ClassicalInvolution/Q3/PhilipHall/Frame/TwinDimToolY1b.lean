@@ -57,7 +57,7 @@ theorem e_not_mem_sup (hc : P23Cfg n Y R S t K' W u e g) : e ∉ tightCore R ⊔
     have := hQ.2.2 _ (sup_le hQ.1 (Subgroup.zpowers_le.mpr he)) hpg le_sup_left
     rw [← this]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers e)
-  obtain ⟨a, ha, b, hb, hab0⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc' heQ
+  obtain ⟨a, ha, b, hb, hab0⟩ := ModelFacts.TG3.mem_sup_of_commutes hc' heQ
   have hab : e = a * b := hab0.symm
   have hbr : ∀ r ∈ R₁, b * r = r * b := fun r hr => (hc' r hr b hb).symm
   have hac : ∀ r ∈ R₁, a * r = r * a := by
@@ -159,7 +159,7 @@ theorem B_natCard (hc : P23Cfg n Y R S t K' W u e g) :
   have hinf : Subgroup.closure ({u, t} : Set Y) ⊓ Subgroup.zpowers e = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases T7A.eq_one_or_eq_of_mem_zpowers he2 hx.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two he2 hx.2 with h1 | h1
     · rw [h1]
       exact Subgroup.one_mem _
     · exfalso
@@ -172,7 +172,7 @@ theorem B_natCard (hc : P23Cfg n Y R S t K' W u e g) :
         · exact Subgroup.mem_sup_left hz.mem
       rw [← h1]
       exact hle hx.1
-  have hN := T7A.card_sup_mul_card_inf (T7A.le_normalizer_of_commutes hcomm)
+  have hN := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (T7A.le_normalizer_of_commutes hcomm)
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, he2, hD.1, mul_one] at hN
   rw [hcl, sup_comm, hN]
   norm_num

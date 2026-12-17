@@ -361,7 +361,7 @@ theorem Λ_conj_base (hD : m = 9 → H.Disj) {l' : G} (hl' : l' ∈ B.M₀) {x' 
       H.cent B.M₀ B.hM₀ B.α₀ B.hα₀ true B.hα₀O B.hlab₀ σ hσα _ hl'
     have hcommP : mkQ m (ofPerm (σ : Equiv.Perm (Fin m))) * x' =
         x' * mkQ m (ofPerm (σ : Equiv.Perm (Fin m))) :=
-      ofPerm_comm_memBar B.hα₀ true hσα x' hx'M
+      ofPerm_comm_bar B.hα₀ true hσα x' hx'M
     have hx'ν : conjSub x' (altAct σ (memBar β hβ e)) =
         altAct σ (conjSub x' (memBar β hβ e)) :=
       conjSub_comm_conjSub hcommP.symm _

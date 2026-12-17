@@ -14,7 +14,6 @@ public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.BkL27K
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -28,12 +27,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -43,365 +40,27 @@ public import CFSG.RankThree.GroupTheory.SteinbergCEPrimeDimScalarCentralizer
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Quasithin.Background.BlueprintB2Frattini
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic.BurnsideJ27J28StabLeComm
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Milestones.ASVolI.J2
+import CFSG.Shared.Quasithin.Recognition.RuTypeDefs
 
 public section
 
 namespace CFSG.ASVolI
 
 open CFSG.Open
-
-theorem burnsideJ27_quotEquiv_conj {G : Type} [Group G] {C₁ C₂ A₁ A₂ : Subgroup G} (l : G)
-    (hC : ∀ x : G, x ∈ C₂ ↔ l⁻¹ * x * l ∈ C₁) (hA : ∀ x : G, x ∈ A₂ ↔ l⁻¹ * x * l ∈ A₁)
-    [(A₁.subgroupOf C₁).Normal] [(A₂.subgroupOf C₂).Normal] :
-    Nonempty ((↥C₁ ⧸ A₁.subgroupOf C₁) ≃* (↥C₂ ⧸ A₂.subgroupOf C₂)) := by
-  let e : ↥C₁ ≃* ↥C₂ :=
-    { toFun := fun x => ⟨l * x * l⁻¹, (hC _).mpr (by simp [mul_assoc])⟩
-      invFun := fun y => ⟨l⁻¹ * y * l, (hC _).mp y.2⟩
-      left_inv := fun x => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun y => Subtype.ext (by simp [mul_assoc])
-      map_mul' := fun a b => Subtype.ext (by simp [mul_assoc]) }
-  refine ⟨QuotientGroup.congr (A₁.subgroupOf C₁) (A₂.subgroupOf C₂) e ?_⟩
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_subgroupOf] at hx
-    refine (hA _).mpr ?_
-    show l⁻¹ * (l * (x : G) * l⁻¹) * l ∈ A₁
-    simpa [mul_assoc] using hx
-  · intro hy
-    refine ⟨e.symm y, Subgroup.mem_subgroupOf.mpr ((hA _).mp hy), e.apply_symm_apply y⟩
-
-theorem burnsideJ27_mem_conjClass_iff {G : Type} [Group G] (z x : G) :
-    x ∈ CFSG.ASVolI.ChIJK.conjClass z ↔ IsConj z x := by
-  rw [isConj_iff]
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨g⁻¹, by group⟩
-  · rintro ⟨c, rfl⟩
-    exact ⟨c⁻¹, by group⟩
-
-theorem burnsideJ27_mem_conjugate {G : Type*} [Group G] {H : Subgroup G} {g y : G} :
-    y ∈ CFSG.conjugate H g ↔ g * y * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_apply]
-
-theorem burnsideJ27_conjugate_conjugate {G : Type*} [Group G] (A : Subgroup G) (g h : G) :
-    CFSG.conjugate (CFSG.conjugate A g) h = CFSG.conjugate A (g * h) := by
-  ext y
-  rw [burnsideJ27_mem_conjugate, burnsideJ27_mem_conjugate, burnsideJ27_mem_conjugate]
-  have : g * (h * y * h⁻¹) * g⁻¹ = (g * h) * y * (g * h)⁻¹ := by group
-  rw [this]
-
-theorem burnsideJ27_conjugate_one {G : Type*} [Group G] (A : Subgroup G) :
-    CFSG.conjugate A 1 = A := by
-  ext y
-  rw [burnsideJ27_mem_conjugate]
-  simp
-
-theorem burnsideJ27_card_conjugate {G : Type*} [Group G] (A : Subgroup G) (g : G) :
-    Nat.card (CFSG.conjugate A g) = Nat.card A := by
-  unfold CFSG.conjugate
-  exact Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-theorem burnsideJ27_conjugate_le {G : Type*} [Group G] {A N : Subgroup G} {g : G} (hA :
-    A ≤ N)
-    (hg : g ∈ N) : CFSG.conjugate A g ≤ N := by
-  intro y hy
-  rw [burnsideJ27_mem_conjugate] at hy
-  have h1 := N.mul_mem (N.mul_mem (N.inv_mem hg) (hA hy)) hg
-  simpa [mul_assoc] using h1
-
-theorem burnsideJ27_normalizer_conjugate {G : Type*} [Group G] (A : Subgroup G) (g : G) :
-    Subgroup.normalizer ((CFSG.conjugate A g : Subgroup G) : Set G) =
-      CFSG.conjugate (Subgroup.normalizer (A : Set G)) g := by
-  ext y
-  rw [burnsideJ27_mem_conjugate, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h a
-    have := h (g⁻¹ * a * g)
-    rw [burnsideJ27_mem_conjugate, burnsideJ27_mem_conjugate] at this
-    have e : g * (y * (g⁻¹ * a * g) * y⁻¹) * g⁻¹ = (g * y * g⁻¹) * a * (g * y * g⁻¹)⁻¹ := by group
-    simpa [e, mul_assoc] using this
-  · intro h a
-    rw [burnsideJ27_mem_conjugate, burnsideJ27_mem_conjugate]
-    have := h (g * a * g⁻¹)
-    have e : g * (y * a * y⁻¹) * g⁻¹ = (g * y * g⁻¹) * (g * a * g⁻¹) * (g * y * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact this
-
-theorem burnsideJ27_centralizer_conjugate {G : Type*} [Group G] (A : Subgroup G) (g : G) :
-    Subgroup.centralizer ((CFSG.conjugate A g : Subgroup G) : Set G) =
-      CFSG.conjugate (Subgroup.centralizer (A : Set G)) g := by
-  ext y
-  rw [burnsideJ27_mem_conjugate, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h a ha
-    have h1 := h (g⁻¹ * a * g) (by
-      rw [SetLike.mem_coe, burnsideJ27_mem_conjugate]
-      have e : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-      rw [e]; exact ha)
-    have e : g * (g⁻¹ * a * g * y) * g⁻¹ = g * (y * (g⁻¹ * a * g)) * g⁻¹ := by rw [h1]
-    calc a * (g * y * g⁻¹) = g * (g⁻¹ * a * g * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * a * g)) * g⁻¹ := e
-      _ = g * y * g⁻¹ * a := by group
-  · intro h a ha
-    rw [SetLike.mem_coe, burnsideJ27_mem_conjugate] at ha
-    have h1 := h (g * a * g⁻¹) ha
-    calc a * y = g⁻¹ * (g * a * g⁻¹ * (g * y * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * y * g⁻¹ * (g * a * g⁻¹)) * g := by rw [h1]
-      _ = y * a := by group
-
-theorem burnsideJ27_exists_conj_of_card {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact
-    p.Prime]
-    (hK : ¬ p ^ 2 ∣ Nat.card K) {A A' : Subgroup K} (hA : Nat.card A = p)
-    (hA' : Nat.card A' = p) : ∃ g : K, A' = CFSG.conjugate A g⁻¹ := by
-  have key : ∀ {C : Subgroup K}, Nat.card C = p → ∃ P : Sylow p K, (P : Subgroup K) = C := by
-    intro C hC
-    have hp : IsPGroup p C := IsPGroup.of_card (n := 1) (by simpa using hC)
-    have hidx : ¬ p ∣ C.index := by
-      intro hd
-      apply hK
-      rw [← Subgroup.card_mul_index C, hC, pow_two]
-      exact Nat.mul_dvd_mul_left p hd
-    exact ⟨hp.toSylow hidx, rfl⟩
-  obtain ⟨P, hP⟩ := key hA
-  obtain ⟨P', hP'⟩ := key hA'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K P P'
-  refine ⟨g, ?_⟩
-  rw [← hP', ← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def, ← hP]
-  unfold CFSG.conjugate
-  simp only [inv_inv]
-  rfl
-
-theorem burnsideJ27_conj_in_subgroup {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {N B B' : Subgroup G} (hN : ¬ p ^ 2 ∣ Nat.card N) (hB : Nat.card B = p)
-    (hB' : Nat.card B' = p) (hBN : B ≤ N) (hBN' : B' ≤ N) :
-    ∃ n ∈ N, B' = CFSG.conjugate B n⁻¹ := by
-  have e1 : Nat.card (B.subgroupOf N) = p := by
-    rw [← hB]; exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBN).toEquiv
-  have e2 : Nat.card (B'.subgroupOf N) = p := by
-    rw [← hB']; exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBN').toEquiv
-  obtain ⟨n, hn⟩ := burnsideJ27_exists_conj_of_card hN e1 e2
-  refine ⟨(n : G), n.2, ?_⟩
-  ext y
-  rw [burnsideJ27_mem_conjugate]
-  constructor
-  · intro hy
-    have hyN : y ∈ N := hBN' hy
-    have h1 : (⟨y, hyN⟩ : N) ∈ B'.subgroupOf N := hy
-    rw [hn, burnsideJ27_mem_conjugate, Subgroup.mem_subgroupOf] at h1
-    simpa using h1
-  · intro hy
-    have hyN : y ∈ N := by
-      have : (n : G)⁻¹ * y * ((n : G)⁻¹)⁻¹ ∈ B := hy
-      have hb : (n : G)⁻¹ * y * ((n : G)⁻¹)⁻¹ ∈ N := hBN this
-      have := N.mul_mem (N.mul_mem n.2 hb) (N.inv_mem n.2)
-      simpa [mul_assoc] using this
-    have h1 : (⟨y, hyN⟩ : N) ∈ CFSG.conjugate (B.subgroupOf N) n⁻¹ := by
-      rw [burnsideJ27_mem_conjugate]
-      exact hy
-    rw [← hn] at h1
-    exact h1
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_L1_eq {G : Type} [Group G] [Finite G] {L V T : Subgroup G}
-    (h : RuType G L V T) (M : CFSG.Quasithin.RuType.RuDataM G) (hML : M.L = L)
-    (hMT : M.T = h.sylowT) :
-    L1Ru L T = CFSG.GorensteinWalter.pResidualOf M.LT1 2 := by
-  have hZ : ZRu T = CFSG.Quasithin.RuType.ruZ M.T := by
-    rw [hMT]; exact h.ZRu_eq_ruZ
-  have h1 : Subgroup.centralizer (ZRu T : Set G) ⊓ L = M.LT1 := by
-    rw [hZ, ← hML, inf_comm]
-    exact M.L_inf_H
-  unfold L1Ru
-  rw [h1]
-  rfl
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_L1_le {G : Type} [Group G] [Finite G] {L V T : Subgroup G}
-    (h : RuType G L V T) (M : CFSG.Quasithin.RuType.RuDataM G) (hML : M.L = L)
-    (hMT : M.T = h.sylowT) : L1Ru L T ≤ L := by
-  rw [burnsideJ27_L1_eq h M hML hMT]
-  exact (CFSG.GorensteinWalter.pResidualOf_le _ _).trans (hML ▸ M.LT1_le_L)
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_B_le_L1 {G : Type} [Group G] [Finite G] {L V T : Subgroup G}
-    (h : RuType G L V T) (M : CFSG.Quasithin.RuType.RuDataM G) (hML : M.L = L)
-    (hMT : M.T = h.sylowT) : M.B ≤ L1Ru L T := by
-  rw [burnsideJ27_L1_eq h M hML hMT, Subgroup.zpowers_le]
-  refine CFSG.GorensteinWalter.mem_pResidualOf_of_order_coprime _ 2 Nat.prime_two ?_ ?_
-  · have : (M.bel : G) ∈ M.L ⊓ CFSG.Quasithin.RuType.ruH M.T := ⟨M.bel.2, M.bel_mem_H⟩
-    rwa [M.L_inf_H] at this
-  · rw [M.orderOf_bel]; norm_num
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_card_L1 {G : Type} [Group G] [Finite G] {L V T : Subgroup G}
-    (h : RuType G L V T) (M : CFSG.Quasithin.RuType.RuDataM G) (hML : M.L = L)
-    (hMT : M.T = h.sylowT) : 3 ∣ Nat.card (L1Ru L T) ∧ ¬ 9 ∣ Nat.card (L1Ru L T) := by
-  constructor
-  · have := Subgroup.card_dvd_of_le (burnsideJ27_B_le_L1 h M hML hMT)
-    rwa [M.card_B] at this
-  · intro hd
-    have h1 : Nat.card (L1Ru L T) ∣ Nat.card M.LT1 :=
-      Subgroup.card_dvd_of_le (by
-        rw [burnsideJ27_L1_eq h M hML hMT]
-        exact CFSG.GorensteinWalter.pResidualOf_le _ _)
-    rw [M.card_LT1] at h1
-    have := hd.trans h1
-    norm_num at this
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_step_B {G : Type} [Group G] [Finite G] {L V T : Subgroup G}
-    (h : RuType G L V T) (M : CFSG.Quasithin.RuType.RuDataM G) (hML : M.L = L)
-    (hMT : M.T = h.sylowT) {B : Subgroup G} (hB : IsSylowIn 3 B (L1Ru L T)) :
-    ∃ x ∈ L1Ru L T, B = CFSG.conjugate M.B x⁻¹ := by
-  obtain ⟨hBle, hBp, hBidx⟩ := hB
-  obtain ⟨h3, h9⟩ := burnsideJ27_card_L1 h M hML hMT
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have hcardB : Nat.card B = 3 := by
-    obtain ⟨k, hk⟩ := hBp.exists_card_eq
-    have hmul := Subgroup.card_mul_index (B.subgroupOf (L1Ru L T))
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBle).toEquiv, hk] at hmul
-    rcases k with _ | _ | k
-    · exact absurd (by rw [← hmul, pow_zero, one_mul] at h3; exact h3) hBidx
-    · simpa using hk
-    · exact absurd (by rw [← hmul]; exact Dvd.dvd.mul_right ⟨3 ^ k, by ring⟩ _) h9
-  exact burnsideJ27_conj_in_subgroup (p := 3) (N := L1Ru L T) (B := M.B) (B' := B)
-    (fun hd => h9 (by simpa using hd)) M.card_B hcardB (burnsideJ27_B_le_L1 h M hML hMT) hBle
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_reduce_aux {G : Type} [Group G] [Finite G] {L V T : Subgroup G}
-    (h : RuType G L V T) (M : CFSG.Quasithin.RuType.RuDataM G) (hML : M.L = L)
-    (hMT : M.T = h.sylowT) {B B7 : Subgroup G} (hB : IsSylowIn 3 B (L1Ru L T))
-    (hB7L : B7 ≤ L) (hB7 : Nat.card B7 = 7) (hBN : B ≤ Subgroup.normalizer (B7 : Set G)) :
-    ∃ x ∈ L, B = CFSG.conjugate M.B x⁻¹ ∧ B7 = CFSG.conjugate M.B7 x⁻¹ := by
-  obtain ⟨x₁, hx₁X, hBx₁⟩ := burnsideJ27_step_B h M hML hMT hB
-  have hXL := burnsideJ27_L1_le h M hML hMT
-  have hx₁L : x₁ ∈ L := hXL hx₁X
-  have hBL : B ≤ L := hB.1.trans hXL
-  have hB3 : Nat.card B = 3 := by rw [hBx₁, burnsideJ27_card_conjugate, M.card_B]
-  have hB7M : M.B7 ≤ L := hML ▸ (Subgroup.zpowers_le.mpr M.cel.2)
-  have hBM : M.B ≤ Subgroup.normalizer (M.B7 : Set G) := by
-    rw [Subgroup.zpowers_le]
-    exact CFSG.Quasithin.RuType.mem_normalizer_of_conj_mem fun y hy => by
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      exact M.bel_conj_cel k
-  set C := CFSG.conjugate M.B7 x₁⁻¹ with hC
-  have hCL : C ≤ L := burnsideJ27_conjugate_le hB7M (L.inv_mem hx₁L)
-  have hCc : Nat.card C = 7 := by rw [hC, burnsideJ27_card_conjugate, M.card_B7]
-  have hBC : B ≤ Subgroup.normalizer (C : Set G) := by
-    rw [hC, burnsideJ27_normalizer_conjugate, hBx₁]
-    exact Subgroup.map_mono hBM
-  have hL49 : ¬ 7 ^ 2 ∣ Nat.card L := by
-    rw [← hML, M.card_L]; norm_num
-  have hL9 : ∀ N : Subgroup G, N ≤ L → ¬ 3 ^ 2 ∣ Nat.card N := fun N hN hd => by
-    have := hd.trans (Subgroup.card_dvd_of_le hN)
-    rw [← hML, M.card_L] at this
-    norm_num at this
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  obtain ⟨g, hgL, hg⟩ := burnsideJ27_conj_in_subgroup (p := 7) (N := L) (B := C) (B' := B7)
-    hL49 hCc hB7 hCL hB7L
-  have hB2 : CFSG.conjugate B g⁻¹ ≤ Subgroup.normalizer (B7 : Set G) := by
-    rw [hg, burnsideJ27_normalizer_conjugate]
-    exact Subgroup.map_mono hBC
-  have hB2L : CFSG.conjugate B g⁻¹ ≤ L := burnsideJ27_conjugate_le hBL (L.inv_mem hgL)
-  have hNL : Subgroup.normalizer (B7 : Set G) ⊓ L ≤ L := inf_le_right
-  obtain ⟨n, hn, hBn⟩ := burnsideJ27_conj_in_subgroup (p := 3)
-    (N := Subgroup.normalizer (B7 : Set G) ⊓ L) (B := B) (B' := CFSG.conjugate B g⁻¹)
-    (hL9 _ hNL) hB3 (by rw [burnsideJ27_card_conjugate, hB3]) (le_inf hBN hBL) (le_inf hB2 hB2L)
-  have hnN : n ∈ Subgroup.normalizer (B7 : Set G) := hn.1
-  have hnL : n ∈ L := hn.2
-  refine ⟨n⁻¹ * g * x₁, ?_, ?_, ?_⟩
-  · exact L.mul_mem (L.mul_mem (L.inv_mem hnL) hgL) hx₁L
-  · have e : (n⁻¹ * g * x₁)⁻¹ = x₁⁻¹ * (g⁻¹ * n) := by group
-    rw [e, ← burnsideJ27_conjugate_conjugate, ← hBx₁, ← burnsideJ27_conjugate_conjugate, hBn,
-      burnsideJ27_conjugate_conjugate, inv_mul_cancel, burnsideJ27_conjugate_one]
-  · have e : (n⁻¹ * g * x₁)⁻¹ = x₁⁻¹ * (g⁻¹ * n) := by group
-    rw [e, ← burnsideJ27_conjugate_conjugate, ← hC, ← burnsideJ27_conjugate_conjugate, ← hg]
-    ext y
-    rw [burnsideJ27_mem_conjugate]
-    exact Subgroup.mem_normalizer_iff.mp hnN y
-
-theorem burnsideJ27_conjugate_inf {G : Type*} [Group G] (A B : Subgroup G) (g : G) :
-    CFSG.conjugate (A ⊓ B) g = CFSG.conjugate A g ⊓ CFSG.conjugate B g := by
-  ext y
-  simp only [burnsideJ27_mem_conjugate, Subgroup.mem_inf]
-
-theorem burnsideJ27_conjugate_sup {G : Type*} [Group G] (A B : Subgroup G) (g : G) :
-    CFSG.conjugate (A ⊔ B) g = CFSG.conjugate A g ⊔ CFSG.conjugate B g := by
-  unfold CFSG.conjugate
-  exact Subgroup.map_sup _ _ _
-
-theorem burnsideJ27_cen_conjugate {G : Type*} [Group G] (s g : G) :
-    Subgroup.centralizer ({g⁻¹ * s * g} : Set G) =
-      CFSG.conjugate (Subgroup.centralizer ({s} : Set G)) g := by
-  ext y
-  rw [burnsideJ27_mem_conjugate, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * y * g⁻¹ * s = g * (y * (g⁻¹ * s * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * s * g) * y) * g⁻¹ := by rw [h]
-      _ = s * (g * y * g⁻¹) := by group
-  · intro h
-    calc y * (g⁻¹ * s * g) = g⁻¹ * ((g * y * g⁻¹) * s) * g := by group
-      _ = g⁻¹ * (s * (g * y * g⁻¹)) * g := by rw [h]
-      _ = (g⁻¹ * s * g) * y := by group
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_S0_conjugate {G : Type} [Group G] {L B7 : Subgroup G} {g : G} (hg :
-    g ∈ L) :
-    S0Ru L (CFSG.conjugate B7 g) = CFSG.conjugate (S0Ru L B7) g := by
-  unfold S0Ru SRu
-  have hS : CFSG.conjugate (pCoreOf 2 L) g = pCoreOf 2 L := by
-    ext y
-    rw [burnsideJ27_mem_conjugate]
-    exact (Subgroup.mem_normalizer_iff.mp
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hg) y).symm
-  rw [burnsideJ27_conjugate_inf, hS, burnsideJ27_centralizer_conjugate]
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_reduce (hSt : CFSG.Quasithin.RuType.StUniqueStatement) {G : Type}
-    [Group G]
-    [Finite G] {L V T : Subgroup G} (h : RuType G L V T) {B B7 : Subgroup G}
-    (hB : IsSylowIn 3 B (L1Ru L T)) (hB7L : B7 ≤ L) (hB7 : Nat.card B7 = 7)
-    (hBN : B ≤ Subgroup.normalizer (B7 : Set G)) :
-    ∃ (M : CFSG.Quasithin.RuType.RuDataM G) (g : G), M.L = L ∧ M.T = h.sylowT ∧ g ∈ L ∧
-      B = CFSG.conjugate M.B g ∧ B7 = CFSG.conjugate M.B7 g := by
-  obtain ⟨M, hML, hMT⟩ := h.exists_ruDataM hSt
-  obtain ⟨x, hxL, hBx, hB7x⟩ := burnsideJ27_reduce_aux h M hML hMT hB hB7L hB7 hBN
-  exact ⟨M, x⁻¹, hML, hMT, L.inv_mem hxL, hBx, hB7x⟩
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_z_eq {G : Type} [Group G] [Finite G] {L V T : Subgroup G}
-    (h : RuType G L V T) (M : CFSG.Quasithin.RuType.RuDataM G) (hMT : M.T = h.sylowT) {z : G}
-    (hz : Subgroup.zpowers z = ZRu T) : z = M.z := by
-  have hZ : ZRu T = CFSG.Quasithin.RuType.ruZ M.T := by
-    rw [hMT]; exact h.ZRu_eq_ruZ
-  have hzmem : z ∈ CFSG.Quasithin.RuType.ruZ M.T := by
-    rw [← hZ, ← hz]; exact Subgroup.mem_zpowers z
-  rcases M.mem_Z_iff.mp hzmem with h1 | h1
-  · exfalso
-    have hmz : M.z ∈ ZRu T := by rw [hZ]; exact M.z_mem_Z
-    rw [← hz, h1, Subgroup.zpowers_one_eq_bot, Subgroup.mem_bot] at hmz
-    exact M.z_ne_one hmz
-  · exact h1
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_isSylowIn_conjugate {G : Type} [Group G] {p : ℕ} {B X : Subgroup G}
-    (g : G)
-    (h : IsSylowIn p B X) : IsSylowIn p (CFSG.conjugate B g) (CFSG.conjugate X g) := by
-  obtain ⟨hle, hp, hidx⟩ := h
-  refine ⟨Subgroup.map_mono hle, hp.of_equiv (Subgroup.equivMapOfInjective B
-    (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective), ?_⟩
-  have := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom) B X
-    (MulAut.conj g⁻¹).injective
-  unfold Subgroup.relIndex at this
-  unfold CFSG.conjugate
-  rwa [this]
 
 open CFSG.ASVolI.ChIJK in
 theorem burnsideJ27_reduce_H (hSt : CFSG.Quasithin.RuType.StUniqueStatement) {G : Type} [Group G]
@@ -410,19 +69,19 @@ theorem burnsideJ27_reduce_H (hSt : CFSG.Quasithin.RuType.StUniqueStatement) {G 
     (hBN : B ≤ Subgroup.normalizer (B7 : Set G)) :
     ∃ (M : CFSG.Quasithin.RuType.RuDataM G) (g : G), M.L = L ∧ M.T = h.sylowT ∧ g ∈ L ∧
       g ∈ HRu T ∧ B = CFSG.conjugate M.B g ∧ B7 = CFSG.conjugate M.B7 g := by
-  obtain ⟨M, g, hML, hMT, hgL, hBg, hB7g⟩ := burnsideJ27_reduce hSt h hB hB7L hB7 hBN
+  obtain ⟨M, g, hML, hMT, hgL, hBg, hB7g⟩ := burnsideJ4_reduce hSt h hB hB7L hB7 hBN
   refine ⟨M, g, hML, hMT, hgL, ?_, hBg, hB7g⟩
   have hH : HRu T = CFSG.Quasithin.RuType.ruH M.T := by
     rw [hMT]; exact h.HRu_eq_ruH
   have hBH : B ≤ CFSG.Quasithin.RuType.ruH M.T := by
     refine hB.1.trans ?_
-    rw [burnsideJ27_L1_eq h M hML hMT]
+    rw [burnsideJ4_L1_eq h M hML hMT]
     exact (CFSG.GorensteinWalter.pResidualOf_le _ _).trans M.LT1_le_H
   rw [hH, M.mem_H_iff_comm]
   have hV' : g * M.z * g⁻¹ ∈ CFSG.Quasithin.RuType.ruV M.L :=
     M.toRuData.conj_mem_V (hML ▸ hgL) M.z_mem_V
   have hb₁ : g⁻¹ * (M.bel : G) * g ∈ B := by
-    rw [hBg, burnsideJ27_mem_conjugate]
+    rw [hBg, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have e : g * (g⁻¹ * (M.bel : G) * g) * g⁻¹ = M.bel := by group
     rw [e]; exact Subgroup.mem_zpowers _
   have hb₁z : g⁻¹ * (M.bel : G) * g * M.z = M.z * (g⁻¹ * (M.bel : G) * g) :=
@@ -504,7 +163,7 @@ theorem burnsideJ27_KRu_eq {G : Type} [Group G] [Finite G] {L V T : Subgroup G}
   obtain ⟨hN, e, -⟩ := hex
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ((QRu T).subgroupOf (KRu T))
-  rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.RuType.card_subgroupOf_of_le hQK, hQ,
+  rw [Nat.card_congr e.toEquiv, GH74.GLS.TwoThin.card_subgroupOf_eq hQK, hQ,
     M.toRuData.card_Q] at h1
   have hSL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F4) = 60 := by
     let : Fintype F4 := Fintype.ofFinite _
@@ -518,7 +177,7 @@ theorem burnsideJ27_KRu_eq {G : Type} [Group G] [Finite G] {L V T : Subgroup G}
   rw [hSL] at h1
   have h2 : Nat.card M.K * 2 = Nat.card (CFSG.Quasithin.RuType.ruH M.T) := by
     have h3 := Subgroup.card_mul_index (M.K.subgroupOf (CFSG.Quasithin.RuType.ruH M.T))
-    rw [CFSG.Quasithin.RuType.card_subgroupOf_of_le M.K_le_H, hKi] at h3
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq M.K_le_H, hKi] at h3
     exact h3
   rw [M.toRuData.card_H] at h2
   omega
@@ -531,7 +190,7 @@ theorem burnsideJ27_LBRu_le {G : Type} [Group G] (B : Subgroup G) :
 open CFSG.ASVolI.ChIJK in
 theorem burnsideJ27_mem_conjClass_conj_iff {G : Type} [Group G] (s g x : G) :
     x ∈ conjClass (g⁻¹ * s * g) ↔ IsConj s x := by
-  rw [burnsideJ27_mem_conjClass_iff]
+  rw [burnsideJ1_mem_conjClass_iff]
   constructor
   · intro h
     exact (isConj_iff.mpr ⟨g⁻¹, by group⟩ : IsConj s (g⁻¹ * s * g)).trans h
@@ -544,7 +203,7 @@ theorem burnsideJ27_part9 {G : Type} [Group G] [Finite G]
     ∀ i ∈ involutionsOf (Subgroup.centralizer ((CFSG.conjugate M.B g : Subgroup G) : Set G)),
       i ∈ conjClass M.z := by
   rintro i ⟨hi, hi2, hi1⟩
-  rw [burnsideJ27_centralizer_conjugate, burnsideJ27_mem_conjugate] at hi
+  rw [burnsideJ4_centralizer_conjugate, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hi
   have hx2 : (g * i * g⁻¹) ^ 2 = 1 := by rw [conj_pow, hi2]; group
   have hx1 : g * i * g⁻¹ ≠ 1 := fun h => hi1 (by
     have : i = g⁻¹ * (g * i * g⁻¹) * g := by group
@@ -567,10 +226,10 @@ theorem burnsideJ27_part4 {G : Type} [Group G] [Finite G]
   refine ⟨?_, ?_⟩
   · rintro i ⟨-, hi2, hi1⟩
     rcases hcl i hi2 hi1 with h | h
-    · exact Or.inr ((burnsideJ27_mem_conjClass_iff _ _).mpr h)
+    · exact Or.inr ((burnsideJ1_mem_conjClass_iff _ _).mpr h)
     · exact Or.inl ((burnsideJ27_mem_conjClass_conj_iff s g i).mpr h)
   · intro hmem
-    rw [burnsideJ27_mem_conjClass_iff] at hmem
+    rw [burnsideJ1_mem_conjClass_iff] at hmem
     exact hnz (hmem.trans (isConj_iff.mpr ⟨g, by group⟩))
 
 open CFSG.ASVolI.ChIJK in
@@ -593,69 +252,7 @@ theorem burnsideJ27_part8bc {G : Type} [Group G] [Finite G]
     obtain ⟨-, hK, hQ⟩ := M.lemma_J27_8 hs hs1 hxH hx
     exact ⟨hK, hQ⟩
 
-theorem burnsideJ27_sylow5_cyclic {G : Type} [Group G] [Finite G]
-    (M : CFSG.Quasithin.RuType.RuDataM G) {B5 : Subgroup G}
-    (hB5 : CFSG.ASVolI.ChIJK.IsSylowIn 5 B5 (CFSG.Quasithin.RuType.ruH M.T)) :
-    ∃ b ∈ CFSG.Quasithin.RuType.ruH M.T, orderOf b = 5 ∧ B5 = Subgroup.zpowers b := by
-  obtain ⟨hle, hp, hidx⟩ := hB5
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨n, hn⟩ := hp.exists_card_eq
-  have hmul := Subgroup.card_mul_index (B5.subgroupOf (CFSG.Quasithin.RuType.ruH M.T))
-  rw [CFSG.Quasithin.RuType.card_subgroupOf_of_le hle, hn, M.toRuData.card_H] at hmul
-  have hn1 : n = 1 := by
-    rcases n with _ | _ | n
-    · exfalso
-      apply hidx
-      rw [pow_zero, one_mul] at hmul
-      rw [hmul]
-      norm_num
-    · rfl
-    · exfalso
-      have h25 : (5 : ℕ) ^ 2 ∣ 2 ^ 11 * 120 :=
-        (pow_dvd_pow 5 (by omega : 2 ≤ n + 1 + 1)).trans (Dvd.intro _ hmul)
-      norm_num at h25
-  subst hn1
-  have hcard : Nat.card B5 = 5 := by rw [hn]; norm_num
-  have hnt : Nontrivial B5 := Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)
-  obtain ⟨⟨b, hbB⟩, hb1⟩ := exists_ne (1 : B5)
-  have hb1' : b ≠ 1 := fun h => hb1 (Subtype.ext h)
-  have hord : orderOf b = 5 := by
-    have h1 : orderOf b ∣ 5 := by
-      have := Subgroup.orderOf_dvd_natCard B5 hbB
-      rwa [hcard] at this
-    rcases (Nat.dvd_prime (by norm_num)).mp h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hb1'
-    · exact h
-  refine ⟨b, hle hbB, hord, ?_⟩
-  symm
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hbB) ?_
-  rw [Nat.card_zpowers, hord, hcard]
-
 end Cert17
-
-theorem burnsideJ27_conjugate_self {G : Type} [Group G] {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) : CFSG.conjugate X g = X := by
-  ext y
-  rw [burnsideJ27_mem_conjugate]
-  exact (Subgroup.mem_normalizer_iff.mp hg y).symm
-
-theorem burnsideJ27_conjugate_commutator {G : Type} [Group G] (A B : Subgroup G) (g : G) :
-    CFSG.conjugate ⁅A, B⁆ g = ⁅CFSG.conjugate A g, CFSG.conjugate B g⁆ := by
-  unfold CFSG.conjugate
-  exact Subgroup.map_commutator _ _ _
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_isSylowTwoIn_of_sylow {G : Type} [Group G] [Finite G] {C D : Subgroup G}
-    (hle : D ≤ C) (h : ∃ P : Sylow 2 ↥C, (P : Subgroup ↥C) = D.subgroupOf C) :
-    IsSylowTwoIn D C := by
-  obtain ⟨P, hP⟩ := h
-  refine ⟨hle, ?_, ?_⟩
-  · have h1 : IsPGroup 2 ↥(D.subgroupOf C) := by
-      rw [← hP]
-      exact P.isPGroup
-    exact h1.of_equiv (Subgroup.subgroupOfEquivOfLe hle)
-  · rw [← hP]
-    exact P.not_dvd_index
 
 section Cert17
 
@@ -670,28 +267,28 @@ theorem burnsideJ27_part10 {G : Type} [Group G] [Finite G]
       (Subgroup.centralizer ({g⁻¹ * s * g} : Set G)) := by
   obtain ⟨hA, hP⟩ := M.lemma_J27_10 hs hs1
   have hSL : CFSG.conjugate (CFSG.Quasithin.RuType.ruS M.L) g = CFSG.Quasithin.RuType.ruS M.L :=
-    burnsideJ27_conjugate_self (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M.L hgL)
+    CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M.L hgL)
   have hHH : CFSG.conjugate (CFSG.Quasithin.RuType.ruH M.T) g =
       CFSG.Quasithin.RuType.ruH M.T := by
-    refine burnsideJ27_conjugate_self ?_
+    refine CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer ?_
     exact Subgroup.le_normalizer hgH
   have hcen : Subgroup.centralizer ({g⁻¹ * s * g} : Set G) =
-      CFSG.conjugate (Subgroup.centralizer ({s} : Set G)) g := burnsideJ27_cen_conjugate s g
+      CFSG.conjugate (Subgroup.centralizer ({s} : Set G)) g := Asc75.centralizer_singleton_conj s g
   have e1 : S0Ru M.L (CFSG.conjugate M.B7 g) = CFSG.conjugate M.S0 g :=
-    burnsideJ27_S0_conjugate hgL
+    burnsideJ4_S0_conjugate hgL
   have e2 : SRu M.L ⊓ Subgroup.centralizer ({g⁻¹ * s * g} : Set G) =
       CFSG.conjugate (CFSG.Quasithin.RuType.ruS M.L ⊓ Subgroup.centralizer ({s} : Set G)) g := by
-    rw [burnsideJ27_conjugate_inf, hSL, hcen]
+    rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hSL, hcen]
     rfl
   have e3 : CFSG.Quasithin.RuType.ruH M.T ⊓ Subgroup.centralizer ({g⁻¹ * s * g} : Set G) =
       CFSG.conjugate (CFSG.Quasithin.RuType.ruH M.T ⊓ Subgroup.centralizer ({s} : Set G)) g := by
-    rw [burnsideJ27_conjugate_inf, hHH, hcen]
+    rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hHH, hcen]
   refine ⟨?_, ?_⟩
-  · rw [e1, e2, e3, ← burnsideJ27_conjugate_commutator, ← burnsideJ27_conjugate_sup, hA]
+  · rw [e1, e2, e3, ← LocalAnalysis.UniquenessCase.UC22.InS3.UC49.Ctx49.irred_conjugate_comm, ← SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, hA]
   · have h1 : IsSylowTwoIn (CFSG.Quasithin.RuType.ruH M.T ⊓ Subgroup.centralizer ({s} : Set G))
         (Subgroup.centralizer ({s} : Set G)) :=
-      burnsideJ27_isSylowTwoIn_of_sylow inf_le_right hP
-    have h2 := burnsideJ27_isSylowIn_conjugate (p := 2) g h1
+      burnsideJ3b_isSylowTwoIn_of_sylow inf_le_right hP
+    have h2 := burnsideJ4_isSylowIn_conjugate (p := 2) g h1
     rw [← e3, ← hcen] at h2
     exact h2
 
@@ -732,7 +329,7 @@ theorem burnsideJ27_part56 {G : Type} [Group G] [Finite G]
         Nat.card ↥(pCoreOf 5 (Subgroup.centralizer (B5 : Set G))) = 5 ^ 3 ∧
         ∀ g : G, ¬ IsSylowIn 5 (CFSG.conjugate B5 g) (LBRu (CFSG.conjugate M.B g0)) := by
   intro B5 hB5
-  obtain ⟨b, hbH, hb5, rfl⟩ := burnsideJ27_sylow5_cyclic M hB5
+  obtain ⟨b, hbH, hb5, rfl⟩ := burnsideJ7_sylow5_cyclic M hB5
   obtain ⟨hP, -, hGeq, -, ⟨eT⟩⟩ := CFSG.Quasithin.RuType.RuDataM.lemma_J27_5 (M := M) hbH hb5
   rw [CFSG.Quasithin.RuType.centralizer_zpowers_eq, ← burnsideJ27_P5_eq hP]
   refine ⟨?_, ⟨eT⟩, hP, ?_⟩
@@ -744,12 +341,12 @@ theorem burnsideJ27_part56 {G : Type} [Group G] [Finite G]
         Subgroup.centralizer ((CFSG.conjugate M.B g0 : Subgroup G) : Set G) :=
       hg.1.trans (burnsideJ27_LBRu_le _)
     have hmem : g⁻¹ * b * g ∈ CFSG.conjugate (Subgroup.zpowers b) g := by
-      rw [burnsideJ27_mem_conjugate]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       have e : g * (g⁻¹ * b * g) * g⁻¹ = b := by group
       rw [e]
       exact Subgroup.mem_zpowers b
     have h1 := hle hmem
-    rw [burnsideJ27_centralizer_conjugate, burnsideJ27_mem_conjugate] at h1
+    rw [burnsideJ4_centralizer_conjugate, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at h1
     apply CFSG.Quasithin.RuType.RuDataM.lemma_J27_6 (M := M) hbH hb5 (g0 * g⁻¹)
     have e : g0 * g⁻¹ * b * (g0 * g⁻¹)⁻¹ = g0 * (g⁻¹ * b * g) * g0⁻¹ := by group
     rw [e]
@@ -758,18 +355,6 @@ theorem burnsideJ27_part56 {G : Type} [Group G] [Finite G]
 end Cert17
 
 section Cert15
-
-theorem burnsideJ27_normal_centralizer {G : Type} [Group G] (B : Subgroup G) :
-    (B.subgroupOf (Subgroup.centralizer (B : Set G))).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hx ⊢
-  have hc := Subgroup.mem_centralizer_iff.mp g.2 x hx
-  have e : ((g * x * g⁻¹ : ↥(Subgroup.centralizer (B : Set G))) : G) = x := by
-    simp only [Subgroup.coe_mul, InvMemClass.coe_inv]
-    rw [← hc]
-    group
-  rw [e]
-  exact hx
 
 section Cert110
 
@@ -783,16 +368,16 @@ theorem burnsideJ27_part2 {G : Type} [Group G] [Finite G]
           (Subgroup.centralizer ((CFSG.conjugate M.B g : Subgroup G) : Set G)) ≃*
         ↥(CFSG.Blueprint.NativeSporadic.M11 ⊓
           MulAction.stabilizer (Equiv.Perm (Fin 11)) (0 : Fin 11))) := by
-  have hN1 := burnsideJ27_normal_centralizer (CFSG.conjugate M.B g)
+  have hN1 := subgroupOf_centralizer_normal (CFSG.conjugate M.B g)
   refine ⟨hN1, ?_⟩
   obtain ⟨e1⟩ := M.lemma_J27_2
   obtain ⟨e2⟩ := burnsideJ27_quotEquiv_conj (C₁ := Subgroup.centralizer (M.B : Set G))
     (C₂ := Subgroup.centralizer ((CFSG.conjugate M.B g : Subgroup G) : Set G))
     (A₁ := M.B) (A₂ := CFSG.conjugate M.B g) g⁻¹
     (fun x => by
-      rw [burnsideJ27_centralizer_conjugate, burnsideJ27_mem_conjugate, inv_inv])
+      rw [burnsideJ4_centralizer_conjugate, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv])
     (fun x => by
-      rw [burnsideJ27_mem_conjugate, inv_inv])
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv])
   have e3 : ↥CFSG.QuasithinUnique.A6Models.m10 ≃*
       ↥(CFSG.Blueprint.NativeSporadic.M11 ⊓
         MulAction.stabilizer (Equiv.Perm (Fin 11)) (0 : Fin 11)) :=
@@ -820,9 +405,9 @@ theorem burnsideJ27_part3 {G : Type} [Group G] [Finite G]
     (C₂ := Subgroup.normalizer ((CFSG.conjugate M.B g : Subgroup G) : Set G))
     (A₁ := M.B) (A₂ := CFSG.conjugate M.B g) g⁻¹
     (fun x => by
-      rw [burnsideJ27_normalizer_conjugate, burnsideJ27_mem_conjugate, inv_inv])
+      rw [GH74.Uniqueness.normalizer_conjugate, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv])
     (fun x => by
-      rw [burnsideJ27_mem_conjugate, inv_inv])
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv])
   obtain ⟨-, ψ, -, -⟩ := CFSG.QuasithinUnique.Unc25K1.A6Model.exists_pslEquiv
   have e3 : ↥CFSG.QuasithinUnique.A6Models.autA6 ≃* MulAut ↥(alternatingGroup (Fin 6)) :=
     CFSG.QuasithinUnique.Unc25K1.A6Model.conjEquiv.trans (MulAut.congr ψ)
@@ -1137,7 +722,7 @@ theorem burnsideJ27_T0c_aut : ∀ a ∈ burnsideJ27_T0c, a ∈ Core.autL := by
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
 theorem burnsideJ27_T0_le_aut : burnsideJ27_T0 ≤ A6Models.autA6 := by
   intro x hx
-  obtain ⟨y, hy, hyx⟩ := CFSG.Quasithin.RuType.AutA6.exists_of_mem_autL
+  obtain ⟨y, hy, hyx⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code
     (burnsideJ27_T0c_aut _ hx)
   rw [← code_injective hyx]
   exact hy
@@ -1190,7 +775,7 @@ theorem burnsideJ27_trans : ∀ e ∈ burnsideJ27_E0, e ≠ 1 → ∃ k ∈ A6Mo
   intro e he he1
   rcases burnsideJ27_Kc_check _ he with h | ⟨c, -, hcaut, hconj, hnorm⟩
   · exact absurd (by apply code_injective; rw [h, code_one]) he1
-  obtain ⟨y, hy, hyc⟩ := CFSG.Quasithin.RuType.AutA6.exists_of_mem_autL hcaut
+  obtain ⟨y, hy, hyc⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code hcaut
   refine ⟨y, hy, fun x hx => ?_, ?_⟩
   · obtain ⟨x', hx', hxx⟩ := hnorm _ hx
     have hx'perm : ∃ x'' ∈ burnsideJ27_E0perms, code x'' = x' := by
@@ -1270,7 +855,7 @@ theorem burnsideJ27_m10_le_aut : A6Models.m10 ≤ A6Models.autA6 := by
   rcases hg with rfl | rfl | rfl | rfl
   · exact psl29_le_autA6 Out21.A6.tAdd_mem_psl29
   · exact psl29_le_autA6 Out21.A6.tSq_mem_psl29
-  · exact psl29_le_autA6 Out21.A6.tInv_mem_psl29
+  · exact psl29_le_autA6 A6Fusion.tInv_mem
   · exact Out21.A6.tMulFrob_mem_autA6
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
@@ -1446,7 +1031,7 @@ theorem burnsideJ27_GT1 (hab : ∀ x y : R, x * y = y * x) (hexp : ∀ x : R, x 
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have : Finite (MulAut R) :=
     Finite.of_injective (fun f : MulAut R => (f : R → R)) DFunLike.coe_injective
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3) (n := 3) hab hexp
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 3) (n := 3) hab hexp
     (by rw [hcard]; norm_num)
   have hAut : Nat.card (MulAut R) = 11232 := by
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
@@ -1510,7 +1095,7 @@ theorem burnsideJ27_GT1 (hab : ∀ x y : R, x * y = y * x) (hexp : ∀ x : R, x 
   obtain ⟨P⟩ : Nonempty (Sylow 13 ↥Γ) := inferInstance
   have hP13 : Nat.card P = 13 := by
     have hfac : (Nat.card Γ).factorization 13 = 1 := by
-      rw [hΓ13, Nat.factorization_mul (by norm_num) hs0, Finsupp.add_apply,
+      rw [hΓ13, Nat.factorization_mul (by norm_num) hs0, add_apply,
         Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd h13s]
     rw [Sylow.card_eq_multiplicity, hfac]
     norm_num
@@ -1654,13 +1239,6 @@ end Main
 section GT2
 
 variable {G : Type} [Group G] [Finite G]
-
-open scoped Pointwise in
-attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent instCommGroupOfIsSimpleGroupOfIsNilpotent in
-omit [Finite G] in
-theorem burnsideJ27_mem_map_conj {g x : G} {X : Subgroup G} :
-    x ∈ X.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ X := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 open scoped Pointwise in
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent instCommGroupOfIsSimpleGroupOfIsNilpotent in
@@ -2005,13 +1583,13 @@ theorem burnsideJ27_LBRu_conj {G : Type} [Group G] (B : Subgroup G) (g : G) :
   ext x
   have hC : ∀ x : G, x ∈ Subgroup.centralizer ((CFSG.conjugate B g : Subgroup G) : Set G) ↔
       g * x * g⁻¹ ∈ Subgroup.centralizer (B : Set G) := fun x => by
-    rw [burnsideJ27_centralizer_conjugate, burnsideJ27_mem_conjugate]
+    rw [burnsideJ4_centralizer_conjugate, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   let e := burnsideJ27_conjEquiv (X₁ := Subgroup.centralizer ((CFSG.conjugate B g :
     Subgroup G) : Set G)) (X₂ := Subgroup.centralizer (B : Set G)) g (fun y => by
       rw [hC]
       have : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
       rw [this])
-  rw [burnsideJ27_mem_conjugate]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   unfold LBRu
   constructor
   · intro hx
@@ -2216,7 +1794,7 @@ theorem burnsideJ27_exists_T :
 open CFSG.Quasithin.RuType CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
 theorem burnsideJ27_exists_zlift :
     ∃ z : M.GP, (z : G) ∈ M.GB ∧ (z : G) * z = 1 ∧ burnsideJ27_Phi M e z = A6Models.tInv := by
-  have hmem : A6Models.tInv ∈ A6Models.psl29 := Out21.A6.tInv_mem_psl29
+  have hmem : A6Models.tInv ∈ A6Models.psl29 := A6Fusion.tInv_mem
   obtain ⟨z0, hz0⟩ := burnsideJ27_Phi_surj M e (psl29_le_autA6 hmem)
   have hz0GB : (z0 : G) ∈ M.GB := burnsideJ27_mem_GB_of_psl M e z0 (hz0 ▸ hmem)
   have hsq : z0 * z0 ∈ (burnsideJ27_Phi M e).ker := by
@@ -2441,7 +2019,7 @@ theorem burnsideJ27_R0_not_comm :
     norm_num
   obtain ⟨e1, he1, he11, hf1⟩ := burnsideJ27_f0_fix
   obtain ⟨e2, he2, he21, hf2⟩ := burnsideJ27_f0z_fix
-  have hζ : A6Models.tInv ∈ A6Models.psl29 := Out21.A6.tInv_mem_psl29
+  have hζ : A6Models.tInv ∈ A6Models.psl29 := A6Fusion.tInv_mem
   have hf0aut : burnsideJ27_f0 ∈ A6Models.autA6 := s6_le_autA6 burnsideJ27_f0_mem_s6
   have hzm : A6Models.tInv ∈ A6Models.m10 := Out21.A6.psl29_le_m10 hζ
   have hfz0 : burnsideJ27_f0 * A6Models.tInv ∈ A6Models.autA6 :=
@@ -2773,27 +2351,13 @@ theorem burnsideJ27_part1 (g : G) :
   rw [burnsideJ27_LBRu_conj]
   exact burnsideJ27_isHatCover_of_equiv
     (burnsideJ27_conjEquiv (X₁ := LBRu M.B) (X₂ := CFSG.conjugate (LBRu M.B) g) g⁻¹
-      (fun y => by rw [burnsideJ27_mem_conjugate, inv_inv]))
+      (fun y => by rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]))
     (by
       have h := burnsideJ27_isHatCover_NXG M
       rw [← burnsideJ27_LBRu_eq M] at h
       exact h)
 
 end N18
-
-open CFSG.Quasithin.RuType CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
-theorem burnsideJ27_norm_inv {X : Type*} [Group X] (S : Subgroup X) [Finite S] {k : X}
-    (h : ∀ x ∈ S, k * x * k⁻¹ ∈ S) : ∀ x ∈ S, k⁻¹ * x * k ∈ S := by
-  have hle : S.map (MulAut.conj k).toMonoidHom ≤ S := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have heq : S.map (MulAut.conj k).toMonoidHom = S :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj k).injective])
-  intro x hx
-  rw [← heq] at hx
-  obtain ⟨y, hy, rfl⟩ := hx
-  simpa [MulAut.conj_apply, mul_assoc] using hy
 
 section Class
 
@@ -3058,20 +2622,6 @@ theorem burnsideJ27_part11 :
 
 end Class
 
-theorem burnsideJ27_center_map {X X' : Type*} [Group X] [Group X'] (κ : X ≃* X') :
-    (Subgroup.center X).map κ.toMonoidHom = Subgroup.center X' := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro hx y
-    have := hx (κ.symm y)
-    have h2 := congrArg κ this
-    simpa using h2
-  · intro hx y
-    have := hx (κ y)
-    have h2 := congrArg κ.symm this
-    simpa using h2
-
 open CFSG.ASVolI.ChIJK in
 theorem burnsideJ27_induces_transp_conj {G : Type} [Group G] {X : Subgroup G} {g i : G}
     (h : InducesTranspositionOn i (CFSG.conjugate X g)) :
@@ -3079,12 +2629,12 @@ theorem burnsideJ27_induces_transp_conj {G : Type} [Group G] {X : Subgroup G} {g
   obtain ⟨hnorm, e', τ, hτ, hrel⟩ := h
   let κ : ↥X ≃* ↥(CFSG.conjugate X g) :=
     burnsideJ27_conjEquiv (X₁ := X) (X₂ := CFSG.conjugate X g) g⁻¹
-      (fun y => by rw [burnsideJ27_mem_conjugate, inv_inv])
+      (fun y => by rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv])
   let eQ : ↥X ⧸ Subgroup.center ↥X ≃*
       ↥(CFSG.conjugate X g) ⧸ Subgroup.center ↥(CFSG.conjugate X g) :=
-    QuotientGroup.congr _ _ κ (burnsideJ27_center_map κ)
+    QuotientGroup.congr _ _ κ (center_map_mulEquiv κ)
   refine ⟨?_, eQ.trans e', τ, hτ, ?_⟩
-  · rw [burnsideJ27_normalizer_conjugate, burnsideJ27_mem_conjugate] at hnorm
+  · rw [GH74.Uniqueness.normalizer_conjugate, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hnorm
     exact hnorm
   · intro n n' hnn
     have hκ : ∀ x : ↥X, ((κ x : ↥(CFSG.conjugate X g)) : G) = g⁻¹ * x * g := fun x => by
@@ -3106,12 +2656,12 @@ theorem burnsideJ27_induces_diag_conj {G : Type} [Group G] {X : Subgroup G} {g i
   obtain ⟨hnorm, e', M, hM, hrel⟩ := h
   let κ : ↥X ≃* ↥(CFSG.conjugate X g) :=
     burnsideJ27_conjEquiv (X₁ := X) (X₂ := CFSG.conjugate X g) g⁻¹
-      (fun y => by rw [burnsideJ27_mem_conjugate, inv_inv])
+      (fun y => by rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv])
   let eQ : ↥X ⧸ Subgroup.center ↥X ≃*
       ↥(CFSG.conjugate X g) ⧸ Subgroup.center ↥(CFSG.conjugate X g) :=
-    QuotientGroup.congr _ _ κ (burnsideJ27_center_map κ)
+    QuotientGroup.congr _ _ κ (center_map_mulEquiv κ)
   refine ⟨?_, eQ.trans e', M, hM, ?_⟩
-  · rw [burnsideJ27_normalizer_conjugate, burnsideJ27_mem_conjugate] at hnorm
+  · rw [GH74.Uniqueness.normalizer_conjugate, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hnorm
     exact hnorm
   · intro n n' hnn
     have hκ : ∀ x : ↥X, ((κ x : ↥(CFSG.conjugate X g)) : G) = g⁻¹ * x * g := fun x => by
@@ -3153,22 +2703,22 @@ theorem burnsideJ27_swap_five : ∀ a : Equiv.Perm (Fin 6), a ^ 5 = 1 → a ≠ 
       exact absurd (a.injective h0) hxy
   obtain ⟨hax, hay⟩ := hx
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) (σ := a)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) (σ := a)
     (by rw [pow_one]; exact ha5)
-  have h2 : 2 ≤ a.supportᶜ.card := by
+  have h2 : 2 ≤ a.supportFinsetᶜ.card := by
     rw [← Finset.card_pair hxy]
     refine Finset.card_le_card fun z hz => ?_
     rw [Finset.mem_insert, Finset.mem_singleton] at hz
-    rw [Finset.mem_compl, Equiv.Perm.notMem_support]
+    rw [Finset.mem_compl, Equiv.Perm.notMem_supportFinset_iff]
     rcases hz with rfl | rfl
     · exact hax
     · exact hay
-  have hcompl := Finset.card_compl a.support
-  have hle := Finset.card_le_univ a.support
+  have hcompl := Finset.card_compl a.supportFinset
+  have hle := Finset.card_le_univ a.supportFinset
   rw [Fintype.card_fin] at hcompl hle hmod
   unfold Nat.ModEq at hmod
-  have hsupp : a.support.card = 0 := by omega
-  exact ha1 (Equiv.Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp hsupp))
+  have hsupp : a.supportFinset.card = 0 := by omega
+  exact ha1 (Equiv.Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp hsupp))
 
 section Pic
 
@@ -3257,7 +2807,7 @@ theorem burnsideJ27_N7b {i : G} (hi2 : i ^ 2 = 1) (hi1 : i ≠ 1)
   obtain ⟨m, hm, hmν⟩ := AutA6.out_classes_d hνaut hν2 hνm hs6
   have hmaut : m ∈ A6Models.autA6 := burnsideJ27_m10_le_aut hm
   have hx5ps : x5 ∈ A6Models.psl29 :=
-    mul_mem (mul_mem Out21.A6.tAdd_mem_psl29 Out21.A6.tSq_mem_psl29) Out21.A6.tInv_mem_psl29
+    mul_mem (mul_mem Out21.A6.tAdd_mem_psl29 Out21.A6.tSq_mem_psl29) A6Fusion.tInv_mem
   set p : Equiv.Perm (Fin 10) := m⁻¹ * x5 * m with hp
   have hpps : p ∈ A6Models.psl29 := by
     have := psl29_normal _ (A6Models.autA6.inv_mem hmaut) _ hx5ps
@@ -3265,11 +2815,11 @@ theorem burnsideJ27_N7b {i : G} (hi2 : i ^ 2 = 1) (hi1 : i ≠ 1)
   have hp5 : p ^ 5 = 1 := by
     have h5 := conj_pow (a := m⁻¹) (b := x5) (i := 5)
     simp only [inv_inv] at h5
-    rw [hp, h5, x5_pow_five]
+    rw [hp, h5, CertificateChecks.Batch17010.x5_pow_five_2]
     group
   have hp1 : p ≠ 1 := by
     intro h1
-    apply x5_ne_one
+    apply CertificateChecks.Batch17010.x5_ne_one_3
     calc x5 = m * (m⁻¹ * x5 * m) * m⁻¹ := by group
       _ = 1 := by rw [← hp, h1]; group
   have hν_eq : ν = m⁻¹ * AutA6.dInv * m := by rw [← hmν]; group
@@ -3599,71 +3149,6 @@ private theorem burnsideJ27_j28_cubic_check : ∀ t ∈ burnsideJ27_j28_cubicDat
 
 open CFSG.ASVolI.ChIJK in
 open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_nilp_conj : ∀ A : Matrix (Fin 3) (Fin 3) (ZMod 2), A.trace = 0 → A * A = 0 →
-    A ≠ 0 → ∃ g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), SL3.IsRow0 (stAct g A) := by
-  intro A h1 h2 h3
-  obtain ⟨t, ht, hA⟩ := burnsideJ27_j28_nilp_cover A h1 h2 h3
-  obtain ⟨hdet, hconj, hrow⟩ := burnsideJ27_j28_nilp_check t ht
-  rw [← burnsideJ27_j28_mat_dec_enc A, ← hA]
-  have hg : (burnsideJ27_j28_matDec t.2.1).det = 1 := by rw [Matrix.det_fin_three]; exact hdet
-  refine ⟨⟨_, hg⟩, ?_⟩
-  rw [burnsideJ27_j28_stAct_of_mul (g := ⟨_, hg⟩) hconj]
-  exact hrow
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_cubic_conj : ∀ A : Matrix (Fin 3) (Fin 3) (ZMod 2), A * A * A + A + 1 = 0 →
-    ∃ g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), stAct g A ∈ SL3.fixC0List := by
-  intro A h1
-  obtain ⟨t, ht, hA⟩ := burnsideJ27_j28_cubic_cover A h1
-  obtain ⟨hdet, hconj, hfix⟩ := burnsideJ27_j28_cubic_check t ht
-  rw [← burnsideJ27_j28_mat_dec_enc A, ← hA]
-  have hg : (burnsideJ27_j28_matDec t.2.1).det = 1 := by rw [Matrix.det_fin_three]; exact hdet
-  refine ⟨⟨_, hg⟩, ?_⟩
-  rw [burnsideJ27_j28_stAct_of_mul (g := ⟨_, hg⟩) hconj]
-  exact hfix
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_card_E :
-    Fintype.card {A : Matrix (Fin 3) (Fin 3) (ZMod 2) //
-      A.trace = 0 ∧ (A * A = 0 ∨ A * A * A + A + 1 = 0)} = 46 := by
-  decide +kernel
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_stAct_eq_iff (g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2))
-    (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) :
-    stAct g A = A ↔
-      (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A = A * (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
-  have h1 : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *
-      ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
-        1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel]
-    rfl
-  have h2 : ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
-      Matrix (Fin 3) (Fin 3) (ZMod 2)) * (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel]
-    rfl
-  unfold stAct
-  constructor
-  · intro h
-    calc (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A
-        = ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A *
-            ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
-              Matrix (Fin 3) (Fin 3) (ZMod 2))) * (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
-          rw [Matrix.mul_assoc _ _ (g : Matrix (Fin 3) (Fin 3) (ZMod 2)), h2, Matrix.mul_one]
-      _ = A * (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by rw [h]
-  · intro h
-    calc (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A *
-          ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2))
-        = A * (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *
-          ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
-            Matrix (Fin 3) (Fin 3) (ZMod 2)) := by rw [h]
-      _ = A := by rw [Matrix.mul_assoc, h1, Matrix.mul_one]
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
 private def burnsideJ27_j28_stabRepCodes : List ℕ := [10, 12, 17, 85]
 
 open CFSG.ASVolI.ChIJK in
@@ -3786,41 +3271,6 @@ private theorem burnsideJ27_j28_stab_card_conj (h : Matrix.SpecialLinearGroup (F
 
 open CFSG.ASVolI.ChIJK in
 open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_stab_le_comm :
-    ∀ A : Matrix (Fin 3) (Fin 3) (ZMod 2), A.trace = 0 → ¬ (A * A = 0 ∨ A * A * A + A + 1 = 0) →
-      Fintype.card {g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) //
-        (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A = A * (g : Matrix (Fin 3) (Fin 3) (ZMod 2))} ≤
-          6 := by
-  intro A h1 h2
-  obtain ⟨h, r, hr, hAR⟩ := burnsideJ27_j28_stab_reps_conj A h1 h2
-  rw [burnsideJ27_j28_stab_card_conj h hAR]
-  exact burnsideJ27_j28_stab_reps_card r hr
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_stab_le :
-    ∀ A : Matrix (Fin 3) (Fin 3) (ZMod 2), A.trace = 0 → ¬ (A * A = 0 ∨ A * A * A + A + 1 = 0) →
-      Fintype.card {g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) // stAct g A = A} ≤ 6 := by
-  intro A h1 h2
-  rw [Fintype.card_congr (Equiv.subtypeEquivRight fun g => burnsideJ27_j28_stAct_eq_iff g A)]
-  exact burnsideJ27_j28_stab_le_comm A h1 h2
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_dec_R0 : ∀ r : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), r ∈ SL3.R0 → r ≠ 1 →
-    Fintype.card {A : Matrix (Fin 3) (Fin 3) (ZMod 2) // A.trace = 0 ∧ stAct r A = A} = 16 ∧
-    (∀ A : Matrix (Fin 3) (Fin 3) (ZMod 2), A.trace = 0 → stAct r A = A →
-      ∃ B : Matrix (Fin 3) (Fin 3) (ZMod 2), B.trace = 0 ∧ stAct r B + B = A) ∧
-    Fintype.card {u : Fin 3 → ZMod 2 // natAct3 r u = u} = 4 := by
-  decide +kernel
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_U0_sq : ∀ u : SigmaL2F4, u ∈ Sigma.U0 → u ^ 2 = 1 := by
-  decide +kernel
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
 private def burnsideJ27_j28_t0 : SigmaL2F4 := ⟨⟨!![1, 1; 0, 1], by decide⟩, 1⟩
 
 open CFSG.ASVolI.ChIJK in
@@ -3829,203 +3279,7 @@ private theorem burnsideJ27_j28_sl_inv_conj_t0 : ∀ A : SigmaL2F4, A ^ 2 = 1 �
     A ≠ 1 → ∃ g : SigmaL2F4, g * A * g⁻¹ = burnsideJ27_j28_t0 := by
   decide +kernel
 
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_sl_inv_conj : ∀ A A' : SigmaL2F4, A ^ 2 = 1 → A.right = 1 → A ≠ 1 →
-    A' ^ 2 = 1 → A'.right = 1 → A' ≠ 1 → ∃ g : SigmaL2F4, g * A * g⁻¹ = A' := by
-  intro A A' h1 h2 h3 h1' h2' h3'
-  obtain ⟨g, hg⟩ := burnsideJ27_j28_sl_inv_conj_t0 A h1 h2 h3
-  obtain ⟨g', hg'⟩ := burnsideJ27_j28_sl_inv_conj_t0 A' h1' h2' h3'
-  refine ⟨g'⁻¹ * g, ?_⟩
-  calc g'⁻¹ * g * A * (g'⁻¹ * g)⁻¹ = g'⁻¹ * (g * A * g⁻¹) * g' := by group
-    _ = g'⁻¹ * (g' * A' * g'⁻¹) * g' := by rw [hg, hg']
-    _ = A' := by group
-
 section BurnsideJ28Cnt
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_sq_mul_V {G : Type} [Group G] [Finite G] (M : RuDataM G) {s v : G}
-    (hs : s ∈ ruS M.L) (hv : v ∈ ruV M.L) : (s * v) ^ 2 = s ^ 2 := by
-  have hc : s * v = v * s := M.V_comm_S hv hs
-  have hv2 : v * v = 1 := by rw [← pow_two]; exact M.sq_eq_one_of_V hv
-  calc (s * v) ^ 2 = s * (v * s) * v := by rw [pow_two]; group
-    _ = s * (s * v) * v := by rw [← hc]
-    _ = s * s * (v * v) := by group
-    _ = s ^ 2 := by rw [hv2, mul_one, pow_two]
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_zq_conj {G : Type} [Group G] [Finite G] (M : RuDataM G)
-    {A : Matrix (Fin 3) (Fin 3) (ZMod 2)}
-    (hA : ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd A ∧ (s : G) ^ 2 = 1)
-    (g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
-    ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd (stAct g A) ∧ (s : G) ^ 2 = 1 := by
-  obtain ⟨s, hs, hs2⟩ := hA
-  obtain ⟨l, rfl⟩ := M.θ_surj g
-  have hmem : (l : G) * s * (l : G)⁻¹ ∈ ruS M.L :=
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 M.L l.2) s).mp s.2
-  refine ⟨⟨_, hmem⟩, ?_, ?_⟩
-  · rw [M.χ_equiv l s ⟨_, hmem⟩ rfl, hs, toAdd_ofAdd]
-  · show ((l : G) * s * (l : G)⁻¹) ^ 2 = 1
-    rw [conj_pow, hs2]
-    group
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_card_inv_S {G : Type} [Group G] [Finite G] (M : RuDataM G) :
-    Nat.card {s : ruS M.L // (s : G) ^ 2 = 1} =
-      8 * Nat.card {A : Matrix (Fin 3) (Fin 3) (ZMod 2) //
-        A.trace = 0 ∧ ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd A ∧ (s : G) ^ 2 = 1} := by
-  classical
-  let P := {s : ruS M.L // (s : G) ^ 2 = 1}
-  let f : P → Matrix (Fin 3) (Fin 3) (ZMod 2) := fun s => Multiplicative.toAdd (M.χ s.1)
-  have hsum : Nat.card P = ∑ B : Matrix (Fin 3) (Fin 3) (ZMod 2), Nat.card {s : P // f s = B} := by
-    rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma]
-  have hχB : ∀ (B : Matrix (Fin 3) (Fin 3) (ZMod 2)) (s : {s : P // f s = B}),
-      M.χ s.1.1 = Multiplicative.ofAdd B := fun B s =>
-    calc M.χ s.1.1 = Multiplicative.ofAdd (Multiplicative.toAdd (M.χ s.1.1)) :=
-          (ofAdd_toAdd _).symm
-      _ = Multiplicative.ofAdd B := congrArg _ s.2
-  have hfib : ∀ B : Matrix (Fin 3) (Fin 3) (ZMod 2), Nat.card {s : P // f s = B} =
-      if (B.trace = 0 ∧ ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd B ∧ (s : G) ^ 2 = 1)
-        then 8 else 0 := by
-    intro B
-    by_cases hB : B.trace = 0 ∧ ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd B ∧ (s : G) ^ 2 = 1
-    · rw [ite_eq_left hB]
-      obtain ⟨-, s0, hs0, hs02⟩ := hB
-      rw [← M.toRuData.card_V]
-      have hmemV : ∀ s : {s : P // f s = B}, (s0 : G)⁻¹ * (s.1.1 : G) ∈ ruV M.L := by
-        intro s
-        have hk : s0⁻¹ * s.1.1 ∈ M.χ.ker := by
-          rw [MonoidHom.mem_ker, map_mul, map_inv, hχB B s, hs0]
-          exact inv_mul_cancel _
-        rw [M.χ_ker, Subgroup.mem_subgroupOf] at hk
-        exact hk
-      have hχV : ∀ v : ruV M.L, M.χ ⟨(v : G), M.toRuData.V_le_S v.2⟩ = 1 := by
-        intro v
-        have : (⟨(v : G), M.toRuData.V_le_S v.2⟩ : ruS M.L) ∈ M.χ.ker := by
-          rw [M.χ_ker, Subgroup.mem_subgroupOf]
-          exact v.2
-        exact this
-      refine Nat.card_congr
-        { toFun := fun s => ⟨(s0 : G)⁻¹ * (s.1.1 : G), hmemV s⟩
-          invFun := fun v => ⟨⟨s0 * ⟨v.1, M.toRuData.V_le_S v.2⟩, by
-              show ((s0 : G) * (v : G)) ^ 2 = 1
-              rw [burnsideJ27_j28_sq_mul_V M s0.2 v.2, hs02]⟩, by
-              show Multiplicative.toAdd (M.χ (s0 * ⟨v.1, M.toRuData.V_le_S v.2⟩)) = B
-              rw [map_mul, hχV v, mul_one, hs0, toAdd_ofAdd]⟩
-          left_inv := fun s => ?_
-          right_inv := fun v => ?_ }
-      · apply Subtype.ext
-        apply Subtype.ext
-        apply Subtype.ext
-        show (s0 : G) * ((s0 : G)⁻¹ * (s.1.1 : G)) = (s.1.1 : G)
-        group
-      · apply Subtype.ext
-        show (s0 : G)⁻¹ * ((s0 : G) * (v : G)) = (v : G)
-        group
-    · rw [ite_eq_right hB]
-      have : IsEmpty {s : P // f s = B} := ⟨fun s => hB ⟨by
-        have h := M.χ_trace s.1.1
-        rwa [show Multiplicative.toAdd (M.χ s.1.1) = B from s.2] at h, s.1.1, hχB B s, s.1.2⟩⟩
-      exact Nat.card_of_isEmpty
-  rw [hsum]
-  simp_rw [hfib]
-  rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, smul_eq_mul, mul_comm]
-  congr 1
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_stAct_mul (g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2))
-    (A B : Matrix (Fin 3) (Fin 3) (ZMod 2)) : stAct g (A * B) = stAct g A * stAct g B := by
-  have h : ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *
-      (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-  unfold stAct
-  calc (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * (A * B) *
-        ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2))
-      = (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A * (1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) * B *
-        ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
-        rw [Matrix.mul_one]; simp only [Matrix.mul_assoc]
-    _ = (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) * A *
-          (((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *
-            (g : Matrix (Fin 3) (Fin 3) (ZMod 2))) * B *
-        ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
-        rw [h]
-    _ = _ := by simp only [Matrix.mul_assoc]
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_stAct_one (g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
-    stAct g (1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) = 1 := by
-  unfold stAct
-  rw [Matrix.mul_one, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
-    Matrix.SpecialLinearGroup.coe_one]
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_stAct_zero (g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :
-    stAct g (0 : Matrix (Fin 3) (Fin 3) (ZMod 2)) = 0 := by
-  unfold stAct
-  simp
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_E_conj (g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2))
-    (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) (hA : A * A = 0 ∨ A * A * A + A + 1 = 0) :
-    stAct g A * stAct g A = 0 ∨ stAct g A * stAct g A * stAct g A + stAct g A + 1 = 0 := by
-  rcases hA with h | h
-  · left
-    rw [← burnsideJ27_j28_stAct_mul, h, burnsideJ27_j28_stAct_zero]
-  · right
-    have := congrArg (stAct g) h
-    rw [SL3.stAct_add, SL3.stAct_add, burnsideJ27_j28_stAct_mul, burnsideJ27_j28_stAct_mul,
-      burnsideJ27_j28_stAct_one, burnsideJ27_j28_stAct_zero] at this
-    exact this
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_row0_inv {G : Type} [Group G] [Finite G] (M : RuDataM G)
-    {B : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hB : IsTraceZero B) (hr : SL3.IsRow0 B) :
-    ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd B ∧ (s : G) ^ 2 = 1 := by
-  have hmem : ((M.sOf B : ruS M.L) : G) ∈ ruU M.L M.T := by
-    refine (M.mem_U_iff (M.sOf B).2).mpr ?_
-    have : M.χ ⟨((M.sOf B : ruS M.L) : G), (M.sOf B).2⟩ = Multiplicative.ofAdd B :=
-      M.χ_sOf hB
-    rw [this, toAdd_ofAdd]
-    exact hr
-  exact ⟨M.sOf B, M.χ_sOf hB, M.U_sq hmem⟩
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_fixC0_inv {G : Type} [Group G] [Finite G] (M : RuDataM G)
-    {B : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hB : B ∈ SL3.fixC0List) :
-    ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd B ∧ (s : G) ^ 2 = 1 := by
-  obtain ⟨x, hx, hxχ⟩ := M.exists_S0_χ hB
-  exact ⟨⟨x, (M.mem_S0.mp hx).1⟩, by rw [← hxχ, ofAdd_toAdd], M.S0_elem.2 x hx⟩
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_E_sub_Z {G : Type} [Group G] [Finite G] (M : RuDataM G)
-    {A : Matrix (Fin 3) (Fin 3) (ZMod 2)} (htr : A.trace = 0)
-    (hA : A * A = 0 ∨ A * A * A + A + 1 = 0) :
-    ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd A ∧ (s : G) ^ 2 = 1 := by
-  rcases hA with h0 | h3
-  · by_cases hA0 : A = 0
-    · subst hA0
-      exact ⟨1, by simp, by simp⟩
-    · obtain ⟨g, hg⟩ := burnsideJ27_j28_nilp_conj A htr h0 hA0
-      have hB : IsTraceZero (stAct g A) := by
-        unfold IsTraceZero
-        rw [SL3.trace_stAct]
-        exact htr
-      have := burnsideJ27_j28_zq_conj M (burnsideJ27_j28_row0_inv M hB hg) g⁻¹
-      rwa [← SL3.stAct_mul, inv_mul_cancel, SL3.stAct_one] at this
-  · obtain ⟨g, hg⟩ := burnsideJ27_j28_cubic_conj A h3
-    have := burnsideJ27_j28_zq_conj M (burnsideJ27_j28_fixC0_inv M hg) g⁻¹
-    rwa [← SL3.stAct_mul, inv_mul_cancel, SL3.stAct_one] at this
 
 open CFSG.ASVolI.ChIJK in
 open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
@@ -4059,7 +3313,7 @@ theorem burnsideJ27_j28_Z_eq (Z : Set (Matrix (Fin 3) (Fin 3) (ZMod 2)))
   have hf : ∀ g : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), stAct g A ∈ D := by
     intro g
     refine ⟨hconj g A hA, fun h => hnot ?_⟩
-    have := burnsideJ27_j28_E_conj g⁻¹ _ h
+    have := burnsideJ28_E_conj g⁻¹ _ h
     rwa [← SL3.stAct_mul, inv_mul_cancel, SL3.stAct_one] at this
   let f : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) → D := fun g => ⟨stAct g A, hf g⟩
   have hfib : ∀ B : D, Nat.card {g // f g = B} ≤ 6 := by
@@ -4068,7 +3322,7 @@ theorem burnsideJ27_j28_Z_eq (Z : Set (Matrix (Fin 3) (Fin 3) (ZMod 2)))
     · obtain ⟨⟨g0, hg0⟩⟩ := hne
       have hB : stAct g0 A = (B : Matrix (Fin 3) (Fin 3) (ZMod 2)) := congrArg Subtype.val hg0
       have hstab : Fintype.card {h : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) // stAct h A = A}
-          ≤ 6 := burnsideJ27_j28_stab_le A (hZtr A hA) hnot
+          ≤ 6 := burnsideJ28_stab_le A (hZtr A hA) hnot
       calc Nat.card {g // f g = B}
           ≤ Nat.card {h : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) // stAct h A = A} := by
             refine Nat.card_le_card_of_injective (fun g => ⟨g0⁻¹ * g.1, ?_⟩) ?_
@@ -4085,265 +3339,8 @@ theorem burnsideJ27_j28_Z_eq (Z : Set (Matrix (Fin 3) (Fin 3) (ZMod 2)))
       rw [Nat.card_of_isEmpty]
       omega
   have hD := card_le_mul_of_fiber f 6 hfib
-  rw [SL3.card_SL3] at hD
+  rw [Quasithin.E9P2.FinL3.card_sl3] at hD
   omega
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideJ27_j28_inv_iff {G : Type} [Group G] {x0 s : G} (hx : x0 ^ 2 = 1) :
-    (x0 * s) ^ 2 = 1 ↔ x0 * s * x0⁻¹ = s⁻¹ := by
-  have hxx : x0 * x0 = 1 := by rw [← pow_two]; exact hx
-  have hinv : x0⁻¹ = x0 := inv_eq_of_mul_eq_one_right hxx
-  rw [hinv, pow_two]
-  constructor
-  · intro h
-    have : x0 * s * x0 * s = 1 := by simpa [mul_assoc] using h
-    exact eq_inv_of_mul_eq_one_left this
-  · intro h
-    calc x0 * s * (x0 * s) = (x0 * s * x0) * s := by group
-      _ = s⁻¹ * s := by rw [h]
-      _ = 1 := inv_mul_cancel s
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_inv_mul_V {G : Type} [Group G] [Finite G] (M : RuDataM G) {x0 s v : G}
-    (hx : x0 ^ 2 = 1) (hs : s ∈ ruS M.L) (hv : v ∈ ruV M.L) (hxs : (x0 * s) ^ 2 = 1) :
-    (x0 * (s * v)) ^ 2 = 1 ↔ x0 * v * x0⁻¹ = v := by
-  have h1 : x0 * s * x0⁻¹ = s⁻¹ := (burnsideJ27_j28_inv_iff hx).mp hxs
-  have hc : s * v = v * s := M.V_comm_S hv hs
-  have hv2 : v * v = 1 := by rw [← pow_two]; exact M.sq_eq_one_of_V hv
-  have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
-  rw [burnsideJ27_j28_inv_iff hx]
-  constructor
-  · intro h
-    have h2 : x0 * (s * v) * x0⁻¹ = (x0 * s * x0⁻¹) * (x0 * v * x0⁻¹) := by group
-    rw [h2, h1, mul_inv_rev, hvinv] at h
-    have hcs : s⁻¹ * v = v * s⁻¹ := by
-      have := congrArg (fun y => s⁻¹ * y * s⁻¹) hc
-      simpa [mul_assoc] using this.symm
-    calc x0 * v * x0⁻¹ = s * (s⁻¹ * (x0 * v * x0⁻¹)) := by group
-      _ = s * (v * s⁻¹) := by rw [h]
-      _ = s * (s⁻¹ * v) := by rw [hcs]
-      _ = v := by group
-  · intro h
-    have h2 : x0 * (s * v) * x0⁻¹ = (x0 * s * x0⁻¹) * (x0 * v * x0⁻¹) := by group
-    rw [h2, h1, h, mul_inv_rev, hvinv]
-    have hcs : s⁻¹ * v = v * s⁻¹ := by
-      have := congrArg (fun y => s⁻¹ * y * s⁻¹) hc
-      simpa [mul_assoc] using this.symm
-    exact hcs
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_card_CV {G : Type} [Group G] [Finite G] (M : RuDataM G) (x0L : M.L)
-    (h4 : Fintype.card {u : Fin 3 → ZMod 2 // natAct3 (M.θ x0L) u = u} = 4) :
-    Nat.card {v : ruV M.L // (x0L : G) * v * (x0L : G)⁻¹ = v} = 4 := by
-  rw [← h4, ← Nat.card_eq_fintype_card]
-  refine Nat.card_congr
-    { toFun := fun v => ⟨Multiplicative.toAdd (M.ψV v.1), (M.toRuData.conj_eq_iff x0L v.1).mp v.2⟩
-      invFun := fun u => ⟨M.ψV.symm (Multiplicative.ofAdd u.1), (M.toRuData.conj_eq_iff x0L _).mpr (by
-          simpa using u.2)⟩
-      left_inv := fun v => by simp
-      right_inv := fun u => by simp }
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_card_coset_inv {G : Type} [Group G] [Finite G] (M : RuDataM G) {x0 : G}
-    (hx0L : x0 ∈ M.L) (hx02 : x0 ^ 2 = 1) (hr0 : M.θ ⟨x0, hx0L⟩ ∈ SL3.R0)
-    (hr1 : M.θ ⟨x0, hx0L⟩ ≠ 1) :
-    Nat.card {x : G // ∃ hx : x ∈ M.L, M.θ ⟨x, hx⟩ = M.θ ⟨x0, hx0L⟩ ∧ x ^ 2 = 1} = 64 := by
-  classical
-  obtain ⟨D1, D2, D3⟩ := burnsideJ27_j28_dec_R0 _ hr0 hr1
-  have hxx : x0 * x0 = 1 := by rw [← pow_two]; exact hx02
-  have hinv : x0⁻¹ = x0 := inv_eq_of_mul_eq_one_right hxx
-  let x0L : M.L := ⟨x0, hx0L⟩
-  let P := {s : ruS M.L // (x0 * (s : G)) ^ 2 = 1}
-  have hθS : ∀ s : ruS M.L, M.θ ⟨(s : G), M.toRuData.S_le_L s.2⟩ = 1 := by
-    intro s
-    have : (⟨(s : G), M.toRuData.S_le_L s.2⟩ : M.L) ∈ M.θ.ker := by
-      rw [M.θ_ker, Subgroup.mem_subgroupOf]
-      exact s.2
-    exact this
-  have e1 : Nat.card {x : G // ∃ hx : x ∈ M.L, M.θ ⟨x, hx⟩ = M.θ x0L ∧ x ^ 2 = 1} =
-      Nat.card P := by
-    have hfwd : ∀ x : {x : G // ∃ hx : x ∈ M.L, M.θ ⟨x, hx⟩ = M.θ x0L ∧ x ^ 2 = 1},
-        x0⁻¹ * x.1 ∈ ruS M.L := by
-      intro x
-      obtain ⟨hx, hθ, -⟩ := x.2
-      have hkL : x0⁻¹ * x.1 ∈ M.L := mul_mem (inv_mem hx0L) hx
-      have hk : (⟨x0⁻¹ * x.1, hkL⟩ : M.L) ∈ M.θ.ker := by
-        rw [MonoidHom.mem_ker]
-        have e : (⟨x0⁻¹ * x.1, hkL⟩ : M.L) = x0L⁻¹ * ⟨x.1, hx⟩ := rfl
-        rw [e, map_mul, map_inv, hθ]
-        exact inv_mul_cancel _
-      rw [M.θ_ker, Subgroup.mem_subgroupOf] at hk
-      exact hk
-    refine Nat.card_congr
-      { toFun := fun x => ⟨⟨x0⁻¹ * x.1, hfwd x⟩, by
-          obtain ⟨-, -, hx2⟩ := x.2
-          show (x0 * (x0⁻¹ * x.1)) ^ 2 = 1
-          rw [mul_inv_cancel_left]
-          exact hx2⟩
-        invFun := fun s => ⟨x0 * (s.1 : G), ⟨mul_mem hx0L (M.toRuData.S_le_L s.1.2), by
-          have e : (⟨x0 * (s.1 : G), mul_mem hx0L (M.toRuData.S_le_L s.1.2)⟩ : M.L) =
-              x0L * ⟨(s.1 : G), M.toRuData.S_le_L s.1.2⟩ := rfl
-          rw [e, map_mul, hθS s.1, mul_one], s.2⟩⟩
-        left_inv := fun x => Subtype.ext (by
-          show x0 * (x0⁻¹ * x.1) = x.1
-          group)
-        right_inv := fun s => Subtype.ext (Subtype.ext (by
-          show x0⁻¹ * (x0 * (s.1 : G)) = (s.1 : G)
-          group)) }
-  rw [e1]
-  let f : P → Matrix (Fin 3) (Fin 3) (ZMod 2) := fun s => Multiplicative.toAdd (M.χ s.1)
-  have hsum : Nat.card P = ∑ A : Matrix (Fin 3) (Fin 3) (ZMod 2), Nat.card {s : P // f s = A} := by
-    rw [← Nat.card_congr (Equiv.sigmaFiberEquiv f), Nat.card_sigma]
-  have hχA : ∀ (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) (s : {s : P // f s = A}),
-      M.χ s.1.1 = Multiplicative.ofAdd A := fun A s =>
-    calc M.χ s.1.1 = Multiplicative.ofAdd (Multiplicative.toAdd (M.χ s.1.1)) :=
-          (ofAdd_toAdd _).symm
-      _ = Multiplicative.ofAdd A := congrArg _ s.2
-  have hχV : ∀ v : ruV M.L, M.χ ⟨(v : G), M.toRuData.V_le_S v.2⟩ = 1 := by
-    intro v
-    have : (⟨(v : G), M.toRuData.V_le_S v.2⟩ : ruS M.L) ∈ M.χ.ker := by
-      rw [M.χ_ker, Subgroup.mem_subgroupOf]
-      exact v.2
-    exact this
-  have hfix : ∀ s : ruS M.L, M.χ ⟨x0 * (s : G) * x0⁻¹,
-      (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 M.L hx0L) s).mp s.2⟩ =
-      Multiplicative.ofAdd (stAct (M.θ x0L) (Multiplicative.toAdd (M.χ s))) := fun s =>
-    M.χ_equiv x0L s _ rfl
-  have hfib : ∀ A : Matrix (Fin 3) (Fin 3) (ZMod 2), Nat.card {s : P // f s = A} =
-      if (A.trace = 0 ∧ stAct (M.θ x0L) A = A) then 4 else 0 := by
-    intro A
-    by_cases hA : A.trace = 0 ∧ stAct (M.θ x0L) A = A
-    · rw [ite_eq_left hA]
-      obtain ⟨htr, hfixA⟩ := hA
-      obtain ⟨B, hBtr, hB⟩ := D2 A htr hfixA
-      have hBtr' : IsTraceZero B := hBtr
-      set t : ruS M.L := M.sOf B with ht
-      have hχt : M.χ t = Multiplicative.ofAdd B := M.χ_sOf hBtr'
-      have hconjt : x0 * (t : G) * x0⁻¹ ∈ ruS M.L :=
-        (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 M.L hx0L) t).mp t.2
-      set sA : ruS M.L := ⟨x0 * (t : G) * x0⁻¹, hconjt⟩ * t⁻¹ with hsA
-      have hsAχ : M.χ sA = Multiplicative.ofAdd A := by
-        apply Multiplicative.toAdd.injective
-        rw [hsA, M.toAdd_χ_mul, M.toAdd_χ_inv, hχt, hfix t, hχt, toAdd_ofAdd, toAdd_ofAdd,
-          toAdd_ofAdd]
-        exact hB
-      have hsAsq : (x0 * (sA : G)) ^ 2 = 1 := by
-        have hcoe : (sA : G) = x0 * (t : G) * x0⁻¹ * (t : G)⁻¹ := rfl
-        have h1 : x0 * (sA : G) = (t : G) * x0 * (t : G)⁻¹ := by
-          rw [hcoe]
-          calc x0 * (x0 * (t : G) * x0⁻¹ * (t : G)⁻¹)
-              = (x0 * x0) * (t : G) * x0⁻¹ * (t : G)⁻¹ := by group
-            _ = (t : G) * x0 * (t : G)⁻¹ := by rw [hxx, one_mul, hinv]
-        rw [h1, conj_pow, hx02]
-        group
-      have hsAP : (x0 * (sA : G)) ^ 2 = 1 := hsAsq
-      rw [← burnsideJ27_j28_card_CV M x0L D3]
-      have hvmem : ∀ s : {s : P // f s = A}, (sA : G)⁻¹ * (s.1.1 : G) ∈ ruV M.L := by
-        intro s
-        have hk : sA⁻¹ * s.1.1 ∈ M.χ.ker := by
-          rw [MonoidHom.mem_ker, map_mul, map_inv, hχA A s, hsAχ]
-          exact inv_mul_cancel _
-        rw [M.χ_ker, Subgroup.mem_subgroupOf] at hk
-        exact hk
-      refine Nat.card_congr
-        { toFun := fun s => ⟨⟨(sA : G)⁻¹ * (s.1.1 : G), hvmem s⟩, ?_⟩
-          invFun := fun v => ⟨⟨sA * ⟨(v.1 : G), M.toRuData.V_le_S v.1.2⟩, ?_⟩, ?_⟩
-          left_inv := fun s => ?_
-          right_inv := fun v => ?_ }
-      ·
-        have h2 : (x0 * ((sA : G) * ((sA : G)⁻¹ * (s.1.1 : G)))) ^ 2 = 1 := by
-          rw [mul_inv_cancel_left]
-          exact s.1.2
-        exact (burnsideJ27_j28_inv_mul_V M hx02 sA.2 (hvmem s) hsAP).mp h2
-      · show (x0 * ((sA : G) * (v.1 : G))) ^ 2 = 1
-        exact (burnsideJ27_j28_inv_mul_V M hx02 sA.2 v.1.2 hsAP).mpr v.2
-      · show Multiplicative.toAdd (M.χ (sA * ⟨(v.1 : G), M.toRuData.V_le_S v.1.2⟩)) = A
-        rw [map_mul, hχV v.1, mul_one, hsAχ, toAdd_ofAdd]
-      · apply Subtype.ext
-        apply Subtype.ext
-        apply Subtype.ext
-        show (sA : G) * ((sA : G)⁻¹ * (s.1.1 : G)) = (s.1.1 : G)
-        group
-      · apply Subtype.ext
-        apply Subtype.ext
-        show (sA : G)⁻¹ * ((sA : G) * (v.1 : G)) = (v.1 : G)
-        group
-    · rw [ite_eq_right hA]
-      have : IsEmpty {s : P // f s = A} := ⟨fun s => hA ⟨by
-        have h := M.χ_trace s.1.1
-        rwa [show Multiplicative.toAdd (M.χ s.1.1) = A from s.2] at h, by
-        have h1 : x0 * (s.1.1 : G) * x0⁻¹ = (s.1.1 : G)⁻¹ := (burnsideJ27_j28_inv_iff hx02).mp s.1.2
-        have h2 := hfix s.1.1
-        have h3 : (⟨x0 * (s.1.1 : G) * x0⁻¹,
-            (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 M.L hx0L) s.1.1).mp
-              s.1.1.2⟩ : ruS M.L) = s.1.1⁻¹ := Subtype.ext h1
-        rw [h3] at h2
-        have h4 := congrArg Multiplicative.toAdd h2
-        rw [M.toAdd_χ_inv, toAdd_ofAdd] at h4
-        have h5 : Multiplicative.toAdd (M.χ s.1.1) = A := s.2
-        rw [h5] at h4
-        exact h4.symm⟩⟩
-      exact Nat.card_of_isEmpty
-  rw [hsum]
-  simp_rw [hfib]
-  rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, smul_eq_mul, mul_comm]
-  have hcard : (Finset.univ.filter fun A : Matrix (Fin 3) (Fin 3) (ZMod 2) =>
-      A.trace = 0 ∧ stAct (M.θ x0L) A = A).card = 16 := by
-    rw [← Fintype.card_subtype]
-    exact D1
-  rw [hcard]
-  norm_num
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_card_Cset {G : Type} [Group G] [Finite G] (M : RuDataM G) {x1 : G}
-    (hx1L : x1 ∈ M.L) (hx12 : x1 ^ 2 = 1) (hr0 : M.θ ⟨x1, hx1L⟩ ∈ SL3.R0)
-    (hr1 : M.θ ⟨x1, hx1L⟩ ≠ 1) {r : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)}
-    (hr : r ∈ SL3.R0) (hr' : r ≠ 1) :
-    Nat.card {x : G // ∃ hx : x ∈ M.L, M.θ ⟨x, hx⟩ = r ∧ x ^ 2 = 1} = 64 := by
-  obtain ⟨g, -, hg⟩ := SL3.conj_R0_transitive _ hr0 hr1 r hr hr'
-  obtain ⟨l, hl⟩ := M.θ_surj g
-  rw [← burnsideJ27_j28_card_coset_inv M hx1L hx12 hr0 hr1]
-  symm
-  have hto : ∀ x : {x : G // ∃ hx : x ∈ M.L, M.θ ⟨x, hx⟩ = M.θ ⟨x1, hx1L⟩ ∧ x ^ 2 = 1},
-      ∃ hx : (l : G) * x.1 * (l : G)⁻¹ ∈ M.L,
-        M.θ ⟨(l : G) * x.1 * (l : G)⁻¹, hx⟩ = r ∧ ((l : G) * x.1 * (l : G)⁻¹) ^ 2 = 1 := by
-    intro x
-    obtain ⟨hx, hθ, hx2⟩ := x.2
-    have hmem : (l : G) * x.1 * (l : G)⁻¹ ∈ M.L := mul_mem (mul_mem l.2 hx) (inv_mem l.2)
-    refine ⟨hmem, ?_, ?_⟩
-    · have e : (⟨(l : G) * x.1 * (l : G)⁻¹, hmem⟩ : M.L) = l * ⟨x.1, hx⟩ * l⁻¹ := rfl
-      rw [e, map_mul, map_mul, map_inv, hθ, hl, hg]
-    · rw [conj_pow, hx2]
-      group
-  have hfrom : ∀ x : {x : G // ∃ hx : x ∈ M.L, M.θ ⟨x, hx⟩ = r ∧ x ^ 2 = 1},
-      ∃ hx : (l : G)⁻¹ * x.1 * (l : G) ∈ M.L,
-        M.θ ⟨(l : G)⁻¹ * x.1 * (l : G), hx⟩ = M.θ ⟨x1, hx1L⟩ ∧
-          ((l : G)⁻¹ * x.1 * (l : G)) ^ 2 = 1 := by
-    intro x
-    obtain ⟨hx, hθ, hx2⟩ := x.2
-    have hmem : (l : G)⁻¹ * x.1 * (l : G) ∈ M.L := mul_mem (mul_mem (inv_mem l.2) hx) l.2
-    refine ⟨hmem, ?_, ?_⟩
-    · have e : (⟨(l : G)⁻¹ * x.1 * (l : G), hmem⟩ : M.L) = l⁻¹ * ⟨x.1, hx⟩ * l := rfl
-      rw [e, map_mul, map_mul, map_inv, hθ, hl, ← hg]
-      group
-    · have : ((l : G)⁻¹ * x.1 * (l : G)) ^ 2 = (l : G)⁻¹ * x.1 ^ 2 * (l : G) := by
-        have := conj_pow (a := (l : G)⁻¹) (b := x.1) (i := 2)
-        simpa using this
-      rw [this, hx2]
-      group
-  exact Nat.card_congr
-    { toFun := fun x => ⟨(l : G) * x.1 * (l : G)⁻¹, hto x⟩
-      invFun := fun x => ⟨(l : G)⁻¹ * x.1 * (l : G), hfrom x⟩
-      left_inv := fun x => Subtype.ext (by
-        show (l : G)⁻¹ * ((l : G) * x.1 * (l : G)⁻¹) * (l : G) = x.1
-        group)
-      right_inv := fun x => Subtype.ext (by
-        show (l : G) * ((l : G)⁻¹ * x.1 * (l : G)) * (l : G)⁻¹ = x.1
-        group) }
 
 open CFSG.ASVolI.ChIJK in
 open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
@@ -4400,7 +3397,7 @@ theorem burnsideJ27_j28_card_inv_R1_L {G : Type} [Group G] [Finite G] (M : RuDat
         rw [M.θ_ker, Subgroup.mem_subgroupOf] at hk
         exact hk
       · rw [ite_eq_right hr1']
-        exact burnsideJ27_j28_card_Cset M hx1L hx12 hr0 hr1 hr hr1'
+        exact burnsideJ28_card_Cset M hx1L hx12 hr0 hr1 hr hr1'
     · rw [ite_eq_right hr]
       have : IsEmpty {x : P // f x = r} := ⟨fun x => hr (x.2 ▸ hfR0 x.1)⟩
       exact Nat.card_of_isEmpty
@@ -4425,151 +3422,6 @@ end BurnsideJ28Cnt
 
 section BurnsideJ28Hside
 
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_card_fib_conj {G : Type} [Group G] [Finite G] (M : RuDataM G)
-    (A : SigmaL2F4) (h : ruH M.T) :
-    Nat.card {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = M.φ h * A * (M.φ h)⁻¹ ∧ x ^ 2 = 1} =
-      Nat.card {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A ∧ x ^ 2 = 1} := by
-  symm
-  have hto : ∀ x : {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A ∧ x ^ 2 = 1},
-      ∃ hx : (h : G) * x.1 * (h : G)⁻¹ ∈ ruH M.T,
-        M.φ ⟨(h : G) * x.1 * (h : G)⁻¹, hx⟩ = M.φ h * A * (M.φ h)⁻¹ ∧
-          ((h : G) * x.1 * (h : G)⁻¹) ^ 2 = 1 := by
-    intro x
-    obtain ⟨hx, hφ, hx2⟩ := x.2
-    have hmem : (h : G) * x.1 * (h : G)⁻¹ ∈ ruH M.T := mul_mem (mul_mem h.2 hx) (inv_mem h.2)
-    refine ⟨hmem, ?_, ?_⟩
-    · have e : (⟨(h : G) * x.1 * (h : G)⁻¹, hmem⟩ : ruH M.T) = h * ⟨x.1, hx⟩ * h⁻¹ := rfl
-      rw [e, map_mul, map_mul, map_inv, hφ]
-    · rw [conj_pow, hx2]
-      group
-  have hfrom : ∀ y : {x : G // ∃ hx : x ∈ ruH M.T,
-        M.φ ⟨x, hx⟩ = M.φ h * A * (M.φ h)⁻¹ ∧ x ^ 2 = 1},
-      ∃ hx : (h : G)⁻¹ * y.1 * (h : G) ∈ ruH M.T,
-        M.φ ⟨(h : G)⁻¹ * y.1 * (h : G), hx⟩ = A ∧ ((h : G)⁻¹ * y.1 * (h : G)) ^ 2 = 1 := by
-    intro y
-    obtain ⟨hy, hφ, hy2⟩ := y.2
-    have hmem : (h : G)⁻¹ * y.1 * (h : G) ∈ ruH M.T := mul_mem (mul_mem (inv_mem h.2) hy) h.2
-    refine ⟨hmem, ?_, ?_⟩
-    · have e : (⟨(h : G)⁻¹ * y.1 * (h : G), hmem⟩ : ruH M.T) = h⁻¹ * ⟨y.1, hy⟩ * h := rfl
-      rw [e, map_mul, map_mul, map_inv, hφ]
-      group
-    · have : ((h : G)⁻¹ * y.1 * (h : G)) ^ 2 = (h : G)⁻¹ * y.1 ^ 2 * (h : G) := by
-        have := conj_pow (a := (h : G)⁻¹) (b := y.1) (i := 2)
-        simpa using this
-      rw [this, hy2]
-      group
-  exact Nat.card_congr
-    { toFun := fun x => ⟨(h : G) * x.1 * (h : G)⁻¹, hto x⟩
-      invFun := fun y => ⟨(h : G)⁻¹ * y.1 * (h : G), hfrom y⟩
-      left_inv := fun x => Subtype.ext (by
-        show (h : G)⁻¹ * ((h : G) * x.1 * (h : G)⁻¹) * (h : G) = x.1
-        group)
-      right_inv := fun y => Subtype.ext (by
-        show (h : G) * ((h : G)⁻¹ * y.1 * (h : G)) * (h : G)⁻¹ = y.1
-        group) }
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_card_fib_conj' {G : Type} [Group G] [Finite G] (M : RuDataM G)
-    (A g : SigmaL2F4) :
-    Nat.card {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = g * A * g⁻¹ ∧ x ^ 2 = 1} =
-      Nat.card {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A ∧ x ^ 2 = 1} := by
-  obtain ⟨h, rfl⟩ := M.φ_surj g
-  exact burnsideJ27_j28_card_fib_conj M A h
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_card_fib_inv {G : Type} [Group G] [Finite G] (M : RuDataM G)
-    {A A' : SigmaL2F4} (hA2 : A ^ 2 = 1) (hAr : A.right = 1) (hA1 : A ≠ 1)
-    (hA2' : A' ^ 2 = 1) (hAr' : A'.right = 1) (hA1' : A' ≠ 1) :
-    Nat.card {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A' ∧ x ^ 2 = 1} =
-      Nat.card {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A ∧ x ^ 2 = 1} := by
-  obtain ⟨g, hg⟩ := burnsideJ27_j28_sl_inv_conj A A' hA2 hAr hA1 hA2' hAr' hA1'
-  rw [← hg]
-  exact burnsideJ27_j28_card_fib_conj' M A g
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_card_fib_le {G : Type} [Group G] [Finite G] (M : RuDataM G)
-    {A : SigmaL2F4} (hA1 : A ≠ 1) :
-    Nat.card {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A ∧ x ^ 2 = 1} ≤ 128 := by
-  by_cases hne : Nonempty {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A ∧ x ^ 2 = 1}
-  · obtain ⟨⟨k, hkH, hkA, hk2⟩⟩ := hne
-    have hkQ : k ∉ ruQ M.T := by
-      intro hq
-      apply hA1
-      rw [← hkA]
-      have hk : (⟨k, hkH⟩ : ruH M.T) ∈ M.φ.ker := by
-        rw [M.φ_ker, Subgroup.mem_subgroupOf]
-        exact hq
-      exact MonoidHom.mem_ker.mp hk
-    have hQ : ∀ x : {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A ∧ x ^ 2 = 1},
-        k⁻¹ * x.1 ∈ ruQ M.T := by
-      intro x
-      obtain ⟨hx, hφ, -⟩ := x.2
-      have hker : (⟨k, hkH⟩ : ruH M.T)⁻¹ * ⟨x.1, hx⟩ ∈ M.φ.ker := by
-        rw [MonoidHom.mem_ker, map_mul, map_inv, hφ, hkA, inv_mul_cancel]
-      rw [M.φ_ker, Subgroup.mem_subgroupOf] at hker
-      simpa using hker
-    refine (Nat.card_le_card_of_injective (fun x =>
-      (⟨⟨k⁻¹ * x.1, hQ x⟩, by
-        show (k * (k⁻¹ * x.1)) ^ 2 = 1
-        rw [mul_inv_cancel_left]
-        obtain ⟨hx, -, hx2⟩ := x.2
-        exact hx2⟩ : {q : ruQ M.T // (k * (q : G)) ^ 2 = 1})) ?_).trans
-      (M.card_inv_coset_le hkH hkQ hk2)
-    intro x y h
-    have h' : k⁻¹ * x.1 = k⁻¹ * y.1 := congrArg (fun w => ((w.1 : ruQ M.T) : G)) h
-    exact Subtype.ext (mul_left_cancel h')
-  · have := not_nonempty_iff.mp hne
-    rw [Nat.card_of_isEmpty]
-    omega
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_R1_le_H {G : Type} [Group G] [Finite G] (M : RuDataM G) :
-    M.R1 ≤ ruH M.T := by
-  have hSH : ruS M.L ≤ ruH M.T := M.toRuData.S_le_T.trans M.toRuData.T_le_H
-  have hQH : ruQ M.T ≤ ruH M.T := pCoreOf_le 2 _
-  rw [← M.Q_sup_S]
-  exact sup_le hQH hSH
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_φ_R1 {G : Type} [Group G] [Finite G] (M : RuDataM G) {x : G}
-    (hx : x ∈ M.R1) : M.φ ⟨x, burnsideJ27_j28_R1_le_H M hx⟩ ∈ Sigma.U0 := by
-  have hSH : ruS M.L ≤ ruH M.T := M.toRuData.S_le_T.trans M.toRuData.T_le_H
-  have hQH : ruQ M.T ≤ ruH M.T := pCoreOf_le 2 _
-  have hR : (M.R1.subgroupOf (ruH M.T)).map M.φ = ((ruS M.L).subgroupOf (ruH M.T)).map M.φ := by
-    rw [← M.Q_sup_S, Subgroup.subgroupOf_sup hQH hSH, Subgroup.map_sup]
-    have : ((ruQ M.T).subgroupOf (ruH M.T)).map M.φ = ⊥ := by
-      rw [← M.φ_ker]
-      exact (Subgroup.map_eq_bot_iff _).mpr le_rfl
-    rw [this, bot_sup_eq]
-  have hmem : M.φ ⟨x, burnsideJ27_j28_R1_le_H M hx⟩ ∈ (M.R1.subgroupOf (ruH M.T)).map M.φ :=
-    ⟨⟨x, burnsideJ27_j28_R1_le_H M hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
-  rw [hR] at hmem
-  obtain ⟨⟨s, hsH⟩, hs, he⟩ := hmem
-  rw [← he]
-  exact M.φ_S_mem (Subgroup.mem_subgroupOf.mp hs)
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_mem_R1_of_φ {G : Type} [Group G] [Finite G] (M : RuDataM G) {x : G}
-    (hxH : x ∈ ruH M.T) (hx : M.φ ⟨x, hxH⟩ ∈ Sigma.U0) : x ∈ M.R1 := by
-  obtain ⟨s, hs, hφs⟩ := M.exists_S_of_U0 hx
-  have hsH : s ∈ ruH M.T := M.toRuData.T_le_H (M.toRuData.S_le_T hs)
-  have hk : (⟨x, hxH⟩ : ruH M.T) * ⟨s, hsH⟩⁻¹ ∈ M.φ.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hφs, mul_inv_cancel]
-  rw [M.φ_ker, Subgroup.mem_subgroupOf] at hk
-  have hk' : x * s⁻¹ ∈ ruQ M.T := hk
-  rw [← M.Q_sup_S]
-  have e : x = (x * s⁻¹) * s := by group
-  rw [e]
-  exact Subgroup.mul_mem_sup hk' hs
-
 set_option linter.constructorNameAsVariable false in
 open CFSG.ASVolI.ChIJK in
 open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
@@ -4579,7 +3431,7 @@ theorem burnsideJ27_j28_card_inv_R1_H {G : Type} [Group G] [Finite G] (M : RuDat
       Nat.card {x : G // x ∈ ruQ M.T ∧ x ^ 2 = 1} +
         3 * Nat.card {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = u ∧ x ^ 2 = 1} := by
   classical
-  have hR1H := burnsideJ27_j28_R1_le_H M
+  have hR1H := burnsideJ28_R1_le_H M
   let P := {x : G // x ∈ M.R1 ∧ x ^ 2 = 1}
   let f : P → SigmaL2F4 := fun x => M.φ ⟨x.1, hR1H x.2.1⟩
   have hsum : Nat.card P = ∑ A : SigmaL2F4, Nat.card {x : P // f x = A} := by
@@ -4592,13 +3444,13 @@ theorem burnsideJ27_j28_card_inv_R1_H {G : Type} [Group G] [Finite G] (M : RuDat
     · rw [ite_eq_left hA]
       refine Nat.card_congr
         { toFun := fun x => ⟨x.1.1, hR1H x.1.2.1, x.2, x.1.2.2⟩
-          invFun := fun z => ⟨⟨z.1, burnsideJ27_j28_mem_R1_of_φ M z.2.choose
+          invFun := fun z => ⟨⟨z.1, burnsideJ28_mem_R1_of_φ M z.2.choose
               (by rw [z.2.choose_spec.1]; exact hA), z.2.choose_spec.2⟩, z.2.choose_spec.1⟩
           left_inv := fun x => rfl
           right_inv := fun z => rfl }
     · rw [ite_eq_right hA]
       have : IsEmpty {x : P // f x = A} :=
-        ⟨fun x => hA (x.2 ▸ burnsideJ27_j28_φ_R1 M x.1.2.1)⟩
+        ⟨fun x => hA (x.2 ▸ burnsideJ28_φ_R1 M x.1.2.1)⟩
       exact Nat.card_of_isEmpty
   rw [hsum]
   simp_rw [hfib]
@@ -4633,61 +3485,8 @@ theorem burnsideJ27_j28_card_inv_R1_H {G : Type} [Group G] [Finite G] (M : RuDat
     refine Finset.sum_congr rfl fun A hA => ?_
     simp only [Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, true_and] at hA
     obtain ⟨hA1, hAU⟩ := hA
-    exact burnsideJ27_j28_card_fib_inv M hu2 hur hu1 (burnsideJ27_j28_U0_sq A hAU) hAU.2 hA1
+    exact burnsideJ28_card_fib_inv M hu2 hur hu1 (burnsideJ28_U0_sq A hAU) hAU.2 hA1
   rw [h3, Finset.sum_const, hcardF, smul_eq_mul, h1]
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_card_inv_Q {G : Type} [Group G] [Finite G] (M : RuDataM G) :
-    Nat.card {x : G // x ∈ ruQ M.T ∧ x ^ 2 = 1} = 272 := by
-  classical
-  have := Fintype.ofFinite G
-  obtain ⟨l, hl, hne, w, hwl, hwQ, hwC, hw2⟩ := burnsideJ28_exists_w M
-  have hI := burnsideJ28_card_I M hwQ hwC hw2
-  have hUc := M.toRuData.card_U
-  rw [natCard_subtype_eq] at hI ⊢
-  have hUc' : (Finset.univ.filter fun x : G => x ∈ ruU M.L M.T).card = 32 := by
-    rw [← natCard_subtype_eq]
-    exact hUc
-  have hsplit : (Finset.univ.filter fun x : G => x ∈ ruQ M.T ∧ x ^ 2 = 1) =
-      (Finset.univ.filter fun x : G => x ∈ ruQ M.T ∧ x ∉ ruU M.L M.T ∧ x ^ 2 = 1) ∪
-        (Finset.univ.filter fun x : G => x ∈ ruU M.L M.T) := by
-    ext x
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    constructor
-    · rintro ⟨hQ, hx2⟩
-      by_cases hU : x ∈ ruU M.L M.T
-      · exact Or.inr hU
-      · exact Or.inl ⟨hQ, hU, hx2⟩
-    · rintro (⟨hQ, -, hx2⟩ | hU)
-      · exact ⟨hQ, hx2⟩
-      · exact ⟨M.U_le_Q hU, M.U_sq hU⟩
-  have hdisj : Disjoint
-      (Finset.univ.filter fun x : G => x ∈ ruQ M.T ∧ x ∉ ruU M.L M.T ∧ x ^ 2 = 1)
-      (Finset.univ.filter fun x : G => x ∈ ruU M.L M.T) :=
-    Finset.disjoint_filter.mpr fun x _ h1 h2 => h1.2.1 h2
-  rw [hsplit, Finset.card_union_of_disjoint hdisj, hI, hUc']
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_exists_x1 {G : Type} [Group G] [Finite G] (M : RuDataM G) :
-    ∃ x1 : G, ∃ hx1L : x1 ∈ M.L, x1 ^ 2 = 1 ∧ M.θ ⟨x1, hx1L⟩ ∈ SL3.R0 ∧
-      M.θ ⟨x1, hx1L⟩ ≠ 1 := by
-  obtain ⟨l, hl, hne, w, hwl, hwQ, hwC, hw2⟩ := burnsideJ28_exists_w M
-  obtain ⟨k, hkK, hkS⟩ := M.exists_conj_not_mem_S hwQ hwC
-  have hkH : k ∈ ruH M.T := M.K_le_H hkK
-  have hx1Q : k * w * k⁻¹ ∈ ruQ M.T := M.conj_mem_Q hkH hwQ
-  have hx1L : k * w * k⁻¹ ∈ M.L := M.Q_le_L hx1Q
-  refine ⟨k * w * k⁻¹, hx1L, ?_, ?_, ?_⟩
-  · rw [conj_pow, hw2]
-    group
-  · rw [← M.θQ_eq]
-    exact ⟨⟨k * w * k⁻¹, hx1L⟩, Subgroup.mem_subgroupOf.mpr hx1Q, rfl⟩
-  · intro h1
-    apply hkS
-    have hk : (⟨k * w * k⁻¹, hx1L⟩ : M.L) ∈ M.θ.ker := h1
-    rw [M.θ_ker, Subgroup.mem_subgroupOf] at hk
-    exact hk
 
 open CFSG.ASVolI.ChIJK in
 open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
@@ -4712,7 +3511,7 @@ theorem burnsideJ27_j28_card_inv_K {G : Type} [Group G] [Finite G] (M : RuDataM 
       Nat.card {x // g x = A} =
         Nat.card {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = u ∧ x ^ 2 = 1} := by
     intro A
-    rw [← burnsideJ27_j28_card_fib_inv M hu2 hur hu1 A.2.1 A.2.2.1 A.2.2.2]
+    rw [← burnsideJ28_card_fib_inv M hu2 hur hu1 A.2.1 A.2.2.1 A.2.2.2]
     have hfrom : ∀ y : {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A.1 ∧ x ^ 2 = 1},
         y.1 ∈ M.K ∧ y.1 ∉ ruQ M.T ∧ y.1 ^ 2 = 1 := by
       intro y
@@ -4737,24 +3536,24 @@ theorem burnsideJ27_j28_card_N {G : Type} [Group G] [Finite G] (M : RuDataM G)
     {u : SigmaL2F4} (hu2 : u ^ 2 = 1) (hur : u.right = 1) (hu1 : u ≠ 1) :
     Nat.card {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = u ∧ x ^ 2 = 1} = 96 := by
   classical
-  obtain ⟨x1, hx1L, hx12, hr0, hr1⟩ := burnsideJ27_j28_exists_x1 M
-  have hS := burnsideJ27_j28_card_inv_S M
+  obtain ⟨x1, hx1L, hx12, hr0, hr1⟩ := burnsideJ28_exists_x1 M
+  have hS := burnsideJ28_card_inv_S M
   have hL := burnsideJ27_j28_card_inv_R1_L M hx1L hx12 hr0 hr1
   have hH := burnsideJ27_j28_card_inv_R1_H M hu2 hur hu1
-  have hQ := burnsideJ27_j28_card_inv_Q M
-  have hNle := burnsideJ27_j28_card_fib_le M hu1
+  have hQ := burnsideJ28_card_inv_Q M
+  have hNle := burnsideJ28_card_fib_le M hu1
   have hz58 : Nat.card {A : Matrix (Fin 3) (Fin 3) (ZMod 2) //
       A.trace = 0 ∧ ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd A ∧ (s : G) ^ 2 = 1} ≤ 58 := by
     omega
   let Z : Set (Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
     {A | A.trace = 0 ∧ ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd A ∧ (s : G) ^ 2 = 1}
   have hZe : ∀ A ∈ Z, A * A = 0 ∨ A * A * A + A + 1 = 0 :=
-    burnsideJ27_j28_Z_eq Z (fun A htr hA => ⟨htr, burnsideJ27_j28_E_sub_Z M htr hA⟩) (fun A hA => hA.1)
-      (fun g A hA => ⟨by rw [SL3.trace_stAct]; exact hA.1, burnsideJ27_j28_zq_conj M hA.2 g⟩) hz58
+    burnsideJ27_j28_Z_eq Z (fun A htr hA => ⟨htr, burnsideJ28_E_sub_Z M htr hA⟩) (fun A hA => hA.1)
+      (fun g A hA => ⟨by rw [SL3.trace_stAct]; exact hA.1, burnsideJ28_zq_conj M hA.2 g⟩) hz58
   have hZeq : Z = {B : Matrix (Fin 3) (Fin 3) (ZMod 2) |
       B.trace = 0 ∧ (B * B = 0 ∨ B * B * B + B + 1 = 0)} := by
     ext A
-    exact ⟨fun hA => ⟨hA.1, hZe A hA⟩, fun hA => ⟨hA.1, burnsideJ27_j28_E_sub_Z M hA.1 hA.2⟩⟩
+    exact ⟨fun hA => ⟨hA.1, hZe A hA⟩, fun hA => ⟨hA.1, burnsideJ28_E_sub_Z M hA.1 hA.2⟩⟩
   have hZ46 : Nat.card {A : Matrix (Fin 3) (Fin 3) (ZMod 2) //
       A.trace = 0 ∧ ∃ s : ruS M.L, M.χ s = Multiplicative.ofAdd A ∧ (s : G) ^ 2 = 1} = 46 := by
     have h1 : Nat.card Z = 46 := by
@@ -4781,49 +3580,6 @@ section BurnsideJ27J28Cert
 
 open CFSG.ASVolI.ChIJK in
 open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
-theorem burnsideJ27_j28_card_sH {G : Type} [Group G] [Finite G] (M : RuDataM G) {s : G}
-    (hs : s ∈ M.S0) (hs1 : s ≠ 1) :
-    Nat.card {x : G // IsConj s x ∧ x ∈ ruH M.T} = 960 := by
-  let _ : MulAction (ruH M.T) G := MulAction.compHom G ((MulAut.conj).comp (ruH M.T).subtype)
-  have hsmul : ∀ (l : ruH M.T) (x : G), l • x = (l : G) * x * (l : G)⁻¹ := fun _ _ => rfl
-  have hsH : s ∈ ruH M.T := M.S0_le_H hs
-  have horb : MulAction.orbit (ruH M.T) s = {u : G | IsConj s u ∧ u ∈ ruH M.T} := by
-    ext u
-    simp only [MulAction.mem_orbit_iff, hsmul]
-    show _ ↔ IsConj s u ∧ u ∈ ruH M.T
-    constructor
-    · rintro ⟨l, rfl⟩
-      exact ⟨isConj_iff.mpr ⟨l, rfl⟩, mul_mem (mul_mem l.2 hsH) (inv_mem l.2)⟩
-    · rintro ⟨hsu, huH⟩
-      obtain ⟨⟨h, hh, rfl⟩, -, -⟩ := M.lemma_J27_8 hs hs1 huH hsu
-      exact ⟨⟨h, hh⟩, rfl⟩
-  have hstab : MulAction.stabilizer (ruH M.T) s =
-      (ruH M.T ⊓ Subgroup.centralizer ({s} : Set G)).subgroupOf (ruH M.T) := by
-    ext l
-    rw [MulAction.mem_stabilizer_iff, hsmul, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      refine ⟨l.2, ?_⟩
-      calc (l : G) * s = ((l : G) * s * (l : G)⁻¹) * l := by group
-        _ = s * (l : G) := by rw [h]
-    · rintro ⟨-, h⟩
-      calc (l : G) * s * (l : G)⁻¹ = s * (l : G) * (l : G)⁻¹ := by rw [h]
-        _ = s := by group
-  have hstabcard : Nat.card (MulAction.stabilizer (ruH M.T) s) = 2 ^ 8 := by
-    rw [hstab, card_subgroupOf_of_le inf_le_left, M.centralizer_H_eq hs hs1,
-      M.card_centralizer_S (M.mem_S0.mp hs).1 (M.not_mem_V_of_S0 hs hs1)]
-  have hcard : Nat.card (MulAction.orbit (ruH M.T) s) = 960 := by
-    rw [Nat.card_congr (MulAction.orbitEquivQuotientStabilizer (ruH M.T) s)]
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
-      (MulAction.stabilizer (ruH M.T) s)
-    rw [hstabcard, M.toRuData.card_H] at h
-    omega
-  rw [← hcard, horb]
-  rfl
-
-open CFSG.ASVolI.ChIJK in
-open CFSG.Quasithin.RuType CFSG.LieType.BorelTits in
 theorem burnsideJ27_j28_card_zG_KQ {G : Type} [Group G] [Finite G] (M : RuDataM G) :
     Nat.card {x : G // IsConj M.z x ∧ x ∈ M.K ∧ x ∉ ruQ M.T} = 480 := by
   classical
@@ -4832,7 +3588,7 @@ theorem burnsideJ27_j28_card_zG_KQ {G : Type} [Group G] [Finite G] (M : RuDataM 
   have hs2 : s ^ 2 = 1 := M.S0_elem.2 s hs
   obtain ⟨hzs, hall⟩ := M.lemma_J27_4 hs hs1
   have hI := burnsideJ27_j28_card_inv_K_eq M
-  have hB := burnsideJ27_j28_card_sH M hs hs1
+  have hB := burnsideJ28_card_sH M hs hs1
   rw [natCard_subtype_eq] at hI hB ⊢
   have hsplit : (Finset.univ.filter fun x : G => x ∈ M.K ∧ x ∉ ruQ M.T ∧ x ^ 2 = 1) =
       (Finset.univ.filter fun x : G => IsConj M.z x ∧ x ∈ M.K ∧ x ∉ ruQ M.T) ∪
@@ -4921,7 +3677,7 @@ private theorem burnsideJ27_Sigc_reorder : burnsideJ27_Sigc =
   exact Bool.and_comm _ _
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
-private theorem burnsideJ27_Q8c_eq' : burnsideJ27_Q8c =
+public theorem burnsideJ27_Q8c_eq' : burnsideJ27_Q8c =
     [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [9, 2, 1, 3, 7, 8, 6, 4, 5, 0],
       [2, 0, 9, 3, 5, 7, 6, 8, 4, 1], [1, 9, 0, 3, 8, 4, 6, 5, 7, 2],
       [7, 8, 5, 3, 0, 1, 6, 9, 2, 4], [4, 5, 8, 3, 9, 2, 6, 0, 1, 7],
@@ -4959,17 +3715,9 @@ theorem burnsideJ27_Sigc_eq : burnsideJ27_Sigc =
   decide +kernel
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
-theorem burnsideJ27_Q8c_eq : burnsideJ27_Q8c =
-    [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [9, 2, 1, 3, 7, 8, 6, 4, 5, 0],
-      [2, 0, 9, 3, 5, 7, 6, 8, 4, 1], [1, 9, 0, 3, 8, 4, 6, 5, 7, 2],
-      [7, 8, 5, 3, 0, 1, 6, 9, 2, 4], [4, 5, 8, 3, 9, 2, 6, 0, 1, 7],
-      [5, 7, 4, 3, 1, 9, 6, 2, 0, 8], [8, 4, 7, 3, 2, 0, 6, 1, 9, 5]] := by
-  exact burnsideJ27_Q8c_eq'
-
-open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
 theorem burnsideJ27_Ed_nodup : ∀ d ∈ burnsideJ27_Delc, (burnsideJ27_Ed d).Nodup := by
   rw [burnsideJ27_Delc_eq]
-  simp only [burnsideJ27_Ed, burnsideJ27_Q8c_eq]
+  simp only [burnsideJ27_Ed, burnsideJ27_Q8c_eq']
   decide +kernel
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
@@ -4982,7 +3730,7 @@ theorem burnsideJ27_Ed_sig : ∀ d ∈ burnsideJ27_Delc, ∀ σ ∈ burnsideJ27_
     σ ∈ burnsideJ27_Ed d → σ = [0, 1, 2, 6, 7, 8, 3, 4, 5, 9] ∨
       σ = [9, 2, 1, 6, 4, 5, 3, 7, 8, 0] := by
   rw [burnsideJ27_Delc_eq, burnsideJ27_Sigc_eq]
-  simp only [burnsideJ27_Ed, burnsideJ27_Q8c_eq]
+  simp only [burnsideJ27_Ed, burnsideJ27_Q8c_eq']
   decide +kernel
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts in
@@ -5002,7 +3750,7 @@ theorem burnsideJ27_ncard_code (L : List (List ℕ)) (hL : ∀ c ∈ L, c ∈ Co
       simpa using hσ
     · intro hc
       have hcL : c ∈ L := by simpa using hc
-      obtain ⟨σ, -, hσc⟩ := AutA6.exists_of_mem_autL (hL c hcL)
+      obtain ⟨σ, -, hσc⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code (hL c hcL)
       exact ⟨σ, by rw [Set.mem_ofPred_eq, hσc]; exact hcL, hσc⟩
   rw [← Set.ncard_image_of_injective _ code_injective, himg, Set.ncard_coe_finset,
     List.toFinset_card_of_nodup hn]
@@ -5262,7 +4010,7 @@ theorem burnsideJ27_g1_conj {a b : P10} (ha' : code a = [0, 1, 2, 6, 7, 8, 3, 4,
   have hp0L : p0 ∈ Core.autL := (List.mem_filter.mp hp0D).1
   have hp0c : Core.cmul p0 burnsideJ27_zc = Core.cmul burnsideJ27_zc p0 :=
     beq_iff_eq.mp (List.mem_filter.mp hp0D).2
-  obtain ⟨π, hπ, hπc⟩ := AutA6.exists_of_mem_autL hp0L
+  obtain ⟨π, hπ, hπc⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code hp0L
   have hπcomm : π * A6Models.tInv = A6Models.tInv * π := by
     apply code_injective
     rw [code_mul, code_mul, hπc, ← burnsideJ27_zc_eq]
@@ -5273,8 +4021,8 @@ theorem burnsideJ27_g1_conj {a b : P10} (ha' : code a = [0, 1, 2, 6, 7, 8, 3, 4,
   have hSig2 : [9, 2, 1, 6, 4, 5, 3, 7, 8, 0] ∈ burnsideJ27_Sigc := by
     rw [burnsideJ27_Sigc_eq]
     simp
-  obtain ⟨g1, -, hg1⟩ := AutA6.exists_of_mem_autL (List.mem_filter.mp hSig1).1
-  obtain ⟨g2, -, hg2⟩ := AutA6.exists_of_mem_autL (List.mem_filter.mp hSig2).1
+  obtain ⟨g1, -, hg1⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code (List.mem_filter.mp hSig1).1
+  obtain ⟨g2, -, hg2⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code (List.mem_filter.mp hSig2).1
   have hrel : π * g1 = g2 * π := by
     apply code_injective
     rw [code_mul, code_mul, hπc, hg1, hg2]
@@ -5449,7 +4197,7 @@ theorem burnsideJ27_PhiW_sub {d : M.GP} (hd : d ∈ burnsideJ27_Wsub M)
       obtain ⟨y, hy, rfl⟩ := hmem
       exact ⟨y, burnsideJ27_HB_le_Wsub hy, rfl⟩
     · obtain ⟨q, hq, hqσ⟩ := List.mem_map.mp h2
-      obtain ⟨τ, hτ, hτc⟩ := AutA6.exists_of_mem_autL ((List.mem_filter.mp hq).1)
+      obtain ⟨τ, hτ, hτc⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code ((List.mem_filter.mp hq).1)
       have hmem : τ ∈ (((M.HB.subgroupOf M.GP).map (burnsideJ27_Phi M e) : Subgroup P10) :
           Set P10) := by
         rw [burnsideJ27_PhiHB_eq he]
@@ -5466,7 +4214,7 @@ theorem burnsideJ27_PhiW_sub {d : M.GP} (hd : d ∈ burnsideJ27_Wsub M)
     rcases List.mem_append.mp hc with h1 | h2
     · exact (List.mem_filter.mp h1).1
     · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp h2
-      obtain ⟨τ, hτ, hτc⟩ := AutA6.exists_of_mem_autL ((List.mem_filter.mp hq).1)
+      obtain ⟨τ, hτ, hτc⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code ((List.mem_filter.mp hq).1)
       rw [← hτc, ← code_mul]
       exact code_mem_autL (A6Models.autA6.mul_mem hτ (burnsideJ27_Phi_mem M e d))
   have hcardEs : Es.ncard = 16 := by
@@ -5590,24 +4338,24 @@ theorem burnsideJ27_part8 {G : Type} [Group G] [Finite G] (M : RuDataM G) {s : G
     group
   have hb1 : b ≠ 1 := fun h => hbQ (h ▸ one_mem _)
   refine ⟨⟨_, ⟨hsgK, hsg2, hsg1⟩, hsgQ, b, ⟨hbK, hb2, hb1⟩, hbQ, ?_, ?_, hsgcl,
-    (burnsideJ27_mem_conjClass_iff _ _).mpr hbz⟩, h8b, h8c, ?_⟩
+    (burnsideJ1_mem_conjClass_iff _ _).mpr hbz⟩, h8b, h8c, ?_⟩
   · rintro i ⟨hiK, hi2, hi1⟩ hiQ
     rcases hcl i ⟨Subgroup.mem_top _, hi2, hi1⟩ with hi | hi
     · exact Or.inl (h8b i (M.K_le_H hiK) hi)
     · right
-      have hiz : IsConj M.z i := (burnsideJ27_mem_conjClass_iff _ _).mp hi
+      have hiz : IsConj M.z i := (burnsideJ1_mem_conjClass_iff _ _).mp hi
       obtain ⟨m, hm, hmi⟩ := burnsideJ27_transX M hbz hbK hbQ hiz hiK hiQ
       exact ⟨m⁻¹, inv_mem hm, by rw [← hmi]; group⟩
   · rintro ⟨h, -, hbh⟩
     apply hnz
-    rw [burnsideJ27_mem_conjClass_iff]
+    rw [burnsideJ1_mem_conjClass_iff]
     have h1 : IsConj (g⁻¹ * s * g) b := isConj_iff.mpr ⟨h⁻¹, by rw [hbh]; group⟩
     exact hbz.trans h1.symm
   · have hset : (conjClass M.z ∩ ((M.K : Set G) \ (ruQ M.T : Set G))) =
         {x : G | IsConj M.z x ∧ x ∈ M.K ∧ x ∉ ruQ M.T} := by
       ext x
       simp only [Set.mem_inter_iff, Set.mem_sdiff, SetLike.mem_coe, Set.mem_ofPred_eq,
-        burnsideJ27_mem_conjClass_iff]
+        burnsideJ1_mem_conjClass_iff]
     rw [hset, ← Nat.card_coe_set_eq]
     exact hcard
 
@@ -5623,12 +4371,12 @@ theorem as_J_2_7 : J_2_7 := by
   subst hML
   obtain ⟨hT, hV, hZ, hH, hQ, hU⟩ := burnsideJ27_ident h M rfl hMT
   have hK := burnsideJ27_KRu_eq h M rfl hMT
-  obtain rfl := burnsideJ27_z_eq h M hMT hz
+  obtain rfl := burnsideJ4_z_eq h M hMT hz
   obtain ⟨s', rfl⟩ : ∃ s', s = g⁻¹ * s' * g := ⟨g * s * g⁻¹, by group⟩
   have hS0 : S0Ru M.L (CFSG.conjugate M.B7 g) = CFSG.conjugate M.S0 g :=
-    burnsideJ27_S0_conjugate hgL
+    burnsideJ4_S0_conjugate hgL
   have hs' : s' ∈ M.S0 := by
-    rw [hS0, burnsideJ27_mem_conjugate] at hs
+    rw [hS0, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hs
     have e : g * (g⁻¹ * s' * g) * g⁻¹ = s' := by group
     rw [e] at hs
     exact hs

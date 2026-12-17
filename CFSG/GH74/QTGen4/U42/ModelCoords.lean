@@ -23,13 +23,6 @@ theorem permOf4_apply (g : ↥P2) : permOf4 g = sigma0 * permOf g * sigma0⁻¹ 
 
 theorem permHom4_apply (g : ↥P2) : permHom4 g = permOf4 g := rfl
 
-theorem pact_conj (σ p : Equiv.Perm (Fin 5)) (x : W5) :
-    pact (σ * p * σ⁻¹) (pact σ x) = pact σ (pact p x) := by
-  have hinv : pact σ⁻¹ (pact σ x) = x := by
-    have h1 : pact σ⁻¹ * pact σ = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
-    exact (congrArg (fun f : MulAut W5 => f x) h1).trans rfl
-  rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, hinv]
-
 theorem vsub_subgroupOf_normal : (Vsub.subgroupOf P2).Normal := by
   refine ⟨fun n hn g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hn ⊢

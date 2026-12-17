@@ -57,20 +57,6 @@ theorem b7a_le_commutator_sup_of_sl {G : Type} [Group G] {F Q : Subgroup G} {q :
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   exact b7a_le_commutator_sup hQF
 
-theorem b7a_conj_iSup {G : Type} [Group G] {ι : Sort*} (k : G) (s : ι → Subgroup G) :
-    conjSubgroup k (⨆ i, s i) = ⨆ i, conjSubgroup k (s i) :=
-  Subgroup.map_iSup (MulAut.conj k).toMonoidHom s
-
-theorem b7a_conj_lgen_le {G : Type} [Group G] {M L : Subgroup G} {k : G} (hk : k ∈ M) :
-    conjSubgroup k (Lgen M L) ≤ Lgen M L := by
-  unfold Lgen
-  rw [b7a_conj_iSup]
-  refine iSup_le fun m => ?_
-  rw [b7a_conj_iSup]
-  refine iSup_le fun hm => ?_
-  rw [← CFSG.RankThree.GF2n.conjSubgroup_mul]
-  exact le_iSup₂_of_le (k * m) (M.mul_mem hk hm) le_rfl
-
 theorem b7a_of (hB6 : B6Statement) : B7aStatement := by
   intro G _ _ M Q Z B t hH hne
   obtain ⟨D⟩ := hne
@@ -96,10 +82,10 @@ theorem b7a_of (hB6 : B6Statement) : B7aStatement := by
     sup_le (sup_le (hfac D.Y hQY hYL hSY) (hfac D.Fb hQFb hFbL hSb)) (hfac D.Fc hQFc hFcL hSc)
   have hLBH : LB M Q B ≤ ⁅L, L⁆ ⊔ Q := hLBE.trans hE0H
   have hQM : ∀ m ∈ M, conjSubgroup m Q ≤ Q := fun m hm =>
-    (conjSubgroup_eq_self_iff.mpr (hH.ctx.hyp.Q_normal.2 hm)).le
+    (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hH.ctx.hyp.Q_normal.2 hm)).le
   have hHM : ∀ m ∈ M, conjSubgroup m (⁅L, L⁆ ⊔ Q) ≤ ⁅L, L⁆ ⊔ Q := by
     intro m hm
-    have hLm : conjSubgroup m L ≤ L := b7a_conj_lgen_le hm
+    have hLm : conjSubgroup m L ≤ L := Stroth80.conjSubgroup_Lgen_le hm
     have hcomm : conjSubgroup m ⁅L, L⁆ ≤ ⁅L, L⁆ := by
       show Subgroup.map _ ⁅L, L⁆ ≤ _
       rw [Subgroup.map_commutator]

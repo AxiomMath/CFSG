@@ -324,7 +324,7 @@ private theorem block_theta_mem
       (conjSub S3 g).map θ = (conjSub S3 (β.symm g)).map θ₂ := by
     intro g
     rw [hθdef, ← Subgroup.map_map,
-      ← ModelRank.conjSub_map β.symm.toMonoidHom S3 g, hβsymm_top]
+      ← CaseH.conjSub_map β.symm.toMonoidHom S3 g, hβsymm_top]
     simp
   have hβinvchord : β.symm.toMonoidHom.comp (su3Chord σ) =
       (su3Chord σ).comp α.symm.toMonoidHom := by

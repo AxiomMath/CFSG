@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.UTool
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -75,9 +77,9 @@ theorem elemAbelian8_of_card4 {G : Type} [Group G] [Finite G] {z c d : G}
       apply le_antisymm
       · rw [Subgroup.closure_le]
         rintro y (rfl | rfl | rfl)
-        · exact mem_sup_left (mem_zpowers y)
-        · exact mem_sup_right (subset_closure (by simp))
-        · exact mem_sup_right (subset_closure (by simp))
+        · exact Subgroup.mem_sup_left (mem_zpowers y)
+        · exact Subgroup.mem_sup_right (subset_closure (by simp))
+        · exact Subgroup.mem_sup_right (subset_closure (by simp))
       · refine sup_le (zpowers_le.2 (subset_closure (by simp))) ?_
         rw [Subgroup.closure_le]
         rintro y (rfl | rfl)
@@ -93,7 +95,7 @@ theorem elemAbelian8_of_card4 {G : Type} [Group G] [Finite G] {z c d : G}
       exact mem_centralizer_iff.2 fun y hy => mem_centralizer_singleton_iff.1 (hK' hy)
     have hdisj : ∀ x ∈ zpowers z, x ∈ Subgroup.closure ({c, d} : Set G) → x = 1 := by
       intro x hx hxK
-      rcases mem_zpowers_sq_eq_one hz2 hx with h | h
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 hx with h | h
       · exact h
       · exact absurd (h ▸ hxK) hz
     have hzcard : Nat.card ↥(zpowers z) = 2 := by

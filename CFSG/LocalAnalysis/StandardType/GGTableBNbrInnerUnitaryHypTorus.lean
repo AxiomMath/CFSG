@@ -106,11 +106,6 @@ theorem sumCongr_mem_hypWeyl (π : Equiv.Perm (Fin r)) :
   intro x
   rcases x with i | i <;> simp
 
-theorem swapSet_mem_hypWeyl (M : Finset (Fin r)) : swapSet M ∈ hypWeyl r := by
-  rw [mem_hypWeyl]
-  intro x
-  rcases x with i | i <;> by_cases hi : i ∈ M <;> simp [swapSet, hi]
-
 theorem weylMat_mul_diagonal {f ε : ℕ} (h : UnitaryFieldData p f K) (c : K)
     (w : Equiv.Perm (Fin r ⊕ Fin r)) (d : HypIndex r ε → K) :
     weylMat h c w * diagonal d =
@@ -139,7 +134,7 @@ theorem exists_hypTorus_move (h : UnitaryFieldData 2 n K) (hp : p.Prime) (_hp2 :
   let M : Finset (Fin r) := Finset.univ.filter fun i => η i = -1
   let w₀ : Equiv.Perm (Fin r ⊕ Fin r) := Equiv.sumCongr π π * swapSet M
   have hw₀ : w₀ ∈ hypWeyl r :=
-    (hypWeyl r).mul_mem (sumCongr_mem_hypWeyl π) (swapSet_mem_hypWeyl M)
+    (hypWeyl r).mul_mem (sumCongr_mem_hypWeyl π) (UnitarySixFieldTwo.swapSet_mem_hypWeyl M)
   have hw₀_inl : ∀ i, w₀ (.inl i) = if η i = -1 then .inr (π i) else .inl (π i) := by
     intro i
     show (Equiv.sumCongr π π) (if i ∈ M then Sum.inr i else Sum.inl i) =

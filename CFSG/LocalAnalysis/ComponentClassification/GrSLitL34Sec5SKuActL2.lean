@@ -49,17 +49,6 @@ theorem exists_fixed_orderOf_two {E : Type*} [Group E] [Finite E] (β : MulAut E
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_not_odd_of_isPComponent {C J : Subgroup G} (hJC : J ≤ C)
-    (hJ : IsPComponent 2 (J.subgroupOf C)) : ¬ Odd (Nat.card J) := by
-  intro hodd
-  apply GrS4.not_le_coreActionKernel_self hJC hJ
-  have htop : (⊤ : Subgroup J) ≤ pPrimeCore 2 J :=
-    le_pPrimeCore_of_normal_coprime inferInstance (Nat.coprime_two_left.mpr (by rwa [card_top]))
-  intro g hg
-  refine mem_coreActionKernel.mpr ⟨le_normalizer hg, fun j hj => ?_⟩
-  exact ⟨⟨j⁻¹ * g⁻¹ * j * g, mul_mem (mul_mem (mul_mem (inv_mem hj) (inv_mem hg)) hj) hg⟩,
-    htop (mem_top _), rfl⟩
-
 theorem not_commutator_le_of_l2
     {a x : G}
     {J Y : Subgroup G} (htri : GSUnbalancingTriple a x J)
@@ -76,7 +65,7 @@ theorem not_commutator_le_of_l2
     rcases Nat.even_or_odd (Nat.card (Jhat J)) with h | h
     · exact h
     · exfalso
-      apply card_not_odd_of_isPComponent hJa hJc
+      apply HeDB.not_odd_card hJa hJc
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥J)]
       exact h.mul (Nat.coprime_two_left.mp pPrimeCore_coprime_card)
   have hβ2 : betaHat J hxN * betaHat J hxN = 1 :=

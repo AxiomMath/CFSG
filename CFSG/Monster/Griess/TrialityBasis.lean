@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Griess.TrialityBasis.Classes
 public import CFSG.Monster.Griess.Space
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.Monster.Griess
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice Matrix Module
   Subgroup
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem sgn_mul_self' (t : ZMod 2) : sgn t * sgn t = 1 := by
-  rcases zmod2_cases t with rfl | rfl <;> norm_num [sgn]
-
-private theorem sgn_mem_dyadic (t : ZMod 2) : sgn t ∈ dyadic := by
-  rcases zmod2_cases t with rfl | rfl
-  · exact dyadic.one_mem
-  · exact dyadic.neg_mem dyadic.one_mem
 
 theorem Xlift_labelElt (l : ShortLabel) : Xlift (labelElt l) = Pi.single (labelIdx l) 1 := by
   rw [Xlift_eq (isShortCoord_labelElt l), centralCoord_labelElt, sgn_zero, one_smul]
@@ -153,7 +144,7 @@ theorem xVec_dotProduct (x x' : XIdx) :
 theorem wEta_injective : Function.Injective wEta := by decide
 
 theorem wSign_mul_self (c : C₀) (i : Fin 24) (k : Fin 2) : wSign c i k * wSign c i k = 1 := by
-  fin_cases k <;> exact sgn_mul_self' _
+  fin_cases k <;> exact sgn_mul_self _
 
 theorem wVec_eq_tensor (w : WIdx) :
     wVec w = tensor (wSign w.1 w.2.1 w.2.2 • Spin.E (wEta w.2.2) w.1) (Pi.single w.2.1 1) := by
@@ -332,8 +323,6 @@ theorem tbasis_oct_cls {d : OctadWord} {δ : Finset (Fin 24)} (hδ : δ ⊆ octS
     tbasis (.inr (.inr (.inr ⟨d, Octad.cls (octSupp d) δ⟩))) = (0, Xlift (rOct d δ), 0) := by
   rw [tbasis_oct, rOctQ_cls hδ he]
 
-theorem basisB_mem_BR (b : BIdx) : basisB b ∈ BR := Submodule.subset_span ⟨b, rfl⟩
-
 theorem Xlift_labelElt_mem_BR (l : ShortLabel) :
     ((0 : symMat), Xlift (labelElt l), (0 : SpaceW)) ∈ BR := by
   rw [Xlift_labelElt, ← basisB_inr_inl]
@@ -427,7 +416,7 @@ theorem Xlift_labelElt_mem_tspan (l : ShortLabel) :
 theorem basisB_mem_tspan (b : BIdx) : basisB b ∈ tspan := by
   rcases b with z | c | ⟨⟨η, c⟩, i⟩
   · induction z using Sym2.ind with
-    | h i j =>
+    | mk i j =>
       rw [basisB_inl]
       rcases lt_trichotomy i j with h | rfl | h
       · rw [← tbasis_pair_zero ⟨(i, j), h⟩]
@@ -552,3 +541,37 @@ theorem short_vector_triality_basis :
   · rw [coe_basisA, ite_eq_right p.2.ne]
 
 end CFSG.Monster.Griess
+
+end
+
+namespace CFSG.Monster.Visible.SignCompat
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open Matrix
+open scoped symmDiff
+
+public theorem tbasis_pair_two_eq (p : LtPair) :
+    tbasis (.inr (.inl (p, 2))) =
+      ((0 : symMat), Xlift (rMinus p.1.1 p.1.2), (0 : SpaceW)) +
+        ((0 : symMat), Xlift (rPlus p.1.1 p.1.2), (0 : SpaceW)) := by
+  rw [tbasis_pair_two, Prod.mk_add_mk, Prod.mk_add_mk, add_zero, add_zero]
+
+end CFSG.Monster.Visible.SignCompat
+
+namespace CFSG.Monster.Visible.SignCompat
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open Matrix
+open scoped symmDiff
+
+public theorem tbasis_pair_one_eq (p : LtPair) :
+    tbasis (.inr (.inl (p, 1))) =
+      ((0 : symMat), Xlift (rMinus p.1.1 p.1.2), (0 : SpaceW)) -
+        ((0 : symMat), Xlift (rPlus p.1.1 p.1.2), (0 : SpaceW)) := by
+  rw [tbasis_pair_one, Prod.mk_sub_mk, Prod.mk_sub_mk, sub_zero, sub_zero]
+
+end CFSG.Monster.Visible.SignCompat

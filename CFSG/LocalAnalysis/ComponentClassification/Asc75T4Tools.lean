@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -64,16 +65,6 @@ theorem zpowers_commutator_mem {K O : Subgroup G} {t : G} (htK : t ∈ normalize
   exact fun x hx => (hle hx).2.2
 
 omit [Finite G] in
-theorem inf_normalizer_le_normalizer_inf (X Y : Subgroup G) :
-    normalizer (X : Set G) ⊓ normalizer (Y : Set G) ≤
-      normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  intro n hn
-  obtain ⟨hX, hY⟩ := mem_inf.mp hn
-  rw [mem_normalizer_iff] at hX hY ⊢
-  intro y
-  rw [mem_inf, mem_inf, hX y, hY y]
-
-omit [Finite G] in
 theorem mem_of_two_element_of_le_sup_of_le {K A O : Subgroup G} (hKA : K ≤ A)
     (hAK : A ≤ normalizer (K : Set G)) (hO : Odd (Nat.card O)) (hKO : K ≤ normalizer (O : Set G))
     (hOA : O ≤ normalizer (A : Set G)) {x : G} (hx : x ∈ K ⊔ O) {k : ℕ}
@@ -87,10 +78,10 @@ theorem mem_of_two_element_of_le_sup_of_le {K A O : Subgroup G} (hKA : K ≤ A)
     have : o = y⁻¹ * (y * o) := by group
     rw [this]
     exact mul_mem (inv_mem (hKA hy)) hxA
-  have hx'' : y * o ∈ K ⊔ (O ⊓ A) := mul_mem (mem_sup_left hy) (mem_sup_right ⟨ho, hoA⟩)
+  have hx'' : y * o ∈ K ⊔ (O ⊓ A) := mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right ⟨ho, hoA⟩)
   refine mem_of_two_element_of_le_sup le_rfl
     (hO.of_dvd_nat (card_dvd_of_le inf_le_left)) ?_ (inf_le_right.trans hAK) hx'' hxk
-  exact (le_inf hKO (hKA.trans le_normalizer)).trans (inf_normalizer_le_normalizer_inf O A)
+  exact (le_inf hKO (hKA.trans le_normalizer)).trans (normalizer_inf_le_normalizer_inf O A)
 
 omit [Finite G] in
 theorem normalizer_le_normalizer_oUpperTwoPrime [Finite G] (X : Subgroup G) :

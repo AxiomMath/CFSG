@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.P
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL3Model
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL2U
 import CFSG.LieType.SteinbergBROddLinearThreeParabolic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -32,14 +33,14 @@ theorem classX_layer_odd (P : D4ParOdd ℓ f X σ) {x : C0 σ} (hx : IsClassX σ
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g, hg⟩ := hx
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hy1 : g * x * g⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hy1 : g * x * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   rcases P.mod_three with hq1 | hq1
   · obtain ⟨c, R, hcR, hRc, hcomm, hq, F, hFi, hFf, -, ⟨e⟩⟩ :=
       d4_threeA_model P.prime P.one_le P.ne_three hq1 P.card P.frob hg hy3 hy1
     have hL : TorusLayerAux.LayerProp (c * (g * x * g⁻¹) * c⁻¹) :=
       TorusLayerAux.layer_of_SL _ R hq.1 hcR hRc hcomm
         (TorusLayerAux.conj_pow_eq_one (g := c) hy3)
-        (TorusLayerAux.conj_ne_one (c := c) hy1) e
+        (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := c) hy1) e
     exact TorusLayerAux.layerProp_of_conj g x (TorusLayerAux.layerProp_of_conj c _ hL)
   · obtain ⟨c, R, hcR, hRc, hcomm, hq, U, hU, e, hcen⟩ :=
       d4_threeA_model_unitary P.prime P.one_le P.ne_three hq1 (by have := P.five_le; omega)
@@ -47,7 +48,7 @@ theorem classX_layer_odd (P : D4ParOdd ℓ f X σ) {x : C0 σ} (hx : IsClassX σ
     have hL : TorusLayerAux.LayerProp (c * (g * x * g⁻¹) * c⁻¹) :=
       TorusLayerAux.layer_of_SU _ R hq.1 hcR hRc hcomm
         (TorusLayerAux.conj_pow_eq_one (g := c) hy3)
-        (TorusLayerAux.conj_ne_one (c := c) hy1) U e hcen
+        (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := c) hy1) U e hcen
     exact TorusLayerAux.layerProp_of_conj g x (TorusLayerAux.layerProp_of_conj c _ hL)
 
 theorem layer_facts_linear_odd (P : D4ParOdd ℓ f X σ) (hq1 : ℓ ^ f % 3 = 1) {x : C0 σ}
@@ -55,7 +56,7 @@ theorem layer_facts_linear_odd (P : D4ParOdd ℓ f X σ) (hq1 : ℓ ^ f % 3 = 1)
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g, hg⟩ := hx
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hy1 : g * x * g⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hy1 : g * x * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   obtain ⟨c, R, hcR, hRc, hcomm, hq, F, hFi, hFf, hFcard, ⟨e⟩⟩ :=
     d4_threeA_model P.prime P.one_le P.ne_three hq1 P.card P.frob hg hy3 hy1
   have hD : layerSub σ (c * (g * x * g⁻¹) * c⁻¹) = R :=
@@ -106,7 +107,7 @@ theorem layer_facts_unitary_odd (P : D4ParOdd ℓ f X σ) (hq2 : ℓ ^ f % 3 = 2
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g, hg⟩ := hx
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hy1 : g * x * g⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hy1 : g * x * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   have h5 : 5 ≤ ℓ ^ f := P.five_le
   obtain ⟨c, R, hcR, hRc, hcomm, hq, U, hU, e, hcen⟩ :=
     d4_threeA_model_unitary P.prime P.one_le P.ne_three hq2 (by omega) P.card P.frob hg hy3 hy1
@@ -182,7 +183,7 @@ theorem layer_card_linear_odd (P : D4ParOdd ℓ f X σ) (hq1 : ℓ ^ f % 3 = 1) 
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g, hg⟩ := hx
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hy1 : g * x * g⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hy1 : g * x * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   obtain ⟨c, R, hcR, hRc, hcomm, hq, F, hFi, hFf, hFcard, ⟨e⟩⟩ :=
     d4_threeA_model P.prime P.one_le P.ne_three hq1 P.card P.frob hg hy3 hy1
   have hD : layerSub σ (c * (g * x * g⁻¹) * c⁻¹) = R :=
@@ -204,7 +205,7 @@ theorem layer_model_unitary_odd (P : D4ParOdd ℓ f X σ) (hq2 : ℓ ^ f % 3 = 2
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g, hg⟩ := hx
   have hy3 : (g * x * g⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hy1 : g * x * g⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hy1 : g * x * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   have h5 : 5 ≤ ℓ ^ f := P.five_le
   obtain ⟨c, R, hcR, hRc, hcomm, hq, U, hU, e, -⟩ :=
     d4_threeA_model_unitary P.prime P.one_le P.ne_three hq2 (by omega) P.card P.frob hg hy3 hy1

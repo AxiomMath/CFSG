@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.LIT.KF127Flag
 public import CFSG.RankThree.PartOne.LIT.KF127SS
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -22,11 +23,6 @@ theorem exists_dual_vanishing (W : Submodule K V) {x : V} (hx : x ∉ W) :
 theorem eq_zero_of_mem_of_isCompl {V₁ V₂ : Submodule K V} (hc : IsCompl V₁ V₂) {x : V}
     (h₁ : x ∈ V₁) (h₂ : x ∈ V₂) : x = 0 :=
   Submodule.disjoint_def.mp hc.disjoint x h₁ h₂
-
-theorem exists_add_eq_of_isCompl {V₁ V₂ : Submodule K V} (hc : IsCompl V₁ V₂) (x : V) :
-    ∃ x₁ ∈ V₁, ∃ x₂ ∈ V₂, x₁ + x₂ = x := by
-  have h : x ∈ V₁ ⊔ V₂ := by rw [hc.sup_eq_top]; trivial
-  exact Submodule.mem_sup.mp h
 
 theorem eq_of_add_eq_of_isCompl {V₁ V₂ : Submodule K V} (hc : IsCompl V₁ V₂)
     {a₁ b₁ a₂ b₂ : V} (ha₁ : a₁ ∈ V₁) (hb₁ : b₁ ∈ V₁) (ha₂ : a₂ ∈ V₂) (hb₂ : b₂ ∈ V₂)
@@ -128,7 +124,7 @@ theorem eq_summand_of_finrank_two {Γ : Subgroup (V ≃ₗ[ZMod p] V)}
   by_cases hle : U ≤ V₁
   · exact Or.inl (Submodule.eq_of_le_of_finrank_eq hle (hdU.trans hd₁.symm))
   · right
-    obtain ⟨u, huU, huV₁⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+    obtain ⟨u, huU, huV₁⟩ := not_le_iff_exists_mem_notMem.mp hle
     obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := exists_add_eq_of_isCompl hc u
     have hu₂0 : u₂ ≠ 0 := by
       rintro rfl

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecGFacts2
 public import CFSG.Quasithin.Vol2.Ch11SecAKE12
 public import CFSG.Quasithin.Vol2.Ch11SecAKE14
 public import CFSG.RankThree.PartOne.K128.TorusShape
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -35,13 +37,6 @@ theorem card_psl2_lt {p q : ℕ} (hp : 2 ≤ p) (hpq : p < q) :
     nlinarith [hm]
   calc p * (p ^ 2 - 1) / 2 < (p * (p ^ 2 - 1) + 2) / 2 := by omega
     _ ≤ q * (q ^ 2 - 1) / 2 := Nat.div_le_div_right key
-
-theorem eq_of_card_psl2 {p q : ℕ} (hp : 2 ≤ p) (hq : 2 ≤ q)
-    (h : p * (p ^ 2 - 1) / 2 = q * (q ^ 2 - 1) / 2) : p = q := by
-  rcases lt_trichotomy p q with hlt | heq | hgt
-  · exact absurd h (card_psl2_lt hp hlt).ne
-  · exact heq
-  · exact absurd h (card_psl2_lt hq hgt).ne'
 
 theorem dvd_card_psl2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p ∣ p * (p ^ 2 - 1) / 2 := by
   have h2 : 2 ∣ p ^ 2 - 1 := (Nat.Odd.sub_odd ((hp.odd_of_ne_two hp2).pow) odd_one).two_dvd
@@ -112,7 +107,7 @@ theorem factL2pListMod5_holds : FactL2pListMod5 := by
       have hlt' : q < 11 := by omega
       interval_cases q <;> first | omega | exact absurd hq (by norm_num)
     have hcq := O6.card_psl2_prime hq (by omega) h
-    have hpq : p = q := O6.eq_of_card_psl2 (by omega) (by omega) (hcard.symm.trans hcq)
+    have hpq : p = q := eq_of_psl_card (by omega) (by omega) (hcard.symm.trans hcq)
     rw [hpq]
     exact hq5
   · exact (hord 7800 (by rw [H13.NotLie.card_psl2 h]; norm_num) (Or.inl rfl)).elim
@@ -129,7 +124,7 @@ theorem factL2pListMod5_holds : FactL2pListMod5 := by
   · cases s
     · have := k1 (by simp only [h, or_true])
       omega
-    · exact (hord 372000 (H13.NotLie.card_psl35 h) (Or.inr (Or.inl rfl))).elim
+    · exact (hord 372000 (S146zX.card_isPSL_three_five h) (Or.inr (Or.inl rfl))).elim
   · have := k1 (by simp only [h, true_or, or_true])
     omega
   · have := k1 (by simp only [h, true_or, or_true])

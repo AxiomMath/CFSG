@@ -15,58 +15,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 
-private theorem kgLangS1AUniFixedAux_scalar_descend {d : ℕ} {F : Type} [Field F]
-    {σ : F ≃+* F} (hd : 0 < d) {M : GL (Fin d) (semilinearFixedSubfield σ)}
-    (h : Matrix.GeneralLinearGroup.map (semilinearFixedSubfield σ).subtype M ∈
-      LargeEvenScalars (Fin d) F) :
-    M ∈ LargeEvenScalars (Fin d) (semilinearFixedSubfield σ) := by
-  have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
-  obtain ⟨c, hc⟩ := h
-  have hentry : ∀ i j : Fin d,
-      (semilinearFixedSubfield σ).subtype
-        ((M : Matrix (Fin d) (Fin d) (semilinearFixedSubfield σ)) i j) =
-        (if i = j then (c : F) else 0) := by
-    intro i j
-    have h1 := congrArg (fun A : GL (Fin d) F => (A : Matrix (Fin d) (Fin d) F) i j) hc
-    rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply,
-      Matrix.GeneralLinearGroup.map_apply] at h1
-    exact h1.symm
-  let a : semilinearFixedSubfield σ :=
-    (M : Matrix (Fin d) (Fin d) (semilinearFixedSubfield σ)) ⟨0, hd⟩ ⟨0, hd⟩
-  have hdiag : (semilinearFixedSubfield σ).subtype a = (c : F) := by
-    have h1 := hentry ⟨0, hd⟩ ⟨0, hd⟩
-    simpa [a] using h1
-  have ha0 : a ≠ 0 := by
-    intro h0
-    have h2 : (c : F) = 0 := by rw [← hdiag, h0]; rfl
-    exact c.ne_zero h2
-  refine ⟨Units.mk0 a ha0, ?_⟩
-  apply Matrix.GeneralLinearGroup.ext
-  intro i j
-  by_cases hij : i = j
-  · subst hij
-    rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq,
-      Units.val_mk0]
-    exact (semilinearFixedSubfield σ).subtype_injective (by rw [hentry i i, ite_eq_left rfl, hdiag])
-  · rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-      Matrix.diagonal_apply_ne _ hij]
-    exact (semilinearFixedSubfield σ).subtype_injective (by
-      rw [hentry i j, ite_eq_right hij, map_zero])
-
-private theorem kgLangS1AUniFixedAux_eq_projConj_of_graph {d : ℕ} {F : Type} [Field F]
-    {S : Subgroup (GL (Fin d) F)} {B : GL (Fin d) F}
-    (hBnorm : B ∈ Subgroup.normalizer (S : Set (GL (Fin d) F)))
-    {x : MulAut (LargeEvenProj S)}
-    (hx : LargeEvenGraphAut (LargeEvenProjMk S)
-      (fun g g' => (g' : GL (Fin d) F) = B * g * B⁻¹) x) :
-    x = TableB.projConj S ⟨B, hBnorm⟩ := by
-  ext y
-  induction y using QuotientGroup.induction_on with
-  | H g =>
-    rw [TableB.projConj_mk]
-    exact hx g ⟨B * (g : GL (Fin d) F) * B⁻¹,
-      (Subgroup.mem_normalizer_iff.mp hBnorm g).mp g.2⟩ rfl
-
 private theorem kgLangS1AUniFixedAux_map_injective {d : ℕ} {F₀ F : Type} [Field F₀] [Field F]
     {ι : F₀ →+* F} (hι : Function.Injective ι) :
     Function.Injective
@@ -118,7 +66,7 @@ theorem kgLangS1A_uni_fixed_group {d n p : ℕ} {F : Type} [Field F] [Finite F]
   classical
   have hd0 : 0 < d := by omega
   have : Nonempty (Fin d) := ⟨⟨0, hd0⟩⟩
-  have : CharP F 2 := (unitaryFieldData_of_card hn hF).charP
+  have : CharP F 2 := (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF).charP
   have : Fintype F := Fintype.ofFinite F
   have : Fintype (semilinearFixedSubfield σ) := Fintype.ofFinite _
   let H : Subgroup (GL (Fin d) F) := LargeEvenSUGroup (Fin d) F (2 ^ n)
@@ -139,7 +87,7 @@ theorem kgLangS1A_uni_fixed_group {d n p : ℕ} {F : Type} [Field F] [Finite F]
     rw [Subgroup.mem_comap, Subgroup.mem_comap]
     rfl
   have hSgu : LargeEvenGUSet (Fin d) F (2 ^ n) ⊆ (N : Set (GL (Fin d) F)) :=
-    TableBUE.gu_subset_normalizer (d := d) (unitaryFieldData_of_card hn hF)
+    TableBUE.gu_subset_normalizer (d := d) (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF)
   have hU2 : ∀ M : N, TableB.projConj H M = 1 →
       (M : GL (Fin d) F) ∈ LargeEvenScalars (Fin d) F :=
     fun M hM => kgLangTorA_uni_scalar hF hn hd hdq (by simpa [H] using hM)
@@ -151,7 +99,7 @@ theorem kgLangS1A_uni_fixed_group {d n p : ℕ} {F : Type} [Field F] [Finite F]
       apply hU2
       show TableB.projConj H (φ M) = 1
       simpa [ρ] using hM
-    exact kgLangS1AUniFixedAux_scalar_descend hd0 (by simpa [φ, ι] using h1)
+    exact kgLangTorAUniFrameAux_scalar_descend hd0 (by simpa [φ, ι] using h1)
   have hz : ∀ u : (semilinearFixedSubfield σ)ˣ,
       ι (Matrix.GeneralLinearGroup.scalar (Fin d) u) ∈ LargeEvenScalars (Fin d) F :=
     fun u => ⟨Units.map (semilinearFixedSubfield σ).subtype u,
@@ -238,7 +186,7 @@ theorem kgLangS1A_uni_fixed_group {d n p : ℕ} {F : Type} [Field F] [Finite F]
     obtain ⟨c, M, hB⟩ := hdecomp B hBgu x hxX hBx
     have hBnorm : B ∈ N := hSgu hBgu
     have hBeq : x = TableB.projConj H ⟨B, hBnorm⟩ :=
-      kgLangS1AUniFixedAux_eq_projConj_of_graph hBnorm hBx
+      kgLangTorAUniFrameAux_eq_projConj_of_graph hBnorm hBx
     have hιM : ι M = Matrix.GeneralLinearGroup.scalar (Fin d) c⁻¹ * B := by
       rw [hB, ← mul_assoc, ← map_mul, inv_mul_cancel, map_one, one_mul]
     have hMnorm' : Matrix.GeneralLinearGroup.scalar (Fin d) c⁻¹ * B ∈ N :=

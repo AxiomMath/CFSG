@@ -41,7 +41,7 @@ theorem orbOK_sound {n : Nat} {f : Nat → Nat → Nat} {k b : Nat} {P Q L : Lis
         (c ⟨P[j], hlt' _ (List.getElem_mem hj)⟩ : ℕ) = P[i] := by
     intro i hi hpos
     have e := CFSG.KS.allN_spec hst i hi
-    rw [bIf_eqC] at e
+    rw [KS.Raw.Orb.bIf_eq] at e
     have hi0 : Nat.beq i 0 = false := by
       cases i with
       | zero => omega

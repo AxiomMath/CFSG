@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreCore
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreGlue
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreUnits
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreMonEmb
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -127,7 +128,7 @@ theorem linMat_ge4 {r m : ℕ} [hr : Fact r.Prime] (hperm : PermBound r m) (hr2 
   let Du : Subgroup Fˣ := (StatedSL m F).comap
     (Matrix.GeneralLinearGroup.scalar (Fin m) : Fˣ →* GL (Fin m) F)
   have hinj : Function.Injective
-      (Matrix.GeneralLinearGroup.scalar (Fin m) : Fˣ →* GL (Fin m) F) := scalarGL_injective hm1
+      (Matrix.GeneralLinearGroup.scalar (Fin m) : Fˣ →* GL (Fin m) F) := l937z_suu_scalar_units_injective hm1
   have hZu : Nat.card Zu = Nat.card Z₀ := by
     have h1 : Zu.map (Matrix.GeneralLinearGroup.scalar (Fin m) : Fˣ →* GL (Fin m) F) =
         Z₀.map (StatedSL m F).subtype := by

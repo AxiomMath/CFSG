@@ -60,7 +60,7 @@ theorem eq_of_normal_map_eq_top_19 {J A : Subgroup G} (hAJ : A ≤ J)
         exact Subgroup.mem_top j
       obtain ⟨a, ha, q, hq, haq⟩ := Subgroup.mem_sup_of_normal_left.mp hj
       let qP : ↥(CFSG.pCore 2 ↥J) :=
-        ⟨q, (CFSG.mem_openPCoreOf_iff q).1 (Subgroup.mem_subgroupOf.mp hq)⟩
+        ⟨q, (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff q).1 (Subgroup.mem_subgroupOf.mp hq)⟩
       refine ⟨qP, ?_⟩
       show (QuotientGroup.mk' (A.subgroupOf J)) q =
         (QuotientGroup.mk' (A.subgroupOf J)) j
@@ -175,7 +175,7 @@ theorem le_of_normal_of_isSimple_19 {J S N : Subgroup G} (hJs : IsSimpleGroup (B
 omit [Finite G] in
 theorem barImage_sup_eq_top_19 (L K : Subgroup G) :
     UC22.barImage (L ⊔ K) L ⊔ UC22.barImage (L ⊔ K) K = ⊤ := by
-  rw [← s13_barImage_sup (M := L ⊔ K) le_sup_left le_sup_right, s13_barImage_self]
+  rw [← UC22.u4x_barImage_sup (M := L ⊔ K) le_sup_left le_sup_right, s13_barImage_self]
 
 omit [Finite G] in
 theorem isSimpleGroup_barImage_19 {M L : Subgroup G} (hL : L ∈ calC M)
@@ -297,8 +297,8 @@ theorem center_bar2_sup_eq_bot_19 {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {
     exact CFSG.Open.IsSubnormal.step le_sup_right hnorm (CFSG.Open.IsSubnormal.refl _)
   set f₁ : Subgroup (Bar2 (L ⊔ K)) := UC22.barImage (L ⊔ K) L with hf₁
   set f₂ : Subgroup (Bar2 (L ⊔ K)) := UC22.barImage (L ⊔ K) K with hf₂
-  have hcomp₁ : CFSG.IsComponent f₁ := s13_barImage_isComponent hLJ
-  have hcomp₂ : CFSG.IsComponent f₂ := s13_barImage_isComponent hKJ
+  have hcomp₁ : CFSG.IsComponent f₁ := UC22.uc22p22l_barImage_isComponent hLJ
+  have hcomp₂ : CFSG.IsComponent f₂ := UC22.uc22p22l_barImage_isComponent hKJ
   have hsup : f₁ ⊔ f₂ = ⊤ := barImage_sup_eq_top_19 L K
   have hlayer : CFSG.layer (Bar2 (L ⊔ K)) = ⊤ := by
     rw [eq_top_iff, ← hsup]
@@ -460,8 +460,8 @@ theorem le_sup_pCoreOf_left_or_right_19 {D : Data G}
     exact CFSG.Open.IsSubnormal.step le_sup_right hnorm (CFSG.Open.IsSubnormal.refl _)
   set f₁ : Subgroup (Bar2 (L ⊔ K)) := UC22.barImage (L ⊔ K) L with hf₁
   set f₂ : Subgroup (Bar2 (L ⊔ K)) := UC22.barImage (L ⊔ K) K with hf₂
-  have hcomp₁ : CFSG.IsComponent f₁ := s13_barImage_isComponent hLJ
-  have hcomp₂ : CFSG.IsComponent f₂ := s13_barImage_isComponent hKJ
+  have hcomp₁ : CFSG.IsComponent f₁ := UC22.uc22p22l_barImage_isComponent hLJ
+  have hcomp₂ : CFSG.IsComponent f₂ := UC22.uc22p22l_barImage_isComponent hKJ
   have hsup : f₁ ⊔ f₂ = ⊤ := barImage_sup_eq_top_19 L K
   have hlayer : CFSG.layer (Bar2 (L ⊔ K)) = ⊤ := by
     rw [eq_top_iff, ← hsup]

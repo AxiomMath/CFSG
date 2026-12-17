@@ -31,12 +31,6 @@ theorem pCore_two_eq_bot_of_isSimpleGroup {X : Type*} [Group X] [Finite X] (hX :
       exact hab (Subgroup.mem_center_iff.mp (hc ▸ Subgroup.mem_top a : a ∈ Subgroup.center X)
         b).symm
 
-theorem isoLThreePi_congr {X X' : Type} [Group X] [Group X'] {p e : ℕ} [Fact p.Prime]
-    (φ : X ≃* X') (h : Sec4.IsoLThreePi X p e) : Sec4.IsoLThreePi X' p e := by
-  rcases h with ⟨hq, ⟨ψ⟩⟩ | ⟨hq, ⟨ψ⟩⟩
-  · exact Or.inl ⟨hq, ⟨φ.symm.trans ψ⟩⟩
-  · exact Or.inr ⟨hq, ⟨φ.symm.trans ψ⟩⟩
-
 theorem item4_29_of_le
     (h429 : Sec4.Item4_29)
     {Γ : Type} [Group Γ] [Finite Γ] (C : Subgroup Γ) (hC4 : SectionFourHyp ↥C)

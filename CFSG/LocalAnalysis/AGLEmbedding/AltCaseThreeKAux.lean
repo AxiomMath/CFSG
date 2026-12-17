@@ -13,19 +13,19 @@ open Equiv Equiv.Perm Finset
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem mem_of_isThreeCycle_of_disjoint_union {H : Subgroup (Perm α)} {S₀ S₁ S₂ : Finset α}
-    (hS₁ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.support (S₁ ∪ S₀) → g ∈ H)
-    (hS₂ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.support (S₂ ∪ S₀) → g ∈ H)
+    (hS₁ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.supportFinset (S₁ ∪ S₀) → g ∈ H)
+    (hS₂ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.supportFinset (S₂ ∪ S₀) → g ∈ H)
     (hd : _root_.Disjoint S₁ S₂) (hd₁ : _root_.Disjoint S₁ S₀) (hd₂ : _root_.Disjoint S₂ S₀)
     (h1 : 1 < #S₁) (h2 : 1 < #S₂) {x : α} (hx₀ : x ∉ S₀) (hx₁ : x ∉ S₁) (hx₂ : x ∉ S₂)
-    {g : Perm α} (hg : g.IsThreeCycle) (hgS : _root_.Disjoint g.support S₀) : g ∈ H := by
+    {g : Perm α} (hg : g.IsThreeCycle) (hgS : _root_.Disjoint g.supportFinset S₀) : g ∈ H := by
   set H' : Subgroup (Perm {a // a ∉ S₀}) := H.comap ofSubtype with hH'
   have key : ∀ S : Finset α,
-      (∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.support (S ∪ S₀) → g ∈ H) →
+      (∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.supportFinset (S ∪ S₀) → g ∈ H) →
       ∀ g' : Perm {a // a ∉ S₀}, g'.IsThreeCycle →
-        _root_.Disjoint g'.support (S.subtype (· ∉ S₀)) → g' ∈ H' := by
+        _root_.Disjoint g'.supportFinset (S.subtype (· ∉ S₀)) → g' ∈ H' := by
     intro S hSH g' hg' hd'
     refine hSH (ofSubtype g') (cycleType_ofSubtype.trans hg') ?_
-    rw [support_ofSubtype, Finset.disjoint_left]
+    rw [supportFinset_ofSubtype, Finset.disjoint_left]
     intro a ha haS
     obtain ⟨b, hb, rfl⟩ := Finset.mem_map.mp ha
     rcases Finset.mem_union.mp haS with h | h
@@ -47,13 +47,13 @@ theorem mem_of_isThreeCycle_of_disjoint_union {H : Subgroup (Perm α)} {S₀ S�
   exact hAlt hg'.mem_alternatingGroup
 
 theorem alternatingGroup_le_of_three {H : Subgroup (Perm α)} {B₁ B₂ B₃ : Finset α}
-    (h₁ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.support (B₂ ∪ B₃) → g ∈ H)
-    (h₂ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.support (B₁ ∪ B₃) → g ∈ H)
-    (h₃ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.support (B₁ ∪ B₂) → g ∈ H)
+    (h₁ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.supportFinset (B₂ ∪ B₃) → g ∈ H)
+    (h₂ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.supportFinset (B₁ ∪ B₃) → g ∈ H)
+    (h₃ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.supportFinset (B₁ ∪ B₂) → g ∈ H)
     (d₁₂ : _root_.Disjoint B₁ B₂) (d₁₃ : _root_.Disjoint B₁ B₃) (d₂₃ : _root_.Disjoint B₂ B₃)
     (c₁ : 1 < #B₁) (c₂ : 1 < #B₂) (c₃ : 1 < #B₃) {x : α} (hx₁ : x ∉ B₁) (hx₂ : x ∉ B₂)
     (hx₃ : x ∉ B₃) : alternatingGroup α ≤ H := by
-  have h₀ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.support B₃ → g ∈ H :=
+  have h₀ : ∀ g : Perm α, g.IsThreeCycle → _root_.Disjoint g.supportFinset B₃ → g ∈ H :=
     fun g hg hgB => mem_of_isThreeCycle_of_disjoint_union h₁ h₂ d₁₂.symm d₂₃ d₁₃ c₂ c₁ hx₃ hx₂
       hx₁ hg hgB
   exact alternatingGroup_le_of_disjoint h₀ h₃
@@ -61,10 +61,10 @@ theorem alternatingGroup_le_of_three {H : Subgroup (Perm α)} {B₁ B₂ B₃ : 
     (c₁.trans_le (Finset.card_le_card Finset.subset_union_left)) hx₃ (by simp [hx₁, hx₂])
 
 theorem exists_three_disjoint_cycles {p : ℕ} (hp : 2 ≤ p) (hcard : 3 * p + 1 ≤ Fintype.card α) :
-    ∃ c₁ c₂ c₃ : Perm α, c₁.IsCycle ∧ c₂.IsCycle ∧ c₃.IsCycle ∧ #c₁.support = p ∧
-      #c₂.support = p ∧ #c₃.support = p ∧ _root_.Disjoint c₁.support c₂.support ∧
-      _root_.Disjoint c₁.support c₃.support ∧ _root_.Disjoint c₂.support c₃.support ∧
-      ∃ x, x ∉ c₁.support ∧ x ∉ c₂.support ∧ x ∉ c₃.support := by
+    ∃ c₁ c₂ c₃ : Perm α, c₁.IsCycle ∧ c₂.IsCycle ∧ c₃.IsCycle ∧ #c₁.supportFinset = p ∧
+      #c₂.supportFinset = p ∧ #c₃.supportFinset = p ∧ _root_.Disjoint c₁.supportFinset c₂.supportFinset ∧
+      _root_.Disjoint c₁.supportFinset c₃.supportFinset ∧ _root_.Disjoint c₂.supportFinset c₃.supportFinset ∧
+      ∃ x, x ∉ c₁.supportFinset ∧ x ∉ c₂.supportFinset ∧ x ∉ c₃.supportFinset := by
   obtain ⟨s₁, -, hs₁⟩ := Finset.exists_subset_card_eq (s := (univ : Finset α)) (n := p)
     (by rw [card_univ]; omega)
   obtain ⟨s₂, hs₂u, hs₂⟩ := Finset.exists_subset_card_eq (s := univ \ s₁) (n := p)
@@ -96,13 +96,13 @@ theorem exists_three_disjoint_cycles_mem_sylow (hp : p.Prime) (hp2 : p ≠ 2) (h
     (e : K ≃* alternatingGroup (Fin n)) (T : Sylow p K) :
     ∃ c₁ ∈ (T : Subgroup K), ∃ c₂ ∈ (T : Subgroup K), ∃ c₃ ∈ (T : Subgroup K),
       orderOf c₁ = p ∧ orderOf c₂ = p ∧ orderOf c₃ = p ∧
-      #(e c₁ : Perm (Fin n)).support = p ∧ #(e c₂ : Perm (Fin n)).support = p ∧
-      #(e c₃ : Perm (Fin n)).support = p ∧
-      _root_.Disjoint (e c₁ : Perm (Fin n)).support (e c₂ : Perm (Fin n)).support ∧
-      _root_.Disjoint (e c₁ : Perm (Fin n)).support (e c₃ : Perm (Fin n)).support ∧
-      _root_.Disjoint (e c₂ : Perm (Fin n)).support (e c₃ : Perm (Fin n)).support ∧
-      ∃ x, x ∉ (e c₁ : Perm (Fin n)).support ∧ x ∉ (e c₂ : Perm (Fin n)).support ∧
-        x ∉ (e c₃ : Perm (Fin n)).support := by
+      #(e c₁ : Perm (Fin n)).supportFinset = p ∧ #(e c₂ : Perm (Fin n)).supportFinset = p ∧
+      #(e c₃ : Perm (Fin n)).supportFinset = p ∧
+      _root_.Disjoint (e c₁ : Perm (Fin n)).supportFinset (e c₂ : Perm (Fin n)).supportFinset ∧
+      _root_.Disjoint (e c₁ : Perm (Fin n)).supportFinset (e c₃ : Perm (Fin n)).supportFinset ∧
+      _root_.Disjoint (e c₂ : Perm (Fin n)).supportFinset (e c₃ : Perm (Fin n)).supportFinset ∧
+      ∃ x, x ∉ (e c₁ : Perm (Fin n)).supportFinset ∧ x ∉ (e c₂ : Perm (Fin n)).supportFinset ∧
+        x ∉ (e c₃ : Perm (Fin n)).supportFinset := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨d₁, d₂, d₃, hc₁, hc₂, hc₃, hs₁, hs₂, hs₃, hd₁₂, hd₁₃, hd₂₃, x, hx₁, hx₂, hx₃⟩ :=
     exists_three_disjoint_cycles (α := Fin n) hp.two_le (by simpa using hn)
@@ -119,14 +119,14 @@ theorem exists_three_disjoint_cycles_mem_sylow (hp : p.Prime) (hp2 : p ≠ 2) (h
   have ho₂ : orderOf k₂ = p := by rw [hord, hek₂, hc₂.orderOf, hs₂]
   have ho₃ : orderOf k₃ = p := by rw [hord, hek₃, hc₃.orderOf, hs₃]
   have hN : ∀ {a b : K} {s t : Perm (Fin n)}, (e a : Perm (Fin n)) = s →
-      (e b : Perm (Fin n)) = t → _root_.Disjoint s.support t.support →
+      (e b : Perm (Fin n)) = t → _root_.Disjoint s.supportFinset t.supportFinset →
       Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers b : Set K) := by
     intro a b s t ha hb hd
     have hc : Commute a b := by
       apply e.injective
       apply Subtype.ext
       simp only [map_mul, Subgroup.coe_mul, ha, hb]
-      exact (disjoint_iff_disjoint_support.mpr hd).commute.eq
+      exact (disjoint_iff_disjoint_supportFinset.mpr hd).commute.eq
     rw [Subgroup.zpowers_le]
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr ?_)
     intro c hc'
@@ -148,9 +148,9 @@ theorem exists_three_disjoint_cycles_mem_sylow (hp : p.Prime) (hp2 : p ≠ 2) (h
     simp only [map_mul, map_inv, Subgroup.coe_mul, InvMemClass.coe_inv]
   have hordc : ∀ k : K, orderOf (g * k * g⁻¹) = orderOf k := fun k => by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-  have hsupp : ∀ k : K, (e (g * k * g⁻¹) : Perm (Fin n)).support =
-      (e k : Perm (Fin n)).support.map (e g : Perm (Fin n)).toEmbedding := fun k => by
-    rw [hconj, support_conj]
+  have hsupp : ∀ k : K, (e (g * k * g⁻¹) : Perm (Fin n)).supportFinset =
+      (e k : Perm (Fin n)).supportFinset.map (e g : Perm (Fin n)).toEmbedding := fun k => by
+    rw [hconj, supportFinset_conj]
   refine ⟨g * k₁ * g⁻¹, hmem k₁ (hQ (Subgroup.mem_sup_left (Subgroup.mem_sup_left
       (Subgroup.mem_zpowers k₁)))),
     g * k₂ * g⁻¹, hmem k₂ (hQ (Subgroup.mem_sup_left (Subgroup.mem_sup_right

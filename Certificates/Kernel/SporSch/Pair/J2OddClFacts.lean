@@ -4,6 +4,8 @@ public import Certificates.Kernel.SporSch.Pair.J2OddCl
 public import Certificates.Data.SmithB45J2ClsData
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.PrimSound
+import CFSG.Certificates.Kernel.SporSch.PairClProof
+import CFSG.Init.GetElem
 
 public section
 
@@ -23,10 +25,6 @@ theorem gperm :
     allN 2 (fun l => permOK 315 9 (mask 9) (315 * 9) (PJ2C260410.G l) (PJ2C260410.GI l)) = true := by
   quickRfl
 
-private theorem get0_pair {α : Type} [Inhabited α] (a b : α) : #[a, b][0]! = a := rfl
-
-private theorem get1_pair {α : Type} [Inhabited α] (a b : α) : #[a, b][1]! = b := rfl
-
 theorem gens_eq (l : Nat) (hl : l < 2) :
     gens[l]! = unpack 315 9 (PJ2C260410.G l) ∧ gensInv[l]! = unpack 315 9 (PJ2C260410.GI l) := by
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec gbind l hl)
@@ -37,9 +35,9 @@ theorem gens_eq (l : Nat) (hl : l < 2) :
   refine ⟨?_, ?_⟩
   · rw [gens]
     rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl
-    · rw [get0_pair]
+    · rw [CFSG.arr2_get0]
       exact hS
-    · rw [get1_pair]
+    · rw [CFSG.arr2_get1]
       exact hS
   · rw [← hI, ← hS]
     have hm : (rawInvs 315 (j2StrongArrs ()))[l]! = invCand 315 (j2StrongArrs ())[l]! := by
@@ -47,8 +45,8 @@ theorem gens_eq (l : Nat) (hl : l < 2) :
         getElem!_pos (j2StrongArrs ()) l (by omega), Array.getElem_map]
     rw [← hm, gensInv]
     rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl
-    · exact get0_pair _ _
-    · exact get1_pair _ _
+    · exact CFSG.arr2_get0 _ _
+    · exact CFSG.arr2_get1 _ _
 
 theorem hg : gens.size = 2 ∧ gensInv.size = 2 ∧
     ∀ l < 2, gens[l]! = unpack 315 9 (PJ2C260410.G l) ∧ gensInv[l]! = unpack 315 9 (PJ2C260410.GI l) :=
@@ -82,8 +80,6 @@ theorem rep5A : w5A = RP5A.map (unpack 315 9) := by
 
 theorem rep5C : w5C = RP5C.map (unpack 315 9) := by
   rw [w5C, RP5C, patW_eq]
-
-theorem ltbs : ltL 315 bs = true := by quickRfl
 
 theorem ok0 : ClosNFOK 315 9 7 3 PJ2.BP PJ2.S PJ2.SI PJ2.LR PJ2.TR PJ2.TRI bs 2 PJ2C260410.G
     PJ2C260410.GI RP3A PJ2C260410.c0 100000 PJ2C260410.nS0 16 10 PJ2C260410.nB0 32
@@ -144,7 +140,7 @@ theorem clFact_of {w : List (Array Nat)} {RP : List Nat} {c c' nS nB : Nat}
       PJ2C260410.GI RP c 100000 nS 16 10 nB 32 X W C)
     (hD : ((List.range c).map fun i => nfKey 315 9 PJ2.LR PJ2.TR 3 bs (nfX 3 (X i))).Nodup)
     (hc : c = c') : ClFact w c' := by
-  have cl := closNF_sound (bs := bs) (rep := w) PJ2.binds PJ2.perm PJ2.hl rfl hg hrep h hD
+  have cl := ClP.closNF_proved (bs := bs) (rep := w) PJ2.binds PJ2.perm PJ2.hl rfl hg hrep h hD
   subst hc
   refine ⟨?_, ?_, ?_⟩
   · rw [CFSG.Quasithin.J2Cls.closureOf, PairJ2.levels]

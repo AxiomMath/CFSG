@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec66A6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -96,7 +98,7 @@ theorem a6KleinFacts : A6KleinFacts := by
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup K := MulEquiv.isSimpleGroup e
-  have hK : Nat.card K = 360 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_six]
+  have hK : Nat.card K = 360 := by rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hV8 := card_le_eight_of_elemAbelian e hV
   have hVbot : V ≠ ⊥ := by
     intro h
@@ -129,7 +131,7 @@ theorem a6KleinFacts : A6KleinFacts := by
   obtain ⟨σ', hσ'⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.normalizer (V : Set K))) 5
     (by rw [h60]; norm_num)
   have hσ : orderOf (σ' : K) = 5 := by rw [Subgroup.orderOf_coe, hσ']
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (isPGroup_two_of_isElemAbelian hV)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (Quasithin.G92.isPGroup_two_of_elem hV)
   have hmod : Nat.card V % 5 ≠ 1 := by
     rw [hn] at h2 hV8 ⊢
     have h3 : n < 4 := by

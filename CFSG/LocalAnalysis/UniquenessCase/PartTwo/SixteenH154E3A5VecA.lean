@@ -34,7 +34,7 @@ theorem s16h_nat_fix_of_mem_normalizer
   obtain ⟨π, hπ⟩ := hJ
   obtain ⟨f, hfs, hfk, hfe⟩ :=
     CFSG.Quasithin.FFC.RealizesVia.secMap (D := FFModel.altDn 5)
-      CFSG.Quasithin.FFC.altDn_ker_five hπ
+      H13.altDn5_ker_828 hπ
   have hfinj : Function.Injective f := by
     rw [injective_iff_map_eq_one]
     intro u hu

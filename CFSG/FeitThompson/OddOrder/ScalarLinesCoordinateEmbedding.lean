@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Foundations.FiniteFieldUnitsCyclic
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 namespace CFSG.FeitThompson
 
@@ -259,7 +260,7 @@ section Finite
 variable [Finite k]
 
 theorem isCyclic_scalarImage : IsCyclic S.scalarImage :=
-  haveI := isCyclic_units_of_finite_field k
+  haveI := isCyclic_units_of_finite k
   Subgroup.isCyclic _
 
 theorem one_lt_scalarOrder : 1 < S.scalarOrder := by

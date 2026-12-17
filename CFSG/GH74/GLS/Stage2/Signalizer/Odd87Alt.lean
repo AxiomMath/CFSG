@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Cell
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87AltCore
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87AltRho
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -30,7 +31,7 @@ theorem alt_reduction {A : Type} [Group A] [Finite A] {zb : A} {p : ℕ} {X : Su
     (hd : CellData zb p X) {n : ℕ} (hn7 : 7 ≤ n)
     (e : (↥(layer A) ⧸ center ↥(layer A)) ≃* alternatingGroup (Fin n)) : False := by
   classical
-  have : (layer A).Normal := layer_normal
+  have : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   have : Group.IsPerfect ↥(layer A) := hd.quasi.1
   obtain ⟨ρ, hρK, hρker⟩ := AltRho.exists_rho (layer A) (by omega) (by omega) e
   have : Fact p.Prime := ⟨hd.A4.prime⟩

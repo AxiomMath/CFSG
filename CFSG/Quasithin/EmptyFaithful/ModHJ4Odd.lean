@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146yBorelBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatExport
 public import CFSG.Sporadic.J4
 public import CFSG.Sporadic.J4.QTRankProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,22 +13,6 @@ namespace CFSG.Quasithin.ModH.J4
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT
-
-theorem mem_normalizer_map_equiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (H : Subgroup Y)
-    {x : Y} (hx : x ∈ Subgroup.normalizer (H : Set Y)) :
-    e x ∈ Subgroup.normalizer ((H.map e.toMonoidHom : Subgroup Y') : Set Y') := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro y'
-  obtain ⟨y, rfl⟩ := e.surjective y'
-  have h1 : ∀ z : Y, e z ∈ H.map e.toMonoidHom ↔ z ∈ H := fun z => by
-    constructor
-    · rintro ⟨w, hw, hwz⟩
-      exact (e.injective hwz) ▸ hw
-    · intro hz
-      exact ⟨z, hz, rfl⟩
-  have h2 : e x * e y * (e x)⁻¹ = e (x * y * x⁻¹) := by simp
-  rw [h2, h1, h1]
-  exact hx y
 
 theorem eq_bot_of_normalized_by_sylow_abstract {Γ : Type} [Group Γ] [Finite Γ] {E P₀ : Subgroup Γ}
     (hP0 : IsSylowTwoOf P₀ ⊤) (hEP0 : E ≤ P₀)
@@ -37,8 +22,8 @@ theorem eq_bot_of_normalized_by_sylow_abstract {Γ : Type} [Group Γ] [Finite Γ
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P : Subgroup Q} (hP : IsPGroup p ↥P)
     (hSP : S ≤ Subgroup.normalizer (P : Set Q)) : P = ⊥ := by
   have hSΓ : IsSylowTwoOf (S.map φ.toMonoidHom) ⊤ :=
-    CFSG.QuasithinUnique.Ch1.SporLat.isSylowTwoOf_map φ hS
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hSΓ hP0
+    AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv φ hS
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hSΓ hP0
   let Φ : Q ≃* Γ := φ.trans (MulAut.conj g)
   have hSΦ : S.map Φ.toMonoidHom = P₀ := by
     rw [← hg, Subgroup.map_map]
@@ -47,7 +32,7 @@ theorem eq_bot_of_normalized_by_sylow_abstract {Γ : Type} [Group Γ] [Finite Γ
     intro x hx
     rw [← hSΦ] at hx
     obtain ⟨σ, hσ, rfl⟩ := hx
-    exact mem_normalizer_map_equiv Φ P (hSP hσ)
+    exact kg_normalizer_map Φ P (hSP hσ)
   have h := hE hp hp2 _ (hP.map Φ.toMonoidHom) (hEP0.trans hnorm)
   exact (Subgroup.map_eq_bot_iff_of_injective P Φ.injective).1 h
 

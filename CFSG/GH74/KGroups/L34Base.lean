@@ -58,10 +58,6 @@ theorem actB : ∀ i : Fin 21, ∃ c : GF4, c • ((mB : Matrix (Fin 3) (Fin 3) 
     vec (pb i) := by
   decide +kernel
 
-theorem card_F : Nat.card GF4 = 2 ^ 2 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem card_center : Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) GF4)) = 3 := by
   have e := Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (n := Fin 3) (R := GF4) 0
   rw [Nat.card_congr e.toEquiv, Fintype.card_fin]

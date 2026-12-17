@@ -46,7 +46,7 @@ theorem normalizer_le_Mp_F4 (h311 : Theorem311Stmt) (h5114 : Stmt5_1_14_first_F4
   obtain ⟨R₀, hR₀1, hR₀R, hR₀N⟩ := h311 G T hh.simple hh.nonabelian hh.qtke hh.sylow _ H R
     hM₀ h.hyp.hStar.1 hu hR1 hRT hRS le_rfl
   have hloc : IsTwoLocal (Subgroup.normalizer (R₀ : Set G)) := ⟨R₀, hR₀1, hR2.to_le hR₀R, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hHM' : H ≤ M' := le_sup_right.trans (hR₀N.trans hle)
   have hM'eq := (h.isUniqueM_F4 h5114).2 M' ⟨hM', hHM'⟩
   rw [← hM'eq]

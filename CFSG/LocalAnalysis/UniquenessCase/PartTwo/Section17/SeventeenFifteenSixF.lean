@@ -89,12 +89,13 @@ public import CFSG.Timmesfeld.Bridge.RootSetsThird
 public import CFSG.Timmesfeld.Exceptional.CaseTwo
 public import Certificates.Certificate14953
 public import Certificates.Certificate41501
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
 public import Certificates.Certificate8166
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -303,7 +304,7 @@ theorem s1715six_sig_eq_three (D : Data G) {V L : Subgroup G}
     calc Cc ⊓ Lb ≤ Lb ⊓ Subgroup.centralizer (Lb : Set A) :=
           le_inf inf_le_right (le_trans inf_le_left inf_le_right)
       _ = (Subgroup.center Lb).map Lb.subtype :=
-          CFSG.GroupTheory.inf_centralizer_eq_map_center Lb
+          inf_centralizer_self_eq Lb
       _ = ⊥ := by rw [center_eq_bot_of_isL3 hL3b, Subgroup.map_bot]
   have hcardLb : Nat.card ↥Lb = 168 := card_eq_of_isL3 hL3b
   have hcardC : Nat.card Cc ∣ 20160 := by
@@ -331,7 +332,7 @@ theorem s1715six_sig_eq_three (D : Data G) {V L : Subgroup G}
         (Y.inv_mem (actTil_mem_barSub ⊥ V hV hm (hLs hm)))
     have hmap : K.map (MulAut.conj m⁻¹).toMonoidHom = K := hconj
     have hmN : m⁻¹ ∈ Subgroup.normalizer (K : Set G) :=
-      UC6S846.mem_normalizer_iff_map_conj.mpr hmap
+      sz32b_mem_normalizer_iff_map.mpr hmap
     simpa using Subgroup.inv_mem (Subgroup.normalizer (K : Set G)) hmN
   have hsub : D.sig ⊆ {3} := by
     intro p hp
@@ -426,7 +427,7 @@ theorem s1715six_sig_eq_three (D : Data G) {V L : Subgroup G}
         rw [hk2] at hk1
         norm_num at hk1
       ·
-        have hCs : IsSimpleGroup ↥Cc := isSimpleGroup_of_isL3 hL3C
+        have hCs : IsSimpleGroup ↥Cc := s168e3_isSimpleGroup_of_isL3 hL3C
         have hCna : ¬ IsMulCommutative ↥Cc := by
           intro hcomm
           have : IsMulCommutative ↥Cc := hcomm

@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3NoncycSquare
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.Escape9
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2FusionFocal3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -41,7 +44,7 @@ theorem le_of_pGroup_of_normRankTwo {M : Subgroup G} (hN : D2NormRankTwo G M)
   · exact hXeq ▸ hXM
   · have hlt : X < E₀ := lt_of_le_of_ne hXE hXeq
     have hgrow : X < E₀ ⊓ Subgroup.normalizer (X : Set G) :=
-      pGroup_proper_subgroup_lt_internal_normalizer 3 Nat.prime_three E₀ X hE₀ hlt
+      pgroup_normalizer_strict_growth 3 Nat.prime_three E₀ X hE₀ hlt
     have hXp : IsPGroup 3 X := hE₀.to_le hXE
     have hX'M : E₀ ⊓ Subgroup.normalizer (X : Set G) ≤ M := inf_le_right.trans (hN X hXM hXp hX2)
     have hcard : Nat.card X < Nat.card (E₀ ⊓ Subgroup.normalizer (X : Set G) : Subgroup G) := by
@@ -60,22 +63,17 @@ theorem HasGoodE9.mono {M X Y : Subgroup G} (h : HasGoodE9 M X) (hXY : X ≤ Y) 
   let ⟨E, hEX, hEel, hE9, hcore⟩ := h
   ⟨E, hEX.trans hXY, hEel, hE9, hcore⟩
 
-omit [Finite G] in
-theorem mem_map_conj_iff (A : Subgroup G) (y w : G) :
-    w ∈ A.map (MulAut.conj y).toMonoidHom ↔ y⁻¹ * w * y ∈ A := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem glbCore_one_map_conj_le {A M : Subgroup G} {y : G} (hy : y ∈ M)
     (h : GLBCore 3 1 A ≤ M) : GLBCore 3 1 (A.map (MulAut.conj y).toMonoidHom) ≤ M := by
   refine (fullCore_le_iff 3 1 _ M).mpr fun Q hQA hrank => ?_
   set Q' : Subgroup G := Q.map (MulAut.conj y⁻¹).toMonoidHom with hQ'
   have key : ∀ w : G, w ∈ Q' ↔ y * w * y⁻¹ ∈ Q := by
     intro w
-    rw [hQ', mem_map_conj_iff, inv_inv]
+    rw [hQ', gamma_le_of_le_lift_aux_mem_map_conj, inv_inv]
   have hQ'A : Q' ≤ A := by
     intro w hw
     have h1 := hQA ((key w).mp hw)
-    rw [mem_map_conj_iff] at h1
+    rw [gamma_le_of_le_lift_aux_mem_map_conj] at h1
     have e : y⁻¹ * (y * w * y⁻¹) * y = w := by group
     rwa [e] at h1
   have hQ'rank : 1 ≤ CFSG.Open.pRank 3 Q' := by
@@ -121,7 +119,7 @@ theorem D2L34BetaConf3.core_one_le_of_le_sup (hc : D2L34BetaConf3 d P M A H R Rb
   have hW3 : ¬ 3 ∣ Nat.card W := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hWcop
   have hAWbot : A ⊓ W = ⊥ := (Subgroup.disjoint_of_coprime_natCard
     (by rw [hc.esc.card_A]; exact Nat.Coprime.pow_left 2 hWcop)).eq_bot
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hAW
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAW
   rw [sup_comm, inf_comm, hAWbot, Subgroup.card_bot, mul_one, hc.esc.card_A] at hcard
   have hAidx : ¬ 3 ∣ (A.subgroupOf (A ⊔ W)).index := by
     have h1 := Subgroup.card_mul_index (A.subgroupOf (A ⊔ W))

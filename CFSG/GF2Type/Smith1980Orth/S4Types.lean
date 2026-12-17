@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1980Orth.S3CaseB
 public import CFSG.GF2Type.Smith1980Orth.S3Count
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,22 +16,10 @@ open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.LargeExtraspecial.
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
-private theorem ρ_mul_pow_eq_one_iff {x y : G} (hxM : x ∈ S.M) (hyM : y ∈ S.M) (n : ℕ) :
-    (S.ρ ⟨x, hxM⟩ * S.ρ ⟨y, hyM⟩) ^ n = 1 ↔ (x * y) ^ n ∈ S.QG := by
-  rw [← map_mul, ← map_pow, S.ρ_eq_one_iff]
-  rfl
-
 private theorem eq_one_of_sq_of_cube {M : Type*} [Group M] {x : M} (h2 : x * x = 1)
     (h3 : x ^ 3 = 1) : x = 1 := by
   calc x = x ^ 3 * (x * x)⁻¹ := by group
     _ = 1 := by rw [h3, h2, inv_one, mul_one]
-
-private theorem mul_mul_eq_one_of_comm {M : Type*} [Group M] {a b : M} (haa : a * a = 1)
-    (hbb : b * b = 1) (hc : a * b = b * a) : (a * b) * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hc]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [haa, hbb, mul_one]
 
 private theorem ne_one_left {M : Type*} [Group M] {x y : M} (hyy : y * y = 1)
     (h3 : (x * y) ^ 3 = 1) (h1 : x * y ≠ 1) : x ≠ 1 := by
@@ -48,7 +37,7 @@ private theorem ρ_mul_self_of_isConj {a : G} (ha : IsConj S.z a) (haM : a ∈ S
     S.ρ ⟨a, haM⟩ * S.ρ ⟨a, haM⟩ = 1 := by
   rw [← map_mul]
   have h : (⟨a, haM⟩ : S.M) * ⟨a, haM⟩ = 1 :=
-    Subtype.ext (SmithQ.mul_self_eq_one_of_isConj S ha)
+    Subtype.ext (Setting.mul_self_of_isConj S ha)
   rw [h, map_one]
 
 namespace S2Data
@@ -65,9 +54,9 @@ theorem types_of_orderOf_eq_three (hT : D.OTypes) {a b : G} (ha : IsConj S.z a)
     rw [h3] at h4
     omega
   have hab1 : S.ρ ⟨a, haM⟩ * S.ρ ⟨b, hbM⟩ ≠ 1 := fun h => habQ (by
-    simpa using (ρ_mul_pow_eq_one_iff haM hbM 1).mp (by rw [pow_one]; exact h))
+    simpa using (ρ_pow_mul_eq_one_iff haM hbM 1).mp (by rw [pow_one]; exact h))
   have hab3 : (S.ρ ⟨a, haM⟩ * S.ρ ⟨b, hbM⟩) ^ 3 = 1 :=
-    (ρ_mul_pow_eq_one_iff haM hbM 3).mpr (by rw [← h3]; simp)
+    (ρ_pow_mul_eq_one_iff haM hbM 3).mpr (by rw [← h3]; simp)
   have haa := ρ_mul_self_of_isConj ha haM
   have hbb := ρ_mul_self_of_isConj hb hbM
   have haQ : a ∉ S.QG := fun h =>
@@ -79,10 +68,10 @@ theorem types_of_orderOf_eq_three (hT : D.OTypes) {a b : G} (ha : IsConj S.z a)
   · exact Or.inl ⟨haT, hbT⟩
   · obtain ⟨hs, -⟩ := hbU
     exact absurd (eq_one_of_sq_of_cube
-      (mul_mul_eq_one_of_comm haa hbb (D.comm_of_isTInv_of_mem_Cbar haT hs)) hab3) hab1
+      (mul_mul_self_eq_one haa hbb (D.comm_of_isTInv_of_mem_Cbar haT hs)) hab3) hab1
   · obtain ⟨hs, -⟩ := haU
     exact absurd (eq_one_of_sq_of_cube
-      (mul_mul_eq_one_of_comm haa hbb (D.comm_of_isTInv_of_mem_Cbar hbT hs).symm) hab3) hab1
+      (mul_mul_self_eq_one haa hbb (D.comm_of_isTInv_of_mem_Cbar hbT hs).symm) hab3) hab1
   · exact Or.inr ⟨haU, hbU⟩
 
 theorem eq_one_or_z_of_commute_of_isTInv {a b : G} (haM : a ∈ S.M) (hbM : b ∈ S.M)

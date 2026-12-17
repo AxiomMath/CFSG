@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoRadical
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -18,7 +17,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLocal
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Basic
 public import CFSG.Quasithin.Background.B1Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -47,15 +45,12 @@ variable {r : ℕ} {K : Type} [Field K]
 @[expose] def spN (a c : Fin r ⊕ Fin r → K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K :=
   spT c a + spT a c
 
-private theorem formJ_transpose : (formJ r K)ᵀ = -formJ r K := by
-  simp [formJ, Matrix.fromBlocks_transpose, Matrix.fromBlocks_neg]
-
 theorem spT_mulVec (c a y : Fin r ⊕ Fin r → K) : spT c a *ᵥ y = spForm y c • a := by
   rw [spT, Matrix.vecMulVec_mulVec, op_smul_eq_smul, spForm, dotProduct_comm]
 
 theorem spForm_swap (y z : Fin r ⊕ Fin r → K) : spForm z y = -spForm y z := by
   rw [spForm, spForm, Matrix.dotProduct_mulVec, dotProduct_comm, ← Matrix.vecMul_transpose,
-    formJ_transpose, Matrix.vecMul_neg]
+    HardMathSupport.Timmesfeld.DefChar.spFormJ_transpose, Matrix.vecMul_neg]
   simp
 
 theorem spForm_self (y : Fin r ⊕ Fin r → K) : spForm y y = 0 := by
@@ -69,15 +64,9 @@ theorem spT_mul_spT (c a c' a' : Fin r ⊕ Fin r → K) :
 theorem spN_comm (a c : Fin r ⊕ Fin r → K) : spN a c = spN c a :=
   add_comm _ _
 
-private theorem vecMul_formJ_eq_neg (a : Fin r ⊕ Fin r → K) :
-    a ᵥ* formJ r K = -(formJ r K *ᵥ a) := by
-  have h := Matrix.vecMul_transpose (formJ r K) a
-  rw [formJ_transpose, Matrix.vecMul_neg] at h
-  exact neg_eq_iff_eq_neg.mp h
-
 private theorem transpose_spT_mul_formJ (c a : Fin r ⊕ Fin r → K) :
     (spT c a)ᵀ * formJ r K = -vecMulVec (formJ r K *ᵥ c) (formJ r K *ᵥ a) := by
-  rw [spT, Matrix.transpose_vecMulVec, Matrix.vecMulVec_mul, vecMul_formJ_eq_neg,
+  rw [spT, Matrix.transpose_vecMulVec, Matrix.vecMulVec_mul, HardMathSupport.Timmesfeld.DefChar.spVecMul_formJ,
     Matrix.vecMulVec_neg]
 
 private theorem formJ_mul_spT (c a : Fin r ⊕ Fin r → K) :
@@ -514,5 +503,84 @@ theorem good_unipSp_center [Finite K] {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact hc (by simpa using congrArg Heis.c h))
   · rw [← hιc c hs hN]
     exact isSpecialGood_of_heis hp hp2 hK h3 hι ⟨0, 0, c⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (formJ)
+variable {r : ℕ} {K : Type} [Field K]
+
+public lemma spForm_neg_left (y z : Fin r ⊕ Fin r → K) :
+    spForm (-y) z = -spForm y z := by
+  simp [spForm, dotProduct, Finset.sum_neg_distrib]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (formJ formJ_map mul_transpose_formJ_mul smul_formJ_injective)
+variable {r : ℕ} {K : Type} [Field K]
+
+public lemma spForm_add_right (y z w : Fin r ⊕ Fin r → K) :
+    spForm y (z + w) = spForm y z + spForm y w := by
+  unfold spForm
+  rw [Matrix.mulVec_add, dotProduct_add]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+variable {r : ℕ} {K : Type} [Field K]
+
+public lemma spForm_mulVec_self_eq_zero {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K}
+    (hself : ∀ y z, spForm (a *ᵥ y) z = spForm y (a *ᵥ z)) (h2 : (2 : K) ≠ 0)
+    (y : Fin r ⊕ Fin r → K) : spForm (a *ᵥ y) y = 0 := by
+  have h3 : spForm (a *ᵥ y) y = -spForm (a *ᵥ y) y := by
+    calc spForm (a *ᵥ y) y = spForm y (a *ᵥ y) := hself y y
+      _ = -spForm (a *ᵥ y) y := spForm_swap (a *ᵥ y) y
+  have h4 : (2 : K) * spForm (a *ᵥ y) y = 0 := by
+    rw [two_mul, (eq_neg_iff_add_eq_zero).mp h3]
+  exact (mul_eq_zero.mp h4).resolve_left h2
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+variable {r : ℕ} {K : Type} [Field K]
+
+public lemma spN_mul_spN (a c a' c' : Fin r ⊕ Fin r → K) :
+    spN a c * spN a' c' = spForm a' c • spT c' a + spForm c' c • spT a' a +
+      spForm a' a • spT c' c + spForm c' a • spT a' c := by
+  simp only [spN, Matrix.add_mul, Matrix.mul_add, spT_mul_spT]
+  abel
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (formJ)
+variable {r : ℕ} {K : Type} [Field K]
+
+public lemma spForm_self_adjoint {a : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {d : K}
+    (hA : aᵀ * formJ r K * a = d • formJ r K) (hd : a * a = d • 1) (hd0 : d ≠ 0)
+    (y z : Fin r ⊕ Fin r → K) : spForm (a *ᵥ y) z = spForm y (a *ᵥ z) := by
+  have hJA := transpose_formJ_mul_eq hA hd hd0
+  simp only [spForm]
+  rw [← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hJA,
+    ← Matrix.mulVec_mulVec]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (formJ)
+variable {r : ℕ} {K : Type} [Field K]
+
+public lemma _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.spForm_smul_right (y z : Fin r ⊕ Fin r → K) (c : K) :
+    spForm y (c • z) = c * spForm y z := by
+  simp [spForm, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive

@@ -13,7 +13,7 @@ namespace CFSG.LieType.Chevalley
 open CFSG.Blueprint CFSG.Blueprint.Chevalley
 open scoped commutatorElement
 open CFSG.ComponentClassification.CatalogueBFixedCentralQuotient
-open CFSG.LocalAnalysis.ComponentInitial (isQuasisimple_congr quasisimple_subnormal_subgroups)
+open CFSG.LocalAnalysis.ComponentInitial (isQuasisimple_congr)
 
 theorem odd_diagram_field_fixed_p_components
     (t : TwistTag) (K : Type) [Field K] [Finite K]
@@ -89,7 +89,7 @@ theorem odd_diagram_field_fixed_p_components
       (twistedFixedGroup t K σ.toRingHom))).IsSubnormal :=
     hLN'.choose_spec.2.1
   have hLnt := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_nontrivial hLN'
-  rcases quasisimple_subnormal_subgroups hNq hLsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hNq hLsub with h | h
   · have hLeq : L = (graphFixedRootGroup t K σ.toRingHom).subgroupOf
         (twistedFixedGroup t K σ.toRingHom) := by
       refine le_antisymm hLN fun g hg => ?_

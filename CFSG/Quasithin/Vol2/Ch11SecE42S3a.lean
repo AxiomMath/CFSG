@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecE42Rad
 public import CFSG.Quasithin.Vol2.Ch11SecE42S1d
 public import CFSG.Quasithin.Vol2.Ch11SecE42Setup
 public import CFSG.Quasithin.Vol2.Ch11SecEFacts6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +27,7 @@ theorem conf_spec (hF43 : Facts43) (h1102 : Stmt11_0_2) (h1110 : Stmt11_1_0)
   have hzV₁ := mem_V₁_of_mem_centralizer hF43 h1102 h hcV hc.vi hc.mem.1 hc.mem.2
   have hV₁1 : V₁ ≠ ⊥ := fun h0 => hc.ne_one (Subgroup.mem_bot.mp (h0 ▸ hzV₁))
   obtain ⟨hK, hNK, -⟩ := kz_spec hF43 h1102 h1110 h1111 h hcV hc.vi hc.mem hc.ne_one
-  have hTz := le_centralizer_of_mem hc.mem.2
+  have hTz := le_centralizer_of_mem_centralizer hc.mem.2
   refine ⟨hTz.trans hNK, le_conjClosure _ _, le_of_mem_cComp hK,
     not_le_centralizer_of_ne h1110 h1111 h hc.vi hV₁1 hK hc.lt.le hc.lt.ne, ?_, hzV₁⟩
   exact isLocal_of_mem_cComp_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hTz)

@@ -63,3 +63,25 @@ structure ClsData {Q U Z Hs : Subgroup G} {z : G} (_P : PairCtx Q U Z Hs z)
   surj : ∀ k : K, ∃ u ∈ U, cls u = k
 
 end CFSG.Quasithin.NoE9Z4MinGrp
+
+end
+
+namespace CFSG.Quasithin.NoE9Z4MinGrp.ClsData
+open scoped commutatorElement
+variable {G : Type*} [Group G] {Q : Subgroup G} {U : Subgroup G} {Z : Subgroup G} {Hs : Subgroup G} {z : G} {P : PairCtx Q U Z Hs z} {K : Type*} [CommGroup K] {β : ↥Hs →* MulAut K} {cls : G → K}
+
+public theorem cls_one (D : ClsData P β cls) : cls 1 = 1 :=
+  (D.eq_one 1 U.one_mem).mpr Z.one_mem
+
+end CFSG.Quasithin.NoE9Z4MinGrp.ClsData
+
+namespace CFSG.Quasithin.NoE9Z4MinGrp.ClsData
+open scoped commutatorElement
+variable {G : Type*} [Group G] {Q : Subgroup G} {U : Subgroup G} {Z : Subgroup G} {Hs : Subgroup G} {z : G} {P : PairCtx Q U Z Hs z} {K : Type*} [CommGroup K] {β : ↥Hs →* MulAut K} {cls : G → K}
+
+public theorem cls_inv (D : ClsData P β cls) {u : G} (hu : u ∈ U) : cls u⁻¹ = (cls u)⁻¹ := by
+  have h := D.mul u hu u⁻¹ (U.inv_mem hu)
+  rw [mul_inv_cancel, D.cls_one] at h
+  exact eq_inv_of_mul_eq_one_right h.symm
+
+end CFSG.Quasithin.NoE9Z4MinGrp.ClsData

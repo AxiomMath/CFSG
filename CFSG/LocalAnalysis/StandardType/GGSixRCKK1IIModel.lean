@@ -168,13 +168,6 @@ private theorem rckK1IIm_pos_or_tri {lab : LargeEvenLabel}
       | (split_ifs at hrow)
       | exact absurd hrow (by decide)
 
-private theorem rckK1IIm_markRank_zero_of_tri {lab : LargeEvenLabel}
-    (htri : markTag lab = .trialityD4) : markRank lab = 0 := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [markTag, markRank] at htri ⊢
-  all_goals (try (split_ifs at htri))
-  all_goals simp_all
-
 private theorem rckK1IIm_model_or_tri {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (hrow : ggSixRCKLabelRow lab = .II) :
     markTag lab = .trialityD4 ∨ RCKRowIIModel (markTag lab) (markRank lab) := by
@@ -270,7 +263,7 @@ theorem rckK1II_model
         hcov.1 (markTag lab) (markRank lab) 1 hpos hadm Jb hcomm hodd hMc1
       exact ⟨markTag lab, markRank lab, φ, hmodel, hadm, hsurj, hker⟩
   · right
-    have hrk : markRank lab = 0 := rckK1IIm_markRank_zero_of_tri htri
+    have hrk : markRank lab = 0 := RCKK1I.rckK1Im_markRank_zero_of_tri htri
     have htriM : LieModel (Jb ⧸ Subgroup.center Jb) .trialityD4 0 2 1 := by
       have h := hMc2
       rw [htri, hrk, hdeg] at h

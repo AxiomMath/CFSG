@@ -8,6 +8,11 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1010
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L106Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Ca
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Cc
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -27,18 +32,6 @@ theorem KLCoord.isElemAbelian {B : Subgroup G} {φ : (Fin 5 → ZMod 2) → G} (
     exact hc.comm hv hw
   · rw [pow_two]
     exact hc.sq_eq_one hx
-
-theorem kl_sup_zpowers_mul {B : Subgroup G} {t u : G} (hu : u ∈ B) :
-    B ⊔ zpowers (t * u) = B ⊔ zpowers t := by
-  refine le_antisymm (sup_le le_sup_left ?_) (sup_le le_sup_left ?_)
-  · rw [Subgroup.zpowers_le]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
-      (Subgroup.mem_sup_left hu)
-  · rw [Subgroup.zpowers_le]
-    have hu' : u ∈ B ⊔ zpowers (t * u) := Subgroup.mem_sup_left hu
-    have h := Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_zpowers (t * u)))
-      (Subgroup.inv_mem _ hu')
-    rwa [mul_inv_cancel_right] at h
 
 theorem kl_z_weight4 [Finite G] (hf : Asc82Facts10) (hb : Asc82Basic10) {t : G}
     {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G} (hctx : Sec10Ctx G t L S z K1 K2)
@@ -169,8 +162,8 @@ theorem kl_core [Finite G] (hE : Asc82FactCE16) (h3 : Asc82Sec3Res10) (h : Asc82
     rw [Subgroup.eq_bot_iff_forall]
     rintro w ⟨hwB, hwC⟩
     have hwz : w ∈ zpowers t' :=
-      htwo' w (hBt' hwB) hwC (kl_pgroup_zpowers (hc.sq_eq_one hwB))
-    rcases sec10D_eq_one_or_of_mem_zpowers hsqt' hwz with h1 | h1
+      htwo' w (hBt' hwB) hwC (isPGroup_zpowers_of_mul_self (hc.sq_eq_one hwB))
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hsqt' hwz with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hwB) ht'B
   have hY : KLStab L' φ := by
@@ -220,7 +213,7 @@ theorem kl_core [Finite G] (hE : Asc82FactCE16) (h3 : Asc82Sec3Res10) (h : Asc82
   have hnM : n ∈ secM t S L := by
     show n ∈ normalizer ((secA t S L : Subgroup G) : Set G)
     rw [← hAA]
-    exact kl_mem_normalizer_sup hn.2 (kl_mem_normalizer_zpowers (hL't' hn.1))
+    exact mem_normalizer_sup_of_mem hn.2 (kl_mem_normalizer_zpowers (hL't' hn.1))
   have hnt' : n * t' = t' * n := Subgroup.mem_centralizer_singleton_iff.mp (hL't' hn.1)
   have hu01 : u = φ (klF 0) * φ (klF 1) := by
     rw [hudef, ← hc.add _ _ (kl_isEven_F 0) (kl_isEven_F 1), kl_F_add_01]
@@ -253,7 +246,7 @@ theorem kl_core [Finite G] (hE : Asc82FactCE16) (h3 : Asc82Sec3Res10) (h : Asc82
   have haz : a * φ (klF 4) * a⁻¹ = z := by rw [haact _ (kl_isEven_F 4), hσav, hzφ]
   have haM : a ∈ secM t S L := by
     show a ∈ normalizer ((secA t S L : Subgroup G) : Set G)
-    exact kl_mem_normalizer_sup ha.2 (kl_mem_normalizer_zpowers (hLt ha.1))
+    exact mem_normalizer_sup_of_mem ha.2 (kl_mem_normalizer_zpowers (hLt ha.1))
   have hat : a * t * a⁻¹ = t := by
     rw [Subgroup.mem_centralizer_iff.mp htC a ha.1]
     group

@@ -14,6 +14,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.RankGe2Sz
 public import CFSG.CGT.PushingUpLit.SolKNA.SzSimpleProof
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieInspection
 import CFSG.LocalAnalysis.ComponentClassification.HallQ8Main
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
 
 public section
 
@@ -30,16 +31,6 @@ theorem h1Natural
   rcases S.m_eq with rfl | rfl
   · exact h1Natural_two CFSG.CGT.Foote82.h1OmegaMinusSix_holds
   · exact h1Natural_three OmegaEight.h1OmegaMinusEight_holds
-
-omit [Finite G] in
-private theorem comm_of_cyclic_or_elemAbelian {W : Subgroup G}
-    (h : (IsCyclic ↥W ∧ Nat.card ↥W = 4) ∨ IsElemAbelian 2 W) :
-    ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := by
-  have hW : IsMulCommutative ↥W := by
-    rcases h with ⟨h, -⟩ | h
-    exacts [IsCyclic.isMulCommutative, h.1]
-  intro a ha b hb
-  exact congrArg Subtype.val (hW.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
 
 private theorem quadQ_beta_eq_zero_of_vec (S : Setting G M J m) (hZ : blockZ J = ⊥)
     {u : ↥(blockU J)} (hu1 : u ≠ 1) (hu : quadQ m (S.vec u) = 0) :
@@ -69,7 +60,7 @@ theorem inCatalog_of_smith
       exact S.inCatalog_of_not_le hS hH1 hC hu1
         (quadQ_beta_eq_zero_of_vec S (S.blockZ_eq_bot hH1) hu1 hu) hnot
   · exact inCatalog_of_evenCase hNode S
-      ⟨⟨hH1, hle, comm_of_cyclic_or_elemAbelian hab⟩, hne⟩
+      ⟨⟨hH1, hle, PushingUpLit.SolK.comm_of_cyclic_or_elem hab⟩, hne⟩
 
 end Setting
 

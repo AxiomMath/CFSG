@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCentral
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem linear_D2 {p : ℕ} (hp : p.Prime) (hn : 3 ≤ n) (hdiag : ¬ p ∣ Nat.
   rw [← conjAut_toGL] at hs
   have h1 : conjAut n K (A ^ (p ^ k) * (SpecialLinearGroup.toGL g)⁻¹) = 1 := by
     rw [map_mul, ← hs, map_inv, mul_inv_cancel]
-  obtain ⟨u, hu⟩ := (conjAut_eq_one_iff hn _).mp h1
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn _).mp h1
   have hAu : A ^ (p ^ k) = Matrix.GeneralLinearGroup.scalar (Fin n) u *
       SpecialLinearGroup.toGL g := by
     rw [← hu]
@@ -146,3 +147,26 @@ theorem outPNice_PSL_ge_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Type
   rwa [hK]
 
 end CFSG.RankThree.PartOne.OutStructure
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem mem_semilinearAutGroup_of_pow_eq_one [Finite K] (hn : 3 ≤ n)
+    {γ : MulAut (projectiveSL n K)} {m : ℕ} (hm : Odd m) (hγ : γ ^ m = 1) :
+    γ ∈ semilinearAutGroup n K := by
+  obtain ⟨hgenTop, -⟩ := automorphism_generation (K := K) hn
+  obtain ⟨-, -, -, -, -, -, -, hidx, -, -⟩ := standard_outer_quotients (n := n) (K := K)
+  have : Finite (MulAut (projectiveSL n K)) := finite_mulAut_projectiveSL n
+  have hidx' : (semilinearAutGroup n K).index ≤ 2 := by
+    have h2 : (semilinearAutGroup n K).relIndex (standardAutGroup n K) ≤ 2 := hidx
+    rwa [hgenTop, Subgroup.relIndex_top_right] at h2
+  exact CFSG.RankThree.PartOne.OutStructure.mem_of_pow_mem_of_index_le_two _ hidx' hm
+    (by rw [hγ]; exact one_mem _)
+
+end CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen

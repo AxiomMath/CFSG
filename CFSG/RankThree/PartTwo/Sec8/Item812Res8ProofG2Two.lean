@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec8.Item812Res6ProofG2Two
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie3ProofEight
 import CFSG.Quasithin.Background.FFC2G2
 public import CFSG.Quasithin.Recognition.CertU33Simple
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -68,10 +70,10 @@ theorem kF89G2TwoTwoLocal_holds :
   obtain ⟨hs, hnc, -⟩ := CFSG.Quasithin.FFC.commutator_data_g2 hk (Subgroup.topEquiv.trans E)
   obtain ⟨F⟩ := nonempty_commutator_g2_two_equiv hk (Subgroup.topEquiv.trans E)
   have hP : Group.IsPerfect ↥⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ :=
-    Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
   have heq : perfectResidual H = ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ :=
-    le_antisymm (perfectResidual_le_commutator H)
-      (Item87Res2Proof.le_perfectResidual_of_isPerfect hP)
+    le_antisymm (LocalAnalysis.UniquenessCase.UC22.uc22p21c_perfectResidual_le_commutator H)
+      (Sec4.Res4Seven.le_perfectResidual_of_isPerfect hP)
   exact TwoLocalThree.of_mulEquiv ((MulEquiv.subgroupCongr heq).trans F) twoLocalThree_u33
 
 end CFSG.RankThree.PartTwo.Sec8

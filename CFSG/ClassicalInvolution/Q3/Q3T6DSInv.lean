@@ -24,9 +24,6 @@ section Std
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K K' J : Subgroup G} {S : Sylow 2 G} {R R' W V : Subgroup G} {z t : G}
 
-theorem odd_natCard_galoisField3 : Odd (Nat.card (GaloisField 3 1)) :=
-  Uniform.odd_natCard_galoisField_of_pos (by norm_num) (by norm_num)
-
 theorem exists_chart3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) {K : Subgroup G} (hK : K ∈ Ω) :
     ∃ φ : ↥K →* SL(2, GaloisField 3 1), Function.Surjective φ ∧
       ∀ x : ↥K, φ x = 1 ↔ x ∈ classicalInvolutionOddCore ↥K := by
@@ -50,7 +47,7 @@ theorem exists_sq_dataGen (hΩ : HypOmegaGen Ω)
     {s : G} (hs : s ∈ K ⊔ K') (hs2 : s * s = 1) (hs1 : s ≠ 1) (hsz : s ≠ z) :
     ∃ (k : G) (hk : k ∈ K) (k' : G) (hk' : k' ∈ K'), s = k * k' ∧
       φ ⟨k, hk⟩ * φ ⟨k, hk⟩ = -1 ∧ φ' ⟨k', hk'⟩ * φ' ⟨k', hk'⟩ = -1 := by
-  have hodd := odd_natCard_galoisField3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hcomm := Sec6Gen.comm_le_oddCore_of_twin hΩ hK hK' hne.symm hz hz'
   have hc : ∀ x ∈ K, ∀ y ∈ K', ⁅x, y⁆ ∈ oddCoreOf K ∧ ⁅x, y⁆ ∈ oddCoreOf K' := fun x hx y hy =>
     hcomm (Subgroup.commutator_mem_commutator hx hy)
@@ -109,8 +106,8 @@ theorem exists_sq_dataGen (hΩ : HypOmegaGen Ω)
     have hk'1 : φ' ⟨k', hk'⟩ * φ' ⟨k', hk'⟩ = 1 := by
       rw [hφ'c] at hφ'c1
       exact inv_eq_one.mp hφ'c1
-    obtain ⟨e, he, hkO⟩ := exists_mul_mem_oddCore hodd hz hφk hk (sl2_sq_cases hodd hk1)
-    obtain ⟨e', he', hk'O⟩ := exists_mul_mem_oddCore hodd hz' hφ'k hk' (sl2_sq_cases hodd hk'1)
+    obtain ⟨e, he, hkO⟩ := exists_mul_mem_oddCore hodd hz hφk hk (ComponentClassification.HarrisLit.T1.S74.L38.sl2_eq_one_or_eq_neg_one hodd hk1)
+    obtain ⟨e', he', hk'O⟩ := exists_mul_mem_oddCore hodd hz' hφ'k hk' (ComponentClassification.HarrisLit.T1.S74.L38.sl2_eq_one_or_eq_neg_one hodd hk'1)
     have hKK' : k * k' ∈ K ⊔ K' := Subgroup.mul_mem _ (Subgroup.mem_sup_left hk)
       (Subgroup.mem_sup_right hk')
     have hzk' : z * k' = k' * z := hzc k' (Subgroup.mem_sup_right hk')
@@ -198,7 +195,7 @@ theorem exists_conj_of_involutions_sup_modGen (hΩ : HypOmegaModU (.sl2 3 1) Ω)
     (hs'2 : s' * s' = 1) (hs'1 : s' ≠ 1) (hs'z : s' ≠ z) :
     ∃ m ∈ K ⊔ K', m * s * m⁻¹ = s' := by
   have hΩg := hypGen_of_modU hΩ
-  have hodd := odd_natCard_galoisField3
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨φ, hφs, hφk⟩ := exists_chart3 hΩ hK
   obtain ⟨φ', hφ's, hφ'k⟩ := exists_chart3 hΩ hK'
   have hcomm := Sec6Gen.comm_le_oddCore_of_twin hΩg hK hK' hne.symm hz hz'

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldDefs
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -111,7 +113,7 @@ theorem ggL44iiiMarkingInput_of_parts_exc (hBN : GGBstarNbrNormalInput) (hgr : G
   have hxBs : x ∈ Bs := hBstar.1 hS.2.1
   have hxp : x ^ p = 1 := hBs.2 x hxBs
   have hxc : ∀ b ∈ Bs ⊓ Subgroup.centralizer (X : Set G), x * b = b * x :=
-    fun b hb => mul_comm_of_isElemAbelian hBs hxBs hb.1
+    fun b hb => Open.IsElemAbelian.comm hBs hxBs hb.1
   have hN : Bs ≤ Subgroup.normalizer (K : Set G) := hBN G p B Bs x L D J hFC.1 y K hnbr
   have hpJ : p ∣ Nat.card J := hJp G p B x L D J hI hDJ
   have hKd : LargeEvenPComponent p (Subgroup.centralizer ({d} : Set G)) K := by
@@ -166,7 +168,7 @@ theorem ggL44iiiTriD4LangInput_of_conj (hraw : GGRawInnFieldInput)
   have hxBs : x ∈ Bs := hBstar.1 hS.2.1
   have hxp : x ^ p = 1 := hBs.2 x hxBs
   have hxc : ∀ b ∈ Bs ⊓ Subgroup.centralizer (X : Set G), x * b = b * x :=
-    fun b hb => mul_comm_of_isElemAbelian hBs hxBs hb.1
+    fun b hb => Open.IsElemAbelian.comm hBs hxBs hb.1
   have hP2 := largeEvenMarking_and_labelAll (S := fun _ => True)
     (fun lab hlab _ => hraw p hp hp2 lab hlab) (fun _ _ _ _ _ _ _ => trivial) hP
   have hP3 := largeEvenMarking_and_labelAll (S := fun _ => True)

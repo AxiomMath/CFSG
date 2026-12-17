@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderModule
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.Quasithin.SteinbergBS
 open CFSG.QuasithinUnique.Setup.Offender
 
 variable {k E : Type*} [Field k] [AddCommGroup E] [Module k E]
-
-theorem natCard_subtype_ne_add_one {M : Type*} [Finite M] (a : M) :
-    Nat.card {x : M // x ≠ a} + 1 = Nat.card M := by
-  classical
-  rw [← Finite.card_option, Nat.card_congr (Equiv.optionSubtypeNe a)]
 
 theorem prime_dvd_natCard_of_ne_bot {p : ℕ} [Fact p.Prime] [CharP k p] (F : Submodule k E)
     [Finite F] (hF : F ≠ ⊥) : p ∣ Nat.card F := by
@@ -36,7 +32,7 @@ theorem exists_fixed_ne_zero {p : ℕ} [hp : Fact p.Prime] [CharP k p]
           exact h
         exact (b : E ≃ₗ[k] E).injective h1)⟩ }
   have hScard : Nat.card S + 1 = Nat.card F := by
-    rw [← natCard_subtype_ne_add_one (0 : F)]
+    rw [← card_subtype_ne_add_one (0 : F)]
     congr 1
     exact Nat.card_congr
       { toFun := fun w => ⟨⟨w, w.2.1⟩, fun h => w.2.2 (congrArg Subtype.val h)⟩

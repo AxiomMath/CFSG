@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271Defs202
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsNineOddInner
 public import CFSG.GH74.GLS.IVK.L2.Hilbert90
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -61,7 +62,7 @@ structure PlaneCase (F : Type) [Field F] [Finite F] : Prop where
 omit [Finite F] in
 theorem exists_outer (A : Subgroup (PGammaL2 F)) (hA : IsElemAbelian 3 A)
     (hnin : ¬ A ≤ pGammaL2PSLRange F) : ∃ y ∈ A, y ^ 3 = 1 ∧ y.right ≠ 1 := by
-  rw [IsConcreteLE.not_le_iff_exists] at hnin
+  rw [not_le_iff_exists_mem_notMem] at hnin
   obtain ⟨y, hyA, hy⟩ := hnin
   refine ⟨y, hyA, hA.2 y hyA, ?_⟩
   intro hr
@@ -74,15 +75,10 @@ theorem exists_outer (A : Subgroup (PGammaL2 F)) (hA : IsElemAbelian 3 A)
   have hodd : Odd (orderOf y.left) := by
     have hd : orderOf y.left ∣ 3 := orderOf_dvd_of_pow_eq_one h3
     rcases (Nat.dvd_prime Nat.prime_three).1 hd with h | h <;> rw [h] <;> decide
-  obtain ⟨z, hz⟩ := mem_psl2Range_of_odd _ hodd
+  obtain ⟨z, hz⟩ := GH74.Generic.BProg.B2.GenLocL2Small.mem_psl2Range_of_odd _ hodd
   rw [hy']
   refine ⟨z, ?_⟩
   rw [MonoidHom.comp_apply, hz]
-
-theorem card_eq_card_ker_mul_card_range' {P Q : Type*} [Group P] [Group Q] (f : P →* Q) :
-    Nat.card P = Nat.card f.ker * Nat.card f.range := by
-  rw [mul_comm, ← Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
-  exact Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
 
 theorem card_le_three_of_cube_ringAut (H : Subgroup (F ≃+* F)) (hH : ∀ σ ∈ H, σ ^ 3 = 1) :
     Nat.card H ≤ 3 := by
@@ -108,7 +104,7 @@ theorem plane_core (h : PlaneCase F) {σ : F ≃+* F} (hσ : orderOf σ = 3)
   classical
   let π : PGammaL2 F →* (F ≃+* F) := SemidirectProduct.rightHom
   let f : A →* (F ≃+* F) := π.comp A.subtype
-  have hcard := card_eq_card_ker_mul_card_range' f
+  have hcard := orth_card_eq_ker_mul_range f
   have hσ1 : σ ≠ 1 := by
     intro h1
     rw [h1, orderOf_one] at hσ
@@ -238,33 +234,10 @@ theorem plane_pgammaL2 (h : PlaneCase F) {A : Subgroup (PGammaL2 F)} (hA : IsEle
   · rw [hκs, hκs, cSL_conj, cSL_conj, ← Subgroup.map_sup, h4]
     exact (Subgroup.map_top_of_surjective _ (semilinearAction F c).surjective)
 
-theorem center_specialLinearGroup_two_eq_bot {K : Type} [Field K] [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  rw [Matrix.SpecialLinearGroup.mem_center_iff] at hA
-  obtain ⟨r, hr, hrA⟩ := hA
-  rw [Subgroup.mem_bot]
-  have h2 : r ^ 2 = 1 := by simpa using hr
-  have h1 : r = 1 := by
-    have h3 : (r + 1) ^ 2 = 0 := by
-      have h22 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-      linear_combination h2 + (r + 1) * h22
-    have := pow_eq_zero_iff (two_ne_zero) |>.1 h3
-    calc r = (r + 1) - 1 := by ring
-      _ = 0 - 1 := by rw [this]
-      _ = 1 := by
-        have : (2 : K) = 0 := CharP.cast_eq_zero K 2
-        linear_combination (-1 : K) * this
-  subst h1
-  apply Subtype.ext
-  rw [← hrA]
-  simp
-
 noncomputable def slEquivPsl2 (K : Type) [Field K] [CharP K 2] :
     Matrix.SpecialLinearGroup (Fin 2) K ≃* PSL2 K :=
   (QuotientGroup.quotientBot (G := Matrix.SpecialLinearGroup (Fin 2) K)).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq (center_specialLinearGroup_two_eq_bot (K := K)).symm)
+    (QuotientGroup.quotientMulEquivOfEq (RankThree.PartTwo.Sec14.Item148Res8.center_slTwo_eq_bot (K := K)).symm)
 
 theorem l2FieldPlane_of_case
     (hcase : ∀ (F : Type) [Field F] [Finite F],

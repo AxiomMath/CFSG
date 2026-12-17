@@ -284,12 +284,6 @@ theorem qJ_mul_qI {a b : k} (hab : a ^ 2 + b ^ 2 = -1) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_qI, coe_qJ, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem neg_one_mem_center_sl : (-1 : SL(2, k)) ∈ center SL(2, k) := by
-  rw [mem_center_iff]
-  intro g
-  ext i j
-  simp
-
 theorem exists_sq_add_sq_eq_neg_one [Finite k] (hk : ringChar k ≠ 2) :
     ∃ a b : k, a ^ 2 + b ^ 2 = -1 := by
   have : Fintype k := Fintype.ofFinite k

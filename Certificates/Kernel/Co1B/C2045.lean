@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Kernel.Co1B.C2045Base
 
 public import CFSG.Sporadic.Co1Block.TwoBCheckInputs
 public meta import CFSG.Sporadic.Co1Block.TwoBData

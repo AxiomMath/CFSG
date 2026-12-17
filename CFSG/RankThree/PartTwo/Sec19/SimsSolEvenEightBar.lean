@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenLen4
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenComb10
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -128,7 +131,7 @@ theorem not_swap_of_normalized {I : Finset (Fin d)} (hI : 3 ≤ I.card)
     (hswap : ∀ x, σ x ∈ I ↔ x ∉ I) : False := by
   obtain ⟨a, b, c, ha, hb, hc, hab, hac, hbc⟩ := Finset.two_lt_card_iff.1 (by omega : 2 < I.card)
   set τ : Perm (Fin d) := cyc a b c with hτ
-  have hτA : τ ∈ altOn I := cyc_mem_altOn_of_mem ha hb hc hab hac hbc
+  have hτA : τ ∈ altOn I := CGT.PushingUpLit.BHS6.cyc_mem_altOn ha hb hc hab hac hbc
   have hτfix : ∀ x, x ∉ I → τ x = x := (mem_altOn.1 hτA).1
   have hτ3 : τ ^ 3 = 1 := (cyc_isThreeCycle hab hac hbc).orderOf ▸ pow_orderOf_eq_one τ
   set τ' : Perm (Fin d) := σ * τ⁻¹ * σ⁻¹ with hτ'
@@ -137,13 +140,13 @@ theorem not_swap_of_normalized {I : Finset (Fin d)} (hI : 3 ≤ I.card)
     have hσx : σ⁻¹ x ∉ I := by
       intro h
       have := (hswap (σ⁻¹ x)).1
-      rw [perm_apply_inv_self] at this
+      rw [evenb_apply_inv_self] at this
       exact this hx h
     simp only [hτ', Perm.mul_apply]
     have : τ⁻¹ (σ⁻¹ x) = σ⁻¹ x := by
       rw [Perm.inv_eq_iff_eq]
       exact (hτfix _ hσx).symm
-    rw [this, perm_apply_inv_self]
+    rw [this, evenb_apply_inv_self]
   have hdisj : Perm.Disjoint τ τ' := fun x => by
     by_cases hx : x ∈ I
     · exact Or.inr (hτ'fix x hx)
@@ -156,8 +159,8 @@ theorem not_swap_of_normalized {I : Finset (Fin d)} (hI : 3 ≤ I.card)
     simp only [hτ', conj_pow, inv_pow, hτ3, inv_one, mul_one, mul_inv_cancel]
   have hρ3 : (τ * τ') ^ 3 = 1 := by
     rw [hdisj.commute.mul_pow, hτ3, hτ'3, one_mul]
-  obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one hN2 hρN
-  have hρ1 : τ * τ' = 1 := eq_one_of_pow_odd (by decide : Odd 3) hρ3 hj
+  obtain ⟨j, hj⟩ := CFSG.CGT.PushingUpLit.SolK.exists_pow_two_pow_eq_one hN2 hρN
+  have hρ1 : τ * τ' = 1 := eq_one_of_odd_of_two (by decide : Odd 3) hρ3 hj
   have h := congrArg (fun f : Perm (Fin d) => f a) hρ1
   simp only [Perm.mul_apply, Perm.one_apply, hτ'fix a ha] at h
   rw [hτ, cyc_apply_first hac hbc] at h
@@ -259,7 +262,7 @@ theorem klein4_conj_mem_image {I : Finset (Fin d)} (hI : I.card = 4) (τ : Perm 
     refine ⟨fun x hx => ?_, by simp [hA.2]⟩
     have h1 : τ⁻¹ x ∉ I := fun h => hx (Finset.mem_image.2 ⟨τ⁻¹ x, h, by simp⟩)
     simp only [Perm.mul_apply]
-    rw [hA.1 _ h1, perm_apply_inv_self]
+    rw [hA.1 _ h1, evenb_apply_inv_self]
   · calc τ * σ * τ⁻¹ * (τ * σ * τ⁻¹) = τ * (σ * σ) * τ⁻¹ := by group
       _ = 1 := by rw [hsq]; group
 
@@ -284,10 +287,10 @@ theorem klein8_conj_mem {I : Finset (Fin d)} (hI : I.card = 4) (hIc : Iᶜ.card 
       · rintro ⟨x, hx, rfl⟩ h
         exact (hsw x).1 h hx
       · intro hy
-        refine ⟨τ⁻¹ y, ?_, perm_apply_inv_self τ y⟩
+        refine ⟨τ⁻¹ y, ?_, evenb_apply_inv_self τ y⟩
         by_contra h
         have := (hsw (τ⁻¹ y)).2 h
-        rw [perm_apply_inv_self] at this
+        rw [evenb_apply_inv_self] at this
         exact hy this
     have hτIc : Iᶜ.image τ = I := by
       ext y
@@ -296,9 +299,9 @@ theorem klein8_conj_mem {I : Finset (Fin d)} (hI : I.card = 4) (hIc : Iᶜ.card 
       · rintro ⟨x, hx, rfl⟩
         exact (hsw x).2 hx
       · intro hy
-        refine ⟨τ⁻¹ y, fun h => ?_, perm_apply_inv_self τ y⟩
+        refine ⟨τ⁻¹ y, fun h => ?_, evenb_apply_inv_self τ y⟩
         have := (hsw (τ⁻¹ y)).1
-        rw [perm_apply_inv_self] at this
+        rw [evenb_apply_inv_self] at this
         exact this hy h
     rw [hτI] at h1
     rw [hτIc] at h2
@@ -457,8 +460,6 @@ private theorem zmod2_double : ∀ a b : ZMod 2, a + a = b + b := by decide
 
 private theorem zmod2_double_one : ∀ a b : ZMod 2, a + 1 + a = b + 1 + b := by decide
 
-private theorem zmod2_cancel : ∀ a b : ZMod 2, a = b + (a + b) := by decide
-
 private theorem zmod2_four_eq : ∀ a b c e : ZMod 2, a + b + c + e = 0 → b + a = e + c := by
   decide
 
@@ -559,7 +560,7 @@ theorem barAct_qbar0 (hI : I.card = 4) (hIc : Iᶜ.card = 4) {σ : Perm (Fin n)}
     · have hk' : k ∈ Iᶜ := Finset.mem_compl.2 hk
       rw [ite_eq_right hk, ite_eq_right hk, hb, pair_sum_eq hIc h₂ hx2 hk₀ hk']
       exact zmod2_cancel _ _
-  rcases zmod_two_cases' a with ha0 | ha1 <;> rcases zmod_two_cases' b with hb0 | hb1
+  rcases zmod2_cases a with ha0 | ha1 <;> rcases zmod2_cases b with hb0 | hb1
   · left
     rw [barAct_mk_eq_self_iff]
     left

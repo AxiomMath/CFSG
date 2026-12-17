@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3L
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L4Desc
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
 
 public section
 
@@ -78,46 +80,6 @@ theorem mem_semilinear_of_odd {r f : ℕ} (hr : r.Prime) (hf : 1 ≤ f) (hn : 3 
     rw [h2]
     exact pow_mem hsq _
 
-omit [Finite K] in
-theorem conj_proj_eq_conjAut (g : SpecialLinearGroup (Fin n) K) :
-    MulAut.conj (proj n K g) = conjAut n K (SpecialLinearGroup.toGL g) := by
-  ext x
-  obtain ⟨h, rfl⟩ := proj_surjective n K x
-  rw [MulAut.conj_apply, conjAut_proj, ← map_mul, ← map_inv, ← map_mul]
-  congr 1
-  apply SpecialLinearGroup.toGL_injective
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation, map_mul,
-    map_mul, map_inv]
-
-omit [Finite K] in
-theorem conjAut_scalar (u : Kˣ) : conjAut n K (GeneralLinearGroup.scalar (Fin n) u) = 1 := by
-  have hc : GeneralLinearGroup.scalar (Fin n) u ∈ Subgroup.center (GL (Fin n) K) := by
-    rw [GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨u, rfl⟩
-  refine MulEquiv.ext fun x => ?_
-  obtain ⟨g, rfl⟩ := proj_surjective n K x
-  rw [conjAut_proj, MulAut.one_apply]
-  congr 1
-  apply Subtype.ext
-  have hcomm := Subgroup.mem_center_iff.mp hc (SpecialLinearGroup.toGL g)
-  rw [coe_slConjugation, ← SpecialLinearGroup.coe_GL_coe_matrix g, ← Units.val_mul,
-    ← Units.val_mul, ← hcomm, mul_inv_cancel_right]
-
-omit [Finite K] in
-theorem conjAut_mem_range_conj_of_det {C : GL (Fin n) K} {y : Kˣ}
-    (hC : GeneralLinearGroup.det C = y ^ n) :
-    conjAut n K C ∈ (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).range := by
-  have hdet : ((GeneralLinearGroup.scalar (Fin n) y⁻¹ * C : GL (Fin n) K) :
-      Matrix (Fin n) (Fin n) K).det = 1 := by
-    rw [← GeneralLinearGroup.val_det_apply, map_mul, hC, ← Units.val_one]
-    congr 1
-    rw [GeneralLinearGroup.det_scalar, Fintype.card_fin, inv_pow, inv_mul_cancel]
-  obtain ⟨g, hg⟩ : ∃ g : SpecialLinearGroup (Fin n) K,
-      SpecialLinearGroup.toGL g = GeneralLinearGroup.scalar (Fin n) y⁻¹ * C :=
-    ⟨⟨_, hdet⟩, Units.ext rfl⟩
-  refine ⟨proj n K g, ?_⟩
-  rw [conj_proj_eq_conjAut, hg, map_mul, conjAut_scalar, one_mul]
-
 theorem conjAut_inner_of_coprime (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hpn : ¬ p ∣ n)
     (A : GL (Fin n) K) (hA : conjAut n K A ^ p = 1) :
     conjAut n K A ∈ (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).range := by
@@ -132,7 +94,7 @@ theorem conjAut_inner_of_coprime (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hpn : 
     have := Nat.gcd_eq_gcd_ab p n
     rw [hcop.gcd_eq_one, Nat.cast_one] at this
     exact this.symm
-  refine conjAut_mem_range_conj_of_det (y := c ^ u * GeneralLinearGroup.det A ^ v) ?_
+  refine Generic.BProg.B2.T4.T4OutCore.conjAut_mem_inner_of_det (y := c ^ u * GeneralLinearGroup.det A ^ v) ?_
   have e1 : GeneralLinearGroup.det A = GeneralLinearGroup.det A ^ ((p : ℤ) * u + (n : ℤ) * v) := by
     rw [huv, zpow_one]
   have e2 : (c ^ u * GeneralLinearGroup.det A ^ v) ^ n =

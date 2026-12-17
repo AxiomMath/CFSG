@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvA5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -63,7 +65,7 @@ theorem Ivk73Cfg.exists_inner_comp
   have hterm := h.terminal u hu2 huC
   have hKM : K ≤ centralizer ({u} : Set N) ⊓ L := le_inf hterm.1 h.K_le
   have hM : IsCompIn (centralizer ({u} : Set N) ⊓ L) K :=
-    LU.Local.isCompIn_mono' hterm hKM inf_le_left
+    E2.isCompIn_mono hterm hKM inf_le_left
   rw [← subgroupOf_centralizer_inf_eq u huL]
   exact ⟨Subgroup.subgroupOf_mono L hKM,
     (LU.Local.isComponent_subgroupOf_iff' (K := K) (M := centralizer ({u} : Set N) ⊓ L) (H := L)

@@ -159,7 +159,7 @@ theorem card_sylGrp (hs : sylowCheck () = true) : Nat.card sylGrp = 27 := by
 
 theorem factorization_three_titsA : (35942400 : ℕ).factorization 3 = 3 := by
   have h : (35942400 : ℕ) = 3 ^ 3 * 1331200 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), Nat.add_zero]
 

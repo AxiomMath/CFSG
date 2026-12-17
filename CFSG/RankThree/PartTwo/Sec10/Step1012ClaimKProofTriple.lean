@@ -21,18 +21,6 @@ section General
 
 variable {Q : Type} [Group Q]
 
-theorem conj_eq_one_iff {g : Q} : MulAut.conj g = 1 ↔ g ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have h1 := congrArg (fun φ : MulAut Q => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc x * g = g * x * g⁻¹ * g := by rw [h1]
-      _ = g * x := by group
-  · intro h
-    ext x
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h x, mul_inv_cancel_right]
-
 theorem fix_center_of_pow_three [Finite Q] (hZ : Nat.card (Subgroup.center Q) = 3)
     {f : MulAut Q} (hf : f ^ 3 = 1) {z : Q} (hz : z ∈ Subgroup.center Q) : f z = z := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -81,7 +69,7 @@ theorem card_map_conj [Finite Q] (hZ : Nat.card (Subgroup.center Q) = 3) {H : Su
   have hkerEq : φ.ker = (Subgroup.center Q).subgroupOf H := by
     ext x
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    exact conj_eq_one_iff
+    exact ii4_conj_eq_one_iff_mem_center
   have hker : Nat.card φ.ker = 3 := by
     rw [hkerEq, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hH).toEquiv, hZ]
   rw [← hrange, ← Subgroup.index_ker, ← hker, mul_comm, Subgroup.card_mul_index]
@@ -162,7 +150,7 @@ private theorem pow_three_of_conj
     (ψ : Q ≃* Native.ONTriple.GM)
     (hZ : Nat.card (Subgroup.center Q) = 3) {g : Q} (hg : MulAut.conj g ^ 3 = 1) :
     g ^ 3 = 1 := by
-  have h1 : g ^ 3 ∈ Subgroup.center Q := conj_eq_one_iff.mp (by rw [map_pow]; exact hg)
+  have h1 : g ^ 3 ∈ Subgroup.center Q := ii4_conj_eq_one_iff_mem_center.mp (by rw [map_pow]; exact hg)
   have h2 : (g ^ 3) ^ 3 = 1 := by
     have h := pow_card_eq_one' (G := Subgroup.center Q) (x := ⟨g ^ 3, h1⟩)
     rw [hZ] at h
@@ -243,7 +231,7 @@ theorem exists_invariant_of_isTripleCover_ON
     obtain ⟨f, hfF, hf1⟩ := hexists (by rw [hn]; norm_num)
     obtain ⟨g, rfl⟩ := hinner f hfF
     have hg3 : g ^ 3 = 1 := pow_three_of_conj ψ hZ (hF.2 _ hfF)
-    have hgZ : g ∉ Subgroup.center Q := fun h => hf1 (conj_eq_one_iff.mpr h)
+    have hgZ : g ∉ Subgroup.center Q := fun h => hf1 (ii4_conj_eq_one_iff_mem_center.mpr h)
     obtain ⟨x, hx3, hxg, hxY⟩ := Sec13.ON134.exists_centralizer ψ hg3 hgZ
     have hE := isE27_of_commute ψ hZ hg3 hgZ hx3 hxg hxY
     obtain ⟨V, hV1, hV2, hEV⟩ := exists_twoGroup_of_isE27 ψ hE
@@ -260,11 +248,11 @@ theorem exists_invariant_of_isTripleCover_ON
     obtain ⟨f₁, hf₁F, hf₁1⟩ := hexists (by rw [hn]; norm_num)
     obtain ⟨g₁, rfl⟩ := hinner f₁ hf₁F
     have hg₁3 : g₁ ^ 3 = 1 := pow_three_of_conj ψ hZ (hF.2 _ hf₁F)
-    have hg₁Z : g₁ ∉ Subgroup.center Q := fun h => hf₁1 (conj_eq_one_iff.mpr h)
+    have hg₁Z : g₁ ∉ Subgroup.center Q := fun h => hf₁1 (ii4_conj_eq_one_iff_mem_center.mpr h)
     have hf₁o : orderOf (MulAut.conj g₁) = 3 := orderOf_eq_prime (hF.2 _ hf₁F) hf₁1
     set Ft := F.comap (MulAut.conj : Q →* MulAut Q) with hFt
     have hZFt : Subgroup.center Q ≤ Ft := fun z hz => by
-      rw [Subgroup.mem_comap, conj_eq_one_iff.mpr hz]
+      rw [Subgroup.mem_comap, ii4_conj_eq_one_iff_mem_center.mpr hz]
       exact F.one_mem
     have hFtmap : Ft.map (MulAut.conj : Q →* MulAut Q) = F := by
       rw [hFt, Subgroup.map_comap_eq, inf_eq_right]
@@ -277,7 +265,7 @@ theorem exists_invariant_of_isTripleCover_ON
       omega
     have hcomm : ∀ u ∈ Ft, ⁅g₁, u⁆ ∈ Subgroup.center Q := by
       intro u hu
-      apply conj_eq_one_iff.mp
+      apply ii4_conj_eq_one_iff_mem_center.mp
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact congrArg Subtype.val (hF.1.is_comm.comm ⟨_, hf₁F⟩ ⟨_, hu⟩)
     set φ := commHom g₁ Ft hcomm with hφ
@@ -323,7 +311,7 @@ theorem exists_invariant_of_isTripleCover_ON
       have h2 : (Subgroup.center Q).map (MulAut.conj : Q →* MulAut Q) = ⊥ := by
         rw [Subgroup.map_eq_bot_iff]
         intro z hz
-        exact conj_eq_one_iff.mpr hz
+        exact ii4_conj_eq_one_iff_mem_center.mpr hz
       rwa [h2, sup_bot_eq] at h1
     set E := Subgroup.zpowers g₂ ⊔ (Subgroup.zpowers g₁ ⊔ Subgroup.center Q) with hE
     have hE27 : Late.IsE27 E := isE27_of_commute ψ hZ hg₁3 hg₁Z hg₂3 hg₂g₁ hg₂Y

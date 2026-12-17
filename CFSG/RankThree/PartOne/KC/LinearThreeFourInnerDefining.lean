@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KC.NilpotentChains
 public import CFSG.RankThree.PartOne.KC.LinearSplitInner
 public import CFSG.RankThree.SteinbergR3ELinearNonregularUnipotent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,11 +53,11 @@ theorem normalPrimeComplements_of_conj {T : Type*} [Group T] (p : ℕ) (ψ a : M
   have hB'conj : (MulAut.conj : T →* MulAut T).range ≤ B' := by
     rintro _ ⟨x, rfl⟩
     refine Subgroup.mem_map.mpr ⟨MulAut.conj (ψ⁻¹ x), hB ⟨ψ⁻¹ x, rfl⟩, ?_⟩
-    rw [hφapp, ← CFSG.RankThree.GroupTheory.SteinbergBY.mulAut_conj_apply_eq]
+    rw [hφapp, ← conj_apply_eq]
     simp
   have hC : (B ⊓ Subgroup.centralizer {a}).map φ.toMonoidHom =
       B' ⊓ Subgroup.centralizer {ψ * a * ψ⁻¹} := by
-    rw [Subgroup.map_inf _ _ _ φ.injective, map_centralizer_singleton_mulEquiv φ a]
+    rw [Subgroup.map_inf _ _ _ φ.injective, map_centralizer_singleton_eq φ a]
     rfl
   have hSC' : S.map φ.toMonoidHom ≤ B' ⊓ Subgroup.centralizer {ψ * a * ψ⁻¹} := by
     rw [← hC]
@@ -103,12 +106,12 @@ theorem exists_isUnit_mul_eq_of_chain {n : ℕ} {k : Type*} [Field k]
 theorem pow_dim_eq_zero_of_pow_eq_zero {n m : ℕ} {k : Type*} [Field k]
     {M : Matrix (Fin n) (Fin n) k} (hM : M ^ m = 0) : M ^ n = 0 := by
   have h1 : LinearMap.ker (Matrix.toLin' M ^ m) = ⊤ := by
-    rw [← Matrix.toLin'_pow, hM, map_zero]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hM, Matrix.mulVecLin_zero]
     exact LinearMap.ker_zero
   have h2 := Module.End.ker_pow_le_ker_pow_finrank (Matrix.toLin' M) m
   rw [h1, top_le_iff, Module.finrank_fin_fun] at h2
   have h3 : Matrix.toLin' M ^ n = 0 := LinearMap.ker_eq_top.mp h2
-  rw [← Matrix.toLin'_pow] at h3
+  rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow] at h3
   exact (Matrix.toLin'.map_eq_zero_iff).mp h3
 
 theorem exists_unit_mul_eq_nilpotent_three {k : Type*} [Field k] {M : Matrix (Fin 3) (Fin 3) k}
@@ -116,10 +119,10 @@ theorem exists_unit_mul_eq_nilpotent_three {k : Type*} [Field k] {M : Matrix (Fi
     ∃ A : Matrix (Fin 3) (Fin 3) k, IsUnit A ∧
       (M * A = A * regN 3 k ∨ M * A = A * Matrix.single 0 2 (1 : k)) := by
   have hdim : Module.finrank k (Fin 3 → k) = 3 := by simp
-  have hf : (Matrix.toLin' M) ^ 3 = 0 := by rw [← Matrix.toLin'_pow, hM, map_zero]
+  have hf : (Matrix.toLin' M) ^ 3 = 0 := by rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hM, Matrix.mulVecLin_zero]
   have hfne : Matrix.toLin' M ≠ 0 := fun h => hne ((Matrix.toLin'.map_eq_zero_iff).mp h)
   obtain ⟨c, hli, hc⟩ := KCNilpotent.exists_chain_three hdim (Matrix.toLin' M) hf hfne
-  simp only [Matrix.toLin'_apply] at hc
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hc
   rcases hc with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩
   · obtain ⟨A, hA, hMA⟩ := exists_isUnit_mul_eq_of_chain M (regN 3 k) c hli (by
       intro j
@@ -137,10 +140,10 @@ theorem exists_unit_mul_eq_nilpotent_four {k : Type*} [Field k] {M : Matrix (Fin
         M * A = A * (Matrix.single 0 2 (1 : k) + Matrix.single 1 3 (1 : k)) ∨
         M * A = A * (Matrix.single 0 1 (1 : k) + Matrix.single 1 2 (1 : k))) := by
   have hdim : Module.finrank k (Fin 4 → k) = 4 := by simp
-  have hf : (Matrix.toLin' M) ^ 4 = 0 := by rw [← Matrix.toLin'_pow, hM, map_zero]
+  have hf : (Matrix.toLin' M) ^ 4 = 0 := by rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hM, Matrix.mulVecLin_zero]
   have hfne : Matrix.toLin' M ≠ 0 := fun h => hne ((Matrix.toLin'.map_eq_zero_iff).mp h)
   obtain ⟨c, hli, hc⟩ := KCNilpotent.exists_chain_four hdim (Matrix.toLin' M) hf hfne
-  simp only [Matrix.toLin'_apply] at hc
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hc
   rcases hc with ⟨h0, h1, h2, h3⟩ | ⟨h0, h1, h2, h3⟩ | ⟨h0, h1, h2, h3⟩ | ⟨h0, h1, h2, h3⟩
   · obtain ⟨A, hA, hMA⟩ := exists_isUnit_mul_eq_of_chain M (regN 4 k) c hli (by
       intro j
@@ -263,7 +266,7 @@ theorem linear_three_four_inner_defining_centralizer_local_cores_trivial {p f n 
   obtain ⟨v, Ag, hv, hAg⟩ := exists_good_conjugate hp hp3 hf hn hk u hup hu1
   set ψ : MulAut (projectiveSL n k) := conjAut n k Ag with hψ
   have hconj : ψ * a * ψ⁻¹ = MulAut.conj (proj n k v) := by
-    rw [← hAg, CFSG.RankThree.GroupTheory.SteinbergBY.mulAut_conj_apply_eq, ← hua]
+    rw [← hAg, conj_apply_eq, ← hua]
     rfl
   have hmain : ∀ S : Subgroup (MulAut (projectiveSL n k)), S ≤ B ⊓ Subgroup.centralizer {a} →
       (S.subgroupOf (B ⊓ Subgroup.centralizer {a})).Normal → ¬ p ∣ Nat.card S → S = ⊥ :=

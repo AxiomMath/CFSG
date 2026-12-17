@@ -135,22 +135,6 @@ section Involution
 
 variable {W X : Subgroup G}
 
-theorem mem_normalizer_of_conj_mem_finite [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-theorem le_normalizer_inf_of_le_normalizer_both {A B : Subgroup G}
-    (hA : X ≤ normalizer (A : Set G)) (hB : X ≤ normalizer (B : Set G)) :
-    X ≤ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  apply le_normalizer_of_mul_mul_inv_mem
-  intro x hx g hg
-  obtain ⟨hgA, hgB⟩ := mem_inf.1 hg
-  exact mem_inf.2 ⟨(mem_normalizer_iff.1 (hA hx) g).1 hgA, (mem_normalizer_iff.1 (hB hx) g).1 hgB⟩
-
 end Involution
 
 section Bound

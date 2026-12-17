@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13E4Shult
 public import CFSG.ClassicalInvolution.Q3.Sec13AE5Model
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -65,7 +66,7 @@ omit [Finite G] in
 private theorem exists_sig_apply_eq₂ (a : G ⧸ pCore 2 G ≃* alternatingGroup (Fin 5))
     {γ δ γ' δ' : Fin 5} (h : γ ≠ δ) (h' : γ' ≠ δ') :
     ∃ g : G, sig a g γ = γ' ∧ sig a g δ = δ' := by
-  obtain ⟨x, hx1, hx2⟩ := A5.exists_two_trans γ δ γ' δ' h h'
+  obtain ⟨x, hx1, hx2⟩ := exists_two_trans γ δ γ' δ' h h'
   obtain ⟨g, hg⟩ := exists_sig_eq a x
   exact ⟨g, by rw [hg]; exact hx1, by rw [hg]; exact hx2⟩
 

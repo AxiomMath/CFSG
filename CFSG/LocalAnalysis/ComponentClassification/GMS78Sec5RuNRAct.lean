@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNRCoord
+import CFSG.Init.Data.Fin.Basic
 
 public section
 

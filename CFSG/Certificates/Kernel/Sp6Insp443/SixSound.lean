@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PermSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,40 +22,6 @@ theorem eElt_mem_closure {k : Nat} (v : Fin k → Γ) (c : Fin k → ZMod 2) :
   obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
   exact Subgroup.pow_mem _ (Subgroup.subset_closure (Set.mem_range_self i)) _
 
-theorem exists_eElt_of_mem_closure {k : Nat} {v : Fin k → Γ} (hsq : ∀ i, v i * v i = 1)
-    (hc : ∀ i j, Commute (v i) (v j)) {x : Γ} (hx : x ∈ Subgroup.closure (Set.range v)) :
-    ∃ c, eElt v c = x := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨i, rfl⟩ := hx
-    exact ⟨Pi.single i 1, eElt_single v i⟩
-  | one => exact ⟨0, eElt_zero v⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨c, rfl⟩ := hx
-    obtain ⟨d, rfl⟩ := hy
-    exact ⟨c + d, eElt_add hsq hc c d⟩
-  | inv x _ hx =>
-    obtain ⟨c, rfl⟩ := hx
-    refine ⟨c, ?_⟩
-    rw [eq_comm, inv_eq_iff_mul_eq_one, ← eElt_add hsq hc, add_self_zmod2, eElt_zero]
-
-theorem map_conj_one (K : Subgroup Γ) : K.map (MulAut.conj (1 : Γ)).toMonoidHom = K := by
-  convert Subgroup.map_id K
-  ext x
-  simp
-
-theorem map_conj_mul' (a b : Γ) (K : Subgroup Γ) :
-    K.map (MulAut.conj (a * b)).toMonoidHom =
-      (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_eq_of_le [Finite Γ] {g : Γ} {K : Subgroup Γ}
-    (h : K.map (MulAut.conj g).toMonoidHom ≤ K) : K.map (MulAut.conj g).toMonoidHom = K :=
-  Subgroup.eq_of_le_of_card_ge h (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-
 theorem perm_of_mem_closure [Finite Γ] {D : Nat → Subgroup Γ} {S₀ : Set Γ}
     (hS : ∀ x ∈ S₀, ∀ r < 6, ∃ s < 6, (D r).map (MulAut.conj x).toMonoidHom = D s) {g : Γ}
     (hg : g ∈ Subgroup.closure S₀) :
@@ -62,16 +32,16 @@ theorem perm_of_mem_closure [Finite Γ] {D : Nat → Subgroup Γ} {S₀ : Set Γ
     intro x y hx hy r hr
     obtain ⟨s, hs, hys⟩ := hy r hr
     obtain ⟨t, ht, hxt⟩ := hx s hs
-    exact ⟨t, ht, by rw [map_conj_mul', hys, hxt]⟩
+    exact ⟨t, ht, by rw [LieType.Chevalley.map_conj_mul, hys, hxt]⟩
   have hpow : ∀ x : Γ, (∀ r < 6, ∃ s < 6, (D r).map (MulAut.conj x).toMonoidHom = D s) →
       ∀ m : Nat, ∀ r < 6, ∃ s < 6, (D r).map (MulAut.conj (x ^ m)).toMonoidHom = D s := by
     intro x hx m
     induction m with
-    | zero => exact fun r hr => ⟨r, hr, by rw [pow_zero, map_conj_one]⟩
+    | zero => exact fun r hr => ⟨r, hr, by rw [pow_zero, map_conj_one']⟩
     | succ m ih => exact pow_succ x m ▸ hmul _ _ ih hx
   induction hg using Subgroup.closure_induction with
   | mem x hx => exact hS x hx
-  | one => exact fun r hr => ⟨r, hr, map_conj_one _⟩
+  | one => exact fun r hr => ⟨r, hr, map_conj_one' _⟩
   | mul x y _ _ hx hy => exact hmul x y hx hy
   | inv x _ hx =>
     have e : x⁻¹ = x ^ (orderOf x - 1) := by
@@ -120,7 +90,7 @@ theorem sixTestS_false_of_gens (hn : n < 2 ^ 32) {l : Nat} {w : Fin l → Equiv.
       rw [hc]
       exact eElt_mem_closure _ c
     · intro h i
-      exact exists_eElt_of_mem_closure (hdsq s hs) (hdc s hs)
+      exact GroupTheory.eElt_of_mem_closure (hdsq s hs) (hdc s hs)
         (h ⟨d r i, Subgroup.subset_closure (Set.mem_range_self i), rfl⟩) |>.imp fun c hc => hc.symm
   unfold sixTestS
   rw [Bool.and_eq_false_iff]

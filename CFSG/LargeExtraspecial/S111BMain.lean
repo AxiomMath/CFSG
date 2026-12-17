@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S111BA5End
 public import CFSG.LargeExtraspecial.S111CShult
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +51,7 @@ theorem Cfg111.no_commuting_pair (C : Cfg111 S g A) (hh : h ∈ S.M)
   obtain ⟨m, hm⟩ := P.exists_conj
   have P' : Pair111 S g A h k ((m : G) * k) :=
     ⟨C, hh, hA, hk, hkz, hm ▸ hj, hm ▸ hjz⟩
-  have hτ' : τ ∈ S.Lbar ((m : G) * k) := by rwa [Lbar_eq_of_conj_eq S hm]
+  have hτ' : τ ∈ S.Lbar ((m : G) * k) := by rwa [Setting.Lbar_eq_of_conj_eq S hm]
   exact P'.false_of_commute (hA5 m hm) hσ hσ1 hτ' hτ1 hc
 
 theorem noCommuting111_of (hA5 : A5Input111) : NoCommuting111 := by

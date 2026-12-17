@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCentralizer
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TwoDHighGraph
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwConj
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8FourAux.Lift
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -66,10 +67,10 @@ theorem langSetup_rootChar_rho_apply {τ : Tag} {L : Type} [Field L] [IsAlgClose
   conv_rhs => rw [hx]
   rw [rootChar_sum, ← Finset.prod_pow]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul,
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
     S.frob.rootChar_eq a hT (Pi.single i 1) (isRoot_single τ i)]
   rw [← zpow_natCast (rootChar a (Pi.single i 1)) S.D.q, ← zpow_mul]
-  rw [rootChar_zsmul]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   rw [← zpow_natCast (rootChar a (Pi.single i 1) ^ (x i : ℤ)) S.D.q, ← zpow_mul, mul_comm]
 
 theorem langSetup_not_three_dvd_q {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
@@ -105,11 +106,6 @@ private theorem q_mod_three {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p�
     omega
   have hlt := Nat.mod_lt S.D.q (by norm_num : 0 < 3)
   omega
-
-private theorem pow_eq_inv_of_cube {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) {q : ℕ}
-    (hq : q % 3 = 2) : x ^ q = x⁻¹ := by
-  rw [pow_eq_pow_mod (n := 3) q hx, hq]
-  exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; simpa using hx)
 
 private theorem rootChar_wρ_smul {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     (S : LangSetup Tag.E6 L p₀) {Fr : L →+* L} (hFr : ∀ c, Fr c = c ^ S.D.q)
@@ -157,47 +153,6 @@ private theorem rootChar_e6Shift_conj {L : Type} [Field L] {a : Fin Tag.E6.rank 
     _ = 1 * rootChar a (e6Shift w) ^ q := by rw [hprod]
     _ = rootChar a (e6Shift w) ^ q := one_mul _
 
-theorem rootChar_e6Shift_of_mem_kernelReflectionGroup {L : Type} [Field L]
-    {a : Fin Tag.E6.rank → Lˣ} {u : WeylGroup Tag.E6}
-    (hu : u ∈ kernelReflectionGroup a) : rootChar a (e6Shift u) = 1 := by
-  induction hu using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨w, i, hα, rfl⟩ := hx
-    have hxW : (w * simple Tag.E6 i * w⁻¹) ∈ rootCharStabilizerSubgroup a :=
-      kernelReflectionGroup_le a (Subgroup.subset_closure ⟨w, i, hα, rfl⟩)
-    have hx2 : (w * simple Tag.E6 i * w⁻¹) * (w * simple Tag.E6 i * w⁻¹) = 1 := by
-      have hs : simple Tag.E6 i * simple Tag.E6 i = 1 :=
-        (coxeterSystem Tag.E6).simple_mul_simple_self i
-      calc (w * simple Tag.E6 i * w⁻¹) * (w * simple Tag.E6 i * w⁻¹)
-          = w * (simple Tag.E6 i * simple Tag.E6 i) * w⁻¹ := by group
-        _ = 1 := by rw [hs, mul_one, mul_inv_cancel]
-    have h := e6Shift_mul (w * simple Tag.E6 i * w⁻¹) (w * simple Tag.E6 i * w⁻¹)
-    rw [hx2, e6Shift_one] at h
-    have hsq : rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 2 = 1 := by
-      have hc := congrArg (rootChar a) h
-      rw [rootChar_zero, rootChar_add, hxW] at hc
-      rw [pow_two]
-      exact hc.symm
-    have h3 : rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 3 = 1 :=
-      e6ShiftChar_pow_three a ⟨w * simple Tag.E6 i * w⁻¹, hxW⟩
-    calc rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹))
-        = rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) *
-            rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 2 := by rw [hsq, mul_one]
-      _ = rootChar a (e6Shift (w * simple Tag.E6 i * w⁻¹)) ^ 3 := by
-          rw [← pow_succ']
-      _ = 1 := h3
-  | one => rw [e6Shift_one, rootChar_zero]
-  | mul x y hx hy ihx ihy =>
-    have hxW : x ∈ rootCharStabilizerSubgroup a := kernelReflectionGroup_le a hx
-    rw [e6Shift_mul, rootChar_add, hxW, ihx, ihy, one_mul]
-  | inv x hx ihx =>
-    have hxW : x ∈ rootCharStabilizerSubgroup a := kernelReflectionGroup_le a hx
-    have h := e6Shift_mul x x⁻¹
-    rw [mul_inv_cancel, e6Shift_one] at h
-    have hc := congrArg (rootChar a) h
-    rw [rootChar_zero, rootChar_add, hxW, ihx, mul_one] at hc
-    exact hc.symm
-
 private theorem map_step_torusGroup_le {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     (S : LangSetup Tag.E6 L p₀) {Fr : L →+* L} (_hFr : ∀ c, Fr c = c ^ S.D.q)
     (hΦ : S.D.Φ = Units.map (entrywiseHom Fr)) :
@@ -211,7 +166,7 @@ private theorem map_step_torusGroup_le {L : Type} [Field L] [IsAlgClosed L] {p�
     exact canonicalRep_mem_normalizer (R := L) wρ
   have hFt : Units.map (entrywiseHom Fr) t ∈ torusGroup Tag.E6 L := by
     obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
-    rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit]
+    rw [RankThree.PartOne.KE.qplus_map_rootDiagUnit]
     exact rootDiagUnit_mem_torusGroup _
   have hstep : S.D.step t = S.D.n * Units.map (entrywiseHom Fr) t * S.D.n⁻¹ := by
     change S.D.n * S.D.Φ t * S.D.n⁻¹ = S.D.n * Units.map (entrywiseHom Fr) t * S.D.n⁻¹
@@ -219,7 +174,7 @@ private theorem map_step_torusGroup_le {L : Type} [Field L] [IsAlgClosed L] {p�
   rw [hstep]
   exact (Subgroup.mem_normalizer_iff.1 hnN _).1 hFt
 
-private theorem map_step_rootSpan_le {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
+public theorem map_step_rootSpan_le {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     (S : LangSetup Tag.E6 L p₀) {a : Fin Tag.E6.rank → Lˣ}
     (hT : rootDiagUnit Tag.E6 a ∈ S.D.torus) :
     (rootSpan Tag.E6 L (kernelRoots (rootCharHom a))).map S.D.step ≤
@@ -266,7 +221,7 @@ private theorem step_canonicalRep {L : Type} [Field L] [IsAlgClosed L] {p₀ : �
     exact h'.symm
   have hstep : S.D.step nw = nρ * nw * nρ⁻¹ := by
     change S.D.n * S.D.Φ nw * S.D.n⁻¹ = nρ * nw * nρ⁻¹
-    rw [hΦ, hwρ, E8Lift.units_map_entrywiseHom_canonicalRep]
+    rw [hΦ, hwρ, RankThree.PartOne.KE.frobenius_canonicalRep]
   refine ⟨nρ * k⁻¹ * nρ⁻¹, hnt, ?_⟩
   rw [hstep, hnv_eq]
   group
@@ -380,7 +335,7 @@ theorem e6CentralizerConnOdd_untw_holds :
     exact eq_inv_of_mul_eq_one_left hc'.symm
   have hw_invW : w⁻¹ ∈ rootCharStabilizerSubgroup a := (rootCharStabilizerSubgroup a).inv_mem hw
   have hone : rootChar a (e6Shift (w⁻¹ * (wρ * w * wρ⁻¹))) = 1 :=
-    rootChar_e6Shift_of_mem_kernelReflectionGroup hwSigma
+    StandardType.S2MathAs1E6Companion1625.ltrb1c4_rootChar_e6Shift_of_mem_kernelReflectionGroup hwSigma
   rw [e6Shift_mul, rootChar_add, hw_invW, hv_c, hwinv_c] at hone
   have hc2 : c ^ 2 = 1 := by
     have h := congrArg Inv.inv hone

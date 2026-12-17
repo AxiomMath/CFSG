@@ -29,48 +29,6 @@ noncomputable section
 
 universe u v
 
-private theorem lemma311_conjugates_eq_inv_of_fixedPoint_free_involution
-    {G : Type u} [Group G] (F : Subgroup G) [F.Normal]
-    (hFcomm : IsMulCommutative F) {z : G} (hz : IsInvolution z)
-    (hfixedFree : F ⊓ Subgroup.centralizer ({z} : Set G) = ⊥) :
-    ∀ x : G, x ∈ F → z * x * z⁻¹ = x⁻¹ := by
-  intro x hx
-  let d : G := x * (z * x * z⁻¹)
-  have hzxF : z * x * z⁻¹ ∈ F := by
-    exact (inferInstance : F.Normal).conj_mem x hx z
-  have hdF : d ∈ F := F.mul_mem hx hzxF
-  have hcommF : ∀ a b : G, a ∈ F → b ∈ F → a * b = b * a := by
-    intro a b ha hb
-    let : IsMulCommutative F := hFcomm
-    exact congrArg Subtype.val (mul_comm (⟨a, ha⟩ : F) ⟨b, hb⟩)
-  have hdFix : z * d * z⁻¹ = d := by
-    dsimp [d]
-    have hz2 : z * z = 1 := by
-      simpa [pow_two] using hz.sq_eq_one
-    have hxx : x * (z * x * z⁻¹) = (z * x * z⁻¹) * x :=
-      hcommF x (z * x * z⁻¹) hx hzxF
-    calc
-      z * (x * (z * x * z⁻¹)) * z⁻¹ =
-          z * ((z * x * z⁻¹) * x) * z⁻¹ := by rw [hxx]
-      _ = x * (z * x * z⁻¹) := by
-        rw [hz.inv_eq_self]
-        calc
-          z * (z * x * z * x) * z =
-              (z * z) * x * (z * x * z) := by group
-          _ = x * (z * x * z) := by rw [hz2]; simp
-  have hdC : d ∈ Subgroup.centralizer ({z} : Set G) := by
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    have hmul := congrArg (fun t : G => t * z) hdFix
-    show d * z = z * d
-    rw [← hmul]
-    group
-  have hdBot : d ∈ F ⊓ Subgroup.centralizer ({z} : Set G) := ⟨hdF, hdC⟩
-  have hdOne : d = 1 := by
-    rw [hfixedFree] at hdBot
-    exact hdBot
-  dsimp [d] at hdOne
-  have hxEq : x = (z * x * z⁻¹)⁻¹ := mul_eq_one_iff_eq_inv.mp hdOne
-  simpa using (congrArg Inv.inv hxEq).symm
 /-!  The maximal, faithful branch of the source proof of Lemma 3.11.  The
 factorization is the operational content of `z ∈ Z*(G)` used in the latex. -/
 private theorem lemma311_maximal_regular_core
@@ -549,35 +507,6 @@ private theorem lemma311_zpowers_pow_eq_top_of_isPGroup_generator
   rcases Subgroup.mem_zpowers_iff.mp (hx y) with ⟨m, rfl⟩
   exact (Subgroup.zpowers (x ^ n)).zpow_mem hxPow m
 
-private theorem lemma311_faithfulSMul_quotient_pointStabilizerCore
-    {G Omega : Type*} [Group G] [MulAction G Omega]
-    [hN : (pointStabilizerCore G Omega).Normal]
-    (quotientAction : MulAction (G ⧸ pointStabilizerCore G Omega) Omega)
-    (hsmul : ∀ (g : G) (w : Omega),
-      @SMul.smul (G ⧸ pointStabilizerCore G Omega) Omega
-        quotientAction.toSMul (QuotientGroup.mk g) w = g • w) :
-    @FaithfulSMul (G ⧸ pointStabilizerCore G Omega) Omega
-      quotientAction.toSMul := by
-  let : MulAction (G ⧸ pointStabilizerCore G Omega) Omega := quotientAction
-  refine { eq_of_smul_eq_smul := ?_ }
-  intro a b hab
-  obtain ⟨g, rfl⟩ :=
-    QuotientGroup.mk'_surjective (pointStabilizerCore G Omega) a
-  obtain ⟨h, rfl⟩ :=
-    QuotientGroup.mk'_surjective (pointStabilizerCore G Omega) b
-  apply QuotientGroup.eq_iff_div_mem.mpr
-  simp only [pointStabilizerCore, Subgroup.mem_iInf,
-    MulAction.mem_stabilizer_iff]
-  intro w
-  calc
-    (g / h) • w = g • (h⁻¹ • w) := by simp [div_eq_mul_inv, mul_smul]
-    _ = (QuotientGroup.mk g : G ⧸ pointStabilizerCore G Omega) •
-        (h⁻¹ • w) := by exact (hsmul g (h⁻¹ • w)).symm
-    _ = (QuotientGroup.mk h : G ⧸ pointStabilizerCore G Omega) •
-        (h⁻¹ • w) := hab (h⁻¹ • w)
-    _ = h • (h⁻¹ • w) := hsmul h (h⁻¹ • w)
-    _ = w := by simp
-
 private theorem lemma311_maximal_output
     {G : Type u} {Omega : Type v} [Group G] [Finite G]
     [MulAction G Omega] [Finite Omega] [FaithfulSMul G Omega]
@@ -598,7 +527,7 @@ private theorem lemma311_maximal_output
   let : Fact r.Prime := ⟨hr⟩
   let : IsElementaryAbelian r F := hFelem
   obtain ⟨x, hxF, hxnotbot⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hFne)
+    _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hFne)
   have hxne : x ≠ 1 := by
     intro hxone
     apply hxnotbot
@@ -930,7 +859,7 @@ private theorem lemma311_nonmaximal_transfer
 /-- The operational `Z*` factorization passes to a subgroup containing the
 ambient involution centralizer.  This is the inheritance used in the
 nonmaximal branch of Lemma 3.11. -/
-private theorem lemma311_factorization_subgroup
+public theorem lemma311_factorization_subgroup
     {G : Type u} [Group G] [Finite G]
     (M : Subgroup G) {z : G} (hzM : z ∈ M)
     (hcentM : Subgroup.centralizer ({z} : Set G) ≤ M)
@@ -985,55 +914,6 @@ private theorem lemma311_factorization_subgroup
     exact hoc
   rwa [hprodEq] at hprod
 
-private theorem lemma311_odd_subgroup_eq_commutator_mul_centralizer
-    {X : Type u} [Group X] [Finite X]
-    (R A : Subgroup X)
-    (hA_norm_R : A ≤ Subgroup.normalizer (R : Set X))
-    (hAcard : Nat.card A = 2) (hRodd : Odd (Nat.card R)) :
-    (R : Set X) =
-      (⁅R, A⁆ : Subgroup X) *
-        ((R ⊓ Subgroup.centralizer (A : Set X) : Subgroup X) : Set X) := by
-  let : Subgroup.Normalizes A R := ⟨hA_norm_R⟩
-  let Cfix : Subgroup R := fixedPointSubgroup A R
-  let Ccomm : Subgroup R := commutatorAction (A := A) (G := R)
-  have hcop : Nat.Coprime (Nat.card A) (Nat.card R) := by
-    rw [hAcard]
-    exact hRodd.coprime_two_left
-  have hsup : Cfix ⊔ Ccomm = ⊤ :=
-    fixedPointSubgroup_sup_commutatorAction_eq_top_of_solvable_coprime
-      (odd_order_theorem R hRodd) hcop
-  have hcommMap : Ccomm.map R.subtype = ⁅R, A⁆ :=
-    commutatorAction_subgroup_conj_map_eq_commutator R A hA_norm_R
-  have hfixEq : Cfix =
-      ((R ⊓ Subgroup.centralizer (A : Set X)).subgroupOf R) := by
-    simpa [subgroupCentralizerIn] using
-      fixedPointSubgroup_subgroup_conj_eq_subgroupCentralizerIn
-        R A hA_norm_R
-  have : Ccomm.Normal :=
-    (commutatorAction_normal_and_invariant (A := A) (G := R)).1
-  apply Set.Subset.antisymm
-  · intro x hxR
-    let xR : R := ⟨x, hxR⟩
-    have hxTop : xR ∈ Ccomm ⊔ Cfix := by
-      rw [sup_comm, hsup]
-      exact Subgroup.mem_top xR
-    rcases Subgroup.mem_sup_of_normal_left.mp hxTop with
-      ⟨k, hk, c, hc, hkc⟩
-    rw [Set.mem_mul]
-    refine ⟨(k : X), ?_, (c : X), ?_, ?_⟩
-    · rw [← hcommMap]
-      exact ⟨k, hk, rfl⟩
-    · rw [hfixEq] at hc
-      exact hc
-    · exact congrArg Subtype.val hkc
-  · intro x hx
-    rw [Set.mem_mul] at hx
-    rcases hx with ⟨k, hk, c, hc, rfl⟩
-    have hkR : k ∈ R := by
-      rw [← hcommMap] at hk
-      exact Subgroup.map_subtype_le Ccomm hk
-    exact R.mul_mem hkR hc.1
-
 private theorem lemma311_z_not_mem_pointStabilizerCore
     {G : Type u} {Omega : Type v} [Group G] [Finite G]
     [MulAction G Omega] [Finite Omega]
@@ -1067,7 +947,7 @@ private theorem lemma311_z_not_mem_pointStabilizerCore
   have hAnormO : A ≤ Subgroup.normalizer (O : Set G) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr hOnormal]
     exact le_top
-  have hdecomp := lemma311_odd_subgroup_eq_commutator_mul_centralizer
+  have hdecomp := odd_subgroup_eq_commutator_mul_centralizer
     O A hAnormO hAcard hOodd
   have hAleN : A ≤ N := by
     rw [Subgroup.zpowers_le]
@@ -1540,7 +1420,7 @@ private theorem lemma311_nonfaithful_quotient
     change quotientPermHom (QuotientGroup.mk g : G ⧸ N) w = g • w
     simp [quotientPermHom, MulAction.toPermHom_apply]
   have hfaithQ : FaithfulSMul (G ⧸ N) Omega := by
-    exact lemma311_faithfulSMul_quotient_pointStabilizerCore
+    exact PFchapter2.faithfulSMul_quotient_pointStabilizerCore
       quotientAction (fun g w => by
         change @SMul.smul (G ⧸ N) Omega quotientAction.toSMul
           (QuotientGroup.mk g) w = g • w

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.Transport
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -48,7 +49,7 @@ theorem alt_arm {S : Type} [Group S] [Finite S] [IsSimpleGroup S] {n : ℕ} (hn 
     hPdef ▸ Subgroup.comap_map_eq_self_of_injective (fixedSubgroup σ).subtype_injective D
   have hP2 : IsPComponent 2 (P.subgroupOf (fixedSubgroup σ)) := by
     rw [hPD]
-    exact CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+    exact GH74.E2.isPComponent_two_of_component hD
   have hPne : P ≠ ⊤ := by
     intro htop
     apply hσ1

@@ -36,7 +36,7 @@ theorem eq_or_isEkIn_of_index_le {p k : ℕ} (hp : p.Prime) {E F : Subgroup G}
     have : (⟨x, hx⟩ : ↥E) ∈ F.subgroupOf E := hjeq ▸ Subgroup.mem_top _
     exact this
   · right
-    refine ⟨hFE, isElemAbelian_mono hE hFE, ?_⟩
+    refine ⟨hFE, LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hE hFE, ?_⟩
     rw [pow_one] at hjeq
     rw [hjeq, hFcard, hcard, pow_succ] at hmul
     exact Nat.eq_of_mul_eq_mul_right hp.pos hmul

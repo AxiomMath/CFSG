@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS7.VFacts
 public import CFSG.CGT.PushingUpLit.BHS5.FiveSixQuot
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -104,7 +105,7 @@ theorem pCoreOf_autOn_vSub_eq_bot {G T : Subgroup Γ} (hT : IsSylowTwoOf T G) :
         ⟨g, hgN⟩ * ⟨r, hrN⟩ * (⟨g, hgN⟩)⁻¹ := rfl
     rw [h1, map_mul, map_mul, map_inv]
     have hgK : conjAct V ⟨g, hgN⟩ ∈ autOn G V := mem_autOn_iff.mpr ⟨⟨g, hgN⟩, hg, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf_self _ hgK) _).mp hrc
+    exact (Subgroup.mem_normalizer_iff.mp (AGLEmbeddingD2.le_normalizer_twoCore _ hgK) _).mp hrc
   have hRn : G ≤ Subgroup.normalizer (R : Set Γ) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff]
@@ -127,7 +128,7 @@ theorem pCoreOf_autOn_vSub_eq_bot {G T : Subgroup Γ} (hT : IsSylowTwoOf T G) :
   obtain ⟨a, haG, rfl⟩ := mem_autOn_iff.mp (hNK hn)
   have haR : (a : Γ) ∈ R := (hmemR a).mpr ⟨haG, a.2, hn⟩
   rw [Subgroup.mem_bot]
-  exact (conjAct_eq_one_iff V a).mpr (hRC haR)
+  exact (Quasithin.conjAct_eq_one_iff''' V a).mpr (hRC haR)
 
 end Finite
 

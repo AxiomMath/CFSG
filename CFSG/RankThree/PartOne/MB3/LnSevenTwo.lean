@@ -133,7 +133,7 @@ theorem mul_comm_of_mem_T₃ (hκ : ∀ T : Matrix κ κ (ZMod 2), T.det = 1 →
 theorem not_isComponent_T₃ (hκ : ∀ T : Matrix κ κ (ZMod 2), T.det = 1 → T = 1)
     {E : Subgroup (SpecialLinearGroup ((Fin 3 ⊕ Fin 3) ⊕ κ) (ZMod 2))} :
     ¬ CFSG.IsComponent (E.subgroupOf T₃) :=
-  not_isComponent_of_commute (mul_comm_of_mem_T₃ hκ)
+  ClassicalInvolution.Asc77.Lemma52Proof.not_isComponent_of_comm (mul_comm_of_mem_T₃ hκ)
 
 end Three
 

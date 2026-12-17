@@ -38,7 +38,7 @@ theorem centralizer_le_of_pumpG (h33 : Sol78.BalanceLemmaInput) (h35 : Signalize
   have he₀H : e₀ ∈ H := hJH (S.le he₀E)
   have he₁H : e₁ ∈ H := hJH (S.le he₁E)
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 e₀ he₀E
-  have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 4 :=
+  have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 4 :=
     S.card_support_of_mem_E htM hJM hnm (by omega) hρ he₀E he₀1
   have he₁C : e₁ ∈ centralizer ({e₀} : Set X) := mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val ((isElementaryAbelian_of_klein S.klein).toIsMulCommutative.is_comm.comm

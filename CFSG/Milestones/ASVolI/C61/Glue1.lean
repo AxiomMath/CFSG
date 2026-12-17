@@ -3,17 +3,13 @@ module
 public import CFSG.Milestones.ASVolI.C61.CS
 public import CFSG.Milestones.ASVolI.C5Blocks
 public import CFSG.Milestones.ASVolI.C6
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.ASVolI
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC
-
-theorem burnsideC56_glue_conj_one {G : Type} [Group G] (K : Subgroup G) : conjByElt 1 K = K := by
-  ext x
-  rw [mem_conjByElt]
-  simp
 
 theorem burnsideC56_glue_conjJoin {G : Type} [Group G] (S K : Subgroup G) :
     conjJoin S K = ⨆ t ∈ S, conjByElt t K := by
@@ -26,7 +22,7 @@ theorem burnsideC56_glue_blocks {G : Type} [Group G] [Finite G] {H TH R K₁ : S
       ∃ t ∈ TH, K₁.map (MulAut.conj t).toMonoidHom ≠ K₁ ∧
         conjJoin TH K₁ = K₁ ⊔ K₁.map (MulAut.conj t).toMonoidHom ∧
         ⁅K₁, K₁.map (MulAut.conj t).toMonoidHom⁆ = ⊥ := by
-  have h1 := burnsideC56_glue_conj_one K₁
+  have h1 := C2Eleven.conjByElt_one K₁
   by_cases hs : ∀ t ∈ TH, conjByElt t K₁ = K₁
   · left
     rw [burnsideC56_glue_conjJoin]
@@ -80,7 +76,7 @@ theorem burnsideC56_glue_setup
   obtain ⟨M₀, hTM, hMΛ, h2⟩ :=
     CFSG.QuasithinUnique.exists_relIndex_two hΛ2 (inf_le_left : Λ ⊓ H ≤ Λ) (ne_of_lt hlt)
   have hMN : M₀ ≤ Subgroup.normalizer ((Λ ⊓ H : Subgroup G) : Set G) :=
-    CFSG.QuasithinUnique.normalizer_of_relIndex_two hTM h2
+    le_normalizer_of_relIndex_two hTM h2
   have hHeq : H = oTwoUpper H ⊔ (Λ ⊓ H) := CFSG.Quasithin.eq_oTwoUpper_sup_of_isSylowTwoOf hsyl
   have hyp1 : HypC_5_1 H M₀ (Λ ⊓ H) (Λ ⊓ H) :=
     { sqtk := hS1 hc hi

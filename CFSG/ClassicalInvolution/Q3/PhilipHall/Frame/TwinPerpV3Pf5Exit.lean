@@ -42,7 +42,7 @@ theorem v3_layerBasics (hStd : V3Std n Y R S t K K' K₃ u₁ u₂ u₃)
       iSup₂_le fun R' _ => iSup_le fun hR => hR
     rw [htop] at hle
     have hZ : Subgroup.center Y = ⊥ :=
-      InductionBridge.center_eq_bot_of_fstar_simple hC.simple hC.nonab
+      TL4.center_eq_bot_of_fstar_simple hC.simple hC.nonab
     have : u₁ * u₂ ∈ Subgroup.center Y := Subgroup.mem_center_iff.mpr fun g => by
       have : g ∈ Subgroup.centralizer ({u₁ * u₂} : Set Y) := hle (Subgroup.mem_top g)
       exact Subgroup.mem_centralizer_singleton_iff.mp this

@@ -154,7 +154,7 @@ theorem ff6p_adapt_P [Finite G] (hQ : Q.Nondegenerate) (hdim : Module.finrank (Z
   let y : ProjSim Q := ffOmegaToSim hQ a
   have hact : ∀ w : ↥(omegaProj hQ), ffSimOmegaAct hQ h2 y w = a * w * a⁻¹ := fun w =>
     ffOmegaToSim_injective hQ (by
-      rw [ff_omegaToSim_act hQ h2 y w, map_mul, map_mul, map_inv])
+      rw [ffOutMono_omegaToSim_act hQ h2 y w, map_mul, map_mul, map_inv])
   refine ⟨y, ffImg_ffAdapt h2 e y P (ffP1p hQ fr) ?_⟩
   ext x
   rw [hconj x]

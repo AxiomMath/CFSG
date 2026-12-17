@@ -7,6 +7,14 @@ import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
 import CFSG.RankThree.PartTwo.Sec10.Item105
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.RankThree.PartTwo.Sec19.Step198DProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -41,7 +49,7 @@ theorem card_of_isYGroup {M : Type} [Group M] (hM : Nonempty (M ≃* alternating
   · obtain ⟨e⟩ := h
     right
     rw [Nat.card_congr e.toEquiv]
-    exact Sec21.Item223CensusResProof.card_projSp_three_two
+    exact PGLModel.card_projSp_three_two
 
 theorem card_le_of_isPGroup {M : Type} [Group M] (hM : Nonempty (M ≃* alternatingGroup (Fin 9)) ∨
     Nonempty (M ≃* projSp 3 (GaloisField 2 1))) {S : Subgroup M} (hS : IsPGroup 3 S) :
@@ -60,24 +68,7 @@ theorem card_le_of_isPGroup {M : Type} [Group M] (hM : Nonempty (M ≃* alternat
     _ = 81 := by norm_num
 
 
-theorem isElemAbelian_map {M M' : Type*} [Group M] [Group M'] (f : M →* M') {E : Subgroup M}
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) : CFSG.Assembly.IsElemAbelian 3 (E.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hE _
-
-theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {E : Subgroup G} (Y : Subgroup G)
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) : CFSG.Assembly.IsElemAbelian 3 (E.subgroupOf Y) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE Y
-
-theorem card_map_of_injOn {M M' : Type*} [Group M] [Group M'] (f : M →* M') {S : Subgroup M}
-    (h : Set.InjOn f S) : Nat.card (S.map f) = Nat.card S := by
-  have := Nat.card_image_of_injOn h
-  rw [← Subgroup.coe_map] at this
-  exact this
-
 variable {G : Type} [Group G] [Finite G]
-
-theorem not_dvd_card_core (Y : Subgroup G) : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 Y) :=
-  (solvable_prime_complement_core_characterization (H := Y) Nat.prime_three).2.2.1
 
 theorem injOn_mk_of_isPGroup {Y : Subgroup G} {S : Subgroup Y} (hS : IsPGroup 3 S) :
     Set.InjOn (QuotientGroup.mk' (aschbacherSolvableCore 3 Y)) (S : Set Y) := by
@@ -87,7 +78,7 @@ theorem injOn_mk_of_isPGroup {Y : Subgroup G} {S : Subgroup Y} (hS : IsPGroup 3 
     exact huv
   obtain ⟨k, hk⟩ := hS ⟨u⁻¹ * v, S.mul_mem (S.inv_mem hu) hv⟩
   have h2 : (u⁻¹ * v) ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact inv_mul_eq_one.mp (KFacts.eq_one_of_pow_three_pow_eq_one (not_dvd_card_core Y) h1 h2)
+  exact inv_mul_eq_one.mp (KFacts.eq_one_of_pow_three_pow_eq_one (KFacts.not_three_dvd_card_aschbacherSolvableCore Y) h1 h2)
 
 abbrev IsYQuot (Y : Subgroup G) : Prop :=
   Nonempty (Y ⧸ aschbacherSolvableCore 3 Y ≃* alternatingGroup (Fin 9)) ∨
@@ -98,7 +89,7 @@ theorem card_le_of_le {Y : Subgroup G} (hY : IsYQuot Y) {S : Subgroup G} (hSY : 
   have hS' : IsPGroup 3 (S.subgroupOf Y) := hS.comap_subtype
   have h1 : Nat.card ((S.subgroupOf Y).map (QuotientGroup.mk' (aschbacherSolvableCore 3 Y))) =
       Nat.card S := by
-    rw [card_map_of_injOn _ (injOn_mk_of_isPGroup hS'),
+    rw [Sec13.card_map_eq_of_injOn _ (injOn_mk_of_isPGroup hS'),
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSY).toEquiv]
   rw [← h1]
   exact card_le_of_isPGroup hY (hS'.map _)
@@ -116,7 +107,7 @@ theorem card_inf_centralizer_le (hW : KF812WreathCent) {Y : Subgroup G} (hY : Is
   set y' : Y := ⟨y, hSY hyS⟩ with hy'
   have hy'S : y' ∈ S.subgroupOf Y := Subgroup.mem_subgroupOf.mpr hyS
   have hE'27 : Nat.card ((E.subgroupOf Y).map π) = 27 := by
-    rw [card_map_of_injOn _ (hinj.mono hESY),
+    rw [Sec13.card_map_eq_of_injOn _ (hinj.mono hESY),
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEY).toEquiv, hE27]
   have hy'E : π y' ∉ (E.subgroupOf Y).map π := by
     rintro ⟨u, hu, hux⟩
@@ -124,7 +115,7 @@ theorem card_inf_centralizer_le (hW : KF812WreathCent) {Y : Subgroup G} (hY : Is
     have h2 : (u : G) = y := congrArg Subtype.val h1
     exact hyE (h2 ▸ Subgroup.mem_subgroupOf.mp hu)
   have h1 := hW _ hY _ (hS'.map π) _ (Subgroup.map_mono hESY)
-    (isElemAbelian_map π (isElemAbelian_subgroupOf Y hE)) hE'27 (π y')
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map π (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_subgroupOf Y hE)) hE'27 (π y')
     (Subgroup.mem_map_of_mem π hy'S) hy'E
   have hmem : ∀ u : (E ⊓ Subgroup.centralizer {y} : Subgroup G),
       π ⟨u, hEY (Subgroup.mem_inf.mp u.2).1⟩ ∈
@@ -143,14 +134,6 @@ theorem card_inf_centralizer_le (hW : KF812WreathCent) {Y : Subgroup G} (hY : Is
       (hESY (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mp v.2).1)) h2
   have h4 : (u : G) = v := congrArg (fun w : Y => (w : G)) h3
   exact Subtype.ext h4
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {E F : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 3 E)
-    (hFE : F ≤ E) : CFSG.Assembly.IsElemAbelian 3 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian {E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 3 E) :
-    IsPGroup 3 E := CFSG.Open.IsElemAbelian.isPGroup hE
 
 theorem mem_of_forall_commute (hW : KF812WreathCent) {Y : Subgroup G} (hY : IsYQuot Y)
     {B : Subgroup G} (hBY : B ≤ Y) (hB : CFSG.Assembly.IsElemAbelian 3 B)
@@ -187,12 +170,12 @@ theorem exists_conj_mem_of_fuse (hF : KF812E27Fuse) {Y : Subgroup G} (hY : IsYQu
     ∃ g ∈ Y, g * w * g⁻¹ ∈ B := by
   set N := aschbacherSolvableCore 3 Y with hN
   set π := QuotientGroup.mk' N with hπ
-  have hB' : IsPGroup 3 (B.subgroupOf Y) := (isPGroup_of_isElemAbelian hB).comap_subtype
+  have hB' : IsPGroup 3 (B.subgroupOf Y) := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hB).comap_subtype
   have hE27 : Nat.card ((B.subgroupOf Y).map π) = 27 := by
-    rw [card_map_of_injOn _ (injOn_mk_of_isPGroup hB'),
+    rw [Sec13.card_map_eq_of_injOn _ (injOn_mk_of_isPGroup hB'),
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBY).toEquiv, hB27]
   have hw3' : (⟨w, hwY⟩ : Y) ^ 3 = 1 := Subtype.ext (by simpa using hw3)
-  obtain ⟨m, hm⟩ := hF _ hY _ (isElemAbelian_map π (isElemAbelian_subgroupOf Y hB)) hE27
+  obtain ⟨m, hm⟩ := hF _ hY _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map π (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_subgroupOf Y hB)) hE27
     (π ⟨w, hwY⟩) (by rw [← map_pow, hw3', map_one])
   obtain ⟨g₀, rfl⟩ := QuotientGroup.mk'_surjective N m
   obtain ⟨u, hu, hux⟩ := hm
@@ -203,7 +186,7 @@ theorem exists_conj_mem_of_fuse (hF : KF812E27Fuse) {Y : Subgroup G} (hY : IsYQu
   have hc3 : (g₀ * ⟨w, hwY⟩ * g₀⁻¹) ^ 3 = 1 := by
     rw [conj_pow, hw3']
     group
-  obtain ⟨t, -, ht⟩ := Item812Res3.exists_mem_conj_eq_of_inv_mul_mem (not_dvd_card_core Y)
+  obtain ⟨t, -, ht⟩ := Item812Res3.exists_mem_conj_eq_of_inv_mul_mem (KFacts.not_three_dvd_card_aschbacherSolvableCore Y)
     hu3 hc3 hmem
   refine ⟨((t * g₀ : Y) : G), (t * g₀).2, ?_⟩
   have h1 : ((t * g₀ : Y) : G) * w * ((t * g₀ : Y) : G)⁻¹ = (u : G) := by
@@ -221,7 +204,7 @@ theorem le_normalizer_of_card_le {S B : Subgroup G} (hS : IsPGroup 3 S) (hBS : B
   · rw [hBS']
     exact Subgroup.le_normalizer
   have hlt : B < S := lt_of_le_of_ne hBS hBS'
-  obtain ⟨x, hxS, hxB, hxN⟩ := Sec10.exists_mem_normalizer_not_mem_of_lt_of_isPGroup hS hlt
+  obtain ⟨x, hxS, hxB, hxN⟩ := LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hS hlt
   set N := Subgroup.normalizer (B : Set G) ⊓ S with hNdef
   have hBN : B ≤ N := le_inf Subgroup.le_normalizer hBS
   have hNS : N ≤ S := inf_le_right
@@ -296,7 +279,7 @@ theorem pa_le_normalizer_r (hc : Fin812Pre A a X Y P Q R Pa) :
 theorem isPGroup_p (hc : Fin812Pre A a X Y P Q R Pa) : IsPGroup 3 P := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hc.pa_max.2.1
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (pa_le_normalizer_r hc)
   rw [hc.p_eq, hc.card_r, hk, ← pow_add] at h1
   have hdvd : Nat.card P ∣ 3 ^ (6 + k) := h1 ▸ dvd_mul_right _ _
@@ -447,23 +430,6 @@ theorem a_not_mem_v (hc : Fin812Config A a X Y P Q R V Pa) : a ∉ V := by
 
 end Config
 
-omit [Finite G] in
-theorem zpow_eq_one_of_mem {V : Subgroup G} {a : G} (ha3 : a ^ 3 = 1) (haV : a ∉ V) {i : ℤ}
-    (h : a ^ i ∈ V) : a ^ i = 1 := by
-  have hk : a ^ i = a ^ (i % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv i 3, zpow_add, zpow_mul]
-    rw [show ((3 : ℤ)) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, ha3, one_zpow, mul_one]
-  rw [hk] at h ⊢
-  obtain h0 | h1 | h2 : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2 := by omega
-  · rw [h0, zpow_zero]
-  · rw [h1, zpow_one] at h
-    exact absurd h haV
-  · rw [h2] at h
-    refine absurd ?_ haV
-    have e : a = (a ^ (2 : ℤ)) ^ (2 : ℤ) * (a ^ 3)⁻¹ := by group
-    rw [e, ha3, inv_one, mul_one]
-    exact V.zpow_mem h 2
-
 section Trans
 
 variable {A : Subgroup G} {a : G} {X Y P Q R V Pa : Subgroup G}
@@ -487,7 +453,7 @@ theorem mem_b_of_mem_r_of_commute (hW : KF812WreathCent) (hY : IsYQuot Y)
       _ = x * y := by group
   obtain ⟨k, hk⟩ := hc.pa_max.2.1 ⟨y, hy.1⟩
   have hyk : y ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hyB' := mem_of_forall_commute hW hY (b_le_y hc) (isElemAbelian_of_le hAab b_le_a)
+  have hyB' := mem_of_forall_commute hW hY (b_le_y hc) (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAab b_le_a)
     (card_b hc hAab haA ha1 hA81) hy.2 hyk hyB
   exact mem_b_of_mem_a_of_mem_r hc hAab (A.mul_mem (A.zpow_mem haA i) (b_le_a hyB')) hr
 
@@ -874,7 +840,7 @@ theorem pa_le_normalizer_b {Y : Subgroup G} (hY : IsYQuot Y) {P Q R Pa : Subgrou
   intro p hp
   obtain ⟨i, y, hy, rfl⟩ := exists_eq_zpow_mul_of_mem_pa hc hYa hp
   refine Subgroup.mul_mem _ ?_ (hSN hy)
-  refine Item812Res3.mem_normalizer_of_forall_commute fun x hx => ?_
+  refine mem_normalizer_of_commutes fun x hx => ?_
   exact congrArg Subtype.val (hAab.1.is_comm.comm ⟨a ^ i, A.zpow_mem haA i⟩ ⟨x, b_le_a hx⟩)
 
 theorem exists_conj_mem_pa (hW : KF812WreathCent) (hY : IsYQuot Y)
@@ -886,7 +852,7 @@ theorem exists_conj_mem_pa (hW : KF812WreathCent) (hY : IsYQuot Y)
   obtain ⟨i, y, hy, hpy⟩ := exists_eq_zpow_mul_of_mem_pa hc hYa hp
   have ha3 : a ^ 3 = 1 := hAab.2 a haA
   have hB27 := card_b hc hAab haA ha1 hA81
-  have hBab := isElemAbelian_of_le hAab (b_le_a (A := A) (X := X))
+  have hBab := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAab (b_le_a (A := A) (X := X))
   have hRc := hc.r_comm
   by_cases hyB : y ∈ sec8B A X
   · have hpA : p ∈ A := hpy ▸ A.mul_mem (A.zpow_mem haA i) (b_le_a hyB)
@@ -1009,7 +975,7 @@ theorem card_p_mul_le (hW : KF812WreathCent) (hY : IsYQuot Y)
   have hPa := card_pa_le hc (hAab.2 a haA) ha1 hYa
   have hS81 : Nat.card (Pa ⊓ Y : Subgroup G) ≤ 81 :=
     card_le_of_le hY inf_le_right (isPGroup_pa_inf_y hc)
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (pa_le_normalizer_r hc)
   rw [hc.p_eq, r_inf_pa_eq hW hY hc hAab haA ha1 hA81 hYa, card_b hc hAab haA ha1 hA81] at h1
   rw [h1]
@@ -1024,7 +990,7 @@ theorem card_centralizer_mul_lt (hW : KF812WreathCent) (hY : IsYQuot Y)
       Nat.card (P ⊓ Subgroup.centralizer {a} : Subgroup G) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hB27 := card_b hc hAab haA ha1 hA81
-  have hBab := isElemAbelian_of_le hAab (b_le_a (A := A) (X := X))
+  have hBab := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAab (b_le_a (A := A) (X := X))
   set S := Pa ⊓ Y with hSdef
   have hxS : x ∈ S := ⟨p_inf_y_le_pa hc hYa hxPY, hxPY.2⟩
   have hS81 : Nat.card S ≤ 81 := card_le_of_le hY inf_le_right (isPGroup_pa_inf_y hc)
@@ -1047,7 +1013,7 @@ theorem card_centralizer_mul_lt (hW : KF812WreathCent) (hY : IsYQuot Y)
   have hP := card_p_mul_le hW hY hc hAab haA ha1 hA81 hYa
   have hC : Nat.card (P ⊓ Subgroup.centralizer {a * x} : Subgroup G) ≤ 81 := by
     set C := P ⊓ Subgroup.centralizer {a * x} with hCdef
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := R) (B := C) (inf_le_left.trans (p_le_normalizer_r hc))
     have h2 : Nat.card (R ⊔ C : Subgroup G) ≤ Nat.card P :=
       Subgroup.card_le_of_le (sup_le (r_le_p hc) inf_le_left)
@@ -1129,55 +1095,11 @@ theorem isPGroup_sup {S T : Subgroup G} (hS : IsPGroup 3 S) (hT : IsPGroup 3 T)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hS
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hT
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hTS
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTS
   rw [hk, hm, ← pow_add] at h1
   have hdvd : Nat.card (S ⊔ T : Subgroup G) ∣ 3 ^ (k + m) := h1 ▸ dvd_mul_right _ _
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hdvd
   exact IsPGroup.of_card hj
-
-omit [Finite G] in
-theorem commute_of_mem_normalizer_zpowers {a k : G} (ha3 : a ^ 3 = 1) {m : ℕ}
-    (hk : k ^ 3 ^ m = 1) (hN : k ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G)) :
-    k * a = a * k := by
-  have hka : k * a * k⁻¹ ∈ Subgroup.zpowers a :=
-    (Subgroup.mem_normalizer_iff.mp hN a).mp (Subgroup.mem_zpowers a)
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hka
-  have hjmod : a ^ j = a ^ (j % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv j 3, zpow_add, zpow_mul]
-    rw [show ((3 : ℤ)) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, ha3, one_zpow, mul_one]
-  rw [hjmod] at hj
-  obtain h0 | h1 | h2 : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2 := by omega
-  · rw [h0, zpow_zero] at hj
-    have : a = 1 := by
-      have e : a = k⁻¹ * (k * a * k⁻¹) * k := by group
-      rw [e, ← hj]
-      group
-    rw [this, mul_one, one_mul]
-  · rw [h1, zpow_one] at hj
-    calc k * a = k * a * k⁻¹ * k := by group
-      _ = a * k := by rw [← hj]
-  · rw [h2] at hj
-    have hinv : k * a * k⁻¹ = a⁻¹ := by
-      rw [← hj]
-      have : a ^ (2 : ℤ) = a⁻¹ * a ^ 3 := by group
-      rw [this, ha3, mul_one]
-    have hk2 : k ^ 2 * a = a * k ^ 2 := by
-      have e : k ^ 2 * a * (k ^ 2)⁻¹ = k * (k * a * k⁻¹) * k⁻¹ := by
-        rw [sq]
-        group
-      have e2 : k ^ 2 * a * (k ^ 2)⁻¹ = a := by
-        rw [e, hinv]
-        have : k * a⁻¹ * k⁻¹ = (k * a * k⁻¹)⁻¹ := by group
-        rw [this, hinv, inv_inv]
-      calc k ^ 2 * a = k ^ 2 * a * (k ^ 2)⁻¹ * k ^ 2 := by group
-        _ = a * k ^ 2 := by rw [e2]
-    obtain ⟨t, ht⟩ : ∃ t, 3 ^ m + 1 = 2 * t := by
-      obtain ⟨u, hu⟩ : Odd (3 ^ m) := Odd.pow (by decide)
-      exact ⟨u + 1, by omega⟩
-    have hkt : k = (k ^ 2) ^ t := by
-      rw [← pow_mul, ← ht, pow_succ, hk, one_mul]
-    rw [hkt]
-    exact ((Commute.pow_left (show Commute (k ^ 2) a from hk2) t)).eq
 
 theorem not_mem_of_mem_thetaComponentsAt {a : G} (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1)
     {Y : Subgroup G} (hY : Y ∈ thetaComponentsAt 3 a) (hYq : IsYQuot Y) : a ∉ Y := by
@@ -1206,7 +1128,7 @@ theorem not_mem_of_mem_thetaComponentsAt {a : G} (ha3 : a ^ 3 = 1) (ha1 : a ≠ 
       exact Subgroup.mem_centralizer_singleton_iff.mp (hYa w.2)
   rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hcen
   have h31 : (⟨a, haY⟩ : Y) ^ 3 ^ 1 = 1 := Subtype.ext (by simpa using ha3)
-  have h2 := KFacts.eq_one_of_pow_three_pow_eq_one (not_dvd_card_core Y) hcen h31
+  have h2 := KFacts.eq_one_of_pow_three_pow_eq_one (KFacts.not_three_dvd_card_aschbacherSolvableCore Y) hcen h31
   exact ha1 (by simpa using congrArg Subtype.val h2)
 
 theorem exists_isMaxPSub_normalized {C P : Subgroup G} (hP : IsPGroup 3 P)
@@ -1249,29 +1171,6 @@ theorem exists_isMaxPSub_normalized {C P : Subgroup G} (hP : IsPGroup 3 P)
     refine ⟨hconj e he t, fun ht => ?_⟩
     have := hconj e⁻¹ (P.inv_mem he) _ ht
     simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {B : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (B : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hh x hx
-    have hx' : g⁻¹ * x * g ∈ B := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
-      simpa using this
-    have h1 := hh _ hx'
-    calc x * (g * h * g⁻¹) = g * ((g⁻¹ * x * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-      _ = g * h * g⁻¹ * x := by group
-  · intro hh x hx
-    have hx' : g * x * g⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-    have h1 := hh _ hx'
-    calc x * h = g⁻¹ * ((g * x * g⁻¹) * (g * h * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * h * g⁻¹) * (g * x * g⁻¹)) * g := by rw [h1]
-      _ = h * x := by group
 
 end Construct
 

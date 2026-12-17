@@ -1,7 +1,8 @@
 module
 
-public import CFSG.Sporadic.Schreier.RuCheckTree
 public import CFSG.Sporadic.Schreier.RuSylowC
+public import Certificates.Certificate2259
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public noncomputable section
 
@@ -10,41 +11,22 @@ namespace CFSG.Sporadic.RuSchreier
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 open scoped Pointwise
 
-theorem ncard_finSet {n : ℕ} {l : List ℕ} (h : PointList n l) : (finSet n l).ncard = l.length := by
-  classical
-  let L : List (Fin n) := l.attach.map fun x => ⟨x.1, h.lt x.1 x.2⟩
-  have hL : L.Nodup := by
-    refine (List.nodup_attach.2 h.sorted.nodup).map ?_
-    intro x y hxy
-    exact Subtype.ext (congrArg Fin.val hxy)
-  have hset : finSet n l = (L.toFinset : Set (Fin n)) := by
-    ext p
-    simp only [finSet, Set.mem_ofPred_eq, List.coe_toFinset, List.mem_map, List.mem_attach,
-      true_and, L]
-    constructor
-    · intro hp
-      exact ⟨⟨p, hp⟩, rfl⟩
-    · rintro ⟨x, rfl⟩
-      exact x.2
-  rw [hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hL]
-  simp [L]
-
 abbrev ruFixSet : Set (Fin 4060) := {x | ruZ x = x}
 
 theorem ruFixSet_ncard :
     ruFixSet.ncard = 92 := by
   show {x : Fin 4060 | ruZ x = x}.ncard = 92
-  rw [← finSet_fixedList rep_ruZ, ncard_finSet (pointList_fixedList _)]
-  exact ruTree_check.1
+  rw [← finSet_fixedList rep_ruZ, EvenSmallLie.UnitarySix.ncard_finSet (pointList_fixedList _)]
+  exact Certificates.certificate2259.1
 
 theorem ruTreeSets_nodup : ruTreeSets.toList.Nodup := by
-  have h := ruTree_check.2.2.2.2
+  have h := Certificates.certificate2259.2.2.2.2
   rw [ruSortedStrict, decide_eq_true_eq, List.isChain_iff_pairwise] at h
   exact (List.mergeSort_perm _ _).nodup_iff.1 h.nodup
 
 theorem rep_ruTreeGens :
     ∀ k < ruTreeGens.size, Rep 4060 ruTreeGens[k]! ([ruA0, ruA1].getD k 1) :=
-  rep_pair_getD rep_ruA0 rep_ruA1
+  EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruA0 rep_ruA1
 
 theorem ruTreeGens_size : ruTreeGens.size = 2 := by
   simp only [ruTreeGens, List.size_toArray, List.length_cons, List.length_nil]
@@ -54,20 +36,16 @@ theorem ruTreeGens_mem : ∀ k < ruTreeGens.size, [ruA0, ruA1].getD k 1 ∈ ruP 
   rw [ruTreeGens_size] at hk
   rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
   · rw [List.getD_cons_zero]
-    exact ruA0_mem
+    exact EvenSporadicStandard.Induction.TMemRu.tmA0_mem
   · rw [List.getD_cons_succ, List.getD_cons_zero]
-    exact ruA1_mem
+    exact EvenSporadicStandard.Induction.TMemRu.tmA1_mem
 
 theorem ruFix_translates :
     593775 ≤ (Set.range fun g : ruP => (g : Equiv.Perm (Fin 4060)) • ruFixSet).ncard := by
   have h := le_ncard_orbit_of_translatesOK (H := ruP) rep_ruTreeGens ruTreeGens_mem
-    (pointList_fixedList ruZA) ruTree_check.2.2.2.1 ruTreeSets_nodup
-  rw [ruTree_check.2.1, finSet_fixedList rep_ruZ] at h
+    (pointList_fixedList ruZA) Certificates.certificate2259.2.2.2.1 ruTreeSets_nodup
+  rw [Certificates.certificate2259.2.1, finSet_fixedList rep_ruZ] at h
   exact h
-
-instance :
-
-    Finite ruP := Nat.finite_of_card_ne_zero (by rw [card_ruP]; norm_num)
 
 theorem ruC_le_centralizer :
     ruC ≤ ruP ⊓ Subgroup.centralizer {ruZ} :=

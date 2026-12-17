@@ -13,19 +13,10 @@ open CFSG.Open Subgroup
 open Matrix
 open scoped commutatorElement
 
-private theorem k89di_commutator_le_ker {K M : Type*} [Group K] [Group M] [IsMulCommutative M]
-    (f : K →* M) : commutator K ≤ f.ker := by
-  rw [commutator_def]
-  refine Subgroup.commutator_le.mpr ?_
-  intro a _ b _
-  change f ⁅a, b⁆ = 1
-  rw [map_commutatorElement, commutatorElement_def, mul_comm' (f a) (f b)]
-  group
-
 private theorem k89di_perfect_hom_eq_one {K M : Type*} [Group K] [Group M] [IsMulCommutative M]
     (hperf : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤) (f : K →* M) (k : K) : f k = 1 := by
   have : Group.IsPerfect K := ⟨hperf⟩
-  exact MonoidHom.mem_ker.1 (k89di_commutator_le_ker f (Group.IsPerfect.mem_commutator (g := k)))
+  exact MonoidHom.mem_ker.1 (commutator_le_kernel f (Group.IsPerfect.mem_commutator (g := k)))
 
 private theorem k89di_end_comm_of_finrank_le_one (q : ℕ) [Fact q.Prime]
     (V : Type) [AddCommGroup V] [Module (ZMod q) V] [Finite V]

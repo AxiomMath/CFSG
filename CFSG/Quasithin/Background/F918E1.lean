@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.B1Transvection
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -9,10 +11,10 @@ namespace CFSG.Quasithin
 section LinearGen
 
 private theorem ite_aux {B : Type*} [DecidableEq B] {i j : B} (hij : i ≠ j) (r k : B) :
-    ((if k = r then (1 : ZMod 2) else 0) + (if k = j then (1 : ZMod 2) else 0) •
-        (if i = r then (1 : ZMod 2) else 0)) =
+    ((if r = k then (1 : ZMod 2) else 0) + (if j = k then (1 : ZMod 2) else 0) •
+        (if r = i then (1 : ZMod 2) else 0)) =
       (if r = k then (1 : ZMod 2) else 0) + (if i = r ∧ j = k then (1 : ZMod 2) else 0) := by
-  by_cases h1 : r = k <;> by_cases h2 : k = j <;> by_cases h3 : i = r <;> simp_all [eq_comm]
+  by_cases h1 : r = k <;> by_cases h2 : j = k <;> by_cases h3 : r = i <;> simp_all [eq_comm]
 
 private theorem linear_gen {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Finite E]
     (S : Set E) (hS : Submodule.span (ZMod 2) S = ⊤)
@@ -68,9 +70,9 @@ private theorem linear_gen {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Fin
         refine ⟨LinearEquiv.transvection hji, hΛ (b i) (hbi ▸ hBS i.2) (b.coord j) hji, ?_⟩
         ext r k
         simp only [Θ, LinearMap.toMatrix_apply, Matrix.transvection, Matrix.add_apply,
-          Matrix.single_apply, LinearEquiv.coe_coe, LinearEquiv.transvection.apply,
+          Matrix.single_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.transvection.apply,
           Module.Basis.coord_apply, map_add, map_smul, Module.Basis.repr_self,
-          Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_apply, Matrix.one_apply]
+          add_apply, smul_apply, Finsupp.single_apply, Matrix.one_apply]
         exact ite_aux hij r k
     · rintro A B - - ⟨ℓ₁, h₁, rfl⟩ ⟨ℓ₂, h₂, rfl⟩
       exact ⟨ℓ₁ * ℓ₂, Λ.mul_mem h₁ h₂, hΘmul ℓ₁ ℓ₂⟩
@@ -107,8 +109,6 @@ variable {W}
     (h : F (Additive.ofMul y) = 0) : MulAut W :=
   (mulAutLin W).symm (LinearEquiv.transvection h)
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
-
 theorem tvAut_of_eq_zero {F : Module.Dual (ZMod 2) (Additive W)} {y : W}
     (h : F (Additive.ofMul y) = 0) {v : W} (hv : F (Additive.ofMul v) = 0) :
     tvAut F y h v = v := by
@@ -144,21 +144,6 @@ private theorem closure_preimage_eq_top {V : Type*} [Group V] (O : Set V) (U : S
     Subgroup.closure ((Subtype.val : ↥U → V) ⁻¹' O) = ⊤ := by
   subst hU
   exact Subgroup.closure_closure_coe_preimage
-
-private theorem span_eq_top_of_closure {W : Type*} [CommGroup W] [Module (ZMod 2) (Additive W)]
-    (T : Set W) (hT : Subgroup.closure T = ⊤) :
-    Submodule.span (ZMod 2) (Additive.ofMul '' T) = ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  have key : ∀ w : W, w ∈ Subgroup.closure T →
-      Additive.ofMul w ∈ Submodule.span (ZMod 2) (Additive.ofMul '' T) := by
-    intro w hw
-    induction hw using Subgroup.closure_induction with
-    | mem w hw => exact Submodule.subset_span ⟨w, hw, rfl⟩
-    | one => exact Submodule.zero_mem _
-    | mul a b _ _ ha hb => exact Submodule.add_mem _ ha hb
-    | inv a _ ha => exact Submodule.neg_mem _ ha
-  exact key (Additive.toMul x) (by rw [hT]; exact Subgroup.mem_top _)
 
 end MulAutLin
 
@@ -213,7 +198,7 @@ theorem b410 {V : Type} [CommGroup V] [Finite V] (hexp : ∀ v : V, v ^ 2 = 1)
       simp [mulAutLin_apply, hg₀w, hFw]
     have ht : IsTransvectionWith (tvAut (F ∘ₗ (mulAutLin V g₀).toLinearMap) u hFt) u := by
       refine ⟨hu, fun v => ?_⟩
-      rcases zmod_two_cases ((F ∘ₗ (mulAutLin V g₀).toLinearMap) (Additive.ofMul v)) with h | h
+      rcases zmod2_cases ((F ∘ₗ (mulAutLin V g₀).toLinearMap) (Additive.ofMul v)) with h | h
       · exact Or.inl (tvAut_of_eq_zero _ h)
       · exact Or.inr (tvAut_of_eq_one _ h)
     have hTvL : tvAut F (w : V) hFw ∈ L := by
@@ -224,7 +209,7 @@ theorem b410 {V : Type} [CommGroup V] [Finite V] (hexp : ∀ v : V, v ^ 2 = 1)
             F (Additive.ofMul v) := by
           simp [mulAutLin_apply]
         rw [MulAut.mul_apply, MulAut.mul_apply]
-        rcases zmod_two_cases (F (Additive.ofMul v)) with h | h
+        rcases zmod2_cases (F (Additive.ofMul v)) with h | h
         · rw [tvAut_of_eq_zero _ h, tvAut_of_eq_zero _ (hv'.trans h)]
           simp
         · rw [tvAut_of_eq_one _ h, tvAut_of_eq_one _ (hv'.trans h), map_mul, hg₀w]
@@ -236,7 +221,7 @@ theorem b410 {V : Type} [CommGroup V] [Finite V] (hexp : ∀ v : V, v ^ 2 = 1)
     refine ⟨⟨_, hstab _ (hLG hTvL)⟩, hTvL, ?_⟩
     ext x
     show tvAut F (w : V) hFw (x : V) = ((tvAut f w hf x : ↥U) : V)
-    rcases zmod_two_cases (f (Additive.ofMul x)) with h | h
+    rcases zmod2_cases (f (Additive.ofMul x)) with h | h
     · rw [tvAut_of_eq_zero hf h, tvAut_of_eq_zero hFw (by rw [hF]; exact h)]
     · rw [tvAut_of_eq_one hf h, tvAut_of_eq_one hFw (by rw [hF]; exact h)]
       rfl

@@ -66,7 +66,7 @@ theorem eq_conj_of_induced_eq_conj {K : Type} [Group K] (hKp : Group.IsPerfect K
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective x
     exact (onCenterQuotient_apply_mk y k).trans (hyb k).symm
   have h2 : centerQuotientHom K (MulAut.conj k₀) = MulAut.conj (QuotientGroup.mk k₀) :=
-    CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_conj k₀
+    ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj k₀
   apply centerQuotientHom_injective K
   rw [h1, h2, h]
 

@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.PSL2Table.Basic
 public import CFSG.Quasithin.Vol2.Ch10SecABasic
 public import CFSG.Quasithin.Vol2.Ch10SecALift
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,25 +14,13 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F]
 
-theorem coe_inv_sl (g : SL(2, F)) :
-    ((g⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
-      !![(g : Matrix (Fin 2) (Fin 2) F) 1 1, -(g : Matrix (Fin 2) (Fin 2) F) 0 1;
-        -(g : Matrix (Fin 2) (Fin 2) F) 1 0, (g : Matrix (Fin 2) (Fin 2) F) 0 0] := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-
-theorem det_sl (g : SL(2, F)) :
-    (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 1 -
-      (g : Matrix (Fin 2) (Fin 2) F) 0 1 * (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
-  have h := g.2
-  rwa [Matrix.det_fin_two] at h
-
 theorem coe_conj_unipSL (g : SL(2, F)) (b : F) :
     ((g * unipSL b * g⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
       !![1 - (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 0 * b,
         (g : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * b;
         -((g : Matrix (Fin 2) (Fin 2) F) 1 0 ^ 2 * b),
         1 + (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (g : Matrix (Fin 2) (Fin 2) F) 1 0 * b] := by
-  have hdet := det_sl g
+  have hdet := det_two g
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_inv_sl,
     coe_unipSL]
   ext i j
@@ -58,13 +47,6 @@ theorem lower_eq_zero_of_normalizes (K : Subgroup SL(2, F))
   rw [hb', coe_unipSL]
   simp
 
-theorem conj_unipSL_of_upper {g : SL(2, F)} (hg : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0)
-    (b : F) : g * unipSL b * g⁻¹ = unipSL ((g : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 * b) := by
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  rw [coe_conj_unipSL, coe_unipSL, hg]
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem upper_mul_zero_zero {g h : SL(2, F)} (_hg : (g : Matrix (Fin 2) (Fin 2) F) 1 0 = 0)
     (hh : (h : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
     ((g * h : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 =
@@ -82,7 +64,7 @@ theorem upper_conj_zero_zero {g h : SL(2, F)} (hg : (g : Matrix (Fin 2) (Fin 2) 
     (hh : (h : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
     ((h * g * h⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 =
       (g : Matrix (Fin 2) (Fin 2) F) 0 0 := by
-  have hdet := det_sl h
+  have hdet := det_two h
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_inv_sl]
   simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val',
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one,
@@ -107,7 +89,7 @@ theorem borel_le_normalizer_unipSL (g : SL(2, F)) (hg : (g : Matrix (Fin 2) (Fin
     (x : SL(2, F)) (hx : x ∈ CFSG.PSL2Table.unipSL F) :
     g * x * g⁻¹ ∈ CFSG.PSL2Table.unipSL F := by
   obtain ⟨b, rfl⟩ := (mem_U0_iff x).mp hx
-  rw [conj_unipSL_of_upper hg]
+  rw [upper_conj_unipSL_ch615 hg]
   exact (mem_U0_iff _).mpr ⟨_, rfl⟩
 
 end CFSG.Quasithin.H13.L216

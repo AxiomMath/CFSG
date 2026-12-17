@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Core
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SH1
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -90,7 +91,7 @@ theorem row427_of_noCfg'
     apply (h (L ⧸ Subgroup.center L) ⟨e⟩).2 _ hσ3 hσ1
     obtain ⟨N, _, ⟨eN⟩, ⟨eQ⟩⟩ := hext
     have hON' : Nat.card ((K ⧸ CFSG.pCore 2 K) ⧸ N) = 460815505920 := by
-      rw [Nat.card_congr eQ.toEquiv, CFSG.Sporadic.ON.card_ON]
+      rw [Nat.card_congr eQ.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
     have h1 : 19 * 31 * 343 ∣ Nat.card (K ⧸ CFSG.pCore 2 K) := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, hON']
       exact Dvd.dvd.mul_right (by norm_num) _

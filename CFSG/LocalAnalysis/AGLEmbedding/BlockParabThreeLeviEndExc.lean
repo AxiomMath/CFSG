@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviEnd
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwo
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -14,17 +15,6 @@ open scoped commutatorElement
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_join_of_mem [Finite G] {H₁ H₂ : Subgroup G} {g : G}
-    (h₁ : g ∈ Subgroup.normalizer (H₁ : Set G)) (h₂ : g ∈ Subgroup.normalizer (H₂ : Set G)) :
-    g ∈ Subgroup.normalizer ((H₁ ⊔ H₂ : Subgroup G) : Set G) := by
-  have e : H₁ ⊔ H₂ = Subgroup.closure ((H₁ : Set G) ∪ H₂) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-  rw [e]
-  refine mem_normalizer_closure_of_forall_conj_mem ?_
-  rintro s (hs | hs)
-  · exact Subgroup.subset_closure (Or.inl ((Subgroup.mem_normalizer_iff.1 h₁ s).1 hs))
-  · exact Subgroup.subset_closure (Or.inr ((Subgroup.mem_normalizer_iff.1 h₂ s).1 hs))
 
 theorem mem_of_pow_mem_of_pow_three_eq_one {B : Subgroup G} {g : G} (hg : g ^ 3 = 1) {m : ℕ}
     (hm : ¬ 3 ∣ m) (h : g ^ m ∈ B) : g ∈ B := by
@@ -91,8 +81,8 @@ theorem exists_normal_three_triple :
     obtain ⟨l, hl, t, ht, u, hu, rfl⟩ := hJ z hz
     refine Subgroup.le_normalizer_map π ⟨l * t * u, ?_, rfl⟩
     refine mul_mem (mul_mem ?_ ?_) (Subgroup.le_normalizer (Subgroup.mem_sup_left hu))
-    · exact mem_normalizer_join_of_mem (h.le_normalizer_unip hl) (h.le_normalizer hl)
-    · exact mem_normalizer_join_of_mem (h.torus_le_normalizer_unip ht)
+    · exact conj_sup_mem (h.le_normalizer_unip hl) (h.le_normalizer hl)
+    · exact conj_sup_mem (h.torus_le_normalizer_unip ht)
         (h.mem_normalizer_closure_of_mem_normalizer (h.torus_le_normalizer ht))
   · obtain ⟨k, hk⟩ := (h.isPGroup_unip.map π).exists_card_eq
     rw [hk]

@@ -50,3 +50,15 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
     (wordTabS 105 heDGens (heDClassWords.getD l.val [])) 5000
 
 end CFSG.Sporadic.SmallOddCore
+
+end
+
+namespace CertificateChecks.KernelLQT.He4148
+open CFSG.Sporadic.SmallOddCore
+open CFSG.PSL3Four.Native
+set_option maxRecDepth 400000
+
+public theorem dgens_size : heDGens.size = 5 := by
+  simp [heDGens]
+
+end CertificateChecks.KernelLQT.He4148

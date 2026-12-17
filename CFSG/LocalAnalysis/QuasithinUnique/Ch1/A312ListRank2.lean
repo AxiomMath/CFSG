@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.QuasithinUnique.Vol2Native.A312L
 open CFSG.QuasithinUnique.Setup.X6
 open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists lemma_1_2_4_unique
   lemma_1_2_4_existsUnique normal_conjClosure_of_pCoreOf_ne_bot
-
-theorem dInf_eq_perfectCore {G : Type} [Group G] [Finite G] (M : Subgroup G) :
-    dInf M = perfectCore M :=
-  le_antisymm
-    (le_perfectCore_of_perfect (dInf_le M) (Subgroup.isPerfect_iff.mp (dInf_isPerfect M)))
-    (le_dInf_of_perfect (Subgroup.isPerfect_iff.mpr (perfectCore_perfect M)) (perfectCore_le M))
 
 theorem lFamily_eq_of_perfectCore_eq {X : Type} [Group X] [Finite X] {T B N : Subgroup X}
     (hB : B ∈ lFamily T) (hN : perfectCore (B ⊔ T) = N) {S : Type} [Group S] [IsSimpleGroup S]
@@ -55,7 +50,7 @@ theorem rank2_eq_perfectCore {S : Type} [Group S] [Finite S] (hq : CFSG.IsQuasis
         (Subgroup.inclusion_injective _))
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 (B ⊔ U) le_sup_right hne hns
   have hN : perfectCore (B ⊔ U) = perfectCore (P j) := by
-    rw [← dInf_eq_perfectCore, ← dInf_eq_perfectCore, hd]
+    rw [← A5.Kc3G2.dInf_eq_perfectCore', ← A5.Kc3G2.dInf_eq_perfectCore', hd]
   obtain ⟨T, _, _, hT, f, hf, hker⟩ := hsimple j
   exact ⟨j, lFamily_eq_of_perfectCore_eq hB hN hT f hf hker⟩
 
@@ -78,7 +73,7 @@ theorem a312For_of_rank2_solvable {S : Type} [Group S] [Finite S] (hq : CFSG.IsQ
   by_contra hns
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 M hUM hMtop hns
   apply hns
-  rw [isSolvable_iff_perfectCore_eq_bot, ← dInf_eq_perfectCore, hd, dInf_eq_perfectCore]
+  rw [isSolvable_iff_perfectCore_eq_bot, ← A5.Kc3G2.dInf_eq_perfectCore', hd, A5.Kc3G2.dInf_eq_perfectCore']
   exact hsolv j
 
 theorem pCore_two_eq_ker {G S : Type*} [Group G] [Group S] [Finite S] [IsSimpleGroup S]
@@ -182,3 +177,9 @@ theorem a312For_of_rank2_levi {S : Type} [Group S] [Finite S] (hq : CFSG.IsQuasi
 end Levi
 
 end CFSG.QuasithinUnique.Vol2Native.A312L
+
+end
+
+namespace CFSG.Quasithin.H13
+
+end CFSG.Quasithin.H13

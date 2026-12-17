@@ -7,28 +7,13 @@ public import CFSG.Sporadic.Schreier.TitsOuterTwo
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.LieType.SeitzGeneration
 
 open CFSG.Blueprint TauCeti CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem not_sq_dvd_card_tits_of_ne {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (h3 : p ≠ 3)
-    (h5 : p ≠ 5) : ¬ p ^ 2 ∣ 17971200 := by
-  intro h
-  have hpd : p ∣ 17971200 := (dvd_pow_self p two_ne_zero).trans h
-  have hN : (17971200 : ℕ) = 2 ^ 11 * 3 ^ 3 * 5 ^ 2 * 13 := by norm_num
-  rw [hN] at hpd h
-  rcases (Nat.Prime.dvd_mul hp).1 hpd with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).1 h1 with h4 | h4
-    · rcases (Nat.Prime.dvd_mul hp).1 h4 with h6 | h6
-      · exact h2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h6))
-      · exact h3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow h6))
-    · exact h5 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).1 (hp.dvd_of_dvd_pow h4))
-  · have h13 := (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 13)).1 h1
-    subst h13
-    norm_num at h
 
 section Model
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -45,13 +46,6 @@ section Field
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
 
-theorem isCyclic_ringAut (K : Type) [Field K] [Finite K] : IsCyclic (K ≃+* K) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hp⟩ := CharP.exists K
-  have hpp : p.Prime := CharP.char_is_prime K p
-  obtain ⟨m, -, hm⟩ := FiniteField.card K p
-  exact (card_ringAut_and_isCyclic hpp K (by rw [Nat.card_eq_fintype_card, hm])).2
-
 theorem exists_fieldHom (hn : 3 ≤ n) (S : Subgroup (MulAut (projectiveSL n K)))
     (hS : ∀ α ∈ S, α ∈ semilinearAutGroup n K) :
     ∃ φ : ↥S →* (K ≃+* K), ∀ α : ↥S, ∃ A : GL (Fin n) K,
@@ -85,7 +79,7 @@ theorem exists_inner_diag_of_elem (hn : 3 ≤ n) {r : ℕ} [Fact r.Prime]
     rw [hv, map_one, mul_one] at hA
     exact hcon v v.2 (fun h => hv1 (Subtype.ext h)) A hA
   have : IsCyclic ↥V := by
-    have := isCyclic_ringAut K
+    have := isCyclic_ringEquiv K
     exact isCyclic_of_injective φ hinj
   exact IsElementaryAbelian.not_isCyclic_of_card_eq_prime_sq hVc this
 
@@ -94,20 +88,6 @@ end Field
 section Unip
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
-
-omit [Finite K] in
-theorem conjAut_scalar' (u : Kˣ) :
-    conjAut n K (Matrix.GeneralLinearGroup.scalar (Fin n) u) = 1 := by
-  refine MulEquiv.ext fun x => ?_
-  obtain ⟨g, rfl⟩ := proj_surjective n K x
-  rw [conjAut_proj, MulAut.one_apply]
-  congr 1
-  apply Subtype.ext
-  rw [coe_slConjugation, Units.mul_inv_eq_iff_eq_mul]
-  have h1 : ((Matrix.GeneralLinearGroup.scalar (Fin n) u : GL (Fin n) K) :
-      Matrix (Fin n) (Fin n) K) = (u : K) • (1 : Matrix (Fin n) (Fin n) K) := by
-    rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-  rw [h1, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
 
 omit [Finite K] in
 theorem scalar_commute' (u : Kˣ) (A : GL (Fin n) K) :
@@ -165,3 +145,44 @@ theorem exists_unipotent_lift (hn : 3 ≤ n) (p : ℕ) [Fact p.Prime] [CharP K p
 end Unip
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem conjAut_eq_conj_proj_of_pow_eq_scalar {n : ℕ} {K : Type} [Field K] [Finite K]
+    {p : ℕ} [Fact p.Prime] [CharP K p] {A : Matrix.GeneralLinearGroup (Fin n) K} {c : Kˣ}
+    (hA : A ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
+    ∃ g : Matrix.SpecialLinearGroup (Fin n) K,
+      LinearFlag.conjAut n K A = MulAut.conj (LinearFlag.proj n K g) := by
+  obtain ⟨μ, hμ⟩ : ∃ μ : Kˣ, μ ^ p = c := by
+    have hcop := CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.coprime_card_units (K := K) p
+    refine ⟨(powCoprime hcop).symm c, ?_⟩
+    have h := (powCoprime hcop).apply_symm_apply c
+    rwa [powCoprime_apply] at h
+  obtain ⟨A', hA'⟩ : ∃ A' : Matrix.GeneralLinearGroup (Fin n) K,
+      A' = Matrix.GeneralLinearGroup.scalar (Fin n) μ⁻¹ * A := ⟨_, rfl⟩
+  have hA'p : A' ^ p = 1 := by
+    rw [hA', (CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.scalar_commute' μ⁻¹ A).mul_pow, ← map_pow, hA,
+      ← map_mul, inv_pow, hμ, inv_mul_cancel, map_one]
+  have hMp : (A' : Matrix (Fin n) (Fin n) K) ^ p = 1 := by
+    rw [← Units.val_pow_eq_pow_val, hA'p]
+    rfl
+  have hdet : (A' : Matrix (Fin n) (Fin n) K).det = 1 := by
+    have h2 : (A' : Matrix (Fin n) (Fin n) K).det ^ p = 1 := by
+      rw [← Matrix.det_pow, hMp, Matrix.det_one]
+    have h3 : ((A' : Matrix (Fin n) (Fin n) K).det - 1) ^ p = 0 := by
+      rw [sub_pow_char, h2, one_pow, sub_self]
+    exact sub_eq_zero.mp (pow_eq_zero_iff (Fact.out : p.Prime).ne_zero |>.mp h3)
+  obtain ⟨g, hg⟩ : ∃ g : Matrix.SpecialLinearGroup (Fin n) K,
+      (g : Matrix (Fin n) (Fin n) K) = (A' : Matrix (Fin n) (Fin n) K) :=
+    ⟨⟨(A' : Matrix (Fin n) (Fin n) K), hdet⟩, rfl⟩
+  refine ⟨g, ?_⟩
+  have htoGL : Matrix.SpecialLinearGroup.toGL g = A' := Units.ext hg
+  have hAeq : A = Matrix.GeneralLinearGroup.scalar (Fin n) μ * A' := by
+    rw [hA', ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
+  rw [← LinearFlag.conjAut_toGL, htoGL, hAeq, map_mul,
+    CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.conjAut_scalar', one_mul]
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter

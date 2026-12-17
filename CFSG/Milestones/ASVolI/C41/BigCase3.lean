@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C41PfY
 public import CFSG.Quasithin.MS93.Burnside.C134Big
 public import CFSG.Quasithin.Background.C41PfQ
 public import CFSG.Quasithin.Background.C41PfX
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear_3
 
 public section
 
@@ -35,7 +36,7 @@ theorem burnsideC41w_c47_case3_big (h134 : MS93.burnsideC134w_AS_C_1_34_corrBig)
   set M0 := conjClosure L M with hM0
   have h := hP.hyp
   have hKH : K ≤ H := le_of_mem_cComp hP.comp
-  have hKN : K ≤ Subgroup.normalizer (W : Set G) := le_normalizer_omegaOneCenter K R
+  have hKN : K ≤ Subgroup.normalizer (W : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup K R
   have hM0K : M0 ≤ K := hP.le
   have hNK : M0 ≤ Subgroup.normalizer (K : Set G) := hM0K.trans Subgroup.le_normalizer
   obtain ⟨⟨n, F, iF, fF, hn1, hF, ⟨e⟩⟩, hmax, hMS⟩ := hc
@@ -61,7 +62,7 @@ theorem burnsideC41w_c47_case3_big (h134 : MS93.burnsideC134w_AS_C_1_34_corrBig)
       calc c = e (e.symm c) := (e.apply_symm_apply c).symm
         _ = 1 := by rw [h3, map_one]
     have hF2 : 2 ≤ Fintype.card F := Fintype.one_lt_card
-    have hcard := card_statedSL_three' F
+    have hcard := H13.Ch4.card_statedSL_three F
     have hc1 : Nat.card ↥(StatedSL 3 F) = 1 := by
       rw [Nat.card_eq_one_iff_unique]
       exact ⟨⟨fun a b => (h2 a).trans (h2 b).symm⟩, ⟨1⟩⟩

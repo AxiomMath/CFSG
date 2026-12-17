@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.BkPgl0
 public import CFSG.GH74.GLS.C3.Layer1.BkPgl1
 public import CFSG.GH74.GLS.C3.Layer1.BackAction
 public import CFSG.GH74.GLS.C3.Layer1.BackBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +26,7 @@ theorem mem_sup_zpowers_two {L : Subgroup G} {y x : G} (hy2 : orderOf y = 2)
     rw [Subgroup.coe_mul_of_right_le_normalizer_left L (zpowers y) hZN] at hx'
     obtain ⟨l, hl, c, hc, hlc⟩ := hx'
     have hlc' : l * c = x := hlc
-    rcases mem_zpowers_two hy2 hc with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hy2 hc with h | h
     · left
       rw [← hlc', h, mul_one]
       exact hl
@@ -76,26 +77,26 @@ theorem exists_lift_commute {L M : Subgroup G} {y v z₀ : G} (hLM : L ≤ M)
       Back.actHom hLn ⟨z, hzM⟩ = Back.actHom hLn ⟨z₀, hz₀M⟩ := by
   set X : Subgroup G := L ⊔ zpowers y with hX
   have hXM : X ≤ M := sup_le hLM (zpowers_le.mpr hyM)
-  have hNX : pPrimeCoreOf 2 L ≤ X := (TwoThin.pPrimeCoreOf_le L).trans le_sup_left
+  have hNX : pPrimeCoreOf 2 L ≤ X := (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L).trans le_sup_left
   have hQ2 : IsPGroup 2 ↥(zpowers v) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hv2, pow_one])
   have hQX : ∀ q ∈ zpowers v, ∀ k ∈ X, q * k * q⁻¹ ∈ X := by
     intro q hq k hk
-    rcases mem_zpowers_two hv2 hq with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hv2 hq with h | h
     · rw [h]
       simpa using hk
     · rw [h]
       exact hvX k hk
   have hQN : ∀ q ∈ zpowers v, ∀ n ∈ pPrimeCoreOf 2 L, q * n * q⁻¹ ∈ pPrimeCoreOf 2 L := by
     intro q hq n hn'
-    rcases mem_zpowers_two hv2 hq with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hv2 hq with h | h
     · rw [h]
       simpa using hn'
     · rw [h]
       exact (mem_normalizer_iff.1 (U1a.mem_normalizer_pPrimeCoreOf hLn hvM) n).1 hn'
   have hQt : ∀ q ∈ zpowers v, z₀⁻¹ * (q * z₀ * q⁻¹) ∈ pPrimeCoreOf 2 L := by
     intro q hq
-    rcases mem_zpowers_two hv2 hq with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hv2 hq with h | h
     · rw [h]
       simp
     · rw [h]
@@ -117,15 +118,15 @@ theorem exists_lift_commute {L M : Subgroup G} {y v z₀ : G} (hLM : L ≤ M)
         exact h1
       exact X_inf_CMK_le hLn hyM hy2 hs hn hnot ⟨hwX, hwCMK⟩
   obtain ⟨z, hzX, hzQ, hzO⟩ :=
-    exists_fixed_mem_coset_of_normal hQ2 (TwoThin.card_pPrimeCoreOf_odd L) hNX hQX hQN hz₀ hQt
+    exists_fixed_mem_coset_of_normal hQ2 (Stage2.Signalizer.L52Two.odd_card_O L) hNX hQX hQN hz₀ hQt
   have hzM : z ∈ M := hXM hzX
   refine ⟨z, hzX, hzM, hzQ v (mem_zpowers v), ?_⟩
-  have hoL : z₀⁻¹ * z ∈ L := TwoThin.pPrimeCoreOf_le L hzO
+  have hoL : z₀⁻¹ * z ∈ L := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L hzO
   have hoM : z₀⁻¹ * z ∈ M := hLM hoL
   have hρo : Back.actHom hLn ⟨z₀⁻¹ * z, hoM⟩ = 1 := by
     rw [Back.actHom_of_mem hLn hoL hoM]
     have h1 : (QuotientGroup.mk (⟨z₀⁻¹ * z, hoL⟩ : ↥L) : kBar L) = 1 :=
-      (QuotientGroup.eq_one_iff _).2 (Back.Setup91.mem_pPrimeCoreOf_iff.1 hzO).2
+      (QuotientGroup.eq_one_iff _).2 (Bg.Iii2.mem_pPrimeCoreOf_iff.1 hzO).2
     rw [h1, map_one]
   have hsplit : (⟨z, hzM⟩ : ↥M) = ⟨z₀, hz₀M⟩ * ⟨z₀⁻¹ * z, hoM⟩ := Subtype.ext (by simp)
   rw [hsplit, map_mul, hρo, mul_one]

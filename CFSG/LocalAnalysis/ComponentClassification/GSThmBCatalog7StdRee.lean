@@ -34,7 +34,7 @@ theorem exists_ne_comm_of_sylow_psl2 {F : Type} [Field F] [Finite F] {q : ℕ} (
       ∃ v ∈ (P : Subgroup (GorensteinWalter.PSL2 F)), u * v ≠ v * u := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hpp : GorensteinWalter.IsOddPrimePower (Nat.card F) :=
-    AutL2Facts.isOddPrimePower_of_odd_card F (hF ▸ hq.pow)
+    GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd F (hF ▸ hq.pow)
   obtain ⟨m, hm1, ⟨eD⟩⟩ := GorensteinWalter.psl2_odd_hasDihedralSylowTwo_model F hpp P
   have h8 : 2 ^ 3 ∣ Nat.card (GorensteinWalter.PSL2 F) := by
     rw [GorensteinWalter.psl2_card_formula F hpp, hF]

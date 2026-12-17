@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F6SQTK
 public import CFSG.LocalAnalysis.QuasithinUnique.QTKECore
+public import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.LieType.BorelTits
 
 namespace F6
-
-theorem perm_three_sq_key : ∀ g : Equiv.Perm (Fin 3), g ^ 2 = 1 →
-    (∀ c : Equiv.Perm (Fin 3), (g * (c * g * c⁻¹)) ^ 2 = 1) → g = 1 := by
-  decide +kernel
-
-theorem perm_three_pow_six : ∀ g : Equiv.Perm (Fin 3), g ^ 6 = 1 := by
-  decide +kernel
 
 theorem sq_eq_one_of_mem_pCore_perm_three {g : Equiv.Perm (Fin 3)}
     (hg : g ∈ Open.pCore 2 (Equiv.Perm (Fin 3))) : g ^ 2 = 1 := by
@@ -39,7 +33,7 @@ theorem pCore_perm_three_eq_bot : Open.pCore 2 (Equiv.Perm (Fin 3)) = ⊥ := by
   intro g hg
   rw [Subgroup.mem_bot]
   have hn : (Open.pCore 2 (Equiv.Perm (Fin 3))).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  exact perm_three_sq_key g (sq_eq_one_of_mem_pCore_perm_three hg) fun c =>
+  exact perm_three_key g (sq_eq_one_of_mem_pCore_perm_three hg) fun c =>
     sq_eq_one_of_mem_pCore_perm_three ((Open.pCore 2 _).mul_mem hg (hn.conj_mem g hg c))
 
 theorem nonempty_quotient_pCore_of_mulEquiv {H : Type*} [Group H] [Finite H]
@@ -212,10 +206,6 @@ theorem isGoldCaseI_signMatched : IsGoldCaseI signMatchedLeft signMatchedRight :
 theorem isGoldCase_signMatched : IsGoldCase signMatchedLeft signMatchedRight :=
   Or.inl (Or.inl isGoldCaseI_signMatched)
 
-theorem perm_three_cube_mul : ∀ u v : Equiv.Perm (Fin 3), u ^ 3 = 1 → v ^ 3 = 1 →
-    (u * v) ^ 3 = 1 := by
-  decide +kernel
-
 theorem perm_three_cube_conj : ∀ u c : Equiv.Perm (Fin 3), u ^ 3 = 1 →
     (c * u * c⁻¹) ^ 3 = 1 := by
   decide +kernel
@@ -223,7 +213,7 @@ theorem perm_three_cube_conj : ∀ u c : Equiv.Perm (Fin 3), u ^ 3 = 1 →
 @[expose] def signMatchedThree : Subgroup ↥signMatched where
   carrier := {x | x.1.1 ^ 3 = 1 ∧ x.1.2 ^ 3 = 1}
   mul_mem' := fun {a b} ha hb =>
-    ⟨perm_three_cube_mul _ _ ha.1 hb.1, perm_three_cube_mul _ _ ha.2 hb.2⟩
+    ⟨perm_three_mul_cube _ _ ha.1 hb.1, perm_three_mul_cube _ _ ha.2 hb.2⟩
   one_mem' := ⟨one_pow 3, one_pow 3⟩
   inv_mem' := fun {a} ha => ⟨by simp [inv_pow, ha.1], by simp [inv_pow, ha.2]⟩
 

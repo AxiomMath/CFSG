@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.ONanJ4ZCentBlock
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocTransport
 public import CFSG.Quasithin.EmptyFaithful.S151CLJ4Hj
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -94,7 +95,7 @@ theorem false_of_model_psl32 (hP₀ : IsSylowTwoOf P₀ ⊤)
     False := by
   obtain ⟨e, hperf, hne, hzB, hP⟩ := zcent_model_data hP₀ hz φ hc
   obtain ⟨eM⟩ := nonempty_modO2_equiv_map e B
-  have hS : IsSimpleGroup (ModO2 B) := isSimpleGroup_of_stated hL
+  have hS : IsSimpleGroup (ModO2 B) := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hL
   have hcard : Nat.card (ModO2 B) = 168 := by
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hL).1 rfl]
     decide

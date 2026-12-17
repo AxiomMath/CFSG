@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.Exc
 public import CFSG.LocalAnalysis.GLTheoremA.PCompJoin
 public import CFSG.LocalAnalysis.GLTheoremA.Pump
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -30,15 +31,6 @@ private theorem le_gLBConj_glaPLayer {p : ℕ} {X : Subgroup G} {g : G}
     rw [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one]
   rw [e]
   exact gLBConj_mono (le_sSup h1)
-
-omit [Finite G] in
-theorem mem_normalizer_glaPLayer {p : ℕ} {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer (GLAPLayer p X : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq]
-  refine le_antisymm ?_ (le_gLBConj_glaPLayer hg)
-  have h := gLBConj_mono (g := g) (le_gLBConj_glaPLayer (p := p) (Subgroup.inv_mem _ hg))
-  rwa [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one] at h
 
 omit [Finite G] in
 private theorem le_gLBConj_closureIn {I H : Subgroup G} {g : G}
@@ -70,12 +62,6 @@ theorem isGoodComp_of_le_MxB {p : ℕ} (hp : p.Prime) {Club : Subgroup G → Pro
     (h : K ≤ MxB p Club B x) : IsGoodComp p Club B x K :=
   mem_of_le_sSup_glaPComponent hp {Y | IsGoodComp p Club B x Y} (fun _ hL => hL.1) hK h
 
-omit [Finite G] in
-theorem le_closureIn_self (I H : Subgroup G) : I ≤ closureIn I H := by
-  rw [closureIn_eq_iSup_gLBConj]
-  have := le_biSup (fun g => GLBConj g I) (Subgroup.one_mem H)
-  simpa [gLBConj_one] using this
-
 theorem lemma44b_closure {p : ℕ} (hp : p.Prime) {Exc Club : Subgroup G → Prop}
     (hEC : ExcClubHyp G p Exc Club) (h183 : Input18_3_4) (hKP : CFSG.Open.IsKProper G)
     (hsimple : IsSimpleGroup G) (hnonab : ∃ a b : G, a * b ≠ b * a)
@@ -106,7 +92,7 @@ theorem lemma44b_closure {p : ℕ} (hp : p.Prime) {Exc Club : Subgroup G → Pro
     rw [hCzx, inf_comm]
     exact glaPComponent_of_isSubnormal' hp (hL.2.1.inf Cx') hIc
   have hKx' : CFSG.Open.IsKGroup ↥Cx' :=
-    isKGroup_of_isKProper hKP (centralizer_ne_top_of_ne_one hsimple hnonab hx'.2.1)
+    isKGroup_of_isKProper hKP (asm_centralizer_ne_top hsimple hnonab hx'.2.1)
   have hxCx' : Subgroup.zpowers x ≤ Cx' := Subgroup.zpowers_le.2 (hB'Cx' hxB')
   obtain ⟨𝒞, h𝒞c, h𝒞sup, -, h𝒞tr⟩ := h183 G Cx' hKx' p hp (Subgroup.zpowers x) hxCx'
     (isElemAbelian_zpowers_of_mem hB'.1 hxB') I hI2
@@ -114,7 +100,7 @@ theorem lemma44b_closure {p : ℕ} (hp : p.Prime) {Exc Club : Subgroup G → Pro
   have hJ : J = ⨆ K ∈ 𝒞, K := (closureIn_eq_iSup_gLBConj I _).trans h𝒞sup.symm
   have hKJ : ∀ K ∈ 𝒞, K ≤ J := fun K hK => hJ ▸ le_biSup (fun K => K) hK
   have hJCx' : J ≤ Cx' := hJ ▸ iSup₂_le fun K hK => (h𝒞c K hK).1
-  have hIJ : I ≤ J := le_closureIn_self I _
+  have hIJ : I ≤ J := T173S.le_closureIn_self I _
   have h𝒞J : ∀ K ∈ 𝒞, GLAPComponent p J K := fun K hK =>
     glaPComponent_of_le hp (h𝒞c K hK) (hKJ K hK) hJCx'
   have hmem : ∀ L', GLAPComponent p J L' → L' ∈ 𝒞 := fun L' hL' => by
@@ -135,8 +121,8 @@ theorem lemma44b_closure {p : ℕ} (hp : p.Prime) {Exc Club : Subgroup G → Pro
     have hbLCx' : b ∈ Subgroup.normalizer ((L ⊓ Cx' : Subgroup G) : Set G) := by
       rw [mem_normalizer_iff_gLBConj_eq] at hbCx' ⊢
       rw [gLBConj_inf, mem_normalizer_iff_gLBConj_eq.1 (hB'L hb), hbCx']
-    exact mem_normalizer_closureIn (mem_normalizer_glaPLayer hbLCx')
-      (mem_normalizer_glaPLayer hbCx')
+    exact mem_normalizer_closureIn (Sec7.mem_normalizer_glaPLayer hbLCx')
+      (Sec7.mem_normalizer_glaPLayer hbCx')
   have huniq : ∀ K ∈ 𝒞, K = L₀ := by
     by_contra hne
     push Not at hne
@@ -218,5 +204,32 @@ theorem lemma44a {p : ℕ} (hp : p.Prime) {Exc Club : Subgroup G → Prop}
     | refl => exact isGoodComp_of_le_MxB hp hS.2.2 hL
     | tail _ hstep ih => exact isGoodComp_of_pumpRel hp hEC h183 hKP hsimple hnonab hstep ih
   exact le_MxB (key _ hrel)
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.L62
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {p : ℕ}
+
+end CFSG.LocalAnalysis.GLTheoremA.L62
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem l49c_closureIn_le {I A D : Subgroup G} (hID : I ≤ D)
+    (hAD : A ≤ Subgroup.normalizer (D : Set G)) : closureIn I A ≤ D := by
+  rw [closureIn_eq_iSup_gLBConj]
+  refine iSup₂_le fun a ha => ?_
+  rw [← mem_normalizer_iff_gLBConj_eq.1 (hAD ha)]
+  exact gLBConj_mono (g := a) hID
 
 end CFSG.LocalAnalysis.GLTheoremA

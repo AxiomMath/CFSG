@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourPrinted
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -90,13 +92,13 @@ theorem exists_stab_alt7 (p : Fin 7) :
     constructor
     · intro h
       by_contra hne
-      have h1 : p ∈ (k : Perm (Fin 7)).support := Equiv.Perm.mem_support.mpr hne
+      have h1 : p ∈ (k : Perm (Fin 7)).supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr hne
       have h2 := h h1
       simp [s] at h2
     · intro hk x hx
       simp only [s, Finset.mem_erase, Finset.mem_univ, and_true]
       rintro rfl
-      exact (Equiv.Perm.mem_support.mp hx) hk
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hx) hk
   · have hcard : Fintype.card s = 6 := by simp [s]
     let e : s ≃ Fin 6 := Fintype.equivFinOfCardEq hcard
     exact ⟨(MonoidHom.ofInjective (alternatingGroup.ofSubtype_injective (s := s))).symm.trans
@@ -158,7 +160,7 @@ theorem exists_alt6_sub_of_alt7 {K : Type*} [Group K] [Finite K]
       refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
       obtain ⟨z, hz, k, hk, rfl⟩ := hdec x hx
       obtain ⟨w, hw, l, hl, rfl⟩ := hdec y hy
-      rw [commutatorElement_central_mul hz hw, ← hK']
+      rw [commutatorElement_mul_central' hz hw, ← hK']
       exact Subgroup.commutator_mem_commutator hk hl
   have hperf : commutator K' = ⊤ :=
     (Subgroup.isPerfect_iff.mpr hK'K').commutator_eq_top

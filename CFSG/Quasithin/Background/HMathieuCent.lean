@@ -5,6 +5,8 @@ public meta import CFSG.Quasithin.Background.HMathieuMask
 public meta import CFSG.Monster.Code.Basis
 public import CFSG.Quasithin.Background.HMathieuCentInputs
 public import Certificates.Certificate7060
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.MathieuAut.K7060
 
 public section
 
@@ -12,15 +14,12 @@ namespace CFSG.Quasithin.H.Mathieu
 
 open CFSG.Monster.Code
 
-theorem finite_mulAut (G : Type*) [Group G] [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun f : MulAut G => (f : G → G)) DFunLike.coe_injective
-
 theorem normalizer_eq_of_card {G : Type*} [Group G] [Finite G] {R R' : Subgroup G}
     (hC : Subgroup.centralizer (R : Set G) = ⊥) (hle : R' ≤ Subgroup.normalizer (R : Set G))
     (hcard : Nat.card (MulAut R) ≤ Nat.card R') : Subgroup.normalizer (R : Set G) = R' := by
   set N := Subgroup.normalizer (R : Set G) with hN
   have : (R.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have := finite_mulAut ↥(R.subgroupOf N)
+  have := finite_mulAut_of_finite ↥(R.subgroupOf N)
   let f : ↥N →* MulAut ↥(R.subgroupOf N) := MulAut.conjNormal
   have hf : Function.Injective f := by
     rw [injective_iff_map_eq_one]
@@ -121,10 +120,6 @@ theorem cert22_span :
 theorem o2Masks22_nodup : o2Masks22.Nodup :=
   Certificates.certificate7060.2.2.2.2.1
 
-theorem swap01_syndM :
-    ∃ i < 12, syndM (permM swap01Arr (Bmask i)) ≠ 0 :=
-  Certificates.certificate7060.2.2.2.2.2.1
-
 theorem mem_mog22_of_arr {σ : Equiv.Perm (Fin 24)} {a : Array ℕ} (hσ : σ ∈ AutPerm)
     (ha : HasArr σ a) (h0 : a[0]! = 0) (h1 : a[1]! = 1) : σ ∈ mog22 :=
   ⟨⟨hσ, (mem_stab_iff 0 σ).2 (ha.apply_eq 0 h0)⟩, (mem_stab_iff 1 σ).2 (ha.apply_eq 1 h1)⟩
@@ -196,7 +191,7 @@ theorem swap_not_mem_autPerm {σ : Equiv.Perm (Fin 24)}
     (hσ : HasArr σ swap01Arr) :
     σ ∉ AutPerm := by
   intro hmem
-  obtain ⟨i, hi, hne⟩ := swap01_syndM
+  obtain ⟨i, hi, hne⟩ := CertificateChecks.KernelMathieuAut.k7060_swap01
   apply hne
   have h1 := permWord_mem_of_mem_AutPerm hmem (B_mem_C ⟨i, hi⟩)
   rw [B_eq_bvec, permWord_bvec hσ, bvec_mem_C_iff] at h1

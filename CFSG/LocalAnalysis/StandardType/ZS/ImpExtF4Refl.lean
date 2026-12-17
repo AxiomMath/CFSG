@@ -18,7 +18,7 @@ theorem sum_smul_coord_apply_sum {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
     (∑ i, w i • f.coord i) (∑ i, ρ i • f i) = ∑ i, w i * ρ i := by
   simp only [LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul, smul_eq_mul,
     Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, mul_ite, mul_one,
-    mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+    mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   exact Finset.sum_congr rfl fun i _ => by rw [mul_comm]
 
 theorem exists_toMatrix_of_isRefl (hp : p ≠ 2) {n : ℕ}
@@ -43,53 +43,6 @@ theorem exists_toMatrix_of_isRefl (hp : p ≠ 2) {n : ℕ}
     rw [map_sum]
     simp only [map_smul, smul_eq_mul]
     exact Finset.sum_congr rfl fun i _ => by rw [mul_comm]
-
-theorem eq_reflection_of_toMatrix {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
-    {t : U ≃ₗ[ZMod p] U} {v w : Fin n → ZMod p}
-    (ht : LinearMap.toMatrix f f t.toLinearMap = 1 - Matrix.vecMulVec v w)
-    (hwv : ∑ i, w i * v i = 2) :
-    ∃ h : (∑ i, w i • f.coord i) (∑ i, v i • f i) = 2, t = Module.reflection h := by
-  have hrepr : (fun i => f.repr (∑ j, v j • f j) i) = v := by
-    funext i
-    rw [show f.repr (∑ j, v j • f j) = ∑ j, v j • Finsupp.single j (1 : ZMod p) by
-      rw [map_sum]; simp [Module.Basis.repr_self]]
-    rw [_root_.Finsupp.finsetSum_apply]
-    rw [Finset.sum_eq_single i]
-    · rw [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
-    · intro j _ hji
-      rw [Finsupp.smul_apply, Finsupp.single_eq_of_ne (Ne.symm hji), smul_zero]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
-  have hcoord : (fun i => (∑ j, w j • f.coord j) (f i)) = w := by
-    funext i
-    rw [LinearMap.sum_apply]
-    simp only [LinearMap.smul_apply, Module.Basis.coord_apply, Module.Basis.repr_self,
-      smul_eq_mul]
-    rw [Finset.sum_eq_single i]
-    · rw [Finsupp.single_eq_same, mul_one]
-    · intro j _ hji
-      rw [Finsupp.single_eq_of_ne hji, mul_zero]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
-  have hφa_eq : (∑ i, w i • f.coord i) (∑ i, v i • f i) = ∑ i, w i * v i := by
-    rw [LinearMap.sum_apply]
-    simp only [LinearMap.smul_apply, Module.Basis.coord_apply, smul_eq_mul]
-    exact Finset.sum_congr rfl (fun i _ => by rw [congrFun hrepr i])
-  have hφa : (∑ i, w i • f.coord i) (∑ i, v i • f i) = 2 := by rw [hφa_eq, hwv]
-  refine ⟨hφa, ?_⟩
-  apply LinearEquiv.toLinearMap_injective
-  apply (LinearMap.toMatrixAlgEquiv f).injective
-  show LinearMap.toMatrix f f (t : U →ₗ[ZMod p] U) =
-    LinearMap.toMatrix f f (Module.reflection hφa : U →ₗ[ZMod p] U)
-  rw [ht, toMatrix_reflection f hφa]
-  congr 1
-  rw [hrepr, hcoord]
-
-theorem isRefl_of_toMatrix (hp : p ≠ 2) {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
-    {t : U ≃ₗ[ZMod p] U} {v w : Fin n → ZMod p}
-    (ht : LinearMap.toMatrix f f t.toLinearMap = 1 - Matrix.vecMulVec v w)
-    (hwv : ∑ i, w i * v i = 2) : IsRefl p t := by
-  have : Module.Finite (ZMod p) U := Module.Finite.of_basis f
-  obtain ⟨h, rfl⟩ := eq_reflection_of_toMatrix f ht hwv
-  exact (isRefl_iff hp _).mpr ⟨_, _, h, rfl⟩
 
 private lemma bond_eq_four_of_vecMulVec_eq {n : ℕ} {v w ρ κ : Fin n → ZMod p}
     (hV : Matrix.vecMulVec v w = Matrix.vecMulVec ρ κ) (hwv : ∑ i, w i * v i = 2) :
@@ -215,7 +168,7 @@ private lemma repr_sum_smul_basis {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U
     (u : Fin n → ZMod p) : (f.repr (∑ i, u i • f i) : Fin n → ZMod p) = u := by
   rw [map_sum]
   ext i
-  simp only [Finsupp.finsetSum_apply]
+  simp only [sum_apply]
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ hji; simp [hji]

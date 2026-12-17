@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.ClassicalGroups.SpecialLinear
 open Matrix
 
 variable {n : ℕ} {F : Type} [Field F]
-
-private theorem eq_one_of_forall_mulVec_eq {A : Matrix (Fin n) (Fin n) F}
-    (h : ∀ v, A *ᵥ v = v) : A = 1 :=
-  Matrix.ext_of_mulVec_single fun i => by rw [h, one_mulVec]
 
 private theorem sub_dotProduct_eq_zero (g : GL (Fin n) F) {u : Fin n → F}
     (hu : ((g⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)ᵀ *ᵥ u = u) (v : Fin n → F) :
@@ -83,12 +80,12 @@ theorem card_fix_ker_natDual_le [Finite F] (μ₁ μ₂ : (Fin n → F) →ₗ[F
       rw [mulVec_eq_add g₁.1 μ₁ g₁.2.1 hv₁, mulVec_eq_add g₂.1 μ₁ g₂.2.1 hv₁, ha]
     · push Not at h₂
       refine card_le_of_forall_eq_one fun g hg => ?_
-      have h := eq_one_of_forall_mulVec_eq fun u => hg.2 u (h₂ u)
+      have h := burnsideB49_eq_one_of_mulVec fun u => hg.2 u (h₂ u)
       have h' : ((g⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1 := by
         simpa using congrArg Matrix.transpose h
       exact inv_eq_one.mp (Units.ext h')
   · push Not at h₁
     exact card_le_of_forall_eq_one fun g hg =>
-      Units.ext (eq_one_of_forall_mulVec_eq fun v => hg.1 v (h₁ v))
+      Units.ext (burnsideB49_eq_one_of_mulVec fun v => hg.1 v (h₁ v))
 
 end CFSG.ClassicalGroups.SpecialLinear

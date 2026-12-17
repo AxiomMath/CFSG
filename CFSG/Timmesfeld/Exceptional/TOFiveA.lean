@@ -3,6 +3,9 @@ module
 public import CFSG.Timmesfeld.Exceptional.Distance
 public import CFSG.Timmesfeld.Exceptional.Counting
 public import CFSG.Timmesfeld.Exceptional.NearPolygon
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,11 +60,6 @@ theorem exists_reflection (hD : IsRootInvolutionSet D)
 
 namespace FarLine
 
-theorem conj_mul_conj {e : G} (he : e * e = 1) (a b : G) :
-    e * a * e * (e * b * e) = e * (a * b) * e := by
-  have hee : ∀ t : G, e * (e * t) = t := fun t => by rw [← mul_assoc, he, one_mul]
-  simp only [mul_assoc, hee]
-
 theorem commute_conj {e a b : G} (he : e * e = 1) (h : Commute a b) :
     Commute (e * a * e) (e * b * e) := by
   have := (Commute.conj_iff e).2 h
@@ -69,8 +67,8 @@ theorem commute_conj {e a b : G} (he : e * e = 1) (h : Commute a b) :
 
 theorem orderOf_conj_mul {e : G} (he : e * e = 1) (a b : G) :
     orderOf (e * a * e * (e * b * e)) = orderOf (a * b) := by
-  rw [conj_mul_conj he]
-  have := orderOf_conj_eq e (a * b)
+  rw [phi4B_tau_mul he]
+  have := Monster.GMS.orderOf_conj_aux e (a * b)
   rwa [inv_eq_of_mul_eq_one_right he] at this
 
 theorem sq_eq (hD : IsRootInvolutionSet D) (hconj : ∀ g : G, ∀ x ∈ D, g * x * g⁻¹ ∈ D)
@@ -176,7 +174,7 @@ theorem reflect (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hD : IsRootInv
         rw [orderOf_mul_comm_eq]
         exact h4
       have h' := (sq_mem_of_orderOf_eq_four hD hy he hye4).2.2.2
-      rw [← mul_sq_comm_of_orderOf_eq_four he2 (hD.mul_self_eq_one hy) h4, h] at h'
+      rw [← mul_sq_eq_mul_sq_comm he2 (hD.mul_self_eq_one hy) h4, h] at h'
       exact hyw (by rw [hwy, h']; exact (Commute.refl y).mul_right hyx)
   have hvpy : v ≠ p * y := by
     intro h

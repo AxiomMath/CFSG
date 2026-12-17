@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGInterfaceDefs
 import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2IsogenyCenter
 import CFSG.LieType.Steinberg.CentralExt.MinusculeCentrallyClosed
 import CFSG.LocalAnalysis.StandardType.GGRootDetectExcE6
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem ncard_rootChar_le_ncard_torus_E6
     simp only [hu, ← Finset.prod_zpow, ← zpow_mul]
     rw [Finset.prod_comm]
     refine Finset.prod_congr rfl fun m _ => ?_
-    rw [← AdjointClosed.zpow_sum_eq_prod, ← zpow_natCast, ← zpow_mul]
+    rw [← zpow_finset_sum, ← zpow_natCast, ← zpow_mul]
     congr 1
     calc ∑ l : Fin Tag.E6.rank,
           (s : ℤ) * (A2Isogeny.adjE6.getD m []).getD l 0 * ExceptionalCover.cartanCoord γ l

@@ -13,7 +13,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
@@ -40,9 +39,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate10050
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate13659
@@ -60,10 +57,11 @@ public import Certificates.Certificate8117
 public import Certificates.Certificate9
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFivePairRigid
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveTwRigidLang
-import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3T
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterE6Adj
 import CFSG.LocalAnalysis.AGLEmbedding.SporadicData
 import CFSG.RankThree.PartOne.KGD.D4QA1
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced_2
 
 public section
 
@@ -139,7 +137,7 @@ private theorem exists_cover_rootSpan_of_simple_roots
       (D.rootGroup δ).map Ψ = (U_pos k).map (MulAut.conj (Ψ u)).toMonoidHom ∧
       (D.rootGroup (-δ)).map Ψ = (U_neg k).map (MulAut.conj (Ψ u)).toMonoidHom := by
   intro δ hδ
-  obtain ⟨w, k, hwk⟩ := s2jn_exists_weylAction_of_mem_roots D hdiv hδ
+  obtain ⟨w, k, hwk⟩ := exists_weylAction_of_mem_roots D hdiv hδ
   obtain ⟨u, hu⟩ := CFSG.ClassicalInvolution.ModelFacts.exists_map_conj_rootGroup hct w
   have hcomp : ∀ u : K, Ψ.comp (MulAut.conj u).toMonoidHom =
       (MulAut.conj (Ψ u)).toMonoidHom.comp Ψ := fun u => by
@@ -156,20 +154,6 @@ private theorem exists_cover_rootSpan_of_simple_roots
 
 end Transport
 
-private theorem rckE78_tv01_eq_uSL {K : Type} [Field K] (c : K) :
-    (tv (0 : Fin 2) 1 c : SL(2, K)) = uSL c := by
-  rw [tv_of_ne (by decide : (0 : Fin 2) ≠ 1) c]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.transvection_coe, uSL]
-
-private theorem rckE78_tv10_eq_vSL {K : Type} [Field K] (c : K) :
-    (tv (1 : Fin 2) 0 c : SL(2, K)) = vSL c := by
-  rw [tv_of_ne (by decide : (1 : Fin 2) ≠ 0) c]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.transvection_coe, vSL]
-
 section Recog
 
 
@@ -182,11 +166,11 @@ private theorem rckSimple_images {τ : Tag} {K : Type} [Field K] [CharP K 2]
     R.map (G.subtype.comp Ψ) = rootSubgroup τ K γ ∧
       R'.map (G.subtype.comp Ψ) = rootSubgroup τ K (-γ) := by
   have hu : ∀ c : K, G.subtype (ρ (tv 0 1 c)) = pinnedX τ K γ c := fun c => by
-    rw [Subgroup.coe_subtype, hρeq, rckE78_tv01_eq_uSL,
+    rw [Subgroup.coe_subtype, hρeq, LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL,
       CFSG.HardMathSupport.Timmesfeld.CrossChar.rootSL2_uSL_two]
   have hv : ∀ c : K, G.subtype (ρ (tv 1 0 c)) = pinnedX τ K (-γ) c := fun c => by
-    rw [Subgroup.coe_subtype, hρeq, rckE78_tv10_eq_vSL,
-      CFSG.HardMathSupport.Timmesfeld.CrossChar.rootSL2_vSL_two hγ]
+    rw [Subgroup.coe_subtype, hρeq, LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL,
+      RankThree.Chevalley.rootSL2_vSL_of_charTwo hγ]
   constructor
   · ext y
     rw [← Subgroup.map_map, Subgroup.mem_map, CFSG.Blueprint.Chevalley.mem_rootSubgroup]
@@ -259,7 +243,7 @@ theorem exists_cover_rootSpan_e7 {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ 
   refine ⟨Ψ, hsurj, hker, fun δ hδ => ?_⟩
   obtain ⟨k, u, hδ1, hδ2⟩ := exists_cover_rootSpan_of_simple_roots
     (Steinberg.Minuscule.e7Datum_isCTGroupDatum (GaloisField 2 g))
-    (s2jn_ggU_divisible_eq_empty (n := 0) (f := g) (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
+    (ggU_divisible_eq_empty (n := 0) (f := g) (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
     ((rootSpan τ K (rootsOfFam β (Set.range l))).subtype.comp Ψ)
     (fun k => rootSubgroup τ K (β (l k))) (fun k => rootSubgroup τ K (-β (l k)))
     (fun k => rckSimple_images (hroot (l k)) (hρeq k) (hpin k)) δ hδ
@@ -323,7 +307,7 @@ theorem exists_cover_rootSpan_e8 {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ 
   refine ⟨Ψ, hsurj, hker, fun δ hδ => ?_⟩
   obtain ⟨k, u, hδ1, hδ2⟩ := exists_cover_rootSpan_of_simple_roots
     (Steinberg.Adjoint.e8_isCTGroupDatum (GaloisField 2 g))
-    (s2jn_ggU_divisible_eq_empty (n := 0) (f := g) (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
+    (ggU_divisible_eq_empty (n := 0) (f := g) (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
     ((rootSpan τ K (rootsOfFam β (Set.range l))).subtype.comp Ψ)
     (fun k => rootSubgroup τ K (β (l k))) (fun k => rootSubgroup τ K (-β (l k)))
     (fun k => rckSimple_images (hroot (l k)) (hρeq k) (hpin k)) δ hδ

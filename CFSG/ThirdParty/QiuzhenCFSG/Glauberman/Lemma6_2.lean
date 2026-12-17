@@ -214,10 +214,6 @@ local notation "N" => D.lin x - 1
 local notation "M" => D.lin y - 1
 
 omit [FiniteDimensional (ZMod p) V] in
-lemma N_sq (hN2 : N ^ 2 = 0) : N * N = 0 := by
-  simpa [pow_two] using hN2
-
-omit [FiniteDimensional (ZMod p) V] in
 lemma M_sq (hM2 : M ^ 2 = 0) : M * M = 0 := by
   simpa [pow_two] using hM2
 
@@ -227,7 +223,7 @@ lemma imN_le_kerN (hN2 : N ^ 2 = 0) : (N).range ≤ (N).ker := by
   rw [LinearMap.mem_range] at hv
   rcases hv with ⟨w, rfl⟩
   rw [LinearMap.mem_ker]
-  have hNN : N * N = 0 := N_sq D x hN2
+  have hNN : N * N = 0 := M_sq D x hN2
   simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
 
 omit [FiniteDimensional (ZMod p) V] in
@@ -236,14 +232,9 @@ lemma kerN_ne_top (hNnz : N ≠ 0) : (N).ker ≠ ⊤ := by
   exact hNnz (LinearMap.ker_eq_top.mp h)
 
 omit [FiniteDimensional (ZMod p) V] in
-lemma imN_ne_bot (hNnz : N ≠ 0) : (N).range ≠ ⊥ := by
+public lemma imN_ne_bot (hNnz : N ≠ 0) : (N).range ≠ ⊥ := by
   intro h
   exact hNnz (LinearMap.range_eq_bot.mp h)
-
-omit [FiniteDimensional (ZMod p) V] in
-lemma imM_ne_bot (hMnz : M ≠ 0) : (M).range ≠ ⊥ := by
-  intro h
-  exact hMnz (LinearMap.range_eq_bot.mp h)
 
 omit [FiniteDimensional (ZMod p) V] in
 lemma imM_ne_top (hM2 : M ^ 2 = 0) (hMnz : M ≠ 0) : (M).range ≠ ⊤ := by
@@ -259,23 +250,13 @@ lemma imM_ne_top (hM2 : M ^ 2 = 0) (hMnz : M ≠ 0) : (M).range ≠ ⊤ := by
     _ = 0 := hmu
 
 omit [FiniteDimensional (ZMod p) V] in
-lemma lin_x_eq_one_add_N : D.lin x = 1 + N := by
+public lemma lin_x_eq_one_add_N : D.lin x = 1 + N := by
   ext u
   simp
 
 omit [FiniteDimensional (ZMod p) V] in
-lemma lin_y_eq_one_add_M : D.lin y = 1 + M := by
-  ext u
-  simp
-
-omit [FiniteDimensional (ZMod p) V] in
-lemma lin_x_apply (v : V) : D.lin x v = v + N v := by
+public lemma lin_x_apply (v : V) : D.lin x v = v + N v := by
   have h := congrArg (fun e : V →ₗ[ZMod p] V => e v) (lin_x_eq_one_add_N D x)
-  simp
-
-omit [FiniteDimensional (ZMod p) V] in
-lemma lin_y_apply (v : V) : D.lin y v = v + M v := by
-  have h := congrArg (fun e : V →ₗ[ZMod p] V => e v) (lin_y_eq_one_add_M D y)
   simp
 
 /-- `x` preserves `ker (x-1) ∩ im (y-1)`. -/
@@ -311,13 +292,13 @@ lemma y_preserves_kerN_inf_imM (hM2 : M ^ 2 = 0) : y ∈ D.preserves ((N).ker �
       simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
     have hD : D.lin y v = v := by
       calc
-        D.lin y v = v + M v := lin_y_apply D y v
+        D.lin y v = v + M v := lin_x_apply D y v
         _ = v := by simp [hMv]
     rw [hD]
     exact hv1
   · rw [LinearMap.mem_range] at hv2 ⊢
     rcases hv2 with ⟨w, rfl⟩
-    have hD : D.lin y (M w) = M w + M (M w) := lin_y_apply D y (M w)
+    have hD : D.lin y (M w) = M w + M (M w) := lin_x_apply D y (M w)
     rw [hD]
     refine ⟨w, ?_⟩
     have hMM : M * M = 0 := M_sq D y hM2
@@ -349,13 +330,13 @@ lemma x_preserves_imN_inf_imM (hN2 : N ^ 2 = 0) : x ∈ D.preserves ((N).range �
     have hD : D.lin x (N w) = N w + N (N w) := lin_x_apply D x (N w)
     rw [hD]
     refine ⟨w, ?_⟩
-    have hNN : N * N = 0 := N_sq D x hN2
+    have hNN : N * N = 0 := M_sq D x hN2
     have h : N (N w) = 0 := by
       simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
     rw [h, add_zero]
   · have hNv : N v = 0 := by
       rcases (LinearMap.mem_range.mp hv1) with ⟨w, rfl⟩
-      have hNN : N * N = 0 := N_sq D x hN2
+      have hNN : N * N = 0 := M_sq D x hN2
       simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
     have hD : D.lin x v = v := by
       calc
@@ -376,13 +357,13 @@ lemma y_preserves_imN_inf_imM (hM2 : M ^ 2 = 0) : y ∈ D.preserves ((N).range �
       simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hMM
     have hD : D.lin y v = v := by
       calc
-        D.lin y v = v + M v := lin_y_apply D y v
+        D.lin y v = v + M v := lin_x_apply D y v
         _ = v := by simp [hMv]
     rw [hD]
     exact hv1
   · rw [LinearMap.mem_range] at hv2 ⊢
     rcases hv2 with ⟨w, rfl⟩
-    have hD : D.lin y (M w) = M w + M (M w) := lin_y_apply D y (M w)
+    have hD : D.lin y (M w) = M w + M (M w) := lin_x_apply D y (M w)
     rw [hD]
     refine ⟨w, ?_⟩
     have hMM : M * M = 0 := M_sq D y hM2
@@ -410,7 +391,7 @@ lemma x_preserves_imN_add_imM (hN2 : N ^ 2 = 0) : x ∈ D.preserves ((N).range �
   rcases hv with ⟨a, ha, b, hb, hab⟩
   have hNa : N a = 0 := by
     rcases (LinearMap.mem_range.mp ha) with ⟨w, rfl⟩
-    have hNN : N * N = 0 := N_sq D x hN2
+    have hNN : N * N = 0 := M_sq D x hN2
     simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
   have hNb : N b ∈ (N).range := by
     rw [LinearMap.mem_range]
@@ -442,7 +423,7 @@ lemma y_preserves_imN_add_imM (hM2 : M ^ 2 = 0) : y ∈ D.preserves ((N).range �
     exact ⟨a, rfl⟩
   have hD : D.lin y v = a + b + M (a + b) := by
     calc
-      D.lin y v = v + M v := lin_y_apply D y v
+      D.lin y v = v + M v := lin_x_apply D y v
       _ = a + b + M (a + b) := by rw [hab]
   rw [hD]
   refine ⟨a, ha, b + M a, ?_, ?_⟩
@@ -482,7 +463,7 @@ lemma kerM_inf_imN_eq_bot (hcl : Subgroup.closure ({x, y} : Set H) = ⊤)
     · rw [LinearMap.mem_ker] at hv1 ⊢
       have hNv : N v = 0 := by
         rcases (LinearMap.mem_range.mp hv2) with ⟨w, rfl⟩
-        have hNN : N * N = 0 := N_sq D x hN2
+        have hNN : N * N = 0 := M_sq D x hN2
         simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
       have hD : D.lin x v = v := by
         calc
@@ -495,7 +476,7 @@ lemma kerM_inf_imN_eq_bot (hcl : Subgroup.closure ({x, y} : Set H) = ⊤)
       have hD : D.lin x (N w) = N w + N (N w) := lin_x_apply D x (N w)
       rw [hD]
       refine ⟨w, ?_⟩
-      have hNN : N * N = 0 := N_sq D x hN2
+      have hNN : N * N = 0 := M_sq D x hN2
       have h : N (N w) = 0 := by
         simpa [mul_apply_eq_comp] using congrArg (fun e : V →ₗ[ZMod p] V => e w) hNN
       rw [h, add_zero]
@@ -507,14 +488,14 @@ lemma kerM_inf_imN_eq_bot (hcl : Subgroup.closure ({x, y} : Set H) = ⊤)
     · rw [LinearMap.mem_ker] at hv1 ⊢
       have hD : D.lin y v = v := by
         calc
-          D.lin y v = v + M v := lin_y_apply D y v
+          D.lin y v = v + M v := lin_x_apply D y v
           _ = v := by rw [hv1, add_zero]
       rw [hD]
       exact hv1
     · rw [LinearMap.mem_ker] at hv1
       have hD : D.lin y v = v := by
         calc
-          D.lin y v = v + M v := lin_y_apply D y v
+          D.lin y v = v + M v := lin_x_apply D y v
           _ = v := by rw [hv1, add_zero]
       rw [hD]
       exact hv2
@@ -643,7 +624,7 @@ lemma x_preserves_tildeU (_hcl : Subgroup.closure ({x, y} : Set H) = ⊤)
   have hNa : N a = 0 := by
     rcases (Submodule.mem_map.mp ha) with ⟨u, hu, rfl⟩
     obtain ⟨w, hw⟩ := (LinearMap.mem_range.mp u.2)
-    have hNN : N * N = 0 := N_sq D x hN2
+    have hNN : N * N = 0 := M_sq D x hN2
     calc
       N (u : V) = N (N w) := by rw [hw]
       _ = 0 := by
@@ -703,7 +684,7 @@ lemma y_preserves_tildeU (_hcl : Subgroup.closure ({x, y} : Set H) = ⊤)
           congrArg (fun e : V →ₗ[ZMod p] V => e ((N).range.subtype u : V)) hMM
   have hD : D.lin y v = a + b + M (a + b) := by
     calc
-      D.lin y v = v + M v := lin_y_apply D y v
+      D.lin y v = v + M v := lin_x_apply D y v
       _ = a + b + M (a + b) := by rw [hab]
   rw [hD]
   refine ⟨a, ha, b + M a, ?_, ?_⟩
@@ -1230,7 +1211,7 @@ public theorem lemma6_2_model_of_generators (hpodd : p ≠ 2)
       a ∈ Ideal.span ({m} : Set (Polynomial (ZMod p))) →
         Polynomial.aeval s a = 0 := by
     intro a ha
-    change a ∈ RingHom.ker (Polynomial.aeval s)
+    change a ∈ RingHom.ker (RingHomClass.toRingHom (Polynomial.aeval s))
     rw [minpoly.ker_aeval_eq_span_minpoly]
     exact ha
   let ψ : K →ₐ[ZMod p] Module.End (ZMod p) N.range :=
@@ -1608,35 +1589,5 @@ public theorem lemma6_2_part_c (hpodd : p ≠ 2) {V : Type*} [AddCommGroup V] [M
   exact Dickson.two_transvections_classification (hpodd := hpodd)
     D.ρ D.faithful K hlinear
     coord r x y hdegree hrne hcl hxmodel hymodel
-
-/-- **Lemma 6.2** ([6], §6, p. 1122; `refs/glauberman-p-stable.tex` L1615–L1654): let `p` be an
-odd prime and `F = GF(p)`. If `H` is a group of linear transformations acting irreducibly and
-faithfully on a vector space `V` over `F`, and `H` is generated by two `p`-elements each with
-minimal polynomial `(x-1)²`, then there exists a field `K` of endomorphisms of `V` such that
-(a) `F ⊆ K`; (b) `V` has dimension two over `K`; and (c) either `H` is the special linear group
-of `V` over `K`, or `|K| = 9` and `H ≅ SL(2,5)`.
-
-The hypothesis "generated by two `p`-elements with minimal polynomial `(x-1)²`" is used in the
-equivalent form `(ρx-1)² = 0 ∧ ρx ≠ 1` (over a field this is `minpoly (ρx) = (X-1)²`; the
-`p`-element condition is automatic in characteristic `p`).  The conclusion (a) is the
-`Algebra (ZMod p) K` structure (a field contains `GF(p)`), (b) is `Module.finrank K V = 2`
-with the module structure `moduleOfAlgHom φ` coming from the endomorphism embedding `φ`, and
-(c) is the disjunction `H ≃* SL(2,K)` / (`Nat.card K = 9 ∧ H ≃* SL(2,5)`); the `K`-linearity of
-the action of `H` (part of the meaning of "H is the special linear group of `V` over `K`") is
-stated explicitly.  The theorem body is exactly the proved `lemma6_2_part_c`, whose statement
-includes the full field-construction prefix; `lemma6_2_structure` is the separately exposed
-Schur-field-construction fragment (parts (a)+(b)), and `lemma6_2_block_structure` is the
-underlying block-matrix fragment. -/
-public theorem lemma6_2 (hpodd : p ≠ 2) {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
-    [FiniteDimensional (ZMod p) V] {H : Type*} [Group H] (D : Lemma62Data p hpodd V H) :
-    ∃ (K : Type) (_ : Field K) (_ : Algebra (ZMod p) K),
-      ∃ (φ : K →ₐ[ZMod p] Module.End (ZMod p) V),
-        Function.Injective φ ∧
-          (∀ h : H, ∀ k : K, (D.lin h) * φ k = φ k * (D.lin h)) ∧
-          letI : Module K V := moduleOfAlgHom φ
-          Module.finrank K V = 2 ∧
-            (Nonempty (H ≃* Matrix.SpecialLinearGroup (Fin 2) K) ∨
-              (Nat.card K = 9 ∧ Nonempty (H ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)))) := by
-  exact lemma6_2_part_c hpodd D
 
 end CFSG.Glauberman

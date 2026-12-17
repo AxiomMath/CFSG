@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwTorus
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Killed
 public import CFSG.LieType.SeitzGeneration.HyperEx
 public import CFSG.LieType.SeitzGeneration.HeisLinearFourier
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -20,13 +21,6 @@ open scoped MatrixGroups commutatorElement
 section SL5
 
 variable {K : Type} [Field K]
-
-private theorem comm_aux {R : Type*} [Ring R] (p q r : R) (hpp : p * p = 0) (hqq : q * q = 0)
-    (hqp : q * p = 0) (hpq : p * q = r) (hrp : r * p = 0) (hrq : r * q = 0) :
-    (1 + p) * (1 + q) * (1 + -p) * (1 + -q) = 1 + r := by
-  simp only [mul_add, add_mul, mul_neg, neg_mul, mul_one, one_mul, hpp, hqq, hqp, hpq, hrp, hrq,
-    add_zero]
-  abel
 
 theorem tv_commutator {i a j : Fin 5} (hia : i ≠ a) (haj : a ≠ j) (hij : i ≠ j) (s t : K) :
     ⁅SpecialLinearGroup.transvection hia s, SpecialLinearGroup.transvection haj t⁆ =
@@ -473,20 +467,6 @@ section Triple
 
 variable {G : Type*} [Group G] {p : ℕ}
 
-theorem pow_mul_pow_mul_pow_mul {a b c : G} (hab : Commute a b) (hac : Commute a c)
-    (hbc : Commute b c) (i j k i' j' k' : ℕ) :
-    a ^ i * b ^ j * c ^ k * (a ^ i' * b ^ j' * c ^ k') =
-      a ^ (i + i') * b ^ (j + j') * c ^ (k + k') := by
-  have h1 : c ^ k * a ^ i' = a ^ i' * c ^ k := ((hac.pow_pow i' k).eq).symm
-  have h2 : b ^ j * a ^ i' = a ^ i' * b ^ j := ((hab.pow_pow i' j).eq).symm
-  have h3 : c ^ k * b ^ j' = b ^ j' * c ^ k := ((hbc.pow_pow j' k).eq).symm
-  calc a ^ i * b ^ j * c ^ k * (a ^ i' * b ^ j' * c ^ k')
-      = a ^ i * b ^ j * (c ^ k * a ^ i') * b ^ j' * c ^ k' := by simp only [mul_assoc]
-    _ = a ^ i * (b ^ j * a ^ i') * c ^ k * b ^ j' * c ^ k' := by rw [h1]; simp only [mul_assoc]
-    _ = a ^ i * a ^ i' * b ^ j * (c ^ k * b ^ j') * c ^ k' := by rw [h2]; simp only [mul_assoc]
-    _ = a ^ i * a ^ i' * (b ^ j * b ^ j') * (c ^ k * c ^ k') := by rw [h3]; simp only [mul_assoc]
-    _ = a ^ (i + i') * b ^ (j + j') * c ^ (k + k') := by rw [pow_add, pow_add, pow_add]
-
 theorem mem_closure_triple_iff [hp : Fact p.Prime] {a b c : G} (hab : Commute a b)
     (hac : Commute a c) (hbc : Commute b c) (ha : a ^ p = 1) (hb : b ^ p = 1) (hc : c ^ p = 1)
     (g : G) : g ∈ Subgroup.closure ({a, b, c} : Set G) ↔
@@ -499,7 +479,7 @@ theorem mem_closure_triple_iff [hp : Fact p.Prime] {a b c : G} (hab : Commute a 
     refine ⟨⟨⟨(i + i' : ℕ) % p, Nat.mod_lt _ (by omega)⟩, ⟨(j + j' : ℕ) % p,
       Nat.mod_lt _ (by omega)⟩, ⟨(k + k' : ℕ) % p, Nat.mod_lt _ (by omega)⟩⟩, ?_⟩
     simp only
-    rw [pow_mul_pow_mul_pow_mul hab hac hbc, ← pow_eq_pow_mod _ ha, ← pow_eq_pow_mod _ hb,
+    rw [mul_triple hab hac hbc, ← pow_eq_pow_mod _ ha, ← pow_eq_pow_mod _ hb,
       ← pow_eq_pow_mod _ hc]
   have hone : (1 : G) ∈ S :=
     ⟨⟨⟨0, by omega⟩, ⟨0, by omega⟩, ⟨0, by omega⟩⟩, by simp⟩
@@ -717,16 +697,6 @@ theorem griessW_sigmaV {i j : Fin 5} (hij : i ≠ j) :
     rot5, rot5]
   exact griessW_sigmaV_data i j hij
 
-theorem sigmaSet_e8VA : sigmaSetE8A4 e8VA = {r | r ∈ e8ListA} := by
-  rw [sigmaSetE8A4_eq]
-  ext r
-  simp only [Set.mem_ofPred_eq, sigmaRootE8A4_eq_smul, e8VA_smul]
-  constructor
-  · rintro ⟨i, j, hij, rfl⟩
-    exact e8A_img i j hij
-  · intro hr
-    exact e8A_cover r hr
-
 theorem sigmaSet_griessV : sigmaSetE8A4 griessV = {r | r ∈ griessList1} := by
   rw [sigmaSetE8A4_eq]
   ext r
@@ -747,15 +717,6 @@ theorem rootDiagUnit_mem_torus_E8 (a : Fin Tag.E8.rank → Kˣ) :
     rootDiagUnit Tag.E8 a ∈ torusGroup Tag.E8 K :=
   CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_mem_torusGroup_of_unimodular
     e8_cartan_inv.choose_spec a
-
-theorem torusGroup_le_adjointGroup_E8' : torusGroup Tag.E8 K ≤ adjointGroup Tag.E8 K :=
-  (Subgroup.closure_le _).2 fun _ ⟨q, hq⟩ => hq ▸ torusElt_mem_adjointGroup q.1 q.2
-
-theorem rootDiagUnit_pow (a : Fin Tag.E8.rank → Kˣ) (n : ℕ) :
-    rootDiagUnit Tag.E8 a ^ n = rootDiagUnit Tag.E8 (a ^ n) := by
-  induction n with
-  | zero => simp [rootDiagUnit_one]
-  | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, pow_succ]
 
 theorem rootDiagUnit_inj {a b : Fin Tag.E8.rank → Kˣ}
     (h : rootDiagUnit Tag.E8 a = rootDiagUnit Tag.E8 b) : a = b := by
@@ -800,7 +761,7 @@ theorem griessY_pow_five : griessY K ^ 5 = 1 := by
     rwa [griessW_pow_five] at h
   have htT : t ∈ torusGroup Tag.E8 K :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.mem_torusGroup_of_weylQuotientHom_eq_one htm hw1
-  obtain ⟨a, ha⟩ := CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup htT
+  obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup htT
   have hsign : SignConj t 1 := by
     have h := (griessY0_sign (K := K)).pow 5
     rwa [griessW_pow_five] at h
@@ -840,10 +801,10 @@ theorem pow_five_vec (hζ : IsPrimitiveRoot ζ 5) (c : Fin Tag.E8.rank → ℕ) 
   rw [← pow_mul, mul_comm, pow_mul, (griessU_prim hζ).pow_eq_one, one_pow]
 
 theorem griessZ_pow_five (hζ : IsPrimitiveRoot ζ 5) : griessZ hζ ^ 5 = 1 := by
-  rw [griessZ, rootDiagUnit_pow, pow_five_vec, rootDiagUnit_one]
+  rw [griessZ, Dickson.LocalTwoBalance.Cross.W2.E8TorusAux.diagHom_pow, pow_five_vec, rootDiagUnit_one]
 
 theorem griessX_pow_five (hζ : IsPrimitiveRoot ζ 5) : griessX hζ ^ 5 = 1 := by
-  rw [griessX, rootDiagUnit_pow, pow_five_vec, rootDiagUnit_one]
+  rw [griessX, Dickson.LocalTwoBalance.Cross.W2.E8TorusAux.diagHom_pow, pow_five_vec, rootDiagUnit_one]
 
 theorem weylAct_griessW_fixed (hζ : IsPrimitiveRoot ζ 5) (c : Fin Tag.E8.rank → ℕ)
     (hc : ∀ i : Fin Tag.E8.rank,
@@ -924,10 +885,10 @@ theorem griessX_comm_rhoV (hζ : IsPrimitiveRoot ζ 5) (A : SL(5, K)) :
     exact cx_wbV_data i) A
 
 @[expose] noncomputable def griessZA (hζ : IsPrimitiveRoot ζ 5) : adjointGroup Tag.E8 K :=
-  ⟨griessZ hζ, torusGroup_le_adjointGroup_E8' (griessZ_torus hζ)⟩
+  ⟨griessZ hζ, ComponentClassification.RankTwoExceptional.E8.torusGroup_le_adjointGroup_e8 (griessZ_torus hζ)⟩
 
 @[expose] noncomputable def griessXA (hζ : IsPrimitiveRoot ζ 5) : adjointGroup Tag.E8 K :=
-  ⟨griessX hζ, torusGroup_le_adjointGroup_E8' (griessX_torus hζ)⟩
+  ⟨griessX hζ, ComponentClassification.RankTwoExceptional.E8.torusGroup_le_adjointGroup_e8 (griessX_torus hζ)⟩
 
 theorem griessZA_comm_XA (hζ : IsPrimitiveRoot ζ 5) : Commute (griessZA hζ) (griessXA hζ) :=
   Subtype.ext (griessZ_comm_X hζ)

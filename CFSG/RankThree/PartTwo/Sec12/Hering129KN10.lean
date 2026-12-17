@@ -17,7 +17,7 @@ theorem conj_eq_of_comm_inv {G : Type} [Group G] [Finite G] {c a t : G} {K : Sub
   set K' := K.map (MulAut.conj t).toMonoidHom
   have hK' : K' ∈ thetaComponentsAt 3 c := by
     have h1 := KS128NotHJSL.map_conj_mem_thetaComponentsAt Nat.prime_three hK t
-    rwa [htc, Res3Proof.thetaComponentsAt_inv'] at h1
+    rwa [htc, Sec13.RonanStep131b.thetaComponentsAt_inv_eq] at h1
   have haK' : a ∈ K' := by
     refine ⟨a, haK, ?_⟩
     change t * a * t⁻¹ = a

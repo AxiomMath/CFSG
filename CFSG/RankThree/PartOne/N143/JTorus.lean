@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.N143.JSetup
 public import CFSG.RankThree.PartOne.KFOUT3.Std
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.PartOne.N143.JFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -20,16 +22,6 @@ open scoped commutatorElement
 section Basic
 
 variable {K : Type} [Field K]
-
-theorem Tor_pow_eq_one {p : ℕ} {t : SL3 K} (ht : t ∈ Tor p K) : t ^ p = 1 := by
-  obtain ⟨v, hv1, hv, rfl⟩ := mem_Tor_iff.1 ht
-  have hpow : ((fun i => (v i : K)) ^ p : Fin 3 → K) = 1 := funext fun i => by
-    have := congrArg (fun u : Kˣ => (u : K)) (hv1 i)
-    simpa using this
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one,
-    KFOUT3.coe_diagSL, Matrix.diagonal_pow, hpow]
-  exact Matrix.diagonal_one
 
 theorem isDiag_of_mem_centralizer_Tor {p : ℕ} {ζ : Kˣ} (hζ : IsZeta p ζ) {m : SL3 K}
     (hm : m ∈ Subgroup.centralizer (Tor p K : Set (SL3 K))) {i j : Fin 3} (hij : i ≠ j) :
@@ -100,14 +92,14 @@ theorem IsPSL3Cover.mem_inf_centralizer_iff (hp : p.Prime) (h : JGood p A c J)
     have htA : ρ t ∈ A :=
       Tof_le A J (hρ.map_torus ▸ Subgroup.mem_map_of_mem ρ ht)
     have hcomm : ρ t * ρ m = ρ m * ρ t := Subgroup.mem_centralizer_iff.1 hxC (ρ t) htA
-    exact hρ.commute_of_commute hp (Tor_pow_eq_one ht) hcomm
+    exact hρ.commute_of_commute hp (KFOUT3.Tor_pow_eq_one ht) hcomm
   · rintro ⟨m, hm, rfl⟩
     have hmJ : ρ m ∈ J := hρ.range_eq ▸ ⟨m, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hmJ, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
     rw [h.A_eq.1] at ha
-    obtain ⟨k, hk, t', ht', rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+    obtain ⟨k, hk, t', ht', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun k hk l hl => Sec12Three.mul_comm_of_mem_A h.hyp
         ((Subgroup.zpowers_le).2 h.hyp.c_mem hk) (Tof_le A J hl)) ha
     have hc : c * ρ m = ρ m * c := Sec12Three.comm_c_L h.hyp (ρ m) hmJ
@@ -155,8 +147,8 @@ theorem IsPSL3Cover.mem_inf_normalizer_iff (hp : p.Prime) (h : JGood p A c J)
       conj_mem_Tof_of_mem hx (hρ.map_torus ▸ Subgroup.mem_map_of_mem ρ ht')
     obtain ⟨s, hs, hsρ⟩ := Subgroup.mem_map.1 (hρ.map_torus.symm ▸ h1 : _ ∈ (Tor p K).map ρ)
     have hpow : (m * t * m⁻¹) ^ p = 1 := by
-      rw [conj_pow, Tor_pow_eq_one ht', mul_one, mul_inv_cancel]
-    have : m * t * m⁻¹ = s := hρ.eq_of_map_eq hp hpow (Tor_pow_eq_one hs) (by
+      rw [conj_pow, KFOUT3.Tor_pow_eq_one ht', mul_one, mul_inv_cancel]
+    have : m * t * m⁻¹ = s := hρ.eq_of_map_eq hp hpow (KFOUT3.Tor_pow_eq_one hs) (by
       rw [map_mul, map_mul, map_inv]
       exact hsρ.symm)
     rw [this]
@@ -168,7 +160,7 @@ theorem IsPSL3Cover.mem_inf_normalizer_iff (hp : p.Prime) (h : JGood p A c J)
     have ha' : a ∈ A := ha
     show ρ m * a * (ρ m)⁻¹ ∈ (A : Set G)
     rw [h.A_eq.1] at ha'
-    obtain ⟨k, hk, t', ht', rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+    obtain ⟨k, hk, t', ht', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun k hk l hl => Sec12Three.mul_comm_of_mem_A h.hyp
         ((Subgroup.zpowers_le).2 h.hyp.c_mem hk) (Tof_le A J hl)) ha'
     have hc : c * ρ m = ρ m * c := Sec12Three.comm_c_L h.hyp (ρ m) hmJ
@@ -261,12 +253,6 @@ theorem exists_isZeta {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) p hpu
   exact ⟨u, KFOUT3.IsZeta.of_orderOf h5 hu⟩
 
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := f) (by rw [Fintype.card_eq_nat_card]; exact hK)
-
 theorem jFactX0_holds (hGA : CFSG.Open.GriessAllModelsStatement) :
     JFactX0 := by
   intro G _ _ p A c J h
@@ -275,7 +261,7 @@ theorem jFactX0_holds (hGA : CFSG.Open.GriessAllModelsStatement) :
   obtain ⟨K, hKf, hKfin, hK, ρ, hρ⟩ := exists_psl3Data hGA h hf hm
   have hp := h.hyp.prime
   have h5 := Sec12Three.five_le h.hyp
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨ζ, hζ⟩ := exists_isZeta hp h5 (by rw [hK]; exact hf)
   have hm_norm : permSL (finRotate 3) ∈ Subgroup.normalizer (Tor p K : Set (SL3 K)) :=
     permSL_mem_normalizer_Tor _
@@ -292,8 +278,8 @@ theorem jFactX0_holds (hGA : CFSG.Open.GriessAllModelsStatement) :
       rw [map_mul, map_mul, map_inv]
       exact hcon
     exact rotate_not_commute hζ (KFU.prod_torusElt 0 1 ζ)
-      (hρ.eq_of_map_eq hp (by rw [conj_pow, Tor_pow_eq_one ht, mul_one, mul_inv_cancel])
-        (Tor_pow_eq_one ht) h1)
+      (hρ.eq_of_map_eq hp (by rw [conj_pow, KFOUT3.Tor_pow_eq_one ht, mul_one, mul_inv_cancel])
+        (KFOUT3.Tor_pow_eq_one ht) h1)
 
 end X0
 

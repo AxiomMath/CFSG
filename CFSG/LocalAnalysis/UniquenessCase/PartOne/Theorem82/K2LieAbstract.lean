@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K2LieDefs
 import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarOuter
 import CFSG.RankThree.PartTwo.Late.Glue
 import CFSG.RankThree.PartOne.KC.CentralizerOfInnerTrivial
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -117,7 +119,7 @@ theorem le_pRank_of_isSylowOf {G : Type*} [Group G] [Finite G] {R M Q : Subgroup
   obtain ⟨S, hS⟩ := hR
   have hQ' : IsPGroup 3 (Q.subgroupOf M) :=
     (CFSG.Open.IsElemAbelian.isPGroup hQ).comap_subtype
-  obtain ⟨g, hg⟩ := CFSG.RankThree.PartTwo.Late.exists_map_conj_le_sylow hQ' S
+  obtain ⟨g, hg⟩ := exists_conj_le_sylow hQ' S
   have hA_le : ((Q.subgroupOf M).map (MulAut.conj g).toMonoidHom).map M.subtype ≤ R := by
     rw [← hS]
     exact Subgroup.map_mono hg
@@ -150,7 +152,7 @@ private theorem map_conj_sup_zpowers_commute {X : Type} [Group X] {ψ : MulAut X
   obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.mp ha
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
   have hc : Commute (MulAut.conj e) ψ :=
-    CFSG.SeitzReduction.RankOne.mulAut_conj_commute_of_fixed (x := ψ) (c := e) (hfix he)
+    mulAut_conj_commute_of_fixed (φ := ψ) (r := e) (hfix he)
   exact (hc.zpow_right n).eq
 
 private theorem card_map_conj_sup_zpowers {X : Type} [Group X] [Finite X]
@@ -187,7 +189,7 @@ private theorem card_map_conj_sup_zpowers {X : Type} [Group X] [Finite X]
         rw [h]; trivial
       exact hψA hf
   rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hnormal hdisj,
-    Subgroup.card_map_of_injective (CFSG.RankThree.PartOne.conj_injective_of_center_eq_bot hc),
+    Subgroup.card_map_of_injective (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hc),
     hEr, hcardψ, pow_succ]
 
 theorem exists_elemAbelian_sup_zpowers {X : Type} [Group X] [Finite X]
@@ -200,7 +202,7 @@ theorem exists_elemAbelian_sup_zpowers {X : Type} [Group X] [Finite X]
   · exact sup_le ((Subgroup.map_le_range (MulAut.conj : X →* MulAut X) E).trans le_sup_left)
       le_sup_right
   · exact (hE.map (MulAut.conj : X →* MulAut X)).sup_of_commute
-      (isElemAbelian_zpowers hψ) (map_conj_sup_zpowers_commute hfix)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hψ) (map_conj_sup_zpowers_commute hfix)
   · exact card_map_conj_sup_zpowers hc hψ hψI hfix hEr
 
 theorem k2Simple_of_parts

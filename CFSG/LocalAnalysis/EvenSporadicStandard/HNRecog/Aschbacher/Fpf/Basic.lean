@@ -65,7 +65,7 @@ private lemma mem_fixedPoints_zpowers_perm_iff {α : Type*} (g : Equiv.Perm α) 
     rw [← hk]
     exact Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self h k
 
-private theorem four_dvd_finrank_of_fixedFree_aux
+public theorem four_dvd_finrank_of_fixedFree_aux
     (γ : V →ₗ[ZMod 2] V) (h : γ ^ 5 = 1)
     (U : Submodule (ZMod 2) V) (hU : ∀ u ∈ U, γ u ∈ U) (hfix : ∀ u ∈ U, γ u = u → u = 0) :
     4 ∣ finrank (ZMod 2) U := by
@@ -174,10 +174,5 @@ theorem four_dvd_finrank_range (γ : V →ₗ[ZMod 2] V) (h : γ ^ 5 = 1) :
     have hdisj := disjoint_ker_range γ h
     rw [disjoint_iff_inf_le] at hdisj
     simpa using hdisj (Submodule.mem_inf.mpr ⟨hker, hu⟩)
-
-theorem four_dvd_finrank_of_fixedFree (γ : V →ₗ[ZMod 2] V) (h : γ ^ 5 = 1)
-    (U : Submodule (ZMod 2) V) (hU : ∀ u ∈ U, γ u ∈ U) (hfix : ∀ u ∈ U, γ u = u → u = 0) :
-    4 ∣ finrank (ZMod 2) U :=
-  four_dvd_finrank_of_fixedFree_aux γ h U hU hfix
 
 end CFSG.EvenSporadicStandard.HNRecog.Fpf

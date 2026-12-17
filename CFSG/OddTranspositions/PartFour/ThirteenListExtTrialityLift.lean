@@ -224,7 +224,7 @@ theorem eq_bot_of_isPGroup_le_center_extLift (hO2 : CFSG.pCore 2 X = ⊥)
     K = ⊥ := by
   rw [center_extLift_eq_comap hcent hgen] at hKZ
   have hodd : Odd (Nat.card K) :=
-    Odd.of_dvd_nat (CentralQuot.odd_card_center hO2)
+    Odd.of_dvd_nat (GroupTheory.odd_card_center_of_pCore hO2)
       ((Subgroup.card_dvd_of_le hKZ).trans
         (Subgroup.card_comap_dvd_of_injective _ _ (extLift M s).subtype_injective))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -265,7 +265,7 @@ theorem fusionOddCore_extLift (hO2 : CFSG.pCore 2 X = ⊥)
     exact hmap
   · refine le_sSup ⟨inferInstance, ?_⟩
     rw [center_extLift_eq_comap hcent hgen]
-    exact Odd.of_dvd_nat (CentralQuot.odd_card_center hO2)
+    exact Odd.of_dvd_nat (GroupTheory.odd_card_center_of_pCore hO2)
       (Subgroup.card_comap_dvd_of_injective _ _ (extLift M s).subtype_injective)
 
 end Hyps

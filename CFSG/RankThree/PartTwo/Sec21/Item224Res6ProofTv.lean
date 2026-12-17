@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.BorelTits.FormFlag
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -28,12 +30,8 @@ theorem tv_tv_apply (F : ReflForm K V) (a b v : V) :
 
 variable [CharP K 2]
 
-omit [AddCommGroup V] [Module K V] in
-theorem two_eq_zero' : (2 : K) = 0 :=
-  CharTwo.two_eq_zero
-
 theorem add_self_smul' (c : K) (v : V) : c • v + c • v = 0 := by
-  rw [← add_smul, ← two_mul, two_eq_zero', zero_mul, zero_smul]
+  rw [← add_smul, ← two_mul, GF2n.Smith81.A5Cube.two_eq_zero_K, zero_mul, zero_smul]
 
 theorem tv_tv_of_isotropic (F : ReflForm K V) {a : V} (ha : F.β a a = 0) (v : V) :
     tv F a (tv F a v) = v := by
@@ -43,7 +41,7 @@ theorem tv_mul_tv_pow_three (F : ReflForm K V) (hsymm : ∀ u v, F.β v u = F.σ
     {a e : V} (ha : F.β a a = 0) (he : F.β e e = 0) (hae : F.β a e = 1) :
     (tv F a * tv F e) ^ 3 = 1 := by
   have hea : F.β e a = 1 := by rw [hsymm, hae, map_one]
-  have h2 : (2 : K) = 0 := two_eq_zero'
+  have h2 : (2 : K) = 0 := GF2n.Smith81.A5Cube.two_eq_zero_K
   ext v
   rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
     mul_apply_eq_comp, mul_apply_eq_comp, one_apply_eq_self]

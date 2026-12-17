@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4L5Cx
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4Lemma5
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -23,7 +25,7 @@ theorem Cx5Facts.of_F4 (h1222 : Stmt12_2_2_F4) (hpre : Pre1242_F4) [CFSG.GH74.QT
     rcases hcx.cx with ⟨h3 | hU, -⟩ | ⟨-, hc, -⟩
     · rw [card_quot_of_sl_three h3] at h9
       norm_num at h9
-    · rw [card_of_lieModel_psu_three_three hU] at h9
+    · rw [LieModel.card_psu_three_three hU] at h9
       norm_num at h9
     · exact hc
   obtain ⟨z, hz, hz2, hGz, -, hzZ⟩ := hpre G T L V hcx
@@ -107,7 +109,7 @@ theorem b4Hyp_F4 [IsMulCommutative ↥V] (h1222 : Stmt12_2_2_F4) (h3228 : Stmt3_
   have hSX : SQTKGroup ↥(autOn (L ⊔ T) V) :=
     InternalSec.sqtkGroup_autOn hLTV hSLT (hf.isPGroup_inf_centralizer hcx h5)
 
-  have hLX : autOn L V ≤ autOn (L ⊔ T) V := autOn_mono le_sup_left
+  have hLX : autOn L V ≤ autOn (L ⊔ T) V := SBc17.autOn_mono_left le_sup_left
   have hn : ∀ y ∈ autOn (L ⊔ T) V, ∀ l ∈ autOn L V, y * l * y⁻¹ ∈ autOn L V :=
     InternalSec.autOn_normal_of (sup_le Subgroup.le_normalizer hyp.normalizes)
   have hq : CFSG.IsQuasisimple ↥(autOn L V) :=
@@ -160,7 +162,7 @@ theorem b4Hyp_F4 [IsMulCommutative ↥V] (h1222 : Stmt12_2_2_F4) (h3228 : Stmt3_
     rw [hZ] at h1
     exact h1
   have hF : autOn L V = quasithinGenFitting (autOn (L ⊔ T) V) :=
-    (InternalSec.quasithinGenFitting_eq_of_two_pow hLX hn (B1Red.isQuasisimple_to_open hq) h2
+    (InternalSec.quasithinGenFitting_eq_of_two_pow hLX hn (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) h2
       hO2).symm
 
   have hirr := hf.irr_lbar

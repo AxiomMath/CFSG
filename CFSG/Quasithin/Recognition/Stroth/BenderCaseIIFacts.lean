@@ -20,12 +20,6 @@ variable {G : Type} [Group G] [Finite G]
 variable {L1 L2 S : Subgroup G} {m : ℕ}
 
 omit [Finite G] in
-theorem sup_eq_of_S_eq {L1 L2 S : Subgroup G}
-    (hS1 : S = (S ⊓ L1) ⊔ Q1 L1 L2 S) : L1 ⊔ S = L1 ⊔ Q1 L1 L2 S := by
-  have h1 : L1 ⊔ S = L1 ⊔ ((S ⊓ L1) ⊔ Q1 L1 L2 S) := congrArg (fun X => L1 ⊔ X) hS1
-  rw [h1, ← sup_assoc, show L1 ⊔ (S ⊓ L1) = L1 from sup_eq_left.mpr inf_le_right]
-
-omit [Finite G] in
 theorem sup_eq_of_S_eq_right {L1 L2 S : Subgroup G}
     (hS2 : S = (S ⊓ L2) ⊔ Q2 L1 L2 S) : L2 ⊔ S = L2 ⊔ Q2 L1 L2 S := by
   have h1 : L2 ⊔ S = L2 ⊔ ((S ⊓ L2) ⊔ Q2 L1 L2 S) := congrArg (fun X => L2 ⊔ X) hS2
@@ -77,7 +71,7 @@ theorem isSimpleGroup_oTwoQuot_sup_right_of_isL2Quot
     obtain ⟨eL2⟩ := hL2
     rw [hsup2, ← hQ12]
     exact ⟨(oTwoQuotSupEquiv hF.symm).trans eL2⟩
-  exact CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot hm hL2sup
+  exact Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot hm hL2sup
 
 omit [Finite G] in
 theorem inf_centralizer_pCoreOf_left_of_hyp111 (hF : Hyp111 L1 L2 S) :
@@ -142,7 +136,7 @@ theorem not_thompsonJ_le_Q2_of_caseII
       rw [Subgroup.map_subgroupOf_eq_of_le (thompsonJ_le_self (Q2 L1 L2 S))]
       exact hJeq.symm
     have h := (le_normalizer_pCoreOf 2 (P2 L1 L2 S)).trans
-      (normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         ((thompsonJ (Q2 L1 L2 S)).subgroupOf (Q2 L1 L2 S)))
     rwa [hmap] at h
   have hG0N : L1 ⊔ L2 ⊔ S ≤ Subgroup.normalizer (thompsonJ S : Set G) := by
@@ -154,14 +148,14 @@ theorem not_thompsonJ_le_Q2_of_caseII
   have hSne : S ≠ ⊥ := by
     intro hS
     exact omegaOneCenterOf_ne_bot_of_hyp111 hF.1
-      (le_bot_iff.mp (by simpa [hS] using omegaOneCenterOf_le S))
+      (le_bot_iff.mp (by simpa [hS] using RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le S))
   exact CFSG.QuasithinUnique.Setup.thompsonJ_ne_bot hF.1.h1.pgroup hSne
     (le_bot_iff.mp hJleO)
 
 omit [Finite G] in
 theorem Z1_le_centralizer_Q1 (L1 L2 S : Subgroup G) :
     Z1 L1 L2 S ≤ Subgroup.centralizer (Q1 L1 L2 S : Set G) :=
-  (A4.omegaOneCenterOf_le_centerOf (Q1 L1 L2 S)).trans
+  (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (Q1 L1 L2 S)).trans
     (A4.centerOf_le_centralizer (Q1 L1 L2 S))
 
 omit [Finite G] in
@@ -182,7 +176,7 @@ theorem Z1_le_maxElemAbelian_of_caseII
   have hQ1S : Q1 L1 L2 S ≤ S := by
     conv_rhs => rw [hS1]
     exact le_sup_right
-  have hZ1S : Z1 L1 L2 S ≤ S := (omegaOneCenterOf_le (Q1 L1 L2 S)).trans hQ1S
+  have hZ1S : Z1 L1 L2 S ≤ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)).trans hQ1S
   have hZ1ea : IsElemAbelian 2 (Z1 L1 L2 S) :=
     SmithC27.isElemAbelian_omegaOneCenterOf (Q1 L1 L2 S)
   have hcomm : ∀ z ∈ Z1 L1 L2 S, ∀ a ∈ A, z * a = a * z := by
@@ -211,7 +205,7 @@ theorem z1_le_omegaOneCenterOf_thompsonJ_of_caseII
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    have hzQ1 : z ∈ Q1 L1 L2 S := omegaOneCenterOf_le (Q1 L1 L2 S) hz
+    have hzQ1 : z ∈ Q1 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S) hz
     have hzC : z ∈ Subgroup.centralizer (Q1 L1 L2 S : Set G) :=
       Z1_le_centralizer_Q1 L1 L2 S hz
     have haQ1 : a ∈ Q1 L1 L2 S :=
@@ -375,7 +369,7 @@ theorem isTwoReducedIn_z1_of_caseII
   have hQ1S : Q1 L1 L2 S ≤ S := by
     conv_rhs => rw [hS1]
     exact le_sup_right
-  have hZ1S : Z1 L1 L2 S ≤ S := (omegaOneCenterOf_le (Q1 L1 L2 S)).trans hQ1S
+  have hZ1S : Z1 L1 L2 S ≤ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)).trans hQ1S
   have hZ1ea : IsElemAbelian 2 (Z1 L1 L2 S) :=
     SmithC27.isElemAbelian_omegaOneCenterOf (Q1 L1 L2 S)
   have hHleP1 : L1 ⊔ S ≤ P1 L1 L2 S :=
@@ -400,7 +394,7 @@ theorem isTwoReducedIn_z1_of_caseII
   have hQ1K : Q1 L1 L2 S ≤ K := hQ1C.trans le_sup_right
   have hKn : L1 ⊔ S ≤ Subgroup.normalizer (K : Set G) := by
     rw [hK]
-    exact F1.le_normalizer_sup hDN hCn
+    exact A1a.le_normalizer_sup hDN hCn
   have hD' : ∀ d ∈ D, ∃ n : ℕ, d ^ (2 ^ n) ∈ C := by
     intro d hd
     obtain ⟨m, hm⟩ := hD d hd
@@ -448,7 +442,7 @@ theorem isTwoReducedIn_z1_of_caseII
         group
       rw [h1]
       exact C.mul_mem hdj (C.inv_mem hapowC)
-    have hbC : b ∈ C := B2F.mem_of_odd_orderOf_of_pow_mem hbodd hbj
+    have hbC : b ∈ C := mem_of_pow_two_mem hbodd hbj
     exact (inf_le_right : C ≤ Subgroup.centralizer (Z1 L1 L2 S : Set G))
       (C.mul_mem hbC haC)
 

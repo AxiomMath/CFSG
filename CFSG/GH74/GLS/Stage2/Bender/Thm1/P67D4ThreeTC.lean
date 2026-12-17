@@ -14,11 +14,7 @@ variable {τ : Tag} {K : Type} [Field K]
 
 theorem rootCharKernel_inv (a : Fin τ.rank → Kˣ) : rootCharKernel a⁻¹ = rootCharKernel a := by
   ext α
-  simp only [rootCharKernel, Set.mem_ofPred_eq, rootChar_inv_apply, inv_eq_one]
-
-theorem rootSpan_empty :
-    rootSpan τ K (∅ : Set (Fin τ.rank → ℤ)) = ⊥ := by
-  simp [rootSpan]
+  simp only [rootCharKernel, Set.mem_ofPred_eq, HardMathSupport.C14Torus.rootChar_inv_left, inv_eq_one]
 
 theorem exists_weyl_of_conj_regular [IsAlgClosed K] (a b : Fin τ.rank → Kˣ)
     (ha : rootCharKernel a = ∅) (hb : rootCharKernel b = ∅) {g : ModGL τ K}
@@ -112,7 +108,7 @@ theorem exists_weyl_of_conj_regular [IsAlgClosed K] (a b : Fin τ.rank → Kˣ)
       exact h2
     have := mem_rootSpan_inter_of_conj_eq a⁻¹ hposfin (fun β hβ => hβ.1)
       (fun α hα hr => (positive_root_collection τ K).2 α hα hr) hu hfix
-    rw [rootCharKernel_inv, ha, Set.empty_inter, rootSpan_empty, Subgroup.mem_bot] at this
+    rw [rootCharKernel_inv, ha, Set.empty_inter, ComponentClassification.Foote5.OddLieCore.Exc.rootSpan_empty, Subgroup.mem_bot] at this
     exact this
   have hv1 : v = 1 := by
     have hfix : rootDiagUnit τ b⁻¹ * v * (rootDiagUnit τ b⁻¹)⁻¹ = v := by
@@ -120,7 +116,7 @@ theorem exists_weyl_of_conj_regular [IsAlgClosed K] (a b : Fin τ.rank → Kˣ)
       exact h3
     have := mem_rootSpan_inter_of_conj_eq b⁻¹ (inversionSet_finite w) (fun β hβ => hβ.1)
       (fun α hα hr => (bruhat_cell_factorization τ K).2.1 w α hα hr) hv hfix
-    rw [rootCharKernel_inv, hb, Set.empty_inter, rootSpan_empty, Subgroup.mem_bot] at this
+    rw [rootCharKernel_inv, hb, Set.empty_inter, ComponentClassification.Foote5.OddLieCore.Exc.rootSpan_empty, Subgroup.mem_bot] at this
     exact this
   refine ⟨w, h, hh, ?_, hwb⟩
   rw [hu1, hv1, mul_one, mul_one]

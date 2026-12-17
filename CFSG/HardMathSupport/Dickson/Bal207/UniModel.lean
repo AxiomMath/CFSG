@@ -138,35 +138,6 @@ theorem uni_exists_conjHom_eq (hf : f = 1 ∨ f = 3) (hn : 3 ≤ n) (h3 : ¬ 3 �
     exact Subgroup.mem_top _
   exact (mem_inner_primeFormP h _ _).1 hmem
 
-theorem uni_fix_cube_root {σ : F ≃+* F} (hσ : σ ^ 3 = 1) {ω : F} (hω : ω ^ 3 = 1) : σ ω = ω := by
-  by_cases h1 : ω = 1
-  · rw [h1, map_one]
-  have hs := frame_one_add_add_sq hω h1
-  have hu3 : (σ ω) ^ 3 = 1 := by rw [← map_pow, hω, map_one]
-  have hfac : (σ ω - 1) * ((σ ω - ω) * (σ ω - ω ^ 2)) = 0 := by
-    linear_combination hu3 - (σ ω - 1) * σ ω * hs + (σ ω - 1) * hω
-  have hσ1 : σ ω - 1 ≠ 0 := by
-    rw [sub_ne_zero]
-    intro he
-    exact h1 (σ.injective (by rw [he, map_one]))
-  rcases mul_eq_zero.1 ((mul_eq_zero.1 hfac).resolve_left hσ1) with he | he
-  · exact sub_eq_zero.1 he
-  · exfalso
-    have hu : σ ω = ω ^ 2 := sub_eq_zero.1 he
-    have h2 : σ (ω ^ 2) = ω := by
-      rw [map_pow, hu, ← pow_mul]
-      linear_combination ω * hω
-    have h3' : (σ ^ 3) ω = ω ^ 2 := by
-      rw [RingAut.coe_pow]
-      show σ (σ (σ ω)) = ω ^ 2
-      rw [hu, h2, hu]
-    rw [hσ, RingAut.one_apply] at h3'
-    have : ω * (ω - 1) = 0 := by linear_combination -h3'
-    rcases mul_eq_zero.1 this with h0 | h0
-    · rw [h0] at hω
-      norm_num at hω
-    · exact h1 (sub_eq_zero.1 h0)
-
 end Field
 
 end CFSG.HardMathSupport.Dickson.Bal207.Uni

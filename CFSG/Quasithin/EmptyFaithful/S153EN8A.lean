@@ -18,7 +18,7 @@ theorem exists_mul_mem_centralizer [Finite G] {p : ℕ} [Fact p.Prime] {D Q : Su
     (hsyl : ¬ p ∣ D.relIndex (D ⊔ Q)) {x : G} (hx : ∀ d ∈ D, x * d * x⁻¹ * d⁻¹ ∈ Q) :
     ∃ q ∈ Q, q⁻¹ * x ∈ Subgroup.centralizer (D : Set G) := by
   have hP : D ≤ D ⊔ Q ∧ IsPGroup p D ∧ ¬ p ∣ D.relIndex (D ⊔ Q) := ⟨le_sup_left, hDp, hsyl⟩
-  have hR : IsPGroup p (conjSubgroup D x⁻¹) := S153E.isPGroup_conjSubgroup153 hDp x⁻¹
+  have hR : IsPGroup p (conjSubgroup D x⁻¹) := E3.isPGroup_conjSubgroup hDp x⁻¹
   have hRK : conjSubgroup D x⁻¹ ≤ D ⊔ Q := by
     intro r hr
     rw [mem_conjSubgroup_iff] at hr

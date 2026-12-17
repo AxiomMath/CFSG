@@ -40,7 +40,7 @@ theorem e68CentCompL2p_holds : E68CentCompL2p := by
         subst h5
         exact ⟨hsimple, L2p.psl2_five_facts hp⟩
   obtain ⟨hs, hfix, hfree⟩ := key
-  have hc : center ↥L = ⊥ := Inn.center_eq_bot_of_isQuasisimple_of_simple h.quasisimple hs
+  have hc : center ↥L = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup h.quasisimple hs
   let e : Qbar L ≃* ↥L := (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
   exact Inn.not_isComponentIn_of_fix_free h
     (Inn.InvolFixInner.of_forall (SylowCentralizingAutInner.of_mulEquiv e hfix))

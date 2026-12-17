@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.LocalComp.WittA7041
 public import Certificates.Kernel.LocalComp.WittK7058
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23L34DataInputs
+import CFSG.Shared.Quasithin.Recognition.M22UniqueDataInputs
 
 public section
 
@@ -67,7 +68,7 @@ theorem count_kernel_point :
 theorem count_kernel_hexad :
     m22Count (fun σ => ∀ p ∈ m22HexadL, σ p = p) = 16 := by
   refine (m22Count_eq_wc _ 1 (Subgroup.one_mem _) _ KernelSpor.M22Syl.pk_one _ _ _
-    fun σ h => ?_).trans k7058b
+    fun σ h => ?_).trans KernelL34.k77a
   rw [mul_one] at h
   rw [h 0 (by decide), h 1 (by decide), h 2 (by decide)]
   exact ⟨rfl, rfl, rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParCard
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParOMTailA
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 

@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveJoinGuardedOmega
 import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaPlus
 import all CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIpFPOmegaPlusFE
 import all CFSG.LocalAnalysis.StandardType.ClassicalPosition.FEOmegaFourMinusPOmegaPlus
+import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -162,7 +164,7 @@ theorem orthogonal_shape_of_guarded_selfDual_model
       have hsolA : Group.IsSolvable (ggU .PSL 2 1).K :=
         Group.isSolvable_of_surjective (f := χ.symm.toMonoidHom) χ.symm.surjective
       have hsolC : Group.IsSolvable ι.range :=
-        @FieldTwoPSp.isSolvable_range _ _ _ _ ι hsolA
+        @FeitThompson.isSolvable_range _ _ _ _ ι hsolA
       exact (hns (hrange ▸ hsolC)).elim
     · have hq4 : 4 ≤ 2 ^ f := by
         change 2 ^ 2 ≤ 2 ^ f
@@ -304,7 +306,7 @@ theorem _root_.CFSG.StandardType.ggActualMember_POmegaPlus_selected
       he hε.2.2.2.1 hdeg hnm hC₀
   have ht : (t = .POmegaPlus ∨ t = .POmegaMinus) ∧ 4 ≤ m :=
     orthogonal_shape_of_guarded_selfDual_model hf ψ₀ hψ₀
-      (FieldTwoPSp.not_isSolvable_of_isComponentOf hC₀) hguard hMC ι hcent hirange
+      (ClassicalPosition.bmSTS_not_solvable_of_isComponentOf hC₀) hguard hMC ι hcent hirange
       (hcase.imp (fun h => ⟨h.1, h.2.1⟩) (fun h => ⟨h.1, h.2.1⟩))
   have hmember : StatedLieAdmissible t m 2 f ∧ 2 ≤ (ggU t m f).D.rank := by
     rcases ht.1 with rfl | rfl

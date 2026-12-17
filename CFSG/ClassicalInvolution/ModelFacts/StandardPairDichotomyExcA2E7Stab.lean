@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E7Data
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -59,12 +60,12 @@ theorem rootCharStabilizer_pairDiag_le_partnerE7 (hk : (-1 : kˣ) ≠ 1)
       intro j
       have h1 := (hbasis j).1
       have h2 : iform thetaE7 (w • Pi.single j 1) = iform (w⁻¹ • thetaE7) (Pi.single j 1) := by
-        rw [← iform_smul_smul w⁻¹ thetaE7 (w • Pi.single j 1), inv_smul_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ thetaE7 (w • Pi.single j 1), inv_smul_smul]
       rw [hX, iform_sub_left, ← h2, h1, sub_self]
     have hX0 : X = 0 := by
       by_contra hne
       have hpos := iform_self_pos hne
-      rw [iform_eq_sum_single X X] at hpos
+      rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right X X] at hpos
       simp only [hXj, mul_zero, Finset.sum_const_zero] at hpos
       exact lt_irrefl _ hpos
     have : w⁻¹ • thetaE7 = thetaE7 := sub_eq_zero.1 hX0
@@ -73,7 +74,7 @@ theorem rootCharStabilizer_pairDiag_le_partnerE7 (hk : (-1 : kˣ) ≠ 1)
   have hρ : w⁻¹ • δ = δ ∨ w⁻¹ • δ = -δ := by
     refine twinFree_E7 (IsRoot.smul hδ w⁻¹) hδ fun j => ?_
     have h2 : iform δ (w • Pi.single j 1) = iform (w⁻¹ • δ) (Pi.single j 1) := by
-      rw [← iform_smul_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
+      rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
     rw [iform_sub_left, ← h2]
     exact (hbasis j).2
   have hwδ : w • δ = δ ∨ w • δ = -δ := by
@@ -91,7 +92,7 @@ theorem rootCharStabilizer_pairDiag_le_partnerE7 (hk : (-1 : kˣ) ≠ 1)
     · exfalso
       have h1 : iform thetaE7 (w • δ) = iform thetaE7 δ := by
         conv_lhs => rw [← hwθ]
-        exact iform_smul_smul w thetaE7 δ
+        exact CFSG.LieType.Chevalley.iform_smul w thetaE7 δ
       rw [h, show (-δ : Fin (Tag.rank .E7) → ℤ) = (-1 : ℤ) • δ by simp, iform_smul_right] at h1
       omega
   exact mem_kernelReflectionGroup_of_fixes_E7 hwδ hwθ

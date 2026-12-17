@@ -13,8 +13,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Misc.ArrEnum
 open CFSG.KC.B3S3K (cm)
 open CFSG.RankThree.PartTwo.J2Residue.C280
 
-theorem c111603W : szOK 315 9 = true := by quickRfl
-
 theorem c111603P : permB 315 9 (AB 0) = true ∧ permB 315 9 (AB 1) = true ∧ permB 315 9 Z = true :=
   ⟨by quickRfl, by quickRfl, by quickRfl⟩
 

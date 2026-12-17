@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E2Two
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinNonIso
 import CFSG.Adapters.StatedSmallProjOrders
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -101,23 +102,11 @@ theorem card_psl_two_mul {X : Type} [Group X] {p e : ℕ} (h : IsPSL 2 p e X) :
   rw [hu, show (p ^ e) ^ 3 = p ^ e * (p ^ e) ^ 2 by ring, hu]
   simp [Nat.mul_add]
 
-theorem card_psl_three_mul {X : Type} [Group X] {p e : ℕ} (h : IsPSL 3 p e X) :
-    Nat.card X * Nat.gcd 3 (p ^ e - 1) =
-      (p ^ e) ^ 3 * (((p ^ e) ^ 2 - 1) * ((p ^ e) ^ 3 - 1)) := by
-  have h1 := card_psl_mul_gcd (by norm_num) h
-  have : Finset.Icc 2 3 = {2, 3} := by decide
-  simpa [this] using h1
-
-theorem card_psu_three_mul {X : Type} [Group X] {p e : ℕ} (h : IsPSU 3 p e X) :
-    Nat.card X * Nat.gcd 3 (p ^ e + 1) =
-      (p ^ e) ^ 3 * (((p ^ e) ^ 2 - 1) * ((p ^ e) ^ 3 + 1)) :=
-  CFSG.Open.StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three h
-
 theorem card_psp_four {X : Type} [Group X] {e : ℕ} (h : IsPSp4 2 e X) :
     Nat.card X = (2 ^ e) ^ 4 * (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 4 - 1)) := by
   obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ := h
   have e'' : X ≃* StatedProj (StatedSp 2 K) := e'
-  have := CFSG.QuasithinUnique.Fin257.charP_two_of_card hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [Nat.card_congr e''.toEquiv, card_statedProj_statedSp_of_charTwo, hK]
   have hIcc : Finset.Icc 1 2 = {1, 2} := by decide
   rw [hIcc, Finset.prod_pair (by norm_num)]
@@ -142,7 +131,7 @@ theorem not_isSz
     exact Nat.mul_right_comm _ _ _
   have hodd : Odd n := ⟨a, by omega⟩
   have h3 : ¬ 3 ∣ CFSG.Open.ordSuzuki (2 ^ n) :=
-    CFSG.QuasithinUnique.Fin257.not_three_dvd_suzuki hodd
+    LocalAnalysis.UniquenessCase.UC22.MinDegLow.three_not_dvd_ordSuzuki_two_pow hodd
   rw [← hc] at h3
   rcases hN with h | h <;> rw [h] at h3 <;> omega
 
@@ -170,7 +159,7 @@ theorem not_psu_three_two {X : Type} [Group X] {n : ℕ} (h : IsPSU 3 2 n X)
 
 theorem psl_three_two_cases {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n) (h : IsPSL 3 2 n X) :
     Nat.card X ≠ 9999360 ∧ (Nat.card X = 20160 → n = 2) := by
-  have h1 := card_psl_three_mul h
+  have h1 := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' h
   have hg : Nat.gcd 3 (2 ^ n - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
   rcases Nat.lt_or_ge n 4 with hn4 | hn4
   · interval_cases n
@@ -215,7 +204,7 @@ theorem coprime_pow_gcd {p g : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hg : g ∣ 3
 theorem not_psl_three_odd {X : Type} [Group X] {p : ℕ} (hp2 : p ≠ 2) (h : IsPSL 3 p 1 X)
     (hN : BadOrder (Nat.card X)) : False := by
   have hpp : p.Prime := h.1.1
-  have h1 := card_psl_three_mul h
+  have h1 := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' h
   rw [pow_one] at h1
   rcases Nat.lt_or_ge p 5 with hp5 | hp5
   · have hp3 : p = 3 := by
@@ -315,3 +304,17 @@ theorem e22Cases_fam {Γ : Type} [Group Γ] {H T M K : Subgroup Γ} (h : E2.E22C
 end B69
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.L828N
+
+public theorem isSimpleGroup_of_isSp4Prime_828N {X : Type} [Group X] {n : ℕ}
+    (h : E2.IsSp4Prime n X) : IsSimpleGroup X := by
+  unfold E2.IsSp4Prime at h
+  split_ifs at h with hn
+  · obtain ⟨e⟩ := h
+    exact (MulEquiv.isSimpleGroup_congr e).mpr (alternatingGroup.isSimpleGroup (by simp))
+  · exact CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp X 2 2 n h
+
+end CFSG.Quasithin.H13.L828N

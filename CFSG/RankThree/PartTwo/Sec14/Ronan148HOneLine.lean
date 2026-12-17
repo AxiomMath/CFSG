@@ -7,6 +7,14 @@ import CFSG.RankThree.GroupTheory.CentralLineDetection
 import CFSG.RankThree.LocalRank.ThetaPlaneExactQuotients
 import CFSG.RankThree.GroupTheory.SteinbergBMCoprimeGeneration
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -35,13 +43,6 @@ open scoped Pointwise commutatorElement
 section General
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem normal_of_le_center {Z : Subgroup X} (hZ : Z ≤ Subgroup.center X) : Z.Normal :=
-  ⟨fun n hn g => by
-    have := Subgroup.mem_center_iff.mp (hZ hn) g
-    rw [this, mul_inv_cancel_right]
-    exact hn⟩
 
 omit [Finite X] in
 theorem centralizer_zpowers_sup_center (b : X) :
@@ -86,7 +87,7 @@ theorem isHyperplane_zpowers_sup_center {P : Subgroup X} (hP : Late.IsE27 P)
     have hbx : b ∈ Subgroup.zpowers x := heq ▸ Subgroup.mem_zpowers b
     exact Subgroup.zpowers_le.mpr hxZ hbx
   refine ⟨sup_le (Subgroup.zpowers_le.mpr hbP) hZP, ?_⟩
-  rw [CFSG.ComponentClassification.UnbalancedGS.ReciprocalFusion.card_sup_eq_mul_of_disjoint _ _
+  rw [lemma101_natCard_sup_eq_mul _ _
     ((Subgroup.center_le_centralizer _).trans (Subgroup.centralizer_le_normalizer _)) hdisj,
     hcb, hZ3, hP.2]
 
@@ -153,19 +154,6 @@ theorem eq_bot_or_eq_of_le_kleinFour {P c O : Subgroup X} (hc : IsKleinFour c) (
     interval_cases h : Nat.card O <;> simp_all
   exact Subgroup.eq_of_le_of_card_ge hOc (by rw [h4, h4'])
 
-omit [Finite X] in
-theorem map_subtype_le_normalizer {G : Subgroup X} {R S : Subgroup G}
-    (h : S ≤ Subgroup.normalizer (R : Set G)) :
-    S.map G.subtype ≤ Subgroup.normalizer ((R.map G.subtype : Subgroup X) : Set X) :=
-  (Subgroup.map_mono h).trans (Subgroup.le_normalizer_map _)
-
-omit [Finite X] in
-theorem mem_normalizer_commutator {A B : Subgroup X} {n : X}
-    (hA : n ∈ Subgroup.normalizer (A : Set X)) (hB : n ∈ Subgroup.normalizer (B : Set X)) :
-    n ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
 theorem thetaAlpha_le_of_invariant {P B c : Subgroup X} (hBP : B ≤ P)
     (hPab : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x) (hBcard : Nat.card B = 3 ^ 2)
     (hinv : ∀ R : Subgroup X, R ∈ invariantPiSubgroups ⊤ P (piCompl 3) → R ≤ c) :
@@ -193,14 +181,9 @@ theorem thetaAlpha_le_of_invariant {P B c : Subgroup X} (hBP : B ≤ P)
     · intro n hn
       have hnC : n ∈ Subgroup.centralizer ({b} : Set X) :=
         Subgroup.mem_centralizer_singleton_iff.mpr (hPab n hn b (hBP hb))
-      exact mem_normalizer_commutator (le_normalizer_inSubgroup_theta b hnC) (hPB hn)
+      exact mem_normalizer_commutator_of_mem (le_normalizer_inSubgroup_theta b hnC) (hPB hn)
   · refine hinv _ ⟨le_top, isPiSubgroup_of_not_dvd hT3, ?_⟩
     exact hPC.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hTle).mp hTn)
-
-omit [Finite X] in
-theorem subgroupOf_map_subtype_of_le {H G : Subgroup X} (h : H ≤ G) :
-    (H.subgroupOf G).map G.subtype = H := by
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr h]
 
 omit [Finite X] in
 theorem isE27_subgroupOf {P G : Subgroup X} (hP : Late.IsE27 P) (hPG : P ≤ G) :
@@ -210,19 +193,6 @@ theorem isE27_subgroupOf {P G : Subgroup X} (hP : Late.IsE27 P) (hPG : P ≤ G) 
     exact congrArg Subtype.val (hP.1.1.is_comm.comm ⟨((x : G) : X), x.2⟩ ⟨((y : G) : X), y.2⟩)
   · simpa using hP.1.2 (x : X) hx
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPG).toEquiv, hP.2]
-
-omit [Finite X] in
-theorem isElemAbelian_map_subtype {p : ℕ} {G : Subgroup X} {E : Subgroup G}
-    (hE : CFSG.Assembly.IsElemAbelian p E) : CFSG.Assembly.IsElemAbelian p (E.map G.subtype) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨u, hu, hux⟩ := Subgroup.mem_map.mp x.2
-    obtain ⟨v, hv, hvy⟩ := Subgroup.mem_map.mp y.2
-    apply Subtype.ext
-    change (x : X) * y = y * x
-    rw [← hux, ← hvy, ← map_mul, ← map_mul]
-    exact congrArg G.subtype (congrArg Subtype.val (hE.1.is_comm.comm (⟨u, hu⟩ : E) ⟨v, hv⟩))
-  · obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, hE.2 u hu, map_one]
 
 end General
 
@@ -234,7 +204,7 @@ theorem exists_faithful_component {H : Type} [Group H] [Finite H] {P Z B : Subgr
     (hα : thetaAlpha 3 B ≠ ⊥) :
     ∃ L ∈ thetaComponents 3 H, (∀ x ∈ P, (∀ l ∈ L, x * l = l * x) → x ∈ Z) ∧
       ¬ thetaAlpha 3 B ≤ Subgroup.centralizer (L : Set H) := by
-  have : Z.Normal := normal_of_le_center hZc
+  have : Z.Normal := normal_of_le_center' hZc
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hA : IsElementaryAbelian 3 P :=
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 P).mpr hP.1
@@ -242,7 +212,7 @@ theorem exists_faithful_component {H : Type} [Group H] [Finite H] {P Z B : Subgr
     ⟨⟨⟨fun x y => Subtype.ext (show (x : H) * y = y * x from congrArg (Subtype.val : P → H)
       (hP.1.1.is_comm.comm (⟨x, hBP x.2⟩ : P) ⟨y, hBP y.2⟩))⟩⟩, fun x hx => hP.1.2 x (hBP hx)⟩
   have hBcard : Nat.card B = 3 ^ 2 := by
-    have h := CFSG.ComponentClassification.UnbalancedGS.ReciprocalFusion.card_sup_eq_mul_of_disjoint
+    have h := lemma101_natCard_sup_eq_mul
       B Z (hZc.trans ((Subgroup.center_le_centralizer _).trans
         (Subgroup.centralizer_le_normalizer _))) (disjoint_iff.mpr hBZ)
     rw [hBZP, hP.2, hZ3] at h
@@ -371,7 +341,7 @@ theorem le_core_of_invariant {X : Type} [Group X] [Finite X] (hperf : Group.IsPe
     congrArg Subtype.val (hP.1.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   obtain ⟨B, hBP, hBZ, hBZP⟩ := exists_complement_of_isE27 hP hZP
   have hBcard : Nat.card B = 9 := by
-    have h := CFSG.ComponentClassification.UnbalancedGS.ReciprocalFusion.card_sup_eq_mul_of_disjoint
+    have h := lemma101_natCard_sup_eq_mul
       B (Subgroup.center X) ((Subgroup.center_le_centralizer _).trans
         (Subgroup.centralizer_le_normalizer _)) (disjoint_iff.mpr hBZ)
     rw [hBZP, hP.2, hZ3] at h
@@ -462,7 +432,7 @@ theorem kf148OneLineK_of_comp (hcomp : KF148OneLineComp) : KF148OneLineK := by
   have hZG : Subgroup.center X ≤ G := hZP.trans hPG
   obtain ⟨B, hBP, hBZ, hBZP⟩ := exists_complement_of_isE27 hP hZP
   have hBcard : Nat.card B = 9 := by
-    have h := CFSG.ComponentClassification.UnbalancedGS.ReciprocalFusion.card_sup_eq_mul_of_disjoint
+    have h := lemma101_natCard_sup_eq_mul
       B (Subgroup.center X) ((Subgroup.center_le_centralizer _).trans
         (Subgroup.centralizer_le_normalizer _)) (disjoint_iff.mpr hBZ)
     rw [hBZP, hP.2, hZ3] at h
@@ -502,7 +472,7 @@ theorem kf148OneLineK_of_comp (hcomp : KF148OneLineComp) : KF148OneLineK := by
     have hTXY : T.map G.subtype ≤ Y :=
       le_of_le_sup_of_not_dvd hPY hPpg (Subgroup.map_subtype_le T) hTX3
     have hGT : G ≤ Subgroup.normalizer ((T.map G.subtype : Subgroup X) : Set X) := by
-      have h := map_subtype_le_normalizer (R := T) (S := ⊤) (le_of_eq (Subgroup.normalizer_eq_top (H := T)).symm)
+      have h := map_subtype_le_normalizer (P := T) (M := ⊤) (le_of_eq (Subgroup.normalizer_eq_top (H := T)).symm)
       rwa [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
     have hle : T.map G.subtype ≤ pPrimeCoreOf 3 Y :=
       le_pPrimeCoreOf hTXY (hYG.trans hGT)
@@ -512,7 +482,7 @@ theorem kf148OneLineK_of_comp (hcomp : KF148OneLineComp) : KF148OneLineK := by
   have h8 : ∀ E : Subgroup ↥G, CFSG.Assembly.IsElemAbelian 2 E → Nat.card E ≤ 8 := by
     intro E hE
     rw [← Subgroup.card_map_of_injective G.subtype_injective]
-    exact card_le_eight_of_isTripleCover hT _ (isElemAbelian_map_subtype hE)
+    exact card_le_eight_of_isTripleCover hT _ (LocalAnalysis.GLTheoremA.H1017.isElemAbelian_map_subtype hE)
   have hnormG : ∀ L ∈ thetaComponents 3 ↥G, ∀ g : ↥G, g ∈ Subgroup.normalizer (L : Set ↥G) := by
     intro L hL g
     have hker : (MulAut.conj g).toMonoidHom.ker = ⊥ :=
@@ -530,7 +500,7 @@ theorem kf148OneLineK_of_comp (hcomp : KF148OneLineComp) : KF148OneLineK := by
       exact not_dvd_of_isPiSubgroup hR.2.1
     have hPR : P ≤ Subgroup.normalizer ((R.map G.subtype : Subgroup X) : Set X) := by
       have h := map_subtype_le_normalizer hR.2.2
-      rwa [subgroupOf_map_subtype_of_le hPG] at h
+      rwa [burnsideC56_fin_sub hPG] at h
     have hRY : R.map G.subtype ≤ Y :=
       le_of_le_sup_of_not_dvd hPY hPpg (Subgroup.map_subtype_le R) hR3
     have h := hstar _ hRY ⟨le_top, isPiSubgroup_of_not_dvd hR3, hPR⟩
@@ -546,7 +516,7 @@ theorem kf148OneLineK_of_comp (hcomp : KF148OneLineComp) : KF148OneLineK := by
       omega
     have hBH : B ⊓ H₀ ≠ ⊥ := by
       intro h
-      have hc := CFSG.ComponentClassification.UnbalancedGS.ReciprocalFusion.card_sup_eq_mul_of_disjoint
+      have hc := lemma101_natCard_sup_eq_mul
         B H₀ (fun x hx => Subgroup.centralizer_le_normalizer _
           (Subgroup.mem_centralizer_iff.mpr fun y hy => hPab y (hBP hy) x (hH₀P hx)))
         (disjoint_iff.mpr h)
@@ -582,7 +552,7 @@ theorem kf148OneLineK_of_comp (hcomp : KF148OneLineComp) : KF148OneLineK := by
     have hC'N : C' ≤ Subgroup.normalizer (c' : Set ↥G) := by
       intro g hg
       have hgX : (g : X) ∈ Subgroup.normalizer (c₀ : Set X) := by
-        obtain ⟨y, hy, q, hq, hyq⟩ := exists_mul_of_mem_sup hPY g.2
+        obtain ⟨y, hy, q, hq, hyq⟩ := linodd_mem_sup_decomp hPY g.2
         have hgb : (g : X) * b₀ = b₀ * g := by
           have := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hg)
           exact this
@@ -670,7 +640,7 @@ theorem kf148OneLineK_of_comp (hcomp : KF148OneLineComp) : KF148OneLineK := by
   have hc'ne : c' ≠ ⊥ := by
     intro h
     apply hc₀ne
-    rw [← subgroupOf_map_subtype_of_le (hc₀Y.trans hYG), ← hc'def, h, Subgroup.map_bot]
+    rw [← burnsideC56_fin_sub (hc₀Y.trans hYG), ← hc'def, h, Subgroup.map_bot]
   have hα : thetaAlpha 3 B' ≠ ⊥ := fun h => hc'ne (le_bot_iff.mp (h ▸ hcα))
   have hαc : thetaAlpha 3 B' ≤ c' := thetaAlpha_le_of_invariant hB'P' hP'ab hB'card hinv'
   obtain ⟨L, hL, hLker, hLcent⟩ := exists_faithful_component hP' hZ'P' hZ'c hZ'3 hB'P' hB'Z'
@@ -686,16 +656,16 @@ theorem kf148OneLineK_of_comp (hcomp : KF148OneLineComp) : KF148OneLineK := by
   have hθLX : aschbacherSolvableCore 3 ↥LX = ⊥ := by
     rw [← CFSG.RankThree.aschbacherSolvableCore_map_mulEquiv Nat.prime_three eL, hθL,
       Subgroup.map_bot]
-  have hLXp : Group.IsPerfect LX := isPerfect_of_mulEquiv eL hLp
+  have hLXp : Group.IsPerfect LX := isPerfect_of_equiv eL hLp
   have hLXq : IsQuasisimple (↥LX ⧸ aschbacherSolvableCore 3 ↥LX) :=
-    isQuasisimple_theta_of_mulEquiv eL hLq
+    Sec15.Sylow155R3.Thm90.isQuasisimple_thetaQuot_of_mulEquiv eL hLq
   have hLXY : LX ≤ Y := le_of_le_sup_of_isPerfect hPY hPpg (Subgroup.map_subtype_le L) hLXp
   have hPLX : P ≤ Subgroup.normalizer (LX : Set X) := by
-    have h := map_subtype_le_normalizer (R := L) (S := P') (fun x _ => hnormG L hL x)
-    rwa [subgroupOf_map_subtype_of_le hPG] at h
+    have h := map_subtype_le_normalizer (P := L) (M := P') (fun x _ => hnormG L hL x)
+    rwa [burnsideC56_fin_sub hPG] at h
   have hc₀LX : c₀ ≤ Subgroup.normalizer (LX : Set X) := by
-    have h := map_subtype_le_normalizer (R := L) (S := c') (fun x _ => hnormG L hL x)
-    rwa [subgroupOf_map_subtype_of_le (hc₀Y.trans hYG)] at h
+    have h := map_subtype_le_normalizer (P := L) (M := c') (fun x _ => hnormG L hL x)
+    rwa [burnsideC56_fin_sub (hc₀Y.trans hYG)] at h
   have hCPLX : ∀ x ∈ P, (∀ l ∈ LX, x * l = l * x) → x ∈ Subgroup.center X := by
     intro x hx hxl
     exact hLker ⟨x, hPG hx⟩ hx (fun l hl => Subtype.ext (hxl l ⟨l, hl, rfl⟩))

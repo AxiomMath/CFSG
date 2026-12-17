@@ -100,10 +100,10 @@ theorem IsConfig.exists_surjective_D_le [Finite G] (hR : IsRootClass R) (hiso : 
     obtain ⟨c1, c2, c3, c4⟩ := hX.nonadj i j hij h1 h2
     have hA := fun k => le_sup_left.trans (hle k)
     have hB := fun k => le_sup_right.trans (hle k)
-    exact ⟨(Sec13Restrict.commuting_subgroupOf_iff' (hA i) (hA j)).2 c1,
-      (Sec13Restrict.commuting_subgroupOf_iff' (hA i) (hB j)).2 c2,
-      (Sec13Restrict.commuting_subgroupOf_iff' (hB i) (hA j)).2 c3,
-      (Sec13Restrict.commuting_subgroupOf_iff' (hB i) (hB j)).2 c4⟩
+    exact ⟨(RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hA i) (hA j)).2 c1,
+      (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hA i) (hB j)).2 c2,
+      (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hB i) (hA j)).2 c3,
+      (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hB i) (hB j)).2 c4⟩
   have hnt : ∃ k, ∃ a ∈ (A k).subgroupOf L, a ≠ 1 := by
     obtain ⟨a, ha, ha1⟩ := hR.exists_ne_one (hX.memA ⟨0, by omega⟩)
     refine ⟨⟨0, by omega⟩, ⟨a, le_sup_left.trans (hle _) ha⟩, ha, fun h => ha1 ?_⟩
@@ -136,10 +136,10 @@ theorem IsConfig.exists_surjective_A_le [Finite G] (hR : IsRootClass R) (hiso : 
     obtain ⟨c1, c2, c3, c4⟩ := hX.nonadj i j hij h1 h2
     have hA := fun k => le_sup_left.trans (hle k)
     have hB := fun k => le_sup_right.trans (hle k)
-    exact ⟨(Sec13Restrict.commuting_subgroupOf_iff' (hA i) (hA j)).2 c1,
-      (Sec13Restrict.commuting_subgroupOf_iff' (hA i) (hB j)).2 c2,
-      (Sec13Restrict.commuting_subgroupOf_iff' (hB i) (hA j)).2 c3,
-      (Sec13Restrict.commuting_subgroupOf_iff' (hB i) (hB j)).2 c4⟩
+    exact ⟨(RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hA i) (hA j)).2 c1,
+      (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hA i) (hB j)).2 c2,
+      (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hB i) (hA j)).2 c3,
+      (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hB i) (hB j)).2 c4⟩
   have hnt : ∃ k, ∃ a ∈ (A k).subgroupOf L, a ≠ 1 := by
     obtain ⟨a, ha, ha1⟩ := hR.exists_ne_one (hX.memA ⟨0, by omega⟩)
     refine ⟨⟨0, by omega⟩, ⟨a, le_sup_left.trans (hle _) ha⟩, ha, fun h => ha1 ?_⟩

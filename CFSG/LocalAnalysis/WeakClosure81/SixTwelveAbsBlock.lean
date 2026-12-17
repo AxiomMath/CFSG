@@ -33,7 +33,7 @@ theorem exists_inner_of_fix {A B : Subgroup Y} (P : QuotPair A B) (h4 : 4 ≤ Na
   have hC1 : conjSubgroup c A ≠ ⊥ := by
     intro hbot
     have hcard : Nat.card (conjSubgroup c A) = Nat.card A :=
-      CFSG.RankThree.GF2n.card_conjSubgroup c A
+      RankThree.GF2n.Stroth80.natCard_conjSubgroup c A
     rw [hbot, Subgroup.card_bot] at hcard
     omega
   obtain ⟨-, hmod⟩ := P.models CFSG.CGT.T75N.benderCenterInput

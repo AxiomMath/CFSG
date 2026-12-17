@@ -30,7 +30,7 @@ private lemma l48bR_ker_iff {G : Type} [Group G] {B L : Subgroup G}
       rw [← hM.ker_eq, MonoidHom.mem_ker]
       rw [map_mul, map_inv, hM.conj b a, hb, one_mul, inv_one, mul_one, mul_inv_cancel]
     have hpoint : ∀ a : ↥L, (L.normalizerMonoidHom (Subgroup.inclusion hBL b)) a = a :=
-      fun a => ggB2der_eq_of_perfect hperf
+      fun a => eq_of_central_aut hperf
         (L.normalizerMonoidHom (Subgroup.inclusion hBL b)) hcenter a
     have hphi : L.normalizerMonoidHom (Subgroup.inclusion hBL b) = 1 :=
       MulEquiv.ext (fun a => by rw [hpoint a, MulAut.one_apply])

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Walter.Cited.HuppertBasic
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -13,11 +17,6 @@ open scoped Pointwise commutatorElement
 namespace Lem22
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem frattini_map_le (P : Subgroup G) : (frattini ↥P).map P.subtype ≤ P := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
 
 omit [Finite G] in
 theorem conj_mem_frattini {P : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (P : Set G))
@@ -52,7 +51,7 @@ theorem le_normalizer_frattini_sup (hPH : P ≤ H) (hHQ : H ≤ Subgroup.normali
   obtain ⟨q, hq, hqg⟩ := hfr g hg
   have hconjQ : ∀ x ∈ H, ∀ y ∈ Q, x * y * x⁻¹ ∈ Q := fun x hx y hy =>
     (Subgroup.mem_normalizer_iff.mp (hHQ hx) y).mp hy
-  refine Sec121Swap.mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   have hΦQ : (frattini ↥P).map P.subtype ≤ Subgroup.normalizer (Q : Set G) :=
     (frattini_map_le P).trans (hPH.trans hHQ)
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hΦQ] at hy
@@ -91,7 +90,7 @@ theorem mem_of_mem_frattini_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hPp : 
   have hfP : f ∈ P := frattini_map_le P hf
   obtain ⟨j, hj⟩ := hPp ⟨f, hfP⟩
   have hj' : f ^ p ^ j = 1 := by simpa using congrArg Subtype.val hj
-  obtain ⟨o', ho', he⟩ := A4.exists_pow_mul_eq ho (hΦQ hf) (p ^ j)
+  obtain ⟨o', ho', he⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow ho (hΦQ hf) (p ^ j)
   have hpow : (o * f) ^ p ^ j ∈ Q := by
     rw [he, hj', mul_one]
     exact ho'
@@ -190,7 +189,7 @@ theorem eq_of_le_normalizer_of_not_le (h331 : Stmt3_3_1) (hyp : Hyp1223 G T L V)
   have hnt' : n * t = x := hnt
   obtain ⟨k, hk⟩ := hPp ⟨x, hx⟩
   have hk' : x ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨n', hn', hpow⟩ := A4.exists_pow_mul_eq hn (hTS ht) (p ^ k)
+  obtain ⟨n', hn', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hn (hTS ht) (p ^ k)
   have htN : t ^ p ^ k ∈ N₂ := by
     have e : t ^ p ^ k = n'⁻¹ := by
       rw [hnt', hk'] at hpow
@@ -363,7 +362,7 @@ theorem exists_inv_conj_frattini (h331 : Stmt3_3_1) (hyp : Hyp1223 G T L V)
   have hTS : T ≤ Subgroup.normalizer ((S ⊔ Q : Subgroup G) : Set G) := by
     intro t ht
     have htH := hTH ht
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have hSQ : S ≤ Subgroup.normalizer (Q : Set G) := (hSP.trans hPH).trans hHO
     have hset := Subgroup.coe_mul_of_left_le_normalizer_right S Q hSQ
     rw [← SetLike.mem_coe, hset] at hy
@@ -473,7 +472,7 @@ theorem exists_inv_conj_frattini (h331 : Stmt3_3_1) (hyp : Hyp1223 G T L V)
       rw [e]
       exact Subgroup.mul_mem _ (hconjO x (hPH hx) _ (Subgroup.inv_mem _ hq)) hq
     set Y := Q ⊔ V with hY
-    have hYT : Y ≤ T := sup_le (pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow) hVT
+    have hYT : Y ≤ T := sup_le (F53Push.pCoreOf_le_of_sylow hmin.isSylow) hVT
     have hYp : IsPGroup 2 ↥Y := hmin.isSylow.2.1.to_le hYT
     have hYH : Y ≤ H := hYT.trans hTH
     have hPY : P ≤ Subgroup.normalizer (Y : Set G) := by
@@ -501,9 +500,9 @@ theorem exists_inv_conj_frattini (h331 : Stmt3_3_1) (hyp : Hyp1223 G T L V)
             rw [e]
             exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mul_mem _
               (hconjO x hxH _ hwv) (hxv x hx))) (Subgroup.mem_sup_right hvV)
-      exact Sec121Swap.mem_normalizer_of_conj_mem fun y hy => hmapY ⟨y, hy, rfl⟩
+      exact mem_normalizer_of_forall_conj_mem fun y hy => hmapY ⟨y, hy, rfl⟩
     have hTY : T ≤ Subgroup.normalizer (Y : Set G) := fun t ht =>
-      Lem21Post.mem_normalizer_sup (hHO (hTH ht)) (hTV ht)
+      mem_normalizer_sup_of_mem (hHO (hTH ht)) (hTV ht)
     have hHY : H ≤ Subgroup.normalizer (Y : Set G) := by
       rw [hHPT]
       exact sup_le hPY hTY

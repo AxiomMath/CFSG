@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec20.Item20Res11ProofPGroup
 import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2TypeDet
 import CFSG.LocalAnalysis.SeitzReduction.RankOneLinearData
 import CFSG.RankThree.PartTwo.Sec20.Item20Res11ProofKO3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -91,7 +93,7 @@ theorem range_eq_bot_of_not_dvd {K H : Type*} [Group K] [Group H] [Finite K]
       rw [hkv, ← map_pow]
       have : v ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
       rw [this, map_one]
-    rw [CFSG.RankThree.PartTwo.Sec20.Res11.eq_one_of_isPGroup_range f hr2]
+    rw [eq_one_of_isPGroup_range f hr2]
     exact MonoidHom.range_one
 
 theorem card_of_isL2 {X : Type} [Group X] {m : ℕ} (hX : UC22.IsL2 X m) (hm : 1 ≤ m) :
@@ -216,11 +218,6 @@ end Split
 
 section Act
 
-theorem card_GL_two_dvd {n : ℕ} (hn : n ≤ 4) : Nat.card (GL (Fin n) (ZMod 2)) ∣ 20160 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2)]
-  interval_cases n <;> simp [Fin.prod_univ_succ]
-
 private def conjOn {K H : Type*} [Group K] [Group H] (f : K →* H) (M : Subgroup H)
     (hM : ∀ k, ∀ x ∈ M, f k * x * (f k)⁻¹ ∈ M) : K →* MulAut M where
   toFun k :=
@@ -245,12 +242,12 @@ theorem conj_eq_of_elementary {K H : Type*} [Group K] [Finite K] [Group.IsPerfec
     by_contra h
     have : 2 ^ 5 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b : M => Subtype.ext (hMc a a.2 b b.2)) (fun a : M => Subtype.ext (by simpa using hM2 a a.2))
     hn
   have hAut : Nat.card (MulAut M) ∣ 20160 := by
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e]
-    exact card_GL_two_dvd hn4
+    exact binary_GL_small_card_dvd hn4
   have hr := range_eq_bot_of_not_dvd hS (conjOn f M hMn) (fun hd =>
     hnd (hd.trans ((Subgroup.card_subgroup_dvd_card _).trans hAut)))
   have hk : conjOn f M hMn k = 1 := by
@@ -313,7 +310,7 @@ theorem rep_eq_one_of_pCore_center {K : Type} [Group K] [Finite K] [Group.IsPerf
     rw [hg, MonoidHom.one_apply] at h1
     have h3 : (QuotientGroup.mk' (center (Module.End L V)ˣ)) (ρ.asGroupHom k) = 1 := h1
     rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h3
-  have h1 := CFSG.RankThree.PartTwo.Sec20.Res11.eq_one_of_commute_image ρ.asGroupHom
+  have h1 := eq_one_of_commute_image ρ.asGroupHom
     (fun a b => (Subgroup.mem_center_iff.mp (hφ b) (ρ.asGroupHom a)))
   refine MonoidHom.ext fun k => ?_
   have := congrArg Units.val (DFunLike.congr_fun h1 k)

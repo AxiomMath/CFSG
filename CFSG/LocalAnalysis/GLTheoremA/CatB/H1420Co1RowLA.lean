@@ -41,7 +41,6 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8140
@@ -80,7 +79,7 @@ theorem not_isChevSimple_of_card_suz (hb : LieOrderBridge) {T : Type} [Group T] 
   by_cases h2 : q = 2
   · subst h2
     exact I1416Rows.not_isChevSimple_two_of_card_suz hb hT
-  · exact not_isChevSimple_odd_of_card hb hT (by norm_num)
+  · exact not_chev_odd_of_card hb hT (by norm_num)
       (by simp only [Nat.primeFactorsList_ofNat]; decide +kernel) (by norm_num) (by norm_num)
       hq h2
 

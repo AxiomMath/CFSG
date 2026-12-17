@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.CaseAnalysis
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Nat.Choose.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -31,7 +33,7 @@ theorem mul_sq_lt_pow_of_three_le {n h : ℕ} (hn : 5 ≤ n) (hh : 3 ≤ h) : h 
     _ = n ^ h := h3
 
 theorem two_mul_sq_le_mul_choose_two {n : ℕ} (hn : 5 ≤ n) : 2 * n ^ 2 ≤ n * n.choose 2 := by
-  have hc := two_mul_choose_two n
+  have hc := HardMathSupport.Meierfrankenfeld.PSUScalar.two_mul_choose_two n
   set m := n - 5 with hm
   have hn' : n = m + 5 := by omega
   have hsub : m + 5 - 1 = m + 4 := by omega
@@ -48,15 +50,6 @@ theorem sq_le_mul_pred_add_choose_three {n : ℕ} (hn : 4 ≤ n) :
   rw [hn'] at hle ⊢
   rw [hsub]
   nlinarith
-
-theorem six_mul_choose_three (n : ℕ) : 6 * n.choose 3 = n * (n - 1) * (n - 2) := by
-  have h1 := Nat.descFactorial_eq_factorial_mul_choose n 3
-  have hf : Nat.factorial 3 = 6 := by decide
-  rw [hf] at h1
-  have h2 : n.descFactorial 3 = n * (n - 1) * (n - 2) := by
-    simp [Nat.descFactorial]
-    ring
-  exact h1.symm.trans h2
 
 theorem eq_six_three_of_choose_lt_sq {n j r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hrn : r ∣ n)
     (hrj : r ∣ j) (hj : 0 < j) (hjn : j < n) (hlt : n.choose j < n ^ 2) : n = 6 ∧ j = 3 := by

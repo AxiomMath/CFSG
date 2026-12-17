@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.CentricVCopies
 public import CFSG.CharacterTheory.Wreathed.SubgroupDihedralQuotient
 public import CFSG.GroupTheory.KleinFourAutomorphism
 public import CFSG.Permutation.FiveTransitive.CharacteristicAutomorphism
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public noncomputable section
 

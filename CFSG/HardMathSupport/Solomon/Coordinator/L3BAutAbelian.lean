@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.K72OutL3
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.Quasithin.Background.GoldschmidtListedSolv
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -23,16 +24,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 theorem isConjByGL_iff {F : Type} [Field F] (H : Subgroup (GL (Fin 3) F))
     (φ : MulAut (StatedProj H)) : IsConjByGL H φ ↔ IsConjByGL' H φ :=
   Iff.rfl
-
-theorem mem_statedSL_iff {n : ℕ} {F : Type} [Field F] {x : GL (Fin n) F} :
-    x ∈ StatedSL n F ↔ (x : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
-theorem mem_normalizer_statedSL {n : ℕ} {F : Type} [Field F] (A : GL (Fin n) F) :
-    A ∈ Subgroup.normalizer (StatedSL n F : Set (GL (Fin n) F)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [mem_statedSL_iff, mem_statedSL_iff, Units.val_mul, Units.val_mul, Matrix.det_units_conj]
 
 @[expose] noncomputable def psiPSL (F : Type) [Field F] :
     StatedProj (StatedSL 3 F) ≃* projectiveSL 3 F :=
@@ -53,7 +44,7 @@ theorem psiPSL_mk (F : Type) [Field F] (s : Matrix.SpecialLinearGroup (Fin 3) F)
 theorem isConjByGL_of_congr_eq_conjAut (F : Type) [Field F]
     (γ : MulAut (StatedProj (StatedSL 3 F))) (A : GL (Fin 3) F)
     (h : MulAut.congr (psiPSL F) γ = conjAut 3 F A) : IsConjByGL' (StatedSL 3 F) γ := by
-  refine ⟨A, mem_normalizer_statedSL A, fun x x' hx => ?_⟩
+  refine ⟨A, LocalAnalysis.GLTheoremA.S267.ModelGen.normalizer_statedSL A, fun x x' hx => ?_⟩
   obtain ⟨s, rfl⟩ := (specialLinearGroupEquivStatedSL 3 F).surjective x
   obtain ⟨s', rfl⟩ := (specialLinearGroupEquivStatedSL 3 F).surjective x'
   apply (psiPSL F).injective
@@ -190,7 +181,7 @@ theorem input7_autQuotAbelian_holds : LocalBalance.Lemma53Ns.Input7_AutQuotAbeli
       have hsolQ : Group.IsSolvable (Y ⧸ Subgroup.center Y) :=
         Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
       have hsolY : Group.IsSolvable Y :=
-        CFSG.Quasithin.isSolvable_of_ker_le_center (QuotientGroup.mk' (Subgroup.center Y))
+        isSolvable_of_ker_le_center (QuotientGroup.mk' (Subgroup.center Y))
           (by rw [QuotientGroup.ker_mk'])
       have : Group.IsPerfect Y := (Group.isPerfect_def (G := Y)).2 hY.1
       have : Nontrivial Y := by

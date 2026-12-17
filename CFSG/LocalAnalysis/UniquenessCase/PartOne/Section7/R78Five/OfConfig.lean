@@ -26,7 +26,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -49,7 +48,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 public import CFSG.Quasithin.Vol2.Ch11SecAVi2
 public import CFSG.Quasithin.Vol2.Ch11SecSFacts
 public import CFSG.Quasithin.Vol2.Ch11SecSSetup
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
 import CFSG.Blueprint.LieModelAPI
 import CFSG.GH74.Uniqueness.Lemma311
@@ -57,6 +55,7 @@ import CFSG.GH74.Uniqueness.Prop38
 import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
 import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 import CFSG.Models.Transport
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
 
 public section
 
@@ -173,7 +172,7 @@ theorem r7_8At5_of_config (hId : CFSG.AGLEmbedding.KFactSmallIdent)
   have hPH : P ≤ H := hPHM.trans inf_le_left
   obtain ⟨P', hP'eq, -⟩ := k.exists_sylow_map_of_isSylowOf hH hP
   have hX : CFSG.Open.IsKGroup (UC22.F07.QuotK7 k.p H) :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient'
+    Open.IsKGroup.quotient
       (CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.standing.kProper hH.ne_top)
       (CFSG.pPrimeCore k.p ↥H)
   rcases R78Five.quotient_rows hId hLie hCyc hIrr hT hM hp5 hX

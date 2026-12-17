@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.F7TwoInvL2OddUnipGen
 public import CFSG.Quasithin.Background.F7TwoInvAutWrap
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerAction
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CharacterTheory.PSL2Table.Basic
 
 public section
 
@@ -29,25 +33,6 @@ theorem invAutGen_of_unip_invariant {K : Type} [Field K] [Finite K]
   · rintro _ ⟨u, hu, rfl⟩
     refine ⟨φ u, hU u hu, ?_⟩
     simp [MulAut.conj_apply, map_mul, map_inv, hw]
-
-theorem odd_of_isOddPrimePower {q : ℕ} (hq : IsOddPrimePower q) : Odd q := by
-  obtain ⟨p, n, -, hp, -, h⟩ := hq
-  rw [h]
-  exact hp.pow
-
-theorem five_le_of_odd_of_three_lt {n : ℕ} (h : Odd n) (hn : 3 < n) : 5 ≤ n := by
-  obtain ⟨m, hm⟩ := h
-  omega
-
-theorem two_ne_zero_of_odd_natCard {K : Type} [Field K] [Finite K] (h : Odd (Nat.card K)) :
-    (2 : K) ≠ 0 := by
-  have := Fintype.ofFinite K
-  apply Ring.two_ne_zero
-  intro hc
-  have h1 := (FiniteField.even_card_iff_char_two (F := K)).mp hc
-  rw [← Nat.card_eq_fintype_card] at h1
-  have h2 := Nat.odd_iff.mp h
-  omega
 
 section Split
 
@@ -119,8 +104,8 @@ theorem pgl2InnerAutPSL2_S0_weyl :
 
 theorem invAutGen_pgl2_split_involution :
     InvAutGen (PSL2 K) (pgl2InnerAutPSL2 K hK hcard (pgl2S0 K)) := by
-  have hodd := odd_of_isOddPrimePower hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have hodd := GH74.GLS.IVK.odd_of_isOddPrimePower hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' hodd
   refine invAutGen_of_unip_invariant _ ?_ ?_ h2 (five_le_of_odd_of_three_lt hodd hcard) ?_ ?_
   · rw [← map_mul, pgl2S0_mul_self, map_one]
   · intro h1
@@ -145,16 +130,6 @@ section FieldAut
 
 variable {K : Type} [Field K]
 
-theorem psl2FieldAut_mk_unip (σ : K ≃+* K) (t : K) :
-    psl2FieldAut K σ (mk (unip t)) = mk (unip (σ t)) := by
-  rw [psl2FieldAut_apply]
-  change psl2RingEquiv σ (QuotientGroup.mk' (Subgroup.center SL(2, K)) (unip t)) = _
-  rw [psl2RingEquiv_mk]
-  change QuotientGroup.mk' (Subgroup.center SL(2, K)) (SpecialLinearGroup.map σ.toRingHom (unip t))
-    = QuotientGroup.mk' (Subgroup.center SL(2, K)) (unip (σ t))
-  congr 1
-  apply SL_ext <;> simp
-
 theorem psl2FieldAut_splitWeyl (σ : K ≃+* K) : psl2FieldAut K σ (splitWeyl K) = splitWeyl K := by
   rw [psl2FieldAut_apply]
   change psl2RingEquiv σ (QuotientGroup.mk' (Subgroup.center SL(2, K)) weyl) = _
@@ -162,20 +137,20 @@ theorem psl2FieldAut_splitWeyl (σ : K ≃+* K) : psl2FieldAut K σ (splitWeyl K
   change QuotientGroup.mk' (Subgroup.center SL(2, K)) (SpecialLinearGroup.map σ.toRingHom weyl)
     = QuotientGroup.mk' (Subgroup.center SL(2, K)) weyl
   congr 1
-  apply SL_ext <;> simp
+  apply SL_ext_entries <;> simp
 
 theorem invAutGen_psl2FieldAut [Finite K] (hK : IsOddPrimePower (Nat.card K))
     (hcard : 3 < Nat.card K) (σ : K ≃+* K) (hσ1 : σ ≠ 1) (hσ2 : σ * σ = 1) :
     InvAutGen (PSL2 K) (psl2FieldAut K σ) := by
-  have hodd := odd_of_isOddPrimePower hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have hodd := GH74.GLS.IVK.odd_of_isOddPrimePower hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' hodd
   refine invAutGen_of_unip_invariant _ ?_ ?_ h2 (five_le_of_odd_of_three_lt hodd hcard) ?_ ?_
   · rw [← map_mul, hσ2, map_one]
   · intro h1
     exact hσ1 (psl2FieldAut_injective K (h1.trans (map_one (psl2FieldAut K)).symm))
   · intro x hx
     obtain ⟨t, rfl⟩ := mem_unipotent_iff_exists_unip.mp hx
-    rw [psl2FieldAut_mk_unip]
+    rw [GH74.GLS.IVK.L2Borel.psl2FieldAut_mk_unip]
     exact mk_unip_mem_unipotent _
   · exact psl2FieldAut_splitWeyl σ
 

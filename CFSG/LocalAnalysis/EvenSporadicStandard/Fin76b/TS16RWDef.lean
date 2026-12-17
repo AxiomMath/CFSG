@@ -58,3 +58,11 @@ structure TabLab {M : Type*} [Group M] (W : Subgroup M) (lab : Nat → M) : Prop
   one : lab 0 = 1
 
 end CFSG.EvenSporadicStandard.Fin76b.W16
+
+end
+
+namespace CFSG.EvenSporadicStandard.Fin76b.W16
+
+public theorem eT_lt : eT < 32 := by decide
+
+end CFSG.EvenSporadicStandard.Fin76b.W16

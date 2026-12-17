@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.TwoSevenOddCore
 public import CFSG.LieType.Steinberg.CentralExt.SL2CentrallyClosed
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -155,7 +157,7 @@ theorem exists_coordinate_field [CharP F 2] {f : ℕ} (hf : 1 ≤ f) (hF : Nat.c
     calc h * translation F b * h⁻¹ * (h * translation F c * h⁻¹) =
         h * (translation F b * translation F c) * h⁻¹ := by group
       _ = h * (translation F c * translation F b) * h⁻¹ := by
-          rw [translation_mul_translation, translation_mul_translation, add_comm]
+          rw [AGLEmbedding.LieOut.translation_mul_translation, AGLEmbedding.LieOut.translation_mul_translation, add_comm]
       _ = h * translation F c * h⁻¹ * (h * translation F b * h⁻¹) := by group
   ·
     have hhE : h ∈ coordinateE F := coordinateD_le_E F (coordinateG_le_D F hh)
@@ -250,16 +252,6 @@ open CaseAAux
 open CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog (subfieldGImage)
 open CFSG.ComponentClassification.CatalogueBLinearTwoFixed (fixedField)
 
-theorem CaseAAux.card_map_of_injOn {X Y : Type*} [Group X] [Group Y] (φ : X →* Y) {S : Subgroup X}
-    (hS : ∀ x ∈ S, φ x = 1 → x = 1) : Nat.card (S.map φ) = Nat.card S := by
-  have hinj : Function.Injective (φ.comp S.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hS x x.2 hx)
-  calc Nat.card (S.map φ) = Nat.card (φ.comp S.subtype).range := by
-        rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    _ = Nat.card S := (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 namespace WData
 
 variable {G : Type} [Group G] {A : Subgroup G} {d : Datum A} {Vi : Subgroup G}
@@ -301,7 +293,7 @@ theorem card_Ltil {f' : ℕ} (hf : 3 ≤ f') {V₁ V₂ : Subgroup G}
     (w : WData d Vi (2 ^ f'))
     [Finite K] (D : LeviData A Vi K) (hKc : Nat.card K = 2 ^ f') :
     Nat.card (w.Ltil D.lev.range) = 2 ^ f' * ((2 ^ f') ^ 2 - 1) := by
-  rw [Ltil, card_map_of_injOn _ (w.projTil_injOn_Lbar hf hR hW hN D hKc),
+  rw [Ltil, card_map_of_ker _ (w.projTil_injOn_Lbar hf hR hW hN D hKc),
     Nat.card_congr (w.lbarEquiv D).toEquiv, CFSG.GorensteinWalter.sl2_card_formula, hKc]
 
 theorem exists_Ltil_mul_ne {f' : ℕ} (hf : 3 ≤ f') {V₁ V₂ : Subgroup G}
@@ -364,7 +356,7 @@ theorem commutator_Ebar [Finite K] [CharP K 2] (hK : 3 ≤ Nat.card K) (w : WDat
   have hLperf : ⁅w.Lbar D.lev.range, w.Lbar D.lev.range⁆ = w.Lbar D.lev.range := by
     obtain ⟨μ, hμ⟩ := exists_unit_ne_one (K := K) hK
     have hperf : commutator (Matrix.SpecialLinearGroup (Fin 2) K) = ⊤ :=
-      Matrix.SL2.commutator_eq_top μ.ne_zero (sq_ne_one_of_charTwo hμ)
+      Matrix.SL2.commutator_eq_top μ.ne_zero (unit_ne_one_sq hμ)
     rw [← w.range_levBar D, MonoidHom.range_eq_map, ← map_commutator, ← commutator_def, hperf]
   refine le_antisymm (commutator_le_left _ _) (normalClosure_le_normal ?_)
   intro x hx

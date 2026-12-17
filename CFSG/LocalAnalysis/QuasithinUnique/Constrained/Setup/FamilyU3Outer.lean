@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Cover
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyInnerAction
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

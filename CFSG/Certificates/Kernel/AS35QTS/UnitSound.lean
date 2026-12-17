@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.AS35QTS.LaneSound
 public import CFSG.Certificates.Kernel.F4M3BSound
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -43,7 +46,7 @@ theorem unitT_ofCd (z : Cd) : unitT bOps (ofCd z) = unitB z.m := by
 theorem unitT_lane {t c : Nat} (ht : t.testBit c = true) (X : PL Nat) :
     (unitT (natOps t) X).testBit c = unitT bOps (laneOf c X) := by
   simp only [unitT, isOne, isZero, bnot, hL, hH, dl, dh, pl, ph, col0, col1, col2, laneOf, mapP,
-    natOps, bOps, tb_land, tb_xor, ht]
+    natOps, bOps, tb_land, testBit_nxor, ht]
 
 theorem ind_testBit (c : Nat) : ∀ L : List Nat, (ind L).testBit c = decide (c ∈ L)
   | [] => by
@@ -56,9 +59,6 @@ theorem ind_testBit (c : Nat) : ∀ L : List Nat, (ind L).testBit c = decide (c 
     · subst h
       simp
     · simp [h, Ne.symm h]
-
-theorem and'_eq (a b : Bool) : _root_.Bool.and a b = (a && b) := by
-  cases a <;> cases b <;> rfl
 
 theorem allOnes_testBit (m c : Nat) : (Nat.sub (Nat.pow 2 m) 1).testBit c = decide (c < m) := by
   change (2 ^ m - 1).testBit c = _

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Lattice.SteinbergBIE6OrderFour
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -259,10 +260,6 @@ theorem e6G4_intCast_ne_zero (hp : 3 < p) {n : ℤ} (hn : n = 1 ∨ n = 2) : (n 
     rcases hn with rfl | rfl <;> exact (Int.le_of_dvd (by norm_num) h).trans (by norm_num)
   omega
 
-theorem e6G4_two_ne_zero (hp : 3 < p) : (2 : ZMod p) ≠ 0 := by
-  have h := e6G4_intCast_ne_zero hp (n := 2) (Or.inr rfl)
-  rwa [Int.cast_ofNat] at h
-
 theorem e6G4Eval_ne_zero (hp : 3 < p) {r : ZMod p} (hr : r ^ 2 + 1 = 0) {x : ℤ × ℤ}
     (hx : e6G4Norm x = 1 ∨ e6G4Norm x = 2) : e6G4Eval r x ≠ 0 := by
   intro h
@@ -320,7 +317,7 @@ theorem rootKernel_e6G4Z (hp : 3 < p) {r : ZMod p} (hr : r ^ 2 + 1 = 0) {a b : Z
 theorem exists_e6G4LineForm_eq_zero_iff (hp : 3 < p) {r : ZMod p} (hr : r ^ 2 + 1 = 0)
     (a b : ZMod p) : (∃ k : Fin 6, e6G4LineForm r a b k = 0) ↔
       b = 0 ∨ a = 0 ∨ b = a ∨ b = r * a ∨ b = (1 + r) * a ∨ 2 * b = (1 + r) * a := by
-  have h2 := e6G4_two_ne_zero hp
+  have h2 := natCast_ne_zero_of_two hp
   have h5 : (1 - r) * b - a = 0 ↔ 2 * b = (1 + r) * a := by
     constructor
     · intro h

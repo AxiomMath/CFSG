@@ -45,7 +45,7 @@ theorem fi23 : Finite SporadicName.Fi23.Group ∧
   have c := KB.card_le_step s1 <| KB.card_le_step s2 <| KB.card_le_step s3 <|
     KB.card_le_step s4 <| KB.card_le_step s5 <| KB.card_le_step s6 <| KB.card_le_step s7 <|
     KB.card_le_step s8 KB.card_bot_le
-  exact (KB.finite_card_le_of_route _ gens_eq (by norm_num) htop c).imp id
+  exact (KB.finite_card_le_of_route _ TauCeti.Sporadic.fi23Presentation_generatorCount (by norm_num) htop c).imp id
     fun h => h.trans (Nat.le_of_ble_eq_true rfl)
 
 end CertificateChecks.KernelBounds

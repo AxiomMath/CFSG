@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.M12.T1Basic
 public import CFSG.GF2Type.Aschbacher1976Full.WidthBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -90,20 +92,6 @@ theorem S36_ext_refl {H K : Type} [Group H] [Group K] (f : H →* K) (hf : Funct
     · right
       apply hf
       rw [e, h1]
-
-theorem S36_zpowers_two {G : Type} [Group G] {s x : G} (hs2 : s * s = 1) (hs1 : s ≠ 1)
-    (hx : x ∈ Subgroup.zpowers s) : x = 1 ∨ x = s := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hord : orderOf s = 2 := orderOf_eq_prime (by rw [sq]; exact hs2) hs1
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have hmod := zpow_mod_orderOf s k
-  rw [hord] at hmod
-  have hk : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases hk with h0 | h1
-  · left
-    rw [← hmod, h0, zpow_zero]
-  · right
-    rw [← hmod, h1, zpow_one]
 
 theorem S36_isExtraspecial_of_ext {G : Type} [Group G] [Finite G] {Q : Subgroup G} {z : G}
     (h : ExtraspecialAt Q z) : IsExtraspecialPGroup 2 ↥Q := by
@@ -224,14 +212,14 @@ theorem S36_ext_of_isExtraspecial {G : Type} [Group G] [Finite G] {Q : Subgroup 
   · have hqc : (⟨q, hq⟩ : ↥Q) ∈ Subgroup.center ↥Q :=
       Subgroup.mem_center_iff.2 (fun g => Subtype.ext (by
         simp only [Subgroup.coe_mul]; exact (hc g.1 g.2).symm))
-    exact S36_zpowers_two hs2 hs1 ((hsc _).1 hqc)
+    exact stepA_mem_zpowers_cases hs2 hs1 ((hsc _).1 hqc)
   · have h2 : (⟨q, hq⟩ : ↥Q) ^ 2 ∈ frattini ↥Q :=
-      CFSG.GF2Type.Aschbacher1976Full.Width.sq_mem_frattini_two hQ.1 _
+      LocalAnalysis.GLTheoremA.S2019.Three.sq_mem_frattini hQ.1 _
     rw [hQ.2.2.1] at h2
     have h3 : q * q ∈ Subgroup.zpowers s := by
       have := (hsc _).1 h2
       simpa [sq] using this
-    exact S36_zpowers_two hs2 hs1 h3
+    exact stepA_mem_zpowers_cases hs2 hs1 h3
   · obtain ⟨c, hc, hcval⟩ : ∃ c ∈ commutator ↥Q, (c : G) = q * y * q⁻¹ * y⁻¹ := by
       refine ⟨_, Subgroup.commutator_mem_commutator (Subgroup.mem_top (⟨q, hq⟩ : ↥Q))
         (Subgroup.mem_top (⟨y, hy⟩ : ↥Q)), ?_⟩
@@ -239,7 +227,7 @@ theorem S36_ext_of_isExtraspecial {G : Type} [Group G] [Finite G] {Q : Subgroup 
     rw [hQ.2.1] at hc
     have h4 := (hsc c).1 hc
     rw [hcval] at h4
-    exact S36_zpowers_two hs2 hs1 h4
+    exact stepA_mem_zpowers_cases hs2 hs1 h4
 
 end CFSG.RankThree.PartTwo.Sec21.FF84.S3
 

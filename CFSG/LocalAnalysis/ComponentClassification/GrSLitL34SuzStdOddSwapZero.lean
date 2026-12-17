@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddSwapA
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddSwapDefs
 public import CFSG.LocalAnalysis.ComponentClassification.Walter86.Asc75.L97Prep
 public import CFSG.GroupTheory.SupCommute
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -24,7 +25,7 @@ theorem le_centralizer_of_forall_map_conj_eq_of_l34SuzOdd (hS : L34SuzOddSetting
   have _ : u ∈ V ∧ u ≠ 1 := ⟨hu, hu1⟩
   intro v hv
   have hE := sup_zpowers_le_centralizer_inf_of_l34SuzOdd hS hD
-  have hvK : v ∈ centralizer (K : Set G) := (le_inf_iff.mp hE).2 (mem_sup_left hv)
+  have hvK : v ∈ centralizer (K : Set G) := (le_inf_iff.mp hE).2 (Subgroup.mem_sup_left hv)
   have hperf : Group.IsPerfect ↥P := by
     exact @Group.IsPerfect.ofSurjective ↥(P.subgroupOf (centralizer ({u} : Set G))) ↥P _ _
       (Subgroup.subgroupOfEquivOfLe hPu).toMonoidHom hcomp.1.1
@@ -62,7 +63,7 @@ theorem mem_centralizer_of_forall_map_conj_eq_of_l34SuzOdd (hS : L34SuzOddSettin
     exact hyV
   have hXmap : X.map (MulAut.conj y).toMonoidHom = X := by
     rw [CFSG.StandardSubgroupAPI.map_conj_eq_conjugate_inv,
-      CGT.PushingUpLit.CGT6.Nine7.conjugate_centralizer, hconjV]
+      OddStandard.ChengHeld.conjugate_centralizer, hconjV]
   have htV : t ∈ centralizer (V : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
@@ -73,7 +74,7 @@ theorem mem_centralizer_of_forall_map_conj_eq_of_l34SuzOdd (hS : L34SuzOddSettin
       ((Subgroup.centralizer_le_normalizer (V : Set G)) htV)
   have hXmapt : X.map (MulAut.conj t).toMonoidHom = X := by
     rw [CFSG.StandardSubgroupAPI.map_conj_eq_conjugate_inv,
-      CGT.PushingUpLit.CGT6.Nine7.conjugate_centralizer, hconjVt]
+      OddStandard.ChengHeld.conjugate_centralizer, hconjVt]
   have htX : t ∈ normalizer (X : Set G) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr hXmapt
   have ht2 : t ^ 2 = 1 := by
@@ -403,7 +404,7 @@ theorem false_of_nineSeven_of_l34SuzOdd (hS : L34SuzOddSetting A t) {u : G} (hu1
         rw [Subgroup.mem_center_iff]
         intro g
         have hg : g ∈ P := htop ▸ Subgroup.mem_top g
-        exact (CGT.PushingUpLit.CGT6.Nine7.mem_centralizer_single.mp (hPu hg)).symm
+        exact (sixK_mem_cent_iff.mp (hPu hg)).symm
       rw [hZ, Subgroup.mem_bot] at huZ
       exact hu1 huZ
 

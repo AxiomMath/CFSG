@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ReplacementProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -30,7 +31,7 @@ theorem ReplacementDatum.intersection_normalized {G : Type u} [Group G]
     {prime : ℕ} {normal abelian : Subgroup G} {element : G}
     (datum : ReplacementDatum prime normal abelian element) :
     replacementNormalizer normal abelian ≤ Subgroup.normalizer (replacementIntersection abelian element : Set G) :=
-  normalizes_inf_of_normalizes_both (replacementNormalizer normal abelian) abelian
+  SignalizerFunctor.Helpers.normalizer_inf_of_le (replacementNormalizer normal abelian) abelian
     (replacementConjugate abelian element) (replacementNormalizer_le_normalizer normal abelian) datum.conjugate_normalized
 
 theorem ReplacementDatum.subgroup_le_normalizer {G : Type u} [Group G]
@@ -46,7 +47,7 @@ theorem ReplacementDatum.subgroup_normalized {G : Type u} [Group G] [Finite G]
   have : normal.Normal := datum.normal_normal
   rw [datum.subgroup_eq_intersection_sup_normal_inf_join]
   exact (le_inf datum.intersection_normalized
-    (normalizes_inf_of_normalizes_both (replacementNormalizer normal abelian)
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le (replacementNormalizer normal abelian)
       (replacementJoin abelian element) normal datum.join_normalized
       (by rw [Subgroup.normalizer_eq_top]; exact le_top))).trans
     (Subgroup.inf_normalizer_le_normalizer_sup _ _)

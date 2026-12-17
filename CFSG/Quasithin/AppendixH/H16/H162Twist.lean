@@ -42,14 +42,9 @@ theorem conjSubg_zpowers {X : Type*} [Group X] (g x : X) :
   rw [conjSubg, MonoidHom.map_zpowers]
   congr 1
 
-theorem card_conjSubg {X : Type*} [Group X] (g : X) (A : Subgroup X) :
-    Nat.card ↥(conjSubg g A) = Nat.card ↥A := by
-  rw [conjSubg]
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem rk_conjSubg (g : S24) (A : Subgroup S24) : rk ↥(conjSubg g A) = rk ↥A := by
   unfold rk
-  rw [card_conjSubg]
+  rw [h165_card_conjSubg]
 
 theorem isE2k_conjSubg (k : ℕ) (g : S24) {A : Subgroup S24} (h : IsE2k k A) :
     IsE2k k (conjSubg g A) := by
@@ -59,7 +54,7 @@ theorem isE2k_conjSubg (k : ℕ) (g : S24) {A : Subgroup S24} (h : IsE2k k A) :
     rw [conjSubgroup] at h1
     simp only [inv_inv] at h1
     exact h1
-  · rw [card_conjSubg, hcard]
+  · rw [h165_card_conjSubg, hcard]
 
 theorem inf_centralizer_conj {τ : S24} (hτ : τ ∈ M24g) (z : S24) :
     M24g ⊓ Subgroup.centralizer ({τ⁻¹ * z * τ} : Set S24) =
@@ -88,7 +83,7 @@ theorem inf_centralizer_conj {τ : S24} (hτ : τ ∈ M24g) (z : S24) :
 
 variable (ρ : ↥M24g →* MulAut V) (ρ' : ↥M24g →* MulAut W) (e : V ≃* W) (τ : ↥M24g)
 
-private theorem mem_cenM_aux
+public theorem mem_cenM_aux
     (hcongr : ∀ γ : ↥M24g, congrHom e (ρ γ) = ρ' (τ⁻¹ * γ * τ)) (U : Subgroup V) (γ : ↥M24g) :
     γ ∈ cenM ρ U ↔ τ⁻¹ * γ * τ ∈ cenM ρ' (U.map e.toMonoidHom) := by
   rw [cenM, Subgroup.mem_comap, mem_centSub, cenM, Subgroup.mem_comap, mem_centSub]
@@ -131,11 +126,6 @@ theorem cenMS_twist
     · rw [show (τ : S24) = M24g.subtype τ from rfl] at hγ'x
       simp only [map_mul, map_inv, hγ'x]
       group
-
-theorem mem_cenM_twist
-    (hcongr : ∀ γ : ↥M24g, congrHom e (ρ γ) = ρ' (τ⁻¹ * γ * τ)) (U : Subgroup V) (γ : ↥M24g) :
-    γ ∈ cenM ρ U ↔ τ⁻¹ * γ * τ ∈ cenM ρ' (U.map e.toMonoidHom) :=
-  mem_cenM_aux ρ ρ' e τ hcongr U γ
 
 theorem H162Z_of_twist
     (hcongr : ∀ γ : ↥M24g, congrHom e (ρ γ) = ρ' (τ⁻¹ * γ * τ))
@@ -201,7 +191,7 @@ theorem H162Z_of_twist
     rw [← hQ x]
     exact h3b (e x) hx'
   · ext γ
-    rw [mem_cenM_twist ρ ρ' e τ hcongr Wz γ, hWz, h5, Subgroup.mem_subgroupOf,
+    rw [mem_cenM_aux ρ ρ' e τ hcongr Wz γ, hWz, h5, Subgroup.mem_subgroupOf,
       Subgroup.mem_subgroupOf,
       show (↑(τ⁻¹ * γ * τ) : S24) = (τ : S24)⁻¹ * (γ : S24) * (τ : S24) by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv],

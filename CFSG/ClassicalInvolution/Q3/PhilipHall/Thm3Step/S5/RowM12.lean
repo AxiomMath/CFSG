@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.RowsBasic
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverLift
 public import Certificates.Certificate516002
+import CFSG.Walter.W67.W2Lemma26C
 
 public section
 
@@ -157,7 +158,7 @@ theorem false_of_m12_lift
     rw [CFSG.Sporadic.Schreier.m12_center_eq_bot', Subgroup.mem_bot] at h1
     exact h1
   have hLq : CFSG.Assembly.IsQuasisimple (G ⧸ Q₀) := by
-    refine ⟨commutator_eq_top_of_surjective mk (QuotientGroup.mk'_surjective Q₀) hperf, ?_⟩
+    refine ⟨HardMathSupport.Cooperstein.Coordinator.StarAux.commutator_eq_top_of_surjective mk (QuotientGroup.mk'_surjective Q₀) hperf, ?_⟩
     have : IsSimpleGroup NativeSporadic.M12 := CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
     exact (QuotientGroup.liftEquiv (Subgroup.center (G ⧸ Q₀)) hπLs
       (hZ.trans hkerL.symm)).isSimpleGroup

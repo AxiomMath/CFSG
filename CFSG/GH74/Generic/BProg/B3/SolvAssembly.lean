@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B3.SolvStabNbhd
 public import CFSG.GH74.Generic.BProg.B3.SolvStab
 public import CFSG.GH74.Generic.BProg.B1.Nontriv
 public import CFSG.GH74.Generic.BProg.B1.ThetaPrime
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +35,7 @@ theorem solvAdm_dichotomy [Finite G] (h101 : Prop10_1Stmt) (hyp : Hyp2 G) {x y :
   have hD := isElementaryAbelian_closure_pair hxy hx2 hy2
   have hEC : E ≤ centralizer ((closure ({x, y} : Set G) : Subgroup G) : Set G) := by
     intro e he
-    rw [centralizer_closure_pair]
+    rw [centralizer_closure_pair_eq_inf]
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · exact h.setup.E_le he
     · exact Subgroup.mem_centralizer_singleton_iff.2 (h.centE e he)

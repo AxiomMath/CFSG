@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch3zXLev
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319Sl2
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,23 +33,6 @@ theorem perm_eq_one_of_conj_fix {m : ℕ} (p : Fin m) (σ : Equiv.Perm (Fin m))
     rw [h3, Equiv.swap_apply_left]
     rfl
 
-theorem perm_eq_one_of_central {m : ℕ} (hm : 3 ≤ m) (σ : Equiv.Perm (Fin m))
-    (h : ∀ τ : Equiv.Perm (Fin m), τ * σ = σ * τ) : σ = 1 := by
-  refine Equiv.ext fun i => ?_
-  by_contra hne
-  obtain ⟨j, hj⟩ : ∃ j : Fin m, j ≠ i ∧ j ≠ σ i := by
-    have hlt : ({i, σ i} : Finset (Fin m)).card < (Finset.univ : Finset (Fin m)).card := by
-      have := Finset.card_le_two (a := i) (b := σ i)
-      rw [Finset.card_univ, Fintype.card_fin]
-      omega
-    obtain ⟨j, -, hj⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-    exact ⟨j, fun h' => hj (by simp [h']), fun h' => hj (by simp [h'])⟩
-  have h1 := congrArg (fun f : Equiv.Perm (Fin m) => f i) (h (Equiv.swap i j))
-  simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_left] at h1
-  have hne' : σ i ≠ i := by simpa using hne
-  rw [Equiv.swap_apply_of_ne_of_ne hne' (Ne.symm hj.2)] at h1
-  exact hj.1 (σ.injective (by simpa using h1.symm))
-
 theorem sym_block_core_bot {Γ : Type*} [Group Γ] {H M E : Subgroup Γ} {m : ℕ}
     (θ : ↥H ≃* Equiv.Perm (Fin m)) (p : Fin m)
     (hM : ∀ x : ↥H, (x : Γ) ∈ M → θ x ∈ MulAction.stabilizer (Equiv.Perm (Fin m)) p)
@@ -68,7 +53,7 @@ theorem sym_block_core_bot {Γ : Type*} [Group Γ] {H M E : Subgroup Γ} {m : �
 theorem sym_block_center_bot {Γ : Type*} [Group Γ] {H : Subgroup Γ} {m : ℕ} (hm : 3 ≤ m)
     (θ : ↥H ≃* Equiv.Perm (Fin m)) {x : Γ} (hxH : x ∈ H) (hx : ∀ g ∈ H, g * x = x * g) : x = 1 := by
   have h1 : θ ⟨x, hxH⟩ = 1 := by
-    refine perm_eq_one_of_central hm _ fun τ => ?_
+    refine perm_central_eq_one hm _ fun τ => ?_
     have := hx (θ.symm τ : Γ) (θ.symm τ).2
     have h2 : θ.symm τ * ⟨x, hxH⟩ = ⟨x, hxH⟩ * θ.symm τ := Subtype.ext this
     have h3 := congrArg θ h2
@@ -195,7 +180,7 @@ theorem BlkCtx.ffJ_le_normalizer_block (h : BlkCtx X T M 𝓗) {H : Subgroup (Mu
   by_cases hne : H' = H
   · subst hne
     exact Subgroup.le_normalizer hx
-  · refine B6.mem_normalizer_of_forall_mem (fun y hy => ?_) (fun y hy => ?_)
+  · refine r5e_mem_normalizer_of_conj (fun y hy => ?_) (fun y hy => ?_)
     · have := h.comm_of_ne hH' hH hne hx hy
       rw [this, mul_inv_cancel_right]
       exact hy
@@ -208,7 +193,7 @@ theorem BlkCtx.block_props (h : BlkCtx X T M 𝓗) {H : Subgroup (MulAut V)} (hH
     (∀ x ∈ H, (∀ g ∈ H, g * x = x * g) → x = 1) ∧
     (∀ x ∈ H, (∀ v ∈ commV H, x v = v) → x = 1) := by
   have hUinv : ∀ h' ∈ H, ∀ u ∈ commV H, h' u ∈ commV H := fun _ hx _ hu =>
-    apply_mem_commV_of_mem hx hu
+    CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hx hu
   rcases h.types H hH with ⟨e, he1, hbin, hM⟩ | ⟨k, hk1, π, hreal, hM⟩
   · have hZ : commV H ⊓ fixV (ffJ X) = ⊥ := by rw [h.fixV_ffJ, inf_bot_eq]
     rw [hZ] at hbin
@@ -228,7 +213,7 @@ theorem BlkCtx.block_props (h : BlkCtx X T M 𝓗) {H : Subgroup (MulAut V)} (hH
         have hfix : ∀ y ∈ T ⊓ H, x * y * x⁻¹ = y := fun y hy => by
           have := hxc y hy.2
           rw [← this]; group
-        refine B6.mem_normalizer_of_forall_mem (fun y hy => ?_) (fun y hy => ?_)
+        refine r5e_mem_normalizer_of_conj (fun y hy => ?_) (fun y hy => ?_)
         · rw [hfix y hy]; exact hy
         · have : x⁻¹ * y * x = y := by
             have := hfix y hy
@@ -354,11 +339,11 @@ theorem BlkCtx.kerIn_eq_bot (h : BlkCtx X T M 𝓗) (hO : pCoreOf 2 X = ⊥) : k
           rintro z₁ z₂ ⟨k₁, hk₁, h₁⟩ ⟨k₂, hk₂, h₂⟩
           refine ⟨k₁ * k₂, H.mul_mem hk₁ hk₂, fun w hw => ?_⟩
           show z₁ (z₂ w) = k₁ (k₂ w)
-          rw [h₂ w hw, h₁ _ (apply_mem_commV_of_mem hk₂ hw)]
+          rw [h₂ w hw, h₁ _ (CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hk₂ hw)]
         inv_mem' := by
           rintro z ⟨k, hk, hz⟩
           refine ⟨k⁻¹, H.inv_mem hk, fun w hw => ?_⟩
-          have hkw : k⁻¹ w ∈ commV H := apply_mem_commV_of_mem (H.inv_mem hk) hw
+          have hkw : k⁻¹ w ∈ commV H := CGT.PushingUpLit.BHS5.map_mem_commV_of_mem (H.inv_mem hk) hw
           have h1 : z (k⁻¹ w) = w := by rw [hz _ hkw]; simp
           have h2 : z⁻¹ w = k⁻¹ w := by
             have := congrArg (fun u => z⁻¹ u) h1
@@ -385,9 +370,9 @@ theorem BlkCtx.kerIn_eq_bot (h : BlkCtx X T M 𝓗) (hO : pCoreOf 2 X = ⊥) : k
           have h1 : y (g u) = g (y u) := by
             have := congrArg (fun z : MulAut V => z u) hyg
             simpa [MulAut.mul_apply] using this
-          rw [← hyk _ (apply_mem_commV_of_mem hg hu), h1, hyk _ hu]
-        have ha : k⁻¹ w ∈ commV H := apply_mem_commV_of_mem (H.inv_mem hk) hw
-        have hb : g⁻¹ (k⁻¹ w) ∈ commV H := apply_mem_commV_of_mem (H.inv_mem hg) ha
+          rw [← hyk _ (CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hg hu), h1, hyk _ hu]
+        have ha : k⁻¹ w ∈ commV H := CGT.PushingUpLit.BHS5.map_mem_commV_of_mem (H.inv_mem hk) hw
+        have hb : g⁻¹ (k⁻¹ w) ∈ commV H := CGT.PushingUpLit.BHS5.map_mem_commV_of_mem (H.inv_mem hg) ha
         show (g * k * g⁻¹ * k⁻¹) w = w
         simp only [MulAut.mul_apply]
         rw [← hcm _ hb]

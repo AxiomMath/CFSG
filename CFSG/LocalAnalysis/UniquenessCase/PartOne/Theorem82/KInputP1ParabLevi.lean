@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL3
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1ParabBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists lemma_1_2_4_unique
   lemma_1_2_4_existsUnique normal_conjClosure_of_pCoreOf_ne_bot
 open scoped commutatorElement
-
-theorem isPGroup_ker_comp_equiv {A B C : Type*} [Group A] [Group B] [Group C] (ψ : A ≃* B)
-    (f : B →* C) (hf : IsPGroup 2 f.ker) : IsPGroup 2 (f.comp ψ.toMonoidHom).ker := by
-  intro x
-  obtain ⟨k, hk⟩ := hf ⟨ψ x.1, x.2⟩
-  refine ⟨k, Subtype.ext (ψ.injective ?_)⟩
-  have h1 : (ψ x.1) ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  change ψ (x.1 ^ 2 ^ k) = ψ 1
-  rw [map_pow, map_one]
-  exact h1
 
 section Levi
 

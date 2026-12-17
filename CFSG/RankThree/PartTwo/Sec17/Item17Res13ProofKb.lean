@@ -66,7 +66,7 @@ theorem delta_le_of_conj_le
   have hAb : A ≤ Subgroup.centralizer ({b} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (h.toSec13Data.commute ha hb.1)
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) :=
-    (Late.le_normalizer_inf hAK (hAb.trans Subgroup.le_normalizer)).trans
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAK (hAb.trans Subgroup.le_normalizer)).trans
       (CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf_normalizer_contains _)
   have hJQ : J ∈ scriptQ A (lB A) := mem_scriptQ_of_le hXQ (hJK.trans hKX) hAJ
   have hn2 : CFSG.Blueprint.SuzukiModel (↥K ⧸ CFSG.pCore 2 ↥K) 2 n :=
@@ -143,19 +143,19 @@ theorem delta_le_of_conj_le
   have hQE : Q ≤ Subgroup.normalizer (E : Set G) := hQD.trans hDE
   have hHinv : Q ⊔ E ∈ invariantPiSubgroups ⊤ A (piCompl 3) :=
     ⟨le_top, isPiSubgroup_piCompl_sup hQ.1.1.2.1 hEinv.2.1 hQE,
-      Sec14.le_normalizer_sup hQ.1.1.2.2 hAE⟩
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hQ.1.1.2.2 hAE⟩
   have hHQ : Q ⊔ E ∈ scriptQ A (lB A) := by
     have := delta_mem_scriptQ hA h146 hHinv
     rwa [le_antisymm (delta_le _)
       (sup_le (le_delta hQ.1 le_sup_left) (le_delta hEQ le_sup_right))] at this
-  have hfr := le_sup_inf_normalizer (H := Q ⊔ E) le_sup_right
+  have hfr := LocalAnalysis.RankThreeUC.AGL81C.frattini_le_sup_normalizer (H := Q ⊔ E) le_sup_right
     (sup_le hQE Subgroup.le_normalizer) hT'syl
   have hAN : A ≤ Subgroup.normalizer
       ((Subgroup.normalizer (T' : Set G) : Subgroup G) : Set G) :=
     hTA.trans Subgroup.le_normalizer
   have hHNT : (Q ⊔ E) ⊓ Subgroup.normalizer (T' : Set G) ≤
       delta A (lB A) (Subgroup.normalizer (T' : Set G)) :=
-    le_delta (mem_scriptQ_of_le hHQ inf_le_left (Late.le_normalizer_inf hHQ.1.2.2 hAN))
+    le_delta (mem_scriptQ_of_le hHQ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hHQ.1.2.2 hAN))
       inf_le_right
   exact (le_sup_left.trans hfr).trans (sup_le hEM (hHNT.trans hNT))
 

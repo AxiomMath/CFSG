@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.K1R.SporBase
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicLarge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -120,7 +121,7 @@ theorem m_innerKernel :
   intro D _ _ hD hs n hn K _ _ hK α hα hin S hSα hSn hSK _
   obtain ⟨t, ht, rfl, hcomp, -, -, hcard, hZ⟩ := innerRoot_setup hD hn hK hα hin hSα hSn hSK
   have hCt : (MulAut.conj t).toMonoidHom.eqLocus (MonoidHom.id D) = centralizer ({t} : Set D) :=
-    Sporadic.eqLocus_conj t
+    eqLocus_conj t
   have hSt : S ≤ centralizer ({t} : Set D) := hCt ▸ hSα
   have h2 := CFSG.ComponentClassification.CatLeafProof.monsterLocalComponentsInput D hD hs t ht
     (S.subgroupOf (centralizer ({t} : Set D))) hcomp

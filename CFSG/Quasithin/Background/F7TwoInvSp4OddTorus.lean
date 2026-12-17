@@ -114,12 +114,6 @@ theorem jElt_inv : (jElt : antiSp K)⁻¹ = jElt :=
 theorem jElt_mul_self : (jElt : antiSp K) * jElt = 1 :=
   antiSp_ext minorJ_mul_self
 
-theorem minorMap_minorJ [CharP K 2] : minorMap (minorJ K) = minorJ K := by
-  have h1 : (-1 : K) = 1 := CharTwo.neg_eq 1
-  ext A B
-  fin_cases A <;> fin_cases B <;> simp [minorMap_apply, minorIdx_zero, minorIdx_one, minorIdx_two,
-    minorIdx_three, minorJ_apply, h1]
-
 theorem eta_jElt [CharP K 2] [Finite K] (m : ℕ) :
     (minorAut K ^ (2 * m + 1)) jElt = jElt := by
   refine antiSp_ext ?_

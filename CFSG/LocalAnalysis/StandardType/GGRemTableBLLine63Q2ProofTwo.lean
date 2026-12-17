@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63Q2ProofLayer
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63Q2ProofRed
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineL2Remainder
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUCoverOdd
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -187,7 +189,7 @@ theorem le_of_frame_two (hKd : UnitaryFieldData 2 1 K) (hpq : 3 ∣ 2 ^ 1 + 1)
   set ψ := ggQuotHom θ with hψ
   have hψker : IsPGroup 2 ψ.ker := by rw [ker_ggQuotHom θ]; exact hZ2
   have hΦp : IsPGroup 3 Φ.range :=
-    (isPGroup_three_of_isElemAbelian hTab).of_surjective Φ.rangeRestrict
+    (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hTab).of_surjective Φ.rangeRestrict
       Φ.rangeRestrict_surjective
   obtain ⟨S, -, hS3, hSmap, hSinj⟩ := exists_sylow_lift ψ hψker hΦp
     (fun y _ => ggQuotHom_surjective θ y) (B := ⊥) IsPGroup.of_bot (by simp)
@@ -237,7 +239,7 @@ theorem le_of_frame_two (hKd : UnitaryFieldData 2 1 K) (hpq : 3 ∣ 2 ^ 1 + 1)
       have h := hcz.mul_pow 3
       rw [← e, htb3, hS3' t ht, one_mul] at h
       exact h.symm
-    exact (inv_mul_eq_one.mp (eq_one_of_cube hZ2 hz hz3)).symm
+    exact (inv_mul_eq_one.mp (eq_one_of_pow_three hZ2 hz hz3)).symm
   set S' : Subgroup G := S.map L.subtype with hS'
   have hS'le : S' ≤ Bs := by
     rintro _ ⟨t, ht, rfl⟩
@@ -245,7 +247,7 @@ theorem le_of_frame_two (hKd : UnitaryFieldData 2 1 K) (hpq : 3 ∣ 2 ^ 1 + 1)
     · rw [Subgroup.mem_centralizer_iff]
       intro b hb
       have h := congrArg Subtype.val (hcent t ht b hb)
-      rw [normalizerMonoidHom_coe L ⟨b, hBN hb⟩ t] at h
+      rw [nmh_coe L ⟨b, hBN hb⟩ t] at h
       show b * (t : G) = (t : G) * b
       calc b * (t : G) = b * t * b⁻¹ * b := by group
         _ = (t : G) * b := by rw [h]
@@ -440,7 +442,7 @@ theorem stepTwo_two
         TableBUD.mem_primeFormUnitary_of_pow_eq_one hKd hpq (by norm_num)
           (TableBUD.mem_guSet_of_mem_primeFormUnitary hKd hyu) (c := (c : K))
           (by rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar,
-            TableBUD.scalar_mul_eq_smul]) hc
+            scalar_mul_eq_smul_mat]) hc
       have hy''A : TableB.projConj (unitarySU 2 1 K 6) ⟨GeneralLinearGroup.scalar (Fin 6) c * y',
           hy''N⟩ ∈ Ab := by
         have : (⟨GeneralLinearGroup.scalar (Fin 6) c * y', hy''N⟩ :

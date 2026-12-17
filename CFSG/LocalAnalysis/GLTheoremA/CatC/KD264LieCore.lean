@@ -33,7 +33,7 @@ theorem glaPLayer_inf_centralizer_anti {p : ℕ} (hp : p.Prime) (hLB : LBalanceA
     (le_inf hFK (hFF'.trans Subgroup.le_normalizer)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hsupK : CFSG.Open.IsKGroup ↥((K ⊓ Subgroup.centralizer (F' : Set Y)) ⊔ F) :=
-    CFSG.LocalAnalysis.GLTheoremA.chevTools_isKGroup_sup hp hXK hXN hFp
+    chevTools_isKGroup_sup_of_prime hp hXK hXN hFp
   have h := CFSG.LocalAnalysis.GLTheoremA.glaPLayer_inf_centralizer_le hp hLB hsupK hFp hXN
   rwa [inf_assoc, inf_eq_right.2 hC] at h
 
@@ -47,8 +47,8 @@ theorem kd264_goal_of_good {p : ℕ} (hp : p.Prime) (hLB : LBalanceAt Y p)
       K ⊓ Subgroup.centralizer
           ((F ⊔ (B ⊓ Subgroup.centralizer (K : Set Y)) : Subgroup Y) : Set Y) =
         K ⊓ Subgroup.centralizer (F : Set Y) := by
-  have hFel : IsElemAbelian p F := isElemAbelian_mono hB hFB
-  have hFp : IsPGroup p F := isPGroup_of_isElemAbelian hFel
+  have hFel : IsElemAbelian p F := MovingAround.l1110_isElemAbelian_of_le hB hFB
+  have hFp : IsPGroup p F := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFel
   have := hKn
   have hFBn : F ≤ Subgroup.normalizer (K : Set Y) := by
     rw [Subgroup.normalizer_eq_top]
@@ -59,12 +59,12 @@ theorem kd264_goal_of_good {p : ℕ} (hp : p.Prime) (hLB : LBalanceAt Y p)
   have hEF : E ≤ F := Subgroup.map_subtype_le _
   have hEcard : Nat.card E = p ^ 3 := by
     rw [hEdef, Subgroup.card_map_of_injective F.subtype_injective, hHcard]
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hFel hEF
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hFel hEF
   have hFE : F ≤ Subgroup.centralizer (E : Set Y) := by
     intro f hf
     rw [Subgroup.mem_centralizer_iff]
     intro e he
-    exact isElemAbelian_commute hFel (hEF he) hf
+    exact RankThreeUC.S15.tiPair_comm hFel (hEF he) hf
   have hanti := glaPLayer_inf_centralizer_anti hp hLB hK hEF hFE hFp hFBn
   have hgoodE : GLAPLayer p (K ⊓ Subgroup.centralizer (E : Set Y)) ≠ ⊥ := by
     intro hbot
@@ -86,15 +86,15 @@ theorem kd264_of_card_centralizer {p : ℕ} (hp : p.Prime) {K B : Subgroup Y}
     ∃ E : Subgroup Y, E ≤ B ∧ IsElemAbelian p E ∧ Nat.card E = p ^ 3 ∧
       GLAPLayer p (K ⊓ Subgroup.centralizer (E : Set Y)) ≠ ⊥ := by
   set C : Subgroup Y := B ⊓ Subgroup.centralizer (K : Set Y) with hCdef
-  have hCel : IsElemAbelian p C := isElemAbelian_mono hB inf_le_left
-  have hCp : IsPGroup p C := isPGroup_of_isElemAbelian hCel
+  have hCel : IsElemAbelian p C := MovingAround.l1110_isElemAbelian_of_le hB inf_le_left
+  have hCp : IsPGroup p C := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hCel
   obtain ⟨H, hHcard⟩ := Sylow.exists_subgroup_card_pow_prime_of_le_card (G := ↥C) hp hCp
     (by simpa using hC)
   set E : Subgroup Y := H.map C.subtype with hEdef
   have hEC : E ≤ C := Subgroup.map_subtype_le _
   have hEcard : Nat.card E = p ^ 3 := by
     rw [hEdef, Subgroup.card_map_of_injective C.subtype_injective, hHcard]
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hCel hEC
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hCel hEC
   have hEK : E ≤ Subgroup.centralizer (K : Set Y) := hEC.trans inf_le_right
   have hKE : K ≤ Subgroup.centralizer (E : Set Y) := by
     rw [Subgroup.le_centralizer_iff]
@@ -117,7 +117,7 @@ theorem kd264_rank_ineq {p : ℕ} (hp : p.Prime) {K B : Subgroup Y}
       Nat.card B * Nat.card ↥(A ⊓ (B ⊓ Subgroup.centralizer (K : Set Y))) := by
   classical
   set C : Subgroup Y := B ⊓ Subgroup.centralizer (K : Set Y) with hCdef
-  have hCel : IsElemAbelian p C := isElemAbelian_mono hB inf_le_left
+  have hCel : IsElemAbelian p C := MovingAround.l1110_isElemAbelian_of_le hB inf_le_left
   have hCB : C ≤ B := inf_le_left
   have hCK : C ≤ Subgroup.centralizer (K : Set Y) := inf_le_right
   have hAC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a := fun a ha c hc =>
@@ -125,7 +125,7 @@ theorem kd264_rank_ineq {p : ℕ} (hp : p.Prime) {K B : Subgroup Y}
   have hbA : ∀ a ∈ A, b * a = a * b := fun a ha =>
     (Subgroup.mem_centralizer_iff.1 (hAb ha)) b (Set.mem_singleton b)
   have hbC : ∀ c ∈ C, b * c = c * b := fun c hc =>
-    isElemAbelian_commute hB hbB (hCB hc)
+    RankThreeUC.S15.tiPair_comm hB hbB (hCB hc)
   have hbAC : Subgroup.zpowers b ≤ Subgroup.centralizer ((A ⊔ C : Subgroup Y) : Set Y) := by
     rw [Subgroup.le_centralizer_iff]
     refine sup_le ?_ ?_
@@ -147,7 +147,7 @@ theorem kd264_rank_ineq {p : ℕ} (hp : p.Prime) {K B : Subgroup Y}
     fun x hx y hy => (Subgroup.mem_centralizer_iff.1 (hbAC hy)) x hx
   have hACel : IsElemAbelian p (A ⊔ C) := IsElemAbelian.sup_of_commute hAel hCel hAC
   have hbel : IsElemAbelian p (Subgroup.zpowers b) :=
-    isElemAbelian_mono hB (Subgroup.zpowers_le.2 hbB)
+    MovingAround.l1110_isElemAbelian_of_le hB (Subgroup.zpowers_le.2 hbB)
   have hHel : IsElemAbelian p (A ⊔ C ⊔ Subgroup.zpowers b) :=
     IsElemAbelian.sup_of_commute hACel hbel hHC
   have hHle : Nat.card ↥(A ⊔ C ⊔ Subgroup.zpowers b) ≤ Nat.card B := hmax _ le_top hHel

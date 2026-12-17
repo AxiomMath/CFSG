@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abD4Native
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -14,17 +15,6 @@ open CFSG.ClassicalInvolution.G2D4Models CFSG.LieType.Steinberg CFSG.LieType.Ste
 open scoped MatrixGroups
 
 section Matrix
-
-theorem neg_one_mul_neg_one_SL2' {F : Type} [Field F] : (-1 : SL(2, F)) * -1 = 1 := by
-  apply Subtype.ext
-  simp
-
-theorem neg_one_ne_one_SL2' {F : Type} [Field F] (h2 : (2 : F) ≠ 0) : (-1 : SL(2, F)) ≠ 1 := by
-  intro h
-  have := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.neg_apply, Matrix.one_apply_eq] at this
-  exact h2 (by linear_combination -this)
 
 theorem sl2_cube_of_comm_WSL {F : Type} [Field F] (h3 : (3 : F) = 0) {A : SL(2, F)}
     (hc : A * WSL = WSL * A) (h : A ^ 3 = 1 ∨ A ^ 3 = -1) : A = 1 ∨ A = -1 := by
@@ -93,23 +83,13 @@ section Fixed
 
 variable {K : Type} [Field K] {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c)
 
-theorem coe_xPar_single_two (j : Fin d4.rank) (c : K) :
-    ((xPar (rootOperatorFamily d4) (Pi.single j 1) c : adjointGroup d4 K) : ModGL d4 K) =
-      xUnit d4 K j c := by
-  rw [xPar_simple, RootOperatorFamily.coe_eltElement, RootOperatorFamily.eltUnit_simple]
-
-theorem coe_xPar_neg_single_two (j : Fin d4.rank) (c : K) :
-    ((xPar (rootOperatorFamily d4) (-Pi.single j 1) c : adjointGroup d4 K) : ModGL d4 K) =
-      yUnit d4 K j c := by
-  rw [xPar_neg_simple, RootOperatorFamily.coe_eltElement, RootOperatorFamily.eltUnit_neg_simple]
-
 theorem entrywise_xOuter (δ : K →+* K) {s : ℤ} (hs : s = 1 ∨ s = -1) (c d e : K) :
     Units.map (entrywiseHom δ) ((xOuter s c d e : adjointGroup d4 K) : ModGL d4 K) =
       ((xOuter s (δ c) (δ d) (δ e) : adjointGroup d4 K) : ModGL d4 K) := by
   rcases hs with rfl | rfl
-  · simp only [xOuter, one_smul, Subgroup.coe_mul, map_mul, coe_xPar_single_two,
+  · simp only [xOuter, one_smul, Subgroup.coe_mul, map_mul, Bender.Thm1.un_coe_xPar_single,
       units_map_entrywiseHom_xUnit]
-  · simp only [xOuter, neg_one_smul, Subgroup.coe_mul, map_mul, coe_xPar_neg_single_two,
+  · simp only [xOuter, neg_one_smul, Subgroup.coe_mul, map_mul, Bender.Thm1.un_coe_xPar_neg_single,
       units_map_entrywiseHom_yUnit]
 
 include hσ in
@@ -121,7 +101,7 @@ theorem wL_fixed :
     rw [WSL_eq_uSL_mul_vSL_mul_uSL]
     simp only [map_mul]
   rw [hW3, map_mul, map_mul, twistedIncl_slLong_upper hσ, twistedIncl_slLong_lower hσ,
-    coe_xPar_single_two, coe_xPar_neg_single_two, units_map_entrywiseHom_xUnit,
+    Bender.Thm1.un_coe_xPar_single, Bender.Thm1.un_coe_xPar_neg_single, units_map_entrywiseHom_xUnit,
     units_map_entrywiseHom_yUnit]
   simp
 
@@ -206,11 +186,11 @@ theorem exists_fixed_two_subgroup [Finite K] [CharP K 3] {q : ℕ} (h : D4Data K
   have hWWF : (WSL : SL(2, fixedField σ)) ^ 4 = 1 := by
     have : (WSL : SL(2, fixedField σ)) ^ 4 = (WSL * WSL) * (WSL * WSL) := by
       simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    rw [this, CFSG.LieType.Chevalley.WSL_mul_WSL, neg_one_mul_neg_one_SL2']
+    rw [this, Walter.Ree.Model.WSL_mul_self, neg_one_mul_neg_one_sl2]
   have hWWK : (WSL : SL(2, K)) ^ 4 = 1 := by
     have : (WSL : SL(2, K)) ^ 4 = (WSL * WSL) * (WSL * WSL) := by
       simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    rw [this, CFSG.LieType.Chevalley.WSL_mul_WSL, neg_one_mul_neg_one_SL2']
+    rw [this, Walter.Ree.Model.WSL_mul_self, neg_one_mul_neg_one_sl2]
   have hL4 : slLong σ hσ WSL ^ 4 = 1 := by rw [← map_pow, hWWF, map_one]
   have hB4 : slB σ hσ WSL ^ 4 = 1 := by rw [← map_pow, hWWK, map_one]
   have hpow4 : ∀ (g : twistedGroup σ) (a : ℤ), g ^ 4 = 1 → (g ^ a) ^ 4 = 1 := by
@@ -271,7 +251,7 @@ theorem exists_fixed_two_subgroup [Finite K] [CharP K 3] {q : ℕ} (h : D4Data K
     have hyB : y * slB σ hσ WSL = slB σ hσ WSL * y :=
       hy _ (Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
     have hz : y * slLong σ hσ (-1) = slLong σ hσ (-1) * y := by
-      rw [← CFSG.LieType.Chevalley.WSL_mul_WSL, map_mul]
+      rw [← Walter.Ree.Model.WSL_mul_self, map_mul]
       calc y * (slLong σ hσ WSL * slLong σ hσ WSL)
           = (y * slLong σ hσ WSL) * slLong σ hσ WSL := (mul_assoc _ _ _).symm
         _ = (slLong σ hσ WSL * y) * slLong σ hσ WSL := by rw [hyL]
@@ -354,7 +334,7 @@ theorem exists_fixed_two_subgroup [Finite K] [CharP K 3] {q : ℕ} (h : D4Data K
     have hz1 : (slLong σ hσ (-1) : twistedGroup σ) ≠ 1 := by
       intro h1
       have := slLong_injective hσ (h1.trans (map_one (slLong σ hσ)).symm)
-      exact neg_one_ne_one_SL2' h2F this
+      exact neg_one_ne_one_sl2 h2F this
     have hcubes : (A₂ ^ 3 = 1 ∧ B₂ ^ 3 = 1) ∨ (A₂ ^ 3 = -1 ∧ B₂ ^ 3 = -1) := by
       have hinter := chartBd_chartAd_inter hσ (B₂ ^ 3) (A₂ ^ 3)⁻¹ (by
         apply toTw_injective hσ
@@ -377,7 +357,7 @@ theorem exists_fixed_two_subgroup [Finite K] [CharP K 3] {q : ℕ} (h : D4Data K
         rw [h1, ← map_mul] at hcube
         have h2 : A₂ ^ 3 * (-1) = 1 := slLong_injective hσ (hcube.trans (map_one _).symm)
         calc A₂ ^ 3 = A₂ ^ 3 * (-1) * (-1) := by
-              rw [mul_assoc, neg_one_mul_neg_one_SL2', mul_one]
+              rw [mul_assoc, neg_one_mul_neg_one_sl2, mul_one]
           _ = -1 := by rw [h2, one_mul]
     have hA : A₂ = 1 ∨ A₂ = -1 :=
       sl2_cube_of_comm_WSL h3F hAW (by
@@ -390,7 +370,7 @@ theorem exists_fixed_two_subgroup [Finite K] [CharP K 3] {q : ℕ} (h : D4Data K
         · exact Or.inl h1.2
         · exact Or.inr h1.2)
     have hzz : slLong σ hσ (-1) * slLong σ hσ (-1) = 1 := by
-      rw [← map_mul, neg_one_mul_neg_one_SL2', map_one]
+      rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
     have hzcube : slLong σ hσ (-1) ^ 3 = slLong σ hσ (-1) := by
       rw [pow_succ, pow_two, hzz, one_mul]
     rw [hy₂] at hy3 ⊢

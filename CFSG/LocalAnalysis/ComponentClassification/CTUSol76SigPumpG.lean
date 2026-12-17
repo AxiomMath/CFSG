@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL33
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -59,7 +64,7 @@ theorem commutator_le_oddCoreIn_of_le_pump_of_le (hK : K ∈ kStarComponents N) 
   refine (Subgroup.commutator_mono hMP le_rfl).trans ?_
   refine commutator_sup_le_of_le (hKuL.trans (le_normalizer_oddCoreIn _)) (hOLC.trans hCO)
     (hKuC.trans hCO) ?_ ?_
-  · exact (CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ _
+  · exact (commutator_le_of_normalized _ _
       (hSu.trans (le_normalizer_oddCoreIn_twoLayerIn Cu))).trans (oddCoreIn_twoLayerIn_le Cu)
   · exact (commutator_le_oddCoreIn_of_le_coreActionKernel (le_coreActionKernel_pump hSQ hSu)).trans
       (oddCoreIn_pump_le_of_le hK huQ hu2 hP)
@@ -95,7 +100,7 @@ theorem inf_inf_le_oddCoreIn_of_le (hK : K ∈ kStarComponents N) {u : G}
         centralizer ({u} : Set G) ≤ oddCoreIn (centralizer ({u} : Set G)) := by
   have hbranches := component_dichotomy_of_pump_of_le hK huQ hu2 hP
     (S₁ := S₁) (S₂ := S₂)
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 S₁ hS₁e)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 S₁ hS₁e)
     (le_inf hS₁K hS₁u) hS₂Q hS₂u
   exact inf_inf_le_oddCoreIn_of_component_dichotomy hu2 hS₁ hS₁e hS₁u hS₂ hS₂e hS₂u hbranches
 
@@ -109,7 +114,7 @@ theorem commutator_le_oddCoreIn_of_image_le {T L B : Subgroup G}
   refine le_trans ?_ (GrSLit.Sol25.inf_le_oddIn hLC)
   rw [commutator_le]
   intro l hl d hd
-  refine mem_inf.mpr ⟨?_, GrSLit.Sol25.commutator_le_of_le_normalizer hBN
+  refine mem_inf.mpr ⟨?_, comm_le_of_le_normalizer hBN
     (commutator_mem_commutator hl hd)⟩
   have hd' : (⟨d, hBC hd⟩ : ↥(centralizer (T : Set G))) ∈
       B.subgroupOf (centralizer (T : Set G)) := mem_subgroupOf.mpr hd
@@ -166,14 +171,14 @@ theorem le_oddCoreIn_of_two_actual_hulls
   set Ce := centralizer ({epsilon} : Set G) with hCe
   have hbu : b ∈ Cu := mem_centralizer_singleton_iff.mpr hub.symm
   have hVe : V ≤ Ce := hVJ.trans hJ.1
-  have hSe := isElemAbelian_zpowers (sq_eq_one_of_orderOf_eq_two hb2)
+  have hSe := Quasithin.isElemAbelian_zpowers151b (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hb2)
   have hS1 := zpowers_ne_bot_of_orderOf_eq_two hb2
-  have hTe := isElemAbelian_zpowers (sq_eq_one_of_orderOf_eq_two hu2)
+  have hTe := Quasithin.isElemAbelian_zpowers151b (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hu2)
   have hT1 := zpowers_ne_bot_of_orderOf_eq_two hu2
   have hSTu : zpowers b ≤ centralizer ((zpowers u : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers_eq]; exact zpowers_le.mpr hbu
+    rw [centralizer_zpowers']; exact zpowers_le.mpr hbu
   have h25u := sol25 hS1 hT1 hSe hTe hSTu
-  rw [centralizer_zpowers_eq, centralizer_zpowers_eq] at h25u
+  rw [centralizer_zpowers', centralizer_zpowers'] at h25u
   have hXodd : Odd (Nat.card X) := Nat.coprime_two_left.mp
     (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le (hX.trans inf_le_left))
       (coprime_card_oddCoreIn _))
@@ -211,7 +216,7 @@ theorem le_oddCoreIn_of_two_actual_hulls
   have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2
     Nat.prime_two (zpowers epsilon) X hzEps2 (zpowers_le.mpr heX)
     (Nat.coprime_two_left.mpr hXodd)
-  rw [centralizer_zpowers_eq] at hfac
+  rw [centralizer_zpowers'] at hfac
   have hX1 : X ≤ (oddCoreIn Cu ⊓ X) ⊔ (X ⊓ Ce) :=
     hfac.symm.le.trans (sup_le_sup_right hXeps _)
   have hVXe : V ≤ normalizer ((X ⊓ Ce : Subgroup G) : Set G) := by
@@ -221,7 +226,7 @@ theorem le_oddCoreIn_of_two_actual_hulls
     rw [mem_inf, mem_inf, mem_normalizer_iff.mp (hVX hv), mem_normalizer_iff.mp (le_normalizer
       (hVe hv))]
   have hXeX : Xe ≤ X ⊓ Ce :=
-    CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ V hVXe
+    commutator_le_of_normalized _ V hVXe
   have hAXN : X ⊓ Ce ≤ normalizer ((oddCoreIn Cu ⊓ X : Subgroup G) : Set G) := by
     intro x hx
     rw [mem_normalizer_iff]
@@ -239,8 +244,8 @@ theorem le_oddCoreIn_of_two_actual_hulls
   have hX2 : X ≤ (oddCoreIn Cu ⊓ X) ⊔ Xe := by
     have h1 : ⁅(oddCoreIn Cu ⊓ X) ⊔ (X ⊓ Ce), V⁆ ≤ (oddCoreIn Cu ⊓ X) ⊔ Xe :=
       commutator_sup_le_of_le hAXN (le_sup_left.trans le_normalizer)
-        (le_normalizer_sup hAXN hXeNfac)
-        ((CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ V hVA).trans
+        (le_normalizer_sup_of hAXN hXeNfac)
+        ((commutator_le_of_normalized _ V hVA).trans
           le_sup_left)
         le_sup_right
     calc X = ⁅X, V⁆ := hXV.symm
@@ -269,18 +274,18 @@ theorem le_oddCoreIn_of_two_actual_hulls
       have hMXe : ⁅M, Xe⁆ ≤ oddCoreIn M := by
         by_contra hn
         have hCT : centralizer ((zpowers u : Subgroup G) : Set G) = Cu :=
-          centralizer_zpowers_eq u
+          centralizer_zpowers' u
         have hM' : IsTwoComponentIn M (centralizer ((zpowers u : Subgroup G) : Set G)) := by
           rw [hCT]; exact hM
         have hXeC : Xe ≤ centralizer ((zpowers u : Subgroup G) : Set G) := by
           rw [hCT]; exact (hXeX.trans inf_le_left).trans hXCu
         have heq := commutator_eq_self_of_not_le hM'.1 hM'.2 hXeC hXeNM hn
         have hcov := inf_centralizer_sup_oddCoreIn_eq hzEps2 (zpowers_le.mpr hepsM)
-        rw [centralizer_zpowers_eq] at hcov
+        rw [centralizer_zpowers'] at hcov
         set O' := oddCoreIn M ⊔ (M ⊓ oddCoreIn Ce) with hO'
         have hMCeO : M ⊓ Ce ≤ normalizer (oddCoreIn M : Set G) :=
           inf_le_left.trans (le_normalizer_oddCoreIn M)
-        have hO'odd : Odd (Nat.card O') := odd_card_sup_of_le_normalizer
+        have hO'odd : Odd (Nat.card O') := odd_card_sup
           (inf_le_left.trans (le_normalizer_oddCoreIn M))
           (Nat.coprime_two_left.mp (coprime_card_oddCoreIn M))
           (Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right
@@ -293,8 +298,8 @@ theorem le_oddCoreIn_of_two_actual_hulls
             mem_normalizer_iff.mp (hCeO hm.2)]
         have hle : ⁅oddCoreIn M ⊔ (M ⊓ Ce), Xe⁆ ≤ O' := by
           refine commutator_sup_le_of_le hMCeO (le_sup_left.trans le_normalizer)
-            (le_normalizer_sup hMCeO hMCeN) ?_ ?_
-          · exact (CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ _
+            (le_normalizer_sup_of hMCeO hMCeN) ?_ ?_
+          · exact (commutator_le_of_normalized _ _
               (fun x hx => mem_normalizer_oddCoreIn (hXeNM hx))).trans le_sup_left
           · refine le_trans ?_ le_sup_right
             rw [commutator_le]
@@ -327,10 +332,10 @@ theorem le_oddCoreIn_of_two_actual_hulls
       refine commutator_sup_le_of_le hXeOCu ((inf_le_right.trans hXCu).trans hCuO)
         (((hXeX.trans inf_le_left).trans hXCu).trans hCuO) ?_ ?_
       · exact (Subgroup.commutator_mono inf_le_left le_rfl).trans
-          (CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ _
+          (commutator_le_of_normalized _ _
             (hM.1.trans hCuO))
       · rw [commutator_comm]
-        exact hMXe.trans (oddCoreIn_le_of_isTwoComponentIn hM)
+        exact hMXe.trans (FooteLit.oddCoreIn_le_of_isTwoComponentIn hM)
   exact le_oddCoreIn_of_commutator_le hXCu hXodd
     ((Subgroup.commutator_mono le_rfl hX).trans h25u.1) hE
 
@@ -360,10 +365,10 @@ theorem le_oddCoreIn_of_pump_of_mem (hq : QuasisimpleTwoPartInput)
   obtain ⟨hPeComp, -, -, -, -⟩ := pump_facts hK' heQ hε2
   have hPuPerf : ⁅twoLayerIn (K ⊓ Cu), twoLayerIn (K ⊓ Cu)⁆ =
       twoLayerIn (K ⊓ Cu) :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hPuComp.1 hPuComp.2
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hPuComp.1 hPuComp.2
   have hPePerf : ⁅twoLayerIn (K' ⊓ Ce), twoLayerIn (K' ⊓ Ce)⁆ =
       twoLayerIn (K' ⊓ Ce) :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hPeComp.1 hPeComp.2
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hPeComp.1 hPeComp.2
   have hPu_le : twoLayerIn (K ⊓ Cu) ≤ I ⊔ oddCoreIn Cu :=
     (le_sup_left.trans hIsup.le).trans (sup_le_sup_left (oddCoreIn_twoLayerIn_le Cu) I)
   have hPe_le : twoLayerIn (K' ⊓ Ce) ≤ J ⊔ oddCoreIn Ce :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCTwoLocalA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -130,7 +131,7 @@ theorem exists_conj_x0_normalizing {g : GM} (hg : g ∈ P0G) (hgz : g ∉ zpower
   have hnf := relG.eq_nf ⟨_, conjW_mem _ (vw_lt v) hg⟩
   rw [hc] at hnf
   refine hnf.trans ?_
-  simp [threeNF, val_one_three]
+  simp [threeNF, CFSG.val_one3]
 
 theorem conj_zG_pow (n : GM) (k : ℕ) : n * zG ^ k * n⁻¹ = zG ^ k := by
   have h : n * zG ^ k = zG ^ k * n := ((Commute.pow_left (zG_central n) k).eq).symm

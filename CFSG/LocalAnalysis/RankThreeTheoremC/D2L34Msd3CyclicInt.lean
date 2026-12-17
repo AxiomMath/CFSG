@@ -94,19 +94,6 @@ theorem D2L34SideCtx3.pRank_inf_conj_le_one {d : TauCeti.ValidLieTypeIndex} {P :
     rw [← hye]
     simp [MulAut.conj_apply, mul_assoc]
 
-theorem one_le_pRank_three_of_dvd_card (N : Subgroup G) (hdvd : 3 ∣ Nat.card N) :
-    1 ≤ CFSG.Open.pRank 3 N := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 hdvd
-  have hx' : orderOf (x : G) = 3 := (Subgroup.orderOf_coe x).trans hx
-  unfold CFSG.Open.pRank
-  refine le_csSup (pRank_set_bddAbove 3 Nat.prime_three.one_lt N)
-    ⟨Subgroup.zpowers (x : G), Subgroup.zpowers_le.mpr x.2, ⟨inferInstance, fun y hy => ?_⟩, ?_⟩
-  · obtain ⟨i, rfl⟩ := hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx', pow_orderOf_eq_one,
-      one_zpow]
-  · rw [Nat.card_zpowers, hx', pow_one]
-
 theorem D2L34SideCtx3.exists_cyclic_of_not_stronglyEmbedded {d : TauCeti.ValidLieTypeIndex}
     {P : Sylow 3 G} {M A H R : Subgroup G} {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     {K : Subgroup (H ⧸ primeComplementCore (G := H) 3)}

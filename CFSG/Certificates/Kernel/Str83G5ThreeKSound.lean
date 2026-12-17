@@ -4,37 +4,15 @@ public import Certificates.Data.Kernel.Str83G5ThreeK
 public import CFSG.Certificates.Kernel.Str83G5TypeKSound
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.Quasithin.Stroth.G5.K
 
 local instance : NeZero (2 ^ 3 - 1) := ⟨by decide⟩
-
-private theorem brec_false' (x b : Bool) : (Bool.rec false x b : Bool) = (b && x) := by
-  cases b <;> rfl
-
-private theorem brec_or' (x b : Bool) : (Bool.rec x true b : Bool) = (b || x) := by
-  cases b <;> simp
-
-private theorem brec_beq' {α : Sort _} (a b : α) (x y : ℕ) :
-    (Bool.rec a b (Nat.beq x y) : α) = if x = y then b else a := by
-  cases h : Nat.beq x y
-  · rw [ite_eq_right (Nat.ne_of_beq_eq_false h)]
-  · rw [ite_eq_left (Nat.eq_of_beq_eq_true h)]
-
-private theorem brec_ble' {α : Sort _} (a b : α) (x y : ℕ) :
-    (Bool.rec a b (Nat.ble x y) : α) = if x ≤ y then b else a := by
-  cases h : Nat.ble x y
-  · rw [ite_eq_right (fun h' => absurd (Nat.ble_eq_true_of_le h') (by rw [h]; decide))]
-  · rw [ite_eq_left (Nat.le_of_ble_eq_true h)]
-
-private theorem nat_mod3 (a b : ℕ) : Nat.mod a b = a % b := rfl
-
-private theorem beq_dec' (a b : ℕ) : Nat.beq a b = decide (a = b) := by
-  cases h : Nat.beq a b
-  · exact (decide_eq_false (Nat.ne_of_beq_eq_false h)).symm
-  · exact (decide_eq_true (Nat.eq_of_beq_eq_true h)).symm
 
 def enc3 (v : Coord 3) : ℕ := 7 * v.1.val + v.2.val
 
@@ -86,7 +64,7 @@ theorem pwK_enc (k₀ m₀ : ZMod (2 ^ 3 - 1)) (J1 t' : ℕ) (v : Coord 3) (t : 
     (ht : (t' : ℤ) - J1 = t) :
     pwK k₀.val m₀.val J1 t' (enc3 v) = enc3 (mPow k₀ m₀ t v) := by
   unfold pwK
-  rw [brec_ble']
+  rw [brec_ble]
   split_ifs with h
   · rw [iter_fwd]
     have h' : t = ((t' - J1 : ℕ) : ℤ) := by omega
@@ -112,7 +90,7 @@ theorem step3_spec (p : Pattern) (k₀ m₀ s : ZMod (2 ^ 3 - 1)) (b sc : ℕ)
     ((Pattern.contrib k₀ m₀ s l (p.dropAt l mm)).map g3).sum =
       step3K k₀.val m₀.val (p.J + 1) p.s2 p.s1 p.l1 mm lo b := by
   unfold step3K Pattern.contrib Pattern.dropAt
-  simp only [brec_beq', hsc, dSK_eq, dLK_eq]
+  simp only [KS.F2Orb24.brec_beq, hsc, dSK_eq, dLK_eq]
   by_cases hl : Even l
   · have h0 : Nat.mod lo 2 = 0 := by
       obtain ⟨k, hk⟩ := hl
@@ -176,7 +154,7 @@ theorem winOK3_of (p : Pattern) (k₀ m₀ : ZMod (2 ^ 3 - 1)) (i d : ℕ) (hd :
     have hm : ((i : ℤ) + d - (i - 1 - k)).toNat = d + 1 + k := by omega
     rw [hm]
   unfold winOK
-  rw [beq_dec', decide_eq_true_eq, natRec_sum, natRec_sum]
+  rw [cen_beq, decide_eq_true_eq, rec_sum, rec_sum]
   exact hR.trans (heq.trans hL.symm)
 
 theorem allWin3_of (p : Pattern) (k₀ m₀ : ZMod (2 ^ 3 - 1))
@@ -199,7 +177,7 @@ theorem allWin3_of (p : Pattern) (k₀ m₀ : ZMod (2 ^ 3 - 1))
     (winOK (step3K k₀.val m₀.val (p.J + 1) p.s2 p.s1 p.l1) p.J (2 * (p.J + 1)) 0 d)) = true
   rw [allBelow_eq_true]
   intro d hd
-  rw [brec_false', Bool.and_eq_true]
+  rw [brec_and, Bool.and_eq_true]
   exact ⟨winOK3_of p k₀ m₀ 0 d (by omega) (hw 0 (by omega) d (by omega)),
     winOK3_of p k₀ m₀ 1 d (by omega) (hw 1 le_rfl d (by omega))⟩
 
@@ -223,7 +201,7 @@ theorem okThreeK_eq (p : Pattern) (k m : ℕ) (_hk : k < 6) (_hm : m < 6) :
   rw [Nat.cast_zero] at hT0
   rw [Nat.cast_one] at hT1
   unfold okThreeK okThree
-  simp only [brec_false', brec_or', beq_dec', isP_eq, Nat.add_eq, Nat.mul_eq, nat_mod3]
+  simp only [brec_and, CFSG.brec_or, cen_beq, isP_eq, Nat.add_eq, Nat.mul_eq, CFSG.nmod_eq]
   rw [Bool.eq_iff_iff]
   simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, hT0, hT1]
   simp only [Pattern.p16, Pattern.p17, Pattern.p18, Pattern.p20, Pattern.p73, Pattern.target]

@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4Aux.Basic
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofD4
 public import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -70,7 +73,7 @@ theorem center_projImage_slPi_eq_bot {π : Bool} (hK : PiField π p f K) (hq2 : 
     Subgroup.center ↥(projImage (slPi π 3 (p ^ f) K)) = ⊥ := by
   have : Finite K := hK.finite
   have := Item8KFacts2Proof.isSimpleGroup_projImage_slPi hK hq2
-  exact center_eq_bot_of_simple (exists_noncomm_projImage_slPi hK hq2)
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (exists_noncomm_projImage_slPi hK hq2)
 
 theorem not_typeL2_projImage_slPi_true [Fact p.Prime] (hK : PiField true p f K) (hq2 : 2 < p ^ f)
     {r : ℕ} (hr : 10 ≤ r) :

@@ -58,7 +58,7 @@ theorem exists_psiA2A1 (hK : Nat.card K = (2 ^ f) ^ 2) {c : FlagK K 3 × FlagK K
   open Classical in
   if h : c.1 ∈ refSet K 3 [0, 1, 3] then Classical.choose (exists_psiA2A1 hK h) else c
 
-private theorem q2cFA2_psi_mem (hK : Nat.card K = (2 ^ f) ^ 2)
+public theorem q2cFA2_psi_mem (hK : Nat.card K = (2 ^ f) ^ 2)
     {c : FlagK K 3 × FlagK K 2} (hc : c.1 ∈ refSet K 3 [0, 1, 3]) :
     (psiA2A1 hK c).1 ∈ refSet K 3 [0, 1, 3] := by
   unfold psiA2A1

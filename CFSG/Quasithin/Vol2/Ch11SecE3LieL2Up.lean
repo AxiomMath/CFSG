@@ -30,6 +30,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -95,11 +96,11 @@ theorem card_le_of_isElemAbelian_sl2 {L : Subgroup G} {n : ℕ} {K : Type} [Fiel
     obtain ⟨Q, hQ⟩ := (hmap2 B hBL hB2).exists_le_sylow
     obtain ⟨h₀, hh₀⟩ := Timmesfeld75.exists_conjSubgroup_utri_eq_of_sylow Q
     have hQcard : Nat.card (Q : Subgroup SL(2, K)) = 2 ^ n := by
-      rw [← hh₀, Timmesfeld75.card_conjSubgroup, Timmesfeld75.card_utri, hK]
+      rw [← hh₀, RankThree.GF2n.Stroth80.natCard_conjSubgroup, Timmesfeld75.card_utri, hK]
     rw [← hmapB B hBL, ← hQcard]
     exact Subgroup.card_le_of_le hQ
   by_cases hAL : A ≤ L
-  · exact hLbound A hAL (B2F.isPGroup_of_isElemAbelian hA)
+  · exact hLbound A hAL (G92.isPGroup_two_of_elem hA)
   obtain ⟨a, haA, haL⟩ := Set.not_subset.mp hAL
   set B : Subgroup G := A ⊓ L with hBdef
   have h2 : Nat.card A ≤ 2 * Nat.card B := by
@@ -155,11 +156,11 @@ theorem card_le_of_isElemAbelian_sl2 {L : Subgroup G} {n : ℕ} {K : Type} [Fiel
       apply Subtype.ext
       rw [MulAut.conjNormal_apply]
       have hab : a * b = b * a :=
-        B2F.isElemAbelian_comm hA haA (Subgroup.mem_subgroupOf.mp hb).1
+        LocalAnalysis.RankThreeTheoremC.parity_comm hA haA (Subgroup.mem_subgroupOf.mp hb).1
       rw [hab, mul_inv_cancel_right]
     rw [← hmapB B inf_le_right]
     exact card_le_of_fixed_sl2 (hmap2 B inf_le_right
-      ((B2F.isPGroup_of_isElemAbelian hA).to_inf_left)) hfix
+      ((G92.isPGroup_two_of_elem hA).to_inf_left)) hfix
   have hS2 := card_eqLocusField_sq_le hσ
   have hS1 := two_le_card_eqLocusField σ
   set s := Nat.card (σ.toRingHom.eqLocusField (RingHom.id K)) with hs
@@ -176,7 +177,7 @@ theorem nParam_le_of_isPSL22 {T : Subgroup G} {n : ℕ}
     (hFT : CFSG.generalizedFitting G ⊔ T = ⊤) : E1.nParam (⊤ : Subgroup G) ≤ n := by
   obtain ⟨hn, K, _, _, _, hK, ⟨e⟩⟩ := exists_sl2_of_isPSL22 hL
   have hnab : ∃ a b : ↥(CFSG.generalizedFitting G), a * b ≠ b * a := by
-    obtain ⟨x, y, hxy⟩ := sl2_nonabelian (K := K)
+    obtain ⟨x, y, hxy⟩ := exists_noncommuting_sl2 (F := K)
     refine ⟨e.symm x, e.symm y, fun hc => hxy ?_⟩
     simpa using congrArg e hc
   have h := almostSimple_generalizedFitting hs hnab hT.1 hFT

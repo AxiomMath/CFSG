@@ -13,6 +13,7 @@ public import CFSG.RankThree.PartOne.SEITZU49.Main
 public import CFSG.RankThree.PartOne.SEITZU49.FourMain
 public import CFSG.RankThree.PartOne.SEITZ3.D4Assembly
 public import CFSG.RankThree.PartOne.SEITZ6.G2MaxDone
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,7 +45,7 @@ theorem exc2F4Nonsplit_of_phi4_phi2 (h4 : Exc2F4NonsplitPhi4) (h2 : Exc2F4Nonspl
   · exact h4 m K hnab hiso p hp hp5 hpd h4' E hE hcard hinner
   left
   exfalso
-  have hinj := conj_injective_of_simple hnab
+  have hinj := CFSG.conj_injective_of_simple hnab
   obtain ⟨hE₁, hmap⟩ := inner_preimage_data (p := p) hinj E hinner
   set E₁ := E.comap (MulAut.conj : K →* MulAut K) with hE₁def
   have hcard₁ : Nat.card E₁ = p ^ 2 := by
@@ -57,7 +58,7 @@ theorem exc2F4Nonsplit_of_phi4_phi2 (h4 : Exc2F4NonsplitPhi4) (h2 : Exc2F4Nonspl
     have h0 := Subgroup.card_subgroup_dvd_card E₁
     rw [hcard₁, Nat.card_congr e.toEquiv] at h0
     exact (dvd_pow_self p two_ne_zero).trans h0
-  have h5 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt E₁ hE₁ hcard₁
+  have h5 := le_pRank_of_elementaryAbelian hp.one_lt E₁ hE₁ hcard₁
   have h6 := CFSG.RankThree.PartOne.pRank_eq_of_mulEquiv_of_one_lt hp.one_lt e
   rcases (CFSG.RankThree.LargeReeOrder.large_Ree_exact_native_order_and_prime_factor_exhaustion
     m X hX).2 p hp (by omega) hdvd with h7 | h7 | h7 | h7 | h7

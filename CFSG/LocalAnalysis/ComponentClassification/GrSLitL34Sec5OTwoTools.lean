@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma55
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Pump
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Tools59
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -24,13 +29,13 @@ theorem exists_sylow_central_involution_zStarIn {K₁ S : Subgroup G}
     ∃ S₁ : Subgroup G, IsSylowTwoIn S₁ (normalizer (K₁ : Set G)) ∧ S ≤ S₁ ∧
       ∃ b ∈ S₁ ⊓ zStarIn K₁, orderOf b = 2 ∧ ∀ s ∈ S₁, s * b = b * s := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S₁, hS₁, hSS₁⟩ := L34Central.exists_isSylowTwoIn_le hSN hS2
+  obtain ⟨S₁, hS₁, hSS₁⟩ := GrS4.exists_isSylowTwoIn_le' hSN hS2
   refine ⟨S₁, hS₁, hSS₁, ?_⟩
   have hS₁2 : IsPGroup 2 S₁ := IsSylowTwoIn.isPGroup hS₁
   have hZK : zStarIn K₁ ≤ K₁ := map_subtype_le _
   have hZN : zStarIn K₁ ≤ normalizer (K₁ : Set G) := fun x hx => le_normalizer (hZK hx)
   have hNZ : normalizer (K₁ : Set G) ≤ normalizer (zStarIn K₁ : Set G) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic K₁ (Open.fusionZStar K₁)
+    normalizer_le_normalizer_map_characteristic K₁ (Open.fusionZStar K₁)
   have hsub : ((zStarIn K₁).subgroupOf (normalizer (K₁ : Set G))).IsSubnormal :=
     ((normal_subgroupOf_iff_le_normalizer hZN).mpr hNZ).isSubnormal
   have hsyl := isSylowTwoIn_inf_of_isSubnormal hS₁ hZN hsub
@@ -45,7 +50,7 @@ theorem exists_sylow_central_involution_zStarIn {K₁ S : Subgroup G}
       (Nat.pow_le_pow_right (by norm_num) h2).trans_eq' (by norm_num)
     omega
   have hS₁Z : S₁ ≤ normalizer ((S₁ ⊓ zStarIn K₁ : Subgroup G) : Set G) := fun s hs =>
-    normalizer_inf_mem (le_normalizer hs) (hNZ (hS₁.1 hs))
+    mem_normalizer_inf_of_mem (le_normalizer hs) (hNZ (hS₁.1 hs))
   obtain ⟨b, hb, hbo, hbc⟩ := GSLit.exists_involution_mem_center hS₁2 inf_le_left hS₁Z hne
   exact ⟨b, hb, hbo, hbc⟩
 
@@ -63,9 +68,9 @@ theorem mem_normalizer_pumpUp_of_mem_normalizer {J : Subgroup G} {v c : G}
   have : (pLayer ↥(J ⊓ centralizer ({v} : Set G)) 2).Characteristic :=
     CatalogueBPrimeJoin.pLayer_characteristic
   have hcF : c ∈ normalizer (gsFixedLayer J v : Set G) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic (J ⊓ centralizer ({v} : Set G))
+    normalizer_le_normalizer_map_characteristic (J ⊓ centralizer ({v} : Set G))
       (pLayer ↥(J ⊓ centralizer ({v} : Set G)) 2)
-      (normalizer_inf_mem hcJ (le_normalizer hcv))
+      (mem_normalizer_inf_of_mem hcJ (le_normalizer hcv))
   exact mem_normalizer_iSup_conjugate_of_normalizer
     (mem_normalizer_map_pLayer (H := centralizer ({v} : Set G)) hcv) hcF
 
@@ -94,7 +99,7 @@ theorem gsUnbalancingTriple_of_pumpUp_eq (hS : SchreierFor Blueprint.Catalog)
   have hK₁bp : IsPComponent 2 (K₁.subgroupOf (centralizer ({b} : Set G))) :=
     isPComponent_of_pumpUp_eq hS hK hu hb hub hbZ hK₁u hK₁p hK₁b hP
   have hbN : b ∈ normalizer (K₁ : Set G) :=
-    mem_normalizer_of_commute fun j hj => (mem_centralizer_singleton_iff.mp (hK₁b hj)).symm
+    sec35_mem_normalizer_of_comm fun j hj => (mem_centralizer_singleton_iff.mp (hK₁b hj)).symm
   have hJb : ∀ j ∈ K₁, j⁻¹ * b⁻¹ * j * b ∈ (pPrimeCore 2 K₁).map K₁.subtype := by
     intro j hj
     rw [show j⁻¹ * b⁻¹ * j * b = j⁻¹ * b⁻¹ * (j * b) by group,
@@ -115,10 +120,10 @@ theorem gsUnbalancingTriple_of_pumpUp_eq (hS : SchreierFor Blueprint.Catalog)
   · rw [h]
     exact hTM
   · have huN : u⁻¹ ∈ normalizer (K₁ : Set G) := inv_mem
-      (mem_normalizer_of_commute fun j hj => (mem_centralizer_singleton_iff.mp (hK₁u hj)).symm)
+      (sec35_mem_normalizer_of_comm fun j hj => (mem_centralizer_singleton_iff.mp (hK₁u hj)).symm)
     have hM : M = K₁ := by
       have h1 : conjugate K₁ u⁻¹ = M := by
-        rw [h, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+        rw [h, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one']
       rw [← h1]
       exact conjugate_eq_of_mem_normalizer huN
     rw [← hM]
@@ -143,7 +148,7 @@ theorem twoExp_le_of_setting
   have hZn : ((zStarIn L).subgroupOf L).Normal := by
     have h1 : (zStarIn L).subgroupOf L = Open.fusionZStar L :=
       comap_map_eq_self_of_injective L.subtype_injective _
-    rw [h1, Sol78.fusionZStar_eq_comap]
+    rw [h1, GrS4.fusionZStar_eq_comap_pPrimeCore]
     exact Subgroup.Normal.comap inferInstance _
   have hZsyl : IsSylowTwoIn (S ⊓ L ⊓ zStarIn L) (zStarIn L) :=
     isSylowTwoIn_inf_of_isSubnormal hS₀ (map_subtype_le _) hZn.isSubnormal
@@ -161,9 +166,9 @@ theorem twoExp_le_of_setting
   have hz2 : z * z = 1 := by rw [← pow_two, ← hzo, pow_orderOf_eq_one]
   have hzQ : z ∈ S ⊓ coreActionKernel L := by
     rw [hQΩ, hΩ]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
   have hzt' : z ∉ zpowers t := fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers' ht2 h with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 h with h1 | h1
     · rw [h1] at hzo
       simp at hzo
     · exact hzt h1
@@ -192,7 +197,7 @@ theorem false_of_selfCentralizing_kernel {K₁ L₁ U E : Subgroup G} {v : G}
     (hbound : twoExp (coreActionKernel L₁) ≤ 2)
     (hEK : E ≤ coreActionKernel K₁) (hE : IsElemTwo E) (hE8 : 8 ≤ Nat.card E) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP, hUP⟩ := L34Central.exists_isSylowTwoIn_le hUK hU.isPGroup
+  obtain ⟨P, hP, hUP⟩ := GrS4.exists_isSylowTwoIn_le' hUK hU.isPGroup
   have hP2 : IsPGroup 2 P := IsSylowTwoIn.isPGroup hP
   obtain ⟨g, -, hEg⟩ := exists_conjugate_le_of_isSylowTwoIn hP hEK hE.isPGroup
   have h1 : P ⊓ centralizer (U : Set G) ≤ coreActionKernel L₁ := fun c hc =>
@@ -205,8 +210,8 @@ theorem false_of_selfCentralizing_kernel {K₁ L₁ U E : Subgroup G} {v : G}
   have hC : P ⊓ centralizer (U : Set G) ≤ U :=
     (eq_of_le_of_card_ge h3 (by rw [hU4]; exact h2)).ge
   refine false_of_selfCentralizing_four_of_elemTwo hP2 hUP hU4 hU.2 hC hEg (fun x hx => ?_)
-    (by rw [GSLit.card_conjugate]; exact hE8)
-  rw [mem_conjugate_iff] at hx
+    (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc]; exact hE8)
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h4 := hE.2 _ hx
   have e : x * x = g⁻¹ * ((g * x * g⁻¹) * (g * x * g⁻¹)) * g := by group
   rw [e, h4, mul_one, inv_mul_cancel]

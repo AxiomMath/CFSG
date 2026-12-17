@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalCompone
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalSocleSelector
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SuzukiOuterOdd
 public import CFSG.Sporadic.Schreier.TitsComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,13 +24,13 @@ theorem faithful_suzuki_socle_involution_component_exclusion {A : Type} [Group A
   rintro ⟨-, m, hm, K, _, _, he, hK, ⟨φ⟩⟩
   have hK' : Nat.card K = 2 ^ (2 * m + 1) := by rw [hK, he]
   have hLCW : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer {a}) :=
-    LocalAnalysis.ComponentInitial.isComponentOf_of_le hL (le_inf hLW hL.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1) inf_le_right
   have : IsSimpleGroup (suzukiGroup m K) := φ.symm.isSimpleGroup
   have hZ : center (suzukiGroup m K) = ⊥ := by
-    refine OutcomeLocal.center_eq_bot_of_isSimpleGroup ?_
+    refine GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ?_
     obtain ⟨x, y, hxy⟩ := hWnonab
     exact ⟨φ x, φ y, fun h => hxy (φ.injective (by rw [map_mul, map_mul, h]))⟩
-  have hconj := OutcomeLocal.conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   obtain ⟨ρ, hinj, hρW, -, -⟩ := OutcomeLocal.socle_extension hCW φ hZ
   have hρa2 : orderOf (ρ a) = 2 := by rw [orderOf_injective ρ hinj a, ha]
   have hP : IsPGroup 2 (zpowers (ρ a)) := by
@@ -43,7 +46,7 @@ theorem faithful_suzuki_socle_involution_component_exclusion {A : Type} [Group A
     OutcomeLocal.map_eq_range_conj φ hρW
   have hWle : (MulAut.conj : suzukiGroup m K →* MulAut (suzukiGroup m K)).range ≤ ρ.range :=
     hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ =
       (MulAut.conj : suzukiGroup m K →* MulAut (suzukiGroup m K)).range ⊓
         centralizer {ρ a} := by
@@ -51,11 +54,11 @@ theorem faithful_suzuki_socle_involution_component_exclusion {A : Type} [Group A
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ)
       ((MulAut.conj : suzukiGroup m K →* MulAut (suzukiGroup m K)).range ⊓
         centralizer {MulAut.conj t}) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rw [hCWimg, ← ht] at this
     exact this
   have hsol := Sporadic.Schreier.Tits.suzuki_involution_centralizer_solvable hK' t ht2
-  exact UnbalancingLocal.ComponentFree.no_component_of_mulEquiv
+  exact Sporadic.Co2Schreier.no_component_of_equiv
     (UnbalancingLocal.ComponentFree.centralizerRangeEquiv hconj t).symm
     (fun B => Sporadic.Schreier.Tits.not_isComponent_of_solvable B inferInstance) _
     ((LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hL₁.1).mp hL₁)

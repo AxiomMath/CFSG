@@ -14,10 +14,8 @@ import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThLocalSound
 import CFSG.Sporadic.Th.Max3.AllConjFinal
 public import CFSG.Perm.CentralizerOrbit
 public import CFSG.Sporadic.Ly.ThreeBCount
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.Sporadic.ThSchreier.FullAutCoreBase
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThCentSoundBase2
 import CFSG.Sporadic.ThSchreier.KernelAut
@@ -50,10 +48,10 @@ theorem th_census17305 :
   have hfin : Finite ↥J :=
     Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
   obtain ⟨hA, hB, -, hk⟩ := KernelThCent.fwd_mats
-  obtain ⟨h1, hJ⟩ := Dce.andB_iff.1 ch17305J
-  obtain ⟨h2, hJ⟩ := Dce.andB_iff.1 hJ
-  obtain ⟨hz, hJ⟩ := Dce.andB_iff.1 hJ
-  obtain ⟨hs, hu⟩ := Dce.andB_iff.1 hJ
+  obtain ⟨h1, hJ⟩ := Spec.stAndB.1 ch17305J
+  obtain ⟨h2, hJ⟩ := Spec.stAndB.1 hJ
+  obtain ⟨hz, hJ⟩ := Spec.stAndB.1 hJ
+  obtain ⟨hs, hu⟩ := Spec.stAndB.1 hJ
   have ha : matHom17305 a = pkMat (RB 1) := by
     rw [Nat.eq_of_beq_eq_true h1]
     exact hA

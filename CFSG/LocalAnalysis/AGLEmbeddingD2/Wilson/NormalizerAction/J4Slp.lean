@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4SlpPrefixData
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Fix11
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Gens
+import Certificates.Kernel.J4Q.Mat
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem regsRep_prog {prog : List Instr} {n : ℕ}
     (h : prog.all (Instr.lt n) = true) : RegsRep Sp φ n (slpRegs prog) (slpRegsN n prog) :=
-  regsRep_runProg prog h (regsRep_initRegs (rep_a matFacts) (rep_b matFacts))
+  regsRep_runProg prog h (regsRep_initRegs (rep_a CertificateChecks.KernelJ4Q.matFacts) (rep_b CertificateChecks.KernelJ4Q.matFacts))
 
 theorem rep_slpRegs {prog : List Instr} {n : ℕ}
     (h : prog.all (Instr.lt n) = true) {r : ℕ} (hr : r < n) :
@@ -52,7 +53,7 @@ theorem rep_cE_of
     rw [getElem!_pos cEr i hg] at e
     simpa [pairRows, cEP] using e
   have hz : Sp.toMat cEr = φ cE := by
-    have := Mx_cE matFacts
+    have := Mx_cE CertificateChecks.KernelJ4Q.matFacts
     rw [hMat, rowsMatrix_pairRows] at this
     exact this.symm
   have hwf : Sp.WF cEr := h2

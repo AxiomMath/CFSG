@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualSp
 public import CFSG.Quasithin.Vol2.Ch1Comm
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -157,9 +158,6 @@ theorem spMat_lam (A : SpecialLinearGroup (Fin 2) K) :
   have : (spLevi (K := K) 0) = lam 1 := by simp [spLevi]
   rw [this]
   rfl
-
-theorem fin_two_cases (j : Fin 2) : j = 0 ∨ j = 1 := by
-  fin_cases j <;> simp
 
 theorem spLevi_mulVec_mem (j : Fin 2) (A : SpecialLinearGroup (Fin 2) K) {v : Fin 2 ⊕ Fin 2 → K}
     (hv : v ∈ flag 2 K ((j : ℕ) + 1)) : spMat (spLevi j A) *ᵥ v ∈ flag 2 K ((j : ℕ) + 1) := by

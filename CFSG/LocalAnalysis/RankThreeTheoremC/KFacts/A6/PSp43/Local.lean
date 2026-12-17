@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.LocalData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,7 +24,7 @@ theorem length_words (ws : List (List (Fin 45))) : (ws.map wperm).length = (ws.m
   by simp
 
 theorem tauPerm_mul_self (j : Fin 45) : tauPerm j * tauPerm j = 1 := by
-  rw [← psi_s43', ← map_mul, s43_mul_self, map_one]
+  rw [← ComponentClassification.CatFactsSmall.PSp43.psi_s43_eq, ← map_mul, s43_mul_self, map_one]
 
 theorem wperm_reverse_mul : ∀ w : List (Fin 45), wperm w.reverse * wperm w = 1
   | [] => by simp [wperm]
@@ -76,23 +80,6 @@ theorem mem_gen_of_mem_tab {ws : List (List (Fin 45))} {elems : List Tab} {par :
   refine (mem_gen_words h g).2 ⟨i, hi, ?_⟩
   rwa [List.getD_eq_getElem _ _ hi]
 
-theorem mem_normalizer_of_conj_mem' {G : Type*} [Group G] (H : Subgroup G) [Finite H] (σ : G)
-    (h : ∀ x ∈ H, σ * x * σ⁻¹ ∈ H) : σ ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : H → H := fun y => ⟨σ * y * σ⁻¹, h y y.2⟩
-  have hinj : Function.Injective f := by
-    intro y z hyz
-    have := congrArg Subtype.val hyz
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.1 hinj) ⟨σ * x * σ⁻¹, hx⟩
-  have := congrArg Subtype.val hy
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact y.2
-
 @[expose] def fixesZero (l : List Tab) : Bool := l.all fun t => t.getD 0 0 == 0
 
 @[expose] def normB (gs : List (List (Fin 45))) (elems : List Tab) : Bool :=
@@ -128,35 +115,13 @@ theorem S0_center : centerB (S0gens.map wtab) S0elems [tid, tau0Tab] = true := b
 theorem S0_meet : meetConjB [4, 3, 1, 0] S0elems Eelems = true := by decide +kernel
 theorem E_wit : witB Eelems [tid, tau0Tab] Ewit = true := by decide +kernel
 
-theorem factorization_two_576 : (576 : ℕ).factorization 2 = 6 := by
-  rw [show (576 : ℕ) = 2 ^ 6 * 9 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
-theorem factorization_two_25920 : (25920 : ℕ).factorization 2 = 6 := by
-  rw [show (25920 : ℕ) = 2 ^ 6 * 405 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
-theorem factorization_three_25920 : (25920 : ℕ).factorization 3 = 4 := by
-  rw [show (25920 : ℕ) = 3 ^ 4 * 320 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
 section SylowTools
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
 
-omit [Finite G] in
-theorem card_subgroupOf_of_le {H S : Subgroup G} (h : S ≤ H) :
-    Nat.card (S.subgroupOf H) = Nat.card S :=
-  Nat.card_congr (subgroupOfEquivOfLe h).toEquiv
-
 theorem pCoreOf_le_of_card {H S : Subgroup G} (hSH : S ≤ H)
     (hS : Nat.card S = p ^ (Nat.card H).factorization p) : CFSG.Open.pCoreOf p H ≤ S := by
-  let S' : Sylow p H := Sylow.ofCard (S.subgroupOf H) (by rw [card_subgroupOf_of_le hSH, hS])
+  let S' : Sylow p H := Sylow.ofCard (S.subgroupOf H) (by rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hSH, hS])
   have h1 : CFSG.pCore p H ≤ S' := CFSG.pCore_isPGroup.le_sylow_of_normal S'
   rintro _ ⟨y, hy, rfl⟩
   exact h1 hy

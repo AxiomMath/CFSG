@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.DegBlocks
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.DegSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -20,16 +22,6 @@ def Claim (n : ℕ) : Prop :=
 section Cases
 
 variable {G : Type u} {Q : Type v} [Group G] [Group Q]
-
-theorem ker_subgroupMap (π : G →* Q) (H : Subgroup G) :
-    (π.subgroupMap H).ker = π.ker.subgroupOf H := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
-  constructor
-  · intro h
-    exact congrArg Subtype.val h
-  · intro h
-    exact Subtype.ext h
 
 theorem ker_subgroupComap (π : G →* Q) (C : Subgroup Q) :
     (π.subgroupComap C).ker = π.ker.subgroupOf (C.comap π) := by
@@ -69,7 +61,7 @@ theorem le_of_invariant_subset {n : ℕ} (ih : ∀ m < n, Claim.{u, v} m) (π : 
     refine ih (Nat.card (Oᶜ : Set Ω)) (by omega) H₂ N (π.subgroupMap H₂)
       (π.subgroupMap_surjective H₂) ?_ (hQ.subgroup_of_normal N) (Oᶜ : Set Ω)
       ((restrictHom f Oᶜ hOc).comp H₂.subtype) ?_ rfl
-    · rw [ker_subgroupMap]
+    · rw [subgroupMap_kernel_eq]
       exact isSolvable_subgroupOf _ _
     · intro x hx
       have hx2 : (x : G) ∈ (restrictHom f Oᶜ hOc).ker := hx
@@ -80,7 +72,7 @@ theorem le_of_invariant_subset {n : ℕ} (ih : ∀ m < n, Claim.{u, v} m) (π : 
         by_cases hy : y ∈ O
         · exact hx1 y hy
         · exact hx2 y hy
-      rw [ker_subgroupMap, Subgroup.mem_subgroupOf]
+      rw [subgroupMap_kernel_eq, Subgroup.mem_subgroupOf]
       exact hf (MonoidHom.mem_ker.mpr hfx)
   have hB : permDeg C ≤ Nat.card O := by
     refine ih (Nat.card O) (by omega) (C.comap π) C (π.subgroupComap C)
@@ -297,13 +289,13 @@ theorem le_of_blocks {n : ℕ} (ih : ∀ m < n, Claim.{u, v} m) (π : G →* Q)
     have h := ih B.ncard hdn K Kb (π.subgroupMap K) (π.subgroupMap_surjective K) ?_
       (hQ.subgroup_of_normal Kb) B (restrictHom (f.comp K.subtype) B hinvB) ?_ hcardB
     · exact h
-    · rw [ker_subgroupMap]
+    · rw [subgroupMap_kernel_eq]
       exact isSolvable_subgroupOf _ _
     · intro x hx
       have hx1 := (mem_ker_restrictHom (f.comp K.subtype) B hinvB x).mp hx
       have hxf : (x : G) ∈ K ⊓ pointFix f B :=
         Subgroup.mem_inf.mpr ⟨x.2, fun y hy => hx1 y hy⟩
-      rw [ker_subgroupMap, Subgroup.mem_subgroupOf]
+      rw [subgroupMap_kernel_eq, Subgroup.mem_subgroupOf]
       exact hker hxf
   have hB' : permDeg C ≤ S.ncard := by
     have hcardS : Nat.card S = S.ncard := Nat.card_coe_set_eq S

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.E2.TermBasic
 public import CFSG.GH74.E2.ComponentsBridge
 public import CFSG.GH74.E2.OddRankG
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -37,7 +39,7 @@ theorem isCompCen_le_layer {G : Type} [Group G] [Finite G] (hH : Hyp G) {u y : G
       have h1 : (m : G) * u = u * (m : G) := congrArg (fun x : ↥(Cen y) => (x : G)) hm
       exact Subgroup.mem_subgroupOf.2 (Subgroup.mem_inf.2 ⟨mem_Cen.2 h1.symm, m.2⟩)
   · exact Subgroup.subgroupOf_mono (Cen y) hKle
-  · exact (isComponent_subgroupOf_iff inf_le_right).2 hcomp.2
+  · exact (LU.Local.isComponent_subgroupOf_iff' inf_le_right).2 hcomp.2
 
 theorem isCompCen_of_commute (hComp : ComponentList) (hP : PumpUpData) {G : Type} [Group G]
     [Finite G] (hH : Hyp G) {u y : G} (hu : orderOf u = 2) (hy : orderOf y = 2)
@@ -69,7 +71,7 @@ theorem isCompCen_of_commute (hComp : ComponentList) (hP : PumpUpData) {G : Type
   have hconj : conjugate Ky u = Ky := conjugate_eq_of_unique hKy' huniq huC
   have hnorm : ∀ x : G, x ∈ Ky ↔ u * x * u⁻¹ ∈ Ky := by
     intro x
-    have h := AS16.mem_conjugate_iff' Ky u x
+    have h := OddStandard.SmallF3.Omega.mem_conjugate_iff Ky u x
     rw [hconj] at h
     exact h
   have hKyq : IsQuasisimple ↥Ky := isCompCen_quasisimple hKy'
@@ -80,7 +82,7 @@ theorem isCompCen_of_commute (hComp : ComponentList) (hP : PumpUpData) {G : Type
     have hnormK : ∀ x ∈ Ky, ∀ k ∈ K, x * k * x⁻¹ ∈ K := by
       intro x hx k hk
       have hconjK := conjugate_eq_of_unique hK huniqK (hKyu hx)
-      have h := AS16.mem_conjugate_iff' K x k
+      have h := OddStandard.SmallF3.Omega.mem_conjugate_iff K x k
       rw [hconjK] at h
       exact h.1 hk
     have hN : (K.subgroupOf Ky).Normal := ⟨fun n hn g => hnormK g g.2 n hn⟩

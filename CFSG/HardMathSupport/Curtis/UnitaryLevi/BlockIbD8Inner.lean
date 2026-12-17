@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.Glue
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeGroup
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeAut
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbDOut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -29,7 +31,7 @@ theorem mem_sup_centralizer_of_mem_normalizer (hCP : CompParabE Lb Pb) {u : Y}
   have hPL : Pb ≤ Lb := hCP.parab.1
   have hcomm : ∀ a ∈ Lb, ∀ b ∈ Subgroup.centralizer (Lb : Set Y), a * b = b * a :=
     fun a ha b hb => Subgroup.mem_centralizer_iff.1 hb a ha
-  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_mem_sup_commute hcomm hu
+  obtain ⟨l, hl, c, hc, rfl⟩ := Solomon.Coordinator.i224_mem_sup_of_comm hcomm hu
   have hlP : l ∈ Subgroup.normalizer (Pb : Set Y) := by
     apply Subgroup.mem_normalizer_fintype
     intro g hg

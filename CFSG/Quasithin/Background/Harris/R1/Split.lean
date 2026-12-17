@@ -16,10 +16,6 @@ open CFSG.Quasithin.A5Model CFSG.Quasithin.Background.Harris.R1
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_pCoreOf_iff_mem_pCore {K : Subgroup G} (z : ↥K) :
-    (z : G) ∈ pCoreOf 2 K ↔ z ∈ CFSG.Open.pCore 2 ↥K := CFSG.mem_openPCoreOf_iff_open z
-
-omit [Finite G] in
 theorem mk_central {K1 H : Subgroup G} (hN : H ≤ Subgroup.normalizer (K1 : Set G))
     {x : G} (hxH : x ∈ H) (hφ : conjOTwoQuot K1 H hN ⟨x, hxH⟩ = 1) (hxK : x ∈ K1) :
     ∀ y : OTwoQuot K1,
@@ -33,7 +29,7 @@ theorem mk_central {K1 H : Subgroup G} (hN : H ≤ Subgroup.normalizer (K1 : Set
     have hc : x⁻¹ * (k : G)⁻¹ * x⁻¹⁻¹ * (k : G)⁻¹⁻¹ ∈ pCoreOf 2 K1 :=
       commutator_mem_of_conjOTwoQuot_eq_one hN hφ' (K1.inv_mem k.2)
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-    apply (mem_pCoreOf_iff_mem_pCore _).mp
+    apply (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp
     have e : ((k : G) * x)⁻¹ * (x * k) = x⁻¹ * (k : G)⁻¹ * x⁻¹⁻¹ * (k : G)⁻¹⁻¹ := by group
     simpa [e, mul_assoc] using hc
 
@@ -49,7 +45,7 @@ theorem mem_pCoreOf_of_iso_A5 {K1 H : Subgroup G} (hN : H ≤ Subgroup.normalize
   have hbot : Subgroup.center A5 = ⊥ :=
     alternatingGroup.center_eq_bot (by simp)
   rw [hbot, Subgroup.mem_bot, MulEquiv.map_eq_one_iff] at hcen
-  exact (mem_pCoreOf_iff_mem_pCore (⟨x, hxK⟩ : ↥K1)).mpr ((QuotientGroup.eq_one_iff _).mp hcen)
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (⟨x, hxK⟩ : ↥K1)).mpr ((QuotientGroup.eq_one_iff _).mp hcen)
 
 omit [Finite G] in
 theorem mem_sup_mul {K1 S : Subgroup G} (hN : K1 ⊔ S ≤ Subgroup.normalizer (K1 : Set G)) {x : G}
@@ -161,7 +157,7 @@ theorem P_le_ker {K1 S : Subgroup G} (hN : K1 ⊔ S ≤ Subgroup.normalizer (K1 
   induction q using QuotientGroup.induction_on with
   | H k =>
     rw [conjOTwoQuot_apply_mk, QuotientGroup.eq]
-    apply (mem_pCoreOf_iff_mem_pCore _).mp
+    apply (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp
     have h1 : k⁻¹ * x * (k⁻¹)⁻¹ ∈ pCoreOf 2 K1 :=
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 K1 (K1.inv_mem k.2)) x).mp hx
     have h2 : x * (k⁻¹ * x * (k⁻¹)⁻¹)⁻¹ ∈ pCoreOf 2 K1 :=
@@ -186,7 +182,7 @@ theorem pCore_eq_ker {K1 S : Subgroup G} (e : OTwoQuot K1 ≃* A5) (hS2 : IsPGro
     (hO : pCoreOf 2 (K1 ⊔ S) = pCoreOf 2 K1) :
     CFSG.Open.pCore 2 ↥(K1 ⊔ S) = (conjOTwoQuot K1 (K1 ⊔ S) hN).ker := by
   ext g
-  rw [MonoidHom.mem_ker, ← mem_pCoreOf_iff_mem_pCore g, hO]
+  rw [MonoidHom.mem_ker, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 g, hO]
   exact (ker_iff_P e hS2 hN hO g).symm
 
 theorem ker_eq_subgroupOf {K1 S : Subgroup G} (e : OTwoQuot K1 ≃* A5) (hS2 : IsPGroup 2 ↥S)
@@ -226,7 +222,7 @@ theorem relIndex_pCoreOf_K1 (K1 : Subgroup G) (e : OTwoQuot K1 ≃* A5) :
   have hP : (pCoreOf 2 K1).subgroupOf K1 = CFSG.Open.pCore 2 ↥K1 := by
     ext z
     rw [Subgroup.mem_subgroupOf]
-    exact mem_pCoreOf_iff_mem_pCore z
+    exact RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 z
   have h2 := two_mul_nat_card_alternatingGroup (α := Fin 5)
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 5)), Fintype.card_perm,

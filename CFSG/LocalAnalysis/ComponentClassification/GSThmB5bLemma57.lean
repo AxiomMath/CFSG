@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma56
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -9,15 +12,6 @@ namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise
-
-theorem mem_normalizer_of_conj_mem {H : Type*} [Group H] {X : Subgroup H} {y : H}
-    (h1 : ∀ x ∈ X, y * x * y⁻¹ ∈ X) (h2 : ∀ x ∈ X, y⁻¹ * x * y ∈ X) :
-    y ∈ normalizer (X : Set H) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  rwa [show y⁻¹ * (y * x * y⁻¹) * y = x by group] at this
 
 namespace Hyp52
 
@@ -30,7 +24,7 @@ theorem conj_mem_P {s y : H} (hs : s ∈ h.S) (hy : y ∈ h.P) : s * y * s⁻¹ 
 
 theorem centralizer_conj_le_normalizer (hN : centralizer ({h.a} : Set H) ≤ normalizer (h.J : Set H))
     (g : H) : centralizer ({g⁻¹ * h.a * g} : Set H) ≤ normalizer (conjugate h.J g : Set H) := by
-  rw [← conjugate_centralizer_singleton, ← conjugate_normalizer]
+  rw [← ASVolI.burnsideJ410_conj_centralizer, ← UnbalancedCorr.conjugate_normalizer]
   exact map_mono hN
 
 theorem centralizer_conj_le_Q (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
@@ -54,7 +48,7 @@ theorem centralizer_conj_le_Q (hB1 : ConjFixStatement) (hB6 : SylowKernelStateme
       (inv_mem hC')⟩, ?_⟩
     have := GSThmB.conj_mem_coreActionKernel (inv_mem hN') hxK
     rwa [inv_inv] at this
-  exact mem_normalizer_of_conj_mem (key y hyS hyC hyN) fun x hx => by
+  exact mem_normalizer_of_both (key y hyS hyC hyN) fun x hx => by
     have := key y⁻¹ (inv_mem hyS) (inv_mem hyC) (inv_mem hyN) x hx
     rwa [inv_inv] at this
 
@@ -69,7 +63,7 @@ theorem D_inf_P_eq_bot (hZ : center (OddBar h.J) = ⊥) : h.D ⊓ h.P = ⊥ := b
 theorem D_ne_bot : h.D ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hJeven : Even (Nat.card h.J) := by
-    have h1 := even_card_of_isQuasisimple' h.isQuasisimple_J
+    have h1 := GH74.GLS.Prop27.even_card_of_quasisimple h.isQuasisimple_J
     obtain ⟨k, hk⟩ := Subgroup.card_quotient_dvd_card (pPrimeCore 2 ↥h.J)
     rw [hk]
     exact h1.mul_right k
@@ -84,7 +78,7 @@ theorem D_ne_bot : h.D ≠ ⊥ := by
     have := (mem_normalizer_iff.mp (inv_mem (mem_inf.mp hm).2) t).mp t.2
     rwa [inv_inv] at this
   have hmS' : m⁻¹ * (t : H) * m ∈ h.S := hmS (by
-    rw [mem_conjugate_iff, show m * (m⁻¹ * (t : H) * m) * m⁻¹ = t by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show m * (m⁻¹ * (t : H) * m) * m⁻¹ = t by group]
     exact mem_zpowers _)
   have h1 : m⁻¹ * (t : H) * m = 1 := by
     have hmD : m⁻¹ * (t : H) * m ∈ h.D := mem_inf.mpr ⟨hmS', hmJ⟩
@@ -206,7 +200,7 @@ theorem inf_conjugate_P_eq_bot (hB1 : ConjFixStatement) (hB6 : SylowKernelStatem
     intro f hf
     have hgf : g * f * g⁻¹ ∈ h.P := by
       have := (mem_inf.mp hf).2
-      rwa [mem_conjugate_iff] at this
+      rwa [SolAltLit.mem_conjugate_iff_conj] at this
     have hc := h.comm_a (h.P_le_S hgf)
     calc f * e = g⁻¹ * ((g * f * g⁻¹) * h.a) * g := by rw [he]; group
       _ = g⁻¹ * (h.a * (g * f * g⁻¹)) * g := by rw [hc]
@@ -266,8 +260,8 @@ theorem inf_conjugate_P_eq_bot (hB1 : ConjFixStatement) (hB6 : SylowKernelStatem
     intro f hf
     have hfP : g * f * g⁻¹ ∈ h.P := by
       have := (mem_inf.mp hf).2
-      rwa [mem_conjugate_iff] at this
-    rw [mem_conjugate_iff]
+      rwa [SolAltLit.mem_conjugate_iff_conj] at this
+    rw [SolAltLit.mem_conjugate_iff_conj]
     have hc : h₀ * f * h₀⁻¹ = f := by
       rw [(mem_centralizer_iff.mp hh₀F f hf).symm, mul_inv_cancel_right]
     have h1 : g' * f * g'⁻¹ = g * (h₀ * f * h₀⁻¹) * g⁻¹ := by rw [hg']; group
@@ -294,15 +288,15 @@ theorem inf_conjugate_P_eq_bot (hB1 : ConjFixStatement) (hB6 : SylowKernelStatem
       _ = z * ε * s := by rw [h2]; group
   obtain ⟨hSCa, hSyl⟩ := h.S_sylow_centralizer hB1 hB6 hCF23 hCF24 hCFc
   obtain ⟨hcS, hcSyl⟩ := sylow_conjugate hSCa hSyl g'
-  rw [conjugate_centralizer_singleton] at hcS hcSyl
+  rw [ASVolI.burnsideJ410_conj_centralizer] at hcS hcSyl
   have hSyl' := sylow_of_card_eq hcS hcSyl hSe' h.isPGroup_S
     (card_map_of_injective (MulAut.conj g'⁻¹).injective).symm
   obtain ⟨c, hc, hcc⟩ := exists_conjugate_eq_of_sylow hcS hcSyl hSe' hSyl'
   set k := g' * c with hk
   have hNe' := h.centralizer_conj_le_normalizer hNJ g'
   have hJk : conjugate h.J k = conjugate h.J g' := by
-    rw [hk, ← conjugate_conjugate, conjugate_eq_of_mem_normalizer (hNe' hc)]
-  have hSk : conjugate h.S k = h.S := by rw [hk, ← conjugate_conjugate, hcc]
+    rw [hk, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, conjugate_eq_of_mem_normalizer (hNe' hc)]
+  have hSk : conjugate h.S k = h.S := by rw [hk, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hcc]
   have hak : k⁻¹ * h.a * k = e' := by
     have hce := mem_centralizer_singleton_iff.mp hc
     calc k⁻¹ * h.a * k = c⁻¹ * e' * c := by rw [hk, he']; group
@@ -311,7 +305,7 @@ theorem inf_conjugate_P_eq_bot (hB1 : ConjFixStatement) (hB6 : SylowKernelStatem
       zpowers e' := by
     have : conjugate (h.P ⊓ centralizer (h.S : Set H)) k = conjugate (zpowers h.a) k := by
       rw [hPS]
-    rw [conjugate_inf, conjugate_inf, conjugate_coreActionKernel, conjugate_centralizer',
+    rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_coreActionKernel, OddStandard.ChengHeld.conjugate_centralizer,
       conjugate_zpowers', hJk, hSk, hak] at this
     exact this
   set X₀ := h.S ⊓ coreActionKernel h.J ⊓ coreActionKernel (conjugate h.J g') with hX₀
@@ -319,7 +313,7 @@ theorem inf_conjugate_P_eq_bot (hB1 : ConjFixStatement) (hB6 : SylowKernelStatem
     intro f hf
     have h1 := (mem_inf.mp hf).1
     have h2 := hFg' hf
-    rw [Hyp52.P, conjugate_inf, conjugate_coreActionKernel] at h2
+    rw [Hyp52.P, OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, conjugate_coreActionKernel] at h2
     exact mem_inf.mpr ⟨h1, (mem_inf.mp h2).2⟩
   set N : Subgroup h.S := X₀.subgroupOf h.S with hN
   have hNn : N.Normal := by
@@ -359,7 +353,7 @@ theorem inf_conjugate_P_eq_bot (hB1 : ConjFixStatement) (hB6 : SylowKernelStatem
     have : ((u : h.S) : H) ∈ h.P ⊓ centralizer (h.S : Set H) :=
       mem_inf.mpr ⟨mem_inf.mpr ⟨huS, huC⟩, huc⟩
     rw [hPS] at this
-    exact eq_of_mem_zpowers_of_orderOf_eq_two h.orderOf_a this hu1'
+    exact eq_of_mem_zpowers_of_ne_one h.orderOf_a this hu1'
   have he'o : orderOf e' = 2 := by
     rw [he', show g'⁻¹ * h.a * g' = (MulAut.conj g'⁻¹) h.a by rw [MulAut.conj_apply, inv_inv],
       MulEquiv.orderOf_eq, h.orderOf_a]
@@ -367,7 +361,7 @@ theorem inf_conjugate_P_eq_bot (hB1 : ConjFixStatement) (hB6 : SylowKernelStatem
     have : ((u : h.S) : H) ∈ (h.S ⊓ coreActionKernel (conjugate h.J g')) ⊓
         centralizer (h.S : Set H) := mem_inf.mpr ⟨mem_inf.mpr ⟨huS, huC'⟩, huc⟩
     rw [hPS'] at this
-    exact eq_of_mem_zpowers_of_orderOf_eq_two he'o this hu1'
+    exact eq_of_mem_zpowers_of_ne_one he'o this hu1'
   apply he'a
   rw [← hue, hua]
   exact mem_zpowers _

@@ -3,6 +3,16 @@ module
 public import CFSG.LocalAnalysis.EvenBN.G2.EndgameBase
 public import CFSG.LocalAnalysis.EvenBN.Common.SwapUnique
 import CFSG.LocalAnalysis.EvenBN.TrialityD4.FieldCaseEndgame
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.FieldTheory.Perfect
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -91,33 +101,6 @@ theorem isSolvable_outer_of_commutator_mem_inner {M : Type*} [Group M]
       rw [← map_commutatorElement]
       exact (QuotientGroup.eq_one_iff _).2 (h α β)
 
-theorem zpow_eq_one_or_eq_self {G : Type*} [Group G] {t : G} (htt : t * t = 1) (k : ℤ) :
-    t ^ k = 1 ∨ t ^ k = t := by
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, htt, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, htt, one_zpow, one_mul, zpow_one]
-
-theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {H K : Subgroup G}
-    (hE : IsElemAbelian 2 H) : IsElemAbelian 2 (H.subgroupOf K) := by
-  obtain ⟨hc, hsq⟩ := hE
-  have key : ∀ a b : ↥(H.subgroupOf K),
-      (((a : K) : G)) * ((b : K) : G) = ((b : K) : G) * ((a : K) : G) := fun a b =>
-    congrArg Subtype.val (mul_comm' (⟨((a : K) : G), mem_subgroupOf.1 a.2⟩ : H)
-      ⟨((b : K) : G), mem_subgroupOf.1 b.2⟩)
-  refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext (key a b))⟩⟩, fun y hy => ?_⟩
-  exact Subtype.ext (by
-    rw [Subgroup.coe_pow, Subgroup.coe_one]
-    exact hsq _ (mem_subgroupOf.1 hy))
-
-theorem charP_two_of_card_two_pow {k : Type} [Field k] [Finite k] {m : ℕ} (hm : m ≠ 0)
-    (hk : Nat.card k = 2 ^ m) : CharP k 2 := by
-  have : Fintype k := Fintype.ofFinite k
-  have h : ((Fintype.card k : ℕ) : k) = 0 := FiniteField.cast_card_eq_zero k
-  rw [← Nat.card_eq_fintype_card, hk, Nat.cast_pow, Nat.cast_ofNat] at h
-  exact CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (pow_eq_zero_iff hm |>.mp h)
-
 end ProductEndAux
 
 end Generic
@@ -142,7 +125,7 @@ theorem exists_isElemAbelian_of_mul_self {a : adjointGroup .G2 K} (ha : a * a = 
       Nat.card E = Nat.card K ^ 3 := by
   have ha' : (a : ModGL .G2 K) * a = 1 := congrArg Subtype.val ha
   have hE : CFSG.IsElementaryAbelian 2 (zpowers (a : ModGL .G2 K)) := by
-    refine isElementaryAbelian_of_forall (fun _ hx _ hy => ?_) fun _ hx => ?_
+    refine IsElementaryAbelian.two_of_forall_mul_self (fun _ hx _ hy => ?_) fun _ hx => ?_
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hx
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hy
       exact ((Commute.refl (a : ModGL .G2 K)).zpow_zpow m n).eq
@@ -160,7 +143,7 @@ theorem exists_isElemAbelian_of_mul_self {a : adjointGroup .G2 K} (ha : a * a = 
       rintro _ ⟨x, hx, rfl⟩
       exact mul_mem (mul_mem hg (hHC hx)) (inv_mem hg)
     refine ⟨(H.map (MulAut.conj g).toMonoidHom).subgroupOf (adjointGroup .G2 K),
-      isElemAbelian_subgroupOf (CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr
+      Quasithin.F112RR.isElemAbelian_subgroupOf (CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr
         (isElementaryAbelian_map_conj hHE g)), mem_subgroupOf.2 (hle hmem), ?_⟩
     rw [Nat.card_congr (subgroupOfEquivOfLe hH'C).toEquiv, card_map_conj, hHcard]
   rcases hXW with hX | hW
@@ -207,7 +190,7 @@ theorem exists_fixedGroup_of_outer {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 3 �
   obtain ⟨w, -, hw⟩ := Model.exists_inner_conj_eq_of_outer hK' (by omega) hβo hβ
   obtain ⟨k, _, hk, ⟨ε⟩⟩ := fixedGroup_fieldAut_pow_mulEquiv hK' (by omega)
   have hkfin : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
-  have : CharP k 2 := charP_two_of_card_two_pow (by omega) hk
+  have : CharP k 2 := UniquenessCase.UC22.KTabD.charP_two_of_card_D21 (by omega) hk
   set Dg : Subgroup (adjointGroup .G2 K) := β.toMonoidHom.eqLocus (MonoidHom.id _) with hDg
   have hβg : ∀ g, β g = w⁻¹ ((Model.fieldAut K ^ e) (w g)) := fun g => by
     rw [hw, MulAut.mul_apply, MulAut.mul_apply]
@@ -260,7 +243,7 @@ theorem inner_or_outer_aux {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 3 ≤ f)
   by_cases hin : β ∈ inner (adjointGroup .G2 K)
   · left
     obtain ⟨a, rfl⟩ := hin
-    have ha : a * a = 1 := Model.conj_injective (by rw [map_mul, hβ2, map_one])
+    have ha : a * a = 1 := Quasithin.G11.Harris.G2.conj_injective_adjoint (by rw [map_mul, hβ2, map_one])
     obtain ⟨E, hE, haE, hcard⟩ := exists_isElemAbelian_of_mul_self ha
     refine ⟨E, hE, by rw [hcard, hK], fun g hg => ?_⟩
     have := hE.1
@@ -301,7 +284,7 @@ theorem perfect_le_sup_of_le_normalizer (h : Setup G L f t) (d : G2Data L K)
     rw [← SeitzReduction.F4Pilot.inf_normalizer_eq_of_swap htt rfl hne hperm]
     calc H = ⁅H, H⁆ := hp.symm
       _ ≤ _ := (commutator_mono hH hH).trans
-        (TrialityD4.PerfectLeSup.commutator_le_of_relIndex_eq_two h2)
+        (commutator_le_of_relIndex_eq_two h2)
   have hsolvM : Group.IsSolvable (Outer (adjointGroup .G2 K)) :=
     ProductEndAux.isSolvable_outer_of_commutator_mem_inner fun α β =>
       Model.commutatorElement_mem_inner hK h.two_le α β
@@ -360,12 +343,12 @@ theorem perfect_le_sup_of_le_normalizer (h : Setup G L f t) (d : G2Data L K)
       exact mem_centralizer_singleton_iff.1 (hle (hLG hl))
     have hk : c ∈ zpowers t := h.centralizer_L_inf.le (mem_inf.2 ⟨hcL, hct⟩)
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hk
-    rcases ProductEndAux.zpow_eq_one_or_eq_self htt k with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htt k with h1 | h1
     · rw [h1]
       exact one_mem _
     · rw [h1] at hcC₀
       exact absurd (mem_inf.1 hcC₀).1 htG₀
-  have hab := TrialityD4.PerfectLeSup.mul_comm_of_inf_centralizer_eq_bot htC₀ htt hC₀t
+  have hab := mul_comm_of_inf_centralizer_eq_bot htC₀ htt hC₀t
   have hdec : ∀ x ∈ H, ∃ g ∈ G₀ ⊔ G₂, ∃ c ∈ C₀, x = g * c := by
     intro x hx
     obtain ⟨a₁, ha₁, c₁, hc₁, e₁⟩ :=
@@ -375,7 +358,7 @@ theorem perfect_le_sup_of_le_normalizer (h : Setup G L f t) (d : G2Data L K)
       TrialityD4.PerfectLeSup.exists_mul_centralizer_of_perfect (X := G₂) hp
         (hHN.trans inf_le_right) hx
     have h12 : a₁ * a₂ = a₂ * a₁ := hcomm a₁ ha₁ a₂ ha₂
-    refine ⟨a₁ * a₂, mul_mem (mem_sup_left ha₁) (mem_sup_right ha₂), (a₁ * a₂)⁻¹ * x,
+    refine ⟨a₁ * a₂, mul_mem (Subgroup.mem_sup_left ha₁) (Subgroup.mem_sup_right ha₂), (a₁ * a₂)⁻¹ * x,
       mem_inf.2 ⟨?_, ?_⟩, by group⟩
     · have e : (a₁ * a₂)⁻¹ * x = a₂⁻¹ * c₁ := by rw [e₁]; group
       rw [e]
@@ -395,7 +378,7 @@ theorem perfect_le_sup_of_le_normalizer (h : Setup G L f t) (d : G2Data L K)
       intro x hx y hy
       obtain ⟨g, hg, c, hc, rfl⟩ := hdec x hx
       obtain ⟨g', hg', c', hc', rfl⟩ := hdec y hy
-      rw [commutatorElement_mul_mul_of_commute (hcen c hc g' hg') (hab c hc c' hc')
+      rw [commutatorElement_mul_mul_eq (hcen c hc g' hg') (hab c hc c' hc')
         (hcen c' hc' g hg), commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hg hg') (inv_mem hg)) (inv_mem hg')
 
@@ -635,7 +618,7 @@ theorem false_of_productConfig (h : Setup G L f t) (d : G2Data L K) (hK : Nat.ca
   have hLG : L ≤ G₀ ⊔ G₀.map (MulAut.conj t).toMonoidHom := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := hsurj y hy
-    exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨x, hx, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨x, hx, rfl⟩)
   have hR : IsSylowOf 2 (yamadaR d t) (L ⊔ zpowers t) := by
     have := h.isSylowOf_yamadaR d
     rwa [h.centralizer_L_inf] at this

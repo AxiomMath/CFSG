@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SteinbergBQDeletedSelfNormalizing
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -186,9 +188,9 @@ theorem isThreeCycle_of_rank {ρ : Equiv.Perm (Fin m) → (Fin m → ZMod 2) →
     push Not at h
     exact hb1 (Equiv.ext h)
   obtain ⟨hb3, h12, h13, h23⟩ := orbit_three hb hx
-  have hsupp : b.support = {x, b x, b (b x)} := by
+  have hsupp : b.supportFinset = {x, b x, b (b x)} := by
     ext y
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     constructor
     · intro hy
       by_contra hny
@@ -202,13 +204,9 @@ theorem isThreeCycle_of_rank {ρ : Equiv.Perm (Fin m) → (Fin m → ZMod 2) →
       · exact fun h => hx (b.injective h)
       · rw [hb3]
         exact h13
-  rw [← card_support_eq_three_iff, hsupp, Finset.card_insert_of_notMem, Finset.card_pair h23]
+  rw [← card_supportFinset_eq_three_iff, hsupp, Finset.card_insert_of_notMem, Finset.card_pair h23]
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
   exact ⟨h12, h13⟩
-
-theorem orderOf_conj' {G : Type*} [Group G] (x b : G) : orderOf (x * b * x⁻¹) = orderOf b := by
-  have h := orderOf_injective (MulAut.conj x).toMonoidHom (MulAut.conj x).injective b
-  rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
 
 theorem card_normalizer_zpowers {b : Equiv.Perm (Fin m)} (hb : b.IsThreeCycle) :
     Nat.card (Subgroup.normalizer (Subgroup.zpowers b : Set (Equiv.Perm (Fin m)))) =
@@ -228,7 +226,7 @@ theorem card_normalizer_zpowers {b : Equiv.Perm (Fin m)} (hb : b.IsThreeCycle) :
     intro x hx
     have h1 : x * b * x⁻¹ ∈ Subgroup.zpowers b :=
       (Subgroup.mem_normalizer_iff.1 hx b).1 (Subgroup.mem_zpowers b)
-    have h2 : orderOf (x * b * x⁻¹) = 3 := by rw [orderOf_conj', hb3]
+    have h2 : orderOf (x * b * x⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux, hb3]
     rw [mem_zpowers_iff_mem_range_orderOf, hb3] at h1
     simp only [Finset.mem_image, Finset.mem_range] at h1
     obtain ⟨k, hk, hkx⟩ := h1

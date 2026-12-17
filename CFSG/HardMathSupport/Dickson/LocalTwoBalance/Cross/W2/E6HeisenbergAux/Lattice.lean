@@ -25,7 +25,7 @@ private theorem map_rootComb {b : Fin Tag.E6.rank → ZMod 3}
   | p :: l, hl => by
     have hp := hl p List.mem_cons_self
     have hβ : e6Certificate.root p.1 ∈ kernelRoots (triChar b) :=
-      mem_kernelRoots_triChar.2 ⟨isRoot_root e6Certificate_check _ hp.1, hp.2⟩
+      mem_kernelRoots_triChar.2 ⟨isRoot_root CertificateChecks.Batch113.e6Certificate_check _ hp.1, hp.2⟩
     have ih := map_rootComb hker l fun q hq => hl q (List.mem_cons_of_mem _ hq)
     rw [rootComb] at ih ⊢
     rw [List.map_cons, List.sum_cons, ofAdd_add, map_mul, ofAdd_zsmul, map_zpow, hker _ hβ,
@@ -79,13 +79,6 @@ private theorem lattice_cube_repA {G : Type*} [CommGroup G]
     rw [(latA_spec j).2]
     exact map_rootComb ψ hker _ (latA_spec j).1) v
 
-private theorem vec3_e6ThreeStab6 : vec3 (τ := .E6) e6ThreeStab6.vec = repD := by
-  decide +kernel
-
-private theorem passing_e6ThreeStab6 : e6ThreeStab6.passing e6Certificate =
-    [[33, 35, 71, 28, 4, 3], List.range Tag.E6.rank, [68, 51, 47, 5, 4, 28]] := by
-  decide +kernel
-
 private def latD₁ : Fin Tag.E6.rank → List (ℕ × ℤ) × (Fin Tag.E6.rank → ℤ) :=
   ![([(4, 3), (28, 6)], ![1, 2, 3, 1, 0, 0]),
     ([], ![1, -1, 0, 1, 0, 0]),
@@ -129,15 +122,15 @@ private theorem lattice_cube_repD {G : Type*} [CommGroup G]
   have hωsh : triPairing repD (e6Shift (w * u)) ≠ 0 := by
     rwa [triPairing_e6Shift_mul hw, triPairing_e6Shift_of_mem_kernelWeylGroup hu, zero_add]
   rw [← vec3_e6ThreeStab6] at hωmem
-  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem e6Certificate_check
+  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem CertificateChecks.Batch113.e6Certificate_check
     (e6ThreeScCheck_spec.2 e6ThreeStab6 (by simp [e6ThreeStabs])).1 hωmem
-  rw [passing_e6ThreeStab6] at ht
+  rw [StandardType.TwE6FrameFixPpd.passing6] at ht
   simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
   refine pow_three_eq_one_of_single ψ (fun j => ?_) v
   rcases ht with rfl | rfl | rfl
   · exact map_eq_one_of_rootComb ψ hker hωψ hrep (latD₁_spec j).1 (latD₁_spec j).2
   · refine absurd ?_ hωsh
-    rw [represents_unique hrep (represents_one e6Certificate_check), e6Shift_one, triPairing_zero]
+    rw [represents_unique hrep (represents_one CertificateChecks.Batch113.e6Certificate_check), e6Shift_one, triPairing_zero]
   · exact map_eq_one_of_rootComb ψ hker hωψ hrep (latD₂_spec j).1 (latD₂_spec j).2
 
 theorem lattice_cube_rep {G : Type*} [CommGroup G]

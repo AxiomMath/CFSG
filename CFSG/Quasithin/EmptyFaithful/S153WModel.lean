@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153WBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Model
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -18,15 +20,15 @@ namespace WDbl
 variable {t : G} (D : WDbl H S L t)
 include D
 
-theorem isPGroup_s2SI : IsPGroup 2 (s2SI S L) := D.hcs.sylow.isPGroup.to_le s2SI_le_S
+theorem isPGroup_s2SI : IsPGroup 2 (s2SI S L) := D.hcs.sylow.isPGroup.to_le S2.s2SI_le_S
 
 theorem blockU_le_S : blockU L ≤ S :=
   D.blockU_le_pCoreOf_general.trans D.hcs.pCoreOf_le_S
 
-theorem blockU_le_L : blockU L ≤ L := (C1.blockU_le_blockQ D.hL).trans (C1.blockQ_le L)
+theorem blockU_le_L : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ D.hL).trans (Setup.Campbell.blockQ_le_self L)
 
 theorem thompsonJ_le_N : thompsonJ S ≤ Subgroup.normalizer (L : Set G) :=
-  C56.le_normalizer_of_commutator_eq D.hcs.thompson
+  le_normalizer_of_commutator_eq1521 D.hcs.thompson
 
 theorem isSylowTwoOf_s2SI_sup : IsSylowTwoOf (s2SI S L) (L ⊔ s2SI S L) := by
   have hN : s2SI S L ≤ Subgroup.normalizer (L : Set G) := s2SI_le_normalizer
@@ -129,7 +131,7 @@ theorem core_J (P : A5Pi L) :
     intro d hd j hj'
     obtain ⟨s, hs, rfl⟩ := (Dd.mem_im).1 hd
     obtain ⟨y, hy, rfl⟩ := (Dd.mem_im).1 hj'
-    have h1 : (s : G) * y * (s : G)⁻¹ ∈ thompsonJ S := thompsonJ_conj_mem hs.1 hy
+    have h1 : (s : G) * y * (s : G)⁻¹ ∈ thompsonJ S := YG.AppC.thompsonJ_conj_mem hs.1 hy
     have : Dd.π s * Dd.π y * (Dd.π s)⁻¹ = Dd.π (s * y * s⁻¹) := by
       rw [map_mul, map_mul, map_inv]
     rw [this]

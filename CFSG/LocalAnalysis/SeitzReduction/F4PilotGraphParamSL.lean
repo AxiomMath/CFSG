@@ -37,12 +37,12 @@ theorem slToE6Sc_transvection {i j : Fin 6} (hij : i ≠ j) (c : K) :
 theorem slToE6Sc_transvection_castSucc_succ (k : Fin 5) (c : K) :
     slToE6Sc K (Matrix.SpecialLinearGroup.transvection (SL.castSucc_ne_succ k) c) =
       e6Data_valid.xm K (Pi.single (E6Pilot.chainNode k) 1) c := by
-  rw [slToE6Sc_transvection, E6Pilot.a5Root_castSucc_succ]
+  rw [slToE6Sc_transvection, CFSG.SeitzReduction.E6Pilot.a5Root_castSucc_succ_check]
 
 theorem slToE6Sc_transvection_succ_castSucc (k : Fin 5) (c : K) :
     slToE6Sc K (Matrix.SpecialLinearGroup.transvection (SL.castSucc_ne_succ k).symm c) =
       e6Data_valid.xm K (-Pi.single (E6Pilot.chainNode k) 1) c := by
-  rw [slToE6Sc_transvection, E6Pilot.a5Root_succ_castSucc]
+  rw [slToE6Sc_transvection, CFSG.SeitzReduction.E6Pilot.a5Root_succ_castSucc_check]
 
 theorem endo_slToE6Sc_blockHom (k : Fin 5) (M : Matrix.SpecialLinearGroup (Fin 2) K) :
     e6Data_valid.endo K (slToE6Sc K (SL.blockHom K k M)) =
@@ -143,14 +143,14 @@ theorem range_slToE6Sc : (slToE6Sc K).range = e6ScLevi K e6A5Nodes := by
         e6ScLevi K e6A5Nodes := CFSG.LieType.CurtisTits.rankOne_le_levi _ (hnode k)
     cases s
     · obtain ⟨c, rfl⟩ := (CFSG.LieType.Universal.SpecialLinear.mem_rootSubgroup _ g).1 hg
-      refine hrank (mem_sup_right ?_)
+      refine hrank (Subgroup.mem_sup_right ?_)
       rw [show Matrix.SpecialLinearGroup.transvection
           (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne' c =
         Matrix.SpecialLinearGroup.transvection (SL.castSucc_ne_succ k).symm c from rfl,
         slToE6Sc_transvection_succ_castSucc]
       exact e6Data_valid.xm_mem_rootGroup K _ c
     · obtain ⟨c, rfl⟩ := (CFSG.LieType.Universal.SpecialLinear.mem_rootSubgroup _ g).1 hg
-      refine hrank (mem_sup_left ?_)
+      refine hrank (Subgroup.mem_sup_left ?_)
       rw [show Matrix.SpecialLinearGroup.transvection
           (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne c =
         Matrix.SpecialLinearGroup.transvection (SL.castSucc_ne_succ k) c from rfl,

@@ -38,6 +38,8 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,17 +54,12 @@ open scoped Pointwise
 
 variable {G : Type} [Group G]
 
-private theorem n172_closure_pair_eq_sup {c d : G} :
-    Subgroup.closure ({c, d} : Set G) = Subgroup.zpowers c ⊔ Subgroup.zpowers d := by
-  rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-    ← Subgroup.zpowers_eq_closure]
-
 private theorem n172_coe_sup_eq_mul {c d : G} (hcd : Commute c d) :
     ((Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) : Set G) =
       (Subgroup.zpowers c : Set G) * (Subgroup.zpowers d : Set G) := by
   have hle : Subgroup.zpowers c ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) :=
     Subgroup.zpowers_le.mpr
-      (CFSG.RankThree.PartTwo.Sec14.centralizer_singleton_le_normalizer_zpowers d
+      (ggCentralizer_le_normalizer_zpowers d
         (Subgroup.mem_centralizer_singleton_iff.mpr hcd.eq))
   exact Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle
 
@@ -89,19 +86,6 @@ private theorem n172_eq_one_of_mem_of_not_mem {L : Subgroup G} {c : G} (hc3 : or
       rw [h]
       exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp hc'
-
-private theorem n172_zpowers_eq_of_mem_zpowers {b d : G} (hd3 : orderOf d = 3)
-    (hb : b ∈ Subgroup.zpowers d) (hb1 : b ≠ 1) : Subgroup.zpowers b = Subgroup.zpowers d := by
-  have hdiv : orderOf b ∣ orderOf d := orderOf_dvd_of_mem_zpowers hb
-  rw [hd3] at hdiv
-  have hb3 : orderOf b = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdiv with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hb1
-    · exact h
-  have hfin : Finite ↥(Subgroup.zpowers d) :=
-    Nat.finite_of_card_ne_zero (by rw [Nat.card_zpowers, hd3]; norm_num)
-  apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hb)
-  exact le_of_eq (by rw [Nat.card_zpowers, Nat.card_zpowers, hb3, hd3])
 
 theorem card_sup_zpowers_of_not_mem {x y : G} (hxy : Commute x y) (hx3 : orderOf x = 3)
     (hy3 : orderOf y = 3) (hy : y ∉ Subgroup.zpowers x) :
@@ -151,14 +135,14 @@ theorem isHyperplane_closure_pair {A : Subgroup G} {c d : G} (hA : Late.IsE27 A)
   have hcard : Nat.card ↥(Subgroup.zpowers c ⊔ Subgroup.zpowers d) = 9 :=
     card_sup_zpowers_of_not_mem hcd hc3 hd3 hd
   unfold IsHyperplane
-  rw [n172_closure_pair_eq_sup]
+  rw [T_eq_sup]
   refine ⟨sup_le (Subgroup.zpowers_le.mpr hcA) (Subgroup.zpowers_le.mpr hdA), ?_⟩
   rw [hcard, hA.2]
 
 theorem mem_zpowers_of_mem_closure_pair {L : Subgroup G} {c d b : G} (hc3 : orderOf c = 3)
     (hcL : c ∉ L) (hdL : d ∈ L) (hcd : Commute c d) (hb : b ∈ Subgroup.closure {c, d})
     (hbL : b ∈ L) : b ∈ Subgroup.zpowers d := by
-  rw [n172_closure_pair_eq_sup] at hb
+  rw [T_eq_sup] at hb
   obtain ⟨x, hx, y, hy, hxy⟩ := n172_mem_sup_pair hcd hb
   have hyL : y ∈ L := (Subgroup.zpowers_le.mpr hdL) hy
   have hxL : x ∈ L := by
@@ -168,9 +152,5 @@ theorem mem_zpowers_of_mem_closure_pair {L : Subgroup G} {c d b : G} (hc3 : orde
   have hx1 : x = 1 := n172_eq_one_of_mem_of_not_mem hc3 hcL hxL hx
   rw [← hxy, hx1, one_mul]
   exact hy
-
-theorem zpowers_eq_of_mem_zpowers {b d : G} (hd3 : orderOf d = 3) (hb : b ∈ Subgroup.zpowers d)
-    (hb1 : b ≠ 1) : Subgroup.zpowers b = Subgroup.zpowers d :=
-  n172_zpowers_eq_of_mem_zpowers hd3 hb hb1
 
 end CFSG.RankThree.PartTwo.Sec17

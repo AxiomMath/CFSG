@@ -5,6 +5,9 @@ public import CFSG.Timmesfeld.Bridge.OddLocalMain
 import CFSG.Timmesfeld.Bridge.OddRootBasic
 import CFSG.Timmesfeld.Bridge.RootClosureThree
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -20,7 +23,7 @@ theorem Hyp.le_center_of_disjoint (h : Hyp G D) {K : Subgroup G} (hK : K.Normal)
     (hKD : ∀ x ∈ D, x ∉ K) : K ≤ Subgroup.center G := by
   have hO2 : ∀ N : Subgroup G, N.Normal → IsPGroup 2 N → N = ⊥ := by
     intro N hN hN2
-    have hle : N ≤ CFSG.pCore 2 G := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hN hN2
+    have hle : N ≤ CFSG.pCore 2 G := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hN hN2
     rw [h.o2] at hle
     exact le_bot_iff.mp hle
   have hzc : zStar G = Subgroup.center G := OddLocal.zStar_eq_center hO2
@@ -151,13 +154,13 @@ private theorem secondKindStructure_of_mem_rootSet (c : SzCfg G D d E e n) {a b 
       ⟨hodd, hgt⟩ | h4 | ⟨m, hm, hm1, hord⟩
     · exfalso
       have h1 : orderOf (a * b * x) = 1 :=
-        CFSG.Timmesfeld.Special.eq_one_of_odd_of_dvd_two_pow hodd hdvd
+        Quasithin.SBc15.L3.odd_dvd_two_pow hodd hdvd
       omega
     · exact h4
     · exfalso
       rw [hord] at hdvd
       have h1 : m = 1 :=
-        CFSG.Timmesfeld.Special.eq_one_of_odd_of_dvd_two_pow hm
+        Quasithin.SBc15.L3.odd_dvd_two_pow hm
           ((dvd_mul_left m 2).trans hdvd)
       omega
   have hnoThird : ∀ y ∈ D, y ∈ Subgroup.closure ({a, x} : Set G) →
@@ -183,7 +186,7 @@ private theorem secondKindStructure_of_mem_rootSet (c : SzCfg G D d E e n) {a b 
     obtain ⟨m, hm, hm1, hord⟩ := hthird
     rw [hord] at hdvd
     have h1 : m = 1 :=
-      CFSG.Timmesfeld.Special.eq_one_of_odd_of_dvd_two_pow hm
+      Quasithin.SBc15.L3.odd_dvd_two_pow hm
         ((dvd_mul_left m 2).trans hdvd)
     omega
   exact oddTranspSecondKind (G := G) (D := D) c.hyp.setup.oddT c.hyp.setup.normal a x b
@@ -456,9 +459,9 @@ theorem SzCfg.eq_of_mem_rootSet (c : SzCfg G D d E e n) {a b : G} (ha : a ∈ E)
   have hnorm : (Subgroup.zpowers (a * b)).Normal :=
     Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hcenter)
   have hP : IsPGroup 2 ↥(Subgroup.zpowers (a * b)) :=
-    CFSG.Timmesfeld.Bridge.RootClosure.isPGroup_zpowers_of_mul_self_eq_one hab2
+    isPGroup_two_zpowers_of_mul_self hab2
   have hle : Subgroup.zpowers (a * b) ≤ CFSG.pCore 2 G :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hnorm hP
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hnorm hP
   rw [c.hyp.o2] at hle
   have hab1 : a * b = 1 := by
     have hmem : a * b ∈ (⊥ : Subgroup G) := hle (Subgroup.mem_zpowers (a * b))

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverUnit
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.Assembly.LowTwoRank
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -44,7 +45,7 @@ theorem szEight_of_cyclic_core
   obtain ⟨E, -, hE, hEcard⟩ :=
     SU1.exists_isElemAbelian_of_le_pRank (H := (⊤ : Subgroup J)) Nat.prime_two hrk
   have hEsq : ∀ x ∈ E, x * x = 1 := fun x hx => by
-    have := (SU1.isElemAbelian_iff.mp hE).2 x hx
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 x hx
     rwa [pow_two] at this
   have hex : ∃ x ∈ E, x ≠ 1 ∧ x ≠ e := by
     by_contra hno

@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec94FreeStmt
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec6NbarGe
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec94ConjV
 public import CFSG.RankThree.GF2n.Stroth80.Sec123SL2Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -34,18 +36,6 @@ private theorem exists_stab {G : Type} [Group G] {R V : Subgroup G}
       simp only [commutatorElement_def]; group
     rw [e]
     exact (Subgroup.mem_normalizer_iff.mp (hRV (R.inv_mem hg)) _).mp (V.inv_mem (hga a ha))
-
-private theorem sl2_eq_one_of_comm {K : Type} [Field K] [CharP K 2]
-    {g : Matrix.SpecialLinearGroup (Fin 2) K} (hg : ∀ h, h * g = g * h) : g = 1 := by
-  obtain ⟨c, hc2, hcg⟩ :=
-    Matrix.SpecialLinearGroup.mem_center_iff.mp (Subgroup.mem_center_iff.mpr hg)
-  rw [Fintype.card_fin] at hc2
-  have hc1 : c = 1 := by
-    have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-    have h3 : (c - 1) ^ 2 = 0 := by linear_combination hc2 + (1 - c) * h2
-    exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h3)
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_one, ← hcg, hc1, map_one]
 
 private theorem mem_of_mem_normalizer {K : Type} [Field K] [Finite K] [CharP K 2]
     {P : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)} (hP : Nat.card P = Nat.card K)
@@ -154,13 +144,13 @@ private theorem le_of_LA_u (h34 : Stroth34Statement) (h311a : Stroth311aStatemen
   have hrM : r ∈ M := hc.Rt_le_M t hrR
   obtain ⟨huL, huY⟩ := Subgroup.mem_inf.mp hu
   have hSAeq : LB M Q (conjSubgroup r B) ⊓ Y = conjSubgroup r (LB M Q B ⊓ Y) := by
-    rw [conjSubgroup_inf, ← hc.LB_conj hrM, conjSubgroup_eq_self_iff.mpr (hRY hrR)]
+    rw [conjSubgroup_inf, ← hc.LB_conj hrM, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hRY hrR)]
   have hQSA : Q ≤ LB M Q (conjSubgroup r B) ⊓ Y := le_inf sec39_Q_le_LB hQY
   have hPc : Nat.card ↥(((LB M Q (conjSubgroup r B) ⊓ Y).subgroupOf Y).map η) =
       Nat.card K := by
     have h1 := card_map_eq η hηk hQSA inf_le_right
     have h2 : Nat.card ↥(LB M Q (conjSubgroup r B) ⊓ Y) = Nat.card Q * Nat.card Z := by
-      rw [hSAeq, card_conjSubgroup]
+      rw [hSAeq, natCard_conjSubgroup]
       have h3 := Subgroup.relIndex_mul_card Q (LB M Q B ⊓ Y)
       rw [h4c.2.1, inf_eq_left.mpr (le_inf sec39_Q_le_LB hQY)] at h3
       rw [← h3, mul_comm]
@@ -184,7 +174,7 @@ private theorem le_of_LA_u (h34 : Stroth34Statement) (h311a : Stroth311aStatemen
         (hηk _).mpr (by simpa [commutatorElement_def] using hc1)
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h2
       exact h2.symm
-    exact huQ ((hηk _).mp (sl2_eq_one_of_comm hcen))
+    exact huQ ((hηk _).mp (slTwo_central_eq_one_char_two hcen))
   have hne : P ≠ P.map (MulAut.conj (η ⟨u, huY⟩)).toMonoidHom := by
     intro heq
     exact huP (mem_of_mem_normalizer hPc hu2
@@ -213,7 +203,7 @@ private theorem inf_le_of_normal (h34 : Stroth34Statement) (h311a : Stroth311aSt
     sec4_model h34 h311a hs hsplit
   have : (C.subgroupOf Y).Normal := ⟨fun c hc g =>
     Subgroup.mem_subgroupOf.mpr (hCn g g.2 c (Subgroup.mem_subgroupOf.mp hc))⟩
-  have := HS9.isSimpleGroup_sl2 h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   have : ((C.subgroupOf Y).map η).Normal := Subgroup.Normal.map inferInstance η hηs
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((C.subgroupOf Y).map η) with hbot | htop
   · intro c hc
@@ -238,7 +228,7 @@ private theorem card_QA (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} {
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   obtain ⟨h1, h2⟩ := sec9_numerics h34 (step91OrderQB_of h34) (step91OrderVQB_of h34) hs
   exact ⟨(sec9_card_X₁ hc ht hr.mem).trans h1,
-    by rw [inf_QA_eq hc ht hr.mem, card_conjSubgroup, h2]⟩
+    by rw [inf_QA_eq hc ht hr.mem, natCard_conjSubgroup, h2]⟩
 
 private theorem ker_mem (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     (h91b : Stroth91bStatement) {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec9Hyp hc n t)
@@ -259,7 +249,7 @@ private theorem ker_mem (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hCa : ∀ g, g ∈ C ↔ g ∈ Rt M (LB M Q B) t ∧ ⁅g, a⁆ ∈ Vt M (LB M Q B) B Z t := fun g =>
     (hC g).trans (and_congr_right fun _ => ⟨fun h => h a rfl, fun h a' ha' => ha' ▸ h⟩)
   have hQC : Q ≤ C := fun q hq =>
-    (hCa q).mpr ⟨hc.Q_le_Rt ht hq, sec39_Z_le_Vt (hc.hyp.toHyp79.comm_mem_V hq haQ)⟩
+    (hCa q).mpr ⟨hc.Q_le_Rt ht hq, aux_Z_le_Vt (hc.hyp.toHyp79.comm_mem_V hq haQ)⟩
   have hAC : LB M Q (conjSubgroup r B) ⊓ Y ≤ C := by
     intro g hg
     have hgR : g ∈ Rt M (LB M Q B) t := by
@@ -303,7 +293,7 @@ private theorem card_C_mul_le (h34 : Stroth34Statement) (h311a : Stroth311aState
       Nat.card (Wt Q (Vt M (LB M Q B) B Z t)) * Nat.card ↥(Vt M (LB M Q B) B Z t ⊓
         (QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t))) := by
   have huM : u ∈ M := hc.LB_le_M hu.1
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVW := HS6.Vt_le_Wt h34 hc hs.toSec5
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have hCW : C ≤ Wt Q (Vt M (LB M Q B) B Z t) := fun x hx => ((hC x).mp hx).1
@@ -312,8 +302,8 @@ private theorem card_C_mul_le (h34 : Stroth34Statement) (h311a : Stroth311aState
   have hnorm : QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t) ≤
       Subgroup.normalizer (C : Set G) :=
     HS9.normalizer_of_commutator_le hZC fun c hc' a ha =>
-      HS9.comm_Q91 hc (hWQ (hCW hc')) (hWQ ha.2)
-  have hcard := card_sup_mul_card_inf_of_le_normalizer hnorm
+      HS6.comm_mem_Z_of_Q hc (hWQ (hCW hc')) (hWQ ha.2)
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hnorm
   have h1 := Subgroup.card_le_of_le (sup_le hCW (inf_le_right :
     QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t) ≤ Wt Q (Vt M (LB M Q B) B Z t)))
   have h2 : Nat.card ↥(C ⊓ (QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t))) ≤
@@ -329,7 +319,7 @@ private theorem moves_mem (h34 : Stroth34Statement) (h311a : Stroth311aStatement
     {X Y : Subgroup G} (hsplit : HS9.Split95 M Q Z B t X Y) {r : G} (hr : Sec7A hc t r)
     (hn5 : 5 ≤ n) {u : G} (hu : u ∈ LB M Q B ⊓ Y) (huQ : u ∉ Q) :
     ∃ w ∈ Wt Q (Vt M (LB M Q B) B Z t), ⁅u, w⁆ ∉ Vt M (LB M Q B) B Z t := by
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   obtain ⟨C, hC⟩ := HS9.exists_subgroup_comm_mem_Vt91 hc hZV (hc.Vt_le_Q t)
     (inf_le_left : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q) u
   have hle := card_C_mul_le h34 h311a h91b hs hsplit hr hu huQ hC
@@ -379,7 +369,7 @@ theorem step94CYW_holds (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   obtain ⟨C, hC⟩ := exists_stab (hc.Rt_normalizes_Vt ht)
     (Wt Q (Vt M (LB M Q B) B Z t) : Set G)
   have hQC : Q ≤ C := fun q hq => (hC q).mpr ⟨hc.Q_le_Rt ht hq, fun w hw =>
-    sec39_Z_le_Vt (hc.hyp.toHyp79.comm_mem_V hq
+    aux_Z_le_Vt (hc.hyp.toHyp79.comm_mem_V hq
       ((inf_le_left : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q) hw))⟩
   have hCn : ∀ g ∈ Y, ∀ c ∈ C, g * c * g⁻¹ ∈ C := by
     intro g hg c hc'
@@ -416,7 +406,7 @@ theorem step94DimQ_holds (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     exact ⟨(sec97Head_of h34 h311a G M Q Z B hc n t hs X Y hsplit).1 h, hu.2⟩
   set V := Vt M (LB M Q B) B Z t with hVdef
   set W := Wt Q V with hWdef
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hWQ : W ≤ Q := inf_le_left
   have hVW : V ≤ W := HS6.Vt_le_Wt h34 hc hs5

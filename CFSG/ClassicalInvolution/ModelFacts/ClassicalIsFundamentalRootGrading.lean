@@ -31,22 +31,22 @@ theorem mul (hf : PreservesGrading ℓ f) (hg : PreservesGrading ℓ g) :
     PreservesGrading ℓ (f * g) := by
   intro a b hab
   rw [mul_apply_eq_comp, ← Finsupp.sum_single (g (Finsupp.single b 1)), Finsupp.sum, map_sum,
-    Finsupp.finsetSum_apply] at hab
+    sum_apply] at hab
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
-  rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
+  rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_eq_mul] at hc'
   rw [hf a c (right_ne_zero_of_mul hc'), hg c b (Finsupp.mem_support_iff.mp hc)]
 
 theorem add (hf : PreservesGrading ℓ f) (hg : PreservesGrading ℓ g) :
     PreservesGrading ℓ (f + g) := by
   intro a b hab
-  rw [LinearMap.add_apply, Finsupp.add_apply] at hab
+  rw [LinearMap.add_apply, add_apply] at hab
   by_cases h1 : f (Finsupp.single b 1) a = 0
   · rw [h1, zero_add] at hab
     exact hg a b hab
   · exact hf a b h1
 
 theorem smul (hf : PreservesGrading ℓ f) (r : K) : PreservesGrading ℓ (r • f) := fun a b hab => by
-  rw [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul] at hab
+  rw [LinearMap.smul_apply, smul_apply, smul_eq_mul] at hab
   exact hf a b (right_ne_zero_of_mul hab)
 
 theorem zero : PreservesGrading (K := K) ℓ (0 : Module.End K (RootModule τ K)) := fun a b hab => by
@@ -127,7 +127,7 @@ theorem pinnedX_one_not_mem_gradingSubgroup (ℓ : (Fin τ.rank → ℤ) →+ �
     intro k hk1
     rcases Nat.eq_zero_or_pos k with rfl | hk0
     · rw [pinnedCoeff_zero, one_apply_eq_self, Finsupp.single_apply]
-      simp [hne.symm]
+      simp [hne]
     · by_contra hne'
       have h2 := mapsLabelWt_pinnedCoeff (K := K) hδ hk0 a b hne'
       rw [hshift] at h2
@@ -146,7 +146,7 @@ theorem pinnedX_one_not_mem_gradingSubgroup (ℓ : (Fin τ.rank → ℤ) →+ �
         ∑ k ∈ Finset.range 4, (pinnedCoeff τ K δ k : Module.End K (RootModule τ K))
           (Finsupp.single b 1) a := by
       rw [pinnedX_eq_sum]
-      simp [LinearMap.sum_apply, Finsupp.finsetSum_apply]
+      simp [LinearMap.sum_apply]
     rw [hsum, Finset.sum_eq_single 1 (fun k _ hk1 => hk k hk1) (fun h => absurd (by decide) h)]
     exact hab1
   have hpres := hmem.1 a b hentry

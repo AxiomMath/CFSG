@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -45,12 +46,6 @@ theorem two_mul_ne_zero {lam : K} (hlam : lam * lam = -1) (h2 : (2 : K) ≠ 0) :
   refine mul_ne_zero h2 fun h0 => ?_
   rw [h0, mul_zero] at hlam
   exact one_ne_zero (neg_eq_zero.mp hlam.symm)
-
-theorem one_ne_neg_one (h2 : (2 : K) ≠ 0) : (1 : K) ≠ -1 := by
-  intro h
-  apply h2
-  calc (2 : K) = 1 - -1 := by ring
-    _ = 0 := by rw [← h, sub_self]
 
 theorem eq_decomp {lam : K} (hlam : lam * lam = -1) (h2 : (2 : K) ≠ 0) (x : V) :
     x = (2 * lam)⁻¹ • (T x + lam • x) + (2 * lam)⁻¹ • -(T x - lam • x) := by
@@ -119,7 +114,7 @@ structure DualHyp (β : LinearMap.BilinForm K V) (T U : V →ₗ[K] V) (lam : K)
 omit [FiniteDimensional K V] in
 theorem DualHyp.lam_ne {lam : K} (h : DualHyp β T U lam) : lam * lam ≠ 1 := by
   rw [h.lam_sq]
-  exact (one_ne_neg_one h.two_ne).symm
+  exact (one_ne_neg_one_of_two_ne_zero h.two_ne).symm
 
 omit [FiniteDimensional K V] in
 theorem DualHyp.neg_lam_ne {lam : K} (h : DualHyp β T U lam) : -lam * -lam ≠ 1 := by

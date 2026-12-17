@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourLevi
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotLeviNonsplit
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotLevi
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -17,10 +19,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.SeitzReduction
 
 namespace LayerExc
-
-theorem commute_of_isCyclic {L : Type*} [Group L] {X : Subgroup L} (hX : IsCyclic X) :
-    ∀ a ∈ X, ∀ b ∈ X, a * b = b * a := fun a ha b hb =>
-  congrArg Subtype.val (hX.commGroup.mul_comm ⟨a, ha⟩ ⟨b, hb⟩)
 
 theorem isSubCoreFamily_sup_of_centralizer {L : Type*} [Group L] {X D : Subgroup L}
     (hXc : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a) (hXD : X ≤ Subgroup.centralizer (D : Set L))
@@ -51,7 +49,7 @@ theorem isSubCoreFamily_sup_of_centralizer {L : Type*} [Group L] {X D : Subgroup
     (fun u hu s hs => (Subgroup.mem_normalizer_iff.1 (hDN hu) s).1 hs), fun _ => hq, ⟨1, ?_⟩,
     fun z hz hzc _ => ?_⟩
   · rw [LayerFacts.ggDer_succ, LayerFacts.ggDer_zero, iSup_const, sup_comm]
-    have h := commutator_sup_le_of_le_normalizer hXN
+    have h := commutator_sup_le_sup_commutator_of_le_normalizer hXN
     rwa [hXX, sup_bot_eq] at h
   · rw [iSup_const] at hz hzc
     have hc : (⟨z, hz⟩ : D) ∈ Subgroup.center D :=
@@ -87,7 +85,7 @@ theorem exists_subCoreFamily_centralizer_highNonsplit_F4 {K : Type} [Field K] [F
   obtain ⟨hC, -, hXD⟩ := F4Pilot.centralizer_nonsplit hXJ' hcyc hX
   rw [hC]
   exact ⟨Unit, fun _ => F4Pilot.C3Levi K, LayerExc.isSubCoreFamily_sup_of_centralizer
-    (LayerExc.commute_of_isCyclic hcyc) hXD F4Pilot.isQuasisimple_C3Levi
+    (commute_of_isCyclic hcyc) hXD F4Pilot.isQuasisimple_C3Levi
     F4Pilot.center_C3Levi_eq_bot⟩
 
 theorem exists_subCoreFamily_centralizer_highNonsplit_E7 {K : Type} [Field K] [Finite K]
@@ -101,7 +99,7 @@ theorem exists_subCoreFamily_centralizer_highNonsplit_E7 {K : Type} [Field K] [F
     E7Pilot.perpLeviFrobDescent_E7_of_finite hXJ hcyc hX
   rw [hC]
   exact ⟨Unit, fun _ => EPilot.perpLevi .E7 K, LayerExc.isSubCoreFamily_sup_of_centralizer
-    (LayerExc.commute_of_isCyclic hcyc) hXD E7Pilot.isQuasisimple_perpLevi_E7
+    (commute_of_isCyclic hcyc) hXD E7Pilot.isQuasisimple_perpLevi_E7
     E7Pilot.center_perpLevi_E7_eq_bot⟩
 
 theorem exists_subCoreFamily_centralizer_highNonsplit_E8 {K : Type} [Field K] [Finite K]
@@ -114,7 +112,7 @@ theorem exists_subCoreFamily_centralizer_highNonsplit_E8 {K : Type} [Field K] [F
   obtain ⟨hC, -, hXD⟩ := E8Pilot.centralizer_nonsplit_E8 hXJ hX hcyc
   rw [hC]
   exact ⟨Unit, fun _ => E8Pilot.e7Levi K, LayerExc.isSubCoreFamily_sup_of_centralizer
-    (LayerExc.commute_of_isCyclic hcyc) hXD E8Pilot.isQuasisimple_e7Levi
+    (commute_of_isCyclic hcyc) hXD E8Pilot.isQuasisimple_e7Levi
     E8Pilot.center_e7Levi_eq_bot⟩
 
 @[expose] def GGExcAdjCoreNonToralRestInput (τ : Tag) : Prop :=

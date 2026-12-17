@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y43a
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54K1
+import CFSG.Shared.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrBasic
 
 public section
 
@@ -19,11 +20,11 @@ theorem y4_normT2_F (c : Ctx4 s e) (h42 : IsSylowIn 2 (⊤ : Subgroup G) s.T₂)
   intro x hxT2 hxN
   have hH : F33Hyp s e := c.toF33
   obtain ⟨v, hvV, hv⟩ := f3_tX_sub hH x (y4_T2_le_X c hxT2)
-  have hvF : v ∈ s.fr.F := y54_V_le_F hH hvV
+  have hvF : v ∈ s.fr.F := y5_V_le_F hH hvV
   have hxX : x ∈ f4X s := by
-    refine y4_mem_normalizer_of_conj_mem (H := f4P s) ?_
+    refine y4_mem_normalizer_of_conj_mem (W := f4P s) ?_
     intro p hp
-    rcases y54_mem_P s hp with hpF | ⟨f, hfF, rfl⟩
+    rcases y54_mem_P' s hp with hpF | ⟨f, hfF, rfl⟩
     · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hxN p).mp hpF)
     · have hf' : x * f * x⁻¹ ∈ s.fr.F := (Subgroup.mem_normalizer_iff.mp hxN f).mp hfF
       have hcalc : x * (f * s.t) * x⁻¹ = ((x * f * x⁻¹) * v) * s.t := by

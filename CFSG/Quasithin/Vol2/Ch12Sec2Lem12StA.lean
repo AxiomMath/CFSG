@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuSimple
 public import CFSG.Quasithin.Vol2.Ch12Sec1Swap
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitStmts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -242,7 +243,7 @@ theorem isSimpleGroup_of_mem_centralizer [IsMulCommutative ↥V]
   have hJV : J ≤ V := Subgroup.map_subtype_le _
   have hLJ : L ≤ Subgroup.normalizer (J : Set G) := by
     intro l hl
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨w, hw, rfl⟩ := hy
     refine ⟨A4.actionOn V L hLV ⟨l, hl⟩ w, fun c hc => ?_, ?_⟩
     · obtain ⟨c', hc', rfl⟩ := hc

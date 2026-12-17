@@ -3,6 +3,8 @@ module
 public import CFSG.Mathlib.GroupTheory.Basic
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SubgroupRank
 
 public section
 
@@ -18,17 +20,6 @@ theorem rank_exponent_le_card {Ambient : Type groupUniverse} [Group Ambient]
     exponent ≤ Nat.card Ambient := by
   exact le_trans (Nat.le_of_lt (Nat.lt_pow_self hprime))
     (hcard ▸ Elementary.card_le_card_group)
-
-theorem pRank_le_card {Ambient : Type groupUniverse} [Group Ambient] [Finite Ambient]
-    {prime : ℕ} (hprime : 1 < prime) (Local : Subgroup Ambient) :
-    pRank prime Local ≤ Nat.card Ambient := CFSG.SectionRank.pRank_le_card_of_one_lt hprime Local
-
-theorem pRank_witness {Ambient : Type groupUniverse} [Group Ambient] [Finite Ambient]
-    {prime : ℕ} (hprime : 1 < prime) (Local : Subgroup Ambient) :
-    ∃ Elementary : Subgroup Ambient,
-      Elementary ≤ Local ∧ IsElemAbelian prime Elementary ∧
-        Nat.card Elementary = prime ^ pRank prime Local :=
-  CFSG.SectionRank.exists_pRank hprime Local
 
 theorem evenRank_le_card (Ambient : Type groupUniverse) [Group Ambient] [Finite Ambient] :
     evenRank Ambient ≤ Nat.card Ambient := by
@@ -67,7 +58,7 @@ theorem evenRank_four_witness (Ambient : Type groupUniverse) [Group Ambient]
         Nat.card Elementary = prime ^ evenRank Ambient := by
   obtain ⟨prime, Local, hprime, hodd, hlocal, hlocalRank⟩ :=
     evenRank_witness Ambient (by omega)
-  obtain ⟨Elementary, hle, helementary, hcard⟩ := pRank_witness hprime.one_lt Local
+  obtain ⟨Elementary, hle, helementary, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank hprime.one_lt Local
   exact ⟨prime, Local, Elementary, hprime, hodd, hlocal, hle, helementary,
     hlocalRank ▸ hcard⟩
 

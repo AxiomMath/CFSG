@@ -174,9 +174,9 @@ public theorem fixed_dichotomy (od : SecondCaseLinearOmegaView c w d) :
       exact Subgroup.mem_bot.mp hxPQ
     have hQnormalH : IsNormalIn QG c.H := by
       exact map_characteristic_isNormalIn_of_isNormalIn od.Q od.Q_characteristic
-        (centralizerSetup_U_isNormalIn_H c)
+        (U_isNormalIn_H c)
     have hsNQ : (od.s : G) ∈ Subgroup.normalizer (QG : Set G) :=
-      le_normalizer_of_isNormalIn hQnormalH od.s_mem_H
+      le_normalizer_of_isNormalIn_local hQnormalH od.s_mem_H
     let sN : Subgroup.normalizer (QG : Set G) := ⟨(od.s : G), hsNQ⟩
     let phi : MulAut QG := QG.normalizerMonoidHom sN
     have hphiInv : Function.Involutive phi := by
@@ -693,7 +693,7 @@ private noncomputable def make_linear_omega_view
     SecondCaseLinearOmegaView c w d := by
   let hfull := full_fixed_subgroups_of_nilpotent_normalizer_eq
     c.U c.FU w.M od.F od.B (od.s : G)
-      (fittingSubgroupOf_isNilpotent c.U)
+      (OddStandard.HigherRank.YamadaG23.litFit_nilpotent c.U)
       (fittingSubgroupOf_isNormalIn c.U)
       od.F_fixed od.B_fixed od.F_normalizer
   have hpodd : Odd od.p := secondCase_linear_omega_p_odd c w d od

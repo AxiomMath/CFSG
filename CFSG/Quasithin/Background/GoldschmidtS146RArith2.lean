@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtS146RArithDefs
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -39,35 +44,13 @@ theorem four_mul_pow_le {q : ℕ} (k : ℕ) (hq : 4 ≤ q) : 4 * q ^ k ≤ q ^ (
 
 theorem pow_pow_two (n k : ℕ) : (2 ^ n) ^ k = 2 ^ (n * k) := (pow_mul 2 n k).symm
 
-theorem four_pow_eq (n k : ℕ) : (4 : ℕ) ^ (n * k) = (2 ^ n) ^ (2 * k) := by
-  rw [← pow_mul, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul]
-  congr 1
-  ring
-
-theorem four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
-theorem odd_two_pow_pow_sub_one' {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) : Odd ((2 ^ n) ^ k - 1) := by
-  rw [pow_pow_two]
-  have h : 2 ∣ 2 ^ (n * k) := dvd_pow_self 2 (by positivity)
-  have h1 : 1 ≤ 2 ^ (n * k) := Nat.one_le_two_pow
-  rw [Nat.odd_iff]
-  omega
-
-theorem odd_two_pow_pow_add_one' {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) : Odd ((2 ^ n) ^ k + 1) := by
-  rw [pow_pow_two]
-  have h : 2 ∣ 2 ^ (n * k) := dvd_pow_self 2 (by positivity)
-  rw [Nat.odd_iff]
-  omega
-
 theorem srcProfile_ordL2 {m : ℕ} (hm : 2 ≤ m) : SrcProfile (ordL2 m) :=
   Or.inl ⟨m, hm, rfl⟩
 
 theorem srcProfile_ordBC_two {n : ℕ} (hn : 2 ≤ n) : SrcProfile (ordBC 2 (2 ^ n)) := by
   have hq4 := four_le_two_pow hn
   have hodd1 : Odd (2 ^ n - 1) := by
-    have h := odd_two_pow_pow_sub_one' (n := n) (k := 1) (by omega) le_rfl
+    have h := odd_pow_sub_one_two_pow (n := n) (j := 1) (by omega) le_rfl
     simpa using h
   have hgcd : Nat.gcd 2 (2 ^ n - 1) = 1 := Nat.coprime_two_left.mpr hodd1
   have heq : ordBC 2 (2 ^ n) = 2 ^ (n * 4) * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 4 - 1)) := by
@@ -75,8 +58,8 @@ theorem srcProfile_ordBC_two {n : ℕ} (hn : 2 ≤ n) : SrcProfile (ordBC 2 (2 ^
     rw [hgcd, Nat.div_one, show Finset.Icc 1 2 = {1, 2} by decide,
       Finset.prod_pair (by norm_num), ← pow_mul, show 2 * 2 = 4 by norm_num]
   rw [heq]
-  refine srcProfile_of_odd (Odd.mul (odd_two_pow_pow_sub_one' (by omega) (by omega))
-    (odd_two_pow_pow_sub_one' (by omega) (by omega))) ?_
+  refine srcProfile_of_odd (Odd.mul (odd_pow_sub_one_two_pow (by omega) (by omega))
+    (odd_pow_sub_one_two_pow (by omega) (by omega))) ?_
   rw [four_pow_eq]
   refine four_mul_lt_pow (i := 2) (j := 4) hq4 ?_ ?_ (by norm_num)
   · have : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
@@ -90,19 +73,14 @@ theorem srcProfile_ordG2 {n : ℕ} (hn : 2 ≤ n) : SrcProfile (ordG2 (2 ^ n)) :
     unfold ordG2
     rw [← pow_mul, mul_assoc, mul_comm n 6]
   rw [heq]
-  refine srcProfile_of_odd (Odd.mul (odd_two_pow_pow_sub_one' (by omega) (by omega))
-    (odd_two_pow_pow_sub_one' (by omega) (by omega))) ?_
+  refine srcProfile_of_odd (Odd.mul (odd_pow_sub_one_two_pow (by omega) (by omega))
+    (odd_pow_sub_one_two_pow (by omega) (by omega))) ?_
   rw [four_pow_eq]
   refine four_mul_lt_pow (i := 6) (j := 2) hq4 ?_ ?_ (by norm_num)
   · have : 1 ≤ (2 ^ n) ^ 6 := Nat.one_le_pow _ _ (by positivity)
     omega
   · have : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
     omega
-
-theorem ordA_two_eq (q : ℕ) :
-    ordA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) / Nat.gcd 3 (q - 1) := by
-  unfold ordA
-  rw [show Finset.Icc 2 (2 + 1) = {2, 3} by decide, Finset.prod_pair (by norm_num)]
 
 theorem srcProfile_ordA_two {n : ℕ} (hn : 1 ≤ n) : SrcProfile (ordA 2 (2 ^ n)) := by
   by_cases h1 : n = 1
@@ -111,10 +89,10 @@ theorem srcProfile_ordA_two {n : ℕ} (hn : 1 ≤ n) : SrcProfile (ordA 2 (2 ^ n
     decide
   have hn2 : 2 ≤ n := by omega
   have hq4 := four_le_two_pow hn2
-  rw [ordA_two_eq]
+  rw [Vol2.Ch11.SecB.ordA_two_eq_formula]
   have hX : Odd (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) :=
-    Odd.mul (odd_two_pow_pow_sub_one' (by omega) (by omega))
-      (odd_two_pow_pow_sub_one' (by omega) (by omega))
+    Odd.mul (odd_pow_sub_one_two_pow (by omega) (by omega))
+      (odd_pow_sub_one_two_pow (by omega) (by omega))
   have hd : Nat.gcd 3 (2 ^ n - 1) ∣ ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1) := by
     refine (Nat.gcd_dvd_right 3 (2 ^ n - 1)).trans (dvd_mul_of_dvd_left ?_ _)
     simpa using Nat.sub_dvd_pow_sub_pow (2 ^ n) 1 2
@@ -134,18 +112,6 @@ theorem srcProfile_ordA_two {n : ℕ} (hn : 1 ≤ n) : SrcProfile (ordA 2 (2 ^ n
   rw [pow_mul] at h
   exact h
 
-theorem ordTwistedA_two_eq' (q : ℕ) (hq : 1 ≤ q) :
-    ordTwistedA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) / Nat.gcd 3 (q + 1) := by
-  have h1 : ((q : ℤ) ^ 2 - (-1) ^ 2).toNat = q ^ 2 - 1 := by
-    rw [show ((q : ℤ) ^ 2 - (-1) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) by
-      push_cast [Nat.cast_sub (Nat.one_le_pow _ _ hq)]; ring]
-    exact Int.toNat_natCast _
-  have h2 : ((q : ℤ) ^ 3 - (-1) ^ 3).toNat = q ^ 3 + 1 := by
-    rw [show ((q : ℤ) ^ 3 - (-1) ^ 3) = ((q ^ 3 + 1 : ℕ) : ℤ) by push_cast; ring]
-    exact Int.toNat_natCast _
-  unfold ordTwistedA
-  rw [show Finset.Icc 2 (2 + 1) = {2, 3} by decide, Finset.prod_pair (by norm_num), h1, h2]
-
 theorem mul_lt_q5 {q a : ℕ} (hq : 4 ≤ q) (ha : a + 1 = q ^ 2) : a * (q ^ 3 + 1) < q ^ 5 := by
   have h5 : q ^ 5 = q ^ 2 * q ^ 3 := by ring
   have h23 : q ^ 2 ≤ q ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
@@ -157,8 +123,8 @@ theorem srcProfile_ordTwistedA_two {n : ℕ} (hn : 2 ≤ n) :
   have hq4 := four_le_two_pow hn
   rw [ordTwistedA_two_eq' _ (by omega)]
   have hX : Odd (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 + 1)) :=
-    Odd.mul (odd_two_pow_pow_sub_one' (by omega) (by omega))
-      (odd_two_pow_pow_add_one' (by omega) (by omega))
+    Odd.mul (odd_pow_sub_one_two_pow (by omega) (by omega))
+      (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one (by omega) (by omega))
   have hd : Nat.gcd 3 (2 ^ n + 1) ∣ ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 + 1) := by
     refine (Nat.gcd_dvd_right 3 (2 ^ n + 1)).trans (dvd_mul_of_dvd_left ?_ _)
     have h3 : 2 ^ n + 1 ∣ (2 ^ n) ^ 2 - 1 := ⟨2 ^ n - 1, by
@@ -197,10 +163,10 @@ theorem srcProfile_ordSuzuki {n : ℕ} (hn : 2 ≤ n) : SrcProfile (ordSuzuki (2
   have hq4 := four_le_two_pow hn
   rw [ordSuzuki_eq]
   have hodd1 : Odd (2 ^ n - 1) := by
-    have h := odd_two_pow_pow_sub_one' (n := n) (k := 1) (by omega) le_rfl
+    have h := odd_pow_sub_one_two_pow (n := n) (j := 1) (by omega) le_rfl
     simpa using h
   have hr : Odd (((2 ^ n) ^ 2 + 1) * (2 ^ n - 1)) :=
-    Odd.mul (odd_two_pow_pow_add_one' (by omega) (by omega)) hodd1
+    Odd.mul (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one (by omega) (by omega)) hodd1
   have hlt : 4 * (((2 ^ n) ^ 2 + 1) * (2 ^ n - 1)) < 4 ^ (n * 2) := by
     rw [four_pow_eq]
     have h3 := mul_lt_q3 (show 1 ≤ 2 ^ n by omega)
@@ -217,10 +183,6 @@ theorem srcProfile_6048 : SrcProfile 6048 :=
 
 theorem coprime_two_pow_of_odd {N x : ℕ} (hx : x % 2 = 1) : Nat.Coprime (2 ^ N) x :=
   Nat.Coprime.pow_left N (Nat.coprime_two_left.mpr (Nat.odd_iff.mpr hx))
-
-theorem four_pow_eq_sq (N : ℕ) : (4 : ℕ) ^ N = (2 ^ N) ^ 2 := by
-  rw [← pow_mul, mul_comm, pow_mul]
-  norm_num
 
 theorem profile_contra {c B : ℕ} (hprof : SrcProfile c)
     (hdiv : ∀ N : ℕ, 2 ^ N ∣ c → 2 ^ N ≤ B) (hbig : B ^ 3 ≤ c) (h360 : 360 < c) : False := by
@@ -399,10 +361,6 @@ theorem card_of_isPSL {n p e : ℕ} {Y : Type} [Group Y] (h : IsPSL n p e Y) :
     CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by omega), hK, ordA,
     Nat.sub_add_cancel (by omega : 1 ≤ n), mul_comm (n - 1) n]
 
-theorem ordA_one_eq (q : ℕ) : ordA 1 q = q * (q ^ 2 - 1) / Nat.gcd 2 (q - 1) := by
-  unfold ordA
-  simp
-
 theorem exists_odd_decomp {p e : ℕ} (hp : p.Prime) (hp3 : 3 < p) (he : 1 ≤ e) :
     ∃ a : ℕ, 2 ≤ a ∧ p ^ e = 2 * a + 1 := by
   have hp2 : p ≠ 2 := by omega
@@ -422,7 +380,7 @@ theorem t1_proof (c p e : ℕ) (hprof : SrcProfile c) (hT : IsT1 p e) (Y : Type)
   have he1 : 1 ≤ e := by omega
   obtain ⟨a, ha, hqa⟩ := exists_odd_decomp hp hp3 he1
   have hcard := card_of_isPSL hY
-  rw [hc, hqa, show 2 - 1 = 1 by norm_num, ordA_one_eq] at hcard
+  rw [hc, hqa, show 2 - 1 = 1 by norm_num, ComponentClassification.GSThmB.Cov.ordA_one_formula] at hcard
   have hsq : (2 * a + 1) ^ 2 - 1 = 4 * (a * (a + 1)) := by
     have : (2 * a + 1) ^ 2 = 4 * (a * (a + 1)) + 1 := by ring
     omega
@@ -562,12 +520,6 @@ theorem t3_core {k c d : ℕ} (hd : d ≤ 3) (hk0 : k = 0 → d = 1)
       _ ≤ (16 * (k + 1)) ^ 3 := Nat.pow_le_pow_left this 3
   exact profile_contra hprof hdiv hbig' (by omega)
 
-theorem succ_dvd_sq_sub_one (q : ℕ) (hq : 1 ≤ q) : q + 1 ∣ q ^ 2 - 1 :=
-  ⟨q - 1, by
-    have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-    zify [h1, hq]
-    ring⟩
-
 theorem card_of_isPSU_three {p : ℕ} (hp : p.Prime) {Y : Type} [Group Y] (h : IsPSU 3 p 1 Y) :
     Nat.card Y = ordTwistedA 2 p := by
   obtain ⟨-, K, _, _, hK, ⟨eq⟩⟩ := h
@@ -592,7 +544,7 @@ theorem t2_proof (c p : ℕ) (hprof : SrcProfile c) (hp : p.Prime) (h4 : p % 4 =
   have hdvd : Nat.gcd 3 (4 * k + 1 + 1) ∣
       (4 * k + 1) ^ 3 * (((4 * k + 1) ^ 2 - 1) * ((4 * k + 1) ^ 3 + 1)) :=
     dvd_mul_of_dvd_right ((Nat.gcd_dvd_right 3 _).trans
-      ((succ_dvd_sq_sub_one _ (by omega)).trans (Dvd.intro _ rfl))) _
+      ((l154_dvd_sq_sub_one _ (by omega)).trans (Dvd.intro _ rfl))) _
   have hcd : c * Nat.gcd 3 (4 * k + 1 + 1) =
       (4 * k + 1) ^ 3 * (((4 * k + 1) ^ 2 - 1) * ((4 * k + 1) ^ 3 + 1)) := by
     rw [hcard]
@@ -615,7 +567,7 @@ theorem t3_proof (c p : ℕ) (hprof : SrcProfile c) (hp : p.Prime) (h4 : p % 4 =
     [Group Y] (hY : IsPSL 3 p 1 Y) : Nat.card Y ≠ c := by
   intro hc
   have hcard := card_of_isPSL_three hY
-  rw [hc, ordA_two_eq] at hcard
+  rw [hc, Vol2.Ch11.SecB.ordA_two_eq_formula] at hcard
   obtain ⟨k, hk⟩ : ∃ k, p = 4 * k + 3 := ⟨p / 4, by omega⟩
   subst hk
   have hd3 : Nat.gcd 3 (4 * k + 3 - 1) ≤ 3 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left _ _)

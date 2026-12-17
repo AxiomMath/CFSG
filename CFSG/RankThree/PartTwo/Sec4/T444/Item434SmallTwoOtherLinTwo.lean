@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.HardMathSupport.RichardWeiss.Proving.WCLocalBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,13 +18,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
 open Matrix
 open scoped MatrixGroups
-
-theorem gf2_eq_zero_or_one (r : GaloisField 2 1) : r = 0 ∨ r = 1 :=
-  CFSG.HardMathSupport.RichardWeiss.Proving.galoisField_two_one_eq_zero_or_one r
-
-theorem gf2_one_add_one : (1 : GaloisField 2 1) + 1 = 0 := by
-  rw [one_add_one_eq_two]
-  exact CharP.cast_eq_zero (GaloisField 2 1) 2
 
 theorem gf2_vec_add_self {n : ℕ} (v : Fin n → GaloisField 2 1) : v + v = 0 := by
   ext k
@@ -50,7 +46,7 @@ theorem card_SL_gf2 {n : ℕ} (hn : 1 ≤ n) :
 
 theorem center_projSL_gf2 {n : ℕ} (hn : 1 ≤ n) :
     Subgroup.center (projSL n (GaloisField 2 1)) = ⊥ :=
-  Sec4.center_eq_bot_of_mulEquiv (slEquivProjSL hn).symm (center_SL_gf2 hn)
+  GorensteinWalter.center_eq_bot_of_mulEquiv (slEquivProjSL hn).symm (center_SL_gf2 hn)
 
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   (higher_linear_outer_order_divides_field_gcd_bound) in
@@ -313,7 +309,7 @@ theorem center_layer_eq_bot_of_projSL_gf2
   let ψ : CFSG.Assembly.LowTwoRank.StatedProj
       (CFSG.Assembly.LowTwoRank.StatedSL n (GaloisField 2 1)) ≃* projSL n (GaloisField 2 1) :=
     (Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
-      (MulEquiv.subgroupCongr (PartOne.projImage_statedSL_eq_projSL n _))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL n _))
   obtain ⟨φ, -, -, hD⟩ :=
     CFSG.SectionRank.EvenCover.even_linear_perfect_odd_cover_map hn hodd (e.trans ψ.symm)
   rw [← hD, statedScalars_subgroupOf_eq_bot, Subgroup.map_bot]
@@ -321,32 +317,6 @@ theorem center_layer_eq_bot_of_projSL_gf2
 section Transport
 
 variable {S X : Type*} [Group S] [Group X]
-
-theorem mem_hyperCent_map (ψ : S ≃* X) {P : Subgroup S} {x : S} (hx : x ∈ hyperCent P) :
-    ψ x ∈ hyperCent (P.map ψ.toMonoidHom) := by
-  obtain ⟨R, hRP, hR3, hRx⟩ := hx
-  refine ⟨R.map ψ.toMonoidHom, Subgroup.map_mono hRP, ?_, ?_⟩
-  · rw [Subgroup.card_map_of_injective ψ.injective, Subgroup.card_map_of_injective ψ.injective,
-      hR3]
-  · rintro _ ⟨r, hr, rfl⟩
-    change ψ r * ψ x = ψ x * ψ r
-    rw [← map_mul, ← map_mul, hRx r hr]
-
-theorem closure_hyperCent_map (ψ : S ≃* X) {P : Subgroup S}
-    (hP : Subgroup.closure (hyperCent P) = ⊤) :
-    Subgroup.closure (hyperCent (P.map ψ.toMonoidHom)) = ⊤ := by
-  rw [eq_top_iff]
-  intro y _
-  have hy : ψ.symm y ∈ Subgroup.closure (hyperCent P) := by
-    rw [hP]
-    exact Subgroup.mem_top _
-  have h1 := Subgroup.mem_map_of_mem ψ.toMonoidHom hy
-  rw [MonoidHom.map_closure] at h1
-  have h2 : ψ.toMonoidHom (ψ.symm y) = y := ψ.apply_symm_apply y
-  rw [h2] at h1
-  refine Subgroup.closure_mono ?_ h1
-  rintro _ ⟨x, hx, rfl⟩
-  exact mem_hyperCent_map ψ hx
 
 theorem gen_of_mulEquiv (ψ : S ≃* X) {k : ℕ}
     (h : ∀ P : Subgroup S, CFSG.Assembly.IsElemAbelian 3 P → Nat.card P = k →
@@ -401,3 +371,28 @@ theorem mem_hyperCent_of_commute_sup {P : Subgroup H} (hP27 : Nat.card P = 27) {
 end Elem
 
 end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open Item434SmallTwoOther
+
+public theorem l62_blk_symm_eq_sq {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
+    blk hab.symm = blk hab ^ 2 := by
+  apply SL_ext_smul
+  intro k
+  rw [pow_two, mul_smul]
+  by_cases hka : k = a
+  · rw [hka, blk_smul_fst hab, blk_smul_snd hab, blk_smul_snd hab.symm, add_comm]
+  · by_cases hkb : k = b
+    · rw [hkb, blk_smul_fst hab.symm, blk_smul_snd hab, smul_add, blk_smul_fst hab,
+        blk_smul_snd hab]
+      rw [add_comm (Pi.single b 1 : Fin n → GaloisField 2 1), add_assoc,
+        gf2_vec_add_self, add_zero]
+    · simp only [blk_smul_of_ne hab hka hkb, blk_smul_of_ne hab.symm hkb hka]
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK432

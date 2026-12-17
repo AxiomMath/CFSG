@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4D
 public import CFSG.ClassicalInvolution.Q3.TL4OddFrGen
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -59,12 +60,12 @@ theorem hyp51_of_coset {t u s a b : G} (ht : t * t = 1) (hu : u * u = 1) (hs : s
       _ = t * u * s := by rw [hau, has, ← mul_assoc, ← htu])
   refine ⟨hE, h8, fun c hc hc1 => ?_⟩
   rcases mem_closure_three_cases hs hts hus hc with h | ⟨e, he, rfl⟩
-  · rcases T3CII.closure_pair_cases ht hu htu h with rfl | rfl | rfl | rfl
+  · rcases TypeCSetup.mem_closure_pair ht hu htu h with rfl | rfl | rfl | rfl
     · exact absurd rfl hc1
     · exact vt
     · exact vu
     · exact vtu
-  · rcases T3CII.closure_pair_cases ht hu htu he with rfl | rfl | rfl | rfl
+  · rcases TypeCSetup.mem_closure_pair ht hu htu he with rfl | rfl | rfl | rfl
     · rwa [one_mul]
     · exact vts
     · exact vus

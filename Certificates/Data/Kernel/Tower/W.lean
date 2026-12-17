@@ -44,3 +44,24 @@ namespace Certificates.KernelTower
     Nat.beq (lane AC 6 63 (Nat.add (Nat.mul 64 i) v)) (actK (matAt LP i) v)
 
 end Certificates.KernelTower
+
+end
+
+namespace Certificates.KernelTower
+
+public theorem allB_true_iff {n : Nat} {p : Nat → Bool} : allB n p = true ↔ ∀ k < n, p k = true := by
+  induction n with
+  | zero => exact ⟨fun _ k hk => absurd hk (Nat.not_lt_zero k), fun _ => rfl⟩
+  | succ n ih =>
+    change (p n && allB n p) = true ↔ _
+    rw [Bool.and_eq_true, ih]
+    constructor
+    · rintro ⟨h1, h2⟩ k hk
+      rcases Nat.lt_succ_iff_lt_or_eq.1 hk with h | h
+      · exact h2 k h
+      · rw [h]
+        exact h1
+    · intro h
+      exact ⟨h n (Nat.lt_succ_self n), fun k hk => h k (Nat.lt_succ_of_lt hk)⟩
+
+end Certificates.KernelTower

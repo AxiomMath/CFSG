@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
 public import CFSG.RankThree.PartOne.KF.UnitaryTorus
 public import CFSG.RankThree.PartOne.KF.LayerCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -196,7 +199,7 @@ theorem card_center_blockJ [CharP K 2] :
   let e : SpecialLinearGroup (Fin jTwo.card) K ≃* ↥(coordBlockSL K jTwo) :=
     (MonoidHom.ofInjective (blockSLOn_injective (k := K) jTwo)).trans
       (MulEquiv.subgroupCongr (range_blockSLOn jTwo))
-  rw [← card_center_mulEquiv e, Nat.card_eq_one_iff_unique]
+  rw [← card_center_congr e, Nat.card_eq_one_iff_unique]
   refine ⟨⟨fun a b => ?_⟩, ⟨1⟩⟩
   have hbot : ∀ z : ↥(Subgroup.center (SpecialLinearGroup (Fin jTwo.card) K)), z = 1 := by
     intro z
@@ -416,7 +419,7 @@ theorem rhoSL_mem_torusSL {p : ℕ} {a : Kˣ} (ha : a ^ p = 1) : (rhoSL a : Spec
   · simp [rhoVec]
 
 theorem torusSL_le_normalizer_rootU {p : ℕ} : torusSL p K ≤ Subgroup.normalizer (rootU K : Set (SpecialLinearGroup (Fin 3) K)) := fun g hg =>
-  mem_normalizer_of_conj_mem (torusSL_conj_rootU hg) (fun y hy => by
+  mem_normalizer_of_both (torusSL_conj_rootU hg) (fun y hy => by
     have := torusSL_conj_rootU ((torusSL p K).inv_mem hg) y hy
     simpa using this)
 

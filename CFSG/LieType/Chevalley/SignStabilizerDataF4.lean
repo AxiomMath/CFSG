@@ -78,11 +78,11 @@ theorem card_kernelPosStabilizer_le_F4
   have hlen : f4SignReps.length = 3 := rfl
   rw [hlen] at hρ
   interval_cases ρ
-  · exact (StabCert.card_kernelPosStabilizer_le f4Certificate_check f4SignStab0_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.f4Certificate_check f4SignStab0_check).trans
       f4SignStab0_passing
-  · exact (StabCert.card_kernelPosStabilizer_le f4Certificate_check f4SignStab1_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.f4Certificate_check f4SignStab1_check).trans
       f4SignStab1_passing
-  · exact (StabCert.card_kernelPosStabilizer_le f4Certificate_check f4SignStab2_check).trans
+  · exact (StabCert.card_kernelPosStabilizer_le CertificateChecks.Batch113.f4Certificate_check f4SignStab2_check).trans
       f4SignStab2_passing
 
 end CFSG.LieType.Chevalley

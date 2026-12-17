@@ -53,6 +53,8 @@ import CFSG.Quasithin.Recognition.St84.AppTreeSAP1
 import CFSG.Quasithin.Recognition.St84.PushUp
 import CFSG.RankThree.PartTwo.Sec15.Item153PushProofTools
 import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Recognition.St84.Gen.TreeSLB
 
 public section
 
@@ -669,12 +671,12 @@ private theorem exists_torus_element {L1 L2 S : Subgroup H} {n : ℕ}
   have hk1' : (k : H) ≠ 1 := fun h => hk1 (Subtype.ext h)
   have hkX2 : (k : H) ∈ f112saX2 L1 L2 S := (Subgroup.mem_inf.mp (hD k.2)).1
   have hkLβ : (k : H) ∈ oTwoPrime (f112saP2' L1 L2 S) :=
-    (f112sa_oTwoRes_le_oTwoPrime_P2'_of_isL2Quot hn h2)
+    (f112sl_oTwoRes_le_oTwoPrime_P2' hn h2)
       ((f112sa_X2_le_oTwoRes L1 L2 S) hkX2)
   have hkodd : Odd (orderOf (k : H)) := by
     have hoddD : Odd (Nat.card D) := by
       rw [hDcard]
-      exact odd_two_pow_sub_one (by omega)
+      exact odd_two_pow_sub_one' (by omega)
     have hdvd : orderOf (k : ↥D) ∣ Nat.card D := orderOf_dvd_natCard k
     rw [Subgroup.orderOf_mk] at hdvd
     exact Odd.of_dvd_nat hoddD hdvd
@@ -881,7 +883,7 @@ private theorem X2_inf_triv_isPGroup {L1 L2 S : Subgroup H} {m n : ℕ}
     rw [hkord] at h
     exact hp.ne_one h
   have hkLβ : k ∈ oTwoPrime (f112saP2' L1 L2 S) :=
-    (f112sa_oTwoRes_le_oTwoPrime_P2'_of_isL2Quot hn h2)
+    (f112sl_oTwoRes_le_oTwoPrime_P2' hn h2)
       ((f112sa_X2_le_oTwoRes L1 L2 S) (Subgroup.mem_inf.mp hkY).1)
   have hktriv : k ∈ trivOTwoQuot (oTwoPrime (f112saP1' L1 L2 S)) :=
     (Subgroup.mem_inf.mp hkY).2
@@ -909,7 +911,7 @@ private theorem X2_inf_triv_le_T {L1 L2 S : Subgroup H} {m n : ℕ}
   have hsup2 : IsPGroup 2 ↥(Y ⊔ T) := hY2.to_sup_of_normal_right' hT2 hY_N_T
   have hsupK : Y ⊔ T ≤ f112saK L1 L2 S := sup_le hY_K inf_le_right
   exact le_sup_left.trans
-    (CFSG.GroupTheory.PermSylowTwo.le_of_isSylowTwoOf_of_isPGroup
+    (H13.NQCore.le_of_sylowTwo
       (f112sa_T_sylow_K_of_hyp111R hF hR) le_sup_right hsupK hsup2)
 
 theorem TransferLeftData.X2_inf_trivOTwoQuot_le {L1 L2 S : Subgroup H} {m n : ℕ}
@@ -1027,7 +1029,7 @@ private theorem f112ll_exists_correction_of_left {L1 L2 S : Subgroup H} {m n : �
     exact h.symm
   have hDle : D ≤ Lβ ⊓ Subgroup.normalizer (T : Set H) := fun d hd =>
     ⟨hDX2.trans ((f112sa_X2_le_oTwoRes L1 L2 S).trans
-      (f112sa_oTwoRes_le_oTwoPrime_P2'_of_isL2Quot hn h2)) hd, hDT hd⟩
+      (f112sl_oTwoRes_le_oTwoPrime_P2' hn h2)) hd, hDT hd⟩
   have hc'Qβ : ∀ l ∈ Lβ, ⁅c', l⁆ ∈ pCoreOf 2 Lβ :=
     commutator_mem_pCoreOf_of_centralizes_torus hn
       (f112ll_isL2Quot_oTwoPrime_P2' hF hm hn h1 h2)

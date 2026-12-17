@@ -13,55 +13,17 @@ open CFSG.GH74.M12 (Asc03Hyp)
 
 variable {G : Type*} [Group G] {z : G}
 
-theorem W1_ok : ∀ σ ∈ W1, Equiv.Perm.sign σ = 1 ∧ NormDb σ = true :=
-  Certificates.certificate17018.1
-
-theorem W2_ok : ∀ σ ∈ W2, Equiv.Perm.sign σ = 1 ∧ NormEb σ = true :=
-  Certificates.certificate17018.2.1
-
-set_option maxRecDepth 100000 in
-theorem KP_D : ∀ σ : Perm (Fin 6), Equiv.Perm.sign σ = 1 → NormDb σ = true → InKP (actD σ) :=
-  Certificates.certificate17018.2.2.1
-
-set_option maxRecDepth 100000 in
-theorem KP_E : ∀ σ : Perm (Fin 6), Equiv.Perm.sign σ = 1 → NormEb σ = true → InKP (actE σ) :=
-  Certificates.certificate17018.2.2.2.1
-
-set_option maxRecDepth 100000 in
-theorem KP_mem1 : ∀ σ ∈ W1, (actD σ).1 ∈ D6l ∧ (actD σ).2 ∈ D6l ∧
-    (actD σ).1 * ((actD σ).2 * (actD σ).2) ∈ D6l :=
-  Certificates.certificate17018.2.2.2.2.1
-
-set_option maxRecDepth 100000 in
-theorem KP_mem2 : ∀ σ ∈ W2, (actE σ).1 ∈ D6l ∧ (actE σ).2 ∈ D6l ∧
-    (actE σ).1 * ((actE σ).2 * (actE σ).2) ∈ D6l :=
-  Certificates.certificate17018.2.2.2.2.2.1
-
-set_option maxRecDepth 100000 in
-theorem KP_conj1 : ∀ σ ∈ W1,
-    InKP (fAct x6 bv (actD σ).1, fAct x6 bv ((actD σ).1 * ((actD σ).2 * (actD σ).2))) :=
-  Certificates.certificate17018.2.2.2.2.2.2.1
-
-set_option maxRecDepth 100000 in
-theorem KP_conj2 : ∀ σ ∈ W2,
-    InKP (fAct x6 bv (actE σ).1, fAct x6 bv ((actE σ).1 * ((actE σ).2 * (actE σ).2))) :=
-  Certificates.certificate17018.2.2.2.2.2.2.2.1
-
-set_option maxRecDepth 100000 in
-theorem KP_not_v : ¬ InKP (x6, bv) :=
-  Certificates.certificate17018.2.2.2.2.2.2.2.2.1
-
 theorem KP_mem {p : Perm (Fin 6) × Perm (Fin 6)} (hp : InKP p) :
     p.1 ∈ D6l ∧ p.2 ∈ D6l ∧ p.1 * (p.2 * p.2) ∈ D6l := by
   rcases hp with ⟨σ, hσ, rfl⟩ | ⟨σ, hσ, rfl⟩
-  · exact KP_mem1 σ hσ
-  · exact KP_mem2 σ hσ
+  · exact CertificateChecks.Batch17018.KP_mem1_4 σ hσ
+  · exact CertificateChecks.Batch17018.KP_mem2_5 σ hσ
 
 theorem KP_conj {p : Perm (Fin 6) × Perm (Fin 6)} (hp : InKP p) :
     InKP (fAct x6 bv p.1, fAct x6 bv (p.1 * (p.2 * p.2))) := by
   rcases hp with ⟨σ, hσ, rfl⟩ | ⟨σ, hσ, rfl⟩
-  · exact KP_conj1 σ hσ
-  · exact KP_conj2 σ hσ
+  · exact CertificateChecks.Batch17018.KP_conj1_6 σ hσ
+  · exact CertificateChecks.Batch17018.KP_conj2_7 σ hσ
 
 theorem outerAlpha_x6 : outerAlpha x6 = ax6 := by
   unfold x6 ax6
@@ -72,9 +34,6 @@ theorem outerAlpha_x16 : outerAlpha x16 = ax16 := by
   unfold x16 ax16
   rw [map_mul]
   exact congrArg₂ (· * ·) (outerAlpha_gen 1) (outerAlpha_gen 0)
-
-theorem D6_sign_norm : ∀ d ∈ D6l, Equiv.Perm.sign d = 1 ∧ NormDb d = true :=
-  Certificates.certificate17018.2.2.2.2.2.2.2.2.2
 
 namespace OuterData
 
@@ -106,7 +65,7 @@ theorem D_le_K
     (h : OuterData c y) : c.D ≤ h.K := by
   intro g hg
   obtain ⟨d, hd, rfl⟩ := (AscCox.mem_D c).1 hg
-  have := D6_sign_norm d hd
+  have := CertificateChecks.Batch17018.D6_sign_norm_9 d hd
   exact (h.rho_mem_K d).2 this
 
 theorem K_act
@@ -115,17 +74,17 @@ theorem K_act
   obtain ⟨hkL, hkN⟩ := hk
   obtain ⟨σ, hσ, rfl | rfl⟩ := hkL
   · have hN := (c.rho_mem_normalizer σ).1 hkN
-    exact ⟨actD σ, KP_D σ hσ hN, act_rho_x6 σ, act_rho_x16 σ⟩
+    exact ⟨actD σ, CertificateChecks.Batch17018.KP_D_2 σ hσ hN, act_rho_x6 σ, act_rho_x16 σ⟩
   · have hN := (h.rhoy_mem_normalizer σ).1 hkN
-    exact ⟨actE σ, KP_E σ hσ hN, h.act_rhoy_x6 σ, h.act_rhoy_x16 σ⟩
+    exact ⟨actE σ, CertificateChecks.Batch17018.KP_E_3 σ hσ hN, h.act_rhoy_x6 σ, h.act_rhoy_x16 σ⟩
 
 theorem K_real
     (h : OuterData c y) {p : Perm (Fin 6) × Perm (Fin 6)} (hp : InKP p) :
     ∃ k ∈ h.K, k * c.ρ x6 * k⁻¹ = c.ρ p.1 ∧ k * c.ρ x16 * k⁻¹ = c.ρ p.2 := by
   rcases hp with ⟨σ, hσ, rfl⟩ | ⟨σ, hσ, rfl⟩
-  · obtain ⟨hs, hN⟩ := W1_ok σ hσ
+  · obtain ⟨hs, hN⟩ := CertificateChecks.Batch17018.W1_ok_0 σ hσ
     exact ⟨c.ρ σ, (h.rho_mem_K σ).2 ⟨hs, hN⟩, act_rho_x6 σ, act_rho_x16 σ⟩
-  · obtain ⟨hs, hN⟩ := W2_ok σ hσ
+  · obtain ⟨hs, hN⟩ := CertificateChecks.Batch17018.W2_ok_1 σ hσ
     exact ⟨c.ρ σ * y, (h.rhoy_mem_K σ).2 ⟨hs, hN⟩, h.act_rhoy_x6 σ, h.act_rhoy_x16 σ⟩
 
 end OuterData
@@ -195,7 +154,7 @@ theorem VData.not_mem_L
   obtain ⟨p, hp, hpx, hpx1⟩ := h.K_act hvK
   have h1 : p.1 = x6 := c.ρ_inj (by rw [← hpx, hv.act_x])
   have h2 : p.2 = bv := c.ρ_inj (by rw [← hpx1, hv.act_x1])
-  apply KP_not_v
+  apply CertificateChecks.Batch17018.KP_not_v_8
   have : p = (x6, bv) := Prod.ext h1 h2
   rw [← this]
   exact hp

@@ -8,6 +8,12 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
 
 public section
 
@@ -90,7 +96,7 @@ private theorem word_sp {n w m ng : Nat} {L : Nat → Nat} (hL : LettersInv n w 
     have h' : bAnd(Nat.blt l (2 * ng), ltL (2 * ng) ws) = true := h
     obtain ⟨h1, h2⟩ := SB.band h'
     obtain ⟨p1, g1, q1, e1⟩ := word_sp hL ws h2
-    obtain ⟨pl, gl, pli, eli⟩ := letter_sp hL (SB.bltT h1)
+    obtain ⟨pl, gl, pli, eli⟩ := letter_sp hL (lt_of_blt h1)
     rw [wv_cons, wvI_cons]
     refine ⟨IsPermN.comp p1 pl, ?_, IsPermN.comp pli q1, ?_⟩
     · rw [← permOf_mul p1 pl]
@@ -101,8 +107,8 @@ private theorem word_sp {n w m ng : Nat} {L : Nat → Nat} (hL : LettersInv n w 
 theorem lettersOK_sound {n w m nw ng : Nat} {L : Nat → Nat} (h : lettersOK n w m nw L ng = true) :
     LettersInv n w m L ng := by
   intro j hj
-  have h1 := SB.allN_sp h j hj
-  simp only [SB.sB] at h1
+  have h1 := CFSG.KS.allN_spec h j hj
+  simp only [CFSG.KS.PK.strictB_eq] at h1
   obtain ⟨ha, h2⟩ := SB.band h1
   obtain ⟨hb, hab⟩ := SB.band h2
   have hra := (SB.canonP_sp ha).2
@@ -126,8 +132,8 @@ theorem wordK_sound {n w m ng : Nat} {L : Nat → Nat} {ws : List Nat} {tgt : Na
   unfold wordK at h
   obtain ⟨h1, h2⟩ := SB.band h
   obtain ⟨p1, g1, -, -⟩ := word_sp hL ws h1
-  have e : ∀ i < n, wv w m L ws i = pg w m tgt i := fun i hi => SB.beqT (SB.allN_sp h2 i hi)
-  refine ⟨SB.isPermN_congr' e p1, ?_⟩
+  have e : ∀ i < n, wv w m L ws i = pg w m tgt i := fun i hi => SB.beqT (CFSG.KS.allN_spec h2 i hi)
+  refine ⟨KS.PK.isPermN_congr e p1, ?_⟩
   rw [pp_eq, ← permOf_congr e]
   exact g1
 
@@ -140,9 +146,9 @@ theorem commK_sound {n w m ng : Nat} {L : Nat → Nat} {u v : List Nat} {tgt : N
   obtain ⟨pu, gu, pui, eu⟩ := word_sp hL u hu
   obtain ⟨pv, gv, pvi, ev⟩ := word_sp hL v hv
   have e : ∀ i < n, wv w m L u (wv w m L v (wvI w m L u (wvI w m L v i))) = pg w m tgt i :=
-    fun i hi => SB.beqT (SB.allN_sp h3 i hi)
+    fun i hi => SB.beqT (CFSG.KS.allN_spec h3 i hi)
   have hc := IsPermN.comp pu (IsPermN.comp pv (IsPermN.comp pui pvi))
-  refine ⟨SB.isPermN_congr' e hc, ?_⟩
+  refine ⟨KS.PK.isPermN_congr e hc, ?_⟩
   rw [pp_eq, ← permOf_congr e]
   have e2 : permOf n (wv w m L u) * (permOf n (wv w m L v) *
       (permOf n (wvI w m L u) * permOf n (wvI w m L v))) =
@@ -166,7 +172,7 @@ theorem wordsK_sound {n w m ng : Nat} {L tg : Nat → Nat} {ws : List (List Nat)
     have h' : bAnd(strictB (tg i) (fun r => wordK n w m (2 * ng) L u r),
         wordsK n w m (2 * ng) L tg ws (Nat.succ i)) = true := h
     obtain ⟨h1, h2⟩ := SB.band h'
-    rw [SB.sB] at h1
+    rw [CFSG.KS.PK.strictB_eq] at h1
     intro k hk
     cases k with
     | zero => exact wordK_sound hL h1
@@ -186,7 +192,7 @@ theorem commsK_sound {n w m ng : Nat} {L tg : Nat → Nat} {prs : List (List Nat
     have h' : bAnd(strictB (tg i) (fun r => commK n w m (2 * ng) L u v r),
         commsK n w m (2 * ng) L tg prs (Nat.succ i)) = true := h
     obtain ⟨h1, h2⟩ := SB.band h'
-    rw [SB.sB] at h1
+    rw [CFSG.KS.PK.strictB_eq] at h1
     intro k hk
     cases k with
     | zero => exact commK_sound hL h1
@@ -205,19 +211,19 @@ private theorem grpE_sp {n w m nw pm b bm ng T D N k : Nat} {L : Nat → Nat}
     ∀ j < ng, ∃ c < N, ∀ i < n,
       pg w m (lane nw pm T c) i = pg w m (L (2 * j)) (pg w m (lane nw pm T k) i) := by
   unfold grpE at h
-  simp only [SB.sB] at h
+  simp only [CFSG.KS.PK.strictB_eq] at h
   obtain ⟨h1, h2⟩ := SB.band h
   obtain ⟨h2, h3⟩ := SB.band h2
   obtain ⟨h3, h4⟩ := SB.band h3
-  refine ⟨h1, fun hk => SB.bltT (SB.bIf_f h2 (SB.beq_ne hk)), fun hd => ?_, fun hd => ?_,
+  refine ⟨h1, fun hk => lt_of_blt (bIf_f h2 (SlpM.chk_beq_false hk)), fun hd => ?_, fun hd => ?_,
     fun j hj => ?_⟩
-  · exact SB.idPt_sp (SB.bIf_t h3 (SB.beq_of_eq hd))
-  · obtain ⟨hp, h5⟩ := SB.band (SB.bIf_f h3 (SB.beq_ne hd))
+  · exact SB.idPt_sp (bIf_of h3 (beq_t hd))
+  · obtain ⟨hp, h5⟩ := SB.band (bIf_f h3 (SlpM.chk_beq_false hd))
     obtain ⟨hl, h6⟩ := SB.band h5
     obtain ⟨hdp, he⟩ := SB.band h6
-    exact ⟨_, SB.bltT hp, _, SB.bltT hl, SB.beqT hdp, SB.eq2_sp he⟩
-  · obtain ⟨hc, he⟩ := SB.band (SB.allN_sp h4 j hj)
-    exact ⟨_, SB.bltT hc, SB.eq2_sp he⟩
+    exact ⟨_, lt_of_blt hp, _, lt_of_blt hl, SB.beqT hdp, SB.eq2_sp he⟩
+  · obtain ⟨hc, he⟩ := SB.band (CFSG.KS.allN_spec h4 j hj)
+    exact ⟨_, lt_of_blt hc, SB.eq2_sp he⟩
 
 theorem grpK_sound {n w m nw pm b bm ng T D N : Nat} {L : Nat → Nat}
     (hnw : nw = n * w) (hm : m = 2 ^ w - 1) (hw : 0 < w) (hL : LettersInv n w m L ng)
@@ -226,13 +232,13 @@ theorem grpK_sound {n w m nw pm b bm ng T D N : Nat} {L : Nat → Nat}
     (∀ k < N, ∀ k' < N, pp n w m (lane nw pm T k) = pp n w m (lane nw pm T k') → k = k') ∧
     ∀ g, g ∈ gen n w m L ng ↔ ∃ k < N, pp n w m (lane nw pm T k) = g := by
   obtain ⟨hN, hall⟩ := SB.band h
-  have hN := SB.bltT hN
-  have hE := fun k hk => grpE_sp (SB.allN_sp hall k hk)
+  have hN := lt_of_blt hN
+  have hE := fun k hk => grpE_sp (CFSG.KS.allN_spec hall k hk)
   have hP : ∀ k < N, PermN n w m (lane nw pm T k) ∧ pp n w m (lane nw pm T k) ∈ gen n w m L ng := by
     refine SB.depth_ind (dep := SB.gdep b ng D) (fun k hk hd => ?_) (fun k hk hd => ?_)
     · have hid := (hE k hk).2.2.1 hd
       have hp : PermN n w m (lane nw pm T k) :=
-        SB.isPermN_congr' (fun i hi => (hid i hi).symm) (isPermN_id n)
+        KS.PK.isPermN_congr (fun i hi => (hid i hi).symm) (isPermN_id n)
       refine ⟨hp, ?_⟩
       rw [pp_eq, (permOf_eq_one_iff hp).2 hid]
       exact one_mem _
@@ -241,7 +247,7 @@ theorem grpK_sound {n w m nw pm b bm ng T D N : Nat} {L : Nat → Nat}
       obtain ⟨pp1, g1⟩ := hq
       obtain ⟨pl, gl, -, -⟩ := letter_sp hL hl
       have hp : PermN n w m (lane nw pm T k) :=
-        SB.isPermN_congr' (fun i hi => (he i hi).symm) (IsPermN.comp pl pp1)
+        KS.PK.isPermN_congr (fun i hi => (he i hi).symm) (IsPermN.comp pl pp1)
       refine ⟨hp, ?_⟩
       rw [pp_eq, permOf_congr he, ← permOf_mul pl pp1]
       exact mul_mem gl g1
@@ -265,7 +271,7 @@ theorem grpK_sound {n w m nw pm b bm ng T D N : Nat} {L : Nat → Nat}
         obtain ⟨par, hp, -, -, hdp, -⟩ := (hE k hk).2.2.2.1 hd
         exact ⟨par, hp, hdp⟩
       exact ⟨k0, hk0, (permOf_eq_one_iff (hP k0 hk0).1).2 ((hE k0 hk0).2.2.1 hd0)⟩
-    refine SB.closure_sub h1 ?_ g hg
+    refine closure_subset_of_mul_left h1 ?_ g hg
     rintro x ⟨j, hj, rfl⟩ y ⟨k, hk, rfl⟩
     obtain ⟨c, hc, he⟩ := (hE k hk).2.2.2.2 j hj
     refine ⟨c, hc, ?_⟩
@@ -280,8 +286,8 @@ theorem powsK_sound {n w m nw pm p RT cnt : Nat} (hp : 2 ≤ p)
         pp n w m (lane nw pm RT ((p - 1) * i + k)) = pp n w m (lane nw pm RT ((p - 1) * i)) ^ (k + 1)) ∧
       pp n w m (lane nw pm RT ((p - 1) * i)) ^ p = 1 ∧ pp n w m (lane nw pm RT ((p - 1) * i)) ≠ 1 := by
   intro i hi
-  have h1 := SB.allN_sp h i hi
-  simp only [SB.sB] at h1
+  have h1 := CFSG.KS.allN_spec h i hi
+  simp only [CFSG.KS.PK.strictB_eq] at h1
   obtain ⟨hc, h2⟩ := SB.band h1
   obtain ⟨hnid, h3⟩ := SB.band h2
   obtain ⟨hst, hinv⟩ := SB.band h3
@@ -290,7 +296,7 @@ theorem powsK_sound {n w m nw pm p RT cnt : Nat} (hp : 2 ≤ p)
       (pg w m (lane nw pm RT ((p - 1) * i)) j) = j := SB.invPt_sp hinv
   have hst' : ∀ k < p - 2, ∀ j < n, pg w m (lane nw pm RT ((p - 1) * i + (k + 1))) j =
       pg w m (lane nw pm RT ((p - 1) * i + k)) (pg w m (lane nw pm RT ((p - 1) * i)) j) :=
-    fun k hk => SB.eq2_sp (SB.allN_sp hst k hk)
+    fun k hk => SB.eq2_sp (CFSG.KS.allN_spec hst k hk)
   have hpr : PermN n w m (lane nw pm RT ((p - 1) * i)) :=
     ⟨(SB.canonP_sp hc').2, fun x hx y hy hxy => by rw [← hinv' x hx, ← hinv' y hy, hxy]⟩
   have hk : ∀ k < p - 1, PermN n w m (lane nw pm RT ((p - 1) * i + k)) ∧
@@ -306,7 +312,7 @@ theorem powsK_sound {n w m nw pm p RT cnt : Nat} (hp : 2 ≤ p)
       intro hk
       obtain ⟨p1, e1⟩ := ih (by omega)
       have he := hst' k (by omega)
-      refine ⟨SB.isPermN_congr' (fun j hj => (he j hj).symm) (IsPermN.comp p1 hpr), ?_⟩
+      refine ⟨KS.PK.isPermN_congr (fun j hj => (he j hj).symm) (IsPermN.comp p1 hpr), ?_⟩
       rw [pp_eq, permOf_congr he, ← permOf_mul p1 hpr, pow_succ, ← e1]
       rfl
   refine ⟨hk, ?_, fun e => ?_⟩
@@ -324,7 +330,7 @@ theorem powsK_sound {n w m nw pm p RT cnt : Nat} (hp : 2 ≤ p)
     rw [e4, ← el]
     exact e1
   · have hid : idPt n w m (lane nw pm RT ((p - 1) * i)) = true :=
-      SB.allN_in fun j hj => SB.beq_of_eq ((permOf_eq_one_iff hpr).1 e j hj)
+      SB.allN_in fun j hj => beq_t ((permOf_eq_one_iff hpr).1 e j hj)
     have hn : idPt n w m (lane nw pm RT ((p - 1) * i)) = false := SB.bNot_t hnid
     rw [hid] at hn
     exact absurd hn (by decide)
@@ -337,7 +343,7 @@ private theorem recE_sp {n w m nw pm p nc nt PT RT hi lo X ix : Nat}
       (∀ i < a, pg w m X i = i) ∧ pg w m X a ≠ a ∧
       canonW w m X (pg w m X a) (p - 2) (pg w m X a) = true := by
   unfold recE at h
-  simp only [SB.sB] at h
+  simp only [CFSG.KS.PK.strictB_eq] at h
   obtain ⟨h1, h⟩ := SB.band h
   obtain ⟨h2, h⟩ := SB.band h
   obtain ⟨h3, h⟩ := SB.band h
@@ -347,10 +353,10 @@ private theorem recE_sp {n w m nw pm p nc nt PT RT hi lo X ix : Nat}
   obtain ⟨h7, h⟩ := SB.band h
   obtain ⟨h8, h9⟩ := SB.band h
   obtain ⟨h9, h10⟩ := SB.band h9
-  refine ⟨_, SB.bltT h3, _, SB.bltT h4, _, SB.bltT h7, SB.bltT h1, SB.bleT h2, SB.beqT h5,
-    SB.eq22_sp h6, fun i hi => SB.beqT (SB.allN_sp h8 i hi), fun e => ?_, h10⟩
+  refine ⟨_, lt_of_blt h3, _, lt_of_blt h4, _, lt_of_blt h7, lt_of_blt h1, Co2R3.Snd.ble_t h2, SB.beqT h5,
+    SB.eq22_sp h6, fun i hi => SB.beqT (CFSG.KS.allN_spec h8 i hi), fun e => ?_, h10⟩
   have h9' := SB.bNot_t h9
-  rw [e, SB.beq_self] at h9'
+  rw [e, Nat.beq_refl] at h9'
   exact absurd h9' (by decide)
 
 theorem recsK_sound {n w m nw pm p nc nt PT RT hi lo : Nat} {L : List (Nat × Nat)}
@@ -390,7 +396,7 @@ theorem recsK_sound {n w m nw pm p nc nt PT RT hi lo : Nat} {L : List (Nat × Na
         obtain ⟨z', hz', rfl⟩ := IsPermN.surj hC hy'
         rw [heq z hz, heq z' hz'] at hyy
         rw [hR.2 z hz z' hz' (hC.2 _ (hR.1 z hz) _ (hR.1 z' hz') hyy)]
-    refine ⟨hlo, hhi, SB.lt_of_shr hsh, hX, ⟨⟨a, ha⟩, fun b hb => ?_, fun e => ?_,
+    refine ⟨hlo, hhi, CFSG.lt_of_shr hsh, hX, ⟨⟨a, ha⟩, fun b hb => ?_, fun e => ?_,
       fun j hj2 hjp => ?_⟩, c, hc, t, ht, ?_⟩
     · refine Fin.ext ?_
       rw [pp_apply hX]
@@ -398,7 +404,7 @@ theorem recsK_sound {n w m nw pm p nc nt PT RT hi lo : Nat} {L : List (Nat × Na
     · apply hmv
       have := congrArg Fin.val e
       rwa [pp_apply hX] at this
-    · rw [pp_apply hX, pp_eq, permOf_pow hX j, permOf_apply (SB.isPermN_itr' hX j)]
+    · rw [pp_apply hX, pp_eq, permOf_pow hX j, permOf_apply (KS.PK.isPermN_itr hX j)]
       obtain ⟨t, rfl⟩ : ∃ t, j = t + 1 + 1 := ⟨j - 2, by omega⟩
       rw [SB.itr_succ']
       exact SB.canonW_sp hcw t (by omega)
@@ -414,25 +420,25 @@ private theorem orbE_sp {n w m om ng H OM OD N k : Nat} {L : Nat → Nat}
       lane n om OM k = img n w m (L (2 * g)) (lane n om OM par)) ∧
     ∀ j < ng, ∃ c < N, lane n om OM c = img n w m (L (2 * j)) (lane n om OM k) := by
   unfold orbE at h
-  simp only [SB.sB] at h
+  simp only [CFSG.KS.PK.strictB_eq] at h
   obtain ⟨h1, h2⟩ := SB.band h
   obtain ⟨h2, h3⟩ := SB.band h2
-  refine ⟨fun hk => SB.bltT (SB.bIf_f h1 (SB.beq_ne hk)), fun hd => ?_, fun hd => ?_,
+  refine ⟨fun hk => lt_of_blt (bIf_f h1 (SlpM.chk_beq_false hk)), fun hd => ?_, fun hd => ?_,
     fun j hj => ?_⟩
-  · exact SB.beqT (SB.bIf_t h2 (SB.beq_of_eq hd))
-  · obtain ⟨hp, h5⟩ := SB.band (SB.bIf_f h2 (SB.beq_ne hd))
+  · exact SB.beqT (bIf_of h2 (beq_t hd))
+  · obtain ⟨hp, h5⟩ := SB.band (bIf_f h2 (SlpM.chk_beq_false hd))
     obtain ⟨hl, h6⟩ := SB.band h5
     obtain ⟨hdp, he⟩ := SB.band h6
-    exact ⟨_, SB.bltT hp, _, SB.bltT hl, SB.beqT hdp, SB.beqT he⟩
-  · obtain ⟨hc, he⟩ := SB.band (SB.allN_sp h3 j hj)
-    exact ⟨_, SB.bltT hc, SB.beqT he⟩
+    exact ⟨_, lt_of_blt hp, _, lt_of_blt hl, SB.beqT hdp, SB.beqT he⟩
+  · obtain ⟨hc, he⟩ := SB.band (CFSG.KS.allN_spec h3 j hj)
+    exact ⟨_, lt_of_blt hc, SB.beqT he⟩
 
 theorem orbK_sound {n w m om ng H OM OD N : Nat} {L : Nat → Nat} (_hom : om = 2 ^ n - 1) (hN : 0 < N)
     (hL : ∀ j < ng, PermN n w m (L (2 * j))) (h : orbK n w m om L ng H OM OD N = true) :
     (∀ k < N, ∃ g ∈ gen n w m L ng, ⇑g '' mset n H = mset n (lane n om OM k)) ∧
     (∀ g ∈ gen n w m L ng, ∃ k < N, ⇑g '' mset n H = mset n (lane n om OM k)) ∧
     ∀ k < N, ∀ k' < N, k < k' → lane n om OM k < lane n om OM k' := by
-  have hE := fun k hk => orbE_sp (SB.allN_sp h k hk)
+  have hE := fun k hk => orbE_sp (CFSG.KS.allN_spec h k hk)
   have hP : ∀ k < N, ∃ g ∈ gen n w m L ng, ⇑g '' mset n H = mset n (lane n om OM k) := by
     refine SB.depth_ind (dep := SB.odep OD) (fun k hk hd => ⟨1, one_mem _, ?_⟩) (fun k hk hd => ?_)
     · rw [(hE k hk).2.1 hd, Equiv.Perm.coe_one, Set.image_id]
@@ -448,7 +454,7 @@ theorem orbK_sound {n w m om ng H OM OD N : Nat} {L : Nat → Nat} (_hom : om = 
       exact ⟨par, hp, hdp⟩
     refine ⟨k0, hk0, ?_⟩
     rw [(hE k0 hk0).2.1 hd0, Equiv.Perm.coe_one, Set.image_id]
-  refine ⟨hP, fun g hg => SB.closure_sub h1 ?_ g hg, SB.mono_of_adj fun k hk hk0 => (hE k hk).1 hk0⟩
+  refine ⟨hP, fun g hg => closure_subset_of_mul_left h1 ?_ g hg, SB.mono_of_adj fun k hk hk0 => (hE k hk).1 hk0⟩
   rintro x ⟨j, hj, rfl⟩ y ⟨k, hk, ey⟩
   obtain ⟨c, hc, ec⟩ := (hE k hk).2.2.2 j hj
   refine ⟨c, hc, ?_⟩
@@ -459,7 +465,7 @@ theorem orbK_sound {n w m om ng H OM OD N : Nat} {L : Nat → Nat} (_hom : om = 
 private theorem subLab_eq (OD k : Nat) :
     fld(lane (nat_lit 64) (nat_lit 18446744073709551615) OD k, nat_lit 26, nat_lit 3) =
       subLab OD k :=
-  SB.fld_eq _ 26 2
+  fld_eq_mod _ 26 2
 
 private theorem subE_sp {n w m om nlab R OM OD N k : Nat} {LM : Nat → Nat}
     (h : subE n w m om LM nlab R OM OD N k = true) :
@@ -469,16 +475,16 @@ private theorem subE_sp {n w m om nlab R OM OD N k : Nat} {LM : Nat → Nat}
       SB.sdep OD par + 1 = SB.sdep OD k ∧
       lane n om OM k = img n w m (LM (2 * g)) (lane n om OM par)) := by
   unfold subE at h
-  simp only [SB.sB, subLab_eq] at h
+  simp only [CFSG.KS.PK.strictB_eq, subLab_eq] at h
   obtain ⟨h1, h2⟩ := SB.band h
-  refine ⟨SB.bltT h1, fun hd => ?_, fun hd => ?_⟩
-  · have e := SB.beqT (SB.bIf_t h2 (SB.beq_of_eq hd))
-    exact (SB.fld_eq R (6 * subLab OD k) 6).symm.trans e
-  · obtain ⟨hp, h5⟩ := SB.band (SB.bIf_f h2 (SB.beq_ne hd))
+  refine ⟨lt_of_blt h1, fun hd => ?_, fun hd => ?_⟩
+  · have e := SB.beqT (bIf_of h2 (beq_t hd))
+    exact (fld_eq_mod R (6 * subLab OD k) 6).symm.trans e
+  · obtain ⟨hp, h5⟩ := SB.band (bIf_f h2 (SlpM.chk_beq_false hd))
     obtain ⟨hl, h6⟩ := SB.band h5
     obtain ⟨hc, h7⟩ := SB.band h6
     obtain ⟨hdp, he⟩ := SB.band h7
-    exact ⟨_, SB.bltT hp, _, SB.bltT hl, SB.beqT hc, SB.beqT hdp, SB.beqT he⟩
+    exact ⟨_, lt_of_blt hp, _, lt_of_blt hl, SB.beqT hc, SB.beqT hdp, SB.beqT he⟩
 
 theorem subK_sound {n w m om nlab R CN H OM OD N : Nat} {LM : Nat → Nat} (_hom : om = 2 ^ n - 1)
     (hLM : ∀ j < 3, PermN n w m (LM (2 * j))) (h : subK n w m om LM nlab R CN H OM OD N = true) :
@@ -489,9 +495,9 @@ theorem subK_sound {n w m om nlab R CN H OM OD N : Nat} {LM : Nat → Nat} (_hom
   unfold subK at h
   obtain ⟨h1, h⟩ := SB.band h
   obtain ⟨h2, h3⟩ := SB.band h
-  have hE := fun k hk => subE_sp (SB.allN_sp h2 k hk)
+  have hE := fun k hk => subE_sp (CFSG.KS.allN_spec h2 k hk)
   refine ⟨fun j hj => ?_, fun k hk => ⟨(hE k hk).1, ?_⟩, fun c hc => ?_⟩
-  · have e := SB.beqT (SB.allN_sp h1 j hj)
+  · have e := SB.beqT (CFSG.KS.allN_spec h1 j hj)
     rw [← mset_img _ (hLM j hj)]
     exact congrArg (mset n) e
   · refine SB.depth_ind (N := N) (dep := SB.sdep OD)
@@ -504,10 +510,10 @@ theorem subK_sound {n w m om nlab R CN H OM OD N : Nat} {LM : Nat → Nat} (_hom
       obtain ⟨x, hx, ex⟩ := hq
       refine ⟨pp n w m (LM (2 * g)) * x, mul_mem (Subgroup.subset_closure ⟨g, hg, rfl⟩) hx, ?_⟩
       rw [he, mset_img _ (hLM g hg), ← ex, hl, Equiv.Perm.coe_mul, Set.image_comp]
-  · have hc' := SB.beqT (SB.allN_sp h3 c hc)
+  · have hc' := SB.beqT (CFSG.KS.allN_spec h3 c hc)
     rw [SB.cntK_eq] at hc'
     have e2 : (CN / 2 ^ (8 * c)) % 256 = fld(CN, Nat.mul (nat_lit 8) c, nat_lit 255) :=
-      (SB.fld_eq CN (8 * c) 8).symm
+      (fld_eq_mod CN (8 * c) 8).symm
     rw [e2, ← hc']
     refine congrArg Finset.card (Finset.filter_congr fun k _ => ?_)
     rw [Nat.beq_eq, subLab_eq]
@@ -521,19 +527,19 @@ theorem restrK_sound {n w m HP H : Nat} {LM SX : Nat → Nat} (hLM : ∀ j < 3, 
   unfold restrK at h
   obtain ⟨h1, h⟩ := SB.band h
   obtain ⟨h2, h3⟩ := SB.band h
-  have hA := fun a ha => SB.band (SB.allN_sp h1 a ha)
-  refine ⟨fun a ha => SB.bltT (hA a ha).1, fun a ha b hb e => ?_, fun i => ?_,
+  have hA := fun a ha => SB.band (CFSG.KS.allN_spec h1 a ha)
+  refine ⟨fun a ha => lt_of_blt (hA a ha).1, fun a ha b hb e => ?_, fun i => ?_,
     fun j hj k hk x hx => ?_⟩
   · by_contra hab
-    have h4 := SB.bNot_t (SB.bIf_f (SB.allN_sp (hA a ha).2 b hb) (SB.beq_ne hab))
-    rw [e, SB.beq_self] at h4
+    have h4 := SB.bNot_t (bIf_f (CFSG.KS.allN_spec (hA a ha).2 b hb) (SlpM.chk_beq_false hab))
+    rw [e, Nat.beq_refl] at h4
     exact absurd h4 (by decide)
   · have hH := SB.beqT h2
     change H.testBit i = true ↔ _
     rw [← hH]
     exact SB.fold_testBit (pg w m HP) 6 i
   · rw [pp_apply (hLM j hj), hx]
-    exact SB.beqT (SB.allN_sp (SB.allN_sp h3 j hj) k hk)
+    exact SB.beqT (CFSG.KS.allN_spec (CFSG.KS.allN_spec h3 j hj) k hk)
 
 private theorem letX_inv {n w m nw pm LP r r' : Nat} (hLP : LettersInv n w m (lane nw pm LP) 2)
     (hr : PermN n w m r) (hr' : PermN n w m r') (e : pp n w m r' = (pp n w m r)⁻¹) :
@@ -582,7 +588,7 @@ theorem rowsK_sound {n w m nw pm p ntg LP RT TG i : Nat} {rows : List (Nat × Li
         strictB (lane nw pm RT (Nat.add base (Nat.sub p (nat_lit 2)))) (fun r' =>
           wordK n w m (nat_lit 6) (letX nw pm LP r r') ws (lane nw pm TG tg)))),
         rowsK n w m nw pm p ntg LP RT TG rows (Nat.succ i))) = true := h
-    simp only [SB.sB] at h'
+    simp only [CFSG.KS.PK.strictB_eq] at h'
     obtain ⟨htg, h2⟩ := SB.band h'
     obtain ⟨hw, hrest⟩ := SB.band h2
     obtain ⟨hr1, hr2, hr3⟩ := hr 0 (by simp)
@@ -592,7 +598,7 @@ theorem rowsK_sound {n w m nw pm p ntg LP RT TG i : Nat} {rows : List (Nat × Li
     intro k hk
     cases k with
     | zero =>
-      refine ⟨tg, SB.bltT htg, hW.1, ?_⟩
+      refine ⟨tg, lt_of_blt htg, hW.1, ?_⟩
       have h4 := hW.2
       rw [gen, letX_gens] at h4
       rw [Nat.add_zero]

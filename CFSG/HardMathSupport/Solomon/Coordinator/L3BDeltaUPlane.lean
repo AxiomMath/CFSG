@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalOuter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

@@ -25,19 +25,16 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.Foundations
 public import CFSG.LieType.Multipliers.ProductKernel
 public import CFSG.LieType.Multipliers.U42Bridge
 public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
@@ -54,7 +51,6 @@ public import CFSG.RankThree.Chevalley.SteinbergBIE7ThreeA1
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
@@ -72,35 +68,21 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.Ree.Model.JTHyp
 public import CFSG.YGroups.Y322Central
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate10005
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
 public import Certificates.Certificate2326
 public import Certificates.Certificate3
 public import Certificates.Certificate3006
@@ -119,6 +101,13 @@ public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -149,7 +138,7 @@ theorem lieOuterRankFamSuzuki : LieOuterRankFam .suzuki := by
   obtain ⟨m, rfl⟩ := hidx
   obtain ⟨e0⟩ := hS
   have hM : SuzukiModel S 2 (2 * m + 1) :=
-    CFSG.SectionRank.suzukiModel_of_mulEquiv e0
+    EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e0
       (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv)
   have hc := (CFSG.LieType.Suzuki.Suzuki_model_and_perfect_cover_outer_cyclicity.{0} S 2 _ hM).1.1
   exact lot_exists_inner_of_isCyclic_outer hc hp D (fun a ha => hD.2 a ha)
@@ -175,21 +164,6 @@ theorem lot_reeTitsModel_twistedF4_of_index
   exact ⟨⟨Nat.prime_two, by omega, ⟨rfl, rfl, ⟨m, rfl⟩, by omega⟩⟩, m, rfl,
     ⟨(ReeF4LieIndex.of m hv).1.fixedField, inferInstance, inferInstance, hK,
       ⟨(e.trans e₁).trans (CFSG.TauCetiBridge.ReeF4.nativeModelEquiv m).symm⟩⟩⟩
-
-open TauCeti CFSG.Assembly.LowTwoRank in
-theorem lot_reeTitsModel_tits_of_index
-    {S : Type} [Group S]
-    (hv : LieTypeIndex.tits.Valid) (e : S ≃* (CFSGIndex.lie ⟨.tits, hv⟩).Group) :
-    ReeTitsModel S .Tits 2 1 := by
-  have hfin : ∀ d : TitsLieIndex, Finite d.1.fixedField := fun _ => inferInstance
-  have hchar : ∀ d : TitsLieIndex, CharP d.1.fixedField 2 := fun _ => inferInstance
-  have := hfin TitsLieIndex.of
-  have := hchar TitsLieIndex.of
-  obtain ⟨e₁⟩ := CFSG.TauCetiBridge.ReeF4.nonempty_candidate_equiv_tits TitsLieIndex.of
-  exact ⟨⟨Nat.prime_two, le_rfl, ⟨rfl, rfl, rfl⟩⟩, 0, rfl,
-    ⟨TitsLieIndex.of.1.fixedField, inferInstance, inferInstance,
-      (CFSG.TauCetiBridge.ReeF4.card_fixedField_tits _).trans (pow_one 2).symm,
-      ⟨(e.trans e₁).trans (CFSG.TauCetiBridge.ReeF4.nativeModelEquiv 0).symm⟩⟩⟩
 
 
 theorem lieOuterRankFamReeF4 :
@@ -231,7 +205,7 @@ theorem lieOuterRankFamTits :
   have hd : d = .tits := hidx
   subst hd
   obtain ⟨e0⟩ := hS
-  have hR := lot_reeTitsModel_tits_of_index hv e0
+  have hR := Cooperstein.Coordinator.reeTitsModel_tits_of_lie hv e0
   obtain ⟨h2, -⟩ := CFSG.Sporadic.Schreier.Tits.AT_Tits_model_Schreier S 2 1 hR
   exact lot_exists_inner_of_isPGroup_two_outer h2 hp hp2 D (fun a ha => hD.2 a ha)
     (by rw [hcard]; exact Nat.one_lt_pow (by norm_num) hp.one_lt)
@@ -299,7 +273,7 @@ theorem lieOuterRankFamTrialityD4 :
       exact ⟨Θ, hΘker, heC⟩
   obtain ⟨Θ, hΘker, ⟨eC⟩⟩ := hΘ
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hqc : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
   obtain ⟨eB⟩ := CFSG.TauCetiBridge.Even.chevalleyBridgesAll.trialityD4 q hv K
     (by rw [hqc]; exact hK3) σ.toRingHom (fun x => by rw [hqc]; exact hσ x)
@@ -381,21 +355,11 @@ theorem lot_compatDiagAutHom_mem_inner_of_cartan
   have h' := compatTorus_le_graphFixedRootGroup (t := TwistTag.E6) (K := K) σ.toRingHom hT
   have hmem : rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σ.toRingHom u) ∈
       graphFixedRootGroup TwistTag.E6 K σ.toRingHom := by
-    rwa [torusCoordHom_eq_rootDiagUnit, h] at h'
+    rwa [Tables.T1b.torusCoordHom_eq_rootDiagUnit', h] at h'
   refine ⟨⟨_, hmem⟩, ?_⟩
   refine MulEquiv.ext fun g => Subtype.ext ?_
   rw [coe_compatDiagAutHom]
   simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv]
-
-theorem lot_zpowMatrix_cartan_mem_compat' (σ : K ≃+* K)
-    {c : Fin TwistTag.E6.tag.rank → Kˣ} (hc : c ∈ compatSubgroup (t := TwistTag.E6) σ.toRingHom) :
-    zpowMatrix (G := Kˣ) TwistTag.E6.tag.cartan c ∈
-      compatSubgroup (t := TwistTag.E6) σ.toRingHom := by
-  intro j
-  simp only [zpowMatrix_apply, map_prod, map_zpow]
-  rw [← Equiv.prod_comp TwistTag.E6.perm]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [hc i, TwistTag.cartan_perm]
 
 noncomputable def lot_e6CartanHom (σ : K ≃+* K) :
     compatSubgroup (t := TwistTag.E6) σ.toRingHom →*
@@ -509,7 +473,7 @@ theorem lieOuterRankFamTwistedE6 :
   have e : S ≃* graphFixedRootGroup TwistTag.E6 K σ.toRingHom :=
     e0.trans (eB.symm.trans eC)
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hinn : (inner (twistedE6RootGroup K σ)).Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _
   have h3p : 3 ≤ p := by have := hp.two_le; omega

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.LBase
+import Certificates.Kernel.G2Three.Sec1T1Glue
 
 public section
 
@@ -38,7 +39,7 @@ theorem G23LCtx.fact19 (X : G23LCtx m) (h11 : (frameOf m).Fact11 m.L)
   obtain ⟨t, ht, h1⟩ := X.Y1_conj
   obtain ⟨h, hh, h2⟩ := X.Y2_conj
   obtain ⟨h', hh', h3⟩ := X.Y3_conj
-  exact fact19_of_witness h11.2.1 h6 ⟨t, g23T5_le m ht, Or.inl h1⟩ ⟨h, g23H_le m hh, Or.inl h2⟩
-    ⟨h', g23H_le m hh', Or.inr h3⟩
+  exact fact19_of_witness h11.2.1 h6 ⟨t, g23T5_le m ht, Or.inl h1⟩ ⟨h, KD.G2Three.Sec1.T1Glue.g23H_le_L m hh, Or.inl h2⟩
+    ⟨h', KD.G2Three.Sec1.T1Glue.g23H_le_L m hh', Or.inr h3⟩
 
 end CFSG.OddStandard.HigherRank.G2Three.Sec1Proof.Tab

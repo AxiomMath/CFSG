@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Child8Tools
 public import CFSG.GF2Type.Aschbacher1976Full.WidthCore
+import CFSG.Shared.GF2Type.Aschbacher1976Full.Defs
 
 public section
 
@@ -16,18 +17,15 @@ section Basic
 variable {z : G} {w : ℕ} {Z A : Subgroup G}
 
 omit [Finite G] in
-theorem Fz_le_Hz (z : G) : Fz z ≤ Hz z := Subgroup.map_subtype_le _
-
-omit [Finite G] in
 theorem le_normalizer_Fz {K : Subgroup G} (hKH : K ≤ Hz z) :
     K ≤ normalizer (Fz z : Set G) := by
   intro t ht
   rw [Subgroup.mem_normalizer_iff]
   intro f
   constructor
-  · exact fun hf => Width.Fz_conj_mem (hKH ht) hf
+  · exact fun hf => LeafQ8.Fz_conj_mem (hKH ht) hf
   · intro hf
-    have h := Width.Fz_conj_mem ((Hz z).inv_mem (hKH ht)) hf
+    have h := LeafQ8.Fz_conj_mem ((Hz z).inv_mem (hKH ht)) hf
     have e : t⁻¹ * (t * f * t⁻¹) * t⁻¹⁻¹ = f := by group
     rwa [e] at h
 

@@ -23,31 +23,6 @@ open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G]
 
-theorem range_normal_of_lieSystem {X : Type} [Group X] {Φ : Set (Subgroup X)}
-    (D : LieSystemData p f X Φ) (i : Fin D.card) : (D.hom i).range.Normal := by
-  have key : ∀ g ∈ (⨆ k, (D.hom k).range : Subgroup X), ∀ n ∈ (D.hom i).range,
-      g * n * g⁻¹ ∈ (D.hom i).range := by
-    intro g hg
-    induction hg using Subgroup.iSup_induction' with
-    | hp k y hy =>
-      intro n hn
-      by_cases hki : k = i
-      · subst hki
-        exact (D.hom k).range.mul_mem ((D.hom k).range.mul_mem hy hn)
-          ((D.hom k).range.inv_mem hy)
-      · have := range_commute_of_ne D hki y hy n hn
-        rw [this, mul_assoc, mul_inv_cancel, mul_one]
-        exact hn
-    | h1 => intro n hn; simpa using hn
-    | hmul x y _ _ hx hy =>
-      intro n hn
-      have e : x * y * n * (x * y)⁻¹ = x * (y * n * y⁻¹) * x⁻¹ := by group
-      rw [e]
-      exact hx _ (hy n hn)
-  refine ⟨fun n hn g => key g ?_ n hn⟩
-  rw [D.generate]
-  trivial
-
 section Frame
 
 variable [Finite G] {Ω : Set (Subgroup G)} {x : G}
@@ -119,7 +94,7 @@ theorem conjSub_eq_of_frame (hb : D4FrameRigid p f .POmegaPlus 4 f) (hΩ : InCla
     obtain ⟨W', hW'⟩ := linearBlockStandardPair_locImg_of_members hP1 (hN i).1 h5.1 hW
     rw [(hR i).2.2, hR₅.2.2] at hW'
     exact ⟨W', hW'⟩
-  have key := hbD (locQuot Ω x) (D.hom c) (D.ker_le_center c) (range_normal_of_lieSystem D c)
+  have key := hbD (locQuot Ω x) (D.hom c) (D.ker_le_center c) (LieSystemData.range_normal D c)
     (Gaps.locAut hΩ.conjInvariant htx) R (fun i => (hR i).2.1)
     (fun i j h => hinj (corr_unique_right hΩ hP1 (hR i) (h ▸ hR j)))
     (fun i j hij => (corr_commutes hΩ hP1 hperf (hR i) (hR j)).mp (hcomm i j hij))

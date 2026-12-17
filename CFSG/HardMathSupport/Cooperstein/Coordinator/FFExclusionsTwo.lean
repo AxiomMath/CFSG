@@ -22,7 +22,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.A1SL2
 public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.A2Family
@@ -108,19 +107,6 @@ theorem reeTitsModel_reeF4_of_lie
   exact ⟨⟨Nat.prime_two, by omega, ⟨rfl, rfl, ⟨m, rfl⟩, by omega⟩⟩, m, rfl,
     ⟨(ReeF4LieIndex.of m hv).1.fixedField, inferInstance, inferInstance, hK,
       ⟨(e.trans e₁).trans (CFSG.TauCetiBridge.ReeF4.nativeModelEquiv m).symm⟩⟩⟩
-
-theorem reeTitsModel_tits_of_lie
-    {X : Type} [Group X] (hv : LieTypeIndex.tits.Valid)
-    (e : X ≃* (CFSGIndex.lie ⟨.tits, hv⟩).Group) : ReeTitsModel X .Tits 2 1 := by
-  have hfin : ∀ d : TitsLieIndex, Finite d.1.fixedField := fun _ => inferInstance
-  have hchar : ∀ d : TitsLieIndex, CharP d.1.fixedField 2 := fun _ => inferInstance
-  have := hfin TitsLieIndex.of
-  have := hchar TitsLieIndex.of
-  obtain ⟨e₁⟩ := CFSG.TauCetiBridge.ReeF4.nonempty_candidate_equiv_tits TitsLieIndex.of
-  exact ⟨⟨Nat.prime_two, le_rfl, ⟨rfl, rfl, rfl⟩⟩, 0, rfl,
-    ⟨TitsLieIndex.of.1.fixedField, inferInstance, inferInstance,
-      (CFSG.TauCetiBridge.ReeF4.card_fixedField_tits _).trans (pow_one 2).symm,
-      ⟨(e.trans e₁).trans (CFSG.TauCetiBridge.ReeF4.nativeModelEquiv 0).symm⟩⟩⟩
 
 theorem noIrrFFOffender_suzuki
     (m : ℕ) (hv : (LieTypeIndex.suzuki m).Valid) :

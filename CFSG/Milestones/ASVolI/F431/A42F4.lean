@@ -47,12 +47,12 @@ theorem burnsideF4m_A42_F4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgro
   obtain ⟨Φ, hΦ⟩ := burnsideF4gF4Inv_exists_iso ha hK marking
   have hP1 : M₁.subgroupOf Gp = (Pg K a ⟨1, by decide⟩).map Φ.toMonoidHom := by
     have h : Gp ⊓ M₁ = ((Pg K a ⟨1, by decide⟩).map Φ.toMonoidHom).map Gp.subtype := by
-      rw [hm.2.1, h2, hΦ _ _ (burnsideF4gF4Inv_mem_P₁_iff hK), burnsideF4gF4Inv_Pg_one_eq hK]
+      rw [hm.2.1, h2, hΦ _ _ (burnsideF4gF4_mem_P₁_iff hK), burnsideF4gF4Inv_Pg_one_eq hK]
     rw [← Subgroup.inf_subgroupOf_left M₁ Gp, h]
     exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
   have hP2 : M₂.subgroupOf Gp = (Pg K a ⟨0, by decide⟩).map Φ.toMonoidHom := by
     have h : Gp ⊓ M₂ = ((Pg K a ⟨0, by decide⟩).map Φ.toMonoidHom).map Gp.subtype := by
-      rw [hm.2.2, h3, hΦ _ _ (burnsideF4gF4Inv_mem_P₂_iff hK), burnsideF4gF4Inv_Pg_zero_eq hK]
+      rw [hm.2.2, h3, hΦ _ _ (burnsideF4gF4_mem_P₂_iff hK), burnsideF4gF4Inv_Pg_zero_eq hK]
     rw [← Subgroup.inf_subgroupOf_left M₂ Gp, h]
     exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
   have hS : chart.shortRoot =
@@ -88,8 +88,8 @@ theorem burnsideF4m_A42_F4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgro
     have hGM : Gp ⊓ M₂ = ((Pg K a ⟨0, by decide⟩).map Φ.toMonoidHom).map Gp.subtype := by
       rw [← hP2, Subgroup.subgroupOf_map_subtype, inf_comm]
     show ((Φ (tg hK) : ↥Gp) : E) ∈ pCoreOf 2 (Gp ⊓ M₂)
-    rw [hGM, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Gp.subtype_injective,
-      CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Φ.injective]
+    rw [hGM, burnsideB46_pCoreOf_map _ Gp.subtype_injective,
+      burnsideB46_pCoreOf_map _ Φ.injective]
     have hcore := burnsideF4gF4Inv_tg_core ha hK
     rw [← burnsideF4gF4Inv_Pg_zero_eq hK] at hcore
     exact ⟨Φ (tg hK), ⟨tg hK, hcore, rfl⟩, rfl⟩

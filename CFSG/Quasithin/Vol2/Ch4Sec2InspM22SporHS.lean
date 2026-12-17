@@ -10,22 +10,9 @@ public import CFSG.Sporadic.SmallOddCore.HS
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.McL
 public import CFSG.Sporadic.SmallOddCore.McLAut
-public import Certificates.Certificate2218
-public import Certificates.Certificate2219
-public import Certificates.Certificate2221
-public import Certificates.Certificate2240
-public import Certificates.Certificate2241
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2244
 public import Certificates.Certificate2245
 public import Certificates.Certificate2272
-public import Certificates.Certificate2274
-public import Certificates.Certificate2284
-public import Certificates.Certificate2285
-public import Certificates.Certificate2288
-public import Certificates.Certificate3167
-public import Certificates.Certificate3170
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 
 public section
@@ -35,15 +22,6 @@ namespace CFSG.Quasithin.H13.Ch4
 open CFSG.Sporadic.Schreier
 
 variable {M : Type*} [Group M]
-
-theorem fixSubCard_eq_centralizerIn (P : Subgroup M) (α : MulAut P) (x : M)
-    (hα : ∀ p : P, ((α p : P) : M) = x * p * x⁻¹) :
-    Nat.card (fixSub α) = Nat.card (centralizerIn P x) := by
-  rw [← map_fixSub_conjOn P α x hα, Subgroup.card_map_of_injective P.subtype_injective]
-
-theorem fixSubCard_centralizerIn_conj (P : Subgroup M) {g : M} (hg : g ∈ P) (t : M) :
-    Nat.card (centralizerIn P (g * t * g⁻¹)) = Nat.card (centralizerIn P t) := by
-  rw [centralizerIn_conj P hg t, Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem fixSubCard_congr_equiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (β : MulAut G) :
     Nat.card (fixSub (MulAut.congr φ β)) = Nat.card (fixSub β) := by
@@ -62,7 +40,7 @@ theorem fixSubCard_not_dvd_of_model {P R : Subgroup M}
   have hord : orderOf (y : M) = 2 := by
     rw [Subgroup.orderOf_coe]
     exact orderOf_eq_prime hy2 hy1
-  rw [fixSubCard_eq_centralizerIn P (e y) (y : M) (he y)]
+  rw [OddStandard.HigherRank.YamadaG23.lit_card_fixSub P (e y) (y : M) (he y)]
   exact hinv _ y.2 hord
 
 theorem fixSubCard_not_dvd_of_equiv {P R : Subgroup M} {G : Type*} [Group G] (φ : G ≃* P)
@@ -88,7 +66,7 @@ theorem hs_fixSub_card_not_dvd (L : Type) [Group L]
   refine fixSubCard_not_dvd_of_equiv (e.trans CFSG.Sporadic.Schreier.hsPermEquiv) e' he' ?_ β h2 h1
   intro t ht ho
   obtain ⟨r, hr, g, hg, rfl⟩ := hconj t ht ho
-  rw [fixSubCard_centralizerIn_conj _ hg]
+  rw [AppendixH.H14.card_centralizerIn_conj _ hg]
   have hc := (hrows r hr).2.2.2.2.1
   have hmem : (r.outer, r.classSize, r.centOrder) ∈
       CFSG.Sporadic.SmallOddCore.hsRows.map (fun r => (r.outer, r.classSize, r.centOrder)) :=
@@ -109,7 +87,7 @@ theorem mcl_fixSub_card_not_dvd (L : Type) [Group L]
   refine fixSubCard_not_dvd_of_equiv (e.trans CFSG.Sporadic.Schreier.mclPermEquiv) e' he' ?_ β h2 h1
   intro t ht ho
   obtain ⟨r, hr, g, hg, rfl⟩ := hconj t ht ho
-  rw [fixSubCard_centralizerIn_conj _ hg]
+  rw [AppendixH.H14.card_centralizerIn_conj _ hg]
   have hc := (hrows r hr).2.2.2.2.1
   have hmem : (r.outer, r.classSize, r.centOrder) ∈
       CFSG.Sporadic.SmallOddCore.mclRows.map (fun r => (r.outer, r.classSize, r.centOrder)) :=

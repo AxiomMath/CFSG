@@ -14,15 +14,6 @@ namespace CFSG.HardMathSupport.Malle.E27Lie
 
 variable {ℓ f n : ℕ} {F : Type} [Field F] {h : UnitaryFieldData ℓ f F}
 
-theorem card_units_eq_three_of_pow_eq_two (h : UnitaryFieldData ℓ f F) (hq : ℓ ^ f = 2) :
-    Nat.card Fˣ = 3 := by
-  have hfin := h.finite
-  have : Fintype F := Fintype.ofFinite F
-  have h4 : Nat.card F = 4 := by
-    rw [h.card, pow_mul', hq]
-    norm_num
-  rw [Nat.card_units, h4]
-
 theorem no_cube_root_of_card_units_three (h3 : Nat.card Fˣ = 3) {c : Fˣ} (hc : c ≠ 1) (x : F) :
     x ^ 3 ≠ (c : F) := by
   intro hx

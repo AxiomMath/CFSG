@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCosetNorma
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCosetNormalizerIndexQuotientParameter
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperCommutingImagesRoot
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaCentralExtension
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

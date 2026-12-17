@@ -25,11 +25,9 @@ theorem cartanForm_self_of_isRoot
   rw [cartanForm_eq_iform, hj]
   simp [Tag.symmetrizer]
 
-theorem e6Certificate_length : e6Certificate.roots.length = 72 := by decide
-
 theorem isRoot_certRoot
     {k : ℕ} (hk : k < 72) : IsRoot Tag.E6 (e6Certificate.root k) :=
-  RootCertificate.isRoot_root e6Certificate_check k (by rw [e6Certificate_length]; exact hk)
+  RootCertificate.isRoot_root CertificateChecks.Batch113.e6Certificate_check k (by rw [LieType.Chevalley.C2E6Std.length_e6Certificate]; exact hk)
 
 @[expose] def lab (k : Fin 78) : Label Tag.E6 :=
   if h : (k : ℕ) < 6 then Sum.inl ⟨k, h⟩
@@ -46,8 +44,8 @@ theorem lab_of_ge {k : Fin 78} (h : ¬(k : ℕ) < 6) :
 theorem lab_surjective : Function.Surjective lab := by
   rintro (i | ⟨α, hα⟩)
   · exact ⟨⟨i, lt_trans i.2 (by decide)⟩, lab_of_lt i.2⟩
-  · obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq e6Certificate_check hα
-    rw [e6Certificate_length] at hk
+  · obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check hα
+    rw [LieType.Chevalley.C2E6Std.length_e6Certificate] at hk
     refine ⟨⟨k + 6, by omega⟩, ?_⟩
     rw [lab_of_ge (by simp)]
     simp
@@ -456,7 +454,7 @@ theorem bracket_lab (a b : Fin 78) :
         rw [rootVec_eq_single hr, brMask, maskOf_of_ge (by omega), toVec_one_shiftLeft' hk, hlab]
       · simp only [h64, ↓reduceIte, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h
         obtain ⟨h0, hn⟩ := h
-        rw [rootVec_eq_zero (fun hr => hn (cartanForm_self_of_isRoot hr)), brMask, h0]
+        rw [LieType.Chevalley.C2E6Std.rootVec_eq_zero_of_not (fun hr => hn (cartanForm_self_of_isRoot hr)), brMask, h0]
         simp [maskOf, toVec_zero]
 
 theorem form_lab (a b : Fin 78) :

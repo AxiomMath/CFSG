@@ -2,6 +2,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspM22Struct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,29 +10,6 @@ namespace CFSG.QuasithinUnique.Vol2Native.L239
 
 open CFSG.Open CFSG.Quasithin
 open scoped Pointwise
-
-theorem exists_conj_of_sylow_two {X : Type*} [Group X] [Finite X] {S T : Subgroup X}
-    (hS : IsPGroup 2 S) (hSi : ¬ 2 ∣ S.index) (hT : IsPGroup 2 T) (hTi : ¬ 2 ∣ T.index) :
-    ∃ g : X, S.map (MulAut.conj g).toMonoidHom = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X (hS.toSylow hSi) (hT.toSylow hTi)
-  refine ⟨g, ?_⟩
-  have h : ((g • hS.toSylow hSi : Sylow 2 X) : Set X) = ((hT.toSylow hTi : Sylow 2 X) : Set X) :=
-    congrArg (fun P : Sylow 2 X => ((P : Subgroup X) : Set X)) hg
-  rw [Sylow.coe_smul] at h
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have : (MulAut.conj g) y ∈ ((hT.toSylow hTi : Sylow 2 X) : Set X) := by
-      rw [← h]
-      exact Set.smul_mem_smul_set hy
-    exact this
-  · intro hxT
-    have : x ∈ MulAut.conj g • ((hS.toSylow hSi : Sylow 2 X) : Set X) := by
-      rw [h]
-      exact hxT
-    obtain ⟨y, hy, hyx⟩ := Set.mem_smul_set.1 this
-    exact ⟨y, hy, hyx⟩
 
 section Lift
 

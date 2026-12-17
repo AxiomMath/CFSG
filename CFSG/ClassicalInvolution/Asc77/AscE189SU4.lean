@@ -112,7 +112,7 @@ theorem e189SU4_std (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {ζ a : Su K 
     ∃ y α β : Su K p f 4, α ∈ rootSU2 K p f two_le_four ∧
       β ∈ conjSub a (rootSU2 K p f two_le_four) ∧ α ^ 4 = 1 ∧ β ^ 4 = 1 ∧
       y * a * y⁻¹ = α * β := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have hσ := isUnitaryInvolution_unitaryInvolution hK
   have hζm : suMat ζ = -1 := suMat_center_eq_neg_one hK (by norm_num) hζ hζ1 hζ2
   have hAA : suMat a * suMat a = -1 := by rw [← suMat_mul, ha2, hζm]

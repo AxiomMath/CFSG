@@ -15,22 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s16h_sl4ca1aa_conjSubgroup_le_of_mem {A M : Subgroup G} (hA : A ≤ M) {x : G}
-    (hx : x ∈ M) : conjSubgroup A x ≤ M := by
-  intro y hy
-  rw [mem_conjSubgroup_iff] at hy
-  have h1 : x⁻¹ * (x * y * x⁻¹) * x ∈ M := M.mul_mem (M.mul_mem (M.inv_mem hx) (hA hy)) hx
-  have e : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-  rwa [e] at h1
-
-omit [Finite G] in
-private theorem s16h_sl4ca1aa_barSub_sup {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
-    {A B : Subgroup G} (hA : A ≤ stabTil V₀ V) (hB : B ≤ stabTil V₀ V) :
-    barSub V₀ V hV (A ⊔ B) = barSub V₀ V hV A ⊔ barSub V₀ V hV B := by
-  unfold barSub
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
-
 theorem s16h_sl4_engine_b_three_dvd_kernel_rank_two
     (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V L)
     (hcomp : IsComponentOf (lBar ⊥ V h.hyp151.isElemAbelian L)
@@ -49,7 +33,7 @@ theorem s16h_sl4_engine_b_three_dvd_kernel_rank_two
   have hnorm : D.M ≤ normalizer (V : Set G) := h.hyp151.hyp125.pairFacts.le_normalizer
   have hMs : D.M ≤ stabTil ⊥ V :=
     le_stabTil hnorm h.hyp151.hyp125.pairFacts.le_normalizer₀
-  have hLxM : conjSubgroup L x ≤ D.M := s16h_sl4ca1aa_conjSubgroup_le_of_mem h.hyp151.le hxM
+  have hLxM : conjSubgroup L x ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hxM
   have hCTM : F11.CTilde D.M ⊥ V ≤ D.M := fun g hg => ((mem_cTilde_iff hV hnorm).1 hg).1
   let Hsub : Subgroup G := conjSubgroup L x ⊔ F11.CTilde D.M ⊥ V
   have hHM : Hsub ≤ D.M := sup_le hLxM hCTM
@@ -86,7 +70,7 @@ theorem s16h_sl4_engine_b_three_dvd_kernel_rank_two
     rw [hrangeH]
     change barSub ⊥ V hV (conjSubgroup L x ⊔ F11.CTilde D.M ⊥ V) =
       barSub ⊥ V hV (conjSubgroup L x)
-    rw [s16h_sl4ca1aa_barSub_sup hV (hLxM.trans hMs) (hCTM.trans hMs), hbarCT, sup_bot_eq]
+    rw [s16h_barSub_sup hV (hLxM.trans hMs) (hCTM.trans hMs), hbarCT, sup_bot_eq]
   have : Group.IsPerfect ↥(barSub ⊥ V hV L) := ⟨hcomp.2.2.1⟩
   have hperfBar : Group.IsPerfect ↥(barSub ⊥ V hV (conjSubgroup L x)) := by
     rw [s15_Infra_barSub_conjSubgroup ⊥ V hV (hMs hxM) L]

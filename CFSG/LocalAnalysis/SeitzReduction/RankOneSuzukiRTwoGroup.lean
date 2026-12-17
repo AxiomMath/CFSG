@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiRegularStab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -121,7 +123,7 @@ theorem szRData_of_regular (h : SzStart G L f t T)
     have h1 : (zpowers t).map (MulAut.conj (l : G)).toMonoidHom = zpowers (b * t) := by
       rw [← hl] at he'
       exact congrArg Subtype.val he'
-    rw [map_conj_zpowers, hct] at h1
+    rw [a10yK_map_conj_zpowers, hct] at h1
     rw [hct, hD.eq_of_zpowers_eq hc hb h1]
   ·
     obtain ⟨⟨e, heE⟩, he, -⟩ := hreg α (φ ⟨y, hy⟩ α)
@@ -136,8 +138,8 @@ theorem szRData_of_regular (h : SzStart G L f t T)
     have hgS : g ∈ φ.range ⊓ MulAction.stabilizer
         (Equiv.Perm (gmsRootConjugates (szA L T t) (zpowers t))) α :=
       mem_inf.mpr ⟨⟨_, rfl⟩, MulAction.mem_stabilizer_iff.mpr hgα⟩
-    obtain ⟨k, hk⟩ := hy2 ⟨(l : G)⁻¹ * y, mul_mem (inv_mem (mem_sup_left hlR))
-      (mem_sup_right (mem_zpowers y))⟩
+    obtain ⟨k, hk⟩ := hy2 ⟨(l : G)⁻¹ * y, mul_mem (inv_mem (Subgroup.mem_sup_left hlR))
+      (Subgroup.mem_sup_right (mem_zpowers y))⟩
     have hgk : g ^ 2 ^ k = 1 := by
       have hk' : ((l : G)⁻¹ * y) ^ 2 ^ k = 1 := congrArg Subtype.val hk
       have e1 : (l⁻¹ * ⟨y, hy⟩ : NA) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk')

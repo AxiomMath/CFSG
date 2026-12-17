@@ -12,6 +12,7 @@ public meta import Mathlib.Data.Fin.VecNotation
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveTauAlg
 public import CFSG.Quasithin.Background.HSp4A6DataInputs
 public import Certificates.Certificate7067
+public import Certificates.Kernel.Direct.C7067
 
 public section
 
@@ -56,11 +57,6 @@ theorem perm6_sum (σ : Perm (Fin 6)) {s : Finset (Fin 2 ⊕ Fin 2)}
 
 theorem perm6_ones (σ : Perm (Fin 6)) : perm6 σ ones = ones := rfl
 
-theorem perm6_mul (σ τ : Perm (Fin 6)) (y : Fin 6 → ZMod 2) :
-    perm6 (σ * τ) y = perm6 σ (perm6 τ y) := by
-  funext i
-  simp [perm6, _root_.mul_inv_rev]
-
 theorem coord_ones : coord ones = 0 := by
   funext r
   rcases r with r | r <;> fin_cases r <;>
@@ -71,10 +67,6 @@ theorem coord_bas (c : Fin 2 ⊕ Fin 2) : coord (bas c) = Pi.single c 1 := by
   rcases c with c | c <;> fin_cases c <;> rcases r with r | r <;> fin_cases r <;>
     simp [coord, bas, dualBas, dotProduct, Fin.sum_univ_six] <;> decide
 
-theorem decomp : ∀ y : Fin 6 → ZMod 2, ∑ i, y i = 0 →
-    ∃ t : ZMod 2, y = ∑ c, coord y c • bas c + t • ones :=
-  Certificates.certificate7067.1
-
 theorem sum_perm6 (σ : Perm (Fin 6)) (y : Fin 6 → ZMod 2) : ∑ i, perm6 σ y i = ∑ i, y i :=
   Equiv.sum_comp σ⁻¹ y
 
@@ -84,7 +76,7 @@ theorem sum_bas (c : Fin 2 ⊕ Fin 2) : ∑ i, bas c i = 0 := by
 theorem coord_perm6 (σ : Perm (Fin 6)) {y : Fin 6 → ZMod 2}
     (hy : ∑ i, y i = 0) :
     coord (perm6 σ y) = psiMat σ *ᵥ coord y := by
-  obtain ⟨t, ht⟩ := decomp y hy
+  obtain ⟨t, ht⟩ := CertificateChecks.KernelDirect.C7067.decomp_0 y hy
   conv_lhs => rw [ht]
   rw [perm6_add, perm6_smul, perm6_ones, coord_add, coord_smul, coord_ones, smul_zero, add_zero,
     perm6_sum, coord_sum]
@@ -98,51 +90,23 @@ theorem psiMat_one : psiMat 1 = 1 := by
   rw [psiMat, Matrix.of_apply, show perm6 1 (bas c) = bas c from rfl, coord_bas]
   simp [Matrix.one_apply, Pi.single_apply]
 
-theorem psiMat_mul (σ τ : Perm (Fin 6)) :
-    psiMat (σ * τ) = psiMat σ * psiMat τ := by
-  ext r c
-  rw [psiMat, Matrix.of_apply, perm6_mul, coord_perm6 σ (by rw [sum_perm6]; exact sum_bas c)]
-  rfl
-
 @[expose] def psiHom :
     Perm (Fin 6) →* GL (Fin 2 ⊕ Fin 2) (ZMod 2) where
   toFun σ :=
     { val := psiMat σ
       inv := psiMat σ⁻¹
-      val_inv := by rw [← psiMat_mul, mul_inv_cancel, psiMat_one]
-      inv_val := by rw [← psiMat_mul, inv_mul_cancel, psiMat_one] }
+      val_inv := by rw [← CertificateChecks.KernelDirect.C7067.psiMat_mul, mul_inv_cancel, psiMat_one]
+      inv_val := by rw [← CertificateChecks.KernelDirect.C7067.psiMat_mul, inv_mul_cancel, psiMat_one] }
   map_one' := Units.ext psiMat_one
-  map_mul' σ τ := Units.ext (psiMat_mul σ τ)
+  map_mul' σ τ := Units.ext (CertificateChecks.KernelDirect.C7067.psiMat_mul σ τ)
 
 theorem coe_psiHom (σ : Perm (Fin 6)) :
     ((psiHom σ : GL (Fin 2 ⊕ Fin 2) (ZMod 2)) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod 2)) =
       psiMat σ := rfl
 
-theorem psiMat_symplectic : ∀ σ : Perm (Fin 6),
-    (psiMat σ)ᵀ * fromBlocks 0 1 (-1) 0 * psiMat σ = fromBlocks 0 1 (-1) 0 :=
-  Certificates.certificate7067.2.1
-
-theorem psiMat_eq_one : ∀ σ : Perm (Fin 6), psiMat σ = 1 → σ = 1 :=
-  Certificates.certificate7067.2.2.1
-
-theorem stab_fix : ∀ w : Fin 2 ⊕ Fin 2 → ZMod 2,
-    (∀ σ : Perm (Fin 6), Perm.sign σ = 1 → psiMat σ *ᵥ Pi.single ι₀ 1 = Pi.single ι₀ 1 →
-      psiMat σ *ᵥ w = w) → w = 0 ∨ w = Pi.single ι₀ 1 :=
-  Certificates.certificate7067.2.2.2.1
-
-theorem transitive_psiMat :
-    ∀ v w : Fin 2 ⊕ Fin 2 → ZMod 2, v ≠ 0 → w ≠ 0 →
-    ∃ σ : Perm (Fin 6), Perm.sign σ = 1 ∧ psiMat σ *ᵥ v = w :=
-  Certificates.certificate7067.2.2.2.2.1
-
 theorem sign_cyc345 : Perm.sign cyc345 = 1 := by
   rw [cyc345, map_mul, Perm.sign_swap (by decide), Perm.sign_swap (by decide)]
   rfl
-
-theorem card_fix_cyc345 :
-    Fintype.card {v : Fin 2 ⊕ Fin 2 → ZMod 2 // psiMat cyc345 *ᵥ v = v} = 4 ∧
-      Fintype.card {v : Fin 2 ⊕ Fin 2 → ZMod 2 // tauMat (psiMat cyc345) *ᵥ v = v} = 1 :=
-  Certificates.certificate7067.2.2.2.2.2
 
 end Sp4A6
 

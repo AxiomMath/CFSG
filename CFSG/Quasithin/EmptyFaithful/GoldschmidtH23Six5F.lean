@@ -55,7 +55,7 @@ theorem exists_six5Data (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
   have hA0 : mBar0 T Mc M = Jhat (autI hV M) := JhatOn_eq hV
   obtain ⟨S, hA₁X, hA₂X, hτX, hsup, hcard⟩ :=
     exists_sixData151b hV hTM hMN hA0 (Or.inr rfl) h5
-  exact ⟨⟨hMN, hTM, isSylowTwoOf_of_le151 hq.sylow hTM, S, hA₁X, hA₂X, hτX, hsup, hcard⟩,
+  exact ⟨⟨hMN, hTM, isSylowTwoOf_of_isSylowTwo hq.sylow hTM, S, hA₁X, hA₂X, hτX, hsup, hcard⟩,
     hA0.trans hsup.symm⟩
 
 end FPart

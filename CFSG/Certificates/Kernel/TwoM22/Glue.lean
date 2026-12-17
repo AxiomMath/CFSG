@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.TwoM22.Sound
 public import CFSG.Quasithin.Background.TwoM22TwoGens
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,8 +11,6 @@ namespace CFSG.KC.TwoM22
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw.Orb CFSG.Quasithin.TwoM22.Gens
 
 variable {n : Nat}
-
-theorem strictN_eqT (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
 
 theorem bAnd_true {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
   cases a
@@ -109,14 +108,10 @@ theorem wpt_eq (hA : PRep n w A (g 0)) (hB : PRep n w B (g 1)) (hAi : PRep n w A
     have hs : Nat.shiftLeft len 1 = 2 * len := by
       change len <<< 1 = 2 * len
       rw [Nat.shiftLeft_eq, pow_one, mul_comm]
-    rw [e, strictN_eqT, hs, lt_eq hA hB hAi hBi, wpt_eq hA hB hAi hBi W len, wordOf_succ,
+    rw [e, CFSG.KS.PF.strictN_eqP, hs, lt_eq hA hB hAi hBi, wpt_eq hA hB hAi hBi W len, wordOf_succ,
       Equiv.Perm.mul_apply]
 
 end Words
-
-theorem perm_comm_apply {y g : Equiv.Perm (Fin n)} (h : y * g = g * y) (x : Fin n) :
-    y (g x) = g (y x) := by
-  rw [← Equiv.Perm.mul_apply, h, Equiv.Perm.mul_apply]
 
 theorem eq_one_of_tree {w m A B tr : Nat} {gA gB y : Equiv.Perm (Fin n)} (hn : 0 < n)
     (hA : ∀ x : Fin n, pg w m A x = gA x) (hB : ∀ x : Fin n, pg w m B x = gB x)

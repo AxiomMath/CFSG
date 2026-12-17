@@ -16,9 +16,6 @@ abbrev N1g (z t : G) : Subgroup G := Uz z ⊓ Subgroup.centralizer ({t} : Set G)
 
 abbrev N2g (z t w : G) : Subgroup G := CFSG.conjugate (N1g z t) w
 
-theorem card_conj (H : Subgroup G) (g : G) : Nat.card ↥(CFSG.conjugate H g) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 structure Swap (z t w : G) : Prop where
   hyp : Hyp z
   ht : t ∈ S z
@@ -91,7 +88,7 @@ theorem w_sq_mem_B (d : Swap z t w) : w * w ∈ Bg z t := by
 
 theorem N1_le_B : N1g z t ≤ Bg z t := fun _ hx => ⟨Uz_le_Hz z hx.1, hx.2⟩
 
-theorem mem_N2 (x : G) : x ∈ N2g z t w ↔ w * x * w⁻¹ ∈ N1g z t := mem_conjugate_iff
+theorem mem_N2 (x : G) : x ∈ N2g z t w ↔ w * x * w⁻¹ ∈ N1g z t := ASVolI.ChIJK.burnsideI2BN_mem_conjugate
 
 theorem N2_le_B (d : Swap z t w) : N2g z t w ≤ Bg z t := by
   intro x hx
@@ -132,7 +129,7 @@ theorem mem_N1_inf_N2 (d : Swap z t w) (x : G) : x ∈ N1g z t ⊓ N2g z t w ↔
   constructor
   · rintro ⟨h1, h2⟩
     have : x ∈ Uz z ⊓ CFSG.conjugate (Uz z) w :=
-      Subgroup.mem_inf.mpr ⟨h1.1, mem_conjugate_iff.mpr (((mem_N2 x).1 h2).1)⟩
+      Subgroup.mem_inf.mpr ⟨h1.1, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (((mem_N2 x).1 h2).1)⟩
     exact (d.inter x).1 this
   · intro hx
     have hV : ∀ y, (y = 1 ∨ y = z ∨ y = t ∨ y = z * t) → y ∈ N1g z t := by

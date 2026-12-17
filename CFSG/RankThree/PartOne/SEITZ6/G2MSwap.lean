@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ3.LongRoot
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -30,10 +31,6 @@ theorem cast_neg_three_eq [CharP K 2] : ((-3 : ℤ) : K) = 1 := by
 theorem cast_three_eq [CharP K 2] : ((3 : ℤ) : K) = 1 := by
   have h : ((3 : ℤ) : K) = ((2 : ℤ) : K) + 1 := by push_cast; ring
   rw [h, cast_two_eq, zero_add]
-
-theorem swap_of_comm {G : Type*} [Group G] (g h z : G) (hz : ⁅g, h⁆ = z) : g * h = z * (h * g) := by
-  rw [← hz, commutatorElement_def]
-  group
 
 theorem swap_10 [CharP K 2] (a s : K) :
     xp 1 a * xp 0 s = xp 4 (a * s) * xp 8 (a ^ 2 * s) * xp 3 (a ^ 3 * s) * (xp 0 s * xp 1 a) := by

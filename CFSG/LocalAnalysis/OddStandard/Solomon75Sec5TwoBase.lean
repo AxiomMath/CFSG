@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BaseF4
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4Center
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma33Struct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,10 +37,6 @@ omit [Finite X] in
 theorem comp_le {H A : Subgroup X} (hA : Sec5Comp X n H A) : A ≤ H :=
   hA.isPCompIn.1
 
-omit [Finite X] in
-theorem comp_le_K0 {H A : Subgroup X} (hA : Sec5Comp X n H A) : A ≤ K0 X n H :=
-  le_sSup hA
-
 theorem comp_isPCompIn_K0 {H A : Subgroup X} (hA : Sec5Comp X n H A) :
     IsPCompIn 2 (K0 X n H) A := by
   obtain ⟨⟨u, hu⟩, hn⟩ := hA
@@ -48,7 +45,7 @@ theorem comp_isPCompIn_K0 {H A : Subgroup X} (hA : Sec5Comp X n H A) :
 theorem z_mem_K0 (h : Sec5Data X n z (zpowers z) S) {A : Subgroup X}
     (hA : Sec5Comp X n (centralizer ({z} : Set X)) A) :
     z ∈ K0 X n (centralizer ({z} : Set X)) :=
-  comp_le_K0 hA (z_mem_comp h hA)
+  sca_le_K0 hA (z_mem_comp h hA)
 
 omit [Finite X] in
 theorem comm_z_of_mem_comp {A : Subgroup X} (hA : Sec5Comp X n (centralizer ({z} : Set X)) A)
@@ -61,7 +58,7 @@ theorem core_K0_eq (H : Subgroup X) :
 
 theorem inf_core_eq {H A : Subgroup X} (hA : Sec5Comp X n H A) :
     A ⊓ pPrimeCoreOf 2 (K0 X n H) = pPrimeCoreOf 2 A :=
-  le_antisymm (inf_oddCoreOf_le (comp_le_K0 hA))
+  le_antisymm (inf_oddCoreOf_le (sca_le_K0 hA))
     (le_inf (oddCoreOf_le A) (oddCoreOf_le_of_isPCompIn (comp_isPCompIn_K0 hA)))
 
 theorem comm_mem_of_ne {H A A' : Subgroup X} (hA : Sec5Comp X n H A) (hA' : Sec5Comp X n H A')
@@ -69,46 +66,6 @@ theorem comm_mem_of_ne {H A A' : Subgroup X} (hA : Sec5Comp X n H A) (hA' : Sec5
   obtain ⟨⟨u, hu⟩, hn⟩ := hA
   obtain ⟨⟨u', hu'⟩, hn'⟩ := hA'
   exact K0_comm_mem_of_ne hu hn hu' hn' hne
-
-theorem exists_conj_of_isSylowTwoIn {W P Q : Subgroup X} (hP : IsSylowTwoIn W P)
-    (hQ : IsSylowTwoIn W Q) : ∃ y ∈ W, Q = P.map (MulAut.conj y).toMonoidHom := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hPW, hPp, hPidx⟩ := hP
-  obtain ⟨hQW, hQp, hQidx⟩ := hQ
-  let P' : Sylow 2 ↥W := IsPGroup.toSylow (P := P.subgroupOf W)
-    (hPp.of_equiv (Subgroup.subgroupOfEquivOfLe hPW).symm) hPidx
-  let Q' : Sylow 2 ↥W := IsPGroup.toSylow (P := Q.subgroupOf W)
-    (hQp.of_equiv (Subgroup.subgroupOfEquivOfLe hQW).symm) hQidx
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥W) P' Q'
-  refine ⟨(g : X), g.2, ?_⟩
-  ext x
-  constructor
-  · intro hx
-    have hxW : x ∈ W := hQW hx
-    have hmem : (⟨x, hxW⟩ : ↥W) ∈ ((g • P' : Sylow 2 ↥W) : Subgroup ↥W) := by
-      rw [hg]; exact hx
-    rw [mem_smul_sylow_iff] at hmem
-    have h2 : (g : X)⁻¹ * x * g ∈ P := hmem
-    exact ⟨(g : X)⁻¹ * x * g, h2, by simp [MulAut.conj_apply, mul_assoc]⟩
-  · rintro ⟨y, hy, rfl⟩
-    have hyW : y ∈ W := hPW hy
-    have hmem : (⟨(g : X) * y * (g : X)⁻¹, mul_mem (mul_mem g.2 hyW) (inv_mem g.2)⟩ : ↥W) ∈
-        ((g • P' : Sylow 2 ↥W) : Subgroup ↥W) := by
-      rw [mem_smul_sylow_iff]
-      show (g : X)⁻¹ * ((g : X) * y * (g : X)⁻¹) * g ∈ P
-      simpa [mul_assoc] using hy
-    rw [hg] at hmem
-    exact hmem
-
-omit [Finite X] in
-theorem exists_mul_of_mem_sup {A O : Subgroup X} (h : A ≤ normalizer (O : Set X)) {x : X}
-    (hx : x ∈ A ⊔ O) : ∃ a ∈ A, ∃ o ∈ O, x = a * o := by
-  rw [sup_comm] at hx
-  obtain ⟨o, ho, a, ha, rfl⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing O A h x).1 hx
-  refine ⟨a, ha, a⁻¹ * o * a, ?_, by group⟩
-  have := (Subgroup.mem_normalizer_iff.1 (h (A.inv_mem ha)) o).1 ho
-  simpa using this
 
 omit [Finite X] in
 theorem not_comm_mod_core {H A : Subgroup X} (hA : Sec5Comp X n H A)
@@ -138,16 +95,16 @@ theorem eq_of_le_sup_core {H A A' : Subgroup X} (hA : Sec5Comp X n H A)
   set D := K0 X n H with hD
   set O := pPrimeCoreOf 2 D with hO
   have hOn : ∀ d ∈ D, ∀ o ∈ O, d * o * d⁻¹ ∈ O := fun d hd o ho =>
-    (Subgroup.mem_normalizer_iff.1 (mem_normalizer_pPrimeCoreOf_of_mem hd) o).1 ho
-  have hAD : A ≤ D := comp_le_K0 hA
-  have hA'D : A' ≤ D := comp_le_K0 hA'
+    (Subgroup.mem_normalizer_iff.1 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hd) o).1 ho
+  have hAD : A ≤ D := sca_le_K0 hA
+  have hA'D : A' ≤ D := sca_le_K0 hA'
   have hOD : O ≤ D := oddCoreOf_le D
-  have hAn : A ≤ normalizer (O : Set X) := fun a ha => mem_normalizer_pPrimeCoreOf_of_mem (hAD ha)
+  have hAn : A ≤ normalizer (O : Set X) := fun a ha => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hAD ha)
   have hcomm : ∀ a ∈ A, ∀ b ∈ A', ⁅a, b⁆ ∈ O := comm_mem_of_ne hA hA' (Ne.symm hne)
   have hall : ∀ a' ∈ A', ∀ b' ∈ A', ⁅a', b'⁆ ∈ O := by
     intro a' ha' b' hb'
-    obtain ⟨a₁, ha₁, o₁, ho₁, rfl⟩ := exists_mul_of_mem_sup hAn (hle ha')
-    obtain ⟨a₂, ha₂, o₂, ho₂, hb2⟩ := exists_mul_of_mem_sup hAn (hle hb')
+    obtain ⟨a₁, ha₁, o₁, ho₁, rfl⟩ := mem_sup_decomp hAn (hle ha')
+    obtain ⟨a₂, ha₂, o₂, ho₂, hb2⟩ := mem_sup_decomp hAn (hle hb')
     have h1 : ⁅a₁ * o₁, b'⁆ ∈ O := by
       have e : ⁅a₁ * o₁, b'⁆ = (a₁ * ⁅o₁, b'⁆ * a₁⁻¹) * ⁅a₁, b'⁆ := by
         simp only [commutatorElement_def]; group
@@ -199,7 +156,7 @@ theorem normalizes_of_comm {H A : Subgroup X} (hA : Sec5Comp X n H A) {c : X}
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right ((pPrimeCoreOf 2 (K0 X n H)).inv_mem
       (hcomm a ha))) (Subgroup.mem_sup_left ha)
   have heq := eq_of_le_sup_core hA hA' hle
-  have hcn : c ∈ normalizer (A : Set X) := mem_normalizer_of_map_conj_eq heq
+  have hcn : c ∈ normalizer (A : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq heq
   refine ⟨hcn, fun a ha => ?_⟩
   rw [← inf_core_eq hA]
   refine ⟨?_, hcomm a ha⟩

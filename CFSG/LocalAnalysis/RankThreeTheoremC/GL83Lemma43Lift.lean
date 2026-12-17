@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -114,30 +115,5 @@ theorem l43_exists_lift {O B Y : Subgroup G} (hOB : O ≤ B) (hBO : B ≤ normal
   intro b hb
   obtain ⟨t, ht, o, ho, rfl⟩ := hBTO b hb
   exact Subgroup.mul_mem_sup ht ho
-
-omit [Finite G] in
-theorem l43_normalizer_le_of_characteristic {Y Y₀ : Subgroup G} (hle : Y₀ ≤ Y)
-    (hc : (Y₀.subgroupOf Y).Characteristic) : normalizer (Y : Set G) ≤ normalizer (Y₀ : Set G) := by
-  intro g hg
-  let φ : ↥Y ≃* ↥Y := Y.normalizerMonoidHom ⟨g, hg⟩
-  have hφ : ∀ y : ↥Y, ((φ y : ↥Y) : G) = g * (y : G) * g⁻¹ := fun y =>
-    Subgroup.normalizerMonoidHom_apply_apply_coe Y ⟨g, hg⟩ y
-  have key : ∀ y : ↥Y, φ y ∈ Y₀.subgroupOf Y ↔ y ∈ Y₀.subgroupOf Y := fun y =>
-    SetLike.ext_iff.mp (hc.fixed φ) y
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have hhY : h ∈ Y := hle hh
-    have h1 := (key ⟨h, hhY⟩).mpr (Subgroup.mem_subgroupOf.mpr hh)
-    have h2 := Subgroup.mem_subgroupOf.mp h1
-    rw [hφ] at h2
-    exact h2
-  · intro hh
-    have hhY : h ∈ Y := (Subgroup.mem_normalizer_iff.mp hg h).mpr (hle hh)
-    have h2 : ((φ ⟨h, hhY⟩ : ↥Y) : G) ∈ Y₀ := by
-      rw [hφ]
-      exact hh
-    exact Subgroup.mem_subgroupOf.mp ((key ⟨h, hhY⟩).mp (Subgroup.mem_subgroupOf.mpr h2))
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

@@ -28,7 +28,7 @@ theorem oddCore_le_normalizer_oOf (hE : EpsIn M V h) :
   calc inSubgroup (pPrimeCore 2) (yOf h) ≤ oOf M h := (hE.oddCore_yOf_le).1
     _ ≤ rOf M h := oOf_le_rOf
     _ ≤ Subgroup.normalizer (oOf M h : Set G) :=
-        le_normalizer_map_subtype (rOf M h) (pPrimeCore 2 ↥(rOf M h))
+        le_normalizer_map_subtype' (rOf M h) (pPrimeCore 2 ↥(rOf M h))
 
 theorem orderOf_mk_eq_two_of_mem_V (hE : EpsIn M V h) {z : G} (hz : z ∈ V) (hz1 : z ≠ 1) :
     orderOf (QuotientGroup.mk (⟨z, hE.le_yOf hz⟩ : ↥(yOf h)) : YBar h) = 2 := by
@@ -120,7 +120,7 @@ private theorem exists_mem_center_of_even_normal {K : Subgroup (YBar h)}
     intro hbot
     have hdisj : Disjoint K (Sbar : Subgroup (YBar h)) :=
       Subgroup.subgroupOf_eq_bot.mp hbot
-    exact CFSG.LocalAnalysis.RankThreeTheoremC.inf_normal_ne_bot_of_dvd_card
+    exact sylow_inf_ne_bot_of_dvd
       Sbar hKeven (by
         rw [inf_comm]
         exact disjoint_iff.mp hdisj)
@@ -209,7 +209,7 @@ theorem normalCore_barY_normalizer_eq_bot (hE : EpsIn M V h)
   set NB : Subgroup (YBar h) := barY h (Subgroup.normalizer (oOf M h : Set G)) with hNB
   have hKodd : Odd (Nat.card NB.normalCore) := hE.odd_normalCore_barY_normalizer hlt
   have hKleO : NB.normalCore ≤ pPrimeCore 2 (YBar h) :=
-    le_pPrimeCore_of_normal_coprime (Subgroup.normalCore_normal NB) hKodd.coprime_two_left
+    LocalAnalysis.ComponentInitial.le_pPrimeCore (Subgroup.normalCore_normal NB) hKodd.coprime_two_left
   have hObar : pPrimeCore 2 (YBar h) = ⊥ := by
     simpa [YBar] using (pPrimeCore_quotient_eq_bot (G := ↥(yOf h)) (p := 2) Nat.prime_two)
   exact eq_bot_iff.mpr (hKleO.trans_eq hObar)
@@ -327,7 +327,7 @@ theorem pCore_barY_normalizer_eq_bot (hE : EpsIn M V h) :
   set N : Subgroup G := Subgroup.normalizer (oOf M h : Set G) with hN
   set NB : Subgroup (YBar h) := barY h N with hNB
   have hRleN : rOf M h ≤ N :=
-    le_normalizer_map_subtype (rOf M h) (pPrimeCore 2 ↥(rOf M h))
+    le_normalizer_map_subtype' (rOf M h) (pPrimeCore 2 ↥(rOf M h))
   by_contra hne
   have hle : NB ≤ barY h (rOf M h) :=
     hE.le_of_pCore_ne_bot (barY_mono h hRleN) hne
@@ -350,7 +350,7 @@ theorem pCore_barY_normalizer_eq_bot (hE : EpsIn M V h) :
     intro b hb
     exact (hcomm a ha b hb).symm
   have hcN : c ∈ N :=
-    conjSubgroup_eq_self_iff.mp (hE.conj_oOf_eq hcY hcbot)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hE.conj_oOf_eq hcY hcbot)
   have hqNB : (QuotientGroup.mk (⟨c, hcY⟩ : ↥(yOf h)) : YBar h) ∈ NB := by
     rw [hNB, barY, Subgroup.mem_map]
     exact ⟨⟨c, hcY⟩, Subgroup.mem_subgroupOf.mpr hcN, rfl⟩
@@ -358,7 +358,7 @@ theorem pCore_barY_normalizer_eq_bot (hE : EpsIn M V h) :
       barY h (rOf M h) := hle hqNB
   have hcR : c ∈ rOf M h := hE.mem_rOf_of_bar_mem hcY hqR
   have hcM : c ∈ M := (Subgroup.mem_inf.mp hcR).1
-  exact hcVne (conjSubgroup_eq_self_iff.mpr (hE.root.le_normalizer hcM))
+  exact hcVne (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hE.root.le_normalizer hcM))
 
 theorem le_oddCore_of_pPrimeCore_barY_eq_bot (hE : EpsIn M V h)
     (hbot : pPrimeCore 2 (barY h (Subgroup.normalizer (oOf M h : Set G))) = ⊥) :
@@ -370,7 +370,7 @@ theorem le_oddCore_of_pPrimeCore_barY_eq_bot (hE : EpsIn M V h)
   let OY : Subgroup ↥(yOf h) := (oOf M h).subgroupOf (yOf h)
   let O' : Subgroup ↥NY := OY.subgroupOf NY
   have hOleN : oOf M h ≤ N :=
-    oOf_le_rOf.trans (le_normalizer_map_subtype (rOf M h) (pPrimeCore 2 ↥(rOf M h)))
+    oOf_le_rOf.trans (le_normalizer_map_subtype' (rOf M h) (pPrimeCore 2 ↥(rOf M h)))
   have hOYle : OY ≤ NY := by
     intro x hx
     exact Subgroup.mem_subgroupOf.mpr (hOleN (Subgroup.mem_subgroupOf.mp hx))
@@ -383,12 +383,12 @@ theorem le_oddCore_of_pPrimeCore_barY_eq_bot (hE : EpsIn M V h)
       Subgroup.mem_subgroupOf.mp (Subgroup.mem_subgroupOf.mp hx)
     simpa using (Subgroup.mem_normalizer_iff.mp hnN ((x : ↥(yOf h)) : G)).1 hxO
   have hcardOY : Nat.card OY = Nat.card (oOf M h) :=
-    natCard_subgroupOf_eq (oOf M h) (yOf h) (oOf_le_rOf.trans rOf_le_yOf)
+    rankThree_card_subgroupOf_eq (oOf M h) (yOf h) (oOf_le_rOf.trans rOf_le_yOf)
   have hO'odd : Odd (Nat.card O') := by
-    rw [natCard_subgroupOf_eq OY NY hOYle, hcardOY]
+    rw [rankThree_card_subgroupOf_eq OY NY hOYle, hcardOY]
     exact hE.odd_oOf
   have hO'le : O' ≤ pPrimeCore 2 NY :=
-    le_pPrimeCore_of_normal_coprime hO'normal hO'odd.coprime_two_left
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hO'normal hO'odd.coprime_two_left
   let f : ↥NY →* ↥NB := (q.comp NY.subtype).codRestrict NB (by
     intro x
     exact Subgroup.mem_map.mpr ⟨(x : ↥(yOf h)), x.2, rfl⟩)
@@ -423,7 +423,7 @@ theorem oddCore_yOf_eq (hHolt : CFSG.Holt.H78.HoltTheorem1) (hE : EpsIn M V h) :
         (oOf_le_rOf.trans rOf_le_yOf)).mpr hlt
     have : ((oOf M h).subgroupOf (yOf h)).Normal := hO_normal
     have hOleOY : oOf M h ≤ inSubgroup (pPrimeCore 2) (yOf h) :=
-      subgroupOf_le_pPrimeCore_map (p := 2) (oOf_le_rOf.trans rOf_le_yOf)
+      subgroupOf_le_pPrimeCore_map_local (p := 2) (oOf_le_rOf.trans rOf_le_yOf)
         hE.odd_oOf.coprime_two_left
     exact le_antisymm (hE.oddCore_yOf_le).1 hOleOY
   · obtain ⟨hfaith, z, hT⟩ := hE.holtTriple hlt

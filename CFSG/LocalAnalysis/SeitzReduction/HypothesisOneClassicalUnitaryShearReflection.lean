@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadical
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -13,11 +14,6 @@ namespace UnitaryShear
 
 variable {p f : ℕ} {K : Type} [Field K] {n : ℕ} (h : UnitaryFieldData p f K)
   (G : Matrix (Fin n) (Fin n) K)
-
-theorem matrix_ext_mulVec {M M' : Matrix (Fin n) (Fin n) K} (hMM' : ∀ v, M *ᵥ v = M' *ᵥ v) :
-    M = M' := by
-  rw [← sub_eq_zero]
-  exact eq_zero_of_forall_mulVec_eq_zero fun v => by rw [sub_mulVec, hMM', sub_self]
 
 @[expose] noncomputable def quasiRefl (u : Fin n → K) (c : K) : Matrix (Fin n) (Fin n) K :=
   1 + ((c - 1) / gramForm h G u u) • vecMulVec u (gramRow h G u)
@@ -42,7 +38,7 @@ theorem quasiRefl_one (u : Fin n → K) : quasiRefl h G u 1 = 1 := by
 
 theorem quasiRefl_mul_quasiRefl {u : Fin n → K} (hu : gramForm h G u u ≠ 0) (c c' : K) :
     quasiRefl h G u c * quasiRefl h G u c' = quasiRefl h G u (c * c') := by
-  refine matrix_ext_mulVec fun v => ?_
+  refine matrix_eq_of_mulVec_eq fun v => ?_
   rw [← mulVec_mulVec, quasiRefl_mulVec, quasiRefl_mulVec, quasiRefl_mulVec, map_add, map_smul,
     smul_eq_mul]
   have key : (c - 1) / gramForm h G u u * (gramForm h G u v +
@@ -85,7 +81,7 @@ theorem quasiRefl_mul_comm (hH : (gramForm h G).IsSymm) {u u' : Fin n → K}
     (huu' : gramForm h G u u' = 0) (c c' : K) :
     quasiRefl h G u c * quasiRefl h G u' c' = quasiRefl h G u' c' * quasiRefl h G u c := by
   have hu'u : gramForm h G u' u = 0 := by rw [← hH.eq u u', huu', map_zero]
-  refine matrix_ext_mulVec fun v => ?_
+  refine matrix_eq_of_mulVec_eq fun v => ?_
   rw [← mulVec_mulVec, ← mulVec_mulVec, quasiRefl_mulVec, quasiRefl_mulVec, quasiRefl_mulVec,
     quasiRefl_mulVec]
   simp only [map_add, map_smul, huu', hu'u, smul_eq_mul, mul_zero, add_zero]
@@ -94,7 +90,7 @@ theorem quasiRefl_mul_comm (hH : (gramForm h G).IsSymm) {u u' : Fin n → K}
 theorem mul_quasiRefl {g : Matrix (Fin n) (Fin n) K}
     (hg : ∀ x y, gramForm h G (g *ᵥ x) (g *ᵥ y) = gramForm h G x y) (u : Fin n → K) (c : K) :
     g * quasiRefl h G u c = quasiRefl h G (g *ᵥ u) c * g := by
-  refine matrix_ext_mulVec fun v => ?_
+  refine matrix_eq_of_mulVec_eq fun v => ?_
   rw [← mulVec_mulVec, ← mulVec_mulVec, quasiRefl_mulVec, quasiRefl_mulVec, mulVec_add,
     mulVec_smul, hg, hg]
 

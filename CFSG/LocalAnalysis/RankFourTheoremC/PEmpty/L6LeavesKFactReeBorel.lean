@@ -10,10 +10,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 open CFSG.Open Subgroup
 open CFSG.Yardstones.Md0ec50421ce4 (catalogIs onLie)
 
-theorem exists_reeG2_of_isReeIndex' {d : TauCeti.LieTypeIndex} (h : IsReeIndex d) :
-    ∃ a, d = .reeG2 a := by
-  cases d <;> first | exact ⟨_, rfl⟩ | exact False.elim h
-
 theorem subgroupOf_normalizer_inf {A : Type} [Group A] {L E : Subgroup A} (hE : E ≤ L) :
     (normalizer (E : Set A) ⊓ L).subgroupOf L =
       normalizer ((E.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
@@ -27,7 +23,7 @@ theorem kFactReeBorel_holds :
   cases i with
   | lie d =>
     have hd : IsReeIndex d.1 := hi
-    obtain ⟨m, hm⟩ := exists_reeG2_of_isReeIndex' hd
+    obtain ⟨m, hm⟩ := ReeL28.exists_reeG2 hd
     have hRee : CFSG.AGLEmbedding.IsReeGTwoIndex 3 d := ⟨rfl, m, hm⟩
     obtain ⟨Q, hQ⟩ := hE.exists_sylow_eq_subgroupOf
     have hcoat := CFSG.AGLEmbedding.kFactReeBorelMaximal ↥L d hRee ⟨e⟩ Q

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.B1More13B
 public import CFSG.Quasithin.Background.B1More13C
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -21,7 +23,7 @@ theorem B1_13 {𝒦 : ∀ (X : Type) [Group X], Prop} {V : Type} [CommGroup V] [
   rw [B113.ffJP_eq_ffJ hTG] at hKJ
   have hsub' : IsSubnormal K (T ⊔ K) := by rwa [sup_comm] at hsub
   have hK' : CFSG.Open.IsQuasisimple ↥K ∨ Nat.card ↥K = 3 :=
-    hK.imp B1Red.isQuasisimple_to_open id
+    hK.imp LocalAnalysis.GLTheoremA.T263.DX.open_of_native id
   have hK0 : K ≠ ⊥ := B113.ne_bot_of_quasisimple_or_card_three hK'
   obtain ⟨A₀, hA₀, -, hKA₀⟩ := B113.exists_offender_commutator_eq hTG hKJ hK0 hK'
   have hKF : K ≤ Subgroup.centralizer (fittingOf G : Set (MulAut V)) := fun k hk =>
@@ -58,7 +60,7 @@ theorem B1_13 {𝒦 : ∀ (X : Type) [Group X], Prop} {V : Type} [CommGroup V] [
             Subgroup.mem_centralizer_iff.2 fun l hl => (h j hj l hl).symm
           have hjc' : j⁻¹ ∈ Subgroup.centralizer (L : Set (MulAut V)) :=
             (Subgroup.centralizer (L : Set (MulAut V))).inv_mem hjc
-          have h1 := B113.conj_mem_centralizer_of_normalizes (hKcomp L hL hk) hjc
+          have h1 := conj_mem_centralizer_of_mem_normalizer (hKcomp L hL hk) hjc
           have h3 : ⁅k, j⁆ = (k * j * k⁻¹) * j⁻¹ := rfl
           rw [h3]
           exact Subgroup.mul_mem _ h1 hjc'
@@ -71,7 +73,7 @@ theorem B1_13 {𝒦 : ∀ (X : Type) [Group X], Prop} {V : Type} [CommGroup V] [
       K ≤ Subgroup.centralizer ((T ⊓ L : Subgroup (MulAut V)) : Set (MulAut V)) := by
     rcases hK with hq | h3
     · have hKH : CFSG.Open.IsComponentOf K (K ⊔ T) :=
-        ⟨le_sup_left, hsub, B1Red.isQuasisimple_to_open hq⟩
+        ⟨le_sup_left, hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
       have hX : IsSubnormal ((K ⊔ T) ⊓ L) (K ⊔ T) :=
         B113.isSubnormal_inf_of_le hL.2.1 (sup_le hKG hTG)
       rcases B113.component_le_or_commutator_eq_bot hKH hX with h | h

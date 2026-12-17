@@ -2,40 +2,14 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SUFacts
 import CFSG.Adapters.CatalogueFieldBridges.UnitarySU
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
 open CFSG.Open
-
-private theorem exists_pow_of_card_sq {K : Type} [Field K] [Fintype K] {q : ℕ}
-    (hK : Fintype.card K = q ^ 2) : ∃ f : ℕ, 1 ≤ f ∧ q = ringChar K ^ f ∧ (ringChar K).Prime := by
-  have := ringChar.charP K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have hq : q ∣ ringChar K ^ (n : ℕ) := by
-    rw [← hn, hK]
-    exact dvd_pow_self q two_ne_zero
-  obtain ⟨f, -, hqf⟩ := (Nat.dvd_prime_pow hp).1 hq
-  refine ⟨f, ?_, hqf, hp⟩
-  by_contra h0
-  have hf0 : f = 0 := by omega
-  rw [hf0, pow_zero] at hqf
-  have h1 : Fintype.card K = 1 := by rw [hK, hqf]; norm_num
-  have := Fintype.one_lt_card (α := K)
-  omega
-
-open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial in
-private theorem natCard_statedSU_cast {p f : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData p f K) {n : ℕ} (hn : 1 ≤ n) :
-    (Nat.card ↥(StatedSU n (p ^ f) K) : ℤ) =
-      ((p ^ f : ℕ) : ℤ) ^ (n * (n - 1) / 2) *
-        ∏ i ∈ Finset.Icc 2 n, (((p ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) := by
-  have hU := (CFSG.LinearGroups.unitary_full_group_order h
-    (gramForm_isSymm h (G := (1 : Matrix (Fin n) (Fin n) K)) (by simp))
-    (gramForm_separatingLeft h (by simp)) (Module.finrank_fin_fun _) hn).2.1
-  rw [show StatedSU n (p ^ f) K = unitarySU p f K n from rfl, unitarySU_eq_gramSU h, card_gramSU,
-    hU]
 
 private theorem eq_three_two_of_order {q m g : ℕ} (hq : 2 ≤ q) (hm : 3 ≤ m) (hg : g ∣ q + 1)
     {P : ℤ} (h : (q : ℤ) ^ (m * (m - 1) / 2) * P = 360 * g) : m = 3 ∧ q = 2 := by
@@ -88,7 +62,7 @@ theorem suAltSixFacts_holds : SUAltSixFacts := by
   rw [h360] at hmul
   by_cases hmq : (m, ringChar K ^ f) = (3, 2)
   · obtain ⟨rfl, h2⟩ := Prod.mk.inj hmq
-    have hform := natCard_statedSU_cast hUF (n := 3) (by norm_num)
+    have hform := LocalAnalysis.UniquenessCase.PartOne.Section8.int_card_statedSU hUF (n := 3) (by norm_num)
     have h216 : (Nat.card ↥(StatedSU 3 (ringChar K ^ f) K) : ℤ) = 216 := by
       rw [hform, h2, show Finset.Icc 2 3 = {2, 3} by decide]
       norm_num
@@ -100,7 +74,7 @@ theorem suAltSixFacts_holds : SUAltSixFacts := by
       rw [hQ.2]
       exact (CFSG.LinearGroups.unitary_scalar_kernel hp hNat (by omega)).2.2
     rw [hZ] at hmul
-    have hform := natCard_statedSU_cast hUF (n := m) (by omega)
+    have hform := LocalAnalysis.UniquenessCase.PartOne.Section8.int_card_statedSU hUF (n := m) (by omega)
     rw [hmul] at hform
     have hq : 2 ≤ ringChar K ^ f := hp.two_le.trans (Nat.le_self_pow (by omega) _)
     obtain ⟨hm3, hq2⟩ := eq_three_two_of_order (q := ringChar K ^ f) (m := m)

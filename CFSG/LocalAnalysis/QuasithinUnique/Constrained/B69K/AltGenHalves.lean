@@ -42,6 +42,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -81,16 +82,6 @@ theorem bk_identity {m : ℕ} (u v w w' : Fin m) :
     swap u w * swap u v * (swap u w' * swap u v)⁻¹ = swap u w * swap u w' := by
   rw [mul_inv_rev, Equiv.swap_inv, Equiv.swap_inv, mul_assoc, ← mul_assoc (swap u v) (swap u v),
     Equiv.swap_mul_self, one_mul]
-
-theorem bk_apply_inv {m : ℕ} (g : Perm (Fin m)) (x : Fin m) : g (g⁻¹ x) = x :=
-  calc g (g⁻¹ x) = (g * g⁻¹) x := rfl
-    _ = (1 : Perm (Fin m)) x := by rw [mul_inv_cancel]
-    _ = x := rfl
-
-theorem bk_inv_apply {m : ℕ} (g : Perm (Fin m)) (x : Fin m) : g⁻¹ (g x) = x :=
-  calc g⁻¹ (g x) = (g⁻¹ * g) x := rfl
-    _ = (1 : Perm (Fin m)) x := by rw [inv_mul_cancel]
-    _ = x := rfl
 
 theorem bk_exists_avoid {m : ℕ} (S : Set (Fin m)) (F : Finset (Fin m)) (h : F.card < S.ncard) :
     ∃ p ∈ S, p ∉ F := by
@@ -320,16 +311,16 @@ theorem bk_mixed {m : ℕ} (H : Subgroup (Perm (Fin m))) (B : Set (Fin m))
     have hc₂ : g⁻¹ c₀ ∈ Bᶜ := by
       rw [Set.mem_compl_iff]
       intro hmem
-      exact hc₀' ⟨g⁻¹ c₀, hmem, bk_apply_inv g c₀⟩
+      exact hc₀' ⟨g⁻¹ c₀, hmem, evenb_apply_inv_self g c₀⟩
     obtain ⟨b₀, hb₀⟩ := Set.nonempty_of_ncard_ne_zero (show B.ncard ≠ 0 by omega)
     have hc₁ : g⁻¹ b₀ ∈ Bᶜ := by
       rw [Set.mem_compl_iff]
       intro hmem
-      exact h1 (g⁻¹ b₀) hmem (by rw [bk_apply_inv]; exact hb₀)
+      exact h1 (g⁻¹ b₀) hmem (by rw [evenb_apply_inv_self]; exact hb₀)
     have hc₁₂ : g⁻¹ b₀ ≠ g⁻¹ c₀ := by
       intro h
       have hbc : g (g⁻¹ b₀) = g (g⁻¹ c₀) := by rw [h]
-      rw [bk_apply_inv, bk_apply_inv] at hbc
+      rw [evenb_apply_inv_self, evenb_apply_inv_self] at hbc
       rw [← hbc] at hc₀
       exact (Set.mem_compl_iff B b₀).mp hc₀ hb₀
     obtain ⟨c₃, hc₃, hc₃₁, hc₃₂⟩ := bk_two_avoid Bᶜ hBc (g⁻¹ b₀) (g⁻¹ c₀)
@@ -339,7 +330,7 @@ theorem bk_mixed {m : ℕ} (H : Subgroup (Perm (Fin m))) (B : Set (Fin m))
       exact bk_cyc_fix (g⁻¹ b₀) (g⁻¹ c₀) c₃ p (bk_ne_of_compl_mem hp hc₁)
         (bk_ne_of_compl_mem hp hc₂) (bk_ne_of_compl_mem hp hc₃)
     have hconj := H.mul_mem (H.mul_mem hg hcyc) (H.inv_mem hg)
-    rw [bk_conj, bk_apply_inv, bk_apply_inv] at hconj
+    rw [bk_conj, evenb_apply_inv_self, evenb_apply_inv_self] at hconj
     refine ⟨b₀, c₀, g c₃, hb₀, hc₀, ?_, ?_, hconj⟩
     · intro h
       exact hc₃₁ (by rw [← h, bk_inv_apply])
@@ -425,14 +416,14 @@ theorem alt_eq_top_of_halves {m : ℕ} {B : Set (Fin m)} (hB : 4 ≤ B.ncard) (h
     rw [← Equiv.Perm.closure_three_cycles_eq_alternating, Subgroup.closure_le]
     intro σ hσ
     have h3 : σ.IsThreeCycle := hσ
-    have hne : σ.support.Nonempty := Finset.card_pos.mp (by simp [h3.card_support])
+    have hne : σ.supportFinset.Nonempty := Finset.card_pos.mp (by simp [h3.card_supportFinset])
     obtain ⟨a, ha⟩ := hne
-    have hnd : [a, σ a, σ (σ a)].Nodup := h3.nodup_iff_mem_support.mpr ha
+    have hnd : [a, σ a, σ (σ a)].Nodup := h3.nodup_iff_mem_supportFinset.mpr ha
     have hrep : σ = swap a (σ a) * swap (σ a) (σ (σ a)) :=
-      h3.eq_swap_mul_swap_iff_mem_support.mpr ha
+      h3.eq_swap_mul_swap_iff_mem_supportFinset.mpr ha
     rw [Equiv.swap_comm a (σ a)] at hrep
-    have hne1 : σ a ≠ σ (σ a) := fun h => (Equiv.Perm.mem_support.mp ha) (σ.injective h).symm
-    have hne2 : σ a ≠ a := Equiv.Perm.mem_support.mp ha
+    have hne1 : σ a ≠ σ (σ a) := fun h => (Equiv.Perm.mem_supportFinset_iff.mp ha) (σ.injective h).symm
+    have hne2 : σ a ≠ a := Equiv.Perm.mem_supportFinset_iff.mp ha
     have hne3 : σ (σ a) ≠ a := by
       intro h
       simp [List.nodup_cons, h] at hnd

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.ThompsonIndexTwo
 open CFSG.GH74.GLS.Bg.Thompson
 
 variable {G : Type*} [Group G]
-
-theorem inv_mul_mem_of_not_mem {T U : Subgroup G} (hUidx : U.relIndex T = 2) {a b : G}
-    (haT : a ∈ T) (hbT : b ∈ T) (haU : a ∉ U) (hbU : b ∉ U) : a⁻¹ * b ∈ U := by
-  have key := (Subgroup.mul_mem_iff_of_index_two (H := U.subgroupOf T) hUidx
-    (a := (⟨a, haT⟩ : T)⁻¹) (b := ⟨b, hbT⟩)).2 (by
-      rw [inv_mem_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact iff_of_false haU hbU)
-  exact Subgroup.mem_subgroupOf.1 key
 
 variable [Finite G]
 

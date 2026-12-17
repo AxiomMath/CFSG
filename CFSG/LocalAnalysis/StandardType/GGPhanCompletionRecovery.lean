@@ -3,8 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanCharTwoDefs
 public import CFSG.ClassicalInvolution.Phan.AmalgamMaps
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OddCenter
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanEDefs
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
 
 public noncomputable section
 

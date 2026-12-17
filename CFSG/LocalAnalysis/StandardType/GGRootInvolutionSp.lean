@@ -6,6 +6,8 @@ public import CFSG.LieType.Universal.SymplecticExtras.Torus
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.ChevalleyRelations
 import all CFSG.LieType.Universal.SymplecticRoots
 import all CFSG.LieType.Universal.SymplecticExtras.Matrices
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LieType.Steinberg.Basic
 
 public section
 
@@ -88,7 +90,7 @@ theorem coprime_two_card_torus [Finite F] [CharP F 2] :
   have h3 : d = 1 := by
     funext i
     have hi := congrFun h2 i
-    refine Units.ext (GGRootSL.eq_one_of_mul_self_eq_one ?_)
+    refine Units.ext (eq_one_of_mul_self_charTwo ?_)
     have := congrArg (fun u : Fˣ => (u : F)) hi
     simpa [pow_two] using this
   rw [h3, map_one, map_one]
@@ -263,10 +265,6 @@ theorem commute_elt_difference_positiveSum [CharP F 2] {i j : Fin n} (hij : i < 
     differenceShortRootHom_apply, positiveSumShortRootHom_apply, toAdd_ofAdd]
   rw [← map_mul, h, map_mul]
 
-private theorem ht_nsmul_add (a b : ℕ) (v w : Fin n → ℤ) :
-    ht (a • v + b • w) = a * ht v + b * ht w := by
-  simp [ht, Finset.sum_add_distrib, Finset.mul_sum]
-
 theorem ggRootSylowCentral_symplectic [Finite F] [CharP F 2] (hn : 2 ≤ n) (t : StatedLieTag) :
     GGRootSylowCentral (rootDatum n F) t := by
   have hr : (rootDatum n F).rank = n := rfl
@@ -305,7 +303,7 @@ theorem ggRootSylowCentral_symplectic [Finite F] [CharP F 2] (hn : 2 ≤ n) (t :
       ∀ x ∈ rootGroup n F θs, ∀ y ∈ rootGroup n F δ, x * y = y * x := by
     rintro δ hδ hδpos ⟨a, b, ha, hb, hab⟩ x hx y hy
     have hht := congrArg (ht (ι := Fin n)) hab
-    rw [ht_nsmul_add] at hht
+    rw [LocalAnalysis.RankFourTheoremC.PEmpty.Fact1019.ht_add_smul] at hht
     have ha1 : a = 1 := by
       by_contra ha1
       have : (2 : ℤ) ≤ a := by omega
@@ -348,3 +346,19 @@ theorem ggRootSylowCentral_symplectic [Finite F] [CharP F 2] (hn : 2 ≤ n) (t :
 end GGRootSp
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.Geo
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Symplectic
+open CFSG.StandardType
+open TauCeti.GLSymplecticFin
+
+public theorem allEven_stdVec_positiveLong {n : ℕ} (i : Fin n) :
+    GGRootSp.AllEven (stdVec (.positiveLong i)) := by
+  intro a
+  simp only [stdVec, Pi.smul_apply, Pi.single_apply]
+  split_ifs <;> simp
+
+end CFSG.StandardType.LieKnownR2.Geo

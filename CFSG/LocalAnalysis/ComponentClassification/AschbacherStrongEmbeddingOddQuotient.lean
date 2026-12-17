@@ -11,12 +11,6 @@ open CFSG.ComponentClassification.AschbacherTightEmbedding
 
 variable {X Q : Type*} [Group X] [Group Q] {H : Subgroup X} {z : X}
 
-theorem isInvolution_of_orderOf {x : X} (h : orderOf x = 2) : IsInvolution x :=
-  ⟨(orderOf_eq_prime_iff.mp h).2, (orderOf_eq_prime_iff.mp h).1⟩
-
-theorem orderOf_of_isInvolution {x : X} (h : IsInvolution x) : orderOf x = 2 :=
-  orderOf_eq_prime h.sq_eq_one h.ne_one
-
 theorem mem_map_iff_of_ker_le (f : X →* Q) (hker : f.ker ≤ H) (x : X) :
     f x ∈ H.map f ↔ x ∈ H := by
   constructor

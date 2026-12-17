@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HeisRelative
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.Small
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,7 +26,7 @@ theorem two_pow_54_le_of_omega73_center_three {W : Type} [CommGroup W] [Finite W
     2 ^ 54 ≤ Nat.card W := by
   have hord : orderOf (2 : ZMod 3) = 2 :=
     orderOf_eq_prime (p := 2) (x := (2 : ZMod 3)) (by decide) (by decide)
-  have h2 : (2 : K) ≠ 0 := CFSG.LieType.Steinberg.CentralExt.FieldThree.two_ne_zero_of_card_three hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   have hn : 3 ≤ 3 := le_rfl
   have : Finite (MulAut W) :=
     Finite.of_injective (fun f : MulAut W => (f : W → W)) DFunLike.coe_injective
@@ -107,7 +109,7 @@ theorem lt_of_omega73_of_center_three {W : Type} [CommGroup W] [Finite W]
   have : Fintype K := Fintype.ofFinite K
   have : CharP K 3 := charP_of_card_eq_prime_pow (f := 1) (by
     rw [← Nat.card_eq_fintype_card]; exact hK')
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card Nat.prime_three (by norm_num) hK'
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq Nat.prime_three (by norm_num) hK'
   have h54 := two_pow_54_le_of_omega73_center_three hW hq.1 hK hZ θ
   have hM : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadOdd 3 K))) .POmegaOdd 3 3 1 :=
     ⟨⟨Nat.prime_three, le_rfl, le_rfl, by norm_num⟩, K, inferInstance, inferInstance, hK',

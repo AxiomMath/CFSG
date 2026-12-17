@@ -38,7 +38,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.EmptyFaithful.S143Pre
@@ -56,7 +55,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
@@ -234,7 +232,7 @@ theorem sp4_comm_mem :
 
 theorem map_std_sp4 (σ : F ≃+* F) (ε : ℕ) :
     (projUnipotent 2 F).map (fieldAut 2 F σ * tauAut ^ ε).toMonoidHom = projUnipotent 2 F := by
-  refine map_mul_eq (map_eq_of_forall_mem ?_) (map_pow_eq (map_eq_of_forall_mem ?_) ε)
+  refine map_mul_eq (map_eq_of_forall_mem ?_) (r871swp_map_pow_eq_self (map_eq_of_forall_mem ?_) ε)
   · rintro _ ⟨u, hu, rfl⟩
     exact ⟨_, fieldSp_mem_unipotent σ hu, (fieldAut_proj σ u).symm⟩
   · rintro _ ⟨u, hu, rfl⟩
@@ -395,20 +393,6 @@ theorem n2At_sp4 (hF4 : 4 ≤ Nat.card F) : N2At (StatedProj Sp₄) (projUnipote
     rw [h6] at h2
     omega
 
-theorem isSylowTwoOf_projUnipotent_two : IsSylowTwoOf (projUnipotent 2 F) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, ⟨S, hS⟩, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.SymplecticFour.unique_symplectic_four_Sylow_center
-      (K := F) (Nat.card F) rfl
-  let T : Sylow 2 (StatedProj Sp₄) :=
-    S.mapSurjective (CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.proj_surjective
-      (r := 2) (K := F))
-  have hT : (T : Subgroup (StatedProj Sp₄)) = projUnipotent 2 F := by
-    rw [Sylow.coe_mapSurjective, hS]
-    rfl
-  rw [← hT]
-  exact isSylowTwoOf_sylow T
-
 end Main
 
 end Sp4
@@ -423,7 +407,7 @@ theorem n2Model_n4Model_of_isPSp4 {M : Type} [Group M] {n : ℕ} (hn : 1 < n)
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  exact ⟨(N2Model.of_at isSylowTwoOf_projUnipotent_two (n2At_sp4 hF4)).of_mulEquiv e.symm,
-    (N4Model.of_at isSylowTwoOf_projUnipotent_two (n4At_sp4 hF4)).of_mulEquiv e.symm⟩
+  exact ⟨(N2Model.of_at ASVolI.burnsideAut_c5Sp4_isSylow (n2At_sp4 hF4)).of_mulEquiv e.symm,
+    (N4Model.of_at ASVolI.burnsideAut_c5Sp4_isSylow (n4At_sp4 hF4)).of_mulEquiv e.symm⟩
 
 end CFSG.Quasithin.H13.L32A.C.SkPf

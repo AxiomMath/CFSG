@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.RootFacts
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,17 +26,6 @@ theorem map_rootGroup {X : Subgroup G} {t : G} (ht : t ∈ X) :
     (rootGroup ↥X ⟨t, ht⟩).map X.subtype = closure (rootSet X t) := by
   rw [rootGroup, MonoidHom.map_closure, Subgroup.coe_subtype, image_val_roots ht]
 
-theorem map_centralizer_subtype {X : Subgroup G} {t : G} (ht : t ∈ X) :
-    (centralizer ({⟨t, ht⟩} : Set ↥X)).map X.subtype = X ⊓ centralizer ({t} : Set G) := by
-  ext y
-  simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, Subgroup.mem_inf,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x.2, congrArg Subtype.val hx⟩
-  · rintro ⟨hy, hc⟩
-    exact ⟨⟨y, hy⟩, Subtype.ext hc, rfl⟩
-
 theorem closure_rootSet_le (X : Subgroup G) (t : G) : closure (rootSet X t) ≤ X :=
   (closure_le X).2 fun _ hx => hx.1
 
@@ -50,7 +40,7 @@ theorem RootFactsFor.of_ambient {X : Subgroup G} {t : G} (ht : t ∈ X)
         ∃ d₂ ∈ closure (rootSet X t) ⊓ centralizer ({β} : Set G), d₁ * d₂ ≠ d₂ * d₁) :
     RootFactsFor ↥X ⟨t, ht⟩ := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [← map_centralizer_subtype ht, Subgroup.card_map_of_injective X.subtype_injective] at h1
+  · rw [← M12Std.Rbc.map_centralizer_singleton_subtype ht, Subgroup.card_map_of_injective X.subtype_injective] at h1
     exact h1
   · rw [← Set.ncard_image_of_injective _ (Subtype.val_injective (p := (· ∈ X))), image_val_roots ht]
     exact h2
@@ -66,7 +56,7 @@ theorem RootFactsFor.of_ambient {X : Subgroup G} {t : G} (ht : t ∈ X)
     have himg : (rootGroup ↥X ⟨t, ht⟩ ⊓ centralizer ({(⟨β, hβX⟩ : ↥X)} : Set ↥X)).map X.subtype =
         closure (rootSet X t) ⊓ centralizer ({β} : Set G) := by
       rw [Subgroup.map_inf _ _ _ X.subtype_injective, map_rootGroup ht,
-        map_centralizer_subtype hβX, ← inf_assoc, inf_of_le_left (closure_rootSet_le X t)]
+        M12Std.Rbc.map_centralizer_singleton_subtype hβX, ← inf_assoc, inf_of_le_left (closure_rootSet_le X t)]
     have hmem : ∀ d ∈ closure (rootSet X t) ⊓ centralizer ({β} : Set G),
         ∃ y ∈ rootGroup ↥X ⟨t, ht⟩ ⊓ centralizer ({(⟨β, hβX⟩ : ↥X)} : Set ↥X), (y : G) = d := by
       intro d hd

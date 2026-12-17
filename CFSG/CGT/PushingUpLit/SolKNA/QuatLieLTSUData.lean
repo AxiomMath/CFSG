@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.RouteD.TypeULocal
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -70,14 +72,6 @@ end Pure
 section Matrices
 
 variable {K : Type} [Field K]
-
-theorem negBlock_zero_eq (n : ℕ) :
-    negBlock K n 0 =
-      Matrix.diagonal (fun a : Fin n => if a.val < 2 then (-1 : K) else 1) := by
-  rw [negBlock_eq_diagonal]
-  congr 1
-  funext a
-  simp
 
 theorem eq_blockMat_of_commute_fix (h2 : (2 : K) ≠ 0) {n : ℕ} (hn : 2 ≤ n)
     {X : Matrix (Fin n) (Fin n) K} (h1 : X * -negBlock K n 0 = -negBlock K n 0 * X)
@@ -325,20 +319,6 @@ end Component
 
 section Transport
 
-theorem mem_center_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {x : A}
-    (h : e x ∈ Subgroup.center B) : x ∈ Subgroup.center A := by
-  rw [Subgroup.mem_center_iff] at h ⊢
-  intro g
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact h (e g)
-
-theorem mem_center_map_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {x : A}
-    (h : x ∈ Subgroup.center A) : e x ∈ Subgroup.center B := by
-  rw [Subgroup.mem_center_iff] at h ⊢
-  intro g
-  rw [← e.apply_symm_apply g, ← map_mul, ← map_mul, h (e.symm g)]
-
 end Transport
 
 section Model
@@ -413,7 +393,7 @@ theorem comp_data (n : ℕ) (hn : 5 ≤ n) :
     rw [GaloisField.card 3 (2 * 1) (by norm_num)]
     norm_num
   have hp : (3 : ℕ) ≠ 2 := by norm_num
-  have h2 : (2 : GaloisField 3 (2 * 1)) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : GaloisField 3 (2 * 1)) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have hs := isLongRootSU2_standard (K := GaloisField 3 (2 * 1)) (p := 3) (f := 1) hn2
   have hord := (hs.isClassicalSL2 hK hp).orderOf_eq_two
   have hmemE : ∀ {y : (modelUniv .PSU n 3 1 Nat.prime_three).K},
@@ -448,7 +428,7 @@ theorem comp_data (n : ℕ) (hn : 5 ≤ n) :
   · intro a ha y hy
     have ha' : e a * rootInvSU (GaloisField 3 (2 * 1)) 3 1 hn2 * (e a)⁻¹ *
         (rootInvSU (GaloisField 3 (2 * 1)) 3 1 hn2)⁻¹ ∈ Subgroup.center _ := by
-      simpa only [map_mul, map_inv, MulEquiv.apply_symm_apply] using mem_center_map_equiv e ha
+      simpa only [map_mul, map_inv, MulEquiv.apply_symm_apply] using mem_center_map e ha
     have := conj_mem_range_blockEmb h2 hn2
       (commute_of_central_ratio hK hp le_rfl hn2 hn3 hn4 ha') (hmemE hy)
     exact Subgroup.mem_map_equiv.mpr (by simpa using this)
@@ -457,7 +437,7 @@ theorem comp_data (n : ℕ) (hn : 5 ≤ n) :
       (isQuasisimple_range_blockEmb hK hp hn)
   · intro y hy hz
     have := eq_one_of_mem_range_blockEmb_of_mem_center hK hp le_rfl hn3 (hmemE hy)
-      (mem_center_map_equiv e hz)
+      (mem_center_map e hz)
     exact e.injective (this.trans (map_one e).symm)
 
 end Model

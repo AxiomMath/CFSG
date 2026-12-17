@@ -11,62 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s16c13bcA_map_conj_eq_of_commute {Γ : Type*} [Group Γ] {A : Subgroup Γ} {z : Γ}
-    (h : ∀ l ∈ A, z * l = l * z) : A.map (MulAut.conj z).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    have h1 : z * l * z⁻¹ = l := by rw [h l hl]; group
-    show z * l * z⁻¹ ∈ A
-    rw [h1]
-    exact hl
-  · intro hx
-    refine ⟨x, hx, ?_⟩
-    show z * x * z⁻¹ = x
-    rw [h x hx]
-    group
-
-theorem s16c13bcA_mem_normalizer_of_map_eq {Γ : Type*} [Group Γ] {A : Subgroup Γ} {g : Γ}
-    (h : A.map (MulAut.conj g).toMonoidHom = A) : g ∈ Subgroup.normalizer (A : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 : g * x * g⁻¹ ∈ A.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-    rwa [h] at h1
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have hyx' : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-    have hxy : y = x := by simpa using hyx'
-    rwa [hxy] at hy
-
-theorem s16c13bcA_map_eq_of_mem_normalizer {Γ : Type*} [Group Γ] {A : Subgroup Γ} {g : Γ}
-    (h : g ∈ Subgroup.normalizer (A : Set Γ)) : A.map (MulAut.conj g).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 h y).1 hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, (Subgroup.mem_normalizer_iff''.1 h x).1 hx, ?_⟩
-    show g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
-
-omit [Finite G] in
-theorem s16c13bcA_wTil_map_conj (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (L : Subgroup G) (x : MulAut (Vtil V₀ V hV)) :
-    (wTil V₀ V hV L).map x.toMonoidHom =
-      commSub ⊤ ((lBar V₀ V hV L).map (MulAut.conj x).toMonoidHom) :=
-  (s15_Infra_commSub_top_map_conj (lBar V₀ V hV L) x).symm
-
-omit [Finite G] in
-theorem s16c13bcA_wTil_map_eq (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (L : Subgroup G) {x : MulAut (Vtil V₀ V hV)}
-    (h : (lBar V₀ V hV L).map (MulAut.conj x).toMonoidHom = lBar V₀ V hV L) :
-    (wTil V₀ V hV L).map x.toMonoidHom = wTil V₀ V hV L := by
-  rw [s16c13bcA_wTil_map_conj, h]
-  rfl
-
 theorem s16c13bcA_six_psi {W : Type} [CommGroup W] {L : Subgroup (MulAut W)} {J₀ : Subgroup W}
     (hψ₃ : ∀ n ∈ J₀, n ≠ 1 → ∃ ψ ∈ L, orderOf ψ = 3 ∧ ψ n = n)
     {z : MulAut W} (hzL : ∀ l ∈ L, z * l = l * z) {k : ℕ} {a : W}

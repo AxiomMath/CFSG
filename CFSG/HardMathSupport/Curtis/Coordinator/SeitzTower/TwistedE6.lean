@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharDetCover
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterTwisted
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem outTowerAt_twistedE6RootGroup {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
   have hinn : (twistedE6Inn K σ).Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hcomm : ∀ a b : RingAut K, a * b = b * a := fun a b =>
     (IsCyclic.commGroup (α := K ≃+* K)).mul_comm a b
   set D := Θ.ker with hD

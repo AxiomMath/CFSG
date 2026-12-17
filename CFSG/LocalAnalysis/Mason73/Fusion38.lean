@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.Mason73.Fusion37
 public import CFSG.LocalAnalysis.Mason73.Powers2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,17 +54,12 @@ theorem exists_E16_le_centralizer_of_piT_tP (hn : 3 ≤ n) {μ : L4Model n} (h2 
   · exact hconj _ h _ (E1x_mul_self (by omega)) (E1x_le_centralizer_txT (by omega))
       (card_E1x hn)
 
-omit [Finite G] in
-theorem map_subtype_commutator (C : Subgroup G) : (commutator C).map C.subtype = ⁅C, C⁆ := by
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
-
 theorem lemma34 (hn : 3 ≤ n) {ι : L4Model n →* G} (hι : Function.Injective ι)
     (hS : IsSylowOf 2 ι.range ⊤) :
     ι (tT (by omega)) ∉
       ⁅centralizer {ι (zT (n := n) (by omega))}, centralizer {ι (zT (n := n) (by omega))}⁆ := by
   intro h
-  rw [← map_subtype_commutator] at h
+  rw [← map_commutator_subtype] at h
   obtain ⟨y, hy, hyt⟩ := h
   apply tT_not_mem_commutator_centralizer hn hι hS
     (fun _ h2 hπ => le_card_centralizer_of_piT_zP hn h2 hπ)

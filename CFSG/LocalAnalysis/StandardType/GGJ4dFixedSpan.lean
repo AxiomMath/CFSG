@@ -14,11 +14,9 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_8Defs
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.LinearUnitaryComps
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Derivation
@@ -60,12 +58,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.Classical2.TwistedE6Phi3A2Case
@@ -74,11 +69,7 @@ public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
 public import CFSG.RankThree.PartOne.KLCE.Sector
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.M24
@@ -95,11 +86,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 public import Certificates.Certificate10
 public import Certificates.Certificate100
-public import Certificates.Certificate10050
 public import Certificates.Certificate101
 public import Certificates.Certificate102
 public import Certificates.Certificate103
@@ -115,13 +104,6 @@ public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3
 public import Certificates.Certificate3044
@@ -163,6 +145,20 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -177,8 +173,8 @@ theorem j4d_string_dichotomy
     (hf : IsRoot τ f) (hν : IsRoot τ ν) (hne : iform f ν ≠ 0)
     (hnot : f ≠ ν) (hnotneg : f ≠ -ν) :
     (iform f ν = 1 ∧ IsRoot τ (f - ν)) ∨ (iform f ν = -1 ∧ IsRoot τ (f + ν)) := by
-  have hff : iform f f = 2 := iform_self_eq_two_of_simplyLaced' hτ hf
-  have hνν : iform ν ν = 2 := iform_self_eq_two_of_simplyLaced' hτ hν
+  have hff : iform f f = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hf
+  have hνν : iform ν ν = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hν
   have hlt := iform_sq_lt hf hν ?_ ?_
   · have h1 : iform f ν ≤ 1 := by nlinarith [hlt, hff, hνν]
     have h2 : -1 ≤ iform f ν := by nlinarith [hlt, hff, hνν]

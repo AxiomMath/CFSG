@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.KF.ClsSUQuot
 public import CFSG.RankThree.PartOne.KF.ClsBasic
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -72,7 +74,7 @@ theorem le_localRank_statedSU_quot_pow
   have hdr : ∀ σ i, (dχ σ i : F) ^ (r ^ (s + 1)) = 1 := by
     intro σ i
     rw [hdχ, ← Units.val_pow_eq_pow_val, ← map_pow,
-      CFSG.RankThree.PartTwo.Census.rootsOfUnity_pow_eq_one, map_one, Units.val_one]
+      rootsOfUnity_pow_eq_one, map_one, Units.val_one]
   have hcoe : ∀ σ, ((ψ σ : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) =
       Matrix.diagonal fun i => (dχ σ i : F) := fun _ => rfl
   have hmem : ∀ σ, ψ σ ∈ StatedSU d (p ^ f) F := by
@@ -666,7 +668,7 @@ theorem rk2_low_twa_two (K : Type) [Group K] [Finite K] (lab : GLALabel)
       omega
     have hd3 : 3 ≤ l + 1 := by omega
     obtain ⟨r, hr, hr2, hrq⟩ :=
-      CFSG.RankThree.PartTwo.Census.exists_odd_prime_dvd_two_pow_add_one hn1
+      StandardType.ggK1Dl_odd_prime_dvd hn1
     have hk : l - 3 + 2 < l + 1 := by omega
     have hcen : l - 3 + 3 < l + 1 ∨ ¬ r ∣ l + 1 := Or.inl (by omega)
     have hk1 : 1 ≤ l - 3 + 1 := by omega
@@ -753,7 +755,7 @@ theorem rk2_low_twd_three (K : Type) [Group K] [Finite K] (lab : GLALabel)
     intro h
     exact absurd (congrArg Prod.fst h) (by norm_num)
   obtain ⟨r, hr, hr2, hrq⟩ :=
-      CFSG.RankThree.PartTwo.Census.exists_odd_prime_dvd_two_pow_add_one hn1
+      StandardType.ggK1Dl_odd_prime_dvd hn1
   have hk : 1 + 2 < 4 := by norm_num
   have hcen : 1 + 3 < 4 ∨ ¬ r ∣ 4 := by
     right

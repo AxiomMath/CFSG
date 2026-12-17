@@ -1,25 +1,16 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialParameterSumClauses
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace CFSG.Semidihedral.FixedCoreNontrivial
 
 open CFSG.Open CFSG.Semidihedral CFSG.Semidihedral.ActualSimpleLayerLocalPackage
-
-theorem mem_centralizer_conj_iff {G : Type*} [Group G] (k w x : G) :
-    x ∈ Subgroup.centralizer {k * w * k⁻¹} ↔ k⁻¹ * x * k ∈ Subgroup.centralizer {w} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hc
-    calc k⁻¹ * x * k * w = k⁻¹ * (x * (k * w * k⁻¹)) * k := by group
-      _ = k⁻¹ * ((k * w * k⁻¹) * x) * k := by rw [hc]
-      _ = w * (k⁻¹ * x * k) := by group
-  · intro hc
-    calc x * (k * w * k⁻¹) = k * ((k⁻¹ * x * k) * w) * k⁻¹ := by group
-      _ = k * (w * (k⁻¹ * x * k)) * k⁻¹ := by rw [hc]
-      _ = k * w * k⁻¹ * x := by group
 
 namespace CaseIData
 
@@ -86,7 +77,7 @@ theorem mem_torusW_of_odd_of_commute {x : G} (hxt : x * t = t * x) (hxs : x * s�
       rw [← h.V_sup_W]
       exact Subgroup.mem_sup_right hw
     exact Subgroup.mem_centralizer_iff.mp hwD a ha
-  obtain ⟨a, ha, w, hw, rfl⟩ := exists_mul_of_mem_sup hcomm hxV
+  obtain ⟨a, ha, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hxV
   have haodd : Odd (orderOf a) :=
     odd_orderOf_of_mul (hcomm a ha w hw) hodd (odd_orderOf_of_mem_W hw)
   have ha2 : a * a = 1 := by
@@ -98,7 +89,7 @@ theorem mem_torusW_of_odd_of_commute {x : G} (hxt : x * t = t * x) (hxs : x * s�
         _ = t * (t * s₀) * s₀ := by rw [hL.ts]
         _ = (t * t) * (s₀ * s₀) := by group
         _ = 1 := by rw [hL.t_sq, hL.s_sq, one_mul]
-  rw [eq_one_of_mul_self_eq_one_of_odd haodd ha2, one_mul]
+  rw [eq_one_of_odd_of_mul_self haodd ha2, one_mul]
   exact hw
 
 theorem card_torusU_eq_of_commute {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2)
@@ -182,7 +173,7 @@ theorem torusU_le_map_conj {g : G} (hg : g * t * g⁻¹ = s₀ * d) :
     have : x = MulAut.conj g⁻¹ u := by simp [hx]
     rw [this, MulEquiv.orderOf_eq]
     exact odd_orderOf_of_mem_U hu
-  obtain ⟨j, hj, b, hb, hjb⟩ := exists_mul_of_mem_sup hL.JB_comm (hL.odd_mem x hxC hxodd)
+  obtain ⟨j, hj, b, hb, hjb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hL.JB_comm (hL.odd_mem x hxC hxodd)
   have hxU : x ^ Nat.card (torusU G t s₀ d) = 1 := by
     have h1 : u ^ Nat.card (torusU G t s₀ d) = 1 :=
       orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard _ hu)

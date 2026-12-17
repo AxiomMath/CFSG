@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieTools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,21 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 open CFSG.Open
 
 variable {K : Type} [Group K] [Finite K] {p : ℕ}
-
-private theorem exists_zpow_of_card_prime [Fact p.Prime] {A : Subgroup K} (hA : Nat.card A = p)
-    {y z : K} (hy : y ∈ A) (hy1 : y ≠ 1) (hz : z ∈ A) : ∃ k : ℤ, y ^ k = z := by
-  have hord : orderOf y = p := by
-    have h1 : orderOf y ∣ Nat.card A := Subgroup.orderOf_dvd_natCard A hy
-    rw [hA] at h1
-    rcases (Nat.dvd_prime (Fact.out : p.Prime)).1 h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hy1
-    · exact h
-  have hle : Subgroup.zpowers y ≤ A := Subgroup.zpowers_le.2 hy
-  have heq : Subgroup.zpowers y = A := by
-    apply Subgroup.eq_of_le_of_card_ge hle
-    rw [hA, Nat.card_zpowers, hord]
-  rw [← heq] at hz
-  exact Subgroup.mem_zpowers_iff.1 hz
 
 theorem normalizerMovesLines_of_twistedFrame [Fact p.Prime] {a r : ℕ} (hr : 2 ≤ r)
     (P : Subgroup K) (φ : (Fin r → Multiplicative (ZMod (p ^ a))) ≃* P)

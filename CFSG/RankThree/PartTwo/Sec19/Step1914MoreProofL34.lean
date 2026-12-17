@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofSylow
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 import CFSG.RankThree.CentralCover.FourGroupWitness
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914E
 
 public section
 
@@ -48,7 +50,7 @@ theorem exists_coreData_of_l34 {A L E M : Subgroup G} {c : G} (hctx : Ctx1912 G 
   have hLperf : Group.IsPerfect L := isPerfect_of_mem_thetaComponentsIn hctx.mem_lA.1
   obtain ⟨hXs, -⟩ := Step1914TriProof.isSimpleGroup_of_isoLThreePi (by norm_num) hiso
   have hθeq : aschbacherSolvableCore 3 L = CFSG.pCore 2 L :=
-    Step1914TriProof.theta_eq_pCore_two_of_isSimpleGroup
+    SimsC198.theta_eq_pCore_two_of_simple
   have hisoθ : Sec4.IsoLThreePi (L ⧸ aschbacherSolvableCore 3 L) 2 2 := by
     obtain ⟨φ⟩ := hφ
     exact Or.inl ⟨by norm_num, ⟨(QuotientGroup.quotientMulEquivOfEq hθeq).trans φ⟩⟩
@@ -57,7 +59,7 @@ theorem exists_coreData_of_l34 {A L E M : Subgroup G} {c : G} (hctx : Ctx1912 G 
     have hle : E ⊓ L ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
       (inf_le_left.trans (le_centralizer_of_mem hE.1.1 hcE)).trans
         (centralizer_le_normalizer_zpowers c)
-    have h1 := CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hle hdisj
+    have h1 := inv_card_sup hle hdisj
     rw [← hEeq, hE.2, Nat.card_zpowers, hc3] at h1
     omega
   have hBab : CFSG.Assembly.IsElemAbelian 3 (E ⊓ L) :=
@@ -72,7 +74,7 @@ theorem exists_coreData_of_l34 {A L E M : Subgroup G} {c : G} (hctx : Ctx1912 G 
   have hθ := solvable_prime_complement_core_characterization (H := L) Nat.prime_three
   have hfacL : (Nat.card L).factorization 3 = 2 := by
     rw [(aschbacherSolvableCore 3 L).card_eq_card_quotient_mul_card_subgroup,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Item138Proof.factorization_card_three_eq_two (by norm_num) hisoθ h9,
       Nat.factorization_eq_zero_of_not_dvd hθ.2.2.1]
   set P := E ⊔ A with hP
@@ -115,7 +117,7 @@ theorem exists_coreData_of_l34 {A L E M : Subgroup G} {c : G} (hctx : Ctx1912 G 
   have hex : ∃ a ∈ A, a * b ≠ b * a := by
     by_contra hall
     push Not at hall
-    have hab := Sec15.isElemAbelian_sup_zpowers hA (hE.1.2 b hbB.1) hall
+    have hab := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hA (hE.1.2 b hbB.1) hall
     have heq := hAmax _ hab le_sup_left
     exact hbA (heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers b))
   obtain ⟨a, haA, hab⟩ := hex

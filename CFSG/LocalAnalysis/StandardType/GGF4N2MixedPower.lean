@@ -43,10 +43,10 @@ theorem blockGamma_mul_blockGamma (C C' : Matrix.GeneralLinearGroup (Fin 4) (Gal
   · exact ⟨C * C', 0, zero_le_one, by rw [pow_zero, mul_one, mul_one, mul_one, map_mul]⟩
   · exact ⟨C * C', 1, le_rfl, by rw [pow_zero, mul_one, ← mul_assoc, ← map_mul]⟩
   · refine ⟨C * Matrix.GeneralLinearGroup.inverseTranspose C', 1, le_rfl, ?_⟩
-    rw [pow_zero, mul_one, mul_assoc, pow_one, CFSG.LieType.SpecialLinear.slGraphAut_mul_slConjugation, ← mul_assoc, ← map_mul]
+    rw [pow_zero, mul_one, mul_assoc, pow_one, EvenSmallLie.UnitarySix.YamadaInputs.slGraph_mul_slConjugation, ← mul_assoc, ← map_mul]
   · refine ⟨C * Matrix.GeneralLinearGroup.inverseTranspose C', 0, zero_le_one, ?_⟩
     rw [pow_zero, mul_one, pow_one, ← mul_assoc, mul_assoc (slConjugation 4 (GaloisField 2 2) C),
-      CFSG.LieType.SpecialLinear.slGraphAut_mul_slConjugation, ← mul_assoc, ← map_mul, mul_assoc,
+      EvenSmallLie.UnitarySix.YamadaInputs.slGraph_mul_slConjugation, ← mul_assoc, ← map_mul, mul_assoc,
       ← pow_two, slGraphAut_sq, mul_one]
 
 end BlockGamma

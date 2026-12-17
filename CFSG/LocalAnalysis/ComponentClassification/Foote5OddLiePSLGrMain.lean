@@ -12,11 +12,8 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationInner
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceGlue
 public import CFSG.ClassicalInvolution.Generic.InductionMain
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
@@ -34,7 +31,22 @@ public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -117,7 +129,7 @@ theorem conj_injective_projectiveSL
     (hZ : center (ProjectiveSpecialLinearGroup (Fin n) K) = ⊥) :
     Function.Injective (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)) := by
   set e := CatalogueBLinearHigherB.nativeEquiv n K with he
-  refine conj_injective (eq_bot_iff.mpr fun z hz => ?_)
+  refine conj_inj_of_center_bot (eq_bot_iff.mpr fun z hz => ?_)
   rw [mem_bot]
   have hz' : e z ∈ center (ProjectiveSpecialLinearGroup (Fin n) K) := by
     rw [mem_center_iff]

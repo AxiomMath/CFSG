@@ -112,7 +112,7 @@ theorem excTwE6_L_label
       d hdchar hdfield (Or.inr huntw) e
   have hLG₀ : L ≤ ggG0 3 B x L D J := le_sup_left
   have hhas : GGHasLabel lab' (↥L ⧸ Subgroup.center ↥L) :=
-    ggHasLabel_of_mulEquiv (centerQuotCongr (Subgroup.subgroupOfEquivOfLe hLG₀)) hhas'
+    ggTP_hasLabel_of_mulEquiv (centerQuotCongr (Subgroup.subgroupOfEquivOfLe hLG₀)) hhas'
   exact ⟨lab', hlab', hhas, hpairT hnotE6⟩
 
 end CFSG.StandardType.GGQ2Frame.ExcPlacement

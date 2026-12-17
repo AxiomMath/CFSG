@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LNA
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SH1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -31,7 +33,7 @@ theorem row427_of_e27Move
   intro G _ _ hG A hA hEF hθ L hL ⟨e⟩ d hdA hd1 hN hLd K hK htype
   obtain ⟨F, F', hFF', hF, hF9, hF', hF'27, t, ht1, ht2, htF⟩ := hR.exists_pair
   have hZ3 := isPGroup_center_of_isComponent hθ hL
-  have hZ : Subgroup.center ↥L = ⊥ := hZS ↥L (sectionFourHyp_subgroup hG L) hL.1 hZ3 ⟨e⟩
+  have hZ : Subgroup.center ↥L = ⊥ := hZS ↥L (Census.sectionFourHyp_subgroup hG L) hL.1 hZ3 ⟨e⟩
   let eL : ↥L ≃* X := (quotCenterEquivOfEqBot hZ).trans (e.trans eS)
   have hcube : CubeInner ↥L := cubeInner_of_mulEquiv eL hR.cubeInner
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
@@ -86,13 +88,13 @@ theorem row427_of_e27Move
     rw [← hmn]
     simpa using hm
   have hnG : ((eL.symm n : ↥L) : G) ∈ Subgroup.normalizer (A : Set G) :=
-    mem_normalizer_of_subgroupOf hAL hnL
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hAL hnL
   have hnd' := hN hnG
   apply hnd
   have h1 : eL.symm n ∈ Subgroup.normalizer
       (((Subgroup.zpowers d).subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-    mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hdL) hnd'
-  rw [zpowers_subgroupOf hdL] at h1
+    Quasithin.S152T.mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hdL) hnd'
+  rw [main_subgroupOf_zpowers hdL] at h1
   have h2 := Subgroup.map_equiv_normalizer_eq (Subgroup.zpowers (⟨d, hdL⟩ : ↥L)) eL
   rw [MonoidHom.map_zpowers] at h2
   have h3 : eL (eL.symm n) ∈ (Subgroup.normalizer

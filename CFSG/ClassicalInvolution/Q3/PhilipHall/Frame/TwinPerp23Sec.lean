@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23Defs
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
 
 public section
 
@@ -17,16 +18,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Sec
 
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
-
-theorem members_sylow_q8 (h : PerpHypS n Y R S t) :
-    ∀ M ∈ CoreAssembly.conjClass (tightCore R), ∀ P : Subgroup Y, IsSylow2In P M →
-      Nonempty (↥P ≃* QuaternionGroup 2) := by
-  have hC := CoreData.of_S h.core
-  rintro _ ⟨g', rfl⟩
-  apply forall_sylow_iso_of_exists
-  obtain ⟨P, hP', ⟨e⟩⟩ := hC.datum.exists_sylow_q8 hC.q8
-  exact ⟨conjSub g' P, hP'.conj g', ⟨(Subgroup.equivMapOfInjective P (MulAut.conj g').toMonoidHom
-    (MulAut.conj g').injective).symm.trans e⟩⟩
 
 theorem p23_q8Section (h : PerpHypS n Y R S t) {c : Y} (hc : c * c = 1) :
     Q8Section (SecQ R c) (TwinDisc.secFam (Om R) c) := by

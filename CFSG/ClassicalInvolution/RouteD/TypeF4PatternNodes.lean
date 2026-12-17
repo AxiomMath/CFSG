@@ -121,7 +121,7 @@ theorem exists_nodes_typeF4_img [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {�
             Models.SymplecticPairs.coords 2) : Subgroup (StatedSp 3 F)).subtype) =
         (shortBlock F h12).range.map d.ψ := by
       rw [← Subgroup.map_map, Subgroup.subgroupOf_map_subtype,
-        inf_eq_left.mpr (Models.SymplecticPairs.shortBlock_range_le_suppGroup h12)]
+        inf_eq_left.mpr (SymplecticPairs.shortBlock_range_le h12)]
     rw [e1, e2] at hW₂
     exact symplecticBlockStandardPair_of_locImg_perfect hp2 hq hP1 hLY hj₁Y hLperf hj₁perf (W := W₂)
       (by
@@ -133,8 +133,8 @@ theorem exists_nodes_typeF4_img [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {�
     · exact hKc L hLY hLrange
     · exact hKc j₁ hj₁Y hj₁range
     · exact hKc j₂ hj₂Y hj₂range
-  · exact le_antisymm (commutator_self_le _) hj₁perf
-  · exact le_antisymm (commutator_self_le _) hj₂perf
+  · exact le_antisymm (Subgroup.commutator_le_self _) hj₁perf
+  · exact le_antisymm (Subgroup.commutator_le_self _) hj₂perf
   · exact hcommL₂
   · exact hlin
   · exact hsymp

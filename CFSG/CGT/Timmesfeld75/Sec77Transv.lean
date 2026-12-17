@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.SLTransvectionOrder
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -98,7 +99,7 @@ theorem conj_of_data [CharP F 2] (hhf : ∀ x, h x = f x + f' x) (hfv : f v = 0)
   have e1 : f x + h x = f' x := by
     rw [hhf, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
   rw [e1]
-  have h3 := vec_add_self (h x • p)
+  have h3 := add_self_of_char_two (h x • p)
   calc x + h x • p + f' x • v + h x • p = x + (h x • p + h x • p) + f' x • v := by abel
     _ = x + f' x • v := by rw [h3, add_zero]
 

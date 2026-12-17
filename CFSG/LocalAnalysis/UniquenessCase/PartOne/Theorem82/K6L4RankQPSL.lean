@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4Defs
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4RankQ
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Basic
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -90,7 +91,7 @@ theorem two_le_pRank_centralizer_stdDiagHomH_univ_sl {K : Type} [Field K] [Finit
     (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) (ζ : CubeRoot K) (hD : D₀ ζ ≤ StatedSL 4 K) :
     2 ≤ CFSG.Open.pRank p (Subgroup.centralizer
       (stdDiagHomH ζ hD '' (Set.univ : Set (Multiplicative (Fin 4 → ZMod 3))))) := by
-  obtain ⟨a, ha⟩ := exists_units_orderOf_eq_prime (K := K) hp hpK
+  obtain ⟨a, ha⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one (K := K) hp hpK
   refine two_le_pRank_centralizer_of_diagTorus (K := K) (H := StatedSL 4 K) hp ha ?_ _ ?_
   · intro x _ y _
     exact diagUnit_mem_statedSL x y

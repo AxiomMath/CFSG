@@ -5,6 +5,11 @@ import CFSG.RankThree.PartOne.S10.NormalPCoreTwoCommutatorThetaComponent
 import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 public import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -87,14 +92,14 @@ theorem exists_invariant_two_commutator_of_inner_action_c {J B C : Type*} [Group
     intro b x hx
     have hx' : c x ∈ Q := hx
     show c (b • x) ∈ Q
-    have e : c (b • x) = ρ b * c x * (ρ b)⁻¹ := mulAut_conj_apply_automorphism (ρ b) x
+    have e : c (b • x) = ρ b * c x * (ρ b)⁻¹ := conj_apply_eq (ρ b) x
     rw [e]
     exact hρQ b _ hx'
   have hQJinvC : ∀ b : C, ∀ x ∈ QJ, b • x ∈ QJ := by
     intro b x hx
     have hx' : c x ∈ Q := hx
     show c (b • x) ∈ Q
-    have e : c (b • x) = ρC b * c x * (ρC b)⁻¹ := mulAut_conj_apply_automorphism (ρC b) x
+    have e : c (b • x) = ρC b * c x * (ρC b)⁻¹ := conj_apply_eq (ρC b) x
     rw [e]
     exact hρCQ b _ hx'
   set F := actionCommutator C QJ with hF
@@ -148,7 +153,7 @@ theorem exists_invariant_two_commutator_of_inner_action_c {J B C : Type*} [Group
     · have h1 := gen_mem_actionCommutator (A := C) (QJ.inv_mem hx) b
       simpa using h1
     · have e : c (b • x⁻¹) = ρC b * c x⁻¹ * (ρC b)⁻¹ :=
-        mulAut_conj_apply_automorphism (ρC b) x⁻¹
+        conj_apply_eq (ρC b) x⁻¹
       rw [map_mul, e, map_inv, commutatorElement_def]
       group
   have hfs : Function.Surjective f := by
@@ -167,7 +172,7 @@ theorem exists_invariant_two_commutator_of_inner_action_c {J B C : Type*} [Group
   rintro σ hσ _ ⟨b, rfl⟩
   obtain ⟨x, hx, rfl⟩ := hQPj σ hσ
   have h1 : ρC b * c x * (ρC b)⁻¹ = c x := by
-    have e : c (b • x) = ρC b * c x * (ρC b)⁻¹ := mulAut_conj_apply_automorphism (ρC b) x
+    have e : c (b • x) = ρC b * c x * (ρC b)⁻¹ := conj_apply_eq (ρC b) x
     rw [← e, hfix b x hx]
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact (mul_inv_eq_iff_eq_mul.mp h1).symm
@@ -210,7 +215,7 @@ theorem exists_two_commutator_in_thetaComponent_c {p : ℕ} (hp : p.Prime) (hp3 
   have hinvC : CFSG.IsInvariant (zpowers a) L N :=
     CFSG.isInvariant_of_characteristic N
   have h2C : ¬ 2 ∣ Nat.card (zpowers a) := not_two_dvd_card_zpowers hp hp2 hA ha
-  have hQA : ⁅Q, A⁆ = Q := le_antisymm (commutator_le_left_of_normalizes hAQ)
+  have hQA : ⁅Q, A⁆ = Q := le_antisymm (comm_le_of_le_normalizer hAQ)
     (hQa.symm.le.trans (Subgroup.commutator_mono le_rfl hzA))
   set Γ := normalizer (L : Set H) with hΓ
   set Φ := thetaQuotientConj p L with hΦ
@@ -356,7 +361,7 @@ theorem exists_two_commutator_in_thetaComponent_c {p : ℕ} (hp : p.Prime) (hp3 
   have hfwd : ∀ b ∈ A, ∀ g ∈ T, b * g * b⁻¹ ∈ T := by
     rintro b hb _ ⟨x, hx, rfl⟩
     exact Subgroup.mem_map.mpr ⟨((⟨b, hb⟩ : A) • x), hT'cinv ⟨b, hb⟩ x hx, rfl⟩
-  refine ⟨T, Subgroup.map_subtype_le _, ?_, hT'c2.map _, le_normalizer_of_conj_mem_forall hfwd,
+  refine ⟨T, Subgroup.map_subtype_le _, ?_, hT'c2.map _, le_normalizer_of_forall_conj hfwd,
     ?_⟩
   · intro h
     exact hT'c1 ((Subgroup.map_eq_bot_iff_of_injective T'c L.subtype_injective).mp h)
@@ -378,7 +383,7 @@ theorem exists_zero_thetaComponent_of_inner_c (hB5 : SelectedPrimeElementsNormal
         ⁅T, Subgroup.zpowers a⁆ = T := by
   classical
   have hzA : Subgroup.zpowers a ≤ A := Subgroup.zpowers_le.mpr ha
-  have hQA : ⁅Q, A⁆ = Q := le_antisymm (commutator_le_left_of_normalizes hAQ)
+  have hQA : ⁅Q, A⁆ = Q := le_antisymm (comm_le_of_le_normalizer hAQ)
     (hQa.symm.le.trans (Subgroup.commutator_mono le_rfl hzA))
   have hQa0 : ⁅Q, Subgroup.zpowers a⁆ ≠ ⊥ := by rw [hQa]; exact hQ1
   obtain ⟨J, hJ, hQJ, hAJ, hnc⟩ :=
@@ -410,7 +415,7 @@ theorem exists_zero_thetaComponent_of_inner_c (hB5 : SelectedPrimeElementsNormal
     by_contra hcon
     push Not at hcon
     apply hnc
-    refine (commutator_le_left_of_normalizes hzπ).trans ?_
+    refine (comm_le_of_le_normalizer hzπ).trans ?_
     rintro _ ⟨q, hq, rfl⟩
     exact Subgroup.mem_centralizer_iff.mpr fun j hj => hcon q hq j hj
   have hanc : ∃ j ∈ J, j * π a ≠ π a * j := by

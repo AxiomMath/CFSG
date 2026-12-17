@@ -162,41 +162,33 @@ theorem w7 : pd7 = tInv := by decide
 set_option maxRecDepth 100000 in
 theorem wg : pg = tAdd * tSq * tInv * tAdd * tInv * tMul * tAdd := by decide
 
-theorem tAdd_mem : tAdd ∈ psl29 := Subgroup.subset_closure (Set.mem_insert _ _)
-
-theorem tSq_mem : tSq ∈ psl29 :=
-  Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert _ _))
-
-theorem tInv_mem : tInv ∈ psl29 :=
-  Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ rfl))
-
 theorem pd1_mem : pd1 ∈ psl29 := by
   rw [w1]
-  exact psl29.mul_mem tSq_mem tSq_mem
+  exact psl29.mul_mem Out21.A6.tSq_mem_psl29 Out21.A6.tSq_mem_psl29
 
 theorem pd2_mem : pd2 ∈ psl29 := by
   rw [w2]
-  exact psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem tSq_mem tAdd_mem)
-    tInv_mem) tAdd_mem) tAdd_mem) tSq_mem
+  exact psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem Out21.A6.tSq_mem_psl29 Out21.A6.tAdd_mem_psl29)
+    tInv_mem) Out21.A6.tAdd_mem_psl29) Out21.A6.tAdd_mem_psl29) Out21.A6.tSq_mem_psl29
 
 theorem pd3_mem : pd3 ∈ psl29 := by
   rw [w3]
   exact psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem
-    (psl29.mul_mem tInv_mem tSq_mem) tAdd_mem) tInv_mem) tAdd_mem) tAdd_mem) tSq_mem
+    (psl29.mul_mem tInv_mem Out21.A6.tSq_mem_psl29) Out21.A6.tAdd_mem_psl29) tInv_mem) Out21.A6.tAdd_mem_psl29) Out21.A6.tAdd_mem_psl29) Out21.A6.tSq_mem_psl29
 
 theorem pd4_mem : pd4 ∈ psl29 := by
   rw [w4]
-  exact psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem tSq_mem tAdd_mem)
-    tAdd_mem) tInv_mem) tAdd_mem) tSq_mem
+  exact psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem Out21.A6.tSq_mem_psl29 Out21.A6.tAdd_mem_psl29)
+    Out21.A6.tAdd_mem_psl29) tInv_mem) Out21.A6.tAdd_mem_psl29) Out21.A6.tSq_mem_psl29
 
 theorem pd5_mem : pd5 ∈ psl29 := by
   rw [w5]
   exact psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem (psl29.mul_mem
-    (psl29.mul_mem tInv_mem tSq_mem) tAdd_mem) tAdd_mem) tInv_mem) tAdd_mem) tSq_mem
+    (psl29.mul_mem tInv_mem Out21.A6.tSq_mem_psl29) Out21.A6.tAdd_mem_psl29) Out21.A6.tAdd_mem_psl29) tInv_mem) Out21.A6.tAdd_mem_psl29) Out21.A6.tSq_mem_psl29
 
 theorem pd6_mem : pd6 ∈ psl29 := by
   rw [w6]
-  exact psl29.mul_mem (psl29.mul_mem tInv_mem tSq_mem) tSq_mem
+  exact psl29.mul_mem (psl29.mul_mem tInv_mem Out21.A6.tSq_mem_psl29) Out21.A6.tSq_mem_psl29
 
 theorem pd7_mem : pd7 ∈ psl29 := by
   rw [w7]
@@ -210,17 +202,8 @@ theorem D_le_psl29 : D ≤ psl29 := by
   rintro _ ⟨i, rfl⟩
   exact pd_mem_psl29 i
 
-theorem tAdd_memA : tAdd ∈ autA6 := Subgroup.subset_closure (Set.mem_insert _ _)
-
-theorem tSq_memA : tSq ∈ autA6 :=
-  Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert _ _))
-
 theorem tInv_memA : tInv ∈ autA6 :=
   Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_insert _ _)))
-
-theorem tMul_memA : tMul ∈ autA6 :=
-  Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _
-    (Set.mem_insert_of_mem _ (Set.mem_insert _ _))))
 
 theorem psl29_le_autA6 : psl29 ≤ autA6 := by
   unfold psl29
@@ -234,7 +217,7 @@ theorem psl29_le_autA6 : psl29 ≤ autA6 := by
 theorem pg_mem_autA6 : pg ∈ autA6 := by
   rw [wg]
   exact autA6.mul_mem (autA6.mul_mem (autA6.mul_mem (autA6.mul_mem (autA6.mul_mem
-    (autA6.mul_mem tAdd_memA tSq_memA) tInv_memA) tAdd_memA) tInv_memA) tMul_memA) tAdd_memA
+    (autA6.mul_mem tAdd_memA tSq_memA) tInv_memA) tAdd_memA) tInv_memA) DoubleA3.tMul_mem) tAdd_memA
 
 theorem Q_le_autA6 : Q ≤ autA6 := by
   rintro _ ⟨i, rfl⟩

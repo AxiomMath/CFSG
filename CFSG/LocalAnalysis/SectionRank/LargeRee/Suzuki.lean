@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.LargeRee.RankOneB2
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.LeviCentralizer
 public import CFSG.Blueprint.CatalogGenerators
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.RankOneData
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,18 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.LieTy
   CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint
 
 section Commute
-
-theorem mem_centralizer_singleton_of_conj {G : Type*} [Group G] {s x : G}
-    (h : s * x * s⁻¹ = x) : x ∈ Subgroup.centralizer {s} := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  calc x * s = s * x * s⁻¹ * s := by rw [h]
-    _ = s * x := by group
-
-theorem conj_eq_of_mem_centralizer_singleton {G : Type*} [Group G] {s x : G}
-    (h : x ∈ Subgroup.centralizer {s}) : s * x * s⁻¹ = x := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at h
-  rw [← h]
-  group
 
 variable {K : Type} [Field K] [Finite K]
 
@@ -304,7 +293,7 @@ theorem exists_eq_mul_of_mem_B_of_mem_r2
   have hcomm : ∀ s ∈ (nativeData ReeTag.F4.tag K).H, simpleChar s (fi 1) = 1 →
       simpleChar s (fi 2) = 1 → s * u * s⁻¹ = u := by
     intro s hs h1 h2
-    have hb' := conj_eq_of_mem_centralizer_singleton (mem_centralizer_of_mem_r2 hK hs h1 h2 hbR)
+    have hb' := EvenSmallLie.OmegaEight.Stage2.conj_eq_of_mem_centralizer (mem_centralizer_of_mem_r2 hK hs h1 h2 hbR)
     have hh' : s * h * s⁻¹ = h := by
       rw [(commute_of_mem_H hs hh).eq]
       group

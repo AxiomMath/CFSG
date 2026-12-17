@@ -38,26 +38,6 @@ theorem card_centralizer_inf (H : Subgroup G) (x : H) :
     Nat.card ↥(centralizer ({(x : G)} : Set G) ⊓ H) = Nat.card ↥(centralizer ({x} : Set H)) := by
   rw [← map_subtype_centralizer, Subgroup.card_map_of_injective H.subtype_injective]
 
-theorem card_centralizer_eq_of_isConj {x y : G} (h : IsConj x y) :
-    Nat.card ↥(centralizer ({x} : Set G)) = Nat.card ↥(centralizer ({y} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  have : (centralizer ({x} : Set G)).map (MulAut.conj c).toMonoidHom =
-      centralizer ({c * x * c⁻¹} : Set G) := by
-    ext g
-    simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    constructor
-    · rintro ⟨h, hh, rfl⟩
-      calc c * h * c⁻¹ * (c * x * c⁻¹) = c * (h * x) * c⁻¹ := by group
-        _ = c * (x * h) * c⁻¹ := by rw [hh]
-        _ = c * x * c⁻¹ * (c * h * c⁻¹) := by group
-    · intro hg
-      refine ⟨c⁻¹ * g * c, ?_, by group⟩
-      calc c⁻¹ * g * c * x = c⁻¹ * (g * (c * x * c⁻¹)) * c := by group
-        _ = c⁻¹ * (c * x * c⁻¹ * g) * c := by rw [hg]
-        _ = x * (c⁻¹ * g * c) := by group
-  rw [← this, Subgroup.card_map_of_injective (MulAut.conj c).injective]
-
 end Plumbing
 
 namespace LyData

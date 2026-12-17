@@ -44,14 +44,14 @@ theorem exists_simultaneous_diagonal [IsAlgClosed L] {n : Type*} [Fintype n] [De
   have hcomm' : ∀ i j, Commute (f i) (f j) := by
     intro i j
     have h := congrArg Matrix.toLin' (hcomm i j)
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul] at h
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul] at h
     exact h
   have hss : ∀ i, (f i).IsFinitelySemisimple := by
     intro i
     obtain ⟨m, hm, hAm⟩ := hord i
     refine CFSG.ABGLocalTools.isFinitelySemisimple_of_pow_eq_one (m := m) ?_ hm
     change Matrix.toLin' (A i) ^ m = 1
-    rw [← Matrix.toLin'_pow, hAm, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hAm, Matrix.mulVecLin_one]
     rfl
   obtain ⟨b, μ, hb⟩ := exists_basis_common_eigenvectors_of_isAlgClosed f hcomm' hss
   have hcard : finrank L (n → L) = Fintype.card n := Module.finrank_fintype_fun_eq_card L
@@ -65,7 +65,7 @@ theorem exists_simultaneous_diagonal [IsAlgClosed L] {n : Type*} [Fintype n] [De
     simp only [Basis.toMatrix_apply, Pi.basisFun_repr]
     have h2 : b' j = b (e.symm j) := by simp [b']
     have h3 := congrFun (hb i (e.symm j)) k
-    simp only [f, Matrix.toLin'_apply, Pi.smul_apply, smul_eq_mul] at h3
+    simp only [f, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Pi.smul_apply, smul_eq_mul] at h3
     rw [h2, mul_comm _ (μ i (e.symm j)), ← h3]
     rfl
 

@@ -32,8 +32,8 @@ theorem cM_mulVec_ev (j : Fin 3) : cM F *ᵥ ev F j = ev F (j + 1) := by
   fin_cases j <;> ext k <;> fin_cases k <;> simp [cM, ev_apply, Matrix.mulVec, dotProduct]
 
 theorem cEl_pow_three : cEl hF ^ 3 = 1 := by
-  apply eq_of_matrix
-  rw [pow_succ, pow_two, coe_mul_matrix, coe_mul_matrix, coe_cEl, Subgroup.coe_one, Units.val_one]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [pow_succ, pow_two, AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_cEl, Subgroup.coe_one, Units.val_one]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [cM, Matrix.mul_apply, Fin.sum_univ_three]
 
@@ -168,8 +168,8 @@ theorem coe_inv_m1El :
 theorem gEl_pow_three : gEl hF d ^ 3 = 1 := by
   have hi := d.sq
   have h3 := d.three
-  apply eq_of_matrix
-  rw [pow_succ, pow_two, coe_mul_matrix, coe_mul_matrix, coe_gEl, Subgroup.coe_one, Units.val_one]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [pow_succ, pow_two, AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_gEl, Subgroup.coe_one, Units.val_one]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [gM, Matrix.mul_apply, Fin.sum_univ_three] <;> grind
 
@@ -202,7 +202,7 @@ theorem gEl_not_mem_stab0 : gEl hF d ∉ stab0 hF := by
   have hv : (gM d.i) *ᵥ ev F 1 ∈ (Pt hF k).1 := by
     rw [← hk, lineAct_val]
     exact Submodule.mem_map.2 ⟨ev F 1, Submodule.mem_span_singleton_self _, by
-      rw [Matrix.toLin'_apply, coe_gEl]⟩
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, coe_gEl]⟩
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hv
   rw [mulVec_ev] at hc
   have h1 := congrFun hc 1
@@ -242,8 +242,8 @@ theorem m2El_mem_stab0 : m2El hF ∈ stab0 hF := by
 theorem comm_aEl_gEl :
     aEl hF d * gEl hF d * (aEl hF d)⁻¹ * (gEl hF d)⁻¹ = m1El hF d := by
   apply commutatorElement_eq_of_mul
-  apply eq_of_matrix
-  rw [coe_mul_matrix, coe_mul_matrix, coe_mul_matrix, coe_m1El, coe_gEl, coe_aEl, coe_inv_aEl]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_m1El, coe_gEl, coe_aEl, coe_inv_aEl]
   have hi := d.sq
   have h3 := d.three
   ext a b
@@ -253,8 +253,8 @@ theorem comm_aEl_gEl :
 theorem comm_m1El_gEl :
     m1El hF d * gEl hF d * (m1El hF d)⁻¹ * (gEl hF d)⁻¹ = m2El hF := by
   apply commutatorElement_eq_of_mul
-  apply eq_of_matrix
-  rw [coe_mul_matrix, coe_mul_matrix, coe_mul_matrix, coe_m2El, coe_gEl, coe_m1El, coe_inv_m1El]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_m2El, coe_gEl, coe_m1El, coe_inv_m1El]
   have hi := d.sq
   have h3 := d.three
   ext a b
@@ -330,8 +330,8 @@ theorem coe_inv_u1El :
 
 theorem comm_sEl_cEl : sEl hF d * cEl hF * (sEl hF d)⁻¹ * (cEl hF)⁻¹ = u1El hF d := by
   apply commutatorElement_eq_of_mul
-  apply eq_of_matrix
-  rw [coe_mul_matrix, coe_mul_matrix, coe_mul_matrix, coe_u1El, coe_cEl, coe_sEl, coe_inv_sEl]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_u1El, coe_cEl, coe_sEl, coe_inv_sEl]
   have hi := d.sq
   have h3 := d.three
   ext a b
@@ -340,8 +340,8 @@ theorem comm_sEl_cEl : sEl hF d * cEl hF * (sEl hF d)⁻¹ * (cEl hF)⁻¹ = u1E
 
 theorem comm_u1El_cEl : u1El hF d * cEl hF * (u1El hF d)⁻¹ * (cEl hF)⁻¹ = u2El hF d := by
   apply commutatorElement_eq_of_mul
-  apply eq_of_matrix
-  rw [coe_mul_matrix, coe_mul_matrix, coe_mul_matrix, coe_u2El, coe_cEl, coe_u1El, coe_inv_u1El]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_u2El, coe_cEl, coe_u1El, coe_inv_u1El]
   have hi := d.sq
   have h3 := d.three
   ext a b

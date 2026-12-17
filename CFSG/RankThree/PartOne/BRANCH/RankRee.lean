@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.BRANCH.RankFinal
 public import CFSG.RankThree.PartOne.BRANCH.RankSylow
 public import CFSG.RankThree.PartOne.BRANCH.RankArith
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -101,7 +102,7 @@ theorem reeThreeRank :
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have horder := (large_Ree_exact_native_order_and_prime_factor_exhaustion a K hK').1
   have hmod3 : (2 ^ (2 * a + 1)) % 3 = 2 := by
-    rcases two_pow_mod_three (2 * a + 1) with ⟨-, h⟩ | ⟨h, -⟩
+    rcases l3u3_inn_two_pow_mod_three (2 * a + 1) with ⟨-, h⟩ | ⟨h, -⟩
     · exact absurd h (by simp)
     · exact h
   have hQ2 : 2 ≤ 2 ^ (2 * a + 1) := by

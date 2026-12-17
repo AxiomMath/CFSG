@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.ClsCardProof
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -68,7 +69,7 @@ theorem entry_inj_sem {d : ClsD} (hw : 0 < w)
     (p2 : PRep n w (d.ST j) z) : i = j := by
   have eq : d.ST i = d.ST j := PF.eq_of_fields hw (hs i hi).2 (hs j hj).2 fun t ht => by
     rw [p1 ⟨t, ht⟩, p2 ⟨t, ht⟩]
-  have hinc := lt_of_consec (c := d.c) (ST := d.ST) fun k hk => (hs k (by omega)).1 hk
+  have hinc := strict_of_succ (N := d.c) (L := d.ST) fun k hk => (hs k (by omega)).1 hk
   rcases Nat.lt_trichotomy i j with h | h | h
   · exact absurd eq (Nat.ne_of_lt (hinc i j h hj))
   · exact h
@@ -81,7 +82,7 @@ theorem clsCard_sem (hw : 0 < w) {mx : Nat} {d : ClsD} (r : gen2 gA gB)
   refine Set.ncard_eq_of_bijective (fun k hk => Classical.choose (hsem.1 k hk)) (fun x hx => ?_)
     (fun k hk => (Classical.choose_spec (hsem.1 k hk)).1) (fun i j hi hj e => ?_)
   · obtain ⟨k, hk, pk⟩ := hsem.2.1 x hx
-    exact ⟨k, hk, MOC.prep_unique (Classical.choose_spec (hsem.1 k hk)).2 pk⟩
+    exact ⟨k, hk, Suz27216.suzPrep_eq (Classical.choose_spec (hsem.1 k hk)).2 pk⟩
   · have p1 := (Classical.choose_spec (hsem.1 i hi)).2
     have p2 := (Classical.choose_spec (hsem.1 j hj)).2
     rw [e] at p1
@@ -162,7 +163,7 @@ theorem cntZK_sem (hQ : ChainS n w PS PSI LR TR TRI kS 2 nb BP S base D NS CH)
     have hk'' : k' ∈ (Finset.range d.c).filter fun k =>
         zTest n w (mask w) (pidn n w) mx my ws Z (d.ST k) = true :=
       Finset.mem_filter.2 ⟨Finset.mem_range.2 hk', (hT x hxc pk).2 hcond⟩
-    exact ⟨k', hk'', Subtype.ext (MOC.prep_unique (Classical.choose_spec (hE k' hk')).2 pk)⟩
+    exact ⟨k', hk'', Subtype.ext (Suz27216.suzPrep_eq (Classical.choose_spec (hE k' hk')).2 pk)⟩
 
 theorem cntZK_proved (hQ : ChainS n w PS PSI LR TR TRI kS 2 nb BP S base D NS CH)
     (hA : imageList gA = (unpack n w (PS 0)).toList)

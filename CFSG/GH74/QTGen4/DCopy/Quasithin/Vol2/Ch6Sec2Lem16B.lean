@@ -44,8 +44,8 @@ theorem exists_comm_eq_U_ch616_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h
     hVUc (Subgroup.commutator_mem_commutator hx hu)
   intro x hx
   obtain ⟨a, ha, haz⟩ := exists_comm_eq_ch616 (A := conjSubgroup (V ⊓ U) g) (v := v)
-    hZVU hZ2 (by rw [card_conjSubgroup, hVU8]) hVU8
-    (fun a ha b hb => B2F.isElemAbelian_comm hV ha.1 hb.1)
+    hZVU hZ2 (by rw [S153E.card_conjSubgroup153, hVU8]) hVU8
+    (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha.1 hb.1)
     (fun a ha => hcommVU v hv a (hAU ha))
     (fun a ha b hb => by
       have := h.comm_mem_ch615_F4 h331 h432 h512 h614 h615 (hAU ha) (hcommVU v hv b (hAU hb)).2
@@ -80,13 +80,13 @@ theorem comm_conj_eq_one_ch616_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h
     (Subgroup.mem_normalizer_iff.mp huN x).mp hx
   have hu2 : u ^ 2 ∈ zCh611 T := h.sq_mem_ch615_F4 h331 h432 h512 h614 h615 hu
   have hZV : zCh611 T ≤ V := (h.omega_le_ZS_F4 h331 h432 h512 h614 h615).trans inf_le_left
-  have hvi : v⁻¹ = v := inv_eq_self_ch626 hV hv
+  have hvi : v⁻¹ = v := OddStandard.SmallF3.Omega.local_u_inv hV hv
   set x := u * v * u⁻¹ with hx
   have hxV : x ∈ V := hconj v hv
-  have hxi : x⁻¹ = x := inv_eq_self_ch626 hV hxV
+  have hxi : x⁻¹ = x := OddStandard.SmallF3.Omega.local_u_inv hV hxV
 
   have hux : u * x * u⁻¹ = v := by
-    have hc : u ^ 2 * v = v * u ^ 2 := B2F.isElemAbelian_comm hV (hZV hu2) hv
+    have hc : u ^ 2 * v = v * u ^ 2 := LocalAnalysis.RankThreeTheoremC.parity_comm hV (hZV hu2) hv
     rw [hx]
     calc u * (u * v * u⁻¹) * u⁻¹ = u ^ 2 * v * (u ^ 2)⁻¹ := by rw [pow_two]; group
       _ = v := by rw [hc, mul_inv_cancel_right]
@@ -100,7 +100,7 @@ theorem comm_conj_eq_one_ch616_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h
     rw [hw']
     calc u * (v * x) * u⁻¹ = (u * v * u⁻¹) * (u * x * u⁻¹) := by group
       _ = x * v := by rw [← hx, hux]
-      _ = v * x := B2F.isElemAbelian_comm hV hxV hv
+      _ = v * x := LocalAnalysis.RankThreeTheoremC.parity_comm hV hxV hv
   have e : v * u * v⁻¹ = w * u := by rw [hw]; group
   rw [e]
   calc u * (w * u) * u⁻¹ * (w * u)⁻¹ = (u * w * u⁻¹) * w⁻¹ := by group

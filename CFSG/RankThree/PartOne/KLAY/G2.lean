@@ -96,7 +96,7 @@ theorem g2_SL2Torus {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ p) (h1 : 1 < p) :
     refine ⟨tpM p K (fun j => if j = g2ia then z else 1), ⟨_, rfl⟩,
       fun i => ((if i = g2ia then z else 1 : rootsOfUnity p K) : Kˣ), ζ, rfl, ?_,
       hζ.ne_one h1⟩
-    rw [rootChar_single]
+    rw [KE.CTTorus.rootChar_single]
     simp [z]
 
 theorem rootSL2Map_id {τ : Tag} (θ : Fin τ.rank → ℤ) (A : SL2 K) :
@@ -136,7 +136,7 @@ theorem g2_side {f : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (hf1 : 1 ≤ f)
     have := (mem_rootsOfUnity p _).1 (b₀ j).2
     simpa [a₀] using this
   have ha1 : a₀ ≠ 1 := fun h => hζ1 (by rw [← ha₀ir, h]; rfl)
-  have hθa : rootChar a₀ (Pi.single g2ia 1) = 1 := by rw [rootChar_single, ha₀ia]
+  have hθa : rootChar a₀ (Pi.single g2ia 1) = 1 := by rw [KE.CTTorus.rootChar_single, ha₀ia]
   set bM : ↥(adjointGroup .G2 K) := tpM p K b₀ with hbM
   have hbMd : ((bM : ↥(adjointGroup .G2 K)) : ModGL .G2 K) = rootDiagUnit .G2 a₀ := rfl
   have hbMT : bM ∈ Tp p K := tpM_mem_Tp b₀

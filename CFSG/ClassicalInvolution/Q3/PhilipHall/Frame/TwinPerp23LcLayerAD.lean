@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Layer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -8,12 +9,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc
 
 open CFSG CFSG.Open
 open scoped commutatorElement
-
-private theorem lad_conj_comm {G : Type*} [Group G] {u v : G} (h : u * v = v * u) (a : G) :
-    u * (v * a * v⁻¹) * u⁻¹ = v * (u * a * u⁻¹) * v⁻¹ :=
-  calc u * (v * a * v⁻¹) * u⁻¹ = (u * v) * a * (u * v)⁻¹ := by group
-    _ = (v * u) * a * (v * u)⁻¹ := by rw [h]
-    _ = v * (u * a * u⁻¹) * v⁻¹ := by group
 
 private theorem lad_mem_center_of_conj_eq {Q : Type*} [Group Q] {a b : Q}
     (h : ∀ t : Q, a * t * a⁻¹ = b * t * b⁻¹) : a * b⁻¹ ∈ Subgroup.center Q := by
@@ -78,7 +73,7 @@ theorem A_normalized {G : Type} [Group G] {F L A : Subgroup G} {y z : G}
     rintro _ ⟨a, ha, rfl⟩
     have hpL : f * a * f⁻¹ ∈ L := hFL f hf a (hAL ha)
     have h1 : y * (f * a * f⁻¹) * y⁻¹ = f * a * f⁻¹ := by
-      rw [← hzy _ hpL, lad_conj_comm (hzF f hf).symm a, hzA a ha]
+      rw [← hzy _ hpL, conj_conj_comm (hzF f hf).symm a, hzA a ha]
     exact (mul_inv_eq_iff_eq_mul.mp h1).symm
   exact hAmax _ hPL hPy (Group.IsPerfect.map _) ⟨x, hx, rfl⟩
 
@@ -107,7 +102,7 @@ theorem layer_le_mul {G : Type} [Group G] [Finite G] {F L A : Subgroup G} {y z :
     intro x m
     apply Subtype.ext
     have h1 : ((x : G) * m * (x : G)⁻¹) ∈ L := hFL x x.2 m m.2
-    have h2 := lad_conj_comm (hzF x x.2) (m : G)
+    have h2 := conj_conj_comm (hzF x x.2) (m : G)
     rw [hzy m m.2, hzy _ h1] at h2
     simpa [hact, y', mul_assoc] using h2
   have hSz : ∀ l ∈ S, ⁅l, y'⁆ ∈ Subgroup.center ↥L := by

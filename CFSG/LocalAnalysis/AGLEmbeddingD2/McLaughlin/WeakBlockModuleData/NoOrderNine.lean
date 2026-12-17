@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.End.PermSixPowNine
 
 public section
 
@@ -84,10 +85,6 @@ private lemma perm_six_cube_inv :
       ∃ y : Perm (Fin 6), Perm.sign y = 1 ∧ y * x * y⁻¹ = x⁻¹ := by
   decide +kernel
 
-private lemma perm_six_nine :
-    ∀ x : Perm (Fin 6), x ^ 9 = 1 → x ^ 3 = 1 := by
-  decide +kernel
-
 theorem isConj_inv_of_orderOf_three_alt_six (x : alternatingGroup (Fin 6)) (hx : orderOf x = 3) :
     IsConj x x⁻¹ := by
   have hx3 : x ^ 3 = 1 := hx ▸ pow_orderOf_eq_one x
@@ -107,7 +104,7 @@ theorem orderOf_ne_nine_alt_six (x : alternatingGroup (Fin 6)) : orderOf x ≠ 9
     simpa using this
   have h3 : x ^ 3 = 1 := by
     apply Subtype.ext
-    simpa using perm_six_nine x h9'
+    simpa using perm_six_pow_nine x h9'
   have : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one h3
   rw [h] at this
   omega

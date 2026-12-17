@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TY28
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,7 +53,7 @@ theorem pair_of_adj {a b : Fin n} (h : Adj a b) :
   rcases h with h | h
   · exact nd.pair a b h
   · obtain ⟨W, hW⟩ := nd.pair b a h
-    exact ⟨W, linearBlockStandardPair_symm hW⟩
+    exact ⟨W, Generic.linearBlockStandardPair_symm hW⟩
 
 theorem not_commutes_of_adj {a b : Fin n} (h : Adj a b) : ¬ Commutes (nd.J a) (nd.J b) := by
   obtain ⟨W, hW⟩ := nd.pair_of_adj h
@@ -116,7 +117,7 @@ theorem _root_.CFSG.ClassicalInvolution.Q3.Q3TC.TCtx3.lift_lin
     (hR' : R' ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D)
     (h : ∃ W, LinearBlockStandardPair (GaloisField 3 1) W (R.map cx.d.ψ) (R'.map cx.d.ψ)) :
     ∃ W, LinearBlockStandardPair (GaloisField 3 1) W R R' :=
-  exists_lin_of_map3' (not_three_dvd_card_center' cx.hY.cop) cx.d.ψ cx.d.ker_le (cx.hY.pow3 R hR)
+  Q3TC.exists_lin_of_map_pow3 (not_three_dvd_card_center cx.hY.cop) cx.d.ψ cx.d.ker_le (cx.hY.pow3 R hR)
     (cx.hY.pow3 R' hR') h
 
 theorem exists_dnodes_of_pair_minus3 {m : ℕ} (hm : 5 ≤ m) (c : Q3TC.TCtx3 .POmegaMinus m Ω K z)
@@ -146,7 +147,7 @@ theorem exists_dnodes_of_pair_minus3 {m : ℕ} (hm : 5 ≤ m) (c : Q3TC.TCtx3 .P
     mem_centralizingMembers_of_commutes hβ hxM.mem hβM
   have hKL := IsLayerMember3.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := IsLayerMember3.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : ModelAdj (Subgroup.center (modelUniv .POmegaMinus m 3 1 Nat.prime_three).K) RK Rβ :=

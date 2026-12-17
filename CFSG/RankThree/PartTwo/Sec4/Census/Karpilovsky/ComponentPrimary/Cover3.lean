@@ -38,7 +38,7 @@ theorem factorization_three_eq {a b n : ℕ} (hn : n = 3 ^ a * b) (hb : ¬ 3 ∣
   have hb0 : b ≠ 0 := by
     rintro rfl
     exact hb (dvd_zero 3)
-  rw [Nat.factorization_mul (by positivity) hb0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hb0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hb, add_zero]
 

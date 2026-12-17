@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.CentralizerANormalizerD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -89,10 +90,6 @@ private theorem mem_normalizer_omega1_of_witness' {D : Subgroup G}
     simp only [inv_inv]
     calc m⁻¹ * v * m = n⁻¹ * (n * (m⁻¹ * v * m) * n⁻¹) * n := by group
       _ = n⁻¹ * v * n := by rw [← h]
-
-private theorem ThCyc.t_mem_normalizer_D (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
-    (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) : t ∈ normalizer (D : Set G) :=
-  le_normalizer_of_conj_mem hD.norm (H.t_mem_normalizer W W2 hD)
 
 private theorem ThCyc.mem_inf_normalizer_D_of_mem_inf_normalizer_A (H : ThCyc G L R t)
     (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) {n : G}

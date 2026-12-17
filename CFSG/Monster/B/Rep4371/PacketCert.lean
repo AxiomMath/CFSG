@@ -20,18 +20,4 @@ theorem genCheck_sign :
     ((List.range 11).all fun i => Native.genCheck (35 + i)) = true :=
   Certificates.certificate3050.2.2.1
 
-theorem genCheck_xi : Native.genCheck 46 = true :=
-  Certificates.certificate3050.2.2.2.1
-
-theorem tauCheck_eq_true : Native.tauCheck = true :=
-  Certificates.certificate3050.2.2.2.2.1
-
-theorem labelsCheck_eq_true :
-    Native.labelsCheck = true ∧ Native.spinIndexCheck = true :=
-  Certificates.certificate3050.2.2.2.2.2.1
-
-theorem octCheck_eq_true :
-    Native.octDataOK = true ∧ Native.octSignOK = true :=
-  Certificates.certificate3050.2.2.2.2.2.2
-
 end CFSG.Monster.B.Rep4371

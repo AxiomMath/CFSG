@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415E8c
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -87,7 +90,7 @@ theorem normalizer_of_beta_mem [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
       exact mem_inf.mpr ⟨heY, mem_centralizer_singleton_iff.mpr het⟩
     obtain ⟨a, ha, b, hb, hab⟩ := L415.mem_sup_of_commute hc.comm_beta_z heC
     have ha' : a = w ^ (orderOf w / 2) * t ^ i * z ^ j := by
-      rcases L415.mem_zpowers_two hβ2 ha with h | h
+      rcases mem_zpowers_involution hβ2 ha with h | h
       · exfalso
         apply hez
         rw [hab, h, one_mul]
@@ -95,7 +98,7 @@ theorem normalizer_of_beta_mem [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
       · exact h
     have hbc : ∀ v ∈ 𝒱, v * b * v⁻¹ = b := by
       intro v hv
-      rcases L415.mem_zpowers_two hz2 hb with h | h
+      rcases mem_zpowers_involution hz2 hb with h | h
       · rw [h]
         group
       · rw [h, ← hz𝒱 v hv]
@@ -114,13 +117,13 @@ theorem normalizer_of_beta_mem [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
           group
         rw [h3, hbc v hv, hab, ha']
         group
-      rcases L415.mem_zpowers_two hz2 h1 with h3 | h3
+      rcases mem_zpowers_involution hz2 h1 with h3 | h3
       · left
         rw [h2, h3, one_mul]
       · right
         rw [h2, h3]
     intro v hv
-    apply mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     intro x hx
     rw [← hc.inf_V_beta h𝒱 hW𝒱]
     refine mem_inf.mpr ⟨mul_mem (mul_mem hv (hW𝒱 hx)) (inv_mem hv),
@@ -145,7 +148,7 @@ theorem normalizer_of_beta_mem [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
   ·
     have hte : t * e * t⁻¹ = e * z := by
       have h1 := hecomm t ht𝒱
-      rcases L415.mem_zpowers_two hz2 h1 with h2 | h2
+      rcases mem_zpowers_involution hz2 h1 with h2 | h2
       · exfalso
         apply het
         calc e * t = (t * e * t⁻¹ * e⁻¹)⁻¹ * (t * e) := by group
@@ -199,7 +202,7 @@ theorem normalizer_of_beta_mem [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
       have hY₃eq := eq_of_le_of_card_ge hY₃Y (by rw [hY8, hc.card_Y₃.1])
       intro v hv
       rw [← hc.inf_centralizer_Y₃ h𝒱 hW𝒱]
-      apply mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall
       intro x hx
       refine mem_inf.mpr ⟨mul_mem (mul_mem hv (mem_inf.mp hx).1) (inv_mem hv), ?_⟩
       rw [Subgroup.mem_centralizer_iff]
@@ -222,7 +225,7 @@ theorem normalizer_of_beta_mem [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
       rw [hY8] at hY₁card
       have hcommY : ∀ a ∈ Y, ∀ b ∈ zpowers z₁, a * b = b * a := by
         intro a ha b hb
-        rcases L415.mem_zpowers_two hz₁2' hb with hb' | hb' <;> rw [hb']
+        rcases mem_zpowers_involution hz₁2' hb with hb' | hb' <;> rw [hb']
         · simp
         · exact hz₁c a ha
       have hY₁n : ∀ g ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w, ∀ x ∈ Y ⊔ zpowers z₁,
@@ -232,24 +235,24 @@ theorem normalizer_of_beta_mem [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
         have hgW := hc.T_le_W hg
         have h1 : g * a * g⁻¹ ∈ Y := hYn g (hW𝒱 hgW) a ha
         have h2 : g * b * g⁻¹ ∈ Y ⊔ zpowers z₁ := by
-          rcases L415.mem_zpowers_two hz₁2' hb with hb' | hb'
+          rcases mem_zpowers_involution hz₁2' hb with hb' | hb'
           · rw [hb', mul_one, mul_inv_cancel]
             exact one_mem _
           · rw [hb']
             rcases hc.conj_mem_of_normalizer_W hnab hKC hA h412 (le_normalizer hgW) with h3 | h3
             · rw [h3]
-              exact mem_sup_right (mem_zpowers z₁)
+              exact Subgroup.mem_sup_right (mem_zpowers z₁)
             · rw [h3, hz₂eq]
-              exact mul_mem (mem_sup_right (mem_zpowers z₁)) (mem_sup_left hzY)
+              exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z₁)) (Subgroup.mem_sup_left hzY)
         rw [show g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) by group]
-        exact mul_mem (mem_sup_left h1) h2
+        exact mul_mem (Subgroup.mem_sup_left h1) h2
       have hY₁t : ∀ x ∈ Y ⊔ zpowers z₁,
           x⁻¹ * (t * x * t⁻¹) = 1 ∨ x⁻¹ * (t * x * t⁻¹) = z := by
         intro x hx
         obtain ⟨a, ha, b, hb, rfl⟩ := L415.mem_sup_of_commute hcommY hx
         have hra := hYt' a ha
         have hbz : b⁻¹ * z = z * b⁻¹ := by
-          rcases L415.mem_zpowers_two hz₁2' hb with hb' | hb' <;> rw [hb']
+          rcases mem_zpowers_involution hz₁2' hb with hb' | hb' <;> rw [hb']
           · simp
           · have h1 := hc.comm_z hc.z₁_mem
             calc z₁⁻¹ * z = z₁⁻¹ * (z * z₁) * z₁⁻¹ := by group
@@ -267,7 +270,7 @@ theorem normalizer_of_beta_mem [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
             _ = (a⁻¹ * (t * a * t⁻¹)) * (b⁻¹ * (t * b * t⁻¹)) := by group
         have hz₁i : z₁⁻¹ = z₁ := inv_eq_of_mul_eq_one_right hz₁2'
         have hb2 : b⁻¹ * (t * b * t⁻¹) = 1 ∨ b⁻¹ * (t * b * t⁻¹) = z := by
-          rcases L415.mem_zpowers_two hz₁2' hb with hb' | hb' <;> rw [hb']
+          rcases mem_zpowers_involution hz₁2' hb with hb' | hb' <;> rw [hb']
           · left
             group
           · right
@@ -283,7 +286,7 @@ theorem normalizer_of_beta_mem [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
         · left
           exact hz2
       have htT : t ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w :=
-        mem_sup_left (mem_sup_left (mem_zpowers t))
+        Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))
       have hcard := L415.card_le_of_commutator hY₁c (fun x hx => hY₁n t htT x hx) hY₁t
       have hle : (Y ⊔ zpowers z₁) ⊓ centralizer {t} ≤ closure {t, w ^ (orderOf w / 2), z} :=
         hσ.le_X_of_elem_centralizer inf_le_right
@@ -297,7 +300,7 @@ theorem normalizer_of_beta_mem [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
         rw [heq]
         exact htX
       apply hc.t_not_comm
-      exact hY₁c t (mem_inf.mp htY₁).1 z₁ (mem_sup_right (mem_zpowers z₁))
+      exact hY₁c t (mem_inf.mp htY₁).1 z₁ (Subgroup.mem_sup_right (mem_zpowers z₁))
 
 end Config415
 

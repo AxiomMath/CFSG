@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_9d
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -50,9 +54,9 @@ theorem case3a (hF : F' = Subgroup.zpowers x) : False := by
   have hdecomp : ∀ t ∈ T, ∃ p ∈ P₁, t = p ∨ t = p * x := by
     intro t ht
     rw [← hTRd, ← B.sup_x] at ht
-    obtain ⟨p, hp, c, hc, hpc⟩ := mem_sup_of_commute
+    obtain ⟨p, hp, c, hc, hpc⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (comm_zpowers (fun u hu => H.base.x_central u (B.P1_le_T H hu))) ht
-    rcases zpowers_sq_cases H.base.x_sq hc with h1 | h1
+    rcases mem_zpowers_involution H.base.x_sq hc with h1 | h1
     · exact ⟨p, hp, Or.inl (by rw [hpc, h1, mul_one])⟩
     · exact ⟨p, hp, Or.inr (by rw [hpc, h1])⟩
   have hcos : ∀ s ∈ S, s ∉ T → a⁻¹ * s ∈ T := fun s hs hsT => H.coset_eq A.a_mem hs A.a_not hsT

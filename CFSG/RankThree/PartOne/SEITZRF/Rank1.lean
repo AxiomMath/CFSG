@@ -24,14 +24,6 @@ section Generators
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem sylowB_mem_rankOneGroupTwo (hK : Nat.card K = 2 ^ (2 * a + 1)) (b c : K) :
-    sylowB a K b c ∈ rankOneGroupTwo K a :=
-  Subgroup.subset_closure (Or.inl (Or.inl (sylowB_mem_U2 hK b c)))
-
-theorem torusTwo_mem_rankOneGroupTwo (u : Kˣ) :
-    pairedTorusHom a (f4i 1) (f4i 2) u ∈ rankOneGroupTwo K a :=
-  Subgroup.subset_closure (Or.inl (Or.inr ⟨u, rfl⟩))
-
 end Generators
 
 section Torus
@@ -104,7 +96,7 @@ theorem eq_rankOneGroupOne_of_not_le (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K
     Y = rankOneGroupOne K a := by
   have hrange : rankOneGroupOne K a = (largeReeA1Hom K a).range := rankOneGroupOne_eq_range hK
   have hΓ : ∀ g : SL2 K, largeReeA1Hom K a g ∈ F4.reeGamma K a := fun g =>
-    rankOneGroupOne_le_reeGamma hK (hrange ▸ ⟨g, rfl⟩)
+    SEITZ7.rankOneGroupOne_le_reeGamma' hK (hrange ▸ ⟨g, rfl⟩)
   have hM := hmax (Y.comap (largeReeA1Hom K a))
     (fun g hg => by
       refine hRY ⟨?_, hΓ g, (largeReeA1Hom_mem_fixGL_iff β g).2 hg⟩
@@ -204,7 +196,7 @@ theorem eq_rankOneGroupTwo_of_not_le (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * 
     (hRY : rankOneGroupTwo K a ⊓ Rf K a β ≤ Y) (hne : ¬ Y ≤ Rf K a β) :
     Y = rankOneGroupTwo K a := by
   have hΓ : ∀ r : rankOneGroupTwo K a, (r : ModGL F4.tag K) ∈ F4.reeGamma K a := fun r =>
-    rankOneGroupTwo_le_reeGamma hK r.2
+    SEITZ7.rankOneGroupTwo_le_reeGamma' hK r.2
   set E := rankOneEquivSuzuki K a ha hK
   have hMmem : ∀ r : rankOneGroupTwo K a,
       E r ∈ Y.comap ((rankOneGroupTwo K a).subtype.comp E.symm.toMonoidHom) ↔

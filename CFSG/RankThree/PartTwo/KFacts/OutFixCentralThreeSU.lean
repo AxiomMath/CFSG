@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeSL
 public import CFSG.RankThree.PartTwo.KFacts.AutPSU
 import CFSG.RankThree.PartTwo.Sec4.Item413AutU3
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.FunLike.Fintype
 public import Mathlib.GroupTheory.Nilpotent
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

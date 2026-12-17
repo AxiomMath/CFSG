@@ -12,9 +12,6 @@ open CFSG.Blueprint.Fischer (K)
 
 variable {m : ℕ}
 
-theorem eq_of_add_eq_zero_K {x y : Fin m → K} (h : x + y = 0) : x = y := by
-  linear_combination (norm := module) h - two_eq_zero • y
-
 section Core
 
 variable {S : (Fin m → K) → Fin m → K} (hS : SemiInv S) {U : Subgroup (PG m)}
@@ -58,7 +55,7 @@ theorem eq_one_of_lift (hm : 5 ≤ m) {g : SUid frob m} (hgU : (QuotientGroup.mk
         exact herm_smul_smul _ g v x₀
       rw [hy, herm_add_right, h1, add_self_K]
     rcases hS.eq_zero_or_char hyS hyorth with hy0 | hychar
-    · have hgx₀ : g • x₀ = x₀ := eq_of_add_eq_zero_K hy0
+    · have hgx₀ : g • x₀ = x₀ := Asc611I.eq_of_add_eq_zero_vec hy0
       refine hid fun x hxS => ?_
       rcases herm_self_eq_zero_or_one x with h0 | h1
       · exact hA x hxS h0
@@ -88,7 +85,7 @@ theorem eq_one_of_lift (hm : 5 ≤ m) {g : SUid frob m} (hgU : (QuotientGroup.mk
     obtain ⟨v₁, hv₁S, hv₁, hgv₁⟩ := hA
     exfalso
     set c := g • v₁ + v₁ with hcdef
-    have hc0 : c ≠ 0 := fun h => hgv₁ (eq_of_add_eq_zero_K h)
+    have hc0 : c ≠ 0 := fun h => hgv₁ (Asc611I.eq_of_add_eq_zero_vec h)
     have hcS : S c = c := hdfix v₁ hv₁S
     have hcchar : ∀ x, S x = x → herm frob x c = herm frob x x :=
       (hS.eq_zero_or_char hcS (hdorth v₁ hv₁S hv₁)).resolve_left hc0
@@ -101,7 +98,7 @@ theorem eq_one_of_lift (hm : 5 ≤ m) {g : SUid frob m} (hgU : (QuotientGroup.mk
     have hgv : ∀ v, S v = v → herm frob v v = 0 → g • v = v ∨ g • v = v + c := by
       intro v hvS hv
       rcases hS.eq_zero_or_char (hdfix v hvS) (hdorth v hvS hv) with h0 | hch
-      · exact Or.inl (eq_of_add_eq_zero_K h0)
+      · exact Or.inl (Asc611I.eq_of_add_eq_zero_vec h0)
       · right
         have h1 := hS.char_unique (hdfix v hvS) hcS hch hcchar
         rw [← h1, add_comm (g • v) v, ← add_assoc, ← two_smul K v, two_eq_zero, zero_smul,

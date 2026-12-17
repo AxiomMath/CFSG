@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate22260
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxThreeCent
 public import Std.Tactic.BVDecide.Normalize.Bool
+import Certificates.Kernel.SolMax.EightPermF
+public import Certificates.Data.SolMaxEightPerm
 
 public section
 
@@ -12,10 +13,10 @@ open CFSG Subgroup Equiv
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 
 @[expose] def EightLiftPermInput : Prop :=
-  ∀ (u : Perm (Fin 9)) (v : Fin 4 → Perm (Fin 9)), u * u = 1 → 6 ≤ u.support.card →
+  ∀ (u : Perm (Fin 9)) (v : Fin 4 → Perm (Fin 9)), u * u = 1 → 6 ≤ u.supportFinset.card →
     (∀ i, v i * u = u * v i) → (∀ i j, v i * v j = v j * v i) →
-    (∀ i, v i * v i = u ∨ (v i * v i = 1 ∧ 5 ≤ (v i).support.card ∧
-      5 ≤ (v i * u).support.card)) →
+    (∀ i, v i * v i = u ∨ (v i * v i = 1 ∧ 5 ≤ (v i).supportFinset.card ∧
+      5 ≤ (v i * u).supportFinset.card)) →
     (∀ i j, i ≠ j → v i * v j ≠ 1 ∧ v i * v j ≠ u) → False
 
 namespace EightPerm
@@ -26,8 +27,8 @@ theorem eightPermCaseOK_spec {c : Swaps × List Swaps × Nat}
     (hcard : Nat.card (centralizer {permOf c.1}) = c.2.2) (h : eightPermCaseOK c = true)
     {w : Fin 4 → Perm (Fin 9)} (hwC : ∀ i, w i ∈ centralizer {permOf c.1})
     (hww : ∀ i j, w i * w j = w j * w i)
-    (hgood : ∀ i, w i * w i = permOf c.1 ∨ (w i * w i = 1 ∧ 5 ≤ (w i).support.card ∧
-      5 ≤ (w i * permOf c.1).support.card))
+    (hgood : ∀ i, w i * w i = permOf c.1 ∨ (w i * w i = 1 ∧ 5 ≤ (w i).supportFinset.card ∧
+      5 ≤ (w i * permOf c.1).supportFinset.card))
     (hne : ∀ i j, i ≠ j → w i * w j ≠ 1 ∧ w i * w j ≠ permOf c.1) : False := by
   classical
   simp only [eightPermCaseOK, Bool.and_eq_true] at h
@@ -94,15 +95,15 @@ theorem eightLiftPermInput_of_check (hc : eightPermCheck = true) : EightLiftPerm
   rw [eightPermCheck, List.all_eq_true] at hc
   have hu1 : u ≠ 1 := by
     rintro rfl
-    rw [Perm.support_one, Finset.card_empty] at hu6
+    rw [Perm.supportFinset_one, Finset.card_empty] at hu6
     omega
   have huo : orderOf u = 2 := orderOf_eq_prime (by rw [sq]; exact hu2) hu1
   obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (σ := u) (by rw [huo]; exact Nat.prime_two)
   rw [huo] at hn
-  have hsum : u.support.card = 2 * (n + 1) := by
+  have hsum : u.supportFinset.card = 2 * (n + 1) := by
     rw [← Perm.sum_cycleType, hn, Multiset.sum_replicate, smul_eq_mul, mul_comm]
-  have hle : u.support.card ≤ 9 := by
-    have := Finset.card_le_univ u.support
+  have hle : u.supportFinset.card ≤ 9 := by
+    have := Finset.card_le_univ u.supportFinset
     rwa [Fintype.card_fin] at this
   obtain ⟨c, hcmem, hct, hcard⟩ : ∃ c ∈ eightPermCases, (permOf c.1).cycleType = u.cycleType ∧
       Nat.card (centralizer {permOf c.1}) = c.2.2 := by
@@ -131,7 +132,7 @@ theorem eightLiftPermInput_of_check (hc : eightPermCheck = true) : EightLiftPerm
     (fun i j => ?_) (fun i => ?_) (fun i j hij => ?_)
   · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hπ, hmul, hmul, hvu i]
   · simp only [hmul, hvv i j]
-  · simp only [← hπ, hmul, Perm.card_support_conj]
+  · simp only [← hπ, hmul, Perm.card_supportFinset_conj]
     rcases hgood i with h1 | ⟨h1, h5, h5'⟩
     · exact Or.inl (by rw [h1])
     · exact Or.inr ⟨by rw [h1, hone], h5, h5'⟩
@@ -140,6 +141,6 @@ theorem eightLiftPermInput_of_check (hc : eightPermCheck = true) : EightLiftPerm
       fun h1 => (hne i j hij).2 (hinj _ _ h1)⟩
 
 theorem eightLiftPermInput_holds : EightLiftPermInput :=
-  eightLiftPermInput_of_check Certificates.certificate22260
+  eightLiftPermInput_of_check CertificateChecks.KernelSolMax.EightPerm.eightPerm_true
 
 end CFSG.ComponentClassification.SolMax

@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item152ResProofPS
 public import CFSG.RankThree.PartTwo.Sec15.Item152ResProofW
 public import CFSG.RankThree.PartTwo.Sec15.Item152StepsEnd
 public import CFSG.RankThree.PartTwo.Sec15.Item15No135
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -71,7 +72,7 @@ theorem normalizer_le_normalizer_sup_pCoreOf {X P : Subgroup G} (hPX : P ≤ X)
       (P ⊔ CFSG.Open.pCoreOf 2 X) ⊔ CFSG.Open.pCoreOf 2 K := by
     rw [sup_assoc, sup_eq_right.mpr (pCoreOf_le_pCoreOf_normalizer hPX hXN)]
   rw [heq]
-  exact Sec14.le_normalizer_sup le_rfl (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)
+  exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 le_rfl (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)
 
 theorem normal_sup_pCoreOf_normalizer {X P : Subgroup G} (hPX : P ≤ X)
     (hXN : X ≤ Subgroup.normalizer ((P ⊔ CFSG.Open.pCoreOf 2 X : Subgroup G) : Set G)) :
@@ -110,7 +111,7 @@ theorem false_of_le_normalizer {A : Subgroup G} {LB : Subgroup G → Subgroup G}
   have hPK : P ≤ K := le_sup_right.trans hD.le_k
   have hPQK : P ⊔ Q ≤ K := sup_le hPK (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
   have hKN : K ≤ Subgroup.normalizer ((P ⊔ Q : Subgroup G) : Set G) :=
-    Sec4.le_normalizer_of_subgroupOf_normal hPQK hD.normal_pk
+    le_normalizer_of_subgroupOf_normal hPQK hD.normal_pk
   have hKQ : K ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K
   have hQeq : CFSG.Open.pCoreOf 2 (P ⊔ Q) = Q := by
@@ -138,7 +139,7 @@ theorem false_of_le_normalizer {A : Subgroup G} {LB : Subgroup G → Subgroup G}
   have hXQ : X ≤ Subgroup.normalizer (Q : Set G) := hXN.trans hNQ
   have hQX : Q ⊓ X ≤ CFSG.Open.pCoreOf 2 X :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (Late.le_normalizer_inf hXQ Subgroup.le_normalizer) (hQ2.to_le inf_le_left)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXQ Subgroup.le_normalizer) (hQ2.to_le inf_le_left)
   refine mem_oTwoOddIn_of_commutator_mem hD.odd hD.le_px hPp hD.cent_p hx.1 fun u hu => ?_
   refine hQX ⟨hact x hx.2 u hu, ?_⟩
   rw [commutatorElement_def]

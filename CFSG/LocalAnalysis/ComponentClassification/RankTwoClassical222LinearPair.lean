@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Linear
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Core
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Pair
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_algEquiv_sqZeroStd {N : Matrix ι ι K} (hN : N * N = 0) (hN0 : N
         ∀ Y, (φ.symm Y).det = Y.det := by
   classical
   set Nl := Matrix.toLin' N with hNl
-  have hNl2 : Nl ∘ₗ Nl = 0 := by rw [hNl, ← Matrix.toLin'_mul, hN, map_zero]
+  have hNl2 : Nl ∘ₗ Nl = 0 := by rw [hNl, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN, Matrix.mulVecLin_zero]
   obtain ⟨r, b, hb1, hb2⟩ := exists_basis_sq_eq_zero Nl hNl2
   have hcard : Fintype.card ι = 2 * finrank K (LinearMap.range Nl) + r := by
     have h := Module.finrank_eq_card_basis b
@@ -33,7 +34,7 @@ theorem exists_algEquiv_sqZeroStd {N : Matrix ι ι K} (hN : N * N = 0) (hN0 : N
     intro h
     apply hN0
     rw [Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h
-    rw [← LinearMap.toMatrix'_toLin' N, ← hNl, h, map_zero]
+    rw [← Matrix.toMatrix'_mulVecLin N, ← Matrix.toLin'_apply', ← hNl, h, map_zero]
   generalize finrank K (LinearMap.range Nl) = ℓ at b hb1 hb2 hcard hℓ0
   let φ : Matrix ι ι K ≃ₐ[K] Matrix (Fin ℓ ⊕ (Fin ℓ ⊕ Fin r)) (Fin ℓ ⊕ (Fin ℓ ⊕ Fin r)) K :=
     Matrix.toLinAlgEquiv'.trans (LinearMap.toMatrixAlgEquiv b)
@@ -41,11 +42,11 @@ theorem exists_algEquiv_sqZeroStd {N : Matrix ι ι K} (hN : N * N = 0) (hN0 : N
   · ext m m'
     simp only [φ, AlgEquiv.trans_apply, LinearMap.toMatrixAlgEquiv_apply,
       Matrix.toLinAlgEquiv'_apply, sqZeroStd_apply]
-    have hNv : ∀ v, N *ᵥ v = Nl v := fun v => by rw [hNl, Matrix.toLin'_apply]
+    have hNv : ∀ v, N *ᵥ v = Nl v := fun v => by rw [hNl, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hNv]
     rcases m' with c | c
     · rw [hb1, b.repr_self, Finsupp.single_apply]
-      simp [eq_comm]
+      simp
     · rw [hb2, map_zero]
       rfl
   · have h1 : φ.symm Y = LinearMap.toMatrix' (Matrix.toLin b b Y) := by
@@ -244,7 +245,7 @@ theorem commute_of_torus_commutator (hZ : Odd (Nat.card (center ↥A)))
   have hX2 : (X : Matrix ι ι K) * X = 1 := by
     have h1 : (1 + E) * (1 + E) = (1 : Matrix κ κ K) := by
       rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
-        Matrix.one_mul, hE2, add_zero, add_assoc, matrix_add_self, add_zero]
+        Matrix.one_mul, hE2, add_zero, add_assoc, matrix_add_self_wedge, add_zero]
     rw [hX, ← map_mul, h1, map_one]
   have hMX2 : (M * X) ^ 2 = 1 := Units.ext (by
     rw [sq, Units.val_mul, Units.val_mul, Units.val_one]
@@ -289,14 +290,6 @@ theorem exists_scalar_ne_zero_ne_one [Finite K] (hK : 3 ≤ Nat.card K) :
   have h2 := Set.ncard_le_ncard hsub
   rw [Set.ncard_univ, Set.ncard_pair zero_ne_one] at h2
   omega
-
-theorem mul_self_ne_one_of_ne_one [CharP K 2] {μ : K} (hμ : μ ≠ 1) : μ * μ ≠ 1 := by
-  intro h
-  apply hμ
-  have h1 : (μ + 1) * (μ + 1) = 0 := by
-    have e1 : (μ + 1) * (μ + 1) = μ * μ + (μ + μ) + 1 := by ring
-    rw [e1, h, CharTwo.add_self_eq_zero, add_zero, CharTwo.add_self_eq_zero]
-  exact (eq_neg_of_add_eq_zero_left (mul_self_eq_zero.mp h1)).trans (CharTwo.neg_eq 1)
 
 theorem diagonal_commute_one_add_sqZeroStd {τ : Fin ℓ ⊕ (Fin ℓ ⊕ Fin r) → K}
     (hτN : ∀ c, τ (.inl c) = τ (.inr (.inl c))) :
@@ -419,7 +412,7 @@ theorem pairOrbitFree_linear : PairOrbitFree .linear := by
   intro G _ _ A D hD _ hZ hq p ℓ0 hp
   cases D with
   | linear n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨hpo, M, hpM, hM2, -⟩ := hp
     have hp2' : p ^ 2 = 1 := by rw [← hpo]; exact pow_orderOf_eq_one p
     have hp1 : p * p = 1 := by rw [← sq]; exact hp2'
@@ -433,7 +426,7 @@ theorem pairOrbitFree_linear : PairOrbitFree .linear := by
     obtain ⟨μ, hμ0, hμ1⟩ := exists_scalar_ne_zero_ne_one (K := K) (by
       have h4 : 4 ≤ 2 ^ m := hq
       omega)
-    have hμ2 : μ * μ ≠ 1 := mul_self_ne_one_of_ne_one hμ1
+    have hμ2 : μ * μ ≠ 1 := mul_self_ne_one hμ1
     set N := (M : Matrix (Fin n) (Fin n) K) - 1 with hNdef
     have hE : N * N = 0 := sub_one_mul_self hMsq
     have hN0 : N ≠ 0 := sub_one_ne_zero hM1

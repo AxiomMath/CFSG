@@ -56,7 +56,7 @@ theorem twinRowFacts3_odd {n : ℕ} (hn : 3 ≤ n) : TwinRowFacts3 .POmegaOdd n 
 theorem twinRowFacts3_sp2 : TwinRowFacts3 .PSp 2 := by
   obtain ⟨R, hR, -⟩ := Q3TP.exists_noncommuting_fund_psp2
   exact ⟨Q3TP.yData3S_psp2, ⟨R, hR⟩,
-    exists_noncommuting3 (tY := .PSp) (nY := 2) trivial Q3Z.statedLieAdmissible_psp2
+    exists_noncommuting3 (tY := .PSp) (nY := 2) trivial Q3Z.admissible_psp_two_three
       (by decide)⟩
 
 theorem twinRowFacts3_minus {n : ℕ} (hn : 4 ≤ n) : TwinRowFacts3 .POmegaMinus n := by

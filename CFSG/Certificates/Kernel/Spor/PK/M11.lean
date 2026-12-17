@@ -45,6 +45,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -52,11 +54,6 @@ namespace CFSG.KS.PK
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Mathieu CFSG.KS.M11 CFSG.Certificates CFSG.Sporadic.Schreier
   CFSG.Monster.B.Mathieu
-
-private theorem m11_isPermN_congr {n : Nat} {f g : Nat → Nat} (h : ∀ x < n, f x = g x)
-    (hf : IsPermN n f) : IsPermN n g :=
-  ⟨fun x hx => by rw [← h x hx]; exact hf.1 x hx,
-    fun x hx y hy e => hf.2 x hx y hy (by rw [h x hx, h y hy]; exact e)⟩
 
 private def m11_PK (g : Nat) (σ : Equiv.Perm (Fin 11)) : Prop :=
   g < 2 ^ (4 * 11) ∧ IsPermN 11 (fd 4 g) ∧ permOf 11 (fd 4 g) = σ
@@ -87,7 +84,7 @@ private theorem m11_PK_pack {t : List Nat} {σ : Equiv.Perm (Fin 11)} (h : t = i
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hx', Option.getD_some]
     simp only [imageList, List.getElem_ofFn]
   have hperm : IsPermN 11 (fd 4 (packL 4 (imageList σ))) :=
-    m11_isPermN_congr (f := fun x => if h : x < 11 then (σ ⟨x, h⟩ : Nat) else x) 
+    isPermN_congr (f := fun x => if h : x < 11 then (σ ⟨x, h⟩ : Nat) else x) 
       (fun x hx => by simp [hx, hfd x hx]) (isPermN_val σ)
   refine ⟨?_, hperm, ?_⟩
   · rw [hpack]
@@ -120,7 +117,7 @@ private theorem m11_PK_inv {g : Nat} {σ : Equiv.Perm (Fin 11)} (h : m11_PK g σ
   refine ⟨?_, ?_, ?_⟩
   · rw [hpinv]
     exact enc_lt (fun i _ => hfv i)
-  · exact m11_isPermN_congr (fun x hx => (hfd x hx).symm) hperm.finv
+  · exact isPermN_congr (fun x hx => (hfd x hx).symm) hperm.finv
   · rw [← hσ, permOf_inv hperm]
     exact permOf_congr hfd
 
@@ -134,7 +131,7 @@ private theorem m11_PK_mul {p q : Nat} {σ τ : Equiv.Perm (Fin 11)} (hp : m11_P
   refine ⟨?_, ?_, ?_⟩
   · rw [hpc]
     exact enc_lt (fun i _ => fd_lt 4 p _)
-  · exact m11_isPermN_congr (fun x hx => (hfd x hx).symm) (hpp.comp hqp)
+  · exact isPermN_congr (fun x hx => (hfd x hx).symm) (hpp.comp hqp)
   · rw [← hσ, ← hτ, permOf_mul hpp hqp]
     exact permOf_congr hfd
 
@@ -150,21 +147,6 @@ private def m11_Rel (L : List (Nat → Nat)) (S : List (Equiv.Perm (Fin 11))) : 
   L.length = 2 * S.length ∧ (∀ l, IsPermN 11 (L.getD l id)) ∧
     ∀ j < S.length, permOf 11 (L.getD (2 * j) id) = S.getD j 1 ∧
       L.getD (2 * j + 1) id = finv 11 (L.getD (2 * j) id)
-
-private theorem m11_getD_pair (L : List (Nat → Nat)) (a b : Nat → Nat) (l : Nat) :
-    (L ++ [a, b]).getD l id = if l < L.length then L.getD l id
-      else if l = L.length then a else if l = L.length + 1 then b else id := by
-  by_cases h : l < L.length
-  · rw [ite_eq_left h, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-      List.getElem?_append_left h]
-  · rw [ite_eq_right h, List.getD_eq_getElem?_getD, List.getElem?_append_right (Nat.not_lt.1 h)]
-    obtain ⟨k, rfl⟩ : ∃ k, l = L.length + k := ⟨l - L.length, by omega⟩
-    rw [Nat.add_sub_cancel_left]
-    rcases k with _ | _ | k
-    · simp
-    · simp
-    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-      simp
 
 private theorem m11_word {gens : Int → Nat → Nat} {sh : Int → Int}
     (hsh : ∀ z, sh z = if 0 < z then z + 2 else z - 2) {L : List (Nat → Nat)}
@@ -226,7 +208,7 @@ private theorem m11_rel_step {gens : Int → Nat → Nat} {sh : Int → Int}
   · simp only [List.length_append, List.length_cons, List.length_nil, hlen]
     omega
   · intro l
-    rw [m11_getD_pair]
+    rw [mb_getD_pair]
     split_ifs
     · exact hperm l
     · exact hP
@@ -239,13 +221,13 @@ private theorem m11_rel_step {gens : Int → Nat → Nat} {sh : Int → Int}
       have h2 : 2 * j + 1 < L.length := by omega
       have hSg : (S ++ [tab (evalCodes S w)]).getD j 1 = S.getD j 1 := by
         rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left hjS]
-      rw [m11_getD_pair, ite_eq_left h1, m11_getD_pair, ite_eq_left h2, hSg]
+      rw [mb_getD_pair, ite_eq_left h1, mb_getD_pair, ite_eq_left h2, hSg]
       exact hrel j hjS
     · have hj' : j = S.length := by omega
       subst hj'
       have h1 : ¬ 2 * S.length < L.length := by omega
       have h2 : ¬ 2 * S.length + 1 < L.length := by omega
-      rw [m11_getD_pair, ite_eq_right h1, ite_eq_left (by omega), m11_getD_pair, ite_eq_right h2,
+      rw [mb_getD_pair, ite_eq_right h1, ite_eq_left (by omega), mb_getD_pair, ite_eq_right h2,
         ite_eq_right (by omega), ite_eq_left (by omega),
         List.getD_eq_getElem?_getD, List.getElem?_append_right (Nat.le_refl _), Nat.sub_self]
       refine ⟨?_, rfl⟩
@@ -326,41 +308,6 @@ private theorem m11_lettersFn_W (fa fb : Nat → Nat) (ws : List (List Int)) :
   rw [e, m11_wordFn_one, m11_wordFn_two]
   rfl
 
-private theorem m11_range {sh : Int → Int} (hsh : ∀ z, sh z = if 0 < z then z + 2 else z - 2)
-    {words : List (List Int)}
-    (hws : CFSG.KS.Mathieu.wordsOK ([[1], [2]] ++ words.map (List.map sh)) 0 = true) :
-    ∀ i < words.length, ∀ z ∈ words.getD i [], 1 ≤ z.natAbs ∧ z.natAbs ≤ 2 + i := by
-  intro i hi z hz
-  have hget : ([[1], [2]] ++ words.map (List.map sh)).getD (i + 2) [] =
-      (words.getD i []).map sh := by
-    have e : ([[1], [2]] ++ words.map (List.map sh)).getD (i + 2) [] =
-        (words.map (List.map sh)).getD i [] := by
-      show ([1] :: [2] :: words.map (List.map sh)).getD (i + 1 + 1) [] = _
-      rw [List.getD_cons_succ, List.getD_cons_succ]
-    rw [e]
-    have hmapget : ∀ (l : List (List Int)) (i : Nat),
-        (l.map (List.map sh)).getD i [] = (l.getD i []).map sh := by
-      intro l
-      induction l with
-      | nil => intro i; simp
-      | cons a l ih =>
-        intro i
-        cases i with
-        | zero => simp
-        | succ i =>
-          simp only [List.map_cons, List.getD_cons_succ]
-          exact ih i
-    exact hmapget words i
-  have hmem : sh z ∈ ([[1], [2]] ++ words.map (List.map sh)).getD (i + 2) [] := by
-    rw [hget]
-    exact List.mem_map_of_mem hz
-  have hlen : i + 2 < ([[1], [2]] ++ words.map (List.map sh)).length := by
-    simp only [List.length_append, List.length_cons, List.length_nil, List.length_map]
-    omega
-  obtain ⟨h0, h1, h2⟩ := (wordsOK_iff _ 0).1 hws (i + 2) hlen (sh z) hmem
-  rw [hsh z] at h0 h1 h2
-  split_ifs at h0 h1 h2 <;> omega
-
 private theorem m11_rel_letters {fa fb : Nat → Nat} {gA gB : Equiv.Perm (Fin 11)}
     {sh : Int → Int} (hsh : ∀ z, sh z = if 0 < z then z + 2 else z - 2) (ha : IsPermN 11 fa)
     (hb : IsPermN 11 fb) (hpa : permOf 11 fa = gA) (hpb : permOf 11 fb = gB)
@@ -370,7 +317,7 @@ private theorem m11_rel_letters {fa fb : Nat → Nat} {gA gB : Equiv.Perm (Fin 1
       (buildStrong [gA, gB] words) := by
   rw [m11_lettersFn_W]
   exact m11_rel_all hsh words _ [gA, gB] (m11_rel_base ha hb hpa hpb) (fun i hi z hz => by
-    have := m11_range hsh hws i hi z hz
+    have := mb_range hsh hws i hi z hz
     simpa using this)
 
 private theorem m11_LT_eq {A B : Nat} {gA gB : Equiv.Perm (Fin 11)} (hA : m11_PK A gA)
@@ -403,11 +350,6 @@ private theorem m11_LT_eq {A B : Nat} {gA gB : Equiv.Perm (Fin 11)} (hA : m11_PK
       · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3]; exact hB.2.1.finv) hws
   exact h
 
-private theorem m11_finv_finv {n : Nat} {f : Nat → Nat} (hf : IsPermN n f) {x : Nat} (hx : x < n) :
-    finv n (finv n f) x = f x := by
-  have h := finv_apply hf.finv (hf.1 x hx)
-  rwa [finv_apply hf hx] at h
-
 private theorem m11_letF {Fa : Nat → Nat → Nat} (hF : ∀ l, IsPermN 11 (Fa l)) {LT : Nat}
     (hLT : LT = enc (11 * 4) (fun l => enc 4 (Fa l) 11) 12) :
     ∀ l < 12, ∀ x < 11, letF 11 4 LT l x = Fa l x := by
@@ -424,7 +366,7 @@ private theorem m11_letF {Fa : Nat → Nat → Nat} (hF : ∀ l, IsPermN 11 (Fa 
 private theorem m11_PairsOK {F : Nat → Nat → Nat} {L : List (Nat → Nat)}
     (hF : ∀ l < 12, ∀ x < 11, F l x = L.getD l id x) (hL : ∀ l, IsPermN 11 (L.getD l id))
     (hodd : ∀ j < 6, L.getD (2 * j + 1) id = finv 11 (L.getD (2 * j) id)) : PairsOK 11 F 12 := by
-  refine ⟨rfl, fun l hl => ⟨m11_isPermN_congr (fun x hx => (hF l hl x hx).symm) (hL l), ?_⟩⟩
+  refine ⟨rfl, fun l hl => ⟨isPermN_congr (fun x hx => (hF l hl x hx).symm) (hL l), ?_⟩⟩
   intro x hx
   unfold CFSG.Perm.Native.invL
   by_cases hev : l % 2 = 0
@@ -436,11 +378,7 @@ private theorem m11_PairsOK {F : Nat → Nat → Nat} {L : List (Nat → Nat)}
     obtain ⟨j, rfl⟩ : ∃ j, l = 2 * j + 1 := ⟨l / 2, by omega⟩
     have e : 2 * j + 1 - 1 = 2 * j := by omega
     rw [e, hF (2 * j) (by omega) x hx, finv_congr (fun y hy => hF (2 * j + 1) hl y hy) x,
-      hodd j (by omega), m11_finv_finv (hL (2 * j)) hx]
-
-private theorem m11_nIf_iff (c : Bool) :
-    Bool.rec (motive := fun _ => Nat) 0 1 c = 1 ↔ c = true := by
-  cases c <;> simp
+      hodd j (by omega), finv_finv (hL (2 * j)) hx]
 
 private theorem m11_lev_pred {LT : Nat} (hL : ∀ l < 12, IsPermN 11 (letF 11 4 LT l))
     {k : Nat → Nat → Nat → Nat → Nat → Nat} {P : Nat → Nat → Nat → Nat → Nat → Prop}
@@ -551,7 +489,7 @@ private theorem m11_prodsA_mem {F : Nat → Nat → Nat} {s0 s1 s2 s3 : BS} (h0 
       (BS.trans F s3 k3 x)))) i < 2 ^ 4 := fun i hi => by
     have := hp.1 i hi
     omega
-  refine ⟨enc_lt hlt, m11_isPermN_congr (fun x hx => ?_) hp⟩
+  refine ⟨enc_lt hlt, isPermN_congr (fun x hx => ?_) hp⟩
   rw [fd_enc hlt hx]
 
 private theorem m11_filter_eq {P : List Nat} (hP : ∀ g ∈ P, g < 2 ^ (4 * 11) ∧ IsPermN 11 (fd 4 g))
@@ -565,15 +503,6 @@ private theorem m11_filter_eq {P : List Nat} (hP : ∀ g ∈ P, g < 2 ^ (4 * 11)
   obtain ⟨hlt, hperm⟩ := hP g hg
   simp only [Function.comp]
   exact Bool.eq_iff_iff.2 (by rw [ordIs_iff hlt hperm, orderIs_iff _ (Nat.succ_pos k)])
-
-private theorem m11_lenRec {α : Type} (L : List α) :
-    List.rec (motive := fun _ => Nat) (nat_lit 0) (fun _ _ ih => Nat.succ ih) L = L.length := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    show Nat.succ _ = _
-    rw [ih]
-    rfl
 
 private theorem m11_pairsBdd_iff (nw : Nat) (L : List (Nat × Nat)) :
     pairsBdd nw L = true ↔ L.length < 65536 ∧ ∀ p ∈ L, p.1 < 2 ^ nw ∧ p.2 < 2 ^ nw := by
@@ -614,22 +543,13 @@ private theorem m11_prodsA_length (F : Nat → Nat → Nat) (s0 s1 s2 s3 : BS) :
     List.sum_replicate, smul_eq_mul]
   ring
 
-private theorem m11_base_get {n : Nat} {Q Q' : RawSchreierDatum n}
-    (hbase : Q.base.toList = Q'.base.toList) (i : Fin Q.baseCount) (i' : Fin Q'.baseCount)
-    (h : i.val = i'.val) : Q.base.get i = Q'.base.get i' := by
-  have h1 : Q.base.toList[i.val]'(by simp) = Q'.base.toList[i'.val]'(by simp) := by
-    have := List.getElem_of_eq hbase (i := i.val) (by simp)
-    rw [this]
-    simp [h]
-  simpa [Vector.getElem_toList, Vector.get] using h1
-
 private theorem m11_orbitSize_eq {n : Nat} {Q Q' : RawSchreierDatum n}
     (hlev : ∀ i, Q.levelSubgroup i = Q'.levelSubgroup i)
     (hbase : Q.base.toList = Q'.base.toList) (i : Fin Q.baseCount) (i' : Fin Q'.baseCount)
     (h : i.val = i'.val) : Q.orbitSize i = Q'.orbitSize i' := by
   rw [RawSchreierDatum.orbitSize_eq_card, RawSchreierDatum.orbitSize_eq_card,
     RawSchreierDatum.orbitPoints_eq_orbit, RawSchreierDatum.orbitPoints_eq_orbit, hlev,
-    m11_base_get hbase i i' h, h]
+    rt_base_get hbase i i' h, h]
 
 private theorem m11_count {Q : RawSchreierDatum 11} {P : List Nat}
     (hperm : (enumeration Q).Perm (P.map fun g => permOf 11 (fd 4 g)))
@@ -762,7 +682,7 @@ theorem m11K_sound' {gA gB : Equiv.Perm (Fin 11)} {words : List (List Int)}
   simp only [m11Base, strictB_eq, bAnd_eq, Bool.and_eq_true] at hbase'
   obtain ⟨-, -, -, -, -, -, h7, h8, h9, h10, h11, h12, -, -, h15⟩ := hbase'
   have hlenW : W.length = 6 := by
-    rw [← lenW_eq]
+    rw [← KC.O8.lenW_eq']
     exact Nat.eq_of_beq_eq_true h8
   have hwl : words.length = 4 := by
     rw [hW] at hlenW
@@ -781,13 +701,13 @@ theorem m11K_sound' {gA gB : Equiv.Perm (Fin 11)} {words : List (List Int)}
   have hF12 : ∀ l < 12, ∀ x < 11, letF 11 4 (m11LT tA tB W) l x = L.getD l id x :=
     m11_letF (Fa := fun l => L.getD l id) hRel0.2.1 hLT
   have hLperm : ∀ l < 12, IsPermN 11 (letF 11 4 (m11LT tA tB W) l) := fun l hl =>
-    m11_isPermN_congr (fun x hx => (hF12 l hl x hx).symm) (hRel0.2.1 l)
+    isPermN_congr (fun x hx => (hF12 l hl x hx).symm) (hRel0.2.1 l)
   have hP := m11_lev_pred hLperm
     (P := fun a b c d e => chainSch 11 4 15 44 17592186044415 (pidn 11 4) (m11LT tA tB W) 12
         [a, b, c, d] = true ∧ maskId 44 17592186044415 (pidn 11 4) (m11LT tA tB W) 12 e = true ∧
         sizesEq [a, b, c, d] [11, 10, 9, 8] = true)
     (fun a b c d e => by
-      simp only [m11_nIf_iff, Bool.and_eq_true])
+      simp only [rec01_eq_iff, Bool.and_eq_true])
     (Nat.eq_of_beq_eq_true h15)
   obtain ⟨hch, hmask, hsz⟩ := hP
   obtain ⟨hsch, hterm, hs0, hs1, hs2, hs3⟩ := m11_chain_core hLperm hch hmask hsz
@@ -802,7 +722,7 @@ theorem m11K_sound' {gA gB : Equiv.Perm (Fin 11)} {words : List (List Int)}
     have hj12 : 2 * j < 12 := by omega
     have hj12' : 2 * j + 1 < 12 := by omega
     obtain ⟨h1, h2⟩ := hRel0.2.2 j (by rw [hS]; exact hj)
-    refine ⟨m11_isPermN_congr (fun x hx => (hF12 _ hj12 x hx).symm) (hRel0.2.1 _), ?_, ?_⟩
+    refine ⟨isPermN_congr (fun x hx => (hF12 _ hj12 x hx).symm) (hRel0.2.1 _), ?_, ?_⟩
     · rw [← h1]
       exact permOf_congr (fun x hx => hF12 _ hj12 x hx)
     · intro x hx

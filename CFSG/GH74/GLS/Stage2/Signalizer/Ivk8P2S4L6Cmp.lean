@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4Comp
 import CFSG.GH74.AS16.Standard
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,25 +18,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type} [Group G]
-
-theorem ka6cmp_commute {I₁ I₂ : Subgroup G} (h : ⁅I₁, I₂⁆ = ⊥) :
-    ∀ a ∈ I₁, ∀ b ∈ I₂, a * b = b * a := by
-  intro a ha b hb
-  exact (Subgroup.mem_centralizer_iff.mp
-    (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h ha) b hb).symm
-
-theorem ka6cmp_eq_one_of_odd {H : Type*} [Group H] (hH : Odd (Nat.card H)) {x : H}
-    (hx : x ^ 2 = 1) : x = 1 := by
-  have hcard : x ^ Nat.card H = 1 := pow_card_eq_one'
-  have hgcd : x ^ Nat.gcd 2 (Nat.card H) = 1 := pow_gcd_eq_one.mpr ⟨hx, hcard⟩
-  rwa [(Nat.coprime_two_left.mpr hH).gcd_eq_one, pow_one] at hgcd
-
-theorem ka6cmp_normal {I₁ I₂ : Subgroup G} (hc : ∀ a ∈ I₁, ∀ b ∈ I₂, a * b = b * a) :
-    (I₂.subgroupOf I₁).Normal := by
-  refine Subgroup.normal_of_le_center fun n hn => ?_
-  rw [Subgroup.mem_center_iff]
-  intro x
-  exact Subtype.ext (hc x x.2 n hn)
 
 theorem ka6cmp_odd_card [Finite G] {I₁ I₂ J : Subgroup G}
     (hc : ∀ a ∈ I₁, ∀ b ∈ I₂, a * b = b * a) (hJT : J ≤ I₁ ⊔ I₂)
@@ -67,7 +52,7 @@ theorem ka6cmp_inf_bot [Finite G] {I₁ I₂ J W₁ W₂ : Subgroup G}
   let y : ↥(I₂.subgroupOf I₁) := ⟨⟨x, hW₁ hx.1⟩, hW₂ hx.2⟩
   have hy : y ^ 2 = 1 := Subtype.ext (Subtype.ext hx2)
   exact congrArg (fun z : ↥(I₂.subgroupOf I₁) => ((z : ↥I₁) : G))
-    (ka6cmp_eq_one_of_odd (ka6cmp_odd_card hc hJT hinv) hy)
+    (eq_one_of_sq_eq_one_of_odd_card (ka6cmp_odd_card hc hJT hinv) hy)
 
 end Basic
 
@@ -135,17 +120,6 @@ section Rank
 
 variable {G : Type} [Group G]
 
-theorem ka6cmp_card_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y) (H : Subgroup X)
-    (hf : ∀ x ∈ H, f x = 1 → x = 1) : Nat.card ↥(H.map f) = Nat.card ↥H := by
-  have hinj : Function.Injective (f.comp H.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hf x x.2 hx)
-  have hrange : (f.comp H.subtype).range = H.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hrange]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 theorem ka6cmp_isElementaryAbelian_of_injective {p : ℕ} {A Y : Type*} [Group A] [Group Y]
     {E : Subgroup Y} (hE : IsElementaryAbelian p ↥E) (f : A →* Y) (hf : Function.Injective f)
     (hfE : ∀ a, f a ∈ E) : IsElementaryAbelian p A := by
@@ -164,7 +138,7 @@ theorem ka6cmp_two [Finite G] {J A I₁ I₂ : Subgroup G} (hq : IsQuasisimple �
     (hc : ∀ a ∈ I₁, ∀ b ∈ I₂, a * b = b * a) (hJT : J ≤ I₁ ⊔ I₂) (hJ₂ : ¬ J ≤ I₂) :
     ∃ W : Subgroup G, W ≤ I₁ ∧ IsElementaryAbelian 2 ↥W ∧ Nat.card ↥W = 2 ^ 4 := by
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hNn : (I₂.subgroupOf I₁).Normal := ka6cmp_normal hc
+  have hNn : (I₂.subgroupOf I₁).Normal := lit_normal_Z hc
   have hNodd : Odd (Nat.card ↥(I₂.subgroupOf I₁)) := ka6cmp_odd_card hc hJT hinv
   obtain ⟨f, -, hker⟩ := ka6cmp_exists_proj (J := J) hc hJT
   have hkc : f.ker ≤ center ↥J := by
@@ -181,12 +155,12 @@ theorem ka6cmp_two [Finite G] {J A I₁ I₂ : Subgroup G} (hq : IsQuasisimple �
     have hx2 : x ^ 2 = 1 :=
       elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := A.subgroupOf J) x hx
     have hy : (⟨x, hxc⟩ : ↥(center ↥J)) = 1 :=
-      ka6cmp_eq_one_of_odd hZ (Subtype.ext hx2 : (⟨x, hxc⟩ : ↥(center ↥J)) ^ 2 = 1)
+      eq_one_of_sq_eq_one_of_odd_card hZ (Subtype.ext hx2 : (⟨x, hxc⟩ : ↥(center ↥J)) ^ 2 = 1)
     exact congrArg Subtype.val hy
   let W : Subgroup (↥I₁ ⧸ I₂.subgroupOf I₁) := (A.subgroupOf J).map f
   have hWel : IsElementaryAbelian 2 ↥W := IsElementaryAbelian.map f
   have hWcard : Nat.card ↥W = 2 ^ 4 := by
-    rw [ka6cmp_card_map f (A.subgroupOf J) hinjA, ← hAcard]
+    rw [card_map_of_forall_eq_one f (A.subgroupOf J) hinjA, ← hAcard]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAJ).toEquiv
   obtain ⟨W', -, hmap, hbot⟩ :=
     Odd87.exists_two_lift (I₂.subgroupOf I₁) hNodd W (IsElementaryAbelian.isPGroup 2 ↥W)
@@ -197,7 +171,7 @@ theorem ka6cmp_two [Finite G] {J A I₁ I₂ : Subgroup G} (hq : IsQuasisimple �
     rw [hbot, Subgroup.mem_bot] at hxb
     exact hxb
   have hW'card : Nat.card ↥W' = 2 ^ 4 := by
-    rw [← ka6cmp_card_map (QuotientGroup.mk' (I₂.subgroupOf I₁)) W' hinjW, hmap]
+    rw [← card_map_of_forall_eq_one (QuotientGroup.mk' (I₂.subgroupOf I₁)) W' hinjW, hmap]
     exact hWcard
   have hW'el : IsElementaryAbelian 2 ↥W' := by
     refine ka6cmp_isElementaryAbelian_of_injective hWel
@@ -246,7 +220,7 @@ theorem ka6cmp_rank [Finite G] {W₁ W₂ : Subgroup G} (hW₁el : IsElementaryA
     calc 2 ^ 8 = 2 ^ 4 * 2 ^ 4 := by norm_num
       _ ≤ _ := hle
   have hm8 : 8 ≤ m := (Nat.pow_le_pow_iff_right (by norm_num)).mp h8
-  exact hm8.trans (P2S4.le_pRank_of_card one_lt_two (W₁ ⊔ W₂) hel hm)
+  exact hm8.trans (P2S3.le_pRank_of_card one_lt_two (W₁ ⊔ W₂) hel hm)
 
 end Rank
 
@@ -268,7 +242,7 @@ theorem exists_comp_of_le_Em {G : Type} [Group G] [Finite G] {K J : Subgroup G}
     · push Not at hall
       obtain ⟨I₂, hI₂, hne⟩ := hall
       have hcomm : ∀ a ∈ I₁, ∀ b ∈ I₂, a * b = b * a :=
-        ka6cmp_commute ((AS16.isCompIn_commute hI₁ hI₂).resolve_left hne.symm)
+        mul_comm_of_commutator_bot ((AS16.isCompIn_commute hI₁ hI₂).resolve_left hne.symm)
       have hJT : J ≤ I₁ ⊔ I₂ := hJE.trans (P2S4.Em_le_of_comps_le fun I hI => by
         rcases hno3 I₁ I₂ I hI₁ hI₂ hI with h | h | h
         · exact absurd h hne.symm

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuB1Uniq
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCentA
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,7 +20,7 @@ omit [Finite G] in
 theorem le_of_odd_of_le_sup_of_isPGroup {P W Y : Subgroup G} (hP : IsPGroup 2 P)
     (hPW : P ≤ normalizer (W : Set G)) (hY : Odd (Nat.card Y)) (hYle : Y ≤ P ⊔ W) : Y ≤ W := by
   intro y hy
-  obtain ⟨p, hp, w, hw, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hPW (hYle hy)
+  obtain ⟨p, hp, w, hw, rfl⟩ := gmh_exists_mul_of_mem_sup hPW (hYle hy)
   obtain ⟨k, hk⟩ := hP ⟨p, hp⟩
   have hpk : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hpow : ∀ n : ℕ, ∃ w' ∈ W, (p * w) ^ n = p ^ n * w' := by
@@ -42,19 +46,6 @@ theorem le_of_odd_of_le_sup_of_isPGroup {P W Y : Subgroup G} (hP : IsPGroup 2 P)
   rw [e, pow_orderOf_eq_one, one_zpow, mul_one, he]
   exact zpow_mem hw' _
 
-omit [Finite G] in
-theorem conj_mem_centralizer_of_mem_normalizer_b1 {Q : Subgroup G} {n c : G}
-    (hn : n ∈ normalizer (Q : Set G)) (hc : c ∈ centralizer (Q : Set G)) :
-    n * c * n⁻¹ ∈ centralizer (Q : Set G) := by
-  rw [mem_centralizer_iff]
-  intro x hx
-  have hx' : n⁻¹ * x * n ∈ Q := by
-    simpa using (mem_normalizer_iff.mp (inv_mem hn) x).mp hx
-  have h1 := mem_centralizer_iff.mp hc _ hx'
-  calc x * (n * c * n⁻¹) = n * ((n⁻¹ * x * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * x * n)) * n⁻¹ := by rw [h1]
-    _ = n * c * n⁻¹ * x := by group
-
 namespace Sec3.SzR
 
 variable {L T R R₂ : Subgroup G} {y d : G}
@@ -78,10 +69,10 @@ theorem exists_odd_le_normalizer_centralizer_gmsA
       (fun b hb => (mem_centralizer_iff.mp hgC b hb).symm) hx
   have hDV : ∀ g ∈ normalizer (R : Set G), g ∈ C → g ∈ normalizer (gmsV L T : Set G) := by
     intro g hgN hgC
-    refine mem_normalizer_of_conj_mem_of_finite fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have e1 : g * s * g⁻¹ = (g * s * g⁻¹ * s⁻¹) * s := by group
     rw [e1]
-    exact mul_mem (mem_sup_left (hcomm g hgN hgC s (hS.gmsV_le_R hs))) hs
+    exact mul_mem (Subgroup.mem_sup_left (hcomm g hgN hgC s (hS.gmsV_le_R hs))) hs
   set R' : Subgroup C := R.subgroupOf C with hR'
   set A' : Subgroup C := (gmsA L T).subgroupOf C with hA'
   have hA'R' : A' ≤ R' := fun x hx => hAR hx
@@ -98,7 +89,7 @@ theorem exists_odd_le_normalizer_centralizer_gmsA
       (isSylowOf_iff.mp h).2.2 (by rwa [relIndex_top_right])
     obtain ⟨P, hRP, z, hzP, hzN, hzR⟩ := exists_mem_normalizer_of_not_isSylowOf hR'2 hnS
     have hzN' : (z : G) ∈ normalizer (R : Set G) :=
-      mem_normalizer_of_conj_mem_of_finite fun x hx =>
+      mem_normalizer_of_forall_conj_mem fun x hx =>
         (mem_normalizer_iff.mp hzN ⟨x, hRC hx⟩).mp hx
     have hPm : IsPGroup 2 ((P : Subgroup C).map C.subtype) := P.isPGroup.map C.subtype
     have hQP : R ⊔ zpowers (z : G) ≤ (P : Subgroup C).map C.subtype := by
@@ -110,7 +101,7 @@ theorem exists_odd_le_normalizer_centralizer_gmsA
       sup_le hS.isR.le_normalizer_gmsV (zpowers_le.mpr (hDV _ hzN' z.2))
     have heq := hS.isSylowOf_normalizer.eq_of_le le_sup_left hQV (hPm.to_le hQP)
     apply hzR
-    have hz : (z : G) ∈ R ⊔ zpowers (z : G) := mem_sup_right (mem_zpowers _)
+    have hz : (z : G) ∈ R ⊔ zpowers (z : G) := Subgroup.mem_sup_right (mem_zpowers _)
     rw [heq] at hz
     exact hz
   set PR : Sylow 2 C := hR'2.toSylow hR'idx with hPR
@@ -124,7 +115,7 @@ theorem exists_odd_le_normalizer_centralizer_gmsA
     intro q hq
     obtain ⟨c, rfl⟩ := hπs q
     have hcN : (c : G) ∈ normalizer (R : Set G) := by
-      refine mem_normalizer_of_conj_mem_of_finite fun x hx => ?_
+      refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
       have hxC := hRC hx
       have h1 : π (c * ⟨x, hxC⟩ * c⁻¹) ∈ (S : Subgroup (C ⧸ A')) := by
         rw [map_mul, map_mul, map_inv]
@@ -197,7 +188,7 @@ theorem exists_odd_le_normalizer_centralizer_gmsA
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hD2)
   ·
     intro c hc
-    refine mem_normalizer_of_conj_mem_of_finite fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨x', hx', rfl⟩ := hx
     have h1 : (⟨c, hc⟩ : C) * x' * (⟨c, hc⟩ : C)⁻¹ ∈ D' :=
       (inferInstance : D'.Normal).conj_mem x' hx' _
@@ -226,7 +217,7 @@ theorem exists_odd_le_normalizer_centralizer_gmsA
     have e1 : c = ((δ : C) : G) * (((α : C) : G) * (r : G)) := by
       rw [← mul_assoc, h1, inv_mul_cancel_right]
     rw [e1]
-    exact mul_mem (mem_sup_left hδD) (mem_sup_right (mul_mem (hAR hαA) hr))
+    exact mul_mem (Subgroup.mem_sup_left hδD) (Subgroup.mem_sup_right (mul_mem (hAR hαA) hr))
 
 end Sec3.SzR
 
@@ -244,7 +235,7 @@ theorem centralizer_gmsA_eq_sup
     mem_centralizer_iff.mpr fun b hb => (hS.commute_gmsA hr hb).symm
   have hAL : gmsA L T ≤ L := inf_le_left.trans inf_le_right
   have hWC : AS76b.oddCoreIn (centralizer (L : Set G)) ≤ centralizer (gmsA L T : Set G) :=
-    (AS76b.oddCoreIn_le _).trans (centralizer_le hAL)
+    (Asc76X.oddCoreIn_le _).trans (centralizer_le hAL)
   have hDW : D ≤ AS76b.oddCoreIn (centralizer (L : Set G)) :=
     hM.le_oddCoreIn_of_le_normalizer_gmsV hS.sec3 hS.foundation hS.oddCenter h4 hDodd
       ((hS.gmsV_le_R.trans hRC).trans hCD)
@@ -278,12 +269,12 @@ theorem normalizer_le_normalizer_oddCoreIn_of_gmsA_le
     normalizer (Q : Set G) ≤ normalizer (AS76b.oddCoreIn (centralizer (L : Set G)) : Set G) := by
   have hWQ := le_centralizer_iff.mp hQW
   intro n hn
-  refine AS76b.mem_normalizer_of_map_conj_le
+  refine mem_normalizer_of_map_le
     (hM.le_oddCoreIn_of_le_centralizer_gmsA hS h34 hR₂ h4 ?_ ?_)
   · rw [card_map_of_injective (MulAut.conj n).injective]
     exact AS76b.odd_card_oddCoreIn _
   · rintro _ ⟨w, hw, rfl⟩
-    exact centralizer_le hAQ (conj_mem_centralizer_of_mem_normalizer_b1 hn (hWQ hw))
+    exact centralizer_le hAQ (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn (hWQ hw))
 
 theorem centralizer_eq_sup_of_gmsA_le
     (hM : SzMinCounter G L 1) (hS : Sec3.SzR G L T R 1 y d)
@@ -300,12 +291,12 @@ theorem centralizer_eq_sup_of_gmsA_le
     rw [← hM.centralizer_gmsA_eq_sup hS h34 hR₂ h4]
     exact centralizer_le hAQ hc
   obtain ⟨r, hr, w, hw, rfl⟩ :=
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer (hM.le_normalizer_oddCoreIn_of_szR hS h4) hcA
+    gmh_exists_mul_of_mem_sup (hM.le_normalizer_oddCoreIn_of_szR hS h4) hcA
   have hrQ : r ∈ centralizer (Q : Set G) := by
     have e1 : r = (r * w) * w⁻¹ := by group
     rw [e1]
     exact mul_mem hc (inv_mem (hWQ hw))
-  exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hr, hrQ⟩)) (mem_sup_right hw)
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hr, hrQ⟩)) (Subgroup.mem_sup_right hw)
 
 end SzMinCounter
 

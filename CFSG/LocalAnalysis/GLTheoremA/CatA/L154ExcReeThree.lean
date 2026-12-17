@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcReeTD4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -41,12 +43,12 @@ theorem l154_false_of_ree_innDiag_three (h3 : L154ReeThreeRes) {Ω : Type} [Grou
     (hInnJ : InnDiagOn 3 (Subgroup.zpowers y) J) : False := by
   obtain ⟨a, K, _, _, _, θ, s, φ, ha, hK, hs, hφp, hφout, hφs, hindx, hindy⟩ :=
     l154_ree_setup Nat.prime_three (by norm_num) hSn hqS hSp hc hQ hxp hyp hxy hInn hF hcm
-  have hxN := l154_mem_normalizer_of_normal hSn x
+  have hxN := CFSG.normalizer_of_normal hSn x
   have hJS : J ≤ S := hJ.1.trans inf_le_left
   have hTc := l154_JImage_glaPComponent Nat.prime_three hxp hxN hJ θ (MulAut.conj s) hindx
   have hTeq := l154_ree_T_eq_centralizer_three ha hK hs hTc
   have hCq : CFSG.Open.IsQuasisimple ↥(Subgroup.centralizer ({s} : Set (ReeTag.F4.reeGamma K a))) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple
+    T263.DX.open_of_native
       (CFSG.RankThree.PartTwo.Sec19.SimsC198.reeGamma_isQuasisimple_centralizer ha hK s hs)
   have hqT : CFSG.Open.IsQuasisimple ↥(l154JImage 3 S J θ) := by
     rw [hTeq]

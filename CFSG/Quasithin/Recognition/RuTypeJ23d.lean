@@ -184,7 +184,7 @@ theorem card_centralizer_S_B :
   let f : P.subgroupOf (ruS M.L) →* Multiplicative (Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
     M.χ.comp (P.subgroupOf (ruS M.L)).subtype
   have h := Subgroup.card_ker_mul_card_range f
-  rw [card_subgroupOf_of_le hPS] at h
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq hPS] at h
   have hmemP : ∀ {x : G}, x ∈ P ↔ x ∈ ruS M.L ∧ (M.bel : G) * x = x * M.bel := by
     intro x
     rw [Subgroup.mem_inf, M.mem_centralizer_B]

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutR2
 public import CFSG.Sporadic.FischerOddCore.Fi23Aut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Fi24RowAut
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,20 +26,6 @@ section Basic
 theorem fi24OutR_mul_tR_mem {a : R} (ha : a ∉ (JR : Subgroup R)) : a * tR ∈ (JR : Subgroup R) :=
   (mul_mem_iff_of_index_two index_JR).2 (iff_of_false ha tR_not_mem_JR)
 
-theorem fi24OutR_mul_mem {a b : R} (ha : a ∉ (JR : Subgroup R)) (hb : b ∉ (JR : Subgroup R)) :
-    a * b ∈ (JR : Subgroup R) :=
-  (mul_mem_iff_of_index_two index_JR).2 (iff_of_false ha hb)
-
-theorem fi24OutR_inf_centralizer_tR : (JR : Subgroup R) ⊓ centralizer {tR} = MR := by
-  ext x
-  constructor
-  · rintro ⟨hxJ, hxc⟩
-    rcases mem_MR_or_of_commute hxc with h | h
-    · exact h
-    · exact absurd (((mul_mem_iff_of_index_two index_JR).1 (MR_le_JR h)).1 hxJ) tR_not_mem_JR
-  · intro hx
-    exact ⟨MR_le_JR hx, mem_centralizer_singleton_iff.2 (commute_tR_of_mem_MR hx)⟩
-
 theorem fi24OutR_eq_conj_of_mem_D24 {x : R} (hx : x ∈ D24) :
     ∃ n ∈ (JR : Subgroup R), x = n * tR * n⁻¹ := by
   obtain ⟨g, hg⟩ := CFSG.Sporadic.Fi24.exists_conj_eq_tR hx
@@ -44,7 +33,7 @@ theorem fi24OutR_eq_conj_of_mem_D24 {x : R} (hx : x ∈ D24) :
 
 theorem fi24OutR_coatom :
     IsCoatom (((JR : Subgroup R) ⊓ centralizer {tR}).subgroupOf (JR : Subgroup R)) := by
-  rw [fi24OutR_inf_centralizer_tR]
+  rw [CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime.JR_inf_centralizer_tR]
   exact fi24OutR_isCoatom_map J_le_R CFSG.Sporadic.Fi24.isCoatom_M
 
 section Fi23
@@ -54,12 +43,12 @@ theorem fi24OutR_card_MR : Nat.card ↥MR = 4089470473293004800 := by
   rw [Nat.card_congr CFSG.Sporadic.Fi24.fi23EquivJMR.toEquiv, CFSG.Sporadic.Fi23.card_J]
 
 theorem fi24OutR_center : center ↥((JR : Subgroup R) ⊓ centralizer {tR}) = ⊥ := by
-  rw [fi24OutR_inf_centralizer_tR]
+  rw [CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime.JR_inf_centralizer_tR]
   exact CFSG.Sporadic.Fi24.center_MR
 
 theorem fi24OutR_card_cent :
     Nat.card ↥((JR : Subgroup R) ⊓ centralizer {tR}) = 4089470473293004800 := by
-  rw [fi24OutR_inf_centralizer_tR, fi24OutR_card_MR]
+  rw [CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime.JR_inf_centralizer_tR, fi24OutR_card_MR]
 
 
 theorem fi24OutR_card_inf_centralizer {f : R} (hf : f ∈ CFSG.Blueprint.Fischer.LocalClass D24 tR) :
@@ -68,7 +57,7 @@ theorem fi24OutR_card_inf_centralizer {f : R} (hf : f ∈ CFSG.Blueprint.Fischer
   have h1 : MR ⊓ centralizer {f * tR} = (centralizer ({s} : Set MR)).map MR.subtype :=
     (fi24OutR_map_centralizer MR s).symm
   rw [h1, Subgroup.card_map_of_injective MR.subtype_injective,
-    @fi24OutR_card_centralizer_equiv ↥MR ↥CFSG.Sporadic.Fi23.J (Subgroup.toGroup _)
+    @card_centralizer_mulEquiv_ex ↥MR ↥CFSG.Sporadic.Fi23.J (Subgroup.toGroup _)
       (Subgroup.toGroup _) CFSG.Sporadic.Fi24.fi23EquivJMR s]
   exact CFSG.Sporadic.Fi23.card_centralizer_of_mem (CFSG.Sporadic.Fi24.isConj_d_fi23EquivJMR hf)
 
@@ -91,10 +80,10 @@ theorem fi24OutR_pair : ∃ n ∈ (JR : Subgroup R), tR * n * tR⁻¹ * n⁻¹ �
       _ = tR * f * tR := by rw [← hf.2.2, mul_assoc, tR_mul_tR, mul_one]
       _ = tR * (f * tR) := by rw [mul_assoc]
   · unfold twoAdic
-    rw [fi24OutR_inf_centralizer_tR, fi24OutR_card_inf_centralizer hf, fi24OutR_card_MR,
+    rw [CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime.JR_inf_centralizer_tR, fi24OutR_card_inf_centralizer hf, fi24OutR_card_MR,
       show (129123503308800 : ℕ) = 2 ^ 18 * 492567075 by norm_num,
       show (4089470473293004800 : ℕ) = 2 ^ 18 * 15600091832325 by norm_num,
-      fi24OutR_factorization_two (by decide), fi24OutR_factorization_two (by decide)]
+      factorization_two_pow_mul_odd (by decide), factorization_two_pow_mul_odd (by decide)]
 
 end Fi23
 
@@ -110,7 +99,7 @@ theorem fi24OutR_fusion (w : R) (hw : w * w = 1) :
   exact ⟨n, hn, hwx⟩
 
 theorem fi24OutR_allInner : AllInner ↥((JR : Subgroup R) ⊓ centralizer {tR}) := by
-  rw [fi24OutR_inf_centralizer_tR]
+  rw [CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime.JR_inf_centralizer_tR]
   exact @AllInner.of_mulEquiv Fi23 ↥MR _ _ CFSG.Sporadic.Fi24.fi23EquivMR.symm
     fun α => CFSG.Sporadic.FischerOddCore.fi23_mulAut_eq_conj α
 
@@ -143,7 +132,7 @@ theorem fi24OutR_class {ν : MulAut ↥(JR : Subgroup R)} (hν : ν * ν = 1)
     (hcard : 4089470473293004800 ≤ Nat.card B) :
     @Fi24OutFacts ↥(JR : Subgroup R) (Subgroup.toGroup _) ν ∧
       B = (fixSubgroup ν : Subgroup ↥(JR : Subgroup R)) :=
-  fi24OutR_class_of fi24_autModel tR_mul_tR tR_not_mem_JR (fun _ _ ha hb => fi24OutR_mul_mem ha hb)
+  fi24OutR_class_of fi24_autModel tR_mul_tR tR_not_mem_JR (fun _ _ ha hb => Fi24Row.mul_mem_JR_of_not_mem ha hb)
     fi24OutR_std fi24OutR_center fi24OutR_card_cent fi24OutR_cases hν hnot hB hperf hcard
 
 theorem fi24OutR_class_of_isSporadic {Y : Type} [Group Y] (hY : IsSporadic Y .Fi24Prime)

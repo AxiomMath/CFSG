@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.MSPGen3
 public import CFSG.Quasithin.MS93.MSPQuad
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -49,19 +50,6 @@ theorem orthSp_map_conj (Q : V4 F → F) (g : Sp4 F) :
     rw [mat_inv_mulVec] at this
     rw [mat_mul_mulVec, mat_mul_mulVec]
     exact this
-
-theorem eq_zero_or_eq_one_of_card_two (hq : Nat.card F = 2) (a : F) : a = 0 ∨ a = 1 := by
-  by_contra h
-  push Not at h
-  have : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite F
-  have h3 : 3 ≤ Nat.card F := by
-    rw [Nat.card_eq_fintype_card]
-    have hinj : Function.Injective ![(0 : F), 1, a] := by
-      intro i j hij
-      fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-    simpa using Fintype.card_le_of_injective _ hinj
-  omega
 
 theorem IsQuadOf.map_zero {Q : V4 F → F} (hQ : IsQuadOf Q) : Q 0 = 0 := by
   have := hQ.map_smul 0 0
@@ -192,7 +180,7 @@ theorem IsQuadOf.exists_singular [Finite F] {Q : V4 F → F} (hQ : IsQuadOf Q)
     have := hl.1
     rw [← h, finrank_span_singleton hu₁0] at this
     exact absurd this (by norm_num)
-  obtain ⟨u₂, hu₂, hu₂n⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨u₂, hu₂, hu₂n⟩ := exists_mem_notMem_of_lt hlt
   obtain ⟨t, ht⟩ : ∃ t : F, t ^ 2 = Q u₂ / Q u₁ := ⟨(frobeniusEquiv F 2).symm (Q u₂ / Q u₁), by
     rw [← frobenius_def, ← frobeniusEquiv_apply, RingEquiv.apply_symm_apply]⟩
   refine ⟨u₂ + t • u₁, add_mem hu₂ (Submodule.smul_mem _ _ hu₁), fun h => hu₂n ?_, ?_⟩
@@ -276,7 +264,7 @@ theorem eq_bot_or_of_le_orthSp [Finite F] {Q : V4 F → F} (hQ : IsQuadOf Q)
       have := hS0 hw
       omega
     obtain ⟨u, hu, hu0, hQu⟩ := hQ.exists_singular hl
-    have hQw1 : Q w = 1 := (eq_zero_or_eq_one_of_card_two hq2 _).resolve_left hQw
+    have hQw1 : Q w = 1 := (eq_zero_or_eq_one_of_card hq2 _).resolve_left hQw
     have hw0 : w ≠ 0 := fun h => hQw (by rw [h, hQ.map_zero])
     have hQw₂ : Q (w + u) = 1 := by
       rw [hQ.map_add, hQw1, hQu, hl.2 _ hw _ hu, add_zero, add_zero]
@@ -290,7 +278,7 @@ theorem eq_bot_or_of_le_orthSp [Finite F] {Q : V4 F → F} (hQ : IsQuadOf Q)
       obtain ⟨c, rfl⟩ := (mem_xPoint_span hx0).1 hg
       rw [hES]
       refine ⟨transv_mem_qLine hl hx c, (transv_mem_orthSp_iff hQ hx0 c).2 ?_⟩
-      rcases eq_zero_or_eq_one_of_card_two hq2 c with rfl | rfl
+      rcases eq_zero_or_eq_one_of_card hq2 c with rfl | rfl
       · simp
       · rw [hQx, one_mul, one_mul, CharTwo.add_self_eq_zero]
     refine ⟨F ∙ w, F ∙ (w + u), isPoint_span hw0, isPoint_span hw₂0, ?_, ?_⟩

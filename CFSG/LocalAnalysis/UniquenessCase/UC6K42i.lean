@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K42e
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -130,7 +132,7 @@ theorem restrict_data_uc6 {p r : ℕ} [Fact p.Prime] (hr : r.Prime) {V : Type} [
     rw [hρ₂] at h2
     exact hw₀ (congrArg Subtype.val h2)
   ·
-    apply le_normalizer_of_invariant_uc6
+    apply le_normalizer_of_conj
     rintro _ ⟨d', hd', rfl⟩ _ ⟨q', hq', rfl⟩
     have hd'' : (d' : G) ∈ D := Subgroup.mem_subgroupOf.1 hd'
     have hq'' : (q' : G) ∈ Q := Subgroup.mem_subgroupOf.1 hq'

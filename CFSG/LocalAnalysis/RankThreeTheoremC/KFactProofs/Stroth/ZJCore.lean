@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.ZJNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,17 +13,6 @@ open scoped commutatorElement
 section Coprime
 
 variable {X : Type*} [Group X]
-
-theorem zj_mem_of_pow_coprime {H : Subgroup X} {x : X} {m n : ℕ} (hmn : Nat.Coprime m n)
-    (hm : x ^ m ∈ H) (hn : x ^ n ∈ H) : x ∈ H := by
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.mpr hmn
-  have h : x = (x ^ m) ^ a * (x ^ n) ^ b := by
-    calc x = x ^ (1 : ℤ) := (zpow_one x).symm
-      _ = x ^ (a * (m : ℤ) + b * (n : ℤ)) := by rw [hab]
-      _ = (x ^ m) ^ a * (x ^ n) ^ b := by
-        rw [zpow_add, mul_comm a, mul_comm b, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast]
-  rw [h]
-  exact H.mul_mem (H.zpow_mem hm a) (H.zpow_mem hn b)
 
 end Coprime
 
@@ -89,7 +79,7 @@ theorem zj_two_power_mem_pPrimeCore {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {g 
     g ∈ CFSG.pPrimeCore p X := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨j, hj⟩ := zj_exists_pow_mem_pPrimeCore hg
-  exact zj_mem_of_pow_coprime (m := p ^ j) (n := 2 ^ k)
+  exact mem_of_pow_mem_of_pow_mem (a := p ^ j) (b := 2 ^ k)
     (Nat.Coprime.pow j k ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)) hj
     (by rw [hk]; exact one_mem _)
 
@@ -123,11 +113,6 @@ section PComponent
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem zj_quasisimple_nontrivial {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    Nontrivial Q := by
-  have := h.2.1.toNontrivial
-  exact (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-
 omit [Finite X] in
 theorem zj_pComponent_perfect {p : ℕ} {K : Subgroup X} [K.Normal] (hK : CFSG.IsPComponent p K) :
     ⁅K, K⁆ = K := by
@@ -142,7 +127,7 @@ omit [Finite X] in
 theorem zj_nontrivial_of_pComponent {p : ℕ} {K : Subgroup X} (hK : CFSG.IsPComponent p K) :
     Nontrivial X := by
   obtain ⟨K₀, hK₀, -⟩ := hK
-  have := zj_quasisimple_nontrivial hK₀.1
+  have := LocalCores.isQuasisimple_nontrivial hK₀.1
   have : Nontrivial (X ⧸ CFSG.pPrimeCore p X) :=
     Function.Injective.nontrivial (f := fun x : ↥K₀ => (x : X ⧸ CFSG.pPrimeCore p X))
       Subtype.val_injective
@@ -186,7 +171,7 @@ theorem zj_pCore_quotient_eq_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K C :
     rw [← map_pow] at h1
     exact (QuotientGroup.eq_one_iff _).mp h1
   have hnC : n ∈ C := by
-    refine zj_mem_of_pow_coprime (m := p ^ j * m) (n := 2 ^ k) ?_ ?_ hk'
+    refine mem_of_pow_mem_of_pow_mem (a := p ^ j * m) (b := 2 ^ k) ?_ ?_ hk'
     · exact Nat.Coprime.mul_left
         (Nat.Coprime.pow j k ((Nat.coprime_primes hp Nat.prime_two).mpr hp2))
         (Nat.Coprime.pow_right k hm.coprime_two_right)

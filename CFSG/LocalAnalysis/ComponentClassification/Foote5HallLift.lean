@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5HallWeak
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,31 +30,12 @@ theorem exists_orderOf_eq_of_isPGroup {T : Subgroup G} (hT : IsPGroup 2 T) {s : 
 theorem card_le_of_isSylowOf_top {X : Type} [Group X] [Finite X] {P Q : Subgroup X}
     (hP : IsSylowOf 2 P ⊤) (hQ : IsPGroup 2 Q) : Nat.card Q ≤ Nat.card P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, -, hk⟩ := FooteLit.exists_conj_le_of_isSylowOf hP le_top hQ
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP le_top hQ
   have hle : Q.map (MulAut.conj k⁻¹).toMonoidHom ≤ P := by
     rintro _ ⟨x, hx, rfl⟩
     simpa using hk x hx
   have := card_le_of_le hle
   rwa [card_map_of_injective (MulAut.conj k⁻¹).injective] at this
-
-omit [Finite G] in
-theorem mem_normalizer_of_subgroupOf {H : Subgroup G} (hDH : D ≤ H) {x : H}
-    (hx : x ∈ normalizer ((D.subgroupOf H : Subgroup H) : Set H)) :
-    (x : G) ∈ normalizer (D : Set G) := by
-  rw [mem_normalizer_iff] at hx ⊢
-  intro y
-  constructor
-  · intro hy
-    have h := (hx ⟨y, hDH hy⟩).mp (mem_subgroupOf.mpr hy)
-    rw [mem_subgroupOf] at h
-    simpa using h
-  · intro hy
-    have hyH : y ∈ H := by
-      have h : y = (x : G)⁻¹ * ((x : G) * y * (x : G)⁻¹) * x := by group
-      rw [h]
-      exact mul_mem (mul_mem (inv_mem x.2) (hDH hy)) x.2
-    have h := (hx ⟨y, hyH⟩).mpr (mem_subgroupOf.mpr (by simpa using hy))
-    exact mem_subgroupOf.mp h
 
 variable (hD : ∀ x ∈ D, x ∈ zpowers c ∨ (x * x = 1 ∧ x * c * x⁻¹ = c⁻¹))
 
@@ -79,7 +61,7 @@ theorem sic_subgroupOf {H : Subgroup G} (hDH : D ≤ H) :
     ∀ x ∈ normalizer ((D.subgroupOf H : Subgroup H) : Set H), x ∉ D.subgroupOf H →
       orderOf x = 2 → ∀ d ∈ D.subgroupOf H, orderOf d = 2 → ∀ g : H, g⁻¹ * x * g ≠ d := by
   intro x hx hxD hx2 d hd hd2 g hg
-  refine hcl (x : G) (mem_normalizer_of_subgroupOf hDH hx) (fun h => hxD (mem_subgroupOf.mpr h))
+  refine hcl (x : G) (ggMem_normalizer_of_mem_normalizer_subgroupOf hDH hx) (fun h => hxD (mem_subgroupOf.mpr h))
     (by rwa [Subgroup.orderOf_coe]) (d : G) (mem_subgroupOf.mp hd) (by rwa [Subgroup.orderOf_coe])
     g ?_
   rw [← hg]
@@ -120,7 +102,7 @@ theorem weak_of_subgroup (hcard : Nat.card D = 2 * orderOf c) (hcD : c ∈ D)
   have hDH : D ≤ H := fun d hd =>
     hzH (mem_centralizer_singleton_iff.mpr (comm_cz hD hk hd))
   obtain ⟨S, T', hT', hDS, hST, hsc, hinv, hcardS⟩ := hW
-  obtain ⟨T, hT, hDT⟩ := FooteLit.exists_isSylowOf_ge_of_le (le_top : D ≤ ⊤) hD2
+  obtain ⟨T, hT, hDT⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_top : D ≤ ⊤) hD2
   have hTN := le_normalizer_of_sic hD hcl hcard hT.isPGroup hDT
   have hTH : T ≤ H := fun t ht => hzH (by
     rw [mem_centralizer_singleton_iff]

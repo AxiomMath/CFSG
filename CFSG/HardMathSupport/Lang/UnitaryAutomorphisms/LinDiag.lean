@@ -112,13 +112,13 @@ theorem hasFixedThreePair_conjAut_of_pow_three {ℓ f : ℕ} [Finite K] [hℓ : 
     have hmat : LinearMap.toMatrix b b (Matrix.toLin' ((A : GL (Fin n) K) :
         Matrix (Fin n) (Fin n) K)) = Matrix.diagonal μ := by
       ext r c
-      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hb, map_smul]
+      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb, map_smul]
       by_cases h : r = c
       · subst h; simp [Module.Basis.repr_self]
       · simp [Module.Basis.repr_self, h]
     have := LinearMap.det_toMatrix b (Matrix.toLin' ((A : GL (Fin n) K) :
         Matrix (Fin n) (Fin n) K))
-    rw [hmat, Matrix.det_diagonal, LinearMap.det_toLin'] at this
+    rw [hmat, Matrix.det_diagonal, Matrix.toLin'_apply', Matrix.det_mulVecLin] at this
     rw [← this, hprod]
   obtain ⟨i, j, hij, hμij⟩ := exists_ne_eq_of_pow_three hn μ hμ hdet'
   have hℓ3 : ℓ ≠ 3 := by

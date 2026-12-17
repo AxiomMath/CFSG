@@ -136,7 +136,7 @@ theorem exists_block_emb (σ : S6 →* (M ≃ₗ[ZMod 2] M)) (hM : (⊤ : Submod
   obtain ⟨i, hi, Ψ, hΨ⟩ := exists_block_iso (resRep σ U hU.1) (resRep_isLSimple σ hU)
   refine ⟨i, hi, U.subtype.comp Ψ.toLinearMap, ?_, fun b s => ?_⟩
   · exact Subtype.val_injective.comp Ψ.injective
-  · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Submodule.subtype_apply]
+  · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Submodule.subtype_apply]
     rw [hΨ b s]
     rfl
 

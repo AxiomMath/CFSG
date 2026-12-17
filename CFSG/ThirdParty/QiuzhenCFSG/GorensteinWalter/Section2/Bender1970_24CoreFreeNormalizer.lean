@@ -8,6 +8,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorSupLeOfCo
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection9.theorem_9_1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -66,7 +69,7 @@ public theorem bender1970_2_4_coreFree_fittingNormalizer_commutator_le
     Subgroup.le_normalizer_of_normal
   have hUnormCU : U ≤
       Subgroup.normalizer (Subgroup.centralizer (U : Set X) : Set X) :=
-    U.le_normalizer.trans (normalizer_le_normalizer_centralizer_subgroup U)
+    U.le_normalizer.trans (normalizer_le_centralizer_normalizer U)
   have hUnormD : U ≤ Subgroup.normalizer (D : Set X) := by
     simpa [D] using
       ((le_inf hUnormF hUnormCU).trans
@@ -79,7 +82,7 @@ public theorem bender1970_2_4_coreFree_fittingNormalizer_commutator_le
       (H := F) (K := (⊤ : Subgroup X))) (by simp)
   have htnormCU : t ∈
       Subgroup.normalizer (Subgroup.centralizer (U : Set X) : Set X) :=
-    (normalizer_le_normalizer_centralizer_subgroup U) htnormU
+    (normalizer_le_centralizer_normalizer U) htnormU
   have htnormD : t ∈ Subgroup.normalizer (D : Set X) := by
     simpa [D] using
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨htnormF, htnormCU⟩)
@@ -120,7 +123,7 @@ public theorem bender1970_2_4_coreFree_fittingNormalizer_commutator_le
     infer_instance
   have htop : (⊤ : Subgroup R) ≤ P ⊔ K := by
     simpa [P, K] using
-      (nilpotent_top_le_pCore_sup_pPrimeCore (Q := R) (p := 2) hRnil)
+      (top_le_pCore_sup_pPrimeCore (Q := R) (p := 2) hRnil)
   have hRle : R ≤ PX ⊔ KX := by
     intro x hxR
     have hxint : (⟨x, hxR⟩ : R) ∈ P ⊔ K := htop trivial
@@ -133,17 +136,17 @@ public theorem bender1970_2_4_coreFree_fittingNormalizer_commutator_le
     simpa [KX, K] using (Subgroup.map_subtype_le (H := R) (pPrimeCore 2 R))
   have hUnormPX : U ≤ Subgroup.normalizer (PX : Set X) :=
     hUnormR.trans
-      (section9_normalizer_le_normalizer_map_subtype_of_characteristic
+      (normalizer_le_normalizer_map_characteristic
         (G := X) R P)
   have hUnormKX : U ≤ Subgroup.normalizer (KX : Set X) :=
     hUnormR.trans
-      (section9_normalizer_le_normalizer_map_subtype_of_characteristic
+      (normalizer_le_normalizer_map_characteristic
         (G := X) R K)
   have htnormPX : t ∈ Subgroup.normalizer (PX : Set X) :=
-    (section9_normalizer_le_normalizer_map_subtype_of_characteristic
+    (normalizer_le_normalizer_map_characteristic
       (G := X) R P) htnormR
   have htnormKX : t ∈ Subgroup.normalizer (KX : Set X) :=
-    (section9_normalizer_le_normalizer_map_subtype_of_characteristic
+    (normalizer_le_normalizer_map_characteristic
       (G := X) R K) htnormR
   have hPXtwo : IsPGroup 2 PX := by
     simpa [PX, P] using

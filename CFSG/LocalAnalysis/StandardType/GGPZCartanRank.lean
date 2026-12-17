@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGForkClassify
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 public import CFSG.LocalAnalysis.StandardType.GGForkCells
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +33,8 @@ private theorem pzn_card_le_rank_add_one_of_ker {p : ℕ} [Fact p.Prime] {n : �
   have h2 : Module.finrank (ZMod p) (LinearMap.ker A.mulVecLin) ≤ 1 := by
     refine (Submodule.finrank_mono hker).trans ?_
     simpa using finrank_span_le_card (R := ZMod p) ({v} : Set (Fin n → ZMod p))
-  have h3 : Matrix.rank A = Module.finrank (ZMod p) (LinearMap.range A.mulVecLin) := rfl
+  have h3 : Matrix.rank A = Module.finrank (ZMod p) (LinearMap.range A.mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin A).symm
   have h4 : Module.finrank (ZMod p) (Fin n → ZMod p) = n := by simp
   omega
 
@@ -83,7 +86,10 @@ theorem ggIntCartan_card_le_rank_add_one {Λ : Type} [Fintype Λ] [DecidableEq �
       ggCartanA_ker_le_one c d hc hd hne)
   · exact key e _ hB (pzn_ker_span_zero (ggCartanB_ker_zero hp2 (by omega)))
   · exact key e _ hCC (pzn_ker_span_zero (ggCartanC_ker_zero hp2 (by omega)))
-  · exact key e _ hD (pzn_ker_span_zero (ggCartanD_ker_zero hp2 (by omega)))
+  · refine key e _ hD (pzn_ker_span_zero (ggCartan_ker_zero_of_not_dvd_det _ ?_))
+    rw [show ((CartanMatrix.D n).submatrix Fin.rev Fin.rev).det = (CartanMatrix.D n).det from
+      Matrix.det_submatrix_equiv_self Fin.revPerm _, CartanMatrix.D_det (by omega)]
+    exact ggTor_not_dvd_small hp hp2 (by norm_num)
   · by_cases hp3 : p = 3
     · subst hp3
       refine key e _ hE6 ⟨![1, 0, 2, 0, 1, 2], fun c hc => ?_⟩
@@ -136,7 +142,7 @@ theorem ggIntCartan_A_or_E6_of_nonzero_kernel {Λ : Type} [Fintype Λ] [Decidabl
     simpa using congrFun h0 (e.symm k)
   have h1 : ((1 : ℤ) : ZMod p) ≠ 0 := by simp
   have h2 : ((2 : ℤ) : ZMod p) ≠ 0 := by
-    simpa using zmod_two_ne_zero hp2
+    simpa using two_ne_zero_of_ne_two hp2
   rcases ggIntCartan_models hM hC with
     ⟨n, e, hn, hA | ⟨hn2, hB | hCC⟩ | ⟨hn4, hD⟩⟩ | ⟨e, hE6⟩ | ⟨e, hE7⟩ | ⟨e, hE8⟩ |
     ⟨e, hF | hF⟩ | ⟨e, hG | hG⟩
@@ -155,7 +161,10 @@ theorem ggIntCartan_A_or_E6_of_nonzero_kernel {Λ : Type} [Fintype Λ] [Decidabl
         norm_num
       rw [heq]
       exact mul_ne_zero h2 h2
-    exact (hdet e hD (by rw [CartanMatrix.D_det (by omega)]; exact h4)).elim
+    refine (hdet e hD ?_).elim
+    rw [show ((CartanMatrix.D n).submatrix Fin.rev Fin.rev).det = (CartanMatrix.D n).det from
+      Matrix.det_submatrix_equiv_self Fin.revPerm _, CartanMatrix.D_det (by omega)]
+    exact h4
   · right
     have hp3 : p = 3 := by
       have hzero : (3 : ZMod p) = 0 := by
@@ -190,7 +199,7 @@ theorem ggIntCartan_A_or_E6_of_rank_lt {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     have h := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
     rw [hbot] at h
     simp only [finrank_bot, add_zero, Module.finrank_pi] at h
-    change Matrix.rank A = Fintype.card Λ at h
+    rw [Matrix.finrank_range_mulVecLin] at h
     exact (Nat.ne_of_lt hr) h
   obtain ⟨κ, hκ, hκ0⟩ := (Submodule.ne_bot_iff _).mp hk
   apply ggIntCartan_A_or_E6_of_nonzero_kernel hM hC hp2
@@ -261,7 +270,7 @@ theorem ggIntCartan_A_or_E6_of_finrank_le {Λ : Type} [Fintype Λ] [DecidableEq 
   have hrank : Module.finrank (ZMod p) (a.comp f).range =
       Matrix.rank (C.map (Int.castRingHom (ZMod p))) := by
     rw [hcomp]
-    rfl
+    exact Matrix.finrank_range_mulVecLin _
   omega
 
 
@@ -301,7 +310,7 @@ theorem ggPZ_card_le_finrank {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Λ : Type
     have h2 : Module.finrank (ZMod p) (a.comp f).range =
         Matrix.rank (C.map (Int.castRingHom (ZMod p))) := by
       rw [hcomp]
-      rfl
+      exact Matrix.finrank_range_mulVecLin _
     have h3 := ggIntCartan_card_le_rank_add_one hM hC p hp2
     have h4 : Module.finrank (ZMod p) (Λ → ZMod p) = Fintype.card Λ := by simp
     omega

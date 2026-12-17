@@ -30,25 +30,6 @@ structure Exp (f : ℕ) where
 
 variable {D} {v₀ : V} {k : ℕ} {f : ℕ}
 
-private theorem bitSum_empty_s {f : ℕ} : bitSum (∅ : Finset (Fin f)) = 0 := by
-  simp [bitSum]
-
-private theorem bitSum_map_s {f : ℕ} (B : Finset (Fin f)) :
-    bitSum B = ∑ k ∈ B.map Fin.valEmbedding, (2 : ℕ) ^ k :=
-  (Finset.sum_map B Fin.valEmbedding (fun k : ℕ => (2 : ℕ) ^ k)).symm
-
-private theorem bitSum_inj_s {f : ℕ} : Function.Injective (bitSum (f := f)) := by
-  intro B C h
-  rw [bitSum_map_s, bitSum_map_s] at h
-  exact Finset.map_injective Fin.valEmbedding (Finset.geomSum_injective le_rfl h)
-
-private theorem bitSum_lt_s {f : ℕ} (B : Finset (Fin f)) : bitSum B < 2 ^ f := by
-  rw [bitSum_map_s]
-  refine Nat.geomSum_lt (by norm_num) ?_
-  intro k hk
-  obtain ⟨r, -, rfl⟩ := Finset.mem_map.1 hk
-  exact r.isLt
-
 private theorem bitSum_pos_s {f : ℕ} {B : Finset (Fin f)} (hB : B.Nonempty) : 1 ≤ bitSum B := by
   obtain ⟨r, hr⟩ := hB
   have h1 : 2 ^ (r : ℕ) ≤ ∑ x ∈ B, 2 ^ (x : ℕ) :=
@@ -107,7 +88,7 @@ theorem Exp.maximal_fix [FiniteDimensional K V] (X : D.Exp f) (h : D.Setup v₀ 
     by_cases hdisj : Disjoint C B
     · rw [ite_eq_left hdisj]
       have hlt : B ⊂ C ∪ B := by
-        obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.2 hCne
+        obtain ⟨x, hx⟩ := Finset.ne_empty_iff_nonempty.1 hCne
         exact (Finset.ssubset_iff_of_subset Finset.subset_union_right).2
           ⟨x, Finset.mem_union_left B hx, Finset.disjoint_left.1 hdisj hx⟩
       exact hmax (C ∪ B) hlt
@@ -124,7 +105,7 @@ theorem Exp.maximal_fix [FiniteDimensional K V] (X : D.Exp f) (h : D.Setup v₀ 
         t ^ bitSum (∅ : Finset (Fin f)) • X.E ∅ (X.E B (D.s v₀)) :=
       Finset.sum_eq_single_of_mem _ (Finset.mem_univ _) fun C _ hC => by
         rw [hCz C hC, smul_zero]
-    rw [h2, bitSum_empty_s, pow_zero, one_smul, hE0'] at h1
+    rw [h2, bitSum_empty, pow_zero, one_smul, hE0'] at h1
     exact h1
   exact D.mem_fix_of_X_fixed h.fix1 h.mem h.ne0 hzS hX
 
@@ -196,8 +177,8 @@ theorem Exp.exists_nonempty [FiniteDimensional K V] (X : D.Exp f) (h : D.Setup v
     have h2 : ∑ C : Finset (Fin f), t ^ bitSum C • X.E C (D.s v₀) =
         t ^ bitSum (∅ : Finset (Fin f)) • X.E ∅ (D.s v₀) :=
       Finset.sum_eq_single_of_mem _ (Finset.mem_univ _) fun C _ hC => by
-        rw [hcon C (Finset.nonempty_iff_ne_empty.2 hC), smul_zero]
-    rw [h2, bitSum_empty_s, pow_zero, one_smul, X.hE0, one_apply_eq_self] at h1
+        rw [hcon C (Finset.ne_empty_iff_nonempty.1 hC), smul_zero]
+    rw [h2, bitSum_empty, pow_zero, one_smul, X.hE0, one_apply_eq_self] at h1
     exact h1
   have hzS : D.s v₀ ∈ D.S v₀ := by
     have h0 : X.E ∅ (D.s v₀) ∈ D.S v₀ := D.E_apply_mem_S X.hspan ∅
@@ -218,17 +199,17 @@ theorem Exp.monomial_structure [FiniteDimensional K V] (_hf2 : 2 ≤ f) (X : D.E
       (∀ D', C ⊂ D' → X.E D' (D.s v₀) = 0) → C = B' := by
     intro C hCne hCmax
     have hCnon : C.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       intro hC0
       subst hC0
       exact hB0 (hCmax B0 (Finset.empty_ssubset.2 hB0ne))
     have hCmod := X.maximal_mod h hCne (X.maximal_fix h hCne hCmax)
-    have hbitC := bitSum_lt_s C
-    have hbitB := bitSum_lt_s B'
+    have hbitC := bitSum_lt C
+    have hbitB := bitSum_lt B'
     have hpC := bitSum_pos_s hCnon
     have hpB := bitSum_pos_s hB'nonempty
     have hcard : Fintype.card K = 2 ^ f := X.hf
-    apply bitSum_inj_s
+    apply bitSum_injective
     exact eq_of_mod_eq_of_bounds (by omega) (by omega) (by omega) (by omega)
       (hCmod.trans hB'mod.symm)
   refine ⟨B', hB'nonempty, fun B => ⟨fun hB => ?_, fun hBB' => X.down hBB' hB'ne⟩, hB'fix, hB'ne,

@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.ChevAutLift
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6Torus
 public import CFSG.LieType.TitsSimplicity.LeviSteinberg
 public import CFSG.LieType.Steinberg.Collection
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -28,18 +29,6 @@ private theorem l10sw1_level_eq :
     ∀ γ ∈ rootFinset Tag.F4,
       γ twE6Last = ∑ i, (l10sw1_nu i : ℤ) * toWeight γ i := by
   decide +kernel
-
-private theorem l10sw1_level_le_two :
-    ∀ γ ∈ rootFinset Tag.F4, γ twE6Last ≤ 2 := by
-  decide +kernel
-
-private theorem l10sw1_prod_zpow {G : Type*} [CommGroup G] {ι : Type*} (t : Finset ι)
-    (y : G) (e : ι → ℤ) : (∏ i ∈ t, y ^ e i) = y ^ (∑ i ∈ t, e i) := by
-  classical
-  refine Finset.induction_on t ?_ ?_
-  · simp
-  · intro a t ha ih
-    rw [Finset.prod_insert ha, Finset.sum_insert ha, zpow_add, ih]
 
 private theorem l10sw1_torS_mem_rootGroup
     {f : ℕ} (hθ : ∀ c, frobQ 2 f (frobQ 2 f c) = c)
@@ -109,7 +98,7 @@ private theorem l10sw1_level_torus
     rw [← Nat.card_eq_fintype_card, hunits]
     have h4 : 4 ≤ 2 ^ f := by
       calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ f := pow_le_pow_right' (show (1 : ℕ) ≤ 2 by norm_num) hf
+        _ ≤ 2 ^ f := pow_le_pow_right (show (1 : ℕ) ≤ 2 by norm_num) hf
     omega
   obtain ⟨μ, hμne⟩ := Fintype.exists_ne_of_one_lt_card hcu (1 : (fixedSubfield θ)ˣ)
   let s : Fin (Tag.rank .F4) → (fixedSubfield θ)ˣ := fun i => μ ^ (l10sw1_nu i : ℤ)
@@ -128,13 +117,13 @@ private theorem l10sw1_level_torus
           refine Finset.prod_congr rfl fun i _ => ?_
           rw [show s i = μ ^ (l10sw1_nu i : ℤ) from rfl, ← zpow_mul]
       _ = μ ^ (∑ i, (l10sw1_nu i : ℤ) * toWeight γ' i) :=
-          l10sw1_prod_zpow Finset.univ μ _
+          prod_zpow_eq_zpow_finsetSum Finset.univ μ _
       _ = μ ^ (γ twE6Last) := by
           rw [show γ twE6Last = ∑ i, (l10sw1_nu i : ℤ) * toWeight γ' i from
             l10sw1_level_eq γ' hγF]
   refine ⟨torS θ s, ?_, ?_, ?_⟩
   · intro γ hγ
-    rw [mem_normalizer_iff_map_conj]
+    rw [sz32b_mem_normalizer_iff_map]
     have hle : (twistedRootGroup k θ γ).map
         (MulAut.conj (torS θ s)).toMonoidHom ≤ twistedRootGroup k θ γ := by
       rw [Subgroup.map_le_iff_le_comap]
@@ -166,7 +155,7 @@ private theorem l10sw1_level_torus
   · intro γ hγ hlvl y hy hyfix
     have hγF : γ ∈ rootFinset Tag.F4 :=
       mem_rootFinset.mpr (isRoot_of_mem_twistedDatum_roots θ hγ)
-    have hlevel_le : γ twE6Last ≤ 2 := l10sw1_level_le_two γ hγF
+    have hlevel_le : γ twE6Last ≤ 2 := Short.teRad_f4_level_le_two γ hγF
     obtain ⟨α, hα, hp⟩ := exists_proj_eq (isRoot_of_mem_twistedDatum_roots θ hγ)
     have hchi_proj : chiS θ s (proj α) = μ ^ (γ twE6Last) := by
       rw [hp]

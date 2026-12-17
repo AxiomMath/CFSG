@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Bridge.RootStructThmA
 public import CFSG.Timmesfeld.Bridge.RootStructOD
 public import CFSG.Timmesfeld.Bridge.RootStructQCenter
 public import CFSG.Timmesfeld.Bridge.RootSetsGate
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -69,26 +70,6 @@ theorem mul_mem_of_mem_rootGroup (h : Hyp G D) (hc : RootClosure D) (hs : Specia
   have hβ' : β ∈ rootGroup D ((c * t) ^ 2) := by rwa [rootGroup_eq_of_mem hw]
   have hγβ := mem_of_mem_line h hc hs hcD ht h4 hγ hβ' hne.symm
   rwa [(commute_of_mem_rootGroup_of_commute' hcD hβ hγ hbc).eq]
-
-theorem exists_mul_eq_of_mem_sup {H K : Subgroup G} (hHK : ∀ h ∈ H, ∀ k ∈ K, Commute h k)
-    {x : G} (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, K.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, H.one_mem, y, hy, (one_mul y).symm⟩
-  | one => exact ⟨1, H.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-  | mul y z _ _ ihy ihz =>
-    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := ihy
-    obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := ihz
-    refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-    rw [mul_assoc, ← mul_assoc k₁, ← (hHK h₂ hh₂ k₁ hk₁).eq]
-    group
-  | inv y _ ihy =>
-    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := ihy
-    refine ⟨h₁⁻¹, H.inv_mem hh₁, k₁⁻¹, K.inv_mem hk₁, ?_⟩
-    rw [mul_inv_rev, ((hHK h₁ hh₁ k₁ hk₁).inv_inv).eq]
 
 theorem rootSet_subset_twoCore_self [Finite G] (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
     (hD : IsRootInvolutionSet D) (hc : RootClosure D) {b : G} (hb : b ∈ D) :
@@ -172,7 +153,7 @@ theorem oneOpposite_of_collinear_off_line (h : Hyp G D) (hc : RootClosure D)
     · exact commute_of_mem_rootGroup hc' hs hs'
   set E : Subgroup G := Subgroup.closure S
   have hEcomm : ∀ u ∈ E, ∀ v ∈ E, Commute u v := fun u hu v hv =>
-    commute_of_mem_closure hSS hu hv
+    ComponentClassification.CatLeafProof.commute_of_mem_closure hSS hu hv
   have hEsup : E = Ab ⊔ Ac ⊔ Ac' := by
     simp only [E, S, Subgroup.closure_union, Subgroup.closure_eq]
   have hrep : ∀ u ∈ E, ∃ β ∈ Ab, ∃ γ ∈ Ac, ∃ γ' ∈ Ac', u = β * γ * γ' := by
@@ -181,13 +162,13 @@ theorem oneOpposite_of_collinear_off_line (h : Hyp G D) (hc : RootClosure D)
     have hsupc : ∀ v ∈ Ab ⊔ Ac, ∀ γ' ∈ Ac', Commute v γ' := by
       intro v hv γ' hγ'
       rw [Subgroup.sup_eq_closure] at hv
-      exact commute_of_mem_closure (S' := {γ'}) (fun s hs t ht => by
+      exact ComponentClassification.CatLeafProof.commute_of_mem_closure (T := {γ'}) (fun s hs t ht => by
         rw [Set.mem_singleton_iff.1 ht]
         rcases hs with hs | hs
         · exact hbc'_comm s hs γ' hγ'
         · exact hcc'_comm s hs γ' hγ') hv (Subgroup.subset_closure rfl)
-    obtain ⟨v, hv, γ', hγ', rfl⟩ := exists_mul_eq_of_mem_sup hsupc hu
-    obtain ⟨β, hβ, γ, hγ, rfl⟩ := exists_mul_eq_of_mem_sup hbc_comm hv
+    obtain ⟨v, hv, γ', hγ', rfl⟩ := s16c1610_mem_sup_of_commute hsupc hu
+    obtain ⟨β, hβ, γ, hγ, rfl⟩ := s16c1610_mem_sup_of_commute hbc_comm hv
     exact ⟨β, hβ, γ, hγ, γ', hγ', rfl⟩
   have hEb : E ≤ nCore D b := by
     rw [Subgroup.closure_le]

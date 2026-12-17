@@ -2,6 +2,10 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -10,30 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 open scoped commutatorElement
 
 section Arithmetic
-
-theorem three_pow_dvd_three_mul_sub_one {j : ℕ} {k : ℤ} (h : (3 : ℤ) ^ j ∣ k ^ 3 - 1) :
-    (3 : ℤ) ^ j ∣ 3 * (k - 1) := by
-  rcases Nat.eq_zero_or_pos j with rfl | hj
-  · simp
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h3 : (3 : ℤ) ∣ k ^ 3 - 1 := (dvd_pow_self 3 hj.ne').trans h
-  have hk : (3 : ℤ) ∣ k - 1 := by
-    have h1 : ((k ^ 3 - 1 : ℤ) : ZMod 3) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mpr h3
-    have h2 : ((k : ZMod 3)) ^ 3 = (k : ZMod 3) := ZMod.pow_card (k : ZMod 3)
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).mp
-    push_cast at h1 ⊢
-    rw [h2] at h1
-    exact h1
-  obtain ⟨t, ht⟩ := hk
-  have hkt : k = 3 * t + 1 := by linarith
-  subst hkt
-  have e1 : (3 * t + 1) ^ 3 - 1 = 9 * t * (3 * t ^ 2 + 3 * t + 1) := by ring
-  have e2 : 3 * (3 * t + 1 - 1) = 9 * t := by ring
-  rw [e1] at h
-  rw [e2]
-  have hcop : IsCoprime ((3 : ℤ) ^ j) (3 * t ^ 2 + 3 * t + 1) :=
-    IsCoprime.pow_left ⟨-(t ^ 2 + t), 1, by ring⟩
-  exact hcop.dvd_of_dvd_mul_right h
 
 theorem three_dvd_sub_one_of_dvd_pow {e : ℕ} {k : ℤ} (h : (3 : ℤ) ∣ k ^ 3 ^ e - 1) :
     (3 : ℤ) ∣ k - 1 := by
@@ -51,17 +31,6 @@ section Elementary
 
 variable {G : Type*} [Group G]
 
-theorem pow_conj_eq_zpow_pow {x y : G} {k : ℤ} (hk : y * x * y⁻¹ = x ^ k) (n : ℕ) :
-    y ^ n * x * (y ^ n)⁻¹ = x ^ (k ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc y ^ (n + 1) * x * (y ^ (n + 1))⁻¹ = y * (y ^ n * x * (y ^ n)⁻¹) * y⁻¹ := by
-          rw [pow_succ', mul_inv_rev]
-          group
-      _ = (y * x * y⁻¹) ^ (k ^ n) := by rw [ih, conj_zpow]
-      _ = x ^ (k ^ (n + 1)) := by rw [hk, ← zpow_mul, pow_succ, mul_comm]
-
 theorem exists_orderOf_eq_three_pow' {x : G} (hx : ∃ n : ℕ, x ^ 3 ^ n = 1) :
     ∃ j : ℕ, orderOf x = 3 ^ j := by
   obtain ⟨n, hn⟩ := hx
@@ -77,7 +46,7 @@ theorem exists_conj_eq_zpow_one_add_three_mul {x y : G} (hx : ∃ n : ℕ, x ^ 3
   rcases Nat.eq_zero_or_pos j with rfl | hj0
   · have hx1 : x = 1 := orderOf_eq_one_iff.mp (by rw [hj, pow_zero])
     exact ⟨0, by rw [hx1]; simp⟩
-  have h1 := pow_conj_eq_zpow_pow hk.symm (3 ^ e)
+  have h1 := conj_pow_eq_zpow hk.symm (3 ^ e)
   rw [he, one_mul, inv_one, mul_one] at h1
   have h2 : x ^ (k ^ 3 ^ e - 1) = 1 := by
     rw [zpow_sub_one, ← h1]
@@ -87,11 +56,6 @@ theorem exists_conj_eq_zpow_one_add_three_mul {x y : G} (hx : ∃ n : ℕ, x ^ 3
   push_cast at h3
   obtain ⟨t, ht⟩ := three_dvd_sub_one_of_dvd_pow ((dvd_pow_self 3 hj0.ne').trans h3)
   exact ⟨t, by rw [← hk, show 1 + 3 * t = k by linarith]⟩
-
-theorem conj_mem_zpowers_of_mem_normalizer {x y : G}
-    (hyN : y ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G)) :
-    y * x * y⁻¹ ∈ Subgroup.zpowers x :=
-  (Subgroup.mem_normalizer_iff.mp hyN x).mp (Subgroup.mem_zpowers x)
 
 theorem conj_mul_inv_mem_zpowers_pow_three {x y : G} (hx : ∃ n : ℕ, x ^ 3 ^ n = 1)
     (hy : ∃ n : ℕ, y ^ 3 ^ n = 1) (hyN : y ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G)) :
@@ -128,7 +92,7 @@ theorem conj_pow_three_eq_of_pow_three_eq_one {a x : G} (ha : a ^ 3 = 1)
     a * x ^ 3 * a⁻¹ = x ^ 3 ∧ (a * x * a⁻¹ * x⁻¹) ^ 3 = 1 := by
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (conj_mem_zpowers_of_mem_normalizer haN)
   obtain ⟨j, hj⟩ := exists_orderOf_eq_three_pow' hx
-  have h1 := pow_conj_eq_zpow_pow hk.symm 3
+  have h1 := conj_pow_eq_zpow hk.symm 3
   rw [ha, one_mul, inv_one, mul_one] at h1
   have h2 : x ^ (k ^ 3 - 1) = 1 := by
     rw [zpow_sub_one, ← h1]
@@ -163,12 +127,6 @@ theorem exists_zpow_mul_of_mem_sup {w : G} {M : Subgroup G}
   obtain ⟨u, hu, m, hm, rfl⟩ := Set.mem_mul.mp hy'
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
   exact ⟨k, m, hm, rfl⟩
-
-theorem mem_normalizer_sup {w : G} {H K : Subgroup G} (hH : w ∈ Subgroup.normalizer (H : Set G))
-    (hK : w ∈ Subgroup.normalizer (K : Set G)) :
-    w ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
 
 theorem commutator_mem_of_mem_closure {t : G} {N : Subgroup G} {S : Set G}
     (hSN : Subgroup.closure S ≤ Subgroup.normalizer (N : Set G))
@@ -217,26 +175,6 @@ theorem zpow_conj_eq_zpow_mul {t a z : G} (htz : t * z = z * t)
           rw [ih, ((htz'.inv_right).zpow_left (-(i : ℤ))).eq, mul_inv_cancel_right]
       _ = z ^ (-(i : ℤ) - 1) * a := by
           rw [zpow_sub_one, ← mul_assoc, (Commute.self_zpow z (-(i : ℤ))).inv_left.eq]
-
-theorem mem_secondCenter_iff {P : Subgroup G} {y : G} :
-    y ∈ (Subgroup.upperCentralSeries P 2).map P.subtype ↔
-      y ∈ P ∧ ∀ p ∈ P, ∀ q ∈ P, q * ⁅y, p⁆ = ⁅y, p⁆ * q := by
-  have key : ∀ y' : P, y' ∈ Subgroup.upperCentralSeries P 2 ↔
-      ∀ p' : P, ⁅y', p'⁆ ∈ Subgroup.center P := by
-    intro y'
-    rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.mem_upperCentralSeries_succ_iff,
-      Subgroup.upperCentralSeries_one]
-  constructor
-  · rintro ⟨y', hy', rfl⟩
-    refine ⟨y'.2, fun p hp q hq => ?_⟩
-    have h := Subgroup.mem_center_iff.mp ((key y').mp hy' ⟨p, hp⟩) ⟨q, hq⟩
-    have h' := congrArg Subtype.val h
-    simpa [commutatorElement_def] using h'
-  · rintro ⟨hyP, hy⟩
-    refine ⟨⟨y, hyP⟩, (key _).mpr fun p' => Subgroup.mem_center_iff.mpr fun q' => ?_, rfl⟩
-    apply Subtype.ext
-    have h := hy p' p'.2 q' q'.2
-    simpa [commutatorElement_def] using h
 
 theorem conj_mem_secondCenter {P : Subgroup G} {n y : G}
     (hn : n ∈ Subgroup.normalizer (P : Set G))

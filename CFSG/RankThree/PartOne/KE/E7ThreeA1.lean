@@ -224,11 +224,6 @@ theorem e7_a1_support_check : ∀ l ∈ Tag.E7.artifactRoots,
         List.ofFn (-Pi.single (6 : Fin Tag.E7.rank) (1 : ℤ))] := by
   decide +kernel
 
-theorem getD_ofFn_e7 (r : Fin Tag.E7.rank → ℤ) (i : Fin Tag.E7.rank) :
-    (List.ofFn r).getD i.val 0 = r i := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_ofFn]
-  simp
-
 theorem parabolicRoots_a1Nodes_eq :
     parabolicRoots Tag.E7 (a1Nodes Tag.E7) =
       threeRootSet (Pi.single (1 : Fin Tag.E7.rank) 1) (Pi.single 4 1) (Pi.single 6 1) := by
@@ -246,10 +241,10 @@ theorem parabolicRoots_a1Nodes_eq :
     have hz : ∀ i : Fin Tag.E7.rank, i.val ∉ ({1, 4, 6} : Set ℕ) → r i = 0 := fun i hi =>
       hsupp i (fun h => hi h)
     have key := e7_a1_support_check (List.ofFn r) (isRoot_iff_mem_artifactRoots.1 hr)
-      (by rw [show (0 : ℕ) = (0 : Fin Tag.E7.rank).val from rfl, getD_ofFn_e7]; exact hz 0 (by decide))
-      (by rw [show (2 : ℕ) = (2 : Fin Tag.E7.rank).val from rfl, getD_ofFn_e7]; exact hz 2 (by decide))
-      (by rw [show (3 : ℕ) = (3 : Fin Tag.E7.rank).val from rfl, getD_ofFn_e7]; exact hz 3 (by decide))
-      (by rw [show (5 : ℕ) = (5 : Fin Tag.E7.rank).val from rfl, getD_ofFn_e7]; exact hz 5 (by decide))
+      (by rw [show (0 : ℕ) = (0 : Fin Tag.E7.rank).val from rfl, HardMathSupport.Meierfrankenfeld.E7Curtis.getD_ofFn7]; exact hz 0 (by decide))
+      (by rw [show (2 : ℕ) = (2 : Fin Tag.E7.rank).val from rfl, HardMathSupport.Meierfrankenfeld.E7Curtis.getD_ofFn7]; exact hz 2 (by decide))
+      (by rw [show (3 : ℕ) = (3 : Fin Tag.E7.rank).val from rfl, HardMathSupport.Meierfrankenfeld.E7Curtis.getD_ofFn7]; exact hz 3 (by decide))
+      (by rw [show (5 : ℕ) = (5 : Fin Tag.E7.rank).val from rfl, HardMathSupport.Meierfrankenfeld.E7Curtis.getD_ofFn7]; exact hz 5 (by decide))
     simp only [List.mem_cons, List.not_mem_nil, or_false] at key
     rcases key with h | h | h | h | h | h
     · exact Or.inl (List.ofFn_injective h)

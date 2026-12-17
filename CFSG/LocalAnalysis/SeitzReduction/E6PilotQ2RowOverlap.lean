@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2RowSwap
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RowPieces
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +39,7 @@ theorem commutator_sup_le_of_le_centralizer {A D : Subgroup G} (hA : A ≤ centr
   obtain ⟨a₂, ha₂, d₂, hd₂, rfl⟩ := Set.mem_mul.1 hg₂'
   have hc : ∀ {a d : G}, a ∈ A → d ∈ D → Commute a d := fun ha hd =>
     (mem_centralizer_iff.1 (hAD ha) _ hd).symm
-  rw [F4Pilot.commutatorElement_mul_mul_eq_right_of_commute
+  rw [commutatorElement_mul_mul_eq_right_of_commute
     ((mem_centralizer_iff.1 (hA ha₁) _ ha₂).symm) (hc ha₁ hd₁) (hc ha₁ hd₂) (hc ha₂ hd₁)
     (hc ha₂ hd₂), commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hd₁ hd₂) (inv_mem hd₁)) (inv_mem hd₂)
@@ -59,10 +64,6 @@ theorem center_eq_bot_of_isSimpleGroup_of_commutator {H : Type*} [Group H] [IsSi
     exact hxy ((h1 x).trans (h1 y).symm)
 
 end Generic
-
-set_option maxRecDepth 100000 in
-theorem a5Root_swap_eq_neg : ∀ i j : Fin 6, a5Root j i = -a5Root i j := by
-  decide +kernel
 
 set_option maxRecDepth 100000 in
 theorem iform_a5Root_eq_zero_check : ∀ i j k l : Fin 6, k ≠ i → k ≠ j → l ≠ i → l ≠ j →
@@ -152,12 +153,12 @@ theorem le_map_blockSpecialLinear_of_perfect (hK : Nat.card K = 2) {i j : Fin 6}
         (rootSubgroup .E6 K (a5Root i j) ⊔ rootSubgroup .E6 K (-a5Root i j)).subgroupOf
           (adjointGroup .E6 K) := by
     intro i' j' hij' hi' hj'
-    rw [mem_subgroupOf, coe_slToAdjointE6_transvection hij' 1, ← a5Root_swap_eq_neg]
+    rw [mem_subgroupOf, coe_slToAdjointE6_transvection hij' 1, ← CFSG.SeitzReduction.E6Pilot.a5Root_swap_E6]
     simp only [Finset.mem_insert, Finset.mem_singleton] at hi' hj'
     rcases hi' with rfl | rfl <;> rcases hj' with rfl | rfl
     · exact absurd rfl hij'
-    · exact mem_sup_left (mem_rootSubgroup.2 ⟨1, rfl⟩)
-    · exact mem_sup_right (mem_rootSubgroup.2 ⟨1, rfl⟩)
+    · exact Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨1, rfl⟩)
+    · exact Subgroup.mem_sup_right (mem_rootSubgroup.2 ⟨1, rfl⟩)
     · exact absurd rfl hij'
   have hcomm : ∀ A ∈ Q, ∀ i' ∈ ({i, j} : Finset (Fin 6)), ∀ j' ∈ ({i, j} : Finset (Fin 6)),
       ∀ hij' : i' ≠ j', A * Matrix.SpecialLinearGroup.transvection hij' 1 =
@@ -283,7 +284,7 @@ theorem centralizer_rootPair_eq_levi (N' : E6Neighbour) :
   have h1 : (posJ K).map (MulAut.conj (N'.rep K)).toMonoidHom =
       (rootSubgroup .E6 K N'.root ⊔ rootSubgroup .E6 K (-N'.root)).subgroupOf
         (adjointGroup .E6 K) := map_conj_rep_rootSL2 N'
-  rw [← h1, F4Pilot.centralizer_map_mulAut, centralizer_posJ_eq_a5Levi, map_conj_rep_a5Levi]
+  rw [← h1, centralizer_map_mulAut, centralizer_posJ_eq_a5Levi, map_conj_rep_a5Levi]
 
 theorem perfectCore_levi_inf_centralizer_eq_of_delta (hK : Nat.card K = 2)
     {A : Subgroup (adjointGroup .E6 K)} (hAJ : A ≤ posJ K) (hA : Nat.card A = Nat.card K + 1)
@@ -306,19 +307,19 @@ theorem perfectCore_levi_inf_centralizer_eq_of_delta (hK : Nat.card K = 2)
   let eM : M ≃* overlapSpan K N N' :=
     (M.equivMapOfInjective _ α.injective).trans (MulEquiv.subgroupCongr hMov)
   have hOs : IsSimpleGroup (overlapSpan K N N') := eM.symm.isSimpleGroup
-  have hOZ : center (overlapSpan K N N') = ⊥ := F4Pilot.center_eq_bot_congr eM hMZ
+  have hOZ : center (overlapSpan K N N') = ⊥ := center_eq_bot_congr eM hMZ
   have hOp : ⁅overlapSpan K N N', overlapSpan K N N'⁆ = overlapSpan K N N' := by
     rw [← hMov, ← Subgroup.map_commutator, hMp]
   refine ⟨le_antisymm ?_ ?_, hOs, hOZ⟩
   ·
     obtain ⟨hcent, -, hAD⟩ := centralizer_nonsplit_E6 hAJ hA hcyc
     have hCX : centralizer (X' : Set (adjointGroup .E6 K)) = X' ⊔ N'.levi K := by
-      rw [hX', F4Pilot.centralizer_map_mulAut, hcent, Subgroup.map_sup, map_conj_rep_a5Levi]
+      rw [hX', centralizer_map_mulAut, hcent, Subgroup.map_sup, map_conj_rep_a5Levi]
     have hX'D : X' ≤ centralizer (N'.levi K : Set (adjointGroup .E6 K)) := by
-      rw [← map_conj_rep_a5Levi N', F4Pilot.centralizer_map_mulAut]
+      rw [← map_conj_rep_a5Levi N', centralizer_map_mulAut]
       exact Subgroup.map_mono hAD
     have hX'ab : X' ≤ centralizer (X' : Set (adjointGroup .E6 K)) :=
-      F4Pilot.le_centralizer_self_of_isCyclic (F4Pilot.isCyclic_map_mulAut α' hcyc)
+      le_centralizer_self_of_isCyclic (F4Pilot.isCyclic_map_mulAut α' hcyc)
     set P := perfectCore (N.levi K ⊓ centralizer (X' : Set (adjointGroup .E6 K))) with hP
     have hPperf : ⁅P, P⁆ = P := perfectCore_perfect _
     have hPN : P ≤ N.levi K := (perfectCore_le _).trans inf_le_left
@@ -330,7 +331,7 @@ theorem perfectCore_levi_inf_centralizer_eq_of_delta (hK : Nat.card K = 2)
             ((perfectCore_le _).trans inf_le_right)
         _ ≤ N'.levi K := commutator_sup_le_of_le_centralizer hX'ab hX'D
     rw [← map_conj_rep_a5Levi N] at hPN
-    obtain ⟨P', hP'D, hP'P⟩ := F4Pilot.exists_le_map_eq_of_le_map α hPN
+    obtain ⟨P', hP'D, hP'P⟩ := exists_le_map_eq_of_le_map α hPN
     have hP'perf : ⁅P', P'⁆ = P' := by
       apply Subgroup.map_injective (f := α.toMonoidHom) α.injective
       rw [Subgroup.map_commutator, hP'P, hPperf]
@@ -341,7 +342,7 @@ theorem perfectCore_levi_inf_centralizer_eq_of_delta (hK : Nat.card K = 2)
       have h1 : P'.map α.toMonoidHom ≤ (centralizer (((rootSubgroup .E6 K (a5Root i j) ⊔
           rootSubgroup .E6 K (-a5Root i j)).subgroupOf (adjointGroup .E6 K) :
             Subgroup (adjointGroup .E6 K)) : Set (adjointGroup .E6 K))).map α.toMonoidHom := by
-        rw [← F4Pilot.centralizer_map_mulAut, map_conj_rep_rootPair hδ hw,
+        rw [← centralizer_map_mulAut, map_conj_rep_rootPair hδ hw,
           centralizer_rootPair_eq_levi, hP'P]
         exact hPN'
       exact (Subgroup.map_le_map_iff_of_injective α.injective).1 h1
@@ -352,18 +353,18 @@ theorem perfectCore_levi_inf_centralizer_eq_of_delta (hK : Nat.card K = 2)
     refine CFSG.Quasithin.le_perfectCore_of_perfect (le_inf (overlapSpan_le_levi N N') ?_) hOp
     obtain ⟨-, -, hAD⟩ := centralizer_nonsplit_E6 hAJ hA hcyc
     have hX'D : X' ≤ centralizer (N'.levi K : Set (adjointGroup .E6 K)) := by
-      rw [← map_conj_rep_a5Levi N', F4Pilot.centralizer_map_mulAut]
+      rw [← map_conj_rep_a5Levi N', centralizer_map_mulAut]
       exact Subgroup.map_mono hAD
     have hON' : overlapSpan K N N' ≤ N'.levi K :=
-      Subgroup.subgroupOf_mono _ (rootSpan_mono_E6 Set.inter_subset_right)
+      Subgroup.subgroupOf_mono _ (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twLine_rootSpan_mono Set.inter_subset_right)
     exact hON'.trans (le_centralizer_iff.1 hX'D)
 
 omit [Finite K] [CharP K 2] in
 theorem e6TwoOverlapInput_holds : E6TwoOverlapInput K := by
   intro hK A hAJ hA N N' hNN
   have hK' : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK'
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK'
+  have := finite_of_card_eq_two_pow hK'
+  have := charTwo_of_natCard_eq_two_pow hK'
   exact perfectCore_levi_inf_centralizer_eq_of_delta hK hAJ hA (deltaPair_ne N N')
     (weyl_smul_deltaPair hNN)
 

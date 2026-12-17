@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSp48NSBase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSp48Fac
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -144,14 +145,14 @@ theorem emb_mem_Vzero (hψ : ∀ x, x ∈ spT0 ↔ ψ x ∈ spT0) {s : Sp8} (hs 
 omit [Finite Y] in
 theorem Vzero_mem_normalizer (hcl : Y₀.comap (emb e) = (wrp (⊤ : Subgroup Sl28)).map ψ.toMonoidHom)
     {g : Y} (hg : g ∈ Y₀) : g ∈ Subgroup.normalizer (Vzero e ψ : Set Y) := by
-  apply mem_normalizer_of_map_conj
+  apply mem_normalizer_of_map_conj_eq_self
   rw [Vzero_eq_map, conj_map_fpsi, map_blkRange_eq (omg_wrp_top hcl hg)]
 
 omit [Finite Y] in
 theorem Vone_mem_normalizer (hcl : Y₀.comap (emb e) = (wrp (⊤ : Subgroup Sl28)).map ψ.toMonoidHom)
     {g : Y} (hg : g ∈ Y₀) (hc : g * fpsi e ψ (blk0 slZ) = fpsi e ψ (blk0 slZ) * g) :
     g ∈ Subgroup.normalizer (Vone e ψ : Set Y) := by
-  apply mem_normalizer_of_map_conj
+  apply mem_normalizer_of_map_conj_eq_self
   rw [Vone_eq_map, conj_map_fpsi]
   have hV := map_blkRange_eq (omg_wrp_top hcl hg)
   have hz : omg e ψ g (blk0 slZ) = blk0 slZ := by
@@ -164,7 +165,7 @@ omit [Finite Y] in
 theorem Vtwo_mem_normalizer (hcl : Y₀.comap (emb e) = (wrp (⊤ : Subgroup Sl28)).map ψ.toMonoidHom)
     {g : Y} (hg : g ∈ Y₀) (hc : g * fpsi e ψ (blk1 slZ) = fpsi e ψ (blk1 slZ) * g) :
     g ∈ Subgroup.normalizer (Vtwo e ψ : Set Y) := by
-  apply mem_normalizer_of_map_conj
+  apply mem_normalizer_of_map_conj_eq_self
   rw [Vtwo_eq_map, conj_map_fpsi]
   have hV := map_blkRange_eq (omg_wrp_top hcl hg)
   have hz : omg e ψ g (blk1 slZ) = blk1 slZ := by

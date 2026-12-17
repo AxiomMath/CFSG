@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3KCQPlusOne
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3Plane
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearTags
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -72,7 +74,7 @@ theorem orth3_qplus_derived_rigid
     · exfalso
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
-  have hinj := conj_injective_of_center_eq_bot_orth hcenter
+  have hinj := conj_injective_of_center_bot hcenter
   have hbot := orthogonal_inner_plane_common_centralizer_q_plus_one_of_natural3 Q hQ hT hp hp2
     hK4 hpl hpq (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)).range le_rfl A hA
     hAcard (fun α _ => hnat α)
@@ -92,7 +94,7 @@ theorem orth3_qplus_derived_rigid
     have hd' := orth3_layer_inner_le hinj a hd
     obtain ⟨n, hn, rfl⟩ := hd'
     have hgn : g n = n := hg a haA ha1 n hn
-    have h1 := mul_conj_mul_inv g n
+    have h1 := Fischer.mul_conj_mul_inv g n
     rw [hgn] at h1
     exact (mul_inv_eq_iff_eq_mul.mp h1).symm
   rw [hbot] at hmem

@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.WeylConj
 public import CFSG.Quasithin.Recognition.CertG2TwoOuter
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.LieType.Chevalley.EvenRootCommutatorG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -286,7 +288,7 @@ theorem burnsideF4c_wU_conj
         = weylElt Tag.G2 K i 1 * (a * pinnedX Tag.G2 K α c * a⁻¹) * (weylElt Tag.G2 K i 1)⁻¹ := by
           group
       _ = pinnedX Tag.G2 K (reflect Tag.G2 i β) c := by
-          rw [h]; exact nC_conj_pinnedX (τ := Tag.G2) (K := K) i hβ c
+          rw [h]; exact SeitzReduction.classListE8_weylElt_conj_pinnedX (τ := Tag.G2) (K := K) i hβ c
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc in
@@ -506,7 +508,7 @@ theorem burnsideF4c_card_le_two_mul {G : Type*} [Group G] (U R : Subgroup G) (ρ
     rw [Subgroup.relIndex_dvd_two_iff]
     by_cases hU : U ≤ R
     · exact ⟨1, U.one_mem, fun b hb => Or.inr (hU hb)⟩
-    · obtain ⟨a₀, ha₀U, ha₀R⟩ := IsConcreteLE.not_le_iff_exists.1 hU
+    · obtain ⟨a₀, ha₀U, ha₀R⟩ := not_le_iff_exists_mem_notMem.1 hU
       refine ⟨a₀⁻¹, U.inv_mem ha₀U, fun b hb => ?_⟩
       by_cases hbR : b ∈ R
       · exact Or.inr hbR
@@ -670,13 +672,13 @@ theorem burnsideF4c_commute_negr
   have hr : IsRoot Tag.G2 (-Pi.single (1 : Fin 2) 1) := isRoot_neg_single Tag.G2 (1 : Fin 2)
   have h1 : weylElt Tag.G2 K (1 : Fin 2) 1 * pinnedX Tag.G2 K ![2, 3] 1 *
       (weylElt Tag.G2 K (1 : Fin 2) 1)⁻¹ = pinnedX Tag.G2 K ![2, 3] 1 := by
-    have := nC_conj_pinnedX (τ := Tag.G2) (K := K) (1 : Fin 2) hc 1
+    have := SeitzReduction.classListE8_weylElt_conj_pinnedX (τ := Tag.G2) (K := K) (1 : Fin 2) hc 1
     have e : reflect Tag.G2 (1 : Fin 2) ![2, 3] = ![2, 3] :=
       List.ofFn_injective (by decide +kernel)
     rwa [e] at this
   have h2 : weylElt Tag.G2 K (1 : Fin 2) 1 * pinnedX Tag.G2 K (-Pi.single (1 : Fin 2) 1) y *
       (weylElt Tag.G2 K (1 : Fin 2) 1)⁻¹ = pinnedX Tag.G2 K ![0, 1] y := by
-    have := nC_conj_pinnedX (τ := Tag.G2) (K := K) (1 : Fin 2) hr y
+    have := SeitzReduction.classListE8_weylElt_conj_pinnedX (τ := Tag.G2) (K := K) (1 : Fin 2) hr y
     have e : reflect Tag.G2 (1 : Fin 2) (-Pi.single (1 : Fin 2) 1) = ![0, 1] :=
       List.ofFn_injective (by decide +kernel)
     rwa [e] at this
@@ -3232,16 +3234,6 @@ structure burnsideF4c_L2Iface (E : Type) [Group E] (M₁ M₂ : Subgroup E) : Pr
   inn2 : ∀ φ : MulAut ↥M₂, ∃ g : ↥M₂, ∀ m : ↥M₂, φ m = g * m * g⁻¹
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam in
-theorem burnsideF4c_pCoreOf_eq_self {B : Subgroup E} (hp : IsPGroup 2 ↥B) :
-    CFSG.Open.pCoreOf 2 B = B := by
-  apply le_antisymm (Subgroup.map_subtype_le _)
-  intro b hb
-  have htop : (⊤ : Subgroup ↥B) ≤ CFSG.pCore 2 ↥B := by
-    refine le_sSup ⟨⟨fun x hx g => ?_⟩, hp.of_equiv Subgroup.topEquiv.symm⟩
-    exact Subgroup.mem_top _
-  exact ⟨⟨b, hb⟩, htop (Subgroup.mem_top _), rfl⟩
-
-open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam in
 @[expose] def burnsideF4c_autOf (s w : E) (hs : s ∈ M₁ ⊓ M₂) (hw : w ∈ M₂)
     (hcomm : ∀ b ∈ M₁ ⊓ M₂, s * b * s⁻¹ = w * b * w⁻¹) :
     Amalgam.Aut (RankTwoAmalgam.ofSubgroups M₁ M₂).toAmalgam :=
@@ -3280,7 +3272,7 @@ theorem burnsideF4c_aut_ext {a b : Amalgam.Aut (RankTwoAmalgam.ofSubgroups M₁ 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam in
 theorem burnsideF4c_partA_of_iface (h : burnsideF4c_L2Iface E M₁ M₂) : burnsideF4c_F49A E M₁ M₂ := by
   obtain ⟨z, hzB, hz1, hzz, hzc, hcB, m0, hm0, hzm0⟩ := h.zdata
-  have hS : CFSG.Open.pCoreOf 2 (M₁ ⊓ M₂) = M₁ ⊓ M₂ := burnsideF4c_pCoreOf_eq_self h.pgroup
+  have hS : CFSG.Open.pCoreOf 2 (M₁ ⊓ M₂) = M₁ ⊓ M₂ := burnsideF4gG2TwoInv_pCoreOf_eq_self h.pgroup
   have hSB : ∀ s ∈ CFSG.Open.pCoreOf 2 (M₁ ⊓ M₂), s ∈ M₁ ⊓ M₂ := fun s hs => hS ▸ hs
   have hBS : ∀ s ∈ M₁ ⊓ M₂, s ∈ CFSG.Open.pCoreOf 2 (M₁ ⊓ M₂) := fun s hs => by
     rw [hS]; exact hs
@@ -3746,16 +3738,6 @@ section Pull
 variable {α β : CFSG.Quasithin.RankTwoAmalgam.{0}} {Y : Type} [Group Y]
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam in
-theorem burnsideF4c_range_comp_equiv {A B C : Type*} [Group A] [Group B] [Group C] (g : B →* C)
-    (e : A ≃* B) : (g.comp e.toMonoidHom).range = g.range := by
-  ext x
-  constructor
-  · rintro ⟨a, rfl⟩
-    exact ⟨e a, rfl⟩
-  · rintro ⟨b, rfl⟩
-    exact ⟨e.symm b, by simp⟩
-
-open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam in
 @[expose] def burnsideF4c_pull (e : α.Iso β) (c : β.Completion Y) : α.Completion Y where
   φ1 := c.φ1.comp e.φ1.toMonoidHom
   φ12 := c.φ12.comp e.φ12.toMonoidHom
@@ -3767,10 +3749,10 @@ open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam in
     show c.φ2 (e.φ2 (α.α2 g)) = c.φ12 (e.φ12 g)
     rw [← e.comm2 g]; exact c.comm2 _
   inter := by
-    rw [burnsideF4c_range_comp_equiv, burnsideF4c_range_comp_equiv, burnsideF4c_range_comp_equiv]
+    rw [range_comp_mulEquiv, range_comp_mulEquiv, range_comp_mulEquiv]
     exact c.inter
   gen := by
-    rw [burnsideF4c_range_comp_equiv, burnsideF4c_range_comp_equiv]
+    rw [range_comp_mulEquiv, range_comp_mulEquiv]
     exact c.gen
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam in
@@ -3799,8 +3781,8 @@ theorem burnsideF4c_pull_small (e : α.Iso β) (c : β.Completion Y) (m : ℕ) (
   apply hc
   rw [burnsideF4c_isLarge_iff]
   have := (burnsideF4c_isLarge_iff (burnsideF4c_pull e c) m).1 hL
-  exact (burnsideF4c_LargeGeom_congr (burnsideF4c_range_comp_equiv _ _)
-    (burnsideF4c_range_comp_equiv _ _) m).1 this
+  exact (burnsideF4c_LargeGeom_congr (range_comp_mulEquiv _ _)
+    (range_comp_mulEquiv _ _) m).1 this
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam in
 theorem burnsideF4c_pull_equiv {Y' : Type} [Group Y'] (e : α.Iso β) {c : β.Completion Y}
@@ -3934,38 +3916,6 @@ theorem burnsideF4c_marking {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
       exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
   all_goals exact absurd hk (by decide)
 
-
-open CFSG.ASVolI.ChF.ClassicalRoots in
-theorem burnsideF4c_mem_rawStabilizer {index : Type} [Fintype index] [DecidableEq index]
-    {K : Type} [Field K] (space : Set (index → K)) (g : GL index K) :
-    g ∈ rawStabilizer space ↔
-      ∀ vector : index → K, (g : Matrix index index K).mulVec vector ∈ space ↔ vector ∈ space := by
-  let S : Subgroup (GL index K) :=
-    { carrier := {actor | ∀ vector : index → K,
-        (actor : Matrix index index K).mulVec vector ∈ space ↔ vector ∈ space}
-      one_mem' := by
-        intro vector
-        simp
-      mul_mem' := by
-        intro a b ha hb vector
-        have h1 := ha ((b : Matrix index index K).mulVec vector)
-        have h2 := hb vector
-        rw [Units.val_mul, ← Matrix.mulVec_mulVec]
-        exact h1.trans h2
-      inv_mem' := by
-        intro a ha vector
-        have h1 := ha (((a⁻¹ : GL index K) : Matrix index index K).mulVec vector)
-        rw [Matrix.mulVec_mulVec, Units.mul_inv, Matrix.one_mulVec] at h1
-        exact h1.symm }
-  have hS : rawStabilizer space = S := Subgroup.closure_eq S
-  rw [hS]
-  exact Iff.rfl
-
-open CFSG.ASVolI.ChF.ClassicalRoots in
-theorem burnsideF4c_image_one {index : Type} [Fintype index] [DecidableEq index] {K : Type}
-    [Field K] (S : Set (index → K)) :
-    (fun vector => ((1 : GL index K) : Matrix index index K).mulVec vector) '' S = S := by
-  simp
 
 open CFSG.ASVolI.ChF.ClassicalRoots in
 theorem burnsideF4c_flag_one {K : Type} [Field K] (A : GL (Fin 3) K) :

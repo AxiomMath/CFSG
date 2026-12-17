@@ -5,6 +5,7 @@ import CFSG.Certificates.Kernel.Spor.LevelTrSound
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 import CFSG.Certificates.Kernel.Spor.HexText
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.GetElem
 
 public section
 
@@ -42,9 +43,6 @@ theorem levelTr_sound {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
     rw [← getElem!_pos _ x h1, ← getElem!_pos _ x h2, R ⟨x, hx⟩]
     exact (Q ⟨x, hx⟩).symm
 
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 private theorem run_cons (w : Nat) (ch : Char) (cs : List Char) (L : List Nat) (t v : Nat) :
     hexTabRun w (ch :: cs) L t v = strictB (hexV (Char.toNat ch)) (fun h =>
       bIf(Nat.blt h (nat_lit 16), strictB (Nat.add (Nat.mul v (nat_lit 16)) h) (fun v' =>
@@ -63,15 +61,12 @@ private theorem numA_cons (ch : Char) (cs : List Char) :
     rw [Nat.pow_succ]
     ring
 
-private theorem getElem!_drop' (cs : List Char) (m k : Nat) : (cs.drop m)[k]! = cs[m + k]! := by
-  simp only [getElem!_def, List.getElem?_drop]
-
 private theorem numA_drop' (cs : List Char) (m o : Nat) :
     ∀ c, numA (cs.drop m) o c = numA cs (m + o) c
   | 0 => rfl
   | c + 1 => by
     simp only [numA]
-    rw [numA_drop' cs m o c, getElem!_drop', Nat.add_assoc]
+    rw [numA_drop' cs m o c, getElem!_drop, Nat.add_assoc]
 
 private theorem entry (w x : Nat) (xs : List Nat) : ∀ (cs : List Char) (t v : Nat), t < w →
     hexTabRun w cs (x :: xs) t v = true →
@@ -82,11 +77,11 @@ private theorem entry (w x : Nat) (xs : List Nat) : ∀ (cs : List Char) (t v : 
     revert h
     cases Nat.beq t 0 <;> simp
   | ch :: cs, t, v, ht, h => by
-    rw [run_cons, strictB_eq'] at h
+    rw [run_cons, Raw.strictB_eq] at h
     cases hb : Nat.blt (hexV (Char.toNat ch)) 16
     · rw [hb] at h
       exact absurd h Bool.false_ne_true
-    simp only [hb, strictB_eq'] at h
+    simp only [hb, Raw.strictB_eq] at h
     have hb' : hexV (Char.toNat ch) < 16 := Nat.blt_eq.mp hb
     cases he : Nat.beq (Nat.succ t) w
     · simp only [he] at h
@@ -123,11 +118,11 @@ private theorem run_nil (w : Nat) : ∀ (cs : List Char) (t v : Nat), t < w →
     hexTabRun w cs [] t v = true → cs = []
   | [], _, _, _, _ => rfl
   | ch :: cs, t, v, ht, h => by
-    rw [run_cons, strictB_eq'] at h
+    rw [run_cons, Raw.strictB_eq] at h
     cases hb : Nat.blt (hexV (Char.toNat ch)) 16
     · rw [hb] at h
       exact absurd h Bool.false_ne_true
-    simp only [hb, strictB_eq'] at h
+    simp only [hb, Raw.strictB_eq] at h
     cases he : Nat.beq (Nat.succ t) w
     · simp only [he] at h
       have hne : t + 1 ≠ w := Nat.ne_of_beq_eq_false he
@@ -155,7 +150,7 @@ private theorem table (w : Nat) (hw : 0 < w) : ∀ (L : List Nat) (cs : List Cha
     · by_cases hkw : k < w
       · exact h2 k hkw
       · have := g2 (k - w) (by omega)
-        rwa [getElem!_drop', Nat.add_sub_cancel' (by omega)] at this
+        rwa [getElem!_drop, Nat.add_sub_cancel' (by omega)] at this
     · cases j with
       | zero => simpa [Nat.zero_mul] using h3.symm
       | succ j =>

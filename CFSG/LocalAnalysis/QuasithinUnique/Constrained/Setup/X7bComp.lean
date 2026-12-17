@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bTwist
+import CFSG.Mathlib.Data.Multiset.Fintype
 
 public section
 
@@ -124,23 +125,6 @@ theorem fixedCodim_congr {M' : Type} [AddCommGroup M'] [Module k M'] [Module R M
     LinearEquiv.finrank_eq (LinearEquiv.ofSubmodules (e.restrictScalars k) _ _ hmap)
   rw [e1, e2]
 
-theorem fin_telescope_le {n : ℕ} (f : Fin (n + 1) → ℕ) (a : Fin n → ℕ)
-    (h : ∀ i : Fin n, f i.castSucc + a i ≤ f i.succ) : f 0 + ∑ i, a i ≤ f (Fin.last n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    show f 0 + ∑ i : Fin (n + 1), a i ≤ f (Fin.last (n + 1))
-    have h' := ih (fun i => f i.castSucc) (fun i => a i.castSucc) fun i => by
-      have := h i.castSucc
-      rw [Fin.succ_castSucc] at this
-      exact this
-    rw [Fin.castSucc_zero] at h'
-    rw [Fin.sum_univ_castSucc, ← add_assoc]
-    have := h (Fin.last n)
-    rw [Fin.succ_last] at this
-    have this' : f (Fin.last n).castSucc + a (Fin.last n) ≤ f (Fin.last (n + 1)) := this
-    omega
-
 theorem sum_fixedCodim_factor_le [Module.Finite k M] (S : Set R)
     (s : CompositionSeries (Submodule R M)) (h₁ : s.head = ⊥) (h₂ : s.last = ⊤) :
     ∑ i : Fin s.length,
@@ -159,7 +143,7 @@ theorem sum_fixedCodim_factor_le [Module.Finite k M] (S : Set R)
       fixedCodim_congr k S (Submodule.comapSubtypeEquivOfLe hle)
     rw [h2] at h1
     exact h1
-  have h := fin_telescope_le c _ hstep
+  have h := telescope_le c _ hstep
   have h0 : c 0 = 0 := by
     have hb : s 0 = ⊥ := h₁
     have : Subsingleton ↥(s 0) := by rw [hb]; infer_instance

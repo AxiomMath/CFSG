@@ -6,8 +6,6 @@ public import CFSG.GroupTheory.ABGDGroups.LinearOddCyclic
 public import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.GroupTheory.ABGDGroups.WreathedDGroups
 public import Certificates.Certificate7
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -22,6 +20,9 @@ public import Certificates.Certificate43
 public import Certificates.Certificate44
 public import CFSG.LocalAnalysis.ABGTheoremB.Facts
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusSetting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public noncomputable section
 
@@ -40,14 +41,6 @@ private def a7g₂ : A₇ := ⟨Equiv.swap (0 : Fin 7) 4 * Equiv.swap 1 5, by si
 
 private def a7c : Fin 3 → A₇ := ![a7a, a7g₁ * a7a * a7g₁⁻¹, a7g₂ * a7a * a7g₂⁻¹]
 
-private theorem pow_three_eq_one_of_odd {M : Type*} [Monoid M] {x : M} (hx : Odd (orderOf x))
-    (h12 : x ^ 12 = 1) : x ^ 3 = 1 := by
-  have hdvd : orderOf x ∣ 3 * 4 := orderOf_dvd_of_pow_eq_one h12
-  have hcop : Nat.Coprime (orderOf x) 4 := by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact (Nat.coprime_two_right.mpr hx).pow_right 2
-  exact orderOf_dvd_iff_pow_eq_one.mp (hcop.dvd_of_dvd_mul_right hdvd)
-
 private theorem a7S_involution_cases {v : A₇} (hv : v ∈ a7S) (hv1 : v ≠ 1) (hv2 : v ^ 2 = 1) :
     v = a7t ∨ v = a7u ∨ v = a7t * a7u ∨ v = a7g₁ * a7t * a7g₁⁻¹ ∨ v = a7g₂ * a7t * a7g₂⁻¹ := by
   change v = 1 ∨ v = a7v ∨ v = a7v ^ 2 ∨ v = a7v ^ 3 ∨ v = a7s ∨ v = a7s * a7v ∨
@@ -62,28 +55,6 @@ private theorem a7S_involution_cases {v : A₇} (hv : v ∈ a7S) (hv1 : v ≠ 1)
   · right; right; right; right; decide +kernel
   · right; right; left; decide +kernel
 
-private theorem eq_of_commute_conj_a7t {g x : A₇} (hx : Odd (orderOf x))
-    (hc : x * (g * a7t * g⁻¹) = g * a7t * g⁻¹ * x) :
-    x = 1 ∨ x = g * a7a * g⁻¹ ∨ x = (g * a7a * g⁻¹) ^ 2 := by
-  set y := g⁻¹ * x * g with hy
-  have hxy : x = g * y * g⁻¹ := by rw [hy]; group
-  have hyc : y * a7t = a7t * y := by
-    rw [hy]
-    calc g⁻¹ * x * g * a7t = g⁻¹ * (x * (g * a7t * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * a7t * g⁻¹ * x) * g := by rw [hc]
-      _ = a7t * (g⁻¹ * x * g) := by group
-  have hyo : orderOf y = orderOf x := by
-    rw [hy, show g⁻¹ * x * g = MulAut.conj g⁻¹ x by simp, MulEquiv.orderOf_eq]
-  obtain ⟨h12, h3⟩ := (aSeven_centralizer_involution_a7V_certificate y).1 hyc
-  rcases h3 (pow_three_eq_one_of_odd (hyo ▸ hx) h12) with h | h | h
-  · left
-    rw [hxy, h]
-    group
-  · right; left
-    rw [hxy, h]
-  · right; right
-    rw [hxy, h, conj_pow]
-
 private theorem exists_index_of_involution {v : A₇} (hv : v ∈ a7S) (hv1 : v ≠ 1)
     (hv2 : v ^ 2 = 1) :
     ∃ i : Fin 3, ∀ x : A₇, x * v = v * x → Odd (orderOf x) →
@@ -91,13 +62,13 @@ private theorem exists_index_of_involution {v : A₇} (hv : v ∈ a7S) (hv1 : v 
   have hcert := aSeven_centralizer_involution_a7V_certificate
   rcases a7S_involution_cases hv hv1 hv2 with rfl | rfl | rfl | rfl | rfl
   · exact ⟨0, fun x hc hx => ((hcert x).1 hc).2
-      (pow_three_eq_one_of_odd hx ((hcert x).1 hc).1)⟩
+      (dq7_pow_three_eq_one_of_odd hx ((hcert x).1 hc).1)⟩
   · exact ⟨0, fun x hc hx => ((hcert x).2.1 hc).2
-      (pow_three_eq_one_of_odd hx ((hcert x).2.1 hc).1)⟩
+      (dq7_pow_three_eq_one_of_odd hx ((hcert x).2.1 hc).1)⟩
   · exact ⟨0, fun x hc hx => ((hcert x).2.2 hc).2
-      (pow_three_eq_one_of_odd hx ((hcert x).2.2 hc).1)⟩
-  · exact ⟨1, fun x hc hx => eq_of_commute_conj_a7t hx hc⟩
-  · exact ⟨2, fun x hc hx => eq_of_commute_conj_a7t hx hc⟩
+      (dq7_pow_three_eq_one_of_odd hx ((hcert x).2.2 hc).1)⟩
+  · exact ⟨1, fun x hc hx => ABGDGroups.eq_of_commute_conj_a7t hx hc⟩
+  · exact ⟨2, fun x hc hx => ABGDGroups.eq_of_commute_conj_a7t hx hc⟩
 
 private theorem a7c_pair_certificate : ∀ i j : Fin 3, i ≠ j →
     (a7c i * (a7c j * a7c i * (a7c j)⁻¹)) ^ 2 = 1 ∧ a7c i * (a7c j * a7c i * (a7c j)⁻¹) ≠ 1 := by
@@ -182,7 +153,7 @@ theorem aSeven_exists_le_centralizer_of_kleinFour {H : Type} [Group H] [Finite H
     {T K : Subgroup H} (hT : IsKleinFour T) (hK : Odd (Nat.card K))
     (hKT : T ≤ Subgroup.normalizer (K : Set H)) :
     ∃ v ∈ T, v ≠ 1 ∧ K ≤ Subgroup.centralizer ({v} : Set H) := by
-  obtain ⟨S, hTS⟩ := (isPGroup_two_of_isKleinFour hT).exists_le_sylow
+  obtain ⟨S, hTS⟩ := (isPGroup_two hT).exists_le_sylow
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_aSeven_map_sylow_eq e S
   have hT' : IsKleinFour (T.map φ.toMonoidHom) :=
     isKleinFour_map_of_inf_ker_eq_bot _ hT (by
@@ -239,9 +210,9 @@ theorem dGroup_exists_commutator_mem_oddCore (hH : IsDGroup H) {T : Subgroup H}
     rw [QuotientGroup.ker_mk']
     apply (Subgroup.disjoint_of_coprime_natCard _).eq_bot
     rw [hT.card_four, show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact (Nat.coprime_two_left.mpr (odd_card_oddCore H)).pow_left 2
+    exact (Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)).pow_left 2
   obtain ⟨_, ⟨t, htT, rfl⟩, ht1, hYt⟩ := dGroup_exists_le_centralizer_of_oddCore_eq_bot
-    (isDGroup_quotient_oddCore hH) (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot H)
+    (isDGroup_quotient_oddCore hH) (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot H)
     (isKleinFour_map_of_inf_ker_eq_bot π hT hTπ)
     ((Subgroup.map_mono hYT).trans (Subgroup.le_normalizer_map π))
     (hY.of_dvd_nat (Subgroup.card_map_dvd Y π))

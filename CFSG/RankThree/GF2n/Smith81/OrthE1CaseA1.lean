@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.OrthE1Small
 public import CFSG.RankThree.GF2n.Smith81.OrthE1KFLinear
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Ct
 public import CFSG.RankThree.GF2n.Smith81.OrthE1LemmaC
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -59,7 +60,7 @@ theorem coordMat_sub {V : Type} [AddCommGroup V] [Module K V] (c : V ≃ₗ[K] (
 theorem coordMat_rank {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     (c : V ≃ₗ[K] (ι → K)) (α : V →ₗ[K] V) :
     (coordMat c α).rank = Module.finrank K (LinearMap.range α) := by
-  unfold Matrix.rank
+  rw [← Matrix.finrank_range_mulVecLin]
   have h : (coordMat c α).mulVecLin =
       (c : V →ₗ[K] (ι → K)).comp (α.comp (c.symm : (ι → K) →ₗ[K] V)) := by
     apply LinearMap.ext
@@ -247,26 +248,10 @@ end Transport
 
 section Forms
 
-theorem statedQuadPlus_hom {K : Type} [Field K] (n : ℕ) (a : K) (v : Fin n ⊕ Fin n → K) :
-    StatedQuadPlus n K (a • v) = a ^ 2 * StatedQuadPlus n K v := by
-  simp only [StatedQuadPlus, Pi.smul_apply, smul_eq_mul,
-    Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  ring
-
 theorem statedQuadPlus_nz (K : Type) [Field K] :
     ∃ v : Fin 2 ⊕ Fin 2 → K, StatedQuadPlus 2 K v ≠ 0 := by
   refine ⟨fun j => if j = Sum.inl 0 ∨ j = Sum.inr 0 then 1 else 0, ?_⟩
   simp [StatedQuadPlus]
-
-theorem statedQuadMinus_hom {K : Type} [Field K] (n : ℕ) (b c : K) (a : K)
-    (v : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → K) :
-    StatedQuadMinus n K b c (a • v) = a ^ 2 * StatedQuadMinus n K b c v := by
-  simp only [StatedQuadMinus, Pi.smul_apply, smul_eq_mul]
-  have : ∀ i : Fin (n - 1), a * v (Sum.inl i) * (a * v (Sum.inr (Sum.inl i))) =
-      a ^ 2 * (v (Sum.inl i) * v (Sum.inr (Sum.inl i))) := fun i => by ring
-  rw [Finset.sum_congr rfl fun i _ => this i, ← Finset.mul_sum]
-  ring
 
 theorem statedQuadMinus_nz {K : Type} [Field K] (b c : K) :
     ∃ v : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → K, StatedQuadMinus 2 K b c v ≠ 0 := by
@@ -469,14 +454,6 @@ open CFSG.RankThree.GF2n.Stroth80
 variable {G : Type} [Group G] [Finite G]
   {M Q Z B : Subgroup G} {t : G}
 
-omit [Finite G] in
-theorem xpre_le_Rt (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B) :
-    E1Xpre M Q B t ≤ Rt M (LB M Q B) t := by
-  unfold E1Xpre
-  refine sup_le (Subgroup.commutator_le.mpr fun x hx y hy => ?_) (hc.Q_le_Rt ht)
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
-
 theorem normX_of_ct (hH : E1Hyp M Q Z B t) {c z : G} (hc : c ∈ E1Ct hH.ctx t)
     (hz : z ∈ E1Xpre M Q B t) : c * z * c⁻¹ ∈ E1Xpre M Q B t := by
   have hcinv : c⁻¹ ∈ E1Ct hH.ctx t := inv_mem hc
@@ -541,9 +518,9 @@ theorem heart_sub (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
   have htQ : t ∉ Q := hH.notQ
   have hQn : M ≤ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2
   have hRH0 : Rt M (LB M Q B) t ≤ H0 M Z := hc.Rt_le_H0 t
-  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M _ t
+  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M _ t
   have hQR : Q ≤ Rt M (LB M Q B) t := hc.Q_le_Rt htL
-  have hXR : E1Xpre M Q B t ≤ Rt M (LB M Q B) t := xpre_le_Rt hc htL
+  have hXR : E1Xpre M Q B t ≤ Rt M (LB M Q B) t := NtLine.xpre_le_rt hc htL
   have hNH : Nt M (LB M Q B) t ≤ H0 M Z := hNR.trans hRH0
   have htN : t ∈ Nt M (LB M Q B) t := tMemNt_aux hH
   have hH0M : ∀ c ∈ H0 M Z, c ∈ M := fun c hcH => (Subgroup.mem_inf.mp hcH).1
@@ -710,7 +687,7 @@ theorem heart_sub (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
     rw [hφh_fix v hv] at h1'
     rw [map_sub, LinearMap.sub_apply, h1', sub_self]
   have hγfix : ∀ v ∈ V, (φh : AM.S.E →ₗ[AM.K] AM.S.E) v - v = 0 := fun v hv => by
-    rw [LinearEquiv.coe_coe, hφh_fix v hv, sub_self]
+    rw [LinearEquiv.coe_toLinearMap, hφh_fix v hv, sub_self]
   have hφc : ∀ g ∈ AM.actImage (E1Xpre M Q B t), φh * g = g * φh := by
     intro g hg
     obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hg
@@ -745,7 +722,7 @@ theorem heart_sub (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
     have h' : φh ((g : AM.S.E ≃ₗ[AM.K] AM.S.E) e) = (g : AM.S.E ≃ₗ[AM.K] AM.S.E) (φh e) := by
       have hc' := congrArg (fun f : AM.S.E ≃ₗ[AM.K] AM.S.E => f e) (hφc g g.2)
       simpa [mul_apply_eq_comp] using hc'
-    simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_sub, h']
+    simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, map_sub, h']
   have hβcomm : ∀ g : ↥(AM.actImage (E1Xpre M Q B t)), ∀ e : AM.S.E,
       β ((g : AM.S.E ≃ₗ[AM.K] AM.S.E) e) = (g : AM.S.E ≃ₗ[AM.K] AM.S.E) (β e) := by
     intro g e
@@ -806,10 +783,10 @@ theorem L_sylow_props (hH : E1Hyp M Q Z B t) (hSplit : RtSplitStatement) :
     norm_num at hq4
   have hpos : 0 < Nat.card Z := Nat.card_pos
   have htL : t ∈ LB M Q B := hH.mem
-  have hQ2 : IsPGroup 2 Q := isPGroup_Q' hc.hyp
+  have hQ2 : IsPGroup 2 Q := Stroth80.isPGroup_Q hc.hyp
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hQ2
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt _ htL
-  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M _ t
+  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M _ t
   have hRnorm : Rt M (LB M Q B) t ≤ Subgroup.normalizer (Nt M (LB M Q B) t : Set G) :=
     rt_le_normalizer_nt M _ t
   have hQN : Q ≤ Nt M (LB M Q B) t := smith23E1_Q_le_Nt hc htL
@@ -822,7 +799,7 @@ theorem L_sylow_props (hH : E1Hyp M Q Z B t) (hSplit : RtSplitStatement) :
   have hEN : LB M Q B ⊓ E1Xpre M Q B t ≤ Subgroup.normalizer (Nt M (LB M Q B) t : Set G) :=
     fun x hx => hRnorm (hLR (Subgroup.mem_inf.mp hx).1)
   have hLcard : Nat.card (LB M Q B) = Nat.card Q * Nat.card Z ^ 3 := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hEN
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hEN
     rw [← hLsup, hNLX, hNcard, hLX] at h1
     have hQpos : 0 < Nat.card Q := Nat.card_pos
     apply Nat.eq_of_mul_eq_mul_right hQpos
@@ -895,7 +872,7 @@ theorem caseA_forward (hH : E1Hyp M Q Z B t) (hSplit : RtSplitStatement) (hA : E
   have hc : Ctx M Q Z B := hH.ctx
   have hxM : x ∈ M := (Subgroup.mem_inf.mp (Lgen_le_H0 hc hx)).1
   have hQn : M ≤ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2
-  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M _ t
+  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M _ t
   have hRnorm : Rt M (LB M Q B) t ≤ Subgroup.normalizer (Nt M (LB M Q B) t : Set G) :=
     rt_le_normalizer_nt M _ t
   have hTsq : ∀ y ∈ conjSubgroup x (Nt M (LB M Q B) t), y ^ 2 ∈ Q := by
@@ -908,7 +885,7 @@ theorem caseA_forward (hH : E1Hyp M Q Z B t) (hSplit : RtSplitStatement) (hA : E
     exact (Subgroup.mem_normalizer_iff.mp (hQn hxM) _).mp (hNsq _ hn)
   have hTpg : IsPGroup 2 ((conjSubgroup x (Nt M (LB M Q B) t)).subgroupOf
       (Rt M (LB M Q B) t)) :=
-    isPGroup_subgroupOf_of_sq (isPGroup_Q' hc.hyp) _ _ hTsq
+    isPGroup_subgroupOf_of_sq (Stroth80.isPGroup_Q hc.hyp) _ _ hTsq
   obtain ⟨P, hPle⟩ := hTpg.exists_le_sylow
   obtain ⟨hLpg, hLidx⟩ := L_sylow_props hH hSplit
   obtain ⟨c, hc'⟩ := exists_conj_of_sylow2 (P : Subgroup (Rt M (LB M Q B) t))
@@ -951,7 +928,7 @@ theorem caseA_forward (hH : E1Hyp M Q Z B t) (hSplit : RtSplitStatement) (hA : E
     have h2 := (Subgroup.mem_normalizer_iff.mp hcinv _).mp h1
     have e3 : (c : G)⁻¹ * ((c : G) * y * (c : G)⁻¹) * ((c : G)⁻¹)⁻¹ = y := by group
     rwa [e3] at h2
-  exact Subgroup.eq_of_le_of_card_ge hTN (le_of_eq (card_conjSubgroup x _).symm)
+  exact Subgroup.eq_of_le_of_card_ge hTN (le_of_eq (Stroth80.natCard_conjSubgroup x _).symm)
 
 end Final
 
@@ -987,7 +964,7 @@ theorem caseA1_core (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z) (hA : E1Case
   have htL : t ∈ LB M Q B := hH.mem
   have htQ : t ∉ Q := hH.notQ
   have htN : t ∈ Nt M (LB M Q B) t := tMemNt_aux hH
-  have htH : t ∈ H0 M Z := ((orthE1_Nt_le_Rt M _ t).trans (hc.Rt_le_H0 t)) htN
+  have htH : t ∈ H0 M Z := ((SubCfg.Nt_le_Rt M _ t).trans (hc.Rt_le_H0 t)) htN
   have hrange : LinearMap.range β = AM.Vsp hc t :=
     beta_range_eq (S := AM.S) (AM.Vsp hc t) β hβ hE8 hdim
   obtain ⟨ct, hct⟩ := hNx ⟨t, htH⟩ htN
@@ -1109,7 +1086,7 @@ theorem caseA1_of (hNK : E1NaturalKStatement) (hCt : CtStructureStatement)
           (∃ v : ι → AM.K, f v ≠ 0) ∧
           NormalizerOmegaFor AM.K f ∧ DicksonNatFor AM.K f :=
         ⟨Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2, inferInstance, inferInstance,
-          StatedQuadMinus 2 AM.K b c', c, hact, statedQuadMinus_hom 2 b c',
+          StatedQuadMinus 2 AM.K b c', c, hact, LocalAnalysis.RankFourTheoremC.quadMinus_smul 2 b c',
           statedQuadMinus_nz b c', (normalizerOmega_holds AM.K hK4).2 b c' hb,
           (hKFd AM.K hK4).2 b c' hb⟩
       exact caseA1_core hH AM hA hSplit hRC β hβ hRβ hNx hsurj hNsq hE8 hTS hdim hPΩ hEven

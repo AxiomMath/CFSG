@@ -41,8 +41,8 @@ theorem step166ThetaDCommK_of_beta
   have hLBperf : Group.IsPerfect ↥LB := by
     rw [hLBdef, Ctr166.lB_closure_eq_residual h hJ hdA hd1 hdc]
     exact Item148HJ.residual_isPerfect L d
-  have hΘs : Group.IsSolvable ↥Θ := (Sec6.theta_solvable_and_not_dvd K).1
-  have hΘ3 : ¬ 3 ∣ Nat.card ↥Θ := (Sec6.theta_solvable_and_not_dvd K).2
+  have hΘs : Group.IsSolvable ↥Θ := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).1
+  have hΘ3 : ¬ 3 ∣ Nat.card ↥Θ := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).2
   have hΘK : Θ ≤ K := Sec6.theta_le K
   have hKΘ : K ≤ Subgroup.normalizer (Θ : Set G) := Sec6.le_normalizer_theta K
   have hΘd : Θ ≤ Subgroup.centralizer ({d} : Set G) :=
@@ -51,7 +51,7 @@ theorem step166ThetaDCommK_of_beta
     have hle : CFSG.Open.pCoreOf 2 Θ ≤ CFSG.Open.pCoreOf 2 K :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 Θ).trans hΘK)
-        (hKΘ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+        (hKΘ.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
           (CFSG.pCore 2 ↥Θ)))
         ((CFSG.pCore_isPGroup (p := 2) (G := ↥Θ)).map Θ.subtype)
     rw [hO2] at hle
@@ -122,9 +122,9 @@ theorem step166ThetaDCommK_of_beta
   have hPΘ : P ≤ Θ := CFSG.LieType.BorelTits.pCoreOf_le r Θ
   have hHP : P ⊔ LB ⊔ A ≤ Subgroup.normalizer (P : Set G) :=
     sup_le (sup_le Subgroup.le_normalizer
-      (hJΘ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (hJΘ.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore r ↥Θ))))
-      (hAΘ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (hAΘ.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore r ↥Θ)))
   have hPM : ⁅M, P⁆ ≤ N :=
     CFSG.GroupTheory.commutator_le_of_chief_of_isPGroup hP (le_sup_left.trans le_sup_left) hHP

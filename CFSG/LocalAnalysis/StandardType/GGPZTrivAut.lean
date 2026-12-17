@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNormalClosure
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -41,7 +42,7 @@ theorem ggPZ_automizer_le_of_eq_mul {G : Type} [Group G] [Finite G] {p : ℕ} [F
   have hNJcent : N ⊓ J ≤ Subgroup.centralizer (J : Set G) := by
     have hJnorm : J ≤ Subgroup.normalizer ((N ⊓ J : Subgroup G) : Set G) := by
       intro j hj
-      exact mem_normalizer_inf (hNY (hJY hj)) (Subgroup.le_normalizer hj)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hNY (hJY hj)) (Subgroup.le_normalizer hj)
     have hJq' : CFSG.Assembly.IsQuasisimple ↥J :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥J).mpr hJq
     rcases ggLe_center_or_eq_of_normalized hJq' inf_le_right hJnorm with hcent | heq
@@ -284,7 +285,7 @@ theorem ggPZ_automizer_le_of_eq_mul {G : Type} [Group G] [Finite G] {p : ℕ} [F
       rw [show (MulEquiv.toMonoidHom (MulAut.conj j)) x = (MulAut.conj j) x from rfl,
         MulAut.conj_apply]
       exact hconj_mem x hx
-    exact mem_normalizer_iff_map_conj.mpr (Subgroup.eq_of_le_of_card_ge hmap
+    exact sz32b_mem_normalizer_iff_map.mpr (Subgroup.eq_of_le_of_card_ge hmap
       (Subgroup.card_map_of_injective (MulAut.conj j).injective).ge)
   have hn_cent : ∀ x ∈ E, n * x * n⁻¹ = x := by
     intro x hx

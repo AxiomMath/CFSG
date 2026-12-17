@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.Bender1970.S5.PSL2Even
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.Walter.Bender1970.S4.ComponentTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -153,7 +155,7 @@ theorem exists_torus_of_isComponentOf {H K : Subgroup G} (hHA : IsAStar H)
       have : (⟨x, hx⟩ : K) ∈ Y.subgroupOf K := h1 ▸ Subgroup.mem_top _
       exact this
     ·
-      refine mem_normalizer_of_conj_mem' fun y hy => ?_
+      refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
       obtain ⟨y', hy', rfl⟩ := hy
       exact ⟨x * y' * x⁻¹, (Subgroup.mem_normalizer_iff.mp hx y').mp hy', rfl⟩
 
@@ -214,7 +216,7 @@ theorem le_componentLayerOf_of_le_generalizedFittingSubgroupOf {A P : Subgroup G
   set F' := (CFSG.fittingSubgroupOf A).subgroupOf W with hF'
   have : E'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hEW).mpr
     ((generalizedFittingSubgroupOf_le A).trans
-      (le_normalizer_of_isNormalIn (componentLayerOf_isNormalIn A)))
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (componentLayerOf_isNormalIn A)))
   have hsup : F' ⊔ E' = ⊤ := by
     rw [hF', hE', ← Subgroup.subgroupOf_sup hFW hEW, hWdef]
     exact Subgroup.subgroupOf_self _
@@ -224,7 +226,7 @@ theorem le_componentLayerOf_of_le_generalizedFittingSubgroupOf {A P : Subgroup G
       (Subgroup.subgroupOfEquivOfLe hP).symm.surjective
   have : Group.IsPerfect ((P.subgroupOf W).map π) := Group.IsPerfect.map _
   have hF'nil : Group.IsNilpotent F' := by
-    have := CFSG.fittingSubgroupOf_isNilpotent A
+    have := OddStandard.HigherRank.YamadaG23.litFit_nilpotent A
     exact Group.nilpotent_of_surjective (Subgroup.subgroupOfEquivOfLe hFW).symm.toMonoidHom
       (Subgroup.subgroupOfEquivOfLe hFW).symm.surjective
   have hFs : Group.IsSolvable (F'.map π) :=
@@ -247,7 +249,7 @@ theorem inf_centralizer_le_fittingSubgroupOf (A : Subgroup G) :
   rintro x ⟨hxF, hxC⟩
   have hEN : componentLayerOf A ≤ Subgroup.normalizer (CFSG.fittingSubgroupOf A : Set G) :=
     (componentLayerOf_isNormalIn A).1.trans
-      (le_normalizer_of_isNormalIn (fittingSubgroupOf_isNormalIn A))
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (fittingSubgroupOf_isNormalIn A))
   have hx : x ∈ ((CFSG.fittingSubgroupOf A ⊔ componentLayerOf A : Subgroup G) : Set G) := hxF
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hEN] at hx
   obtain ⟨a, ha, e, he, rfl⟩ := hx
@@ -266,9 +268,9 @@ omit [Finite G] in
 theorem le_oddCoreOf_of_isNormalIn {N A : Subgroup G} (hN : IsNormalIn N A)
     (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf A := by
   have hNn : (N.subgroupOf A).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hN.1).mpr (le_normalizer_of_isNormalIn hN)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hN.1).mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local hN)
   have hcop : Nat.Coprime 2 (Nat.card (N.subgroupOf A)) := by
-    rw [natCard_subgroupOf_of_le hN.1]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hN.1]
     exact Nat.coprime_two_left.mpr hodd
   have hle : N.subgroupOf A ≤ CFSG.pPrimeCore 2 A := le_sSup ⟨hNn, hcop⟩
   intro x hx

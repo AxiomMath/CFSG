@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CentralSL2Abelianization
 public import CFSG.CharacterTheory.Wreathed.OddFieldFixedTorusDerivedCentralizerSupport
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -30,26 +32,11 @@ theorem weyl_apply_10 : ((weyl F : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2
 theorem weyl_apply_11 : ((weyl F : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 1 1 =
     0 := by simp [weyl]
 
-theorem SL_coe_inv (A : SpecialLinearGroup (Fin 2) F) :
-    ((A⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-      adjugate (A : Matrix (Fin 2) (Fin 2) F) :=
-  rfl
-
-theorem mul_apply_two (A B : Matrix (Fin 2) (Fin 2) F) (i j : Fin 2) :
-    (A * B) i j = A i 0 * B 0 j + A i 1 * B 1 j := by
-  rw [Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem weyl_mul_weyl :
     (weyl F : Matrix (Fin 2) (Fin 2) F) * (weyl F : Matrix (Fin 2) (Fin 2) F) = -1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [mul_apply_two, weyl_apply_00, weyl_apply_01, weyl_apply_10, weyl_apply_11]
-
-theorem minusIdentity_coe :
-    ((minusIdentity F : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = -1 := by
-  rw [minusIdentity_matrix]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 theorem mul_weyl_of_conj {X : SpecialLinearGroup (Fin 2) F}
     (hX : X * weyl F * X⁻¹ = minusIdentity F * weyl F) :
@@ -59,7 +46,7 @@ theorem mul_weyl_of_conj {X : SpecialLinearGroup (Fin 2) F}
       ((minusIdentity F * weyl F * X : SpecialLinearGroup (Fin 2) F) :
         Matrix (Fin 2) (Fin 2) F) := by
     rw [mul_inv_eq_iff_eq_mul.mp hX]
-  rw [SL_coe_mul, SL_coe_mul, SL_coe_mul, minusIdentity_coe] at h
+  rw [SL_coe_mul, SL_coe_mul, SL_coe_mul, CentralSL2.minusIdentity_val] at h
   rw [h, neg_one_mul, neg_mul]
 
 theorem entries_of_conj {X : SpecialLinearGroup (Fin 2) F}
@@ -101,7 +88,7 @@ theorem conj_eq_inv_of_mem_torus {X : SpecialLinearGroup (Fin 2) F}
   obtain ⟨h1, h2⟩ := entries_of_conj hX
   obtain ⟨k1, k2⟩ := (mem_torus_coord_iff Z).mp hZ
   apply SL_ext
-  rw [SL_coe_mul, SL_coe_mul, SL_coe_inv, adjugate_fin_two]
+  rw [SL_coe_mul, SL_coe_mul, SL_inv_coe, adjugate_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [mul_apply_two, h1, h2, k1, k2] <;> ring
 

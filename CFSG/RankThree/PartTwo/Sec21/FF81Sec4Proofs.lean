@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Fusion
 import CFSG.RankThree.PartTwo.Sec21.FF81Prop33
 import CFSG.RankThree.PartTwo.Sec21.FF81Prop51
 import CFSG.LocalAnalysis.StandardType.GGSixFusion
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab
 
 @[expose] public section
 
@@ -63,7 +65,7 @@ theorem ff81_4_11 : FF81_4_11 := by
     have hsub : {D | ∃ n ∈ Nor B, conjBy n (Subgroup.zpowers b) = D} ⊆ ConjLines B b := by
       rintro D ⟨n, hn, rfl⟩
       refine ⟨?_, n, rfl⟩
-      rw [conjBy_zpowers]
+      rw [S36.conjBy_zp]
       exact Subgroup.zpowers_le.mpr ((Subgroup.mem_normalizer_iff.mp hn b).mp hbB)
     have hfin : (ConjLines B b).Finite := by rw [h4.caseI.2]; exact Set.toFinite _
     refine (Set.ncard_le_ncard hsub hfin).trans ?_
@@ -140,7 +142,7 @@ theorem ff81_4_11 : FF81_4_11 := by
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr (hU _ (by
       rintro _ ⟨x, hx, rfl⟩
       exact (Subgroup.mem_normalizer_iff.mp hg x).mp (hBP hx)) (isElemAb_conjBy hB4 g))
-  obtain ⟨T, hT⟩ := CFSG.StandardType.exists_sylow_eq_map_of_normalizer_le P hNP
+  obtain ⟨T, hT⟩ := exists_sylow_eq_map_of_normalizer_le P hNP
   have h3 : padicValNat 3 (Nat.card G) = 5 := by
     have e1 := T.card_eq_multiplicity
     have e2 := P.card_eq_multiplicity
@@ -149,7 +151,7 @@ theorem ff81_4_11 : FF81_4_11 := by
         Subgroup.card_map_of_injective (Nor B).subtype_injective]
     have hf : (Nat.card (Nor B)).factorization 3 = 5 := by
       rw [hNcard, show (2 ^ 7 * 3 ^ 5 : ℕ) = 3 ^ 5 * 128 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [e3, e2, hf] at e1

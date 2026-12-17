@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUnitaryAut
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUnitaryToral
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaSL3LiftInner
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -259,9 +260,9 @@ theorem closure_fixed_eq_top_unitary_of_conj
   have hNinv : ∀ u : Fˣ, h.norm (u : F) = 1 → h.norm ((u⁻¹ : Fˣ) : F) = 1 := fun u hu => by
     rw [Units.val_inv_eq_inv_val, norm_inv_eq h, hu, inv_one]
   let t₁ : unitaryIsom3 h :=
-    ⟨GeneralLinearGroup.scalar (Fin 3) ηu⁻¹, scalar_mem_unitaryIsom3 h (hNinv ηu hNη)⟩ * B₁
+    ⟨GeneralLinearGroup.scalar (Fin 3) ηu⁻¹, ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h (hNinv ηu hNη)⟩ * B₁
   let t₂ : unitaryIsom3 h :=
-    ⟨GeneralLinearGroup.scalar (Fin 3) bu⁻¹, scalar_mem_unitaryIsom3 h (hNinv bu hNb)⟩ * B₂
+    ⟨GeneralLinearGroup.scalar (Fin 3) bu⁻¹, ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h (hNinv bu hNb)⟩ * B₂
   have ht₁ : suConj h t₁ = suConj h B₁ := by
     rw [map_mul, suConj_scalar h (hNinv ηu hNη), one_mul]
   have ht₂ : suConj h t₂ = suConj h B₂ := by

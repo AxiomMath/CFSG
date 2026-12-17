@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Split
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1432LieForkBase
 import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.OutSpOrthAux.Psp
 import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
+import CFSG.Shared.RankThree.PartOne.S11d.OutLinear
 
 public section
 

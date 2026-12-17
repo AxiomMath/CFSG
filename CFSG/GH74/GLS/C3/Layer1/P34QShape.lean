@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34Cfg
 public import CFSG.GH74.Uniqueness.SU.SU1MaxClassShape
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,27 +14,6 @@ open Subgroup
 namespace QShape
 
 variable {G : Type} [Group G]
-
-theorem cyclic_involution_unique {H : Type*} [Group H] [Finite H] [IsCyclic H] {u v : H}
-    (hu : u * u = 1) (hv : v * v = 1) (hu1 : u ≠ 1) (hv1 : v ≠ 1) : u = v := by
-  classical
-  have := Fintype.ofFinite H
-  by_contra hne
-  have hcard := IsCyclic.card_pow_eq_one_le (α := H) (n := 2) (by norm_num)
-  have hsub : ({1, u, v} : Finset H) ⊆ Finset.univ.filter (fun a : H => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl
-    · simp
-    · rw [pow_two]; exact hu
-    · rw [pow_two]; exact hv
-  have h3 : ({1, u, v} : Finset H).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hne
-    · simp [Ne.symm hu1, Ne.symm hv1]
-  have := Finset.card_le_card hsub
-  omega
 
 structure MaxData (G : Type) [Group G] (a x : G) : Prop where
   index_two : (zpowers a).index = 2
@@ -81,7 +62,7 @@ theorem invol_central [Finite G] (S : MaxData G a x) {v : G} (hv : v ∈ zpowers
   have hn := S.normal
   have hconj : g * v * g⁻¹ ∈ zpowers a := hn.conj_mem v hv g
   have key : (⟨g * v * g⁻¹, hconj⟩ : zpowers a) = ⟨v, hv⟩ := by
-    apply cyclic_involution_unique (H := zpowers a)
+    apply eq_of_mul_self_eq_one_of_isCyclic (G := zpowers a)
     · apply Subtype.ext
       show g * v * g⁻¹ * (g * v * g⁻¹) = 1
       calc g * v * g⁻¹ * (g * v * g⁻¹) = g * (v * v) * g⁻¹ := by group
@@ -502,11 +483,11 @@ theorem qshape_abstract [Finite G] {x : G} (hx2 : orderOf x = 2) (hxc : ∀ y, x
     have hcomm : ∀ y z : G, y * z = z * y := fun y z => IsMulCommutative.is_comm.comm y z
     refine ⟨?_, exists_cyclic_of_all_central x (fun q _ y => hcomm q y), ?_, ?_⟩
     · intro z₁ z₂ h1 h2 hne hz1 hz2 _ _
-      exact absurd (cyclic_involution_unique hz1 hz2 h1 h2) hne
+      exact absurd (eq_of_mul_self_eq_one_of_isCyclic hz1 hz2 h1 h2) hne
     · intro q _ hq2 hq1 hqx
-      exact absurd (cyclic_involution_unique hq2 hx_sq hq1 hx_ne) hqx
+      exact absurd (eq_of_mul_self_eq_one_of_isCyclic hq2 hx_sq hq1 hx_ne) hqx
     · intro b₁ b₂ h1 h2 h1' h2' hne _
-      exact absurd (cyclic_involution_unique h1 h2 h1' h2') hne
+      exact absurd (eq_of_mul_self_eq_one_of_isCyclic h1 h2 h1' h2') hne
   · refine ⟨fun _ _ _ _ _ _ _ _ _ => h4,
       exists_cyclic_of_all_central x (fun q _ y => hcomm q y), fun _ _ _ _ _ => h4, ?_⟩
     intro b₁ b₂ h1 _ h1' h2' hne _

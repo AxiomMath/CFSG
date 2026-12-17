@@ -21,11 +21,6 @@ theorem semiAct_one_pow {ζ : MulAut (slPi π 3 (p ^ f) K)} {y : GL (Fin 3) K}
     rw [pow_succ', MulAut.mul_apply, semiAct_one_iff.1 h, ih, pow_succ']
     group
 
-theorem scalar_conj (μ : Kˣ) (w : GL (Fin 3) K) :
-    GeneralLinearGroup.scalar (Fin 3) μ * w * (GeneralLinearGroup.scalar (Fin 3) μ)⁻¹ = w := by
-  rw [← (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar μ w).eq]
-  group
-
 theorem inv_conj_scalar (μ : Kˣ) (g : GL (Fin 3) K) :
     g⁻¹ * GeneralLinearGroup.scalar (Fin 3) μ * g = GeneralLinearGroup.scalar (Fin 3) μ := by
   have h := (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar μ g).eq
@@ -47,7 +42,7 @@ theorem mem_zpowers_conj_of_eq_pow_mul_scalar {ζ : MulAut (slPi π 3 (p ^ f) K)
           ((GeneralLinearGroup.scalar (Fin 3) μ)⁻¹ * ((x : GL (Fin 3) K) ^ e)⁻¹)
         = (x : GL (Fin 3) K) ^ e * (GeneralLinearGroup.scalar (Fin 3) μ * s *
           (GeneralLinearGroup.scalar (Fin 3) μ)⁻¹) * ((x : GL (Fin 3) K) ^ e)⁻¹ := by group
-      _ = _ := by rw [scalar_conj]
+      _ = _ := by rw [Sec13.Item138Proof.scalar_conj]
   rw [hζe, map_pow]
   exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) e
 
@@ -98,12 +93,12 @@ theorem exists_u_of_inner (hK : PiField π p f K) (hq : ModThree π (p ^ f))
       _ = s * y ^ 3 := by rw [← h]
   obtain ⟨lam, hlam⟩ := hy3
   have hc3 : (diagUnits c₀ c₁ c₂ : GL (Fin 3) K) ^ 3 = diagUnits lam lam lam := by
-    rw [← hc', ← scalar_eq_diagUnits, hlam]
+    rw [← hc', ← LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, hlam]
     have := conj_pow (a := g⁻¹) (b := y) (i := 3)
     rw [inv_inv] at this
     rw [this, ← hlam]
     exact inv_conj_scalar lam g
-  rw [diagUnits_pow, diagUnits_eq_iff] at hc3
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, diagUnits_eq_iff] at hc3
   obtain ⟨hc30, hc31, hc32⟩ := hc3
   have ht0 : (c₀ * c₂⁻¹) ^ 3 = 1 := by rw [mul_pow, inv_pow, hc30, hc32, mul_inv_cancel]
   have ht1 : (c₁ * c₀⁻¹) ^ 3 = 1 := by rw [mul_pow, inv_pow, hc31, hc30, mul_inv_cancel]
@@ -120,7 +115,7 @@ theorem exists_u_of_inner (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   simp only [map_one, mul_one, inv_one] at hcoc
   obtain ⟨e, ν, hν3, hdν⟩ := exists_pow_mul_scalar hω1 hω3 ha3 ht0 ht1 hprod
   have hSν : (GeneralLinearGroup.scalar (Fin 3) ν : GL (Fin 3) K) ∈ slPi π 3 (p ^ f) K :=
-    scalar_mem_slPi_of_pow_three hK hq hν3
+    HardMathSupport.Solomon.Coordinator.L3Model.scalar_mem_sl hK hq hν3
   have hz : (⟨_, hSν⟩ : slPi π 3 (p ^ f) K) ∈ Subgroup.center (slPi π 3 (p ^ f) K) :=
     Subgroup.mem_center_iff.mpr fun s =>
       Subtype.ext (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar ν (s : GL (Fin 3) K)).eq
@@ -140,7 +135,7 @@ theorem exists_u_of_inner (hK : PiField π p f K) (hq : ModThree π (p ^ f))
         GeneralLinearGroup.scalar (Fin 3) lam' := hcoc.symm.trans hlam'.symm
     have h1 : (diagUnits (c₀ * c₂⁻¹) (c₁ * c₀⁻¹) (c₂ * c₁⁻¹) : GL (Fin 3) K) =
         diagUnits lam' lam' lam' := by
-      rw [← scalar_eq_diagUnits]
+      rw [← LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits]
       calc (diagUnits (c₀ * c₂⁻¹) (c₁ * c₀⁻¹) (c₂ * c₁⁻¹) : GL (Fin 3) K)
           = g⁻¹ * (g * diagUnits (c₀ * c₂⁻¹) (c₁ * c₀⁻¹) (c₂ * c₁⁻¹) * g⁻¹) * g := by group
         _ = g⁻¹ * GeneralLinearGroup.scalar (Fin 3) lam' * g := by rw [h2]

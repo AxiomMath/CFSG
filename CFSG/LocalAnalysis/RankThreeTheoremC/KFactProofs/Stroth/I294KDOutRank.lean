@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.StatedDefs
 import Mathlib.GroupTheory.NoncommCoprod
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,12 +19,6 @@ open CFSG.Open (StatedScalars StatedProj)
   map_mul' s t := by
     simp only [toAdd_mul, ZMod.val_add]
     rw [← pow_eq_pow_mod _ hx, pow_add]
-
-theorem pow_three_eq_one_of_multiplicative_zmod (m : Multiplicative (ZMod 3)) : m ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul]
-  have : ((3 : ℕ) : ZMod 3) = 0 := ZMod.natCast_self 3
-  rw [this, zero_mul]
 
 theorem four_le_pRank_of_commuting_order_three {G : Type*} [Group G] [Finite G]
     (x₁ x₂ x₃ x₄ : G) (h₁ : x₁ ^ 3 = 1) (h₂ : x₂ ^ 3 = 1) (h₃ : x₃ ^ 3 = 1) (h₄ : x₄ ^ 3 = 1)

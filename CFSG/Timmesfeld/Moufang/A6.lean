@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Moufang.LinePres
 public import CFSG.Timmesfeld.Moufang.A6Check
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSixGenerators
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,7 +21,7 @@ theorem card_pres_le : Finite Pres ∧ Nat.card Pres ≤ 1080 := by
     (wi := A6Data.wi) (fs := A6Data.fs) (ft := A6Data.ft) (fo := A6Data.fo)
     (refs := A6Data.refs) (pl := A6Data.pl) (ffi := A6Data.ffi) (live := A6Data.live)
     (lineRels 2 false) A6Data.words (fun w hw => ⟨w, hw, rfl⟩)
-    (by decide +kernel) A6Data.live_zero (by norm_num) A6Data.facts_all A6Data.cover_all
+    (by decide +kernel) A6Data.live_zero (by norm_num) A6Data.facts_all CFSG.Timmesfeld.Moufang.A6Data.cover_0
   rw [A6Data.liveCount_eq] at h
   exact h
 

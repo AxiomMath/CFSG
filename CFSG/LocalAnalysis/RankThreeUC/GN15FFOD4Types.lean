@@ -10,13 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.D4
 open CFSG.Quasithin.SmithCurtis CFSG.Quasithin.SmithCurtis.Chev CFSG.Blueprint.Chevalley
   CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial CFSG.LieType.Universal.Spin
 
-theorem isSimpleRep_comp {G : Type*} [Group G] {k W : Type*} [Field k] [AddCommGroup W]
-    [Module k W] {ρ : Representation k G W} (hρ : IsSimpleRep ρ) (σ : G ≃* G) :
-    IsSimpleRep (ρ.comp σ.toMonoidHom) := by
-  refine ⟨hρ.1, fun W' hW => hρ.2 W' fun g w hw => ?_⟩
-  have h := hW (σ.symm g) w hw
-  simpa using h
-
 private theorem perm_cover : ∀ a b : Fin 4, a ∈ ({0, 1, 3} : Finset (Fin 4)) →
     b ∈ ({0, 1, 3} : Finset (Fin 4)) →
     b = a ∨ TwistTag.D4.perm.symm b = a ∨
@@ -150,7 +143,7 @@ variable (K) in
 private def trialityPerm : Equiv.Perm (Fin Tag.D4.rank) := TwistTag.D4.perm
 
 omit [CharP K 2] in
-private theorem triality_xC_mul_nC (i : Fin Tag.D4.rank) (c : K) :
+public theorem triality_xC_mul_nC (i : Fin Tag.D4.rank) (c : K) :
     triality K (xC .D4 K i c * nC .D4 K i) =
       xC .D4 K (TwistTag.D4.perm i) c * nC .D4 K (TwistTag.D4.perm i) := by
   rw [map_mul]
@@ -160,7 +153,7 @@ private theorem triality_xC_mul_nC (i : Fin Tag.D4.rank) (c : K) :
   · simp only [triality]
     exact twistC_weylElement (t := TwistTag.D4) (K := K) (σ := RingHom.id K) i
 
-private theorem heckeT_comp_triality {k W : Type*} [Field k] [AddCommGroup W] [Module k W]
+public theorem heckeT_comp_triality {k W : Type*} [Field k] [AddCommGroup W] [Module k W]
     {ρ : Representation k (adjointGroup .D4 K) W} (i : Fin Tag.D4.rank) (y : W) :
     (chevDatum .D4 K 2 hw).heckeT (ρ.comp (triality K).toMonoidHom) i y
       = (chevDatum .D4 K 2 hw).heckeT ρ (TwistTag.D4.perm i) y := by
@@ -261,7 +254,7 @@ private theorem exists_iso_of_chevType_erase {W : Type*} [AddCommGroup W] [Modul
     ∃ (β : W ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)), ∀ (g : adjointGroup .D4 K) (w : W),
       β (ρ g w) = (eta K (σ g) : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) (β w) := by
   obtain ⟨β, hβ⟩ := iso_of_isChevType (p := 2) hρ
-    (isSimpleRep_comp isSimpleRep_natRep σ) ht hσ
+    (WeakClosure81.isSimpleRep_comp_mulEquiv isSimpleRep_natRep σ) ht hσ
   exact ⟨β, fun g w => by rw [hβ g w]; rfl⟩
 
 private theorem exists_iso_of_chevType_erase2 {W : Type*} [AddCommGroup W] [Module K W]
@@ -275,7 +268,7 @@ private theorem exists_iso_of_chevType_erase2 {W : Type*} [AddCommGroup W] [Modu
       β (ρ g w) = (eta K ((triality K).trans (triality K) g) :
         (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) (β w) := by
   obtain ⟨β, hβ⟩ := iso_of_isChevType (p := 2) hρ
-    (isSimpleRep_comp (isSimpleRep_comp isSimpleRep_natRep (triality K)) (triality K)) ht hσ
+    (WeakClosure81.isSimpleRep_comp_mulEquiv (WeakClosure81.isSimpleRep_comp_mulEquiv isSimpleRep_natRep (triality K)) (triality K)) ht hσ
   exact ⟨β, fun g w => by rw [hβ g w]; rfl⟩
 
 theorem exists_iso_natRep (hK : Nat.card K = 2) {W : Type*} [AddCommGroup W] [Module K W]

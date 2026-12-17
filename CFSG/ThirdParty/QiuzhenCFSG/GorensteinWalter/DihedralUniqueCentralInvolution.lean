@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralCore
 import Mathlib.Tactic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 namespace CFSG
 end CFSG

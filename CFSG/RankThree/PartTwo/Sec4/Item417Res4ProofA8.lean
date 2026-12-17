@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofAlt
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofA8
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherLinTwo
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -68,7 +69,7 @@ theorem r_pow_spec : r8 ^ 2 * c1 8 * (r8 ^ 2)⁻¹ ≠ c1 8 ∧
       r8 ^ (k : ℕ) * c2 8 * (r8 ^ (k : ℕ))⁻¹ = s8 * c2 8 * s8⁻¹) := by
   decide +kernel
 
-theorem threeCycle_cases : ∀ v : Fin 2 → ZMod 3, (vecPerm2 8 v).support.card = 3 →
+theorem threeCycle_cases : ∀ v : Fin 2 → ZMod 3, (vecPerm2 8 v).supportFinset.card = 3 →
     ∃ i : Fin 4, vecPerm2 8 v = t4 i := by
   decide +kernel
 
@@ -77,8 +78,8 @@ theorem words_cover : ∀ i j : Fin 4, t4 j ≠ t4 i → t4 j ≠ t4 i ^ 2 →
       w8 k l * c2 8 * (w8 k l)⁻¹ = t4 j := by
   decide +kernel
 
-theorem c_spec : c2 8 ≠ c1 8 ∧ c2 8 ≠ c1 8 ^ 2 ∧ (c1 8).support.card = 3 ∧
-    (c2 8).support.card = 3 := by
+theorem c_spec : c2 8 ≠ c1 8 ∧ c2 8 ≠ c1 8 ^ 2 ∧ (c1 8).supportFinset.card = 3 ∧
+    (c2 8).supportFinset.card = 3 := by
   decide +kernel
 
 @[expose] def c1F : F08 :=
@@ -187,7 +188,7 @@ theorem mem_autIn_F08 {φ : MulAut F08} (hφ : φ ∈ autIn ⊤ F08) :
     ∃ k : Fin 4, ∃ l : Fin 2, φ = rho ^ (k : ℕ) * sigma ^ (l : ℕ) := by
   obtain ⟨g, hN, -, rfl⟩ := mem_autIn_iff.mp hφ
   set g' : Perm (Fin 8) := (g : Perm (Fin 8)) with hg'
-  have himg : ∀ c : F08, (c : Perm (Fin 8)).support.card = 3 →
+  have himg : ∀ c : F08, (c : Perm (Fin 8)).supportFinset.card = 3 →
       ∃ i : Fin 4, g' * (c : Perm (Fin 8)) * g'⁻¹ = t4 i := by
     intro c hc
     have hmem : g * (c : alternatingGroup (Fin 8)) * g⁻¹ ∈ F08 :=
@@ -196,8 +197,8 @@ theorem mem_autIn_F08 {φ : MulAut F08} (hφ : φ ∈ autIn ⊤ F08) :
     rw [F0_eq_range f0Facts_eight] at hmem'
     obtain ⟨v, hv⟩ := hmem'
     change vecPerm2 8 (Multiplicative.toAdd v) = g' * (c : Perm (Fin 8)) * g'⁻¹ at hv
-    have hcard : (vecPerm2 8 (Multiplicative.toAdd v)).support.card = 3 := by
-      rw [hv, card_support_conj]
+    have hcard : (vecPerm2 8 (Multiplicative.toAdd v)).supportFinset.card = 3 := by
+      rw [hv, card_supportFinset_conj]
       exact hc
     obtain ⟨i, hi⟩ := threeCycle_cases _ hcard
     exact ⟨i, hv ▸ hi⟩
@@ -301,7 +302,7 @@ theorem nonempty_autIn_F08 : Nonempty (autIn ⊤ F08 ≃* DihedralGroup 4) := by
 
 theorem nonempty_autIn_alt8 {D : Subgroup (alternatingGroup (Fin 8))} (hD9 : Nat.card D = 9) :
     Nonempty (autIn ⊤ D ≃* DihedralGroup 4) := by
-  obtain ⟨g, hg⟩ := exists_map_conj_eq_of_card_nine factorization_card_alt8 hD9 card_F08
+  obtain ⟨g, hg⟩ := exists_map_conj_eq_of_card_nine KC.A8Part.alt8_fact3 hD9 card_F08
   have f2 := Sporadic.autInTopCongr (MulAut.conj g) D
   rw [show D.map (MulAut.conj g : alternatingGroup (Fin 8) ≃*
     alternatingGroup (Fin 8)).toMonoidHom = F08 from hg] at f2

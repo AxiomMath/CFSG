@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNoTransvectionAutForm
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesCore
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcRank
 public import CFSG.RankThree.Chevalley.SteinbergCAF4SplitPrimeTorus
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

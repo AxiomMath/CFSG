@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanP12Std
 public import CFSG.ClassicalInvolution.Phan.PhanP14Minus
 import CFSG.ClassicalInvolution.WeakCT.SU4SpinMinusBridge
 import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -35,7 +36,7 @@ variable {p e : ℕ} [Fact p.Prime]
 theorem card_fixA_le (hp2 : p ≠ 2) (he : e ≠ 0) {ε : GaloisField p e} (hε : ε ≠ 0)
     (h4 : (4 : GaloisField p e) ≠ 0) (hε' : ¬IsSquare (-ε)) :
     Nat.card (fixA ε hε h4) ≤ Nat.card (Su (GaloisField p (2 * e)) p e 4) := by
-  have h2 : (2 : GaloisField p e) ≠ 0 := two_ne_zero_gf hp2 e
+  have h2 : (2 : GaloisField p e) ≠ 0 := two_ne_zero_galoisField_td4 hp2 e
   have : Invertible (2 : GaloisField p e) := invertibleOfNonzero h2
   have hA := restrict_planeA_nondegenerate h2 hε h4
   have hQ : (quadPlus 4 (GaloisField p e)).Nondegenerate :=
@@ -82,9 +83,9 @@ theorem fixA_le_parab (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) :
   have he : e ≠ 0 := by
     rintro rfl
     simp at hq
-  have hK := StdModel.card_K hq
-  have h2 := two_ne_zero_gf hp2 e
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have hK := card_K hq
+  have h2 := two_ne_zero_galoisField_td4 hp2 e
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   obtain ⟨ψ, hch⟩ := exists_chain_123 hK hq M.good
   have hinj : Function.Injective ψ := hch.injective hK M.good h2K
   have hgen := iSup_range_blockEmb2 hK (by omega : p ^ e ≠ 2) 3
@@ -168,9 +169,9 @@ variable {p e : ℕ} [Fact p.Prime]
 theorem stabJ_le_parab (M : StdModel p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) :
     stabJ M.ε M.hε M.h4 ≤ parab M.S {1, 2, 3} := by
   intro g hg
-  have hK := StdModel.card_K hq
-  have h2 := two_ne_zero_gf hp2 e
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have hK := card_K hq
+  have h2 := two_ne_zero_galoisField_td4 hp2 e
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   obtain ⟨t, ht, hfix⟩ := exists_tor_zero_mul_fix hK M.good M.spec hq h2 h2K hg
   have hgt : g = t * (t⁻¹ * g) := by group
   rw [hgt]

@@ -4,21 +4,11 @@ public import CFSG.ClassicalGroups.UnitaryFlag.ModelTransport
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.LiftOrbitRel
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.UnitOrbit
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.UnitRoot
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
 namespace CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
-
-theorem odd_geomSum {p e : ℕ} (hodd : Odd p) (he : Odd e) : Odd (∑ i ∈ Finset.range e, p ^ i) := by
-  have : ∀ n : ℕ, (∑ i ∈ Finset.range n, p ^ i) % 2 = n % 2 := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [Finset.sum_range_succ, Nat.add_mod, ih, (Nat.odd_iff.1 (Odd.pow hodd : Odd (p ^ n)))]
-      omega
-  rw [Nat.odd_iff, this]
-  exact Nat.odd_iff.1 he
 
 theorem card_filter_isSquare_le {F : Type} [Field F] [Fintype F] [DecidableEq F] {p e : ℕ} [Fact p.Prime]
     [CharP F p] (hp2 : p ≠ 2) (hF : Fintype.card F = p ^ e) (he : Odd e) :

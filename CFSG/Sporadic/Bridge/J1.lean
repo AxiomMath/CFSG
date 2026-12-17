@@ -12,11 +12,6 @@ namespace CFSG.Sporadic.Bridge.J1
 
 open CFSG.Certificates CFSG.Certificates.CosetEnumeration TauCeti CFSG.ProperTwoGeneratedCore
 
-theorem generatorCount_eq : Sporadic.j1Presentation.generatorCount = 2 := by
-  simp
-
-private theorem presentation_eq : SporadicName.J1.presentation = Sporadic.j1Presentation := rfl
-
 @[expose] def abWord : List (ℕ × Bool) := [(0, true), (1, true)]
 
 @[expose] def repWord : List (ℕ × Bool) := [(0, true), (1, true), (0, true), (1, false)]
@@ -80,11 +75,11 @@ theorem index_le :
       subst hw
       exact Subgroup.mem_zpowers subElt)
     (by
-      rw [codes_relators, relatorLetters_eq, generatorCount_eq]
+      rw [codes_relators, relatorLetters_eq, TauCeti.Sporadic.j1Presentation_generatorCount]
       decide +kernel)
     J1Data.live_zero (by norm_num)
-    (by rw [hc, generatorCount_eq]; exact J1Data.facts_all)
-    (by rw [generatorCount_eq]; exact J1Data.cover_all)
+    (by rw [hc, TauCeti.Sporadic.j1Presentation_generatorCount]; exact J1Data.facts_all)
+    (by rw [TauCeti.Sporadic.j1Presentation_generatorCount]; exact J1Data.cover_all)
   rw [J1Data.liveCount_eq] at h
   exact h
 
@@ -97,7 +92,7 @@ theorem tauCeti_finite_card_le :
     Finite SporadicName.J1.Group ∧ Nat.card SporadicName.J1.Group ≤ 175560 := by
   show Finite SporadicName.J1.presentation.Group ∧
     Nat.card SporadicName.J1.presentation.Group ≤ 175560
-  rw [presentation_eq]
+  rw [SporadicName.presentation_J1]
   exact finite_card_le
 
 noncomputable abbrev seedGroup : Subgroup (GL (Fin 7) (ZMod 11)) :=
@@ -127,12 +122,6 @@ theorem wordProd_mem_seedGroup (w : List (ℕ × Bool)) : wordProd unitGen w ∈
 theorem matWord_append (u v : List (ℕ × Bool)) :
     matWord (u ++ v) = matWord u * matWord v := by
   simp only [matWord, List.map_append, List.prod_append]
-
-theorem first_unit_inv : j1_first_unit⁻¹ = j1_first_unit :=
-  inv_eq_of_mul_eq_one_right (by rw [← sq]; exact Units.pow_ofPowEqOne _ _)
-
-theorem second_unit_inv : j1_second_unit⁻¹ = j1_second_unit ^ 2 :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact Units.pow_ofPowEqOne _ _)
 
 theorem val_letter (l : ℕ × Bool) :
     ((if l.2 then unitGen l.1 else (unitGen l.1)⁻¹ : GL (Fin 7) (ZMod 11)) :
@@ -206,7 +195,7 @@ noncomputable def toNative : Sporadic.j1Presentation.Group →* ↥seedGroup :=
 
 theorem toNative_surjective : Function.Surjective toNative := by
   have hgen : ∀ i < 2, img i ∈ toNative.range := fun i hi =>
-    ⟨presGen _ i, presHom_presGen _ img relators_eval (by rw [generatorCount_eq]; exact hi)⟩
+    ⟨presGen _ i, presHom_presGen _ img relators_eval (by rw [TauCeti.Sporadic.j1Presentation_generatorCount]; exact hi)⟩
   intro y
   obtain ⟨y, hy⟩ := y
   suffices H : ∀ z (hz : z ∈ seedGroup), (⟨z, hz⟩ : ↥seedGroup) ∈ toNative.range from H y hy
@@ -365,7 +354,7 @@ theorem nonempty_mulEquiv :
   obtain ⟨hfin, hcard⟩ := finite_card_le
   obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective toNative toNative_surjective hcard le_card_native
   show Nonempty (Blueprint.NativeSporadic.J1 ≃* SporadicName.J1.presentation.Group)
-  rw [presentation_eq]
+  rw [SporadicName.presentation_J1]
   exact ⟨nativeEquiv.trans e⟩
 
 end CFSG.Sporadic.Bridge.J1

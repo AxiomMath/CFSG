@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldReduction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,31 +14,6 @@ open CFSG.Open
 section Canonical
 
 variable {C : Type*} [Group C]
-
-theorem isQuasisimple_of_simple_nonabelian {J : Type*} [Group J] [IsSimpleGroup J]
-    (hnc : ¬ ∀ a b : J, a * b = b * a) : CFSG.IsQuasisimple J := by
-  have hZ : Subgroup.center J = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center J) with h | h
-    · exact h
-    · exfalso
-      refine hnc fun a b => ?_
-      exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a
-  have hperf : Group.IsPerfect J := by
-    rw [Group.isPerfect_def]
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator J) with h | h
-    · exfalso
-      refine hnc fun a b => ?_
-      have h1 : a * b * a⁻¹ * b⁻¹ ∈ commutator J := by
-        rw [commutator_def]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot] at h1
-      exact commutatorElement_eq_one_iff_mul_comm.1 h1
-    · exact h
-  let e : J ⧸ Subgroup.center J ≃* J :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := Classical.not_forall.1 hnc |>.imp fun _ h => Classical.not_forall.1 h
-  exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
 theorem fieldCoreAt_of_canonical_quasisimple [Finite C]
     (hinj : Function.Injective (MulAut.conj : C →* MulAut C)) {p : ℕ}
@@ -53,7 +31,7 @@ theorem fieldCoreAt_of_canonical_quasisimple [Finite C]
       ⟨j, hj, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (hNδ hmem)
     apply hinj
-    rw [← mul_conj_mul_inv δ j]
+    rw [← Fischer.mul_conj_mul_inv δ j]
     rw [← h1]
     group
   refine ⟨J, fun j hj => hfix j hj, fun f hf t ht => ?_, ?_, hJp, ?_⟩
@@ -80,7 +58,7 @@ theorem fieldCoreAt_of_canonical_quasisimple [Finite C]
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 hgδ, ?_⟩
       rw [Subgroup.mem_centralizer_iff]
       rintro _ ⟨j, hj, rfl⟩
-      have h1 := mul_conj_mul_inv g j
+      have h1 := Fischer.mul_conj_mul_inv g j
       rw [hgJ j hj] at h1
       change MulAut.conj j * g = g * MulAut.conj j
       calc MulAut.conj j * g = (g * MulAut.conj j * g⁻¹) * g := by rw [h1]
@@ -210,32 +188,6 @@ end Transport
 
 section Cyclic
 
-theorem mem_zpowers_of_pow_eq_one_of_isCyclic' {G : Type*} [Group G] [Finite G] [IsCyclic G]
-    {p : ℕ} (hp : 0 < p) {η ε : G} (hη : orderOf η = p) (hε : ε ^ p = 1) :
-    ε ∈ Subgroup.zpowers η := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  set S := (Finset.univ : Finset G).filter fun x => x ^ p = 1 with hS
-  have hSle : S.card ≤ p := IsCyclic.card_pow_eq_one_le hp
-  have hsub : (Subgroup.zpowers η : Set G).toFinset ⊆ S := by
-    intro x hx
-    rw [Set.mem_toFinset] at hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [hS, Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hη, pow_orderOf_eq_one,
-      one_zpow]
-  have hcard : (Subgroup.zpowers η : Set G).toFinset.card = p := by
-    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq, ← hη,
-      ← Nat.card_zpowers]
-    rfl
-  have heq := Finset.eq_of_subset_of_card_le hsub (by rw [hcard]; exact hSle)
-  have hεS : ε ∈ S := by
-    rw [hS, Finset.mem_filter]
-    exact ⟨Finset.mem_univ _, hε⟩
-  rw [← heq, Set.mem_toFinset] at hεS
-  exact hεS
-
 theorem mem_zpowers_of_mem_zpowers_of_pow_eq_one {G : Type*} [Group G] [Finite G] {φ x y : G}
     (hx : x ∈ Subgroup.zpowers φ) (hy : y ∈ Subgroup.zpowers φ) {p : ℕ} (hp : 0 < p)
     (hyp : orderOf y = p) (hxp : x ^ p = 1) : x ∈ Subgroup.zpowers y := by
@@ -243,7 +195,7 @@ theorem mem_zpowers_of_mem_zpowers_of_pow_eq_one {G : Type*} [Group G] [Finite G
     rw [Subgroup.orderOf_mk]
     exact hyp
   have hx' : (⟨x, hx⟩ : Subgroup.zpowers φ) ^ p = 1 := Subtype.ext (by simpa using hxp)
-  have := mem_zpowers_of_pow_eq_one_of_isCyclic' hp hy' hx'
+  have := mem_zpowers_of_pow_eq_one hp hy' hx'
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 this
   exact Subgroup.mem_zpowers_iff.2 ⟨k, by simpa using congrArg Subtype.val hk⟩
 

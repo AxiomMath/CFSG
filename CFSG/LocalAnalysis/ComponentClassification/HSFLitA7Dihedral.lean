@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Harada
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitDD
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,12 +12,6 @@ namespace CFSG.ComponentClassification.HSFLit
 open CFSG Subgroup Equiv CFSG.ComponentClassification.UnbalancedLayer DihedralGroup
 
 variable {X : Type} [Group X]
-
-theorem card_sq_eq_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    Nat.card {g : G // g ^ 2 = x} = Nat.card {h : H // h ^ 2 = e x} :=
-  Nat.card_congr (e.toEquiv.subtypeEquiv fun g => by
-    change g ^ 2 = x ↔ e g ^ 2 = e x
-    rw [← map_pow, e.apply_eq_iff_eq])
 
 @[expose] noncomputable def conjNormalizer {P : Subgroup X} {w : X}
     (hw : w ∈ normalizer (P : Set X)) :
@@ -228,7 +224,7 @@ theorem exists_coords (hK : Nat.card A.K = 4) {c : X} (hc : c ∈ A.K) (hco : or
   have hRK₁ : ∀ x ∈ A.R, x ∈ K₁ → x = 1 := by
     intro x hxR hxK
     have h1 := hψK₁ x hxK
-    rcases eq_one_or_eq_of_mem_zpowers (by decide : c0 ^ 2 = 1) h1 with h2 | h2
+    rcases mem_zpowers_of_sq (by decide : c0 ^ 2 = 1) h1 with h2 | h2
     · have hxK' : x ∈ A.K := (A.mem_K_iff hxR.1).mpr h2
       have : x ∈ A.K ⊓ L := ⟨hxK', hxR.2⟩
       rwa [A.K_inf_L, mem_bot] at this
@@ -241,8 +237,8 @@ theorem exists_coords (hK : Nat.card A.K = 4) {c : X} (hc : c ∈ A.K) (hco : or
       · exact (A.commute_of_mem_R_of_mem_K ha hc).symm
       · exact A.commute_of_ψ_eq_c0 hk hψk ha
     exact (mem_centralizer_singleton_iff.mp (hle hb)).symm
-  set ρ : K₁ := ⟨c, mem_sup_left (mem_zpowers c)⟩
-  set σ : K₁ := ⟨k, mem_sup_right (mem_zpowers k)⟩
+  set ρ : K₁ := ⟨c, Subgroup.mem_sup_left (mem_zpowers c)⟩
+  set σ : K₁ := ⟨k, Subgroup.mem_sup_right (mem_zpowers k)⟩
   have hgen : (⊤ : Subgroup K₁) = zpowers ρ ⊔ zpowers σ := by
     apply Subgroup.map_injective K₁.subtype_injective
     rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers, ← MonoidHom.range_eq_map,
@@ -310,7 +306,7 @@ theorem exists_coords (hK : Nat.card A.K = 4) {c : X} (hc : c ∈ A.K) (hco : or
         rw [hco] at this
         norm_num at this
       rw [← hc2t]
-      exact pow_mem (mem_sup_left (mem_zpowers c)) 2
+      exact pow_mem (Subgroup.mem_sup_left (mem_zpowers c)) 2
     have h := hφB ⟨⟨t, A.t_mem_T⟩, htK₁⟩
     rw [h]
     congr 1

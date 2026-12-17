@@ -107,10 +107,10 @@ theorem exists_conj_le_V {P : Subgroup G} (hP : IsPGroup 2 P)
   have hz' : (MulAut.conj g).toMonoidHom H.z = H.z := by
     simpa [MulAut.conj_apply] using hzg
   rcases H.proj_val (x := y) with h | h
-  · refine ⟨e, mem_sup_left he, ?_⟩
+  · refine ⟨e, Subgroup.mem_sup_left he, ?_⟩
     rw [hconj]
     exact h.symm
-  · refine ⟨e * H.z, mul_mem (mem_sup_left he) (mem_sup_right (mem_zpowers _)), ?_⟩
+  · refine ⟨e * H.z, mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right (mem_zpowers _)), ?_⟩
     rw [map_mul, hz', hconj]
     exact h.symm
 

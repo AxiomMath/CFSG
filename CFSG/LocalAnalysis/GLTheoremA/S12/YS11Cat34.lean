@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S12.YS11Cat33
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Final
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CRed
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
 
 public section
 
@@ -28,13 +29,13 @@ theorem inputs122_of_cat34_facts
   have hnoTri : FP.NoTrialityAt G :=
     D4T.noTrialityAt_of_autNorm D4YB.d4TwoAutNormInn_holds D4Y.noTrialityBigAt_holds
   exact ⟨⟨⟨CFSG.HardMathSupport.Solomon.Coordinator.i_7_13_1_pPrime_holds, i145UsedAt_holds G p, lBalanceEqAt_holds G p,
-      input18_3_4_holds, chev2DownAt_holds (G := G) p, T171.i171one_of_facts G hShape hSize hERank hNoAct⟩,
+      HardMathSupport.Solomon.Coordinator.input18_3_4_holds, chev2DownAt_holds (G := G) p, T171.i171one_of_facts G hShape hSize hERank hNoAct⟩,
       rank_holds G, T171.i171two_of_facts G hType hInner hOut hU42, S265.i265StdAt_of_facts' hNLS hctx hp,
       i269At_of_residual3 i269Residual3_holds G, i269SixAt_holds G, levelTwoAt_holds G,
       stdSubSmallAt_of_covers G hcov (stdSubInnerD4At_holds G), lBalanceAt_holds G p hp1⟩,
-    ⟨input18_3_4_holds, i1131At_holds hctx.1.simple hctx.1.nonabelian hctx.1.kProper hp1 hp2,
+    ⟨HardMathSupport.Solomon.Coordinator.input18_3_4_holds, i1131At_holds hctx.1.simple hctx.1.nonabelian hctx.1.kProper hp1 hp2,
       i1122IsoAt_holds hctx.1.simple hctx.1.nonabelian hctx.1.kProper hp1 hp2, chev2DownAt_holds (G := G) p,
-      fieldDichotomyAt_of_noTriality hnoTri hp1 hp2, MI.autCalcAt_all G p, fieldCentIndepAt_holds G hp1 hp2,
+      FP.fieldDichotomyAt_of_noTriality hnoTri hp1 hp2, MI.autCalcAt_all G p, FP.fieldCentIndepAt_holds G hp1 hp2,
       centTD4At_holds G, i148At_of_td4InnThreeCentLe G td4InnThreeCentLe_holds,
       I155X.i155At_of_X (i155XAt_of_res h155 G p)⟩,
     i112DiagAt_holds G, K1419.i1419_of_cases (G := G) h19.alt h19.spor h19.lie h19.cls h19.exc,

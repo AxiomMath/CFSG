@@ -65,32 +65,32 @@ structure Facts (c : ℕ) : Prop extends BaseFacts D where
   ord1 : ordOK D.n D.basis (R0 D)[1]! D.ord1 = true
   ord01 : ordOK D.n D.basis (compT D.n (R0 D)[0]! (R0 D)[1]!) D.ord01 = true
 
-private theorem array_all_lt {a : Array ℕ} {m : ℕ} (h : a.all (· < m) = true) :
-    ∀ i < a.size, a[i]! < m := by
-  intro i hi
-  rw [Array.all_eq_true] at h
-  have := h i hi
-  rw [getElem!_pos a i hi]
-  simpa using this
-
 theorem facts_of_vecCert {c : ℕ} (h : vecCert D c = true) : Facts D c := by
   unfold vecCert baseChecks chainChecks subChecks ordChecks at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, and_assoc] at h
   obtain ⟨hd0, hd64, heA, heB, hpA, hpB, horb, hn, hiA, hiB, hbs, hblt, hbinv, hnr, hprog, hslp,
     hsel, hch, hos, hsa, hsb, hb0, hb00, hk, hr0, hSs, hss, htr, hlab, hpts, ho0, ho1, ho01⟩ := h
-  refine ⟨⟨hd0, hd64, heA, heB, hpA, hpB, horb, hn, hiA, hiB, hbs, array_all_lt hblt, hbinv⟩,
-    hnr, ?_, hslp, array_all_lt hsel, hch, hos, hsa, hsb, hb0, hb00, hk, hr0, hSs, hss,
-    fun j hj => (allIn_eq_true.1 htr) j (Nat.zero_le _) hj,
+  refine ⟨⟨hd0, hd64, heA, heB, hpA, hpB, horb, hn, hiA, hiB, hbs, F5.array_all_lt hblt, hbinv⟩,
+    hnr, ?_, hslp, F5.array_all_lt hsel, hch, hos, hsa, hsb, hb0, hb00, hk, hr0, hSs, hss,
+    fun j hj => (KS.PK.mth_allIn_iff.1 htr) j (Nat.zero_le _) hj,
     fun p hp => ?_, fun p hp => ?_, fun j hj t ht => ?_, ho0, ho1, ho01⟩
   · intro ins hins
     exact List.all_eq_true.1 hprog ins hins
-  · have := (allIn_eq_true.1 hlab) p (Nat.zero_le _) hp
+  · have := (KS.PK.mth_allIn_iff.1 hlab) p (Nat.zero_le _) hp
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact this.1
-  · have := (allIn_eq_true.1 hlab) p (Nat.zero_le _) hp
+  · have := (KS.PK.mth_allIn_iff.1 hlab) p (Nat.zero_le _) hp
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact this.2
-  · have := (allIn_eq_true.1 ((allIn_eq_true.1 hpts) j (Nat.zero_le _) hj)) t (Nat.zero_le _) ht
+  · have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hpts) j (Nat.zero_le _) hj)) t (Nat.zero_le _) ht
     simpa using this
 
 end CFSG.Sporadic.SmallF2
+
+end
+
+namespace CFSG.Sporadic.Co1.Module.Odd
+open CFSG.Sporadic.SmallF2
+open CFSG.Sporadic.SmallF2.Native
+
+end CFSG.Sporadic.Co1.Module.Odd

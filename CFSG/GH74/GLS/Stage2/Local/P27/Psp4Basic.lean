@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -163,7 +164,7 @@ theorem Data.rel_of_gens (h : Data S P₁ P₂ z t a) {a₀ b₀ : G} {M : ℕ} 
     h.comm_σ hb hb, ?_⟩
   · refine ⟨?_, ?_, ?_⟩
     · rw [hσ, MulEquiv.orderOf_eq]; exact hqg.ord
-    · rw [hconjpow, ← Data.σ_mul, hqg.bsq]
+    · rw [hconjpow, ← swap_conj_mul, hqg.bsq]
     · calc (t * b₀ * t⁻¹) * (t * a₀ * t⁻¹) = t * (b₀ * a₀) * t⁻¹ := by group
         _ = t * (a₀⁻¹ * b₀) * t⁻¹ := by rw [hqg.bcomm]
         _ = (t * a₀ * t⁻¹)⁻¹ * (t * b₀ * t⁻¹) := by group

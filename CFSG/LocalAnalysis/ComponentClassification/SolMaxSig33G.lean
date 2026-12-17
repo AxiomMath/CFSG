@@ -7,7 +7,18 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,11 +51,11 @@ theorem IsPermAction.eq_one_of_mem_coreActionKernel {M : Subgroup X} {r : ℕ}
 theorem exists_involution_centralizer_disjoint [Finite X] {J : Subgroup X} {n : ℕ}
     (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin n)) (hn : 8 ≤ n) {E : Subgroup X}
     (hEJ : E ≤ J) {D : Finset (Fin n)} (hD : D.card = 4)
-    (hsE : ∀ (x : X) (hx : x ∈ J), x ∈ E → (coreImage θ hx).support ⊆ D) {y : X}
+    (hsE : ∀ (x : X) (hx : x ∈ J), x ∈ E → (coreImage θ hx).supportFinset ⊆ D) {y : X}
     (hyK : y ∈ UnbalancedLayer.coreActionKernel J) (hB2 : IsPGroup 2 ↥(E ⊔ zpowers y)) :
     ∃ (f : X) (hf : f ∈ J), f ∈ centralizer ((E ⊔ zpowers y : Subgroup X) : Set X) ∧
-      orderOf f = 2 ∧ (coreImage θ hf).support.card ≤ 4 ∧
-      Disjoint (coreImage θ hf).support D := by
+      orderOf f = 2 ∧ (coreImage θ hf).supportFinset.card ≤ 4 ∧
+      Disjoint (coreImage θ hf).supportFinset D := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := normalizer (J : Set X) with hNdef
@@ -64,15 +75,15 @@ theorem exists_involution_centralizer_disjoint [Finite X] {J : Subgroup X} {n : 
   have hσA : σ ∈ alternatingGroup (Fin n) := by
     rw [Perm.mem_alternatingGroup, hσdef, Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
     rfl
-  have hσsupp : σ.support ⊆ ({a, b, c, d} : Finset (Fin n)) := by
+  have hσsupp : σ.supportFinset ⊆ ({a, b, c, d} : Finset (Fin n)) := by
     intro v hv
-    have hv' := Perm.mem_support.mp hv
+    have hv' := Perm.mem_supportFinset_iff.mp hv
     by_contra hvn
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hvn
     apply hv'
     rw [hσdef, Perm.mul_apply, swap_apply_of_ne_of_ne hvn.2.2.1 hvn.2.2.2,
       swap_apply_of_ne_of_ne hvn.1 hvn.2.1]
-  have hσD : Disjoint σ.support D := by
+  have hσD : Disjoint σ.supportFinset D := by
     refine Finset.disjoint_left.mpr fun v hv hvD => ?_
     have h1 := hσsupp hv
     simp only [Finset.mem_insert, Finset.mem_singleton] at h1
@@ -89,7 +100,7 @@ theorem exists_involution_centralizer_disjoint [Finite X] {J : Subgroup X} {n : 
   have hσ2 : σ * σ = 1 := by
     have hcomm : swap a b * swap c d = swap c d * swap a b := by
       have hdisj : (swap a b).Disjoint (swap c d) := by
-        rw [Perm.disjoint_iff_disjoint_support, Perm.support_swap hab, Perm.support_swap hcd,
+        rw [Perm.disjoint_iff_disjoint_supportFinset, Perm.supportFinset_swap hab, Perm.supportFinset_swap hcd,
           Finset.disjoint_left]
         intro v hv hv'
         simp only [Finset.mem_insert, Finset.mem_singleton] at hv hv'
@@ -117,7 +128,7 @@ theorem exists_involution_centralizer_disjoint [Finite X] {J : Subgroup X} {n : 
       rw [h1]
       have hxs := hsE x (hEJ hx) hx
       have hdisj : (coreImage θ (hEJ hx)).Disjoint σ := by
-        rw [Perm.disjoint_iff_disjoint_support]
+        rw [Perm.disjoint_iff_disjoint_supportFinset]
         exact Finset.disjoint_of_subset_left hxs hσD.symm
       exact hdisj.commute.eq
     have hyZ : (zpowers y).subgroupOf N ≤ Z := by
@@ -142,7 +153,7 @@ theorem exists_involution_centralizer_disjoint [Finite X] {J : Subgroup X} {n : 
     constructor
     intro o ho g
     rw [hOdef, mem_subgroupOf] at ho ⊢
-    have h1 := Sol78.le_normalizer_map_subtype (H := J) (pPrimeCore 2 ↥J)
+    have h1 := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (N := J) (pPrimeCore 2 ↥J)
     have h2 : (g : X) ∈ normalizer (((pPrimeCore 2 ↥J).map J.subtype : Subgroup X) : Set X) :=
       le_normalizer_pPrimeCore g.2
     exact (mem_normalizer_iff.mp h2 o).mp ho

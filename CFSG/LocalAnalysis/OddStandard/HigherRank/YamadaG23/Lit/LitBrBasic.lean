@@ -17,14 +17,6 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] {Gh Zh Ah : Subgroup Γ}
 
-theorem lit_normal_Z (hZc : ∀ x ∈ Gh, ∀ z ∈ Zh, x * z = z * x) : (Zh.subgroupOf Gh).Normal := by
-  constructor
-  intro n hn g
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  rw [hZc (g : Γ) g.2 (n : Γ) hn]
-  simpa using hn
-
 theorem lit_normalizer_eq (hAG : Ah ≤ Gh) :
     normalizer ((Ah.subgroupOf Gh : Subgroup ↥Gh) : Set ↥Gh) = (normIn Gh Ah).subgroupOf Gh := by
   rw [normIn, Subgroup.inf_subgroupOf_left, Subgroup.subgroupOf_normalizer_eq hAG]

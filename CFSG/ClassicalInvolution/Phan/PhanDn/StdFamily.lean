@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanDn.WeakPhan
 public import CFSG.LocalAnalysis.StandardType.PhanEReduction
 public import CFSG.RankThree.PartOne.CTP.Phan5Cent
 public import CFSG.LieType.Universal.Unitary.Hermitian
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -583,11 +584,6 @@ theorem stdFamilyV_θ_mem_orthogonalGroup (m : ℕ) (hm : 3 ≤ m) (i j : Fin (m
         (blockEmb3 K 2 f m ⟨m - 2, by omega⟩ (by
             show m - 2 + 1 < m
             omega) a))
-
-theorem two_le_of_four_le_pow (hq : 4 ≤ 2 ^ f) : 2 ≤ f := by
-  rcases Nat.lt_or_ge f 2 with h | h
-  · interval_cases f <;> norm_num at hq
-  · exact h
 
 theorem pow_ne_two_of_four_le (hq : 4 ≤ 2 ^ f) : 2 ^ f ≠ 2 := by
   intro h

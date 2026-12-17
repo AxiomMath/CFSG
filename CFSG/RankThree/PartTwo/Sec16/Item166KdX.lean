@@ -33,7 +33,7 @@ theorem inf_le_theta_of_types {X N : Subgroup G}
       ((le_inf Subgroup.le_normalizer hXN).trans Subgroup.inf_normalizer_le_normalizer_inf)
   have := hnormal
   have hcard : Nat.card ((X ⊓ N).subgroupOf X) ∣ Nat.card N :=
-    (Proof17Res8.card_subgroupOf_dvd (X ⊓ N) X).trans (Subgroup.card_dvd_of_le inf_le_right)
+    (ComponentClassification.HarrisLit.L219.card_subgroupOf_dvd (X ⊓ N) X).trans (Subgroup.card_dvd_of_le inf_le_right)
   have h3 : ¬ 3 ∣ Nat.card ((X ⊓ N).subgroupOf X) := fun h =>
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hN (h.trans hcard)
   have hle : (X ⊓ N).subgroupOf X ≤ aschbacherSolvableCore 3 ↥X :=
@@ -86,7 +86,7 @@ theorem pPrimeCoreOf_le_normalizer_sSup_of_types {d : G}
           (coprime_card_pPrimeCoreOf 3 C))
     have hYsolv : Group.IsSolvable Y := by
       have : Group.IsSolvable ↥(inSubgroup (aschbacherSolvableCore 3) X) :=
-        Proof171Steps.isSolvable_theta X
+        Sec11.isSolvable_inSubgroup_theta X
       exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hYθ)
     have hYbot : Y = ⊥ :=
       CFSG.RankThree.GroupTheory.eq_bot_of_isPerfect_of_isSolvable
@@ -174,7 +174,7 @@ private lemma false_of_zpowers_eq_at_d {b' d d' : G}
   have hdm : d ∈ Subgroup.zpowers d' :=
     Sec17.mem_zpowers_of_mem_closure_pair (L := L) (c := c) (d := d') (b := d)
       hc3 hcL hd'L hcd hclos' hdL
-  exact hne (Sec17.zpowers_eq_of_mem_zpowers hd'3 hdm hd1)
+  exact hne (n172_zpowers_eq_of_mem_zpowers hd'3 hdm hd1)
 
 theorem exists_case2ii_at_d
     (h143 : Ronan148Q.Item143QS14) (h : Sec17Std G A c L Y₀)

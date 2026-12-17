@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsPFEven
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDet
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,11 +17,11 @@ open CFSG.SeitzReduction.LinearPilot
 theorem isComponent_and_lieModel_of_simple {X : Type} [Group X]
     [Finite X] {P : Subgroup X} (hP : IsPComponent 2 P) [IsSimpleGroup P]
     (hL : LieModel P .PSL 3 2 2) : IsComponent P ∧ LieModel (P ⧸ center P) .PSL 3 2 2 := by
-  have hna : ∃ a b : P, a * b ≠ b * a := L34PF.nonabelian_of_simple_of_four_dvd
+  have hna : ∃ a b : P, a * b ≠ b * a := exists_ne_comm_of_simple
     (by rw [card_of_isL34Type hL]; norm_num)
-  have hZ : center P = ⊥ := center_eq_bot_of_simple hna
-  exact ⟨⟨L34PF.isQuasisimple_of_simple hna, hP.choose_spec.2.1⟩,
-    LieType.CurtisTits.lieModel_of_mulEquiv
+  have hZ : center P = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
+  exact ⟨⟨LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hna, hP.choose_spec.2.1⟩,
+    LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm hL⟩
 
 theorem lieModel_L316_of_classical_outer
@@ -48,7 +51,7 @@ theorem lieModel_L316_of_classical_outer
     · exact (hsp h).elim
     · have htop := L34PF.eq_top_of_isPComponent_of_simple hP
       have hLF : LieModel (fixedSubgroup σ) .PSL 3 2 2 :=
-        LieType.CurtisTits.lieModel_of_mulEquiv
+        LieModel.of_mulEquiv
           ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv) hL
       exact absurd (hdet _ 2 _ _ _ hLF hadmB hmB).1 (by decide)
   · exact absurd rfl hadm.2.2.2
@@ -91,14 +94,14 @@ theorem he_or_L316_of_evenLie
         exact L34PF.dvd_card_of_isL34Type htype
       have hs := L34PF.isSimpleGroup_of_classical_outer hτ hadm hm hσ2 hout h.2.2.1 hd
       have : IsSimpleGroup P := eP.symm.isSimpleGroup
-      have hna' : ∃ a b : P, a * b ≠ b * a := L34PF.nonabelian_of_simple_of_four_dvd
+      have hna' : ∃ a b : P, a * b ≠ b * a := exists_ne_comm_of_simple
         ((show 4 ∣ 20160 by norm_num).trans (L34PF.dvd_card_of_isL34Type htype))
       have hZ := L34PF.fusionZStar_eq_bot_of_simple hna'
         ((show 2 ∣ 20160 by norm_num).trans (L34PF.dvd_card_of_isL34Type htype))
       have e₁ : P ⧸ Open.fusionZStar P ≃* P :=
         (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
       exact lieModel_L316_of_classical_outer hτ hadm hm hσ2 hout h.2.2.1
-        (LieType.CurtisTits.lieModel_of_mulEquiv (e₁.trans eP.symm) htype)
+        (LieModel.of_mulEquiv (e₁.trans eP.symm) htype)
     · exfalso
       have hτ' : τ ≠ .PSL ∧ τ ≠ .PSU ∧ τ ≠ .PSp ∧ τ ≠ .POmegaOdd ∧ τ ≠ .POmegaPlus ∧
           τ ≠ .POmegaMinus := by
@@ -106,6 +109,6 @@ theorem he_or_L316_of_evenLie
       obtain ⟨eP⟩ :=
         GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv' (subgroupOfEquivOfLe h.2.1).symm
       exact L34R.not_isL34Type_outer_nonclassical CatLeafProof.lieOrderFormulasInput hτ' hadm
-        hm hσ2 hout h.2.2.1 (LieType.CurtisTits.lieModel_of_mulEquiv eP htype)
+        hm hσ2 hout h.2.2.1 (LieModel.of_mulEquiv eP htype)
 
 end CFSG.ComponentClassification.GrSLit.L34Sec5S

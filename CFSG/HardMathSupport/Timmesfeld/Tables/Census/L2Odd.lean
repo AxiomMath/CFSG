@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Klein
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Quat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -62,13 +63,6 @@ theorem det_mC2 (hab : a ^ 2 + b ^ 2 = -1) (hh : (2 : K) * half = 1) :
   rw [Matrix.det_smul]
   simp [det_fin_two, mS, mT]
   linear_combination (-2 * half ^ 2) * hab + (2 * half + 1) * hh
-
-theorem glScalar_neg_one {ι : Type} [Fintype ι] [DecidableEq ι] :
-    ((Matrix.GeneralLinearGroup.scalar ι (-1 : Kˣ) : GL ι K) : Matrix ι ι K) = -1 := by
-  rw [GeneralLinearGroup.coe_scalar]
-  ext i j
-  simp [Matrix.scalar_apply, Matrix.diagonal_apply, Matrix.one_apply]
-  split_ifs <;> simp
 
 theorem glScalar_one {ι : Type} [Fintype ι] [DecidableEq ι] :
     Matrix.GeneralLinearGroup.scalar ι (1 : Kˣ) = (1 : GL ι K) := map_one _

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExc
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixEMain
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -19,12 +20,6 @@ namespace OrdPInnerExc
 section Model
 
 variable {L C G : Type*} [Group L] [Group C] [Group G] {π : L →* C} {ψ : L →* G}
-
-theorem innerAut_normal : (MulAut.conj : C →* MulAut C).range.Normal := by
-  refine ⟨fun _ ⟨x, hx⟩ φ => ⟨φ x, ?_⟩⟩
-  rw [← hx]
-  refine MulEquiv.ext fun g => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem mem_centralizer_of_induces_one (hkc : π.ker ≤ Subgroup.center L)
     (hperf : commutator ↥ψ.range = ⊤) {d : G} (hdN : d ∈ Subgroup.normalizer (ψ.range : Set G))
@@ -61,7 +56,7 @@ theorem mem_centralizer_of_induces_one (hkc : π.ker ≤ Subgroup.center L)
       group
     rw [hconj, e₁, e₂, ← map_commutatorElement, ← map_commutatorElement,
       LayerSixE.commutatorElement_mul_central_left hz₁,
-      LayerSixE.commutatorElement_mul_central_right hz₂]
+      TwoLocalAt.commutatorElement_mul_center_right hz₂]
   rw [hperf, top_le_iff] at hle
   rw [Subgroup.mem_centralizer_iff]
   intro g hg
@@ -99,20 +94,6 @@ section Cubes
 
 variable {K : Type} [Field K]
 
-theorem rootDiagAutHom_pow_three_mem_E6 (a : Fin Tag.E6.rank → Kˣ) :
-    rootDiagAutHom .E6 K a ^ 3 ∈
-      (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)).range := by
-  rw [← map_pow]
-  have hdet : Tag.E6.cartan.transpose.det = 3 := by rw [Matrix.det_transpose, det_cartan_E6]
-  have hmem : rootDiagUnit .E6 (a ^ 3) ∈ torusGroup .E6 K := by
-    rw [rootDiagUnit_eq_list_prod_torusElt_adjugate (a := a ^ 3) (u := a) fun i => by
-      rw [hdet, Pi.pow_apply]
-      exact zpow_ofNat (a i) 3]
-    exact list_prod_torusElt_mem_torusGroup _
-  refine ⟨⟨rootDiagUnit .E6 (a ^ 3),
-    CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup hmem⟩, ?_⟩
-  exact MulEquiv.ext fun g => Subtype.ext rfl
-
 theorem rootDiagAutHom_mem_E6_of_not_dvd [Finite K] (h3 : ¬ 3 ∣ Nat.card K - 1)
     (a : Fin Tag.E6.rank → Kˣ) :
     rootDiagAutHom .E6 K a ∈
@@ -120,13 +101,13 @@ theorem rootDiagAutHom_mem_E6_of_not_dvd [Finite K] (h3 : ¬ 3 ∣ Nat.card K - 
   choose b hb using fun i => OrdPNS.exists_pow_eq Nat.prime_three h3 (a i)
   have hab : a = b ^ 3 := funext fun i => (hb i).symm
   rw [hab, map_pow]
-  exact rootDiagAutHom_pow_three_mem_E6 b
+  exact ExcToralSylow.rootDiagAutHom_pow_three_mem_range_conj b
 
 theorem mem_inn_of_inndiag_E6 [Finite K] {p : ℕ} (hp : p.Prime)
     (h : p ≠ 3 ∨ ¬ 3 ∣ Nat.card K - 1) {α : MulAut (adjointGroup .E6 K)}
     (hα : α ∈ LayerSixE.inndiagAut .E6 K) (hαp : α ^ p = 1) :
     α ∈ (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)).range := by
-  have := innerAut_normal (C := adjointGroup .E6 K)
+  have := mulAut_conj_range_normal (K := adjointGroup .E6 K)
   set N := (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)).range with hN
   have hmem : α ∈ ((N : Set (MulAut (adjointGroup .E6 K))) *
       ((rootDiagAutHom .E6 K).range : Set (MulAut (adjointGroup .E6 K)))) := by
@@ -141,7 +122,7 @@ theorem mem_inn_of_inndiag_E6 [Finite K] {p : ℕ} (hp : p.Prime)
   rcases h with hp3 | h3
   · have hcube : (rootDiagAutHom .E6 K a : MulAut (adjointGroup .E6 K) ⧸ N) ^ 3 = 1 := by
       rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-      exact rootDiagAutHom_pow_three_mem_E6 a
+      exact ExcToralSylow.rootDiagAutHom_pow_three_mem_range_conj a
     have hpow : (rootDiagAutHom .E6 K a : MulAut (adjointGroup .E6 K) ⧸ N) ^ p = 1 := by
       rw [← h1, ← QuotientGroup.mk_pow, hαp, QuotientGroup.mk_one]
     have hcop : Nat.gcd 3 p = 1 :=

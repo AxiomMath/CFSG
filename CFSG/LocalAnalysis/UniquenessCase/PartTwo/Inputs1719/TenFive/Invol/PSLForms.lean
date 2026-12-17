@@ -45,6 +45,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.StdBasis
 
 public section
 
@@ -53,50 +56,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
 open Matrix
 
 variable {K : Type*} [Field K] {n : ℕ}
-
-private lemma exists_indep_of_not_scalar {A : Matrix (Fin n) (Fin n) K}
-    (hA : ∀ d : K, A ≠ d • 1) :
-    ∃ v : Fin n → K, LinearIndependent K ![v, A *ᵥ v] := by
-  by_contra h
-  push Not at h
-  obtain ⟨a, ha⟩ := LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent
-    (f := A.mulVecLin) h
-  apply hA a
-  apply Matrix.ext_of_mulVec_single
-  intro i
-  have hx := DFunLike.congr_fun ha (Pi.single i 1)
-  have hx' : A *ᵥ Pi.single i (1 : K) = a • Pi.single i 1 := by
-    simpa [Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec] using hx
-  rw [hx']
-  ext j
-  by_cases h : i = j <;> simp [Matrix.col, Matrix.smul_apply, h]
-
-private lemma pair_span_lt_top (hn : 3 ≤ n) (v u : Fin n → K) :
-    Submodule.span K ({v, u} : Set (Fin n → K)) < ⊤ := by
-  classical
-  have h := finrank_span_finset_le_card (R := K) ({v, u} : Finset (Fin n → K))
-  have hcard : ({v, u} : Finset (Fin n → K)).card ≤ 2 := by
-    simpa using Finset.card_insert_le v ({u} : Finset (Fin n → K))
-  have hle : Set.finrank K ({v, u} : Set (Fin n → K)) ≤ 2 := by
-    rw [← Finset.coe_pair]
-    exact le_trans h hcard
-  rw [lt_top_iff_ne_top]
-  intro htop
-  have h2 : Module.finrank K (⊤ : Submodule K (Fin n → K)) ≤ 2 := htop ▸ hle
-  rw [finrank_top K (Fin n → K), Module.finrank_fin_fun] at h2
-  omega
-
-private lemma functional_dotProduct (f : (Fin n → K) →ₗ[K] K) (x ψ : Fin n → K)
-    (hψ : ∀ j, ψ j = f (Pi.single j 1)) : f x = ψ ⬝ᵥ x := by
-  rw [LinearMap.pi_apply_eq_sum_univ f x]
-  simp only [dotProduct, smul_eq_mul]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [show (fun j => if i = j then (1 : K) else 0) = Pi.single i 1 from by
-    funext j
-    rw [Pi.single_apply]
-    exact if_congr eq_comm rfl rfl]
-  rw [← hψ i]
-  exact mul_comm _ _
 
 @[expose] def IsRankTwoSqZero (N : Matrix (Fin n) (Fin n) K) : Prop :=
   ∃ w₁ w₂ φ₁ φ₂ : Fin n → K, φ₁ ⬝ᵥ w₁ = 0 ∧ φ₁ ⬝ᵥ w₂ = 0 ∧ φ₂ ⬝ᵥ w₁ = 0 ∧ φ₂ ⬝ᵥ w₂ = 0 ∧

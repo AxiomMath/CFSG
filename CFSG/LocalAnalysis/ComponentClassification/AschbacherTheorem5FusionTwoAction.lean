@@ -4,6 +4,7 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Conjugation
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Hyp
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Semisimple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
 
 public section
 

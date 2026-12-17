@@ -11,6 +11,10 @@ import CFSG.FeitThompson.Representations.EqualDegreeDifferenceSaturatesAntirealB
 import CFSG.FeitThompson.Representations.RegularRepresentationContainsIrreducibles
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 import CFSG.FeitThompson.Representations.SolvableFrobeniusKernelInducedIndexDegree
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -32,7 +36,7 @@ variable {L G : Type*} [Group L] [Fintype L] [Group G] [Fintype G]
 theorem exists_pos_cfInner_self (hc : IsSubcoherent S tau R) {χ : L → ℂ} (hχ : χ ∈ S) :
     ∃ t : ℝ, 0 < t ∧ cfInner χ χ = (t : ℂ) := by
   have hcard := hc.card_R hχ
-  rw [charInner_eq_cfInner] at hcard
+  rw [CoherentAntirealBlock.charInner_eq_cfInner] at hcard
   refine ⟨((R χ).card : ℝ) / 2, ?_, ?_⟩
   · have hne : (R χ).card ≠ 0 := by
       intro h0
@@ -328,21 +332,6 @@ theorem joinedFamily_eq_union :
   ext f
   rw [Finset.mem_union, mem_joinedFamily, mem_indFamDetectFinset, mem_kerLayerIndFinset]
 
-omit [Fintype L] [P.Normal] [Z.Normal] in
-theorem natCard_mul_relIndex (hZP : Z ≤ P) : Nat.card ↥Z * Z.relIndex P = Nat.card ↥P := by
-  rw [Subgroup.relIndex, ← Subgroup.card_mul_index (Z.subgroupOf P)]
-  congr 1
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZP).toEquiv).symm
-
-omit [Fintype L] [P.Normal] [Z.Normal] in
-theorem subgroupOf_le_center (hZcent : Z ≤ Subgroup.centralizer (P : Set L)) :
-    Z.subgroupOf P ≤ Subgroup.center ↥P := by
-  intro x hx
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have hxZ : (x : L) ∈ Z := Subgroup.mem_subgroupOf.1 hx
-  exact Subtype.ext (Subgroup.mem_centralizer_iff.1 (hZcent hxZ) (y : L) y.2)
-
 omit [Z.Normal] in
 omit [P.Normal] in
 theorem exists_degree_sq_le_relIndex (hZcent : Z ≤ Subgroup.centralizer (P : Set L))
@@ -352,7 +341,7 @@ theorem exists_degree_sq_le_relIndex (hZcent : Z ≤ Subgroup.centralizer (P : S
   obtain ⟨hθirr, -, -⟩ := mem_kerLayerIrr.1 hθ
   obtain ⟨d, hd1, hdsq⟩ :=
     exists_degree_eq_and_sq_le_index_of_le_center hθirr (subgroupOf_le_center (P := P) hZcent)
-  exact ⟨d, by rw [indClassFun_one_eq_index_mul, hd1], hdsq⟩
+  exact ⟨d, by rw [indClassFun_apply_one, hd1], hdsq⟩
 
 theorem two_mul_mul_le_of_sq_le_of_threshold (e d r z : ℕ) (hd : d ^ 2 ≤ r)
     (hthr : 4 * e ^ 2 ≤ r * (z - 1) ^ 2) : 2 * (e * (e * d)) ≤ e * (r * z - r) := by
@@ -393,7 +382,7 @@ theorem two_mul_apply_one_mul_apply_one_lt_sum_weight {p a : ℕ} (hp : p.Prime)
     FrobeniusQuotientLayer.apply_one_of_mem_kerLayerIndFam_commutator hη
   have hnat := two_mul_mul_le_of_sq_le_of_threshold e d (Z.relIndex P) (Nat.card ↥Z) hdsq hthr
   have hPZ : Z.relIndex P * Nat.card ↥Z = Nat.card ↥P := by
-    rw [Nat.mul_comm]; exact natCard_mul_relIndex hZP
+    rw [Nat.mul_comm]; exact ScalarComplementPermutationNorm.card_mul_relIndex hZP
   rw [hPZ] at hnat
   have hlhs : 2 * ψ 1 * η 1 = ((2 * (e * (e * d)) : ℕ) : ℂ) := by
     rw [hd1, hη1]; push_cast; ring

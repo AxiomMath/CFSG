@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIPushUp
 public import CFSG.GH74.Uniqueness.Bender.OddCentralizer
 public import CFSG.Quasithin.Vol2.GoldschmidtF112TD
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2PartTwoSzK
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -104,7 +105,7 @@ def str83CaseAFrame_of_hyp
     simpa [Q1, Q2, P1, P2, bigB_comm] using h
   have hVea : IsElemAbelian 2 (Z1 L1 L2 S) :=
     SmithC27.isElemAbelian_omegaOneCenterOf (Q1 L1 L2 S)
-  have hVS : Z1 L1 L2 S ≤ S := (omegaOneCenterOf_le (Q1 L1 L2 S)).trans hQ1S
+  have hVS : Z1 L1 L2 S ≤ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)).trans hQ1S
   have hP1normV : P1 L1 L2 S ≤ Subgroup.normalizer (Z1 L1 L2 S : Set G) :=
     SmithC27.le_normalizer_omegaOneCenterOf_pCoreOf (P1 L1 L2 S)
   have hVnorm1 : L1 ⊔ S ≤ Subgroup.normalizer (Z1 L1 L2 S : Set G) :=
@@ -160,7 +161,7 @@ theorem str83CaseAData_of_frame
     str83_exists_cartan_delta F.hF.1 F.ha F.hSz
   have hD2odd : Odd (Nat.card D2) := hD2hall.2.1
   have hD2inf : D2 ⊓ (S ⊓ L2) = ⊥ := by
-    have h := CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd
+    have h := RankThree.OddKernel.inf_eq_bot_of_odd
       F.hF.1.h2.sylow.2.1 hD2odd
     rwa [inf_comm] at h
   obtain ⟨w₀, hw₀H2, hw₀D2, hw₀Inv, hw₀NotN, hw₀Top⟩ :=
@@ -186,8 +187,8 @@ theorem str83CaseAData_of_frame
   · have h := congrArg (fun X : Subgroup G => conjugate X w₀⁻¹) hw₀Top
     rw [conjugate, Subgroup.map_sup] at h
     change conjugate S w₀⁻¹ ⊔ conjugate (conjugate S w₀) w₀⁻¹ = conjugate (L2 ⊔ S) w₀⁻¹ at h
-    rw [conjugate_conjugate, mul_inv_cancel, conjugate_one,
-      conjugate_eq_self_of_mem_normalizer ((L2 ⊔ S).le_normalizer ((L2 ⊔ S).inv_mem hw₀H2))] at h
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, conjugate_one,
+      SteinbergBS.conjugate_of_mem_normalizer ((L2 ⊔ S).le_normalizer ((L2 ⊔ S).inv_mem hw₀H2))] at h
     rwa [sup_comm] at h
 
 
@@ -263,7 +264,7 @@ theorem fixed_point_free_of_bender_quotient
   have hker : π.ker = (pCore 2 ↥H) := QuotientGroup.ker_mk' _
   let Psub : Subgroup K := (S.subgroupOf H).map π
   have hP : IsSylowTwoOf Psub ⊤ := by
-    have h := CFSG.QuasithinUnique.Setup.Wreath.isSylowTwoOf_map_hom hSH π
+    have h := A38c7.isSylowTwoOf_map_hom_range hSH π
     simpa [Psub, MonoidHom.range_eq_top_of_surjective π hπ] using h
   have hPidx : ¬ 2 ∣ Psub.index := by
     rw [← Subgroup.relIndex_top_right (H := Psub)]
@@ -285,7 +286,7 @@ theorem fixed_point_free_of_bender_quotient
     rw [GH74.Uniqueness.Bender.borel,
       Subgroup.comap_normalizer_eq_of_surjective (H := (P : Subgroup K)) hπ]
     rw [hcomapP]
-    exact (CFSG.Quasithin.RonanE611.subgroupOf_normalizer_eq hSH.1).symm
+    exact (g211s_T0_subgroupOf hSH.1).symm
   have hborel_eq : GH74.Uniqueness.Bender.borel (P : Subgroup K) =
       ((H ⊓ Subgroup.normalizer (S : Set G)).subgroupOf H).map π := by
     rw [← hcomapN]
@@ -327,7 +328,7 @@ theorem fixed_point_free_of_bender_quotient
       have h3 : (((a⁻¹ * b : ↥(D.subgroupOf H)) : ↥H) : G) ∈ D ⊓ Q := by
         refine ⟨Subgroup.mem_subgroupOf.mp (a⁻¹ * b).2, ?_⟩
         rw [hQ]
-        exact (F1.mem_pCore_iff_coe _).mp h2
+        exact (A38c8.mem_pCore_iff_coe' _).mp h2
       rw [hDinfQ] at h3
       have h4 : (((a⁻¹ * b : ↥(D.subgroupOf H)) : ↥H) : G) = 1 := Subgroup.mem_bot.mp h3
       have h5 : a⁻¹ * b = 1 := by
@@ -366,7 +367,7 @@ theorem fixed_point_free_of_bender_quotient
     have h3 : d ∈ D ⊓ Q := by
       refine ⟨hdD, ?_⟩
       rw [hQ]
-      exact (F1.mem_pCore_iff_coe _).mp h2
+      exact (A38c8.mem_pCore_iff_coe' _).mp h2
     rw [hDinfQ] at h3
     exact hd1 (Subgroup.mem_bot.mp h3)
   have hxbar : π xH ∈ (P : Subgroup K) := by
@@ -374,7 +375,7 @@ theorem fixed_point_free_of_bender_quotient
     exact Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr hxS)
   have hfix : π dH * π xH * (π dH)⁻¹ = π xH := by
     have hmem : (⟨d * x * d⁻¹ * x⁻¹, hQH hcomm⟩ : ↥H) ∈ pCore 2 ↥H :=
-      (F1.mem_pCore_iff_coe _).mpr (by simpa [hQ] using hcomm)
+      (A38c8.mem_pCore_iff_coe' _).mpr (by simpa [hQ] using hcomm)
     have hcoeq : dH * xH * dH⁻¹ * xH⁻¹ =
         (⟨d * x * d⁻¹ * x⁻¹, hQH hcomm⟩ : ↥H) := by
       apply Subtype.ext
@@ -392,7 +393,7 @@ theorem fixed_point_free_of_bender_quotient
     rw [← hker]
     exact MonoidHom.mem_ker.mpr hxbar1
   rw [hQ]
-  exact (F1.mem_pCore_iff_coe _).mp hxQ
+  exact (A38c8.mem_pCore_iff_coe' _).mp hxQ
 
 omit [Finite G] in
 theorem normalizer_inf_eq_borel_sup_q1
@@ -511,7 +512,7 @@ theorem str83_caseA_fpf_D1
     have hyL1 : y ∈ L1 := (D.hD1hall.1.trans (F1.borelOf_le L1 S)) hy.1
     have h1 : y ∈ D.D1 ⊓ (S ⊓ L1) := ⟨hy.1, ⟨hyS, hyL1⟩⟩
     have h2 : (S ⊓ L1) ⊓ D.D1 = ⊥ :=
-      CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd
+      RankThree.OddKernel.inf_eq_bot_of_odd
         F.hF.1.h1.sylow.2.1 D.hD1odd
     rw [inf_comm] at h1
     exact h2 ▸ h1

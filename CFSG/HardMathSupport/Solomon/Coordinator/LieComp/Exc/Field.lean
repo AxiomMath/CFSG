@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.FieldCopy
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.FormCopy
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.G2TwoChev
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyE
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -36,7 +39,7 @@ theorem lieCompExport_entrywiseAdjointAut_of_simple {q : ℕ} (τ : Tag) {K : Ty
   have : Finite ↥(adjointGroup τ (fixSubfield σ)) := Subtype.finite
   have := hs
   have := hJn
-  refine lieCompExport_of_normal_quasisimple hJC (isQuasisimple_of_isSimpleGroup hJs hJnc) hsol
+  refine lieCompExport_of_normal_quasisimple hJC (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hJs hJnc) hsol
     ⟨↥(adjointGroup τ (fixSubfield σ)), inferInstance, inferInstance,
       lieFactorData_of_simple hnc hchev, ι.rangeRestrict, ι.rangeRestrict_surjective, ?_⟩ ?_
   · intro x hx
@@ -53,7 +56,7 @@ theorem lieCompExport_entrywiseAdjointAut_G2_two {q : ℕ} {K : Type} [Field K] 
   classical
   have : Finite (ModGL .G2 K) := finite_modGL
   obtain ⟨ι, hι, hJC, hJn, hsol⟩ := ExcCopy.exists_fixed_structure .G2 σ
-  obtain ⟨hDs, hDcard⟩ := ExcCopy.g2Two_derived_exc hk
+  obtain ⟨hDs, hDcard⟩ := QuasithinUnique.Id2519.g2Two_derived hk
   have : Finite (fixSubfield σ) := Subtype.finite
   have : Finite (ModGL .G2 (fixSubfield σ)) := finite_modGL
   have : Finite ↥(adjointGroup .G2 (fixSubfield σ)) := Subtype.finite
@@ -76,7 +79,7 @@ theorem lieCompExport_entrywiseAdjointAut_G2_two {q : ℕ} {K : Type} [Field K] 
   have hDnc' : ∃ x y : ↥⁅ι.range, ι.range⁆, x * y ≠ y * x := by
     obtain ⟨x, y, hxy⟩ := hDnc
     exact ⟨e x, e y, fun h => hxy (e.injective (by simpa using h))⟩
-  have hDq : CFSG.IsQuasisimple ↥⁅ι.range, ι.range⁆ := isQuasisimple_of_isSimpleGroup hDs' hDnc'
+  have hDq : CFSG.IsQuasisimple ↥⁅ι.range, ι.range⁆ := Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hDs' hDnc'
   have := hJn
   have hDJ : ⁅ι.range, ι.range⁆ ≤ ι.range := Subgroup.commutator_le_self _
   have : (⁅ι.range, ι.range⁆.subgroupOf ι.range).Normal :=
@@ -159,7 +162,7 @@ theorem exists_field_or_inndiag_FG {τ : Tag} (hτ : τ = .F4 ∨ τ = .G2) {K :
     (∃ h ∈ inndiagGroup τ K, (∀ c : adjointGroup τ K, (β c : ModGL τ K) = h * c * h⁻¹) ∧
       h ^ p = 1 ∧ h ≠ 1) := by
   classical
-  obtain ⟨g, σ, hβe, hσp⟩ := ExcCopy.exists_form_FG hτ hG2 hp hp2 β hβ
+  obtain ⟨g, σ, hβe, hσp⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_form_FG hτ hG2 hp hp2 β hβ
   by_cases hσ : σ = 1
   · subst hσ
     right

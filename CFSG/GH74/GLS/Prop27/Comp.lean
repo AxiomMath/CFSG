@@ -69,19 +69,19 @@ theorem locBal2_of_shapes7 (L : Prop27LocalBalance) {K : Type} [Group K] [Finite
   · have e : K ≃* K ⧸ center K := mulEquivOfCenterBot hbot
     rcases h with h | h | h | h | h
     · intro X _ _ N hN ⟨e'⟩ hc
-      exact L.L28 X N hN (lieModel_of_mulEquiv (e'.trans e.symm).symm h) hc
+      exact L.L28 X N hN (LieModel.of_mulEquiv (e'.trans e.symm).symm h) hc
     · intro X _ _ N hN ⟨e'⟩ hc
-      exact L.L33 X N hN (lieModel_of_mulEquiv (e'.trans e.symm).symm h) hc
+      exact L.L33 X N hN (LieModel.of_mulEquiv (e'.trans e.symm).symm h) hc
     · intro X _ _ N hN ⟨e'⟩ hc
-      exact L.U33 X N hN (lieModel_of_mulEquiv (e'.trans e.symm).symm h) hc
+      exact L.U33 X N hN (LieModel.of_mulEquiv (e'.trans e.symm).symm h) hc
     · intro X _ _ N hN ⟨e'⟩ hc
-      exact L.Sz8 X N hN (lieModel_of_mulEquiv (e'.trans e.symm).symm h) hc
+      exact L.Sz8 X N hN (LieModel.of_mulEquiv (e'.trans e.symm).symm h) hc
     · intro X _ _ N hN ⟨e'⟩ hc
-      exact L.M11 X N hN (isSporadic_of_mulEquiv (e'.trans e.symm).symm h) hc
+      exact L.M11 X N hN (ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv (e'.trans e.symm).symm h) hc
   · intro X _ _ N hN ⟨e'⟩ hc
-    exact L.M12 X N hN (isSporadic_of_mulEquiv e'.symm hM) hc
+    exact L.M12 X N hN (ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e'.symm hM) hc
   · intro X _ _ N hN ⟨e'⟩ hc
-    exact L.Sz8 X N hN (lieModel_of_mulEquiv e'.symm hS) hc
+    exact L.Sz8 X N hN (LieModel.of_mulEquiv e'.symm hS) hc
 
 theorem oddCoreFree_bar
     (L : Prop27Leaves) (hgen : Gen4 G)
@@ -90,7 +90,7 @@ theorem oddCoreFree_bar
     ∀ v : CentralizerBar b, orderOf v = 2 → involutionOddCore v = ⊥ := by
   have hshape : ∀ K : Subgroup (CentralizerBar b), IsComponent K → Shapes7 ↥K := fun K hK =>
     shapes7_bar L hgen hb (hL2 b hb K hK).1 (hL2 b hb K hK).2
-  refine involutionOddCore_eq_bot_of_components (pPrimeCore_quotient_eq_bot _) ?_ ?_
+  refine involutionOddCore_eq_bot_of_components (Uniqueness.pPrimeCore_quotient_pPrimeCore _) ?_ ?_
   · intro K₁ K₂ h₁ h₂
     by_contra hne
     exact false_of_two_components7 prop27TableFacts (gen4_centralizerBar hgen b) (orderOf_xbar hb)

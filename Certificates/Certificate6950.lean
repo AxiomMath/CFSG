@@ -16,7 +16,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartOne CFSG.Sporadic.Co1Schreier
 open CFSG.Sporadic.Co1Schreier.ElemThree Matrix
 open scoped IsMulCommutative
 
-private theorem co1_conjExps_0 : ∀ (i : Fin 2) (j k : Fin 6),
+public theorem co1_conjExps_0 : ∀ (i : Fin 2) (j k : Fin 6),
     Native.expVec ((Data.conjExps.getD i.val []).getD j.val []) k = (![co1M0, co1M1] i) k j := by
   decide +kernel
 
@@ -26,7 +26,7 @@ private theorem co1_sigma_zero_sq_1 : σMat 0 * σMat 0 = 1 := by
 private theorem co1_sigma_zero_ne_one_2 : σMat 0 = 1 → False := by
   decide +kernel
 
-private theorem co1_card_fixed_3 : Fintype.card {b : Fin 6 → ZMod 3 // co1M0 *ᵥ b = b} = 3 ^ 4 := by
+public theorem co1_card_fixed_3 : Fintype.card {b : Fin 6 → ZMod 3 // co1M0 *ᵥ b = b} = 3 ^ 4 := by
   decide +kernel
 
 private theorem co1_fixed_columns_4 :

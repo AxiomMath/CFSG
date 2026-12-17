@@ -76,7 +76,7 @@ theorem odd_card_ker_of_two_le {K L : Type} [Field K] [Finite K] [CharP K 2]
       rw [hmem, hθ]
     rw [heq, hkcard]
   let : Group.IsPerfect L := ⟨hperf⟩
-  apply CFSG.RankThree.PartOne.KEXC.odd_card_ker_of_central_two_cover ψ hψ hker
+  apply LocalAnalysis.ComponentInitial.odd_card_ker_of_two_cover_trivial ψ hψ hker
   intro E _ _ _ η hη hc h2
   exact TwistedE6Cover.ker_eq_bot_of_graphFixedRootGroup θ.surjective hf hk η hη hc h2
 

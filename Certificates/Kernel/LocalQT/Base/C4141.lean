@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.LocalQT.Base.C4141H
-public import CFSG.Certificates.Kernel.LocalQTBaseSSound
 public import Certificates.Kernel.He4049.Orb
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.GroupTheory.PerfectResidualNodes
@@ -21,7 +20,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
@@ -31,7 +29,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+public import CFSG.Certificates.Kernel.LocalQTBaseSProved
 
 set_option maxRecDepth 100000
 
@@ -49,7 +47,7 @@ theorem cert : BaseCertS 8330 heB heSLP heQp 170 249 253 251 255 heEnum.1 heEnum
     10 := by
   unfold heEnum heSLP
   rw [ta_eq, tb_eq]
-  exact CFSG.KC.LQT.BS.baseS_sound (by norm_num) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ PG
+  exact CFSG.KC.LQT.BS.baseS_sound_proved (by norm_num) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ PG
     hd N.all S.all
 
 end CFSG.KD.LQT.C4141

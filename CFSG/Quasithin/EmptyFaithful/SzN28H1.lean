@@ -23,7 +23,7 @@ theorem h1_four {K : Type*} [Group K] {M : Type*} [AddCommGroup M]
     intro g h
     apply LinearMap.ext
     intro x
-    simp [T, Matrix.toLin'_mul]
+    simp [T, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
   have hTone : T 1 = 1 := by
     apply LinearMap.ext
     intro x
@@ -76,7 +76,7 @@ theorem h1_four {K : Type*} [Group K] {M : Type*} [AddCommGroup M]
     refine (hTapp g x).trans ?_
     rw [hgA]
     have : A *ᵥ e x = (e.toLinearMap ∘ₗ θ k ∘ₗ e.symm.toLinearMap) (e x) := by
-      rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+      rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
     rw [this]
     simp
   let f : SpecialLinearGroup (Fin 4) (ZMod 2) → (Fin 4 → ZMod 2) := fun g => e (δ (kof g))

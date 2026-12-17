@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch11SecCB51Core
 public import CFSG.Quasithin.Vol2.Ch11SecCB213
 public import CFSG.Quasithin.Vol2.Ch12Sec4A5Data
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Vocab
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -41,7 +45,7 @@ theorem exists_offender {T L Y W : Subgroup G} [IsMulCommutative ↥W]
       intro hAC
       have h0 : autOn A W = ⊥ := autI_eq_bot_of_le_centralizer hWe hAC
       rw [h0, Subgroup.commutator_bot_right] at hLA
-      refine not_commute_of_isQuasisimple hq fun a ha b hb => ?_
+      refine not_commute_of_isQuasisimple1527d hq fun a ha b hb => ?_
       rw [← hLA, Subgroup.mem_bot] at ha hb
       rw [ha, hb]
     have hoff : IsFFOffender Y W A := ⟨isMaxElemAbelian_of_isSylowTwoOf hTsyl hA, hAC⟩
@@ -51,7 +55,7 @@ theorem exists_offender {T L Y W : Subgroup G} [IsMulCommutative ↥W]
     have hbot : ∀ A : Subgroup G, IsMaxElemAbelian T A →
         autOn A W ≤ Subgroup.centralizer (autOn L W : Set (MulAut ↥W)) := by
       intro A hA
-      rcases Vol2.Ch11.SecC.B51.commutator_eq_or_eq_bot hq (hnorm A hA.1) with h1 | h1
+      rcases commutator_eq_or_eq_bot1527d hq (hnorm A hA.1) with h1 | h1
       · exact absurd h1 (hex A hA)
       · rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h1
         intro x hx
@@ -65,7 +69,7 @@ theorem exists_offender {T L Y W : Subgroup G} [IsMulCommutative ↥W]
       refine iSup₂_le fun A hA => ?_
       intro a ha
       have haN : a ∈ Subgroup.normalizer (W : Set G) := hTW (hA.1 ha)
-      exact ⟨⟨a, haN⟩, hbot A hA (Setup.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
+      exact ⟨⟨a, haN⟩, hbot A hA (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
     apply hnc
     rw [hJ, Subgroup.commutator_le]
     intro l hl j hj
@@ -76,31 +80,6 @@ theorem exists_offender {T L Y W : Subgroup G} [IsMulCommutative ↥W]
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact (Subgroup.mem_centralizer_iff.mp hg _ hlK)
     exact (convI_eq_one_iff hWe ⁅lN, g⁆).1 hcomm
-
-omit [Finite G] in
-theorem exists_two_pow_mem {L T : Subgroup G} (hT : IsPGroup 2 T)
-    (hTL : T ≤ Subgroup.normalizer (L : Set G)) {c : G} (hc : c ∈ L ⊔ T) :
-    ∃ k : ℕ, c ^ 2 ^ k ∈ L := by
-  have hc' : c ∈ (L : Set G) * (T : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left L T hTL]
-    exact hc
-  obtain ⟨l, hl, t, ht, rfl⟩ := hc'
-  have key : ∀ m : ℕ, ∃ l' ∈ L, (l * t) ^ m = l' * t ^ m := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, one_mem _, by simp⟩
-    | succ m ih =>
-      obtain ⟨l', hl', h⟩ := ih
-      refine ⟨l' * (t ^ m * l * (t ^ m)⁻¹), mul_mem hl' ?_, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.1 (hTL (pow_mem ht m)) l).1 hl
-      · rw [pow_succ, h]
-        group
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  have htk : t ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨l', hl', h⟩ := key (2 ^ k)
-  exact ⟨k, by rw [h, htk, mul_one]; exact hl'⟩
 
 variable {T L V : Subgroup G} [IsMulCommutative ↥V]
 
@@ -128,7 +107,7 @@ theorem commutator_le (h51 : AsB51) (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
   have hTN : T ≤ Subgroup.normalizer (L : Set G) := hyp.normalizes
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := le_sup_left.trans hred.2.1
   have hTsyl : IsSylowTwoOf T (L ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo hyp.sylow le_sup_right
   have hncV : ¬ L ≤ Subgroup.centralizer (V : Set G) := by
     intro h
     apply hyp.irrPlus.2.1
@@ -155,15 +134,15 @@ theorem commutator_le (h51 : AsB51) (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
     ((S126T2.isPGroup_CL h1222 hH).to_le (inf_le_inf_left L (Subgroup.centralizer_le hVW)))
   obtain ⟨A, -, hA, hLA⟩ := exists_offender hred hTsyl le_sup_left hTN hq hnc hJ
   have h2 : ∀ y ∈ L ⊔ T, ∃ e : ℕ, y ^ 2 ^ e ∈ L ⊔ Subgroup.centralizer (W : Set G) :=
-    fun y hy => (exists_two_pow_mem hTsyl.2.1 hTN hy).imp fun _ he =>
+    fun y hy => (exists_two_pow_mem_of_mem_sup hTsyl.2.1 hTN hy).imp fun _ he =>
       (le_sup_left : L ≤ L ⊔ Subgroup.centralizer (W : Set G)) he
   have hb51 := (b51Hyp_ffJ_autOn hred.2.1 le_sup_left (sup_le Subgroup.le_normalizer hTN) h2
     hO2Y hq hSQ hA hLA).1
   have hconc := h51 ↥W hW2 _ _ hb51
   set K := autOn L W with hKdef
   set U := commV K with hUdef
-  have hFix : fixV K = (Subgroup.centralizer (L : Set G)).subgroupOf W := fixV_autOn_eq hLW
-  have hUmap : U.map W.subtype = ⁅W, L⁆ := map_commV_autOn hLW
+  have hFix : fixV K = (Subgroup.centralizer (L : Set G)).subgroupOf W := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLW
+  have hUmap : U.map W.subtype = ⁅W, L⁆ := NQRigid.commV_autOn_map hLW
   have hVU : V.subgroupOf W ≤ U := by
     intro v hv
     have h1 : (v : G) ∈ U.map W.subtype := by
@@ -192,7 +171,7 @@ theorem commutator_le (h51 : AsB51) (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
     rw [Subgroup.mem_subgroupOf] at hg
     rw [Subgroup.mem_subgroupOf]
     show (((a : MulAut ↥W) v : ↥W) : G) ∈ V
-    rw [← hga, A5Mod.conjAct_apply_coe]
+    rw [← hga, M22F.conjAct_apply_m22f]
     exact (Subgroup.mem_normalizer_iff.1 (hLV hg) v).1 hv
   have hUle : U ≤ V.subgroupOf W ⊔ fixV K := by
     set F := XMod.fixed (↥K) U with hFdef
@@ -249,14 +228,14 @@ theorem part6 (h51 : AsB51) (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
   set Z := quasithinOmegaOneCenter T with hZdef
   set X := L ⊔ T with hXdef
   have hTN : T ≤ Subgroup.normalizer (L : Set G) := hyp.normalizes
-  have hTsyl : IsSylowTwoOf T X := isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right
+  have hTsyl : IsSylowTwoOf T X := isSylowTwoOf_of_isSylowTwo hyp.sylow le_sup_right
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := hyp.irrPlus.2.2.1
   have hTV : T ≤ Subgroup.normalizer (V : Set G) := S126L19b.T_le_normalizer_V h1222 hH
   have hXV : X ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hZT : Z ≤ T := (Subgroup.closure_le _).mpr fun _ hx => hx.1.1
   have hZC : Z ≤ Subgroup.centralizer (T : Set G) := (Subgroup.closure_le _).mpr fun _ hx => hx.1.2
   have hVT : V ≤ T := hyp.irrPlus.1.trans ((reducedAggregate_le_pCoreOf X).trans
-    (pCoreOf_two_le_of_isSylowTwoOf hTsyl))
+    (F53Push.pCoreOf_le_of_sylow hTsyl))
   have hZO : Z ≤ pCoreOf 2 X := by
     have hQ : S126T2.Qv T V ≤ pCoreOf 2 X :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_right)
@@ -285,7 +264,7 @@ theorem part6 (h51 : AsB51) (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
     induction hw using Subgroup.closure_induction with
     | mem x hx =>
       obtain ⟨h, hh, z, hz, rfl⟩ := hx
-      obtain ⟨l, hl, s, hs, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hTN hh
+      obtain ⟨l, hl, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTN hh
       have hsz : s * z * s⁻¹ = z := by
         rw [Subgroup.mem_centralizer_iff.1 (hZC hz) s hs]
         group
@@ -316,7 +295,7 @@ theorem part6 (h51 : AsB51) (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
       exact (Subgroup.mem_normalizer_iff.1 (hXV (hUX (UZ.inv_mem hx))) _).1 (V.inv_mem ihx)
   have hXU : ∀ x ∈ X, ∀ w ∈ UZ, x * w * x⁻¹ * w⁻¹ ∈ V := by
     intro x hx w hw
-    obtain ⟨l, hl, t, ht, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hTN hx
+    obtain ⟨l, hl, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTN hx
     have e : l * t * w * (l * t)⁻¹ * w⁻¹ =
         l * (t * w * t⁻¹ * w⁻¹) * l⁻¹ * (l * w * l⁻¹ * w⁻¹) := by group
     rw [e]
@@ -365,7 +344,7 @@ theorem part6 (h51 : AsB51) (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
   intro z hz
   have hzU : z ∈ conjClosure Z X := le_conjClosure Z X hz
   rw [hdec] at hzU
-  obtain ⟨c, hc, d, hd, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hBN hzU
+  obtain ⟨c, hc, d, hd, rfl⟩ := SBd8.mem_sup_of_le_normalizer hBN hzU
   have hcV : c ∈ V := hcX hc
   have hdT : ∀ t ∈ T, t * d = d * t := fun t ht =>
     (Subgroup.mem_centralizer_iff.1 hd.2 t ((le_sup_right : T ≤ X) ht))

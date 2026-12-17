@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7V4
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

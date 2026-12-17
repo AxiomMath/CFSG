@@ -224,7 +224,7 @@ theorem orthNotIsComponentOfYcode_extension (hK : Nat.card K = 2) (hζ : Functio
         funext i
         refine Fin.addCases (fun j => ?_) (fun j => ?_) i <;>
           simp [liftV, Fin.append_left, Fin.append_right]
-      exact hzero (liftV_injective t δ (h0.trans hzero0.symm))
+      exact hzero (OrthPlacement.oef_liftV_injective t δ (h0.trans hzero0.symm))
     obtain ⟨E, _, _, _, hE, ⟨φ⟩⟩ :=
       SpBlocks.exists_blockGroup_extension_mulEquiv ζ (t + δ.val) hK hζ he'
     let B : Subgroup ↥(StatedSp (t + δ.val) K) :=

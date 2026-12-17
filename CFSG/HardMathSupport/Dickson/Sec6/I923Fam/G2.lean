@@ -78,7 +78,7 @@ theorem noL2Layer_entrywise_G2 (hO : ComponentClassification.CatLeaf.LieOrderFor
     have hZ : Subgroup.center ↥(adjointGroup Tag.G2 ↥(fixSubfield σ)) = ⊥ :=
       center_adjointGroup_eq_bot
     exact noL2Layer_entrywise_of_model hO (by decide) (by decide) σ
-      (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_noncomm_of_center_bot hZ) hZ
+      (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_ne_comm_of_center_eq_bot hZ) hZ
   · have h2 : ℓ ^ d = 2 := by
       have : 2 ≤ ℓ ^ d := le_trans hℓ.two_le (Nat.le_self_pow (by omega) ℓ)
       omega
@@ -102,7 +102,7 @@ theorem noL2OuterAt_g2 (hO : ComponentClassification.CatLeaf.LieOrderFormulasInp
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.G2 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)

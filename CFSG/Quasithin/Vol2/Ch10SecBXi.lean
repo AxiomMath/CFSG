@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecBMax
 public import CFSG.Quasithin.Vol2.Ch10SecBL32Xi
 public import CFSG.Quasithin.Vol2.Ch1Xi
 public import CFSG.Quasithin.Vol2.Ch10SecBL32O2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -76,17 +78,13 @@ theorem oTwoUpper_sup_eq {Y R : Subgroup G} (hR : IsPGroup 2 R)
   obtain ⟨y, hy, r, hr, rfl⟩ := Set.mem_mul.mp hx'
   obtain ⟨j, hj⟩ := hR ⟨r, hr⟩
   have hj' : r ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (hRY hr) (2 ^ j)
+  obtain ⟨y', hy', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hRY hr) (2 ^ j)
   rw [hj', mul_one] at hpow
   have hcop : Nat.Coprime (2 ^ j) (orderOf (y * r)) :=
     Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hodd)
   have hmem := A4.mem_zpowers_pow_of_coprime hcop
   rw [hpow] at hmem
   exact mem_oTwoUpper_of_odd ((Subgroup.zpowers_le.mpr hy') hmem) hodd
-
-theorem oTwoUpper_oTwoUpper' (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X :=
-  le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun _ hx =>
-    mem_oTwoUpper_of_odd (Subgroup.subset_closure hx) hx.2)
 
 end General
 
@@ -310,7 +308,7 @@ theorem isXi_XOf (h : MaxCtx T L I t Ψ c) (hD : ParData A K E) : IsXi T (XOf T 
   · apply SecA.pCoreOf_fsuM_ne_bot h.hyp.fsu.faithful
     refine le_bot_iff.mp (hbot ▸ ?_)
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((SecA.pCoreOf_le_of_sylow hT (SecA.le_fsuM T L)).trans le_sup_right) ?_
+      ((A6.pCoreOf_le_of_sylow hT (SecA.le_fsuM T L)).trans le_sup_right) ?_
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
     exact (sup_le (hXL0.trans (SecA.fsuL0_le_fsuM T L)) (SecA.le_fsuM T L)).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)

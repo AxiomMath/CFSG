@@ -30,7 +30,7 @@ theorem normal_of_is3D4 (D : Data G) (hSg : UC6S846.SigmaStd D)
   have hsimple : IsSimpleGroup (Bar2 L) :=
     (CFSG.LieType.Simplicity.fam_3d4_simplicity (Bar2 L) 2 n hCE).2
   have hZbot : Subgroup.center (Bar2 L) = ⊥ :=
-    @uc22p21k_center_eq_bot (Bar2 L) _ hsimple hL.2.2
+    @GLTheoremA.HSubT.gu4_center_eq_bot_of_simple (Bar2 L) _ hsimple hL.2.2
   obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 hZbot
   have hLieInf : CFSG.Blueprint.LieModel (BarInf L) .trialityD4 0 2 n :=
     CFSG.Blueprint.LieModel.of_mulEquiv e.symm h3D4

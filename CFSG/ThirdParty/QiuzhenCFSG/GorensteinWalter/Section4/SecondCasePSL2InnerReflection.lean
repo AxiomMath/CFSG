@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2OddInnerFixingKleinFour
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.QuotientCenterAutomorphism
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 namespace CFSG
 end CFSG

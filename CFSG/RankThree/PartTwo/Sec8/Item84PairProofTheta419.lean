@@ -10,6 +10,10 @@ import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofXNormal
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res4ProofTools
 import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -72,21 +76,21 @@ theorem card_le_of_mem_partTwoF_subgroup {G : Type} [Group G] [Finite G]
     rintro _ ⟨e, he, rfl⟩
     exact Subgroup.le_normalizer_map H.subtype (Subgroup.mem_map_of_mem _ (hE₀T he))
   have hE₂E : E₂ ∈ partTwoE G :=
-    ⟨Item812Res4.isElemAbelian_map _ hE₀ab, by
+    ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE₀ab, by
       rw [hE₂, Subgroup.card_map_of_injective H.subtype_injective, hE₀card], T₂, hT₂1,
       hT2.map _, hE₂N⟩
   have hA₀G : CFSG.Assembly.IsElemAbelian 3 (A₀.map H.subtype) :=
-    Item812Res4.isElemAbelian_map _ hA₀ab
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hA₀ab
   obtain ⟨A₁, hA₀A₁, hA₁max⟩ :=
     Finite.exists_le_maximal (p := fun B : Subgroup G => CFSG.Assembly.IsElemAbelian 3 B) hA₀G
   have hA₁F : A₁ ∈ partTwoF G :=
     ⟨hA₁max.prop, fun B hB hAB => le_antisymm (hA₁max.2 hB hAB) hAB, E₂,
       hE₂E, (Subgroup.map_mono hE₀A₀).trans hA₀A₁⟩
   have hrk := h611 G hst A₁ hA₁F
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (Item812Res4.isPGroup_of_isElemAbelian hA₁max.prop)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA₁max.prop)
   have hm4 : m ≤ 4 := by
     have : m ≤ CFSG.Open.pRank 3 A₁ :=
-      le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three A₁)
+      le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three A₁)
         ⟨A₁, le_rfl, hA₁max.prop, hm⟩
     omega
   have hle : Nat.card (A₀.map H.subtype) ≤ Nat.card A₁ := Subgroup.card_le_of_le hA₀A₁
@@ -110,7 +114,7 @@ theorem kF89J_of_theta (h419 : Sec4.Item4_19ThetaJ3) (hJ3 : KF89NotJ3) (hcent : 
   set π := QuotientGroup.mk' N with hπ
   have hG : TheoremFourHyp G := h.toTheoremFourHyp
   have hS4 : SectionFourHyp H :=
-    hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG h.a_ne_one)
+    hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG h.a_ne_one)
   have hAab := h.mem_partTwoF.1
   have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hAab.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -125,7 +129,7 @@ theorem kF89J_of_theta (h419 : Sec4.Item4_19ThetaJ3) (hJ3 : KF89NotJ3) (hcent : 
   have haH : a ∈ H := hAH haA
   have hbH : b ∈ H := hAH hbA
   set AH := A.subgroupOf H with hAHdef
-  have hAHab : CFSG.Assembly.IsElemAbelian 3 AH := Item812Res4.isElemAbelian_subgroupOf H hAab
+  have hAHab : CFSG.Assembly.IsElemAbelian 3 AH := HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_subgroupOf H hAab
   have hXb : X ∈ thetaComponentsAt 3 b := h.pairRel.2.2.1
   have hX : X ≤ Subgroup.centralizer ({b} : Set G) := by
     obtain ⟨X', -, hX'⟩ := hXb
@@ -135,7 +139,7 @@ theorem kF89J_of_theta (h419 : Sec4.Item4_19ThetaJ3) (hJ3 : KF89NotJ3) (hcent : 
   have hmax : Maximal (fun B : Subgroup H => CFSG.Assembly.IsElemAbelian 3 B) AH := by
     refine ⟨hAHab, fun B hB hAB => ?_⟩
     have hBG : CFSG.Assembly.IsElemAbelian 3 (B.map H.subtype) :=
-      Item812Res4.isElemAbelian_map _ hB
+      LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hB
     have hAB' : A ≤ B.map H.subtype := fun x hx =>
       ⟨⟨x, hAH hx⟩, hAB (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
     have heq := h.mem_partTwoF.2.1 _ hBG hAB'
@@ -204,12 +208,12 @@ theorem kF89J_of_theta (h419 : Sec4.Item4_19ThetaJ3) (hJ3 : KF89NotJ3) (hcent : 
     rw [KFacts.thetaQuotMulAut_compAction_eq_one haN hay]
     exact ⟨1, map_one _⟩
   set J := sec8J X a with hJdef
-  have hJH : J ≤ H := (Item87Proof.residual_le _).trans inf_le_right
+  have hJH : J ≤ H := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have hK'le : imageModTheta H J ≤
       Y₀.map π ⊓ Subgroup.centralizer ({π ⟨b, hbH⟩} : Set (H ⧸ N)) := by
     rintro _ ⟨x, hx, rfl⟩
     have hxJ : (x : G) ∈ J := Subgroup.mem_subgroupOf.mp hx
-    have hxXC : (x : G) ∈ X ⊓ Subgroup.centralizer ({a} : Set G) := Item87Proof.residual_le _ hxJ
+    have hxXC : (x : G) ∈ X ⊓ Subgroup.centralizer ({a} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _ hxJ
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · have h1 : (x : G) ∈ Y₀.map H.subtype := hIJ (Subgroup.mem_sup_right hxJ)
       obtain ⟨y, hy, hyx⟩ := h1
@@ -229,7 +233,7 @@ theorem kF89J_of_theta (h419 : Sec4.Item4_19ThetaJ3) (hJ3 : KF89NotJ3) (hcent : 
     Item87Proof.mem_thetaComponentsIn_residual hXb hJq
   have hJY : J ≤ Y₀.map H.subtype := le_sup_right.trans hIJ
   have hJb : J ≤ Subgroup.centralizer ({b} : Set G) :=
-    (Item87Proof.residual_le _).trans (inf_le_left.trans hX)
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hX)
   have hYH : Y₀.map H.subtype ≤ H := Subgroup.map_subtype_le Y₀
   have hJmem' : J ∈ thetaComponentsIn
       (Y₀.map H.subtype ⊓ Subgroup.centralizer ({b} : Set G)) := by
@@ -240,7 +244,7 @@ theorem kF89J_of_theta (h419 : Sec4.Item4_19ThetaJ3) (hJ3 : KF89NotJ3) (hcent : 
   have hM'map : (Y₀ ⊓ Subgroup.centralizer ({(⟨b, hbH⟩ : H)} : Set H)).map H.subtype =
       Y₀.map H.subtype ⊓ Subgroup.centralizer ({b} : Set G) := by
     rw [Subgroup.map_inf _ _ _ H.subtype_injective,
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton H ⟨b, hbH⟩,
+      map_subtype_centralizer H ⟨b, hbH⟩,
       ← inf_assoc, inf_eq_left.mpr hYH]
   have hK : J.subgroupOf H ∈
       thetaComponentsIn (Y₀ ⊓ Subgroup.centralizer ({(⟨b, hbH⟩ : H)} : Set H)) :=

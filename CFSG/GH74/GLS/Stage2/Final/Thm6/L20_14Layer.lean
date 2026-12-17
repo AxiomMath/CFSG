@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14Pair
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -47,14 +49,6 @@ structure CompData [Finite G] (z : G) (K₁ K₂ : Subgroup G) (L₁ L₂ : Subg
   mem_layer : ∀ (u : G) (hu : u ∈ Cen z), u * u = 1 → toBar z ⟨u, hu⟩ ∈ L₁ ⊔ L₂ → u ∈ Em (Cen z)
 
 
-theorem odd_orderOf_of_mem_pPrimeCore {X : Type} [Group X] [Finite X] {a : X}
-    (ha : a ∈ pPrimeCore 2 X) : Odd (orderOf a) := by
-  have hd : orderOf (⟨a, ha⟩ : ↥(pPrimeCore 2 X)) ∣ Nat.card ↥(pPrimeCore 2 X) := orderOf_dvd_natCard _
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 X)) :=
-    Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := X))
-  have h1 := Odd.of_dvd_nat hodd hd
-  rwa [Subgroup.orderOf_mk] at h1
-
 theorem mem_layer_of_sq_one {X : Type} [Group X] [Finite X] {L₁ L₂ : Subgroup (X ⧸ pPrimeCore 2 X)}
     {Γ₁ Γ₂ : Subgroup X} (T : TwoComps L₁ L₂ Γ₁ Γ₂) {u : X} (hu2 : u * u = 1)
     (hu : QuotientGroup.mk' (pPrimeCore 2 X) u ∈ L₁ ⊔ L₂) : u ∈ layer X := by
@@ -67,21 +61,13 @@ theorem mem_layer_of_sq_one {X : Type} [Group X] [Finite X] {L₁ L₂ : Subgrou
     rwa [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   have hcomm : Commute a l := layer_comm_pPrimeCore a haA l hl
   have hu' : u = a * l := by rw [ha]; group
-  obtain ⟨m, hm⟩ := odd_orderOf_of_mem_pPrimeCore haA
+  obtain ⟨m, hm⟩ := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' haA
   have hupow : u ^ (2 * m + 1) = u := by
     rw [pow_succ, pow_mul, sq, hu2, one_pow, one_mul]
   have hpow : u ^ (2 * m + 1) = l ^ (2 * m + 1) := by
     rw [← hm, hu', hcomm.mul_pow, pow_orderOf_eq_one, one_mul]
   rw [← hupow, hpow]
   exact (layer X).pow_mem hl _
-
-theorem mem_map_subtype_iff {C : Subgroup G} {Γ : Subgroup ↥C} {x : G} :
-    x ∈ Γ.map C.subtype ↔ ∃ h : x ∈ C, (⟨x, h⟩ : ↥C) ∈ Γ := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-  · rintro ⟨h, hx⟩
-    exact ⟨⟨x, h⟩, hx, rfl⟩
 
 theorem barOf_map_subtype (z : G) (Γ : Subgroup ↥(Cen z)) :
     barOf z (Γ.map (Cen z).subtype) = Γ.map (toBar z) := by
@@ -123,12 +109,12 @@ theorem exists_compData [Finite G] {z : G} {S : Subgroup G} {q : ℕ}
     obtain ⟨h1, h2⟩ := T.cj_fix_of_odd hP hodd'
     constructor
     · intro a ha
-      obtain ⟨hC, ha'⟩ := mem_map_subtype_iff.mp ha
+      obtain ⟨hC, ha'⟩ := EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.mem_map_E_subtype_iff.mp ha
       have hm : x' * ⟨a, hC⟩ * x'⁻¹ ∈ cj x' Γ₁ := ⟨_, ha', rfl⟩
       rw [h1] at hm
       exact ⟨_, hm, rfl⟩
     · intro b hb
-      obtain ⟨hC, hb'⟩ := mem_map_subtype_iff.mp hb
+      obtain ⟨hC, hb'⟩ := EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.mem_map_E_subtype_iff.mp hb
       have hm : x' * ⟨b, hC⟩ * x'⁻¹ ∈ cj x' Γ₂ := ⟨_, hb', rfl⟩
       rw [h2] at hm
       exact ⟨_, hm, rfl⟩
@@ -162,12 +148,12 @@ theorem exists_compData [Finite G] {z : G} {S : Subgroup G} {q : ℕ}
     obtain ⟨h1, h2⟩ := T.cj_swap hP hs
     constructor
     · intro a ha
-      obtain ⟨hC, ha'⟩ := mem_map_subtype_iff.mp ha
+      obtain ⟨hC, ha'⟩ := EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.mem_map_E_subtype_iff.mp ha
       have hm : (⟨t, ht⟩ : ↥(Cen z)) * ⟨a, hC⟩ * ⟨t, ht⟩⁻¹ ∈ cj ⟨t, ht⟩ Γ₁ := ⟨_, ha', rfl⟩
       rw [h1] at hm
       exact ⟨_, hm, rfl⟩
     · intro b hb
-      obtain ⟨hC, hb'⟩ := mem_map_subtype_iff.mp hb
+      obtain ⟨hC, hb'⟩ := EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.mem_map_E_subtype_iff.mp hb
       have hm : (⟨t, ht⟩ : ↥(Cen z)) * ⟨b, hC⟩ * ⟨t, ht⟩⁻¹ ∈ cj ⟨t, ht⟩ Γ₂ := ⟨_, hb', rfl⟩
       rw [h2] at hm
       exact ⟨_, hm, rfl⟩
@@ -177,29 +163,6 @@ theorem exists_compData [Finite G] {z : G} {S : Subgroup G} {q : ℕ}
     have := mem_layer_of_sq_one T h1 hbar
     rw [Em_eq]
     exact ⟨_, this, rfl⟩
-
-theorem inv_mul_mem_of_relIndex_two {R S : Subgroup G} (h2 : R.relIndex S = 2) {x y : G}
-    (hxS : x ∈ S) (hyS : y ∈ S) (hx : x ∉ R) (hy : y ∉ R) : x⁻¹ * y ∈ R := by
-  have h2' : (R.subgroupOf S).index = 2 := h2
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff.mp h2'
-  have hn : (R.subgroupOf S).Normal := Subgroup.normal_of_index_eq_two h2'
-  have hxR : ¬ (⟨x, hxS⟩ : ↥S) ∈ R.subgroupOf S := fun h => hx h
-  have hyR : ¬ (⟨y, hyS⟩ : ↥S) ∈ R.subgroupOf S := fun h => hy h
-  have h1 : (⟨x, hxS⟩ : ↥S) * a ∈ R.subgroupOf S := by
-    rcases ha ⟨x, hxS⟩ with ⟨h, -⟩ | ⟨h, -⟩
-    · exact h
-    · exact absurd h hxR
-  have h1' : (⟨y, hyS⟩ : ↥S) * a ∈ R.subgroupOf S := by
-    rcases ha ⟨y, hyS⟩ with ⟨h, -⟩ | ⟨h, -⟩
-    · exact h
-    · exact absurd h hyR
-  have h3 : (⟨x, hxS⟩ : ↥S)⁻¹ * ⟨y, hyS⟩ ∈ R.subgroupOf S := by
-    have := (R.subgroupOf S).mul_mem ((R.subgroupOf S).inv_mem h1) h1'
-    have h4 : (⟨x, hxS⟩ * a)⁻¹ * (⟨y, hyS⟩ * a) = a⁻¹ * ((⟨x, hxS⟩ : ↥S)⁻¹ * ⟨y, hyS⟩) * a := by group
-    rw [h4] at this
-    have := hn.conj_mem _ this a
-    simpa [mul_assoc] using this
-  exact h3
 
 
 

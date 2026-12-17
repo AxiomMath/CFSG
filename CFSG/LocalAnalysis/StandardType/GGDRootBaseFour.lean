@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGDRootFork
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -409,7 +411,7 @@ theorem exists_ggD4Centre {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     obtain ⟨i, j, hij⟩ := Fintype.exists_pair_of_one_lt_card (by omega : 1 < Fintype.card Λ)
     rcases (ggRC_weyl_connected hM i j).cases_head with h | ⟨k, ⟨hik, hk⟩, -⟩
     · exact absurd h hij
-    · exact ⟨i, k, hik, fun h0 => hk ((ggIntCartan_zero_iff hC hik).mp h0)⟩
+    · exact ⟨i, k, hik, fun h0 => hk ((l05nTn_cartan_eq_zero_iff hC hik).mp h0)⟩
   obtain ⟨δ₁, δ₂, hδ, hset⟩ :
       ∃ δ₁ δ₂ : Λ, δ₁ ≠ δ₂ ∧ (Finset.univ.erase β).erase γ = {δ₁, δ₂} := by
     have hγmem : γ ∈ Finset.univ.erase β := Finset.mem_erase.mpr ⟨Ne.symm hβγ, Finset.mem_univ _⟩
@@ -454,11 +456,6 @@ theorem exists_ggD4Centre {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     · rw [hsymm]; exact a₁
     · rw [hsymm]; exact b₁
 
-theorem ggVecFour_injective {α : Type*} {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
-    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) : Function.Injective ![a, b, c, d] := by
-  intro x y hxy
-  fin_cases x <;> fin_cases y <;> simp_all
-
 theorem exists_ggSignedPerm_normalForm {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     {M : CoxeterMatrix Λ} {C : Matrix Λ Λ ℤ} (hM : GGIsWeylMatrix M) (hC : GGIntCartan M C)
     (ρ : Λ → Fin 4 → ℤ) (hρ : ∀ i, ρ i ∈ ggDRootSet 4)
@@ -479,7 +476,7 @@ theorem exists_ggSignedPerm_normalForm {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     rw [ggDDot_ggSignedPermAction w₀ hw₀s, hgram, h]
   obtain ⟨w₁, hw₁, f, -, hf0, hf₁, hf₂, hf₃⟩ := exists_ggSignedPerm_of_leaf_triple _ _ _
     (hleaf j₁ hc₁) (hleaf j₂ hc₂) (hleaf j₃ hc₃) (horth _ _ h₁₂) (horth _ _ h₁₃) (horth _ _ h₂₃)
-  have he : Function.Injective ![c, j₁, j₂, j₃] := ggVecFour_injective h01 h02 h03 h12 h13 h23
+  have he : Function.Injective ![c, j₁, j₂, j₃] := vec_injective h01 h02 h03 h12 h13 h23
   have hbij : Function.Bijective ![c, j₁, j₂, j₃] := by
     rw [Fintype.bijective_iff_injective_and_card]
     exact ⟨he, by rw [Fintype.card_fin, hcard]⟩

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddRee
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1POddExc
 public import CFSG.RankThree.PartOne.MB3.OddOutExceptional
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,17 +18,6 @@ open CFSG.RankThree.PartOne.OutStructure (OutPNice Inn)
 
 
 variable {X : Type} [Group X] [Finite X] {J D E : Subgroup X} {a : X}
-
-theorem zpow_eq_one_or_self_of_sq {G : Type*} [Group G] {y : G} (hy : y * y = 1) (m : ℤ) :
-    y ^ m = 1 ∨ y ^ m = y := by
-  have h2 : y ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hy
-  have hm : y ^ m = y ^ (m % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv m 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one m with h0 | h1
-  · left
-    rw [hm, h0, zpow_zero]
-  · right
-    rw [hm, h1, zpow_one]
 
 theorem outer_elementary_card_le_two_of_outPNice {L : Type} [Group L] [Finite L]
     (hN : OutPNice 2 L) (A : Subgroup (Outer L)) (hA : ∀ e ∈ A, e * e = 1) :
@@ -77,7 +69,7 @@ theorem outer_elementary_card_le_two_of_outPNice {L : Type} [Group L] [Finite L]
       have hq : (QuotientGroup.mk α : Outer L) * (QuotientGroup.mk β : Outer L) ^ m = 1 := by
         rw [← QuotientGroup.mk_zpow, ← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]
         exact hδ
-      rcases zpow_eq_one_or_self_of_sq hyy m with hm1 | hm1
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hyy m with hm1 | hm1
       · rw [hm1, mul_one] at hq
         exact absurd hq hx1
       · rw [hm1] at hq
@@ -99,7 +91,7 @@ theorem outer_elementary_card_le_two_of_outPNice {L : Type} [Group L] [Finite L]
       have hq : (QuotientGroup.mk β : Outer L) * (QuotientGroup.mk α : Outer L) ^ m = 1 := by
         rw [← QuotientGroup.mk_zpow, ← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]
         exact hδ
-      rcases zpow_eq_one_or_self_of_sq hxx m with hm1 | hm1
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hxx m with hm1 | hm1
       · rw [hm1, mul_one] at hq
         exact absurd hq hy1
       · rw [hm1] at hq
@@ -129,7 +121,7 @@ theorem card_elementary_le_of_no_two_pow_six {M : Type} [Group M] [Finite M]
     (E : Subgroup M) (hE : ∀ x ∈ E, x * x = 1) : Nat.card E ≤ 2 ^ 5 := by
   by_contra hlt
   push Not at hlt
-  obtain ⟨d, hd⟩ := exists_card_eq_two_pow_of_sq_eq_one' E hE
+  obtain ⟨d, hd⟩ := exists_card_eq_two_pow_of_sq_eq_one E hE
   have hd6 : 6 ≤ d := by
     by_contra hd'
     have h5 : d ≤ 5 := by omega

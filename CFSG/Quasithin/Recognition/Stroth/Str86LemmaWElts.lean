@@ -297,22 +297,13 @@ private theorem fixedPointFree_conj {K : Type} [Field K] {n : ℕ} (c w : GL (Fi
   rw [hv3, Matrix.mulVec_zero, Matrix.mulVec_zero] at hv1
   simpa using hv1.symm
 
-private theorem one_le_k_of_natCard_eq_sq {K : Type} [Field K] [Finite K] {k : ℕ}
-    (hK : Nat.card K = (2 ^ k) ^ 2) : 1 ≤ k := by
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · exfalso
-    have h2 : 1 < Nat.card K := Finite.one_lt_card (α := K)
-    simp only [pow_zero, one_pow] at hK
-    omega
-  · exact hk
-
 private theorem exists_sylow_conj_standard {K : Type} [Field K] [Finite K] [CharP K 2]
     {k : ℕ} (hK : Nat.card K = (2 ^ k) ^ 2)
     {P : Subgroup ↥(su3Anti K k)} (hP : IsSylowIn 2 P ⊤) :
     ∃ c : ↥(su3Anti K k), P =
       ((CFSG.Quasithin.H.SU3.ujSub k K).subgroupOf (su3Anti K k)).map
         (MulAut.conj c).toMonoidHom := by
-  have hk1 : 1 ≤ k := one_le_k_of_natCard_eq_sq hK
+  have hk1 : 1 ≤ k := StandardType.ClassicalPosition.fePSU_f_pos hK
   have huj : IsSylowIn 2 (CFSG.Quasithin.H.SU3.ujSub k K) (su3Anti K k) :=
     isSylowIn_su3Anti_ujSub (K := K) (k := k) hk1 hK
   have htop : (⊤ : Subgroup ↥(su3Anti K k)).map (su3Anti K k).subtype = su3Anti K k := by
@@ -349,7 +340,7 @@ private theorem exists_standard_torus_data {K : Type} [Field K] [Finite K] [Char
         (((CFSG.Quasithin.H.SU3.ujSub k K).subgroupOf (su3Anti K k)) :
           Set ↥(su3Anti K k)) := by
   classical
-  have hk1 : 1 ≤ k := one_le_k_of_natCard_eq_sq hK
+  have hk1 : 1 ≤ k := StandardType.ClassicalPosition.fePSU_f_pos hK
   have huj : IsSylowIn 2 (CFSG.Quasithin.H.SU3.ujSub k K) (su3Anti K k) :=
     isSylowIn_su3Anti_ujSub (K := K) (k := k) hk1 hK
   obtain ⟨w, y, hwL, hwN, hwn, hwfp, hyL, hy3, hyw, hyN⟩ :=

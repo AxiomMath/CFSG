@@ -2,10 +2,13 @@ module
 
 import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Tactic.NormNum.Inv
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,22 +31,11 @@ structure IsTransv (A : Subgroup G) (d g : G) : Prop where
 
 variable {A : Subgroup G} {d : G}
 
-theorem comm_of_mem_zpowers {g x : G} (hg : g * d = d * g) (hx : x ∈ zpowers d) :
-    g * x = x * g := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  exact (Commute.zpow_right (show Commute g d from hg) k).eq
-
-
-theorem comm_of_zpowers {x y : G} (hx : x ∈ zpowers (d : G)) (hy : y ∈ zpowers d) :
-    x * y = y * x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  obtain ⟨l, rfl⟩ := mem_zpowers_iff.mp hy
-  exact (Commute.zpow_zpow_self d k l).eq
 
 theorem lam_mul_eq {g h : G} (hg : IsTransv A d g) (hh : IsTransv A d h) {e : G} (he : e ∈ A) :
     lam (g * h) e = lam h e * lam g e := by
   rw [lam_mul]
-  have h1 := comm_of_mem_zpowers hg.cent (hh.comm e he)
+  have h1 := comm_of_mem_zpowers' hg.cent (hh.comm e he)
   have : g * lam h e * g⁻¹ = lam h e := by
     rw [h1]
     group

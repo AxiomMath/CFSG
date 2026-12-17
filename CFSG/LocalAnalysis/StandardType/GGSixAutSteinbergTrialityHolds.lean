@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergTrialityOuter
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_pair_of_mem_image {α : MulAut (Om8 K)}
   refine ⟨g, MulEquiv.ext fun A => ?_⟩
   have h1 : projEquiv8 (α A) = projEquiv8 (matrixDerivedConjugation _ g A) := by
     have h2 : MulAut.congr projEquiv8 α (projEquiv8 A) = projEquiv8 (α A) :=
-      congr_apply_apply' projEquiv8 α A
+      CFSG.mulAut_congr_apply_apply projEquiv8 α A
     rw [← h2, ← hg]
     exact matrixProjectiveConjugation_mk _ g A
   exact (projEquiv8.injective h1).symm
@@ -42,7 +43,7 @@ theorem congr_conjAct_mem_image (g : similarityPairs (coordinateQuadPlus 4 K)) :
     MulAut.congr projEquiv8 (conjAct _ g) ∈ matrixProjectiveImage (coordinateQuadPlus 4 K) := by
   refine (mem_matrixProjectiveImage_iff _ _).2 ⟨g, MulEquiv.ext fun x => ?_⟩
   obtain ⟨A, rfl⟩ := projEquiv8.surjective x
-  rw [congr_apply_apply']
+  rw [CFSG.mulAut_congr_apply_apply]
   exact matrixProjectiveConjugation_mk _ g A
 
 end Proj
@@ -57,7 +58,7 @@ variable [Finite K]
 theorem pointFamilyAut_eq_image :
     projectivePointFamilyAut (coordinateQuadPlus 4 K) =
       matrixProjectiveImage (coordinateQuadPlus 4 K) := by
-  obtain ⟨f, hf, hK⟩ := CFSG.RankThree.PartOne.KCOrthogonalAut.exists_card_eq_pow K
+  obtain ⟨f, hf, hK⟩ := card_eq_pow_ringChar K
   have hp : (ringChar K).Prime := CharP.char_is_prime K _
   have hmod : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus 4 K))) .POmegaPlus 4
       (ringChar K) f := ⟨⟨hp, hf, le_rfl⟩, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩

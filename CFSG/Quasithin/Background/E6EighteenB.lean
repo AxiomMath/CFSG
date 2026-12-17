@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.E6EighteenA
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieFix
 public import CFSG.Quasithin.Background.C2PushBlocks
 public import CFSG.Quasithin.Background.E6TwentyTwoA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -62,17 +64,11 @@ theorem NoA7Fix.of_mulEquiv {S S' : Type*} [Group S] [Group S'] (e : S ≃* S')
     exact hA.of_mulEquiv (((Id2519.fixSubgroup α').equivMapOfInjective e.symm.toMonoidHom
       e.symm.injective).trans (MulEquiv.subgroupCongr heq.symm))
 
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 7)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 7), Fintype.card_fin] at h
-  have h7 : Nat.factorial 7 = 5040 := by decide
-  omega
-
 theorem IsA7Group.card_eq {B : Type*} [Group B] [Finite B] (h : IsA7Group B) :
     Nat.card B = Nat.card (Subgroup.center B) * 2520 := by
   obtain ⟨⟨φ⟩, -⟩ := h
   have h1 := (Subgroup.center B).card_mul_index
-  rw [Subgroup.index_eq_card, Nat.card_congr φ.toEquiv, card_alternatingGroup_seven] at h1
+  rw [Subgroup.index_eq_card, Nat.card_congr φ.toEquiv, card_alt7] at h1
   exact h1.symm
 
 theorem IsA7Group.dvd_card {B : Type*} [Group B] [Finite B] (h : IsA7Group B) :
@@ -93,7 +89,7 @@ theorem IsA7Group.range {B Q : Type*} [Group B] [Group Q] [Finite B]
   have hR : Nat.card ↥f.range = Nat.card (Subgroup.center ↥f.range) * 2520 := by
     have h1 := (Subgroup.center ↥f.range).card_mul_index
     rw [Subgroup.index_eq_card, Nat.card_congr (e.symm.trans φ).toEquiv,
-      card_alternatingGroup_seven] at h1
+      card_alt7] at h1
     exact h1.symm
   have h1 : Nat.card f.ker * Nat.card f.range = Nat.card B := by
     rw [← Subgroup.index_ker f]
@@ -429,13 +425,13 @@ theorem exists_step_of_not_le (hI31 : AS_I_3_1_three) {H K P L : Subgroup Y}
     Id2519.isComponentIn_of_mem_cComp (cComp_mem_of_subnormal
       (A3.subnormal_of_normal hKCP hKCPn) (Id2519.mem_cComp_of_isComponentIn hL)) hLq
   have hL2 : Id2519.IsTwoComponentIn L (H' ⊓ Subgroup.centralizer (P : Set Y)) :=
-    Id2519.isTwoComponentIn_of_isComponentIn hLc' (two_dvd_card_of_isQuasisimple hLq)
+    Id2519.isTwoComponentIn_of_isComponentIn hLc' (E68Proof.two_dvd_card_of_quasisimple hLq)
   obtain ⟨⟨φ⟩, hZ⟩ := hL7
   obtain ⟨E, hEL, hE3, hE9⟩ := exists_elemAbelian_nine_of_alt7 φ hZ
   have hm3 : CFSG.Open.pRank 3 L = 2 := by
     refine le_antisymm ?_ ?_
     · have h1 := hH.1 3 Nat.prime_three (by norm_num)
-      rw [CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank] at h1
+      rw [SectionRank.pRank_coe_eq_openPRank] at h1
       exact (CFSG.SectionRank.pRank_mono (by norm_num) ((hLX.trans le_sup_left).trans hH'H)).trans
         h1
     · exact CFSG.SectionRank.le_pRank (by norm_num) hEL hE3 (by rw [hE9]; norm_num)

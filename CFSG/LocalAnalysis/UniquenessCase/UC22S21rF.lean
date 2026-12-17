@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -70,15 +71,10 @@ theorem fratSub_lt {R : Subgroup K} (hR : R ≠ ⊥) : fratSub R < R :=
   lt_of_le_of_ne (fratSub_le R) fun h =>
     hR (eq_of_sup_fratSub_eq bot_le (by rw [bot_sup_eq]; exact h)).symm
 
-omit [Finite K] in
-theorem isPGroup_map {q : ℕ} (f : K →* K') {A : Subgroup K} (hA : IsPGroup q ↥A) :
-    IsPGroup q ↥(A.map f) :=
-  hA.of_surjective (f.subgroupMap A) (f.subgroupMap_surjective A)
-
 theorem map_fratSub [Finite K'] {q : ℕ} (hq : q.Prime) (f : K →* K') {A : Subgroup K}
     (hA : IsPGroup q ↥A) :
     (fratSub A).map f = fratSub (A.map f) := by
-  rw [fratSub_eq_fratGen hq hA, fratSub_eq_fratGen hq (isPGroup_map f hA), map_fratGen]
+  rw [fratSub_eq_fratGen hq hA, fratSub_eq_fratGen hq (isPGroup_map_L3B2b f hA), map_fratGen]
 
 theorem mem_normalizer_fratSub {q : ℕ} (hq : q.Prime) {A : Subgroup K} (hA : IsPGroup q ↥A)
     {g : K} (hg : g ∈ normalizer (A : Set K)) : g ∈ normalizer (fratSub A : Set K) := by

@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -74,27 +76,6 @@ theorem ncard_conjCommSet_mul [Finite G] (a b : G) :
   rw [hAc, hBc]
   linarith [h1', h2']
 
-theorem ncard_isConj_mul_card_centralizer [Finite G] (a : G) :
-    {x : G | IsConj a x}.ncard * Nat.card (centralizer ({a} : Set G)) = Nat.card G := by
-  have h1 : {x : G | IsConj a x} = orbit (ConjAct G) a := by
-    ext x
-    rw [ConjAct.mem_orbit_conjAct]
-    exact isConj_comm
-  have h2 : Nat.card (centralizer ({a} : Set G)) = Nat.card (stabilizer (ConjAct G) a) := by
-    refine Nat.card_congr (Equiv.subtypeEquiv ConjAct.toConjAct.toEquiv fun x => ?_)
-    rw [mem_centralizer_singleton_iff, MulAction.mem_stabilizer_iff]
-    change x * a = a * x ↔ ConjAct.toConjAct x • a = a
-    rw [ConjAct.smul_def, ConjAct.ofConjAct_toConjAct]
-    constructor
-    · intro h
-      rw [h]
-      group
-    · intro h
-      calc x * a = x * a * x⁻¹ * x := by group
-        _ = a * x := by rw [h]
-  rw [h1, h2, ← MulAction.index_stabilizer, Subgroup.index_mul_card]
-  exact Nat.card_congr ConjAct.toConjAct.symm.toEquiv
-
 theorem ncard_conjCommSet_mul_card_centralizer [Finite G] (a b : G) :
     (conjCommSet a b).ncard * Nat.card (centralizer ({a} : Set G)) =
       (conjCommSet b a).ncard * Nat.card (centralizer ({b} : Set G)) := by
@@ -113,34 +94,6 @@ theorem ncard_conjCommSet_mul_card_centralizer [Finite G] (a b : G) :
     _ = Nat.card G * ((conjCommSet b a).ncard * Nat.card (centralizer ({b} : Set G))) := by
         rw [← ha]; ring
 
-theorem exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] [Finite G] {V Q : Subgroup G}
-    (hQ : IsPGroup p Q) (hlt : V < Q) :
-    ∃ g ∈ Q, g ∉ V ∧ g ∈ normalizer (V : Set G) := by
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have htop : V.subgroupOf Q < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    obtain ⟨q, hqQ, hqV⟩ := IsConcreteLE.exists_of_lt hlt
-    apply hqV
-    have : (⟨q, hqQ⟩ : Q) ∈ V.subgroupOf Q := by rw [h]; exact mem_top _
-    exact this
-  obtain ⟨⟨g, hgQ⟩, hgN, hgV⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ htop)
-  refine ⟨g, hgQ, hgV, ?_⟩
-  rw [mem_normalizer_iff]
-  intro h
-  by_cases hh : h ∈ Q
-  · have := (mem_normalizer_iff.1 hgN) ⟨h, hh⟩
-    simpa [mem_subgroupOf] using this
-  · have h1 : h ∉ V := fun hv => hh (hlt.le hv)
-    have h2 : g * h * g⁻¹ ∉ V := by
-      intro hv
-      apply hh
-      have : g⁻¹ * (g * h * g⁻¹) * g ∈ Q :=
-        Q.mul_mem (Q.mul_mem (Q.inv_mem hgQ) (hlt.le hv)) hgQ
-      simpa [mul_assoc] using this
-    exact iff_of_false h1 h2
-
 theorem eq_of_isPGroup_of_centralizer {p : ℕ} [Fact p.Prime] [Finite G] {V : Subgroup G}
     {S : Set G} (hVS : ∀ v ∈ S, V ≤ centralizer ({v} : Set G))
     (hmax : ∀ v ∈ S, ∀ Q : Subgroup G, IsPGroup p Q → V ≤ Q → Q ≤ centralizer ({v} : Set G) →
@@ -149,7 +102,7 @@ theorem eq_of_isPGroup_of_centralizer {p : ℕ} [Fact p.Prime] [Finite G] {V : S
     {Q : Subgroup G} (hQ : IsPGroup p Q) (hVQ : V ≤ Q) : Q = V := by
   by_contra hne
   obtain ⟨g, hgQ, hgV, hgN⟩ :=
-    exists_mem_normalizer_not_mem hQ (lt_of_le_of_ne hVQ (Ne.symm hne))
+    exists_mem_normalizer_of_lt_pGroup' hQ (lt_of_le_of_ne hVQ (Ne.symm hne))
   have hgp : IsPGroup p (zpowers g) := hQ.to_le ((zpowers_le).2 hgQ)
   obtain ⟨v, hvS, hgv⟩ := hN g hgN hgp
   have hle : V ⊔ zpowers g ≤ Q := sup_le hVQ ((zpowers_le).2 hgQ)

@@ -380,14 +380,14 @@ private noncomputable def rckSD_unit (hε : IsPrimAdjIdemIn (PSUσ g).toRingHom
   ⟨LinearMap.toMatrix' (rckSD_extMap (ε := ε) γ),
    LinearMap.toMatrix' (rckSD_extMap (ε := ε) γ.symm),
    by
-     apply Matrix.toLin'.injective
-     rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix',
-       Matrix.toLin'_one]
+     apply Matrix.mulVecLin_injective
+     rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix',
+       Matrix.mulVecLin_one]
      exact rckSD_extMap_comp hε γ,
    by
-     apply Matrix.toLin'.injective
-     rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix',
-       Matrix.toLin'_one]
+     apply Matrix.mulVecLin_injective
+     rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix',
+       Matrix.mulVecLin_one]
      exact rckSD_extMap_comp_symm hε γ⟩
 
 omit [Finite K] in

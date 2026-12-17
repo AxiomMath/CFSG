@@ -39,9 +39,4 @@ theorem ker_twistedE6Phi_sq_three (h3 : p ^ e = 3) (k : Type) [Field k]
   have hx0 : x = 1 := Subtype.ext h1
   rw [hx0, mul_one]
 
-theorem finite_twistedE6Group_three : Finite (twistedE6Group p e) := by
-  have : Finite ↥(e6Data_valid.minGroup (GaloisField p (2 * e))) :=
-    ChevAut.finite_minGroup e6Data_valid (GaloisField p (2 * e))
-  exact Subtype.finite
-
 end CFSG.ClassicalInvolution.ModelFacts

@@ -25,7 +25,7 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 theorem mem_Tcen_iff (hS : Sit H M S) {δ l : Geo H M} {x : G} :
     x ∈ Tcen δ l ↔ x ∈ stab δ ⊓ stab l ∧ ∀ r ∈ Rl δ l, x * r * x⁻¹ * r⁻¹ ∈ Zv δ :=
-  F53B3.N37.mem_cSecIn_iff
+  F53Mod.mem_cSecIn_iff
     (inf_le_left.trans (stab_le_normalizer_Zv hS.glob.amalg δ))
 
 theorem card_That {D : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8) : Nat.card (That D) = 4 := by

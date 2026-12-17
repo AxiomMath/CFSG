@@ -48,11 +48,11 @@ theorem isLocallyBalancedAbs_two_reeGamma_F4_of_inner_odd {a : ℕ} (ha : 1 ≤ 
   have : Finite (ReeTag.F4.reeGamma K a) := inferInstance
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut (ReeTag.F4.reeGamma K a)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   refine isLocallyBalancedAbs_two_of_planes_and_fields hp hinj hin ?_
   intro D hD _ hDin
-  obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+  obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
   exact ⟨x, hxD, hxin, fieldCoreAt_reeGamma ha hK hp hp2
     (dvd_reeF4_pow_four_sub_one_of_mem hp35 a) x (hD.2 x hxD) hxin⟩
 

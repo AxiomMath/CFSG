@@ -74,3 +74,102 @@ variable {G : Type} [Group G]
   ∀ X : Subgroup G, InC X → IsOmega6Plus X → Hyp62At X
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public lemma sec8t84g3a_af_le_normalizer_oddCoreIn (X : Subgroup G) :
+    X ≤ normalizer (oddCoreIn X : Set G) := by
+  rw [Subgroup.le_normalizer_iff]
+  intro x hx y hy
+  change y ∈ (CFSG.oddCore ↥X).map X.subtype at hy
+  change x * y * x⁻¹ ∈ (CFSG.oddCore ↥X).map X.subtype
+  rw [Subgroup.mem_map] at hy ⊢
+  obtain ⟨n, hn, rfl⟩ := hy
+  refine ⟨⟨x, hx⟩ * n * ⟨x, hx⟩⁻¹, ?_, rfl⟩
+  exact (inferInstance : (CFSG.oddCore ↥X).Normal).conj_mem n hn ⟨x, hx⟩
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem layerCent_le (L : Subgroup G) (s : G) : layerCent L s ≤ L :=
+  (Subgroup.map_subtype_le (CFSG.layer ↥(L ⊓ centralizer ({s} : Set G)))).trans inf_le_left
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public theorem isElemAb2_map_mulEquiv {H : Type} [Group H] (f : H ≃* H) {U : Subgroup H} {k : ℕ}
+    (h : IsElemAb2 U k) : IsElemAb2 (U.map f.toMonoidHom) k := by
+  have : IsMulCommutative U := h.1.1
+  refine ⟨⟨inferInstance, ?_⟩, ?_⟩
+  · intro x hx
+    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hx
+    rw [← map_pow, h.1.2 u hu, map_one]
+  · rw [Nat.card_congr (U.equivMapOfInjective f.toMonoidHom f.injective).toEquiv.symm, h.2]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem autIn_mono_left {H K Y : Subgroup G} (h : H ≤ K) : autIn H Y ≤ autIn K Y :=
+  Subgroup.map_mono (Subgroup.subgroupOf_mono (normalizer (Y : Set G)) h)
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem oddCoreIn_le_X (X : Subgroup G) : oddCoreIn X ≤ X :=
+  Subgroup.map_subtype_le (CFSG.oddCore X)
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+omit [Finite G] in
+public theorem t5_layerCent_le_inf (L : Subgroup G) (s : G) :
+    layerCent L s ≤ L ⊓ centralizer ({s} : Set G) := by
+  unfold layerCent CFSG.inSubgroup
+  exact Subgroup.map_subtype_le _
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public theorem ffE8Stab_isElemAb2_map {H K : Type} [Group H] [Group K] (f : H →* K)
+    (hf : Function.Injective f) {U : Subgroup H} {k : ℕ} (h : IsElemAb2 U k) :
+    IsElemAb2 (U.map f) k := by
+  have : IsMulCommutative U := h.1.1
+  refine ⟨⟨inferInstance, ?_⟩, ?_⟩
+  · intro x hx
+    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hx
+    rw [← map_pow, h.1.2 u hu, map_one]
+  · rw [Nat.card_congr (U.equivMapOfInjective f hf).toEquiv.symm, h.2]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem s888GT3_odd_card_oddCoreIn [Finite G] (H : Subgroup G) :
+    Odd (Nat.card (oddCoreIn H)) := by
+  unfold oddCoreIn CFSG.inSubgroup
+  rw [Subgroup.card_map_of_injective H.subtype_injective]
+  exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
+
+end CFSG.OddStandard.SmallF3.Omega

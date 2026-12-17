@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverStd
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -125,7 +127,7 @@ theorem mem_commutator_of_quotient (hodd : Odd (Nat.card (center ↥L))) (hu : u
     (h : q ↥L ⟨u, hu⟩ ∈ ⁅centralizer ({q ↥L ⟨u, hu⟩} : Set (↥L ⧸ center ↥L)),
       centralizer ({q ↥L ⟨u, hu⟩} : Set (↥L ⧸ center ↥L))⁆) :
     u ∈ ⁅L ⊓ centralizer ({u} : Set H), L ⊓ centralizer ({u} : Set H)⁆ := by
-  have hsq : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf hu2)
+  have hsq : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hu2)
   set X₁ : Subgroup ↥L := centralizer ({(⟨u, hu⟩ : ↥L)} : Set ↥L) with hX₁
   have h2 : X₁ = (centralizer ({q ↥L ⟨u, hu⟩} : Set (↥L ⧸ center ↥L))).comap (q ↥L) := by
     ext x

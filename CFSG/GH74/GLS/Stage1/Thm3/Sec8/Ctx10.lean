@@ -2,6 +2,14 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx9
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -33,20 +41,20 @@ variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ W₁ W₂ U : Subg
 
 theorem relIndex_V₁ (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     (Vof S K₁ W₂).relIndex (Pof S K₁) = 2 := by
-  have h1 := Basic.card_mul_relIndex_of_le (A := Vof S K₁ W₂) (B := Pof S K₁) inf_le_right
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (A := Vof S K₁ W₂) (B := Pof S K₁) inf_le_right
   have h2 := hs.card_V₁ hII hq
   have hpos : 0 < Nat.card ↥(Vof S K₁ W₂) := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_left hpos (by omega)
 
 theorem relIndex_V₂ (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     (Vof S K₂ W₁).relIndex (Pof S K₂) = 2 := by
-  have h1 := Basic.card_mul_relIndex_of_le (A := Vof S K₂ W₁) (B := Pof S K₂) inf_le_right
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (A := Vof S K₂ W₁) (B := Pof S K₂) inf_le_right
   have h2 := hs.card_V₂ hII hq
   have hpos : 0 < Nat.card ↥(Vof S K₂ W₁) := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_left hpos (by omega)
 
 theorem V₂_cyclic (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) : IsCyclic ↥(Vof S K₂ W₁) :=
-  Basic.isCyclic_of_le inf_le_left hs.W₁_max.2.1
+  isCyclic_of_le_of_isCyclic inf_le_left hs.W₁_max.2.1
 
 theorem V₂_card_eq (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) {k : ℕ} (hk : Nat.card ↥(Vof S K₁ W₂) = 2 ^ k) :
@@ -98,7 +106,7 @@ theorem cent_P (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁ 
     (hx2 : ∀ a ∈ Vof S K₂ W₁, x * a = a * x) :
     ∃ a ∈ Vof S K₁ W₂, ∃ b ∈ Vof S K₂ W₁, x = a * b := by
   rw [hs.Pz_eq_sup hII] at hx
-  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := Basic.mem_sup_of_commute' (hs.P_comm hII) hx
+  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (hs.P_comm hII) hx
   have hc1 : ∀ a ∈ Vof S K₁ W₂, p₁ * a = a * p₁ := by
     intro a ha
     have h1 := hx1 a ha
@@ -135,7 +143,7 @@ theorem A_ne_V₁V₂ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reci
   have hV₁₂ : ∀ a ∈ Vof S K₁ W₂, ∀ b ∈ Vof S K₂ W₁, a * b = b * a :=
     fun a ha b hb => hs.P_comm hII a ha.2 b hb.2
   have hc12 := M.card_sup_mul_card_inf (A := Vof S K₁ W₂) (B := Vof S K₂ W₁)
-    (M.le_normalizer_of_commute hV₁₂)
+    (le_normalizer_of_elementwise_commute hV₁₂)
   have hVV : Vof S K₁ W₂ ⊓ conjugate (Vof S K₁ W₂) h = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -146,7 +154,7 @@ theorem A_ne_V₁V₂ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reci
   have hVc : Nat.card ↥(conjugate (Vof S K₁ W₂) h) = 2 ^ k := by rw [conjugate_card, hk]
   have hAcard : Nat.card ↥(Aof S K₁ W₂ h) = 2 ^ k * 2 ^ k := by
     have h1 := M.card_sup_mul_card_inf (A := Vof S K₁ W₂) (B := conjugate (Vof S K₁ W₂) h)
-      (M.le_normalizer_of_commute (hs.V₁V_comm hII hq hrec))
+      (le_normalizer_of_elementwise_commute (hs.V₁V_comm hII hq hrec))
     rw [hVV, Subgroup.card_bot, mul_one, hk, hVc] at h1
     exact h1
   have hz1 : z ∈ Vof S K₁ W₂ := hs.z_mem_V₁ hII hq hk2 hk
@@ -154,7 +162,7 @@ theorem A_ne_V₁V₂ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reci
   have hzle : zpowers z ≤ Vof S K₁ W₂ ⊓ Vof S K₂ W₁ := le_inf (zpowers_le.2 hz1) (zpowers_le.2 hz2)
   have h2 : 2 ≤ Nat.card ↥(Vof S K₁ W₂ ⊓ Vof S K₂ W₁) := by
     have := Subgroup.card_le_of_le hzle
-    rwa [M.card_zpowers_of_sq hs.z_sq hs.z_ne] at this
+    rwa [card_zpowers_of_sq hs.z_sq hs.z_ne] at this
   have hVcard := hs.V₂_card_eq hII hq hrec hk
   rw [hk, hVcard] at hc12
   rw [heq] at hAcard
@@ -190,7 +198,7 @@ theorem KL_e1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     exact mul_mem (Subgroup.mem_sup_left ha) (hV₂A hb)
   · obtain ⟨a, haA, haP⟩ := hs.exists_A_not_mem_P hII hq hrec hk2 hk
     have haS1 : a ∈ S1 S K₁ := hs.A_le_S1 hII hq hrec haA
-    have hxa : x * a⁻¹ ∈ Pz S z := Basic.mul_inv_mem_of_relIndex_two he hxS1 haS1 hxP haP
+    have hxa : x * a⁻¹ ∈ Pz S z := mul_inv_mem_of_relIndex_eq_two he hxS1 haS1 hxP haP
     have hAcomm := hs.A_comm hII hq hrec
     have c1 : ∀ c ∈ Vof S K₁ W₂, (x * a⁻¹) * c = c * (x * a⁻¹) := by
       intro c hc
@@ -219,7 +227,7 @@ theorem swap_P₁ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ 
     (hn : t ∉ S1 S K₁) (hx : x ∈ Pof S K₁) : t * x * t⁻¹ ∈ Pof S K₂ := by
   obtain ⟨-, hK⟩ := hs.swap_of_not_mem hII ht hn
   have h1 : x ∈ conjugate K₂ t := by rw [hK]; exact hx.2
-  have h2 : t * x * t⁻¹ ∈ K₂ := mem_conjugate_iff.1 h1
+  have h2 : t * x * t⁻¹ ∈ K₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 h1
   have hxS : x ∈ S := hx.1
   exact Subgroup.mem_inf.2 ⟨mul_mem (mul_mem ht hxS) (inv_mem ht), h2⟩
 
@@ -227,7 +235,7 @@ theorem swap_P₂ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ 
     (hn : t ∉ S1 S K₁) (hx : x ∈ Pof S K₂) : t * x * t⁻¹ ∈ Pof S K₁ := by
   obtain ⟨hK, -⟩ := hs.swap_of_not_mem hII ht hn
   have h1 : x ∈ conjugate K₁ t := by rw [hK]; exact hx.2
-  have h2 : t * x * t⁻¹ ∈ K₁ := mem_conjugate_iff.1 h1
+  have h2 : t * x * t⁻¹ ∈ K₁ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 h1
   have hxS : x ∈ S := hx.1
   exact Subgroup.mem_inf.2 ⟨mul_mem (mul_mem ht hxS) (inv_mem ht), h2⟩
 
@@ -255,7 +263,7 @@ theorem conj_W₂_eq_W₁ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_
   refine (hs.gq_Q₁ hII).cyclic_unique h16 ?_ ?_ ?_ hs.W₁_le_Q₁ hs.W₁_max.2.1 (hs.card_W₁ hII)
   · intro x hx
     have hx' : t⁻¹ * x * t ∈ W₂ := by
-      have := mem_conjugate_iff.1 hx
+      have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
       rwa [inv_inv] at this
     have h1 := hs.swap_Q₂ hII ht hn (hs.W₂_le_Q₂ hx')
     have e : t * (t⁻¹ * x * t) * t⁻¹ = x := by group
@@ -274,7 +282,7 @@ theorem conj_W₁_eq_W₂ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_
   refine (hs.gq_Q₂ hII).cyclic_unique h16' ?_ ?_ ?_ hs.W₂_le_Q₂ hs.W₂_max.2.1 (hs.card_W₂ hII)
   · intro x hx
     have hx' : t⁻¹ * x * t ∈ W₁ := by
-      have := mem_conjugate_iff.1 hx
+      have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
       rwa [inv_inv] at this
     have h1 := hs.swap_Q₁ hII ht hn (hs.W₁_le_Q₁ hx')
     have e : t * (t⁻¹ * x * t) * t⁻¹ = x := by group
@@ -297,14 +305,14 @@ theorem swap_V (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity
   constructor
   · intro x hx
     have hxD : t * x * t⁻¹ ∈ conjugate W₂ t⁻¹ := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x := by group
       rw [e]; exact hx.1
     rw [hD] at hxD
     exact ⟨hxD, hs.swap_P₁ hII ht hn hx.2⟩
   · intro x hx
     have hxD : t * x * t⁻¹ ∈ conjugate W₁ t⁻¹ := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x := by group
       rw [e]; exact hx.1
     rw [hD'] at hxD

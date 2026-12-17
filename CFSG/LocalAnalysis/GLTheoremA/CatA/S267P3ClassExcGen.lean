@@ -8,6 +8,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3Excess
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3Iso
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3ModelA
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -131,7 +132,7 @@ theorem P3Hyp.false_of_torus_hom (H : P3Hyp q S B) {X : Type} [Group X]
   refine H.false_of_inverted_gens e g (fun j => ?_) hinv (fun i j hij => ?_) ht1 ht2
     (fun j => htθ _) (hcard.trans (Subgroup.card_le_of_le hcl))
   · change θ _ ^ 3 = 1
-    rw [← map_pow, CFSG.RankThree.CentralCover.pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
   · have hne : i ≠ j := by
       rintro rfl
       exact hij rfl

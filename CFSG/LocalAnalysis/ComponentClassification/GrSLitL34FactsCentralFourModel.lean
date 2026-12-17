@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCentralFo
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsElemCenter
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -138,7 +140,7 @@ theorem omegaZ_props
   have hE4K := (isElemTwo_zpowers h4sq).sup hKe fun x _ y hy => hKc x y hy
   have h8c : ∀ x ∈ zpowers (ilift l (8, 1, 0, 0)),
       ∀ y ∈ zpowers (ilift l (4, 1, 1, 1)) ⊔ (fixT0 q β ⊓ q.ker), x * y = y * x :=
-    commute_sup_right (commute_zpowers_zpowers hc48.symm) fun x _ y hy => hKc x y hy
+    commute_sup_right (zpowers_cross_comm hc48.symm) fun x _ y hy => hKc x y hy
   have hΩe : IsElemTwo (omegaZ q l β) := (isElemTwo_zpowers h8sq).sup hE4K h8c
   have h4n : ilift l (4, 1, 1, 1) ∉ fixT0 q β ⊓ q.ker := fun hm => by
     have := (mem_inf.mp hm).2
@@ -157,8 +159,8 @@ theorem omegaZ_props
         (hQ.tg_mul_self_of_ilift (d := (4, 1, 1, 1)) (by decide) (by norm_num)) this
   have hcard : Nat.card (omegaZ q l β) = 16 := by
     rw [omegaZ, card_zpowers_sup_eq h8sq
-      (mem_normalizer_of_commute fun y hy => h8c _ (mem_zpowers _) y hy) h8n,
-      card_zpowers_sup_eq h4sq (mem_normalizer_of_commute fun y hy => hKc _ y hy) h4n, hK4]
+      (modelB_mem_normalizer_of_comm fun y hy => h8c _ (mem_zpowers _) y hy) h8n,
+      card_zpowers_sup_eq h4sq (modelB_mem_normalizer_of_comm fun y hy => hKc _ y hy) h4n, hK4]
   have hZ4 : wordPerm (tg 4) ∈ Z0 := mem_Z0.2 ⟨4, by decide, rfl⟩
   have hZ8 : wordPerm (tg 8) ∈ Z0 := mem_Z0.2 ⟨8, by decide, rfl⟩
   have hΩZ : omegaZ q l β ≤ Z0.comap q :=
@@ -173,10 +175,10 @@ theorem omegaZ_props
       simp only [List.mem_cons, List.mem_nil_iff, or_false] at hk
       rcases hk with rfl | rfl | rfl | rfl
       · exact ⟨1, one_mem _, by rw [map_one, ← hke, wordPerm_tg_zero]⟩
-      · exact ⟨_, mem_sup_right (mem_sup_left (mem_zpowers _)), by rw [hq4, hke]⟩
-      · exact ⟨_, mem_sup_left (mem_zpowers _), by rw [hq8, hke]⟩
+      · exact ⟨_, Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _)), by rw [hq4, hke]⟩
+      · exact ⟨_, Subgroup.mem_sup_left (mem_zpowers _), by rw [hq8, hke]⟩
       · exact ⟨ilift l (4, 1, 1, 1) * ilift l (8, 1, 0, 0),
-          mul_mem (mem_sup_right (mem_sup_left (mem_zpowers _))) (mem_sup_left (mem_zpowers _)),
+          mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))) (Subgroup.mem_sup_left (mem_zpowers _)),
           by rw [map_mul, hq4, hq8, tg4_mul_tg8, hke]⟩
     obtain ⟨ω, hω, hωe⟩ := hω
     exact ⟨ω, hω, by rw [MonoidHom.mem_ker, map_mul, map_inv, hωe, inv_mul_cancel]⟩
@@ -194,7 +196,7 @@ theorem omegaZ_props
   rw [he2, hω2, one_mul] at key
   have hzK : ω⁻¹ * e ∈ fixT0 q β ⊓ q.ker := (h.mem_K _).2 ⟨hz, key.symm⟩
   rw [hez]
-  exact mul_mem hω (mem_sup_right (mem_sup_right hzK))
+  exact mul_mem hω (Subgroup.mem_sup_right (Subgroup.mem_sup_right hzK))
 
 end IsUSetting
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34OddF81
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -49,7 +50,7 @@ theorem isTISetUnder_M (hI : L2OddInnerFact) :
   set z : ↥V := ⟨g * v * g⁻¹, hz.2⟩ with hzdef
   have hzv : conjAct V x z = ⟨v, hv.1.2⟩ := by
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     show g⁻¹ * (g * v * g⁻¹) * g⁻¹⁻¹ = v
     group
   have hε : c.act x (c.ε z) = c.ε ⟨v, hv.1.2⟩ := by rw [c.act_ε, hzv]
@@ -75,14 +76,14 @@ theorem isTISetUnder_M (hI : L2OddInnerFact) :
     exact (mul_eq_zero.mp h1).resolve_left (by simpa using hz0)
   apply hgN
   have hxN : (x : G) ∈ Subgroup.normalizer (Z₁ : Set G) := by
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro w hw
     have hwV : (x : G) * w * (x : G)⁻¹ ∈ V :=
       (Subgroup.mem_normalizer_iff.mp x.2 w).mp hw.2
     refine ⟨?_, hwV⟩
     have h1 : c.act x (c.ε ⟨w, hw.2⟩) = c.ε ⟨(x : G) * w * (x : G)⁻¹, hwV⟩ := by
       rw [c.act_ε]
-      exact congrArg c.ε (Subtype.ext (by rw [conjAct_apply_coe]))
+      exact congrArg c.ε (Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe]))
     refine (s.mem_Z_iff hI c ⟨_, hwV⟩).mpr ?_
     rw [← h1, s.ε_eq_of_mem_Z₁ hI c (z := ⟨w, hw.2⟩) hw.1, hσ]
     simp [hxe]
@@ -124,7 +125,7 @@ theorem exists_conj_eq_of_mem_Z₁ (hI : L2OddInnerFact) (hF : L2TorusFact) {z�
   have h1 : c.ε ⟨(d : G) * z₀ * (d : G)⁻¹, hdz₀⟩ = c.ε ⟨z, hz.2⟩ := by
     have h2 : c.ε ⟨(d : G) * z₀ * (d : G)⁻¹, hdz₀⟩ = c.act d (c.ε ⟨z₀, hz₀.2⟩) := by
       rw [c.act_ε]
-      exact congrArg c.ε (Subtype.ext (by rw [conjAct_apply_coe]))
+      exact congrArg c.ε (Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe]))
     rw [h2, s.ε_eq_of_mem_Z₁ hI c (z := ⟨z₀, hz₀.2⟩) hz₀.1,
       s.ε_eq_of_mem_Z₁ hI c (z := ⟨z, hz.2⟩) hz.1, hA]
     funext i

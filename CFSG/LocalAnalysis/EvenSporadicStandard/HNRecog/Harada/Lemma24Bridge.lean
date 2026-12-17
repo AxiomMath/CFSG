@@ -106,7 +106,7 @@ theorem card_le_32_of_isConj (hD3 : HData3 G t z z₁) {a : G}
     exact (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).mp h25
   calc Nat.card R = Nat.card (R.map f) := hR'card.symm
     _ = 2 ^ k := hk
-    _ ≤ 2 ^ 5 := pow_le_pow_right' (by norm_num : (1:ℕ) ≤ 2) hk5
+    _ ≤ 2 ^ 5 := pow_le_pow_right (by norm_num : (1:ℕ) ≤ 2) hk5
     _ = 32 := by norm_num
 
 theorem isConj_iff_tTG (hD : HData G t z b z₁ S Eg T T' W0 ι)

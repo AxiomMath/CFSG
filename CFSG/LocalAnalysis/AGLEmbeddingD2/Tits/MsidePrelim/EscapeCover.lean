@@ -15,14 +15,6 @@ open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_le_card_sylow {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {Q : Subgroup X} (hQ : IsPGroup p Q) (S : Sylow p X) :
-    Nat.card Q ≤ Nat.card (S : Subgroup X) := by
-  obtain ⟨S', hS'⟩ := hQ.exists_le_sylow
-  have h1 : Nat.card Q ≤ Nat.card (S' : Subgroup X) := Subgroup.card_le_of_le hS'
-  rw [Sylow.card_eq_multiplicity S', ← Sylow.card_eq_multiplicity S] at h1
-  exact h1
-
 theorem normalizer_map_le_map_normalizer {H M T : Subgroup G} (hWM : GLBPrimeCore 3 H ≤ M)
     (hT : IsSylowTwoOf T (H ⊓ M)) :
     Subgroup.normalizer (((T.subgroupOf H).map
@@ -71,7 +63,7 @@ theorem normalizer_map_le_map_normalizer {H M T : Subgroup G} (hWM : GLBPrimeCor
   have hyH : y ∈ H := (hLHM hyL).1
   have hnorm : y⁻¹ * (x : G) ∈ Subgroup.normalizer (T : Set G) := by
     apply mem_normalizer_of_map_conj_eq_self
-    rw [map_conj_mul', ← hy, ← map_conj_mul', inv_mul_cancel]
+    rw [swap_map_conj_mul, ← hy, ← swap_map_conj_mul, inv_mul_cancel]
     ext z
     simp
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right T W (hTH.trans hHW),
@@ -183,7 +175,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.map_eq_of_car
   have hAbarp : IsPGroup 3 ((A.subgroupOf H).map π) :=
     IsPGroup.of_card (n := 2) (by rw [hAbar9]; norm_num)
   have hsupp := IsPGroup.to_sup_of_normal_right' hBbarp hAbarp hBbarN
-  have hsup9 := card_le_card_sylow hsupp Rbar
+  have hsup9 := card_le_card_sylow_of_isPGroup hsupp Rbar
   rw [hRbar9] at hsup9
   have h1 : (B.subgroupOf H).map π = (B.subgroupOf H).map π ⊔ (A.subgroupOf H).map π :=
     Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hBbar9]; exact hsup9)

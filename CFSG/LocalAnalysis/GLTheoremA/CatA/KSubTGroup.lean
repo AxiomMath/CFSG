@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,10 +51,6 @@ theorem card_le_three_of_cyclic [Finite H] (S : Subgroup H) [IsCyclic S]
   rw [hg] at hdvd
   exact Nat.le_of_dvd (by norm_num) hdvd
 
-theorem isPGroup_three_of_pow (S : Subgroup H) (hexp : ∀ x ∈ S, x ^ 3 = 1) :
-    IsPGroup 3 S :=
-  fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (by simpa using hexp (g : H) g.2)⟩
-
 theorem exists_mem_not_mem_centralizer [Finite H] {D J : Subgroup H} (hD : Nat.card D = 3 ^ 2)
     (hDexp : ∀ x ∈ D, x ^ 3 = 1)
     (hsyl : ∀ S : Subgroup H, S ≤ Subgroup.centralizer (J : Set H) → IsPGroup 3 S → IsCyclic S) :
@@ -64,7 +61,7 @@ theorem exists_mem_not_mem_centralizer [Finite H] {D J : Subgroup H} (hD : Nat.c
     by_contra hdn
     exact hcon ⟨d, hd, hdn⟩
   have hle : D ≤ Subgroup.centralizer (J : Set H) := fun d hd => hall d hd
-  have hcyc : IsCyclic D := hsyl D hle (isPGroup_three_of_pow D hDexp)
+  have hcyc : IsCyclic D := hsyl D hle (lbi_isPGroup_of_exp D hDexp)
   have h3 := card_le_three_of_cyclic D hDexp
   rw [hD] at h3
   norm_num at h3

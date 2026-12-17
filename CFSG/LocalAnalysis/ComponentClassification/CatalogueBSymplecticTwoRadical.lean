@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoKernel
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public noncomputable section
 
@@ -294,10 +295,6 @@ theorem mem_flag_one_iff {v : Fin 2 ⊕ Fin 2 → K} :
     have hj0 : j ≠ 0 := fun h0 => by rw [h0] at hj; exact absurd hj (by norm_num)
     simp [hj0]
 
-theorem single_inl_zero_mem_flag_one : (e₁ : Fin 2 ⊕ Fin 2 → K) ∈ flag 2 K 1 := by
-  rw [mem_flag_one_iff]
-  simp
-
 theorem single_inl_one_mem_flag_two : (e₂ : Fin 2 ⊕ Fin 2 → K) ∈ flag 2 K 2 :=
   mem_flag_two_iff.mpr fun j => by simp
 
@@ -356,7 +353,7 @@ theorem leviWeyl_mem_flag_one {v : Fin 2 ⊕ Fin 2 → K} (hv : v ∈ flag 2 K 1
     spAct (leviWeyl K) v ∈ flag 2 K 1 := by
   rw [mem_flag_one_iff] at hv
   rw [hv, map_smul, leviWeyl_e₁]
-  exact Submodule.smul_mem _ _ single_inl_zero_mem_flag_one
+  exact Submodule.smul_mem _ _ Quasithin.H13.NQTerm.single_inl_zero_mem_flag_one
 
 theorem leviWeyl_mem_stabilizer : leviWeyl K ∈ stabilizer 2 K (flag 2 K 1) := by
   refine mem_stabilizer_of_mulVec_mem (fun v hv => leviWeyl_mem_flag_one hv) fun v hv => ?_
@@ -366,7 +363,7 @@ theorem leviWeyl_mem_stabilizer : leviWeyl K ∈ stabilizer 2 K (flag 2 K 1) := 
     conv_lhs => rw [← leviWeyl_e₁]
     exact spAct_inv_apply_apply _ _
   rw [hv, map_smul, he]
-  exact Submodule.smul_mem _ _ single_inl_zero_mem_flag_one
+  exact Submodule.smul_mem _ _ Quasithin.H13.NQTerm.single_inl_zero_mem_flag_one
 
 theorem not_abelian_normal_le_pointStabilizer [Finite K] (hodd : ringChar K ≠ 2) (ℓ : ℕ)
     [Fact ℓ.Prime] [CharP K ℓ] (A : Subgroup (StatedProj (StatedSp 2 K)))
@@ -414,7 +411,7 @@ theorem not_abelian_normal_le_pointStabilizer [Finite K] (hodd : ringChar K ≠ 
       · rw [map_mul, map_mul, map_inv]
         exact hyg
     refine ⟨?_, ?_, ?_⟩
-    · have := unipotent_sub_mulVec_mem_flag hgU (i := 0) single_inl_zero_mem_flag_one
+    · have := unipotent_sub_mulVec_mem_flag hgU (i := 0) Quasithin.H13.NQTerm.single_inl_zero_mem_flag_one
       rw [flag_zero, Submodule.mem_bot, sub_eq_zero] at this
       exact this
     · exact unipotent_sub_mulVec_mem_flag hgU (i := 1) single_inl_one_mem_flag_two

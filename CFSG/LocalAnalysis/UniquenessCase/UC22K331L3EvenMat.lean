@@ -24,7 +24,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -40,9 +39,7 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -66,11 +63,9 @@ public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5S1514
 public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamCore
-public import Certificates.Certificate8026Base
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -115,7 +110,7 @@ theorem twoGroupsClassTwo_statedProj {H : Subgroup (GL (Fin 3) K)} (hH : H ≤ S
     TwoGroupsClassTwo (StatedProj H) := by
   intro P hP x hx y hy z hz
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨E, hE, hEP⟩ := CFSG.RankThree.PartTwo.Sec17.Proof176Steps.exists_isPGroup_map_eq
+  obtain ⟨E, hE, hEP⟩ := exists_isPGroup_map_mk_eq
     ((StatedScalars (Fin 3) K).subgroupOf H) hP
   rw [← hEP] at hx hy hz
   obtain ⟨ex, hex, rfl⟩ := Subgroup.mem_map.1 hx

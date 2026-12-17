@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.GL3Excl.GL3ExclBasic
 import CFSG.LieType.SteinbergBRAutGL32
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,30 +23,6 @@ private theorem false_of_diagonal_of_centralizes_r3 {r : ℕ} [Fact r.Prime]
     (hc k hk)
   simp only [Units.val_mul, hyd] at h
   exact h.symm
-
-private theorem map_eq_one_of_pow_r3 {W Q : Type*} [Group W] [Group Q] (θ : W →* Q) {p : ℕ}
-    (hp : p.Prime) (hpQ : ¬ p ∣ Nat.card Q) {g : W} (hg : g ^ p = 1) : θ g = 1 := by
-  have hpow : θ g ^ p = 1 := by rw [← map_pow, hg, map_one]
-  rcases (Nat.dvd_prime hp).1 (orderOf_dvd_of_pow_eq_one hpow) with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · exact absurd (h ▸ orderOf_dvd_natCard (θ g)) hpQ
-
-private theorem exists_hom_mulAut_of_perfect_r3 {G Q : Type*} [Group G] [Group Q]
-    {K W : Subgroup G} [Group.IsPerfect K] (hWN : W ≤ Subgroup.normalizer (K : Set G))
-    (e : (K ⧸ Subgroup.center K) ≃* Q) :
-    ∃ θ : W →* MulAut Q, ∀ g : W, θ g = 1 → ∀ x ∈ K, (g : G) * x = x * g := by
-  refine ⟨(MulAut.congr e).toMonoidHom.comp
-    ((CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom K).comp
-      (K.normalizerMonoidHom.comp (Subgroup.inclusion hWN))), fun g hg x hx => ?_⟩
-  have h1 : Subgroup.inclusion hWN g ∈ K.normalizerMonoidHom.ker := by
-    rw [MonoidHom.mem_ker]
-    apply CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective K
-    apply (MulAut.congr e).injective
-    rw [map_one, map_one]
-    simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] using hg
-  rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf,
-    Subgroup.mem_centralizer_iff] at h1
-  exact (h1 x hx).symm
 
 private theorem le_normalizer_r3 {r : ℕ} {W K : Subgroup (GL (Fin 3) (ZMod r))}
     (hnorm : ∀ g ∈ W, ∀ x ∈ K, g * x * g⁻¹ ∈ K) :
@@ -95,7 +72,7 @@ theorem false_of_gl_three_two_of_coprime {r p : ℕ} [Fact r.Prime] (hp : p.Prim
   have hcard : Nat.card (MulAut K) = 336 := by
     rw [Nat.card_congr (MulAut.congr e).toEquiv]
     exact CFSG.LieType.SteinbergBR.AutGL32.card_mulAut_GL32
-  have h1 := map_eq_one_of_pow_r3 (K.normalizerMonoidHom.comp (Subgroup.inclusion hWN)) hp
+  have h1 := map_eq_one_of_pow_eq_one_of_not_dvd (K.normalizerMonoidHom.comp (Subgroup.inclusion hWN)) hp
     (by rwa [hcard]) (g := ⟨y, hy⟩) (Subtype.ext (by simpa using hyp))
   have hker : Subgroup.inclusion hWN ⟨y, hy⟩ ∈ K.normalizerMonoidHom.ker := MonoidHom.mem_ker.2 h1
   rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf,
@@ -111,8 +88,8 @@ theorem false_of_three_alt_six_of_coprime {r p : ℕ} [Fact r.Prime] (hp : p.Pri
     (hyd : (y : Matrix (Fin 3) (Fin 3) (ZMod r)) = diagonal α) (hyns : ∃ i j, α i ≠ α j) :
     False := by
   obtain ⟨e⟩ := e
-  obtain ⟨θ, hθ⟩ := exists_hom_mulAut_of_perfect_r3 (le_normalizer_r3 hnorm) e
-  have h1 := map_eq_one_of_pow_r3 θ hp
+  obtain ⟨θ, hθ⟩ := exists_hom_mulAut_of_perfect (le_normalizer_r3 hnorm) e
+  have h1 := map_eq_one_of_pow_eq_one_of_not_dvd θ hp
     (by rwa [CFSG.QuasithinUnique.Setup.X3Aut.card_mulAut_alt6]) (g := ⟨y, hy⟩)
     (Subtype.ext (by simpa using hyp))
   exact false_of_diagonal_of_centralizes_r3 hK hyd hyns (hθ ⟨y, hy⟩ h1)

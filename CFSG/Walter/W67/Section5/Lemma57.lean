@@ -4,6 +4,7 @@ public import CFSG.Walter.ReeOrder.WardLocal.Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
 public import CFSG.Walter.W67.Section5.Lemma53
 public import CFSG.Walter.W67.Section5.Sylow52
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -222,11 +223,11 @@ theorem lemma_5_7_of
   have hEN : ∀ e ∈ s.fr.E, e ∈ Subgroup.normalizer ((s.L Y : Subgroup G) : Set G) := by
     intro e he
     have heY : e ∈ Subgroup.normalizer (Y : Set G) := by
-      apply Sec53.mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       intro y hy
       rw [hEcomm e he y (hYE hy), mul_inv_cancel_right]
       exact hy
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     exact Subgroup.mem_subgroupOf.mp (hLY.normal.2.conj_mem ⟨y, hLY.normal.1 hy⟩
       (Subgroup.mem_subgroupOf.mpr hy) ⟨e, heY⟩)
@@ -313,7 +314,7 @@ theorem lemma_5_7_of
   have hWS : W ≤ S := (Subgroup.closure_le _).mpr fun y hy => hy.1
   have hEW : s.fr.E ≤ Subgroup.normalizer (W : Set G) := by
     intro e he
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     have hle : W.map (MulAut.conj e).toMonoidHom ≤ W := by
       rw [hWdef, MonoidHom.map_closure]
       apply Subgroup.closure_mono
@@ -399,7 +400,7 @@ theorem lemma_5_7_of
   have hDN : Subgroup.centralizer (s.fr.E : Set G) ⊓ s.fr.E ≤
       Subgroup.normalizer ((s.L s.fr.E : Subgroup G) : Set G) := by
     intro d hd
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     have hdN : d ∈ Subgroup.normalizer (s.fr.E : Set G) :=
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.mp hd).1

@@ -13,6 +13,8 @@ import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
 import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneAlt6
 import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
 public import CFSG.Quasithin.Recognition.CertU33Perm
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -38,7 +40,7 @@ theorem ResidualFacts.of_mulEquiv {D : Type} [Group D] (e : C ≃* D) (h : Resid
   have : IsSimpleGroup (perfectResidual D) := hs
   refine ⟨fun z hz => ?_, ρ.isSimpleGroup, ρ.symm x, ρ.symm y, fun h => hxy ?_⟩
   · have hz' : e z ∈ perfectResidual D := h3 (e z) (by rw [← map_pow, hz, map_one])
-    rw [← KFacts.perfectResidual_map_mulEquiv e] at hz'
+    rw [← perfectResidual_map_mulEquiv e] at hz'
     obtain ⟨w, hw, hwz⟩ := hz'
     rwa [e.injective hwz] at hw
   · have := congrArg ρ h
@@ -46,8 +48,8 @@ theorem ResidualFacts.of_mulEquiv {D : Type} [Group D] (e : C ≃* D) (h : Resid
 
 theorem residualFacts_of_isSimpleGroup [IsSimpleGroup C] (hnc : ∃ x y : C, x * y ≠ y * x) :
     ResidualFacts C := by
-  have hP : Group.IsPerfect C := Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
-  have htop : perfectResidual C = ⊤ := KFacts.perfectResidual_eq_top_of_isPerfect hP
+  have hP : Group.IsPerfect C := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
+  have htop : perfectResidual C = ⊤ := LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hP
   obtain ⟨x, y, hxy⟩ := hnc
   refine ⟨fun z _ => htop ▸ Subgroup.mem_top z, ?_, ⟨x, htop ▸ Subgroup.mem_top x⟩,
     ⟨y, htop ▸ Subgroup.mem_top y⟩, fun h => hxy (congrArg Subtype.val h)⟩
@@ -57,9 +59,9 @@ theorem residualFacts_of_commutator (hs : IsSimpleGroup (commutator C))
     (hnc : ∃ x y : commutator C, x * y ≠ y * x)
     (h3 : ∀ y : C, y ^ 3 = 1 → y ∈ commutator C) : ResidualFacts C := by
   have hP : Group.IsPerfect (commutator C) :=
-    Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
   have heq : perfectResidual C = commutator C := by
-    refine le_antisymm ?_ (Item87Res2Proof.le_perfectResidual_of_isPerfect hP)
+    refine le_antisymm ?_ (Sec4.Res4Seven.le_perfectResidual_of_isPerfect hP)
     rw [← Subgroup.derivedSeries_one]
     exact iInf_le _ 1
   obtain ⟨x, y, hxy⟩ := hnc
@@ -165,62 +167,6 @@ section Tits
 
 variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
 
-theorem isSimpleGroup_commutator_tits (hK2 : Nat.card K = 2) :
-    IsSimpleGroup (commutator (reeFixed ReeTag.F4 K 0)) := by
-  set T := CFSG.LieType.Simplicity.titsData K hK2
-  have hnt : Nontrivial (commutator (reeFixed ReeTag.F4 K 0)) :=
-    ⟨⟨⟨T.g₀, T.g₀_mem⟩, 1, fun h => T.g₀_ne_one (congrArg Subtype.val h)⟩⟩
-  refine ⟨fun N hN => ?_⟩
-  rcases T.eq_bot_or_eq_of_le hK2 (N.map (commutator (reeFixed ReeTag.F4 K 0)).subtype)
-      (Subgroup.map_subtype_le N)
-      (by
-        rintro d hd _ ⟨n, hn, rfl⟩
-        exact ⟨⟨d, hd⟩ * n * ⟨d, hd⟩⁻¹, hN.conj_mem n hn ⟨d, hd⟩, rfl⟩) with h | h
-  · left
-    rw [eq_bot_iff]
-    intro x hx
-    have : (x : reeFixed ReeTag.F4 K 0) ∈
-        N.map (commutator (reeFixed ReeTag.F4 K 0)).subtype := ⟨x, hx, rfl⟩
-    rw [h, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.2 (Subtype.ext this)
-  · right
-    rw [eq_top_iff]
-    intro x _
-    have : (x : reeFixed ReeTag.F4 K 0) ∈
-        N.map (commutator (reeFixed ReeTag.F4 K 0)).subtype := by
-      rw [h]
-      exact x.2
-    obtain ⟨y, hy, hyx⟩ := this
-    rw [← Subtype.ext hyx]
-    exact hy
-
-theorem index_commutator_tits_le (hK2 : Nat.card K = 2) :
-    (commutator (reeFixed ReeTag.F4 K 0)).index ≤ 2 := by
-  set T := CFSG.LieType.Simplicity.titsData K hK2
-  set D := commutator (reeFixed ReeTag.F4 K 0)
-  have htop := T.commutator_sup_zpowers_eq_top hK2
-  set π := QuotientGroup.mk' D
-  have hsurj : ∀ y : reeFixed ReeTag.F4 K 0 ⧸ D, y ∈ Subgroup.zpowers (π T.g₁) := by
-    intro y
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective D y
-    have hg : g ∈ D ⊔ Subgroup.zpowers T.g₁ := htop ▸ Subgroup.mem_top g
-    obtain ⟨d, hd, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hg
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-    refine ⟨n, ?_⟩
-    have hπd : π d = 1 := (QuotientGroup.eq_one_iff d).2 hd
-    show π T.g₁ ^ n = π (d * T.g₁ ^ n)
-    rw [map_mul, hπd, one_mul, map_zpow]
-  have hsq : π T.g₁ ^ 2 = 1 := by
-    rw [← map_pow]
-    exact (QuotientGroup.eq_one_iff _).2 T.g₁_sq_mem
-  have hord : orderOf (π T.g₁) ≤ 2 := orderOf_le_of_pow_eq_one (by norm_num) hsq
-  have htop' : Subgroup.zpowers (π T.g₁) = ⊤ := eq_top_iff.2 fun y _ => hsurj y
-  calc D.index = Nat.card (reeFixed ReeTag.F4 K 0 ⧸ D) := rfl
-    _ = Nat.card (⊤ : Subgroup (reeFixed ReeTag.F4 K 0 ⧸ D)) := Subgroup.card_top.symm
-    _ = Nat.card (Subgroup.zpowers (π T.g₁)) := by rw [htop']
-    _ = orderOf (π T.g₁) := Nat.card_zpowers _
-    _ ≤ 2 := hord
-
 end Tits
 
 theorem residualFacts_reeGamma {b : ℕ} {k : Type} [Field k] [Finite k]
@@ -229,7 +175,7 @@ theorem residualFacts_reeGamma {b : ℕ} {k : Type} [Field k] [Finite k]
   rcases Nat.eq_zero_or_pos b with rfl | hb
   · have hk2 : Nat.card k = 2 := by simpa using hk
     refine ResidualFacts.of_mulEquiv (ReeTag.reeFixedEquivReeGamma k 0).symm ?_
-    have hs := isSimpleGroup_commutator_tits hk2
+    have hs := Sporadic.Schreier.Tits.commutator_reeFixed_simple hk2
     have hidx := index_commutator_tits_le hk2
     obtain ⟨x, hx, y, hy, hxy⟩ := (CFSG.LieType.Simplicity.titsData k hk2).nonabelian
     refine residualFacts_of_commutator hs
@@ -240,7 +186,7 @@ theorem residualFacts_reeGamma {b : ℕ} {k : Type} [Field k] [Finite k]
   · have hperf : Group.IsPerfect (ReeTag.F4.reeGamma k b) :=
       ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb hk⟩
     have hs : IsSimpleGroup (ReeTag.F4.reeGamma k b) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hk
+      StandardType.gff_isSimpleGroup_reeGamma hb hk
     exact residualFacts_of_isSimpleGroup (exists_ne_comm_of_isPerfect hperf)
 
 theorem residualFacts_barCentralizer

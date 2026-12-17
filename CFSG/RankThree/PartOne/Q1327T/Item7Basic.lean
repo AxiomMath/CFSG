@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.S15K.SL2Model
 public import CFSG.RankThree.PartOne.KLR.A1Swap
 public import CFSG.RankThree.PartOne.KF.ClsCenter
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -15,20 +19,6 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedLieTag)
 section Weyl
 
 variable {Q : Type} [Group Q]
-
-theorem torusImage_top_eq_range (E : Subgroup Q) :
-    torusImage E ⊤ = E.normalizerMonoidHom.range := by
-  unfold torusImage
-  rw [Subgroup.top_subgroupOf, MonoidHom.range_eq_map]
-
-theorem coe_normalizerMonoidHom_apply {E : Subgroup Q} {g : Q}
-    (hg : g ∈ Subgroup.normalizer (E : Set Q)) (e : E) :
-    ((E.normalizerMonoidHom ⟨g, hg⟩ e : E) : Q) = g * e * g⁻¹ := rfl
-
-theorem perm3_central_eq_one (ρ : Equiv.Perm (Fin 3))
-    (h : ∀ σ : Equiv.Perm (Fin 3), ρ * σ = σ * ρ) : ρ = 1 := by
-  revert ρ
-  decide +kernel
 
 theorem not_nonempty_perm3_of_inv {p : ℕ} {Ē : Subgroup Q} (hp : p.Prime) (hp2 : p ≠ 2)
     (hE : IsElementaryAbelian p Ē) (hne : Nat.card Ē ≠ 1) {g : Q}
@@ -56,7 +46,7 @@ theorem not_nonempty_perm3_of_inv {p : ℕ} {Ē : Subgroup Q} (hp : p.Prime) (hp
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hcomm y.1)
-  have h1 : φ ⟨w, hwmem⟩ = 1 := perm3_central_eq_one _ hcen
+  have h1 : φ ⟨w, hwmem⟩ = 1 := perm_three_center _ hcen
   have h2 : (⟨w, hwmem⟩ : torusImage Ē ⊤) = 1 := (map_eq_one_iff φ φ.injective).1 h1
   have hw1 : w = 1 := congrArg Subtype.val h2
   have hbot : ∀ e : Ē, e = 1 := by
@@ -124,8 +114,8 @@ theorem Row8Conf.inf_center_eq_bot (h : Row8Conf p g Q Ē) : Ē ⊓ Subgroup.cen
   rw [Subgroup.mem_bot]
   by_contra hz1
   rw [hgen] at hzE
-  obtain ⟨s, hs, u, hu, hzsu⟩ := KLR.exists_mul_of_mem_sup_of_commute
-    (A := Subgroup.zpowers c) (B := Subgroup.zpowers x) (fun a ha b hb => by
+  obtain ⟨s, hs, u, hu, hzsu⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+    (V := Subgroup.zpowers c) (R := Subgroup.zpowers x) (fun a ha b hb => by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow (show Commute c x from hcx) i j).eq) hzE

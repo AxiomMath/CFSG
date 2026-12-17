@@ -105,39 +105,6 @@ end Extraspecial
 
 section Centralizer
 
-theorem e6fix_card_centralizer_conj_eq {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    Nat.card (centralizer ({a} : Set G)) = Nat.card (centralizer ({b} : Set G)) := by
-  obtain ⟨g, rfl⟩ := isConj_iff.1 h
-  refine Nat.card_congr
-    { toFun := fun x => ⟨g * x * g⁻¹, ?_⟩
-      invFun := fun y => ⟨g⁻¹ * y * g, ?_⟩
-      left_inv := fun x => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun y => Subtype.ext (by simp [mul_assoc]) }
-  · have h1 := mem_centralizer_singleton_iff.1 x.2
-    refine mem_centralizer_singleton_iff.2 ?_
-    calc g * (x : G) * g⁻¹ * (g * a * g⁻¹) = g * ((x : G) * a) * g⁻¹ := by group
-      _ = g * (a * (x : G)) * g⁻¹ := by rw [h1]
-      _ = g * a * g⁻¹ * (g * (x : G) * g⁻¹) := by group
-  · have h1 := mem_centralizer_singleton_iff.1 y.2
-    refine mem_centralizer_singleton_iff.2 ?_
-    calc g⁻¹ * (y : G) * g * a = g⁻¹ * ((y : G) * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * a * g⁻¹) * (y : G)) * g := by rw [h1]
-      _ = a * (g⁻¹ * (y : G) * g) := by group
-
-theorem e6fix_card_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (a : G) :
-    Nat.card (centralizer ({e a} : Set H)) = Nat.card (centralizer ({a} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨e.symm y, ?_⟩
-      invFun := fun x => ⟨e x, ?_⟩
-      left_inv := fun y => Subtype.ext (by simp)
-      right_inv := fun x => Subtype.ext (by simp) }
-  · have h1 := mem_centralizer_singleton_iff.1 y.2
-    refine mem_centralizer_singleton_iff.2 ?_
-    simpa using h1.map e.symm
-  · have h1 := mem_centralizer_singleton_iff.1 x.2
-    refine mem_centralizer_singleton_iff.2 ?_
-    simpa using h1.map e
-
 end Centralizer
 
 section Sylow

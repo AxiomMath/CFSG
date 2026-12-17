@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryDvdAct
 public import CFSG.LocalAnalysis.StandardType.GGSuNsRootGenComp
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenAvoidKG
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -80,7 +82,7 @@ private theorem exists_separating_diag (hK : UnitaryFieldData 2 n K) (hn : 2 ≤
       ∃ σ : Fin d → Kˣ, diagHom d σ ∈ unitarySU 2 n K d ∧ σ i = σ j ∧
         (∀ x, σ x ^ p = 1) ∧ σ k ≠ σ l := by
   classical
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one (by omega) hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one (by omega) hpq
   obtain ⟨u, huo, -⟩ :=
     CFSG.RankThree.Classical2.exists_orderOf_eq_norm_one (ℓ := 2) (f := n) hK hp hpq
   have hup : u ^ p = 1 := huo ▸ pow_orderOf_eq_one u
@@ -133,7 +135,7 @@ private theorem exists_separating_diag (hK : UnitaryFieldData 2 n K) (hn : 2 ≤
       TableBUE.diagHom_mem_unitarySU hK hnorm hprod
     exact ⟨σ, hdmem, by rw [hσi, hσj], hσpow, hσk, hσm, hσother⟩
   by_cases hl : l ∈ ({i, j} : Finset (Fin d))
-  · obtain ⟨m, hmi, hmj, hmk⟩ := exists_not_mem_three hd i j k
+  · obtain ⟨m, hmi, hmj, hmk⟩ := exists_ne_three hd i j k
     obtain ⟨σ, hdmem, hσij, hσpow, hσk, -, hσother⟩ := key m hmi hmj hmk
     have hlm : l ≠ m := by
       intro h'
@@ -245,7 +247,7 @@ theorem isComponentOf_blockSU_pair_ggHypCent (hK : UnitaryFieldData 2 n K) (hn :
     have hu : ∀ k, ((σ k : Kˣ) : K) ^ p = 1 := fun k => by
       rw [← Units.val_pow_eq_pow_val, hσ.2.2 k, Units.val_one]
     have hmemA : MulAut.conj (φ E) ∈ A :=
-      conj_mem_of_selfCent_U hsc hdiag hEmat hu
+      UnitTB.conj_mem_of_selfCent hsc hdiag hEmat hu
     have hcommA : MulAut.conj (φ (permSU hK (Equiv.swap i j))) * MulAut.conj (φ E) =
         MulAut.conj (φ E) * MulAut.conj (φ (permSU hK (Equiv.swap i j))) := by
       have hactE : ActsDiagU φ (MulAut.conj (φ E)) (fun k => ((σ k : Kˣ) : K)) :=
@@ -264,7 +266,7 @@ theorem isComponentOf_blockSU_pair_ggHypCent (hK : UnitaryFieldData 2 n K) (hn :
           MulAut.conj (φ E) * (MulAut.conj (φ (permSU hK (Equiv.swap i j))))⁻¹)
           (fun k => ((σ k : Kˣ) : K)) := by
         simpa only [hswapK] using hconj
-      have huniq := ActsDiagU.unique hφs hconj' hactE
+      have huniq := UnitTB.actsDiagU_unique hφs hconj' hactE
       calc MulAut.conj (φ (permSU hK (Equiv.swap i j))) * MulAut.conj (φ E)
           = (MulAut.conj (φ (permSU hK (Equiv.swap i j))) * MulAut.conj (φ E) *
               (MulAut.conj (φ (permSU hK (Equiv.swap i j))))⁻¹) *
@@ -395,3 +397,10 @@ theorem dvd_card_blockSU_pair_map (hK : UnitaryFieldData 2 n K) (hp : p.Prime)
 end CFSG.StandardType.SuDvdRootGen
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+open Matrix
+
+end CFSG.StandardType

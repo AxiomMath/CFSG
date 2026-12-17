@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldBY
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentCore
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentDisplayed
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -65,7 +67,7 @@ theorem descent_core_aux3 {ℓ f p : ℕ} [Finite K] (hℓ : ℓ.Prime) (hf : 1 
   obtain ⟨U, hUr, hUp, hUκ⟩ := exists_normalized_pair Q hd g hσord hb'
   have hσ : orderOf U.val.right = p := by rw [hUr]; exact hσord
   have hap' : ∀ v, (⇑(coordinateSemilinearMap U.val))^[p] v = v := fun v => by
-    rw [iterate_coordinateSemilinearMap, hUp, coordinateSemilinearMap_one]
+    rw [StandardType.RecipeFieldOmega.coordinateSemilinearMap_iterate, hUp, coordinateSemilinearMap_one]
   have hQa : ∀ v, Q (coordinateSemilinearMap U.val v) =
       (multiplier Q U : K) * U.val.right (Q v) := fun v => multiplier_spec Q U v
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
@@ -227,7 +229,7 @@ theorem d4_localDeltaIn_eq_bot_of_field (G : Type) [Group G] {ℓ f : ℕ}
   have hconc := subfield_conclusion orthogonal_high_Witt_subfield_pointwise_centralizer Sset hE
   obtain ⟨⟨-, hsimp, hnonab⟩, hordy, hfixN, hJN, hJnorm, -, -, -, hfixJ, -⟩ := hconc
   have hd : 0 < 2 * 4 := by norm_num
-  have hinj := CFSG.RankThree.PartOne.K133C.conj_injective_of_center_bot
+  have hinj := conj_injective_of_center_bot
     (center_matrix_eq_bot hd Sset.hnd Sset.hT)
   have hg'eq : g' = fieldPair (coordinateQuadPlus 4 K) σ Sset.hQσ :=
     Subtype.ext (SemidirectProduct.ext hg'l (hg'r.trans hUr))

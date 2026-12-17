@@ -46,12 +46,6 @@ theorem le_normalizer_of_input11_6 (i11 : Input11_6) {G : Type} [Group G] [Finit
     have h1 := (hxn ⟨y, hyC⟩).2 ((Subgroup.mem_subgroupOf).2 (by simpa using hy))
     exact (Subgroup.mem_subgroupOf).1 h1
 
-theorem coprime_card_of_isPGroup_two {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {X : Subgroup G} (hX : IsPGroup 2 X) : Nat.Coprime p (Nat.card X) := by
-  obtain ⟨k, hk⟩ := hX.exists_card_eq
-  rw [hk]
-  exact Nat.Coprime.pow_right k ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
-
 theorem lemma91ii_of_inputs (i20 : Input20_1) (i11 : Input11_6) (l23 : Lemma23) : Lemma91ii := by
   intro G _ _ m p hS B M hB hM b hb hb1
   have hp := hS.prime
@@ -63,7 +57,7 @@ theorem lemma91ii_of_inputs (i20 : Input20_1) (i11 : Input11_6) (l23 : Lemma23) 
   set X := pCoreOf 2 (M ⊓ C) with hX
   have hBM : B ≤ M := le_of_isPreUniquenessTwoLocal hS hB hM
   have hBC : B ≤ C := fun b' hb' =>
-    Subgroup.mem_centralizer_singleton_iff.2 (elemAbelian_comm hB.1.1 hb' hb)
+    Subgroup.mem_centralizer_singleton_iff.2 (StandardType.a8nr_comm_of_mem hB.1.1 hb' hb)
   have hXC : X ≤ C := (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_right
   have hX2 : IsPGroup 2 X := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hBX : B ≤ Subgroup.normalizer (X : Set G) :=

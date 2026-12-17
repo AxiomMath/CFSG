@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Certificate589304
 public import CFSG.Sporadic.SmallOddCore.J3
 public import CFSG.Sporadic.SmallOddCore.LocalSpec
 public import CFSG.Sporadic.Recognition.LyonsAmalgamInv
@@ -9,6 +8,12 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2Sylow
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.DuadConcl
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.RefConfig
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.ConclTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import Certificates.Kernel.J3Ref.Facts
+public import Certificates.Data.J3Cls
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_4
 
 public section
 
@@ -53,71 +58,6 @@ theorem card_genOf_subtype {n cap m : ℕ} (hn : n < 2 ^ 32) {cs : List Table}
   rw [getElem!_pos (mulClosureH n cs.toArray cap).1 k hk] at hk'
   simp only [Function.comp_apply, decide_eq_true_eq]
   exact (hfQ _ _ hk').symm
-
-theorem le_or_le_of_forall_mem_or {G : Type*} [Group G] {W A B : Subgroup G}
-    (h : ∀ x ∈ W, x ∈ A ∨ x ∈ B) : W ≤ A ∨ W ≤ B := by
-  by_contra hne
-  rw [not_or] at hne
-  obtain ⟨a, haW, haA⟩ := IsConcreteLE.not_le_iff_exists.mp hne.1
-  obtain ⟨b, hbW, hbB⟩ := IsConcreteLE.not_le_iff_exists.mp hne.2
-  have haB : a ∈ B := (h a haW).resolve_left haA
-  have hbA : b ∈ A := (h b hbW).resolve_right hbB
-  rcases h (a * b) (W.mul_mem haW hbW) with hab | hab
-  · exact haA (by simpa using A.mul_mem hab (A.inv_mem hbA))
-  · exact hbB (by simpa using B.mul_mem (B.inv_mem haB) hab)
-
-theorem map_conj_map_conj {G : Type*} [Group G] (H : Subgroup G) (a b : G) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_one {G : Type*} [Group G] (H : Subgroup G) :
-    H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  ext x
-  simp
-
-theorem card_quot_le_of_conj_mem' {G : Type*} [Group G] (H : Subgroup G) (x : G) {T : Set G}
-    (hT : T.Finite) (h : ∀ g ∈ H, g * x * g⁻¹ ∈ T) :
-    Nat.card (↥H ⧸ (H ⊓ Subgroup.centralizer {x}).subgroupOf H) ≤ T.ncard := by
-  set C := (H ⊓ Subgroup.centralizer {x}).subgroupOf H
-  let f : ↥H ⧸ C → T := Quotient.lift (fun g : ↥H => (⟨(g : G) * x * (g : G)⁻¹, h g g.2⟩ : T))
-    (fun a b hab => by
-      have hab' := QuotientGroup.leftRel_apply.mp hab
-      rw [Subgroup.mem_subgroupOf] at hab'
-      have hc := Subgroup.mem_centralizer_singleton_iff.mp hab'.2
-      apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv] at hc ⊢
-      calc (a : G) * x * (a : G)⁻¹ = a * ((a : G)⁻¹ * b * x) * (b : G)⁻¹ := by rw [hc]; group
-        _ = b * x * (b : G)⁻¹ := by group)
-  have hf : Function.Injective f := by
-    intro q₁ q₂ hq
-    induction q₁ using QuotientGroup.induction_on with
-    | H a =>
-      induction q₂ using QuotientGroup.induction_on with
-      | H b =>
-        have h1 := congrArg Subtype.val hq
-        change (a : G) * x * (a : G)⁻¹ = b * x * (b : G)⁻¹ at h1
-        rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-        refine ⟨H.mul_mem (H.inv_mem a.2) b.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-        simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-        calc (a : G)⁻¹ * b * x = (a : G)⁻¹ * (b * x * (b : G)⁻¹) * b := by group
-          _ = (a : G)⁻¹ * (a * x * (a : G)⁻¹) * b := by rw [h1]
-          _ = x * ((a : G)⁻¹ * b) := by group
-  have : Finite T := hT.to_subtype
-  calc Nat.card (↥H ⧸ C) ≤ Nat.card T := Nat.card_le_card_of_injective f hf
-    _ = T.ncard := Nat.card_coe_set_eq T
-
-theorem card_le_of_conj_mem' {G : Type*} [Group G] (H : Subgroup G) (x : G) {T : Set G}
-    (hT : T.Finite) (h : ∀ g ∈ H, g * x * g⁻¹ ∈ T) :
-    Nat.card H ≤ T.ncard * Nat.card ↥(H ⊓ Subgroup.centralizer {x}) := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    ((H ⊓ Subgroup.centralizer {x}).subgroupOf H)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at h1
-  rw [h1]
-  exact Nat.mul_le_mul_right _ (card_quot_le_of_conj_mem' H x hT h)
 
 theorem sixteen_le_card {G : Type} [Group G] [Finite G] (h7 : ¬ 7 ∣ Nat.card G)
     {L V MK : Subgroup G} (h : KConfig G L V MK) : 16 ≤ Nat.card V := by
@@ -248,64 +188,36 @@ theorem coe_el {T : Table} (h : tp 6156 T ∈ j3P) : (el T : Equiv.Perm (Fin 615
 
 section Data
 
-theorem k_tbls : tblsOK = true := by
-  obtain ⟨h, -⟩ := Certificates.certificate589304
-  exact h
-
-theorem k_eb : ebasisOK 6156 eB = true := by
-  obtain ⟨-, h, -⟩ := Certificates.certificate589304
-  exact h
-
 theorem k_om : masksOK 6156 eB omT [2, 3, 8, 12] = true := by
-  obtain ⟨-, -, h, -⟩ := Certificates.certificate589304
+  obtain ⟨-, -, h, -⟩ := CertificateChecks.KernelJ3Ref.facts589304
   exact h
 
 theorem k_m₁ : masksOK 6156 eB (clsTbl 5) [3, 1, 10, 15] = true := by
-  obtain ⟨-, -, -, h, -⟩ := Certificates.certificate589304
+  obtain ⟨-, -, -, h, -⟩ := CertificateChecks.KernelJ3Ref.facts589304
   exact h
 
 theorem k_m₂ : masksOK 6156 eB (clsTbl 6) [10, 15, 3, 1] = true := by
-  obtain ⟨-, -, -, -, h, -⟩ := Certificates.certificate589304
+  obtain ⟨-, -, -, -, h, -⟩ := CertificateChecks.KernelJ3Ref.facts589304
   exact h
 
 theorem k_enumC : enumOK 6156 3000 1920 cGens = true := by
-  obtain ⟨-, -, -, -, -, h, -⟩ := Certificates.certificate589304
-  exact h
-
-theorem k_cent : centCount 6156 3000 cGens eB = 16 := by
-  obtain ⟨-, -, -, -, -, -, h, -⟩ := Certificates.certificate589304
-  exact h
-
-theorem k_norm : normCount = 192 := by
-  obtain ⟨-, -, -, -, -, -, -, h, -⟩ := Certificates.certificate589304
+  obtain ⟨-, -, -, -, -, h, -⟩ := CertificateChecks.KernelJ3Ref.facts589304
   exact h
 
 theorem k_enumM : enumOK 6156 3000 960 mGens = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, h, -⟩ := Certificates.certificate589304
+  obtain ⟨-, -, -, -, -, -, -, -, h, -⟩ := CertificateChecks.KernelJ3Ref.facts589304
   exact h
 
 theorem k_enumN : enumOK 6156 3000 2880 nGens = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, h, -⟩ := Certificates.certificate589304
-  exact h
-
-theorem k_normOK : normOK 6156 3000 mGens [omT] = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, h, -⟩ := Certificates.certificate589304
-  exact h
-
-theorem k_le : eB.all (memT 6156 (mulClosureH 6156 mGens.toArray 3000).1) = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h, -⟩ := Certificates.certificate589304
+  obtain ⟨-, -, -, -, -, -, -, -, -, h, -⟩ := CertificateChecks.KernelJ3Ref.facts589304
   exact h
 
 theorem k_enumS : enumOK 6156 3000 128 sGens = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := Certificates.certificate589304
-  exact h
-
-theorem k_cls : clsOK = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, h⟩ := Certificates.certificate589304
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := CertificateChecks.KernelJ3Ref.facts589304
   exact h
 
 theorem tbls_facts {T : Table} (hT : T ∈ allTbls) : permOK 6156 T = true ∧ j3Sift T = true := by
-  have h := k_tbls
+  have h := CertificateChecks.KernelJ3Ref.tbls_true
   simp only [tblsOK, List.all_eq_true, Bool.and_eq_true] at h
   exact h T hT
 
@@ -337,7 +249,7 @@ theorem forall₂_vK :
   exact h
 
 theorem basisP : EBasis fun i => (vK i : Equiv.Perm (Fin 6156)) :=
-  ebasis_of_ebasisOK hn6156 forall₂_vK k_eb
+  ebasis_of_ebasisOK hn6156 forall₂_vK CertificateChecks.KernelJ3Ref.eb_true
 
 theorem basisK : EBasis vK :=
   EBasis.of_map (f := j3P.subtype) Subtype.val_injective basisP
@@ -429,7 +341,7 @@ theorem eSub_le_Mk : eSub basisK ≤ Mk := by
   have hv : ∀ i, vK i ∈ Mk := by
     intro i
     rw [Mk, mem_subgroupOf]
-    have h1 := List.all_eq_true.mp k_le _ (eB_getD_mem i)
+    have h1 := List.all_eq_true.mp CertificateChecks.KernelJ3Ref.le_true _ (eB_getD_mem i)
     obtain ⟨k, hk, hke⟩ := memT_spec (fun k hk => (hrep k hk).1) (rep_vK i) h1
     rw [hke]
     exact (hrep k hk).2
@@ -494,7 +406,7 @@ theorem cent_K : centralizer (eSub basisK : Set ↥j3P) ≤ eSub basisK := by
   have hcount : Nat.card ↥(genOf 6156 cGens ⊓
       centralizer (genOf 6156 eB : Set (Equiv.Perm (Fin 6156)))) = 16 := by
     rw [centCount_spec hn6156 (fun c hc => (tbls_facts (mem_allTbls_of_cGens hc)).1) k_enumC
-      (fun g hg => (tbls_facts (mem_allTbls_of_eB hg)).1), k_cent]
+      (fun g hg => (tbls_facts (mem_allTbls_of_eB hg)).1), CertificateChecks.KernelJ3Ref.cent_true]
   have hle : (centralizer (eSub basisK : Set ↥j3P)).map j3P.subtype ≤
       genOf 6156 cGens ⊓ centralizer (genOf 6156 eB : Set (Equiv.Perm (Fin 6156))) := by
     rintro _ ⟨x, hx, rfl⟩
@@ -527,11 +439,11 @@ theorem normPred_iff {T : Table} {g : Equiv.Perm (Fin 6156)} (hT : Rep 6156 T g)
         ∃ c, g * x * g⁻¹ = eElt (fun i => (vK i : Equiv.Perm (Fin 6156))) c) := fun b x hb =>
     mem_spanTabs_iff hn6156 forall₂_vK (f := tblEq 6156 (conjT 6156 T (invT 6156 T) b))
       (P := fun u => g * x * g⁻¹ = u)
-      fun U u hU => CFSG.Sporadic.SmallOddCore.tblEq_iff_eq
+      fun U u hU => KS.Tbl.tblEq_iff_eq
         (rep_conjT hT (rep_invT_of_rep hn6156 hT) hb) hU
   show (eB.all fun b => (spanTabs 6156 eB).any
     (tblEq 6156 (conjT 6156 T (invT 6156 T) b))) = true ↔ _
-  rw [List.all_eq_true, mem_eNorm_iff basisP]
+  rw [List.all_eq_true, M22.mem_eNorm_iff basisP]
   constructor
   · intro hall i
     obtain ⟨b, hb, hbi⟩ := exists_tab_of_mem forall₂_vK (List.mem_ofFn.mpr ⟨i, rfl⟩)
@@ -546,7 +458,7 @@ theorem card_normC :
   classical
   rw [card_genOf_subtype hn6156 (fun c hc => (tbls_facts (mem_allTbls_of_cGens hc)).1) k_enumC
     (cap := 3000) (f := normPred eB) (fun T g hT => normPred_iff hT)]
-  exact k_norm
+  exact CertificateChecks.KernelJ3Ref.norm_true
 
 theorem mem_of_normCent {y : ↥j3P}
     (hy : y ∈ eNorm basisK ⊓ centralizer ({vK 0} : Set ↥j3P)) :
@@ -558,9 +470,9 @@ theorem mem_of_normCent {y : ↥j3P}
     have h0 := congrArg Subtype.val (mem_centralizer_singleton_iff.mp hy.2)
     rw [Subgroup.coe_mul, Subgroup.coe_mul, vK_zero] at h0
     exact h0
-  · rw [mem_eNorm_iff basisP]
+  · rw [M22.mem_eNorm_iff basisP]
     intro i
-    obtain ⟨c, hc⟩ := (mem_eNorm_iff basisK y).mp hy.1 i
+    obtain ⟨c, hc⟩ := (M22.mem_eNorm_iff basisK y).mp hy.1 i
     refine ⟨c, ?_⟩
     have h1 := congrArg Subtype.val hc
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_eElt] at h1
@@ -585,7 +497,7 @@ theorem card_eNorm_le : Nat.card (eNorm basisK) ≤ 2880 := by
     have h2 : g * vK 0 * g⁻¹ = 1 := h1
     calc vK 0 = g⁻¹ * (g * vK 0 * g⁻¹) * g := by group
       _ = 1 := by rw [h2]; group
-  have h1 := card_le_of_conj_mem' (eNorm basisK) (vK 0) (Set.toFinite _) hconj
+  have h1 := Ru.card_le_of_conj_mem (eNorm basisK) (vK 0) (Set.toFinite _) hconj
   have hE16 : (eSub basisK : Set ↥j3P).ncard = 16 := by
     rw [← Nat.card_coe_set_eq]
     exact (card_eSub basisK).trans (by norm_num)
@@ -633,7 +545,7 @@ theorem omT_mem_normalizer : el omT ∈ normalizer (Mk : Set ↥j3P) := by
     (cs := [omT]) (fun c hc => by
       rw [List.mem_singleton] at hc
       rw [hc]
-      exact ⟨(tbls_facts omT_mem).1, invOK_invT_of_rep hn6156 (rep_tbl omT_mem)⟩) k_normOK
+      exact ⟨(tbls_facts omT_mem).1, invOK_invT_of_rep hn6156 (rep_tbl omT_mem)⟩) CertificateChecks.KernelJ3Ref.normOK_true
   have hom : tp 6156 omT ∈ normalizer (genOf 6156 mGens : Set (Equiv.Perm (Fin 6156))) :=
     hle (tp_mem_genOf List.mem_cons_self)
   rw [mem_normalizer_iff]
@@ -699,7 +611,7 @@ theorem conclK_K (MK : Subgroup ↥j3P) : ConclK ↥j3P Mk (eSub basisK) MK :=
 theorem invComm_iff {X : Table} {x : Equiv.Perm (Fin 6156)} (hX : Rep 6156 X x) {T : Table}
     {g : Equiv.Perm (Fin 6156)} (hT : Rep 6156 T g) :
     invComm X T = true ↔ g * g = 1 ∧ g * x = x * g := by
-  rw [invComm, Bool.and_eq_true, CFSG.Sporadic.SmallOddCore.tblEq_iff_eq (Rep.compT hT hT)
+  rw [invComm, Bool.and_eq_true, KS.Tbl.tblEq_iff_eq (Rep.compT hT hT)
     (Rep.idT hn6156), commTT_iff hT hX]
 
 theorem cls_K (x : ↥j3P) (hxS : x ∈ Sk) (hx2 : x * x = 1)
@@ -711,14 +623,14 @@ theorem cls_K (x : ↥j3P) (hxS : x ∈ Sk) (hx2 : x * x = 1)
   obtain ⟨-, -, hcov, -⟩ := enumOK_spec hn6156 hsP k_enumS
   rw [Sk, mem_subgroupOf] at hxS
   obtain ⟨k, hk, hkx⟩ := hcov _ hxS
-  have hcls := k_cls
+  have hcls := CertificateChecks.KernelJ3Ref.cls_true
   simp only [clsOK, Array.all_eq_true] at hcls
   have h := hcls k hk
   rw [getElem!_pos _ k hk] at hkx
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at h
   rcases h with ((h | h) | h) | h
   ·
-    have h1 := (CFSG.Sporadic.SmallOddCore.tblEq_iff_eq (Rep.compT hkx hkx)
+    have h1 := (KS.Tbl.tblEq_iff_eq (Rep.compT hkx hkx)
       (Rep.idT hn6156)).mpr (by rw [← Subgroup.coe_mul, hx2]; rfl)
     rw [h1] at h
     exact absurd h (by decide)
@@ -727,7 +639,7 @@ theorem cls_K (x : ↥j3P) (hxS : x ∈ Sk) (hx2 : x * x = 1)
     obtain ⟨c, hc⟩ := (mem_spanTabs_iff hn6156 forall₂_vK
       (f := tblEq 6156 (mulClosureH 6156 sGens.toArray 3000).1[k])
       (P := fun u => (x : Equiv.Perm (Fin 6156)) = u)
-      fun U u hU => CFSG.Sporadic.SmallOddCore.tblEq_iff_eq hkx hU).mp h
+      fun U u hU => KS.Tbl.tblEq_iff_eq hkx hU).mp h
     have hxc : x = eElt vK c := Subtype.ext (by rw [coe_eElt]; exact hc)
     rw [hxc]
     exact eElt_mem basisK c
@@ -738,7 +650,7 @@ theorem cls_K (x : ↥j3P) (hxS : x ∈ Sk) (hx2 : x * x = 1)
       (f := fun u => tblEq 6156 (compT 6156 scT u)
         (compT 6156 (mulClosureH 6156 sGens.toArray 3000).1[k] scT))
       (P := fun u => (el scT : Equiv.Perm (Fin 6156)) * u = x * el scT)
-      fun U u hU => CFSG.Sporadic.SmallOddCore.tblEq_iff_eq (Rep.compT hs hU)
+      fun U u hU => KS.Tbl.tblEq_iff_eq (Rep.compT hs hU)
         (Rep.compT hkx hs)).mp h
     refine ⟨eElt vK c, eElt_mem basisK c, ?_⟩
     show el scT * eElt vK c * (el scT)⁻¹ = x
@@ -786,7 +698,7 @@ theorem exists_conj_eq {L V MK : Subgroup ↥j3P} (h : KConfig ↥j3P L V MK) :
   have hcov : ∀ x ∈ W, x ∈ eSub basisK ∨ x ∈ (eSub basisK).map (MulAut.conj (el scT)).toMonoidHom :=
     fun x hx => cls_K x (hWS hx) (hWab.mul_self_eq_one hx) (sixteen_le_count hWab hWS hW16 hx)
   have hVW : V = W.map (MulAut.conj c⁻¹).toMonoidHom := by
-    rw [hWdef, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [hWdef, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
   have hE16 : Nat.card (eSub basisK) = 16 := (card_eSub basisK).trans (by norm_num)
   rcases le_or_le_of_forall_mem_or hcov with hle | hle
   · have heq : W = eSub basisK :=
@@ -796,7 +708,7 @@ theorem exists_conj_eq {L V MK : Subgroup ↥j3P} (h : KConfig ↥j3P L V MK) :
       Subgroup.eq_of_le_of_card_ge hle (by
         rw [Subgroup.card_map_of_injective (MulAut.conj (el scT)).injective, hE16]
         exact hW16)
-    exact ⟨c⁻¹ * el scT, by rw [hVW, heq, map_conj_map_conj]⟩
+    exact ⟨c⁻¹ * el scT, by rw [hVW, heq, Subgroup.map_conj_map_conj]⟩
 
 theorem conclK_K0 {L V MK : Subgroup ↥j3P} (h : KConfig ↥j3P L V MK) : ConclK ↥j3P L V MK := by
   obtain ⟨g, hV⟩ := exists_conj_eq h

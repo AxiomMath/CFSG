@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.J4.QT2AMod
 public import CFSG.Sporadic.J4.QT2AGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.J4Q.C4000
 
 public section
 
@@ -116,7 +118,7 @@ theorem bDw_ne : ∀ l ∈ bDw, l ≠ 0 := by
 
 theorem cY_eq : cY = aY⁻¹ * bY⁻¹ * aY * bY := by
   unfold cY aY bY el5 cDw
-  rw [invW_eq, invW_eq, wordProd_append, wordProd_append, wordProd_append,
+  rw [invW_eq, invW_eq, KC.J4TreeN.wordProd_append, KC.J4TreeN.wordProd_append, KC.J4TreeN.wordProd_append,
     wordProd_invWord _ _ aDw_ne, wordProd_invWord _ _ bDw_ne]
 
 section Y
@@ -148,7 +150,7 @@ theorem chkY_parts :
     allDistinct ((List.range 27).map yEl) = true ∧
     (∀ n < 27, (∃ m < 27, eqRows (mulRows (yEl n) (wR aDw)) (yEl m) = true) ∧
       ∃ m < 27, eqRows (mulRows (yEl n) (wR bDw)) (yEl m) = true) := by
-  have h := chkY_true
+  have h := CertificateChecks.KernelJ4Q.y_ok
   unfold chkY at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, List.any_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
@@ -297,7 +299,7 @@ theorem nocomm_ne {g y : J} {X Y : Array V2} (hg : Mx g = rowsMatrix X)
   simpa using h
 
 theorem qJ_mem_Qz {k : ℕ} (hk : k < 12) : qJ k ∈ Qz := by
-  have h := chkQgens_true
+  have h := CertificateChecks.KernelJ4Q.qgens_ok
   unfold chkQgens at h
   rw [Bool.and_eq_true, List.all_eq_true] at h
   exact mem_Qz_of_inQz hM (Mx_qJ hM k) (h.2 k (List.mem_range.2 hk))

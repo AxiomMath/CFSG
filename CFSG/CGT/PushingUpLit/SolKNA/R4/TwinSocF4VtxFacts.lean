@@ -47,7 +47,7 @@ theorem vtxFacts (hr : 4 ≤ r) (h : PerpHypR r n Y R S t) (h2 : TwinPerp.TwoTwi
     VtxFacts R t K' (vertex D) := by
   classical
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
-  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := WTool.comm_of_mem_wSet hΩ hW
+  have hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hju := frame_ju h hW hnc D
   have hm : Even D.m := twoFrame_m_even hr h hW D
   have hz : IsUniqueInvolution (tightCore R) t := D.hzK

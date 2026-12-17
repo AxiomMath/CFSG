@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockStructure
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -54,9 +57,6 @@ theorem eq_three_of_card_alternatingGroup {n : ℕ}
       have h8 : Nat.factorial 8 = 40320 := by decide
       omega
 
-theorem perm_three_center (g : Equiv.Perm (Fin 3)) (hg : ∀ h, g * h = h * g) : g = 1 := by
-  revert g; decide
-
 theorem false_of_center_le_of_perm_three {Γ : Type*} [Group Γ] {Y J : Subgroup Γ}
     (hJY : J ≤ Y) (hZ : Nat.card (Subgroup.center Y) = 3)
     (hZJ : ∀ ζ ∈ Subgroup.center Y, (ζ : Γ) ∈ J)
@@ -78,17 +78,12 @@ theorem false_of_center_le_of_perm_three {Γ : Type*} [Group Γ] {Y J : Subgroup
     Nat.Coprime.coprime_dvd_left h3 (Nat.Coprime.pow_right k (by norm_num))
   exact hζ1 (orderOf_eq_one_iff.mp (hcop.eq_one_of_dvd hdvd))
 
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have : Nontrivial (Fin 6) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 theorem false_of_alt6 {K V : Subgroup (alternatingGroup (Fin 6))}
     (hK : ¬ 2 ∣ K.index) (hKt : K ≠ ⊤) (hV : 9 ∣ Nat.card V)
     (hVK : V ≤ Subgroup.normalizer (K : Set (alternatingGroup (Fin 6)))) : False := by
   have hs : IsSimpleGroup (alternatingGroup (Fin 6)) :=
     alternatingGroup.isSimpleGroup (by simp)
-  have hc := card_alt6
+  have hc := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   set W := K ⊔ V with hW
   have hWK : W.index ∣ K.index := Subgroup.index_dvd_of_le le_sup_left
   have hWV : W.index ∣ V.index := Subgroup.index_dvd_of_le le_sup_right
@@ -412,7 +407,7 @@ theorem index_centralizer_barM_le_three {P : Sylow 3 G} {M H R : Subgroup G}
         intro x
         simp only [Subgroup.mem_inf]
         exact and_congr (hrNS x) (hrL x)
-      exact mem_normalizer_barM (hPM (hRP r.2)) hrN)
+      exact TenThreeThree.mem_normalizer_barM (hPM (hRP r.2)) hrN)
     (by
       rintro _ ⟨r, rfl⟩
       obtain ⟨l, hl, hlc⟩ := hdec (ρ r) ⟨⟨r, hPM (hRP r.2)⟩, hRP r.2, rfl⟩

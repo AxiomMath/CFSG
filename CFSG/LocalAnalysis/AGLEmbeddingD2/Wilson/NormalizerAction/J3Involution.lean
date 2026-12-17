@@ -5,6 +5,7 @@ public import Certificates.Certificate12638
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSpor
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -50,7 +51,7 @@ theorem exists_involution_inverting {Q : Type*} [Group Q] (e : Q ≃* NativeSpor
     (hC : Nat.card (centralizer ({x} : Set Q)) = 1080) :
     ∃ τ : Q, τ ^ 2 = 1 ∧ τ * x * τ⁻¹ = x⁻¹ := by
   set ψ : Q ≃* ↥j3P := e.trans Item228CensusProof.j3CarrierEquiv with hψ
-  have hcard2 := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv ψ x
+  have hcard2 := card_centralizer_of_mulEquiv ψ x
   obtain ⟨y, hyy⟩ : ∃ y : Equiv.Perm (Fin 6156), y = (ψ x : Equiv.Perm (Fin 6156)) := ⟨_, rfl⟩
   have hyj : y ∈ j3P := hyy ▸ (ψ x).2
   have hy3 : orderOf y = 3 := by

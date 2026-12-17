@@ -210,7 +210,7 @@ theorem normal_twoPointKernel_subgroupOf (hγ : γ ∈ holtDelta G Ω α β) :
 
 variable [Finite G]
 
-private theorem fusionIsSylowIn_inf_of_normal_aux {S H N : Subgroup G}
+public theorem fusionIsSylowIn_inf_of_normal_aux {S H N : Subgroup G}
     (hS : fusionIsSylowIn 2 S H) (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) :
     fusionIsSylowIn 2 (S ⊓ N) N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -228,7 +228,7 @@ private theorem fusionIsSylowIn_inf_of_normal_aux {S H N : Subgroup G}
       exact Subtype.ext this)
   exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
 
-private theorem eq_bot_iff_odd_of_fusionIsSylowIn {T K : Subgroup G}
+public theorem eq_bot_iff_odd_of_fusionIsSylowIn {T K : Subgroup G}
     (hT : fusionIsSylowIn 2 T K) : T = ⊥ ↔ Odd (Nat.card K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   constructor

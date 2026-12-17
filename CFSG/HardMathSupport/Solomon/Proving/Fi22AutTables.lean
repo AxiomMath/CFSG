@@ -4,55 +4,15 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I27_1Fam
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.Proving
 
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem fi22_conj_injective {Y : Type} [Group Y] (hc : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmem : g ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have := congrArg (fun φ : MulAut Y => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.mp this).symm
-  rw [hc] at hmem
-  exact Subgroup.mem_bot.mp hmem
-
-theorem fi22_card_mulAut {Y : Type} [Group Y] [Finite Y] (hc : Subgroup.center Y = ⊥) :
-    Nat.card (MulAut Y) = Nat.card Y * Nat.card (Outer Y) := by
-  have hinj := fi22_conj_injective hc
-  have h1 : Nat.card (inner Y) = Nat.card Y := by
-    have : inner Y = (MulAut.conj : Y →* MulAut Y).range := rfl
-    rw [this]
-    exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (inner Y)
-  rw [h1] at h2
-  rw [h2, mul_comm]
-
-theorem fi22_center_eq_bot {Y : Type} [Group Y] [IsSimpleGroup Y]
-    (hnab : ∃ a b : Y, a * b ≠ b * a) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have hc : a ∈ Subgroup.center Y := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact ((Subgroup.mem_center_iff.mp hc) b).symm
-
-theorem fi22_exists_noncomm {Y : Type} [Group Y] [IsSimpleGroup Y]
-    (hnp : ¬ (Nat.card Y).Prime) : ∃ a b : Y, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let : CommGroup Y := { ‹Group Y› with mul_comm := h }
-  exact hnp ((CommGroup.is_simple_iff_prime_card).mp inferInstance)
 
 theorem i271Fi22Aut_of_tables
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
@@ -70,10 +30,10 @@ theorem i271Fi22Aut_of_tables
     rw [Nat.card_congr e.toEquiv]
     exact hF.trans rfl
   have hnab : ∃ a b : Y, a * b ≠ b * a := by
-    apply fi22_exists_noncomm
+    apply exists_noncomm_of_simple_not_prime
     rw [hcardY]
     norm_num
-  have hcenter : Subgroup.center Y = ⊥ := fi22_center_eq_bot hnab
+  have hcenter : Subgroup.center Y = ⊥ := center_eq_bot_of_nonabelian hnab
   have hout : Nat.card (Outer Y) ≤ 2 :=
     hOut Y hsimpY hnab TauCeti.SporadicName.Fi22 ⟨e⟩
   have hmul : Nat.card (MulAut Y) = Nat.card Y * Nat.card (Outer Y) :=

@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Table
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -19,70 +22,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16h_e3_finite_mulAut {X : Type*} [Mul X] [Finite X] : Finite (MulAut X) := by
-  classical
-  exact Finite.of_injective (fun f : MulAut X => (f : X → X))
-    (fun f g h => MulEquiv.ext (congrFun h))
-
-private theorem s16h_e3_commSub_stab {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (commSub ⊤ L) := by
-  rw [mem_stabSub]
-  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
-    (normalizer (L : Set (MulAut W))).inv_mem hg
-  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
-  intro u
-  constructor
-  · intro hu
-    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b hnorminv (g u) hu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b hnorm u hu
-
-private theorem s16h_e3_normalizer_le_stabSub_fixV {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (fixV L) := by
-  rw [mem_stabSub]
-  intro z
-  constructor
-  · intro hz
-    rw [mem_fixV] at hz ⊢
-    intro x hx
-    have hx' : g * x * g⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-    have h1 : (g * x * g⁻¹) (g z) = g z := hz _ hx'
-    have h2 : (g * x * g⁻¹) (g z) = g (x z) := by simp [MulAut.mul_apply]
-    exact g.injective (by rw [← h2, h1])
-  · intro hz
-    rw [mem_fixV] at hz ⊢
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp ((normalizer (L : Set (MulAut W))).inv_mem hg) x).mp hx
-    have h1 : (g⁻¹ * x * g) z = z := hz _ hx'
-    have h2 : g ((g⁻¹ * x * g) z) = g z := by rw [h1]
-    have h3 : x (g z) = g ((g⁻¹ * x * g) z) := by simp [MulAut.mul_apply]
-    rw [h3, h2]
-
-private theorem s16h_e3_not_sq_dvd_336 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ^ 2 ∣ 336 := by
-  intro h
-  have hmem : p ∈ (336 : ℕ).primeFactors :=
-    Nat.mem_primeFactors.mpr ⟨hp, dvd_trans (dvd_pow_self p two_ne_zero) h, by norm_num⟩
-  have hpf : (336 : ℕ).primeFactors = {2, 3, 7} := by norm_num [Nat.primeFactors]
-  rw [hpf] at hmem
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
-  rcases hmem with rfl | rfl | rfl
-  · exact hp2 rfl
-  · norm_num at h
-  · norm_num at h
-
-private theorem s16h_e3_isElemAbelian_top {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (h : IsElemAbelian p E) : IsElemAbelian p (⊤ : Subgroup ↥E) := by
-  have : IsMulCommutative ↥E := h.1
-  refine ⟨⟨⟨fun a b => Subtype.ext (mul_comm' (a : ↥E) (b : ↥E))⟩⟩,
-    fun x _ => Subtype.ext (h.2 (x : ↥E) (x : ↥E).2)⟩
-
 theorem s16h_H5_blockBound_one_of_autSub {A L : Subgroup (MulAut W)} {q : ℕ}
     (h : ∀ E : Subgroup (MulAut W), E ≤ A ⊓ normalizer (L : Set (MulAut W)) →
       IsElemAbelian q E → Nat.card ↥(autSub E (commSub ⊤ L)) ≤ q) :
@@ -90,7 +29,7 @@ theorem s16h_H5_blockBound_one_of_autSub {A L : Subgroup (MulAut W)} {q : ℕ}
   intro E hE hEab
   have hU : E ≤ stabSub (commSub ⊤ L) := by
     intro g hg
-    exact s16h_e3_commSub_stab (L := L) (g := g) (Subgroup.mem_inf.mp (hE hg)).2
+    exact s16h_zresGroup_commSub_stab (L := L) (g := g) (Subgroup.mem_inf.mp (hE hg)).2
   have hcard := card_autSub_mul (A := E) (U := commSub ⊤ L) hU
   rw [← hcard]
   exact Nat.mul_le_mul_right _ (by simpa using h E hE hEab)
@@ -105,7 +44,7 @@ theorem s16h_H5_rowSt8_autSub_inf_centralizer_eq_bot [Finite W]
     autSub E (commSub ⊤ L) ⊓
       Subgroup.centralizer (autSub L (commSub ⊤ L) : Set (MulAut ↥(commSub ⊤ L))) = ⊥ := by
   classical
-  have : Finite (MulAut W) := s16h_e3_finite_mulAut (X := W)
+  have : Finite (MulAut W) := s16h_e3A_finite_mulAut (X := W)
   set U : Subgroup W := commSub ⊤ L with hU
   set Z : Subgroup W := U ⊓ fixV L with hZ
   have hEN : E ≤ normalizer (L : Set (MulAut W)) :=
@@ -113,9 +52,9 @@ theorem s16h_H5_rowSt8_autSub_inf_centralizer_eq_bot [Finite W]
   have hLU : L ≤ stabSub U := by
     rw [hU]
     intro l hl
-    exact s16h_e3_commSub_stab (L := L) (Subgroup.le_normalizer hl)
+    exact s16h_zresGroup_commSub_stab (L := L) (Subgroup.le_normalizer hl)
   have hLfix : L ≤ stabSub (fixV L) := fun l hl =>
-    s16h_e3_normalizer_le_stabSub_fixV (L := L) (Subgroup.le_normalizer hl)
+    Inputs1719.Thm14_5.mem_stabSub_fixV_of_mem_normalizer (S := L) (Subgroup.le_normalizer hl)
   have hLZ : L ≤ stabSub Z := by
     intro l hl
     rw [hZ, mem_stabSub]
@@ -124,9 +63,9 @@ theorem s16h_H5_rowSt8_autSub_inf_centralizer_eq_bot [Finite W]
       fun hw => ⟨(hLU hl w).2 hw.1, (hLfix hl w).2 hw.2⟩⟩
   have hEU : E ≤ stabSub U := by
     rw [hU]
-    exact fun e he => s16h_e3_commSub_stab (L := L) (hEN he)
+    exact fun e he => s16h_zresGroup_commSub_stab (L := L) (hEN he)
   have hEfix : E ≤ stabSub (fixV L) := fun e he =>
-    s16h_e3_normalizer_le_stabSub_fixV (L := L) (hEN he)
+    Inputs1719.Thm14_5.mem_stabSub_fixV_of_mem_normalizer (S := L) (hEN he)
   have hEZ : E ≤ stabSub Z := by
     intro e he
     rw [hZ, mem_stabSub]
@@ -203,18 +142,18 @@ theorem s16h_H5_rowSt8_autSub_le_one [Finite W] {A L : Subgroup (MulAut W)} {t :
     (hE : E ≤ A ⊓ normalizer (L : Set (MulAut W))) (hEab : IsElemAbelian q E) :
     Nat.card ↥(autSub E (commSub ⊤ L)) ≤ q := by
   classical
-  have : Finite (MulAut W) := s16h_e3_finite_mulAut (X := W)
+  have : Finite (MulAut W) := s16h_e3A_finite_mulAut (X := W)
   set U : Subgroup W := commSub ⊤ L with hU
   set Λ : Subgroup (MulAut U) := autSub L U with hΛ
   set Ē : Subgroup (MulAut U) := autSub E U with hĒ
   have hEN : E ≤ normalizer (L : Set (MulAut W)) := fun e he => (Subgroup.mem_inf.mp (hE he)).2
   have hEU : E ≤ stabSub U := by
     rw [hU]
-    exact fun e he => s16h_e3_commSub_stab (L := L) (hEN he)
+    exact fun e he => s16h_zresGroup_commSub_stab (L := L) (hEN he)
   have hLU : L ≤ stabSub U := by
     rw [hU]
     intro l hl
-    exact s16h_e3_commSub_stab (L := L) (Subgroup.le_normalizer hl)
+    exact s16h_zresGroup_commSub_stab (L := L) (Subgroup.le_normalizer hl)
   have hEab_aut : IsElemAbelian q Ē := by
     have h := hEab.subgroupOf (stabSub U)
     have h2 := h.map (resHom U)
@@ -223,7 +162,7 @@ theorem s16h_H5_rowSt8_autSub_le_one [Finite W] {A L : Subgroup (MulAut W)} {t :
     rw [hĒ, hΛ, hU]
     exact s16h_H5_rowSt8_autSub_inf_centralizer_eq_bot hc h hirr hq hq2 hE hEab
   have hENorm : Ē ≤ Subgroup.normalizer (Λ : Set (MulAut U)) :=
-    CFSG.CGT.PushingUpLit.BHS.autSub_le_normalizer (E := L) (A := E) (U := U) hEN
+    s15_T7_autSub_le_normalizer (E := L) (A := E) (U := U) hEN
   let incl : ↥Ē →* ↥(Subgroup.normalizer (Λ : Set (MulAut U))) := Subgroup.inclusion hENorm
   let ρ : ↥Ē →* MulAut Λ := (Subgroup.normalizerMonoidHom Λ).comp incl
   have hmem_ker : ∀ y : ↥Ē,
@@ -247,12 +186,12 @@ theorem s16h_H5_rowSt8_autSub_le_one [Finite W] {A L : Subgroup (MulAut W)} {t :
     Subgroup.map_injective (Subgroup.subtype_injective Ē)
       (by rw [hker_map, hcent, Subgroup.map_bot])
   have hρab : IsElemAbelian q ρ.range := by
-    have htop : IsElemAbelian q (⊤ : Subgroup ↥Ē) := s16h_e3_isElemAbelian_top hEab_aut
+    have htop : IsElemAbelian q (⊤ : Subgroup ↥Ē) := s16h_isElemAbelian_top hEab_aut
     have h := htop.map ρ
     rw [← MonoidHom.range_eq_map] at h
     exact h
   have hkerL : ((resHom U).comp (Subgroup.inclusion hLU)).ker = ⊥ := by
-    have : IsSimpleGroup ↥L := isSimpleGroup_of_isL3 h.1
+    have : IsSimpleGroup ↥L := s168e3_isSimpleGroup_of_isL3 h.1
     by_contra hne
     have hker_top : ((resHom U).comp (Subgroup.inclusion hLU)).ker = ⊤ := by
       rcases Subgroup.Normal.eq_bot_or_eq_top
@@ -284,7 +223,7 @@ theorem s16h_H5_rowSt8_autSub_le_one [Finite W] {A L : Subgroup (MulAut W)} {t :
     rw [Nat.card_congr (MulAut.congr e2).toEquiv,
       CFSG.LieType.SteinbergBR.AutGL32.card_mulAut_GL32]
   have hq2not : ¬ q ^ 2 ∣ Nat.card (MulAut Λ) := by
-    rw [hcard_aut]; exact s16h_e3_not_sq_dvd_336 hq hq2
+    rw [hcard_aut]; exact not_sq_dvd_336 hq hq2
   have hrange_le : Nat.card ρ.range ≤ q := by
     have : Fact q.Prime := ⟨hq⟩
     have h := CFSG.LargeExtraspecial.S63.card_le_of_isPGroup_of_not_dvd

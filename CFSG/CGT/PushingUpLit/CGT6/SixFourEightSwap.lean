@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G6Natural
 public import CFSG.CGT.PushingUpLit.CGT6.TwoFiveAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,11 +69,11 @@ theorem card_coreMod_eq_two_mul_fix_swap {i j : Fin n} (hij : i ≠ j) (hn : 3 �
       have := h i
       rw [Equiv.swap_inv, swap_apply_left] at this
       rw [this]
-      exact zmod2_scalar_add_self _
+      exact two_add_self _
   have hrange : f.range = ⊤ := by
     refine eq_top_iff.2 fun y _ => ?_
     obtain ⟨x, hx⟩ := exists_mem_coreMod_apply_ne hij hn
-    rcases zmod2_eq_zero_or_one (Multiplicative.toAdd y) with h0 | h1
+    rcases zmod2_cases (Multiplicative.toAdd y) with h0 | h1
     · have : y = 1 := by
         rw [← ofAdd_toAdd y, h0]
         rfl
@@ -145,20 +146,20 @@ theorem isSwap_of_card_le_two_mul_fix {π : Perm (Fin n)} (hn : Odd n) (hπ : π
     (h : Nat.card (coreMod n) ≤ 2 * Nat.card (fixSub (coreAct n π))) : π.IsSwap := by
   by_contra hns
   set K := fixSub (coreAct n π) with hK
-  have hsupp : 3 ≤ π.support.card := by
-    have h0 : π.support.card ≠ 0 := fun h0 => hπ (Equiv.Perm.support_eq_empty_iff.1
+  have hsupp : 3 ≤ π.supportFinset.card := by
+    have h0 : π.supportFinset.card ≠ 0 := fun h0 => hπ (Equiv.Perm.supportFinset_eq_empty_iff.1
       (Finset.card_eq_zero.1 h0))
-    have h1 : π.support.card ≠ 1 := Equiv.Perm.card_support_ne_one π
-    have h2 : π.support.card ≠ 2 := fun h2 => hns (Equiv.Perm.card_support_eq_two.1 h2)
+    have h1 : π.supportFinset.card ≠ 1 := Equiv.Perm.card_supportFinset_ne_one π
+    have h2 : π.supportFinset.card ≠ 2 := fun h2 => hns (Equiv.Perm.card_supportFinset_eq_two.1 h2)
     omega
   obtain ⟨x, hx⟩ : ∃ x, π x ≠ x := by
     by_contra hall
     push Not at hall
     exact hπ (Equiv.ext hall)
   obtain ⟨x', hx'S, hx'n⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({x, π x} : Finset (Fin n))) (t := π.support)
+    (s := ({x, π x} : Finset (Fin n))) (t := π.supportFinset)
     (lt_of_le_of_lt Finset.card_le_two (by omega))
-  have hx'm : π x' ≠ x' := Equiv.Perm.mem_support.1 hx'S
+  have hx'm : π x' ≠ x' := Equiv.Perm.mem_supportFinset_iff.1 hx'S
   have hx'x : x' ≠ x := fun e => hx'n (by simp [e])
   have hx'πx : x' ≠ π x := fun e => hx'n (by simp [e])
   have hmul2 : ∀ w : coreMod n, w * w = 1 := fun w => by
@@ -166,7 +167,7 @@ theorem isSwap_of_card_le_two_mul_fix {π : Perm (Fin n)} (hn : Odd n) (hπ : π
     apply Multiplicative.toAdd.injective
     funext k
     simp only [coe_mul_apply, OneMemClass.coe_one, toAdd_one, Pi.zero_apply]
-    exact zmod2_scalar_add_self _
+    exact two_add_self _
   have hcomm : ∀ a b : coreMod n, a * b = b * a := fun a b => by
     apply Subtype.ext
     apply Multiplicative.toAdd.injective

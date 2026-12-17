@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84D3Odd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84D3Comm
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {E X1 X2 E1 E2 : Subgroup G}
-
-omit [Finite G] in
-private lemma sec8t84d3_comm_mul_right (a x y : G) :
-    a * (x * y) * a⁻¹ * (x * y)⁻¹ =
-      (a * x * a⁻¹ * x⁻¹) * (x * (a * y * a⁻¹ * y⁻¹) * x⁻¹) := by
-  group
-
-omit [Finite G] in
-private lemma sec8t84d3_comm_mul_left (x y b : G) :
-    (x * y) * b * (x * y)⁻¹ * b⁻¹ =
-      (x * (y * b * y⁻¹ * b⁻¹) * x⁻¹) * (x * b * x⁻¹ * b⁻¹) := by
-  group
 
 omit [Finite G] in
 private lemma sec8t84d3_comm_inv_right (a x : G) :
@@ -114,7 +103,7 @@ theorem sec8t84d3_comm_Y (h : Sec8T84DCtx G t E X1 X2) (hd : Sec8T84DDec G t E X
       exact sec8t84d3_comm_odd h hd ha hao hx.1 hx.2
     · simp
     · intro x y hx hy ihx ihy
-      rw [sec8t84d3_comm_mul_right]
+      rw [comm_mul_eq]
       have hxX : x ∈ normalizer (E : Set G) := h.hX.le2 (sec8t84y_le X2 hx)
       exact mul_mem ihx (conj_mem_oddCoreIn (Subgroup.le_normalizer hxX) ihy)
     · intro x hx ihx
@@ -134,7 +123,7 @@ theorem sec8t84d3_comm_Y (h : Sec8T84DCtx G t E X1 X2) (hd : Sec8T84DDec G t E X
     exact hA x hx.1 hx.2 b hb
   · simp
   · intro x y hx hy ihx ihy
-    rw [sec8t84d3_comm_mul_left]
+    rw [comm_mul_t]
     have hxX : x ∈ normalizer (E : Set G) := h.hX.le1 (sec8t84y_le X1 hx)
     exact mul_mem (conj_mem_oddCoreIn (Subgroup.le_normalizer hxX) ihy) ihx
   · intro x hx ihx

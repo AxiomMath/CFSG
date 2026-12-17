@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4Mat
 public import CFSG.ClassicalInvolution.Asc77.AscT7L7
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64I
 public import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonBasic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,13 +18,6 @@ open scoped MatrixGroups commutatorElement
 namespace T7V
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-
-theorem two_ne_zero_galoisField (hp : p ≠ 2) : (2 : GaloisField p f) ≠ 0 := by
-  intro h
-  have h2 : ((2 : ℕ) : GaloisField p f) = 0 := by exact_mod_cast h
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (GaloisField p f) p 2).mp h2
-  have := (Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp hdvd
-  exact hp this
 
 theorem exists_conj_mod_oddCore (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K : Subgroup G} (hK : K ∈ Ω)
     {z : G} (hz : IsUniqueInvolution K z) {a b : G} (ha : a ∈ K) (hb : b ∈ K)
@@ -47,7 +42,7 @@ theorem exists_conj_mod_oddCore (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K : S
   have hz1 : φ (mk ⟨z, hz.mem⟩) = -1 := by
     have h1 : φ (mk ⟨z, hz.mem⟩) * φ (mk ⟨z, hz.mem⟩) = 1 := by
       rw [← map_mul, ← map_mul, hzK, map_one, map_one]
-    rcases sl2_sq_eq_one (two_ne_zero_galoisField hp) h1 with h | h
+    rcases sl2_eq_one_or_neg_one_of_mul_self (Q3.two_ne_zero_of_ne_two hp) h1 with h | h
     · exfalso
       have h2 : mk ⟨z, hz.mem⟩ = 1 := φ.injective (by rw [h, map_one])
       rw [hmk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
@@ -67,9 +62,9 @@ theorem exists_conj_mod_oddCore (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K : S
     have := congrArg (fun m : SL(2, GaloisField p f) =>
       (m : Matrix (Fin 2) (Fin 2) (GaloisField p f))) hr
     simpa [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_neg] using this
-  obtain ⟨h₁, hh₁⟩ := ModelFacts.Orth15.InnerL4.exists_conj_r0 (two_ne_zero_galoisField hp)
+  obtain ⟨h₁, hh₁⟩ := ModelFacts.Orth15.InnerL4.exists_conj_r0 (Q3.two_ne_zero_of_ne_two hp)
     (φ (mk ⟨a, ha⟩)) (hmat _ (hx ha ha4))
-  obtain ⟨h₂, hh₂⟩ := ModelFacts.Orth15.InnerL4.exists_conj_r0 (two_ne_zero_galoisField hp)
+  obtain ⟨h₂, hh₂⟩ := ModelFacts.Orth15.InnerL4.exists_conj_r0 (Q3.two_ne_zero_of_ne_two hp)
     (φ (mk ⟨b, hb⟩)) (hmat _ (hx hb hb4))
   obtain ⟨k, hk⟩ := QuotientGroup.mk'_surjective _ (φ.symm (h₂ * h₁⁻¹))
   refine ⟨k, k.2, ?_⟩
@@ -136,12 +131,12 @@ theorem exists_conj_pair (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K K' : Subgr
   have hOK' : oddCoreOf K' ≤ N₀ := by rw [hN₀]; exact le_sup_right
   have hnormK : ∀ x ∈ K, x ∈ Subgroup.normalizer (N₀ : Set G) := by
     intro x hx
-    rw [mem_normalizer_iff_conjSub_eq, hN₀, Thompson.conjSub_sup,
+    rw [mem_normalizer_iff_conjSub_eq, hN₀, Disconnected.AschTight.Sec7.conjSub_sup_eq,
       conjSub_oddCoreOf_eq_of_mem_normalizer (Subgroup.le_normalizer hx),
       conjSub_oddCoreOf_eq_of_mem_normalizer (hK_nK' x hx)]
   have hnormK' : ∀ x ∈ K', x ∈ Subgroup.normalizer (N₀ : Set G) := by
     intro x hx
-    rw [mem_normalizer_iff_conjSub_eq, hN₀, Thompson.conjSub_sup,
+    rw [mem_normalizer_iff_conjSub_eq, hN₀, Disconnected.AschTight.Sec7.conjSub_sup_eq,
       conjSub_oddCoreOf_eq_of_mem_normalizer (hK'_nK x hx),
       conjSub_oddCoreOf_eq_of_mem_normalizer (Subgroup.le_normalizer hx)]
   have hnorm : K ⊔ K' ≤ Subgroup.normalizer (N₀ : Set G) :=
@@ -151,7 +146,7 @@ theorem exists_conj_pair (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K K' : Subgr
       mem_normalizer_iff_conjSub_eq.mpr
         (conjSub_oddCoreOf_eq_of_mem_normalizer (hK_nK' g (oddCoreOf_le_self K hg)))
     have hcard :=
-      CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen.card_sup_mul_card_inf_of_le_normalizer
+      nfCard_sup_mul_card_inf
         hle
     have h1 : Odd (Nat.card ↥(oddCoreOf K ⊔ oddCoreOf K') *
         Nat.card ↥(oddCoreOf K ⊓ oddCoreOf K')) := by

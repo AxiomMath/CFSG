@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.StarBasic
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Lin
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Frob
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,19 +14,11 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.EvenBN.Tits.N
 
 variable {Γ : Type*} [Group Γ]
 
-theorem k618_pow_eq_one_or_self {t : Γ} (ht2 : t * t = 1) (e : ℕ) : t ^ e = 1 ∨ t ^ e = t := by
-  induction e with
-  | zero => exact Or.inl (pow_zero t)
-  | succ n ih =>
-    rcases ih with h | h
-    · exact Or.inr (by rw [pow_succ, h, one_mul])
-    · exact Or.inl (by rw [pow_succ, h, ht2])
-
 theorem k618_exists_mul_t {t : Γ} {W₀ W : Subgroup Γ} (ht2 : t * t = 1)
     (hW₀eq : ∀ w ∈ W₀, ∃ v ∈ W, ∃ e : ℕ, w = v * t ^ e) {a : Γ} (ha : a ∈ W₀) (haW : a ∉ W) :
     ∃ v ∈ W, a = v * t := by
   obtain ⟨v, hv, e, rfl⟩ := hW₀eq a ha
-  rcases k618_pow_eq_one_or_self ht2 e with h | h
+  rcases pow_of_mul_self ht2 e with h | h
   · exact (haW (by rw [h, mul_one]; exact hv)).elim
   · exact ⟨v, hv, by rw [h]⟩
 
@@ -91,25 +85,6 @@ theorem k618_mul_inv_mem_W₀ {x y : Γ} (hF : IsF20 x y) {K W₀ D : Subgroup �
 
 variable [Finite Γ]
 
-theorem k618_card_le_two_mul {D H : Subgroup Γ}
-    (h : ∀ a ∈ D, ∀ b ∈ D, a ∉ H → b ∉ H → a * b⁻¹ ∈ H) :
-    Nat.card D ≤ 2 * Nat.card ↥(D ⊓ H) := by
-  by_cases hDH : D ≤ H
-  · rw [inf_eq_left.2 hDH]
-    omega
-  · obtain ⟨d₀, hd₀D, hd₀H⟩ := IsConcreteLE.not_le_iff_exists.1 hDH
-    let ψ : ↥(D ⊓ H) ⊕ ↥(D ⊓ H) → D :=
-      Sum.elim (fun s => ⟨s, (mem_inf.1 s.2).1⟩)
-        (fun s => ⟨(s : Γ) * d₀, mul_mem (mem_inf.1 s.2).1 hd₀D⟩)
-    have hψ : Function.Surjective ψ := by
-      rintro ⟨d, hd⟩
-      by_cases hdH : d ∈ H
-      · exact ⟨Sum.inl ⟨d, mem_inf.2 ⟨hd, hdH⟩⟩, rfl⟩
-      · exact ⟨Sum.inr ⟨d * d₀⁻¹, mem_inf.2 ⟨mul_mem hd (inv_mem hd₀D), h d hd d₀ hd₀D hdH hd₀H⟩⟩,
-          Subtype.ext (inv_mul_cancel_right d d₀)⟩
-    calc Nat.card D ≤ Nat.card (↥(D ⊓ H) ⊕ ↥(D ⊓ H)) := Nat.card_le_card_of_surjective ψ hψ
-      _ = 2 * Nat.card ↥(D ⊓ H) := by rw [Nat.card_sum]; ring
-
 omit [Finite Γ] in
 theorem k618_card_fixSub {x y t : Γ} (hF : IsF20 x y) (htx : t * x = x * t)
     {K W₀ W : Subgroup Γ} (hW₀K : W₀ ≤ K) (hFK : F20 x y ≤ K)
@@ -129,7 +104,7 @@ theorem k618_card_fixSub {x y t : Γ} (hF : IsF20 x y) (htx : t * x = x * t)
     calc d * x * d⁻¹ = v * t ^ n * (f * x * f⁻¹) * (t ^ n)⁻¹ * v⁻¹ := by rw [hdwf, hwv]; group
       _ = v * (t ^ n * x⁻¹) * (t ^ n)⁻¹ * v⁻¹ := by rw [hfx]; group
       _ = v * x⁻¹ * v⁻¹ := by rw [hte]; group
-  have hxN : x ∈ normalizer (W : Set Γ) := hKW (hFK (mem_sup_left (mem_zpowers x)))
+  have hxN : x ∈ normalizer (W : Set Γ) := hKW (hFK (Subgroup.mem_sup_left (mem_zpowers x)))
   have hdN : d ∈ normalizer (W : Set Γ) := hKW hdK
   have hc : ∀ a b : ↥W, a * b = b * a := fun a b => hWab.1.is_comm.comm a b
   have h2 : ∀ z : ↥W, z * z = 1 := fun z => Subtype.ext (by
@@ -221,10 +196,10 @@ theorem maxElemAbelian2_eq_of_structure {x y t : Γ} (hF : IsF20 x y) (ht2 : t *
   have hWK : W ≤ K := hWW₀.trans hW₀K
   have hbound : ∀ D : Subgroup Γ, D ≤ K → IsElemAbelian 2 D → ¬ D ≤ W → Nat.card D ≤ 64 := by
     intro D hDK hD hDW
-    obtain ⟨d, hdD, hdW⟩ := IsConcreteLE.not_le_iff_exists.1 hDW
-    have h1 : Nat.card D ≤ 2 * Nat.card ↥(D ⊓ W₀) := k618_card_le_two_mul
+    obtain ⟨d, hdD, hdW⟩ := not_le_iff_exists_mem_notMem.1 hDW
+    have h1 : Nat.card D ≤ 2 * Nat.card ↥(D ⊓ W₀) := gmr_card_le_two_mul_inf
       fun a ha b hb haW₀ hbW₀ => k618_mul_inv_mem_W₀ hF hW₀K hKW₀ hKdec hFW₀ hDK hD ha hb haW₀ hbW₀
-    have h2 : Nat.card ↥(D ⊓ W₀) ≤ 2 * Nat.card ↥(D ⊓ W₀ ⊓ W) := k618_card_le_two_mul
+    have h2 : Nat.card ↥(D ⊓ W₀) ≤ 2 * Nat.card ↥(D ⊓ W₀ ⊓ W) := gmr_card_le_two_mul_inf
       fun a ha b hb haW hbW => k618_mul_inv_mem_W ht2 hW₀eq (mem_inf.1 ha).2 (mem_inf.1 hb).2 haW hbW
     rw [inf_assoc, inf_eq_right.2 hWW₀] at h2
     have h3 := k618_card_inf_le hF ht2 htx hW₀K hFK hKW hKW₀ hWab hWcard hW₀eq hKdec hFW₀ hfpf hU

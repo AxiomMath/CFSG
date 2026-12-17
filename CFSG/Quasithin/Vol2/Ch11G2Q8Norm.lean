@@ -132,7 +132,7 @@ theorem diag_of_flag_torus [Finite F] (h3 : 2 < Nat.card F) (T : (Ix3 → F) →
   toFun := g2Act g
   invFun := g2Act g⁻¹
   map_add' := map_add (g2Act g)
-  map_smul' c x := g2Act_smul g c x
+  map_smul' c x := JonesParshall.g2Act_smul g c x
   left_inv := g2Act_inv_apply g
   right_inv := g2Act_apply_inv g
 
@@ -141,7 +141,7 @@ theorem g2LE_apply (g : ↥(cayleyGroup F)) (w : Ix3 → F) : g2LE g w = g2Act g
 theorem eq_of_conjT (T : (Ix3 → F) ≃ₗ[F] (Ix3 → F)) {γ γ₁ γ₂ : ↥(cayleyGroup F)}
     (h₁ : ∀ w, T (g2Act γ w) = g2Act γ₁ (T w)) (h₂ : ∀ w, T (g2Act γ w) = g2Act γ₂ (T w)) :
     γ₁ = γ₂ :=
-  cayley_ext fun v => by
+  cayley_ext_Q fun v => by
     obtain ⟨w, rfl⟩ := T.surjective v
     rw [← h₁, h₂]
 
@@ -168,7 +168,7 @@ theorem normAut_eq {γ γ' : ↥(cayleyGroup F)} (h : ∀ w, T (g2Act γ w) = g2
   eq_of_conjT T (normAut_spec T hT γ) h
 
 theorem normAut_injective : Function.Injective (normAut T hT) := fun a b h =>
-  cayley_ext fun w => T.injective (by rw [normAut_spec T hT a w, normAut_spec T hT b w, h])
+  cayley_ext_Q fun w => T.injective (by rw [normAut_spec T hT a w, normAut_spec T hT b w, h])
 
 theorem normG2_trans (g : ↥(cayleyGroup F)) :
     ∀ γ : ↥(cayleyGroup F), ∃ γ' : ↥(cayleyGroup F),
@@ -341,6 +341,6 @@ theorem exists_eq_smul_of_normG2 [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) 
   have e2 : T w = g2Act g (g2Act x (T₂ w)) := by
     rw [e1, g2Act_apply_inv, g2Act_apply_inv]
   have e3 : T₂ w = c • g2Act (g2T s) w := (hTδ w).trans (hcs w)
-  rw [e2, e3, g2Act_smul, g2Act_smul, g2Act_mul_apply, g2Act_mul_apply]
+  rw [e2, e3, JonesParshall.g2Act_smul, JonesParshall.g2Act_smul, g2Act_mul_apply, g2Act_mul_apply]
 
 end CFSG.Quasithin.Vol2.Ch11.G2Q8

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2NineteenCfg10Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg4Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,41 +13,14 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {W : Type} [CommGroup W] [Finite W] {X Fs : Subgroup (MulAut W)} {I₁ I₂ : Subgroup W}
 
 omit [Finite W] in
-private theorem s16c167_cfg10_map_mul_map (Y : Subgroup W) (g h : MulAut W) :
-    (Y.map g.toMonoidHom).map h.toMonoidHom = Y.map (h * g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-omit [Finite W] in
-private theorem s16c167_cfg10_mem_stabSub_of_map_eq {Y : Subgroup W} {g : MulAut W}
-    (h : Y.map g.toMonoidHom = Y) : g ∈ stabSub Y := by
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hgu
-    have hmem : g u ∈ Y.map g.toMonoidHom := by rw [h]; exact hgu
-    rw [Subgroup.mem_map] at hmem
-    obtain ⟨v, hv, hvu⟩ := hmem
-    exact g.injective hvu ▸ hv
-  · intro hu
-    rw [← h]
-    exact Subgroup.mem_map_of_mem _ hu
-
-omit [Finite W] in
-private theorem s16c167_cfg10_map_one (Y : Subgroup W) :
-    Y.map (1 : MulAut W).toMonoidHom = Y := by
-  ext x
-  simp [Subgroup.mem_map]
-
-omit [Finite W] in
 theorem s16c167_cfg10_stab (F : Cfg10Mod X Fs I₁ I₂) {f : MulAut W} (hf : f ∈ Fs) :
     f ∈ stabSub I₁ ∧ f ∈ stabSub I₂ := by
   have hfX : f ∈ X := F.le hf
   have hpow : f * f * f = 1 := s16c167_cfg10_F_pow F.el f hf
   have hI₁ : I₁ ∈ conjSubs X I₁ := ⟨1, X.one_mem, (Subgroup.map_id I₁).symm⟩
   have hI₂ : I₂ ∈ conjSubs X I₁ := by rw [F.orb]; simp
-  have h1 : I₁.map f.toMonoidHom ∈ conjSubs X I₁ := s16c167_cfg4_map_mem hfX hI₁
-  have h2 : I₂.map f.toMonoidHom ∈ conjSubs X I₁ := s16c167_cfg4_map_mem hfX hI₂
+  have h1 : I₁.map f.toMonoidHom ∈ conjSubs X I₁ := SevenCfg.map_mem hfX hI₁
+  have h2 : I₂.map f.toMonoidHom ∈ conjSubs X I₁ := SevenCfg.map_mem hfX hI₂
   rw [F.orb] at h1 h2
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h1 h2
   have hI1 : I₁.map f.toMonoidHom = I₁ := by
@@ -56,31 +30,31 @@ theorem s16c167_cfg10_stab (F : Cfg10Mod X Fs I₁ I₂) {f : MulAut W} (hf : f 
     have htriple : I₁.map (f * f * f).toMonoidHom = I₂ := by
       have e : I₁.map (f * f * f).toMonoidHom =
           ((I₁.map f.toMonoidHom).map f.toMonoidHom).map f.toMonoidHom := by
-        rw [s16c167_cfg10_map_mul_map (I₁.map f.toMonoidHom) f f,
-          s16c167_cfg10_map_mul_map I₁ f (f * f)]
+        rw [map_map_mulAut (I₁.map f.toMonoidHom) f f,
+          map_map_mulAut I₁ f (f * f)]
       rw [e, h1]
       rcases h2 with h2 | h2
       · rw [h2, h1]
       · rw [h2, h2]
     rw [hpow] at htriple
-    exact F.ne ((s16c167_cfg10_map_one I₁).symm.trans htriple)
+    exact F.ne ((Quasithin.n5_map_one I₁).symm.trans htriple)
   have hI2 : I₂.map f.toMonoidHom = I₂ := by
     rcases h2 with h2 | h2
     · exfalso
       have htriple : I₂.map (f * f * f).toMonoidHom = I₁ := by
         calc I₂.map (f * f * f).toMonoidHom
             = ((I₂.map f.toMonoidHom).map f.toMonoidHom).map f.toMonoidHom := by
-              rw [s16c167_cfg10_map_mul_map (I₂.map f.toMonoidHom) f f,
-                s16c167_cfg10_map_mul_map I₂ f (f * f)]
+              rw [map_map_mulAut (I₂.map f.toMonoidHom) f f,
+                map_map_mulAut I₂ f (f * f)]
           _ = (I₁.map f.toMonoidHom).map f.toMonoidHom := by rw [h2]
           _ = I₁.map f.toMonoidHom := by
                 exact congrArg (fun K : Subgroup W => K.map f.toMonoidHom) hI1
           _ = I₁ := hI1
       rw [hpow] at htriple
-      exact F.ne (((s16c167_cfg10_map_one I₂).symm.trans htriple).symm)
+      exact F.ne (((Quasithin.n5_map_one I₂).symm.trans htriple).symm)
     · exact h2
-  exact ⟨s16c167_cfg10_mem_stabSub_of_map_eq hI1,
-    s16c167_cfg10_mem_stabSub_of_map_eq hI2⟩
+  exact ⟨s16e_twoO_mem_stabSub hI1,
+    s16e_twoO_mem_stabSub hI2⟩
 
 omit [Finite W] in
 theorem s16c167_cfg10_ker_inf (F : Cfg10Mod X Fs I₁ I₂) :

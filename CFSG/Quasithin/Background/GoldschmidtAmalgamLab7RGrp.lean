@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL1Act
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,21 +16,6 @@ namespace F6
 namespace GoldAmLab7
 
 variable {D : Type*} [Group D]
-
-theorem mul_mem_of_relIndex_two {K Q : Subgroup D} (hK : K.relIndex Q = 2) {a b : D}
-    (ha : a ∈ Q) (hb : b ∈ Q) (haK : a ∉ K) (hbK : b ∉ K) : a * b ∈ K := by
-  have hidx : (K.subgroupOf Q).index = 2 := hK
-  have h := (Subgroup.mul_mem_iff_of_index_two (H := K.subgroupOf Q) hidx
-    (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)).mpr (by
-      simp only [Subgroup.mem_subgroupOf]
-      exact ⟨fun h => absurd h haK, fun h => absurd h hbK⟩)
-  simpa [Subgroup.mem_subgroupOf] using h
-
-theorem mul_self_mem_of_relIndex_two {K Q : Subgroup D} (hK : K.relIndex Q = 2) {a : D}
-    (ha : a ∈ Q) : a * a ∈ K := by
-  have hidx : (K.subgroupOf Q).index = 2 := hK
-  have h := Subgroup.mul_self_mem_of_index_two hidx ⟨a, ha⟩
-  simpa [Subgroup.mem_subgroupOf] using h
 
 theorem conj_mul_inv_mem_of_relIndex_two {K Q : Subgroup D} (hK : K.relIndex Q = 2) {b q : D}
     (hbK : b ∈ Subgroup.normalizer (K : Set D)) (hbQ : ∀ x ∈ Q, b * x * b⁻¹ ∈ Q) (hq : q ∈ Q) :
@@ -44,11 +31,6 @@ theorem conj_mul_inv_mem_of_relIndex_two {K Q : Subgroup D} (hK : K.relIndex Q =
     exact mul_mem_of_relIndex_two hK (hbQ q hq) (Q.inv_mem hq) hbq
       (fun h => hqK (by simpa using K.inv_mem h))
 
-omit [Group D] in
-theorem perm3_conj_inv : ∀ a b : Equiv.Perm (Fin 3), a ≠ 1 → a * a = 1 → b ≠ 1 →
-    b * b * b = 1 → a * b * a⁻¹ * b = 1 := by
-  decide
-
 variable [Finite D]
 
 theorem vertex_conj_inv_mem {H T : Subgroup D} (hv : Vertex H T) {t y : D} (ht : t ∈ T)
@@ -60,7 +42,7 @@ theorem vertex_conj_inv_mem {H T : Subgroup D} (hv : Vertex H T) {t y : D} (ht :
   have h1 : φ ⟨t, htH⟩ ≠ 1 := fun h => htQ ((hφ ⟨t, htH⟩).mp h)
   have h2 : φ ⟨y, hy⟩ ≠ 1 := fun h => hyQ ((hφ ⟨y, hy⟩).mp h)
   have hsq : t * t ∈ pCoreOf 2 H :=
-    mul_self_mem_of_relIndex_two hv.relIndex_pCoreOf_T ht
+    mul_self_mem_of_relIndex_eq_two hv.relIndex_pCoreOf_T ht
   have h3 : φ ⟨t, htH⟩ * φ ⟨t, htH⟩ = 1 := by
     rw [← map_mul]
     exact (hφ _).mpr hsq
@@ -71,7 +53,7 @@ theorem vertex_conj_inv_mem {H T : Subgroup D} (hv : Vertex H T) {t y : D} (ht :
     rw [← map_mul, ← map_mul]
     have : (⟨y, hy⟩ : H) * ⟨y, hy⟩ * ⟨y, hy⟩ = 1 := Subtype.ext hy3'
     rw [this, map_one]
-  have h5 := perm3_conj_inv _ _ h1 h3 h2 h4
+  have h5 := CFSG.perm3_conj_inv _ _ h1 h3 h2 h4
   rw [← map_inv, ← map_mul, ← map_mul, ← map_mul] at h5
   exact (hφ _).mp h5
 

@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.Main
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Base8Nat
 public import CFSG.Alternating.Multipliers.OddKernel
 public import CFSG.CharacterTheory.Wreathed.PrimewisePerfectLift
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -155,7 +156,7 @@ theorem zpowers_offender {Y : Subgroup (MulAut S)} {b : MulAut S} (hbY : b ∈ Y
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h2
     · have h0 : B' = ⊥ := Subgroup.eq_bot_of_card_eq B' h1
       subst h0
-      rw [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, hcz, hcard]
+      rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, hcz, hcard]
       omega
     · have h3 : B' = Subgroup.zpowers b :=
         Subgroup.eq_of_le_of_card_ge hB' (by rw [hcz, h2])
@@ -180,9 +181,9 @@ theorem asAltSlice_of (hGF2 : GF2EightFive) : AsAltSlice := by
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   obtain ⟨hLW, hLZ⟩ := stab_of_irr hW
   have hAW := a_stab_irr hV hA hLq hLA hW
-  have hAWs : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
+  have hAWs : A ≤ stabSub W := le_stabSub_of_forall hAW
   have hAZs : A ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
+    le_stabSub_of_forall (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
   have hS2 : ∀ s : Sec W (W ⊓ fixV L), s ^ 2 = 1 := sq_eq_one_sec hV W (W ⊓ fixV L)
   have hZ : Subgroup.center ↥L = ⊥ :=
     center_eq_bot_of_alt hLq (by omega) hAlt (odd_card_center_comp hO2 hL)
@@ -323,7 +324,7 @@ theorem asAltSlice_of (hGF2 : GF2EightFive) : AsAltSlice := by
     ⟨ρ'⁻¹ i, ρ'⁻¹ j', ?_, ?_⟩, hρ'⟩
   · show L = (alternatingGroup (Fin (2 * k + 1))).map
       ((L ⊔ A).subtype.comp (π'.comp (MulAut.conj ρ').toMonoidHom))
-    rw [← MonoidHom.comp_assoc, ← Subgroup.map_map, alt_map_conj]
+    rw [← MonoidHom.comp_assoc, ← Subgroup.map_map, map_conj_alternatingGroup]
     exact hLeq'
   · exact fun h => hij ((ρ'⁻¹).injective h)
   · show A = (Subgroup.zpowers (Equiv.swap (ρ'⁻¹ i) (ρ'⁻¹ j'))).map

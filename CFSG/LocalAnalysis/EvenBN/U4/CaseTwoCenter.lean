@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseOneOuter
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseOneOuterSwap
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,8 +16,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  mem_normalizer_sup card_sup_mul_card_inf_eq)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 section Generic
@@ -81,11 +86,11 @@ theorem mem_normalizer_prodFactor_of_odd {G : Type*} [Group G] {k : Type*} [Fiel
       Function.comp_apply]
     group
   rcases Common.conj_prodFactor_eq_or_swap h4 ψ hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact ⟨mem_normalizer_iff_map_conj_eq.2 h1, mem_normalizer_iff_map_conj_eq.2 h2⟩
+  · exact ⟨mem_normalizer_iff_map.2 h1, mem_normalizer_iff_map.2 h2⟩
   · have hg1 : g * g ∈ normalizer (prodFactorOne ψ : Set G) :=
-      mem_normalizer_iff_map_conj_eq.2 (by rw [hsq, h1, h2])
+      mem_normalizer_iff_map.2 (by rw [hsq, h1, h2])
     have hg2 : g * g ∈ normalizer (prodFactorTwo ψ : Set G) :=
-      mem_normalizer_iff_map_conj_eq.2 (by rw [hsq, h2, h1])
+      mem_normalizer_iff_map.2 (by rw [hsq, h2, h1])
     obtain ⟨n, hn⟩ := hodd
     have e : g = (g * g) ^ (n + 1) := by
       rw [← pow_two, ← pow_mul, show 2 * (n + 1) = orderOf g + 1 by omega, pow_succ,
@@ -138,7 +143,7 @@ theorem prodSnd_mem_normalizer_W2 (hS : Setting h L η t Q T) {m : miyamotoM1G h
     (hm : (m : G) ∈ miyamotoDG h L η) :
     prodSnd ψ m ∈ normalizer ((𝓦 ⊓ prodFactorTwo ψ : Subgroup G) : Set G) := by
   have hdW : (m : G) ∈ normalizer ((𝓦 ⊓ prodFactorTwo ψ : Subgroup G) : Set G) :=
-    mem_normalizer_inf (hS.DG_le_normalizer_W hm) (Common.le_normalizer_prodFactorTwo ψ m.2)
+    mem_normalizer_inf_of_mem (hS.DG_le_normalizer_W hm) (Common.le_normalizer_prodFactorTwo ψ m.2)
   have e : prodSnd ψ m = (prodFst ψ m)⁻¹ * m := by
     rw [eq_inv_mul_iff_mul_eq, ← eq_prodFst_mul_prodSnd]
   rw [e]
@@ -209,7 +214,7 @@ theorem prodSnd_mem_normalizer_W [Fintype k] (hS : Setting h L η t Q T)
     (hm : (m : G) ∈ miyamotoDG h L η) :
     prodSnd ψ m ∈ normalizer ((𝓦 : Subgroup G) : Set G) := by
   rw [← (hS.W_eq_sup (ψ := ψ) hk).1]
-  refine mem_normalizer_sup (mem_normalizer_of_mem_centralizer' ?_)
+  refine BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (mem_normalizer_of_mem_centralizer' ?_)
     (hS.prodSnd_mem_normalizer_W2 hm)
   rw [mem_centralizer_iff]
   intro w hw
@@ -226,8 +231,8 @@ theorem prodSnd_mem_normalizer_E [Fintype k] (hS : Setting h L η t Q T)
     (hm : (m : G) ∈ miyamotoDG h L η) :
     prodSnd ψ m ∈ normalizer (miyamotoEG h L η Q : Set G) := by
   rw [← hS.centerIn_U_inf_centralizer_W2 (ψ := ψ) hk]
-  exact mem_normalizer_inf (hS.prodSnd_mem_normalizer_centerIn_U m)
-    (mem_normalizer_centralizer (hS.prodSnd_mem_normalizer_W2 hm))
+  exact mem_normalizer_inf_of_mem (hS.prodSnd_mem_normalizer_centerIn_U m)
+    (mem_normalizer_centralizer_of_mem (hS.prodSnd_mem_normalizer_W2 hm))
 
 theorem prodSnd_mem_normalizer_RG [Fintype k] (hS : Setting h L η t Q T)
     (hk : Fintype.card k = (2 ^ f) ^ 2) {m : miyamotoM1G h L η t}
@@ -252,16 +257,16 @@ theorem prodSnd_mem_normalizer_F [Fintype k] (hS : Setting h L η t Q T)
     rw [mem_centralizer_iff]
     intro i hi
     exact (hS.prodSnd_commute_IG hm (hS.tori_le_IG.2.1 hi)).symm
-  exact mem_normalizer_sup (hS.prodSnd_mem_normalizer_E hk hm)
-    (mem_normalizer_inf (hS.prodSnd_mem_normalizer_RG hk hm)
-      (mem_normalizer_centralizer (mem_normalizer_of_mem_centralizer' hC)))
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hS.prodSnd_mem_normalizer_E hk hm)
+    (mem_normalizer_inf_of_mem (hS.prodSnd_mem_normalizer_RG hk hm)
+      (mem_normalizer_centralizer_of_mem (mem_normalizer_of_mem_centralizer' hC)))
 
 theorem prodSnd_mem_normalizer_V2 [Fintype k] (hS : Setting h L η t Q T)
     (hk : Fintype.card k = (2 ^ f) ^ 2) {m : miyamotoM1G h L η t}
     (hm : (m : G) ∈ miyamotoDG h L η) :
     prodSnd ψ m ∈ normalizer ((𝓥 : Subgroup G) : Set G) :=
-  mem_normalizer_inf (hS.prodSnd_mem_normalizer_RG hk hm)
-    (mem_normalizer_centralizer (mem_normalizer_of_mem_centralizer'
+  mem_normalizer_inf_of_mem (hS.prodSnd_mem_normalizer_RG hk hm)
+    (mem_normalizer_centralizer_of_mem (mem_normalizer_of_mem_centralizer'
       (hS.prodSnd_mem_centralizer_I2 hm)))
 
 theorem prodSnd_mem_normalizer_F2 [Fintype k] (hS : Setting h L η t Q T)
@@ -269,7 +274,7 @@ theorem prodSnd_mem_normalizer_F2 [Fintype k] (hS : Setting h L η t Q T)
     (hm : (m : G) ∈ miyamotoDG h L η) :
     prodSnd ψ m ∈ normalizer (miyamotoF2G h L η t Q : Set G) := by
   rw [hS.F2_eq]
-  exact mem_normalizer_sup (hS.prodSnd_mem_normalizer_F hk hm)
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hS.prodSnd_mem_normalizer_F hk hm)
     (hS.prodSnd_mem_normalizer_W hk hm)
 
 theorem prodSnd_mem_normalizer_M2 [Fintype k] (hS : Setting h L η t Q T)
@@ -328,7 +333,7 @@ theorem eq_one_of_prodSnd_conj_eq [Fintype k] (hS : Setting h L η t Q T)
   have hCcard : Nat.card C = (2 ^ f) ^ 2 := by
     rw [hC, Subgroup.card_map_of_injective (MulAut.conj _).injective, hS.card_E]
   have hF1eq : miyamotoF1G h L η t = miyamotoFG h L η t Q ⊔ C := by
-    have e := card_sup_mul_card_inf_eq hCN
+    have e := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCN
     rw [inf_comm, hFC, card_bot, mul_one, hS.card_F, hCcard] at e
     refine (Subgroup.eq_of_le_of_card_ge (sup_le hS.F_le_F1 hCF1) ?_).symm
     rw [e, hS.card_F1]
@@ -336,7 +341,7 @@ theorem eq_one_of_prodSnd_conj_eq [Fintype k] (hS : Setting h L η t Q T)
   have hFV : miyamotoFG h L η t Q ⊓ 𝓥 = ⊥ := by
     have hVN : (𝓥 : Subgroup G) ≤ normalizer (miyamotoFG h L η t Q : Set G) :=
       inf_le_left.trans hS.RG_le_normalizer_F
-    have e := card_sup_mul_card_inf_eq hVN
+    have e := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hVN
     rw [← hS.F1_eq_F_sup, hS.card_F1, hS.card_F, hS.card_V2] at e
     refine Subgroup.card_eq_one.1 ?_
     have hpos : 0 < (2 ^ f) ^ 8 := by positivity
@@ -387,7 +392,7 @@ theorem eq_one_of_prodSnd_conj_eq [Fintype k] (hS : Setting h L η t Q T)
     rw [hS.RG_inf_centralizer_I2] at hv'
     exact (mem_inf.1 hv').1
   rw [hF1eq] at hvF1
-  obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hCN hvF1
+  obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_sup hCN hvF1
   have ha' : prodSnd ψ m * a * (prodSnd ψ m)⁻¹ ∈ miyamotoFG h L η t Q :=
     (mem_normalizer_iff.1 hτF a).1 ha
   have hc' : prodSnd ψ m * c * (prodSnd ψ m)⁻¹ ∈ C := (mem_normalizer_iff.1 hτC c).1 hc

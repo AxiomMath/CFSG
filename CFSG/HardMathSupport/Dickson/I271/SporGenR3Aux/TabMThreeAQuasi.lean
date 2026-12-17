@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeADefs
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeACover
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeAFi24
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -35,7 +37,7 @@ theorem quasisimple_centralizer_yMc
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hk]
     exact (hgc.zpow_right k).eq
-  obtain ⟨hqs, ⟨e⟩⟩ := isQuasisimple_of_cover (commutator_eq_top_of_commutator_eq hD)
+  obtain ⟨hqs, ⟨e⟩⟩ := isQuasisimple_of_cover (Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hD)
     (coverHom (yMc hG) yJ h) (coverHom_surjective h yJ_surjective)
     ⟨_, _, CFSG.Sporadic.Fi24.a_mul_b_ne⟩ hcen
   exact quasisimple_centralizer_of_isConj (G := MGriess)

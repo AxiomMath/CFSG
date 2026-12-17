@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L68a
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3PocketLemmas
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,38 +36,18 @@ theorem sec9n_h68 (h68 : Asc82Lemma68) (hB : Asc82Sec8B) (hctx : Sec9Choice G t 
   exact h68 G t L hS hctx.omega6m B hctx.B_e16 (fun x hx => (hctx.B_le hx).1) g hne hmem hBg
 
 omit [Finite G] in
-private theorem sec9n_A8_le_A : (zpowers t ⊔ B : Subgroup G) ≤ Asub9 t t₀ B := by
+public theorem sec9n_A8_le_A : (zpowers t ⊔ B : Subgroup G) ≤ Asub9 t t₀ B := by
   rw [Asub9]
   exact sup_le (le_sup_left.trans le_sup_left) le_sup_right
 
 omit [Finite G] in
-private theorem sec9n_t_mem_A : t ∈ Asub9 t t₀ B :=
+public theorem sec9n_t_mem_A : t ∈ Asub9 t t₀ B :=
   sec9n_A8_le_A (Subgroup.mem_sup_left (Subgroup.mem_zpowers t))
 
 omit [Finite G] in
-private theorem sec9n_t0_mem_A : t₀ ∈ Asub9 t t₀ B := by
+public theorem sec9n_t0_mem_A : t₀ ∈ Asub9 t t₀ B := by
   rw [Asub9]
   exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers t₀))
-
-omit [Finite G] in
-private theorem sec9n_mem_normalizer_centralizer {H : Subgroup G} {s : G}
-    (hs : s ∈ normalizer (H : Set G)) : s ∈ normalizer (centralizer (H : Set G)) := by
-  rw [Subgroup.mem_normalizer_iff] at hs ⊢
-  intro c
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc x hx
-    have hx' : s⁻¹ * x * s ∈ H := (hs (s⁻¹ * x * s)).mpr (by
-      rw [show s * (s⁻¹ * x * s) * s⁻¹ = x by group]; exact hx)
-    calc x * (s * c * s⁻¹) = s * ((s⁻¹ * x * s) * c) * s⁻¹ := by group
-      _ = s * (c * (s⁻¹ * x * s)) * s⁻¹ := by rw [hc (s⁻¹ * x * s) hx']
-      _ = (s * c * s⁻¹) * x := by group
-  · intro hc x hx
-    have hx' : s * x * s⁻¹ ∈ H := (hs x).mp hx
-    have h := hc (s * x * s⁻¹) hx'
-    calc x * c = s⁻¹ * ((s * x * s⁻¹) * (s * c * s⁻¹)) * s := by group
-      _ = s⁻¹ * ((s * c * s⁻¹) * (s * x * s⁻¹)) * s := by rw [h]
-      _ = c * x := by group
 
 omit [Finite G] in
 private theorem sec9n_commutator_mem_centralizer {y c t : G} {L : Subgroup G}
@@ -75,14 +56,14 @@ private theorem sec9n_commutator_mem_centralizer {y c t : G} {L : Subgroup G}
     (y * c) * t * (y * c)⁻¹ * t⁻¹ ∈ centralizer (L : Set G) := by
   have hu : c * t * c⁻¹ * t⁻¹ ∈ centralizer (L : Set G) := by
     have htNC : t ∈ normalizer (centralizer (L : Set G) : Set G) :=
-      sec9n_mem_normalizer_centralizer htN
+      mem_normalizer_centralizer_of_mem_normalizer htN
     have hct : t * c⁻¹ * t⁻¹ ∈ centralizer (L : Set G) :=
       (Subgroup.mem_normalizer_iff.mp htNC c⁻¹).mp (inv_mem hc)
     have he : c * t * c⁻¹ * t⁻¹ = c * (t * c⁻¹ * t⁻¹) := by group
     rw [he]
     exact mul_mem hc hct
   have hyNC : y ∈ normalizer (centralizer (L : Set G) : Set G) :=
-    sec9n_mem_normalizer_centralizer hyN
+    mem_normalizer_centralizer_of_mem_normalizer hyN
   have hconj : y * (c * t * c⁻¹ * t⁻¹) * y⁻¹ ∈ centralizer (L : Set G) :=
     (Subgroup.mem_normalizer_iff.mp hyNC (c * t * c⁻¹ * t⁻¹)).mp hu
   have heq : (y * c) * t * (y * c)⁻¹ * t⁻¹ =
@@ -100,7 +81,7 @@ theorem sec9n_cent_le_normalizer (h36 : Asc82Lemma36) {t : G} {L : Subgroup G}
   have hct : c ∈ centralizer ({t} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr
       ((Subgroup.mem_centralizer_iff.mp hc t ht).symm)
-  exact sec9n_mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 hS c hct)
+  exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 hS c hct)
 
 omit [Finite G] in
 theorem sec9n_sylow_of_le {P K H : Subgroup G} (hP : IsSylow2Of P H) (hPK : P ≤ K)

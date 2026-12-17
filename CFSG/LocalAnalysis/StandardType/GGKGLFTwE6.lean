@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylTwE6ThreeDefs
 public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOtherTwE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiag
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTwisted
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem ggTorusLiftFix_of_lift {p r : ℕ} {R : Type} [Group R] {I F : Set (MulA
   have hxp : x ^ p = 1 := by
     ext r
     obtain ⟨l, rfl⟩ := hψ r
-    rw [ggInduced_pow ψ hxψ p l, hfp]
+    rw [induced_pow ψ hxψ p l, hfp]
     rfl
   obtain ⟨R₀, _, θ₀, hs, hna, hlift⟩ := hfix x hx hxI hxp
   obtain ⟨ψ'', -, hsurj, hker', hkerc, hperf''⟩ :=
@@ -40,15 +41,6 @@ theorem ggTorusLiftFix_of_lift {p r : ℕ} {R : Type} [Group R] {I F : Set (MulA
     ggFixes_core ψ hker f x (fun l => (hxψ l).symm) ((ggFixDer x).comap ψ)
       (fun l hl => ggFixDer_le_ggFixSub x hl) hl
   exact ggTorusLift_pushforward ψ (ggCore ψ (ggFixDer x)) ψ'' hsurj hkerc hperf'' hker' hlift f hfH
-
-theorem three_dvd_two_pow_add_one_of_mul {d : ℕ} (h : 3 ∣ 2 ^ (3 * d) + 1) : 3 ∣ 2 ^ d + 1 := by
-  rw [Nat.dvd_iff_mod_eq_zero] at h ⊢
-  rw [pow_mul', Nat.add_mod, Nat.pow_mod] at h
-  have hr := Nat.mod_lt (2 ^ d) (show 3 > 0 by norm_num)
-  interval_cases hm : 2 ^ d % 3
-  · simp at h
-  · simp at h
-  · omega
 
 variable {n : ℕ} {K : Type} [Field K] [Finite K]
 

@@ -11,14 +11,6 @@ open Subgroup CFSG.Semidihedral.Principal CFSG.Semidihedral.Principal.CoprimeFix
 
 variable {Y : Type} [Group Y] [Finite Y] {p : ℕ}
 
-omit [Finite Y] in
-theorem isPGroup_zpowers {σ : MulAut Y} (hσ : σ ^ p = 1) : IsPGroup p (zpowers σ) := by
-  intro g
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  show (g : MulAut Y) ^ p ^ 1 = 1
-  rw [pow_one, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hσ, one_zpow]
-
 theorem map_eq_of_forall_mem (σ : MulAut Y) (N' : Subgroup Y) (hN : ∀ n ∈ N', σ n ∈ N') :
     N'.map ((σ : Y ≃* Y) : Y →* Y) = N' := by
   have hle : N'.map ((σ : Y ≃* Y) : Y →* Y) ≤ N' := by

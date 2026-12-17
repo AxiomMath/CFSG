@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I23_26MCAbs
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9_3.Component
 public import CFSG.Quasithin.Background.A3ComponentsQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -12,43 +14,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 section Basic
-
-theorem mc_commutator_eq_of_qs {Y : Type*} [Group Y] {K : Subgroup Y}
-    (hK : CFSG.Open.IsQuasisimple ↥K) : ⁅K, K⁆ = K := by
-  have h := congrArg (Subgroup.map K.subtype) hK.1
-  rwa [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at h
-
-theorem mc_normal_le_center_or_top {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    (N : Subgroup Q) [N.Normal] : N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimple⟩ := hQ
-  have hnorm : (N.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
-    Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  have := hsimple
-  have := hnorm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · left
-    intro x hx
-    have h1 : QuotientGroup.mk' (Subgroup.center Q) x ∈ N.map (QuotientGroup.mk' (Subgroup.center Q)) :=
-      Subgroup.mem_map_of_mem _ hx
-    rw [h, Subgroup.mem_bot] at h1
-    exact (QuotientGroup.eq_one_iff _).1 h1
-  · right
-    have h1 : N ⊔ Subgroup.center Q = ⊤ := by
-      have := congrArg (Subgroup.comap (QuotientGroup.mk' (Subgroup.center Q))) h
-      rwa [Subgroup.comap_map_eq, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-    rw [eq_top_iff]
-    calc (⊤ : Subgroup Q) = commutator Q := hperf.symm
-      _ = ⁅(⊤ : Subgroup Q), ⊤⁆ := commutator_def Q
-      _ ≤ N := by
-        rw [Subgroup.commutator_le]
-        intro g₁ _ g₂ _
-        have hg₁ : g₁ ∈ N ⊔ Subgroup.center Q := h1 ▸ Subgroup.mem_top g₁
-        have hg₂ : g₂ ∈ N ⊔ Subgroup.center Q := h1 ▸ Subgroup.mem_top g₂
-        obtain ⟨n₁, hn₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hg₁
-        obtain ⟨n₂, hn₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hg₂
-        rw [mc_comm_central hz₁ hz₂, commutatorElement_def]
-        exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
 
 end Basic
 
@@ -63,13 +28,13 @@ theorem mc_glaPComponent_three {S D : Subgroup Y} (hDS : D ≤ S) (hn : (D.subgr
   let π : ↥S →* ↥S ⧸ O := QuotientGroup.mk' O
   let φ : ↥D →* ↥S ⧸ O := π.comp (Subgroup.inclusion hDS)
   have hcop : Nat.Coprime 3 (Nat.card O) :=
-    GL83.PiGen.coprime_card_glaPPrimeCore Nat.prime_three ↥S
+    LocalAnalysis.ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore Nat.prime_three ↥S
   have hφ : ∀ d : ↥D, φ d = 1 ↔ (⟨d, hDS d.2⟩ : ↥S) ∈ O := fun d => by
     show QuotientGroup.mk' O (Subgroup.inclusion hDS d) = 1 ↔ _
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     rfl
   have hker : φ.ker ≤ Subgroup.center ↥D := by
-    rcases mc_normal_le_center_or_top hq φ.ker with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq φ.ker with h | h
     · exact h
     · exfalso
       have hDO : D.subgroupOf S ≤ O := by
@@ -101,7 +66,7 @@ theorem mc_glaPComponent_three {S D : Subgroup Y} (hDS : D ≤ S) (hn : (D.subgr
   · rw [hrange]
     exact hqφ
   · intro J hJD _ heq
-    have hperf := mc_commutator_eq_of_qs hq
+    have hperf := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq
     have hJdec : ∀ d ∈ D, ∃ j ∈ J, ∃ z ∈ D, (∀ x ∈ D, x * z = z * x) ∧ d = j * z := by
       intro d hd
       have h1 : π ⟨d, hDS hd⟩ ∈ (J.subgroupOf S).map π := by

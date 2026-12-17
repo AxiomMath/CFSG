@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -15,29 +17,6 @@ open scoped Pointwise
 
 @[expose] def dtB : alternatingGroup (Fin 7) :=
   ⟨swap 0 1 * swap 2 3, by rw [Perm.mem_alternatingGroup]; decide⟩
-
-theorem cycleType_eq_of_orderOf_eq_two {w : alternatingGroup (Fin 7)} (hw : orderOf w = 2) :
-    (w : Perm (Fin 7)).cycleType = Multiset.replicate 2 2 := by
-  have hw' : orderOf (w : Perm (Fin 7)) = 2 := by rw [Subgroup.orderOf_coe, hw]
-  obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (σ := (w : Perm (Fin 7)))
-    (by rw [hw']; exact Nat.prime_two)
-  rw [hw'] at hn
-  have hsum := Perm.sum_cycleType (w : Perm (Fin 7))
-  rw [hn, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hle : (w : Perm (Fin 7)).support.card ≤ 7 := by
-    simpa using Finset.card_le_univ (w : Perm (Fin 7)).support
-  have hsign := Perm.sign_of_cycleType (w : Perm (Fin 7))
-  rw [hn, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul,
-    (Perm.mem_alternatingGroup.mp w.2)] at hsign
-  have hev : Even ((n + 1) * 2 + (n + 1)) := by
-    by_contra hodd
-    rw [Nat.not_even_iff_odd] at hodd
-    rw [hodd.neg_one_pow] at hsign
-    exact absurd hsign (by decide)
-  have hn1 : n + 1 = 2 := by
-    obtain ⟨k, hk⟩ := hev
-    omega
-  rw [hn, hn1]
 
 theorem orderOf_dtA : orderOf dtA = 2 :=
   orderOf_eq_prime (by decide) (by decide)
@@ -115,10 +94,10 @@ theorem card_closure_pair_le_eight {G : Type*} [Group G] [Finite G] {a b : G}
     rw [closure_le]
     intro x hx
     rcases hx with rfl | rfl
-    · exact mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
     · have : x = a⁻¹ * (a * x) := by group
       rw [this]
-      exact mul_mem (mem_sup_left (inv_mem (mem_zpowers _))) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (inv_mem (mem_zpowers _))) (Subgroup.mem_sup_right (mem_zpowers _))
   have hcoe : ((K ⊔ H : Subgroup G) : Set G) = (K : Set G) * (H : Set G) :=
     Subgroup.coe_mul_of_left_le_normalizer_right K H hKN
   have hsurj : Function.Surjective (fun p : K × H => (⟨(p.1 : G) * p.2, by
@@ -134,10 +113,6 @@ theorem card_closure_pair_le_eight {G : Type*} [Group G] [Finite G] {a b : G}
     _ = Nat.card K * Nat.card H := Nat.card_prod _ _
     _ ≤ 2 * 4 := Nat.mul_le_mul hKcard hHcard
     _ = 8 := by norm_num
-
-theorem card_alternating_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 section DoubleCover
 
@@ -243,7 +218,7 @@ theorem mem_center_of_orderOf_eq_two_of_alternating_seven [Group.IsPerfect E]
     rw [← Nat.card_congr (Equiv.ofBijective _ hbij'), Nat.card_prod, hP₀card, hZ]
   have hEcard : Nat.card E = 5040 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Z, hZ,
-      Nat.card_congr e.toEquiv, card_alternating_seven]
+      Nat.card_congr e.toEquiv, card_alt7]
   have hPidx : P.index = 315 := by
     have h := Subgroup.card_mul_index P
     rw [hPcard, hEcard] at h

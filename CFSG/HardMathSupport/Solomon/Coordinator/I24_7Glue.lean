@@ -21,7 +21,7 @@ theorem i247_card_iff {A : Type*} [Group A] [Finite A] {S : Subgroup A} (hS : Is
     rw [← ha]
     exact (Subgroup.card_mul_index S).symm
   have hfac : (Nat.card A).factorization 3 = a + S.index.factorization 3 := by
-    rw [hcard, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hidx, Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hidx, add_apply,
       Nat.Prime.factorization_pow hp, Finsupp.single_eq_same]
   constructor
   · intro h

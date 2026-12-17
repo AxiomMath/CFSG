@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G35Pre
 public import CFSG.GH74.GLS.C3.Layer1.EvenSporTransfer
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P33d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,19 +15,6 @@ namespace CFSG.GH74.GLS.C3.Layer1.Thm1G35
 section TV
 
 variable {G : Type} [Group G] [Finite G] {x y : G} {K T V W : Subgroup G} {f z : G}
-
-theorem card_sup_le_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
-  classical
-  let φ : ↥A × ↥B → ↥(A ⊔ B) := fun ab =>
-    ⟨(ab.1 : G) * (ab.2 : G), Subgroup.mul_mem _ (Subgroup.mem_sup_left ab.1.2)
-      (Subgroup.mem_sup_right ab.2.2)⟩
-  have hsurj : Function.Surjective φ := by
-    rintro ⟨w, hw⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := Thm1P310.exists_mul_of_mem_sup h hw
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  have := Nat.card_le_card_of_surjective φ hsurj
-  rwa [Nat.card_prod] at this
 
 theorem Pre35.twoPart_xf_le (E : Pre35 x y K T V W f z) :
     twoPartCard (centralizer ({x * f} : Set G)) ≤ twoPartCard (centralizer ({f} : Set G)) := by
@@ -108,7 +96,7 @@ theorem Pre35.false_of_T_eq_V (E : Pre35 x y K T V W f z) (hVW : V ≠ W) (hTV :
       exact E.zCenter_le c hcT (fun t ht => (hc.2 t (hTV ▸ ht)).symm)
     have h1 := Subgroup.card_le_of_le hZle
     have h2 : Nat.card ↥(zpowers z ⊔ X) ≤ Nat.card ↥(zpowers z) * Nat.card ↥X := by
-      apply card_sup_le_of_commute
+      apply OddStandard.SmallF3.HarrisU33.card_sup_le_mul_of_comm
       intro a ha e he
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 ha
       exact (Commute.zpow_left (show Commute z e from (E.hXcomm he z E.cfg.z_mem.1).symm) i).eq
@@ -155,7 +143,7 @@ theorem Pre35.false_of_T_eq_V (E : Pre35 x y K T V W f z) (hVW : V ≠ W) (hTV :
     omega
   have hXsq : ∀ u ∈ X, u * u = 1 := by
     intro u hu
-    rcases klein_cases E.hx2 E.hf2 E.cfg.hxf hu with h | h | h | h <;> rw [h]
+    rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hx2 E.hf2 E.cfg.hxf hu with h | h | h | h <;> rw [h]
     · simp
     · exact E.hx2
     · exact E.hf2
@@ -197,7 +185,7 @@ theorem Pre35.false_of_T_eq_V (E : Pre35 x y K T V W f z) (hVW : V ≠ W) (hTV :
       calc b * u₀ = (b * u₀ * b⁻¹) * b := by group
         _ = u₀ * b := by rw [hbu₀]
   have hne : N₂ ≠ V := fun h => hbV (h ▸ hbN₂)
-  rcases klein_cases E.hx2 E.hf2 E.cfg.hxf hu₀X with h | h | h | h
+  rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hx2 E.hf2 E.cfg.hxf hu₀X with h | h | h | h
   · exact hu₀1 h
   ·
     subst h

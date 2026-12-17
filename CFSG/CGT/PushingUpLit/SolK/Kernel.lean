@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolK.Length
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,20 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial (alternating_perfect_central_two_kernel
 open scoped commutatorElement
 
 abbrev zOf {G : Type} [Group G] (M X : Subgroup G) : Subgroup G := pCoreOf 2 X ⊓ rOf M X
-
-theorem eq_of_card_le_two {H : Type*} [Group H] [Finite H] (h : Nat.card H ≤ 2) {a b : H}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have : Fintype H := Fintype.ofFinite H
-  have h3 : 3 ≤ Nat.card H := by
-    rw [Nat.card_eq_fintype_card]
-    calc 3 = ({1, a, b} : Finset H).card := by
-          rw [Finset.card_insert_of_notMem, Finset.card_pair hab]
-          simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-          exact ⟨Ne.symm ha, Ne.symm hb⟩
-      _ ≤ Fintype.card H := Finset.card_le_univ _
-  omega
 
 variable {G : Type} [Group G] [Finite G] {M X : Subgroup G} {n : ℕ} (S : SolCfg G M X n)
 
@@ -74,7 +63,7 @@ theorem perfect_X : Group.IsPerfect ↥X := by
     intro g
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective g
     obtain ⟨c', hc', y, hy, rfl⟩ := hXY x
-    obtain ⟨j, hj⟩ := isPGroup_pCoreOf' X ⟨y, hy⟩
+    obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X ⟨y, hy⟩
     refine ⟨j, ?_⟩
     have hyj : y ^ (2 ^ j) = 1 := by
       have := congrArg Subtype.val hj
@@ -145,7 +134,7 @@ theorem card_zOf_le_two : Nat.card ↥(zOf M X) ≤ 2 := by
   have hker2 : IsPGroup 2 η.ker := by
     intro g
     obtain ⟨x, hg, hxY⟩ := hηker g g.2
-    obtain ⟨j, hj⟩ := isPGroup_pCoreOf' X ⟨x, hxY⟩
+    obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X ⟨x, hxY⟩
     refine ⟨j, Subtype.ext ?_⟩
     have hxj : x ^ (2 ^ j) = 1 := Subtype.ext (by simpa using congrArg Subtype.val hj)
     show (g : ↥X ⧸ W') ^ (2 ^ j) = 1
@@ -210,7 +199,7 @@ theorem ker_centralizes_Y (m : ↥M) (hm : S.θ m = 1) {y : G} (hy : y ∈ pCore
         have h2 := congrArg (fun t => (m : G)⁻¹ * t * (m : G)) h1
         simpa [mul_assoc] using h2)
       have hne' : (⟨z, hz⟩ : ↥(zOf M X)) ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
-      exact congrArg Subtype.val (eq_of_card_le_two S.card_zOf_le_two hne hne')
+      exact congrArg Subtype.val (eq_of_ne_one_of_card_le_two S.card_zOf_le_two hne hne')
   calc (m : G) * (w * z) * (m : G)⁻¹ = ((m : G) * w * (m : G)⁻¹) * ((m : G) * z * (m : G)⁻¹) := by
         group
     _ = w * z := by rw [hmW, hmz]
@@ -243,7 +232,7 @@ theorem exists_mul_ker_centralizes (m : ↥M) (hm : S.θ m = 1) :
     intro x x'
     have h1 : ⁅(m : G), ((x * x' : ↥X) : G)⁆ =
         (w x * z x) * ((x : G) * (w x' * z x') * (x : G)⁻¹) := by
-      rw [Subgroup.coe_mul, commutator_mul_right, hwz x, hwz x']
+      rw [Subgroup.coe_mul, cmE_mul_right, hwz x, hwz x']
     have hxz : (x : G) * z x' * (x : G)⁻¹ = z x' := by
       have := Subgroup.mem_centralizer_iff.1 (hzZ x').2.2 (x : G) x.2
       rw [this, mul_inv_cancel_right]
@@ -271,7 +260,7 @@ theorem exists_mul_ker_centralizes (m : ↥M) (hm : S.θ m = 1) :
     have hB2 : IsPGroup 2 ↥B := by
       intro b
       have hbY : ((b : ↥X) : G) ∈ pCoreOf 2 X := b.2.1
-      obtain ⟨j, hj⟩ := isPGroup_pCoreOf' X ⟨((b : ↥X) : G), hbY⟩
+      obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X ⟨((b : ↥X) : G), hbY⟩
       refine ⟨j, Subtype.ext (Subtype.ext ?_)⟩
       have := congrArg Subtype.val hj
       simpa using this
@@ -284,7 +273,7 @@ theorem exists_mul_ker_centralizes (m : ↥M) (hm : S.θ m = 1) :
   have hwmul : ∀ x x' : ↥X, w (x * x') = w x * ((x : G) * w x' * (x : G)⁻¹) := by
     intro x x'
     have := hwx (x * x')
-    rw [Subgroup.coe_mul, commutator_mul_right, hwx x, hwx x'] at this
+    rw [Subgroup.coe_mul, cmE_mul_right, hwx x, hwx x'] at this
     exact this.symm
   have hc : ∀ x x', c (x * x') = c x * coreAct (2 * n + 1) (S.D.ρ x) (c x') := by
     intro x x'
@@ -363,7 +352,7 @@ theorem ker_two_of_sylow
   obtain ⟨w, hw, hc⟩ := S.exists_mul_ker_centralizes m hm
   have hmw : (m : G) * w * (m : G)⁻¹ = w := (theta_eq_one_iff S.D S.xnorm S.hyp.two_le m).1 hm w hw
   have hcomm : Commute w (m : G) := by
-    have : w * (m : G) = (m : G) * w := (comm_of_conj_eq hmw).symm
+    have : w * (m : G) = (m : G) * w := (comm_of_conj' hmw).symm
     exact this
   obtain ⟨j, hj⟩ := h2
   have hw2 : w ^ 2 = 1 := S.D.sq hw

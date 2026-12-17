@@ -2,25 +2,13 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434D42Link
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.I131
 
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
-
-theorem conj_injective_of_center_eq_bot {S : Type} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hc : x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut S => φ g) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    exact (mul_inv_eq_iff_eq_mul.1 h).symm
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
 
 theorem card_le_nine_of_normalizes
     {S : Type} [Group S] [Finite S]
@@ -31,7 +19,7 @@ theorem card_le_nine_of_normalizes
     (hYW : ∀ y ∈ Y, ∀ w ∈ W, y w ∈ W) : Nat.card Y ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hW3 : ¬ 3 ∣ Nat.card W := by
     obtain ⟨m, hm⟩ := (IsPGroup.iff_card (p := 2)).1 hW2
     rw [hm]

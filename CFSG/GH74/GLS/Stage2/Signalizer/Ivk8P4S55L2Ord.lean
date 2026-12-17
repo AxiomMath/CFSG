@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.LinearAlgebra.Matrix.Trace
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -19,14 +20,6 @@ variable {F : Type} [Field F]
   | (n + 2) => τ * cheb τ (n + 1) - cheb τ n
 
 @[expose] def ordPoly (τ : F) : F := (τ ^ 2 - 4) * τ * (τ ^ 2 - 1) * (τ ^ 4 - 3 * τ ^ 2 + 1)
-
-theorem sq_eq (M : Matrix (Fin 2) (Fin 2) F) (hdet : M.det = 1) :
-    M * M = M.trace • M - 1 := by
-  rw [Matrix.det_fin_two] at hdet
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two] <;>
-    first | ring1 | linear_combination (-1 : F) * hdet
 
 theorem pow_eq (M : Matrix (Fin 2) (Fin 2) F) (hM : M * M = M.trace • M - 1) (n : ℕ) :
     M ^ (n + 1) = cheb M.trace (n + 1) • M -

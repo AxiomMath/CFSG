@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Defs
 public import CFSG.Quasithin.EmptyFaithful.A38c12FieldOne
 public import CFSG.Quasithin.EmptyFaithful.S146zXGOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -21,7 +23,7 @@ private theorem cube_ge {q : ℕ} (hq : 4 ≤ q) : 64 ≤ q ^ 3 := by nlinarith 
 private theorem fourth_ge {q : ℕ} (hq : 4 ≤ q) : 256 ≤ q ^ 4 := by nlinarith [sq_ge hq]
 
 theorem lt_ordA_two {q : ℕ} (hq : 4 ≤ q) : 360 < ordA 2 q := by
-  rw [ordA_two_eq]
+  rw [Vol2.Ch11.SecB.ordA_two_eq_formula]
   have hg : Nat.gcd 3 (q - 1) ≤ 3 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left _ _)
   have hX : 1083 ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
     have h2 := sq_ge hq
@@ -116,7 +118,7 @@ theorem profile_sp_four (hn : 2 ≤ n) (h : E2.IsSp4Prime n X) :
     (CFSG.Timmesfeld.card_statedClassicalModel_two h1).2.2.1 rfl
   have h4 := four_le_two_pow hn
   have hodd : Odd (2 ^ n - 1) := by
-    have h5 := odd_two_pow_pow_sub_one' (n := n) (k := 1) (by omega) le_rfl
+    have h5 := odd_pow_sub_one_two_pow (n := n) (j := 1) (by omega) le_rfl
     simpa using h5
   have hlt := lt_ordBC_two h4 hodd
   rw [hc]

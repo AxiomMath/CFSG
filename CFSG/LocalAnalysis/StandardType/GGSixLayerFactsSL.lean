@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCommutant
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsPiGL
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -74,7 +75,7 @@ theorem ggLayer_sl [Finite F] [CharP F 2] {ψ : SpecialLinearGroup (Fin (m + 1))
   have hSrange : ∀ b : {b : Fin r // GoodBlock D d b}, (blockSL D d b.1).map θ ≤ ι.range := by
     intro b
     have hperf : ⁅blockSL D d b.1, blockSL D d b.1⁆ = blockSL D d b.1 :=
-      CFSG.RankThree.PartOne.KCUnitary.commutator_eq_of_isPerfect
+      RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect
         (isPerfect_blockSL b.1 b.2.1 b.2.2)
     rw [← hperf, Subgroup.map_commutator]
     refine (Subgroup.commutator_mono le_top le_top).trans ?_

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoChartDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoChartTwoThreeCent
+import CFSG.Mathlib.Algebra.Module.Basic
 
 public section
 
@@ -12,15 +13,6 @@ open CFSG.ClassicalInvolution.Balance.StrongBalance.Unitary
 open scoped Pointwise Matrix
 variable {G : Type} [Group G] [Finite G]
 variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {m : ℕ}
-
-omit [Finite F0] [CharP F0 2] in
-private lemma qTwoChartTwoThree_pi_single_eq_smul (i : Fin m) (a : F0) :
-    Pi.single i a = a • Pi.single i (1 : F0) := by
-  ext j
-  by_cases h : j = i
-  · rw [h, Pi.single_eq_same, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one]
-  · rw [Pi.single_eq_of_ne h, Pi.smul_apply, Pi.single_eq_of_ne h,
-      smul_eq_mul, mul_zero]
 
 omit [Finite F0] [CharP F0 2] in
 private lemma qTwoChartTwoThree_mulVec_single_of_col (M : Matrix (Fin m) (Fin m) F0) (k : Fin m)
@@ -43,17 +35,13 @@ private lemma qTwoChartTwoThree_pow_mulVec_single (M : Matrix (Fin m) (Fin m) F0
       qTwoChartTwoThree_mulVec_single_of_col M k h, smul_smul, ← pow_succ]
 
 omit [Finite F0] [CharP F0 2] in
-private lemma qTwoChartTwoThree_diag_inv (c : Fin m → F0ˣ) :
-    (qTwoChartTwoThree_diag c)⁻¹ = qTwoChartTwoThree_diag (fun j => (c j)⁻¹) := rfl
-
-omit [Finite F0] [CharP F0 2] in
 private lemma qTwoChartTwoThree_diag_mulVec_single (c : Fin m → F0ˣ) (i : Fin m) :
     ((qTwoChartTwoThree_diag c : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) *ᵥ
       Pi.single i 1 = (c i : F0) • Pi.single i 1 := by
   change Matrix.diagonal (fun j => ((c j : F0ˣ) : F0)) *ᵥ Pi.single i 1 =
     (c i : F0) • Pi.single i 1
   rw [Matrix.diagonal_mulVec_single, mul_one]
-  exact qTwoChartTwoThree_pi_single_eq_smul i (c i : F0)
+  exact qTwoChartTwoThree_single_smul i (c i : F0)
 
 omit [Finite F0] [CharP F0 2] in
 private lemma qTwoChartTwoThree_diag_mul_apply (c : Fin m → F0ˣ) (U : GL (Fin m) F0)
@@ -61,7 +49,7 @@ private lemma qTwoChartTwoThree_diag_mul_apply (c : Fin m → F0ˣ) (U : GL (Fin
     ((qTwoChartTwoThree_diag c * U * (qTwoChartTwoThree_diag c)⁻¹ : GL (Fin m) F0) :
       Matrix (Fin m) (Fin m) F0) i j =
       (c i : F0) * (U : Matrix (Fin m) (Fin m) F0) i j * (((c j)⁻¹ : F0ˣ) : F0) := by
-  rw [qTwoChartTwoThree_diag_inv]
+  rw [qtwoDB3_a1_diag_inv]
   simp only [qTwoChartTwoThree_diag, Units.val_mul, Matrix.diagonal_mul, Matrix.mul_diagonal]
 
 omit [Finite F0] [CharP F0 2] in
@@ -249,7 +237,7 @@ theorem qTwoChartTwoThree_eq_of_central_quot
     have hDinv : (((qTwoChartTwoThree_diag c)⁻¹ : GL (Fin m) F0) :
         Matrix (Fin m) (Fin m) F0) *ᵥ Pi.single i 1 =
         (((c i)⁻¹ : F0ˣ) : F0) • Pi.single i 1 := by
-      rw [qTwoChartTwoThree_diag_inv]
+      rw [qtwoDB3_a1_diag_inv]
       exact qTwoChartTwoThree_diag_mulVec_single (fun j => (c j)⁻¹) i
     have hu_fix : ((u : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) *ᵥ Pi.single i 1 =
         Pi.single i 1 :=

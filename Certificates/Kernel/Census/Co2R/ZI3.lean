@@ -22,14 +22,6 @@ open CFSG.KC.Census CertificateChecks.KernelCensus.Co2R
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 0
 
-theorem all_range'_four {f : ℕ → Bool} {a : ℕ} (h0 : f a = true) (h1 : f (a + 1) = true)
-    (h2 : f (a + 2) = true) (h3 : f (a + 3) = true) : (List.range' a 4).all f = true := by
-  rw [List.all_eq_true]
-  intro k hk
-  obtain ⟨hk1, hk2⟩ := List.mem_range'_1.1 hk
-  obtain rfl | rfl | rfl | rfl : k = a ∨ k = a + 1 ∨ k = a + 2 ∨ k = a + 3 := by omega
-  exacts [h0, h1, h2, h3]
-
 theorem kI12 : invChunk 32 r 16384 12 = true :=
   invChunk_four 12 (Nat.le_trans (by decide) Z.wtLen) kq48 kq49 kq50 kq51
 theorem kI13 : invChunk 32 r 16384 13 = true :=
@@ -40,7 +32,7 @@ theorem kI15 : invChunk 32 r 16384 15 = true :=
   invChunk_four 15 (Nat.le_trans (by decide) Z.wtLen) kq60 kq61 kq62 kq63
 
 theorem kI3 : (List.range' 12 4).all (invChunk 32 r 16384) = true :=
-  all_range'_four kI12 kI13 kI14 kI15
+  CertificateChecks.KernelCensus.Co2R.all_range'_four' kI12 kI13 kI14 kI15
 
 end CertificateChecks.KernelCensus.Co2R.Z
 

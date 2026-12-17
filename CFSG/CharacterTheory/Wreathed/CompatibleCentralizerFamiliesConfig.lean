@@ -65,7 +65,7 @@ theorem eta_properties (hn : 2 ≤ n) {η : G} (hη : η ∈ Subgroup.normalizer
     exact Subgroup.subset_closure (Set.mem_insert _ _)
   have hJ1 : (⟨_, hJT⟩ : modelT n S e) ≠ 1 := by
     intro h
-    exact ne_one_of_orderOf (orderOf_x S e hn) (congrArg Subtype.val h)
+    exact GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two (orderOf_x S e hn) (congrArg Subtype.val h)
   have hcyc := ((sylow_and_base_four_group_centralizer_structure n hn S e).order_three_cycle
     ⟨η, hη⟩ hord ⟨_, hJT⟩ hJ1).2.2.2.2 ⟨t, ht⟩ (fun h => ht1 (congrArg Subtype.val h))
   rcases hcyc with h | h | h
@@ -92,8 +92,8 @@ theorem localConfig (hn : 2 ≤ n) {η : G} (hη : η ∈ Subgroup.normalizer (m
       (wreathModelHom S e (Original.x2 (2 ^ n))) η where
   sq := sq_eq_one_of_orderOf (orderOf_x S e hn)
   sq₁ := sq_eq_one_of_orderOf (orderOf_x2 S e hn)
-  ne_one := ne_one_of_orderOf (orderOf_x S e hn)
-  ne_one₁ := ne_one_of_orderOf (orderOf_x2 S e hn)
+  ne_one := GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two (orderOf_x S e hn)
+  ne_one₁ := GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two (orderOf_x2 S e hn)
   ne := modelHom_x_ne_x2 S e (by omega)
   comm := modelBase_commute S e _ _ (modelHom_x_mem_modelBase S e)
     (modelHom_x2_mem_modelBase S e)

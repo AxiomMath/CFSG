@@ -85,24 +85,6 @@ theorem foldl_count_eq_sum (p : ℕ → Bool) (m : ℕ) :
     rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
     simp
 
-theorem foldl_add_eq_sum_range (g : ℕ → ℕ) (m : ℕ) :
-    (List.range m).foldl (fun a l => a + g l) 0 = ∑ l ∈ Finset.range m, g l := by
-  have key : ∀ (l : List ℕ) (init : ℕ),
-      l.foldl (fun a l => a + g l) init = init + (l.map g).sum := by
-    intro l
-    induction l with
-    | nil => intro init; simp
-    | cons a l ih =>
-      intro init
-      rw [List.foldl_cons, ih, List.map_cons, List.sum_cons]
-      omega
-  rw [key, zero_add]
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
 theorem index_mul_card_map_of_ker_le {E G' : Type*} [Group E] [Group G'] [Finite E]
     (φ : E →* G') (P : Subgroup E) (hker : φ.ker ≤ P) :
     P.index * Nat.card (P.map φ) = Nat.card φ.range := by

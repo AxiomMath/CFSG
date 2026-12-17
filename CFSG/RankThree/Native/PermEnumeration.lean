@@ -214,3 +214,37 @@ theorem isSimpleGroup_of_conjSimpleOK {gs : Array (Array ℕ)} {ps : List ℕ} {
       exact Subgroup.subset_closure ⟨_, (hmem _).2 ⟨j, hj', rfl⟩, rfl⟩
 
 end CFSG.RankThree.Native
+
+end
+
+namespace CertificateChecks.KernelRuFive
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.Monster.B.Fischer
+set_option maxRecDepth 400000
+
+public theorem any_mem {c : ArrCert} {t : Array Nat} {k : Nat}
+    (hk : k < c.pts.size) (h : eqA 4060 t c.pts[k]! = true) :
+    c.pts.toList.any (eqA 4060 t) = true := by
+  rw [List.any_eq_true]
+  refine ⟨c.pts[k]!, ?_, h⟩
+  rw [getElem!_pos c.pts k hk]
+  exact Array.getElem_mem_toList _
+
+end CertificateChecks.KernelRuFive
+
+namespace CertificateChecks.KernelHeLoc.FiveL
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open scoped commutatorElement
+set_option maxRecDepth 400000
+
+public theorem any_mem {c : CFSG.Monster.B.Fischer.ArrCert} {t : Array Nat} {k : Nat}
+    (hk : k < c.pts.size) (h : eqA 8330 t c.pts[k]! = true) :
+    c.pts.toList.any (eqA 8330 t) = true := by
+  rw [List.any_eq_true]
+  refine ⟨c.pts[k]!, ?_, h⟩
+  rw [getElem!_pos c.pts k hk]
+  exact Array.getElem_mem_toList _
+
+end CertificateChecks.KernelHeLoc.FiveL

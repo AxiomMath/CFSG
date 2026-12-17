@@ -66,7 +66,7 @@ theorem un_norm_eq {G : Type*} [Group G] {k : Type*} [Field k]
   have h' := hρinj h
   have := congrArg
     (fun M : Matrix.SpecialLinearGroup (Fin 2) k => (M : Matrix (Fin 2) (Fin 2) k) 1 0) h'
-  simpa [coe_sl2Lower] using this
+  simpa [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe] using this
 
 theorem un_theta_apply {G : Type*} [Group G] (τ : G ≃* G) (x y : G) :
     τ.trans (MulAut.conj (x⁻¹ * τ x)) y = x⁻¹ * τ (x * y * x⁻¹) * x := by
@@ -123,14 +123,12 @@ section Layers
 
 variable {X : Type*} [Group X] (D : RankTwoSystem X 3)
 
-private theorem un_intList : intList 1 ((3 : ℕ) : ℤ) = [1, 2, 3] := by decide
-
 theorem un_decomp {u : X} (hu : u ∈ D.U) :
     ∃ y ∈ D.root 1, ∃ b ∈ D.root 2, ∃ z ∈ D.root 3, u = y * b * z := by
   have hu' : u ∈ chainProd D.root (intList 1 ((3 : ℕ) : ℤ)) := by
     rw [← D.roots.carrier_eq]
     exact hu
-  rw [un_intList, chainProd_cons, chainProd_cons, chainProd_singleton] at hu'
+  rw [RankTwoSystem.intList_one_three, chainProd_cons, chainProd_cons, chainProd_singleton] at hu'
   obtain ⟨y, hy, w, hw, rfl⟩ := Set.mem_mul.1 hu'
   obtain ⟨b, hb, z, hz, rfl⟩ := Set.mem_mul.1 hw
   exact ⟨y, hy, b, hb, z, hz, (mul_assoc y b z).symm⟩
@@ -141,18 +139,18 @@ theorem un_unique {y y' b b' z z' : X} (hy : y ∈ D.root 1) (hy' : y' ∈ D.roo
   have key := D.roots.unique (fun j => if j = 1 then y else if j = 2 then b else z)
     (fun j => if j = 1 then y' else if j = 2 then b' else z') ?_ ?_ ?_
   · refine ⟨?_, ?_, ?_⟩
-    · simpa using key 1 (by rw [un_intList]; decide)
-    · simpa using key 2 (by rw [un_intList]; decide)
-    · simpa using key 3 (by rw [un_intList]; decide)
+    · simpa using key 1 (by rw [RankTwoSystem.intList_one_three]; decide)
+    · simpa using key 2 (by rw [RankTwoSystem.intList_one_three]; decide)
+    · simpa using key 3 (by rw [RankTwoSystem.intList_one_three]; decide)
   · intro j hj
-    rw [un_intList] at hj
+    rw [RankTwoSystem.intList_one_three] at hj
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hj
     rcases hj with rfl | rfl | rfl <;> simp [hy, hb, hz]
   · intro j hj
-    rw [un_intList] at hj
+    rw [RankTwoSystem.intList_one_three] at hj
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hj
     rcases hj with rfl | rfl | rfl <;> simp [hy', hb', hz']
-  · rw [un_intList]
+  · rw [RankTwoSystem.intList_one_three]
     simpa [mul_assoc] using h
 
 theorem un_theta_sq_x1 [Finite X] {k : Type*} [Field k] (τ e : X ≃* X)
@@ -318,7 +316,7 @@ theorem un_c0_mem_dc {X : Type*} [Group X] (D : RankTwoSystem X 3) {k : Type*} [
     mul_inv_eq_iff_eq_mul.1 (hcinv _ (hρm2 _))
   have e : (ρ (sl2Lower (t : k)))⁻¹ * c * ρ (sl2Lower (t : k)) =
       c * ρ (sl2Lower ((t : k) + t)) * 1 := by
-    rw [un_sl2Lower_add, map_mul, mul_one, ← mul_assoc, hx]
+    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.sl2Lower_add', map_mul, mul_one, ← mul_assoc, hx]
   have ht2 : (t : k) + t ≠ 0 := by
     rw [← two_mul]
     exact mul_ne_zero h2 t.ne_zero
@@ -366,13 +364,13 @@ def unFixEquiv {X : Type*} [Group X] (τ θ : X ≃* X) (x : X)
     Multiplicative k →* Matrix.SpecialLinearGroup (Fin 2) k :=
   MonoidHom.mk' (fun a => sl2Upper (toAdd a)) fun a b => by
     rw [toAdd_mul]
-    exact un_sl2Upper_add _ _
+    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.sl2Upper_add' _ _
 
 theorem un_sl2Upper_injective {k : Type*} [Field k] :
     Function.Injective (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) := fun a b h => by
   have := congrArg
     (fun M : Matrix.SpecialLinearGroup (Fin 2) k => (M : Matrix (Fin 2) (Fin 2) k) 0 1) h
-  simpa [coe_sl2Upper] using this
+  simpa [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] using this
 
 theorem un_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {k : Type*} [Field k] [CharP k p] :
     (2 : k) ≠ 0 := by

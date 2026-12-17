@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.U5.LinSec42E
 public import CFSG.LocalAnalysis.EvenBN.U5.LinTorus
 public import CFSG.LocalAnalysis.EvenBN.U5.LinOddFactors
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3TwelveCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -20,19 +22,6 @@ namespace LinCase
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_characteristic [Finite G] {S D : Subgroup G} (hDS : D ≤ S)
-    (hD : (D.subgroupOf S).Characteristic) {g : G} (hg : g ∈ normalizer (S : Set G)) :
-    g ∈ normalizer (D : Set G) := by
-  refine mem_normalizer_fintype fun x hx => ?_
-  set α : MulAut S := S.normalizerMonoidHom ⟨g, hg⟩ with hα
-  have hchar : (D.subgroupOf S).comap α.toMonoidHom = D.subgroupOf S := hD.fixed α
-  have hx' : (⟨x, hDS hx⟩ : S) ∈ D.subgroupOf S := hx
-  have h1 : (⟨x, hDS hx⟩ : S) ∈ (D.subgroupOf S).comap α.toMonoidHom := by rw [hchar]; exact hx'
-  have h2 : α ⟨x, hDS hx⟩ ∈ D.subgroupOf S := h1
-  have : ((α ⟨x, hDS hx⟩ : S) : G) = g * x * g⁻¹ := by simp [hα]
-  rw [← this]
-  exact h2
 
 theorem decomp_F_mul_center {E R₀ D F S : Subgroup G} (hSR : S = E ⊔ R₀) (hER : E ⊓ R₀ = ⊥)
     (hSD : S = E ⊔ D) (hRN : R₀ ≤ normalizer (E : Set G)) (hDN : D ≤ normalizer (E : Set G))
@@ -57,7 +46,7 @@ theorem decomp_F_mul_center {E R₀ D F S : Subgroup G} (hSR : S = E ⊔ R₀) (
     rw [h1]
     exact mul_mem ((mem_normalizer_iff.1 (hSN hfS) e').1 he') (inv_mem he')
   refine ⟨e, he, r, ⟨hr, mem_centralizer_iff.2 fun c hc => ?_⟩, hfe⟩
-  have hcS : c ∈ S := by rw [hSR]; exact mem_sup_right hc
+  have hcS : c ∈ S := by rw [hSR]; exact Subgroup.mem_sup_right hc
   have h1 := hcomm c hcS
   set a : G := r * c * r⁻¹ * c⁻¹ with ha
   have haR : a ∈ R₀ := mul_mem (mul_mem (mul_mem hr hc) (inv_mem hr)) (inv_mem hc)
@@ -202,7 +191,7 @@ theorem lin_isSimpleGroup_Y : IsSimpleGroup (Common.prodFactorTwo c.ψ) := by
   exact (Common.prodFactorTwoEquiv c.ψ).isSimpleGroup
 
 theorem lin_exists_mul_ne_Y : ∃ x y : Common.prodFactorTwo c.ψ, x * y ≠ y * x := by
-  obtain ⟨x, y, hxy⟩ := GMSK.sl2_exists_mul_ne (K := c.k)
+  obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := c.k)
   exact ⟨(Common.prodFactorTwoEquiv c.ψ).symm x, (Common.prodFactorTwoEquiv c.ψ).symm y,
     fun e => hxy (by simpa using congrArg (Common.prodFactorTwoEquiv c.ψ) e)⟩
 
@@ -213,7 +202,7 @@ theorem lin_D_sup_X_ne : d.D ⊔ c.X ≠ d.D ⊔ c.Y := by
   have hYN : c.Y ≤ normalizer (d.D : Set G) := (lin_Y_le_L₁ hl k c).trans (lin_L₁_le_normalizer_D hl k c)
   have hXY : c.X ≤ c.Y := by
     intro x hx
-    have hx' : x ∈ d.D ⊔ c.Y := heq ▸ (mem_sup_right hx : x ∈ d.D ⊔ c.X)
+    have hx' : x ∈ d.D ⊔ c.Y := heq ▸ (Subgroup.mem_sup_right hx : x ∈ d.D ⊔ c.X)
     obtain ⟨d', hd', y, hy, hxd⟩ := Common.exists_mul_of_le_normalizer hYN x hx'
     have hdM : d' ∈ d.M₁ := by
       have : d' = x * y⁻¹ := by rw [hxd]; group
@@ -285,9 +274,9 @@ theorem lin_card_centerIn_Uc_le :
   obtain ⟨J, hJM, hJN, hJodd, hJtr⟩ := lin_exists_odd_torus hl hR₀
   have hJE : ∀ j ∈ J, j ∈ normalizer (d.E : Set G) := fun j hj => hME (hJM hj)
   have hJS : ∀ j ∈ J, j ∈ normalizer (c.S : Set G) := fun j hj => by
-    rw [hSR]; exact Common.mem_normalizer_sup (hJE j hj) (hJN hj)
+    rw [hSR]; exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hJE j hj) (hJN hj)
   have hJD : ∀ j ∈ J, j ∈ normalizer (d.D : Set G) := fun j hj =>
-    LinCase.mem_normalizer_of_characteristic hDS hDchar (hJS j hj)
+    Lin43Out.mem_normalizer_of_characteristic hDS hDchar (hJS j hj)
   have hJL : ∀ j ∈ J, j ∈ normalizer (d.L₁ : Set G) := fun j hj =>
     d.normalizer_D_le_normalizer_L₁ (hJD j hj)
   have hJodd' : ∀ j ∈ J, Odd (orderOf j) := fun j hj =>
@@ -307,7 +296,7 @@ theorem lin_card_centerIn_Uc_le :
   have hUc : d.Uc c.S c.X = c.S ⊓ (d.D ⊔ c.X) := by
     unfold Data.Uc; rw [hKe]
   have hJU : ∀ j ∈ J, j ∈ normalizer ((d.Uc c.S c.X : Subgroup G) : Set G) := fun j hj => by
-    rw [hUc]; exact Common.mem_normalizer_inf (hJS j hj) (hjX j hj)
+    rw [hUc]; exact mem_normalizer_inf_of_mem (hJS j hj) (hjX j hj)
   have hJU₀ : ∀ j ∈ J, j ∈ normalizer ((CFSG.centerIn (d.Uc c.S c.X) : Subgroup G) : Set G) :=
     fun j hj => normalizer_le_normalizer_centerIn _ (hJU j hj)
   have hU₀ : CFSG.centerIn (d.Uc c.S c.X) =
@@ -355,7 +344,7 @@ theorem lin_card_centerIn_Uc_le :
       rw [h2]
       calc (CFSG.centerIn (d.Uc c.S c.X)).map (MulAut.conj d.t).toMonoidHom
           ≤ d.W.map (MulAut.conj d.t).toMonoidHom := map_mono hU₀W
-        _ = d.W := map_conj_eq_of_mem_normalizer htW
+        _ = d.W := map_conj_eq_of_mem_normalizer' htW
     rw [← hsplit]
     exact sup_le hF₁ hF₂
   ·

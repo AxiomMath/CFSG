@@ -62,6 +62,9 @@ public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Certificate8166
 public import Certificates.Certificate9530
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -192,7 +195,7 @@ theorem mem_of_isSCp_of_commute {X : Type*} [Group X] {K B : Subgroup X}
     (hSC : IsSCp 3 (K ⊔ B) B) {z : X} (hzK : z ∈ K) (hzB : ∀ b ∈ B, Commute z b)
     (hz3 : z ^ 3 = 1) : z ∈ B := by
   have hE : IsElemAbelian 3 (B ⊔ Subgroup.zpowers z) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hSC.2.1 (CFSG.Open.isElemAbelian_zpowers hz3)
+    CFSG.Open.IsElemAbelian.sup_of_commute hSC.2.1 (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3)
       fun b hb w hw => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
         exact ((hzB b hb).zpow_left k).eq.symm
@@ -231,7 +234,7 @@ theorem conj_eq_of_actHom_eq {X : Type} [Group X] {J : Subgroup X}
     φ (QuotientGroup.mk (⟨x, hx⟩ : ↥J))) huv
   simp only [actHom_mk] at h1
   have h2 := congrArg Subtype.val (mk_injective_of_center_bot hZ h1)
-  simpa [coe_normalizerMonoidHom] using h2
+  simpa [CFSG.actN_mk_coe] using h2
 
 theorem card_of_isLieQuot_d4Two {Y : Type} [Group Y] (hZ : Subgroup.center Y = ⊥)
     (h : IsLieQuot Y IsD4TwoIndex) : Nat.card Y = ordD 4 2 := by
@@ -246,29 +249,6 @@ theorem card_of_isLieQuot_d4Two {Y : Type} [Group Y] (hZ : Subgroup.center Y = �
       QuotientGroup.quotientBot).toEquiv, h1]
     norm_num
   | _ => exact hd.elim
-
-theorem center_eq_bot_of_quasisimple {Y : Type} [Group Y] (hs : IsSimpleGroup Y)
-    (hq : CFSG.Open.IsQuasisimple Y) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    have hab : ∀ u v : Y, u * v = v * u := fun u v =>
-      (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top v) u)
-    have h1 : commutator Y = ⊥ := by
-      rw [eq_bot_iff, commutator_def, Subgroup.commutator_le]
-      intro u _ v _
-      rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact hab u v
-    have h2 := hq.1
-    rw [h1] at h2
-    obtain ⟨u, hu⟩ := exists_ne (1 : Y)
-    exact hu (Subgroup.mem_bot.1 (h2 ▸ Subgroup.mem_top u))
-
-theorem congr_conj_eq {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (g : G) :
-    MulAut.congr φ (MulAut.conj g) = MulAut.conj (φ g) := by
-  refine MulEquiv.ext fun y => ?_
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulAut.conj_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 theorem not_ordG2_eight_dvd_ordD : ¬ ordG2 8 ∣ ordD 4 2 := by
   intro h
@@ -291,22 +271,6 @@ theorem three_mul_card_le_of_lt {G : Type*} [Group G] [Finite G] {H L : Subgroup
   rw [hn, hm]
   calc 3 * 3 ^ n = 3 ^ (n + 1) := by ring
     _ ≤ 3 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
-
-theorem isElemAbelian_autImage {X : Type} [Group X] {B J : Subgroup X}
-    (hBel : IsElemAbelian 3 B) : IsElemAbelian 3 (autImage B J) := by
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, fun u hu => ?_⟩
-  · obtain ⟨x, hx, hxB, hxu⟩ := mem_autImage.1 u.2
-    obtain ⟨y, hy, hyB, hyv⟩ := mem_autImage.1 v.2
-    apply Subtype.ext
-    change (u : MulAut (↥J ⧸ Subgroup.center ↥J)) * v = v * u
-    rw [← hxu, ← hyv, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (Bal209F4Aux.commute_of_elemAbelian hBel hxB hyB).eq
-  · obtain ⟨x, hx, hxB, rfl⟩ := mem_autImage.1 hu
-    rw [← map_pow]
-    have h1 : (⟨x, hx⟩ : Subgroup.normalizer (J : Set X)) ^ 3 = 1 :=
-      Subtype.ext (by rw [Subgroup.coe_pow]; exact hBel.2 x hxB)
-    rw [h1, map_one]
 
 theorem autImageRankThree_of_outer {X : Type} [Group X] [Finite X] {B H J : Subgroup X}
     (hBel : IsElemAbelian 3 B) (hBJ : B ≤ Subgroup.normalizer (J : Set X))
@@ -353,16 +317,16 @@ theorem autImageRankThree_of_outer {X : Type} [Group X] [Finite X] {B H J : Subg
     apply hout
     refine ⟨x, x.2.2, fun y hy => ?_⟩
     exact (conj_eq_of_actHom_eq hZ (hDN x.2) (hBJ hbB) (by rw [← hψ]; exact hx) hy).symm
-  have hAel := isElemAbelian_autImage (J := J) hBel
+  have hAel := KSU3Core.isElemAbelian_autImage (K := J) hBel
   have hAp : IsPGroup 3 (autImage B J) :=
-    CFSG.HardMathSupport.Dickson.Bal207.su38_isPGroup_three hAel
+    LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAel
   have h27 : 27 ≤ Nat.card (autImage B J) := by
     have := three_mul_card_le_of_lt hAp hPA (fun h => hbP (h ▸ hbA))
     rw [hcardP] at this
     omega
   obtain ⟨E, hEA, hE27⟩ :=
     CFSG.HardMathSupport.Dickson.Bal207.exists_subgroup_card_twentySeven hAel h27
-  exact ⟨E, hEA, CFSG.HardMathSupport.Dickson.Bal207.su38_isElemAbelian_of_le hAel hEA, hE27⟩
+  exact ⟨E, hEA, MovingAround.l1110_isElemAbelian_of_le hAel hEA, hE27⟩
 
 theorem le_normalizer_inf_centralizer {X : Type} [Group X] {K B : Subgroup X} {a : X}
     (hBel : IsElemAbelian 3 B) (hBN : B ≤ Subgroup.normalizer (K : Set X)) (haB : a ∈ B) :
@@ -403,15 +367,6 @@ theorem exists_conj_of_inner {K : Subgroup X} (hZ : Subgroup.center ↥K = ⊥) 
   have h4 := congrArg Subtype.val h3
   simpa using h4
 
-theorem eq_one_of_central {K : Subgroup X} (hZ : Subgroup.center ↥K = ⊥) {c : X} (hcK : c ∈ K)
-    (hc : ∀ x ∈ K, c * x = x * c) : c = 1 := by
-  have hmem : (⟨c, hcK⟩ : ↥K) ∈ Subgroup.center ↥K := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    exact Subtype.ext (hc x x.2).symm
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
-
 theorem mem_of_acts_as_conj {K B : Subgroup X} (hZ : Subgroup.center ↥K = ⊥)
     (hBel : IsElemAbelian 3 B) (hBN : B ≤ Subgroup.normalizer (K : Set X))
     (hSC : IsSCp 3 (K ⊔ B) B) {β' : X} (hβ'B : β' ∈ B) {κ : X} (hκK : κ ∈ K)
@@ -435,7 +390,7 @@ theorem mem_of_acts_as_conj {K B : Subgroup X} (hZ : Subgroup.center ↥K = ⊥)
         _ = β' * x * β'⁻¹ := by rw [h2]
         _ = κ * x * κ⁻¹ := hk x hx
     have hc : κ⁻¹ * (β'' * κ * β''⁻¹) = 1 := by
-      refine eq_one_of_central hZ (mul_mem (inv_mem hκK) hκ'K) fun x hx => ?_
+      refine eq_one_of_comm_of_center hZ (mul_mem (inv_mem hκK) hκ'K) fun x hx => ?_
       have h1 := hk' x hx
       calc κ⁻¹ * (β'' * κ * β''⁻¹) * x
           = κ⁻¹ * ((β'' * κ * β''⁻¹) * x * (β'' * κ * β''⁻¹)⁻¹) * (β'' * κ * β''⁻¹) := by group
@@ -456,7 +411,7 @@ theorem mem_of_acts_as_conj {K B : Subgroup X} (hZ : Subgroup.center ↥K = ⊥)
       _ = x * (β' * κ⁻¹) := by group
   have hκ3 : κ ^ 3 = (κ * β'⁻¹) ^ 3 := by
     rw [(hκβ.inv_right).mul_pow, inv_pow, hβ'3, inv_one, mul_one]
-  refine eq_one_of_central hZ (pow_mem hκK 3) fun x hx => ?_
+  refine eq_one_of_comm_of_center hZ (pow_mem hκK 3) fun x hx => ?_
   rw [hκ3]
   have h3 : κ * β'⁻¹ = (β' * κ⁻¹)⁻¹ := by rw [mul_inv_rev, inv_inv]
   have h2 : Commute (κ * β'⁻¹) x := by
@@ -503,7 +458,7 @@ theorem g2Props {Y : Type} [Group Y] {F' : Type} [Field F'] [Finite F'] (hF' : N
     (MulEquiv.isSimpleGroup_congr ((QuotientGroup.quotientMulEquivOfEq hZG).trans
       QuotientGroup.quotientBot)).1 hq.2.1
   have hsY : IsSimpleGroup Y := (MulEquiv.isSimpleGroup_congr Fg).2 hsG
-  have hZY : Subgroup.center Y = ⊥ := D4FixedAux.center_eq_bot_of_mulEquiv Fg hZG
+  have hZY : Subgroup.center Y = ⊥ := center_bot_of_mulEquiv Fg hZG
   have hquasi : CFSG.Open.IsQuasisimple Y := by
     obtain ⟨hperf, hsimp, -⟩ := CFSG.IsQuasisimple.of_mulEquiv Fg hq
     exact ⟨hperf.commutator_eq_top, hsimp⟩
@@ -534,15 +489,9 @@ open CFSG.RankThree.PartOne.CTP (fixedSubgroup mem_fixedSubgroup)
 
 variable {F : Type} [Field F]
 
-theorem sl2At_injective (i : Fin Tag.D4.rank) : Function.Injective (sl2At F i) := by
-  intro A A' h
-  apply CFSG.RankThree.Chevalley.simpleRootSL2_injective_of_field Tag.D4 i
-  have h1 := congrArg (fun g : ↥(adjointGroup Tag.D4 F) => (g : ModGL Tag.D4 F)) h
-  simpa only [coe_sl2At] using h1
-
 theorem eq_one_of_mem_center_cube {A : SL2 F} (hA : A ∈ Subgroup.center (SL2 F))
     (h3 : A ^ 3 = 1) : A = 1 := by
-  have h2 := sq_eq_one_of_mem_center hA
+  have h2 := CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.sq_eq_one_of_mem_center hA
   calc A = A ^ 3 * (A * A)⁻¹ := by group
     _ = 1 := by rw [h3, h2]; group
 
@@ -550,7 +499,7 @@ theorem mem_center_of_commute_sl2At {i : Fin Tag.D4.rank} {B : SL2 F}
     (h : ∀ X : SL2 F, Commute (sl2At F i B) (sl2At F i X)) : B ∈ Subgroup.center (SL2 F) := by
   rw [Subgroup.mem_center_iff]
   intro X
-  apply sl2At_injective i
+  apply MovingAround.Inputs295e.sl2At_injective i
   rw [map_mul, map_mul]
   exact (h X).eq.symm
 
@@ -562,7 +511,7 @@ theorem frameK₁_injective : Function.Injective (frameK₁ F) := by
   have h1 : MulAut.conj (nW (K := F) ⟨0, by decide⟩ * nW ⟨1, by decide⟩)
       (sl2At F ⟨2, by decide⟩ A) = MulAut.conj (nW (K := F) ⟨0, by decide⟩ * nW ⟨1, by decide⟩)
       (sl2At F ⟨2, by decide⟩ A') := by rw [← e, ← e]; exact h
-  exact sl2At_injective _ ((MulAut.conj _).injective h1)
+  exact MovingAround.Inputs295e.sl2At_injective _ ((MulAut.conj _).injective h1)
 
 theorem frameK₂_injective : Function.Injective (frameK₂ F) := by
   intro A A' h
@@ -594,7 +543,7 @@ theorem frame_pair {B : SL2 F} (hB3 : B ^ 3 = 1) (hB1 : B ≠ 1) :
   · rw [← frameDiagHom_apply, ← map_pow, hB3, map_one]
   · intro h
     apply hB1
-    apply sl2At_injective ⟨2, by decide⟩
+    apply MovingAround.Inputs295e.sl2At_injective ⟨2, by decide⟩
     rw [h, map_one]
   · intro hmem
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
@@ -617,7 +566,7 @@ theorem outer_pair {B : SL2 F} (hB3 : B ^ 3 = 1) (hB1 : B ≠ 1) :
     sl2At_commute (by decide) (by decide) (by decide) B B, ?_, ?_⟩
   · intro h
     apply hB1
-    apply sl2At_injective ⟨0, by decide⟩
+    apply MovingAround.Inputs295e.sl2At_injective ⟨0, by decide⟩
     rw [h, map_one]
   · intro hmem
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
@@ -638,25 +587,6 @@ open CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph
   CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit
 open CFSG.RankThree.PartOne.CTP (fixedSubgroup mem_fixedSubgroup)
 
-theorem eq_zero_or_one_of_card_two {F₀ : Type} [Field F₀] [Finite F₀] (h2 : Nat.card F₀ = 2)
-    (c : F₀) : c = 0 ∨ c = 1 := by
-  classical
-  have : Fintype F₀ := Fintype.ofFinite F₀
-  have hc2 : c ^ 2 = c := by
-    have h := FiniteField.pow_card c
-    rwa [← Nat.card_eq_fintype_card, h2] at h
-  have h0 : c * (c - 1) = 0 := by rw [mul_sub, mul_one, ← sq, hc2, sub_self]
-  rcases mul_eq_zero.1 h0 with h | h
-  · exact Or.inl h
-  · exact Or.inr (sub_eq_zero.1 h)
-
-theorem ringEquiv_eq_one_of_card_two {F₀ : Type} [Field F₀] [Finite F₀] (h2 : Nat.card F₀ = 2)
-    (σ : F₀ ≃+* F₀) : σ = 1 := by
-  refine RingEquiv.ext fun c => ?_
-  rcases eq_zero_or_one_of_card_two h2 c with rfl | rfl
-  · rw [map_zero]; rfl
-  · rw [map_one]; rfl
-
 theorem exists_pair_fix_D4_two {F₀ : Type} [Field F₀] [Finite F₀] (h2 : Nat.card F₀ = 2)
     {α₀ : MulAut ↥(adjointGroup Tag.D4 F₀)} (hα₀3 : α₀ ^ 3 = 1) :
     ∃ x y : ↥(adjointGroup Tag.D4 F₀), α₀ x = x ∧ α₀ y = y ∧ x ^ 3 = 1 ∧ y ^ 3 = 1 ∧
@@ -667,8 +597,8 @@ theorem exists_pair_fix_D4_two {F₀ : Type} [Field F₀] [Finite F₀] (h2 : Na
     Nat.prime_two (k := 1) le_rfl (by rw [h2]; norm_num)
   have hchar : ringChar F₀ = 2 := ringChar.eq F₀ 2
   set B₁ : SL2 F₀ := uSL 1 * vSL 1 with hB₁
-  have hB₁3 : B₁ ^ 3 = 1 := uSL_mul_vSL_pow_three
-  have hB₁1 : B₁ ≠ 1 := uSL_mul_vSL_ne_one
+  have hB₁3 : B₁ ^ 3 = 1 := Foote.Coordinator.TwistedFrame.E8Two.uSL_mul_vSL_pow_three
+  have hB₁1 : B₁ ≠ 1 := Foote.Coordinator.TwistedFrame.E8Two.uSL_mul_vSL_ne_one
   obtain ⟨hu3, hv3, huv, hu1, hvu⟩ := outer_pair hB₁3 hB₁1
   by_cases hin : ∃ c : ↥(adjointGroup Tag.D4 F₀), α₀ = MulAut.conj c
   · obtain ⟨c, rfl⟩ := hin
@@ -684,7 +614,7 @@ theorem exists_pair_fix_D4_two {F₀ : Type} [Field F₀] [Finite F₀] (h2 : Na
       group
   · obtain ⟨g, a, σ', ε, hε, hσ'3, hα₀eq⟩ :=
       CFSG.HardMathSupport.Lang.D4Three.exists_cube_normal_form_sigma α₀ hα₀3
-    have hσ'1 : σ' = 1 := ringEquiv_eq_one_of_card_two h2 σ'
+    have hσ'1 : σ' = 1 := LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one h2 σ'
     subst hσ'1
     have hε0 : ε ≠ 0 := by
       rintro rfl
@@ -769,7 +699,7 @@ theorem exists_pair_fix_field_D4 {F : Type} [Field F] [Finite F] (hF : Nat.card 
   have hcomm' : α * entrywiseAdjointAut Tag.D4 σ * α⁻¹ = entrywiseAdjointAut Tag.D4 σ := by
     rw [hcomm]; group
   have hL : L.map (α : ↥(adjointGroup Tag.D4 F) →* ↥(adjointGroup Tag.D4 F)) = L := by
-    have h1 := D4FixedAux.fixed_map_conj α (entrywiseAdjointAut Tag.D4 σ)
+    have h1 := E68FieldFixAux.fixed_map_conj α (entrywiseAdjointAut Tag.D4 σ)
     rw [hcomm'] at h1
     exact h1
   let αL : MulAut ↥L := (α.subgroupMap L).trans (MulEquiv.subgroupCongr hL)
@@ -814,7 +744,7 @@ set_option linter.unusedSectionVars false
 open CFSG.LieType.SeitzGeneration.ExcWideThree
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz (exists_frobenius_eight
   fieldAutD4_of_fieldType center_eq_bot_of_d4EightComp hasNF_pow d4ElemType_of_hasNF
-  sigma_cube_of_hasNF entrywiseAdjointAut_D4_eq)
+  entrywiseAdjointAut_D4_eq)
 
 variable {X : Type} [Group X]
 
@@ -1053,7 +983,7 @@ open CFSG.LieType.SeitzGeneration.ExcWideThree CFSG.LieType.SeitzGeneration.ExcW
 open CFSG.RankThree.PartOne.CTP (fixedSubgroup mem_fixedSubgroup)
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz (exists_frobenius_eight
   fieldAutD4_of_fieldType center_eq_bot_of_d4EightComp hasNF_pow d4ElemType_of_hasNF
-  sigma_cube_of_hasNF entrywiseAdjointAut_D4_eq fixSubgroupD4GraphEquivG2)
+  entrywiseAdjointAut_D4_eq fixSubgroupD4GraphEquivG2)
 
 theorem nonempty_fixEquiv {X : Type} [Group X] [Finite X] {K : Subgroup X} {a : X}
     (ha : a ∈ Subgroup.normalizer (K : Set X)) (hK : CFSG.Open.IsComponentOf K ⊤)
@@ -1081,7 +1011,7 @@ theorem nonempty_fixEquiv {X : Type} [Group X] [Finite X] {K : Subgroup X} {a : 
       (Subgroup.subgroupOfEquivOfLe inf_le_left)
   have E2 : ↥(fixedSubgroup (D4FixedAux.conjOnNormal K a ha)) ≃* ↥(fixedSubgroup β) :=
     (Subgroup.equivMapOfInjective _ eD.toMonoidHom eD.injective).trans
-      (MulEquiv.subgroupCongr (D4FixedAux.fixed_map_congr eD (D4FixedAux.conjOnNormal K a ha)))
+      (MulEquiv.subgroupCongr (E68FieldFixAux.fixed_map_congr eD (D4FixedAux.conjOnNormal K a ha)))
   have hsub : fixedSubgroup β = fixedSubgroup (MulAut.congr e (actHom K ⟨a, ha⟩)) := by
     rw [hβact]
   exact ⟨E1.symm.trans (E2.trans (MulEquiv.subgroupCongr hsub))⟩
@@ -1279,7 +1209,7 @@ theorem eq_of_glaPComponent_of_comm {X : Type} [Group X] {H M J : Subgroup X} (h
     refine Subgroup.commutator_le.2 fun x hx y hy => ?_
     rw [commutatorElement_def]
     exact hcomm x (hJ.1 hx) y (hJ.1 hy)
-  have hsn : CFSG.Open.IsSubnormal J M := isSubnormal_of_le_of_le hJ.2.1 hJM hMH
+  have hsn : CFSG.Open.IsSubnormal J M := Quasithin.A3.subnormal_of_le_of_le hJ.2.1 hJM hMH
   rcases CFSG.Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsn hsM with h0 | h0
   · exfalso
     obtain ⟨-, -, hIC, -⟩ := hJ
@@ -1471,7 +1401,7 @@ open CFSG.RankThree.PartOne.CTP (fixedSubgroup mem_fixedSubgroup)
 theorem nonempty_fix_conj {G : Type} [Group G] (ψ β : MulAut G) :
     Nonempty (↥(fixedSubgroup β) ≃* ↥(fixedSubgroup (ψ * β * ψ⁻¹))) :=
   ⟨(Subgroup.equivMapOfInjective _ ψ.toMonoidHom ψ.injective).trans
-    (MulEquiv.subgroupCongr (D4FixedAux.fixed_map_conj ψ β))⟩
+    (MulEquiv.subgroupCongr (E68FieldFixAux.fixed_map_conj ψ β))⟩
 
 theorem fix_cases_sigma0 {K₃ : Type} [Field K₃] [Finite K₃] {Fr : K₃ ≃+* K₃}
     (hK₃ : Nat.card K₃ = (2 ^ 3) ^ 3) (hFr : ∀ c, Fr c = c ^ 2 ^ 3)

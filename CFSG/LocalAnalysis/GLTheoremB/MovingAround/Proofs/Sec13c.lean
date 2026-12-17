@@ -16,35 +16,12 @@ namespace Sec13c
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_centralizer_of_mem' {p : ℕ} {A : Subgroup G} (hA : IsElemAbelian p A) {a : G}
-    (ha : a ∈ A) : A ≤ Subgroup.centralizer ({a} : Set G) :=
-  fun _ hb => Subgroup.mem_centralizer_singleton_iff.2 (elemAbelian_comm hA hb ha)
-
 theorem isLThreeFour_quotient_center_of_L34 {X : Type} [Group X] (h : IsLThreeFour X) :
     IsLThreeFour (X ⧸ Subgroup.center X) :=
-  CFSG.HardMathSupport.Solomon.UniquenessMaximal.IsLThreeFour.of_mulEquiv
+  HardMathSupport.Solomon.Coordinator.I28_8.isLThreeFour_of_equiv
     ((QuotientGroup.quotientMulEquivOfEq
       (CFSG.HardMathSupport.Solomon.Proving.center_eq_bot_of_isLThreeFour' h)).trans
       QuotientGroup.quotientBot).symm h
-
-theorem isLThreeFour_quotient_center_of_SL {X : Type} [Group X] (h : IsSLThreeFour X) :
-    IsLThreeFour (X ⧸ Subgroup.center X) := by
-  obtain ⟨F, _, _, hcard, ⟨e⟩⟩ := h
-  have e₁ : X ≃* Matrix.SpecialLinearGroup (Fin 3) F :=
-    e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).symm
-  exact ⟨F, inferInstance, inferInstance, hcard,
-    ⟨(QuotientGroup.congr _ _ e₁ (Subgroup.map_center_eq e₁)).trans
-      (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F)⟩⟩
-
-theorem cex117_false_of_base (h117 : Prop117_cex_falseStatement) {m p : ℕ}
-    {B M E A K : Subgroup G} {a : G} (hb : Cex117Base G m p B M E A a K) : False := by
-  classical
-  by_cases hex : ∃ (E' A' : Subgroup G) (a' : G) (K' : Subgroup G),
-      Cex117Base G m p B M E' A' a' K' ∧ ¬ NormalizesCyc M A' a'
-  · obtain ⟨E', A', a', K', hb', hn'⟩ := hex
-    exact h117 ⟨hb', fun _ => hn'⟩
-  · exact h117 ⟨hb, fun h' => absurd h' hex⟩
 
 end Sec13c
 
@@ -96,13 +73,13 @@ theorem prop132_of_inputs (h111 : Prop111Statement) (h1117 : Prop1117Statement)
           rcases hty with hL34 | hSL
           · exact Sec13c.isLThreeFour_quotient_center_of_L34 hL34
           · exact Sec13c.isLThreeFour_quotient_center_of_SL hSL
-        exact Sec13c.cex117_false_of_base h117
+        exact Prop1116.cex117_false h117
           (⟨h, ⟨haA, ha1⟩, hL, Or.inr (Or.inr ⟨rfl, h3, hT⟩), hLM, hA1⟩ :
             Cex117Base G m 3 B M E A a L)
     · have h4 : 4 ≤ CFSG.Open.pRank 3 A := by omega
       have hp3 : Nat.Prime 3 := Nat.prime_three
       have hAp : IsPGroup 3 ↥A := CFSG.Open.IsElemAbelian.isPGroup hA
-      have hAC : A ≤ Subgroup.centralizer ({a} : Set G) := Sec13c.le_centralizer_of_mem' hA haA
+      have hAC : A ≤ Subgroup.centralizer ({a} : Set G) := GLTheoremA.isElemAbelian_le_centralizer hA haA
       have hK : IsComponentOf (barX 3 (Subgroup.centralizer ({a} : Set G)) L) ⊤ := hL.2.2.1
       have hperf : commutator ↥(barX 3 (Subgroup.centralizer ({a} : Set G)) L) = ⊤ := hK.2.2.1
       have hty' : IsLThreeFour ↥(barX 3 (Subgroup.centralizer ({a} : Set G)) L) ∨

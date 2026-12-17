@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec21.U4FourGroupLines
 public import CFSG.RankThree.PartOne.K1320X.U4Emb
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporKit
 import CFSG.Models.PGLOrders
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,21 +20,17 @@ open CFSG.LieType.Universal.Unitary (SU)
 open CFSG.Assembly (IsElemAbelian)
 open CFSG.Assembly.RankThreeEven (projSU)
 open CFSG.Assembly.LowTwoRank (StatedProj StatedSU)
-open CFSG.RankThree.PartOne.KFU (dvec5 diagU torus6 d8Vec d8Vec_mem_SU d8Comb_four d8Vec_four
-  dvec4 card_center_mulEquiv)
+open CFSG.RankThree.PartOne.KFU (dvec5 diagU torus6 d8Vec d8Vec_mem_SU d8Comb_four d8Vec_four dvec4)
 open CFSG.RankThree.PartOne.K1320X (su4Emb su4Emb_injective gu5_su4Emb embMat45 eSum45)
 
 variable {G : Type} [Group G]
-
-theorem card_U44 : Nat.card (projSU 4 2 2) = 1018368000 :=
-  CFSG.PGLModel.card_projSU_four_four
 
 theorem center_SU44 : Subgroup.center (↥(SU σ16 4)) = ⊥ := by
   obtain ⟨θ⟩ := U4Lines.nonempty_projSU_mulEquiv_SU 2 (by norm_num)
   have : IsSimpleGroup (projSU 4 2 2) := isSimpleGroup_projSU le_rfl (by norm_num)
   have hZ : Subgroup.center (projSU 4 2 2) = ⊥ :=
-    Sec4.Item434Spor.center_eq_bot_of_simple (by rw [card_U44]; norm_num)
-  have h := card_center_mulEquiv θ
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [PGLModel.card_projSU_four_four]; norm_num)
+  have h := card_center_congr θ
   rw [hZ, Subgroup.card_bot] at h
   exact Subgroup.eq_bot_of_card_eq _ h.symm
 
@@ -91,7 +91,7 @@ theorem lines_U54 [Finite G] {A Z : Subgroup G} (hAe : IsElemAbelian 3 A) (ε : 
       (A ⊓ Z) ⊓ Subgroup.centralizer (V : Set G) = ℓ := by
   intro ℓ hℓ hℓ3
   obtain ⟨Y, hYZ, hFY, hY⟩ := exists_U44_of_model ε hT2
-  have hFe : IsElemAbelian 3 (A ⊓ Z) := isElemAbelian_of_le hAe inf_le_left
+  have hFe : IsElemAbelian 3 (A ⊓ Z) := LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hAe inf_le_left
   obtain ⟨V, hVY, hVe, hV4, hVN, hVC⟩ :=
     U4FourLines.u4FourGroupLines (by norm_num) even_two G Y hY (A ⊓ Z) ℓ hFY hFe hℓ hℓ3
   exact ⟨V, hVY.trans hYZ, hVe, hV4, hVN, hVC⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22SeedE
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_isSeed_of_setting' {k : Type} [Field k] [Finite k] [CharP k 2] {T
       (ψ : CFSG.QuasithinUnique.Setup.Campbell.Ecore G →* Multiplicative (Fin 2 → F)),
       CFSG.QuasithinUnique.Setup.Campbell.IsSeed P ρ
         (CFSG.QuasithinUnique.Setup.Campbell.Ecore G) ψ := by
-  have := CFSG.Adapters.certificate43_holds
+  have := certificate43_holds
   have : (VZ T ⊤).Normal := normal_VZ_top T
   obtain ⟨M, hmin⟩ := h.exists_minParabolic
   have hfam := CFSG.AGLEmbeddingD2.Tits.E23.famI_e23FamGen h.isElemAbelian_VZ hmin

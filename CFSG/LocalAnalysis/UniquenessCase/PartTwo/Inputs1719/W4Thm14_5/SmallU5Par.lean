@@ -96,7 +96,7 @@ theorem nParam_eq_four_of_isU5_two {L P : Subgroup G} (hS : IsU5 ↥L 2) (hPL : 
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_four
       (CFSG.Blueprint.LieModel.statedClassicalModel hS (by decide))
   have hHP : Nat.card ↥(Hinf P) ∣ 53443952640000 :=
-    hcardL ▸ Subgroup.card_dvd_of_le ((uc22p21c_Hinf_le P).trans hPL)
+    hcardL ▸ Subgroup.card_dvd_of_le ((UC22.uc22s209_hinf_le P).trans hPL)
   rcases hN with hS1 | ⟨L₁, L₂, hL₁, -, -, -, hshapes⟩
   · exact eq_four_of_nParamSingle_of_dvd_u54 hS1 hn
       ((Subgroup.card_quotient_dvd_card _).trans hHP)

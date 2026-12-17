@@ -87,7 +87,7 @@ theorem le_of_forall_involution {J L H : Subgroup G} (hJL : J ≤ L)
   have hjH : (j : G) ∈ H := hinv j j.2 (by rw [orderOf_coe]; exact hj2)
   have hqW : q ∈ W.map π := ⟨j, mem_subgroupOf.mpr hjH, hjq⟩
   have htop : W.map π = ⊤ := by
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hLq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hLq
         hW'n.isSubnormal with h | h
     · exact h
     · exact absurd (h hqW) hqc
@@ -103,8 +103,8 @@ theorem le_of_forall_involution {J L H : Subgroup G} (hJL : J ≤ L)
       exact ⟨_, h1, rfl⟩
     have hxe : x = (w : G) * ((w⁻¹ * ⟨x, hx⟩ : ↥J) : G) := by simp
     rw [hxe]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.mp hw))
-      (mem_sup_right ⟨(w⁻¹ * ⟨x, hx⟩).2, hkO⟩)
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mp hw))
+      (Subgroup.mem_sup_right ⟨(w⁻¹ * ⟨x, hx⟩).2, hkO⟩)
   have hodd : Nat.Coprime 2 (Nat.card ↥(J ⊓ oddCoreIn L)) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right) (coprime_card_oddCoreIn L)
   exact le_of_le_sup_of_coprime hJres (inf_le_left.trans hJH) hodd hle

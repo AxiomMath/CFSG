@@ -91,7 +91,7 @@ theorem ambient_description {G : Type*} [Group G] (overgroup : Subgroup G) :
     · rw [hrestriction]
       exact hbad.1
     · intro hquasisimple
-      exact hbad.2 (Components.quasisimple_of_equiv
+      exact hbad.2 (Open.IsQuasisimple.of_mulEquiv
         (component.equivMapOfInjective overgroup.subtype overgroup.subtype_injective)
         hquasisimple)
   · apply sSup_le
@@ -101,7 +101,7 @@ theorem ambient_description {G : Type*} [Group G] (overgroup : Subgroup G) :
     apply le_sSup
     refine ⟨hcomponent, ?_⟩
     intro hquasisimple
-    exact hnotQuasisimple (Components.quasisimple_of_equiv
+    exact hnotQuasisimple (Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hle).symm hquasisimple)
 
 theorem ambient_image_of_central_two_kernel {G H : Type*}

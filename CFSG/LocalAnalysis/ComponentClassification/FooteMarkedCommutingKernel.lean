@@ -175,9 +175,9 @@ theorem odd_normal_centralizer_centralizes_fittingFactors
   have hT : IsPGroup 2 (zpowers b) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb2, pow_one])
   have hDC : Y ≤ centralizer ((zpowers b : Subgroup Q) : Set Q) := by
-    rwa [CFSG.GroupTheory.centralizer_zpowers_eq]
+    rwa [UnbalancedLayer.centralizer_zpowers_eq]
   have hDn : (Y.subgroupOf (centralizer ((zpowers b : Subgroup Q) : Set Q))).Normal := by
-    rwa [CFSG.GroupTheory.centralizer_zpowers_eq]
+    rwa [UnbalancedLayer.centralizer_zpowers_eq]
   have hcomm := SmallLocal.normal_coprime_centralizer_centralizes_prime_core
     Nat.prime_two hT hDC hDn (Nat.coprime_two_left.mpr hYodd)
   exact ⟨odd_normal_centralizer_centralizes_other_components hA hbA hYC hYn hYodd,

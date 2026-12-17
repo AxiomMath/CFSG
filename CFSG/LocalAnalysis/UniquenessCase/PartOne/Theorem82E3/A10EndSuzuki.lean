@@ -83,7 +83,7 @@ private theorem exists_suzukiModel_centerQuotient
   have h3 : ¬ 3 ∣ Nat.card (↥K ⧸ Subgroup.center ↥K) := fun h =>
     hK3 (h.trans (Subgroup.card_quotient_dvd_card (Subgroup.center ↥K)))
   have hnab :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.exists_noncomm_quotient_center_of_quasisimple
+    RankThreeUC.S15.K7145Proof.quotient_center_nonabelian
       hq
   exact hKPSz _ hnab hcat h3
 
@@ -331,33 +331,6 @@ theorem le_of_suzuki_component
         (sup_le inf_le_left hT.le) hJtop
     exact hKJ.trans (sup_le hCM hTM)
 
-omit [Finite G] in
-private lemma map_conj_sq_map_conj {K : Subgroup G} {e : G} (he : e ^ 3 = 1) :
-    (K.map (MulAut.conj (e ^ 2)).toMonoidHom).map (MulAut.conj e).toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have hmul : (MulAut.conj e) * (MulAut.conj (e ^ 2)) = 1 := by
-    rw [← map_mul, show e * e ^ 2 = e ^ 3 by group, he, map_one]
-  have hcomp : (MulAut.conj e).toMonoidHom.comp (MulAut.conj (e ^ 2)).toMonoidHom =
-      MonoidHom.id G := by
-    calc (MulAut.conj e).toMonoidHom.comp (MulAut.conj (e ^ 2)).toMonoidHom
-        = ((MulAut.conj e) * (MulAut.conj (e ^ 2))).toMonoidHom := rfl
-      _ = (1 : MulAut G).toMonoidHom := by rw [hmul]
-      _ = MonoidHom.id G := rfl
-  rw [hcomp]
-  exact Subgroup.map_id K
-
-omit [Finite G] in
-private lemma map_conj_sq_ne {K : Subgroup G} {e : G} (he : e ^ 3 = 1)
-    (hKe : K.map (MulAut.conj e).toMonoidHom ≠ K) :
-    K.map (MulAut.conj (e ^ 2)).toMonoidHom ≠ K := by
-  intro h
-  apply hKe
-  have h1 : K = K.map (MulAut.conj e).toMonoidHom := by
-    calc K = (K.map (MulAut.conj (e ^ 2)).toMonoidHom).map (MulAut.conj e).toMonoidHom :=
-          (map_conj_sq_map_conj (K := K) he).symm
-      _ = K.map (MulAut.conj e).toMonoidHom := by rw [h]
-  exact h1.symm
-
 private theorem diagonal_mem_centralizer {H K K1 K2 : Subgroup G} {e : G}
     (hK : CFSG.GorensteinWalter.IsComponentOf K H)
     (hK1c : CFSG.GorensteinWalter.IsComponentOf K1 H)
@@ -488,7 +461,7 @@ theorem le_of_component_conj_ne {H K M T : Subgroup G} {e : G}
   have hK2c : CFSG.GorensteinWalter.IsComponentOf K2 H :=
     CFSG.Quasithin.Vol2.Ch11.SecS.KF.isComponentOf_map_conj hK he2H
   have hK1ne : K1 ≠ K := by rw [hK1]; exact hKe
-  have hK2ne : K2 ≠ K := by rw [hK2]; exact map_conj_sq_ne he hKe
+  have hK2ne : K2 ≠ K := by rw [hK2]; exact SignalizerFunctorTheorem.Nonsolvable.map_conj_sq_ne_of_ne he hKe
   exact le_of_normal_not_le_center hK.2.2
     (subgroupOf_inf_normal hK hK1c hK2c hK1ne hK2ne hK1 hK2 he hCM) hTK hTM hTZ
 

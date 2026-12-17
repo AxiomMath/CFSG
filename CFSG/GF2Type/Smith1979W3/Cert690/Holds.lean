@@ -4,7 +4,6 @@ public import CFSG.GF2Type.Smith1979W3.Cert690.SoundFE
 public import CFSG.GF2Type.Smith1979W3.Cert690.SoundFAll
 public import CFSG.GF2Type.Smith1979W3.Cert690.SoundP
 public import CFSG.GF2Type.Smith1979W3.Cert690.SoundA
-public import Certificates.Certificate690001
 
 public section
 
@@ -23,16 +22,16 @@ theorem enumCert_a8_of_a8SquareCheck (h : a8SquareCheck () = true) :
   exact enumOK_sound h.1.1.1.1.1.1.1.1
 
 theorem pglFactsProp_holds : PGLFactsProp :=
-  have h := Certificates.certificate690001
+  have h := CertificateChecks.KernelC690.Pgl.pglFactsP
   pglFacts_sound_of (enumCert_pgl_of_pglFactsCheck h).1 (enumCert_pgl_of_pglFactsCheck h).2 h
 
 theorem pglSquareProp_holds :
     PGLSquareProp :=
-  have h := enumCert_pgl_of_pglFactsCheck Certificates.certificate690001
+  have h := enumCert_pgl_of_pglFactsCheck CertificateChecks.KernelC690.Pgl.pglFactsP
   pglSquare_sound_of_cert h.1 h.2
 
 theorem a8SquareProp_holds : A8SquareProp :=
-  a8Square_sound_of_cert (enumCert_a8_of_a8SquareCheck Certificates.certificate690003)
+  a8Square_sound_of_cert (enumCert_a8_of_a8SquareCheck CertificateChecks.KernelC690.SqPass.a8SquareP)
 
 end CFSG.GF2Type.Smith1979W3.Cert690
 

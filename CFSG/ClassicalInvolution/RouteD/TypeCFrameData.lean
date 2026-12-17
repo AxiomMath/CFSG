@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeCLocal
 public import CFSG.ClassicalInvolution.Generic.StepMember
 public import CFSG.ClassicalInvolution.QuaternionStructure.Lifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -256,7 +259,7 @@ variable {p f m : ℕ} [Fact p.Prime] {G : Type} [Group G] {Ω : Set (Subgroup G
   ψ := d.ψ.comp (MulAut.conj g).toMonoidHom
   ker_le := by
     intro x hx
-    refine Models.SymplecticPairs.mem_center_of_conj_mem_center (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have hx' : d.ψ (g * x * g⁻¹) = 1 := MonoidHom.mem_ker.mp hx
     exact d.ker_le (MonoidHom.mem_ker.mpr hx')
   Q₀ := d.Q₀
@@ -308,7 +311,7 @@ theorem locHom_apply {x : G} {H : Type*} [Group H] (θ : H →* G) (h : ∀ a, �
 theorem map_locHom {x : G} {H : Type*} [Group H] (θ : H →* G) (h : ∀ a, θ a ∈ locLayer Ω x)
     (A : Subgroup H) : A.map (locHom Ω x θ h) = locImg Ω x (A.map θ) := by
   unfold locHom locImg
-  rw [← Subgroup.map_map, Models.SymplecticPairs.map_codRestrict_eq]
+  rw [← Subgroup.map_map, map_codRestrict_eq]
 
 theorem range_locHom {x : G} {H : Type*} [Group H] (θ : H →* G) (h : ∀ a, θ a ∈ locLayer Ω x) :
     (locHom Ω x θ h).range = locImg Ω x θ.range := by

@@ -2,6 +2,15 @@ module
 
 public import CFSG.Certificates.Kernel.H9Four.Codes
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Shared.Certificates.Data.H9Four
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -19,7 +28,7 @@ theorem ind_xor (p q : Bool) : ind (p ^^ q) = ind p + ind q := by cases p <;> ca
 theorem ind_inj {p q : Bool} : ind p = ind q ↔ p = q := by cases p <;> cases q <;> decide
 
 theorem bit_eq (v n : ℕ) : bit v n = if v.testBit n then 1 else 0 := by
-  rw [bit, land_eq, shiftRight_eq, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow,
+  rw [bit, raw_land, Nat.shiftRight_eq, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow,
     Nat.testBit_eq_decide_div_mod_eq]
   rcases Nat.mod_two_eq_zero_or_one (v / 2 ^ n) with h | h <;> simp [h]
 
@@ -117,20 +126,6 @@ theorem ptOfCode_zero : ptOfCode 0 = 1 := by
     funext i
     simp
 
-theorem mul_self_pt (p : Pt) : p * p = 1 := by
-  have h : ∀ c : ZMod 2, c + c = 0 := by decide
-  refine Prod.ext ?_ ?_
-  · change Multiplicative.ofAdd (Multiplicative.toAdd p.1 + Multiplicative.toAdd p.1) =
-      Multiplicative.ofAdd 0
-    congr 1
-    funext i
-    exact h _
-  · change Multiplicative.ofAdd (Multiplicative.toAdd p.2 + Multiplicative.toAdd p.2) =
-      Multiplicative.ofAdd 0
-    congr 1
-    funext i
-    exact h _
-
 theorem inv_pt (p : Pt) : p⁻¹ = p := by
   rw [inv_eq_iff_mul_eq_one, mul_self_pt]
 
@@ -180,11 +175,11 @@ theorem testBit_land15 (v n : ℕ) : (v &&& 15).testBit n = (decide (n < 4) && v
     Bool.and_comm]
 
 theorem testBit_colV (x : ℕ) (s : Fin 4) : (colV x).testBit (4 * s.val) = x.testBit s.val := by
-  simp only [colV, lor_eq, shiftLeft_eq, Nat.testBit_or, Nat.testBit_shiftLeft, testBit_bit]
+  simp only [colV, CFSG.raw_lor, CFSG.r_shl, Nat.testBit_or, Nat.testBit_shiftLeft, testBit_bit]
   fin_cases s <;> simp
 
 theorem testBit_gather (z n : ℕ) : (gather z).testBit n = (decide (n < 4) && z.testBit (4 * n)) := by
-  simp only [gather, lor_eq, shiftLeft_eq, Nat.testBit_or, Nat.testBit_shiftLeft, testBit_bit]
+  simp only [gather, CFSG.raw_lor, CFSG.r_shl, Nat.testBit_or, Nat.testBit_shiftLeft, testBit_bit]
   match n with
   | 0 => simp
   | 1 => simp
@@ -198,12 +193,12 @@ theorem actK_bits (t w : ℕ) (r : Fin 4) :
     ind ((actK t w).testBit (4 + r.val)) =
       Multiplicative.toAdd ((decE t).act (ptOfCode w)).2 r := by
   unfold actK
-  simp only [letN_eq]
+  simp only [KS.PK.letN_eq]
   cases hb : Nat.beq (fb t) 1
   · simp only [Elt.act, decE, hb, Bool.false_eq_true, ↓reduceIte, ptOfCode_fst, ptOfCode_snd,
       app_coord, tr_app_coord]
-    simp only [lor_eq, shiftLeft_eq, shiftRight_eq, Nat.testBit_or, Nat.testBit_shiftLeft,
-      land_eq, testBit_land15, testBit_gather]
+    simp only [CFSG.raw_lor, CFSG.r_shl, Nat.shiftRight_eq, Nat.testBit_or, Nat.testBit_shiftLeft,
+      CFSG.raw_land, testBit_land15, testBit_gather]
     refine ⟨?_, ?_⟩
     · have h1 := ind_mul4 (fa t) (colV (w &&& 15)) r 0
       simp only [r.isLt, decide_true, Bool.true_and, show ¬ 4 ≤ r.val by omega, decide_false,
@@ -223,8 +218,8 @@ theorem actK_bits (t w : ℕ) (r : Fin 4) :
       rw [testBit_land15, Nat.testBit_shiftRight, mul_comm]
       simp [s.isLt, Nat.add_comm 4]
   · simp only [Elt.act, decE, hb, ↓reduceIte, ptOfCode_fst, ptOfCode_snd, app_coord, tr_app_coord]
-    simp only [lor_eq, shiftLeft_eq, shiftRight_eq, Nat.testBit_or, Nat.testBit_shiftLeft,
-      land_eq, testBit_land15, testBit_gather]
+    simp only [CFSG.raw_lor, CFSG.r_shl, Nat.shiftRight_eq, Nat.testBit_or, Nat.testBit_shiftLeft,
+      CFSG.raw_land, testBit_land15, testBit_gather]
     refine ⟨?_, ?_⟩
     · have h1 := ind_mul4 (fa t) (colV ((w >>> 4) &&& 15)) r 0
       simp only [r.isLt, decide_true, Bool.true_and, show ¬ 4 ≤ r.val by omega, decide_false,
@@ -246,9 +241,9 @@ theorem actK_bits (t w : ℕ) (r : Fin 4) :
 
 theorem actK_high (t w : ℕ) {n : ℕ} (hn : 8 ≤ n) : (actK t w).testBit n = false := by
   unfold actK
-  simp only [letN_eq]
+  simp only [KS.PK.letN_eq]
   cases Nat.beq (fb t) 1 <;>
-  · simp only [lor_eq, shiftLeft_eq, Nat.testBit_or, Nat.testBit_shiftLeft, land_eq,
+  · simp only [CFSG.raw_lor, CFSG.r_shl, Nat.testBit_or, Nat.testBit_shiftLeft, CFSG.raw_land,
       testBit_land15, testBit_gather]
     simp [show ¬ n < 4 by omega, show ¬ n - 4 < 4 by omega]
 
@@ -290,16 +285,16 @@ theorem testBit_recXor4 (f : ℕ → ℕ) (w : ℕ) :
     (Nat.rec (motive := fun _ => ℕ) (nat_lit 0) (fun s acc => Nat.xor acc (f s)) (nat_lit 4)).testBit w =
       ((((f 0).testBit w ^^ (f 1).testBit w) ^^ (f 2).testBit w) ^^ (f 3).testBit w) := by
   change (Nat.xor (Nat.xor (Nat.xor (Nat.xor 0 (f 0)) (f 1)) (f 2)) (f 3)).testBit w = _
-  simp only [xor_eq, Nat.testBit_xor, Nat.zero_testBit, Bool.false_xor]
+  simp only [CFSG.raw_xor, Nat.testBit_xor, Nat.zero_testBit, Bool.false_xor]
 
 theorem testBit_xorFull (X : ℕ) {w : ℕ} (hw : w < 256) :
     (Nat.xor fullM X).testBit w = !X.testBit w := by
-  rw [xor_eq, Nat.testBit_xor, testBit_fullM, decide_eq_true hw, Bool.true_xor]
+  rw [raw_xor, Nat.testBit_xor, testBit_fullM, decide_eq_true hw, Bool.true_xor]
 
 theorem testBit_lor4 (F0 F1 F2 F3 w : ℕ) :
     (Nat.lor (Nat.lor (Nat.lor (Nat.lor (nat_lit 0) F0) F1) F2) F3).testBit w =
       (((F0.testBit w || F1.testBit w) || F2.testBit w) || F3.testBit w) := by
-  simp only [lor_eq, Nat.testBit_or]
+  simp only [CFSG.raw_lor, Nat.testBit_or]
   rw [Nat.zero_testBit, Bool.false_or]
 
 theorem ind_rowP (row off w : ℕ) (hoff : off ≤ 4) (hw : w < 256) :
@@ -318,11 +313,11 @@ theorem ind_rowP (row off w : ℕ) (hoff : off ≤ 4) (hw : w < 256) :
 theorem testBit_row (a r s : ℕ) (hs : s < 4) :
     (Nat.land (Nat.shiftRight a (Nat.mul (nat_lit 4) r)) (nat_lit 15)).testBit s =
       a.testBit (4 * r + s) := by
-  rw [land_eq, shiftRight_eq, testBit_land15, Nat.testBit_shiftRight]
+  rw [raw_land, Nat.shiftRight_eq, testBit_land15, Nat.testBit_shiftRight]
   simp [hs, Nat.mul_eq]
 
 theorem testBit_colOf (c i s : ℕ) (hs : s < 4) : (colOf c i).testBit s = c.testBit (4 * s + i) := by
-  simp only [colOf, lor_eq, shiftLeft_eq, Nat.testBit_or, Nat.testBit_shiftLeft, testBit_bit,
+  simp only [colOf, CFSG.raw_lor, CFSG.r_shl, Nat.testBit_or, Nat.testBit_shiftLeft, testBit_bit,
     Nat.add_eq]
   interval_cases s <;> simp [Nat.add_comm]
 
@@ -333,7 +328,7 @@ theorem fix_term (t w r : ℕ) (hr : r < 4) (hw : w < 256) :
         (Nat.sub (nat_lit 4) (Nat.mul (nat_lit 4) (fb t)))))).testBit w =
     (((actK t w).testBit r ^^ w.testBit r) || ((actK t w).testBit (4 + r) ^^ w.testBit (4 + r))) := by
   have hb := fb_lt t
-  simp only [lor_eq, xor_eq, Nat.testBit_or, Nat.testBit_xor]
+  simp only [CFSG.raw_lor, CFSG.raw_xor, Nat.testBit_or, Nat.testBit_xor]
   congr 1
   · rw [← ind_inj, ind_xor, ind_xor, testBit_plane_lt r (by omega) w hw,
       ind_rowP _ _ w (by change 4 * fb t ≤ 4; omega) hw, ind_actK1 t w ⟨r, hr⟩, add_comm]
@@ -352,7 +347,7 @@ theorem fix_term (t w r : ℕ) (hr : r < 4) (hw : w < 256) :
 theorem testBit_fixK_actK (t : ℕ) {w : ℕ} (hw : w < 256) :
     (fixK t).testBit w = decide (actK t w = w) := by
   unfold fixK
-  simp only [letN_eq]
+  simp only [KS.PK.letN_eq]
   rw [testBit_xorFull _ hw, testBit_lor4, fix_term t w _ ?_ hw, fix_term t w _ ?_ hw,
     fix_term t w _ ?_ hw, fix_term t w _ ?_ hw]
   rotate_left
@@ -390,7 +385,7 @@ theorem fix_term_high (t r : ℕ) (hr : r < 4) {n : ℕ} (hn : 256 ≤ n) :
       (Nat.xor (plane (Nat.add r (nat_lit 4))) (rowP (colOf (fai t) r)
         (Nat.sub (nat_lit 4) (Nat.mul (nat_lit 4) (fb t)))))).testBit n = false := by
   have hb := fb_lt t
-  simp only [lor_eq, xor_eq, Nat.testBit_or, Nat.testBit_xor]
+  simp only [CFSG.raw_lor, CFSG.raw_xor, Nat.testBit_or, Nat.testBit_xor]
   rw [testBit_plane (by omega), testBit_plane (by change r + 4 < 8; omega),
     testBit_rowP_high _ _ (by change 4 * fb t ≤ 4; omega) hn,
     testBit_rowP_high _ _ (by change 4 - 4 * fb t ≤ 4; omega) hn]
@@ -398,8 +393,8 @@ theorem fix_term_high (t r : ℕ) (hr : r < 4) {n : ℕ} (hn : 256 ≤ n) :
 
 theorem testBit_fixK_high (t : ℕ) {n : ℕ} (hn : 256 ≤ n) : (fixK t).testBit n = false := by
   unfold fixK
-  simp only [letN_eq]
-  rw [xor_eq, Nat.testBit_xor, testBit_fullM, decide_eq_false (by omega), Bool.false_xor,
+  simp only [KS.PK.letN_eq]
+  rw [raw_xor, Nat.testBit_xor, testBit_fullM, decide_eq_false (by omega), Bool.false_xor,
     testBit_lor4, fix_term_high t _ ?_ hn, fix_term_high t _ ?_ hn, fix_term_high t _ ?_ hn,
     fix_term_high t _ ?_ hn]
   · rfl
@@ -418,7 +413,7 @@ theorem testBit_fixAllK (G : List ℕ) {u : ℕ} (hu : u < 256) :
     rw [testBit_fullM, decide_eq_true hu]
   | cons g G ih =>
     change (Nat.land (fixK g) (fixAllK G)).testBit u = _
-    rw [land_eq, Nat.testBit_and, ih, List.all_cons]
+    rw [raw_land, Nat.testBit_and, ih, List.all_cons]
 
 theorem recCount (m : ℕ) (g : ℕ → ℕ) : ∀ n,
     Nat.rec (motive := fun _ => ℕ) (nat_lit 0) (fun w acc => Nat.add acc (bit m (g w))) n =
@@ -574,12 +569,6 @@ theorem spanList_length {L : List Pt} {m : ℕ} {A : Set Pt}
   intro w hw
   rw [Bool.eq_iff_iff, decide_eq_true_iff, hm w hw, mem_spanList, hA]
 
-theorem testBit_one' (u : ℕ) : (1 : ℕ).testBit u = decide (u = 0) := by
-  rcases Nat.eq_zero_or_pos u with rfl | hu
-  · rfl
-  · rw [Nat.testBit_eq_decide_div_mod_eq, Nat.div_eq_of_lt (Nat.one_lt_two_pow hu.ne')]
-    simp [hu.ne']
-
 theorem isMask_one : IsMask 1 ∅ := by
   intro u hu
   rw [testBit_one', decide_eq_true_iff, Subgroup.closure_empty, Subgroup.mem_bot, ← ptOfCode_zero,
@@ -596,7 +585,7 @@ theorem testBit_bfly {s : ℕ} (hs : s < 8) (S : ℕ) {u : ℕ} (hu : u < 256) :
     (bfly s S).testBit u = S.testBit (u ^^^ 2 ^ s) := by
   have hxa : ∀ p q : Bool, (p ^^ (p && q)) = (p && !q) := by decide
   unfold bfly
-  simp only [letN_eq, lor_eq, land_eq, xor_eq, shiftLeft_eq, shiftRight_eq, Nat.one_shiftLeft,
+  simp only [KS.PK.letN_eq, CFSG.raw_lor, CFSG.raw_land, CFSG.raw_xor, CFSG.r_shl, Nat.shiftRight_eq, Nat.one_shiftLeft,
     Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_and, Nat.testBit_shiftRight,
     Nat.testBit_xor, testBit_fullM, testBit_plane hs, hxa]
   rcases bfly_facts s hs u hu with ⟨hb, k3, k4, k5, k6⟩ | ⟨hb, k3, k4⟩
@@ -614,30 +603,13 @@ theorem testBit_bfly {s : ℕ} (hs : s < 8) (S : ℕ) {u : ℕ} (hu : u < 256) :
       · simp [hb, hu, h2]
     · simp [hb, hu, h1]
 
-theorem xor_mod_two_pow (v k : ℕ) :
-    v % 2 ^ (k + 1) = v % 2 ^ k ^^^ (if v.testBit k then 2 ^ k else 0) := by
-  apply Nat.eq_of_testBit_eq
-  intro n
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_xor, Nat.testBit_mod_two_pow]
-  split_ifs with h
-  · rw [Nat.testBit_two_pow]
-    rcases lt_trichotomy n k with hn | rfl | hn
-    · simp [hn, show n < k + 1 by omega, hn.ne']
-    · simp [h]
-    · simp [show ¬ n < k + 1 by omega, show ¬ n < k by omega, show ¬ k = n by omega]
-  · rw [Nat.zero_testBit, Bool.xor_false]
-    rcases lt_trichotomy n k with hn | rfl | hn
-    · simp [hn, show n < k + 1 by omega]
-    · simp [h]
-    · simp [show ¬ n < k + 1 by omega, show ¬ n < k by omega]
-
 theorem testBit_translK_aux (S v : ℕ) : ∀ k ≤ 8, ∀ u < 256,
     (Nat.rec (motive := fun _ => ℕ) S (fun s T => Bool.rec (motive := fun _ => ℕ) T (bfly s T)
       (Nat.beq (bit v s) (nat_lit 1))) k).testBit u = S.testBit (u ^^^ v % 2 ^ k)
   | 0, _, u, _ => by simp [Nat.mod_one]
   | k + 1, hk, u, hu => by
     change (Bool.rec (motive := fun _ => ℕ) _ (bfly k _) (Nat.beq (bit v k) (nat_lit 1))).testBit u = _
-    rw [xor_mod_two_pow]
+    rw [mod_two_pow_succ_xor]
     cases hv : v.testBit k
     · have e : Nat.beq (bit v k) (nat_lit 1) = false := by rw [bit_eq, hv]; rfl
       rw [e]
@@ -667,7 +639,7 @@ theorem isMask_insV {S : ℕ} {A : Set Pt} (hS : IsMask S A) {v : ℕ} (hv : v <
   rw [bit_eq]
   cases h : S.testBit v
   · change (Nat.lor S (translK S v)).testBit u = true ↔ _
-    rw [lor_eq, Nat.testBit_or, Bool.or_eq_true, testBit_translK S hv hu, hS u hu,
+    rw [raw_lor, Nat.testBit_or, Bool.or_eq_true, testBit_translK S hv hu, hS u hu,
       hS _ (Nat.xor_lt_two_pow (n := 8) (by simpa using hu) (by simpa using hv)), ptOfCode_xor]
   · change S.testBit u = true ↔ _
     have hv' := (hS v hv).mp h
@@ -742,9 +714,6 @@ theorem act_mul (e : Elt) (p q : Pt) : e.act (p * q) = e.act p * e.act q := by
     rw [act_mul, mul_inv]
     exact mul_mul_mul_comm _ _ _ _
 
-theorem split_low (u n : ℕ) : u % 2 ^ (n + 1) = u % 2 ^ n ^^^ (if u.testBit n then 2 ^ n else 0) :=
-  xor_mod_two_pow u n
-
 theorem commHom_mem (e : Elt) (H : Subgroup Pt)
     (h : ∀ k < 8, commHom e (ptOfCode (2 ^ k)) ∈ H) (w : Pt) : commHom e w ∈ H := by
   obtain ⟨u, hu, rfl⟩ := exists_code_pt w
@@ -755,7 +724,7 @@ theorem commHom_mem (e : Elt) (H : Subgroup Pt)
       rw [Nat.pow_zero, Nat.mod_one, ptOfCode_zero, map_one]
       exact H.one_mem
     | succ n ih =>
-      rw [split_low, ptOfCode_xor, map_mul]
+      rw [mod_two_pow_succ_xor, ptOfCode_xor, map_mul]
       refine H.mul_mem (ih (by omega)) ?_
       split_ifs
       · exact h n (by omega)
@@ -793,7 +762,7 @@ theorem isMask_spanCols :∀ X : List ℕ, IsMask (spanCols X) (colsOf X)
     have e0 : spanCols (v :: X) = letN (eltX v) (fun t => Nat.rec (motive := fun _ => ℕ)
         (spanCols X) (fun k S2 => letN (Nat.shiftLeft (nat_lit 1) k) fun e =>
           insV S2 (Nat.xor (actK t e) e)) (nat_lit 8)) := rfl
-    rw [e0, letN_eq]
+    rw [e0, KS.PK.letN_eq]
     have inner : ∀ n ≤ 8, IsMask (Nat.rec (motive := fun _ => ℕ) (spanCols X)
         (fun k S2 => letN (Nat.shiftLeft (nat_lit 1) k) fun e =>
           insV S2 (Nat.xor (actK (eltX v) e) e)) n)
@@ -809,7 +778,7 @@ theorem isMask_spanCols :∀ X : List ℕ, IsMask (spanCols X) (colsOf X)
         exact ih
       | succ n ihn =>
         change IsMask (letN (Nat.shiftLeft (nat_lit 1) n) fun e => insV _ (Nat.xor (actK (eltX v) e) e)) _
-        rw [letN_eq, shiftLeft_eq, Nat.one_shiftLeft, xor_eq]
+        rw [KS.PK.letN_eq, r_shl, Nat.one_shiftLeft, raw_xor]
         have e : colsOf X ∪ {p | ∃ k < n + 1, p = commHom (decE (eltX v)) (ptOfCode (2 ^ k))} =
             insert (ptOfCode (actK (eltX v) (2 ^ n) ^^^ 2 ^ n))
               (colsOf X ∪ {p | ∃ k < n, p = commHom (decE (eltX v)) (ptOfCode (2 ^ k))}) := by
@@ -863,22 +832,6 @@ theorem closure_commPts (X : List ℕ) :
     · exact List.mem_map.mpr ⟨eltX v, List.mem_map_of_mem hv, rfl⟩
     · exact List.mem_map.mpr ⟨_, mem_allPts _, rfl⟩
 
-theorem all_congr' {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    rw [List.all_cons, List.all_cons, h x List.mem_cons_self,
-      ih fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
-theorem any_congr' {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.any f = l.any g := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    rw [List.any_cons, List.any_cons, h x List.mem_cons_self,
-      ih fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
 theorem fixed_beq (t : ℕ) {w : ℕ} (hw : w < 256) :
     ((decE t).act (ptOfCode w) == ptOfCode w) = (fixK t).testBit w := by
   rw [testBit_fixK t hw, beq_eq_decide]
@@ -888,14 +841,14 @@ theorem fixPts_length (G : List ℕ) : (fixPts (G.map decE)).length = pop256 (fi
   apply len_filter_allPts
   intro w hw
   rw [testBit_fixAllK G hw, List.all_map]
-  exact all_congr' fun g _ => fixed_beq g hw
+  exact all_eq_of fun g _ => fixed_beq g hw
 
 theorem mem_fixPts {G : List ℕ} {w : ℕ} (hw : w < 256) :
     ptOfCode w ∈ fixPts (G.map decE) ↔ (fixAllK G).testBit w = true := by
   have hall : ((G.map decE).all fun g => g.act (ptOfCode w) == ptOfCode w) =
       G.all fun g => (fixK g).testBit w := by
     rw [List.all_map]
-    exact all_congr' fun g _ => fixed_beq g hw
+    exact all_eq_of fun g _ => fixed_beq g hw
   rw [fixPts, List.mem_filter, testBit_fixAllK G hw, hall]
   simp [mem_allPts]
 
@@ -957,7 +910,7 @@ theorem testBit_recLorL (f : ℕ → ℕ) (w : ℕ) : ∀ L : List ℕ,
   | x :: L => by
     change (Nat.lor (List.rec (motive := fun _ => ℕ) (nat_lit 0) (fun x _ acc => Nat.lor acc (f x)) L)
       (f x)).testBit w = _
-    rw [lor_eq, Nat.testBit_or, testBit_recLorL f w L, List.any_cons, Bool.or_comm]
+    rw [raw_lor, Nat.testBit_or, testBit_recLorL f w L, List.any_cons, Bool.or_comm]
 
 theorem testBit_boolRec (M : ℕ) (c : Bool) (w : ℕ) :
     (Bool.rec (motive := fun _ => ℕ) (nat_lit 0) M c).testBit w = (c && M.testBit w) := by
@@ -970,17 +923,17 @@ theorem testBit_gam2K (X : List ℕ) (w : ℕ) : (gam2K X).testBit w = X.any fun
       ((maskX v).testBit w && (maskX u).testBit w) := by
   unfold gam2K
   rw [testBit_recLorL]
-  refine any_congr' fun v _ => ?_
+  refine KTabPack.any_congr_mem fun v _ => ?_
   rw [testBit_recLorL]
-  refine any_congr' fun u _ => ?_
-  rw [testBit_boolRec, land_eq, Nat.testBit_and]
+  refine KTabPack.any_congr_mem fun u _ => ?_
+  rw [testBit_boolRec, raw_land, Nat.testBit_and]
   simp only [andB_eq, notB_eq]
 
 theorem testBit_gam3K (X : List ℕ) (w : ℕ) : (gam3K X).testBit w = X.any fun v =>
     (!(Nat.beq (eltX v) oneE) && (maskX v).testBit w) := by
   unfold gam3K
   rw [testBit_recLorL]
-  refine any_congr' fun v _ => ?_
+  refine KTabPack.any_congr_mem fun v _ => ?_
   cases Nat.beq (eltX v) oneE
   · rfl
   · exact Nat.zero_testBit w

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExcTwE6
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6Center
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,22 +20,9 @@ section Param
 
 variable {K : Type} [Field K] [Finite K] {σ : K →+* K} {q : ℕ}
 
-theorem pow_three_mem_torus₀ (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2) (hσ : ∀ c, σ c = c ^ q)
-    {b : Fin 6 → Kˣ} (hb : b ∈ compat σ) : b ^ 3 ∈ torus₀ σ := by
-  obtain ⟨x, hx⟩ := exists_mul_edge_inv_mem hq hK hσ hb
-  have h3 : b ^ 3 = (b * (edge σ x)⁻¹) ^ 3 * edge σ (x ^ 3) := by
-    rw [map_pow, mul_pow, inv_pow, inv_mul_cancel_right]
-  rw [h3]
-  exact mul_mem (pow_mem hx 3) (edge_pow_three_mem (sigma_sigma hK hσ) x)
-
-theorem pow_sq_card_eq (hK : Nat.card K = q ^ 2) (x : K) : x ^ (q ^ 2) = x := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [← hK, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card x
-
 theorem edge_mem_torus₀_of_fixed (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2) (hσ : ∀ c, σ c = c ^ q)
     {c : Kˣ} (hc : σ (c : K) = c) : edge σ c ∈ torus₀ σ := by
-  have hσσ := sigma_sigma hK hσ
+  have hσσ := LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card hK hσ
   have hμ : ((((c ^ 3)⁻¹ : Kˣ) : K)) ^ q = (((c ^ 3)⁻¹ : Kˣ) : K) := by
     rw [← hσ]
     simp [hc]
@@ -86,7 +75,7 @@ theorem edge_mem_torus₀_of_not_dvd (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2)
         ← pow_succ']
     simp only [Units.val_pow_eq_pow_val, map_pow, h1]
   have h1 := edge_mem_torus₀_of_fixed hq hK hσ hfix
-  have h2 : edge σ ((x ^ m) ^ 3) ∈ torus₀ σ := edge_pow_three_mem (sigma_sigma hK hσ) (x ^ m)
+  have h2 : edge σ ((x ^ m) ^ 3) ∈ torus₀ σ := edge_pow_three_mem (LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card hK hσ) (x ^ m)
   have e : x = (x ^ (q + 1)) ^ k * ((x ^ m) ^ 3)⁻¹ := by
     rw [← pow_mul, ← pow_mul, mul_comm (q + 1) k, hkm, pow_succ, mul_comm m 3]
     group
@@ -98,14 +87,6 @@ theorem mem_torus₀_of_not_dvd (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2) (hσ : 
   obtain ⟨x, hx⟩ := exists_mul_edge_inv_mem hq hK hσ hb
   have h := mul_mem hx (edge_mem_torus₀_of_not_dvd hq hK hσ h3 x)
   rwa [inv_mul_cancel_right] at h
-
-theorem card_galoisField_two_mul (f : ℕ) (hf : 1 ≤ f) :
-    Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 := by
-  rw [GaloisField.card 2 (2 * f) (by omega), ← pow_mul, mul_comm]
-
-theorem two_le_two_pow {f : ℕ} (hf : 1 ≤ f) : 2 ≤ 2 ^ f := by
-  have := Nat.one_lt_two_pow (n := f) (by omega)
-  omega
 
 end Param
 
@@ -119,7 +100,7 @@ theorem compatParamAut_pow_three_mem (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2)
       (MulAut.conj : ↥(graphFixedRootGroup TwistTag.E6 K σ) →*
         MulAut ↥(graphFixedRootGroup TwistTag.E6 K σ)).range := by
   rw [← map_pow]
-  exact RootCentExc.compatParamAut_mem_range_of_mem_torus σ (pow_three_mem_torus₀ hq hK hσ b.2)
+  exact RootCentExc.compatParamAut_mem_range_of_mem_torus σ (TableB.TwE6.cube_mem_torus₀ hq hK hσ b.2)
 
 theorem compatParamAut_mem_of_not_dvd (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2)
     (hσ : ∀ c, σ c = c ^ q) (h3 : ¬ 3 ∣ q + 1) (b : ↥(compat σ)) :
@@ -139,7 +120,7 @@ theorem mem_range_conj_of_mem_twInndiag (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2)
       MulAut ↥(graphFixedRootGroup TwistTag.E6 K σ)).range := by
   set I := (MulAut.conj : ↥(graphFixedRootGroup TwistTag.E6 K σ) →*
     MulAut ↥(graphFixedRootGroup TwistTag.E6 K σ)).range with hI
-  have : I.Normal := RootCentExc.normal_range_mulAutConj
+  have : I.Normal := mulAut_conj_range_normal
   have hαm : QuotientGroup.mk' I α ∈ (RootCentExc.compatParamAut σ).range.map
       (QuotientGroup.mk' I) := by
     have h1 : QuotientGroup.mk' I α ∈ (I ⊔ (RootCentExc.compatParamAut σ).range).map
@@ -169,8 +150,8 @@ section Inputs
 
 theorem ggTwE6InndiagOrdPInnerInput_holds : GGTwE6InndiagOrdPInnerInput := by
   intro f p hf hp _ h3 α hα hαp
-  refine TwE6Toral.mem_range_conj_of_mem_twInndiag (TwE6Toral.two_le_two_pow hf)
-    (TwE6Toral.card_galoisField_two_mul f hf) (frobQ_apply 2 f) hp ?_ hα hαp
+  refine TwE6Toral.mem_range_conj_of_mem_twInndiag (two_le_two_pow hf)
+    (LieKnownR2.ExcPos.excU7Cover_card_field f hf) (frobQ_apply 2 f) hp ?_ hα hαp
   by_cases hp3 : p = 3
   · exact Or.inr fun h => h3 ⟨hp3, h⟩
   · exact Or.inl hp3
@@ -179,7 +160,7 @@ theorem ggTwE6CenterTrivialInput_holds : GGTwE6CenterTrivialInput := by
   intro f hf h3
   obtain ⟨hcard, -⟩ := CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed.card_center_fixedGroup
     (k := GaloisField 2 (2 * f)) (θ := frobQ 2 f) (q := 2 ^ f)
-    (TwE6Toral.card_galoisField_two_mul f hf) (frobQ_apply 2 f)
+    (LieKnownR2.ExcPos.excU7Cover_card_field f hf) (frobQ_apply 2 f)
   rw [Nat.Coprime.gcd_eq_one ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3)] at hcard
   exact Subgroup.card_eq_one.mp hcard
 

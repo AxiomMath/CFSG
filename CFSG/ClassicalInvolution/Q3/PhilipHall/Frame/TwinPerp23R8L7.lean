@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ClsOut
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLT237
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZO2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,18 +38,6 @@ section L7
 
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
   {K' W : Subgroup Y} {u e g : Y}
-
-theorem eq_one_of_odd_orderOf_of_isPGroup {Q : Type*} [Group Q] {P : Subgroup Q} (hP : IsPGroup 2 P)
-    {q : Q} (hq : q ∈ P) (hodd : Odd (orderOf q)) : q = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨q, hq⟩
-  have h1 : q ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h1)
-  rcases j with _ | j
-  · exact orderOf_eq_one_iff.mp (by simpa using hj)
-  · rw [hj] at hodd
-    exact absurd hodd (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero j⟩))
 
 theorem map_piC_sylow_eq {C P J : Subgroup Y} (hP : IsSylow2In P J) (hJC : J ≤ C)
     (h2 : IsPGroup 2 ↥((J.subgroupOf C).map (F7I.piC C))) :
@@ -118,7 +108,7 @@ theorem p23_comm_twins_of_odd (hc : P23Cfg n Y R S t K' W u e g)
       refine Odd.of_dvd_nat ?_ (orderOf_map_dvd (F7I.piC C) _)
       rw [← Subgroup.orderOf_coe]
       simpa [hcw] using hodd
-    have hq1 := eq_one_of_odd_orderOf_of_isPGroup hT2 hqT hqodd
+    have hq1 := eq_one_of_odd_of_mem hT2 hqT hqodd
     rw [hqeq] at hq1
     calc F7I.piC C c * F7I.piC C ⟨x, hxC⟩
         = (F7I.piC C c * F7I.piC C ⟨x, hxC⟩ * (F7I.piC C c)⁻¹ * (F7I.piC C ⟨x, hxC⟩)⁻¹) *
@@ -172,7 +162,7 @@ theorem p23_mOrb_of_sec (hc : P23Cfg n Y R S t K' W u e g) {H P₀ P₀' : Subgr
   have htH : t ∈ H := hP₀H htP
   have hNodd : Odd (Nat.card ↥(oddCoreOf H)) := oddCoreOf_odd_natCard H
   have hab : t⁻¹ * (w * t * w⁻¹) ∈ oddCoreOf H := by
-    have h := T7R.conj_mem_oddCoreOf (H.inv_mem htH) (h₁ t htP)
+    have h := conj_mem_oddCoreOf (H.inv_mem htH) (h₁ t htP)
     rwa [show t⁻¹ * (w * t * w⁻¹ * t⁻¹) * t⁻¹⁻¹ = t⁻¹ * (w * t * w⁻¹) by group] at h
   have hwt2 : (w * t * w⁻¹) * (w * t * w⁻¹) = 1 := by
     calc (w * t * w⁻¹) * (w * t * w⁻¹) = w * (t * t) * w⁻¹ := by group
@@ -183,7 +173,7 @@ theorem p23_mOrb_of_sec (hc : P23Cfg n Y R S t K' W u e g) {H P₀ P₀' : Subgr
     calc v * w * t = v * (w * t * w⁻¹) * v⁻¹ * (v * w) := by group
       _ = t * (v * w) := by rw [← hvt]
   have hb1 : f⁻¹ * ((v * w) * e * (v * w)⁻¹) ∈ oddCoreOf H := by
-    have h4 := T7R.conj_mem_oddCoreOf (H.inv_mem hfH) hv
+    have h4 := conj_mem_oddCoreOf (H.inv_mem hfH) hv
     have h5 := (oddCoreOf H).inv_mem h₃
     have h6 := (oddCoreOf H).inv_mem hv
     have h7 := (oddCoreOf H).mul_mem ((oddCoreOf H).mul_mem h4 h5) h6
@@ -205,7 +195,7 @@ theorem p23_mOrb_of_sec (hc : P23Cfg n Y R S t K' W u e g) {H P₀ P₀' : Subgr
   have hcomm₁ : ∀ x ∈ H, w * x * w⁻¹ * x⁻¹ ∈ oddCoreOf H →
       (v' * (v * w)) * x * (v' * (v * w))⁻¹ * x⁻¹ ∈ oddCoreOf H := by
     intro x hx hwx
-    have h8 := T7R.conj_mem_oddCoreOf hx ((oddCoreOf H).inv_mem hvv)
+    have h8 := conj_mem_oddCoreOf hx ((oddCoreOf H).inv_mem hvv)
     have h9 := (oddCoreOf H).mul_mem ((oddCoreOf H).mul_mem hvv hwx) h8
     rwa [show v' * v * (w * x * w⁻¹ * x⁻¹) * (x * (v' * v)⁻¹ * x⁻¹) =
       (v' * (v * w)) * x * (v' * (v * w))⁻¹ * x⁻¹ by group] at h9
@@ -234,8 +224,8 @@ theorem p23E8OL7_of_sec (h : P23E8L7Sec n) : P23E8OL7 n := by
     rw [hfm]
     exact (Subgroup.mem_normalizer_iff.mp hm.2 e).mp hZd.he
   exact p23_mOrb_of_sec hc hP₀ hP₀'
-    (LemL.le_rLayerSub_of_mem (mem_RSet_of_isSylow2In hK₀ hP₀) hP₀V)
-    (LemL.le_rLayerSub_of_mem (mem_RSet_of_isSylow2In hK'Ω hP₀') hP₀'V)
+    (F7C.le_rLayerSub (mem_RSet_of_isSylow2In hK₀ hP₀) hP₀V)
+    (F7C.le_rLayerSub (mem_RSet_of_isSylow2In hK'Ω hP₀') hP₀'V)
     (hZd.sq e hZd.he) (hZd.sq f hfZ) (hZd.le_t hZd.he) (hZd.le_t hfZ) hfX h₁ h₂ h₃
 
 end L7

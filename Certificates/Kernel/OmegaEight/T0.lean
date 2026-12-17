@@ -1,10 +1,12 @@
 module
 
-public import CFSG.Certificates.Kernel.O8T0Sound
 public import Certificates.Kernel.OmegaEight.Chain
 public import Certificates.Kernel.OmegaEight.T0Checks
 import Certificates.Kernel.OmegaEight.Forms
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainShapeBData
+import CFSG.Certificates.Kernel.O8T0Proved
+public import CFSG.Certificates.Kernel.O8T0Defs
+import CFSG.Shared.Certificates.Kernel.O8SoundDefs
 
 public section
 
@@ -12,10 +14,6 @@ namespace CertificateChecks.KernelO8
 
 open CFSG.KC.O8 CFSG.EvenSmallLie.OmegaEight CFSG.EvenSmallLie.OmegaEight.Stage1
   CFSG.EvenSmallLie.OmegaEight.Chain CFSG.KLie.CT CFSG.KC.Loop
-
-theorem bindGP : ∀ s < 6, genRows .plus s = decR (mat GPlus s) := by
-  intro s hs
-  interval_cases s <;> rfl
 
 theorem bindCP : ∀ s < 6, c0Rows .plus s = decR (mat CPlus s) := by
   intro s hs
@@ -48,12 +46,12 @@ theorem commCheck_eq :
 theorem cert3494 :
     (wordsCheck = true) ∧ (uIdxCheck = true) ∧ (e0Check = true) ∧ (t0Check = true) := by
   rw [wordsCheck_eq, t0Check_eq]
-  exact ⟨words_sound bindLP bindGP bindW kWords, uIdx_sound bindLP bindUP kUIdx,
-    e0_sound bindLP kE0, t0_sound bindLP bindGP bindCP bindW kWords kDistP kMtP kT0⟩
+  exact ⟨CFSG.KC.O8.words_sound_proved bindLP gP bindW kWords, CFSG.KC.O8.uIdx_sound_proved bindLP bindUP kUIdx,
+    CFSG.KC.O8.e0_sound_proved bindLP kE0, CFSG.KC.O8.t0_sound_proved bindLP gP bindCP bindW kWords kDistP kMtP kT0⟩
 
 theorem cert3495 : commCheck = true := by
   rw [commCheck_eq]
-  exact comm_sound bindLP bindGP bindCP bindW kWords kDistP kMtP kComm
+  exact CFSG.KC.O8.comm_sound_proved bindLP gP bindCP bindW kWords kDistP kMtP kComm
 
 end CertificateChecks.KernelO8
 

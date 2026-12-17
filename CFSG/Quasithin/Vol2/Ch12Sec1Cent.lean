@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.HPair
 public import CFSG.Quasithin.Background.HSL
 public import CFSG.Quasithin.Background.InternalSecIso
 public import CFSG.Quasithin.Vol2.Ch11SecA03Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -13,16 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Quasithin.H
 open scoped IsMulCommutative Matrix
 
 namespace Sec121
-
-theorem eq_zero_or_eq_one_of_card_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
-    (c : F) : c = 0 ∨ c = 1 := by
-  have := Fintype.ofFinite F
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hF] at h
-  have h2 : c * (c - 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp h2 with h3 | h3
-  · exact Or.inl h3
-  · exact Or.inr (sub_eq_zero.mp h3)
 
 theorem endo_natural {X : Type*} [CommGroup X] {K : Subgroup (MulAut X)} {n : ℕ} (hn : 2 ≤ n)
     (hnat : BinaryNaturalSL K ⊤ ⊥ n 1) (f : X →* X)
@@ -56,7 +49,7 @@ theorem endo_natural {X : Type*} [CommGroup X] {K : Subgroup (MulAut X)} {n : �
       congrArg Multiplicative.toAdd (he γ' y)
     rw [← h1, hg0, hf _ (π γ').2, h1, hg0]
   obtain ⟨c, hc⟩ := hasScalarCommutant_statedSL (K := F) hn g hg
-  rcases eq_zero_or_eq_one_of_card_two (by rw [hF, pow_one]) c with rfl | rfl
+  rcases eq_zero_or_one_of_card_two (by rw [hF, pow_one]) c with rfl | rfl
   · left
     intro x
     have h1 := hc (Multiplicative.toAdd (e x))
@@ -83,19 +76,19 @@ theorem isXSectionIso₂_of_isoMod {L V V₁ V₂ : Subgroup G} [IsMulCommutativ
   refine CFSG.Quasithin.Vol2.Ch11.SecA.isXSectionIso₂_of_equiv ((j₁.symm.trans e).trans j₂)
     fun x hx a ha => ?_
   have hlΛ : conjAct V ⟨x, hLV hx⟩ ∈ autOn L V :=
-    Setup.mem_autOn_iff.mpr ⟨⟨x, hLV hx⟩, hx, rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨x, hLV hx⟩, hx, rfl⟩
   have hlw : conjAct V ⟨x, hLV hx⟩ (j₁.symm a : ↥V) ∈ V₁.subgroupOf V := by
-    rw [Subgroup.mem_subgroupOf, Setup.coe_conjAct_apply]
+    rw [Subgroup.mem_subgroupOf, F95gens_conjAct_apply]
     exact ha
   have h1 : j₁.symm ⟨x * (a : G) * x⁻¹, ha⟩ = ⟨conjAct V ⟨x, hLV hx⟩ (j₁.symm a : ↥V), hlw⟩ := by
     apply Subtype.ext
     apply Subtype.ext
-    rw [Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     rfl
   have h2 := he _ hlΛ (j₁.symm a) hlw
   change ((e (j₁.symm ⟨x * (a : G) * x⁻¹, ha⟩) : ↥V) : G) =
     x * ((e (j₁.symm a) : ↥V) : G) * x⁻¹
-  rw [h1, h2, Setup.coe_conjAct_apply]
+  rw [h1, h2, F95gens_conjAct_apply]
 
 theorem eq_self_of_map_eq {L V W : Subgroup G} [IsMulCommutative ↥V] [IsMulCommutative ↥W]
     {n : ℕ} (hn : 2 ≤ n) (hWV : W ≤ V) (hLV : L ≤ Subgroup.normalizer (V : Set G))
@@ -122,17 +115,17 @@ theorem eq_self_of_map_eq {L V W : Subgroup G} [IsMulCommutative ↥V] [IsMulCom
         rfl }
   have hf : ∀ k ∈ autOn L W, ∀ w, f ((k : MulAut ↥W) w) = (k : MulAut ↥W) (f w) := by
     intro k hk w
-    obtain ⟨g, hgL, rfl⟩ := Setup.mem_autOn_iff.mp hk
+    obtain ⟨g, hgL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hk
     have hgΛ : conjAct V ⟨g, hLV hgL⟩ ∈ autOn L V :=
-      Setup.mem_autOn_iff.mpr ⟨⟨g, hLV hgL⟩, hgL, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨g, hLV hgL⟩, hgL, rfl⟩
     have h1 : (⟨((conjAct W g w : ↥W) : G), hWV (conjAct W g w).2⟩ : ↥V) =
         conjAct V ⟨g, hLV hgL⟩ ⟨w, hWV w.2⟩ := by
       apply Subtype.ext
-      rw [Setup.coe_conjAct_apply, Setup.coe_conjAct_apply]
+      rw [F95gens_conjAct_apply, F95gens_conjAct_apply]
     apply Subtype.ext
     change ((c ⟨_, hWV (conjAct W g w).2⟩ : ↥V) : G) = _
-    rw [h1, ← MulAut.mul_apply, hc _ hgΛ, MulAut.mul_apply, Setup.coe_conjAct_apply,
-      Setup.coe_conjAct_apply]
+    rw [h1, ← MulAut.mul_apply, hc _ hgΛ, MulAut.mul_apply, F95gens_conjAct_apply,
+      F95gens_conjAct_apply]
     rfl
   rcases endo_natural hn hnat f hf with h | h
   · exfalso

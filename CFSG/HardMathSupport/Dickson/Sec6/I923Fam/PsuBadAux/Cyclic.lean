@@ -2,18 +2,13 @@ module
 
 public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.Algebra.Group.Equiv.TypeTags
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.Sec6.I923
 
 open CFSG CFSG.Open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.RankThree.PerfectCover
-
-theorem isCyclic_prod_of_subsingleton {A B : Type*} [Group A] [Group B] [IsCyclic A]
-    [Subsingleton B] : IsCyclic (A × B) := by
-  have : Unique B := ⟨⟨1⟩, fun b => Subsingleton.elim _ _⟩
-  exact isCyclic_of_surjective (MulEquiv.prodUnique (M := A) (N := B)).symm.toMonoidHom
-    (MulEquiv.prodUnique (M := A) (N := B)).symm.surjective
 
 theorem exceptionalOrders_psu_eq {n p f : ℕ} (h1 : ¬(n = 4 ∧ p = 2 ∧ f = 1))
     (h2 : ¬(n = 6 ∧ p = 2 ∧ f = 1)) (h3 : ¬(n = 4 ∧ p = 3 ∧ f = 1)) :

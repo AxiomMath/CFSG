@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem polar_quadTri (a : K) (x y : Fin 3 → K) :
 theorem nondegenerate_polarBilin_quadTri (hK : ringChar K ≠ 2) (h3 : (3 : K) ≠ 0) {a : K}
     (ha : a ≠ 0) : (polarBilin (quadTri K a)).Nondegenerate := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  refine nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   have e0 := hv (Pi.single 0 1)
   have e1 := hv (Pi.single 1 1)
   have e2 := hv (Pi.single 2 1)

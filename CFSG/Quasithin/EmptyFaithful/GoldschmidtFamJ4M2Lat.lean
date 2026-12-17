@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Id
+import Certificates.Kernel.J4M2.C4202Glue
 
 public section
 
@@ -53,14 +54,14 @@ theorem presI5_iff (σ : Equiv.Perm (Fin 77)) : presI5 (RN.enc σ) = true ↔ σ
 
 theorem chkT_closed :
     closedH (tPerms.map RN.enc) (elts RN.enc 64 tPerms) = true := by
-  have h := chkT_true
+  have h := CertificateChecks.KernelJ4M2.chkT_k
   unfold chkT at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, -⟩, -⟩, -⟩ := h
   exact h1
 
 theorem chkT_size : (elts RN.enc 64 tPerms).size = 256 := by
-  have h := chkT_true
+  have h := CertificateChecks.KernelJ4M2.chkT_k
   unfold chkT at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨-, h2⟩, -⟩, -⟩ := h
@@ -68,7 +69,7 @@ theorem chkT_size : (elts RN.enc 64 tPerms).size = 256 := by
 
 theorem chkT_tGens :
     ∀ g ∈ tGens, (elts RN.enc 64 tPerms).contains (phiRN g) = true := by
-  have h := chkT_true
+  have h := CertificateChecks.KernelJ4M2.chkT_k
   unfold chkT at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨-, h4⟩ := h
@@ -86,7 +87,7 @@ theorem card_Tbar : Nat.card ↥Tbar = 256 := by
 
 theorem chkClass_p0 {g : Equiv.Perm (Fin 77)}
     (hg : g ∈ p0Perms) : g ∈ Stab0 ∧ g ∈ StabI5 := by
-  have h := chkClass_true
+  have h := CertificateChecks.KernelJ4M2.chkClass_k
   unfold chkClass at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨-, h2⟩ := h
@@ -168,7 +169,7 @@ theorem le_of_forall_Phi_mem
     (hMcard : Nat.card ↥Mbar = 887040) {Y S : Subgroup (Equiv.Perm (Fin 77))} (hT : Tbar ≤ Y)
     (hM : Y ≤ Mbar) (hTS : Tbar ≤ S)
     (hYS : ∀ x : ↥NativeSporadic.M22, Phi x ∈ Y → Phi x ∈ S) : Y ≤ S := by
-  obtain ⟨t, htT, htn⟩ := IsConcreteLE.not_le_iff_exists.1 Tbar_not_le_MbarP
+  obtain ⟨t, htT, htn⟩ := not_le_iff_exists_mem_notMem.1 Tbar_not_le_MbarP
   intro y hy
   rcases mem_MbarP_or_mul_inv_mem hMcard (Tbar_le_Mbar htT) htn (hM hy) with hyP | hyP
   · rw [← range_Phi] at hyP
@@ -233,7 +234,7 @@ theorem Phi_mem_StabI5_of_presI5 {g : Equiv.Perm (Fin 22)}
 theorem chkClass_members {j : ℕ} (hj : j < 6) (hj4 : j ≠ 4) :
     (∀ g ∈ members.getD j [], fix0 (phiRN g) = true) ∨
       (∀ g ∈ members.getD j [], presI5 (phiRN g) = true) := by
-  have h := chkClass_true
+  have h := CertificateChecks.KernelJ4M2.chkClass_k
   unfold chkClass at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h1, -⟩ := h

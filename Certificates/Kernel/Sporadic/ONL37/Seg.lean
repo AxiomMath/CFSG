@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Sporadic.ONL37.Defs
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.NatVal
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 set_option maxRecDepth 400000
 set_option maxHeartbeats 0
@@ -12,15 +13,9 @@ public section
 
 namespace CertificateChecks.KernelSpor.ONL37
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Enum.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem wordK_cons' (mul : Nat → Nat → Nat) (L : Int → Nat) (z : Int) (u : List Int) (acc : Nat) :
     CFSG.KS.ONC.wordK mul L (z :: u) acc = CFSG.KS.ONC.wordK mul L u (mul acc (L z)) :=
-  strictN_eq' (mul acc (L z)) _
+  CFSG.KS.QMdlK.strictN_q (mul acc (L z)) _
 
 theorem wordK_append' (mul : Nat → Nat → Nat) (L : Int → Nat) (u v : List Int) :
     ∀ acc, CFSG.KS.ONC.wordK mul L (u ++ v) acc =
@@ -77,7 +72,7 @@ theorem chunkA_of {CS0 DS0 L0 H0 CM0 RM0 ONE0 : Nat} {bat : Nat → Nat → (Nat
       true) :
     chunkA CS0 DS0 L0 H0 CM0 RM0 ONE0 bat m3 FA FB w pre post = true := by
   unfold chunkA
-  simp only [strictB_eq']
+  simp only [CFSG.KS.PackFld.strictB_eqP]
   rw [Nat.eq_of_beq_eq_true hA, Nat.eq_of_beq_eq_true hB, Nat.eq_of_beq_eq_true hBI, ha, hb, hw]
 
 theorem chunkK_of {FA FB : Nat → Nat} {w : List Int} {pre post A B BI : Nat}

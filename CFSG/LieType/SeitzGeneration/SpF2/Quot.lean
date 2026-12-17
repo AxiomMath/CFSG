@@ -59,10 +59,6 @@ theorem Frame.decomp (h : Frame e f r₀) {z : Fin r ⊕ Fin r → K} (hz : z �
   obtain ⟨α, β, ρ, rfl⟩ := Submodule.mem_span_triple.mp hz
   exact ⟨ρ, by rw [h.comb_f, h.e_comb]⟩
 
-private theorem spEnd_inv_apply_spEnd (g : StatedSp r K) (y : Fin r ⊕ Fin r → K) :
-    spEnd g⁻¹ (spEnd g y) = y := by
-  rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
-
 @[expose] noncomputable def tripleStab (e f r₀ : Fin r ⊕ Fin r → K) : Subgroup (StatedSp r K) where
   carrier := {g | spEnd g r₀ = r₀ ∧ (tripleSpan e f r₀).map (spEnd g) = tripleSpan e f r₀}
   mul_mem' := by

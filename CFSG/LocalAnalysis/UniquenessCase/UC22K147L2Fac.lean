@@ -4,6 +4,12 @@ public import CFSG.RankThree.GF2n.Stroth80.SL2KDescent
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Small
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesOuterCore
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -12,11 +18,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.K147L2Fac
 open CFSG.QuasithinUnique.Setup.SL2Modules CFSG.RankThree.GF2n.Stroth80.SL2Descent
 open CFSG.Quasithin.B45L2
 open scoped MatrixGroups
-
-theorem pow_two_pow_mod {F : Type*} [Field F] [Fintype F] {n : ℕ} (hF : Fintype.card F = 2 ^ n)
-    (x : F) (k : ℕ) : x ^ 2 ^ k = x ^ 2 ^ (k % n) := by
-  conv_lhs => rw [← Nat.div_add_mod k n]
-  rw [pow_add, pow_mul, pow_mul, ← pow_mul, mul_comm, pow_mul, ← hF, FiniteField.pow_card_pow]
 
 section MinPeriod
 
@@ -156,14 +157,6 @@ end MinPeriod
 
 section Numerics
 
-theorem two_mul_le_two_pow {k : ℕ} (hk : 1 ≤ k) : 2 * k ≤ 2 ^ k := by
-  have h1 : k - 1 < 2 ^ (k - 1) := Nat.lt_two_pow_self
-  have h2 : 2 ^ k = 2 * 2 ^ (k - 1) := by
-    rw [← pow_succ']
-    congr 1
-    omega
-  omega
-
 theorem num_outer_lin {n s d m w c : ℕ} (hns : n = 2 * s) (_hd : 1 ≤ d) (hm : 1 ≤ m)
     (hds : d ≤ s) (horb : n ≤ 2 * m * d) (hw : w = d * 2 ^ (2 * m))
     (hc : c = d * (2 ^ m * (2 ^ m + 1) / 2)) :
@@ -219,13 +212,6 @@ section Dims
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
 
-theorem natCard_eq_two_pow : Nat.card W = 2 ^ Module.finrank (ZMod 2) W := by
-  have := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := W)
-  rwa [Nat.card_zmod] at this
-
-theorem finrank_eq_of_natCard {k : ℕ} (h : Nat.card W = 2 ^ k) : Module.finrank (ZMod 2) W = k :=
-  Nat.pow_right_injective le_rfl (natCard_eq_two_pow.symm.trans h)
-
 theorem natCard_fixed_eq (a : Module.End (ZMod 2) W) :
     Nat.card {w : W // a w = w} = 2 ^ Module.finrank (ZMod 2) (LinearMap.ker (a - 1)) := by
   rw [← natCard_eq_two_pow]
@@ -248,7 +234,7 @@ theorem two_mul_le_finrank {n : ℕ} (hn : 1 ≤ n) (hF : Fintype.card F = 2 ^ n
   obtain ⟨_, _, _, _, ιF, ιD, J, hJne, hJn, -, hshift, hdim⟩ :=
     hdesc (Module.finBasis (EndRing ρ) W)
   have hw : Module.finrank (ZMod 2) W = d * 2 ^ J.card := by
-    apply finrank_eq_of_natCard
+    apply Quasithin.H13.C1294.finrank_of_natCard
     rw [natCard_eq_pow_finrank (ρ := ρ), hdim, hDcard, ← pow_mul]
   have horb := n_le_card_mul (by omega) (by omega) hJn hJne hshift
   have hJ := two_mul_le_two_pow (Finset.card_pos.mpr hJne)
@@ -256,16 +242,6 @@ theorem two_mul_le_finrank {n : ℕ} (hn : 1 ≤ n) (hF : Fintype.card F = 2 ^ n
   calc 2 * n ≤ 2 * J.card * d := by rw [mul_assoc]; omega
     _ ≤ 2 ^ J.card * d := Nat.mul_le_mul_right d hJ
     _ = d * 2 ^ J.card := mul_comm _ _
-
-theorem eq_one_or_eq_of_mem_zpowers {M : Type*} [Group M] {g x : M} (hg : g * g = 1)
-    (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [zpow_eq_zpow_emod k (n := 2) (by rw [zpow_two, hg])]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem finrank_le_or_orth_or {n : ℕ} (hn : 3 ≤ n) (hF : Fintype.card F = 2 ^ n)
     (ρ : Representation (ZMod 2) SL(2, F) W) (hρ : Function.Injective ρ) (hirr : ρ.IsIrreducible)
@@ -317,7 +293,7 @@ theorem finrank_le_or_orth_or {n : ℕ} (hn : 3 ≤ n) (hF : Fintype.card F = 2 
   obtain ⟨E, hEF, hEfin, hEchar, ιF, ιD, J, hJne, hJn, ⟨Φ⟩, hshift, hdim⟩ := hdesc b
   let _ : Algebra F E := ιF.toAlgebra
   have hwJ : w = d * 2 ^ J.card := by
-    apply finrank_eq_of_natCard
+    apply Quasithin.H13.C1294.finrank_of_natCard
     rw [natCard_eq_pow_finrank (ρ := ρ), hdim, hDcard, ← pow_mul]
   by_cases hin : aU ∈ ρU.range
   ·
@@ -371,7 +347,7 @@ theorem finrank_le_or_orth_or {n : ℕ} (hn : 3 ≤ n) (hF : Fintype.card F = 2 
       outer_data (n := n) (by omega) ((Nat.card_eq_fintype_card (α := F)).trans hF) ρ hirr
         hρUinj (Subgroup.zpowers aU) hAN hAL
     have ha' : a' = aU := by
-      rcases eq_one_or_eq_of_mem_zpowers haU2 ha'A with h | h
+      rcases mem_zpowers_involution haU2 ha'A with h | h
       · exact absurd (h ▸ Subgroup.one_mem _) ha'L
       · exact h
     rw [ha'] at hxconj
@@ -526,7 +502,7 @@ theorem nat_or_orth_or_eight {n : ℕ} (hn : 3 ≤ n) (hF : Fintype.card F = 2 ^
   · exact Or.inr (Or.inl h)
   · right
     right
-    have h8 : Module.finrank (ZMod 2) W = 8 * l := finrank_eq_of_natCard hlW
+    have h8 : Module.finrank (ZMod 2) W = 8 * l := Quasithin.H13.C1294.finrank_of_natCard hlW
     omega
 
 end Factor

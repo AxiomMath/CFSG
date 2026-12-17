@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.TwistNativeElem
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Co1B.C21141
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -226,7 +229,7 @@ theorem actV_add (h : centralizer ({aNC} : Set NativeSporadic.Co1)) (x y : Fin 8
 theorem actV_kH_bv {j : ℕ} (hj : j < 2) (v : ℕ) :
     actV (kH j) (bv v) = bv (actW (kCols.getD j []) v) := by
   have h1 := (hasCols_kH hj).apply v
-  simp only [LinearEquiv.coe_coe] at h1
+  simp only [LinearEquiv.coe_toLinearMap] at h1
   rw [actV, h1, clean_bv]
   rfl
 
@@ -239,7 +242,7 @@ theorem actV_zero (h : centralizer ({aNC} : Set NativeSporadic.Co1)) : actV h 0 
 
 theorem irrOK_parts : ∀ x ∈ wVecs,
     x = 0 ∨ ∀ t ∈ wVecs, t ∈ xorSpan (irrWords.map fun w => actWord w x) := by
-  have h := tw_irr_check
+  have h := CertificateChecks.KernelCo1B.tw_irr
   simp only [irrOK, List.all_eq_true, Bool.or_eq_true, beq_iff_eq, List.contains_iff_mem] at h
   exact h
 
@@ -291,7 +294,7 @@ theorem actV_eq_of_isPGroup {P : Subgroup (centralizer ({aNC} : Set NativeSporad
       have := congrArg Subtype.val h
       exact absurd (bv_inj (by norm_num) (by norm_num) (this.trans bv_zero.symm)) (by norm_num)
     have h2 : addOrderOf (⟨bv 2, bv_mem_W₀ (by decide)⟩ : W₀) = 2 :=
-      addOrderOf_eq_prime (Subtype.ext (by rw [two_smul]; exact vec_add_self _)) he
+      addOrderOf_eq_prime (Subtype.ext (by rw [two_smul]; exact inv_add_self_fin _)) he
     have hdvd := addOrderOf_dvd_natCard (⟨bv 2, bv_mem_W₀ (by decide)⟩ : W₀)
     rw [h2] at hdvd
     unfold Nat.ModEq at hmod

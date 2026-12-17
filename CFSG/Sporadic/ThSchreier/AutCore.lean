@@ -16,6 +16,8 @@ public import CFSG.Sporadic.Th.Max3.Data
 public import CFSG.Sporadic.ThSchreier.RigidityInputs
 public meta import CFSG.Sporadic.ThSchreier.Enc8
 public import CFSG.Sporadic.Th.Max3.Relations
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -177,7 +179,7 @@ theorem TM_surjective [Finite D.Q] (α : MulAut G) : Function.Surjective (D.TM �
     rw [map_mul]
     rfl
   map_smul' c v := by
-    rcases ExtraspecialNF.zmod_two_cases c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul, RingHom.id_apply, zero_smul]
       show Multiplicative.toAdd (D.TM α 1) = 0
       rw [map_one]
@@ -202,7 +204,7 @@ theorem TMat_ne_zero [Finite D.Q] (α : MulAut G) : D.TMat α ≠ 0 := by
 
 theorem TMat_mul_ρ [Finite D.Q] (α : MulAut G) (m : G) :
     D.TMat α * D.ρ m = D.ρ (α m) * D.TMat α := by
-  apply matrix_ext
+  apply matrix_ext_mulVec
   intro v
   obtain ⟨g, hg⟩ := D.π_surj (Multiplicative.ofAdd v)
   have hv : v = Multiplicative.toAdd (D.π g) := by rw [hg]; rfl
@@ -257,7 +259,7 @@ theorem κ_conj (n m : G) :
 theorem exists_reduction [Finite D.Q] (α : MulAut G) :
     ∃ n : G, ∀ m, D.κ (QuotientGroup.mk (n⁻¹ * α m * n)) = D.κ (QuotientGroup.mk m) := by
   obtain ⟨σ, hσ⟩ :=
-    CFSG.Milestones.alternating_automorphism_permutation (n := 9) (Or.inr (by norm_num))
+    AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (n := 9) (Or.inr (by norm_num))
       (D.autA9 α)
   have hκ : ∀ m, (D.κ (QuotientGroup.mk (α m)) : Equiv.Perm (Fin 9)) =
       σ * D.κ (QuotientGroup.mk m) * σ⁻¹ := fun m => by rw [D.κ_aut, hσ]

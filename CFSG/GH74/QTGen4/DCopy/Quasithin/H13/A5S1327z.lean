@@ -28,7 +28,7 @@ theorem inf_M_eq_T_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
   have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_le S.h13.sylow hTH
   have hCU : H ⊓ Subgroup.centralizer (S.UH H : Set G) ≤ pCoreOf 2 H :=
     S.centralizer_UH_le_pCoreOf_all_F4 h331 h1222 h5172 hH hHZ hsolv
-  have hOT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hOT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   have hHN : H ≤ Subgroup.normalizer (S.UH H : Set G) := B.le_norm
 
   obtain ⟨y₁, hy₁, hy₁3, hy₁1⟩ := S1417.exists_orderThree B.nat₁
@@ -70,7 +70,7 @@ theorem inf_M_eq_T_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
         exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_twoResidual H (hTH hs)) x).mp hx.1
       · show s * (x : G) * s⁻¹ ∈ M
         exact M.mul_mem (M.mul_mem (hTM hs) hx.2) (M.inv_mem (hTM hs))
-    refine B6.mem_normalizer_of_forall_mem (fun φ hφ => hmem t₀ ht₀T t₀.2 φ hφ) fun φ hφ => ?_
+    refine r5e_mem_normalizer_of_conj (fun φ hφ => hmem t₀ ht₀T t₀.2 φ hφ) fun φ hφ => ?_
     have := hmem (t₀ : G)⁻¹ (T.inv_mem ht₀T) (Subgroup.inv_mem _ t₀.2) φ hφ
     rw [show (⟨(t₀ : G)⁻¹, Subgroup.inv_mem _ t₀.2⟩ : ↥(Subgroup.normalizer (S.UH H : Set G))) =
       t₀⁻¹ from rfl, map_inv, inv_inv] at this

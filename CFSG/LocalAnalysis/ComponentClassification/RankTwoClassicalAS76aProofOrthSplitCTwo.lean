@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOrthSplitA
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOrthSplitC
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -40,7 +41,7 @@ theorem exists_singular_partner (hQ : Q.polarBilin.Nondegenerate)
     have h := Submodule.finrank_mono hle
     rw [finrank_span_singleton hz0] at h
     omega
-  obtain ⟨h, hhS, hhz⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨h, hhS, hhz⟩ := not_le_iff_exists_mem_notMem.mp hnle
   by_cases hA : ∃ t ∈ T ⊓ LinearMap.ker (Q.polarBilin.flip z), Q.polarBilin t y ≠ 0
   · obtain ⟨t, htS, hty⟩ := hA
     obtain ⟨hQt, htz⟩ := hmem t htS
@@ -259,7 +260,7 @@ theorem splitAt_of_singular_pair (Q : QuadraticForm K (ι → K))
   have hX₂₁ : cTwoX Q (y + g) z * cTwoX Q g z = polMat Q z z := by
     rw [cTwoX_mul huz hgz, hgu, one_smul]
   have hsum : cTwoX Q g z + cTwoX Q (y + g) z = cTwoX Q y z := by
-    rw [cTwoX_add, add_comm y g, ← add_assoc, add_self_vec, zero_add]
+    rw [cTwoX_add, add_comm y g, ← add_assoc, pd_add_self, zero_add]
   have hfac : ∀ d : K, (1 + d • cTwoX Q g z) * (1 + d • cTwoX Q (y + g) z) =
       1 + cTwoT Q y z d := fun d => by
     rw [add_mul, one_mul, mul_add, mul_one, smul_mul_smul_comm, hX₁₂, cTwoT, ← hsum, smul_add,
@@ -471,7 +472,7 @@ theorem orthPlusSplitCTwo : OrthPlusSplitCTwo := by
   have hJ := regularOn_autCyclic_of_case hcase
   cases D with
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨hreg, haut⟩ := hJ
     have haut' : AutCyclic A (jGroup A p) (Nat.card K - 1) := by
       rw [hK]
@@ -492,7 +493,7 @@ theorem orthMinusSplitCTwo : OrthMinusSplitCTwo := by
   have hJ := regularOn_autCyclic_of_case hcase
   cases D with
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨hreg, haut⟩ := hJ
     have haut' : AutCyclic A (jGroup A p) (Nat.card K - 1) := by
       rw [hK]

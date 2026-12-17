@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticModelOuterTwoPart
 public import CFSG.Quasithin.Background.Ordering
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -44,12 +45,6 @@ theorem mem_normalizer_iff_of_mulEquiv {X Y : Type} [Group X] [Group Y] (φ : X 
     rw [hφ, hφ, map_mul, map_mul, map_inv]
     exact h (φ g)
 
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := f) (by rw [Fintype.card_eq_nat_card]; exact hK)
-
 theorem proj_injective {K : Type} [Field K] [Finite K] {f r : ℕ} (hf : 1 ≤ f) (hr : 1 ≤ r)
     (hK : Nat.card K = 2 ^ f) : Function.Injective (proj r K) := by
   rw [← MonoidHom.ker_eq_bot_iff, ker_proj]
@@ -68,7 +63,7 @@ theorem clause4 {X : Type} [Group X] [Finite X] {f : ℕ} (hf : 2 ≤ f)
     ∃ E : Subgroup X, E ≤ Subgroup.normalizer ((P : Subgroup X) : Set X) ∧
       IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hX
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨U, hU⟩ := exists_sylow_projUnipotent (r := 2) (K := K) 2 (by norm_num)
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_sylow e P U

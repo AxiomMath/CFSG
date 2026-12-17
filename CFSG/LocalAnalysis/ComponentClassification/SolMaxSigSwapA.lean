@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -30,7 +32,7 @@ theorem exists_four_subgroup_of_surjective [Finite X] {K : Subgroup X} {n : ℕ}
     have h1 := (alternatingGroup.mem_range_ofSubtype_iff D (alternatingGroup.ofSubtype D τ)).mp
       ⟨τ, rfl⟩
     by_contra hc
-    exact hω (h1 (Equiv.Perm.mem_support.mpr hc))
+    exact hω (h1 (Equiv.Perm.mem_supportFinset_iff.mpr hc))
   have hinj : Function.Injective
       ((alternatingGroup.ofSubtype D).comp ψ.symm.toMonoidHom) :=
     alternatingGroup.ofSubtype_injective.comp ψ.symm.injective
@@ -68,7 +70,7 @@ theorem exists_four_subgroup_of_surjective [Finite X] {K : Subgroup X} {n : ℕ}
       change (p : X) * p = 1
       rw [← Subgroup.coe_mul, this]
       rfl
-    have := isKleinFour_of_card hE4 hEsq
+    have := isKleinFour_of_card_four' hE4 hEsq
     have := isKleinFour_prod
     exact IsKleinFour.nonempty_mulEquiv
   · obtain ⟨p, hp, hpx⟩ := hx
@@ -129,7 +131,7 @@ theorem restrict_surjective_of_sup [Finite X] {J K : Subgroup X} {n : ℕ}
       have h2 : (K ⊔ (pPrimeCore 2 ↥J).map J.subtype).subgroupOf J = ⊤ := by
         rw [hsup]
         exact subgroupOf_self J
-      rwa [subgroupOf_sup hKJ (map_subtype_le _), subgroupOf_map_subtype_self] at h2
+      rwa [subgroupOf_sup hKJ (map_subtype_le _), EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at h2
     intro a
     obtain ⟨q, rfl⟩ := e.surjective a
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥J) q
@@ -223,7 +225,7 @@ theorem core_le_of_kernel (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma
   have hθ : SolAltLit.thetaFunctor E' z ≤ Sol78.signalizerCompletion E' E' := by
     rw [← hWz]
     exact le_iSup₂_of_le (f := fun (c : X) (_ : c ∈ E' ⊔ zpowers z) =>
-      ⨆ (_ : c ≠ 1), SolAltLit.thetaFunctor E' c) z (mem_sup_right (mem_zpowers z))
+      ⨆ (_ : c ≠ 1), SolAltLit.thetaFunctor E' c) z (Subgroup.mem_sup_right (mem_zpowers z))
       (le_iSup_of_le hz1 le_rfl)
   have hE'z : E' ≤ centralizer ({z} : Set X) := fun x hx => hJzz (hE'Jz hx)
   have h1 := oddCore_le_normalizer_of_theta S'.isPGroup hE'z hθ

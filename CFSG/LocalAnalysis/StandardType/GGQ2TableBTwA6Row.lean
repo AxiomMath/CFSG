@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 import CFSG.LocalAnalysis.StandardType.GGCoxeterForkProofBCDExt
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallE8
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallRankDefs
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
 
 public section
 
@@ -69,7 +70,8 @@ theorem largeEvenLabelAll_C7_two_torW :
 
 theorem largeEvenLabelAll_twD7_two_torW :
     LargeEvenLabelAll ⟨.twD, 7, 1⟩ fun R _ I _ =>
-      GGTorusTorW 3 6 3 7 (CartanMatrix.D 7) (ggCoxeterMatrixD 7) R I := by
+      GGTorusTorW 3 6 3 7 ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev)
+        (ggCoxeterMatrixD 7) R I := by
   have hE : ggTorEnn 3 ⟨.twD, 7, 1⟩ = 1 := by norm_num [ggTorEnn]
   have hM : ggTorMpm 3 ⟨.twD, 7, 1⟩ = 3 := by norm_num [ggTorMpm]
   have hΛ : LargeEvenInLambda2 ⟨.twD, 7, 1⟩ := by
@@ -126,7 +128,7 @@ theorem exists_ggQ2LDatum_of_twA6Label
       (fun lab _ h => h ▸ largeEvenLabelAll_twA8_two_torW) hr6
       (lab' := ⟨.twA, 8, 1⟩) ⟨Equiv.refl _, rfl⟩
   · exact exists_ggQ2LDatum_of_markTorW (s := 6) hcfg hu1 hBX hMark (by norm_num)
-      (CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_B 7 (by norm_num)) (ggIntCartan_C 7)
+      (TypeBDatum.tbT_isWeyl_B 7 (by norm_num)) (ggIntCartan_C 7)
       (fun lab _ h => h ▸ largeEvenLabelAll_C7_two_torW) hr6
       (lab' := ⟨.C, 7, 1⟩) ⟨Equiv.refl _, rfl⟩
   · exact exists_ggQ2LDatum_of_markTorW (s := 6) hcfg hu1 hBX hMark (by norm_num)
@@ -134,11 +136,11 @@ theorem exists_ggQ2LDatum_of_twA6Label
       (fun lab _ h => h ▸ largeEvenLabelAll_twD7_two_torW) hr6
       (lab' := ⟨.twD, 7, 1⟩) ⟨Equiv.refl _, rfl⟩
   · exact exists_ggQ2LDatum_of_markTorW (s := 7) hcfg hu1 hBX hMark (by norm_num)
-      (CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_B 7 (by norm_num)) (ggIntCartan_B 7)
+      (TypeBDatum.tbT_isWeyl_B 7 (by norm_num)) (ggIntCartan_B 7)
       (fun lab _ h => h ▸ largeEvenLabelAll_twD8_two_torW) hr
       (lab' := ⟨.B, 7, 1⟩) ⟨Equiv.refl _, rfl⟩
   · exact exists_ggQ2LDatum_of_markTorW (s := 6) hcfg hu1 hBX hMark (by norm_num)
-      (CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_E7) (ggIntCartan_E₇)
+      (ggIsWeylMatrix_E7) (ggIntCartan_E₇)
       (fun lab _ h => h ▸ largeEvenLabelAll_E7_two_torW) hr6
       (lab' := ⟨.E7, 0, 1⟩) ⟨Equiv.refl _, rfl⟩
 

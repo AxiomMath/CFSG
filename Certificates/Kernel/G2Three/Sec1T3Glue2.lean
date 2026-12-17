@@ -55,43 +55,24 @@ theorem s3_gen {elt : ℕ → G} (hR : RealT elt PT PC IV SQ)
     have hc := f11_card hR (f11_Ss hR hg (by
       have h := s3a_f11
       unfold f11K at h
-      simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+      simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
       exact h.2.2.2.1))
     refine IsPGroup.of_card (n := 7) ?_
     rw [hc]
     have h := s3a_f11
     unfold f11K at h
-    simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+    simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
     rw [h.2.2.2.2]
     norm_num
   exact (rg_closure hR.inj (L := LMP) (G₀ := (frameOf m).Sσ) hl h2 (by norm_num) s3c_rg
     (ordK_spec s3_ord (by norm_num)) s3_hall hk hK).2
-
-omit [Finite G] in
-theorem s3_pRank_eq [Finite G] (V : Subgroup G) : CFSG.pRank 2 ↥V = CFSG.Open.pRank 2 V := by
-  have hset : {k : ℕ | ∃ A : Subgroup ↥V, CFSG.IsElementaryAbelian 2 A ∧ Nat.card A = 2 ^ k} =
-      {k : ℕ | ∃ E : Subgroup G, E ≤ V ∧ CFSG.Open.IsElemAbelian 2 E ∧ Nat.card E = 2 ^ k} := by
-    ext k
-    constructor
-    · rintro ⟨A, hA, hAcard⟩
-      exact ⟨A.map V.subtype, Subgroup.map_subtype_le A,
-        (CFSG.Open.isElemAbelian_iff_isElementaryAbelian (p := 2)).mpr
-          (CFSG.IsElementaryAbelian.subgroup_map hA V.subtype),
-        by rw [Subgroup.card_map_of_injective (Subtype.coe_injective), hAcard]⟩
-    · rintro ⟨E, hEV, hE, hEcard⟩
-      have e : Nat.card (E.subgroupOf V) = Nat.card E :=
-        Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEV).toEquiv
-      exact ⟨E.subgroupOf V,
-        (CFSG.Open.isElemAbelian_iff_isElementaryAbelian (p := 2)).mp (hE.subgroupOf V),
-        by rw [e, hEcard]⟩
-  rw [CFSG.pRank, hset, CFSG.Open.pRank]
 
 theorem s3_cards {elt : ℕ → G} (hR : RealT elt PT PC IV SQ)
     (hg : ∀ s < 6, elt (s + 1) = sGen (frameOf m) s) :
     Nat.card (frameOf m).S = 64 ∧ Nat.card (frameOf m).Sσ = 128 := by
   have h := s3a_f11
   unfold f11K at h
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨-, c5, p5, c6, p6⟩ := h
   exact ⟨by rw [f11_card hR (f11_S hR (fun s hs => hg s (by omega)) c5), p5],
     by rw [f11_card hR (f11_Ss hR hg c6), p6]⟩
@@ -111,7 +92,7 @@ theorem s3_fact14 : (frameOf m).Fact14 := by
   have h67 := fact14_67_of_twin hR hg5 hlat s3_hdist (by norm_num) s3_ord s3c_rg s3_rgAll
     s3c_f14f s3c_f14g
   unfold Frame.Fact14
-  rw [s3_pRank_eq]
+  rw [KC.G2Three.Sec1T3.f15bc_pRank_eq]
   exact ⟨h12.1, h12.2, h3, h45.1, h45.2, h67.1, h67.2⟩
 
 variable (m) in

@@ -45,10 +45,6 @@ theorem nb_layer_map_central {X X' : Type} [Group X] [Group X'] [Finite X] (f : 
     · exact CFSG.LocalCores.component_le_layer
         ⟨CFSG.LocalCores.isQuasisimple_map hK.1 f hKf, hK.2.map hf⟩
 
-theorem nb_layer_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (layer A).map e.toMonoidHom = layer B :=
-  CFSG.WholeGroup.layer_map_mulEquiv e
-
 theorem nb_layer_comap_map {N J : Type} [Group N] [Group J] [Finite N] (f : N →* J)
     (hf : Function.Surjective f) (hker : f.ker ≤ center N) (C : Subgroup J) :
     (layer ↥C).map C.subtype = ((layer ↥(C.comap f)).map (C.comap f).subtype).map f := by
@@ -95,7 +91,7 @@ theorem nb_layer_map_subtype_eq {N : Type*} [Group N] {A B : Subgroup N} (hBA : 
   have h1 := nb_layer_eq_map_of_commutator_le hcomm
   let e : ↥(B.subgroupOf A) ≃* ↥B := Subgroup.subgroupOfEquivOfLe hBA
   have h3 : B.subtype.comp e.toMonoidHom = A.subtype.comp (B.subgroupOf A).subtype := rfl
-  rw [← nb_layer_map_mulEquiv e, Subgroup.map_map, h3, ← Subgroup.map_map, ← h1]
+  rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e, Subgroup.map_map, h3, ← Subgroup.map_map, ← h1]
 
 theorem nb_layer_cent_map {N J : Type} [Group N] [Group J] [Finite N] (f : N →* J)
     (hf : Function.Surjective f) (hker : f.ker ≤ center N) (y : N) :
@@ -138,6 +134,6 @@ theorem nb_lay_map_injective {A B : Type} [Group A] [Group B] (f : A →* B)
     (layer ↥(D.map f)).map (D.map f).subtype = ((layer ↥D).map D.subtype).map f := by
   let e : ↥D ≃* ↥(D.map f) := D.equivMapOfInjective f hf
   have h1 : (D.map f).subtype.comp e.toMonoidHom = f.comp D.subtype := rfl
-  rw [← nb_layer_map_mulEquiv e, Subgroup.map_map, Subgroup.map_map, h1]
+  rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e, Subgroup.map_map, Subgroup.map_map, h1]
 
 end CFSG.GH74.Generic.S1.Exo

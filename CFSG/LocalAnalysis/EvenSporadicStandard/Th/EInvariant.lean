@@ -50,3 +50,21 @@ variable {c : G → (Fin 4 → ZMod 2)}
 end Finite
 
 end CFSG.EvenSporadicStandard.ThStd
+
+end
+
+namespace CFSG.EvenSporadicStandard.ThStd
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {S : Subgroup G} {A : Subgroup G} {B : Subgroup G} {z : G}
+
+public theorem B_le_normInL (W : ThLocalIn L S A B z) : B ≤ normInL L A := by
+  intro x hx
+  refine mem_normInL.2 ⟨W.B_le hx, fun a ha => ?_⟩
+  have hc := (W.mem_B_iff x (W.B_le hx)).1 hx a ha
+  have hxa : x * a * x⁻¹ = a := by
+    calc x * a * x⁻¹ = (a * x) * x⁻¹ := by rw [hc]
+      _ = a := by group
+  rw [hxa]
+  exact ha
+
+end CFSG.EvenSporadicStandard.ThStd

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Fischer.Classification.PartIII.Symp.Transvection
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -41,11 +44,11 @@ theorem permAct_swap {i j : Fin n} (hij : i ≠ j) :
   by_cases hki : k = i
   · subst hki
     rw [Equiv.swap_apply_left, Pi.single_eq_same, Pi.single_eq_of_ne hij, add_zero, mul_one,
-      ← add_assoc, zmod2_add_self, zero_add]
+      ← add_assoc, two_add_self, zero_add]
   by_cases hkj : k = j
   · subst hkj
     rw [Equiv.swap_apply_right, Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hij), zero_add,
-      mul_one, add_comm (x i), ← add_assoc, zmod2_add_self, zero_add]
+      mul_one, add_comm (x i), ← add_assoc, two_add_self, zero_add]
   · rw [Equiv.swap_apply_of_ne_of_ne hki hkj, Pi.single_eq_of_ne hki, Pi.single_eq_of_ne hkj,
       add_zero, mul_zero, add_zero]
 
@@ -66,37 +69,15 @@ end SymplecticType
 
 section Count
 
-theorem eq_of_isSwap_of_support_eq {σ τ : Equiv.Perm (Fin n)} (hσ : σ.IsSwap) (hτ : τ.IsSwap)
-    (h : σ.support = τ.support) : σ = τ := by
-  obtain ⟨a, b, hab, rfl⟩ := hσ
-  obtain ⟨c, d, hcd, rfl⟩ := hτ
-  rw [Equiv.Perm.support_swap hab, Equiv.Perm.support_swap hcd] at h
-  have h' := congrArg (fun s : Finset (Fin n) => (s : Set (Fin n))) h
-  simp only [Finset.coe_pair] at h'
-  rcases Set.pair_eq_pair_iff.1 h' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · rfl
-  · exact Equiv.swap_comm _ _
-
 theorem ncard_isSwap_le : {σ : Equiv.Perm (Fin n) | σ.IsSwap}.ncard ≤ n.choose 2 := by
   have h := Set.ncard_le_ncard_of_injOn (s := {σ : Equiv.Perm (Fin n) | σ.IsSwap})
     (t := ((Finset.univ : Finset (Fin n)).powersetCard 2 :
-      Set (Finset (Fin n)))) (fun σ => σ.support)
+      Set (Finset (Fin n)))) (fun σ => σ.supportFinset)
     (fun σ hσ => by
       rw [Finset.mem_coe, Finset.mem_powersetCard]
-      exact ⟨Finset.subset_univ _, Equiv.Perm.card_support_eq_two.2 hσ⟩)
+      exact ⟨Finset.subset_univ _, Equiv.Perm.card_supportFinset_eq_two.2 hσ⟩)
     fun σ hσ τ hτ h => eq_of_isSwap_of_support_eq hσ hτ h
   rwa [Set.ncard_coe_finset, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin] at h
-
-theorem swap_mul_swap_comm {a b c d : Fin n} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : Equiv.swap a b * Equiv.swap c d = Equiv.swap c d * Equiv.swap a b := by
-  refine (Equiv.Perm.Disjoint.commute fun x => ?_).eq
-  by_cases hx : x = a ∨ x = b
-  · right
-    rcases hx with rfl | rfl
-    · exact Equiv.swap_apply_of_ne_of_ne hac had
-    · exact Equiv.swap_apply_of_ne_of_ne hbc hbd
-  · push Not at hx
-    exact Or.inl (Equiv.swap_apply_of_ne_of_ne hx.1 hx.2)
 
 theorem swap_ne_swap {a b c d : Fin n} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) :
     Equiv.swap a b ≠ Equiv.swap c d := by
@@ -140,7 +121,7 @@ theorem choose_le_ncard_muSet_isSwap :
   have hT : T.card = (n - 3).choose 2 := by
     rw [Finset.card_powersetCard, Finset.card_sdiff, Finset.inter_univ, Finset.card_univ,
       Fintype.card_fin, hS]
-  have hsub : (T : Set (Finset (Fin n))) ⊆ (fun σ => σ.support) ''
+  have hsub : (T : Set (Finset (Fin n))) ⊆ (fun σ => σ.supportFinset) ''
       muSet {σ : Equiv.Perm (Fin n) | σ.IsSwap} (Equiv.swap (i0 h3) (i1 h3))
         (Equiv.swap (i1 h3) (i2 h3)) := by
     intro A hA
@@ -150,9 +131,9 @@ theorem choose_le_ncard_muSet_isSwap :
     have hb : b ∉ S := (Finset.mem_sdiff.1 (hA.1 (by simp))).2
     simp only [S, Finset.mem_insert, Finset.mem_singleton, not_or] at ha hb
     refine ⟨Equiv.swap a b, ⟨⟨⟨a, b, hab, rfl⟩, swap_ne_swap hab ha.1 ha.2.1,
-      swap_mul_swap_comm ha.1 ha.2.1 hb.1 hb.2.1⟩, ⟨⟨a, b, hab, rfl⟩,
-      swap_ne_swap hab ha.2.1 ha.2.2, swap_mul_swap_comm ha.2.1 ha.2.2 hb.2.1 hb.2.2⟩⟩,
-      Equiv.Perm.support_swap hab⟩
+      LieType.Universal.Unitary.swap_mul_swap_comm ha.1 ha.2.1 hb.1 hb.2.1⟩, ⟨⟨a, b, hab, rfl⟩,
+      swap_ne_swap hab ha.2.1 ha.2.2, LieType.Universal.Unitary.swap_mul_swap_comm ha.2.1 ha.2.2 hb.2.1 hb.2.2⟩⟩,
+      Equiv.Perm.supportFinset_swap hab⟩
   calc (n - 3).choose 2 = (T : Set (Finset (Fin n))).ncard := by rw [Set.ncard_coe_finset, hT]
     _ ≤ _ := Set.ncard_le_ncard hsub
     _ ≤ _ := Set.ncard_image_le

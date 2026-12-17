@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36TiK
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36Cc
 public import CFSG.RankThree.PartTwo.Sec21.FF84S36TiC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -59,9 +62,9 @@ theorem S36_core {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ b
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       have hgH : (g : G) ∈ Cen s ⊓ Cen b :=
         ⟨(Subgroup.mem_inf.1 g.2).1, hLC (Subgroup.mem_inf.1 g.2).2⟩
-      exact S36_op2_conj hgH hn
+      exact FF79.op2_conj hgH hn
   ·
-    apply S36_op2_of_normal
+    apply S4.op2_of_normal
     · intro x hx
       obtain ⟨hxC, hxL⟩ := Subgroup.mem_inf.1 (hQK hx)
       exact Subgroup.mem_inf.2 ⟨hxC, hLC hxL⟩
@@ -103,7 +106,7 @@ theorem S36_Ti_gen {b t b₁ b₂ : G} {L B : Subgroup G} (hA9 : A9CentralizerSt
     ∃ Q : Subgroup G, Op 2 (Cen t) ⊓ Cen bk ≤ Q ∧ Nat.card Q = 32 ∧
       IsExtraspecialPGroup 2 ↥Q ∧ Q = Op 2 (Cen t ⊓ Cen bk) ∧ t ∈ Q ∧
       ExtraspecialAt Q t ∧ ∃ A : Subgroup G, A ≤ Q ∧ IsElemAb 2 3 A := by
-  have htt : t * t = 1 := by rw [← sq]; exact S36_sq_of_orderOf_two d.ht
+  have htt : t * t = 1 := by rw [← sq]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf d.ht
   have htk : t * bk = bk * t := (Subgroup.mem_centralizer_iff.1 d.htL bk hbk).symm
   have htj : t * bj = bj * t := (Subgroup.mem_centralizer_iff.1 d.htL bj hbj).symm
   obtain ⟨hs2, hsb, hsk, hsj⟩ := S36_monomial_conj htt d.htb htk htj hnb hnk hnj
@@ -129,7 +132,7 @@ theorem S36_Ti_gen {b t b₁ b₂ : G} {L B : Subgroup G} (hA9 : A9CentralizerSt
       S36_elemAb_map c.toMonoidHom c.injective hA₀el⟩⟩
   ·
     rw [← hOp]
-    apply S36_op2_of_normal
+    apply S4.op2_of_normal
     · intro x hx
       exact Subgroup.mem_inf.2 ⟨S36_op2_le _ (Subgroup.mem_inf.1 hx).1, (Subgroup.mem_inf.1 hx).2⟩
     · constructor
@@ -137,7 +140,7 @@ theorem S36_Ti_gen {b t b₁ b₂ : G} {L B : Subgroup G} (hA9 : A9CentralizerSt
       rw [Subgroup.mem_subgroupOf] at hn₀ ⊢
       obtain ⟨hn1, hn2⟩ := Subgroup.mem_inf.1 hn₀
       obtain ⟨hg1, hg2⟩ := Subgroup.mem_inf.1 g.2
-      exact Subgroup.mem_inf.2 ⟨S36_op2_conj hg1 hn1, S36_conj_mem_cen hg2 hn2⟩
+      exact Subgroup.mem_inf.2 ⟨FF79.op2_conj hg1 hn1, S36_conj_mem_cen hg2 hn2⟩
     · exact S36_isPGroup_mono (S36_op2_isPGroup _) inf_le_left
   · rw [Subgroup.card_map_of_injective c.injective]
     exact hQ₀E.card_eq

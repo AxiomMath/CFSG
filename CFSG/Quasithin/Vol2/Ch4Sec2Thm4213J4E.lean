@@ -6,6 +6,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theor
 public import CFSG.Quasithin.Background.C2A3Orbits
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212C
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4B
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -20,12 +25,12 @@ theorem center_eq_bot_of_m24
   obtain ⟨e⟩ := h
   have e' : X ≃* CFSG.Blueprint.NativeSporadic.M24 := e
   have h1 := center_map_mulEquiv e'
-  rw [CFSG.Sporadic.Schreier.m24_center_eq_bot'] at h1
+  rw [RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ e'.injective).mp h1
 
 theorem center_eq_bot_of_l52 {X : Type} [Group X] (h : IsPSL 5 2 1 X) :
     Subgroup.center X = ⊥ := by
-  have hcard := F420.card_of_l52 h
+  have hcard := StatedAPI.card_of_statedClassicalModel_psl_five_two h
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   obtain ⟨-, F, hF, hFf, hFc, ⟨e⟩⟩ := h
   have hs : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 5) F) :=
@@ -115,7 +120,7 @@ theorem eq_one_of_odd
   have hLHL : LH ≤ L := (perfectCore_le (L ⊓ H)).trans inf_le_left
   have hLHn : LH ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     hLHL.trans (le_normalizer_pCoreOf 2 L)
-  obtain ⟨l, hl, o, ho, rfl⟩ := (mem_sup_of_le_normalizer hLHn).mp (c.L_le hyL)
+  obtain ⟨l, hl, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hLHn).mp (c.L_le hyL)
   have hlE : l ∈ E := by
     have h1 : l⁻¹ ∈ E := by
       refine mem_E_of h6 (LH.inv_mem hl) fun x hx => ?_
@@ -149,40 +154,6 @@ theorem eq_one_of_odd
   rw [hj0, pow_zero] at hj
   exact orderOf_eq_one_iff.mp hj
 
-omit [Finite G] in
-theorem mem_of_odd {L T : Subgroup G} (hT : IsPGroup 2 ↥T)
-    (hTL : T ≤ Subgroup.normalizer (L : Set G)) {y : G} (hy : y ∈ L ⊔ T)
-    (hodd : Odd (orderOf y)) : y ∈ L := by
-  rw [sup_comm] at hy
-  obtain ⟨t, ht, l, hl, rfl⟩ := (mem_sup_of_le_normalizer hTL).mp hy
-  have key : ∀ n : ℕ, ∃ l' ∈ L, (t * l) ^ n = t ^ n * l' := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, L.one_mem, by simp⟩
-    | succ n ih =>
-      obtain ⟨l', hl', he⟩ := ih
-      refine ⟨t⁻¹ * l' * t * l, L.mul_mem ?_ hl, ?_⟩
-      · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ (hTL ht)) l').mp hl'
-        simpa using this
-      · rw [pow_succ, he, pow_succ]
-        group
-  obtain ⟨c, hc⟩ := hT ⟨t, ht⟩
-  have hc' : t ^ 2 ^ c = 1 := by
-    have := congrArg Subtype.val hc
-    simpa using this
-  obtain ⟨l', hl', he⟩ := key (2 ^ c)
-  have hpow : (t * l) ^ 2 ^ c ∈ L := by rw [he, hc', one_mul]; exact hl'
-  have hcop : Nat.Coprime (2 ^ c) (orderOf (t * l)) :=
-    Nat.Coprime.pow_left c ((Nat.coprime_two_left).mpr hodd)
-  have hg := Nat.gcd_eq_gcd_ab (2 ^ c) (orderOf (t * l))
-  rw [hcop.gcd_eq_one, Nat.cast_one] at hg
-  have e : t * l = ((t * l) ^ 2 ^ c) ^ (Nat.gcdA (2 ^ c) (orderOf (t * l))) *
-      ((t * l) ^ orderOf (t * l)) ^ (Nat.gcdB (2 ^ c) (orderOf (t * l))) := by
-    rw [← zpow_natCast (t * l) (2 ^ c), ← zpow_natCast (t * l) (orderOf (t * l)), ← zpow_mul,
-      ← zpow_mul, ← zpow_add, ← hg, zpow_one]
-  rw [e, pow_orderOf_eq_one, one_zpow, mul_one]
-  exact L.zpow_mem hpow _
-
 theorem isPGroup_inf_centralizer
     {T M L I H K : Subgroup G} (c : Conf4212 G T M L I H K)
     (h6 : C48Case6 H (pCoreOf 2 I) (H ⊓ M) (perfectCore (L ⊓ H)) ⁅reducedAggregate (L ⊔ T), L⁆
@@ -203,7 +174,7 @@ theorem isPGroup_inf_centralizer
       Nat.mul_div_cancel_left _ (pow_pos two_pos a)]
   have hy1 : y ^ 2 ^ a = 1 := by
     refine eq_one_of_odd c h6 ?_ (fun x hx => ?_) (hyb ▸ hb)
-    · exact mem_of_odd hT hTL (hILT (I.pow_mem hyI _)) (hyb ▸ hb)
+    · exact odd_mem_of_sup hT hTL (hILT (I.pow_mem hyI _)) (hyb ▸ hb)
     · exact (Subgroup.mem_centralizer_iff.mp (Subgroup.pow_mem _ hyC _) x (c.LH_le hx))
   refine ⟨a, ?_⟩
   have hdvd := orderOf_dvd_of_pow_eq_one hy1

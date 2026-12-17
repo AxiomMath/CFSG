@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitInputs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoFoundationFinal
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoM11
 public import CFSG.LocalAnalysis.OddStandard.RankTwoHeFlat
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -13,26 +16,6 @@ namespace CFSG.ComponentClassification.GrSLit
 open CFSG Subgroup
 
 namespace ASHe
-
-theorem one_le_openPRank_of_mem {G : Type} [Group G] [Finite G] {X : Subgroup G} {x : G}
-    (hx : x ∈ X) (hord : orderOf x = 2) : 1 ≤ CFSG.Open.pRank 2 X := by
-  have hx2 : x ^ 2 = 1 := by rw [← hord, pow_orderOf_eq_one]
-  have helem : CFSG.Open.IsElemAbelian 2 (zpowers x) := by
-    refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-    · obtain ⟨i, hi⟩ := mem_zpowers_iff.mp a.2
-      obtain ⟨j, hj⟩ := mem_zpowers_iff.mp b.2
-      rw [coe_mul, coe_mul, ← hi, ← hj]
-      exact (Commute.zpow_zpow_self x i j).eq
-    · obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hy
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx2, one_zpow]
-  have hbdd : BddAbove {k | ∃ E : Subgroup G, E ≤ X ∧ CFSG.Open.IsElemAbelian 2 E ∧
-      Nat.card E = 2 ^ k} := by
-    refine ⟨Nat.card G, fun k hk => ?_⟩
-    obtain ⟨E, -, -, hE⟩ := hk
-    have h1 : k < 2 ^ k := Nat.lt_two_pow_self
-    have h2 : Nat.card E ≤ Nat.card G := Subgroup.card_le_card_group E
-    omega
-  exact le_csSup hbdd ⟨zpowers x, zpowers_le.mpr hx, helem, by rw [Nat.card_zpowers, hord]; rfl⟩
 
 theorem not_normal {G : Type} [Group G] [Finite G]
     (hsF : IsSimpleGroup ↥(GeneralizedFitting.subgroup G)) {L : Subgroup G}
@@ -85,7 +68,7 @@ theorem aschbacherSeitzHeldInput_holds :
     obtain ⟨a, b, hab⟩ := exists_mul_ne_held
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   have hnn : ¬ L.Normal := ASHe.not_normal hsF heven hnab
-  rw [AS76b.pRank_type_eq_open]
+  rw [SectionRank.pRank_coe_eq_openPRank]
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := ↥(centralizer (L : Set G))) 2
     (even_iff_two_dvd.mp heven)
   have hge : 1 ≤ CFSG.Open.pRank 2 (centralizer (L : Set G)) :=
@@ -106,7 +89,7 @@ theorem aschbacherSeitzHeldInput_holds :
     have heQ : ↥L ⧸ center ↥L ≃* Blueprint.NativeSporadic.He :=
       (QuotientGroup.quotientMulEquivOfEq hZL).trans (QuotientGroup.quotientBot.trans e)
     have hstd' : CFSG.Open.standardComponentIsStandard L :=
-      RankTwoM11.standardComponentIsStandard_of_isStandardSubgroup hstd
+      IsStandardSubgroup.standardComponentIsStandard hstd
     have hyp : RankTwoStandard.RankTwoHyp G L := ⟨hK, hstd', hnn, h2⟩
     have hspor : Blueprint.NativeSporadic.IsSporadic (RankTwoStandard.rankTwoQuot L) .He := ⟨heQ⟩
     have hRT : OddStandard.RankTwoHeStandard :=

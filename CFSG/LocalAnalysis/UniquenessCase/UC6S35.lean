@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S35Core
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Defs2
 public import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -32,7 +33,7 @@ theorem sylow_cyclic_of_pRank_eq_one (h625 : m.C625) (hodd : Odd m.r) :
     rw [hE, Subgroup.card_map_of_injective m.K.subtype_injective,
       Subgroup.card_map_of_injective (S : Subgroup ↥m.K).subtype_injective]
     exact hBcard
-  have h2 := le_pRank_of_elemAbelian m.hr hE_le hEel hEcard
+  have h2 := GLTheoremA.S11.y10xE_le_pRank m.hr hE_le hEel hEcard
   have h1 : CFSG.Open.pRank m.r m.K = 1 := h625
   omega
 

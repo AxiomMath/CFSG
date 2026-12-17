@@ -206,10 +206,10 @@ private theorem exists_perm_of_cycleType {X : Type*} [Fintype X] [DecidableEq X]
   obtain ⟨σ, hσ⟩ := (exists_with_cycleType_iff X).2
     ⟨hsum.le, fun a ha => by rcases h24 a ha with rfl | rfl <;> norm_num⟩
   refine ⟨σ, fun x => ?_, ?_, ?_, ?_⟩
-  · have hsupp : σ.support = Finset.univ := by
+  · have hsupp : σ.supportFinset = Finset.univ := by
       apply Finset.eq_univ_of_card
       rw [← sum_cycleType, hσ, hsum]
-    rw [← Perm.mem_support, hsupp]
+    rw [← Perm.mem_supportFinset_iff, hsupp]
     exact Finset.mem_univ x
   · apply orderOf_dvd_iff_pow_eq_one.1
     rw [← lcm_cycleType, hσ, Multiset.lcm_dvd]
@@ -217,7 +217,7 @@ private theorem exists_perm_of_cycleType {X : Type*} [Fintype X] [DecidableEq X]
     rcases h24 b hb with rfl | rfl <;> norm_num
   · rw [sign_of_cycleType, hσ, heven.neg_one_pow]
   · obtain ⟨c, τ, hστ, hdisj, -, hc2⟩ := mem_cycleType_iff.1 (by rw [hσ]; exact h2)
-    refine ⟨c, (card_support_eq_two.1 hc2).sign_eq, ?_⟩
+    refine ⟨c, (card_supportFinset_eq_two.1 hc2).sign_eq, ?_⟩
     rw [hστ]
     exact (Commute.refl c).mul_right hdisj.commute
 

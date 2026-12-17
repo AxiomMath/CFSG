@@ -85,7 +85,7 @@ theorem trivial_of_perfect_commute [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L K :
     (hKL : ∀ k ∈ K, ∀ l ∈ L, k * l = l * k) (hKW : ∀ k ∈ K, ∀ w ∈ W, k w ∈ W) :
     ∀ k ∈ K, ∀ w ∈ W, k w = w := by
   classical
-  have hKst : K ≤ stabSub W := B1.le_stabSub_of_invariant hKW
+  have hKst : K ≤ stabSub W := le_stabSub_of_forall hKW
   have : Finite (MulAut ↥W) := MulEquiv.finite_left
   let f : ↥K →* ↥(autSub K W) :=
     ((resHom W).subgroupMap (K.subgroupOf (stabSub W))).comp

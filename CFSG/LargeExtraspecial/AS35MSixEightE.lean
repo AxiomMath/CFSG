@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35MSixEightC
 public import CFSG.LargeExtraspecial.AS35HSixEightD
 public import CFSG.LargeExtraspecial.AS35HSixEightE
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

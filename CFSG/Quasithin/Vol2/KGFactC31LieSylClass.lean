@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31LieSylGL
 public import CFSG.Quasithin.Vol2.Ch4Sec2InspM22LT
+import CFSG.Mathlib.Data.Fintype.Sum
 
 public section
 
@@ -44,11 +45,8 @@ theorem lieSyl_card_fin_four_factorial : (Fintype.card (Fin 4)).factorial = 24 :
   rw [Fintype.card_fin]
   decide
 
-theorem lieSyl_card_sum_two : Fintype.card (Fin 2 ⊕ Fin 2) = 4 := by
-  simp [Fintype.card_sum]
-
 theorem lieSyl_card_sum_two_factorial : (Fintype.card (Fin 2 ⊕ Fin 2)).factorial = 24 := by
-  rw [lieSyl_card_sum_two]
+  rw [card_two_sum_two]
   decide
 
 theorem sylowAutBoundAll_of_mulEquiv {ℓ m : ℕ} [Fact ℓ.Prime] {G N : Type*} [Group G] [Finite G]
@@ -117,7 +115,7 @@ theorem lieSyl_psp2 {S : Type} [Group S] [Finite S] {ℓ p f m : ℕ} (hℓ : �
     rw [hcard]
     exact lieSyl_not_dvd_pow hℓ (lieSyl_not_dvd_of_ne hℓ hpp hne) f
   have hn' : Fintype.card (Fin 2 ⊕ Fin 2) < ℓ := by
-    rw [lieSyl_card_sum_two]
+    rw [card_two_sum_two]
     exact hn
   have hdvd' : (Fintype.card (Fin 2 ⊕ Fin 2)).factorial ∣ m := by
     rw [lieSyl_card_sum_two_factorial]

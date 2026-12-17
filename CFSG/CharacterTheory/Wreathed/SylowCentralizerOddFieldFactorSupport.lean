@@ -27,12 +27,4 @@ theorem fieldProjection_mul (F : Type u) [Field F] [Finite F] (Sigma : Subgroup 
   rw [← h, MulEquiv.symm_apply_apply, SemidirectProduct.rightHom_eq_right,
     MulEquiv.apply_symm_apply]
 
-theorem map_eq_one_of_pow_two_pow {G Q : Type*} [Group G] [Group Q] [Finite Q]
-    (hQ : Odd (Nat.card Q)) (φ : G →* Q) {x : G} {k : ℕ} (hx : x ^ 2 ^ k = 1) : φ x = 1 := by
-  have h1 : orderOf (φ x) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hx, map_one])
-  have h2 : orderOf (φ x) ∣ Nat.card Q := orderOf_dvd_natCard (φ x)
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card Q) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hQ)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 end CFSG.Wreathed.SylowCentralizerOddField

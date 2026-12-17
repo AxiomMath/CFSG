@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.KeyTreeSound
 import all Certificates.Data.SmithD6Model
 public import Certificates.Kernel.SmithD6Ea.Glue
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 100000
 
@@ -69,7 +70,7 @@ theorem base_fix {g x : Nat} (hg : lineTree.memB g = true) (hx : x ∈ eaBaseK) 
     (tvImg (posK g) (posK x) == posK x) = (imgN g x == x) := by
   obtain ⟨hgl, hgk⟩ := key_of_memB hg
   obtain ⟨hxl, hxk⟩ := key_of_memB (baseK_memB x hx)
-  rw [tvImg_beq hK hL hI hgl hxl, hgk, hxk, ← imgN_eq, beqN]
+  rw [tvImg_beq hK hL hI hgl hxl, hgk, hxk, ← imgN_eq, CFSG.nbeq_eq]
 
 theorem edge_inY {t g : Nat} (hg : lineTree.memB g = true)
     (hy : eaInYK (eaBaseK.take t) g = true) : ea7InY (ea7Bases.take t) (posK g) = true := by

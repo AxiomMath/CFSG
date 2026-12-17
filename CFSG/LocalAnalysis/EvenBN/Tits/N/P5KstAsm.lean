@@ -15,7 +15,7 @@ namespace KSetup
 
 theorem part1 (h : KSetup U K x v t) : ∀ k ∈ K, ∀ u ∈ U, k * u * k⁻¹ ∈ U := by
   intro k hk u hu
-  obtain ⟨f, rfl⟩ := h.evG_surj (mem_sup_left hu)
+  obtain ⟨f, rfl⟩ := h.evG_surj (Subgroup.mem_sup_left hu)
   have hf : ∑ i, f i = 0 := (h.evG_mem_U_iff f).1 hu
   rw [h.conj_evG hk, h.evG_mem_U_iff, Equiv.sum_comp (h.permOf hk).symm f]
   exact hf
@@ -291,7 +291,7 @@ theorem part5 (h : KSetup U K x v t) :
     · intro hc
       exact h.centralizer_U k.2 (fun u hu => (hc u hu).symm)
     · intro hk u hu
-      exact h.U0_comm (mem_sup_left hu) hk
+      exact h.U0_comm (Subgroup.mem_sup_left hu) hk
   have hθmem : ∀ k : ↥K, θ k ∈ imgIn U K := fun k =>
     (mem_imgIn_iff U K).2 ⟨k, k.2, hKN k.2, (hθ k).symm⟩
   have hsurj : ∀ n ∈ N, ∃ k : ↥K, θ k = n := by

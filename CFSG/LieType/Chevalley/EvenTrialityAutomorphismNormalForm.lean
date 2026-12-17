@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.OddTrialityAutomorphismNormalForm
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -115,7 +116,7 @@ theorem even_triality_exact_automorphism_normal_form
       _ = MulAut.conj (gF α) * (E (δF α) * MulAut.conj (gF β)) * E (δF β) := by
           simp only [mul_assoc]
       _ = MulAut.conj (gF α) * (MulAut.conj (E (δF α) (gF β)) * E (δF α)) * E (δF β) := by
-          rw [mulAut_mul_conj]
+          rw [aut_mul_conj]
       _ = MulAut.conj (gF α * E (δF α) (gF β)) * (E (δF α) * E (δF β)) := by
           rw [map_mul]
           simp only [mul_assoc]
@@ -160,3 +161,28 @@ theorem even_triality_exact_automorphism_normal_form
       · exact h3
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.X6
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem exists_mulEquiv_triality_model
+    {X : Type} [Group X] {f : ℕ}
+    (hX : ChevalleyExceptionalModel X .trialityD4 2 f) :
+    1 ≤ f ∧ ∃ (K : Type) (_ : Field K) (_ : Finite K) (σ : K ≃+* K),
+      Nat.card K = (2 ^ f) ^ 3 ∧ (∀ c, σ c = c ^ (2 ^ f)) ∧
+        Nonempty (X ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
+  have hf : 1 ≤ f := hX.1.2.1
+  obtain ⟨K, hF, hFin, hK, σ₀, hσ₀, ⟨e⟩⟩ := hX.2
+  have hK' : Nat.card K = (2 ^ f) ^ 3 := hK
+  obtain ⟨σ, hσ, -⟩ := finite_graph_field_parameter_fields TwistTag.D4 Nat.prime_two hf K hK'
+  have h0 : σ₀ = σ.toRingHom := RingHom.ext fun c => (hσ₀ c).trans (hσ c).symm
+  subst h0
+  obtain ⟨-, -, -, -, -, -, -, ⟨e'⟩⟩ :=
+    even_triality_exact_automorphism_normal_form hf K hK' σ hσ
+  exact ⟨hf, K, hF, hFin, σ, hK', hσ, ⟨e.trans e'⟩⟩
+
+end CFSG.QuasithinUnique.Setup.X6

@@ -4,7 +4,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.BenderClose
 public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.HPsi
 public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.Fusion
 public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.W4Local
-public import CFSG.Quasithin.Recognition.Kleidman.AmalgamPresentationRecognition.Recognition
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

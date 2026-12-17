@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowRankTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.RankTwo
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148CRow
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -28,7 +29,7 @@ theorem rowSOf148_seven_Sp4_of (n : ℕ) (hn : 1 ≤ n) (h3n : ¬ 3 ∣ n) :
     exact ⟨τ a, τ b, fun h => hab (τ.injective (by rw [map_mul, map_mul, h]))⟩
   have hsP : IsSimpleGroup (StatedProj (StatedSp 2 F)) := τ.symm.isSimpleGroup
   have hZ : Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup hsP hnaP
+    center_eq_bot_of_simple' hsP hnaP
   have h3F : ¬ 3 ∣ Nat.card F := by
     rw [hFcard]
     intro h

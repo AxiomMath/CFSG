@@ -31,7 +31,7 @@ theorem b17_23Bound_holds (D : Data G) (V₀ V : Subgroup G)
   have hsimple : IsSimpleGroup (Bar2 L) := by
     obtain ⟨e⟩ := hHe
     exact e.isSimpleGroup_congr.mpr CFSG.Sporadic.He.isSimpleGroup_He
-  have hZ : Subgroup.center (Bar2 L) = ⊥ := uc22p21k_center_eq_bot hL.2.2
+  have hZ : Subgroup.center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have hs : IsSpor (BarInf L) .He :=
     isSpor_barInf_of_isSpor_bar2 hL CFSG.Sporadic.He.isSimpleGroup_He hHe
   have hfix := fixV_barSub_eq_bot_of_dichotomy hV hL hN hdich
@@ -43,7 +43,7 @@ theorem b17_23Bound_holds (D : Data G) (V₀ V : Subgroup G)
       D.sylowM.le.trans (le_stabTil hV.pairFacts.le_normalizer hV.pairFacts.le_normalizer₀)
     have hLT : L ⊔ D.T ≤ stabTil V₀ V := sup_le hLstab hTstab
     have hsupbar : barSub V₀ V hV' (L ⊔ D.T) = barSub V₀ V hV' L ⊔ barSub V₀ V hV' D.T :=
-      s16c7_barSub_sup V₀ V hV' hLstab hTstab
+      s16h_uelem_barSub_sup V₀ V hV' hLstab hTstab
     let Δ : Set (Subgroup (MulAut (Vtil V₀ V hV'))) :=
       {barSub V₀ V hV' H₁, barSub V₀ V hV' H₂, barSub V₀ V hV' H₃}
     have hmemΔ : ∀ {H : Subgroup G}, H ≤ L ⊔ D.T → D.T ≤ H →
@@ -58,10 +58,10 @@ theorem b17_23Bound_holds (D : Data G) (V₀ V : Subgroup G)
       · exact hmemΔ hH₃ hT₃
     have hgenΔ : (⨆ H ∈ Δ, H) = barSub V₀ V hV' L ⊔ barSub V₀ V hV' D.T := by
       have h12 : barSub V₀ V hV' (H₁ ⊔ H₂) = barSub V₀ V hV' H₁ ⊔ barSub V₀ V hV' H₂ :=
-        s16c7_barSub_sup V₀ V hV' (hH₁.trans hLT) (hH₂.trans hLT)
+        s16h_uelem_barSub_sup V₀ V hV' (hH₁.trans hLT) (hH₂.trans hLT)
       have h123 : barSub V₀ V hV' (H₁ ⊔ H₂ ⊔ H₃) =
           barSub V₀ V hV' (H₁ ⊔ H₂) ⊔ barSub V₀ V hV' H₃ :=
-        s16c7_barSub_sup V₀ V hV' (sup_le (hH₁.trans hLT) (hH₂.trans hLT)) (hH₃.trans hLT)
+        s16h_uelem_barSub_sup V₀ V hV' (sup_le (hH₁.trans hLT) (hH₂.trans hLT)) (hH₃.trans hLT)
       rw [← hsupbar, ← hgen, h123, h12]
       simp only [Δ, iSup_insert, iSup_singleton, sup_assoc]
     have hfin : Δ.Finite := Set.toFinite Δ

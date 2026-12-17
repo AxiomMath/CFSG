@@ -38,8 +38,8 @@ theorem BadStd8.exists_nbr_conj_of_commutes [IsSimpleGroup G] {Ω : Set (Subgrou
     h.normalizer_eq_centralizer
   obtain ⟨hN₁Ω, hN₁K, T₁, hT₁R, hT₁N₁, hT₁nK⟩ := id hN₁
   obtain ⟨hN₂Ω, hN₂K, T₂, hT₂R, hT₂N₂, hT₂nK⟩ := id hN₂
-  have hT₁s : IsSylow2In T₁ N₁ := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hN₁Ω hT₁R hT₁N₁
-  have hT₂s : IsSylow2In T₂ N₂ := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hN₂Ω hT₂R hT₂N₂
+  have hT₁s : IsSylow2In T₁ N₁ := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hN₁Ω hT₁R hT₁N₁
+  have hT₂s : IsSylow2In T₂ N₂ := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hN₂Ω hT₂R hT₂N₂
   have hT₁C : T₁ ≤ exactCore3 z N₁ := le_inf hT₁N₁ (hNC ▸ hT₁nK)
   have hT₂C : T₂ ≤ exactCore3 z N₂ := le_inf hT₂N₂ (hNC ▸ hT₂nK)
   have hT₁Y : T₁ ≤ nbrLayer Ω K z := hT₁C.trans (exactCore3_le_nbrLayer hN₁)
@@ -64,7 +64,7 @@ theorem BadStd8.exists_nbr_conj_of_commutes [IsSimpleGroup G] {Ω : Set (Subgrou
   have hN₃K : conjSub p N₂ ∈ omegaNbr Ω K := conjSub_mem_omegaNbr_of_conjSub_eq hΩ hpK hN₂
   have hcore : exactCore3 z (conjSub p N₂) = conjSub p (exactCore3 z N₂) := by
     have e := exactCore3_conjSub p z N₂
-    rw [conj_eq_of_mem_centralizer_singleton hpC] at e
+    rw [t_conj_of_mem_C hpC] at e
     exact e
   have himg : layerImage Ω K z (conjSub p N₂) = layerImage Ω K z N₂ := by
     show Subgroup.map _ ((exactCore3 z (conjSub p N₂)).subgroupOf (nbrLayer Ω K z)) =

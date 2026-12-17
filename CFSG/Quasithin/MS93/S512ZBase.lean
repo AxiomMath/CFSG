@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.MS93.S5B56Z
 public import CFSG.Quasithin.MS93.C56Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -26,7 +30,7 @@ theorem large_smul (h : PUHyp M T L) (g : (puAmalgam h.le).Universal)
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   unfold Large
-  rw [S5B.uSub_smul h.le hLn, qv_smul, PU.centralizer_map_mulEquiv,
+  rw [S5B.uSub_smul h.le hLn, qv_smul, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
 
 theorem exists_mul_of_mem_zm (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G)) (h : PUHyp M T L)
@@ -42,7 +46,7 @@ theorem exists_mul_of_mem_zm (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G))
   have hn : XM _ (baseA (puAmalgam h.le)) ⊓ stabCenter _ (baseA _) ≤
       Subgroup.normalizer (S5.uSub h.le L (baseA (puAmalgam h.le)) : Set _) := by
     refine inf_le_right.trans ((?_ : stabCenter _ _ ≤ stab _ _).trans
-      (le_normalizer_commutator (stab_le_normalizer_zm _ _)
+      (CFSG.le_normalizer_commutator_of (stab_le_normalizer_zm _ _)
         (stab_le_normalizer_puTrans h.le hLn _)))
     rintro x ⟨y, -, rfl⟩
     exact y.2
@@ -65,7 +69,7 @@ theorem lt_relIndex_centralizer_qLine (h : PUHyp M T L) (hd : S5.IsSp4Data M T L
   set J₀ : Subgroup G := ((MSP.qLine l).comap a).map M.subtype with hJ₀
   have hJ₀M : J₀ ≤ M := Subgroup.map_subtype_le _
   rw [S5B.vPre_eq_imM h.le, S5B.uSub_baseA h,
-    S5B.relIndex_centralizer_imM h.le (Uq_le h.L_le) hJ₀M]
+    relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hJ₀M]
   have hrel := S5B.relIndex_centralizer_mul_card h hlift c hJ₀M
   rw [S5B.map_preimage_eq hd.2.2.1, MSP.fixSp_qLine hl, MSP.card_V4, hFq,
     Module.natCard_eq_pow_finrank (K := F), hFq, hl.1] at hrel
@@ -86,7 +90,7 @@ theorem zz56_of_large (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G)) (h : P
     ZM _ (baseA (puAmalgam h.le)) ⊓ ZM _ δ ≤
       Subgroup.centralizer (S5.vPre h.le a (MSP.qLine l) : Set (puAmalgam h.le).Universal) := by
   have hyp := h.hyp20
-  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (not_isMVtx_baseB _)
+  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (PU.not_isMVtx_baseB _)
   obtain ⟨hJδ, hl', -, hJl⟩ := hl
   have hQ₁st : S5.vPre h.le a (MSP.qLine l) ≤ stab _ (baseA (puAmalgam h.le)) :=
     S5.vPre_le_stab h _
@@ -135,9 +139,9 @@ theorem exists_mem_not_centralizer (hZc : Zq M L ≤ Subgroup.centralizer (M : S
         Set (puAmalgam h.le).Universal) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβadj := adj_baseA_baseB (puAmalgam h.le)
-  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (not_isMVtx_baseB _)
+  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (PU.not_isMVtx_baseB _)
   obtain ⟨-, hl', -, hJl⟩ := hl
   have hcardJ := S5C56.lt_card_vIm_jOff h54 h hmin hb hd hl' hJl
   have hUJ := S5B.uSub_inf_centralizer_le_baseA h hd hl' hJl hcardJ
@@ -158,12 +162,12 @@ theorem exists_mem_not_centralizer (hZc : Zq M L ≤ Subgroup.centralizer (M : S
       exact ⟨hUβ hu, Subgroup.centralizer_le (zm_le_qv_self _ hδM hb0) huδ⟩
     have huX : u ∈ XM _ δ :=
       mem_omegaOneCenterOf huQδ (fun y hy => Subgroup.mem_centralizer_iff.1 huδ y hy)
-        (sq_eq_one_of_mem_omegaOneCenterOf (zm_le_xm _ hyp hb0 hα (uSub_le_zm' h _ hu)))
+        (A4.sq_eq_one_of_mem_omegaOneCenterOf (zm_le_xm _ hyp hb0 hα (uSub_le_zm' h _ hu)))
     rw [hXZδ] at huX
     exact hUJ ⟨hu, hcon u ⟨uSub_le_zm' h _ hu, huX⟩⟩
   have hUβ' : Finite ↥(S5.uSub h.le L (baseA (puAmalgam h.le))) := by
     have : Finite ↥(Qv (puAmalgam h.le) (baseB (puAmalgam h.le))) :=
-      finite_qv _ hyp (not_isMVtx_baseB _)
+      finite_qv _ hyp (PU.not_isMVtx_baseB _)
     exact Finite.of_injective (Subgroup.inclusion hUβ) (Subgroup.inclusion_injective hUβ)
   have h1 : (Subgroup.centralizer (S5.vPre h.le a (MSP.qLine l) :
       Set (puAmalgam h.le).Universal)).relIndex (S5.uSub h.le L (baseA (puAmalgam h.le))) ≤
@@ -225,7 +229,7 @@ theorem map_jOff_inv_eq (h : PUHyp M T L) {t : (puAmalgam h.le).Universal}
       (MulAut.conj t⁻¹).toMonoidHom = S5.jOff h.le L (2 ^ k) (baseA _) (baseB _) := by
   calc _ = ((S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _)).map
         (MulAut.conj t).toMonoidHom).map (MulAut.conj t⁻¹).toMonoidHom := by rw [htJ]
-    _ = _ := map_conj_inv_map_conj _ t
+    _ = _ := conj_conj_inv _ t
 
 theorem not_large_smul (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G)) (h54 : S54)
     (h : PUHyp M T L) (hmin : PUMin M T L) (hb : 2 < critDist (puAmalgam h.le))
@@ -250,18 +254,18 @@ theorem not_large_smul (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G)) (h54 
         (MulAut.conj s⁻¹).toMonoidHom =
       Subgroup.centralizer (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) :
         Set (puAmalgam h.le).Universal) := by
-    rw [← PU.centralizer_map_mulEquiv, hsJ']
+    rw [← centralizer_map_mulEquiv_toMonoidHom, hsJ']
   refine not_large_of_mem hZc h hd hXU hβδ₁ hl₁ (w := s * w * s⁻¹) ⟨?_, ?_⟩ ?_
   · have h1 : w ∈ ZM _ δ := hw.2
     have e : ZM _ δ = (ZM _ (baseA (puAmalgam h.le))).map (MulAut.conj s⁻¹).toMonoidHom := by
       rw [← zm_smul, ← hsδ, inv_smul_smul]
-    rw [e, mem_map_conj, inv_inv] at h1
+    rw [e, mem_map_conj_iff', inv_inv] at h1
     exact h1
   · rw [zm_smul]
     exact Subgroup.mem_map_of_mem _ hw.1
   · intro h0
     apply hwJ
-    rw [← hCJ, mem_map_conj, inv_inv]
+    rw [← hCJ, mem_map_conj_iff', inv_inv]
     exact h0
 
 theorem large_symm (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G)) (h54 : S54)
@@ -303,7 +307,7 @@ theorem relIndex_bSub_le_relIndex_centralizer (h32 : S32) (h : PUHyp M T L)
         (S5.uSub h.le L δ) := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hUδZ : S5.uSub h.le L δ ≤ ZM _ δ := uSub_le_zm' h δ
   have hUδQ : S5.uSub h.le L δ ≤ Qv _ (baseA (puAmalgam h.le)) :=
     hUδZ.trans (zm_le_qv_of_dist_lt _ hδM (by rw [tdist_comm, hdαδ]; omega))
@@ -315,7 +319,7 @@ theorem relIndex_bSub_le_relIndex_centralizer (h32 : S32) (h : PUHyp M T L)
     rintro u ⟨huC, huU⟩
     have huX : u ∈ XM _ (baseA (puAmalgam h.le)) :=
       mem_omegaOneCenterOf (hUδQ huU) (fun y hy => Subgroup.mem_centralizer_iff.1 huC y hy)
-        (sq_eq_one_of_mem_omegaOneCenterOf (zm_le_xm _ hyp hb0 hδM (hUδZ huU)))
+        (A4.sq_eq_one_of_mem_omegaOneCenterOf (zm_le_xm _ hyp hb0 hδM (hUδZ huU)))
     refine ⟨Subgroup.subset_closure ⟨?_, fun y hy => ?_⟩, huU⟩
     · exact le_iSup₂_of_le (f := fun ρ' (_ : ρ' ∈ {ρ' : Vtx (puAmalgam h.le) |
         (puAmalgam h.le).treeGraph.dist (baseA (puAmalgam h.le)) ρ' ≤ 2}) =>
@@ -324,7 +328,7 @@ theorem relIndex_bSub_le_relIndex_centralizer (h32 : S32) (h : PUHyp M T L)
   have hUδβ : S5.uSub h.le L δ ≤ Qv _ (baseB (puAmalgam h.le)) :=
     hUδQ.trans (qv_le_qv _ hyp hα (adj_baseA_baseB _))
   have : Finite ↥(Qv (puAmalgam h.le) (baseB (puAmalgam h.le))) :=
-    finite_qv _ hyp (not_isMVtx_baseB _)
+    finite_qv _ hyp (PU.not_isMVtx_baseB _)
   have : Finite ↥(S5.uSub h.le L δ) :=
     Finite.of_injective (Subgroup.inclusion hUδβ) (Subgroup.inclusion_injective hUδβ)
   rw [← Subgroup.inf_relIndex_right (S5.bSub h.le L (baseA (puAmalgam h.le))),

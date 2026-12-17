@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412b
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -63,7 +65,7 @@ theorem index_pCore_subgroupOf (hs : Setting46e t L p f S w z V i j) :
       (zpowers (hs.setup.tBar i j)) = ⊥ := by
     rw [eq_bot_iff]
     rintro ⟨x, hx⟩ hxO
-    rcases eq_one_or_eq_of_mem_zpowers hs.orderOf_tBar hx with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hs.orderOf_tBar hx with rfl | rfl
     · exact one_mem _
     · exact absurd hxO hs.tBar_not_mem_pCore
   change ((pCore 2 _).subgroupOf (zpowers (hs.setup.tBar i j))).index = 2
@@ -80,8 +82,8 @@ theorem inf_centralizer_le_pCore_sup (hFC : AutPSL2FieldCentralizerInput)
   refine (hs.setup.shape_of_le_centralizer_K hFC hKC i j Q hQ2 hQK htQ hβQ).2.trans ?_
   rw [closure_le]
   rintro x (rfl | rfl)
-  · exact mem_sup_right (mem_zpowers _)
-  · exact mem_sup_left hs.lemma46f.2.2.1.1
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
+  · exact Subgroup.mem_sup_left hs.lemma46f.2.2.1.1
 
 theorem exists_not_comm_tBar (hFC : AutPSL2FieldCentralizerInput)
     (hKC : AutPSL2CentralizerInput) (hs : Setting46e t L p f S w z V i j)
@@ -97,7 +99,7 @@ theorem exists_not_comm_tBar (hFC : AutPSL2FieldCentralizerInput)
       closure {hs.setup.tBar i j, betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)} := by
     intro y hy
     exact (hs.setup.shape_of_le_centralizer_K hFC hKC i j _ hs.isPGroup_pCore_sup
-      hs.lemma46f.1 (mem_sup_right (mem_zpowers _)) (mem_sup_left hs.lemma46f.2.2.1.1)).2
+      hs.lemma46f.1 (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hs.lemma46f.2.2.1.1)).2
       ⟨hy, mem_centralizer_singleton_iff.mpr (hcon y hy)⟩
   exact hab (mul_comm_of_mem_closure_pair (mem_center_iff.mp (betaBar_mem_center _) _)
     (hle ha) (hle hb))
@@ -115,9 +117,9 @@ theorem isSylowOf_pCore_sup_of (hFC : AutPSL2FieldCentralizerInput)
       (centralizer (KBar L (w ^ (orderOf w / 2) * t ^ i * z ^ j) :
         Set (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨R, hR, hPR⟩ := exists_isSylowOf_ge hs.isPGroup_pCore_sup hs.lemma46f.1
+  obtain ⟨R, hR, hPR⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hs.isPGroup_pCore_sup hs.lemma46f.1
   have hCR := hs.inf_centralizer_le_pCore_sup hFC hKC hR.isPGroup hR.le
-    (hPR (mem_sup_right (mem_zpowers _))) (hPR (mem_sup_left hs.lemma46f.2.2.1.1))
+    (hPR (Subgroup.mem_sup_right (mem_zpowers _))) (hPR (Subgroup.mem_sup_left hs.lemma46f.2.2.1.1))
   have heq := eq_of_forall_isConj hR.isPGroup hPR hCR fun x _ hxN => hconj x hxN
   rw [heq]
   exact hR
@@ -151,7 +153,7 @@ theorem of_dihedral (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centraliz
     calc 2 = 2 ^ 1 := (pow_one 2).symm
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
   refine hs.isSylowOf_pCore_sup_of hFC hKC fun x hxN => ?_
-  have htP : tb ∈ O ⊔ zpowers tb := mem_sup_right (mem_zpowers _)
+  have htP : tb ∈ O ⊔ zpowers tb := Subgroup.mem_sup_right (mem_zpowers _)
   have ht'P : x * tb * x⁻¹ ∈ O ⊔ zpowers tb := (mem_normalizer_iff.mp hxN tb).mp htP
   have htO : tb ∉ O := hs.tBar_not_mem_pCore
   have ht'O : x * tb * x⁻¹ ∉ O := fun h => htO (by
@@ -199,7 +201,7 @@ theorem of_semidihedral (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centr
   set O := pCore 2 (MBar β) with hOdef
   set tb := hs.setup.tBar i j with htb
   have hOn : O.Normal := pCore_normal
-  have htP : tb ∈ O ⊔ zpowers tb := mem_sup_right (mem_zpowers _)
+  have htP : tb ∈ O ⊔ zpowers tb := Subgroup.mem_sup_right (mem_zpowers _)
   have htO : tb ∉ O := hs.tBar_not_mem_pCore
   have hnc := hs.exists_not_comm_tBar hFC hKC (exists_ne_comm_of_mulEquiv e (sd_r_mul_s_ne hn))
   refine ⟨?_, hs.isSylowOf_pCore_sup_of hFC hKC fun x hxN => ?_⟩
@@ -228,7 +230,7 @@ theorem of_semidihedral (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centr
           rw [← map_mul, ← map_mul]
           exact congrArg e (Subtype.ext (hc y y.2))
         rw [CFSG.Semidihedral.center_eq_zpowers n hn] at hmem
-        rcases eq_one_or_eq_of_mem_zpowers (CFSG.Semidihedral.orderOf_z n (by omega)) hmem with
+        rcases eq_one_or_eq_of_mem_zpowers_two (CFSG.Semidihedral.orderOf_z n (by omega)) hmem with
           h1 | h1
         · exfalso
           have h2 : (⟨u, hu⟩ : ↥(O ⊔ zpowers tb)) = 1 := e.injective (by rw [h1, map_one])
@@ -237,9 +239,9 @@ theorem of_semidihedral (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centr
           exact absurd hu2 (by norm_num)
         · exact h1
       have hu₀P : ((e₀.symm (sr 0) : ↥O) : MBar β) ∈ O ⊔ zpowers tb :=
-        mem_sup_left (e₀.symm (sr 0)).2
+        Subgroup.mem_sup_left (e₀.symm (sr 0)).2
       have hu₁P : ((e₀.symm (sr 1) : ↥O) : MBar β) ∈ O ⊔ zpowers tb :=
-        mem_sup_left (e₀.symm (sr 1)).2
+        Subgroup.mem_sup_left (e₀.symm (sr 1)).2
       by_cases hc₀ : ∀ y ∈ O ⊔ zpowers tb,
           y * ((e₀.symm (sr 0) : ↥O) : MBar β) = ((e₀.symm (sr 0) : ↥O) : MBar β) * y
       · by_cases hc₁ : ∀ y ∈ O ⊔ zpowers tb,

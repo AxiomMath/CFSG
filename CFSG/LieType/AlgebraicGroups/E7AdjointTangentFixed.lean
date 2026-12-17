@@ -28,13 +28,6 @@ private theorem adTangent_proof_irrel {k : Type} [Field k] [IsAlgClosed k]
     (h h' : g ∈ M) : adTangent M h = adTangent M h' :=
   congrArg (fun hp => adTangent M hp) (Subsingleton.elim h h')
 
-private theorem adTangent_congr {k : Type} [Field k] [IsAlgClosed k]
-    {A : Type} [CommRing A] [HopfAlgebra k A] [Algebra.FiniteType k A]
-    (M : Subgroup (WithConv (A →ₐ[k] k))) {g g' : WithConv (A →ₐ[k] k)}
-    (h : g = g') (hg : g ∈ M) (hg' : g' ∈ M) : adTangent M hg = adTangent M hg' := by
-  subst h
-  exact adTangent_proof_irrel M hg hg'
-
 variable {L : Type} [Field L] [IsAlgClosed L]
 
 section Basis
@@ -209,10 +202,10 @@ theorem exists_adTangent_involution_rootDiag (hp2 : p ≠ 2) {x : ModGL Tag.E7 L
     adTangent (adjointPointSubgroup Tag.E7 L) haM
   have hAdgiAdg : Adgi * Adg = 1 := by
     rw [← adTangent_mul (adjointPointSubgroup Tag.E7 L) hgiM hgM, ← adTangent_one]
-    exact adTangent_congr _ (by group) _ _
+    exact adTangent_eq_of_eq _ (by group) _ _
   have hAdgAdgi : Adg * Adgi = 1 := by
     rw [← adTangent_mul (adjointPointSubgroup Tag.E7 L) hgM hgiM, ← adTangent_one]
-    exact adTangent_congr _ (by group) _ _
+    exact adTangent_eq_of_eq _ (by group) _ _
   have hleft : Adgi.comp Adg = LinearMap.id := by
     rw [← Module.End.mul_eq_comp, hAdgiAdg]
     rfl
@@ -227,7 +220,7 @@ theorem exists_adTangent_involution_rootDiag (hp2 : p ≠ 2) {x : ModGL Tag.E7 L
   have hAdMul : Adx * Adgi = Adgi * Ada := by
     rw [← adTangent_mul (adjointPointSubgroup Tag.E7 L) hxM hgiM,
       ← adTangent_mul (adjointPointSubgroup Tag.E7 L) hgiM haM]
-    exact adTangent_congr _ hxgM _ _
+    exact adTangent_eq_of_eq _ hxgM _ _
   refine ⟨a, ha, ?_, ?_⟩
   · intro h1
     have ha1 : a = 1 := funext h1
@@ -324,12 +317,12 @@ theorem e7_adFixedTangent_pair_finrank_ge (hp2 : p ≠ 2) {x y : ModGL Tag.E7 L}
     change adTangent (adjointPointSubgroup Tag.E7 L) hxM *
         adTangent (adjointPointSubgroup Tag.E7 L) hxM = 1
     rw [← adTangent_mul (adjointPointSubgroup Tag.E7 L) hxM hxM, ← adTangent_one]
-    exact adTangent_congr _ hsqx _ _
+    exact adTangent_eq_of_eq _ hsqx _ _
   have hmuly : τ * τ = 1 := by
     change adTangent (adjointPointSubgroup Tag.E7 L) hyM *
         adTangent (adjointPointSubgroup Tag.E7 L) hyM = 1
     rw [← adTangent_mul (adjointPointSubgroup Tag.E7 L) hyM hyM, ← adTangent_one]
-    exact adTangent_congr _ hsqy _ _
+    exact adTangent_eq_of_eq _ hsqy _ _
   have hσ : ∀ w, σ (σ w) = w := by
     intro w
     have h := congrArg (fun u : Module.End L (TangentSpace L (realizedCoord Tag.E7 L)
@@ -350,7 +343,7 @@ theorem e7_adFixedTangent_pair_finrank_ge (hp2 : p ≠ 2) {x y : ModGL Tag.E7 L}
         adTangent (adjointPointSubgroup Tag.E7 L) hxM
     rw [← adTangent_mul (adjointPointSubgroup Tag.E7 L) hxM hyM,
       ← adTangent_mul (adjointPointSubgroup Tag.E7 L) hyM hxM]
-    exact adTangent_congr _ hcommM _ _
+    exact adTangent_eq_of_eq _ hcommM _ _
   have hστ : ∀ w, σ (τ w) = τ (σ w) := by
     intro w
     have h := congrArg (fun u : Module.End L (TangentSpace L (realizedCoord Tag.E7 L)
@@ -392,7 +385,7 @@ theorem e7_adFixedTangent_pair_finrank_ge (hp2 : p ≠ 2) {x y : ModGL Tag.E7 L}
       adTangent (adjointPointSubgroup Tag.E7 L)
         (Subgroup.mem_map_of_mem (modGLPoint Tag.E7 L).toMonoidHom hxyMem)
     rw [← adTangent_mul (adjointPointSubgroup Tag.E7 L) hxM hyM]
-    exact adTangent_congr _ (map_mul (modGLPoint Tag.E7 L) x y).symm _ _
+    exact adTangent_eq_of_eq _ (map_mul (modGLPoint Tag.E7 L) x y).symm _ _
   have hxy63 : 63 ≤ Module.finrank L
       (CFSG.RankThree.OddKernel.fixSpace (σ ∘ₗ τ)) := by
     rw [hcomp]

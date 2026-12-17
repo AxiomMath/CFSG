@@ -9,6 +9,10 @@ public import CFSG.Sporadic.Bridge.M22
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.J4
 public import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Sporadic.Mathieu.M12
+import CFSG.Sporadic.Mathieu.M22
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 
@@ -39,36 +43,24 @@ theorem facts134Five_psl45 : ∀ n : ℕ, (n = 4 ∨ n = 5) →
   intro n hn
   refine noE25Config_of_not_dvd fun X _ h => ?_
   rcases hn with rfl | rfl
-  · rw [CFSG.Quasithin.F420.card_of_l42 h]
+  · rw [Open.StatedAPI.card_of_statedClassicalModel_psl_four_two h]
     decide
-  · rw [CFSG.Quasithin.F420.card_of_l52 h]
+  · rw [Open.StatedAPI.card_of_statedClassicalModel_psl_five_two h]
     decide
-
-theorem card_nativeM12_bridge : Nat.card NativeSporadic.M12 = 95040 := by
-  obtain ⟨hfin, hle⟩ := CFSG.Sporadic.Bridge.M12.finite_card_le
-  exact le_antisymm ((Nat.card_le_card_of_surjective _
-    CFSG.Sporadic.Bridge.M12.toNative_surjective).trans hle)
-    CFSG.Sporadic.Bridge.M12.le_card_native
-
-theorem card_nativeM22_bridge : Nat.card NativeSporadic.M22 = 443520 := by
-  obtain ⟨hfin, hle⟩ := CFSG.Sporadic.Bridge.M22.finite_card_le
-  exact le_antisymm ((Nat.card_le_card_of_surjective _
-    CFSG.Sporadic.Bridge.M22.toNative_surjective).trans hle)
-    CFSG.Sporadic.Bridge.M22.le_card_native
 
 theorem facts134Five_m11 :
     NoE25Config fun (X : Type) [Group X] => Nonempty (X ≃* NativeSporadic.Carrier .M11) :=
   noE25Config_of_mulEquiv_card (G := NativeSporadic.Carrier .M11)
-    CFSG.ClassicalInvolution.Q3.card_m11_kernel (by decide)
+    CFSG.Sporadic.Mathieu.card_M11 (by decide)
 
 theorem facts134Five_m12 :
     NoE25Config fun (X : Type) [Group X] => Nonempty (X ≃* NativeSporadic.Carrier .M12) :=
-  noE25Config_of_mulEquiv_card (G := NativeSporadic.Carrier .M12) card_nativeM12_bridge
+  noE25Config_of_mulEquiv_card (G := NativeSporadic.Carrier .M12) Sporadic.Mathieu.card_M12
     (by decide)
 
 theorem facts134Five_m22 :
     NoE25Config fun (X : Type) [Group X] => Nonempty (X ≃* NativeSporadic.Carrier .M22) :=
-  noE25Config_of_mulEquiv_card (G := NativeSporadic.Carrier .M22) card_nativeM22_bridge
+  noE25Config_of_mulEquiv_card (G := NativeSporadic.Carrier .M22) Sporadic.Mathieu.card_M22
     (by decide)
 
 theorem facts134Five_m23 :

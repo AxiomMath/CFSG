@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec16.Item166Res2ProofTheta
 import CFSG.RankThree.OddKernel.SimpleQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.CharacterTheory.Semidihedral.Principal.TrivialCoreTorusSubgroupsSupport
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -117,7 +120,7 @@ theorem false_of_noncentral_pCore_frob [Group.IsPerfect H] {S : Type*} [Group S]
     exact ⟨s, ⟨s, hs, rfl⟩, congrArg Subtype.val hsz⟩
   obtain ⟨y₀, hy₀N, hy₀⟩ := hψsurjN t
   have hy₀NA : y₀ ∈ Subgroup.normalizer (NA : Set H) := by
-    apply Sec3.mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.mp hx
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
@@ -125,7 +128,7 @@ theorem false_of_noncentral_pCore_frob [Group.IsPerfect H] {S : Type*} [Group S]
       rw [map_mul, map_mul, map_inv, hy₀]
       exact (Subgroup.mem_normalizer_iff.mp htN _).mp hx1
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hy₀N hx2) (Subgroup.inv_mem _ hy₀N)
-  obtain ⟨c, hc, hyAh⟩ := Steps166.exists_mul_mem_normalizer_of_sylow P rfl hy₀NA
+  obtain ⟨c, hc, hyAh⟩ := Semidihedral.Principal.exists_mul_mem_normalizer_of_sylow P rfl hy₀NA
   set y := c * y₀ with hydef
   have hyN : y ∈ Subgroup.normalizer (Q : Set H) := mul_mem hc.2 hy₀N
   have hψc : ψ c ∈ Z := hc.1
@@ -159,7 +162,7 @@ theorem false_of_noncentral_pCore_frob [Group.IsPerfect H] {S : Type*} [Group S]
     rw [hy'def, map_pow, hconj_pow m z hz] at h
     exact htfix z hz (commute_of_pow_commute hp hpm htp h)
   set X := Subgroup.zpowers y' with hXdef
-  have hXp : IsPGroup p X := isPGroup_zpowers_of_pow_eq_one hy'p
+  have hXp : IsPGroup p X := isPGroup_zpowers_of_pow_pow_eq_one hy'p
   have hXAh : X ≤ Subgroup.normalizer (Ah : Set H) := Subgroup.zpowers_le.mpr hy'Ah
   have hXQ : X ≤ Subgroup.normalizer (Q : Set H) := Subgroup.zpowers_le.mpr hy'N
   set U := ⁅Ah, X⁆ with hUdef
@@ -214,7 +217,7 @@ theorem false_of_noncentral_pCore_frob [Group.IsPerfect H] {S : Type*} [Group S]
   have hU'2 : IsPGroup 2 U' := (hU2.of_equiv (Subgroup.subgroupOfEquivOfLe hUQ).symm).map f
   have hX'p : IsPGroup p X' := (hXp.of_equiv (Subgroup.subgroupOfEquivOfLe hXQ).symm).map f
   have hU'X' : ⁅U', X'⁆ = U' := by
-    rw [hU', hX', ← Subgroup.map_commutator, Sec3.commutator_subgroupOf hUQ hXQ, hUX]
+    rw [hU', hX', ← Subgroup.map_commutator, qd46_commutator_subgroupOf hUQ hXQ, hUX]
   have hnorm : ∀ K : Subgroup G', K ≤ Subgroup.normalizer (P' : Set G') := by
     intro K
     have : P'.Normal := by
@@ -287,7 +290,7 @@ theorem false_of_noncentral_pCore_frob [Group.IsPerfect H] {S : Type*} [Group S]
       have h1 : (v₁ : G').left = (v₂ : G').left := Subtype.ext h0
       apply Subtype.ext
       rw [hleft v₁, hleft v₂, h1]
-    have h1 := CFSG.RankThree.OddKernel.pRank_le_of_injective hq.out.one_lt g hg
+    have h1 := ComponentClassification.FooteLit.pRank_le_pRank_of_injective hq.out.one_lt g hg
     have h2 := hloc Q hQq n hn1 hn2
     have h3 : CFSG.Assembly.pRank q C' = CFSG.pRank q ↥C' :=
       ((CFSG.SectionRank.pRank_eq_open_pRank_top q ↥C').trans

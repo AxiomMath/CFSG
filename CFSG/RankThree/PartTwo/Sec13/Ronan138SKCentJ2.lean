@@ -14,6 +14,7 @@ import CFSG.RankThree.PartTwo.KFacts.K71Lift
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44ThreeGL
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +37,7 @@ theorem isSolvable_centralizer_j2 (h415 : Sec4.Item4_15) {X : Type} [Group X] [F
     decide
   have hdvd := Subgroup.card_dvd_of_le (centralizer_le_normalizer_zpowers a)
   rw [hN72] at hdvd
-  exact Sec4.Census.isSolvable_of_card_dvd_two_pow_mul_three_pow (a := 3) (b := 2)
+  exact HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 3) (b := 2)
     (by norm_num; exact hdvd)
 
 theorem false_of_threeCentral (h415 : Sec4.Item4_15) (h48 : Sec4.Item4_8)
@@ -88,7 +89,7 @@ theorem false_of_threeCentral (h415 : Sec4.Item4_15) (h48 : Sec4.Item4_8)
     exact Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mp hfr.hdZ).2
   obtain ⟨hdJ, -⟩ := kf138TypeTwo G A c L E hH hfr.hPGL e heE (fun h' => heF (hcLF h'))
   set J := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({e} : Set G)) with hJ
-  have hJL : J ≤ L ⊓ Subgroup.centralizer ({e} : Set G) := Sec6.inSubgroup_perfectResidual_le _
+  have hJL : J ≤ L ⊓ Subgroup.centralizer ({e} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hJc : J ≤ Subgroup.centralizer ({c} : Set G) := fun j hj =>
     h.le_centralizer (Subgroup.mem_inf.mp (hJL hj)).1
   have hdI : d ∈ inSubgroup perfectResidual (K ⊓ Subgroup.centralizer ({b} : Set G)) := by
@@ -97,7 +98,7 @@ theorem false_of_threeCentral (h415 : Sec4.Item4_15) (h48 : Sec4.Item4_8)
       (le_inf hJK hJc) (hdJ hdEL)
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({c} : Set G)) :=
     h.toPartTwoStanding.toTheoremFourHyp.sectionFourHyp
-      (Sec6.centralizer_ne_top_of_ne_one h.toPartTwoStanding.toTheoremFourHyp hfr.hc1)
+      (Sec17.Proof1711.centralizer_ne_top h.toPartTwoStanding.toTheoremFourHyp hfr.hc1)
   have hE27' : Late.IsE27 E := ⟨hE3, hE27⟩
   have hJq' : IsQuasisimple (↥(inSubgroup perfectResidual
       (K ⊓ Subgroup.centralizer ({c} : Set G))) ⧸ aschbacherSolvableCore 3
@@ -177,7 +178,7 @@ theorem step138CentJ2_of (hspor : SporadicModels131) (h415 : Sec4.Item4_15)
     exact hcE
   rw [hset] at hc'
   obtain ⟨a, ha, b, hbB, hab⟩ := hc'
-  obtain ⟨n, rfl⟩ := exists_pow_eq_of_mem_zpowers ha
+  obtain ⟨n, rfl⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers ha
   change e ^ n * b = c at hab
   have hbE : b ∈ E := (Subgroup.mem_inf.mp hbB).1
   have hbK : b ∈ K := (Subgroup.mem_inf.mp hbB).2
@@ -187,7 +188,7 @@ theorem step138CentJ2_of (hspor : SporadicModels131) (h415 : Sec4.Item4_15)
   have hdK : d ∈ K := hELK hdEL
   have hbd : b ∉ Subgroup.zpowers d := by
     intro hbd
-    obtain ⟨k, rfl⟩ := exists_pow_eq_of_mem_zpowers hbd
+    obtain ⟨k, rfl⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers hbd
     by_cases hn : 3 ∣ n
     · obtain ⟨m, rfl⟩ := hn
       apply hfr.hcL
@@ -276,7 +277,7 @@ theorem step138CentJ2_of (hspor : SporadicModels131) (h415 : Sec4.Item4_15)
         have h2 := congrArg (fun z : (S : Subgroup K) => (z : K)) hk
         rw [Subgroup.coe_pow, Subgroup.coe_one] at h2
         exact h2
-      have hw1 : w = 1 := Item134SylowBarProof.eq_one_of_mem_theta_of_pow hwθ hk'
+      have hw1 : w = 1 := Sec11.eq_one_of_mem_theta_of_pow_eq_one hwθ hk'
       rw [hw] at hw1
       calc s * ⟨b, hbK⟩ = s * ⟨b, hbK⟩ * s⁻¹ * (⟨b, hbK⟩ : K)⁻¹ * (⟨b, hbK⟩ * s) := by group
         _ = ⟨b, hbK⟩ * s := by rw [hw1, one_mul]

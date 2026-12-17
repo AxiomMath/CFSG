@@ -11,18 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl
 
 open Matrix
 
-theorem survivor_mul_comm_three {G : Type*} [Group G] {a0 a1 a2 b0 b1 b2 : G}
-    (h10 : Commute a1 b0) (h20 : Commute a2 b0) (h21 : Commute a2 b1) :
-    a0 * a1 * a2 * (b0 * b1 * b2) = a0 * b0 * (a1 * b1) * (a2 * b2) := by
-  calc a0 * a1 * a2 * (b0 * b1 * b2) = a0 * (a1 * (a2 * b0) * b1 * b2) := by simp only [mul_assoc]
-    _ = a0 * (a1 * (b0 * a2) * b1 * b2) := by rw [h20.eq]
-    _ = a0 * (a1 * b0 * (a2 * b1) * b2) := by simp only [mul_assoc]
-    _ = a0 * (b0 * a1 * (b1 * a2) * b2) := by rw [h10.eq, h21.eq]
-    _ = a0 * b0 * (a1 * b1) * (a2 * b2) := by simp only [mul_assoc]
-
-theorem survivor_conj_mul_three {G : Type*} [Group G] (c x y z : G) :
-    c * (x * y * z) * c⁻¹ = (c * x * c⁻¹) * (c * y * c⁻¹) * (c * z * c⁻¹) := by group
-
 theorem survivor_rev_three {G : Type*} [Group G] {x y z : G} (hxy : Commute x y)
     (hyz : Commute y z) (hxz : Commute x z) : x * y * z = z * y * x := by
   calc x * y * z = x * (y * z) := by rw [mul_assoc]
@@ -58,7 +46,8 @@ theorem survivor_finrank_ker_add_rank {F ι : Type*} [Field F] [Fintype ι] [Dec
     Module.finrank F (LinearMap.ker (Matrix.toLin' M)) + M.rank = Fintype.card ι := by
   have := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' M)
   rw [Module.finrank_fintype_fun_eq_card] at this
-  rw [Matrix.rank, ← Matrix.toLin'_apply']
+  rw [Matrix.rank_eq_finrank_range_toLin M (Pi.basisFun F ι) (Pi.basisFun F ι),
+    Matrix.toLin_eq_toLin']
   omega
 
 theorem survivor_card_le_finrank_ker {K ι κ : Type*} [Field K] [Fintype ι] [DecidableEq ι]
@@ -67,7 +56,7 @@ theorem survivor_card_le_finrank_ker {K ι κ : Type*} [Field K] [Fintype ι] [D
     Fintype.card κ ≤ Module.finrank K (LinearMap.ker (Matrix.toLin' A)) := by
   let f : κ → LinearMap.ker (Matrix.toLin' A) := fun s =>
     ⟨P *ᵥ (Pi.single (x s) (1 : K) : ι → K), by
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hmem s⟩
   have hli : LinearIndependent K f := by
     apply LinearIndependent.of_comp (Submodule.subtype _)
@@ -93,7 +82,7 @@ theorem survivor_finrank_ker_map {K K' ι : Type*} [Field K] [Field K'] [Fintype
       Nat.card (LinearMap.ker (Matrix.toLin' (M.map ψ))) := by
     refine Nat.card_congr (Equiv.subtypeEquiv (Equiv.arrowCongr (Equiv.refl ι) ψ.toEquiv) ?_)
     intro v
-    simp only [LinearMap.mem_ker, Matrix.toLin'_apply]
+    simp only [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     constructor
     · intro h
       funext i

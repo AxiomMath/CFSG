@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6CascadeTree
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassCascade
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

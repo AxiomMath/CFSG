@@ -19,6 +19,7 @@ import CFSG.LieType.Chevalley.E6GraphInvolutionFiniteReduction
 import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 import CFSG.LieType.Chevalley.LangFrobeniusFixedDerived
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -120,21 +121,13 @@ private theorem conj_eq_mul_of_conj {G : Type*} [Group G] {G₃ X H T z Z : G}
   rw [hXZ, e2] at e1
   exact mul_right_cancel e1
 
-private theorem minEndBC_injective' {d : ℕ} {k k' : Type*} [Field k] [Field k'] (ι : k →+* k') :
-    Function.Injective (minEndBC (d := d) ι) := by
-  intro A B h
-  refine minEnd_ext fun b => Finsupp.ext fun c => ?_
-  have h1 := congrArg (fun f : Module.End k' (Fin d →₀ k') => f (Finsupp.single b 1) c) h
-  simp only [minEndBC_single, Finsupp.mapRange_apply] at h1
-  exact ι.injective h1
-
 private theorem minBC_injective'
     {k k' : Type} [Field k] [Field k'] (ι : k →+* k') :
     Function.Injective (minBC e6Data_valid ι) := by
   intro g h e
   apply Subtype.ext
   apply Units.ext
-  apply minEndBC_injective' ι
+  apply HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Heis.PairAux.minEndBC_injective ι
   exact congrArg (fun x : e6Data_valid.minGroup k' =>
     ((x : (Module.End k' (Fin e6Data.d →₀ k'))ˣ) : Module.End k' (Fin e6Data.d →₀ k'))) e
 
@@ -166,7 +159,7 @@ private theorem exists_conj_diag_of_fixDim_36
   obtain ⟨g0, hg0C, hg0T⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_conj_torusGroup_of_pow_eq_one
       Nat.prime_three monomialToralAt_E6_three (by decide : (2 : ℕ) ≠ 3)
-      (isAlgebraic_zmod_algebraicClosure_of_finite K 2) huG hup
+      (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) huG hup
   obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hg0T
   have hg0 : g0 * rootDiagUnit Tag.E6 a * g0⁻¹ = u := by
     rw [← ha]
@@ -332,7 +325,7 @@ private theorem exists_langLift
     rfl
   obtain ⟨T, hT⟩ : ∃ T, T = minTorus e6Data_valid K₃ u₃ := ⟨_, rfl⟩
   have hbcT : baseChangeGL K₃.subtype (π₃ T) = rootDiagUnit Tag.E6 a := by
-    rw [hπ₃a, hT, e6Isogeny_minTorus, baseChangeGL_rootDiagUnit, hpar]
+    rw [hπ₃a, hT, e6Isogeny_minTorus, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hpar]
   obtain ⟨hl, hhl⟩ : ∃ y, y = G₃⁻¹ * minBC e6Data_valid ι₃ hhat * G₃ := ⟨_, rfl⟩
   have hbchl : baseChangeGL K₃.subtype (π₃ hl) = rootDiagUnit Tag.E6 a := by
     simp only [hhl, map_mul, map_inv, hπG, hbcπ]

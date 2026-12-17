@@ -23,10 +23,10 @@ theorem apply_coord_of_diag {D : Module.End L (RootModule τ L)} {μ : Label τ 
   classical
   induction x using Finsupp.induction_linear with
   | zero => simp
-  | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply, mul_add]
+  | add x y hx hy => rw [map_add, add_apply, hx, hy, add_apply, mul_add]
   | single c r =>
-    rw [← Finsupp.smul_single_one, map_smul, hD, smul_smul, Finsupp.smul_apply,
-      Finsupp.smul_apply, smul_eq_mul, smul_eq_mul, Finsupp.single_apply]
+    rw [← Finsupp.smul_single_one, map_smul, hD, smul_smul, smul_apply,
+      smul_apply, smul_eq_mul, smul_eq_mul, Finsupp.single_apply]
     split_ifs with hcb
     · subst hcb
       ring
@@ -57,26 +57,8 @@ theorem exists_label_of_conj_diag {ι : Type*} (z : (Module.End L (RootModule τ
     simp only [mul_apply_eq_comp, hD', map_smul] at h2
     rw [hv, ← h2]
   have h3 := congrArg (fun w : RootModule τ L => w b) h1
-  simp only [apply_coord_of_diag (hD t), Finsupp.smul_apply, smul_eq_mul] at h3
+  simp only [apply_coord_of_diag (hD t), smul_apply, smul_eq_mul] at h3
   exact mul_right_cancel₀ hb h3
-
-theorem units_map_rootChar (σ : L →+* L) (a : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    Units.map σ.toMonoidHom (rootChar a v) =
-      rootChar (fun i => Units.map σ.toMonoidHom (a i)) v := by
-  simp [rootChar, map_prod, map_zpow]
-
-theorem entrywise_rootDiag (σ : L →+* L) (a : Fin τ.rank → Lˣ) :
-    entrywise σ (rootDiag a : Module.End L (RootModule τ L)) =
-      rootDiag fun i => Units.map σ.toMonoidHom (a i) := by
-  refine end_ext_single fun b => ?_
-  rw [entrywise_single, rootDiag_single, rootDiag_single, Finsupp.smul_single_one,
-    Finsupp.mapRange_single, Finsupp.smul_single_one, ← units_map_rootChar]
-  rfl
-
-theorem units_map_entrywiseHom_rootDiagUnit (σ : L →+* L) (a : Fin τ.rank → Lˣ) :
-    Units.map (entrywiseHom σ) (rootDiagUnit τ a) =
-      rootDiagUnit τ fun i => Units.map σ.toMonoidHom (a i) :=
-  Units.ext (entrywise_rootDiag σ a)
 
 theorem exists_label_of_conj_rootDiagUnit {ι : Type*} (z : ModGL τ L)
     (a a' : ι → Fin τ.rank → Lˣ)
@@ -98,9 +80,9 @@ theorem exists_label_of_conj_entrywise_rootDiagUnit {ι : Type*} (σ : L →+* L
       rootDiagUnit τ (a t)) (α : Label τ) :
     ∃ b, ∀ t, rootChar (a t) (labelWt τ b) =
       Units.map σ.toMonoidHom (rootChar (a t) (labelWt τ α)) := by
-  simp only [units_map_entrywiseHom_rootDiagUnit] at hz
+  simp only [RankThree.PartOne.KE.qplus_map_rootDiagUnit] at hz
   obtain ⟨b, hb⟩ := exists_label_of_conj_rootDiagUnit z a _ hz α
-  exact ⟨b, fun t => (hb t).trans (units_map_rootChar σ (a t) _).symm⟩
+  exact ⟨b, fun t => (hb t).trans (LieType.Chevalley.map_rootChar σ (a t) _).symm⟩
 
 theorem entrywise_torusElt'
     (σ : L →+* L) (i : Fin τ.rank) (t : Lˣ) :
@@ -131,12 +113,6 @@ theorem exists_label_of_conj_torusElt
         group
       exact congrArg Units.val h) α
   exact ⟨b, fun i => Units.ext (hb i)⟩
-
-theorem rootSL2_single
-    (i : Fin τ.rank) :
-    rootSL2 τ L (Pi.single i 1) = simpleRootSL2 τ L i := by
-  ext A : 1
-  simp [rootSL2, pinnedWeyl, pinnedData_single]
 
 theorem exists_sl2_conjSL [IsAlgClosed L] (P : GL (Fin 2) L) :
     ∃ P' : SL2 L, ∀ B : SL2 L, conjSL P B = P' * B * P'⁻¹ := by
@@ -183,20 +159,6 @@ theorem commute_conj_iff {G : Type*} [Group G] (z g x : G) :
       _ = g * (x * (g⁻¹ * z * g)) * g⁻¹ := by rw [h]
       _ = g * x * g⁻¹ * z := by group
 
-theorem sl2_map_uSL {K₀ : Type} [Field K₀] (ι : K₀ →+* L) (c : K₀) :
-    Matrix.SpecialLinearGroup.map ι (uSL c) = uSL (ι c) := by
-  refine Subtype.ext ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL]
-
-theorem sl2_map_vSL {K₀ : Type} [Field K₀] (ι : K₀ →+* L) (c : K₀) :
-    Matrix.SpecialLinearGroup.map ι (vSL c) = vSL (ι c) := by
-  refine Subtype.ext ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [vSL]
-
 
 theorem commute_rootRankOneGroup_of_twisted [IsAlgClosed L] {K₀ : Type} [Field K₀] [Fintype K₀]
     (ι : K₀ →+* L) (hcard : entryDegreeBound τ < Fintype.card K₀) (β : Fin τ.rank → ℤ)
@@ -227,7 +189,7 @@ theorem commute_rootRankOneGroup_of_twisted [IsAlgClosed L] {K₀ : Type} [Field
     · obtain ⟨p, q, hp, -, hpq⟩ := exists_entry_polynomial (R := L) τ j a b
       exact ⟨p, hp, fun c => (hpq c).1⟩
     · have h := congrArg Units.val (hcomm (uSL c)).eq
-      rwa [sl2_map_uSL, simpleRootSL2_uSL, Units.val_mul, Units.val_mul, coe_xUnit] at h
+      rwa [E6GraphLevi.map_uSL, simpleRootSL2_uSL, Units.val_mul, Units.val_mul, coe_xUnit] at h
   have hy' : ∀ t : L, (y : Module.End L (RootModule τ L)) * yOp τ L j t =
       yOp τ L j t * (y : Module.End L (RootModule τ L)) := by
     intro t

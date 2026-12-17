@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S5Q2Par
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,20 +15,6 @@ variable {K : Type} [Field K]
 theorem finrank_fixSp_le (A : Subgroup (Sp4 K)) : Module.finrank K (fixSp A) ≤ 4 := by
   have := Submodule.finrank_le (fixSp A)
   simpa using this
-
-theorem mem_fixSp_zpowers {g : Sp4 K} {v : V4 K} :
-    v ∈ fixSp (Subgroup.zpowers g) ↔ mat g *ᵥ v = v := by
-  refine ⟨fun h => h g (Subgroup.mem_zpowers g), fun h => ?_⟩
-  have hle : Subgroup.zpowers g ≤ fixer (K ∙ v) := by
-    rw [Subgroup.zpowers_le]
-    intro w hw
-    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hw
-    rw [Matrix.mulVec_smul, h]
-  exact (le_fixer_iff.1 hle) (Submodule.mem_span_singleton_self v)
-
-theorem eq_zero_or_eq_one (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  obtain ⟨φ⟩ := nonempty_ringEquiv_of_card_two hK
-  exact eq_zero_or_eq_one_of_ringEquiv φ c
 
 theorem two_le_card_zpowers (hK : Nat.card K = 2) {g : Sp4 K} (hg : g ≠ 1) :
     Nat.card K ≤ Nat.card (Subgroup.zpowers g) := by
@@ -115,7 +102,7 @@ theorem mem_qLine_of_commute (hK : Nat.card K = 2) {l : Submodule K (V4 K)} (hl 
     have hdisj : l ⊓ (K ∙ w) = ⊥ := by
       refine eq_bot_iff.2 fun v hv => ?_
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hv.2
-      rcases eq_zero_or_eq_one hK c with rfl | rfl
+      rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
       · simp
       · exact absurd (by simpa using hv.1) hwl
     have hw0 : w ≠ 0 := fun h0 => hwl (h0 ▸ l.zero_mem)
@@ -127,7 +114,7 @@ theorem mem_qLine_of_commute (hK : Nat.card K = 2) {l : Submodule K (V4 K)} (hl 
     rw [← hsup] at htw
     obtain ⟨x, hx, y, hy, hxy⟩ := Submodule.mem_sup.1 htw
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
-    rcases eq_zero_or_eq_one hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
     · exfalso
       rw [zero_smul, add_zero] at hxy
       have h1 : mat t⁻¹ *ᵥ (mat t *ᵥ w) ∈ l := mulVec_mem_of_mem_stab (inv_mem ht) (hxy ▸ hx)
@@ -156,7 +143,7 @@ theorem mem_qLine_of_commute (hK : Nat.card K = 2) {l : Submodule K (V4 K)} (hl 
   have hxy : mat e' *ᵥ w - w ∉ K ∙ (mat e *ᵥ w - w) := by
     intro hyx
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hyx
-    rcases eq_zero_or_eq_one hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
     · exact hne0 hfe' (by rw [← hc, zero_smul])
     · rw [one_smul] at hc
       apply hwl

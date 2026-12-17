@@ -15,16 +15,6 @@ variable {G : Type} [Group G] [Finite G]
 abbrev imgO2 (L X : Subgroup G) : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
   (X.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
 
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {Q : Type*} [Group Q] {H N : Subgroup Q}
-    (h : ∀ g ∈ H, ∀ n ∈ N, g * n * g⁻¹ ∈ N) : H ≤ Subgroup.normalizer (N : Set Q) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h g hg n, fun hn => ?_⟩
-  have := h g⁻¹ (H.inv_mem hg) _ hn
-  simpa [mul_assoc] using this
-
 section Image
 
 variable {L X : Subgroup G}
@@ -49,7 +39,7 @@ theorem map_pCoreOf_le (hXL : X ≤ L) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (Subgroup.map_mono fun y hy => CFSG.LieType.BorelTits.pCoreOf_le 2 X hy) ?_ ?_
-  · refine le_normalizer_of_conj_mem ?_
+  · refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
     rintro _ ⟨g, hg, rfl⟩ _ ⟨y, hy, rfl⟩
     refine ⟨g * y * g⁻¹, ?_, by simp⟩
     have hy' : (y : G) ∈ pCoreOf 2 X := hy
@@ -136,7 +126,7 @@ theorem mk_mem_normalizer_imgO2 {L X : Subgroup G} {s : G} (hsL : s ∈ L)
     (hsX : s ∈ Subgroup.normalizer (X : Set G)) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥L) ⟨s, hsL⟩ ∈
       Subgroup.normalizer (imgO2 L X : Set (↥L ⧸ CFSG.pCore 2 ↥L)) := by
-  refine le_normalizer_of_conj_mem (H := ((Subgroup.normalizer (X : Set G)).subgroupOf L).map
+  refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem (X := ((Subgroup.normalizer (X : Set G)).subgroupOf L).map
     (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) ?_ ⟨⟨s, hsL⟩, hsX, rfl⟩
   rintro _ ⟨g, hg, rfl⟩ _ ⟨y, hy, rfl⟩
   refine ⟨g * y * g⁻¹, ?_, by simp⟩
@@ -154,9 +144,9 @@ theorem exists_pow_four_not_mem (hF : FactL33M11) {H T L X : Subgroup G}
     (hpow : ∀ x ∈ X, x ^ 3 ∈ pCoreOf 2 X) (hrel : (pCoreOf 2 X).relIndex X = 9) :
     ∃ s ∈ T, ∃ x ∈ X, s ^ 4 * x * (s ^ 4)⁻¹ * x⁻¹ ∉ pCoreOf 2 X := by
   have hTLs : IsSylowTwoOf (T ⊓ L) L :=
-    C2Push.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hL) hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hL) hT
   have hS : IsSylowTwoOf (D1 T L) ⊤ :=
-    isSylowTwoOf_map_of_surjective hTLs _ (QuotientGroup.mk'_surjective _)
+    H13.L619.isSylowTwoOf_map_surj hTLs _ (QuotientGroup.mk'_surjective _)
   have hSY : D1 T L ≤ Subgroup.normalizer (imgO2 L X : Set (↥L ⧸ CFSG.pCore 2 ↥L)) := by
     rintro _ ⟨⟨s, hsL⟩, hsT, rfl⟩
     exact mk_mem_normalizer_imgO2 hsL (hTX (Subgroup.mem_subgroupOf.mp hsT).1)

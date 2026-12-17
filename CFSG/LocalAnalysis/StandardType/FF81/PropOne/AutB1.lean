@@ -8,6 +8,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Zero
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.RingTheory.Nilpotent.Lemmas
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 @[expose] public section
 
@@ -147,34 +148,6 @@ private noncomputable def glHom {G : Type} [Group G] [Finite G] {n : ℕ} {b : G
   map_one' := Units.ext (glMat_one h)
   map_mul' x y := Units.ext (glMat_mul h x y)
 
-private theorem matrix_pow_p_eq_one_of_pow_prime_pow {K : Type} [Field K] {p : ℕ} [Fact p.Prime]
-    [CharP K p] (hp3 : 3 ≤ p) (M : Matrix (Fin 3) (Fin 3) K) (k : ℕ)
-    (hMk : M ^ (p ^ k) = 1) : M ^ p = 1 := by
-  have hN : (M - 1) ^ (p ^ k) = 0 := by
-    rw [sub_pow_char_pow_of_commute p k (Commute.one_right M), hMk, one_pow, sub_self]
-  have hnil : IsNilpotent (M - 1) := ⟨p ^ k, hN⟩
-  have hnil' : IsNilpotent (Matrix.toLin' (M - 1)) := (Matrix.isNilpotent_toLin'_iff _).2 hnil
-  have hch := IsNilpotent.charpoly_eq_X_pow_finrank hnil'
-  have hca := LinearMap.aeval_self_charpoly (Matrix.toLin' (M - 1))
-  rw [hch] at hca
-  have hfr : Module.finrank K (Fin 3 → K) = 3 := by simp
-  rw [hfr] at hca
-  simp only [map_pow, Polynomial.aeval_X] at hca
-  have h3 : (M - 1) ^ 3 = 0 := by
-    have h1 : Matrix.toLinAlgEquiv' (R := K) ((M - 1) ^ 3) = 0 := by
-      rw [map_pow]
-      exact hca
-    exact (map_eq_zero_iff _ (Matrix.toLinAlgEquiv' (R := K)).injective).1 h1
-  have hNp : (M - 1) ^ p = 0 := by
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hp3
-    rw [pow_add, h3, zero_mul]
-  have hMp : M ^ p = 1 := by
-    have h1 : (M - 1 + 1) ^ p = (M - 1) ^ p + 1 ^ p :=
-      add_pow_char_of_commute p (Commute.one_right _)
-    rw [sub_add_cancel, hNp, one_pow, zero_add] at h1
-    exact h1
-  exact hMp
-
 private theorem matrix_pow_three_eq_one_of_pow_three_pow
     (M : Matrix (Fin 3) (Fin 3) (ZMod 3)) (k : ℕ) (hMk : M ^ (3 ^ k) = 1) : M ^ 3 = 1 := by
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
@@ -199,21 +172,6 @@ private theorem monMat_pow_three_fixes_e0 :
       monMat j e ^ 3 = 1 → monMat j e *ᵥ Pi.single 0 1 = Pi.single 0 1 →
       monMat j e = 1 := by
   decide +kernel
-
-private theorem le_normalizer_of_subgroupOf_normal {G : Type} [Group G] {H K : Subgroup G}
-    (hHK : H ≤ K) (hN : (H.subgroupOf K).Normal) :
-    K ≤ Subgroup.normalizer (H : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact (Subgroup.normal_subgroupOf_iff hHK).mp hN h k hh hk
-  · intro hh
-    have hk' : k⁻¹ ∈ K := K.inv_mem hk
-    have hthis := (Subgroup.normal_subgroupOf_iff hHK).mp hN (k * h * k⁻¹) k⁻¹ hh hk'
-    have hcalc : k⁻¹ * (k * h * k⁻¹) * k⁻¹⁻¹ = h := by group
-    rwa [hcalc] at hthis
 
 private theorem glMat_pow {G : Type} [Group G] [Finite G] {n : ℕ} {b : G}
     {L : Subgroup G} {z : Fin 3 → ↥L} (h : Counterexample G n b L z)
@@ -287,7 +245,7 @@ private theorem not_nine_dvd_range {G : Type} [Group G] [Finite G] {n : ℕ} {b 
     Subgroup.comap_map_eq_self_of_injective NN.subtype_injective _
   have hCnormal : (C.subgroupOf NN).Normal := by rw [hCsub]; infer_instance
   have hNC : NN ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_of_subgroupOf_normal hCN hCnormal
+    normalizer_of_normal_subgroupOf hCN hCnormal
   have hSylC : CFSG.ABGLocalTools.IsSylowOf 3 (S ⊓ C) C :=
     CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer hSylN hCN hNC
   have hcardS : Nat.card S = 3 ^ (Nat.card NN).factorization 3 :=
@@ -364,7 +322,7 @@ private theorem not_nine_dvd_range {G : Type} [Group G] [Finite G] {n : ℕ} {b 
   have hfact : (Nat.card (glHom h).ker).factorization 3 +
       (Nat.card (glHom h).range).factorization 3 = (Nat.card NN).factorization 3 := by
     rw [← hNY, Nat.factorization_mul (Nat.card_pos (α := (glHom h).ker)).ne'
-      (Nat.card_pos (α := (glHom h).range)).ne', Finsupp.add_apply]
+      (Nat.card_pos (α := (glHom h).range)).ne', add_apply]
   set a := (Nat.card C).factorization 3 with ha
   set bb := (Nat.card (glHom h).range).factorization 3 with hbb
   have hfact2 : (Nat.card (glHom h).ker).factorization 3 + bb = (Nat.card NN).factorization 3 := by

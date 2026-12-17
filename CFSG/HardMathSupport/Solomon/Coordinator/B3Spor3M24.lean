@@ -2,8 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Kit
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Model
-public import Certificates.Certificate13512
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Sporadic
+import Certificates.Kernel.B3S3.M24Facts
+public import Certificates.Data.B3Spor3.M24
+public meta import Certificates.Data.B3Spor3.M24
 
 public section
 
@@ -28,7 +30,7 @@ theorem rep_m24B : CFSG.Monster.B.Co2.Rep 24 m24S3B (List.formPerm [0, 3, 5] *
 theorem b3Phi_m24 :
     ∀ x : ↥NativeSporadic.M24, orderOf x = 3 → B3Phi 3 (Subgroup.centralizer ({x} : Set _)) :=
   b3Phi_centralizer_of_perm _
-    (check_sound m24S3Data rep_m24A rep_m24B Certificates.certificate13512)
+    (check_sound m24S3Data rep_m24A rep_m24B CertificateChecks.KernelB3S3.M24.m24_ok)
 
 theorem b3SporPair_M24_three (hbr : SporadicBridges)
     (hOut : SporadicOuterLeTwo) : B3SporPair .M24 3 :=

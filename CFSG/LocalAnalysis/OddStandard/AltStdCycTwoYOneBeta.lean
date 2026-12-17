@@ -30,7 +30,7 @@ theorem no_beta_of_core {θ : L ≃* alternatingGroup (Fin n)} (B : Two.Base G L
     have h1 : CFSG.Assembly.IsComponentOf K X :=
       (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hKX).2 hK
     exact h1.of_le_of_le (le_inf hKX₂ hKX) inf_le_right
-  have hsupp₂ : ((θ e₂ : alternatingGroup (Fin n)) : Perm (Fin n)).support.card = 4 := by
+  have hsupp₂ : ((θ e₂ : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card = 4 := by
     rw [hθe₂]; exact support_card_dtE₂ hn8
   have hO₂ : CFSG.oddCore X₂ = ⊥ := hcore₂
   have heX₂ : (e : G) ∈ X₂ := fixGroup_le_centralizer θ e₂ (invE_mem_fixGroup θ hn8)

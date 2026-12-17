@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.Recog.Ku.CloseOddB
 public import CFSG.GH74.QTGen4.Recog.Ku.CloseOdd
 public import CFSG.Quasithin.Recognition.HSType129g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -244,10 +247,10 @@ theorem cube_eq_one_of_mem_zpowers [Finite G] {x w p : G} (hx : orderOf x = 3)
     rw [← hzx, hzw]
     exact Subgroup.mem_zpowers w
   have hP9 : Nat.card ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers w) = 9 := by
-    rw [card_sup_of_commute hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers, hx, hw]
+    rw [card_sup_eq_mul hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers, hx, hw]
   have hPexp : ∀ g ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers w, g ^ 3 = 1 := by
     intro g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hg
     have ha3 : a ^ 3 = 1 := by
       have := orderOf_dvd_of_mem_zpowers ha
       rw [hx] at this

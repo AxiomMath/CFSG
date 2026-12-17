@@ -19,7 +19,7 @@ theorem Ctx.comm_T_Q_mem_Vt (hc : Ctx M Q Z B) {t : G} (_ht : t ∈ LB M Q B)
     (hK1 : ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t), ⁅x, w⁆ ∈ Z) {a : G} (ha : a ∈ Q) :
     ⁅x, a⁆ ∈ Vt M (LB M Q B) B Z t := by
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZQ : Z ≤ Q := hc.Z_le_Q
   have hxH : x ∈ H0 M Z := hc.LB_le_H0 hxL
   have hxM : x ∈ M := hc.LB_le_M hxL

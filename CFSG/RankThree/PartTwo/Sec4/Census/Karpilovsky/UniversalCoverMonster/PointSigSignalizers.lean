@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.RankThree.PartTwo.Late.Defs
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,24 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.GH74.GLS CFSG.RankThree.Par
 open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ]
-
-theorem le_normalizer_iSup {ι : Sort*} {X : Subgroup Γ} {S : ι → Subgroup Γ}
-    (h : ∀ i, X ≤ Subgroup.normalizer (S i : Set Γ)) :
-    X ≤ Subgroup.normalizer ((⨆ i, S i : Subgroup Γ) : Set Γ) := by
-  have key : ∀ g ∈ X, ∀ c ∈ ⨆ i, S i, g * c * g⁻¹ ∈ ⨆ i, S i := by
-    intro g hg c hc
-    have hle : (⨆ i, S i) ≤ (⨆ i, S i).comap (MulAut.conj g).toMonoidHom := by
-      refine iSup_le fun i => ?_
-      intro d hd
-      rw [Subgroup.mem_comap]
-      exact le_iSup S i ((Subgroup.mem_normalizer_iff.mp (h i hg) d).mp hd)
-    exact hle hc
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hc
-  rwa [show g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c by group] at this
 
 theorem le_of_perfect_of_le_sup_solvable {K J C : Subgroup Γ} (hKp : Group.IsPerfect K)
     (hJK : J ≤ K) (hCK : C ≤ K) (hKN : K ≤ Subgroup.normalizer (J : Set Γ))
@@ -109,7 +93,7 @@ theorem le_sSup_signalizers [Finite Γ] {A K : Subgroup Γ} {S : Set Γ} (hA : L
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp this h
   set V : Γ → Subgroup Γ := fun x => ⁅P x, A⁆ with hVdef
   have hVP : ∀ x ∈ A, V x ≤ P x := fun x hx =>
-    CFSG.LargeEvenClassification.Helpers.commutator_le_of_normalized (P x) A (hAP x hx)
+    commutator_le_of_normalized (P x) A (hAP x hx)
   have hCcP : ∀ x ∈ A, Cc ≤ Subgroup.normalizer (P x : Set Γ) := by
     intro x hx
     have hle : Cc ≤ K ⊓ Subgroup.centralizer ({x} : Set Γ) :=
@@ -117,14 +101,14 @@ theorem le_sSup_signalizers [Finite Γ] {A K : Subgroup Γ} {S : Set Γ} (hA : L
         (Set.singleton_subset_iff.mpr hx)))
     exact hle.trans (le_normalizer_pPrimeCoreOf 3 _)
   have hCcV : ∀ x ∈ A, Cc ≤ Subgroup.normalizer (V x : Set Γ) := fun x hx =>
-    CFSG.LargeEvenClassification.Helpers.normalizes_commutator_pair Cc (P x) A (hCcP x hx)
+    normalizes_commutator_pair Cc (P x) A (hCcP x hx)
       (inf_le_right.trans (Subgroup.centralizer_le_normalizer _))
   set J : Subgroup Γ := ⨆ (x : Γ) (_ : x ∈ S), V x with hJdef
   have hVJ : ∀ x ∈ S, V x ≤ J := fun x hx =>
     le_iSup_of_le x (le_iSup_of_le hx le_rfl)
   have hJK : J ≤ K := iSup_le fun x => iSup_le fun hx => ((hVP x (hSA hx)).trans (hPK x))
   have hCcJ : Cc ≤ Subgroup.normalizer (J : Set Γ) :=
-    le_normalizer_iSup fun x => le_normalizer_iSup fun hx => hCcV x (hSA hx)
+    le_normalizer_iSup_of_forall fun x => le_normalizer_iSup_of_forall fun hx => hCcV x (hSA hx)
   have hPCJ : ∀ x ∈ S, P x ≤ Cc ⊔ J := by
     intro x hx q hq
     obtain ⟨f, hf, t, ht, hft⟩ :=

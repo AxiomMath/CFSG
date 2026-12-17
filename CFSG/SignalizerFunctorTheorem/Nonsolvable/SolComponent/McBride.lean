@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Criteria
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -48,11 +49,6 @@ theorem IsSolComponent.subgroupOf [Finite G] {K H : Subgroup G} (hK : IsSolCompo
     have : y = x := Subtype.ext hyx
     exact this ▸ hy
 
-theorem map_symm_map (φ : G ≃* G) (S : Subgroup G) :
-    (S.map φ.symm.toMonoidHom).map φ.toMonoidHom = S := by
-  have := CFSG.LocalCores.map_map_symm φ.symm S
-  rwa [MulEquiv.symm_symm] at this
-
 theorem isSubnormal_not_isSolvable_map {S : Subgroup G} (φ : G ≃* G)
     (hS : S.IsSubnormal ∧ ¬ Group.IsSolvable S) :
     (S.map φ.toMonoidHom).IsSubnormal ∧ ¬ Group.IsSolvable (S.map φ.toMonoidHom) :=
@@ -67,15 +63,15 @@ theorem isSolComponent_map_mulEquiv [Finite G] {K : Subgroup G} (φ : G ≃* G)
   have hS' := isSubnormal_not_isSolvable_map φ.symm hS
   have h1 : S.map φ.symm.toMonoidHom ≤ K := by
     have := Subgroup.map_mono (f := φ.symm.toMonoidHom) hSK
-    rwa [CFSG.LocalCores.map_map_symm φ K] at this
+    rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv φ K] at this
   have h2 := Subgroup.map_mono (f := φ.toMonoidHom) (hmin hS' h1)
-  rwa [map_symm_map] at h2
+  rwa [map_equiv_map_equiv_symm] at h2
 
 theorem isSolComponent_map_iff [Finite G] (φ : G ≃* G) {K : Subgroup G} :
     IsSolComponent (K.map φ.toMonoidHom) ↔ IsSolComponent K :=
   ⟨fun h => by
     have := isSolComponent_map_mulEquiv φ.symm h
-    rwa [CFSG.LocalCores.map_map_symm φ K] at this, isSolComponent_map_mulEquiv φ⟩
+    rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv φ K] at this, isSolComponent_map_mulEquiv φ⟩
 
 instance solLayer_characteristic [Finite G] : (solLayer G).Characteristic := by
   rw [Subgroup.characteristic_iff_map_eq]
@@ -86,7 +82,7 @@ instance solLayer_characteristic [Finite G] : (solLayer G).Characteristic := by
   · rintro ⟨K', hK', rfl⟩
     exact (isSolComponent_map_iff φ).mpr hK'
   · exact ⟨K.map φ.symm.toMonoidHom, (isSolComponent_map_iff φ.symm).mpr hK,
-      map_symm_map φ K⟩
+      map_equiv_map_equiv_symm φ K⟩
 
 instance oStar_characteristic [Finite G] : (oStar G).Characteristic := by
   rw [Subgroup.characteristic_iff_map_eq]
@@ -163,7 +159,7 @@ theorem map_solvableRadical_eq_of_oStar_le (hH : oStar G ≤ H) :
         (f := H.subtype.subgroupComap (CFSG.solvableRadical G))
         (MonoidHom.subgroupComap_injective _ _ H.subtype_injective)
     have hle : (CFSG.solvableRadical G).subgroupOf H ≤ CFSG.solvableRadical H :=
-      le_solvableRadical Subgroup.normal_subgroupOf hsolv
+      Timmesfeld.Bridge.le_solvableRadical' Subgroup.normal_subgroupOf hsolv
     calc CFSG.solvableRadical G
         = ((CFSG.solvableRadical G).subgroupOf H).map H.subtype :=
           (Subgroup.map_subgroupOf_eq_of_le hRH).symm

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryHullsAlign
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairLinearOrSuzuki
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureOvergroupHull
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -107,7 +108,7 @@ theorem map_lowerRootL (hQ : IsElemAbelian 2 Q) (hQH : Q ≤ H) (hQL : Q ≤ L)
     change (F.θ y : G) ∈ rightConjugate Q t
     have hyHt : (F.θ y : G) ∈ rightConjugate H t :=
       (F.mem_rightConjugate_iff htL ht2 y).mpr (lowerRootL_smul_two F.hJ F.hC hy)
-    rw [mem_rightConjugate_iff_conj] at hyHt ⊢
+    rw [ProperTwoGeneratedCore.Assembly.mem_rightConjugate_iff_conj_mem] at hyHt ⊢
     have hy2 : (F.θ y : G) * (F.θ y : G) = 1 := by
       rw [← Subgroup.coe_mul, ← map_mul, lowerRootL_mul_self F.hJ hy, map_one, Subgroup.coe_one]
     have hconj2 : (t * (F.θ y : G) * t⁻¹) * (t * (F.θ y : G) * t⁻¹) = 1 := by
@@ -140,7 +141,7 @@ theorem map_sublineL_eq {K : Subgroup G}
   have hle : (sublineL F.J F.C F.hJ).map (L.subtype.comp F.θ.toMonoidHom) ≤ K := by
     rw [sublineL_eq_sup, Subgroup.map_sup, hupper, hlower]
     refine sup_le hQK fun x hx => ?_
-    rw [mem_rightConjugate_iff_conj] at hx
+    rw [ProperTwoGeneratedCore.Assembly.mem_rightConjugate_iff_conj_mem] at hx
     have hmem := K.mul_mem (K.mul_mem (K.inv_mem htK) (hQK hx)) htK
     rwa [show t⁻¹ * (t * x * t⁻¹) * t = x by group] at hmem
   have hq4 : 4 ≤ Nat.card Q := by
@@ -208,7 +209,7 @@ theorem exists_unitaryHullCoordinates
   obtain ⟨hQH, hQK, -, hQ, -, -, -⟩ := CyclicPair.proper_pair_point_root h hcomm hbeta ht hproper
   have htK : t ∈ minimalLocalFailureProperPairHull H z beta t :=
     minimalLocalFailureProperPair_flip_mem H z beta t
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two
     (order_two_of_mem_pointClass h.local_datum.distinguished_order ht.1)
   have hupper := F.map_upperRootL hQ hQH hQL hinvM
   have hlower := F.map_lowerRootL hQ hQH hQL hinvM (hKL htK) ht2

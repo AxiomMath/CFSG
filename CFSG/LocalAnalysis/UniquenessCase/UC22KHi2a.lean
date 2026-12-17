@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xn
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22se
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +34,7 @@ theorem T1_le_normalizer_preN (D : Data G) (Y : Subgroup (MBar D.M D.U)) :
 theorem mem_normalizer_preN (D : Data G) {Y : Subgroup (MBar D.M D.U)} {x : G} (hx : x ∈ D.M)
     (hxY : (QuotientGroup.mk ⟨x, hx⟩ : MBar D.M D.U) ∈ normalizer (Y : Set (MBar D.M D.U))) :
     x ∈ normalizer (preN D Y : Set G) :=
-  mem_normalizer_inf (uc22p22t_M_le_normalizer_jOf D hx) (mem_normalizer_preMbar D hx hxY)
+  WeakClosure81.seven_twelve_root_mem_normalizer_inf (uc22p22t_M_le_normalizer_jOf D hx) (mem_normalizer_preMbar D hx hxY)
 
 theorem T1_conj_mem (D : Data G) {Y : Subgroup (MBar D.M D.U)} (hY : Y ≤ mbarImage D.M D.U (proofN D)) {x : G}
     (hx : x ∈ T1 D Y) {y : MBar D.M D.U} (hy : y ∈ Y) :
@@ -67,7 +69,7 @@ theorem T1_le_normalizer_preMbar (D : Data G) {Y : Subgroup (MBar D.M D.U)}
 
 theorem pCoreOf_le_T1 (D : Data G) (Y : Subgroup (MBar D.M D.U)) : pCoreOf 2 D.M ≤ T1 D Y := by
   have hU := (uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).1
-  refine le_inf (uc22p22e_pCoreOf_le_T D) fun q hq => ?_
+  refine le_inf (uc22p22c_pCoreOf_le_T D) fun q hq => ?_
   have hqM : q ∈ D.M := CFSG.LieType.BorelTits.pCoreOf_le 2 D.M hq
   have hqC : q ∈ centralizer (D.U : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -78,8 +80,8 @@ theorem pCoreOf_le_T1 (D : Data G) (Y : Subgroup (MBar D.M D.U)) : pCoreOf 2 D.M
   exact mem_normalizer_preN D hqM (by rw [h1]; exact Subgroup.one_mem _)
 
 theorem T_le_normalizer_proofS (D : Data G) : D.T ≤ normalizer (proofS D : Set G) :=
-  fun _t ht => mem_normalizer_inf' (Subgroup.le_normalizer ht)
-    (mem_normalizer_centralizer (uc22p22se_T_le_normalizer_proofE D ht))
+  fun _t ht => WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht)
+    (mem_normalizer_centralizer_of_mem_normalizer (PartTwo.TwelveTwentyFive.T_le_normalizer_proofE D ht))
 
 theorem T1_le_normalizer_proofS (D : Data G) (Y : Subgroup (MBar D.M D.U)) :
     T1 D Y ≤ normalizer (proofS D : Set G) := (T1_le_T D Y).trans (T_le_normalizer_proofS D)
@@ -91,9 +93,9 @@ theorem proofS_le_T1 (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch) (h3 : 
 
 theorem thompsonJ_T1 (D : Data G) {Y : Subgroup (MBar D.M D.U)} (hS : proofS D ≤ T1 D Y) :
     CFSG.Quasithin.thompsonJ (T1 D Y) = CFSG.Quasithin.thompsonJ D.T := by
-  refine CFSG.Quasithin.B6.thompsonJ_eq_of_le ?_ (T1_le_T D Y)
+  refine QuasithinUnique.GammaExtra.thompsonJ_eq_of_le ?_ (T1_le_T D Y)
   rw [← uc22p22se_jOf_eq]
-  exact (jOf_T_le_proofS D).trans hS
+  exact (P22s.jOf_le_proofS D).trans hS
 
 theorem omegaOneCenterOf_T1 (D : Data G) {Y : Subgroup (MBar D.M D.U)} (hS : proofS D ≤ T1 D Y) :
     CFSG.Quasithin.omegaOneCenterOf (CFSG.Quasithin.thompsonJ (T1 D Y)) = proofE D := by
@@ -109,7 +111,7 @@ theorem baum_T1 (D : Data G) {Y : Subgroup (MBar D.M D.U)} (hS : proofS D ≤ T1
 
 theorem not_two_dvd_relIndex_sup {S X : Subgroup G} (hSX : S ≤ normalizer (X : Set G))
     (hodd : ¬ 2 ∣ (S ⊓ X).relIndex X) : ¬ 2 ∣ S.relIndex (X ⊔ S) := by
-  have hcard := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' hSX
+  have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hSX
   have h1 := Subgroup.relIndex_mul_card S (X ⊔ S)
   have h2 := Subgroup.relIndex_mul_card (S ⊓ X) X
   rw [inf_eq_left.2 (le_sup_right : S ≤ X ⊔ S)] at h1

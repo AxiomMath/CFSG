@@ -2,10 +2,13 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporSpec2
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
-public import Certificates.Certificate5191
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67RedAut
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporAbs2
 public import CFSG.LocalAnalysis.OddStandard.MathieuInvolutionDefs
+import Certificates.Kernel.SporSch.Mathieu.M12WFacts
+import Certificates.Kernel.Sporadic.M12Count
+public import Certificates.Data.CF67M12
+public meta import Certificates.Data.CF67M12
 
 public section
 
@@ -19,16 +22,16 @@ theorem triples_false_M12 :
       a ^ r = 1 → b ^ r = 1 → y ^ s = 1 → a ≠ 1 → b ∉ Subgroup.zpowers a → y ≠ 1 →
         a * b = b * a → a * y = y * a → b * y = y * b → False := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
   have hgG : ∀ g ∈ [m12gA, m12gB], g ∈ NativeSporadic.M12 := by
     intro g hg
     have := m12_gens_mem g hg
     rwa [m12Certificate_originalSubgroup] at this
-  have hok : Certificates.CF67.M12.m12CF67OK = true := Certificates.certificate5191
+  have hok : Certificates.CF67.M12.m12CF67OK = true := CertificateChecks.KernelSporSch.M12W.cf67
   obtain ⟨P, Es, hPcard, hk, hcover, hC⟩ :=
     cf67_gen_data hn m12Certificate hQ m12Certificate_originalSubgroup hgG
       (by norm_num : (3 : ℕ).Prime) hok
-  have hcard : Nat.card ↥NativeSporadic.M12 = 95040 := m12_card
+  have hcard : Nat.card ↥NativeSporadic.M12 = 95040 := CFSG.Sporadic.Mathieu.card_M12
   have hsq : ∀ q : ℕ, q.Prime → Odd q → q ^ 2 ∣ Nat.card ↥NativeSporadic.M12 → q = 3 := by
     intro q hq hodd hd
     rw [hcard] at hd

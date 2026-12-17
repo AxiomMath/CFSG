@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33aAux6
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma216
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm211
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 
 public section
 
@@ -29,22 +32,6 @@ theorem sol_eq_bot_of_key (h : NearAsolvAction p A X) (hP : (X₁, X₂) ∈ iPa
     (h.admits.trans (Nonsolv.SolQuot.normalizer_le_nrm_sol X))
     (inf_dsub_le hP (Nonsolv.SolQuot.le_nrm_sol X) hle)
 
-theorem isGreatest_scalJoin
-    (h : NearAsolvAction p A X) :
-    IsGreatest {Z : Subgroup Γ | Z ≤ X ∧ Admits (cenIn X (A : Set Γ) ⊔ A) Z ∧
-      Group.IsSolvable ↥Z} (scalJoin X A (cenIn X (A : Set Γ))) := by
-  have hD : cenIn X (A : Set Γ) ≤ X := inf_le_left
-  have hXadm : Admits (cenIn X (A : Set Γ) ⊔ A) X :=
-    sup_le (hD.trans Subgroup.le_normalizer) h.admits
-  have hXD : X ⊓ cenIn X (A : Set Γ) = cenIn X (A : Set Γ) := inf_eq_right.mpr hD
-  refine ⟨⟨Thm211.scalJoin_le_left X A _, ?_, (thm211b h le_rfl hXadm).2⟩, ?_⟩
-  · unfold scalJoin
-    refine Admits.iSup fun S => Admits.iSup fun hS => ?_
-    have := hS.2.1
-    rwa [hXD] at this
-  · rintro Z ⟨hZX, hZadm, hZs⟩
-    exact Thm211.le_scalJoin ⟨hZX, by rwa [hXD], hZs⟩
-
 theorem le_kOf_of_inf_dsub_eq_bot
     (h : NearAsolvAction p A X) (hsol : sol X = ⊥) (hXne : X ≠ ⊥)
     {Z : Subgroup Γ} (hZX : Z ≤ X) (hZ : Admits (cenIn X (A : Set Γ) ⊔ A) Z)
@@ -58,7 +45,7 @@ theorem le_kOf_of_inf_dsub_eq_bot
     (Subgroup.map_subtype_le _).trans (inf_le_right : s0 X (scalJoin X A (cenIn X (A : Set Γ))) ≤ _)
   refine ⟨h1.trans hle, ?_⟩
   have hnil : Group.IsNilpotent ↥(s1 X (scalJoin X A (cenIn X (A : Set Γ)))) :=
-    Thm210.isNilpotent_fittingSubgroupOf (s0 X (scalJoin X A (cenIn X (A : Set Γ))))
+    OddStandard.HigherRank.YamadaG23.litFit_nilpotent (s0 X (scalJoin X A (cenIn X (A : Set Γ))))
   exact Thm211.isSolvable_of_le h1 inferInstance
 
 theorem pair_rigid
@@ -72,10 +59,10 @@ theorem pair_rigid
       k1 X W = ⊥ ∧ cenIn X (W : Set Γ) = ⊥ ∧ Y = ⊥ := by
   have hKX : kOf X ≤ X := kOf_le X
   have hXK : Admits X (kOf X) :=
-    Subgroup.le_normalizer.trans (Thm211.normalizer_le_normalizer_kOf X)
-  have hAK : Admits A (kOf X) := h.admits.trans (Thm211.normalizer_le_normalizer_kOf X)
+    Subgroup.le_normalizer.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
+  have hAK : Admits A (kOf X) := h.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
   have hKX₁ : ¬ (kOf X ⊓ X₁ ≤ X₂) := fun hle =>
-    Thm211.kOf_ne_bot hsol hXne (key (kOf X) hKX hXK hAK (inf_dsub_le hP hXK hle))
+    Lemma213.kOf_ne_bot hsol hXne (key (kOf X) hKX hXK hAK (inf_dsub_le hP hXK hle))
   obtain ⟨W, hWB, hWperf, hWadm, hWX, hWinf⟩ := exists_perfect_sup h hsol hXne hP hX₂sol hKX₁
   have hWK : W ≤ kOf X := hWB.trans inf_le_left
   have hWX₁ : W ≤ X₁ := hWB.trans inf_le_right
@@ -122,7 +109,7 @@ theorem pair_rigid
     hXe.le.trans (sup_le hKk1 (iThetaU_le_of hZ))
   have hWA : Admits A W := le_sup_right.trans hWadm
   have hAk1 : Admits A (k1 X W) :=
-    Admits.inf hAK (hWA.trans (Thm211.normalizer_le_normalizer_centralizer W))
+    Admits.inf hAK (hWA.trans (normalizer_le_centralizer_normalizer W))
   have hk1X : k1 X W ≤ X := inf_le_left.trans hKX
   have hk1D : k1 X W ⊓ cenIn X (A : Set Γ) ≤ Y := by
     intro x hx

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFinNum
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeOrthSp
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.Sporadic.Suz.W64Spec
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public section
 
@@ -85,11 +87,6 @@ end Generic
 section Rank
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ} [NeZero m]
-
-theorem isElemAbelian_of_le {G : Type*} [Group G] {p : ℕ} {A X : Subgroup G}
-    (hA : IsElemAbelian p A) (h : X ≤ A) : IsElemAbelian p X :=
-  ⟨⟨⟨fun a b => Subtype.ext (TableB.IsElemAbelian.comm hA (h a.2) (h b.2))⟩⟩,
-    fun x hx => hA.2 x (h hx)⟩
 
 omit [Finite K] in
 theorem spRep_inv_apply (a : LargeEvenProj (LargeEvenSpGroup K m)) (v : Fin m ⊕ Fin m → K) :
@@ -182,7 +179,7 @@ theorem exists_two_dim_fix (hK : Nat.card K = 2)
     rw [h, Subgroup.mem_bot] at ht₀X
     exact ht₀1 ht₀X
   let Φ : LargeEvenProj (LargeEvenSpGroup K m) ≃* StatedSp m K := TableBSymp.spProjEquivSp
-  have hXA : IsElemAbelian 3 X := isElemAbelian_of_le hA (fun a ha => ((hmemX a).mp ha).1)
+  have hXA : IsElemAbelian 3 X := Open.IsElemAbelian.mono hA (fun a ha => ((hmemX a).mp ha).1)
   have hXmA : IsElemAbelian 3 (X.map Φ.toMonoidHom) := TableB.isElemAbelian_map hXA _
   have hXm_ne : X.map Φ.toMonoidHom ≠ ⊥ := fun h =>
     hXne ((Subgroup.map_eq_bot_iff_of_injective _ Φ.injective).mp h)
@@ -201,7 +198,7 @@ theorem exists_two_dim_fix (hK : Nat.card K = 2)
     intro x
     apply LinearMap.ext
     intro v
-    rw [SmallRule.spRep_apply, Matrix.toLin'_apply]
+    rw [SmallRule.spRep_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hgmin' : ∀ s ∈ X, (∀ w, (SmallRule.spRep t : Module.End K (Fin m ⊕ Fin m → K)) w = w →
       (SmallRule.spRep s : Module.End K (Fin m ⊕ Fin m → K)) w = w) →
         s ∈ Subgroup.zpowers t := by
@@ -327,7 +324,7 @@ theorem exists_two_dim_fix (hK : Nat.card K = 2)
     refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
     rw [← hk, map_zpow]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite (Module.End K (Fin m ⊕ Fin m → K))ˣ := TwoThree.finite_units_end
+  have : Finite (Module.End K (Fin m ⊕ Fin m → K))ˣ := finite_endUnits
   have hfixcard : Nat.card ↥((A.map (SmallRule.spRep (K := K) (m := m))) ⊓
       TwoThree.fixG W) ≤ 3 := by
     calc Nat.card ↥((A.map (SmallRule.spRep (K := K) (m := m))) ⊓ TwoThree.fixG W)

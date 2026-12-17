@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoUnitaryCav
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryTorus
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

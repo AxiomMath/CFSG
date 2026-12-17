@@ -26,14 +26,11 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpAut
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.Quasithin.Background.A1cModuleCoprime
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.Quasithin.Vol2.Ch1Local
-import CFSG.Sporadic.J4Base
 import Certificates.Certificate10005
 import Certificates.Certificate3007
-import Certificates.Certificate8026Base
 
 public section
 
@@ -81,7 +78,7 @@ theorem ggTransPlacement_mat_eq_rootInv (hm : 1 ≤ m) :
 theorem rootInv_mul_self [CharP K 2] (hm : 1 ≤ m) :
     AutPSL.rootInv (K := K) hm * AutPSL.rootInv (K := K) hm =
       (1 : SpecialLinearGroup (Fin (m + 1)) K) :=
-  InvPlacement.transvection_mul_self (AutPSL.last_ne_zero hm) (1 : K)
+  HypSixTypeA.transvection_mul_self (AutPSL.last_ne_zero hm) (1 : K)
 
 theorem radicalSL_le_centralizer (hm : 1 ≤ m) :
     radicalSL hm ≤ Subgroup.centralizer
@@ -457,7 +454,7 @@ private theorem centralizer_dualRootInv_eq_map [CharP K 2] (hm : 1 ≤ m) :
     rw [ker_proj]
     exact scalars_le_center (m + 1) K
   have hT : dualRootInv hm * dualRootInv hm = 1 :=
-    InvPlacement.transvection_mul_self (AutPSL.last_ne_zero hm).symm (1 : K)
+    HypSixTypeA.transvection_mul_self (AutPSL.last_ne_zero hm).symm (1 : K)
   have h := ggRCST_range_inf_centralizer (ψ := proj (m + 1) K) hker
     (fun z hz hz2 => center_eq_one_of_sq_eq_one hz hz2) hT
   rwa [MonoidHom.range_eq_top.mpr (proj_surjective _ _), top_inf_eq] at h
@@ -805,7 +802,7 @@ private theorem normal_twoSubgroup_leviFull_eq_bot (hm : 1 ≤ m) [Finite K] [Ch
       MonoidHom.ker_eq_bot_iff _ |>.mpr (Subgroup.subtype_injective _)
     rw [hker] at hSbot
     exact le_bot_iff.mp hSbot
-  have htop := CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (Q := T) (p := 2) hTnil
+  have htop := GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := T) (p := 2) hTnil
   rw [show CFSG.pCore 2 T = S from rfl, hSbot', bot_sup_eq] at htop
   have hprime : CFSG.pPrimeCore 2 T = ⊤ := le_antisymm le_top htop
   have hoddT : Odd (Nat.card T) := by

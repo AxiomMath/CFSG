@@ -28,7 +28,7 @@ theorem false_of_u62_27 (h : Ctx434Core G A M Q)
   set e : layer G ⧸ Subgroup.center (layer G) ≃* P6 := e₀.trans u6Equiv with he
   have hAe := isElemAbelian_map_quotConj h e
   have hA27 : Nat.card (A.map (quotConj e)) = 27 := by
-    rw [Item434Spor.card_map_quotConj h e, h27']
+    rw [Item434Cover.card_map_quotConj_eq h e, h27']
   obtain ⟨Bs, hBsA, hBs9, D, hD, hD81, hfix⟩ := exists_fixed_e81 hAe hA27
   have hBg : 9 ≤ Nat.card (A ⊓ Bs.comap (quotConj e) : Subgroup G) :=
     hBs9.trans (card_le_card_inf_comap e hBsA)

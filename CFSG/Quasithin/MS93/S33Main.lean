@@ -40,26 +40,6 @@ theorem relIndex_le_of_mul [Finite G] {D U K : Subgroup G} (hUK : U ≤ K)
     exact hd
   exact Nat.card_le_card_of_surjective f hf
 
-theorem exists_mul_of_mem_sup {U W : Subgroup G} (hcomm : ∀ u ∈ U, ∀ w ∈ W, u * w = w * u)
-    {x : G} (hx : x ∈ U ⊔ W) : ∃ u ∈ U, ∃ w ∈ W, x = u * w := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ u ∈ U, ∃ w ∈ W, x = u * w}
-      mul_mem' := by
-        rintro _ _ ⟨u, hu, w, hw, rfl⟩ ⟨u', hu', w', hw', rfl⟩
-        refine ⟨u * u', mul_mem hu hu', w * w', mul_mem hw hw', ?_⟩
-        calc u * w * (u' * w') = u * (w * u') * w' := by group
-          _ = u * (u' * w) * w' := by rw [(hcomm u' hu' w hw).symm]
-          _ = u * u' * (w * w') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨u, hu, w, hw, rfl⟩
-        refine ⟨u⁻¹, inv_mem hu, w⁻¹, inv_mem hw, ?_⟩
-        rw [mul_inv_rev]
-        exact (hcomm u⁻¹ (inv_mem hu) w⁻¹ (inv_mem hw)).symm }
-  have hle : U ⊔ W ≤ S := sup_le (fun u hu => ⟨u, hu, 1, one_mem _, by simp⟩)
-    (fun w hw => ⟨1, one_mem _, w, hw, by simp⟩)
-  exact hle hx
-
 end Index
 
 section Orders

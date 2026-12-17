@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Basic2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -68,7 +70,7 @@ theorem Bstar_commutator {y₁ y₂ : G} (h₁ : y₁ ∈ Bstar B x hx) (h₂ : 
 theorem Bstar_classTwo {P : Subgroup G} (hB : B ∈ classTwo P) (hxP : x ∈ P) :
     Bstar B x hx ∈ classTwo P := by
   refine ⟨Bstar_le hB.1 hxP, ?_⟩
-  have hBB : ⁅B, B⁆ ≤ B := commutator_le_of_normalizes Subgroup.le_normalizer
+  have hBB : ⁅B, B⁆ ≤ B := commutator_le_left_of_le_normalizer Subgroup.le_normalizer
   have h1 : ⁅Bstar B x hx, Bstar B x hx⁆ ≤ ⁅B, B⁆ := by
     rw [Subgroup.commutator_le]
     intro y₁ h₁ y₂ h₂

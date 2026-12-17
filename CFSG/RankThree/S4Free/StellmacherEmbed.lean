@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.RankThree.S4Free.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -19,38 +21,13 @@ theorem normal_pResidual (p : ℕ) (X : Type*) [Group X] : (pResidual p X).Norma
   intro N hN hNp
   exact hN.conj_mem n (hn N hN hNp) g
 
-theorem exists_pow_mem_pResidual {X : Type*} [Group X] [Finite X] (p : ℕ) (x : X) :
-    ∃ k : ℕ, x ^ p ^ k ∈ pResidual p X := by
-  let 𝒩 : Set (Subgroup X) := {N | N.Normal ∧ ∀ x : X, ∃ k : ℕ, x ^ p ^ k ∈ N}
-  have hinf : ∀ N₁ ∈ 𝒩, ∀ N₂ ∈ 𝒩, N₁ ⊓ N₂ ∈ 𝒩 := by
-    rintro N₁ ⟨h₁, h₁'⟩ N₂ ⟨h₂, h₂'⟩
-    refine ⟨Subgroup.normal_inf_normal N₁ N₂, fun x => ?_⟩
-    obtain ⟨k₁, hk₁⟩ := h₁' x
-    obtain ⟨k₂, hk₂⟩ := h₂' x
-    refine ⟨k₁ + k₂, mem_inf.2 ⟨?_, ?_⟩⟩
-    · rw [pow_add, pow_mul]
-      exact pow_mem hk₁ _
-    · rw [pow_add, mul_comm, pow_mul]
-      exact pow_mem hk₂ _
-  obtain ⟨N₀, hN₀, hmin⟩ := (InvImage.wf (fun N : Subgroup X => Nat.card N)
-    Nat.lt_wfRel.wf).has_min 𝒩 ⟨⊤, normal_top, fun x => ⟨0, mem_top _⟩⟩
-  have hle : N₀ ≤ pResidual p X := by
-    refine le_iInf fun N => le_iInf fun hN => le_iInf fun hNp => ?_
-    have hmem := hinf N ⟨hN, hNp⟩ N₀ hN₀
-    have hcard : Nat.card N₀ ≤ Nat.card (N ⊓ N₀ : Subgroup X) := not_lt.1 (hmin _ hmem)
-    have heq : N ⊓ N₀ = N₀ := eq_of_le_of_card_ge inf_le_right hcard
-    rw [← heq]
-    exact inf_le_left
-  obtain ⟨k, hk⟩ := hN₀.2 x
-  exact ⟨k, hle hk⟩
-
 theorem isPGroup_quotient_pResidual {X : Type*} [Group X] [Finite X] (p : ℕ) :
     letI := normal_pResidual p X
     IsPGroup p (X ⧸ pResidual p X) := by
   let := normal_pResidual p X
   intro z
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective z
-  obtain ⟨k, hk⟩ := exists_pow_mem_pResidual p x
+  obtain ⟨k, hk⟩ := G6.exists_pow_mem_pResidual p x
   exact ⟨k, by rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]; exact hk⟩
 
 theorem sylow_sup_pResidual_eq_top {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
@@ -75,19 +52,6 @@ theorem range_sup_pResidual_eq_top {S : Type*} [Group S] {X : Type*} [Group X] [
   obtain ⟨P, hP⟩ := hsyl
   rw [← hP]
   exact sylow_sup_pResidual_eq_top P
-
-theorem range_le_normalizer_map {S : Type*} [Group S] {X : Type*} [Group X] (ι : S →* X)
-    {W : Subgroup S} (hW : W.Normal) : ι.range ≤ normalizer ((W.map ι : Subgroup X) : Set X) := by
-  rintro _ ⟨s, rfl⟩
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨s * w * s⁻¹, hW.conj_mem w hw s, by simp⟩
-  · rintro ⟨w, hw, hx⟩
-    refine ⟨s⁻¹ * w * s, by simpa using hW.conj_mem w hw s⁻¹, ?_⟩
-    rw [map_mul, map_mul, hx, map_inv]
-    group
 
 theorem normal_map_iff_pResidual_le_normalizer {S : Type*} [Group S] {X : Type*} [Group X]
     [Finite X] {ι : S →* X} (hsyl : ∃ P : Sylow 2 X, (P : Subgroup X) = ι.range)
@@ -144,7 +108,7 @@ theorem exists_lt_top_of_not_condM {S : Type*} [Group S] {X : Type*} [Group X] [
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, QuotientGroup.mk_mul,
       (QuotientGroup.eq_one_iff n).2 hn, mul_one, ← QuotientGroup.mk_pow, hk',
       QuotientGroup.mk_one]
-  · obtain ⟨Q, hQ⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal P N
+  · obtain ⟨Q, hQ⟩ := exists_sylow_inf_normal P N
     have hfr := Sylow.normalizer_sup_eq_top (N := N) Q
     rw [hQ, hP] at hfr
     rw [eq_top_iff, ← hfr]

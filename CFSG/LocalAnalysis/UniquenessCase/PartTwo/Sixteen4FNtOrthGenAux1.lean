@@ -4,28 +4,27 @@ public import CFSG.Open.StatedDefs
 public import CFSG.LieType.BorelTits.OrthogonalModels
 public import CFSG.Quasithin.Background.G64NatSec
 public import CFSG.Mathlib.Decide.Bounded
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B4ModelsWitness
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import CFSG.Foundations.Catalog
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -117,13 +116,6 @@ theorem w183GenMapRingEquiv {K K' : Type} [Field K] [Field K'] (e : K ≃+* K') 
   have hv' : Q' (φ v) = 1 := by rw [← hQ v, hv, map_one]
   obtain ⟨u, huT, hu_eq⟩ := h T' hS'T' hT'cl hv'
   rwa [φ.injective hu_eq] at huT
-
-theorem w183EqZeroOrOne {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (x : K) :
-    x = 0 ∨ x = 1 := by
-  have h2 : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
-  rcases h2 (CFSG.Quasithin.G64.ringEquivZModTwo K hK x) with h | h
-  · left; exact (CFSG.Quasithin.G64.ringEquivZModTwo K hK).injective (by rw [h, map_zero])
-  · right; exact (CFSG.Quasithin.G64.ringEquivZModTwo K hK).injective (by rw [h, map_one])
 
 theorem w183FourEqOne {K : Type} [Field K] (hK : ∀ c : K, c = 0 ∨ c = 1)
     {p q r s : K} (h : p - q - r + s = 1) : p = 1 ∨ q = 1 ∨ r = 1 ∨ s = 1 := by

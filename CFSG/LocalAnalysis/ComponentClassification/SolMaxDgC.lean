@@ -13,15 +13,15 @@ open CFSG Subgroup Equiv
   SignalizerFivePumpExactDataInput fun X _ t J θ c _ he₀ Jc M a =>
     a ∈ Jc ∧ (∃ (θM : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 7))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 7)) (haM : a ∈ normalizer (M : Set X)),
-      IsPermAction θM ρ ∧ (ρ ⟨a, haM⟩).supportᶜ.card = 3) ∧
+      IsPermAction θM ρ ∧ (ρ ⟨a, haM⟩).supportFinsetᶜ.card = 3) ∧
     (∃ E₀ : Subgroup X, E₀ ≤ J ⊓ centralizer ({c} : Set X) ⊓ centralizer ({a} : Set X) ∧
       Nonempty (E₀ ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) ∧
-      ∀ (x : X) (hx : x ∈ J), x ∈ E₀ → (coreImage θ hx).support ⊆ (coreImage θ he₀).support) ∧
+      ∀ (x : X) (hx : x ∈ J), x ∈ E₀ → (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinset) ∧
     ∃ (β : X) (M' : Subgroup X), orderOf β = 2 ∧ β * c = c * β ∧ β * a = a * β ∧
       β * t = t * β ∧
       (∃ (hβJ : β ∈ normalizer (J : Set X)) (ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin 9)),
-        IsPermAction θ ρJ ∧ (ρJ ⟨β, hβJ⟩).support.card = 2 ∧
-        (ρJ ⟨β, hβJ⟩).support ⊆ (coreImage θ he₀).support) ∧
+        IsPermAction θ ρJ ∧ (ρJ ⟨β, hβJ⟩).supportFinset.card = 2 ∧
+        (ρJ ⟨β, hβJ⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset) ∧
       β ∈ UnbalancedLayer.coreActionKernel M ∧ M' ≤ centralizer ({β} : Set X) ∧
       IsPComponent 2 (M'.subgroupOf (centralizer ({β} : Set X))) ∧
       GSLit.fixedLayer M (zpowers β) ≤ M' ⊔ M'.map (MulAut.conj c).toMonoidHom ∧

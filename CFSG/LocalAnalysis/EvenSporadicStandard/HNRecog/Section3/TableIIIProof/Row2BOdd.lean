@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableIIIProof.CenterX
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableIIIProof.FiveType
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
-
-private theorem t3_sq_eq_one_of_isConj {x y : G} (hx : orderOf x = 2) (hy : IsConj x y) :
-    y ^ 2 = 1 := by
-  obtain ⟨g, rfl⟩ := isConj_iff.1 hy
-  rw [conj_pow, ← hx, pow_orderOf_eq_one, mul_one, mul_inv_cancel]
 
 theorem tableIII_orderOf_ne_three_2B (hI : TwoHSInterface) [Finite G] {a z a' c σ : G}
     (h : IsF5Type a z) (hF2 : Vert Fusion2Facts a z) (hX : XStruct a z a') (ha'Q : a' ∈ Qz z)
@@ -36,11 +33,11 @@ theorem tableIII_orderOf_ne_five_2B (hI : TwoHSInterface) [Finite G] {a z a' c �
   obtain ⟨⟨hcQ, hcA, hca', hca'z⟩, hcB⟩ := hc
   obtain ⟨ha'2, ha'1, ha'z, ha'zc, hz2, hz1, -, -⟩ := tableIII_basic hI h ha'Q ha'
   obtain ⟨hρa', hρz, hρc⟩ := mem_Gxyz.1 hρ
-  have hc2 : c ^ 2 = 1 := t3_sq_eq_one_of_isConj h.orderOf_a hcA
+  have hc2 : c ^ 2 = 1 := pow_two_eq_one_of_isConj h.orderOf_a hcA
   have ha'c : a' * c = c * a' :=
-    comm_of_sq_mul ha'2 hc2 (t3_sq_eq_one_of_isConj h.orderOf_z hcB)
-  have hzc : z * c = c * z := mem_Gx.1 (tableIII_Qz_le z hcQ)
-  have hnz : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+    comm_of_sq_mul ha'2 hc2 (pow_two_eq_one_of_isConj h.orderOf_z hcB)
+  have hzc : z * c = c * z := mem_Gx.1 (gzNo_Qz_le z hcQ)
+  have hnz : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   have hc1 : c ≠ 1 := by
     rintro rfl
     have h1 := h.orderOf_a

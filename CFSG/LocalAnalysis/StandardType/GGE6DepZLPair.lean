@@ -31,9 +31,9 @@ theorem ggE6Dep_pairOrder_K {Bs K : Subgroup G} {y : G} (hyBs : y ∈ Bs) (hy1 :
   obtain ⟨g, hgL, hgact⟩ := hκ.2.2.2.1 φ hφ
   obtain ⟨g', hg'L, hg'act⟩ := hκ.2.2.2.1 φ' hφ'
   have hφy : φ ⟨y, hyBs⟩ = ⟨y, hyBs⟩ :=
-    ggAutomizer_fix_of_centralizes hyBs hKy φ hφ
+    ggResII_automizer_fix hyBs hKy φ hφ
   have hφ'y : φ' ⟨y, hyBs⟩ = ⟨y, hyBs⟩ :=
-    ggAutomizer_fix_of_centralizes hyBs hKy φ' hφ'
+    ggResII_automizer_fix hyBs hKy φ' hφ'
   have hg36 : g ∈ refl36 :=
     ggE6Dep_frameK_refl hyBs hy1 hy3 hcardBs hκ hr hφy hgL hgact
   have hg'36 : g' ∈ refl36 :=
@@ -54,7 +54,7 @@ theorem ggE6Dep_pairOrder_K {Bs K : Subgroup G} {y : G} (hyBs : y ∈ Bs) (hy1 :
       rw [hψdef]
       exact pow_mem (mul_mem hφ hφ') n
     have hψy : ψ ⟨y, hyBs⟩ = ⟨y, hyBs⟩ :=
-      ggAutomizer_fix_of_centralizes hyBs hKy ψ hψA
+      ggResII_automizer_fix hyBs hKy ψ hψA
     have hκfix : ∀ b : ↥Bs, κ (Additive.ofMul (ψ b)) = κ (Additive.ofMul b) := by
       intro b
       have hb := hActsψ b
@@ -67,7 +67,7 @@ theorem ggE6Dep_pairOrder_K {Bs K : Subgroup G} {y : G} (hyBs : y ∈ Bs) (hy1 :
           = -κ (Additive.ofMul b) + κ (Additive.ofMul (ψ b)) := by
         rw [ofMul_mul, ofMul_inv, map_add, map_neg]
       rw [h1, hκfix b, neg_add_cancel]
-    rcases ggAut_eq_one_or_isTransvection hyBs hy1 hBs hψy hψ with h1 | htv
+    rcases E6QTwo.aut_eq_one_or_isTransvection hyBs hy1 hBs hψy hψ with h1 | htv
     · rw [hψdef] at h1
       exact h1
     · exfalso

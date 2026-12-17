@@ -2,10 +2,14 @@ module
 
 public import CFSG.Sporadic.Schreier.ONSmallGens
 public import CFSG.Sporadic.Schreier.ONRestrict
-public import CFSG.Sporadic.Schreier.ONCheckSmallAux
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 public import CFSG.GroupActions.PermutationCentralizerOrbitBound
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
+import Certificates.Kernel.Sporadic.ON5.Final
+public import Certificates.Certificate2216
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Certificates.Kernel.Sporadic.ON6.Final
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public noncomputable section
 
@@ -77,10 +81,7 @@ theorem psl21_gens : ∀ j : Fin 12, ∀ i : Fin 21,
   decide +kernel
 
 theorem psl21_size :
-    Data.PSL21Chain.generators.size = 12 := fano_cert.2.2.2.2.1
-
-theorem psl120_size :
-    Data.PSL120Chain.generators.size = 12 := fano_cert.2.2.2.1
+    Data.PSL21Chain.generators.size = 12 := CertificateChecks.KernelSpor.ON5K.fano_part.2.2.2.2.1
 
 theorem prep_psl21 {j : ℕ} (hj : j < 12) :
     PRep 21 Data.PSL21Chain.generators[j]! (sl21 (elemAt j)) :=
@@ -89,7 +90,7 @@ theorem prep_psl21 {j : ℕ} (hj : j < 12) :
 theorem sl21_elem
     {j : ℕ} (hj : j < 12) :
     sl21 (elemAt j) = permOfArr 21 Data.PSL21Chain.generators[j]! :=
-  (prep_psl21 hj).unique (prep_smallGen small_chain_certs.2.2.2.1 j (by rw [psl21_size]; exact hj))
+  (prep_psl21 hj).unique (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.2.2.1 j (by rw [psl21_size]; exact hj))
 
 theorem onElems_set : {g | g ∈ onElems} = elemAt '' {j | j < 12} := by
   ext g
@@ -117,15 +118,10 @@ theorem psl21_eq_map :
   · rintro ⟨j, hj, rfl⟩
     exact ⟨j, hj, (sl21_elem hj).symm⟩
 
-theorem card_range_mul_ker {G H : Type*} [Group G] [Group H] (f : G →* H) :
-    Nat.card G = Nat.card f.range * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
-
 theorem card_le_of_scalars_le_ker {H : Type*} [Group H]
     (f : SpecialLinearGroup (Fin 3) F4 →* H) (hf : scalars3 ≤ f.ker) :
     Nat.card f.range ≤ 20160 := by
-  have h := card_range_mul_ker f
+  have h := card_eq_range_mul_ker f
   rw [CFSG.ComponentClassification.PSL3Four.card_SL] at h
   have h3 : Nat.card scalars3 ≤ Nat.card f.ker := Subgroup.card_le_of_le hf
   rw [CFSG.ComponentClassification.PSL3Four.card_scalars] at h3
@@ -195,7 +191,7 @@ theorem image_finOf {g b : Array ℕ} {σ : Equiv.Perm (Fin 21)} (hg : PRep 21 g
     rw [this]
     exact (σ (pt21 x)).isLt
 
-theorem fano_size : Data.targetFanoBlocks.size = 120 := fano_cert.1
+theorem fano_size : Data.targetFanoBlocks.size = 120 := CertificateChecks.KernelSpor.ON5K.fano_part.1
 
 theorem onFanoBlocks_length : onFanoBlocks.length = 120 := by
   simp [onFanoBlocks, fano_size]
@@ -210,7 +206,7 @@ theorem onFanoBlocks_get {i : ℕ} (hi : i < onFanoBlocks.length) :
 theorem block_facts {i : ℕ} (hi : i < 120) :
     Data.targetFanoBlocks[i]!.size = 7 ∧ sortedOK Data.targetFanoBlocks[i]! = true ∧
       ∀ x ∈ Data.targetFanoBlocks[i]!.toList, x < 21 := by
-  have := allBelowN_spec fano_cert.2.1 hi
+  have := allBelowN_spec CertificateChecks.KernelSpor.ON5K.fano_part.2.1 hi
   simp only [Bool.and_eq_true, beq_iff_eq] at this
   obtain ⟨⟨h1, h2⟩, h3⟩ := this
   refine ⟨h1, h2, fun x hx => ?_⟩
@@ -256,7 +252,7 @@ theorem finOf_inj {i k : ℕ} (hi : i < 120) (hk : k < 120)
   have heq := List.SortedLT.eq_of_mem_iff (sortedLT_of_sortedOK (block_facts hi).2.1)
     (sortedLT_of_sortedOK (block_facts hk).2.1) hmem
   by_contra hne
-  have := allBelowN_spec (allBelowN_spec fano_cert.2.2.1 hi) hk
+  have := allBelowN_spec (allBelowN_spec CertificateChecks.KernelSpor.ON5K.fano_part.2.2.1 hi) hk
   simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at this
   rcases this with h1 | h1
   · exact hne h1
@@ -276,11 +272,11 @@ theorem psl21_block
     (Data.PSL120Chain.generators[j]!)[i]! < 120 ∧
       (finOf Data.targetFanoBlocks[i]!).image (permOfArr 21 Data.PSL21Chain.generators[j]!) =
         finOf Data.targetFanoBlocks[(Data.PSL120Chain.generators[j]!)[i]!]! := by
-  have := allBelowN_spec (allBelowN_spec fano_cert.2.2.2.2.2 hj) hi
+  have := allBelowN_spec (allBelowN_spec CertificateChecks.KernelSpor.ON5K.fano_part.2.2.2.2.2 hj) hi
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
   obtain ⟨hlt, heq⟩ := this
   refine ⟨hlt, ?_⟩
-  rw [image_finOf (prep_smallGen small_chain_certs.2.2.2.1 j (by rw [psl21_size]; exact hj))
+  rw [image_finOf (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.2.2.1 j (by rw [psl21_size]; exact hj))
     (block_facts hi).2.2, heq, finOf]
 
 theorem smul_finset_eq_image (σ : Equiv.Perm (Fin 21)) (F : Finset (Fin 21)) :
@@ -347,7 +343,7 @@ theorem psi_elem
     rw [onFanoBlocks_get, onFanoBlocks_get, sl21_elem hj] at hs
     have hk : (psi (elemAt j) k : ℕ) < 120 := (psi (elemAt j) k).isLt
     exact (finOf_inj hk hlt (hs.trans heq)).symm
-  exact hrep.unique (prep_smallGen small_chain_certs.2.2.2.2.1 j (by rw [psl120_size]; exact hj))
+  exact hrep.unique (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.2.2.2.1 j (by rw [psl120_size]; exact hj))
 
 theorem onX_eq_map :
     onX = onU.map psi := by
@@ -372,7 +368,7 @@ theorem psi_range :
 
 theorem psi_ker :
     psi.ker = scalars3 := by
-  have h := card_range_mul_ker psi
+  have h := card_eq_range_mul_ker psi
   rw [CFSG.ComponentClassification.PSL3Four.card_SL, psi_range, card_onX] at h
   exact (Subgroup.eq_of_le_of_card_ge psi_scalar (by
     rw [CFSG.ComponentClassification.PSL3Four.card_scalars]; omega)).symm
@@ -401,14 +397,14 @@ theorem psl120_arrays :
       Data.PSL120Chain.base
       (Array.replicate Data.PSL120Chain.generators.size [] ++ Data.PSL120Chain.derivations) 2 =
         true :=
-  smallChain_arrays (by norm_num) Data.PSL120Chain _ _ small_chain_certs.2.2.2.2.1
+  smallChain_arrays (by norm_num) Data.PSL120Chain _ _ CertificateChecks.KernelSpor.ON6K.facts2215.2.2.2.2.1
 
 theorem psl120_valid : ValidSchreier onPSL120Chain ∧
     (List.finRange onPSL120Chain.baseCount).map (fun i => Nat.card (onPSL120Chain.orbitPoints i)) =
       [120, 21, 8] := by
   obtain ⟨hA, hfull⟩ := psl120_arrays
   obtain ⟨hV, horb⟩ := validSchreier_of_fullChainOK hA (by norm_num) hfull
-  exact ⟨hV, (orbit_sizes_eq hA.base_size horb).trans small_chain_certs.2.2.2.2.2.2.2.2.2⟩
+  exact ⟨hV, (orbit_sizes_eq hA.base_size horb).trans CertificateChecks.KernelSpor.ON6K.facts2215.2.2.2.2.2.2.2.2.2⟩
 
 theorem psl120_baseCount : onPSL120Chain.baseCount = 3 := by
   simp [onPSL120Chain, smallChain, RawSchreierDatum.ofArrays, smallBase]
@@ -465,7 +461,7 @@ theorem psl120_level1_fixed
       exact List.mem_map_of_mem hj
     have := hb _ (Subgroup.subset_closure hmem)
     rw [(hA.prep_strong hF j hjs) b, this]
-  have hfix := psl120_fixed_cert
+  have hfix := CertificateChecks.KernelSpor.ON5K.psl_part
   have hb' : (b : ℕ) ∈ fixedSet 120 ((levIdx Data.PSL120Chain.strongGenerators
       Data.PSL120Chain.base 1).map fun j => Data.PSL120Chain.strongGenerators[j]!).toArray := by
     rw [fixedSet, List.mem_filter, List.mem_range]

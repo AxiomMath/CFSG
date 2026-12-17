@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Th.Max3.AllConj
 public import Certificates.Certificate24390
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -20,17 +21,9 @@ theorem isRows_vGen (j : Fin 5) :
 @[expose] noncomputable def iotaN (c : Fin 5 → ℕ) : J :=
   (List.ofFn fun j => vGen j ^ c j).prod
 
-private theorem forall₂_ofFn_aux {α β : Type*} (R : α → β → Prop) :
-    ∀ {n : ℕ} (f : Fin n → α) (g : Fin n → β), (∀ i, R (f i) (g i)) →
-      List.Forall₂ R (List.ofFn f) (List.ofFn g)
-  | 0, _, _, _ => by simp
-  | n + 1, f, g, h => by
-    rw [List.ofFn_succ, List.ofFn_succ]
-    exact List.Forall₂.cons (h 0) (forall₂_ofFn_aux R _ _ fun i => h i.succ)
-
 theorem isRows_iotaN
     (c : Fin 5 → ℕ) : IsRows (rowsIota c) (iotaN c) :=
-  IsRows.prod (forall₂_ofFn_aux _ _ _ fun j => (isRows_vGen j).pow (c j))
+  IsRows.prod (forall₂_ofFn _ _ _ fun j => (isRows_vGen j).pow (c j))
 
 private theorem facts :
     (∀ j : Fin 5, eqRows (mulRows (rowsV j) (rowsV j)) idRows = true) ∧

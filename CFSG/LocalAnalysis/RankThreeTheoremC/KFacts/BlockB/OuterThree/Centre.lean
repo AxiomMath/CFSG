@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.BlockB.OuterThree.ClauseO
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.CentreRankRows
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

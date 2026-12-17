@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Foote.E27.SporCentKill
 public import CFSG.Adapters.LinearCatalog
 public import CFSG.HardMathSupport.Malle.E27Lie.Defining.Unitriangular
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -178,7 +179,7 @@ theorem card_centralizer_proj_eq_of_mul_eq {n : ℕ} {A B g : SpecialLinearGroup
     Nat.card (Subgroup.centralizer ({proj n K B} : Set (projectiveSL n K))) =
       Nat.card (Subgroup.centralizer ({proj n K A} : Set (projectiveSL n K))) := by
   have hB : B = g * A * g⁻¹ := eq_mul_inv_of_mul_eq h
-  have := card_centralizer_map_equiv (MulAut.conj (proj n K g)) (proj n K A)
+  have := card_centralizer_equiv (MulAut.conj (proj n K g)) (proj n K A)
   rw [MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul, ← hB] at this
   exact this
 

@@ -94,13 +94,6 @@ theorem zChar_apply (n : borelSubgroup 2 F) :
     zChar n = (diagHom 2 F n 0 ^ 2, diagHom 2 F n 0 * diagHom 2 F n 1) :=
   rfl
 
-omit [CharP F 2] in
-theorem diagHom_torusHom (t : Fin 2 → Fˣ) :
-    diagHom 2 F ⟨torusHom t, torus_le_borelSubgroup ⟨t, rfl⟩⟩ = t := by
-  funext i
-  apply Units.ext
-  simp [diagHom, diagEntry, coe_torusHom]
-
 theorem torusHom_conj_zElt (t : Fin 2 → Fˣ) (a b : F) :
     torusHom t * zElt a b * (torusHom t)⁻¹ =
       zElt ((t 0 : F) ^ 2 * a) ((t 0 : F) * (t 1 : F) * b) := by
@@ -116,7 +109,7 @@ theorem borel_conj_zElt (n : borelSubgroup 2 F) (a b : F) :
   set h : borelSubgroup 2 F := ⟨torusHom t, torus_le_borelSubgroup ⟨t, rfl⟩⟩ with hh
   have hu : ((n * h⁻¹ : borelSubgroup 2 F) : StatedSp 2 F) ∈ unipotent 2 F := by
     have h1 : n * h⁻¹ ∈ (diagHom 2 F).ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hh, diagHom_torusHom, ← ht, mul_inv_cancel]
+      rw [MonoidHom.mem_ker, map_mul, map_inv, hh, LocalAnalysis.UniquenessCase.UC22.uc22pwI2_sp4_diagHom_torusHom, ← ht, mul_inv_cancel]
     rw [ker_diagHom] at h1
     exact h1
   set u : StatedSp 2 F := ((n * h⁻¹ : borelSubgroup 2 F) : StatedSp 2 F) with hudef
@@ -137,7 +130,7 @@ theorem zChar_surjective [Finite F] : Function.Surjective (zChar (F := F)) := by
     exact l.ne_zero (by rw [hr, mul_zero])
   set t : Fin 2 → Fˣ := ![Units.mk0 r hr0, (Units.mk0 r hr0)⁻¹ * m] with ht
   refine ⟨⟨torusHom t, torus_le_borelSubgroup ⟨t, rfl⟩⟩, ?_⟩
-  rw [zChar_apply, diagHom_torusHom]
+  rw [zChar_apply, LocalAnalysis.UniquenessCase.UC22.uc22pwI2_sp4_diagHom_torusHom]
   refine Prod.ext (Units.ext ?_) (Units.ext ?_)
   · simp [ht, hr, sq]
   · simp [ht]
@@ -218,7 +211,7 @@ theorem cartanSingerConcl_sp4_of [Finite F] {𝓡 : Subgroup (MulAut (StatedSp 2
     CartanSingerConcl (unipotent 2 F) 𝓡 G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := exists_sylow_unipotent (K := F) 2 2
-  have hP : IsSylowTwoOf (unipotent 2 F) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
+  have hP : IsSylowTwoOf (unipotent 2 F) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
   have hBN : borelSubgroup 2 F = Subgroup.normalizer (unipotent 2 F : Set (StatedSp 2 F)) :=
     normalizer_unipotent.symm
   have hGz : ∀ g ∈ G, g = zElt (zC g) (zD g) := fun g hg =>

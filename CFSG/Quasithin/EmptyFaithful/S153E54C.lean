@@ -154,8 +154,6 @@ theorem odd_eq_mul (hcard : Nat.card W = 16) (hq1 : IsQuadraticFormOn q) (hq2 : 
   refine ⟨(conjBack c transV)⁻¹ * x, by simpa using hω, ?_⟩
   group
 
-private theorem transV_invol : ∀ v : Vec, transV (transV v) = v := by decide +kernel
-
 omit [Finite W] in
 theorem conj_swap₁ (c : W ≃* Vec) (a : DihedralGroup 3) :
     ∃ b : DihedralGroup 3,

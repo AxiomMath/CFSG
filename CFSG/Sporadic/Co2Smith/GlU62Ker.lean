@@ -28,7 +28,7 @@ theorem range_le_of_roots {X : Type*} [Group X] (θ : SU6 →* X) {S : Subgroup 
   exact hle (Subgroup.mem_top y)
 
 theorem isQuasisimple_SU6 : CFSG.IsQuasisimple SU6 :=
-  isQuasisimple_SU (p := 2) (f := 1) natCard_F4 (by norm_num) (by decide)
+  isQuasisimple_SU (p := 2) (f := 1) Quasithin.H13.Ch9.L34N.card_F4_eq (by norm_num) (by decide)
 
 theorem ker_le_center_of_ne {X : Type*} [Group X] (θ : SU6 →* X) (hθ : ∃ x, θ x ≠ 1) :
     θ.ker ≤ center SU6 := by
@@ -158,9 +158,9 @@ theorem ker_thetaK :
 
 theorem natCard_SU6_quot_center :
     Nat.card (SU6 ⧸ center SU6) = 9196830720 := by
-  rw [Nat.card_congr (centerQuotientEquivStatedProj natCard_F4
-    (isQuasisimple_statedSU_of_card natCard_F4 (by norm_num) (by decide)).2).toEquiv]
-  exact CFSG.Fischer.Classification.Recognition.card_statedProj_statedSU_six F4 natCard_F4
+  rw [Nat.card_congr (centerQuotientEquivStatedProj Quasithin.H13.Ch9.L34N.card_F4_eq
+    (isQuasisimple_statedSU_of_card Quasithin.H13.Ch9.L34N.card_F4_eq (by norm_num) (by decide)).2).toEquiv]
+  exact CFSG.Fischer.Classification.Recognition.card_statedProj_statedSU_six F4 Quasithin.H13.Ch9.L34N.card_F4_eq
 
 theorem xRootK_mem_G0c_lt
     {r t : ℕ} (hr : r < 18) (ht : t < 4) : xRootK r t ∈ G0c := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.BInvCentStab
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

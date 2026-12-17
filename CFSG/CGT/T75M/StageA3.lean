@@ -80,7 +80,7 @@ theorem strongly_closed_L₁ (hKL : SzTriangleInput)
     (Subgroup.normalizer (T : Set G)).mul_mem
       ((Subgroup.normalizer (T : Set G)).mul_mem hh hxN)
       ((Subgroup.normalizer (T : Set G)).inv_mem hh)
-  have hx2 : x * x = 1 := elemAbelian_mul_self hcfg.wc₁.1 (normIn_le _ _ hx)
+  have hx2 : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hcfg.wc₁.1 (normIn_le _ _ hx)
   have hd2 : d * d = 1 := by
     calc d * d = h * (x * x) * h⁻¹ := by simp only [hddef]; group
       _ = 1 := by rw [hx2]; group
@@ -120,7 +120,7 @@ theorem strongly_closed_L₁ (hKL : SzTriangleInput)
     exact hd (hMLL hdM)
   ·
     have hℓ1 : ⁅d, t⁆ ≠ 1 := fun h1 => hdt (commutatorElement_eq_one_iff_mul_comm.1 h1)
-    have htt : t * t = 1 := elemAbelian_mul_self hcfg.wc₁.1 (normIn_le _ _ ht)
+    have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hcfg.wc₁.1 (normIn_le _ _ ht)
     have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd2
     have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
     have hℓdef : ⁅d, t⁆ = d * t * d * t := by rw [commutatorElement_def, hdi, hti]
@@ -194,7 +194,7 @@ theorem strongly_closed_L₁ (hKL : SzTriangleInput)
           have := (cfgM T T₁).inv_mem (hX' z hz)
           rwa [commutatorElement_inv] at this) hidxd
       exact hdt (this t (Cfg.normIn_le_cfgM_right T T₁ ht)).symm
-    have hyy : y * y = 1 := elemAbelian_mul_self hcfg.wc.1 hyT
+    have hyy : y * y = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hcfg.wc.1 hyT
     have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
     have hu'M : y * d ∈ Subgroup.normalizer ((cfgM T T₁ : Subgroup G) : Set G) :=
       (Subgroup.normalizer ((cfgM T T₁ : Subgroup G) : Set G)).mul_mem
@@ -252,7 +252,7 @@ theorem strongly_closed_L₁ (hKL : SzTriangleInput)
       intro x hx
       have hm := hydcomm x hx
       have hmm : ⁅x, y * d⁆ * ⁅x, y * d⁆ = 1 :=
-        elemAbelian_mul_self hcfg.isElemAbelian_cfgM hm
+        Sporadic.Co2Heavy.mul_self_of_isElemAbelian hcfg.isElemAbelian_cfgM hm
       have hmu : ⁅x, y * d⁆ * (y * d) = y * d * ⁅x, y * d⁆ := hcent _ hm
       have hconj : x * (y * d) * x⁻¹ = ⁅x, y * d⁆ * (y * d) := by
         simp only [commutatorElement_def]; group

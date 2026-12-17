@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Balance.SolvCompBasic
 public import CFSG.GH74.GLS.Balance.SubnormalChain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -64,7 +65,7 @@ theorem w_three : ∃ k : ℕ, orderOf A.w = 3 ^ k := by
   rw [w, Subgroup.orderOf_coe]
   exact A.w'_three
 
-theorem w_norm : A.w ∈ normalizer (A.P : Set X) := mem_normalizer_map_subtype A.w'_norm
+theorem w_norm : A.w ∈ normalizer (A.P : Set X) := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map A.w'_norm
 
 theorem w3 : ∀ a ∈ A.P, A.w ^ 3 * a = a * A.w ^ 3 := by
   rintro _ ⟨a', ha', rfl⟩

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Rep
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -27,25 +30,6 @@ theorem commutator_le_inf {A L X : Subgroup G} (hXL : X ≤ L) (hXA : X ≤ norm
     rw [this]
     exact L.mul_mem (hXL hx) h
 
-theorem commutator_le_inf_of_le_normalizer {H₁ H₂ : Subgroup G}
-    (h1 : H₁ ≤ normalizer (H₂ : Set G)) (h2 : H₂ ≤ normalizer (H₁ : Set G)) :
-    ⁅H₁, H₂⁆ ≤ H₁ ⊓ H₂ := by
-  rw [commutator_le]
-  intro x hx y hy
-  refine ⟨?_, ?_⟩
-  · have h := (mem_normalizer_iff.mp (h2 hy) x⁻¹).mp (H₁.inv_mem hx)
-    have : ⁅x, y⁆ = x * (y * x⁻¹ * y⁻¹) := by group
-    rw [this]
-    exact H₁.mul_mem hx h
-  · have h := (mem_normalizer_iff.mp (h1 hx) y).mp hy
-    have : ⁅x, y⁆ = (x * y * x⁻¹) * y⁻¹ := by group
-    rw [this]
-    exact H₂.mul_mem h (H₂.inv_mem hy)
-
-theorem mem_normalizer_rightConjugate {Y : Subgroup G} {m x : G} :
-    x ∈ normalizer (rightConjugate Y m : Set G) ↔ m * x * m⁻¹ ∈ normalizer (Y : Set G) := by
-  rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff]
-
 variable [Finite G]
 
 omit [Finite G] in
@@ -57,9 +41,9 @@ theorem normalizer_le_normalizer_of_normal {A K₀ L : Subgroup G}
     (hO : ∀ N : Subgroup G, N ≤ L → L ≤ normalizer (N : Set G) → Odd (Nat.card N) → N = ⊥) :
     normalizer (L : Set G) ≤ normalizer (K₀ : Set G) := by
   have hq : Open.IsQuasisimple A := hA.1
-  have hAA : ⁅A, A⁆ = A := commutator_self_of_isQuasisimple hq
+  have hAA : ⁅A, A⁆ = A := QuasithinUnique.L246C127.MAbs.comm_eq_self hq
   set K := centralizer (A : Set G) with hKdef
-  have hK : TightlyEmbedded K := tightlyEmbedded_centralizer hA
+  have hK : TightlyEmbedded K := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hNA : normalizer (K : Set G) = normalizer (A : Set G) := normalizer_centralizer_eq hA
   have hK₀N : normalizer (K₀ : Set G) ≤ normalizer (K : Set G) :=
     normalizer_le_normalizer_of_tightlyEmbedded hK hK₀K hK₀
@@ -75,7 +59,7 @@ theorem normalizer_le_normalizer_of_normal {A K₀ L : Subgroup G}
     rw [mem_normalizer_rightConjugate]
     exact hLK₀ ((mem_normalizer_iff.mp hm l).mp hl)
   have hKX : K₀ ⊓ X = ⊥ := by
-    refine hO _ (inf_le_left.trans hK₀L) (fun l hl => mem_normalizer_inf (hLK₀ hl) (hLX hl)) ?_
+    refine hO _ (inf_le_left.trans hK₀L) (fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLK₀ hl) (hLX hl)) ?_
     have hle : K₀ ⊓ X ≤ K ⊓ rightConjugate K m :=
       inf_le_inf hK₀K (AschbacherTheorem3.rightConjugate_le_rightConjugate hK₀K m)
     exact (hK.2 m hmK).of_dvd_nat (card_dvd_of_le hle)
@@ -90,7 +74,7 @@ theorem normalizer_le_normalizer_of_normal {A K₀ L : Subgroup G}
     exact h1.trans ((centralizer_le_normalizer _).trans hK₀N)
   have hXAc : ⁅X, A⁆ = ⊥ := by
     have hAinf : A ≤ normalizer ((A ⊓ L : Subgroup G) : Set G) := fun a ha =>
-      mem_normalizer_inf (le_normalizer ha) (hAL ha)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer ha) (hAL ha)
     rcases le_centerOf_or_eq_of_le_normalizer hq inf_le_left hAinf with hZ | hEq
     · refine commutator_eq_bot_of_commutator_commutator_eq_bot hAA ?_
       rw [commutator_eq_bot_iff_le_centralizer]
@@ -98,7 +82,7 @@ theorem normalizer_le_normalizer_of_normal {A K₀ L : Subgroup G}
     · have hAL' : A ≤ L := hEq ▸ inf_le_right
       have hAX : A ≤ normalizer (X : Set G) := hAL'.trans hLX
       have hAXinf : A ≤ normalizer ((X ⊓ A : Subgroup G) : Set G) := fun a ha =>
-        mem_normalizer_inf (hAX ha) (le_normalizer ha)
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hAX ha) (le_normalizer ha)
       rcases le_centerOf_or_eq_of_le_normalizer hq inf_le_right hAXinf with hZ' | hEq'
       · exact commutator_eq_bot_of_inf_le_centerOf hq hXA hAX (hZ'.trans inf_le_right)
       · exfalso

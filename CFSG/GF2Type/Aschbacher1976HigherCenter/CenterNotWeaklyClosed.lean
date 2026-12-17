@@ -36,7 +36,7 @@ theorem exists_conjugate_center_in_local
   have htYg : (t : G) ∈ conjugate (critCenter D) g := by
     have : conjugate T g ≤ conjugate (critCenter D) g := by
       intro x hx
-      rw [mem_conjugate_iff] at hx ⊢
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx ⊢
       exact hTY hx
     exact this t.2
   have htN : (t : G) ∈ normalizer (critCenter D : Set G) := by
@@ -48,7 +48,7 @@ theorem exists_conjugate_center_in_local
     have hle : conjugate T g ≤ critCenter D := by
       intro x hx
       have : x ∈ conjugate (critCenter D) g := by
-        rw [mem_conjugate_iff] at hx ⊢
+        rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx ⊢
         exact hTY hx
       rwa [hcon] at this
     exact CFSG.DisconnectedInvolutionGraph.Helpers.cyclic_overgroup_equal_card_subgroups
@@ -64,7 +64,7 @@ theorem exists_conjugate_center_in_local
   intro hcon
   apply hne
   have h1 := congrArg (fun H => conjugate H g) hcon
-  have h2 : critCenter D = conjugate (critCenter D) g := by simpa [conjugate_conjugate] using h1
+  have h2 : critCenter D = conjugate (critCenter D) g := by simpa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] using h1
   exact h2.symm
 
 end CFSG.GF2Type.Aschbacher1976HigherCenter

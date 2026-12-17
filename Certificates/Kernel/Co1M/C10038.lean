@@ -9,7 +9,6 @@ public import Certificates.Kernel.Co1M.C10041
 public import Certificates.Kernel.Co1M.Data10038
 public import CFSG.Sporadic.Co1.Module.InvSpec
 import CFSG.Certificates.Kernel.Common.Harness
-public import Certificates.Certificate10042Base
 
 public section
 

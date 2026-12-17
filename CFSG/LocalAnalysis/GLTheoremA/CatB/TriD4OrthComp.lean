@@ -15,7 +15,7 @@ private theorem ordD_four_two_eq_mul : CFSG.Open.ordD 4 2 = 2 ^ 12 * 42525 := by
   decide
 
 private theorem factorization_two_ordD_four_two : (CFSG.Open.ordD 4 2).factorization 2 = 12 :=
-  factorization_two_of_eq ordD_four_two_eq_mul (by decide)
+  RankThree.GF2n.Smith81.factorization_two_eq_of_odd ordD_four_two_eq_mul (by decide)
 
 private theorem choose_two_ne_twelve (m : ℕ) : m * (m - 1) / 2 ≠ 12 := by
   intro h

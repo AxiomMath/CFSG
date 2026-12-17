@@ -89,13 +89,13 @@ theorem injective_comp_of_rigid {ν : GGWeyl D →* U} (hν : GGWeylLift D ν)
     refine le_antisymm ?_ ?_
     · intro x hx
       have hroot : weylAction D.isFiniteType w (Pi.single i 1) ∈ D.roots :=
-        CFSG.LieType.CurtisTits.weylAction_mem_roots (single_mem_roots i) w
+        CFSG.LieType.CurtisTits.weylAction_mem_roots (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) w
       have hconj := hν.conj_mem w⁻¹ (weylAction D.isFiniteType w (Pi.single i 1)) hroot x hx
       simp only [map_inv, inv_inv,
         CFSG.LieType.RootSystem.weylAction_inv_apply_apply] at hconj
       rwa [hci x] at hconj
     · intro x hx
-      have hconj := hν.conj_mem w (Pi.single i 1) (single_mem_roots i) x hx
+      have hconj := hν.conj_mem w (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) x hx
       rwa [hc x] at hconj
   exact ggWeyl_eq_one_of_fixes_simple (fun i => hU3 i w (hfix i))
 

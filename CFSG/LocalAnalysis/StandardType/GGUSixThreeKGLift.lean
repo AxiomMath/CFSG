@@ -11,11 +11,6 @@ open CFSG CFSG.Assembly
 
 open scoped commutatorElement
 
-private theorem isCyclic_map_of_isCyclic {L' R : Type} [Group L'] [Group R] (P : Subgroup L')
-    (hP : IsCyclic P) (ψ : L' →* R) : IsCyclic (P.map ψ) := by
-  have : IsCyclic P := hP
-  exact isCyclic_of_surjective (ψ.subgroupMap P) (MonoidHom.subgroupMap_surjective ψ P)
-
 theorem exists_isPGroup_le_of_le_map {L' R : Type} [Group L'] [Finite L'] [Group R] (ψ : L' →* R)
     {X : Subgroup L'} {E : Subgroup R} (hE : E ≤ X.map ψ) (hE3 : IsPGroup 3 E) :
     ∃ P : Subgroup L', P ≤ X ∧ IsPGroup 3 P ∧ P.map ψ = E := by
@@ -109,7 +104,7 @@ theorem not_ggFixCompCyclic_of_comp {L' R : Type} [Group L'] [Finite L'] [Group 
   obtain ⟨Pb, hPb3, hPbnc, hPble⟩ := h (J₁.map ψ) hJb
   obtain ⟨P, hP3, hPmap, hPle⟩ := exists_lift_pgroup_other hψ hker hc hJ₁ hPb3 hPble
   have hPcyc : IsCyclic P := hcyc P hP3 hPle
-  exact hPbnc (hPmap ▸ isCyclic_map_of_isCyclic P hPcyc ψ)
+  exact hPbnc (hPmap ▸ ggShAux_isCyclic_map_of_isCyclic P hPcyc ψ)
 
 theorem ggFixCompCyclic_map {L' R : Type} [Group L'] [Finite L'] [Group R] {ψ : L' →* R}
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
@@ -122,7 +117,7 @@ theorem ggFixCompCyclic_map {L' R : Type} [Group L'] [Finite L'] [Group R] {ψ :
   obtain ⟨P, hP3, hPmap, hPle⟩ := exists_lift_pgroup_other hψ hker hc hJ₁ hPb3 hPble
   have hPcyc : IsCyclic P := hcyc P hP3 hPle
   rw [← hPmap]
-  exact isCyclic_map_of_isCyclic P hPcyc ψ
+  exact ggShAux_isCyclic_map_of_isCyclic P hPcyc ψ
 
 end CFSG.StandardType.UnitSixThreeKG
 

@@ -9,13 +9,6 @@ namespace CFSG.HardMathSupport.C14Cl
 open CFSG CFSG.Open CFSG.Assembly CFSG.StandardType CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag Matrix
 
-private theorem cLG1_mono {p : ℕ} {R : Type} [Group R] {I F F' : Set (MulAut R)}
-    (hFF' : F ⊆ F') (h : GGL45NtCore p R I F') : GGL45NtCore p R I F := by
-  intro hRsimple hRnonab Ebar f' hEab hcard hEbarI hf'p hconj hcomm hSat
-  obtain ⟨f, hfF', u, huI, hford, hf'eq⟩ := hconj
-  exact h hRsimple hRnonab Ebar f' hEab hcard hEbarI hf'p
-    ⟨f, hFF' hfF', u, huI, hford, hf'eq⟩ hcomm hSat
-
 theorem ntCore_lin {K : Type} [Field K] [Fintype K] [CharP K 2] {d p : ℕ} (hd : 3 ≤ d) (hp : p.Prime) (hp2 : p ≠ 2) (hpd : ¬ p ∣ d ∨ ¬ p ∣ Fintype.card K - 1) :
     GGL45NtCore p (LargeEvenProj (LargeEvenSLGroup (Fin d) K))
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ)

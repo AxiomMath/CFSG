@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,7 +18,7 @@ universe u
 theorem isSylowTwoOf_twoF4S_H : IsSylowTwoOf twoF4S twoF4H := by
   refine ⟨twoF4S_le_twoF4H, IsPGroup.of_card (n := 12) (by rw [card_twoF4S]; norm_num), ?_⟩
   have h := Subgroup.card_mul_index (twoF4S.subgroupOf twoF4H)
-  rw [card_subgroupOf_eq twoF4S_le_twoF4H, card_twoF4S, card_twoF4H] at h
+  rw [natCard_subgroupOf twoF4S_le_twoF4H, card_twoF4S, LocalAnalysis.EvenBN.Tits.Model.card_twoF4H] at h
   have h5 : (twoF4S.subgroupOf twoF4H).index = 5 := by omega
   rw [h5]
   decide

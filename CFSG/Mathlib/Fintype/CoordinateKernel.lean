@@ -73,7 +73,7 @@ theorem lt_card_of_paired_coordinate_kernel_bound [DecidableEq ι] [Group M]
     have hle' : Nat.card M ^ r ≤ Nat.card M ^ 0 := by simpa using hle
     have h := (Nat.pow_le_pow_iff_right hM).mp hle'
     omega
-  · obtain ⟨i₀, hi₀⟩ := nonempty_iff_ne_empty.mpr hSempty
+  · obtain ⟨i₀, hi₀⟩ := ne_empty_iff_nonempty.mp hSempty
     let e : (M × ({i : ι // i ∉ S} → M)) → C :=
       fun cg => ⟨fun i => if hi : i ∈ Spos then cg.1
           else if hi' : i ∈ Sneg then cg.1⁻¹

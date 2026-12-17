@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourOneDefs
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64FreeCenter
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -36,7 +38,7 @@ theorem sylow_le_threeFourCore {Y : Type} [Group Y] [Finite Y] {p : ℕ}
       CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64Free.mem_of_central_of_pRank_le_two hp
         (by omega) hER hE hEc hzR hzp hzc
     have hrank : 1 ≤ CFSG.Open.pRank p (zpowers z) :=
-      CFSG.SectionRank.le_pRank hp.one_lt le_rfl (CFSG.Open.isElemAbelian_zpowers hzp)
+      CFSG.SectionRank.le_pRank hp.one_lt le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp)
         (by rw [Nat.card_zpowers, hzo, pow_one])
     have hN : normalizer ((zpowers z : Subgroup Y) : Set Y) ≤ CFSG.Open.GLBCore p 1 E :=
       le_sSup ⟨zpowers z, zpowers_le.mpr hzE, hrank, rfl⟩
@@ -67,7 +69,7 @@ theorem kFactThreeFourOne_of_signalizerThree (h : KFactNineThreeSignalizerThree)
     exact (hθker _).mpr (hJ3 j hj)
   have hJW : J.map θ ≤ CFSG.Open.pCoreOf 3 (Y₀.map θ) :=
     CFSG.RankThreeEvenClassification.Helpers.subnormal_pSubgroup_le_pCoreOf 3 (hJs.map θ) hJp
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have hW : CFSG.Open.pCoreOf 3 (Y₀.map θ) = ⊥ := by
     refine h p hp hp2 hp3 K hL T _
       (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 3 _) fun g hg w hw => ?_

@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148AA6Four
 import CFSG.RankThree.PartTwo.Sec14.Item148RankProofTenTools
 import CFSG.RankThree.PartTwo.Sec18.Item186Three
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JNA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -141,7 +143,7 @@ theorem step148A6PointQ_holds (h142 : Concl142S14) : Ronan148B.Step148A6PointQ :
       intro y hy
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact (Commute.zpow_left (show Commute w v from hvw.symm) n).eq
-    have h := Sec6.card_sup_mul_card_inf hvn
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hvn
     have hv : Nat.card (Subgroup.zpowers v) ∣ 2 := by
       rw [Nat.card_zpowers]
       exact orderOf_dvd_of_pow_eq_one hv2
@@ -154,7 +156,7 @@ theorem step148A6PointQ_holds (h142 : Concl142S14) : Ronan148B.Step148A6PointQ :
     have h4 : 3 ∣ 2 * 2 := (h3.trans h1).trans (Nat.mul_dvd_mul hv hw)
     omega
   have hkV : k ∈ Subgroup.normalizer (V : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
-    apply Sec18.Item186Proof.mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rw [hV, Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
     · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hkv]

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdCodimOne
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdTorality
 import CFSG.LocalAnalysis.StandardType.KGLangS1AUniTypeDet
 import CFSG.LocalAnalysis.StandardType.KGLangS1AUniTransfer
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.StandardType.S2MathAs51642Interfaces
 
-
-private theorem l02qu5_isDiag_mul_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {A B : Matrix ι ι F} (hA : A.IsDiag) (hB : B.IsDiag) : A * B = B * A := by
-  rw [← (Matrix.isDiag_iff_diagonal_diag A).mp hA, ← (Matrix.isDiag_iff_diagonal_diag B).mp hB,
-    Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
 
 private theorem l02qu5_conj_diag_comm {d : ℕ} {K : Type} [Field K] {P M N : GL (Fin d) K}
     (hM : ((P⁻¹ * M * P : GL (Fin d) K) : Matrix (Fin d) (Fin d) K).IsDiag)
@@ -29,7 +22,7 @@ private theorem l02qu5_conj_diag_comm {d : ℕ} {K : Type} [Field K] {P M N : GL
       (P⁻¹ * N * P) * (P⁻¹ * M * P) := by
     apply Units.ext
     simp only [Units.val_mul]
-    exact l02qu5_isDiag_mul_comm hM hN
+    exact isDiag_mul_comm hM hN
   calc M * N = P * ((P⁻¹ * M * P) * (P⁻¹ * N * P)) * P⁻¹ := by group
     _ = P * ((P⁻¹ * N * P) * (P⁻¹ * M * P)) * P⁻¹ := by rw [hconj]
     _ = N * M := by group
@@ -55,13 +48,13 @@ theorem toralUni_of_card {d m p : ℕ} (hd : 3 ≤ d) (hm : 1 ≤ m) (hdq : ¬(d
     rw [hK'] at h2
     norm_num at h2
   have hUF' : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 m' K' :=
-    unitaryFieldData_of_card hm' hK'
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hm' hK'
   obtain ⟨hd', hm'eq⟩ := kgLangS1A_psu_typeDet (d := d) (d₁ := d') (m₀ := m) (m := m')
     (F₀ := K) (E := K') hd hm hK hdq hUF' θ
   subst d'
   subst m'
   have hUF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 m K :=
-    unitaryFieldData_of_card hm hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hm hK
   have hdq' : (d, 2 ^ m) ≠ (3, 2) := by
     intro h
     exact hdq ⟨(Prod.mk.inj h).1, (Prod.mk.inj h).2⟩

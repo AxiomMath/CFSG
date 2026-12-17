@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinRecog
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -21,7 +23,7 @@ theorem false_of_card_psl_l2g {p g e n N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
   obtain ⟨-, hgcd⟩ := three_le_and_gcd hp hp2 hg
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR] at h1
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   have hv' : n * (n - 1) / 2 * e = g := by simpa using hv
   have hQ : p ^ g = (p ^ e) ^ (n * (n - 1) / 2) := by rw [← pow_mul, ← hv', mul_comm]
   rw [hgcd, Finset.Icc_self, Finset.prod_singleton, hQ] at hM
@@ -53,7 +55,7 @@ theorem false_of_card_psu_l2g {p g e n N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
   obtain ⟨-, hgcd⟩ := three_le_and_gcd hp hp2 hg
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR] at h1
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   have hv' : n * (n - 1) / 2 * e = g := by simpa using hv
   have hQ : p ^ g = (p ^ e) ^ (n * (n - 1) / 2) := by rw [← pow_mul, ← hv', mul_comm]
   rw [hgcd, Finset.Icc_self, Finset.prod_singleton, hQ] at hM
@@ -86,13 +88,13 @@ theorem false_of_card_psp_l2g {p g e m N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
   obtain ⟨-, hgcd⟩ := three_le_and_gcd hp hp2 hg
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR, hg'] at h1
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   have hv' : m ^ 2 * e = g := by simpa using hv
   have hQ : p ^ g = (p ^ e) ^ (m ^ 2) := by rw [← pow_mul, ← hv', mul_comm]
   rw [hgcd, Finset.Icc_self, Finset.prod_singleton, hQ] at hM
   set k := p ^ e
   have hM' : ∏ i ∈ Finset.Icc 1 m, (k ^ (2 * i) - 1) = (k ^ (m ^ 2)) ^ 2 - 1 := by omega
-  have hP := prod_Icc_pow_two_mul_sub_one_le k m
+  have hP := prod_two_mul_le k m
   rw [hM'] at hP
   have hE : m * (m + 1) + 2 ≤ m ^ 2 * 2 := by nlinarith
   have hbig : 9 * k ^ (m * (m + 1)) ≤ (k ^ (m ^ 2)) ^ 2 := by
@@ -136,12 +138,12 @@ theorem false_of_card_pomegaPlus_l2g {p g e m N : ℕ} (hp : p.Prime) (hp2 : p �
   obtain ⟨-, hgcd⟩ := three_le_and_gcd hp hp2 hg
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR, mul_assoc] at h1
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   have hv' : m * (m - 1) * e = g := by simpa using hv
   have hQ : p ^ g = (p ^ e) ^ (m * (m - 1)) := by rw [← pow_mul, ← hv', mul_comm]
   rw [hgcd, Finset.Icc_self, Finset.prod_singleton, hQ] at hM
   set r := p ^ e
-  have hP := prod_Icc_pow_two_mul_sub_one_le r (m - 1)
+  have hP := prod_two_mul_le r (m - 1)
   have hMb : (r ^ m - 1) * ∏ i ∈ Finset.Icc 1 (m - 1), (r ^ (2 * i) - 1) ≤ 1 * r ^ (m ^ 2) := by
     calc (r ^ m - 1) * ∏ i ∈ Finset.Icc 1 (m - 1), (r ^ (2 * i) - 1) ≤
         r ^ m * r ^ ((m - 1) * (m - 1 + 1)) := Nat.mul_le_mul (Nat.sub_le _ _) hP
@@ -166,12 +168,12 @@ theorem false_of_card_pomegaMinus_l2g {p g e m N : ℕ} (hp : p.Prime) (hp2 : p 
   obtain ⟨-, hgcd⟩ := three_le_and_gcd hp hp2 hg
   have hR := pow_pow_eq_of_mul_eq (p := p) hv
   rw [hR, mul_assoc] at h1
-  have hM := mul_eq_mul_of_card_eq (pow_pos (pow_pos hp.pos _) _) h1 h2
+  have hM := core_key (pow_pos (pow_pos hp.pos _) _) h1 h2
   have hv' : m * (m - 1) * e = g := by simpa using hv
   have hQ : p ^ g = (p ^ e) ^ (m * (m - 1)) := by rw [← pow_mul, ← hv', mul_comm]
   rw [hgcd, Finset.Icc_self, Finset.prod_singleton, hQ] at hM
   set r := p ^ e
-  have hP := prod_Icc_pow_two_mul_sub_one_le r (m - 1)
+  have hP := prod_two_mul_le r (m - 1)
   have hrm : r ^ m + 1 ≤ 2 * r ^ m := by
     have : 1 ≤ r ^ m := Nat.one_le_pow _ _ (by omega)
     omega

@@ -113,7 +113,7 @@ theorem scalar_critical_action_centralizes_quasisimple_solvable_quotient [Finite
           ← map_top_of_surjective _ (QuotientGroup.mk'_surjective ψ.ker), ← map_commutator,
           hLtop]
       by_contra hne
-      obtain ⟨l, -, hl⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hne)
+      obtain ⟨l, -, hl⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hne)
       have : Nontrivial (L ⧸ ψ.ker) :=
         ⟨⟨(l : L ⧸ ψ.ker), 1, fun h => hl ((QuotientGroup.eq_one_iff l).mp h)⟩⟩
       exact Group.IsPerfect.not_isSolvable _ hQs

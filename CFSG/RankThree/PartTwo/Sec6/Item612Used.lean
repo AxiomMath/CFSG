@@ -96,7 +96,7 @@ theorem rank3II_6_12_sec21Used (h45 : Sec4.Item4_5) (h49 : Sec4.Item4_9) (h65 : 
   intro G _ _ hG A hA E hE U hU
   have hEmem := hE.1
   have hEab := hEmem.1
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEab
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab
   obtain ⟨hU2, hU1⟩ := isPGroup_two_and_ne_bot_of_mem_fourGroups hU
   rcases mem_fourGroupsPlus_or_mem_fourGroupsMinus hE3 hU with hUp | ⟨hUm, -⟩
   · have hEU : E ≤ Subgroup.centralizer (U : Set G) := (mem_fourGroupsPlus_iff.mp hUp).2

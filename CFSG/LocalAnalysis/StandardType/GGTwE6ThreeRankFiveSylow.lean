@@ -36,12 +36,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -120,7 +117,7 @@ theorem exists_conj_le_xHat {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (K : T
   let P : Subgroup (ModGL Tag.E6 Ω) := xHat Tag.E6 Ω S ⊓ N
   have hSidx : S.index = 640 := by
     have h := Subgroup.card_mul_index S
-    rw [show Nat.card S = 81 from card_range_modelHomE6, card_weylGroup_E6] at h
+    rw [show Nat.card S = 81 from card_range_modelHomE6, HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6] at h
     omega
   let ψN : N →* WeylGroup Tag.E6 := (psiHat Tag.E6 Ω).comp (Subgroup.inclusion hNleMono)
   have hψN : Function.Surjective ψN := by

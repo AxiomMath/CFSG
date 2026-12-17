@@ -28,7 +28,7 @@ theorem s16h_H5_row_SL2_four_one {A L : Subgroup (MulAut W)} {t : MulAut W}
     s16h_H5_natNorm_statedSL_two_four_elemAbelian_one hKcard hq hq2 hq3 hDN hDab
   rw [hcard] at hDle
   have hEU : E ≤ stabSub (commSub ⊤ L) := fun e he =>
-    s16h_H5_row_SL2_four_stab_commSub (Subgroup.mem_inf.mp (hE he)).2
+    s16h_zresGroup_commSub_stab (Subgroup.mem_inf.mp (hE he)).2
   rw [← card_autSub_mul (A := E) (U := commSub ⊤ L) hEU]
   exact Nat.mul_le_mul_right _ (by simpa using hDle)
 
@@ -44,11 +44,11 @@ theorem s16h_H5_row_SL2_four_fix {A L : Subgroup (MulAut W)} {t : MulAut W}
     simpa [hU] using hEcard
   have hEN : E ≤ normalizer (L : Set (MulAut W)) := fun x hx => (mem_inf.mp (hE hx)).2
   have hEU : E ≤ stabSub U := fun x hx =>
-    s16h_H5_row_SL2_four_stab_commSub (hEN hx)
+    s16h_zresGroup_commSub_stab (hEN hx)
   have hEfix : E ≤ stabSub (fixV L) := fun x hx =>
-    s16h_H5_row_SL2_four_stab_fixV (hEN hx)
+    Inputs1719.Thm14_5.mem_stabSub_fixV_of_mem_normalizer (hEN hx)
   have hEZ : E ≤ stabSub Z := fun x hx =>
-    s16h_H5_row_SL2_four_stab_inf (hEU hx) (hEfix hx)
+    s16h_stabSub_inf (hEU hx) (hEfix hx)
   by_cases hwZ : w ∈ Z
   · have hbex : ∃ b ∈ E, b ∉ centSub U := by
       by_contra hcon
@@ -113,7 +113,7 @@ theorem s16h_H5_row_SL2_four_fix {A L : Subgroup (MulAut W)} {t : MulAut W}
     have hX₀U : X₀ ≤ stabSub U := inf_le_left
     have hX₀Z : X₀ ≤ stabSub Z := inf_le_right
     have hLU : L ≤ stabSub U := fun l hl =>
-      s16h_H5_row_SL2_four_stab_commSub (Subgroup.le_normalizer hl)
+      s16h_zresGroup_commSub_stab (Subgroup.le_normalizer hl)
     have hLZ : L ≤ stabSub Z := fun l hl =>
       s16h_H5_row_SL2_four_le_stabSub_commSub_fixV L hl
     have hLsecEq : (L.subgroupOf X₀).map (CFSG.Quasithin.B5.secHom X₀ hX₀U hX₀Z) =

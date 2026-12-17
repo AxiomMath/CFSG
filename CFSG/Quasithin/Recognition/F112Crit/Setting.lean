@@ -34,7 +34,7 @@ theorem le_right (hc : CritAmalgam G₀ G₁ G₂ T Z) : Z ≤ G₂ :=
   hc.le_T.trans (hc.amalgam.T_le.trans inf_le_right)
 
 theorem isPGroup (hc : CritAmalgam G₀ G₁ G₂ T Z) : IsPGroup 2 Z :=
-  isPGroup_of_isElemAbelian hc.isElemAbelian
+  G92.isPGroup_two_of_elem hc.isElemAbelian
 
 theorem normalizes (hc : CritAmalgam G₀ G₁ G₂ T Z) : G₁ ≤ Subgroup.normalizer (Z : Set G) :=
   hc.centralizes.trans (Subgroup.centralizer_le_normalizer (Z : Set G))
@@ -163,7 +163,7 @@ theorem relIndex_P₂_P₁ (h : Hyp111R L₁ L₂ S) :
 theorem toCritAmalgam (hs : Setting L₁ L₂ S Z) :
     CritAmalgam (L₁ ⊔ L₂ ⊔ S) (P₂ L₁ L₂ S) (P₁ L₁ L₂ S) S Z where
   amalgam := F112W.amalgamHyp_alpha hs.hyp
-  charTwo₂ := F112W.charTwo_beta hs.hyp
+  charTwo₂ := F1.parabolic_charTwo hs.hyp
   ne_bot := hs.ne_bot
   isElemAbelian := hs.isElemAbelian
   le_T := hs.le_S

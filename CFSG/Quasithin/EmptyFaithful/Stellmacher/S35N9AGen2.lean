@@ -32,7 +32,7 @@ theorem exists_rep : ∀ g : Perm (Fin 5), ∃ r ∈ reps, ∃ s ∈ S5SylF, g =
 
 open CFSG.Permutation.FinPack in
 theorem key_eq (g : Perm (Fin 5)) : key g = N9K.keyK (enc g) := by
-  have e : ∀ i : Fin 5, rd (enc g) i = (g i).val := fun i => rd_enc N9K.h16 g i
+  have e : ∀ i : Fin 5, rd (enc g) i = (g i).val := fun i => rd_enc EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5 g i
   rw [key, N9K.keyK, ← e 0, ← e 1, ← e 2, ← e 3, ← e 4]
   rfl
 
@@ -41,7 +41,7 @@ theorem repK_of {g : Perm (Fin 5)} (hg : g ∈ reps) : N9K.repK (enc g) = true :
   rw [reps, Finset.mem_filter] at hg
   refine allK_iff.2 fun d hd => ?_
   obtain ⟨s, hs, rfl⟩ := N9K.exists_of_mem_SylC hd
-  rw [← enc_mul N9K.h16, ← key_eq, ← key_eq, Nat.ble_eq]
+  rw [← enc_mul EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK.hn5, ← key_eq, ← key_eq, Nat.ble_eq]
   exact hg.2 s hs
 
 open CFSG.Permutation.FinPack in

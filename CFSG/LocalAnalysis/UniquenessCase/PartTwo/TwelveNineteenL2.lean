@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qy
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qd
 import CFSG.GH74.GLS.IVK.L2.Borel
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,7 +29,7 @@ theorem exists_torus_of_lieModel {K : Type} [Group K] [Finite K] {p n : ℕ} (hp
   obtain ⟨-, hSp, hSnd⟩ := isSylowOf_iff.1 hW
   let W' : Sylow p K := hSp.toSylow (by simpa [Subgroup.relIndex_top_right] using hSnd)
   have hWW' : (W' : Subgroup K) = W := rfl
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.GLS.IVK.L2Borel.two_ne_zero_of_odd_card hF.1
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hF.1
   obtain ⟨c, hc⟩ := CFSG.GH74.GLS.IVK.L2Borel.exists_psiEquiv_eq e hp hFq W'
   have hWcard : Nat.card W = Nat.card F := by
     have := Fintype.ofFinite F
@@ -149,23 +151,6 @@ theorem not_le_P1 (D : Data G) (hstd : Sigma23Std D) (h613 : UC6.R6_13 D) {p : �
     have := (Nat.pow_le_pow_iff_right hpP.one_lt).1 this
     omega
 
-private theorem card_sup_mul_card_inf {X : Type*} [Group X] {A N : Subgroup X}
-    (hAN : A ≤ normalizer (N : Set X)) :
-    Nat.card (A ⊔ N : Subgroup X) * Nat.card (A ⊓ N : Subgroup X) =
-      Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup X) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
 theorem isElemAbelian_sup_P1 (D : Data G) (hstd : Sigma23Std D) (h613 : UC6.R6_13 D) {p : ℕ}
     {P P₀ : Subgroup G} (hH : UC6.Hyp612 D p P P₀) :
     IsElemAbelian p (P₀ ⊔ P ⊓ UC6.inftyOf (centralizer (P₀ : Set G))) ∧
@@ -216,7 +201,7 @@ theorem isElemAbelian_sup_P1 (D : Data G) (hstd : Sigma23Std D) (h613 : UC6.R6_1
       _ = a' * b' * (a * b) := by group
   · obtain ⟨a, ha, b, hb, rfl⟩ := hmem x hx
     rw [(Commute.mul_pow (hcomm a ha b hb) p), hP₀p a ha, hE.2 b hb, one_mul]
-  · have hprod := card_sup_mul_card_inf hnorm
+  · have hprod := card_sup_mul_card_inf_of_normalizes hnorm
     have hbot : P₀ ⊓ P₁ = ⊥ := by
       have hdvd : Nat.card (P₀ ⊓ P₁ : Subgroup G) ∣ p := by
         rw [← hH.card]

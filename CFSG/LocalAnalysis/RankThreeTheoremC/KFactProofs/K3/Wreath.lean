@@ -8,7 +8,6 @@ public import CFSG.RankThree.PartTwo.KFacts.K73Wreath
 public import CFSG.LocalAnalysis.RankThreeTheoremC.WreathThompson
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic

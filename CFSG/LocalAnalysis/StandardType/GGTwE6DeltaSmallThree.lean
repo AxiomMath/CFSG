@@ -21,7 +21,7 @@ theorem ggTwE6DeltaSmallThreeInput_of_cube (hC : GGTwE6CubeNodeInput) :
   classical
   have := TwE6Delta.finite_recipeR hK
   have := TwE6Delta.finite_mulAut_recipeR hK
-  have hkc : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hcenR
+  have hkc : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hcenR
   have hρinj := BstarDesc.descAut_injective hψ hkc hperf
   have hρa : ∀ b : MulAut L', ∀ l, BstarDesc.descAut hψ hkc b (ψ l) = ψ (b l) :=
     BstarDesc.descAut_apply hψ hkc

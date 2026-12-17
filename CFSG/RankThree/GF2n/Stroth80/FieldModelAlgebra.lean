@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79Pair
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -51,11 +52,6 @@ theorem pow_two_pow_card {n : ℕ} (hK : Nat.card K = 2 ^ n) (x : K) : x ^ 2 ^ n
   have := FiniteField.pow_card x
   rwa [← Nat.card_eq_fintype_card, hK] at this
 
-theorem lt_two_pow_of_three_le {n : ℕ} (hn : 3 ≤ n) : n + 2 < 2 ^ n := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num
-  | succ n hn ih => rw [pow_succ]; omega
-
 omit [Finite K] in
 theorem orderOf_pow_two_pow {n i : ℕ} {a : K} (hn : 1 ≤ n) (ha : orderOf a = 2 ^ n - 1) :
     orderOf (a ^ 2 ^ i) = 2 ^ n - 1 := by
@@ -96,7 +92,7 @@ theorem no_coset_of_closed {n : ℕ} (hn : 3 ≤ n) (hK : Nat.card K = 2 ^ n) {a
     False := by
   classical
   have := Fintype.ofFinite K
-  have hlt := lt_two_pow_of_three_le hn
+  have hlt := lt_two_pow_C hn
   have hNpos : 0 < 2 ^ n - 1 := by omega
   have ha0 : a ≠ 0 := by
     rintro rfl
@@ -524,18 +520,6 @@ section Gamma
 
 variable {K : Type*} [Field K] [Finite K]
 
-theorem pow_gt_aux {q m : ℕ} (hq : 2 ≤ q) (hm : 2 ≤ m) : m * (q - 1) + 1 < q ^ m := by
-  obtain ⟨r, rfl⟩ : ∃ r, q = r + 2 := ⟨q - 2, by omega⟩
-  have h1 : r + 2 - 1 = r + 1 := by omega
-  rw [h1]
-  induction m, hm using Nat.le_induction with
-  | base => nlinarith
-  | succ m hm ih =>
-    rw [pow_succ]
-    have h2 : (m * (r + 1) + 2) * (r + 2) ≤ (r + 2) ^ m * (r + 2) :=
-      Nat.mul_le_mul_right _ ih
-    nlinarith [Nat.zero_le (m * r * r), Nat.zero_le (m * r), Nat.zero_le m]
-
 theorem exists_pow_eq_of_orderOf {a : K} (ha : orderOf a = Nat.card K - 1) (ha0 : a ≠ 0)
     {x : K} (hx : x ≠ 0) : ∃ k : ℕ, a ^ k = x := by
   have hu : orderOf (Units.mk0 a ha0) = Nat.card Kˣ := by
@@ -669,7 +653,7 @@ theorem eq_one_of_conj {a : K} (hK3 : 3 ≤ Nat.card K) (ha : orderOf a = Nat.ca
   have hpos : 0 < m * (Fintype.card (FixedPoints.subfield (Subgroup.zpowers σ) K) - 1) :=
     Nat.mul_pos hm0 (by omega)
   have hle := Nat.le_of_dvd hpos hdvd
-  have hgt := pow_gt_aux hq2 hm2
+  have hgt := mul_sub_one_add_one_lt_pow hq2 hm2
   rw [Nat.card_eq_fintype_card, hcardK] at hle
   omega
 

@@ -9,6 +9,7 @@ public import Certificates.Kernel.Co1B.Lvl17620C
 public import Certificates.Kernel.Co1B.C17330
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Monster.B.TwoA.Par3.Main
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
 
 public section
 
@@ -22,7 +23,7 @@ open CFSG.KC.Co1BBoundN CFSG.KC.Co1BBound CFSG.KC.Co1BSpin CFSG.KC.Co1B CFSG.KC.
   CFSG.HardMathSupport.Dickson.I271.TabCo1 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1.TwoBNative
 open CertificateChecks.KernelCo1B.Bound17591 (XB)
-open CertificateChecks.KernelCo1B.Bound17330 (boundOK_of_sel wf_unpackR not_of_notB mul_unpackW')
+open CertificateChecks.KernelCo1B.Bound17330 (boundOK_of_sel wf_unpackR not_of_notB)
 open CFSG.KS.SporSch.M24 (unpackR_eq_unpack dagWK_sound)
 
 theorem DA_base : [aR, bR] = (List.range 2).map fun i => CFSG.KS.Raw.unpack 24 24 (DA.M i) := by
@@ -89,20 +90,16 @@ theorem kCom' : (∀ j < 10, eqK (mulWK XK (EK j)) (mulWK (EK j) XK) = true) ∧
     notB (eqK (mulWK (EK 0) (EK 1)) (mulWK (EK 1) (EK 0))) = true := by
   have h := kCom
   simp only [Bool.and_eq_true] at h
-  exact ⟨allN_true' h.1, h.2⟩
+  exact ⟨CFSG.KC.Co1F2.ctAllN_spec h.1, h.2⟩
 
 theorem c_wfx : wf (nd (kDag ext) 95) = true := by
   rw [x_eq]
   exact wf_unpackR _
 
-theorem c_wf1 : wf (one ()) = true := by
-  rw [CFSG.KC.Co1B.one_eq]
-  exact wf_unpackR _
-
 theorem c_root : (nd (kDag ext) 95 == rootRows3A ()) = true := by
   unfold rootRows3A
   rw [x_eq, CertificateChecks.KernelSporSch.Co1Elem.aRows_eq]
-  simp only [← unpackR_eq_unpack, mul_unpackW', beq_unpack]
+  simp only [← unpackR_eq_unpack, mul_unpackWK, beq_unpack]
   exact kOrd'.2.2
 
 theorem c_ne : (nd (kDag ext) 95 != one ()) = true := by
@@ -122,7 +119,7 @@ theorem com_j {i : Nat} (h1 : 88 ≤ i) (h2 : i ≤ 97) :
     omega
   unfold EK at h
   rw [e] at h
-  rw [x_eq, nd_eq (by omega) h2, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [x_eq, nd_eq (by omega) h2, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact h
 
 theorem c_com : ([88, 89, 90, 91, 92, 93, 94].all fun i =>
@@ -140,16 +137,16 @@ theorem c_xw : (mul (nd (kDag ext) 95) (nd (kDag ext) 97) ==
     mul (nd (kDag ext) 97) (nd (kDag ext) 95)) = true := com_j (by decide) (by decide)
 
 theorem c_wf01 : wf (mul (nd (kDag ext) 88) (nd (kDag ext) 89)) = true := by
-  rw [g0_eq, g1_eq, mul_unpackW']
+  rw [g0_eq, g1_eq, mul_unpackWK]
   exact wf_unpackR _
 
 theorem c_wf10 : wf (mul (nd (kDag ext) 89) (nd (kDag ext) 88)) = true := by
-  rw [g0_eq, g1_eq, mul_unpackW']
+  rw [g0_eq, g1_eq, mul_unpackWK]
   exact wf_unpackR _
 
 theorem c_01 : (mul (nd (kDag ext) 88) (nd (kDag ext) 89) !=
     mul (nd (kDag ext) 89) (nd (kDag ext) 88)) = true := by
-  rw [g0_eq, g1_eq, mul_unpackW', mul_unpackW', bne, beq_unpack]
+  rw [g0_eq, g1_eq, mul_unpackWK, mul_unpackWK, bne, beq_unpack]
   exact not_of_notB kCom'.2
 
 theorem c_rels : (relsS.all fun w =>
@@ -166,13 +163,13 @@ theorem c_rels : (relsS.all fun w =>
 
 theorem c_cm : (mul (mul (ndI (kDag ext) 96) (ndI (kDag ext) 97))
     (mul (nd (kDag ext) 96) (nd (kDag ext) 97)) == nd (kDag ext) 95) = true := by
-  rw [uI_eq, wI_eq, u_eq, w_eq, x_eq, mul_unpackW', mul_unpackW', mul_unpackW', beq_unpack]
+  rw [uI_eq, wI_eq, u_eq, w_eq, x_eq, mul_unpackWK, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kCm
 
 theorem kT' : KA.T.length = 3 ∧ ∀ i < 3, eqK (getL 0 KA.T i) (trK 24 (powWK XK i)) = true := by
   have h := kT
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  exact ⟨h.1, allN_true' h.2⟩
+  exact ⟨h.1, CFSG.KC.Co1F2.ctAllN_spec h.2⟩
 
 theorem cs1 : colsOf (powList (nd (kDag ext) 95) 3) = (KA.T.map (unpackR 24)).toArray := by
   obtain ⟨hl, hall⟩ := kT'
@@ -190,7 +187,7 @@ theorem kNF {i : Nat} (hi : i < 12) : memK XB (base.getD i 0) = true ∧
     (KA.CNs.getD i []).length = 9 ∧ (KA.CNs.getD i []).sum ≤ cnts.getD i 0 := by
   have h := kNs
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -228,13 +225,6 @@ theorem c_bound : boundOK (colsOf (powList (nd (kDag ext) 95) 3)) 3 base conds c
     (fun i hi => kNF hi) chunks kSpan
 
 theorem c_prod : decide (cnts.prod ≤ 1345036492800) = true := by decide
-
-open Certificates in
-open CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeA in
-theorem c17620 : threeACheck () = true := by
-  unfold threeACheck
-  simp only [hflag, c_wfx, c_wf1, c_root, c_ne, c_pow, c_com, c_xu, c_xw, c_wf01, c_wf10, c_01,
-    c_rels, c_cm, c_bound, c_prod, Bool.and_self]
 
 end CertificateChecks.KernelCo1B.Bound17620
 

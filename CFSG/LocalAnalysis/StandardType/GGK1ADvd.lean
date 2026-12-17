@@ -229,15 +229,6 @@ private lemma coe_pow_eq_one {G : Type*} [Group G] {L : Subgroup G} {p : ℕ} {x
     (hx : x ^ p = 1) : ((x : G)) ^ p = 1 := by
   simpa using congrArg (fun g : ↥L => (g : G)) hx
 
-private lemma dvd_sq_sub_one_of_dvd_sub_one_or_add_one {p q : ℕ}
-    (h : p ∣ q - 1 ∨ p ∣ q + 1) : p ∣ q ^ 2 - 1 := by
-  rcases h with h | h
-  · exact h.trans (Nat.sub_one_dvd_pow_sub_one q 2)
-  · have hsq : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-      rw [sq, mul_self_tsub_one, mul_comm]
-    rw [hsq]
-    exact h.trans (dvd_mul_of_dvd_right (dvd_refl _) _)
-
 private lemma dvd_card_of_dvd_card_quotient_center {G : Type*} [Group G] {p : ℕ}
     {J : Subgroup G} (h : p ∣ Nat.card (J ⧸ Subgroup.center J)) : p ∣ Nat.card J := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center J)]

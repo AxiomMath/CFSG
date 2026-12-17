@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCAction
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS5
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -131,17 +133,17 @@ theorem ff_ineq {S A : Subgroup G} (hU : IsElemAbelian 2 (blockU L)) (hUS : bloc
     16 ≤ Nat.card (D.im A) * Nat.card (FixΔ (D.im A)) := by
   have hAN : A ≤ Subgroup.normalizer (L : Set G) := hA.1.trans hSN
   set K := A ⊓ Subgroup.centralizer (blockU L : Set G) with hK
-  have hKe : IsElemAbelian 2 K := B2F.isElemAbelian_mono inf_le_left hA.2.1
+  have hKe : IsElemAbelian 2 K := Fan86.Sigma3.elem_mono inf_le_left hA.2.1
   have hcomm : ∀ k ∈ K, ∀ u ∈ blockU L, k * u = u * k := fun k hk u hu =>
     (Subgroup.mem_centralizer_iff.1 hk.2 u hu).symm
   have hB1e := B2F.isElemAbelian_sup_of_commute hKe hU hcomm
   have hB1S : K ⊔ blockU L ≤ S := sup_le (inf_le_left.trans hA.1) hUS
   have h1 : Nat.card ↥(K ⊔ blockU L) ≤ Nat.card A := hA.2.2 _ hB1S hB1e
-  have h2 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h2 := card_sup_mul_card_inf_of_comm hcomm
   have h3 : Nat.card ↥(K ⊓ blockU L) ≤
       Nat.card ↥(blockU L ⊓ Subgroup.centralizer (A : Set G)) := by
     refine Subgroup.card_le_of_le fun x hx => ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun a ha => ?_⟩
-    exact B2F.isElemAbelian_comm hA.2.1 ha hx.1.1
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hx.1.1
   have h4 := D.card_im_mul hAN
   have h5 := D.card_fix hAN
   have h6 := D.card_blockU
@@ -169,7 +171,7 @@ theorem im_elemAbelian {A : Subgroup G} (hA : IsElemAbelian 2 A) :
     obtain ⟨z, hz, rfl⟩ := (D.mem_im).1 hh
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (B2F.isElemAbelian_comm hA hy hz)
+    exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hA hy hz)
 
 theorem swapGen_im {S A : Subgroup G} (hU : IsElemAbelian 2 (blockU L)) (hUS : blockU L ≤ S)
     (hSN : S ≤ Subgroup.normalizer (L : Set G)) (hA : IsMaxElemAbelian S A) :

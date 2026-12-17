@@ -230,6 +230,7 @@ theorem dim_le_two_mul_rank_tensorRep (a b : Fin f → Bool) :
   rw [← card_TIdx_eq a b, card_TIdx]
   exact h
 
+omit [Fintype F] in
 theorem rank_tensorRep_involution (a b : Fin f → Bool) {t : SL(3, F)} (ht1 : t ≠ 1)
     (ht2 : t * t = 1) :
     (tensorRep (F := F) F a b t - 1).rank = (tensorRep (F := F) F a b (up3 (0 : F) 0 1) - 1).rank := by

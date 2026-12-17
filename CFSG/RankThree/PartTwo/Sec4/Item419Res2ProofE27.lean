@@ -49,6 +49,13 @@ import CFSG.Sporadic.Schreier.TitsOther
 import CFSG.Walter.Defs
 import Certificates.Kernel.SporSch.Th.Orb2315
 import Certificates.Kernel.SporSch.Th.Plane2320
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Models.PGLOrders
+import CFSG.RankThree.PartTwo.Sec8.Item812Res3ProofTools
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -66,39 +73,26 @@ open CFSG.Blueprint
 
 namespace Res419Two
 
-theorem not_prime_of_four_dvd {n : ℕ} (h : 4 ∣ n) : ¬ n.Prime := by
-  intro hp
-  rcases hp.eq_one_or_self_of_dvd 4 h with h1 | h1
-  · norm_num at h1
-  · rw [← h1] at hp
-    norm_num at hp
-
-theorem three_dvd_two_pow_sq_sub_one (n : ℕ) : 3 ∣ (2 ^ n) ^ 2 - 1 := by
-  have h := Nat.sub_dvd_pow_sub_pow 4 1 n
-  rw [one_pow] at h
-  rw [← pow_mul, mul_comm, pow_mul]
-  exact h
-
 section Types
 
 theorem four_dvd_card {K : Type} [Group K] (h : IsType419 K) : 4 ∣ Nat.card K := by
   rcases card_cases h with h6 | hU | ⟨h8, -⟩
   · obtain ⟨e⟩ := h6
-    rw [Nat.card_congr e.toEquiv, Res4Three419.card_alternatingGroup_six]
+    rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
   · obtain ⟨e⟩ := hU
     rw [Nat.card_congr e.toEquiv,
-      CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSU_three_three]
+      PGLModel.card_projSU_three_three]
     norm_num
   · exact (pow_dvd_pow 2 (by norm_num : 2 ≤ 8)).trans h8
 
 theorem three_dvd_card {K : Type} [Group K] (h : IsType419 K) : 3 ∣ Nat.card K := by
   rcases h with ⟨n, hG2⟩ | hU | ⟨n, hF4⟩ | hT | ⟨n, hn, hSp⟩ | hA
   · rw [(CFSG.Timmesfeld.card_chevalleyExceptionalModel_untwisted hG2).1 rfl, CFSG.Open.ordG2]
-    exact Dvd.dvd.mul_left (three_dvd_two_pow_sq_sub_one n) _
+    exact Dvd.dvd.mul_left (three_dvd_sq_sub_one n) _
   · obtain ⟨e⟩ := hU
     rw [Nat.card_congr e.toEquiv,
-      CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSU_three_three]
+      PGLModel.card_projSU_three_three]
     norm_num
   · rw [CFSG.RankThree.PartOne.S12K.card_of_reeTitsModel_twistedF4 hF4, CFSG.Open.ordTwistedF4]
     have h4 : 3 ∣ (2 ^ n) ^ 4 - 1 := by
@@ -112,9 +106,9 @@ theorem three_dvd_card {K : Type} [Group K] (h : IsType419 K) : 3 ∣ Nat.card K
   · obtain ⟨e⟩ := hSp
     rw [Nat.card_congr e.toEquiv, CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSp_two
       (by omega)]
-    exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_two_pow_sq_sub_one n) _) _
+    exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one n) _) _
   · obtain ⟨e⟩ := hA
-    rw [Nat.card_congr e.toEquiv, Res4Three419.card_alternatingGroup_six]
+    rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
 
 theorem center_eq_bot_of_isType419
@@ -123,15 +117,15 @@ theorem center_eq_bot_of_isType419
   have hnp := not_prime_of_four_dvd (four_dvd_card h)
   rcases h with ⟨n, hG2⟩ | hU | ⟨n, hF4⟩ | hT | ⟨n, hn, hSp⟩ | hA
   · have := (CFSG.LieType.Simplicity.fam_g2_simplicity K 2 n hG2).2
-    exact center_eq_bot_of_simple hnp
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hnp
   · obtain ⟨e⟩ := hU
     exact center_eq_bot_of_projSU_three_three e
   · have := (CFSG.LieType.Simplicity.fam_2f4_simplicity K 2 n hF4).2
-    exact center_eq_bot_of_simple hnp
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hnp
   · obtain ⟨e⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv K 2 1 hT
     have := CFSG.Sporadic.Schreier.Tits.titsD_simple
     have : IsSimpleGroup K := e.isSimpleGroup
-    exact center_eq_bot_of_simple hnp
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hnp
   · obtain ⟨e⟩ := hSp
     have h4 : 4 ≤ Nat.card (GaloisField 2 n) := by
       rw [GaloisField.card 2 n (by omega)]
@@ -140,11 +134,11 @@ theorem center_eq_bot_of_isType419
     have := CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp
       (GaloisField 2 n) 2 (by norm_num) (Or.inl (Or.inr h4))
     have : IsSimpleGroup K := (e.trans (Sec4.projSpEquivStatedProj 2 _)).isSimpleGroup
-    exact center_eq_bot_of_simple hnp
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hnp
   · obtain ⟨e⟩ := hA
     have := alternatingGroup.isSimpleGroup (α := Fin 6) (by rw [Nat.card_fin]; norm_num)
     have : IsSimpleGroup K := e.isSimpleGroup
-    exact center_eq_bot_of_simple hnp
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hnp
 
 theorem exists_noncentral_three
     {G : Type} [Group G] [Finite G] {K : Subgroup G}
@@ -174,10 +168,6 @@ theorem exists_two {G : Type} [Group G] [Finite G] {K : Subgroup G} (h : IsType4
 
 end Types
 
-theorem mem_normalizer_of_conj_mem {G : Type} [Group G] [Finite G] {H : Subgroup G} {y : G}
-    (h : ∀ n ∈ H, y * n * y⁻¹ ∈ H) : y ∈ Subgroup.normalizer (H : Set G) :=
-  Subgroup.mem_normalizer_fintype h
-
 theorem commute_conj_of_not_mem_normalizer {G : Type} [Group G] [Finite G] {L K : Subgroup G}
     {a y : G} (hL : IsComponent L) (hK : K ≤ L ⊓ Subgroup.centralizer ({a} : Set G))
     (hKc : IsComponent (K.subgroupOf (L ⊓ Subgroup.centralizer ({a} : Set G))))
@@ -187,7 +177,7 @@ theorem commute_conj_of_not_mem_normalizer {G : Type} [Group G] [Finite G] {L K 
   by_cases hyL : y ∈ Subgroup.normalizer (L : Set G)
   · set M : Subgroup G := L ⊓ Subgroup.centralizer ({a} : Set G) with hM
     have hyM : y ∈ Subgroup.normalizer (M : Set G) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       intro n hn
       refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hyL n).mp hn.1, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -207,7 +197,7 @@ theorem commute_conj_of_not_mem_normalizer {G : Type} [Group G] [Finite G] {L K 
     rcases CFSG.LocalCores.distinct_components_commute hKc hK2 with heq | hcomm
     · exfalso
       apply hyK
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       intro n hn
       have hmem : φ ⟨n, hK hn⟩ ∈ (K.subgroupOf M).map φ.toMonoidHom :=
         ⟨⟨n, hK hn⟩, Subgroup.mem_subgroupOf.mpr hn, rfl⟩
@@ -223,16 +213,13 @@ theorem commute_conj_of_not_mem_normalizer {G : Type} [Group G] [Finite G] {L K 
     rcases CFSG.LocalCores.distinct_components_commute hL hL' with heq | hcomm
     · exfalso
       apply hyL
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       intro n hn
       have hmem : y * n * y⁻¹ ∈ L.map (MulAut.conj y).toMonoidHom := ⟨n, hn, rfl⟩
       rwa [← heq] at hmem
     · have hle := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
       exact (Subgroup.mem_centralizer_iff.mp (hle (hK hk).1) (y * k' * y⁻¹)
         ⟨k', (hK hk').1, rfl⟩).symm
-
-theorem isElemAbelian_zpowers {G : Type} [Group G] {u : G} (hu : u ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers u) := CFSG.Open.isElemAbelian_zpowers hu
 
 theorem mem_centralizer_map_conj {G : Type} [Group G] {K : Subgroup G} {y z : G}
     (hzy : z * y = y * z) (hz : z ∈ Subgroup.centralizer (K : Set G)) :
@@ -352,7 +339,7 @@ theorem le_normalizer_of_config {G : Type} [Group G] [Finite G] {L A K : Subgrou
   have ha3 : a ^ 3 = 1 := hA.prop.2 a ha
   have hc1 : c ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hc; norm_num at hc
   have ha1 : a ≠ 1 := fun h1 => hac (h1 ▸ Subgroup.one_mem _)
-  have hS₀ := Sec5.isElemAbelian_sup_zpowers (isElemAbelian_zpowers hc3) hac ha3
+  have hS₀ := Sec5.isElemAbelian_sup_zpowers (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hc3) hac ha3
     (fun s hs => hcomA s (Subgroup.zpowers_le.mpr hcA hs) a ha)
   have hS₀C : Subgroup.zpowers c ⊔ Subgroup.zpowers a ≤ Subgroup.centralizer (K : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr hcK) (Subgroup.zpowers_le.mpr haK)
@@ -384,7 +371,7 @@ theorem le_normalizer_of_config {G : Type} [Group G] [Finite G] {L A K : Subgrou
     (Subgroup.mem_sup_right (Subgroup.mem_zpowers e)))
   have he₁S : e₁ ∈ S := hS ▸ Subgroup.mem_sup_left (Subgroup.mem_sup_right
     (Subgroup.mem_zpowers e₁))
-  have hE₀ := Sec5.isElemAbelian_sup_zpowers (isElemAbelian_zpowers ha3)
+  have hE₀ := Sec5.isElemAbelian_sup_zpowers (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers ha3)
     (fun h => heC (Subgroup.zpowers_le.mpr haK h)) he3
     (fun s hs => Subgroup.mem_centralizer_singleton_iff.mp
       (Subgroup.zpowers_le.mpr (hcomm haK heK) hs))
@@ -474,7 +461,7 @@ theorem k419E27_of_autThree
     exact Subgroup.mem_centralizer_singleton_iff.mp (hKle hk).2
   have hc3 : c ^ 3 = 1 := hA.prop.2 c hcAL.1
   have hc1 : c ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hc; norm_num at hc
-  have hE₀ := Sec5.isElemAbelian_sup_zpowers (isElemAbelian_zpowers hc3) hac (hA.prop.2 a ha)
+  have hE₀ := Sec5.isElemAbelian_sup_zpowers (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hc3) hac (hA.prop.2 a ha)
     (fun s hs => hcomA s (Subgroup.zpowers_le.mpr hcAL.1 hs) a ha)
   have hE := sup_zpowers_of_noncentral hE₀.1
     (sup_le (Subgroup.zpowers_le.mpr hcK) (Subgroup.zpowers_le.mpr haK)) hbC (hA.prop.2 b hbA)

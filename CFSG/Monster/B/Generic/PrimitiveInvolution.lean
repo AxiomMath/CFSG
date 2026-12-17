@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import Mathlib.GroupTheory.Complement
 
 public section
 
@@ -52,8 +53,8 @@ private theorem sign_eq_neg_one_of_sq_eq_one_of_forall_ne {α : Type*} [Fintype 
   have hσ1 : σ ≠ 1 := fun h => hfix y (by rw [h, Equiv.Perm.one_apply])
   have hord : orderOf σ = 2 := orderOf_eq_prime h2 hσ1
   obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order (σ := σ) (by rw [hord]; exact Nat.prime_two)
-  have hsupp : σ.support = Finset.univ :=
-    Finset.eq_univ_of_forall fun z => Equiv.Perm.mem_support.mpr (hfix z)
+  have hsupp : σ.supportFinset = Finset.univ :=
+    Finset.eq_univ_of_forall fun z => Equiv.Perm.mem_supportFinset_iff.mpr (hfix z)
   have hsum := Equiv.Perm.sum_cycleType σ
   rw [hn, hsupp, Finset.card_univ, hcard, Multiset.sum_replicate, smul_eq_mul, hord] at hsum
   rw [Equiv.Perm.sign_of_cycleType, hn, Multiset.sum_replicate, Multiset.card_replicate,
@@ -253,8 +254,8 @@ private theorem complement_of_normal [Finite K] [FaithfulSMul K Ω] [IsPreprimit
     · exact absurd hyN haN
   · refine le_antisymm (sup_le (zpowers_le.mpr hax) inf_le_right) fun h hh => ?_
     obtain ⟨u, hu, rfl | rfl⟩ := hC h hh
-    · exact mem_sup_right hu
-    · exact mul_mem (mem_sup_right hu) (mem_sup_left (mem_zpowers a))
+    · exact Subgroup.mem_sup_right hu
+    · exact mul_mem (Subgroup.mem_sup_right hu) (Subgroup.mem_sup_left (mem_zpowers a))
   · intro g₁ g₂ hg
     have hq := QuotientGroup.eq.mp hg
     rcases (mem_zpowers_iff_of_orderOf_eq_two ha2').mp hq with h1 | h1
@@ -373,8 +374,8 @@ private theorem isSimpleGroup_commutator [Finite K] [FaithfulSMul K Ω] [IsPrepr
       refine key (E ⊔ F) inferInstance (fun t ht => ?_)
         (fun h => hEbot (le_bot_iff.mp (le_sup_left.trans h.le)))
       have h1 : E ≤ (E ⊔ F).comap c.toMonoidHom := fun e he =>
-        mem_sup_right (show c (c e) ∈ E by rw [hcc]; exact he)
-      have h2 : F ≤ (E ⊔ F).comap c.toMonoidHom := fun f hf => mem_sup_left hf
+        Subgroup.mem_sup_right (show c (c e) ∈ E by rw [hcc]; exact he)
+      have h2 : F ≤ (E ⊔ F).comap c.toMonoidHom := fun f hf => Subgroup.mem_sup_left hf
       exact sup_le h1 h2 ht
     have hDtop : commutator K ≠ ⊤ := by
       intro hDtop

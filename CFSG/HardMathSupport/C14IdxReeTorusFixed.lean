@@ -17,17 +17,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen (coordTuple)
 
 
-private lemma reeRelationExponent_eq_two_pow_mul (a : ℕ) (j : Fin ReeTag.F4.tag.rank) :
-    (ReeTag.F4.relationExponent a j : ℤ) =
-      2 ^ a * (ReeTag.F4.relationExponent 0 j : ℤ) := by
-  by_cases hj : j ∈ ReeTag.F4.longSet
-  · rw [relExp_long a j hj, relExp_long 0 j hj]
-    push_cast
-    ring
-  · rw [relExp_short a j hj, relExp_short 0 j hj]
-    push_cast
-    rw [pow_succ]
-
 private lemma reeRootExp_eq_two_pow_mul (a : ℕ) (β : Fin ReeTag.F4.tag.rank → ℤ) :
     (rootExp a β : ℤ) = 2 ^ a * (rootExp 0 β : ℤ) := by
   unfold rootExp
@@ -51,7 +40,7 @@ private lemma reeCorootPair_dualRoot
         (ReeTag.F4.relationExponent a (ReeTag.F4.perm k) : ℤ) =
       (rootExp a β : ℤ) * corootPair (ReeTag.F4.dualRoot β) (Pi.single k 1) := by
   have hz := reeCorootPair_dualRoot_zero k β (mem_rootFinset.mpr hβ)
-  rw [reeRelationExponent_eq_two_pow_mul, reeRootExp_eq_two_pow_mul]
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.relationExponent_eq_two_pow_mul, reeRootExp_eq_two_pow_mul]
   calc corootPair β (Pi.single (ReeTag.F4.perm k) 1) *
         (2 ^ a * (ReeTag.F4.relationExponent 0 (ReeTag.F4.perm k) : ℤ))
       = 2 ^ a * (corootPair β (Pi.single (ReeTag.F4.perm k) 1) *

@@ -5,7 +5,6 @@ public import CFSG.Quasithin.Background.BlueprintB2Reduced
 public import CFSG.Quasithin.Background.E3Prop
 public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Quasithin.Vol2.Ch12Sec2StatementsPrime
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E3OffenderB
@@ -45,7 +44,7 @@ theorem le_of_hyp1223 (hH : Hyp1223 G T L V) : V ≤ T := by
   have hT := hH.sylow
   have hS : QuasithinUnique.IsSylowTwoOf T (L ⊔ T) :=
     ⟨le_sup_right, hT.1, fun h => hT.2 (h.trans (Subgroup.relIndex_dvd_index_of_le le_sup_right))⟩
-  exact fun v hv => pCoreOf_two_le_of_isSylowTwoOf hS (mem_R2 (hH.irrPlus.1 hv)).1
+  exact fun v hv => F53Push.pCoreOf_le_of_sylow hS (mem_R2 (hH.irrPlus.1 hv)).1
 
 theorem not_nParam_le_zero (hH : Hyp1223 G T L V) {H : Subgroup G} (hTH : T ≤ H) :
     ¬ E1.nParam H ≤ 0 := by

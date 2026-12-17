@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOuterInvModelData
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentVocab
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 public import CFSG.LocalAnalysis.StandardType.GGLemmaThreeThirteenFourteenP
+import CFSG.Shared.LocalAnalysis.StandardType.GGD4OddCentVocab
 
 public section
 
@@ -72,51 +73,12 @@ theorem ggE0InG1At_of_steinberg
           ∃ φ ∈ I, ∀ u u', c * ψ u * c⁻¹ = ψ u' → φ (π u) = π u') ∧
       GGE0Model C I
 
-private theorem map_le_normalizer_iff {H G : Type} [Group H] [Group G] (f : H →* G)
-    (hf : Function.Injective f) (E X : Subgroup H) :
-    E.map f ≤ Subgroup.normalizer (X.map f : Set G) ↔
-      E ≤ Subgroup.normalizer (X : Set H) := by
-  constructor
-  · intro h
-    calc E ≤ ((E.map f).comap f) := by
-          intro x hx
-          exact Subgroup.mem_map_of_mem f hx
-      _ ≤ (Subgroup.normalizer ((X.map f : Subgroup G) : Set G)).comap f :=
-          Subgroup.comap_mono h
-      _ ≤ Subgroup.normalizer (((X.map f : Subgroup G).comap f) : Set H) :=
-          Subgroup.le_normalizer_comap f
-      _ = Subgroup.normalizer (X : Set H) := by
-          rw [Subgroup.comap_map_eq_self_of_injective hf X]
-  · intro h
-    calc E.map f ≤ (Subgroup.normalizer (X : Set H)).map f := Subgroup.map_mono h
-      _ ≤ Subgroup.normalizer ((X.map f : Subgroup G) : Set G) :=
-        Subgroup.le_normalizer_map f
-
-private theorem largeEvenInduces_map_iff {H G : Type} [Group H] [Group G] (f : H →* G)
-    (hf : Function.Injective f) (X : Subgroup H) {R : Type} [Group R] (ε : H)
-    (θ : ↥(X.map f) ⧸ Subgroup.center ↥(X.map f) ≃* R) (φ : MulAut R) :
-    LargeEvenInduces ((centerQuotCongr (Subgroup.equivMapOfInjective X f hf)).trans θ)
-        (fun x x' : ↥X => (x' : H) = ε⁻¹ * x * ε) φ ↔
-      LargeEvenInduces θ (fun y y' : ↥(X.map f) => (y' : G) = (f ε)⁻¹ * y * f ε) φ := by
-  refine largeEvenInduces_congr_equiv (Subgroup.equivMapOfInjective X f hf) θ
-    (fun x x' : ↥X => (x' : H) = ε⁻¹ * x * ε)
-    (fun y y' : ↥(X.map f) => (y' : G) = (f ε)⁻¹ * y * f ε) ?_ φ
-  intro x x'
-  rw [Subgroup.coe_equivMapOfInjective_apply, Subgroup.coe_equivMapOfInjective_apply]
-  constructor
-  · intro h
-    rw [h, map_mul, map_mul, map_inv]
-  · intro h
-    apply hf
-    rw [map_mul, map_mul, map_inv]
-    exact h
-
-private theorem ggE0Concl_map_iff_tmp {H G : Type} [Group H] [Group G] (f : H →* G)
+public theorem ggE0Concl_map_iff_tmp {H G : Type} [Group H] [Group G] (f : H →* G)
     (hf : Function.Injective f) (E X : Subgroup H) :
     GGE0Concl (E.map f) (X.map f) ↔ GGE0Concl E X := by
   constructor
   · intro h
-    refine ⟨(map_le_normalizer_iff f hf E X).1 h.1, fun hm => ?_⟩
+    refine ⟨(shapeAct_map_le_normalizer_iff f hf E X).1 h.1, fun hm => ?_⟩
     have hmY : LargeEvenMarking ↥(X.map f)
         (fun lab _ _ I _ θ => GGChevStTag lab ∧ ∀ g ∈ E.map f, ∃ φ ∈ I,
           LargeEvenInduces θ (fun y y' : ↥(X.map f) => (y' : G) = g⁻¹ * y * g) φ) := by
@@ -132,7 +94,7 @@ private theorem ggE0Concl_map_iff_tmp {H G : Type} [Group H] [Group G] (f : H �
     obtain ⟨φ, hφ, hindφ⟩ := hind (f ε) (Subgroup.mem_map_of_mem f hε)
     exact ⟨φ, hφ, (largeEvenInduces_map_iff f hf X ε θ φ).2 hindφ⟩
   · intro h
-    refine ⟨(map_le_normalizer_iff f hf E X).2 h.1, fun hm => ?_⟩
+    refine ⟨(shapeAct_map_le_normalizer_iff f hf E X).2 h.1, fun hm => ?_⟩
     have hmX : LargeEvenMarking ↥X
         (fun lab _ _ I _ θ => GGChevStTag lab ∧ ∀ ε ∈ E, ∃ φ ∈ I,
           LargeEvenInduces θ (fun x x' : ↥X => (x' : H) = ε⁻¹ * x * ε) φ) := by
@@ -233,7 +195,7 @@ theorem ggE0At_of_modelData
     ggIsComponentOf_subgroupOf hC₀ hKN
   let X : Subgroup (MulAut C) := (C₀.subgroupOf N).map Φ
   have hXcomp_map : IsComponentOf X ((K.subgroupOf N).map Φ) :=
-    isComponentOf_map_of_injective Φ hΦinj hC₀N
+    E6ThreeModel.isComponentOf_map_of_injective Φ hΦinj hC₀N
   have hKmap : (K.subgroupOf N).map Φ =
       (MulAut.conj : C →* MulAut C).range ⊓ Subgroup.centralizer {β} := by
     ext φ

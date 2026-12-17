@@ -22,6 +22,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Sporadic.Recognition.LyonsAmalgamInv
+import Certificates.Kernel.SporSch.Pair.J2Fib
 
 public section
 
@@ -138,9 +141,9 @@ theorem j2_E16_facts
     rintro _ ⟨x, hx, rfl⟩
     have hx' : x ∈ j2E16Gens := List.mem_toArray.mp hx
     have hxrep := hrep x hx'
-    have hxinv : Rep 315 (invT 315 x) (tp 315 x)⁻¹ := rep_invT_of_rep hn hxrep
+    have hxinv : Rep 315 (invT 315 x) (tp 315 x)⁻¹ := Sporadic.Th.rep_invT_of_rep hn hxrep
     have hc := (conjIn_spec hMenum hA hB hxrep hxinv).1 (hconj x hx')
-    refine mem_normalizer_of_conj_le ?_
+    refine mem_normalizer_of_forall ?_
     refine conj_mem_closure_of_gens (S := tp 315 '' {x | x ∈ j2KbGens.toArray}) ?_
     rintro _ ⟨y, hy, rfl⟩
     have hy' : y ∈ j2KbGens := List.mem_toArray.mp hy
@@ -157,7 +160,7 @@ theorem j2_E16_facts
 theorem j2_normCount_levelTables :
     normCount 315 (levelTables j2Chain) j2Kb j2KbA j2KbB = j2NormCount :=
   congrArg (fun T => normCount 315 T j2Kb j2KbA j2KbB)
-    (levelTables_eq j2ChainArrays (chainCheckFacts PairJ2.chain_check.1))
+    (levelTables_eq CertificateChecks.KernelSporSch.PJ2Fib.arrs (chainCheckFacts PairJ2.chain_check.1))
 
 theorem j2_norm_card
     (hKb : j2KbEnumOK = true) (hcount : j2NormCount = 720) :
@@ -179,7 +182,7 @@ theorem j2_norm_card
       invFun := fun z => ⟨z.1.1, by rw [j2P_eq_original]; exact z.1.2, ?_⟩
       left_inv := fun y => rfl
       right_inv := fun z => rfl }
-  exact mem_normalizer_of_conj_le (conj_mem_closure_of_gens (S := tp 315 '' {x | x ∈ j2KbGens.toArray})
+  exact mem_normalizer_of_forall (conj_mem_closure_of_gens (S := tp 315 '' {x | x ∈ j2KbGens.toArray})
     (by
       rintro _ ⟨y, hy, rfl⟩
       have hy' : y ∈ j2KbGens := List.mem_toArray.mp hy

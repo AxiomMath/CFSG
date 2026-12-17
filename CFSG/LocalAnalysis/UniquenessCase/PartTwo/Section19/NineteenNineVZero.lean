@@ -19,7 +19,7 @@ theorem le_centralizer_V0_of_not_thin {D : Data G} {V₀ V : Subgroup G} (hV : H
     (hnt : ¬ F08.Thin8 L) : L ≤ centralizer (V₀ : Set G) := by
   have hV11 : F11.Hyp11 D V₀ V := Hyp125.hyp11 h127 hV
   obtain ⟨-, -, hV₀n, -⟩ := uc22p22q_hyp11_unpack D hV11
-  have hLX : L ≤ conjClosure D.M L := TwelveTwentyThree.le_conjClosure D.M L
+  have hLX : L ≤ conjClosure D.M L := InS3.Campbell340.le_conjClosure_self D.M L
   have hntX : ¬ F08.Thin8 (conjClosure D.M L) := fun hthin =>
     hnt fun q hq hq2 => (CFSG.SectionRank.pRank_mono hq.one_lt hLX).trans (hthin q hq hq2)
   exact hLX.trans (ElevenNine.le_centralizer_of_not_thin D h869 hV₀n

@@ -2,6 +2,17 @@ module
 
 public import Certificates.Data.Kernel.SporSch.LyKey
 public import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
+import CFSG.Shared.Mathlib.Tactic.IntervalCases_2
 
 public section
 
@@ -54,7 +65,7 @@ theorem forIn_yield_done {α β : Type} (l : List α) (c : β → Prop) [Decidab
 
 theorem pivots_eq (ds : Array ByteArray) : pivots ds = pivotsF ds := by
   unfold pivots
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yieldL,
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yield,
     List.forIn_pure_yield_eq_foldl, pure_bind]
   have h1 : ∀ a b : Nat, [a:b].size = b - a := fun a b => by simp [Std.Legacy.Range.size]
   simp only [h1, Nat.sub_zero, ← List.range_eq_range']
@@ -193,16 +204,6 @@ theorem byte_zero (l : Nat) : byteOf 0 l = 0 := by
 
 theorem lane_eq (a : W14) (i : Nat) : a.lane i = byteOf (a.word (i / 8)) (i % 8) := rfl
 
-theorem word_add (a b : W14) {q : Nat} (hq : q < 14) : (a.add b).word q = a.word q + b.word q := by
-  interval_cases q <;> rfl
-
-theorem word_smul (c : UInt64) (a : W14) {q : Nat} (hq : q < 14) :
-    (W14.smul c a).word q = c * a.word q := by
-  interval_cases q <;> rfl
-
-theorem word_red (a : W14) {q : Nat} (hq : q < 14) : a.red.word q = redWord (a.word q) := by
-  interval_cases q <;> rfl
-
 theorem word_zero {q : Nat} : W14.zero.word q = 0 := by
   unfold W14.zero W14.word
   split <;> rfl
@@ -289,11 +290,7 @@ theorem cast_red (a f b : Nat) (hf : f ≤ 5) :
 theorem vecA_ofFn (g : Fin 7 → Nat) : vecA (Array.ofFn g) = fun k => ((g k : Nat) : ZMod 5) := by
   funext k
   unfold vecA
-  rw [ofFn_get! _ k.isLt]
-
-theorem nat_of_cast_zero {x : Nat} (hx : x < 5) (h : ((x : Nat) : ZMod 5) = 0) : x = 0 := by
-  have := eq_of_cast hx (by norm_num : 0 < 5) (by rw [h, Nat.cast_zero])
-  exact this
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ k.isLt]
 
 theorem redV_spec {n : Nat} {ech : Array (Array Nat)} {lead : Array Nat} (hn : ech.size = n)
     (hE : EchOK n ech lead) {v0 : Array Nat} (hv0 : v0.size = 7) (hv0' : ∀ k < 7, v0[k]! < 5) :
@@ -331,7 +328,7 @@ theorem redV_spec {n : Nat} {ech : Array (Array Nat)} {lead : Array Nat} (hn : e
     by_cases hc : (v[lead[j]!]! != 0) = true
     · rw [ite_eq_left hc]
       refine ⟨by simp, fun k hk => ?_, ?_, fun e he => ?_⟩
-      · rw [ofFn_get! _ hk]
+      · rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
         exact Nat.mod_lt _ (by norm_num)
       · have e1 : vecA (Array.ofFn (n := 7) fun k =>
             (v[k.val]! + (5 - v[lead[j]!]!) * (ech[j]!)[k.val]!) % 5) =
@@ -342,7 +339,7 @@ theorem redV_spec {n : Nat} {ech : Array (Array Nat)} {lead : Array Nat} (hn : e
           rfl
         rw [e1, sub_sub_eq_add_sub, add_sub_right_comm]
         exact Submodule.add_mem _ s3 (Submodule.smul_mem _ _ (mem_Sp (by omega)))
-      · rw [ofFn_get! _ (hE e (by omega)).2.2.1]
+      · rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (hE e (by omega)).2.2.1]
         dsimp only
         by_cases hej : e = j
         · subst hej
@@ -456,17 +453,6 @@ theorem firstNZ_spec (v : Array Nat) :
   · left
     exact ⟨List.mem_range.1 h2, h3⟩
 
-theorem push_get {α : Type} [Inhabited α] (a : Array α) (x : α) (e : Nat) :
-    (a.push x)[e]! = if e < a.size then a[e]! else if e = a.size then x else default := by
-  by_cases h1 : e < a.size
-  · rw [ite_eq_left h1, getElem!_pos (a.push x) e (by simp; omega), getElem!_pos a e h1,
-      Array.getElem_push_lt h1]
-  · rw [ite_eq_right h1]
-    by_cases h2 : e = a.size
-    · subst h2
-      rw [ite_eq_left rfl, getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
-    · rw [ite_eq_right h2, getElem!_neg (a.push x) e (by simp; omega)]
-
 theorem inv5_mul {x : Nat} (hx : x < 5) (h0 : x ≠ 0) : x * inv5 x % 5 = 1 := by
   unfold inv5
   interval_cases x <;> omega
@@ -512,7 +498,7 @@ theorem pv_step (hds : ∀ i < 111, ∀ k < 7, (ds[k]!.get! i).toNat < 5 ∧
   set v0 := Array.ofFn (n := 7) fun k => (ds[k.val]!.get! N).toNat with hv0
   have hv0s : v0.size = 7 := by simp [hv0]
   have hv0b : ∀ k < 7, v0[k]! < 5 := fun k hk => by
-    rw [hv0, ofFn_get! _ hk]
+    rw [hv0, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
     exact (hds N hN k hk).1
   obtain ⟨r1, r2, r3, r4⟩ := redV_spec hs1 hE hv0s hv0b
   have hrow := vecA_row hds hN
@@ -574,7 +560,7 @@ theorem pv_step (hds : ∀ i < 111, ∀ k < 7, (ds[k]!.get! i).toNat < 5 ∧
     rw [ite_eq_left hl7]
     generalize firstNZ v = l at hl7 hlnz ⊢
     have hwk : ∀ k < 7, (v.map fun x => x * inv5 v[l]! % 5)[k]! = v[k]! * inv5 v[l]! % 5 :=
-      fun k hk => by rw [get_mapR _ _ (by omega)]
+      fun k hk => by rw [getElem!_map_lt _ _ (by omega)]
     have hwsz : (v.map fun x => x * inv5 v[l]! % 5).size = 7 := by rw [Array.size_map, r1]
     generalize hiv : inv5 v[l]! = iv at hwk hwsz ⊢
     generalize hw : v.map (fun x => x * iv % 5) = w at hwk hwsz ⊢
@@ -704,20 +690,6 @@ theorem pivotsF_spec (hds : ∀ i < 111, ∀ k < 7, (ds[k]!.get! i).toNat < 5 �
 
 end Pivots
 
-theorem foldBlk_eqL (b : Nat) (f : Nat → Nat → Nat) (len s : Nat) :
-    foldBlk b f len s = (List.range len).foldr (fun l s => f (b + l) s) s := by
-  induction len generalizing s with
-  | zero => rfl
-  | succ len ih =>
-    have e : foldBlk b f (len + 1) s = foldBlk b f len (f (b + len) s) :=
-      strictN_valL (f (b + len) s) (foldBlk b f len)
-    rw [e, ih, List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil]
-
-theorem foldr_range_add (f : Nat → Nat → Nat) (t a b : Nat) :
-    (List.range (a + b)).foldr f t = (List.range a).foldr f ((List.range b).foldr
-      (fun l s => f (a + l) s) t) := by
-  rw [List.range_add, List.foldr_append, List.foldr_map]
-
 theorem foldN_eqL (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
     foldN n f s = (List.range n).foldr f s := by
   have hsl : ∀ a, Nat.shiftLeft a 6 = 64 * a := fun a => by
@@ -736,8 +708,8 @@ theorem foldN_eqL (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
           (fun h ih s => strictN (foldBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) s) ih)
           (q + 1) t = Nat.rec (motive := fun _ => Nat → Nat) (fun s => s)
           (fun h ih s => strictN (foldBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) s) ih) q
-          (foldBlk (Nat.shiftLeft q 6) f 64 t) := strictN_valL _ _
-      rw [e, ih, foldBlk_eqL, hsl, Nat.mul_add, Nat.mul_one, foldr_range_add]
+          (foldBlk (Nat.shiftLeft q 6) f 64 t) := QMdlK.strictN_q _ _
+      rw [e, ih, foldBlk_eqL, hsl, Nat.mul_add, Nat.mul_one, foldr_range_addP]
   have e : foldN n f s = Nat.rec (motive := fun _ => Nat → Nat) (fun s => s)
       (fun h ih s => strictN (foldBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) s) ih)
       (Nat.shiftRight n 6) (foldBlk (Nat.shiftLeft (Nat.shiftRight n 6) 6) f (Nat.land n 63) s) :=
@@ -746,10 +718,10 @@ theorem foldN_eqL (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
     change n >>> 6 = _
     rw [Nat.shiftRight_eq_div_pow]
   have hla : Nat.land n 63 = n % 64 := by
-    rw [land_eq]
+    rw [raw_land]
     have h63 : (63 : Nat) = 2 ^ 6 - 1 := rfl
     rw [h63, Nat.and_two_pow_sub_one_eq_mod]
-  rw [e, hG, foldBlk_eqL, hsl, hsr, hla, ← foldr_range_add, Nat.div_add_mod]
+  rw [e, hG, foldBlk_eqL, hsl, hsr, hla, ← foldr_range_addP, Nat.div_add_mod]
 
 @[expose] def placeF (val sh : Nat → Nat) (n : Nat) : Nat :=
   (List.range n).foldr (fun p acc => acc ||| val p <<< sh p) 0
@@ -879,7 +851,7 @@ theorem keyOfD_get (D : Nat) {q : Nat} (hq : q < 276) :
     ((keyOfD D).get! q).toNat = dF D (3 * q) % 5 + 5 * (dF D (3 * q + 1) % 5) +
       25 * (dF D (3 * q + 2) % 5) := by
   unfold keyOfD encodeDigits
-  rw [ByteArray.get!, ofFn_get! _ hq, code3_toNat]
+  rw [ByteArray.get!, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hq, code3_toNat]
   rfl
 
 theorem keyDigit_keyOfD (D : Nat) {p : Nat} (hp : p < 828) :
@@ -919,7 +891,7 @@ theorem keyDigit_keyOfD' {D : Nat} (hD : ∀ p < 826, fld(D, 4 * p, 15) < 5) {p 
 theorem keyS_get (key : ByteArray) {t : Nat} (ht : t < 49) :
     (keyS key)[t]! = keyDigit key (777 + t) := by
   unfold keyS keyDigit
-  rw [ofFn_get! _ ht]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ht]
   dsimp only
   have e1 : (777 + t) / 3 = 259 + t / 3 := by omega
   rw [e1]
@@ -935,7 +907,7 @@ theorem keyRows_get (key : ByteArray) {m j : Nat} (hm : m < 7) (hj : j < 112)
     (hk : keyDigit key (111 * m + j) < 256) :
     ((CFSG.Sporadic.Ly.Native.keyRows key)[m]!.get! j).toNat = keyDigit key (111 * m + j) := by
   unfold CFSG.Sporadic.Ly.Native.keyRows
-  rw [ofFn_get! _ hm, ByteArray.get!, ofFn_get! _ hj, UInt8.toNat_ofNat']
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm, ByteArray.get!, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj, UInt8.toNat_ofNat']
   exact Nat.mod_eq_of_lt hk
 
 theorem fold_lanes {B : Nat} (f : Nat → W14) : ∀ n, n * B < 256 →
@@ -1001,7 +973,7 @@ theorem digits_spec (a : W14) : a.digits.size = 112 ∧
   refine ⟨by rw [ByteArray.size]; unfold W14.digits; rw [hd]; simp, fun i hi => ?_⟩
   unfold W14.digits
   rw [ByteArray.get!]
-  rw [hd, ofFn_get! _ hi, UInt8.toNat_ofNat', lane_eq]
+  rw [hd, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, UInt8.toNat_ofNat', lane_eq]
   dsimp only
   have := Nat.mod_lt (byteOf (a.word (i / 8)) (i % 8)) (by norm_num : 0 < 5)
   omega
@@ -1044,7 +1016,7 @@ theorem sum3 (f : Nat → ZMod 5) : ∀ n, ∑ j ∈ Finset.range (3 * n), f j =
 theorem frTable_get (M : Array (Array Nat)) {g c : Nat} (hg : g < 37) (hc : c < 125) :
     (frTable M)[125 * g + c]! = frEntry M g c := by
   unfold frTable
-  rw [ofFn_get! _ (by omega)]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega)]
   dsimp only
   have e1 : (125 * g + c) / 125 = g := by omega
   have e2 : (125 * g + c) % 125 = c := by omega
@@ -1061,7 +1033,7 @@ theorem actYs_lane {D : Nat} (hD : ∀ p < 826, fld(D, 4 * p, 15) < 5) (M : Arra
         ∑ j ∈ Finset.range 111, ((ent M i j : Nat) : ZMod 5) * ((dF D (111 * r + j) : Nat) : ZMod 5) := by
   have hy : (actYs (frTable M) (keyOfD D))[r]! = (rowProd (frTable M) (keyOfD D) r).red := by
     unfold actYs
-    rw [ofFn_get! _ hr]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hr]
   rw [hy, lane_red _ i hi]
   refine ⟨Nat.mod_lt _ (by norm_num), ?_⟩
   rw [ZMod.natCast_mod]
@@ -1176,7 +1148,7 @@ theorem combine_spec (ys : Array W14) (Pinv : Array Nat)
     ((combine ys Pinv)[m]!).size = 112 ∧ ∀ i < 112, ((combine ys Pinv)[m]!.get! i).toNat =
       (∑ k ∈ Finset.range 7, (Pinv[7 * k + m]! % 5) * (ys[k]!).lane i) % 5 := by
   unfold combine
-  rw [ofFn_get! _ hm]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm]
   dsimp only
   obtain ⟨d1, d2⟩ := digits_spec (Nat.fold 7 (fun k _ acc =>
     acc.add (W14.smul (UInt64.ofNat (Pinv[7 * k + m]! % 5)) ys[k]!)) W14.zero)
@@ -1235,12 +1207,6 @@ theorem rref_iff {ds : Array ByteArray} {piv : Array Nat} :
         exact this
       · simp [hlm] at this ⊢
         exact this
-
-theorem arr_ext! {a b : Array Nat} (hs : a.size = b.size) (h : ∀ l < a.size, a[l]! = b[l]!) :
-    a = b := by
-  refine Array.ext hs fun l h1 h2 => ?_
-  have := h l h1
-  rwa [getElem!_pos a l h1, getElem!_pos b l h2] at this
 
 theorem swap_sum (a b : Nat → ZMod 5) (c : Nat → Nat → ZMod 5) :
     ∑ k ∈ Finset.range 7, a k * ∑ m ∈ Finset.range 7, b m * c m k =
@@ -1301,7 +1267,7 @@ theorem actKey_mapL {w S T L H CM RM ONE LV HV X D D' : Nat} {R piv : Array Nat}
     intro a ha b hb
     have h := congrArg (fun A : Array Nat => A[7 * a + b]!) hR
     unfold mul7 id7 at h
-    rw [ofFn_get! _ (by omega), ofFn_get! _ (by omega)] at h
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega), GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega)] at h
     dsimp only at h
     have e1 : (7 * a + b) / 7 = a := by omega
     have e2 : (7 * a + b) % 7 = b := by omega
@@ -1315,7 +1281,7 @@ theorem actKey_mapL {w S T L H CM RM ONE LV HV X D D' : Nat} {R piv : Array Nat}
   have hysz : (actYs (frTable (unpackL 111 w S X)) (keyOfD D)).size = 7 := by simp [actYs]
   have hdsk : ∀ k < 7, ((actYs (frTable (unpackL 111 w S X)) (keyOfD D)).map W14.digits)[k]! =
       ((actYs (frTable (unpackL 111 w S X)) (keyOfD D))[k]!).digits := fun k hk => by
-    rw [get_mapR _ _ (by omega)]
+    rw [getElem!_map_lt _ _ (by omega)]
   have hinc : ∀ a < 7, ∀ b < 7, a < b → piv[a]! < piv[b]! := by
     intro a ha b hb hab
     induction b with
@@ -1353,9 +1319,9 @@ theorem actKey_mapL {w S T L H CM RM ONE LV HV X D D' : Nat} {R piv : Array Nat}
     refine arr_ext! (by rw [hsz, hRs.1]) fun t ht' => ?_
     have ht : t < 49 := by rw [hsz] at ht'; exact ht'
     unfold pivMat
-    rw [ofFn_get! _ ht]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ht]
     dsimp only
-    refine eq_of_cast (Nat.mod_lt _ (by norm_num)) (hRs.2 t ht) ?_
+    refine twNat_eq (Nat.mod_lt _ (by norm_num)) (hRs.2 t ht) ?_
     rw [ZMod.natCast_mod, hYM (t % 7) (Nat.mod_lt _ (by norm_num)) _ (P1 (t / 7) (by omega)).1]
     rw [Finset.sum_congr rfl fun m hm => by
       rw [← kr m (Finset.mem_range.1 hm) _ (by have := (P1 (t / 7) (by omega)).1; omega),
@@ -1370,7 +1336,7 @@ theorem actKey_mapL {w S T L H CM RM ONE LV HV X D D' : Nat} {R piv : Array Nat}
         dF D' (111 * m + j) := by
     intro m hm j hj
     rw [(combine_spec _ (inv7 R) hylt hm).2 j (by omega)]
-    refine eq_of_cast (Nat.mod_lt _ (by norm_num)) (dF_lt hD' _) ?_
+    refine twNat_eq (Nat.mod_lt _ (by norm_num)) (dF_lt hD' _) ?_
     rw [ZMod.natCast_mod, Nat.cast_sum]
     simp only [Nat.cast_mul, ZMod.natCast_mod]
     rw [Finset.sum_congr rfl fun k hk => by rw [hYM k (Finset.mem_range.1 hk) j hj]]

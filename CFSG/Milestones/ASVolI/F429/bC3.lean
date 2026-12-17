@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.F429.Base
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -36,20 +38,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2
 
 
-theorem burnsideF429b_G2_point_eq {K : Type} [Field K] :
-    ChF.G2Native.pointParabolic K = H13.F431.G2.Cent.Pr K := by
-  unfold ChF.G2Native.pointParabolic
-  rw [show (-ChF.G2Native.simpleVector 1 : ChF.G2Native.Lattice) =
-    -Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1 from rfl, burnsideF4gG2_eq_Pmin]
-  rfl
-
-theorem burnsideF429b_G2_line_eq {K : Type} [Field K] :
-    ChF.G2Native.lineParabolic K = H13.F431.G2.Cent.Pa K := by
-  unfold ChF.G2Native.lineParabolic
-  rw [show (-ChF.G2Native.simpleVector 0 : ChF.G2Native.Lattice) =
-    -Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1 from rfl, burnsideF4gG2_eq_Pmin]
-  rfl
-
 theorem burnsideF429b_G2_chart {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (h : HypF_4_4g .G2 2 f Gp M₁ M₂) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2), Nat.card K = 2 ^ f ∧
@@ -59,7 +47,7 @@ theorem burnsideF429b_G2_chart {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Su
   obtain ⟨K, fK, finK, hcard, marking, h1, h2⟩ := burnsideF4g_chart_G2 h
   let := fK
   have := finK
-  have : CharP K 2 := burnsideF4f_charP_of_card h.model.2.1 hcard
+  have : CharP K 2 := burnsideB49_charP_two h.model.2.1 hcard
   let Ψ : H13.F431.G2.C K ≃* ↥Gp := (H13.F431.G2.mk K).trans marking
   have hΨ : ∀ L : Subgroup (G2Native.Parent K),
       G2Native.fullImage K marking L = L.map Ψ.toMonoidHom := by
@@ -68,8 +56,8 @@ theorem burnsideF429b_G2_chart {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Su
     rw [Subgroup.map_map]
     exact congrArg (fun φ => Subgroup.map φ L) (MonoidHom.ext fun y => rfl)
   refine ⟨K, fK, finK, inferInstance, hcard, Ψ, ?_, ?_⟩
-  · rw [h1, hΨ, burnsideF429b_G2_point_eq]
-  · rw [h2, hΨ, burnsideF429b_G2_line_eq]
+  · rw [h1, hΨ, burnsideF4gG2Inv_point_eq]
+  · rw [h2, hΨ, burnsideF4gG2Inv_line_eq]
 
 theorem burnsideF429b_G2_model {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK4 : 4 ≤ Nat.card K) :
@@ -104,15 +92,6 @@ end G2
 section D4Fields
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-theorem burnsideF429b_D4_four_le_card {K : Type} {f : ℕ} (hf : 1 ≤ f)
-    (hK : Nat.card K = (2 ^ f) ^ 3) : 4 ≤ Nat.card K := by
-  rw [hK]
-  have h2 : 2 ≤ 2 ^ f := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  calc 4 ≤ 2 ^ 3 := by norm_num
-    _ ≤ (2 ^ f) ^ 3 := Nat.pow_le_pow_left h2 3
 
 theorem burnsideF429b_D4_four_le_fixed {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {f : ℕ}
     (hf : 2 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 3) (hσq : ∀ c, σ.toRingHom c = c ^ (2 ^ f)) :
@@ -161,7 +140,7 @@ theorem burnsideF429b_D4_chart {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Su
   have hchar : ringChar K = 2 := ringChar.eq K 2
   have hΓ := twistedFixedGroup_eq_graphFixedRootGroup_triality σ hσ3 (Or.inl hchar)
   obtain ⟨-, -, -, -, -, hD, hZ, -⟩ := even_triality_exact_automorphism_normal_form hf K hK σ hσ'
-  obtain ⟨e, he⟩ := burnsideF4gD4_exists_derivedEquiv _ _ hD hZ
+  obtain ⟨e, he⟩ := burnsideF4h_tits_exists_derivedEquiv _ _ hD hZ
   let φ : Cm σ ≃* ↥Gp := e.symm.trans marking
   have hmap0 : ∀ P : Subgroup (ModGL TwistTag.D4.tag K),
       ((derivedImage (twistedFixedGroup TwistTag.D4 K σ.toRingHom) P).map marking.toMonoidHom) =
@@ -171,7 +150,7 @@ theorem burnsideF429b_D4_chart {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Su
       refine MonoidHom.ext fun q => ?_
       simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.trans_apply,
         MulEquiv.symm_apply_apply, φ]
-    rw [← burnsideF4gD4_map_derivedImage _ _ P hD e he, Subgroup.map_map, hcomp]
+    rw [← burnsideF4h_tri_map_derivedImage _ _ P hD e he, Subgroup.map_map, hcomp]
   have h0 := burnsideF4gD4_trialityParabolic_zero σ.toRingHom hΓ
   have h1' := burnsideF4gD4_trialityParabolic_one σ.toRingHom hΓ
   refine ⟨K, fK, finK, hCharP, σ, hσ3, hf, hK, hσ, φ, ?_, ?_⟩
@@ -200,12 +179,12 @@ theorem burnsideF429b_D4_model {K : Type} [Field K] [Finite K] [CharP K 2] (σ :
       graphFixedRootGroup TwistTag.D4 K σ.toRingHom := graphFixedParabolic_le _ _ _ _
   have hUP0 : Ust σ ≤ Pst0 σ := hS.le₀.trans' Subgroup.le_normalizer
   have hUP1 : Ust σ ≤ Pst1 σ := hS.le₁.trans' Subgroup.le_normalizer
-  refine ⟨burnsideF4gD4Inv_isSylowTwoOf_of_le hS.sylow hUP0,
-    burnsideF4gD4Inv_isSylowTwoOf_of_le hS.sylow hUP1, ?_, ?_⟩
-  · exact fun x hx => (CFSG.Quasithin.H13.Sec53F.TriD4.mem_perfectCore_subgroupOf hP0C x).2
+  refine ⟨QuasithinUnique.Fin257.isSylowTwoOf_of_le hS.sylow hUP0,
+    QuasithinUnique.Fin257.isSylowTwoOf_of_le hS.sylow hUP1, ?_, ?_⟩
+  · exact fun x hx => (H13.Sec53F.ReeF4.mem_perfectCore_subgroupOf hP0C x).2
       (CFSG.Quasithin.H13.Sec53F.TriD4.posUnipotent_le_perfectCore_P0 σ hσ3
-        (burnsideF429b_D4_four_le_card hf hK) (Subgroup.mem_subgroupOf.1 hx))
-  · exact fun hf2 x hx => (CFSG.Quasithin.H13.Sec53F.TriD4.mem_perfectCore_subgroupOf hP1C x).2
+        (d4_four_le_card hf hK) (Subgroup.mem_subgroupOf.1 hx))
+  · exact fun hf2 x hx => (H13.Sec53F.ReeF4.mem_perfectCore_subgroupOf hP1C x).2
       (CFSG.Quasithin.H13.Sec53F.TriD4.posUnipotent_le_perfectCore_P1 σ hσ3
         (burnsideF429b_D4_four_le_fixed σ hf2 hK hσq) (Subgroup.mem_subgroupOf.1 hx))
 

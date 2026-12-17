@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -24,9 +25,9 @@ theorem pCoreOf_ne_bot (h : Hyp331 G T M L D) {Y : Subgroup G}
   have hN : Y ⊔ T ⊔ D ≤ Subgroup.normalizer (Z : Set G) := by
     refine sup_le (sup_le ?_ ?_) ?_
     · exact hYZ.trans (Subgroup.centralizer_le_normalizer _)
-    · exact (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T).trans
+    · exact (A5.T_le_centralizer_omegaOneCenter T).trans
         (Subgroup.centralizer_le_normalizer _)
-    · exact h.DN.trans (Hyp331.normalizer_le_normalizer_of_characteristic hZT
+    · exact h.DN.trans (normalizer_le_normalizer_of_characteristic hZT
         (CFSG.QuasithinUnique.L246C127.characteristic_omegaOneCenter T))
   have hle : Z ≤ pCoreOf 2 (Y ⊔ T ⊔ D) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -55,10 +56,6 @@ theorem le_normalizer_of_hom (h : Hyp331 G T M L D) (h12 : Step3_3_12R) {Y : Sub
   · exact hDN
   · exact (L3318.not_isPSL_two_two le_rfl (by norm_num) hψs hψk hpsl).elim
 
-omit [Finite G] in
-theorem thompsonJ_le (S : Subgroup G) : thompsonJ S ≤ S :=
-  iSup₂_le fun _ hA => hA.1
-
 theorem false_of_thompsonJ_le
     (h : Hyp331 G T M L D) (h38 : A38ForSQTKCat) (h39 : A39ForSQTKCat) {Y : Subgroup G}
     (hYL : Y ≤ L) (hDY : D ≤ Subgroup.normalizer (Y : Set G))
@@ -77,7 +74,7 @@ theorem false_of_thompsonJ_le
   have hST : S ≤ T := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hsylYT
   have hJR : thompsonJ S ≤ R := by
     rw [hR, ← (Hyp331.centralizer_vPlus h h38 h39).2.1]
-    exact le_inf ((thompsonJ_le S).trans hST) hJ
+    exact le_inf ((S152Fin.thompsonJ_le_left S).trans hST) hJ
   have hred := Hyp331.vPlus_reduced h.toSetup331
   have hVR : vPlus L T ≤ R := hred.1.trans inf_le_left
   have hV1 : vPlus L T ≠ ⊥ := by
@@ -109,11 +106,11 @@ theorem false_of_thompsonJ_le
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hDJ : D ≤ Subgroup.normalizer (thompsonJ R : Set G) := by
     rw [← hJeq]
-    exact hDS.trans (Hyp331.normalizer_le_normalizer_of_characteristic (thompsonJ_le S)
+    exact hDS.trans (normalizer_le_normalizer_of_characteristic (S152Fin.thompsonJ_le_left S)
       (S1414.characteristic_thompsonJ S))
   have hLJ : L ⊔ T ≤ Subgroup.normalizer (thompsonJ R : Set G) :=
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)).trans
-      (Hyp331.normalizer_le_normalizer_of_characteristic (thompsonJ_le R)
+      (normalizer_le_normalizer_of_characteristic (S152Fin.thompsonJ_le_left R)
         (S1414.characteristic_thompsonJ R))
   have hJ1 : thompsonJ R ≠ ⊥ := by
     intro hbot
@@ -125,7 +122,7 @@ theorem false_of_thompsonJ_le
     rw [hAJ, Subgroup.card_bot, Subgroup.card_le_one_iff_eq_bot] at hVA
     exact hV1 hVA
   exact h.not_le_normalizer h38 h39 hJ1
-    ((thompsonJ_le R).trans (CFSG.LieType.BorelTits.pCoreOf_le 2 _)) hLJ hDJ
+    ((S152Fin.thompsonJ_le_left R).trans (CFSG.LieType.BorelTits.pCoreOf_le 2 _)) hLJ hDJ
 
 theorem thompsonJ_le_of_offender (h : Hyp331 G T M L D) [IsMulCommutative ↥(vPlus L T)]
     {S : Subgroup G} (hSLT : S ≤ L ⊔ T) (hVS : vPlus L T ≤ S)
@@ -140,7 +137,7 @@ theorem thompsonJ_le_of_offender (h : Hyp331 G T M L D) [IsMulCommutative ↥(vP
   by_contra hAC
   have hAn : A ≤ Subgroup.normalizer (V : Set G) := hA.1.trans (hSLT.trans hHV)
   have hcard := card_le_relIndex_mul_card hV hVS hA
-  rw [← card_autOn_eq_relIndex hAn, ← card_fixV_autOn_eq hV hAn] at hcard
+  rw [← AutOn.card_autOn_eq_relIndex hAn, ← card_fixV_autOn_eq hV hAn] at hcard
   have hA2 : IsA2 (autOn (L ⊔ T) V) (autOn A V) :=
     ⟨autOn_le_autOn V (hA.1.trans hSLT), autOn_ne_bot_of_not_le_centralizer hAn hAC,
       isElemAbelian2_autOn hV hA.2.1 hAn⟩

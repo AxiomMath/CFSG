@@ -121,7 +121,7 @@ theorem famStabilizer_subset_closure_of_coprime [Finite K] {p : ℕ} (hp : p.Pri
     intro α hα
     show ∀ a ∈ F, ∀ v, rootChar a (rootReflection α • v) = rootChar a v
     intro a ha v
-    rw [rootReflection_smul hα.1, sub_eq_add_neg, ← neg_smul, rootChar_add, rootChar_zsmul,
+    rw [rootReflection_smul hα.1, sub_eq_add_neg, ← neg_smul, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
       hα.2 a ha, one_zpow, mul_one]
   have hker : ∀ α, IsRoot τ α →
       ((∀ a : F, charVal (avgColumn U (fun i => (e a.1 i : ℤ))) α = 0) ↔ α ∈ famKernel F) := by

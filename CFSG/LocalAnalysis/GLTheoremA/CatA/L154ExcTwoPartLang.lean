@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcTwoPartRed
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcTwoPartDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -79,7 +80,7 @@ theorem l154_twoPart_of_model {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [F
   have hJPc : GLAPComponent p (fixSubgroup φx) JP :=
     l154_JImage_glaPComponent hp hxp hxN hJ θ φx hindx
   have hTame :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame SL hTa hap ha1
+    HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame SL hTa hap ha1
   have hPIL : PerfectInLayer φx :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfectInLayer_of_langSetup SL ι hι
       hrange φx hβ hTa hap ha1 hTame
@@ -116,7 +117,7 @@ theorem l154_twoPart_of_model {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [F
   · have h := hσ (eJ.symm r)
     rw [MulEquiv.apply_symm_apply] at h
     exact h
-  · have hf3 : MI.indAut p J y hJy ^ p = 1 := l154_indAut_pow_eq_one hJy hyp
+  · have hf3 : MI.indAut p J y hJy ^ p = 1 := FP.indAut_pow_eq_one hJy hyp
     rw [← l154_onCenterQuotient_congr eJ ψJ, fixNum_congr, ← h1, fixNum_congr,
       l154_indAut_pow hJy k hJyk, l154_fixNum_pow hp hf3 hk]
 
@@ -174,7 +175,7 @@ theorem l154_twoPart_untw_lang {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup 
           R.step0 (r : ModGL τ L)) ∧
         fixNum (MI.indAut 3 J y hJy) = fixNum (onCenterQuotient σ) := by
   classical
-  have hxN := l154_mem_normalizer_of_normal hSn x
+  have hxN := CFSG.normalizer_of_normal hSn x
   obtain ⟨τ, K, _, _, e, k, θ, φx, φy, h, T, hτ, hchar, he, hK, hT, hperf, -, hhp, hfix, hhL,
     hk, hφx, hφy, hindx, hindy⟩ :=
     excUntw_marking_data Nat.prime_three (by norm_num) hQ hxp hyp hxy hInn hF
@@ -213,7 +214,7 @@ theorem l154_twoPart_twE6_lang {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup 
           R.step0 (r : ModGL Tag.E6 L)) ∧
         fixNum (MI.indAut 3 J y hJy) = fixNum (onCenterQuotient σ) := by
   classical
-  have hxN := l154_mem_normalizer_of_normal hSn x
+  have hxN := CFSG.normalizer_of_normal hSn x
   obtain ⟨K, _, _, e, k, σ₀, θ, φx, φy, h, T, hchar, he, hK, hσ₀, hT, hh, hhp, hfix, hk, hφx,
     hφy, hindx, hindy⟩ := excTwE6_marking_data Nat.prime_three (by norm_num) hQ hxp hyp hxy hInn hF
   have := hchar

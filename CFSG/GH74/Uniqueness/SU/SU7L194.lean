@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU7L193c
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GH74.Uniqueness.SU.SU7Stmts
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -36,7 +39,7 @@ theorem O_invariant (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R)
       rw [Subgroup.card_map_of_injective (MulAut.conj n).injective]; exact hYodd
     have hRY' : R ≤ normalizer ((Y.map φ : Subgroup G) : Set G) := by
       intro r hr
-      apply Gen.mem_normalizer_of_conj_le
+      apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
       rintro _ ⟨y, hy, rfl⟩
       have h1 : (n⁻¹ * r * n) * y * (n⁻¹ * r * n)⁻¹ ∈ Y :=
         (mem_normalizer_iff.1 (hRY (hnR r hr)) y).1 hy
@@ -61,7 +64,7 @@ theorem lemma194_of_ctx (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A 
     have hOne : O ≠ ⊥ := fun h =>
       hne ((Subgroup.map_eq_bot_iff_of_injective _ M.subtype_injective).1 h)
     have hMN : M ≤ normalizer (O : Set G) := fun m hm => by
-      apply Gen.mem_normalizer_of_conj_le
+      apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
       rintro _ ⟨w, hw, rfl⟩
       exact ⟨⟨m, hm⟩ * w * ⟨m, hm⟩⁻¹,
         (inferInstance : (pPrimeCore 2 ↥M).Normal).conj_mem w hw ⟨m, hm⟩, rfl⟩
@@ -82,7 +85,7 @@ theorem lemma194_of_ctx (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A 
     apply L192.lemma192_b hKI3 hKI4 hc
     intro n hn
     rw [← hNM]
-    exact Gen.mem_normalizer_of_conj_le (fun w hw => O_invariant hKI3 hKI4 hc hn hw)
+    exact StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (fun w hw => O_invariant hKI3 hKI4 hc hn hw)
   refine ⟨hOM, ?_⟩
   intro t htS ht2
   have hOMimg : (pPrimeCore 2 ↥M).map M.subtype = ⊥ := by rw [hOM]; exact Subgroup.map_bot _

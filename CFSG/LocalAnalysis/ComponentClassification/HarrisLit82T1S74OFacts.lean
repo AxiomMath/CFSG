@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74OShape
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74ThreeCard
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74OSylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -38,7 +39,7 @@ theorem card_centralizer_mul_spinJ₂_odd (hF4 : F4Odd) (hA3 : A3) (hp : p.Prime
       _ = (g * a * g⁻¹) * (g * (h * b * h⁻¹) * g⁻¹) := by group
       _ = (g * a * g⁻¹) * (h * b * h⁻¹) := by rw [hgb]
       _ = _ := by rw [hga, hhb]
-  rw [← card_centralizer_conj' (g * h), hconj]
+  rw [← natCard_centralizer_conj (g * h), hconj]
   exact hF4 K hodd c d hc hd
 
 theorem card_centralizer_mul_odd (hF4 : F4Odd) (hA3 : A3) {i : spinGroup (quadOdd 3 K)}
@@ -58,7 +59,7 @@ theorem card_centralizer_mul_odd (hF4 : F4Odd) (hA3 : A3) {i : spinGroup (quadOd
     have e : i * (a * b) * i⁻¹ = a * (i * b * i⁻¹) := by
       calc i * (a * b) * i⁻¹ = (i * a * i⁻¹) * (i * b * i⁻¹) := by group
         _ = a * (i * b * i⁻¹) := by rw [hia]
-    rw [← card_centralizer_conj' i, e]
+    rw [← natCard_centralizer_conj i, e]
     exact card_centralizer_mul_spinJ₂_odd hF4 hA3 hp hp2 hK ha hb' ha1 hb1' hap hbp'
 
 theorem spinFacts_of_odd (hF1 : F1Odd) (hF2b : F2bOdd) (hF4 : F4Odd) (hA1 : A1) (hA2 : A2)

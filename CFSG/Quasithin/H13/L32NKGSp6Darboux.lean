@@ -1,24 +1,15 @@
 module
 
 public import CFSG.Quasithin.H13.L32NKGG22
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.H13.KGSp6
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (B : LinearMap.BilinForm (ZMod 2) V)
-
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a; decide
-
-theorem zmod2_eq_one {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  revert a; decide
-
-theorem alt_symm (halt : ∀ v, B v v = 0) (x y : V) : B x y = B y x := by
-  have h := halt (x + y)
-  simp only [map_add, LinearMap.add_apply, halt x, halt y, zero_add, add_zero] at h
-  have key : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
-  exact (key _ _ h).symm
 
 @[expose] def IsFrame (k : ℕ) (e f : ℕ → V) : Prop :=
   ∀ i j, i < k → j < k →
@@ -40,7 +31,7 @@ theorem proj_orth (halt : ∀ v, B v v = 0) {k : ℕ} {e f : ℕ → V} (hF : Is
       rw [Finset.sum_congr rfl fun m hm => by rw [hef m (Finset.mem_range.1 hm)]]
       simp [mul_ite, Finset.sum_ite_eq, hj]
     rw [h1, h2, add_zero]
-    exact zmod2_add_self _
+    exact two_add_self _
   · simp only [proj, map_add, LinearMap.add_apply, map_sum, LinearMap.sum_apply, map_smul,
       LinearMap.smul_apply, smul_eq_mul]
     have h1 : ∑ m ∈ Finset.range k, B g (e m) * B (f m) (f j) = 0 :=
@@ -49,7 +40,7 @@ theorem proj_orth (halt : ∀ v, B v v = 0) {k : ℕ} {e f : ℕ → V} (hF : Is
       rw [Finset.sum_congr rfl fun m hm => by rw [(hF m j (Finset.mem_range.1 hm) hj).1]]
       simp [mul_ite, Finset.sum_ite_eq', hj]
     rw [h1, h2, add_zero]
-    exact zmod2_add_self _
+    exact two_add_self _
 
 
 variable [Finite V]
@@ -86,14 +77,14 @@ theorem exists_next (halt : ∀ v, B v v = 0) (hnd : ∀ v, (∀ w, B v w = 0) �
     have h2 : B x (f i) = B y (f i) := congrFun hφ (Sum.inr ⟨i, hi⟩)
     refine ⟨?_, ?_⟩
     · rw [map_add, LinearMap.add_apply, h1]
-      exact zmod2_add_self _
+      exact two_add_self _
     · rw [map_add, LinearMap.add_apply, h2]
-      exact zmod2_add_self _
+      exact two_add_self _
   obtain ⟨g, hg⟩ : ∃ g, B e₀ g ≠ 0 := by
     by_contra h
     push Not at h
     exact hne (hnd e₀ h)
-  have hg1 : B e₀ g = 1 := zmod2_eq_one hg
+  have hg1 : B e₀ g = 1 := zmod_two_eq_one hg
   have hf₀ : ∀ j, j < k → B (proj B k e f g) (e j) = 0 ∧ B (proj B k e f g) (f j) = 0 :=
     fun j hj => proj_orth B halt hF g hj
   have hef₀ : B e₀ (proj B k e f g) = 1 := by

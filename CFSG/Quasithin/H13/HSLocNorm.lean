@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.HSLocR
 public import CFSG.Quasithin.H13.HSLocK
+import Certificates.Kernel.HS589206.Facts
 
 public section
 
@@ -17,9 +18,6 @@ open CFSG.RankThree.Native CFSG.Open
 theorem act_conj' (g z : PG) {p : ℕ} (hp : p < 100) :
     act 100 (g⁻¹ * z * g) p = act 100 g⁻¹ (act 100 z (act 100 g p)) := by
   rw [act_mul _ _ hp, act_mul _ _ (act_lt _ hp)]
-
-theorem act_inv_act (g : PG) {p : ℕ} (hp : p < 100) : act 100 g⁻¹ (act 100 g p) = p := by
-  rw [← act_mul _ _ hp, inv_mul_cancel, act_one hp]
 
 theorem exists_hasFix {B E : Subgroup PG} (hEab : IsElemAbelian 2 E) (hEcard : Nat.card E = 16)
     (hB5 : 5 ∣ Nat.card B) (hBnorm : B ≤ Subgroup.normalizer (E : Set PG)) :
@@ -48,7 +46,7 @@ theorem pres_of_hasFix {E : Subgroup PG} {X : PG} (hX : HasFix E X) {c : Equiv.P
       (z : Equiv.Perm (Fin 100)) * c = c * (z' : Equiv.Perm (Fin 100))) :
     Pres ((X : Equiv.Perm (Fin 100))⁻¹ * c * (X : Equiv.Perm (Fin 100))) := by
   intro f hf
-  have hfl := F0_lt f hf
+  have hfl := KD.HS589206.Facts.F0_lt f hf
   have hq : act 100 X f < 100 := act_lt _ hfl
   have hqfix : ∀ z ∈ E, act 100 z (act 100 X f) = act 100 X f :=
     (hX _ hq).mpr (List.mem_map_of_mem hf)
@@ -68,7 +66,7 @@ theorem pres_of_hasFix {E : Subgroup PG} {X : PG} (hX : HasFix E X) {c : Equiv.P
     rw [act_mul _ _ hfl, act_mul _ _ (act_lt _ hfl)]
     rfl
   rw [e, ← hf'e]
-  have hf'l := F0_lt f' hf'
+  have hf'l := KD.HS589206.Facts.F0_lt f' hf'
   have : act 100 (X : Equiv.Perm (Fin 100))⁻¹ (act 100 (X : Equiv.Perm (Fin 100)) f') = f' := by
     rw [← act_mul _ _ hf'l, inv_mul_cancel, act_one hf'l]
   rw [show act 100 X f' = act 100 (X : Equiv.Perm (Fin 100)) f' from rfl, this]

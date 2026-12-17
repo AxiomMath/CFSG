@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.Statements
 import CFSG.RankThree.PartTwo.Sec18.Item181b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -46,7 +47,7 @@ theorem le_normalizer_normalClosureIn (M : Subgroup G) (c : G) :
       group
     exact hle hx
   intro m hm
-  exact Sec18.mem_normalizer_of_conj_mem (key m hm) (key m⁻¹ (M.inv_mem hm))
+  exact keyRR_mem_normalizer_of (key m hm) (key m⁻¹ (M.inv_mem hm))
 
 theorem rank3II_20_1_contra (h204 : Item204) (h205 : Item205) (h208 : Item208)
     (h209 : Item209) : Item201Contra1 := by

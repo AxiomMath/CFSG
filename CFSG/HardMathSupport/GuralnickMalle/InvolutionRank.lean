@@ -111,7 +111,7 @@ theorem two_mul_mul_le_finrank_range_conj_sub_one {K : Type} [Field K] [CharP K 
   have hA : ∀ X : Matrix (Fin m) (Fin m) K, eMat (Cm X) = Ce (eMat X) := by
     intro X
     simp [Cm, Ce, T, eMat, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
-      Matrix.toLin'_mul, LinearMap.compRight_apply, LinearMap.lcomp_apply']
+      Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.compRight_apply, LinearMap.lcomp_apply']
   have hmat := (finrank_range_sub_one_eq_of_intertwines eMat Cm Ce hA).symm
   let φ : (Fin m → K) ≃ₗ[K] Module.Dual K (Fin m → K) :=
     (Pi.basisFun K (Fin m)).toDualEquiv
@@ -125,8 +125,8 @@ theorem two_mul_mul_le_finrank_range_conj_sub_one {K : Type} [Field K] [CharP K 
   let G : (Fin m → K) ⊗[K] (Fin m → K) →ₗ[K] (Fin m → K) ⊗[K] (Fin m → K) :=
     TensorProduct.map Tt T
   have hT2 : T.comp T = 1 := by
-    change T * T = 1
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hAA, Matrix.toLin'_one]
+    change A.mulVecLin * A.mulVecLin = 1
+    rw [Module.End.mul_eq_comp, ← Matrix.mulVecLin_mul, hAA, Matrix.mulVecLin_one]
     rfl
   have hTdual : Td.comp Td = 1 := by
     change T.dualMap.comp T.dualMap = 1
@@ -152,7 +152,7 @@ theorem two_mul_mul_le_finrank_range_conj_sub_one {K : Type} [Field K] [CharP K 
   let j := (A - 1).rank
   have hTsub : Matrix.toLin' (A - 1) = T - 1 := by
     change Matrix.toLin' (A - 1) = Matrix.toLin' A - 1
-    rw [map_sub, Matrix.toLin'_one]
+    rw [map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hjT : j = finrank K (LinearMap.range (T - 1)) := by
     change (A - 1).rank = finrank K (LinearMap.range (T - 1))
@@ -227,12 +227,12 @@ theorem two_mul_sub_two_le_finrank_range_conj_sub_one {K : Type} [Field K] [Char
   let T : (Fin m → K) →ₗ[K] (Fin m → K) := Matrix.toLin' A
   let j := (A - 1).rank
   have hT2 : T.comp T = 1 := by
-    change T * T = 1
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hAA, Matrix.toLin'_one]
+    change A.mulVecLin * A.mulVecLin = 1
+    rw [Module.End.mul_eq_comp, ← Matrix.mulVecLin_mul, hAA, Matrix.mulVecLin_one]
     rfl
   have hTsub : Matrix.toLin' (A - 1) = T - 1 := by
     change Matrix.toLin' (A - 1) = Matrix.toLin' A - 1
-    rw [map_sub, Matrix.toLin'_one]
+    rw [map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hjT : j = finrank K (LinearMap.range (T - 1)) := by
     change (A - 1).rank = finrank K (LinearMap.range (T - 1))
@@ -248,7 +248,7 @@ theorem two_mul_sub_two_le_finrank_range_conj_sub_one {K : Type} [Field K] [Char
     have hA1 : A = 1 := by
       apply Matrix.toLin'.injective
       change Matrix.toLin' A = Matrix.toLin' 1
-      rw [Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
       exact hTeq
     have hx1' : x = 1 := by
       apply Units.ext

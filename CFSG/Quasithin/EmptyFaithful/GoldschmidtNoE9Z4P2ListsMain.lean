@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2ListsXi
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2ListsSp
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2ListsCases
 public import CFSG.Quasithin.Background.C2A3Orbits
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -58,7 +60,7 @@ theorem input14614ListsE9_of_prop134
         ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧
           StatedClassicalModel (↥L ⧸ CFSG.pCore 2 ↥L) StatedLieTag.PSL 2 q 1 := by
       rcases htype with ⟨n, hn, hm⟩ | hq'
-      · exact Or.inl ⟨n, S146zX.three_dvd_two_pow_sub_one' hn, hm⟩
+      · exact Or.inl ⟨n, three_dvd_two_pow_sub_one_of_even hn, hm⟩
       · exact Or.inr hq'
     obtain ⟨s, hsT, hsN, hKc, hres⟩ := S146zX.pair_case hA37 hA38 hD36 hD37 hD321 hI5 hA3 S
       (p := 3) (Or.inl rfl) hL hq hXL hP.le hP.isPGroup hnL hPL htype'

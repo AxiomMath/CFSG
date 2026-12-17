@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,13 +11,6 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F] [Finite F] {G : Type*} [Group G]
 
-omit [Field F] in
-theorem exists_finset_card_four (h4 : 4 ≤ Nat.card F) : ∃ s : Finset F, s.card = 4 := by
-  have := Fintype.ofFinite F
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4)
-  exact ⟨s, hs⟩
-
 noncomputable def rangeEquivPSL (φ : SL(2, F) →* G)
     (hker : φ.ker = Subgroup.center SL(2, F)) :
     φ.range ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=
@@ -25,23 +19,15 @@ noncomputable def rangeEquivPSL (φ : SL(2, F) →* G)
 theorem isSimpleGroup_range_of_ker_eq_center (h4 : 4 ≤ Nat.card F) (φ : SL(2, F) →* G)
     (hker : φ.ker = Subgroup.center SL(2, F)) : IsSimpleGroup φ.range :=
   have := (CFSG.LinearGroups.linear_projective_simple (K := F) (n := 2) le_rfl
-    (Or.inr (exists_finset_card_four h4))).2.1
+    (Or.inr (exists_finset_four h4))).2.1
   (rangeEquivPSL φ hker).isSimpleGroup
 
 theorem isPerfect_range_of_ker_eq_center (h4 : 4 ≤ Nat.card F) (φ : SL(2, F) →* G)
     (hker : φ.ker = Subgroup.center SL(2, F)) : Group.IsPerfect φ.range :=
   have := CFSG.LinearGroups.linear_projective_perfect (K := F) (n := 2) le_rfl
-    (Or.inr (exists_finset_card_four h4))
+    (Or.inr (exists_finset_four h4))
   Group.IsPerfect.ofSurjective (f := (rangeEquivPSL φ hker).symm.toMonoidHom)
     (MulEquiv.surjective _)
-
-theorem le_normalizer_of_forall_conj {C L : Subgroup G}
-    (h : ∀ y ∈ C, ∀ x ∈ L, y * x * y⁻¹ ∈ L) : C ≤ Subgroup.normalizer (L : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h y hy x, fun hx => ?_⟩
-  simpa [mul_assoc] using h y⁻¹ (C.inv_mem hy) _ hx
 
 theorem eq_one_or_eq_neg_one_of_mul_eq_smul {n : Type*} [Fintype n] [DecidableEq n]
     [Nonempty n] {K : Type*} [Field K] {A : Matrix n n K} {a : K} (ha : a ≠ 0)

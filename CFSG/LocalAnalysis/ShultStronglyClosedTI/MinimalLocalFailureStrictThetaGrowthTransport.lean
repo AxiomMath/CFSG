@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureStrict
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNormalizedIntersectionCorrector
 public import CFSG.LocalAnalysis.ComponentClassification.TwoRankTransport
 public import CFSG.Adapters.QiuzhenLegacy.Compat.G3.RightConjugate
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public noncomputable section
 

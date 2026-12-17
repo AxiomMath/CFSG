@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.J4.QTOutAct
 public import CFSG.Sporadic.J4.QTOutCocCheck
+import Certificates.Kernel.J4Q.C4020
 
 public section
 
@@ -193,8 +194,8 @@ theorem classify_masks (hF : J4Facts) (α : MulAut J)
       rcases hrl ℓ hℓ with rfl | rfl | rfl | rfl <;> simp [dLet]
     rw [← hc, this]
     simp
-  rw [stage1_eq] at hs1
-  rw [stage2_eq] at hs2
+  rw [CertificateChecks.KernelJ4Q.stage1_eq] at hs1
+  rw [CertificateChecks.KernelJ4Q.stage2_eq] at hs2
   have hrel : relAll e1 e2 = true := by
     unfold relAll
     simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq]

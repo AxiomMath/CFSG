@@ -14,7 +14,7 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
 open CFSG CFSG.AGLEmbedding.ReeModel CFSG.LieType.Ree
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-open CFSG.HardMathSupport.Lang.Coordinator (small_Ree_outer_fixed_order card_reeGamma_G2_eq)
+open CFSG.HardMathSupport.Lang.Coordinator (small_Ree_outer_fixed_order)
 
 
 abbrev Ree27Field : Type := GaloisField 3 (2 * 1 + 1)
@@ -65,7 +65,7 @@ theorem outerRow_ree27 : OuterRow Ree27 := by
   subst hd1
   refine ⟨fixedSubgroup σ, (3 ^ 1) ^ 3 * ((3 ^ 1) ^ 3 + 1) * (3 ^ 1 - 1), fun x => Iff.rfl, hdvd,
     ?_⟩
-  rw [card_reeGamma_G2_eq hK]
+  rw [SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 hK]
   norm_num
 
 end

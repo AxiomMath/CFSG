@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,27 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem sec67_conjugate_eq_of_centralizer {L : Subgroup G} {g : G}
-    (hg : g ∈ centralizer (L : Set G)) : CFSG.conjugate L g = L := by
-  have hfix : ∀ x ∈ L, g * x * g⁻¹ = x := by
-    intro x hx
-    rw [← Subgroup.mem_centralizer_iff.mp hg x hx, mul_inv_cancel_right]
-  have hfix' : ∀ x ∈ L, g⁻¹ * x * g = x := by
-    intro x hx
-    have h := Subgroup.mem_centralizer_iff.mp ((centralizer (L : Set G)).inv_mem hg) x hx
-    rw [← h, mul_assoc, inv_mul_cancel, mul_one]
-  ext x
-  rw [mem_conjugate_iff]
-  constructor
-  · intro hx
-    have h1 : g⁻¹ * (g * x * g⁻¹) * g = g * x * g⁻¹ := hfix' _ hx
-    have h2 : x = g * x * g⁻¹ := by rw [← h1]; group
-    rw [h2]
-    exact hx
-  · intro hx
-    rw [hfix x hx]
-    exact hx
 
 theorem sec67_conj_mem_centralizer {L : Subgroup G} {t y : G}
     (htC : t ∈ centralizer (L : Set G)) (hyN : y ∈ normalizer (L : Set G)) :
@@ -65,7 +45,7 @@ theorem sec67_odd_order [Finite G] {L : Subgroup G}
     exact sec67_conj_mem_centralizer htC hyN
   have ht'2 : orderOf t' = 2 := by
     have hconj : y * t * y⁻¹ = (y⁻¹)⁻¹ * t * y⁻¹ := by rw [inv_inv]
-    rw [ht'def, hconj, orderOf_conjugate_eq, ht2]
+    rw [ht'def, hconj, GF2Type.CenterFour.orderOf_conj_eq', ht2]
   have ht'' : t' * t' = 1 := by rw [← pow_two, ← ht'2, pow_orderOf_eq_one]
   have hwC : w ∈ centralizer (L : Set G) := by
     rw [hw]

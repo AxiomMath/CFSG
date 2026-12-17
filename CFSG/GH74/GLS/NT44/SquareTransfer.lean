@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsOutSquare
 import CFSG.GH74.GLS.NT44.RigidFamily
 import CFSG.GH74.GLS.Stage1.Thm4.P92Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsAction
+import CFSG.Shared.GH74.GLS.Basic_3
 
 set_option autoImplicit false
 
@@ -321,8 +322,8 @@ theorem exists_fixed_center_subgroup
   have hle : Subgroup.zpowers x ≤ Subgroup.centralizer ({v} : Set G) :=
     Subgroup.zpowers_le.mpr hxC
   obtain ⟨S', hS', hxS'⟩ :=
-    P92.exists_sylow_ge (C := Subgroup.centralizer ({v} : Set G))
-      (S := Subgroup.zpowers x) hzp hle
+    ComponentClassification.AschbacherTheorem3.exists_isSylowOf_le (L := Subgroup.centralizer ({v} : Set G))
+      (R := Subgroup.zpowers x) hzp hle
   let W : Subgroup G := S' ⊓ zStar L
   have hxS'x : x ∈ S' := hxS' (Subgroup.mem_zpowers x)
   have hxW : x ∈ Subgroup.normalizer (W : Set G) :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Torus
+import CFSG.Mathlib.Algebra.Polynomial.GroupRingAction
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public noncomputable section
 

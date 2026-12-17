@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartTwo.KFacts.K71Residual
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -43,8 +44,8 @@ theorem not_le_theta_residual_centralizer (hF : KF84Field)
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) :=
     (PartOne.mem_thetaComponentsAt_iff.mp h.mem_thetaComponentsAt).1
   have hKcb : K ≤ Subgroup.centralizer {c} ⊓ Subgroup.centralizer {b} :=
-    le_inf ((Item87Proof.residual_le _).trans (inf_le_left.trans hLc))
-      ((Item87Proof.residual_le _).trans inf_le_right)
+    le_inf ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hLc))
+      ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right)
   have hKd : K ≤ Subgroup.centralizer ({d} : Set G) := by
     intro k hk
     have hk' : k ∈ Subgroup.centralizer ((Subgroup.closure ({c, b} : Set G) : Subgroup G) :
@@ -58,7 +59,7 @@ theorem not_le_theta_residual_centralizer (hF : KF84Field)
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_centralizer_iff.mp hk' d hdcl).symm
   have hKX : K ≤ X := h.pairRel.2.2.2.1
-  have hTK : T ≤ K ⊓ Subgroup.centralizer ({a} : Set G) := Item87Proof.residual_le _
+  have hTK : T ≤ K ⊓ Subgroup.centralizer ({a} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hTp : Group.IsPerfect T := Item87Proof.isPerfect_residual _
   have hTJ : T ≤ sec8J X a :=
     KFacts.le_inSubgroup_perfectResidual hTp
@@ -81,7 +82,7 @@ theorem imageModTheta_residual_centralizer_ne_bot (hF : KF84Field)
     (hIJ : sec8I L a ⊔ sec8J X a ≤ Y) {d : G} (hdcl : d ∈ Subgroup.closure ({c, b} : Set G)) :
     imageModTheta Y (inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({d} : Set G))) ≠ ⊥ :=
   fun hbot => not_le_theta_residual_centralizer hF h hn2 hIJ hdcl
-    (le_theta_of_imageModTheta_eq_bot ((Item87Proof.residual_le _).trans inf_le_left) hbot)
+    (le_theta_of_imageModTheta_eq_bot ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left) hbot)
 
 end Hering88D
 

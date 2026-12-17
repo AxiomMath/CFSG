@@ -74,12 +74,4 @@ theorem ZX_inf_Ux {r : Xg h} (hr : r ∈ ZX h) (hU : r ∈ Ux h) : r = 1 := by
   have hd0 : d = 0 := hrc.2.2.2
   exact Subtype.ext (by rw [hrd, hd0, miyamotoXGL_zero_eq_one]; rfl)
 
-theorem Psy_cent_z1 {y : Xg h} (hy : y ∈ Psy h) : y * z1X h = z1X h * y := by
-  obtain ⟨a, b, c, d, hb, -, hya⟩ := (mem_P h).1 (Subgroup.mem_subgroupOf.1 hy)
-  apply Subtype.ext
-  show (y : GL (Fin 4) K) * ((z1X h : Xg h) : GL (Fin 4) K) =
-    ((z1X h : Xg h) : GL (Fin 4) K) * (y : GL (Fin 4) K)
-  rw [coe_z1X, hya, miyamotoXGL_mul h hb, miyamotoXGL_mul h (map_zero _), miyamotoXGL_inj]
-  exact ⟨by simp, by simp, by simp, by simp [add_comm]⟩
-
 end CFSG.Quasithin.H13.F431.Un.LL

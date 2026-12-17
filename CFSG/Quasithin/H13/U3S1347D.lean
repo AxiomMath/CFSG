@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.U3S1347C
 public import CFSG.Quasithin.H13.U3S1348R
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,29 +17,14 @@ open CFSG.Quasithin.H13.A6 CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-omit [Finite G] in
-theorem conj_mem_closure_of_gen {s : Set G} {g : G} (h : ∀ x ∈ s, g * x * g⁻¹ ∈ closure s)
-    {x : G} (hx : x ∈ closure s) : g * x * g⁻¹ ∈ closure s := by
-  induction hx using closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have e : g * (a * b) * g⁻¹ = g * a * g⁻¹ * (g * b * g⁻¹) := by group
-    rw [e]
-    exact mul_mem ha hb
-  | inv a _ ha =>
-    have e : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact inv_mem ha
-
 theorem s1347_le_normalizer_of_comm (S : A6.Setting134 G T L V) {H₁ H₂ Hi Hj : Subgroup G}
     (h : Hyp1347 T H₁ H₂) (hH₀ : InH T (H₁ ⊔ H₂)) (hi : Hi ≤ H₁ ⊔ H₂) (hj : Hj ≤ H₁ ⊔ H₂)
     (hTi : T ≤ Hi) (h3i : T.relIndex Hi = 3)
     (hCN : (H₁ ⊔ H₂) ⊓ centralizer (v0Of T H₁ H₂ : Set G) ≤ normalizer (oTwoRes Hi : Set G))
     (hcomm : ⁅oTwoRes Hi, oTwoRes Hj⁆ ≤ centralizer (v0Of T H₁ H₂ : Set G)) :
     oTwoRes Hj ≤ normalizer (oTwoRes Hi : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun k hk y hy => ?_
-  refine conj_mem_closure_of_gen (fun x hx => ?_) hy
+  refine CFSG.le_normalizer_of_conj fun k hk y hy => ?_
+  refine fiveInv_conj_closure (fun x hx => ?_) hy
   obtain ⟨hxH, m, hm, hxm⟩ := hx
   have hx3 := pow_three_of_relIndex_three S.h13.sylow.1 hTi h3i hxH hm hxm
   have hxK : x ∈ oTwoRes Hi := subset_closure ⟨hxH, m, hm, hxm⟩
@@ -99,7 +89,7 @@ theorem s1347_mul_of_normal {H₁ H₂ : Subgroup G} (hTH₂ : T ≤ H₂) (hH�
   have hle : H₁ ⊔ H₂ ≤ oTwoRes H₁ ⊔ H₂ :=
     sup_le (hH₁.trans (sup_le le_sup_left (hTH₂.trans le_sup_right))) le_sup_right
   obtain ⟨a, ha, b, hb, rfl⟩ :=
-    Vol2.Ch11.SecC.mem_sup_of_le_normalizer (le_sup_right.trans hN) (hle hx)
+    SBd8.mem_sup_of_le_normalizer (le_sup_right.trans hN) (hle hx)
   exact ⟨a, oTwoRes_le H₁ ha, b, hb, rfl⟩
 
 theorem s1347_comm_le_of_normal (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
@@ -117,7 +107,7 @@ theorem s1347_comm_le_of_normal (S : A6.Setting134 G T L V) {H₁ H₂ : Subgrou
       y ≠ 1 → T ⊔ zpowers y = H := by
     intro H y hTH h3 hyH hy3 hy1
     rcases eq_or_eq_of_relIndex_three h3 le_sup_left (sup_le hTH (zpowers_le.2 hyH)) with e | e
-    · exact absurd (eq_one_of_mem_of_cube S.h13.sylow.1 (e ▸ mem_sup_right
+    · exact absurd (eq_one_of_pow_three S.h13.sylow.1 (e ▸ Subgroup.mem_sup_right
         (mem_zpowers y)) hy3) hy1
     · exact e
   have hp : IsPGroup 2 ↥(oTwoRes H₁ ⊓ oTwoRes H₂) := by

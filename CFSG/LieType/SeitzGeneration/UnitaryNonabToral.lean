@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.UnitaryHeisTensorCenters
 public import CFSG.LieType.SeitzGeneration.InnerThreeUnitaryLeaves
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -116,11 +118,6 @@ theorem closure_centralizers_unitarySU_of_dvd_add_one_gu (h : UnitaryFieldData �
   rw [hgen, Subgroup.map_top_of_surjective _ φ.surjective] at hle'
   exact top_unique hle'
 
-theorem pow_eq_one_of_dvd_pow_eq_one_p {G : Type*} [Monoid G] {x : G} {p a : ℕ}
-    (hx : x ^ p = 1) (ha : p ∣ a) : x ^ a = 1 := by
-  obtain ⟨k, rfl⟩ := ha
-  rw [pow_mul, hx, one_pow]
-
 theorem add_pred_mul_self_eq_p {p : ℕ} (hp : p.Prime) (t : ℕ) : t + (p - 1) * t = p * t := by
   conv_rhs => rw [← Nat.sub_add_cancel hp.one_lt.le]
   ring
@@ -130,12 +127,12 @@ theorem add_pred_mul_self_eq_p {p : ℕ} (hp : p.Prime) (t : ℕ) : t + (p - 1) 
   carrier := {z | ∃ a b : ℕ, z = x ^ a * y ^ b}
   mul_mem' := by
     rintro _ _ ⟨a, b, rfl⟩ ⟨c, d, rfl⟩
-    exact ⟨a + c, b + d, comm_pair_pow_mul hxy a b c d⟩
+    exact ⟨a + c, b + d, pow_pair_mul hxy a b c d⟩
   one_mem' := ⟨0, 0, by simp⟩
   inv_mem' := by
     rintro _ ⟨a, b, rfl⟩
     refine ⟨(p - 1) * a, (p - 1) * b, inv_eq_of_mul_eq_one_right ?_⟩
-    rw [comm_pair_pow_mul hxy, add_pred_mul_self_eq_p hp a, add_pred_mul_self_eq_p hp b, pow_mul,
+    rw [pow_pair_mul hxy, add_pred_mul_self_eq_p hp a, add_pred_mul_self_eq_p hp b, pow_mul,
       pow_mul, hx, hy, one_pow, one_pow, one_mul]
 
 theorem commPairSubgroupP_exp {G : Type*} [Group G] {x y : G} (hp : p.Prime) (hxy : Commute x y)
@@ -149,7 +146,7 @@ theorem commPairSubgroupP_comm {G : Type*} [Group G] {x y : G} (hp : p.Prime) (h
     ∀ a ∈ commPairSubgroupP hp hxy hx hy, ∀ b ∈ commPairSubgroupP hp hxy hx hy,
       a * b = b * a := by
   rintro _ ⟨a, b, rfl⟩ _ ⟨c, d, rfl⟩
-  rw [comm_pair_pow_mul hxy, comm_pair_pow_mul hxy, add_comm a c, add_comm b d]
+  rw [pow_pair_mul hxy, pow_pair_mul hxy, add_comm a c, add_comm b d]
 
 theorem card_commPairSubgroupP {G : Type*} [Group G] {x y : G} (hp : p.Prime)
     (hxy : Commute x y) (hx : x ^ p = 1) (hy : y ^ p = 1)
@@ -164,7 +161,7 @@ theorem card_commPairSubgroupP {G : Type*} [Group G] {x y : G} (hp : p.Prime)
       have h1 : x ^ (i : ℕ) * y ^ (j : ℕ) = x ^ (k : ℕ) * y ^ (l : ℕ) :=
         congrArg Subtype.val hφ'
       have h2 : x ^ ((i : ℕ) + (p - 1) * (k : ℕ)) * y ^ ((j : ℕ) + (p - 1) * (l : ℕ)) = 1 := by
-        rw [← comm_pair_pow_mul hxy, h1, comm_pair_pow_mul hxy, add_pred_mul_self_eq_p hp,
+        rw [← pow_pair_mul hxy, h1, pow_pair_mul hxy, add_pred_mul_self_eq_p hp,
           add_pred_mul_self_eq_p hp, pow_mul, pow_mul, hx, hy, one_pow, one_pow, one_mul]
       obtain ⟨h4, h5⟩ := hind _ _ h2
       have hp1' : ((p - 1 : ℕ) : ℤ) = (p : ℤ) - 1 := by

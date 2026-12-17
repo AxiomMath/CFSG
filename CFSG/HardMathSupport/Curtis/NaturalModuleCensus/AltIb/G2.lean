@@ -4,6 +4,10 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Transfer
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.Reduce
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeG2
 import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -92,7 +96,7 @@ theorem exists_conj_le_rankOne_of_single [Finite K] [Finite Y] (h : BorelQuotien
       rw [Set.mem_singleton_iff.1 hj]
       exact le_sup_of_le_right le_sup_left
   have hTN : T ≤ Subgroup.normalizer ((Li ⊔ R : Subgroup Y) : Set Y) := fun t ht =>
-    ParabAutIrr.mem_normalizer_sup
+    i183_mem_normalizer_sup
       (((Subgroup.map_mono (iSup_torus_le_normalizer_rankOne h.ct i)).trans
         (Subgroup.le_normalizer_map π)) ht)
       (((Subgroup.map_mono (iSup_torus_le_normalizer_posUnipotentExcept h.ct i)).trans
@@ -114,16 +118,6 @@ end Single
 section Cyclic
 
 open scoped IsMulCommutative
-
-theorem sylow_isCyclic_of_surjective {A B : Type*} [Group A] [Group B] [Finite A] {p : ℕ}
-    [Fact p.Prime] {f : A →* B} (hf : Function.Surjective f)
-    (h : ∀ P : Sylow p A, IsCyclic ↥(P : Subgroup A)) :
-    ∀ Q : Sylow p B, IsCyclic ↥(Q : Subgroup B) := by
-  intro Q
-  obtain ⟨P, rfl⟩ := Sylow.mapSurjective_surjective hf p Q
-  have := h P
-  rw [Sylow.coe_mapSurjective]
-  exact isCyclic_of_surjective (f.subgroupMap (P : Subgroup A)) (f.subgroupMap_surjective _)
 
 theorem isCyclic_of_le_range {S X : Type*} [Group S] [Group X] [Finite S] {p : ℕ}
     [Fact p.Prime] (ψ : S →* X) (hS : ∀ P : Sylow p S, IsCyclic ↥(P : Subgroup S))
@@ -163,7 +157,7 @@ theorem sylow_isCyclic_sl2 (h4 : 4 ≤ Nat.card F) {p : ℕ} (hp : p.Prime) (hp2
     have hP := CFSG.GorensteinWalter.psl2_sylow_isCyclic_of_coprime_field_card F hF h7 p hp2 hcop
     let e : Matrix.SpecialLinearGroup (Fin 2) F ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=
       (QuotientGroup.quotientBot.symm.trans
-        (QuotientGroup.quotientMulEquivOfEq sl2_center_eq_bot.symm))
+        (QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot'.symm))
     exact sylow_isCyclic_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective hP
   · have h4' : Nat.card F = 4 := by
       have hm : 2 ≤ m := by
@@ -176,9 +170,9 @@ theorem sylow_isCyclic_sl2 (h4 : 4 ≤ Nat.card F) {p : ℕ} (hp : p.Prime) (hp2
       interval_cases m
       simpa using hF
     have hcard : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = 60 := by
-      rw [card_sl2, h4']; norm_num
+      rw [card_specialLinearGroup_two, h4']; norm_num
     intro P
-    refine isCyclic_of_isPGroup_of_not_sq_dvd hp ?_ P.isPGroup
+    refine isCyclic_of_pGroup_of_not_sq_dvd hp ?_ P.isPGroup
     rw [hcard]
     intro hd
     have hle : p ^ 2 ≤ 60 := Nat.le_of_dvd (by norm_num) hd

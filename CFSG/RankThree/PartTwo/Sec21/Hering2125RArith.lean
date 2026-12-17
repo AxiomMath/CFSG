@@ -36,27 +36,12 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Order.Basic
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.Hering2125
-
-theorem cubic_strictMono {a b : ℕ} (ha : 1 ≤ a) (hab : a < b) :
-    a * (a ^ 2 - 1) < b * (b ^ 2 - 1) := by
-  have h1 : 1 ≤ a ^ 2 := Nat.one_le_pow _ _ ha
-  have h2 : 1 ≤ b ^ 2 := Nat.one_le_pow _ _ (ha.trans hab.le)
-  have hab' : (a : ℤ) + 1 ≤ b := by exact_mod_cast hab
-  have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
-  zify [h1, h2]
-  nlinarith [mul_pos (show (0 : ℤ) < b - a by linarith) (show (0 : ℤ) < b ^ 2 + a * b + a ^ 2 - 1
-    by nlinarith)]
-
-theorem cubic_injective {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (cubic_strictMono ha hab).ne
-  · exact hab
-  · exact absurd h.symm (cubic_strictMono hb hab).ne
 
 theorem sl2_card_odd {p k n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 1 ≤ k) (hn : 2 ≤ n)
     (h : p ^ k * ((p ^ k) ^ 2 - 1) = 2 * (2 ^ n * ((2 ^ n) ^ 2 - 1))) :
@@ -115,7 +100,7 @@ theorem sl2_card_odd {p k n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 1 ≤ k)
     have hm5 : 5 ≤ m := by omega
     have h1 : u * (u ^ 2 - 1) ≤ (m + 1) * ((m + 1) ^ 2 - 1) := by
       rcases hle.lt_or_eq with hlt | heq
-      · exact (cubic_strictMono hu1 hlt).le
+      · exact (Semidihedral.AllPrime.SL2Sections.mul_sq_sub_one_lt hu1 hlt).le
       · rw [heq]
     have hm1 : 1 ≤ m := by omega
     have h2 : (m + 1) * ((m + 1) ^ 2 - 1) = m * (m + 1) * (m + 2) := by
@@ -165,14 +150,14 @@ theorem sl2_card_cases {p k n T : ℕ} (hp : p.Prime) (hk : 1 ≤ k) (hn : 2 ≤
   · subst hp2
     rcases hT with rfl | rfl
     · rw [one_mul] at h
-      have := cubic_injective hu1 hm1 h
+      have := eq_of_mul_sq_sub_one_eq hu1 hm1 h
       exact Or.inl ⟨rfl, Nat.pow_right_injective (le_refl 2) this, rfl⟩
     · exfalso
       by_cases hkn : k ≤ n
       · have h1 : 2 ^ k ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hkn
         have h2 : 2 ^ k * ((2 ^ k) ^ 2 - 1) ≤ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
           rcases h1.lt_or_eq with hlt | heq
-          · exact (cubic_strictMono hu1 hlt).le
+          · exact (Semidihedral.AllPrime.SL2Sections.mul_sq_sub_one_lt hu1 hlt).le
           · rw [heq]
         have h3 : 0 < 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
           have : 1 < (2 ^ n) ^ 2 := by nlinarith
@@ -183,7 +168,7 @@ theorem sl2_card_cases {p k n T : ℕ} (hp : p.Prime) (hk : 1 ≤ k) (hn : 2 ≤
             _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
         have h2 : (2 * 2 ^ n) * ((2 * 2 ^ n) ^ 2 - 1) ≤ 2 ^ k * ((2 ^ k) ^ 2 - 1) := by
           rcases h1.lt_or_eq with hlt | heq
-          · exact (cubic_strictMono (by omega) hlt).le
+          · exact (Semidihedral.AllPrime.SL2Sections.mul_sq_sub_one_lt (by omega) hlt).le
           · rw [← heq]
         have h3 : 2 * (2 ^ n * ((2 ^ n) ^ 2 - 1)) < (2 * 2 ^ n) * ((2 * 2 ^ n) ^ 2 - 1) := by
           generalize 2 ^ n = m at hm4 hm1 ⊢
@@ -197,7 +182,7 @@ theorem sl2_card_cases {p k n T : ℕ} (hp : p.Prime) (hk : 1 ≤ k) (hn : 2 ≤
     · exfalso
       rw [one_mul] at h
       have hu1' : 1 ≤ p ^ k := hu1
-      have := cubic_injective hu1' hm1 h
+      have := eq_of_mul_sq_sub_one_eq hu1' hm1 h
       have hp_odd : Odd p := hp.odd_of_ne_two hp2
       have hodd : Odd (p ^ k) := hp_odd.pow
       have heven : Even (2 ^ n) := (Nat.even_pow' (by omega)).mpr even_two

@@ -34,12 +34,12 @@ theorem l34g_direct_closure [Finite G] (hKB : Asc82FactPocketLift) (hA : L34GLem
     exact hIF.conjugate r
   have hDle : D ≤ D₂ := by
     intro d hd
-    rw [hD₂def, sec63P_mem_conjugate_iff]
+    rw [hD₂def, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     exact hDI (sec63P_conj_mem_conjugate hr hd)
   have hvNorm : v ∈ normalizer (D₂ : Set G) := by
     refine sec63P_conjugate_eq_iff.mp ?_
     have h' : CFSG.conjugate (CFSG.conjugate I r) v = CFSG.conjugate I r := by
-      rw [l34g_conjugate_conjugate, hrv, ← l34g_conjugate_conjugate, hIv]
+      rw [GF2Type.CenterFour.cj_conj_conj, hrv, ← GF2Type.CenterFour.cj_conj_conj, hIv]
     rwa [hD₂def]
   have hD' : IsComponentIn D (D₂ ⊓ centralizer ({v} : Set G)) :=
     hDv.mono (le_inf hDle hDv.1) inf_le_right
@@ -48,7 +48,7 @@ theorem l34g_direct_closure [Finite G] (hKB : Asc82FactPocketLift) (hA : L34GLem
     l34g_pocketData_of_pocketIn hv₂ hD₂ hD₂F hu₂ hB
   have hv₂mem : v₂ ∈ I := by
     refine hDI ?_
-    rw [sec63P_mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     rw [show r * v₂ * r⁻¹ = u by rw [hv₂def]; group]
     exact huD
   exact hA v₂ u D₂ B hdat (Subgroup.mem_sup_left (le_fstarLayer hI hIF hv₂mem))

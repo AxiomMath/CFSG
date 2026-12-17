@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK6K
 public import CFSG.Quasithin.Vol2.Ch11SecBK6M
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,7 +33,7 @@ theorem r2Line_sp4 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSp4 L V n) {A : 
   have hK4 : ∃ s : Finset K, s.card = 4 :=
     CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four (four_le_card hn hK)
   have hZ : ∀ h ∈ autOn L V, ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V, h z = z :=
-    fun h hh z hz => SecA.autOn_fixes_cV h hh z hz
+    fun h hh z hz => K7.fix_of_autOn h hh z hz
   have hV₁V : V₁ ≤ V := hfl.le₁₂.trans hfl.le₂
   have hAV : A ≤ Subgroup.normalizer (V : Set G) := fun a ha => K7.r2_le_normalizer hfl (hAR ha)
   choose α β γ hq using fun a : ↥A => K7.exists_qSp_of_mem_r2 hfl hK hf hU₂ (hAR a.2)
@@ -52,7 +54,7 @@ theorem r2Line_sp4 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSp4 L V n) {A : 
   have hact : ∀ (a : ↥A) (w : ↥V), x (SecA.conjV V a (hAV a.2) w) = x w +
       vec4 (α a * x w (.inr 0) + β a * x w (.inr 1))
         (β a * x w (.inr 0) + γ a * x w (.inr 1)) 0 0 := fun a w => by
-    rw [hx, hx, hq a, hf.act4, KA.gconj_mulVec_sp, mat_inv_mulVec, qSp_mulVec]
+    rw [hx, hx, hq a, hf.act4, SecA.C11P9B.mat_conj_mulVec, mat_inv_mulVec, qSp_mulVec]
     refine vec4_eq ?_ ?_ ?_ ?_ <;>
       simp only [Pi.add_apply, vec4_apply_inl0, vec4_apply_inl1, vec4_apply_inr0,
         vec4_apply_inr1, add_zero] <;> ring
@@ -119,7 +121,7 @@ theorem r2Line_sp4 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSp4 L V n) {A : 
     have e1 : r₁ = 0 := by simpa using congrFun h 1
     rw [e0, e1, mul_zero, mul_zero, add_zero] at huv
     exact zero_ne_one huv
-  obtain ⟨B₂, hB₂⟩ := Ch10.SecC.C10KH.exists_sl2_mulVec_eq_single hr
+  obtain ⟨B₂, hB₂⟩ := exists_sl_mulVec_one_zero_eq hr
   have hMe : mat 2 K (spLevi 1 B₂) *ᵥ vec4 1 0 0 0 = vec4 r₀ r₁ 0 0 := by
     have e0 := congrFun hB₂ 0
     have e1 := congrFun hB₂ 1

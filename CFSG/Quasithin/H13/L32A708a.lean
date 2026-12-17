@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A705b
 public import CFSG.Quasithin.H13.L32ASk6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -29,21 +30,6 @@ theorem modO2Image_oTwoUpper_le {H X : Subgroup G} (hXH : oTwoUpper X ≤ H) :
   obtain ⟨h', hh', he⟩ := h1 hh
   rw [show h = h' from Subtype.ext he.symm]
   exact h2 ⟨h', hh', rfl⟩
-
-omit [Finite G] in
-theorem normal_oTwoUpper_top {K : Type*} [Group K] : (oTwoUpper (⊤ : Subgroup K)).Normal :=
-  ⟨fun _ hn _ => conj_mem_oTwoUpper (Subgroup.mem_normalizer_iff.mpr fun _ => by simp) hn⟩
-
-omit [Finite G] in
-theorem eq_of_le_isCyclic {K : Type*} [Group K] [Finite K] {P A B : Subgroup K}
-    [IsCyclic ↥P] (hA : A ≤ P) (hB : B ≤ P) (h : Nat.card A = Nat.card B) : A = B := by
-  have h' : A.subgroupOf P = B.subgroupOf P := by
-    rw [IsCyclic.subgroup_eq_iff_card_eq,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB).toEquiv]
-    exact h
-  rw [Subgroup.subgroupOf_inj, inf_eq_left.mpr hA, inf_eq_left.mpr hB] at h'
-  exact h'
 
 omit [Finite G] in
 theorem normal_of_le_isCyclic {K : Type*} [Group K] [Finite K] {P A : Subgroup K}
@@ -127,7 +113,7 @@ theorem mem_O2H_of_commute {H : Subgroup G} (a b : ↥H)
       QuotientGroup.mk' (CFSG.pCore 2 ↥H) a * QuotientGroup.mk' (CFSG.pCore 2 ↥H) b) :
     (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ ∈ pCoreOf 2 H := by
   rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at hab
+    ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hab
   have e : (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ =
       ((b : G) * a) * ((((b * a)⁻¹ * (a * b) : ↥H) : G)) * ((b : G) * a)⁻¹ := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -218,7 +204,7 @@ theorem R1_le_O2H (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : Stmt1
     le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_right ht)
   have hHN : H ≤ Subgroup.normalizer (pCoreOf 2 (l1 T L V ⊔ T) : Set G) := by
     rw [← F112W.sup_oTwoUpper_eq_of_isSylowTwoOf
-      (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH)]
+      (isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH)]
     exact sup_le hTN hON
   exact le_pCoreOf_of_le_normalizer 2 (hRT.trans hTH) hHN (pCoreOf_isPGroup 2 _)
 
@@ -248,7 +234,7 @@ theorem lemma14_7_8_of
     (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) : Lemma14_7_8 := by
   rintro G _ _ T L V H S ⟨hC, h3⟩
   have hF : HypF98 T V L (fsuV1 T V) V H :=
-    Setting147.hypF98 S (stmt13_3_2_two_of h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222
+    Setting147.hypF98 S (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222
   obtain ⟨γ, γ', g, s⟩ := hF.exists_F8Setup
   exact Setting147.false_of_Uγ_le S hF h1222 h1332 h1334
     (Setting147.H_le_N_l1 S h1332 (Setting147.l1_star_normal S hC)) s

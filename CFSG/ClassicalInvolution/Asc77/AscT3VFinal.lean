@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3VHexX
 public import CFSG.ClassicalInvolution.Asc77.AscT3VInn
 public import CFSG.ClassicalInvolution.Asc77.AscT3R10bMain
 public import CFSG.ClassicalInvolution.Asc77.AscT3SOut
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -168,7 +169,7 @@ theorem Std20.v_contra (d : Std20 p f K K' J S R R' W V z t) (h8 : Nat.card R = 
   rw [hcomm] at hk
   obtain ⟨φ, hφs, hφk⟩ := d.hyp.exists_chart d.late_mem_K
   obtain ⟨⟨e, heKW, he2⟩, -⟩ := d.late_exists_four_gens
-  obtain ⟨u, huK, hu4, hu⟩ := T3V.exists_order_four_fixed (odd_natCard_galoisField hp hq)
+  obtain ⟨u, huK, hu4, hu⟩ := T3V.exists_order_four_fixed (odd_card_galoisField hp hq)
     d.viol.hzK hφs hφk heKW.1 he2 hz'N hz'2 hkK hk
   set u₀ : G := h * u * h⁻¹ with hu₀
   have hu₀M : u₀ ∈ M₀ := conj_mem_conjSub huK

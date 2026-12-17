@@ -83,7 +83,7 @@ theorem normalizer₀ (h : Hyp15 M V₀ V) : normalizer (V₀ : Set G) = M :=
   h.h6.normalizer₀ h.ne_bot
 
 omit [Finite G] in
-theorem isPGroup (h : Hyp15 M V₀ V) : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.h6.elemAbelian
+theorem isPGroup (h : Hyp15 M V₀ V) : IsPGroup 2 V := G92.isPGroup_two_of_elem h.h6.elemAbelian
 
 omit [Finite G] in
 theorem elemAbelian₀ (h : Hyp15 M V₀ V) : IsElemAbelian 2 V₀ :=
@@ -103,7 +103,7 @@ theorem uniqueMax_self (h : Hyp15 M V₀ V) : UniqueMax M M := by
   refine h.hyp14a M le_rfl inf_le_left ?_
   refine Set.Subset.antisymm ?_ fun x hx => ⟨x, hx, 1, (F11.CTilde M V₀ V).one_mem, mul_one x⟩
   rintro _ ⟨a, ha, b, hb, rfl⟩
-  exact M.mul_mem ha (cTilde_le_M M V₀ V hb)
+  exact M.mul_mem ha (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hb)
 
 omit [Finite G] in
 theorem isMax (h : Hyp15 M V₀ V) : rankThreeIsMaxTwoLocal M := by
@@ -117,7 +117,7 @@ theorem s14c (h : Hyp15 M V₀ V) : FourteenTwo.S14c M V₀ V := by
     refine h.hyp14a _ inf_le_left hCU ?_
     refine Set.Subset.antisymm ?_ fun m hm => ?_
     · rintro _ ⟨a, ha, b, hb, rfl⟩
-      exact M.mul_mem ha.1 (cTilde_le_M M V₀ V hb)
+      exact M.mul_mem ha.1 (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hb)
     · obtain ⟨x, hx, c, hc, rfl⟩ := hmul m hm
       exact ⟨x, hx, c, hc, rfl⟩
   exact normalizer_le_of_inCalU hX inf_le_right hU1 (h.isPGroup.to_le hUV)
@@ -127,7 +127,7 @@ theorem exists_cTilde_not_le (h : Hyp15 M V₀ V) :
     ∃ a ∈ F11.CTilde M V₀ V, a ∉ centralizer (V : Set G) := by
   by_contra hcon
   have hle : F11.CTilde M V₀ V ≤ M ⊓ centralizer (V : Set G) :=
-    fun a ha => ⟨cTilde_le_M M V₀ V ha, by_contra fun hn => hcon ⟨a, ha, hn⟩⟩
+    fun a ha => ⟨UniquenessCase.PartTwo.c8_cTilde_le M V₀ V ha, by_contra fun hn => hcon ⟨a, ha, hn⟩⟩
   have h1 : (M ⊓ centralizer (V : Set G)).relIndex (F11.CTilde M V₀ V) = 1 :=
     Subgroup.relIndex_eq_one.2 hle
   have := h.even

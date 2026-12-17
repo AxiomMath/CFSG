@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S8FusD
 public import CFSG.LargeExtraspecial.S8Mod
 public import CFSG.LargeExtraspecial.S8Std
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -104,7 +105,7 @@ theorem exists_beta_bV_eq_one (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t
     have htk := mem_Lbar_mul_of_mem_Rbar H ht hk
     refine ⟨bV htk, ?_, rfl⟩
     change beta H C ht ht1 hVQ (bV htk) d = 0
-    rcases zmod2_eq_zero_or_eq_one (beta H C ht ht1 hVQ (bV htk) d) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (beta H C ht ht1 hVQ (bV htk) d) with h0 | h1
     · exact h0
     · exact absurd h1 (hcon k hk)
   exact (beta_nondegenerate H C ht ht1 hVQ).2 d fun v => by
@@ -215,9 +216,9 @@ theorem finrank_WV_le_two_mul_finrank_commWV (D : Std H C ht ht1 hVQ)
   have hsplit : X ⊓ Vt S g t ⊔ X' ⊓ Vt S g t = Vt S g t := by
     refine le_antisymm (sup_le inf_le_right inf_le_right) fun v hv => ?_
     set y : Vt S g t := ⟨v, hv⟩ with hy
-    rcases zmod2_eq_zero_or_eq_one (beta H C ht ht1 hVQ c y) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (beta H C ht ht1 hVQ c y) with h0 | h1
     · exact Submodule.mem_sup_left (hmemX y h0)
-    rcases zmod2_eq_zero_or_eq_one (beta H C ht ht1 hVQ c' y) with h0' | h1'
+    rcases A2Mod.zmodTwo_eq_zero_or_one (beta H C ht ht1 hVQ c' y) with h0' | h1'
     · exact Submodule.mem_sup_right (hmemX' y h0')
     have hc0 : c ≠ 0 := by
       rintro h

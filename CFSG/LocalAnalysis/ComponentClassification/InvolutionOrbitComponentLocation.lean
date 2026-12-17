@@ -38,7 +38,7 @@ theorem finset_location {G : Type*} [Group G] [Finite G] {Index : Type*}
       apply Subgroup.map_injective fixed.subtype_injective
       simpa only [Subgroup.map_bot] using hbot
     exact ((component.nontrivial_iff_ne_bot.mp (Quasisimple.nontrivial hcomponent.2.2)) hcomponentBot).elim
-  obtain ⟨index, hindex⟩ := Finset.nonempty_iff_ne_empty.mpr hempty
+  obtain ⟨index, hindex⟩ := Finset.ne_empty_iff_nonempty.mp hempty
   let pair : Finset Index := {index, permutation index}
   let remainder := collection \ pair
   have hpairMem : ∀ other, other ∈ pair ↔ other = index ∨ other = permutation index := by
@@ -125,8 +125,8 @@ theorem finset_location {G : Type*} [Group G] [Finite G] {Index : Type*}
     simpa only [Subgroup.map_sup, localLeft, localRight,
       Subgroup.subgroupOf_map_subtype, inf_assoc, inf_idem] using hfixedCover
   rcases OrdinaryComponentJoins.le_left_or_right component localLeft localRight hcomponent
-    (Components.chain_of_mathlib_subnormal (inferInstance : localLeft.Normal).isSubnormal)
-    (Components.chain_of_mathlib_subnormal (inferInstance : localRight.Normal).isSubnormal)
+    (IsSubnormal.of_mathlib (inferInstance : localLeft.Normal).isSubnormal)
+    (IsSubnormal.of_mathlib (inferInstance : localRight.Normal).isSubnormal)
     hlocalCover with hleft | hright
   · refine ⟨index, hindex, ?_⟩
     have hleftLe : image ≤ left := by

@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item426A6Setup
 import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
 import CFSG.RankThree.PartTwo.KFacts.K71bCentList
 public import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,22 +34,6 @@ theorem closure_cad_eq_zpowers_sup {G : Type*} [Group G] (c a d : G) :
     intro y hy
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with hy | hy <;> rw [hy] <;> exact Subgroup.subset_closure (by simp)
-
-theorem mem_normalizer_closure_pair_c_d {G : Type*} [Group G] [Finite G] {c d w : G}
-    (hc : w * c * w⁻¹ ∈ Subgroup.closure ({c, d} : Set G))
-    (hd : w * d * w⁻¹ ∈ Subgroup.closure ({c, d} : Set G)) :
-    w ∈ Subgroup.normalizer ((Subgroup.closure ({c, d} : Set G) : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-  have hle : Subgroup.closure ({c, d} : Set G) ≤
-      (Subgroup.closure ({c, d} : Set G)).comap (MulAut.conj w).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_comap]
-    rcases hy with hy | hy <;> rw [hy]
-    · exact hc
-    · exact hd
-  exact hle hz
 
 theorem zpowers_inf_centralizer_le_cube {G : Type} [Group G] {t b : G} {k : ℕ}
     (hk : t ^ 3 ^ k = 1) (htb : t ∉ Subgroup.centralizer ({b} : Set G)) {y : G}
@@ -117,8 +104,8 @@ theorem isSylowOf_inf_centralizer_a (h113 : Item113) (h117 : Item117)
       Subgroup.zpowers_le.mpr hdD
         ((Subgroup.mem_normalizer_iff.mp (Item1115Proof.W_le_normalizer_d h117 h hwA) d).mp
           (Subgroup.mem_zpowers d))
-    exact mem_normalizer_closure_pair_c_d hc hd
-  exact isSylowOf_inf_centralizer_of_weakClosure h.isSylowOf (Item1115Proof.A_le_R h.toHyp91)
+    exact mem_normalizer_closure_pair hc hd
+  exact isSylowOf_inf_centralizer_of_weakClosure h.isSylowOf (le_R_of_hyp91 h.toHyp91)
     (fun y hy => h.mem_partTwoF.1.2 y hy)
     (fun y hyR hy3 => Item1119Proof.mem_A_of_mem_R h113 h hyR hy3)
     (fun u hu v hv => congrArg Subtype.val (h.mem_partTwoF.1.1.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩))
@@ -148,7 +135,7 @@ theorem isSylowOf_zpowers_x_cube (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : I
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hCcH : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    rw [CFSG.RankThree.GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [centralizer_singleton_eq_centralizer_zpowers]
     exact Subgroup.centralizer_le_normalizer _
   have hLCc : L ≤ Subgroup.centralizer ({c} : Set G) :=
     CFSG.RankThree.PartTwo.Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
@@ -170,7 +157,7 @@ theorem isSylowOf_zpowers_x_cube (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : I
       Subgroup.centralizer ({a} : Set G)) ⊓ Subgroup.normalizer (L : Set G) ≤
       Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) := by
     rintro y ⟨⟨-, hyC⟩, hyN⟩
-    exact Item1116Proof.mem_normalizer_inf hyN (Subgroup.le_normalizer hyC)
+    exact mem_normalizer_inf_of_mem hyN (Subgroup.le_normalizer hyC)
   have hsyl3 := hsyl2.inf_of_le_normalizer hML hNM
   have hxR : x ∈ R := (Item1116Proof.mem_R h).2.1
   have hxL : x ∈ L := by
@@ -214,7 +201,7 @@ theorem commutator_mem_theta_sec11K_of_fixes (h : Sec11Std G A c L a R Y) {w : G
   have hkY : k ∈ Y := h.sec11K_le hk
   have hwN : w ∈ Subgroup.normalizer (sec11K L a : Set G) :=
     GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _
-      (GroupTheory.SteinbergBY.mem_normalizer_inf hwL
+      (mem_normalizer_inf_of_mem hwL
         (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hwa)))
   have h1 : w * k * w⁻¹ * k⁻¹ ∈ sec11K L a :=
     (sec11K L a).mul_mem ((Subgroup.mem_normalizer_iff.mp hwN k).mp hk)
@@ -246,7 +233,7 @@ theorem mem_zpowers_s_sup_zpowers_a_of_fixes (h45 : Sec4.Item4_5)
     · exact KFacts.InducesStdKind.inducesOuterTheta L hf (by decide)
     · exact KFacts.InducesStdKind.inducesOuterTheta L hf (by decide)
   have ha3 : a ^ 3 = 1 := h.mem_partTwoF.1.2 a h.a_mem
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   have htK := commutator_mem_theta_sec11K_of_fixes h.toSec11Std (hRL hwR) hwa hwY hfix
   obtain ⟨i, hi⟩ := KFacts.exists_mul_pow_mem_thetaQuotCentralizer_of_list h.isList1016 hout ha3
     (hRL hwR) (Item1116Proof.exists_pow_eq_one_of_mem h hwR) hwa htK

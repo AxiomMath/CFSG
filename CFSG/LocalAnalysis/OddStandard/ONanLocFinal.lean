@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ONanLocOne
 public import CFSG.LocalAnalysis.OddStandard.ONanLocSyl
 public import CFSG.Goldschmidt.Final
+import Certificates.Kernel.ONanF2K.Glue
 
 public section
 
@@ -13,7 +14,7 @@ theorem stageB1Local_of_gold
   intro G _ _ _ hna v1 v2 v3 s t hfr hz hSyl
   obtain ⟨P, hP⟩ := hSyl
   let D := FusCtx.ofStage hna hfr hz P hP
-  exact ⟨D.oneClass hna hgold, D.exists_sylow_quot f2QuotCheck_cert⟩
+  exact ⟨D.oneClass hna hgold, D.exists_sylow_quot KC.ONanF2K.f2QuotCheck_true⟩
 
 theorem stageB1Local :
     StageB1Local :=

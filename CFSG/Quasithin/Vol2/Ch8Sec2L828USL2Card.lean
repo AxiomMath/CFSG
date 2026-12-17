@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -13,14 +14,10 @@ open scoped MatrixGroups
 
 abbrev ob5SL : Type := Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 4)
 
-theorem ob5_card_GF16 : Nat.card (GaloisField 2 4) = 16 := by
-  rw [GaloisField.card 2 4 (by norm_num)]
-  norm_num
-
 theorem ob5_card_SL : Nat.card ob5SL = 4080 := by
   have : Fintype (GaloisField 2 4) := Fintype.ofFinite _
   have h16 : Fintype.card (GaloisField 2 4) = 16 := by
-    rw [← Nat.card_eq_fintype_card, ob5_card_GF16]
+    rw [← Nat.card_eq_fintype_card, nat_card_galoisField]
   rw [Matrix.card_SL_field, h16]
   norm_num [Fin.prod_univ_two]
 
@@ -58,7 +55,7 @@ theorem ob5_card_PSL : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (Ga
 
 theorem ob5_normal_two_SL (N : Subgroup ob5SL) [N.Normal] (hN : IsPGroup 2 N) : N = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hF : 4 ≤ Nat.card (GaloisField 2 4) := by rw [ob5_card_GF16]; norm_num
+  have hF : 4 ≤ Nat.card (GaloisField 2 4) := by rw [nat_card_galoisField]; norm_num
   have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 4)) :=
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hF
   have : (N.map ob5Proj).Normal := Subgroup.Normal.map inferInstance ob5Proj ob5_proj_surjective

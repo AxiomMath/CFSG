@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.TransportAbs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.EichlerDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,7 +19,7 @@ theorem map_le_centralizer_singleton (e : H ≃* K) {R : Subgroup H} {z : H}
     (h : R ≤ centralizer ({z} : Set H)) : R.map e.toMonoidHom ≤ centralizer ({e z} : Set K) := by
   calc R.map e.toMonoidHom ≤ (centralizer ({z} : Set H)).map e.toMonoidHom :=
         Subgroup.map_mono h
-    _ = centralizer ({e z} : Set K) := map_centralizer_singleton e z
+    _ = centralizer ({e z} : Set K) := lmap_centralizer e z
 
 theorem map_le_normalizer_range (e : H ≃* K) (ι : Elem2 6 →* H) {R : Subgroup H}
     (h : R ≤ normalizer (ι.range : Set H)) :
@@ -45,7 +47,7 @@ theorem max_map (e : H ≃* K) {C R : Subgroup H}
       (∀ c ∈ C.map e.toMonoidHom, ∀ x ∈ P, c * x * c⁻¹ ∈ P) → P ≤ R.map e.toMonoidHom := by
   intro P hPC hPgrp hPnorm
   let P0 : Subgroup H := P.comap e.toMonoidHom
-  have hP0C : P0 ≤ C := fun y hy => (mem_map_iff e C y).mp (hPC hy)
+  have hP0C : P0 ≤ C := fun y hy => (mem_map_equiv_iff e C y).mp (hPC hy)
   have hP0grp : IsPGroup 2 ↥P0 := hPgrp.comap_of_injective e.toMonoidHom e.injective
   have hP0norm : ∀ c ∈ C, ∀ x ∈ P0, c * x * c⁻¹ ∈ P0 := by
     intro c hc x hx
@@ -95,7 +97,7 @@ theorem faith_map (e : H ≃* K) {C R : Subgroup H} {z : H}
     have hxmap : e.toMonoidHom x ∈ R.map e.toMonoidHom := Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
     have h3 := htriv (e.toMonoidHom x) hxmap
     simpa only [map_mul, map_inv] using h3
-  exact (mem_map_iff e (Subgroup.zpowers z) (c0 * x * c0⁻¹ * x⁻¹)).mp
+  exact (mem_map_equiv_iff e (Subgroup.zpowers z) (c0 * x * c0⁻¹ * x⁻¹)).mp
     (by simpa only [MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom] using hmem)
 
 theorem eichler_map (e : H ≃* K) (ι : Elem2 6 →* H) {R : Subgroup H} {zv : V6}

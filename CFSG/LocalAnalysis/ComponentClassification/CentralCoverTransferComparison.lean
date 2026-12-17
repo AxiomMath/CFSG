@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverTransferCocycle
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,7 +40,7 @@ theorem of_surjective [Finite G] (hcov : ∀ g, ∃ i, g * (r i)⁻¹ ∈ S)
   let φ : I → Quotient (QuotientGroup.rightRel S) := fun i => Quotient.mk'' (r i)
   have hφ : Function.Surjective φ := by
     intro q
-    induction q using Quotient.inductionOn' with
+    induction q using Quotient.inductionOn with
     | h g =>
       obtain ⟨i, hi⟩ := hcov g
       exact ⟨i, Quotient.sound' (QuotientGroup.rightRel_apply.2 hi)⟩
@@ -107,7 +108,7 @@ theorem card_eq_index : Nat.card I = S.index := by
     · intro i j h
       exact (hr.eq_of_mul_inv_mem (QuotientGroup.rightRel_apply.1 (Quotient.exact' h))).symm
     · intro q
-      induction q using Quotient.inductionOn' with
+      induction q using Quotient.inductionOn with
       | h g => exact ⟨hr.index g,
           Quotient.sound' (QuotientGroup.rightRel_apply.2 (hr.mul_inv_mem_index g))⟩
   rw [Nat.card_congr (Equiv.ofBijective φ hφ),

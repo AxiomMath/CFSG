@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenEightT
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenLen4b
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -117,10 +118,10 @@ theorem not_five_dvd_card_CMOf (hR : Nat.card ↥(Rc X) ≤ 2) {x : G}
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) : ¬ 5 ∣ Nat.card ↥(CMOf M x) := by
   classical
   intro h5
-  have hIc := card_compl_eight hI
+  have hIc := card_compl_four hI
   have hcard := C.card_eq_card_inf_mul hR (inf_le_left : CMOf M x ≤ M)
   have h2 : IsPGroup 2 ↥(CMOf M x ⊓ CFSG.Open.pCoreOf 2 M) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) inf_le_right
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) inf_le_right
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 h2
   rw [hcard, hk] at h5
   have h5' : 5 ∣ Nat.card ↥(((CMOf M x).subgroupOf M).map C.θ) :=
@@ -152,7 +153,7 @@ theorem mem_M_of_conj_len_four (hR : Nat.card ↥(Rc X) ≤ 2)
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) {g : G}
     (hg : g * x * g⁻¹ ∈ CFSG.Open.pCoreOf 2 M) : g ∈ M := by
   classical
-  have hIc := card_compl_eight hI
+  have hIc := card_compl_four hI
   have hlx : barLen (Multiplicative.toAdd (D.piQ ⟨x, hx⟩)) = 4 := by
     rw [hπ, barLen_barInd, hI]
     rfl

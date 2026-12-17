@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -45,7 +46,7 @@ theorem not_two_dvd_relIndex_of_isParabolicTwo {A : Type} [Group A] [Finite A] {
 theorem pCoreOf_barM_eq_bot {M L : Subgroup G} (hL : IsTwoPrimeComponent M L) :
     pCoreOf 2 (barM M L) = ⊥ := by
   have h := CZeroLift.pCore_eq_bot_of_isSubnormal hL.component.2.1
-    (pCore_quotient_pCore_eq_bot' 2)
+    (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2)
   unfold pCoreOf
   rw [h, Subgroup.map_bot]
 

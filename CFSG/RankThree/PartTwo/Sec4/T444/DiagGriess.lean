@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.PrimaryCells
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ProvedRows
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagFinalDefs
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -14,7 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec4
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projSL projSU)
 open CFSG.ComponentClassification.TBLit (griessMultipliersAllModels_holds)
-open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator (card_hopfMultiplier_eq_of_mulEquiv)
 
 theorem diag_item41LargePrime_holds
     : Item4_1LargePrime :=
@@ -76,7 +76,7 @@ theorem diagGriess_centerPrimeTwo_of_card_dvd (T : Type) [Group T]
   intro X _ _ hX hψ Z hZ h3
   obtain ⟨ψ⟩ := hψ
   have h := CFSG.RankThree.PartTwo.KFacts.KS44.card_center_dvd_card_hopfMultiplier hX
-  rw [card_hopfMultiplier_eq_of_mulEquiv ψ] at h
+  rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr ψ] at h
   exact CFSG.RankThree.PartTwo.KFacts.KS44.isPGroup_two_of_le_center (h.trans hT) hZ h3
 
 theorem diag_centerSL3_holds

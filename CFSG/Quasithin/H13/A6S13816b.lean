@@ -85,10 +85,6 @@ theorem sqtkGroup_of_mem_Hz {H : Subgroup G} (hH : H ∈ S.Hz) : SQTKGroup ↥H 
     (T := T) ⟨le_sup_right.trans hH.1.1, hH.1.2⟩
   exact ⟨hq, hk⟩
 
-omit [Finite G] S in
-theorem pCoreOf_subgroupOf_eq (K : Subgroup G) :
-    (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := CFSG.openPCoreOf_subgroupOf 2 K
-
 theorem hypF918_K0 (h36 : QuasithinUnique.Vol2Native.A36CoreForSQTKCat) (h37 : A37ForSQTK)
     (h38 : A38ForSQTK) (h139 : Stmt13_3_9) (h1334 : Stmt13_3_4)
     (h13 : Lem13813) (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz) {K : Subgroup G}
@@ -104,7 +100,7 @@ theorem hypF918_K0 (h36 : QuasithinUnique.Vol2Native.A36CoreForSQTKCat) (h37 : A
   have hF := hS.hF H₀ hH₀z
   have hq : CFSG.IsQuasisimple (↥K ⧸ (pCoreOf 2 K).subgroupOf K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (pCoreOf_subgroupOf_eq K).symm)
+      (QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq K).symm)
       (S.isQuasisimple_modO2 h36 h139 h1334 h13 hS hH hK)
   have hTsyl : IsSylowTwoOf T H₀ :=
     isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow (le_sup_right.trans le_sup_left)

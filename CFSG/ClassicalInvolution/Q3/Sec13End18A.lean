@@ -40,6 +40,9 @@ public import CFSG.Sporadic.J4.QT2LocProof
 import CFSG.ClassicalInvolution.Q3.Sec13PerpD
 import CFSG.ClassicalInvolution.Q3.TL4D1Facts
 import CFSG.ClassicalInvolution.Q3.TL4D1ML32B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -88,16 +91,6 @@ private theorem e18a_cent {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) {x 
   obtain ⟨w, hw, hne⟩ := det_tw_q8_noncomm hQ hx hxz
   exact hne (hc w hw)
 
-omit [Finite G] in
-private theorem e18a_zc {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) {x : G}
-    (hx : x ∈ K) : z * x = x * z :=
-  det_tw_q8_central hQ hx
-
-omit [Finite G] in
-private theorem e18a_card_zpowers {z : G} (hzz : z * z = 1) (hz1 : z ≠ 1) :
-    Nat.card ↥(Subgroup.zpowers z) = 2 := by
-  rw [Nat.card_zpowers, orderOf_eq_prime (by rw [pow_two]; exact hzz) hz1]
-
 private def e18a_Good (X : Subgroup G) (z : G) : Prop :=
   z ∈ X ∧ (∀ x ∈ X, x * x ∈ Subgroup.zpowers z) ∧
     (∀ x ∈ X, ∀ y ∈ X, x * y * x⁻¹ * y⁻¹ ∈ Subgroup.zpowers z) ∧
@@ -107,29 +100,7 @@ omit [Finite G] in
 private theorem e18a_base {K : Subgroup G} {z i j : G} (hQ : Q8Data K z i j) :
     e18a_Good K z :=
   ⟨hQ.inv.mem, fun _x hx => e18a_sq hQ hx, fun _x hx _y hy => e18a_comm hQ hx hy,
-    fun _x hx => e18a_zc hQ hx, fun _x hx hc => e18a_cent hQ hx hc⟩
-
-omit [Finite G] in
-private theorem e18a_mem_sup {X K : Subgroup G} (hXK : ∀ a ∈ X, ∀ k ∈ K, a * k = k * a)
-    {y : G} (hy : y ∈ X ⊔ K) : ∃ a ∈ X, ∃ k ∈ K, y = a * k := by
-  rw [Subgroup.sup_eq_closure] at hy
-  induction hy using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, K.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, X.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, X.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, k, hk, rfl⟩ := hx
-    obtain ⟨a', ha', k', hk', rfl⟩ := hy
-    refine ⟨a * a', X.mul_mem ha ha', k * k', K.mul_mem hk hk', ?_⟩
-    calc a * k * (a' * k') = a * (k * a') * k' := by group
-      _ = a * (a' * k) * k' := by rw [← hXK a' ha' k hk]
-      _ = a * a' * (k * k') := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, k, hk, rfl⟩ := hx
-    refine ⟨a⁻¹, X.inv_mem ha, k⁻¹, K.inv_mem hk, ?_⟩
-    rw [hXK a ha k hk, mul_inv_rev]
+    fun _x hx => det_tw_q8_central hQ hx, fun _x hx hc => e18a_cent hQ hx hc⟩
 
 omit [Finite G] in
 private theorem e18a_comm_prod {K : Subgroup G} {a a' k k' : G}
@@ -180,11 +151,11 @@ private theorem e18a_chain {X K : Subgroup G} {z i j : G} (hX : e18a_Good X z)
     Asc77.AscL62.le_normalizer_of_commutes
       (show Commutes X K from fun x hx y hy => hXK x hx y hy)
   have hcard : Nat.card ↥(X ⊔ K) * Nat.card ↥(X ⊓ K) = Nat.card ↥X * Nat.card ↥K :=
-    Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hXN
-  rw [hinf, e18a_card_zpowers hzz hz1, hK8] at hcard
+    nfCard_sup_mul_card_inf hXN
+  rw [hinf, card_zpowers_of_involution hzz hz1, hK8] at hcard
   refine ⟨⟨Subgroup.mem_sup_left hzX, ?_, ?_, ?_, ?_⟩, by omega⟩
   · intro x hx
-    obtain ⟨a, ha, k, hk, rfl⟩ := e18a_mem_sup hXK hx
+    obtain ⟨a, ha, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hXK hx
     have e : a * k * (a * k) = (a * a) * (k * k) := by
       have hka : k * a = a * k := (hXK a ha k hk).symm
       calc a * k * (a * k) = a * (k * a) * k := by group
@@ -193,19 +164,19 @@ private theorem e18a_chain {X K : Subgroup G} {z i j : G} (hX : e18a_Good X z)
     rw [e]
     exact (Subgroup.zpowers z).mul_mem (hXsq a ha) (e18a_sq hQ hk)
   · intro x hx y hy
-    obtain ⟨a, ha, k, hk, rfl⟩ := e18a_mem_sup hXK hx
-    obtain ⟨a', ha', k', hk', rfl⟩ := e18a_mem_sup hXK hy
+    obtain ⟨a, ha, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hXK hx
+    obtain ⟨a', ha', k', hk', rfl⟩ := exists_mul_of_mem_sup_of_comm hXK hy
     rw [e18a_comm_prod (hXK a ha) (hXK a' ha') hk hk']
     exact (Subgroup.zpowers z).mul_mem (hXcomm a ha a' ha') (e18a_comm hQ hk hk')
   · intro x hx
-    obtain ⟨a, ha, k, hk, rfl⟩ := e18a_mem_sup hXK hx
+    obtain ⟨a, ha, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hXK hx
     calc z * (a * k) = (z * a) * k := by group
       _ = (a * z) * k := by rw [hXzc a ha]
       _ = a * (z * k) := by group
-      _ = a * (k * z) := by rw [e18a_zc hQ hk]
+      _ = a * (k * z) := by rw [det_tw_q8_central hQ hk]
       _ = a * k * z := by group
   · intro x hx hc
-    obtain ⟨a, ha, k, hk, rfl⟩ := e18a_mem_sup hXK hx
+    obtain ⟨a, ha, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hXK hx
     have hkc : k ∈ Subgroup.zpowers z := by
       apply e18a_cent hQ hk
       intro k' hk'
@@ -219,15 +190,6 @@ private theorem e18a_chain {X K : Subgroup G} {z i j : G} (hX : e18a_Good X z)
       exact mul_left_cancel h1
     have hkX : k ∈ X := (Subgroup.zpowers_le.mpr hzX) hkc
     exact hXcen (a * k) (X.mul_mem ha hkX) (fun y hy => hc y (Subgroup.mem_sup_left hy))
-
-omit [Finite G] in
-private theorem e18a_sup_comm {A B K : Subgroup G} (hA : ∀ x ∈ A, ∀ k ∈ K, x * k = k * x)
-    (hB : ∀ x ∈ B, ∀ k ∈ K, x * k = k * x) : ∀ x ∈ A ⊔ B, ∀ k ∈ K, x * k = k * x := by
-  have hle : A ⊔ B ≤ Subgroup.centralizer (K : Set G) :=
-    sup_le (fun x hx => Subgroup.mem_centralizer_iff.mpr fun k hk => (hA x hx k hk).symm)
-      (fun x hx => Subgroup.mem_centralizer_iff.mpr fun k hk => (hB x hx k hk).symm)
-  intro x hx k hk
-  exact (Subgroup.mem_centralizer_iff.mp (hle hx) k hk).symm
 
 private theorem e18a_iso_finrank {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V]
@@ -605,14 +567,7 @@ private theorem e18a_group_bound {X : Subgroup G} {z : G}
     _ ≤ 2 ^ n * 2 := Nat.mul_le_mul hS hker
     _ = 2 ^ (n + 1) := by ring
 
-private theorem e18a_q8 {Ω : Set (Subgroup G)} (h : EndHyp Ω) {L : Subgroup G} (hL : L ∈ Ω)
-    {z : G} (hz : IsUniqueInvolution L z) : ∃ i j : G, Q8Data L z i j := by
-  obtain ⟨i, j, hi, hj, hii, hjj, hji, hNF⟩ :=
-    exists_q8_gen hz (Sec6Gen.isQuatSub_of_mem_RSet h.thmD.hyp
-      (TC.mem_RSet_of_isPGroup hL (h.thmD.two L hL))) (h.card_eq_eight hL)
-  exact ⟨i, j, hz, hi, hj, hii, hjj, hji, hNF⟩
-
-private theorem e18a_mem_of_USet {Ω : Set (Subgroup G)} (h : EndHyp Ω) {L : Subgroup G}
+public theorem e18a_mem_of_USet {Ω : Set (Subgroup G)} (h : EndHyp Ω) {L : Subgroup G}
     (hL : L ∈ Ω) {z : G} (hz : IsUniqueInvolution L z) {U : Subgroup G} (hU : U ∈ USet Ω)
     (hUL : U ≤ L) : z ∈ U := by
   obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet h.thmD.hyp hU
@@ -692,8 +647,8 @@ private theorem e18a_pair_good {Ω : Set (Subgroup G)} (h : EndHyp Ω) {K J J' :
     (hne : J ≠ J') : e18a_Good (J ⊔ J') z ∧ Nat.card ↥(J ⊔ J') = 32 := by
   obtain ⟨hJΩ, hzJ⟩ := e18a_twin_inv hz hJ
   obtain ⟨hJ'Ω, hzJ'⟩ := e18a_twin_inv hz hJ'
-  obtain ⟨i, j, hQ⟩ := e18a_q8 h hJΩ hzJ
-  obtain ⟨i', j', hQ'⟩ := e18a_q8 h hJ'Ω hzJ'
+  obtain ⟨i, j, hQ⟩ := WFrame.ae8ga_q8 h hJΩ hzJ
+  obtain ⟨i', j', hQ'⟩ := WFrame.ae8ga_q8 h hJ'Ω hzJ'
   have hc : ∀ x ∈ J, ∀ k ∈ J', x * k = k * x := e18a_twin_comm h hz hJ hJ' hne
   obtain ⟨hG, hcard⟩ :=
     e18a_chain (e18a_base hQ) hQ' (h.card_eq_eight hJ'Ω) hzJ.sq hzJ.ne_one hc
@@ -750,10 +705,10 @@ private theorem e18a_span {Ω : Set (Subgroup G)} (h : EndHyp Ω) {K : Subgroup 
   obtain ⟨haΩ, hza⟩ := e18a_twin_inv hz ha
   obtain ⟨hbΩ, hzb⟩ := e18a_twin_inv hz hb
   obtain ⟨hcΩ, hzc⟩ := e18a_twin_inv hz hc
-  obtain ⟨ia, ja, hQa⟩ := e18a_q8 h haΩ hza
-  obtain ⟨ib, jb, hQb⟩ := e18a_q8 h hbΩ hzb
-  obtain ⟨ic, jc, hQc⟩ := e18a_q8 h hcΩ hzc
-  obtain ⟨iK, jK, hQK⟩ := e18a_q8 h hK hz
+  obtain ⟨ia, ja, hQa⟩ := WFrame.ae8ga_q8 h haΩ hza
+  obtain ⟨ib, jb, hQb⟩ := WFrame.ae8ga_q8 h hbΩ hzb
+  obtain ⟨ic, jc, hQc⟩ := WFrame.ae8ga_q8 h hcΩ hzc
+  obtain ⟨iK, jK, hQK⟩ := WFrame.ae8ga_q8 h hK hz
   have cKa : ∀ x ∈ K, ∀ k ∈ a, x * k = k * x := e18a_twin_comm h hz hKV ha hKa
   have cKb : ∀ x ∈ K, ∀ k ∈ b, x * k = k * x := e18a_twin_comm h hz hKV hb hKb
   have cKc : ∀ x ∈ K, ∀ k ∈ c, x * k = k * x := e18a_twin_comm h hz hKV hc hKc
@@ -764,9 +719,9 @@ private theorem e18a_span {Ω : Set (Subgroup G)} (h : EndHyp Ω) {K : Subgroup 
   have hz1 : z ≠ 1 := hz.ne_one
   obtain ⟨g2, c2⟩ := e18a_chain (e18a_base hQK) hQa (h.card_eq_eight haΩ) hzz hz1 cKa
   obtain ⟨g3, c3⟩ :=
-    e18a_chain g2 hQb (h.card_eq_eight hbΩ) hzz hz1 (e18a_sup_comm cKb cab)
+    e18a_chain g2 hQb (h.card_eq_eight hbΩ) hzz hz1 (comm_sup_left cKb cab)
   obtain ⟨g4, c4⟩ := e18a_chain g3 hQc (h.card_eq_eight hcΩ) hzz hz1
-    (e18a_sup_comm (e18a_sup_comm cKc cac) cbc)
+    (comm_sup_left (comm_sup_left cKc cac) cbc)
   have hspan : pSpan (twinSet Ω K) = ((K ⊔ a) ⊔ b) ⊔ c := by
     apply le_antisymm
     · apply pSpan_le
@@ -840,7 +795,7 @@ theorem sup_twin {K J J' : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
   obtain ⟨hJΩ, hzJ⟩ := e18a_twin_inv hz hJ
   obtain ⟨hJ'Ω, hzJ'⟩ := e18a_twin_inv hz hJ'
   have hc : ∀ x ∈ J, ∀ k ∈ J', x * k = k * x := e18a_twin_comm H.endHyp hz hJ hJ' hne
-  obtain ⟨i', j', hQ'⟩ := e18a_q8 H.endHyp hJ'Ω hzJ'
+  obtain ⟨i', j', hQ'⟩ := WFrame.ae8ga_q8 H.endHyp hJ'Ω hzJ'
   have hinf : J ⊓ J' = Subgroup.zpowers z := e18a_inf hQ' hzJ.mem hc
   exact ⟨e18a_twin_comm H.endHyp hz hJ hJ' hne, hinf,
     (e18a_pair_good H.endHyp hz hJ hJ' hne).2⟩
@@ -875,12 +830,12 @@ theorem inf_pCore {K : Subgroup G} (hK : K ∈ Ω) {z : G} (hz : IsUniqueInvolut
     have hd2 : Nat.card ↥(K ⊓ pCore 2 G) ∣ 8 := by
       rw [← H.endHyp.card_eq_eight hK]
       exact Subgroup.card_dvd_of_le inf_le_left
-    rw [e18a_card_zpowers hz.sq hz.ne_one] at hd1
+    rw [card_zpowers_of_involution hz.sq hz.ne_one] at hd1
     have hne2 : Nat.card ↥(K ⊓ pCore 2 G) ≠ 2 := by
       intro h2
       have heq : Subgroup.zpowers z = K ⊓ pCore 2 G :=
         Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr ⟨hz.mem, hzQ⟩)
-          (le_of_eq (by rw [e18a_card_zpowers hz.sq hz.ne_one, h2]))
+          (le_of_eq (by rw [card_zpowers_of_involution hz.sq hz.ne_one, h2]))
       exact hxz (heq ▸ hx)
     have hpos : 0 < Nat.card ↥(K ⊓ pCore 2 G) := Nat.card_pos
     obtain ⟨m, hm⟩ : ∃ m, Nat.card ↥(K ⊓ pCore 2 G) = m := ⟨_, rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscL62Quat
 public import CFSG.ClassicalInvolution.Asc77.ModOApi
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -75,9 +76,6 @@ section Members
 
 variable {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
-theorem isPGroup_two_bot' : IsPGroup 2 (⊥ : Subgroup G) :=
-  IsPGroup.of_card (n := 0) (by simp)
-
 theorem omegaNbr_subset_omegaStarNbr [Finite G] (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     (K : Subgroup G) : omegaNbr Ω K ⊆ omegaStarNbr Ω K := by
   rintro J ⟨hJ, hJK, R, hR, hRJ, hRN⟩
@@ -92,7 +90,7 @@ theorem omegaNbr_subset_omegaStarNbr [Finite G] (hp : p ≠ 2) (hΩ : HypOmegaMo
 theorem twin_mem_omegaNbr [Finite G] (hΩ : HypOmegaMod p f Ω) {K L : Subgroup G} (hK : K ∈ Ω)
     (hL : L ∈ Ω) (hLK : L ≠ K) {z : G} (hzK : IsUniqueInvolution K z)
     (hzL : IsUniqueInvolution L z) : L ∈ omegaNbr Ω K := by
-  obtain ⟨R, hR, hRL, -⟩ := exists_mem_RSet_ge hL (isPGroup_two_bot' (G := G)) bot_le
+  obtain ⟨R, hR, hRL, -⟩ := exists_mem_RSet_ge hL (isPGroup_two_bot (G := G)) bot_le
   exact ⟨hL, hLK, R, hR, hRL.1, hRL.1.trans (hΩ.le_normalizer_of_twin hL hK hLK hzL hzK)⟩
 
 theorem mem_normalizer_of_mem_omegaStarNbr [Finite G] (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
@@ -173,7 +171,7 @@ theorem mem_normalizer_closure_pair [Finite G] {g z j : G}
     · exact hz
     · exact hj
   have heq : conjSub g Z = Z :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSub])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [NDB.NDBG.card_conjSub])
   exact mem_normalizer_iff_conjSub_eq.mpr heq
 
 theorem exists_centralizing_of_twin {K K' : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)

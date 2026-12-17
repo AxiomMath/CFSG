@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.QRCPairedQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -136,7 +138,7 @@ theorem qrc_paired_even_linear_sections_produce_original_pair_with_full_second_p
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
-  have : CharP k 2 := LinearModel.charP_two_of_card hk
+  have : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hk
   obtain ⟨-, -, hDK₀, hKn, hCK, hKS, ⟨hSB, hBtop, hBmax⟩, -, hEcard, hEO⟩ :=
     bender_section_setup hns T hTn hTM hMH hmax hVT hVM
   rw [hK] at hKn hCK hKS
@@ -177,7 +179,7 @@ theorem qrc_paired_even_linear_sections_produce_original_pair_with_full_second_p
       exact K₁.one_mem
     have hNK₀ : K₁.comap π ≤ oddResidualPreimage H := by
       intro x hx
-      have h1 : π x ∈ (oddResidualPreimage H).map π := hK ▸ mem_sup_left hx
+      have h1 : π x ∈ (oddResidualPreimage H).map π := hK ▸ Subgroup.mem_sup_left hx
       obtain ⟨y, hy, hyx⟩ := h1
       have h2 : y⁻¹ * x ∈ D := by
         rw [← hπker, MonoidHom.mem_ker, map_mul, map_inv, hyx, inv_mul_cancel]
@@ -217,7 +219,7 @@ theorem qrc_paired_even_linear_sections_produce_original_pair_with_full_second_p
     refine le_antisymm (fun y hy => ?_) (sup_le (inf_le_inf_left _ le_sup_left)
       (le_inf hX le_sup_right))
     obtain ⟨hyX, hyL⟩ := mem_inf.1 hy
-    obtain ⟨l, hl, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_commute hFA hyL
+    obtain ⟨l, hl, a, ha, rfl⟩ := mem_sup_of_comm hFA hyL
     have hlX : l ∈ X := by
       have := X.mul_mem hyX (X.inv_mem (hX ha))
       rwa [mul_inv_cancel_right] at this
@@ -248,7 +250,7 @@ theorem qrc_paired_even_linear_sections_produce_original_pair_with_full_second_p
       exact Or.inr (Or.inl ⟨f, GaloisField 2 f, inferInstance, hf,
         GaloisField.card 2 f (by omega), ⟨e⟩⟩)
   have h9 := qrc_original_pair_lift_retains_central_second_factor hchar T hTn hTM hMH hmax hVT
-    hTV hVM hVQ' hFA hFAb (mem_sup_left hx₁L) hLeq.symm hF hsyl inf_le_right hcore hO2 hO2P
+    hTV hVM hVQ' hFA hFAb (Subgroup.mem_sup_left hx₁L) hLeq.symm hF hsyl inf_le_right hcore hO2 hO2P
     (hsupinf S hE₂S) (hsupinf B hE₂B)
   obtain ⟨g, hgI, hVI, hgx, h9⟩ := h9
   dsimp only at h9
@@ -325,9 +327,9 @@ theorem qrc_paired_even_linear_sections_produce_original_pair_with_full_second_p
     refine ⟨f, hf, hrf, hfn, GaloisField 2 f, inferInstance, hcardF,
       e.trans (p2PSLEquiv _).symm, ?_, ?_⟩
     · rw [← hBL₁, map_mulEquiv_trans, heB]
-      exact map_symm_eq_of_map_eq _ map_p2Equiv_projUpperTriangular
+      exact QuasiDihedralFusion.map_symm_eq_of_map_eq _ map_p2Equiv_projUpperTriangular
     · rw [← hSL₁, map_mulEquiv_trans, heU]
-      exact map_symm_eq_of_map_eq _ map_p2Equiv_projUnitriangular
+      exact QuasiDihedralFusion.map_symm_eq_of_map_eq _ map_p2Equiv_projUnitriangular
   · intro h1
     obtain ⟨hEc, hE12, hD, hBL, hSL⟩ := hdih h1
     exact ⟨hEc, hE12, 3, Nat.prime_three, by norm_num, hD, by rw [← hBL₁]; exact hBL,

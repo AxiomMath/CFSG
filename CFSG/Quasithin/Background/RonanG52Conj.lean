@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A6G5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -53,7 +55,7 @@ theorem mul_index_eq_360 {K : Subgroup (Perm (Fin 6))} (hK : K ≤ alternatingGr
   have e : Nat.card (K.subgroupOf (alternatingGroup (Fin 6))) = Nat.card K :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv
   have h1 := Subgroup.card_mul_index (K.subgroupOf (alternatingGroup (Fin 6)))
-  rw [e, h, card_alt6] at h1
+  rw [e, h, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   exact h1
 
 theorem relIndex_eq_fifteen {K : Subgroup (Perm (Fin 6))} (hK : K ≤ alternatingGroup (Fin 6))

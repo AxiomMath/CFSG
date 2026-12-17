@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoSylow
 import CFSG.Adapters.LieModelL3U3Torus
 import CFSG.GroupTheory.PGroup.PrimePartTransport
 public import CFSG.CGT.Timmesfeld75.NodeAux
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -155,7 +156,7 @@ theorem uc22s213_center_bar2_eq_bot_of_pRank_three_le_one (hGA : GriessAllModels
   obtain ⟨e0⟩ := uc22p21k_barInf_equiv_of_calC hL
   have hrank := uc22s213_pRank_three_barInf hL.2.2 hZ
   have hLtop : L ≠ ⊤ :=
-    ne_top_of_le_ne_top (uc22p20a_M_ne_top D) (CFSG.Quasithin.A3.subnormal_le hL.1)
+    ne_top_of_le_ne_top (uc22br4_M_ne_top D) (CFSG.Quasithin.A3.subnormal_le hL.1)
   rcases (by omega : CFSG.Open.pRank 3 L = 0 ∨ CFSG.Open.pRank 3 L = 1) with h0 | h1
   ·
     obtain ⟨hsimp, hnab⟩ := uc22p20c_barInf_simple (uc22p20e_cComp_of_calC hL)
@@ -170,7 +171,7 @@ theorem uc22s213_center_bar2_eq_bot_of_pRank_three_le_one (hGA : GriessAllModels
     have : Group.IsPerfect (Bar2 L) := Group.isPerfect_def.mpr hL.2.2.1
     have h2 : IsPGroup 2 (center (Bar2 L)) :=
       CFSG.Quasithin.isPGroup_two_of_isSz (center (Bar2 L)) le_rfl
-        (CFSG.CGT.Timmesfeld75.suzukiModel_of_mulEquiv e0 hn)
+        (SectionRank.QTK.suzuki_mulEquiv e0 hn)
     have := CFSG.GH74.Generic.eq_bot_of_isPGroup_two_of_odd h2 hodd
     exact Subgroup.eq_bot_of_subsingleton _
   ·
@@ -200,7 +201,7 @@ theorem uc22s213_k33Cover_quotient (hGA : GriessAllModelsStatement)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Group.IsPerfect (Bar2 L) := Group.isPerfect_def.mpr hL.2.2.1
   have hLtop : L ≠ ⊤ :=
-    ne_top_of_le_ne_top (uc22p20a_M_ne_top D) (CFSG.Quasithin.A3.subnormal_le hL.1)
+    ne_top_of_le_ne_top (uc22br4_M_ne_top D) (CFSG.Quasithin.A3.subnormal_le hL.1)
   have hK : CFSG.Open.pRank 3 (⊤ : Subgroup (Bar2 L)) = CFSG.Open.pRank 3 L :=
     pRank_bar2_eq_of_odd Nat.prime_three (by norm_num)
   have h0 : CFSG.Open.pRank 3 (⊤ : Subgroup (Bar2 L)) ≠ 0 := by

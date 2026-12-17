@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.Burnside
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Index
 import CFSG.FeitThompson.OddOrderTheorem
 import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -37,17 +38,6 @@ private theorem isSolvable_inf_normalizer_of_isSylowOf_two {R YB : Subgroup G}
       YB.subgroupOf (R ⊓ normalizer (YB : Set G))) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   exact Group.isSolvable_of_subgroup_quotient (YB.subgroupOf (R ⊓ normalizer (YB : Set G)))
 
-private theorem eq_pow_mul_pow_of_prime_dvd_two_p {n p q : ℕ} (hn : n ≠ 0) (hpq : p ≠ q)
-    (h : ∀ r : ℕ, r.Prime → r ∣ n → r = p ∨ r = q) :
-    n = p ^ n.factorization p * q ^ n.factorization q := by
-  conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn]
-  rw [Finsupp.prod_of_support_subset _ (s := {p, q}) ?_ _ (fun _ _ => pow_zero _),
-    Finset.prod_pair hpq]
-  intro r hr
-  rw [Nat.support_factorization] at hr
-  have := h r (Nat.prime_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hr)
-  simpa using this
-
 private theorem isSolvable_of_le_normalizer_of_relIndex {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {R L : Subgroup G} (hLn : L ≤ normalizer (R : Set G))
     (hR : Group.IsSolvable ↥(R ⊓ L))
@@ -69,7 +59,7 @@ private theorem isSolvable_of_le_normalizer_of_relIndex {p : ℕ} (hp : p.Prime)
   have hn0 : R.relIndex L ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hfac : R.relIndex L =
       2 ^ (R.relIndex L).factorization 2 * p ^ (R.relIndex L).factorization p :=
-    eq_pow_mul_pow_of_prime_dvd_two_p hn0 (Ne.symm hp2) hprime
+    eq_pow_mul_pow_of_prime_dvd hn0 (Ne.symm hp2) hprime
   have : Fintype (↥L ⧸ R.subgroupOf L) := Fintype.ofFinite _
   have hcardQ : Nat.card (↥L ⧸ R.subgroupOf L) = R.relIndex L := rfl
   have hcard : Fintype.card (↥L ⧸ R.subgroupOf L) =

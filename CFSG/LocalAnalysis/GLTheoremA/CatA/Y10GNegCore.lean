@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM12Unit
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Polynomial.Coeff
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -9,10 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.Y10GNegCore
 open Matrix Polynomial CFSG.LocalAnalysis.GLTheoremA.SFM12
 
 variable {F : Type} [Field F] [CharP F 2]
-
-theorem two_eq_zero' : (2 : F) = 0 := by
-  have h : ((2 : ℕ) : F) = 0 := (CharP.cast_eq_zero_iff F 2 2).2 dvd_rfl
-  simpa using h
 
 omit [CharP F 2] in
 theorem mulVec_mulVec_comm {A B : Matrix (Fin 6) (Fin 6) F} (h : Commute A B) (v : Fin 6 → F) :
@@ -55,16 +54,12 @@ end Adjoint
 
 section Identities
 
-theorem poly_two : (2 : F[X]) = 0 := by
-  have h : (2 : F[X]) = Polynomial.C (2 : F) := (map_ofNat Polynomial.C 2).symm
-  rw [h, two_eq_zero', map_zero]
-
 theorem poly_I1 : (X ^ 3 + X + 1 : F[X]) * (X ^ 3 + X ^ 2 + 1) * (X + 1) = X ^ 7 - 1 := by
-  linear_combination (X ^ 6 + X ^ 5 + 2 * X ^ 4 + 2 * X ^ 3 + X ^ 2 + X + 1 : F[X]) * (poly_two (F := F))
+  linear_combination (X ^ 6 + X ^ 5 + 2 * X ^ 4 + 2 * X ^ 3 + X ^ 2 + X + 1 : F[X]) * (poly_two (K := F))
 
 theorem poly_I2 : ((X ^ 6) ^ 3 + X ^ 6 + 1 : F[X]) * (X ^ 3 * (X + 1)) =
     1 + X * (X ^ 3 + X + 1) + (X ^ 7 - 1) * ((X + 1) * (X ^ 14 + X ^ 7 + 1) + X ^ 3 + X ^ 2) := by
-  linear_combination (X ^ 3 : F[X]) * (poly_two (F := F))
+  linear_combination (X ^ 3 : F[X]) * (poly_two (K := F))
 
 omit [CharP F 2] in
 theorem poly_I3 : ((X ^ 6) ^ 3 + X ^ 6 + 1 : F[X]) =
@@ -122,14 +117,14 @@ theorem root_free_f [Finite F] (hF : Nat.card F = 16) (x : F) : x ^ 3 + x + 1 �
   intro h
   have h16 : x ^ 16 = x := pow16_eq hF x
   have hI1 : (x ^ 3 + x + 1) * (x ^ 3 + x ^ 2 + 1) * (x + 1) = x ^ 7 - 1 := by
-    linear_combination (x ^ 6 + x ^ 5 + 2 * x ^ 4 + 2 * x ^ 3 + x ^ 2 + x + 1) * (two_eq_zero' (F := F))
+    linear_combination (x ^ 6 + x ^ 5 + 2 * x ^ 4 + 2 * x ^ 3 + x ^ 2 + x + 1) * (RankThree.GF2n.Smith81.seg_two (K := F))
   have h7 : x ^ 7 = 1 := by
     have h0 : x ^ 7 - 1 = 0 := by rw [← hI1, h, zero_mul, zero_mul]
     linear_combination h0
   have h8 : x ^ 8 = x := by linear_combination x * h7
   have h2 : x ^ 2 = x := by linear_combination h16 - (x ^ 8 + x) * h8
   have h3 : x ^ 3 = x := by linear_combination (x + 1) * h2
-  have h1 : (1 : F) = 0 := by linear_combination h - h3 - x * (two_eq_zero' (F := F))
+  have h1 : (1 : F) = 0 := by linear_combination h - h3 - x * (RankThree.GF2n.Smith81.seg_two (K := F))
   exact one_ne_zero h1
 
 section Indep
@@ -189,7 +184,7 @@ theorem indep3 (hf3 : ∀ x : F, x ^ 3 + x + 1 ≠ 0) {u : Fin 6 → F} (hu0 : u
         _ = Z *ᵥ (Z *ᵥ (Z *ᵥ u)) + Z *ᵥ u + u := by rw [hw3]
         _ = 0 := R0
     obtain ⟨h1, h2⟩ := line _ _ hrel
-    exact hf3 β (by linear_combination β * h2 - h1 + (two_eq_zero' (F := F)))
+    exact hf3 β (by linear_combination β * h2 - h1 + (RankThree.GF2n.Smith81.seg_two (K := F)))
   rw [Fintype.linearIndependent_iff]
   intro g hg
   simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L3Main
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitL3U3
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LieType.HighestRoot.CentTrialityThree
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,11 +27,11 @@ theorem eq_of_l3u3 (hnab : ∃ a b : Y, a * b ≠ b * a) {ℓ f p m : ℕ} (hℓ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (MulAut Y) :=
     Finite.of_injective (fun σ : MulAut Y => (σ : Y → Y)) fun a b h => MulEquiv.ext (congrFun h)
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hF := CatLeaf.generalizedFitting_mulAut_eq_range hnab
   set W := (MulAut.conj : Y →* MulAut Y).range
   let eW : Y ≃* ↥(generalizedFitting (MulAut Y)) :=
-    (MonoidHom.ofInjective (conj_injective_of_center hZ)).trans (MulEquiv.subgroupCongr hF.symm)
+    (MonoidHom.ofInjective (conj_inj_of_center_bot hZ)).trans (MulEquiv.subgroupCongr hF.symm)
   have hWs : IsSimpleGroup ↥(generalizedFitting (MulAut Y)) := eW.symm.isSimpleGroup
   have hWC : centralizer (generalizedFitting (MulAut Y) : Set (MulAut Y)) = ⊥ := by
     rw [hF, eq_bot_iff]
@@ -36,17 +40,17 @@ theorem eq_of_l3u3 (hnab : ∃ a b : Y, a * b ≠ b * a) {ℓ f p m : ℕ} (hℓ
     ext s
     have h := mem_centralizer_iff.mp hσ (MulAut.conj s) ⟨s, rfl⟩
     have h' : MulAut.conj (σ s) = MulAut.conj s := by
-      rw [conj_apply_eq, ← h, mul_inv_cancel_right]
-    exact conj_injective_of_center hZ h'
+      rw [StandardType.conj_apply_mulAut, ← h, mul_inv_cancel_right]
+    exact conj_inj_of_center_bot hZ h'
   have hWm : Blueprint.LieModel ↥(generalizedFitting (MulAut Y)) .PSL 3 ℓ f ∨
       Blueprint.LieModel ↥(generalizedFitting (MulAut Y)) .PSU 3 ℓ f :=
-    hY.imp (LieType.CurtisTits.lieModel_of_mulEquiv eW) (LieType.CurtisTits.lieModel_of_mulEquiv eW)
+    hY.imp (Blueprint.LieModel.of_mulEquiv eW) (Blueprint.LieModel.of_mulEquiv eW)
   set L' := (GSThmB.layerIn (fixedPoints τ)).map (MulAut.conj : Y →* MulAut Y)
   have hcomp := isComponentOf_map_conj_layer hZ hL
   have hL'F : L' ≤ generalizedFitting (MulAut Y) := hF ▸ map_le_range _ _
   have hs := isSimpleGroup_pLayer hL
   let eL' : ↥(GSThmB.layerIn (fixedPoints τ)) ≃* ↥L' :=
-    (GSThmB.layerIn (fixedPoints τ)).equivMapOfInjective _ (conj_injective_of_center hZ)
+    (GSThmB.layerIn (fixedPoints τ)).equivMapOfInjective _ (conj_inj_of_center_bot hZ)
   have hL's : IsSimpleGroup ↥L' := ((layerInEquiv _).symm.trans eL').symm.isSimpleGroup
   have h2L' : 2 ∣ Nat.card ↥L' := by
     rw [← Nat.card_congr eL'.toEquiv]
@@ -77,13 +81,13 @@ theorem not_mem_innAut_of_l3u3 (hnab : ∃ a b : Y, a * b ≠ b * a) {p m : ℕ}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨t, rfl, -, htL⟩ := exists_conj_of_mem_innAut hτ hinn hL
   have ht2 : orderOf t = 2 := by
-    have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
-    rw [← orderOf_injective _ (conj_injective_of_center hZ) t]
+    have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
+    rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t]
     exact hτ
   have hE : Blueprint.LieModel ↥(⊤ : Subgroup Y) .PSL 3 p m ∨
       Blueprint.LieModel ↥(⊤ : Subgroup Y) .PSU 3 p m :=
-    hY.imp (LieType.CurtisTits.lieModel_of_mulEquiv Subgroup.topEquiv.symm)
-      (LieType.CurtisTits.lieModel_of_mulEquiv Subgroup.topEquiv.symm)
+    hY.imp (Blueprint.LieModel.of_mulEquiv Subgroup.topEquiv.symm)
+      (Blueprint.LieModel.of_mulEquiv Subgroup.topEquiv.symm)
   obtain ⟨S, hSle, hSsn, ⟨F, _, _, hFc, ⟨eS⟩⟩, htS⟩ :=
     EndB.l3u3InvolutionSL2Fact Y ⊤ p m hp hp2 hm hE t (mem_top t) ht2
   set C := fixedPoints (MulAut.conj t)
@@ -96,7 +100,7 @@ theorem not_mem_innAut_of_l3u3 (hnab : ∃ a b : Y, a * b ≠ b * a) {p m : ℕ}
     omega
   have hq : IsQuasisimple ↥(S.subgroupOf C) :=
     LocalCores.isQuasisimple_of_mulEquiv ((subgroupOfEquivOfLe hSle).trans eS).symm
-      (LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4)
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
   have hSc : IsComponent (S.subgroupOf C) := ⟨hq, hSsn⟩
   have hSp : IsPComponent 2 (S.subgroupOf C) := by
     refine LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2 hSc

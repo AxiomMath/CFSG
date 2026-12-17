@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.M12.Statements
 public import CFSG.Sporadic.Mathieu.M12
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,11 +31,6 @@ theorem exists_conj_mem_sylow_of_orderOf_two {G : Type*} [Group G] [Finite G] (P
   rw [h4]
   exact h3
 
-theorem orderOf_conj_mul_inv {G : Type*} [Group G] (g x : G) :
-    orderOf (g * x * g⁻¹) = orderOf x := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) x
-  simpa using this
-
 theorem twoInvolutionClasses_of_pattern {G G' : Type*} [Group G] [Finite G] [Group G'] [Finite G']
     (P : Sylow 2 G) (P' : Sylow 2 G') (φ : ↥P ≃* ↥P')
     (hconj : ∀ u v : ↥P, orderOf (u : G) = 2 → orderOf (v : G) = 2 →
@@ -52,14 +49,14 @@ theorem twoInvolutionClasses_of_pattern {G G' : Type*} [Group G] [Finite G] [Gro
         _ = orderOf u := MulEquiv.orderOf_eq φ u
         _ = orderOf (u : G) := (Subgroup.orderOf_coe u).symm
     rw [← e1, hu]
-    exact (orderOf_conj_mul_inv g₁ a).trans ha
+    exact (Monster.GMS.orderOf_conj_aux g₁ a).trans ha
   have hov : orderOf (v : G) = 2 := by
     have e1 : orderOf ((φ v : ↥P') : G') = orderOf (v : G) := by
       calc orderOf ((φ v : ↥P') : G') = orderOf (φ v) := Subgroup.orderOf_coe (φ v)
         _ = orderOf v := MulEquiv.orderOf_eq φ v
         _ = orderOf (v : G) := (Subgroup.orderOf_coe v).symm
     rw [← e1, hv]
-    exact (orderOf_conj_mul_inv g₂ t).trans ht
+    exact (Monster.GMS.orderOf_conj_aux g₂ t).trans ht
   refine ⟨(u : G), (v : G), hou, hov, fun hc => hnc ?_⟩
   have hc' := (hconj u v hou hov).1 hc
   rw [hu, hv] at hc'
@@ -88,9 +85,9 @@ theorem m12gA_sq : m12gA ^ 2 = 1 := by decide +kernel
 
 theorem m12TPerm_sq : m12TPerm ^ 2 = 1 := by decide +kernel
 
-theorem m12gA_support : m12gA.support.card = 8 := by decide +kernel
+theorem m12gA_support : m12gA.supportFinset.card = 8 := by decide +kernel
 
-theorem m12TPerm_support : m12TPerm.support.card = 12 := by decide +kernel
+theorem m12TPerm_support : m12TPerm.supportFinset.card = 12 := by decide +kernel
 
 theorem m12InvA_sq : m12InvA ^ 2 = 1 := by
   apply Subtype.ext
@@ -106,8 +103,8 @@ theorem orderOf_m12InvA : orderOf m12InvA = 2 := by
   have h1 : (m12InvA : ↥NativeSporadic.M12).1 = (1 : ↥NativeSporadic.M12).1 :=
     congrArg Subtype.val h
   have h2 : m12gA = 1 := h1
-  have h3 := congrArg (fun y : Equiv.Perm (Fin 12) => y.support.card) h2
-  simp only [Equiv.Perm.support_one, Finset.card_empty] at h3
+  have h3 := congrArg (fun y : Equiv.Perm (Fin 12) => y.supportFinset.card) h2
+  simp only [Equiv.Perm.supportFinset_one, Finset.card_empty] at h3
   rw [m12gA_support] at h3
   omega
 
@@ -117,8 +114,8 @@ theorem orderOf_m12InvT : orderOf m12InvT = 2 := by
   have h1 : (m12InvT : ↥NativeSporadic.M12).1 = (1 : ↥NativeSporadic.M12).1 :=
     congrArg Subtype.val h
   have h2 : m12TPerm = 1 := h1
-  have h3 := congrArg (fun y : Equiv.Perm (Fin 12) => y.support.card) h2
-  simp only [Equiv.Perm.support_one, Finset.card_empty] at h3
+  have h3 := congrArg (fun y : Equiv.Perm (Fin 12) => y.supportFinset.card) h2
+  simp only [Equiv.Perm.supportFinset_one, Finset.card_empty] at h3
   rw [m12TPerm_support] at h3
   omega
 
@@ -129,8 +126,8 @@ theorem not_isConj_m12InvA_m12InvT : ¬ IsConj m12InvA m12InvT := by
     congrArg Subtype.val hc
   have h2 : (Subtype.val c : Equiv.Perm (Fin 12)) * m12gA * (Subtype.val c : Equiv.Perm (Fin 12))⁻¹
       = m12TPerm := h1
-  have h3 := congrArg (fun y : Equiv.Perm (Fin 12) => y.support.card) h2
-  simp only [Equiv.Perm.card_support_conj] at h3
+  have h3 := congrArg (fun y : Equiv.Perm (Fin 12) => y.supportFinset.card) h2
+  simp only [Equiv.Perm.card_supportFinset_conj] at h3
   rw [m12gA_support, m12TPerm_support] at h3
   omega
 

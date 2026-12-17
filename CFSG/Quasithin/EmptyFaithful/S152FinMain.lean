@@ -31,21 +31,6 @@ namespace S152Fin
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem not_isFFModule_of_lemma1518 {T Mc M : Subgroup G} (hV : IsElemAbelian 2 (V154 T Mc M))
-    (h : Lemma1518Concl T Mc M) :
-    ¬ @IsFFModule (V154 T Mc M) (commGroupOfElemAbelian hV) (autOn M (V154 T Mc M)) :=
-  CFSG.Quasithin.S151.not_isFFModule_of_lemma1518 hV h
-
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {V X : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (V : Set G)) : ⁅V, X⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv x hx
-  have h1 : x * v⁻¹ * x⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hX hx) v⁻¹).mp (V.inv_mem hv)
-  have : v * x * v⁻¹ * x⁻¹ = v * (x * v⁻¹ * x⁻¹) := by group
-  rw [commutatorElement_def, this]
-  exact V.mul_mem hv h1
-
 end S152Fin
 
 end CFSG.Quasithin

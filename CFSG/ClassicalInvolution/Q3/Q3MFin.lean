@@ -1,14 +1,13 @@
 module
 
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.M
 
 open scoped MatrixGroups
-
-theorem sl2_pow_24 : ∀ y : SL(2, ZMod 3), y ^ 24 = 1 := by decide +kernel
 
 theorem sl2_inv_of_ne_one : ∀ y w : SL(2, ZMod 3), y ≠ 1 → w ^ 2 = 1 → w ≠ 1 →
     y = w ∨ y ^ 2 = w ∨ y ^ 3 = w ∨ ∃ a : SL(2, ZMod 3), (a * y * a⁻¹ * y⁻¹) ^ 2 = w := by
@@ -25,8 +24,6 @@ theorem sl2_Q_of_three : ∀ g q : SL(2, ZMod 3), g ^ 3 = 1 → g ≠ 1 → q ^ 
 theorem sl2_Q_of_four : ∀ g x q : SL(2, ZMod 3), g ^ 3 = 1 → g ≠ 1 → x ^ 4 = 1 → x ^ 2 ≠ 1 →
     q ^ 4 = 1 → ∃ i j : Fin 4, q = x ^ (i : ℕ) * (g * x * g⁻¹) ^ (j : ℕ) := by
   decide +kernel
-
-theorem sl2_exists_three : ∃ g : SL(2, ZMod 3), g ^ 3 = 1 ∧ g ≠ 1 := by decide +kernel
 
 theorem sl2_three_distinct : ∀ s y : SL(2, ZMod 3), s ^ 3 = 1 → y ^ 3 = 1 → s ≠ 1 → y ≠ 1 →
     y ≠ s → y ≠ s⁻¹ → ¬ ((s * y) ^ 6 = 1 ∧ (s * y⁻¹) ^ 6 = 1) := by
@@ -68,7 +65,7 @@ theorem sl2_normal_Q (K : Subgroup SL(2, ZMod 3)) [K.Normal] {y : SL(2, ZMod 3)}
     (hy : y ∈ K) (hy2 : y ^ 2 ≠ 1) : CFSG.ClassicalInvolution.sl2ThreeQ ≤ K := by
   intro q hq
   have hq4 : q ^ 4 = 1 := CFSG.ClassicalInvolution.mem_sl2ThreeQ_iff.mp hq
-  obtain ⟨g₀, hg₀3, hg₀1⟩ := sl2_exists_three
+  obtain ⟨g₀, hg₀3, hg₀1⟩ := sl_fin_exists_order_three
   have key3 : ∀ g ∈ K, g ^ 3 = 1 → g ≠ 1 → q ∈ K := by
     intro g hg hg3 hg1
     obtain ⟨a, b, hab⟩ := sl2_Q_of_three g q hg3 hg1 hq4

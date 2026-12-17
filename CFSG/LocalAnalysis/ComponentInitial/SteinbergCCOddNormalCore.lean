@@ -11,22 +11,6 @@ open Subgroup
 
 namespace OddNormalCore
 
-theorem oddCore_eq_pPrimeCore_two (F : Type*) [Group F] :
-    CFSG.oddCore F = CFSG.pPrimeCore 2 F := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
-theorem odd_card_oddCore (F : Type*) [Group F] [Finite F] : Odd (Nat.card (CFSG.oddCore F)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_pPrimeCore_two]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
-theorem oddCore_characteristic (F : Type*) [Group F] : (CFSG.oddCore F).Characteristic := by
-  rw [oddCore_eq_pPrimeCore_two]
-  infer_instance
-
 variable {F : Type*} [Group F]
 
 theorem commute_of_four_group_centralizers [Finite F] {X : Subgroup F} (hX : Odd (Nat.card X))
@@ -287,7 +271,7 @@ theorem elementary_involution_commutator_centralizes_odd_normal_core {F : Type*}
   set L := normalClosure (J : Set F) with hLdef
   set R := CFSG.oddCore F with hR
   set θ := QuotientGroup.mk' R with hθ
-  have hRodd : Odd (Nat.card R) := odd_card_oddCore F
+  have hRodd : Odd (Nat.card R) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore F
   have hRL : R ≤ centralizer (L : Set F) :=
     commutator_eq_bot_iff_le_centralizer.mp (hcomm R inferInstance hRodd)
   have hCL : centralizer (L : Set F) = R := by
@@ -316,10 +300,10 @@ theorem elementary_involution_commutator_centralizes_odd_normal_core {F : Type*}
   have hO : (CFSG.oddCore L).map L.subtype = L ⊓ R := by
     apply le_antisymm
     · refine le_inf (map_subtype_le _) ?_
-      have : (CFSG.oddCore L).Characteristic := oddCore_characteristic L
+      have : (CFSG.oddCore L).Characteristic := OddStandard.HigherRank.YamadaG23.lit_oddCore_characteristic L
       refine le_sSup ⟨ConjAct.normal_of_characteristic_of_normal, ?_⟩
       rw [card_subtype]
-      exact odd_card_oddCore L
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L
     · rw [inf_comm, ← subgroupOf_map_subtype]
       apply map_mono
       refine le_sSup ⟨normal_subgroupOf, ?_⟩

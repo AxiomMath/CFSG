@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,22 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni
 
 open Matrix
 open scoped commutatorElement
-
-theorem uScal_central_conj {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G) (x : G) :
-    z * x * z⁻¹ = x := by
-  rw [← Subgroup.mem_center_iff.1 hz x, mul_inv_cancel_right]
-
-theorem uScal_commutator_central_left {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G)
-    (g h : G) : ⁅z * g, h⁆ = ⁅g, h⁆ := by
-  have hzh : ⁅z, h⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hz h).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, hzh, mul_one, uScal_central_conj hz]
-
-theorem uScal_commutator_central_right {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G)
-    (g h : G) : ⁅g, z * h⁆ = ⁅g, h⁆ := by
-  have hgz : ⁅g, z⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hz g)
-  rw [commutatorElement_mul_right_eq_mul_conj, hgz, one_mul, uScal_central_conj hz]
 
 theorem uScal_exists_central_of_conj {K : Type} [Field K] {d : ℕ} (B g : GL (Fin d) K) {c : K}
     (h : (B : Matrix (Fin d) (Fin d) K) * (g : Matrix (Fin d) (Fin d) K) *
@@ -50,7 +36,7 @@ theorem uScal_commute_of_isPerfect {K : Type} [Field K] {d : ℕ} (H : Subgroup 
     have key : B * ⁅g, h⁆ * B⁻¹ = ⁅g, h⁆ := by
       have hmap := map_commutatorElement (MulAut.conj B) g h
       simp only [MulAut.conj_apply] at hmap
-      rw [hmap, hzg, hzh, uScal_commutator_central_left hz, uScal_commutator_central_right hz']
+      rw [hmap, hzg, hzh, commutatorElement_central_mul_left hz, comm_central_mul_right hz']
     calc B * ⁅g, h⁆ = (B * ⁅g, h⁆ * B⁻¹) * B := by group
       _ = ⁅g, h⁆ * B := by rw [key]
   intro g hg

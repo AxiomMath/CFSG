@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzF53Defs
 public import CFSG.Quasithin.EmptyFaithful.S152FinShape
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512DeltaA
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,7 +27,7 @@ theorem not_exists_surj_perm5_perm3 :
       (MonoidHom.ker_eq_bot_iff _).mp h
     have h1 := Nat.card_le_card_of_injective _ hinj
     have h2 := (alternatingGroup (Fin 5)).card_mul_index
-    rw [hA, S152Fin.card_Perm_five] at h2
+    rw [hA, card_perm_five] at h2
     rw [h3] at h1
     omega
   · have hle : alternatingGroup (Fin 5) ≤ f.ker := fun x hx => by
@@ -44,7 +45,7 @@ theorem index_pCoreOf_eq {H : Subgroup G} (hq : Nonempty (OTwoQuot H ≃* Equiv.
     ((pCoreOf 2 H).subgroupOf H).index = 120 := by
   obtain ⟨ι⟩ := hq
   have h := S152Fin.card_OTwoQuot H
-  rw [Nat.card_congr ι.toEquiv, S152Fin.card_Perm_five] at h
+  rw [Nat.card_congr ι.toEquiv, card_perm_five] at h
   exact h.symm
 
 theorem subgroupOf_pCoreOf_le [Finite G] {H U L N : Subgroup G} (hU : IsElemAbelian 2 U)
@@ -64,7 +65,7 @@ theorem not_quotIsoWith_perm3 [Finite G] {H U L N J : Subgroup G} {Y : Type*} [G
   obtain ⟨ι⟩ := hq
   obtain ⟨φ, hφ, hker, -⟩ := h
   have hle : CFSG.Open.pCore 2 ↥H ≤ φ.ker := by
-    rw [hker, ← S152Fin.pCoreOf_subgroupOf]
+    rw [hker, ← subgroupOf_pCoreOf_eq]
     exact subgroupOf_pCoreOf_le hU hs
   let ψ : OTwoQuot H →* Equiv.Perm (Fin 3) := QuotientGroup.lift (CFSG.Open.pCore 2 ↥H) φ hle
   have hψ : Function.Surjective ψ := by
@@ -84,7 +85,7 @@ theorem shape_five [Finite G] {H U L N : Subgroup G}
   · exact (not_quotIsoWith_perm3 hq hU hs h.1).elim
   · refine ⟨?_, h.1, hNorm, h.2⟩
     have hc := S152Fin.QuotIsoWith.card_eq h.1
-    rw [S152Fin.card_Perm_five] at hc
+    rw [card_perm_five] at hc
     have hrel := Subgroup.relIndex_mul_index (subgroupOf_pCoreOf_le hU hs)
     rw [← hc, index_pCoreOf_eq hq] at hrel
     have h1 : ((pCoreOf 2 H).subgroupOf H).relIndex ((cSecIn H L N).subgroupOf H) = 1 := by

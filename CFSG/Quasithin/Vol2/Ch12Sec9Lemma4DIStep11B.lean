@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep11A
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep10B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -62,21 +66,21 @@ theorem DIEnv.N0_ccF_mem (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12_2_
     {k : G} (hk : k ∈ E.N0G) : ccF E.a k ∈ (E.I ⊓ wcSub T L V V₁) ⊔ V₁ := by
   classical
   have hzc : ∀ x ∈ zU128 V V₁, ∀ y ∈ zU128 V V₁, x * y = y * x := fun x hx y hy =>
-    (mem_centerOf_iff'.1 hy).2 x (zU_le_u128 hx)
+    (AGLEmbedding.mem_centerOf_iff_commute.1 hy).2 x (zU_le_u128 hx)
   have hV1Z : V₁ ≤ zU128 V V₁ := V₁_le_zU h1222 h12213 E.hs
   have hIZ := E.hIZ
   have hIV1Z : E.I ⊔ V₁ ≤ zU128 V V₁ := sup_le hIZ hV1Z
   have hcIV1 : ∀ x ∈ E.I ⊔ V₁, ∀ y ∈ E.I ⊔ V₁, x * y = y * x := fun x hx y hy =>
     hzc x (hIV1Z hx) y (hIV1Z hy)
   have hdec : ∀ z ∈ E.I ⊔ V₁, ∃ i ∈ E.I, ∃ v ∈ V₁, z = i * v := fun z hz =>
-    mem_sup_decomp (fun i hi v hv => hzc i (hIZ hi) v (hV1Z hv)) z hz
+    keyRR_mem_sup_of_comm (fun i hi v hv => hzc i (hIZ hi) v (hV1Z hv)) z hz
   have hKZ : ∀ k' ∈ E.N0G, ∀ z ∈ E.I ⊔ V₁, k' * z * k'⁻¹ ∈ E.I ⊔ V₁ := by
     intro k' hk' z hz
     obtain ⟨hk'K0⟩ : Nonempty (k' ∈ k0Sub K₁ D (D.π E.a)) := ⟨E.N0G_le_K0 hk'⟩
     obtain ⟨hk'K1, hk'N, hρ⟩ := mem_k0Sub.1 hk'K0
     obtain ⟨i, hi, v, hv, rfl⟩ := hdec z hz
     have hiI : k' * i * k'⁻¹ ∈ E.I := (Subgroup.mem_normalizer_iff.1 (E.hKI hk'K1) i).1 hi
-    have hvv : k' * v * k'⁻¹ = v := conj_fix_V1 (card_V₁ E.hs) (E.hK₁H hk'K1) hv
+    have hvv : k' * v * k'⁻¹ = v := conj_eq_of_card_two (card_V₁ E.hs) (E.hK₁H hk'K1) hv
     have e : k' * (i * v) * k'⁻¹ = (k' * i * k'⁻¹) * (k' * v * k'⁻¹) := by group
     rw [e, hvv]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hiI) (Subgroup.mem_sup_right hv)
@@ -86,7 +90,7 @@ theorem DIEnv.N0_ccF_mem (E : DIEnv T L V V₁ V₂ K₁ g D) (h1222 : Stmt12_2_
     obtain ⟨hK0, hσ⟩ := E.mem_N0G.1 hk'
     obtain ⟨hk'K1, hk'N, hρ⟩ := mem_k0Sub.1 hK0
     obtain ⟨i, hi, v, hv, rfl⟩ := hdec z hz
-    have hvv : k' * v * k'⁻¹ = v := conj_fix_V1 (card_V₁ E.hs) (E.hK₁H hk'K1) hv
+    have hvv : k' * v * k'⁻¹ = v := conj_eq_of_card_two (card_V₁ E.hs) (E.hK₁H hk'K1) hv
     have hd := E.sigma_one_mem h1222 h12213 h1289 h12810 h12813 F2 F3 hpt hK0 hσ hi
     have e : k' * (i * v) * k'⁻¹ * (i * v)⁻¹ = k' * i * k'⁻¹ * i⁻¹ := by
       calc k' * (i * v) * k'⁻¹ * (i * v)⁻¹ = (k' * i * k'⁻¹) * (k' * v * k'⁻¹) * v⁻¹ * i⁻¹ := by

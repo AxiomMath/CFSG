@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.N143X.WeylMatrix
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -66,7 +67,7 @@ theorem exists_lifted_conf {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} 
     exact Subgroup.mem_center_iff.1 hcen (y : GL ι K)
   have hpk : ¬ p ∣ Nat.card π.ker := by
     rw [hπker]
-    exact not_dvd_card_scalarKernel' M hp hpd hd
+    exact Open.StatedAPI.not_dvd_card_statedScalars_subgroupOf M hp hpd hd
   have hEp : IsPGroup p Ē := IsElementaryAbelian.isPGroup p Ē
   obtain ⟨F₀, hF₀p, hF₀map, hF₀inj, hFnorm⟩ := exists_pSubgroup_lift_normalizer π hπ hker hpk hEp
   let eF₁ : F₀ ≃* Ē := (MonoidHom.ofInjective hF₀inj).trans (MulEquiv.subgroupCongr (by
@@ -120,7 +121,7 @@ theorem exists_lifted_conf {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} 
       simp [eF, MulAut.congr_apply]
     rw [h3]
     exact h2 ⟨_, hle₁ β hβ, rfl⟩
-  have hFel : IsElementaryAbelian p F := isElementaryAbelian_of_equiv eF.symm hE
+  have hFel : IsElementaryAbelian p F := IsElementaryAbelian.of_mulEquiv eF.symm hE
   have hFM : F ≤ M := by
     rintro _ ⟨x, -, rfl⟩
     exact x.2
@@ -132,7 +133,7 @@ theorem exists_lifted_conf {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} 
     exact inf_eq_right.2 hDM
   have eD : D₀ ≃* D :=
     (D₀.equivMapOfInjective M.subtype M.subtype_injective).trans (MulEquiv.subgroupCongr hD₀map)
-  have hD₀el : IsElementaryAbelian p D₀ := isElementaryAbelian_of_equiv eD.symm hDel
+  have hD₀el : IsElementaryAbelian p D₀ := IsElementaryAbelian.of_mulEquiv eD.symm hDel
   have hD₀p : IsPGroup p D₀ := IsElementaryAbelian.isPGroup p D₀
   have hinj : Function.Injective (π.comp D₀.subtype) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

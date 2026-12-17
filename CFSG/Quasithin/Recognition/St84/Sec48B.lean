@@ -14,6 +14,12 @@ public import CFSG.Quasithin.Recognition.St84.Gen.NatSecPre
 public import CFSG.Quasithin.Recognition.St84.Gen.NatSecLines
 public import CFSG.Quasithin.Recognition.St84.Gen.L2SecFinite
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RAutJ2
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -169,7 +175,7 @@ private theorem s48_Zb_card (C : X.Comm48 s r d) :
   have hZb_conj : X.Z b = conjSub (X.τ ^ m) (X.Z 0) := by
     rw [hZbArc, hZ0eqb, harc, pCoreOf_conjSub]
   have hcardZb : Nat.card (X.Z b) = 2 ^ X.n 0 := by
-    rw [hZb_conj, card_conjSub, hcardZ0]
+    rw [hZb_conj, Loc442Q.card_conjSub_eq, hcardZ0]
   have hZb_ne : X.Z b ≠ ⊥ := by
     intro hbot
     rw [hbot] at hcardZb
@@ -288,7 +294,7 @@ private theorem card_quot_Ki0_le :
     have hconjL : conjSub k (X.L i) = X.L i := by
       rw [show conjSub k (X.L i) = Subgroup.map (MulAut.conj k) (X.L i) from rfl]
       exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (hLinorm (X.K_le_Gi i hk))
-    rw [conjSub_inf, conjSub_eq_of_mem (H := X.K) hk, hconjL]
+    rw [conjSub_inf, F7.conjSub_eq_of_mem (H := X.K) hk, hconjL]
   have hK0normal : ((X.Ki 0).subgroupOf X.K).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (hKiNormalK 0)
   let φ : ↥(X.Ki 1) → (↥X.K) ⧸ (X.Ki 0).subgroupOf X.K := fun x =>
@@ -387,7 +393,7 @@ theorem s48_6 (C : X.Comm48 s r d) :
     exact (Subgroup.mem_centralizer_iff.mp hzu) u (Subgroup.mem_inf.mp hu).2
   have hfixKb : ∀ w, Γ.Adj (X.vert 0) w → ∀ x ∈ X.Ki b, x • w = w :=
     (X.fix_nbrs_of_centralizes hc 0 (U := X.Ki b) (P := X.Z b) inf_le_left
-      ((pCoreOf_isPGroup' (X.Gi b)).to_le (X.Z_le_Q b))
+      ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi b)).to_le (X.Z_le_Q b))
       (Or.inl hZb_sup_Q0) hKbZb).1
   have hfirst : X.Ki b ⊓ X.Ki 0 = ⊥ := Ki_inf_Ki_zero_eq_bot_of_fixes hfixKb
   have hb : Even b := by
@@ -520,7 +526,7 @@ private theorem s48_H_eq (C : X.Comm48 s r d)
     (hH : X.ZQ d ≤ X.Q ((d : ℤ) + 2)) : X.ZQ d = X.Z 2 := by
   have hHdef : X.ZQ d = X.Z 1 ⊓ X.Q ((d : ℤ) + 1) := rfl
   have hH2 : IsPGroup 2 (X.ZQ d) :=
-    (pCoreOf_isPGroup' (X.Gi 1)).to_le ((hHdef ▸ inf_le_left).trans (X.Z_le_Q 1))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le ((hHdef ▸ inf_le_left).trans (X.Z_le_Q 1))
   have hKinv : X.K ≤ Subgroup.normalizer (X.ZQ d : Set G) := s48_H_Kinv (X := X) C
   have hHarc := s48_H_arc (X := X) C hH
   have hHpc : X.ZQ d ≤ pCoreOf 2 (X.arcStab (1 - (d : ℤ)) ((1 - (d : ℤ)) + (r : ℤ))) := by
@@ -538,7 +544,7 @@ private theorem s48_H_eq (C : X.Comm48 s r d)
     s48_H_pCore_eq (X := X) C] at h
   exact h
 
-private theorem s48_Z0Z2_bot (C : X.Comm48 s r d)
+public theorem s48_Z0Z2_bot (C : X.Comm48 s r d)
     (hH : X.ZQ d ≤ X.Q ((d : ℤ) + 2)) : X.Z 0 ⊓ X.Z 2 = ⊥ := by
   classical
   obtain ⟨-, h2r, -, hZ0eq, -, -, -, -⟩ := X.s48_2 C
@@ -553,7 +559,7 @@ private theorem s48_Z0Z2_bot (C : X.Comm48 s r d)
     exact_mod_cast h.symm
   by_contra hne
   have hU2 : IsPGroup 2 (X.Z 0 ⊓ X.Z 2 : Subgroup G) :=
-    (pCoreOf_isPGroup' (G := G) (X.Gi 0)).to_le (inf_le_left.trans (X.Z_le_Q 0))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (G := G) (X.Gi 0)).to_le (inf_le_left.trans (X.Z_le_Q 0))
   have hUarc : X.Z 0 ⊓ X.Z 2 ≤ X.arcStab (-((d : ℤ) + 1)) ((d : ℤ) + 3) := by
     refine X.le_arcStab_of_fixSet ?_
     intro j hj
@@ -614,7 +620,7 @@ private theorem s48_Z2_card (C : X.Comm48 s r d)
       intro z hz
       exact X.mem_Gi_of_between (hleft hz) (hright hz) (by omega) (by omega)
     have hZ2p : IsPGroup 2 (X.Z 2 : Subgroup G) :=
-      (pCoreOf_isPGroup' (G := G) (X.Gi 2)).to_le (X.Z_le_Q 2)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (G := G) (X.Gi 2)).to_le (X.Z_le_Q 2)
     exact le_oTwoPrime_of_isPGroup hZ2p hleGi
   exact ⟨hcardZ2, hZ2leL0⟩
 
@@ -931,7 +937,7 @@ private theorem s48_7_Z1_le_C (C : X.Comm48 s r 1)
   have hZ0eq : ⁅X.Z 1, X.Q 0⁆ = X.Z 0 := comm_Z1_Q0 (X := X) C hH
   have hZ0n : X.L 0 ≤ Subgroup.normalizer (X.Z 0 : Set G) := s48_7_Z0_normalized (X := X) C
   have hZ1Gi0 : X.Z 1 ≤ X.Gi 0 := C.hasB.Z_le_Gi (by omega)
-  have hZ1p : IsPGroup 2 (X.Z 1) := (pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1)
+  have hZ1p : IsPGroup 2 (X.Z 1) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1)
   have hZ1L0 : X.Z 1 ≤ X.L 0 := le_oTwoPrime_of_isPGroup hZ1p hZ1Gi0
   intro z hz
   rw [mem_relCent hZ0n]
@@ -1101,7 +1107,7 @@ private theorem s48_7_odd_mem_C (C : X.Comm48 s r 1)
   have hcL : c ∈ X.L 0 := hC0L0 hcC
   have hqL : q ∈ X.L 0 := X.Q_le_L 0 hqQ
   have hqC : q ∈ relCent (X.L 0) (X.Z 0) (X.Q 0) := by
-    have hQ0p : IsPGroup 2 (X.Q 0) := pCoreOf_isPGroup' (X.Gi 0)
+    have hQ0p : IsPGroup 2 (X.Q 0) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hQ0p) ⟨q, hqQ⟩
     have hqord : orderOf q = 2 ^ k := by simpa using hk
     have hC0n : X.L 0 ≤ Subgroup.normalizer
@@ -1199,7 +1205,7 @@ private theorem s48_7_exists_cent (C : X.Comm48 s r 1)
   have : Finite ↥(X.Gi 0) := X.hyp.finite_stab (X.vert 0)
   have : Finite ↥(X.Q 0) := finite_of_le_stabilizer X.hyp (H := X.Q 0) (X.Q_le_Gi 0)
   have hcoprime : Nat.Coprime (Nat.card (Subgroup.zpowers k)) (Nat.card (X.Q 0)) := by
-    obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (pCoreOf_isPGroup' (X.Gi 0) : IsPGroup 2 (X.Q 0))
+    obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0) : IsPGroup 2 (X.Q 0))
     rw [Nat.card_zpowers, hkord, hm]
     exact hodd'.coprime_two_right.pow_right m
   have hamb : ⁅X.Q 0, Subgroup.zpowers k⁆ = ⊥ :=
@@ -1308,7 +1314,7 @@ private theorem conjSub_Z1_le_Q01 (C : X.Comm48 s r d)
   refine le_inf ?_ ?_
   ·
     apply X.le_Q_of_fixes_nbrs (i := 0)
-    · exact F7.isPGroup_conjSub ((pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1))
+    · exact F7.isPGroup_conjSub ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1))
     · intro x hx
       rw [mem_conjSub] at hx
       have hxg : g * (g⁻¹ * x * g) * g⁻¹ ∈ X.Gi 0 :=
@@ -1320,7 +1326,7 @@ private theorem conjSub_Z1_le_Q01 (C : X.Comm48 s r d)
       rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at hxfix
   ·
     apply X.le_Q_of_fixes_nbrs (i := 1)
-    · exact F7.isPGroup_conjSub ((pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1))
+    · exact F7.isPGroup_conjSub ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1))
     · intro x hx
       rw [mem_conjSub] at hx
       refine MulAction.mem_stabilizer_iff.mpr ?_
@@ -1435,7 +1441,7 @@ private theorem isElemAbelian_Vk (C : X.Comm48 s r d)
     rw [mem_conjSub] at ha
     have h := F7.isElemAbelian_conjSub (p := 2) (g := g) hZ1elem
     have ha' : a ∈ conjSub g (X.Z 1) := by rw [mem_conjSub]; exact ha
-    exact (F7.isElemAbelian_iff.mp h).2 a ha'
+    exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp h).2 a ha'
   have hclosure := IsElemAbelian.closure_of_commute (p := 2) hs_comm hs_sq
   rwa [← hV0] at hclosure
 
@@ -1472,7 +1478,7 @@ private theorem Z1_inf_Zneg1 (C : X.Comm48 s r d)
       (by norm_num : Even ((1 : ℤ) - (-1))) d).mp hd1
     simpa using h
   have hU2 : IsPGroup 2 (X.Z 1 ⊓ X.Z (-1) : Subgroup G) :=
-    (pCoreOf_isPGroup' (G := G) (X.Gi 1)).to_le (inf_le_left.trans (X.Z_le_Q 1))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (G := G) (X.Gi 1)).to_le (inf_le_left.trans (X.Z_le_Q 1))
   have hKinv : X.K ≤ Subgroup.normalizer ((X.Z 1 ⊓ X.Z (-1) : Subgroup G) : Set G) := by
     intro k hk
     rw [mem_normalizer_iff_conjSub]
@@ -1513,7 +1519,7 @@ private theorem Z1_inf_Zneg1 (C : X.Comm48 s r d)
   rw [hpc] at hUlePc
   exact hUlePc
 
-private theorem card_Z0 (C : X.Comm48 s r d) :
+public theorem card_Z0 (C : X.Comm48 s r d) :
     Nat.card (X.Z 0) = 2 ^ X.n 0 :=
   (X.s48_2 C).2.2.2.2.1
 
@@ -1525,7 +1531,7 @@ private theorem card_Zneg1 (C : X.Comm48 s r d)
     (hH : X.ZQ d ≤ X.Q ((d : ℤ) + 2)) : Nat.card (X.Z (-1)) = 2 ^ (2 * X.n 0) := by
   have h : X.Z (-1) = conjSub (X.τ ^ (-1 : ℤ)) (X.Z 1) := by
     simpa using X.Z_add (-1) 1
-  rw [h, card_conjSub, card_Z1 (X := X) C hH]
+  rw [h, Loc442Q.card_conjSub_eq, card_Z1 (X := X) C hH]
 
 private theorem card_Z1_sup_Zneg1 (C : X.Comm48 s r d)
     (hH : X.ZQ d ≤ X.Q ((d : ℤ) + 2)) :
@@ -1856,7 +1862,7 @@ private theorem Z0_le_Co (C : X.Comm48 s r d) : X.Z 0 ≤ X.Co := by
 
 private theorem L0_le_normalizer_Co :
     X.L 0 ≤ Subgroup.normalizer (X.Co : Set G) :=
-  CFSG.Quasithin.F7.le_normalizer_inf (X.L_le_normalizer_Vk 0)
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (X.L_le_normalizer_Vk 0)
     (CFSG.Quasithin.B6.le_normalizer_centralizer (le_normalizer_oTwoRes (X.L 0)))
 
 private theorem Vk_le_normalizer_Co (C : X.Comm48 s r d)
@@ -1898,7 +1904,7 @@ private theorem oTwoRes_sup_pCoreOf_L0 (C : X.Comm48 s r d) :
   have hpc : Subgroup.map (X.L 0).subtype
       (pCoreOf 2 (⊤ : Subgroup ↥(X.L 0))) = pCoreOf 2 (X.L 0) := by
     rw [← Subgroup.subgroupOf_self (H := X.L 0)]
-    exact CFSG.Quasithin.H13.map_pCoreOf_subgroupOf (le_refl (X.L 0))
+    exact H13.L14331.map_pCoreOf_subgroupOf' (le_refl (X.L 0))
   rw [ho2, hpc] at hmap
   exact hmap
 
@@ -1930,7 +1936,7 @@ private theorem K_le_normalizer_Vk (C : X.Comm48 s r d) :
 
 private theorem K_le_normalizer_Co (C : X.Comm48 s r d) :
     X.K ≤ Subgroup.normalizer (X.Co : Set G) :=
-  CFSG.Quasithin.F7.le_normalizer_inf (K_le_normalizer_Vk (X := X) C)
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (K_le_normalizer_Vk (X := X) C)
     (CFSG.Quasithin.B6.le_normalizer_centralizer (K_le_normalizer_oTwoRes (X := X)))
 
 private theorem Z0_le_Zneg1 (C : X.Comm48 s r d)
@@ -1974,7 +1980,7 @@ private theorem R_le_Vk_pred (C : X.Comm48 s r d)
     (X.hasB_iff_of_even (i := -1) (j := 1) (by norm_num) d).mpr C.hasB
   have hZmG : X.Z (-1) ≤ X.Gi ((d : ℤ) - 1) := hdneg.Z_le_Gi (by omega)
   have hZm2 : IsPGroup 2 (X.Z (-1) : Subgroup G) :=
-    (pCoreOf_isPGroup' (G := G) (X.Gi (-1))).to_le (X.Z_le_Q (-1))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (G := G) (X.Gi (-1))).to_le (X.Z_le_Q (-1))
   have hZmL : X.Z (-1) ≤ X.L ((d : ℤ) - 1) :=
     le_oTwoPrime_of_isPGroup hZm2 hZmG
   exact (Subgroup.commutator_mono hZmL (Zb_le_Vk_pred (X := X) C hH)).trans
@@ -2066,8 +2072,8 @@ private theorem relIndex_sup_R_le_two_pow (C : X.Comm48 s r d)
   have hrelEq : (X.Z 1 ⊔ X.R48 d).relIndex (X.Vk 0) =
       (X.Z 1 ⊔ X.R48 d).relIndex (X.Z (-1)) := by
     rw [hVsup, sup_comm ((X.Z 1 ⊔ X.R48 d)) (X.Z (-1))]
-    exact CFSG.Quasithin.Vol2.Ch11.SecD.O8H.relIndex_sup_eq
-      (A := X.Z (-1)) (B := X.Z 1 ⊔ X.R48 d) hcomm
+    exact relIndex_sup_right_of_le_normalizer
+      (A := X.Z (-1)) (D := X.Z 1 ⊔ X.R48 d) hcomm
   have hZ0leA : X.Z 0 ≤ X.Z 1 ⊔ X.R48 d := (X.s48_1 C).1.trans le_sup_left
   have hZ0leB : X.Z 0 ≤ X.Z (-1) := Z0_le_Zneg1 (X := X) C hH
   have hZ0le : X.Z 0 ≤ (X.Z 1 ⊔ X.R48 d) ⊓ X.Z (-1) := le_inf hZ0leA hZ0leB
@@ -2116,42 +2122,6 @@ private theorem K_le_normalizer_edgeSylow (i : ℤ) :
   exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2
     (X.Gi i ⊓ X.Gi (i + 1)))
     (Subgroup.mem_inf.mpr ⟨X.K_le_Gi i hk, X.K_le_Gi (i + 1) hk⟩)
-
-private theorem conjSub_reflection_arcStab {i a : ℤ} {t : G}
-    (href : ∀ m : ℤ, t • X.vert (i + m) = X.vert (i - m)) :
-    conjSub t (X.arcStab a (a + 1)) = X.arcStab (2 * i - a - 1) (2 * i - a) := by
-  unfold Setup.arcStab
-  rw [conjSub_fixSet]
-  congr 1
-  ext v
-  rw [Set.mem_smul_set]
-  constructor
-  · rintro ⟨w, ⟨j, hj, rfl⟩, rfl⟩
-    refine ⟨i + (i - j), ?_, ?_⟩
-    · rw [Set.mem_Icc] at hj ⊢
-      omega
-    · have h := href (j - i)
-      rw [show i + (j - i) = j by ring, show i - (j - i) = 2 * i - j by ring] at h
-      rw [h]
-      congr 1
-      ring
-  · rintro ⟨j, hj, rfl⟩
-    refine ⟨X.vert (i + (i - j)), ⟨i + (i - j), ?_, rfl⟩, ?_⟩
-    · rw [Set.mem_Icc] at hj ⊢
-      omega
-    · have h := href (i - j)
-      simpa [show i + (i - j) = 2 * i - j by ring,
-        show i - (i - j) = j by ring] using h
-
-private theorem conjSub_reflection_edgeSylow {i : ℤ} {t : G}
-    (href : ∀ m : ℤ, t • X.vert (i + m) = X.vert (i - m)) :
-    conjSub t (X.edgeSylow (i - 1)) = X.edgeSylow i := by
-  have h1 : X.edgeSylow (i - 1) = pCoreOf 2 (X.arcStab (i - 1) ((i - 1) + 1)) := by
-    rw [X.arcStab_eq_inf (by omega)]
-  have h2 : X.edgeSylow i = pCoreOf 2 (X.arcStab i (i + 1)) := by
-    rw [X.arcStab_eq_inf (by omega)]
-  rw [h1, h2, ← pCoreOf_conjSub, conjSub_reflection_arcStab (X := X) (a := i - 1) href]
-  congr 1; ring
 
 private theorem relIndex_relCent_edgeSylow_neg_one_le_two_pow (C : X.Comm48 s r d) (hH : X.ZQ d ≤ X.Q ((d : ℤ) + 2)) :
     (relCent (X.Vk 0) X.Co (X.edgeSylow (-1))).relIndex (X.Vk 0) ≤ 2 ^ X.n 0 := by
@@ -2277,7 +2247,7 @@ private theorem not_Z_one_le_Co (C : X.Comm48 s r d)
       (Subgroup.centralizer_le_normalizer _)
   have hQ0N : X.Q 0 ≤ Subgroup.normalizer (X.Z 1 : Set G) := by
     have hQ0L1 : X.Q 0 ≤ X.L 1 :=
-      le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 0))
+      le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0))
         ((X.Q_le_Gi_adj 0).trans inf_le_right)
     exact hQ0L1.trans (fun l hl => Subgroup.mem_normalizer_iff_map_conj_eq.mpr
       (X.Z_normal 1 l (X.L_le_Gi 1 hl)))
@@ -2285,7 +2255,7 @@ private theorem not_Z_one_le_Co (C : X.Comm48 s r d)
     rw [← oTwoRes_sup_pCoreOf_L0 (X := X) C]
     exact sup_le hO2N (by rwa [pCoreOf_L0_eq (X := X)])
   have hZ1leL0 : X.Z 1 ≤ X.L 0 :=
-    (X.Z_le_Q 1).trans (le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1))
+    (X.Z_le_Q 1).trans (le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1))
       ((X.Q_le_Gi_adj 1).trans inf_le_left))
   have hZ1leL1 : X.Z 1 ≤ X.L 1 :=
     (X.Z_le_Q 1).trans (X.Q_le_L 1)
@@ -2412,7 +2382,7 @@ private theorem Co_relIndex_Vk (C : X.Comm48 s r d)
   have hLZ : X.L 0 ≤ Subgroup.normalizer (X.Co : Set G) :=
     L0_le_normalizer_Co
   have hE : IsPGroup 2 (X.Vk 0) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le
       ((Vk_zero_le_Q01 (X := X) C hH).trans inf_le_left)
   have hcore : ⁅X.Vk 0, pCoreOf 2 (X.L 0)⁆ ≤ X.Co := by
     rw [pCoreOf_L0_eq (X := X)]
@@ -2791,7 +2761,7 @@ private theorem Co_eq_Z0 (C : X.Comm48 s r d)
     have h : (r : ℤ) = ((2 * (d + 1) : ℕ) : ℤ) := by exact_mod_cast h2r.symm
     simpa using h
   have hE : IsPGroup 2 (X.Vk 0) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le ((Vk_zero_le_Q01 (X := X) C hH).trans inf_le_left)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le ((Vk_zero_le_Q01 (X := X) C hH).trans inf_le_left)
   have hCo2 : IsPGroup 2 (X.Co : Subgroup G) := hE.to_le inf_le_left
   have hCleRZ := Co_le_R_sup_Z_one (X := X) C hH
   have hZ1arc := Z_one_le_arcStab_zero_succ (X := X) C
@@ -2983,7 +2953,7 @@ theorem s48_9 (C : X.Comm48 s r d)
   have hRne := R48_ne_bot (X := X) C hH
   have hRfix := R48_le_arcStab (X := X) C hH
   have hR2 : IsPGroup 2 (X.R48 d : Subgroup G) :=
-    ((pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1)).to_le hRle
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1)).to_le hRle
   have hcast : ((3 * (d - 1) : ℕ) : ℤ) = 3 * ((d : ℤ) - 1) := by
     rw [Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ d)]
     norm_num

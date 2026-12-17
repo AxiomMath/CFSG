@@ -198,18 +198,6 @@ private theorem mul_diagonal_comm_of_blockDiag {d : ℕ} {K : Type} [Field K] {t
   · rw [hij, mul_comm]
   · rw [hbd i j hij, mul_zero, zero_mul]
 
-private theorem entry_eq_zero_of_commute_diagonal {d : ℕ} {K : Type} [Field K] {t : Fin d → K}
-    {M : Matrix (Fin d) (Fin d) K} (h : M * diagonal t = diagonal t * M) {i j : Fin d}
-    (hij : t i ≠ t j) : M i j = 0 := by
-  have h1 := congrFun (congrFun h i) j
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at h1
-  have h2 : M i j * (t j - t i) = 0 := by
-    rw [mul_sub, h1]
-    ring
-  rcases mul_eq_zero.mp h2 with h3 | h3
-  · exact h3
-  · exact absurd (sub_eq_zero.mp h3).symm hij
-
 private theorem mem_ggFix_iff_blockDiag {d n : ℕ} {K : Type} [Field K] {t : Fin d → K}
     (ht : ∀ i, t i ≠ 0) {δ : MulAut ↥(unitarySU 2 n K d)}
     (hδ : ∀ s : ↥(unitarySU 2 n K d),
@@ -284,7 +272,7 @@ private theorem blockDiag_det_one_mem_iSup {d n : ℕ} {K : Type} [Field K] [Dec
         exact hcsupp i j (Or.inl (by simp))
       rw [hc1]
       exact (⨆ i₀ : Fin d, TableBUE.blockSU (K := K) (n := n) (cls t i₀)).one_mem
-    · obtain ⟨r, hrS⟩ := Finset.nonempty_iff_ne_empty.mpr hS
+    · obtain ⟨r, hrS⟩ := Finset.ne_empty_iff_nonempty.mp hS
       let M : Matrix (Fin d) (Fin d) K := ((c : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
       have hKconst : ∀ i ∈ cls t r, ∀ j ∈ cls t r, t i = t j :=
         fun i hi j hj => cls_const (t := t) r hi hj
@@ -540,5 +528,32 @@ theorem ggFix_diag_block_structure
       have hgiM := (mem_ggFix_iff_blockDiag ht hδ g⁻¹).mp ((ggFix δ).inv_mem hg)
       have hhiM := (mem_ggFix_iff_blockDiag ht hδ h⁻¹).mp ((ggFix δ).inv_mem hh)
       exact blockRes_det_commutator_eq_one i₀ hgM hhM hgiM hhiM
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+
+public theorem ker_le_center {d n : ℕ} {K : Type} [Field K] {L' : Type} [Group L']
+    {φ : ↥(unitarySU 2 n K d) →* L'} (hφ : UnitTB.Model φ) :
+    φ.ker ≤ Subgroup.center ↥(unitarySU 2 n K d) := by
+  intro g hg
+  obtain ⟨c, hc⟩ := hφ.ker g hg
+  have hcomm : ∀ M : Matrix (Fin d) (Fin d) K,
+      diagonal (fun _ => c) * M = M * diagonal (fun _ => c) := by
+    intro M
+    show Matrix.scalar (Fin d) c * M = M * Matrix.scalar (Fin d) c
+    exact Matrix.scalar_comm c (fun r' => mul_comm c r') M
+  rw [Subgroup.mem_center_iff]
+  intro h
+  apply Subtype.ext
+  apply Units.ext
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul, hc]
+  first
+    | exact (hcomm _).symm
 
 end CFSG.StandardType

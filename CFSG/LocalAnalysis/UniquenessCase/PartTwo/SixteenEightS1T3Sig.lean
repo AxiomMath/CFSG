@@ -177,7 +177,7 @@ private theorem s16t3_pRank_le_M_of_exists_cover (h : S16gRowCtx D V₀ V L hV)
     exact h.symm
   have hKnc : ¬ IsMulCommutative ↥(lBar V₀ V hV L) := by
     intro hc
-    exact CFSG.LocalAnalysis.GLTheoremA.SFM12.not_all_commute_of_quasisimple h.quasi
+    exact GLTheoremA.S11.y10xD_not_comm h.quasi
       (fun a b => hc.is_comm.comm a b)
   have hcenterK : Subgroup.center ↥(lBar V₀ V hV L) = ⊥ :=
     TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hKnc

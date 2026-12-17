@@ -11,28 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-theorem oddInv_not_isConj {G : Type} [Group G] {a z : G} (hT : TableVFacts a z) :
-    ¬ IsConj a z := by
-  intro hac
-  obtain ⟨c, hc⟩ := (hT.partition.orbit 0).nonempty
-  have hc' : c ∈ orb2A a a := hc
-  exact Set.disjoint_left.mp (hT.partition.disjoint 0 1 (by decide)) hc
-    ⟨hc'.1, hac.symm.trans hc'.2⟩
-
-theorem oddInv_sq_eq_one {G : Type} [Group G] {a z x : G} (h : IsF5Type a z)
-    (hx : IsConj a x) : x ^ 2 = 1 := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp hx
-  rw [← hc, conj_pow, ← h.orderOf_a, pow_orderOf_eq_one]
-  simp
-
-theorem oddInv_barOf_sq_eq_one {G : Type} [Group G] {z c : G} (hcz : c ∈ Gx z)
-    (hc2 : c ^ 2 = 1) : (barOf z ⟨c, hcz⟩) ^ 2 = 1 := by
-  have hc' : (⟨c, hcz⟩ : ↥(Gx z)) ^ 2 = 1 := by
-    apply Subtype.ext
-    simpa using hc2
-  change (QuotientGroup.mk (⟨c, hcz⟩ : ↥(Gx z))) ^ 2 = 1
-  rw [← QuotientGroup.mk_pow, hc', QuotientGroup.mk_one]
-
 theorem oddInv_orderOf_barOf {G : Type} [Group G] [Finite G] {z : G} (σ : ↥(Gx z))
     (hodd : Odd (orderOf (σ : G))) : orderOf (barOf z σ) = orderOf (σ : G) := by
   have hdvd : orderOf (barOf z σ) ∣ orderOf (σ : G) := by
@@ -85,7 +63,7 @@ theorem oddInv_step_one {G : Type} [Group G] [Finite G] {a z x : G} (h : IsF5Typ
     have h2 : a⁻¹ * (a * z) = a⁻¹ * 1 := by rw [h1]
     rw [← mul_assoc, inv_mul_cancel, one_mul, mul_one] at h2
     have hza : z = a := by rw [h2, ha_inv]
-    exact oddInv_not_isConj hT5 (hza.symm ▸ IsConj.refl a)
+    exact sixA_not_isConj hT5 (hza.symm ▸ IsConj.refl a)
   have haz_ord : orderOf (a * z) = 2 := orderOf_eq_prime haz2 haz_ne
   have hz_memGxy : z ∈ Gxy a x := by
     rw [mem_Gxy]

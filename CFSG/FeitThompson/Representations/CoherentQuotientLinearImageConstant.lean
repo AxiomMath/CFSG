@@ -6,6 +6,7 @@ public import CFSG.FeitThompson.Representations.InductionIntegerIsometryTISuppor
 public import CFSG.FeitThompson.Representations.TIDadeMapEqualsInduction
 import Mathlib.Combinatorics.Matroid.Init
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
 
 public section
 
@@ -52,7 +53,7 @@ theorem isTIWithNormalizer_puncturedAmbient (hK : K ≠ ⊥)
   disjoint_conj_image g hg := by
     have hg' : g⁻¹ ∉ L := fun h => hg (by simpa using inv_mem h)
     refine (Set.disjoint_iff_inter_eq_empty.2 (hdisj g⁻¹ hg')).mono_right (le_of_eq ?_)
-    exact (Set.image_congr' fun x => by simp).symm
+    exact (Set.image_congr' rfl fun x => by simp).symm
 
 theorem exists_one_le_coprime_modEq {p a N : ℕ} (hp : p.Prime) (ha : ¬ p ∣ a) (hN : N ≠ 0) :
     ∃ k : ℕ, 1 ≤ k ∧ k.Coprime N ∧ k ≡ a [MOD p] := by
@@ -98,14 +99,6 @@ theorem exists_pow_eq_of_prime_card {X : Type*} [Group X] {Z : Subgroup X} {p : 
   rw [pow_mul, hp1, one_pow] at haz
   exact hz1 haz.symm
 
-theorem apply_eq_zero_of_mem_span {X : Type*} {S : Set (X → ℂ)} {x : X}
-    (h : ∀ s ∈ S, s x = 0) {f : X → ℂ} (hf : f ∈ Submodule.span ℤ S) : f x = 0 := by
-  induction hf using Submodule.span_induction with
-  | mem s hs => exact h s hs
-  | zero => rfl
-  | add a b _ _ ha hb => simp [ha, hb]
-  | smul c a _ ha => simp [ha]
-
 theorem isClassFun_of_mem_span {X : Type*} [Monoid X] {S : Set (X → ℂ)}
     (h : ∀ s ∈ S, IsClassFun s) {f : X → ℂ} (hf : f ∈ Submodule.span ℤ S) : IsClassFun f :=
   mem_classFunctions.1 (Submodule.span_le.2 (fun s hs => mem_classFunctions.2 (h s hs)) hf)
@@ -126,7 +119,7 @@ theorem mem_dadeZDomain_of_mem_charSpanZero (hYIrr : indFamLinear K ⊆ Irr ↥L
     fun x hx => ?_⟩
   rw [mem_puncturedAmbient_iff, not_and_or, not_not] at hx
   rcases hx with hxK | hx1
-  · exact apply_eq_zero_of_mem_span
+  · exact apply_eq_zero_of_mem_span_int
       (fun s hs => eq_zero_of_mem_indFamLinear_of_notMem K hs hxK) hspan
   · rw [hx1, hf1]
 

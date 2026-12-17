@@ -25,7 +25,7 @@ theorem kFCensus46Five_RuJ4 :
       Nonempty (Q ≃* NativeSporadic.Carrier .J4)) := by
   intro Q Lb _ _ _ c a I X f hQ hD
   exfalso
-  have hE := Sec4.Ronan148S.isElementaryAbelian_of_isElemAbelian (census_abar_isElemAbelian hD)
+  have hE := StandardType.ggIsElementaryAbelian (census_abar_isElemAbelian hD)
   rcases hQ with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · exact census_false_of_automizer hD
       (Sec4.Ronan148S.ru_automizer_all ⟨e⟩ _ hE (census_card_abar hD))

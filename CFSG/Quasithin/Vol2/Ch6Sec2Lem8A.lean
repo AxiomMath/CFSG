@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5
+import CFSG.Shared.Quasithin.Background.E3Defs
+import CFSG.Shared.Quasithin.Background.F7Basic
 
 public section
 
@@ -10,28 +12,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
-
-omit [Finite G] in
-theorem conjSub_eq_conjSubgroup_ch62 (g : G) (X : Subgroup G) :
-    conjSub g X = conjSubgroup X g⁻¹ := by
-  ext x
-  rw [mem_conjSub, mem_conjSubgroup_iff, inv_inv]
-
-omit [Finite G] in
-theorem conjSubgroup_eq_conjSub_ch62 (X : Subgroup G) (g : G) :
-    conjSubgroup X g = conjSub g⁻¹ X := by
-  rw [conjSub_eq_conjSubgroup_ch62, inv_inv]
-
-omit [Finite G] in
-theorem relIndex_conjSub_ch62 (k : G) (Y X : Subgroup G) :
-    (conjSub k Y).relIndex (conjSub k X) = Y.relIndex X :=
-  Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj k).injective
-
-omit [Finite G] in
-theorem mQuot_conjSub_ch62 (k : G) (X Y : Subgroup G) :
-    mQuot (conjSub k X) (conjSub k Y) = mQuot X Y := by
-  unfold mQuot
-  rw [relIndex_conjSub_ch62]
 
 omit [Finite G] in
 theorem conjSub_inf_centralizer_singleton_ch62 (g x : G) (X : Subgroup G) :
@@ -58,7 +38,7 @@ variable (h : Hyp6Sec2 G T M L V)
 include h
 
 theorem card_conjSub_V (g : G) : Nat.card (conjSub g V) = 16 := by
-  rw [CosetGeom.card_conjSub, h.natural.card_eq]
+  rw [Loc442Q.card_conjSub_eq, h.natural.card_eq]
   norm_num
 
 theorem card_fix_le_four (h432 : Stmt4_3_2) {x : G} (hxN : x ∈ Subgroup.normalizer (V : Set G))
@@ -84,7 +64,7 @@ theorem card_fix_conj_le_four (h432 : Stmt4_3_2) (g : G) {x : G}
   have h2 := conjSub_inf_centralizer_singleton_ch62 g (g⁻¹ * x * g) V
   have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
   rw [e] at h2
-  rw [← h2, CosetGeom.card_conjSub]
+  rw [← h2, Loc442Q.card_conjSub_eq]
   exact h1
 
 theorem centralizer_le_normalizer_of_relIndex_le_two (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
@@ -93,7 +73,7 @@ theorem centralizer_le_normalizer_of_relIndex_le_two (h331 : Stmt3_3_1) (h432 : 
     Subgroup.centralizer (Y : Set G) ≤ Subgroup.normalizer (V : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro c hc
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
   have hpow := relIndex_eq_two_pow hV2 Y
   have hcases : Y.relIndex V = 1 ∨ Y.relIndex V = 2 := by
     rw [hpow] at hY ⊢
@@ -142,7 +122,7 @@ theorem centralizer_le_normalizer_conj (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h6
 
 theorem commutator_conj_eq_bot (h432 : Stmt4_3_2) (h627 : Stmt6_2_7) {x : G}
     (hx : conjSub x V ≤ Subgroup.normalizer (V : Set G)) : ⁅conjSub x V, V⁆ = ⊥ := by
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
   have hW := (h627 G T M L V h).1
   have hP : conjSub x V ≤ ch6MV M V := le_inf (hx.trans (h.normalizer_V_le h432)) hx
   obtain ⟨m, hm, hPT⟩ := h.toHyp611.exists_conj_sylow hP (hV2.map _)
@@ -156,13 +136,13 @@ theorem commutator_conj_eq_bot (h432 : Stmt4_3_2) (h627 : Stmt6_2_7) {x : G}
   have h3 : conjSub (m⁻¹ * x) V ≤ Subgroup.centralizer (V : Set G) := by
     have hmem : conjSub (m⁻¹ * x) V ∈ gammaSet V 0 T := by
       refine ⟨h1, (m⁻¹ * x)⁻¹, ?_, ?_⟩
-      · rw [conjSub_eq_conjSubgroup_ch62]
-      · rw [conjSub_eq_conjSubgroup_ch62, mQuot_self]
+      · rw [Vol2.Ch11.SecG.conjSub_eq_conjSubgroup]
+      · rw [Vol2.Ch11.SecG.conjSub_eq_conjSubgroup, mQuot_self]
     exact ((le_wClos hmem).trans hW).trans inf_le_right
   have h4 : conjSub x V ≤ Subgroup.centralizer (V : Set G) := by
     have h5 := conjSub_mono m h3
     rw [← conjSub_mul, mul_inv_cancel_left, ← CFSG.Quasithin.conjSub_centralizer,
-      conjSub_eq_of_mem_normalizer' hmV] at h5
+      zl_conjSub_eq hmV] at h5
     exact h5
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr h4
 
@@ -218,7 +198,7 @@ theorem exists_conj_fieldType_ch62 {U : Subgroup G} (hUV : U ≤ V) (hm : mQuot 
       ¬ Subgroup.centralizer (conjSubgroup U m : Set G) ≤ Subgroup.normalizer (V : Set G) ∧
       IsSylowIn 2 (T ⊓ Subgroup.normalizer (conjSubgroup U m : Set G))
         (M ⊓ Subgroup.normalizer (conjSubgroup U m : Set G)) := by
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
   have hU1 : U ≠ ⊥ := by
     intro h0
     have h1 := card_eq_two_pow_mul hV2 hUV
@@ -262,8 +242,8 @@ theorem relIndex_le_two_of_fieldType (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615
       Subgroup.normalizer (V : Set G) := by
     have h1 := conjSub_mono m⁻¹ hP
     rw [conjSub_inf, ← CFSG.Quasithin.conjSub_centralizer, ← CFSG.Quasithin.conjSub_normalizer,
-      conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ hmV)] at h1
-    rwa [hU', conjSubgroup_eq_conjSub_ch62]
+      zl_conjSub_eq (Subgroup.inv_mem _ hmV)] at h1
+    rwa [hU', S126L26.conjSubgroup_eq]
   obtain ⟨c, hc, hPc⟩ := F7.isSylowTwoOf_exists_conj_le hRsyl' hP' (hP2.map _)
   have hcV : c ∈ Subgroup.normalizer (V : Set G) := hc.2
   have hR2 : (Subgroup.centralizer (V : Set G)).relIndex R ≤ 2 := by
@@ -288,7 +268,7 @@ theorem relIndex_le_two_of_fieldType (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615
     have e : (Subgroup.centralizer (V : Set G)).map (MulAut.conj (c⁻¹ * m⁻¹)).toMonoidHom =
         Subgroup.centralizer (V : Set G) := by
       change conjSub (c⁻¹ * m⁻¹) (Subgroup.centralizer (V : Set G)) = _
-      rw [← CFSG.Quasithin.conjSub_centralizer, conjSub_eq_of_mem_normalizer' hk]
+      rw [← CFSG.Quasithin.conjSub_centralizer, zl_conjSub_eq hk]
     change (Subgroup.centralizer (V : Set G)).relIndex
       ((P).map (MulAut.conj (c⁻¹ * m⁻¹)).toMonoidHom) = _
     calc (Subgroup.centralizer (V : Set G)).relIndex
@@ -332,7 +312,7 @@ theorem relIndex_le_two_of_fieldType_conj (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
       ← CFSG.Quasithin.conjSub_normalizer, hgV] at this
   have h1 := h.relIndex_le_two_of_fieldType h331 h432 h615 h6110 hE612 hUV' hm' hH' hP'
     (hP2.map _)
-  rw [← relIndex_conjSub_ch62 g⁻¹, ← CFSG.Quasithin.conjSub_centralizer, hgV]
+  rw [← S152Fin.relIndex_conjSub g⁻¹, ← CFSG.Quasithin.conjSub_centralizer, hgV]
   exact h1
 
 end Hyp6Sec2

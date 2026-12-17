@@ -21,14 +21,6 @@ open scoped Matrix
 
 section RangeDescent
 
-theorem statedSpMap_comp' {K L M : Type} [Field K] [Field L] [Field M]
-    (g : L →+* M) (f : K →+* L) (n : ℕ) (x : ↥(StatedSp n K)) :
-    statedSpMap g n (statedSpMap f n x) = statedSpMap (g.comp f) n x := by
-  apply Subtype.ext
-  simp only [coe_statedSpMap]
-  exact congrArg (fun h : GL (Fin n ⊕ Fin n) K →* GL (Fin n ⊕ Fin n) M => h x)
-    (Matrix.GeneralLinearGroup.map_comp (n := Fin n ⊕ Fin n) f g).symm
-
 theorem statedSpMap_range_eq_eqLocus {K Ω : Type} [Field K] [Finite K] [Field Ω] [Algebra K Ω]
     (Fr : Ω →+* Ω) (hFr : ∀ c, Fr c = c ^ Nat.card K) (n : ℕ) :
     (statedSpMap (algebraMap K Ω) n).range =
@@ -37,7 +29,7 @@ theorem statedSpMap_range_eq_eqLocus {K Ω : Type} [Field K] [Finite K] [Field �
   · rintro x ⟨g, rfl⟩
     change statedSpMap Fr n (statedSpMap (algebraMap K Ω) n g) =
       statedSpMap (algebraMap K Ω) n g
-    rw [statedSpMap_comp', frobenius_comp_algebraMap Fr hFr]
+    rw [C3Algebraic.statedSpMap_comp, frobenius_comp_algebraMap Fr hFr]
   · intro g hg
     classical
     change statedSpMap Fr n g = g at hg

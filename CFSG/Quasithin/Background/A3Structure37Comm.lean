@@ -2,6 +2,7 @@ module
 
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Background.A3ComponentsQuotient
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 
@@ -14,24 +15,9 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem oddCore_eq_pPrimeCore_two (G : Type*) [Group G] :
-    CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (CFSG.oddCore_eq_piCore G).trans (CFSG.pPrimeCore_eq_piCore G 2).symm
-
-theorem odd_card_oddCore (G : Type*) [Group G] [Finite G] :
-    Odd (Nat.card (CFSG.oddCore G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_pPrimeCore_two]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 instance oddCore_characteristic (G : Type*) [Group G] : (CFSG.oddCore G).Characteristic := by
-  rw [oddCore_eq_pPrimeCore_two]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   infer_instance
-
-theorem isSolvable_oddCore (G : Type*) [Group G] [Finite G] :
-    Group.IsSolvable (CFSG.oddCore G) :=
-  CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_oddCore G)
 
 @[expose] def oddCoreOf (H : Subgroup G) : Subgroup G := (CFSG.oddCore ↥H).map H.subtype
 
@@ -42,7 +28,7 @@ theorem oddCoreOf_le (H : Subgroup G) : oddCoreOf H ≤ H := by
 theorem odd_card_oddCoreOf [Finite G] (H : Subgroup G) : Odd (Nat.card (oddCoreOf H)) := by
   unfold oddCoreOf
   rw [Subgroup.card_map_of_injective H.subtype_injective]
-  exact odd_card_oddCore _
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
 
 theorem le_oddCoreOf {N M : Subgroup G} (hNM : N ≤ M) (hN : (N.subgroupOf M).Normal)
     (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf M := by
@@ -104,7 +90,7 @@ theorem ker_oddCore_comp_subtype {L : Subgroup G} (hL : L ∈ cComp (⊤ : Subgr
         intro x y h
         have h' := congrArg (fun z : ↥(CFSG.oddCore G) => (z : G)) h
         exact Subtype.ext (Subtype.ext h')
-      exact Odd.of_dvd_nat (odd_card_oddCore G) (Subgroup.card_dvd_of_injective f hf)
+      exact Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G) (Subgroup.card_dvd_of_injective f hf)
     exact (le_sSup ⟨hN, hodd⟩ : (CFSG.oddCore G).subgroupOf L ≤ CFSG.oddCore ↥L) ha
   · intro ha
     exact oddCoreOf_le_oddCore (subnormal_of_mem_cComp hL) ⟨a, ha, rfl⟩
@@ -114,11 +100,11 @@ theorem isComponent_map_oddCore {L : Subgroup G} (hL : L ∈ cComp (⊤ : Subgro
     CFSG.IsComponent (L.map (QuotientGroup.mk' (CFSG.oddCore G))) := by
   have hsolv : Group.IsSolvable (QuotientGroup.mk' (CFSG.oddCore G)).ker := by
     rw [QuotientGroup.ker_mk']
-    exact isSolvable_oddCore G
+    exact A312.oddCore_isSolvable G
   have hLπ : L.map (QuotientGroup.mk' (CFSG.oddCore G)) ∈
       cComp (⊤ : Subgroup (G ⧸ CFSG.oddCore G)) :=
     map_mem_cComp_top _ (QuotientGroup.mk'_surjective _) hsolv hL
-  refine ⟨?_, A3.subnormal_top_iff.1 (subnormal_of_mem_cComp hLπ)⟩
+  refine ⟨?_, IsSubnormal.top_iff.1 (subnormal_of_mem_cComp hLπ)⟩
   let f : ↥L →* G ⧸ CFSG.oddCore G := (QuotientGroup.mk' (CFSG.oddCore G)).comp L.subtype
   have hker : f.ker = CFSG.oddCore ↥L := ker_oddCore_comp_subtype hL
   have hrange : f.range = L.map (QuotientGroup.mk' (CFSG.oddCore G)) := by
@@ -135,7 +121,7 @@ theorem commutator_le_oddCoreOf {A B : Subgroup G} (hA : A ∈ cComp (⊤ : Subg
     (hnorm : B ≤ Subgroup.normalizer (A : Set G)) : ⁅A, B⁆ ≤ oddCoreOf A := by
   have hsolv : Group.IsSolvable (QuotientGroup.mk' (CFSG.oddCore G)).ker := by
     rw [QuotientGroup.ker_mk']
-    exact isSolvable_oddCore G
+    exact A312.oddCore_isSolvable G
   have hKA := isComponent_map_oddCore hA hAq
   have hKB := isComponent_map_oddCore hB hBq
   have hne : A.map (QuotientGroup.mk' (CFSG.oddCore G)) ≠
@@ -163,7 +149,7 @@ theorem commutator_le_oddCoreOf {A B : Subgroup G} (hA : A ∈ cComp (⊤ : Subg
       intro h m hh hm
       exact ⟨A.mul_mem (A.mul_mem hm hh.1) (A.inv_mem hm),
         (inferInstance : (CFSG.oddCore G).Normal).conj_mem h hh.2 m⟩
-    · exact Odd.of_dvd_nat (odd_card_oddCore G) (Subgroup.card_dvd_of_le inf_le_right)
+    · exact Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G) (Subgroup.card_dvd_of_le inf_le_right)
   exact fun x hx => hinf ⟨hle hx, hker hx⟩
 
 end Quotient

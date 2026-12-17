@@ -4,17 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinAut
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporBasic
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedStdSporadic
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HarrisLitKGField
 
 public section
 
 namespace CFSG.ComponentClassification.HarrisLit.Hin
 
 open CFSG Subgroup RestrictedStd RestrictedStd.Spor
-
-theorem fixSub_eq_fixedPoints {Y : Type} [Group Y] (α : MulAut Y) :
-    Sporadic.Schreier.fixSub α = fixedPoints α := by
-  ext y
-  rfl
 
 theorem hinFor_of_comps_simple {s : TauCeti.SporadicName}
     (hin : ∀ (G : Type) [Group G] [Finite G], IsSimpleGroup G → (∃ x y : G, x * y ≠ y * x) →
@@ -43,7 +40,7 @@ theorem hinFor_of_comps_simple {s : TauCeti.SporadicName}
   by_cases hinn : τ ∈ innAut Y
   · obtain ⟨t, rfl⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (conj_injective_of_center hZY) t]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hZY) t]
       exact hτ
     obtain ⟨B, hB, ⟨eB⟩⟩ := exists_isComponent_of_eq (centralizer_eq_fixedPoints_conj t) hL
     exact hin Y inferInstance hnab hY t ht2 B hB (hsmall B eB)

@@ -20,12 +20,6 @@ theorem conj_injective : Function.Injective (MulAut.conj : A6 →* MulAut A6) :=
       _ = a * g := by group
   rwa [alternatingGroup.center_eq_bot (by simp)] at hc
 
-theorem conj_apply_aut {Q : Type*} [Group Q] (f : MulAut Q) (a : Q) :
-    MulAut.conj (f a) = f * MulAut.conj a * f⁻¹ := by
-  refine MulEquiv.ext fun x => ?_
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul,
-    map_inv, MulAut.apply_inv_self]
-
 theorem no_three_normalizes_d0 : ∀ g : Perm (Fin 6), g ^ 3 = 1 → g ≠ 1 →
     ¬ ∀ d ∈ d0List, g * d * g⁻¹ ∈ d0List := by
   decide +kernel

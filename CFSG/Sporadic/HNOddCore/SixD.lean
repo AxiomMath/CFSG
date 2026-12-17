@@ -1,17 +1,12 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.SixC
-public import Certificates.Certificate2084
-public import Certificates.Certificate2087
-public import Certificates.Certificate2091
-public import Certificates.Certificate2092
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -228,7 +223,7 @@ theorem range_le_normalizer_D :
   have e : phi6 (g6C s) = om0Perm s := by rw [om0Perm, dite_eq_left s.2]
   show phi6 (g6C s) ∈ _
   rw [SetLike.mem_coe, e]
-  exact mem_normalizer_of_conj fun y hy => conj_D s.2 y hy
+  exact StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun y hy => conj_D s.2 y hy
 
 theorem om0Perm_five_not_mem :
     om0Perm 5 ∉ Dsub := fun h => by

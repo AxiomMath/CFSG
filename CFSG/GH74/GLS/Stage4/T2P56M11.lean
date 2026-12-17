@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.T2P56Excl
 public import CFSG.GH74.GLS.Stage4.T2P56Mat
 public import CFSG.GH74.KGroups.M11
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.M11Order
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -53,7 +54,7 @@ section Sylow
 theorem sylow_center_card_of_sd {H : Type} [Group H] [Finite H] {n : ℕ} (hn : 4 ≤ n)
     (S₀ S : Sylow 2 H) (f : ↥(S₀ : Subgroup H) ≃* CFSG.Open.SemidihedralGroup n) :
     Nat.card (Subgroup.center ↥(S : Subgroup H)) = 2 := by
-  obtain ⟨g⟩ := sylow_two_nonempty_mulEquiv S S₀
+  obtain ⟨g⟩ := sylow_equiv S S₀
   have h := CFSG.Semidihedral.center_card n hn
   rw [← Subgroup.map_center_eq (g.trans f),
     Subgroup.card_map_of_injective (g.trans f).injective] at h

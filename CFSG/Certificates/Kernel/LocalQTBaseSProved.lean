@@ -2,6 +2,11 @@ module
 
 public import Certificates.Data.Kernel.LocalQT.BaseS
 public import CFSG.Certificates.Kernel.LocalQTRankBProved
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.Orders.Mat
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 
 public section
 
@@ -11,20 +16,7 @@ open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.BT CFSG.KC.LQT.BS
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
-
-theorem nthP_eq : ∀ (l : List (Nat × Nat)) (i : Nat), nthP l i = l.getD i (0, 0)
-  | [], _ => rfl
-  | x :: t, i => by
-    change Bool.rec (motive := fun _ => Nat × Nat) (nthP t (Nat.sub i 1)) x (Nat.beq i 0) = _
-    cases i with
-    | zero => rfl
-    | succ i =>
-      have e : Nat.beq (i + 1) 0 = false := rfl
-      rw [e]
-      dsimp only
-      rw [nthP_eq t, List.getD_cons_succ]
-      rfl
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem foldl_slpStepA_size : ∀ (l : List (Nat × Nat)) (arr : Array (Array Nat)),
     (l.foldl slpStepA arr).size = arr.size + l.length
@@ -78,14 +70,14 @@ theorem rowsT_go {w RS : Nat} {RT : Nat → Nat} : ∀ (G : List Nat) (t0 : Nat)
       (List.rec (motive := fun _ => Nat → Bool) (fun _ => true)
         (fun g _ ih t => CFSG.KC.Ord.andB (allR 0 RS fun k => Nat.beq (RT (Nat.add (Nat.mul t RS) k))
           (rowW w g k)) (ih (Nat.succ t))) G (t0 + 1)) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at h
     intro k hk
     cases t with
     | zero =>
       have := allR_true h.1 k hk
       rw [Nat.zero_add] at this
       rw [Nat.add_zero, List.getD_cons_zero]
-      exact P.beq_iff.1 this
+      exact beq_eq_true.1 this
     | succ t =>
       rw [List.getD_cons_succ, show t0 + (t + 1) = t0 + 1 + t by omega]
       exact rowsT_go G (t0 + 1) h.2 t (by simpa using ht) k hk
@@ -164,9 +156,6 @@ theorem keyC_codeK {w nb : Nat} {l : List Nat} (hl : ∀ x ∈ l, x < 2 ^ w) :
     keyC w nb (codeK w l) = codeK w (l.take nb) := by
   rw [keyC_eq, codeK_mod l nb hl]
 
-theorem letN_eq (y : Nat) (k : Nat → Nat) : CFSG.KC.LQT.Syl.letN y k = k y := by
-  cases y <;> rfl
-
 theorem findS_go {w nb M : Nat} {E : Nat → Nat} {key : Nat} : ∀ (lg j : Nat), j < M →
     Nat.rec (motive := fun _ => Nat → Nat) (fun j => j)
       (fun b ih j => ih (CFSG.KC.LQT.Syl.letN (Nat.add j (Nat.shiftLeft 1 b)) fun j' =>
@@ -182,16 +171,16 @@ theorem findS_go {w nb M : Nat} {E : Nat → Nat} {key : Nat} : ∀ (lg j : Nat)
         Bool.rec (motive := fun _ => Nat) j j'
           (CFSG.KC.Ord.andB (Nat.blt j' M) (Nat.ble (keyC w nb (E j')) key))) < M
     apply findS_go lg
-    rw [letN_eq]
+    rw [CM.letN_eq']
     cases hc : CFSG.KC.Ord.andB (Nat.blt (Nat.add j (Nat.shiftLeft 1 lg)) M)
         (Nat.ble (keyC w nb (E (Nat.add j (Nat.shiftLeft 1 lg)))) key)
     · exact hj
-    · rw [andB_eq, Bool.and_eq_true, Nat.blt_eq] at hc
+    · rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.blt_eq] at hc
       exact hc.1
 
 theorem memS_spec {w nb M lg : Nat} {E : Nat → Nat} {c : Nat} (hM : 0 < M)
     (h : memS w nb M lg E c = true) : ∃ j < M, E j = c :=
-  ⟨_, findS_go lg 0 hM, P.beq_iff.1 h⟩
+  ⟨_, findS_go lg 0 hM, beq_eq_true.1 h⟩
 
 theorem rangeK_go : ∀ (m i : Nat), Nat.rec (motive := fun _ => Nat → List Nat) (fun _ => [])
     (fun _ ih i => List.cons i (ih (Nat.succ i))) m i = List.range' i m
@@ -218,7 +207,7 @@ theorem comLoop_trueR {nb : Nat} {app : Nat → List Nat → List Nat} {A : Nat 
   | [], _, _, _, _ => rfl
   | t :: ts, rest, hA, hlen, hc => by
     change CFSG.KC.Ord.andB (eqLW (takeK nb rest) (app t T0)) (comLoop nb app T0 ts (dropK nb rest)) = true
-    rw [andB_eq, Bool.and_eq_true, eqLW_iff, takeK_eq, dropK_eq, hA t (List.mem_cons_self ..)]
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, eqLW_iff, takeK_eq, dropK_eq, hA t (List.mem_cons_self ..)]
     simp only [List.length_cons, Nat.mul_succ] at hlen
     refine ⟨?_, comLoop_trueR hl0 ts _ (fun s hs => hA s (List.mem_cons_of_mem _ hs))
       (by rw [List.length_drop]; omega) fun q hq j hj => ?_⟩
@@ -390,10 +379,6 @@ theorem keys_nodupB {S : St} (hc : BInv n nb G Ul o S) :
 
 end Loop
 
-theorem impB_true {a b : Bool} (h : impB a b = true) (ha : a = true) : b = true := by
-  rw [impB_eq, ha] at h
-  simpa using h
-
 theorem decW_codeK' {w r : Nat} {l : List Nat} (hl : ∀ x ∈ l, x < 2 ^ w) (hr : l.length = r) :
     decW w r (codeK w l) = l := by
   subst hr
@@ -412,17 +397,17 @@ theorem entS_spec {w nb r M lg g : Nat} {app : Nat → List Nat → List Nat} {E
   dsimp only at h
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
-  refine ⟨fun hj => P.blt_iff.1 (impB_true h1 (P.blt_iff.2 hj)), fun t ht => ?_, fun hc => ?_, ?_⟩
+  refine ⟨fun hj => blt_eq_true.1 (PH.impB_true h1 (blt_eq_true.2 hj)), fun t ht => ?_, fun hc => ?_, ?_⟩
   · rw [rangeK_eq', allL_eq, List.all_eq_true] at h2
     exact h2 t (List.mem_range.2 ht)
   · rw [rangeK_eq'] at h3
-    have := impB_true h3 hc
-    rw [orB_eq, Bool.or_eq_true, P.beq_iff, P.beq_iff] at this
+    have := PH.impB_true h3 hc
+    rw [L52I.orB_eq, Bool.or_eq_true, beq_eq_true, beq_eq_true] at this
     exact this
-  · rw [orB_eq, Bool.or_eq_true, P.beq_iff, letB_eq, letB_eq] at h4
+  · rw [L52I.orB_eq, Bool.or_eq_true, beq_eq_true, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h4
     rcases h4 with h4 | h4
     · exact Or.inl h4
-    · simp only [Bool.and_eq_true, P.blt_iff, P.beq_iff] at h4
+    · simp only [Bool.and_eq_true, blt_eq_true, beq_eq_true] at h4
       exact Or.inr h4
 
 end CFSG.KC.LQT.BS.Pf
@@ -437,7 +422,7 @@ open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.BT
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf CFSG.KC.LQT.BS.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem baseS_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     (prog qp : List (Nat × Nat)) (TF : Nat → Nat) (K m RS : Nat) (RT : Nat → Nat)
@@ -475,10 +460,10 @@ theorem baseS_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     rw [Nat.div_add_mod'] at this
     dsimp only at this
     have h2 : CFSG.KC.Ord.andB (Nat.ble 2 (2 + q)) (Nat.blt (2 + q) (Nat.add (lenA prog) 2)) = true := by
-      rw [andB_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
+      rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
       constructor <;> omega
-    have := impB_true this h2
-    rw [P.beq_iff, nthP_eq, show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
+    have := PH.impB_true this h2
+    rw [beq_eq_true, PPC.nthP_eq, show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
     exact this
   have hTs : (slpTabsA ta.toArray tb.toArray prog).size = prog.length + 2 := by
     rw [slpTabsA, foldl_slpStepA_size]
@@ -490,26 +475,26 @@ theorem baseS_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     apply slpTF_rep prog #[ta.toArray, tb.toArray]
     · intro j hj
       rcases j with _ | _ | j
-      · rw [P.beq_iff.1 hTF0]
+      · rw [beq_eq_true.1 hTF0]
         exact rep_codeK hw hta
-      · rw [P.beq_iff.1 hTF1]
+      · rw [beq_eq_true.1 hTF1]
         exact rep_codeK hw htb
       · simp at hj
-    · exact slpOKK_spec' prog 2 hso
+    · exact PP.slpOKK_spec prog 2 hso
     · intro q hq
       exact hnodes q hq
   generalize slpTabsA ta.toArray tb.toArray prog = T at hTs hRepT ⊢
   have hNT : Nat.add (lenA prog) 2 = T.size := by rw [hTs, lenA_eq, Nat.add_eq]
   rw [hNT] at hqpb hzn hgn hgin hhn hhin
-  rw [P.blt_iff] at hzn hgn hgin hhn hhin
+  rw [blt_eq_true] at hzn hgn hgin hhn hhin
   rw [allA_eq, List.all_eq_true] at hqpb hqinv
   have hq1' : ∀ p ∈ qp, p.1 < T.size ∧ p.2 < T.size := by
     intro p hp
     have := hqpb p hp
-    rw [andB_eq, Bool.and_eq_true, P.blt_iff, P.blt_iff] at this
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, blt_eq_true, blt_eq_true] at this
     exact this
   rw [allL_eq, List.all_eq_true] at hB
-  have hB' : ∀ b ∈ B, b < n := fun b hb => P.blt_iff.1 (hB b hb)
+  have hB' : ∀ b ∈ B, b < n := fun b hb => blt_eq_true.1 (hB b hb)
   set G := qp.map fun p => T[p.1]! with hGdef
   set Gi := qp.map fun p => T[p.2]! with hGidef
   have hGl : G.length = qp.length := by rw [hGdef, List.length_map]
@@ -564,7 +549,7 @@ theorem baseS_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     rw [hGj t ht]
     exact imgsR_rep hRS' (hrowsT t ht) (hRepT _ (hq1' _ (List.getElem_mem ht)).1) hl
   have hM : 0 < M := by
-    rw [P.beq_iff.1 hMk]
+    rw [beq_eq_true.1 hMk]
     exact Nat.two_pow_pos k
   have hent : ∀ j < M, entS w (lenA B) (lenA (ptsOf B G)) M lg (lenA qp) (imgsR w RS RT) E PG
       (codeK w (ptsOf B G)) (codeK w (imgsW w (TF zn) (ptsOf B G))) j = true := by
@@ -585,7 +570,7 @@ theorem baseS_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     rw [hpts] at this
     have := allR_true this (j % L2) (Nat.mod_lt _ hL0)
     rw [Nat.div_add_mod'] at this
-    exact impB_true this (P.blt_iff.2 hj)
+    exact PH.impB_true this (blt_eq_true.2 hj)
   rw [lenA_eq, lenA_eq, lenA_eq] at hent
   have hval : ∀ d, ∀ j < M, Nat.shiftRight (PG j) 18 = d →
       Val n (ptsOf B G).length (decW w (ptsOf B G).length (E j)) ∧
@@ -741,7 +726,7 @@ theorem baseS_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
   rw [hbe]
   dsimp only
   have hinvq : ∀ a ∈ qp, ∀ q < n, img T[a.2]! (img T[a.1]! q) = q := fun a ha =>
-    rep_inv (hRepT a.1 (hq1' a ha).1) (hRepT a.2 (hq1' a ha).2) hw (P.beq_iff.1 (hqinv a ha))
+    rep_inv (hRepT a.1 (hq1' a ha).1) (hRepT a.2 (hq1' a ha).2) hw (beq_eq_true.1 (hqinv a ha))
   have hclget : ∀ i < S.1.size, ∀ j < (G ++ Gi).length,
       ((List.range S.1.size).foldl (fun acc i => (G ++ Gi).foldl (fun acc' s =>
         acc'.push (S.2.2.getD (keyNat n B.length (applyTab s S.1[i]!)) 0)) acc)
@@ -766,9 +751,9 @@ theorem baseS_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     rfl
   unfold BaseCert
   rw [hm1, hm2]
-  refine ⟨?_, rep_inv (hRepT gn hgn) (hRepT gin hgin) hw (P.beq_iff.1 hginv),
-    rep_inv (hRepT hn hhn) (hRepT hin hhin) hw (P.beq_iff.1 hhinv), ?_,
-    by rw [hsize]; exact P.beq_iff.1 hMk, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, rep_inv (hRepT gn hgn) (hRepT gin hgin) hw (beq_eq_true.1 hginv),
+    rep_inv (hRepT hn hhn) (hRepT hin hhin) hw (beq_eq_true.1 hhinv), ?_,
+    by rw [hsize]; exact beq_eq_true.1 hMk, ?_, ?_, ?_, ?_⟩
   · intro p hp q hq
     rw [List.mem_map] at hp
     obtain ⟨a, ha, rfl⟩ := hp
@@ -851,7 +836,7 @@ theorem baseS_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     refine ⟨j, hj, ?_⟩
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
     have hbn := hB' _ hb
-    rw [notB_eq, Bool.not_eq_true', ← Bool.not_eq_true, P.beq_iff,
+    rw [Cov.Parse.notB_eq', Bool.not_eq_true', ← Bool.not_eq_true, beq_eq_true,
       conj_rep (hRepT zn hzn) (hRepT hn hhn) (hRepT hin hhin) hbn,
       conj_rep (hRepT zn hzn) (hRepT gn hgn) (hRepT gin hgin) hbn,
       conj_rep (hRepT zn hzn) (hRepT gn hgn) (hRepT gin hgin)

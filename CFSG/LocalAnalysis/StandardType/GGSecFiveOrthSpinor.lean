@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthRefl
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Spin.SpinorNorm.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -19,11 +21,6 @@ private theorem ct_ob_squareClassHom_mul_self (u : (ZMod 3)ˣ) :
   rw [← map_mul]
   exact (TauCeti.squareClassHom_eq_one_iff _).mpr ⟨u, rfl⟩
 
-private theorem ct_ob_mul_neg_one {c₁ c₂ : ZMod 3} (h₁ : c₁ ≠ 0) (h₂ : c₂ ≠ 0)
-    (h12 : c₁ ≠ c₂) : c₁ * c₂ = -1 := by
-  revert c₁ c₂
-  decide
-
 private theorem ct_ob_sqclass_ne {c₁ c₂ : ZMod 3} (h₁ : c₁ ≠ 0) (h₂ : c₂ ≠ 0)
     (h12 : c₁ ≠ c₂) :
     TauCeti.squareClass (Units.mk0 c₁ h₁) ≠ TauCeti.squareClass (Units.mk0 c₂ h₂) := by
@@ -34,26 +31,8 @@ private theorem ct_ob_sqclass_ne {c₁ c₂ : ZMod 3} (h₁ : c₁ ≠ 0) (h₂ 
     have hc := congrArg (fun z : (ZMod 3)ˣ => (z : ZMod 3)) hy
     simpa only [Units.val_mul, Units.val_mk0] using hc
   have hsq : IsSquare (-1 : ZMod 3) :=
-    ⟨(y : ZMod 3), by rw [← hval, ct_ob_mul_neg_one h₁ h₂ h12]⟩
+    ⟨(y : ZMod 3), by rw [← hval, pcg_neg h₁ h₂ h12]⟩
   exact (by decide : ¬ IsSquare (-1 : ZMod 3)) hsq
-
-private theorem ct_ob_mem_closure_singleton {M : Type*} [Group M] {a x : M}
-    (ha : a * a = 1) (hx : x ∈ Subgroup.closure ({a} : Set M)) : x = 1 ∨ x = a := by
-  refine Subgroup.closure_induction (p := fun x _ => x = 1 ∨ x = a) ?_ ?_ ?_ ?_ hx
-  · intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    exact Or.inr hy
-  · exact Or.inl rfl
-  · intro y z hy hz ih1 ih2
-    rcases ih1 with h1 | h1 <;> rcases ih2 with h2 | h2
-    · rw [h1, h2]; exact Or.inl (one_mul 1)
-    · rw [h1, h2]; exact Or.inr (one_mul a)
-    · rw [h1, h2]; exact Or.inr (mul_one a)
-    · rw [h1, h2]; exact Or.inl ha
-  · intro y hy ih
-    rcases ih with h | h
-    · rw [h]; exact Or.inl (inv_one)
-    · rw [h]; exact Or.inr (inv_eq_of_mul_eq_one_right ha)
 
 theorem orthRefl_not_mem_closure {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
     {Q : QuadraticForm (ZMod 3) V} (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {c₁ c₂ : ZMod 3} (h₁ : c₁ ≠ 0) (h₂ : c₂ ≠ 0)
@@ -133,7 +112,7 @@ theorem orthRefl_not_mem_closure {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
       Subgroup.closure ({p} : Set _) := by
     rw [← hchi_g, ← hk_eq']
     exact hkT
-  rcases ct_ob_mem_closure_singleton hp2 hqT with hq1 | hqp
+  rcases eq_one_or_eq_of_mem_closure_singleton hp2 hqT with hq1 | hqp
   · exfalso
     have hfst : (-1 : (ZMod 3)ˣ) = 1 := by
       have := congrArg Prod.fst hq1

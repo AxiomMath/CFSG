@@ -18,78 +18,6 @@ section Section11
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section11_isElementaryAbelian_zpowers_of_pow_eq_one
-    {p : ℕ} [Fact p.Prime] {x : G} (hxpow : x ^ p = 1) :
-    IsElementaryAbelian p (Subgroup.zpowers x) := by
-  refine
-    { toIsMulCommutative := by infer_instance
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro y
-  apply Subtype.ext
-  have hy_dvd : orderOf ((y : Subgroup.zpowers x) : G) ∣ p := by
-    exact (orderOf_dvd_of_mem_zpowers y.2).trans (orderOf_dvd_of_pow_eq_one hxpow)
-  simpa using (orderOf_dvd_iff_pow_eq_one.mp hy_dvd)
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section11_isElementaryAbelian_sup_of_le_centralizer
-    {p : ℕ} [Fact p.Prime] {E C : Subgroup G}
-    [IsElementaryAbelian p E] [IsElementaryAbelian p C]
-    (hCE : C ≤ Subgroup.centralizer (E : Set G)) :
-    IsElementaryAbelian p ↥(E ⊔ C) := by
-  classical
-  let s : Set G := (E : Set G) ∪ (C : Set G)
-  have hcomm_s : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x := by
-    intro x hx y hy
-    rcases hx with hxE | hxC
-    · rcases hy with hyE | hyC
-      · simpa using congrArg Subtype.val
-          ((IsMulCommutative.is_comm (M := E)).comm ⟨x, hxE⟩ ⟨y, hyE⟩)
-      · exact (Subgroup.mem_centralizer_iff.mp (hCE hyC)) x hxE
-    · rcases hy with hyE | hyC
-      · exact ((Subgroup.mem_centralizer_iff.mp (hCE hxC)) y hyE).symm
-      · simpa using congrArg Subtype.val
-          ((IsMulCommutative.is_comm (M := C)).comm ⟨x, hxC⟩ ⟨y, hyC⟩)
-  have hsup : E ⊔ C = Subgroup.closure s := by
-    simpa [s] using (Subgroup.sup_eq_closure E C)
-  refine
-    { toIsMulCommutative := by
-        rw [hsup]
-        exact Subgroup.isMulCommutative_closure fun x hx y hy _ => hcomm_s x hx y hy
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  apply Subtype.ext
-  have hxcl : (x : G) ∈ Subgroup.closure s := by
-    simpa [hsup] using x.property
-  exact
-    Subgroup.closure_induction (k := s)
-      (p := fun z hz => z ^ p = 1) (x := (x : G)) (by
-        intro y hy
-        rcases hy with hyE | hyC
-        · have hypow : (⟨y, hyE⟩ : E) ^ p = 1 :=
-            Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-              (IsElementaryAbelian.exponent_dvd_p p E) ⟨y, hyE⟩
-          simpa using congrArg Subtype.val hypow
-        · have hypow : (⟨y, hyC⟩ : C) ^ p = 1 :=
-            Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-              (IsElementaryAbelian.exponent_dvd_p p C) ⟨y, hyC⟩
-          simpa using congrArg Subtype.val hypow) (by simp) (by
-        intro y z hy hz hypow hzpow
-        have hyz_comm : Commute y z := by
-          have hclosure_comm : IsMulCommutative ↥(Subgroup.closure s) :=
-            Subgroup.isMulCommutative_closure fun x hx y hy _ => hcomm_s x hx y hy
-          show y * z = z * y
-          simpa using congrArg Subtype.val
-            (hclosure_comm.is_comm.comm
-              (⟨y, hy⟩ : Subgroup.closure s) (⟨z, hz⟩ : Subgroup.closure s))
-        calc
-          (y * z) ^ p = y ^ p * z ^ p := by simpa using hyz_comm.mul_pow p
-          _ = 1 := by simp [hypow, hzpow]) (by
-        intro y hy hypow
-        simpa [inv_pow] using congrArg Inv.inv hypow) hxcl
-
 omit [IsMinCE G] in
 public theorem CFSG.section11Data.A_ne_bot
     {M A0 A : Subgroup G} {p : Nat.Primes} {P : Sylow p.val M}
@@ -126,13 +54,13 @@ public theorem CFSG.section11Data.A_eq_centralizer_p_elements
   · rintro ⟨hxcent, hxpow⟩
     let Z : Subgroup G := Subgroup.zpowers x
     have hZelem : IsElementaryAbelian p.val Z :=
-      section11_isElementaryAbelian_zpowers_of_pow_eq_one (p := p.val) (x := x) hxpow
+      CFSG.section10_isElementaryAbelian_zpowers_of_pow_eq_one (p := p.val) (x := x) hxpow
     let : IsElementaryAbelian p.val Z := hZelem
     have hZ_le_centA : Z ≤ Subgroup.centralizer (A : Set G) :=
       (Subgroup.zpowers_le).2 hxcent
     have hsup_elem : IsElementaryAbelian p.val ↥(A ⊔ Z) :=
-      section11_isElementaryAbelian_sup_of_le_centralizer
-        (p := p.val) (E := A) (C := Z) hZ_le_centA
+      CFSG.section10_isElementaryAbelian_sup_of_le_centralizer
+        (p := p.val) (E := A) (D := Z) hZ_le_centA
     have hsup_eq : A = A ⊔ Z :=
       hAmaximal (A ⊔ Z) le_sup_left hsup_elem
     have hx_sup : x ∈ A ⊔ Z := by
@@ -154,7 +82,7 @@ public theorem CFSG.section11Data.hypothesis7_1
     exact dvd_mul_right p.val p.val
   have hpG : p.val ∣ Nat.card G :=
     hpA.trans (Subgroup.card_subgroup_dvd_card A)
-  refine proposition_7_5 (G := G) (p := p.val) hpG hAp (Or.inl ?_)
+  refine CFSG.proposition_7_5_core (G := G) (p := p.val) hpG hAp (Or.inl ?_)
   exact ⟨h11.A_eq_centralizer_p_elements, fun X hXproper =>
     theorem_10_6 (G := G) (p := p) hXproper⟩
 
@@ -187,21 +115,6 @@ public theorem CFSG.section11_msigma_le
   intro x hx
   rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
   exact y.2
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_ambientSylow_le
-    {q : Nat.Primes} (H : Subgroup G) (Q : Sylow q.val H) :
-    section10AmbientSylowSubgroup H Q ≤ H := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-  exact y.2
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_ambientSylow_isPGroup
-    {q : Nat.Primes} (H : Subgroup G) (Q : Sylow q.val H) :
-    IsPGroup q.val (section10AmbientSylowSubgroup H Q) := by
-  change IsPGroup q.val ((Q : Subgroup H).map H.subtype)
-  exact IsPGroup.map (p := q.val) (H := (Q : Subgroup H)) Q.isPGroup H.subtype
 
 
 omit [IsMinCE G] in
@@ -266,16 +179,6 @@ public theorem CFSG.section11_normalizer_ambientSylow_le_of_sigma
     exact section11_ambientSylow_le M S
       ((Subgroup.mem_normalizer_iff.mp hx z).1 hz))
 
-public theorem CFSG.section11_normalizer_ne_top_of_ne_bot_ne_top
-    {Q : Subgroup G} (hQ_ne_bot : Q ≠ ⊥) (hQ_ne_top : Q ≠ ⊤) :
-    Subgroup.normalizer (Q : Set G) ≠ ⊤ := by
-  intro hNtop
-  have hQnormal : Q.Normal := Subgroup.normalizer_eq_top_iff.mp hNtop
-  let : IsSimpleGroup G := IsMinCE.simple
-  rcases hQnormal.eq_bot_or_eq_top with hQbot | hQtop
-  · exact hQ_ne_bot hQbot
-  · exact hQ_ne_top hQtop
-
 public theorem CFSG.section11_centralizer_ne_top_of_prime_order
     {X : Subgroup G} {p : Nat.Primes} (hXcard : Nat.card X = p.val) :
     Subgroup.centralizer (X : Set G) ≠ ⊤ := by
@@ -311,7 +214,7 @@ public theorem CFSG.section11_star_of_ambient_sylow_normalizer_le
     rw [hS_eq] at htmp
     exact htmp
   have hRπ : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) R :=
-    section8_isPiSubgroup_singleton_of_isPGroup hR_q
+    CFSG.isPiSubgroup_singleton_of_isPGroup hR_q
   refine ⟨⟨le_top, hRπ, hAnorm⟩, ?_⟩
   intro T hRT hTfam
   by_contra hT_ne_R
@@ -325,7 +228,7 @@ public theorem CFSG.section11_star_of_ambient_sylow_normalizer_le
   have hRsub_lt_top : R.subgroupOf T < ⊤ :=
     lt_top_iff_ne_top.mpr hRsub_ne_top
   have hT_q : IsPGroup q.val T :=
-    section8_isPGroup_of_isPiSubgroup_singleton hTfam.2.1
+    CFSG.isPGroup_of_isPiSubgroup_singleton hTfam.2.1
   have : Group.IsNilpotent T :=
     IsPGroup.isNilpotent (p := q.val) (G := T) hT_q
   have hnc : NormalizerCondition T := Group.normalizerCondition_of_isNilpotent (G := T)
@@ -439,83 +342,6 @@ public theorem CFSG.section11_conjBy_inv (H : Subgroup G) (g : G) :
       exact ⟨x, hx, by simp [mul_assoc]⟩
     · simp [mul_assoc]
 
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_conjBy_conjBy (H : Subgroup G) (g h : G) :
-    (H.conjBy g).conjBy h = H.conjBy (h * g) := by
-  ext x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, hyx⟩
-    rcases Subgroup.mem_map.mp hy with ⟨z, hz, hzy⟩
-    exact Subgroup.mem_map.mpr ⟨z, hz, by
-      rw [← hyx, ← hzy]
-      simp [mul_assoc]⟩
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨z, hz, hzx⟩
-    refine Subgroup.mem_map.mpr ⟨g * z * g⁻¹, ?_, ?_⟩
-    · exact Subgroup.mem_map.mpr ⟨z, hz, rfl⟩
-    · rw [← hzx]
-      simp [mul_assoc]
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_section7K_le_centralizer (A : Subgroup G) :
-    section7K A ≤ Subgroup.centralizer (A : Set G) := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-  exact y.property
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_conjBy_inv' (H : Subgroup G) (g : G) :
-    (H.conjBy g⁻¹).conjBy g = H := by
-  simpa using section11_conjBy_inv (G := G) H g⁻¹
-
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_le_conjBy_inv_of_conjBy_le
-    {H K : Subgroup G} {g : G} (hHK : H.conjBy g ≤ K) :
-    H ≤ K.conjBy g⁻¹ := by
-  intro h hh
-  rw [Subgroup.conjBy, Subgroup.mem_map]
-  refine ⟨g * h * g⁻¹, ?_, ?_⟩
-  · exact hHK (Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hh)
-  · simp [mul_assoc]
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_conjBy_eq_of_mem_normalizer
-    {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    H.conjBy g = H := by
-  ext x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, hyx⟩
-    have hmem : g * y * g⁻¹ ∈ H :=
-      (Subgroup.mem_normalizer_iff.mp hg y).1 hy
-    have hxy : x = g * y * g⁻¹ := by
-      simpa [MulAut.conj_apply] using hyx.symm
-    simpa [hxy] using hmem
-  · intro hx
-    have hy : g⁻¹ * x * g ∈ H := by
-      have hginv : g⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
-        Subgroup.inv_mem (Subgroup.normalizer (H : Set G)) hg
-      simpa using (Subgroup.mem_normalizer_iff.mp hginv x).1 hx
-    refine Subgroup.mem_map.mpr ⟨g⁻¹ * x * g, hy, ?_⟩
-    simp [MulAut.conj_apply]
-    group
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_maximal_conjBy
-    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) (g : G) :
-    M.conjBy g ∈ section9MaximalSubgroups G := by
-  have h_map : M.conjBy g = Subgroup.map ((MulAut.conj g : G ≃* G) : G →* G) M := rfl
-  rw [h_map]
-  exact ((MulAut.conj g : G ≃* G).mapSubgroup.isCoatom_iff M).mpr hM
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section11_card_conjBy (M : Subgroup G) (g : G) :
-    Nat.card (M.conjBy g) = Nat.card M := by
-  simpa [Subgroup.conjBy] using
-    (Subgroup.card_map_of_injective
-      (K := M) (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective)
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section11_ambientSylow_conjBy_subgroupOf
@@ -593,61 +419,6 @@ public theorem CFSG.section11_ambientSylow_conjBy_exists
       rw [← hRsub_eq]
       exact hRsub_map
 
-omit [IsMinCE G] in
-public theorem CFSG.section11_sigma_mem_conjBy
-    {M : Subgroup G} {q : Nat.Primes} (hqσ : q ∈ section10SigmaPrimes M) (g : G) :
-    q ∈ section10SigmaPrimes (M.conjBy g) := by
-  classical
-  rcases hqσ with ⟨hqM, S, hnormS_le_M⟩
-  rcases section11_ambientSylow_conjBy_exists M S g with ⟨Sg, hSg_eq⟩
-  refine ⟨?_, Sg, ?_⟩
-  · change q.val ∣ Nat.card (M.conjBy g)
-    change q.val ∣ Nat.card M at hqM
-    rw [section11_card_conjBy M g]
-    exact hqM
-  · rw [hSg_eq]
-    intro x hx
-    have hx_back :
-        g⁻¹ * x * g ∈
-          Subgroup.normalizer (section10AmbientSylowSubgroup M S : Set G) := by
-      rw [Subgroup.mem_normalizer_iff]
-      intro z
-      constructor
-      · intro hz
-        have hz_g : g * z * g⁻¹ ∈ (section10AmbientSylowSubgroup M S).conjBy g :=
-          Subgroup.mem_map.mpr ⟨z, hz, rfl⟩
-        have hxz_g : x * (g * z * g⁻¹) * x⁻¹ ∈
-            (section10AmbientSylowSubgroup M S).conjBy g :=
-          (Subgroup.mem_normalizer_iff.mp hx (g * z * g⁻¹)).1 hz_g
-        rcases Subgroup.mem_map.mp hxz_g with ⟨w, hw, hw_eq⟩
-        have hw_eq' : w = g⁻¹ * (x * (g * z * g⁻¹) * x⁻¹) * g := by
-          rw [← hw_eq]
-          simp [mul_assoc]
-        have htarget : g⁻¹ * x * g * z * (g⁻¹ * x * g)⁻¹ = w := by
-          rw [hw_eq']
-          group
-        rw [htarget]
-        exact hw
-      · intro hz
-        have hz_g : g * (g⁻¹ * x * g * z * (g⁻¹ * x * g)⁻¹) * g⁻¹ ∈
-            (section10AmbientSylowSubgroup M S).conjBy g :=
-          Subgroup.mem_map.mpr
-            ⟨g⁻¹ * x * g * z * (g⁻¹ * x * g)⁻¹, hz, rfl⟩
-        have hpre :
-            x * (g * z * g⁻¹) * x⁻¹ ∈
-              (section10AmbientSylowSubgroup M S).conjBy g := by
-          simpa [mul_assoc] using hz_g
-        have hz_g_mem : g * z * g⁻¹ ∈ (section10AmbientSylowSubgroup M S).conjBy g := by
-          exact (Subgroup.mem_normalizer_iff.mp hx (g * z * g⁻¹)).2 hpre
-        rcases Subgroup.mem_map.mp hz_g_mem with ⟨w, hw, hw_eq⟩
-        have hw_eq' : w = z := by
-          apply (MulAut.conj g).injective
-          simpa [MulAut.conj_apply] using hw_eq
-        simpa [hw_eq'] using hw
-    have hxM : g⁻¹ * x * g ∈ M := hnormS_le_M hx_back
-    exact Subgroup.mem_map.mpr ⟨g⁻¹ * x * g, hxM, by
-      simp [MulAut.conj_apply, mul_assoc]⟩
-
 public theorem CFSG.section11_ambientSylow_mem_star_of_sigma_conjBy
     {M A : Subgroup G} {q : Nat.Primes} {g : G}
     (hM : M ∈ section9MaximalSubgroups G) (hqσ : q ∈ section10SigmaPrimes M)
@@ -674,8 +445,8 @@ public theorem CFSG.section11_ambientSylow_mem_star_of_sigma_conjBy
     rcases Subgroup.mem_map.mp hz with ⟨w, hw, rfl⟩
     exact section11_ambientSylow_le (M.conjBy g) S
       ((Subgroup.mem_normalizer_iff.mp hx w).1 hw)
-  exact theorem_10_1_d (section11_maximal_conjBy hM g)
-    (section11_sigma_mem_conjBy hqσ g) S hconj_le
+  exact theorem_10_1_d (CFSG.section10_maximal_conjBy hM g)
+    (CFSG.section10_sigma_conjBy hqσ g) S hconj_le
 
 public theorem CFSG.section11_lemma_7_1_conclusion
     {M A0 A : Subgroup G} {p q : Nat.Primes} {P : Sylow p.val M}
@@ -703,14 +474,14 @@ public theorem CFSG.section11_lemma_7_1_conclusion
           = (section10AmbientSylowSubgroup (section10Msigma M) Q1).conjBy (g⁻¹ * (k : G)) := by
             rw [hS1_eq]
       _ = ((section10AmbientSylowSubgroup (section10Msigma M) Q1).conjBy (k : G)).conjBy g⁻¹ := by
-            rw [section11_conjBy_conjBy]
+            rw [Subgroup.conjBy_conjBy]
       _ = (section10AmbientSylowSubgroup ((section10Msigma M).conjBy g) Q2).conjBy g⁻¹ := by
             rw [← hk]
       _ ≤ M := hR2_conj_le_M
   have hgkM : g⁻¹ * (k : G) ∈ M :=
     theorem_10_1_d h11.maximal hqσ S1 hS1_conj_le_M
   have hkM : (k : G) ∈ M :=
-    h11.centralizer_A_le_M (section11_section7K_le_centralizer A k.property)
+    h11.centralizer_A_le_M (CFSG.section7K_le_centralizer A k.property)
   have hg_inv_M : g⁻¹ ∈ M := by
     have hmul : (g⁻¹ * (k : G)) * (k : G)⁻¹ ∈ M :=
       M.mul_mem hgkM (M.inv_mem hkM)
@@ -782,9 +553,9 @@ public theorem CFSG.lemma_11_1_a
       intro x hx
       exact hx.1) hR1star.1.2.1
   have hJ_ne_top : J ≠ ⊤ :=
-    section8_ne_top_of_isPiSubgroup_singleton_ne_bot hJπ hJ_ne_bot'
+    CFSG.ne_top_of_isPiSubgroup_singleton_ne_bot hJπ hJ_ne_bot'
   have hHproper : H ≠ ⊤ :=
-    section11_normalizer_ne_top_of_ne_bot_ne_top hJ_ne_bot' hJ_ne_top
+    CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10 hJ_ne_bot' hJ_ne_top
   have hHJ_R1_ne_bot : H ⊓ R1 ≠ ⊥ := by
     refine ne_bot_of_le_ne_bot hJ_ne_bot' ?_
     intro x hx

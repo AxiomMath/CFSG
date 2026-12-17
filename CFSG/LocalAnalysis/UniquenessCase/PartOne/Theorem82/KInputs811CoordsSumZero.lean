@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811Coor
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811CoordsLift
 import CFSG.GroupTheory.CoprimeQuotientNormalizer
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -138,7 +140,7 @@ theorem of_quotient [Finite Y] (Z : Subgroup Y) [Z.Normal] (hZ : ¬ 3 ∣ Nat.ca
     obtain ⟨nb, hnb⟩ := h4 σ
     have hnb_norm : nb ∈
         Subgroup.normalizer ((A.map (QuotientGroup.mk' Z) : Subgroup (Y ⧸ Z)) : Set (Y ⧸ Z)) := by
-      apply Coords.mem_normalizer_of_conj_mem
+      apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
       intro a ha
       rw [← hrange] at ha ⊢
       obtain ⟨v, rfl⟩ := ha

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutMinusNormalized
+import CFSG.Shared.LieType.Universal.Spin.Twisted.Frame
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -215,7 +217,7 @@ theorem minusLift_of_normalized (hp2 : p ≠ 2) (hf : 1 ≤ f) (hF : Nat.card F 
         θ (k * (minusFrame n b c).longRoot hjc s₁ t₁ (.ofAdd c'') * k⁻¹)) :
     MinusLift θ σ := by
   classical
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   have hn4 : 4 ≤ n := by omega
   have hm5 : 5 ≤ n - 1 := by omega
   obtain ⟨hZ, -⟩ := minus_center_facts hirr hp2 hn4

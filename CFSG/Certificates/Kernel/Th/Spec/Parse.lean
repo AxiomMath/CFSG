@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.Th.S.TsS
 public import CFSG.Sporadic.ThSchreier.Text
 import CFSG.Certificates.Kernel.Common.StrSplit
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Data.String.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -32,9 +35,6 @@ private def plSep (c : Char) : Bool := c == '\n' || c == ' '
 private def plWords (l : List Char) : List (List Char) :=
   (l.splitOnP plSep).filter fun w => !w.isEmpty
 
-private theorem plOfList_isEmpty (p : List Char) : (String.ofList p).isEmpty = p.isEmpty := by
-  rw [Bool.eq_iff_iff, String.isEmpty_iff, String.ofList_eq_empty_iff, List.isEmpty_iff]
-
 private theorem plWordsOf (l : List Char) :
     wordsOf (String.ofList l) = (plWords l).map String.ofList := by
   unfold wordsOf plWords
@@ -49,7 +49,7 @@ private theorem plWordsOf (l : List Char) :
   rw [hm, List.filter_map]
   congr 1
   refine List.filter_congr fun q _ => ?_
-  simp only [Function.comp_apply, plOfList_isEmpty]
+  simp only [Function.comp_apply, ofList_isEmpty]
 
 private theorem plWords_free {o : List Char} (ho : ∀ c ∈ o, plSep c = false) :
     plWords o = if o = [] then [] else [o] := by
@@ -82,15 +82,6 @@ private theorem plSep_eq (c : Char) : TsS.isSep c.toNat = plSep c := by
     exact e10
   cases h32 : c.toNat.beq 32 <;> cases h10 : c.toNat.beq 10 <;> simp_all
 
-private theorem plAndB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-private theorem plBrecN (b : Bool) (x y : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) x y b = if b = true then y else x := by cases b <;> rfl
-
-private theorem plLe (a b : Char) : a ≤ b ↔ a.toNat ≤ b.toNat := by
-  rw [Char.le_def, UInt32.le_iff_toNat_le]
-  rfl
-
 private theorem plDecV (n : ℕ) : TsS.decV n = if 48 ≤ n ∧ n ≤ 57 then n - 48 else 10 := by
   unfold TsS.decV
   rw [plBrecN, plAndB_eq]
@@ -106,7 +97,7 @@ private theorem plHexV_eq {ch : Char} (h : TsS.hexV ch.toNat ≠ 16) :
     TsS.hexV ch.toNat = hexDigit ch := by
   rw [plHexV] at h ⊢
   unfold hexDigit
-  simp only [plLe]
+  simp only [char_le_iff]
   have h0 : '0'.toNat = 48 := rfl
   have h9 : '9'.toNat = 57 := rfl
   have ha : 'a'.toNat = 97 := rfl
@@ -210,10 +201,6 @@ private theorem plAll_snoc {P : Char → Prop} {o : List Char} {ch : Char} (ho :
   · exact ho c h
   · rw [List.mem_singleton.1 h]
     exact hc
-
-private theorem plDecVal_snoc (o : List Char) (ch : Char) :
-    CFSG.KC.Str.decVal (o ++ [ch]) = CFSG.KC.Str.decVal o * 10 + (ch.toNat - 48) := by
-  simp [CFSG.KC.Str.decVal, List.foldl_append]
 
 private theorem plDigit_of {ch : Char} (h : TsS.decV ch.toNat ≠ 10) :
     ch.isDigit = true ∧ TsS.decV ch.toNat = ch.toNat - 48 := by

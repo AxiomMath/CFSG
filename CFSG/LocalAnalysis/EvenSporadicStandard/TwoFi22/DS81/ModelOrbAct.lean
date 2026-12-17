@@ -12,22 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 set_option linter.unusedSectionVars false
 
-theorem ofAdd_mem_closure_eVec (w : Word) :
-    Multiplicative.ofAdd w ∈ Subgroup.closure (Set.range eVec) := by
-  have hw : w = ind (Finset.univ.filter fun i => w i = 1) := by
-    funext i
-    rw [ind_apply]
-    by_cases h : w i = 1
-    · simp [h]
-    · have : w i = 0 := by
-        revert h
-        generalize w i = a
-        revert a
-        decide
-      simp [this]
-  rw [hw, ind_eq_sum, ofAdd_sum]
-  exact Subgroup.prod_mem _ fun i _ => Subgroup.subset_closure ⟨i, rfl⟩
-
 section Frame
 
 
@@ -89,7 +73,7 @@ theorem conj_fjHom {n : J} {σ : Equiv.Perm (Fin 23)} (h : ∀ i, n * fjPt i * n
   have key : (MulAut.conj n).toMonoidHom.comp fjHom = fjHom.comp (permW σ) := by
     refine MonoidHom.ext fun w => ?_
     have hw : w ∈ Subgroup.closure (Set.range eVec) := by
-      have := ofAdd_mem_closure_eVec (Multiplicative.toAdd w)
+      have := CFSG.EvenSporadicStandard.TwoFi22.DS81.Gen.ofAdd_mem_closure (Multiplicative.toAdd w)
       rwa [ofAdd_toAdd] at this
     refine MonoidHom.eqOn_closure ?_ hw
     rintro _ ⟨i, rfl⟩

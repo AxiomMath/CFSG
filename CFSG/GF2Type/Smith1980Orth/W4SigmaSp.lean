@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -14,26 +18,6 @@ namespace Radical
 open Module
 
 variable {A : Type*} [AddCommGroup A] [Module (ZMod 2) A] {β : LinearMap.BilinForm (ZMod 2) A}
-
-theorem zmod2_add_self (v : A) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem zmod2_neg (v : A) : -v = v :=
-  (eq_neg_of_add_eq_zero_left (zmod2_add_self v)).symm
-
-theorem zmod2_eq_of_add_eq_zero {a b : A} (h : a + b = 0) : a = b := by
-  rw [eq_neg_of_add_eq_zero_left h, zmod2_neg]
-
-theorem zmod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  revert x hx
-  decide
-
-theorem zmod2_eq_zero_of_ne_one {x : ZMod 2} (hx : x ≠ 1) : x = 0 := by
-  revert x hx
-  decide
-
-theorem alt_comm (hβ : β.IsAlt) (a b : A) : β a b = β b a := by
-  rw [← hβ.neg_eq a b, ZMod.neg_eq_self_mod_two]
 
 theorem not_mem_span_of_perp {z x₀ : A} (hβ : β.IsAlt) (hx₀ : β z x₀ = 1) {u : A}
     (hu : β x₀ u = 0) (hu0 : u ≠ 0) : u ∉ (ZMod 2) ∙ z := by
@@ -224,7 +208,7 @@ theorem exists_pair_of_mem_perp (hβ : β.IsAlt) (hnd : β.Nondegenerate) (hx₀
       hβ.self_eq_zero, hx0z, hax]
     grind
   · simp only [LinearMap.BilinForm.sub_right, LinearMap.BilinForm.smul_right, huz, hux]
-    have := zmod2_eq_one_of_ne_zero ha
+    have := zmod_two_eq_one ha
     grind
 
 theorem exists_ker_not_mem_span {V W : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -273,7 +257,7 @@ theorem exists_two_values (hβ : β.IsAlt) (hnd : β.Nondegenerate)
   obtain ⟨u₂, hz2, hx2, h12⟩ := exists_pair_of_mem_perp hβ hnd hx₀ hz1 hx1 h10
   obtain ⟨u₃, hz3, hx3, h13, h30, h31⟩ := exists_orth_ne β h6 z x₀ u₁
   have hsum : ∀ a b : A, a ≠ b → a + b ≠ 0 := fun a b hab h =>
-    hab (zmod2_eq_of_add_eq_zero h)
+    hab (eq_of_add_eq_zero_V h)
   have hadd : ∀ a b : A, β z a = 0 → β z b = 0 → β z (a + b) = 0 := fun a b ha hb => by
     rw [LinearMap.BilinForm.add_right, ha, hb, add_zero]
   have hadd' : ∀ a b : A, β x₀ a = 0 → β x₀ b = 0 → β x₀ (a + b) = 0 := fun a b ha hb => by
@@ -286,7 +270,7 @@ theorem exists_two_values (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     by_cases h3 : T u₃ = 0
     · exact ⟨u₃, hz3, hx3, h30, h3⟩
     refine ⟨u₁ + u₃, hadd _ _ hz1 hz3, hadd' _ _ hx1 hx3, hsum _ _ h31.symm, ?_⟩
-    rw [hT13, zmod2_eq_one_of_ne_zero h1, zmod2_eq_one_of_ne_zero h3]
+    rw [hT13, zmod_two_eq_one h1, zmod_two_eq_one h3]
     decide
   · have hT12 := hT u₁ u₂ hz1 hz2
     rw [h12] at hT12
@@ -298,7 +282,7 @@ theorem exists_two_values (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     refine ⟨u₁ + u₂, hadd _ _ hz1 hz2, hadd' _ _ hx1 hx2, hsum _ _ ?_, ?_⟩
     · rintro rfl
       simp [hβ.self_eq_zero] at h12
-    · rw [hT12, zmod2_eq_zero_of_ne_one h1, zmod2_eq_zero_of_ne_one h2]
+    · rw [hT12, eq_zero_of_ne_one h1, eq_zero_of_ne_one h2]
       decide
 
 end Radical

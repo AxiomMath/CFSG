@@ -65,3 +65,18 @@ theorem tabRep_repTab {i : ℕ} (hi : i < 36) : TabRep (repTab i) (repPerm i) :=
 theorem repPerm_mem (i : ℕ) : repPerm i ∈ R := rPerm_mem_aux _ R.one_mem
 
 end CFSG.ComponentClassification.GrSLit.L34Facts.Real
+
+end
+
+namespace CFSG.ComponentClassification.TBLit.L34P
+open CFSG
+open CFSG.ComponentClassification.PSL3Four
+open CFSG.ComponentClassification.GrSLit
+open CFSG.ComponentClassification.GrSLit.L34Facts
+open CFSG.ComponentClassification.GrSLit.L34Facts.Real
+open scoped MatrixGroups
+
+public theorem repPerm_one : repPerm 1 = r₂ := by
+  simp [repPerm, rPerm, realRepWords, genR, r₂]
+
+end CFSG.ComponentClassification.TBLit.L34P

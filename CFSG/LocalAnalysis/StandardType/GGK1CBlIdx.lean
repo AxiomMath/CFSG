@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGK1CCoDefs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -22,15 +23,6 @@ theorem ggK1CBl_map_getD_range {α : Type*} (l : List α) (d : α) :
       rw [show ((fun k => (a :: t).getD k d) ∘ Nat.succ) = fun k => t.getD k d from by
         funext k; exact List.getD_cons_succ]
       rw [List.getD_cons_zero, ih]
-
-theorem ggK1CBl_map_filter_eq {α β : Type*} (l : List α) (g : α → β)
-    (q : β → Bool) :
-    (l.map g).filter q = (l.filter (fun a => q (g a))).map g := by
-  induction l with
-  | nil => rfl
-  | cons a t ih =>
-      simp only [List.map_cons, List.filter_cons, ih]
-      split <;> rfl
 
 theorem ggK1CBl_filter_map_getD {α β : Type*} (l : List α) (d : α)
     (p : α → Bool) (f : α → β) :

@@ -262,7 +262,7 @@ theorem D1OneSmallData.exists_l34_escape_component (hβ : KFactBeta) (hα : KFac
     · exact Or.inl he
     · exact Or.inr (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
         (LocalComponents.commute_of_ne _ _ hK' hK₁ he))
-  have hKC := inf_centralizer_eq_bot_of_center hZ
+  have hKC := inf_centralizer_eq_bot_of_center_eq_bot hZ
   have hz₁ζ := mem_zpowers_of_isCompL34 hab hexp hRc' hTc' hTR' hζR hdec' htr' hcomp hKC hnc
     hz₁R hz₁K hz₁c
   have hζo : orderOf ζ = 3 := orderOf_mk_of_coprime hp _ hO₁

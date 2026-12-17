@@ -24,6 +24,8 @@ open CFSG.KC CFSG.KC.MonsterConv.Perm CFSG.KC.Loop CFSG.KC.Benes CFSG.KC.KDense.
 @[expose] noncomputable def sST (QS : ℕ → ℕ) (NS j : ℕ) : ℕ × ℕ :=
   Nat.rec (motive := fun _ => Nat × Nat) (nat_lit 0, ones SX) (sStep QS NS) j
 
+theorem sST_zero (QS : ℕ → ℕ) (NS : ℕ) : sST QS NS 0 = (0, ones SX) := rfl
+
 theorem sST_succ (QS : ℕ → ℕ) (NS j : ℕ) : sST QS NS (j + 1) = sStep QS NS j (sST QS NS j) := rfl
 
 theorem sortOK_eq (QS : ℕ → ℕ) (NS : ℕ) : sortOK QS NS =
@@ -55,12 +57,12 @@ theorem sStep_bits (QS : ℕ → ℕ) (NS j : ℕ) (s : ℕ × ℕ) {r : ℕ} (h
   generalize dig5 (netP SX (nat_lit 17) (nat_lit 4) NS (QS (Nat.sub (nat_lit 14) j))) = d
   refine lexStep_bits (r := r) (by omega) fun b hb => ?_
   have hrep := rep_repP (S := SX) (m := ones (Nat.sub SX 1)) (fun p hp => by
-    rw [SortAux.testBit_ones] at hp
+    rw [InitAux.testBit_ones'] at hp
     have := of_decide_eq_true hp
     change p < SX - 1 at this
     omega) 3
-  rw [testBit_plane (S := SX) (p := r) (by omega), nland, nshr, Nat.testBit_and, Nat.testBit_shiftRight, hrep,
-    SortAux.testBit_ones]
+  rw [KStep.MonoAux.testBit_plane' (S := SX) (p := r) (by omega), nland, nshr, Nat.testBit_and, Nat.testBit_shiftRight, hrep,
+    InitAux.testBit_ones']
   have hS : SX = 131072 := rfl
   have e1 : (b * SX + r) % SX = r := by rw [hS] at hr ⊢; omega
   rw [e1, decide_eq_true (by rw [hS] at hr ⊢; omega), decide_eq_true (by exact hr), Bool.true_and,
@@ -70,7 +72,7 @@ theorem sStep_bits (QS : ℕ → ℕ) (NS j : ℕ) (s : ℕ × ℕ) {r : ℕ} (h
 
 theorem dg_netP {NS x r : ℕ} (hN : netOK 17 NS = true) (hr : r < SX) :
     dg SX (netP SX 17 4 NS x) r = dg SX x (benesPerm 17 NS r) := by
-  have h := (testBit_netP (n := 4) SX_pow hN x).1
+  have h := (testBit_netP (n := 4) KStep.PermAux.SX_eq hN x).1
   unfold dg
   have h0 := h 0 (by decide) r hr
   have h1 := h 1 (by decide) r hr
@@ -166,25 +168,26 @@ theorem sep_sound (tab : Array Int) (OCT UT U MK NS : Nat)
         qf d ((interpA (ofATab tab) : Matrix (Fin 24) (Fin 24) ℚ) ^ k) ∈ D5) → c = d := by
   intro c d hcd
   rw [sortOK_eq'] at h6
-  obtain ⟨hN, h6'⟩ := andB_true' h6
-  obtain ⟨hV, hL⟩ := andB_true' h6'
+  obtain ⟨hN, h6'⟩ := KS.Fi24FreeK.and_t h6
+  obtain ⟨hV, hL⟩ := KS.Fi24FreeK.and_t h6'
   have hV' := Nat.eq_of_beq_eq_true hV
   have hL' := Nat.eq_of_beq_eq_true hL
   have hlex := lex_inv (M := SX - 1) (B := 8) (N := 14) (sD QS NS)
     (fun j _ r => dig3_lt _ _ _) (sST QS NS)
     (fun r hr => by
       refine ⟨Nat.zero_testBit r, ?_⟩
-      change (ones SX).testBit r = true
-      rw [SortAux.testBit_ones, decide_eq_true (by omega)])
+      rw [sST_zero]
+      dsimp only
+      rw [InitAux.testBit_ones', decide_eq_true (by omega)])
     (fun j hj r hr => by
       rw [sST_succ]
       exact sStep_bits QS NS j _ hr) 14 le_rfl
   have hinc : ∀ r, r + 1 < 98280 → lexV (sD QS NS) 8 14 r < lexV (sD QS NS) 8 14 (r + 1) := by
     intro r hr
-    have h1' := (hlex r (by rw [SX_eq]; omega)).1
+    have h1' := (hlex r (by rw [CFSG.KC.KStep.TauAux.SX_v]; omega)).1
     have h2' : (Nat.land (sST QS NS 14).1 (ones 98279)).testBit r = (ones 98279).testBit r := by
       rw [hL']
-    rw [nland, Nat.testBit_and, SortAux.testBit_ones, decide_eq_true (by omega : r < 98279),
+    rw [nland, Nat.testBit_and, InitAux.testBit_ones', decide_eq_true (by omega : r < 98279),
       Bool.and_true, h1'] at h2'
     exact of_decide_eq_true h2'
   obtain ⟨hc1, hc2⟩ := validX_perm hN hV' (posOf_lt c)
@@ -193,7 +196,7 @@ theorem sep_sound (tab : Array Int) (OCT UT U MK NS : Nat)
       sD QS NS j (benesInv 17 NS (xposK (posOf d))) := by
     intro j hj
     have hk : 14 - j ∈ Finset.Icc 1 14 := Finset.mem_Icc.2 ⟨by omega, by omega⟩
-    have hSX : ∀ r, r < 98280 → r < SX := fun r hr => by rw [SX_eq]; omega
+    have hSX : ∀ r, r < 98280 → r < SX := fun r hr => by rw [CFSG.KC.KStep.TauAux.SX_v]; omega
     unfold sD
     rw [dig3_dig5 (hSX _ hc1), dig3_dig5 (hSX _ hd1), dg_netP hN (hSX _ hc1), dg_netP hN (hSX _ hd1),
       hc2, hd2]

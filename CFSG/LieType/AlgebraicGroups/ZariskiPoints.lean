@@ -12,20 +12,20 @@ open TensorProduct Topology
 variable {k : Type} [Field k] {A : Type} [CommRing A] [Algebra k A]
 
 @[expose] def pointSpec (y : A →ₐ[k] k) : PrimeSpectrum A :=
-  ⟨RingHom.ker y, RingHom.ker_isPrime y⟩
+  ⟨RingHom.ker y.toRingHom, RingHom.ker_isPrime _⟩
 
-theorem pointSpec_asIdeal (y : A →ₐ[k] k) : (pointSpec y).asIdeal = RingHom.ker y :=
+theorem pointSpec_asIdeal (y : A →ₐ[k] k) : (pointSpec y).asIdeal = RingHom.ker y.toRingHom :=
   rfl
 
 theorem pointSpec_injective : Function.Injective (pointSpec (k := k) (A := A)) := by
   intro y y' h
-  have h' : RingHom.ker y = RingHom.ker y' := congrArg PrimeSpectrum.asIdeal h
+  have h' : RingHom.ker y.toRingHom = RingHom.ker y'.toRingHom := congrArg PrimeSpectrum.asIdeal h
   ext a
-  have hmem : a - algebraMap k A (y a) ∈ RingHom.ker y := by
-    rw [RingHom.mem_ker, map_sub, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply,
-      sub_self]
-  rw [h', RingHom.mem_ker, map_sub, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply,
-    sub_eq_zero] at hmem
+  have hmem : a - algebraMap k A (y a) ∈ RingHom.ker y.toRingHom := by
+    rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+      AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply, sub_self]
+  rw [h', RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub,
+    AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply, sub_eq_zero] at hmem
   exact hmem.symm
 
 theorem comap_pointSpec {B : Type} [CommRing B] [Algebra k B] (φ : B →ₐ[k] A) (y : A →ₐ[k] k) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Foote82.T66.CaseIU
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,15 +15,6 @@ open Equiv Equiv.Perm CaseIPerm
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 variable {G L H₁ : Subgroup (GLV V)} {z : GLV V} {v : V} {m : ℕ}
   {ψ : ↥H₁ ≃* Equiv.Perm (Fin (m + 6 + 2))}
-
-theorem isPGroup_zpowers_of_mul_self {Γ : Type*} [Group Γ] {a : Γ} (ha : a * a = 1) :
-    IsPGroup 2 (Subgroup.zpowers a) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, show a ^ ((2 : ℕ) : ℤ) = 1 by
-    rw [zpow_natCast, sq, ha], one_zpow]
 
 theorem exists_sylow_T₀ :
     ∃ T₀ : Sylow 2 (Perm (Fin (m + 6 + 2))), swap 0 1 ∈ T₀ ∧ swap 2 3 ∈ T₀ := by
@@ -44,8 +36,8 @@ theorem exists_sylow_T₀ :
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     exact ((Commute.zpow_left (show Commute (swap (2 : Fin (m + 6 + 2)) 3) (swap 0 1)
       from hc.symm) k)).eq
-  have hK := IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_mul_self (swap_mul_self 0 1))
-    (isPGroup_zpowers_of_mul_self (swap_mul_self 2 3)) hle
+  have hK := IsPGroup.to_sup_of_normal_right' (isPGroup_two_zpowers_of_mul_self (swap_mul_self 0 1))
+    (isPGroup_two_zpowers_of_mul_self (swap_mul_self 2 3)) hle
   obtain ⟨T₀, hT₀⟩ := hK.exists_le_sylow
   exact ⟨T₀, hT₀ (Subgroup.mem_sup_left (Subgroup.mem_zpowers _)),
     hT₀ (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))⟩
@@ -105,7 +97,7 @@ theorem Hyp.syl_criterion (h : Hyp G L z v H₁ m ψ) (T₀ : Sylow 2 (Perm (Fin
     intro q hq
     have : (⟨q, hq⟩ : ↥Q) ∈ T' := by rw [he]; trivial
     exact Subgroup.mem_subgroupOf.1 this
-  obtain ⟨x, hxN, hxT⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent T' hT'lt)
+  obtain ⟨x, hxN, hxT⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent T' hT'lt)
   set x₀ : GLV V := (x : GLV V) with hx₀
   have hx₀G : x₀ ∈ G := hQG x.2
   have hx₀T : x₀ ∉ T := fun h' => hxT (Subgroup.mem_subgroupOf.2 h')

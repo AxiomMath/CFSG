@@ -193,7 +193,7 @@ theorem exists_orderOf_eq_of_dvd_card_add_one (K : Type) [Field K] [Finite K] [A
   classical
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have : NeZero ((N : ℕ) : L) := ⟨by
     obtain ⟨m, hm⟩ := hN
@@ -283,7 +283,7 @@ theorem eq_one_of_model_aut_twisted [IsAlgClosed L] {K : Type} [Field K] [Finite
       baseChangeGL (algebraMap K L) (Units.map (entrywiseHom σ.toRingHom) g) =
         Units.map (entrywiseHom σ') (baseChangeGL (algebraMap K L) g) := fun g => by
     have h1 : σ'.comp (algebraMap K L) = (algebraMap K L).comp σ.toRingHom := RingHom.ext hσ'ι
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h1]
   obtain ⟨z, hz⟩ : ∃ z : ModGL τ L, z = g0⁻¹ * baseChangeGL (algebraMap K L) y *
       Units.map (entrywiseHom σ') g0 := ⟨_, rfl⟩
@@ -324,7 +324,7 @@ theorem eq_one_of_model_aut_twisted [IsAlgClosed L] {K : Type} [Field K] [Finite
     have h1 := hb k
     have hsum : ∑ l, τ.cartan k l *
         (Label.latticeWeight (Sum.inr ⟨Pi.single i 1, isRoot_single τ i⟩ : Label τ)) l =
-        τ.cartan k i := sum_cartan_single k i
+        τ.cartan k i := LieType.Chevalley.sum_cartan_mul_pi_single k i
     rw [hsum, ← zpow_natCast, ← zpow_mul] at h1
     have h2 := (zpow_eq_zpow_iff_modEq.1 h1).symm.dvd
     rw [hζord] at h2

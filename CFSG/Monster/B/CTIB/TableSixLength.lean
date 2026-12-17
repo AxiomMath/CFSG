@@ -2,39 +2,26 @@ module
 
 public import CFSG.Monster.B.CTIB.TableSix
 public import CFSG.Monster.B.TwoA.Co2Inv.CentOrder
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3123
 public import Certificates.Certificate3027
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -132,11 +119,6 @@ theorem isConj_piH_hs6 :
   kv_conj_of_rank co2_involution_input (piH_hs_sq (.inl rfl)) (piH_hs_ne_one (.inl rfl))
     rKS_mul_self rKS_ne_one (by rw [rkW_hs (.inl rfl), rkW_rKS])
 
-theorem isConj_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) {a b : G}
-    (h : IsConj a b) : IsConj (e a) (e b) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  exact isConj_iff.2 ⟨e c, by rw [← map_inv, ← map_mul, ← map_mul, hc]⟩
-
 theorem ncard_conjClass_piH_hs6 :
     {κ : KS | IsConj (piH ⟨hs 6, hs_mem_Jbar (.inl rfl)⟩) κ}.ncard = 56925 := by
   set e := MulEquiv.subgroupCongr Kstab_rStar_eq with he
@@ -147,10 +129,10 @@ theorem ncard_conjClass_piH_hs6 :
     constructor
     · intro h
       refine ⟨e κ, ?_, e.symm_apply_apply κ⟩
-      have h' := isConj_mulEquiv e (isConj_piH_hs6.symm.trans h)
+      have h' := EvenSporadicStandard.HNRecog.TwoHSData.isConj_map_mulEquiv e (isConj_piH_hs6.symm.trans h)
       rwa [hr] at h'
     · rintro ⟨x, hx, rfl⟩
-      have h' := isConj_mulEquiv e.symm hx
+      have h' := EvenSporadicStandard.HNRecog.TwoHSData.isConj_map_mulEquiv e.symm hx
       rw [show e.symm rK = rKS from rfl] at h'
       exact isConj_piH_hs6.trans h'
   rw [hset, Set.ncard_image_of_injective _ e.symm.injective, ncard_conjClass_rK]

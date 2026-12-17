@@ -20,7 +20,7 @@ theorem kc_range {lo n : ℕ} (h : kcR kbMasks lo n = true) {m : ℕ} (hlo : lo 
   have e : Nat.add lo (m - lo) = m := by
     change lo + (m - lo) = m
     omega
-  rw [strictB_eq, e, hs] at h1
+  rw [CFSG.KS.PF.strictB_eqP, e, hs] at h1
   exact h1
 
 theorem kc_all : ∀ m < 65536, isSubM m = true → inL kbMasks m = true := by
@@ -68,9 +68,9 @@ theorem pairs_spec {t i t' i' : ℕ} (ht : t < 64) (hi : i < 36) (ht' : t' < 64)
   have ei' : OT j' / 64 = i' := by omega
   have hcm : hasBit (CM j) j' = true := (cm_iff hj hj').2 (by rw [et, ei, et', ei']; exact hc)
   have h := allN_spec tp_k j hj
-  simp only [strictB_eq] at h
-  rcases bIf_iff.1 (allN_spec h j' hj') with ⟨-, h3⟩ | ⟨h3, -⟩
-  · rcases bIf_iff.1 h3 with ⟨h4, -⟩ | ⟨-, h4⟩
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  rcases MonsterExist.ShortKey.bRec_true.1 (allN_spec h j' hj') with ⟨-, h3⟩ | ⟨h3, -⟩
+  · rcases MonsterExist.ShortKey.bRec_true.1 h3 with ⟨h4, -⟩ | ⟨-, h4⟩
     · have e : i = i' := by
         have := Nat.eq_of_beq_eq_true h4
         change OT j / 64 = OT j' / 64 at this
@@ -103,8 +103,8 @@ theorem fieldSq_spec {t i : ℕ} (ht : t < 64) (hi : i < 36) (hS : repInS.contai
     rw [et, ei] at h
     exact h
   have h := allN_spec fs_k j hj
-  rcases bIf_iff.1 h with ⟨-, h1⟩ | ⟨h1, -⟩
-  · simp only [strictB_eq] at h1
+  rcases MonsterExist.ShortKey.bRec_true.1 h with ⟨-, h1⟩ | ⟨h1, -⟩
+  · simp only [CFSG.KS.PF.strictB_eqP] at h1
     change bAnd(fsZ T1X.F AlX.F (BT j) (OT j / 64) 8, bAnd(fsZ T1X.F AlX.F (BT j) (OT j / 64) 2,
       fsZ T1X.F AlX.F (BT j) (OT j / 64) 10)) = true at h1
     rw [ei, bAnd_iff, bAnd_iff] at h1

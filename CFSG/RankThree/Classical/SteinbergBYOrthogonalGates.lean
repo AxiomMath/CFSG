@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -175,7 +177,7 @@ theorem orthogonalGates_of [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, hψ]
     exact (hmemD g).symm
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hEab : ∀ x ∈ E, ∀ y ∈ E, ⁅x, y⁆ ∈ D := by
     rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩
     rw [← map_commutatorElement, hmemD]
@@ -417,3 +419,88 @@ theorem orthogonal_large_prime_semilinear_field_and_diagonal_gates (G : Type) [G
 end Models
 
 end CFSG.RankThree.Classical.SteinbergBY
+
+end
+
+namespace CFSG.RankThree.PartOne.FOC
+open Subgroup
+open CFSG
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+open CFSG.RankThree.Classical.SteinbergBY
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter
+
+public theorem mem_E_of_pow_eq_one {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {f p : ℕ}
+    (hg : OrthogonalGates Q f) (hp : p.Prime) (hp3 : 3 < p)
+    {β : MulAut (matrixProjectiveDerived Q)} (hβp : β ^ p = 1) : β ∈ matrixProjectiveImage Q := by
+  have hpg : IsPGroup p (Subgroup.zpowers β) := by
+    intro g
+    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
+    refine ⟨1, Subtype.ext ?_⟩
+    rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
+      zpow_natCast, hβp, one_zpow]
+    rfl
+  have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ hpg
+  have h1 : β ∈ projectivePointFamilyAut Q := hg.2.2.2.2.1 (hK0 (Subgroup.mem_zpowers β))
+  rw [hg.2.2.2.2.2.1] at h1
+  exact h1
+
+end CFSG.RankThree.PartOne.FOC
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+open CFSG.RankThree.Classical.SteinbergBY
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter
+open CFSG.ComponentClassification (OuterAutomorphisms.inner OuterAutomorphisms.inner_normal OuterAutomorphisms.congr_conj)
+variable {K : Type} [Field K] [Finite K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {f : ℕ} {p : ℕ}
+
+omit [Finite K] in
+public theorem mem_E_of_pow_eq_one_omega (hg : OrthogonalGates Q f) (hp : p.Prime)
+    (h : 3 < p ∨ projectivePointFamilyAut Q = ⊤) {β : MulAut (matrixProjectiveDerived Q)}
+    (hβp : β ^ p = 1) : β ∈ matrixProjectiveImage Q := by
+  rcases h with hp3 | htop
+  · have hpg : IsPGroup p (Subgroup.zpowers β) := by
+      intro g
+      obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
+      refine ⟨1, Subtype.ext ?_⟩
+      rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
+        zpow_natCast, hβp, one_zpow]
+      rfl
+    have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ hpg
+    have h1 : β ∈ projectivePointFamilyAut Q := hg.2.2.2.2.1 (hK0 (Subgroup.mem_zpowers β))
+    rw [hg.2.2.2.2.2.1] at h1
+    exact h1
+  · have h1 : β ∈ projectivePointFamilyAut Q := htop ▸ Subgroup.mem_top β
+    rwa [hg.2.2.2.2.2.1] at h1
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+open CFSG.RankThree.Classical.SteinbergBY
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter
+open CFSG.ComponentClassification (OuterAutomorphisms.inner OuterAutomorphisms.inner_normal OuterAutomorphisms.congr_conj)
+variable {K : Type} [Field K] [Finite K] {d : ℕ} {f : ℕ}
+
+omit [Finite K] in
+public theorem mem_E_of_pow_eq_one_orth {p : ℕ} (hp : p.Prime) {Q : QuadraticForm K (Fin d → K)}
+    (hg : OrthogonalGates Q f) (h : 3 < p ∨ projectivePointFamilyAut Q = ⊤)
+    {β : MulAut (matrixProjectiveDerived Q)} (hβp : β ^ p = 1) : β ∈ matrixProjectiveImage Q := by
+  rcases h with hp3 | htop
+  · have hpg : IsPGroup p (Subgroup.zpowers β) := by
+      intro g
+      obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
+      refine ⟨1, Subtype.ext ?_⟩
+      rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
+        zpow_natCast, hβp, one_zpow]
+      rfl
+    have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ hpg
+    have h1 : β ∈ projectivePointFamilyAut Q := hg.2.2.2.2.1 (hK0 (Subgroup.mem_zpowers β))
+    rw [hg.2.2.2.2.2.1] at h1
+    exact h1
+  · have h1 : β ∈ projectivePointFamilyAut Q := htop ▸ Subgroup.mem_top β
+    rwa [hg.2.2.2.2.2.1] at h1
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

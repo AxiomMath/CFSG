@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorSpWitne
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorSU
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthSplit
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBLinearBranches
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -19,17 +23,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalScalarSquareField
 
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V]
-
-theorem exists_sq_add_sq (hodd : Odd (Nat.card K)) (c : K) : ∃ a b : K, a ^ 2 + b ^ 2 = c := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic (R := K)
-    (f := Polynomial.X ^ 2) (g := Polynomial.X ^ 2 - Polynomial.C c)
-    (Polynomial.degree_X_pow 2) (Polynomial.degree_X_pow_sub_C (by decide) _)
-    (by rw [← Nat.card_eq_fintype_card]; exact Nat.odd_iff.mp hodd)
-  simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_C]
-    at hab
-  exact ⟨a, b, by linear_combination hab⟩
 
 theorem sp_half_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he : 1 ≤ e)
     (hK : Nat.card K = ℓ ^ e) {B : BilinForm K V} (hB : B.IsAlt) {M F : Submodule K V}
@@ -53,7 +46,7 @@ theorem sp_half_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he :
     exact sp_component_false hℓ hℓ2 he hK (B.domRestrict₁₂ M M) hMalt hMnd h4 (MulEquiv.refl _)
       hρc (σ.comp eρ.symm.toMonoidHom)
       (ker_comp_le_center eρ.symm.toMonoidHom eρ.symm.injective σ hσk) hs
-  · obtain ⟨k, hk⟩ := even_finrank (B.domRestrict₁₂ F F) hFalt hFnd
+  · obtain ⟨k, hk⟩ := even_finrank_of_alt_nondegenerate (B.domRestrict₁₂ F F) hFalt hFnd
     have h1 := sp_eq_one_of_normalizer h2 hB hFnd (by omega) hYF hN
     have : Nontrivial ρ.range := CFSG.LocalCores.isQuasisimple_nontrivial hρc.1
     obtain ⟨⟨_, ⟨y, rfl⟩⟩, hy⟩ := exists_ne (1 : ρ.range)
@@ -102,7 +95,7 @@ theorem sp_linear_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he
     obtain ⟨hP, hM, hpos, hneg⟩ := hsplit l hl
     have hc : IsCompl (eigenPlus l (Agl : Module.End K V))
         (eigenMinus l (Agl : Module.End K V)) :=
-      isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 (by rw [hl]; exact hAA))
+      isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 (by rw [hl]; exact hAA))
     have hsum := Submodule.finrank_add_eq_of_isCompl hc
     rcases hε with h1 | h1
     ·
@@ -131,7 +124,7 @@ theorem sp_linear_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he
         rw [h1Ψ _ (eY.symm ⟨y, hy⟩).2] at h3
         exact h3.symm
       rcases CentralQuotientLift.fst_eq_or_snd_eq_of_isComponent_prod
-          (isComponent_map_of_isComponent Φ hY₁) with h2' | h1'
+          (LocalCores.isComponent_map_mulEquiv Φ hY₁) with h2' | h1'
       ·
         have h2'' : ∀ x ∈ Y.subgroupOf (symplecticOperatorCentralizer B (Agl : Module.End K V)),
             (Φ x).2 = 1 := fun x hx => h2' _ (mem_map_of_mem _ hx)
@@ -165,7 +158,7 @@ theorem sp_linear_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he
     have hEodd : Odd (Nat.card (scalarSquareField (Agl : Module.End K V))) := by
       rw [hcard]
       exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-    have := finite_of_odd_card hEodd
+    have := card_odd_finite hEodd
     have : Module.Finite (scalarSquareField (Agl : Module.End K V)) V :=
       evaluationModule_finite (Agl : Module.End K V)
     rcases hε with h1 | h1
@@ -222,7 +215,7 @@ theorem sp_linear_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he
         change (Agl : Module.End K V) * (Agl : Module.End K V) =
           algebraMap K (Module.End K V) (d : K)
         rw [hAA, Algebra.algebraMap_eq_smul_one]
-      obtain ⟨a0, b0, hab0⟩ := exists_sq_add_sq hodd (-(d : K)⁻¹)
+      obtain ⟨a0, b0, hab0⟩ := exists_sq_add_sq_of_odd hodd (-(d : K)⁻¹)
       have hab : ∃ a b : scalarSquareField (Agl : Module.End K V),
           sigma a = -a ∧ sigma b = -b ∧ a ^ 2 + b ^ 2 = -1 := by
         refine ⟨algebraMap K _ a0 * s0, algebraMap K _ b0 * s0, ?_, ?_, ?_⟩

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Fi23T.Idx
 public import CFSG.Certificates.Kernel.Fi23Tr.Searches
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.Sporadic.Fi23.Native (trData cData tauAct dTable genTables PBits pBit 
   trBFS trAct trD trBi dWord mkRowInv trIsFar trRowOK trFarOK trMuOK trEdOK trPhi xiGens mkMu
   mkMuTree mkEd nbrWit inTreeB)
 open CFSG.Sporadic.Th.Native (ap Table none32 allIn)
-open CFSG.Sporadic.Th (Rep idx_of_lt allIn_eq_true ap_ofFn)
+open CFSG.Sporadic.Th (Rep idx_of_lt ap_ofFn)
 open CFSG.Perm.Native (treeBFS treeOK)
 
 noncomputable abbrev V0 : ℕ := ((List.range 137632).find? fun m => trIsFar RI m).getD 0
@@ -39,11 +40,6 @@ theorem xiGens_size : xiGens.size = 10 := rfl
 theorem xiGens_mem : ∀ l < 10, xiGens[l]! ∈ xiL := by decide
 
 theorem xiGens_of : ∀ x ∈ xiL, ∃ l < 10, xiGens[l]! = x := by decide
-
-theorem map_get {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (xs : Array α) {l : ℕ}
-    (hl : l < xs.size) : (xs.map f)[l]! = f xs[l]! := by
-  rw [getElem!_pos (xs.map f) l (by rw [Array.size_map]; exact hl), Array.getElem_map,
-    getElem!_pos xs l hl]
 
 section
 
@@ -67,7 +63,7 @@ theorem RI_tA {f : ℕ} (hf : f < 31671) (hT : fp f ∉ T0) : ap RI (tA f 0) = f
 theorem row_ok : trRowOK orbLit orb (trD orb) (trBi orb) (pOf (pZero ()) (trData ())) RI = true := by
   unfold trRowOK
   rw [Bool.and_eq_true, Bool.and_eq_true, beq_iff_eq]
-  refine ⟨⟨RI_spec.1, allIn_eq_true.2 fun f _ hf => ?_⟩, allIn_eq_true.2 fun m _ hm => ?_⟩
+  refine ⟨⟨RI_spec.1, CFSG.KS.PK.mth_allIn_iff.2 fun f _ hf => ?_⟩, CFSG.KS.PK.mth_allIn_iff.2 fun m _ hm => ?_⟩
   · rw [Bool.or_eq_true, Bool.and_eq_true, bne_iff_ne, beq_iff_eq]
     by_cases hb : pBit (pOf (pZero ()) (trData ())) f = true
     · exact Or.inl hb
@@ -100,7 +96,7 @@ theorem v0_N2' : vS V0 ∈ cfg.N2 := N2_of_far v0_lt v0_spec.2
 theorem ap_phi {l x : ℕ} (hl : l < 10) (hx : x < 137632) : ap PHI[l]! x = tA xiGens[l]! x := by
   have hlt : xiGens[l]! < 31671 := xi_lt _ (xiGens_mem l hl)
   unfold PHI trPhi
-  rw [map_get _ _ (by rw [xiGens_size]; exact hl), ap_ofFn _ hx]
+  rw [CFSG.arr_map_get! _ _ (by rw [xiGens_size]; exact hl), ap_ofFn _ hx]
   dsimp only
   rw [UInt32.toNat_ofNat', Nat.mod_eq_of_lt ((tA_lt hlt hx).trans (by norm_num))]
 
@@ -140,8 +136,8 @@ theorem far_ok : trFarOK orbLit orb (trD orb) (trBi orb) (pOf (pZero ()) (trData
   unfold trFarOK
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   have hB := CFSG.KC.VecK.treeBFS_spec (n := 137632) (by norm_num) v0_lt lv32 phi_lt
-  refine ⟨⟨⟨⟨allIn_eq_true.2 fun l _ hl => ?_, v0_lt⟩, v0_spec.2⟩, hB.ok⟩,
-    allIn_eq_true.2 fun m _ hm => ?_⟩
+  refine ⟨⟨⟨⟨CFSG.KS.PK.mth_allIn_iff.2 fun l _ hl => ?_, v0_lt⟩, v0_spec.2⟩, hB.ok⟩,
+    CFSG.KS.PK.mth_allIn_iff.2 fun m _ hm => ?_⟩
   · rw [xiGens_size] at hl
     have hx := xiGens_mem l hl
     have hlt := xi_lt _ hx
@@ -275,8 +271,8 @@ theorem mu_ok : trMuOK orbLit orb (trD orb) (trBi orb) RI V0 MT.1 MT.2.1 MT.2.2.
   unfold trMuOK
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
   refine ⟨⟨⟨⟨⟨⟨⟨mt_facts.2.2.2.1, mt_facts.1⟩, mt_facts.2.1⟩, mt_facts.2.2.1⟩, hp.1⟩,
-    allIn_eq_true.2 fun k _ hk => ?_⟩, allIn_eq_true.2 fun k hk1 hk => ?_⟩,
-    allIn_eq_true.2 fun h _ hh => ?_⟩
+    CFSG.KS.PK.mth_allIn_iff.2 fun k _ hk => ?_⟩, CFSG.KS.PK.mth_allIn_iff.2 fun k hk1 hk => ?_⟩,
+    CFSG.KS.PK.mth_allIn_iff.2 fun h _ hh => ?_⟩
   · obtain ⟨i, hi, e1, e2⟩ := mt_facts.2.2.2.2.2.1 k hk
     obtain ⟨h1, h2, h3, h4⟩ := mu_facts.2.1 i hi
     rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
@@ -333,7 +329,7 @@ theorem ed_facts : ∀ _h < 31671, pBit orb.sets[V0]! _h = false → trIsFar RI 
 
 theorem ed_ok : trEdOK orbLit orb (trD orb) (trBi orb) RI V0 MT.1 ED.1 ED.2 = true := by
   unfold trEdOK
-  refine allIn_eq_true.2 fun h _ hh => ?_
+  refine CFSG.KS.PK.mth_allIn_iff.2 fun h _ hh => ?_
   rw [Bool.or_eq_true, Bool.or_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     decide_eq_true_eq, decide_eq_true_eq, beq_iff_eq, Bool.not_eq_true', Bool.not_eq_true']
   by_cases hb : pBit orb.sets[V0]! h = true

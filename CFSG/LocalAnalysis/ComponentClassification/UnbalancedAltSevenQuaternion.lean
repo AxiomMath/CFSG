@@ -12,19 +12,6 @@ open Equiv Equiv.Perm Subgroup
 
 variable {E : Type*} [Group E]
 
-theorem mem_zpowers_of_orderOf_eq_two {z : E} (hz : orderOf z = 2) {g : E} :
-    g ∈ zpowers z ↔ g = 1 ∨ g = z := by
-  constructor
-  · intro h
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 h
-    rw [← zpow_mod_orderOf, hz, Nat.cast_ofNat]
-    rcases Int.emod_two_eq k with h0 | h1
-    · left; rw [h0, zpow_zero]
-    · right; rw [h1, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
-
 theorem eq_or_eq_mul_of_map_eq {G : Type*} [Group G] {z : E} (hz : orderOf z = 2)
     {π : E →* G} (hker : π.ker = zpowers z) {y w : E} (h : π y = π w) :
     y = w ∨ y = w * z := by

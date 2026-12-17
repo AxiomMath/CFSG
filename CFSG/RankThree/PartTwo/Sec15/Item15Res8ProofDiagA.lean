@@ -5,6 +5,11 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofA6A6Cent
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -14,55 +19,6 @@ open CFSG CFSG.ComponentClassification
 open scoped commutatorElement
 
 variable {Γ : Type*} [Group Γ]
-
-theorem commutator_self_eq {K : Subgroup Γ} (hK : Group.IsPerfect K) : ⁅K, K⁆ = K := by
-  have h := congrArg (Subgroup.map K.subtype) hK.commutator_eq_top
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
-theorem mem_normalizer_of_conj_mem [Finite Γ] {H : Subgroup Γ} {g : Γ}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set Γ) := by
-  let φ : H → H := fun x => ⟨g * x * g⁻¹, h x x.2⟩
-  have hφ : Function.Injective φ := fun x y hxy => by
-    have h1 : g * (x : Γ) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  have hφs := Finite.surjective_of_injective hφ
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  obtain ⟨x, hx⟩ := hφs ⟨g * y * g⁻¹, hy⟩
-  have hxy : (x : Γ) = y := by
-    have h1 : g * (x : Γ) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hx
-    exact mul_left_cancel (mul_right_cancel h1)
-  exact hxy ▸ x.2
-
-theorem commutatorElement_mul_right {a b c : Γ} (h : c * a = a * c) : ⁅a, b * c⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def]
-  have h' : c * a⁻¹ = a⁻¹ * c := by
-    calc c * a⁻¹ = a⁻¹ * (a * c) * a⁻¹ := by group
-      _ = a⁻¹ * (c * a) * a⁻¹ := by rw [h]
-      _ = a⁻¹ * c := by group
-  calc a * (b * c) * a⁻¹ * (b * c)⁻¹ = a * b * (c * a⁻¹) * c⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * c) * c⁻¹ * b⁻¹ := by rw [h']
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem isElemAbelian_of_le {E F : Subgroup Γ} (hE : CFSG.Assembly.IsElemAbelian 3 E)
-    (hFE : F ≤ E) : CFSG.Assembly.IsElemAbelian 3 F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-theorem conj_injective {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro a b hab
-  have hc : a⁻¹ * b ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut X => φ g) hab
-    simp only [MulAut.conj_apply] at h1
-    calc g * (a⁻¹ * b) = a⁻¹ * (a * g * a⁻¹) * b := by group
-      _ = a⁻¹ * (b * g * b⁻¹) * b := by rw [h1]
-      _ = a⁻¹ * b * g := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc
 
 theorem card_mul_le_of_comm [Finite Γ]
     (hrank : ∀ F : Subgroup Γ, CFSG.Assembly.IsElemAbelian 3 F → Nat.card F ≤ 27)
@@ -95,23 +51,6 @@ section Pair
 
 variable {W W' : Subgroup Γ}
 
-theorem le_centralizer_of_comm (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) :
-    W' ≤ Subgroup.centralizer (W : Set Γ) := fun w' hw' =>
-  Subgroup.mem_centralizer_iff.mpr fun w hw => hc w hw w' hw'
-
-theorem sup_le_normalizer_of_comm (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) :
-    W ⊔ W' ≤ Subgroup.normalizer (W : Set Γ) :=
-  sup_le Subgroup.le_normalizer
-    ((le_centralizer_of_comm hc).trans (Subgroup.centralizer_le_normalizer _))
-
-theorem exists_mul_eq_of_mem_sup (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) {x : Γ}
-    (hx : x ∈ W ⊔ W') : ∃ w ∈ W, ∃ w' ∈ W', x = w * w' := by
-  have hx' : x ∈ ((W ⊔ W' : Subgroup Γ) : Set Γ) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left W W'
-    ((le_centralizer_of_comm hc).trans (Subgroup.centralizer_le_normalizer _))] at hx'
-  obtain ⟨w, hw, w', hw', rfl⟩ := hx'
-  exact ⟨w, hw, w', hw', rfl⟩
-
 @[expose] noncomputable def mulHom (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) :
     ↥W × ↥W' →* ↥(W ⊔ W') :=
   (MonoidHom.noncommCoprod W.subtype W'.subtype fun a b => hc a a.2 b b.2).codRestrict (W ⊔ W')
@@ -120,7 +59,7 @@ theorem exists_mul_eq_of_mem_sup (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' *
 theorem mulHom_surjective (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) :
     Function.Surjective (mulHom hc) := by
   rintro ⟨x, hx⟩
-  obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_eq_of_mem_sup hc hx
+  obtain ⟨w, hw, w', hw', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   exact ⟨(⟨w, hw⟩, ⟨w', hw'⟩), Subtype.ext rfl⟩
 
 theorem ker_mulHom_le (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) :
@@ -153,7 +92,7 @@ theorem projQ_eq (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) {x : ↥(W �
 theorem exists_of_projQ_eq_one (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) {x : ↥(W ⊔ W')}
     (hx : projQ hc x = 1) :
     ∃ z ∈ W, (∀ w ∈ W, w * z = z * w) ∧ ∃ w' ∈ W', (x : Γ) = z * w' := by
-  obtain ⟨w, hw, w', hw', hxw⟩ := exists_mul_eq_of_mem_sup hc x.2
+  obtain ⟨w, hw, w', hw', hxw⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc x.2
   rw [projQ_eq hc hw hw' hxw, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
     Subgroup.mem_center_iff] at hx
   exact ⟨w, hw, fun u hu => congrArg Subtype.val (hx ⟨u, hu⟩), w', hw', hxw⟩
@@ -162,7 +101,7 @@ theorem mk_conj_eq (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) (x : ↥(W
     (hs : s ∈ W) (hxs : (x : Γ) * s * (x : Γ)⁻¹ ∈ W) :
     QuotientGroup.mk' (Subgroup.center ↥W) ⟨x * s * x⁻¹, hxs⟩ =
       projQ hc x * QuotientGroup.mk' (Subgroup.center ↥W) ⟨s, hs⟩ * (projQ hc x)⁻¹ := by
-  obtain ⟨w, hw, w', hw', hxw⟩ := exists_mul_eq_of_mem_sup hc x.2
+  obtain ⟨w, hw, w', hw', hxw⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc x.2
   rw [projQ_eq hc hw hw' hxw, ← map_inv, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
@@ -186,7 +125,7 @@ theorem projQ_conj (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) {g : Γ}
     (hgW : g ∈ Subgroup.normalizer (W : Set Γ)) (hgW' : g ∈ Subgroup.normalizer (W' : Set Γ))
     (x : ↥(W ⊔ W')) (hx : g * x * g⁻¹ ∈ W ⊔ W') :
     projQ hc ⟨g * x * g⁻¹, hx⟩ = actQ W ⟨g, hgW⟩ (projQ hc x) := by
-  obtain ⟨w, hw, w', hw', hxw⟩ := exists_mul_eq_of_mem_sup hc x.2
+  obtain ⟨w, hw, w', hw', hxw⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc x.2
   have hgw : g * w * g⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp hgW w).mp hw
   have hgw' : g * w' * g⁻¹ ∈ W' := (Subgroup.mem_normalizer_iff.mp hgW' w').mp hw'
   rw [projQ_eq hc hw hw' hxw, actQ_mk,
@@ -240,7 +179,7 @@ theorem le_of_map_projQ_eq_bot (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w
       rw [hb, Subgroup.mem_bot] at h2
       exact h2
     exact exists_of_projQ_eq_one hc h1
-  rw [← commutator_self_eq hKp, Subgroup.commutator_le]
+  rw [← Sec6.commutator_self_eq_of_isPerfect hKp, Subgroup.commutator_le]
   intro a ha b hb'
   obtain ⟨z₁, hz₁, -, w₁, hw₁, rfl⟩ := hdec a ha
   obtain ⟨z₂, hz₂, hz₂c, w₂, hw₂, rfl⟩ := hdec b hb'
@@ -249,8 +188,8 @@ theorem le_of_map_projQ_eq_bot (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w
   have e3 : z₁ * (w₂ * z₂) = w₂ * z₂ * z₁ := by
     rw [← mul_assoc, hc z₁ hz₁ w₂ hw₂, mul_assoc, (hz₂c z₁ hz₁), mul_assoc]
   have e4 : z₂ * w₁ = w₁ * z₂ := hc z₂ hz₂ w₁ hw₁
-  rw [e1, e2, Sec14.Item148PtRes.commutatorElement_mul_of_commute e3,
-    commutatorElement_mul_right e4]
+  rw [e1, e2, commutatorElement_mul_left_of_commute e3,
+    commutator_mul_right_of_commute e4]
   rw [commutatorElement_def]
   exact W'.mul_mem (W'.mul_mem (W'.mul_mem hw₁ hw₂) (W'.inv_mem hw₁)) (W'.inv_mem hw₂)
 
@@ -259,7 +198,7 @@ theorem displacement_mem (hc : ∀ w ∈ W, ∀ w' ∈ W', w * w' = w' * w) {Y :
     (heW : e ∈ Subgroup.normalizer (W : Set Γ)) (heW' : e ∈ Subgroup.centralizer (W' : Set Γ))
     {y : Γ} (hy : y ∈ Y) : y⁻¹ * (e * y * e⁻¹) ∈ Y ⊓ W := by
   refine ⟨Y.mul_mem (Y.inv_mem hy) ((Subgroup.mem_normalizer_iff.mp heY y).mp hy), ?_⟩
-  obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_eq_of_mem_sup hc (hYD hy)
+  obtain ⟨w, hw, w', hw', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hYD hy)
   have h1 : w' * e = e * w' := Subgroup.mem_centralizer_iff.mp heW' w' hw'
   have hew : e * w * e⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp heW w).mp hw
   have hu : w⁻¹ * (e * w * e⁻¹) ∈ W := W.mul_mem (W.inv_mem hw) hew
@@ -316,7 +255,7 @@ theorem eq_bot_of_le_mulAut_six {X : Type*} [Group X] [Finite X]
     (e : X ≃* alternatingGroup (Fin 6)) {F : Subgroup (MulAut X)} (hF : IsPGroup 3 F)
     (hF9 : Nat.card F = 9) {Q : Subgroup X} (hQ : ¬ 3 ∣ Nat.card Q)
     (hFQ : ∀ σ ∈ F, ∀ q ∈ Q, σ q ∈ Q) : Q = ⊥ := by
-  have hinj := conj_injective (center_eq_bot_six e)
+  have hinj := conj_injective_of_center_bot (center_eq_bot_six e)
   have hFle : F ≤ (MulAut.conj : X →* MulAut X).range := by
     intro σ hσ
     obtain ⟨k, hk⟩ := hF ⟨σ, hσ⟩
@@ -328,7 +267,7 @@ theorem eq_bot_of_le_mulAut_six {X : Type*} [Group X] [Finite X]
   have hP9 : Nat.card P = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hP, Subgroup.map_comap_eq_self hFle, hF9]
   have hPQ : P ≤ Subgroup.normalizer (Q : Set X) := fun g hg =>
-    mem_normalizer_of_conj_mem fun q hq => by
+    mem_normalizer_of_forall fun q hq => by
       have h1 := hFQ _ hg q hq
       rwa [MulAut.conj_apply] at h1
   exact eq_bot_of_le_normalizer_six e hP9 hQ hPQ

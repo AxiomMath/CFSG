@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.FiveStd.Pl
 public import Certificates.Kernel.FiveStd.CsOrder
 public import Certificates.Kernel.FiveStd.DiagGlue
+import CFSG.Init.Core
 
 public section
 
@@ -111,15 +112,13 @@ theorem PlOf_codes (k : Nat) (hk : k < 3) : (PlOf (decE (PU.getD k 0))).map code
   rw [Bool.and_eq_true, commE, commE, beq_iff_eq, beq_iff_eq, ← hcen x hx]
   exact ⟨fun h => h.2, fun h => ⟨z_central hx, h⟩⟩
 
-theorem conjI_inv (g x : E) : conjI g (invE g) x = conjE g x := rfl
-
 theorem beq_code (x y : E) : (x == y) = Nat.beq (codeE x) (codeE y) := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq']
+  rw [Bool.eq_iff_iff, beq_iff_eq, CFSG.nat_beq_iff]
   exact codeE_injective.eq_iff.symm
 
 theorem normK_code (g : E) : normK g = normKc K1c K2c (codeE g) := by
   unfold normK normKc normKK
-  simp only [letB_eq, allL_eq, memL_eq, conjI_inv]
+  simp only [letB_eq, allL_eq, memL_eq, CFSG.GH74.GLS.LU.Local.FiveStd.Model.conjI_eq]
   rw [← K1l_codes, ← K2l_codes, List.all_map, List.all_map]
   congr 1
   · congr 1
@@ -145,7 +144,7 @@ theorem tp_map (L : List E) (hL : ∀ a ∈ L, normK a = true) :
   rw [List.map_flatMap, List.flatMap_map]
   refine List.flatMap_congr fun a ha => ?_
   rw [List.map_filterMap, List.filterMap_map]
-  refine List.filterMap_congr fun b hb => ?_
+  refine List.filterMap_congr rfl fun b hb => ?_
   have e : isTorusPair a b = tpCond (codeE a) (codeE b) := by
     unfold isTorusPair tpCond
     rw [hL a ha, hL b hb, nodupL_pp, commE_codeE, ← ordK_codeE, ← ordK_codeE, Bool.and_true,
@@ -163,7 +162,7 @@ theorem checkP_code (t u a b : E) : checkP t u a b = checkPK K1c (codeE t) (code
     (codeE b) ((PlOf u).map codeE) ((tpOf u).map fun p => (codeE p.1, codeE p.2)) := by
   unfold checkP checkPK WlOf normG
   simp only [List.length_map, List.all_map, List.any_map, Function.comp_def, inL_codeE, map_ppE,
-    codeE_zE, codeE_mulE, conj_code, conjI_inv, beq_code, List.all_cons, List.all_nil, ← K1l_codes,
+    codeE_zE, codeE_mulE, conj_code, CFSG.GH74.GLS.LU.Local.FiveStd.Model.conjI_eq, beq_code, List.all_cons, List.all_nil, ← K1l_codes,
     List.filter_map, List.isEmpty_map]
 
 theorem rk_pu : (RK.getD 0 (0, 0)).2 = PU.getD 0 0 ∧ (RK.getD 1 (0, 0)).2 = PU.getD 1 0 ∧

@@ -108,7 +108,7 @@ theorem IsStronglyPEmbedded.le_of_isPGroup_inf [Fact p.Prime]
     exact (Subgroup.mem_subgroupOf.mp hxQ).2
   let : Group.IsNilpotent P := hP.isNilpotent
   obtain ⟨y, hyN, hyQ⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent Q hQlt)
+    _root_.exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent Q hQlt)
   let R : Subgroup G := (Subgroup.normalizer (Q : Set P)).map P.subtype
   have hyR : (y : G) ∈ R := ⟨y, hyN, rfl⟩
   have hRN : R ≤ Subgroup.normalizer ((P ⊓ Y : Subgroup G) : Set G) := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K43Holds
 public import CFSG.Quasithin.Background.SimsD1FourGeneral
 public import CFSG.GroupTheory.Commutator.SubgroupOf
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210jAuxM
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -90,12 +91,12 @@ theorem isPGroup_image {q : ℕ} {A : Subgroup Γ} (_hA : A ≤ H) (h : IsPGroup
 omit [Finite Γ] [Finite V] in
 theorem le_normalizer_image {A B : Subgroup Γ} (h : A ≤ normalizer B) :
     image ρ H A ≤ normalizer (image ρ H B) :=
-  CFSG.GroupTheory.map_subgroupOf_le_normalizer (map ρ H) h
+  Quasithin.J4L4.map_le_normalizer_map (map ρ H) h
 
 omit [Finite Γ] [Finite V] in
 theorem commutator_image (A B : Subgroup Γ) (hA : A ≤ H) (hB : B ≤ H) :
     ⁅image ρ H A, image ρ H B⁆ = image ρ H ⁅A, B⁆ := by
-  rw [image, image, image, ← Subgroup.map_commutator, commutator_subgroupOf_eq hA hB]
+  rw [image, image, image, ← Subgroup.map_commutator, qd46_commutator_subgroupOf hA hB]
 
 omit [Finite Γ] [Finite V] in
 theorem image_ne_bot_of_exists {A : Subgroup Γ} (hA : A ≤ H)
@@ -182,7 +183,7 @@ theorem isKGroup_quotient_sup {q r : ℕ} {P D : Subgroup Γ} (hq : q.Prime) (hr
   have hHsolv : Group.IsSolvable ↥H := by
     have hcomm : H = D ⊔ P := by simp [H, sup_comm]
     rw [hcomm]
-    exact CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210.isSolvable_sup_of_le_normalizer
+    exact isSolvable_sup_of_le_normalizer'
       hDP hPsolv hDsolv
   have : Group.IsSolvable ↥H := hHsolv
   have : Group.IsSolvable (Quotient ρ H) := inferInstance
@@ -406,7 +407,7 @@ theorem exists_irreducible_unfaithful (ρ : Representation (ZMod p) Γ V) {r : �
     have h1 : ρH ⟨t, hTH ht⟩ = 1 := MonoidHom.mem_ker.mp (hle hmem)
     exact hne (by simpa [ρH] using h1)
   obtain ⟨m, hmSimple, hmker⟩ :=
-    exists_simple_submodule_not_le_ker_of_semisimple ρH (T.subgroupOf H) hTne
+    exists_simple_submodule_nontrivial_of_not_le_ker ρH (T.subgroupOf H) hTne
   let M : Subrepresentation ρH := Subrepresentation.ofSubmodule' m
   have hMirr : Representation.IsIrreducible M.toRepresentation :=
     irreducible_subrepresentation_of_simple_asModuleSubmodule ρH hmSimple

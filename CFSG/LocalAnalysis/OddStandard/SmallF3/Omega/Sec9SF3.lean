@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SF2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SF1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3PocketLemmas
+import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Conj
 
 public section
 
@@ -167,12 +168,12 @@ theorem sec9f_top_iso (h36 : Asc82Lemma36) (hT : Asc82Tab9M) (h6 : Asc82Tab6M)
     intro y hy x hx
     have hycent : y ∈ centralizer ({t} : Set G) := hy.2
     have hyNormL : y ∈ normalizer (L : Set G) :=
-      sec9n_mem_normalizer_of_conjugate_eq
+      CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
         (conjugate_eq_self_of_lemma36 h36 hctx.toSec3SettingLB y hycent)
     refine ⟨?_, N.mul_mem (N.mul_mem hy.1 hx.2) (N.inv_mem hy.1)⟩
     exact (Subgroup.mem_normalizer_iff.mp hyNormL x).mp hx.1
   have hautIn : autIn (L ⊓ N) B = autIn L B :=
-    le_antisymm (sec9m_autIn_mono inf_le_left) (sec9f_autIn_le_inf hT h6 hctx)
+    le_antisymm (autIn_mono_left inf_le_left) (sec9f_autIn_le_inf hT h6 hctx)
   have hconj : ∀ h ∈ autIn N B, ∀ a ∈ autIn L B, h * a * h⁻¹ ∈ autIn L B := by
     intro h hh a ha
     have hh' : h ∈ autIn Nt B := hNA_le_Nt hh

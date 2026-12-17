@@ -1,6 +1,9 @@
 module
 
-public import CFSG.GH74.GLS.C3.Prop121.FinPosCheck
+import Certificates.Kernel.Direct.C5041
+import Certificates.Kernel.GH74Tab.PosGlue
+public meta import CFSG.GH74.GLS.C3.Prop121.FinPosCheckInputs
+public import Certificates.Certificate5089
 
 public section
 
@@ -165,12 +168,12 @@ theorem fin_pos
     ∀ q : T0 n, (q : Amb n).1 = 1 → ((α q : T0 n) : Amb n).2 = 1 := by
   have hvB : (mkTab n).validB = true := by
     rcases hn with rfl | rfl
-    · exact validB6
-    · exact validB7
+    · exact CertificateChecks.KernelDirect.C5041.validB6_0
+    · exact CertificateChecks.KernelDirect.C5041.validB7_1
   have hcB : (mkTab n).claimPosB = true := by
     rcases hn with rfl | rfl
-    · exact claimPosB6
-    · exact claimPosB7
+    · exact KD.GH74Tab.c5089_claimPosB6
+    · exact KD.GH74Tab.c5089_claimPosB7
   exact fin_pos_data n hn (mkTab n) (Tab.valid_of_validB _ hvB) hcB α u X V hx hu hsq hext hX hV
     hdisj hclX hclV hQ
 

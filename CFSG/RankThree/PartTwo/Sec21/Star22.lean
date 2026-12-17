@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item229URoots
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -42,19 +44,10 @@ theorem commPairFacts_of_mem_swapRefl : ∀ M ∈ swapReflList, ∀ N ∈ swapRe
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_of_forall_mul_mem {X S : Subgroup G}
-    (h : ∀ x ∈ X, ∀ y ∈ S, x * y * x⁻¹ ∈ S) : X ≤ Subgroup.normalizer (S : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h x hx y, fun hy => ?_⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hy
-  rwa [show x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y by group] at this
-
 theorem le_normalizer_kOf [Finite G] {A : Subgroup G} (hAc : IsMulCommutative A)
     (hK : KOfWellDefined A) {φ : MulAut A} (hφ : φ ∈ dStar A) :
     A ≤ Subgroup.normalizer (kOf A φ : Set G) := by
-  refine le_normalizer_of_forall_mul_mem fun a ha x hx => ?_
+  refine le_normalizer_of_conj fun a ha x hx => ?_
   have hw : wConj A ⟨a, Subgroup.le_normalizer ha⟩ = 1 := by
     refine MulEquiv.ext fun b => Subtype.ext ?_
     rw [wConj_apply, MulAut.one_apply]
@@ -99,7 +92,7 @@ theorem isBodyDiag_of_pair [Finite G] (h222 : Item222) {A : Subgroup G} (hA : Se
       fun x hx y hy _ => hcon x hx y hy
     have hab := Subgroup.isMulCommutative_closure hcomm
     rw [← hgen] at hab
-    exact not_isMulCommutative_perm_three (isMulCommutative_of_mulEquiv e hab)
+    exact not_isMulCommutative_perm_three (LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv e hab)
   have hLc : L' ≤ Subgroup.centralizer ({c'} : Set G) := by
     obtain ⟨L₀, -, hL₀⟩ := (lZeroStarAt_subset A c') hcL.2.2.1
     change L₀.map (Subgroup.centralizer ({c'} : Set G)).subtype = L' at hL₀

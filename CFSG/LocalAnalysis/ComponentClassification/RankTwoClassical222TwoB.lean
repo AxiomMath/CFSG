@@ -88,14 +88,14 @@ theorem exists_isCaseIITwo
   refine ⟨hT4, ?_⟩
   push Not at h212
   obtain ⟨x, hx, hnot⟩ := h212
-  obtain ⟨y, hy, hyC⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨y, hy, hyC⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨hyx, hyN⟩ := mem_inf.mp hy
   rw [mem_rightConjugate_iff] at hyx
   have hyTA : y ∈ T ⊔ A := by
     have h : y = x⁻¹ * (x * y * x⁻¹) * x := by group
     rw [h]
-    exact mul_mem (mul_mem (inv_mem hx) (mem_sup_left hyx)) hx
-  obtain ⟨a, ha, τ, hτ, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hH.le_normalizer
+    exact mul_mem (mul_mem (inv_mem hx) (Subgroup.mem_sup_left hyx)) hx
+  obtain ⟨a, ha, τ, hτ, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hH.le_normalizer
     (show y ∈ A ⊔ T by rw [sup_comm]; exact hyTA)
   have hy2 : (a * τ) * (a * τ) = 1 := by
     have h := hH.sq_eq_one hyx

@@ -4,24 +4,16 @@ public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpETwo
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpEA10
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpHNMain
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafL34Main
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalInvolution.LBalance.Main_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.ComponentClassification.EvenPump
 
 open CFSG Subgroup SemidirectProduct CFSG.ComponentClassification.UnbalancedLayer
-
-theorem centralizer_subgroupOf_singleton {Y : Type*} [Group Y] (X : Subgroup Y) (x : X) :
-    centralizer ({x} : Set X) = (centralizer ({(x : Y)} : Set Y)).subgroupOf X := by
-  ext y
-  rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
-
-theorem sq_eq_one_of_mem_zpowers {G : Type*} [Group G] {x e : G} (hx : orderOf x = 2)
-    (he : e ∈ zpowers x) : e ^ 2 = 1 := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp he
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx, pow_orderOf_eq_one,
-    one_zpow]
 
 theorem eq_or_eq_of_card_four {G : Type*} [Group G] [Finite G] (hc : Nat.card G = 4)
     (h2 : ∀ g : G, g * g = 1) {q₁ q₂ : G} (h1 : q₁ ≠ 1) (h12 : q₂ ≠ 1) (h21 : q₂ ≠ q₁) :
@@ -136,7 +128,7 @@ theorem evenAltAut_le_four (hcore : EvenAltPumpInput) (hHN : HNPumpInput) (hA10 
     rw [centralizer_subgroupOf_singleton, ← inf_subgroupOf_left]
     exact (UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' inf_le_left 2
       Nat.prime_two).mpr hT'pc
-  have hTXL := CatLeaf.le_pLayer_of_isPComponent_centralizer hy₂ hTXC hTXpc
+  have hTXL := FooteLit.le_pLayer_of_isPComponent_centralizer_singleton hy₂ hTXC hTXpc
   obtain ⟨J, hJ, hTJ, hTJpc⟩ := two_layer_fixed_component_orbit_location hy₂ hTXC hTXpc hTXL
   let eTT' : ↥T ≃* ↥T' := T.equivMapOfInjective inl inl_injective
   have hT'X : T' ≤ X := fun t ht => (hT'C ht).1

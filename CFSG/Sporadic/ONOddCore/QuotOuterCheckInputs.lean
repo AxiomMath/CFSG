@@ -3,15 +3,15 @@ module
 public import CFSG.Sporadic.ONOddCore.LocalAutPayload
 public import CFSG.Sporadic.ONOddCore.SigmaTriple
 public import CFSG.Sporadic.ONOddCore.GraphDefs
-public import CFSG.Sporadic.Schreier.ONCheckSmallAux
 public import Certificates.Data.CFSGNative.Co3Schreier.Basic
 public meta import Certificates.Data.CFSGNative.Co3Schreier.Basic
 public meta import CFSG.Sporadic.ONOddCore.LocalAutPayload
 public meta import CFSG.Sporadic.ONOddCore.SigmaTriple
 public meta import CFSG.Sporadic.ONOddCore.GraphDefs
-public meta import CFSG.Sporadic.Schreier.ONCheckSmallAux
 public meta import Mathlib
 public import Mathlib
+public import Certificates.Certificate2216
+public meta import Certificates.Certificate2216
 
 public section
 

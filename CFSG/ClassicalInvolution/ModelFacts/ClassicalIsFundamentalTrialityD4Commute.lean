@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationShortTwistedCentra
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTrialityD4CubeReturn
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Export
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -53,7 +54,7 @@ theorem d4_eq_one_or_eq_of_isPerfect_le_totalFixedGroup
     exact D.odd
   set x' : adjointGroup Tag.D4 k :=
     ⟨rootDiagUnit Tag.D4 (signMaskTuple Tag.D4 k 4),
-      torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)⟩ with hx'
+      LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)⟩ with hx'
   choose O hO using fun J' : ↥(Set.range D.classOrbit) => d4_orbits_eq_singleton D hχ J'
   have hmem : ∀ J', O J' ∈ (D.withOrbit J').orbits := fun J' => by
     rw [hO J']
@@ -139,7 +140,7 @@ theorem trialityD4_eq_of_central_in_perfect (hp2 : p ≠ 2) (he : 1 ≤ e)
   set x : ModGL TwistTag.D4.tag k := Φ c₁ with hx
   have hx2 : x ^ 2 = 1 := by rw [hx, pow_two, ← map_mul, hc₁sq, map_one]
   obtain ⟨r, hr, D, w, h, hw, hh, hwx, hDχ, hDe, hDθ, hDF, hPmap⟩ :=
-    d4_exists_datum_conj_perfect p hp2 (isAlgebraic_zmod_of_isAlgClosure p K0 k) he (hΦR c₁) hx2
+    d4_exists_datum_conj_perfect p hp2 (RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K0 k) he (hΦR c₁) hx2
   obtain ⟨-, -, h4⟩ := rational_toral_sign_diagram_arithmetic
   have hrm : r.mask = 4 := by
     rcases List.mem_cons.1 (hr : r ∈ ⟨0, 1, 1, d4OmegaWords0⟩ :: [⟨4, 3, 4, d4OmegaWords4⟩]) with

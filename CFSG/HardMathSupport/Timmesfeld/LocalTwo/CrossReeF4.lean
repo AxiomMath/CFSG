@@ -30,15 +30,15 @@ theorem isLocallyBalancedAbs_two_reeGamma_F4_of_inner {a : ℕ} (ha : 1 ≤ a) {
   have : Finite (ReeTag.F4.reeGamma K a) := inferInstance
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut (ReeTag.F4.reeGamma K a)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   obtain ⟨-, hNF, ⟨Ψ, hΨ⟩, hcyc, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha K hK
   refine isLocallyBalancedAbs_two_of_planes_and_fields hp hinj hin ?_
   intro D hD hDc hDin
-  have hDe := CFSG.LieType.SeitzGeneration.isElementaryAbelian_of_isElemAbelian hD
+  have hDe := IsElemAbelian.isElementaryAbelian hD
   obtain ⟨g, hg1, hgD⟩ := CFSG.RankThree.PartOne.SEITZ2.exists_conj_mem_of_plane_of_cyclic_outer
     hp hcyc D hDc
-  obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+  obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
   have hx1 : x ≠ 1 := fun h => hxin (by rw [h]; exact one_mem _)
   have hxp : x ^ p = 1 := hD.2 x hxD
   have hxord : orderOf x = p := orderOf_eq_prime hxp hx1
@@ -91,7 +91,7 @@ theorem isLocallyBalancedAbs_two_reeGamma_F4_of_inner {a : ℕ} (ha : 1 ≤ a) {
     rw [← this]
     exact orderOf_dvd_natCard _
   obtain ⟨b, hbp, hkcard, hfixed⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.largeRee_fixed_data_of_odd hK hp hp2 β hβord
+    SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK hp hp2 β hβord
   have hfc := fieldCoreAt_reeGamma_F4 ha hK hp hp3 hδp hkcard hfixed hJdvd
   refine ⟨x, hxD, hxin, fieldCoreAt_of_conj hfc (MulAut.conj g₀)⁻¹ ?_⟩
   rw [hg₀]

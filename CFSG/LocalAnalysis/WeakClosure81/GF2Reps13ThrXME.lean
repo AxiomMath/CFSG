@@ -14,34 +14,6 @@ open scoped commutatorElement
 variable {W : Type} [CommGroup W] [Finite W]
 variable {A X Q : Subgroup (MulAut W)} {t : MulAut W}
 
-omit [Finite W] in
-private theorem w16g_finsum_eq_four {X : Subgroup (MulAut W)}
-    (u₁ u₂ c d : s13IsoComps X)
-    (h12 : u₁ ≠ u₂) (h1c : u₁ ≠ c) (h1d : u₁ ≠ d)
-    (h2c : u₂ ≠ c) (h2d : u₂ ≠ d) (hcd : c ≠ d)
-    (f : ↥(s13IsoComps X) → ZMod 3)
-    (hf : ∀ U, U ≠ u₁ → U ≠ u₂ → U ≠ c → U ≠ d → f U = 0) :
-    ∑ᶠ U, f U = f u₁ + f u₂ + f c + f d := by
-  classical
-  have hsupp : Function.support f ⊆
-      (↑({u₁, u₂, c, d} : Finset ↥(s13IsoComps X)) : Set ↥(s13IsoComps X)) := by
-    intro U hU
-    simp only [Function.mem_support] at hU
-    by_contra hnot
-    simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-    exact hU (hf U hnot.1 hnot.2.1 hnot.2.2.1 hnot.2.2.2)
-  rw [finsum_eq_finsetSum_of_support_subset f hsupp]
-  have h1 : u₁ ∉ ({u₂, c, d} : Finset ↥(s13IsoComps X)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨h12, h1c, h1d⟩
-  have h2 : u₂ ∉ ({c, d} : Finset ↥(s13IsoComps X)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨h2c, h2d⟩
-  have h3 : c ∉ ({d} : Finset ↥(s13IsoComps X)) := by
-    simpa using hcd
-  rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_insert h3, Finset.sum_singleton]
-  ring
-
 theorem w16g_tetra_XD (h : HAb A X Q t 3)
     (hH0 : ∀ y ∈ X, y ≠ 1 → (s13Supp X (Subgroup.zpowers y)).ncard ≠ 1)
     (hQ3 : Nat.card ↥Q = 3) (he : (s13Supp X Q).ncard = 3)

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,22 +12,6 @@ open Subgroup
 section Order156
 
 variable {A : Type*} [Group A]
-
-theorem eq_of_mem_zpowers_of_orderOf_eq_three {z w : A} (hz : orderOf z = 3)
-    (hw : w ∈ zpowers z) : w = 1 ∨ w = z ∨ w = z * z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hw
-  rw [← zpow_mod_orderOf, hz]
-  have h0 : 0 ≤ k % ((3 : ℕ) : ℤ) := Int.emod_nonneg _ (by norm_num)
-  have h3 : k % ((3 : ℕ) : ℤ) < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  generalize k % ((3 : ℕ) : ℤ) = r at h0 h3 ⊢
-  interval_cases r
-  · exact Or.inl (zpow_zero z)
-  · exact Or.inr (Or.inl (zpow_one z))
-  · exact Or.inr (Or.inr (zpow_two z))
-
-theorem pow_three_eq_one_of_orderOf_eq_three {z : A} (hz : orderOf z = 3) : z ^ 3 = 1 := by
-  rw [← hz]
-  exact pow_orderOf_eq_one z
 
 theorem eq_one_of_pow_four_of_commute
     (hNE : ∀ g z : A, orderOf z = 3 → g * z * g⁻¹ ∈ zpowers z → g ^ 39 = 1)
@@ -44,7 +29,7 @@ theorem commute_of_mem_normalizer_zpowers
     (hNE : ∀ g z : A, orderOf z = 3 → g * z * g⁻¹ ∈ zpowers z → g ^ 39 = 1)
     {z : A} (hz : orderOf z = 3) {g : A} (hg : g ∈ Subgroup.normalizer (zpowers z : Set A)) :
     g * z = z * g := by
-  have hz3 : z ^ 3 = 1 := pow_three_eq_one_of_orderOf_eq_three hz
+  have hz3 : z ^ 3 = 1 := cube_eq_one_of_orderOf hz
   have hgz : g * z * g⁻¹ ∈ zpowers z := (mem_normalizer_iff.1 hg z).1 (mem_zpowers z)
   have h39 := hNE g z hz hgz
   rcases eq_of_mem_zpowers_of_orderOf_eq_three hz hgz with h | h | h
@@ -201,7 +186,7 @@ theorem klein_of_card_156 (hcard : Nat.card A = 156) {c : A}
   have := hVn
   have hmem : ∀ g : A, g ^ 4 = 1 → g ∈ V := fun g hg => mem_of_pow_four_eq_one hcard hV4 hg
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 3 (show 3 ∣ Nat.card A by rw [hcard]; norm_num)
-  have hz3 : z ^ 3 = 1 := pow_three_eq_one_of_orderOf_eq_three hz
+  have hz3 : z ^ 3 = 1 := cube_eq_one_of_orderOf hz
   have key : ∀ s : A, s ≠ 1 → s ^ 2 = 1 → ∀ x ∈ V, x ≠ 1 →
       x = s ∨ x = z * s * z⁻¹ ∨ x = (z * z) * s * (z * z)⁻¹ := by
     intro s hs1 hs2 x hxV hx1

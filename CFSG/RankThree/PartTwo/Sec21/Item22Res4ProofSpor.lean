@@ -8,6 +8,7 @@ public import CFSG.RankThree.Asc83Table.He
 public import CFSG.RankThree.Asc83Table.Ru
 public import CFSG.RankThree.Asc83Table.J4
 public import CFSG.RankThree.PartTwo.Sec21.Item22Res4ProofFamilies
+import CFSG.Shared.RankThree.Asc83Table.Reduction
 
 public section
 
@@ -81,37 +82,37 @@ theorem autThree228_of_automizer {L : Type} [Group L] {N : Type} [Group N] (B₀
 theorem autThree228_M24 :
     AutThree228 NativeSporadic.M24 :=
   autThree228_of_automizer (fun i => (M24.E i).sub)
-    (ex27_transport M24.X_cube M24.Y_cube M24.Z_X M24.Z_Y M24.Z_ne M24.factorization_card
+    (ex27_transport M24.X_cube M24.Y_cube M24.Z_X M24.Z_Y M24.Z_ne Hering214.factorization_three_card_m24
       (MulEquiv.refl _)).2.2 M24.automizer_B
 
 theorem autThree228_He :
     AutThree228 NativeSporadic.He :=
   autThree228_of_automizer (fun i => (He.E i).sub)
-    (ex27_transport (He.facts.x_cube (CFSG.SectionRank.specP 7 50) He.he_check)
-      (He.facts.y_cube (CFSG.SectionRank.specP 7 50) He.he_check)
-      (He.facts.z_x (CFSG.SectionRank.specP 7 50) He.he_check)
-      (He.facts.z_y (CFSG.SectionRank.specP 7 50) He.he_check)
-      (He.facts.z_ne (CFSG.SectionRank.specP 7 50) He.he_check) He.factorization_card
+    (ex27_transport (He.facts.x_cube (CFSG.SectionRank.specP 7 50) Certificates.certificate8001)
+      (He.facts.y_cube (CFSG.SectionRank.specP 7 50) Certificates.certificate8001)
+      (He.facts.z_x (CFSG.SectionRank.specP 7 50) Certificates.certificate8001)
+      (He.facts.z_y (CFSG.SectionRank.specP 7 50) Certificates.certificate8001)
+      (He.facts.z_ne (CFSG.SectionRank.specP 7 50) Certificates.certificate8001) He.factorization_card
       (MulEquiv.refl _)).2.2 He.automizer_B
 
 theorem autThree228_Ru :
     AutThree228 NativeSporadic.Ru :=
   autThree228_of_automizer (fun i => (Ru.E i).sub)
-    (ex27_transport (Ru.facts.x_cube (CFSG.SectionRank.spec2fr 28) Ru.ru_check)
-      (Ru.facts.y_cube (CFSG.SectionRank.spec2fr 28) Ru.ru_check)
-      (Ru.facts.z_x (CFSG.SectionRank.spec2fr 28) Ru.ru_check)
-      (Ru.facts.z_y (CFSG.SectionRank.spec2fr 28) Ru.ru_check)
-      (Ru.facts.z_ne (CFSG.SectionRank.spec2fr 28) Ru.ru_check) Ru.factorization_card
+    (ex27_transport (Ru.facts.x_cube (CFSG.SectionRank.spec2fr 28) Certificates.certificate8003)
+      (Ru.facts.y_cube (CFSG.SectionRank.spec2fr 28) Certificates.certificate8003)
+      (Ru.facts.z_x (CFSG.SectionRank.spec2fr 28) Certificates.certificate8003)
+      (Ru.facts.z_y (CFSG.SectionRank.spec2fr 28) Certificates.certificate8003)
+      (Ru.facts.z_ne (CFSG.SectionRank.spec2fr 28) Certificates.certificate8003) Ru.factorization_card
       (MulEquiv.refl _)).2.2 fun i => Or.inr (Ru.automizer_B i)
 
 theorem autThree228_J4 :
     AutThree228 NativeSporadic.J4 :=
   autThree228_of_automizer (fun i => (J4.E i).sub)
-    (ex27_transport (J4.facts.x_cube (CFSG.SectionRank.spec2fr 112) J4.j4_check)
-      (J4.facts.y_cube (CFSG.SectionRank.spec2fr 112) J4.j4_check)
-      (J4.facts.z_x (CFSG.SectionRank.spec2fr 112) J4.j4_check)
-      (J4.facts.z_y (CFSG.SectionRank.spec2fr 112) J4.j4_check)
-      (J4.facts.z_ne (CFSG.SectionRank.spec2fr 112) J4.j4_check) J4.factorization_card
+    (ex27_transport (J4.facts.x_cube (CFSG.SectionRank.spec2fr 112) Certificates.certificate8002)
+      (J4.facts.y_cube (CFSG.SectionRank.spec2fr 112) Certificates.certificate8002)
+      (J4.facts.z_x (CFSG.SectionRank.spec2fr 112) Certificates.certificate8002)
+      (J4.facts.z_y (CFSG.SectionRank.spec2fr 112) Certificates.certificate8002)
+      (J4.facts.z_ne (CFSG.SectionRank.spec2fr 112) Certificates.certificate8002) J4.factorization_card
       (MulEquiv.refl _)).2.2 fun i => Or.inr (J4.automizer_B i)
 
 end Item22Res4Proof

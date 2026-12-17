@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.EvenLie
 public import CFSG.ClassicalInvolution.SmallCases.Partition
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -37,22 +38,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Blueprint
       CFSG.Blueprint.NativeSporadic.IsSporadic G .McL ∨
       CFSG.Blueprint.NativeSporadic.IsSporadic G .Ly)
 
-set_option linter.unusedVariables false in
-theorem oddLieType_of_lieModel {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
-    (h : LieModel G t n p f) (hp : p.Prime) (hp2 : p ≠ 2) (ht : t ≠ .twistedB2) :
-    OddLieType G :=
-  ⟨t, n, p, f, hp, hp2, CFSG.Blueprint.LieModel.admissible h, h⟩
-
-theorem ne_two_of_pow_mod_four {p f : ℕ} (hf : 1 ≤ f) (h : p ^ f % 4 = 3 ∨ p ^ f % 4 = 1) :
-    p ≠ 2 := by
-  rintro rfl
-  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-  rcases g with _ | g
-  · simp at h
-  · have : 2 ^ (g + 1 + 1) = 4 * 2 ^ g := by ring
-    rw [this] at h
-    omega
-
 theorem citSectionalFour_of_gh74 (hLy : NoNonsolvableClassical (NativeSporadic.Carrier .Ly))
     (hGH : GH74SectionalModels) : CITSectionalFour := by
   intro F _ _ _ hnab z hz K hzK hK hw hns hP
@@ -63,15 +48,15 @@ theorem citSectionalFour_of_gh74 (hLy : NoNonsolvableClassical (NativeSporadic.C
     ⟨p, f, hp, hf, hm, h⟩ | h | ⟨n, -, -, ⟨e⟩⟩ | h
   · left
     rcases h with h | h
-    · exact oddLieType_of_lieModel h hp hp2 (by decide)
-    · exact oddLieType_of_lieModel h hp hp2 (by decide)
-  · exact Or.inl (oddLieType_of_lieModel h hp hp2 (by decide))
-  · exact Or.inl (oddLieType_of_lieModel h Nat.prime_three (by norm_num) (by decide))
-  · exact Or.inl (oddLieType_of_lieModel h hp hp2 (by decide))
-  · exact Or.inl (oddLieType_of_lieModel h hp hp2 (by decide))
-  · exact Or.inl (oddLieType_of_lieModel h hp (ne_two_of_pow_mod_four hf (Or.inl hm))
+    · exact OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide)
+    · exact OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide)
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide))
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h Nat.prime_three (by norm_num) (by decide))
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide))
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide))
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp (ne_two_of_pow_mod_four hf (Or.inl hm))
       (by decide))
-  · exact Or.inl (oddLieType_of_lieModel h hp (ne_two_of_pow_mod_four hf (Or.inr hm))
+  · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp (ne_two_of_pow_mod_four hf (Or.inr hm))
       (by decide))
   · exfalso
     rcases h with h | h | h | h

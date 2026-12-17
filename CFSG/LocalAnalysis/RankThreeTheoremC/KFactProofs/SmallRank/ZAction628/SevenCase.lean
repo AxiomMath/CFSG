@@ -3,18 +3,16 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction628.ExtStructure
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction628.ElemModule
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction629.General
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZA628
 
 section
-theorem sevenLin_two_eq_zero {V : Type} [AddCommGroup V] [Module (ZMod 2) V] :
-    (2 : Module.End (ZMod 2) V) = 0 := by
-  have h : (2 : ZMod 2) = 0 := by decide
-  calc (2 : Module.End (ZMod 2) V)
-      = algebraMap (ZMod 2) (Module.End (ZMod 2) V) 2 := (map_ofNat _ 2).symm
-    _ = 0 := by rw [h, map_zero]
 
 theorem sevenLin_mul_eq {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     (ζ : Module.End (ZMod 2) V) :
@@ -101,41 +99,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-theorem sevenFalse_conj_zpowers {x t m : K} (hxt : x * t = t * x) (hm : m ∈ zpowers t) :
-    x * m * x⁻¹ = m := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hm
-  have h : Commute x t := hxt
-  have := (h.zpow_right n).eq
-  rw [mul_inv_eq_iff_eq_mul]
-  exact this
-
-omit [Finite K] in
-theorem sevenFalse_mem_normalizer_zpowers {g t : K} (h : g * t = t * g) :
-    g ∈ normalizer (zpowers t : Set K) := by
-  rw [mem_normalizer_iff]
-  intro m
-  constructor
-  · intro hm
-    rw [sevenFalse_conj_zpowers h hm]
-    exact hm
-  · intro hm
-    have h' : g⁻¹ * t = t * g⁻¹ := (Commute.inv_left (show Commute g t from h)).eq
-    have h2 := sevenFalse_conj_zpowers h' hm
-    have e : g⁻¹ * (g * m * g⁻¹) * g⁻¹⁻¹ = m := by group
-    rw [e] at h2
-    rw [h2]
-    exact hm
-
-omit [Finite K] in
-theorem sevenFalse_isPGroup_seven {z : K} (hz : z ^ 7 = 1) : IsPGroup 7 (zpowers z) := by
-  intro g
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  obtain ⟨n, hn⟩ := mem_zpowers_iff.mp g.2
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hn, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, zpow_natCast, hz, one_zpow]
-
 theorem sevenFalse_module {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z ^ 7 = 1)
     (hzR : z ∈ normalizer (R : Set K)) (hzt : z * t = t * z)
     (hfix : ∀ r ∈ R, z * r = r * z → r ∈ zpowers t) :
@@ -149,11 +112,11 @@ theorem sevenFalse_module {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z ^
   have hzpR : zpowers z ≤ normalizer (R : Set K) := zpowers_le.mpr hzR
   obtain ⟨W, iW, mW, fW, π, ρ, hadd, hzero, hsurj, hρ⟩ :=
     exists_elemSection (f := 2) (Y := R) (M := zpowers t) (G := zpowers z) hzt_le
-      (fun x hx m hm => by rw [sevenFalse_conj_zpowers (hR.t_comm x hx) hm]; exact hm)
+      (fun x hx m hm => by rw [centZ_conj_fix (hR.t_comm x hx) hm]; exact hm)
       (fun x hx y hy => by
         have := hR.comm_mem x hx y hy
         rwa [commutatorElement_def] at this)
-      (fun x hx => hR.sq_mem x hx) hzpR (zpowers_le.mpr (sevenFalse_mem_normalizer_zpowers hzt))
+      (fun x hx => hR.sq_mem x hx) hzpR (zpowers_le.mpr (CGT.Hall82.Setting.normalizer_zpowers_of_commute hzt))
   have hρz : ∀ x ∈ R, ρ ⟨z, mem_zpowers z⟩ (π x) = π (z * x * z⁻¹) :=
     fun x hx => hρ ⟨z, mem_zpowers z⟩ x hx
   refine ⟨W, iW, mW, fW, π, ρ ⟨z, mem_zpowers z⟩, hadd, hzero, hsurj, hρz, ?_, ?_⟩
@@ -182,7 +145,7 @@ theorem sevenFalse_module {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z ^
       exact (hzero 1 R.one_mem).mpr (one_mem _)
     have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     have hTM : zpowers z ≤ normalizer (zpowers t : Set K) :=
-      zpowers_le.mpr (sevenFalse_mem_normalizer_zpowers hzt)
+      zpowers_le.mpr (CGT.Hall82.Setting.normalizer_zpowers_of_commute hzt)
     have hq : ¬ 7 ∣ Nat.card (zpowers t) := by
       rw [Nat.card_zpowers, orderOf_eq_prime hR.t_sq hR.t_ne]
       norm_num
@@ -304,34 +267,6 @@ theorem sevenFalse_normalizer_sub {W : Type} [AddCommGroup W] [Module (ZMod 2) W
     rw [hx, hζπ x hxR']
     exact hpow 6 _ hxU
 
-omit [Finite K] in
-theorem sevenFalse_normalizer_center {A : Subgroup K} {z : K} (hzA : z ∈ normalizer (A : Set K)) :
-    z ∈ normalizer ((A ⊓ centralizer (A : Set K) : Subgroup K) : Set K) := by
-  have hz' : ∀ x, x ∈ A ↔ z * x * z⁻¹ ∈ A := fun x => mem_normalizer_iff.mp hzA x
-  rw [mem_normalizer_iff]
-  intro x
-  rw [mem_inf, mem_inf, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · rintro ⟨hxA, hxc⟩
-    refine ⟨(hz' x).mp hxA, ?_⟩
-    intro h hh
-    have hh' : z⁻¹ * h * z ∈ A := by
-      rw [hz' (z⁻¹ * h * z)]
-      have : z * (z⁻¹ * h * z) * z⁻¹ = h := by group
-      rw [this]; exact hh
-    have := hxc _ hh'
-    calc h * (z * x * z⁻¹) = z * ((z⁻¹ * h * z) * x) * z⁻¹ := by group
-      _ = z * (x * (z⁻¹ * h * z)) * z⁻¹ := by rw [this]
-      _ = (z * x * z⁻¹) * h := by group
-  · rintro ⟨hxA, hxc⟩
-    refine ⟨(hz' x).mpr hxA, ?_⟩
-    intro h hh
-    have hh' : z * h * z⁻¹ ∈ A := (hz' h).mp hh
-    have := hxc _ hh'
-    calc h * x = z⁻¹ * ((z * h * z⁻¹) * (z * x * z⁻¹)) * z := by group
-      _ = z⁻¹ * ((z * x * z⁻¹) * (z * h * z⁻¹)) * z := by rw [this]
-      _ = x * h := by group
-
 theorem seven_false {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z ^ 7 = 1)
     (hzR : z ∈ normalizer (R : Set K)) (hzt : z * t = t * z)
     (hfix : ∀ r ∈ R, z * r = r * z → r ∈ zpowers t)
@@ -400,7 +335,7 @@ theorem seven_false {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z ^ 7 = 1
     have hyZc : y ∈ A ⊓ centralizer (A : Set K) :=
       mem_inf.mpr ⟨hyA, mem_centralizer_iff.mpr (fun h hh => (hy h hh).symm)⟩
     exact hfix y (hAR hyA)
-      (hstar (A ⊓ centralizer (A : Set K)) hZcR hZcab (sevenFalse_normalizer_center hzA) y hyZc)
+      (hstar (A ⊓ centralizer (A : Set K)) hZcR hZcab (mem_normalizer_center hzA) y hyZc)
   obtain ⟨k, hk⟩ := hExtA.card_eq
   rw [hcardA, hd] at hk
   have h4 : (2 : ℕ) ^ 4 = 2 ^ (1 + 2 * k) := by rw [← hk]; norm_num

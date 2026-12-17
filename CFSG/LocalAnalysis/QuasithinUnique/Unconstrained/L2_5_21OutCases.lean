@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21OutAct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,11 +44,11 @@ theorem OutCtx.xinv_zK_x (c : OutCtx N t zK R) : N.x⁻¹ * zK * N.x = t := by
 
 theorem OutCtx.centerless_Kx (c : OutCtx N t zK R) {z : G} (hz : z ∈ CFSG.conjugate N.K N.x)
     (hc : ∀ u ∈ CFSG.conjugate N.K N.x, z * u = u * z) : z = 1 := by
-  have hz' : N.x * z * N.x⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hz
+  have hz' : N.x * z * N.x⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hz
   have h1 : N.x * z * N.x⁻¹ = 1 := by
     refine c.lv.centerless_K _ hz' fun y hy => ?_
     have hu : N.x⁻¹ * y * N.x ∈ CFSG.conjugate N.K N.x := by
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have : N.x * (N.x⁻¹ * y * N.x) * N.x⁻¹ = y := by group
       rw [this]; exact hy
     have h2 := hc _ hu
@@ -61,7 +62,7 @@ theorem OutCtx.mem_Kg_of_comm
     (hAF : OutAutAll) (c : OutCtx N t zK R) {g i e : G}
     (hg : g⁻¹ * t * g = i) (he : i * e = e * i) (hodd : Odd (orderOf e)) :
     e ∈ CFSG.conjugate N.K g := by
-  rw [BenderBranch.mem_conjugate_iff]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have hGt : g * e * g⁻¹ ∈ Subgroup.centralizer ({t} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc (g * e * g⁻¹) * t = g * (e * (g⁻¹ * t * g)) * g⁻¹ := by group
@@ -84,7 +85,7 @@ theorem OutCtx.conjugate_K_eq_of_le
     obtain ⟨a, b, hab⟩ := hd.nonabelian
     exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩
   have hle' := c.lv.simple_le_K hAF c.par c.typ c.ne c.comm hle hsimple hnc
-  exact Subgroup.eq_of_le_of_card_ge hle' (BenderBranch.card_conjugate _ _).ge
+  exact Subgroup.eq_of_le_of_card_ge hle' (LocalAnalysis.GorensteinLyons.card_conjugate_wc _ _).ge
 
 theorem OutCtx.inner_inner_mem (c : OutCtx N t zK R) {i : G} (hK : InnerOn N.K i)
     (hKx : InnerOn (CFSG.conjugate N.K N.x) i) : i ∈ N.Kplus := by
@@ -162,7 +163,7 @@ theorem OutCtx.swap_false
   have hf := c.lv.facts2511
   have hiK : ∀ k ∈ N.K, i * k * i⁻¹ ∈ CFSG.conjugate N.K N.x := by
     intro k hk
-    rw [← hswap, BenderBranch.mem_conjugate_iff]
+    rw [← hswap, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : i * (i * k * i⁻¹) * i⁻¹ = k := by
       calc i * (i * k * i⁻¹) * i⁻¹ = (i * i) * k * (i * i)⁻¹ := by group
         _ = k := by rw [hi2]; group
@@ -289,7 +290,7 @@ theorem Lv2520.zK_mem_commutator_SK (h : Lv2520 N t zK) {R : Subgroup ↥(autOn 
   obtain ⟨ρ, hρQ, hρR, hρ⟩ := hSB.exists_sq_ne_one N.SK_le_S hQA h258.eight_le_card_SK
   obtain ⟨w, hwc, hwz⟩ := hSB.exists_mem_commutator N.SK_le_S hQA (h.not_SK_le_Rt hR) hρQ hρR hρ
   have hπz : actS N.K N.S h.S_le_normalizer zK = hSB.ds.z := h.pi_zK hR
-  have hwSK : w ∈ N.SK := commutator_le_self _ hwc
+  have hwSK : w ∈ N.SK := sd_commutator_self_le _ hwc
   have hwS : w ∈ N.S := N.SK_le_S hwSK
   have hmem : w⁻¹ * zK ∈ N.SC := (hSB.pi_eq_iff hwS hzKS).mp (hwz.trans hπz.symm)
   have hK : w⁻¹ * zK ∈ N.K :=
@@ -305,7 +306,7 @@ theorem mem_normalizer_conj_of_mem_normalizer_conjugate {A : Subgroup G} {x i : 
   rw [Subgroup.mem_normalizer_iff]
   intro v
   have h1 := Subgroup.mem_normalizer_iff.mp h (x⁻¹ * v * x)
-  rw [BenderBranch.mem_conjugate_iff, BenderBranch.mem_conjugate_iff] at h1
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at h1
   have e1 : x * (x⁻¹ * v * x) * x⁻¹ = v := by group
   have e2 : x * (i * (x⁻¹ * v * x) * i⁻¹) * x⁻¹ = (x * i * x⁻¹) * v * (x * i * x⁻¹)⁻¹ := by
     group
@@ -329,7 +330,7 @@ theorem OutCtx.mem_normalizer_Kg (c : OutCtx N t zK R) {g i w : G} (hg : g⁻¹ 
     c.lv.centralizer_t_le_normalizer hGt
   rw [Subgroup.mem_normalizer_iff]
   intro v
-  rw [BenderBranch.mem_conjugate_iff, BenderBranch.mem_conjugate_iff]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have h1 := Subgroup.mem_normalizer_iff.mp hN (g * v * g⁻¹)
   have e : g * (w * v * w⁻¹) * g⁻¹ = (g * w * g⁻¹) * (g * v * g⁻¹) * (g * w * g⁻¹)⁻¹ := by group
   rw [e]
@@ -403,7 +404,7 @@ theorem OutCtx.core_OO
       _ = ((φ ⟨a, haK⟩ : ↥N.K) : G) * (N.x * i * N.x⁻¹) := by rw [h1]
   set b : G := N.x⁻¹ * ((φ ⟨a, haK⟩ : ↥N.K) : G) * N.x with hb
   have hbKx : b ∈ CFSG.conjugate N.K N.x := by
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : N.x * b * N.x⁻¹ = ((φ ⟨a, haK⟩ : ↥N.K) : G) := by rw [hb]; group
     rw [this]
     exact (φ ⟨a, haK⟩).2
@@ -460,8 +461,8 @@ theorem OutCtx.core_OI0
     intro v hv
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hu : g⁻¹ * v * g ∈ CFSG.conjugate N.K N.x := by
-      rw [BenderBranch.mem_conjugate_iff]
-      rw [BenderBranch.mem_conjugate_iff] at hv
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hv
       have e : N.x * g⁻¹ * v * (N.x * g⁻¹)⁻¹ = N.x * (g⁻¹ * v * g) * N.x⁻¹ := by group
       rwa [e] at hv
     have h1 := hyC _ hu
@@ -475,7 +476,7 @@ theorem OutCtx.core_OI0
     calc CFSG.conjugate N.K N.x = CFSG.conjugate N.K (N.x * g⁻¹ * g) := by
           rw [inv_mul_cancel_right]
       _ = CFSG.conjugate (CFSG.conjugate N.K (N.x * g⁻¹)) g :=
-          (BenderBranch.conjugate_conjugate _ _ _).symm
+          (H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _).symm
       _ = CFSG.conjugate N.K g := by rw [hLeq]
   have haKx : a ∈ CFSG.conjugate N.K N.x := by rw [hKxg]; exact haKg
   have h0 : a ∈ N.K ⊓ CFSG.conjugate N.K N.x := ⟨haK, haKx⟩
@@ -506,7 +507,7 @@ theorem OutCtx.core_OI1
   have haKg : a ∈ CFSG.conjugate N.K g := c.mem_Kg_of_comm hAF hg hia (by rw [haq]; exact hq1)
   have hWS : CFSG.conjugate N.SK N.x ≤ N.S := c.lv.conjugate_SK_le_S
   have hWKx : CFSG.conjugate N.SK N.x ≤ CFSG.conjugate N.K N.x :=
-    BenderBranch.conjugate_mono N.SK_le_K N.x
+    LocalAnalysis.GorensteinLyons.conjugate_mono_wc N.SK_le_K N.x
   have hW2 : IsPGroup 2 ↥(CFSG.conjugate N.SK N.x) := N.tuple.sylow.isPGroup.to_le hWS
   have hWi : ∀ w ∈ CFSG.conjugate N.SK N.x, (t * y) * w = w * (t * y) := by
     intro w hw
@@ -542,7 +543,7 @@ theorem OutCtx.core_OI1
   have hiK : ∀ v ∈ N.K, (t * y) * v = v * (t * y) := by
     intro v hv
     have hvKg : v ∈ CFSG.conjugate N.K g := by rw [hKgeq]; exact hv
-    rw [BenderBranch.mem_conjugate_iff] at hvKg
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hvKg
     have h1 : t * (g * v * g⁻¹) = (g * v * g⁻¹) * t := (c.comm _ hvKg t htKx).symm
     rw [← hg]
     calc g⁻¹ * t * g * v = g⁻¹ * (t * (g * v * g⁻¹)) * g := by group
@@ -655,7 +656,7 @@ theorem OutCtx.outside_false
   rcases c.lv.conj_K_eq c.comm hi with h1 | h1
   ·
     have hiN : i ∈ Subgroup.normalizer (N.K : Set G) :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mp h1
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h1
     have hiNx : i ∈ Subgroup.normalizer ((CFSG.conjugate N.K N.x : Subgroup G) : Set G) := by
       rcases c.lv.conj_Kx_eq c.comm hi with h2 | h2
       · exfalso
@@ -663,7 +664,7 @@ theorem OutCtx.outside_false
         have h3 : CFSG.conjugate (CFSG.conjugate N.K N.x) i = CFSG.conjugate N.K i := by
           rw [h2, h1]
         exact BenderBranch.conjugate_inj.mp h3
-      · exact BenderBranch.conjugate_eq_iff_mem_normalizer.mp h2
+      · exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h2
     have hi'N : N.x * i * N.x⁻¹ ∈ Subgroup.normalizer (N.K : Set G) :=
       mem_normalizer_conj_of_mem_normalizer_conjugate hiNx
     by_cases hα : InnerOn N.K i

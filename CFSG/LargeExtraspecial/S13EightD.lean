@@ -67,13 +67,6 @@ theorem linearIndependent_four {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] 
 
 namespace Hyp13
 
-theorem mem_span_pair_cases {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {u v w : V}
-    (hw : w ∈ Submodule.span (ZMod 2) ({u, v} : Set V)) :
-    w = 0 ∨ w = u ∨ w = v ∨ w = u + v := by
-  obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.mp hw
-  have h01 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-  rcases h01 s with rfl | rfl <;> rcases h01 t with rfl | rfl <;> simp
-
 theorem false_of_config' (hCE : CentralExtInput.{u}) (Y : Hyp13 S g K)
     (hii : ∀ τ (hτ : τ ∈ S.Lbar g), τ ∉ Ebar S g K → Rbar S g τ = S.Lbar g ∨ LinCase S g hτ)
     {gA gE gU gX gF : G} (hA : ∃ h : S.M, gA = (h : G) * g) (hE : ∃ h : S.M, gE = (h : G) * g)

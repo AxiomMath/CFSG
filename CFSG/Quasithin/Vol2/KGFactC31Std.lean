@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31Rad
 public import CFSG.Quasithin.Vol2.KGFactC31Act
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -38,7 +40,7 @@ theorem exists_conj_zpowers {X : Type} [Group X] [Finite X] {N₀ : Subgroup X} 
     group
   refine ⟨(g : X)⁻¹, N₀.inv_mem g.2, ?_, ?_⟩
   · simpa using hmem
-  · have := mem_zpowers_of_prime hp.out hx hmem hne
+  · have := mem_zpowers_of_ne_one' hp.out hx hmem hne
     simpa using this
 
 theorem false_of_conj_not_normalizer {A : Type*} [Group A] {M₀ R V : Subgroup A}
@@ -48,30 +50,11 @@ theorem false_of_conj_not_normalizer {A : Type*} [Group A] {M₀ R V : Subgroup 
     (hgx : g * x * g⁻¹ ∉ Subgroup.normalizer (V : Set A)) : False :=
   hgx (hM₀V ((Subgroup.mem_normalizer_iff.mp (hNRM hg) x).mp hx))
 
-theorem eq_bot_of_perfect_of_isSolvable {X : Type*} [Group X] {K : Subgroup X}
-    (hK : ⁅K, K⁆ = K) (hs : Group.IsSolvable K) : K = ⊥ := by
-  have hc : commutator K = ⊤ := by
-    apply Subgroup.map_injective K.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hK, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype]
-  have hd : ∀ k, Subgroup.derivedSeries K k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hc]
-  obtain ⟨k, hk⟩ := (Group.isSolvable_def _).mp hs
-  have htb : (⊤ : Subgroup K) = ⊥ := (hd k).symm.trans hk
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : (⟨x, hx⟩ : K) ∈ (⊥ : Subgroup K) := htb ▸ Subgroup.mem_top _
-  have h2 : (⟨x, hx⟩ : K) = 1 := Subgroup.mem_bot.mp h1
-  exact Subgroup.mem_bot.mpr (congrArg Subtype.val h2)
-
 theorem eq_bot_of_perfect_of_card {X : Type*} [Group X] [Finite X] {K : Subgroup X}
     (hK : ⁅K, K⁆ = K) {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
     (hc : Nat.card K = p ^ a * q ^ b) : K = ⊥ := by
   have : Fintype K := Fintype.ofFinite K
-  exact eq_bot_of_perfect_of_isSolvable hK
+  exact AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hK
     (CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
       (by rwa [← Nat.card_eq_fintype_card]))
 

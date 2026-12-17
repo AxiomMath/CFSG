@@ -55,7 +55,7 @@ private theorem c2slomqnt_torus {n : ℕ} (hn : 3 ≤ n) (τ : F →+* k) :
           ite_eq_right ha, smul_zero] at h
         exact h
       refine ⟨hcol, ?_⟩
-      rw [c2slomqnt_rep_apply, Matrix.mulVec_single_one]
+      rw [omPlusNat_rep_apply, Matrix.mulVec_single_one]
       ext a
       rw [Matrix.col_apply, Matrix.map_apply, Pi.smul_apply, Pi.single_apply]
       by_cases ha : a = Sum.inl (⟨0, by omega⟩ : Fin n)

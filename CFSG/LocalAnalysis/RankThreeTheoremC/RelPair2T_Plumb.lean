@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Facts
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,10 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem thg_isElemAbelian_subgroupOf {p : ℕ} {D H : Subgroup G} (hD : IsElemAbelian p D) :
-    IsElemAbelian p (D.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf hD H
 
 theorem thg_card_le {p : ℕ} (hp : p.Prime) {H : Subgroup G} (hH : CFSG.Open.pRank p H = 2)
     (E : Subgroup ↥H) (hE : IsElemAbelian p E) : Nat.card E ≤ p ^ 2 := by
@@ -87,38 +86,6 @@ theorem thg_join {p : ℕ} {D H : Subgroup G} (hj : p ∣ Nat.card (invariantTwo
   rw [Subgroup.card_map_of_injective H.subtype_injective]
 
 omit [Finite G] in
-theorem thg_conj_centralizer {g d y : G} (hgd : g * d = d * g) (hy : y * d = d * y) :
-    g * y * g⁻¹ * d = d * (g * y * g⁻¹) := by
-  have h1 : g⁻¹ * d = d * g⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hgd]
-    group
-  calc g * y * g⁻¹ * d = g * y * (g⁻¹ * d) := by group
-    _ = g * y * (d * g⁻¹) := by rw [h1]
-    _ = g * (y * d) * g⁻¹ := by group
-    _ = g * (d * y) * g⁻¹ := by rw [hy]
-    _ = (g * d) * y * g⁻¹ := by group
-    _ = (d * g) * y * g⁻¹ := by rw [hgd]
-    _ = d * (g * y * g⁻¹) := by group
-
-omit [Finite G] in
-theorem thg_mem_normalizer_map {H : Subgroup G} {W : Subgroup H} {g : H}
-    (hg : g ∈ normalizer (W : Set H)) :
-    (g : G) ∈ normalizer ((W.map H.subtype : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  have hg' := mem_normalizer_iff.mp hg
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨g * w * g⁻¹, (hg' w).mp hw, by simp⟩
-  · rintro ⟨w, hw, hwy⟩
-    refine ⟨g⁻¹ * w * g, ?_, ?_⟩
-    · exact (hg' (g⁻¹ * w * g)).mpr (by simpa [mul_assoc] using hw)
-    · show ((g⁻¹ * w * g : H) : G) = y
-      have h2 : (w : G) = (g : G) * y * (g : G)⁻¹ := hwy
-      calc ((g⁻¹ * w * g : H) : G) = (g : G)⁻¹ * (w : G) * (g : G) := by simp
-        _ = y := by rw [h2]; group
-
-omit [Finite G] in
 theorem thg_signalizer {p : ℕ} {D H : Subgroup G} (hDH : D ≤ H) {d : H} {K : Subgroup G}
     (hK2 : normalizer ((zpowers (d : G) : Subgroup G) : Set G) ≤ normalizer (K : Set G))
     (hK3 : p.Coprime (Nat.card K))
@@ -127,7 +94,7 @@ theorem thg_signalizer {p : ℕ} {D H : Subgroup G} (hDH : D ≤ H) {d : H} {K :
     ∃ O : Subgroup H, IsPSignalizer p (D.subgroupOf H) d O := by
   have hCN : centralizer ({(d : G)} : Set G) ≤
       normalizer ((zpowers (d : G) : Subgroup G) : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers _
+    ggCentralizer_le_normalizer_zpowers _
   refine ⟨(K ⊓ centralizer ({(d : G)} : Set G)).subgroupOf H, ?_, ?_, ?_, ?_⟩
   · intro o ho
     have h1 : (o : G) ∈ centralizer ({(d : G)} : Set G) := ho.2
@@ -173,7 +140,7 @@ theorem thg_signalizer {p : ℕ} {D H : Subgroup G} (hDH : D ≤ H) {d : H} {K :
       rw [Subgroup.card_map_of_injective H.subtype_injective]
       exact hWc
     have hW'N : D ≤ normalizer ((W.map H.subtype : Subgroup G) : Set G) := fun g hg =>
-      thg_mem_normalizer_map (hWN (show (⟨g, hDH hg⟩ : H) ∈ D.subgroupOf H from hg))
+      Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hWN (show (⟨g, hDH hg⟩ : H) ∈ D.subgroupOf H from hg))
     have hW'K : W.map H.subtype ≤ K := hK4 _ (hW'C.trans hCN) hW'c hW'N
     exact ⟨hW'K ⟨w, hw, rfl⟩, hW'C ⟨w, hw, rfl⟩⟩
 

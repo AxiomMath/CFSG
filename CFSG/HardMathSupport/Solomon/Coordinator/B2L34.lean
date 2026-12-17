@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B2OddCore
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourIndexTwoLocalB
+import CFSG.Shared.Open.GLADefs
 
 public section
 

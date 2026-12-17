@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CNat1
 public import CFSG.Quasithin.EmptyFaithful.A38c10Mat
 public import CFSG.Quasithin.Background.FLc2Rho
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -56,7 +58,7 @@ theorem K_inf_S : oTwoUpper H ⊓ sOf152 T Mc M B₀ = pCoreOf 2 (oTwoUpper H) :
   exact ⟨fun hx => ⟨hx.1, hx.2, d.f.K_le hx.1⟩, fun hx => ⟨hx.1, hx.2.1⟩⟩
 
 theorem relIndex_K_sup_S : (sOf152 T Mc M B₀).relIndex (oTwoUpper H ⊔ sOf152 T Mc M B₀) = 9 := by
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     d.S_le_normalizer_K
   rw [d.K_inf_S] at hcard
   have hK9 : Nat.card ↥(oTwoUpper H) = Nat.card ↥(pCoreOf 2 (oTwoUpper H)) * 9 := by
@@ -163,7 +165,7 @@ theorem not_irred_of_natural {n : ℕ} {W : ℕ → Subgroup G}
   have hOS : pCoreOf 2 K ≤ S := d.K_inf_S.ge.trans inf_le_right
   have hO : pCoreOf 2 K ≤ K ⊓ Ha := le_inf (pCoreOf_le 2 K) (hOS.trans hSHa)
   have hSN : S ≤ Subgroup.normalizer ((K ⊓ Ha : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_inf_of' (hSK hg) (Subgroup.le_normalizer (hSHa hg))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hSK hg) (Subgroup.le_normalizer (hSHa hg))
   have hmul : ∀ h ∈ K ⊔ S, ∃ k ∈ K, ∃ s ∈ S, h = k * s := by
     intro h hh
     have : h ∈ (K : Set G) * (S : Set G) := by

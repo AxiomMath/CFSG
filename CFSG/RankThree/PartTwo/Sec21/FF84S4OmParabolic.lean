@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmPair
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmP1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -17,27 +19,8 @@ open CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG.ClassicalGroups.Orthogonal (eichler eichler_mul eichler_inv eichler_conj
   eichler_zero_right eichler_add_smul_self eichler_apply_eq_of_polar_eq)
 
-theorem polarMinus_add_left (u v w : F6) :
-    polarMinus (u + v) w = polarMinus u w + polarMinus v w := by
-  simp only [polarMinus, Pi.add_apply]
-  ring
-
-theorem polarMinus_add_right (u v w : F6) :
-    polarMinus u (v + w) = polarMinus u v + polarMinus u w := by
-  simp only [polarMinus, Pi.add_apply]
-  ring
-
-theorem polarMinus_smul_left (c : ZMod 2) (u w : F6) :
-    polarMinus (c • u) w = c * polarMinus u w := by
-  simp only [polarMinus, Pi.smul_apply, smul_eq_mul]
-  ring
-
 theorem polarMinus_zero_right (u : F6) : polarMinus u 0 = 0 := by
   simp [polarMinus]
-
-theorem add_self_F6 (w : F6) : w + w = 0 := by
-  funext k
-  exact CharTwo.add_self_eq_zero (w k)
 
 theorem omq (g : OmG) (v : F6) : qMinus ((g : F6 ≃ₗ[ZMod 2] F6) v) = qMinus v :=
   qMinus_apply_of_mem g.2 v
@@ -83,7 +66,7 @@ theorem eichG_sq {t w : F6} (hw : polarMinus t w = 0) : eichG t w * eichG t w = 
   carrier := {g | ∃ w, polarMinus t w = 0 ∧ g = eichG t w}
   mul_mem' := by
     rintro _ _ ⟨w, hw, rfl⟩ ⟨w', hw', rfl⟩
-    exact ⟨w + w', by rw [polarMinus_add_right, hw, hw', add_zero], eichG_mul hw hw'⟩
+    exact ⟨w + w', by rw [pm_add_right, hw, hw', add_zero], eichG_mul hw hw'⟩
   one_mem' := ⟨0, polarMinus_zero_right t, (eichG_zero t).symm⟩
   inv_mem' := by
     rintro _ ⟨w, hw, rfl⟩
@@ -157,7 +140,7 @@ theorem card_Op_le {t y : F6} (ht : qMinus t = 0) (h0 : t ≠ 0) (hy : qMinus y 
   have hM : ((Op 2 (stabilizer OmG t)).subgroupOf K).Normal := by
     refine ⟨fun n hn k => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have := L41.Op_conj_mem (p := 2) (hKS k.2) hn
+    have := FF79.Op_conj_mem (p := 2) (hKS k.2) hn
     simpa using this
   have hKcard : Nat.card ↥K = 60 := by
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
@@ -268,10 +251,6 @@ theorem card_Et {t : F6} (ht : qMinus t = 0) (h0 : t ≠ 0) : Nat.card ↥(Et t)
   rw [Op_eq_Et ht h0] at h1
   omega
 
-private theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem Om_parabolic_elemAb {t : F6} (ht : qMinus t = 0) (h0 : t ≠ 0) :
     IsElemAb 2 4 (Op 2 (stabilizer OmG t)) := by
   rw [Op_eq_Et ht h0]
@@ -300,7 +279,7 @@ theorem Om_parabolic_fix {t : F6} (ht : qMinus t = 0) (h0 : t ≠ 0) (g : OmG)
     have hz : ∀ x : F6, polarMinus x t = 0 →
         polarMinus ((g : F6 ≃ₗ[ZMod 2] F6) v + v) x = 0 := by
       intro x hx
-      rw [polarMinus_add_left]
+      rw [pm_add_left]
       have := omp g v x
       rw [hg x hx] at this
       rw [this]
@@ -336,7 +315,7 @@ theorem Om_parabolic_closure {t : F6} (ht : qMinus t = 0) (h0 : t ≠ 0) :
     rw [eichG_apply ht hw]
     have e : x + polarMinus x t • w + (polarMinus x w + qMinus w * polarMinus x t) • t - x =
         polarMinus x t • w + (polarMinus x w + qMinus w * polarMinus x t) • t := by abel
-    rw [e, polarMinus_add_left, polarMinus_smul_left, polarMinus_smul_left, polarMinus_comm w t,
+    rw [e, pm_add_left, pm_smul_left, pm_smul_left, polarMinus_comm w t,
       hw, polarMinus_self]
     simp
   · rw [AddSubgroup.closure_le]
@@ -548,7 +527,7 @@ theorem Et_le_of_normalized {t : F6} (ht : qMinus t = 0) (h0 : t ≠ 0) (W : Sub
   have hTt : t ∈ T := ⟨polarMinus_self t, by rw [eichG_self ht]; exact W.one_mem⟩
   have hTadd : ∀ x ∈ T, ∀ y ∈ T, x + y ∈ T := by
     rintro x ⟨hx, hxW⟩ y ⟨hy, hyW⟩
-    refine ⟨by rw [polarMinus_add_right, hx, hy, add_zero], ?_⟩
+    refine ⟨by rw [pm_add_right, hx, hy, add_zero], ?_⟩
     rw [← eichG_mul hx hy]
     exact W.mul_mem hxW hyW
   have hTg : ∀ g ∈ stabilizer OmG t, ∀ x ∈ T, (g : F6 ≃ₗ[ZMod 2] F6) x ∈ T := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Visible.Irreducible
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,7 +31,7 @@ noncomputable def latSubmodule (K : Subgroup rhoQvis) : Submodule (ZMod 2) L2 wh
   zero_mem' := ⟨1, K.one_mem, latOfRho_one⟩
   smul_mem' := by
     intro c v hv
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact ⟨1, K.one_mem, by rw [zero_smul, latOfRho_one]⟩
     · simpa using hv
 

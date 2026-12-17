@@ -219,3 +219,14 @@ theorem jankoM22CtxInput_of_parts (hL2 : L2Statement) (hP : PStatement)
   exact ⟨(Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr htop.symm)).trans φ⟩
 
 end CFSG.CGT.T75JM
+
+end
+
+namespace CFSG.CGT.T75JM
+
+public theorem evalWord7_single_true {H : Type*} [Group H] (e : Fin 7 → H) (i : Fin 7) :
+    evalWord7 e [(i, true)] = e i := by
+  show FreeGroup.lift e (FreeGroup.of i) = e i
+  exact FreeGroup.lift_apply_of
+
+end CFSG.CGT.T75JM

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T8C262A
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2208
 public import CFSG.ClassicalInvolution.Asc77.AscC22G2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -116,7 +118,7 @@ theorem false_of_abelian
         have hb' : c' * z = z * c' :=
           Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc').2
         exact T7B.centralizer_le_normalizer_alphaOf _
-          (T7B.mem_centralizer_closure_pair ha.symm hb'.symm)
+          (mem_centralizer_closure_pair ha.symm hb'.symm)
       have h1 : c ∈ Subgroup.normalizer
           (alphaOf (Subgroup.closure ({x * y, z} : Set G)) : Set G) :=
         (sup_le Subgroup.le_normalizer hinf) (hc hcC)
@@ -159,7 +161,7 @@ theorem false_of_abelian
   obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := G)) (bot_le : ⊥ ≤ K)
   obtain ⟨x, -, y, -, hxy⟩ :=
     (hΩ.isQuatSub_of_mem_RSet (mem_RSet_of_isSylow2In hK hV)).exists_not_commute
-  have hz1 : z = 1 := T7B.eq_one_of_central ⟨x, y, hxy⟩ fun g => by
+  have hz1 : z = 1 := T7A.eq_one_of_central ⟨x, y, hxy⟩ fun g => by
     have : g ∈ Subgroup.centralizer ({z} : Set G) := by rw [htop2]; exact Subgroup.mem_top g
     exact Subgroup.mem_centralizer_singleton_iff.mp this
   exact h.hz.ne_one hz1
@@ -428,7 +430,7 @@ theorem fuseFrame_w
     hP123.to_sup_of_normal_right' h4.2.1 (sup_le (sup_le
       (T7A.le_normalizer_of_commutes c14.symm) (T7A.le_normalizer_of_commutes c24.symm))
       (T7A.le_normalizer_of_commutes c34.symm))
-  obtain ⟨W, hW, hWD⟩ := Q3T8.Asc77.exists_W_of_isPGroup (Q3T7.modU_toGen3 hΩ) hP
+  obtain ⟨W, hW, hWD⟩ := Q3T8.Asc77.exists_W_of_isPGroup (Q3T6D.hypGen_of_modU hΩ) hP
   have hD₁ : R₁ ∈ DSet Ω W := hWD R₁ (mem_RSet_of_isSylow2In hK h1)
     (le_sup_left.trans (le_sup_left.trans le_sup_left))
   have hD₂ : R₂ ∈ DSet Ω W := hWD R₂ (mem_RSet_of_isSylow2In hK' h2)
@@ -498,7 +500,7 @@ theorem fuseFrame_w
     have hmem : g i ∈ (ρ i).R ⊓ W := by rw [h1]; exact (hg i).1
     exact hmem.1
   have hgsq : ∀ i, g i * g i = z := fun i =>
-    sq_eq_involution_of_orderOf_four (hzρ i) (hg i).1.1 (hg i).2
+    Uniform.U4.mul_self_eq_of_orderOf_four (hzρ i) (hg i).1.1 (hg i).2
   have hzW : z ∈ W := c.mem_W_of_isUniqueInvolution (ρ 0) (hzρ 0)
   have htW : t ∈ W := c.mem_W_of_isUniqueInvolution σ ht
   have hcomm : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := fun x hx y hy => c.comm_W x hx y hy
@@ -508,7 +510,7 @@ theorem fuseFrame_w
           rw [mul_assoc, ← mul_assoc (g 1), ← hcomm _ (hgW 0) _ (hgW 1)]; group
       _ = 1 := by rw [hgsq 0, hgsq 1]; exact (hzρ 0).sq
   have hc2 : IsPGroup 2 (Subgroup.zpowers (g 0 * g 1)) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hu2
+      isPGroup_two_zpowers_of_sq hu2
   have hg0R₁ : g 0 ∈ R₁ := by simpa [hρ0R] using hgR 0
   have hg1R₂ : g 1 ∈ R₂ := by simpa [hρ1R] using hgR 1
   have hR₃C : R₃ ≤ Subgroup.centralizer ({g 0 * g 1} : Set G) := by
@@ -806,7 +808,7 @@ theorem hstar_layer
     Q3T8.Asc77.ExactLayer.conjSub_mem_tqMembers hΩ.conjInvariant hncent hB₀
   obtain ⟨w, hw1, hw2⟩ := hA _ (hΩ.conjInvariant (n : G) B₀ hB₀.1) J₀ hnb'
   have hwc : w ∈ Q3T8.Asc77.ExactLayer.exactCore c (conjSub (n : G) B₀) :=
-    (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hc2 hBn hw1).mem
+    (ExactLayer.isUniqueInvolution_exactCore' hΩ hc2 hBn hw1).mem
   have hwY : w ∈ Q3T8.Asc77.ExactLayer.exactLayer Ω c :=
       Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hBn hwc
   refine ⟨Q3T8.Asc77.T7H.toBar Ω c w hwY, ?_, Q3T8.Asc77.T7H.exactImg_isUnique hΩ hc2 hJ₀ hw2 hwY⟩
@@ -825,7 +827,7 @@ theorem layer_section (hΩ : Q3T7M.HM Ω)
         Nat.card G := by
   classical
   have hcpg : IsPGroup 2 (Subgroup.zpowers u) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hu2
+      isPGroup_two_zpowers_of_sq hu2
   set Y := Q3T8.Asc77.ExactLayer.exactLayer Ω u with hY
   set N₀ := classicalInvolutionOddCore ↥Y with hN₀
   have hN₀odd : Odd (Nat.card N₀) := CFSG.ComponentClassification.OddCore.odd_card ↥Y

@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec8.T81.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec8.T81.Plane
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L612
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.L74
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,7 +79,7 @@ theorem apply_le_mAll
     hΩ.map_conj_mem f (hFA hf) J hJ
   have hHB : θ a ⊓ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) =
       thetaOf θ B := by
-    rw [centralizer_zpowers_eq_singleton]
+    rw [centralizer_zpowers_om]
     exact (thetaOf_plane_eq h hB ha ha1 hb hba).symm
   have hproj : ∀ J ∈ lcal (θ a), projIn (lcal (θ a)) J (thetaOf θ B ⊔ (zOf S ⊓ θ a)) = J := by
     intro J hJ

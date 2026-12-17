@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -166,28 +167,11 @@ theorem coe_altExtend_tZero : (altExtend tZero : Perm (Fin 11)) = swap 6 7 * swa
 theorem orderOf_tZero : orderOf tZero = 2 :=
   orderOf_eq_prime (by decide) (by decide)
 
-theorem cycleType_of_orderOf_eq_two {t : alternatingGroup (Fin 7)} (ht : orderOf t = 2) :
-    (t : Perm (Fin 7)).cycleType = Multiset.replicate 2 2 := by
-  have ht' : orderOf (t : Perm (Fin 7)) = 2 := by rw [Subgroup.orderOf_coe, ht]
-  obtain ⟨n, hn⟩ := cycleType_prime_order (ht'.symm ▸ Nat.prime_two)
-  rw [ht'] at hn
-  have hsum := sum_cycleType_le (t : Perm (Fin 7))
-  have hsign : sign (t : Perm (Fin 7)) = 1 := mem_alternatingGroup.mp t.2
-  rw [sign_of_cycleType, hn] at hsign
-  rw [hn] at hsum
-  simp only [Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul,
-    Fintype.card_fin] at hsum hsign
-  have hn2 : n ≤ 2 := by omega
-  interval_cases n
-  · exact absurd hsign (by decide)
-  · exact hn
-  · exact absurd hsign (by decide)
-
 theorem isConj_tZero {t : alternatingGroup (Fin 7)} (ht : orderOf t = 2) : IsConj tZero t := by
   apply alternatingGroup.isConj_of
-  · rw [isConj_iff_cycleType_eq, cycleType_of_orderOf_eq_two orderOf_tZero,
-      cycleType_of_orderOf_eq_two ht]
-  · rw [← sum_cycleType, cycleType_of_orderOf_eq_two orderOf_tZero]
+  · rw [isConj_iff_cycleType_eq, cycleType_eq_of_orderOf_eq_two orderOf_tZero,
+      cycleType_eq_of_orderOf_eq_two ht]
+  · rw [← sum_cycleType, cycleType_eq_of_orderOf_eq_two orderOf_tZero]
     decide
 
 end CFSG.ComponentClassification.UnbalancedAltSeven

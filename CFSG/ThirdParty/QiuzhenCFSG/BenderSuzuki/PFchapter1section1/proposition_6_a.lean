@@ -20,7 +20,7 @@ universe u v
 # Peterfalvi, Part II, Chapter I, Section 1, Proposition 6(a)
 -/
 
-private theorem hypothesisA1_H_decomp
+public theorem hypothesisA1_H_decomp
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     {H D Q : Subgroup G} {t h : G}
     (hA1 : HypothesisA1 G Ω H D Q t) (hh : h ∈ H) :
@@ -48,7 +48,7 @@ private theorem hypothesisA1_H_decomp
     exact hdH
   · exact congrArg Subtype.val hmul
 
-private theorem hypothesisA1_H_decomp_unique
+public theorem hypothesisA1_H_decomp_unique
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     {H D Q : Subgroup G} {t q₁ d₁ q₂ d₂ : G}
     (hA1 : HypothesisA1 G Ω H D Q t)
@@ -85,7 +85,7 @@ private theorem hypothesisA1_H_decomp_unique
     exact mul_left_cancel hmul'
   exact ⟨hq, hd⟩
 
-private theorem hypothesisA1_Q_conj_mem_of_mem_H
+public theorem hypothesisA1_Q_conj_mem_of_mem_H
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     {H D Q : Subgroup G} {t h q : G}
     (hA1 : HypothesisA1 G Ω H D Q t) (hh : h ∈ H) (hq : q ∈ Q) :
@@ -98,7 +98,7 @@ private theorem hypothesisA1_Q_conj_mem_of_mem_H
   have hmem := hA1.Q_normal_in_H.conj_mem qH hqH hH
   simpa [hH, qH, Subgroup.mem_subgroupOf, mul_assoc] using hmem
 
-private theorem hypothesisA1_base_ne_t_inv_base
+public theorem hypothesisA1_base_ne_t_inv_base
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     {H D Q : Subgroup G} {t : G}
     (hA1 : HypothesisA1 G Ω H D Q t) {base : Ω}
@@ -127,7 +127,7 @@ private theorem hypothesisA1_mem_rightConjugate_H_of_fixes_t_inv_base
     exact rightConjugate_stabilizer base t
   simpa [hconj] using hstab
 
-private theorem hypothesisA1_D_fixes_base
+public theorem hypothesisA1_D_fixes_base
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     {H D Q : Subgroup G} {t d : G}
     (hA1 : HypothesisA1 G Ω H D Q t) {base : Ω}
@@ -138,7 +138,7 @@ private theorem hypothesisA1_D_fixes_base
     simpa [hHbase] using hdH
   simpa using hdstab
 
-private theorem hypothesisA1_D_fixes_t_inv_base
+public theorem hypothesisA1_D_fixes_t_inv_base
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     {H D Q : Subgroup G} {t d : G}
     (hA1 : HypothesisA1 G Ω H D Q t) {base : Ω}

@@ -57,7 +57,7 @@ theorem k329heavy_three_dvd_table {t : StatedLieTag} (ht : t ∈ k329HeavyTags) 
     (t = .E6 ∧ 3 ∣ r ^ e - 1) ∨ (t = .twistedE6 ∧ 3 ∣ r ^ e + 1) := by
   simp only [k329HeavyTags, Finset.mem_insert, Finset.mem_singleton] at ht
   have hx : ¬ 3 ∣ (exceptionalOrders t n r e).1 * (exceptionalOrders t n r e).2 := by
-    rcases ht with rfl | rfl | rfl | rfl | rfl <;> unfold exceptionalOrders <;> split <;>
+    rcases ht with rfl | rfl | rfl | rfl | rfl <;> unfold exceptionalOrders <;> (try split) <;>
       first | decide | (exfalso; contradiction)
   have h' : 3 ∣ (genericOrders t n r e).1 * (genericOrders t n r e).2 :=
     ((Nat.Prime.dvd_mul Nat.prime_three).1 h).resolve_right hx

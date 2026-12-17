@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeData
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Data
 public import CFSG.Open.LocalVocabulary
 public import Certificates.Data.CFSGNative.Co3Schreier.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -61,59 +64,13 @@ open CFSG.KLie.CT CFSG.KS CFSG.KS.Raw CFSG.KC.Enum CFSG.EvenSmallLie
 @[expose] def FormBind (e : Bool) (q : ℕ → Bool) (b : ℕ → ℕ → Bool) : Prop :=
   (∀ v < 256, q v = (q8K e v == 1)) ∧ ∀ v < 256, ∀ w < 256, b v w = (b8K e v w == 1)
 
-private theorem nxor (a b : ℕ) : Nat.xor a b = a ^^^ b := rfl
-private theorem nland (a b : ℕ) : Nat.land a b = a &&& b := rfl
-private theorem nmul (a b : ℕ) : Nat.mul a b = a * b := rfl
-private theorem nadd (a b : ℕ) : Nat.add a b = a + b := rfl
-private theorem nsub (a b : ℕ) : Nat.sub a b = a - b := rfl
-private theorem ndiv (a b : ℕ) : Nat.div a b = a / b := rfl
-private theorem nmod (a b : ℕ) : Nat.mod a b = a % b := rfl
-private theorem nshl (a b : ℕ) : Nat.shiftLeft a b = a <<< b := rfl
 private theorem nsucc (a : ℕ) : Nat.succ a = a + 1 := rfl
-
-private theorem ctAndB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by cases a <;> rfl
-
-private theorem ctOrB_eq (a b : Bool) : CFSG.KLie.CT.orB a b = (a || b) := by cases a <;> rfl
-
-private theorem nIf_eq (c : Bool) (t e : ℕ) : nIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem nIf_lt {c : Bool} {t e m : ℕ} (ht : t < m) (he : e < m) : nIf(c, t, e) < m := by
-  cases c
-  · exact he
-  · exact ht
-
-private theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem ctAllN_iff {n : ℕ} {f : ℕ → Bool} :
-    CFSG.KLie.CT.allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => simp [CFSG.KLie.CT.allN]
-  | succ n ih =>
-    change CFSG.KLie.CT.andB (f n) (CFSG.KLie.CT.allN n f) = true ↔ _
-    rw [ctAndB_eq, Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_or_ge i n with h | h
-      · exact h2 i h
-      · have e : i = n := by omega
-        rw [e]
-        exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (by omega)⟩
 
 private theorem orN_succ' (n : ℕ) (f : ℕ → ℕ) :
     CFSG.KLie.CT.orN (n + 1) f = f n ||| CFSG.KLie.CT.orN n f := rfl
 
-private theorem orN_zero' (f : ℕ → ℕ) : CFSG.KLie.CT.orN 0 f = 0 := rfl
-
 private theorem maskN_eq' (w : ℕ) : maskN w = 2 ^ w - 1 := by
   rw [maskN, pw2]
-  change (1 <<< w) - 1 = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
-private theorem mask_eq' (w : ℕ) : mask w = 2 ^ w - 1 := by
   change (1 <<< w) - 1 = _
   rw [Nat.shiftLeft_eq, Nat.one_mul]
 
@@ -127,7 +84,7 @@ private theorem fget_lt' (X i w : ℕ) : fget X i w < 2 ^ w := by
 
 private theorem pg_eq' (w p i : ℕ) : pg w (mask w) p i = p >>> (w * i) % 2 ^ w := by
   change (p >>> (w * i)) &&& mask w = _
-  rw [mask_eq', Nat.and_two_pow_sub_one_eq_mod]
+  rw [SporSch.heoMask, Nat.and_two_pow_sub_one_eq_mod]
 
 private theorem testBit_orN' {d n : ℕ} {f : ℕ → ℕ} (hf : ∀ i < n, f i < 2 ^ d) (p : ℕ) :
     (CFSG.KLie.CT.orN n fun i => f i <<< (d * i)).testBit p =
@@ -197,14 +154,11 @@ private theorem bb_lt (x y i j : ℕ) : bb x y i j < 2 := by
   change bitN x i &&& bitN y j < 2
   exact Nat.lt_of_le_of_lt Nat.and_le_right (bitN_lt y j)
 
-private theorem xor2 {a c : ℕ} (ha : a < 2) (hc : c < 2) : a ^^^ c < 2 :=
-  Nat.xor_lt_two_pow (n := 1) ha hc
-
 private theorem b8K_lt (e : Bool) (v w : ℕ) : b8K e v w < 2 := by
-  cases e <;> simp only [b8K, nxor] <;> (repeat' apply xor2) <;> exact bb_lt _ _ _ _
+  cases e <;> simp only [b8K, CFSG.raw_xor] <;> (repeat' apply xor_lt2) <;> exact bb_lt _ _ _ _
 
 private theorem q8K_lt (e : Bool) (v : ℕ) : q8K e v < 2 := by
-  cases e <;> simp only [q8K, nxor] <;> (repeat' apply xor2) <;>
+  cases e <;> simp only [q8K, CFSG.raw_xor] <;> (repeat' apply xor_lt2) <;>
     first | exact bb_lt _ _ _ _ | exact bitN_lt _ _
 
 private theorem fb_q {e : Bool} {q : ℕ → Bool} {b : ℕ → ℕ → Bool} (hf : FormBind e q b)
@@ -233,14 +187,14 @@ private theorem eichK_eq {e : Bool} {q : ℕ → Bool} {b : ℕ → ℕ → Bool
     {u w x : ℕ} (hu : u < 256) (hw : w < 256) (hx : x < 256) :
     eichK e u w x = eichG q b u w x := by
   unfold eichK eichG
-  simp only [nxor, nmul, nland]
+  simp only [CFSG.raw_xor, CFSG.r_mul, CFSG.raw_land]
   rw [b8K_ite hf hx hu, b8K_ite hf hx hw, q8K_ite hf hw]
   cases b x u <;> cases b x w <;> cases q w <;> simp [Nat.xor_assoc]
 
 private theorem transK_eq {e : Bool} {q : ℕ → Bool} {b : ℕ → ℕ → Bool} (hf : FormBind e q b)
     {v x : ℕ} (hv : v < 256) (hx : x < 256) : transK e v x = transG b v x := by
   unfold transK transG
-  simp only [nxor, nmul]
+  simp only [CFSG.raw_xor, CFSG.r_mul]
   rw [b8K_ite hf hx hv]
   cases b x v <;> simp
 
@@ -286,14 +240,14 @@ private theorem ns_facts {e : Bool} {q : ℕ → Bool} {b : ℕ → ℕ → Bool
     (nsListG q).length = N ∧ (∀ j < N, (nsArrG q)[j]! = fget NS j 8) ∧
       ∀ v < 256, (nsIdxG q)[v]! = fget NI v 8 := by
   unfold nsOK at hns
-  rw [ctAndB_eq, Bool.and_eq_true, ctAllN_iff, ctAllN_iff] at hns
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, FixBoundK.Pair.fbkP_allN, FixBoundK.Pair.fbkP_allN] at hns
   obtain ⟨h1, h2⟩ := hns
   have hA : ∀ j < N, fget NS j 8 < 256 ∧ q8K e (fget NS j 8) = 1 ∧ fget NI (fget NS j 8) 8 = j ∧
       (j = 0 ∨ fget NS (j - 1) 8 < fget NS j 8) := by
     intro j hj
     have := h1 j hj
-    simp only [ctAndB_eq, ctOrB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq,
-      nsub] at this
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq,
+      CFSG.r_sub] at this
     exact this
   have hB : ∀ v < 256, (q8K e v = 1 → fget NI v 8 < N ∧ fget NS (fget NI v 8) 8 = v) ∧
       (q8K e v ≠ 1 → fget NI v 8 = N) := by
@@ -304,7 +258,7 @@ private theorem ns_facts {e : Bool} {q : ℕ → Bool} {b : ℕ → ℕ → Bool
       simp only [hq] at h
       exact ⟨fun h' => absurd h' hq', fun _ => Nat.eq_of_beq_eq_true h⟩
     · have hq' : q8K e v = 1 := Nat.eq_of_beq_eq_true hq
-      simp only [hq, ctAndB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+      simp only [hq, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
       exact ⟨fun _ => h, fun h' => absurd hq' h'⟩
   obtain ⟨M, hMdef⟩ : ∃ M : List ℕ, M = (List.range N).map fun j => fget NS j 8 := ⟨_, rfl⟩
   have hMs : M.Pairwise (· < ·) := by
@@ -361,30 +315,12 @@ private theorem nsMap_eq {e : Bool} {q : ℕ → Bool} {b : ℕ → ℕ → Bool
   have hx : fget NS j 8 < 256 := fget_lt' NS j 8
   rw [nsMap, hNS j hj, hNI _ (hfl _ hx)]
 
-private theorem getElem!_append_lt {A B : Array (Array ℕ)} {j : ℕ} (h : j < A.size) :
-    (A ++ B)[j]! = A[j]! := by
-  rw [getElem!_pos (A ++ B) j (by simp; omega), getElem!_pos A j h, Array.getElem_append_left h]
-
 private theorem getElem!_append_ge {A B : Array (Array ℕ)} {j : ℕ} (h1 : A.size ≤ j)
     (h2 : j < A.size + B.size) : (A ++ B)[j]! = B[j - A.size]! := by
   rw [getElem!_pos (A ++ B) j (by simp; omega), getElem!_pos B (j - A.size) (by omega),
     Array.getElem_append_right h1]
 
-private theorem lit2_get0 (a c : Array ℕ) : (#[a, c] : Array (Array ℕ))[0]! = a := rfl
-
-private theorem lit2_get1 (a c : Array ℕ) : (#[a, c] : Array (Array ℕ))[1]! = c := rfl
-
 private theorem lit1_get0 (a : Array ℕ) : (#[a] : Array (Array ℕ))[0]! = a := rfl
-
-private theorem arr_ext {A B : Array ℕ} {n : ℕ} (hA : A.size = n) (hB : B.size = n)
-    (h : ∀ i < n, A[i]! = B[i]!) : A = B := by
-  apply Array.ext (by omega)
-  intro i h1 h2
-  have := h i (by omega)
-  rwa [getElem!_pos A i h1, getElem!_pos B i h2] at this
-
-private theorem unpack_size (n w P : ℕ) : (unpack n w P).size = n := by
-  simp [unpack]
 
 private theorem ofFn_get {n : ℕ} (f : Fin n → ℕ) {i : ℕ} (hi : i < n) :
     (Array.ofFn f)[i]! = f ⟨i, hi⟩ :=
@@ -411,9 +347,9 @@ private theorem fromW_P {bp : ℕ → ℕ} (hbp : ∀ j < 6, bp j = fget 5665569
     fromWG bp y = fromWK 5665569 y ∧ fromWK 5665569 y < 256 := by
   have hr : List.range 6 = [0, 1, 2, 3, 4, 5] := rfl
   unfold fromWG fromWK
-  rw [hr, orN_succ', orN_succ', orN_succ', orN_succ', orN_succ', orN_succ', orN_zero']
+  rw [hr, orN_succ', orN_succ', orN_succ', orN_succ', orN_succ', orN_succ', U62P.Snd.orN0_eq]
   simp only [List.foldl_cons, List.foldl_nil, hbp 0 (by decide), hbp 1 (by decide),
-    hbp 2 (by decide), hbp 3 (by decide), hbp 4 (by decide), hbp 5 (by decide), bitN_eq, nshl]
+    hbp 2 (by decide), hbp 3 (by decide), hbp 4 (by decide), hbp 5 (by decide), bitN_eq, CFSG.r_shl]
   generalize y.testBit 0 = b0
   generalize y.testBit 1 = b1
   generalize y.testBit 2 = b2
@@ -426,9 +362,9 @@ private theorem fromW_M {bp : ℕ → ℕ} (hbp : ∀ j < 6, bp j = fget 4552225
     fromWG bp y = fromWK 4552225 y ∧ fromWK 4552225 y < 256 := by
   have hr : List.range 6 = [0, 1, 2, 3, 4, 5] := rfl
   unfold fromWG fromWK
-  rw [hr, orN_succ', orN_succ', orN_succ', orN_succ', orN_succ', orN_succ', orN_zero']
+  rw [hr, orN_succ', orN_succ', orN_succ', orN_succ', orN_succ', orN_succ', U62P.Snd.orN0_eq]
   simp only [List.foldl_cons, List.foldl_nil, hbp 0 (by decide), hbp 1 (by decide),
-    hbp 2 (by decide), hbp 3 (by decide), hbp 4 (by decide), hbp 5 (by decide), bitN_eq, nshl]
+    hbp 2 (by decide), hbp 3 (by decide), hbp 4 (by decide), hbp 5 (by decide), bitN_eq, CFSG.r_shl]
   generalize y.testBit 0 = b0
   generalize y.testBit 1 = b1
   generalize y.testBit 2 = b2
@@ -447,7 +383,7 @@ private theorem psi_sound {e : Bool} {q : ℕ → Bool} {b : ℕ → ℕ → Boo
   simp only [Array.length_toList, Array.size_ofFn, psiArrG] at h1
   simp only [Array.getElem_toList, psiArrG, Array.getElem_ofFn, List.getElem_map,
     List.getElem_range]
-  rw [psiK, strictN_eq']
+  rw [psiK, Ord.strictN_eqO]
   obtain ⟨-, hNS, -⟩ := ns_facts hf hns
   have hx : (nsArrG q)[i]! < 256 := by
     rw [hNS i h1]
@@ -475,7 +411,7 @@ theorem genP_sound {q : ℕ → Bool} {b : ℕ → ℕ → Bool} {RPs : List (Li
   unfold genArrsPG
   by_cases h8 : j < 8
   · have hjl : j < RPs.length := by omega
-    rw [getElem!_append_lt (A := (RPs.map (rootArrG q b)).toArray) (by omega),
+    rw [CertificateChecks.Batch75337.getElem!_append_left (a := (RPs.map (rootArrG q b)).toArray) (by omega),
       List.getElem!_toArray, getElem!_pos (RPs.map (rootArrG q b)) j (by simpa using hjl),
       List.getElem_map]
     have hb : Nat.blt j 8 = true := by
@@ -488,23 +424,23 @@ theorem genP_sound {q : ℕ → Bool} {b : ℕ → ℕ → Bool} {RPs : List (Li
         (fget RP (6 * j + 2) 8) (fget RP (6 * j + 3) 8) (fget RP (6 * j + 4) 8)
         (fget RP (6 * j + 5) 8), nIf(Nat.beq j 8, rhoPK, tauPK NS NI))) hb
     rw [eG]
-    apply arr_ext (n := 360) (by simp [rootArrG]) (unpack_size _ _ _)
+    apply KLC.E8.arr_ext8 (n := 360) (by simp [rootArrG]) (SporSch.RuOrbKS.unpack_sizeR _ _ _)
     intro i hi
-    rw [rootArrG, ofFn_get _ hi, Orb.unpack_get hi, rootPK]
+    rw [rootArrG, ofFn_get _ hi, SporSch.unpack_getT hi, rootPK]
     refine Eq.symm ((pg_orN ?_ hi).trans ?_)
     · intro i' hi'
-      simp only [nadd, nmul, ndiv, nmod]
+      simp only [CFSG.r_add, CFSG.r_mul, CFSG.ndiv_eq, CFSG.nmod_eq]
       have h3 : i' / 120 < 3 := by omega
       exact bound3 h3 (nsMap_lt _ _ _ _)
-    simp only [nadd, nmul, ndiv, nmod]
+    simp only [CFSG.r_add, CFSG.r_mul, CFSG.ndiv_eq, CFSG.nmod_eq]
     have hk : i / 120 < 3 := by omega
     have hr : i % 120 < 120 := Nat.mod_lt _ (by decide)
     have hU : ∀ k, nIf(Nat.beq k 0, fget RP (6 * j + 0) 8,
         nIf(Nat.beq k 1, fget RP (6 * j + 2) 8, fget RP (6 * j + 4) 8)) < 256 := fun k =>
-      nIf_lt (fget_lt' _ _ 8) (nIf_lt (fget_lt' _ _ 8) (fget_lt' _ _ 8))
+      holderSev_nIf_lt (fget_lt' _ _ 8) (holderSev_nIf_lt (fget_lt' _ _ 8) (fget_lt' _ _ 8))
     have hW : ∀ k, nIf(Nat.beq k 0, fget RP (6 * j + 1) 8,
         nIf(Nat.beq k 1, fget RP (6 * j + 3) 8, fget RP (6 * j + 5) 8)) < 256 := fun k =>
-      nIf_lt (fget_lt' _ _ 8) (nIf_lt (fget_lt' _ _ 8) (fget_lt' _ _ 8))
+      holderSev_nIf_lt (fget_lt' _ _ 8) (holderSev_nIf_lt (fget_lt' _ _ 8) (fget_lt' _ _ 8))
     have hfl' : ∀ x < 256, eichK false (nIf(Nat.beq (i / 120) 0, fget RP (6 * j + 0) 8,
         nIf(Nat.beq (i / 120) 1, fget RP (6 * j + 2) 8, fget RP (6 * j + 4) 8)))
         (nIf(Nat.beq (i / 120) 0, fget RP (6 * j + 1) 8,
@@ -526,30 +462,30 @@ theorem genP_sound {q : ℕ → Bool} {b : ℕ → ℕ → Bool} {RPs : List (Li
     rw [getElem!_append_ge hsz hsz2, hA8]
     rcases (by omega : j = 8 ∨ j = 9) with rfl | rfl
     · have eG : genP NS NI 8 = rhoPK := rfl
-      rw [eG, Nat.sub_self, lit2_get0]
-      apply arr_ext (n := 360) (by simp [OmegaEight.rhoArr]) (unpack_size _ _ _)
+      rw [eG, Nat.sub_self, Co2SmithS.get2_zero]
+      apply KLC.E8.arr_ext8 (n := 360) (by simp [OmegaEight.rhoArr]) (SporSch.RuOrbKS.unpack_sizeR _ _ _)
       intro i hi
-      rw [Orb.unpack_get hi, rhoPK]
+      rw [SporSch.unpack_getT hi, rhoPK]
       refine Eq.symm ((pg_orN ?_ hi).trans ?_)
       · intro i' _
-        simp only [nadd, nmod]
+        simp only [CFSG.r_add, CFSG.nmod_eq]
         exact Nat.lt_of_lt_of_le (Nat.mod_lt _ (by decide)) (by decide)
-      simp only [nadd, nmod]
+      simp only [CFSG.r_add, CFSG.nmod_eq]
       rw [OmegaEight.rhoArr, ofFn_get _ hi]
     · have eG : genP NS NI 9 = tauPK NS NI := rfl
       have e9 : (9 : ℕ) - 8 = 1 := rfl
-      rw [eG, e9, lit2_get1]
-      apply arr_ext (n := 360) (by simp [tauArrG]) (unpack_size _ _ _)
+      rw [eG, e9, Co2SmithS.get2_one]
+      apply KLC.E8.arr_ext8 (n := 360) (by simp [tauArrG]) (SporSch.RuOrbKS.unpack_sizeR _ _ _)
       intro i hi
-      rw [tauArrG, ofFn_get _ hi, Orb.unpack_get hi, tauPK]
+      rw [tauArrG, ofFn_get _ hi, SporSch.unpack_getT hi, tauPK]
       have hfl' : ∀ x < 256, transK false 136 x < 256 := fun x hx => by
         rw [transK_eq hf (by decide) hx]
         exact transG_lt (by decide) hx
       refine Eq.symm ((pg_orN ?_ hi).trans ?_)
       · intro i' _
-        simp only [nadd, nmul, ndiv, nmod, nsub]
+        simp only [CFSG.r_add, CFSG.r_mul, CFSG.ndiv_eq, CFSG.nmod_eq, CFSG.r_sub]
         exact bound3 (Nat.mod_lt _ (by decide)) (nsMap_lt _ _ _ _)
-      simp only [nadd, nmul, ndiv, nmod, nsub]
+      simp only [CFSG.r_add, CFSG.r_mul, CFSG.ndiv_eq, CFSG.nmod_eq, CFSG.r_sub]
       have hr : i % 120 < 120 := Nat.mod_lt _ (by decide)
       rw [nsMap_eq hf hns hfl' hr, transK_eq hf (by decide) (hfl _ hr)]
 
@@ -570,7 +506,7 @@ theorem genM_sound {q : ℕ → Bool} {b : ℕ → ℕ → Bool} {GPs : List (�
   unfold genArrsMG
   by_cases h10 : j < 10
   · have hjl : j < GPs.length := by omega
-    rw [getElem!_append_lt (A := (GPs.map (eichArrG q b)).toArray) (by omega),
+    rw [CertificateChecks.Batch75337.getElem!_append_left (a := (GPs.map (eichArrG q b)).toArray) (by omega),
       List.getElem!_toArray, getElem!_pos (GPs.map (eichArrG q b)) j (by simpa using hjl),
       List.getElem_map]
     have hb : Nat.blt j 10 = true := by
@@ -582,9 +518,9 @@ theorem genM_sound {q : ℕ → Bool} {b : ℕ → ℕ → Bool} {GPs : List (�
     have hP := hG2 j h10
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hjl, Option.getD_some] at hP
     rw [eG, hP]
-    apply arr_ext (n := 136) (by simp [eichArrG]) (unpack_size _ _ _)
+    apply KLC.E8.arr_ext8 (n := 136) (by simp [eichArrG]) (SporSch.RuOrbKS.unpack_sizeR _ _ _)
     intro i hi
-    rw [eichArrG, ofFn_get _ hi, Orb.unpack_get hi, eichMK, pg_orN (hg _) hi]
+    rw [eichArrG, ofFn_get _ hi, SporSch.unpack_getT hi, eichMK, pg_orN (hg _) hi]
     have hu := fget_lt' GP (2 * j) 8
     have hw := fget_lt' GP (2 * j + 1) 8
     have h28 : (2 : ℕ) ^ 8 = 256 := rfl
@@ -602,9 +538,9 @@ theorem genM_sound {q : ℕ → Bool} {b : ℕ → ℕ → Bool} {GPs : List (�
     rw [getElem!_append_ge hsz hsz2, hA10]
     have eG : genM NS NI 10 = transMK NS NI := rfl
     rw [eG, Nat.sub_self, lit1_get0]
-    apply arr_ext (n := 136) (by simp [reflArrG]) (unpack_size _ _ _)
+    apply KLC.E8.arr_ext8 (n := 136) (by simp [reflArrG]) (SporSch.RuOrbKS.unpack_sizeR _ _ _)
     intro i hi
-    rw [reflArrG, ofFn_get _ hi, Orb.unpack_get hi, transMK, pg_orN (hg _) hi]
+    rw [reflArrG, ofFn_get _ hi, SporSch.unpack_getT hi, transMK, pg_orN (hg _) hi]
     have hfl' : ∀ x < 256, transK true 64 x < 256 := fun x hx => by
       rw [transK_eq hf (by decide) hx]
       exact transG_lt (by decide) hx
@@ -628,9 +564,9 @@ theorem permG_sound {e : Bool} {q : ℕ → Bool} {b : ℕ → ℕ → Bool} {N 
     (hf : FormBind e q b) (hns : nsOK e N NS NI = true) {f : ℕ → ℕ}
     (hfl : ∀ x < 256, f x < 256) (hP : ∀ i < N, fget P i w = nsMap NS NI f i) :
     (Array.ofFn (n := N) fun i => (nsIdxG q)[f (nsArrG q)[i.val]!]!) = unpack N w P := by
-  apply arr_ext (n := N) (by simp) (unpack_size _ _ _)
+  apply KLC.E8.arr_ext8 (n := N) (by simp) (SporSch.RuOrbKS.unpack_sizeR _ _ _)
   intro i hi
-  rw [ofFn_get _ hi, Orb.unpack_get hi, ← nsMap_eq hf hns hfl hi, ← hP i hi, fget_eq', pg_eq',
+  rw [ofFn_get _ hi, SporSch.unpack_getT hi, ← nsMap_eq hf hns hfl hi, ← hP i hi, fget_eq', pg_eq',
     Nat.mul_comm]
 
 theorem fromWG_ltP {bp : ℕ → ℕ} (hbp : ∀ j < 6, bp j = fget 5665569 j 4) (y : ℕ) :
@@ -642,20 +578,6 @@ theorem fromWG_ltM {bp : ℕ → ℕ} (hbp : ∀ j < 6, bp j = fget 4552225 j 4)
     fromWG bp y < 256 := by
   rw [(fromW_M hbp y).1]
   exact (fromW_M hbp y).2
-
-private theorem lenW_eq' : ∀ D : List (List Int), CFSG.KS.Mathieu.lenW D = D.length
-  | [] => rfl
-  | _ :: D => congrArg Nat.succ (lenW_eq' D)
-
-private theorem wordA_size (n : ℕ) (S Sinv : Array (Array ℕ)) (wd : List ℤ) :
-    (CFSG.Monster.B.Co2.Native.wordA n S Sinv wd).size = n := by
-  cases wd <;> simp [CFSG.Monster.B.Co2.Native.wordA, CFSG.Monster.B.Co2.Native.idA,
-    CFSG.Monster.B.Co2.Native.compA]
-
-private theorem arr_eq_of_rep {n : ℕ} {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : t.size = n)
-    (hu : u.size = n) (hgt : CFSG.Monster.B.Co2.Rep n t g) (hgu : CFSG.Monster.B.Co2.Rep n u g) :
-    t = u :=
-  arr_ext ht hu fun i hi => by rw [hgt.apply hi, hgu.apply hi]
 
 theorem pushWords_eq {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {G : Array (Array Nat)}
     {D : List (List Int)} (hG : G.size = kO ∧ ∀ j < kO, G[j]! = unpack n w (PS j))
@@ -670,10 +592,10 @@ theorem pushWords_eq {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {G : Array (
   have hn24 : n < 16777216 := hsz.1
   have hw : n + 1 < 2 ^ w := by
     have := hsz.2
-    rwa [nshl, Nat.shiftLeft_eq, Nat.one_mul] at this
+    rwa [r_shl, Nat.shiftLeft_eq, Nat.one_mul] at this
   have hlen' : D.length + kO = kS := by
     have := Nat.eq_of_beq_eq_true hlen
-    rwa [nadd, lenW_eq'] at this
+    rwa [r_add, lenW_eq'] at this
   have hrep : ∀ h < kS, CFSG.Monster.B.Co2.Rep n (unpack n w (PS h))
       (CFSG.Monster.B.Co2.permOfArr n (unpack n w (PS h))) ∧
       CFSG.Monster.B.Co2.Rep n (unpack n w (PSI h))
@@ -725,7 +647,7 @@ theorem pushWords_eq {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {G : Array (
               (CFSG.Monster.B.Co2.toLetters S.size wd)) := by
           rw [he]
           exact Orb.rep_unpack hP
-        exact arr_eq_of_rep (wordA_size _ _ _ _) (unpack_size _ _ _) hrW hrP
+        exact Monster.B.Mathieu.eq_of_rep_of_size (SporSch.size_wordA _ _ _ _) (SporSch.RuOrbKS.unpack_sizeR _ _ _) hrW hrP
       rw [OmegaEight.pushWords]
       refine ih _ (by simp; omega) (by simp; omega) (fun h hh => ?_) (fun i hi => ?_)
       · simp only [Array.size_push] at hh

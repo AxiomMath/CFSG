@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res7ProofLin
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -30,11 +31,6 @@ theorem mapMatrix_scalar {F Ω : Type} [Field F] [Field Ω] (ι : F →+* Ω) (�
     ι.mapMatrix (Matrix.scalar (Fin n) μ) = Matrix.scalar (Fin n) (ι μ) := by
   ext i j
   by_cases h : i = j <;> simp [Matrix.scalar_apply, h]
-
-theorem sq_add_add_one_of_cube' {F : Type} [Field F] {ω : F} (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) :
-    ω ^ 2 + ω + 1 = 0 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination h3
-  exact (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 h1)
 
 theorem transfer_forward {F Ω : Type} [Field F] [Field Ω] (ι : F →+* Ω)
     (hι : Function.Injective ι) (σ : F ≃+* F) {q : ℕ} (hσ : ∀ c : F, ι (σ c) = ι c ^ q)
@@ -150,7 +146,7 @@ theorem exists_rot_unitarySet {ℓ f : ℕ} [hℓ : Fact ℓ.Prime] (hf : 1 ≤ 
     intro h
     apply hζ1
     simp [← hωF, h]
-  have hωF2 : ωF ^ 2 + ωF + 1 = 0 := sq_add_add_one_of_cube' hωF3 hωF1
+  have hωF2 : ωF ^ 2 + ωF + 1 = 0 := kds_quad hωF3 hωF1
   have hσ3 : ∀ x : F, x ^ 3 = 1 → unitaryInvolution F ℓ f x * x = 1 := by
     intro x hx
     obtain ⟨t, ht⟩ : 3 ∣ ℓ ^ f + 1 := Nat.dvd_of_mod_eq_zero (by omega)

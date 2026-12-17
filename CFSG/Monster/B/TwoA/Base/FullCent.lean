@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.B.Cbar.SylowTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,21 +14,6 @@ namespace CFSG.Monster.B.TwoA
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.Generated CFSG.Monster.B.Short
   CFSG.Monster.B
-
-theorem map_inf_centralizer {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) (A B : Subgroup G) :
-    (A ⊓ Subgroup.centralizer (B : Set G)).map f =
-      A.map f ⊓ Subgroup.centralizer ((B.map f : Subgroup H) : Set H) := by
-  ext y
-  constructor
-  · rintro ⟨a, ⟨ha, hc⟩, rfl⟩
-    refine ⟨⟨a, ha, rfl⟩, Subgroup.mem_centralizer_iff.2 ?_⟩
-    rintro _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, (Subgroup.mem_centralizer_iff.1 hc) b hb]
-  · rintro ⟨⟨a, ha, rfl⟩, hc⟩
-    refine ⟨a, ⟨ha, Subgroup.mem_centralizer_iff.2 fun b hb => hf ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact (Subgroup.mem_centralizer_iff.1 hc) (f b) ⟨b, hb, rfl⟩
 
 @[expose] noncomputable def Cfull : Subgroup (SpaceB ≃ₗ[ℚ] SpaceB) :=
   Gmat ⊓ Subgroup.centralizer {tStar}
@@ -171,12 +158,12 @@ theorem centralizer_xhat : Subgroup.centralizer {xhat} = Jhat :=
   le_antisymm centralizer_xhat_le_Jhat Jhat_le_centralizer_xhat
 
 theorem center_Ehat : (Subgroup.center Ehat).map Ehat.subtype = Subgroup.zpowers xhat := by
-  rw [map_center_eq_inf_centralizer, Ehat, ← map_inf_centralizer iotaD_injective,
-    ← map_center_eq_inf_centralizer, map_center_Ebar, MonoidHom.map_zpowers, iotaD_xbar]
+  rw [center_map_subtype_eq_inf_centralizer, Ehat, ← map_inf_centralizer_of_injective iotaD_injective,
+    ← center_map_subtype_eq_inf_centralizer, map_center_Ebar, MonoidHom.map_zpowers, iotaD_xbar]
 
 theorem centralizer_Ehat :
     Jhat ⊓ Subgroup.centralizer (Ehat : Set Dfull) = Subgroup.zpowers xhat := by
-  rw [Jhat_eq_map, Ehat, ← map_inf_centralizer iotaD_injective, centralizer_Ebar,
+  rw [Jhat_eq_map, Ehat, ← map_inf_centralizer_of_injective iotaD_injective, centralizer_Ebar,
     MonoidHom.map_zpowers, iotaD_xbar]
 
 theorem Ehat_le_Jhat : Ehat ≤ Jhat := by

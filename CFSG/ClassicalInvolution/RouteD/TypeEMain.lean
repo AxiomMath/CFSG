@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeENodes
 public import CFSG.ClassicalInvolution.RouteD.TypeERecognition
 public import CFSG.ClassicalInvolution.RouteD.TypeEFive
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -199,7 +200,7 @@ theorem routeD_typeE6 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f Ω) 
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT (by decide) hsc hΩ hK hz hshape
   let c : ETCtx p f .PSL 6 Ω K z :=
     { hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz, hP1 := hP1, d := d,
-      hF := oddCoverSL3_of_five_le hq, hY := yData_A5 hadmY (by omega) }
+      hF := NonClassical.oddCoverSL3 hq, hY := yData_A5 hadmY (by omega) }
   obtain ⟨j, hj⟩ := c.exists_nodeSystem_A5 hadmY
   obtain ⟨U, hUΩ, hcomm, hpair⟩ := chainE6_of_partner hj (hpartner j hj)
   exact routeD_typeE6_of_chain hp2 hq hΩ hK hsingle hconn hz hshape hP1 U hUΩ hcomm hpair
@@ -219,7 +220,7 @@ theorem routeD_typeE7 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f Ω) 
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT (by decide) hsc hΩ hK hz hshape
   let c : ETCtx p f .POmegaPlus 6 Ω K z :=
     { hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz, hP1 := hP1, d := d,
-      hF := oddCoverSL3_of_five_le hq, hY := yData_D6 hadmY (by omega) }
+      hF := NonClassical.oddCoverSL3 hq, hY := yData_D6 hadmY (by omega) }
   obtain ⟨j, hj⟩ := c.exists_nodeSystem_D6 hadmY
   rcases hpartner j hj with h4 | h5
   · obtain ⟨U, hUΩ, hcomm, hpair⟩ := chainE7_of_partner hj h4
@@ -244,7 +245,7 @@ theorem routeD_typeE8 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f Ω) 
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT (by decide) hsc hΩ hK hz hshape
   let c : ETCtx p f .E7 0 Ω K z :=
     { hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz, hP1 := hP1, d := d,
-      hF := oddCoverSL3_of_five_le hq, hY := yData_E7 hadmY (by omega) }
+      hF := NonClassical.oddCoverSL3 hq, hY := yData_E7 hadmY (by omega) }
   obtain ⟨j, hj⟩ := c.exists_nodeSystem_E7 hadmY
   obtain ⟨U, hUΩ, hcomm, hpair⟩ := chainE8_of_partner hj (hpartner j hj)
   exact routeD_typeE8_of_chain hp2 hq hΩ hK hsingle hconn hz hshape hP1 U hUΩ hcomm hpair
@@ -263,7 +264,7 @@ theorem routeD_typeA_five (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f 
   obtain ⟨d⟩ := LocalShapeA.nonempty_dict (by norm_num) hΩ hK hz hshape
   let c : ACtx p f 5 Ω K z :=
     { hm := by norm_num, hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz,
-      hP1 := hP1, d := d, hF := oddCoverSL3_of_five_le hq, hlift := Or.inl (by norm_num) }
+      hP1 := hP1, d := d, hF := NonClassical.oddCoverSL3 hq, hlift := Or.inl (by norm_num) }
   obtain ⟨nd⟩ := c.nonempty_nodes
   obtain ⟨β, hβ, hadp⟩ := hadapt c nd
   obtain ⟨wβ, hwβ⟩ := hβ.cl
@@ -289,7 +290,7 @@ theorem routeD_typeA_five_dich (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass
   obtain ⟨d⟩ := LocalShapeA.nonempty_dict (by norm_num) hΩ hK hz hshape
   let c : ACtx p f 5 Ω K z :=
     { hm := by norm_num, hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz,
-      hP1 := hP1, d := d, hF := oddCoverSL3_of_five_le hq, hlift := Or.inl (by norm_num) }
+      hP1 := hP1, d := d, hF := NonClassical.oddCoverSL3 hq, hlift := Or.inl (by norm_num) }
   obtain ⟨nd⟩ := c.nonempty_nodes
   obtain ⟨β₁, hβ₁⟩ := c.exists_partnerE nd hsingle
   obtain ⟨β₂, hβ₂⟩ := c.exists_partnerMidE nd hsingle

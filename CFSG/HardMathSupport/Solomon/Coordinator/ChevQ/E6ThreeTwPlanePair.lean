@@ -7,6 +7,7 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -16,10 +17,6 @@ section PairClosure
 
 variable {Γ : Type*} [Group Γ]
 
-theorem twPlane_pair_mul {a b : Γ} (hab : Commute a b) (i j k l : ℕ) :
-    (a ^ i * b ^ j) * (a ^ k * b ^ l) = a ^ (i + k) * b ^ (j + l) := by
-  rw [(hab.symm.pow_pow j k).mul_mul_mul_comm, ← pow_add, ← pow_add]
-
 theorem twPlane_closure_pair_eq_range {a b : Γ} (hab : Commute a b) (ha : a ^ 3 = 1)
     (hb : b ^ 3 = 1) :
     (Subgroup.closure ({a, b} : Set Γ) : Set Γ) =
@@ -27,7 +24,7 @@ theorem twPlane_closure_pair_eq_range {a b : Γ} (hab : Commute a b) (ha : a ^ 3
   have hmul : ∀ x y : Γ, (∃ i j : ℕ, x = a ^ i * b ^ j) → (∃ i j : ℕ, y = a ^ i * b ^ j) →
       ∃ i j : ℕ, x * y = a ^ i * b ^ j := by
     rintro _ _ ⟨i, j, rfl⟩ ⟨k, l, rfl⟩
-    exact ⟨i + k, j + l, twPlane_pair_mul hab i j k l⟩
+    exact ⟨i + k, j + l, pow_pair_mul hab i j k l⟩
   let T : Subgroup Γ :=
     { carrier := {x | ∃ i j : ℕ, x = a ^ i * b ^ j}
       one_mem' := ⟨0, 0, by simp⟩
@@ -85,8 +82,8 @@ theorem twPlane_card_closure_pair {a b : Γ} (hab : Commute a b) (ha : a ^ 3 = 1
     rintro ⟨i, j⟩ ⟨k, l⟩ hf
     have hf' : a ^ (i : ℕ) * b ^ (j : ℕ) = a ^ (k : ℕ) * b ^ (l : ℕ) := hf
     have key : a ^ ((i : ℕ) + 2 * (k : ℕ)) * b ^ ((j : ℕ) + 2 * (l : ℕ)) = 1 := by
-      have h1 := twPlane_pair_mul hab (i : ℕ) (j : ℕ) (2 * (k : ℕ)) (2 * (l : ℕ))
-      have h2 := twPlane_pair_mul hab (k : ℕ) (l : ℕ) (2 * (k : ℕ)) (2 * (l : ℕ))
+      have h1 := pow_pair_mul hab (i : ℕ) (j : ℕ) (2 * (k : ℕ)) (2 * (l : ℕ))
+      have h2 := pow_pair_mul hab (k : ℕ) (l : ℕ) (2 * (k : ℕ)) (2 * (l : ℕ))
       rw [← h1, hf', h2]
       rw [show (k : ℕ) + 2 * (k : ℕ) = 3 * (k : ℕ) by ring,
         show (l : ℕ) + 2 * (l : ℕ) = 3 * (l : ℕ) by ring, pow_mul, pow_mul, ha, hb]

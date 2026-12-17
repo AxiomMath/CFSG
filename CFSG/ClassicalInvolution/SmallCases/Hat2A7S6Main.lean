@@ -43,7 +43,7 @@ theorem normalizes_of_mem_omegaNbr_a7 {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen
     (hu : IsUniqueInvolution J u) : z ∈ Subgroup.normalizer (J : Set G) := by
   obtain ⟨-, hJK, R, hR, hRJ, hRN⟩ := h
   obtain ⟨mK, hmK⟩ := hcl K hK
-  have hRs : IsSylow2In R J := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ hR hRJ
+  have hRs : IsSylow2In R J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ hR hRJ
   have h8 : 8 ≤ Nat.card R := Sec6Gen.eight_le_of_mem_RSet hΩ hR
   obtain ⟨huR, huniq⟩ := involution_mem_of_isPGroup hu hRJ hRs.2.1 (by omega)
   obtain ⟨R', hR', hR'c⟩ :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E6NineteenA
 public import CFSG.Quasithin.H13.KGFact68Spor
+import CFSG.Shared.Foundations.Basic_2
 
 public section
 
@@ -17,13 +18,6 @@ open CFSG.Blueprint
     CFSG.IsCharacteristicP 2 ↥(Subgroup.centralizer ({t} : Set X))
 
 section Facts
-
-theorem center_qbar_eq_bot {Y : Type} [Group Y] {K : Subgroup Y} (hK : CFSG.IsQuasisimple ↥K) :
-    Subgroup.center (Bar.Qbar K) = ⊥ := by
-  obtain ⟨-, hs, a, b, hab⟩ := hK
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center (Bar.Qbar K)) with h1 | h1
-  · exact h1
-  · exact absurd (Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top b) a) hab
 
 theorem involFixInner_of_lie (hE : EvenLieAutInner) {X : Type} [Group X] [Finite X]
     (h : SQTKCharTwoLie X) : Inn.InvolFixInner X := by
@@ -114,11 +108,11 @@ theorem e619Insp_of_facts (hE : EvenLieAutInner) (hC : LieInvolCentCharTwo)
     (hspor : ∀ s : TauCeti.SporadicName, IsLemma115SporadicName s →
       IsSimpleGroup (NativeSporadic.Carrier s)) : E619Insp := by
   refine e619Insp_of_oddInvertFree fun Y _ _ K z hKq hcases hD => ?_
-  have hZ := center_qbar_eq_bot hKq
+  have hZ := E68Proof.center_qbar_eq_bot hKq
   rcases hcases with hA | hB | hC' | hD' | hE' | hF
   ·
     obtain ⟨hs, hlie, -⟩ := hA
-    have hc : Subgroup.center ↥K = ⊥ := Inn.center_eq_bot_of_isQuasisimple_of_simple hKq hs
+    have hc : Subgroup.center ↥K = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hKq hs
     let e : Qbar K ≃* ↥K :=
       (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
     refine OddInvertFree.of_mulEquiv e ?_
@@ -147,7 +141,7 @@ theorem e619Insp_of_facts (hE : EvenLieAutInner) (hC : LieInvolCentCharTwo)
       rcases hmodel with h33 | ⟨p, -, hp⟩
       · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 3 1 h33).2
       · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 p 1 hp).2
-    have hc : Subgroup.center ↥K = ⊥ := Inn.center_eq_bot_of_isQuasisimple_of_simple hKq hs
+    have hc : Subgroup.center ↥K = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hKq hs
     let e : Qbar K ≃* ↥K :=
       (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
     refine OddInvertFree.of_mulEquiv e ?_

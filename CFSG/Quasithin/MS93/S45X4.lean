@@ -53,7 +53,7 @@ theorem commutator_top'_ne_bot (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ
     · rw [tdist_comm, hp.dist_eq' (i := a) (j := a + 4) (by omega) (by omega), c.b8]; omega
     · rw [tdist_comm, hp.dist_eq' (i := a) (j := a + 2) (by omega) (by omega), c.b8]; omega
   have hXn : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (X : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hWhn
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hWhn
   have hX'X : ⁅X, stab (puAmalgam h.le) (p a)⁆ ⊔ Wh ≤ X :=
     sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hXn) le_sup_right
   have ha2 : Even (a - 2) := (Nat.even_sub (by omega)).mpr (iff_of_true ha (by decide))
@@ -209,9 +209,9 @@ theorem top_layer (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 : c.HQ4)
   have hWhn : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Wh : Set _) :=
     S4A.le_normalizer_conjCl _ _
   have hX₁n : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (X₁ : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hWhn
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hWhn
   have hX₂n : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (X₂ : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hWhn
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hWhn
   have hX₁' : ⁅X₁, stab (puAmalgam h.le) (p a)⁆ ⊔ Wh ≤ X₁ :=
     sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hX₁n) le_sup_right
   have hX₂' : ⁅X₂, stab (puAmalgam h.le) (p a)⁆ ⊔ Wh ≤ X₂ :=

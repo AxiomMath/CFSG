@@ -68,15 +68,11 @@ theorem kaHom_injective : Function.Injective kaHom := by
     congrArg (fun σ : ↥(alternatingGroup (Fin 4)) => (σ : Equiv.Perm (Fin 4)) i) h
   exact Subtype.ext (ka_inj γ δ γ.2 δ.2 h1)
 
-theorem card_Ka : Nat.card ↥Ka = 12 := by
-  rw [Nat.card_eq_fintype_card, ← SecB.L32.card_Ka]
-  exact Fintype.card_subtype (· ∈ Ka)
-
 @[expose] noncomputable def kaEquiv : ↥Ka ≃* ↥(alternatingGroup (Fin 4)) :=
   MulEquiv.ofBijective kaHom ⟨kaHom_injective, by
     have hcard : Nat.card ↥(alternatingGroup (Fin 4)) = 12 := by
       rw [Nat.card_eq_fintype_card]; decide
     exact (Function.Injective.bijective_of_nat_card_le kaHom_injective
-      (by rw [card_Ka, hcard])).2⟩
+      (by rw [SecB.L32.card_Ka', hcard])).2⟩
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.L3F

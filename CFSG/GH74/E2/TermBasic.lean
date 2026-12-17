@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.E2.Local
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -86,16 +87,6 @@ end Dihedral
 
 section Balance
 
-theorem isSolvable_pPrimeCore_two {X : Type*} [Group X] [Finite X] :
-    Group.IsSolvable (CFSG.pPrimeCore 2 X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card)
-
-theorem isPComponent_two_of_component {X : Type*} [Group X] [Finite X] {K : Subgroup X}
-    (hK : CFSG.IsComponent K) : CFSG.IsPComponent 2 K :=
-  (CFSG.LocalAnalysis.ComponentInitial.solvable_prime_core_ordinary_components (H := X) 2
-    Nat.prime_two isSolvable_pPrimeCore_two).1 K hK
-
 theorem component_le_layer_of_balance {H : Type} [Group H] [Finite H]
     (hcore : CFSG.pPrimeCore 2 H = ⊥) {x : H} (hx : x * x = 1) {M K : Subgroup H}
     (hM : ∀ m : H, m ∈ M ↔ m * x = x * m) (hKM : K ≤ M)
@@ -128,27 +119,6 @@ end Balance
 section CompIn
 
 variable {G : Type*} [Group G]
-
-theorem isComponent_subgroupOf_iff {K M H : Subgroup G} (hMH : M ≤ H) :
-    CFSG.IsComponent ((K.subgroupOf H).subgroupOf (M.subgroupOf H)) ↔
-      CFSG.IsComponent (K.subgroupOf M) := by
-  let e : ↥(M.subgroupOf H) ≃* ↥M := Subgroup.subgroupOfEquivOfLe hMH
-  have hmap : ((K.subgroupOf H).subgroupOf (M.subgroupOf H)).map e.toMonoidHom =
-      K.subgroupOf M := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact hx
-    · intro hy
-      exact ⟨e.symm y, hy, e.apply_symm_apply y⟩
-  rw [(CFSG.LocalCores.component_isomorphism e).1, hmap]
-
-theorem isCompIn_mono {A B K : Subgroup G} (h : IsCompIn A K) (hKB : K ≤ B) (hBA : B ≤ A) :
-    IsCompIn B K := by
-  refine ⟨hKB, ?_⟩
-  have h1 : CFSG.IsComponent ((K.subgroupOf A).subgroupOf (B.subgroupOf A)) :=
-    CFSG.LocalCores.component_overgroup h.2 (Subgroup.subgroupOf_mono A hKB)
-  exact (isComponent_subgroupOf_iff hBA).1 h1
 
 end CompIn
 

@@ -43,7 +43,7 @@ theorem hstd_card_U42 {q : TauCeti.PrimePower}
   obtain ⟨eP⟩ := CFSG.LieType.Multipliers.U42.nonempty_mulEquiv_PSp43
     (CFSG.HardMathSupport.Dickson.I271.Amb.u4_lieModel (hv := hv) hq)
   rw [Nat.card_congr eP.toEquiv]
-  exact CFSG.LocalAnalysis.RankThreeTheoremC.A6.I1435.card_PSp43
+  exact LieType.Multipliers.U42.card_PSp43
 
 theorem StdCovSchurAt_holds :
     StdCovSchurAt := by

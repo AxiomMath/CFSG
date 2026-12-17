@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section7Lemma711Aux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -152,14 +155,14 @@ theorem isSolvable_of_mul_self_mem (hOB : O ≤ B) (hBO : B ≤ normalizer (O : 
       (Subgroup.subgroupOfEquivOfLe hOB).injective
   have : Group.IsNilpotent (↥B ⧸ O.subgroupOf B) :=
     (isPGroup_two_quotient_of_mul_self_mem hsq).isNilpotent
-  exact isSolvable_of_normal_subgroup_and_quotient (O.subgroupOf B)
+  exact Group.isSolvable_of_subgroup_quotient (O.subgroupOf B)
 
 omit [Finite X] in
 theorem le_of_odd_of_mul_self_mem {T : Subgroup X} (hsq : ∀ x ∈ B, x * x ∈ O) (hTB : T ≤ B)
     (hT : Odd (Nat.card T)) : T ≤ O := by
   intro x hx
   have hao : Odd (orderOf x) := Odd.of_dvd_nat hT (Subgroup.orderOf_dvd_natCard T hx)
-  exact mem_of_mul_self_mem_of_odd_orderOf hao (hsq x (hTB hx))
+  exact mem_of_sq_mem_of_odd hao (hsq x (hTB hx))
 
 theorem not_dvd_relIndex_of_mul_self_mem {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hOB : O ≤ B)
     (hBO : B ≤ normalizer (O : Set X)) (hsq : ∀ x ∈ B, x * x ∈ O) : ¬ p ∣ O.relIndex B := by
@@ -175,21 +178,6 @@ theorem not_dvd_relIndex_of_mul_self_mem {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
 end Quotient
 
 section Product
-
-omit [Finite X] in
-theorem subgroupOf_sup_subgroupOf_sup_eq_top (B R : Subgroup X) :
-    B.subgroupOf (B ⊔ R) ⊔ R.subgroupOf (B ⊔ R) = ⊤ := by
-  apply top_unique
-  intro h _hh
-  have hmapSup : (B.subgroupOf (B ⊔ R) ⊔ R.subgroupOf (B ⊔ R)).map (B ⊔ R).subtype = B ⊔ R := by
-    rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le le_sup_left,
-      Subgroup.map_subgroupOf_eq_of_le le_sup_right]
-  have hxMap : (h : X) ∈ (B.subgroupOf (B ⊔ R) ⊔ R.subgroupOf (B ⊔ R)).map (B ⊔ R).subtype := by
-    rw [hmapSup]
-    exact h.property
-  rcases Subgroup.mem_map.mp hxMap with ⟨k, hk, hkEq⟩
-  have : k = h := Subtype.ext hkEq
-  rwa [this] at hk
 
 theorem hasAbelianSylow_two_sup {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {B R : Subgroup X}
     (hRB : R ≤ normalizer (B : Set X)) (hRp : IsPGroup p R)
@@ -219,7 +207,7 @@ theorem isSolvable_sup {p : ℕ} [Fact p.Prime] {B R : Subgroup X}
       (Subgroup.subgroupOfEquivOfLe (le_sup_left : B ≤ B ⊔ R)).injective
   have : Group.IsNilpotent (↥(B ⊔ R) ⧸ B.subgroupOf (B ⊔ R)) :=
     (isPGroup_quotient_sup_of_le_normalizer B R hRp).isNilpotent
-  exact isSolvable_of_normal_subgroup_and_quotient (B.subgroupOf (B ⊔ R))
+  exact Group.isSolvable_of_subgroup_quotient (B.subgroupOf (B ⊔ R))
 
 theorem isSylowOf_sup_of_le_normalizer {p : ℕ} [Fact p.Prime] {O B R P₀ : Subgroup X}
     (hOB : O ≤ B) (hindex : ¬ p ∣ O.relIndex B) (hRB : R ≤ normalizer (B : Set X))
@@ -246,7 +234,7 @@ theorem isSylowOf_sup_of_le_normalizer {p : ℕ} [Fact p.Prime] {O B R P₀ : Su
       (sup_le Subgroup.le_normalizer hRB)
   have h1 := ABGLocalTools.relIndex_sup_eq_relIndex_of_normal (B.subgroupOf (B ⊔ R))
     (R.subgroupOf (B ⊔ R))
-  rw [subgroupOf_sup_subgroupOf_sup_eq_top, Subgroup.relIndex_top_right,
+  rw [subgroupOf_sup_eq_top, Subgroup.relIndex_top_right,
     Subgroup.relIndex_subgroupOf le_sup_left] at h1
   rw [ABGLocalTools.isSylowOf_iff]
   refine ⟨le_sup_right, hRp, ?_⟩

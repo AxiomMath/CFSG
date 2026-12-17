@@ -58,7 +58,7 @@ theorem nodeLevi_su_last_odd (ho : ¬Even n) {k : Fin (n / 2)}
         exact this
       exact hf this
     have hq := isQuasisimple_SU (p := 2) (f := f) hF (le_refl 3) hnq
-    exact isQuasisimple_of_mulEquiv_open e.symm ⟨hq.1.commutator_eq_top, hq.2.1⟩
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm ⟨hq.1.commutator_eq_top, hq.2.1⟩
 
 theorem nodeLevi_su (i : Fin (n / 2)) : NodeLevi (rootDatum hF n) i := by
   by_cases hk : i.val + 1 < n / 2

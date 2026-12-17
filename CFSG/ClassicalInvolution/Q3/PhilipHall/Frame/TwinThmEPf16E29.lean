@@ -59,7 +59,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4SecIdE2AET
 public import CFSG.ClassicalInvolution.Q3.TL4Sep2FB
 public import CFSG.ClassicalInvolution.Q3.TL4SepAlphaB
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -70,10 +69,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingThreeOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
 
 public section
@@ -166,10 +163,6 @@ theorem e29_core : ∀ α ∈ AE.affinePlanes, ∀ β ∈ AE.affinePlanes, ∃ �
     ∀ δ ∈ AE.affinePlanes, (δ = γ ∨ δ = γᶜ) → ∃ c : ZMod 2, ∀ i ∈ δ, ind α i + ind β i = c := by
   decide +kernel
 
-theorem card_affinePlane : ∀ γ ∈ AE.affinePlanes, γ.card = 4 := by decide +kernel
-
-theorem affinePlanes_compl : ∀ γ ∈ AE.affinePlanes, γᶜ ∈ AE.affinePlanes := by decide +kernel
-
 theorem e29_comb : ∀ α ∈ AE.e29Sets, ∀ β ∈ AE.e29Sets, ∃ γ ∈ AE.e29Sets, ∃ (hγ : γ.card = 4),
     (∀ δ ∈ AE.e29Sets, ∀ hδ : δ.card = 4, AE.zBar δ hδ = AE.zBar γ hγ →
       ∃ c : ZMod 2, ∀ i ∈ δ, ind α i + ind β i = c) ∧
@@ -177,8 +170,8 @@ theorem e29_comb : ∀ α ∈ AE.e29Sets, ∀ β ∈ AE.e29Sets, ∃ γ ∈ AE.e
       ∀ y, y ∈ γ ↔ σ.symm y ∈ α := by
   intro α hα β hβ
   obtain ⟨γ, hγ, hcγ⟩ := e29_core α hα β hβ
-  refine ⟨γ, hγ, card_affinePlane γ hγ, fun δ hδ hδc he => ?_, ?_⟩
-  · exact hcγ δ hδ (zBar_eq_eight hδc (card_affinePlane γ hγ) he)
+  refine ⟨γ, hγ, Sec13.dewh_card_affinePlane γ hγ, fun δ hδ hδc he => ?_, ?_⟩
+  · exact hcγ δ hδ (zBar_eq_eight hδc (Sec13.dewh_card_affinePlane γ hγ) he)
   · obtain ⟨σa, hσa, hαeq⟩ := aglT_trans α hα
     obtain ⟨σg, hσg, hγeq⟩ := aglT_trans γ hγ
     refine ⟨σg * σa⁻¹, ⟨?_, ?_⟩, ?_⟩
@@ -207,7 +200,7 @@ theorem e189_e29_alt2 {Y : Type} [Group Y] [Finite Y] {Δ : Set (Subgroup Y)}
   refine e189_aeOn_alt2 F (by norm_num) I
     (fun σ => σ ∈ AE.agl32 ∧ Equiv.Perm.sign σ = 1) ?_ e29_comb hK hJ hz ht hzt hne
   rintro σ ⟨hl, hs⟩
-  exact Subgroup.mem_map_of_mem _ ⟨ofPerm_mem_aeSub hs, hl⟩
+  exact Subgroup.mem_map_of_mem _ ⟨Sec13.AE8End.ae8b1_ofPerm_mem hs, hl⟩
 
 end E29Main
 

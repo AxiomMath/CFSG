@@ -1,21 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
 
 open Equiv
-
-theorem quaternion_center_ne_one {n : ℕ} (hn : n ≠ 0) :
-    (QuaternionGroup.a (n : ZMod (2 * n)) : QuaternionGroup n) ≠ 1 := by
-  intro h
-  rw [QuaternionGroup.one_def] at h
-  have h' := QuaternionGroup.a.inj h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  have := Nat.le_of_dvd (Nat.pos_of_ne_zero hn) h'
-  omega
 
 theorem quaternion_involution_eq {n : ℕ} (hn : n ≠ 0) {h : QuaternionGroup n}
     (h2 : orderOf h = 2) : h = QuaternionGroup.a (n : ZMod (2 * n)) := by

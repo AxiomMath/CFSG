@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanResE3S3F1
+import CFSG.Shared.CGT.PushingUpLit.SolKNA.R4.EdgeFalseT
 
 public section
 

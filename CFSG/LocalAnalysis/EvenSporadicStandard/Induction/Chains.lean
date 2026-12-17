@@ -62,3 +62,18 @@ structure Sol78Chain23 (H : Type) [Group H] (N : Subgroup H) (n : ℕ) (L T : �
   IsKChain IsK N n ∧ ∀ m, IsKChain IsK N m → m ≤ n
 
 end CFSG.EvenSporadicStandard.Induction
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.Fi.Eng
+open Subgroup
+open CFSG.EvenSporadicStandard.Solomon78
+variable {H : Type} [Group H] [Finite H]
+
+omit [Finite H] in
+public theorem chain_inL {M : Subgroup H} {m : ℕ} {L T : ℕ → Subgroup H} {s : ℕ → H}
+    (hch : Sol78Chain23 H M m L T s) (hT : ∀ i, 1 ≤ i → i ≤ m → T i ≠ ⊥) {i : ℕ}
+    (hi : 1 ≤ i) (him : i ≤ m) : InL (L i) :=
+  ⟨T i, hT i hi him, (hch.comp i him).1, (hch.comp i him).2⟩
+
+end CFSG.EvenSporadicStandard.Induction.Fi.Eng

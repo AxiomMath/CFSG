@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiFact36Inputs
 import CFSG.GroupTheory.SylowIntersectionControl.GomiChevLeviCenterless
 import CFSG.GroupTheory.SylowIntersectionControl.GomiChevLeviQuotient
 import CFSG.GroupTheory.SylowIntersectionControl.GomiChevLeviSingle
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,16 +14,6 @@ namespace CFSG.GroupTheory
 
 open CFSG.Open CFSG.Quasithin CFSG.ABGLocalTools Subgroup
 open scoped commutatorElement
-
-private lemma gomiChevLevi_le_normalizer_of_commutator_le {G : Type} [Group G] {P D : Subgroup G}
-    (hcomm : ⁅P, D⁆ ≤ D) : P ≤ normalizer (D : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro p hp d hd
-  have hc : ⁅p, d⁆ ∈ D := hcomm (Subgroup.commutator_mem_commutator hp hd)
-  have hpd : p * d * p⁻¹ = ⁅p, d⁆ * d :=
-    _root_.conj_eq_commutatorElement_mul (g₁ := p) (g₂ := d)
-  rw [hpd]
-  exact mul_mem hc hd
 
 private lemma gomiChevLevi_aux_not_le {G : Type} [Group G] {L U H A K : Subgroup G}
     (hHA : ∀ h ∈ H, A.map (MulAut.conj h).toMonoidHom = A)
@@ -58,7 +49,7 @@ theorem gomiChevLevi_core (hIso : GomiChevIsolated) (hR1 : GomiChevRankOneOvergr
   have hKP : K ≤ P := hLevi.le_parabolic K hK
   have hDP : D ≤ P := hDK.trans hKP
   have hPD : P ≤ normalizer (D : Set G) := by
-    refine gomiChevLevi_le_normalizer_of_commutator_le ?_
+    refine late_le_normalizer_of_comm_le ?_
     rw [Subgroup.commutator_comm]
     exact hLevi.commutator_le.trans hLevi.pCoreOf_le
   have hHD : H ≤ normalizer (D : Set G) := by

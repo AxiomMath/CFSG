@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.GroupTheory.CentralizerMap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 
 public section
 
@@ -17,23 +19,6 @@ variable {G : Type} [Group G]
 @[expose] def ComponentAtCentralInvolutions (X : Subgroup G) : Prop :=
   ∀ x : G, orderOf x = 2 → x ∈ centralizer (X : Set G) →
     IsComponentIn X (centralizer ({x} : Set G))
-
-private theorem centralizer_map_conj (X : Subgroup G) (g : G) :
-    (Subgroup.centralizer (X : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  apply le_antisymm
-  · exact Subgroup.map_centralizer_le_centralizer_image (X : Set G)
-      (MulAut.conj g).toMonoidHom
-  · intro y hy
-    rw [Subgroup.mem_map]
-    refine ⟨(MulAut.conj g).symm y, ?_, MulEquiv.apply_symm_apply (MulAut.conj g) y⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have hx' : MulAut.conj g x ∈ X.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-    have hcomm := (Subgroup.mem_centralizer_iff.mp hy) (MulAut.conj g x) hx'
-    have h := congrArg (MulAut.conj g).symm hcomm
-    rw [map_mul, map_mul, MulEquiv.symm_apply_apply] at h
-    exact h
 
 private theorem componentAtCentralInvolutions_conj {X : Subgroup G}
     (h2 : ComponentAtCentralInvolutions X) (g : G) :
@@ -52,7 +37,7 @@ private theorem componentAtCentralInvolutions_conj {X : Subgroup G}
     rw [map_mul, map_mul, MulEquiv.symm_apply_apply] at h
     exact h
   have hm := IsComponentIn.map_mulEquiv (h2 t ht2 htC) (MulAut.conj g)
-  rw [CFSG.centralizer_singleton_map, ht_eq] at hm
+  rw [map_centralizer_singleton_eq, ht_eq] at hm
   exact hm
 
 private theorem conj_eq_self_of_involution_mem_centralizers [Finite G] {X : Subgroup G}
@@ -65,7 +50,7 @@ private theorem conj_eq_self_of_involution_mem_centralizers [Finite G] {X : Subg
   have hXcomp : IsComponentIn X (Subgroup.centralizer ({t} : Set G)) := h2 t ht2 htC
   have htC' : t ∈ Subgroup.centralizer
       ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-    rw [centralizer_map_conj X g] at htCg
+    rw [shapeConj_map_centralizer X g] at htCg
     exact htCg
   have hXgcomp : IsComponentIn (X.map (MulAut.conj g).toMonoidHom)
       (Subgroup.centralizer ({t} : Set G)) :=
@@ -80,11 +65,6 @@ private theorem conj_eq_self_of_involution_mem_centralizers [Finite G] {X : Subg
     intro b hb
     exact (hcomm a ha b hb).symm
   exact h4 g hbot
-
-theorem isQuasisimple_of_standard {X : Subgroup G} (hX : standardComponentIsStandard X) :
-    IsQuasisimple X := by
-  obtain ⟨hq, -⟩ := hX
-  exact (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native X).1 hq
 
 theorem exists_involution_of_standard [Finite G] {X : Subgroup G}
     (hX : standardComponentIsStandard X) :
@@ -145,7 +125,7 @@ theorem standard_of_componentAtCentralInvolutions [Finite G] {X : Subgroup G} (h
         conj_eq_self_of_involution_mem_centralizers h2 h4 ht2G t.2.1 t.2.2
       have hCeq : (Subgroup.centralizer (X : Set G)).map (MulAut.conj g).toMonoidHom
           = Subgroup.centralizer (X : Set G) := by
-        have := centralizer_map_conj X g
+        have := shapeConj_map_centralizer X g
         rw [hXeq] at this
         exact this
       exact hg (Subgroup.mem_normalizer_iff_map_conj_eq.mpr hCeq)
@@ -174,7 +154,7 @@ theorem standard_of_componentAtCentralInvolutions [Finite G] {X : Subgroup G} (h
         Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
       have hCg : (Subgroup.centralizer (X : Set G)).map (MulAut.conj g).toMonoidHom
           = Subgroup.centralizer (X : Set G) := by
-        have := centralizer_map_conj X g
+        have := shapeConj_map_centralizer X g
         rw [hXg] at this
         exact this
       exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr hCg

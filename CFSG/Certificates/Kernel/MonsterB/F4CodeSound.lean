@@ -4,6 +4,9 @@ module
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408PointsInputs
 import all CFSG.Fischer.F4
 public import Certificates.Data.Kernel.MonsterB.Orb14
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,15 +15,6 @@ namespace CFSG.KC.Orb14
 open CFSG.Fischer CFSG.Monster.B.TwoA.Unitary CFSG.KLie.CT CFSG.KC.U6Orb
 open CFSG.Monster.B.Classical.UnitarySix (bar)
 open Matrix
-
-theorem testBit_nland (x y i : ℕ) : (Nat.land x y).testBit i = (x.testBit i && y.testBit i) :=
-  Nat.testBit_and x y i
-
-theorem testBit_nxor (x y i : ℕ) : (Nat.xor x y).testBit i = (x.testBit i ^^ y.testBit i) :=
-  Nat.testBit_xor x y i
-
-theorem testBit_nlor (x y i : ℕ) : (Nat.lor x y).testBit i = (x.testBit i || y.testBit i) :=
-  Nat.testBit_or x y i
 
 @[expose] def fb (x : F4) (s : ℕ) : Bool := x.code.val.testBit s
 
@@ -105,7 +99,7 @@ theorem piv_eq (v : V6) : piv v = if v 0 ≠ 0 then 0 else if v 1 ≠ 0 then 1 e
     simp [List.find?, h0, h1, h2, h3, h4, h5]
 
 theorem fget2_eq (r : ℕ) (t : Fin 6) : fget r t 2 = (vec6 r t).code.val := by
-  rw [fget_eq]
+  rw [U6.Snd.fget_eq]
   change r >>> ((t : ℕ) * 2) % 2 ^ 2 = r / 4 ^ (t : ℕ) % 4
   rw [Nat.shiftRight_eq_div_pow, Nat.mul_comm, pow_mul]
   rfl
@@ -131,7 +125,7 @@ theorem testBit_sel (c : Bool) (x i : ℕ) : (sel c x).testBit i = (c && x.testB
 
 theorem xorB_eq (a b : Bool) : xorB a b = (a ^^ b) := by cases a <;> cases b <;> rfl
 
-theorem cb_eq (x t s : ℕ) : cb x t s = x.testBit (t + t + s) := bit_eq _ _
+theorem cb_eq (x t s : ℕ) : cb x t s = x.testBit (t + t + s) := F2Mat.bit_eq_testBit _ _
 
 theorem testBit_xorK_zero (f : ℕ → ℕ) (i : ℕ) : (xorK 0 f).testBit i = false := Nat.zero_testBit i
 
@@ -285,7 +279,7 @@ theorem leadPl_bit {W : ℕ → ℕ → ℕ} {i : ℕ} (hi : i < 693) {w : V6} (
   by_cases hw : w = 0
   · rw [piv_zero w hw, fb_zero', testBit_xorK_single.testBit_xorK_none]
     intro t ht
-    rw [testBit_nland, firstPl_bit hi hW t ht]
+    rw [tb_land, firstPl_bit hi hW t ht]
     simp [hw]
   · obtain ⟨hp1, hp2⟩ := piv_least w hw
     have hfirst : ∀ (t : ℕ) (ht : t < 6), (firstPl W t).testBit i = decide (t = piv w) := by
@@ -305,8 +299,8 @@ theorem leadPl_bit {W : ℕ → ℕ → ℕ} {i : ℕ} (hi : i < 693) {w : V6} (
         have : ∃ s', ∃ hs' : s' < t, w ⟨s', by omega⟩ ≠ 0 := ⟨piv w, h, by simpa using hp1⟩
         simp [this]
     rw [testBit_xorK_single (p := piv w) (piv w).2 (fun t ht htp => by
-      rw [testBit_nland, hfirst t ht, decide_eq_false htp, Bool.false_and]),
-      testBit_nland, hfirst _ (piv w).2, decide_eq_true (rfl : (piv w : ℕ) = piv w), Bool.true_and,
+      rw [tb_land, hfirst t ht, decide_eq_false htp, Bool.false_and]),
+      tb_land, hfirst _ (piv w).2, decide_eq_true (rfl : (piv w : ℕ) = piv w), Bool.true_and,
       hW _ (piv w).2 s hs]
 
 theorem normPl_bit {W : ℕ → ℕ → ℕ} {i : ℕ} (hi : i < 693) {w : V6} (hW : WAt W i w) (t : ℕ)

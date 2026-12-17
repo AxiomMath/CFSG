@@ -25,14 +25,6 @@ theorem map_conj_swap01_S5T : S5T.map (MulAut.conj (swap (0 : Fin 5) 1)).toMonoi
   rw [this] at hy
   exact swap01_normalizes' y hy
 
-theorem map_conj_conj {G : Type*} [Group G] (B : Subgroup G) (g h : G) :
-    (B.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      B.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem exists_even_conj_S5T {B : Subgroup (Perm (Fin 5))} (hBA : B ≤ alternatingGroup (Fin 5))
     (hexp : ∀ x ∈ B, x * x = 1) (hcard : Nat.card B = 4) :
     ∃ g : Perm (Fin 5), Perm.sign g = 1 ∧ B.map (MulAut.conj g).toMonoidHom = S5T := by
@@ -54,7 +46,7 @@ theorem exists_even_conj_S5T {B : Subgroup (Perm (Fin 5))} (hBA : B ≤ alternat
       rcases Int.units_eq_one_or (Perm.sign g) with h | h
       · exact absurd h hs
       · rw [h]; decide
-    · rw [← map_conj_conj, heq, map_conj_swap01_S5T]
+    · rw [← Subgroup.map_conj_map_conj, heq, map_conj_swap01_S5T]
 
 private theorem alt5_le_S5T_sup_even :
     alternatingGroup (Fin 5) ≤
@@ -62,7 +54,7 @@ private theorem alt5_le_S5T_sup_even :
   have h := alt5_le_syl_sup
   have e : S5T.map (MulAut.conj (swap (3 : Fin 5) 4 * swap 0 1)).toMonoidHom =
       S5T.map (MulAut.conj conjT34).toMonoidHom := by
-    rw [← map_conj_conj, map_conj_swap01_S5T]
+    rw [← Subgroup.map_conj_map_conj, map_conj_swap01_S5T]
     rfl
   rw [e]
   exact h
@@ -85,7 +77,7 @@ theorem exists_alt_gen {B : Subgroup (Perm (Fin 5))} (hBA : B ≤ alternatingGro
       rw [this, Subgroup.map_id]
     have hB2 : B.map (MulAut.conj (g⁻¹ * h₀ * g)).toMonoidHom =
         (S5T.map (MulAut.conj h₀).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom := by
-      rw [hB, map_conj_conj, map_conj_conj]
+      rw [hB, Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj]
       have : g⁻¹ * h₀ * g * g⁻¹ = g⁻¹ * h₀ := by group
       rw [this]
     rw [hB2, hB, ← Subgroup.map_sup]

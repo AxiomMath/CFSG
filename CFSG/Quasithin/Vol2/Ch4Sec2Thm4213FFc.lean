@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Cor332
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213C2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,22 +15,6 @@ open CFSG.Blueprint CFSG.Quasithin.A4
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_ne_one_mem_centralizer_of_le {T W : Subgroup G} (hT : IsPGroup 2 T) (hWT : W ≤ T)
-    (hWn : T ≤ Subgroup.normalizer (W : Set G)) (hW : W ≠ ⊥) :
-    ∃ z ∈ W, z ≠ 1 ∧ z ∈ Subgroup.centralizer (T : Set G) := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (W.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hWn
-  have hne : W.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hW
-    rw [← Subgroup.map_subgroupOf_eq_of_le hWT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨y, hy.1, fun h => hy1 (Subtype.ext (Subtype.ext h)), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
 
 namespace Conf4212
 
@@ -42,13 +29,13 @@ theorem sup_le_normalizer_reducedAggregate :
 theorem sup_le_normalizer_V :
     L ⊔ T ≤ Subgroup.normalizer ((⁅reducedAggregate (L ⊔ T), L⁆ : Subgroup G) : Set G) := by
   have hLN : L ⊔ T ≤ Subgroup.normalizer (L : Set G) := c.hyp421.sup_le.trans c.normal
-  exact fun x hx => mem_normalizer_commutator (c.sup_le_normalizer_reducedAggregate hx) (hLN hx)
+  exact fun x hx => mem_normalizer_commutator' (c.sup_le_normalizer_reducedAggregate hx) (hLN hx)
 
 theorem V_eq_commutator :
     ⁅reducedAggregate (L ⊔ T), L⁆ = ⁅⁅reducedAggregate (L ⊔ T), L⁆, L⁆ := by
   have hRL : reducedAggregate (L ⊔ T) ≤ Subgroup.normalizer (L : Set G) :=
     ((reducedAggregate_le_omegaOneCenterOf_pCoreOf _).trans
-      ((omegaOneCenterOf_le _).trans (pCoreOf_le 2 _))).trans (c.hyp421.sup_le.trans c.normal)
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans (pCoreOf_le 2 _))).trans (c.hyp421.sup_le.trans c.normal)
   exact commutator_eq_commutator_commutator_of_perfect c.hyp421.perfect hRL
     (le_sup_left.trans c.sup_le_normalizer_reducedAggregate)
 
@@ -57,14 +44,14 @@ theorem commutator_V_ne_bot : ⁅⁅reducedAggregate (L ⊔ T), L⁆, L⁆ ≠ �
   exact c.hypC28.V_ne
 
 theorem V_le_T : ⁅reducedAggregate (L ⊔ T), L⁆ ≤ T :=
-  (c.V_le_omega.trans (omegaOneCenterOf_le _)).trans
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le c.hyp421.sylow le_sup_right))
+  (c.V_le_omega.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)).trans
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo c.hyp421.sylow le_sup_right))
 
 theorem pCoreOf_eq_inf_centralizer :
     pCoreOf 2 (L ⊔ T) =
       T ⊓ Subgroup.centralizer ((⁅reducedAggregate (L ⊔ T), L⁆ : Subgroup G) : Set G) := by
   apply le_antisymm
-  · exact le_inf (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le c.hyp421.sylow le_sup_right))
+  · exact le_inf (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo c.hyp421.sylow le_sup_right))
       (c.pCoreOf_le_centralizer_V le_rfl)
   · intro t ht
     have htLT : t ∈ L ⊔ T := Subgroup.mem_sup_right ht.1
@@ -115,7 +102,7 @@ theorem ff_of_inf_centralizer_ne_bot (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 
       mem_normalizer_inf (c.sup_le_normalizer_V (Subgroup.mem_sup_right ht))
         (mem_normalizer_centralizer_of_mem_normalizer
           (c.normal (c.hyp421.T_le ht)))
-    obtain ⟨z, hz, hz1, hzT⟩ := exists_ne_one_mem_centralizer_of_le c.hyp421.sylow.1
+    obtain ⟨z, hz, hz1, hzT⟩ := exists_ne_one_mem_centralizer c.hyp421.sylow.1
       (inf_le_left.trans c.V_le_T) hTN hCV
     apply hz1
     have hzLT : z ∈ L ⊔ T := Subgroup.mem_sup_right (c.V_le_T hz.1)

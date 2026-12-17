@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.F431.A35Engine
 public import CFSG.Milestones.ASVolI.F431.AU5Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

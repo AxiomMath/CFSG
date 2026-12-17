@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarSecTri
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTwoRoot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -99,7 +100,7 @@ variable {G : Type*} [Group G] {z : G} {m : ℕ} (O : OverData G z m)
 
 theorem not_isConj_φ {r : Perm (Fin (m + 3))}
     (h1 : r ⟨m + 1, by omega⟩ = ⟨m + 1, by omega⟩) (h2 : r ⟨m + 2, by omega⟩ = ⟨m + 2, by omega⟩)
-    (hsupp : r.support.card + 7 ≤ m + 1) (hns : ¬ r.IsSwap) (hr1 : r ≠ 1) :
+    (hsupp : r.supportFinset.card + 7 ≤ m + 1) (hns : ¬ r.IsSwap) (hr1 : r ≠ 1) :
     ¬ IsConj z (O.φ r) := by
   classical
   intro hconj
@@ -111,7 +112,7 @@ theorem not_isConj_φ {r : Perm (Fin (m + 3))}
   have hne : O.φ r ≠ z := by
     intro h
     have hπ := O.D.π_ι r'
-    have : O.D.π ⟨O.D.ι r', O.D.le (O.D.ι r').2⟩ = O.D.π ⟨z, NearData.self_mem_centralizer z⟩ :=
+    have : O.D.π ⟨O.D.ι r', O.D.le (O.D.ι r').2⟩ = O.D.π ⟨z, self_mem_centralizer z⟩ :=
       congrArg O.D.π (Subtype.ext (hφr.symm.trans h))
     rw [hπ, O.D.π_z] at this
     exact hr'1 this
@@ -120,14 +121,14 @@ theorem not_isConj_φ {r : Perm (Fin (m + 3))}
     have : (⟨O.φ r, hmemC⟩ : centralizer ({z} : Set G)) = ⟨O.D.ι r', O.D.ι_mem r'⟩ :=
       Subtype.ext hφr
     rw [this, O.D.π_ι]
-  have hsupp' : r'.support.card + 7 ≤ m + 1 := by
-    have := Perm.card_support_extend_domain (finIncl m) (g := r')
+  have hsupp' : r'.supportFinset.card + 7 ≤ m + 1 := by
+    have := Perm.card_supportFinset_extend_domain (finIncl m) (g := r')
     rw [show r'.extendDomain (finIncl m) = r from hr'] at this
     omega
   have hns' : ¬ r'.IsSwap := fun h => hns (by rw [← hr']; exact inclPerm_isSwap h)
   have hnear : IsNearPerm (O.D.π ⟨O.φ r, hmemC⟩) := by
     rw [hπ]
-    have := NearData.fixFin_card_add_support_card r'
+    have := AltStdCycTwo.StageF.card_fixFin_add_card_support r'
     constructor <;> omega
   have := (O.D.near _ hP hnear).1
   rw [hπ] at this
@@ -276,18 +277,18 @@ theorem isConj_z_e1G : IsConj z (e1G O h4) := by
   have := O.hconj (emb4 h4 (swap 0 1)) ⟨_, _, by simp, emb4_swap01 h4⟩
   exact this
 
-theorem not_isConj_Φ4 (hm : 10 ≤ m) {x : Perm (Fin 4)} (hx : x.support.card = 4) :
+theorem not_isConj_Φ4 (hm : 10 ≤ m) {x : Perm (Fin 4)} (hx : x.supportFinset.card = 4) :
     ¬ IsConj z (Φ4 O h4 x) := by
   have hx1 : x ≠ 1 := fun h => by rw [h] at hx; simp at hx
   refine not_isConj_φ O (emb4_apply_of_four_le h4 x (by simp; omega))
     (emb4_apply_of_four_le h4 x (by simp; omega)) ?_ ?_ ?_
-  · have := Perm.card_support_extend_domain (fin4Equiv h4) (g := x)
-    change (emb4 h4 x).support.card = x.support.card at this
+  · have := Perm.card_supportFinset_extend_domain (fin4Equiv h4) (g := x)
+    change (emb4 h4 x).supportFinset.card = x.supportFinset.card at this
     omega
   · intro hsw
-    have h2 := Perm.card_support_eq_two.2 hsw
-    have := Perm.card_support_extend_domain (fin4Equiv h4) (g := x)
-    change (emb4 h4 x).support.card = x.support.card at this
+    have h2 := Perm.card_supportFinset_eq_two.2 hsw
+    have := Perm.card_supportFinset_extend_domain (fin4Equiv h4) (g := x)
+    change (emb4 h4 x).supportFinset.card = x.supportFinset.card at this
     omega
   · intro h
     exact hx1 (emb4_injective h4 (by rw [h, map_one]))
@@ -321,8 +322,8 @@ theorem eq_of_isConj_of_mem_kbar (hm : 10 ≤ m) {t k : Cbar O h4} (ht : t ∈ k
     rw [ebar_eq, fbar_eq] at hc
     obtain ⟨c, hc'⟩ := exists_conj_of_isConj_mk hw2 hc
     have hz := isConj_z_e1G O h4
-    have hs1 : (swap (0 : Fin 4) 2 * swap 1 3).support.card = 4 := by decide
-    have hs2 : (swap (0 : Fin 4) 2 * swap 1 3 * kA4).support.card = 4 := by decide
+    have hs1 : (swap (0 : Fin 4) 2 * swap 1 3).supportFinset.card = 4 := by decide
+    have hs2 : (swap (0 : Fin 4) 2 * swap 1 3 * kA4).supportFinset.card = 4 := by decide
     rcases hc' with hc' | hc'
     · have h1 : IsConj (e1G O h4) (fG O h4) := isConj_iff.2 ⟨c, hc'⟩
       exact not_isConj_Φ4 O h4 hm hs1 (hz.trans h1)

@@ -39,7 +39,7 @@ theorem not_isConj_x_of_swap [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y 
   have hr's : s * r' * s⁻¹ = r := by
     calc s * r' * s⁻¹ = (s * s) * r * (s * s)⁻¹ := by rw [hr']; group
       _ = r := by rw [hs2]; group
-  have hwP : a * r' * a⁻¹ ∈ T ⊓ K := mem_conjugate_iff'.1 hr'P'
+  have hwP : a * r' * a⁻¹ ∈ T ⊓ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hr'P'
   have hw2 : (a * r' * a⁻¹) * (a * r' * a⁻¹) = 1 := by
     calc (a * r' * a⁻¹) * (a * r' * a⁻¹) = a * (r' * r') * a⁻¹ := by group
       _ = 1 := by rw [hr'2]; group

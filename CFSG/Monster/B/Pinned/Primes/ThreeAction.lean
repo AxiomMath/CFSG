@@ -6,6 +6,8 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -28,18 +30,12 @@ theorem lvecMul_lt {p k : ℕ} (hp : 0 < p) (v : List ℕ) (M : List (List ℕ))
   obtain ⟨j, -, rfl⟩ := hd
   exact Nat.mod_lt _ hp
 
-theorem sum_range_list (k : ℕ) (f : ℕ → ℕ) :
-    (((List.range k).map f).sum : ℕ) = ∑ i ∈ Finset.range k, f i := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [List.sum_range_succ, Finset.sum_range_succ, ih]
-
 theorem rowsVec_lvecMul (p k : ℕ) (v : List ℕ) (M : List (List ℕ)) :
     rowsVec p k (lvecMul p k v M) = rowsVec p k v ᵥ* rowsMat p k M := by
   funext j
   simp only [rowsVec, lvecMul, Matrix.vecMul, dotProduct, rowsMat, Matrix.of_apply]
   rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range j.2, Option.map_some,
-    Option.getD_some, ZMod.natCast_mod, sum_range_list, Nat.cast_sum, Finset.sum_range]
+    Option.getD_some, ZMod.natCast_mod, onSeven_list_sum_range, Nat.cast_sum, Finset.sum_range]
   simp only [Nat.cast_mul]
 
 @[expose] def lcode (v : List ℕ) : ℕ := v.foldr (fun d acc => d + 3 * acc) 0
@@ -99,10 +95,6 @@ theorem orbitList_ok :
   rw [Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
-theorem testBit_or_shift (bm c c' : ℕ) :
-    (bm ||| 1 <<< c).testBit c' = (bm.testBit c' || decide (c = c')) := by
-  rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-
 theorem distinctBits_spec : ∀ (L : List (List ℕ)) (bm bm' : ℕ), distinctBits L bm = some bm' →
     (∀ c, bm'.testBit c = true ↔ bm.testBit c = true ∨ ∃ w ∈ L, lcode w = c) ∧
       (L.map lcode).Nodup ∧ ∀ w ∈ L, bm.testBit (lcode w) = false
@@ -116,19 +108,19 @@ theorem distinctBits_spec : ∀ (L : List (List ℕ)) (bm bm' : ℕ), distinctBi
     obtain ⟨h1, h2, h3⟩ := distinctBits_spec L _ _ h
     simp only [Bool.not_eq_true] at hw
     refine ⟨fun c => ?_, ?_, ?_⟩
-    · rw [h1, testBit_or_shift]
+    · rw [h1, testBit_or_one_shiftLeft]
       simp only [Bool.or_eq_true, decide_eq_true_eq, List.mem_cons, exists_eq_or_imp]
       tauto
     · refine List.nodup_cons.2 ⟨fun hmem => ?_, h2⟩
       obtain ⟨w', hw', he⟩ := List.mem_map.1 hmem
       have := h3 w' hw'
-      rw [he, testBit_or_shift] at this
+      rw [he, testBit_or_one_shiftLeft] at this
       simp at this
     · intro w' hw'
       rcases List.mem_cons.1 hw' with rfl | hw'
       · exact hw
       · have := h3 w' hw'
-        rw [testBit_or_shift] at this
+        rw [testBit_or_one_shiftLeft] at this
         simp only [Bool.or_eq_false_iff] at this
         exact this.1
 

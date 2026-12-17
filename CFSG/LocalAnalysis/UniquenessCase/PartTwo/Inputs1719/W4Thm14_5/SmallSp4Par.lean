@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.ParNAllBas
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.ParNAllShapes
 import CFSG.LocalAnalysis.SteinbergBNLinearTwoOuterInvolutionRigidity
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bSL3Natural
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -29,7 +31,7 @@ theorem isL2_bar2_perfectCore_Q2 {K : Type} [Field K] [Finite K] [CharP K 2] {n 
     (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) (j : Fin 2) :
     IsL2 (Bar2 (perfectCore (Q2 K j))) n := by
   have hK4 : ∃ s : Finset K, s.card = 4 := by
-    refine exists_finset_card_four ?_
+    refine exists_finset_card_four_of_le ?_
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -49,7 +51,7 @@ theorem isSp4_bar2_hinf_self {G : Type} [Group G] [Finite G] {L : Subgroup G} {e
     (hS : IsSp4 ↥L e) : IsSp4 (Bar2 (Hinf L)) e := by
   obtain ⟨he, K, _, _, _, hK, ⟨φ⟩⟩ := K148.exists_antiSp_of_isSp4 hS
   have h3 : 3 ≤ Nat.card K := by
-    have := K148.four_le_card he hK
+    have := four_le_card he hK
     omega
   have : Group.IsPerfect ↥(StatedSp 2 K) :=
     CFSG.ClassicalInvolution.Q3.Q3T6.isPerfect_sp4_of_three_le h3
@@ -85,7 +87,7 @@ theorem nParam_eq_of_isSp4_parabolic {G : Type} [Group G] [Finite G] {L P : Subg
       (Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv (χ₂.trans χ₁.symm) h))
   have hparA : IsParabolic2 (⊤ : Subgroup ↥(StatedSp 2 K)) Pa := by
     obtain ⟨S, hSN⟩ := hpar.map ψ.toMonoidHom ψ.surjective
-    exact ⟨le_top, S, CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S, inf_le_right.trans hSN⟩
+    exact ⟨le_top, S, H13.L32A.C.SkPf.isSylowTwoOf_sylow S, inf_le_right.trans hSN⟩
   by_cases htop : Pa = ⊤
   ·
     have hPL' : P = L := by

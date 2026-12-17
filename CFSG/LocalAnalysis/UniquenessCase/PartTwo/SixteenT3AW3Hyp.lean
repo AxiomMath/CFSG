@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3AW3Aut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3AInsPerm
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -63,7 +64,7 @@ theorem s16t_w3_exists_S (h : S16tW3Hyp Y X) :
     refine ⟨X.mul_mem haX hbX, fun i => by rw [s16t_w3_map_mul, hb i, ha i], ?_⟩
     rw [Commute.mul_pow (hcomm a b ha ha3 hb hb3), ha3, hb3, one_mul]
   · rintro a ⟨haX, ha, ha3⟩
-    exact ⟨X.inv_mem haX, fun i => s16t_w3_map_inv (ha i), by rw [inv_pow, ha3, inv_one]⟩
+    exact ⟨X.inv_mem haX, fun i => map_symm_eq (ha i), by rw [inv_pow, ha3, inv_one]⟩
   · rintro a ⟨-, ha, ha3⟩ b ⟨-, hb, hb3⟩
     exact hcomm a b ha ha3 hb hb3
 

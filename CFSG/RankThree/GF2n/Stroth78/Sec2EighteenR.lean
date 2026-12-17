@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Eighteen
 public import CFSG.RankThree.GF2n.Stroth78.Sec2QaAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +63,7 @@ theorem card_Lbar_ge_of_width_r (S : Setting z E F) {a : G}
   have hZamap : centerIn (QaOf a) = (ZQ z).map φ.toMonoidHom := by
     have hC : Subgroup.centralizer ((Q z).map φ.toMonoidHom : Set G) =
         (Subgroup.centralizer (Q z : Set G)).map φ.toMonoidHom :=
-      (CFSG.Literature.GL52.map_centralizer_subgroup φ (Q z)).symm
+      (map_centralizer_mulAut φ (Q z)).symm
     calc
       centerIn (QaOf a) = QaOf a ⊓ Subgroup.centralizer (QaOf a : Set G) := rfl
       _ = (Q z).map φ.toMonoidHom ⊓

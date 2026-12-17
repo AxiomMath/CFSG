@@ -14,6 +14,9 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.RankThree.Native.ChainCentralizerOrb
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.Schreier.PairHeClasses
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -53,18 +56,6 @@ theorem commA_R {t u : Array Nat} {x y : Equiv.Perm (Fin 8330)} {f f' : Nat → 
   rw [he_mul_mem_iff hx hy, he_mul_mem_iff hy hx]
   exact Iff.comm
 
-theorem any_mem {c : CFSG.Monster.B.Fischer.ArrCert} {t : Array Nat} {k : Nat}
-    (hk : k < c.pts.size) (h : eqA 8330 t c.pts[k]! = true) :
-    c.pts.toList.any (eqA 8330 t) = true := by
-  rw [List.any_eq_true]
-  refine ⟨c.pts[k]!, ?_, h⟩
-  rw [getElem!_pos c.pts k hk]
-  exact Array.getElem_mem_toList _
-
-theorem eqOnL_symm {l : List Nat} {f g : Nat → Nat} (h : eqOnL l f g = true) :
-    eqOnL l g f = true :=
-  (eqOnL_iff _ _ _).2 fun b hb => ((eqOnL_iff _ _ _).1 h b hb).symm
-
 theorem key_faith {a b : Array Nat} {A B : Equiv.Perm (Fin 8330)} (ha : Rep 8330 a A)
     (hb : Rep 8330 b B) (hA : A ∈ heAutGroup) (hB : B ∈ heAutGroup)
     (h : keyA 8330 heFiveKeys a = keyA 8330 heFiveKeys b) : A = B := by
@@ -86,21 +77,6 @@ theorem key_faith {a b : Array Nat} {A B : Equiv.Perm (Fin 8330)} (ha : Rep 8330
     rw [Equiv.Perm.mul_apply, Equiv.Perm.inv_eq_iff_eq]
     exact Fin.ext (hpt x hx)
   exact (inv_mul_eq_one.1 h1).symm
-
-theorem sk_lt {SK SKI : Nat → Nat} {N : Nat}
-    (h : ∀ j < N, SKI j < N ∧ SK (SKI j) = j) : ∀ j < N, SK j < N := by
-  have hinj : Set.InjOn SKI (Finset.range N : Set Nat) := fun a ha b hb e => by
-    rw [← (h a (by simpa using ha)).2, ← (h b (by simpa using hb)).2, e]
-  have himg : (Finset.range N).image SKI = Finset.range N := Finset.eq_of_subset_of_card_le
-    (fun y hy => by
-      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hy
-      exact Finset.mem_range.2 (h a (by simpa using ha)).1)
-    (by rw [Finset.card_image_of_injOn hinj])
-  intro j hj
-  have : j ∈ (Finset.range N).image SKI := by rw [himg]; simpa using hj
-  obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 this
-  rw [(h a (by simpa using ha)).2]
-  simpa using ha
 
 theorem c_enum : enumOK 8330 heFiveC0Gens heFiveKeys heFiveC0Cert = true := by
   have hk := keys_inj_of_sortAtK (key := Five.key) fun j hj => allN_spec Five.kSort j hj
@@ -131,7 +107,7 @@ theorem c_mem {k : Nat} (hk : k < 600) : cT k ∈ heAutGroup ∧ (cT k ∈ heP �
     Five.gp_par Five.q_lt 600 k hk.le hk
   exact ⟨h1, h2⟩
 
-theorem csk_lt : ∀ j < 600, Five.C0.SK j < 600 := sk_lt fun j hj => by
+theorem csk_lt : ∀ j < 600, Five.C0.SK j < 600 := CFSG.sk_lt fun j hj => by
   have h := allN_spec Five.kSort j hj
   unfold sortAtK at h
   rw [bAnd_iff, bAnd_iff, Nat.blt_eq] at h
@@ -144,12 +120,12 @@ theorem dgs : ∀ l < 2, Rep 8330 heFiveDGens0[l]! (gpD l) := by
   intro l hl
   rw [heFiveDGens0]
   interval_cases l
-  · rw [lit2_0, gpD, ite_eq_left rfl]
+  · rw [CFSG.KC.Co2SmithS.get2_zero, gpD, ite_eq_left rfl]
     have h := rep_commutatorA (F2.validA_of_rep (Five.hgs 1 (by norm_num)))
       (F2.validA_of_rep (Five.hgs 2 (by norm_num)))
     rwa [CFSG.RankThree.Native.permOfArr_eq_of_rep (Five.hgs 1 (by norm_num)),
       CFSG.RankThree.Native.permOfArr_eq_of_rep (Five.hgs 2 (by norm_num))] at h
-  · rw [lit2_1, gpD, ite_eq_right (by norm_num)]
+  · rw [CFSG.KC.Co2SmithS.get2_one, gpD, ite_eq_right (by norm_num)]
     exact Five.hgs 2 (by norm_num)
 
 theorem dg : ∀ l < 2, RepF 8330 (gD l) (gpD l) := by
@@ -178,12 +154,12 @@ theorem pfaith : ∀ x ∈ heP, ∀ y ∈ heP, (x ∈ heP ↔ y ∈ heP) →
 
 theorem dtree : TreeOK 2 60 D0.P D0.L := treeOK_of fun i hi h0 => by
   have h := allN_spec kDTree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem dedges : ∀ i < 60, ∀ k < 2, DE i k < 60 ∧
     treeArr 8330 heFiveDGens0 D0.P D0.L (DE i k) =
       compA 8330 heFiveDGens0[k]! (treeArr 8330 heFiveDGens0 D0.P D0.L i) :=
-  edges_of_edgeAtK dtree dg dgs hmulP dg_inP (fun k hk => iff_of_true (dg_inP k hk) rfl)
+  edges_of_edgeAtK dtree dg dgs Seven.hmulP dg_inP (fun k hk => iff_of_true (dg_inP k hk) rfl)
     (fun _ _ => by decide) Five.bs_lt pfaith fun i hi => allN_spec kDEdge i hi
 
 theorem dkeys_inj : ∀ a < 60, ∀ b < 60,
@@ -217,7 +193,7 @@ theorem d_repF {k : Nat} (hk : k < 60) : RepF 8330 (dv k) (dT k) :=
   repF_trV dtree dg 60 k hk.le hk
 
 theorem d_inP {k : Nat} (hk : k < 60) : dT k ∈ heP :=
-  (trQ_spec dtree hmulP dg_inP (fun k hk => iff_of_true (dg_inP k hk) rfl)
+  (trQ_spec dtree Seven.hmulP dg_inP (fun k hk => iff_of_true (dg_inP k hk) rfl)
     (fun _ _ => by decide) 60 k hk.le hk).1
 
 theorem d_psize {k : Nat} (hk : k < 60) : heFiveDCert0.pts[k]!.size = 8330 := by
@@ -255,7 +231,7 @@ theorem conjSimple : conjSimpleOK 8330 heFiveKeys heFiveDCert0 = true := by
   · right
     have hbt := allN_spec kBT k hk
     unfold btB at hbt
-    rw [beq_zero_false (Nat.pos_of_ne_zero hk0)] at hbt
+    rw [CFSG.tree_ne (Nat.pos_of_ne_zero hk0)] at hbt
     refine conjPointOK_of_table (N := 60) d_size (fun i hi => d_rep hi) (fun i hi => d_psize hi)
       (by norm_num) d_idA
       (fun a ha b hb e => dkeys_inj a ha b hb (by rwa [d_get ha, d_get hb] at e))
@@ -265,7 +241,7 @@ theorem conjSimple : conjSimpleOK 8330 heFiveKeys heFiveDCert0 = true := by
     by_cases hi0 : i = 0
     · exact Or.inl hi0
     · right
-      rw [beq_zero_false (Nat.pos_of_ne_zero hi0)] at h
+      rw [CFSG.tree_ne (Nat.pos_of_ne_zero hi0)] at h
       simp only [bAnd_iff, Nat.blt_eq] at h
       obtain ⟨h1, h2, h3, h4⟩ := h
       exact ⟨h1, h2, Nat.eq_of_beq_eq_true h3, (Nat.eq_of_beq_eq_true h4).symm⟩
@@ -283,8 +259,8 @@ theorem lp0_eq : lp 0 = Five.gp 0 := by
 theorem wit_eq (i : Nat) (hi : i < 2) : heFiveDWit0[i]! = unpack 8330 14 (A (11 + i)) := by
   rw [heFiveDWit0]
   interval_cases i
-  · exact (lit2_0 _ _).trans (arr_eq 11 (by norm_num))
-  · exact (lit2_1 _ _).trans (arr_eq 12 (by norm_num))
+  · exact (CFSG.KC.Co2SmithS.get2_zero _ _).trans (arr_eq 11 (by norm_num))
+  · exact (CFSG.KC.Co2SmithS.get2_one _ _).trans (arr_eq 12 (by norm_num))
 
 theorem wit_rep (i : Nat) (hi : i < 2) : Rep 8330 heFiveDWit0[i]! (gp (11 + i)) := by
   rw [wit_eq i hi]
@@ -554,7 +530,7 @@ theorem derived : derivedOKP 5 60 8330 heFiveC0Gens heFiveDGens0 heFiveKeys heFi
     rw [c_size] at hk
     have hz := allN_spec kZ k hk
     unfold zAt at hz
-    rw [CFSG.KS.SporSch.strictB_val] at hz
+    rw [CFSG.KS.PF.strictB_eqP] at hz
     rw [Bool.or_eq_true]
     by_cases hw : ZW0.getD k 0 < 100
     · rw [show Nat.blt (ZW0.getD k 0) 100 = true from Nat.blt_eq.mpr hw] at hz
@@ -585,7 +561,6 @@ theorem derived : derivedOKP 5 60 8330 heFiveC0Gens heFiveDGens0 heFiveKeys heFi
       mem_heP_iff_siftA (dgs l hl)]
     exact dg_inP l hl
 
-open Certificates in
 open CFSG.RankThree.PartOne CFSG.Monster.B.Co2.Native CFSG.Sporadic.HeldB in
 theorem facts :
     (linesOKG 5 25 6 8330 heFiveQGens heFiveKeys heFiveQCert heFiveLines = true ∧

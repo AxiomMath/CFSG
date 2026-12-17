@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.M12AscMir
 public import CFSG.Quasithin.Recognition.M12AscX1
 public import CFSG.Quasithin.Recognition.M12AscCoxInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_g_u [Finite G] (hyp : Asc03Hyp G z) :
         _ = g₁⁻¹ * (h⁻¹ * (h * v₀)) * g₁ := by rw [← hh]
         _ = g₁⁻¹ * v₀ * g₁ := by group
     rw [this]
-    exact (mem_map_conj_iff _ g₁ v₀).1 hv₀.2
+    exact (ffTorus_mem_map_conj_iff _ g₁ v₀).1 hv₀.2
 
 theorem exists_coxeter [Finite G] [IsSimpleGroup G] (hyp : Asc03Hyp G z) (h27 : 27 ∣ Nat.card G) :
     ∃ u' x1 : G, (u' = m.ψ mU ∨ u' = m.ψ (mU * mZ)) ∧ orderOf x1 = 3 ∧

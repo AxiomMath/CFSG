@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ChevTwoSurvivorBlocks
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Model
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import Certificates.Certificate9442
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -47,21 +48,18 @@ theorem nonempty_mulEquiv_of_isPresentation {X V : Type*} [Group X] [Finite X] [
     exact ⟨π w, hΦπ w⟩
   exact ⟨(MulEquiv.ofBijective Φ (hsurj.bijective_of_nat_card_le hcard))⟩
 
-theorem sp62_relators : chkRel = true :=
-  Certificates.certificate9442
-
 theorem genB_cA : genB cA = true := by
-  have h := sp62_relators
+  have h := CertificateChecks.Batch9442.chk_rel
   simp only [chkRel, Bool.and_eq_true] at h
   exact h.1.1.1
 
 theorem genB_cB : genB cB = true := by
-  have h := sp62_relators
+  have h := CertificateChecks.Batch9442.chk_rel
   simp only [chkRel, Bool.and_eq_true] at h
   exact h.1.1.2
 
 theorem commB_cA_cB : commB cA cB = false := by
-  have h := sp62_relators
+  have h := CertificateChecks.Batch9442.chk_rel
   simp only [chkRel, Bool.and_eq_true, Bool.not_eq_true'] at h
   exact h.1.2
 
@@ -93,7 +91,7 @@ theorem rep_wordProd (w : List (ℕ × Bool)) :
 
 theorem wordProd_relWords :
     ∀ w ∈ relWords, wordProd (img2 (elt cA) (elt cB)) w = 1 := by
-  have h := sp62_relators
+  have h := CertificateChecks.Batch9442.chk_rel
   simp only [chkRel, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
   intro w hw
   exact (rep_wordProd w).eq_one_iff.2 (h.2 w hw)
@@ -169,7 +167,7 @@ theorem lieModel_u42 : CFSG.Blueprint.LieModel (CatGroup u42Index) .PSU 4 2 1 :=
     (MulEquiv.refl _)⟩
 
 theorem isSimpleGroup_catGroup_u42 : IsSimpleGroup (CatGroup u42Index) :=
-  CFSG.Quasithin.H13.F431.U42.isSimpleGroup_of_lieModel_PSU_four_two lieModel_u42
+  EvenSmallLie.UnitarySix.YamadaEnd.isSimpleGroup_of_lieModel_PSU_four lieModel_u42
 
 theorem nonempty_V0_mulEquiv_catGroup :
     Nonempty (V0 ≃* CatGroup u42Index) := by

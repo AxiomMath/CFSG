@@ -75,7 +75,7 @@ theorem sylow_image_card [Finite G] {L B : Subgroup G} {e : ↥L →* SLt 3} (he
   rw [card_SLt_three] at h1
   have h2 : (168 : ℕ).factorization 2 = 3 := by
     have h168 : (168 : ℕ) = 2 ^ 3 * 21 := by norm_num
-    rw [h168, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h168, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 21)]
   rw [h2] at h1

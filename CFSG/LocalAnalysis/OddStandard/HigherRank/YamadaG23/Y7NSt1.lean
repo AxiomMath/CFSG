@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54M3b
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7S2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,20 +13,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-private lemma conj_comp_toMonoidHom (a b : G) :
-    (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom =
-      (MulAut.conj (a * b)).toMonoidHom := by
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
-
-omit [Finite G] in
-private lemma conjSub_conjSub (a b : G) (W : Subgroup G) :
-    conjSub a (conjSub b W) = conjSub (a * b) W := by
-  simp only [conjSub, Subgroup.map_map, conj_comp_toMonoidHom]
 
 theorem y7n_t_norm_M3 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     conjSub c.s.t (M3 c.s) = M3 c.s := by

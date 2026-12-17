@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.SzN28PDefs
 public import CFSG.Quasithin.EmptyFaithful.SzPS8OvgMap
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4FStar
 public import Certificates.Certificate7099
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -139,10 +142,10 @@ theorem Ja_normalized (h : A7Raw) : ∀ s ∈ S0, ∀ j ∈ Ja, s * j * s⁻¹ �
   fun s hs j hj => Ja_norm' s ((mem_S0_iff h s).1 hs) j hj
 
 theorem card_J1 : Nat.card J1 = 3 := by
-  rw [card_eq_length (H := J1) (l := J1list) (fun x => Iff.rfl) J1_nodup, J1_len]
+  rw [card_eq_length8 (H := J1) (l := J1list) (fun x => Iff.rfl) J1_nodup, J1_len]
 
 theorem card_Ja : Nat.card Ja = 24 := by
-  rw [card_eq_length (H := Ja) (l := Jalist) (fun x => Iff.rfl) Ja_nodup, Ja_len]
+  rw [card_eq_length8 (H := Ja) (l := Jalist) (fun x => Iff.rfl) Ja_nodup, Ja_len]
 
 theorem relIndex_J1 (h : A7Raw) : S0.relIndex J1 = 3 := by
   have h1 := Subgroup.relIndex_mul_card (H := S0) (K := J1)
@@ -199,11 +202,6 @@ end Subgroups
 
 section Model
 
-theorem relIndex_inf_of_le {G : Type*} [Group G] {S K J : Subgroup G} (hJK : J ≤ K) :
-    (S ⊓ K).relIndex J = S.relIndex J := by
-  rw [← Subgroup.relIndex_inf_mul_relIndex, inf_of_le_right hJK,
-    Subgroup.relIndex_eq_one.mpr hJK, mul_one]
-
 theorem false_of_model (h : A7Raw) {K : Subgroup (Equiv.Perm (Fin 7))}
     (hK : K = alternatingGroup (Fin 7) ∨ K = ⊤) {S' : Subgroup (V7 ≃ₗ[ZMod 2] V7)}
     (hS' : IsSylowTwoOf S' (K.map pAct)) {v' : V7} (hv0 : v' ≠ 0) (hfix : ∀ s ∈ S', s v' = v')
@@ -218,7 +216,7 @@ theorem false_of_model (h : A7Raw) {K : Subgroup (Equiv.Perm (Fin 7))}
     · rw [inf_top_eq]
       exact isSylowTwoOf_S0 h
   have hS0' : IsSylowTwoOf ((S0 ⊓ K).map pAct) (K.map pAct) :=
-    isSylowTwoOf_map_of_injective pAct_injective hS0K
+    GroupTheory.PermSylowTwo.isSylowTwoOf_map_of_injective pAct_injective hS0K
   obtain ⟨γ, hγ, hγT⟩ := exists_conj_eq_of_isSylowTwoOf hS' hS0'
   obtain ⟨g, hgK, rfl⟩ := hγ
   have hnorm : ∀ n ∈ pA7, (pAct g)⁻¹ * n * pAct g ∈ pA7 := by
@@ -280,7 +278,7 @@ theorem false_of_concl4 (h : A7Raw) {V : Type} [AddCommGroup V] [Module (ZMod 2)
   have hFΓ : F ≤ Γ := Subgroup.map_subtype_le _
   have hle1 : pA7 ≤ Γ' := hpA7 ▸ Subgroup.map_mono hFΓ
   have hΓF : Γ ≤ Subgroup.normalizer (F : Set (V ≃ₗ[ZMod 2] V)) := by
-    have := genFittingFStar_normal' ↥Γ
+    have := SzG11S.B5b.fstar_normal ↥Γ
     have h1 := Subgroup.le_normalizer_map (H := genFittingFStar ↥Γ) Γ.subtype
     rw [Subgroup.normalizer_eq_top (genFittingFStar ↥Γ), ← MonoidHom.range_eq_map,
       Subgroup.range_subtype] at h1
@@ -300,7 +298,7 @@ theorem false_of_concl4 (h : A7Raw) {V : Type} [AddCommGroup V] [Module (ZMod 2)
     exact hF1.map c ψ fun γ x => by rw [conjEquiv_apply, LinearEquiv.symm_apply_apply]
   have hS'syl : IsSylowTwoOf (T0.map c.toMonoidHom) (K.map pAct) := by
     rw [← hΓK]
-    exact isSylowTwoOf_map_equiv c S.sylow
+    exact H13.isSylowTwoOf_map_mulEquiv614 c S.sylow
   have hv0 : ψ v ≠ 0 := fun h0 => S.ne_zero (ψ.injective (by rw [h0, map_zero]))
   have hfix : ∀ s ∈ T0.map c.toMonoidHom, s (ψ v) = ψ v := by
     rintro _ ⟨t, ht, rfl⟩

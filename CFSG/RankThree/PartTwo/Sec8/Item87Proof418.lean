@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item14J2
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -83,7 +84,7 @@ theorem item418_centralizer (h418 : Item418Theta) (hG : TheoremFourHyp G) {f a b
     (KFacts.InducesStdKind L a .field ∨ KFacts.InducesStdKind L a .graphField) ∧
       ¬ (KFacts.InducesStdKind L b .field ∨ KFacts.InducesStdKind L b .graphField) := by
   set D := Subgroup.centralizer ({f} : Set G) with hD
-  have hS4 : SectionFourHyp D := hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG hf1)
+  have hS4 : SectionFourHyp D := hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG hf1)
   obtain ⟨hLD, hL'⟩ := PartOne.mem_thetaComponentsAt_iff.mp hL
   set f' : D := ⟨f, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ with hf'
   set a' : D := ⟨a, haf⟩ with ha'
@@ -111,7 +112,7 @@ theorem item418_centralizer (h418 : Item418Theta) (hG : TheoremFourHyp G) {f a b
   set M' := L' ⊓ Subgroup.centralizer ({b'} : Set D) with hM'
   have hM'map : M'.map D.subtype = L ⊓ Subgroup.centralizer {b} := by
     rw [hM', Subgroup.map_inf _ _ _ D.subtype_injective, hL'map,
-      GroupTheory.SteinbergBY.map_subtype_centralizer_singleton D b', ← inf_assoc,
+      map_subtype_centralizer D b', ← inf_assoc,
       inf_eq_left.mpr hLD]
   have hK'mem : K.subgroupOf D ∈ thetaComponentsIn M' := subgroupOf_mem_thetaComponentsIn hM'map hK
   have hKD : K ≤ D :=

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf20U3Model
 public import CFSG.ClassicalInvolution.Q3.TL4ConnBendOut
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEW
 open CFSG.ComponentClassification.OuterAutomorphisms Subgroup CFSG.BenderSuzuki
   CFSG.GH74.Uniqueness.Bender
 
-
-theorem u3_eq_one_or_eq_of_mem_zpowers_sq {X : Type*} [Group X] {u v : X} (hv : v * v = 1)
-    (h : u ∈ Subgroup.zpowers v) : u = 1 ∨ u = v := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp h
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hv, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hv, one_zpow, one_mul]
 
 theorem u3_two_group_cases {G : Type} [Group G] [Finite G] (L : Subgroup G) [L.Normal]
     (hC : Subgroup.centralizer (L : Set G) = ⊥) (hB : IsBenderGroup ↥L)
@@ -56,10 +48,10 @@ theorem u3_two_group_cases {G : Type} [Group G] [Finite G] (L : Subgroup G) [L.N
   have hTot := CFSG.ClassicalInvolution.Q3.TL4.Bend.twoTot_outer (F := ↥L) hB
   have hP : IsPGroup 2 ↥(S.map ψ) := hS.map ψ
   rcases hTot _ hP (ψ x) ⟨x, hx, rfl⟩ (ψ y) ⟨y, hy, rfl⟩ with h | h
-  · rcases u3_eq_one_or_eq_of_mem_zpowers_sq (hsq y hy2) h with h1 | h1
+  · rcases eq_one_or_eq_of_mem_zpowers_sq (hsq y hy2) h with h1 | h1
     · exact Or.inl (hker x h1)
     · exact Or.inr (Or.inr (hker (x * y) (by rw [map_mul, h1]; exact hsq y hy2)))
-  · rcases u3_eq_one_or_eq_of_mem_zpowers_sq (hsq x hx2) h with h1 | h1
+  · rcases eq_one_or_eq_of_mem_zpowers_sq (hsq x hx2) h with h1 | h1
     · exact Or.inr (Or.inl (hker y h1))
     · exact Or.inr (Or.inr (hker (x * y) (by rw [map_mul, h1]; exact hsq x hx2)))
 

@@ -14,6 +14,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgSymplectic
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgOrthogonalLie
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FPTransport
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgUnitary
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -44,33 +46,6 @@ theorem u9TransferHom_surjective {K J : Subgroup Γ} (hJK : J ≤ K) :
     Function.Surjective (u9TransferHom K J hJK) :=
   (MonoidHom.subgroupMap_surjective _ _).comp (MulEquiv.surjective _)
 
-omit [Finite Γ] in
-theorem u9_mem_stab {K J : Subgroup Γ} {a : Γ} (_hJK : J ≤ K)
-    (haN : a ∈ Subgroup.normalizer (K : Set Γ)) (haJ : a ∈ Subgroup.normalizer (J : Set Γ)) :
-    chevAut 3 K ⟨a, haN⟩ ∈ CFSG.GroupActions.subgroupStabAut (chevTransfer 3 K J) := by
-  have key : ∀ (b : Γ) (hbN : b ∈ Subgroup.normalizer (K : Set Γ))
-      (_ : b ∈ Subgroup.normalizer (J : Set Γ)),
-      (chevTransfer 3 K J).map (chevAut 3 K ⟨b, hbN⟩).toMonoidHom ≤ chevTransfer 3 K J := by
-    intro b hbN hbJ
-    rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
-    have hkJ : (k : Γ) ∈ J := Subgroup.mem_subgroupOf.1 hk
-    have hbk : b * k * b⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.1 hbJ k).1 hkJ
-    refine ⟨K.normalizerMonoidHom ⟨b, hbN⟩ k, Subgroup.mem_subgroupOf.2 ?_, ?_⟩
-    · rw [chev_coe_normalizerMonoidHom]
-      exact hbk
-    · exact (chevAut_chevQuotHom 3 K ⟨b, hbN⟩ k).symm
-  have h1 := key a haN haJ
-  have h2 := key a⁻¹ (Subgroup.inv_mem _ haN) (Subgroup.inv_mem _ haJ)
-  change (chevTransfer 3 K J).map (chevAut 3 K ⟨a, haN⟩).toMonoidHom = chevTransfer 3 K J
-  refine le_antisymm h1 ?_
-  intro s hs
-  refine ⟨chevAut 3 K ⟨a⁻¹, Subgroup.inv_mem _ haN⟩ s, h2 ⟨s, hs, rfl⟩, ?_⟩
-  change chevAut 3 K ⟨a, haN⟩ (chevAut 3 K ⟨a⁻¹, Subgroup.inv_mem _ haN⟩ s) = s
-  rw [← MulAut.mul_apply, ← map_mul]
-  have : (⟨a, haN⟩ : ↥(Subgroup.normalizer (K : Set Γ))) * ⟨a⁻¹, Subgroup.inv_mem _ haN⟩ = 1 :=
-    Subtype.ext (mul_inv_cancel a)
-  rw [this, map_one, MulAut.one_apply]
-
 theorem indAut_mem_innAutDerived_of_restrict {K J X : Subgroup Γ} {a : Γ} (hJK : J ≤ K)
     (haN : a ∈ Subgroup.normalizer (K : Set Γ)) (haJ : a ∈ Subgroup.normalizer (J : Set Γ))
     (hJ : GLAPComponent 3 X J) {Y : Subgroup (PSimple 3 K)}
@@ -89,7 +64,7 @@ theorem indAut_mem_innAutDerived_of_restrict {K J X : Subgroup Γ} {a : Γ} (hJK
   have hψ : Function.Surjective ψ := u9TransferHom_surjective hJK
   have hJq := isQuasisimple_pQuot_of_glaPComponent hp hJ
   have hTq' := isQuasisimple_pQuot_of_glaPComponent hp hT
-  have : Nontrivial (PQuot 3 T) := isQuasisimple_nontrivial hTq'
+  have : Nontrivial (PQuot 3 T) := ComponentClassification.Quasisimple.nontrivial hTq'
   let ψbar := pQuotMapOfSurjective hp ψ hψ
   have hker1 : ψbar.ker ≤ Subgroup.center (PQuot 3 J) :=
     ker_pQuotMapOfSurjective_le_center hp ψ hψ hJq inferInstance
@@ -144,28 +119,6 @@ theorem restrict_mem_innAutDerived_of_eq_top {S : Type} [Group S] {T : Subgroup 
   exact CFSG.ComponentClassification.PerfectCentralQuotient.centerQuotientHom_mem_innAutDerived
     ((mem_innAutDerived_congr _).2 hγ)
 
-theorem u9_fixSubgroup_one {S : Type} [Group S] : fixSubgroup (1 : MulAut S) = ⊤ := by
-  ext s
-  simp [mem_fixSubgroup]
-
-theorem eq_bot_or_top_of_isSubnormal_of_simple {S : Type} [Group S] [IsSimpleGroup S]
-    {H K : Subgroup S} (h : IsSubnormal H K) (hK : K = ⊤) : H = ⊥ ∨ H = ⊤ := by
-  induction h with
-  | refl H' => exact Or.inr hK
-  | @step H' M K' hHM hn _ ih =>
-    rcases ih hK with hM | hM
-    · left
-      exact le_bot_iff.1 (hM ▸ hHM)
-    · subst hM
-      have hnorm : H'.Normal := by
-        constructor
-        intro n hn' g
-        have := hn.conj_mem ⟨n, Subgroup.mem_top n⟩ (Subgroup.mem_subgroupOf.2 hn')
-          ⟨g, Subgroup.mem_top g⟩
-        exact Subgroup.mem_subgroupOf.1 this
-      have := hnorm
-      exact IsSimpleGroup.eq_bot_or_eq_top_of_normal H'
-
 end Bridge
 
 section Orders
@@ -180,12 +133,12 @@ theorem u9_not_derived {S : Type} [Group S] [Finite S] (hcen : Subgroup.center S
   obtain ⟨t, r, n⟩ := lab
   refine ⟨?_, ?_, ?_⟩ <;> intro ht <;> simp only at ht <;> subst ht
   · obtain ⟨-, rfl, rfl⟩ := hlam
-    have h360 := card_of_B2der hM
+    have h360 := StandardType.TableCRes.tcDict_card_B2der hM
     rw [hZ] at h360
     rw [h360] at h19
     norm_num at h19
   · obtain ⟨-, rfl, rfl⟩ := hlam
-    have h6048 := card_of_G2der hM
+    have h6048 := StandardType.TableCRes.tcDict_card_G2der hM
     rw [hZ] at h6048
     rw [h6048] at h19
     norm_num at h19
@@ -248,7 +201,7 @@ theorem not_mem_innAutDerived_of_fieldOn_u38 {Γ : Type} [Group Γ] [Finite Γ] 
   have hp : Nat.Prime 3 := Nat.prime_three
   have hq := isQuasisimple_pQuot_of_glaPComponent hp hJ
   obtain ⟨q, hv, hq8, ⟨e8⟩⟩ := CatB.lieIndex_isU3eight hU
-  obtain ⟨hp2, he3⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+  obtain ⟨hp2, he3⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
     (hq8.trans (by norm_num))
   have hm := CFSG.Models.lieModel_twistedA 2 q hv e8
   have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨.twistedA 2 q, hv⟩ = q.p :=
@@ -350,7 +303,7 @@ theorem i141U9Fam_of_sLevel {Q : TauCeti.CFSGIndex → Prop} {P : TauCeti.LieTyp
   have haJ : a ∈ Subgroup.normalizer (J : Set Γ) := hF.1
   have hJK : J ≤ K := hJ.1.trans inf_le_left
   have hxp : IsPGroup 3 (Subgroup.zpowers x) :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma33Ns.isPGroup_zpowers_of_pow_eq_one hx3
+    isPGroup_zpowers_four hx3
   have hlabAll : Y10F.HasLabel (PQuot 3 K) (fun _ => True) :=
     CFSG.StandardType.Canonical.largeEvenMarking_mono (fun _ _ _ _ _ _ _ => trivial) hIx.2
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 K) := Y10F.hasLabel_isQuasisimple hlabAll
@@ -416,11 +369,11 @@ theorem i141U9Fam_of_sLevel {Q : TauCeti.CFSGIndex → Prop} {P : TauCeti.LieTyp
   ·
     have hsub : IsSubnormal (chevTransfer 3 K J) ⊤ := by
       have h := hTc.2.1
-      rwa [hβ1, u9_fixSubgroup_one] at h
+      rwa [hβ1, kdc_fixSubgroup_one] at h
     have hTtop : chevTransfer 3 K J = ⊤ := by
-      rcases eq_bot_or_top_of_isSubnormal_of_simple hsub rfl with h | h
+      rcases rtd_isSubnormal_top hsub rfl with h | h
       · exfalso
-        have := isQuasisimple_nontrivial hTc.2.2
+        have := ComponentClassification.Quasisimple.nontrivial hTc.2.2
         have : Nontrivial ↥(chevTransfer 3 K J) := inferInstance
         rw [h] at this
         exact not_nontrivial _ this
@@ -601,7 +554,7 @@ private theorem u9_noU38_symp {S : Type} [Group S] [Finite S] (hcen : Subgroup.c
     rw [hMEq, map_one, map_one, map_one]
   have hT' : IsComponentOf (T.map (e : S →* StatedProj (StatedSp r F)))
       (fixSubgroup (MulAut.conj (proj r F x))) := by
-    rw [← hMEq, u9_fixSubgroup_congr]
+    rw [← hMEq, HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hT
   rw [← u9_card_centerQuotient_map e T]
   exact u9_sp_comp_card_ne hcard hn1 hn3 (by omega) x hx3 hx1 _ hT'
@@ -613,7 +566,7 @@ private theorem u9_noU38_orth {S : Type} [Group S] [Finite S] (hcen : Subgroup.c
     Nat.card (↥T ⧸ Subgroup.center ↥T) ≠ 5515776 := by
   obtain ⟨hmodel, a, rfl⟩ := Y10GInnOrthMark.innDiagKind_orth_data hcen hFam hin
   have ha3 : a ^ 3 = 1 :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcen (by rw [map_pow, hβ3, map_one])
+    conj_injective_of_center_bot hcen (by rw [map_pow, hβ3, map_one])
   have ha1 : a ≠ 1 := by
     rintro rfl
     exact hβ1 (map_one _)

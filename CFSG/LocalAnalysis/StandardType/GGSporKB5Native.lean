@@ -21,7 +21,6 @@ public import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -35,12 +34,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -124,9 +121,7 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -147,7 +142,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -174,7 +168,6 @@ public import CFSG.RankThree.Native.FiveLocalInterface
 public import CFSG.RankThree.Native.ONSevenDefs
 public import CFSG.RankThree.Native.ONSevenRestrict
 public import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
-public import CFSG.RankThree.PartOne.KS.HeSevenCheck
 public import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartOne.S11d.OutSymplectic
@@ -190,24 +183,33 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
-public import CFSG.Walter.Bender1970.S1
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Section5.Lemma57
-public import CFSG.YGroups.DCE.B433Y333Check
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 import CFSG.Assembly.OpenBridges
+public import Certificates.Certificate7014
+public import Certificates.Certificate9355
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+public import CFSG.Walter.Bender1970.S1.QdNotInvolved
+public import CFSG.Walter.Bender1970.S1.ZJ
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -241,18 +243,6 @@ private theorem b5MatX_pow : b5MatX ^ 4 = b5MatA := by decide +kernel
 private theorem b5MatH_pow : b5MatH ^ 4 = b5MatB := by decide +kernel
 
 private theorem b5MatX_ne_one : b5MatX ≠ 1 := by decide +kernel
-
-private theorem gkb5_actMat_pow {G : Type} [Group G] {p n : ℕ} [NeZero p] {q : Fin n → G}
-    {z : G} {M : Matrix (Fin n) (Fin n) (ZMod p)} (hD : CommData p q z M) {x : G}
-    (hx : ∀ i, x⁻¹ * q i * x ∈ Subgroup.closure (Set.range q)) (k : ℕ) :
-    CommData.actMat p q z M (x ^ k) = CommData.actMat p q z M x ^ k := by
-  induction k with
-  | zero => rw [pow_zero, hD.actMat_one, pow_zero]
-  | succ k ih =>
-    have hconj : ∀ i, (x ^ k)⁻¹ * q i * x ^ k ∈ Subgroup.closure (Set.range q) :=
-      fun i => conj_pow_mem (fun g hg => CommData.conj_mem hx hg) k
-        (Subgroup.subset_closure ⟨i, rfl⟩)
-    rw [pow_succ, hD.actMat_mul hconj hx, ih, pow_succ]
 
 private theorem b5_irred (W : Submodule (ZMod 5) (Fin 4 → ZMod 5))
     (hA : ∀ v ∈ W, v ᵥ* b5MatA ∈ W) (hB : ∀ v ∈ W, v ᵥ* b5MatB ∈ W) : W = ⊥ ∨ W = ⊤ := by
@@ -319,18 +309,9 @@ private theorem gkb5_actMat_h
   rw [gkb5_hconj i]
   simp only [hval i]
 
-private theorem gkb5_mem_normalizer_zpowers {G : Type*} [Group G] [Finite G] {g z : G}
-    (h : g * z * g⁻¹ ∈ Subgroup.zpowers z) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun m hm => ?_
-  obtain ⟨e, rfl⟩ := Subgroup.mem_zpowers_iff.1 hm
-  have : g * z ^ e * g⁻¹ = (g * z * g⁻¹) ^ e := (conj_zpow).symm
-  rw [this]
-  exact Subgroup.zpow_mem _ h e
-
 private theorem gkb5_comm_normalizer {G : Type*} [Group G] [Finite G] {g z : G}
     (h : g * z = z * g) : g ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-  gkb5_mem_normalizer_zpowers (by rw [mul_inv_eq_iff_eq_mul.2 h]; exact Subgroup.mem_zpowers z)
+  normalizer_zpowers_of_conj_mem (by rw [mul_inv_eq_iff_eq_mul.2 h]; exact Subgroup.mem_zpowers z)
 
 private theorem gkb5_h_zpowers
     : hFive⁻¹ * zFive * hFive ∈ Subgroup.zpowers zFive := by
@@ -356,22 +337,22 @@ private theorem gkb5_F1F4_z
     rw [hL, Subgroup.closure_le]
     rintro g (⟨i, rfl⟩ | rfl | rfl)
     · exact Subgroup.le_normalizer (qFive_mem i)
-    · exact mem_normalizer_of_conj xFive_conj_mem
-    · exact mem_normalizer_of_conj gkb5_hQ
+    · exact mem_normalizer_of_forall_conj_mem xFive_conj_mem
+    · exact mem_normalizer_of_forall_conj_mem gkb5_hQ
   have hLz' : L ≤ Subgroup.normalizer (Subgroup.zpowers zFive : Set NativeSporadic.B) := by
     rw [hL, Subgroup.closure_le]
     rintro g (⟨i, rfl⟩ | rfl | rfl)
     · exact gkb5_comm_normalizer (comm_qFive_zFive i)
     · exact gkb5_comm_normalizer xFive_mul_zFive
     · have h1 : hFive⁻¹ ∈ Subgroup.normalizer (Subgroup.zpowers zFive : Set NativeSporadic.B) :=
-        gkb5_mem_normalizer_zpowers (by simpa using gkb5_h_zpowers)
+        normalizer_zpowers_of_conj_mem (by simpa using gkb5_h_zpowers)
       simpa using inv_mem h1
   have hLz : ∀ l ∈ L, l * zFive * l⁻¹ ∈ Subgroup.zpowers zFive := fun l hl =>
     (Subgroup.mem_normalizer_iff.1 (hLz' hl) zFive).1 (Subgroup.mem_zpowers zFive)
   have hP6 : Nat.card PFive = 5 ^ 6 :=
     pinned_B_five_power_six_subgroup.2.2.2.2.2.2.2.2.1
   have hfac : (Nat.card NativeSporadic.B).factorization 5 = 6 :=
-    CFSG.RankThree.Native.factorization_card_B_five
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.BScal.factorization_card_B_five
   have hScard : Nat.card PFive = 5 ^ (Nat.card NativeSporadic.B).factorization 5 := by
     rw [hP6, hfac]
   have hQS : QFive ≤ PFive := le_sup_left
@@ -398,17 +379,17 @@ private theorem gkb5_F1F4_z
         N ≤ Subgroup.zpowers zFive ∨ N = QFive := by
     intro N hNQ hnorm
     have hxA : CommData.actMat 5 qFive zFive MFive (xFive ^ 4) = b5MatA := by
-      rw [gkb5_actMat_pow hD (fun i => xFive_conj_mem _ (qFive_mem i)) 4, gkb5_actMat_x,
+      rw [commData_actMat_pow hD (fun i => xFive_conj_mem _ (qFive_mem i)) 4, gkb5_actMat_x,
         b5MatX_pow]
     have hhB : CommData.actMat 5 qFive zFive MFive (hFive ^ 4) = b5MatB := by
-      rw [gkb5_actMat_pow hD (fun i => gkb5_hQ _ (qFive_mem i)) 4, gkb5_actMat_h,
+      rw [commData_actMat_pow hD (fun i => gkb5_hQ _ (qFive_mem i)) 4, gkb5_actMat_h,
         b5MatH_pow]
     refine commData_dich_of_irred hD (rfl : bcomm (qFive 0) (qFive 1) = zFive)
       (a := ![xFive ^ 4, hFive ^ 4]) ?_ ?_ N hNQ ?_
     · intro i j
       fin_cases i
-      · exact conj_pow_mem xFive_conj_mem 4 (qFive_mem j)
-      · exact conj_pow_mem gkb5_hQ 4 (qFive_mem j)
+      · exact CFSG.Monster.B.Pinned.conj_pow_mem xFive_conj_mem 4 (qFive_mem j)
+      · exact CFSG.Monster.B.Pinned.conj_pow_mem gkb5_hQ 4 (qFive_mem j)
     · intro W hW
       refine b5_irred W (fun v hv => ?_) (fun v hv => ?_)
       · have := hW 0 v hv

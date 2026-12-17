@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.HaradaParrott80.Ortho
 public import CFSG.CGT.Harada80.RhoLin
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -200,7 +201,7 @@ theorem perpSub_dichotomy (hZ : blockZ J = ⊥) {a : ↥(blockU J)} (ha1 : a ≠
       zero_mem' := ⟨1, Y.one_mem, S.vec_one⟩
       smul_mem' := by
         rintro c _ ⟨u, hu, rfl⟩
-        rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · exact ⟨1, Y.one_mem, by rw [S.vec_one, zero_smul]⟩
         · exact ⟨u, hu, by rw [one_smul]⟩ }
   have hX : ∀ z, z ∈ X ↔ ∃ u : ↥(blockU J), (u : G) ∈ Y ∧ S.vec u = z := fun _ => Iff.rfl
@@ -228,7 +229,7 @@ theorem perpSub_dichotomy (hZ : blockZ J = ⊥) {a : ↥(blockU J)} (ha1 : a ≠
       rw [← h]
       exact (hX _).mpr ⟨⟨g, hgA⟩, hgY, rfl⟩
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · left
       rw [zero_smul] at hc
       exact congrArg Subtype.val ((S.vec_eq_zero_iff hZ).mp hc.symm)
@@ -260,7 +261,7 @@ theorem rootSub_dichotomy (hH1 : H1Natural m) (hZ : blockZ J = ⊥)
       zero_mem' := ⟨polar_zero_right _ _, 1, Y.one_mem, by rw [map_one, eichler_zero_right]⟩
       smul_mem' := by
         rintro c w ⟨hw, y, hy, hyw⟩
-        rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · exact ⟨by rw [zero_smul, polar_zero_right], 1, Y.one_mem,
             by rw [map_one, zero_smul, eichler_zero_right]⟩
         · exact ⟨by rw [one_smul]; exact hw, y, hy, by rw [one_smul, hyw]⟩ }

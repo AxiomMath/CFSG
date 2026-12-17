@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmL2
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L63Transport
 public import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.Walter.JRFacts
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -16,18 +17,6 @@ open scoped MatrixGroups
 
 variable {Z : Type} [Group Z] [Finite Z] {p : ℕ}
 
-omit [Finite Z] in
-theorem not_isCyclic_of_elemAbelian (hp : p.Prime) {C : Subgroup Z} (hC : IsElemAbelian p C)
-    (hcard : p ^ 2 ≤ Nat.card C) : ¬ IsCyclic ↥C := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := hcyc.exists_generator
-  have hord : orderOf g = Nat.card C := orderOf_eq_card_of_forall_mem_zpowers hg
-  have hgp : g ^ p = 1 := Subtype.ext (by simpa using hC.2 g g.2)
-  have hle : orderOf g ≤ p := Nat.le_of_dvd hp.pos (orderOf_dvd_of_pow_eq_one hgp)
-  have h2 := hp.two_le
-  rw [hord] at hle
-  nlinarith
-
 theorem not_isCyclic_of_three_le_pRank (hp : p.Prime) {Q : Subgroup Z}
     (h3 : 3 ≤ Open.pRank p Q) : ¬ IsCyclic ↥Q := by
   intro hQc
@@ -36,28 +25,9 @@ theorem not_isCyclic_of_three_le_pRank (hp : p.Prime) {Q : Subgroup Z}
   have hEcyc : IsCyclic ↥E :=
     isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hEQ).toMonoidHom
       (Subgroup.subgroupOfEquivOfLe hEQ).surjective
-  refine not_isCyclic_of_elemAbelian hp hE ?_ hEcyc
+  refine UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian hp hE ?_ hEcyc
   rw [hEc]
   exact Nat.pow_le_pow_right hp.pos (by norm_num)
-
-omit [Finite Z] in
-theorem normal_of_unique_component {L : Subgroup Z} (hL : IsComponentOf L ⊤)
-    (huniq : ∀ K : Subgroup Z, IsComponentOf K ⊤ → K = L) : L.Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hg : g ∈ normalizer (L : Set Z) :=
-    (map_conj_eq_self_iff g L).1 (huniq _ (isComponentOf_map_conj hL g))
-  exact ((Subgroup.mem_normalizer_iff.mp hg) n).mp hn
-
-omit [Finite Z] in
-theorem layer_eq_of_unique_component {L : Subgroup Z} (hL : IsComponentOf L ⊤)
-    (huniq : ∀ K : Subgroup Z, IsComponentOf K ⊤ → K = L) : CFSG.layer Z = L := by
-  rw [CFSG.layer.eq_sSup]
-  have : {K : Subgroup Z | CFSG.IsComponent K} = {L} := by
-    ext K
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    rw [CFSG.isComponent_iff_open]
-    exact ⟨fun h => huniq K h, fun h => h ▸ hL⟩
-  rw [this, sSup_singleton]
 
 theorem center_eq_bot_of_L2pp (_hp : p.Prime) (hp5 : 5 ≤ p) {L : Type} [Group L]
     (hL : P64IsL2pp p L) : Subgroup.center L = ⊥ := by
@@ -107,7 +77,7 @@ theorem three_Z (hI291 : KDL64I291) (hI246 : KDL64I246) (hRank : KDL64TypeRank)
     hΓ2 hY
   have huniq : ∀ K : Subgroup Z, IsComponentOf K ⊤ → K = L := fun K hK =>
     (unique_component hp hp2 hZ Q hY h3 hΓ2 hΓ1 hL hK).symm
-  have hLn : L.Normal := normal_of_unique_component hL huniq
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL huniq
   have hxp : x ^ p = 1 := hBel.2 x hxB
   have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
   have hcx2 : Open.pRank p (centralizer ({x} : Set Z)) = 2 := by
@@ -115,7 +85,7 @@ theorem three_Z (hI291 : KDL64I291) (hI246 : KDL64I246) (hRank : KDL64TypeRank)
     have hBle : B ≤ centralizer ({x} : Set Z) := by
       intro b hb
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (SU1.isElemAbelian_iff.mp hBel).1 b hb x hxB
+      exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hBel).1 b hb x hxB
     exact SU1.le_pRank hp.one_lt hBle hBel (k := 2) hBcard
   have h3top : 3 ≤ Open.pRank p (⊤ : Subgroup Z) := h3.trans (SU1.pRank_mono hp.one_lt le_top)
   obtain ⟨hOp, hcases⟩ := hI291 p hp hp5 Z hcat hZ L hL huniq h3top x hxo hcx2
@@ -141,7 +111,7 @@ theorem three_Z (hI291 : KDL64I291) (hI246 : KDL64I246) (hRank : KDL64TypeRank)
     exact hY (top_le_of_normal hp Q hLY (hrk.trans' (by norm_num)) hΓ2)
   ·
     have hcenL : Subgroup.center ↥L = ⊥ := center_eq_bot_of_L2pp hp hp5 hL2
-    have hlayer : CFSG.layer Z = L := layer_eq_of_unique_component hL huniq
+    have hlayer : CFSG.layer Z = L := RankThreeTheoremC.Generic41Spor.nf5_layer_comp_eq hL huniq
     have hOpbot : CFSG.pCore p Z = ⊥ := by
       by_contra hne
       obtain ⟨y, hy1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne

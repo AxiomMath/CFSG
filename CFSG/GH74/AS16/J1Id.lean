@@ -4,6 +4,8 @@ public import CFSG.GH74.AS16.Defs
 public import CFSG.Walter.Models
 public import CFSG.Walter.AStar.Basic
 public import CFSG.Walter.J1Recog.Main
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -45,7 +47,7 @@ theorem decomp_of_mem_sup {z : G} (hz2 : z ^ 2 = 1) {F : Subgroup G}
   obtain ⟨y, hy, f, hf, rfl⟩ := hmem
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   refine ⟨f, hf, ?_⟩
-  rcases zpow_eq_one_or_self hz2 k with h | h
+  rcases zpow_sq_eq hz2 k with h | h
   · left
     simp [h]
   · right

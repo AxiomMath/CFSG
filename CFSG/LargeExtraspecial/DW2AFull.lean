@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DW2AClosed
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_fix_move (hTc : ∀ t ∈ T, t c = c)
   obtain ⟨t₁, ht₁, ht₁u⟩ := hmove hu hu'
   obtain ⟨t₂, ht₂, ht₂s⟩ := hmove hs hs'
   obtain ⟨t₃, ht₃, ht₃us⟩ := hmove (W.add_mem hu hs) hus
-  have hcc : ∀ w : V, w + c + c = w := fun w => by rw [add_assoc, add_self_zmod2, add_zero]
+  have hcc : ∀ w : V, w + c + c = w := fun w => by rw [add_assoc, f2_add_self, add_zero]
   rcases hTW t₂ ht₂ u hu with h2u | h2u
   · exact ⟨t₂, ht₂, h2u, ht₂s⟩
   rcases hTW t₁ ht₁ s hs with h1s | h1s
@@ -192,7 +193,7 @@ theorem finrank_le_one_or_add_one_ge [FiniteDimensional (ZMod 2) V]
     have := hdim c hcU hc0
     rw [h] at this
     omega
-  obtain ⟨c', hc'U, hc'S⟩ := IsConcreteLE.exists_of_lt hSc_lt
+  obtain ⟨c', hc'U, hc'S⟩ := exists_mem_notMem_of_lt hSc_lt
   have hc'0 : c' ≠ 0 := fun h => hc'S (h ▸ zero_mem _)
   have hcS' : c ∉ S c' := fun h => hc'S ((hsymm c hcU c' hc'U hc0 hc'0).mpr h)
   set H := S c ⊔ ZMod 2 ∙ c' with hH
@@ -236,7 +237,7 @@ theorem finrank_le_one_or_add_one_ge [FiniteDimensional (ZMod 2) V]
       exact hc'U
     · rw [h] at hHdim
       omega
-  obtain ⟨e₀, he₀U, he₀H⟩ := IsConcreteLE.exists_of_lt hHU
+  obtain ⟨e₀, he₀U, he₀H⟩ := exists_mem_notMem_of_lt hHU
   have hall : U ≤ S d := by
     intro w hw
     by_cases hwH : w ∈ H

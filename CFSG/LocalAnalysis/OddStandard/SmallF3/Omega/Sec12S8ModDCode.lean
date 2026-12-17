@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8ModDBase
 public import CFSG.HardMathSupport.RichardWeiss.Proving.AltFiveGeneration
 public import Certificates.Data.S8DFin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,15 +11,11 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Certificates.S8DFin CFSG.HardMathSupport.RichardWeiss.Proving
 
-private theorem s8d_zmod2_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide +kernel
-
-private theorem s8d_add_self (v : EvW × EvW) : v + v = 0 := by
+public theorem s8d_add_self (v : EvW × EvW) : v + v = 0 := by
   obtain ⟨a, b⟩ := v
   refine Prod.ext (Subtype.ext (funext fun i => ?_)) (Subtype.ext (funext fun i => ?_))
-  · exact s8d_zmod2_add_self (a.1 i)
-  · exact s8d_zmod2_add_self (b.1 i)
+  · exact two_add_self (a.1 i)
+  · exact two_add_self (b.1 i)
 
 private instance s8dDecIsEvenVec : DecidablePred (IsEvenVec (n := 5)) := fun v => by
   unfold IsEvenVec

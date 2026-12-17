@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFiveB
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporThreeSmall
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416Chev2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416Pass
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -42,7 +43,7 @@ theorem compGood_s1 :
   have hnp : ¬ (Nat.card ↥L1J).Prime := by
     rw [hcard]
     norm_num
-  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_card (G := ↥L1J) hnp
+  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (S := ↥L1J) hnp
   have h3 : 3 ∣ Nat.card ↥L1J := by
     rw [hcard]
     norm_num
@@ -73,7 +74,7 @@ theorem compGood_three_JH (k : ↥JH) (hk3 : orderOf k = 3) :
   have hs3 : CFSG.HardMathSupport.Dickson.I271.TabCo1.CompGood
       (Good := fun T _ => Nat.card T = 181440) 3 (sJ 2) := fun I hI =>
     (CFSG.LocalAnalysis.GLTheoremA.KDSpor.false_of_glaPComponent_of_pConstrained Nat.prime_three
-      (pConstrainedShape_of_hn3bRChecks hn3bR_checks) hI).elim
+      (pConstrainedShape_of_hn3bRChecks CertificateChecks.KernelSporSch.HN17380.facts17380) hI).elim
   rcases (order_three_classes k).1 hk3 with h | h
   · obtain ⟨g, hg⟩ := isConj_iff.1 h
     have := CFSG.HardMathSupport.Dickson.I271.TabCo1.CompGood.of_mulEquiv
@@ -100,7 +101,7 @@ theorem grow_HN_three
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.HNSchreier.fam_hn_certified_simplicity.2 e.symm
   have hpr : ¬ (Nat.card ↥JH).Prime := by rw [card_JH]; norm_num
   have hnc : ∃ a c : ↥JH, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥JH _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥JH _ hfin hs hpr
   have b : ↥JH ≃* (TauCeti.CFSGIndex.sporadic .HN).Group := e.symm.trans (hbr .HN).some
   exact @grow_of_model (fun T _ => Nat.card T = 181440)
     (fun _ _ _ _ e h => (Nat.card_congr e.toEquiv).symm.trans h) .HN 3 ↥JH _ hfin hs hOut b hnc

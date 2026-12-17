@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3StructureFacts
 public import CFSG.Quasithin.Background.A3Structure37Frattini
 public import CFSG.Quasithin.Background.DicksonPerfectSL2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

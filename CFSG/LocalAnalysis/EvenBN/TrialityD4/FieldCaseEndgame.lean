@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.QTwoProduct
 public import CFSG.LocalAnalysis.EvenBN.Common.SwapUnique
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.QTwoEndgame
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.LocalAnalysis.EvenBN.G2.Radicals
+import CFSG.Quasithin.Background.F7
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -100,57 +105,10 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem commutator_le_of_relIndex_eq_two {H K : Subgroup G} (h2 : H.relIndex K = 2) :
-    ⁅K, K⁆ ≤ H := by
-  have hsq : ∀ a ∈ K, a * a ∈ H := fun a ha =>
-    mem_subgroupOf.1 (Subgroup.mul_self_mem_of_index_two (H := H.subgroupOf K) h2 ⟨a, ha⟩)
-  rw [commutator_le]
-  intro a ha b hb
-  have e : ⁅a, b⁆ = (a * a) * ((a⁻¹ * b) * (a⁻¹ * b)) * (b⁻¹ * b⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact mul_mem (mul_mem (hsq a ha) (hsq _ (mul_mem (inv_mem ha) hb))) (hsq _ (inv_mem hb))
-
-theorem mul_comm_of_inf_centralizer_eq_bot [Finite G] {A : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (A : Set G)) (hx2 : x * x = 1)
-    (hC : A ⊓ centralizer ({x} : Set G) = ⊥) : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
-  have hconj : ∀ b ∈ A, x * b * x⁻¹ ∈ A := fun b hb => (mem_normalizer_iff.1 hx b).1 hb
-  let φ : A → A := fun b => ⟨(b : G)⁻¹ * (x * b * x⁻¹), mul_mem (inv_mem b.2) (hconj b b.2)⟩
-  have hinj : Function.Injective φ := by
-    intro b b' hbb
-    have e : (b : G)⁻¹ * (x * b * x⁻¹) = (b' : G)⁻¹ * (x * b' * x⁻¹) := congrArg Subtype.val hbb
-    have e1 : (b' : G) * (b : G)⁻¹ * x = x * ((b' : G) * (b : G)⁻¹) := by
-      calc (b' : G) * (b : G)⁻¹ * x = b' * ((b : G)⁻¹ * (x * b * x⁻¹)) * x * (b : G)⁻¹ := by
-            group
-        _ = b' * ((b' : G)⁻¹ * (x * b' * x⁻¹)) * x * (b : G)⁻¹ := by rw [e]
-        _ = x * ((b' : G) * (b : G)⁻¹) := by group
-    have hc : (b' : G) * (b : G)⁻¹ ∈ A ⊓ centralizer ({x} : Set G) :=
-      mem_inf.2 ⟨mul_mem b'.2 (inv_mem b.2), mem_centralizer_singleton_iff.2 e1⟩
-    rw [hC, mem_bot, mul_inv_eq_one] at hc
-    exact Subtype.ext hc.symm
-  have hsurj := Finite.injective_iff_surjective.1 hinj
-  have hinv : ∀ a ∈ A, x * a * x⁻¹ = a⁻¹ := by
-    intro a ha
-    obtain ⟨b, hb⟩ := hsurj ⟨a, ha⟩
-    have e : a = (b : G)⁻¹ * (x * b * x⁻¹) := (congrArg Subtype.val hb).symm
-    rw [e, hxinv]
-    calc x * ((b : G)⁻¹ * (x * b * x)) * x = x * (b : G)⁻¹ * x * b * (x * x) := by group
-      _ = x⁻¹ * (b : G)⁻¹ * x⁻¹ * b := by rw [hx2, mul_one, hxinv]
-      _ = ((b : G)⁻¹ * (x * b * x))⁻¹ := by group
-  intro a ha b hb
-  have h1 := hinv (a * b) (mul_mem ha hb)
-  rw [show x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) by group, hinv a ha, hinv b hb,
-    mul_inv_rev] at h1
-  calc a * b = (b⁻¹ * a⁻¹)⁻¹ := by group
-    _ = (a⁻¹ * b⁻¹)⁻¹ := by rw [h1]
-    _ = b * a := by group
-
 theorem exists_mul_centralizer_of_perfect {X M : Subgroup G} [Group.IsSolvable (Outer X)]
     (hM : ⁅M, M⁆ = M) (hMX : M ≤ normalizer (X : Set G)) {x : G} (hx : x ∈ M) :
     ∃ a ∈ X, ∃ c ∈ centralizer (X : Set G), x = a * c := by
-  have : Group.IsPerfect M := (Common.isPerfect_subgroup_iff_commutator_eq M).2 hM
+  have : Group.IsPerfect M := (isPerfect_iff_commutator_eq M).2 hM
   obtain ⟨a, ha⟩ := CFSG.ComponentClassification.OuterAutomorphisms.perfect_action_inner
     (X.normalizerMonoidHom.comp (inclusion hMX)) ⟨x, hx⟩
   refine ⟨a, a.2, (a : G)⁻¹ * x, mem_centralizer_iff.2 fun g hg => ?_, by group⟩
@@ -193,9 +151,9 @@ theorem perfect_le_sup_of_le_normalizer (h : Setup G L f t) (d : TrialityD4Data 
     rw [← SeitzReduction.F4Pilot.inf_normalizer_eq_of_swap htt rfl hne hperm]
     calc H = ⁅H, H⁆ := hp.symm
       _ ≤ _ := (commutator_mono hH hH).trans
-        (PerfectLeSup.commutator_le_of_relIndex_eq_two h2)
+        (commutator_le_of_relIndex_eq_two h2)
   have hsolvL : Group.IsSolvable (Outer L) := by
-    have := mulAutConj_range_normal (G := ↥L)
+    have := mulAut_conj_range_normal (K := ↥L)
     have : IsCyclic (Outer L) := d.isCyclic_quotient_range_conj
     infer_instance
   have hsolv₀ : Group.IsSolvable (Outer G₀) :=
@@ -256,7 +214,7 @@ theorem perfect_le_sup_of_le_normalizer (h : Setup G L f t) (d : TrialityD4Data 
       exact one_mem _
     · rw [h1] at hcC₀
       exact absurd (mem_inf.1 hcC₀).1 htG₀
-  have hab := PerfectLeSup.mul_comm_of_inf_centralizer_eq_bot htC₀ htt hC₀t
+  have hab := mul_comm_of_inf_centralizer_eq_bot htC₀ htt hC₀t
   have hdec : ∀ x ∈ H, ∃ g ∈ G₀ ⊔ G₂, ∃ c ∈ C₀, x = g * c := by
     intro x hx
     obtain ⟨a₁, ha₁, c₁, hc₁, e₁⟩ :=
@@ -264,7 +222,7 @@ theorem perfect_le_sup_of_le_normalizer (h : Setup G L f t) (d : TrialityD4Data 
     obtain ⟨a₂, ha₂, c₂, hc₂, e₂⟩ :=
       PerfectLeSup.exists_mul_centralizer_of_perfect (X := G₂) hp (hHN.trans inf_le_right) hx
     have h12 : a₁ * a₂ = a₂ * a₁ := hcomm a₁ ha₁ a₂ ha₂
-    refine ⟨a₁ * a₂, mul_mem (mem_sup_left ha₁) (mem_sup_right ha₂), (a₁ * a₂)⁻¹ * x,
+    refine ⟨a₁ * a₂, mul_mem (Subgroup.mem_sup_left ha₁) (Subgroup.mem_sup_right ha₂), (a₁ * a₂)⁻¹ * x,
       mem_inf.2 ⟨?_, ?_⟩, by group⟩
     · have e : (a₁ * a₂)⁻¹ * x = a₂⁻¹ * c₁ := by rw [e₁]; group
       rw [e]
@@ -299,16 +257,16 @@ theorem lieModel_fixedSubgroup_of_outer_involution {X : Type} [Group X] {f : ℕ
     Even f ∧ CFSG.Blueprint.LieModel ↥(α.toMonoidHom.eqLocus (MonoidHom.id X)) .trialityD4 0 2
       (f / 2) := by
   have htw : TwistedChevalleyModel X .D4 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hX).2
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hX).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨E⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hf htw
   have hβ2 : MulAut.congr E α ^ 2 = 1 := by
     rw [← map_pow, hα2, map_one]
   have hβo : MulAut.congr E α ∉ inner (graphFixedRootGroup TwistTag.D4 M σ.toRingHom) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   exact ⟨(even_triality_outer_involutions_canonical_field hf M hM σ hσ _ hβ2 hβo).1,
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       (ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv E α).symm
       (lieModel_fixedSubgroup_outer_involution hf hM σ hσ _ hβ2 hβo)⟩
 
@@ -324,7 +282,7 @@ theorem perfect_and_card_of_lieModel {Y : Type} [Group Y] {e : ℕ} (he : 1 ≤ 
   obtain ⟨d⟩ := nonempty_trialityD4Data_of_lieModel he hY
   refine ⟨?_, by rw [d.card_eq]; unfold ordTrialityD4; ring⟩
   obtain ⟨-, K, _, _, hK, σ, hσq, ⟨eqv⟩⟩ : ChevalleyExceptionalModel Y .trialityD4 2 e :=
-    GH74.chevalleyExceptionalModel_of_lieModel (by decide) hY
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hY
   have hq : 2 ≤ 2 ^ e :=
     calc 2 = 2 ^ 1 := rfl
       _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
@@ -467,10 +425,10 @@ theorem false_of_normalizes_both (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
     rw [hEinf, Subgroup.card_bot, mul_one] at hcard
     have hEt : E₂ ≤ centralizer (E₁ : Set G) := fun b hb =>
       mem_centralizer_iff.2 fun a ha => hc a ha b hb
-    have : CFSG.IsElementaryAbelian 2 E₁ := isElementaryAbelian_of_isElemAbelian' hE₁a
-    have : CFSG.IsElementaryAbelian 2 E₂ := isElementaryAbelian_of_isElemAbelian' hE₂a
+    have : CFSG.IsElementaryAbelian 2 E₁ := LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian hE₁a
+    have : CFSG.IsElementaryAbelian 2 E₂ := LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian hE₂a
     have hEE : IsElemAbelian 2 (E₁ ⊔ E₂ : Subgroup G) :=
-      isElemAbelian_of_isElementaryAbelian' (CFSG.IsElementaryAbelian.sup_of_le_centralizer hEt)
+      G2.isElemAbelian_of_isElementaryAbelian (CFSG.IsElementaryAbelian.sup_of_le_centralizer hEt)
     obtain ⟨hb1, hb2⟩ := h.card_le_of_isElemAbelian d (sup_le hE₁t hE₂t) hEE
     have hle := hb1.trans (Nat.mul_le_mul_left 2 hb2)
     rw [hcard] at hle
@@ -594,7 +552,7 @@ theorem false_of_productConfig (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)
   have hLG : L ≤ G₀ ⊔ G₀.map (MulAut.conj t).toMonoidHom := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := hsurj y hy
-    exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨x, hx, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨x, hx, rfl⟩)
   have hR : IsSylowOf 2 (yamadaR d t) (L ⊔ zpowers t) := by
     have := h.isSylowOf_yamadaR d
     rwa [h.centralizer_L_inf_of_data d] at this

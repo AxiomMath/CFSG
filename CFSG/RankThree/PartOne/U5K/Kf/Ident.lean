@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.U5K.Kf.Assist
 public import CFSG.RankThree.PartOne.U5K.Kf.Inner
 public import CFSG.RankThree.PartOne.U5K.Kf.Outer
 public import CFSG.RankThree.PartOne.U5K.Kf.Atil
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,21 +16,6 @@ open Matrix CFSG CFSG.RankThree.PartOne CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KCUnitaryModel
 
 variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {p : ℕ} [Fact p.Prime]
-
-theorem mem_normalizer_map_conj {G : Type*} [Group G] {Q : Subgroup G} {g : G} (γ : G)
-    (hg : g ∈ Subgroup.normalizer (Q : Set G)) :
-    γ * g * γ⁻¹ ∈ Subgroup.normalizer
-      ((Q.map (MulAut.conj γ).toMonoidHom : Subgroup G) : Set G) := by
-  have key : ∀ y, y ∈ Q.map (MulAut.conj γ).toMonoidHom ↔ γ⁻¹ * y * γ ∈ Q := by
-    intro y
-    rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  rw [key, key]
-  have := hg (γ⁻¹ * x * γ)
-  have e : γ⁻¹ * (γ * g * γ⁻¹ * x * (γ * g * γ⁻¹)⁻¹) * γ = g * (γ⁻¹ * x * γ) * g⁻¹ := by group
-  rw [e]
-  exact this
 
 theorem ZetaData.false_of_distinguished (Z : ZetaData h p)
     {Ab : Subgroup (MulAut (primeFormP h (idGram K 5)))}
@@ -58,7 +44,7 @@ theorem ZetaData.false_of_distinguished (Z : ZetaData h p)
     rw [hγ, map_mul, map_mul, map_inv]
     group
   by_cases hQ : S ⊓ Inn = ⊥
-  · obtain ⟨s, hsS, hs1, hs2, -⟩ := exists_central_involution hS2 hSne
+  · obtain ⟨s, hsS, hs1, hs2, -⟩ := Quasithin.ModH.exists_central_involution hS2 hSne
     have hsD : s ∉ primeFormD h (idGram K 5) := by
       intro hsD'
       have hsI : s ∈ Inn := two_mem_inn h hsD' (k := 1) (by simpa [pow_two] using hs2)
@@ -114,7 +100,7 @@ theorem ZetaData.false_of_distinguished (Z : ZetaData h p)
       exact hInnN.conj_mem x hx.2 γ
     refine Z.no_inner_core hG Q' hQ'2 hQ'ne hQ'inn (fun a ha => ?_)
     rw [hρdg a]
-    refine mem_normalizer_map_conj γ ?_
+    refine mag568_conj_mem_normalizer_map γ ?_
     set b := Z.par P a with hb
     have hbA : b ∈ Ab := hpar a ha
     have hbS : b ∈ Subgroup.normalizer (S : Set _) := hSn hbA

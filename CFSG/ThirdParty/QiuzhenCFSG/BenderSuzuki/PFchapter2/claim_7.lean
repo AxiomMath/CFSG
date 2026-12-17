@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.AppendixIInpu
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.proposition_1_b
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.corollary
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.claim_6
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG
 end CFSG
@@ -285,41 +286,6 @@ private theorem claim_7_addOrderOf_one_eq_three_of_dickson_model
     simp [map_nsmul, he1, nsmul_eq_mul, hchar]
   · exact one_ne_zero
 
-private theorem claim_7_D_inf_centralizer_Q_eq_bot
-    {G : Type*} {Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t s : G)
-    (hA : PFchapter1section1.HypothesisA G Ω H D Q t)
-    (hsH : s ∈ H) (hsI : IsInvolution s)
-    (hsStructure : ∃ r : G, r ∈ Q ∧ t * s * t = r⁻¹ * t * r) :
-    D ⊓ Subgroup.centralizer (Q : Set G) = ⊥ := by
-  have hcore :=
-    (PFchapter1section1.proposition_4_c H D Q t s
-      hA.A1 hsH hsI hsStructure).1
-  rw [← hcore, eq_bot_iff]
-  intro x hxCore
-  have hfix : ∀ omega : Ω, x • omega = omega := by
-    have hxAll : ∀ point : Ω, x ∈ MulAction.stabilizer G point := by
-      simpa [pointStabilizerCore] using hxCore
-    intro omega
-    exact MulAction.mem_stabilizer_iff.mp (hxAll omega)
-  have hxOne : x = 1 :=
-    (faithfulSMul_iff.mp hA.A2) x hfix
-  simp [hxOne]
-
-private theorem claim_7_eq_bot_of_isPGroup_two_of_odd_card
-    {G : Type*} [Group G] [Finite G] (A : Subgroup G)
-    (hA_two : IsPGroup 2 A) (hA_odd : Odd (Nat.card A)) :
-    A = ⊥ := by
-  obtain ⟨n, hn⟩ := hA_two.exists_card_eq
-  have hn_zero : n = 0 := by
-    by_contra hn_ne
-    have hEven : Even (Nat.card A) := by
-      rw [hn]
-      exact even_two.pow_of_ne_zero hn_ne
-    exact (Nat.not_even_iff_odd.mpr hA_odd) hEven
-  apply Subgroup.card_eq_one.mp
-  simpa [hn_zero] using hn
-
 /- Claim (7): the nontrivial `N ∩ W` case is impossible. -/
 private theorem chapter2_claim7_N_inf_W_nontrivial_case_elimination
     {G : Type u} {Ω : Type v} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -426,7 +392,7 @@ private theorem chapter2_claim7_N_inf_W_nontrivial_case_elimination
   have hQcard :
       Nat.card Q = Nat.card (nearFieldStar Q P) ^ p := by
     simpa [nearFieldStar] using
-      claim_4 H D Q K V W Q0 S Q1 P t s p hch
+      claim_4_fixed_point_formula_obligation H D Q K V W Q0 S Q1 P t s p hch
   have hQ_pgroup : IsPGroup 2 Q := by
     obtain ⟨n, hn⟩ := hStar_pgroup.exists_card_eq
     apply IsPGroup.of_card (n := n * p)
@@ -434,7 +400,7 @@ private theorem chapter2_claim7_N_inf_W_nontrivial_case_elimination
   have hQ1_pgroup : IsPGroup 2 Q1 :=
     IsPGroup.to_le hQ_pgroup hch.section3.section2.Q1_le_Q
   have hQ1_bot : Q1 = ⊥ :=
-    claim_7_eq_bot_of_isPGroup_two_of_odd_card
+    eq_bot_of_isPGroup_two_of_odd_card
       Q1 hQ1_pgroup hch.section3.section2.Q1_odd_order
   have horder_cases : orderOf (s * t) = 3 ∨ orderOf (s * t) = 5 := by
     rcases hcases with hlinear | hquadratic | hcubic

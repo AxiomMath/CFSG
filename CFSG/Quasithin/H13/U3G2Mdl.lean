@@ -165,7 +165,7 @@ theorem isA1_of_xStable
     rw [eq_bot_iff]
     intro g hg
     obtain ⟨k, hk, rfl⟩ := (mem_iff_IE hE).1 hg
-    rw [← hmE, ofMask_one, Finset.mem_singleton] at hk
+    rw [← hmE, CertificateChecks.Batch17021.ofMask_one_6, Finset.mem_singleton] at hk
     rw [hk, s0L_zero]
     exact Subgroup.one_mem _
   · exact (hbad 3 (by norm_num) hg1 fun k hk => (hx' k hk).1).elim
@@ -189,7 +189,7 @@ theorem isA1_of_fix
     rw [eq_bot_iff]
     intro g hg
     obtain ⟨k, hk, rfl⟩ := (mem_iff_IE hE).1 hg
-    rw [← hmE, ofMask_one, Finset.mem_singleton] at hk
+    rw [← hmE, CertificateChecks.Batch17021.ofMask_one_6, Finset.mem_singleton] at hk
     rw [hk, s0L_zero]
     exact Subgroup.one_mem _
   · exact (hbad 3 (by norm_num) hg1 h3).elim

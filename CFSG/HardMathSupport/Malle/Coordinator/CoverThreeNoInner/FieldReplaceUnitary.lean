@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.ModuleExclusions.FieldCube.UnitaryYLeve
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThree.CoverIsoSU
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.FieldReplace
 public import CFSG.HardMathSupport.Malle.Proving.CoverThreeField
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -393,8 +394,8 @@ theorem coverThreeNoInnerFieldUnitary_holds
     have hay : Commute a y := Subgroup.mem_centralizer_singleton_iff.1 (hle ha)
     exact hay.zpow_right j
   have hE₁c : Nat.card E₁ = 3 ^ 3 := by
-    rw [hE₁, card_sup_of_commute_disjoint _ _ hcomm₂ hdisj₂,
-      card_sup_of_commute_disjoint _ _ hcomm₁ hdisj₁, Nat.card_zpowers, Nat.card_zpowers,
+    rw [hE₁, card_join_of_commuting_disjoint _ _ hcomm₂ hdisj₂,
+      card_join_of_commuting_disjoint _ _ hcomm₁ hdisj₁, Nat.card_zpowers, Nat.card_zpowers,
       Nat.card_zpowers, hoz, hod, hoy]
     norm_num
   have hyE₁ : y ∈ E₁ := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)

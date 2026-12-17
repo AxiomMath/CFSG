@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.F4ThreeGraphProof
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.F4ThreeLangRigid
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsAll
 public import CFSG.HardMathSupport.Timmesfeld.Torality.LangThreeProved
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.BadThreeLang
 
 public section
 

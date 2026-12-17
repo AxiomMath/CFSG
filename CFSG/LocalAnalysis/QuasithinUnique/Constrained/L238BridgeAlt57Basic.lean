@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeFStarSimple
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -31,15 +32,6 @@ theorem exists_mulEquiv_of_surjective_of_simple {Γ H : Type} [Group Γ] [Group 
     obtain ⟨a, ha⟩ := exists_ne (1 : H)
     obtain ⟨g, rfl⟩ := hπ a
     exact ha (MonoidHom.mem_ker.1 (h ▸ Subgroup.mem_top g))
-
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]; decide
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]; decide
-
-theorem card_alt_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]; decide
 
 namespace Alt57
 
@@ -116,8 +108,8 @@ omit [Finite S] in
 theorem card_cases : Nat.card ↥L = 60 ∨ Nat.card ↥L = 2520 := by
   rw [C.card_eq]
   rcases C.m_cases with rfl | rfl
-  · exact Or.inl card_alt_five
-  · exact Or.inr card_alt_seven
+  · exact Or.inl card_alternatingGroup_fin_five
+  · exact Or.inr card_alt7
 
 end Ctx
 

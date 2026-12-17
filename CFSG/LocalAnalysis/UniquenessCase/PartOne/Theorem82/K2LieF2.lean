@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCOrthOdd
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCOrthMinus
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCLin
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCUni
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -60,7 +61,7 @@ theorem outerFixed3_omega7 (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3)
   have hF2 : (2 : F₀) ≠ 0 := by
     have hpF : ¬ 2 ∣ Nat.card F₀ := by
       rw [hcard]
-      exact (CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.OFRC.not_dvd_pow_of_ne
+      exact (not_dvd_pow
         (p := 2) Nat.prime_two hr hr2)
     have h :=
       CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.OFRC.natCast_ne_zero_of_not_dvd_card

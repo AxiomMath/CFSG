@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviProj
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -94,10 +96,6 @@ theorem eq_of_proj_eq_of_sq [CharP K 2] {g t : SpecialLinearGroup (Fin n) K} (hg
     exact this.symm
   have := eq_one_of_mem_scalars_of_sq hz h2
   rwa [mul_inv_eq_one] at this
-
-theorem eq_of_mul_self_eq [CharP K 2] {a b : K} (h : a * a = b * b) : a = b := by
-  refine frobenius_inj K 2 ?_
-  rw [frobenius_def, frobenius_def, sq, sq, h]
 
 theorem std_zero_proj (B : GL (Fin n) K) (τ : K ≃+* K) (g : SpecialLinearGroup (Fin n) K) :
     (conjAut n K B * fieldAut n K τ * dualAut n K ^ 0) (proj n K g) =

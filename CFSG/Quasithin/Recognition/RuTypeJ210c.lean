@@ -69,7 +69,7 @@ theorem exists_sylow_S0
   set X := Subgroup.centralizer (Y : Set G) with hXdef
   have hS0X : M.S0 ≤ X := M.S0_le_centralizer hs hs1 hYL
   have hpg : IsPGroup 2 (M.S0.subgroupOf X) := by
-    rw [IsPGroup.iff_card, card_subgroupOf_of_le hS0X, M.card_S0]
+    rw [IsPGroup.iff_card, GH74.GLS.TwoThin.card_subgroupOf_eq hS0X, M.card_S0]
     exact ⟨2, by norm_num⟩
   obtain ⟨P, hP⟩ := hpg.exists_le_sylow
   refine ⟨P, le_antisymm ?_ hP⟩
@@ -81,7 +81,7 @@ theorem exists_sylow_S0
     exact Subgroup.mem_subgroupOf.mp this
   have : Group.IsNilpotent (P : Subgroup X) := P.isPGroup.isNilpotent
   obtain ⟨q, hqN, hqS⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent S hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent S hlt)
   have hqS0 : ∀ a ∈ M.S0, ((q : X) : G) * a * ((q : X) : G)⁻¹ ∈ M.S0 := by
     intro a ha
     have haP : (⟨a, hS0X ha⟩ : X) ∈ (P : Subgroup X) := hP (Subgroup.mem_subgroupOf.mpr ha)

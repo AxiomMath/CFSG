@@ -21,21 +21,6 @@ section Family
 
 variable {Φ : Set (Subgroup G)}
 
-theorem aViol_symm (hΦ : HypOmegaGen Φ) {K J : Subgroup G} {zK zJ : G} (hK : K ∈ Φ)
-    (h : AViol Φ K J zK zJ) : AViol Φ J K zJ zK where
-  star := Q3T6.Mu.omegaStarNbr_symm hΦ hK h.mem h.star
-  not_nbr := fun hn => h.not_nbr (Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen hΦ h.mem hK hn)
-  hzK := h.hzJ
-  hzJ := h.hzK
-  no_conj := by
-    intro g hg hcon
-    have hg' : g ∈ pairNormalizers K J zK zJ := by
-      unfold pairNormalizers at hg ⊢
-      rw [Set.pair_comm, sup_comm]
-      exact hg
-    apply h.no_conj g⁻¹ ((pairNormalizers K J zK zJ).inv_mem hg')
-    rw [← hcon, conjSub_inv_conjSub]
-
 theorem twinSet_eq_pair_of_aViol (hΦ : HypOmegaGen Φ) {M J : Subgroup G} {zM zJ : G}
     (hM : M ∈ Φ) (hv : AViol Φ M J zM zJ) :
     ∃ Mstar : Subgroup G, Mstar ≠ M ∧ twinSet Φ M = {M, Mstar} ∧ ∃ y : G, conjSub y J = Mstar := by
@@ -125,7 +110,7 @@ theorem S5Hyp.mem_normalizer_closure_of_map (h : S5Hyp Φ K Q) [Q.Normal] {A : S
   have hxyb : mk x * mk y = mk y * mk x := by rw [← map_mul, ← map_mul, hxy]
   have hsq : ∀ e ∈ Eb, e * e = 1 := by
     intro e he
-    rcases (Frame.Thm3Quot.mem_closure_pair_iff hxb hyb hxyb).mp he with rfl | rfl | rfl | rfl
+    rcases (Sec71.mem_closure_pair_iff hxb hyb hxyb).mp he with rfl | rfl | rfl | rfl
     · exact one_mul 1
     · exact hxb
     · exact hyb

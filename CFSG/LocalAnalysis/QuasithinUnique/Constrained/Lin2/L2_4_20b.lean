@@ -1,33 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.L2_4_20a
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.QuasithinUnique.Lin2
 
 open CFSG.Open CFSG.Quasithin
-
-theorem exists_sl2_mulVec_e1 {F : Type*} [Field F] {v : Fin 2 → F} (hv : v ≠ 0) :
-    ∃ A : Matrix.SpecialLinearGroup (Fin 2) F,
-      (A : Matrix (Fin 2) (Fin 2) F).mulVec ![1, 0] = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := by
-      intro h1; apply hv; ext i; fin_cases i <;> simp [h0, h1]
-    refine ⟨⟨!![v 0, -(v 1)⁻¹; v 1, 0], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h1]
-    · ext i; fin_cases i <;> simp
-  · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h0]
-    · ext i; fin_cases i <;> simp
-
-theorem exists_sl2_mulVec_eq {F : Type*} [Field F] {v w : Fin 2 → F} (hv : v ≠ 0) (hw : w ≠ 0) :
-    ∃ σ : Matrix.SpecialLinearGroup (Fin 2) F, (σ : Matrix (Fin 2) (Fin 2) F).mulVec v = w := by
-  obtain ⟨A, hA⟩ := exists_sl2_mulVec_e1 hv
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec_e1 hw
-  refine ⟨B * A⁻¹, ?_⟩
-  rw [← hA, ← hB, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, mul_assoc,
-    inv_mul_cancel, mul_one]
 
 section Module
 
@@ -50,7 +30,7 @@ theorem exists_conj_mem_coset_aux {F : Type*} [Field F] {L U Zc : Subgroup G}
     apply hv
     apply (hker_iff v).1
     exact Multiplicative.toAdd.injective (by simpa using h0)
-  obtain ⟨σ, hσ⟩ := exists_sl2_mulVec_eq (hne ⟨u, hu⟩ hu') (hne ⟨w, hw⟩ hw')
+  obtain ⟨σ, hσ⟩ := exists_SL_mulVec_eq (hne ⟨u, hu⟩ hu') (hne ⟨w, hw⟩ hw')
   obtain ⟨ℓ, hℓ⟩ := hα σ
   refine ⟨(ℓ : G), ℓ.2, ?_⟩
   have hv : (ℓ : G) * u * (ℓ : G)⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.1 (hLU ℓ.2) u).1 hu
@@ -132,7 +112,7 @@ theorem lin2_20_three (h8 : Lemma2_4_8) (h16 : Lemma2_4_16) (hcfg : Lin2Cfg G T 
         · rw [e]; exact mem_conjR.1 hyZ'
         · rw [e]; exact fun h1 => hy1 (conj_eq_one_iff.1 h1)
       · exact ⟨g, Or.inl ⟨hy, hyZ, hyZ'⟩⟩
-  have hE := isElemAbelian_zpowers_of_sq_eq_one hi2
+  have hE := Setup.Campbell.isElemAbelian_zpowers hi2
   have hEle : Subgroup.zpowers i ≤ thompsonJ S := Subgroup.zpowers_le.2 hi
   rcases (h7 x hxT hxS).2.2 _ hEle hE with hiU | hiUx
   · obtain ⟨ℓ, -, hy, hy1⟩ := key i (hiU (Subgroup.mem_zpowers i)) hi1

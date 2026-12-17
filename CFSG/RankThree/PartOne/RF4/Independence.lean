@@ -42,8 +42,7 @@ theorem cartanWt_reflect (i j : Fin τ.rank) (β : Fin τ.rank → ℤ) :
 
 variable (τ F) in
 @[expose] def hPair (γ : Fin τ.rank → ℤ) : RootModule τ F →ₗ[F] F :=
-  ∑ k, ((cartanWt τ k γ : ℤ) : F) • (Finsupp.lapply (R := F) (Sum.inl k) :
-    RootModule τ F →ₗ[F] F)
+  ∑ k, ((cartanWt τ k γ : ℤ) : F) • FunLike.evalLinearMap F (RootModule τ F) (Sum.inl k)
 
 theorem hPair_apply (γ : Fin τ.rank → ℤ) (x : RootModule τ F) :
     hPair τ F γ x = ∑ k, ((cartanWt τ k γ : ℤ) : F) * x (Sum.inl k) := by
@@ -70,10 +69,10 @@ theorem eq_sum_hVec_of_mem_hSpan {x : RootModule τ F} (hx : x ∈ hSpan τ F) :
     simp [hVec, Finsupp.single_apply]
   | zero => simp
   | add x y _ _ hx hy =>
-    simp only [Finsupp.add_apply, add_smul, Finset.sum_add_distrib]
+    simp only [add_apply, add_smul, Finset.sum_add_distrib]
     rw [← hx, ← hy]
   | smul a x _ hx =>
-    simp only [Finsupp.smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum]
+    simp only [smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum]
     rw [← hx]
 
 structure Good (g : Module.End F (RootModule τ F))
@@ -217,7 +216,7 @@ theorem pinnedE_hVec {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (k : Fin τ
 omit [CharP F 2] in
 theorem rootVec_apply_inr (α β : {v : Fin τ.rank → ℤ // IsRoot τ v}) :
     rootVec τ F α.1 (Sum.inr β) = if α = β then 1 else 0 := by
-  simp [rootVec, α.2, Finsupp.single_apply]
+  simp [rootVec, α.2, Finsupp.single_apply, eq_comm]
 
 theorem linearIndependent_pinnedE_tangentH_of
     (hodd : ∀ β, IsRoot τ β → ∃ k, ((cartanWt τ k β : ℤ) : F) ≠ 0)
@@ -238,7 +237,7 @@ theorem linearIndependent_pinnedE_tangentH_of
     simp only [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, tangentH_hVec,
       smul_zero, Finset.sum_const_zero, add_zero, LinearMap.zero_apply, hE] at h
     have h2 := congrArg (fun x : RootModule τ F => x (Sum.inr β)) h
-    simp only [Finsupp.coe_zero, Pi.zero_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
+    simp only [FunLike.coe_zero, Pi.zero_apply, sum_apply, smul_apply,
       rootVec_apply_inr, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
       Finset.mem_univ, ite_true] at h2
     exact h2
@@ -253,11 +252,11 @@ theorem linearIndependent_pinnedE_tangentH_of
     simp only [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.zero_apply] at h
     have h2 := congrArg
       (fun x : RootModule τ F => x (Sum.inr ⟨Pi.single k 1, isRoot_single τ k⟩)) h
-    simp only [Finsupp.coe_zero, Pi.zero_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply,
+    simp only [FunLike.coe_zero, Pi.zero_apply, sum_apply, smul_apply,
       smul_eq_mul] at h2
     rw [← h2]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [tangentH_rootVec i (isRoot_single τ k), Finsupp.smul_apply]
+    rw [tangentH_rootVec i (isRoot_single τ k), smul_apply]
     have h5 : rootVec τ F (Pi.single k 1)
         (Sum.inr ⟨Pi.single k 1, isRoot_single τ k⟩) = 1 := by
       have := rootVec_apply_inr (τ := τ) (F := F) ⟨Pi.single k 1, isRoot_single τ k⟩

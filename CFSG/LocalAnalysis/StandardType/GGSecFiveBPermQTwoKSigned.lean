@@ -51,7 +51,7 @@ theorem ggSecFiveBPermQTwoK_signedPerm_of_mem_automizer {G : Type} [Group G]
   have hZ := ggSecFiveBPermQTwoK_center_eq_bot hF m
   have hkey : ∀ b : ↥Bs, u * (A₀ * τ (t b) * A₀⁻¹) * u⁻¹ = A₀ * τ (t (φ b)) * A₀⁻¹ := by
     intro b
-    refine mulAut_conj_injective hZ (MulEquiv.ext fun x => hκ ?_)
+    refine conj_injective_of_center_bot hZ (MulEquiv.ext fun x => hκ ?_)
     simp only [MulAut.conj_apply]
     have hb := hT b (u⁻¹ * x * u)
     have hφb := hT (φ b) x

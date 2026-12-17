@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Parrott.Section4Lemma42Sylow
 public import CFSG.RankThree.GF2n.Parrott.LiftSquare
 public import CFSG.RankThree.GF2n.Parrott.Section1Fusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

@@ -31,11 +31,6 @@ private theorem spBlk_one_spPair (s t : Matrix (Fin 2) (Fin 2) F) :
     spBlk 1 (spPairMatrix s t) = t := by
   ext k l; fin_cases k <;> fin_cases l <;> simp [spBlk, spPos, spPairMatrix, spIdx]
 
-private theorem spPair_mul (s t s' t' : Matrix (Fin 2) (Fin 2) F) :
-    spPairMatrix s t * spPairMatrix s' t' = spPairMatrix (s * s') (t * t') := by
-  ext (x|x) (y|y) <;> fin_cases x <;> fin_cases y <;>
-    simp [spPairMatrix, spIdx, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
-
 private theorem spPair_one : spPairMatrix (1 : Matrix (Fin 2) (Fin 2) F) 1 = 1 := by
   ext (x|x) (y|y) <;> fin_cases x <;> fin_cases y <;>
     simp [spPairMatrix, spIdx]
@@ -103,7 +98,7 @@ private noncomputable def spAvg (p : ℕ) (G : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 �
 private theorem spAvg_apply (y : Fin 2 ⊕ Fin 2 → F) :
     spAvg p G y = (p : F)⁻¹ • ∑ k ∈ Finset.range p, (G ^ k) *ᵥ y := by
   rw [spAvg, LinearMap.smul_apply, LinearMap.sum_apply]
-  simp only [Matrix.toLin'_apply]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 private theorem mulVec_spAvg (hG : G ^ p = 1) (y : Fin 2 ⊕ Fin 2 → F) :
     G *ᵥ spAvg p G y = spAvg p G y := by
@@ -201,7 +196,7 @@ private theorem exists_avg_ne_zero (hp0 : (p : F) ≠ 0) (hG : G ^ p = 1) (hG1 :
   obtain ⟨x, hx⟩ : ∃ x, G *ᵥ x ≠ x := by
     by_contra h
     push Not at h
-    exact hG1 (Matrix.toLin'.injective (by rw [Matrix.toLin'_one]; exact LinearMap.ext h))
+    exact hG1 (Matrix.mulVecLin_injective (by rw [Matrix.mulVecLin_one]; exact LinearMap.ext h))
   refine ⟨x - spAvg p G x, fun h => hx ?_, spAvg_sub_self hp0 hG x⟩
   rw [sub_eq_zero] at h
   have := mulVec_spAvg hG x
@@ -625,13 +620,6 @@ private theorem conj_mul_apply (D P x : GL (Fin 2 ⊕ Fin 2) F) :
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   group
 
-private theorem not_dvd_sub_one_of_dvd_add_one {q p : ℕ} (hq : q.Prime) (hp : p.Prime) (hp2 : p ≠ 2)
-    (hdvd : p ∣ q + 1) : ¬ p ∣ q - 1 := by
-  intro h
-  have h2 : p ∣ (q + 1) - (q - 1) := Nat.dvd_sub hdvd h
-  rw [show q + 1 - (q - 1) = 2 by have := hq.two_le; omega] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
-
 private theorem spBlk_conj_props {q : ℕ} [Fact q.Prime] {p : ℕ} (hp : p.Prime) (h₁ : ¬ p ∣ q - 1)
     {E : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod q))} (hE : IsElemSp p E)
     (P : GL (Fin 2 ⊕ Fin 2) (ZMod q)) {h : GL (Fin 2 ⊕ Fin 2) (ZMod q)} (hh : h ∈ E)
@@ -655,7 +643,7 @@ theorem exists_conj_spPair {q : ℕ} [Fact q.Prime] {p : ℕ} (hp : p.Prime) (hp
       ∃ g ∈ E.map (MulAut.conj P).toMonoidHom,
         (g : Matrix _ _ (ZMod q)) = spPairMatrix 1 (s₀ : Matrix (Fin 2) (Fin 2) (ZMod q)) := by
   have : Fact p.Prime := ⟨hp⟩
-  have h₁ := not_dvd_sub_one_of_dvd_add_one Fact.out hp hp2 hdvd
+  have h₁ := AGL81TheoremCD.Section12.not_dvd_sub_one_of_dvd_add_one Fact.out hp hp2 hdvd
   have hp0 := natCast_ne_zero_zmod (q := q) hp hpq
   obtain ⟨P, hP, g, hgE, hg1, hblock, hblk0⟩ := exists_conj_block hp hp0 hE
   obtain ⟨h, hne, hh1⟩ := exists_ker_spBlkSL hp hpq h₁ hE P hblock

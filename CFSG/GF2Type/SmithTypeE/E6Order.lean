@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S14C12TOrd
 import all CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -149,7 +150,7 @@ theorem outcome_PSL9_or_PSp12_or_E6
       ⟨f, hf, t, ht, h⟩ | h | h | h
   ·
     obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     have hm : Nat.card H = ordA k (2 ^ f) := by
       simpa using (Timmesfeld.card_statedClassicalModel_two hc).1 rfl
     rw [hm] at h2 h31
@@ -158,28 +159,28 @@ theorem outcome_PSL9_or_PSp12_or_E6
     obtain ⟨rfl, rfl⟩ := eq_of_profile_A_31 (by omega) hN hZ
     exact .inl h
   ·
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.1 rfl] at h2 h31
     obtain ⟨hN, hZ⟩ := profile_facts_thirtyOne (Timmesfeld.Orders.profile_ordBC hf) h2 h31
     obtain ⟨rfl, rfl⟩ := eq_of_profile_BC_31 hn hN hZ
     exact .inr (.inl h)
   ·
     exfalso
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.1 rfl] at h2 h31
     obtain ⟨hN, hZ⟩ := profile_facts_thirtyOne (Timmesfeld.Orders.profile_ordD (by omega) hf) h2
       h31
     exact not_profile_D_31 hn hN (.inl hZ)
   ·
     exfalso
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.2 rfl] at h2 h31
     obtain ⟨hN, hZ⟩ :=
       profile_facts_thirtyOne (Timmesfeld.Orders.profile_ordTwistedD (by omega) hf) h2 h31
     exact not_profile_D_31 hn hN (.inr hZ)
   ·
     exfalso
-    have hc := Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     rw [Timmesfeld.ExceptionalOrders.card_of_untwistedChevalleyModel_G2 hc.2] at h2 h31
     obtain ⟨hN, hZ⟩ := profile_facts_thirtyOne (Timmesfeld.Orders.profile_ordG2 (by omega)) h2 h31
     obtain rfl : f = 6 := by omega
@@ -190,7 +191,7 @@ theorem outcome_PSL9_or_PSp12_or_E6
     have hct : t ∈ chevalleyExceptionalTags := by
       simp only [Finset.mem_insert, Finset.mem_singleton] at ht
       rcases ht with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-    have hc := Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel hct h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional hct h
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
     · exfalso
@@ -236,7 +237,7 @@ theorem outcome_PSL9_or_PSp12_or_E6
   ·
     exfalso
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-      LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [Nat.card_congr e.toEquiv, Timmesfeld.ClassicalOrders.card_statedProj_statedSU
       Nat.prime_three le_rfl hK (by norm_num)] at h31
     revert h31

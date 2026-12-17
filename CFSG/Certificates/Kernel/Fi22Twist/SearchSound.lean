@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Fi22Twist.Search
 public import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -90,12 +92,12 @@ theorem stepK_pres (M Dj : Nat → Nat) (H3 H4 m3 m4 cs : Nat) (a : Nat → Nat)
     (hk : k < 720) (ob : Nat) {s x : Nat} (hs : codeMem s x) :
     codeMem (stepK M Dj H3 H4 m3 m4 cs a k ob s) x := by
   unfold stepK
-  rw [CFSG.KC.Pack.strictN_eq]
+  rw [KS.QMdlK.strictN_q]
   refine brec_pres (P := fun s => codeMem s x) hs ?_
   dsimp only
-  rw [CFSG.KC.Pack.foldBlk_eq]
+  rw [KS.SporSch.LyK.foldBlk_eqL]
   refine foldr_pres (P := fun s => codeMem s x) (fun l hl s2 hs2 => ?_) s hs
-  rw [CFSG.KC.Pack.strictN_eq]
+  rw [KS.QMdlK.strictN_q]
   refine brec_pres (P := fun s => codeMem s x) hs2 (codeMem_push ?_ hs2)
   exact code_lt hk (List.mem_range.1 (by simpa using hl))
 
@@ -108,36 +110,34 @@ theorem survK_sound (M Dj BF : Nat → Nat) (H3 H4 t0 t1 t2 k p : Nat) (hk : k <
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hA, hB⟩, hC, hD, hE⟩ := h
   unfold survK
-  simp only [CFSG.KC.Pack.strictN_eq]
+  simp only [KS.QMdlK.strictN_q]
   rw [CFSG.KC.Pack.foldN_eq]
   refine foldr_mem (P := fun s => codeMem s (8 * k + p + 1))
     (fun i hi s hs => stepK_pres _ _ _ _ _ _ _ _ (List.mem_range.1 hi) _ hs)
     (List.mem_range.2 hk) (fun s => ?_) 0
   unfold stepK
-  rw [CFSG.KC.Pack.strictN_eq]
+  rw [KS.QMdlK.strictN_q]
   refine brec_true (P := fun s => codeMem s (8 * k + p + 1))
-    (CFSG.KC.Pack.band_iff.2 ⟨hA, hB⟩) ?_
+    (band_true.2 ⟨hA, hB⟩) ?_
   dsimp only
-  rw [CFSG.KC.Pack.foldBlk_eq]
+  rw [KS.SporSch.LyK.foldBlk_eqL]
   refine foldr_mem (P := fun s => codeMem s (8 * k + p + 1)) (k := p)
     (fun l hl s2 hs2 => ?_) (List.mem_range.2 hp) (fun s2 => ?_) s
-  · rw [CFSG.KC.Pack.strictN_eq]
+  · rw [KS.QMdlK.strictN_q]
     refine brec_pres (P := fun s => codeMem s (8 * k + p + 1)) hs2 (codeMem_push ?_ hs2)
     exact code_lt hk (List.mem_range.1 (by simpa using hl))
   · have e0 : nat_lit 0 + p = p := Nat.zero_add p
-    rw [e0, CFSG.KC.Pack.strictN_eq]
+    rw [e0, KS.QMdlK.strictN_q]
     refine brec_true (P := fun s => codeMem s (8 * k + p + 1))
-      (CFSG.KC.Pack.band_iff.2 ⟨hC, CFSG.KC.Pack.band_iff.2 ⟨hD, hE⟩⟩) ?_
+      (band_true.2 ⟨hC, band_true.2 ⟨hD, hE⟩⟩) ?_
     exact ⟨0, push_fld_zero _ _ (code_lt hk hp)⟩
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem blockK_eq (T D M BF H K : Nat → Nat) (j n : Nat) :
     blockK T D M BF H K j n = Nat.beq (survK M (fun e => D (Nat.add (Nat.mul 27 j) e)) BF
       (fld(H j, 0, Nat.sub (Nat.shiftLeft 1 256) 1)) (Nat.shiftRight (H j) 256)
       (T (fld(K n, 0, 65535))) (T (fld(K n, 16, 65535))) (T (fld(K n, 32, 65535))))
       (Nat.shiftRight (K n) 48) := by
-  simp only [blockK, strictB_eq]
+  simp only [blockK, CFSG.KC.Pack.strictB_eq]
 
 theorem blockK_sound {T D M BF H K : Nat → Nat} {j n : Nat}
     (hb : blockK T D M BF H K j n = true) (k p : Nat) (hk : k < 720) (hp : p < 8)
@@ -157,11 +157,6 @@ theorem blockK_sound {T D M BF H K : Nat → Nat} {j n : Nat}
   rw [blockK_eq] at hb
   rw [← Nat.eq_of_beq_eq_true hb]
   exact survK_sound _ _ _ _ _ _ _ _ k p hk hp h
-
-theorem fld_bit (x v : Nat) : fld(x, v, 1) = (x.testBit v).toNat := by
-  change (x >>> v) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ v) with h | h <;> simp [h]
 
 theorem fullM_bit (v : Nat) : fullM.testBit v = decide (v < 3510) := by
   have h : ∀ n, ((1 <<< n) - 1).testBit v = decide (v < n) := fun n => by

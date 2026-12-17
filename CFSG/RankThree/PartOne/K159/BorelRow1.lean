@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.KC.LinearCommutantFactors
 import CFSG.RankThree.PartOne.S15K.ProjSLBridge
 public import CFSG.RankThree.PartOne.K159.BorelL0c
 import CFSG.RankThree.PartOne.S15K.LayerTransport
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -145,7 +146,7 @@ theorem layerBorel_of_lifts {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) {E I : Subgr
       ((CharP.cast_eq_zero_iff K 2 p).1 h0)).symm
   have hsq : Squarefree (minpoly K (Matrix.toLin' (a : Matrix (Fin 4) (Fin 4) K))) := by
     refine squarefree_minpoly_of_pow_eq_one hpK0 ?_
-    rw [← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hap, Units.val_one, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hap, Units.val_one, Matrix.mulVecLin_one]
     rfl
   have hZp : ∀ c : Kˣ, c ^ p = 1 → c ^ 4 = 1 → c = 1 := fun c _ h4 =>
     Units.ext (eq_one_of_pow_four_eq_one (by simpa using congrArg Units.val h4))

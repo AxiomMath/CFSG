@@ -67,11 +67,6 @@ private theorem adjacent_down_mem (i j : Fin (m + 1)) (h : i ≠ j) (hij : i.val
   obtain rfl : i = k.succ := Fin.ext (by rw [Fin.val_succ]; omega)
   exact fundamental_le_span k false (transvection_mem_rootSubgroup _ c)
 
-private theorem commutatorElement_mem {G : Type*} [Group G] (H : Subgroup G) {a b : G}
-    (ha : a ∈ H) (hb : b ∈ H) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 private theorem up_mem (d : ℕ) : ∀ (i j : Fin (m + 1)) (h : i ≠ j), j.val = i.val + d + 1 →
     ∀ c : F, SpecialLinearGroup.transvection h c ∈ fundamentalSpan m F := by
   induction d with
@@ -84,7 +79,7 @@ private theorem up_mem (d : ℕ) : ∀ (i j : Fin (m + 1)) (h : i ≠ j), j.val 
     have key := SpecialLinearGroup.commutatorElement_transvection hil hlj h c (1 : F)
     rw [mul_one] at key
     rw [← key]
-    exact commutatorElement_mem _ (adjacent_up_mem i l hil rfl c)
+    exact commutator_mem_of_mem _ (adjacent_up_mem i l hil rfl c)
       (ih l j hlj (by simp [l]; omega) 1)
 
 private theorem down_mem (d : ℕ) : ∀ (i j : Fin (m + 1)) (h : i ≠ j), i.val = j.val + d + 1 →
@@ -99,7 +94,7 @@ private theorem down_mem (d : ℕ) : ∀ (i j : Fin (m + 1)) (h : i ≠ j), i.va
     have key := SpecialLinearGroup.commutatorElement_transvection hil hlj h c (1 : F)
     rw [mul_one] at key
     rw [← key]
-    exact commutatorElement_mem _ (adjacent_down_mem i l hil (by simp [l]; omega) c)
+    exact commutator_mem_of_mem _ (adjacent_down_mem i l hil (by simp [l]; omega) c)
       (ih l j hlj (by simp [l]; omega) 1)
 
 theorem transvection_mem_iSup_fundamental {i j : Fin (m + 1)} (hij : i ≠ j) (c : F) :
@@ -176,3 +171,21 @@ theorem statedClassicalModel_center_quotient [Finite F] {p f : ℕ}
     ⟨projectiveSpecialLinearGroupEquivStatedProj (m + 1) F⟩⟩
 
 end CFSG.LieType.Universal.SpecialLinear
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie
+open Matrix
+open CFSG.Assembly.LowTwoRank
+
+end CFSG.LocalAnalysis.GLTheoremA.KD264Lie
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public theorem bmdual_rootSubgroup_eq (R : ℕ) (F : Type) [Field F]
+    {i j : Fin (R + 1)} (hij : i ≠ j) :
+    SpecialLinear.rootSubgroup R F hij =
+      (Matrix.SpecialLinearGroup.transvectionHom hij).range := rfl
+
+end CFSG.StandardType.ClassicalPosition

@@ -21,6 +21,7 @@ public import CFSG.Assembly.OrderReductions.CoprimeFixedSubgroup
 public import CFSG.Assembly.OrderReductions.PrimePart
 public import CFSG.Assembly.OrderReductions.FourGroupGeneration
 public import CFSG.Assembly.OrderReductions.PrimeInvolutionGeneration
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -40,7 +41,7 @@ theorem fixed_conjugate_invariant {actor group : Type*} [Group actor] [Group gro
     ∀ acting : actor, ((conjugator.val • sylow.val : Sylow prime group) : Subgroup group).map
       (action acting).toMonoidHom = (conjugator.val • sylow.val : Sylow prime group) := by
   intro acting
-  rw [CFSG.OrderReductions.FixedPairSylow.sylow_smul_subgroup_eq,
+  rw [sylow_smul_subgroup_eq,
     CFSG.OrderReductions.FixedConjugator.automorphism_conjugate_map, sylow.property]
   rw [(CFSG.OrderReductions.CoprimeFixedSubgroup.mem_fixedSubgroup action conjugator.val).mp
     conjugator.property acting]
@@ -78,10 +79,10 @@ theorem invariant_sylow_card_odd {actor group : Type*}
     apply Subtype.ext
     change (conjugator • first.val : Sylow sylow_prime group) = second.val
     apply Sylow.ext
-    rw [CFSG.OrderReductions.FixedPairSylow.sylow_smul_subgroup_eq]
+    rw [sylow_smul_subgroup_eq]
     exact conjugates
   have := transitive
-  obtain ⟨sample, invariant⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime
+  obtain ⟨sample, invariant⟩ := exists_invariant
     acting_prime sylow_prime prime_actor coprime action
   let point : InvariantSylows sylow_prime action := ⟨sample, invariant⟩
   rw [← MulAction.index_stabilizer_of_transitive
@@ -184,7 +185,7 @@ theorem odd_fixed_generation {actor group : Type*}
       automorphism (action acting element) = action (actor_automorphism acting) (automorphism element)) :
     CFSG.OrderReductions.PrimeInvolutionGeneration.FixedGeneration action actor_automorphism automorphism := by
   intro subgroup actor_fixed twisted_fixed
-  apply CFSG.OrderReductions.PrimePart.eq_top_of_contains_sylow_for_every_prime
+  apply eq_top_of_forall_prime_sylow_le
   intro sylow_prime sylow_prime_is_prime
   have : Fact (Nat.Prime sylow_prime) := ⟨sylow_prime_is_prime⟩
   obtain ⟨sylow, action_invariant, automorphism_invariant⟩ := exists_common_invariant_sylow

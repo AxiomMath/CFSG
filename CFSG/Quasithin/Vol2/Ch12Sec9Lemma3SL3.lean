@@ -15,10 +15,6 @@ open CFSG.Quasithin CFSG.Assembly.LowTwoRank Matrix
 
 variable {F : Type} [Field F]
 
-theorem det_of_mem_statedSL {A : GL (Fin 3) F} (hA : A ∈ StatedSL 3 F) :
-    (A : Matrix (Fin 3) (Fin 3) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
-
 theorem scalars_data {H : Subgroup (GL (Fin 3) F)}
     (hH : ∀ g ∈ H, (g : Matrix (Fin 3) (Fin 3) F).det = 1) :
     (∀ z ∈ (StatedScalars (Fin 3) F).subgroupOf H, ∀ h : ↥H, z * h = h * z) ∧
@@ -116,7 +112,7 @@ theorem dynkinFact1293SL3_holds : DynkinFact1293SL3 := by
       rcases hK with ⟨-, F, _, _, hF, ⟨e⟩⟩ | ⟨F, _, _, hF, ⟨e⟩⟩
       ·
         have hF' : Nat.card F = 7 := by rw [hF, pow_one]
-        have hH := fun g (hg : g ∈ StatedSL 3 F) => det_of_mem_statedSL hg
+        have hH := fun g (hg : g ∈ StatedSL 3 F) => QuasithinUnique.Lin2.OddRank.det_eq_one_of_mem_sl hg
         refine Or.inl ⟨?_, ?_⟩
         · rw [Nat.card_congr e.toEquiv]
           refine two_pow_dvd_card_proj hH ?_
@@ -125,7 +121,7 @@ theorem dynkinFact1293SL3_holds : DynkinFact1293SL3 := by
         · rw [hc, card_centralizer_eq hBK e]
           exact (card_centralizer_dvd_six hF' hH).2 _ (isSL2_map hBK e hB)
       ·
-        have hH := fun g (hg : g ∈ StatedSL 3 F) => det_of_mem_statedSL hg
+        have hH := fun g (hg : g ∈ StatedSL 3 F) => QuasithinUnique.Lin2.OddRank.det_eq_one_of_mem_sl hg
         refine Or.inl ⟨?_, ?_⟩
         · rw [Nat.card_congr e.toEquiv, CFSG.SectionRank.OddCover.card_statedSL_three, hF]
           norm_num

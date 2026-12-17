@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.Subnormal
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen
 open CFSG.Open Subgroup
 
 variable {G : Type*} [Group G]
-
-private theorem eq_bot_of_perfect_of_isSolvable {X : Type*} [Group X] [Group.IsSolvable X]
-    {D : Subgroup X} (hp : ⁅D, D⁆ = D) : D = ⊥ := by
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def X).mp inferInstance
-  have h : ∀ k, D ≤ Subgroup.derivedSeries X k := by
-    intro k
-    induction k with
-    | zero => exact le_top
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ← hp]; exact Subgroup.commutator_mono ih ih
-  exact le_bot_iff.mp (hn ▸ h n)
 
 theorem le_of_perfect_of_normal_of_le_sup [Finite G] {p : ℕ} [Fact p.Prime] {P₁ P₂ H T : Subgroup G}
     (h1 : P₁ ≤ H) (hP₁ : ⁅P₁, P₁⁆ = P₁) (h2 : P₂ ≤ H) (hn : (P₂.subgroupOf H).Normal)
@@ -62,7 +53,7 @@ theorem le_of_perfect_of_normal_of_le_sup [Finite G] {p : ℕ} [Fact p.Prime] {P
     apply Subgroup.map_injective H.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le h1, hP₁]
   have hbot : (P₁.subgroupOf H).map q = ⊥ :=
-    eq_bot_of_perfect_of_isSolvable (by rw [← Subgroup.map_commutator, hP₁'])
+    AGLEmbeddingD2.Tits.GN516.Perf.eq_bot_of_perfect_of_isSolvable (by rw [← Subgroup.map_commutator, hP₁'])
   intro x hx
   have hx' : q ⟨x, h1 hx⟩ ∈ (P₁.subgroupOf H).map q :=
     ⟨⟨x, h1 hx⟩, (Subgroup.mem_subgroupOf.mpr hx : (⟨x, h1 hx⟩ : ↥H) ∈ P₁.subgroupOf H), rfl⟩
@@ -110,7 +101,7 @@ theorem eq_alternatingGroup_of_perfect {n : ℕ} {D : Subgroup (Equiv.Perm (Fin 
     (hp : ⁅D, D⁆ = D) (hs : D.IsSubnormal) : 5 ≤ n ∧ D = alternatingGroup (Fin n) := by
   by_cases hn : n ≤ 4
   · have : Group.IsSolvable (Equiv.Perm (Fin n)) := Equiv.Perm.isSolvable (by simpa using hn)
-    exact absurd (eq_bot_of_perfect_of_isSolvable hp) hD
+    exact absurd (AGLEmbeddingD2.Tits.GN516.Perf.eq_bot_of_perfect_of_isSolvable hp) hD
   push Not at hn
   have hDA : D ≤ alternatingGroup (Fin n) := by
     rw [← hp, Subgroup.commutator_le]
@@ -169,5 +160,23 @@ theorem card_eq_sixty_of_isSimpleGroup {Q : Type*} [Group Q] [IsSimpleGroup Q]
     obtain ⟨a, ha⟩ := exists_ne (1 : alternatingGroup (Fin 5))
     obtain ⟨y, rfl⟩ := hg a
     exact ha ((MonoidHom.mem_ker).mp (h ▸ Subgroup.mem_top y))
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen
+
+public theorem false_of_alt_surj {n : ℕ} (hn : 6 ≤ n)
+    (g : ↥(alternatingGroup (Fin n)) →* alternatingGroup (Fin 5)) (hg : Function.Surjective g) :
+    False := by
+  have : IsSimpleGroup (alternatingGroup (Fin n)) :=
+    alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; omega)
+  have h := card_eq_sixty_of_isSimpleGroup g hg
+  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
+  rw [nat_card_alternatingGroup, Nat.card_fin] at h
+  have h6 : (6 : ℕ).factorial ≤ n.factorial := Nat.factorial_le hn
+  have : (720 : ℕ) ≤ n.factorial := by simpa [Nat.factorial] using h6
+  omega
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen

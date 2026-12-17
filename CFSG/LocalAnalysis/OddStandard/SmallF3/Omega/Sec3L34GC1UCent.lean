@@ -11,20 +11,6 @@ open Subgroup
 
 variable {A : Type} [Group A] [Finite A] {H : Subgroup A} {𝒮 : Set (Subgroup A)} {x : A}
 
-omit [Finite A] in
-private theorem l34g_uc_mem_normalizer {S : Subgroup A} {p : A}
-    (h : CFSG.conjugate S p = S) : p ∈ normalizer (S : Set A) := by
-  have h' : p⁻¹ ∈ normalizer (S : Set A) := by
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    show CFSG.conjugate S p = S
-    exact h
-  simpa using (Subgroup.inv_mem _ h')
-
-omit [Finite A] in
-private theorem l34g_uc_mul_conj_mem {S : Subgroup A} {p : A}
-    (h : CFSG.conjugate S p = S) {s : A} (hs : s ∈ S) : p * s * p⁻¹ ∈ S :=
-  (Subgroup.mem_normalizer_iff.mp (l34g_uc_mem_normalizer h) s).mp hs
-
 theorem l34g_propU_cent (hC3 : Asc82FactCent3) (hF : L34GFac H 𝒮 x) {C0 : Subgroup A}
     (hodd : ∀ f ∈ H ⊓ centralizer ({x} : Set A), Odd (orderOf f) → f ∈ C0)
     (hswap : ∀ S ∈ 𝒮, CFSG.conjugate S x ≠ S → ∀ d ∈ S, d * (x * d * x⁻¹) ∈ C0)
@@ -41,7 +27,7 @@ theorem l34g_propU_cent (hC3 : Asc82FactCent3) (hF : L34GFac H 𝒮 x) {C0 : Sub
   ·
     have hδC : s * (x * s * x⁻¹) ∈ C0 := hswap S hS hxS s hs
     have hDcomm : p * (s * (x * s * x⁻¹)) = (s * (x * s * x⁻¹)) * p := hpC _ hδC
-    have hq : p * s * p⁻¹ ∈ S := l34g_uc_mul_conj_mem (hnorm S hS) hs
+    have hq : p * s * p⁻¹ ∈ S := sec5b_mem_of_conjugate_eq (hnorm S hS) hs
     have hpx' : x * p = p * x := hpx.symm
     have hpxi : p⁻¹ * x⁻¹ = x⁻¹ * p⁻¹ := by
       have h := congrArg Inv.inv hpx

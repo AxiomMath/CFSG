@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCentD4HomExt
 public import CFSG.LieType.Chevalley.GraphFixedHighestRoot
 public import CFSG.LieType.Chevalley.ParabolicWeylStabilizer
 public import CFSG.RankThree.PartOne.KE.ConjRootSpan
+import CFSG.Shared.RankThree.PartOne.KE.D4TranspositionInterface
 
 public section
 
@@ -18,16 +19,6 @@ theorem ntpTG_d4Idx_mem (k : Fin Tag.D4.rank) : d4Idx k ∈ d4Nodes Tag.E6 := by
   simp only [d4Nodes, Set.mem_ofPred_eq, d4Idx]
   omega
 
-theorem ntpTG_exists_d4Idx_eq {i : Fin Tag.E6.rank} (hi : i ∈ d4Nodes Tag.E6) :
-    ∃ k : Fin Tag.D4.rank, d4Idx k = i := by
-  have hi' : 1 ≤ i.val ∧ i.val ≤ 4 := by
-    simpa only [d4Nodes, Set.mem_ofPred_eq] using hi
-  have h6 : Tag.E6.rank = 6 := rfl
-  have h4 : Tag.D4.rank = 4 := rfl
-  refine ⟨⟨i.val - 1, by omega⟩, Fin.ext ?_⟩
-  simp only [d4Idx]
-  omega
-
 theorem ntpTG_smul_mem_parabolicRoots {w : WeylGroup Tag.E6}
     {σ : Fin Tag.D4.rank → Fin Tag.D4.rank}
     (hw : ∀ k : Fin Tag.D4.rank,
@@ -39,7 +30,7 @@ theorem ntpTG_smul_mem_parabolicRoots {w : WeylGroup Tag.E6}
   simp only [Pi.smul_apply, smul_eq_mul]
   refine Finset.sum_eq_zero fun j _ => ?_
   by_cases hj : j ∈ d4Nodes Tag.E6
-  · obtain ⟨k, hk⟩ := ntpTG_exists_d4Idx_eq hj
+  · obtain ⟨k, hk⟩ := frobShapeAux_exists_d4Idx hj
     subst hk
     rw [hw k, Pi.single_eq_of_ne]
     · ring
@@ -125,20 +116,20 @@ theorem ntpTG_conj_xUnit
         (canonicalRep (coxeterSystem Tag.E6) L v)⁻¹ =
       pinnedX Tag.E6 L (v • (Pi.single (d4Idx k) 1 : Fin Tag.E6.rank → ℤ)) c := by
     rw [← pinnedX_single]
-    exact canonicalRep_mul_pinnedX_mul_inv_of_two h2 v (isRoot_single Tag.E6 (d4Idx k)) c
+    exact RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v (isRoot_single Tag.E6 (d4Idx k)) c
   have h2' : canonicalRep (coxeterSystem Tag.E6) L z *
         pinnedX Tag.E6 L (v • (Pi.single (d4Idx k) 1 : Fin Tag.E6.rank → ℤ)) c *
         (canonicalRep (coxeterSystem Tag.E6) L z)⁻¹ =
       pinnedX Tag.E6 L (v • (Pi.single (d4Idx ((CFSG.HardMathSupport.Lang.D4Three.d4Rho ^ ε) k)) 1 :
         Fin Tag.E6.rank → ℤ)) c := by
-    rw [canonicalRep_mul_pinnedX_mul_inv_of_two h2 z hroot c, hz k]
+    rw [RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 z hroot c, hz k]
   have h3 : canonicalRep (coxeterSystem Tag.E6) L v *
         xUnit Tag.E6 L (d4Idx ((CFSG.HardMathSupport.Lang.D4Three.d4Rho ^ ε) k)) c *
         (canonicalRep (coxeterSystem Tag.E6) L v)⁻¹ =
       pinnedX Tag.E6 L (v • (Pi.single (d4Idx ((CFSG.HardMathSupport.Lang.D4Three.d4Rho ^ ε) k)) 1 :
         Fin Tag.E6.rank → ℤ)) c := by
     rw [← pinnedX_single]
-    exact canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
+    exact RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
       (isRoot_single Tag.E6 (d4Idx ((CFSG.HardMathSupport.Lang.D4Three.d4Rho ^ ε) k))) c
   calc canonicalRep (coxeterSystem Tag.E6) L z *
         (canonicalRep (coxeterSystem Tag.E6) L v * xUnit Tag.E6 L (d4Idx k) c *
@@ -176,7 +167,7 @@ theorem ntpTG_conj_yUnit
       pinnedX Tag.E6 L (v • (-Pi.single (d4Idx k) 1) :
         Fin Tag.E6.rank → ℤ) c := by
     rw [← pinnedX_neg_single]
-    exact canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
+    exact RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
       (IsRoot.neg (isRoot_single Tag.E6 (d4Idx k))) c
   have hzneg : z • (v • (-Pi.single (d4Idx k) 1) : Fin Tag.E6.rank → ℤ) =
       v • (-Pi.single (d4Idx ((CFSG.HardMathSupport.Lang.D4Three.d4Rho ^ ε) k)) 1) := by
@@ -187,14 +178,14 @@ theorem ntpTG_conj_yUnit
         (canonicalRep (coxeterSystem Tag.E6) L z)⁻¹ =
       pinnedX Tag.E6 L (v • (-Pi.single (d4Idx ((CFSG.HardMathSupport.Lang.D4Three.d4Rho ^ ε) k)) 1) :
         Fin Tag.E6.rank → ℤ) c := by
-    rw [canonicalRep_mul_pinnedX_mul_inv_of_two h2 z hroot c, hzneg]
+    rw [RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 z hroot c, hzneg]
   have h3 : canonicalRep (coxeterSystem Tag.E6) L v *
         yUnit Tag.E6 L (d4Idx ((CFSG.HardMathSupport.Lang.D4Three.d4Rho ^ ε) k)) c *
         (canonicalRep (coxeterSystem Tag.E6) L v)⁻¹ =
       pinnedX Tag.E6 L (v • (-Pi.single (d4Idx ((CFSG.HardMathSupport.Lang.D4Three.d4Rho ^ ε) k)) 1) :
         Fin Tag.E6.rank → ℤ) c := by
     rw [← pinnedX_neg_single]
-    exact canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
+    exact RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 v
       (IsRoot.neg (isRoot_single Tag.E6 (d4Idx ((CFSG.HardMathSupport.Lang.D4Three.d4Rho ^ ε) k)))) c
   calc canonicalRep (coxeterSystem Tag.E6) L z *
         (canonicalRep (coxeterSystem Tag.E6) L v * yUnit Tag.E6 L (d4Idx k) c *

@@ -63,7 +63,7 @@ theorem Sec5Hyp.conj_mem_restM0 (hS : Sec5Hyp M V) {U C : Subgroup G}
   refine ⟨hS.conj_mem_sigmaSet hlM hC.1, ?_⟩
   rintro ⟨x, hx, hxeq⟩
   apply hC.2
-  have hUfix : conjSubgroup l U = U := conjSubgroup_eq_self_iff.mpr hlU
+  have hUfix : conjSubgroup l U = U := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hlU
   have hxl : l⁻¹ * x * l ∈ m0Of M V := by
     have hinv : l⁻¹ ∈ Subgroup.normalizer (m0Of M V : Set G) :=
       Subgroup.inv_mem _ (hS.toRootHyp.toHyp.le_normalizer_m0Of hlM)
@@ -141,7 +141,7 @@ theorem Sec6Hyp.fM0_le_normalizer_lOf_hOf (hS : Sec6Hyp M V) {g : G}
     (hS.fM0_le_M_m0Of_centralizer hg).2.2
   constructor
   · intro f hf
-    exact mem_normalizer_inf (E := conjSubgroup g (Pc M V)) (F := M)
+    exact ABGLocalTools.mem_normalizer_inf (K := conjSubgroup g (Pc M V)) (L := M)
       (hS.sec5.mem_normalizer_conj_Pc g (hFC hf)) (Subgroup.le_normalizer (hFM hf))
   · intro f hf
     refine Subgroup.inf_normalizer_le_normalizer_sup (Pc M V)
@@ -179,20 +179,20 @@ theorem Sec6Hyp.fM0_inf_lOf_le_Pc (hS : Sec6Hyp M V) {g : G}
       inSubgroup (pCore 2) (fM0 M V (conjSubgroup g V)) := by
     refine Tim78.le_inSubgroup_pCore inf_le_left ?_ ?_
     · intro f hf
-      exact mem_normalizer_inf (Subgroup.le_normalizer hf) (hFN hf)
+      exact ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hf) (hFN hf)
     · exact (isPGroup_conj_Pc M V g).to_le (inf_le_right.trans inf_le_left)
   have h2 : inSubgroup (pCore 2) (fM0 M V (conjSubgroup g V)) ≤
       inSubgroup (pCore 2) (m0Of M V) := by
     refine Tim78.le_inSubgroup_pCore ((inSubgroup_pCore_two _).2.1.trans hFM0) ?_
       (inSubgroup_pCore_two _).1
     intro m hm
-    exact mem_normalizer_map_subtype_of_characteristic
+    exact Monster.Existence.StdOdd.mem_normalizer_map_characteristic
       ((hS.m0Of_le_normalizer_fM0 hg) hm) (pCore 2 ↥(fM0 M V (conjSubgroup g V)))
   have h3 : inSubgroup (pCore 2) (m0Of M V) ≤ inSubgroup (pCore 2) M := by
     refine Tim78.le_inSubgroup_pCore ((inSubgroup_pCore_two _).2.1.trans hS.sec5.m0Of_le_M) ?_
       (inSubgroup_pCore_two _).1
     intro m hm
-    exact mem_normalizer_map_subtype_of_characteristic
+    exact Monster.Existence.StdOdd.mem_normalizer_map_characteristic
       (hR.toHyp.le_normalizer_m0Of hm) (pCore 2 ↥(m0Of M V))
   rw [← (hSg.pCore_eq_and hR).1]
   exact h1.trans (h2.trans h3)

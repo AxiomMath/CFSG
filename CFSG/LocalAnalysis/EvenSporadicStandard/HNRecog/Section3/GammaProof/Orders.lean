@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GammaProof.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Counting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -24,12 +26,6 @@ theorem gamma_card_mul_le {X Y Z : Subgroup G} (hX : X ≤ Z) (hY : Y ≤ Z) :
     _ ≤ Nat.card X * (X.relIndex Z * Nat.card ↥(X ⊓ Y)) := by gcongr
     _ = (X.relIndex Z * Nat.card X) * Nat.card ↥(X ⊓ Y) := by ring
     _ = Nat.card ↥(X ⊓ Y) * Nat.card Z := by rw [h2, mul_comm]
-
-theorem gamma_exists_inv_of_two_dvd {K : Subgroup G} (h : 2 ∣ Nat.card K) :
-    ∃ s ∈ K, orderOf s = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 2 h
-  exact ⟨x, x.2, (Subgroup.orderOf_coe x).trans hx⟩
 
 theorem gamma_exists_inv_of_card_lt {X Y Z : Subgroup G} (hX : X ≤ Z) (hY : Y ≤ Z)
     (hlt : Nat.card Z < Nat.card X * Nat.card Y) {k : ℕ}

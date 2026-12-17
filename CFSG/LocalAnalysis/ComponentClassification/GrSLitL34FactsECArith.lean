@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLift
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,16 +32,13 @@ theorem card_mul_two_of_psl2 {Z : Type} [Group Z] {p m : ℕ} (hp2 : p ≠ 2)
     omega
   exact Nat.div_mul_cancel heven
 
-theorem cube_mono {a b : ℕ} (h : a ≤ b) : a * (a ^ 2 - 1) ≤ b * (b ^ 2 - 1) :=
-  Nat.mul_le_mul h (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 2) 1)
-
 theorem cube_ne {N T : ℕ} (h1 : N * (N ^ 2 - 1) < T) (h2 : T < (N + 1) * ((N + 1) ^ 2 - 1))
     (q : ℕ) : q * (q ^ 2 - 1) ≠ T := by
   intro hq
   rcases Nat.lt_or_ge N q with hlt | hle
-  · have := cube_mono (show N + 1 ≤ q by omega)
+  · have := mul_sq_sub_one_mono (show N + 1 ≤ q by omega)
     omega
-  · have := cube_mono hle
+  · have := mul_sq_sub_one_mono hle
     omega
 
 theorem not_psl2_of_card {Z : Type} [Group Z] {p m T : ℕ} (hp2 : p ≠ 2)
@@ -49,31 +47,12 @@ theorem not_psl2_of_card {Z : Type} [Group Z] {p m T : ℕ} (hp2 : p ≠ 2)
   have := card_mul_two_of_psl2 hp2 h
   exact hT (p ^ m) (by rw [← this, hZ, mul_comm])
 
-theorem admissible_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : Blueprint.LieModel X t n p f) : StatedLieAdmissible t n p f :=
-  CFSG.Blueprint.LieModel.admissible h
-
-theorem card_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : Blueprint.LieModel X t n p f) :
-    Nat.card X * lieOrderDivisor t n (p ^ f) = lieOrderNumerator t n (p ^ f) :=
-  (CatLeafProof.lieOrderFormulasInput X t n p f (admissible_of_lieModel h) h).2.1
-
 theorem card_F4_two {X : Type} [Group X] (h : Blueprint.LieModel X .F4 0 2 1) :
     Nat.card X = 3311126603366400 := by
-  have := card_of_lieModel h
+  have := OddStandard.Seitz77.lie_card_mul h
   simp only [lieOrderNumerator, lieOrderDivisor, mul_one] at this
   norm_num at this
   exact this
-
-theorem card_tits {X : Type} [Group X] (h : Blueprint.LieModel X .Tits 0 2 1) :
-    Nat.card X = 17971200 := by
-  have := card_of_lieModel h
-  simp only [lieOrderNumerator, lieOrderDivisor, mul_one] at this
-  exact this
-
-theorem card_U33 {X : Type} [Group X] (h : Blueprint.LieModel X .PSU 3 3 1) :
-    Nat.card X = 6048 :=
-  CFSG.Blueprint.LieModel.card_psu_three_three h
 
 theorem cube_ne_orders (q : ℕ) :
     q * (q ^ 2 - 1) ≠ 2 * 3311126603366400 ∧ q * (q ^ 2 - 1) ≠ 2 * 17971200 ∧

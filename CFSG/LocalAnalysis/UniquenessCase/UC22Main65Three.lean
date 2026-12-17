@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S217Sp4
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899E3
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21rTorus
 import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeKIBA6
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -79,7 +80,7 @@ theorem notTIStage1930_of_steps65Three
   have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB
     RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small
       RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
       PartOne.Section7.KIB3Small_holds)

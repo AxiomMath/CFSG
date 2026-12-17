@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.Rank
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.KSubgroupL1
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -63,7 +64,7 @@ theorem Ksub_maximal (h : OneClassData L z t)
     have : (⟨s, hs⟩ : S) ∈ K' := by rw [htop]; exact Subgroup.mem_top _
     exact this
   obtain ⟨-, n, hn, hnK'⟩ :=
-    IsConcreteLE.lt_iff_le_and_exists.1 (Group.normalizerCondition_of_isNilpotent K' hlt)
+    lt_iff_le_and_exists_mem_notMem.1 (Group.normalizerCondition_of_isNilpotent K' hlt)
   have hzK : z ∈ Ksub z F := E_le_K h D (Subgroup.mem_sup_right (Subgroup.mem_zpowers z))
   have hzS : z ∈ S := hKS hzK
   have hconj : (n : G) * z * (n : G)⁻¹ ∈ Ksub z F := by
@@ -145,7 +146,7 @@ theorem eq_L1_of_abelian (h : OneClassData L z t)
   by_cases hA : A ≤ L1sub h D hgood
   · exact Subgroup.eq_of_le_of_card_ge hA (by rw [hL1]; exact hcard)
   · exfalso
-    obtain ⟨a, haA, haL⟩ := IsConcreteLE.not_le_iff_exists.1 hA
+    obtain ⟨a, haA, haL⟩ := not_le_iff_exists_mem_notMem.1 hA
     have hmul : ∀ x ∈ A, x ∉ L1sub h D hgood → x * a⁻¹ ∈ L1sub h D hgood := by
       intro x hx hxL
       have h1 : x * z ∈ L1sub h D hgood :=
@@ -228,7 +229,7 @@ theorem eq_mul_of_isConj_of_mem_Ksub (h : OneClassData L z t)
   have hkE := mem_E_of_involution_not_mem_L1 h hZ D hgood X hk hk2 hkL
   obtain ⟨a, ha, b, hb, hab⟩ :=
     exists_mul_of_mem_sup_of_le_centralizer (zpowers_le_centralizer_of_le h D.F_le) hkE
-  rcases mem_zpowers_involution h.z_mul_self hb with rfl | rfl
+  rcases zpowers_cases h.z_mul_self hb with rfl | rfl
   · exact absurd (by rw [hab, mul_one]; exact F_le_L1sub h D hgood ha) hkL
   · refine ⟨a, ha, ?_⟩
     rw [hab]

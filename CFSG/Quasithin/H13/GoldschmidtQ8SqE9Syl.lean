@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtQ8SqE9Odd
 public import CFSG.LocalAnalysis.SteinbergBKSolvableQuaternionWitness
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +66,7 @@ theorem three_le_card_centralizer (h : Cfg A B) {Y : Subgroup G} (hY9 : Nat.card
         y' * g * y'⁻¹ = g ∨ y' * g * y'⁻¹ = g⁻¹ := by
       intro g hg hg2
       have hg4 : g ^ 4 = 1 := pow_four_of_mulEquiv_quaternionEight e hg
-      have hgo : orderOf g = 4 := orderOf_eq_four_of_sq_ne_one hg4 hg2
+      have hgo : orderOf g = 4 := OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hg4 hg2
       have hmem : zpowers g ∈ cyclicOrderFourSubgroups P :=
         ⟨zpowers_le.mpr hg, inferInstance, by rw [Nat.card_zpowers, hgo]⟩
       have h1 : ρ y ⟨zpowers g, hmem⟩ = ⟨zpowers g, hmem⟩ := by rw [hy]; rfl

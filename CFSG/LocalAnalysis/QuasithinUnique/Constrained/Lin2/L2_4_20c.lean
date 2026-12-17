@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.L2_4_20b
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -18,12 +19,12 @@ theorem lin2_normalizer_R (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L n D) {m 
   obtain ⟨-, -, ⟨-, hRsyl, -⟩, -, ⟨B, hB⟩, -⟩ := h8 G T M H S L D n hcfg
   obtain ⟨hDB, -, -, -, -, hBR, -⟩ := hB
   have hDR : D ≤ Subgroup.normalizer (thompsonJ S : Set G) := fun d hd => hBR (hDB hd)
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hR2 : IsPGroup 2 (thompsonJ S) := hcfg.sylowT.isPGroup.to_le hRT
   obtain ⟨hDK, hDodd, k, hk⟩ := hcfg.hall
   have hRK : thompsonJ S ≤ L ⊓ M := le_inf hRsyl.le (hRT.trans hcfg.T_le_M)
   have hKcard : Nat.card (L ⊓ M : Subgroup G) = Nat.card D * 2 ^ k := by
-    rw [card_eq_mul_of_relIndex hDK, hk]
+    rw [card_eq_mul_relIndex_le hDK, hk]
   have hn2D : ¬ 2 ∣ Nat.card D := by obtain ⟨j, hj⟩ := hDodd; omega
   have htwoK : twoPart (L ⊓ M : Subgroup G) = 2 ^ k := by
     unfold twoPart
@@ -44,7 +45,7 @@ theorem lin2_normalizer_R (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L n D) {m 
     have h1 : Nat.card (D ⊓ thompsonJ S : Subgroup G) = 1 :=
       Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left hdvd1 hcop) hdvd2
     exact Subgroup.card_eq_one.1 h1
-  have hmul := card_sup_mul_card_inf hDR
+  have hmul := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hDR
   rw [hDinfR, Subgroup.card_bot, mul_one, hRcard, htwoK] at hmul
   have hKeq : D ⊔ thompsonJ S = L ⊓ M :=
     Subgroup.eq_of_le_of_card_ge (sup_le hDK hRK) (hKcard.trans hmul.symm).le

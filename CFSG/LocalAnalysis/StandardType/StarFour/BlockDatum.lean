@@ -25,13 +25,13 @@ variable {F : Type} [Field F] {P : Type} [CommGroup P] {V : Type} [AddCommGroup 
     (LinearMap.proj i : (∀ j, Fin (fr.m j) → fr.E j) →ₗ[F] (Fin (fr.m i) → fr.E i)) ∘ₗ
     (fr.Φ : V →ₗ[F] (∀ j, Fin (fr.m j) → fr.E j))
 
-private lemma phi_blockIota (fr : SemiFrame F ρ) (i : Fin fr.r) (a : Fin (fr.m i))
+public lemma phi_blockIota (fr : SemiFrame F ρ) (i : Fin fr.r) (a : Fin (fr.m i))
     (t : fr.E i) : fr.Φ (fr.blockIota i a t) = Pi.single i (Pi.single a t) := by
   rw [SemiFrame.blockIota, LinearMap.comp_apply, LinearMap.comp_apply,
     LinearMap.single_apply, LinearMap.single_apply]
   exact fr.Φ.apply_symm_apply _
 
-private lemma blockPi_apply (fr : SemiFrame F ρ) (i : Fin fr.r) (b : Fin (fr.m i)) (v : V) :
+public lemma blockPi_apply (fr : SemiFrame F ρ) (i : Fin fr.r) (b : Fin (fr.m i)) (v : V) :
     fr.blockPi i b v = fr.Φ v i b := by
   rw [SemiFrame.blockPi, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.proj_apply,
     LinearMap.proj_apply]
@@ -83,13 +83,6 @@ private lemma blockDatum_proj_single (fr : SemiFrame F ρ) (i : Fin fr.r)
   rw [Pi.single_eq_of_ne hab.symm]
 
 omit [Module.Finite F V] in
-private lemma blockDatum_iotaPi_zero (fr : SemiFrame F ρ) (i : Fin fr.r)
-    {a b : Fin (fr.m i)} (hab : a ≠ b) :
-    ∀ t, fr.blockPi i b (fr.blockIota i a t) = 0 := by
-  intro t
-  exact SemiFrame.blockPi_blockIota_ne fr i hab t
-
-omit [Module.Finite F V] in
 private lemma datumElt_single_proj_apply (fr : SemiFrame F ρ) (i : Fin fr.r)
     {a b : Fin (fr.m i)} (hab : a ≠ b) (t : fr.E i) (x : Fin (fr.m i) → fr.E i) :
     (datumElt (LinearMap.single (fr.E i) (fun _ : Fin (fr.m i) => fr.E i) a)
@@ -113,7 +106,7 @@ private lemma blockSpecialLinear_datumElt (fr : SemiFrame F ρ) (i : Fin fr.r)
       (datumElt (LinearMap.single (fr.E i) (fun _ : Fin (fr.m i) => fr.E i) a)
         (LinearMap.proj b) (blockDatum_proj_single fr i hab) t) =
       datumElt (fr.blockIota i a) (fr.blockPi i b)
-        (blockDatum_iotaPi_zero fr i hab) t := by
+        (SemiFrame.blockPi_blockIota_ne fr i hab) t := by
   apply SpecialLinearGroup.ext
   intro v
   apply fr.Φ.injective
@@ -129,7 +122,7 @@ private lemma blockSpecialLinear_datumElt (fr : SemiFrame F ρ) (i : Fin fr.r)
 private lemma datumElt_mem_slOnBlock (fr : SemiFrame F ρ) (i : Fin fr.r)
     {a b : Fin (fr.m i)} (hab : a ≠ b) (t : fr.E i) :
     datumElt (fr.blockIota i a) (fr.blockPi i b)
-      (blockDatum_iotaPi_zero fr i hab) t ∈
+      (SemiFrame.blockPi_blockIota_ne fr i hab) t ∈
       fr.slOnBlock i := by
   refine ⟨datumElt (LinearMap.single (fr.E i) (fun _ : Fin (fr.m i) => fr.E i) a)
     (LinearMap.proj b) (blockDatum_proj_single fr i hab) t, fun v => ?_⟩

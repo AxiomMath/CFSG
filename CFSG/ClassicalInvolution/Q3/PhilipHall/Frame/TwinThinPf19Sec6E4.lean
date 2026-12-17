@@ -223,7 +223,7 @@ theorem exists_split_of_twinE4 {Q : Type} [Group Q] (hE4 : E4SplitModel) {R R' :
         exact one_le_multiplicity_of_dvd Nat.card_pos.ne' hdvd
       have hc := h4' (le_antisymm h4 h1)
       have hKb2 : IsPGroup 2 ↥(R.map φ) := hR2.map φ
-      rw [OddQuot.oddCoreOf_eq_bot_of_isPGroup hKb2, bot_inf_eq, le_bot_iff] at hc
+      rw [TL4.E3S3O.oddCoreOf_eq_bot_of_two hKb2, bot_inf_eq, le_bot_iff] at hc
       intro x hx y hy
       have hmem : ⁅x, y⁆ ∈ ⁅R.map φ, conjSub c (R.map φ)⁆ :=
         Subgroup.commutator_mem_commutator hx hy

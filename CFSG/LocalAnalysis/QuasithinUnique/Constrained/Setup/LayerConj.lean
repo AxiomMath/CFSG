@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerPlaneMain
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -53,10 +54,6 @@ theorem gl_inv_apply (x : V ≃ₗ[k] V) (v : V) : x⁻¹ (x v) = v := by
 theorem gl_apply_inv (x : V ≃ₗ[k] V) (v : V) : x (x⁻¹ v) = v := by
   rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
 
-theorem natCard_map_linearEquiv (x : V ≃ₗ[k] V) (U : Submodule k V) :
-    Nat.card ↥(U.map (x : V →ₗ[k] V)) = Nat.card ↥U :=
-  (Nat.card_congr (Submodule.equivMapOfInjective (x : V →ₗ[k] V) x.injective U).toEquiv).symm
-
 theorem fixGL_conjSub (x : V ≃ₗ[k] V) (B : Subgroup (V ≃ₗ[k] V)) :
     fixGL (conjSub x B) = (fixGL B).map (x : V →ₗ[k] V) := by
   ext v
@@ -88,7 +85,7 @@ theorem weight_conjSub (x : V ≃ₗ[k] V) (B : Subgroup (V ≃ₗ[k] V)) :
   congr 1
   show Nat.card ↥(fixGL (conjSub x B)) = Nat.card ↥(fixGL B)
   rw [fixGL_conjSub]
-  exact natCard_map_linearEquiv x (fixGL B)
+  exact natCard_map_equiv x (fixGL B)
 
 theorem commutator_conjSub {N A : Subgroup (V ≃ₗ[k] V)} {x : V ≃ₗ[k] V}
     (hx : x ∈ Subgroup.normalizer (N : Set (V ≃ₗ[k] V))) :
@@ -173,7 +170,7 @@ theorem conj {x : V ≃ₗ[k] V} (hx : x ∈ G) : OddAbelianSetting G N (conjSub
     exact G.mul_mem (G.mul_mem hx h1) (G.inv_mem hx)
   A_elem := by
     have := h.A_elem
-    exact isElementaryAbelian_of_mulEquiv
+    exact Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm
       (show ↥(conjSub x A) ≃* ↥A from
         (A.equivMapOfInjective (MulAut.conj x).toMonoidHom (MulAut.conj x).injective).symm)
       h.A_elem

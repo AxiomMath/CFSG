@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.E111RMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -79,8 +83,8 @@ theorem card_barRad_le_diagK' {n : ℕ} (hA : C ⊔ (A ⊓ Subgroup.normalizer (
     have hx1 : x ∈ A.subgroupOf K := hx.1
     have hx2 : x ∈ Subgroup.centralizer
         (((diagSub S C h.diagComm).subgroupOf K : Subgroup ↥K) : Set ↥K) := hx.2
-    rw [mem_centralizer_subgroupOf_iff hdK] at hx2
-    rw [mem_centralizer_subgroupOf_iff h.diagE_le_diagK]
+    rw [C58.mem_centralizer_subgroupOf_iff' hdK] at hx2
+    rw [C58.mem_centralizer_subgroupOf_iff' h.diagE_le_diagK]
     exact h.inf_centralizer_le ⟨Subgroup.mem_subgroupOf.mp hx1, hx2⟩
   have hδinj := diagHom_injective h.diagComm h.center_trivial
   set ι : ↥S ≃* ↥(diagSub S C h.diagComm) := MonoidHom.ofInjective hδinj with hι
@@ -109,8 +113,8 @@ theorem card_barRad_le_diagK' {n : ℕ} (hA : C ⊔ (A ⊓ Subgroup.normalizer (
       rw [hA]
       exact Subgroup.mem_subgroupOf.mp b.2
     have hUV : A ⊓ Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (C : Set G) :=
-      le_normalizer_of_comm fun x hx y hy => h.comm hx.1 (h.CA hy)
-    obtain ⟨c, hc, u, hu, hbcu⟩ := exists_mul_of_mem_sup hUV hbA
+      CFSG.q_normalizes_of_comm fun x hx y hy => h.comm hx.1 (h.CA hy)
+    obtain ⟨c, hc, u, hu, hbcu⟩ := SBd8.mem_sup_of_le_normalizer hUV hbA
     have hucomm : ∀ c' ∈ C, u * c' = c' * u := fun c' hc' => h.comm hu.1 (h.CA hc')
     have hus : ∀ s : ↥S, u * (s : G) * u⁻¹ ∈ S := fun s =>
       (Subgroup.mem_normalizer_iff.mp hu.2 (s : G)).mp s.2
@@ -187,7 +191,7 @@ theorem exists_member_comp {G : Type} [Group G] [Finite G] {X T : Subgroup G}
       by_contra hc
       push Not at hc
       exact hZ1 ((Subgroup.eq_bot_iff_forall Z).mpr hc)
-    have hZe := isElemAbelian_of_le hA hZA
+    have hZe := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA hZA
     obtain ⟨C, hCZ, hCz, hCzZ⟩ := exists_compl hZe (Subgroup.zpowers_le.mpr hzZ)
     have hidx := relIndex_eq_two hA hZA hZV inf_le_left hzZ hz1 hCZ hCz hCzZ hZVA
     have hset : E2.E22N.E111R.DiagSetting X T A S C :=

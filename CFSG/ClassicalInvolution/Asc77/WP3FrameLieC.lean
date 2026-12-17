@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameLieB
 import CFSG.ClassicalInvolution.Asc77.AscE187B2a
 public import CFSG.ClassicalInvolution.Asc77.WP3L52Main
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,29 +25,17 @@ section Sylow
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem inf_eq_bot_of_isPGroup_of_odd {V N : Subgroup X} (hV : IsPGroup 2 V)
-    (hN : Odd (Nat.card N)) : V ⊓ N = ⊥ := by
-  have h1 : IsPGroup 2 ↥(V ⊓ N) := hV.to_le inf_le_left
-  obtain ⟨k, hk⟩ := h1.exists_card_eq
-  have h2 : Nat.card ↥(V ⊓ N) ∣ Nat.card N := Subgroup.card_dvd_of_le inf_le_right
-  have h3 : Odd (Nat.card ↥(V ⊓ N)) := hN.of_dvd_nat h2
-  rw [hk] at h3
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact (Nat.not_even_iff_odd.mpr h3) (even_iff_two_dvd.mpr (dvd_pow_self 2 hk0))
-  exact Subgroup.eq_bot_of_card_eq _ (by rw [hk, hk0, pow_zero])
-
 theorem isSylow2In_sup_odd {B N : Subgroup X} [N.Normal] (hB : IsPGroup 2 B)
     (hN : Odd (Nat.card N)) : IsSylow2In B (B ⊔ N) := by
   have hcard : ∀ V : Subgroup X, IsPGroup 2 V → Nat.card ↥(V ⊔ N) = Nat.card N * Nat.card V := by
     intro V hV
-    have h := card_sup_mul_card_inf' (A := N) (C := V) (fun v _ => by
+    have h := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (A := N) (C := V) (fun v _ => by
       rw [Subgroup.mem_normalizer_iff]
       intro n
       exact ⟨fun hn => Subgroup.Normal.conj_mem n hn v, fun hn => by
         have := Subgroup.Normal.conj_mem _ hn v⁻¹
         simpa [mul_assoc] using this⟩)
-    rw [inf_comm, inf_eq_bot_of_isPGroup_of_odd hV hN, Subgroup.card_bot, mul_one] at h
+    rw [inf_comm, inf_eq_bot_of_two hV hN, Subgroup.card_bot, mul_one] at h
     exact h
   refine ⟨le_sup_left, hB, fun V' hV'M hV'2 hBV' => ?_⟩
   have hle : V' ⊔ N ≤ B ⊔ N := sup_le hV'M le_sup_right
@@ -62,7 +54,7 @@ theorem exists_normalizing_lift {N : Subgroup X} [N.Normal] (hN : Odd (Nat.card 
         QuotientGroup.mk' N (n * y * n⁻¹) = QuotientGroup.mk' N (n₀ * y * n₀⁻¹) := by
   set B : Subgroup X := Subgroup.closure S with hBdef
   set φ := QuotientGroup.mk' N with hφ
-  have hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := commutes_closure hSab
+  have hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hSab
   have hBsq : ∀ x ∈ B, x * x = 1 := sq_closure hS2 hSab
   have hB2 : IsPGroup 2 B := fun g => ⟨1, Subtype.ext (by simpa [sq] using hBsq g g.2)⟩
   have hP : ∀ b ∈ B, ∃ b' ∈ B, φ (n₀ * b * n₀⁻¹) = φ b' := by
@@ -92,7 +84,7 @@ theorem exists_normalizing_lift {N : Subgroup X} [N.Normal] (hN : Odd (Nat.card 
     Subgroup.card_map_of_injective (MulAut.conj n₀).injective
   have hSylP : IsSylow2In (conjSub n₀ B) (B ⊔ N) :=
     hSylB.of_natCard_le hP2 hPM hcardP.ge
-  obtain ⟨y, hy, hyle⟩ := exists_conj_of_isSylow2In hSylP hSylB.2.1 hSylB.1
+  obtain ⟨y, hy, hyle⟩ := AschTight.Sec7.exists_conj_le_of_isSylow2In hSylP hSylB.2.1 hSylB.1
   have hBy : conjSub y (conjSub n₀ B) = B := by
     have hcard' : Nat.card ↥(conjSub y (conjSub n₀ B)) = Nat.card ↥B :=
       (Subgroup.card_map_of_injective (MulAut.conj y).injective).trans hcardP
@@ -130,7 +122,7 @@ theorem injOn_mk_of_isPGroup_of_odd {N B : Subgroup X} [N.Normal] (hB : IsPGroup
     exact h
   have h2 : a⁻¹ * b ∈ B := B.mul_mem (B.inv_mem ha) hb
   have h3 : a⁻¹ * b ∈ B ⊓ N := ⟨h2, h1⟩
-  rw [inf_eq_bot_of_isPGroup_of_odd hB hN, Subgroup.mem_bot] at h3
+  rw [inf_eq_bot_of_two hB hN, Subgroup.mem_bot] at h3
   exact (inv_mul_eq_one.mp h3)
 
 end Sylow
@@ -145,11 +137,6 @@ theorem mem_center_of_conj_mem {K : Type*} [Group K] {x : K} (ν : K)
       _ = (ν * x * ν⁻¹) * (ν * g * ν⁻¹) := h1
       _ = ν * (x * g) * ν⁻¹ := by group
   exact mul_left_cancel (mul_right_cancel h2)
-
-theorem commutator_eq_one_of_comm {M : Type*} [Group M] {a b : M} (h : a * b = b * a) :
-    a * b * a⁻¹ * b⁻¹ = 1 := by
-  rw [h]
-  group
 
 end ChainFrame
 
@@ -179,7 +166,7 @@ theorem t_ne_z : L.t ≠ z := by
   have hcen := oddQuotMk_central hzC (C.psi C.i₁ r)
   rw [← h1, L.htbar] at hcen
   rw [map_mul, map_mul, map_mul, map_inv, map_inv]
-  exact ChainFrame.commutator_eq_one_of_comm hcen
+  exact comm_rel hcen
 
 theorem z'_ne_z : L.z' ≠ z := by
   intro h
@@ -198,7 +185,7 @@ theorem z'_ne_z : L.z' ≠ z := by
   rw [← h2]
   refine C.psi_ker C.i₁ (MonoidHom.mem_ker.mpr ?_)
   rw [map_mul, map_mul, map_mul, map_inv, map_inv]
-  exact ChainFrame.commutator_eq_one_of_comm hcen
+  exact comm_rel hcen
 
 theorem z'_ne_t : L.z' ≠ L.t := by
   intro h
@@ -250,7 +237,7 @@ theorem hperp : L.K' ∉ KPerp Ω L.J := by
     apply hrc
     refine C.psi_ker C.i₁ (MonoidHom.mem_ker.mpr ?_)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv]
-    exact ChainFrame.commutator_eq_one_of_comm h2
+    exact comm_rel h2
 
 theorem frameData : ChainFrameData Ω C.K L.J L.K' z L.t L.z' where
   mem := C.hK
@@ -322,7 +309,7 @@ theorem exists_swap (ν : (compModel C.D C.i₁).K) (e₁ e₂ : G)
     · rintro ⟨y, hy, hyx⟩
       rwa [← Subtype.ext hyx]
   have hB2 : IsPGroup 2 (Subgroup.closure S) := by
-    have hsq' := ChainFrame.sq_closure hS2 hSab
+    have hsq' := sq_closure hS2 hSab
     exact fun g => ⟨1, Subtype.ext (by simpa [sq] using hsq' g g.2)⟩
   obtain ⟨n₀, hn₀⟩ := QuotientGroup.mk'_surjective N (C.psi C.i₁ ν)
   have hn₀φ : oddQuotMk z n₀ = C.psi C.i₁ ν := hn₀
@@ -422,7 +409,7 @@ theorem toralOnComponent :
     · exact L.hd.comm
     · exact L.hd.comm.symm
     · rfl
-  have hcm := ChainFrame.commutes_closure hpair
+  have hcm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hpair
   refine ⟨Subgroup.closure ({L.τ₁, L.τ₂} : Set (compModel C.D C.i₁).K), hcm, ?_⟩
   intro b hb hbC
   have key : ∀ (b : G) (hb : b ∈ Subgroup.closure ({z, L.t, L.z'} : Set G)),

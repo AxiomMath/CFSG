@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.Lin28CondCaseI
 public import CFSG.RankThree.GF2n.Smith81.Sec220Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,30 +18,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
   {M Q Z B X : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G} {x : G}
-
-omit [Finite G] in
-theorem le_normalizer_of_le_of_abelian {V A C : Subgroup G}
-    (hab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hA : A ≤ V) (hC : C ≤ V) :
-    C ≤ Subgroup.normalizer (A : Set G) := by
-  intro z hz
-  have hzV : z ∈ V := hC hz
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e : z * h * z⁻¹ = h := by
-      rw [hab z hzV h (hA hh), mul_inv_cancel_right]
-    rw [e]
-    exact hh
-  · intro hh
-    have hV : z * h * z⁻¹ ∈ V := hA hh
-    have hc : z⁻¹ * (z * h * z⁻¹) = (z * h * z⁻¹) * z⁻¹ := hab _ (V.inv_mem hzV) _ hV
-    have e : h = z * h * z⁻¹ := by
-      calc h = z⁻¹ * (z * h * z⁻¹) * z := by group
-        _ = (z * h * z⁻¹) * z⁻¹ * z := by rw [hc]
-        _ = z * h * z⁻¹ := by group
-    rw [e]
-    exact hh
 
 omit [Finite G] in
 theorem exists_eq_commutator_of_mem_comm_zpowers {V : Subgroup G} {x : G} (hx2 : x * x = 1)
@@ -85,13 +66,13 @@ theorem hasDimOn_contradiction {V Z C₀ : Subgroup G} {x : G} {k m : ℕ}
     (hcard : Nat.card C₀ = Nat.card Z) (hq : 2 ≤ Nat.card Z) (hkZ : HasDimOn V Z k x)
     (hmC : HasDimOn V C₀ m x) (hkm : k ≤ m) {c : G}
     (hcE : c ∈ ⁅V, Subgroup.zpowers x⁆) (hcC : c ∈ C₀) (hc1 : c ≠ 1) : False := by
-  have hEV : ⁅V, Subgroup.zpowers x⁆ ≤ V := commutator_zpowers_le hxn
+  have hEV : ⁅V, Subgroup.zpowers x⁆ ≤ V := commutator_zpowers_le_self hxn
   unfold HasDimOn at hkZ hmC
   set E : Subgroup G := ⁅V, Subgroup.zpowers x⁆
-  have hP1 := card_sup_mul_card_inf_of_normalizer
-    (A := E) (C := Z) (le_normalizer_of_le_of_abelian hab hEV hZV)
-  have hP2 := card_sup_mul_card_inf_of_normalizer
-    (A := E) (C := C₀) (le_normalizer_of_le_of_abelian hab hEV hCV)
+  have hP1 := GroupTheory.card_sup_mul_card_inf_of_normalizes
+    (A := E) (B := Z) (le_normalizer_of_le_of_abelian hab hEV hZV)
+  have hP2 := GroupTheory.card_sup_mul_card_inf_of_normalizes
+    (A := E) (B := C₀) (le_normalizer_of_le_of_abelian hab hEV hCV)
   rw [hEZ, Subgroup.card_bot, mul_one, hkZ] at hP1
   rw [hmC, hcard, ← hP1] at hP2
   have hRpos : 0 < Nat.card Z ^ (k + 1) := pow_pos (by omega) _
@@ -163,7 +144,7 @@ theorem caseII_comm (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
   have hxn₁ := hN₁ hxL
   have hxn₂ := hN₂ hxL
   obtain ⟨R⟩ := exists_restModel hc hS hn
-  have S₀ := OddSetup.of_linSetup hc hS (p31_of hb hc hS hn)
+  have S₀ := OddSetup.of_linSetup hc hS (p31_modules hb hc hS hn)
   have hII' := (caseII_iff_comm hxZ).mp hII
   refine ⟨?_, ?_, ?_⟩
   · rw [eq_bot_iff]
@@ -182,7 +163,7 @@ theorem caseII_comm (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
     rw [hmem, Tim79.QuadModel.pi_one R.M₀] at h1
     exact (sub_eq_zero.mp h1.symm).symm
   · intro c hc'
-    have hcQ : c ∈ Q := hV₁Q (commutator_zpowers_le hxn₁ hc')
+    have hcQ : c ∈ Q := hV₁Q (commutator_zpowers_le_self hxn₁ hc')
     have hcN : R.M₀.π c ∈ R.Nsp hx := by
       have hmem : c ∈ (⁅Q, Subgroup.zpowers x⁆ ⊔ Z : Subgroup G) :=
         Subgroup.mem_sup_left (Subgroup.commutator_mono hV₁Q le_rfl hc')
@@ -203,7 +184,7 @@ theorem lin28Cond_caseII (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
   have hxn₁ := hN₁ hxL
   have hxn₂ := hN₂ hxL
   obtain ⟨R⟩ := exists_restModel hc hS hn
-  have S₀ := OddSetup.of_linSetup hc hS (p31_of hb hc hS hn)
+  have S₀ := OddSetup.of_linSetup hc hS (p31_modules hb hc hS hn)
   obtain ⟨q', hq'V, hq'T⟩ := R.exists_moved hs hx hxn₁ hxn₂
   have hq'Q : q' ∈ Q := hV₁Q hq'V
   have hcQ : ⁅q', x⁆ ∈ Q := comm_mem_Q H hs.memM hq'Q
@@ -281,7 +262,7 @@ theorem lin28Cond_caseII (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
     exact hZV₁.trans hV₁QB
   have hZconj : IsZConjugate (conjSubgroup g Z) Z :=
     ⟨g⁻¹, by rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]⟩
-  have hp31' := p31_of hb hc' hS' hn
+  have hp31' := p31_modules hb hc' hS' hn
   have hZunion : (Z : Set G) ⊆ (conjSubgroup g V₁ : Set G) ∪ (conjSubgroup g V₂ : Set G) := by
     intro z hz
     by_cases hz1 : z = 1
@@ -300,7 +281,7 @@ theorem lin28Cond_caseII (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
       have h2 : conjSubgroup g V₁ ≤ V₁ :=
         (le_inf h1 (hQ' ▸ h1') : conjSubgroup g V₁ ≤ Q ⊓ QB (conjSubgroup g Z)).trans hQV₁.le
       have h3 : conjSubgroup g V₁ = V₁ :=
-        Subgroup.eq_of_le_of_card_ge h2 (by rw [card_conjSubgroup])
+        Subgroup.eq_of_le_of_card_ge h2 (by rw [Stroth80.natCard_conjSubgroup])
       rw [h3] at hrank
       exact hrank.1
     · have h1 : conjSubgroup g V₂ ≤ Q := hQZ ▸ hmod'.2 hZ2
@@ -308,7 +289,7 @@ theorem lin28Cond_caseII (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
       have h2 : conjSubgroup g V₂ ≤ V₁ :=
         (le_inf h1 (hQ' ▸ h1') : conjSubgroup g V₂ ≤ Q ⊓ QB (conjSubgroup g Z)).trans hQV₁.le
       have h3 : conjSubgroup g V₂ = V₁ :=
-        Subgroup.eq_of_le_of_card_ge h2 (by rw [card_conjSubgroup, hcard₁, hcard₂])
+        Subgroup.eq_of_le_of_card_ge h2 (by rw [Stroth80.natCard_conjSubgroup, hcard₁, hcard₂])
       rw [h3] at hrank
       exact hrank.2
   obtain ⟨k, -, hkn, hk₁, -⟩ := linRankBoundStatement_holds G M Q Z B n V₁ V₂ hc hS x hxL

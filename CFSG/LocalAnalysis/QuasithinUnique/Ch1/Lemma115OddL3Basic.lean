@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115CharTwoTools
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ConfinedInvolution
 public import CFSG.LieType.Steinberg.CentralExt.SUThree
 public import CFSG.Open.StatedAPI
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -17,6 +16,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import Certificates.Certificate113
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -29,12 +29,6 @@ section Generic
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
-theorem statedProj_mk_eq_iff (Hg : Subgroup (GL ι K)) (x y : Hg) :
-    (QuotientGroup.mk x : StatedProj Hg) = QuotientGroup.mk y ↔
-      ∃ u : Kˣ, ((y : GL ι K) : Matrix ι ι K) =
-        ((x : GL ι K) : Matrix ι ι K) * ((u : K) • (1 : Matrix ι ι K)) :=
-  CFSG.Open.StatedAPI.statedProj_mk_eq_iff Hg x y
-
 theorem mem_centralizer_mk_iff (Hg : Subgroup (GL ι K)) (A g : Hg) :
     (QuotientGroup.mk g : StatedProj Hg) ∈
         Subgroup.centralizer ({(QuotientGroup.mk A : StatedProj Hg)} : Set (StatedProj Hg)) ↔
@@ -44,7 +38,7 @@ theorem mem_centralizer_mk_iff (Hg : Subgroup (GL ι K)) (A g : Hg) :
   rw [Subgroup.mem_centralizer_iff]
   simp only [Set.mem_singleton_iff, forall_eq]
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-    statedProj_mk_eq_iff Hg (A * g) (g * A)]
+    Open.StatedAPI.statedProj_mk_eq_iff Hg (A * g) (g * A)]
   simp only [Subgroup.coe_mul, Units.val_mul]
 
 theorem not_charTwo_centralizer_of_component [Finite K] (Hg : Subgroup (GL ι K)) (A : Hg)

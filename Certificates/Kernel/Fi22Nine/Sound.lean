@@ -5,6 +5,10 @@ public import Certificates.Kernel.Fi22Nine.Let
 public import Certificates.Kernel.Sporadic.Fi22.C2064
 public import Certificates.Kernel.Sporadic.Fi22.F1Model
 public import Certificates.Kernel.Sporadic.Fi22.HypWSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.BenesSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -15,42 +19,6 @@ open CFSG.Monster.B.Fischer CFSG.Sporadic.FischerOddCore CFSG.Certificates.Nativ
 open CertificateChecks.KernelSpor.Fi22F2 (gI bT)
 open CFSG.Certificates (finSet)
 open scoped Pointwise
-
-theorem n9And {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true :=
-  (bAnd_iff a b).1 h
-
-theorem n9IfPos {c t e : Bool} (h : bIf(c, t, e) = true) (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem n9IfNeg {c t e : Bool} (h : bIf(c, t, e) = true) (hc : c = false) : e = true := by
-  subst hc
-  exact h
-
-theorem n9Not {b : Bool} (h : Bool.not b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
-theorem n9Blt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.blt_eq ▸ h
-
-theorem n9TBlt {a b : Nat} (h : a < b) : Nat.blt a b = true := Nat.blt_eq ▸ h
-
-theorem n9BeqF {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem n9SB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem n9SN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem n9All {n : Nat} {f : Nat → Bool} (h : ∀ i < n, f i = true) : allN n f = true :=
-  CFSG.KS.Raw.allN_of_forall h
-
-theorem n9BT {t : Nat} (ht : t < 6) : bT t < 3510 := Fi22C3151.bT_lt ht
 
 theorem cG_eq {j : Nat} (hj : j < 9) (y : Fin 3510) :
     cG j y = (fi22CentPerm (19 + j) y : Nat) := by
@@ -69,10 +37,6 @@ theorem pG_eq {j : Nat} (hj : j < 2) (y : Fin 3510) :
   rw [← fi22OrigArrs_get hj, Fi22F1M.orig_eq hj] at h
   exact prep_of_rep h y
 
-theorem pPerm_mem {j : Nat} (hj : j < 2) : fi22GenPerm j ∈ fi22P := by
-  rw [fi22P_eq]
-  exact Subgroup.subset_closure ⟨⟨j, hj⟩, rfl⟩
-
 theorem tS_eq {s : Nat} (hs : s < 9) (y : Fin 3510) :
     tS s y = (fi22TSeed s y : Nat) := by
   have h := rep_fi22TSeed hs
@@ -89,10 +53,6 @@ theorem zO_eq (y : Fin 3510) : zO y = (fi22ExtRep 1 y : Nat) :=
 theorem uO_eq (y : Fin 3510) : uO y = (fi22U y : Nat) :=
   Fi22W.prep_GO y
 
-theorem gI_eq {I : Nat} (hI : I < 131072) (y : Fin 3510) :
-    gI I y = (fi22TProd (Fi22C3151.xF I) y : Nat) :=
-  Fi22C3151.gI_eq hI y
-
 @[expose] noncomputable def wP (G : Nat → Equiv.Perm (Fin 3510)) (i : Nat) :
     Nat → Equiv.Perm (Fin 3510)
   | 0 => 1
@@ -100,7 +60,7 @@ theorem gI_eq {I : Nat} (hI : I < 131072) (y : Fin 3510) :
 
 theorem walk_succ (G : Nat → Nat → Nat) (i n y : Nat) :
     walk G i (n + 1) y = walk G i n (G (wL i n) y) :=
-  n9SN (G (wL i n) y) (fun y => walk G i n y)
+  CFSG.KS.PF.strictN_eqP (G (wL i n) y) (fun y => walk G i n y)
 
 theorem walk_eq {Gn : Nat → Nat → Nat} {G : Nat → Equiv.Perm (Fin 3510)} {B i : Nat}
     (hG : ∀ j < B, ∀ y : Fin 3510, Gn j y = (G j y : Nat)) :
@@ -116,11 +76,11 @@ theorem wP_mem {G : Nat → Equiv.Perm (Fin 3510)} {B i : Nat} {H : Subgroup (Eq
   | n + 1, hl => H.mul_mem (wP_mem hG n fun k hk => hl k (by omega)) (hG _ (hl n (by omega)))
 
 theorem letB_spec {i n B : Nat} (h : letB i n B = true) : ∀ k < n, wL i k < B :=
-  fun k hk => n9Blt (allN_spec h k hk)
+  fun k hk => CFSG.lt_of_blt (allN_spec h k hk)
 
 theorem sepB
     {X Y : Equiv.Perm (Fin 3510)} (hX : X ∈ fi22P) (hY : Y ∈ fi22P)
-    (h : ∀ t (ht : t < 6), (X ⟨bT t, n9BT ht⟩ : Nat) = Y ⟨bT t, n9BT ht⟩) : X = Y := by
+    (h : ∀ t (ht : t < 6), (X ⟨bT t, CertificateChecks.KernelSpor.Fi22C3151.bT_lt ht⟩ : Nat) = Y ⟨bT t, CertificateChecks.KernelSpor.Fi22C3151.bT_lt ht⟩) : X = Y := by
   have e : Y⁻¹ * X = 1 := by
     refine Fi22C3150.sepP (fi22P.mul_mem (fi22P.inv_mem hY) hX) fun r hr hrl => ?_
     rw [Equiv.Perm.mul_apply, Equiv.Perm.inv_eq_iff_eq]
@@ -140,15 +100,15 @@ theorem eqB_eq
     (hf : ∀ y : Fin 3510, f y = (X y : Nat)) (hf' : ∀ y : Fin 3510, f' y = (Y y : Nat))
     (hX : X ∈ fi22P) (hY : Y ∈ fi22P) (h : eqB f f' = true) : X = Y :=
   sepB hX hY fun t ht =>
-    (hf ⟨bT t, n9BT ht⟩).symm.trans
-      ((Nat.eq_of_beq_eq_true (allN_spec h t ht)).trans (hf' ⟨bT t, n9BT ht⟩))
+    (hf ⟨bT t, CertificateChecks.KernelSpor.Fi22C3151.bT_lt ht⟩).symm.trans
+      ((Nat.eq_of_beq_eq_true (allN_spec h t ht)).trans (hf' ⟨bT t, CertificateChecks.KernelSpor.Fi22C3151.bT_lt ht⟩))
 
 theorem eqB_of_eq {f f' : Nat → Nat} {X Y : Equiv.Perm (Fin 3510)}
     (hf : ∀ y : Fin 3510, f y = (X y : Nat)) (hf' : ∀ y : Fin 3510, f' y = (Y y : Nat))
     (h : X = Y) : eqB f f' = true :=
-  n9All fun t ht => by
-    have e1 : f (bT t) = (X ⟨bT t, n9BT ht⟩ : Nat) := hf ⟨bT t, n9BT ht⟩
-    have e2 : f' (bT t) = (Y ⟨bT t, n9BT ht⟩ : Nat) := hf' ⟨bT t, n9BT ht⟩
+  CFSG.KS.Raw.allN_of_forall fun t ht => by
+    have e1 : f (bT t) = (X ⟨bT t, CertificateChecks.KernelSpor.Fi22C3151.bT_lt ht⟩ : Nat) := hf ⟨bT t, CertificateChecks.KernelSpor.Fi22C3151.bT_lt ht⟩
+    have e2 : f' (bT t) = (Y ⟨bT t, CertificateChecks.KernelSpor.Fi22C3151.bT_lt ht⟩ : Nat) := hf' ⟨bT t, CertificateChecks.KernelSpor.Fi22C3151.bT_lt ht⟩
     rw [e1, e2, h]
     exact Nat.beq_refl _
 
@@ -195,24 +155,24 @@ theorem row_parts {k : Nat} (h : rowO o m n X k = true) :
       mapsO o m (oF o 1 k) k (cG (oF o 2 k)) = true ∧ oF o 4 k < 9 ∧
       mapsO o m k k (tS (oF o 4 k)) = false) := by
   unfold rowO at h
-  obtain ⟨hA, h⟩ := n9And h
-  obtain ⟨hB, h⟩ := n9And h
-  obtain ⟨hC, hD⟩ := n9And h
-  refine ⟨fun i hi => n9Blt (allN_spec hA i hi), n9Blt hB, fun hk => ?_, fun hk => ?_,
+  obtain ⟨hA, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hB, h⟩ := CFSG.KC.Benes.andB_true h
+  obtain ⟨hC, hD⟩ := CFSG.KC.Benes.andB_true h
+  refine ⟨fun i hi => CFSG.lt_of_blt (allN_spec hA i hi), CFSG.lt_of_blt hB, fun hk => ?_, fun hk => ?_,
     fun hk => ?_⟩
-  · exact n9Blt (n9IfPos hC (n9TBlt hk))
-  · have hE := n9IfPos hD (by rw [hk]; exact Nat.beq_refl _)
-    obtain ⟨h1, h2⟩ := n9And hE
-    obtain ⟨-, h3⟩ := n9And h2
+  · exact CFSG.lt_of_blt (CFSG.bIf_of hC (CFSG.blt_t hk))
+  · have hE := CFSG.bIf_of hD (by rw [hk]; exact Nat.beq_refl _)
+    obtain ⟨h1, h2⟩ := CFSG.KC.Benes.andB_true hE
+    obtain ⟨-, h3⟩ := CFSG.KC.Benes.andB_true h2
     exact ⟨fun i hi => Nat.eq_of_beq_eq_true (allN_spec h1 i hi), fun s hs => allN_spec h3 s hs⟩
-  · have hF := n9IfNeg hD (n9BeqF hk)
-    simp only [n9SB] at hF
-    obtain ⟨h1, hF⟩ := n9And hF
-    obtain ⟨h2, hF⟩ := n9And hF
-    obtain ⟨h3, hF⟩ := n9And hF
-    obtain ⟨h4, hF⟩ := n9And hF
-    obtain ⟨h5, h6⟩ := n9And hF
-    exact ⟨n9Blt h1, n9Blt h2, n9Blt h3, h4, n9Blt h5, n9Not h6⟩
+  · have hF := CFSG.bIf_f hD (CFSG.nbeqF hk)
+    simp only [CFSG.KS.PF.strictB_eqP] at hF
+    obtain ⟨h1, hF⟩ := CFSG.KC.Benes.andB_true hF
+    obtain ⟨h2, hF⟩ := CFSG.KC.Benes.andB_true hF
+    obtain ⟨h3, hF⟩ := CFSG.KC.Benes.andB_true hF
+    obtain ⟨h4, hF⟩ := CFSG.KC.Benes.andB_true hF
+    obtain ⟨h5, h6⟩ := CFSG.KC.Benes.andB_true hF
+    exact ⟨CFSG.lt_of_blt h1, CFSG.lt_of_blt h2, CFSG.lt_of_blt h3, h4, CFSG.lt_of_blt h5, Bool.eq_false_of_not_eq_true' h6⟩
 
 theorem memO_iff {k y : Nat} : memO o m k y = true ↔ ∃ i < m, oP o m k i = y := by
   unfold memO
@@ -220,7 +180,7 @@ theorem memO_iff {k y : Nat} : memO o m k y = true ↔ ∃ i < m, oP o m k i = y
   · intro h
     by_contra hc
     have hall : allN m (fun i => Bool.not (Nat.beq (oP o m k i) y)) = true :=
-      n9All fun i hi => by rw [n9BeqF fun e => hc ⟨i, hi, e⟩]; rfl
+      CFSG.KS.Raw.allN_of_forall fun i hi => by rw [CFSG.nbeqF fun e => hc ⟨i, hi, e⟩]; rfl
     rw [hall] at h
     exact absurd h (by decide)
   · rintro ⟨i, hi, rfl⟩
@@ -300,7 +260,7 @@ theorem mapsO_of_fix {k : Nat} {f : Nat → Nat} {σ : Equiv.Perm (Fin 3510)} (h
     (hk : rowO o m n X k = true) (hσ : ∀ y : Fin 3510, f y = (σ y : Nat))
     (h : σ • (trF o m k : Set (Fin 3510)) = trF o m k) : mapsO o m k k f = true := by
   have hlt := (pts_facts hm hk).1
-  refine n9All fun i hi => ?_
+  refine CFSG.KS.Raw.allN_of_forall fun i hi => ?_
   rw [memO_iff]
   have hq : (⟨oP o m k i, hlt i hi⟩ : Fin 3510) ∈ trF o m k := (mem_trF hm hk _).2 ⟨i, hi, rfl⟩
   have hσq : σ ⟨oP o m k i, hlt i hi⟩ ∈ (trF o m k : Set (Fin 3510)) := by
@@ -460,7 +420,7 @@ end Orbit
 
 theorem tProd_eq_gI (x : Fin 1024 × Fin 32 × Fin 4) (y : Fin 3510) :
     gI (Fi22C3151.iX x) y = (fi22TProd x y : Nat) := by
-  rw [gI_eq (Fi22C3151.iX_lt x), Fi22C3151.xF_iX]
+  rw [Fi22C3151.gI_eq (Fi22C3151.iX_lt x), Fi22C3151.xF_iX]
 
 theorem centK_of {I : Nat} (hI : I < 131072) : centK I = true := by
   have hq : I / 4096 < 32 := by omega
@@ -483,13 +443,13 @@ private theorem center_hB (x : Fin 1024 × Fin 32 × Fin 4)
     centB (Fi22C3151.iX x) = true := by
   have hgI := tProd_eq_gI x
   unfold centB
-  refine n9All fun s hs => n9All fun u hu => ?_
-  have e := perm_comm_apply (hc _ (tSeed_mem hs)) ⟨bT u, n9BT hu⟩
+  refine CFSG.KS.Raw.allN_of_forall fun s hs => CFSG.KS.Raw.allN_of_forall fun u hu => ?_
+  have e := perm_comm_apply (hc _ (tSeed_mem hs)) ⟨bT u, CertificateChecks.KernelSpor.Fi22C3151.bT_lt hu⟩
   unfold commB
-  have e1 : tS s (bT u) = (fi22TSeed s ⟨bT u, n9BT hu⟩ : Nat) :=
-    tS_eq hs ⟨bT u, n9BT hu⟩
-  have e2 : gI (Fi22C3151.iX x) (bT u) = (fi22TProd x ⟨bT u, n9BT hu⟩ : Nat) :=
-    hgI ⟨bT u, n9BT hu⟩
+  have e1 : tS s (bT u) = (fi22TSeed s ⟨bT u, CertificateChecks.KernelSpor.Fi22C3151.bT_lt hu⟩ : Nat) :=
+    tS_eq hs ⟨bT u, CertificateChecks.KernelSpor.Fi22C3151.bT_lt hu⟩
+  have e2 : gI (Fi22C3151.iX x) (bT u) = (fi22TProd x ⟨bT u, CertificateChecks.KernelSpor.Fi22C3151.bT_lt hu⟩ : Nat) :=
+    hgI ⟨bT u, CertificateChecks.KernelSpor.Fi22C3151.bT_lt hu⟩
   rw [e1, hgI, e2, tS_eq hs, e]
   exact Nat.beq_refl _
 
@@ -501,22 +461,22 @@ private theorem center_tail (x : Fin 1024 × Fin 32 × Fin 4) (hz : fi22ExtRep 1
   have hgI := tProd_eq_gI x
   have hP : fi22TProd x ∈ fi22P := fi22OuterT_le (fi22TProd_mem x)
   cases e : allN 6 fun u => Nat.beq (gI (Fi22C3151.iX x) (bT u)) (bT u)
-  · have h2 := n9IfNeg hO e
+  · have h2 := CFSG.bIf_f hO e
     right
     refine sepB hP hz fun u hu => ?_
     have h3 := Nat.eq_of_beq_eq_true (allN_spec h2 u hu)
-    have e2 : gI (Fi22C3151.iX x) (bT u) = (fi22TProd x ⟨bT u, n9BT hu⟩ : Nat) :=
-      hgI ⟨bT u, n9BT hu⟩
-    have e3 : pg 12 (mask 12) zP (bT u) = (fi22ExtRep 1 ⟨bT u, n9BT hu⟩ : Nat) := by
+    have e2 : gI (Fi22C3151.iX x) (bT u) = (fi22TProd x ⟨bT u, CertificateChecks.KernelSpor.Fi22C3151.bT_lt hu⟩ : Nat) :=
+      hgI ⟨bT u, CertificateChecks.KernelSpor.Fi22C3151.bT_lt hu⟩
+    have e3 : pg 12 (mask 12) zP (bT u) = (fi22ExtRep 1 ⟨bT u, CertificateChecks.KernelSpor.Fi22C3151.bT_lt hu⟩ : Nat) := by
       rw [← zO]
-      exact zO_eq ⟨bT u, n9BT hu⟩
+      exact zO_eq ⟨bT u, CertificateChecks.KernelSpor.Fi22C3151.bT_lt hu⟩
     rw [e2, e3] at h3
     exact h3
   · left
     refine sepB hP fi22P.one_mem fun u hu => ?_
     have h3 := Nat.eq_of_beq_eq_true (allN_spec e u hu)
-    have e2 : gI (Fi22C3151.iX x) (bT u) = (fi22TProd x ⟨bT u, n9BT hu⟩ : Nat) :=
-      hgI ⟨bT u, n9BT hu⟩
+    have e2 : gI (Fi22C3151.iX x) (bT u) = (fi22TProd x ⟨bT u, CertificateChecks.KernelSpor.Fi22C3151.bT_lt hu⟩ : Nat) :=
+      hgI ⟨bT u, CertificateChecks.KernelSpor.Fi22C3151.bT_lt hu⟩
     rw [e2] at h3
     exact h3
 
@@ -525,7 +485,7 @@ private theorem center_x (x : Fin 1024 × Fin 32 × Fin 4)
     fi22TProd x = 1 ∨ fi22TProd x = fi22ExtRep 1 := by
   have hK := centK_of (Fi22C3151.iX_lt x)
   rw [centK, centKz] at hK
-  exact center_tail x hz (n9IfPos hK (center_hB x hc))
+  exact center_tail x hz (CFSG.bIf_of hK (center_hB x hc))
 
 theorem center_eq
     {t : Equiv.Perm (Fin 3510)} (ht : t ∈ fi22OuterT)

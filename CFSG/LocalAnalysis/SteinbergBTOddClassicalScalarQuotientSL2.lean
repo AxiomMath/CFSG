@@ -9,6 +9,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryTwoEndpoint
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBConjugation
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -34,39 +41,6 @@ theorem mem_center_iff_of_card_center_eq_two (h2 : Nat.card (center G) = 2) {z :
   · rintro (rfl | rfl)
     · exact one_mem _
     · exact hz
-
-theorem mulEquiv_mem_center_iff (e : G ≃* H) (g : G) : e g ∈ center H ↔ g ∈ center G := by
-  simp only [mem_center_iff]
-  constructor
-  · intro h x
-    apply e.injective
-    rw [map_mul, map_mul, h]
-  · intro h y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, h]
-
-theorem map_center_mulEquiv (e : G ≃* H) : (center G).map (e : G →* H) = center H := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [mem_map]
-  constructor
-  · rintro ⟨x', hx', hxx'⟩
-    rw [← hxx']
-    exact (mulEquiv_mem_center_iff e x').2 hx'
-  · intro hx
-    exact ⟨x, (mulEquiv_mem_center_iff e x).1 hx, rfl⟩
-
-theorem card_center_mulEquiv (e : G ≃* H) : Nat.card (center G) = Nat.card (center H) := by
-  refine Nat.card_congr (e.toEquiv.subtypeEquiv fun g => ?_)
-  exact (mulEquiv_mem_center_iff e g).symm
-
-theorem mk_mem_center {A : Subgroup G} [A.Normal] {z : G} (hz : z ∈ center G) :
-    (z : G ⧸ A) ∈ center (G ⧸ A) := by
-  rw [mem_center_iff]
-  intro y
-  induction y using QuotientGroup.induction_on with
-  | H g =>
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, (mem_center_iff.1 hz g)]
 
 theorem isEmpty_mulEquiv_SL2_of_orderOf_eq_four {x : G} (hx : orderOf x = 4) (K : Type*)
     [Field K] (h2 : (2 : K) = 0) : IsEmpty (G ≃* SpecialLinearGroup (Fin 2) K) :=
@@ -164,26 +138,12 @@ theorem upperHom_injective (K : Type*) [Field K] : Function.Injective (upperHom 
   rw [coe_upperSL, coe_upperSL] at h1
   exact Multiplicative.toAdd.injective (by simpa using h1)
 
-theorem isElementaryAbelian_of_mulEquiv {G H : Type*} [Group G] [Group H] {p : ℕ}
-    (e : G ≃* H) [IsElementaryAbelian p H] : IsElementaryAbelian p G :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e.symm inferInstance
-
 theorem isElementaryAbelian_multiplicative (K : Type*) [Field K] (h2 : (2 : K) = 0) :
     IsElementaryAbelian 2 (Multiplicative K) :=
   { toIsMulCommutative := ⟨⟨fun a b => mul_comm a b⟩⟩
     exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun a => by
       apply Multiplicative.toAdd.injective
       rw [toAdd_pow, toAdd_one, two_nsmul, ← two_mul, h2, zero_mul] }
-
-theorem two_ne_zero_of_odd_card {k : Type*} [Field k] [Finite k] (hk : Odd (Nat.card k)) :
-    (2 : k) ≠ 0 := by
-  intro h
-  have : CharP k 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h
-  have := Fintype.ofFinite k
-  have hmod := FiniteField.even_card_iff_char_two.1 (ringChar.eq k 2)
-  rw [← Nat.card_eq_fintype_card] at hmod
-  have := Nat.odd_iff.1 hk
-  omega
 
 open CFSG.ComponentClassification.OutcomeLocal in
 theorem sl2_odd_scalar_quotient_core {L : Type*} [Group L] {k : Type} [Field k] [Finite k]
@@ -196,19 +156,19 @@ theorem sl2_odd_scalar_quotient_core {L : Type*} [Group L] {k : Type} [Field k] 
       (by omega) hK
   have h2K : (2 : K) = 0 := CharTwo.two_eq_zero
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
-  have h2k : (2 : k) ≠ 0 := two_ne_zero_of_odd_card hk
+  have h2k : (2 : k) ≠ 0 := nb_two_ne_zero_of_odd_card hk
   have hcA : center L ≤ A := by
     intro z hz
-    have h1 := (mulEquiv_mem_center_iff φ _).2 (mk_mem_center (A := A) hz)
+    have h1 := (mem_center_iff_equiv φ _).2 (mk_mem_center_of_mem_center (A := A) hz)
     rw [center_SL2_eq_bot_of_two_eq_zero K h2K, mem_bot, MulEquiv.map_eq_one_iff] at h1
     exact (QuotientGroup.eq_one_iff z).1 h1
   have hAc : A = center L := le_antisymm hA hcA
   have hcard2 : Nat.card (center L) = 2 := by
-    rw [card_center_mulEquiv e, card_center_SL2 h2k]
+    rw [card_center_congr e, card_center_SL2 h2k]
   let ψ : SpecialLinearGroup (Fin 2) K ≃* StatedProj (StatedSL 2 k) :=
     ((φ.symm.trans (QuotientGroup.quotientMulEquivOfEq hAc)).trans
       (QuotientGroup.congr (center L) (center (SpecialLinearGroup (Fin 2) k)) e
-        (map_center_mulEquiv e))).trans (projectiveSpecialLinearGroupEquivStatedProj 2 k)
+        (center_map_mulEquiv_k324 e))).trans (projectiveSpecialLinearGroupEquivStatedProj 2 k)
   let ι : Multiplicative K →* StatedProj (StatedSL 2 k) := ψ.toMonoidHom.comp (upperHom K)
   have hι : Function.Injective ι := ψ.injective.comp (upperHom_injective K)
   let eU : Multiplicative K ≃* ι.range := MonoidHom.ofInjective hι
@@ -216,7 +176,7 @@ theorem sl2_odd_scalar_quotient_core {L : Type*} [Group L] {k : Type} [Field k] 
     QuotientGroup.quotientBot.trans eU.symm
   have := isElementaryAbelian_multiplicative K h2K
   have hEA : IsElementaryAbelian 2 (ι.range ⧸ (⊥ : Subgroup ι.range)) :=
-    isElementaryAbelian_of_mulEquiv eQ
+    GorensteinLyons.SteinbergCH.isElementaryAbelian_of_mulEquiv eQ
   have hle := (odd_projective_linear_two_elementary_two_sections hk).2.2.1 ι.range ⊥ hEA
   rw [Nat.card_congr eQ.toEquiv, Nat.card_congr Multiplicative.toAdd, hK] at hle
   have hn2 : n = 2 := by
@@ -382,7 +342,7 @@ theorem basisMatrixEquiv_apply_self_of_smul {ι : Type*} [Fintype ι] [Decidable
     (CFSG.ComponentClassification.CatalogueBAlternatingIsometry.basisMatrixEquiv b g).val i i =
       c := by
   rw [CFSG.ComponentClassification.CatalogueBAlternatingIsometry.basisMatrixEquiv_val,
-    LinearMap.toMatrix_apply, LinearEquiv.coe_coe, hg, map_smul, Finsupp.smul_apply,
+    LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, hg, map_smul, smul_apply,
     b.repr_self, Finsupp.single_eq_same, smul_eq_mul, mul_one]
 
 theorem orderOf_four_of_basisMatrix (ι' : L →* (V ≃ₗ[K] V)) {ι : Type*} [Fintype ι]
@@ -398,7 +358,7 @@ theorem orderOf_four_of_basisMatrix (ι' : L →* (V ≃ₗ[K] V)) {ι : Type*} 
     rw [basisMatrixEquiv_apply_self_of_smul b _ c hc i,
       basisMatrixEquiv_apply_self_of_smul b _ c hc j])
   have hg2 : g ^ 2 ≠ 1 := fun h => hns ⟨1, fun v => by rw [h, map_one, one_smul]; rfl⟩
-  exact ⟨SteinbergCD.orderOf_eq_four hg4 hg2, hns,
+  exact ⟨OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hg4 hg2, hns,
     fun A _ hA => SteinbergCD.orderOf_mk_eq_four hg4 fun hmem => hns (hA _ hmem)⟩
 
 theorem ne_one_of_forall_neg (ι : L →* (V ≃ₗ[K] V)) (h2 : (2 : K) ≠ 0) [Nontrivial V] {z : L}
@@ -456,7 +416,7 @@ theorem linear_exists_orderOf_eq_four {k : Type*} [Field k] (h2 : (2 : k) ≠ 0)
     simp only [scalar_apply, diagonal_apply_eq] at h1 h3
     apply h2
     linear_combination h3 - h1
-  exact ⟨g, SteinbergCD.orderOf_eq_four hg4 fun h => hnot (h ▸ one_mem _), hnot,
+  exact ⟨g, OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hg4 fun h => hnot (h ▸ one_mem _), hnot,
     fun A _ hA => SteinbergCD.orderOf_mk_eq_four hg4 fun h => hnot (hA h)⟩
 
 theorem linear_scalar_quotient_SL2 {k : Type} [Field k] [Finite k] (hk : Odd (Nat.card k))
@@ -465,7 +425,7 @@ theorem linear_scalar_quotient_SL2 {k : Type} [Field k] [Finite k] (hk : Odd (Na
     (φ : SpecialLinearGroup (Fin d) k ⧸ A ≃* SpecialLinearGroup (Fin 2) K) :
     n = 2 ∧ Nat.card k = 5 ∧ d = 2 ∧ A = LinearFlag.scalars d k ∧ Nat.card A = 2 ∧
       ∀ g, g ∈ A ↔ (g : Matrix (Fin d) (Fin d) k) = 1 ∨ (g : Matrix (Fin d) (Fin d) k) = -1 := by
-  have h2k := two_ne_zero_of_odd_card hk
+  have h2k := nb_two_ne_zero_of_odd_card hk
   have hd2 : d = 2 := by
     by_contra hne
     obtain ⟨g, -, -, hg⟩ := linear_exists_orderOf_eq_four h2k (show 3 ≤ d by omega)
@@ -659,7 +619,7 @@ theorem symplectic_scalar_quotient_SL2 {k : Type} [Field k] [Finite k] (hk : Odd
     n = 2 ∧ Nat.card k = 5 ∧ r = 1 ∧ Nat.card A = 2 ∧
       (∀ g, g ∈ A ↔ (∀ v, (g : V ≃ₗ[k] V) v = v) ∨ ∀ v, (g : V ≃ₗ[k] V) v = -v) ∧
       ∀ g : isometryGroup B, (∃ c : k, ∀ v, (g : V ≃ₗ[k] V) v = c • v) → g ∈ A := by
-  have h2 := two_ne_zero_of_odd_card hk
+  have h2 := nb_two_ne_zero_of_odd_card hk
   have hr1 : r = 1 := by
     by_contra hne
     obtain ⟨g, -, -, hg⟩ := symplectic_exists_orderOf_eq_four h2 B hB hnd (show 2 ≤ r by omega)
@@ -745,10 +705,10 @@ theorem odd_classical_scalar_quotients_even_SL2_small_exception {n : ℕ} (hn : 
       unitary_scalar_quotient_SL2 hp hf hE h hsym hnd hdim hn K hK A hA φ,
     fun k _ _ hk V _ _ _ B hB hnd r hr hdim A _ hA ⟨φ⟩ =>
       symplectic_scalar_quotient_SL2 hk B hB hnd hr hdim hn K hK A hA φ,
-    fun k _ _ hk d hd => linear_exists_orderOf_eq_four (two_ne_zero_of_odd_card hk) hd,
+    fun k _ _ hk d hd => linear_exists_orderOf_eq_four (nb_two_ne_zero_of_odd_card hk) hd,
     fun p f _ hp E _ _ hE V _ _ _ h hsym hnd hd =>
       unitary_exists_orderOf_eq_four hp hE h hsym hnd hd,
     fun k _ _ hk V _ _ _ B hB hnd r hr hdim =>
-      symplectic_exists_orderOf_eq_four (two_ne_zero_of_odd_card hk) B hB hnd hr hdim⟩
+      symplectic_exists_orderOf_eq_four (nb_two_ne_zero_of_odd_card hk) B hB hnd hr hdim⟩
 
 end CFSG.LocalAnalysis.SteinbergBT

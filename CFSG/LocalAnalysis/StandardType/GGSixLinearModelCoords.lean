@@ -105,7 +105,7 @@ theorem isCycle_of_isPermOf [CharP F 2] {p : ℕ} (hp : p.Prime) (hmp : m + 1 = 
     (hBs : rootTorus p ψ = Bs) {z : G} (hzC : z ∉ Subgroup.centralizer (Bs : Set G))
     (hzp : z ^ p = 1) {A : GL (Fin (m + 1)) F} (hA : (z, A) ∈ LinFusion.ggInducedPairs ψ)
     {π : Equiv.Perm (Fin (m + 1))} (hπ : IsPermOf (A : Matrix (Fin (m + 1)) (Fin (m + 1)) F) π) :
-    π.IsCycle ∧ π.support = Finset.univ ∧ π ^ p = 1 := by
+    π.IsCycle ∧ π.supportFinset = Finset.univ ∧ π ^ p = 1 := by
   have : Fact p.Prime := ⟨hp⟩
   have hπ1 : π ≠ 1 := by
     rintro rfl
@@ -149,12 +149,12 @@ theorem cycleIdx_succ {p : ℕ} [Fact p.Prime] {π : Equiv.Perm (Fin (m + 1))} (
   rw [h, pow_succ', Equiv.Perm.mul_apply]
 
 theorem cycleIdx_bijective {p : ℕ} [Fact p.Prime] (hmp : m + 1 = p)
-    {π : Equiv.Perm (Fin (m + 1))} (hcyc : π.IsCycle) (hsupp : π.support = Finset.univ)
+    {π : Equiv.Perm (Fin (m + 1))} (hcyc : π.IsCycle) (hsupp : π.supportFinset = Finset.univ)
     (hπp : π ^ p = 1) : Function.Bijective (cycleIdx (p := p) π) := by
   have hsurj : Function.Surjective (cycleIdx (p := p) π) := by
     intro y
-    have h0 : π 0 ≠ 0 := Equiv.Perm.mem_support.mp (by rw [hsupp]; exact Finset.mem_univ _)
-    have hy : π y ≠ y := Equiv.Perm.mem_support.mp (by rw [hsupp]; exact Finset.mem_univ _)
+    have h0 : π 0 ≠ 0 := Equiv.Perm.mem_supportFinset_iff.mp (by rw [hsupp]; exact Finset.mem_univ _)
+    have hy : π y ≠ y := Equiv.Perm.mem_supportFinset_iff.mp (by rw [hsupp]; exact Finset.mem_univ _)
     obtain ⟨i, hi⟩ := hcyc.exists_pow_eq h0 hy
     refine ⟨(i : ZMod p), ?_⟩
     unfold cycleIdx
@@ -174,7 +174,7 @@ end LinModel
     ∀ (z : G) (A : GL (Fin (m + 1)) (GaloisField 2 f)) (π : Equiv.Perm (Fin (m + 1))),
       (z, A) ∈ LinFusion.ggInducedPairs ψ →
       LinModel.IsPermOf (A : Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 f)) π →
-      π.IsCycle → π.support = Finset.univ →
+      π.IsCycle → π.supportFinset = Finset.univ →
       ∀ g ∈ Subgroup.normalizer (ψ.range : Set G), ∀ d : Fin (m + 1) → (GaloisField 2 f)ˣ,
         (g⁻¹ * z * g, InnerDiagA.diagGL d) ∈ LinFusion.ggInducedPairs ψ → Function.Injective d
 

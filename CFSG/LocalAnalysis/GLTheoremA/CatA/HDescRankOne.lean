@@ -62,7 +62,7 @@ theorem sLevel_rankOne {p : ℕ} (hp : p.Prime) (hZ : Subgroup.center S = ⊥)
     Nat.card A = p ^ 2 ∧ ∃ α ∈ A, α ≠ 1 ∧ GLAPLayer p (fixSubgroup α) ≠ ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   have hcjinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot hZ
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   obtain ⟨hel, hcardE⟩ := inner_part_elemAbelian hZ hA
   have hEN : A.comap (MulAut.conj : S →* MulAut S) ≤ Subgroup.normalizer (T : Set S) :=
     fun s hs => mem_normalizer_of_conj_stable hAT hs
@@ -95,7 +95,7 @@ theorem sLevel_rankOne {p : ℕ} (hp : p.Prime) (hZ : Subgroup.center S = ⊥)
   have hsord : orderOf s = p := orderOf_eq_prime hsp hs1
   have hsfix : ∀ α ∈ A, α s = s := by
     intro α hα
-    have hcomm : α * MulAut.conj s = MulAut.conj s * α := isElemAbelian_commute hA hα hxA
+    have hcomm : α * MulAut.conj s = MulAut.conj s * α := RankThreeUC.S15.tiPair_comm hA hα hxA
     apply hcjinj
     have h5 : MulAut.conj (α s) = α * MulAut.conj s * α⁻¹ := by
       ext y

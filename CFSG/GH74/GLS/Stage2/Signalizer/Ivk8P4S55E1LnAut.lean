@@ -173,7 +173,7 @@ theorem pow_eq_one_of_fix_tvec [Finite K] {r : ℕ} [Fact r.Prime] [CharP K r] (
       apply Matrix.toLin'.injective
       apply LinearMap.ext
       intro x
-      rw [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, hD0 _ (hDW x), map_zero,
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, hD0 _ (hDW x), map_zero,
         LinearMap.zero_apply]
     have hDr : D ^ r = 0 := by
       have hr2 : 2 ≤ r := (Fact.out : r.Prime).two_le

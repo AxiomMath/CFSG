@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08TestCert
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08SgnLin
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -70,10 +71,6 @@ theorem sgnFlip_eq_letLin (i : Fin r) : sgnFlip i = letLin (sgnFlipL i) := by
       !(decide (canonA r k l d ⬝ᵥ canonC r k g = 2) && movesB (xLast r) (canonC r k g) (canonA r k l d))
         || decide ((canonC r k g, canonA r k l d) ∈ pats.map Prod.fst)
 
-theorem zmod3_mem_list (t : ZMod 3) : t ∈ ([0, 1, 2] : List (ZMod 3)) := by
-  revert t
-  decide
-
 theorem movesB_of_conj {x : Vn n} {u w : Vn n ≃ₗ[ZMod 3] Vn n} (hwx : w x = x)
     (hux : ¬ FixesLine x u) {c a : Vn n} (h : a ⬝ᵥ c = 2) (hconj : w * u * w⁻¹ = refl c a h) :
     movesB x c a = true := by
@@ -116,8 +113,8 @@ theorem TestHyp.bframe_cover (hT : TestHyp W (xLast r) A M)
   obtain ⟨w, hw, k, l, g, d, h, -, hkr, hwx, hconj⟩ := hT.exists_canonical_B hW hWs hWf hu huR hux
   have hmv := movesB_of_conj hwx hux h hconj
   have hc := List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp
-    hcov k (List.mem_range.mpr (by omega))) l (zmod3_mem_list l)) g (zmod3_mem_list g)) d
-    (zmod3_mem_list d)
+    hcov k (List.mem_range.mpr (by omega))) l (mem_zmod3 l)) g (mem_zmod3 g)) d
+    (mem_zmod3 d)
   rw [show decide (canonA r k l d ⬝ᵥ canonC r k g = 2) = true from decide_eq_true h, hmv,
     Bool.and_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at hc
   obtain ⟨p, hp, hpeq⟩ := List.mem_map.mp hc
@@ -204,14 +201,14 @@ theorem TestHyp.dframe_cover (hr : 3 ≤ r) (hT : TestHyp W (xLast r) A M)
   rcases hcase with ⟨l, g, d, h, hconj⟩ | ⟨-, l, g, d, h, hconj⟩
   · have hmv := movesB_of_conj hwx hux h hconj
     have hc := List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp
-      hcovB k (List.mem_range.mpr (by omega))) l (zmod3_mem_list l)) g (zmod3_mem_list g)) d
-      (zmod3_mem_list d)
+      hcovB k (List.mem_range.mpr (by omega))) l (mem_zmod3 l)) g (mem_zmod3 g)) d
+      (mem_zmod3 d)
     rw [show decide (canonA r k l d ⬝ᵥ canonC r k g = 2) = true from decide_eq_true h, hmv,
       Bool.and_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at hc
     exact key _ _ h hconj hc
   · have hmv := movesB_of_conj hwx hux h hconj
     have hc := List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp hcovD l
-      (zmod3_mem_list l)) g (zmod3_mem_list g)) d (zmod3_mem_list d)
+      (mem_zmod3 l)) g (mem_zmod3 g)) d (mem_zmod3 d)
     rw [show decide (canonAD r l d ⬝ᵥ canonD r g = 2) = true from decide_eq_true h, hmv,
       Bool.and_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at hc
     exact key _ _ h hconj hc

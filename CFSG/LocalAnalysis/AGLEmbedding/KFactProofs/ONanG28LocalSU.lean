@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28SUInput
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28SUGroup
-public import Certificates.Certificate9559
+import Certificates.Kernel.CertF8.Glue9559
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28SUCheck
 
 set_option linter.unusedSectionVars false
 
@@ -42,7 +43,7 @@ theorem zE_mem_VX' : zE M ∈ VX M := by
 end SU
 
 theorem su_struct (_hK : Nat.card K = 8) (h : SUHyp M) : SUStruct M := by
-  obtain ⟨hP, hPi, hZ, hgens, htr⟩ : suOK := Certificates.certificate9559
+  obtain ⟨hP, hPi, hZ, hgens, htr⟩ : suOK := Certificates.Kernel.CertF8.suOK9559
   have : Finite ↥(adjointGroup .G2 K) := Subtype.finite
   have hρh : ∀ k : Fin 7, M.rho (hElt M k) = decode (wordCode suW[k.val]!) := by
     intro k
@@ -79,7 +80,7 @@ theorem su_struct (_hK : Nat.card K = 8) (h : SUHyp M) : SUStruct M := by
     rw [hΘ zv, blockMat_omegaMat]
     exact hρz
   have hQ : CFSG.IsQuasisimple ↥(VX M) :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv Θ.symm su_quasi.1
+    LocalCores.isQuasisimple_of_mulEquiv Θ.symm su_quasi.1
   have hcen : Subgroup.center ↥(VX M) ≤ Subgroup.zpowers zv := center_le_zpowers Θ zv hz
   have hzp : ∀ w : ↥(VX M), w ∈ Subgroup.zpowers zv → (w : adjointGroup .G2 K) ∈
       Subgroup.zpowers (zE M) := by
@@ -94,7 +95,7 @@ theorem su_struct (_hK : Nat.card K = 8) (h : SUHyp M) : SUStruct M := by
     intro W hWV hVW
     have hn : (W.subgroupOf (VX M)).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hWV).2 hVW
-    rcases normal_le_center_or_eq_top hQ (W.subgroupOf (VX M)) with hc | ht
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ (W.subgroupOf (VX M)) with hc | ht
     · right
       left
       intro w hw

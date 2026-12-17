@@ -11,19 +11,16 @@ open scoped Pointwise symmDiff
 
 variable {Γ : Subgroup S24} {hΓ : Γ ≤ AutPerm}
 
-theorem W11_inv (w : W11) : w⁻¹ = w :=
-  inv_eq_of_mul_eq_one_right (W11_mul_self w)
-
 theorem IsRightCocycle.map_one {D : ↥Γ → W11} (hD : IsRightCocycle Γ hΓ D) : D 1 = 1 := by
   have h := hD 1 1
-  rw [mul_one, _root_.map_one (rho11 Γ hΓ), inv_one, MulAut.one_apply, W11_mul_self] at h
+  rw [mul_one, _root_.map_one (rho11 Γ hΓ), inv_one, MulAut.one_apply, EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self] at h
   exact h
 
 theorem IsRightCocycle.map_inv {D : ↥Γ → W11} (hD : IsRightCocycle Γ hΓ D) (s : ↥Γ) :
     D s⁻¹ = rho11 Γ hΓ s (D s) := by
   have h := hD s s⁻¹
   rw [mul_inv_cancel, hD.map_one, _root_.map_inv (rho11 Γ hΓ), inv_inv] at h
-  rw [eq_inv_of_mul_eq_one_right h.symm, W11_inv]
+  rw [eq_inv_of_mul_eq_one_right h.symm, W11_inv_eq_self]
 
 theorem IsRightCocycle.mul {D F : ↥Γ → W11} (hD : IsRightCocycle Γ hΓ D)
     (hF : IsRightCocycle Γ hΓ F) : IsRightCocycle Γ hΓ (fun s => D s * F s) := by
@@ -35,8 +32,8 @@ theorem isRightCocycle_coboundary (w : W11) : IsRightCocycle Γ hΓ (coboundary 
   intro s t
   have hst : (rho11 Γ hΓ (s * t))⁻¹ w = (rho11 Γ hΓ t)⁻¹ ((rho11 Γ hΓ s)⁻¹ w) := by
     rw [map_mul, mul_inv_rev, MulAut.mul_apply]
-  simp only [coboundary, W11_inv]
-  rw [hst, map_mul, mul_assoc, ← mul_assoc ((rho11 Γ hΓ t)⁻¹ w), W11_mul_self, one_mul]
+  simp only [coboundary, W11_inv_eq_self]
+  rw [hst, map_mul, mul_assoc, ← mul_assoc ((rho11 Γ hΓ t)⁻¹ w), EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self, one_mul]
 
 theorem isRightCocycle_char (χ : ↥Γ →* Multiplicative (ZMod 2)) {w : W11}
     (hw : ∀ s, rho11 Γ hΓ s w = w) :
@@ -50,7 +47,7 @@ theorem isRightCocycle_char (χ : ↥Γ →* Multiplicative (ZMod 2)) {w : W11}
   · simp [hs, ht]
   · simp [hs, ht]
   · simp [hs, ht, hw']
-  · simp [hs, ht, h2 _ _ hs ht, hw', W11_mul_self]
+  · simp [hs, ht, h2 _ _ hs ht, hw', EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self]
 
 theorem eY_symmDiff (S T : Finset (Fin 24)) : eY (S ∆ T) = eY S * eY T := by
   apply Multiplicative.toAdd.injective

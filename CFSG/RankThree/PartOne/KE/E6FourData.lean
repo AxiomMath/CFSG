@@ -135,7 +135,7 @@ theorem e6_four_perx (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Pri
       hPnorm hPcent hx c hcS hkerZ
   have hkd := e6Four_kernel_of_fixed Fr hFr hp hp3 hΦ hb hap hb1
   have hrootneg : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   rcases hkd with hA | ⟨v, hSeq, hunit⟩
   ·
     have hspan : rootSpan .E6 L (rootCharKernel b) = ⊥ := by

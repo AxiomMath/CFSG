@@ -42,6 +42,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -58,12 +60,6 @@ theorem eq_zero_of_rel {g e e' : K} (h : g * e' = e * g) (hne : e' ≠ e) : g = 
 theorem eq_of_rel {g e e' : K} (h : g * e' = e * g) (hg : g ≠ 0) : e' = e := by
   have h1 : g * (e' - e) = 0 := by linear_combination h
   exact sub_eq_zero.mp ((mul_eq_zero.mp h1).resolve_left hg)
-
-theorem det_blockDiag4 (a b c d e f g h : K) :
-    (!![a, b, 0, 0; c, d, 0, 0; 0, 0, e, f; 0, 0, g, h] : Matrix (Fin 4) (Fin 4) K).det =
-      (a * d - b * c) * (e * h - f * g) := by
-  simp [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.succAbove]
-  ring
 
 theorem offBlock_zero (φ : K ≃+* K) {u v : K} (hu1 : u ≠ 1) (hv1 : v ≠ 1) (hφu1 : φ u ≠ 1)
     (hφv1 : φ v ≠ 1) (G : Matrix (Fin 4) (Fin 4) K)
@@ -133,7 +129,7 @@ theorem core4 (σ φ : K ≃+* K) (hσσ : ∀ c, σ (σ c) = c) {u v : K} (huv 
     ext i j
     fin_cases i <;> fin_cases j <;> simp [g02, g03, g12, g13, g20, g21, g30, g31]
   have hdet' : (G 0 0 * G 1 1 - G 0 1 * G 1 0) * (G 2 2 * G 3 3 - G 2 3 * G 3 2) ≠ 0 := by
-    rw [← det_blockDiag4, ← hG]
+    rw [← det_bdiag, ← hG]
     exact hdet
   have hdet1 : G 0 0 * G 1 1 - G 0 1 * G 1 0 ≠ 0 := left_ne_zero_of_mul hdet'
   have hdet2 : G 2 2 * G 3 3 - G 2 3 * G 3 2 ≠ 0 := right_ne_zero_of_mul hdet'
@@ -215,12 +211,6 @@ theorem core4 (σ φ : K ≃+* K) (hσσ : ∀ c, σ (σ c) = c) {u v : K} (huv 
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [g01, g10, g23, g32, g02, g03, g12, g13, g20, g21, g30, g31, w1, w2]
-
-theorem diag4_eq (a b c d : K) :
-    (!![a, 0, 0, 0; 0, b, 0, 0; 0, 0, c, 0; 0, 0, 0, d] : Matrix (Fin 4) (Fin 4) K) =
-      Matrix.diagonal ![a, b, c, d] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 theorem sq_eq_of_scalar {s w : K} (hs : s ≠ 0) (hw : w ≠ 0) (c : K)
     (h : (!![s, 0, 0, 0; 0, s, 0, 0; 0, 0, w, 0; 0, 0, 0, w] : Matrix (Fin 4) (Fin 4) K) *

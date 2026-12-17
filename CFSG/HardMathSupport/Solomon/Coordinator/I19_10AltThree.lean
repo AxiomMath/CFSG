@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10AltThreeLow
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10AltThreeConstr
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10AltThreeBound
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10AltThreeSix
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -19,7 +21,7 @@ set_option linter.unusedSectionVars false
 theorem i1910a3_arith_contra {n r β q a : ℕ} (hr : r = 2 ∨ r = 4) (hrn : 3 ^ 2 + r ≤ n)
     (hβ : 3 ^ 2 * β + 2 * r ≤ 2 * n + 3 ^ 2 * (r / 3)) (hq : q = (n - 4) / 3)
     (h : (q + 1) * 3 ^ a ≤ a + β) : False := by
-  have hpa := i1910_two_mul_add_one_le_pow (by norm_num : 3 ≤ 3) a
+  have hpa := two_mul_add_one_le_pow (by norm_num : 3 ≤ 3) a
   have hqb : q + 1 ≤ β := by
     by_contra hcon
     push Not at hcon

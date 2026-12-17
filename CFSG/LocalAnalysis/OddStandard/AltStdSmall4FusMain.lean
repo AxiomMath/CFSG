@@ -58,7 +58,7 @@ theorem exists_conj_of_isHStar (c : Config G L Q n θ z) {H : Subgroup G}
       exact hy'
     have hcomm := hH.comm_w_of_normalizes htr hxN hxz hxw hneg hg'H hg'X
     apply hgw
-    have hwC : w θ c.hn8 ∈ centralizer ({z} : Set G) := L_le_cent c (w_mem_L c)
+    have hwC : w θ c.hn8 ∈ centralizer ({z} : Set G) := G2.L_le_centralizer_z c (w_mem_L c)
     have h1 : g' * ⟨w θ c.hn8, hwC⟩ = ⟨w θ c.hn8, hwC⟩ * g' := Subtype.ext hcomm
     have h2 := congrArg (rhoC c) h1
     rwa [map_mul, map_mul, hg'ρ, rhoC_w] at h2

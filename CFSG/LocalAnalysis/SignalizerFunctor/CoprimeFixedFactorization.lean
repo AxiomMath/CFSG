@@ -70,7 +70,7 @@ theorem coprime_order_fixed_factorization
       rw [← pow_add, ← pow_add] at part_eq
       have exponent_eq := Nat.pow_right_injective groupPrime_prime.two_le part_eq
       have factor_eq := congrArg (fun factors : ℕ →₀ ℕ => factors groupPrime) factor_cardinality
-      simp only [Finsupp.add_apply] at factor_eq
+      simp only [add_apply] at factor_eq
       omega
     · rw [Nat.factorization_eq_zero_of_not_prime _ groupPrime_prime]
       exact Nat.zero_le _

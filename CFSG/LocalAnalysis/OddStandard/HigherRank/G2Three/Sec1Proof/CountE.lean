@@ -17,25 +17,6 @@ private lemma mulAut_conj_smul_eq_conjSub (g : Γ) (H : Subgroup Γ) :
   rw [conjSub, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
   rfl
 
-private lemma conjSub_injective (g : Γ) : Function.Injective (conjSub g) :=
-  Subgroup.map_injective (f := (MulAut.conj g).toMonoidHom)
-    (fun _ _ h => (MulAut.conj g).injective h)
-
-private lemma card_conjSub (g : Γ) (H : Subgroup Γ) :
-    Nat.card (conjSub g H) = Nat.card H := by
-  rw [conjSub]
-  exact Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
-    (fun _ _ h => (MulAut.conj g).injective h)
-
-private lemma conjSub_mul (a b : Γ) (H : Subgroup Γ) :
-    conjSub a (conjSub b H) = conjSub (a * b) H := by
-  have hf : (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom =
-      (MulAut.conj (a * b)).toMonoidHom := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-  rw [conjSub, conjSub, conjSub, Subgroup.map_map, hf]
-
 theorem card_normIn_mul_le [Finite Γ] {L E : Subgroup Γ} {u : Γ} (_hu : u ∈ invols L)
     (hconj : ∀ v ∈ invols L, ∃ l ∈ L, v = l * u * l⁻¹) (_hEL : E ≤ L)
     (hE : Nat.card E = 8) (_hEa : IsElemAbelian 2 E) (Ws : List (Subgroup Γ)) (hnodup : Ws.Nodup)
@@ -117,7 +98,7 @@ theorem card_normIn_mul_le [Finite Γ] {L E : Subgroup Γ} {u : Γ} (_hu : u ∈
       rw [Finset.mem_bipartiteAbove]
       refine ⟨?_, ?_⟩
       · simp only [Wf, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨l * l', L.mul_mem hlL hl'L, by rw [hW'eq, conjSub_mul]⟩
+        exact ⟨l * l', L.mul_mem hlL hl'L, by rw [hW'eq, YamadaG23.conjSub_conjSub]⟩
       · rw [conjSub]
         exact Subgroup.mem_map.mpr ⟨u, huW', by simp [MulAut.conj_apply, hvl]⟩
     calc Ws.length = (Ws.toFinset.image (conjSub l)).card := by
@@ -129,7 +110,7 @@ theorem card_normIn_mul_le [Finite Γ] {L E : Subgroup Γ} {u : Γ} (_hu : u ∈
     simp only [Wf, Finset.mem_filter, Finset.mem_univ, true_and] at hW
     obtain ⟨l, _, hWl⟩ := hW
     have hWcard : Nat.card W = 8 := by
-      rw [hWl, card_conjSub, hE]
+      rw [hWl, YamadaG23.y7c_card_conjSub, hE]
     let Wfin : Finset Γ := Finset.univ.filter (fun v => v ∈ W)
     have hWfin_card : Wfin.card = 8 := by
       have hcoe : (Wfin : Set Γ) = (W : Set Γ) := by ext v; simp [Wfin]

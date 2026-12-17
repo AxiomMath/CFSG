@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6dOdd
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,7 +52,7 @@ theorem v3AE6I_of {n : ℕ} (hP : TL4.TightBelowRPlus 3 n)
   set D : Subgroup Y := ae6D Ω W (u₁ * u₂) with hDdef
   set P : Set (Subgroup Y) := ae6ConjIn I K with hPdef
   have hIN : I ≤ Subgroup.normalizer (D : Set Y) := ae6I_le_normalizer_ae6D Ω W (u₁ * u₂) hYuN
-  have hD2 : IsPGroup 2 ↥D := isPGroup_two_of_sq_eq_one hDsq
+  have hD2 : IsPGroup 2 ↥D := isPGroup_two_of_sq hDsq
   have htD : t ∈ D := ae6E_le_ae6D Ω W (u₁ * u₂) hEt
   have hDI : ∀ x ∈ I, ∀ d ∈ D, x * d * x⁻¹ ∈ D := fun x hx d hd' =>
     (Subgroup.mem_normalizer_iff.mp (hIN hx) d).mp hd'
@@ -121,7 +122,7 @@ theorem v3AE6I_of {n : ℕ} (hP : TL4.TightBelowRPlus 3 n)
       have := hNn y⁻¹ ((rLayer Ω (u₁ * u₂)).inv_mem hy) _ hh
       simpa [mul_assoc] using this
     have hle : Q ⊓ rLayer Ω (u₁ * u₂) ≤ ae6E Ω (u₁ * u₂) :=
-      CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ inf_le_right
+      RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ inf_le_right
         hNnorm (hQ2.to_le inf_le_left)
     have hxE : g * x * g⁻¹ ∈ ae6E Ω (u₁ * u₂) := hle ⟨hxQ', K₃_le_rLayer H hx'⟩
     have hsq := hE.2 _ hxE
@@ -148,7 +149,7 @@ theorem v3AE6I_of {n : ℕ} (hP : TL4.TightBelowRPlus 3 n)
   refine le_antisymm ?_ ?_
   · have := pCoreOf_le_of_involutions I₀ hH hDinv
     rwa [hspan] at this
-  · exact CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 D I hDle
+  · exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 D I hDle
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hDle).mpr hIN) hD2
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6d

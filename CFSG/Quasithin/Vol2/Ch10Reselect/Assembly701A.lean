@@ -85,7 +85,7 @@ theorem stmt7_0_1A_of_C (h701 : Stmt7_0_1) (h326 : Stmt3_2_6C) (h9 : Stmt9_omega
     rcases hcases' with ⟨n, K, _, _, hcard, hlie, hV0, hVVM, hreal⟩ | ⟨hlie3, hV0, hVVM, hreal⟩ |
       ⟨⟨ha, _, _⟩, _⟩
     ·
-      refine h9 G T L I hyp hcV n ⟨hlt, two_le_of_lieModel_psl_two hlie, K, inferInstance,
+      refine h9 G T L I hyp hcV n ⟨hlt, LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hlie, K, inferInstance,
         inferInstance, hcard, ?_⟩
       rw [← tensorNatModel_eq]
       exact realizesMod_of_eq hVVM _ _ hreal

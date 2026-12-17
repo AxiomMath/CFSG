@@ -38,7 +38,7 @@ theorem layer_inf_eq_bot (hT : IsSylowIn 2 T ⊤)
     rw [hzy]
     exact hy.2
   have hle : Z ⊓ T ≤ pCoreOf 2 Z :=
-    CFSG.ClassicalGroups.PCoreSection.le_pCoreOf (p := 2) (X := Z) (N := Z ⊓ T)
+    ASVolI.ChH.le_pCoreOf_of_isPGroup_normal (p := 2) (X := Z) (N := Z ⊓ T)
       inf_le_left hnorm (hT.isPGroup.to_le inf_le_right)
   have hpc : pCoreOf 2 Z ≤ pCoreOf 2 (⊤ : Subgroup Q) :=
     CFSG.GroupTheory.pCoreOf_le_pCoreOf_of_le_normalizer (p := 2) le_top

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsNineAdjR
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenThirteen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaPlusFourSquare
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155Center
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -42,7 +43,7 @@ theorem s16low_pRank_le_one_of_isOmegaMinus_four
     CFSG.Open.pRank q (⊤ : Subgroup X) ≤ 1 := by
   have ha1 : 1 ≤ a := by omega
   exact pRank_le_one_of_isL2_or_isSz
-    (Or.inl (CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18.isL2_of_isOmegaMinus_four ha1 hshape))
+    (Or.inl (KOB.isL2_of_isOmegaMinus_four ha1 hshape))
     hq hq2
 
 theorem s16low_false_of_isQuasisimple_isOmegaPlus_four

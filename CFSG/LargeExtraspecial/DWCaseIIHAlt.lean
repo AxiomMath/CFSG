@@ -3,6 +3,10 @@ module
 public import Mathlib
 public import CFSG.ClassicalGroups.Alternating.Generation
 public import CFSG.GroupTheory.GLnTwoSplitting.FirstCohomology
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -38,12 +42,6 @@ theorem sw_apply (a b x : V) : sw ω a b x = ω x b • a + ω x a • b := rfl
 
 theorem tv_apply (v x : V) : tv ω v x = x + ω x v • v := rfl
 
-theorem zmod_two_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b :=
-  (add_eq_zero_iff_eq_neg.mp h).trans (ZModModule.neg_eq_self b)
-
-theorem vec_eq_of_add_eq_zero {x y : V} (h : x + y = 0) : x = y :=
-  (add_eq_zero_iff_eq_neg.mp h).trans (ZModModule.neg_eq_self y)
-
 theorem sw_comm (a b : V) : sw ω a b = sw ω b a := by
   ext x
   simp only [sw_apply]
@@ -70,21 +68,18 @@ theorem IsAltEnd.symm {φ : Module.End (ZMod 2) V} (hφ : IsAltEnd ω φ) (x y :
     ω x (φ y) = ω y (φ x) := by
   have h := hφ (x + y)
   simp only [map_add, LinearMap.add_apply, hφ x, hφ y, zero_add, add_zero] at h
-  exact (zmod_two_eq_of_add_eq_zero h).symm
+  exact (zmod2_eq_of_add_eq_zero h).symm
 
 theorem IsAltEnd.adj (hω : ω.IsAlt) {φ : Module.End (ZMod 2) V} (hφ : IsAltEnd ω φ) (x y : V) :
     ω (φ x) y = ω x (φ y) := by
   rw [← hω.neg_eq, ZModModule.neg_eq_self, hφ.symm]
-
-theorem bilin_comm_of_isAlt (hω : ω.IsAlt) (x y : V) : ω x y = ω y x := by
-  rw [← hω.neg_eq, ZModModule.neg_eq_self]
 
 theorem mem_span_singleton_iff_zmod_two {x v : V} :
     x ∈ span (ZMod 2) {v} ↔ x = 0 ∨ x = v := by
   rw [mem_span_singleton]
   constructor
   · rintro ⟨c, rfl⟩
-    rcases CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · exact Or.inl (zero_smul _ _)
     · exact Or.inr (one_smul _ _)
   · rintro (rfl | rfl)
@@ -97,7 +92,7 @@ theorem tv_tv (hω : ω.IsAlt) (v x : V) : tv ω v (tv ω v x) = x := by
     hω.self_eq_zero, smul_zero, add_zero, add_assoc, ZModModule.add_self, add_zero]
 
 theorem tv_isometry (hω : ω.IsAlt) (v x y : V) : ω (tv ω v x) (tv ω v y) = ω x y := by
-  have h := bilin_comm_of_isAlt hω v y
+  have h := alt_comm hω v y
   simp only [tv_apply, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
     hω.self_eq_zero, smul_eq_mul, mul_zero, add_zero, h]
   rw [add_assoc, mul_comm (ω y v), CharTwo.add_self_eq_zero, add_zero]
@@ -120,7 +115,7 @@ theorem tv_comp_comp_tv (hω : ω.IsAlt) {φ : Module.End (ZMod 2) V} (hφ : IsA
 
 theorem tv_comm (hω : ω.IsAlt) {u v : V} (huv : ω u v = 0) (x : V) :
     tv ω u (tv ω v x) = tv ω v (tv ω u x) := by
-  have hvu : ω v u = 0 := by rw [bilin_comm_of_isAlt hω, huv]
+  have hvu : ω v u = 0 := by rw [alt_comm hω, huv]
   rw [tv_apply, tv_apply, tv_apply, tv_apply, map_add, map_smul, LinearMap.add_apply,
     LinearMap.smul_apply, hvu, map_add, map_smul, LinearMap.add_apply,
     LinearMap.smul_apply, huv, smul_zero, add_zero, smul_zero, add_zero]
@@ -129,16 +124,16 @@ theorem tv_comm (hω : ω.IsAlt) {u v : V} (huv : ω u v = 0) (x : V) :
 theorem tv_tv_tv (hω : ω.IsAlt) {u v : V} (huv : ω u v = 1) (x : V) :
     tv ω u (tv ω v (tv ω u x)) = tv ω (u + v) x := by
   have h : tv ω u v = u + v := by
-    rw [tv_apply, bilin_comm_of_isAlt hω v u, huv, one_smul, add_comm]
+    rw [tv_apply, alt_comm hω v u, huv, one_smul, add_comm]
   rw [apply_tv_apply (tv_isometry hω u) (tv_tv ω hω u), h]
 
 theorem tv_four (hω : ω.IsAlt) {a b c : V} (hab : ω a b = 0) (hac : ω a c = 0)
     (hbc : ω b c = 0) (x : V) :
     tv ω a (tv ω b (tv ω c (tv ω (a + b + c) x))) =
       tv ω (a + c) (tv ω (b + c) (tv ω (a + b) x)) := by
-  have hba : ω b a = 0 := by rw [bilin_comm_of_isAlt hω, hab]
-  have hca : ω c a = 0 := by rw [bilin_comm_of_isAlt hω, hac]
-  have hcb : ω c b = 0 := by rw [bilin_comm_of_isAlt hω, hbc]
+  have hba : ω b a = 0 := by rw [alt_comm hω, hab]
+  have hca : ω c a = 0 := by rw [alt_comm hω, hac]
+  have hcb : ω c b = 0 := by rw [alt_comm hω, hbc]
   simp [tv_apply, hab, hac, hbc, hba, hca, hcb, hω.self_eq_zero]
   module
 
@@ -152,7 +147,7 @@ theorem exists_apply_eq_one_of_notMem (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
   push Not at hp
   obtain ⟨x, hx, hxp⟩ := hp
   refine ⟨x, fun n hn => hω.eq_iff.mp (LinearMap.BilinForm.mem_orthogonal_iff.mp hx n hn), ?_⟩
-  rcases CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one (ω x p) with h | h
+  rcases A2Mod.zmodTwo_eq_zero_or_one (ω x p) with h | h
   · exact absurd h hxp
   · exact h
 

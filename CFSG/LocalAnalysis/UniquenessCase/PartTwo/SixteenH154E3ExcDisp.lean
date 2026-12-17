@@ -2,13 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowA5
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowSL4
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowSL8
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowO4a
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowO4b
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowL3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowSt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5JP
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5ThinOne
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3RowSL8A
 
 public section
 
@@ -92,11 +92,11 @@ theorem s16h_exc_dispatch
     intro hr
     by_cases hq37 : q = 3 ∨ q = 7
     · exfalso
-      exact hnF (s16h_H5_row_SL2_eight_fix hc hr hZ2 hq37)
+      exact hnF (s16h_H5_row_SL2_eight_fix_aux hc hr hZ2 hq37)
     · exfalso
       have hq3 : q ≠ 3 := fun h3 => hq37 (Or.inl h3)
       have hq7 : q ≠ 7 := fun h7 => hq37 (Or.inr h7)
-      exact hn1 (s16h_H5_row_SL2_eight_one hc hr hq hq2 hq3 hq7)
+      exact hn1 (s16h_H5_row_SL2_eight_one_aux hc hr hq hq2 hq3 hq7)
   have hO42 : s16h_H5RowO4 L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) 2 →
       (q = 3 ∧ (s16h_H5A5Sum L (commSub ⊤ L) ⊥ 2 ∨
         s16h_H5A5Sum L (commSub ⊤ L) ⊥ 3)) ∨
@@ -118,7 +118,7 @@ theorem s16h_exc_dispatch
     · exfalso
       have hq3 : q ≠ 3 := fun h3 => hq37 (Or.inl h3)
       have hq7 : q ≠ 7 := fun h7 => hq37 (Or.inr h7)
-      exact hn1 (s16h_H5_row_O4_three_one hc hr hq hq2 hq3 hq7)
+      exact hn1 (s16h_H5_row_O4_three_block_one hc hr hq hq2 hq3 hq7)
   have hSt8 : s16h_H5RowSt8 L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) →
       (q = 3 ∧ (s16h_H5A5Sum L (commSub ⊤ L) ⊥ 2 ∨
         s16h_H5A5Sum L (commSub ⊤ L) ⊥ 3)) ∨

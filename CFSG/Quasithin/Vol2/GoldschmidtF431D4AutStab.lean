@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4AutLn
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4HexD
 public import CFSG.Quasithin.EmptyFaithful.S1421Inputs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,17 +12,8 @@ namespace CFSG.Quasithin.D4Hex
 
 open CFSG.LargeExtraspecial.S63 CFSG.Quasithin
 
-theorem conj_aut_apply {G : Type*} [Group G] (y : MulAut G) (x : G) :
-    (MulAut.conj (y x) : MulAut G) = y * MulAut.conj x * y⁻¹ := by
-  ext w
-  show y x * w * (y x)⁻¹ = y (x * y⁻¹ w * x⁻¹)
-  simp [map_mul, map_inv]
-
 section H
 
-
-theorem mem_d4H_iff_mul_z (x : D) : x ∈ d4H ↔ x * d4z = d4z * x :=
-  Subgroup.mem_centralizer_singleton_iff
 
 theorem mem_autStab_H_iff
     (hZH : ∀ x ∈ d4H, (∀ h ∈ d4H, h * x = x * h) → x = 1 ∨ x = d4z) (y : MulAut D) :
@@ -30,7 +23,7 @@ theorem mem_autStab_H_iff
   rw [hfix]
   constructor
   · intro hy
-    have hzH : d4z ∈ d4H := (mem_d4H_iff_mul_z d4z).2 rfl
+    have hzH : d4z ∈ d4H := (mem_d4H_iff_comm d4z).2 rfl
     have hwH : y d4z ∈ d4H := (hy d4z).1 hzH
     have hcen : ∀ h ∈ d4H, h * y d4z = y d4z * h := by
       intro h hh
@@ -38,7 +31,7 @@ theorem mem_autStab_H_iff
         have := (hy (y⁻¹ h)).2
         rw [MulAut.apply_inv_self] at this
         exact this hh
-      have hc := (mem_d4H_iff_mul_z _).1 hx
+      have hc := (mem_d4H_iff_comm _).1 hx
       have := congrArg y hc
       rw [map_mul, map_mul, MulAut.apply_inv_self] at this
       exact this
@@ -46,7 +39,7 @@ theorem mem_autStab_H_iff
     · exact absurd (y.injective (h.trans (map_one y).symm)) d4z_sq.2
     · exact h
   · intro hz x
-    rw [mem_d4H_iff_mul_z, mem_d4H_iff_mul_z]
+    rw [mem_d4H_iff_comm, mem_d4H_iff_comm]
     constructor
     · intro h
       have := congrArg y h
@@ -78,7 +71,7 @@ theorem smul_aut_ln (y : MulAut D) (x : D) (l : Fin 2457) :
   have h2 : x • autLn y⁻¹ l = autLn (MulAut.conj x) (autLn y⁻¹ l) := by
     rw [autLn_conj]
     rfl
-  rw [h1, h2, conj_aut_apply, map_mul, map_mul]
+  rw [h1, h2, conj_apply_eq, map_mul, map_mul]
   rfl
 
 theorem mem_autStab_N_iff

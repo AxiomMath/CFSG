@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.PCore.QuotMulAut
 public import CFSG.Open.LocalVocabulary
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,7 +53,7 @@ theorem mem_pCoreOf_of_actQ_eq_one {Y : Subgroup G}
     rw [mul_inv_eq_iff_eq_mul] at h
     exact h.symm
   rw [hZ, Subgroup.mem_bot] at hc
-  exact (CFSG.mem_openPCoreOf_iff ⟨y, hy⟩).mpr
+  exact (Sec17.PropU.pu_mem_pCoreOf_iff ⟨y, hy⟩).mpr
     ((QuotientGroup.eq_one_iff (⟨y, hy⟩ : ↥Y)).mp (by simpa using hc))
 
 private theorem eq_one_of_actQ_eq_one_of_mem {Y M : Subgroup G}
@@ -189,46 +190,6 @@ private theorem le_normalizer_kerActQ (Y : Subgroup G) :
   rw [htop, hmap] at h
   exact h
 
-private theorem exists_pow_mem_of_mem_sup {R Y : Subgroup G} (hR2 : IsPGroup 2 R)
-    (hRY : R ≤ Subgroup.normalizer (Y : Set G)) {x : G} (hx : x ∈ R ⊔ Y) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ Y := by
-  have hx' : x ∈ (R : Set G) * (Y : Set G) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right R Y hRY]
-    exact hx
-  obtain ⟨r, hr, y, hy, hxy⟩ := hx'
-  obtain ⟨k, hk⟩ := hR2 ⟨r, hr⟩
-  have hrk : r ^ 2 ^ k = 1 := by
-    simpa using congrArg (fun z : ↥R => (z : G)) hk
-  set N := Subgroup.normalizer (Y : Set G) with hN
-  have hsupN : R ⊔ Y ≤ N := sup_le hRY Subgroup.le_normalizer
-  have hxN : x ∈ N := hsupN hx
-  have hrN : r ∈ N := hRY hr
-  have hyN : y ∈ N := Subgroup.le_normalizer hy
-  have hrNpow : (⟨r, hrN⟩ : ↥N) ^ 2 ^ k = 1 := by
-    apply Subtype.ext
-    simpa using hrk
-  have hxyN : (⟨x, hxN⟩ : ↥N) = ⟨r, hrN⟩ * ⟨y, hyN⟩ := by
-    apply Subtype.ext
-    simpa using hxy.symm
-  have hπy : QuotientGroup.mk' (Y.subgroupOf N) (⟨y, hyN⟩ : ↥N) = 1 := by
-    simpa using (QuotientGroup.eq_one_iff (N := Y.subgroupOf N) (⟨y, hyN⟩ : ↥N)).mpr
-      (show (⟨y, hyN⟩ : ↥N) ∈ Y.subgroupOf N from hy)
-  refine ⟨k, ?_⟩
-  have h1 : (⟨x, hxN⟩ : ↥N) ^ 2 ^ k ∈ Y.subgroupOf N := by
-    rw [← QuotientGroup.eq_one_iff]
-    calc QuotientGroup.mk' (Y.subgroupOf N) ((⟨x, hxN⟩ : ↥N) ^ 2 ^ k)
-        = (QuotientGroup.mk' (Y.subgroupOf N) ⟨x, hxN⟩) ^ 2 ^ k := by rw [map_pow]
-      _ = (QuotientGroup.mk' (Y.subgroupOf N) (⟨r, hrN⟩ * ⟨y, hyN⟩)) ^ 2 ^ k := by
-            rw [hxyN]
-      _ = ((QuotientGroup.mk' (Y.subgroupOf N) ⟨r, hrN⟩) *
-            (QuotientGroup.mk' (Y.subgroupOf N) ⟨y, hyN⟩)) ^ 2 ^ k := by rw [map_mul]
-      _ = (QuotientGroup.mk' (Y.subgroupOf N) ⟨r, hrN⟩) ^ 2 ^ k := by rw [hπy, mul_one]
-      _ = QuotientGroup.mk' (Y.subgroupOf N) ((⟨r, hrN⟩ : ↥N) ^ 2 ^ k) := by
-            rw [map_pow]
-      _ = 1 := by rw [hrNpow, map_one]
-  change x ^ 2 ^ k ∈ Y at h1
-  exact h1
-
 theorem isPGroup_inf_kerActQ {Y R L : Subgroup G} (hR2 : IsPGroup 2 R)
     (hRY : R ≤ Subgroup.normalizer (Y : Set G)) (hLY : L ≤ Y)
     (hZ : Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊥) :
@@ -237,7 +198,7 @@ theorem isPGroup_inf_kerActQ {Y R L : Subgroup G} (hR2 : IsPGroup 2 R)
   obtain ⟨hxH, hxK⟩ := Subgroup.mem_inf.mp x.2
   obtain ⟨hxN, hxact⟩ := (mem_kerActQ_iff (Y := Y)).mp hxK
   have hxRY : (x : G) ∈ R ⊔ Y := (sup_le_sup_left hLY R) hxH
-  obtain ⟨k, hkY⟩ := exists_pow_mem_of_mem_sup hR2 hRY hxRY
+  obtain ⟨k, hkY⟩ := exists_pow_two_mem hR2 hRY hxRY
   have hxpowact : actQ Y ⟨(x : G) ^ 2 ^ k, Subgroup.le_normalizer hkY⟩ = 1 := by
     have h1 : actQ Y ((⟨(x : G), hxN⟩ : ↥(Subgroup.normalizer (Y : Set G))) ^ 2 ^ k) = 1 := by
       rw [map_pow, hxact, one_pow]
@@ -299,7 +260,7 @@ theorem pCoreOf_sup_ne_bot_of_actQ_eq_one {Y R L : Subgroup G} (hR2 : IsPGroup 2
         (QuotientGroup.eq_iff_div_mem).mp h
       have hQ : ((Subgroup.inclusion hLY l1 / Subgroup.inclusion hLY l2 : ↥Y) : G) ∈
           CFSG.Open.pCoreOf 2 Y :=
-        (CFSG.mem_openPCoreOf_iff _).mpr hdiv
+        (Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hdiv
       have hmem : (l1 : G) * (l2 : G)⁻¹ ∈ L ⊓ CFSG.Open.pCoreOf 2 Y := by
         refine Subgroup.mem_inf.mpr ⟨L.mul_mem l1.2 (L.inv_mem l2.2), ?_⟩
         simpa [div_eq_mul_inv] using hQ
@@ -318,7 +279,7 @@ theorem pCoreOf_sup_ne_bot_of_actQ_eq_one {Y R L : Subgroup G} (hR2 : IsPGroup 2
       have hq1 : QuotientGroup.mk' (CFSG.pCore 2 ↥Y) (⟨q, hqY⟩ : ↥Y) = 1 := by
         simpa using (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥Y)
           (⟨q, hqY⟩ : ↥Y)).mpr
-          ((CFSG.mem_openPCoreOf_iff (p := 2) (⟨q, hqY⟩ : ↥Y)).mp (by simpa using hq))
+          ((Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (⟨q, hqY⟩ : ↥Y)).mp (by simpa using hq))
       refine ⟨⟨l, hl⟩, ?_⟩
       show QuotientGroup.mk' (CFSG.pCore 2 ↥Y) (Subgroup.inclusion hLY ⟨l, hl⟩) =
         QuotientGroup.mk' (CFSG.pCore 2 ↥Y) y

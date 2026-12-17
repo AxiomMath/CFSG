@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,18 +47,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.Stage0
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem mul_self_mem_of_relIndex_eq_two {K M : Subgroup G} (h : K.relIndex M = 2) {g : G}
-    (hg : g ∈ M) : g * g ∈ K :=
-  Subgroup.mul_self_mem_of_index_two h (⟨g, hg⟩ : M)
-
-theorem mem_of_odd_of_relIndex_eq_two {K M : Subgroup G} (h : K.relIndex M = 2) {g : G}
-    (hg : g ∈ M) (ho : Odd (orderOf g)) : g ∈ K := by
-  obtain ⟨k, hk⟩ := ho
-  have h1 : (g * g) ^ k * g = 1 := by
-    rw [← sq, ← pow_mul, ← pow_succ, ← hk, pow_orderOf_eq_one]
-  rw [eq_inv_of_mul_eq_one_right h1]
-  exact K.inv_mem (K.pow_mem (mul_self_mem_of_relIndex_eq_two h hg) k)
 
 theorem pow_relIndex_mem_of_le {K M : Subgroup G} (hn : ∀ m ∈ M, ∀ k ∈ K, m * k * m⁻¹ ∈ K)
     {g : G} (hg : g ∈ M) : g ^ K.relIndex M ∈ K := by
@@ -71,14 +60,6 @@ theorem mem_of_coprime_relIndex {K M : Subgroup G} (hn : ∀ m ∈ M, ∀ k ∈ 
   rw [← hn']
   exact K.pow_mem (pow_relIndex_mem_of_le hn hg) n
 
-theorem mem_of_pow_mem_of_coprime {K : Subgroup G} {g : G} {a b : ℕ} (ha : g ^ a ∈ K)
-    (hb : g ^ b ∈ K) (hab : Nat.Coprime a b) : g ∈ K := by
-  have h1 : g = (g ^ a) ^ Nat.gcdA a b * (g ^ b) ^ Nat.gcdB a b := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add,
-      ← Nat.gcd_eq_gcd_ab, hab, Nat.cast_one, zpow_one]
-  rw [h1]
-  exact K.mul_mem (K.zpow_mem ha _) (K.zpow_mem hb _)
-
 theorem exists_pow_coprime_orderOf_eq {g : G} (hg : orderOf g ≠ 0) {p : ℕ} (hp : p.Prime) :
     ∃ m k : ℕ, Nat.Coprime p m ∧ orderOf (g ^ m) = p ^ k := by
   obtain ⟨k, m, hm, hgm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hg p hp.ne_one
@@ -88,25 +69,6 @@ theorem exists_pow_coprime_orderOf_eq {g : G} (hg : orderOf g ≠ 0) {p : ℕ} (
     exact hg hgm
   refine ⟨m, k, (Nat.Prime.coprime_iff_not_dvd hp).2 hm, ?_⟩
   rw [orderOf_pow' g hm0, hgm, Nat.gcd_mul_left_left, Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hm0)]
-
-theorem mem_sup_zpowers_iff {K : Subgroup G} {g : G} (hg : g ∈ normalizer (K : Set G)) {x : G} :
-    x ∈ K ⊔ zpowers g ↔ ∃ k ∈ K, ∃ n : ℤ, x = k * g ^ n := by
-  have h := coe_mul_of_right_le_normalizer_left K (zpowers g) (zpowers_le.2 hg)
-  rw [← SetLike.mem_coe, h, Set.mem_mul]
-  constructor
-  · rintro ⟨k, hk, z, hz, rfl⟩
-    obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hz
-    exact ⟨k, hk, n, rfl⟩
-  · rintro ⟨k, hk, n, rfl⟩
-    exact ⟨k, hk, g ^ n, zpow_mem (mem_zpowers g) n, rfl⟩
-
-theorem conj_mem_of_relIndex_eq_two {K M : Subgroup G} (h : K.relIndex M = 2) (hKM : K ≤ M)
-    {g z : G} (hg : g ∈ M) (hz : z ∈ K) : g * z * g⁻¹ ∈ K :=
-  (Subgroup.normal_of_index_eq_two h).conj_mem ⟨z, hKM hz⟩ hz ⟨g, hg⟩
-
-theorem mul_mem_of_not_mem_of_relIndex_eq_two {K M : Subgroup G} (h : K.relIndex M = 2)
-    {a b : G} (ha : a ∈ M) (hb : b ∈ M) (haK : a ∉ K) (hbK : b ∉ K) : a * b ∈ K :=
-  (Subgroup.mul_mem_iff_of_index_two h (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)).2 (iff_of_false haK hbK)
 
 theorem exists_not_mem_pow_mem [Finite G] {K M : Subgroup G}
     (hn : ∀ m ∈ M, ∀ k ∈ K, m * k * m⁻¹ ∈ K) {p : ℕ} (hp : p.Prime)
@@ -134,14 +96,6 @@ theorem eq_of_relIndex_prime {N M H : Subgroup G} (hNM : N ≤ M) (hMH : M ≤ H
     · exact h3
     · exact absurd h3 h1
   exact le_antisymm hMH (relIndex_eq_one.1 h2)
-
-theorem eq_of_mem_zpowers_of_orderOf_eq_two {x y : G} (hx : orderOf x = 2) (hy : y ∈ zpowers x)
-    (hy1 : y ≠ 1) : y = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-  rw [← zpow_mod_orderOf, hx] at hy1 ⊢
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [Nat.cast_ofNat, h] at hy1 ⊢
-  · exact absurd (zpow_zero x) hy1
-  · exact zpow_one x
 
 theorem exists_conj_mem_of_card_quotient [Finite G] {I : Subgroup G} [I.Normal] {m : ℕ}
     (hcard : Nat.card (G ⧸ I) = 2 * m) (hm : Odd m) {β : G} (hβ2 : β * β ∈ I) (hβI : β ∉ I)
@@ -178,7 +132,7 @@ theorem exists_conj_mem_of_card_quotient [Finite G] {I : Subgroup G} [I.Normal] 
       calc (β : G ⧸ I) = g⁻¹ * (g * (β : G ⧸ I) * g⁻¹) * g := by group
         _ = 1 := by rw [h1]; group
     exact hβI ((QuotientGroup.eq_one_iff β).1 h2)
-  have heq := eq_of_mem_zpowers_of_orderOf_eq_two (hord α hαI hα) hmem hne
+  have heq := eq_of_mem_zpowers_of_ne_one (hord α hαI hα) hmem hne
   obtain ⟨γ, rfl⟩ := QuotientGroup.mk_surjective g
   refine ⟨γ, ?_⟩
   rw [← QuotientGroup.eq, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]

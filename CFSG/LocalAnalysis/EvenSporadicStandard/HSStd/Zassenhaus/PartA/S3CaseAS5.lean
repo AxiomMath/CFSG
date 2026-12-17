@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3Shape
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3CaseAProd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,17 +15,10 @@ open Equiv Subgroup
 
 section Perm5
 
-theorem s3a_perm5_cent (n : Perm (Fin 5))
-    (h : ∀ a ∈ alternatingGroup (Fin 5), n * a = a * n) : n = 1 := by
-  have key : ∀ n : Perm (Fin 5), n * (swap 0 1 * swap 1 2) = (swap 0 1 * swap 1 2) * n →
-      n * (finRotate 5) = (finRotate 5) * n → n = 1 := by decide +kernel
-  exact key n (h _ (Perm.mem_alternatingGroup.2 (by decide +kernel)))
-    (h _ (Perm.mem_alternatingGroup.2 (by decide +kernel)))
-
 theorem s3a_perm5_center (k : Perm (Fin 5)) (hk : k ≠ 1) : ∃ x : Perm (Fin 5), k * x ≠ x * k := by
   by_contra hcon
   push Not at hcon
-  exact hk (s3a_perm5_cent k fun a _ => hcon a)
+  exact hk (perm_five_central k fun a _ => hcon a)
 
 theorem s3a_perm5_normal (N : Subgroup (Perm (Fin 5))) [N.Normal] (hN : N ≠ ⊥) :
     alternatingGroup (Fin 5) ≤ N := by
@@ -36,7 +30,7 @@ theorem s3a_perm5_normal (N : Subgroup (Perm (Fin 5))) [N.Normal] (hN : N ≠ �
     rw [eq_bot_iff]
     intro n hn
     rw [Subgroup.mem_bot]
-    apply s3a_perm5_cent
+    apply perm_five_central
     intro a ha
     have h1 : a * n * a⁻¹ * n⁻¹ ∈ N := by
       have hconj : a * n * a⁻¹ ∈ N := (inferInstance : N.Normal).conj_mem n hn a
@@ -85,10 +79,6 @@ theorem s3a_K_comm (h : DShape D t K) {k : D} (hk : k ∈ K) : t * k = k * t := 
     exact Subgroup.mem_sup_right hk
   exact (mem_centralizer_iff.1 this) t rfl
 
-theorem s3a_orderOf_t (h : DShape D t K) : orderOf t = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [pow_two]; exact h.t_sq) h.t_ne
-
 theorem s3a_hcomm (h : DShape D t K) :
     ∀ (m : ↥(zpowers t)) (n : ↥K), Commute ((zpowers t).subtype m) (K.subtype n) := by
   intro m n
@@ -128,7 +118,7 @@ theorem s3a_card_cent_le (h : DShape D t K) (ψ : ↥K ≃* Perm (Fin 5)) :
     rw [hF, MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype, h.cent]
   have hsurj := Nat.card_le_card_of_surjective _ (MonoidHom.rangeRestrict_surjective F)
   rw [hrange] at hsurj
-  have h1 : Nat.card ↥(zpowers t) = 2 := by rw [Nat.card_zpowers]; exact s3a_orderOf_t h
+  have h1 : Nat.card ↥(zpowers t) = 2 := by rw [Nat.card_zpowers]; exact DShape.orderOf_t h
   have h2 : Nat.card ↥K = 120 := by
     rw [Nat.card_congr ψ.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
     decide
@@ -150,7 +140,7 @@ theorem s3a_cent_iota (h : DShape D t K) (ψ : ↥K ≃* Perm (Fin 5)) {x : D}
   have hk1 : (⟨k, hk⟩ : ↥K) = 1 := by
     apply ψ.injective
     rw [map_one]
-    apply s3a_perm5_cent
+    apply perm_five_central
     intro a ha
     have h1 := hc ⟨a, ha⟩
     rw [s3a_iota_apply] at h1

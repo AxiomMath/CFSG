@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der7
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der75Swap
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der75V7
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GH74.GLS.Stage2.Local.Lemma23
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,7 +25,7 @@ theorem mem_of_conj_of_commute (h72 : Lemma7_2) (h73 : Lemma7_3) (hC : Ctx6 G z 
   have hCv : ∀ w ∈ V, w ≠ 1 → centralizer ({w} : Set G) ≤ M := h72 G z k S M p hC Q V hQ hV
   have hVle : V ≤ conjugate M g⁻¹ := by
     intro w hw
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have hwz : z' * w = w * z' := hcomm w hw
     have hz' : z = g⁻¹ * z' * g := by rw [← hg]; group
     refine hC.cen_le ?_
@@ -117,16 +120,6 @@ section Pair
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {q : ℕ}
   {L₁ L₂ : Subgroup (CentralizerBar z)}
 
-theorem z_mem_LC_of_pair (hpair : Stage1Pair G z S q L₁ L₂) (hz : orderOf z = 2) : z ∈ LC z := by
-  have hc := toBar_z_mem_center z
-  have h1 : toBar z ⟨z, mem_Cen_self z⟩ ∈ generalizedFitting (CentralizerBar z) := by
-    refine CFSG.centralizer_generalizedFitting_le (CentralizerBar z) ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro f _
-    exact Subgroup.mem_center_iff.mp hc f
-  rw [hpair.fitting] at h1
-  exact mem_LC_of_toBar_mem z (mem_Cen_self z) ⟨1, by simpa using hz⟩ h1
-
 theorem exists_conj_mem_S {S : Subgroup G} (hSsyl : CFSG.ABGLocalTools.IsSylowOf 2 S (Cen z)) {w : G}
     (hwC : w ∈ Cen z) (hw2 : orderOf w = 2) : ∃ kk ∈ Cen z, kk⁻¹ * w * kk ∈ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -138,11 +131,6 @@ theorem exists_conj_mem_S {S : Subgroup G} (hSsyl : CFSG.ABGLocalTools.IsSylowOf
     ⟨Q, rfl⟩
   obtain ⟨kk, hkk, hconj⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hSsyl hP'
   exact ⟨kk, hkk, (hconj w).mp ⟨⟨w, hwC⟩, hWQ (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_zpowers w)), rfl⟩⟩
-
-omit [Finite G] in
-theorem orderOf_conj_eq (c w : G) : orderOf (c * w * c⁻¹) = orderOf w := by
-  have h1 := MulEquiv.orderOf_eq (MulAut.conj c) w
-  rwa [MulAut.conj_apply] at h1
 
 end Pair
 
@@ -158,21 +146,21 @@ theorem no_case_c (h72 : Lemma7_2) (h73 : Lemma7_3) (hC : Ctx6 G z k S M p) {Q :
   have ctx := hC.ctx
   have hSC : S ≤ Cen z := ctx.S_le_Cen
   have hCM : Cen z ≤ M := hC.cen_le
-  have hLK : LC z ≤ FstarPre M := le_FstarPre_of_barIn ((LC_le_Cen z).trans hCM) hM1
-  have hzK : z ∈ FstarPre M := hLK (z_mem_LC_of_pair hpair hC.orderOf_z)
+  have hLK : LC z ≤ FstarPre M := le_FstarPre_of_barIn ((Stage1.Main.lc_le_cen z).trans hCM) hM1
+  have hzK : z ∈ FstarPre M := hLK (Signalizer.Ivk8.BT.ResD.z_mem_LC hpair hC.orderOf_z)
   obtain ⟨a, haS, haK⟩ := exists_not_mem_FstarPre hM2
   obtain ⟨t₀, ht₀S, -, ht₀sw⟩ := htwo.swap_exists
   obtain ⟨s, hsS, hsK, hssw⟩ := exists_swapper_not_mem hpair hSC haS haK ht₀S ht₀sw
   obtain ⟨l, hl, hsl⟩ := htwo.coset s (Subgroup.mem_sup_right hsS)
   have hlK : l ∈ FstarPre M := hLK hl
-  have hwC : s * l ∈ Cen z := Subgroup.mul_mem _ (hSC hsS) (LC_le_Cen z hl)
+  have hwC : s * l ∈ Cen z := Subgroup.mul_mem _ (hSC hsS) (Stage1.Main.lc_le_cen z hl)
   have hwsw : Swaps z (s * l) L₁ L₂ := swaps_mul_LC hpair hssw hl
   have hwK : s * l ∉ FstarPre M := fun h => hsK (by
     have := (FstarPre M).mul_mem h ((FstarPre M).inv_mem hlK)
     simpa using this)
   have hw2 : orderOf (s * l) = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 hsl
-    rw [← hc, orderOf_conj_eq]
+    rw [← hc, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hC.orderOf_z
   obtain ⟨kk, hkk, hyS⟩ := exists_conj_mem_S ctx.sylow hwC hw2
   have hyc : IsConj z (kk⁻¹ * (s * l) * kk) :=
@@ -211,7 +199,7 @@ theorem lemma7_5_of (h72 : Lemma7_2) (h73 : Lemma7_3) (h34 : Leaf_Prop34) : Lemm
   have hgM : g ∈ M := mem_of_conj_of_commute h72 h73 hC hQ hV hg hz'V
   have hz'C : z' ∈ Cen z := hC.ctx.S_le_Cen hz'S
   have hz'2 : orderOf z' = 2 := by
-    rw [← hg, orderOf_conj_eq]
+    rw [← hg, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hC.orderOf_z
   rcases h34 G z k S hC.ctx M hC.cen_le hC.coatom.1 with
     hcov | hd | ⟨ε, q, L₁, L₂, hk', hL4, -, -, -, -, hM1, hM2, -⟩

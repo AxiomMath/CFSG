@@ -161,7 +161,7 @@ theorem core_sub (W : AddSubgroup Core) (hW : ∀ g : Γ, ∀ w ∈ W, ρCore g 
     by_cases hle : W ≤ kappa.ker
     · exact Or.inl (le_antisymm hle hker)
     · right
-      obtain ⟨c, hc, hcκ⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+      obtain ⟨c, hc, hcκ⟩ := not_le_iff_exists_mem_notMem.mp hle
       obtain ⟨g, hg⟩ := exists_smul_eq_e1 (kappa c) fun h0 => hcκ (AddMonoidHom.mem_ker.mpr h0)
       apply hu2
       have h1 : ρCore g c - coreU2 ∈ W := hker (by

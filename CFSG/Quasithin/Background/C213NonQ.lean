@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.C213NonQMain
 public import CFSG.Quasithin.Background.C2ThirteenStep
 public import CFSG.Quasithin.Vol2.Ch1Inputs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -35,7 +37,7 @@ theorem eq_of_le_of_a37 (h37 : A37ForSQTK) {Q : Type} [Group Q] (hQ : SQTKHyp Q)
   · exfalso
     have h2 := h37Γ _ hK₂ _ hL₂ h
     have hKL₁ : ⁅K.subgroupOf M, L.subgroupOf M⁆ = K.subgroupOf M := by
-      rw [← C48Spor.commutator_subgroupOf_of_le hKM (le_of_mem_cComp hL), hKL]
+      rw [← commutator_subgroupOf_insp hKM (le_of_mem_cComp hL), hKL]
     have h3 : K.subgroupOf M ≤ f.ker := by
       rw [← hKL₁, ← Subgroup.map_eq_bot_iff, Subgroup.map_commutator]
       exact h2
@@ -81,20 +83,6 @@ theorem le_normalizer_pCoreOf_M₀ (L M : Subgroup G) :
   (le_normalizer_conjClosure L M).trans
     (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (conjClosure L M))
 
-theorem pCoreOf_M₀_le (h : HypC28 H R M L V) : pCoreOf 2 (conjClosure L M) ≤ R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set M₀ := conjClosure L M with hM₀
-  have hM₀M : M₀ ≤ M := C2Nine.conjClosure_le_M h
-  have hO : pCoreOf 2 M₀ ≤ M₀ := CFSG.LieType.BorelTits.pCoreOf_le 2 M₀
-  refine le_of_le_centralizerSection h (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M₀)
-    (fun x hx => ⟨hM₀M (hO hx), Subgroup.le_normalizer (hO hx),
-      Subgroup.le_normalizer hx, fun m hm => ?_⟩) (le_normalizer_pCoreOf_M₀ L M)
-  have h1 : m * x * m⁻¹ ∈ pCoreOf 2 M₀ :=
-    (Subgroup.mem_normalizer_iff.mp
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 M₀ (Subgroup.le_normalizer hm))
-      x).mp hx
-  exact (pCoreOf 2 M₀).mul_mem h1 ((pCoreOf 2 M₀).inv_mem hx)
-
 theorem o2H_le (h : HypC28 H R M L V) (hF : oTwoFstarIn H ≤ M) : o2H H ≤ R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set M₀ := conjClosure L M with hM₀
@@ -132,21 +120,6 @@ theorem o2H_le (h : HypC28 H R M L V) (hF : oTwoFstarIn H ≤ M) : o2H H ≤ R :
       rw [e]
       exact M₀.mul_mem (M₀.mul_mem (M₀.inv_mem hg) hy1) hg
   exact hI ⟨h1, h3⟩
-
-theorem inf_normalizer_le (h : HypC28 H R M L V) : H ⊓ Subgroup.normalizer (R : Set G) ≤ M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using h.V_elem.2 x x.2)⟩
-  have hVO₂ : V ≤ pCoreOf 2 (conjClosure L M) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 V _ h.V_le
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer h.V_le).mpr
-        (C48Spor.M0_le_normalizer_V h)) hV2
-  have hRne : R ≠ ⊥ := fun hb => h.V_ne (le_bot_iff.mp (hb ▸ hVO₂.trans (pCoreOf_M₀_le h)))
-  have hchar : (R.subgroupOf R).Characteristic := by
-    rw [Subgroup.subgroupOf_self]
-    infer_instance
-  refine le_trans ?_ h.cgs
-  unfold cgsIn
-  exact le_iSup₂_of_le R le_rfl (le_iSup₂_of_le hRne hchar le_rfl)
 
 theorem asc213StepNonQ_of_a3 (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h39 : A39ForSQTK) :
     ASC213StepNonQ G := by
@@ -220,7 +193,7 @@ theorem asc213StepNonQ_of_a3 (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h39 : A39For
       refine ⟨hK'H hk, Subgroup.mem_normalizer_iff.mpr fun r => ⟨key k hk r, fun hr' => ?_⟩⟩
       have := key k⁻¹ (K'.inv_mem hk) _ hr'
       simpa [mul_assoc] using this
-    exact C48Spor.img_mono (hK'R.trans (inf_normalizer_le h))
+    exact C48Spor.img_mono (hK'R.trans (C2Nine.inf_normalizer_le_M h))
   have hmain : C48Spor.img N₂ L ∈ cComp (⊤ : Subgroup (↥H ⧸ N₂)) :=
     mem_cComp_top (h36 _ hQ) (h37 _ hQ) (h39 _ hQ) hFM hLb (C48Spor.img_mono hLM₀)
       (C48Spor.isPGroup_img h.pgroup)

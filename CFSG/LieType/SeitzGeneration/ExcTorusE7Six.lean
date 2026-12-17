@@ -54,3 +54,22 @@ theorem exists_elemAbelian_E7_six
   simpa using h
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.StandardType
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.SeitzGeneration
+open CFSG.RankThree.PartOne.KE
+open CFSG.RankThree.Lattice
+
+public theorem kgr_sylowTorus_E7_six (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
+    (he : orderOf ((Nat.card K : ℕ) : ZMod p) = 6) :
+    SylowTorus (adjointGroup Tag.E7 K) p 3 := by
+  have h := sylowTorus_of_blocks' 2 (Or.inr (Or.inl ⟨rfl, rfl⟩)) K hp
+    (IsWeylMatrix.of_word Tag.E7 e7SixWord) [2, 6, 6, 6]
+    e7Six_charpoly e7Six_pow he (by norm_num) (by decide) (by decide) (by decide)
+  simpa using h
+
+end CFSG.StandardType

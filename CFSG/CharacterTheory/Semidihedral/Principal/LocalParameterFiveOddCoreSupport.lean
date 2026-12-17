@@ -132,11 +132,11 @@ theorem exists_card_five_subgroup_of_pow_five {N : Type} [Group N] [Fintype N]
     · exact ⟨i, hi, hd.symm⟩
   have hNpos : Nat.card N ≠ 0 := Nat.card_pos.ne'
   have hfac3 : (Nat.card N).factorization 3 = i := by
-    rw [hNi, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [hNi, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hfac5 : (Nat.card N).factorization 5 = 1 := by
-    rw [hNi, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [hNi, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (fun h => by
         have := Nat.Prime.dvd_of_dvd_pow (by norm_num : Nat.Prime 5) h
         norm_num at this), zero_add, Nat.Prime.factorization_self (by norm_num)]

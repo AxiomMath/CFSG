@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.CF23L34.RegRun1
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeGSCertInputs
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.PSL3Four.Native CFSG.Monster.B.Co2.Native CFSG.ComponentClassification
 abbrev RegRel (φ : Nat → Tab) (C : Nat → Prop) (R : List (Nat × Nat)) (A : Array HeGSReg) : Prop :=
   A.size = R.length ∧
     ∀ i (h : i < R.length), A[i]! = (φ R[i].1, φ R[i].2) ∧ C R[i].1 ∧ C R[i].2
-
-theorem getD_lt {α : Type} {R : List α} {i : Nat} (h : i < R.length) (d : α) :
-    R.getD i d = R[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
 
 variable {n : Nat} {φ : Nat → Tab} {m : Nat → Nat → Nat} {e : Nat} {C : Nat → Prop}
 

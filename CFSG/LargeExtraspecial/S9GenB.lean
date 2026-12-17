@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -13,27 +17,14 @@ open Module CFSG.LargeExtraspecial.OrthoF2
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem add_self_eq_zero_zmod2 (x : V) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 by decide, zero_smul]
-
-theorem neg_eq_self_zmod2 (x : V) : -x = x :=
-  neg_eq_of_add_eq_zero_left (add_self_eq_zero_zmod2 x)
-
 theorem eq_zero_or_eq_of_mem_span_singleton {c v : V} (h : v ∈ (ZMod 2) ∙ c) :
     v = 0 ∨ v = c := by
   obtain ⟨s, rfl⟩ := Submodule.mem_span_singleton.mp h
-  rcases zmod2_eq_zero_or_eq_one s with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl
   · left
     exact zero_smul _ c
   · right
     exact one_smul _ c
-
-theorem not_mem_span_singleton_of_ne {c v : V} (hv : v ≠ 0) (hvc : v ≠ c) :
-    v ∉ (ZMod 2) ∙ c := by
-  intro h
-  rcases eq_zero_or_eq_of_mem_span_singleton h with h | h
-  · exact hv h
-  · exact hvc h
 
 variable {Γ : Type*} [Group Γ] (ρ : Γ →* (V ≃ₗ[ZMod 2] V))
 
@@ -49,7 +40,7 @@ theorem actsTv_one_zero (μ : Dual (ZMod 2) V) : ActsTv ρ 1 0 μ := fun x => by
 theorem ActsTv.apply_apply {γ : Γ} {c : V} {μ : Dual (ZMod 2) V} (h : ActsTv ρ γ c μ)
     (hc : μ c = 0) (x : V) : ρ γ (ρ γ x) = x := by
   rw [h (ρ γ x), h x, map_add, map_smul, hc, smul_zero, add_zero, add_assoc,
-    add_self_eq_zero_zmod2, add_zero]
+    f2_add_self, add_zero]
 
 theorem ActsTv.inv_apply {γ : Γ} {c : V} {μ : Dual (ZMod 2) V} (h : ActsTv ρ γ c μ)
     (hc : μ c = 0) (x : V) : ρ γ⁻¹ x = ρ γ x := by
@@ -95,7 +86,7 @@ theorem forall_actsTv_of_exists [FiniteDimensional (ZMod 2) V]
       zero_mem' := ⟨rfl, 1, actsTv_one c⟩
       smul_mem' := by
         rintro s φ ⟨h, γ, hγ⟩
-        rcases zmod2_eq_zero_or_eq_one s with rfl | rfl
+        rcases A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl
         · rw [zero_smul]
           exact ⟨rfl, 1, actsTv_one c⟩
         · rw [one_smul]
@@ -134,9 +125,9 @@ theorem exists_actsTv_centre {c₀ : V} {μ₀ : Dual (ZMod 2) V} (hc₀ : c₀ 
   obtain ⟨γ, hγ⟩ := hT d φ hφd'
   obtain ⟨δ, hδ, hδt⟩ := h
   have h1 := hγ.conj hφd' hδt
-  rw [zmod2_eq_one_of_ne_zero hφc, one_smul, hd, zero_smul, add_zero] at h1
+  rw [zmod_two_eq_one hφc, one_smul, hd, zero_smul, add_zero] at h1
   have h2 := hδt.mul_same h1 (by rw [map_add, hμc, hd, add_zero])
-  rw [← add_assoc, add_self_eq_zero_zmod2, zero_add] at h2
+  rw [← add_assoc, f2_add_self, zero_add] at h2
   exact ⟨_, mul_mem hδ (hΔ.conj_mem δ hδ γ), h2⟩
 
 theorem exists_actsTv_functional {d : V} {μ₁ : Dual (ZMod 2) V} (hμ₁ : μ₁ ≠ 0)
@@ -147,9 +138,9 @@ theorem exists_actsTv_functional {d : V} {μ₁ : Dual (ZMod 2) V} (hμ₁ : μ�
     obtain ⟨γ, hγ⟩ := hT e μ hμe
     obtain ⟨δ, hδ, hδt⟩ := h
     have h1 := hγ.conj hμe hδt
-    rw [hμd, zero_smul, add_zero, zmod2_eq_one_of_ne_zero hμ₁e, one_smul] at h1
+    rw [hμd, zero_smul, add_zero, zmod_two_eq_one hμ₁e, one_smul] at h1
     have h2 := hδt.mul h1 hd
-    rw [← add_assoc, add_self_eq_zero_zmod2 μ₁, zero_add] at h2
+    rw [← add_assoc, f2_add_self μ₁, zero_add] at h2
     exact ⟨_, mul_mem hδ (hΔ.conj_mem δ hδ γ), h2⟩
   push Not at he
   by_cases hμ0 : μ = 0
@@ -159,13 +150,13 @@ theorem exists_actsTv_functional {d : V} {μ₁ : Dual (ZMod 2) V} (hμ₁ : μ�
     by_contra hcon
     push Not at hcon
     exact hμ0 (LinearMap.ext hcon)
-  have hx₀' : μ x₀ = 1 := zmod2_eq_one_of_ne_zero hx₀
+  have hx₀' : μ x₀ = 1 := zmod_two_eq_one hx₀
   have key : ∀ x, μ₁ x = μ x * μ₁ x₀ := by
     intro x
     have h0 := he (x - μ x • x₀) (by rw [map_sub, map_smul, hx₀']; simp)
     rwa [map_sub, map_smul, smul_eq_mul, sub_eq_zero] at h0
   have h1 : μ₁ x₀ = 1 := by
-    refine zmod2_eq_one_of_ne_zero fun h0 => hμ₁ (LinearMap.ext fun x => ?_)
+    refine zmod_two_eq_one fun h0 => hμ₁ (LinearMap.ext fun x => ?_)
     rw [key, h0, mul_zero, LinearMap.zero_apply]
   have : μ₁ = μ := LinearMap.ext fun x => by rw [key, h1, mul_one]
   exact this ▸ h
@@ -178,8 +169,8 @@ theorem exists_actsTv_ne_zero [FiniteDimensional (ZMod 2) V] (h3 : 3 ≤ finrank
     rintro rfl
     exact hv (map_zero _)
   have hw0 : ρ δ₀ v ≠ 0 := fun h => hv0 ((ρ δ₀).injective (h.trans (map_zero _).symm))
-  have hwv : ρ δ₀ v ∉ (ZMod 2) ∙ v := not_mem_span_singleton_of_ne hw0 hv
-  have hvw : v ∉ (ZMod 2) ∙ ρ δ₀ v := not_mem_span_singleton_of_ne hv0 (Ne.symm hv)
+  have hwv : ρ δ₀ v ∉ (ZMod 2) ∙ v := Quasithin.FFC.notMem_span_singleton hw0 hv
+  have hvw : v ∉ (ZMod 2) ∙ ρ δ₀ v := Quasithin.FFC.notMem_span_singleton hv0 (Ne.symm hv)
   obtain ⟨l, hlw, hlv⟩ := Submodule.exists_le_ker_of_notMem hwv
   have hlv' : l v = 0 := hlv (Submodule.mem_span_singleton_self v)
   obtain ⟨γ, hγ⟩ := hT v l hlv'
@@ -196,9 +187,9 @@ theorem exists_actsTv_ne_zero [FiniteDimensional (ZMod 2) V] (h3 : 3 ≤ finrank
   set w := ρ δ₀ v with hwdef
   have hεw : ρ ε w ≠ w := by
     intro he
-    rw [hεx, zmod2_eq_one_of_ne_zero hlw, one_smul, add_assoc, add_eq_left] at he
+    rw [hεx, zmod_two_eq_one hlw, one_smul, add_assoc, add_eq_left] at he
     apply hvw
-    rw [eq_neg_of_add_eq_zero_left he, neg_eq_self_zmod2]
+    rw [eq_neg_of_add_eq_zero_left he, neg_eq_self']
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self w)
   have hP : Submodule.span (ZMod 2) {v, w} < ⊤ := by
     refine Submodule.lt_top_of_finrank_lt_finrank ?_
@@ -219,7 +210,7 @@ theorem exists_actsTv_ne_zero [FiniteDimensional (ZMod 2) V] (h3 : 3 ≤ finrank
       by_contra hcon
       push Not at hcon
       exact hν0 (LinearMap.ext hcon)
-    have hx₀' : ν x₀ = 1 := zmod2_eq_one_of_ne_zero hx₀
+    have hx₀' : ν x₀ = 1 := zmod_two_eq_one hx₀
     have hu₀ : ActsTv ρ ε (ρ ε x₀ - x₀) ν := by
       intro x
       have hker : ν (x - ν x • x₀) = 0 := by
@@ -256,7 +247,7 @@ theorem exists_actsTv_ne_zero [FiniteDimensional (ZMod 2) V] (h3 : 3 ≤ finrank
   have hc0 : u + ρ ε u ≠ 0 := by
     intro h0
     apply hεu
-    rw [eq_neg_of_add_eq_zero_right h0, neg_eq_self_zmod2]
+    rw [eq_neg_of_add_eq_zero_right h0, neg_eq_self']
   exact ⟨_, hc0, ν, hν0, hνc, _, hε₂, hε₂x⟩
 
 theorem forall_actsTv_of_normal [FiniteDimensional (ZMod 2) V] (h3 : 3 ≤ finrank (ZMod 2) V)

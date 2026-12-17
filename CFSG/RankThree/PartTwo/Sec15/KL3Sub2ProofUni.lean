@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.KL3Sub2ProofLin
 public import CFSG.RankThree.PartTwo.Sec16.Item166Res6ProofE9U
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUFaithful
 import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

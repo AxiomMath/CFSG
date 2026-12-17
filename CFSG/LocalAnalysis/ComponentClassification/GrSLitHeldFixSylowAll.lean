@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixFour
 public import CFSG.Sporadic.SmallOddCore.LocalTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import Certificates.Kernel.LocalComp.HeFix2329.Grp
 
 public noncomputable section
 
@@ -11,7 +13,7 @@ open CFSG Subgroup CFSG.Sporadic.HeldB CFSG.Sporadic.Schreier
 
 theorem two_pow_factorization_card_heP : 2 ^ (Nat.card heP).factorization 2 = 1024 := by
   rw [card_heP, show (4030387200 : ℕ) = 2 ^ 10 * 3935925 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num
@@ -19,7 +21,7 @@ theorem two_pow_factorization_card_heP : 2 ^ (Nat.card heP).factorization 2 = 10
 theorem two_pow_factorization_card_heAutGroup :
     2 ^ (Nat.card heAutGroup).factorization 2 = 2048 := by
   rw [card_heAutGroup, show (8060774400 : ℕ) = 2 ^ 11 * 3935925 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num
@@ -27,15 +29,15 @@ theorem two_pow_factorization_card_heAutGroup :
 theorem exists_conj_hfT {T : Subgroup (Equiv.Perm (Fin 8330))} (hT : T ≤ heP)
     (hcard : Nat.card T = 1024) : ∃ g ∈ heP, T = hfT.map (MulAut.conj g).toMonoidHom := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact exists_conj_eq_map_of_card hfT_le_heP hT
+  exact exists_conj_eq_map_of_card CertificateChecks.KernelLC.HeFix2329.T_le_heP hT
     (by rw [card_hfT, two_pow_factorization_card_heP]) (by rw [hcard, card_hfT])
 
 theorem exists_conj_hfT0 {T₀ : Subgroup (Equiv.Perm (Fin 8330))} (hT : T₀ ≤ heAutGroup)
     (hcard : Nat.card T₀ = 2048) :
     ∃ g ∈ heAutGroup, T₀ = hfT0.map (MulAut.conj g).toMonoidHom := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact exists_conj_eq_map_of_card hfT0_le_heAutGroup hT
-    (by rw [card_hfT0, two_pow_factorization_card_heAutGroup]) (by rw [hcard, card_hfT0])
+  exact exists_conj_eq_map_of_card CertificateChecks.KernelLC.HeFix2329.T0_le_R hT
+    (by rw [CertificateChecks.KernelLC.HeFix2329.card_T0, two_pow_factorization_card_heAutGroup]) (by rw [hcard, CertificateChecks.KernelLC.HeFix2329.card_T0])
 
 theorem mem_map_conj_iff {g x : Equiv.Perm (Fin 8330)} {S : Subgroup (Equiv.Perm (Fin 8330))} :
     x ∈ S.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ S := by
@@ -85,7 +87,7 @@ theorem sylow_four_group_generation {T : Subgroup (Equiv.Perm (Fin 8330))} (hT :
   set c := (MulAut.conj g).toMonoidHom
   refine le_antisymm (iSup_le fun B => iSup_le fun _ => iSup_le fun _ => iSup_le fun _ =>
     inf_le_left) ?_
-  conv_lhs => rw [← CFSG.Sporadic.SmallOddCore.map_conj_self hg, ← hfFour_gen]
+  conv_lhs => rw [← map_conj_self_of_mem hg, ← hfFour_gen]
   rw [Subgroup.map_iSup]
   refine iSup_le fun B => ?_
   rw [Subgroup.map_iSup]
@@ -103,7 +105,7 @@ theorem sylow_four_group_generation {T : Subgroup (Equiv.Perm (Fin 8330))} (hT :
   refine le_trans ?_ (le_iSup_of_le (B.map c) (le_iSup_of_le hB' (le_iSup_of_le hB4'
     (le_iSup_of_le hB2' le_rfl))))
   rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-    CFSG.Sporadic.SmallOddCore.map_conj_self hg, map_equiv_normalizer_eq]
+    map_conj_self_of_mem hg, map_equiv_normalizer_eq]
 
 theorem sylow_outer_involution_rank {T₀ : Subgroup (Equiv.Perm (Fin 8330))}
     (hT : T₀ ≤ heAutGroup) (hcard : Nat.card T₀ = 2048) {a : Equiv.Perm (Fin 8330)}

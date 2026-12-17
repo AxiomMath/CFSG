@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522D42IdentExc
 public import CFSG.Timmesfeld.Orders.Exceptional
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -11,7 +12,7 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.B
 
 theorem card_of_lieModel_PSL2 {X : Type} [Group X] {k : ℕ} (h : LieModel X .PSL 2 2 k) :
     Nat.card X = 2 ^ k * (4 ^ k - 1) ∧ 2 ≤ k := by
-  have hs := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  have hs := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   obtain ⟨⟨-, hk1, -, hne, -⟩, -⟩ := id hs
   have hk : 2 ≤ k := by
     by_contra hlt
@@ -55,7 +56,7 @@ theorem bar_facts {S X K Kh : Subgroup G} (l : EmbLoc G S X K Kh)
   set Y := modO2Image X Kh with hY
   set Ub := o2Img X S ⊓ Y with hUb
   have hUbY : IsSylowTwoOf Ub Y :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp l.hatBar_cComp) l.sylowBar
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp l.hatBar_cComp) l.sylowBar
   set U := Ub.subgroupOf Y with hU
   have hUS : IsSylowTwoOf U ⊤ := isSylowTwoOf_top_subgroupOf hUbY
   set Kb := modO2Image X K with hKb
@@ -122,7 +123,7 @@ theorem is3D4_bar
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsimple : IsSimpleGroup (O2Q K) := by
     rcases htype with ⟨hS, -⟩ | ⟨hL2, -⟩
-    · exact isSimpleGroup_of_psl2_or_sz (Or.inr hS)
+    · exact E2.isSimpleGroup_of_psl_or_sz (Or.inr hS)
     · exact isSimpleGroup_of_lieModel_PSL2 hL2
   obtain ⟨hSperf, hUS, hKbY, hKSperf, hKSne, hUKS, hne⟩ := bar_facts l hsimple
   obtain ⟨eH⟩ := l.hat_equiv
@@ -142,7 +143,7 @@ theorem is3D4_bar
       Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥Kh))
     have : Nontrivial (O2Q Kh) := eH.symm.injective.nontrivial
     obtain ⟨P₀⟩ : Nonempty (Sylow 2 (O2Q Kh)) := inferInstance
-    exact false_of_is2F4 h2F4 (isSylowTwoOf_top_of_sylow P₀) hres
+    exact false_of_is2F4 h2F4 (L32A.C.SkPf.isSylowTwoOf_sylow P₀) hres
   · obtain ⟨hcard, hk⟩ := card_of_lieModel_PSL2 hL2
     obtain ⟨eB⟩ := l.bar_equiv
     have hdvd : 2 ^ k * (4 ^ k - 1) ∣

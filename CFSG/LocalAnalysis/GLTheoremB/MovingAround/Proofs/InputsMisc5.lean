@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Input185
 public import CFSG.LocalAnalysis.GL83PartI.I710.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5KFacts
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,17 +18,6 @@ open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input185 (fixerAut mem_fixerAut)
 section NormalComplement
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ}
-
-omit [Finite G] in
-theorem eq_one_of_pow_of_coprime {H : Subgroup G} (hcop : Nat.Coprime p (Nat.card H)) {y : G}
-    (hy : y ∈ H) {k : ℕ} (hk : y ^ p ^ k = 1) : y = 1 := by
-  have hk' : (⟨y, hy⟩ : ↥H) ^ p ^ k = 1 := Subtype.ext (by simpa using hk)
-  have h1 : orderOf (⟨y, hy⟩ : ↥H) ∣ Nat.card H := orderOf_dvd_natCard _
-  have h2 : orderOf (⟨y, hy⟩ : ↥H) ∣ p ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h3 : Nat.Coprime (orderOf (⟨y, hy⟩ : ↥H)) (p ^ k) :=
-    Nat.Coprime.pow_right k (Nat.Coprime.coprime_dvd_left h1 hcop.symm)
-  have h4 : orderOf (⟨y, hy⟩ : ↥H) = 1 := Nat.Coprime.eq_one_of_dvd h3 h2
-  exact congrArg Subtype.val (orderOf_eq_one_iff.1 h4)
 
 theorem hasNormalPComplement_of_pElements_central [Fact p.Prime]
     (h : ∀ g : G, (∃ k : ℕ, g ^ p ^ k = 1) → g ∈ Subgroup.center G) :
@@ -132,31 +124,6 @@ theorem commute_conj_of_mem_fixerAut {P : Subgroup K} {α : MulAut K} (hα : α 
   ext x
   simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, (mem_fixerAut.1 hα) g hg]
 
-theorem conj_injective_of_center (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro k hk
-  rw [MonoidHom.mem_ker] at hk
-  have hc : k ∈ Subgroup.center K := Subgroup.mem_center_iff.mpr fun g => by
-    have h := congrArg (fun φ : MulAut K => φ g) hk
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    have h2 : k * g = g * k := by
-      calc k * g = k * g * k⁻¹ * k := by group
-        _ = g * k := by rw [h]
-    exact h2.symm
-  rw [hZ] at hc
-  exact hc
-
-theorem center_eq_bot_of_simple (hs : IsSimpleGroup K) (hnab : ∃ a b : K, a * b ≠ b * a) :
-    Subgroup.center K = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center K := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
 theorem mem_center_fixerAut_of_inner {p : ℕ} [Fact p.Prime] (hZ : Subgroup.center K = ⊥)
     (P : Sylow p K) (c : ↥(fixerAut (P : Subgroup K))) (hcp : ∃ k : ℕ, c ^ p ^ k = 1)
     (hci : (c : MulAut K) ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner K) :
@@ -170,7 +137,7 @@ theorem mem_center_fixerAut_of_inner {p : ℕ} [Fact p.Prime] (hZ : Subgroup.cen
       _ = x * g := by rw [h1]
   obtain ⟨k, hk⟩ := hcp
   have hgk : g ^ p ^ k = 1 := by
-    apply conj_injective_of_center hZ
+    apply conj_inj_of_center_bot hZ
     rw [map_pow, map_one, hg]
     simpa using congrArg Subtype.val hk
   have hgmem : g ∈ (P : Subgroup K) := GL83.I710.mem_sylow_of_commute P ⟨k, hgk⟩ hgP
@@ -215,7 +182,7 @@ theorem hasNormalPComplement_fixerAut_of_outer [Finite K] {p : ℕ} [Fact p.Prim
     obtain ⟨k, hk⟩ := hn
     have hck : (n : ↥C) ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hπ1 : π n = 1 := by
-      refine eq_one_of_pow_of_coprime (k := k) hMOc n.2 ?_
+      refine eq_one_of_pow_of_coprime (a := k) hMOc n.2 ?_
       rw [← map_pow, hck, map_one]
     have hinner : ((n : ↥C) : MulAut K) ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner K :=
       (QuotientGroup.eq_one_iff _).1 hπ1
@@ -231,7 +198,7 @@ theorem hasNormalPComplement_fixerAut_of_abelian
     (hcat : IsCatalogGroup K) (P : Sylow p K) (hP1 : (P : Subgroup K) ≠ ⊥)
     (hPab : IsMulCommutative (P : Subgroup K)) :
     CFSG.HasNormalPComplement p ↥(fixerAut (P : Subgroup K)) := by
-  have hZ := center_eq_bot_of_simple hs hnab
+  have hZ := center_eq_bot_of_simple' hs hnab
   refine hasNormalPComplement_of_pElements_central fun c hc => ?_
   obtain ⟨k, hk⟩ := hc
   have hck : (c : MulAut K) ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
@@ -290,7 +257,7 @@ theorem hasNormalPComplement_fixerAut_simple
     (hres : ¬ CFSG.HasNormalPComplement p (Outer K) → (p = 2 ∨ P = ⊥ ∨ ¬ IsMulCommutative ↥P) →
       CFSG.HasNormalPComplement p ↥(fixerAut P)) :
     CFSG.HasNormalPComplement p ↥(fixerAut P) := by
-  have hZ := center_eq_bot_of_simple hs hnab
+  have hZ := center_eq_bot_of_simple' hs hnab
   let S : Sylow p K := ⟨P, hP.2.1, fun {Q} hQ hle => (hP.2.2 Q le_top hQ hle).le⟩
   by_cases hO : CFSG.HasNormalPComplement p (Outer K)
   · exact hasNormalPComplement_fixerAut_of_outer hZ S hO
@@ -312,7 +279,7 @@ theorem hasNormalPComplement_fixerAut_quasisimple
   refine hasNormalPComplement_fixerAut_of_quotient hq.1 P ?_
   exact hasNormalPComplement_fixerAut_simple hIA hq.2
     (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hq)
-    (CFSG.HardMathSupport.Solomon.LocalBalance.isCatalogGroup_center_quotient_of_isKGroup hK hq)
+    (GLTheoremA.I2611.isCatalogGroup_center_quotient' hK hq)
     (fusionIsSylowIn_map_of_surjective (QuotientGroup.mk'_surjective _) hP) hres
 
 theorem input7_10_1_of_res (hIA : CFSG.LocalAnalysis.RankThreeTheoremC.KFactInnerAction)
@@ -322,7 +289,7 @@ theorem input7_10_1_of_res (hIA : CFSG.LocalAnalysis.RankThreeTheoremC.KFactInne
   refine hasNormalPComplement_fixerAut_quasisimple hIA hq hK hP fun hO hc => ?_
   have hs : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
   have hnab := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hq
-  have hcat := CFSG.HardMathSupport.Solomon.LocalBalance.isCatalogGroup_center_quotient_of_isKGroup hK hq
+  have hcat := GLTheoremA.I2611.isCatalogGroup_center_quotient' hK hq
   have hPb := fusionIsSylowIn_map_of_surjective (QuotientGroup.mk'_surjective (Subgroup.center K)) hP
   by_cases hp2 : p = 2
   · subst hp2

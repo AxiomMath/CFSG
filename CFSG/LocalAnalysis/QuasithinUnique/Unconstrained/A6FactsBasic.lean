@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsCore
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -54,13 +55,6 @@ theorem code_injective : Function.Injective code := by
 theorem code_length (σ : P10) : (code σ).length = 10 := by
   unfold code; exact List.length_ofFn
 
-theorem getD_mem_or_default {α : Type*} (l : List α) (n : ℕ) (d : α) :
-    l.getD n d ∈ l ∨ l.getD n d = d := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[n]? with
-  | none => right; simp
-  | some a => left; simpa using List.mem_of_getElem? h
-
 theorem buildCodes_foldl_spec {gens : List P10} {gc : List (List ℕ)} (hgc : gens.map code = gc) :
     ∀ (t : List (ℕ × ℕ)) (acc : List (List ℕ)),
       (∀ c ∈ acc, ∃ y ∈ Submonoid.closure {g | g ∈ gens}, code y = c) →
@@ -79,11 +73,11 @@ theorem buildCodes_foldl_spec {gens : List P10} {gc : List (List ℕ)} (hgc : ge
     · rw [List.mem_singleton] at hc
       rw [hc]
       have h1 : ∃ y ∈ Submonoid.closure {g | g ∈ gens}, code y = acc.getD pk.1 Core.cid := by
-        rcases getD_mem_or_default acc pk.1 Core.cid with h | h
+        rcases getD_mem_or acc pk.1 Core.cid with h | h
         · exact hacc _ h
         · exact ⟨1, Submonoid.one_mem _, by rw [code_one, h]⟩
       have h2 : ∃ y ∈ Submonoid.closure {g | g ∈ gens}, code y = gc.getD pk.2 Core.cid := by
-        rcases getD_mem_or_default gc pk.2 Core.cid with h | h
+        rcases getD_mem_or gc pk.2 Core.cid with h | h
         · have h' : gc.getD pk.2 Core.cid ∈ gens.map code := by rw [hgc]; exact h
           obtain ⟨g, hg, hgc'⟩ := List.mem_map.mp h'
           exact ⟨g, Submonoid.subset_closure hg, hgc'⟩
@@ -206,3 +200,42 @@ theorem card_eq_of_code_mem {X : Subgroup P10} {E : List (List ℕ)} (hnd : E.No
         rw [Nat.card_coe_set_eq, Set.ncard_coe_finset, List.toFinset_card_of_nodup hnd]
 
 end CFSG.QuasithinUnique.A6Facts
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.SimsBaumann
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A6Facts
+open scoped commutatorElement
+
+public theorem sba6s_check_exp9 : Core.pslLit.all (fun x =>
+    Core.cpow x 9 != Core.cid || Core.cpow x 3 == Core.cid) = true := by
+  decide +kernel
+
+end CFSG.RankThree.PartTwo.Sec15.SimsBaumann
+
+namespace CFSG.QuasithinUnique.Out21.A6
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A6Facts
+
+public theorem dLit_nodup : Core.dLit.Nodup := by
+  rw [Core.d_eq]
+  exact Core.p0_nodup.filter _
+
+end CFSG.QuasithinUnique.Out21.A6
+
+namespace CFSG.LocalAnalysis.WeakClosure81.CoordA6
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A6Facts
+open CFSG.QuasithinUnique.A6Facts.Core
+
+public theorem cmul_getD {a b : List ℕ} {j : ℕ} (hj : j < b.length) :
+    (cmul a b).getD j 0 = a.getD (b.getD j 0) 0 := by
+  show (b.map (fun x => a.getD x 0)).getD j 0 = _
+  rw [List.getD_eq_getElem (l := b.map (fun x => a.getD x 0)) (d := 0) (n := j)
+      (by simpa using hj), List.getElem_map, List.getD_eq_getElem (l := b) (d := 0) hj]
+
+end CFSG.LocalAnalysis.WeakClosure81.CoordA6

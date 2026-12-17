@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest4
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadMonoCalc
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -61,44 +63,14 @@ theorem ringChar_eq_of_card_eq_pow {K : Type} [Field K] [Finite K] {p n : ℕ} (
     exact dvd_pow_self _ m.ne_zero
   exact (Nat.prime_dvd_prime_iff_eq hℓ hp).1 (hℓ.dvd_of_dvd_pow hdvd)
 
-theorem ringChar_ne_three_of_not_dvd {K : Type} [Field K] [Finite K]
-    (h : ¬ 3 ∣ Nat.card K) : ringChar K ≠ 3 := by
-  classical
-  intro h3
-  have : Fintype K := Fintype.ofFinite K
-  have : CharP K (ringChar K) := ringChar.charP K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K (ringChar K)
-  apply h
-  rw [Nat.card_eq_fintype_card, hn, h3]
-  exact dvd_pow_self 3 n.ne_zero
-
-theorem isTwoPow_of_card_eq' {q : PrimePower} {k : ℕ} (h : q.card = 2 ^ k) : IsTwoPow q k := by
-  have h' : q.p ^ q.exponent = 2 ^ k := by rw [← PrimePower.card_def, h]
-  have hp2 : q.p = 2 := by
-    have hd : q.p ∣ 2 ^ k := h' ▸ dvd_pow_self q.p q.exponent_pos.ne'
-    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow hd)
-  refine ⟨hp2, ?_⟩
-  rw [hp2] at h'
-  exact Nat.pow_right_injective le_rfl h'
-
 theorem card_ne_four_of_seitzGoodIndex_E6 {q : PrimePower}
     (h : SeitzGoodIndex 3 (LieTypeIndex.E6 q)) : q.card ≠ 4 := by
   rcases h with h | h
   · intro hq
     refine h (Or.inr ⟨rfl, Or.inr (Or.inl ?_)⟩)
     show IsTwoPow q 1 ∨ IsTwoPow q 2 ∨ IsTwoPow q 3
-    exact Or.inr (Or.inl (isTwoPow_of_card_eq' (by rw [hq]; norm_num)))
+    exact Or.inr (Or.inl (OuterHigh.isTwoPow_of_card_eq (by rw [hq]; norm_num)))
   · rcases h with h | h | h <;> simp [IsF4EightIndex, IsD4FourIndex, FourIndex] at h
-
-theorem conj_injective_of_center_eq_bot' {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro x hx
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h := congrArg (fun φ : MulAut G => φ g) (MonoidHom.mem_ker.1 hx)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  exact (mul_inv_eq_iff_eq_mul.1 h).symm
 
 theorem hyperGen_top_of_seitzHyperGamma_conj {G : Type*} [Group G] {p : ℕ} {E₀ : Subgroup G}
     (h : seitzHyperGamma p (E₀.map (MulAut.conj : G →* MulAut G)) = ⊤) : HyperGen p ⊤ E₀ := by
@@ -215,7 +187,7 @@ theorem e6InnerCubeGenAt_one_of_conjGen (h : E6InnerOneConjGen) : E6InnerCubeGen
     rw [hKq]
     exact card_ne_four_of_seitzGoodIndex_E6 hgood
   have hK3 : ringChar K ≠ 3 := ringChar_ne_three_of_not_dvd (by omega)
-  have hinj := conj_injective_of_center_eq_bot' (G := adjointGroup Tag.E6 K)
+  have hinj := conj_injective_of_center_bot (G := adjointGroup Tag.E6 K)
     center_adjointGroup_eq_bot
   refine hyperGen_top_of_seitzHyperGamma_conj
     (h K hK3 (by omega) hK4 _ (hE₀.map _) ?_ ?_ ?_)

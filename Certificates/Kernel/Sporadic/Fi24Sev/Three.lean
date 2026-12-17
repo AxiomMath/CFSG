@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -38,11 +40,6 @@ theorem ne_one_of_card_fixS {g : G} {n : ℕ} (h : (fixS g : Finset Ω).card = n
   rw [← h]
   simp [fixS]
 
-omit [Finite G] in
-theorem conj_eq_one {g x : G} (h : g⁻¹ * x * g = 1) : x = 1 := by
-  calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-    _ = 1 := by rw [h]; group
-
 theorem three_of_pair {y u v : G} {a b : ℕ} (hcard : Nat.card (Subgroup.centralizer ({y} : Set G)) = 17640)
     (hu3 : u ^ 3 = 1) (hv3 : v ^ 3 = 1) (huv : u * v = v * u) (huy : u * y = y * u)
     (hvy : v * y = y * v) (hu1 : u ≠ 1) (hv1 : v ≠ 1) (hvu : v ≠ u) (hvuu : v ≠ u * u)
@@ -72,13 +69,13 @@ theorem three_of_pair {y u v : G} {a b : ℕ} (hcard : Nat.card (Subgroup.centra
       exact hvuu (congrArg Subtype.val h)
   have hfac : (Nat.card (⊤ : Subgroup C)).factorization 3 = 2 := by
     rw [Subgroup.card_top, hcard, show (17640 : ℕ) = 3 ^ 2 * 1960 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let x' : C := ⟨x, memC x hxy⟩
   have hx'o : orderOf x' = 3 :=
     orderOf_eq_prime (Subtype.ext hx3) (fun h => hx1 (congrArg Subtype.val h))
-  obtain ⟨g, -, hg⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full
+  obtain ⟨g, -, hg⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card
     le_top (by rw [hK, hfac]) (Subgroup.mem_top x') hx'o
   obtain ⟨i, hi, j, hj, hw⟩ :=
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair.exists_pow_mul_pow_of_mem
@@ -124,13 +121,13 @@ theorem three_of_cyclic {c w : G} {a : ℕ}
   have hK : Nat.card (Subgroup.zpowers w') = 3 ^ 1 := by rw [Nat.card_zpowers, hw'o, pow_one]
   have hfac : (Nat.card (⊤ : Subgroup C)).factorization 3 = 1 := by
     rw [Subgroup.card_top, hcard, show (2058 : ℕ) = 3 ^ 1 * 686 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let x' : C := ⟨x, memC x hxc⟩
   have hx'o : orderOf x' = 3 :=
     orderOf_eq_prime (Subtype.ext hx3) (fun h => hx1 (congrArg Subtype.val h))
-  obtain ⟨g, -, hg⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full
+  obtain ⟨g, -, hg⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card
     le_top (by rw [hK, hfac]) (Subgroup.mem_top x') hx'o
   obtain ⟨n, hn⟩ := mem_powers_iff_mem_zpowers.2 hg
   have hw3' : w' ^ 3 = 1 := Subtype.ext hw3

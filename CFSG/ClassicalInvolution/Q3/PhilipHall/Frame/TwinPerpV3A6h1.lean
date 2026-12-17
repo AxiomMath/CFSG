@@ -205,10 +205,6 @@ theorem ae6Img_conjSub {g : Y} (hg : g ∈ V) {J : Subgroup Y} (hJ : J ≤ V) :
     rw [h1, he]
     group
 
-theorem conjSub_le_of_mem {G : Type*} [Group G] {X J : Subgroup G} {g : G} (hg : g ∈ X)
-    (hJ : J ≤ X) : conjSub g J ≤ X :=
-  (conjSub_mono hJ).trans (conjSub_eq_self_of_mem hg).le
-
 theorem ae6Img_le_of_forall {S : Set (Subgroup Y)} (hS : ∀ J ∈ S, J ≤ V) {𝔛 : Subgroup (AE.AEQ 8)}
     (h : ∀ J ∈ S, ae6Img φ J ≤ 𝔛) : ae6Img φ (⨆ J ∈ S, J) ≤ 𝔛 := by
   have hJ : ∀ J ∈ S, J ≤ (𝔛.comap φ).map V.subtype := by
@@ -375,99 +371,7 @@ section Copies
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem ae6_rep_in_T {W : Subgroup G} (c : Q3CL.Thompson.Ctx Ω W) (hcl : Q3CL.ClassicalClause Ω)
-    {t : G} {T : Subgroup G} (hT : IsSylow2In T (Subgroup.centralizer ({t} : Set G)))
-    (hWT : W ≤ T) {J : Subgroup G} (hJ : J ∈ Ω) (ht : IsUniqueInvolution J t) :
-    ∃ ρ : Rep Ω W, ρ.K = J ∧ ρ.R = T ⊓ J := by
-  have hR : IsSylow2In (T ⊓ J) J :=
-    AscP1Nine3.isSylow2In_inf_of_isSubnormal hT (hcl.isSubnormal_of_uniqueInvolution hJ ht)
-  obtain ⟨S, hTS⟩ := hT.2.1.exists_le_sylow
-  have hRD : T ⊓ J ∈ DSet Ω W :=
-    Q3CL.Thompson.mem_DSet_of_le_sylow c.hΩ c.hW (hWT.trans hTS) (mem_RSet_of_isSylow2In hJ hR)
-      (inf_le_left.trans hTS)
-  obtain ⟨r₀, hr₀, hr₀W⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D c.hΩ c.hW hRD
-  exact ⟨⟨J, T ⊓ J, r₀, hJ, hRD, hR, hr₀, hr₀W⟩, rfl, rfl⟩
-
-theorem ae6_mem_DSet (hP : Q3CL.PartIHypG Ω) (h2g : ∀ J ∈ Ω, IsPGroup 2 ↥J) {W : Subgroup G}
-    (hW : W ∈ WSet Ω) {t : G} (htW : t ∈ W) {J : Subgroup G} (hJ : J ∈ Ω)
-    (ht : IsUniqueInvolution J t) : J ∈ DSet Ω W := by
-  have c0 : Q3CL.Thompson.Ctx Ω W := Q3CL.T8.ctxOf hP hW
-  have hW2 : IsPGroup 2 W := Thompson.isPGroup_of_mem_WSet hW
-  have hWC : W ≤ Subgroup.centralizer ({t} : Set G) := fun w hw =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (c0.comm_W w hw t htW)
-  obtain ⟨T, hT, hWT⟩ := IsSylow2In.exists_ge hW2 hWC
-  obtain ⟨ρ, hρK, hρR⟩ := ae6_rep_in_T c0 hP.cls hT hWT hJ ht
-  have h1 : ρ.R ∈ DSet Ω W := ρ.hR
-  have h2 : IsSylow2In ρ.R ρ.K := ρ.hRK
-  rw [hρK] at h2
-  rw [hρR] at h1 h2
-  have hJT : J = T ⊓ J := h2.2.2 J le_rfl (h2g J hJ) inf_le_right
-  rw [← hJT] at h1
-  exact h1
-
 variable {K K' K₃ : Subgroup G} {z u₁ u₂ u₃ : G}
-
-theorem ae6_adj_of_twins (hd : A7T22.Hyp22G Ω K K' K₃ z u₁ u₂ u₃)
-    (hperp : KPerp Ω K = twinSet Ω K) {J J' : Subgroup G} (hJ : J ∈ twinSet Ω K)
-    (hJ' : J' ∈ twinSet Ω K) (hne : J' ≠ J) : J' ∈ omegaNbr Ω J := by
-  have h1 : KPerp Ω J = KPerp Ω K := A7T22.kPerp_eq_of_twin hd.hyp hd.mem hJ
-  have h3 : J' ∈ KPerp Ω J := by rw [h1, hperp]; exact hJ'
-  rcases h3 with rfl | h3
-  · exact absurd rfl hne
-  · exact h3
-
-theorem ae6_not_dbarConnected (hP : Q3CL.PartIHypG Ω)
-    (hd : A7T22.Hyp22G Ω K K' K₃ z u₁ u₂ u₃) (hperp : KPerp Ω K = twinSet Ω K)
-    {W : Subgroup G} (hW : W ∈ WSet Ω) (ρ₀ : Rep Ω W) (hρ₀ : ρ₀.K = K)
-    (hμ : MuIsoWylD4 Ω W) : ¬ DbarConnected Ω W := by
-  intro hconn
-  have c : Q3CL.Thompson.Ctx Ω W := Q3CL.T8.ctxOf hP hW
-  have hover : ∀ ρ : Rep Ω W, ρ.K ∈ twinSet Ω K := by
-    intro ρ
-    have := Q3T6.Mu.ctx_mem_dComp_of_connected c hconn hd.mem ρ.hK ρ₀.hR ρ.hR (hρ₀ ▸ ρ₀.hRK)
-      ρ.hRK
-    exact A7T22.dComp_subset_twinSet hd.hyp hd.mem hd.hz hperp this
-  have hcomm : ∀ x ∈ muDelta Ω W, ∀ y ∈ muDelta Ω W, x * y = y * x := by
-    intro x hx y hy
-    obtain ⟨ρ, hρ⟩ := exists_rep_of_mem_muDelta hx
-    obtain ⟨σ, hσ⟩ := exists_rep_of_mem_muDelta hy
-    apply Subtype.ext
-    show (x : NQuot (W ⊔ OCW W)) * y = y * x
-    rw [← hρ, ← hσ]
-    by_cases hK : σ.K = ρ.K
-    · rw [c.img_eq_of_K_eq σ ρ hK]
-    · exact c.comm_of_omega ρ σ (ae6_adj_of_twins hd hperp (hover ρ) (hover σ) hK)
-  have hcenter : ∀ y ∈ muDelta Ω W, ∀ x : ↥(muGroup Ω W), x * y = y * x := by
-    intro y hy x
-    have hx : x ∈ Subgroup.closure (muDelta Ω W) := by
-      rw [closure_muDelta_eq_top]; trivial
-    induction hx using Subgroup.closure_induction with
-    | mem x hx => exact hcomm x hx y hy
-    | one => simp
-    | mul a b _ _ ha hb => rw [mul_assoc, hb, ← mul_assoc, ha, mul_assoc]
-    | inv a _ ha =>
-      calc a⁻¹ * y = a⁻¹ * (y * a) * a⁻¹ := by group
-        _ = a⁻¹ * (a * y) * a⁻¹ := by rw [ha]
-        _ = y * a⁻¹ := by group
-  have habel : ∀ x y : ↥(muGroup Ω W), x * y = y * x := by
-    intro x y
-    have hy : y ∈ Subgroup.closure (muDelta Ω W) := by
-      rw [closure_muDelta_eq_top]; trivial
-    induction hy using Subgroup.closure_induction with
-    | mem y hy => exact hcenter y hy x
-    | one => simp
-    | mul a b _ _ ha hb => rw [← mul_assoc, ha, mul_assoc, hb, ← mul_assoc]
-    | inv a _ ha =>
-      calc x * a⁻¹ = a⁻¹ * (a * x) * a⁻¹ := by group
-        _ = a⁻¹ * (x * a) * a⁻¹ := by rw [ha]
-        _ = a⁻¹ * x := by group
-  obtain ⟨e⟩ := hμ
-  apply s26_coxeterD4_not_comm
-  intro u v
-  have h1 := habel (e.symm u) (e.symm v)
-  calc u * v = e (e.symm u * e.symm v) := by simp
-    _ = e (e.symm v * e.symm u) := by rw [h1]
-    _ = v * u := by simp
 
 end Copies
 
@@ -544,7 +448,7 @@ theorem ae6_conj_of_mem_DSet (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W
   obtain ⟨σ, hσK⟩ : ∃ σ : Asc77.Thompson.Rep Ω[R] W, σ.K = J₀ :=
     ⟨Q3CL.T8.mkRep hP H.hW hJ₀Ω hJ₀D hJ₀syl, rfl⟩
   have hnc : ¬ DbarConnected Ω[R] W :=
-    ae6_not_dbarConnected hP hd (kPerp_datum hStd.perp hd.mem hd.hz) H.hW ρ hρK
+    TwinPerpV3.not_dbarConnected_of_wyl' hP hd (kPerp_datum hStd.perp hd.mem hd.hz) H.hW ρ hρK
       (hStd.wyl W H.hW)
   obtain ⟨m, hm, hmK⟩ := c.exists_conj_of_rep hP.cls hnc ρ σ
   exact ⟨m, hm, by rw [← hσK, ← hmK, hρK]⟩
@@ -589,7 +493,7 @@ theorem v3AE6Shape_of (hI : V3AE6I n) (hL : V3AE6L n) (hModel : AE6ModelPar) : V
   have hΩ : HypOmegaGen Ω[R] := hd.hyp
   have hP := (CoreData.of_S hStd.perp.core).partIHypG
   have h2g : ∀ J ∈ Ω[R], IsPGroup 2 ↥J := H.ex.2.2.2.1
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   obtain ⟨-, A, hAspan, hAker, hAO⟩ := hI Y R S t K K' K₃ u₁ u₂ u₃ K₄ W a₁ a₂ a₃ a₄ y H fr
   obtain ⟨-, -, hLspan, B, hBker⟩ := hL Y R S t K K' K₃ u₁ u₂ u₃ K₄ W a₁ a₂ a₃ a₄ y h H fr hx
   obtain ⟨hMl₂, hMl₃, hL₂I, hL₃I, hne, hxA₂, hxA₃, -, -, -, -, -, -, -, -,
@@ -601,7 +505,7 @@ theorem v3AE6Shape_of (hI : V3AE6I n) (hL : V3AE6L n) (hModel : AE6ModelPar) : V
     exact W.mul_mem (W.mul_mem (W.mul_mem fr.h₁.2 fr.h₂.2) fr.h₃.2) fr.h₄.2
   have hKy : IsUniqueInvolution (conjSub y K) (y * t * y⁻¹) := hd.hz.conj y
   have hKyΩ : conjSub y K ∈ Ω[R] := hinv y K hd.mem
-  obtain ⟨m, hm, hmK⟩ := ae6_conj_of_mem_DSet H hKyΩ (ae6_mem_DSet hP h2g H.hW hτW hKyΩ hKy)
+  obtain ⟨m, hm, hmK⟩ := ae6_conj_of_mem_DSet H hKyΩ (TwinPerpV3.twin_mem_DSet hP h2g H.hW hτW hKyΩ hKy)
   obtain ⟨r, hr, hrτ⟩ := ae6_exists_r H fr
   have hKM : K ≤ MGrp Ω[R] W := le_iSup₂_of_le K H.hK le_rfl
   have hrM : r ∈ MGrp Ω[R] W := hKM hr
@@ -619,9 +523,9 @@ theorem v3AE6Shape_of (hI : V3AE6I n) (hL : V3AE6L n) (hModel : AE6ModelPar) : V
     obtain ⟨hJX, hJt⟩ := hJ
     have hJΩ := hPΩ X J hJX
     rcases hJt with h' | h' | h'
-    · exact le_iSup₂_of_le J (ae6_mem_DSet hP h2g H.hW htW hJΩ h') le_rfl
-    · exact le_iSup₂_of_le J (ae6_mem_DSet hP h2g H.hW hτW hJΩ h') le_rfl
-    · exact le_iSup₂_of_le J (ae6_mem_DSet hP h2g H.hW (W.mul_mem htW hτW) hJΩ h') le_rfl
+    · exact le_iSup₂_of_le J (TwinPerpV3.twin_mem_DSet hP h2g H.hW htW hJΩ h') le_rfl
+    · exact le_iSup₂_of_le J (TwinPerpV3.twin_mem_DSet hP h2g H.hW hτW hJΩ h') le_rfl
+    · exact le_iSup₂_of_le J (TwinPerpV3.twin_mem_DSet hP h2g H.hW (W.mul_mem htW hτW) hJΩ h') le_rfl
   have hKL : K ≤ ae6L Ω[R] t (y * t * y⁻¹) (h * (y * t * y⁻¹) * h⁻¹) :=
     le_ae6L (Or.inl (Or.inl ⟨hd.mem, hd.hz⟩))
   have hrL := hKL hr

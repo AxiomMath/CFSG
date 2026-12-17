@@ -49,7 +49,7 @@ private theorem gccuh_cent_diff_not_mem {N : ℕ} {S : Finset (Fin N)} {a b : Fi
     intro ha
     obtain ⟨r, hrS, hra⟩ : ∃ r ∈ S, r ≠ a := by
       have hne : (S.erase a).Nonempty := by
-        rw [Finset.nonempty_iff_ne_empty]
+        rw [← Finset.ne_empty_iff_nonempty]
         intro hempty
         have hc := Finset.card_erase_of_mem ha
         rw [hempty, Finset.card_empty] at hc
@@ -76,7 +76,7 @@ private theorem gccuh_cent_diff_not_mem {N : ℕ} {S : Finset (Fin N)} {a b : Fi
     intro hb
     obtain ⟨r, hrS, hrb⟩ : ∃ r ∈ S, r ≠ b := by
       have hne : (S.erase b).Nonempty := by
-        rw [Finset.nonempty_iff_ne_empty]
+        rw [← Finset.ne_empty_iff_nonempty]
         intro hempty
         have hc := Finset.card_erase_of_mem hb
         rw [hempty, Finset.card_empty] at hc

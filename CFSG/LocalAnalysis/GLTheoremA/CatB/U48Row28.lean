@@ -23,7 +23,7 @@ omit [Finite G] in
 theorem exists_adapted_model (τ : ↥L ≃* SU4) {E : Subgroup G} (hEL : E ≤ L)
     (hE : IsElemAbelian 3 E) (hc : Nat.card E = 3 ^ 3) :
     ∃ τ' : ↥L ≃* SU4, (E.subgroupOf L).map τ'.toMonoidHom = Dstd := by
-  have hEsub : IsElemAbelian 3 (E.subgroupOf L) := CatB.isElemAbelian_subgroupOf hE
+  have hEsub : IsElemAbelian 3 (E.subgroupOf L) := RankThreeTheoremC.thg_isElemAbelian_subgroupOf hE
   have hP : CFSG.Assembly.IsElemAbelian 3 ((E.subgroupOf L).map τ.toMonoidHom) :=
     CFSG.SectionRank.isElemAbelian_map hEsub τ.toMonoidHom
   have hPc : Nat.card ((E.subgroupOf L).map τ.toMonoidHom) = 27 := by
@@ -102,7 +102,7 @@ theorem i8U48At_holds (G : Type) [Group G] [Finite G] : I8U48At G := by
   · rintro _ ⟨b, hb, rfl⟩
     exact hDE b (Bsub_le_Dstd 0 hb)
   · exact CFSG.SectionRank.isElemAbelian_map
-      (isElemAbelian_mono isElemAbelian_Dstd (Bsub_le_Dstd 0)) f
+      (MovingAround.l1110_isElemAbelian_of_le isElemAbelian_Dstd (Bsub_le_Dstd 0)) f
   · rw [Subgroup.card_map_of_injective hf, card_Bsub_zero]
     norm_num
   · subst hJl

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5U3Frame
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -93,7 +94,7 @@ theorem exists_frame_formula (hp2 : p ≠ 2) {Y : Type} [Group Y]
       have e1 : Lemma41aL3.blk (A : GL (Fin 2) K) = (c : GL (Fin 3) K)⁻¹ *
           ((c : GL (Fin 3) K) * Lemma41aL3.blk A * (c : GL (Fin 3) K)⁻¹) * (c : GL (Fin 3) K) := by
         group
-      rw [e1, ← hcoe, ← hl, mul_assoc, Q5L3.scalar_mul_comm₃ l, ← mul_assoc, inv_mul_cancel,
+      rw [e1, ← hcoe, ← hl, mul_assoc, km4_scalar_comm l, ← mul_assoc, inv_mul_cancel,
         one_mul]
     exact ⟨l, (blk_eq_scalar hblk).1, (blk_eq_scalar hblk).2⟩
 

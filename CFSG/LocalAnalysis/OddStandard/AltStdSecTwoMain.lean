@@ -38,7 +38,7 @@ theorem shapeTwo_dichotomy_of_caseII (htri : ExactShapeTrichotomy)
     t_mem_centralizer_corr (X := G) e hex (altSub S₀)
   have hsec := exactShape_section_three hex e hS₀ (by omega) ht
   have hKcat : CFSG.SectionRank.IsKGroupCat (Sec G (corr (X := G) e (altSub S₀))) :=
-    isKGroupCat_sec (isKGroupCat_of_kProper h.std.kProper)
+    isKGroupCat_sec (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper h.std.kProper)
       (centralizer_ne_top_of_ne_one h (exists_ne_one_of_card_ge_three e (by omega)))
   have hO := oddCore_sec_eq_bot (corr (X := G) e (altSub S₀))
   rcases htri _ _ _ (n - S₀.card) (by omega) hKcat hO hsec with h1 | h1 | h1 | h1
@@ -85,7 +85,7 @@ theorem altStdBalancedOrder2Outer_ge_fourteen
         _ = z * (k⁻¹ * c * k) := by group
     have h1 : k⁻¹ * c * k ∈ L ⊔ centralizer (L : Set G) :=
       sup_le_sup_left d.le L (hle hc')
-    have hkK' : k ∈ L ⊔ centralizer (L : Set G) := mem_sup_right hkK
+    have hkK' : k ∈ L ⊔ centralizer (L : Set G) := Subgroup.mem_sup_right hkK
     have := mul_mem (mul_mem hkK' h1) (inv_mem hkK')
     simpa [mul_assoc] using this
   obtain ⟨u, hu, huQ, hsq | hsq⟩ := exists_outer_sq_eq h d hQ2 hO

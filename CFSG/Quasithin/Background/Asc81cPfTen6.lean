@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.CommVBasics
 public import CFSG.Quasithin.Background.Asc81cPfField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,10 +22,6 @@ theorem two_mul_add_one_lt_two_pow {b : ℕ} (hb : 3 ≤ b) : 2 * b + 1 < 2 ^ b 
   | succ n hn ih =>
     rw [pow_succ]
     omega
-
-theorem inv_apply_eq_of_apply_eq {x : MulAut W} {v : W} (h : x v = v) : x⁻¹ v = v := by
-  calc x⁻¹ v = x⁻¹ (x v) := by rw [h]
-    _ = v := by rw [MulAut.inv_apply_self]
 
 theorem map_eq_of_fixes {x : MulAut W} {S : Subgroup W} (hx : ∀ v ∈ S, x v = v) :
     S.map x.toMonoidHom = S := by
@@ -60,11 +57,6 @@ theorem mem_normalizer_of_mapsTo [Finite W] (hY : Hyp101 G Y) {x : MulAut W} (hx
       (Subgroup.card_map_of_injective (MulAut.conj x).injective).ge
   exact Subgroup.mem_normalizer_iff_map_conj_eq.2 heq
 
-theorem fixV_stable_of_normalizer {y : MulAut W}
-    (hy : y ∈ Subgroup.normalizer (X : Set (MulAut W))) {c : W} (hc : c ∈ fixV X) :
-    y c ∈ fixV X :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hy hc
-
 end Normal
 
 variable [Finite W]
@@ -76,10 +68,10 @@ theorem comm_of_fixes_commSub (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X)
   intro x hx y hy
   ext v
   have hv : v ∈ fixV X ⊔ commSub ⊤ X := by
-    rw [fixV_sup_commSub_eq_top' hW hX.2.2.2.1]
+    rw [EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hX.2.2.2.1]
     exact Subgroup.mem_top v
   obtain ⟨c, hc, u, hu, rfl⟩ := Subgroup.mem_sup.1 hv
-  have hyc : y c ∈ fixV X := fixV_stable_of_normalizer (hYN hy) hc
+  have hyc : y c ∈ fixV X := fixV_apply_mem_of_mem_normalizer (hYN hy) hc
   have hxu : x u ∈ commSub (⊤ : Subgroup W) X := commSub_stable' hx hu
   simp only [MulAut.mul_apply, map_mul]
   rw [hyc x hx, hc x hx, hfix y hy u hu, hfix y hy _ hxu]
@@ -109,11 +101,11 @@ theorem ten_six (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (hY : Hyp101 G Y)
     have hfixle : fixV X ≤ fixV Y := by
       intro c hc y' hy'
       have h1 : y' c * c⁻¹ ∈ fixV X ⊓ commSub ⊤ X := by
-        refine ⟨(fixV X).mul_mem (fixV_stable_of_normalizer (hYN hy') hc)
+        refine ⟨(fixV X).mul_mem (fixV_apply_mem_of_mem_normalizer (hYN hy') hc)
           ((fixV X).inv_mem hc), ?_⟩
         rw [← hUU]
         exact Subgroup.subset_closure ⟨y', hy', c, Subgroup.mem_top c, rfl⟩
-      rw [fixV_inf_commSub_eq_bot' hW hXodd] at h1
+      rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hXodd] at h1
       exact mul_inv_eq_one.1 h1
     have hfixeq : fixV X = fixV Y := by
       refine Subgroup.eq_of_le_of_card_ge hfixle ?_
@@ -199,16 +191,16 @@ theorem ten_six (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (hY : Hyp101 G Y)
       ·
         ext v
         have hv : v ∈ fixV X ⊔ commSub ⊤ X := by
-          rw [fixV_sup_commSub_eq_top' hW hXodd]
+          rw [EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hXodd]
           exact Subgroup.mem_top v
         obtain ⟨c, hc', w, hw, rfl⟩ := Subgroup.mem_sup.1 hv
         have hyw : y' w = w := by rw [hx₀v w hw, hx₀1, MulAut.one_apply]
         have hyc : y' c = c := by
           have h1 : y' c * c⁻¹ ∈ fixV X ⊓ commSub ⊤ X := by
-            refine ⟨(fixV X).mul_mem (fixV_stable_of_normalizer (hYN hy') hc')
+            refine ⟨(fixV X).mul_mem (fixV_apply_mem_of_mem_normalizer (hYN hy') hc')
               ((fixV X).inv_mem hc'), hU'U ?_⟩
             exact Subgroup.subset_closure ⟨y', hy', c, Subgroup.mem_top c, rfl⟩
-          rw [fixV_inf_commSub_eq_bot' hW hXodd] at h1
+          rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hXodd] at h1
           exact mul_inv_eq_one.1 h1
         rw [map_mul, hyc, hyw, MulAut.one_apply]
       ·
@@ -241,15 +233,15 @@ theorem ten_six (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (hY : Hyp101 G Y)
       refine (Subgroup.closure_le _).2 ?_
       rintro _ ⟨y', hy', v, -, rfl⟩
       have hv : v ∈ fixV X ⊔ commSub ⊤ X := by
-        rw [fixV_sup_commSub_eq_top' hW hXodd]
+        rw [EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hXodd]
         exact Subgroup.mem_top v
       obtain ⟨c, hc, w, hw, rfl⟩ := Subgroup.mem_sup.1 hv
       have hyc : y' c = c := by
         have h1 : y' c * c⁻¹ ∈ fixV X ⊓ commSub ⊤ X := by
-          refine ⟨(fixV X).mul_mem (fixV_stable_of_normalizer (hYN hy') hc)
+          refine ⟨(fixV X).mul_mem (fixV_apply_mem_of_mem_normalizer (hYN hy') hc)
             ((fixV X).inv_mem hc), hU'U ?_⟩
           exact Subgroup.subset_closure ⟨y', hy', c, Subgroup.mem_top c, rfl⟩
-        rw [fixV_inf_commSub_eq_bot' hW hXodd] at h1
+        rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hXodd] at h1
         exact mul_inv_eq_one.1 h1
       have h1 : y' (c * w) * (c * w)⁻¹ = y' w * w⁻¹ := by
         rw [map_mul, hyc, mul_inv_rev, mul_comm c (y' w), mul_assoc, ← mul_assoc c,
@@ -316,7 +308,7 @@ theorem ten_six (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (hY : Hyp101 G Y)
               _ = x * y' := by rw [h4]
           exact ⟨⟨x, hx, hxC⟩, Subtype.ext hxw⟩
       have h1 := Nat.card_congr (Equiv.ofBijective e he)
-      rw [card_diff_one] at h1
+      rw [card_diff_one'] at h1
       have h2 : 0 < Nat.card D := Nat.card_pos
       omega
     have hCY : Nat.card C + 1 ≤ Nat.card (commSub (⊤ : Subgroup W) Y) := by
@@ -339,7 +331,7 @@ theorem ten_six (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (hY : Hyp101 G Y)
         have := congrArg (fun z => (b : MulAut W) * z) h3
         simpa using this
       have h1 := Nat.card_le_card_of_injective e he
-      rw [card_diff_one] at h1
+      rw [card_diff_one'] at h1
       have h2 : 0 < Nat.card (commSub (⊤ : Subgroup W) Y) := Nat.card_pos
       omega
     have hcY := card_commSub hY
@@ -405,7 +397,7 @@ theorem eq_of_fixV_eq (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (hY : Hyp101
   rw [eq_bot_iff]
   intro w hw
   have h2 : w ∈ fixV X ⊓ commSub ⊤ X := ⟨h1 hw, hw⟩
-  rwa [fixV_inf_commSub_eq_bot' hW hX.2.2.2.1] at h2
+  rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hX.2.2.2.1] at h2
 
 end Pf
 

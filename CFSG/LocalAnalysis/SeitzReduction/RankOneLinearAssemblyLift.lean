@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneLinearAssemblyChain
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,7 +22,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem mem_of_mem_of_commute {L T S : Subgroup G} {f : ℕ} {t : G}
     (hS : Endings.Setting G L f t T) (hTS : T ≤ S) (hS2 : IsPGroup 2 S) {s : G} (hs : s ∈ S)
     (hst : s * t = t * s) : s ∈ T := by
-  have hNC := normalizer_zpowers_eq_centralizer_of_involution hS.orderOf_t
+  have hNC := normalizer_zpowers_eq_centralizer hS.orderOf_t
   have hTH : T ≤ centralizer ({t} : Set G) := hNC ▸ hS.le_normalizer
   have hT' : ∃ P : Sylow 2 (centralizer ({t} : Set G)),
       (P : Subgroup _) = T.subgroupOf (centralizer ({t} : Set G)) := by
@@ -103,7 +106,7 @@ theorem exists_sylow_of_not_conj (hGold : Goldschmidt1974) {L T : Subgroup G} {f
     exact hkc' a (hAm ha)
   have hCSU : ∀ s ∈ S, (∀ a ∈ T ⊓ L, s * a = a * s) → s ∈ C (m + 1) ⊔ zpowers t := by
     intro s hs hsa
-    obtain ⟨u, hu, τ, hτ, rfl⟩ := Endings.exists_mul_eq_of_mem_sup hTW hs
+    obtain ⟨u, hu, τ, hτ, rfl⟩ := linodd_mem_sup_decomp hTW hs
     have hτa : τ ∈ T ⊓ centralizer ((T ⊓ L : Subgroup G) : Set G) := by
       refine mem_inf.mpr ⟨hτ, mem_centralizer_iff.mpr fun a ha => ?_⟩
       have h1 := hsa a ha
@@ -115,13 +118,13 @@ theorem exists_sylow_of_not_conj (hGold : Goldschmidt1974) {L T : Subgroup G} {f
           _ = u * (a * τ) := by group
       exact (mul_left_cancel h2).symm
     rw [hCTU] at hτa
-    exact mul_mem (mem_sup_left hu) ((sup_le (hAU.trans le_sup_left) le_sup_right) hτa)
+    exact mul_mem (Subgroup.mem_sup_left hu) ((sup_le (hAU.trans le_sup_left) le_sup_right) hτa)
   by_cases htop : IsSylowOf 2 S ⊤
   · obtain ⟨-, hp, hidx⟩ := isSylowOf_iff.mp htop
     rw [relIndex_top_right] at hidx
     exact ⟨hp.toSylow hidx, IsPGroup.toSylow_coe hp hidx⟩
   exfalso
-  obtain ⟨S', hSS', z, hzS', hzN, hzS⟩ := GMS28.exists_mem_normalizer_of_not_isSylowOf hS2 htop
+  obtain ⟨S', hSS', z, hzS', hzN, hzS⟩ := ComponentClassification.GMS78.exists_mem_normalizer_of_not_isSylowOf hS2 htop
   have hzS1 : ∀ x ∈ S, z * x * z⁻¹ ∈ S := fun x hx => (mem_normalizer_iff.mp hzN x).mp hx
   have hzS2 : ∀ x ∈ S, z⁻¹ * x * z ∈ S := fun x hx => by
     have := (mem_normalizer_iff.mp hzN (z⁻¹ * x * z)).mpr
@@ -146,12 +149,12 @@ theorem exists_sylow_of_not_conj (hGold : Goldschmidt1974) {L T : Subgroup G} {f
   have hzU' : ∀ a ∈ T ⊓ L, z⁻¹ * a * z ∈ T ⊓ L := by
     intro a ha
     have hzN' : z ∈ normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-      GMS28.mem_normalizer_of_conj_mem_of_finite hzU
+      mem_normalizer_of_forall_conj_mem hzU
     have := (mem_normalizer_iff.mp hzN' (z⁻¹ * a * z)).mpr
     rw [show z * (z⁻¹ * a * z) * z⁻¹ = a by group] at this
     exact this ha
   have hzH : z ∈ normalizer ((C (m + 1) ⊔ zpowers t : Subgroup G) : Set G) := by
-    refine GMS28.mem_normalizer_of_conj_mem_of_finite fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hxS : x ∈ S := (sup_le hUS (zpowers_le.mpr (hTS htT))) hx
     refine hCSU _ (hzS1 x hxS) fun a ha => ?_
     have hxa : ∀ b ∈ T ⊓ L, x * b = b * x := by
@@ -176,7 +179,7 @@ theorem exists_sylow_of_not_conj (hGold : Goldschmidt1974) {L T : Subgroup G} {f
   have hp' : IsPGroup 2 (S ⊔ zpowers z : Subgroup G) :=
     S'.isPGroup.to_le (sup_le hSS' (zpowers_le.mpr hzS'))
   have heq := hsyl.eq_of_le le_sup_left hle hp'
-  exact hzS (heq ▸ mem_sup_right (mem_zpowers z))
+  exact hzS (heq ▸ Subgroup.mem_sup_right (mem_zpowers z))
 
 end LinearPushChain
 

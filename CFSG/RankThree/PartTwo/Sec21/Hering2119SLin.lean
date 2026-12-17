@@ -8,6 +8,7 @@ public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -477,7 +478,7 @@ theorem na_core' (ε : V →ₗ[F3] V) (hε : ∀ v, ε (ε v) = 0)
       simpa using this.symm
   have hXcard : Nat.card ((uHom ε hε).range ⊔ Subgroup.zpowers s : Subgroup (V ≃ₗ[F3] V)) =
       243 := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hsN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hsN
     rw [hinf, Subgroup.card_bot, hΛcard, hzcard] at h
     omega
   have hXp : IsPGroup 3 ((uHom ε hε).range ⊔ Subgroup.zpowers s : Subgroup (V ≃ₗ[F3] V)) :=
@@ -534,7 +535,7 @@ theorem na_core (ε : V →ₗ[F3] V) (hε : ∀ v, ε (ε v) = 0)
       have h1 : τ (ε v') = ε (τ v') := hcomm τ hτH v'
       have h2 : ε (τ v' - v') = 0 := hεd _ (hτ v')
       rw [map_sub] at h2
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
       rw [h1, sub_eq_zero.mp h2, sub_self])
   have hν₀S : uEquiv ε hε ν₀ ∈ H := by
     have : uEquiv ε hε ν₀ = τ := by
@@ -549,7 +550,7 @@ theorem na_core (ε : V →ₗ[F3] V) (hε : ∀ v, ε (ε v) = 0)
     ext v
     have := hν₀ v
     rw [h0] at this
-    simp only [LinearMap.zero_apply, Submodule.coe_zero, LinearMap.sub_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.zero_apply, Submodule.coe_zero, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.id_apply] at this
     simpa [sub_eq_zero] using this.symm
   have hν₀det : LinearMap.det ν₀ = 0 := by
@@ -565,7 +566,7 @@ theorem na_core (ε : V →ₗ[F3] V) (hε : ∀ v, ε (ε v) = 0)
       rw [Submodule.mem_span_singleton]
       refine ⟨c, Subtype.ext ?_⟩
       have h1 := hν₀ v
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at h1
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at h1
       rw [h1, ← hc]
       rfl
     have h2 := Submodule.finrank_mono hle

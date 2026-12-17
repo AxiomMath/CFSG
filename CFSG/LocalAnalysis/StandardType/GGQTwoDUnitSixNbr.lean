@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGNbrBalanceBasic
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitLayer
 import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -295,16 +296,16 @@ theorem ggQTwoDUnitSix_common (hK : Nat.card K = 4) {L Bs : Subgroup G} {Q : Typ
   have hPx : IsComponentOf P (Subgroup.centralizer ({x} : Set G) ⊓
       (Subgroup.centralizer ({(b' : G)} : Set G) ⊓ Subgroup.centralizer ({(e' : G)} : Set G))) :=
     isComponentOf_of_isSubnormal_of_isComponentOf hPc
-      (LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hL.2.1 _)
+      (IsSubnormal.inf hL.2.1 _)
   have hmapH : (Subgroup.centralizer ({x} : Set G) ⊓
       (Subgroup.centralizer ({(b' : G)} : Set G) ⊓
         Subgroup.centralizer ({(e' : G)} : Set G))).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer ({x} : Set G) ⊓ (Subgroup.centralizer ({(b' : G)} : Set G) ⊓
         Subgroup.centralizer ({(e' : G)} : Set G)) := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-      Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ggQTwoDUnitSix_map_centralizer_conj,
-      ggQTwoDUnitSix_map_centralizer_conj, ggQTwoDUnitSix_map_centralizer_conj, hgx, hgb, hge,
-      ggQTwoDUnitSix_centralizer_inv, ggQTwoDUnitSix_centralizer_inv,
+      Subgroup.map_inf _ _ _ (MulAut.conj g).injective, CFSG.map_centralizer_conj,
+      CFSG.map_centralizer_conj, CFSG.map_centralizer_conj, hgx, hgb, hge,
+      centralizer_inv_eq, centralizer_inv_eq,
       ggQTwoDUnitSix_centralizer_mul]
   have hP₂ : IsComponentOf (P.map (MulAut.conj g).toMonoidHom)
       (Subgroup.centralizer ({x} : Set G) ⊓ (Subgroup.centralizer ({(b' : G)} : Set G) ⊓

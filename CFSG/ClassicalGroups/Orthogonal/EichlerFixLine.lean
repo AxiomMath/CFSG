@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaElementary
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -126,7 +127,7 @@ private theorem exists_mem_commutator_fix_and_move_line_caseA1
       g v = v ∧ ∀ c : K, g e ≠ c • e := by
   classical
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hvv : polar Q v v = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hvv : polar Q v v = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hve : polar Q v e = 0 := by rwa [polar_comm]
   obtain ⟨P, hPe, hvP⟩ := exists_hypPair_of_polar_eq_zero hQ he he0 hb hv
   have hPePf : polar Q e P.f = 1 := by rw [← hPe]; exact P.polar_ef
@@ -245,7 +246,7 @@ private theorem exists_mem_commutator_fix_and_move_line_caseB2
       g v = v ∧ ∀ c : K, g e ≠ c • e := by
   classical
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hvv : polar Q v v = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hvv : polar Q v v = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hpolar : polar Q e ((polar Q e v)⁻¹ • v) = 1 := by
     rw [polar_smul_right_eq, inv_mul_cancel₀ hb]
   set P := HypPair.ofPolarEqOne he hpolar with hP
@@ -278,7 +279,7 @@ private theorem exists_mem_commutator_fix_and_move_line_caseB2
   have huQ : Q (v + y) = 0 := by
     rw [QuadraticMap.map_add Q, hQy, hv_y, add_zero, ← two_mul, h2, zero_mul]
   have huy : polar Q (v + y) y = 0 := by
-    rw [polar_add_left, hv_y, polar_self_eq_two_mul, h2, zero_mul, zero_add]
+    rw [polar_add_left, hv_y, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul, zero_add]
   have hu0 : v + y ≠ 0 := by
     intro h
     have h1 : polar Q e (v + y) = polar Q e v := by

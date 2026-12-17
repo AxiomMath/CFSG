@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanO8pCent
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterTwisted
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterE
 public import CFSG.Sporadic.Co2Smith.Timmesfeld
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -22,11 +23,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 open CFSG.Sporadic.Co2Smith (Sp62 natCard_sp62)
 open CFSG.HardMathSupport.Timmesfeld.DefChar (nonempty_mulEquiv_adjoint_of_bridge)
 
-theorem card_mulAut_dvd_outer (S : Type) [Group S] [Finite S] :
-    Nat.card (MulAut S) ∣ Nat.card (Outer S) * Nat.card S := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (inner S)]
-  exact Nat.mul_dvd_mul dvd_rfl (Subgroup.card_range_dvd (MulAut.conj : S →* MulAut S))
-
 theorem coprime_cube_of_dvd_twelve {p n : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (hn : n ∣ 12) :
     Nat.Coprime (p ^ 3) n := by
   have hp12 : Nat.Coprime p 12 := by
@@ -39,7 +35,7 @@ theorem coprime_cube_of_dvd_twelve {p n : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (hn
 theorem cube_dvd_of_outer_dvd {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) {S : Type} [Group S] [Finite S]
     (hO : Nat.card (Outer S) ∣ 12) (h : p ^ 3 ∣ Nat.card (MulAut S)) : p ^ 3 ∣ Nat.card S :=
   Nat.Coprime.dvd_of_dvd_mul_left (coprime_cube_of_dvd_twelve hp h5 hO)
-    (h.trans (card_mulAut_dvd_outer S))
+    (h.trans (AGLEmbedding.card_mulAut_dvd_outer_mul S))
 
 theorem cube_ndvd_of_mem {p N : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h : p ^ 3 ∣ N) (hN : N ≠ 0)
     {s : Finset ℕ} (hs : N.primeFactors = s) (hcube : ∀ q ∈ s, 5 ≤ q → ¬ q ^ 3 ∣ N) : False := by
@@ -103,7 +99,7 @@ theorem cube_dvd_mulAut_of_centMod {G : Type} [Group G] [Finite G] {p : ℕ} {X 
     Subtype.val_injective.comp Subtype.val_injective
   have hkerCard : Nat.card ψ.ker = Nat.card ↥(B ⊓ centModSubgroup p L) := by
     rw [← hmap, Subgroup.card_map_of_injective hf]
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hp hB
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hB
   have hsplitB : Nat.card B = Nat.card ψ.range * Nat.card ψ.ker := by
     rw [← hcardH, hsplit]
   have hdvdR : Nat.card ψ.range ∣ p ^ m := by
@@ -185,7 +181,7 @@ theorem cube_d4two {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) {S : Type} [Group S] 
 theorem cube_u6two {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) {S : Type} [Group S] [Finite S]
     (hS : CFSG.Yardstones.Md0ec50421ce4.catalogIs S S9.isU6two) (h : p ^ 3 ∣ Nat.card (MulAut S)) :
     False := by
-  obtain ⟨q, hv, hq, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.U62RankSound.lieIndex_isU6two hS
+  obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_u6two hS
   obtain ⟨eT⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.nonempty_equiv_timmesfeldPSU 5 q hv hq e
   have hO6 : Nat.card (Outer S) = Nat.card (Outer (CFSG.Open.timmesfeldPSU 6)) :=
     Nat.card_congr (equivalence eT).toEquiv
@@ -212,7 +208,7 @@ theorem cube_f4two {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) {S : Type} [Group S] 
     obtain ⟨eC⟩ :=
       nonempty_mulEquiv_adjoint_of_bridge CFSG.TauCetiBridge.Even.chevalleyBridgesAll.f4 q hv e0
     obtain ⟨h2, hexp⟩ :=
-      primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
+      primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
     have hKc : Nat.card (GaloisField q.p q.exponent) = q.p ^ q.exponent :=
       GaloisField.card _ _ q.exponent_pos.ne'
     have hK2 : Nat.card (GaloisField q.p q.exponent) = 2 ^ q.exponent := by
@@ -263,7 +259,7 @@ theorem cube_e6two {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) {S : Type} [Group S] 
       (by rw [hqc]; exact hK2) σ.toRingHom (fun x => by rw [hqc]; exact hσ x)
     have e : S ≃* twistedE6RootGroup K σ := e0.trans (eB.symm.trans eC)
     obtain ⟨h2, hexp⟩ :=
-      primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
+      primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
     have hK' : Nat.card K = q.p ^ (2 * q.exponent) := by
       rw [hK2, ← pow_mul, mul_comm]
     have hRA : Nat.card (RingAut K) = 2 := by

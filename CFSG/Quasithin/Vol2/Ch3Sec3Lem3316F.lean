@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL3Block
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -45,22 +46,6 @@ theorem trace_embSL (j : Fin 2) (B : SpecialLinearGroup (Fin 2) F) :
       1 + (B : Matrix (Fin 2) (Fin 2) F).trace := by
   rw [coe_embSL]
   fin_cases j <;> simp [embMat, Matrix.trace_fin_three, Matrix.trace_fin_two] <;> ring
-
-omit [Finite F] in
-theorem trace_inv_sl2 (B : SpecialLinearGroup (Fin 2) F) :
-    ((B⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).trace =
-      (B : Matrix (Fin 2) (Fin 2) F).trace := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, Matrix.trace_fin_two,
-    Matrix.trace_fin_two]
-  simp [add_comm]
-
-omit [Finite F] in
-theorem trace_conj_sl2 (c B : SpecialLinearGroup (Fin 2) F) :
-    ((c * B * c⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).trace =
-      (B : Matrix (Fin 2) (Fin 2) F).trace := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.trace_mul_cycle,
-    ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.one_mul]
 
 omit [Finite F] in
 theorem trace_map (σ : F ≃+* F) (M : Matrix (Fin 3) (Fin 3) F) :
@@ -107,7 +92,7 @@ theorem center_fixed (hF4 : ∃ s : Finset F, s.card = 4)
     have hx := embSL_mem_perfectCore hF4 j B
     have hNx := hN _ hx
     have h1 := trace_eq_of_mem j ⟨φ (embSL j B), hNx⟩
-    rw [hc ⟨embSL j B, hx⟩ hNx, blk3_embSL hF4 j B, trace_conj_sl2, htrφ, hMtr] at h1
+    rw [hc ⟨embSL j B, hx⟩ hNx, blk3_embSL hF4 j B, trace_conj_SL, htrφ, hMtr] at h1
     have hB : (B : Matrix (Fin 2) (Fin 2) F).trace = t := by
       simp [B, Matrix.trace_fin_two]
     rw [hB, map_add, map_one] at h1

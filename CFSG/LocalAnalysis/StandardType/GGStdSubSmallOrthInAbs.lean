@@ -81,11 +81,6 @@ theorem BigConcl.of_map {p : ℕ} {A D : Subgroup M} (φ : M ≃* M)
     exact hd
   · rwa [Subgroup.card_map_of_injective φ.symm.injective]
 
-theorem isElemAbelian_of_le {p : ℕ} {A B : Subgroup M} (hA : IsElemAbelian p A) (hBA : B ≤ A) :
-    IsElemAbelian p B :=
-  ⟨⟨⟨fun x y => Subtype.ext (TableB.IsElemAbelian.comm hA (hBA x.2) (hBA y.2))⟩⟩,
-    fun x hx => hA.2 x (hBA hx)⟩
-
 theorem fin_pow_le_card {p n : ℕ} [NeZero p] (S : Subgroup M) [Finite S]
     (g : (Fin n → Multiplicative (ZMod p)) → M) (hg : Function.Injective g)
     (hS : ∀ f, g f ∈ S) : p ^ n ≤ Nat.card S := by
@@ -300,11 +295,6 @@ end Link
 section Group
 
 variable {G : Type} [Group G]
-
-theorem commute_or_le {C D B : Subgroup G} (hDC : D ≤ C) (hBC : B ≤ C)
-    (hDn : ∀ c ∈ C, ∀ d ∈ D, c * d * c⁻¹ ∈ D) (hBn : ∀ c ∈ C, ∀ b ∈ B, c * b * c⁻¹ ∈ B)
-    (hD : CFSG.IsQuasisimple D) : D ≤ B ∨ ∀ d ∈ D, ∀ b ∈ B, d * b = b * d :=
-  StdSubRestThree.le_or_commute_of_quasisimple hDC hBC hDn hBn hD
 
 end Group
 

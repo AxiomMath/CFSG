@@ -117,7 +117,7 @@ theorem s16c4_r52_root_group (D : Data G) (h22 : R1622 D) {V₀ V L : Subgroup G
     rw [hBbar_card, hAc] at hcard
     have hcardA : Nat.card A = 2 ^ (8 + mSub V₀) := by
       have h1 : Nat.card A = Nat.card V := by
-        rw [hA, E3.card_conjSubgroup]
+        rw [hA, S153E.card_conjSubgroup153]
       rw [h1, card_eq_two_pow_mSub hV.isPGroup, F.mSub_V hS]
     rw [hcardA] at hcard
     have hB2 : IsPGroup 2 B := (E3.isPGroup_conjSubgroup hV.isPGroup g).to_le hBA

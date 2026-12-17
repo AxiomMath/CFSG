@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10AltThreeOrb
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10AltThreeUp
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Upper
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.AltOrbit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

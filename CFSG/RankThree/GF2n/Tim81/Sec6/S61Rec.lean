@@ -6,6 +6,8 @@ import CFSG.RankThree.GF2n.Tim81.Sec6.S61Odd
 import CFSG.RankThree.GF2n.Tim81.Sec6.S62Center
 import CFSG.Quasithin.H13.NQCatSubnormalCore
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellSetting
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -22,9 +24,9 @@ theorem Sec6Hyp.sigma_conj_m0 (hS : Sec6Hyp M V) {U U' : Subgroup G} (hU : U ∈
   exact hS.false_of_mem_restM0 ⟨g, rfl, hH⟩ (C := U') ⟨hU', fun h => hcon h⟩
 
 theorem Sec6Hyp.pCore_imgQ_m0 (hS : Sec6Hyp M V) : pCore 2 ↥(imgQ M (m0Of M V)) = ⊥ := by
-  have h := CFSG.Quasithin.H13.NQCat.map_pCore_le_pCore_of_isSubnormal' (p := 2)
+  have h := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2)
     hS.sec5.imgQ_m0Of_normal.isSubnormal
-  rw [CFSG.QuasithinUnique.Setup.Campbell.pCore_quotient_pCore_eq_bot' 2] at h
+  rw [Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2] at h
   exact (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).mp
     (le_bot_iff.mp h)
 

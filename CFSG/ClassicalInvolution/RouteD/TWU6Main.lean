@@ -55,6 +55,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -88,7 +89,7 @@ theorem twinYPatternAtL_td4_one_proved (h1 : p ^ f % 4 = 1) :
     rcases Nat.eq_zero_or_pos f with rfl | h
     · simpa using S.five
     · exact h
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   have h2 : (2 : GaloisField p f) ≠ 0 :=
     CFSG.ClassicalInvolution.ModelFacts.two_ne_zero_galoisField f S.odd
@@ -130,11 +131,11 @@ theorem twinYPatternAtL_td4_one_proved (h1 : p ^ f % 4 = 1) :
     hzJ₂, hw₁, hw₁', hAK, hAT, hAJ, hAJ', hAKsq, hATsq, hAJsq, hAJ'sq, hsP⟩ :=
     leaf_twin_group c.hp2 c.hq S.inClass S.exact hP1' h1 hty' hKu hTu hcfg.memβ c.hz hcfg.clsT
       hcfg.clsβ hcfg.linear hcfg.twin.ne
-      (commutes_symm (hcfg.twin.comm_T K c.hKz hcfg.twin.ne.symm))
+      (Commutes.symm (hcfg.twin.comm_T K c.hKz hcfg.twin.ne.symm))
   have hJ₁z : J₁ ∈ centralizingMembers (𝒞 K) {z} :=
-    mem_centralizingMembers_of_commutes hJ₁.1 c.hz.mem (commutes_symm hKJ₁)
+    mem_centralizingMembers_of_commutes hJ₁.1 c.hz.mem (Commutes.symm hKJ₁)
   have hJ₂z : J₂ ∈ centralizingMembers (𝒞 K) {z} :=
-    mem_centralizingMembers_of_commutes hJ₂.1 c.hz.mem (commutes_symm hKJ₂)
+    mem_centralizingMembers_of_commutes hJ₂.1 c.hz.mem (Commutes.symm hKJ₂)
   have hnK : ∀ {L : Subgroup G}, Commutes K L → L ≠ K := fun hc h =>
     not_commutes_self_of_mem S.inClass hKΩ (by rw [h] at hc; exact hc)
   have hlayerz : ∀ {L : Subgroup G}, L ∈ centralizingMembers (𝒞 K) {z} → L ≠ K → z ∉ L →
@@ -171,7 +172,7 @@ theorem twinYPatternAtL_td4_one_proved (h1 : p ^ f % 4 = 1) :
     exact (hnu.inv_right.mul_right hns).eq
   have hfixM := hρcomm (N := J) (RN := RJ) hJc hJR (c.hY.perfR _ hRJ)
   obtain ⟨W₁, hW₁⟩ := id hβJ₁
-  have hW₁' := linearBlockStandardPair_symm hW₁
+  have hW₁' := Generic.linearBlockStandardPair_symm hW₁
   have hJ₁t : conjSub s J₁ = J₁ :=
     conjSub_eq_of_standardPair h2 hW₁' hcfg.clsβ.mem hcfg.clsβ.orderOf_eq_two
   obtain ⟨x₁, hx₁J, hx₁1, hx₁p, hx₁inv⟩ :=

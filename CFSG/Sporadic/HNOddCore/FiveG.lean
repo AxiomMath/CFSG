@@ -5,10 +5,10 @@ public import Certificates.Certificate2085
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate16041
 public import Certificates.Certificate2107
+import CFSG.Mathlib.Data.Finset.Card
 
 public noncomputable section
 
@@ -258,7 +258,7 @@ theorem gamma_unique_nbr
 
 theorem card_fin_countP (p : ℕ → Bool) :
     Nat.card {c : Fin 50 // p c = true} = (List.range 50).countP p := by
-  have h := card_filter_range_eq_countP' 50 (fun k => p k = true)
+  have h := card_filter_range_eq_countP 50 (fun k => p k = true)
   simp only [Bool.decide_eq_true] at h
   rw [← h, Nat.card_eq_fintype_card, Fintype.card_subtype]
   refine Finset.card_bij (fun k _ => k.val) ?_ ?_ ?_

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.ModGRed2
 public import CFSG.Quasithin.EmptyFaithful.ModHRho
 public import CFSG.Quasithin.EmptyFaithful.S153D35
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -27,23 +30,6 @@ theorem quotConj_eq_conj_mk (l : ↥L) (hl : (l : G) ∈ Subgroup.normalizer (L 
     rw [quotConj_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
       ← QuotientGroup.mk_mul]
     congr 1
-
-theorem conj_injective_of_center_bot {Q : Type} [Group Q] (hcen : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  intro a b hab
-  have hc : b⁻¹ * a ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h : a * x * a⁻¹ = b * x * b⁻¹ := by
-      have := congrArg (fun φ : MulAut Q => φ x) hab
-      simpa using this
-    have h2 : (b⁻¹ * a) * x * (b⁻¹ * a)⁻¹ = x := by
-      calc (b⁻¹ * a) * x * (b⁻¹ * a)⁻¹ = b⁻¹ * (a * x * a⁻¹) * b := by group
-        _ = b⁻¹ * (b * x * b⁻¹) * b := by rw [h]
-        _ = x := by group
-    exact (mul_inv_eq_iff_eq_mul.mp h2).symm
-  rw [hcen, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
 
 @[expose] noncomputable def innerPart (hN : I ≤ Subgroup.normalizer (L : Set G)) : Subgroup G :=
   ((MulAut.conj : (↥L ⧸ Subgroup.center ↥L) →* MulAut (↥L ⧸ Subgroup.center ↥L)).range.comap
@@ -99,7 +85,7 @@ theorem conj_rho0Fun (hN : I ≤ Subgroup.normalizer (L : Set G)) (x : ↥(inner
 theorem rho0Fun_mul (hN : I ≤ Subgroup.normalizer (L : Set G))
     (hcen : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥) (x y : ↥(innerPart hN)) :
     rho0Fun hN (x * y) = rho0Fun hN x * rho0Fun hN y := by
-  apply conj_injective_of_center_bot hcen
+  apply conj_inj_of_center_bot hcen
   have e1 : (⟨(x * y).1, innerPart_le hN (x * y).2⟩ : ↥I) =
       ⟨x.1, innerPart_le hN x.2⟩ * ⟨y.1, innerPart_le hN y.2⟩ :=
     Subtype.ext (Subgroup.coe_mul _ x y)
@@ -118,7 +104,7 @@ theorem conj_rho0 (hN : I ≤ Subgroup.normalizer (L : Set G))
 theorem rho0_mk (hN : I ≤ Subgroup.normalizer (L : Set G))
     (hcen : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥) (hLI : L ≤ I) (l : ↥L) :
     rho0 hN hcen ⟨l.1, le_innerPart hN hLI l.2⟩ = QuotientGroup.mk l := by
-  apply conj_injective_of_center_bot hcen
+  apply conj_inj_of_center_bot hcen
   rw [conj_rho0, actQ_apply]
   exact quotConj_eq_conj_mk l _
 
@@ -126,7 +112,7 @@ theorem rho0_conj (hN : I ≤ Subgroup.normalizer (L : Set G))
     (hcen : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥) (s : ↥I) (x : ↥(innerPart hN)) :
     rho0 hN hcen ⟨s.1 * x.1 * s.1⁻¹, innerPart_conj_mem hN s.2 x.2⟩ =
       actQ hN s (rho0 hN hcen x) := by
-  apply conj_injective_of_center_bot hcen
+  apply conj_inj_of_center_bot hcen
   rw [conj_rho0]
   have h1 : (⟨s.1 * x.1 * s.1⁻¹, innerPart_le hN (innerPart_conj_mem hN s.2 x.2)⟩ : ↥I) =
       s * ⟨x.1, innerPart_le hN x.2⟩ * s⁻¹ := rfl
@@ -147,7 +133,7 @@ theorem innerPart_eq_sup {S : Subgroup G} (hN : I ≤ Subgroup.normalizer (L : S
   apply le_antisymm
   · intro x hx
     have hxI : x ∈ L ⊔ S := hIeq ▸ innerPart_le hN hx
-    obtain ⟨p, hp, s, hs, hxe⟩ := ModG.Red.exists_mul_of_mem_sup' hSL hxI
+    obtain ⟨p, hp, s, hs, hxe⟩ := SBd8.mem_sup_of_le_normalizer hSL hxI
     have hpI : p ∈ innerPart hN := le_innerPart hN hLI hp
     have hsx : s ∈ innerPart hN := by
       have : s = p⁻¹ * x := by rw [hxe]; group

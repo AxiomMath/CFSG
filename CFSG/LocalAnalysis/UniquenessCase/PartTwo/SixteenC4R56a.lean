@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4R53a
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -38,7 +39,7 @@ theorem s16c4_r56_fixV_of_mem {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V} {B 
   rw [actTil_mk]
   have hb : (b : G) ∈ conjSubgroup V g := hBg hbB
   have hcomm : (b : G) * u.val = u.val * (b : G) :=
-    B2F.isElemAbelian_comm (E3.isElemAbelian_conjSubgroup hV g) hb hu
+    RankThreeTheoremC.parity_comm (E3.isElemAbelian_conjSubgroup hV g) hb hu
   have hstab : actStab V₀ V hV b u = u := by
     refine IntMod.val_injective ?_
     rw [actStab_apply_val, hcomm]
@@ -57,9 +58,9 @@ theorem s16c4_r56_hcom (D : Data G) (h22 : R1622 D) {V₀ V L : Subgroup G}
   have hMst : D.M ≤ stabTil V₀ V := le_stabTil hP.le_normalizer hP.le_normalizer₀
   have hBst : B ≤ stabTil V₀ V := hB.1.trans hMst
   have hVg2 : IsElemAbelian 2 (conjSubgroup V g) := E3.isElemAbelian_conjSubgroup hV g
-  have hBel : IsElemAbelian 2 B := B2F.isElemAbelian_mono hBg hVg2
+  have hBel : IsElemAbelian 2 B := Fan86.Sigma3.elem_mono hBg hVg2
   have hE2 : IsElemAbelian2 (barSub V₀ V hV B) := isElemAbelian2_barSub hV hBel
-  have hE2' : IsPGroup 2 (barSub V₀ V hV B) := E3.isPGroup_of_isElemAbelian2 hE2
+  have hE2' : IsPGroup 2 (barSub V₀ V hV B) := IsElemAbelian2.isPGroup hE2
   intro x hx hxne w hw y hy
   have hQ : Subgroup.zpowers x ≤ barSub V₀ V hV B := Subgroup.zpowers_le.2 hx
   have hQcard : Nat.card (Subgroup.zpowers x) = 2 := by

@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.HMathieu.T12Elems
 public import CFSG.Certificates.Kernel.HMathieu.TabSound
 public import Certificates.Data.SmithB45MatHat
+import CFSG.Shared.Certificates.Kernel.HMathieu.T12
 
 public section
 
@@ -21,8 +22,6 @@ theorem packedF : Packed T12s2 E where
     rfl
   vp := List.all_eq_true.1 vpE
 
-theorem lenPF : P.length = 36 := by rw [pOK]; simp [lenOK.1]
-
 theorem invDataF : InvData T12s2 E inv P :=
   ⟨by rw [invols_idx packedF, invOK], pOK⟩
 
@@ -40,7 +39,7 @@ theorem act_elF {k : Nat} (hk : k ≤ 35) :
   have hk' : k ≤ T12s2.invols.length := by rw [← inv12s2F, lenF]; exact hk
   rw [e, show inv12s2F = T12s2.invols from rfl, pk_el packedF invDataF hk', mcOK]
   congr 2
-  rw [getD_map_lt _ _ (by rw [lenPF]; omega) _ 0]
+  rw [getD_map_lt _ _ (by rw [lenP]; omega) _ 0]
   unfold matP
   congr 1
 

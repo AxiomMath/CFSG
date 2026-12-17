@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscIH8Small
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabEdge
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabKind
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -153,7 +154,7 @@ theorem commutingPair_psu (M : Ih8Model p f Ω .PSU k e) (hp2 : p ≠ 2) (hq : 5
   have hc := (Phan.weakPhanA_standard hK hq2 n).comm ⟨0, h0⟩ ⟨2, h2⟩ (by show 0 + 1 < 2; omega)
   have hmem : ∀ i : Fin n, (Phan.standardU (GaloisField p (2 * e)) p e n i).map φ.symm.toMonoidHom ∈
       fundamentalSubgroups .PSU (modelUniv .PSU (n + 1) p e Fact.out).D := fun i => by
-    rw [hφ, muTab_map_equiv_symm_map]
+    rw [hφ, LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm]
     exact ⟨_, Models.isLongRootSU2_range_blockEmb hK hp2 (by omega : (i : ℕ) + 2 ≤ n + 1)⟩
   have hcm : Commutes ((Phan.standardU (GaloisField p (2 * e)) p e n ⟨0, h0⟩).map
       φ.symm.toMonoidHom) ((Phan.standardU (GaloisField p (2 * e)) p e n ⟨2, h2⟩).map

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S9.QD32.Rigidity
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,10 +27,6 @@ theorem crit_comm {P T : Subgroup G} (hTP : T ≤ P) (hcrit : ThompsonCritical (
   refine ⟨hT1, fun u hu => ?_⟩
   have := Subgroup.mem_centralizer_iff.mp hT2 ⟨u, hTP hu⟩ hu
   exact congrArg Subtype.val this
-
-theorem commutatorElement_mul_right' (x a b : G) : ⁅x, a * b⁆ = ⁅x, a⁆ * (a * ⁅x, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]
-  group
 
 end QD32Facts
 
@@ -112,7 +109,7 @@ theorem criticalQuaternionDihedralOvergroupRigidity :
       have hcb : (a : G) * ⁅x, (b : G)⁆ * (a : G)⁻¹ = ⁅x, (b : G)⁆ := by
         have := hzp _ ihb (a : G) a.2
         rw [this]; group
-      rw [Subgroup.coe_mul, QD32Facts.commutatorElement_mul_right', hcb]
+      rw [Subgroup.coe_mul, commutatorElement_mul_right', hcb]
       exact Subgroup.mul_mem _ iha ihb
     | inv a _ iha =>
       have h1 : ⁅x, ((a⁻¹ : S) : G)⁆ = (a : G)⁻¹ * ⁅x, (a : G)⁆⁻¹ * (a : G) := by

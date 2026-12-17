@@ -19,6 +19,9 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.E2TenEight
 public import CFSG.RankThree.GF2n.Parrott.ZFusionControl
 public import CFSG.RankThree.Holt.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -48,8 +51,8 @@ private noncomputable def commutatorWithJ (h : Tim79a.ParrottHyp z) (j : J z) :
         (J_le_H y₁.2)
     have hcommut : ⁅((y₁ * y₂ : J z) : G), (j : G)⁆ =
         ⁅(y₂ : G), (j : G)⁆ * ⁅(y₁ : G), (j : G)⁆ := by
-      simpa using CFSG.GroupTheory.SuzukiTwoGroup.commutatorElement_mul_left_of_commute
-        (x := (y₁ : G)) (x' := (y₂ : G)) (y := (j : G)) hcomm
+      simpa using Quasithin.F112R.St84.commutatorElement_mul_left_eq
+        (x := (y₁ : G)) (y := (y₂ : G)) (z := (j : G)) hcomm
     show ⁅((y₁ * y₂ : J z) : G), (j : G)⁆ =
       ⁅((y₁ : J z) : G), (j : G)⁆ * ⁅((y₂ : J z) : G), (j : G)⁆
     rw [hcommut]
@@ -194,9 +197,9 @@ private theorem orderOf_tA :
     orderOf (⟨t, t_mem_A⟩ : ↥QA45.originalSubgroup) = 2 := by
   refine orderOf_eq_prime ?_ ?_
   · rw [pow_two]
-    exact Subtype.ext t_sq
+    exact Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
   · intro h
-    exact t_ne_one (by simpa using congrArg Subtype.val h)
+    exact CertificateChecks.Parrott946.Alg.t_ne_one (by simpa using congrArg Subtype.val h)
 
 omit hN in
 private theorem seven_le_fixDimV_of_mem_centerIn (h : Tim79a.ParrottHyp z) {j : G}
@@ -247,9 +250,6 @@ private theorem card_imageQA45_eq_two_pow_seven (h : Tim79a.ParrottHyp z) {j : G
   rw [show (2 : ℕ) ^ 16 = 2 ^ 9 * 2 ^ 7 by rw [← pow_add]] at hform
   exact (Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2 ^ 9) hform).symm
 
-private theorem zmod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 :=
-  (by decide : ∀ y : ZMod 2, y ≠ 0 → y = 1) x hx
-
 omit hN in
 private theorem polarVZMod_eq_one_or_eq_of_forall_orthogonal (h : Tim79a.ParrottHyp z)
     {u v : QuotientV.V z}
@@ -261,14 +261,14 @@ private theorem polarVZMod_eq_one_or_eq_of_forall_orthogonal (h : Tim79a.Parrott
     push Not at hv
     obtain ⟨w₀, hw₀⟩ := hv
     have hu0 : polarVZMod h u w₀ = 1 :=
-      zmod2_eq_one_of_ne_zero (fun h0 => hw₀ (huv w₀ h0))
-    have hvw0 : polarVZMod h v w₀ = 1 := zmod2_eq_one_of_ne_zero hw₀
+      zmod_two_eq_one (fun h0 => hw₀ (huv w₀ h0))
+    have hvw0 : polarVZMod h v w₀ = 1 := zmod_two_eq_one hw₀
     have hfun : ∀ w, polarVZMod h v w = polarVZMod h u w := by
       intro w
       by_cases huw : polarVZMod h u w = 0
       · rw [huw]
         exact huv w huw
-      · have huw1 : polarVZMod h u w = 1 := zmod2_eq_one_of_ne_zero huw
+      · have huw1 : polarVZMod h u w = 1 := zmod_two_eq_one huw
         have huw0 : polarVZMod h u (w * w₀) = 0 := by
           rw [polarVZMod_add_right, huw1, hu0]
           decide
@@ -381,7 +381,7 @@ private theorem isConj_tA_of_mem_centerIn (h : Tim79a.ParrottHyp z) {j : G} (hj 
   have hcenter : a * qk * a⁻¹ ∈ Subgroup.zpowers (⟨t, t_mem_A⟩ : kUpperA) := by
     rw [sylowTwoQA45_inf_centralizer] at hmemInf
     simpa [qk] using hmemInf
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two orderOf_tA hcenter with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two orderOf_tA hcenter with h1 | h1
   · exfalso
     apply hqne
     have h2 := congrArg (fun x : kUpperA => a⁻¹ * x * a) h1

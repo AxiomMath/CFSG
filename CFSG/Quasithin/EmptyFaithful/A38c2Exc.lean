@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.A38c2Act
 public import CFSG.Quasithin.EmptyFaithful.A38c2S3S3
 public import CFSG.Quasithin.EmptyFaithful.A38cBasic
 public import CFSG.Quasithin.EmptyFaithful.S153F21
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -67,7 +68,7 @@ theorem ker_tildeUActL (hL : IsExcA7Block L) : (tildeUActL L).ker = CFSG.pCore 2
       rw [e]
       exact Subgroup.mul_mem _ hm h2
     have hz : ∀ u ∈ blockU L, ∀ z ∈ blockZ L, u * z * u⁻¹ = z := fun u hu z hz => by
-      have := Subgroup.mem_centralizer_iff.mp hz.2 u (blockU_le_block_self L hu)
+      have := Subgroup.mem_centralizer_iff.mp hz.2 u (HardMathSupport.Curtis.Proving.blockU_le_L L hu)
       rw [this, mul_inv_cancel_right]
     obtain ⟨k, hk, u, hu, hnot⟩ := exists_nontrivial_conj_of_irr (K := L) (Z := blockZ L) (U := blockU L)
       inf_le_left
@@ -167,7 +168,7 @@ theorem excA7NoS3Section_holds : ExcA7NoS3Section := by
   have hYN : Y ≤ Subgroup.normalizer (L : Set G) := hYL.trans Subgroup.le_normalizer
   have hXN : Y ⊔ S ≤ Subgroup.normalizer (L : Set G) := sup_le hYN hSN
   have hρN : ∀ n : ↥(Subgroup.normalizer (L : Set G)), tildeUAct L n ∈ (tildeUActL L).range := fun n => by
-    refine mem_subgroup_of_mem_normalizer_card_2520 hΓ (card_range_tildeUActL hL) ?_
+    refine mem_of_mem_normalizer_of_index_eight hΓ (card_range_tildeUActL hL) ?_
     rw [Subgroup.mem_normalizer_iff]
     intro h
     refine ⟨fun hh => tildeUAct_conj_mem_range n hh, fun hh => ?_⟩

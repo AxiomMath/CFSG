@@ -34,7 +34,7 @@ theorem comm_LB_XB (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {g b : G}
     (hb : b ∈ (QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t) :
     ⁅g, b⁆ ∈ Vt M (LB M Q B) B Z t :=
   comm_LB_X95 hc inf_le_left (fun v hv _y hy => Subgroup.mem_centralizer_iff.mp hy.2 v hv)
-    (sup_le (hc.B_le_Vt ht) sec39_Z_le_Vt) hg (hc.Rt_normalizes_Vt ht (le_Rt _ ht hg)) hb
+    (sup_le (hc.B_le_Vt ht) aux_Z_le_Vt) hg (hc.Rt_normalizes_Vt ht (le_Rt _ ht hg)) hb
 
 theorem comm_LB_mem_Wt' (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {l x : G}
     (hl : l ∈ LB M Q B) (hx : x ∈ Wt Q (Vt M (LB M Q B) B Z t)) :
@@ -155,15 +155,6 @@ theorem act_sub_mem_Xfix [CharP K 2] (h34 : Stroth34Statement) {n : ℕ} (hs : S
   rw [key, ActR_mkW_eq_iff]
   exact S.actM_siegel hl₁ hl₂ w.2
 
-include S in
-omit [Finite G] [Field K] [Finite K] S in
-include hc in
-variable (hc) in
-theorem comm_mem_Q {g z : G} (hg : g ∈ M) (hz : z ∈ Q) : ⁅g, z⁆ ∈ Q := by
-  have h1 : g * z * g⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hg) z).mp hz
-  rw [commutatorElement_def]
-  exact Q.mul_mem h1 (Q.inv_mem hz)
-
 theorem mkW_mem_Xfix_iff [CharP K 2] (h34 : Stroth34Statement) {n : ℕ} (hs : Sec9Hyp hc n t)
     (hwlb : ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t),
       (∀ g ∈ LB M Q B, ⁅g, w⁆ ∈ Vt M (LB M Q B) B Z t) →
@@ -184,7 +175,7 @@ theorem mkW_mem_Xfix_iff [CharP K 2] (h34 : Stroth34Statement) {n : ℕ} (hs : S
       rw [← hxw] at h1
       have h2 : actM φ g (M₀.π x) - M₀.π x ∈ S.Vsub := h1
       rw [← S.pi_comm hH hxQ] at h2
-      exact (M₀.mem_img_iff sec39_Z_le_Vt hgQ).mp h2
+      exact (M₀.mem_img_iff aux_Z_le_Vt hgQ).mp h2
     have hxX := hwlb x hxW hall
     rw [← hxw]
     exact M₀.pi_mem_img hxX hxQ
@@ -310,7 +301,7 @@ theorem isCompl_Xfix [CharP K 2] (h34 : Stroth34Statement) {n : ℕ} (hs : Sec9H
   have hXBQ : XB ≤ Q := hXBW.trans hWQ
   have hZV : Z ≤ V := by
     rw [hV]
-    exact sec39_Z_le_Vt
+    exact aux_Z_le_Vt
   have hZXB : Z ≤ XB := hZV.trans hVXB
   have hVs : ∀ z, z ∈ M₀.img V ↔ z ∈ S.Vsub := fun z => by
     rw [S.mem_Vsub, hV]
@@ -393,7 +384,7 @@ theorem eq_zero_of_fix_Gamma
     rw [← hzw] at h1
     have h2 : actM φ g (M₀.π z) - M₀.π z ∈ S.Vsub := h1
     rw [← S.pi_comm hgH hzQ] at h2
-    exact (M₀.mem_img_iff sec39_Z_le_Vt ((CFSG.RankThree.GF2n.Stroth80.HS9.SetupW.comm_mem_Q hc) (hc.Rt_le_M t hg) hzQ)).mp h2
+    exact (M₀.mem_img_iff aux_Z_le_Vt ((Ctx.comm_mem_Q_left hc) (hc.Rt_le_M t hg) hzQ)).mp h2
   rw [← hzw]
   exact M₀.pi_mem_img hzV (hc.Vt_le_Q t hzV)
 

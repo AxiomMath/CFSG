@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Universal.Spin.Chevalley.Braid
 public import CFSG.LieType.Universal.Spin.Forms
 import CFSG.LieType.Universal.SpinCenter
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.LieType.Universal.Spin
 open CliffordAlgebra QuadraticMap
 
 variable (n : ℕ) (K : Type*) [Field K]
-
-theorem exists_ne_and_ne {n : ℕ} (hn : 3 ≤ n) (i j : Fin n) : ∃ k : Fin n, k ≠ i ∧ k ≠ j := by
-  by_contra h
-  simp only [not_exists, not_and, not_not] at h
-  have key : ∀ m : ℕ, m < n → m = i.val ∨ m = j.val := fun m hm => by
-    by_cases hmi : (⟨m, hm⟩ : Fin n) = i
-    · left
-      rw [← hmi]
-    · right
-      rw [← h _ hmi]
-  have := key 0 (by omega)
-  have := key 1 (by omega)
-  have := key 2 (by omega)
-  omega
 
 @[expose] def plusVec (i : Fin n) : Bool → Fin n ⊕ Fin n → K
   | true => Pi.single (.inl i) 1
@@ -49,7 +36,7 @@ theorem polar_quadPlus_plusVec (i j : Fin n) (s t : Bool) :
   polar_vec_of_ne i j hij s t := by rw [polar_quadPlus_plusVec, ite_eq_right fun h => hij h.1]
   polar_vec_not i s := by rw [polar_quadPlus_plusVec, ite_eq_left ⟨rfl, by rw [Bool.not_not]⟩]
   exists_aux i j := by
-    obtain ⟨k, hki, hkj⟩ := exists_ne_and_ne hn i j
+    obtain ⟨k, hki, hkj⟩ := exists_ne_ne hn i j
     refine ⟨Pi.single (.inl k) 1 + Pi.single (.inr k) 1, ?_, fun s => ⟨?_, ?_⟩⟩
     · rw [quadPlus_apply]
       simp [Pi.single_apply]
@@ -294,3 +281,68 @@ theorem weylD_commute {k l : Fin n} (hkl : k ≠ l) (h₁ : ¬(k.val + 1 = l.val
     · exact absurd (Fin.ext (by omega)) hkl
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.AGLEmbeddingD2.SquareSpinPlus
+open CFSG.LieType.Universal.Spin
+variable {n : ℕ}
+
+public theorem val_rootIdxD (k : Fin n) :
+    (rootIdxD n k).val = if k.val + 1 < n then k.val else n - 2 := by
+  unfold rootIdxD
+  split_ifs <;> rfl
+
+end CFSG.AGLEmbeddingD2.SquareSpinPlus
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+open CFSG.StandardType
+
+public lemma bmsdm_plus_frame (f ρ : ℕ) (hρ : 3 ≤ ρ) :
+    ∃ a₁ a₂ b₁ b₂ : (Fin ρ ⊕ Fin ρ → GaloisField 2 f),
+      ((Spin.quadPlus ρ (GaloisField 2 f)) a₁ = 0 ∧
+        (Spin.quadPlus ρ (GaloisField 2 f)) a₂ = 0 ∧
+        (Spin.quadPlus ρ (GaloisField 2 f)) b₁ = 0 ∧
+        (Spin.quadPlus ρ (GaloisField 2 f)) b₂ = 0) ∧
+      QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₁ = 1 ∧
+      QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₂ = 1 ∧
+      (QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ a₂ = 0 ∧
+        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) b₁ b₂ = 0 ∧
+        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₂ = 0 ∧
+        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₁ = 0) := by
+  let Fr : Spin.HypFrame (Spin.quadPlus ρ (GaloisField 2 f)) ρ :=
+    Spin.plusFrame ρ (GaloisField 2 f) hρ
+  let i0 : Fin ρ := ⟨0, by omega⟩
+  let i1 : Fin ρ := ⟨1, by omega⟩
+  have hij : i0 ≠ i1 := by
+    intro h
+    have : (0 : ℕ) = 1 := by simpa [i0, i1] using congrArg Fin.val h
+    omega
+  refine ⟨Fr.vec i1 false, Fr.vec i0 false, Fr.vec i1 true, Fr.vec i0 true,
+    ⟨Fr.map_vec i1 false, Fr.map_vec i0 false, Fr.map_vec i1 true, Fr.map_vec i0 true⟩,
+    ?_, ?_, ⟨?_, ?_, ?_, ?_⟩⟩
+  · rw [Fr.polar_vec_vec]; simp
+  · rw [Fr.polar_vec_vec]; simp
+  · exact Fr.polar_vec_of_ne hij.symm false false
+  · exact Fr.polar_vec_of_ne hij.symm true true
+  · exact Fr.polar_vec_of_ne hij.symm false true
+  · exact Fr.polar_vec_of_ne hij false true
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.LieType.Universal.Spin
+
+public theorem c2slomqnb_longCoroot_self {n : ℕ} (hn : 3 ≤ n) {m : Fin n} (hm : m.val = 0) :
+    longCoroot (rootIdxD n m) (rootIdxD' n m) true (rootSignD n m) m true = 1 := by
+  have h1 : m.val + 1 < n := by omega
+  rw [rootIdxD_of_lt n h1, rootIdxD'_of_lt n h1, rootSignD_of_lt n h1]
+  have hne : m ≠ (⟨m.val + 1, h1⟩ : Fin n) := by
+    intro h
+    have hv := congrArg Fin.val h
+    simp only at hv
+    omega
+  simp [longCoroot, hne]
+
+end CFSG.LocalAnalysis.WeakClosure81

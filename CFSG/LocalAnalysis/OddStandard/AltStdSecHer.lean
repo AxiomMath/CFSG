@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecHerQuot
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -20,12 +21,6 @@ theorem isKGroupCat_sec {X : Type} [Group X]
 theorem oddCore_sec_eq_bot {X : Type} [Group X] [Finite X] (R : Subgroup X) :
     CFSG.oddCore (Sec X R) = ⊥ :=
   ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot _
-
-theorem isKGroupCat_of_kProper {X : Type} [Group X] [Finite X]
-    (hK : CFSG.Assembly.KProper CFSG.Blueprint.Catalog X) :
-    ∀ H : Subgroup X, H ≠ ⊤ → CFSG.SectionRank.IsKGroupCat H :=
-  CFSG.KCore.KProperNonab.kGroupAllSimple CFSG.SectionRank.catalog_isoInvariant
-    CFSG.SectionRank.catalog_containsAbelianSimple hK
 
 end KGroup
 

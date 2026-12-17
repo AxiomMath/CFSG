@@ -2,7 +2,9 @@ module
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.Basic
 public import Mathlib.Algebra.GroupWithZero.Action.Defs
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.GroupTheory.QuotientGroup.Defs
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral

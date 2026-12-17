@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -140,12 +141,6 @@ open CFSG.KC.Enum CFSG.KC.Local
 theorem bAnd_true {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
   cases a <;> simp_all
 
-theorem blt_true {a b : ℕ} (h : Nat.blt a b = true) : a < b := by
-  simpa using h
-
-theorem strictB_eq' (y : ℕ) (f : ℕ → Bool) : strictB y f = f y := by
-  cases y <;> rfl
-
 theorem allL_spec {m : ℕ} {f : ℕ → Bool} (h : allL m f = true) : ∀ i < m, f i = true :=
   CFSG.KS.allN_spec (f := f) (n := m) h
 
@@ -161,12 +156,12 @@ theorem ptsOK_spec {PT pw pm : ℕ} (h : ptsOK n PT pw pm k = true) :
     induction b with
     | zero => omega
     | succ b ih =>
-      have hs := blt_true (hstep b (by omega))
+      have hs := lt_of_blt (hstep b (by omega))
       rcases Nat.lt_succ_iff_lt_or_eq.1 hab with hab | rfl
       · exact (ih hab (by omega)).trans hs
       · exact hs
   refine ⟨hmono, fun j hj => ?_⟩
-  have hlast := blt_true h1
+  have hlast := lt_of_blt h1
   rcases Nat.lt_or_eq_of_le (Nat.le_sub_one_of_lt hj) with hj' | hj'
   · exact (hmono j (k - 1) hj' (by omega)).trans hlast
   · rw [hj']
@@ -178,9 +173,9 @@ theorem restrOK_spec {w m p PT pw pm ρ rw rm : ℕ} (h : restrOK w m p PT pw pm
   obtain ⟨-, h2⟩ := bAnd_true h
   intro j hj
   have hj' := allL_spec h2 j hj
-  rw [strictB_eq'] at hj'
+  rw [C690.gcSB] at hj'
   obtain ⟨h3, h4⟩ := bAnd_true hj'
-  exact ⟨blt_true h3, Nat.eq_of_beq_eq_true h4⟩
+  exact ⟨lt_of_blt h3, Nat.eq_of_beq_eq_true h4⟩
 
 theorem restrData_of_checks {w m PT pw pm rw rm : ℕ} {P R : ℕ → ℕ}
     (hpts : ptsOK n PT pw pm k = true)

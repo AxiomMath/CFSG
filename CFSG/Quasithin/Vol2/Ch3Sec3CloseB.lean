@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Close
 public import CFSG.Quasithin.Vol2.Ch3Sec3ModelP5
 public import CFSG.Quasithin.Vol2.Ch3Sec3P5Quot
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3328
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -76,7 +78,7 @@ theorem inspClose_b
   let πe : Equiv.Perm (Fin 6) ≃* ↥(autOn (L ⊔ T) (qL L T)) :=
     MulEquiv.ofBijective π ⟨hπinj, hπs⟩
   have hTaut : ∀ t : ↥T, conjAct (qL L T) ⟨t, hQN t.2⟩ ∈ autOn (L ⊔ T) (qL L T) := fun t =>
-    (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mpr ⟨⟨t, hQN t.2⟩, Subgroup.mem_sup_right t.2, rfl⟩
+    (CGT.PushingUpLit.BHS.mem_autOn_iff).mpr ⟨⟨t, hQN t.2⟩, Subgroup.mem_sup_right t.2, rfl⟩
   let cT : ↥T →* ↥(autOn (L ⊔ T) (qL L T)) :=
     ((conjAct (qL L T)).comp (Subgroup.inclusion hQN)).codRestrict _ hTaut
   let ρ : ↥T →* Equiv.Perm (Fin 6) := πe.symm.toMonoidHom.comp cT
@@ -121,7 +123,7 @@ theorem inspClose_b
     have hΦ := h.frattini_qL_le_tC h38 h39 hA6.1 hTL
     rw [hTC] at hΦ
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    refine Lem3328.isElemAbelian_of_frattini_eq_bot
+    refine ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) ?_
     rw [eq_bot_iff]
     intro x hx
@@ -167,11 +169,11 @@ theorem inspClose_b
     obtain ⟨b, ⟨a, ha, rfl⟩, hb⟩ := hyA
     have hsN : (s : G) ∈ Subgroup.normalizer (vPlus L T : Set G) := hTV s.2
     have hbs : conjAct (vPlus L T) ⟨s, hsN⟩ ∈ autOn (L ⊔ T) (vPlus L T) :=
-      (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mpr ⟨⟨s, hsN⟩, Subgroup.mem_sup_right s.2, rfl⟩
+      (CGT.PushingUpLit.BHS.mem_autOn_iff).mpr ⟨⟨s, hsN⟩, Subgroup.mem_sup_right s.2, rfl⟩
     have hbsT : (⟨_, hbs⟩ : ↥(autOn (L ⊔ T) (vPlus L T))) ∈
         (autOn T (vPlus L T)).subgroupOf (autOn (L ⊔ T) (vPlus L T)) := by
       rw [Subgroup.mem_subgroupOf]
-      exact (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mpr ⟨⟨s, hsN⟩, s.2, rfl⟩
+      exact (CGT.PushingUpLit.BHS.mem_autOn_iff).mpr ⟨⟨s, hsN⟩, s.2, rfl⟩
     have hφs : φ ⟨_, hbs⟩ ∈ sylowS6 := hφT ▸ ⟨_, hbsT, rfl⟩
     have hca : a * φ ⟨_, hbs⟩ = φ ⟨_, hbs⟩ * a := ((mem_center_iff a).mpr ha).2 _ hφs
     have hcb : φ.symm a * ⟨_, hbs⟩ = ⟨_, hbs⟩ * φ.symm a := by

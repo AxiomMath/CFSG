@@ -20,6 +20,9 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec10.Item101
 public import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 public import CFSG.RankThree.PartTwo.Sec15.HypS
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,9 +67,9 @@ theorem ks1615EF_of
     · exfalso
       rcases hMJ with ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
       · obtain ⟨-, -, -, ⟨χ'⟩⟩ := facts_of_prod h13 hM12p hM12z χ
-        exact KFacts.KS14.not_isoLThreePi_M12 p e (isoLThreePi_of_mulEquiv χ' hisoL)
+        exact KFacts.KS14.not_isoLThreePi_M12 p e (Sec15.isoLThreePi_of_mulEquiv' χ' hisoL)
       · obtain ⟨-, -, -, ⟨χ'⟩⟩ := facts_of_prod h13 hJ2p hJ2z χ
-        exact KFacts.KS14.ks17J2NotList.1 p e (isoLThreePi_of_mulEquiv χ' hisoL)
+        exact KFacts.KS14.ks17J2NotList.1 p e (Sec15.isoLThreePi_of_mulEquiv' χ' hisoL)
     · exact hx
     · exact (hcL hcL').elim
   have hxd : x * d = d * x := h.commute hxA hdA
@@ -126,7 +129,7 @@ theorem ks1615EF_of
   have hdb1 : db ≠ 1 := by
     intro h1
     have h2 := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three
-      (isPGroup_zpowers_three hd'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
+      (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hd'3) (Subgroup.mem_zpowers _) (Subgroup.one_mem _)
       (by rw [map_one]; exact h1)
     exact hd1 (congrArg Subtype.val h2)
   have hedb : ((e db : projImage (slPi π 3 (p ^ f) K)) : ProjGenLinGroup (Fin 3) K) =
@@ -155,7 +158,7 @@ theorem ks1615EF_of
   have hκb3 : κb ^ 3 = 1 := by
     apply e.injective
     apply Subtype.ext
-    rw [map_pow, Subgroup.coe_pow, heκ, ← map_pow, hκ, conj_pow, cycThree_pow_three, mul_one,
+    rw [map_pow, Subgroup.coe_pow, heκ, ← map_pow, hκ, conj_pow, RonanItem137PGL.cycThree_cube, mul_one,
       mul_inv_cancel, map_one, map_one, Subgroup.coe_one]
   have hκbn : κb ∉ Subgroup.zpowers db := by
     set μ : Kˣ := ε ^ (2 * 1) with hμ
@@ -201,13 +204,13 @@ theorem ks1615EF_of
       _ = ProjGenLinGroup.mk (diagTau hτ) ^ k := by group
   set Hb := Subgroup.zpowers db ⊔ Subgroup.zpowers κb with hHb
   have hHbab : CFSG.Assembly.IsElemAbelian 3 Hb :=
-    Sec13.isElemAbelian_zpowers_sup hdb3 hκb3 hcommb
+    Sec12.Hering129C.isElemAbelian_zpowers_sup_three hdb3 hκb3 hcommb
   have hHb9 : Nat.card Hb = 9 :=
     card_zpowers_sup_zpowers hκb3 (orderOf_eq_prime hdb3 hdb1) hκbn hcommb.symm
   have hHb3 : IsPGroup 3 Hb := fun b => ⟨1, Subtype.ext (by simpa using hHbab.2 b b.2)⟩
   obtain ⟨S, hdS, -, hS3, hSmap⟩ := Sec13.exists_isPGroup_le_map_eq (M := ⊤) hHb3
     (by rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]; exact le_top)
-    (isPGroup_zpowers_three hd'3) le_top
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hd'3) le_top
     (by rw [MonoidHom.map_zpowers]; exact le_sup_left)
   have hinjS := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hS3
   have hS9 : Nat.card S = 9 := by
@@ -272,8 +275,8 @@ theorem ks1615EF_of
     rw [Nat.eq_of_mul_eq_mul_right hpos h5, hHb9]
   have hfac : (Nat.card P).factorization 3 = 2 := by
     rw [hPcard, Nat.factorization_mul (by norm_num) (Nat.card_pos.ne'),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hθ3, add_zero,
-      show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.factorization_pow, Finsupp.smul_apply,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hθ3, add_zero,
+      show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization_self Nat.prime_three]
     rfl
   have hSylFL : CFSG.ABGLocalTools.IsSylowOf 3 FL P :=
@@ -446,7 +449,7 @@ theorem ks1615EF_of
         thetaQuotMulAut_mk]
       congr 1
       apply Subtype.ext
-      rw [normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       exact ht'
     have h2 : t' = d' := hinjS ht'S (hdS (Subgroup.mem_zpowers d')) h1
     have h3 : w * d * w⁻¹ = d := by
@@ -461,7 +464,7 @@ theorem ks1615EF_of
     have hzd := zpowers_eq_of_mem_of_ne_one h.card_zpowers hdc' hd1
     exact (Subgroup.zpowers_le.mpr hdL) (hzd ▸ Subgroup.mem_zpowers c)
   set B := Subgroup.zpowers c ⊔ Subgroup.zpowers d with hB
-  have hBab : CFSG.Assembly.IsElemAbelian 3 B := Sec13.isElemAbelian_zpowers_sup hc3 hd3 hcd
+  have hBab : CFSG.Assembly.IsElemAbelian 3 B := Sec12.Hering129C.isElemAbelian_zpowers_sup_three hc3 hd3 hcd
   have hc1 : c ≠ 1 := by
     intro h1
     have := h.card_zpowers
@@ -487,7 +490,7 @@ theorem ks1615EF_of
       rw [thetaQuotMulAut_mk, MulAut.one_apply]
       congr 1
       apply Subtype.ext
-      rw [normalizerMonoidHom_apply_coe, ← hLc l l.2, mul_inv_cancel_right]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, ← hLc l l.2, mul_inv_cancel_right]
   have hactB : ∀ (i j k : ℤ) (hN : w ^ k * (c ^ i * d ^ j) ∈ Subgroup.normalizer (L : Set G)),
       ∀ u, ((e (thetaQuotMulAut L (L.normalizerMonoidHom ⟨w ^ k * (c ^ i * d ^ j), hN⟩) u) :
         projImage (slPi π 3 (p ^ f) K)) : ProjGenLinGroup (Fin 3) K) =
@@ -502,7 +505,7 @@ theorem ks1615EF_of
   have hdecE : ∀ a ∈ B ⊔ Subgroup.zpowers w, ∃ i j k : ℤ, a = w ^ k * (c ^ i * d ^ j) := by
     intro a ha
     rw [sup_comm] at ha
-    obtain ⟨k, z, hz, rfl⟩ := Sec10.exists_zpow_mul_of_mem_sup_zpowers (fun z hz => hwB z hz) ha
+    obtain ⟨k, z, hz, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers (fun z hz => hwB z hz) ha
     obtain ⟨i, j, rfl⟩ := exists_zpow_mul_of_mem_sup hcd hz
     exact ⟨i, j, k, rfl⟩
   have hε1 : ε ≠ 1 := fun h1 => hτ1 (by rw [← hε, h1, Units.val_one])
@@ -573,7 +576,7 @@ theorem ks1615EF_of
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_right (show Commute z w from hwB z hz) k).eq
   have hEab : CFSG.Assembly.IsElemAbelian 3 E :=
-    Sec13.isElemAbelian_sup hBab (Sec13.isElemAbelian_zpowers hw3θ) hBw
+    Sec13.isElemAbelian_sup hBab (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hw3θ) hBw
   have hE27 : Nat.card E = 27 := by
     have h1 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute B (Subgroup.zpowers w) hBw).1
     have hinf : B ⊓ Subgroup.zpowers w = ⊥ := by
@@ -642,7 +645,7 @@ theorem ks1615EF_of
     rw [hT, hδ, conj_zpow, conj_zpow]; group
   have hTC : Sec4.IsTypeCOn E L := by
     refine ⟨π, p, f, K, inferInstance, hK, hq, e, (stdTypeC K).map (MulAut.conj g).toMonoidHom,
-      isTypeC_map_conj (isTypeC_stdTypeC hK hq) hg, ?_, ?_⟩
+      Sec19.Step1914MoreSProof.isTypeC_map_conj (isTypeC_stdTypeC hK hq) hg, ?_, ?_⟩
     · intro τ' hτ'
       obtain ⟨a, haN, haE, rfl⟩ := mem_autThetaQuot_iff.mp hτ'
       obtain ⟨i, j, k, rfl⟩ := hdecE a haE
@@ -687,14 +690,14 @@ theorem ks1615EF_of
   have hSel : CFSG.Assembly.IsElemAbelian 3 S :=
     ⟨⟨⟨fun a b => Subtype.ext (hSab a a.2 b b.2)⟩⟩, fun t ht => hinjS (S.pow_mem ht 3)
       (S.one_mem) (by rw [map_pow, map_one]; exact hHbab.2 _ (hmkS t ht))⟩
-  have hFLab : CFSG.Assembly.IsElemAbelian 3 FL := Sec13.isElemAbelian_map hSel L.subtype
+  have hFLab : CFSG.Assembly.IsElemAbelian 3 FL := Quasithin.H.ZTrans.isElemAbelian_map_hom hSel L.subtype
   set F := Subgroup.zpowers c ⊔ FL with hF
   have hcFL : ∀ z ∈ Subgroup.zpowers c, ∀ t ∈ FL, z * t = t * z := by
     intro z hz t ht
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     exact (Commute.zpow_left (hLc t (hFLL ht)).symm i).eq
   have hFab : CFSG.Assembly.IsElemAbelian 3 F :=
-    Sec13.isElemAbelian_sup (Sec13.isElemAbelian_zpowers hc3) hFLab hcFL
+    Sec13.isElemAbelian_sup (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hc3) hFLab hcFL
   have hF27 : Nat.card F = 27 := by
     have h1 := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (Subgroup.zpowers c) FL hcFL).1
     have hinf : Subgroup.zpowers c ⊓ FL = ⊥ := by
@@ -806,7 +809,7 @@ theorem ks1615EF_of
             thetaQuotMulAut_mk]
           congr 1
           apply Subtype.ext
-          rw [normalizerMonoidHom_apply_coe]
+          rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
           exact ht
         rw [map_mul, h1]
         exact hcomm_w _ (hmkS f' hf'S)

@@ -8,6 +8,7 @@ import CFSG.Quasithin.Background.B15P4Layer2Final
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.CGT.PushingUpLit.BHS.CStar
 import CFSG.CGT.PushingUpLit.BHS.Replacement
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -84,7 +85,7 @@ theorem isFFStarOffender_autOn_of_isMaxElemAbelian {H V S A : Subgroup G}
     @IsFFStarOffender ↥V (commGroupOfElemAbelian hV) (autOn H V) (autOn A V) := by
   let _ : CommGroup ↥V := commGroupOfElemAbelian hV
   have hAn : A ≤ Subgroup.normalizer (V : Set G) := hAH.trans hVH
-  refine ⟨autOn_le_autOn V hAH, autOn_ne_bot_of_not_le_centralizer hAn hA1,
+  refine ⟨autOn_le_autOn V hAH, AutOn.autOn_ne_bot_of_not_le_centralizer hAn hA1,
     isElemAbelian2_autOn hV hA.2.1 hAn, ?_⟩
   intro B hB
   set B₀ : Subgroup G := A ⊓ ((B.comap (conjAct V)).map (Subgroup.normalizer (V : Set G)).subtype)
@@ -116,8 +117,8 @@ theorem isFFStarOffender_autOn_of_isMaxElemAbelian {H V S A : Subgroup G}
     show conjAct V ⟨a, hAn haA⟩ ∈ B
     rw [hconj1 ⟨a, hAn haA⟩ haC]
     exact one_mem _
-  rw [← hautB, card_autOn_eq_relIndex hB₀n, card_fixV_autOn_eq hV hB₀n,
-    card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hV hAn]
+  rw [← hautB, AutOn.card_autOn_eq_relIndex hB₀n, card_fixV_autOn_eq hV hB₀n,
+    AutOn.card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hV hAn]
   set cA := Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set G)) with hcA
   have hcpos : 0 < cA := Nat.card_pos
   have hAeq : (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A * cA = Nat.card A := by
@@ -133,12 +134,12 @@ theorem isFFStarOffender_autOn_of_isMaxElemAbelian {H V S A : Subgroup G}
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
     exact (Subgroup.mem_centralizer_iff.mp hd.2 b hb).symm
-  have hprod := CFSG.CGT.PushingUpLit.BHS.card_sup_mul_card_inf' (X := B₀) (Y := D)
+  have hprod := card_sup_mul_card_inf_of_forall_commute (H := B₀) (K := D)
     fun b hb d hd => (Subgroup.mem_centralizer_iff.mp (hBD hb) d hd).symm
   have hElem : IsElemAbelian 2 (B₀ ⊔ D) :=
     CFSG.CGT.PushingUpLit.BHS.isElemAbelian_sup_of_le_centralizer
-      (Setup.Campbell.isElemAbelian_mono hA.2.1 hB₀A)
-      (Setup.Campbell.isElemAbelian_mono hV inf_le_left) hBD
+      (RankThree.S4Free.isElemAbelian_of_le hA.2.1 hB₀A)
+      (RankThree.S4Free.isElemAbelian_of_le hV inf_le_left) hBD
   have hSup : B₀ ⊔ D ≤ S := sup_le (hB₀A.trans hA.1) (inf_le_left.trans hVS)
   have hcardSup : Nat.card ↥(B₀ ⊔ D) ≤ Nat.card A := hA.2.2 _ hSup hElem
   have hinf : B₀ ⊓ D ≤ V ⊓ Subgroup.centralizer (A : Set G) := by
@@ -165,10 +166,10 @@ theorem barM_le_normalizer_of_isMaxElemAbelian (hyp : Asc81bHyp X S)
     {A : Subgroup G} (hA : IsMaxElemAbelian S A) :
     barM X A ≤ Subgroup.normalizer (barM X L : Set (↥X ⧸ CFSG.pCore 2 ↥X)) := by
   set V := omegaOneCenterOf (pCoreOf 2 X) with hVdef
-  have hV : IsElemAbelian 2 V := isElemAbelian_omegaOneCenterOf _
+  have hV : IsElemAbelian 2 V := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hSX : S ≤ X := hyp.twoRadical.1
   have hAX : A ≤ X := hA.1.trans hSX
-  have hVS : V ≤ S := (C1GN.omegaOneCenterOf_le_self _).trans hyp.twoCore_le
+  have hVS : V ≤ S := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans hyp.twoCore_le
   by_cases hAV : A ≤ Subgroup.centralizer (V : Set G)
   · rintro _ ⟨a, ha, rfl⟩
     have h1 := mk_eq_one_of_mem_pCoreOf (inf_centralizer_V_le_twoCore hyp
@@ -196,7 +197,7 @@ theorem barM_le_normalizer_of_isMaxElemAbelian (hyp : Asc81bHyp X S)
     rw [barM, Subgroup.subgroupOf_self, Subgroup.map_top_of_surjective _
       (QuotientGroup.mk'_surjective _)]
   have hsub : CFSG.Open.IsSubnormal (autOn L V) (autOn X V) := by
-    have := CFSG.RankThreeCoreUniqueness.Helpers.cfsg_isSubnormal_map (conjActVBar X)
+    have := IsSubnormal.map (conjActVBar X)
       hL.component.2.1
     rwa [map_conjActVBar_barM hL.le, htop] at this
   have hcomp : CFSG.Open.IsComponentOf (autOn L V) (autOn X V) :=

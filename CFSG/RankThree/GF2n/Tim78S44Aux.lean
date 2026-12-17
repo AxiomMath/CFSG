@@ -101,7 +101,7 @@ theorem le_Q_of_stabilizes {A : Subgroup G} (hAM : A ≤ M)
     have hCQ := inf_centralizer_le_of_generalizedFitting_eq H.fitting
     rw [← H.hQ] at hCQ
     have hcQ : c ∈ Q := hCQ ⟨hcM, Subgroup.mem_centralizer_iff.mpr fun s hs => (hcQ' s hs).symm⟩
-    have hc1 := eq_one_of_odd_of_isPGroup H.isPGroup_Q hcQ (by rw [hcr]; exact hr.odd_of_ne_two hr2)
+    have hc1 := Quasithin.F53Push.eq_one_of_odd_of_mem H.isPGroup_Q hcQ (by rw [hcr]; exact hr.odd_of_ne_two hr2)
     rw [hc1, orderOf_one] at hcr
     exact hr.one_lt.ne' hcr.symm
   have hK2 : IsPGroup 2 K := by
@@ -128,7 +128,7 @@ omit H in
 omit [Finite G] in
 theorem mem_normalizer_conj_of_mem_conj {N : Subgroup G} (hMN : M ≤ Subgroup.normalizer (N : Set G))
     {g m : G} (hm : m ∈ conjSubgroup g M) : m ∈ Subgroup.normalizer (conjSubgroup g N : Set G) := by
-  rw [normalizer_conjSubgroup]
+  rw [Stroth80.normalizer_conj_aux]
   exact Subgroup.map_mono hMN hm
 
 theorem le_conj_Q_of_commutator_mem {g : G} (hBM : B ≤ conjSubgroup g M)

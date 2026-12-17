@@ -5,6 +5,8 @@ public import CFSG.FeitThompson.Representations.FrobeniusReciprocityClassFunctio
 public import CFSG.FeitThompson.Definitions.TotalDadeSupport
 import CFSG.FeitThompson.Representations.DadeSupportPacketsLocalClasses
 import CFSG.FeitThompson.Representations.CoprimeAutomorphismCosetPartition
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Basic.Complex.BigOperators
 
 public section
 
@@ -35,7 +37,7 @@ theorem dadeTransporter_finite [Finite G] (H : G → Subgroup G) (B : Set G) (g 
 
 theorem nonempty_of_ncard_dadeTransporter_ne_zero {g b : G}
     (h : (dadeTransporter H B g b).ncard ≠ 0) : (dadeTransporter H B g b).Nonempty := by
-  rw [Set.nonempty_iff_ne_empty]
+  rw [← Set.ne_empty_iff_nonempty]
   exact fun he => h (by rw [he, Set.ncard_empty])
 
 def conjClassIn (L : Subgroup G) (a : G) : Set G := {b : G | ∃ l ∈ L, l * a * l⁻¹ = b}
@@ -49,13 +51,6 @@ theorem conjClassIn_subset_of_subset_of_conj_mem (hA : ∀ ⦃a : G⦄, a ∈ A 
     x * a * x⁻¹ ∈ A) {a : G} (ha : a ∈ A) : conjClassIn L a ⊆ A := by
   rintro b ⟨l, hl, rfl⟩
   exact hA ha hl
-
-open scoped Classical in
-private theorem finsum_mem_eq_sum_ite {α : Type*} [Fintype α] (S : Set α) (F : α → ℂ) :
-    ∑ᶠ b ∈ S, F b = ∑ b : α, if b ∈ S then F b else 0 := by
-  classical
-  rw [finsum_mem_def, finsum_eq_sum_of_fintype]
-  exact Finset.sum_congr rfl fun b _ => Set.indicator_apply S F b
 
 open scoped Classical in
 private theorem sum_ite_mem_const {α : Type*} [Fintype α] (T : Set α) (c : ℂ) :

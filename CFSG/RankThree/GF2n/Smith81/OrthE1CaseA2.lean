@@ -69,29 +69,6 @@ variable {G : Type} [Group G] [Finite G] {M Q : Subgroup G}
   [(Q.subgroupOf M).Normal]
 
 omit [Finite G] in
-theorem caseA2_mem_bar {S : Subgroup G} (hQS : Q ≤ S) (y : M) :
-    QuotientGroup.mk' (Q.subgroupOf M) y ∈ bar M Q S ↔ (y : G) ∈ S := by
-  constructor
-  · intro hy
-    obtain ⟨s, hs, hsy⟩ := Subgroup.mem_map.mp hy
-    have h1 : s⁻¹ * y ∈ Q.subgroupOf M := QuotientGroup.eq.mp hsy
-    have h2 : (s : G)⁻¹ * y ∈ S := hQS h1
-    have e : (y : G) = s * ((s : G)⁻¹ * y) := by group
-    rw [e]
-    exact S.mul_mem (Subgroup.mem_subgroupOf.mp hs) h2
-  · intro hy
-    exact Subgroup.mem_map.mpr ⟨y, Subgroup.mem_subgroupOf.mpr hy, rfl⟩
-
-omit [Finite G] in
-theorem caseA2_mem_conj_bar {S : Subgroup G} (hQS : Q ≤ S) (m y : M) :
-    QuotientGroup.mk' (Q.subgroupOf M) y ∈
-        conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) m) (bar M Q S) ↔
-      (y : G) ∈ conjSubgroup (m : G) S := by
-  rw [mem_conjSubgroup, mem_conjSubgroup, ← map_inv, ← map_mul, ← map_mul,
-    caseA2_mem_bar hQS]
-  rfl
-
-omit [Finite G] in
 theorem caseA2_Q_le_conj {S : Subgroup G} (hQM : Q ≤ M) (hQS : Q ≤ S) (m : M) :
     Q ≤ conjSubgroup (m : G) S := by
   intro q hq
@@ -106,17 +83,13 @@ theorem caseA2_bar_conj {S : Subgroup G} (hQM : Q ≤ M) (hQS : Q ≤ S) (m : M)
       conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) m) (bar M Q S) := by
   ext z
   obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) z
-  rw [caseA2_mem_conj_bar hQS, caseA2_mem_bar (caseA2_Q_le_conj hQM hQS m)]
-
-omit [Finite G] in
-theorem caseA2_bar_mono {S T : Subgroup G} (h : S ≤ T) : bar M Q S ≤ bar M Q T :=
-  Subgroup.map_mono fun _ hx => Subgroup.mem_subgroupOf.mpr (h (Subgroup.mem_subgroupOf.mp hx))
+  rw [Stroth80.mk_mem_conj_bar_iff hQS, Stroth80.mk_mem_bar_iff (caseA2_Q_le_conj hQM hQS m)]
 
 omit [Finite G] in
 theorem caseA2_bar_self : bar M Q Q = ⊥ := by
   ext z
   obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) z
-  rw [caseA2_mem_bar le_rfl, Subgroup.mem_bot]
+  rw [Stroth80.mk_mem_bar_iff le_rfl, Subgroup.mem_bot]
   exact ⟨fun h => (QuotientGroup.eq_one_iff y).mpr (Subgroup.mem_subgroupOf.mpr h),
     fun h => Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff y).mp h)⟩
 
@@ -147,30 +120,11 @@ theorem caseA2_rep {S : Subgroup G} {x : Mbar M Q} (hx : x ∈ bar M Q S) :
   exact ⟨m, Subgroup.mem_subgroupOf.mp hm, hmx⟩
 
 omit [Finite G] in
-theorem caseA2_commute_iff (x y : M) :
-    Commute (QuotientGroup.mk' (Q.subgroupOf M) x) (QuotientGroup.mk' (Q.subgroupOf M) y) ↔
-      ⁅(x : G), (y : G)⁆ ∈ Q := by
-  have h := map_commutatorElement (QuotientGroup.mk' (Q.subgroupOf M)) x y
-  rw [Commute, SemiconjBy, ← commutatorElement_eq_one_iff_mul_comm, ← h]
-  exact ⟨fun h1 => Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h1),
-    fun h1 => (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr h1)⟩
-
-omit [Finite G] in
-theorem caseA2_conj_le {L N : Subgroup G} (hNL : N ≤ L) {g : G} (hg : g ∈ L) :
-    conjSubgroup g N ≤ L := by
-  intro x hx
-  rw [mem_conjSubgroup] at hx
-  have h := L.mul_mem (L.mul_mem hg (hNL hx)) (L.inv_mem hg)
-  have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-  rw [e] at h
-  exact h
-
-omit [Finite G] in
 theorem caseA2_conj_bar_le {S : Subgroup G} (hQM : Q ≤ M) (hQS : Q ≤ S) (m : M)
     (h : conjSubgroup (m : G) S ≤ S) :
     conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) m) (bar M Q S) ≤ bar M Q S := by
   rw [← caseA2_bar_conj hQM hQS m]
-  exact caseA2_bar_mono h
+  exact B8.bar_mono_le h
 
 end Bar
 
@@ -224,7 +178,7 @@ theorem caseA2_nilp_bot {L : Subgroup G} (hQM : Q ≤ M) (hQL : Q ≤ L) (hLM : 
     have hwmem : QuotientGroup.mk' (Q.subgroupOf M)
         ((⟨s, hsM⟩ : M) * u * (⟨s, hsM⟩ : M)⁻¹) ∈ Ab := by
       rw [map_mul, map_mul, map_inv]
-      exact hAb_norm _ ((caseA2_mem_bar hQL ⟨s, hsM⟩).mpr hs) _ hu'
+      exact hAb_norm _ ((Stroth80.mk_mem_bar_iff hQL ⟨s, hsM⟩).mpr hs) _ hu'
     exact (caseA2_mem_lift Ab _).mpr hwmem
   have hconj : ∀ s ∈ L, conjSubgroup s Ah = Ah := by
     intro s hs
@@ -332,7 +286,7 @@ theorem caseA2_corBHyp {L N : Subgroup G} (hQN : Q ≤ N) (hNL : N ≤ L) (hLM :
       rw [Subgroup.mem_bot]
       obtain ⟨k, hkN, hky⟩ := caseA2_rep ((hTmem y).mp hyT)
       have hC := (hconjmem g y).mp hyC
-      rw [← hmg, ← hky, caseA2_mem_conj_bar hQN] at hC
+      rw [← hmg, ← hky, Stroth80.mk_mem_conj_bar_iff hQN] at hC
       have hkQ : (k : G) ∈ Q := by
         have hmem : (k : G) ∈ N ⊓ conjSubgroup (m : G) N := ⟨hkN, hC⟩
         rw [h] at hmem
@@ -345,7 +299,7 @@ theorem caseA2_corBHyp {L N : Subgroup G} (hQN : Q ≤ N) (hNL : N ≤ L) (hLM :
       intro y hyT
       obtain ⟨k, hkN, hky⟩ := caseA2_rep ((hTmem y).mp hyT)
       refine (hconjmem g y).mpr ?_
-      rw [← hmg, ← hky, caseA2_mem_conj_bar hQN, h]
+      rw [← hmg, ← hky, Stroth80.mk_mem_conj_bar_iff hQN, h]
       exact hkN
   · intro g
     obtain ⟨m, hmL, hmg⟩ := caseA2_rep g.2
@@ -353,19 +307,19 @@ theorem caseA2_corBHyp {L N : Subgroup G} (hQN : Q ≤ N) (hNL : N ≤ L) (hLM :
         (∀ x ∈ N, ∀ y ∈ conjSubgroup (m : G) N, ⁅x, y⁆ ∈ Q) := by
       constructor
       · intro h x hx y hy
-        have hyL : y ∈ L := caseA2_conj_le hNL hmL hy
+        have hyL : y ∈ L := Stroth80.conj_le_M hNL hmL hy
         have hxL : QuotientGroup.mk' (Q.subgroupOf M) (⟨x, hNM hx⟩ : M) ∈ bar M Q L :=
-          (caseA2_mem_bar hQL _).mpr (hNL hx)
+          (Stroth80.mk_mem_bar_iff hQL _).mpr (hNL hx)
         have hyL' : QuotientGroup.mk' (Q.subgroupOf M) (⟨y, hLM hyL⟩ : M) ∈ bar M Q L :=
-          (caseA2_mem_bar hQL _).mpr hyL
+          (Stroth80.mk_mem_bar_iff hQL _).mpr hyL
         have hxT : (⟨_, hxL⟩ : ↥(bar M Q L)) ∈ T :=
-          (hTmem _).mpr ((caseA2_mem_bar hQN _).mpr hx)
+          (hTmem _).mpr ((Stroth80.mk_mem_bar_iff hQN _).mpr hx)
         have hyT : (⟨_, hyL'⟩ : ↥(bar M Q L)) ∈ conjSubgroup g T := by
           rw [hconjmem]
           show QuotientGroup.mk' (Q.subgroupOf M) (⟨y, hLM hyL⟩ : M) ∈
             conjSubgroup (g : Mbar M Q) (bar M Q N)
           rw [← hmg]
-          exact (caseA2_mem_conj_bar hQN m ⟨y, hLM hyL⟩).mpr hy
+          exact (Stroth80.mk_mem_conj_bar_iff hQN m ⟨y, hLM hyL⟩).mpr hy
         have hc : (⟨_, hxL⟩ : ↥(bar M Q L)) * ⟨_, hyL'⟩ = ⟨_, hyL'⟩ * ⟨_, hxL⟩ :=
           h _ hxT _ hyT
         exact (caseA2_commute_iff ⟨x, hNM hx⟩ ⟨y, hLM hyL⟩).mp (congrArg Subtype.val hc)
@@ -375,7 +329,7 @@ theorem caseA2_corBHyp {L N : Subgroup G} (hQN : Q ≤ N) (hNL : N ≤ L) (hLM :
         have hyC : (l : G) ∈ conjSubgroup (m : G) N := by
           have h1 := (hconjmem g y).mp hy
           rw [← hmg, ← hly] at h1
-          exact (caseA2_mem_conj_bar hQN m l).mp h1
+          exact (Stroth80.mk_mem_conj_bar_iff hQN m l).mp h1
         have hc := h k hkN l hyC
         show x * y = y * x
         apply Subtype.ext
@@ -393,7 +347,7 @@ theorem caseA2_corBHyp {L N : Subgroup G} (hQN : Q ≤ N) (hNL : N ≤ L) (hLM :
             have h1 : (g : Mbar M Q)⁻¹ * z * (g : Mbar M Q) ∈ bar M Q N :=
               mem_conjSubgroup.mp hzC
             have h2 : (g : Mbar M Q)⁻¹ * z * (g : Mbar M Q) ∈ bar M Q L :=
-              caseA2_bar_mono hNL h1
+              B8.bar_mono_le hNL h1
             have e : z = (g : Mbar M Q) * ((g : Mbar M Q)⁻¹ * z * (g : Mbar M Q)) *
                 (g : Mbar M Q)⁻¹ := by group
             rw [e]
@@ -402,7 +356,7 @@ theorem caseA2_corBHyp {L N : Subgroup G} (hQN : Q ≤ N) (hNL : N ≤ L) (hLM :
           rw [h] at hz'
           exact (hTmem _).mp hz'
         · intro hzN
-          have hzL : z ∈ bar M Q L := caseA2_bar_mono hNL hzN
+          have hzL : z ∈ bar M Q L := B8.bar_mono_le hNL hzN
           have hz' : (⟨z, hzL⟩ : ↥(bar M Q L)) ∈ T := (hTmem _).mpr hzN
           rw [← h] at hz'
           exact (hconjmem g _).mp hz'
@@ -414,7 +368,7 @@ theorem caseA2_corBHyp {L N : Subgroup G} (hQN : Q ≤ N) (hNL : N ≤ L) (hLM :
       rw [← hmg, ← caseA2_bar_conj hQM hQN m]
       constructor
       · intro h
-        exact eq_of_bar_eq (caseA2_Q_le_conj hQM hQN m) (caseA2_conj_le hNM m.2) hQN hNM h
+        exact eq_of_bar_eq (caseA2_Q_le_conj hQM hQN m) (Stroth80.conj_le_M hNM m.2) hQN hNM h
       · intro h
         rw [h]
     exact key1.trans ((hA1 (m : G) hmL).trans (lemA.trans lemB).symm)
@@ -426,9 +380,9 @@ theorem caseA2_T_ne_bot {L N : Subgroup G} (hQN : Q ≤ N) (hNL : N ≤ L) (hNM 
   apply hNe
   refine le_antisymm (fun n hn => ?_) hQN
   have hmem : (⟨QuotientGroup.mk' (Q.subgroupOf M) (⟨n, hNM hn⟩ : M),
-      (caseA2_mem_bar hQL (⟨n, hNM hn⟩ : M)).mpr (hNL hn)⟩ : ↥(bar M Q L)) ∈
+      (Stroth80.mk_mem_bar_iff hQL (⟨n, hNM hn⟩ : M)).mpr (hNL hn)⟩ : ↥(bar M Q L)) ∈
         (bar M Q N).subgroupOf (bar M Q L) :=
-    Subgroup.mem_subgroupOf.mpr ((caseA2_mem_bar hQN (⟨n, hNM hn⟩ : M)).mpr hn)
+    Subgroup.mem_subgroupOf.mpr ((Stroth80.mk_mem_bar_iff hQN (⟨n, hNM hn⟩ : M)).mpr hn)
   rw [hbot, Subgroup.mem_bot] at hmem
   have h2 : QuotientGroup.mk' (Q.subgroupOf M) (⟨n, hNM hn⟩ : M) = 1 :=
     congrArg Subtype.val hmem
@@ -445,7 +399,7 @@ variable {G : Type} [Group G] [Finite G] {M Q : Subgroup G}
 
 omit [Finite G] in
 theorem caseA2_D_le {L N : Subgroup G} (hNL : N ≤ L) : caseA2_D L N ≤ L :=
-  iSup₂_le fun _ hg => caseA2_conj_le hNL hg
+  iSup₂_le fun _ hg => Stroth80.conj_le_M hNL hg
 
 omit [Finite G] in
 theorem caseA2_le_D {L N : Subgroup G} (hL : (1 : G) ∈ L) : N ≤ caseA2_D L N := by
@@ -505,7 +459,7 @@ theorem caseA2_normalClosure_map {L N : Subgroup G} (hQM : Q ≤ M) (hQN : Q ≤
     intro t ht
     have ht' : t ∈ (bar M Q N).subgroupOf (bar M Q L) := ht
     exact Subgroup.mem_subgroupOf.mpr
-      (caseA2_bar_mono hND (Subgroup.mem_subgroupOf.mp ht'))
+      (B8.bar_mono_le hND (Subgroup.mem_subgroupOf.mp ht'))
   have hKD : K ≤ (bar M Q (caseA2_D L N)).subgroupOf (bar M Q L) :=
     Subgroup.normalClosure_le_normal hTD
   have h1 : K.map (bar M Q L).subtype ≤ bar M Q (caseA2_D L N) := by
@@ -516,19 +470,19 @@ theorem caseA2_normalClosure_map {L N : Subgroup G} (hQM : Q ≤ M) (hQN : Q ≤
     unfold caseA2_D
     refine iSup₂_le fun g hg => ?_
     intro x hx
-    have hxL : x ∈ L := caseA2_conj_le hNL hg hx
+    have hxL : x ∈ L := Stroth80.conj_le_M hNL hg hx
     have hxM : x ∈ M := hLM hxL
     refine (caseA2_mem_lift _ ⟨x, hxM⟩).mpr ?_
     have hnN : g⁻¹ * x * g ∈ N := mem_conjSubgroup.mp hx
     have hgM : g ∈ M := hLM hg
     have hnM : g⁻¹ * x * g ∈ M := hNM hnN
     have hnbarL : QuotientGroup.mk' (Q.subgroupOf M) (⟨g⁻¹ * x * g, hnM⟩ : M) ∈ bar M Q L :=
-      (caseA2_mem_bar hQL _).mpr (hNL hnN)
+      (Stroth80.mk_mem_bar_iff hQL _).mpr (hNL hnN)
     have hnT : (⟨_, hnbarL⟩ : ↥(bar M Q L)) ∈ (bar M Q N).subgroupOf (bar M Q L) :=
-      Subgroup.mem_subgroupOf.mpr ((caseA2_mem_bar hQN _).mpr hnN)
+      Subgroup.mem_subgroupOf.mpr ((Stroth80.mk_mem_bar_iff hQN _).mpr hnN)
     have hnK : (⟨_, hnbarL⟩ : ↥(bar M Q L)) ∈ K := Subgroup.subset_normalClosure hnT
     have hgbar : QuotientGroup.mk' (Q.subgroupOf M) (⟨g, hgM⟩ : M) ∈ bar M Q L :=
-      (caseA2_mem_bar hQL _).mpr hg
+      (Stroth80.mk_mem_bar_iff hQL _).mpr hg
     have hcon := (inferInstance : K.Normal).conj_mem _ hnK (⟨_, hgbar⟩ : ↥(bar M Q L))
     refine Subgroup.mem_map.mpr ⟨_, hcon, ?_⟩
     have e : (⟨x, hxM⟩ : M) = (⟨g, hgM⟩ : M) * ⟨g⁻¹ * x * g, hnM⟩ * (⟨g, hgM⟩ : M)⁻¹ :=
@@ -539,7 +493,7 @@ theorem caseA2_normalClosure_map {L N : Subgroup G} (hQM : Q ≤ M) (hQN : Q ≤
       QuotientGroup.mk' (Q.subgroupOf M) (⟨x, hxM⟩ : M)
     rw [e, map_mul, map_mul, map_inv]
   have h2 : bar M Q (caseA2_D L N) ≤ K.map (bar M Q L).subtype :=
-    (caseA2_bar_mono hDlift).trans (le_of_eq (caseA2_bar_lift _))
+    (B8.bar_mono_le hDlift).trans (le_of_eq (caseA2_bar_lift _))
   exact le_antisymm h1 h2
 
 end DJoin
@@ -554,9 +508,9 @@ theorem caseA2_of
   have hc : Ctx M Q Z B := hH.ctx
   have : (Q.subgroupOf M).Normal := hc.normal_Q_in_M
   have hQM : Q ≤ M := hc.hyp.Q_normal.1
-  have hLM : Lgen M (LB M Q B) ≤ M := Lgen_le_M hc
+  have hLM : Lgen M (LB M Q B) ≤ M := Ctx.Lgen_le_M hc
   have hLH : Lgen M (LB M Q B) ≤ H0 M Z := Lgen_le_H0 hc
-  have hQL : Q ≤ Lgen M (LB M Q B) := Q_le_Lgen M Q B
+  have hQL : Q ≤ Lgen M (LB M Q B) := q_le_lgen M Q B
   have hNL : Nt M (LB M Q B) t ≤ Lgen M (LB M Q B) :=
     (Subgroup.map_subtype_le _).trans (Rt_le_Lgen M (LB M Q B) t)
   have hQN : Q ≤ Nt M (LB M Q B) t := Q_le_Nt hc hH.mem

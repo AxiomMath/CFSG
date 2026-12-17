@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.Coprime
 public import CFSG.LocalAnalysis.SignalizerFunctor.SylowGeneration
 public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableGeneration
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -26,7 +27,7 @@ theorem coprime_cyclic_quotient_generation
     ⨆ (actorSubgroup : Subgroup ActorType) (_ : IsCyclic (ActorType ⧸ actorSubgroup)),
       FixedPoints.subgroup actorSubgroup GroupType
   change generated = ⊤
-  apply eq_top_of_sylow_containment
+  apply eq_top_of_forall_prime_sylow_le
   intro sylowPrime sylowPrime_prime
   let : Fact sylowPrime.Prime := ⟨sylowPrime_prime⟩
   obtain ⟨sylow, fixed⟩ := invariant_sylow_exists prime sylowPrime prime_prime

@@ -74,10 +74,6 @@ theorem self_mem_vPerpL (v : L2) : v ∈ vPerpL v := vLineL_le_vPerpL v (self_me
 theorem self_mem_vLineInL (v : L2) : (⟨v, self_mem_vPerpL v⟩ : vPerpL v) ∈ vLineInL v :=
   self_mem_vLineL v
 
-theorem coordOf_one' : coordOf (1 : Q) = 0 := by
-  rw [coordOf, map_one]
-  rfl
-
 @[expose] noncomputable def psi0Fun (hv : phi0 (coordOf r) = v) (q : invCent r) :
     Multiplicative (Wv v) :=
   Multiplicative.ofAdd (Submodule.Quotient.mk ⟨phi0 (coordOf (q : Q)), phi0_mem_vPerpL hv q.2⟩)
@@ -214,7 +210,7 @@ theorem mem_rhoCQ_of_commute_Ebar {g : Cgen} (hg : (g : SpaceB ≃ₗ[ℚ] Space
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← hc']
       group
     have hge : (g : SpaceB ≃ₗ[ℚ] SpaceB) * rhoEquiv q * (g : SpaceB ≃ₗ[ℚ] SpaceB)⁻¹ =
-        rhoEquiv (conjQ p q) := conj_eq_of_eq' hp (Short.thetaEquiv_conj_rhoEquiv p q)
+        rhoEquiv (conjQ p q) := conj_eq_of_eq' hp (Visible.thetaEquiv_conj_rhoEquiv p q)
     rcases (kappa_eq_one_iff _).1 h1 with h2 | h2
     · left
       have h3 : (g : SpaceB ≃ₗ[ℚ] SpaceB) * rhoEquiv q * (g : SpaceB ≃ₗ[ℚ] SpaceB)⁻¹ *

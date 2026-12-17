@@ -17,7 +17,7 @@ private lemma s8_compl_alpha_V1 {P : Type} [Group P] {V1 : Subgroup P}
   intro x hx
   apply s8_fin_faithful
   intro v hv
-  apply hφ.eq_of_eq' (s8_isEvenVec_permVec _ hv) hv
+  apply hφ.eq_of_eq' (kl_even_perm _ hv) hv
   rw [← hact x v hv]
   rw [hφ.comm_mem hx (hφ.mem v hv)]
   group

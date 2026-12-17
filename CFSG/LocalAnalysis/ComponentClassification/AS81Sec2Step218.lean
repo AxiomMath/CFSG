@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step218Mod
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step218Gold
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2OmegaPts
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Cz
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,15 +24,6 @@ variable {G : Type} [Group G] [Finite G] {A R : Subgroup G} {g : G} {E F T₀ Q 
   {u y z : G}
 
 open Sec2
-
-omit [Finite G] in
-theorem conj_eq_of_mem_zpowers' {w ζ : G} (hw : w ∈ centralizer ({z} : Set G))
-    (hζ : ζ ∈ zpowers z) : w * ζ * w⁻¹ = ζ := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hζ
-  have h1 : w * z * w⁻¹ = z := by
-    have h2 : z * w = w * z := mem_centralizer_iff.mp hw z rfl
-    rw [← h2, mul_inv_cancel_right]
-  rw [← conj_zpow, h1]
 
 theorem mem_normalizer_of_mem_normalizer_sec2Z
     (hQO : GoldschmidtQO) (h4 : AS76b.Asc75Theorem4)
@@ -55,11 +49,11 @@ theorem mem_normalizer_of_mem_normalizer_sec2Z
     norm_num)
   have hCZS : ∀ c ∈ centralizer (sec2Z A E F : Set G), c ∈ normalizer (sec2S A R E F : Set G) := by
     intro c hc
-    apply AS76b.mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨s, hs, rfl⟩
     show c * s * c⁻¹ ∈ sec2S A R E F
     have h1 : c * s * c⁻¹ ∈ sec2S A R E F ⊔ AS76b.oddCoreIn (centralizer (sec2Z A E F : Set G)) :=
-      (mem_normalizer_iff.mp (hgold hc) s).mp (mem_sup_left hs)
+      (mem_normalizer_iff.mp (hgold hc) s).mp (Subgroup.mem_sup_left hs)
     obtain ⟨k, hk⟩ := hS2 ⟨s, hs⟩
     have hk' : (c * s * c⁻¹) ^ 2 ^ k = 1 := by
       rw [conj_pow, show s ^ 2 ^ k = 1 by simpa using congrArg Subtype.val hk, mul_one,
@@ -108,9 +102,9 @@ theorem mem_normalizer_of_mem_normalizer_sec2Z
           _ = z * c := by rw [hwz', hwc]
     calc v * w = w * v * w⁻¹ * w := by rw [h1]
       _ = w * v := by group
-  have hnz' : n * z * n⁻¹ = z := conj_eq_of_mem_zpowers' hnz (mem_zpowers z)
+  have hnz' : n * z * n⁻¹ = z := conj_eq_of_mem_centralizer_of_mem_zpowers hnz (mem_zpowers z)
   have htz : t ∈ centralizer ({z} : Set G) := hQ.Q_le_centralizer htQ
-  have htz' : t * z * t⁻¹ = z := conj_eq_of_mem_zpowers' htz (mem_zpowers z)
+  have htz' : t * z * t⁻¹ = z := conj_eq_of_mem_centralizer_of_mem_zpowers htz (mem_zpowers z)
   have hz₁ : z = z₁ := by
     rcases hSp.eq_one_or_eq hD.hzZ ((hD.hz z hzZ).mp htz') with h | h
     · exact absurd h hz1
@@ -222,7 +216,7 @@ theorem eq_of_one_lt_pRank
   have hcaz : c * a * c⁻¹ ∉ zpowers z := by
     intro h
     apply haz
-    have h1 := conj_eq_of_mem_zpowers' (inv_mem hc) h
+    have h1 := conj_eq_of_mem_centralizer_of_mem_zpowers (inv_mem hc) h
     rw [show c⁻¹ * (c * a * c⁻¹) * c⁻¹⁻¹ = a by group] at h1
     rw [h1]
     exact h
@@ -259,15 +253,15 @@ theorem eq_of_one_lt_pRank
   have hnc₀ : n * c₀ * n⁻¹ = c₀ * (ζ₂ * ζ₁⁻¹) := by
     have e1 : m₁ * c₀ * m₁⁻¹ = a * ζ₁⁻¹ := by rw [hζ₁def]; group
     have e2 : c * a * c⁻¹ = m₂ * c₀ * m₂⁻¹ * ζ₂ := by rw [hζ₂def]; group
-    have c1 : c * ζ₁⁻¹ * c⁻¹ = ζ₁⁻¹ := conj_eq_of_mem_zpowers' hc (inv_mem hζ₁)
+    have c1 : c * ζ₁⁻¹ * c⁻¹ = ζ₁⁻¹ := conj_eq_of_mem_centralizer_of_mem_zpowers hc (inv_mem hζ₁)
     have c2 : m₂⁻¹ * (ζ₂ * ζ₁⁻¹) * m₂⁻¹⁻¹ = ζ₂ * ζ₁⁻¹ :=
-      conj_eq_of_mem_zpowers' (inv_mem hm₂z) (mul_mem hζ₂ (inv_mem hζ₁))
+      conj_eq_of_mem_centralizer_of_mem_zpowers (inv_mem hm₂z) (mul_mem hζ₂ (inv_mem hζ₁))
     calc n * c₀ * n⁻¹ = m₂⁻¹ * c * (m₁ * c₀ * m₁⁻¹) * c⁻¹ * m₂ := by rw [hndef]; group
       _ = m₂⁻¹ * ((c * a * c⁻¹) * (c * ζ₁⁻¹ * c⁻¹)) * m₂ := by rw [e1]; group
       _ = m₂⁻¹ * (m₂ * c₀ * m₂⁻¹ * ζ₂ * ζ₁⁻¹) * m₂ := by rw [e2, c1]
       _ = c₀ * (m₂⁻¹ * (ζ₂ * ζ₁⁻¹) * m₂⁻¹⁻¹) := by group
       _ = c₀ * (ζ₂ * ζ₁⁻¹) := by rw [c2]
-  have hnz' : n * z * n⁻¹ = z := conj_eq_of_mem_zpowers' hnz (mem_zpowers z)
+  have hnz' : n * z * n⁻¹ = z := conj_eq_of_mem_centralizer_of_mem_zpowers hnz (mem_zpowers z)
   have hnZ : n ∈ normalizer (sec2Z A E F : Set G) := by
     have hz1 : z ≠ 1 := by
       intro h
@@ -284,7 +278,7 @@ theorem eq_of_one_lt_pRank
     have hzcz : z ≠ z * c₀ := fun h => hc₀1 (left_eq_mul.mp h)
     have hzcc : c₀ ≠ z * c₀ := fun h => hz1 (right_eq_mul.mp h)
     have hnζ : ζ₂ * ζ₁⁻¹ ∈ sec2Z A E F := zpowers_le.mpr hzZ (mul_mem hζ₂ (inv_mem hζ₁))
-    apply AS76b.mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨w, hw, rfl⟩
     show n * w * n⁻¹ ∈ sec2Z A E F
     rcases hSp.eq_of_four (one_mem _) hzZ hc₀Z (mul_mem hzZ hc₀Z) hw hz1.symm hc₀1.symm

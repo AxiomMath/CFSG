@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.SylowInfNormal
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RJ2Lat
+import CFSG.Shared.LocalAnalysis.ComponentClassification.J2CoverAut
 
 public section
 
@@ -15,26 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.J2KFact
 open Subgroup CFSG.Sporadic.SmallOddCore CFSG.ComponentClassification.J2Cover
 open CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.Quasithin.F112R CFSG.Quasithin.A312J2
 open CFSG.Sporadic.Schreier (centralizerIn)
-
-theorem j2Cover_autModel :
-    AutModel P R where
-  le := P_le_R
-  conj_mem x hx p hp := by
-    have hN := R_le_normalizer hx
-    exact (hN p).1 hp
-  surj α := by
-    refine ⟨(rAutEquiv.symm α : R), (rAutEquiv.symm α).2, fun p => ?_⟩
-    have h1 : rConj (rAutEquiv.symm α) = α := MulEquiv.apply_symm_apply rAutEquiv α
-    have h2 := rConj_apply (rAutEquiv.symm α) p
-    rw [h1] at h2
-    exact h2
-  inj x hx hc := by
-    have hmem : x ∈ Subgroup.centralizer (P : Set (Equiv.Perm (Fin 315))) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro p hp
-      exact (hc p hp).symm
-    rw [centralizer_P] at hmem
-    exact (Subgroup.mem_bot).1 hmem
 
 theorem embed_ker_eq_centralizer {M : Type*} [Group M] {P R : Subgroup M}
     (h : AutModel P R) {X : Type*} [Group X] (S : Subgroup X) [S.Normal] (θ : S ≃* P) :
@@ -155,7 +136,7 @@ theorem exists_center_facts {Y : Type} [Group Y] [Finite Y] (K : Subgroup Y) (hK
         x = 1 ∨ y = 1 ∨ x = y := by
     intro x y hx hy hxc hyc
     have hT' : CFSG.QuasithinUnique.IsSylowTwoOf (T.map e.toMonoidHom) ⊤ :=
-      CFSG.Quasithin.ModH.isSylowTwoOf_map_equiv e hT
+      AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT
     have hx' : e x ∈ T.map e.toMonoidHom := ⟨x, hx, rfl⟩
     have hy' : e y ∈ T.map e.toMonoidHom := ⟨y, hy, rfl⟩
     have hxc' : ∀ t ∈ T.map e.toMonoidHom, e x * t = t * e x := by
@@ -269,7 +250,7 @@ theorem exists_j2Model_hom {Y : Type} [Group Y] [Finite Y] (K : Subgroup Y) (hKn
   obtain ⟨c₀, hc₀K, hc₀S, hc₀1, hc₀c, hT, hcent⟩ := exists_center_facts K hKn hK S hS
   obtain ⟨e0⟩ := hK
   let θ : ↥K ≃* ↥P := e0.trans nativeEquivP
-  have hT' := CFSG.Quasithin.ModH.isSylowTwoOf_map_equiv θ hT
+  have hT' := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv θ hT
   obtain ⟨hp, hidx'⟩ := CFSG.QuasithinUnique.K1.isSylowTwoOf_top_iff.1 hT'
   let T' : Sylow 2 ↥P := hp.toSylow hidx'
   have hT'eq : (T' : Subgroup ↥P) = ((S ⊓ K).subgroupOf K).map θ.toMonoidHom :=
@@ -288,11 +269,11 @@ theorem exists_j2Model_hom {Y : Type} [Group Y] [Finite Y] (K : Subgroup Y) (hKn
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (hc₀c _ (Subgroup.mem_subgroupOf.1 hw).1).symm) hz1
-  let ρ₀ : Y →* Equiv.Perm (Fin 315) := j2Cover_autModel.embed K θ
+  let ρ₀ : Y →* Equiv.Perm (Fin 315) := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1.j2SmallAutModel.embed K θ
   let ρ : Y →* Equiv.Perm (Fin 315) := (MulAut.conj g).toMonoidHom.comp ρ₀
   have hρ : ∀ y, ρ y = g * ρ₀ y * g⁻¹ := fun y => rfl
   have hρK : ∀ k : ↥K, ρ k = g * (θ k : Equiv.Perm (Fin 315)) * g⁻¹ := fun k => by
-    rw [hρ, show ρ₀ k = θ k from j2Cover_autModel.embed_coe K θ k]
+    rw [hρ, show ρ₀ k = θ k from ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1.j2SmallAutModel.embed_coe K θ k]
   have hρc₀ : ρ c₀ = permTwoA := (hρK ⟨c₀, hc₀K⟩).trans hgz
   have hρinj : ∀ k₁ ∈ K, ∀ k₂ ∈ K, ρ k₁ = ρ k₂ → k₁ = k₂ := by
     intro k₁ h₁ k₂ h₂ h
@@ -303,7 +284,7 @@ theorem exists_j2Model_hom {Y : Type} [Group Y] [Finite Y] (K : Subgroup Y) (hKn
     have h4 := θ.injective (Subtype.ext (mul_left_cancel (mul_right_cancel h3)))
     exact congrArg Subtype.val h4
   have hker : ρ.ker = Subgroup.centralizer (K : Set Y) := by
-    rw [← embed_ker_eq_centralizer j2Cover_autModel K θ]
+    rw [← embed_ker_eq_centralizer ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1.j2SmallAutModel K θ]
     ext y
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker, hρ]
     constructor
@@ -361,7 +342,7 @@ theorem exists_j2Model_hom {Y : Type} [Group Y] [Finite Y] (K : Subgroup Y) (hKn
   have hrangeR : ρ.range ≤ R := by
     rintro _ ⟨y, rfl⟩
     rw [hρ]
-    exact R.mul_mem (R.mul_mem (P_le_R hg) (j2Cover_autModel.embed_mem K θ y))
+    exact R.mul_mem (R.mul_mem (P_le_R hg) (ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1.j2SmallAutModel.embed_mem K θ y))
       (R.inv_mem (P_le_R hg))
   have hrange : ρ.range = P ∨ ρ.range = R := by
     have h1 := Subgroup.card_dvd_of_le hPrange

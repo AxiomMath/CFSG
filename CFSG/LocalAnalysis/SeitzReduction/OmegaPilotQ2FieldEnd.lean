@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusUniqueBounds
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -32,9 +35,9 @@ theorem conjugate_eq_of_plusFieldGlobal (hset : SeitzSetting G L) {n : ℕ} (hn 
       (∀ x, Φ (fieldEmbed ι n (by omega) x) = ((e.symm x : L) : G)) → Φ.range ≤ G₀)
     (h : G) (htM : t ∈ normalizer (CFSG.conjugate G₀ h : Set G)) :
     CFSG.conjugate G₀ h = G₀ := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
-  obtain ⟨f, hf1, hKc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf1, hKc⟩ := spFlag_card_eq_two_pow (K := K)
   have hOut : Group.IsSolvable (Outer L) := isSolvable_outer_of_mulEquiv_plus (by omega) hf1 hKc e
   have hF : Nat.card F = 2 ^ (2 * f) :=
     SymplecticPilot.natCard_eq_two_pow_two_mul_of_fix ι hKc hσ hfix
@@ -96,9 +99,9 @@ theorem false_of_plusFieldGlobal (hset : SeitzSetting G L) {n : ℕ} (hn : 5 ≤
       g ∈ normalizer (G₀ : Set G) :=
     F4Pilot.unique_of_forall_conjugate_eq fun h htM =>
       conjugate_eq_of_plusFieldGlobal hset hn e ht hKt ι hσ hfix ψ₀ hgen h htM
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
-  obtain ⟨f, hf1, hKc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf1, hKc⟩ := spFlag_card_eq_two_pow (K := K)
   have hOut : Group.IsSolvable (Outer L) := isSolvable_outer_of_mulEquiv_plus (by omega) hf1 hKc e
   have hF : Nat.card F = 2 ^ (2 * f) :=
     SymplecticPilot.natCard_eq_two_pow_two_mul_of_fix ι hKc hσ hfix
@@ -184,9 +187,9 @@ theorem conjugate_eq_of_minusFieldGlobal (hset : SeitzSetting G L) {n : ℕ} (hn
         Φ.range ≤ G₀)
     (h : G) (htM : t ∈ normalizer (CFSG.conjugate G₀ h : Set G)) :
     CFSG.conjugate G₀ h = G₀ := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
-  obtain ⟨f, hf1, hKc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf1, hKc⟩ := spFlag_card_eq_two_pow (K := K)
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_mulEquiv_minus (by omega) hf1 hKc hirr e
   have hF : Nat.card F = 2 ^ (2 * f) :=
@@ -282,9 +285,9 @@ theorem false_of_minusFieldGlobal (hset : SeitzSetting G L) {n : ℕ} (hn : 6 �
       g ∈ normalizer (G₀ : Set G) :=
     F4Pilot.unique_of_forall_conjugate_eq fun h htM =>
       conjugate_eq_of_minusFieldGlobal hset hn hirr e ht hKt ι hσ hfix ψ₁ hgen₁ h htM
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
-  obtain ⟨f, hf1, hKc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf1, hKc⟩ := spFlag_card_eq_two_pow (K := K)
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_mulEquiv_minus (by omega) hf1 hKc hirr e
   have hF : Nat.card F = 2 ^ (2 * f) :=

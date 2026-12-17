@@ -18,6 +18,8 @@ public import CFSG.Assembly.OrderReductions.OddCore
 public import CFSG.Assembly.OrderReductions.PrimeComplementCore
 public import CFSG.GroupTheory.PCore.Construction
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -92,7 +94,7 @@ theorem nilpotent_normal_le_primeCore {group : Type*} [Group group] [Finite grou
       Sylow.normal_of_normalizerCondition (Group.normalizerCondition_of_isNilpotent) sylow
     have : (sylow : Subgroup normal).Characteristic := sylow.characteristic_of_normal sylow_normal
     have : ((sylow : Subgroup normal).map normal.subtype).Normal :=
-      CFSG.OrderReductions.OddCore.characteristic_subgroup_map_normal normal _
+      normal_map_subtype_of_characteristic normal _
     have image_coprime : ¬ prime ∣ Nat.card ((sylow : Subgroup normal).map normal.subtype) := by
       rw [Subgroup.card_map_of_injective Subtype.val_injective, sylow.card_eq_multiplicity]
       intro divides

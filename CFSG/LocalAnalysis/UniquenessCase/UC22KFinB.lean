@@ -25,6 +25,12 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K339Z
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22v
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Quasithin.EmptyFaithful.S14113Layer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -100,7 +106,7 @@ theorem uc22k_normalizer_le (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
   have hMN := uc22p22t_M_le_normalizer_jOf D
   have hXM : X ≤ D.M := inf_le_left.trans (uc22p22e_jOf_le_self D.M)
   have hMX : D.M ≤ normalizer (X : Set G) := fun g hg =>
-    mem_normalizer_inf (hMN hg) (P22so.mem_normalizer_centralizer_of (hV hg))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMN hg) (mem_normalizer_centralizer_of_mem_normalizer (hV hg))
   have hX₂ : CFSG.ABGLocalTools.IsSylowOf 2 (D.T ⊓ X) X := D.sylowM.inf_of_le_normalizer hXM hMX
   obtain ⟨P, hPsyl⟩ := CFSG.ABGLocalTools.exists_isSylowOf p D.M
   have hrk : 1 < CFSG.pRank p (MBar D.M D.U) :=
@@ -267,7 +273,7 @@ theorem uc22k_le_M (h69 : CFSG.ASVolI.B_6_9) (hTC : CFSG.RankThree.PartOne.TauCe
     intro l u v h
     rw [hβα l u v h, hα'def, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, coe_slEquiv_symm]
   have hO : pCoreOf 2 L ≤ centralizer (V₀ : Set G) := by
-    refine (pCoreOf_le_of_isSubnormal hLsub).trans fun x hx => ?_
+    refine (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hLsub).trans fun x hx => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     exact (Subgroup.mem_centralizer_iff.1 ((uc22p22se_V0_facts c.toCtx21).1 hv).2 x hx).symm
@@ -280,17 +286,17 @@ theorem uc22k_le_M (h69 : CFSG.ASVolI.B_6_9) (hTC : CFSG.RankThree.PartOne.TauCe
   have hW₁e : CFSG.Open.IsElemAbelian 2 ⁅V₀, L⁆ :=
     ⟨⟨⟨fun a b => Subtype.ext (hU.comm (hWV a.2) (hWV b.2))⟩⟩, fun x hx => hU.2 x (hWV hx)⟩
   have hLW : L ≤ normalizer ((⁅V₀, L⁆ : Subgroup G) : Set G) := fun l hl =>
-    CFSG.Quasithin.SBd5.mem_normalizer_commutator_of (hLN hl) (Subgroup.le_normalizer hl)
+    mem_normalizer_commutator_of_mem (hLN hl) (Subgroup.le_normalizer hl)
   set R : Subgroup G := D.T ⊓ normalizer (L : Set G) with hRdef
   have hRV : R ≤ normalizer (V₀ : Set G) := fun r hr => hHN (Subgroup.mem_sup_right hr.1)
   have hRW₁ : R ≤ normalizer ((⁅V₀, L⁆ : Subgroup G) : Set G) := fun r hr =>
-    CFSG.Quasithin.SBd5.mem_normalizer_commutator_of (hRV hr) hr.2
+    mem_normalizer_commutator_of_mem (hRV hr) hr.2
   have hRW₀ : R ≤ normalizer ((⁅V₀, L⁆ ⊓ centralizer (L : Set G) : Subgroup G) : Set G) := fun r hr =>
-    mem_normalizer_inf' (hRW₁ hr) (mem_normalizer_centralizer hr.2)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hRW₁ hr) (mem_normalizer_centralizer_of_mem_normalizer hr.2)
   have hJR : thompsonJ R = thompsonJ D.T :=
-    CFSG.Quasithin.B6.thompsonJ_eq_of_le (le_inf (hJS.trans inf_le_left) (hJS.trans hSL)) inf_le_left
+    QuasithinUnique.GammaExtra.thompsonJ_eq_of_le (le_inf (hJS.trans inf_le_left) (hJS.trans hSL)) inf_le_left
   have hV₀T : V₀ ≤ D.T := ((uc22p22se_V0_facts c.toCtx21).1.trans inf_le_left).trans
-    (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf (uc22p22se_isSylowTwoOf D le_sup_right))
+    (Quasithin.pCoreOf_le_of_isSylowTwoOf (uc22p22se_isSylowTwoOf D le_sup_right))
   have hYsol : Group.IsSolvable ↥(V₀ ⊓ c.L0) :=
     Group.isSolvable_of_comm fun a b => Subtype.ext (hU.comm a.2.1 b.2.1)
   have hV₀L : V₀ ≤ normalizer (L : Set G) := by
@@ -338,7 +344,7 @@ theorem uc22k_le_M (h69 : CFSG.ASVolI.B_6_9) (hTC : CFSG.RankThree.PartOne.TauCe
       exact mul_mem (hSX hs) hmem
   have hsyl : CFSG.QuasithinUnique.IsSylowTwoOf S (L ⊔ S) := hX ▸ hsylX
   have hchar : CFSG.QuasithinUnique.CharTwo (L ⊔ S) :=
-    CFSG.Quasithin.A4.charTwo_sup (charTwo_of_isSubnormal' (uc22p22se_charTwo c.toCtx21) hLsub) hSL hS2
+    CFSG.Quasithin.A4.charTwo_sup (Quasithin.charTwo_of_isSubnormal_of_charTwo (uc22p22se_charTwo c.toCtx21) hLsub) hSL hS2
   have hSW₁ : S ≤ normalizer ((⁅V₀, L⁆ : Subgroup G) : Set G) := fun s hs => hRW₁ ⟨hs.1, hSL hs⟩
   have hSW₀ : S ≤ normalizer ((⁅V₀, L⁆ ⊓ centralizer (L : Set G) : Subgroup G) : Set G) := fun s hs =>
     hRW₀ ⟨hs.1, hSL hs⟩
@@ -381,7 +387,7 @@ theorem uc22k_s22_2_finHat (D : Data G) (Ch : Choice2011 G) (hx : DataExt D) (h6
   · have hfac : ∀ L' : Subgroup G, L' ∈ calC _c.L0 → _c.L0 ≤ normalizer (L' : Set G) →
         (IsSz (Bar2 L') _c.n ∨ IsL2 (Bar2 L') _c.n ∨ (_c.n = 3 ∧ IsSU3 (Bar2 L') 3)) → L' ≤ D.M := by
       intro L' hLc hL0L hsh
-      refine hcomp L' (hLc.1.trans hL0sub) (isSubnormal_le hLc.1) hL0L hLc.2.1 hLc.2.2 ?_
+      refine hcomp L' (hLc.1.trans hL0sub) (uc22p22a_le_of_isSubnormal hLc.1) hL0L hLc.2.1 hLc.2.2 ?_
       rcases hsh with h | h | ⟨h3', h⟩
       · exact Or.inl h
       · exact Or.inr (Or.inl h)

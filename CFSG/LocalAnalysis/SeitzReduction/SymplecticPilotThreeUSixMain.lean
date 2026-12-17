@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeUSixSiegel
 public import CFSG.RankThree.PartTwo.CTU6.WeakCT
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -166,7 +168,7 @@ theorem spGlobalCoverType_unitaryEven_of_std (hcat : LinearPilot.SLmCatalogueCla
 theorem spThreeUnitaryEvenStandardInput_of_clauses (hcat : LinearPilot.SLmCatalogueClausesAt 3)
     (hdet : LinearPilot.SLmEvenTypeDetAt 3) : SpThreeUnitaryEvenStandardInput := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hroot hstd
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   exact spGlobalCoverType_unitaryEven_of_std hcat hdet hset hKc hf e htC ht
     (spThreeUnitaryNormalized_of_standard hset hKc hf e htC ht 0 (hroot 0) hstd)
 

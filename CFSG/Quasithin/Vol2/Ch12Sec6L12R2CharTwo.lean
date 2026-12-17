@@ -37,7 +37,7 @@ theorem false_of_charTwo_cover {G : Type*} [Group G] [Finite G] {N : Subgroup G}
       intro h hh
       exact (Subgroup.mem_center_iff.mp (hcentral h hh) x).symm
     have htopN : ∀ x : ↥N, x ∈ CFSG.pCore 2 ↥N := fun x =>
-      charTwo_iff_internal.mp hN (hcent (Subgroup.mem_top x))
+      F6.charTwo_iff_centralizer_le.mp hN (hcent (Subgroup.mem_top x))
     apply hfin
     intro d
     obtain ⟨x, rfl⟩ := hψ d

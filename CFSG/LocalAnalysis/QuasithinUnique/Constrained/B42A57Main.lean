@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42A57Def
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Dim
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57M5
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,7 +29,7 @@ theorem asB42A57_of_A7SixDimOff (h6 : A7SixDimIsDeletedOff) : AsB42A57 := by
     · exact Or.inl ⟨rfl, h⟩
     · exact Or.inr (Or.inl h)
   · have hle : Nat.card S ≤ 2 ^ 6 := hup.2 rfl
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := S)).1 (isPGroup_two hS2)
+    obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2) (G := S)).1 (H13.L32A.HeisMod.isPGroup_two hS2)
     have hk4 : 4 ≤ k := by
       by_contra h
       push Not at h

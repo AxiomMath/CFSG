@@ -29,7 +29,7 @@ theorem fixK_eq {n w : Nat} {ps : List Nat} (hps : ∀ p ∈ ps, p < n) (P : Nat
   | nil => rfl
   | cons p ps ih =>
     rw [List.all_cons, ← ih fun q hq => hps q (List.mem_cons_of_mem p hq),
-      unpack_get' (hps p List.mem_cons_self)]
+      SporSch.unpack_getT (hps p List.mem_cons_self)]
     change Bool.rec (motive := fun _ => Bool) false (fixK w ps P) (Nat.beq (pg w (mask w) P p) p) =
       ((pg w (mask w) P p == p) && fixK w ps P)
     by_cases hp : pg w (mask w) P p = p
@@ -45,9 +45,9 @@ theorem stabK_spec {n w : Nat} {ps : List Nat} {N : Nat} {T : Nat → Nat} {t : 
     ∀ k < N, fixK w ps (T k) = false ∨ T k = pidn n w ∨ T k = t := by
   intro k hk
   unfold stabK at h
-  rw [strictB_app] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   have h1 := allN_spec h k hk
-  rw [strictB_app] at h1
+  rw [CFSG.KS.Raw.strictB_eq] at h1
   cases e1 : fixK w ps (T k)
   · exact Or.inl rfl
   · rw [e1] at h1
@@ -65,7 +65,7 @@ theorem centCnt_eq (n w N : Nat) (T : Nat → Nat) (t : Nat) :
   induction L with
   | nil => rfl
   | cons j L ih =>
-    rw [List.foldr_cons, ih, strictN_app, List.filter_cons]
+    rw [List.foldr_cons, ih, QMdlK.strictN_q, List.filter_cons]
     cases Nat.beq (pcomp n w (mask w) (T j) t) (pcomp n w (mask w) t (T j)) <;> rfl
 
 end CFSG.KC.PermPinK

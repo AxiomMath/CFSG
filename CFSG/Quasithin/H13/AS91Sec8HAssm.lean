@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.AS91Sec8HExt
 public import CFSG.Quasithin.H13.AS91Sec8HGeom
 public import CFSG.LargeExtraspecial.SettingLiftIsometry
 public import CFSG.Quasithin.H13.AS91ResHolds
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -299,7 +301,7 @@ theorem exists_mulEquiv_G3_of_NX
     have hxz : x ∈ Subgroup.zpowers z := by
       rw [← c.inf_Q_NX]
       exact ⟨hxQ, hxN⟩
-    rcases eq_one_or_of_mem_zpowers_of_orderOf_eq_two c.z_orderOf hxz with h1 | hz
+    rcases GH72.eq_one_or_eq_of_mem_zpowers c.z_orderOf hxz with h1 | hz
     · have hQ1 : (⟨x, hxQ⟩ : ↥(Q z)) = 1 := Subtype.ext h1
       have hN1 : (⟨x, hxN⟩ : ↥c.NX) = 1 := Subtype.ext h1
       simp [hQ1, hN1]
@@ -312,7 +314,7 @@ theorem exists_mulEquiv_G3_of_NX
     have hmem : (θN n : G') ∈ Subgroup.zpowers z' := by
       rw [← c'.inf_Q_NX]
       exact ⟨hnQ, (θN n).2⟩
-    rcases eq_one_or_of_mem_zpowers_of_orderOf_eq_two c'.z_orderOf hmem with h1 | hz
+    rcases GH72.eq_one_or_eq_of_mem_zpowers c'.z_orderOf hmem with h1 | hz
     · have hn1 : n = 1 := θN.injective (by
         rw [show θN n = 1 from Subtype.ext h1, map_one])
       rw [hn1]

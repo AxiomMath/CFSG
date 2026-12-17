@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCOCoord
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCOCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -186,30 +188,6 @@ theorem Ub_ne_bot (hF : Nat.card F = 16)
   exact not_normalized_order_five hF hord hnorm
 
 
-omit [Finite F] [CharP F 2] in
-theorem upper_pow {s : SL(2, F)} (hs : (s : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (n : ℕ) :
-    ((s ^ n : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 ∧
-      ((s ^ n : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 = (s : Matrix (Fin 2) (Fin 2) F) 0 0 ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    obtain ⟨h1, h2⟩ := ih
-    rw [pow_succ]
-    exact ⟨upper_mul_lower h1 hs, by rw [upper_mul_zero_zero h1 hs, h2, pow_succ]⟩
-
-omit [Finite F] [CharP F 2] in
-theorem eq_unipSL_of_upper {s : SL(2, F)} (hs : (s : Matrix (Fin 2) (Fin 2) F) 1 0 = 0)
-    (h1 : (s : Matrix (Fin 2) (Fin 2) F) 0 0 = 1) :
-    s = unipSL ((s : Matrix (Fin 2) (Fin 2) F) 0 1) := by
-  have hs11 : (s : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-    have hd := det_sl s
-    rw [h1, hs, mul_zero, sub_zero, one_mul] at hd
-    exact hd
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  rw [coe_unipSL]
-  fin_cases i <;> fin_cases j <;> simp [hs, h1, hs11]
-
 omit [Finite G] [Finite F] [CharP F 2] in
 theorem mem_Ub_of_unip (hC : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ T)
     (hψ : ∀ x : ↥(autOn L V), (x : MulAut V) ∈ autOn (T ⊓ L) V ↔ ∃ b : F, ψ x = unipSL b)
@@ -253,7 +231,7 @@ theorem exists_zeta (hF : Nat.card F = 16)
     Xb_le_borel hLV ψ hXL (Ub_ne_bot hLV ψ hXL hF hC hψ hTX hX5) hC hψ hXn hsX
   have hζ5 : (s : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 5 = 1 := by
     obtain ⟨c, hc⟩ := Ub_unip hLV ψ hXL hC hψ hs5
-    have h := (upper_pow hsup 5).2
+    have h := (pow_entries_of_lower_eq_zero hsup 5).2
     rw [hc, coe_unipSL] at h
     simp at h
     exact h.symm
@@ -277,7 +255,7 @@ theorem unip_mem_Ub (hF : Nat.card F = 16)
     { carrier := {b | unipSL b ∈ Ub T hLV ψ hXL}
       add_mem' := fun {a b} ha hb => by
         show unipSL (a + b) ∈ Ub T hLV ψ hXL
-        rw [← unipSL_mul_unipSL']
+        rw [← Vol2.Ch10.SecB.C11AmS.unipSL_mul_unipSL]
         exact (Ub T hLV ψ hXL).mul_mem ha hb
       zero_mem' := by
         show unipSL 0 ∈ Ub T hLV ψ hXL
@@ -286,7 +264,7 @@ theorem unip_mem_Ub (hF : Nat.card F = 16)
       neg_mem' := fun {a} ha => by
         show unipSL (-a) ∈ Ub T hLV ψ hXL
         have hinv : unipSL (-a) = (unipSL a)⁻¹ := by
-          rw [eq_inv_iff_mul_eq_one, unipSL_mul_unipSL', neg_add_cancel, unipSL_zero]
+          rw [eq_inv_iff_mul_eq_one, Vol2.Ch10.SecB.C11AmS.unipSL_mul_unipSL, neg_add_cancel, unipSL_zero]
         rw [hinv]
         exact (Ub T hLV ψ hXL).inv_mem ha }
   set c : F := (s : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 with hc
@@ -305,7 +283,7 @@ theorem unip_mem_Ub (hF : Nat.card F = 16)
     intro b hb
     have hb' : unipSL b ∈ Ub T hLV ψ hXL := hb
     have h := Ub_conj hLV ψ hXL hXn hs hb'
-    rw [conj_unipSL_of_upper hsup b] at h
+    rw [upper_conj_unipSL_ch615 hsup b] at h
     show unipSL (c * b) ∈ Ub T hLV ψ hXL
     rw [hc]
     exact h
@@ -347,7 +325,7 @@ theorem conj_borel_mem_Xb (hU : ∀ b : F, unipSL b ∈ Xb hLV ψ hXL)
     upper_mul_lower hA10 hyinv10
   have hz00 : ((g * y * g⁻¹ * y⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
     rw [upper_mul_zero_zero hA10 hyinv10, hA00, coe_inv_sl]
-    have hd := det_sl y
+    have hd := det_two y
     rw [hy10, mul_zero, sub_zero] at hd
     simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.empty_val', Matrix.cons_val_fin_one]
     linear_combination hd
@@ -365,7 +343,7 @@ theorem X_le_normalizer_TL (hC : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) 
     (hsup : ∀ y ∈ Xb hLV ψ hXL, (y : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
     X ≤ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := by
   intro x hx
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro t ht
   have hgX : phiX hLV ψ hXL ⟨x, hx⟩ ∈ Xb hLV ψ hXL := (mem_Xb_iff hLV ψ hXL _).mpr ⟨_, rfl⟩
   have hgup := hsup _ hgX

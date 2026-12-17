@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153G93DCovG2Two
 public import CFSG.Quasithin.Background.JonesParshallG2Field
 public import CFSG.Quasithin.EmptyFaithful.S153EB6C
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG.Quasithin.JonesParshall CFSG.Quasithin.Explicit CFSG.Open
 section Field
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem charP_two_of_card_two (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hF : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  exact charP_of_card_eq_prime_pow (f := 1) (by rw [hF, pow_one])
 
 theorem exists_order_three_fix_field
     [CharP K 2] (hK : Nat.card K = 2) (w : Ix3 → K) :

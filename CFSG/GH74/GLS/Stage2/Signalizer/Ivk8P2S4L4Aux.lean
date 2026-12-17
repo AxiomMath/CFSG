@@ -2,6 +2,7 @@ module
 
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4Comp
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8K0Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -86,26 +87,9 @@ section Norm
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_normalizer_of_commutator_eq {J : Subgroup G} {z : G} (h : ⁅J, zpowers z⁆ = J) :
-    z ∈ normalizer (J : Set G) := by
-  refine mem_normalizer_of_forall_conj fun j hj => ?_
-  have h1 : ⁅j⁻¹, z⁆ ∈ ⁅J, zpowers z⁆ :=
-    Subgroup.commutator_mem_commutator (J.inv_mem hj) (Subgroup.mem_zpowers z)
-  rw [h] at h1
-  have h2 : z * j * z⁻¹ = j * ⁅j⁻¹, z⁆ := by simp only [commutatorElement_def]; group
-  rw [h2]
-  exact J.mul_mem hj h1
-
 end Norm
 
 section Cyclic
-
-theorem isCyclic_of_le {K : Type} [Group K] {A B : Subgroup K} [IsCyclic ↥B] (h : A ≤ B) :
-    IsCyclic ↥A := by
-  have : IsCyclic ↥(A.subgroupOf B) := inferInstance
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe h).toMonoidHom
-    fun a => ⟨(Subgroup.subgroupOfEquivOfLe h).symm a,
-      (Subgroup.subgroupOfEquivOfLe h).apply_symm_apply a⟩
 
 variable {G : Type} [Group G]
 
@@ -157,7 +141,7 @@ theorem isCyclic_Pbar_of_le_sup {J P : Subgroup G} [Group.IsPerfect ↥J] {y : G
     obtain ⟨hu, hmem⟩ := key x (hP hxP)
     exact hmem
   have : IsCyclic ↥(zpowers (YCfg.yAct J ⟨y, hy⟩)) := inferInstance
-  exact isCyclic_of_le hle
+  exact kaL3_isCyclic_of_le hle
 
 theorem card_dvd_of_cyclic_pow_eq_one {K : Type} [Group K] [Finite K] {R : Subgroup K}
     [IsCyclic ↥R] {p : ℕ} (h : ∀ e ∈ R, e ^ p = 1) : Nat.card ↥R ∣ p := by

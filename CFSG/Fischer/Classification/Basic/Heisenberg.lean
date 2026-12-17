@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,13 +14,10 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem sq_eq_inv_of_pow_three {u : G} (hu : u ^ 3 = 1) : u ^ 2 = u⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← pow_succ, hu])
-
 theorem mul_eq_one_of_inv_mul_inv_eq {u v : G} (hu : u ^ 3 = 1) (hv : v ^ 3 = 1)
     (h : u⁻¹ * v⁻¹ = u * v) : u * v = 1 := by
-  have hu2 : u * u = u⁻¹ := by rw [← sq]; exact sq_eq_inv_of_pow_three hu
-  have hv2 : v⁻¹ * v⁻¹ = v := by rw [← mul_inv_rev, ← sq, sq_eq_inv_of_pow_three hv, inv_inv]
+  have hu2 : u * u = u⁻¹ := by rw [← sq]; exact pow_two_eq_inv hu
+  have hv2 : v⁻¹ * v⁻¹ = v := by rw [← mul_inv_rev, ← sq, pow_two_eq_inv hv, inv_inv]
   have h1 : v⁻¹ = u * u * v := by
     calc v⁻¹ = u * (u⁻¹ * v⁻¹) := by group
       _ = u * (u * v) := by rw [h]
@@ -33,7 +31,7 @@ theorem mul_eq_one_of_inv_mul_inv_eq {u v : G} (hu : u ^ 3 = 1) (hv : v ^ 3 = 1)
 
 theorem commute_conj_of_cube {a b : G} (hb : b ^ 3 = 1) (h1 : (a * b) ^ 3 = 1)
     (h2 : (a * b⁻¹) ^ 3 = 1) : Commute a (b⁻¹ * a * b) := by
-  have hbb : b * b = b⁻¹ := by rw [← sq]; exact sq_eq_inv_of_pow_three hb
+  have hbb : b * b = b⁻¹ := by rw [← sq]; exact pow_two_eq_inv hb
   have hbb' : b⁻¹ * b⁻¹ = b := by rw [← mul_inv_rev, hbb, inv_inv]
   have e1 : a * b * a = b⁻¹ * a⁻¹ * b⁻¹ := by
     have h : a * b * a * (b * a * b) = 1 := by rw [← h1, pow_three']; group
@@ -138,7 +136,7 @@ theorem exists_eq_of_mem_closure {g : G} (hg : g ∈ Subgroup.closure ({x, y} : 
     have hcy : Commute ((⁅x, y⁆⁻¹) ^ i) (y ^ j) :=
       ((h.commute_commutator_right.inv_left).pow_left i).pow_right j
     have hci : ⁅x, y⁆ ^ (2 * i + k) = (⁅x, y⁆⁻¹) ^ i * ⁅x, y⁆ ^ k := by
-      rw [pow_add, pow_mul, sq_eq_inv_of_pow_three hc3]
+      rw [pow_add, pow_mul, pow_two_eq_inv hc3]
     rw [hci]
     calc y * (x ^ i * y ^ j * ⁅x, y⁆ ^ k) = y * x ^ i * y ^ j * ⁅x, y⁆ ^ k := by
           simp only [mul_assoc]
@@ -147,8 +145,8 @@ theorem exists_eq_of_mem_closure {g : G} (hg : g ∈ Subgroup.closure ({x, y} : 
       _ = x ^ i * y * (y ^ j * (⁅x, y⁆⁻¹) ^ i) * ⁅x, y⁆ ^ k := by rw [hcy.eq]
       _ = x ^ i * y ^ (j + 1) * ((⁅x, y⁆⁻¹) ^ i * ⁅x, y⁆ ^ k) := by
           rw [pow_succ']; simp only [mul_assoc]
-  have hxinv : x⁻¹ = x ^ 2 := (sq_eq_inv_of_pow_three h.cube_left).symm
-  have hyinv : y⁻¹ = y ^ 2 := (sq_eq_inv_of_pow_three h.cube_right).symm
+  have hxinv : x⁻¹ = x ^ 2 := (pow_two_eq_inv h.cube_left).symm
+  have hyinv : y⁻¹ = y ^ 2 := (pow_two_eq_inv h.cube_right).symm
   have hpowP : ∀ s : G, (∀ g, P g → P (s * g)) → ∀ n g, P g → P (s ^ n * g) := by
     intro s hs n
     induction n with
@@ -177,8 +175,8 @@ theorem pow_three_eq_one {g : G} (hg : g ∈ Subgroup.closure ({x, y} : Set G)) 
     ((h.commute_commutator_left.pow_pow k i).symm).mul_left
       ((h.commute_commutator_right.pow_pow k j).symm)
   rw [hc.mul_pow, ← pow_mul, mul_comm k 3, pow_mul, h.commutator_pow_three, one_pow, mul_one]
-  have hx2 := sq_eq_inv_of_pow_three h.cube_left
-  have hy2 := sq_eq_inv_of_pow_three h.cube_right
+  have hx2 := pow_two_eq_inv h.cube_left
+  have hy2 := pow_two_eq_inv h.cube_right
   interval_cases i <;> interval_cases j <;>
     simp only [pow_zero, pow_one, hx2, hy2, one_mul, mul_one, one_pow, inv_pow, h.cube_left,
       h.cube_right, inv_one, h.cube_mul, h.cube_mul_inv, h.cube_inv_mul, h.cube_inv_mul_inv]

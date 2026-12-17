@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsCasesScal
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsDim
 import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryField
 import CFSG.CGT.T75P.SylowSplit
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -108,19 +109,12 @@ variable {H : Subgroup (GL ι K)} {β : (ι → K) →ₗ[K] (ι → K) →ₛ�
 
 theorem det_matrix_eq_det_glEquiv (g : GL ι K) :
     (g : Matrix ι ι K).det = (LinearEquiv.det (glEquiv g) : K) := by
-  rw [LinearEquiv.coe_det, ← LinearMap.det_toLin']
+  rw [LinearEquiv.coe_det, ← Matrix.det_mulVecLin]
   congr 1
-
-theorem scalarGL_injective [Nonempty ι] :
-    Function.Injective (Matrix.GeneralLinearGroup.scalar ι : Kˣ →* GL ι K) := by
-  intro c d h
-  have h1 := congrArg (fun g : GL ι K => (g : Matrix ι ι K)) h
-  simp only [Matrix.GeneralLinearGroup.coe_scalar] at h1
-  exact Units.ext (Matrix.scalar_inj.mp h1)
 
 theorem pow_eq_one_of_scalarGL [Nonempty ι] {c : Kˣ} {n : ℕ}
     (h : Matrix.GeneralLinearGroup.scalar ι c ^ n = 1) : c ^ n = 1 := by
-  apply scalarGL_injective (ι := ι)
+  apply ClassicalInvolution.ModelFacts.OrthAut.scalar_injective_of_nonempty (ι := ι)
   rw [map_pow, h, map_one]
 
 theorem scalar_mem_isomGL_of_mul (c : Kˣ) (hc : (c : K) * τ c = 1) :
@@ -134,7 +128,7 @@ theorem scalar_mem_isomGL_of_mul (c : Kˣ) (hc : (c : K) * τ c = 1) :
 theorem semiMap_smul_of_pow_eq_one (hp : p.Prime) {A : GL ι K} {σ : K ≃+* K} (hσ : orderOf σ = p)
     {c : K} (hc : c ^ p = 1) (v : ι → K) :
     ModelGen.semiMap A σ (c • v) = c • ModelGen.semiMap A σ v := by
-  rw [ModelGen.semiMap_smul, CFSG.StandardType.TableBUF.ringEquiv_apply_eq_of_pow_eq_one hp
+  rw [ModelGen.semiMap_smul, ringEquiv_fixes_rootsOfUnity hp
     (by rw [← hσ]; exact pow_orderOf_eq_one σ) hc]
 
 theorem exists_engine_lu (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelian p B)
@@ -289,7 +283,7 @@ theorem card_engine_eq [Nonempty ι] [Finite K] (hp : p.Prime) {Aε L : Subgroup
         calc Nat.card A₀ ≤ Nat.card ((rootsOfUnity p K).map
               (Matrix.GeneralLinearGroup.scalar ι)) := Subgroup.card_le_of_le hle₀
           _ = Nat.card (rootsOfUnity p K) :=
-            Subgroup.card_map_of_injective scalarGL_injective
+            Subgroup.card_map_of_injective ClassicalInvolution.ModelFacts.OrthAut.scalar_injective_of_nonempty
           _ ≤ p := by
             have : NeZero p := ⟨hp.ne_zero⟩
             exact card_rootsOfUnity K p
@@ -298,7 +292,7 @@ theorem card_engine_eq [Nonempty ι] [Finite K] (hp : p.Prime) {Aε L : Subgroup
         have hord : orderOf (Matrix.GeneralLinearGroup.scalar ι c₀) = p := by
           have : Fact p.Prime := ⟨hp⟩
           refine orderOf_eq_prime (by rw [← map_pow, hc₀p, map_one]) fun h => hc₀1 ?_
-          apply scalarGL_injective (ι := ι)
+          apply ClassicalInvolution.ModelFacts.OrthAut.scalar_injective_of_nonempty (ι := ι)
           rw [h, map_one]
         calc p = Nat.card (Subgroup.zpowers (Matrix.GeneralLinearGroup.scalar ι c₀)) := by
               rw [Nat.card_zpowers, hord]

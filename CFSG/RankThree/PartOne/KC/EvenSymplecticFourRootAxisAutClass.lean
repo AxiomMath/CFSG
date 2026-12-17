@@ -143,3 +143,13 @@ theorem exists_conj_mul_frobAut_pow {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 
 end KCRootAxis
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.SingleComm
+open CFSG.RankThree.PartOne.KCRootAxis
+open scoped Matrix Pointwise
+
+public theorem _root_.CFSG.LocalAnalysis.SymplecticFourStandard.FullCenterMutual.swap_swap_axis (i : Axis) : i.swap.swap = i := by cases i <;> rfl
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.SingleComm

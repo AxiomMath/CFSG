@@ -133,20 +133,6 @@ theorem swap_meet_of_three_dvd_orderOf {n : ℕ} {a b c d : Fin n} (hab : a ≠ 
 
 variable {G : Type} [Group G]
 
-private theorem permAutHom_injective {n p : ℕ} (hp : p.Prime) :
-    Function.Injective (TypeBDatum.permAutHom n p) := by
-  intro σ τ h
-  apply Equiv.ext
-  intro i
-  have h1 : (TypeBDatum.permAutHom n p σ) (Pi.mulSingle i (ofAdd (1 : ZMod p))) =
-      (TypeBDatum.permAutHom n p τ) (Pi.mulSingle i (ofAdd (1 : ZMod p))) := by
-    rw [h]
-  change permAut (p := p) σ (Pi.mulSingle i (ofAdd (1 : ZMod p))) =
-      permAut (p := p) τ (Pi.mulSingle i (ofAdd (1 : ZMod p))) at h1
-  rw [permAut_mulSingle, permAut_mulSingle] at h1
-  exact (mulSingle_ofAdd_eq_iff (p := p)
-    (fun h0 => coord_zero_ne_one hp h0.symm) h1).1
-
 theorem exists_eq_permAut_swap_of_isReflection {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {Bs L : Subgroup G} (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p)))
     (hAut : (ggAutomizer L Bs).map (MulAut.congr eta).toMonoidHom = aPermutationFull n p)

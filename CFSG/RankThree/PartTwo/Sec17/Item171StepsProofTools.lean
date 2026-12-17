@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -78,13 +80,6 @@ theorem not_three_dvd_of_oPrimeResidual_eq_bot [Finite X] (h : oPrimeResidual 3 
   rw [hmem, orderOf_one] at hx
   norm_num at hx
 
-theorem oPrimeResidual_eq_top_of_isSimpleGroup [Finite X] [IsSimpleGroup X]
-    (h3 : 3 ∣ Nat.card X) : oPrimeResidual 3 X = ⊤ := by
-  have := oPrimeResidual_three_normal' (X := X)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (oPrimeResidual 3 X) with hb | ht
-  · exact absurd h3 (not_three_dvd_of_oPrimeResidual_eq_bot hb)
-  · exact ht
-
 theorem oPrimeResidual_eq_top_of_isQuasisimple [Finite X] (hq : CFSG.IsQuasisimple X)
     (hz : Subgroup.center X = ⊥) (h3 : 3 ∣ Nat.card X) : oPrimeResidual 3 X = ⊤ := by
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq (oPrimeResidual_three_normal' (X := X))
@@ -127,7 +122,7 @@ theorem oPrimeResidual_eq_top_of_isTripleCover {S : Type*} [Group S] [Finite X] 
 theorem oPrimeResidual_alternatingGroup_six : oPrimeResidual 3 (alternatingGroup (Fin 6)) = ⊤ := by
   have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-  refine oPrimeResidual_eq_top_of_isSimpleGroup ?_
+  refine Sec21.Item222Proof.oPrimeResidual_three_eq_top ?_
   have h2 := two_mul_card_alternatingGroup (α := Fin 6)
   rw [Fintype.card_perm, Fintype.card_fin] at h2
   rw [Nat.card_eq_fintype_card]
@@ -262,40 +257,6 @@ section Commutator
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_eq_of_mem_normalizer' {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    simpa [mul_assoc] using this
-
-theorem mem_normalizer_of_map_conj_eq'' {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have := congrArg (fun z => g⁻¹ * z * g) hyx
-      simpa [MulAut.conj_apply, mul_assoc] using this
-    rwa [← this]
-
-theorem le_normalizer_sup' {A H K : Subgroup G} (hH : A ≤ Subgroup.normalizer (H : Set G))
-    (hK : A ≤ Subgroup.normalizer (K : Set G)) :
-    A ≤ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := fun a ha =>
-  mem_normalizer_of_map_conj_eq'' (by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' (hH ha),
-      map_conj_eq_of_mem_normalizer' (hK ha)])
-
 theorem le_commutator_sup_of_le {Q A O K C : Subgroup G} (hQ : Q = ⁅Q, A⁆)
     (hQle : Q ≤ K ⊔ O ⊔ C) (hOK : O ≤ Subgroup.normalizer (K : Set G))
     (hCK : C ≤ Subgroup.normalizer (K : Set G)) (hAK : A ≤ Subgroup.normalizer (K : Set G))
@@ -308,7 +269,7 @@ theorem le_commutator_sup_of_le {Q A O K C : Subgroup G} (hQ : Q = ⁅Q, A⁆)
     le_normalizer_sup' (Subgroup.normalizer_commutator_ge_left O A) hOK
   have hCN : C ≤ Subgroup.normalizer (N : Set G) := by
     refine le_normalizer_sup' (fun c hc => ?_) hCK
-    refine mem_normalizer_of_map_conj_eq'' ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' (hCO hc),
       map_conj_eq_of_mem_normalizer'
         (Subgroup.centralizer_le_normalizer (A : Set G) (hCA hc))]

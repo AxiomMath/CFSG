@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.HMathieu.T12
 public import CFSG.Certificates.Kernel.HMathieu.TabSound
 public import CFSG.Quasithin.H13.A5M12SylBase
+import CFSG.Shared.Certificates.Kernel.HMathieu.T12
 
 public section
 
@@ -30,8 +31,6 @@ theorem len : inv12s2.length = 35 := by
 
 theorem gtabs : GTabs inv12s2 (cmD rows) (mkD rows) :=
   gtabs_of packed invData (by rw [lenOK.1]; exact tabs)
-
-theorem lenP : P.length = 36 := by rw [pOK]; simp [lenOK.1]
 
 theorem act_el {k : Nat} (hk : k ≤ 35) :
     act12s2 (el inv12s2 k) = actM (Mc.getD k []) := by

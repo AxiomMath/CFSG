@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5TSpecA
-public import Certificates.Certificate442203
+import Certificates.Kernel.HN1408.TmuGlue
 
 public section
 
@@ -52,7 +52,7 @@ theorem c8Check_spec (hT : enumW 1000 16 (tWords 0) = true) (hu : wordOK (uWord 
   have htbl : tblEq 1408 ((subgroupList 1000 (tWords 0))[i]!) (tabW wordAZ) = false := by
     rw [Bool.eq_false_iff]
     intro hh
-    exact hvne ((tblEq_iff_eq hrepv hrepAZ).1 hh)
+    exact hvne ((KS.Tbl.tblEq_iff_eq hrepv hrepAZ).1 hh)
   have hany : ((subgroupList 1000 (tWords 0)).any fun x =>
       tblEq 1408 (compT 1408 x ((subgroupList 1000 (tWords 0))[i]!))
           (compT 1408 (tabW (uWord 0)) x) ||
@@ -68,8 +68,8 @@ theorem c8Check_spec (hT : enumW 1000 16 (tWords 0) = true) (hu : wordOK (uWord 
             (compT 1408 (compT 1408 (tabW wordAZ) (tabW (uWord 0))) y)) = true ↔
         (g * v = uElt 0 * g ∨ g * v = (elemA * elemZ * uElt 0) * g)) := by
     intro y g hy
-    have h1 := tblEq_iff_eq (Rep.compT hy hrepv) (Rep.compT hrepU hy)
-    have h2 := tblEq_iff_eq (Rep.compT hy hrepv) (Rep.compT (Rep.compT hrepAZ hrepU) hy)
+    have h1 := KS.Tbl.tblEq_iff_eq (Rep.compT hy hrepv) (Rep.compT hrepU hy)
+    have h2 := KS.Tbl.tblEq_iff_eq (Rep.compT hy hrepv) (Rep.compT (Rep.compT hrepAZ hrepU) hy)
     rw [Bool.or_eq_true, h1, h2]
   obtain ⟨x, hx, hxv⟩ := (hTl.exists_iff
     (fun y => tblEq 1408 (compT 1408 y ((subgroupList 1000 (tWords 0))[i]!))
@@ -95,7 +95,7 @@ theorem fixCheck_spec (hg : gensOK = true) (hu : wordOK (uWord 1) = true)
   obtain ⟨h1, h2⟩ := h
   constructor
   · intro p hpp
-    have hp := (allIn_eq_true.1 h1) p.val (Nat.zero_le _) p.isLt
+    have hp := (KS.PK.mth_allIn_iff.1 h1) p.val (Nat.zero_le _) p.isLt
     simp only [bne_iff_ne] at hp
     apply hp
     have hgi : ap (tabW (uWord 1)) p.val = (uElt 1 p).val := by
@@ -130,7 +130,7 @@ section Cert
 
 
 theorem tmuFacts_of_cert : TMUFacts :=
-  tmuCheck_spec Certificates.certificate442203
+  tmuCheck_spec KD.HN1408.tmuCheck_true
 
 end Cert
 

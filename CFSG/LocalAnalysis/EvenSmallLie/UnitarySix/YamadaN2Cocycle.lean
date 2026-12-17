@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Assemble
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -9,13 +12,6 @@ namespace CFSG.EvenSmallLie.UnitarySix.YamadaN2
 open Subgroup
 
 variable {Γ : Type*} [Group Γ]
-
-theorem comm_of_commutator_eq_bot {X Y : Subgroup Γ} (h : ⁅X, Y⁆ = ⊥) :
-    ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x := by
-  intro x hx y hy
-  have := Subgroup.commutator_mem_commutator hx hy
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-  exact this
 
 theorem pow_three_of_mem {Z : Subgroup Γ} [Finite Z] (hZ : Nat.card Z ∣ 3) {z : Γ} (hz : z ∈ Z) :
     z ^ 3 = 1 := by
@@ -37,8 +33,8 @@ theorem mem_of_mem_map (hττ : ∀ g, τ (τ g) = g) {y : Γ} (hy : y ∈ X.map
 theorem exists_coboundary [Finite Γ] (hττ : ∀ g, τ (τ g) = g) (h1 : X ⊔ X.map τ = ⊤)
     (h2 : ⁅X, X.map τ⁆ = ⊥) (h3 : Nat.card (X ⊓ X.map τ : Subgroup Γ) ∣ 3) {s : Γ}
     (hs : s * τ s = 1) : ∃ γ, s = γ * (τ γ)⁻¹ := by
-  have hc := comm_of_commutator_eq_bot h2
-  obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_of_commute hc (h1 ▸ Subgroup.mem_top s)
+  have hc := nb_comm_of_commutator_eq_bot h2
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (h1 ▸ Subgroup.mem_top s)
   have hτx : τ x ∈ X.map τ := mem_map_of_mem_inv hx
   have hτy : τ y ∈ X := mem_of_mem_map hττ hy
   obtain ⟨z, hzdef⟩ : ∃ z, z = x * τ y := ⟨_, rfl⟩
@@ -56,7 +52,7 @@ theorem exists_coboundary [Finite Γ] (hττ : ∀ g, τ (τ g) = g) (h1 : X ⊔
   have hzY : z ∈ X.map τ := by rw [hz']; exact inv_mem (mul_mem hy hτx)
   have hz3 : z ^ 3 = 1 := pow_three_of_mem h3 ⟨hzX, hzY⟩
   have hzc : ∀ g, z * g = g * z := fun g => by
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc (h1 ▸ Subgroup.mem_top g)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (h1 ▸ Subgroup.mem_top g)
     have e1 : z * a = a * z := (hc a ha z hzY).symm
     have e2 : z * b = b * z := hc z hzX b hb
     calc z * (a * b) = (z * a) * b := by group

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35YRFrameB
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +35,7 @@ theorem tau_inv {p : V ≃ₗ[ZMod 2] V} (hp : F.InU p) (hpi : F.InU p⁻¹) (v 
   have h := tau_mul hp hpi v
   rw [mul_inv_cancel, tau_one] at h
   calc F.tau p⁻¹ v = F.tau p v + (F.tau p v + F.tau p⁻¹ v) := by
-        rw [← add_assoc, add_self_YR, zero_add]
+        rw [← add_assoc, f2_add_self, zero_add]
     _ = F.tau p v := by rw [← h, add_zero]
 
 structure RadHyp (F : Frame q) (P : Subgroup (V ≃ₗ[ZMod 2] V)) : Prop where
@@ -53,7 +54,7 @@ structure RadHyp (F : Frame q) (P : Subgroup (V ≃ₗ[ZMod 2] V)) : Prop where
   zero_mem' := ⟨1, one_mem _, F.tau_one _, F.tau_one _⟩
   smul_mem' := by
     rintro x _ ⟨p, hp, rfl, h⟩
-    rcases zmod2_cases_YR x with rfl | rfl
+    rcases zmod2_cases x with rfl | rfl
     · exact ⟨1, one_mem _, by rw [F.tau_one, zero_smul], F.tau_one _⟩
     · exact ⟨p, hp, by rw [one_smul], h⟩
 
@@ -69,7 +70,7 @@ theorem exists_zero_left {y : V} (hy : y ∈ F.Y P h.inU) :
   have hm := h.s₁_conj r hr
   refine ⟨F.s₁ * r * F.s₁⁻¹ * r⁻¹, mul_mem hm (inv_mem hr), ?_, ?_⟩
   · rw [tau_mul hU₁ (h.inU _ (inv_mem hr)), tau_inv (h.inU r hr) (h.inU _ (inv_mem hr)), h₁c,
-      add_self_YR]
+      f2_add_self]
   · rw [tau_mul hU₁ (h.inU _ (inv_mem hr)), tau_inv (h.inU r hr) (h.inU _ (inv_mem hr)), h₁c',
       hrc', hrc, zero_add, add_zero]
 
@@ -82,8 +83,8 @@ theorem tau_mem_Y {p : V ≃ₗ[ZMod 2] V} (hp : p ∈ P) :
   have hY₂ : F.tau p F.c' ∈ F.Y P h.inU := by
     refine ⟨F.s₂ * p * F.s₂⁻¹ * p⁻¹, mul_mem hm₂ (inv_mem hp), ?_, ?_⟩
     · rw [tau_mul hU₂ hpi, tau_inv hU hpi, h₂c, add_comm (F.tau p F.c) (F.tau p F.c'), add_assoc,
-        add_self_YR, add_zero]
-    · rw [tau_mul hU₂ hpi, tau_inv hU hpi, h₂c', add_self_YR]
+        f2_add_self, add_zero]
+    · rw [tau_mul hU₂ hpi, tau_inv hU hpi, h₂c', f2_add_self]
   refine ⟨?_, hY₂⟩
   obtain ⟨hU₁, h₁c, h₁c'⟩ := tau_conj_s₁ hU
   have hm₁ := h.s₁_conj p hp
@@ -91,17 +92,17 @@ theorem tau_mem_Y {p : V ≃ₗ[ZMod 2] V} (hp : p ∈ P) :
   have hrP : r ∈ P := mul_mem hm₁ (inv_mem hp)
   have hrU := h.inU r hrP
   have hrc : F.tau r F.c = 0 := by
-    rw [hr, tau_mul hU₁ hpi, tau_inv hU hpi, h₁c, add_self_YR]
+    rw [hr, tau_mul hU₁ hpi, tau_inv hU hpi, h₁c, f2_add_self]
   have hrc' : F.tau r F.c' = F.tau p F.c := by
     rw [hr, tau_mul hU₁ hpi, tau_inv hU hpi, h₁c', add_comm (F.tau p F.c') (F.tau p F.c),
-      add_assoc, add_self_YR, add_zero]
+      add_assoc, f2_add_self, add_zero]
   obtain ⟨hU₃, h₃c, h₃c'⟩ := tau_conj_s₂ hrU
   have hm₃ := h.s₂_conj r hrP
   refine ⟨F.s₂ * r * F.s₂⁻¹ * r⁻¹, mul_mem hm₃ (inv_mem hrP), ?_, ?_⟩
   · rw [tau_mul hU₃ (h.inU _ (inv_mem hrP)), tau_inv hrU (h.inU _ (inv_mem hrP)), h₃c, hrc,
       hrc', zero_add, add_zero]
   · rw [tau_mul hU₃ (h.inU _ (inv_mem hrP)), tau_inv hrU (h.inU _ (inv_mem hrP)), h₃c',
-      add_self_YR]
+      f2_add_self]
 
 theorem exists_tau_eq {y₁ y₂ : V} (hy₁ : y₁ ∈ F.Y P h.inU) (hy₂ : y₂ ∈ F.Y P h.inU) :
     ∃ p ∈ P, F.tau p F.c = y₁ ∧ F.tau p F.c' = y₂ := by

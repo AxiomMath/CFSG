@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4L3Elt
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3GenL3
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeSocL3U3
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4Gen
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

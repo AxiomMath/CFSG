@@ -4,6 +4,9 @@ public import Certificates.Kernel.OmegaEight.SB3884
 public import CFSG.Certificates.Kernel.Common.Loop
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchL2Cent
 public import Mathlib.Data.List.Sort
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -34,18 +37,18 @@ theorem vMKh_eq {k m z c : ℕ} (h1 : 65536 ≤ c) (h2 : c < 131072) :
   have hc : ¬ c < 65536 := by omega
   have ha : c - 65536 < 65536 := by omega
   unfold vMKh vFK
-  simp only [strictN_eq', MK, extMul, ite_eq_right hc, FK, nfEK, nfAK, nfEG, nfAG, nIf_blt, ite_eq_left ha]
+  simp only [CFSG.KS.QMdlK.strictN_q, MK, extMul, ite_eq_right hc, FK, nfEK, nfAK, nfEG, nfAG, nIf_blt, ite_eq_left ha]
 
 @[expose] noncomputable def vMKw (k m c : ℕ) : ℕ :=
   strictN (c - 65536) fun a => mulK a (vFK k m a)
 
 theorem vMKh_eq_w (k m z c : ℕ) : vMKh k m z c = mulK (vMKw k m c) z := by
   unfold vMKh vMKw
-  simp only [strictN_eq']
+  simp only [CFSG.KS.QMdlK.strictN_q]
 
 theorem vMKw_lt (k m c : ℕ) : vMKw k m c < 65536 := by
   unfold vMKw
-  rw [strictN_eq']
+  rw [CFSG.KS.QMdlK.strictN_q]
   exact mulK_lt _ _
 
 theorem codeIso_right_cancel {H : Type*} [Group H] {N : ℕ} {mul : ℕ → ℕ → ℕ}
@@ -105,16 +108,6 @@ theorem kInv_of_hiW {k m z w : ℕ} {rows : List (List ℕ)} (hlen : rows.length
     refine List.filter_congr fun c _ => ?_
     rw [vMKh_eq_w, mulK_beq_zero (vMKw_lt k m c) hw hz hwz]
 
-theorem vRecSum (G : ℕ → ℕ) (k : ℕ) :
-    Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (G l) ih2) k =
-      ((List.range k).map G).sum := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    change G k + Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (G l) ih2) k = _
-    rw [ih, List.range_succ, List.map_append, List.sum_append, List.map_singleton,
-      List.sum_singleton, Nat.add_comm]
-
 theorem vSumBelow (m : ℕ) (f : ℕ → ℕ) : ∀ hi, CFSG.KC.Loop.sumBelow m hi f =
     ((List.range (64 * hi)).map fun i => if i < m then f i else 0).sum
   | 0 => rfl
@@ -126,7 +119,7 @@ theorem vSumBelow (m : ℕ) (f : ℕ → ℕ) : ∀ hi, CFSG.KC.Loop.sumBelow m 
     change Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 =>
       Nat.add ((fun i => Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m))
         (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64 + CFSG.KC.Loop.sumBelow m h f = _
-    rw [vRecSum, vSumBelow m f h, Nat.mul_succ, List.range_add, List.map_append,
+    rw [CFSG.rec_add, vSumBelow m f h, Nat.mul_succ, List.range_add, List.map_append,
       List.sum_append, List.map_map, Nat.add_comm (List.sum (List.map _ (List.range 64)))]
     refine Nat.add_left_cancel_iff.2 (congrArg List.sum (List.map_congr_left fun l _ => ?_))
     have e : Nat.add (Nat.shiftLeft h 6) l = 64 * h + l := by
@@ -165,7 +158,7 @@ theorem filter_of_vBlkOK {p : ℕ → Bool} {b : ℕ} {l : List ℕ} (h : vBlkOK
     rw [← hc, vSumBelowCnt (fun i => p (Nat.add b i)) (by rfl), List.range'_eq_map_range,
       List.filter_map, List.length_map]
     rfl
-  have hpw : l.Pairwise (· < ·) := List.isChain_iff_pairwise.1 (chain_of_zip_tail' hs)
+  have hpw : l.Pairwise (· < ·) := List.isChain_iff_pairwise.1 (CFSG.isChain_of_zip_tail hs)
   have hpf : ((List.range' b 8192).filter p).Pairwise (· < ·) :=
     (List.pairwise_lt_range' (s := b) (n := 8192)).filter _
   have hsub : l ⊆ (List.range' b 8192).filter p := fun x hx =>
@@ -189,7 +182,7 @@ theorem kInv_of_hiC {k m z w : ℕ} {rows : List (List ℕ)} (hlen : rows.length
 
 theorem hi_split {L H : ℕ} (hL : L < 128) (hH : H < 512) :
     Nat.land (Nat.shiftRight (Nat.add L (Nat.mul 128 H)) 7) 511 = H := by
-  rw [l511, shr_eq]
+  rw [l511, CFSG.sh_div]
   change (L + 128 * H) / 128 % 512 = H
   omega
 
@@ -202,7 +195,7 @@ theorem mulK_hi (c d : ℕ) :
     rw [l511]
     exact Nat.mod_lt _ (by norm_num)
   unfold mulK sMulG vHiP
-  simp only [strictN_eq']
+  simp only [CFSG.KS.QMdlK.strictN_q]
   exact hi_split (Nat.xor_lt_two_pow (h127 _) (h127 _)) (h511 _)
 
 @[expose] noncomputable def vPreW (k m c : ℕ) : ℕ :=
@@ -213,7 +206,7 @@ theorem mulK_hi (c d : ℕ) :
 
 theorem vPreW_eq (k m c : ℕ) : vPreW k m c = Nat.land (Nat.shiftRight (vMKw k m c) 7) 511 := by
   unfold vPreW vMKw vFK
-  simp only [strictN_eq', mulK_hi]
+  simp only [CFSG.KS.QMdlK.strictN_q, mulK_hi]
 
 theorem vMKw_pre (k m c w : ℕ) : (vMKw k m c == w) =
     (Nat.beq (vPreW k m c) (Nat.land (Nat.shiftRight w 7) 511) && (vMKw k m c == w)) := by
@@ -223,7 +216,7 @@ theorem vMKw_pre (k m c w : ℕ) : (vMKw k m c == w) =
 
 theorem vHiP_eq (c dh : ℕ) :
     vHiP c dh = fld(sMtRow (Nat.land (Nat.shiftRight c 7) 511), Nat.mul 9 dh, 511) :=
-  strictN_eq' _ _
+  CFSG.KS.QMdlK.strictN_q _ _
 
 theorem vPreW_row {k m g j : ℕ} (hg : g < 512) (hj : j < 128) :
     vPreW k m (Nat.add (Nat.add 65536 (Nat.mul 128 g)) j) =
@@ -234,7 +227,7 @@ theorem vPreW_row {k m g j : ℕ} (hg : g < 512) (hj : j < 128) :
     simp only [Nat.add_eq, Nat.mul_eq]
     omega
   have h1 : Nat.shiftRight (128 * g + j) 7 = g := by
-    rw [shr_eq]
+    rw [CFSG.sh_div]
     change (128 * g + j) / 128 = g
     omega
   have h2 : Nat.land (128 * g + j) 127 = j := by
@@ -244,7 +237,7 @@ theorem vPreW_row {k m g j : ℕ} (hg : g < 512) (hj : j < 128) :
     rw [l511]
     omega
   rw [vPreW]
-  simp only [strictN_eq', ha, h1, h2]
+  simp only [CFSG.KS.QMdlK.strictN_q, ha, h1, h2]
   rw [vHiP_eq (128 * g + j), h1, h3]
 
 @[expose] noncomputable def vRowCnt (k m w g : ℕ) : ℕ :=
@@ -261,14 +254,14 @@ theorem vRowCnt_eq {k m w g : ℕ} (hg : g < 512) :
       nIf(vHit k m w (Nat.add (Nat.add 65536 (Nat.mul 128 g)) j), 1, 0)).sum := by
   unfold vRowCnt
   beta_reduce
-  rw [vRecSum]
+  rw [CFSG.rec_add]
   refine congrArg List.sum (List.map_congr_left fun j hj => ?_)
   have hj' := List.mem_range.1 hj
   have hne : (Nat.add (Nat.add 65536 (Nat.mul 128 g)) j != 0) = true := by
     rw [bne_iff_ne]
     simp only [Nat.add_eq, Nat.mul_eq]
     omega
-  simp only [strictN_eq']
+  simp only [CFSG.KS.QMdlK.strictN_q]
   rw [vHit, hne, Bool.true_and, ← vPreW_row hg hj', ← vMKw_pre]
 
 theorem vRowCnt_hit {k m w g b t : ℕ} (hg : g < 512)
@@ -293,10 +286,10 @@ theorem vBlkCnt_gen (R : ℕ → ℕ) (P : ℕ → Bool) (g0 b : ℕ)
     Nat.rec (motive := fun _ => ℕ) 0 (fun t ih => Nat.add (strictN (Nat.add g0 t) R) ih) 64 =
       CFSG.KC.Loop.sumBelow 8192 128 fun i => nIf(P (Nat.add b i), 1, 0) := by
   have e64 : 64 * 128 = 128 * 64 := rfl
-  rw [vRecSum, vSumBelow, e64, range_mul_eq_flatMap, List.flatMap_def, List.map_flatten,
+  rw [CFSG.rec_add, vSumBelow, e64, range_mul_eq_flatMap, List.flatMap_def, List.map_flatten,
     List.sum_flatten, List.map_map, List.map_map]
   refine congrArg List.sum (List.map_congr_left fun t ht => ?_)
-  simp only [Function.comp_apply, strictN_eq']
+  simp only [Function.comp_apply, CFSG.KS.QMdlK.strictN_q]
   rw [hR t (List.mem_range.1 ht), List.range'_eq_map_range, List.map_map]
   refine congrArg List.sum (List.map_congr_left fun j hj => ?_)
   have hlt : 128 * t + j < 8192 := by

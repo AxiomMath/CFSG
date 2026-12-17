@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.SpF2.Quad
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSL2
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -14,30 +15,12 @@ variable {r : ℕ} {K : Type} [Field K]
 
 section Aux
 
-theorem spForm_self' (x : Fin r ⊕ Fin r → K) : spForm r K x x = 0 :=
-  spForm_isAlt.self_eq_zero x
-
 theorem spForm_swap_two [CharP K 2] (x y : Fin r ⊕ Fin r → K) :
     spForm r K y x = spForm r K x y := by
   have h := spForm_isAlt (r := r) (K := K) (x + y)
   simp only [map_add, LinearMap.add_apply] at h
   rw [spForm_isAlt.self_eq_zero x, spForm_isAlt.self_eq_zero y, zero_add, add_zero] at h
   rw [eq_neg_of_add_eq_zero_right h, CharTwo.neg_eq]
-
-theorem eq_zero_or_eq_one_of_card_two {k : Subfield K} (hk : Nat.card k = 2) {c : K}
-    (hc : c ∈ k) : c = 0 ∨ c = 1 := by
-  classical
-  by_contra hne
-  push Not at hne
-  let g : Fin 3 → k := ![0, 1, ⟨c, hc⟩]
-  have hg : Function.Injective g := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;>
-      simp_all [g, Subtype.ext_iff, eq_comm (a := c)]
-  have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; norm_num)
-  have := Nat.card_le_card_of_injective g hg
-  rw [Nat.card_eq_fintype_card, Fintype.card_fin, hk] at this
-  omega
 
 theorem twistQuad_add_smul [CharP K 2] (z u v : Fin r ⊕ Fin r → K) (α β : K) :
     twistQuad z (α • u + β • v) =
@@ -75,7 +58,7 @@ theorem exists_eigen [CharP K 2] [Finite K] {k : Subfield K}
   have hframe : Frame a f r₀ := by
     refine ⟨?_, ?_, ?_⟩
     · rw [hfdef, map_smul, smul_eq_mul, ← hγdef, inv_mul_cancel₀ hab]
-    · rw [hr₀def, map_add, map_smul, haa, spForm_self', smul_zero, add_zero]
+    · rw [hr₀def, map_add, map_smul, haa, ClassicalInvolution.ModelFacts.TG3.form_self_zero, smul_zero, add_zero]
     · simp only [hfdef, hr₀def, map_add, map_smul, LinearMap.smul_apply, smul_eq_mul, hba,
         hba'']
       linear_combination (γ⁻¹ * lam * γ) * h2
@@ -101,7 +84,7 @@ theorem exists_eigen [CharP K 2] [Finite K] {k : Subfield K}
     rwa [← hb_eq] at this
   have hr₀a : spForm r K a r₀ = 0 := hframe.er
   have hr₀a'' : spForm r K a'' r₀ = 0 := by
-    rw [hr₀def, map_add, map_smul, spForm_self', ha''a, smul_zero, add_zero]
+    rw [hr₀def, map_add, map_smul, ClassicalInvolution.ModelFacts.TG3.form_self_zero, ha''a, smul_zero, add_zero]
   have hr₀b : spForm r K b r₀ = 0 := by
     have : b = γ • f := by rw [hfdef, smul_smul, mul_inv_cancel₀ hab, one_smul]
     rw [this, map_smul, LinearMap.smul_apply, hframe.fr, smul_zero]
@@ -161,8 +144,8 @@ theorem exists_eigen [CharP K 2] [Finite K] {k : Subfield K}
   have hM : M = ⊤ := by
     refine sl2_eq_top_of_root_groups hp hp2 hK one_ne_zero hlam2 (pow_ne_zero 2 hab) ?_ hlγ
     intro c₁ hc₁ c₂ hc₂
-    rcases eq_zero_or_eq_one_of_card_two hk hc₁ with rfl | rfl <;>
-      rcases eq_zero_or_eq_one_of_card_two hk hc₂ with rfl | rfl
+    rcases zero_or_one_of_mem_card_two hk hc₁ with rfl | rfl <;>
+      rcases zero_or_one_of_mem_card_two hk hc₂ with rfl | rfl
     · rw [show (0 : K) * 1 + 0 * lam ^ 2 = 0 by ring, u2_zero]; exact M.one_mem
     · rw [show (0 : K) * 1 + 1 * lam ^ 2 = lam ^ 2 by ring]; exact hulam
     · rw [show (1 : K) * 1 + 0 * lam ^ 2 = 1 by ring]; exact hu1

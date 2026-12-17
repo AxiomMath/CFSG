@@ -10,6 +10,9 @@ import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviMain
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.BlockB.PLElem.SURank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -111,7 +114,7 @@ theorem isBlockLieIndexE3_of_pRank (hGA : CFSG.Open.GriessAllModelsStatement) {Y
   cases d with
   | A r q =>
     change q.card = 2 at hd
-    obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
     have hr4 : 4 ≤ r := by
       have hv' := (TauCeti.LieTypeIndex.valid_iff _).1 hv
       simp only [TauCeti.LieTypeIndex.inStandardRange_iff,
@@ -120,13 +123,13 @@ theorem isBlockLieIndexE3_of_pRank (hGA : CFSG.Open.GriessAllModelsStatement) {Y
       interval_cases r <;> simp_all
     refine ⟨hd, hr4, ?_⟩
     by_contra hr6
-    have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hp, hf] at h
     have := four_le_pRank_of_quasisimple_model hGA hY h (Or.inl ⟨rfl, by omega⟩)
     omega
   | twistedA r q =>
     change q.card = 2 at hd
-    obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
     have hr3' : 3 ≤ r := by
       have hv' := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
         ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
@@ -141,7 +144,7 @@ theorem isBlockLieIndexE3_of_pRank (hGA : CFSG.Open.GriessAllModelsStatement) {Y
     omega
   | B r q =>
     change q.card = 2 at hd
-    obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
     have hr3' : 3 ≤ r := by
       have hv' := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
         ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
@@ -158,7 +161,7 @@ theorem isBlockLieIndexE3_of_pRank (hGA : CFSG.Open.GriessAllModelsStatement) {Y
   | C r q => exact hd.elim
   | D r q =>
     change q.card = 2 at hd
-    obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
     have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even r q hv hp e
     rw [hp, hf] at h
     have hr4 : 4 ≤ r := h.1.2.2
@@ -166,7 +169,7 @@ theorem isBlockLieIndexE3_of_pRank (hGA : CFSG.Open.GriessAllModelsStatement) {Y
     omega
   | twistedD r q =>
     change q.card = 2 at hd
-    obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hd
+    obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hd
     have hv' : 4 ≤ r := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
     refine ⟨hd, ?_⟩
@@ -283,7 +286,7 @@ theorem parabolicQuotientE3_of (hGA : CFSG.Open.GriessAllModelsStatement) {Y : T
     ∃ d : TauCeti.ValidLieTypeIndex, ((∃ q : TauCeti.PrimePower, q.card = 7 ∧ d.1 = .A 1 q) ∨
         (∃ q : TauCeti.PrimePower, q.card = 3 ∧ d.1 = .twistedA 2 q)) ∧
       Nonempty (Y ⧸ Subgroup.center Y ≃* (TauCeti.CFSGIndex.lie d).Group) := by
-  obtain ⟨S, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨S, rfl⟩ := Quasithin.wj_sylow_of_top hT
   obtain ⟨hTb, hNb, hJb, hperfb⟩ := map_overgroup_of_central
     (QuotientGroup.mk'_surjective (Subgroup.center Y)) (QuotientGroup.ker_mk' _).le S hNJ hJ hperf
   rcases kFactParabolicThreeCensus _ hcl _ _ hTb hNb hJb hperfb with ⟨d, hd, ⟨e⟩⟩ | hsmall
@@ -405,15 +408,15 @@ theorem card_center_eq_three_of_dvd_of (hGA : CFSG.Open.GriessAllModelsStatement
       · obtain ⟨dd, hv⟩ := d
         simp only at hd'
         subst hd'
-        obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-        have hc := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+        obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+        have hc := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
         rw [hp, hf] at hc
         rw [card_hopfMultiplier_of_statedClassicalModel hGA hc]
         decide
       · obtain ⟨dd, hv⟩ := d
         simp only at hd'
         subst hd'
-        obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq
+        obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
         have hc := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
         rw [hp, hf] at hc
         rw [card_hopfMultiplier_of_statedClassicalModel hGA hc]

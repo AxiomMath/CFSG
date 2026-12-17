@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCoresFamily
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCoresAssembly
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCore
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,36 +19,12 @@ section Subnormal
 
 variable {G : Type*} [Group G]
 
-theorem ggSubnormal_le {H K : Subgroup G} (h : IsSubnormal H K) : H ≤ K :=
-  h.le
-
-theorem ggSubnormal_trans {H M K : Subgroup G} (h1 : IsSubnormal H M) (h2 : IsSubnormal M K) :
-    IsSubnormal H K :=
-  h1.trans h2
-
 theorem ggSubnormal_of_normal {H K : Subgroup G} (hHK : H ≤ K)
     (hn : ∀ u ∈ K, ∀ s ∈ H, u * s * u⁻¹ ∈ H) : IsSubnormal H K :=
   IsSubnormal.step hHK ((Subgroup.normal_subgroupOf_iff hHK).mpr fun s u hs hu => hn u hu s hs)
     (IsSubnormal.refl K)
 
-theorem ggSubnormal_inf {H K : Subgroup G} (h : IsSubnormal H K) (X : Subgroup G) :
-    IsSubnormal (H ⊓ X) (K ⊓ X) :=
-  h.inf X
-
-theorem ggSubnormal_mono {H K X : Subgroup G} (h : IsSubnormal H K) (hHX : H ≤ X)
-    (hXK : X ≤ K) : IsSubnormal H X := by
-  have h1 := ggSubnormal_inf h X
-  rwa [inf_eq_left.mpr hHX, inf_eq_right.mpr hXK] at h1
-
 variable {G' : Type*} [Group G']
-
-theorem ggSubnormal_map (f : G →* G') {H K : Subgroup G} (h : IsSubnormal H K) :
-    IsSubnormal (H.map f) (K.map f) :=
-  h.map f
-
-theorem ggSubnormal_comap (f : G →* G') {H K : Subgroup G'} (h : IsSubnormal H K) :
-    IsSubnormal (H.comap f) (K.comap f) :=
-  h.comap f
 
 end Subnormal
 
@@ -67,14 +45,14 @@ theorem IsCoreFamily.toSub {H : Subgroup G} {β : Type} {S : β → Subgroup G}
 theorem IsSubCoreFamily.mono {H₀ H₁ : Subgroup G} {β : Type} {S : β → Subgroup G}
     (h : IsSubCoreFamily H₁ S) (h₀ : H₀ ≤ H₁) (hS : ∀ c, S c ≤ H₀) : IsSubCoreFamily H₀ S := by
   obtain ⟨-, hn, hq, ⟨k, hk⟩, hz⟩ := h
-  exact ⟨hS, fun c => ggSubnormal_mono (hn c) (hS c) h₀, hq,
+  exact ⟨hS, fun c => ggIsSubnormal_of_le_of_le (hn c) (hS c) h₀, hq,
     ⟨k, (LayerFacts.ggDer_mono h₀ k).trans hk⟩, hz⟩
 
 theorem IsSubCoreFamily.inf_of_commutator_le {H N : Subgroup G} {β : Type}
     {S : β → Subgroup G} (h : IsSubCoreFamily H S) (hN : ⁅H, H⁆ ≤ N) :
     IsSubCoreFamily (H ⊓ N) S := by
   refine h.mono inf_le_left fun c => le_inf (h.1 c) ?_
-  rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple (h.2.2.1 c)]
+  rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (h.2.2.1 c)]
   exact (Subgroup.commutator_mono (h.1 c) (h.1 c)).trans hN
 
 theorem isSubCoreFamily_of_isSolvable {H : Subgroup G} (hH : Group.IsSolvable H) :
@@ -185,8 +163,8 @@ theorem IsSubCoreFamily.prod {H₁ : Subgroup G₁} {H₂ : Subgroup G₂} {β�
     · exact Subgroup.mem_prod.mpr ⟨hle₁ c hx, Subgroup.one_mem _⟩
     · exact Subgroup.mem_prod.mpr ⟨Subgroup.one_mem _, hle₂ c hx⟩
   · rintro (c | c)
-    · exact ggSubnormal_trans (ggSubnormal_map _ (hn₁ c)) hn1
-    · exact ggSubnormal_trans (ggSubnormal_map _ (hn₂ c)) hn2
+    · exact IsSubnormal.trans (ggSubnormal_map _ (hn₁ c)) hn1
+    · exact IsSubnormal.trans (ggSubnormal_map _ (hn₂ c)) hn2
   · rintro (c | c)
     · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv ((S₁ c).equivMapOfInjective _ hinl) (hq₁ c)
     · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv ((S₂ c).equivMapOfInjective _ hinr) (hq₂ c)
@@ -224,10 +202,10 @@ theorem ggLayer_of_subcore {L : Type*} [Group L] [Finite L] {G : Type*} [Group G
     have hKq : CFSG.Assembly.IsQuasisimple ((S b).map ψ) := by
       refine (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
         (CFSG.LocalCores.isQuasisimple_map (hSq b) ψ fun hle => ?_)
-      obtain ⟨a, a', haa⟩ := exists_mul_ne_of_isQuasisimple (hSq b)
+      obtain ⟨a, a', haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (hSq b)
       exact haa (Subtype.ext (Subgroup.mem_center_iff.mp (hker (hle a.2)) a').symm)
     exact ⟨(Subgroup.map_mono (hSC b)).trans hC₀H,
-      ggSubnormal_trans (ggSubnormal_map ψ (hSn b))
+      IsSubnormal.trans (ggSubnormal_map ψ (hSn b))
         (IsSubnormal.step hC₀H hnorm (IsSubnormal.refl H)), hKq⟩
   have hÑlayer : Ñ.map ψ ≤ LargeEvenLayer H := by
     rw [hÑ, Subgroup.map_iSup]
@@ -243,7 +221,7 @@ theorem ggLayer_of_subcore {L : Type*} [Group L] [Finite L] {G : Type*} [Group G
       _ ≤ Ñ.map ψ := Subgroup.map_mono hk
   have hlayer : LargeEvenLayer H = Ñ.map ψ := by
     refine le_antisymm (sSup_le fun K hK => hperf K hK.1 ?_) hÑlayer
-    exact ggCommutator_eq_of_isQuasisimple
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK.2.2)
   refine ⟨hlayer, ?_, fun X hXH hX => (hperf X hXH hX).trans hlayer.ge⟩
   rw [hlayer]
@@ -251,7 +229,7 @@ theorem ggLayer_of_subcore {L : Type*} [Group L] [Finite L] {G : Type*} [Group G
     refine le_antisymm (Subgroup.commutator_le.mpr fun _ hg _ hh =>
       Ñ.mul_mem (Ñ.mul_mem (Ñ.mul_mem hg hh) (Ñ.inv_mem hg)) (Ñ.inv_mem hh))
       (iSup_le fun b => ?_)
-    rw [← ggCommutator_eq_of_isQuasisimple (hSq b)]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hSq b)]
     exact Subgroup.commutator_mono (le_iSup S b) (le_iSup S b)
   have hZodd : Odd (Nat.card (Subgroup.center ↥Ñ)) := by
     refine odd_card_of_forall_sq_eq_one fun z hz2 => ?_
@@ -267,7 +245,7 @@ theorem ggLayer_of_subcore {L : Type*} [Group L] [Finite L] {G : Type*} [Group G
     have hx1 : ψ (x : L) = 1 := by
       simpa using congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
     exact Subtype.ext (Subgroup.mem_center_iff.mp (hker (MonoidHom.mem_ker.mpr hx1)) y)
-  have hc := CFSG.LocalCores.comap_center_eq_of_perfect (ggIsPerfect_of_commutator_eq hÑperf) _
+  have hc := CFSG.LocalCores.comap_center_eq_of_perfect (isPerfect_of_comm_eq hÑperf) _
     hsurj hkerN
   have hc2 : Subgroup.center ↥(Ñ.map ψ) = (Subgroup.center ↥Ñ).map (ψ.subgroupMap Ñ) := by
     rw [← hc, Subgroup.map_comap_eq_self_of_surjective hsurj]

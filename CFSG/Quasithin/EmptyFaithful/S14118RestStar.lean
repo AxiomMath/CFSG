@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S14118RestBasic
 public import CFSG.Quasithin.EmptyFaithful.S14118RestAbs
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.LieType.BorelTits
 open scoped commutatorElement
-
-theorem zpow_eq_one_or_self_of_mul_self_eq_one {Q : Type*} [Group Q] {s : Q} (hs2 : s * s = 1)
-    (k : ℤ) : s ^ k = 1 ∨ s ^ k = s := by
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, show s ^ (2 : ℤ) = 1 by rw [zpow_two, hs2], one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, show s ^ (2 : ℤ) = 1 by rw [zpow_two, hs2], one_zpow, one_mul,
-      zpow_one]
 
 theorem nonempty_mulEquiv_zmod_three {P : Type*} [Group P] (h : Nat.card P = 3) :
     Nonempty (P ≃* Multiplicative (ZMod 3)) := by
@@ -67,7 +60,7 @@ omit [Finite G] in
 theorem map_starAct (hX : X ≤ M) :
     (imageOTwoQuot M X).map (starAct M V hMV hOC) = autOn X V := by
   ext a
-  rw [Subgroup.mem_map, mem_autOn_iff_exists]
+  rw [Subgroup.mem_map, FLc.mem_autOn_iff]
   constructor
   · rintro ⟨u, hu, rfl⟩
     obtain ⟨x, hx, hxX, rfl⟩ := mem_imageOTwoQuot_iff.mp hu
@@ -80,7 +73,7 @@ theorem starAct_surjective (htop : autOn M V = ⊤) :
     Function.Surjective (starAct M V hMV hOC) := by
   intro a
   have ha : a ∈ autOn M V := by rw [htop]; trivial
-  obtain ⟨x, hxV, hxM, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨x, hxV, hxM, rfl⟩ := FLc.mem_autOn_iff.mp ha
   exact ⟨QuotientGroup.mk ⟨x, hxM⟩, rfl⟩
 
 end StarAct
@@ -250,8 +243,8 @@ theorem cov_of_autOn_sup (hyp : Hyp14118 T Mc M) {Y₁ : Subgroup G} (hY₁M : Y
   have hp' : p ∈ autOn Y₁ (VZ T M) := by
     rw [hYP]
     exact hp
-  obtain ⟨y, hyV, hyY, rfl⟩ := mem_autOn_iff_exists.mp hp'
-  obtain ⟨t, htV, htT, rfl⟩ := mem_autOn_iff_exists.mp htb
+  obtain ⟨y, hyV, hyY, rfl⟩ := FLc.mem_autOn_iff.mp hp'
+  obtain ⟨t, htV, htT, rfl⟩ := FLc.mem_autOn_iff.mp htb
   have hyM : y ∈ M := hY₁M hyY
   have htM : t ∈ M := hTM htT
   have hcM : (y * t)⁻¹ * m ∈ M := M.mul_mem (M.inv_mem (M.mul_mem hyM htM)) hm
@@ -475,7 +468,7 @@ theorem lemma_14_1_18_five (h113 : StageLemma14113) (hyp : Hyp14118 T Mc M) {Rc 
     obtain ⟨hxz, hxc⟩ := hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxz
     rw [Subgroup.mem_bot]
-    rcases zpow_eq_one_or_self_of_mul_self_eq_one hs2 k with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hs2 k with h1 | h1
     · exact h1
     · rw [h1] at hxc
       exact absurd hxc hs_not

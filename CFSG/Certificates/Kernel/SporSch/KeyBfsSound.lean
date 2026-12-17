@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Schreier.J1ClosureSpec
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -43,19 +45,6 @@ theorem forIn_range'_done {β : Type} (n s : Nat) (init : β) (f : Nat → β �
     · rw [Nat.add_zero] at hb
       rw [hb]
       simpa using hQ
-
-theorem forIn_range'_yield {β : Type} (n s : Nat) (init : β) (f : Nat → β → Id (ForInStep β))
-    (P : Nat → β → Prop)
-    (h : ∀ j < n, ∀ b, P j b → ∃ b', f (s + j) b = pure (ForInStep.yield b') ∧ P (j + 1) b')
-    (h0 : P 0 init) : P n (Id.run (forIn (List.range' s n) init f)) :=
-  forIn_range'_done n s init f P (P n) (fun j hj b hb => Or.inl (h j hj b hb)) (fun _ hb => hb) h0
-
-theorem push_lt {α : Type} [Inhabited α] {a : Array α} {x : α} {i : Nat} (h : i < a.size) :
-    (a.push x)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push x) i (by simp; omega), Array.getElem_push_lt h, getElem!_pos a i h]
-
-theorem push_eq {α : Type} [Inhabited α] {a : Array α} {x : α} : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
 
 abbrev St := Std.HashSet Nat × Array Table × Array Nat × Array Nat
 
@@ -203,16 +192,16 @@ theorem inner_step (R : KReplay n st k root cnt T par lab pos) {h j : Nat} (hh :
     · intro i hi
       simp only [Array.size_push] at hi
       rcases Nat.lt_or_ge i s.2.1.size with a | a
-      · rw [push_lt a, push_lt (by omega : i < s.2.2.1.size),
-          push_lt (by omega : i < s.2.2.2.size)]
+      · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt a, ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega : i < s.2.2.1.size),
+          ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega : i < s.2.2.2.size)]
         exact hget i a
       · have e : i = s.2.1.size := by omega
         subst e
-        have e1 : (s.2.2.1.push h)[s.2.1.size]! = h := by rw [← hp]; exact push_eq
-        have e2 : (s.2.2.2.push j)[s.2.1.size]! = j := by rw [← hl]; exact push_eq
+        have e1 : (s.2.2.1.push h)[s.2.1.size]! = h := by rw [← hp]; exact BfsReplay.push_eq
+        have e2 : (s.2.2.2.push j)[s.2.1.size]! = j := by rw [← hl]; exact BfsReplay.push_eq
         refine ⟨?_, ?_, ?_⟩
         · change (s.2.1.push (st j (T h)))[s.2.1.size]! = T s.2.1.size
-          rw [push_eq, ← hqm, hx]
+          rw [BfsReplay.push_eq, ← hqm, hx]
         · change (s.2.2.1.push h)[s.2.1.size]! = par s.2.1.size
           rw [e1, ← hqm, hpq]
         · change (s.2.2.2.push j)[s.2.1.size]! = lab s.2.1.size

@@ -44,7 +44,7 @@ theorem exists_component {G : Type*} [Group G] [Finite G]
   have hkernel : projection.ker = normalSubgroup := QuotientGroup.ker_mk' normalSubgroup
   let : Group.IsSolvable projection.ker := by rw [hkernel]; infer_instance
   have hquotientB := hsmaller normalSubgroup inferInstance
-    (MinimalBCenter.quotient_card_lt normalSubgroup hminimal.prop.2)
+    (card_quotient_lt_of_ne_bot normalSubgroup hminimal.prop.2)
   obtain ⟨localComponent, hlocal, hlocalNotQuasisimple, hnotContained, himageQuasisimple,
     hnotCentral⟩ := OddKernelBObstruction.exists_bad_component projection
       (QuotientGroup.mk'_surjective _) (by rwa [hkernel]) hquotientB twoSubgroup hne htwo hfailure
@@ -60,7 +60,7 @@ theorem exists_component {G : Type*} [Group G] [Finite G]
   let : Group.IsPerfect component := Group.IsPerfect.map normalizer.subtype
   have hnotQuasisimple : ¬ IsQuasisimple component := by
     intro hquasisimple
-    exact hlocalNotQuasisimple (Components.quasisimple_of_equiv
+    exact hlocalNotQuasisimple (Open.IsQuasisimple.of_mulEquiv
       (localComponent.equivMapOfInjective normalizer.subtype normalizer.subtype_injective)
       hquasisimple)
   have hcentralizes := TwoComponentCentralizers.le_ambient_centralizer component twoSubgroup

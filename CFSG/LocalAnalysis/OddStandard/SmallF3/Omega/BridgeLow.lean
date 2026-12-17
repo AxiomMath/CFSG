@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeLowCent
 import CFSG.Blueprint.SourceClassicalTransport
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universal.Spin
 open Classical
-
-private lemma neg_one_pow_three : ((-1 : ℤˣ) ^ 3) = -1 := by decide
-
-private lemma one_ne_neg_one_units : (1 : ℤˣ) ≠ -1 := by decide
 
 theorem isOmegaStar_of_lieModel_psp {X : Type} [Group X] (h : LieModel X .PSp 2 3 1) :
     IsOmegaStar X 5 1 := by
@@ -50,7 +47,7 @@ theorem isOmegaStar_of_lieModel_psl {X : Type} [Group X] (h : LieModel X .PSL 4 
     intro hmem
     rw [hs] at hmem
     have h6 : (6 / 2 : ℕ) = 3 := by norm_num
-    rw [h6, neg_one_pow_three] at hmem
+    rw [h6, neg_one_cube] at hmem
     exact one_ne_neg_one_units hmem.2
   have hZ : Nat.card (Subgroup.center (omegaGroup hQ)) =
       if piOrth Q ∈ omegaGroup hQ then 2 else 1 := by
@@ -79,7 +76,7 @@ theorem isOmegaStar_of_lieModel_psu {X : Type} [Group X] (h : LieModel X .PSU 4 
     rw [hs]
     have h6 : (6 / 2 : ℕ) = 3 := by norm_num
     rw [h6]
-    exact neg_one_pow_three.symm
+    exact neg_one_cube.symm
   have hZ : Nat.card (Subgroup.center (omegaGroup hQ)) =
       if piOrth Q ∈ omegaGroup hQ then 2 else 1 := by
     rw [ite_eq_left hπ]
@@ -124,7 +121,7 @@ theorem isOmegaStar_six_plus_iff {X : Type} [Group X] :
     intro hmem
     rw [hs] at hmem
     have h6 : (6 / 2 : ℕ) = 3 := by norm_num
-    rw [h6, neg_one_pow_three] at hmem
+    rw [h6, neg_one_cube] at hmem
     exact one_ne_neg_one_units hmem.2
   have hZ : Nat.card (Subgroup.center (omegaGroup hQ)) =
       if piOrth Q ∈ omegaGroup hQ then 2 else 1 := by
@@ -150,7 +147,7 @@ theorem isOmegaStar_six_minus_iff {X : Type} [Group X] :
     rw [hs]
     have h6 : (6 / 2 : ℕ) = 3 := by norm_num
     rw [h6]
-    exact neg_one_pow_three.symm
+    exact neg_one_cube.symm
   have hZ : Nat.card (Subgroup.center (omegaGroup hQ)) =
       if piOrth Q ∈ omegaGroup hQ then 2 else 1 := by
     rw [ite_eq_left hπ]

@@ -10,6 +10,7 @@ public import CFSG.HardMathSupport.Cooperstein.Proving.A6Z3Kernel
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreStructFive
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyEight
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -284,7 +285,7 @@ private theorem layer_le_Q {D : Data G} {V₀ V L : Subgroup G}
   let Q := CFSG.RankThree.PartOne.pElementSubgroup 5 (⊤ : Subgroup (Bar2 D.M))
   have hcomp_le : ∀ C : Subgroup (Bar2 D.M), CFSG.IsComponent C → C ≤ Q := by
     intro C hC
-    obtain ⟨J, hJ, hJC⟩ := s13_exists_calC_of_component D.M hC
+    obtain ⟨J, hJ, hJC⟩ := UC22.uc22p21c_exists_calC_of_component D.M hC
     have hJM : J ≤ D.M := s13_le_of_mem_calC hJ
     have hJperf : ⁅J, J⁆ = J := hJ.2.1
     have hJleO : J ≤ oTwoEOf D.M := by
@@ -314,7 +315,7 @@ private theorem component_Q {D : Data G} {V₀ V L : Subgroup G}
       (⊤ : Subgroup (Bar2 D.M)))) ⊤ := by
   have hcomp := CFSG.LocalCores.component_overgroup hC hCQ
   refine ⟨le_top, (CFSG.Open.IsSubnormal.top_iff).2 hcomp.2, ?_⟩
-  exact (CFSG.CGT.PushingUpLit.CGT6.EndQuot.isQuasisimple_iff_open _).1 hcomp.1
+  exact (GLTheoremA.S11.y10xA_fnd_iff_open _).1 hcomp.1
 
 
 private theorem isComponent_map_Q {D : Data G} {V₀ V L : Subgroup G}
@@ -334,7 +335,7 @@ private theorem isComponent_map_Q {D : Data G} {V₀ V L : Subgroup G}
   have hq : CFSG.Open.IsQuasisimple ↥(F.map Q.subtype) :=
     CFSG.Open.IsQuasisimple.of_mulEquiv
       (Subgroup.equivMapOfInjective F Q.subtype Q.subtype_injective).symm hF.2.2
-  exact ⟨(CFSG.CGT.PushingUpLit.CGT6.EndQuot.isQuasisimple_iff_open _).2 hq,
+  exact ⟨(GLTheoremA.S11.y10xA_fnd_iff_open _).2 hq,
     (CFSG.Open.IsSubnormal.top_iff).1 hsub⟩
 
 
@@ -345,7 +346,7 @@ theorem A5Data18.exists_second_component {D : Data G} {V₀ V L : Subgroup G}
   let Q := CFSG.RankThree.PartOne.pElementSubgroup 5 (⊤ : Subgroup (Bar2 D.M))
   obtain ⟨F₁, F₂, hF₁comp, hF₂comp, hF₁iso, hF₂iso, hne, hcomm, hcomp⟩ :=
     components_of_Q c
-  have hLcomp : CFSG.IsComponent (barImage D.M L) := s13_barImage_isComponent c.hyp.hL.1
+  have hLcomp : CFSG.IsComponent (barImage D.M L) := UC22.uc22p22l_barImage_isComponent c.hyp.hL.1
   have hLle : barImage D.M L ≤ Q :=
     (CFSG.LocalCores.component_le_layer hLcomp).trans (layer_le_Q c)
   let LQ : Subgroup Q := (barImage D.M L).subgroupOf Q
@@ -373,7 +374,7 @@ theorem A5Data18.exists_second_component {D : Data G} {V₀ V L : Subgroup G}
     · change Nonempty (↥(if LQ = F₁ then F₂ else F₁) ≃* alternatingGroup (Fin 5))
       rw [ite_eq_right h]; exact hF₁iso
   have hKcomp : CFSG.IsComponent (KQ.map Q.subtype) := isComponent_map_Q c hKQcomp
-  obtain ⟨K, hK, hKbar⟩ := s13_exists_calC_of_component D.M hKcomp
+  obtain ⟨K, hK, hKbar⟩ := UC22.uc22p21c_exists_calC_of_component D.M hKcomp
   have hKne : K ≠ L := by
     intro hEq
     have hbar : barImage D.M K = barImage D.M L := by rw [hEq]
@@ -400,14 +401,14 @@ theorem A5Data18.calC_eq {D : Data G} {V₀ V L K : Subgroup G}
   obtain ⟨F₁, F₂, -, -, -, -, hne, -, hcomp⟩ := components_of_Q c
   have hle : ∀ A ∈ calC D.M, barImage D.M A ≤ Q := by
     intro A hA
-    exact (CFSG.LocalCores.component_le_layer (s13_barImage_isComponent hA)).trans
+    exact (CFSG.LocalCores.component_le_layer (UC22.uc22p22l_barImage_isComponent hA)).trans
       (layer_le_Q c)
   let LQ : Subgroup Q := (barImage D.M L).subgroupOf Q
   let KQ : Subgroup Q := (barImage D.M K).subgroupOf Q
   have hLQcomp : CFSG.Open.IsComponentOf LQ ⊤ :=
-    component_Q c (s13_barImage_isComponent c.hyp.hL.1) (hle L c.hyp.hL.1)
+    component_Q c (UC22.uc22p22l_barImage_isComponent c.hyp.hL.1) (hle L c.hyp.hL.1)
   have hKQcomp : CFSG.Open.IsComponentOf KQ ⊤ :=
-    component_Q c (s13_barImage_isComponent hK) (hle K hK)
+    component_Q c (UC22.uc22p22l_barImage_isComponent hK) (hle K hK)
   have hLQ : LQ = F₁ ∨ LQ = F₂ := hcomp LQ hLQcomp
   have hKQ : KQ = F₁ ∨ KQ = F₂ := hcomp KQ hKQcomp
   have hKQne : KQ ≠ LQ := by
@@ -420,7 +421,7 @@ theorem A5Data18.calC_eq {D : Data G} {V₀ V L K : Subgroup G}
   intro J hJ
   let JQ : Subgroup Q := (barImage D.M J).subgroupOf Q
   have hJQcomp : CFSG.Open.IsComponentOf JQ ⊤ :=
-    component_Q c (s13_barImage_isComponent hJ) (hle J hJ)
+    component_Q c (UC22.uc22p22l_barImage_isComponent hJ) (hle J hJ)
   have hJQ : JQ = F₁ ∨ JQ = F₂ := hcomp JQ hJQcomp
   have hJK : JQ = LQ ∨ JQ = KQ := by
     by_cases hJL : JQ = LQ
@@ -496,7 +497,7 @@ theorem A5Data18.dichotomy {D : Data G} {V₀ V L K : Subgroup G}
       · rw [h]; exact le_sup_left
       · rw [h]; exact le_sup_right
     have hge : L ⊔ K ≤ UC22.conjClosure D.M L := by
-      refine sup_le (TwelveTwentyThree.le_conjClosure D.M L) ?_
+      refine sup_le (InS3.Campbell340.le_conjClosure_self D.M L) ?_
       rw [← hgK]
       exact le_uc22ConjClosure_of_mem hg
     exact ⟨le_antisymm hle hge, ⟨g, hg, hgK.symm⟩⟩
@@ -508,7 +509,7 @@ theorem A5Data18.dichotomy {D : Data G} {V₀ V L K : Subgroup G}
         rcases hcal (conjSubgroup L x) (hconj_mem x hx) with h | h
         · exact le_of_eq h
         · exact absurd h (hex x hx)
-      · exact TwelveTwentyThree.le_conjClosure D.M L
+      · exact InS3.Campbell340.le_conjClosure_self D.M L
     have hLnorm : (L.subgroupOf D.M).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer (s13_le_of_mem_calC c.hyp.hL.1)]
       intro g hg
@@ -576,7 +577,7 @@ theorem A5Data18.conjClosure_K_mem_calL0Star {D : Data G} {V₀ V L K : Subgroup
           rw [Quasithin.conjSubgroup_eq_iff_mem_normalizer]
           exact (Subgroup.normal_subgroupOf_iff_le_normalizer (s13_le_of_mem_calC hK)).1 hKnorm hg
         exact le_of_eq h
-      · exact TwelveTwentyThree.le_conjClosure D.M K
+      · exact InS3.Campbell340.le_conjClosure_self D.M K
     rw [hKcl]
     have hL0 : L ∈ S17.calL0Star D 5 := by
       rw [← hclosureL]
@@ -758,7 +759,7 @@ theorem barImage_inf_eq_bot_of_calC {D : Data G} {L K : Subgroup G}
     barImage D.M L ⊓ barImage D.M K = ⊥ := by
   let eL := (s13_bar_equiv hL).some
   have hcenter : Subgroup.center ↥(barImage D.M L) = ⊥ :=
-    CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv
+    GorensteinWalter.center_eq_bot_of_mulEquiv
       (eL.symm.trans hLalt.some) (alternatingGroup.center_eq_bot (by norm_num))
   refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
   have hxcenter : (⟨x, hx.1⟩ : ↥(barImage D.M L)) ∈
@@ -778,7 +779,7 @@ theorem isA5xA5_barImage_sup_of_calC {D : Data G} {L K : Subgroup G}
   have hLM : L ≤ D.M := s13_le_of_mem_calC hL
   have hKM : K ≤ D.M := s13_le_of_mem_calC hK
   have hsup : barImage D.M (L ⊔ K) = barImage D.M L ⊔ barImage D.M K :=
-    s13_barImage_sup hLM hKM
+    UC22.u4x_barImage_sup hLM hKM
   have hdisj : barImage D.M L ⊓ barImage D.M K = ⊥ :=
     barImage_inf_eq_bot_of_calC hL hK hKne hLalt hcomm
   let eL := (s13_bar_equiv hL).some

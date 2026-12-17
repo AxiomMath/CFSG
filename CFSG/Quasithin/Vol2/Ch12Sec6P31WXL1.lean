@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXH
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,31 +74,6 @@ section Facts
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 
-omit [Finite G] in
-theorem mem_normalizer_inf_centralizer {A V : Subgroup G} {l : G}
-    (hA : l ∈ Subgroup.normalizer (A : Set G)) (hV : l ∈ Subgroup.normalizer (V : Set G)) :
-    l ∈ Subgroup.normalizer ((A ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ l : G, l ∈ Subgroup.normalizer (A : Set G) → l ∈ Subgroup.normalizer (V : Set G) →
-      ∀ x ∈ A ⊓ Subgroup.centralizer (V : Set G),
-        l * x * l⁻¹ ∈ A ⊓ Subgroup.centralizer (V : Set G) := by
-    intro l hA hV x hx
-    refine ⟨(Subgroup.mem_normalizer_iff.1 hA x).1 hx.1, ?_⟩
-    show l * x * l⁻¹ ∈ Subgroup.centralizer (V : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    have hv' : l⁻¹ * v * l ∈ V := by
-      have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hV) v).1 hv
-      simpa using this
-    have hx' := Subgroup.mem_centralizer_iff.1 hx.2 _ hv'
-    calc v * (l * x * l⁻¹) = l * ((l⁻¹ * v * l) * x) * l⁻¹ := by group
-      _ = l * (x * (l⁻¹ * v * l)) * l⁻¹ := by rw [hx']
-      _ = l * x * l⁻¹ * v := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key l hA hV x, fun hx => ?_⟩
-  have := key l⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hV) _ hx
-  simpa [mul_assoc] using this
-
 theorem mem_pCoreOf_L1 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V) {g : G}
     (hg1 : g ∈ Li L F.V1) (hgC : g ∈ Subgroup.centralizer (V : Set G)) :
     g ∈ pCoreOf 2 (Li L F.V1) := by
@@ -111,7 +87,7 @@ theorem mem_pCoreOf_L1 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G 
     have hlL : l ∈ L := F126.L1_le_L hl
     have hlX : l ∈ L ⊓ Subgroup.normalizer (F.V1 : Set G) :=
       oTwoRes_le (L ⊓ Subgroup.normalizer (F.V1 : Set G)) hl
-    exact mem_normalizer_inf_centralizer (le_normalizer_oTwoRes _ hlX) (hLV hlL)
+    exact mem_N_CLE (le_normalizer_oTwoRes _ hlX) (hLV hlL)
   exact le_pCoreOf_of_le_normalizer 2 inf_le_left hnorm hp ⟨hg1, hgC⟩
 
 theorem star_L1_eq_closure (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V)
@@ -200,7 +176,7 @@ theorem exists_inverting_pair (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hy
     have : h ^ 3 = 1 := Subtype.ext (by simpa using h3)
     rw [this, map_one]
   refine ⟨QuotientGroup.mk ⟨t, hTH htT⟩, mk_mem_star (h := ⟨t, hTH htT⟩) ⟨htT, htL⟩, star H S₁,
-    star_mono hS₁L1, hSelem, hScard, ?_⟩
+    L1233.star_mono hS₁L1, hSelem, hScard, ?_⟩
   rintro _ ⟨h, hh, rfl⟩
   have hy : (h : G) ∈ S₁ := hh
   obtain ⟨l, hl, hly⟩ := Subgroup.mem_map.1 hy
@@ -229,7 +205,7 @@ theorem exists_inverting_pair (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hy
     mem_pCoreOf_L1 h1222 F hH hg1 hgC
   have hXH : pCoreOf 2 (Li L F.V1) ≤ H := (pCoreOf_le 2 _).trans hL1H
   have hQ : star H (pCoreOf 2 (Li L F.V1)) ≤ pCoreOf 2 (star H (Li L F.V1)) :=
-    le_pCoreOf_of_le_normalizer 2 (star_mono (pCoreOf_le 2 _))
+    le_pCoreOf_of_le_normalizer 2 (L1233.star_mono (pCoreOf_le 2 _))
       (star_le_normalizer_star hXH hL1H (le_normalizer_pCoreOf 2 _))
       (isPGroup_star (pCoreOf_isPGroup 2 _) hXH)
   have hfin := hQ (mk_mem_star (h := ⟨t * (h : G) * t⁻¹ * (h : G), hgH⟩) hmem)

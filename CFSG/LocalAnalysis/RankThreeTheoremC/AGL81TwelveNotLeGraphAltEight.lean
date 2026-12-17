@@ -25,7 +25,7 @@ theorem exists_levi_equiv {A : Type} [Group A] [Finite A] {Y P : Subgroup A}
       Nonempty (↥P ⧸ CFSG.pCore 2 ↥P ≃* ∀ i, Matrix.GeneralLinearGroup (Fin (a i)) K) := by
   classical
   obtain ⟨eA⟩ := hA8
-  have hodd : Odd (Nat.card (center ↥Y)) := ParabCensus.odd_card_center_of_pCoreOf_eq_bot hO
+  have hodd : Odd (Nat.card (center ↥Y)) := UniquenessCase.PartOne.Section8.odd_card_center_of_pCoreOf_two_eq_bot hO
   have hZ : center ↥Y = ⊥ := ToralCensus.center_eq_bot_of_mulEquiv_alt_eight hY hodd eA
   obtain ⟨e8⟩ := ToralCensus.nonempty_alt_eight_mulEquiv_projectiveSL
   obtain ⟨ρ, hρ⟩ := ToralCensus.exists_compat_of_center_eq_bot hZ (eA.trans e8)

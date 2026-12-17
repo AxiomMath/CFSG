@@ -6,9 +6,10 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCl2FamExc
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddG2Inner
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLift
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralFixed
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -196,7 +197,7 @@ theorem cl24_odd_G2_three_explicit
           LiteratureLocal.small_Ree_G2_fixed_points_and_Ree3_PGammaL2_8 0 K hK'
         obtain ⟨-, -, -, -, hstated, -⟩ := h0 rfl
         have hL0 : LieModel (commutator Γ) .PSL 2 2 3 := Or.inl ⟨by decide, hstated⟩
-        exact LieType.CurtisTits.lieModel_of_mulEquiv (E.trans eJ.symm).symm hL0
+        exact LieModel.of_mulEquiv (E.trans eJ.symm).symm hL0
     · left
       have eD : commutator Γ ≃* Γ := (MulEquiv.subgroupCongr (htop hb)).trans Subgroup.topEquiv
       exact cl24_of_mulEquiv ((E.trans eJ.symm).trans eD)
@@ -207,7 +208,7 @@ theorem cl24_tracked_G2_of_inner
   intro J _ n f hadm hm α hα Kc hKc
   have hf : 1 ≤ f := hadm.2.1
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2 : UntwistedChevalleyModel J
+    ((HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2 : UntwistedChevalleyModel J
       .G2 (3 ^ f))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
@@ -222,7 +223,7 @@ theorem cl24_tracked_G2_of_inner
   · refine Or.inr ⟨?_, fun hin => hβo ?_, hPSL⟩
     · rw [show n = 0 from hadm.2.2.1] at hm
       exact hm
-    · exact (LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff e α).2 hin
+    · exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).2 hin
 
 theorem cl24_tracked_G2 :
     Cl24TrackedFamily .G2 :=

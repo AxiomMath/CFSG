@@ -17,13 +17,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem center_eq_bot_of_simple_nonabelian (hsimple : IsSimpleGroup G)
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center G) with hbot | htop
-  · exact hbot
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact absurd (Subgroup.mem_center_iff.mp (htop ▸ Subgroup.mem_top b) a) hab
-
 theorem flip_not_mem_point {H : Subgroup G} {z : G} {beta : pointRightCosetSpace H}
     (hbeta : beta ≠ rightCosetMk H 1) {t : G} (ht : t ∈ rightPairFlipFiber H z beta) :
     t ∉ H := by
@@ -80,7 +73,7 @@ theorem pair_hull_centralizer_inf_eq_bot {H : Subgroup G} {z : G}
       pairOddCore_normal_in_pair_group h.local_datum.distinguished_order hbeta ht
     exact Subgroup.le_normalizer_of_normal_subgroupOf (pairOddCore_le H beta t).2.1
       (flip_mem_pairFlipGroup H beta t)
-  exact hull_centralizer_inf_eq_bot (center_eq_bot_of_simple_nonabelian hsimple hnonab)
+  exact hull_centralizer_inf_eq_bot (sd_center_eq_bot_of_simple hsimple hnonab)
     h.local_datum.distinguished_order hzt hu hut' huz hut (pairOddCore H beta)
     (pairOddCore_odd H beta) (original_pairOddCore_normalized h.local_datum hbeta ht huE) htI
     hgen' g.2 hgt

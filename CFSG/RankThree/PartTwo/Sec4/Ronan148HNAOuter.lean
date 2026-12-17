@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LNA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,7 +22,7 @@ theorem OuterCubeE27.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
   intro τ hτ hout
   obtain ⟨E, hE, hfix⟩ := h (MulAut.congr e τ) (by rw [← map_pow, hτ, map_one])
     (fun h' => hout ((isInnerAut_congr e τ).mp h'))
-  refine ⟨E.map e.symm.toMonoidHom, ⟨isElemAbelian_map _ hE.1, by
+  refine ⟨E.map e.symm.toMonoidHom, ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1, by
     rw [Subgroup.card_map_of_injective e.symm.injective, hE.2]⟩, ?_⟩
   rintro _ ⟨y, hy, rfl⟩
   have h1 : e (τ (e.symm y)) = y := hfix y hy
@@ -33,27 +35,13 @@ section Core
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conj_injective_of_center_eq_bot {L : Subgroup G} (hZ : Subgroup.center L = ⊥) :
-    Function.Injective (MulAut.conj : L →* MulAut L) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hx' : x ∈ Subgroup.center L := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h : x * g * x⁻¹ = g := congrArg (fun τ : MulAut L => τ g) hx
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  rw [hZ, Subgroup.mem_bot] at hx'
-  exact hx'
-
 theorem false_of_e27_centralized (hrk : CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤ 3)
     {E : Subgroup G} (hE : Late.IsE27 E) {a : G} (ha3 : a ^ 3 = 1) (haE : a ∉ E)
     (hc : ∀ x ∈ E, a * x = x * a) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have ha1 : a ≠ 1 := fun h => haE (h ▸ E.one_mem)
   have hW : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers a) :=
-    CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers ha3
+    Quasithin.SBd19F.isElemAbelian_zpowers_of_cube ha3
   have hWc : Nat.card (Subgroup.zpowers a) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime ha3 ha1]
   have hc' : ∀ x ∈ E, ∀ y ∈ Subgroup.zpowers a, x * y = y * x := by
@@ -73,7 +61,7 @@ theorem false_of_e27_centralized (hrk : CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤
         exact Subgroup.mem_zpowers a
       exact haE (Subgroup.mem_inf.mp hmem).1
   have hB := CFSG.RankThree.PartTwo.Sec13.isElemAbelian_sup hE.1 hW hc'
-  have hBc := Ronan148R.card_sup_of_commute_of_inf hc' hinf
+  have hBc := card_sup_of_commute_of_inf hc' hinf
   rw [hE.2, hWc] at hBc
   have hle := card_le_of_pRank_le hrk hB
   rw [hBc] at hle
@@ -96,7 +84,7 @@ theorem le_of_outerCubeE27 {S : Type} [Group S] {L A : Subgroup G} (φ : L ≃* 
   by_cases hin : IsInnerAut τ
   · obtain ⟨y, hy⟩ := hin
     have hy3 : y ^ 3 = 1 := by
-      refine (map_eq_one_iff _ (conj_injective_of_center_eq_bot hZ)).mp ?_
+      refine (map_eq_one_iff _ (ggQTwoE6_conj_injective_of_center_eq_bot hZ)).mp ?_
       rw [map_pow, hy, hτ3]
     have hrep : ∀ l ∈ L, a * l * a⁻¹ = (y : G) * l * (y : G)⁻¹ := by
       intro l hl
@@ -132,7 +120,7 @@ theorem le_of_outerCubeE27 {S : Type} [Group S] {L A : Subgroup G} (φ : L ≃* 
       (fun h' => hin ((isInnerAut_congr φ τ).mp h'))
     set E' : Subgroup G := (E.map φ.symm.toMonoidHom).map L.subtype with hE'def
     have hE'L : E' ≤ L := Subgroup.map_subtype_le _
-    have hE' : Late.IsE27 E' := ⟨isElemAbelian_map _ (isElemAbelian_map _ hE.1), by
+    have hE' : Late.IsE27 E' := ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1), by
       rw [hE'def, Subgroup.card_map_of_injective L.subtype_injective,
         Subgroup.card_map_of_injective φ.symm.injective, hE.2]⟩
     have hfix' : ∀ x ∈ E', a * x = x * a := by
@@ -194,7 +182,7 @@ theorem row425_of_e27Move_outer {S : Type} [Group S] (h3 : NoThreeCover S)
   have hLE : ∃ E : Subgroup G, E ≤ L ∧ Late.IsE27 E := by
     obtain ⟨E, hE⟩ := hE
     refine ⟨(E.map φ.symm.toMonoidHom).map L.subtype, Subgroup.map_subtype_le _,
-      isElemAbelian_map _ (isElemAbelian_map _ hE.1), ?_⟩
+      LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1), ?_⟩
     rw [Subgroup.card_map_of_injective L.subtype_injective,
       Subgroup.card_map_of_injective φ.symm.injective, hE.2]
   obtain ⟨E, hEL, hEe⟩ := hLE

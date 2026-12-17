@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5110Gen
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LieType.Ree.SuzukiSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -14,20 +19,6 @@ open scoped Pointwise
 section Prod
 
 variable {Γ : Type} [Group Γ]
-
-theorem exists_pow_mul_eq_pow_mul {C : Subgroup Γ} {s c : Γ}
-    (hs : s ∈ Subgroup.normalizer (C : Set Γ)) (hc : c ∈ C) :
-    ∀ n : ℕ, ∃ c' ∈ C, (s * c) ^ n = s ^ n * c' := by
-  intro n
-  induction n with
-  | zero => exact ⟨1, C.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨c', hc', h⟩ := ih
-    refine ⟨s⁻¹ * c' * s * c, C.mul_mem ?_ hc, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hs) c').mp hc'
-      simpa using this
-    · rw [pow_succ, h, pow_succ]
-      group
 
 variable [Finite Γ]
 
@@ -94,20 +85,11 @@ theorem mem_normalizer_of_commute {R K C S : Subgroup Γ} (hR : R = K ⊔ C)
         _ = (m * a * m⁻¹) * c := by group
     rw [e]
     exact S.mul_mem hma.1 hcS
-  exact mem_normalizer_of_conj_mem' key
+  exact mem_normalizer_of_forall_conj_mem key
 
 end Prod
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSimpleGroup_of_psl2_or_sz {X : Type} [Group X] {k : ℕ}
-    (h : IsPSL 2 2 k X ∨ IsSz k X) : IsSimpleGroup X := by
-  rcases h with h | h
-  · exact isSimpleGroup_of_lieModel_PSL2 (Or.inl ⟨by simp [classicalTags], h⟩)
-  · obtain ⟨-, a, ha, F, _, _, hf, hF, ⟨e⟩⟩ := h
-    have := (CFSG.LieType.Ree.suzuki_simple ha (show Nat.card F = 2 ^ (2 * a + 1) by
-      rw [hF, hf])).2.2
-    exact e.isSimpleGroup
 
 omit [Finite G] in
 theorem star_cjSub_eq {M' H Y : Subgroup G} {t : G} (ht : t ∈ H) :
@@ -151,7 +133,7 @@ theorem o2q_equiv_star (hJ : kerIn (H ⊓ M) H = pCoreOf 2 H) :
     constructor
     · intro hx
       obtain ⟨x', hx', hxx'⟩ :=
-        Vol2.Ch11.SecB.inf_pCoreOf_le_pCoreOf s.K_le_H ⟨x.2, hx⟩
+        U3.inf_pCoreOf_le_pCoreOf_of_le s.K_le_H ⟨x.2, hx⟩
       rwa [show x = x' from Subtype.ext hxx'.symm]
     · intro hx
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -174,7 +156,7 @@ theorem isComponent_star (hJ : kerIn (H ⊓ M) H = pCoreOf 2 H) {L : Subgroup G}
   have : Group.IsNilpotent (starPi (H ⊓ M) H).ker := h2.isNilpotent
   have h1 := map_mem_cComp_top (starPi (H ⊓ M) H) (starPi_surjective _ _) inferInstance
     (subgroupOf_mem_cComp hL)
-  exact ⟨hq, A3.subnormal_top_iff.mp (subnormal_of_mem_cComp h1)⟩
+  exact ⟨hq, IsSubnormal.top_iff.mp (subnormal_of_mem_cComp h1)⟩
 
 theorem inf_le_normalizer_R (hJ : kerIn (H ⊓ M) H = pCoreOf 2 H)
     (hsimple : IsSimpleGroup ↥(E2.star (H ⊓ M) H K)) :
@@ -196,7 +178,7 @@ theorem inf_le_normalizer_R (hJ : kerIn (H ⊓ M) H = pCoreOf 2 H)
     intro t ht
     have h1 : cjSub t K ∈ cComp H := by
       have := cComp_map_mulEquiv (MulAut.conj t) s.comp
-      rwa [Vol2.Ch11.SecB.map_conj_eq_self_of_mem_normalizer
+      rwa [map_conj_eq_self
         (Subgroup.le_normalizer (s.T_le_H ht))] at this
     refine isComponent_star hJ h1 ?_
     rw [star_cjSub_eq (s.T_le_H ht)]
@@ -270,7 +252,7 @@ theorem inf_le_normalizer_R (hJ : kerIn (H ⊓ M) H = pCoreOf 2 H)
       rw [MonoidHom.mem_ker, hπ, starPi_eq_one_iff, hX, hJ] at hx
       exact Subgroup.mem_subgroupOf.mpr (s.pCoreOf_le_T hx)
     have h1 := Vol2.Ch11.SecB.map_inf_eq_of_ker_le π (Q := K.subgroupOf H) hker
-    rw [← Vol2.Ch11.SecB.inf_subgroupOf'] at h1
+    rw [← inf_subgroupOf] at h1
     exact h1.symm
   intro m hm
   have hmH : m ∈ H := hm.1.1
@@ -280,7 +262,7 @@ theorem inf_le_normalizer_R (hJ : kerIn (H ⊓ M) H = pCoreOf 2 H)
     rw [hSK]
     exact h1.2
   have hmS := mem_normalizer_of_commute hRKC hc hKC hS (starPi_mem_star hm.2) hmN
-  refine mem_normalizer_of_conj_mem' fun x hx => ⟨?_, ?_⟩
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ⟨?_, ?_⟩
   · have hxH : x ∈ H := s.T_le_H hx.1
     have h1 : π ⟨x, hxH⟩ ∈ Ss := ⟨starPi_mem_star hx.1, starPi_mem_star hx.2⟩
     have h2 := (Subgroup.mem_normalizer_iff.mp hmS _).mp h1
@@ -297,10 +279,10 @@ theorem concl_one (hT : ¬ T ≤ Subgroup.normalizer (K : Set G)) :
     E2.IsBorelIn (oTwoUpper H) (M ⊓ oTwoUpper H) ∧ K < oTwoUpper H ∧
       (LieModel (O2Q K) .PSL 2 2 k ∨ SuzukiModel (O2Q K) 2 k) := by
   obtain ⟨hJ, ⟨t, ht, hcj, hMeq⟩, htype⟩ := s.case_one_data hT
-  have hA := s.inf_le_normalizer_R hJ (isSimpleGroup_of_psl2_or_sz htype)
+  have hA := s.inf_le_normalizer_R hJ (E2.isSimpleGroup_of_psl_or_sz htype)
   have hTN : T ≤ Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G) := by
     intro t' ht'
-    refine mem_normalizer_of_conj_mem' fun x hx => ⟨T.mul_mem (T.mul_mem ht' hx.1) (T.inv_mem ht'),
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ⟨T.mul_mem (T.mul_mem ht' hx.1) (T.inv_mem ht'),
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_oTwoUpper H (s.T_le_H ht')) x).mp hx.2⟩
   have hXN : H ⊓ M ≤ Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G) := by
     rw [hMeq]

@@ -1,10 +1,8 @@
 module
 
 public import Certificates.Kernel.BabyMonster.RegTab
-public import CFSG.Certificates.Kernel.BabyMonster.Seven.All
 public import CFSG.Certificates.Kernel.BabyMonster.SevenElem.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Order
-public import CFSG.Certificates.Kernel.BabyMonster.B7Reg.All
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check2
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenElementsInputs

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.OrthE1CaseASylowAbForm
 public import CFSG.RankThree.GF2n.Smith81.OrthE1CtStructure
 import CFSG.RankThree.GF2n.Smith81.OrthE1Small
 import CFSG.RankThree.GF2n.Smith81.OrthE1KFLinear
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -55,7 +56,7 @@ theorem theta_facts {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t : 
   have hhyp : AM.S.IsHyp := AM.glob.hyperbolic
   have hQH0 : Q ≤ H0 M Z := hc.Q_le_H0
   have hRH0 : Rt M (LB M Q B) t ≤ H0 M Z := hc.Rt_le_H0 t
-  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := orthE1_Nt_le_Rt M (LB M Q B) t
+  have hNR : Nt M (LB M Q B) t ≤ Rt M (LB M Q B) t := SubCfg.Nt_le_Rt M (LB M Q B) t
   have hNH0 : Nt M (LB M Q B) t ≤ H0 M Z := hNR.trans hRH0
   have hQN : Q ≤ Nt M (LB M Q B) t := smith23E1_Q_le_Nt hc hH.mem
   obtain ⟨-, -, hNXsup, hXnorm, hXperf, -, -, -, -⟩ := hSplit G M Q Z B t hH
@@ -270,7 +271,7 @@ theorem theta_facts {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t : 
       Θ ⟨x, hXC hx⟩ = A := by
     intro x hx A hA
     apply Units.ext
-    apply mat_eq_of_mulVec
+    apply ext_mulVec
     intro w
     have h1 := hΘ ⟨x, hXC hx⟩ (cV.symm w)
     have h2 := hA (cV.symm w).1 (cV.symm w).2

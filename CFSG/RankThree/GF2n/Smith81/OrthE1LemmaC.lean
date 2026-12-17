@@ -45,9 +45,9 @@ theorem lcData_of_acts {K : Type} [Field K] [CharP K 2] (S : QSpace K)
       pf_alt := fun v => hP.alt (c v)
       pf_inv := fun g v w => by
         obtain ⟨A, hA, hAe⟩ := hc g
-        simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+        simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
         rw [hAe v, hAe w]
-        exact hP.map_apply (Matrix.mulVecLin A) (fun x => statedOmega_isometry f hA x) (c v) (c w)
+        exact hP.map_apply (Matrix.mulVecLin A) (fun x => ComponentClassification.CatFC.KGHS3.statedOmega_isometry f hA x) (c v) (c w)
       schur := fun a ha => by
         let L : (ι → K) →ₗ[K] (ι → K) := c.toLinearMap ∘ₗ a ∘ₗ c.symm.toLinearMap
         let M : Matrix ι ι K := LinearMap.toMatrix' L
@@ -60,7 +60,7 @@ theorem lcData_of_acts {K : Type} [Field K] [CharP K 2] (S : QSpace K)
             fun v => hgA v v.2
           rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hM, hM]
           obtain ⟨v, rfl⟩ := c.surjective x
-          simp only [L, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+          simp only [L, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
           rw [← key v, LinearEquiv.symm_apply_apply, ha ⟨g, hg⟩ v, key (a v)])
         refine ⟨k, fun v => ?_⟩
         apply c.injective

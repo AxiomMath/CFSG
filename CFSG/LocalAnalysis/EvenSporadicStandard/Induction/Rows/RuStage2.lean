@@ -23,7 +23,7 @@ open Subgroup CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStandard
 
 theorem factorization_two_ruOrder : (145926144000 : ℕ).factorization 2 = 14 := by
   have h : (145926144000 : ℕ) = 2 ^ 14 * 8906625 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -59,7 +59,7 @@ theorem isKGroupCat_centralizer_of_fStarSimple {H : Type} [Group H] [Finite H] {
   have := hN.isSimpleGroup
   have hkpN : CFSG.Assembly.KProper CFSG.Blueprint.Catalog ↥N :=
     CFSG.KCore.KProperNonab.subgroup CFSG.SectionRank.catalog_isoInvariant hkp N
-  refine CFSG.QuasithinUnique.isKGroupCat_of_kProper hkpN fun htop => hy ?_
+  refine HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hkpN fun htop => hy ?_
   have hyc : y ∈ center ↥N := by
     rw [mem_center_iff]
     intro g

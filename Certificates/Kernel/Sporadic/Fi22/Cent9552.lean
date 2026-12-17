@@ -8,6 +8,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawSound
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.List.Basic
+import Certificates.Kernel.Sporadic.Fi22.F1Model
 
 public section
 
@@ -33,7 +35,7 @@ theorem gens_parts : Fi22X.cn (Fi22W.W hw) = true ∧
     Fi22X.siftP (Fi22X.c Fi22X.GO (Fi22W.W uw)) = false := by
   have h := gens
   unfold gensK at h
-  rw [Fi22CtiA.strictB_eq', Fi22CtiA.strictB_eq', Fi22CtiA.strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h, g⟩ := Bool.and_eq_true_iff.1 h
   obtain ⟨h, f⟩ := Bool.and_eq_true_iff.1 h
   obtain ⟨h, e⟩ := Bool.and_eq_true_iff.1 h
@@ -56,7 +58,7 @@ theorem gens_ok : centGensOK = true := by
   rfl
 
 theorem KY_inj : ∀ i < 600, ∀ j < 600, KY i = KY j → i = j := by
-  have hk := Fi22CtiA.allN_iff.1 keys
+  have hk := CFSG.KS.Raw.Orb.allN_iff.1 keys
   exact Fi22CtiA.inj_of_sorted (N := 600) (f := KY) (σ := SG)
     (fun m hm => by
       have h := hk m hm
@@ -91,14 +93,6 @@ theorem closure_all : centClosureOK = true := by
   simp only [Bool.and_eq_true, beq_iff_eq]
   exact ⟨⟨closure_ok, EE_size⟩, keys_ok⟩
 
-theorem any_range_congr {f g : Nat → Bool} : ∀ {n : Nat}, (∀ a < n, f a = g a) →
-    (List.range n).any f = (List.range n).any g
-  | 0, _ => rfl
-  | n + 1, h => by
-    rw [List.range_succ, List.any_append, List.any_append,
-      any_range_congr (fun a ha => h a (by omega)), List.any_cons, List.any_cons, h n (by omega),
-      List.any_nil, List.any_nil]
-
 section Star
 
 variable {Q : Nat → Nat} (hQ : ∀ a < 6, pw yA a = unpack 3510 12 (Q a) ∧ Fi22X.cn (Q a) = true)
@@ -123,14 +117,14 @@ theorem st_eq {v a b : Nat} (hv : Fi22X.cn v = true) (ha : a < 5) (hb : b < 5) :
   obtain ⟨e8, c8⟩ := Fi22FiveK.pw_eq cp 8
   unfold starElt st8K
   rw [ea, eb, e7, Fi22X.comp_eq c7 cb, e8]
-  exact eqA_unpack c8 Fi22W.cnId
+  exact eqA_unpack c8 Fi22E16.e16cnI
 
 theorem star_eq {v : Nat} (hv : Fi22X.cn v = true) : starOK (unpack 3510 12 v) = starK Q v := by
   obtain ⟨e8, c8⟩ := Fi22FiveK.pw_eq hv 8
   unfold starOK starK
-  rw [e8, Fi22FiveK.hI, eqA_unpack hv Fi22W.cnId, eqA_unpack c8 Fi22W.cnId]
+  rw [e8, Fi22F1M.idA_eq', eqA_unpack hv Fi22E16.e16cnI, eqA_unpack c8 Fi22E16.e16cnI]
   congr 1
-  refine any_range_congr fun a ha => any_range_congr fun b hb => ?_
+  refine CFSG.any_range_congr fun a ha => CFSG.any_range_congr fun b hb => ?_
   rw [st_eq hQ hv ha hb]
 
 end Star
@@ -159,7 +153,7 @@ theorem hQY' : ∀ a < 6, pw yA a = unpack 3510 12 (QY8 a) ∧ Fi22X.cn (QY8 a) 
   exact ⟨e, c⟩
 
 theorem ap_lt {X p : Nat} (hX : Fi22X.cn X = true) (hp : p < 3510) : ap X p < 3510 :=
-  Nat.blt_eq.mp (Fi22CtiA.allN_iff.1 (CFSG.KS.Raw.range_of_canonK (n := 3510) (w := 12) hX) p hp)
+  Nat.blt_eq.mp (CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.range_of_canonK (n := 3510) (w := 12) hX) p hp)
 
 theorem ap_c {X Z p : Nat} (hp : p < 3510) : ap (Fi22X.c X Z) p = ap X (ap Z p) :=
   CFSG.KS.PF.pg_pcomp (n := 3510) (w := 12) (p := X) (q := Z) (by norm_num) hp
@@ -193,8 +187,8 @@ theorem ne_of_moves {X : Nat} {f : Nat → Nat} (hm : movesB f = true)
   · rfl
   · have e := Nat.eq_of_beq_eq_true hb
     have hall : allN 6 (fun t => strictB (bp t) fun p => Nat.beq (f p) p) = true := by
-      refine Fi22CtiA.allN_iff.2 fun t ht => ?_
-      rw [Fi22CtiA.strictB_eq']
+      refine CFSG.KS.Raw.Orb.allN_iff.2 fun t ht => ?_
+      rw [CFSG.KS.PF.strictB_eqP]
       have hbt : bp t < 3510 := by
         interval_cases t <;> decide
       rw [← hX _ hbt, e, ap_id hbt]
@@ -262,8 +256,8 @@ end StarB
 theorem starT_all {i : Nat} (hi : i < 600) : starK QY8 (EK i) = true := by
   have hc := starAll
   unfold starAllK at hc
-  simp only [Fi22CtiA.strictB_eq'] at hc
-  exact starK_of_B (fun a ha => (hQY' a ha).2) (cnE hi) (Fi22CtiA.allN_iff.1 hc i hi)
+  simp only [CFSG.KS.PF.strictB_eqP] at hc
+  exact starK_of_B (fun a ha => (hQY' a ha).2) (cnE hi) (CFSG.KS.Raw.Orb.allN_iff.1 hc i hi)
 
 theorem star_all : centStarOK = true := by
   unfold centStarOK
@@ -278,10 +272,6 @@ theorem cent : centCheck = true := by
   unfold centCheck
   rw [gens_ok, closure_all, star_all]
   rfl
-
-open Certificates in
-open CFSG.AGLEmbedding.KFactProofs.Fi22Five in
-theorem c9552 : centCheck = true := cent
 
 end CertificateChecks.KernelSpor.Fi22Cent8
 

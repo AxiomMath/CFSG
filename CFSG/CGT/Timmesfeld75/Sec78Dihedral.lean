@@ -59,7 +59,7 @@ theorem Sec6Ctx.badConfig_of_pair (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63)
     BadConfig78 T x (x * (x * y) ^ k) y k := by
   have hTwc := hc.hy.pair.wc
   have hTab := hTwc.1
-  have hx2 : x * x = 1 := elemAbelian_mul_self hTab hxT
+  have hx2 : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hxT
   have hy2 : y * y = 1 := mul_self_eq_one_of_mem_classD hTab hy
   have hxD : x ∈ classD T := mem_classD_of_mem hxT hx1
   obtain ⟨hcx, hcy⟩ := dihedral_center_comm hx2 hy2 (dih_pow_two_mul ho)

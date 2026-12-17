@@ -138,7 +138,7 @@ theorem commV_le_commOn : commV (hS.kY lam hlam1) ≤
   have h1 : ∀ k ∈ K, ∀ y ∈ (⊤ : Subgroup (hS.YM lam)), k y * y⁻¹ ∈ commV K :=
     fun k hk y _ => Subgroup.subset_closure ⟨k, hk, y, rfl⟩
   have h2 : ∀ k ∈ K, ∀ w ∈ commV K, k w * w⁻¹ ∈ G6.commOn K (commV K) :=
-    fun k hk w hw => mem_commOn_of hk hw
+    fun k hk w hw => G6.mem_commOn_of_mem hk hw
   have h3 := perfect_trivial_of_two_step (hS.kY_perfect lam hlam1) (stab_top K)
     (stab_commOn hW0s) h1 h2
   rw [commV, Subgroup.closure_le]

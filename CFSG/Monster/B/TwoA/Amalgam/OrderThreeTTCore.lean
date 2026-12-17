@@ -148,3 +148,44 @@ theorem exists_conj_embedding
 end Group
 
 end CFSG.Monster.B.TwoA.Amalgam
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabBThreeTri
+open CFSG.Monster.B
+open CFSG.Monster.B.TwoA
+open CFSG.Monster.B.TwoA.Amalgam
+
+public theorem mul_self_clabelS (v : CVert) : clabelS v * clabelS v = 1 :=
+  Subtype.ext (by rw [Subgroup.coe_mul, coe_clabelS, ← sq, ← orderOf_clabel v,
+    pow_orderOf_eq_one]; rfl)
+
+end CFSG.HardMathSupport.Dickson.I271.TabBThreeTri
+
+namespace CFSG.Monster.B.TwoA.Amalgam
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.B.TwoA
+open CFSG.Monster.B.TwoA.Sp8
+
+public theorem clabelS_mem_vStab_self
+    (v : CVert) : clabelS v ∈ vStab v := by
+  obtain ⟨g, rfl⟩ := cvOf_surjective v
+  rw [mem_vStab, cvMul_cvOf, cvOf_eq_iff]
+  have e : ((g * (g * clabelS (cvOf g))⁻¹ : Shat) : Dfull) = cQ⁻¹ := by
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_clabelS, clabel_cvOf]
+    group
+  rw [e]
+  exact Eam.inv_mem cQ_mem_Eam
+
+end CFSG.Monster.B.TwoA.Amalgam
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabBThreeTri
+open CFSG.Monster.B
+open CFSG.Monster.B.TwoA
+open CFSG.Monster.B.TwoA.Amalgam
+
+public theorem inv_clabelS (v : CVert) : (clabelS v)⁻¹ = clabelS v :=
+  inv_eq_of_mul_eq_one_right (mul_self_clabelS v)
+
+end CFSG.HardMathSupport.Dickson.I271.TabBThreeTri

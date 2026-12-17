@@ -12,7 +12,6 @@ namespace CFSG.ClassicalInvolution.RouteD.ETCtx
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.WeakCT CFSG.Assembly.LowTwoRank
   CFSG.LieType CFSG.LieType.RootSystem CFSG.LieType.Universal CFSG.LieType.Universal.Spin
   CFSG.LieType.CurtisTits CFSG.Timmesfeld
-open CFSG.ClassicalInvolution.RouteD.Gaps (commutes_symm)
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {z : G}
@@ -50,7 +49,7 @@ theorem torusFixedP_of_node_system (c : ETCtx p f .POmegaPlus 6 Ω K z)
     have := hj'.comm 1 a (Ne.symm h3) h1 h2'
     rwa [hj'1'] at this
   have hmem : ∀ a : Fin 6, Commutes K (j' a) → j' a ∈ centralizingMembers Ω {z} := fun a h =>
-    mem_centralizingMembers_of_commutes (hj'.mem a).1 c.hz.mem (commutes_symm h)
+    mem_centralizingMembers_of_commutes (hj'.mem a).1 c.hz.mem (Commutes.symm h)
   have hK3 := hKN 3 (by decide) (by decide) (by decide)
   have hK4 := hKN 4 (by decide) (by decide) (by decide)
   have hK5 := hKN 5 (by decide) (by decide) (by decide)
@@ -103,7 +102,7 @@ theorem torusFixedP_of_node_system (c : ETCtx p f .POmegaPlus 6 Ω K z)
     hβ4 hK5 hβ5 hc45
   have hLN : IsLayerMember c N := IsLayerMember.of_not_commutes c hNz hz4
     (ne_of_linearBlockStandardPair hWN.choose_spec).symm
-    (fun h => not_commutes_of_linearBlockStandardPair hWN.choose_spec (commutes_symm h))
+    (fun h => not_commutes_of_linearBlockStandardPair hWN.choose_spec (Commutes.symm h))
   obtain ⟨RN, hRN, hNR⟩ := hLN.exists_fund
   obtain ⟨wN, hwN⟩ := hΩ.classical _ hNz.1
   obtain ⟨hne43, hnc43, hcw43, hnw43⟩ := TypeEPattern.stdPair_data h2 hw4 hw3 ⟨_, hW43⟩

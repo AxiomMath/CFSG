@@ -46,10 +46,6 @@ theorem nSp_mulVec (r : K) (v : Fin 2 ⊕ Fin 2 → K) :
     simp [vec4, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two]
   ring
 
-theorem qSp_mem_Usp (x y z : K) : qSp x y z ∈ Usp K := ⟨x, y, z, 0, by rw [nSp_zero, mul_one]⟩
-
-theorem nSp_mem_Usp (r : K) : nSp r ∈ Usp K := ⟨0, 0, 0, r, by rw [qSp_zero, one_mul]⟩
-
 variable (K) in
 @[expose] def spLine : Submodule K (Fin 2 ⊕ Fin 2 → K) where
   carrier := {x | x (.inl 1) = 0 ∧ x (.inr 0) = 0 ∧ x (.inr 1) = 0}

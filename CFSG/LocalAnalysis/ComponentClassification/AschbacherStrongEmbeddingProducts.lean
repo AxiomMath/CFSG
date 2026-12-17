@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingDihedral
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingDefs
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -36,7 +38,7 @@ theorem product_smul_eq_iff (huniq : ∀ g : G, z ∈ rightConjugate H g ↔ g �
   have hfix : ∀ ω' : G ⧸ H, (z * (g * t * g⁻¹)) • ω' = ω' ↔ ω' = QuotientGroup.mk 1 := by
     intro ω'
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective ω'
-    rw [smul_mk_eq_mk_iff, h1 _ ht' hzt' hne' k, mk_eq_base_iff]
+    rw [smul_mk_eq_iff, h1 _ ht' hzt' hne' k, mk_eq_base_iff]
   rw [hprod, conj_smul_eq_iff, hfix, conj_smul_eq_iff, smul_eq_iff_eq_base huniq]
 
 theorem commuting_smul_eq_iff (huniq : ∀ g : G, z ∈ rightConjugate H g ↔ g ∈ H)

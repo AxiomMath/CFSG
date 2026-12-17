@@ -10,20 +10,6 @@ namespace CFSG.RankThree.Automorphisms
 open CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-theorem HSL_mul_HSL {F : Type*} [Field F] (t t' : Fˣ) : HSL t * HSL t' = HSL (t * t') := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
-theorem HSL_one_eq_one {F : Type*} [Field F] : HSL (1 : Fˣ) = 1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  fin_cases i <;> fin_cases j <;> simp [HSL]
-
-theorem HSL_pow {F : Type*} [Field F] (t : Fˣ) (n : ℕ) : HSL t ^ n = HSL (t ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, HSL_one_eq_one]
-  | succ n ih => rw [pow_succ, ih, HSL_mul_HSL, pow_succ]
-
 theorem exists_orderOf_HSL_eq {F H : Type*} [Field F] [Finite F] [Group H] (ρ : SL2 F →* H)
     (hker : ∀ g ∈ ρ.ker, ∃ l : Fˣ, (l : F) ^ 2 = 1 ∧
       (g : Matrix (Fin 2) (Fin 2) F) = (l : F) • (1 : Matrix (Fin 2) (Fin 2) F))
@@ -33,7 +19,7 @@ theorem exists_orderOf_HSL_eq {F H : Type*} [Field F] [Finite F] [Group H] (ρ :
   rw [← Nat.card_units] at hdvd
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' p hdvd
   refine ⟨u, orderOf_eq_prime ?_ fun h1 => ?_⟩
-  · rw [← map_pow, HSL_pow, ← hu, pow_orderOf_eq_one, HSL_one_eq_one, map_one]
+  · rw [← map_pow, PartOne.KEXC.HSL_pow_eq, ← hu, pow_orderOf_eq_one, HSL_one_eq_one, map_one]
   · obtain ⟨l, hl, hg⟩ := hker _ h1
     have h00 := congrFun (congrFun hg 0) 0
     simp only [HSL, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
@@ -127,3 +113,27 @@ theorem not_dvd_factorial_of_le_four {p n : ℕ} (hp : p.Prime) (hp3 : 3 < p) (h
   exact absurd hp (by norm_num)
 
 end CFSG.RankThree.Automorphisms
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoInAux
+open scoped commutatorElement
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem WSL_mul_HSL_mul_inv {L : Type} [Field L] (w : Lˣ) :
+    (WSL : SL2 L) * HSL w * (WSL : SL2 L)⁻¹ = (HSL w)⁻¹ := by
+  have h1 : (HSL w)⁻¹ = HSL w⁻¹ := by
+    apply inv_eq_of_mul_eq_one_right
+    apply Subtype.ext
+    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [HSL, Matrix.mul_apply, Fin.sum_univ_two]
+  rw [h1, mul_inv_eq_iff_eq_mul]
+  apply Subtype.ext
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [WSL, HSL, Matrix.mul_apply, Fin.sum_univ_two]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoInAux

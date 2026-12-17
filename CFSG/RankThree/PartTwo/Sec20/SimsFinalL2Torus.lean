@@ -195,7 +195,7 @@ theorem exists_threePrime_part {W 𝒥 : Subgroup G} (h𝒥W : 𝒥 ≤ W)
     exact orderOf_dvd_iff_pow_eq_one.mp (h2.dvd_of_dvd_mul_left h3)
   ·
     intro t ht𝒥 htO
-    apply Sec20.mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rintro _ ⟨x, ⟨hx𝒥, hxO⟩, rfl⟩
     refine ⟨(Subgroup.mem_normalizer_iff.mp ht𝒥 x).mp hx𝒥, ?_⟩
     change (t * x * t⁻¹) ^ n' ∈ O

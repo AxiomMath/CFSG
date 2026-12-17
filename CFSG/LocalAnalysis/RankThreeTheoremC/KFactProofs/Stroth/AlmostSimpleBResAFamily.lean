@@ -63,7 +63,7 @@ theorem fixesPair_catA (hp : p.Prime) (hp2 : p ≠ 2)
       obtain rfl : r = 2 := by omega
       exact hne ⟨rfl, q, hq2, Or.inl ⟨hv, ⟨e⟩⟩⟩
     have h := linear_outer_fixesPair hn3 hp hp2 hnp hle hge (α := MulAut.congr eL α)
-      ((congr_mem_inner_iff eL α).not.2 hα) (by rw [← map_pow, hαp, map_one])
+      ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv eL α).not.2 hα) (by rw [← map_pow, hαp, map_one])
     exact FixesIndepPair.of_mulEquiv eL h
 
 theorem fixesPair_catTwistedA (hp : p.Prime) (hp2 : p ≠ 2)
@@ -89,7 +89,7 @@ theorem fixesPair_catTwistedA (hp : p.Prime) (hp2 : p ≠ 2)
     exact hne ⟨rfl, q, hq2, Or.inr ⟨hv, ⟨e⟩⟩⟩
   have hpℓ : p ≠ q.p := by rw [hq2]; exact hp2
   have h := unitary_outer_fixesPair hU hn3 hq hp hp2 hpℓ hnp hle hge (α := MulAut.congr eL α)
-    ((congr_mem_inner_iff eL α).not.2 hα) (by rw [← map_pow, hαp, map_one])
+    ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv eL α).not.2 hα) (by rw [← map_pow, hαp, map_one])
   exact FixesIndepPair.of_mulEquiv eL h
 
 end Transfer

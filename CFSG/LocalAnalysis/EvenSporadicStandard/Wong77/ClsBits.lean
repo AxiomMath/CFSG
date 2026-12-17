@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -68,13 +69,6 @@ theorem toVec_zero : toVec 0 = 0 := by
 
 theorem toVec_one : toVec 1 = e0 := by decide
 
-theorem sum_range_map {α : Type*} [AddCommMonoid α] (g : ℕ → α) (n : ℕ) :
-    ((List.range n).map g).sum = ∑ j ∈ Finset.range n, g j := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ,
-      List.map_singleton, List.sum_singleton]
-
 theorem mvN_foldl (cols : List ℕ) (v : ℕ) (l : List ℕ) (acc : ℕ) :
     toVec (l.foldl (fun acc j => if v.testBit j then acc ^^^ cols.getD j 0 else acc) acc) =
       toVec acc + (l.map fun j => if v.testBit j then toVec (cols.getD j 0) else 0).sum := by
@@ -93,7 +87,7 @@ theorem toVec_mul_ite (b : Bool) (n : ℕ) (r : Fin 11) :
 
 theorem mvN_eq (cols : List ℕ) (v : ℕ) : toVec (mvN cols v) = toMat cols *ᵥ toVec v := by
   unfold mvN
-  rw [mvN_foldl, toVec_zero, zero_add, sum_range_map]
+  rw [mvN_foldl, toVec_zero, zero_add, sum_map_range]
   ext r
   rw [Finset.sum_apply, ← Fin.sum_univ_eq_sum_range (fun j => (if v.testBit j then
     toVec (cols.getD j 0) else 0) r) 11]

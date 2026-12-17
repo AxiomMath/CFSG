@@ -4,6 +4,7 @@ public import CFSG.Walter.Bender1970.S38.Basic
 public import CFSG.Walter.Bender1970.S38.ActionMain
 public import CFSG.Walter.Bender1970.S3.FStar
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,7 +18,7 @@ theorem mem_normalizer_sylow_of_mem (hHA : IsAStar H) (hK : IsComponentOf K H) (
     (hTH : (T : Subgroup G) ≤ H) {k : G} (hk : k ∈ K)
     (hkQ : ∀ x ∈ (T : Subgroup G) ⊓ K, k * x * k⁻¹ ∈ (T : Subgroup G) ⊓ K) :
     k ∈ Subgroup.normalizer ((T : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem' fun s hs => ?_
+  refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
   obtain ⟨w, hw, v, hv, rfl⟩ := exists_mul_of_mem_sylow hHA hK T hTH hs
   have hkw : k * w * k⁻¹ = w := by
     rw [(Subgroup.mem_centralizer_iff.mp hw.2) k hk, mul_inv_cancel_right]
@@ -183,7 +184,7 @@ theorem qCoreOf_two_le (hK : IsComponentOf K H) (T : Sylow 2 G) (hTH : (T : Subg
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rintro _ ⟨x, hx, rfl⟩
   refine ⟨?_, ?_⟩
-  · have h1 := CFSG.Glauberman.pCore_le_sylow (T.subtype hTH) hx
+  · have h1 := section9_pCore_le_sylow (T.subtype hTH) hx
     exact h1
   · have h1 : (x : G) ∈ CFSG.fittingSubgroupOf H := ⟨x, CFSG.pCore_le_fitting H 2 hx, rfl⟩
     have h2 := fittingSubgroupOf_le_centralizer_layer H h1
@@ -218,7 +219,7 @@ theorem mem_center_of_isCyclic
   have hs'2 : s' ^ 2 ^ 1 = 1 := Subtype.ext (by
     rw [pow_one, Subgroup.coe_pow, ← hs2', pow_orderOf_eq_one]
     rfl)
-  have hs'O : s' ∈ CFSG.pCore 2 H := mem_pCore_of_mem_normal_nilpotent Nat.prime_two
+  have hs'O : s' ∈ CFSG.pCore 2 H := Quasithin.He16.mem_pCore_of_mem_normal_nilpotent Nat.prime_two
     CFSG.fittingSubgroup_normal CFSG.fittingSubgroup_nilpotent hs'F hs'2
   intro h hh
   have hconj : (⟨h, hh⟩ : H) * s' * (⟨h, hh⟩ : H)⁻¹ ∈ CFSG.pCore 2 H :=

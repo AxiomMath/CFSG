@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1Four
 public import CFSG.LocalAnalysis.EvenBN.U4.Layers
 import CFSG.LocalAnalysis.EvenBN.Common.SL2Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -122,8 +126,8 @@ theorem Hyp.sec3_5_three (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.
     have hsub : d.M₁.subgroupOf Hs = X := by
       rw [hM]
       exact comap_map_eq_self_of_injective Hs.subtype_injective X
-    rw [← U4.card_subgroupOf_of_le (inf_le_left : Hs ⊓ centralizer
-      (d.M₁ : Set G) ≤ Hs), inf_subgroupOf_left, ← U4.centralizer_subgroupOf hMH, hsub, hCX]
+    rw [← UniquenessCase.PartTwo.card_subgroupOf_of_le (inf_le_left : Hs ⊓ centralizer
+      (d.M₁ : Set G) ≤ Hs), inf_subgroupOf_left, ← subgroupOf_centralizer_eq hMH, hsub, hCX]
     exact hRodd
   exact ⟨hMH, hHN, hNM, hMM, hZodd, hZbot, hXor', hCodd⟩
 

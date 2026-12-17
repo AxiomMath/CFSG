@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Quasithin.Background.B4ModelsAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -26,29 +28,6 @@ variable {G : Type} [Group G] {V : Type} [CommGroup V]
     (N : ℕ) : Set (D.Mod × Subgroup D.Gam) :=
   S16C11ActPairs h.modAct T₁ N
 
-private lemma s16c11_case2alt_inf_stabilizer_eq {ρ : G →* MulAut V} {T X : Subgroup G} {y : V}
-    (hTX : T ≤ X) (h3 : T.relIndex X = 3) (hfix : ∀ t ∈ T, ρ t y = y)
-    (hmov : ∃ g ∈ X, ρ g y ≠ y) :
-    X ⊓ (MulAction.stabilizer (MulAut V) y).comap ρ = T := by
-  set S : Subgroup G := X ⊓ (MulAction.stabilizer (MulAut V) y).comap ρ with hS
-  have hTS : T ≤ S := fun t ht =>
-    Subgroup.mem_inf.2 ⟨hTX ht, Subgroup.mem_comap.2 (by
-      rw [MulAction.mem_stabilizer_iff]
-      exact hfix t ht)⟩
-  have hSX : S ≤ X := inf_le_left
-  have hne : ¬ X ≤ S := by
-    rintro h
-    obtain ⟨g, hgX, hgy⟩ := hmov
-    exact hgy (MulAction.mem_stabilizer_iff.1 (Subgroup.mem_inf.1 (h hgX)).2)
-  have hmul := Subgroup.relIndex_mul_relIndex T S X hTS hSX
-  rw [h3] at hmul
-  have h1 : S.relIndex X ≠ 1 := fun h => hne (Subgroup.relIndex_eq_one.1 h)
-  have hd : S.relIndex X ∣ 3 := ⟨T.relIndex S, by rw [← hmul, mul_comm]⟩
-  have h2 : S.relIndex X = 3 := ((Nat.dvd_prime Nat.prime_three).1 hd).resolve_left h1
-  rw [h2] at hmul
-  have h4 : T.relIndex S = 1 := by omega
-  exact le_antisymm (Subgroup.relIndex_eq_one.1 h4) hTS
-
 private lemma s16c11_case2alt_ncard_orbit_eq_relIndex [Finite G] {ρ : G →* MulAut V}
     {T X : Subgroup G} {y : V}
     (hS : X ⊓ (MulAction.stabilizer (MulAut V) y).comap ρ = T) :
@@ -67,15 +46,6 @@ private lemma s16c11_case2alt_ncard_orbit_eq_relIndex [Finite G] {ρ : G →* Mu
   rw [horb, ← MulAction.index_stabilizer, ← MulAction.stabilizer_subgroupOf X y, hstab,
     ← Subgroup.inf_subgroupOf_left ((MulAction.stabilizer (MulAut V) y).comap ρ) X, ← hS]
   rfl
-
-private lemma s16c11_case2alt_inv_mul_mem_iff {A : Type*} [CommGroup A] {K : Subgroup A}
-    {a b : A} : a⁻¹ * b ∈ K ↔ a * b⁻¹ ∈ K := by
-  have h : a * b⁻¹ = (a⁻¹ * b)⁻¹ := by
-    rw [mul_inv_rev]
-    simp only [inv_inv]
-    exact mul_comm a b⁻¹
-  rw [h]
-  exact K.inv_mem_iff.symm
 
 private lemma s16c11_case2alt_orbit_range (ρ : G →* MulAut V) (y : V) :
     {z : V | ∃ l ∈ ρ.range, l y = z} = {z : V | ∃ g : G, ρ g y = z} := by
@@ -104,7 +74,7 @@ private lemma s16c11_case2alt_modelPairs_ncard {D : FFModel} (hD : D.Faithful)
       QuotientGroup.eq.1 h1
     have h3 : (D.act γ m)⁻¹ * m ∈ D.ker := by
       simpa [FFModel.IsActionModel.actSec] using (Subgroup.mem_subgroupOf.1 h2)
-    exact s16c11_case2alt_inv_mul_mem_iff.1 h3
+    exact s16c11_v1_inv_mul_mem_iff.1 h3
   refine Set.ncard_congr (s := S16C11ModelPairs h T₁ N)
     (t := S16C11Pairs h.modAct.range ⊤ (T₁.map h.modAct) N)
     (fun p _ => (p.1, p.2.map h.modAct)) ?_ ?_ ?_
@@ -158,7 +128,7 @@ theorem s16c11_rf3Odd_of_modelPairs {W : Type} [CommGroup W] {D : FFModel} (hD :
       QuotientGroup.eq.1 h1
     have h3 : (D.act γ m)⁻¹ * m ∈ D.ker := by
       simpa [FFModel.IsActionModel.actSec] using (Subgroup.mem_subgroupOf.1 h2)
-    exact s16c11_case2alt_inv_mul_mem_iff.1 h3
+    exact s16c11_v1_inv_mul_mem_iff.1 h3
   have hrel : (T₁.map h.modAct).relIndex h.modAct.range = T₁.index := by
     rw [MonoidHom.range_eq_map,
       Subgroup.relIndex_map_map_of_injective T₁ ⊤ hρ, Subgroup.relIndex_top_right]
@@ -195,7 +165,7 @@ theorem s16c11_actPairs_eq_forcedPairs [Finite G] {ρ : G →* MulAut V} {T₁ :
     have hyy₀ : y = y₀ := huniq y hyne hfixy horby
     rw [hyy₀] at hfixy hmov ⊢
     have hstab : X ⊓ (MulAction.stabilizer (MulAut V) y₀).comap ρ = T₁ :=
-      s16c11_case2alt_inf_stabilizer_eq hT₁X h3 hfixy hmov
+      s16c11_altcount_inf_stabilizer_eq hT₁X h3 hfixy hmov
     set Y : Set V := {z : V | ∃ x ∈ X, ρ x y₀ = z} with hY
     have hYfin : Y.Finite := by
       refine (Set.finite_range (fun g : G => ρ g y₀)).subset ?_

@@ -31,7 +31,7 @@ theorem hyp51At_of_triFrame_pair (hst : AscStand p f Ω (M 0))
   have hq : 5 ≤ p ^ f := hst.five
   have hΩ : HypOmegaMod p f Ω := hst.hyp
   have hB : IsElemAbelian 2 (Subgroup.closure ({x 0, x 1, x 2} : Set G)) :=
-    isElemAbelian_closure_three (hF.sq 0) (hF.sq 1) (hF.sq 2) (hF.comm hp hΩ 0 1)
+    ConnectedA2.isElemAbelian_closure_triple (hF.sq 0) (hF.sq 1) (hF.sq 2) (hF.comm hp hΩ 0 1)
       (hF.comm hp hΩ 0 2) (hF.comm hp hΩ 1 2)
   have hB8 : Nat.card ↥(Subgroup.closure ({x 0, x 1, x 2} : Set G)) = 8 :=
     natCard_closure_three (hF.sq 0) (hF.sq 1) (hF.sq 2) (hF.comm hp hΩ 0 1) (hF.comm hp hΩ 0 2)
@@ -94,7 +94,7 @@ theorem hyp51Tri_proved : Hyp51Tri p f := by
   have h02 := hF.comm hp hΩ 0 2
   have h12 := hF.comm hp hΩ 1 2
   have hB : IsElemAbelian 2 (Subgroup.closure ({x 0, x 1, x 2} : Set G)) :=
-    isElemAbelian_closure_three (hF.sq 0) (hF.sq 1) (hF.sq 2) h01 h02 h12
+    ConnectedA2.isElemAbelian_closure_triple (hF.sq 0) (hF.sq 1) (hF.sq 2) h01 h02 h12
   have hB8 : Nat.card ↥(Subgroup.closure ({x 0, x 1, x 2} : Set G)) = 8 :=
     natCard_closure_three (hF.sq 0) (hF.sq 1) (hF.sq 2) h01 h02 h12 (hF.ne_one 0) (hF.ne_one 1)
       (hF.x_ne hnt (by decide)) (hF.ne_one 2) hind

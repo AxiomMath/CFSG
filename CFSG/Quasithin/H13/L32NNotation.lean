@@ -30,20 +30,6 @@ abbrev l32nCHat (T V : Subgroup G) : Subgroup G :=
     (∀ i j, i ≠ j → Q i ≤ Subgroup.centralizer (Q j : Set P)) ∧ (⨆ i, Q i) = ⊤ ∧
     ∀ i, Nonempty (↥(Q i) ≃* QuaternionGroup 2)
 
-theorem l32n_card_centerOf (R : Subgroup G) :
-    Nat.card ↥(centerOf R) = Nat.card ↥(Subgroup.center ↥R) := by
-  have h : (Subgroup.center ↥R).map R.subtype = centerOf R := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact Subgroup.mem_inf.mpr ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun g hg =>
-        congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨g, hg⟩)⟩
-    · intro hx
-      exact ⟨⟨x, hx.1⟩, Subgroup.mem_center_iff.mpr fun g =>
-        Subtype.ext (Subgroup.mem_centralizer_iff.mp hx.2 g g.2), rfl⟩
-  rw [← h]
-  exact Nat.card_congr ((Subgroup.center ↥R).equivMapOfInjective _ R.subtype_injective).symm
-
 theorem normalizer_eq_centralizer_of_card_two {A : Subgroup G} (hA : Nat.card A = 2) {z : G}
     (hzA : z ∈ A) (hz : z ≠ 1) :
     Subgroup.normalizer (A : Set G) = Subgroup.centralizer ({z} : Set G) := by
@@ -97,22 +83,14 @@ theorem normalizer_eq_centralizer_of_card_two {A : Subgroup G} (hA : Nat.card A 
         rw [haz]
         exact hzA
 
-theorem nonempty_equiv_SL32_of_lieModel {X : Type} [Group X] (h : LieModel X .PSL 3 2 1) :
-    Nonempty (X ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-  CFSG.Blueprint.LieModel.nonempty_mulEquiv_SL_three_two h
-
-theorem pCoreOf_subgroupOf_self (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.Open.pCore 2 ↥L :=
-  Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-
 theorem exists_surj_SL32_of_lieModel {L : Subgroup G}
     (h : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1) :
     ∃ θ : ↥L →* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), Function.Surjective θ ∧
       θ.ker = (pCoreOf 2 L).subgroupOf L := by
-  obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel h
+  obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two h
   refine ⟨e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 ↥L)),
     e.surjective.comp (QuotientGroup.mk'_surjective _), ?_⟩
-  rw [pCoreOf_subgroupOf_self]
+  rw [subgroupOf_pCoreOf_eq]
   ext x
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]

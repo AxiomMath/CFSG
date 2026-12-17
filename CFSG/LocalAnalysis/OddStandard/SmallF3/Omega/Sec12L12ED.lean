@@ -69,7 +69,7 @@ theorem sec12E_exists_normal_sylow (F : Sec12Frame t L S) :
   have : ((secR t).subgroupOf (secCMB t S L)).Normal := hRnorm
   have hPquot : IsPGroup 2 (↥(secCMB t S L) ⧸ (secR t).subgroupOf (secCMB t S L)) := by
     intro g
-    refine Quotient.inductionOn' g fun p => ?_
+    refine Quotient.inductionOn g fun p => ?_
     refine ⟨2, ?_⟩
     change (QuotientGroup.mk' ((secR t).subgroupOf (secCMB t S L)) p) ^ (2 ^ 2) = 1
     rw [show (2 : ℕ) ^ 2 = 4 from rfl, ← map_pow, QuotientGroup.mk'_apply,

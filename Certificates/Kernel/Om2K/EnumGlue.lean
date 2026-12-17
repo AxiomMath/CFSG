@@ -25,7 +25,7 @@ theorem enum_of {ws : List (List Nat)} {ng N sz : Nat} {G T E S : Nat → Nat} {
     enumOK 480 (ws.map (wY LY)).toArray keyPtsY (enumOfY LY ws (sz + 1)) = true ∧
       (enumOfY LY ws (sz + 1)).pts = Array.ofFn (n := N) fun i => unpack 480 9 (T i.val) := by
   have hg1 : ∀ k < ng, Nat.beq (G k) (wYK (ws.getD k [])) = true ∧ okK (G k) = true :=
-    fun k hk => band (allN_spec hG k hk)
+    fun k hk => SporSch.Pf.band_t (allN_spec hG k hk)
   have hs : (ws.map (wY LY)).toArray.size = ng := by simp [hlen]
   have hgs : ∀ k < ng, (ws.map (wY LY)).toArray[k]! = unpack 480 9 (G k) := by
     intro k hk

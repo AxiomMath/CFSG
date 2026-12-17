@@ -11,13 +11,9 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem uc22p21d_pCoreOf_le (L : Subgroup G) : pCoreOf 2 L ≤ L :=
-  Subgroup.map_subtype_le _
-
-omit [Finite G] in
 theorem uc22p21d_conj_mem_pCoreOf {x : G} {L : Subgroup G} (hx : CentralizesBar x L) {q : G}
     (hq : q ∈ pCoreOf 2 L) : x * q * x⁻¹ ∈ pCoreOf 2 L := by
-  have h := hx.2 q (uc22p21d_pCoreOf_le L hq)
+  have h := hx.2 q (uc22p20b_pCoreOf_le L hq)
   have e : x * q * x⁻¹ = (x * q * x⁻¹ * q⁻¹) * q := by group
   rw [e]
   exact (pCoreOf 2 L).mul_mem h hq
@@ -54,7 +50,7 @@ theorem uc22p21d_centralizesBar_iff {x : G} {L : Subgroup G} :
     intro l hl
     have e : x * l * x⁻¹ = (x * l * x⁻¹ * l⁻¹) * l := by group
     rw [e]
-    exact L.mul_mem (uc22p21d_pCoreOf_le L (h l hl)) hl
+    exact L.mul_mem (uc22p20b_pCoreOf_le L (h l hl)) hl
   rw [mem_normalizer_iff]
   intro y
   refine ⟨hfwd y, fun hy => ?_⟩
@@ -100,7 +96,7 @@ theorem uc22p21d_sup_pCore_eq {L A : Subgroup G} {r : ℕ} (hr : r.Prime) (hr2 :
   have hAp : IsPGroup r ↥A := IsPGroup.of_card (n := 1) (by simpa using hA)
   have key := CFSG.Semidihedral.Principal.coprime_fixed_point_lifting r hAp α N hinv hcard
   apply le_antisymm
-  · exact sup_le inf_le_left (uc22p21d_pCoreOf_le L)
+  · exact sup_le inf_le_left (uc22p20b_pCoreOf_le L)
   · intro x hx
     have hq : ∀ a : ↥A, CFSG.Semidihedral.Principal.CoprimeFixedPoint.quotientAction α N hinv a
         ((⟨x, hx⟩ : ↥L) : ↥L ⧸ N) = ((⟨x, hx⟩ : ↥L) : ↥L ⧸ N) := by

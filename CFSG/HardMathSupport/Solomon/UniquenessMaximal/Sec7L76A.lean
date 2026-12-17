@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Layer
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7ToolsD
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -99,7 +101,7 @@ private theorem ker_barMap_eq_of_le {p : ℕ} (hp : p.Prime) {N K : Subgroup G} 
 theorem isLThreeFour_barX {N K : Subgroup G} (hKN : K ≤ N)
     (hO : GLAPPrimeCoreOf 3 K ≤ GLAPPrimeCoreOf 3 N)
     (h : IsLThreeFour (↥K ⧸ GLAPPrimeCore 3 ↥K)) : IsLThreeFour ↥(barX 3 N K) :=
-  IsLThreeFour.of_mulEquiv
+  Coordinator.I28_8.isLThreeFour_of_equiv
     ((QuotientGroup.quotientMulEquivOfEq
       (ker_barMap_eq_of_le Nat.prime_three hKN hO).symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective (barMap 3 hKN) (barMap_surjective hKN))) h
@@ -119,42 +121,16 @@ theorem commutator_le_inf_of_normalizes {Y : Type*} [Group Y] {A T K : Subgroup 
     rw [commutatorElement_def]
     exact T.mul_mem h1 (T.inv_mem ht)
 
-theorem le_normalizer_commutator {Y : Type*} [Group Y] {A T C : Subgroup Y}
-    (hCA : C ≤ Subgroup.normalizer (A : Set Y)) (hCT : C ≤ Subgroup.normalizer (T : Set Y)) :
-    C ≤ Subgroup.normalizer ((⁅A, T⁆ : Subgroup Y) : Set Y) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ c ∈ C, ∀ x ∈ ⁅A, T⁆, c * x * c⁻¹ ∈ ⁅A, T⁆ := by
-    intro c hc x hx
-    rw [Subgroup.commutator_def] at hx ⊢
-    refine Subgroup.closure_induction
-      (p := fun x _ => c * x * c⁻¹ ∈ Subgroup.closure {g | ∃ g₁ ∈ A, ∃ g₂ ∈ T, ⁅g₁, g₂⁆ = g})
-      (fun y hy => ?_) (by simp [one_mem]) (fun u v _ _ hu hv => ?_) (fun u _ hu => ?_) hx
-    · obtain ⟨a, ha, t, ht, rfl⟩ := hy
-      have h1 : c * ⁅a, t⁆ * c⁻¹ = ⁅c * a * c⁻¹, c * t * c⁻¹⁆ := by
-        simp only [commutatorElement_def]; group
-      rw [h1]
-      exact Subgroup.subset_closure ⟨c * a * c⁻¹, (Subgroup.mem_normalizer_iff.mp (hCA hc) a).mp ha,
-        c * t * c⁻¹, (Subgroup.mem_normalizer_iff.mp (hCT hc) t).mp ht, rfl⟩
-    · have : c * (u * v) * c⁻¹ = (c * u * c⁻¹) * (c * v * c⁻¹) := by group
-      rw [this]; exact mul_mem hu hv
-    · have : c * u⁻¹ * c⁻¹ = (c * u * c⁻¹)⁻¹ := by group
-      rw [this]; exact inv_mem hu
-  intro x
-  exact ⟨key c hc x, fun hx => by
-    have := key c⁻¹ (inv_mem hc) _ hx
-    simpa [mul_assoc] using this⟩
-
 theorem eq_bot_of_two_group_normalized_by_nine_ambient {Y : Type} [Group Y] [Finite Y]
     {K E S : Subgroup Y} (hK : IsLThreeFour ↥K) (hEK : E ≤ K) (hSK : S ≤ K)
     (hE : IsElemAbelian 3 E) (hEc : Nat.card E = 9) (hS : IsPGroup 2 S)
     (hES : E ≤ Subgroup.normalizer (S : Set Y)) : S = ⊥ := by
-  have hE' : IsElemAbelian 3 (E.subgroupOf K) := isElemAbelian_subgroupOf hE K
+  have hE' : IsElemAbelian 3 (E.subgroupOf K) := IsElemAbelian.subgroupOf hE K
   have hEc' : Nat.card (E.subgroupOf K) = 9 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv, hEc]
   have hS' : IsPGroup 2 (S.subgroupOf K) := hS.comap_subtype
   have hES' : E.subgroupOf K ≤ Subgroup.normalizer ((S.subgroupOf K : Subgroup ↥K) : Set ↥K) := by
-    rw [normalizer_subgroupOf_eq hSK]
+    rw [normalizer_subgroupOf hSK]
     intro x hx
     exact (Subgroup.mem_subgroupOf).2 (hES ((Subgroup.mem_subgroupOf).1 hx))
   have hbot := eq_bot_of_two_group_normalized_by_nine hK hE' hEc' hS' hES'

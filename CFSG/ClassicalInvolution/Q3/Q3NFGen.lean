@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NFPair
 public import CFSG.ClassicalInvolution.Q3.Q3KCGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -130,7 +131,7 @@ theorem range_le_fourCentralizerImage_of_pair_weak (hA : IsElemAbelian 2 A) {a :
   have hk : D.kind k ≠ CompData.sl23 := by
     refine kind_ne_sl23_of_distinct D (hΦ P.memK) (hΦ P.memK') (fun h => ?_) hζmem hξmem hnc hnc'
     have hmem := mul_mem_oddCoreIn_of_modOddIn_eq3_in P.clsK P.clsK' h
-    exact hww1 (eq_one_of_mem_of_odd_of_sq (odd_card_oddCoreIn Y) hmem hsqww)
+    exact hww1 (QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (odd_card_oddCoreIn Y) hmem hsqww)
   have hrange := range_le_of_pair_weak D hk (hΦ P.memK) (hΦ P.memK') hζmem hξmem hζ2 hξ2 hζ1
     hξ1 hζξ hζc hξc hζJ hξK hnc hnc'
   refine hrange.trans (sup_le (sup_le ?_ ?_) ?_)

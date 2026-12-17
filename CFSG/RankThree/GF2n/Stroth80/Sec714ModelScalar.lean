@@ -16,19 +16,6 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ} {ρ : Mbar M Q →* Multiplicative (AddAut M₀.E)}
   {b : M₀.E}
 
-omit [Finite G] [Finite K] in
-theorem dmap_act_comm {g x : Mbar M Q} (hgx : g * x = x * g) (e : M₀.E) :
-    dmap ρ g ((ρ x).toAdd e) = (ρ x).toAdd (dmap ρ g e) := by
-  have h1 : (ρ g).toAdd ((ρ x).toAdd e) = (ρ x).toAdd ((ρ g).toAdd e) := by
-    have e1 : (ρ (g * x)).toAdd e = (ρ g).toAdd ((ρ x).toAdd e) := by
-      rw [map_mul]
-      rfl
-    have e2 : (ρ (x * g)).toAdd e = (ρ x).toAdd ((ρ g).toAdd e) := by
-      rw [map_mul]
-      rfl
-    rw [← e1, ← e2, hgx]
-  simp only [dmap, map_sub, h1]
-
 theorem exists_scalar_of_nat (h310chi : Stroth310ChiStatement) (hZV : Sec7ZVStatement)
     (hMp : Sec7CentreMpStatement) (hS : IsTensorSetup hc n M₀ ρ b) {t : G} (hs : Sec7Hyp hc n t)
     {K' : Type} [Field K'] [Finite K'] {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι]

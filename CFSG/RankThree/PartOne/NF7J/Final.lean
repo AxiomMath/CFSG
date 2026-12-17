@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.NF7J.Lines
 public import CFSG.RankThree.PartOne.NF7J.EvenG
 public import CFSG.RankThree.PartOne.NF7J.PairStmt
 public import CFSG.RankThree.PartOne.NF7J.Refl
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -34,17 +35,6 @@ theorem nf7j_false_odd
       (exists_conj_into_L F (D.withE φ) X ht))
     (fun s hs => kfAt_refl F (D.withE φ) X hs) (D.withE φ).exp6 (D.withE φ).exp8 (D.withE φ).hν)
 
-theorem two_pow_mod_three_of_odd {f : ℕ} (hodd : Odd f) : 2 ^ f % 3 = 2 := by
-  obtain ⟨m, rfl⟩ := hodd
-  have h4 : 4 ^ m % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have : 2 ^ (2 * m + 1) = 2 * 4 ^ m := by
-    rw [pow_succ, pow_mul]
-    norm_num [mul_comm]
-  rw [this]
-  omega
-
 theorem nf7j_false
     (hGA : CFSG.Open.GriessAllModelsStatement)
     (h : Sec12Hyp G p A c L E) (hF : Sec12Facts G p A c L E) (hF13 : Sec13Facts G p A c L E)
@@ -66,11 +56,11 @@ theorem nf7j_false
       c_mem := hcE
       c_ne := h.c_ne_one
       c_pow := Sec12Three.pow_eq_one_of_mem_E h hcE
-      comm := fun x y => Subtype.ext (Torsion37.mul_comm_of_isElementaryAbelian h.E_elem x.2 y.2) }
+      comm := fun x y => Subtype.ext (Quasithin.SteinbergBT.commute_of_isElementaryAbelian h.E_elem x.2 y.2) }
   rcases Nat.even_or_odd f with hev | hodd
   · obtain ⟨φ, N⟩ := exists_norm_aut F D X
     exact nf7j_false_even F (D.withE φ) X N hev
-  · exact nf7j_false_odd hGA h hF13 hEA hdvd (two_pow_mod_three_of_odd hodd) hmem F D X
+  · exact nf7j_false_odd hGA h hF13 hEA hdvd (two_pow_mod_three_odd hodd) hmem F D X
 
 theorem nf7j_false_of_pair
     (hGA : CFSG.Open.GriessAllModelsStatement)

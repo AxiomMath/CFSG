@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Classical.Derived22Coordinates
 public import CFSG.Monster.B.Classical.HyperovalOrbits
 public import CFSG.Monster.B.TwoA.Base.M22
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -15,10 +16,6 @@ open scoped MatrixGroups
 section Design
 
 variable {X : Type*}
-
-theorem map_perm_mul (σ τ : Equiv.Perm X) (B : Finset X) :
-    B.map (σ * τ).toEmbedding = (B.map τ.toEmbedding).map σ.toEmbedding := by
-  rw [Finset.map_map]; rfl
 
 theorem map_perm_one (B : Finset X) : B.map (1 : Equiv.Perm X).toEmbedding = B :=
   Finset.map_refl

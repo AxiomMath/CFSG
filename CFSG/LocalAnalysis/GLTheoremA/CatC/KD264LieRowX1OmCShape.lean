@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4S.KData
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.Milestones.CL_LIT_Gorenstein_Walter_L_balance
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,9 +60,9 @@ theorem omCoreShape_of_mulEquiv {T T' : Type} [Group T] [Finite T] [Group T'] [F
   · have := CFSG.SignalizerFunctorTheorem.TransportA.isSubnormal_map e.symm hLsub
     rw [om_centralizer_map_mulEquiv e.symm F'] at this
     exact this
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (MulEquiv.subgroupMap e.symm L') hLq
-  · rw [← om_card_quotient_center_mulEquiv e.symm L']
+  · rw [← card_quotient_center_mulEquiv e.symm L']
     exact hLdvd
 
 end Iso
@@ -106,9 +108,9 @@ theorem omCoreShape_derived (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {n 
         rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hE'Ω]
         exact hE'el)
     have h1 := hmax _ hE''el
-    obtain ⟨k, hk⟩ := om_exists_card_eq_pow hp hE''el
-    obtain ⟨k', hk'⟩ := om_exists_card_eq_pow hp hE
-    rw [om_pRank_eq_of_card hp hE''el hk, om_pRank_eq_of_card hp hE hk'] at h1
+    obtain ⟨k, hk⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE''el
+    obtain ⟨k', hk'⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE
+    rw [HardMathSupport.Solomon.Coordinator.i224_pRank_eq hp hE''el hk, HardMathSupport.Solomon.Coordinator.i224_pRank_eq hp hE hk'] at h1
     have : Nat.card E' = Nat.card (E'.subgroupOf (Ω[Q])) :=
       (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE'Ω).toEquiv).symm
     rw [this, hcardÊ, hk, hk']
@@ -132,7 +134,7 @@ theorem omCoreShape_derived (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {n 
     have : y = x := Subtype.ext hyx
     rw [← this]
     exact hy
-  · rw [om_pRank_eq_of_card hp hFel' hcF', om_pRank_eq_of_card hp hE hEs]
+  · rw [HardMathSupport.Solomon.Coordinator.i224_pRank_eq hp hFel' hcF', HardMathSupport.Solomon.Coordinator.i224_pRank_eq hp hE hEs]
     exact hrank
   · have hcent : Subgroup.centralizer ((F.subgroupOf (Ω[Q]) : Subgroup ↥(Ω[Q])) : Set ↥(Ω[Q])) =
         (Ω[Q] ⊓ Subgroup.centralizer (F : Set (V ≃ₗ[ZMod 2] V))).subgroupOf (Ω[Q]) := by
@@ -148,7 +150,7 @@ theorem omCoreShape_derived (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {n 
         exact Subtype.ext (h f.1 hf)
     rw [hcent]
     exact omIsSubnormal_subgroupOf_of_conj inf_le_left hL1 hL2
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hLΩ).symm hL3
   · have e := Subgroup.subgroupOfEquivOfLe hLΩ
     rw [Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv]

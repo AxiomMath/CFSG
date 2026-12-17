@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.U3L13x8
 public import CFSG.Quasithin.H13.U3G2Blk
 public import CFSG.Quasithin.H13.U3L15A
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -79,7 +81,7 @@ theorem o2Z_le_pCoreOf_of_a6 {L : Subgroup G}
   have hs : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hsQ : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := (MulEquiv.isSimpleGroup_congr e6).2 hs
   have hna : ∃ a b : ↥L ⧸ CFSG.pCore 2 ↥L, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := alt6_nonabelian
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     exact ⟨e6.symm a, e6.symm b, fun h => hab (by simpa using congrArg e6 h)⟩
   have hcen : center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ := by
     rcases (inferInstance : (center (↥L ⧸ CFSG.pCore 2 ↥L)).Normal).eq_bot_or_eq_top with h | h
@@ -116,7 +118,7 @@ theorem l0_le_of_mem [Finite G] {L W : Subgroup G} (hhat : IsHatA6 L)
         calc c = (c * c * c)⁻¹ * c := by rw [h3, inv_one, one_mul]
           _ = x * (c * c * x)⁻¹ := by group
       rw [e]
-      exact mul_mem (mem_sup_left hxW) (inv_mem (mem_sup_right h))
+      exact mul_mem (Subgroup.mem_sup_left hxW) (inv_mem (Subgroup.mem_sup_right h))
     · have e : c = (c * x) * x⁻¹ * (x * x * x) := by
         have h3 : x * x * x = 1 := by rw [← pow_three', ← hx3, pow_orderOf_eq_one]
         rw [h3]
@@ -124,17 +126,17 @@ theorem l0_le_of_mem [Finite G] {L W : Subgroup G} (hhat : IsHatA6 L)
       rw [e]
       have h3 : x * x * x = 1 := by rw [← pow_three', ← hx3, pow_orderOf_eq_one]
       rw [h3, mul_one]
-      exact mul_mem (mem_sup_right h) (inv_mem (mem_sup_left hxW))
+      exact mul_mem (Subgroup.mem_sup_right h) (inv_mem (Subgroup.mem_sup_left hxW))
   have hL0 : l0 L ≤ W ⊔ O := by
     intro y hy
     rcases hdec y hy with h | h | h
-    · exact mem_sup_right h
+    · exact Subgroup.mem_sup_right h
     · have e : y = (c * c)⁻¹ * (c * c * y) := by group
       rw [e]
-      exact mul_mem (inv_mem (mul_mem hcW hcW)) (mem_sup_right h)
+      exact mul_mem (inv_mem (mul_mem hcW hcW)) (Subgroup.mem_sup_right h)
     · have e : y = c⁻¹ * (c * y) := by group
       rw [e]
-      exact mul_mem (inv_mem hcW) (mem_sup_right h)
+      exact mul_mem (inv_mem hcW) (Subgroup.mem_sup_right h)
   calc l0 L ≤ oTwoRes (l0 L) := oTwoRes_le_oTwoRes _
     _ ≤ W := oTwoRes_le_of_le_sup hL0 hO2 hW
 
@@ -167,7 +169,7 @@ theorem normalizer_l0_le [Finite G] {T L : Subgroup G} (hhat : IsHatA6 L) (hL : 
   have hLT : L ⊔ T ≤ normalizer (l0 L : Set G) :=
     sup_le L_le_normalizer_l0
       (A5.le_normalizer_oTwoRes_of_le_normalizer (hTL.trans normalizer_L_le_o2Z))
-  exact hN.trans (normalizer_le_of_isUniqueM hU (LieType.BorelTits.pCoreOf_isPGroup 2 _) hne
+  exact hN.trans (S15223.normalizer_le_of_normal hU (LieType.BorelTits.pCoreOf_isPGroup 2 _) hne
     (hLT.trans hN))
 
 theorem autOn_le_of_forall {X Y V : Subgroup G}

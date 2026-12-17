@@ -17,7 +17,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8L4
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -39,9 +38,11 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeAssembly
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVDefs
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ClassicalGroups.Symplectic.Simple
 
 public section
 
@@ -54,11 +55,9 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
   (spScalars ker_proj proj_surjective conjAut gsp multiplier conjAut_mem_inner_of_isSquare
     spScalars_le_center)
-open CFSG.RankThree.PartTwo.Sec6.BThreeCensus
-  (sp4EquivProj center_statedProj_sp4_eq_bot center_statedProj_sp4_eq_bot_of_four_le
-    orderOf_ne_three_of_card_prime sq_eq_one_of_mem_spScalars eq_of_mul_inv_mem_center
-    eq_one_of_pow_three_of_not_three_dvd eq_bot_of_commute_of_mem_statedSp three_ne_zero_of_charTwo
-    three_ne_zero_of_charP card_statedSp_two_of_card_two map_subgroupOf_subgroupMap)
+open CFSG.RankThree.PartTwo.Sec6.BThreeCensus (sp4EquivProj center_statedProj_sp4_eq_bot
+  orderOf_ne_three_of_card_prime sq_eq_one_of_mem_spScalars eq_of_mul_inv_mem_center
+  eq_bot_of_commute_of_mem_statedSp card_statedSp_two_of_card_two map_subgroupOf_subgroupMap)
 open CFSG.RankThree.PartTwo.KFacts
   (psp4_odd_order_three_field_descent sp4_even_order_three_field_descent
     conjAut_mem_inner_of_charTwo mem_range_proj_spIncl_iff proj_spIncl_injective
@@ -110,7 +109,7 @@ theorem sp4R148Odd_bot {F : Type} [Field F] [Finite F] {p : ℕ}
   have hsimpP : IsSimpleGroup (StatedProj (StatedSp 2 F)) :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp F 2 (by norm_num)
       (Or.inl (Or.inr h4))
-  have hZ := center_statedProj_sp4_eq_bot_of_four_le h4
+  have hZ := Sec21.Item211Lie3Proof.center_statedProj_statedSp_eq_bot h4
   intro β hβ C Y hC hYC hsn hYp hY3
   have hD : β ∈ (conjAut 2 F).range := by
     by_contra hD
@@ -191,7 +190,7 @@ theorem sp4R148Odd_bot {F : Type} [Field F] [Finite F] {p : ℕ}
       rw [← Subgroup.coe_pow, h1, Subgroup.coe_one]
     have hpd : proj 2 F d ∈ Y := hDmap ▸ ⟨d, d.2, rfl⟩
     have hpd1 : proj 2 F d = 1 :=
-      eq_one_of_pow_three_of_not_three_dvd hY3 hpd (by rw [← map_pow, hd3, map_one])
+      eq_one_of_pow_three_eq_one_of_mem hY3 hpd (by rw [← map_pow, hd3, map_one])
     have hdz : (d : StatedSp 2 F) ∈ spScalars 2 F := by
       rw [← ker_proj]
       exact hpd1
@@ -238,7 +237,7 @@ theorem sp4R148Two_bot {F : Type} [Field F] [Finite F] [CharP F 2]
     ∀ β : MulAut (StatedProj (StatedSp 2 F)), β ^ 3 = 1 →
       ∀ C Y : Subgroup (StatedProj (StatedSp 2 F)), (∀ z, z ∈ C ↔ β z = z) → Y ≤ C →
       (Y.subgroupOf C).IsSubnormal → Group.IsPerfect Y → ¬ 3 ∣ Nat.card Y → Y = ⊥ := by
-  have h3F : (3 : F) ≠ 0 := three_ne_zero_of_charTwo
+  have h3F : (3 : F) ≠ 0 := three_ne_zero_char_two
   intro β hβ C Y hC hYC hsn hYp hY3
   by_cases hD : β ∈ (conjAut 2 F).range
   ·
@@ -363,7 +362,7 @@ theorem sp4R148Two_bot {F : Type} [Field F] [Finite F] [CharP F 2]
         have : Fintype (fixedField σ) := Fintype.ofFinite _
         have hdvd : 2 ∣ Nat.card (fixedField σ) := by
           rw [Nat.card_eq_fintype_card]
-          exact (CharP.cast_eq_zero_iff (fixedField σ) 2 _).mp (FiniteField.cast_card_eq_zero _)
+          exact (CharP.cast_eq_zero_iff (fixedField σ) 2 _).mp (Nat.cast_card_eq_zero _)
         have hpos : 0 < Nat.card (fixedField σ) := Nat.card_pos
         omega
       have hC720 : Nat.card C = 720 := by

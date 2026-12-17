@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43BComm
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,13 +42,13 @@ theorem br_conj (g x y : G) : br (g⁻¹ * x * g) (g⁻¹ * y * g) = g⁻¹ * br
   group
 
 theorem br_zp_right (x y : G) (i : ZMod 2) : br x (zp y i) = zp (br x y) i := by
-  rcases zmod_two_cases i with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i with rfl | rfl
   · rw [zp_zero, zp_zero]
     exact br_one_right x
   · rw [zp_one, zp_one]
 
 theorem br_zp_left (x y : G) (i : ZMod 2) : br (zp x i) y = zp (br x y) i := by
-  rcases zmod_two_cases i with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one i with rfl | rfl
   · rw [zp_zero, zp_zero]
     exact br_one_left y
   · rw [zp_one, zp_one]

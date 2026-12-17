@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2CyclicFour
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourCentral
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma38
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -225,7 +226,7 @@ theorem exists_fixed_involution_pair (hsimple : SimpleFixedInvolutionPair) {G : 
           _ = 1 * w := by group
       rw [pow_two]
       exact mul_right_cancel this
-    have hd1 := FactsL2.eq_one_of_sq_eq_one_of_mem_center hZ hdZ hd2
+    have hd1 := eq_one_of_sq_eq_one_of_mem_center hZ hdZ hd2
     calc u * w = d * w * u := by rw [hd]; group
       _ = w * u := by rw [hd1, one_mul]
   have hmem : ∀ x : L, β x = x → (x : G) ∈ L ⊓ Subgroup.centralizer ({a} : Set G) :=

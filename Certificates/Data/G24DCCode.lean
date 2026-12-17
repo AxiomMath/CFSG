@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.CFSGNative.G24DC.Check
 public import Certificates.Data.G24IdentModel
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -22,9 +23,6 @@ theorem decCode_inj {a b : Nat} (ha : a < 4) (hb : b < 4) (h : decCode a = decCo
   have h' := congrArg F4.code h
   rw [decCode_eq_of_lt ha, decCode_eq_of_lt hb] at h'
   exact congrArg Fin.val h'
-
-theorem xor_lt {a b : Nat} (ha : a < 4) (hb : b < 4) : a ^^^ b < 4 := by
-  interval_cases a <;> interval_cases b <;> decide
 
 theorem decCode_xor {a b : Nat} (ha : a < 4) (hb : b < 4) :
     decCode (a ^^^ b) = decCode a + decCode b := by

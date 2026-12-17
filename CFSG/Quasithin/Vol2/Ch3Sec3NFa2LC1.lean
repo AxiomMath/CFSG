@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2LKey
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2G23
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2E6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,18 +14,6 @@ open CFSG.QuasithinUnique.Vol2Native (A37ForSQTKCat A38ForSQTKCat A39ForSQTKCat)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M L D H K : Subgroup G} {q : ℕ}
-
-omit [Finite G] in
-theorem mem_normalizer_bot' (g : G) : g ∈ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_bot]
-  constructor
-  · rintro rfl
-    simp
-  · intro h1
-    have : g * h = g := mul_inv_eq_one.mp h1
-    exact mul_eq_left.mp this
 
 theorem A2Cfg.charTwo_G2 (h36 : A36ForSQTK) (c : A2Cfg G T M L D H K q) :
     CharTwo (a2G2 K T) := by
@@ -65,7 +54,7 @@ theorem A2Cfg.exists_nontriv_N0 (h36 : A36ForSQTK) (h37 : A37ForSQTKCat) (h38 : 
       have hxn : x * n * x⁻¹ ∈ a2TC K T := (Subgroup.mem_normalizer_iff.mp (hTCn hxX) n).mp hn
       exact (a2TC K T).mul_mem hxn ((a2TC K T).inv_mem hn)
     have hXN : a2K0 K T ≤ Subgroup.normalizer ((a2K0 K T ⊓ a2TC K T : Subgroup G) : Set G) :=
-      F7.le_normalizer_inf Subgroup.le_normalizer
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
         (fun y hy => CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hy))
     have hXle : a2K0 K T ⊓ a2TC K T ≤ a2N0 K T :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hXN
@@ -73,8 +62,8 @@ theorem A2Cfg.exists_nontriv_N0 (h36 : A36ForSQTK) (h37 : A37ForSQTKCat) (h38 : 
     exact hXle (Subgroup.mem_inf.mpr ⟨le_conjClosure K T hK₁, hT₁⟩)
   have h2 := odd_centralizes_of_stable (k := x) (by rw [hx3]; decide) (Z₀ := ⊥)
     (N₀ := a2N0 K T) (N₁ := a2TC K T) bot_le CFSG.Quasithin.H13.NFa2.A2Cfg.N0_le_TC hN₀2
-    (fun _ _ => mem_normalizer_bot' _) (fun y hy => hXA (hTCX hy))
-    (mem_normalizer_bot' _) (hXA hxX) (hTCn hxX) hcon h1
+    (fun _ _ => F112R.St84.mem_normalizer_bot_U4qExt _) (fun y hy => hXA (hTCX hy))
+    (F112R.St84.mem_normalizer_bot_U4qExt _) (hXA hxX) (hTCn hxX) hcon h1
   have hxC : x ∈ Subgroup.centralizer (pCoreOf 2 (a2G2 K T) : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro n hn
@@ -103,7 +92,7 @@ theorem centralizerMod_bot_zpowers (A : Subgroup G) (c : G) :
     rw [Subgroup.mem_bot, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at this
     exact this.symm
   · rintro ⟨hxA, hx⟩
-    refine ⟨hxA, mem_normalizer_bot' _, fun u hu => ?_⟩
+    refine ⟨hxA, F112R.St84.mem_normalizer_bot_U4qExt _, fun u hu => ?_⟩
     have hc : x * c = c * x := (hx c rfl).symm
     have hcomm : Commute x c := hc
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
@@ -125,7 +114,7 @@ theorem leaf_C1_of
   have hkey := (a2_keyBounds hG1 nfa2_G2 hG3 h5 h7 h9 h128 h37 h38 h39 c ht htK
     (A := a2N0 K T) (Z₀ := ⊥) (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hAX
     (hG2N.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (a2K0 K T)))
-    (fun _ _ => mem_normalizer_bot' _) bot_le hxK
+    (fun _ _ => F112R.St84.mem_normalizer_bot_U4qExt _) bot_le hxK
     (by rw [hx3]; decide) ⟨a, haA, ha⟩).2 r hr h1 h2
   rw [centralizerMod_bot_zpowers] at hkey
   exact hkey

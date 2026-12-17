@@ -53,7 +53,7 @@ theorem not_small_source_of_sl_cover {L : Type} [Group L] {n l e : ℕ} (hn : 3 
   set e₀ := slCast (F := F) hn'.symm with he₀
   set σ' := σ.comp e₀.toMonoidHom with hσ'
   have : Group.IsPerfect (SpecialLinearGroup (Fin (2 + (n - 2))) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by omega)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by omega)
   have hσ'c : σ'.ker ≤ center (SpecialLinearGroup (Fin (2 + (n - 2))) F) := by
     intro x hx
     have hx' : e₀ x ∈ σ.ker := hx

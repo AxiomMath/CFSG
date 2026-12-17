@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PspHBasic
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslHb
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeSpecial
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslType
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -52,7 +54,7 @@ theorem t6psph_sqOK_generalLinear (hO : CFSG.ComponentClassification.CatLeaf.Lie
       Units.map (LinearMap.det : Module.End E W →* E) with hD
     have hker : CFSG.IsQuasisimple ↥D.ker := isQuasisimple_ker_det hm (Or.inr h4)
     have hcomm : commutator (LinearMap.GeneralLinearGroup E W) = D.ker :=
-      t6psph_commutator_eq_ker D hker.1
+      commutator_eq_ker_of_perfect D hker.1
     by_cases hm3 : 3 ≤ Module.finrank E W
     · exfalso
       rw [hcomm] at hT

@@ -7,6 +7,8 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.Conj
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Three.Arithmetic
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Three.Dickson
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Three.Setup
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,7 +41,7 @@ theorem itemC_of_transvecs (hp : p.Prime) {f : MulAut PSL(2, GaloisField 3 p)}
       QuotientGroup.mk (transvecUp (GaloisField 3 p)))
     (h2 : f (QuotientGroup.mk (transvecLow (GaloisField 3 p))) =
       QuotientGroup.mk (transvecLow (GaloisField 3 p))) : ItemC p f := by
-  refine isPGroup_of_forall_coprime_orderOf_eq_one hp fun g hgcop => ?_
+  refine isPGroup_of_coprime_eq_one hp fun g hgcop => ?_
   have hfix : ∀ y ∈ signalizerFixedSubgroup f, (g : MulAut PSL(2, GaloisField 3 p)) y = y :=
     fun y hy => (mem_fixingSubgroup_iff _).mp g.2 y hy
   have hgcop' : Nat.Coprime p (orderOf (g : MulAut PSL(2, GaloisField 3 p))) := by

@@ -123,11 +123,11 @@ private theorem pairStepF_iter_mem {n : ℕ} (a b : Perm (Fin n)) (K : Subgroup 
     · exact K.mul_mem (ih τ hτ) hb
 
 set_option maxRecDepth 100000 in
-private theorem std5_three_mem : ∀ σ : Perm (Fin 5), σ.support.card = 3 →
+private theorem std5_three_mem : ∀ σ : Perm (Fin 5), σ.supportFinset.card = 3 →
     σ ∈ (pairStepF (swap 0 1 * swap 1 2) (swap 0 3 * swap 3 4))^[6] {1} := by decide +kernel
 
 set_option maxRecDepth 100000 in
-private theorem std4_three_mem : ∀ σ : Perm (Fin 4), σ.support.card = 3 →
+private theorem std4_three_mem : ∀ σ : Perm (Fin 4), σ.supportFinset.card = 3 →
     σ ∈ (pairStepF (swap 0 1 * swap 1 2) (swap 0 1 * swap 1 3))^[6] {1} := by decide +kernel
 
 private theorem sign_std5 : Perm.sign (swap (0 : Fin 5) 1 * swap 1 2) = 1 ∧
@@ -148,7 +148,7 @@ theorem closure_std_five :
     intro σ hσ
     exact pairStepF_iter_mem _ _ _ (Subgroup.subset_closure (Or.inl rfl))
       (Subgroup.subset_closure (Or.inr rfl)) 6 σ
-      (std5_three_mem σ (card_support_eq_three_iff.mpr hσ))
+      (std5_three_mem σ (card_supportFinset_eq_three_iff.mpr hσ))
 
 theorem closure_std_four :
     Subgroup.closure {swap (0 : Fin 4) 1 * swap 1 2, swap (0 : Fin 4) 1 * swap 1 3} =
@@ -162,7 +162,7 @@ theorem closure_std_four :
     intro σ hσ
     exact pairStepF_iter_mem _ _ _ (Subgroup.subset_closure (Or.inl rfl))
       (Subgroup.subset_closure (Or.inr rfl)) 6 σ
-      (std4_three_mem σ (card_support_eq_three_iff.mpr hσ))
+      (std4_three_mem σ (card_supportFinset_eq_three_iff.mpr hσ))
 
 section Label
 
@@ -171,16 +171,16 @@ variable {α : Type} [Fintype α] [DecidableEq α]
 export CFSG.Permutation (viaEmbeddingHom_swap)
 
 theorem three_cycles_overlap_one {c₁ c₂ : Perm α} (h₁ : c₁.IsThreeCycle) (h₂ : c₂.IsThreeCycle)
-    {r : α} (hr : c₁.support ∩ c₂.support = {r}) :
+    {r : α} (hr : c₁.supportFinset ∩ c₂.supportFinset = {r}) :
     ∃ ι : Fin 5 ↪ α, c₁ = viaEmbeddingHom ι (swap 0 1 * swap 1 2) ∧
       c₂ = viaEmbeddingHom ι (swap 0 3 * swap 3 4) := by
-  have hr12 : r ∈ c₁.support ∩ c₂.support := by rw [hr]; exact Finset.mem_singleton_self r
-  have hr1 : r ∈ c₁.support := (Finset.mem_inter.mp hr12).1
-  have hr2 : r ∈ c₂.support := (Finset.mem_inter.mp hr12).2
-  have nd1 := h₁.nodup_iff_mem_support.mpr hr1
-  have nd2 := h₂.nodup_iff_mem_support.mpr hr2
-  have sp1 := h₁.support_eq_iff_mem_support.mpr hr1
-  have sp2 := h₂.support_eq_iff_mem_support.mpr hr2
+  have hr12 : r ∈ c₁.supportFinset ∩ c₂.supportFinset := by rw [hr]; exact Finset.mem_singleton_self r
+  have hr1 : r ∈ c₁.supportFinset := (Finset.mem_inter.mp hr12).1
+  have hr2 : r ∈ c₂.supportFinset := (Finset.mem_inter.mp hr12).2
+  have nd1 := h₁.nodup_iff_mem_supportFinset.mpr hr1
+  have nd2 := h₂.nodup_iff_mem_supportFinset.mpr hr2
+  have sp1 := h₁.supportFinset_eq_iff_mem_supportFinset.mpr hr1
+  have sp2 := h₂.supportFinset_eq_iff_mem_supportFinset.mpr hr2
   generalize hp : c₁ r = p at nd1 sp1
   generalize hq : c₁ p = q at nd1 sp1
   generalize hs : c₂ r = s at nd2 sp2
@@ -195,15 +195,15 @@ theorem three_cycles_overlap_one {c₁ c₂ : Perm α} (h₁ : c₁.IsThreeCycle
   replace hrs : r ≠ s := hrs
   replace hru : r ≠ u := hru
   replace hsu : s ≠ u := hsu
-  have cross : ∀ x, x ∈ c₁.support → x ∈ c₂.support → x = r := by
+  have cross : ∀ x, x ∈ c₁.supportFinset → x ∈ c₂.supportFinset → x = r := by
     intro x hx1 hx2
-    have : x ∈ c₁.support ∩ c₂.support := Finset.mem_inter.mpr ⟨hx1, hx2⟩
+    have : x ∈ c₁.supportFinset ∩ c₂.supportFinset := Finset.mem_inter.mpr ⟨hx1, hx2⟩
     rw [hr] at this
     exact Finset.mem_singleton.mp this
-  have hp1 : p ∈ c₁.support := by rw [sp1]; simp
-  have hq1 : q ∈ c₁.support := by rw [sp1]; simp
-  have hs2 : s ∈ c₂.support := by rw [sp2]; simp
-  have hu2 : u ∈ c₂.support := by rw [sp2]; simp
+  have hp1 : p ∈ c₁.supportFinset := by rw [sp1]; simp
+  have hq1 : q ∈ c₁.supportFinset := by rw [sp1]; simp
+  have hs2 : s ∈ c₂.supportFinset := by rw [sp2]; simp
+  have hu2 : u ∈ c₂.supportFinset := by rw [sp2]; simp
   have hps : p ≠ s := fun h => hrp (cross p hp1 (h ▸ hs2)).symm
   have hpu : p ≠ u := fun h => hrp (cross p hp1 (h ▸ hu2)).symm
   have hqs : q ≠ s := fun h => hrq (cross q hq1 (h ▸ hs2)).symm
@@ -215,17 +215,17 @@ theorem three_cycles_overlap_one {c₁ c₂ : Perm α} (h₁ : c₁.IsThreeCycle
         hru.symm, hpq.symm, hps.symm, hpu.symm, hqs.symm, hqu.symm, hsu.symm] at h ⊢
   refine ⟨⟨_, hinj⟩, ?_, ?_⟩
   · rw [map_mul, viaEmbeddingHom_swap, viaEmbeddingHom_swap]
-    have := h₁.eq_swap_mul_swap_iff_mem_support.mpr hr1
+    have := h₁.eq_swap_mul_swap_iff_mem_supportFinset.mpr hr1
     rw [hp, hq] at this
     exact this
   · rw [map_mul, viaEmbeddingHom_swap, viaEmbeddingHom_swap]
-    have := h₂.eq_swap_mul_swap_iff_mem_support.mpr hr2
+    have := h₂.eq_swap_mul_swap_iff_mem_supportFinset.mpr hr2
     rw [hs, hu] at this
     exact this
 
-theorem exists_orientation {c : Perm α} (h : c.IsThreeCycle) {a b : α} (ha : a ∈ c.support)
-    (hb : b ∈ c.support) (hab : a ≠ b) : ∃ d : Perm α, (d = c ∨ d = c⁻¹) ∧ d a = b := by
-  have sp := h.support_eq_iff_mem_support.mpr ha
+theorem exists_orientation {c : Perm α} (h : c.IsThreeCycle) {a b : α} (ha : a ∈ c.supportFinset)
+    (hb : b ∈ c.supportFinset) (hab : a ≠ b) : ∃ d : Perm α, (d = c ∨ d = c⁻¹) ∧ d a = b := by
+  have sp := h.supportFinset_eq_iff_mem_supportFinset.mpr ha
   rw [sp] at hb
   simp only [Finset.mem_insert, Finset.mem_singleton] at hb
   rcases hb with rfl | rfl | rfl
@@ -240,17 +240,17 @@ theorem exists_orientation {c : Perm α} (h : c.IsThreeCycle) {a b : α} (ha : a
     exact h4.symm
 
 theorem three_cycles_overlap_two {c₁ c₂ : Perm α} (h₁ : c₁.IsThreeCycle)
-    (h₂ : c₂.IsThreeCycle) {a b : α} (hr : c₁.support ∩ c₂.support = {a, b})
+    (h₂ : c₂.IsThreeCycle) {a b : α} (hr : c₁.supportFinset ∩ c₂.supportFinset = {a, b})
     (h1 : c₁ a = b) (h2 : c₂ a = b) :
     ∃ ι : Fin 4 ↪ α, c₁ = viaEmbeddingHom ι (swap 0 1 * swap 1 2) ∧
       c₂ = viaEmbeddingHom ι (swap 0 1 * swap 1 3) := by
-  have ha12 : a ∈ c₁.support ∩ c₂.support := by rw [hr]; simp
-  have ha1 : a ∈ c₁.support := (Finset.mem_inter.mp ha12).1
-  have ha2 : a ∈ c₂.support := (Finset.mem_inter.mp ha12).2
-  have nd1 := h₁.nodup_iff_mem_support.mpr ha1
-  have nd2 := h₂.nodup_iff_mem_support.mpr ha2
-  have sp1 := h₁.support_eq_iff_mem_support.mpr ha1
-  have sp2 := h₂.support_eq_iff_mem_support.mpr ha2
+  have ha12 : a ∈ c₁.supportFinset ∩ c₂.supportFinset := by rw [hr]; simp
+  have ha1 : a ∈ c₁.supportFinset := (Finset.mem_inter.mp ha12).1
+  have ha2 : a ∈ c₂.supportFinset := (Finset.mem_inter.mp ha12).2
+  have nd1 := h₁.nodup_iff_mem_supportFinset.mpr ha1
+  have nd2 := h₂.nodup_iff_mem_supportFinset.mpr ha2
+  have sp1 := h₁.supportFinset_eq_iff_mem_supportFinset.mpr ha1
+  have sp2 := h₂.supportFinset_eq_iff_mem_supportFinset.mpr ha2
   rw [h1] at nd1 sp1
   rw [h2] at nd2 sp2
   generalize hc : c₁ b = c at nd1 sp1
@@ -264,11 +264,11 @@ theorem three_cycles_overlap_two {c₁ c₂ : Perm α} (h₁ : c₁.IsThreeCycle
   replace hbc : b ≠ c := hbc
   replace had : a ≠ d := had
   replace hbd : b ≠ d := hbd
-  have hc1 : c ∈ c₁.support := by rw [sp1]; simp
+  have hc1 : c ∈ c₁.supportFinset := by rw [sp1]; simp
   have hcd : c ≠ d := by
     intro hcd
-    have hc2 : c ∈ c₂.support := by rw [sp2, ← hcd]; simp
-    have : c ∈ c₁.support ∩ c₂.support := Finset.mem_inter.mpr ⟨hc1, hc2⟩
+    have hc2 : c ∈ c₂.supportFinset := by rw [sp2, ← hcd]; simp
+    have : c ∈ c₁.supportFinset ∩ c₂.supportFinset := Finset.mem_inter.mpr ⟨hc1, hc2⟩
     rw [hr] at this
     simp only [Finset.mem_insert, Finset.mem_singleton] at this
     rcases this with h | h
@@ -281,11 +281,11 @@ theorem three_cycles_overlap_two {c₁ c₂ : Perm α} (h₁ : c₁.IsThreeCycle
         hcd.symm] at h ⊢
   refine ⟨⟨_, hinj⟩, ?_, ?_⟩
   · rw [map_mul, viaEmbeddingHom_swap, viaEmbeddingHom_swap]
-    have := h₁.eq_swap_mul_swap_iff_mem_support.mpr ha1
+    have := h₁.eq_swap_mul_swap_iff_mem_supportFinset.mpr ha1
     rw [h1, hc] at this
     exact this
   · rw [map_mul, viaEmbeddingHom_swap, viaEmbeddingHom_swap]
-    have := h₂.eq_swap_mul_swap_iff_mem_support.mpr ha2
+    have := h₂.eq_swap_mul_swap_iff_mem_supportFinset.mpr ha2
     rw [h2, hd] at this
     exact this
 
@@ -306,15 +306,15 @@ theorem isZ3E9A4A5_of_std {m : ℕ} (hm : m = 4 ∨ m = 5) (ι : Fin m ↪ α) (
   · exact Or.inr (Or.inr (Or.inr ⟨e.symm⟩))
 
 theorem three_cycle_eq_of_support_eq {c d : Perm α} (hc : c.IsThreeCycle) (hd : d.IsThreeCycle)
-    (hs : c.support = d.support) {a : α} (ha : a ∈ c.support) (hcd : c a = d a) : c = d := by
-  have had : a ∈ d.support := hs ▸ ha
-  have hcsp := hc.support_eq_iff_mem_support.mpr ha
-  have hdsp := hd.support_eq_iff_mem_support.mpr had
-  have ndc := hc.nodup_iff_mem_support.mpr ha
-  have e1 := hc.eq_swap_mul_swap_iff_mem_support.mpr ha
-  have e2 := hd.eq_swap_mul_swap_iff_mem_support.mpr had
+    (hs : c.supportFinset = d.supportFinset) {a : α} (ha : a ∈ c.supportFinset) (hcd : c a = d a) : c = d := by
+  have had : a ∈ d.supportFinset := hs ▸ ha
+  have hcsp := hc.supportFinset_eq_iff_mem_supportFinset.mpr ha
+  have hdsp := hd.supportFinset_eq_iff_mem_supportFinset.mpr had
+  have ndc := hc.nodup_iff_mem_supportFinset.mpr ha
+  have e1 := hc.eq_swap_mul_swap_iff_mem_supportFinset.mpr ha
+  have e2 := hd.eq_swap_mul_swap_iff_mem_supportFinset.mpr had
   rw [← hcd] at e2 hdsp
-  have hmem : c (c a) ∈ d.support := by
+  have hmem : c (c a) ∈ d.supportFinset := by
     rw [← hs, hcsp]; simp
   rw [hdsp] at hmem
   simp only [List.nodup_cons, List.mem_cons, or_false, not_or, List.not_mem_nil,
@@ -328,23 +328,23 @@ theorem three_cycle_eq_of_support_eq {c d : Perm α} (hc : c.IsThreeCycle) (hd :
   rw [e1, e2, h3]
 
 theorem three_cycles_same_support_commute {c₁ c₂ : Perm α} (h₁ : c₁.IsThreeCycle)
-    (h₂ : c₂.IsThreeCycle) (hs : c₁.support = c₂.support) : Commute c₁ c₂ := by
-  have hne : c₁.support.Nonempty := by
-    rw [← Finset.card_pos, h₁.card_support]; norm_num
+    (h₂ : c₂.IsThreeCycle) (hs : c₁.supportFinset = c₂.supportFinset) : Commute c₁ c₂ := by
+  have hne : c₁.supportFinset.Nonempty := by
+    rw [← Finset.card_pos, h₁.card_supportFinset]; norm_num
   obtain ⟨a, ha1⟩ := hne
-  have ha2 : a ∈ c₂.support := hs ▸ ha1
-  have hb1 : c₁ a ∈ c₁.support := Perm.apply_mem_support.mpr ha1
-  have hb2 : c₁ a ∈ c₂.support := hs ▸ hb1
-  have hab : a ≠ c₁ a := fun h => (Perm.mem_support.mp ha1) h.symm
+  have ha2 : a ∈ c₂.supportFinset := hs ▸ ha1
+  have hb1 : c₁ a ∈ c₁.supportFinset := Perm.apply_mem_supportFinset.mpr ha1
+  have hb2 : c₁ a ∈ c₂.supportFinset := hs ▸ hb1
+  have hab : a ≠ c₁ a := fun h => (Perm.mem_supportFinset_iff.mp ha1) h.symm
   obtain ⟨d, hd, hda⟩ := exists_orientation h₂ ha2 hb2 hab
   have hd3 : d.IsThreeCycle := by
     rcases hd with hd | hd
     · rw [hd]; exact h₂
     · rw [hd]; exact h₂.inv
-  have hsd : c₁.support = d.support := by
+  have hsd : c₁.supportFinset = d.supportFinset := by
     rcases hd with hd | hd
     · rw [hd]; exact hs
-    · rw [hd, Perm.support_inv]; exact hs
+    · rw [hd, Perm.supportFinset_inv]; exact hs
   have hdc := three_cycle_eq_of_support_eq h₁ hd3 hsd ha1 hda.symm
   rcases hd with hd | hd
   · rw [hdc, hd]
@@ -393,20 +393,20 @@ theorem isZ3E9A4A5_closure_threeCycles {c₁ c₂ : Perm α} (h₁ : c₁.IsThre
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_zpow hc m n).eq
-  have hk : (c₁.support ∩ c₂.support).card ≤ 3 :=
-    (Finset.card_le_card Finset.inter_subset_left).trans h₁.card_support.le
-  generalize hkd : (c₁.support ∩ c₂.support).card = k at hk
+  have hk : (c₁.supportFinset ∩ c₂.supportFinset).card ≤ 3 :=
+    (Finset.card_le_card Finset.inter_subset_left).trans h₁.card_supportFinset.le
+  generalize hkd : (c₁.supportFinset ∩ c₂.supportFinset).card = k at hk
   interval_cases k
   · apply hcommCase
-    have : Disjoint c₁.support c₂.support :=
+    have : Disjoint c₁.supportFinset c₂.supportFinset :=
       Finset.disjoint_iff_inter_eq_empty.mpr (Finset.card_eq_zero.mp hkd)
-    exact (Perm.disjoint_iff_disjoint_support.mpr this).commute
+    exact (Perm.disjoint_iff_disjoint_supportFinset.mpr this).commute
   · obtain ⟨r, hr⟩ := Finset.card_eq_one.mp hkd
     obtain ⟨ι, e1, e2⟩ := three_cycles_overlap_one h₁ h₂ hr
     exact isZ3E9A4A5_of_std (Or.inr rfl) ι _ _ e1 e2 closure_std_five
   · obtain ⟨a, b, hab, hr⟩ := Finset.card_eq_two.mp hkd
-    have ha : a ∈ c₁.support ∩ c₂.support := by rw [hr]; simp
-    have hb : b ∈ c₁.support ∩ c₂.support := by rw [hr]; simp
+    have ha : a ∈ c₁.supportFinset ∩ c₂.supportFinset := by rw [hr]; simp
+    have hb : b ∈ c₁.supportFinset ∩ c₂.supportFinset := by rw [hr]; simp
     obtain ⟨d₁, hd₁, hd₁a⟩ := exists_orientation h₁ (Finset.mem_inter.mp ha).1
       (Finset.mem_inter.mp hb).1 hab
     obtain ⟨d₂, hd₂, hd₂a⟩ := exists_orientation h₂ (Finset.mem_inter.mp ha).2
@@ -419,24 +419,24 @@ theorem isZ3E9A4A5_closure_threeCycles {c₁ c₂ : Perm α} (h₁ : c₁.IsThre
       rcases hd₂ with h | h
       · rw [h]; exact h₂
       · rw [h]; exact h₂.inv
-    have hsup₁ : d₁.support = c₁.support := by
+    have hsup₁ : d₁.supportFinset = c₁.supportFinset := by
       rcases hd₁ with h | h
       · rw [h]
-      · rw [h, Perm.support_inv]
-    have hsup₂ : d₂.support = c₂.support := by
+      · rw [h, Perm.supportFinset_inv]
+    have hsup₂ : d₂.supportFinset = c₂.supportFinset := by
       rcases hd₂ with h | h
       · rw [h]
-      · rw [h, Perm.support_inv]
-    have hr' : d₁.support ∩ d₂.support = {a, b} := by rw [hsup₁, hsup₂]; exact hr
+      · rw [h, Perm.supportFinset_inv]
+    have hr' : d₁.supportFinset ∩ d₂.supportFinset = {a, b} := by rw [hsup₁, hsup₂]; exact hr
     obtain ⟨ι, e1, e2⟩ := three_cycles_overlap_two hd₁3 hd₂3 hr' hd₁a hd₂a
     rw [← closure_pair_congr hd₁ hd₂]
     exact isZ3E9A4A5_of_std (Or.inl rfl) ι _ _ e1 e2 closure_std_four
   · apply hcommCase
-    have hs : c₁.support = c₂.support := by
-      have h1 : c₁.support ∩ c₂.support = c₁.support :=
-        Finset.eq_of_subset_of_card_le Finset.inter_subset_left (by rw [hkd, h₁.card_support])
-      have h2 : c₁.support ∩ c₂.support = c₂.support :=
-        Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by rw [hkd, h₂.card_support])
+    have hs : c₁.supportFinset = c₂.supportFinset := by
+      have h1 : c₁.supportFinset ∩ c₂.supportFinset = c₁.supportFinset :=
+        Finset.eq_of_subset_of_card_le Finset.inter_subset_left (by rw [hkd, h₁.card_supportFinset])
+      have h2 : c₁.supportFinset ∩ c₂.supportFinset = c₂.supportFinset :=
+        Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by rw [hkd, h₂.card_supportFinset])
       rw [← h1, h2]
     exact three_cycles_same_support_commute h₁ h₂ hs
 

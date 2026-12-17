@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChZl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -37,18 +41,18 @@ theorem Mbl_eq_preθ (hS : Sit H M S) (hδ : vtype δ = false) {l : Geo H M} (hl
     Mbl δ l = c.preθ (ptStab (c.pt l)) := by
   set p := c.pt l with hp
   have hZl := Zv_le_Zv_of_nbr hS hδ hl
-  have hlV : Zv l ≤ Vn δ := Zv_le_Vn hl
+  have hlV : Zv l ≤ Vn δ := S34.Zv_le_Vn_nbr hl
   have himg : c.img (Zv l) = Subgroup.zpowers (vp p) := c.img_Zv_nbr hS hδ hl
   have hmem : ∀ z : ↥(Vn δ), (z : G) ∈ Zv l ↔ c.π z ∈ Subgroup.zpowers (vp p) := fun z => by
     rw [← himg, c.mem_img_iff hZl]
   have hvp : ∀ y ∈ Subgroup.zpowers (vp p), ∀ σ ∈ ptStab p,
       orth.act σ y ∈ Subgroup.zpowers (vp p) := by
     intro y hy σ hσ
-    rcases (mem_zpowers_iff_of_mul_self (vp_mul_self p)).mp hy with rfl | rfl
+    rcases (mem_zpowers_sq (vp_mul_self p)).mp hy with rfl | rfl
     · rw [map_one]; exact Subgroup.one_mem _
     · rw [act_vp, mem_ptStab.mp hσ]; exact Subgroup.mem_zpowers _
   have hle : c.preθ (ptStab p) ≤ Subgroup.normalizer (Zv l : Set G) := by
-    refine le_normalizer_of_forall' fun k hk z hz => ?_
+    refine CFSG.le_normalizer_of_conj fun k hk z hz => ?_
     have hkS : k ∈ stab δ := c.preθ_le_stab _ hk
     have hz' := (hmem ⟨z, hlV hz⟩).mp hz
     refine (hmem ⟨k * z * k⁻¹, conj_mem_Vn hkS (hlV hz)⟩).mpr ?_
@@ -68,7 +72,7 @@ theorem Mbl_eq_preθ (hS : Sit H M S) (hδ : vtype δ = false) {l : Geo H M} (hl
     have e : c.π ⟨g * (z : G) * g⁻¹, conj_mem_Vn hgS z.2⟩ = orth.act (c.θ ⟨g, hgS⟩) (c.π z) :=
       c.π_conj ⟨g, hgS⟩ z
     rw [e, hzπ, act_vp] at h2
-    rcases (mem_zpowers_iff_of_mul_self (vp_mul_self p)).mp h2 with h3 | h3
+    rcases (mem_zpowers_sq (vp_mul_self p)).mp h2 with h3 | h3
     · exact absurd h3 (vp_ne_one _)
     · exact vp_injective h3
   · exact fun g hg => ⟨hle hg, c.preθ_le_stab _ hg⟩
@@ -92,8 +96,8 @@ theorem Zv_eq_iff (hS : Sit H M S) (hδ : vtype δ = false) {l l' : Geo H M} (hl
     rw [h] at h1
     exact zpowers_vp_inj (h1.symm.trans h2)
   · intro h
-    apply c.img_injOn (Zv_le_Zv_of_nbr hS hδ hl) (Zv_le_Vn hl) (Zv_le_Zv_of_nbr hS hδ hl')
-      (Zv_le_Vn hl')
+    apply c.img_injOn (Zv_le_Zv_of_nbr hS hδ hl) (S34.Zv_le_Vn_nbr hl) (Zv_le_Zv_of_nbr hS hδ hl')
+      (S34.Zv_le_Vn_nbr hl')
     rw [c.img_Zv_nbr hS hδ hl, c.img_Zv_nbr hS hδ hl']
     unfold pt at h
     rw [h]

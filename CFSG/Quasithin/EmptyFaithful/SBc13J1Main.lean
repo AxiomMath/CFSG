@@ -33,7 +33,7 @@ theorem commutator_eq_of_not_le_pCore {J K : Subgroup G} (hJp : ⁅J, J⁆ = J)
     rw [Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_right.mp hK
   have hDn : (⁅J, K⁆.subgroupOf J).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (A3.le_normalizer_commutator_left J K)
+    Subgroup.normal_subgroupOf_of_le_normalizer (Subgroup.normalizer_commutator_ge_left J K)
   rcases sup_pCoreOf_eq_or_commutator_le_J1 hJq hDJ hDn with hsup | hcomm
   · have h1 := perfectCore_le_of_sup_solvable hDJ hDn hsup.symm (isSolvable_pCoreOf_J1 J)
     rw [perfectCore_eq_self_of_perfect hJp] at h1

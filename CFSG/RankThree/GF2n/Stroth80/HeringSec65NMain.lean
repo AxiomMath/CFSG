@@ -7,6 +7,8 @@ public import CFSG.RankThree.GF2n.Stroth80.HeringSec65NNorm
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec65NLam
 public import CFSG.RankThree.GF2n.Stroth80.Sec123SL2Grp
 public import CFSG.RankThree.GF2n.Stroth80.Sec123SL2Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -36,13 +38,13 @@ theorem sl2_data {S : Subgroup G} (hQS : Q ≤ S) (hSM : S ≤ M) [(Q.subgroupOf
   let eS : ↥(bar M Q S) ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
     (barEquiv hQS hSM).symm.trans eSL
   have hcard : Nat.card (bar M Q S) = q * (q ^ 2 - 1) := by
-    rw [Nat.card_congr eS.toEquiv, SL2Grp.sl2_card K, hKq]
+    rw [Nat.card_congr eS.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two K, hKq]
   refine ⟨hcard, ?_, ?_, ?_⟩
   · rw [hcard, ← hKq]
-    exact (SL2Grp.sl2_card_factorization K).trans (by rw [SL2Grp.sl2_card K])
-  · have := SL2Grp.sl2_isSimpleGroup (K := K) hK4
+    exact (SL2Grp.sl2_card_factorization K).trans (by rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two K])
+  · have := isSimpleGroup_SL_two_of_charTwo (K := K) hK4
     exact eS.isSimpleGroup
-  · obtain ⟨a, b, hab⟩ := SL2Grp.sl2_nonabelian (K := K)
+  · obtain ⟨a, b, hab⟩ := GH74.GLS.Stage2.Signalizer.Odd87.sl2_exists_not_comm (F := K)
     refine ⟨eS.symm a, eS.symm b, fun h => hab ?_⟩
     have := congrArg eS h
     simpa using this
@@ -65,7 +67,7 @@ theorem conj_Lgen_eq {L : Subgroup G} {g : G} (hg : g ∈ M) :
       exact mem_conjSubgroup.mp hy
     exact (le_iSup₂ (f := fun m' (_ : m' ∈ M) => conjSubgroup m' L) (g * m)
       (M.mul_mem hg hm)) hy'
-  refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [card_conjSubgroup])
+  refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [natCard_conjSubgroup])
   intro y hy
   obtain ⟨r, hr, rfl⟩ := hy
   exact hle hr
@@ -124,10 +126,10 @@ theorem stroth65XNormal_core (I : Inputs) (h63b : Stroth63bStatement)
   have hQN : Q ≤ hc.CN t := hc.Q_le_CN ht
   have hXM : X ≤ M := e.X_le_M
   have hMconj : ∀ g ∈ M, conjSubgroup g M = M := fun g hg => hc.conj_M_eq hg
-  have hQS : Q ≤ Lgen M (hc.CN t) := hQN.trans (le_Lgen_self M (hc.CN t))
+  have hQS : Q ≤ Lgen M (hc.CN t) := hQN.trans (Smith81.le_Lgen_aux M (hc.CN t))
   have hSM : Lgen M (hc.CN t) ≤ M := Lgen_le_M' hNM hMconj
   have hSH0 : Lgen M (hc.CN t) ≤ H0 M Z :=
-    (Lgen_mono' (e.N_le_LB I)).trans (ActionData.Lgen_le_H0 hc)
+    (Lgen_mono' (e.N_le_LB I)).trans (Lgen_le_H0 hc)
   have hSnorm : ∀ g ∈ M, conjSubgroup g (Lgen M (hc.CN t)) = Lgen M (hc.CN t) :=
     fun g hg => conj_Lgen_eq hg
   have h64' := h64 G M Q Z B hc n t hs m hm hΩ
@@ -137,7 +139,7 @@ theorem stroth65XNormal_core (I : Inputs) (h63b : Stroth63bStatement)
   have hq4 := hc.hyp.q4
   obtain ⟨hScard, hsyl, hSsimple, hSnonab⟩ := sl2_data hQS hSM ⟨e', he'⟩ hq4 hsl
   have hUcard : Nat.card (bar M Q (hc.CN t)) = Nat.card Z := by
-    have h1 := card_bar_mul hQN hNM
+    have h1 := Tim37.card_bar_mul_card_of_le hQN hNM
     rw [e.hs.cardN] at h1
     have hQpos : 0 < Nat.card Q := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_right hQpos (by rw [h1, mul_comm])
@@ -147,7 +149,7 @@ theorem stroth65XNormal_core (I : Inputs) (h63b : Stroth63bStatement)
       (Nat.card (bar M Q (hc.CN t)) ^ 2 - 1) := by rw [hScard, hUcard]
   have hq4' : 4 ≤ Nat.card (bar M Q (hc.CN t)) := hUcard ▸ hq4
   have hUS : bar M Q (hc.CN t) ≤ bar M Q (Lgen M (hc.CN t)) :=
-    bar_mono (le_Lgen_self M (hc.CN t))
+    Smith81.Smith23E1.B8.bar_mono_le (Smith81.le_Lgen_aux M (hc.CN t))
   have hSbarnorm : (bar M Q (Lgen M (hc.CN t))).Normal := bar_normal hQM hSnorm
   have hCor := e.corBHyp I (h63b G M Q Z B hc n t hs m hm hΩ)
   have hTI : ∀ g : ↥M ⧸ Q.subgroupOf M, bar M Q (hc.CN t) ⊓ conjSubgroup g (bar M Q (hc.CN t)) = ⊥ ∨
@@ -157,7 +159,7 @@ theorem stroth65XNormal_core (I : Inputs) (h63b : Stroth63bStatement)
     · exact Or.inl h
     · right
       have h1 : bar M Q (hc.CN t) ≤ conjSubgroup g (bar M Q (hc.CN t)) := inf_eq_left.mp h
-      exact (Subgroup.eq_of_le_of_card_ge h1 (by rw [card_conjSubgroup])).symm
+      exact (Subgroup.eq_of_le_of_card_ge h1 (by rw [natCard_conjSubgroup])).symm
   have hUab : ∀ a ∈ bar M Q (hc.CN t), ∀ b ∈ bar M Q (hc.CN t), a * b = b * a := by
     intro a ha b hb
     obtain ⟨a', ha', ha'M, rfl⟩ := (mem_bar a).mp ha
@@ -231,11 +233,11 @@ theorem stroth65XNormal_core (I : Inputs) (h63b : Stroth63bStatement)
         (Subgroup.normalizer ((hc.CN t : Subgroup G) : Set G) ⊓ M) ⊓ Lgen M (hc.CN t) by
           rw [inf_assoc, inf_eq_right.mpr hSM],
         bar_inf hQnorm hQS, bar_normalizer hQM hQN hNM]
-    have h1 := card_bar_mul (S := Subgroup.normalizer ((hc.CN t : Subgroup G) : Set G) ⊓
+    have h1 := Tim37.card_bar_mul_card_of_le (S := Subgroup.normalizer ((hc.CN t : Subgroup G) : Set G) ⊓
       Lgen M (hc.CN t)) (le_inf (hQN.trans Subgroup.le_normalizer) hQS)
       (inf_le_right.trans hSM)
     rw [hbar, card_normalizer_inf hUS hcardU hScard' hq4' hSsimple hTI] at h1
-    have h2 := card_bar_mul hQN hNM
+    have h2 := Tim37.card_bar_mul_card_of_le hQN hNM
     rw [← h1, ← h2, hUcard]
     ring
   have hcard𝒩 := hmod.card_le_of_lambda I e hXsc hK C₀ hC₀
@@ -243,7 +245,7 @@ theorem stroth65XNormal_core (I : Inputs) (h63b : Stroth63bStatement)
       C₀ ⊓ Subgroup.normalizer ((Vt M (LB M Q B) B Z t : Subgroup G) : Set G) := by
     rintro b ⟨hbN, hbS⟩
     refine ⟨hSC b hbS, ?_⟩
-    exact conjSubgroup_eq_self_iff.mp (e.conj_Vt_eq I (hSM hbS) (conjSubgroup_eq_self_iff.mpr hbN))
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (e.conj_Vt_eq I (hSM hbS) (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hbN))
   have heq := Subgroup.eq_of_le_of_card_ge hB𝒩 (by rw [hBhat]; exact hcard𝒩)
   have hSeq : Lgen M (hc.CN t) = C₀ := by
     refine le_antisymm (fun s hs' => hSC s hs') (fun h hh => ?_)
@@ -254,7 +256,7 @@ theorem stroth65XNormal_core (I : Inputs) (h63b : Stroth63bStatement)
       rw [this]
       exact C₀.mul_mem (C₀.mul_mem hh (C₀.inv_mem (hSC _ (hQS hq)))) (C₀.inv_mem (hSC s hsS))
     have hn'V : n' ∈ Subgroup.normalizer ((Vt M (LB M Q B) B Z t : Subgroup G) : Set G) :=
-      conjSubgroup_eq_self_iff.mp (e.conj_Vt_eq I hn'M hn'N)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (e.conj_Vt_eq I hn'M hn'N)
     have hn'B : n' ∈ Subgroup.normalizer ((hc.CN t : Subgroup G) : Set G) ⊓
         Lgen M (hc.CN t) := by
       rw [heq]

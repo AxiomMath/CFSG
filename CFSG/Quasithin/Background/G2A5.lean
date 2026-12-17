@@ -397,3 +397,40 @@ theorem kl_conj_cover : ∀ x : Perm (Fin 5), ∀ b ∈ kl (x⁻¹ 4), ∃ k ∈
   set_option maxRecDepth 100000 in decide
 
 end CFSG.Quasithin.A5Model
+
+end
+
+namespace CFSG.GH74.QTGen4.U42
+open CFSG.Quasithin
+open CFSG.Quasithin.A5Model
+
+public theorem K4_facts : pa * pa = 1 ∧ pb * pb = 1 ∧ pb * pa * pb⁻¹ * pa⁻¹ = 1 := by
+  decide
+
+end CFSG.GH74.QTGen4.U42
+
+namespace CFSG.GH74.QTGen4.U42
+open CFSG.Quasithin
+open CFSG.Quasithin.A5Model
+
+public theorem pact_conj (σ p : Equiv.Perm (Fin 5)) (x : W5) :
+    pact (σ * p * σ⁻¹) (pact σ x) = pact σ (pact p x) := by
+  have hinv : pact σ⁻¹ (pact σ x) = x := by
+    have h1 : pact σ⁻¹ * pact σ = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
+    exact (congrArg (fun f : MulAut W5 => f x) h1).trans rfl
+  rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, hinv]
+
+end CFSG.GH74.QTGen4.U42
+
+namespace CFSG.GH74.QTGen4.U42
+open CFSG.Quasithin
+open CFSG.Quasithin.A5Model
+
+public theorem sq_W5 (x : W5) : x * x = 1 := by
+  apply Multiplicative.toAdd.injective
+  apply Subtype.ext
+  funext i
+  have h : ∀ a : ZMod 2, a + a = 0 := by decide
+  simpa using h _
+
+end CFSG.GH74.QTGen4.U42

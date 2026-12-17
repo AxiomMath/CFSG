@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16POneSetup
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -35,9 +36,9 @@ private theorem mQuot_inf_centralizer_le_rk {A V₀ : Subgroup G} (hA : IsElemAb
         have hcav : (a : G) * v * (a : G)⁻¹ = ca * v := by
           change (a : G) * v * (a : G)⁻¹ = ((a : G) * v * (a : G)⁻¹ * v⁻¹) * v
           group
-        have hacb : (a : G) * cb = cb * (a : G) := B2F.isElemAbelian_comm hA a.2 hbA
+        have hacb : (a : G) * cb = cb * (a : G) := RankThreeTheoremC.parity_comm hA a.2 hbA
         have hconjb : (a : G) * cb * (a : G)⁻¹ = cb := by rw [hacb]; group
-        have hcab : ca * cb = cb * ca := B2F.isElemAbelian_comm hA haA hbA
+        have hcab : ca * cb = cb * ca := RankThreeTheoremC.parity_comm hA haA hbA
         show ((a * b : A) : G) * v * ((a * b : A) : G)⁻¹ * v⁻¹ = ca * cb
         rw [Subgroup.coe_mul]
         calc ((a : G) * (b : G)) * v * ((a : G) * (b : G))⁻¹ * v⁻¹
@@ -138,7 +139,7 @@ theorem false_of_le_centralizer (h152 : Thm152 G) (c : Cfg161 M V₀ V U g)
       have h1 : conjSubgroup (V₀ ⊓ conjSubgroup V g) g⁻¹ = conjSubgroup V₀ g⁻¹ ⊓ V := by
         rw [E3.conjSubgroup_inf, E3.conjSubgroup_conj_inv]
       rw [← h1]
-      simp only [rk, E3.card_conjSubgroup]
+      simp only [rk, S153E.card_conjSubgroup153]
     have hmq_lt : E3.mQuot V
         (conjSubgroup (conjSubgroup V g ⊓ Subgroup.centralizer ({x} : Set G)) g⁻¹) <
         mBar M V₀ V c.hyp.h6.elemAbelian := by
@@ -165,7 +166,7 @@ theorem false_of_le_centralizer (h152 : Thm152 G) (c : Cfg161 M V₀ V U g)
           convert (V₀.one_mem) using 1
           group)
         (by exact_mod_cast hmq_lt)
-    have hw := (FourteenTwo.mem_cTilde_iff_comm.1 ht_ct).2.2
+    have hw := (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 ht_ct).2.2
     have hyV : g * y * g⁻¹ ∈ V := mem_conjSubgroup_iff.1 hy
     have hcomm_gt : x * y * x⁻¹ * y⁻¹ ∈ conjSubgroup V₀ g := by
       rw [mem_conjSubgroup_iff]

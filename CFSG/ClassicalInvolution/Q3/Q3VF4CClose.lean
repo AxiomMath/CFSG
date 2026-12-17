@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3VF4CModel
 public import CFSG.ClassicalInvolution.Q3.Q3VChain3Row
 public import CFSG.ClassicalInvolution.Q3.Q3VF4Row
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 set_option linter.unusedSectionVars false
 
@@ -25,7 +26,7 @@ theorem lieModel_of_top_center {G : Type} [Group G] (hZ : Subgroup.center G = �
       Subgroup.map_center_le_center (f := eX.toMonoidHom) eX.surjective ⟨x, hx, rfl⟩
     rw [hZ, Subgroup.mem_bot] at hx'
     exact Subgroup.mem_bot.mpr (eX.injective (by rw [hx', map_one]))
-  exact CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZX).trans (QuotientGroup.quotientBot.trans eX)) h
 
 
@@ -74,7 +75,7 @@ theorem oddLieType_of_f4Chain3 (hC6 : Q3Z.V6Collapse) (hC3 : Q3TW.B3Collapse) {G
     rw [← hrange]
     exact MonoidHom.range_eq_top.mpr hsurj
   exact ⟨.F4, 0, 3, 1, hp, by norm_num, hadm,
-    lieModel_of_top_center (CoreAssembly.center_eq_bot hnab) htop hlie⟩
+    lieModel_of_top_center (center_eq_bot_of_nonabelian hnab) htop hlie⟩
 
 @[expose] def ChainPiece3F4 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] [IsSimpleGroup G], (∃ x y : G, x * y ≠ y * x) →
@@ -91,6 +92,6 @@ theorem sp3F4NoncommInput_of_chain (hC6 : Q3Z.V6Collapse) (hC3 : Q3TW.B3Collapse
 
 theorem sp3F4NoncommInput_proved
     (h : ChainPiece3F4) : Chain3.Sp3F4NoncommInput :=
-  sp3F4NoncommInput_of_chain v6Collapse_proved Q3TW.b3Collapse_proved h
+  sp3F4NoncommInput_of_chain Certificates.certificate270002 Certificates.certificate270003 h
 
 end CFSG.ClassicalInvolution.Q3.Q3V

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK6B
 public import CFSG.Quasithin.Vol2.Ch11SecBK6C
 public import CFSG.Quasithin.Vol2.KGNatSL3LineFacts
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem r2_sl3 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSL3 L V n) {A : Subg
   have hU₁ := eq_U1_of_isFlagW hsq hf hg (by rw [hK]; exact hF₁)
   have hU₂ := eq_U2_of_isFlagW hsq hf hg (by rw [hK]; exact hF₂)
   have hlf := KGNat.factLineSL3_holds K n hn hK _ hsq _ _ π hπ
-    (fun h hh z hz => SecA.autOn_fixes_cV h hh z hz) _ hP _ hF₂
+    (fun h hh z hz => K7.fix_of_autOn h hh z hz) _ hP _ hF₂
   set e₀ : Fin 3 → K := (g : Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0] with he₀
   set e₁ : Fin 3 → K := (g : Matrix (Fin 3) (Fin 3) K) *ᵥ ![0, 1, 0] with he₁
   have hginv : ∀ s t : K,
@@ -50,19 +51,19 @@ theorem r2_sl3 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSL3 L V n) {A : Subg
         ![s, t, 0] := fun s t => by
     rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, he₀, he₁, ginv_g_mulVec,
       ginv_g_mulVec]
-    exact KGNat.vec3_eq (by simp) (by simp) (by simp)
+    exact vec3_ext (by simp) (by simp) (by simp)
   have hgv : ∀ s t : K, (g : Matrix (Fin 3) (Fin 3) K) *ᵥ ![s, t, 0] = s • e₀ + t • e₁ :=
     fun s t => by
       rw [he₀, he₁, ← Matrix.mulVec_smul, ← Matrix.mulVec_smul, ← Matrix.mulVec_add]
       congr 1
-      exact KGNat.vec3_eq (by simp) (by simp) (by simp)
+      exact vec3_ext (by simp) (by simp) (by simp)
   have hform : ∀ (a b c : K) (w : ↥V) (s t : K), f w = s • e₀ + t • e₁ →
       f (((rho3 π (g * uSL a b c * g⁻¹) : ↥(autOn L V)) : MulAut ↥V) w) =
         (s + a * t) • e₀ + t • e₁ := by
     intro a b c w s t hst
     rw [hf.act3, gconj_mulVec, hst, hginv, coe_uSL, uMat_mulVec, ← hgv]
     congr 1
-    exact KGNat.vec3_eq (by simp) (by simp) (by simp)
+    exact vec3_ext (by simp) (by simp) (by simp)
   have hind : ∀ s t : K, s • e₀ + t • e₁ = 0 → s = 0 ∧ t = 0 := by
     intro s t h
     have e := hginv s t
@@ -78,7 +79,7 @@ theorem r2_sl3 (hfl : Flag24 L V X T V₁ V₂ n) (hk : KindSL3 L V n) {A : Subg
     · intro h2
       set x := ((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ f w with hx
       refine ⟨x 0, x 1, ?_⟩
-      have hx' : x = ![x 0, x 1, 0] := KGNat.vec3_eq (by simp) (by simp) (by simpa using h2)
+      have hx' : x = ![x 0, x 1, 0] := vec3_ext (by simp) (by simp) (by simpa using h2)
       rw [← hgv, ← hx', hx, g_ginv_mulVec]
     · rintro ⟨s, t, hst⟩
       rw [hst, hginv]

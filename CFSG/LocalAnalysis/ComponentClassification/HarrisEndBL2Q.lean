@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Q
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415E8a
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitBlowup
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46dii
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -83,7 +86,7 @@ omit [Finite X] in
 theorem _root_.CFSG.ComponentClassification.HarrisLit.EndB.barOf_zpowers {M : Subgroup X}
     {x : X} (hx : x ∈ M) :
     barOf M (zpowers x) = zpowers (QuotientGroup.mk ⟨x, hx⟩ : ↥M ⧸ pPrimeCore 2 ↥M) := by
-  rw [barOf, zpowers_subgroupOf hx, MonoidHom.map_zpowers]
+  rw [barOf, zpowers_subgroupOf_eq hx, MonoidHom.map_zpowers]
   rfl
 
 theorem qTilde_inf_centralizer (hc : L2Ctx hs W) :
@@ -93,7 +96,7 @@ theorem qTilde_inf_centralizer (hc : L2Ctx hs W) :
   set M := centralizer ({β} : Set X) with hM
   have hWM := hc.sylow.le
   have hW2 := hc.sylow.isPGroup
-  have htW : t ∈ W := hc.T_le (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htW : t ∈ W := hc.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have hβW : β ∈ W := hc.T_le (hs.setup.X_le_T (beta_mem_X i j))
   have hβM : β ∈ M := mem_centralizer_singleton_iff.mpr rfl
   have h1 : qTilde β W ⊓ centralizer ({t} : Set X) =
@@ -166,7 +169,7 @@ theorem card_qTilde_le_four (hc : L2Ctx hs W)
     Nat.card ↥(qTilde (w ^ (orderOf w / 2) * t ^ i * z ^ j) W) ≤ 4 := by
   classical
   set β := w ^ (orderOf w / 2) * t ^ i * z ^ j with hβ
-  have htW : t ∈ W := hc.T_le (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htW : t ∈ W := hc.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have htX : t ∈ closure {t, w ^ (orderOf w / 2), z} := subset_closure (by simp)
   have key : ∀ a ∈ qTilde β W, a * t * a⁻¹ ∈ ({t, β * t} : Finset X) := by
     intro a ha
@@ -177,7 +180,7 @@ theorem card_qTilde_le_four (hc : L2Ctx hs W)
     have hc2 : a * t * a⁻¹ * t⁻¹ ∈ closure {t, w ^ (orderOf w / 2), z} :=
       mul_mem (hN a ha) (inv_mem htX)
     have hc3 := hc.qTilde_inf_X_le ⟨hc1, hc2⟩
-    rcases eq_one_or_eq_of_mem_zpowers_two (hs.setup.orderOf_beta i j) hc3 with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (hs.setup.orderOf_beta i j) hc3 with h | h
     · simp only [Finset.mem_insert, Finset.mem_singleton]
       left
       calc a * t * a⁻¹ = a * t * a⁻¹ * t⁻¹ * t := by group
@@ -202,7 +205,7 @@ theorem exists_conj_t_eq (hc : L2Ctx hs W)
       y * t * y⁻¹ = (w ^ (orderOf w / 2) * t ^ i * z ^ j) * t := by
   set β := w ^ (orderOf w / 2) * t ^ i * z ^ j with hβ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htW : t ∈ W := hc.T_le (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htW : t ∈ W := hc.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have ht2 : t * t = 1 := by
     rw [← sq, ← hs.standing.config.orderOf_eq, pow_orderOf_eq_one]
   have hβQ := hc.beta_mem_qTilde
@@ -290,7 +293,7 @@ theorem exists_conj_t_eq (hc : L2Ctx hs W)
       calc d * t = t * d * t⁻¹ * t := by rw [h2]
         _ = t * d := by group
     have hdb := hCt d hdQ hdt
-    rcases eq_one_or_eq_of_mem_zpowers_two (hs.setup.orderOf_beta i j) hdb with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (hs.setup.orderOf_beta i j) hdb with h | h
     · exfalso
       apply hyb
       apply hCt y hyQ

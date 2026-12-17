@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2Orbit
 public import CFSG.Timmesfeld.Bridge.RootStructWTIFaithful
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,7 +32,7 @@ theorem OneOpposite.conj (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) {b x :
   refine ⟨g * e * g⁻¹, conj_mem_of_isClass hclass g he, (Commute.conj_iff g).2 hbe, ?_, ?_⟩
   · rw [show g * b * g⁻¹ * (g * e * g⁻¹) = g * (b * e) * g⁻¹ by group]
     exact conj_mem_of_isClass hclass g hbeD
-  · rw [show g * x * g⁻¹ * (g * e * g⁻¹) = g * (x * e) * g⁻¹ by group, orderOf_conj_eq]
+  · rw [show g * x * g⁻¹ * (g * e * g⁻¹) = g * (x * e) * g⁻¹ by group, Monster.GMS.orderOf_conj_aux]
     exact h4
 
 theorem AllGates.conj (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) {b x : G}
@@ -54,7 +56,7 @@ theorem AllGates.conj (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) {b x : G}
       rw [Subgroup.map_sup, ← rootGroup_conj hclass, ← rootGroup_conj hclass, hga']
     rw [← hmap]
     exact ⟨p, hpL, by simp⟩
-  · rw [show g * x * g⁻¹ * (g * p * g⁻¹) = g * (x * p) * g⁻¹ by group, orderOf_conj_eq]
+  · rw [show g * x * g⁻¹ * (g * p * g⁻¹) = g * (x * p) * g⁻¹ by group, Monster.GMS.orderOf_conj_aux]
     exact h4
 
 theorem AllGates.of_mem_rootSet (h : Hyp G D) (hc : RootClosure D) (hs : SpecialClosure D)
@@ -127,7 +129,7 @@ theorem thinGate_or_thinAllBad {G : Type} [Group G] {D : Set G} (h : Hyp G D)
     rw [← Commute.conj_iff g, hgy]
     exact hbx
   have hodday : Odd (orderOf (a₀ * (g⁻¹ * x * g))) := by
-    rw [show a₀ * (g⁻¹ * x * g) = g⁻¹ * (g * a₀ * g⁻¹ * x) * g⁻¹⁻¹ by group, orderOf_conj_eq]
+    rw [show a₀ * (g⁻¹ * x * g) = g⁻¹ * (g * a₀ * g⁻¹ * x) * g⁻¹⁻¹ by group, Monster.GMS.orderOf_conj_aux]
     exact hoddbx
   have hy1 : OneOpposite D a₀ (g⁻¹ * x * g) := by
     have := h1.conj hclass g⁻¹

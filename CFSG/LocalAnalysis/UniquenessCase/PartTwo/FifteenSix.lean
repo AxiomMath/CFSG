@@ -27,7 +27,7 @@ theorem s15_Six_commutator_of_mem (D : Data G) {V₀ V L : Subgroup G} (h : Hyp1
   s15_Six_commutator_eq_bot fun x hx y hy => by
     have hxV : x ∈ V := preTil_le V₀ V hV _ hx
     have hyV : y ∈ V := s15_Tools_conj_wSub_le D h hV hg hy
-    have := B2F.isElemAbelian_comm hV hyV hxV
+    have := RankThreeTheoremC.parity_comm hV hyV hxV
     rw [this]
     group
 

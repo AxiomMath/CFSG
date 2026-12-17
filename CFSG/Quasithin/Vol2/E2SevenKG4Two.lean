@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.E2SevenKG
 public import CFSG.Quasithin.Vol2.Ch3E213MP3B
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2PGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -82,12 +86,6 @@ section Paired
 variable {Y : Type} [Group Y] [Finite Y] {F : Type} [Field F] [Finite F] {p : ℕ}
 variable {K₁ K₂ S E : Subgroup Y}
 
-omit [Finite Y] [Finite F] in
-theorem normalizerMonoidHom_of_mem {k : Y} (hk : k ∈ K₁) :
-    K₁.normalizerMonoidHom ⟨k, Subgroup.le_normalizer hk⟩ = MulAut.conj (⟨k, hk⟩ : K₁) := by
-  ext y
-  rfl
-
 theorem paired_inf_of_sylow
     (hp : p.Prime) (hp8 : p % 8 = 1 ∨ p % 8 = 7) (hF : Nat.card F = p) (θ : K₁ ≃* PSL2 F)
     {t : Y} (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) (hd : K₁ ⊓ K₂ = ⊥) (hKn : (K₁ ⊔ K₂).Normal)
@@ -128,11 +126,11 @@ theorem paired_inf_of_sylow
   have hzaA : Subgroup.zpowers a ⊓ A₁ = ⊥ := by
     rw [eq_bot_iff]
     rintro z ⟨hz, hzA⟩
-    rcases Ch3E213M.P3.eq_one_or_eq_of_mem_zpowers (hE2 a haE) hz with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (hE2 a haE) hz with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hzA.2 haC
   have hEcard : Nat.card E = 2 * Nat.card A₁ := by
-    have h1 := H13.QRC.card_sup_of_commute
+    have h1 := reduce_card_sup
       (fun x hx y hy => hEc x (Subgroup.zpowers_le.mpr haE hx) y ((inf_le_left : A₁ ≤ E) hy))
       hzaA
     rw [← hEeq, hza2] at h1
@@ -155,7 +153,7 @@ theorem paired_inf_of_sylow
     have := Subgroup.card_le_of_le hconj
     rwa [Subgroup.card_map_of_injective (MulAut.conj t).injective] at this
   have hA1A2 : Nat.card A₁ * Nat.card A₂ ≤ Nat.card E := by
-    rw [← H13.QRC.card_sup_of_commute
+    rw [← reduce_card_sup
       (fun x hx y hy => hEc x ((inf_le_left : A₁ ≤ E) hx) y ((inf_le_left : A₂ ≤ E) hy)) hA]
     exact Subgroup.card_le_of_le (sup_le inf_le_left inf_le_left)
   have hA1pos : 0 < Nat.card A₁ := Nat.card_pos
@@ -168,7 +166,7 @@ theorem paired_inf_of_sylow
   have hE4' : Nat.card E = 4 := by omega
   have hEA : E = A₁ ⊔ A₂ := by
     refine (Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) ?_).symm
-    rw [H13.QRC.card_sup_of_commute
+    rw [reduce_card_sup
       (fun x hx y hy => hEc x ((inf_le_left : A₁ ≤ E) hx) y ((inf_le_left : A₂ ≤ E) hy)) hA,
       hA1, hA2, hE4']
   have hconj' : A₁.map (MulAut.conj t).toMonoidHom = A₂ := by
@@ -274,7 +272,7 @@ theorem paired_inf_of_sylow
             _ = (s : Y) * (b * ((s : Y)⁻¹ * y * s)) * (s : Y)⁻¹ := by rw [this]
             _ = (s : Y) * b * (s : Y)⁻¹ * y := by group
         rw [← hzb] at hsA
-        rcases Ch3E213M.P3.eq_one_or_eq_of_mem_zpowers (hE2 b hbA.1) hsA with h | h
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (hE2 b hbA.1) hsA with h | h
         · exfalso
           apply hb1
           have := congrArg (fun w => (s : Y)⁻¹ * w * s) h
@@ -323,21 +321,6 @@ section Main
 
 variable {G : Type} [Group G]
 
-private theorem mem_normalizer_subgroupOf_iff₄ {X U : Subgroup G} (hUX : U ≤ X) (y : ↥X) :
-    y ∈ Subgroup.normalizer ((U.subgroupOf X : Subgroup ↥X) : Set ↥X) ↔
-      (y : G) ∈ Subgroup.normalizer (U : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hUX, Subgroup.mem_subgroupOf]
-
-private theorem mem_centralizer_subgroupOf_iff₄ {X U : Subgroup G} (hUX : U ≤ X) (y : ↥X) :
-    y ∈ Subgroup.centralizer ((U.subgroupOf X : Subgroup ↥X) : Set ↥X) ↔
-      (y : G) ∈ Subgroup.centralizer (U : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h u hu
-    exact congrArg Subtype.val (h ⟨u, hUX hu⟩ (Subgroup.mem_subgroupOf.mpr hu))
-  · intro h u hu
-    exact Subtype.ext (h u (Subgroup.mem_subgroupOf.mp hu))
-
 theorem autCard_subgroupOf {X T K : Subgroup G} (hTX : T ≤ X) (hKX : K ≤ X) :
     autCard (T.subgroupOf X) (K.subgroupOf X) = autCard T K := by
   unfold autCard
@@ -345,13 +328,13 @@ theorem autCard_subgroupOf {X T K : Subgroup G} (hTX : T ≤ X) (hKX : K ≤ X) 
       (T ⊓ Subgroup.normalizer (K : Set G)).subgroupOf X := by
     ext y
     simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-    rw [mem_normalizer_subgroupOf_iff₄ hKX]
+    rw [kg7One_mem_normalizer_iff hKX]
   have hC : T.subgroupOf X ⊓ Subgroup.normalizer ((K.subgroupOf X : Subgroup ↥X) : Set ↥X) ⊓
       Subgroup.centralizer ((K.subgroupOf X : Subgroup ↥X) : Set ↥X) =
       (T ⊓ Subgroup.normalizer (K : Set G) ⊓ Subgroup.centralizer (K : Set G)).subgroupOf X := by
     ext y
     simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-    rw [mem_normalizer_subgroupOf_iff₄ hKX, mem_centralizer_subgroupOf_iff₄ hKX]
+    rw [kg7One_mem_normalizer_iff hKX, mem_centralizer_subgroupOf_iff₄ hKX]
   rw [hC, hB, Subgroup.relIndex_subgroupOf (inf_le_left.trans hTX)]
 
 theorem kgL2OddTwo_holds : KGL2OddTwo := by
@@ -431,7 +414,7 @@ theorem kgL2OddTwo_holds : KGL2OddTwo := by
       refine ⟨⟨k, hKX hk⟩, Subgroup.mem_subgroupOf.mpr hk, Subtype.ext ?_⟩
       exact hky
   have hSE : T.subgroupOf X ≤ Subgroup.normalizer ((V.subgroupOf X : Subgroup ↥X) : Set ↥X) :=
-    fun s hs => (mem_normalizer_subgroupOf_iff₄ hVX s).mpr (hTV (Subgroup.mem_subgroupOf.mp hs))
+    fun s hs => (kg7One_mem_normalizer_iff hVX s).mpr (hTV (Subgroup.mem_subgroupOf.mp hs))
   have hEc : ∀ x ∈ V.subgroupOf X, ∀ y ∈ V.subgroupOf X, x * y = y * x := by
     intro x hx y hy
     apply Subtype.ext

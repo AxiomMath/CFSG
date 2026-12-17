@@ -4,6 +4,7 @@ public import CFSG.Blueprint.LieModelAPI
 public import CFSG.Quasithin.Background.QuasisimpleSp4G2Facts
 public import CFSG.ClassicalInvolution.SmallCases.NobqU3
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -34,8 +35,8 @@ theorem isCyclic_outer_of_lieModel_PSU4 {Y : Type} [Group Y] {n : ℕ}
   have hdata : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K :=
     ⟨Nat.prime_two, hn1, hcard⟩
   have hodd : Odd (2 ^ n + 1) := by
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one
-      (f := n) (n := 1) hn1 le_rfl
+    simpa using GLTheoremA.CatDistinct.odd_pow_two_pow_add_one
+      (a := n) (j := 1) hn1 le_rfl
   have hgcd : Nat.gcd 4 (2 ^ n + 1) = 1 :=
     CFSG.Timmesfeld.ClassicalOrders.gcd_four_eq_one hodd
   have hcyc : IsCyclic (Outer (CFSG.ClassicalGroups.UnitaryFlag.unitaryPSU hdata 4)) :=

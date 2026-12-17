@@ -1,20 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO7p
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecE.C10KH
 
 open CFSG.Open CFSG.Blueprint
-
-theorem three_dvd_pow_even_sub_one (k j : ℕ) : 3 ∣ (2 ^ k) ^ (2 * j) - 1 := by
-  have e : (2 ^ k) ^ (2 * j) = (2 ^ (k * j)) ^ 2 := by
-    rw [← pow_mul, ← pow_mul]
-    congr 1
-    ring
-  rw [e]
-  exact three_dvd_sq_sub_one (k * j)
 
 theorem profile_f4 {k N : ℕ} (hk : 1 ≤ k) (hN : N = ordTwistedF4 (2 ^ k)) :
     Profile N (12 * k)

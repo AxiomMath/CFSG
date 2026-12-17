@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestThreeNorm
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticEndNode
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,36 +25,7 @@ variable {G0 : Type} [Group G0]
 @[expose] def NormalizesTwoGroup (B : Subgroup G0) : Prop :=
   ∃ U : Subgroup G0, U ≠ ⊥ ∧ IsPGroup 2 U ∧ B ≤ Subgroup.normalizer (U : Set G0)
 
-theorem mem_zpowers_map_iff {M N : Type*} [Group M] [Group N] (f : M →* N)
-    (hf : Function.Injective f) (a b : M) :
-    f a ∈ Subgroup.zpowers (f b) ↔ a ∈ Subgroup.zpowers b := by
-  rw [Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, hk⟩
-    exact ⟨k, hf (by rw [map_zpow, hk])⟩
-  · rintro ⟨k, hk⟩
-    exact ⟨k, by rw [← map_zpow, hk]⟩
-
-theorem conj_injective_of_center_bot (hZ : Subgroup.center G0 = ⊥) :
-    Function.Injective (MulAut.conj : G0 →* MulAut G0) := by
-  rw [injective_iff_map_eq_one]
-  intro r hr
-  have hc : r ∈ Subgroup.center G0 := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut G0 => φ g) hr
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * r = r * g * r⁻¹ * r := by rw [this]
-      _ = r * g := by group
-  rw [hZ] at hc
-  exact Subgroup.mem_bot.mp hc
-
 end Count
-
-theorem isElemAbelian_of_le' {p : ℕ} {G : Type*} [Group G] {V W : Subgroup G}
-    (hV : IsElemAbelian p V) (hW : W ≤ V) : IsElemAbelian p W :=
-  ⟨⟨⟨fun a b => Subtype.ext (TableB.IsElemAbelian.comm hV (hW a.2) (hW b.2))⟩⟩,
-    fun x hx => hV.2 x (hW hx)⟩
 
 section Iso
 
@@ -62,7 +35,7 @@ theorem nodeCount_of_map (e : G ≃* H) {B : Subgroup G} {x : G}
     (h : NodeCount p (B.map e.toMonoidHom) (e x)) : NodeCount p B x := by
   intro hcomp hcent
   have hC : (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set H) := TableBSymp.map_centralizer_singleton e x
+      Subgroup.centralizer ({e x} : Set H) := map_centralizer_singleton_eq e x
   have hL : LargeEvenLayer (Subgroup.centralizer ({e x} : Set H)) =
       (LargeEvenLayer (Subgroup.centralizer ({x} : Set G))).map e.toMonoidHom := by
     rw [← hC]
@@ -70,7 +43,7 @@ theorem nodeCount_of_map (e : G ≃* H) {B : Subgroup G} {x : G}
   have hcomp' : IsComponentOf (LargeEvenLayer (Subgroup.centralizer ({e x} : Set H)))
       (Subgroup.centralizer ({e x} : Set H)) := by
     rw [hL, ← hC]
-    exact isComponentOf_map_of_injective _ e.injective hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective _ e.injective hcomp
   have hcent' : ∀ s' ∈ B.map e.toMonoidHom,
       ((∀ j ∈ LargeEvenLayer (Subgroup.centralizer ({e x} : Set H)), s' * j = j * s') ↔
         s' ∈ Subgroup.zpowers (e x)) := by

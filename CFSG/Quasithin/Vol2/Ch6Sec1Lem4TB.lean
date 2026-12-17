@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -32,18 +35,6 @@ abbrev titsH614 {Y : Type} [Group Y] (S₀ : Subgroup Y) : Subgroup Y :=
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem thompsonJ_conjSub_eq_of_le614 {T : Subgroup G} {k : G}
-    (h : B6.conjSub k (thompsonJ T) ≤ T) : B6.conjSub k (thompsonJ T) = thompsonJ T := by
-  rw [← B6.thompsonJ_conjSub] at h ⊢
-  apply Subgroup.eq_of_le_of_card_ge
-  · refine iSup₂_le fun A hA => ?_
-    have hAT : A ≤ T := (B6.le_thompsonJ hA).trans h
-    refine B6.le_thompsonJ ⟨hAT, hA.2.1, fun B hBT hB => ?_⟩
-    have := hA.2.2 (B6.conjSub k B) ((B6.conjSub k).le_iff_le.mpr hBT)
-      (B6.isElemAbelian_conjSub hB k)
-    rwa [B6.card_conjSub] at this
-  · rw [B6.thompsonJ_conjSub, B6.card_conjSub]
-
 omit [Finite G] in
 theorem mem_centralizerMod_of_actModO2_614 {K : Subgroup G} {y : G}
     (hy : y ∈ Subgroup.normalizer (K : Set G)) (h : actModO2_614 K ⟨y, hy⟩ = 1) :
@@ -53,7 +44,7 @@ theorem mem_centralizerMod_of_actModO2_614 {K : Subgroup G} {y : G}
     φ ((⟨u⁻¹, K.inv_mem hu⟩ : ↥K) : ModO2 K)) h
   simp only [actModO2_614_mk, MulAut.one_apply] at h1
   rw [QuotientGroup.eq] at h1
-  have h2 := mem_pCoreOf_of_mem_pCore614 h1
+  have h2 := Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h1
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h2
   convert h2 using 1
   group
@@ -71,18 +62,6 @@ theorem mem_pCore_of_actModO2_614 {K : Subgroup G} (hZ : Subgroup.center (ModO2 
     exact (mul_inv_eq_iff_eq_mul.mp this).symm
   rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hc
   exact hc
-
-omit [Finite G] in
-theorem exists_pow_mul_eq614 {K T : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : Set G))
-    {k t : G} (hk : k ∈ K) (ht : t ∈ T) (m : ℕ) : ∃ k' ∈ K, (k * t) ^ m = k' * t ^ m := by
-  induction m with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨k', hk', e⟩ := ih
-    refine ⟨k' * (t ^ m * k * (t ^ m)⁻¹), K.mul_mem hk' ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp (hTK (T.pow_mem ht m)) k).mp hk
-    · rw [pow_succ, e, pow_succ]
-      group
 
 theorem mem_of_actModO2_614 {K T : Subgroup G} (hZ : Subgroup.center (ModO2 K) = ⊥)
     (hTK : T ≤ Subgroup.normalizer (K : Set G)) (hT : IsSylowTwoOf T (K ⊔ T)) {c : G}
@@ -108,7 +87,7 @@ theorem mem_of_actModO2_614 {K T : Subgroup G} (hZ : Subgroup.center (ModO2 K) =
         ⟨g, hKTN hg⟩ * ⟨x, hKTN hxKT⟩ * (⟨g, hKTN hg⟩ : ↥N)⁻¹ := rfl
     rw [e, map_mul, map_mul, map_inv, hx1, mul_one, mul_inv_cancel]
   have hCn : K ⊔ T ≤ Subgroup.normalizer (C : Set G) := fun g hg =>
-    B6.mem_normalizer_of_forall_mem (hconj g hg) (fun x hx => by
+    r5e_mem_normalizer_of_conj (hconj g hg) (fun x hx => by
       simpa using hconj g⁻¹ ((K ⊔ T).inv_mem hg) x hx)
   have hC2 : IsPGroup 2 C := by
     rintro ⟨x, hx⟩
@@ -118,7 +97,7 @@ theorem mem_of_actModO2_614 {K T : Subgroup G} (hZ : Subgroup.center (ModO2 K) =
     obtain ⟨k, hk, t, ht, rfl⟩ := hxKT'
     obtain ⟨a, ha⟩ := hT.2.1 ⟨t, ht⟩
     have ha' : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨k', hk', e⟩ := exists_pow_mul_eq614 hTK hk ht (2 ^ a)
+    obtain ⟨k', hk', e⟩ := mul_pow_mem_of_normalizing hTK hk ht (2 ^ a)
     rw [ha', mul_one] at e
     have hpow : (⟨(k * t) ^ 2 ^ a, hKTN ((K ⊔ T).pow_mem hxKT _)⟩ : ↥N) =
         (⟨k * t, hKTN hxKT⟩ : ↥N) ^ 2 ^ a := Subtype.ext (by simp)
@@ -135,7 +114,7 @@ theorem mem_of_actModO2_614 {K T : Subgroup G} (hZ : Subgroup.center (ModO2 K) =
     simp only [Subgroup.coe_pow, Subgroup.coe_one]
     rw [pow_add, pow_mul, e, hb']
   have hCT : C ≤ T := (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hCn
-    hC2).trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+    hC2).trans (pCoreOf_le_of_isSylowTwoOf hT)
   exact hCT (hmemC c hc h)
 
 theorem pCoreOf_le_of_tits614 (hO5 : TitsOver5Fact) (hWC : TitsWCFact) {T K X : Subgroup G}
@@ -158,7 +137,7 @@ theorem pCoreOf_le_of_tits614 (hO5 : TitsOver5Fact) (hWC : TitsWCFact) {T K X : 
   have hT2 : IsPGroup 2 T := hsyl.2.1
   have hsylK : IsSylowTwoOf (T ⊓ K) K :=
     A4.isSylowTwoOf_inf_normal hsyl le_sup_left (sup_le Subgroup.le_normalizer hTK)
-  have hOK : pCoreOf 2 K ≤ T ⊓ K := B6.pCoreOf_two_le_of_isSylowTwoOf hsylK
+  have hOK : pCoreOf 2 K ≤ T ⊓ K := pCoreOf_le_of_isSylowTwoOf hsylK
   have hιq : ∀ k : ↥K, MulAut.conj (k : ModO2 K) = Φ ⟨k, hKN k.2⟩ :=
     fun k => (actModO2_614_of_mem K k.2).symm
   set Tst := (T.subgroupOf N).map Φ with hTst
@@ -179,7 +158,7 @@ theorem pCoreOf_le_of_tits614 (hO5 : TitsOver5Fact) (hWC : TitsWCFact) {T K X : 
     intro k hk
     rw [QuotientGroup.ker_mk'] at hk
     rw [Subgroup.mem_subgroupOf]
-    exact hOK (mem_pCoreOf_of_mem_pCore614 hk)
+    exact hOK (Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hk)
   have hSH : (T ⊓ K).subgroupOf K ≤ H₀.subgroupOf K := fun k hk => by
     rw [Subgroup.mem_subgroupOf] at hk ⊢
     exact Subgroup.mem_sup_right hk
@@ -197,7 +176,7 @@ theorem pCoreOf_le_of_tits614 (hO5 : TitsOver5Fact) (hWC : TitsWCFact) {T K X : 
     have hTKX : T ⊓ K ≤ Subgroup.normalizer (X : Set G) := inf_le_left.trans hTX
     have hXT : X ⊓ (T ⊓ K) = X ⊓ T := by
       rw [inf_comm T K, ← inf_assoc, inf_eq_left.mpr hXK]
-    have h1 := B6.relIndex_sup_eq_of_le_normalizer hTKX
+    have h1 := relIndex_sup_of_le_normalizer_ctl hTKX
     rw [sup_comm] at h1
     have h2 := Subgroup.relIndex_mul_relIndex _ _ _ (inf_le_left : X ⊓ (T ⊓ K) ≤ X)
       (le_sup_left : X ≤ H₀)
@@ -229,7 +208,7 @@ theorem pCoreOf_le_of_tits614 (hO5 : TitsOver5Fact) (hWC : TitsWCFact) {T K X : 
         rw [hU0, Subgroup.mem_bot] at this
         exact this)
     have hR₁T : J ⊔ pCoreOf 2 K ≤ T := sup_le hJT (hOK.trans inf_le_left)
-    have hJR₁ : thompsonJ (J ⊔ pCoreOf 2 K) = J := B6.thompsonJ_eq_of_le le_sup_left hR₁T
+    have hJR₁ : thompsonJ (J ⊔ pCoreOf 2 K) = J := GammaExtra.thompsonJ_eq_of_le le_sup_left hR₁T
     have hkR : ∀ k ∈ K, B6.conjSub k (J ⊔ pCoreOf 2 K) ≤ J ⊔ pCoreOf 2 K := by
       intro k hk
       rw [OrderIso.map_sup]

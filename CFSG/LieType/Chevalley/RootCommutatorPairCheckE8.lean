@@ -72,26 +72,6 @@ theorem closureCheck_E8_7_hi :
     closureCheck .E8 ⟨7, by decide⟩ 120 240 = true :=
   Certificates.certificate3951.1.2.2.2.2.2.2.2.2
 
-theorem negCheck_E8 :
-    negCheck .E8 = true :=
-  Certificates.certificate3951.2.1
-
-theorem tableCheck_E8 :
-    tableCheck .E8 = true :=
-  Certificates.certificate3951.2.2.1
-
-theorem sizeCheck_E8_0 :
-    sizeCheck .E8 0 = true :=
-  Certificates.certificate3951.2.2.2.1
-
-theorem sizeCheck_E8_1 :
-    sizeCheck .E8 1 = true :=
-  Certificates.certificate3951.2.2.2.2.1
-
-theorem sizeCheck_E8_2 :
-    sizeCheck .E8 2 = true :=
-  Certificates.certificate3951.2.2.2.2.2
-
 theorem closureOK_E8 : ClosureOK .E8 := by
   intro i m n hm hn
   have hN : Tag.E8.rootCertificate.roots.length = 240 := by decide +kernel
@@ -121,8 +101,8 @@ theorem sizesOK_E8 : SizesOK .E8 := by
   have hl : (pairTable .E8).length = 3 := by decide
   rw [hl] at hr
   interval_cases r
-  · exact sizeCheck_E8_0
-  · exact sizeCheck_E8_1
-  · exact sizeCheck_E8_2
+  · exact CertificateChecks.Batch3951.sizeCheck_E8_0_18
+  · exact CertificateChecks.Batch3951.sizeCheck_E8_1_19
+  · exact CertificateChecks.Batch3951.sizeCheck_E8_2_20
 
 end CFSG.LieType.Chevalley.RootOps

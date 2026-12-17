@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -30,11 +34,6 @@ theorem r889_inS_of_le {G : Type} [Group G] [Finite G] (D : Data G) {K Y W : Sub
   rw [h] at hWO
   exact le_bot_iff.1 hWO
 
-theorem r889_twoLocal_ne_top {G : Type} [Group G] [Finite G] (D : Data G) {X : Subgroup G}
-    (hX : IsTwoLocal X) : X ≠ ⊤ :=
-  haveI := D.standing.simple
-  CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top D.standing.nonab X hX
-
 theorem r889_of_parts {G : Type} [Group G] [Finite G]
     (D : Data G) (h881 : R881 D) (h882 : R882 D) (h885 : R885 D) (h869M : R869M D)
     (hOmega : S889Omega D) (hO2 : S889O2 D) (hChief : S889Chief D) (hJ2 : S889J2Aut D)
@@ -50,7 +49,7 @@ theorem r889_of_parts {G : Type} [Group G] [Finite G]
   have hUL : calMOf L = {D.M} := h869M L (Or.inl hS.mem) (r889_not_thin_of_r881 h881 hS)
   have hLloc : ∀ X : Subgroup G, IsTwoLocal X → L ≤ X → X ≤ D.M := by
     intro X hX hLX
-    obtain ⟨N', hN', hXN'⟩ := r889_exists_maxTwoLocal_ge hX
+    obtain ⟨N', hN', hXN'⟩ := RankThreeUC.Section12.NonTI.exists_max_above hX
     have hmem : N' ∈ calMOf L := ⟨hN', hLX.trans hXN'⟩
     rw [hUL] at hmem
     exact (Set.mem_singleton_iff.1 hmem) ▸ hXN'
@@ -79,17 +78,17 @@ theorem r889_of_parts {G : Type} [Group G] [Finite G]
   have hNnorm : N ≤ normalizer (pCoreOf 2 N : Set G) := le_normalizer_pCoreOf 2 N
   have hNeq : N = normalizer (pCoreOf 2 N : Set G) := by
     by_contra hne
-    exact r889_twoLocal_ne_top D (r889_isTwoLocal_normalizer hU0 hUp)
+    exact k89ch_twoLocal_ne_top D (r889_isTwoLocal_normalizer hU0 hUp)
       (hNc.2 _ (lt_of_le_of_ne hNnorm hne))
   have hNmax : rankThreeIsMaxTwoLocal N := by
     refine ⟨⟨pCoreOf 2 N, hU0, hUp, hNeq⟩, fun X hX hNX => ?_⟩
     by_contra hne
-    exact r889_twoLocal_ne_top D hX (hNc.2 X (lt_of_le_of_ne hNX (Ne.symm hne)))
+    exact k89ch_twoLocal_ne_top D hX (hNc.2 X (lt_of_le_of_ne hNX (Ne.symm hne)))
   have hKnormU : K889 L ω ≤ normalizer (pCoreOf 2 N : Set G) := hKN.trans hNnorm
   have hUM : pCoreOf 2 N ⊓ D.M ≠ ⊥ := hMod L P ω hω _ hUp hU0 hKnormU
   have hVp : IsPGroup 2 (pCoreOf 2 N ⊓ D.M : Subgroup G) := hUp.to_le inf_le_left
   have hKnormV : K889 L ω ≤ normalizer ((pCoreOf 2 N ⊓ D.M : Subgroup G) : Set G) :=
-    fun x hx => r889_mem_normalizer_inf (hKnormU hx) (Subgroup.le_normalizer (hKM hx))
+    fun x hx => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKnormU hx) (Subgroup.le_normalizer (hKM hx))
   have hVN : pCoreOf 2 N ⊓ D.M ≤ N := inf_le_left.trans (pCoreOf_le 2 N)
   have hY0 : InS889 D (K889 L ω) (K889 L ω ⊔ (pCoreOf 2 N ⊓ D.M)) :=
     (r889_inS_of_le D (K := K889 L ω) (Y := K889 L ω ⊔ (pCoreOf 2 N ⊓ D.M))
@@ -121,7 +120,7 @@ theorem r889_of_parts {G : Type} [Group G] [Finite G]
           {S : Subgroup G | IsPGroup 2 S ∧ S ≤ D.M ∧ Y ≤ normalizer (S : Set G) ∧
             pCoreOf 2 Y ≤ S} :=
         ⟨hS'p, sup_le hRM ((pCoreOf_le 2 L).trans hLM),
-          fun y hy => r889_mem_normalizer_sup (hYnormR hy) (hMnormO (hYM hy)), le_sup_left⟩
+          fun y hy => mem_normalizer_sup_of_mem (hYnormR hy) (hMnormO (hYM hy)), le_sup_left⟩
       have hle : Nat.card ↥(pCoreOf 2 Y ⊔ pCoreOf 2 L) ≤ Nat.card ↥(pCoreOf 2 Y) :=
         hSmax _ hS'mem
       have heq : pCoreOf 2 Y = pCoreOf 2 Y ⊔ pCoreOf 2 L :=
@@ -153,7 +152,7 @@ theorem r889_of_parts {G : Type} [Group G] [Finite G]
       have hRTlt : pCoreOf 2 Y < S ⊓ normalizer (pCoreOf 2 Y : Set G) :=
         lt_of_le_of_ne hRT fun h => hxR (h ▸ ⟨hxS, hxN⟩)
       have hYnormT : Y ≤ normalizer ((S ⊓ normalizer (pCoreOf 2 Y : Set G) : Subgroup G) : Set G) :=
-        fun y hy => r889_mem_normalizer_inf (hYnormS hy) (Subgroup.le_normalizer (hYnormR hy))
+        fun y hy => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hYnormS hy) (Subgroup.le_normalizer (hYnormR hy))
       have hTM : S ⊓ normalizer (pCoreOf 2 Y : Set G) ≤ D.M := inf_le_left.trans hSM
       have hT0 : S ⊓ normalizer (pCoreOf 2 Y : Set G) ≠ ⊥ := fun h => hR0 (le_bot_iff.1 (h ▸ hRT))
       have hno : ∀ N'' : Subgroup G, rankThreeIsMaxTwoLocal N'' →
@@ -171,7 +170,7 @@ theorem r889_of_parts {G : Type} [Group G] [Finite G]
         have h2 := r889_card_lt_of_lt hRTlt
         have h3 := Subgroup.card_le_of_le hTO
         omega
-      obtain ⟨N'', hN'', hN''le⟩ := r889_exists_maxTwoLocal_ge hRloc
+      obtain ⟨N'', hN'', hN''le⟩ := RankThreeUC.Section12.NonTI.exists_max_above hRloc
       have hYsN : Y ⊔ (S ⊓ normalizer (pCoreOf 2 Y : Set G)) ≤ normalizer (pCoreOf 2 Y : Set G) :=
         sup_le hYnormR inf_le_right
       exact (hno N'' hN'' (hYsN.trans hN''le)) ▸ hN''le
@@ -182,7 +181,7 @@ theorem r889_of_parts {G : Type} [Group G] [Finite G]
   have hN₁norm : N₁ ≤ normalizer (pCoreOf 2 N₁ : Set G) := le_normalizer_pCoreOf 2 N₁
   have hV₁p : IsPGroup 2 (pCoreOf 2 N₁ ⊓ D.M : Subgroup G) := hU₁p.to_le inf_le_left
   have hYnormV₁ : Y ≤ normalizer ((pCoreOf 2 N₁ ⊓ D.M : Subgroup G) : Set G) :=
-    fun y hy => r889_mem_normalizer_inf (hN₁norm (hYN₁ hy)) (Subgroup.le_normalizer (hYM hy))
+    fun y hy => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hN₁norm (hYN₁ hy)) (Subgroup.le_normalizer (hYM hy))
   have hRnormV₁ : pCoreOf 2 Y ≤ normalizer ((pCoreOf 2 N₁ ⊓ D.M : Subgroup G) : Set G) :=
     hRY.trans hYnormV₁
   have hR₂p : IsPGroup 2 ↥(pCoreOf 2 Y ⊔ (pCoreOf 2 N₁ ⊓ D.M)) :=
@@ -193,7 +192,7 @@ theorem r889_of_parts {G : Type} [Group G] [Finite G]
     (Y := Y ⊔ (pCoreOf 2 N₁ ⊓ D.M)) (W := pCoreOf 2 Y ⊔ (pCoreOf 2 N₁ ⊓ D.M))
     (hKY.trans le_sup_left) (sup_le hYM inf_le_right) hR₂p hR₂0
     (sup_le (hRY.trans le_sup_left) le_sup_right)
-    (sup_le (fun y hy => r889_mem_normalizer_sup (hYnormR hy) (hYnormV₁ hy))
+    (sup_le (fun y hy => mem_normalizer_sup_of_mem (hYnormR hy) (hYnormV₁ hy))
       ((le_sup_right : pCoreOf 2 N₁ ⊓ D.M ≤ pCoreOf 2 Y ⊔ (pCoreOf 2 N₁ ⊓ D.M)).trans
         Subgroup.le_normalizer))
     (sup_le (hYKR.trans (sup_le_sup_left le_sup_left _)) (le_sup_right.trans le_sup_right))
@@ -215,7 +214,7 @@ theorem r889_of_parts {G : Type} [Group G] [Finite G]
         have h' : pCoreOf 2 N₁ ≤ pCoreOf 2 Y ⊔ pCoreOf 2 N₁ := le_sup_right
         rwa [← h] at h')
     obtain ⟨x, hxA, hxN, hxR⟩ := r889_exists_mem_normalizer_of_lt hAp hRA
-    obtain ⟨r, hr, u, hu, hru⟩ := r889_mem_sup_of_le_normalizer hRnormU₁ hxA
+    obtain ⟨r, hr, u, hu, hru⟩ := mem_sup_prod hRnormU₁ hxA
     have hu_norm : u ∈ normalizer (pCoreOf 2 Y : Set G) := by
       have hu' : u = r⁻¹ * x := by rw [← hru]; group
       rw [hu']

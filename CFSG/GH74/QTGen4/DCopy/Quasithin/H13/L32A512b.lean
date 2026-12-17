@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A513b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A53c
 public import CFSG.Quasithin.Vol2.Ch6Vocab
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -36,7 +38,7 @@ theorem pCoreOf_xT_eq_F4 (hO : pCoreOf 2 (xL L V₂ ⊔ T) = pCoreOf 2 (Y ⊔ T)
     · rw [hO]
       exact (Subgroup.le_normalizer).trans (normalizer_le_normalizer_pCoreOf 2 _)
   · refine le_pCoreOf_of_le_normalizer 2 ?_ ?_ (pCoreOf_isPGroup 2 _)
-    · exact (pCoreOf_two_le_of_isSylowTwoOf (C.isSylowTwoOf_T_F4 (K := hY T L V₂ Y)
+    · exact (F53Push.pCoreOf_le_of_sylow (C.isSylowTwoOf_T_F4 (K := hY T L V₂ Y)
         le_sup_right)).trans le_sup_right
     · exact hXH.trans ((Subgroup.le_normalizer).trans (normalizer_le_normalizer_pCoreOf 2 _))
 
@@ -50,7 +52,7 @@ theorem relIndex_pCoreOf_xT_F4
       Fintype.card_fin]
     rfl
   have h3 := U3.relIndex_eq_three_of_quot hXS3 hS
-  have hOS : pCoreOf 2 (xL L V₂ ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hS
+  have hOS : pCoreOf 2 (xL L V₂ ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hS
   have hm := Subgroup.relIndex_mul_relIndex (pCoreOf 2 (xL L V₂ ⊔ T)) T (xL L V₂ ⊔ T) hOS hS.1
   rw [h6, h3] at hm
   omega
@@ -104,7 +106,7 @@ theorem inf_T_eq_F4 (hXS3 : quasithinO2QuotientIso (xL L V₂ ⊔ T) (Equiv.Perm
   have hQX := C.pCoreOf_xT_eq_F4 hO
   have hQT : pCoreOf 2 (hY T L V₂ Y) ≤ T := by
     rw [← hQX]
-    exact pCoreOf_two_le_of_isSylowTwoOf (C.isSylowTwoOf_T_F4 (K := xL L V₂ ⊔ T) le_sup_right)
+    exact F53Push.pCoreOf_le_of_sylow (C.isSylowTwoOf_T_F4 (K := xL L V₂ ⊔ T) le_sup_right)
   have hQC : pCoreOf 2 (hY T L V₂ Y) ≤ Subgroup.centralizer (vH T L V V₂ Y : Set G) := by
     intro q hq
     rw [Subgroup.mem_centralizer_iff]
@@ -152,15 +154,15 @@ theorem card_le_four_mul_F4 (hQ : pCoreOf 2 (hY T L V₂ Y) ≠ ⊥) {A : Subgro
   have hWe := (C.vH_le_center_F4 hQ).2
   have hWZ := (C.vH_le_center_F4 hQ).1
   have hWT : W ≤ T := fun w hw =>
-    (pCoreOf_two_le_of_isSylowTwoOf (C.isSylowTwoOf_T_F4 (K := hY T L V₂ Y) le_sup_right))
+    (F53Push.pCoreOf_le_of_sylow (C.isSylowTwoOf_T_F4 (K := hY T L V₂ Y) le_sup_right))
       (hWZ hw).1
   have hcomm : ∀ a ∈ A₀, ∀ w ∈ W, a * w = w * a := fun a ha w hw =>
     (Subgroup.mem_centralizer_iff.mp ha.2 w hw).symm
-  have hA₀e : IsElemAbelian 2 A₀ := B2F.isElemAbelian_mono inf_le_left hA
+  have hA₀e : IsElemAbelian 2 A₀ := Fan86.Sigma3.elem_mono inf_le_left hA
   have hBe : IsElemAbelian 2 (A₀ ⊔ W) := B2F.isElemAbelian_sup_of_commute hA₀e hWe hcomm
   have hBT : A₀ ⊔ W ≤ T := sup_le (inf_le_left.trans hAT) hWT
   have hcard := hmax _ hBT hBe
-  have e1 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have e1 := card_sup_mul_card_inf_of_comm hcomm
   have e2 := Subgroup.relIndex_mul_card (H := A₀) (K := A)
   rw [inf_eq_left.mpr (inf_le_left : A₀ ≤ A), hA2] at e2
   have hle : A₀ ⊓ W ≤ W ⊓ Subgroup.centralizer (A : Set G) := by

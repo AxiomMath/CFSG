@@ -12,6 +12,9 @@ import CFSG.GroupTheory.E3Params
 import CFSG.Blueprint.LieModelAPI
 public import CFSG.LieType.Universal.SymplecticExtras.Matrices
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -129,11 +132,6 @@ private theorem w135c2_spField_rank_le {W : Type} [CommGroup W] [Finite W] {t x 
     _ = 2 * E3.mQuot ⊤ (fixV (Subgroup.zpowers t)) := by
         rw [two_mul, CFSG.GroupTheory.mQuot_top_eq_rkIdx]
 
-private theorem w135c2_spField_mul_self {G : Type} [Group G] {t : G} (h : orderOf t = 2) :
-    t * t = 1 := by
-  have h1 := pow_orderOf_eq_one t
-  rwa [h, pow_two] at h1
-
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (fieldSp) in
 theorem w135c2_sp_exists_fieldSp_of_not_mem
     {W : Type} [CommGroup W]
@@ -145,7 +143,7 @@ theorem w135c2_sp_exists_fieldSp_of_not_mem
         ∀ y, t * ((e y : ↥L) : MulAut W) * t⁻¹ = ((e (fieldSp n F σ y) : ↥L) : MulAut W) := by
   classical
   have hZ : Subgroup.center ↥L = ⊥ := w135c2_center_eq_bot_of_lieModel_psp hctx hlie
-  have hL' : LieModel ↥L .PSp n 2 f := LieModel.of_quotient_center hZ hlie
+  have hL' : LieModel ↥L .PSp n 2 f := GH74.E2.lieModel_of_center_bot hZ hlie
   obtain ⟨F, instF, instFin, hF, ⟨e₀⟩⟩ := w135c2_nonempty_equiv_statedSp_of_lieModel_psp hL'
   let hField : Field F := instF
   let hFinite : Finite F := instFin
@@ -156,7 +154,7 @@ theorem w135c2_sp_exists_fieldSp_of_not_mem
   have hLY : L ≤ Y := hctx.2.2.1
   have htN : t ∈ Subgroup.normalizer (L : Set (MulAut W)) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLY).mp (w135_normal_of_ctx hctx) htY
-  have htt : t * t = 1 := w135c2_spField_mul_self ht2
+  have htt : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht2
   let α : MulAut (StatedSp n F) :=
     CFSG.SeitzReduction.F4Pilot.normalizerMulAut e₀.symm ⟨t, htN⟩
   have hα2 : α * α = 1 := by
@@ -199,7 +197,7 @@ theorem w135c2_sp_outer_le_two_mul
   let hFact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let hCharP : CharP F 2 :=
     charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card]; exact hF)
-  have htt : t * t = 1 := w135c2_spField_mul_self ht2
+  have htt : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht2
   obtain ⟨c, hc⟩ := w135c2_spField_exists_apply_ne hσ
   have hd : (-(σ c) + c : F) ≠ 0 := by
     have hd' : (-(σ c) + c : F) = c - σ c := by rw [sub_eq_add_neg, add_comm]

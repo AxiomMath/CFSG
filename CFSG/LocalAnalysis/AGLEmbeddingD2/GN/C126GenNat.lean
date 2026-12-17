@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenFam
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenIndep
 public import CFSG.Quasithin.Background.C126NatDMin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -131,7 +132,7 @@ theorem iSup_le_normalizer {L : Subgroup (MulAut (IntMod V hV))} (hL : L ∈ I) 
   by_cases h : L' = L
   · rw [h]
     exact Subgroup.le_normalizer
-  · exact le_normalizer_of_commuting (c.comm L hL L' hL' (Ne.symm h))
+  · exact LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (c.comm L hL L' hL' (Ne.symm h))
 
 include c in
 theorem le_normalizer_star {X : Subgroup (MulAut (IntMod V hV))} (hX : X ≤ ⨆ L ∈ I, L)

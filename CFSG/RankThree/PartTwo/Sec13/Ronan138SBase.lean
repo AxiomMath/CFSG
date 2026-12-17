@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Ronan138SKSetup
 import CFSG.RankThree.PartTwo.Sec13.Ronan138SSN
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -60,7 +62,7 @@ theorem hcL : c ∉ L := by
   have hL := hD.mem_thetaComponentsAt
   have hq2 := two_lt_of_mulEquiv (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL) hKf hq φ
   exact Sec13.not_mem_of_center_eq_bot hD
-    (Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hKf hq hq2))
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hKf hq hq2))
 
 theorem hdc : ⁅x, y⁆ ∉ Subgroup.zpowers c := by
   intro hdc

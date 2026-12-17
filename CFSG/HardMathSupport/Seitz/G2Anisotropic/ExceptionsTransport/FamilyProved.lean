@@ -12,6 +12,6 @@ namespace CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport
 
 theorem seitzExcAnisotropicG2ThreePlus_proved : SeitzExcAnisotropicG2ThreePlus :=
   seitzExcAnisotropicG2ThreePlus_of_normalForm
-    CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.g2SylowPairNormalForm_of_instances
+    CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.g2SylowPairNormalForm
 
 end CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K148Aut
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K148Quo
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148Inn
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148Vocab
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,13 +17,6 @@ open Matrix
 
 variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 variable {ρ : Representation (ZMod 2) G V}
-
-theorem elemAb_facts {B : Subgroup G} (hB : CFSG.IsElementaryAbelian 2 ↥B) :
-    (∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b) ∧ ∀ b ∈ B, b * b = 1 := by
-  obtain ⟨hc, hp⟩ := (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 B).1 hB
-  refine ⟨fun b hb b' hb' => congrArg Subtype.val (hc.is_comm.comm ⟨b, hb⟩ ⟨b', hb'⟩), fun b hb => ?_⟩
-  rw [← pow_two]
-  exact hp b hb
 
 theorem isInvariant_sup_mod {H : Subgroup G} {W₁ W₂ : Submodule (ZMod 2) V} (h₁ : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ H W₁)
     (h₂ : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ H W₂) : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ H (W₁ ⊔ W₂) := by
@@ -153,7 +147,7 @@ theorem factor_lemma [Finite G] [Finite V]
   classical
   have : IsSimpleGroup (antiSp K) := isSimpleGroup_antiSp_of_four_le (four_le_card hn hK)
   have : IsSimpleGroup ↥L := e.isSimpleGroup
-  obtain ⟨hBc, hB2⟩ := elemAb_facts hBe
+  obtain ⟨hBc, hB2⟩ := GH74.GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hBe
   have hLB : L ≤ L ⊔ B := le_sup_left
   have hBLB : B ≤ L ⊔ B := le_sup_right
   have hYL : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ L Y := fun l hl => hY l (hLB hl)

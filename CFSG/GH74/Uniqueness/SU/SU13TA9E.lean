@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU13TA3E
 public import CFSG.GH74.Uniqueness.SU.SU13TA9PermE
 public import CFSG.GH74.Uniqueness.SU.SU13TA9F
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,13 +47,13 @@ theorem exists_Es (hπ : TwoCover π) (c : Cfg π) {z : H} (hz : z ∈ π.ker) (
     have hec : π c.s₁ ∈ E.map π := by rw [hEmap, c.π_s₁]; exact ec_mem_Ebar
     obtain ⟨y, hyE, hy⟩ := hec
     have : y = c.s₁ := hπ.eq_of_odd_orderOf_of_map_eq
-      (TwoCover.odd_orderOf_of_mem_isPGroup_three hE3' hyE) (odd_orderOf_s₁ c) hy
+      (odd_orderOf_of_mem_isPGroup_three hE3' hyE) (odd_orderOf_s₁ c) hy
     rw [← this]
     exact hyE
   ·
     intro a ha b hb
     have hab : Commute (π a) (π b) := Ebar_comm _ (hmapE a ha) _ (hmapE b hb)
-    exact (hπ.commute_of_odd_orderOf (TwoCover.odd_orderOf_of_mem_isPGroup_three hE3' hb) hab).eq
+    exact (hπ.commute_of_odd_orderOf (odd_orderOf_of_mem_isPGroup_three hE3' hb) hab).eq
   ·
     intro R _ hR hEsR
     have hdvd : Nat.card R ∣ Nat.card H := Subgroup.card_subgroup_dvd_card R
@@ -105,7 +106,7 @@ theorem exists_Es (hπ : TwoCover π) (c : Cfg π) {z : H} (hz : z ∈ π.ker) (
       · rw [hk]; exact zpow_zero z
       · rw [hk] at hxE
         have hzE : z ∈ E := by simpa using hxE
-        have := TwoCover.odd_orderOf_of_mem_isPGroup_three hE3' hzE
+        have := odd_orderOf_of_mem_isPGroup_three hE3' hzE
         rw [orderOf_eq_prime (hp := ⟨Nat.prime_two⟩) hz2 hz1] at this
         exact absurd this (by decide)
     have hcomm : ∀ x ∈ E, ∀ y ∈ zpowers z, Commute x y := by

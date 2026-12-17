@@ -61,7 +61,7 @@ theorem recipeActorModelEquiv_conj_recipeMatrix (a : A) (j : J) :
     exact hr.symm
   have hm := congrArg (fun z : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) =>
     baseChangeGL (τ := Tag.E6) (algebraMap K Ω) z.1) hc
-  rw [baseChange_rgrpConjAut] at hm
+  rw [E6ThreeModel.baseChange_rgrpConjAut] at hm
   exact hm
 
 end CFSG.StandardType.E4bActorSeed

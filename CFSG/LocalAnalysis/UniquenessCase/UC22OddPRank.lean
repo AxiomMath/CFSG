@@ -46,3 +46,18 @@ theorem two_le_pRank_three_of_isSU3 {X : Type} [Group X] [Finite X] {n : ℕ}
       (S := X ⧸ Subgroup.center X) hn hSCM)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16fh_pRank_le_one_of_isL2 {X : Type} [Group X] [Finite X]
+    {H : Subgroup X} {f q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (h : IsL2 ↥H f) :
+    CFSG.Open.pRank q H ≤ 1 := by
+  rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup H]
+  exact pRank_le_one_of_isL2_or_isSz (Or.inl h) hq hq2
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.PK.F42Mat
 public import CFSG.Certificates.Kernel.Misc.F42Defs
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -130,10 +131,6 @@ private theorem getD_roots (hR : R = RL.map (List.map fun n : ℕ => (n : ℤ) -
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
   cases RL[k]? <;> rfl
 
-private theorem getD_of_lt {α : Type} (l : List α) (i : ℕ) (d : α) (h : i < l.length) :
-    l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
-
 private theorem rootAtG_eq (hR : R = RL.map (List.map fun n : ℕ => (n : ℤ) - 32)) (k : ℕ)
     (t : Fin Tag.F4.rank) :
     rootAtG R k t = (((RL.getD k []).getD t.val 32 : ℕ) : ℤ) - 32 := by
@@ -151,7 +148,7 @@ theorem rootAtG_bound (h : rootsK RL RC = true)
   rw [rootAtG_eq hR]
   have ht : t.val < (RL.getD k []).length := by rw [hlen]; exact t.isLt
   have hmem : (RL.getD k []).getD t.val 32 ∈ RL.getD k [] := by
-    rw [getD_of_lt _ _ _ ht]
+    rw [KC.M24G.getD_of_lt _ _ _ ht]
     exact List.getElem_mem ht
   have := hbnd _ hmem
   omega
@@ -169,7 +166,7 @@ theorem roots_ofFn (h : rootsK RL RC = true)
     have h3 : i < (RL.getD k []).length := by simpa using h2
     rw [List.getElem_ofFn, List.getElem_map]
     show _ = _
-    rw [rootAtG_eq hR, getD_of_lt _ _ _ h3]
+    rw [rootAtG_eq hR, KC.M24G.getD_of_lt _ _ _ h3]
 
 theorem rootsK_code (h : rootsK RL RC = true)
     (hR : R = RL.map (List.map fun n : ℕ => (n : ℤ) - 32)) {k : ℕ} (hk : k < 48) :

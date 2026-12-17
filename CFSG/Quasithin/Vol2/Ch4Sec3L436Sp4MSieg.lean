@@ -23,7 +23,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Statements
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
@@ -67,6 +66,9 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -200,15 +202,6 @@ theorem toBlocks₁₁_spLevi_one (A : Matrix.SpecialLinearGroup (Fin 2) F) :
   rw [spMat_leviSp_one]
   simp
 
-omit [Finite F] in
-theorem sq_ne_one_of_ne_one {s : F} (hs : s ≠ 1) : s ^ 2 ≠ 1 := fun h =>
-  hs (CharTwo.sq_injective (h.trans (one_pow 2).symm))
-
-omit [Finite F] [CharP F 2] in
-theorem eq_zero_of_mul_eq {w c : F} (hw : w ≠ 1) (h : w * c = c) : c = 0 := by
-  by_contra hc
-  exact hw (mul_right_cancel₀ hc (h.trans (one_mul c).symm))
-
 theorem sp4C_eq (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
     L436.sp4C (Q2 F 1) (pCoreOf 2 (perfectCore (Q2 F 1))) = XAB F := by
   have hK4 := NQCat.exists_finset_card_four_of_card hn hF
@@ -216,7 +209,7 @@ theorem sp4C_eq (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
   · intro g hg
     obtain ⟨hgR, hgC⟩ := hg
     obtain ⟨C, hC, rfl⟩ := exists_rad1_of_mem_R1 hn hF hgR
-    obtain ⟨s, hs1⟩ := NQCat.exists_unit_ne_one hK4
+    obtain ⟨s, hs1⟩ := exists_unit_ne_one hK4
     have hcomm := Subgroup.mem_centralizer_iff.mp hgC _ (spLevi_dg2_mem_L1 hn hF s)
     have hconj : spLevi 1 (NQCat.dg2 s) * rad1 C * (spLevi 1 (NQCat.dg2 s))⁻¹ = rad1 C := by
       rw [hcomm, mul_inv_cancel_right]
@@ -232,9 +225,9 @@ theorem sp4C_eq (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
       ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul, add_zero, zero_add]
       at h00 h11
     have hc00 : C 0 0 = 0 :=
-      eq_zero_of_mul_eq (sq_ne_one_of_ne_one hs1) h00
+      LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one (sq_ne_one_of_ne_one hs1) h00
     have hc11 : C 1 1 = 0 :=
-      eq_zero_of_mul_eq (sq_ne_one_of_ne_one (NQCat.units_inv_ne_one hs1)) h11
+      LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one (sq_ne_one_of_ne_one (NQCat.units_inv_ne_one hs1)) h11
     rw [rad1, hc00, hc11, xC_zero, xB_zero, one_mul, mul_one]
     exact xAB_mem_XAB _
   · rintro _ ⟨b, rfl⟩
@@ -323,7 +316,7 @@ theorem sp4Z_eq (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
     simp
     ring
   · rintro _ ⟨t, rfl⟩
-    obtain ⟨s, hs1⟩ := NQCat.exists_unit_ne_one hK4
+    obtain ⟨s, hs1⟩ := exists_unit_ne_one hK4
     have hd : spLevi 1 (NQCat.dg2 s) ∈
         perfectCore (Q2 F 1) ⊓ Subgroup.normalizer (unipotent 2 F : Set (StatedSp 2 F)) := by
       refine ⟨spLevi_dg2_mem_L1 hn hF s, ?_⟩
@@ -363,7 +356,7 @@ theorem frobSL_surjective : Function.Surjective (frobSL (F := F)) := by
   rw [coe_frobSL, specialLinearGroupEquivStatedSL_coe]
   ext i k
   simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
-  rw [← frobenius_def, RingEquiv.coe_toRingHom, frobenius_apply_frobeniusEquiv_symm]
+  rw [← frobenius_def, RingHom.coe_coe, frobenius_apply_frobeniusEquiv_symm]
 
 @[expose] noncomputable def beta1 (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
     ↥(pCoreOf 2 (perfectCore (Q2 F 1))) →* Multiplicative (Fin 2 → F) where

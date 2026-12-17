@@ -37,7 +37,7 @@ theorem sec5c3qma_cent_of_const (hS : Asc82SchurU43) {G : Type} [Group G] [Finit
     rw [← MonoidHom.ker_eq_bot_iff, hφ.ker_eq, hker]
   have hsurj : Function.Surjective φc := hφ.surjective
   have : Finite (OGroup Q) := sec5c_finite_ogroup
-  have hzL : z ∈ L := sec5c_mem_of_isI4PlusIn c.pocket
+  have hzL : z ∈ L := IsI4PlusIn.mem c.pocket
   obtain ⟨ζ, hζ4, hζz⟩ := hm.z_mem
   have hζL : φ ζ ∈ L := hζz ▸ hzL
   have hev : IsEvenVec ζ := (hm.mem_L ζ).mp hζL

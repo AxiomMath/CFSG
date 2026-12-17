@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.GLBCoreNormalizer
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -61,28 +62,12 @@ theorem glbCore_eq_normalizer_of_ti (hp : p.Prime) {T : Subgroup K} (hdvd : p �
   have hq' : g * (q : K) * g⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.1 hg q).1 q.2
   exact hti q (hQT q.2) (fun h => hq (Subtype.ext h)) g (hQT hq')
 
-omit [Finite K] in
-theorem conj_injective_of_center_trivial (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  intro g h hgh
-  have hc : g⁻¹ * h ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have key : h * x * h⁻¹ = g * x * g⁻¹ := by
-      have := DFunLike.congr_fun hgh x
-      simpa [MulAut.conj_apply] using this.symm
-    calc x * (g⁻¹ * h) = g⁻¹ * (g * x * g⁻¹) * h := by group
-      _ = g⁻¹ * (h * x * h⁻¹) * h := by rw [key]
-      _ = g⁻¹ * h * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact inv_mul_eq_one.1 hc
-
 theorem SmallRankOneData.centralizer_le {T : Sylow p K} (D : SmallRankOneData p K T) {g : K}
     (hg : ∀ t ∈ (T : Subgroup K), g * t = t * g) : g ∈ (T : Subgroup K) := by
   obtain ⟨u, hu, hgu⟩ := D.inner (MulAut.conj g) fun t ht => by
     rw [MulAut.conj_apply, hg t ht]
     group
-  have := conj_injective_of_center_trivial D.center hgu
+  have := conj_inj_of_center_bot D.center hgu
   rwa [this]
 
 theorem kFactUPrime_of_data (hp : p.Prime) (hD : ∀ T : Sylow p K, SmallRankOneData p K T) :
@@ -314,7 +299,7 @@ theorem pInner_of_card_dvd (hp : p.Prime) (T : Sylow p K) (hZ : Subgroup.center 
       Nat.card S ∣ Nat.card (T : Subgroup K) * m) :
     ∀ Y : Subgroup (MulAut K), IsPGroup p Y → Y ≤ (MulAut.conj : K →* MulAut K).range := by
   have : Fact p.Prime := ⟨hp⟩
-  have hinj := conj_injective_of_center_trivial hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hnorm : ((MulAut.conj : K →* MulAut K).range).Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner_normal K
   set P₀ : Subgroup (MulAut K) := (T : Subgroup K).map (MulAut.conj : K →* MulAut K) with hP₀
@@ -355,7 +340,7 @@ theorem pLe_of_pInner (hp : p.Prime) (T : Sylow p K) (hZ : Subgroup.center K = �
       MulAut.conj b * α * (MulAut.conj b)⁻¹ ∈ Y) :
     ∀ α ∈ Y, ∃ u ∈ (T : Subgroup K), α = MulAut.conj u := by
   have : Fact p.Prime := ⟨hp⟩
-  have hinj := conj_injective_of_center_trivial hZ
+  have hinj := conj_inj_of_center_bot hZ
   set C : Subgroup K := Y.comap (MulAut.conj : K →* MulAut K) with hC
   have hCp : IsPGroup p C := by
     intro c

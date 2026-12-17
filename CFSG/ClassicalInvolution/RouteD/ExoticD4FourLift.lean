@@ -122,27 +122,6 @@ theorem elem_central_of_lift {w : G} {D : LieSystemData p f (locQuot Ω w) (locF
   exact (Subgroup.mem_centralizer_iff.mp hcent r hr).symm
 
 omit [Finite G] in
-theorem mul_self_of_isClassicalMember {L : Subgroup G} {z₀ : G} (h : IsClassicalMember p f L z₀) :
-    z₀ * z₀ = 1 := by
-  have h3 : z₀ ^ 2 = 1 := by
-    rw [← h.orderOf_eq_two]
-    exact pow_orderOf_eq_one _
-  simpa [pow_two] using h3
-
-theorem eq_one_of_mem_oddCore_of_sq {Y : Type} [Group Y] [Finite Y] {g : Y}
-    (hg : g ∈ classicalInvolutionOddCore Y) (h : g * g = 1) : g = 1 := by
-  have hord : orderOf (⟨g, hg⟩ : classicalInvolutionOddCore Y) = 1 := by
-    have h2 : orderOf (⟨g, hg⟩ : classicalInvolutionOddCore Y) ∣ 2 :=
-      orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa [pow_two] using h))
-    have h3 := orderOf_dvd_natCard (⟨g, hg⟩ : classicalInvolutionOddCore Y)
-    rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h4 | h4
-    · exact h4
-    · rw [h4] at h3
-      exact absurd (even_iff_two_dvd.mpr h3)
-        (Nat.not_even_iff_odd.mpr (CFSG.ComponentClassification.OddCore.odd_card _))
-  exact congrArg Subtype.val (orderOf_eq_one_iff.mp hord)
-
-omit [Finite G] in
 theorem le_iSup_of_model_generates (hΩ : InClass p f Ω) {w : G} (hP1 : LocalOddCentral Ω {w})
     {D : LieSystemData p f (locQuot Ω w) (locFamily Ω w)} {i : Fin D.card} {ι : Type}
     (T : ι → Subgroup G)
@@ -350,7 +329,7 @@ theorem exists_lift_data (hnab : ∃ x y : G, x * y ≠ y * x) (S : RouteDSetup 
         group
       rw [h2] at h1
       exact mul_eq_one_iff_eq_inv.mpr h1
-    have := eq_one_of_mem_oddCore_of_sq hO hsq
+    have := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq hO hsq
     exact congrArg Subtype.val this
   refine ⟨Ta, Tb, ya, yb, P, x', hTa𝒯.1, hTb𝒯.1, hTa𝒯.2, hTb𝒯.2, hTaN, hTbN, hTab, hyaT,
     hybT, hsqya, hsqyb, ?_, ?_, hne1, hPcorr.1.1, hx'P, hPcomm, hT4, hTne⟩

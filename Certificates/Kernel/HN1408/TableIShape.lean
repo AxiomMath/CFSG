@@ -5,6 +5,9 @@ public import Certificates.Kernel.HN1408.TableIGlue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeA8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableISpec
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.CheckSpec
 
 public section
 
@@ -36,17 +39,10 @@ theorem closure_mapsTo {α : Type*} [Fintype α] [DecidableEq α] {T : Set (Equi
     exact fun g hg => h g hg
   exact fun g hg => hle hg
 
-theorem ap_val {T : Table} {g : Equiv.Perm (Fin 1408)} (hT : Rep 1408 T g) (p : Fin 1408) :
-    ap T p.val = (g p).val := by
-  rw [hT p.val p.2, idx_of_lt g p.2, Equiv.Perm.smul_def]
-
-theorem repW {w : List Nat} (hw : lettersOK w = true) : Rep 1408 (tabW w) (elemW w) :=
-  rep_elemW_of_gensOK gensOK_true (wordOK_of hw)
-
 theorem pt_val {w : List Nat} (hw : lettersOK w = true) (p : Fin 1408) :
     pt (WK w) p.val = (elemW w p).val := by
   rw [← ap_eq (tabW_eq hw).2 p.2, ← (tabW_eq hw).1]
-  exact ap_val (repW hw) p
+  exact EvenSporadicStandard.HNRecog.ap_eq_val (repW hw) p
 
 @[expose] noncomputable def orbSet : Finset (Fin 1408) :=
   Finset.univ.filter fun x => inOrbS2 x.val = true
@@ -75,7 +71,7 @@ theorem t2_parts :
   obtain ⟨t1, t3, t5, t7, t9, t10⟩ := t
   refine ⟨fun j hj => ?_, t3, t5, ?_, ?_, ?_⟩
   · have h := allN_spec t1 j hj
-    simp only [strictB_app, bAnd_iff] at h
+    simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
     exact h
   · cases e : inOrbS2 (pt (WK wordA) 3)
     · rfl
@@ -109,17 +105,14 @@ theorem not_mem_S {w : List Nat} (hw : lettersOK w = true) (h : inOrbS2 (pt (WK 
   rw [this] at h
   cases h
 
-theorem rA : Rep 1408 (tabW wordA) elemA := repW (by decide)
-theorem rB : Rep 1408 (tabW wordB) elemB := repW (by decide)
-
 theorem basic_ab : orderOf elemA = 2 ∧ orderOf elemB = 2 ∧ (∀ g ∈ P1408, elemA * g = g * elemA) ∧
     elemA ∈ blocks1408 ∧ elemB ∉ blocks1408 := by
   have h := twoHSBasicOK_of
   simp only [twoHSBasicOK, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨-, hA⟩, -⟩, hB⟩, -⟩, hc⟩, hbA⟩, -⟩, -⟩, hsB⟩, -⟩ := h
-  refine ⟨orderOf_eq_two_of_involOK (by norm_num) rA hA,
-    orderOf_eq_two_of_involOK (by norm_num) rB hB, ?_,
-    mem_blocks1408_of_preservesHalves rA hbA, not_mem_blocks1408_of_swapsZero rB hsB⟩
+  refine ⟨orderOf_eq_two_of_involOK (by norm_num) CFSG.EvenSporadicStandard.HNRecog.rep_elemA hA,
+    orderOf_eq_two_of_involOK (by norm_num) CFSG.EvenSporadicStandard.HNRecog.rep_elemB hB, ?_,
+    mem_blocks1408_of_preservesHalves CFSG.EvenSporadicStandard.HNRecog.rep_elemA hbA, not_mem_blocks1408_of_swapsZero CFSG.EvenSporadicStandard.HNRecog.rep_elemB hsB⟩
   intro g hg
   rw [← genOf_h1408Gens] at hg
   have hgen : ∀ x ∈ h1408Gens, elemA * tp 1408 x = tp 1408 x * elemA := by
@@ -128,7 +121,7 @@ theorem basic_ab : orderOf elemA = 2 ∧ orderOf elemB = 2 ∧ (∀ g ∈ P1408,
       have h := List.all_eq_true.1 gens_all x hx
       simp only [Bool.and_eq_true] at h
       exact h.1
-    exact (commTT_iff rA (rep_tp hp)).1 (hc x hx)
+    exact (commTT_iff CFSG.EvenSporadicStandard.HNRecog.rep_elemA (rep_tp hp)).1 (hc x hx)
   induction hg using Subgroup.closure_induction with
   | mem y hy =>
     obtain ⟨x, hx, rfl⟩ := hy
@@ -166,8 +159,8 @@ theorem tableI2_shape_of
   obtain ⟨hoA, hoB, hcA, hbA, hbB⟩ := basic_ab
   obtain ⟨φ, -, hrange, hker⟩ := blkData_spec dat2
   have hg : gensOK = true := gensOK_of_blkDataOK dat2
-  have ha2 : elemA * elemA = 1 := mul_self_eq_one_of_orderOf_eq_two hoA
-  have hb2 : elemB * elemB = 1 := mul_self_eq_one_of_orderOf_eq_two hoB
+  have ha2 : elemA * elemA = 1 := mul_self_of_orderOf_eq_two hoA
+  have hb2 : elemB * elemB = 1 := mul_self_of_orderOf_eq_two hoB
   have hab : elemA * elemB = elemB * elemA := hcA _ elemB_mem
   have hSX : closure (elemW '' {w | w ∈ sWords2}) ≤ closure (elemW '' {w | w ∈ blkData2.gens}) := by
     rw [hXeq, closure_le]
@@ -180,7 +173,7 @@ theorem tableI2_shape_of
     have hc := (hst j hj).1
     rw [← commTT_eq (tabW_eq (hl2 _ hw)).2 (tabW_eq (wd := wordB) (by decide)).2,
       ← (tabW_eq (hl2 _ hw)).1, ← (tabW_eq (wd := wordB) (by decide)).1] at hc
-    exact ((commTT_iff (repW (hl2 _ hw)) rB).1 hc).symm
+    exact ((commTT_iff (repW (hl2 _ hw)) CFSG.EvenSporadicStandard.HNRecog.rep_elemB).1 hc).symm
   have hVX : closure ({elemA, elemB} : Set (Equiv.Perm (Fin 1408))) ≤
       closure (elemW '' {w | w ∈ blkData2.gens}) := by
     rw [hXeq, closure_le]
@@ -201,7 +194,7 @@ theorem tableI2_shape_of
     rw [hXeq] at hx
     have hxP : x ∈ P1408 := (Subgroup.mem_inf.1 hx).1
     have hxC := mem_centralizer_iff.1 (Subgroup.mem_inf.1 hx).2 elemB rfl
-    rcases (TwoHSData.mem_closure_pair_iff ha2 hb2 hab).1 hv with rfl | rfl | rfl | rfl
+    rcases (mem_four_iff ha2 hb2 hab).1 hv with rfl | rfl | rfl | rfl
     · simp
     · exact (hcA x hxP).symm
     · exact hxC.symm
@@ -222,10 +215,10 @@ theorem tableI2_shape_of
       rw [blk2, (tabW_eq (wd := wordB) (by decide)).1, blkTrivOK_eq (tabW_eq (wd := wordB) (by decide)).2]
       exact ht5
     rintro t (rfl | ht)
-    · exact fun p => blkTrivOK_spec rA eA p
+    · exact fun p => blkTrivOK_spec CFSG.EvenSporadicStandard.HNRecog.rep_elemA eA p
     · rw [Set.mem_singleton_iff] at ht
       subst ht
-      exact fun p => blkTrivOK_spec rB eB p
+      exact fun p => blkTrivOK_spec CFSG.EvenSporadicStandard.HNRecog.rep_elemB eB p
   have hVker : ∀ (v : Equiv.Perm (Fin 1408))
       (h : v ∈ closure ({elemA, elemB} : Set (Equiv.Perm (Fin 1408)))), φ ⟨v, hVX h⟩ = 1 :=
     fun v h => (hker ⟨v, hVX h⟩).2 (blkTriv_closure_set hfixV v h)
@@ -235,7 +228,7 @@ theorem tableI2_shape_of
   have hSV : ∀ s ∈ closure (elemW '' {w | w ∈ sWords2}),
       s ∈ closure ({elemA, elemB} : Set (Equiv.Perm (Fin 1408))) → s = 1 := by
     intro s hs hv
-    rcases (TwoHSData.mem_closure_pair_iff ha2 hb2 hab).1 hv with rfl | rfl | rfl | rfl
+    rcases (mem_four_iff ha2 hb2 hab).1 hv with rfl | rfl | rfl | rfl
     · rfl
     · exact absurd hs (not_mem_S (by decide) hnA)
     · exact absurd hs (not_mem_S (by decide) hnB)

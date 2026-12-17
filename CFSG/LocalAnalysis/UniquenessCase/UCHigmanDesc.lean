@@ -223,7 +223,7 @@ theorem descent_natural [Finite K] {n : ℕ} (hn : Nat.card K = 2 ^ n)
   have hmat : R d * R d + R d + 1 = 0 := by
     refine (LinearEquiv.map_eq_zero_iff (Matrix.toLin' (R := ZMod 2) (n := Fin m)
       (m := Fin m))).1 (LinearMap.ext fun x => ?_)
-    simp only [Matrix.toLin'_apply, Matrix.add_mulVec, Matrix.one_mulVec, ← Matrix.mulVec_mulVec,
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.add_mulVec, Matrix.one_mulVec, ← Matrix.mulVec_mulVec,
       LinearMap.zero_apply]
     exact hx x
   have hmatk : (R d).map ι * (R d).map ι + (R d).map ι + 1 = 0 := by

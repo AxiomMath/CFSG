@@ -45,8 +45,8 @@ theorem card_sq_fixed_modEq (hγ7 : γ ^ 7 = 1) (hγT : γ ∈ Nor T) :
     ext u
     rw [hσn, hγ7]
     simp
-  have hcm := Equiv.Perm.card_compl_support_modEq (p := 7) (n := 1) (σ := σ) (by simpa using hσ)
-  have hsup : σ.supportᶜ.card = Nat.card {v : G // v ∈ T ⊓ Cen γ ∧ v ^ 2 = 1} := by
+  have hcm := Equiv.Perm.card_compl_supportFinset_modEq (p := 7) (n := 1) (σ := σ) (by simpa using hσ)
+  have hsup : σ.supportFinsetᶜ.card = Nat.card {v : G // v ∈ T ⊓ Cen γ ∧ v ^ 2 = 1} := by
     have hcard : Nat.card {v : G // v ∈ T ⊓ Cen γ ∧ v ^ 2 = 1} =
         Nat.card {u : {u : G // u ∈ T ∧ u ^ 2 = 1} // σ u = u} :=
       Nat.card_congr
@@ -64,7 +64,7 @@ theorem card_sq_fixed_modEq (hγ7 : γ ^ 7 = 1) (hγT : γ ∈ Nor T) :
     rw [hcard, Nat.card_eq_fintype_card, Fintype.card_subtype]
     congr 1
     ext u
-    simp [Equiv.Perm.mem_support]
+    simp [Equiv.Perm.mem_supportFinset_iff]
   rw [hsup, ← Nat.card_eq_fintype_card] at hcm
   exact hcm.symm
 

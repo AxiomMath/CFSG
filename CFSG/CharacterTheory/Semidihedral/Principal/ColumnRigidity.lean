@@ -43,6 +43,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Ring.Int.Parity
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Shared.Mathlib.Tactic.NormNum.Eq
 
 public section
 
@@ -53,25 +56,6 @@ open Finset
 variable {ι : Type*} [DecidableEq ι]
 
 namespace ColumnRigidity
-
-theorem one_le_mul_self_of_odd {u : ℤ} (hu : Odd u) : 1 ≤ u * u := by
-  have hne : u ≠ 0 := by
-    rintro rfl
-    simp at hu
-  have := mul_self_pos.mpr hne
-  omega
-
-theorem eq_one_or_neg_one_of_odd {u : ℤ} (hu : Odd u) (h : u * u < 9) : u = 1 ∨ u = -1 := by
-  obtain ⟨m, rfl⟩ := hu
-  have h1 : -2 < m := by nlinarith
-  have h2 : m < 1 := by nlinarith
-  omega
-
-theorem sign_mul_self {δ : ℤ} (hδ : δ = 1 ∨ δ = -1) : δ * δ = 1 := by
-  rcases hδ with rfl | rfl <;> norm_num
-
-theorem sign_ne_zero {δ : ℤ} (hδ : δ = 1 ∨ δ = -1) : δ ≠ 0 := by
-  rcases hδ with rfl | rfl <;> norm_num
 
 theorem norm_eight_shape {B : Finset ι} {U : ι → ℤ} {x₀ x₁ x₂ x₃ : ι}
     (hx₀ : x₀ ∈ B) (hx₁ : x₁ ∈ B) (hx₂ : x₂ ∈ B) (hx₃ : x₃ ∈ B)
@@ -108,9 +92,9 @@ theorem norm_eight_shape {B : Finset ι} {U : ι → ℤ} {x₀ x₁ x₂ x₃ :
   have hv₂ := eq_one_or_neg_one_of_odd hU₂ (by linarith)
   have hv₃ := eq_one_or_neg_one_of_odd hU₃ (by linarith)
   have hR4 : ∑ y ∈ B \ S, U y * U y = 4 := by
-    have e₁ := sign_mul_self hv₁
-    have e₂ := sign_mul_self hv₂
-    have e₃ := sign_mul_self hv₃
+    have e₁ := mul_self_of_sign hv₁
+    have e₂ := mul_self_of_sign hv₂
+    have e₃ := mul_self_of_sign hv₃
     linarith
   obtain ⟨x₄, hx₄R, hx₄ne⟩ := Finset.exists_ne_zero_of_sum_ne_zero (by rw [hR4]; norm_num)
   obtain ⟨hx₄B, h40, h41, h42, h43⟩ := hmemR x₄ hx₄R
@@ -351,7 +335,7 @@ theorem Hyp.const_of_F (h : Hyp B k d x₀ x₁ x₂ x₃ a b δ₁ δ₂ δ₃ 
   have e := hf i hi
   rw [h.sum_mul_F f hi] at e
   rcases mul_eq_zero.mp e with e | e
-  · exact absurd e (sign_ne_zero h.hε)
+  · exact absurd e (FieldFactorOne.TableCoordinates.sign_ne_zero h.hε)
   · linarith
 
 theorem Hyp.even_U_add_T (h : Hyp B k d x₀ x₁ x₂ x₃ a b δ₁ δ₂ δ₃ ε T P F U V) {y : ι}
@@ -393,7 +377,7 @@ theorem Hyp.U_shape (h : Hyp B k d x₀ x₁ x₂ x₃ a b δ₁ δ₂ δ₃ ε 
       h40.symm h.h12 h.h13 h41.symm h.h23 h42.symm h43.symm
       fun y hy h0 h1 h2 h3 h4 => by rw [hU0 y hy h0 h1 h2 h3 h4, zero_mul]).symm
   rw [h.hUx₀, h.hdx₀] at hUd
-  have hδ₁sq := sign_mul_self h.hδ₁
+  have hδ₁sq := mul_self_of_sign h.hδ₁
   have hj1 : 1 ∈ Icc 1 (k - 1) := Finset.mem_Icc.mpr ⟨le_rfl, by have := h.hk; omega⟩
   have hU₁ : U x₁ = -δ₁ := by
     by_contra hne
@@ -483,9 +467,9 @@ theorem Hyp.b_avoid (h : Hyp B k d x₀ x₁ x₂ x₃ a b δ₁ δ₂ δ₃ ε 
     rw [hTb0] at e
     refine ⟨fun e' => ?_, fun e' => ?_⟩
     · rw [e', hTx₂] at e
-      exact sign_ne_zero h.hδ₂ e
+      exact FieldFactorOne.TableCoordinates.sign_ne_zero h.hδ₂ e
     · rw [e', hTx₃] at e
-      exact sign_ne_zero h.hδ₃ e
+      exact FieldFactorOne.TableCoordinates.sign_ne_zero h.hδ₃ e
   have hUb0 : U (b 0) = 0 := by
     by_contra hU'
     have hs : ∀ i ∈ range k, b i = x₄ := by
@@ -676,9 +660,9 @@ theorem Hyp.V_values (h : Hyp B k d x₀ x₁ x₂ x₃ a b δ₁ δ₂ δ₃ ε
   have hp1 : δ₁ * V x₁ = 1 := by omega
   have hq1 : δ₂ * V x₂ = -1 := by omega
   have hr1 : δ₄ * V x₄ = -1 := by omega
-  have hV₁ : V x₁ = δ₁ := by linear_combination δ₁ * hp1 - V x₁ * sign_mul_self h.hδ₁
-  have hV₂ : V x₂ = -δ₂ := by linear_combination δ₂ * hq1 - V x₂ * sign_mul_self h.hδ₂
-  have hV₄ : V x₄ = -δ₄ := by linear_combination δ₄ * hr1 - V x₄ * sign_mul_self hU.hδ₄
+  have hV₁ : V x₁ = δ₁ := by linear_combination δ₁ * hp1 - V x₁ * mul_self_of_sign h.hδ₁
+  have hV₂ : V x₂ = -δ₂ := by linear_combination δ₂ * hq1 - V x₂ * mul_self_of_sign h.hδ₂
+  have hV₄ : V x₄ = -δ₄ := by linear_combination δ₄ * hr1 - V x₄ * mul_self_of_sign hU.hδ₄
   refine ⟨hV₁, hV₂, hV₄, fun j hj => by rw [hVa j hj, hV₁], hVb,
     hpm _ ((hmemD (b 0)).mpr (Or.inr (Or.inr (Or.inr (Or.inr ⟨0, hb0, rfl⟩))))), hV0⟩
 
@@ -754,7 +738,7 @@ theorem Hyp.degrees (h : Hyp B k d x₀ x₁ x₂ x₃ a b δ₁ δ₂ δ₃ ε 
     Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul, nsmul_eq_mul,
     Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one] at hdV
   have key : (k : ℤ) * (δ₁ * (d x₁ + δ₁) + V (b 0) * d (b 0)) = 0 := by
-    linear_combination hdV + hdeg + sign_mul_self h.hδ₁
+    linear_combination hdV + hdeg + mul_self_of_sign h.hδ₁
   have hk0 : (k : ℤ) ≠ 0 := by
     have : (0 : ℤ) < k := by exact_mod_cast (by omega : 0 < k)
     exact this.ne'

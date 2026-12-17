@@ -21,10 +21,10 @@ theorem Sec10Hyp.exists_Rt_ne {hc : Ctx M Q Z B} {n : ℕ} (H : Sec10Hyp hc n) :
   refine ⟨t, ht, htQ, hsl, fun hR => ?_⟩
   obtain ⟨m, hm2, hslm⟩ := hsl.exists_SLMNat
   have hle : Vt M (LB M Q B) B Z t ≤ B ⊔ Z := by
-    refine sec39_Vt_le le_sup_right fun k hk hT => ?_
+    refine aux_Vt_le le_sup_right fun k hk hT => ?_
     have h1 : LB M Q (conjSubgroup k B) ≤ LB M Q B := hR ▸ hc.LB_conj_le_Rt hk hT
     have h2 : LB M Q (conjSubgroup k B) = LB M Q B :=
-      Subgroup.eq_of_le_of_card_ge h1 (by rw [hc.LB_conj hk, card_conjSubgroup])
+      Subgroup.eq_of_le_of_card_ge h1 (by rw [hc.LB_conj hk, natCard_conjSubgroup])
     exact le_sup_left.trans
       ((IsRootB.LB_eq_iff H ((IsRootB.self (M := M)).conj hk) IsRootB.self).mp h2).le
   have hcard := Subgroup.card_le_of_le hle

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Nine24XBasic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtySixAlt3
 public import CFSG.GroupTheory.PCoreSurjective
+import CFSG.Shared.Adapters.LieModelOrders_2
 
 public section
 
@@ -80,7 +81,7 @@ theorem le_normalizer_of_pRank_L9_le_one {M L K : Subgroup G} {n : ℕ} (hL : L 
   have : IsSimpleGroup (Bar2 L) :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL2
   have hcenter : Subgroup.center (Bar2 L) = ⊥ :=
-    UC22.uc22p21k_center_eq_bot hL.2.2
+    GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have h3index : 3 ∣ (Subgroup.center (Bar2 L)).index := by
     rw [hcenter, Subgroup.index_bot]
     exact three_dvd_card_of_isL2 hL2

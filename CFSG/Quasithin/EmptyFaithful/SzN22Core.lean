@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN22Basic
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -78,7 +80,7 @@ theorem k_core {Hs Ts Ys Ms K C : Subgroup Ω}
     have hx3' : x ^ 3 = 1 := hx3 ▸ pow_orderOf_eq_one x
     exact hno3 x (mem_of_pow_three_sup hTs.2.1 hTY hx.1 hx3') hx.2 hx3
   have hDS : (Ys ⊔ Ts) ⊓ L₀ = Ts ⊓ L₀ :=
-    eq_of_isSylowTwoOf_le hS₀ (inf_le_inf_right _ le_sup_right) inf_le_right hD2
+    SmithC27.sylow_eq_of_le_of_isPGroup hS₀ (inf_le_inf_right _ le_sup_right) inf_le_right hD2
   set S₀ : Subgroup Ω := Ts ⊓ L₀ with hS₀def
   have hPn : Ys ⊔ Ts ≤ Subgroup.normalizer (S₀ : Set Ω) := by
     intro g hg
@@ -107,27 +109,27 @@ theorem k_core {Hs Ts Ys Ms K C : Subgroup Ω}
     intro b hb hb3
     have hbM : b ∈ Ms := hPM ⟨hb.1, hL₀H hb.2⟩
     exact hno3 b (hθ b hbM hb3) hb.2 hb3
-  have hCK : C ≤ Subgroup.normalizer (K : Set Ω) := SzN19.le_normalizer_of_commute hKC
+  have hCK : C ≤ Subgroup.normalizer (K : Set Ω) := le_normalizer_of_elementwise_commute hKC
   have hKn : K ≤ Subgroup.normalizer (C : Set Ω) :=
-    SzN19.le_normalizer_of_commute fun a ha b hb => (hKC b hb a ha).symm
+    le_normalizer_of_elementwise_commute fun a ha b hb => (hKC b hb a ha).symm
   have hS₀K : S₀ ≤ Subgroup.normalizer (K : Set Ω) :=
     inf_le_right.trans (sup_le Subgroup.le_normalizer hCK)
   have hS₀C : S₀ ≤ Subgroup.normalizer (C : Set Ω) :=
     inf_le_right.trans (sup_le hKn Subgroup.le_normalizer)
   have hSK : IsSylowTwoOf (S₀ ⊓ K) K := by
     have h1 : IsSylowTwoOf S₀ (K ⊔ S₀) :=
-      isSylowTwoOf_of_le hS₀ le_sup_right (sup_le le_sup_left inf_le_right)
+      F7.isSylowTwoOf_mono_right hS₀ le_sup_right (sup_le le_sup_left inf_le_right)
     exact SzN19.isSylowTwoOf_inf_of_normalizes h1 le_sup_left hS₀K le_rfl
   have hπ2 : IsPGroup 2 ↥((C ⊔ S₀) ⊓ K) := isPGroup_proj hinf (hTs.2.1.to_le inf_le_left) hS₀C
   have hπ : (C ⊔ S₀) ⊓ K = S₀ ⊓ K :=
-    eq_of_isSylowTwoOf_le hSK (inf_le_inf_right K le_sup_right) inf_le_right hπ2
+    SmithC27.sylow_eq_of_le_of_isPGroup hSK (inf_le_inf_right K le_sup_right) inf_le_right hπ2
   have hBK : ∀ b ∈ Subgroup.normalizer ((S₀ ⊓ K : Subgroup Ω) : Set Ω) ⊓ K,
       b ∈ Subgroup.normalizer (S₀ : Set Ω) := by
     have key : ∀ b' ∈ Subgroup.normalizer ((S₀ ⊓ K : Subgroup Ω) : Set Ω) ⊓ K, ∀ s ∈ S₀,
         b' * s * b'⁻¹ ∈ S₀ := by
       intro b' hb' s hs
       have hsL : s ∈ K ⊔ C := hs.2
-      obtain ⟨k, hk, c, hc, hsk⟩ := SzN19.exists_mul_of_normalizes hCK hsL
+      obtain ⟨k, hk, c, hc, hsk⟩ := ABGTheoremB.exists_mul_of_mem_sup hCK hsL
       have hkeq : k = s * c⁻¹ := by rw [hsk]; group
       have hk1 : k ∈ C ⊔ S₀ := by
         rw [hkeq]
@@ -227,7 +229,7 @@ theorem k_core {Hs Ts Ys Ms K C : Subgroup Ω}
     have hP2 : IsPGroup 2 ↥(S₀ ⊓ K ⊔ W) :=
       IsPGroup.to_sup_of_normal_right' hSK.2.1 hW2 (hSKBK.trans hBKnW)
     have hsupeq : S₀ ⊓ K ⊔ W = S₀ ⊓ K :=
-      eq_of_isSylowTwoOf_le hSK le_sup_left (sup_le inf_le_right (hWBK.trans inf_le_right)) hP2
+      SmithC27.sylow_eq_of_le_of_isPGroup hSK le_sup_left (sup_le inf_le_right (hWBK.trans inf_le_right)) hP2
     have hWle : W ≤ S₀ ⊓ K := le_sup_right.trans hsupeq.le
     have hcomm : ∀ b ∈ Subgroup.normalizer ((S₀ ⊓ K : Subgroup Ω) : Set Ω) ⊓ K,
         z * b * z⁻¹ * b⁻¹ ∈ S₀ ⊓ K := fun b hb => hWle (hgenW b hb)

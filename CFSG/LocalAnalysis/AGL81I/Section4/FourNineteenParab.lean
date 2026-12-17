@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeG2
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeIndex
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -17,20 +18,11 @@ namespace CFSG.LocalAnalysis.AGL81I.Section4
 
 open CFSG.AGLEmbedding CFSG.AGLEmbedding.ParabPrime
 
-theorem exists_sylow_eq_of_isSylowTwoOf {X : Type} [Group X] [Finite X] {T : Subgroup X}
-    (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤) :
-    ∃ S : Sylow 2 X, (S : Subgroup X) = T := by
-  let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ¬ 2 ∣ T.index := by
-    have := hT.2.2
-    rwa [← Subgroup.relIndex, Subgroup.relIndex_top_right] at this
-  exact ⟨hT.2.1.toSylow hidx, rfl⟩
-
 private theorem parabCore_of_index_A (I : ParabInputs) {X : Type} [Group X] [Finite X]
     {r : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.A r q).Valid) (hq : q.p = 2)
     (e : X ≃* (TauCeti.CFSGIndex.lie ⟨.A r q, hv⟩).Group) :
     ParabCore X (TauCeti.LieTypeIndex.A r q).fieldOrder := by
-  have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   rw [hq] at h
   have hcore := parabCore_of_classicalModel I (Or.inl rfl)
     (by have := q.exponent_pos; omega) h
@@ -156,7 +148,7 @@ theorem not_dvd_sq_sub_one_of_isClassicalTwoOrG2 (I : ParabInputs) {Y : Type} [G
     (hJ : J ≠ Subgroup.normalizer (T : Set (Y ⧸ Subgroup.center Y)))
     {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpJ : ¬ p ∣ Nat.card J) :
     ¬ p ∣ d.1.fieldOrder ^ 2 - 1 := by
-  obtain ⟨S, hS⟩ := exists_sylow_eq_of_isSylowTwoOf hT
+  obtain ⟨S, hS⟩ := Quasithin.wj_sylow_of_top hT
   have hset : (S : Set (Y ⧸ Subgroup.center Y)) = (T : Set (Y ⧸ Subgroup.center Y)) :=
     congrArg (fun H : Subgroup (Y ⧸ Subgroup.center Y) =>
       (H : Set (Y ⧸ Subgroup.center Y))) hS

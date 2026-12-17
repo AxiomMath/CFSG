@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,27 +24,6 @@ private theorem isElemAbelian_top_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y']
 private theorem isElemAbelian_top_iff {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
     (p : ℕ) : IsElemAbelian p (⊤ : Subgroup Y) ↔ IsElemAbelian p (⊤ : Subgroup Y') :=
   ⟨isElemAbelian_top_of_mulEquiv e p, isElemAbelian_top_of_mulEquiv e.symm p⟩
-
-private theorem cen_map (hf : Function.Injective f) (T : Subgroup Γ₁) :
-    cen (T.map f) = (cen T).map f := by
-  ext y
-  simp only [cen, Subgroup.mem_inf, Subgroup.mem_map, Subgroup.mem_centralizer_iff, and_assoc]
-  constructor
-  · rintro ⟨⟨t, ht, hty⟩, hc⟩
-    refine ⟨t, ht, ?_, hty⟩
-    intro s hs
-    have h := hc (f s) (mem_map_of_mem f hs)
-    rw [← hty] at h
-    exact hf (by simpa only [map_mul] using h)
-  · rintro ⟨t, ht, hc, hty⟩
-    exact ⟨⟨t, ht, hty⟩, fun z hz => by
-      obtain ⟨s, hs, rfl⟩ := hz
-      rw [← hty, ← map_mul, ← map_mul, hc s hs]⟩
-
-private theorem nonempty_equiv_map_aux (hf : Function.Injective f) (Y : Subgroup Γ₁)
-    (M : Type) [Group M] : Nonempty (↥(Y.map f) ≃* M) ↔ Nonempty (↥Y ≃* M) :=
-  ⟨fun h => h.map fun φ => (Subgroup.equivMapOfInjective Y f hf).trans φ,
-    fun h => h.map fun φ => (Subgroup.equivMapOfInjective Y f hf).symm.trans φ⟩
 
 theorem isE_map (hf : Function.Injective f) (n : ℕ) (Y : Subgroup Γ₁) :
     IsE n ↥(Y.map f) ↔ IsE n ↥Y := by
@@ -111,16 +91,12 @@ theorem isZ2xD8Decomp_map (hf : Function.Injective f) (X : Subgroup Γ₁) (c : 
     rw [orderOf_injective f hf]
   have h3 : Nonempty (↥(D.map f) ≃* DihedralGroup 4) ↔
       Nonempty (↥D ≃* DihedralGroup 4) :=
-    nonempty_equiv_map_aux hf D (DihedralGroup 4)
+    nonempty_equiv_map hf D (DihedralGroup 4)
   have h4 : Nonempty (↥(X.map f) ≃* (Multiplicative (ZMod 2) × DihedralGroup 4)) ↔
       Nonempty (↥X ≃* (Multiplicative (ZMod 2) × DihedralGroup 4)) :=
-    nonempty_equiv_map_aux hf X (Multiplicative (ZMod 2) × DihedralGroup 4)
+    nonempty_equiv_map hf X (Multiplicative (ZMod 2) × DihedralGroup 4)
   unfold IsZ2xD8Decomp
   exact and_congr h1 (and_congr h2 (and_congr h3 h4))
-
-theorem nonempty_equiv_map (hf : Function.Injective f) (Y : Subgroup Γ₁) (M : Type) [Group M] :
-    Nonempty (↥(Y.map f) ≃* M) ↔ Nonempty (↥Y ≃* M) :=
-  nonempty_equiv_map_aux hf Y M
 
 theorem isCyclic_map (hf : Function.Injective f) (Y : Subgroup Γ₁) :
     IsCyclic ↥(Y.map f) ↔ IsCyclic ↥Y :=

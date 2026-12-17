@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.ElimFacts
 import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CSideCentral
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.LayerA10Fix
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -91,7 +93,7 @@ theorem not_hasElemAbThree81_of_layer_L44 (hAut : AtlasL44Aut) (hRank : AtlasL44
     have hle := normal_le_fusionOddCore_of_fixedPointFree
       (centralizer (egaLayer (X ⧸ fusionOddCore X) : Set (X ⧸ fusionOddCore X)))
       (QuotientGroup.mk' (fusionOddCore X) z) (by rw [← sq, ht]) fun s hs hst => by
-        rcases eq_one_or_eq_of_mem_zpowers ho
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements ho
           (hCQ (mem_inf.2 ⟨hs, mem_centralizer_singleton_iff.2 hst.symm⟩)) with h | h
         · exact h
         · exact absurd (h ▸ hs) htQ

@@ -396,3 +396,49 @@ theorem ThinStd.false_of_triangle_of_aeIdent
     (hS.aeTwinAt_of_aeIdent hn hn8 IN hON) hN hN' hne hu hu' hc hNN'
 
 end CFSG.ClassicalInvolution.Q3.TC.Thin
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.AE8End.SectData
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem e8h_map_conjSub {X : Subgroup G} {L : Subgroup G} {n : ℕ}
+    (φ : ↥X →* AE.AEQ n) (x : ↥X) :
+    ((conjSub (x : G) L).subgroupOf X).map φ = conjSub (φ x) ((L.subgroupOf X).map φ) := by
+  rw [← conjSub_subgroupOf X x L]
+  exact RouteD.map_conjSub_eq φ x (L.subgroupOf X)
+
+end CFSG.ClassicalInvolution.Q3.Sec13.AE8End.SectData
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.EndHyp
+
+public theorem e15i_cand_mem : ∀ w0 : AE.Wr 4, w0.perm * w0.perm = 1 →
+    (∀ k, w0.vec k + w0.vec (w0.perm.symm k) = 1) → w0 ∈ AE.kList ∨ w0 ∈ AE.kStarList := by
+  decide +kernel
+
+end CFSG.ClassicalInvolution.Q3.Sec13.EndHyp
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Q3.TC.Thin
+variable {G : Type} [Group G] [Finite G] {P : Set (Subgroup G)} {n : ℕ}
+
+omit [Finite G] in
+public theorem endY_map_comm (I : AEIdent P n) {L M : Subgroup G} (hL : L ∈ P) (hM : M ∈ P)
+    (hc : Commutes L M) :
+    ∀ x ∈ (L.subgroupOf (pSpan P)).map I.φ, ∀ y ∈ (M.subgroupOf (pSpan P)).map I.φ,
+      x * y = y * x := by
+  intro x hx y hy
+  obtain ⟨l, hl, rfl⟩ := I.exists_of_mem_map hL hx
+  obtain ⟨m, hm, rfl⟩ := I.exists_of_mem_map hM hy
+  rw [← map_mul, ← map_mul]
+  congr 1
+  exact Subtype.ext (hc l hl m hm)
+
+end CFSG.ClassicalInvolution.Q3.Sec13

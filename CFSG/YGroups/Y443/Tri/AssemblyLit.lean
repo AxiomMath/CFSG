@@ -6,6 +6,7 @@ public import CFSG.Monster.Existence.MilestoneTableOne
 public import CFSG.Monster.Tri.ASegFactsLiterature
 public import CFSG.Monster.Tri.TriangleStabMaximal
 public import CFSG.Monster.Tri.OddTypeOrders
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -84,7 +85,7 @@ theorem oddTypeOrdersCF_tStarG :
   oddTypeOrdersCF_Gmat monster_clauses_MGriess.1
     (oddTypeOrdersCF_MGriess gmsInterfaces_MGriess (oddExhaustive_MGriess gmsInterfaces_MGriess)
       monster_clauses_MGriess.1 (natCard_cent_tGriess_of monster_clauses_MGriess.2.2)
-      CFSG.Sporadic.Presentation.Th.finite_card_le CFSG.Monster.Existence.Compat.card_nativeTh exists_hn_two_point')
+      Certificates.certificate9131 Existence.natCard_Th_eq_monsterThOrder exists_hn_two_point')
 
 open CFSG.Monster.Tri CFSG.Monster.Tri.Leech in
 theorem threeCGenerated_tStarG
@@ -93,7 +94,7 @@ theorem threeCGenerated_tStarG
   threeCGenerated_Gmat monster_clauses_MGriess.1
     (threeCGenerated_MGriess_of gmsInterfaces_MGriess (oddExhaustive_MGriess gmsInterfaces_MGriess)
       monster_clauses_MGriess.1 (natCard_cent_tGriess_of monster_clauses_MGriess.2.2)
-      CFSG.Sporadic.Presentation.Th.finite_card_le CFSG.Monster.Existence.Compat.card_nativeTh exists_hn_two_point' hgen)
+      Certificates.certificate9131 Existence.natCard_Th_eq_monsterThOrder exists_hn_two_point' hgen)
 
 theorem fam_m_simplicity_of_th
     (hgen : ThInvolutionCentralizersGenerate) :

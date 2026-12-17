@@ -113,11 +113,11 @@ theorem conj_mem_fsuML (h37 : Vol2Native.A37ForSQTKCat)
       · rw [h] at hy ⊢
         exact (Subgroup.mem_normalizer_iff.mp hs'L' y).mp hy
     have hA' : m⁻¹ * x * m ∈ CFSG.conjugate L m := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : m * (m⁻¹ * x * m) * m⁻¹ = x := by group
       rw [e]
       exact hx
-    have hz := mem_conjugate_iff.mp (hB _ hA')
+    have hz := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (hB _ hA')
     have e : m * (s' * (m⁻¹ * x * m) * s'⁻¹) * m⁻¹ = m * s' * m⁻¹ * x * (m * s' * m⁻¹)⁻¹ := by
       group
     rwa [e] at hz
@@ -139,13 +139,9 @@ theorem mul_mem_conjugate_of_mem (h37 : Vol2Native.A37ForSQTKCat)
     (ht : t ∈ T) (htn : t ∉ Subgroup.normalizer (L : Set G)) {a : G} (ha : a ∈ L) :
     t * a * t⁻¹ ∈ CFSG.conjugate L t := by
   have htt := mul_self_mem_normalizer_of_fsu h37 h38 hfsu (not_le_normalizer_of_lt hlt) ht htn
-  rw [mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have e : t * (t * a * t⁻¹) * t⁻¹ = t * t * a * (t * t)⁻¹ := by group
   rw [e]
   exact (Subgroup.mem_normalizer_iff.mp htt a).mp ha
-
-omit [Finite G] in
-theorem mul_mem_L_of_mem_conjugate {t b : G} (hb : b ∈ CFSG.conjugate L t) : t * b * t⁻¹ ∈ L := by
-  exact mem_conjugate_iff.mp hb
 
 end CFSG.Quasithin.Vol2.Ch10Reselect

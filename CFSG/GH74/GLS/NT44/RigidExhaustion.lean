@@ -60,7 +60,7 @@ theorem rigid_pump_exhaustion
     by_contra hx
     have hJ'rr : IsRigidOfType fullQ t (cmap x (J K)) := by
       have h := isRigidOfType_conj (hrig K hK) x
-      rwa [conj_fix_of_mem_centralizer hxY] at h
+      rwa [t_conj_of_mem_C hxY] at h
     have hmem : cmap x (J K) ∈ J '' RigidSet fullQ x := by
       rw [hEq]
       exact hJ'rr

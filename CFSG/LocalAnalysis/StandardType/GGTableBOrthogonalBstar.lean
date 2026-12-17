@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBBstar
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -20,11 +25,6 @@ namespace TableBOrth
 section General
 
 variable {G : Type*} [Group G]
-
-theorem mulAut_mul_conj_mul_inv (φ : MulAut G) (e : G) :
-    φ * MulAut.conj e * φ⁻¹ = MulAut.conj (φ e) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 @[expose] def stabSubgroup (U : Subgroup G) : Subgroup (MulAut G) where
   carrier := {ψ | U.map ψ.toMonoidHom = U}
@@ -68,8 +68,8 @@ theorem ggBstarBound_of_elt {p r : ℕ} (hp : p.Prime) {R : Type} [Group R] [Fin
     {I : Set (MulAut R)} (hI : I ⊆ Set.range (MulAut.conj : R →* MulAut R))
     (hZ : Subgroup.center R = ⊥) (h : GGBstarElt p r R) : GGBstarBound p r R I := by
   intro Eb Eh hEbI hEb hr h3 hle hEh hcard
-  have := TableBSymp.finite_mulAut (R := R)
-  have hinj := mulAut_conj_injective hZ
+  have := finite_mulAut_82 (G := R)
+  have hinj := conj_injective_of_center_bot hZ
   set E₀ := Eb.comap (MulAut.conj : R →* MulAut R) with hE₀
   have hmap : E₀.map (MulAut.conj : R →* MulAut R) = Eb := by
     rw [hE₀, Subgroup.map_comap_eq, inf_eq_right.mpr]
@@ -97,7 +97,7 @@ theorem ggBstarBound_of_elt {p r : ℕ} (hp : p.Prime) {R : Type} [Group R] [Fin
     have hce : MulAut.conj e ∈ Eh := hle he
     have hcomm := TableB.IsElemAbelian.comm hEh hφEh hce
     apply hinj
-    rw [← mulAut_mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
   obtain ⟨U, hU, hU2, hUE, hUφ⟩ := h E₀ hE₀e (hcardE₀ ▸ hr) (hcardE₀ ▸ h3) φ hφp hφfix
   refine ⟨Eb ⊔ Subgroup.zpowers φ, ?_, sup_le hle (Subgroup.zpowers_le.mpr hφEh), U, hU, hU2, ?_⟩
   · refine lt_of_le_of_ne le_sup_left fun h' => hφEb ?_
@@ -145,17 +145,6 @@ section Parity
 
 variable {G : Type*} [Group G]
 
-theorem map_mulAut_mul (φ ψ : MulAut G) (Z : Subgroup G) :
-    Z.map (φ * ψ).toMonoidHom = (Z.map ψ.toMonoidHom).map φ.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-theorem map_mulAut_one (Z : Subgroup G) : Z.map (1 : MulAut G).toMonoidHom = Z := by
-  have : (1 : MulAut G).toMonoidHom = MonoidHom.id G := by
-    ext x
-    rfl
-  rw [this, Subgroup.map_id]
-
 theorem exists_invariant_of_dichotomy [Finite G] {p : ℕ} (hp : Odd p) (φ : MulAut G)
     (hφ : φ ^ p = 1) (F : Subgroup G → Prop) (Up Um : Subgroup G)
     (hF : ∀ P, F P → F (P.map φ.toMonoidHom)) (hKL : ∀ P, F P → P ≤ Up ∨ P ≤ Um)
@@ -194,14 +183,14 @@ theorem exists_invariant_of_dichotomy [Finite G] {p : ℕ} (hp : Odd p) (φ : Mu
       have hpow : ∀ n : ℕ, Zp.map (φ ^ (2 * n)).toMonoidHom = Zp := by
         intro n
         induction n with
-        | zero => rw [mul_zero, pow_zero, map_mulAut_one]
+        | zero => rw [mul_zero, pow_zero, LieType.Chevalley.map_mulAut_one]
         | succ n ih =>
           rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, pow_succ', map_mulAut_mul, pow_succ',
             map_mulAut_mul, ih, he1, he2]
       obtain ⟨j, hj⟩ := hp
       have h3 : Zp.map (φ ^ p).toMonoidHom = Zm := by
         rw [hj, pow_succ', map_mulAut_mul, hpow j, he1]
-      rw [hφ, map_mulAut_one] at h3
+      rw [hφ, LieType.Chevalley.map_mulAut_one] at h3
       exact hZp1 (hdisj Zp hZpU (h3 ▸ hZmU))
     · have h2 : Zm.map φ.toMonoidHom ≤ Zm := hleM _ (hF _ hZm) h'
       have he2 : Zm.map φ.toMonoidHom = Zm :=

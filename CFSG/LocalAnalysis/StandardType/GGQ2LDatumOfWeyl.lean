@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoTableBI1
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRest
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRootRefl
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -184,7 +185,7 @@ theorem exists_ggQ2LDatum_shapeFull {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {G 
   have hhi : ∀ i, h i ≠ 0 := by
     intro i h0
     have h2 : (2 : ZMod p) = 0 := by rw [← hα i, h0, map_zero]
-    exact zmod_two_ne_zero hp2 h2
+    exact two_ne_zero_of_ne_two hp2 h2
   have hroot_xV : ∀ i, α i xV = 0 := by
     intro i
     have hsi : simple i ∈ ggAutomizer L Bs := by

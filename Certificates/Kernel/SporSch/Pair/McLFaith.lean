@@ -8,6 +8,7 @@ import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
 import all Init.Data.Array.Basic
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
@@ -52,10 +53,10 @@ theorem basis : (CFSG.Sporadic.J1.Native.wfM 21
 theorem img (l : Nat) (hl : l < 13) (i : Nat) (hi : i < 275) :
     (mclStrongArrs[l]!)[i]! = pg 9 (mask 9) (PMcL.S l) i ∧ pg 9 (mask 9) (PMcL.S l) i < 275 := by
   have hI := (invEqK_sound (allN_spec PMcLCheck.perm l hl)).2
-  rw [PMcLCheck.arr_eq l hl, PairGen.unpack_get hi]
+  rw [PMcLCheck.arr_eq l hl, SporSch.unpack_getT hi]
   refine ⟨rfl, ?_⟩
   have := PairGen.lt_of_isInvA hI hi
-  rwa [PairGen.unpack_get hi] at this
+  rwa [SporSch.unpack_getT hi] at this
 
 theorem mulA (v : V) : mulVecM 21 (CFSG.Sporadic.McL.Native.matA ()) v = combK 21 McLK.ATM v := by
   unfold mulVecM

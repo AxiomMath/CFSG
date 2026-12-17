@@ -75,16 +75,6 @@ theorem conj_eq_inv_of_mem_centralizer (hp : p.Prime) (hp2 : p ≠ 2) {A : Subgr
   simpa [σ, MulAut.conjNormal_apply] using this
 
 omit [Finite X] in
-theorem commute_of_conj_eq_inv {K : Subgroup X} {t : X} (hinv : ∀ c ∈ K, t * c * t⁻¹ = c⁻¹)
-    {c d : X} (hc : c ∈ K) (hd : d ∈ K) : c * d = d * c := by
-  have h1 : (c * d)⁻¹ = (d * c)⁻¹ := by
-    rw [← hinv (c * d) (mul_mem hc hd)]
-    calc t * (c * d) * t⁻¹ = (t * c * t⁻¹) * (t * d * t⁻¹) := by group
-      _ = c⁻¹ * d⁻¹ := by rw [hinv c hc, hinv d hd]
-      _ = (d * c)⁻¹ := by rw [mul_inv_rev]
-  exact inv_injective h1
-
-omit [Finite X] in
 theorem le_commutator_of_conj_eq_inv {V K : Subgroup X} (hVn : V.Normal) {t : X} (htV : t ∈ V)
     (hinv : ∀ c ∈ K, t * c * t⁻¹ = c⁻¹) (hodd : Odd (Nat.card K)) : K ≤ ⁅V, V⁆ := by
   intro c hc
@@ -153,16 +143,6 @@ theorem mem_centralizer_of_mem_normalizer_of_card_eq_prime (hp : p.Prime) {B : S
   have hxb : x * b * x⁻¹ = b := by
     simpa [σ, MulAut.conjNormal_apply, y] using hval
   exact (mul_inv_eq_iff_eq_mul.mp hxb).symm
-
-omit [Finite X] in
-private theorem conj_pow_eq_of_conj_eq {g b : X} (h : g * b * g⁻¹ = b) (k : ℕ) :
-    g * b ^ k * g⁻¹ = b ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-      calc g * b ^ (k + 1) * g⁻¹ = (g * b ^ k * g⁻¹) * (g * b * g⁻¹) := by group
-        _ = b ^ k * b := by rw [ih, h]
-        _ = b ^ (k + 1) := by rw [pow_succ]
 
 omit [Finite X] in
 private theorem pow_conj_eq_of_conj_eq_mul {g a b : X} (hga : g * a * g⁻¹ = b * a)

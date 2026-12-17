@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item228InspProofU4Model
 public import CFSG.RankThree.PartOne.K1320.Row7Gen
 public import CFSG.RankThree.PartOne.SP4C.WeylTorus
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -135,7 +137,7 @@ theorem model_Sp4 (hb : 0 < b) (hbe : Even b) (hK : Nat.card K = 2 ^ b) :
       _ ≤ 2 ^ b := Nat.pow_le_pow_right (by norm_num) hb2
   have hdvd : 3 ∣ Nat.card K - 1 := by
     rw [hK]
-    exact three_dvd_two_pow_sub_one hbe
+    exact three_dvd_two_pow_sub_one_of_even hbe
   have hμ : Nat.card (rootsOfUnity 3 K) = 3 := CFSG.LinearGroups.card_rootsOfUnity_of_dvd hdvd
   have : Nontrivial (rootsOfUnity 3 K) :=
     Finite.one_lt_card_iff_nontrivial.mp (by rw [hμ]; norm_num)

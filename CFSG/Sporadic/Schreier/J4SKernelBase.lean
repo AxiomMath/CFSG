@@ -27,8 +27,6 @@ instance xvFinite : Finite Xv := by
 
 def vO : Xv := ⟨v, mem_orbit_self v⟩
 
-theorem v_eq_rootV : v = toRow Native.rootV.toVec := by rw [v, toVecD_rootBits]
-
 def subRep (l : ℕ) : Row :=
   (CFSG.Sporadic.J4.QT2.pathElt (CFSG.Sporadic.J4.QT2.repPaths.getD l []))⁻¹ • v
 

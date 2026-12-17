@@ -16,13 +16,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l6sm_rowAt_mono {G : Type} [Group G] {p : ℕ} {J X : Subgroup G}
-    {R R' : ℕ → LargeEvenLabel → LargeEvenLabel → Prop}
-    (hRR : ∀ labJ labX, R p labJ labX → R' p labJ labX) (h : GGResRowAt R p J X) :
-    GGResRowAt R' p J X := by
-  obtain ⟨labJ, labX, hJΛ, hXΛ, hJl, hXl, hr⟩ := h
-  exact ⟨labJ, labX, hJΛ, hXΛ, hJl, hXl, hRR _ _ hr⟩
-
 theorem GGResXDatumAIndep.toXDatum {G : Type} [Group G] [Finite G] {p n : ℕ} [Fact p.Prime]
     {Bs X : Subgroup G} (h : GGResXDatumAIndep p Bs X n) : GGResXDatum p Bs X := by
   obtain ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, e, hM, hW, hC, hlin, hrefl, hpair, hf, hcl, -⟩ := h
@@ -39,30 +32,6 @@ private theorem l6sm_reflGen_of_side {G : Type} [Group G] [Finite G] {p : ℕ} [
   · obtain ⟨Λ, i1, i2, b₁, b₂, M, C, MJ, V, i3, i4, ι, φ, h, α, hb, hW, hC, hWJ, hMJ, hlin, hrefl,
       hpair, hf, hcl, hfJ, hclJ, hconj⟩ := h
     exact ggIndep_reflGenerated_of_closure hrefl hcl
-
-private lemma l6sm_row_facts_small {p : ℕ} {J X : LargeEvenLabel} (h : ggRowTwoNode p J X)
-    (htag : X.tag = .A ∨ X.tag = .twA) :
-    J.rank + 2 = X.rank ∧ p ∣ X.rank + 1 ∧ (J.tag = .A ∨ J.tag = .twA) := by
-  rcases h with ⟨hJ, -, hd, hX⟩ | ⟨hJ, -, hd, hX⟩ | ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩
-  · subst hX
-    exact ⟨rfl, by simpa using hd, Or.inl hJ⟩
-  · subst hX
-    exact ⟨rfl, by simpa using hd, Or.inr hJ⟩
-  · exfalso
-    have hE : X.tag = .E6 := by rw [hX]
-    rcases htag with h | h <;> rw [hE] at h <;> exact absurd h (by decide)
-  · exfalso
-    have hE : X.tag = .twE6 := by rw [hX]
-    rcases htag with h | h <;> rw [hE] at h <;> exact absurd h (by decide)
-
-private lemma l6sm_lambda2_rank_lower {lab : LargeEvenLabel} (h : LargeEvenInLambda2 lab)
-    (htag : lab.tag = .A ∨ lab.tag = .twA) : 1 ≤ lab.rank := by
-  rcases h with ⟨-, h⟩
-  rcases htag with hA | hA
-  · rw [hA] at h
-    exact h.1
-  · rw [hA] at h
-    omega
 
 private lemma l6sm_prime_dvd_four {p : ℕ} (hp : p.Prime) (h : p ∣ 4) (hp2 : p ≠ 2) : False := by
   have hp_le : p ≤ 4 := Nat.le_of_dvd (by norm_num) h
@@ -141,8 +110,8 @@ public theorem ggResTwoNodeSmallA_indep_datum_rank {G : Type} [Group G] [Finite 
       GGResRowAt (fun p labJ labK => ggRowTwoNode p labJ labK ∧ labK.rank + 1 = N) p J X := by
   have hp2 : p ≠ 2 := hH.1.1.2.2.2.2.2.1.2.1
   obtain ⟨labJ, labX, hJΛ, hXΛ, hJlab, hXlab, ⟨⟨hRowN, hsmall⟩, htag⟩⟩ := hrow
-  obtain ⟨hrank, hpN, hJtag⟩ := l6sm_row_facts_small hRowN htag
-  have hJrank : 1 ≤ labJ.rank := l6sm_lambda2_rank_lower hJΛ hJtag
+  obtain ⟨hrank, hpN, hJtag⟩ := a5C_row_facts hRowN htag
+  have hJrank : 1 ≤ labJ.rank := l05nPlB1_rank_A hJΛ hJtag
   have hN5 : 5 ≤ labX.rank + 1 := by
     by_contra hcon
     have hN4 : labX.rank + 1 = 4 := by omega
@@ -182,7 +151,7 @@ theorem ggResTwoNodeSmallA_indep_datum {G : Type} [Group G] [Finite G] {p : ℕ}
       GGResXDatum p Bs X ∧ GGResRowAt ggRowTwoNode p J X := by
   obtain ⟨N, hcell, hXI, hXD, hrowN⟩ :=
     ggResTwoNodeSmallA_indep_datum_rank hD hH hXz hrow hzX
-  exact ⟨N, hcell, hXI, hXD, l6sm_rowAt_mono (fun _ _ h => h.1) hrowN⟩
+  exact ⟨N, hcell, hXI, hXD, l6a_rowAt_mono (fun _ _ h => h.1) hrowN⟩
 
 theorem ggResTwoNodeIndepSmallL_A (hPos : LR6SmallRankPosB) (hExcl : LR6SmallRankExcl)
     (hOrb : GGResCentBoundInput) (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput) (hJr : GGForkJr)
@@ -218,7 +187,7 @@ theorem ggResTwoNodeIndepSmallK_A (hPos : LR6SmallRankPosB) (hExcl : LR6SmallRan
   obtain ⟨N, hcell, hXI, hXD, hrowN⟩ :=
     ggResTwoNodeSmallA_indep_datum_rank hD hH (Or.inr ⟨rfl, rfl⟩) hrow hyK
   have hrow2 : GGResRowAt ggRowTwoNode p J K :=
-    l6sm_rowAt_mono (fun _ _ h => h.1) hrowN
+    l6a_rowAt_mono (fun _ _ h => h.1) hrowN
   have hpN : p ∣ N := by
     rcases hcell with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> norm_num
   have hN5 : 5 ≤ N := by

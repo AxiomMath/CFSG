@@ -16,15 +16,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem uc22s21ru4e_shape_conj {M L K : Subgroup G} (hK : K ∈ conjSetOf M L) {n : ℕ}
-    (hshape : IsL2 (Bar2 L) n ∨ IsSz (Bar2 L) n) :
-    IsL2 (Bar2 K) n ∨ IsSz (Bar2 K) n := by
-  obtain ⟨g, -, rfl⟩ := hK
-  obtain ⟨e⟩ := uc22p20d_bar2_conj g L
-  exact hshape.imp (fun h => CFSG.Blueprint.LieModel.of_mulEquiv e h)
-    (fun h => CFSG.Blueprint.LieModel.of_mulEquiv e h)
-
 theorem uc22s21ru4e_exists_second_member {M : Subgroup G} {L : Subgroup G}
     (h2 : (conjSetOf M L).ncard = 2) (hL : L ∈ calC M) :
     ∃ K : Subgroup G, K ≠ L ∧ conjSetOf M L = {L, K} ∧ K ∈ calC M := by

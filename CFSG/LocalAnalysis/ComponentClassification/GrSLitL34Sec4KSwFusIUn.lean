@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsOutSquare
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWBadA
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWBadUn
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWFusEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,7 +28,7 @@ theorem exists_conj_of_unitaryI (hMax : MaximalTwoComponentInput) {G : Type} [Gr
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hU3, hL34, -, hS, haS, -⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
   have hS2 : IsPGroup 2 S := GrS4.isPGroup_of_isSylowTwoIn hS
   have hP : IsSylowTwoIn (S ⊓ J) J := GrS4.isSylowTwoIn_inf hS
   have ha2 : orderOf a = 2 := hU3.1
@@ -42,7 +44,7 @@ theorem exists_conj_of_unitaryI (hMax : MaximalTwoComponentInput) {G : Type} [Gr
   have hbK : b ∉ withKernel J := hU.2.2.1
   obtain ⟨y, hyP, hyb, hy2, hy4⟩ := exists_sq_ne_one_of_unitary hJper hL34 hP hgS hU hZc
   have hbN : b ∈ normalizer ((S ⊓ J : Subgroup G) : Set G) :=
-    UnbalancedLayer.normalizer_inf_mem (le_normalizer hgS) hU.1
+    mem_normalizer_inf_of_mem (le_normalizer hgS) hU.1
   obtain ⟨-, -, -, -, -, -, -, hconjinv⟩ :=
     L34Facts.l34UnitaryCentralizerFact G J (S ⊓ J) b hJper hL34 hU hP hbN
   have hzb : y * y * b = b * (y * y) := by
@@ -72,7 +74,7 @@ theorem exists_conj_of_unitaryI (hMax : MaximalTwoComponentInput) {G : Type} [Gr
       _ = z' * (h⁻¹ * b * h) := by rw [hz'def]; group
       _ = z' * a := by rw [hbh]
   have hz'aS : z' * a ∈ S := mul_mem hz'S haS
-  have hz'aK : z' * a ∈ withKernel J := mul_mem hz'K (mem_sup_right haK)
+  have hz'aK : z' * a ∈ withKernel J := mul_mem hz'K (Subgroup.mem_sup_right haK)
   obtain ⟨m, hm, hmz⟩ := exists_conj_of_mem_withKernel hset hcent h3 hWB hNJ hSyl
     (g := g * q * h) (hz'a ▸ hz'aS) (hz'a ▸ hz'aK)
   have hz'aC : z' * a ∈ coreActionKernel J := by
@@ -103,29 +105,29 @@ theorem exists_conj_of_unitaryI (hMax : MaximalTwoComponentInput) {G : Type} [Gr
         _ = h * z' * h⁻¹ := by rw [h1]
         _ = y * y := by rw [hz'def]; group
     rw [e]
-    exact mem_sup_left (mem_inf.mp (mul_mem hyP hyP)).2)
+    exact Subgroup.mem_sup_left (mem_inf.mp (mul_mem hyP hyP)).2)
   have hE₁ : IsElemTwo (zpowers a) := isElemTwo_zpowers haa
   have hca : ∀ e ∈ zpowers a, ∀ t : G, t * a = a * t → e * t = t * e := fun e he t ht => by
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp he
     exact Commute.zpow_left ht.symm n
   have ha'E₁ : a' ∉ zpowers a := fun h1 =>
-    (GrS4.eq_one_or_eq_of_mem_zpowers haa h1).elim
+    (eq_one_or_eq_of_mem_zpowers_of_mul_self haa h1).elim
       (fun h2 => ha1 (by
         calc a = h * a' * h⁻¹ := by rw [ha'def]; group
           _ = 1 := by rw [h2]; group))
-      (fun h2 => ha'K (by rw [h2]; exact mem_sup_right haK))
+      (fun h2 => ha'K (by rw [h2]; exact Subgroup.mem_sup_right haK))
   obtain ⟨hE₂, hE₂c⟩ := GrS4.isElemTwo_sup_zpowers hE₁ ha'2 ha'E₁ fun e he => hca e he a' ha'a
   have hz'E₂ : z' ∉ zpowers a ⊔ zpowers a' := by
     intro h1
     rcases GrS4.mem_or_mul_of_mem_sup_zpowers ha'2 (fun e he => hca e he a' ha'a) h1 with
       h2 | ⟨e, he, h2⟩
-    · exact (GrS4.eq_one_or_eq_of_mem_zpowers haa h2).elim hz'1 hz'a1
-    · rcases GrS4.eq_one_or_eq_of_mem_zpowers haa he with h3 | h3
+    · exact (eq_one_or_eq_of_mem_zpowers_of_mul_self haa h2).elim hz'1 hz'a1
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self haa he with h3 | h3
       · rw [h3, one_mul] at h2
         exact ha'K (by rw [← h2]; exact hz'K)
       · rw [h3] at h2
         apply ha'K
-        have := mul_mem (mem_sup_right (inv_mem haK) : a⁻¹ ∈ withKernel J) hz'K
+        have := mul_mem (Subgroup.mem_sup_right (inv_mem haK) : a⁻¹ ∈ withKernel J) hz'K
         rwa [h2, ← mul_assoc, inv_mul_cancel, one_mul] at this
   have hcz : ∀ e ∈ zpowers a ⊔ zpowers a', e * z' = z' * e := by
     have hle : zpowers a ⊔ zpowers a' ≤ centralizer ({z'} : Set G) := sup_le
@@ -138,8 +140,8 @@ theorem exists_conj_of_unitaryI (hMax : MaximalTwoComponentInput) {G : Type} [Gr
   have hE' : IsEightGroup E' := ⟨hE₃, hcardE'⟩
   have hE'S : E' ≤ S := sup_le (sup_le (zpowers_le.mpr haS) (zpowers_le.mpr haS'))
     (zpowers_le.mpr hz'S)
-  have ha'E' : a' ∈ E' := mem_sup_left (mem_sup_right (mem_zpowers a'))
-  have hz'a2 : z' ∉ zpowers a := fun h1 => hz'E₂ (mem_sup_left h1)
+  have ha'E' : a' ∈ E' := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers a'))
+  have hz'a2 : z' ∉ zpowers a := fun h1 => hz'E₂ (Subgroup.mem_sup_left h1)
   obtain ⟨-, hF₀c⟩ := GrS4.isElemTwo_sup_zpowers hE₁ hz'2 hz'a2 fun e he =>
     hca e he z' (hcent z' hz'S)
   have hF₀E : zpowers a ⊔ zpowers z' ≤ E' :=
@@ -152,7 +154,7 @@ theorem exists_conj_of_unitaryI (hMax : MaximalTwoComponentInput) {G : Type} [Gr
   have h4 : Nat.card ↥(E' ⊓ withKernel J) = 4 := by
     have hge : 4 ≤ Nat.card ↥(E' ⊓ withKernel J) := by
       have := Subgroup.card_le_of_le (le_inf hF₀E
-        (sup_le (zpowers_le.mpr (mem_sup_right haK)) (zpowers_le.mpr hz'K)))
+        (sup_le (zpowers_le.mpr (Subgroup.mem_sup_right haK)) (zpowers_le.mpr hz'K)))
       rwa [hF₀4] at this
     have hdvd : Nat.card ↥(E' ⊓ withKernel J) ∣ 8 := by
       have := Subgroup.card_dvd_of_le (inf_le_left : E' ⊓ withKernel J ≤ E')

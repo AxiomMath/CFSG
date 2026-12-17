@@ -184,8 +184,8 @@ theorem knt_VH (h13315 : Stmt13_3_15) (h1356two : Input1356Two)
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left hv)
   have hc : conjSub t (V ⊔ conjClosure S.V3 H) = V ⊔ conjClosure S.V3 H := by
-    rw [conjSub_sup, A6P.conjSub_eq_of_mem_normalizer (hTV ht),
-      A6P.conjSub_eq_of_mem_normalizer (hTU ht)]
+    rw [conjSub_sup, zl_conjSub_eq (hTV ht),
+      zl_conjSub_eq (hTU ht)]
   have hkv' := mul_mem_conjSub (g := t) hkv
   rw [hc] at hkv'
   have e : t * k * v * (t * k)⁻¹ = t * (k * v * k⁻¹) * t⁻¹ := by group

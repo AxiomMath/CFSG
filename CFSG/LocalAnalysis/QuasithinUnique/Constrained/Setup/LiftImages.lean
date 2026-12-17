@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftImageDel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBaumannDel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftImageNat
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMax
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -83,7 +87,7 @@ theorem natCard_closure_two_swaps {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {a 
       · have h2 := congrArg (fun π : Equiv.Perm Ω => π a) (h.symm.trans h')
         simp only [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hac had] at h2
         exact hab h2.symm
-  rw [hcl, natCard_sup_of_commute_of_disjoint hcomm hdisj, natCard_closure_swap hab,
+  rw [hcl, RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm hdisj, natCard_closure_swap hab,
     natCard_closure_swap hcd]
 
 end Tools
@@ -120,7 +124,7 @@ theorem DelModel.not_le_oddGen (M : DelModel ctx i) {X : Subgroup (V ≃ₗ[ZMod
       iSup₂_le fun j hj z hz => Subgroup.mem_centralizer_iff.2 fun l' hl' =>
         ctx.hLc.elem_commute (Ne.symm hj) l' hl' z hz
     exact Subgroup.mem_centralizer_iff.1 (this hd) l hl
-  obtain ⟨l, hl, m, hm, hxlm⟩ := exists_mul_of_mem_sup_of_commute hcomm hxK
+  obtain ⟨l, hl, m, hm, hxlm⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hxK
   have hmfix : ∀ u ∈ commGL (Lc i) ⊤, m u = u := fun u hu => mem_centSub.1 (hoth hm) u hu
   have hlB : l ∈ blockB H (Lc i) := Lc_le_blockB ctx i hl
   have hb : l⁻¹ * (x : V ≃ₗ[ZMod 2] V) ∈ blockB H (Lc i) :=

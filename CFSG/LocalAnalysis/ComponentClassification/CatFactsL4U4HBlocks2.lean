@@ -82,3 +82,17 @@ theorem neg_Wm_mul_Wm : -(Wm : Matrix (Fin 4) (Fin 4) K) * Wm = 1 := by
 end HBlocks
 
 end CFSG.ComponentClassification.CatFactsL4U4
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsL4U4.OFU
+open Matrix
+open HBlocks
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem ul_smul_one (c : K) : ul (c • (1 : Matrix (Fin 4) (Fin 4) K)) = c • 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [ul]
+
+end CFSG.ComponentClassification.CatFactsL4U4.OFU

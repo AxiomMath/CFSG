@@ -35,7 +35,7 @@ theorem cf82L2Cyc : CF82L2Cyc := by
   classical
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, F, _, _, hF, ⟨e₀⟩⟩ := GSLit.statedClassicalModel_of_lieModel_psl_two hL
+  obtain ⟨-, F, _, _, hF, ⟨e₀⟩⟩ := FooteLit.statedClassicalModel_of_lieModel_psl_two hL
   set e₁ : Y ≃* PSL2 F :=
     e₀.trans (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm with he₁
   have hodd := isOddPrimePower_of_card hp hp2 hf hF

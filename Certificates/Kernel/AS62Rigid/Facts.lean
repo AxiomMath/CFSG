@@ -18,16 +18,12 @@ local notation "U" => unpack 45 6
 
 theorem idOK45 : idK 45 6 (mask 6) = true := by quickRfl
 
-theorem bAnd_iff2 {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true :=
-  (CFSG.KS.bAnd_iff a b).1 h
-
 theorem allK_spec {n : Nat} {f : Nat → Bool} (h : allK n f = true) : ∀ i < n, f i = true := by
   induction n with
   | zero => intro i hi; omega
   | succ n ih =>
     change bAnd(f n, allK n f) = true at h
-    have h' := bAnd_iff2 h
+    have h' := SporSch.Pf.band_t h
     intro i hi
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact ih h'.2 i hi
@@ -49,17 +45,13 @@ theorem anyK_spec {n : Nat} {f : Nat → Bool} (h : anyK n f = true) : ∃ i < n
       exact ⟨i, by omega, e⟩
     · exact ⟨n, by omega, hf⟩
 
-theorem bIf_true {c x : Bool} (h : bIf(c, x, true) = true) (hc : c = true) : x = true := by
-  rw [hc] at h
-  exact h
-
 theorem cn_facts : Cn PID ∧ Cn FH ∧ (∀ k < 6, Cn (GK k) ∧ Cn (GKI k)) ∧
     (∀ k < 192, Cn (BK k) ∧ Cn (BKI k)) ∧ (∀ k < 960, Cn (P2K k) ∧ Cn (P2KI k)) := by
   have h := ckCanon
   simp only [ckCanonB, CFSG.KS.bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
-  exact ⟨h1, h2, fun k hk => bAnd_iff2 (allK_spec h3 k hk),
-    fun k hk => bAnd_iff2 (allK_spec h4 k hk), fun k hk => bAnd_iff2 (allK_spec h5 k hk)⟩
+  exact ⟨h1, h2, fun k hk => SporSch.Pf.band_t (allK_spec h3 k hk),
+    fun k hk => SporSch.Pf.band_t (allK_spec h4 k hk), fun k hk => SporSch.Pf.band_t (allK_spec h5 k hk)⟩
 
 theorem cnPID : Cn PID := cn_facts.1
 theorem cnFH : Cn FH := cn_facts.2.1
@@ -97,13 +89,13 @@ theorem list_toArray_eq (l : List Nat) (P : Nat) (hl : l.length = 45)
 
 theorem gen_eq {k : Nat} (hk : k < 6) : genA k = U (GK k) ∧ genInvA k = U (GKI k) := by
   have h := allK_spec ckG k hk
-  obtain ⟨h1, h⟩ := bAnd_iff2 h
-  obtain ⟨h2, h⟩ := bAnd_iff2 h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
   have h3 := allK_spec h
   exact ⟨list_toArray_eq _ _ (Nat.eq_of_beq_eq_true h1) fun i hi =>
-      Nat.eq_of_beq_eq_true (bAnd_iff2 (h3 i hi)).1,
+      Nat.eq_of_beq_eq_true (SporSch.Pf.band_t (h3 i hi)).1,
     list_toArray_eq _ _ (Nat.eq_of_beq_eq_true h2) fun i hi =>
-      Nat.eq_of_beq_eq_true (bAnd_iff2 (h3 i hi)).2⟩
+      Nat.eq_of_beq_eq_true (SporSch.Pf.band_t (h3 i hi)).2⟩
 
 theorem fhat_eq : fhatA' = U FH := by
   have h := ckFH
@@ -130,22 +122,18 @@ theorem bTab_eq : bTab () = Array.ofFn (n := 192) fun k => (U (BK k.val), U (BKI
   unfold bTab
   refine congrArg (Array.ofFn (n := 192)) (funext fun k => ?_)
   have h := List.all_eq_true.1 ckBW k (List.mem_finRange k)
-  obtain ⟨h1, h2⟩ := bAnd_iff2 h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   have hc : ∀ i : Fin 4, (fun i : Fin 4 => i.val) i < 6 := fun i => by have := i.2; simp; omega
   unfold bPair
   rw [evalA_eq (code := fun i : Fin 4 => i.val) idOK45 cnPID (cnGc hc) (letA_eq hc),
     evalA_eq (code := fun i : Fin 4 => i.val) idOK45 cnPID (cnGc hc) (letA_eq hc),
     Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2]
 
-theorem code2_lt (i : Fin 5) : code2 i < 6 := by
-  unfold code2
-  split <;> omega
-
 theorem walkW62_spec : ∀ (L : List Nat) (j : Nat), walkW62 L j = true →
     ∀ i (hi : i < L.length), chkW62 (wordOfCode letter2 L[i]) (j + i) = true
   | [], _, _, i, hi => absurd hi (Nat.not_lt_zero _)
   | c :: L, j, h, i, hi => by
-    have h' := bAnd_iff2 (h : bAnd(chkW62 (wordOfCode letter2 c) j, walkW62 L (Nat.succ j)) = true)
+    have h' := SporSch.Pf.band_t (h : bAnd(chkW62 (wordOfCode letter2 c) j, walkW62 L (Nat.succ j)) = true)
     cases i with
     | zero => exact h'.1
     | succ i =>
@@ -159,10 +147,10 @@ theorem p2Tab_eq : p2Tab () = Array.ofFn (n := 960) fun k => (U (P2K k.val), U (
   have h : chkW62 (h2Word k) (0 + k.val) = true :=
     walkW62_spec h2Codes 0 ckP2W k.val (by rw [length_h2Codes]; exact k.isLt)
   rw [Nat.zero_add] at h
-  obtain ⟨h1, h2⟩ := bAnd_iff2 h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   unfold p2Pair
-  rw [evalA_eq (code := code2) idOK45 cnPID (cnGc code2_lt) (letA_eq code2_lt),
-    evalA_eq (code := code2) idOK45 cnPID (cnGc code2_lt) (letA_eq code2_lt),
+  rw [evalA_eq (code := code2) idOK45 cnPID (cnGc CFSG.LargeExtraspecial.AS62.code2_lt) (letA_eq CFSG.LargeExtraspecial.AS62.code2_lt),
+    evalA_eq (code := code2) idOK45 cnPID (cnGc CFSG.LargeExtraspecial.AS62.code2_lt) (letA_eq CFSG.LargeExtraspecial.AS62.code2_lt),
     Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2]
 
 theorem yPow_eq {j : Nat} (hj : j < 3) : yPow j = (U (YP j), U (YPI j)) := by
@@ -269,9 +257,9 @@ theorem mem_filter_range {n : Nat} {p : Nat → Bool} {i : Nat} (hi : i < n) (h 
 theorem un_spec {i : Nat} (hi : i < 192) : bitK (UN 0) i = u0K i ∧ bitK (UN 1) i = u1K i ∧
     bitK (UN 2) i = u2K i ∧ bitK (UN 3) i = u3K i := by
   have h := allK_spec ckU i hi
-  obtain ⟨h0, h⟩ := bAnd_iff2 h
-  obtain ⟨h1, h⟩ := bAnd_iff2 h
-  obtain ⟨h2, h3⟩ := bAnd_iff2 h
+  obtain ⟨h0, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h
   exact ⟨bitK_beqB h0, bitK_beqB h1, bitK_beqB h2, bitK_beqB h3⟩
 
 theorem pair_spec {L1 L2 : List Nat} {T : Nat → Nat} {p : Nat → Nat → Bool}
@@ -280,9 +268,6 @@ theorem pair_spec {L1 L2 : List Nat} {T : Nat → Nat} {p : Nat → Nat → Bool
   bitK_beqB (List.all_eq_true.1 (List.all_eq_true.1 h a ha) b hb)
 
 theorem bimp {x y : Bool} : ((!x) || y) = true ↔ (x = true → y = true) := by
-  cases x <;> simp
-
-theorem band_iff {x y : Bool} : (x && y) = true ↔ x = true ∧ y = true := by
   cases x <;> simp
 
 theorem conjA_eq {f : Nat} (hf : f < 384) {k : Nat} (hk : k < 6) :
@@ -329,7 +314,7 @@ theorem rigidCheck_true : rigidCheck () = true := by
   obtain ⟨cu, cu'⟩ := cnP1 hu
   obtain ⟨cv, cv'⟩ := cnP2 hv
   have P := cnPID
-  simp only [lvlOK, List.all_cons, List.all_nil, Bool.and_true, band_iff] at h0 h1 h2 h3
+  simp only [lvlOK, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true_iff] at h0 h1 h2 h3
   rw [relB_eq ca P P P ca' P P P] at h0
   rw [relB_eq ca cb P P ca' cb' P P, relB_eq ca cb P P ca' cb' P P] at h1
   rw [relB_eq ca cb cc P ca' cb' cc' P, relB_eq ca cb cc P ca' cb' cc' P,
@@ -423,22 +408,22 @@ theorem rigidCheck_true : rigidCheck () = true := by
   have mV : v ∈ V2L := mem_filter_range hv ((bitK_beqB (allK_spec ckUS v hv)).trans gs)
   have s := List.all_eq_true.1 rigidK a mA
   have s := List.all_eq_true.1 s b mT
-  have s := bIf_true s ((pair_spec ckP5 mA mT).trans g5)
+  have s := KernelO8.bImp s ((pair_spec ckP5 mA mT).trans g5)
   have s := List.all_eq_true.1 s c mE
-  have s := bIf_true s (by
+  have s := KernelO8.bImp s (by
     rw [(pair_spec ckP6 mA mE).trans g6, (pair_spec ckP9 mT mE).trans g9])
   have s := List.all_eq_true.1 s d mD
-  have s := bIf_true s (by
+  have s := KernelO8.bImp s (by
     rw [(pair_spec ckP4 mE mD).trans g4, (pair_spec ckP7 mA mD).trans g7,
       (pair_spec ckP8 mT mD).trans g8, g10])
   have s := List.all_eq_true.1 s u mU
-  have s := bIf_true s (by
+  have s := KernelO8.bImp s (by
     rw [(pair_spec ckQ1 mD mU).trans gq1, (pair_spec ckQ2 mT mU).trans gq2, gy3])
   have s := List.all_eq_true.1 s v mV
-  have s := bIf_true s (by
+  have s := KernelO8.bImp s (by
     rw [(pair_spec ckR1 mD mV).trans gs1, (pair_spec ckR2 mE mV).trans gs2, gs3, gs4])
   obtain ⟨f, hf, hfc⟩ := anyK_spec s
-  have hfc := (bAnd_iff2 (bAnd_iff2 hfc).2).2
+  have hfc := (SporSch.Pf.band_t (SporSch.Pf.band_t hfc).2).2
   refine ⟨(U (BHE f), U (BHI f)), bh_mem hf, ?_⟩
   exact (conj_eq hf ha hb hc hd hu hv).trans hfc
 

@@ -12,15 +12,6 @@ open scoped Matrix
 
 variable {H : Type} [Group H] {L : Subgroup H} {K : Type} [Field K]
 
-theorem commutant_SL3 (T : (Fin 3 → K) →+ (Fin 3 → K))
-    (hT : ∀ (γ : ↥(StatedSL 3 K)) (x : Fin 3 → K),
-      T (((γ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ x) =
-        ((γ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ T x) :
-    ∃ a : K, ∀ x, T x = a • x :=
-  KGNat.commutant_statedSL (by norm_num) T fun γ x => by
-    rw [KGNat.linModelNat_lin, KGNat.linModelNat_lin]
-    exact hT γ x
-
 namespace NatCoord
 
 variable {φ : ↥L ⧸ CFSG.pCore 2 ↥L ≃* ↥(StatedSL 3 K)} {I : Subgroup H}

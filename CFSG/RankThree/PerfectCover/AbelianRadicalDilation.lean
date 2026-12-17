@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PerfectCover.HeisenbergDilation
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeFixedCommutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +43,7 @@ theorem perfect_central_prime_kernel_abelian_radical_dilation_trivial' [Finite E
   have hQN : Q ≤ normalizer (R : Set E) := sup_le ((zpowers_le).mpr haR) hVR
   have hQR : ∀ q ∈ Q, ∀ r ∈ R, q * r * q⁻¹ ∈ R := fun q hq r hr =>
     (mem_normalizer_iff.mp (hQN hq) r).mp hr
-  have haQ : a ∈ Q := mem_sup_left (mem_zpowers a)
+  have haQ : a ∈ Q := Subgroup.mem_sup_left (mem_zpowers a)
   have hQa : Q ≤ centralizer ({a} : Set E) := by
     refine sup_le ((zpowers_le).mpr (mem_centralizer_singleton_iff.mpr rfl)) ?_
     intro v hv
@@ -137,10 +138,10 @@ theorem perfect_central_prime_kernel_abelian_radical_dilation_trivial' [Finite E
   have hconj : ∀ v ∈ V, ∀ e ∈ D, v * e * v⁻¹ ∈ D := by
     intro v hv e he
     obtain ⟨h, hd⟩ := (hmemD e).mp he
-    have h1 := (hinv hAnormal ⟨v, mem_sup_right hv⟩).1 _ hd
-    have heq : (⟨v, mem_sup_right hv⟩ : Q) • Additive.ofMul (⟨e, h⟩ : R) =
-        Additive.ofMul (⟨v * e * v⁻¹, hQR v (mem_sup_right hv) e h⟩ : R) := hext _ _ rfl
-    exact (hmemD _).mpr ⟨hQR v (mem_sup_right hv) e h, heq ▸ h1⟩
+    have h1 := (hinv hAnormal ⟨v, Subgroup.mem_sup_right hv⟩).1 _ hd
+    have heq : (⟨v, Subgroup.mem_sup_right hv⟩ : Q) • Additive.ofMul (⟨e, h⟩ : R) =
+        Additive.ofMul (⟨v * e * v⁻¹, hQR v (Subgroup.mem_sup_right hv) e h⟩ : R) := hext _ _ rfl
+    exact (hmemD _).mpr ⟨hQR v (Subgroup.mem_sup_right hv) e h, heq ▸ h1⟩
   have hVD : V ≤ normalizer (D : Set E) := by
     intro v hv
     rw [mem_normalizer_iff]
@@ -180,7 +181,7 @@ theorem perfect_central_prime_kernel_abelian_radical_dilation_trivial' [Finite E
     intro x hx y hy
     obtain ⟨k, hk, c, hc, rfl⟩ := hPK x hx
     obtain ⟨k', hk', c', hc', rfl⟩ := hPK y hy
-    rw [CFSG.SectionRank.commutatorElement_mul_mem_center k k' (hCZ hc) (hCZ hc')]
+    rw [comm_mul_central k k' (hCZ hc) (hCZ hc')]
     exact commutator_le_self K (commutator_mem_commutator hk hk')
   have htrans := CFSG.ShultStronglyClosedTI.central_pSubgroup_le_sylow_derived P C hCZ hCp
   rw [map_subtype_commutator] at htrans

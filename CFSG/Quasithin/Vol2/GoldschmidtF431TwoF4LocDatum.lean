@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4LocFusion
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Iso
 public import Certificates.Kernel.J4Count.FixC
 public import Certificates.Certificate7050Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -57,7 +58,7 @@ theorem qM_sq : qM ^ 2 = zM := by
   exact q_rels.1
 
 theorem card_twoF4M2 : Nat.card twoF4M2 = 12288 := by
-  have e : Nat.card twoF4M2 = Nat.card twoF4N := card_subgroupOf_eq twoF4N_le_M
+  have e : Nat.card twoF4M2 = Nat.card twoF4N := natCard_subgroupOf twoF4N_le_M
   rw [e, card_twoF4N]
 
 theorem twoF4_Loc442Datum : Loc442Datum twoF4M1 twoF4M2 twoF4TT zM tM VM qM where

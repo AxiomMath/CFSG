@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.OddCoreHeis
 import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -111,13 +112,13 @@ theorem stmtOddCoreRankTransvection {Y : Type} [Group Y] [Finite Y] {s p : ℕ} 
   have hαx : ∀ (k : ℕ) (x : A), (α ^ k) x * x⁻¹ ∈ zpowers ζA := fun k x => by
     refine mem_zpowers_of_coe_mem_zpowers ?_
     have h1 : (((α ^ k) x * x⁻¹ : A) : Y) = b ^ k * (x : Y) * (b ^ k)⁻¹ * (x : Y)⁻¹ := by
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, coe_normalizerMonoidHom_pow_apply hbA k x]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, normalizerMonoidHom_pow_apply_coe hbA k x]
     rw [h1]
     exact pow_conj_mul_inv_mem_zpowers_of_transvection hbζ htrans k x.2
   have hαa : ∀ k : ℕ, 0 < k → k < p → (α ^ k) ⟨a₀, ha₀⟩ ≠ ⟨a₀, ha₀⟩ := fun k hk0 hkp h =>
     hmove k hk0 hkp (by
       have h1 := congrArg Subtype.val h
-      rwa [coe_normalizerMonoidHom_pow_apply hbA k] at h1)
+      rwa [normalizerMonoidHom_pow_apply_coe hbA k] at h1)
   have hζA' : orderOf ζA = p := by
     rw [← Subgroup.orderOf_coe]
     exact hζord

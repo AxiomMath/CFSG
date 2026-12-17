@@ -37,14 +37,14 @@ private theorem barAut_eq_one_iff_of_mem {x : G} (hx : x ∈ Subgroup.normalizer
     set v : K := ⟨k, hk⟩
     have h3 : ((u * v⁻¹ : K) : K ⧸ CFSG.pCore 2 K) = 1 := by
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, ← h2, mul_inv_cancel]
-    exact (CFSG.mem_openPCoreOf_iff (H := K) (u * v⁻¹)).mpr ((QuotientGroup.eq_one_iff _).mp h3)
+    exact (Sec17.PropU.pu_mem_pCoreOf_iff (H := K) (u * v⁻¹)).mpr ((QuotientGroup.eq_one_iff _).mp h3)
   · intro h
     ext y
     induction y using QuotientGroup.induction_on with
     | H y =>
       rw [Sec3.Sims321.barAut_mk, MulAut.one_apply, ← mul_inv_eq_one, ← QuotientGroup.mk_inv,
         ← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]
-      refine (CFSG.mem_openPCoreOf_iff (H := K) _).mp ?_
+      refine (Sec17.PropU.pu_mem_pCoreOf_iff (H := K) _).mp ?_
       exact h y y.2
 
 private theorem map_eq_of_forall_map_le {P : Type*} [Group P] {S : Subgroup (MulAut P)}
@@ -80,7 +80,7 @@ private theorem faithful_or_trivial (h : Hyp1921 G A M N L) (hF : Facts1922 G A 
           hBN ((A ⊓ L).normalizerMonoidHom ⟨w, hwB⟩ x).2⟩ :
             ↥(Subgroup.normalizer (K : Set G))) =
           ⟨w, hwK⟩ * ⟨(x : G), hBN x.2⟩ * ⟨w, hwK⟩⁻¹ :=
-        Subtype.ext (Sec4.normalizerMonoidHom_apply_coe hwB x)
+        Subtype.ext (StandardType.GGRootNorm.coe_normalizerMonoidHom hwB x)
       rw [e, map_mul, map_mul, hx, mul_one, map_inv, mul_inv_cancel]
     intro y hy
     obtain ⟨x, hx, rfl⟩ := hy

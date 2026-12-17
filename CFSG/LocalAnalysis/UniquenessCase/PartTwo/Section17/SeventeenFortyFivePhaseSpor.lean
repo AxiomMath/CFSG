@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenForty
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicMultD1CenterNineOut
 public import CFSG.HardMathSupport.Solomon.Coordinator.SporOrders
 import CFSG.RankThree.PartOne.CTP.OutEmbed
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -30,7 +31,7 @@ theorem phase45_false_of_sporadic {X : Type} [Group X] [Finite X] {L A₁ A₂ :
   have hbr : ∀ t : TauCeti.SporadicName,
       Nonempty (CFSG.Blueprint.NativeSporadic.Carrier t ≃*
         (TauCeti.CFSGIndex.sporadic t).Group) :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hout : Nat.card (Outer ↥L) ∣ 2 := by
     rw [Nat.card_congr
       (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]

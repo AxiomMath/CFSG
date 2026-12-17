@@ -13,86 +13,13 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalAnisotropicPlaneRegu
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasThree
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
 namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly CFSG.Blueprint CFSG.Open
-
-private lemma lr2oop_scalars_subgroupOf_statedOmega_eq_bot
-    {K : Type} [Field K] [CharP K 2] {ι : Type} [Fintype ι] [DecidableEq ι]
-    (Q : (ι → K) → K)
-    (hQsmul : ∀ (c : K) (v : ι → K), Q (c • v) = c ^ 2 * Q v)
-    (hv : ∃ v : ι → K, Q v ≠ 0) :
-    (StatedScalars ι K).subgroupOf (StatedOmega Q) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  rintro x hx
-  rw [Subgroup.mem_subgroupOf] at hx
-  obtain ⟨c, hc⟩ := hx
-  obtain ⟨v, hv⟩ := hv
-  have hmem := CFSG.LieType.BorelTits.statedOmega_le_orthGroup Q x.2
-  have hpres := CFSG.LieType.BorelTits.orthGroup_preserves Q hmem v
-  rw [← hc] at hpres
-  have hscalar : Matrix.mulVec
-      (((Matrix.GeneralLinearGroup.scalar ι c : GL ι K) : Matrix ι ι K)) v = c • v := by
-    simp [Matrix.GeneralLinearGroup.coe_scalar, Units.smul_def]
-  rw [hscalar] at hpres
-  have hpresK : Q ((c : K) • v) = Q v := by simpa only [Units.smul_def] using hpres
-  have hc2 : (c : K) ^ 2 = 1 := by
-    apply mul_right_cancel₀ hv
-    have h := hQsmul (c : K) v
-    rw [hpresK] at h
-    rw [one_mul]
-    exact h.symm
-  have hc1 : c = 1 := by
-    apply Units.ext
-    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-    have hzero : ((c : K) - 1) ^ 2 = 0 := by
-      have h : ((c : K) - 1) ^ 2 = c ^ 2 + 1 ^ 2 := by
-        rw [sub_sq]
-        linear_combination (-(c * 1)) * h2
-      rw [h, hc2, one_pow, ← two_mul, h2, zero_mul]
-    have hcK : (c : K) = 1 := sub_eq_zero.mp (sq_eq_zero_iff.mp hzero)
-    exact hcK
-  apply Subtype.ext
-  rw [← hc, hc1, map_one]
-  rfl
-
-private lemma lr2oop_semiIsoQ_tau_eq_one
-    {K V : Type} [Field K] [AddCommGroup V] [Module K V] [CharP K 2]
-    {Φ : CFSG.LieType.BorelTits.QuadForm K V} {r : Equiv.Perm V}
-    (hsmul : ∀ (c : K) (v : V), r (c • v) = c • r v)
-    (hP : CFSG.LieType.ChevTwo.OppCl.SemiIsoQ Φ r)
-    {v₀ : V} (hv₀ : Φ.Q v₀ ≠ 0) :
-    ∀ v, Φ.Q (r v) = Φ.Q v := by
-  obtain ⟨τ, hτ⟩ := hP
-  have hτv : τ (Φ.Q v₀) ≠ 0 := fun h => hv₀ (τ.injective (by rw [h, map_zero]))
-  have key : ∀ c : K, τ c = c := by
-    intro c
-    have h1 := hτ (c • v₀)
-    rw [hsmul c v₀, Φ.Q_smul c (r v₀), Φ.Q_smul c v₀, map_mul, map_pow, hτ v₀] at h1
-    have hc : c ^ 2 = τ c ^ 2 := mul_right_cancel₀ hτv h1
-    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-    have hzero : ((c : K) - τ c) ^ 2 = 0 := by
-      have h : ((c : K) - τ c) ^ 2 = c ^ 2 + (τ c) ^ 2 := by
-        rw [sub_sq]
-        linear_combination (-(c * τ c)) * h2
-      rw [h, hc, ← two_mul, h2, zero_mul]
-    exact (sub_eq_zero.mp (sq_eq_zero_iff.mp hzero)).symm
-  intro v
-  rw [hτ v, key (Φ.Q v)]
-
-private lemma lr2oop_pow_apply_of_apply_eq
-    {K V : Type} [Field K] [AddCommMonoid V] [Module K V]
-    (e : V ≃ₗ[K] V) (r : Equiv.Perm V) (he : ∀ v, e v = r v) (k : ℕ) (v : V) :
-    ((e ^ k : V ≃ₗ[K] V) : V → V) v = (r ^ k) v := by
-  induction k generalizing v with
-  | zero => rfl
-  | succ k ih =>
-      rw [pow_succ, pow_succ]
-      change (e ^ k) (e v) = (r ^ k) (r v)
-      rw [ih (e v), he v]
 
 private lemma lr2oop_quadPlus_exists_ne_zero
     {K : Type} [Field K] (n : ℕ) (hn : 0 < n) :
@@ -141,7 +68,7 @@ private lemma lr2oop_linear_isometry_mem_statedOmega
     change rL ^ (7 ^ hm.choose) = 1
     apply LinearEquiv.ext
     intro v
-    rw [lr2oop_pow_apply_of_apply_eq rL r (fun v => rfl) (7 ^ hm.choose) v,
+    rw [lr2oom_pow_apply_of_apply_eq rL r (fun v => rfl) (7 ^ hm.choose) v,
       hm.choose_spec]
     rfl
   have hz : Group.Abelianization.of (⟨rL, hrL_mem⟩ : O) = 1 := by
@@ -211,7 +138,7 @@ theorem ord7Param_POmegaPlus {n f : ℕ} (h7 : ¬ 7 ∣ f) (hn : 5 ≤ n) : Ord7
       (CFSG.LieType.Universal.Spin.coe_quadPlus n K) e
   have hbot : (StatedScalars (Fin n ⊕ Fin n) K).subgroupOf
       (StatedOmega (CFSG.Open.StatedQuadPlus n K)) = ⊥ :=
-    lr2oop_scalars_subgroupOf_statedOmega_eq_bot
+    lr2oom_scalars_subgroupOf_statedOmega_eq_bot
       (CFSG.Open.StatedQuadPlus n K)
       (fun c' v => (CFSG.LieType.BorelTits.quadPlusForm n K).Q_smul c' v)
       (lr2oop_quadPlus_exists_ne_zero n (by omega))
@@ -241,7 +168,7 @@ theorem ord7Param_POmegaPlus {n f : ℕ} (h7 : ¬ 7 ∣ f) (hn : 5 ≤ n) : Ord7
     have hadd : ∀ u v, r (u + v) = r u + r v := hr.1
     have hiso : ∀ v, CFSG.LieType.Universal.Spin.quadPlus n K (r v) =
         CFSG.LieType.Universal.Spin.quadPlus n K v := by
-      have hΦ := lr2oop_semiIsoQ_tau_eq_one hlinr hP
+      have hΦ := lr2oom_semiIsoQ_tau_eq_one hlinr hP
         (lr2oop_quadPlus_exists_ne_zero n (by omega)).choose_spec
       intro v
       have := hΦ v

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32ACSkPfA
 public import CFSG.Quasithin.H13.L32ACSkPfB
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,13 +15,6 @@ open CFSG.RankThree.PartTwo.KFacts (centerDescend isInnerAut_of_isInnerAut_cente
 section Lemmas
 
 variable {G : Type} [Group G]
-
-theorem mulAut_apply_mem_center (α : MulAut G) {z : G} (hz : z ∈ Subgroup.center G) :
-    α z ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  have h := congrArg α (hz (α.symm g))
-  rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h
 
 theorem mem_of_sq_mem_of_cube_mem {H : Subgroup G} {g : G} (h2 : g ^ 2 ∈ H) (h3 : g ^ 3 ∈ H) :
     g ∈ H := by
@@ -183,7 +177,7 @@ theorem lieBorelInvert3_of
       refine eq_one_of_mem_of_mem_center hS.2.1 hZ ?_ (Subgroup.pow_mem _ hz 3)
       rw [h1]
       exact mul_mem (inv_mem (pow_mem hs 3)) hy3
-    have hαzZ : α z ∈ Z := mulAut_apply_mem_center α hz
+    have hαzZ : α z ∈ Z := aut_mem_center α hz
     have hαz : α z = z⁻¹ := by
       have hαzc : ∀ g : X, g * α z = α z * g := Subgroup.mem_center_iff.mp hαzZ
       have h1 : α z * z = (α s * s)⁻¹ * (α (s * z) * (s * z)) := by
@@ -209,7 +203,7 @@ theorem lieBorelInvert3_of
       have hπw : π w = 1 := by rw [← MonoidHom.mem_ker, hker]; exact hw
       have hπαw : π (α w) = 1 := by
         rw [← MonoidHom.mem_ker, hker]
-        exact mulAut_apply_mem_center α hw
+        exact aut_mem_center α hw
       rw [hαbπ, map_mul, map_mul, map_mul, hπw, hπαw, mul_one, mul_one, ← map_inv, ← map_mul]
       exact ⟨_, hαD d hd, rfl⟩
     rcases h4 _ hSb αb hαb2 hαbS hcent with hinn | hL34

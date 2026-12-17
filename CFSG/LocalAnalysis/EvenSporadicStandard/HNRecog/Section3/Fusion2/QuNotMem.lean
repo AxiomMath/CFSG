@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.Qz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion2.O2Bound
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -9,71 +10,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog Subgroup
 open scoped commutatorElement
-
-private lemma eq_of_mem_center_of_card_two {Q : Type*} [Group Q]
-    (hcard : Nat.card (Subgroup.center Q) = 2) {u v : Q}
-    (hu : u ∈ Subgroup.center Q) (hv : v ∈ Subgroup.center Q) (hu1 : u ≠ 1) (hv1 : v ≠ 1) :
-    u = v := by
-  obtain ⟨m, hm, huniq⟩ := (Nat.card_eq_two_iff' (1 : Subgroup.center Q)).mp hcard
-  exact Subtype.ext_iff.mp ((huniq ⟨u, hu⟩ (by simpa using hu1)).trans
-    (huniq ⟨v, hv⟩ (by simpa using hv1)).symm)
-
-private lemma card_centralizer_extraspecial {H : Type*} [Group H] [Finite H]
-    (hcent : Nat.card (Subgroup.center H) = 2)
-    (hcomm : _root_.commutator H ≤ Subgroup.center H)
-    (hcard : Nat.card H = 2 ^ 9) {a : H} (ha_not_cent : a ∉ Subgroup.center H) :
-    Nat.card (Subgroup.centralizer ({a} : Set H)) = 2 ^ 8 := by
-  obtain ⟨w, hw, huniq⟩ := (Nat.card_eq_two_iff' (1 : Subgroup.center H)).mp hcent
-  have hw1 : (w : H) ≠ 1 := fun h => hw (Subtype.ext h)
-  have hcenter : ∀ c : H, c ∈ Subgroup.center H → c ≠ 1 → c = (w : H) := fun c hc hc1 =>
-    Subtype.ext_iff.mp (huniq ⟨c, hc⟩ (by simpa using hc1))
-  have hcomm_u : ∀ c : H, c * a * c⁻¹ = a ∨ c * a * c⁻¹ = (w : H) * a := by
-    intro c
-    have hc : ⁅c, a⁆ ∈ Subgroup.center H :=
-      hcomm (Subgroup.commutator_mem_commutator (Subgroup.mem_top c) (Subgroup.mem_top a))
-    have key : c * a * c⁻¹ = ⁅c, a⁆ * a := by
-      rw [← MulAut.conj_apply, conj_eq_commutatorElement_mul]
-    rcases eq_or_ne ⁅c, a⁆ 1 with h1 | h1
-    · left; rw [key, h1, one_mul]
-    · right; rw [key, hcenter _ hc h1]
-  have hnc : ∃ c : H, c * a * c⁻¹ ≠ a := by
-    by_contra hcon
-    simp only [not_exists, not_not] at hcon
-    refine ha_not_cent ?_
-    rw [Subgroup.mem_center_iff]
-    intro x
-    rw [← commutatorElement_eq_one_iff_mul_comm]
-    have h := hcon x
-    rw [← MulAut.conj_apply, conj_eq_commutatorElement_mul] at h
-    calc ⁅x, a⁆ = ⁅x, a⁆ * a * a⁻¹ := by group
-      _ = a * a⁻¹ := by rw [h]
-      _ = 1 := by group
-  have hne : a ≠ (w : H) * a := by
-    intro h
-    have h1 : (w : H) = 1 := by
-      have h' := congrArg (fun t => t * a⁻¹) h
-      simpa [mul_assoc] using h'.symm
-    exact hw1 h1
-  have hclass : conjugatesOf a = {a, (w : H) * a} := by
-    ext b
-    constructor
-    · intro hb
-      obtain ⟨c, hc⟩ := isConj_iff.mp hb
-      rcases hcomm_u c with h | h
-      · left; exact hc.symm.trans h
-      · right; exact hc.symm.trans h
-    · intro hb
-      rcases hb with rfl | rfl
-      · exact mem_conjugatesOf_self
-      · obtain ⟨c, hc⟩ := hnc
-        rcases hcomm_u c with h | h
-        · exact absurd h hc
-        · exact isConj_iff.mpr ⟨c, h⟩
-  have hindex : (Subgroup.centralizer ({a} : Set H)).index = 2 := by
-    rw [Subgroup.index_centralizer_eq_ncard, hclass, Set.ncard_pair hne]
-  have hmain := Subgroup.card_mul_index (Subgroup.centralizer ({a} : Set H))
-  rw [hindex, hcard] at hmain
-  omega
 
 theorem a_not_mem_Qz {G : Type} [Group G] {a u : G} (_ha : a ^ 2 = 1) (_hu : u ^ 2 = 1) (ha1 : a ≠ 1)
     (hu1 : u ≠ 1) (hau : a ≠ u) (_hcomm : a * u = u * a)
@@ -102,7 +38,7 @@ theorem a_not_mem_Qz {G : Type} [Group G] {a u : G} (_ha : a ^ 2 = 1) (_hu : u ^
     exact Subgroup.mem_map_of_mem (Gx u).subtype huQmem
   have hExtQz : CFSG.IsExtraspecial 2 ↥(Qz u) := by
     rw [hQz]
-    exact TwoHSData.isExtraspecial_of_mulEquiv
+    exact ASVolI.a1b4_isExtraspecial_of_mulEquiv
       (Subgroup.equivMapOfInjective Q (Gx u).subtype Subtype.coe_injective) hExtQ
   have hQzcard : Nat.card ↥(Qz u) = 2 ^ 9 := by
     rw [hQz, ← Nat.card_congr (Subgroup.equivMapOfInjective Q (Gx u).subtype

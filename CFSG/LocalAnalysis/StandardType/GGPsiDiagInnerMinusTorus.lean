@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInnerMinusRank
 public import CFSG.LieType.Universal.Spin.Twisted.Extras
-public import CFSG.LieType.Universal.SpinOmega
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 
 public section
@@ -69,14 +68,6 @@ theorem diagAct_longTorus {j : Fin (n - 1)} (hj : j.val + 1 < n - 1) (τ : Kˣ) 
   have h := (minusFrame n b c).spinAction_longTorus_vec (succ_ne_of_lt n hj) true false τ l true
   simpa only [minusFrame_vec] using h
 
-theorem planeRefl_smul {ρ : K} (hρ : ρ ≠ 0) (a p : Fin 2 → K) :
-    planeRefl b c (ρ • a) p = planeRefl b c a p := by
-  rw [planeRefl, planeRefl, polarPlane_smul_right, planeNorm_smul, smul_smul]
-  by_cases hN : planeNorm b c a = 0
-  · rw [hN, mul_zero, div_zero, div_zero, zero_mul]
-  · congr 2
-    field_simp
-
 theorem diagAct_shortTorusElt (k : Fin (n - 1)) (ρ : Kˣ) :
     DiagAct (shortTorusElt n hirr k ((ρ : K) • planeOne)) (Pi.mulSingle k (ρ ^ 2)) := by
   have ha : ((ρ : K) • planeOne : Fin 2 → K) ≠ 0 := smul_ne_zero ρ.ne_zero planeOne_ne_zero
@@ -110,13 +101,6 @@ theorem DiagAct.conj_short {g : spinGroup (quadMinus n K b c)} {χ : Fin (n - 1)
     g * shortX n hirr k t * g⁻¹ = shortX n hirr k (algebraMap K (ShortField b c) (χ k) * t) := by
   rw [shortX, shortX, fieldCoord_algebraMap_mul]
   exact conj_shortPosHom_of_eVec n hirr g k (h.1 k) (h.2.2 _)
-
-theorem exists_sq_eq {k : Type*} [Field k] [Finite k] [CharP k 2] (r : kˣ) :
-    ∃ ρ : kˣ, ρ ^ 2 = r := by
-  have hsurj : Function.Surjective fun t : kˣ => t ^ (2 ^ 1) :=
-    Finite.injective_iff_surjective.mp (pow_two_pow_injective (k := k) 1)
-  obtain ⟨ρ, hρ⟩ := hsurj r
-  exact ⟨ρ, by simpa using hρ⟩
 
 variable [Finite K] [CharP K 2]
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -112,14 +113,14 @@ theorem index_normalizer_inf_V_le (h1216 : Stmt12_2_16) (h1222 : Stmt12_2_2) [Fi
       · exfalso
         have ha1 : (a : G) ≠ 1 := fun h' => ha (Subtype.ext h')
         have hmem : (a : G) ∈ V ⊓ CFSG.conjugate V g⁻¹ := by
-          refine ⟨a.2.2, BlueprintB2.mem_conjugate_iff.mpr ?_⟩
+          refine ⟨a.2.2, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
           rw [hag, inv_inv, show g⁻¹ * (g * (a' : G) * g⁻¹) * g = a' by group]
           exact a'.2.2
         rw [h1] at hmem
         exact ha1 hmem
     have hgV : g ∈ Subgroup.normalizer (V : Set G) := by
-      refine mem_normalizer_of_conj_mem fun v hv => ?_
-      have : g * v * g⁻¹ ∈ CFSG.conjugate V g⁻¹ := BlueprintB2.mem_conjugate_iff.mpr (by
+      refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+      have : g * v * g⁻¹ ∈ CFSG.conjugate V g⁻¹ := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr (by
         rw [inv_inv, show g⁻¹ * (g * v * g⁻¹) * g = v by group]
         exact hv)
       rwa [hconj] at this
@@ -174,7 +175,7 @@ theorem eq_one_of_map_mem_center
   have hYB : YY L U V ≤ Subgroup.normalizer
       ((U ⊓ V ⊓ Subgroup.centralizer ({(c : G)} : Set G) : Subgroup G) : Set G) := by
     intro y hy
-    refine mem_normalizer_of_conj_mem fun b hb => ?_
+    refine mem_normalizer_of_forall_conj_mem fun b hb => ?_
     have hybA : y * b * y⁻¹ ∈ U ⊓ V :=
       (Subgroup.mem_normalizer_iff.mp (YY_le_normalizer hy) b).mp hb.1
     refine ⟨hybA, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩

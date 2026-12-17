@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4LocQ
 public import CFSG.Assembly.Defs
+import Certificates.Kernel.S63K.I21111
 
 public section
 
@@ -128,15 +129,12 @@ theorem Q_centre_spec {w : D} (hw : w ∈ d4Q) (hc : ∀ k < qGens.size, w * qGH
   have hall : ((List.range qGens.size).all fun k => locComm locEQ.El[i]! qGens[k]!) = true := by
     simp only [List.all_eq_true, List.mem_range]
     intro k hk
-    rw [locComm_iff hval (validR_qGens hk) hrep (repE_qGens hk)]
+    rw [locComm_iff hval (LargeExtraspecial.S63.validR_qGens hk) hrep (repE_qGens hk)]
     exact hc k hk
   simp only [hall, Bool.not_true, Bool.false_or, Bool.or_eq_true, beq_iff_eq] at h
   rcases h with h | h
   · exact Or.inl ((eqOneR_iff hval hrep).1 h)
   · exact Or.inr (eq_of_repE d4E_injective hrep (h ▸ repE_z0R))
-
-theorem gen_mem_Q {k : ℕ} (hk : k < qGens.size) : qGH k ∈ d4Q :=
-  Subgroup.subset_closure ⟨k, hk, rfl⟩
 
 section Struct
 
@@ -146,7 +144,7 @@ theorem d4_hQcomm : ∀ x ∈ d4Q, ∀ y ∈ d4Q, x * y * x⁻¹ * y⁻¹ = 1 �
   obtain ⟨-, hxy⟩ := comm_closure_of_gens (z := d4z) (x := x) d4z_sq.1
     (fun s hs => by
       obtain ⟨k, hk, rfl⟩ := hs
-      exact Subgroup.mem_centralizer_singleton_iff.1 (d4Q_le_centralizer (gen_mem_Q hk)))
+      exact Subgroup.mem_centralizer_singleton_iff.1 (d4Q_le_centralizer (LocalAnalysis.GLTheoremA.CatB.TD4Model.qGH_mem hk)))
     (fun s hs => by
       obtain ⟨k, hk, rfl⟩ := hs
       exact Q_comm_gen hx hk) y hy
@@ -162,7 +160,7 @@ theorem d4_hQsq : ∀ x ∈ d4Q, x * x = 1 ∨ x * x = d4z := fun _ hx => Q_sq_s
 
 theorem d4_hQZ : ∀ w ∈ d4Q, (∀ q ∈ d4Q, q * w = w * q) → w = 1 ∨ w = d4z := by
   intro w hw hc
-  exact Q_centre_spec hw fun k hk => (hc _ (gen_mem_Q hk)).symm
+  exact Q_centre_spec hw fun k hk => (hc _ (LocalAnalysis.GLTheoremA.CatB.TD4Model.qGH_mem hk)).symm
 
 end Struct
 
@@ -185,7 +183,7 @@ theorem gen_comm_mem {x : D} (hx : x ∈ d4U) {k : ℕ} (hk : k < uGens.size) :
   have hg := repE_uGens hk
   have e2 : a = x * uGH k * (x⁻¹ * uGH k) := eq_of_repE d4E_injective harep
     (repE_mul (repE_mul hrep hg) (repE_mul hrepInv hg))
-  have hginv : (uGH k)⁻¹ = uGH k := inv_eq_of_mul_eq_one_right (uGens_hyp' k hk).2
+  have hginv : (uGH k)⁻¹ = uGH k := inv_eq_of_mul_eq_one_right (CertificateChecks.KernelS63.I21111.uGens_hyp' k hk).2
   rw [hginv, mul_assoc (x * uGH k) x⁻¹ (uGH k), ← e2]
   exact ha
 

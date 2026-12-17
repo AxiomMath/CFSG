@@ -16,11 +16,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 
 variable {G : Type} [Group G]
 
-theorem mem_of_mem_centralizer_of_orderOf_eq_three {A : Subgroup G} (hA : A ∈ partTwoF G)
-    {x : G} (hx : x ∈ Subgroup.centralizer (A : Set G)) (hx3 : orderOf x = 3) : x ∈ A :=
-  Sec4.mem_of_maximal_of_commute ⟨hA.1, fun B hB hAB => (hA.2.1 B hB hAB).le⟩
-    (by rw [← hx3]; exact pow_orderOf_eq_one x) fun a ha => Subgroup.mem_centralizer_iff.mp hx a ha
-
 theorem rank3II_23_2_of (h231 : Item231) (h2130 : Item2130) (h222 : Item222)
     (hKW : KOfWellDefinedAll) (hSyl : KFacts.KS21.TerminalSylowThree) : Item232 := by
   intro G _ _ A E U c L hpair

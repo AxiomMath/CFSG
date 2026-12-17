@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.KC.UnitaryRigidityBlock
 import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.Transport
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.UnitaryInner
 import CFSG.RankThree.PartOne.KC.UnitaryGoodSetting
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -83,7 +84,7 @@ theorem commutator_acts_trivially_good {A Ba Bb : GL (Fin n) K}
     (hFb : ∀ g ∈ specialBlock (idForm h n) (glA A) j, glA Bb * g = g * glA Bb) :
     ∀ v ∈ primaryComponent (glA A : Module.End K (Fin n → K)) j,
       (glA A : Module.End K (Fin n → K)) v = v := by
-  have hq2 := two_le_pow_of h
+  have hq2 := UnitaryHigher.two_le_q h
   have hfac := specialBlockFacts_of_good H hq2 ⟨j, hj⟩ hgood
   obtain ⟨ca, hca⟩ := hfac.scalar (glA Ba) (unitaryCentralizer_glA h hAU hBaU hBa)
     (fun _ g hg => (commute_iff_eq _ _).2 (hFa g hg))
@@ -120,7 +121,7 @@ theorem unitary_matrix_core (hℓ3 : ℓ ≠ 3) {A Ba Bb : GL (Fin n) K}
       dualPoly h.bar a = a ∧ a.natDegree = 1 ∧
       ∃ j ∈ primaryFactors (glA A : Module.End K (Fin n → K)), j ≠ a := by
   classical
-  have hq2 := two_le_pow_of h
+  have hq2 := UnitaryHigher.two_le_q h
   have hsq := H.squarefree
   obtain ⟨g₀, hg₀, c', hAeq⟩ := hA
   have hBa : Ba * A = A * Ba := commute_of_eq_mul_scalar hAeq (hFa g₀ hg₀)
@@ -226,7 +227,7 @@ theorem unitary_matrix_core (hℓ3 : ℓ ≠ 3) {A Ba Bb : GL (Fin n) K}
     have hdet : LinearMap.det (glA A : Module.End K (Fin n → K)) = 1 := by
       have : (glA A : Module.End K (Fin n → K)) = Matrix.toLin' (A : Matrix (Fin n) (Fin n) K) :=
         rfl
-      rw [this, LinearMap.det_toLin']
+      rw [this, Matrix.toLin'_apply', Matrix.det_mulVecLin]
       exact hdetA
     have hall : ∀ b ∈ primaryFactors (glA A : Module.End K (Fin n → K)), b = a ∨ b = j₀ := by
       intro b hb
@@ -315,7 +316,7 @@ theorem specialBlock_le_range_toLinSU {A : GL (Fin n) K}
     (hj : j ∈ primaryFactors (glA A : Module.End K (Fin n → K)))
     (hgood : IsGoodBlock h (glA A) ⟨j, hj⟩) :
     specialBlock (idForm h n) (glA A) j ≤ (toLinSU h n).range := fun _g hg =>
-  mem_range_toLinSU (specialBlock_le_sesqSpecialUnitaryGroup_of_good H (two_le_pow_of h) ⟨j, hj⟩
+  mem_range_toLinSU (specialBlock_le_sesqSpecialUnitaryGroup_of_good H (UnitaryHigher.two_le_q h) ⟨j, hj⟩
     hgood hg)
 
 omit [Finite K] in
@@ -331,7 +332,7 @@ theorem isQuasisimple_specialSU {A : GL (Fin n) K}
     (H : UnitaryPrimaryData h.bar (idForm h n) (glA A)) {j : K[X]}
     (hj : j ∈ primaryFactors (glA A : Module.End K (Fin n → K)))
     (hgood : IsGoodBlock h (glA A) ⟨j, hj⟩) : CFSG.IsQuasisimple (specialSU h A j) := by
-  have hQ := (specialBlockFacts_of_good H (two_le_pow_of h) ⟨j, hj⟩ hgood).quasisimple hgood.1
+  have hQ := (specialBlockFacts_of_good H (UnitaryHigher.two_le_q h) ⟨j, hj⟩ hgood).quasisimple hgood.1
   let e : ↥(specialSU h A j) ≃* ↥(specialBlock (idForm h n) (glA A) j) :=
     (Subgroup.equivMapOfInjective (specialSU h A j) (toLinSU h n) toLinSU_injective).trans
       (MulEquiv.subgroupCongr (map_specialSU h H hj hgood))
@@ -393,7 +394,7 @@ theorem glaPComponent_map_specialSU {A : primeFormUnitary h (idGram K n)}
       Subgroup.center (gramSU h (idGram K n)) := by
     rw [QuotientGroup.ker_mk']
     exact normOneScalars_le_center h _ n
-  have hcomp := isComponentOf_map_fixSubgroup_aux
+  have hcomp := LieComp.isComponentOf_map_fixSubgroup
     (QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K n)) n))
     (QuotientGroup.mk'_surjective _)
     hker (primeFormConjSU h (idGram K n) A) (primeFormConjHom h (idGram K n) A)
@@ -515,7 +516,7 @@ theorem unitary_core {ℓ f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 
     rw [hc', (commute_scalar c' (g : GL (Fin n) K)).eq.symm, mul_inv_cancel_right]
   have hfix : fixSubgroup (primeFormConjHom h (idGram K n) A) =
       Subgroup.centralizer ({x} : Set _) := by
-    rw [hconjA]; exact fixSubgroup_conj_eq x
+    rw [hconjA]; exact Coordinator.b3Lie_fixSubgroup_conj x
   have hJc : GLAPComponent 3 (fixSubgroup (primeFormConjHom h (idGram K n) A)) J := by
     rw [hfix]; exact c.comp
   have hperf : ⁅J, J⁆ = J := glaPComponent_perfect hJc
@@ -523,7 +524,7 @@ theorem unitary_core {ℓ f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 
     J hJc.1 hperf
   obtain ⟨hJcomp, -⟩ := glaPComponent_isComponent_of_le_layer hJc hlayer
   obtain ⟨⟨⟨jb, hjb⟩, hgood⟩, hJeq⟩ :=
-    exists_good_block_of_component (two_le_pow_of h) A rfl H J hJcomp
+    exists_good_block_of_component (UnitaryHigher.two_le_q h) A rfl H J hJcomp
   have hFq := isQuasisimple_specialSU h H hjb hgood
   have hFperf : ⁅specialSU h (A : GL (Fin n) K) jb, specialSU h (A : GL (Fin n) K) jb⁆ =
       specialSU h (A : GL (Fin n) K) jb := Subgroup.isPerfect_iff.1 hFq.1
@@ -616,7 +617,7 @@ theorem unitary_core {ℓ f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 
     · exact absurd h4 hv0
   have hcardJ : Nat.card J = Nat.card ↥(specialSU h (A : GL (Fin n) K) jb) := by
     rw [hJeq]
-    exact Transport.card_map_of_injOn (Transport.injOn_of_ker hinj)
+    exact ComponentClassification.GrSLit.L34Sec5S.card_map_of_injOn (Transport.injOn_of_ker hinj)
   have h81J : 3 ^ 4 ∣ Nat.card J := by
     rw [hcardJ, hcardF]
     simpa using h81

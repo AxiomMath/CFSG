@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B1.PilotS4Facts
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87ReeCent
 public import CFSG.Walter.AStar.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,14 +30,9 @@ variable {X : Type*} [Group X]
 theorem le_cenGen {P : Set X} {b : X} (hb : b ∈ P) : centralizer ({b} : Set X) ≤ cenGen P :=
   le_iSup₂_of_le b hb le_rfl
 
-theorem sq_eq_one_of_mem {B : Subgroup X} [CFSG.IsElementaryAbelian 2 ↥B] {b : X} (hb : b ∈ B) :
-    b * b = 1 := by
-  have := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := B) b hb
-  rwa [pow_two] at this
-
 theorem orderOf_eq_two_of_mem {B : Subgroup X} [CFSG.IsElementaryAbelian 2 ↥B] {b : X} (hb : b ∈ B)
     (h1 : b ≠ 1) : orderOf b = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact sq_eq_one_of_mem hb) h1
+  orderOf_eq_prime (by rw [pow_two]; exact QuasithinUnique.Setup.X7Sec.sq_of_mem hb) h1
 
 theorem exists_ne_one_of_card_four [Finite X] {B : Subgroup X} (hcard : Nat.card ↥B = 4) :
     ∃ b ∈ B, b ≠ 1 := by
@@ -52,7 +49,7 @@ theorem exists_ne_one_ne_of_card_four [Finite X] {B : Subgroup X} [CFSG.IsElemen
     have h2 := Subgroup.card_le_of_le hle
     rw [Nat.card_zpowers, orderOf_eq_two_of_mem hb h1, hcard] at h2
     omega
-  obtain ⟨b', hb', hb'n⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  obtain ⟨b', hb', hb'n⟩ := not_le_iff_exists_mem_notMem.1 hle
   exact ⟨b', hb', fun h => hb'n (h ▸ one_mem _), fun h => hb'n (h ▸ mem_zpowers b)⟩
 
 theorem commutator_mem_of_index_two {Y : Type*} [Group Y] (N : Subgroup Y) (hN : N.index = 2)
@@ -139,17 +136,6 @@ theorem no_index_two (P : Set X) (H : Subgroup X) (hH : H = cenGen P) (hP1 : ∀
   rw [htop, Subgroup.index_top] at hN
   exact absurd hN (by norm_num)
 
-theorem eq_one_of_central_of_simple {L : Type*} [Group L] [IsSimpleGroup L]
-    (hnc : ∃ a b : L, a * b ≠ b * a) {l : L} (hl : ∀ x : L, x * l = l * x) : l = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-  · have : l ∈ Subgroup.center L := Subgroup.mem_center_iff.2 hl
-    rwa [h, Subgroup.mem_bot] at this
-  · obtain ⟨a, b, hab⟩ := hnc
-    exfalso
-    apply hab
-    have : b ∈ Subgroup.center L := by rw [h]; exact Subgroup.mem_top b
-    exact (Subgroup.mem_center_iff.1 this a)
-
 theorem centralizer_ne_of_ne {n : ℕ} (hs : SplitGrp n X) {b₁ b₂ : X} (ho1 : orderOf b₁ = 2)
     (h2 : b₂ ≠ 1) (h12 : b₂ ≠ b₁) :
     centralizer ({b₁} : Set X) ≠ centralizer ({b₂} : Set X) := by
@@ -162,7 +148,7 @@ theorem centralizer_ne_of_ne {n : ℕ} (hs : SplitGrp n X) {b₁ b₂ : X} (ho1 
     Subgroup.mem_centralizer_singleton_iff.1 (heq ▸ hL.le_cent hx)
   have hcentral : ∀ l ∈ L, (∀ x ∈ L, x * l = l * x) → l = 1 := by
     intro l hl hcomm
-    have := eq_one_of_central_of_simple (L := ↥L) hL.nonabelian (l := ⟨l, hl⟩)
+    have := eq_one_of_central_of_simple (X := ↥L) hL.nonabelian (x := ⟨l, hl⟩)
       (fun x => Subtype.ext (hcomm x x.2))
     exact congrArg Subtype.val this
   have hb₂C : b₂ ∈ zpowers b₁ ⊔ L := by
@@ -183,20 +169,6 @@ section Transport
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem mem_center_iff_of_equiv (e : X ≃* Y) (b : X) : e b ∈ center Y ↔ b ∈ center X := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_center_iff] at h ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e g)
-  · intro h
-    rw [Subgroup.mem_center_iff] at h ⊢
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, h g']
-
 theorem gen_of_equiv (e : X ≃* Y) (B : Subgroup X)
     (h : (⨆ (b : Y) (_ : b ∈ B.map e.toMonoidHom ∧ b ∉ center Y), centralizer ({b} : Set Y)) = ⊤) :
     (⨆ (b : X) (_ : b ∈ B ∧ b ∉ center X), centralizer ({b} : Set X)) = ⊤ := by
@@ -204,14 +176,14 @@ theorem gen_of_equiv (e : X ≃* Y) (B : Subgroup X)
   rw [Subgroup.map_top_of_surjective _ e.surjective, ← h]
   simp only [Subgroup.map_iSup]
   have hc : ∀ b : X, (centralizer ({b} : Set X)).map e.toMonoidHom = centralizer ({e b} : Set Y) :=
-    fun b => CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' e b
+    fun b => map_centralizer_singleton_eq e b
   simp only [hc]
   rw [← e.toEquiv.iSup_comp (g := fun b' : Y =>
     ⨆ (_ : b' ∈ B.map e.toMonoidHom ∧ b' ∉ center Y), centralizer ({b'} : Set Y))]
   refine iSup_congr fun b => ?_
   refine iSup_congr_Prop ?_ fun _ => rfl
   show (b ∈ B ∧ b ∉ center X) ↔ (e b ∈ B.map e.toMonoidHom ∧ e b ∉ center Y)
-  rw [mem_center_iff_of_equiv e b]
+  rw [mem_center_iff_equiv e b]
   exact and_congr (Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective).symm Iff.rfl
 
 end Transport
@@ -235,7 +207,7 @@ theorem gen_walterJ1 (B : Subgroup walterJ1) [CFSG.IsElementaryAbelian 2 ↥B]
   rw [hPeq]
   set H := cenGen P with hH
   have hP1 : ∀ b ∈ P, b ≠ 1 := fun b hb => hb.2
-  have hP2 : ∀ b ∈ P, b * b = 1 := fun b hb => sq_eq_one_of_mem hb.1
+  have hP2 : ∀ b ∈ P, b * b = 1 := fun b hb => QuasithinUnique.Setup.X7Sec.sq_of_mem hb.1
   have hPc : ∀ b ∈ P, ∀ b' ∈ P, b * b' = b' * b := fun b hb b' hb' =>
     congrArg Subtype.val (IsMulCommutative.is_comm.comm (⟨b, hb.1⟩ : ↥B) ⟨b', hb'.1⟩)
   have hPm : ∀ b ∈ P, ∀ b' ∈ P, b ≠ b' → b * b' ∈ P := by
@@ -320,7 +292,7 @@ theorem shapeGen_4 : ShapeGenFor QShape4 4 := by
   obtain ⟨n, hsplit⟩ := splitGrp_of_qShape4 hQ
   have hcen : ∀ z : Kt, (∀ g : Kt, g * z = z * g) → z = 1 := hsplit.center
   obtain ⟨f, hf⟩ := hQ
-  have hT := reeTitsModel_of_lieModel hf
+  have hT := ComponentClassification.RankTwoOddLie.reeTitsModel_of_lieModel hf
   obtain ⟨b₁, hb₁, h1⟩ := ShapeGenS45.exists_ne_one_of_card_four hcard
   obtain ⟨b₂, hb₂, h2, h12⟩ := ShapeGenS45.exists_ne_one_ne_of_card_four hcard hb₁ h1
   have ho1 := ShapeGenS45.orderOf_eq_two_of_mem hb₁ h1

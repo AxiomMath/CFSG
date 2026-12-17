@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.ClassicalInvolution.Disconnected.AschTight
 open scoped commutatorElement
 
 namespace E3S3O
-
-theorem map_eq_of_forall_eq {H : Type*} [Group H] (f : H ≃* H) {A : Subgroup H}
-    (hf : ∀ m ∈ A, f m = m) : A.map f.toMonoidHom = A := by
-  ext m
-  constructor
-  · rintro ⟨m', hm', rfl⟩
-    rw [show f.toMonoidHom m' = m' from hf m' hm']
-    exact hm'
-  · intro hm
-    exact ⟨m, hm, hf m hm⟩
 
 variable {G : Type} [Group G] [Finite G] {r : ℕ} {Ω : Set (Subgroup G)} {x : G}
 
@@ -36,7 +27,7 @@ theorem exists_conj_normalizer_of_fixed (h : TypeRFam r Ω) {s : G}
       ∃ Q, IsSylow2In Q (conjSub n J₀) ∧ Q ≤ Subgroup.centralizer ({x} : Set G) ∧
         Q ≤ Subgroup.centralizer ({s} : Set G) := by
   have hcl := h.hyp.conjInvariant
-  have hs2' : IsPGroup 2 (Subgroup.zpowers s) := Balance.isPGroup_zpowers_of_mul_self_eq_one hs2
+  have hs2' : IsPGroup 2 (Subgroup.zpowers s) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hs2
   let St : Subgroup G :=
     { carrier := {v | v ∈ Subgroup.centralizer ({x} : Set G) ∧
         secImg Ω x (conjSub v J₀) = secImg Ω x J₀}

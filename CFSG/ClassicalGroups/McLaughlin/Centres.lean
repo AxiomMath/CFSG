@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.McLaughlin.Axes
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -23,15 +24,10 @@ private theorem isCentre_c_smul {X : Subgroup (LinearMap.GeneralLinearGroup K V)
     LinearMap.smulRight_apply]
   module
 
-private theorem inv_apply_aux (g : LinearMap.GeneralLinearGroup K V) (y : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) y) = y := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    one_apply_eq_self]
-
 private theorem apply_injective_aux (g : LinearMap.GeneralLinearGroup K V) {x y : V}
     (h : (g : V →ₗ[K] V) x = (g : V →ₗ[K] V) y) : x = y := by
   have h' := congrArg ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) h
-  rwa [inv_apply_aux, inv_apply_aux] at h'
+  rwa [gl_inv_apply_apply, gl_inv_apply_apply] at h'
 
 private theorem mem_axisSpace_of_conj {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
     {h : LinearMap.GeneralLinearGroup K V} (hh : h ∈ X) {v y : V}
@@ -84,7 +80,7 @@ private theorem exists_centre_avoid_both [FiniteDimensional K V]
         have hc0 : c ≠ 0 := by
           rintro rfl
           apply hp.1
-          have h2 := inv_apply_aux g p
+          have h2 := gl_inv_apply_apply g p
           rw [← hc, zero_smul, map_zero] at h2
           exact h2.symm
         apply hpv

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35StdA2
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -101,7 +102,7 @@ theorem fixed_mem_Zv (hS : Sit H M S) {l μ : Geo H M} (hl : vtype l = true)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha'
     exact ((hpa.zpow_right k).mul_right (show Commute p q from hp.2.2 q hq)).eq
   have hmem : p ∈ quasithinOmegaOneCenter (stab l ⊓ stab μ) :=
-    Subgroup.subset_closure ⟨⟨Qv_le_edge hA hμ hp.1,
+    Subgroup.subset_closure ⟨⟨Qv_le_inf hA hμ hp.1,
       Subgroup.mem_centralizer_iff.mpr fun x hx => (hcomm x hx).symm⟩, hp.2.1⟩
   exact (omegaOneCenter_le_Zv hA hμ).2.1 hmem
 
@@ -135,8 +136,8 @@ theorem omegaZ_le (hS : Sit H M S) {l : Geo H M} (hl : vtype l = true) :
       refine ⟨⟨?_, hb.1⟩, hb.2⟩
       have : b = a * (a⁻¹ * b) := by group
       rw [this]
-      exact Subgroup.mul_mem _ ha.2 (Qv_le_edge hA hβ hq).2
-    rw [stab_inf_arc hS (vtype_nbr_S3 hl hβ) (mem_nbrs_symm.mp hβ) (mem_nbrs_symm.mp hδ)
+      exact Subgroup.mul_mem _ ha.2 (Qv_le_inf hA hβ hq).2
+    rw [stab_inf_arc hS (Kleidman.F204.vtype_nbr_false hl hβ) (mem_nbrs_symm.mp hβ) (mem_nbrs_symm.mp hδ)
       (Ne.symm hβδ)] at hbT
     exact hbQ hbT
   have h1 := hsq hβ ha

@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.Co2.X9
 public import CFSG.RankThree.Co2.JClasses
 public import CFSG.Monster.B.Recog.GenericZStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -22,20 +26,6 @@ open CFSG.Monster.B.Short CFSG.Monster.B.TwoA.Co2Inv
   mul_smul k l x := by
     change ((k : G) * l) * x * ((k : G) * l)⁻¹ = k * (l * x * (l : G)⁻¹) * (k : G)⁻¹
     group
-
-theorem map_map_conj {K L : Type*} [Group K] [Group L] (e : K ≃* L) (S : Subgroup K) (c : K) :
-    (S.map (MulAut.conj c).toMonoidHom).map e.toMonoidHom =
-      (S.map e.toMonoidHom).map (MulAut.conj (e c)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem map_subtype_conj {G : Type*} [Group G] (H : Subgroup G) (S : Subgroup H) (c : H) :
-    (S.map (MulAut.conj c).toMonoidHom).map H.subtype =
-      (S.map H.subtype).map (MulAut.conj (c : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem elemTwo_map {K L : Type*} [Group K] [Group L] (f : K →* L) {A : Subgroup K}
     (hA : ElemTwo A) : ElemTwo (A.map f) := by
@@ -88,7 +78,7 @@ theorem one_class : ∀ A : Subgroup G, A ≤ Subgroup.centralizer {h.z} → Ele
   set A' : Subgroup Cr := AH.map h.φ.toMonoidHom
   have hA' : ElemTwo A' := elemTwo_map _ (elemTwo_comap_subtype hA)
   have hcard' : Nat.card A' = 1024 := by
-    rw [Subgroup.card_map_of_injective h.φ.injective, card_subgroupOf_eq hAH, hcard, card_JG]
+    rw [Subgroup.card_map_of_injective h.φ.injective, natCard_subgroupOf hAH, hcard, card_JG]
   obtain ⟨c, hc⟩ := exists_conj_J_of_elemTwo hA' hcard'
   refine ⟨(h.φ.symm c : G), (h.φ.symm c).2, ?_⟩
   have hAH' : AH = A'.map h.φ.symm.toMonoidHom := by
@@ -96,7 +86,7 @@ theorem one_class : ∀ A : Subgroup G, A ≤ Subgroup.centralizer {h.z} → Ele
     ext x
     simp
   have hA_eq : A = AH.map h.H.subtype := (Subgroup.map_subgroupOf_eq_of_le hAH).symm
-  rw [hA_eq, hAH', hc, map_map_conj, map_subtype_conj]
+  rw [hA_eq, hAH', hc, map_conj_map_equiv, map_conj_map_subtype]
   rfl
 
 @[expose] def Ω : Set G := {t | t ∈ h.JG ∧ IsConj h.z t}
@@ -258,7 +248,7 @@ theorem not_seven_only (h2 : ¬ h.FusesTwo) (h7 : h.FusesSeven) : False := by
     norm_num
   have : Finite h.VG := inferInstance
   have hsN : (s : G) ∈ Subgroup.normalizer (h.VG : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     rw [← hV]
     intro v hv
     have hmap : (Subgroup.closure h.Ω).map (MulAut.conj (s : G)).toMonoidHom ≤

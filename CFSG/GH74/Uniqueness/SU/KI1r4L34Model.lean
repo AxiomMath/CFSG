@@ -3,7 +3,6 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.KI1r4L34ModelBase
 
-public import CFSG.GH74.KGroups.L34TablesBase
 public meta import CFSG.GH74.KGroups.L34Aut
 public meta import CFSG.GH74.KGroups.L34
 public meta import CFSG.GH74.KGroups.Checks
@@ -123,25 +122,6 @@ theorem y0_free : ∀ s ∈ S0, y0 * s = s * y0 → s = 1 := by
   intro s hs hc
   have h1 := List.all_eq_true.1 h s (mem_S0.1 hs)
   simpa [hc] using h1
-
-theorem QA_conj_QP :
-    ∀ σ ∈ QA.originalSubgroup, ∀ y ∈ QP.originalSubgroup,
-    σ * y * σ⁻¹ ∈ QP.originalSubgroup := by
-  obtain ⟨M, hP, hA⟩ := autModel (K := QP.originalSubgroup) (MulEquiv.refl _)
-  intro σ hσ y hy
-  rw [← hA] at hσ
-  obtain ⟨φ, hφ⟩ := M.Φ.surjective ⟨σ, hσ⟩
-  have h1 : (M.Φ φ : Equiv.Perm (Fin 42)) = σ := congrArg Subtype.val hφ
-  have hyM : y ∈ M.P := by rw [hP]; exact hy
-  obtain ⟨x', hx'⟩ := M.e.surjective ⟨y, hyM⟩
-  have h2 := M.spec φ x'
-  have h3 : (M.e x' : Equiv.Perm (Fin 42)) = y := congrArg Subtype.val hx'
-  rw [h1, h3] at h2
-  have hmem : ∀ g : Equiv.Perm (Fin 42), g ∈ M.P → g ∈ QP.originalSubgroup := fun g hg => by
-    rw [← hP]
-    exact hg
-  rw [← h2]
-  exact hmem _ (M.e (φ x')).2
 
 theorem central_gens :
     ∀ g ∈ QA.originalSubgroup, g ^ 2 = 1 → g ∉ QP.originalSubgroup →

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S12.Sec12Three
 public import CFSG.RankThree.PartOne.S12.Skeleton
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -27,14 +28,6 @@ theorem not_pow_three_le {p n : ℕ} (hp : p.Prime) (hn : n ≤ p * p) : ¬ p ^ 
   intro h
   have h2 := hp.two_le
   nlinarith [Nat.mul_pos hp.pos hp.pos]
-
-omit [Finite G] in
-theorem zpowers_comm {a b : G} (hab : a * b = b * a) :
-    ∀ u ∈ Subgroup.zpowers a, ∀ v ∈ Subgroup.zpowers b, u * v = v * u := by
-  intro u hu v hv
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
-  exact ((show Commute a b from hab).zpow_zpow i j).eq
 
 theorem mem_sectionTenTwo (h124 : Node124) {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
     (h : Sec12Hyp G p A c L E) (hW : torusNormalizer E ≤ cNormalizer c) {K : Subgroup G}
@@ -80,7 +73,7 @@ theorem mem_sectionTenTwo (h124 : Node124) {p : ℕ} {A : Subgroup G} {c : G} {L
     · rw [← h1] at hEsup hdisj
       have hcard : Nat.card E =
           Nat.card (Subgroup.zpowers a₀) * Nat.card (Subgroup.zpowers c) := by
-        have := card_sup_of_commute_disjoint (zpowers_comm
+        have := card_sup_of_commute_disjoint (zpowers_commute
           (Sec12Three.mul_comm_of_mem_A h ha₀A h.c_mem)) (disjoint_iff.mpr hdisj)
         rwa [← hEsup] at this
       rw [Nat.card_zpowers, Nat.card_zpowers, ha₀ord, hcord] at hcard

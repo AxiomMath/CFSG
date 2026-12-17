@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9Defs
 import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -35,7 +36,7 @@ theorem alt9_isConj_inv (σ : alternatingGroup (Fin 9)) (hσ : orderOf σ = 7) :
     simp [Multiset.sum_replicate]
   simp only [Fintype.card_fin] at hle
   have hk1 : k = 1 := by omega
-  have hsupp : (σ : Perm (Fin 9)).support.card = 7 := by omega
+  have hsupp : (σ : Perm (Fin 9)).supportFinset.card = 7 := by omega
   refine alternatingGroup.isConj_of ?_ (by rw [hsupp]; simp)
   rw [Subgroup.coe_inv]
   exact Perm.isConj_iff_cycleType_eq.2 (Perm.cycleType_inv _).symm
@@ -59,13 +60,13 @@ theorem exists_inverting_of_section {Γ : Type*} [Group Γ] [Finite Γ]
   have h7 : 7 ∣ Nat.card Γ := by
     have h1 : Nat.card (alternatingGroup (Fin 9)) ∣ Nat.card Γ :=
       Subgroup.card_dvd_of_surjective hφ
-    rw [SwapP2.card_alt_nine] at h1
+    rw [card_alt9] at h1
     exact (by norm_num : 7 ∣ 181440).trans h1
   have hfac : (Nat.card Γ).factorization 7 = 1 :=
     factorization_seven_eq_one Nat.card_pos.ne' h7 h49
   have hfacA : (Nat.card (alternatingGroup (Fin 9))).factorization 7 = 1 :=
-    factorization_seven_eq_one Nat.card_pos.ne' (by rw [SwapP2.card_alt_nine]; norm_num)
-      (by rw [SwapP2.card_alt_nine]; norm_num)
+    factorization_seven_eq_one Nat.card_pos.ne' (by rw [card_alt9]; norm_num)
+      (by rw [card_alt9]; norm_num)
   obtain ⟨h₁, hh₁⟩ := exists_prime_orderOf_dvd_card' 7 h7
   obtain ⟨P₁, hP₁eq⟩ : ∃ P₁ : Sylow 7 Γ, (P₁ : Subgroup Γ) = zpowers h₁ :=
     ⟨Sylow.ofCard (zpowers h₁) (by rw [Nat.card_zpowers, hh₁, hfac, pow_one]), rfl⟩

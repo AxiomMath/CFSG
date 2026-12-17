@@ -18,7 +18,6 @@ public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Max3.Quotient
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
-public import Certificates.Certificate10091Base
 
 public section
 
@@ -30,14 +29,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.BProg CFSG
 namespace S3T2
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem qShape3_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : QShape3 A) :
-    QShape3 B := by
-  obtain ⟨p, f, hp, hp2, hq, h⟩ := h
-  refine ⟨p, f, hp, hp2, hq, ?_⟩
-  rcases h with h | h
-  · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
-  · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
 
 @[expose] noncomputable def toBar {M K : Subgroup G} (hKM : K ≤ M) : ↥K →* ↥(barIn M K) :=
   ((QuotientGroup.mk' (pPrimeCore 2 ↥M)).comp (Subgroup.inclusion hKM)).codRestrict
@@ -179,7 +170,7 @@ theorem loc28_of_b2 (hB2 : B_B2_g4) {G : Type} [Group G] [Finite G] :
   have hKq : IsQuasisimple ↥L :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKc.1) hKc.2.1
   obtain ⟨φ⟩ := exists_equiv_center_quot hKM hKq hZ
-  have hQ3 : QShape3 (↥L ⧸ center ↥L) := qShape3_of_mulEquiv φ h3
+  have hQ3 : QShape3 (↥L ⧸ center ↥L) := B2.T4.T4ElimAssembly.qShape3_of_equiv φ h3
   set Eb : Subgroup (Mbar M) := barIn M E with hEb
   have hEbL : Eb ≤ L := Subgroup.map_mono (Subgroup.comap_mono hEK)
   have hEbN : Eb ≤ NL := (Subgroup.map_mono (Subgroup.comap_mono hEA)).trans hN

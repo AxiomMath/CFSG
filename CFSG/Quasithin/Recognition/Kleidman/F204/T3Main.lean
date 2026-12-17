@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.T3S
 public import CFSG.Quasithin.Recognition.Kleidman.F204.T3Geo
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -66,7 +67,7 @@ theorem T3_false (hT3 : ∀ δ : Geo (P1 L1 L2 S) (P2 L1 L2 S), ¬ ZCentral δ) 
   have hV2α' : ∀ a ∈ Zv α', a ^ 2 = 1 := fun a ha => (hA.isElemAbelian_Zv α').2 a ha
   have hε2 : ∀ q ∈ Qv ε, ∃ a ∈ Zv α, ∃ u ∈ Qv α', q = a * u :=
     Qv_le_mul_of_index4 F hvα' hε hsy (hZαε.trans (pCoreOf_le 2 (stab ε)))
-      (isPGroup_two_of_sq_gen hV2α) hrel1
+      (OddStandard.Solomon75.isPGroup_two_of_sq hV2α) hrel1
   have hNN : Zv α' ≤ NN hA α := Zv_le_NN hA α α' ε hε1 hε2 hsx
   have hNs : NN hA α ≤ stab α := fun n hn => (mem_NN hA).mp hn |>.1
   have hNn : ∀ n ∈ NN hA α, ∀ g ∈ stab α, g * n * g⁻¹ ∈ NN hA α :=
@@ -81,7 +82,7 @@ theorem T3_false (hT3 : ∀ δ : Geo (P1 L1 L2 S) (P2 L1 L2 S), ¬ ZCentral δ) 
       comm := fun δ hδ z hz n hn =>
         ((mem_NN hA).mp hn).2 δ hδ z hz
       Ax := hsx
-      A2 := isPGroup_two_of_sq_gen fun u hu => Subtype.ext (by
+      A2 := OddStandard.Solomon75.isPGroup_two_of_sq fun u hu => Subtype.ext (by
         simpa using hV2α' _ (Subgroup.mem_subgroupOf.mp hu))
       Ant := exists_noncomm_of_not_le F hEx hc.not_le
       idx := by rw [hEx, hrel1, hrel2] }

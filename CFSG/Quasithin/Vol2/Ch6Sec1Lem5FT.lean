@@ -278,7 +278,7 @@ theorem false_of_case1_l52_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 
     have := CFSG.Quasithin.B69.isSimpleGroup_statedSL_two h2 (by norm_num : 3 ≤ 5)
     exact e.isSimpleGroup
   have hdl := dLemmaFacts_of_smallAlt_ch615 hs
-    (CFSG.Quasithin.InternalSec.exists_noncomm_of_isQuasisimple hq)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
     (Or.inr ⟨5, ZMod 2, inferInstance, inferInstance, by norm_num, h2,
       ⟨e.trans ((CFSG.Quasithin.B69.statedSLEquivStatedProj h2 5).trans
         (CFSG.QuasithinUnique.Setup.X7a.statedSLEquivProjectiveSL 5 (ZMod 2)))⟩⟩)
@@ -333,7 +333,7 @@ theorem false_of_case1_l32_nofix_ch615 (c : Cx615C G T M L V H n)
   rcases LRed5.b51_cases (Or.inl h168) h1.2.1.1 with ⟨-, ⟨π, hπ⟩ | hsum⟩ | ⟨h360, -⟩
   ·
     rw [hfix, bot_inf_eq] at hπ
-    have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     set ψ := (specialLinearGroupEquivStatedSL 3 (ZMod 2)).trans
       (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩) with hψ
     obtain ⟨g, hg⟩ := exists_conj_unitriangular_ch615 (by norm_num) h2 ψ hS
@@ -348,7 +348,7 @@ theorem false_of_case1_l32_nofix_ch615 (c : Cx615C G T M L V H n)
     · exact Or.inr (hNat J h)
   ·
     obtain ⟨I, π, -, hind, hsup, hreal⟩ := hsum
-    have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) (hreal 0)
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0)
     set ψ := (specialLinearGroupEquivStatedSL 3 (ZMod 2)).trans
       (MulEquiv.ofBijective π ⟨hinj, (hreal 0).1⟩) with hψ
     obtain ⟨g, hg⟩ := exists_conj_unitriangular_ch615 (by norm_num) h2 ψ hS

@@ -135,8 +135,8 @@ theorem card_img_lt_four_F4 (hD36 : D36) (hD37 : D37) (hA37 : A37ForSQTK) (hA38 
         (MonoidHom.subgroupMap_surjective (InternalSec.secMk (W.subgroupOf U)) _)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv] at h1
     exact h1.trans ((Subgroup.card_le_of_le inf_le_left).trans hF.card_A₁.le)
-  have hUp : IsPGroup 2 ↥U := F7.isPGroup_of_isElemAbelian hF.F911_3
-  have hUγp : IsPGroup 2 ↥Uγ := F7.isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
+  have hUp : IsPGroup 2 ↥U := G92.isPGroup_two_of_elem hF.F911_3
+  have hUγp : IsPGroup 2 ↥Uγ := G92.isPGroup_two_of_elem hF.isElemAbelian_Uγ
   have hcard : Nat.card (X.img Uγ) =
       (F8.Dγ V (fsuV1 T V) (A6.g1 T V) (g : G)).relIndex Uγ := by
     rw [X.card_img_F4 hA37 hA38 h76 h33 h36 hlist h1222 h1332 h1334 hUγH, hF.Dγ_eq_inf_pCoreOf s]

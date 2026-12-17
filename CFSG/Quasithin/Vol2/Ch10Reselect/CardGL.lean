@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -60,18 +61,6 @@ private lemma cardSL_mul_two (K : Type*) [Field K] [Finite K] :
   rw [← Nat.card_units K]
   exact Matrix.card_SL_mul_card_units
 
-theorem card_SL_two (K : Type*) [Field K] [Finite K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  have hq : 1 < Nat.card K := Finite.one_lt_card
-  have hmul := cardSL_mul_two K
-  rw [cardGL_two_eq K] at hmul
-  have hsub : Nat.card K ^ 2 - Nat.card K = Nat.card K * (Nat.card K - 1) := by
-    rw [Nat.mul_sub_one, sq]
-  rw [hsub] at hmul
-  apply Nat.eq_of_mul_eq_mul_right (show 0 < Nat.card K - 1 by omega)
-  rw [hmul]
-  ring
-
 theorem card_GL_two (K : Type*) [Field K] [Finite K] :
     Nat.card (GL (Fin 2) K) = (Nat.card K - 1) * Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) := by
   rw [← cardSL_mul_two K]
@@ -80,8 +69,8 @@ theorem card_GL_two (K : Type*) [Field K] [Finite K] :
 theorem not_dvd_card_GL_two_of_not_dvd_card_SL_two {K : Type*} [Field K] [Finite K] {r : ℕ}
     (hr : r.Prime) (h : ¬ r ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) K)) :
     ¬ r ∣ Nat.card (GL (Fin 2) K) := by
-  rw [card_SL_two K] at h
-  rw [card_GL_two K, card_SL_two K]
+  rw [card_SL_two_D4 K] at h
+  rw [card_GL_two K, card_SL_two_D4 K]
   intro hdvd
   rcases (Nat.Prime.dvd_mul hr).mp hdvd with h1 | h1
   · have h2 : Nat.card K - 1 ∣ Nat.card K ^ 2 - 1 := by
@@ -103,7 +92,7 @@ theorem scalar_of_pow_eq_one_of_coprime {K : Type*} [Field K] [Finite K] (B : GL
     exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
   have hindex : (Subgroup.center (GL (Fin 2) K)).index = Nat.card K * (Nat.card K ^ 2 - 1) := by
     have h1 := Subgroup.card_mul_index (Subgroup.center (GL (Fin 2) K))
-    rw [hZ, card_GL_two K, card_SL_two K] at h1
+    rw [hZ, card_GL_two K, card_SL_two_D4 K] at h1
     exact Nat.eq_of_mul_eq_mul_left (show 0 < Nat.card K - 1 by omega) h1
   have hpow : (QuotientGroup.mk' (Subgroup.center (GL (Fin 2) K)) B) ^ m = 1 := by
     rw [← map_pow, hm, map_one]

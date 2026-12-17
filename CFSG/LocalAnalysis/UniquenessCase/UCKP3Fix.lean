@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCKP3Defs
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U38Model3
 public import Certificates.Data.HuppertU38Fix.Check
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -219,18 +221,6 @@ theorem exists_conj_mem_zpowers {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact
   rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
   exact ⟨x, hxP, by simp [MulAut.smul_def, MulAut.conj_apply]⟩
 
-theorem orderOf_conj_group {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using this
-
-theorem X'_le_U38G : X' ≤ U38G := by
-  unfold X' U38G arrClosure
-  rw [Subgroup.closure_le]
-  rintro _ ⟨k, hk, rfl⟩
-  have hk7 : k < 7 := by rw [gensX_size] at hk; exact hk
-  apply Subgroup.subset_closure
-  exact ⟨k, by rw [gensO_size]; omega, by rw [gensX_getElem k hk7]⟩
-
 theorem exists_conj_X7 (hX7X : X7 ∈ X') (s : ↥X') (hs : orderOf s = 7) :
     ∃ g : ↥X', (g : Equiv.Perm (Fin 513)) * (s : Equiv.Perm (Fin 513)) * (g : Equiv.Perm (Fin 513))⁻¹
       ∈ Subgroup.zpowers X7 := by
@@ -250,7 +240,7 @@ theorem exists_conj_X7 (hX7X : X7 ∈ X') (s : ↥X') (hs : orderOf s = 7) :
 
 theorem commute_X7_of_conj {g s z : Equiv.Perm (Fin 513)} (hs : orderOf s = 7)
     (hg : g * s * g⁻¹ ∈ Subgroup.zpowers X7) (hz : Commute z (g * s * g⁻¹)) : Commute z X7 := by
-  have h7 : orderOf (g * s * g⁻¹) = 7 := (orderOf_conj_group g s).trans hs
+  have h7 : orderOf (g * s * g⁻¹) = 7 := (Monster.GMS.orderOf_conj_aux g s).trans hs
   have hle : Subgroup.zpowers (g * s * g⁻¹) ≤ Subgroup.zpowers X7 :=
     (Subgroup.zpowers_le).2 hg
   have hcard1 : Nat.card (Subgroup.zpowers (g * s * g⁻¹)) = 7 := by rw [Nat.card_zpowers, h7]
@@ -280,7 +270,7 @@ theorem yFix3Wit_of_fixCheck (h : U38Fix.fixCheck () = true) : YFix3Wit ↥X' :=
     rw [← hk]
     exact hcz.zpow_right k
   refine ⟨g⁻¹ * ⟨z₀, hz₀X⟩ * g, ?_, ?_⟩
-  · have := orderOf_conj_group g⁻¹ (⟨z₀, hz₀X⟩ : ↥X')
+  · have := Monster.GMS.orderOf_conj_aux g⁻¹ (⟨z₀, hz₀X⟩ : ↥X')
     rw [inv_inv] at this
     rw [this, ← Subgroup.orderOf_coe]
     exact hz₀o
@@ -343,7 +333,7 @@ theorem yFixClaim_of_fixCheck (h : U38Fix.fixCheck () = true) : YFixClaim ↥X' 
     have := congrArg Subtype.val hγ3
     rwa [Subgroup.coe_pow, Subgroup.coe_one] at this
   have hγX : (γ : Equiv.Perm (Fin 513)) ∈ X' :=
-    mem_X'_of_commute hX7X hkey γ.2 (X'_le_U38G g.2) g.2 h4 hγx hxo hg
+    mem_X'_of_commute hX7X hkey γ.2 (RankThree.PartTwo.Sec18.Item185Proof.X'_le_U38G g.2) g.2 h4 hγx hxo hg
   refine ⟨⟨(γ : Equiv.Perm (Fin 513)), hγX⟩, ?_, ?_⟩
   · apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one]

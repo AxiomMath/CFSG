@@ -9,6 +9,7 @@ import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Q8Psl2
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -76,7 +77,7 @@ theorem card_outer_PSL2_prime_two {K : Type} [Field K] [Finite K] {r : ℕ} [Fac
 theorem outTwoCyclic_A1_seven {Y : Type} [Group Y] [Finite Y] (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.A 1 q).Valid) (hq : q.card = 7)
     (e : Y ≃* (TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩).Group) : OutTwoCyclic Y := by
-  have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   have hq' : q.p ^ q.exponent = 7 := by rw [← TauCeti.PrimePower.card_def]; exact hq
   obtain ⟨hp7, he1⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).mp hq'
   rw [hp7, he1] at h

@@ -203,7 +203,7 @@ private theorem ggKGTwY_centralizes_of_rootKill
         (canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K)
           (rootReflection α))⁻¹ := by
     refine (rootDiagUnit_eq_conj_canonicalRep_iff a a _).2 fun v => ?_
-    rw [rootReflection_smul hα v, sub_eq_add_neg, rootChar_add, ← neg_smul, rootChar_zsmul,
+    rw [rootReflection_smul hα v, sub_eq_add_neg, rootChar_add, ← neg_smul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
       hα1, one_zpow, mul_one]
   have hY : ggKGTwY F (r * h * r⁻¹) = ggKGTwY F h := by
     rw [map_mul, map_mul, map_inv, hrY, hya, ← hfixa]

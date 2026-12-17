@@ -68,13 +68,13 @@ theorem pi_sigma_odd : π (convN ⟨σ, c.hσ.norm_E⟩) ∉ alternatingGroup (F
   have hk' : (e : G)⁻¹ * (σ * (b : G)⁻¹) ∈ L ⊔ zpowers z := by
     rcases c.hM.centZ _ hkE hkz with h1 | h1 | h1 | h1 <;> rw [h1]
     · exact one_mem _
-    · exact mem_sup_right (mem_zpowers z)
-    · exact mem_sup_left c.h.oe.cfg.t_mem_A
-    · exact mul_mem (mem_sup_left c.h.oe.cfg.t_mem_A) (mem_sup_right (mem_zpowers z))
+    · exact Subgroup.mem_sup_right (mem_zpowers z)
+    · exact Subgroup.mem_sup_left c.h.oe.cfg.t_mem_A
+    · exact mul_mem (Subgroup.mem_sup_left c.h.oe.cfg.t_mem_A) (Subgroup.mem_sup_right (mem_zpowers z))
   apply c.hσ.not_mem
   have hσeq : σ = (e : G) * ((e : G)⁻¹ * (σ * (b : G)⁻¹)) * (b : G) := by group
   rw [hσeq]
-  exact mul_mem (mul_mem (mem_sup_left (c.h.oe.E_le_L e.2)) hk') (mem_sup_left (c.h.ob.B_le b.2))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (c.h.oe.E_le_L e.2)) hk') (Subgroup.mem_sup_left (c.h.ob.B_le b.2))
 
 include hπ in
 theorem rho_range_trichotomy :

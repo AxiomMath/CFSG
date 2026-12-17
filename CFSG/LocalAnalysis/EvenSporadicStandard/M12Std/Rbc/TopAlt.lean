@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UMain
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TwFinal
 import CFSG.LocalAnalysis.OddStandard.ChildLargeAltAt
 import CFSG.LocalAnalysis.OddStandard.ChildSmallAltOddAt
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -22,14 +23,6 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 private theorem oddOutcome_of_childLargeAltW
     (h : AltOutcome G ∨ OddLieType G ∨ IsSporadic G .McL ∨ IsSporadic G .Ly) : OddOutcome G := by
-  unfold OddOutcome
-  tauto
-
-omit [Finite G] in
-private theorem oddOutcome_of_childSmallAltOdd
-    (h : AltOutcome G ∨ OddLieType G ∨
-      (IsSporadic G .M12 ∨ IsSporadic G .J1 ∨ IsSporadic G .J2 ∨ IsSporadic G .HS)) :
-    OddOutcome G := by
   unfold OddOutcome
   tauto
 
@@ -110,7 +103,7 @@ theorem alt_top_outcome
   · rcases Nat.even_or_odd (Nat.card (center X)) with hev | hodd
     · exact Or.inr (Or.inl (childSmallAltEven_of_classicalInvolution hCIT G X hS
         ⟨m, hm, by omega, hA⟩ hev))
-    · exact oddOutcome_of_childSmallAltOdd (childSmallAltOddAt_of_inputs hRank2 hCIT hHSF
+    · exact oddOutcome_of_childOddLie (childSmallAltOddAt_of_inputs hRank2 hCIT hHSF
         (smallAltFiveCyclicAt_of_inputs hU Harada75.haradaInput_holds hGH) X hS
         ⟨m, hm, by omega, hA⟩ hodd)
 

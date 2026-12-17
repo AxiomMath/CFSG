@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.SectionDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypesDef
 import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypes
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -45,11 +47,11 @@ private theorem secRho_tv_eq_one_of_mem_secQ {X : Subgroup 𝔾}
     {φ : Module.Dual (ZMod 2) M} {a : M} (hφa : φ a = 0)
     (hτX : tv φ a hφa ∈ X) (haQ : a ∈ secQ X φ) :
     secRho X φ a ⟨tv φ a hφa, hτX⟩ = 1 := by
-  apply tv_ext
+  apply i285_ext
   intro w
   obtain ⟨⟨v, hv⟩, rfl⟩ := Submodule.Quotient.mk_surjective
     ((secQ X φ).comap (secP X a).subtype) w
-  rw [i285_one_apply, secRho, i285_secHom_mk, Submodule.Quotient.eq]
+  rw [gl_one_apply, secRho, i285_secHom_mk, Submodule.Quotient.eq]
   change (tv φ a hφa : M →ₗ[ZMod 2] M) v - v ∈ secQ X φ
   rw [tv_apply, add_sub_cancel_left]
   exact (secQ X φ).smul_mem _ haQ
@@ -105,7 +107,7 @@ private theorem secRho_conj_isTransvection {X : Subgroup 𝔾} {φ : Module.Dual
     simp only [Submodule.coe_add, Submodule.coe_smul]
     change ((g⁻¹ * tv φ a hφa * g : 𝔾) : M →ₗ[ZMod 2] M) v =
       v + φ ((g : M →ₗ[ZMod 2] M) v) • ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) a
-    rw [i285_mul_apply, i285_mul_apply, tv_apply, map_add, map_smul, i285_inv_apply_apply]
+    rw [i285_mul_apply, i285_mul_apply, tv_apply, map_add, map_smul, gl_inv_apply]
   have hane : abar ≠ 0 := by
     change Submodule.Quotient.mk (p := (secQ X φ).comap P.subtype) ⟨_, hα⟩ ≠ 0
     intro h0
@@ -113,7 +115,7 @@ private theorem secRho_conj_isTransvection {X : Subgroup 𝔾} {φ : Module.Dual
     have hmem : ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) a ∈ secQ X φ := h0
     have hga : (g : M →ₗ[ZMod 2] M) (((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) a) ∈ secQ X φ :=
       (mem_secQ_map_iff hg _).2 hmem
-    rw [i285_apply_inv_apply] at hga
+    rw [gl_apply_inv_apply] at hga
     exact haQ hga
   have hex : ∃ v : ↥P, φ ((g : M →ₗ[ZMod 2] M) v) = 1 := by
     obtain ⟨h, hh, hhne⟩ := exists_apply_of_not_mem_secQ haQ
@@ -121,8 +123,8 @@ private theorem secRho_conj_isTransvection {X : Subgroup 𝔾} {φ : Module.Dual
     have hmem' : ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) (((h : M →ₗ[ZMod 2] M) a)) ∈ P :=
       mem_secP_map (X.inv_mem hg) hmem
     refine ⟨⟨_, hmem'⟩, ?_⟩
-    rw [i285_apply_inv_apply]
-    rcases zmod2_eq_zero_or_one (φ ((h : M →ₗ[ZMod 2] M) a)) with h0 | h1
+    rw [gl_apply_inv_apply]
+    rcases zmod2_cases (φ ((h : M →ₗ[ZMod 2] M) a)) with h0 | h1
     · exact absurd h0 hhne
     · exact h1
   have hcomm : commutatorSpace (secRho X φ a ⟨g⁻¹ * tv φ a hφa * g, hdX⟩) =
@@ -138,7 +140,7 @@ private theorem secRho_conj_isTransvection {X : Subgroup 𝔾} {φ : Module.Dual
       have hz : Submodule.Quotient.mk v +
           (Submodule.Quotient.mk v + φ ((g : M →ₗ[ZMod 2] M) v) • abar) =
           φ ((g : M →ₗ[ZMod 2] M) v) • abar := by
-        rw [← add_assoc, zmod2_add_self, zero_add]
+        rw [← add_assoc, f2_add_self, zero_add]
       rw [hz]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self abar)
     · rw [Submodule.span_le, Set.singleton_subset_iff]
@@ -148,15 +150,15 @@ private theorem secRho_conj_isTransvection {X : Subgroup 𝔾} {φ : Module.Dual
         (secRho X φ a ⟨g⁻¹ * tv φ a hφa * g, hdX⟩ : V →ₗ[ZMod 2] V)
           (Submodule.Quotient.mk v) = abar
       rw [hact, hv]
-      rw [← add_assoc, zmod2_add_self, zero_add, one_smul]
+      rw [← add_assoc, f2_add_self, zero_add, one_smul]
   refine ⟨?_, ?_⟩
   · intro h1
     obtain ⟨v, hv⟩ := hex
     have h := hact v
-    rw [h1, i285_one_apply, hv, one_smul] at h
+    rw [h1, gl_one_apply, hv, one_smul] at h
     have h' : (0 : V) = abar := by
       have h2 := congrArg (fun y => Submodule.Quotient.mk v + y) h
-      rwa [← add_assoc, zmod2_add_self, zero_add] at h2
+      rwa [← add_assoc, f2_add_self, zero_add] at h2
     exact hane h'.symm
   · rw [hcomm, finrank_span_singleton hane]
 
@@ -242,7 +244,7 @@ private theorem secRho_irred {X : Subgroup 𝔾} {φ : Module.Dual (ZMod 2) M} {
     obtain ⟨t, htT, htQ⟩ := hexT
     obtain ⟨g, hg, hgt⟩ := exists_apply_of_not_mem_secQ htQ
     have hgt1 : φ ((g : M →ₗ[ZMod 2] M) t) = 1 := by
-      rcases zmod2_eq_zero_or_one (φ ((g : M →ₗ[ZMod 2] M) t)) with h0 | h1
+      rcases zmod2_cases (φ ((g : M →ₗ[ZMod 2] M) t)) with h0 | h1
       · exact absurd h0 hgt
       · exact h1
     have hdX : g⁻¹ * tv φ a hφa * g ∈ X :=
@@ -254,14 +256,14 @@ private theorem secRho_irred {X : Subgroup 𝔾} {φ : Module.Dual (ZMod 2) M} {
     have hform : ((g⁻¹ * tv φ a hφa * g : 𝔾) : M →ₗ[ZMod 2] M) t - t =
         φ ((g : M →ₗ[ZMod 2] M) t) • ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) a := by
       rw [i285_mul_apply, i285_mul_apply, tv_apply, map_add, map_smul,
-        i285_inv_apply_apply]
+        gl_inv_apply]
       abel
     have hgaT : ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) a ∈ T := by
       have := hform ▸ hsub
       rwa [hgt1, one_smul] at this
     have haT : a ∈ T := by
       have h := ((hTX hg) (((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) a)).2 hgaT
-      rwa [i285_apply_inv_apply] at h
+      rwa [gl_apply_inv_apply] at h
     have hPT : secP X a ≤ T := by
       rw [secP, Submodule.span_le]
       rintro _ ⟨h, hh, rfl⟩

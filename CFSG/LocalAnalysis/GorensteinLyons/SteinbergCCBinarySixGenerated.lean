@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixMaximalElementaryRadicals
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBMFrattiniGeneratorBound
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,12 +19,6 @@ open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
   CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix CFSG.LargeEvenClassification.Helpers
 
-theorem le_of_two_pow_le {k m : ℕ} (h : 2 ^ k ≤ 2 ^ m) : k ≤ m :=
-  (Nat.pow_le_pow_iff_right (by norm_num)).mp h
-
-theorem lt_of_two_pow_lt {k m : ℕ} (h : 2 ^ k < 2 ^ m) : k < m :=
-  (Nat.pow_lt_pow_iff_right (by norm_num)).mp h
-
 theorem card_frattini_quotient_le_four {X : Type*} [Group X] [Finite X] (hX : IsPGroup 2 X)
     (ι : X →* GL (Fin 3) (ZMod 2)) (hι : Function.Injective ι)
     (hU : ι.range ≤ unitriangularGL 3 (ZMod 2)) : Nat.card (X ⧸ frattini X) ≤ 4 := by
@@ -38,7 +33,7 @@ theorem card_frattini_quotient_le_four {X : Type*} [Group X] [Finite X] (hX : Is
   · obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hX
     have hk3 : k = 3 := by
       rw [hk] at hX8 h4
-      have h1 : k ≤ 3 := le_of_two_pow_le (m := 3) (by simpa using hX8)
+      have h1 : k ≤ 3 := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (n := 3) (by simpa using hX8)
       have h2 : 2 < k := lt_of_two_pow_lt (k := 2) (by simpa using (not_le.mp h4))
       omega
     have hrange : ι.range = unitriangularGL 3 (ZMod 2) :=
@@ -115,7 +110,7 @@ theorem core {G : Type*} [Group G] [Finite G] (hG : IsPGroup 2 G)
       | H g => exact hfU g
     have h4 := card_frattini_quotient_le_four (hG.to_quotient _) _ hι' hrange
     rw [hdQ] at h4
-    exact le_of_two_pow_le (m := 2) (by simpa using h4)
+    exact RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (n := 2) (by simpa using h4)
   by_cases htriv : ∀ g : G, g ∈ f.ker
   ·
     have htop : f.ker = ⊤ := eq_top_iff.mpr fun g _ => htriv g
@@ -131,7 +126,7 @@ theorem core {G : Type*} [Group G] [Finite G] (hG : IsPGroup 2 G)
     have hdN6 : dN ≤ 6 := by
       have h1 := hquot.trans hK64
       rw [hdN] at h1
-      exact le_of_two_pow_le (m := 6) (by simpa using h1)
+      exact RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (n := 6) (by simpa using h1)
     exact ⟨dP, hdP, by omega, S, by omega, hSc⟩
   ·
     push Not at htriv
@@ -160,7 +155,7 @@ theorem core {G : Type*} [Group G] [Finite G] (hG : IsPGroup 2 G)
     have hφD : φ.range ≤ D.subgroupOf f.ker := by
       rintro _ ⟨k, rfl⟩
       rw [Subgroup.mem_subgroupOf]
-      exact mem_sup_right (Subgroup.commutator_mem_commutator k.2 (mem_top a))
+      exact Subgroup.mem_sup_right (Subgroup.commutator_mem_commutator k.2 (mem_top a))
     have hidx : Nat.card (f.ker ⧸ D.subgroupOf f.ker) ≤ Nat.card φ.ker := by
       have h1 : (D.subgroupOf f.ker).index ≤ φ.range.index :=
         Nat.le_of_dvd (Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite))
@@ -221,7 +216,7 @@ theorem core {G : Type*} [Group G] [Finite G] (hG : IsPGroup 2 G)
     have hdN4 : dN ≤ 4 := by
       have h1 := hidx.trans hC16
       rw [hdN] at h1
-      exact le_of_two_pow_le (m := 4) (by simpa using h1)
+      exact RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (n := 4) (by simpa using h1)
     exact ⟨dP, hdP, by omega, S, by omega, hSc⟩
 
 end BinarySixGenerators

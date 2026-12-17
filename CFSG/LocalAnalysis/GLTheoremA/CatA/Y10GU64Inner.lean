@@ -7,6 +7,7 @@ public import CFSG.LieType.SemisimpleCentralizers.OrderThree.Structure
 public import CFSG.LieType.SemisimpleCentralizers.PComponentProduct
 public import CFSG.LieType.SemisimpleCentralizers.HeldSLFacts
 public import CFSG.Assembly.LargeEvenGLABridge
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField_2
 
 public section
 
@@ -17,8 +18,7 @@ open CFSG.Open CFSG.Assembly CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
 
 open CFSG.LieType.SemisimpleCentralizers.OrderThree
-  (nonempty_quotientCenter_equiv_statedProj_statedSU
-    nonempty_quotientCenter_mulEquiv_of_surjective)
+  (nonempty_quotientCenter_equiv_statedProj_statedSU)
 
 theorem nonempty_quotientCenter_model_twA {S : Type} [Group S] {lab : GLALabel}
     (hl : HasLabel S (fun l : GLALabel => l = lab)) (ht : lab.tag = .twA) :
@@ -196,7 +196,7 @@ theorem u64InnerPiece_holds : U64InnerPiece := by
       simpa only [Subgroup.coe_mul] using Subgroup.mem_center_iff.mp hx3 (y : S)
     obtain ⟨eJtJ⟩ : Nonempty (Jt ⧸ Subgroup.center Jt ≃* J ⧸ Subgroup.center J) := by
       rw [← hJtmap]
-      exact nonempty_quotientCenter_mulEquiv_of_surjective
+      exact Goldschmidt.G37.nonempty_centerQuotientEquiv
         hq (π.subgroupMap Jt) (π.subgroupMap_surjective Jt) hkerf
     exact Nat.card_congr eJtJ.toEquiv
   obtain ⟨K₅, hK₅f, hK₅fin, hK₅card, hK₅eq⟩ :=
@@ -217,7 +217,7 @@ theorem u64InnerPiece_holds : U64InnerPiece := by
     have hqsSU : CFSG.Assembly.IsQuasisimple (StatedSU k (2 ^ n) K) :=
       CFSG.Assembly.IsQuasisimple.of_mulEquiv e₁'.symm hJt_q
     have hk2 : 2 ≤ k :=
-      CFSG.LieType.SemisimpleCentralizers.OrderThree.two_le_of_isQuasisimple_statedSU hqsSU
+      StandardType.l02qu4_two_le_of_isQuasisimple_statedSU hqsSU
     have hquot : Nat.card (L₁ ⧸ Subgroup.center L₁) =
         Nat.card (StatedProj (StatedSU k (2 ^ n) K)) :=
       Nat.card_congr (Classical.choice
@@ -247,7 +247,7 @@ theorem u64InnerPiece_holds : U64InnerPiece := by
     have hqsSL : CFSG.Assembly.IsQuasisimple (StatedSL a K) :=
       CFSG.Assembly.IsQuasisimple.of_mulEquiv e₂'.symm hJt_q
     have ha2 : 2 ≤ a :=
-      CFSG.LieType.SemisimpleCentralizers.OrderThree.two_le_of_isQuasisimple_statedSL hqsSL
+      StandardType.l02qu4_two_le_of_isQuasisimple_statedSL hqsSL
     have hquot : Nat.card (L₂ ⧸ Subgroup.center L₂) =
         Nat.card (StatedProj (StatedSL a K)) :=
       Nat.card_congr (Classical.choice

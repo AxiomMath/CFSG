@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQPlusSigned
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -44,39 +46,6 @@ private lemma w183_z0_ne_c1 (i : Fin 6) : w183_z0 ≠ w183_c1 i := by
 private lemma w183_c1_ne_z0 (i : Fin 6) : w183_c1 i ≠ w183_z0 :=
   (w183_z0_ne_c1 i).symm
 
-private lemma w183_one_ne_zero {m : ℕ} (hm3 : 3 ≤ m) : (1 : ZMod m) ≠ 0 := by
-  intro h
-  exact absurd (ZMod.one_eq_zero_iff.mp h) (by omega)
-
-private lemma w183_one_ne_neg_one {m : ℕ} (hm3 : 3 ≤ m) : (1 : ZMod m) ≠ -1 := by
-  intro h
-  rcases ZMod.neg_one_eq_one_iff.mp h.symm with h' | h' <;> omega
-
-private lemma w183_neg_one_ne_zero {m : ℕ} (hm3 : 3 ≤ m) : (-1 : ZMod m) ≠ 0 :=
-  neg_ne_zero.mpr (w183_one_ne_zero hm3)
-
-private lemma w183_pm_cast_ne_zero {m : ℕ} (hm3 : 3 ≤ m) {z : ℤ}
-    (hz : z = 1 ∨ z = -1) : (z : ZMod m) ≠ 0 := by
-  rcases hz with h | h <;> rw [h]
-  · simpa using w183_one_ne_zero hm3
-  · simpa using w183_neg_one_ne_zero hm3
-
-private lemma w183_intCast_mul_self {m : ℕ} {δ : ℤ} (hδ : δ = 1 ∨ δ = -1) :
-    (δ : ZMod m) * (δ : ZMod m) = 1 := by
-  rcases hδ with h | h <;> rw [h] <;> push_cast <;> ring
-
-private lemma w183_cast_mul {m : ℕ} {σ δ : ℤ} (hδ : δ = 1 ∨ δ = -1) :
-    ((σ * δ : ℤ) : ZMod m) * (δ : ZMod m) = (σ : ZMod m) := by
-  rw [Int.cast_mul]
-  calc (σ : ZMod m) * (δ : ZMod m) * (δ : ZMod m)
-      = (σ : ZMod m) * ((δ : ZMod m) * (δ : ZMod m)) := by ring
-    _ = (σ : ZMod m) * 1 := by rw [w183_intCast_mul_self hδ]
-    _ = (σ : ZMod m) := by ring
-
-private lemma w183_mul_pm {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> norm_num
-
 private lemma w183_mul_val {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = 0) :
     a * b = 1 ∨ a * b = -1 ∨ a * b = 0 := by
   rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> norm_num
@@ -90,10 +59,10 @@ private lemma w183_pm01_of {a : ℤ} (h : a = 1 ∨ a = -1) :
 private lemma w183_intCast_eq {m : ℕ} (hm3 : 3 ≤ m) {p q : ℤ}
     (hp : p = 1 ∨ p = -1 ∨ p = 0) (hq : q = 1 ∨ q = -1 ∨ q = 0)
     (h : (p : ZMod m) = (q : ZMod m)) : p = q := by
-  have h1 : ((1 : ℤ) : ZMod m) ≠ 0 := by simpa using w183_one_ne_zero hm3
+  have h1 : ((1 : ℤ) : ZMod m) ≠ 0 := by simpa using c2slomqmv_one_ne_zero hm3
   have h2 : ((1 : ℤ) : ZMod m) ≠ ((-1 : ℤ) : ZMod m) := by
-    simpa using w183_one_ne_neg_one hm3
-  have h3 : ((-1 : ℤ) : ZMod m) ≠ 0 := by simpa using w183_neg_one_ne_zero hm3
+    simpa using c2slomqmv_one_ne_neg_one hm3
+  have h3 : ((-1 : ℤ) : ZMod m) ≠ 0 := by simpa using c2slomqmv_neg_one_ne_zero hm3
   rcases hp with hp | hp | hp <;> rcases hq with hq | hq | hq <;>
     rw [hp, hq] at h ⊢
   all_goals first
@@ -327,7 +296,7 @@ theorem omq_exists_seven_orbit_roots_four {m : ℕ} (hm3 : 3 ≤ m)
         have hc := congrFun h (w183_c1 i)
         rw [hu6_apply i (w183_c1 i), hu6_apply j (w183_c1 i)] at hc
         simp [w183_c1_ne_z0 i, hne] at hc
-        exact w183_pm_cast_ne_zero hm3 (w183_sgnOf_eq i.val) hc
+        exact c2slomqmv_pm_cast_ne_zero hm3 (w183_sgnOf_eq i.val) hc
       have hsgn : w183_sgnOf i.val = w183_sgnOf j.val := by
         have hc := congrFun h (w183_c1 i)
         rw [hu6_apply i (w183_c1 i), hu6_apply j (w183_c1 i)] at hc
@@ -348,7 +317,7 @@ theorem omq_exists_seven_orbit_roots_four {m : ℕ} (hm3 : 3 ≤ m)
           rw [hu_last, hu_cast j] at hc
           rw [show w183_V (m := m) r w183_z0 = 0 from by simp [w183_V, hr0]] at hc
           rw [hu6_z0 j] at hc
-          exact w183_one_ne_zero hm3 hc.symm
+          exact c2slomqmv_one_ne_zero hm3 hc.symm
       | cast i =>
         induction j using Fin.lastCases with
         | last =>
@@ -357,7 +326,7 @@ theorem omq_exists_seven_orbit_roots_four {m : ℕ} (hm3 : 3 ≤ m)
           rw [hu_last, hu_cast i] at hc
           rw [show w183_V (m := m) r w183_z0 = 0 from by simp [w183_V, hr0]] at hc
           rw [hu6_z0 i] at hc
-          exact w183_one_ne_zero hm3 hc
+          exact c2slomqmv_one_ne_zero hm3 hc
         | cast j =>
           exact congrArg Fin.castSucc
             (hu6_inj (by rw [← hu_cast i, ← hu_cast j]; exact h))
@@ -384,7 +353,7 @@ theorem omq_exists_seven_orbit_roots_four {m : ℕ} (hm3 : 3 ≤ m)
               (e := δ) (he := hδ) (e' := δ') (he' := hδ')
               ((δ : ℤ) : ZMod m) ((δ' : ℤ) : ZMod m)
           refine ⟨π', s', hs', hprod', ?_⟩
-          rw [hact, w183_intCast_mul_self hδ, w183_intCast_mul_self hδ', w183_V_rho12]
+          rw [hact, c2slomqmv_intCast_mul_self hδ, c2slomqmv_intCast_mul_self hδ', w183_V_rho12]
         · rw [h]
           obtain ⟨π', s', hs', hprod', hact⟩ :=
             omq_exists_signed_perm_two_coord (n := 4) (m := m) (by norm_num)
@@ -392,7 +361,7 @@ theorem omq_exists_seven_orbit_roots_four {m : ℕ} (hm3 : 3 ≤ m)
               (e := δ) (he := hδ) (e' := δ') (he' := hδ')
               ((δ : ℤ) : ZMod m) ((δ' : ℤ) : ZMod m)
           refine ⟨π', s', hs', hprod', ?_⟩
-          rw [hact, w183_intCast_mul_self hδ, w183_intCast_mul_self hδ', w183_V_rho13]
+          rw [hact, c2slomqmv_intCast_mul_self hδ, c2slomqmv_intCast_mul_self hδ', w183_V_rho13]
         · rw [h]
           obtain ⟨π', s', hs', hprod', hact⟩ :=
             omq_exists_signed_perm_two_coord (n := 4) (m := m) (by norm_num)
@@ -400,17 +369,17 @@ theorem omq_exists_seven_orbit_roots_four {m : ℕ} (hm3 : 3 ≤ m)
               (e := δ) (he := hδ) (e' := δ') (he' := hδ')
               ((δ : ℤ) : ZMod m) ((δ' : ℤ) : ZMod m)
           refine ⟨π', s', hs', hprod', ?_⟩
-          rw [hact, w183_intCast_mul_self hδ, w183_intCast_mul_self hδ', w183_V_rho23]
+          rw [hact, c2slomqmv_intCast_mul_self hδ, c2slomqmv_intCast_mul_self hδ', w183_V_rho23]
       | cast i =>
         rw [hu_cast i]
         obtain ⟨π', s', hs', hprod', hact⟩ :=
           omq_exists_signed_perm_two_coord (n := 4) (m := m) (by norm_num)
             (a := a) (b := b) (a' := w183_z0) (b' := w183_c1 i) hab (w183_z0_ne_c1 i)
             (e := δ) (he := hδ) (e' := w183_sgnOf i.val * δ')
-            (he' := w183_mul_pm (w183_sgnOf_eq i.val) hδ')
+            (he' := sign_mul_sign (w183_sgnOf_eq i.val) hδ')
             ((δ : ℤ) : ZMod m) ((δ' : ℤ) : ZMod m)
         refine ⟨π', s', hs', hprod', ?_⟩
-        rw [hact, w183_intCast_mul_self hδ, w183_cast_mul (σ := w183_sgnOf i.val) hδ']
+        rw [hact, c2slomqmv_intCast_mul_self hδ, c2slomqmv_cast_mul (σ := w183_sgnOf i.val) hδ']
     · intro i l
       induction i using Fin.lastCases with
       | last =>
@@ -423,7 +392,7 @@ theorem omq_exists_seven_orbit_roots_four {m : ℕ} (hm3 : 3 ≤ m)
           intro hh
           have hc := congrFun hh w183_z0
           rw [hvr0, hX6 l] at hc
-          exact w183_neg_one_ne_zero hm3 hc.symm
+          exact c2slomqmv_neg_one_ne_zero hm3 hc.symm
       | cast i =>
         induction l using Fin.lastCases with
         | last =>
@@ -431,13 +400,13 @@ theorem omq_exists_seven_orbit_roots_four {m : ℕ} (hm3 : 3 ≤ m)
           intro hh
           have hc := congrFun hh w183_z0
           rw [hu6_z0 i, hXr] at hc
-          exact w183_one_ne_zero hm3 hc
+          exact c2slomqmv_one_ne_zero hm3 hc
         | cast l =>
           rw [hu_cast i, hu_cast l]
           intro hh
           have hc := congrFun hh w183_z0
           rw [hu6_z0 i, hX6 l] at hc
-          exact w183_one_ne_neg_one hm3 hc
+          exact c2slomqmv_one_ne_neg_one hm3 hc
   ·
     have hπ10' : π w183_z1 = w183_z0 := by simpa [w183_z0, w183_z1] using hπ10
     let u : Fin 7 → Fin 4 → ZMod m := fun i =>
@@ -467,7 +436,7 @@ theorem omq_exists_seven_orbit_roots_four {m : ℕ} (hm3 : 3 ≤ m)
         have hc := congrFun h (w183_c2 i)
         rw [hu_apply i (w183_c2 i), hu_apply j (w183_c2 i)] at hc
         simp [w183_c2_ne_z0 i, hne] at hc
-        exact w183_pm_cast_ne_zero hm3 (w183_sgn2Of_eq i.val) hc
+        exact c2slomqmv_pm_cast_ne_zero hm3 (w183_sgn2Of_eq i.val) hc
       have hsgn2 : w183_sgn2Of i.val = w183_sgn2Of j.val := by
         have hc := congrFun h (w183_c2 i)
         rw [hu_apply i (w183_c2 i), hu_apply j (w183_c2 i)] at hc
@@ -480,12 +449,12 @@ theorem omq_exists_seven_orbit_roots_four {m : ℕ} (hm3 : 3 ≤ m)
       obtain ⟨π', s', hs', hprod', hact⟩ :=
         omq_exists_signed_perm_two_coord (n := 4) (m := m) (by norm_num)
           (a := a) (b := b) (a' := w183_z0) (b' := w183_c2 i) hab (w183_z0_ne_c2 i)
-          (e := w183_sgnOf i.val * δ) (he := w183_mul_pm (w183_sgnOf_eq i.val) hδ)
-          (e' := w183_sgn2Of i.val * δ') (he' := w183_mul_pm (w183_sgn2Of_eq i.val) hδ')
+          (e := w183_sgnOf i.val * δ) (he := sign_mul_sign (w183_sgnOf_eq i.val) hδ)
+          (e' := w183_sgn2Of i.val * δ') (he' := sign_mul_sign (w183_sgn2Of_eq i.val) hδ')
           ((δ : ℤ) : ZMod m) ((δ' : ℤ) : ZMod m)
       refine ⟨π', s', hs', hprod', ?_⟩
-      rw [hact, w183_cast_mul (σ := w183_sgnOf i.val) hδ,
-        w183_cast_mul (σ := w183_sgn2Of i.val) hδ']
+      rw [hact, c2slomqmv_cast_mul (σ := w183_sgnOf i.val) hδ,
+        c2slomqmv_cast_mul (σ := w183_sgn2Of i.val) hδ']
     · intro i l h
       have hui : u i w183_z0 = (w183_sgnOf i.val : ZMod m) := by
         rw [hu_apply i w183_z0]
@@ -499,6 +468,6 @@ theorem omq_exists_seven_orbit_roots_four {m : ℕ} (hm3 : 3 ≤ m)
         simp
       have hc := congrFun h w183_z0
       rw [hui, hX] at hc
-      exact w183_pm_cast_ne_zero hm3 (w183_sgnOf_eq i.val) hc
+      exact c2slomqmv_pm_cast_ne_zero hm3 (w183_sgnOf_eq i.val) hc
 
 end CFSG.LocalAnalysis.WeakClosure81

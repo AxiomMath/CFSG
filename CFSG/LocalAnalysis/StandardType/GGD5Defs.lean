@@ -30,3 +30,44 @@ open CFSG CFSG.Assembly Module
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem lup10cg_gen_index {G : Type} [Group G] {Bs : Subgroup G} {x y : G}
+    {L H : Subgroup G} (M : GGQTwoAmbModel 3 Bs x y L H) (e : Fin 5 ≃ M.ι)
+    (he0 : M.a = e 0) {k : M.ι} (hk : k ≠ M.a) :
+    ∃ i : Fin 4, k = e (lup10ab_tau i.castSucc) := by
+  obtain ⟨j, rfl⟩ : ∃ j : Fin 5, e j = k := ⟨e.symm k, e.apply_symm_apply k⟩
+  have hj0 : j ≠ 0 := fun h => hk (by rw [h, he0])
+  fin_cases j
+  · exact absurd rfl hj0
+  · exact ⟨3, congrArg e (by decide)⟩
+  · exact ⟨1, congrArg e (by decide)⟩
+  · exact ⟨0, congrArg e (by decide)⟩
+  · exact ⟨2, congrArg e (by decide)⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem lup10aj_tau_ne_zero : ∀ j : Fin 4, lup10ab_tau j.castSucc ≠ 0 := by
+  decide +kernel
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem lup10fa_cartan_eq (i j : Fin 5) :
+    (((CartanMatrix.D 5).submatrix Fin.rev Fin.rev (lup10ab_tau i) (lup10ab_tau j) : ℤ) : ZMod 3) =
+        lup10fa_C i j := by
+  fin_cases i <;> fin_cases j <;> decide
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem lup10aj_tau_inj :
+    ∀ i j : Fin 4, i ≠ j → lup10ab_tau i.castSucc ≠ lup10ab_tau j.castSucc := by
+  decide +kernel
+
+end CFSG.StandardType

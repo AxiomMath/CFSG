@@ -55,6 +55,7 @@ public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.RouteD.TWZPair
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8B02W
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,14 +41,6 @@ private theorem isLiftable_sym3 : coxeterD4.IsLiftable
     ![Equiv.swap (1 : Fin 3) 2, Equiv.swap 0 1, Equiv.swap 1 2, Equiv.swap 1 2] := by
   unfold CoxeterMatrix.IsLiftable
   decide
-
-private theorem eq_one_of_mem_of_pow_three {H : Type*} [Group H] {P : Subgroup H}
-    (hP : IsPGroup 2 P) {x : H} (hx : x ∈ P) (h3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one h3)
-    (orderOf_dvd_of_pow_eq_one hk'))
 
 theorem exists_sym3_quot {G : Type*} [Group G] {f : Fin 4 → G} (hR : IsRel MD4 f)
     (hne : f 1 ≠ f 0) :
@@ -131,7 +125,7 @@ theorem exists_sym3_quot {G : Type*} [Group G] {f : Fin 4 → G} (hR : IsRel MD4
         _ = (f 0 * f 1 * f 0) * (f 0 * f 1 * f 0) := by rw [hb]
         _ = f 0 * (f 1 * (f 0 * f 0) * f 1) * f 0 := by simp only [mul_assoc]
         _ = 1 := by rw [s0, mul_one, s1, mul_one, s0]
-    have h1 : f 1 * f 0 = 1 := eq_one_of_mem_of_pow_three (hN2.map θ) hmem hcube
+    have h1 : f 1 * f 0 = 1 := RankThree.S4Free.eq_one_of_pow_three (hN2.map θ) hmem hcube
     apply hne
     calc f 1 = f 1 * (f 0 * f 0) := by rw [s0, mul_one]
       _ = (f 1 * f 0) * f 0 := (mul_assoc _ _ _).symm
@@ -171,7 +165,7 @@ theorem exists_sym3_quot {G : Type*} [Group G] {f : Fin 4 → G} (hR : IsRel MD4
           exact mul_mem (hPn.conj_mem _ hk' u) (hPn.conj_mem _ hk' v)
         · rw [← h]
           exact hPn.conj_mem _ hk' u
-      exact absurd (eq_one_of_mem_of_pow_three hPp hmem (by decide)) (by decide)
+      exact absurd (RankThree.S4Free.eq_one_of_pow_three hPp hmem (by decide)) (by decide)
   · have : (⟨f i, subset_closure ⟨i, rfl⟩⟩ : L) = θ' (cs.simple i) := Subtype.ext (hθs i).symm
     rw [this, hρbar, hρs]
 
@@ -202,13 +196,6 @@ private theorem eq_of_conj_fix {G : Type*} [Group G] {t e e' : G} (ht : t * t = 
     _ = t * (t * e' * t) * t := by rw [h3]
     _ = (t * t) * e' * (t * t) := by group
     _ = e' := by rw [ht, one_mul, mul_one]
-
-private theorem conjSubgroup_zpowers {G : Type*} [Group G] (t x : G) :
-    conjSubgroup (zpowers t) x = zpowers (x⁻¹ * t * x) := by
-  unfold conjSubgroup
-  rw [MonoidHom.map_zpowers]
-  congr 1
-  simp
 
 theorem configB_of_star {G : Type*} [Group G] [Finite G] {t e₁ e₂ e₃ : G} (ht : t * t = 1)
     (h₁ : e₁ * e₁ = 1) (h₂ : e₂ * e₂ = 1) (h₃ : e₃ * e₃ = 1)
@@ -278,7 +265,7 @@ theorem configB_of_star {G : Type*} [Group G] [Finite G] {t e₁ e₂ e₃ : G} 
       t * e' * t = e' * t * e' → e ≠ e' → ∀ x y : G, y * x⁻¹ = e * e' →
       conjSubgroup (zpowers t) x ≠ conjSubgroup (zpowers t) y := by
     intro e e' he he' b b' hee' x y hyx hxy
-    rw [conjSubgroup_zpowers, conjSubgroup_zpowers] at hxy
+    rw [OddCoreLiftF.conjSubgroup_zpowers, OddCoreLiftF.conjSubgroup_zpowers] at hxy
     have h := eq_of_zpowers_eq (hconj_sq y) (hconj_ne x) hxy
     apply hee'
     refine eq_of_conj_fix ht he he' b b' ?_
@@ -303,7 +290,7 @@ theorem configB_of_star {G : Type*} [Group G] [Finite G] {t e₁ e₂ e₃ : G} 
       intro x hx hc
       obtain ⟨c, rfl⟩ := isConj_iff.mp hc
       have hW : conjSubgroup (zpowers t) c⁻¹ = zpowers (c * t * c⁻¹) := by
-        rw [conjSubgroup_zpowers, inv_inv]
+        rw [OddCoreLiftF.conjSubgroup_zpowers, inv_inv]
       have hWle : conjSubgroup (zpowers t) c⁻¹ ≤ Lh := by
         rw [hW, zpowers_le]
         exact hx

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU13TB1Main
 public import CFSG.GH74.Uniqueness.SU.SU13TB2Ord
 public import CFSG.GH74.Uniqueness.SU.SU13Data9
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,7 +30,7 @@ theorem lemma232_core [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {z
     isSylowIn_of_unique_involution f.T₁_syl f.T₁_z hz f.T₁_uniq
   have hz1 : z ≠ 1 := by
     intro h; rw [h, orderOf_one] at hz; exact absurd hz (by norm_num)
-  have hz2 : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have hz2 : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have hcard1 : 2 < Nat.card f.T₁ := by
     obtain ⟨k, hk, ⟨φ⟩⟩ := f.T₁_quat
     have : NeZero (2 ^ k) := ⟨pow_ne_zero k two_ne_zero⟩
@@ -58,7 +59,7 @@ theorem lemma232_core [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {z
     exists_centralizer_conj hz inferInstance hnab e.class3 e.class2 hne12 hne23 e.s₂_ord e.t_comm e.t_ord
       e.t_ne e.t_s₂
   have htz2 : orderOf (e.t * z) = 2 :=
-    orderOf_mul_eq_two_of_commute e.t_ord hz e.t_comm e.t_ne
+    orderOf_mul_of_commute e.t_ord hz e.t_comm e.t_ne
   have ht1 : e.t ≠ 1 := by
     intro h; have := e.t_ord; rw [h, orderOf_one] at this; exact absurd this (by norm_num)
   have hw : e.t * z * z = z * (e.t * z) := by
@@ -86,11 +87,11 @@ theorem involutions_cent_t {M T : Subgroup G} {z t : G} (hz : orderOf z = 2) (ht
     (hcard : Nat.card (Mbar M) = 4)
     {w : G} (hwM : w ∈ M) (hw2 : orderOf w = 2) (hwt : w * t = t * w) :
     w = z ∨ w = t ∨ w = t * z := by
-  have htz2 : orderOf (t * z) = 2 := orderOf_mul_eq_two_of_commute ht hz hcomm htz
-  have hz2 : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
-  have ht2 : t * t = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two ht
-  have htz2' : (t * z) * (t * z) = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two htz2
-  have hw2' : w * w = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hw2
+  have htz2 : orderOf (t * z) = 2 := orderOf_mul_of_commute ht hz hcomm htz
+  have hz2 : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
+  have ht2 : t * t = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf ht
+  have htz2' : (t * z) * (t * z) = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf htz2
+  have hw2' : w * w = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hw2
   have hwz : w * z = z * w := hzc w hwM
   have hker : ∀ τ : ↥T, proj M (Subgroup.inclusion hTM τ) = 1 → τ = 1 := by
     intro τ hτ
@@ -168,8 +169,8 @@ theorem lemma232_nine [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {z
     intro h; rw [h, orderOf_one] at hz; exact absurd hz (by norm_num)
   have ht1 : e.t ≠ 1 := by
     intro h; have := e.t_ord; rw [h, orderOf_one] at this; exact absurd this (by norm_num)
-  have ht_sq : e.t * e.t = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two e.t_ord
-  have hz_sq : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have ht_sq : e.t * e.t = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf e.t_ord
+  have hz_sq : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have hcomm : Commute e.t z := e.t_comm
   let T : Subgroup G := CFSG.GorensteinWalter.kleinFourOfCommutingInvolutions e.t z ht_sq hz_sq hcomm
   have hTk : IsKleinFour T :=
@@ -253,7 +254,7 @@ theorem lemma232_nine [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {z
     have hu'T : c₀⁻¹ * u * c₀ ∈ T :=
       hc₀ (mem_conjSub.mpr (by simp [mul_assoc]))
     have hu'2 : orderOf (c₀⁻¹ * u * c₀) = 2 := by
-      have := orderOf_conj_eq (a := u) c₀⁻¹
+      have := GLS.C3.Layer1.Thm1.orderOf_conj_eq (z := u) c₀⁻¹
       rw [inv_inv] at this
       rw [this]; exact hu2
     rcases hTmem _ hu'T with h | h | h | h

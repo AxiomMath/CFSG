@@ -33,7 +33,7 @@ theorem centralizer_b_inf_L :
     rw [Subgroup.mem_centralizer_singleton_iff] at hlC ⊢
     have h1 : bElt φ₁ φ₂ * φ₁ s * (bElt φ₁ φ₂)⁻¹ = φ₁ s := by
       rw [← hlC]; group
-    rw [bElt_act_L h s] at h1
+    rw [bElt_conj_phi1 h s] at h1
     have h2 : zeta5 * s * zeta5⁻¹ = s := h.coords.inj₁ h1
     have h4 : zeta5 * s = s * zeta5 := by
       calc zeta5 * s = zeta5 * s * zeta5⁻¹ * zeta5 := by group
@@ -47,7 +47,7 @@ theorem centralizer_b_inf_L :
     · rw [Subgroup.mem_centralizer_singleton_iff] at hs ⊢
       have h2 : zeta5 * s * zeta5⁻¹ = s := by rw [← hs]; group
       have hb : bElt φ₁ φ₂ * φ₁ s * (bElt φ₁ φ₂)⁻¹ = φ₁ s := by
-        rw [bElt_act_L h s, h2]
+        rw [bElt_conj_phi1 h s, h2]
       calc φ₁ s * bElt φ₁ φ₂
           = (bElt φ₁ φ₂ * φ₁ s * (bElt φ₁ φ₂)⁻¹) * bElt φ₁ φ₂ := by rw [hb]
         _ = bElt φ₁ φ₂ * φ₁ s := by group
@@ -61,7 +61,7 @@ theorem lb_layer :
 theorem isComponentOf_lb :
     IsComponentOf (sl3four.map φ₁) (Subgroup.centralizer ({bElt φ₁ φ₂} : Set G) ⊓ L) := by
   rw [centralizer_b_inf_L h]
-  exact isComponentOf_map_of_injective φ₁ h.coords.inj₁ sl3four_layer.2
+  exact E6ThreeModel.isComponentOf_map_of_injective φ₁ h.coords.inj₁ sl3four_layer.2
 
 end GGHalfCtx
 

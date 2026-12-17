@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -40,9 +41,6 @@ theorem toZ_o : toZ o = 0 := rfl
 theorem toZ_injective : Function.Injective toZ := by
   intro a b h
   cases a <;> cases b <;> first | rfl | exact absurd h (by decide)
-
-theorem add_self (t : ZMod 2) : t + t = 0 := by
-  fin_cases t <;> rfl
 
 end F2
 
@@ -103,8 +101,8 @@ instance : Group QM where
     ext <;> apply toZ_injective <;>
       simp only [mul_def, inv_def, one_def, cocyc, toZ_add, toZ_mul, toZ_o]
     · rw [show ∀ s t : ZMod 2, s + t + s + t = (s + s) + (t + t) from fun s t => by ring,
-        add_self, add_self, add_zero]
-    all_goals exact add_self _
+        zmod2_add_self, zmod2_add_self, add_zero]
+    all_goals exact zmod2_add_self _
 
 @[expose] def z : QM := ⟨i, o, o, o, o⟩
 
@@ -567,3 +565,35 @@ theorem pb_mem : pb ∈ alternatingGroup (Fin 5) := by
 abbrev Model : Type := QM ⋊[L0.subtype] L0
 
 end CFSG.Quasithin.J2Cz
+
+end
+
+namespace CFSG.Quasithin
+open J2Cz
+open J2Cz.QM
+
+public theorem card_QM : Nat.card QM = 32 := by
+  rw [Nat.card_eq_fintype_card]
+  rfl
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.J2Cz
+open Equiv
+open QM
+
+public theorem linePerm_conj (p : QM) : linePerm (MulAut.conj p) = 1 :=
+  Equiv.ext fun j => (linePerm_eq (conj_x p j)).trans (Perm.one_apply j).symm
+
+end CFSG.Quasithin.J2Cz
+
+namespace CFSG.Quasithin.J2Frame
+open Equiv
+open J2Cz
+open J2Cz.QM
+
+public theorem eq_of_linePerm_eq {α β : MulAut QM} (hα : α ∈ L0) (hβ : β ∈ L0)
+    (h : linePerm α = linePerm β) : α = β :=
+  aut_ext fun j => by rw [mem_L0.mp hα, mem_L0.mp hβ, h]
+
+end CFSG.Quasithin.J2Frame

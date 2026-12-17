@@ -108,3 +108,16 @@ theorem mem_sp4Gamma_iff [CharP F 2] {A : GL (Fin 3) F} :
 end Matrices
 
 end CFSG.Quasithin.F112R.St84
+
+end
+
+namespace CFSG.Quasithin.F112R.St84
+open scoped MatrixGroups
+variable {F : Type*} [Field F]
+
+public theorem G2q.squareMap_radMat_axis (A : SL(2, F)) (x : F) :
+    (sp4RadMat A).mulVec ![x, 0, 0] = ![x, 0, 0] := by
+  rw [sp4RadMat_mulVec]
+  simp
+
+end CFSG.Quasithin.F112R.St84

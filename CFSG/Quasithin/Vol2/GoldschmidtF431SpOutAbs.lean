@@ -4,6 +4,10 @@ import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.F3Dihedral
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,19 +42,6 @@ theorem conjToA_iff_normalizer {n : G} {Q : Subgroup G} :
     rw [show n * (n⁻¹ * x * n) * n⁻¹ = x by group] at this
     exact this.symm
 
-theorem fin_two_eq' : ∀ a b c : Fin 2, a ≠ b → b ≠ c → a = c := by decide
-
-theorem mem_map_conj_iff {n x : G} {Q : Subgroup G} :
-    x ∈ Q.map (MulAut.conj n).toMonoidHom ↔ n⁻¹ * x * n ∈ Q := by
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rwa [show n⁻¹ * (n * q * n⁻¹) * n = q by group]
-  · intro h
-    refine ⟨n⁻¹ * x * n, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem SpShapeA.conj_mem {T : Subgroup G} {Q : Fin 2 → Subgroup G} (S : SpShapeA T Q) {n : G}
     (hn : n ∈ Subgroup.normalizer (T : Set G)) (j : Fin 2) : ∃ k, ConjToA n (Q j) (Q k) := by
   set A : Subgroup G := (Q j).map (MulAut.conj n).toMonoidHom with hA
@@ -70,8 +61,8 @@ theorem SpShapeA.conj_mem {T : Subgroup G} {Q : Fin 2 → Subgroup G} (S : SpSha
     · rfl
     · exact S.Q_card
   rcases S.A_eq A hAT hAab hcard with h | h
-  · exact ⟨0, fun x => by rw [← h]; exact mem_map_conj_iff⟩
-  · exact ⟨1, fun x => by rw [← h]; exact mem_map_conj_iff⟩
+  · exact ⟨0, fun x => by rw [← h]; exact mem_conj⟩
+  · exact ⟨1, fun x => by rw [← h]; exact mem_conj⟩
 
 theorem normalizer_le_of_conj_mem {T : Subgroup G} {Q : Fin 2 → Subgroup G}
     (hT : IsSylowTwoOf T ⊤) (hQ : ∀ j, T ≤ Subgroup.normalizer (Q j : Set G))
@@ -95,7 +86,7 @@ theorem normalizer_le_of_conj_mem {T : Subgroup G} {Q : Fin 2 → Subgroup G}
       exact h1.symm.trans h2
     rw [hQ' x]
     exact hk x
-  have hlj : l = j := fin_two_eq' l k j hlk hkj
+  have hlj : l = j := fin_two_eq l k j hlk hkj
   subst hlj
   have hn2 : n * n ∈ Subgroup.normalizer (Q l : Set G) := by
     refine conjToA_iff_normalizer.mp fun x => ?_
@@ -131,82 +122,11 @@ section Fixed
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem exists_fixed_ne_one {P W : Subgroup G} (hP : IsPGroup 2 P) (hW : IsPGroup 2 W)
-    (hWne : W ≠ ⊥) (hnorm : ∀ n ∈ P, ∀ x ∈ W, n * x * n⁻¹ ∈ W) :
-    ∃ z ∈ W, z ≠ 1 ∧ ∀ n ∈ P, n * z * n⁻¹ = z := by
-  classical
-  let _ : SMul ↥P ↥W := ⟨fun n x => ⟨(n : G) * (x : G) * (n : G)⁻¹, hnorm n n.2 x x.2⟩⟩
-  let _ : MulAction ↥P ↥W :=
-    { one_smul := fun x => Subtype.ext (by
-        show (1 : G) * (x : G) * (1 : G)⁻¹ = x
-        simp)
-      mul_smul := fun a b x => Subtype.ext (by
-        show ((a * b : ↥P) : G) * (x : G) * ((a * b : ↥P) : G)⁻¹ =
-          (a : G) * ((b : G) * (x : G) * (b : G)⁻¹) * (a : G)⁻¹
-        simp [mul_assoc]) }
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := hP.card_modEq_card_fixedPoints (α := ↥W)
-  obtain ⟨k, hk⟩ := hW.exists_card_eq
-  have hk1 : k ≠ 0 := by
-    rintro rfl
-    apply hWne
-    rw [pow_zero] at hk
-    exact (Subgroup.card_eq_one).mp hk
-  have heven : 2 ∣ Nat.card ↥W := by
-    rw [hk]
-    exact dvd_pow_self 2 hk1
-  have hfix_even : 2 ∣ Nat.card (MulAction.fixedPoints ↥P ↥W) := by
-    have h1 : Nat.card ↥W % 2 = Nat.card (MulAction.fixedPoints ↥P ↥W) % 2 := hmod
-    exact Nat.dvd_of_mod_eq_zero (by rw [← h1]; exact Nat.mod_eq_zero_of_dvd heven)
-  have h1fix : (1 : ↥W) ∈ MulAction.fixedPoints ↥P ↥W := by
-    rw [MulAction.mem_fixedPoints]
-    intro n
-    apply Subtype.ext
-    show (n : G) * ((1 : ↥W) : G) * (n : G)⁻¹ = ((1 : ↥W) : G)
-    simp
-  have hpos : 0 < Nat.card (MulAction.fixedPoints ↥P ↥W) :=
-    Nat.card_pos_iff.mpr ⟨⟨⟨1, h1fix⟩⟩, inferInstance⟩
-  have hgt : 1 < Nat.card (MulAction.fixedPoints ↥P ↥W) := by
-    obtain ⟨c, hc⟩ := hfix_even
-    omega
-  have := Finite.one_lt_card_iff_nontrivial.mp hgt
-  obtain ⟨y, hy⟩ := exists_ne (⟨1, h1fix⟩ : MulAction.fixedPoints ↥P ↥W)
-  refine ⟨(y.1 : ↥W), y.1.2, fun h => hy (Subtype.ext (Subtype.ext h)), fun n hn => ?_⟩
-  have := (MulAction.mem_fixedPoints.mp y.2) ⟨n, hn⟩
-  exact congrArg Subtype.val this
-
 end Fixed
 
 section ClaimA
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem exists_mem_normalizer_not_mem {R Tf : Subgroup G} (hR : IsPGroup 2 R) (hTfR : Tf ≤ R)
-    (hne : Tf ≠ R) : ∃ x ∈ R, x ∈ Subgroup.normalizer (Tf : Set G) ∧ x ∉ Tf := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥R := hR.isNilpotent
-  have hU : Tf.subgroupOf R < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun h => hne ?_
-    refine le_antisymm hTfR fun x hx => ?_
-    have : (⟨x, hx⟩ : ↥R) ∈ Tf.subgroupOf R := h ▸ Subgroup.mem_top _
-    exact this
-  obtain ⟨x, hxN, hxU⟩ := IsConcreteLE.exists_of_lt
-    (Group.normalizerCondition_of_isNilpotent (Tf.subgroupOf R) hU)
-  refine ⟨x.1, x.2, ?_, fun h => hxU h⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  have hx' := Subgroup.mem_normalizer_iff.mp hxN
-  constructor
-  · intro hg
-    have := (hx' ⟨g, hTfR hg⟩).mp hg
-    exact this
-  · intro hg
-    have hgR : g ∈ R := by
-      have h1 : x.1 * g * x.1⁻¹ ∈ R := hTfR hg
-      have := R.mul_mem (R.mul_mem (R.inv_mem x.2) h1) x.2
-      rwa [show x.1⁻¹ * (x.1 * g * x.1⁻¹) * x.1 = g by group] at this
-    have := (hx' ⟨g, hgR⟩).mpr hg
-    exact this
 
 theorem eq_of_weakly_closed {f : G} {Tf W1 M R : Subgroup G}
     (hR : IsSylowTwoOf R (Subgroup.centralizer ({f} : Set G))) (hTfR : Tf ≤ R)
@@ -215,10 +135,10 @@ theorem eq_of_weakly_closed {f : G} {Tf W1 M R : Subgroup G}
     (hnorm : ∀ n ∈ R, n ∈ Subgroup.normalizer (Tf : Set G) → ∀ x ∈ W1, n * x * n⁻¹ ∈ W1)
     (hcent : ∀ z ∈ W1, z ≠ 1 → Subgroup.centralizer ({z} : Set G) ≤ M) : R = Tf := by
   by_contra hne
-  obtain ⟨x, hxR, hxN, hxT⟩ := exists_mem_normalizer_not_mem hR.isPGroup hTfR (Ne.symm hne)
+  obtain ⟨x, hxR, hxN, hxT⟩ := exists_mem_normalizer_not_mem_of_pGroup hR.isPGroup hTfR (Ne.symm hne)
   set P : Subgroup G := R ⊓ Subgroup.normalizer (Tf : Set G) with hP
   have hPp : IsPGroup 2 P := hR.isPGroup.to_le inf_le_left
-  obtain ⟨z, hzW, hz1, hzfix⟩ := exists_fixed_ne_one hPp hW1p hW1ne
+  obtain ⟨z, hzW, hz1, hzfix⟩ := exists_centralized_ne_one hPp hW1p hW1ne
     (fun n hn y hy => hnorm n hn.1 hn.2 y hy)
   have hPM : P ≤ M ⊓ Subgroup.centralizer ({f} : Set G) := by
     intro n hn

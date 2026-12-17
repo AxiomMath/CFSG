@@ -159,7 +159,7 @@ theorem i271_normalizing (hXK : CFSG.Open.IsKGroup X) (hF : I271Families) {p : �
   cases i with
   | cyclic q hq =>
     exfalso
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian
       (i116e_isQuasisimple hH.core hH.comp)
     apply hab
     apply e.injective

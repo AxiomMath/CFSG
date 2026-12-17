@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Local.QuaternionNormalForm
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.IndexNormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -11,10 +14,6 @@ namespace CFSG.Semidihedral.Local
 open QuaternionGroup
 
 section SymmetricThree
-
-theorem perm_fin_three_central_eq_one :
-    ∀ σ : Equiv.Perm (Fin 3), (∀ τ : Equiv.Perm (Fin 3), τ * σ = σ * τ) → σ = 1 := by
-  decide
 
 theorem le_center_of_normal_card_two {G : Type*} [Group G] {N : Subgroup G} (hN : N.Normal)
     (h2 : Nat.card N = 2) : N ≤ Subgroup.center G := by
@@ -107,13 +106,6 @@ theorem nontrivialPerm_bijective [IsKleinFour V] : Function.Bijective (nontrivia
     ext x
     exact Equiv.Perm.ofSubtype_apply_coe σ x
 
-theorem card_nontrivial [IsKleinFour V] : Nat.card {x : V // x ≠ 1} = 3 := by
-  classical
-  have : Finite V := IsKleinFour.instFinite
-  have h := Nat.card_congr (Equiv.optionSubtypeNe (1 : V))
-  rw [Finite.card_option, IsKleinFour.card_four (G := V)] at h
-  omega
-
 theorem nonempty_mulAut_equiv_perm_three [IsKleinFour V] :
     Nonempty (MulAut V ≃* Equiv.Perm (Fin 3)) := by
   have : Finite V := IsKleinFour.instFinite
@@ -124,23 +116,10 @@ end KleinFour
 
 section Computations
 
-theorem qEight_pow_four : ∀ g : QuaternionGroup 2, g ^ 4 = 1 := by decide
-
 theorem qEight_sq_ne_one : ∀ g : QuaternionGroup 2, g ^ 2 ≠ 1 → g ^ 2 = a 2 := by decide
-
-theorem qEight_conj : ∀ g h : QuaternionGroup 2, g ^ 2 ≠ 1 → h ^ 2 ≠ 1 → h ≠ g → h ≠ g⁻¹ →
-    h * g * h⁻¹ = g⁻¹ := by decide
 
 theorem qEight_order_four : ∀ g : QuaternionGroup 2, g ^ 2 ≠ 1 →
     g = a 1 ∨ g = (a 1)⁻¹ ∨ g = xa 0 ∨ g = (xa 0)⁻¹ ∨ g = a 1 * xa 0 ∨ g = (a 1 * xa 0)⁻¹ := by
-  decide
-
-theorem qEight_generators :
-    (a 1 : QuaternionGroup 2) ^ 2 ≠ 1 ∧ (xa 0 : QuaternionGroup 2) ^ 2 ≠ 1 ∧
-      (a 1 * xa 0 : QuaternionGroup 2) ^ 2 ≠ 1 ∧
-      (xa 0 : QuaternionGroup 2) ≠ a 1 ∧ (xa 0 : QuaternionGroup 2) ≠ (a 1)⁻¹ ∧
-      (a 1 * xa 0 : QuaternionGroup 2) ≠ a 1 ∧ (a 1 * xa 0 : QuaternionGroup 2) ≠ (a 1)⁻¹ ∧
-      (a 1 * xa 0 : QuaternionGroup 2) ≠ xa 0 ∧ (a 1 * xa 0 : QuaternionGroup 2) ≠ (xa 0)⁻¹ := by
   decide
 
 theorem qEight_center : ∀ g : QuaternionGroup 2, (∀ h, h * g = g * h) ↔ g = 1 ∨ g = a 2 := by
@@ -157,10 +136,6 @@ variable {Q : Type*} [Group Q] (e : Q ≃* QuaternionGroup 2)
 
 theorem map_sq_ne_one_of_equiv {g : Q} (hg : g ^ 2 ≠ 1) : e g ^ 2 ≠ 1 := fun h =>
   hg (e.injective (by rw [map_pow, h, map_one]))
-
-include e in
-theorem pow_four_of_equiv (g : Q) : g ^ 4 = 1 :=
-  e.injective (by rw [map_pow, map_one, qEight_pow_four])
 
 include e in
 theorem sq_eq_sq_of_equiv {g h : Q} (hg : g ^ 2 ≠ 1) (hh : h ^ 2 ≠ 1) : g ^ 2 = h ^ 2 :=
@@ -205,14 +180,14 @@ theorem finite_of_equiv : Finite Q := Finite.of_equiv _ e.symm.toEquiv
 include e in
 theorem orderOf_eq_four_of_equiv {g : Q} (hg : g ^ 2 ≠ 1) : orderOf g = 2 * 2 := by
   have h := orderOf_eq_prime_pow (p := 2) (n := 1) (x := g) (by simpa using hg)
-    (by simpa using pow_four_of_equiv e g)
+    (by simpa using ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.Q8.equiv_pow_four e g)
   simpa using h
 
 include e in
 theorem eq_or_eq_inv_of_mem_zpowers {g y : Q} (hy : y ∈ Subgroup.zpowers g) (hy2 : y ^ 2 ≠ 1) :
     y = g ∨ y = g⁻¹ := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hg4 : g ^ (4 : ℕ) = 1 := pow_four_of_equiv e g
+  have hg4 : g ^ (4 : ℕ) = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.Q8.equiv_pow_four e g
   rw [zpow_eq_zpow_emod' k hg4] at hy2 ⊢
   have h0 : 0 ≤ k % ((4 : ℕ) : ℤ) := Int.emod_nonneg k (by norm_num)
   have h1 : k % ((4 : ℕ) : ℤ) < 4 := Int.emod_lt_of_pos k (by norm_num)
@@ -259,18 +234,13 @@ theorem map_cyclicFour (φ : MulAut Q) (H : {H : Subgroup Q // IsCyclic H ∧ Na
   exact ⟨isCyclic_of_surjective ε.toMonoidHom ε.surjective,
     by rw [← Nat.card_congr ε.toEquiv, H.2.2]⟩
 
-theorem map_map_symm (φ : MulAut Q) (H : Subgroup Q) :
-    (H.map φ.toMonoidHom).map φ.symm.toMonoidHom = H := by
-  ext x
-  simp
-
 @[expose] def cyclicFourAction (Q : Type*) [Group Q] :
     MulAut Q →* Equiv.Perm {H : Subgroup Q // IsCyclic H ∧ Nat.card H = 4} where
   toFun φ :=
     { toFun := fun H => ⟨H.1.map φ.toMonoidHom, map_cyclicFour φ H⟩
       invFun := fun H => ⟨H.1.map φ.symm.toMonoidHom, map_cyclicFour φ.symm H⟩
-      left_inv := fun H => Subtype.ext (map_map_symm φ H.1)
-      right_inv := fun H => Subtype.ext (by simpa using map_map_symm φ.symm H.1) }
+      left_inv := fun H => Subtype.ext (Quasithin.RonanE43.map_map_symm φ H.1)
+      right_inv := fun H => Subtype.ext (by simpa using Quasithin.RonanE43.map_map_symm φ.symm H.1) }
   map_one' := by
     ext H x
     simp

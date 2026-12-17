@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl1Cert
-public import Certificates.Certificate6140
+import Certificates.Kernel.ChengHeld.Excl1F
 
 public section
 
@@ -15,6 +15,6 @@ theorem Chart4.excl_field_cert
     (hα : α ≤ 1) (c : Chart4 d α) (h : Hyp G A)
     (hc : Nat.card ↥(d.X ⊓ A ⊓ centralizer (A : Set G)) = 4)
     (hk : c.kinds = {Kind.field}) : False :=
-  c.excl_field Certificates.certificate6140 hα h hc hk
+  c.excl_field CertificateChecks.KernelChengHeld.chExcl1_true hα h hc hk
 
 end CFSG.OddStandard.ChengHeld

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.QuasisimpleImage
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -9,32 +10,6 @@ namespace CFSG.AGLEmbeddingD2.Tits.GN516
 
 open CFSG.Quasithin CFSG.Quasithin.B6
 
-
-theorem le_of_perfect_of_two_quotient {G : Type*} [Group G] [Finite G] {L D : Subgroup G}
-    (hL : ⁅L, L⁆ = L) (hn : L ≤ Subgroup.normalizer (D : Set G))
-    (h2 : ∀ x ∈ L, ∃ k : ℕ, x ^ 2 ^ k ∈ D) : L ≤ D := by
-  set K : Subgroup L := D.subgroupOf L with hK
-  have hKn : K.Normal := ⟨fun x hx g => by
-    have := (Subgroup.mem_normalizer_iff.1 (hn g.2) (x : G)).1 hx
-    simpa [hK, Subgroup.mem_subgroupOf, mul_assoc] using this⟩
-  have hperf : Group.IsPerfect L := Subgroup.isPerfect_iff.2 hL
-  have hperfQ : Group.IsPerfect (L ⧸ K) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' K) (QuotientGroup.mk'_surjective K)
-  have hp : IsPGroup 2 (L ⧸ K) := by
-    intro g
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective g
-    obtain ⟨k, hk⟩ := h2 x x.2
-    exact ⟨k, by
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-      exact (Subgroup.mem_subgroupOf).2 (by simpa using hk)⟩
-  have : Group.IsNilpotent (L ⧸ K) := hp.isNilpotent
-  have hsub : Subsingleton (L ⧸ K) := by
-    by_contra hns
-    have : Nontrivial (L ⧸ K) := not_subsingleton_iff_nontrivial.1 hns
-    exact Group.IsPerfect.not_isNilpotent (L ⧸ K) inferInstance
-  intro x hx
-  have h1 : (QuotientGroup.mk (⟨x, hx⟩ : L) : L ⧸ K) = 1 := Subsingleton.elim _ _
-  exact (Subgroup.mem_subgroupOf).1 ((QuotientGroup.eq_one_iff _).1 h1)
 
 
 theorem false_of_quasisimple_mod_image {Y A : Type*} [Group Y] [Finite Y] [Group A] [Finite A]

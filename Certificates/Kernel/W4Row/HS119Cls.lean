@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Kernel.W4Row.HS119Glue
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -23,7 +26,7 @@ theorem e_zero : e 0 = 1 := by
   rw [eF_succ, ite_eq_left rfl]
 
 theorem e_om' {k : ℕ} (hk : k < 1024) {i : ℕ} (hi : i < 32) :
-    e k (omF i hi) = omF (img (SE k) i) (img_lt _ _) :=
+    e k (omF i hi) = omF (img (SE k) i) (KC.LQT.M.GrpP.img_lt32 _ _) :=
   Fin.ext (e_om hk hi)
 
 theorem omF_val {i : ℕ} (hi : i < 32) : (omF i hi : ℕ) = Om i := rfl
@@ -43,29 +46,24 @@ theorem comm_of_sq {x y : Equiv.Perm (Fin 3850)} (hx : x * x = 1) (hy : y * y = 
   rw [mul_inv_rev, hx', hy'] at h'
   exact h'.symm
 
-theorem blt_false {a b : ℕ} (h : b ≤ a) : Nat.blt a b = false := by
-  cases hb : Nat.blt a b
-  · rfl
-  · exact absurd (Nat.blt_eq.mp hb) (by omega)
-
 theorem pxK_lt {a b : ℕ} (hab : a < b) : pxK PT IX a b = IX (fd 16 (PT a) b) := by
   unfold pxK
-  rw [blt_iff.2 hab]
+  rw [blt_eq_true.2 hab]
 
 theorem pxK_gt {a b : ℕ} (hab : b < a) : pxK PT IX a b = IX (fd 16 (PT b) a) := by
   unfold pxK
-  rw [blt_false (Nat.le_of_lt hab), blt_iff.2 hab]
+  rw [blt_f (Nat.le_of_lt hab), blt_eq_true.2 hab]
 
 theorem pxK_self (a : ℕ) : pxK PT IX a a = 0 := by
   unfold pxK
-  rw [blt_false le_rfl]
+  rw [blt_f le_rfl]
 
 theorem inv_parts {k : ℕ} (hk : k < 1024) :
     IX k < 256 ∧ (mul 32 (SE k) (SE k) = SE 0 ↔ IX k < 192 ∧ II (IX k) = k) := by
   have h := (allN_iff _ _).1 s_inv k hk
   unfold CFSG.KC.HS119.invAt at h
-  rw [letB_eq, andB_iff, blt_iff, eqB_iff, Bool.eq_iff_iff, beq_iff, andB_iff, blt_iff,
-    beq_iff] at h
+  rw [KC.Misc.E6Std.letB_eq', andB_iff, blt_eq_true, eqB_iff, Bool.eq_iff_iff, beq_eq_true, andB_iff, blt_eq_true,
+    beq_eq_true] at h
   exact h
 
 section HS
@@ -78,8 +76,8 @@ theorem sq_iff {k : ℕ} (hk : k < 1024) : e k * e k = 1 ↔ IX k < 192 ∧ II (
       intro i hi
       have h1 := congrArg (fun x => (x (omF i hi) : ℕ)) h
       simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply] at h1
-      rw [e_om' hk hi, e_om hk (img_lt _ _), omF_val] at h1
-      exact om_inj (img_lt _ _) hi h1
+      rw [e_om' hk hi, e_om hk (KC.LQT.M.GrpP.img_lt32 _ _), omF_val] at h1
+      exact om_inj (KC.LQT.M.GrpP.img_lt32 _ _) hi h1
     rw [SE_zero]
     exact ofFn_congr32 himg
   · intro h
@@ -92,7 +90,7 @@ end HS
 theorem ii_parts {a : ℕ} (ha : a < 192) : II a < 1024 ∧ IX (II a) = a := by
   have h := (allN_iff _ _).1 s_ii a ha
   unfold iiAt at h
-  rw [letB_eq, andB_iff, blt_iff, beq_iff] at h
+  rw [KC.Misc.E6Std.letB_eq', andB_iff, blt_eq_true, beq_eq_true] at h
   exact h
 
 theorem ii0 : II 0 = 0 := by decide +kernel
@@ -136,8 +134,8 @@ theorem pair_spec {a b : ℕ} (ha : a < 192) (hb : b < 192) (hab : a < b) :
   have h := pair_all ha hb
   unfold pairAt at h
   rw [impB_iff] at h
-  have h' := h (blt_iff.2 hab)
-  rw [letB_eq, andB_iff, blt_iff, beq_iff] at h'
+  have h' := h (blt_eq_true.2 hab)
+  rw [KC.Misc.E6Std.letB_eq', andB_iff, blt_eq_true, beq_eq_true] at h'
   exact ⟨h'.1, e_mul (ii_parts ha).1 (ii_parts hb).1 h'.1 h'.2⟩
 
 theorem prod_spec {a b : ℕ} (ha : a < 192) (hb : b < 192) (hc : ι a * ι b = ι b * ι a) :
@@ -162,7 +160,7 @@ theorem cm_of_comm {a b : ℕ} (ha : a < 192) (hb : b < 192) (hc : ι a * ι b =
     (CM a).testBit b = true := by
   have h := (allN_iff _ _).1 ((allN_iff _ _).1 s_cm a ha) b hb
   unfold cmAt at h
-  rw [eqB_iff, Bool.eq_iff_iff, bitB_iff, blt_iff] at h
+  rw [eqB_iff, Bool.eq_iff_iff, bitB_iff, blt_eq_true] at h
   exact h.2 (prod_spec ha hb hc).1
 
 end HS2
@@ -173,13 +171,10 @@ theorem ls_parts {R L : ℕ → ℕ} {j : ℕ} (hls : lsAt R L j = true) (hinc :
   have hR : lMask (L j) = R j := Nat.eq_of_beq_eq_true hls
   refine ⟨fun b => by rw [← hR, lMask_testBit], fun i hi => ?_⟩
   unfold lIncAt at hinc
-  rw [letB_eq, letB_eq, allN_iff] at hinc
+  rw [KC.Misc.E6Std.letB_eq', KC.Misc.E6Std.letB_eq', allN_iff] at hinc
   have := hinc i hi
-  rw [andB_iff, blt_iff] at this
+  rw [andB_iff, blt_eq_true] at this
   exact this.1
-
-theorem testBit_one (b : ℕ) : (1 : ℕ).testBit b = true ↔ b = 0 := by
-  rw [show (1 : ℕ) = 2 ^ 0 by rfl, Nat.testBit_two_pow, decide_eq_true_iff, eq_comm]
 
 theorem map_conj_mem {H : Subgroup (Equiv.Perm (Fin 3850))} {g y : Equiv.Perm (Fin 3850)} :
     y ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ H := by

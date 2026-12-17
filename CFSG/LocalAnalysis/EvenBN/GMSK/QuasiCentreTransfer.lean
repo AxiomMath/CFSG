@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.LocalAnalysis.EvenBN.GMSK.ConsumerSections
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -74,7 +76,7 @@ theorem qcTransfer_subgroupOf_le_center {H : Type} [Group H] [Finite H] {J : Sub
   · exfalso
     have h2X : 2 ∣ Nat.card (↥J ⧸ center ↥J) := by
       have hf := factorization_two_card_of_lieModel_PSU3 hJm
-      have hn := two_le_of_lieModel_PSU3 hJm
+      have hn := UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 hJm
       have hpos : 0 < Nat.card (↥J ⧸ center ↥J) := Nat.card_pos
       exact (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_two hpos.ne').mpr (by omega)
     have h2J : 2 ∣ Nat.card J := h2X.trans (Subgroup.card_quotient_dvd_card _)
@@ -84,15 +86,6 @@ theorem qcTransfer_subgroupOf_le_center {H : Type} [Group H] [Finite H] {J : Sub
     have h4 := Subgroup.card_dvd_of_le hJR
     exact (Nat.not_even_iff_odd.mpr hR) (even_iff_two_dvd.mpr (h2J.trans h4))
   · exact h
-
-theorem qcTransfer_centerQuotientEquiv {P Q : Type*} [Group P] [Group Q] (hP : Group.IsPerfect P)
-    (f : P →* Q) (hf : Function.Surjective f) (hker : f.ker ≤ center P) :
-    Nonempty (P ⧸ center P ≃* Q ⧸ center Q) := by
-  have hc : center P = ((QuotientGroup.mk' (center Q)).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk',
-      CFSG.LocalCores.comap_center_eq_of_perfect hP f hf hker]
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc).trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
 
 theorem qcTransfer_card_le_two_of_sylow {F : Type*} [Group F] [Finite F] {B : Subgroup F} {a : F}
     (haB : a ∈ B) (ha : orderOf a = 2)
@@ -123,7 +116,7 @@ theorem qcTransfer_card_le_two_of_sylow {F : Type*} [Group F] [Finite F] {B : Su
     have hzR : ((z : Q) : F) ∈ zpowers a :=
       hR ▸ ⟨(z : Q).2, mem_centralizer_singleton_iff.mpr (hcomm a haQ').symm⟩
     have hza : ((z : Q) : F) = a := by
-      rcases CFSG.LocalAnalysis.SteinbergBK.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ha
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ha
         hzR with h | h
       · exact absurd (Subtype.ext (Subtype.ext h)) hz
       · exact h
@@ -189,7 +182,7 @@ theorem quasi_transfer {H : Type} [Group H] [Finite H] {J : Subgroup H}
     CFSG.LocalCores.isQuasisimple_of_surjective
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native J).mp hJq)
       fJ hfJsurj hker
-  obtain ⟨e⟩ := qcTransfer_centerQuotientEquiv hperf fJ hfJsurj hker
+  obtain ⟨e⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hperf fJ hfJsurj hker
   have hmodel : LieModel (↥(J.map θ) ⧸ center ↥(J.map θ)) .PSU 3 2 n :=
     LieModel.of_mulEquiv e hJm
   have hθeq : ∀ x y : H, θ x = θ y → x⁻¹ * y ∈ R := fun x y h => QuotientGroup.eq.mp h

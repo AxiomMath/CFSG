@@ -31,7 +31,7 @@ theorem u5 : (carmichaelRel01 3).map letterCode = [0, 2, 0, 2] := by decide +ker
 theorem five : Finite (PG 3 (W 3)) ∧ Nat.card (PG 3 (W 3)) ≤ 120 ∧
     2 ∣ orderOf (PresentedGroup.mk {r : FreeGroup (Fin 3) | r ∈ (W 3).map FreeGroup.mk}
       (FreeGroup.mk (carmichaelRel01 1))) := by
-  have h := XCar3.t1
+  have h := CFSG.KBRoute.XCar3.t1
   unfold CFSG.KBRoute.XCar3.T1.ok at h
   obtain ⟨f, c⟩ := card_le_of_tableOk (W 3) t3 h (by norm_num) CFSG.KBRoute.XCar3.top rfl
   refine ⟨f, c, Act.cycleOK_sound (W 3) a3 (by norm_num) (Act.pointOK_of_allR CFSG.KAct.XCar3.all)
@@ -42,7 +42,7 @@ theorem five : Finite (PG 3 (W 3)) ∧ Nat.card (PG 3 (W 3)) ≤ 120 ∧
 theorem six : Finite (PG 4 (W 4)) ∧ Nat.card (PG 4 (W 4)) ≤ 2160 ∧
     6 ∣ orderOf (PresentedGroup.mk {r : FreeGroup (Fin 4) | r ∈ (W 4).map FreeGroup.mk}
       (FreeGroup.mk (carmichaelRel01 2))) := by
-  have h := XCar4.t1
+  have h := CFSG.KBRoute.XCar4.t1
   unfold CFSG.KBRoute.XCar4.T1.ok at h
   obtain ⟨f, c⟩ := card_le_of_tableOk (W 4) t4 h (by norm_num) CFSG.KBRoute.XCar4.top rfl
   refine ⟨f, c, Act.cycleOK_sound (W 4) a4 (by norm_num) (Act.pointOK_of_allR CFSG.KAct.XCar4.all)
@@ -53,7 +53,7 @@ theorem six : Finite (PG 4 (W 4)) ∧ Nat.card (PG 4 (W 4)) ≤ 2160 ∧
 theorem seven : Finite (PG 5 (W 5)) ∧ Nat.card (PG 5 (W 5)) ≤ 15120 ∧
     6 ∣ orderOf (PresentedGroup.mk {r : FreeGroup (Fin 5) | r ∈ (W 5).map FreeGroup.mk}
       (FreeGroup.mk (carmichaelRel01 3))) := by
-  have h := XCar5.t1
+  have h := CFSG.KBRoute.XCar5.t1
   unfold CFSG.KBRoute.XCar5.T1.ok at h
   obtain ⟨f, c⟩ := card_le_of_tableOk (W 5) t5 h (by norm_num) CFSG.KBRoute.XCar5.top rfl
   refine ⟨f, c, Act.cycleOK_sound (W 5) a5 (by norm_num) (Act.pointOK_of_allR CFSG.KAct.XCar5.all)

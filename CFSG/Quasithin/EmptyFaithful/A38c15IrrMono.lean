@@ -48,9 +48,9 @@ theorem mono_mul_comm_of_translate_eq {L : Fin n → Submodule K (Fin n → K)}
         have := mulVec_mem_translate (g := b) hy
         rwa [hb i] at this
     have h1 : (a : Matrix (Fin n) (Fin n) K) *ᵥ x = α • x := by
-      simpa [Matrix.toLin'_apply] using hα x hx
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hα x hx
     have h2 : (b : Matrix (Fin n) (Fin n) K) *ᵥ x = β • x := by
-      simpa [Matrix.toLin'_apply] using hβ x hx
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hβ x hx
     rw [gl_mulVec_mul, gl_mulVec_mul, h2, h1, Matrix.mulVec_smul, Matrix.mulVec_smul, h1, h2,
       smul_comm]
   have hall : ∀ x : Fin n → K, ((a * b : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ x =

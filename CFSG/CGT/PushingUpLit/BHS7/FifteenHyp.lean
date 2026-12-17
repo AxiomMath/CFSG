@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.BHS7.FifteenMax
 public import CFSG.CGT.PushingUpLit.BHS7.AltAssembly
 public import CFSG.CGT.PushingUpLit.BHS7.FifteenBlock
 public import CFSG.CGT.PushingUpLit.BHS7.FifteenDefs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -29,8 +31,8 @@ theorem card_prod_of_max {D : Set (Subgroup (MulAut V))} {P : Subgroup (MulAut V
   have hel : IsElemAbelian2 (A ⊔ B) := isElemAbelian2_sup hAg.elemAb hBg.elemAb hcomm
   have hwt : Nat.card ↥(A ⊔ B) * Nat.card (fixV (A ⊔ B)) ≤ Nat.card V :=
     hmax _ hel (sup_le (hDP A hA) (hDP B hB))
-  have hfix : fixV (A ⊔ B) = fixV A ⊓ fixV B := CFSG.Quasithin.fixV_sup A B
-  have hcardAB := card_sup_mul_card_inf' hcomm
+  have hfix : fixV (A ⊔ B) = fixV A ⊓ fixV B := RankThree.S4Free.Stell.fixV_sup_eq_inf A B
+  have hcardAB := card_sup_mul_card_inf_of_forall_commute hcomm
   by_cases hfAB : fixV A = fixV B
   · exfalso
     have hf : fixV (A ⊔ B) = fixV A := by rw [hfix, ← hfAB, inf_idem]
@@ -143,7 +145,7 @@ theorem mem_of_conjAct_mem_autOn {V G K : Subgroup Γ}
   obtain ⟨c, hcK, hc⟩ := mem_autOn_iff.1 h
   have h1 : conjAct V (c⁻¹ * ⟨x, hGN hx⟩) = 1 := by
     rw [map_mul, map_inv, hc, inv_mul_cancel]
-  have h2 : (c : Γ)⁻¹ * x ∈ Subgroup.centralizer (V : Set Γ) := (conjAct_eq_one_iff V _).1 h1
+  have h2 : (c : Γ)⁻¹ * x ∈ Subgroup.centralizer (V : Set Γ) := (Quasithin.conjAct_eq_one_iff''' V _).1 h1
   have h3 : (c : Γ)⁻¹ * x ∈ K :=
     hcen ⟨G.mul_mem (G.inv_mem (hKG hcK)) hx, h2⟩
   have := K.mul_mem hcK h3
@@ -210,7 +212,7 @@ theorem hyp43_dBar (h : MinCex G T) (h5 : Seven5 G T) (h13 : Seven13 G T) (h14 :
       Nat.card X * Nat.card (fixV X) ≤ Nat.card (vSub G T) := fun X hX hXP =>
     wt_le_card_vSub hG hT h13 hX (hXP.trans hP_le)
   have hsyl : IsSylowTwoOf (autOn T (vSub G T)) (autOn G (vSub G T)) :=
-    CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hT hGN
+    AutOn.isSylowTwoOf_autOn hT hGN
   have hTC : T ≤ cStarIn G T := le_cStarIn_of_minCex h
   refine
     { toHyp42 :=
@@ -223,7 +225,7 @@ theorem hyp43_dBar (h : MinCex G T) (h5 : Seven5 G T) (h13 : Seven13 G T) (h14 :
           card_eq := fun B hB => (hgood B hB).card_eq
           fixV_eq := fun B hB => (hgood B hB).fixV_eq
           card_prod := card_prod_of_max hgood hD_le_P hmaxP }
-        syl := isSylowOf_of_isSylowTwoOf (isSylowTwoOf_of_le_of_le hsyl hTP hP_le)
+        syl := AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf (Quasithin.ya7_isSylowTwoOf_restrict hsyl hTP hP_le)
         le_M := le_inf hTP (autOn_le_autOn _ hTC)
         M_le := inf_le_left
         ne_core := ?_
@@ -298,17 +300,17 @@ theorem hyp43_dBar (h : MinCex G T) (h5 : Seven5 G T) (h13 : Seven13 G T) (h14 :
     refine ⟨hgP, mem_autOn_iff.2 ⟨g', ?_, rfl⟩⟩
     refine centralizer_le_cStarIn G T ⟨hg'G, Subgroup.mem_centralizer_iff.2 fun z hz => ?_⟩
     have hzV : z ∈ vSub G T := omegaOneCenterOf_le_vSub G T hz
-    have hzT : z ∈ Subgroup.centralizer (T : Set Γ) := (C1GN.omegaOneCenterOf_le_centerOf T hz).2
+    have hzT : z ∈ Subgroup.centralizer (T : Set Γ) := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz).2
     have hzf : (⟨z, hzV⟩ : ↥(vSub G T)) ∈ fixV (autOn T (vSub G T)) := by
       intro x hx
       obtain ⟨t, htT, rfl⟩ := mem_autOn_iff.1 hx
       apply Subtype.ext
-      rw [conjAct_apply']
+      rw [AutOn.coe_conjAct_apply]
       have := Subgroup.mem_centralizer_iff.1 hzT t htT
       calc (t : Γ) * z * (t : Γ)⁻¹ = (z * t) * (t : Γ)⁻¹ := by rw [this]
         _ = z := by group
     have h1 := congrArg (fun w : ↥(vSub G T) => (w : Γ)) (hgf _ hzf)
-    simp only [conjAct_apply'] at h1
+    simp only [AutOn.coe_conjAct_apply] at h1
     calc z * (g' : Γ) = (g' * z * (g' : Γ)⁻¹) * g' := by rw [h1]
       _ = g' * z := by group
 

@@ -28,7 +28,7 @@ theorem compGen3Twin_of_ctx_aut [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
         spinAction Q (σ c₀) = 1) :
     CompGen3Twin (⟨spinGroup Q, 𝓕⟩ : Q3.CompData) := by
   intro X _ _ ψ hker R₁ hR₁ R₂ hR₂ h24₁ h24₂ hne hcomm z hz₁ hz₂ A hA hAle hzA
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨e₁⟩ := c.hsl2 R₁ hR₁
   obtain ⟨e₂⟩ := c.hsl2 R₂ hR₂
   have hcen := twin_ratio_mem_ker ψ e₁ e₂ h24₁ h24₂ hz₁ hz₂

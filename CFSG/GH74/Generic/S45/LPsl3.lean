@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.S45.LPsl2Lin
 public import CFSG.GH74.Generic.S45.LOddG
 public import CFSG.GH74.Generic.S3.L3Class
 public import CFSG.LieType.Steinberg.CentralExt.LinearPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_projective_rep {S : Type} [Group S] [Finite S] (hS : IsSimpleGrou
         (ρ : MulAut S →* MulAut (LinearFlag.projectiveSL m F)), Function.Injective ρ ∧
           ∀ (ya : MulAut S) (s : S), ψ (ya s) = ρ ya (ψ s) := by
   classical
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple_nonab hS hnab
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hS hnab
   have hι : Function.Injective (MulAut.conj : S →* MulAut S) := by
     intro g g' h
     have hc : g'⁻¹ * g ∈ Subgroup.center S := Subgroup.mem_center_iff.2 fun x => by

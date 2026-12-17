@@ -1,7 +1,10 @@
 module
 
 public import CFSG.Sporadic.Schreier.TitsPair
-public import CFSG.Quasithin.Recognition.CertTitsOvergroupCheck
+import Certificates.Kernel.LocalQT.Tits4139.Facts
+public import Certificates.Certificate8076
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -33,20 +36,18 @@ theorem mem_titsSD_iff
 @[expose] def titsOverRep (c : ℕ) : Fin 8775 := finPt 8775 titsOverReps[c]!
 
 theorem titsSFlagArrs_size
-    : titsSFlagArrs.size = 3 := titsOver_check.1
-
-theorem titsSWords_length : titsSWords.length = 3 := rfl
+    : titsSFlagArrs.size = 3 := Certificates.certificate8076.1
 
 theorem titsSFlag_rep
     : ∀ i < titsSFlagArrs.size,
     Rep 8775 titsSFlagArrs[i]! (titsSFlagGen i) := by
   intro i hi
   rw [titsSFlagArrs_size] at hi
-  have hi' : i < titsSWords.length := by rw [titsSWords_length]; exact hi
+  have hi' : i < titsSWords.length := by rw [CertificateChecks.KernelLocalQT.Tits4139.sW_len]; exact hi
   have e : titsSFlagArrs[i]! = wordArr 8775 titsTFlagArrs titsSWords[i] := by
-    rw [titsSFlagArrs, getElem!_pos _ i (by simpa [titsSWords_length] using hi)]
+    rw [titsSFlagArrs, getElem!_pos _ i (by simpa [CertificateChecks.KernelLocalQT.Tits4139.sW_len] using hi)]
     simp
-  rw [e, titsSFlagGen, getD_eq_get hi']
+  rw [e, titsSFlagGen, pcy_getD_eq_getElem hi']
   exact rep_wordArr_tflag (titsLocalWords_letters titsLocalWords_mem.2.1 (List.getElem_mem _))
 
 theorem titsSFlagGen_mem
@@ -55,7 +56,7 @@ theorem titsSFlagGen_mem
   have hw : wordIn 13 titsT titsSWords[i] ∈ titsS :=
     Subgroup.subset_closure ⟨titsSWords[i], List.getElem_mem hi, rfl⟩
   refine ⟨⟨wordIn 13 titsT titsSWords[i], wordIn_titsT_mem_titsD _⟩, hw, ?_⟩
-  rw [titsDFlagAct_word, titsSFlagGen, getD_eq_get hi]
+  rw [titsDFlagAct_word, titsSFlagGen, pcy_getD_eq_getElem hi]
 
 theorem genGroup_titsSFlag_le
     :
@@ -63,14 +64,14 @@ theorem genGroup_titsSFlag_le
   rw [genGroup, Subgroup.closure_le]
   rintro _ ⟨i, hi, rfl⟩
   have hi' : i < titsSWords.length := by
-    rw [titsSWords_length]
+    rw [CertificateChecks.KernelLocalQT.Tits4139.sW_len]
     simpa [titsSFlagArrs_size] using hi
   obtain ⟨s, hs, e⟩ := titsSFlagGen_mem hi'
   exact ⟨s, hs, e⟩
 
 theorem titsOver_orbitOK :
     orbitLabelOK 8775 titsSFlagArrs 18 titsOverForest.1 titsOverReps.toArray titsOverForest.2.1
-      titsOverForest.2.2.1 titsOverForest.2.2.2 = true := titsOver_check.2.2.1
+      titsOverForest.2.2.1 titsOverForest.2.2.2 = true := Certificates.certificate8076.2.2.1
 
 theorem titsOver_lab_lt
     (x : Fin 8775) : titsOverForest.1[(x : ℕ)]! < 18 :=
@@ -121,8 +122,8 @@ theorem titsOver_fixed
   · rw [← hrep, hc0]
     exact titsOverRep_zero
   · exfalso
-    obtain ⟨i, hi, hne⟩ := titsOver_check.2.2.2.2.2.2.1 c hc hc0
-    have hi' : i < titsSWords.length := by rw [titsSWords_length]; exact hi
+    obtain ⟨i, hi, hne⟩ := Certificates.certificate8076.2.2.2.2.2.2.1 c hc hc0
+    have hi' : i < titsSWords.length := by rw [CertificateChecks.KernelLocalQT.Tits4139.sW_len]; exact hi
     obtain ⟨s, hs, e⟩ := titsSFlagGen_mem hi'
     have hfix : titsSFlagGen i (titsOverRep c) = titsOverRep c := by
       rw [← e, hrep]
@@ -158,7 +159,7 @@ theorem titsOverRel_equiv
   · rintro u v w ⟨g, h, hg, hh, hgh⟩ ⟨h', k, hh', hk, hh'k⟩
     have hs : h⁻¹ * h' ∈ titsSD := by
       rw [mem_titsSD_iff, map_mul, map_inv, Equiv.Perm.mul_apply, hh', ← hh]
-      exact perm_inv_apply _ _
+      exact pinv_apply_self _ _
     refine ⟨g, k, hg, hk, ?_⟩
     have := X.mul_mem (X.mul_mem hgh (hX hs)) hh'k
     simpa [mul_assoc] using this
@@ -182,7 +183,7 @@ theorem titsOverRel_base
     simpa using this
   have hnk : k⁻¹ * n ∈ titsSD := by
     rw [mem_titsSD_iff, map_mul, map_inv, Equiv.Perm.mul_apply, ← hk]
-    exact perm_inv_apply _ _
+    exact pinv_apply_self _ _
   have := X.mul_mem hkX (hX hnk)
   simpa using this
 
@@ -220,9 +221,9 @@ theorem titsHD_le_of_rel
   rcases hF with h | h | h | h | h <;> rw [h]
   · exact (titsOverRel_equiv hX).refl 0
   · exact h2
-  · exact hrel _ titsOver_check.2.2.2.2.2.1.2.1
-  · exact hrel _ titsOver_check.2.2.2.2.2.1.2.2.1
-  · exact hrel _ titsOver_check.2.2.2.2.2.1.2.2.2
+  · exact hrel _ Certificates.certificate8076.2.2.2.2.2.1.2.1
+  · exact hrel _ Certificates.certificate8076.2.2.2.2.2.1.2.2.1
+  · exact hrel _ Certificates.certificate8076.2.2.2.2.2.1.2.2.2
 
 theorem titsND_le_of_rel
     {X : Subgroup titsD} (hX : titsSD ≤ X) (h1 : titsOverRel X 0 1) :
@@ -238,7 +239,7 @@ theorem titsND_le_of_rel
   rcases hF with h | h | h <;> rw [h]
   · exact (titsOverRel_equiv hX).refl 0
   · exact h1
-  · exact titsOverRel_orbit (c := 1) (by norm_num) titsOver_check.2.2.2.2.1.2
+  · exact titsOverRel_orbit (c := 1) (by norm_num) Certificates.certificate8076.2.2.2.2.1.2
       (by rw [titsOverRep_one]; exact h1)
 
 theorem titsOverRel_merge
@@ -247,7 +248,7 @@ theorem titsOverRel_merge
     titsOverRel X 0 1 ∧ titsOverRel X 0 2 := by
   obtain ⟨j, rfl⟩ : ∃ j, c = j + 3 := ⟨c - 3, by omega⟩
   have hj : j < 15 := by omega
-  have hmerge := (titsOver_check.2.2.2.2.2.2.2 j hj).2
+  have hmerge := (Certificates.certificate8076.2.2.2.2.2.2.2 j hj).2
   have hrep : ∀ i : Fin 13, Rep 8775 titsTFlagArrs[(i : ℕ)]! (titsTFlag i) :=
     fun i => titsTFlag_rep i.2
   have hx : ((titsOverRep (j + 3) : Fin 8775) : ℕ) = titsOverReps[j + 3]! :=
@@ -271,7 +272,7 @@ theorem titsD_overgroups
   by_cases hXS : X ≤ titsSD
   · exact Or.inl (le_antisymm hXS hX)
   right
-  obtain ⟨g, hgX, hgS⟩ := IsConcreteLE.not_le_iff_exists.1 hXS
+  obtain ⟨g, hgX, hgS⟩ := not_le_iff_exists_mem_notMem.1 hXS
   have hy0 : titsDFlagAct g 0 ≠ 0 := fun h => hgS ((mem_titsSD_iff g).2 h)
   have hRy : titsOverRel X 0 (titsDFlagAct g 0) := titsOverRel_of_mem hgX
   obtain ⟨c, hc, s, hs, hsy⟩ := titsOver_cover (titsDFlagAct g 0)

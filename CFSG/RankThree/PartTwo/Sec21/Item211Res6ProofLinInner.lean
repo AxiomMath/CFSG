@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofField
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofDInn
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -94,7 +97,7 @@ theorem outerCentConcl_of_inf_ne_bot [Finite K] {p : ℕ} [Fact p.Prime] [CharP 
   have hκinj : Function.Injective κ := (MulAut.conj a).injective
   have hκI : ∀ u ∈ innP K, κ u ∈ innP K := fun u hu => conj_mem_range_conj' a hu
   have hκx : κ (MulAut.conj y) = xZero := by
-    rw [hκapp, ha, mul_conj_mul_inv', MulAut.conj_apply, ← hX₀, ← map_inv, ← map_mul,
+    rw [hκapp, ha, Fischer.mul_conj_mul_inv, MulAut.conj_apply, ← hX₀, ← map_inv, ← map_mul,
       ← map_mul, hg]
     rfl
   set T' := T.map κ with hT'

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75M23.N7Branch
 public import CFSG.CGT.T75M23.N7Sem6
 public import CFSG.CGT.T75M23.N7Split
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

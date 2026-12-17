@@ -21,14 +21,6 @@ universe u
 
 /-! ## (2.11) -/
 
-public theorem proposition_2_11_hypothesis
-    {G : Type u} [Group G] [Finite G]
-    {A A1 : Set G} {L : Subgroup G} {H : G → Subgroup G}
-    (h : Hypothesis2 A L H) (hsub : A1 ⊆ A)
-    (hnorm : L ≤ setNormalizer A1) :
-    Hypothesis2 A1 L H :=
-  hypothesis2_of_subset h hsub hnorm
-
 @[expose] public def proposition_2_11_statement {G : Type u} [Group G] [Finite G]
     (A A1 : Set G) (L : Subgroup G) [Finite L] (H : G → Subgroup G) : Prop :=
   A1 ⊆ A →

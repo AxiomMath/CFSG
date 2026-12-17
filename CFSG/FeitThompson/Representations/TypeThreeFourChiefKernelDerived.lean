@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Local.SigmaCoreComplementFixedInDerived
 import CFSG.FeitThompson.Local.SolvableDerivedKernelCommutators
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -64,7 +66,7 @@ theorem centralizerIn_hallCore_le_commutator
       Subgroup.mem_centralizer_iff.2 fun k hk => Subtype.ext
         (Subgroup.mem_centralizer_iff.1 hxc (k : G) (Subgroup.mem_subgroupOf.1 hk))⟩
   have h2 := hres hmem
-  rw [commutator_subgroupOf hHK hHK, Subgroup.mem_subgroupOf] at h2
+  rw [rcs_commutator_subgroupOf hHK hHK, Subgroup.mem_subgroupOf] at h2
   exact h2
 
 end CFSG.FeitThompson

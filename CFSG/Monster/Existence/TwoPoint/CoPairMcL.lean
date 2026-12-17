@@ -2,10 +2,10 @@ module
 
 public import CFSG.Monster.Existence.TwoPoint.CoPairKEquiv
 public import CFSG.Monster.Existence.TwoPoint.CoPairDefs
-public import CFSG.Monster.Existence.TwoPoint.CoPairCertW1
 public import CFSG.Monster.Existence.TwoPoint.CoPairKOrbit
-public import CFSG.Monster.Existence.TwoPoint.CoPairCertMcL
 public import CFSG.Sporadic.McL.Simple
+public import Certificates.Certificate6042
+public import Certificates.Certificate6044
 
 public noncomputable section
 
@@ -20,7 +20,7 @@ open CFSG.Monster CFSG.Monster.SpinLattice CFSG.Monster.VisCert CFSG.Monster.Vis
 
 theorem natCard_coPair_mcl :
     Nat.card ↥(Kstab v0 ⊓ Kstab coW1) = 898128000 := by
-  obtain ⟨D, hD⟩ := orbW1K_eq_true
+  obtain ⟨D, hD⟩ := Certificates.certificate6044
   have h := natCard_inf_of_orbit (ncard_orbit_of_orbOK hD)
   rw [show dec seedW1 = coW1 from coW1_eq_dec.symm] at h
   omega
@@ -120,7 +120,7 @@ theorem labels_mcl {VL SA SB : ℕ}
 
 theorem coPair_mcl :
     Nonempty (↥(Kstab v0 ⊓ Kstab coW1) ≃* CFSG.Blueprint.NativeSporadic.McL) := by
-  obtain ⟨D, VL, hok, hvec⟩ := mclK_eq_true
+  obtain ⟨D, VL, hok, hvec⟩ := Certificates.certificate6042
   have hlab := labels_mcl hvec
   have hH : Subgroup.closure ({MulAction.toPerm CFSG.Sporadic.McL.a,
       MulAction.toPerm CFSG.Sporadic.McL.b} : Set (Equiv.Perm (Fin 275))) =

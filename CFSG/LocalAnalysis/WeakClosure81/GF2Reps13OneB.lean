@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneA
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneBB
 public import CFSG.GroupTheory.BinaryFixedFreeRank
 public import CFSG.Quasithin.Background.D2Tools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -77,12 +80,6 @@ theorem eq_one_of_inverted_elemAbelian (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W
   · rw [hd7] at h6
     omega
 
-theorem false_of_inverted_orderOf_sq (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W}
-    (ht : orderOf t = 2) (hrk : rk ↥(commSub ⊤ (Subgroup.zpowers t)) ≤ 3) {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hgood : 3 < p ∨ InducesTransvection t ⊤) {c : MulAut W}
-    (hc : orderOf c = p ^ 2) (hinv : t * c * t⁻¹ = c⁻¹) : False :=
-  w16g_false_of_inverted_orderOf_sq hW ht hrk hp hp2 hgood hc hinv
-
 theorem eq_one_or_orderOf_eq_prime_of_inverted {p : ℕ} {t : MulAut W}
     {P : Subgroup (MulAut W)} (h : InvCfg131 p t P) {c : MulAut W} (hcP : c ∈ P)
     (hinv : t * c * t⁻¹ = c⁻¹) : c = 1 ∨ orderOf c = p := by
@@ -114,7 +111,7 @@ theorem eq_one_or_orderOf_eq_prime_of_inverted {p : ℕ} {t : MulAut W}
       rw [hgcd, Nat.pow_div hle h.hp.pos]
       congr 1
       omega
-    exact false_of_inverted_orderOf_sq h.hW h.ht h.hrk h.hp hp2 h.hgood hdord
+    exact w16g_false_of_inverted_orderOf_sq h.hW h.ht h.hrk h.hp hp2 h.hgood hdord
       (w16g_conj_pow_inv hinv (p ^ (k - 2)))
 
 omit [Finite W] in
@@ -224,7 +221,7 @@ theorem card_eq_prime_of_central_inverted {p : ℕ} {t : MulAut W} {P : Subgroup
           exact h.hp.not_dvd_one hdvd
         · exact hpos
       have hrank : IsElemAbelianOfRank p k ↥X :=
-        w16g_isElemAbelianOfRank_of_card hcommX hpowX hk
+        UniquenessCase.PartTwo.s168e3_isElemAbelianOfRank_of_card hcommX hpowX hk
       have hk1 : k = 1 :=
         eq_one_of_inverted_elemAbelian h.hW h.ht h.hrk h.hp hp2 h.hgood hkpos hrank hinvX
       have hXcard : Nat.card ↥X = p := by rw [hk, hk1, pow_one]
@@ -241,39 +238,6 @@ theorem card_eq_prime_of_central_inverted {p : ℕ} {t : MulAut W} {P : Subgroup
   have hPeq : P = Subgroup.zpowers z :=
     le_antisymm (hgen.trans hclosure) (Subgroup.zpowers_le.2 hzP)
   rw [hPeq, Nat.card_zpowers, hz]
-
-private theorem w16g_subgroupOf_commutator {M : Type*} [Group M] {H₁ H₂ K : Subgroup M}
-    (h₁ : H₁ ≤ K) (h₂ : H₂ ≤ K) :
-    ⁅H₁.subgroupOf K, H₂.subgroupOf K⁆ = (⁅H₁, H₂⁆).subgroupOf K := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le h₁,
-    Subgroup.map_subgroupOf_eq_of_le h₂,
-    Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le h₁ h₂)]
-
-private theorem w16g_map_inclusion_subgroupOf {W : Type} [CommGroup W]
-    {G K : Subgroup (MulAut W)} (hGK : G ≤ K) {P : Subgroup (MulAut W)} (hPG : P ≤ G) :
-    (P.subgroupOf G).map (Subgroup.inclusion hGK) = P.subgroupOf K := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact Subgroup.mem_subgroupOf.mp hy
-  · intro hx
-    exact ⟨⟨(x : MulAut W), hPG (Subgroup.mem_subgroupOf.mp hx)⟩,
-      Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mp hx), Subtype.ext rfl⟩
-
-private theorem w16g_conj_inv_of_involution {A : Type*} [Group A] {t y : A} (ht : t * t = 1) :
-    t * (y⁻¹ * (t * y * t⁻¹)) * t⁻¹ = (y⁻¹ * (t * y * t⁻¹))⁻¹ := by
-  have hφ : MulAut.conj t (MulAut.conj t y) = y := by
-    have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_left ht
-    rw [MulAut.conj_apply, MulAut.conj_apply, htinv]
-    calc t * (t * y * t) * t = t * t * y * (t * t) := by group
-      _ = y := by simp [ht]
-  calc t * (y⁻¹ * (t * y * t⁻¹)) * t⁻¹
-      = MulAut.conj t (y⁻¹ * (t * y * t⁻¹)) := (MulAut.conj_apply t _).symm
-    _ = MulAut.conj t (y⁻¹ * MulAut.conj t y) := by
-          rw [show t * y * t⁻¹ = MulAut.conj t y from (MulAut.conj_apply t y).symm]
-    _ = (MulAut.conj t y)⁻¹ * y := by rw [map_mul, map_inv, hφ]
-    _ = (y⁻¹ * (t * y * t⁻¹))⁻¹ := by rw [mul_inv_rev, inv_inv, MulAut.conj_apply]
 
 private theorem w16g_card_eq_prime_of_comm_le {p : ℕ} {t : MulAut W}
     {P : Subgroup (MulAut W)} (h : InvCfg131 p t P) (htt : t * t = 1) {x : MulAut W}
@@ -370,7 +334,7 @@ private theorem w16g_card_eq_prime_of_restriction {p : ℕ} {t : MulAut W}
   have hxP : x ∈ P := P.mul_mem (P.inv_mem y₀.2) (h.hn _ y₀.2)
   have hxinv : t * x * t⁻¹ = x⁻¹ := by
     rw [hxdef]
-    exact w16g_conj_inv_of_involution htt
+    exact exists_lift_inverted htt
   have hφx : φ ⟨x, hxP⟩ = a⁻¹ * (t' * a * t'⁻¹) := by
     have hx_eq : (⟨x, hPstab hxP⟩ : stabSub V₀)
         = (⟨y₀, hPstab y₀.2⟩ : stabSub V₀)⁻¹
@@ -473,10 +437,10 @@ theorem card_eq_prime_of_central_comm_eq_bot {p : ℕ} {t : MulAut W} {P : Subgr
   set V₁ : Subgroup W := commSub ⊤ Z with hV₁def
   have hsup : V₀ ⊔ V₁ = ⊤ := by
     rw [hV₀def, hV₁def]
-    exact CFSG.Quasithin.Asc81c.fixV_sup_commSub_eq_top' h.hW hZodd
+    exact EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top h.hW hZodd
   have hinf : V₀ ⊓ V₁ = ⊥ := by
     rw [hV₀def, hV₁def]
-    exact CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' h.hW hZodd
+    exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot h.hW hZodd
   have hZPnorm : ∀ y ∈ P, ∀ z ∈ Z, y * z * y⁻¹ ∈ Z := by
     intro y hy z hz
     rw [hZc z hz y hy, mul_assoc, mul_inv_cancel, mul_one]
@@ -664,7 +628,7 @@ theorem card_eq_prime_of_central_comm_eq_bot {p : ℕ} {t : MulAut W} {P : Subgr
     rw [h1, MonoidHom.map_zpowers]
     rfl
   have hcommG : ⁅P.subgroupOf G, (Subgroup.zpowers t).subgroupOf G⁆ = P.subgroupOf G := by
-    rw [w16g_subgroupOf_commutator hPG (Subgroup.zpowers_le.mpr htG), h.hc]
+    rw [qd46_commutator_subgroupOf hPG (Subgroup.zpowers_le.mpr htG), h.hc]
   have hc' : ⁅autSub P V₀, Subgroup.zpowers t'⁆ = autSub P V₀ := by
     have hmap := Subgroup.map_commutator (P.subgroupOf G)
       ((Subgroup.zpowers t).subgroupOf G) σ
@@ -701,7 +665,7 @@ theorem eq_seven_of_central_comm_ne_bot {p : ℕ} {t : MulAut W} {P : Subgroup (
   have hZodd : Odd (Nat.card Z) := by rw [hZcard]; exact h.hp.odd_of_ne_two hp2
   have hZZ : ∀ a ∈ Z, ∀ b ∈ Z, a * b * a⁻¹ ∈ Z := by
     intro a ha b hb
-    have hcomm := (w16g_isElemAbelianOfRank_comm_pow hZ).1
+    have hcomm := (A36B.IsElemAbelianOfRank.comm_pow hZ).1
     have : a * b = b * a := congrArg Subtype.val (hcomm ⟨a, ha⟩ ⟨b, hb⟩)
     rw [this, mul_assoc, mul_inv_cancel, mul_one]
     exact hb
@@ -748,7 +712,7 @@ theorem eq_seven_of_central_comm_ne_bot {p : ℕ} {t : MulAut W} {P : Subgroup (
     rw [eq_bot_iff]
     intro w hw
     have h3 : w ∈ fixV Z ⊓ commSub ⊤ Z := ⟨hw.2, hSZ hw.1⟩
-    rw [CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' h.hW hZodd] at h3
+    rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot h.hW hZodd] at h3
     exact h3
   have hdvd : dParam p ∣ rk ↥(commSub (commSub ⊤ Z) (Subgroup.zpowers t)) :=
     CFSG.GroupTheory.orderOf_two_dvd_rk_of_inf_fixV_eq_bot h.hW hZp hM2 hfix

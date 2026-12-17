@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeADefs
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeACover
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeAFi24
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -19,7 +21,7 @@ theorem commutator_range_yMc
     (hG : Gmat = AutO) : ⁅(yMc hG).range, (yMc hG).range⁆ = (yMc hG).range := by
   have h1 := Subgroup.map_commutator (H₁ := (⊤ : Subgroup ↥(commutator (YGroup 4 4 2))))
     (H₂ := ⊤) (yMc hG)
-  rw [← commutator_def, commutator_eq_top_of_commutator_eq y442_commutator_commutator,
+  rw [← commutator_def, Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect y442_commutator_commutator,
     Subgroup.map_top] at h1
   exact h1.symm
 

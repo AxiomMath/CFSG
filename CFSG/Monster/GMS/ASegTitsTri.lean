@@ -3,28 +3,22 @@ module
 public import CFSG.Monster.GMS.ASegTitsSub
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
-public import Certificates.Certificate3024
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
 public import Certificates.Certificate10042
-public import Certificates.Certificate10043
-public import Certificates.Certificate10044
 public import Certificates.Certificate10045
-public import Certificates.Certificate10069
 public import Certificates.Certificate10070
-public import Certificates.Certificate10072
 public import Certificates.Certificate10073
-public import Certificates.Certificate10074
 public import Certificates.Certificate10075
-public import Certificates.Certificate10076
 public import Certificates.Certificate8955
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,14 +48,14 @@ theorem harc_twoAGraph
   have hq₁ : g₁ * (q : G) * g₁⁻¹ ∈ twoANbr a (p' : G) := by
     refine ⟨isConj_conj q.2 g₁, ?_⟩
     have := isConj_conj hpq.2 g₁
-    rwa [conj_mul_conj, hg₁] at this
+    rwa [aux_conj_mul, hg₁] at this
   obtain ⟨h, hh, hhq⟩ := table7_transitive I.sls I.tableV I.leech I.tableIII I.tableIVBaby
     I.threeSwap I.leechPair hG p'.2 (K := .two_A) hq₁ (show (q' : G) ∈ twoANbr a (p' : G) from
       ⟨q'.2, hpq'.2⟩)
   refine ⟨h * g₁, Subtype.ext ?_, Subtype.ext ?_⟩
   · show h * g₁ * (p : G) * (h * g₁)⁻¹ = p'
     rw [show h * g₁ * (p : G) * (h * g₁)⁻¹ = h * (g₁ * p * g₁⁻¹) * h⁻¹ by group, hg₁]
-    exact conj_eq_of_mem_centralizer hh
+    exact conj_eq_self_of_mem_centralizer hh
   · show h * g₁ * (q : G) * (h * g₁)⁻¹ = q'
     rw [show h * g₁ * (q : G) * (h * g₁)⁻¹ = h * (g₁ * q * g₁⁻¹) * h⁻¹ by group]
     exact hhq
@@ -84,7 +78,7 @@ theorem ASegData.exists_fixing_of_ne (EL : EightGroupLines a z₀) (hG : GMSF1Ty
   have hc3 : Comm3 a y c := ⟨h.aa, h.yy, hc2, h.ay, hac', hyc'⟩
   have hl : IsLineTriple a a y := ⟨IsConj.refl a, D.isConj_y, D.isConj_ay⟩
   have hz2 : orderOf z = 2 := orderOf_eq_two_of_isConj_z₀ hG D.isConj_z
-  have hez : IsEightExt a y z := ⟨h.zz, h.za, h.zy, ne_one_of_orderOf hz2,
+  have hez : IsEightExt a y z := ⟨h.zz, h.za, h.zy, fendel_ne_one hz2,
     fun e => hn (IsConj.refl a) (e ▸ D.isConj_z), fun e => hn D.isConj_y (e ▸ D.isConj_z),
     fun e => hn D.isConj_ay (e ▸ D.isConj_z)⟩
   have hec : IsEightExt a y c := ⟨hc2, hac'.symm, hyc'.symm, S365.ne_one_of_isConj_a hG.1.1 hc,
@@ -152,12 +146,12 @@ theorem ASegData.exists_triangle
     rw [e, isConj_conj_inv_iff]
     exact h12
   have hca : c ≠ a := fun e =>
-    hne2a (by rw [← hy₂c, e]; exact conj_eq_of_mem_centralizer hh₁)
+    hne2a (by rw [← hy₂c, e]; exact conj_eq_self_of_mem_centralizer hh₁)
   have hcy : c ≠ y := fun e => hne12 (by rw [← hy₂c, e, hhy])
   by_cases hcay : c = a * y
   · exact Or.inl ⟨h₁, hh₁, hhy, by rw [← hcay]; exact hy₂c⟩
   · obtain ⟨g, hga, hgy, hgc⟩ := D.exists_fixing_of_ne EL hG hc hac hyc hca hcy hcay
-    refine Or.inr ⟨h₁ * g, Subgroup.mul_mem _ hh₁ (mem_centralizer_of_conj_eq hga), ?_, ?_⟩
+    refine Or.inr ⟨h₁ * g, Subgroup.mul_mem _ hh₁ (GH74.GLS.Stage4.Q9.mem_centralizer_of_conj_eq' hga), ?_, ?_⟩
     · rw [show h₁ * g * y * (h₁ * g)⁻¹ = h₁ * (g * y * g⁻¹) * h₁⁻¹ by group, hgy, hhy]
     · rw [show h₁ * g * (a * y * z) * (h₁ * g)⁻¹ = h₁ * (g * (a * y * z) * g⁻¹) * h₁⁻¹ by group,
         hgc, hy₂c]
@@ -233,7 +227,7 @@ theorem aseg_hρ (EL : EightGroupLines a z₀) (hG : GMSF1Type d₀ a z₀) (D :
   · obtain ⟨r, hr1, hr2, hr3⟩ := D.exists_r₀ EL hG
     refine ⟨r, mem_Xt0_of_cycle h hr1 hr2, Subtype.ext hr1, Subtype.ext hr2, Subtype.ext ?_⟩
     show r * (a * y) * r⁻¹ = a
-    rw [conj_mul_conj, hr1, hr2, show y * (a * y) = a by comm3_simp h]
+    rw [aux_conj_mul, hr1, hr2, show y * (a * y) = a by comm3_simp h]
   · obtain ⟨r, hr1, hr2, hr3⟩ := D.exists_r₁ EL hG
     refine ⟨r, mem_Xt1_of_cycle h hr1 hr2 hr3, Subtype.ext hr1, Subtype.ext hr2, Subtype.ext ?_⟩
     show r * (a * y * z) * r⁻¹ = a
@@ -249,9 +243,9 @@ theorem aseg_htri
   intro y₁ y₂ h1 h12 h2
   rcases D.exists_triangle I EL hG y₁.2 y₂.2 h1.2 h12.2 (fun e => h12.1 (Subtype.ext e)) h2.2
     (fun e => h2.1 (Subtype.ext e)) with ⟨g, hg, e1, e2⟩ | ⟨g, hg, e1, e2⟩
-  · exact ⟨false, g, Subtype.ext (conj_eq_of_mem_centralizer hg), Subtype.ext e1,
+  · exact ⟨false, g, Subtype.ext (conj_eq_self_of_mem_centralizer hg), Subtype.ext e1,
       Subtype.ext e2⟩
-  · exact ⟨true, g, Subtype.ext (conj_eq_of_mem_centralizer hg), Subtype.ext e1,
+  · exact ⟨true, g, Subtype.ext (conj_eq_self_of_mem_centralizer hg), Subtype.ext e1,
       Subtype.ext e2⟩
 
 @[expose] def asegTitsData

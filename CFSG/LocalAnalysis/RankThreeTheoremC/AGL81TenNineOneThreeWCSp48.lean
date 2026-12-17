@@ -68,11 +68,6 @@ theorem sp48_inner_of_fix (β : MulAut TF) (hβ3 : β ^ 3 = 1) (T : Subgroup TF)
   rw [hT, hcard] at hdvd
   norm_num at hdvd
 
-theorem factorization_sp48 : (3 ^ 4 * 13045760 : ℕ).factorization 3 = 4 := by
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
 end Sp48
 
 end TenNineOneThree

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23APair
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -31,41 +32,6 @@ private theorem c23a_commElt_conj (W : Subgroup G) (t g : G) :
       rwa [h]
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
       group
-
-omit [Finite G] in
-private theorem c23a_mSub_conjSubgroup (A : Subgroup G) (g : G) :
-    mSub (conjSubgroup A g) = mSub A := by
-  unfold mSub rk
-  rw [E3.card_conjSubgroup]
-
-omit [Finite G] in
-private theorem c23a_centralizer_singleton_conj (w g : G) :
-    conjSubgroup (Subgroup.centralizer ({g * w * g⁻¹} : Set G)) g =
-      Subgroup.centralizer ({w} : Set G) := by
-  ext x
-  rw [mem_conjSubgroup_iff, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' : g * (x * w) * g⁻¹ = g * (w * x) * g⁻¹ := by
-      calc g * (x * w) * g⁻¹ = (g * x * g⁻¹) * (g * w * g⁻¹) := by group
-        _ = (g * w * g⁻¹) * (g * x * g⁻¹) := h
-        _ = g * (w * x) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h')
-  · intro h
-    calc (g * x * g⁻¹) * (g * w * g⁻¹) = g * (x * w) * g⁻¹ := by group
-      _ = g * (w * x) * g⁻¹ := by rw [h]
-      _ = (g * w * g⁻¹) * (g * x * g⁻¹) := by group
-
-omit [Finite G] in
-private theorem c23a_mul_comm_conj {t y g : G}
-    (h : (g * t * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * t * g⁻¹)) :
-    t * y = y * t := by
-  have h' : g * (t * y) * g⁻¹ = g * (y * t) * g⁻¹ := by
-    calc g * (t * y) * g⁻¹ = (g * t * g⁻¹) * (g * y * g⁻¹) := by group
-      _ = (g * y * g⁻¹) * (g * t * g⁻¹) := h
-      _ = g * (y * t) * g⁻¹ := by group
-  exact mul_left_cancel (mul_right_cancel h')
 
 omit [Finite G] in
 private theorem c23a_mQuot_conj {M V W W' : Subgroup G} (g : G)

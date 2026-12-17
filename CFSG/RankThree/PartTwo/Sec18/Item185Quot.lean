@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec18.Item185Leaves
 public import CFSG.RankThree.PartTwo.Sec19.SimsC198Transport
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.RankThree.PartTwo.Sec18.Item186a
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -18,20 +20,6 @@ open CFSG.RankThree.PartTwo.Sec19.SimsC198 (RankHyp)
 open CFSG.RankThree.PartTwo.Sec19.SimsC198 (quotAct actImage mem_actImage quotAct_eq_one_iff)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem card_comap_quot185 {H : Type} [Group H] [Finite H] (N : Subgroup H) [N.Normal]
-    (E : Subgroup (H ⧸ N)) :
-    Nat.card (E.comap (QuotientGroup.mk' N)) = Nat.card E * Nat.card N := by
-  have hsurj : Function.Surjective (QuotientGroup.mk' N) := QuotientGroup.mk'_surjective N
-  have h1 := Subgroup.card_mul_index (H := E.comap (QuotientGroup.mk' N))
-  have h2 := Subgroup.index_comap_of_surjective (H := E) hsurj
-  have h3 := Subgroup.card_mul_index (H := E)
-  have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup (s := N)
-  have hidx : E.index ≠ 0 := Subgroup.index_ne_zero_of_finite (H := E)
-  rw [h2] at h1
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hidx)
-  rw [h1, h4, ← h3]
-  ring
 
 private theorem isElemAbelian_of_injOn185 {H Y : Type} [Group H] [Group Y] {p : ℕ}
     (f : H →* Y) {E' : Subgroup Y} (hE : IsElemAbelian p E') {Q : Subgroup H}
@@ -53,7 +41,7 @@ private theorem lift185 {K : Subgroup G} {p : ℕ} [hp : Fact p.Prime] (hp2 : p 
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hE.isPGroup
   set N : Subgroup K := CFSG.pCore 2 K with hN
   set F : Subgroup K := E.comap (QuotientGroup.mk' N) with hF
-  have hcard : Nat.card F = Nat.card E * Nat.card N := card_comap_quot185 N E
+  have hcard : Nat.card F = Nat.card E * Nat.card N := card_comap_quot N E
   have hdvd : p ^ k ∣ Nat.card F := by
     rw [hcard, hk]
     exact dvd_mul_right _ _
@@ -115,20 +103,6 @@ private theorem innerAut_normal185 (X : Type) [Group X] : (innerAut X).Normal :=
 
 private theorem bot_normal185 (X : Type) [Group X] : (⊥ : Subgroup X).Normal :=
   ⟨fun n hn g => by rw [Subgroup.mem_bot] at hn ⊢; rw [hn, mul_one, mul_inv_cancel]⟩
-
-private theorem conj_eq_one_iff185 {X : Type} [Group X] (x : X) :
-    MulAut.conj x = 1 ↔ x ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have hg : MulAut.conj x g = g := by rw [h, MulAut.one_apply]
-    rw [MulAut.conj_apply] at hg
-    calc g * x = x * g * x⁻¹ * x := by rw [hg]
-      _ = x * g := by group
-  · intro h
-    ext g
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h g]
-    group
 
 private theorem cube_mul185 {X : Type} [Group X] {t s u : X} (hu : u ∈ Subgroup.center X)
     (ht : t ^ 3 ∈ Subgroup.center X) (hst : s * t = u * (t * s)) :
@@ -266,7 +240,7 @@ theorem rankHyp_of_mem {A M : Subgroup G} (h : Sec18Std G A M) {K : Subgroup G}
   have hKM : K ≤ M := CFSG.RankThree.PartTwo.le_of_mem_oTwoComponentsIn hK
   have hMtop : M ≠ ⊤ := by
     have : IsSimpleGroup G := h.isSimpleGroup
-    exact ne_top_of_pCoreOf_ne_bot h.nonabelian
+    exact QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple h.nonabelian
       (pCoreOf_ne_bot_of_isMaximalTwoLocal h.mem_scriptM.1)
   have hKtop : K ≠ ⊤ := by
     rintro rfl
@@ -327,7 +301,7 @@ theorem exists_elemAbelian_of_inner {X : Type} [Group X] [Finite X] {D : Subgrou
     congrArg Subtype.val (hD.1.is_comm.comm (⟨a, ha⟩ : D) ⟨b, hb⟩)
   set T : Subgroup X := D.comap (MulAut.conj : X →* MulAut X) with hT
   set Z : Subgroup X := Subgroup.center X with hZ
-  have hkerZ : ∀ x : X, MulAut.conj x = 1 ↔ x ∈ Z := fun x => conj_eq_one_iff185 x
+  have hkerZ : ∀ x : X, MulAut.conj x = 1 ↔ x ∈ Z := fun x => mulAut_conj_eq_one_iff x
   have hZT : Z ≤ T := by
     intro x hx
     show MulAut.conj x ∈ D

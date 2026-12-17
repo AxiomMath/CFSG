@@ -16,13 +16,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 TauCeti
 section Simple
 
 
-private theorem l3_finite_isSimpleGroup_of_lieModel {G : Type} [Group G] {t : StatedLieTag}
-    {n p f : ℕ} (hn : n ≠ 0) (h : CFSG.Models.LieModel G t n p f) :
-    Finite G ∧ IsSimpleGroup G := by
-  have hm : StatedClassicalModel G t n p f := h.2.resolve_right fun h' => hn h'.1
-  obtain ⟨hfin, -, hs⟩ := CFSG.LieType.Simplicity.fam_classical_converse G ⟨t, n, p, f, hm⟩
-  exact ⟨hfin, hs⟩
-
 theorem l3_list93_finite_simple {Q₀ : Type} [Group Q₀] (h : catalogIs Q₀ (S9.isList93 3)) :
     Finite Q₀ ∧ IsSimpleGroup Q₀ := by
   obtain ⟨⟨d, hv⟩, ⟨e⟩, hshape⟩ := list93three_cases h
@@ -31,12 +24,12 @@ theorem l3_list93_finite_simple {Q₀ : Type} [Group Q₀] (h : catalogIs Q₀ (
   ·
     dsimp only at hd
     subst hd
-    exact l3_finite_isSimpleGroup_of_lieModel (by norm_num) (CFSG.Models.lieModel_D 4 q hv e)
+    exact finite_isSimpleGroup_of_lieModel (by norm_num) (CFSG.Models.lieModel_D 4 q hv e)
   ·
     dsimp only at hd
     subst hd
     rcases CFSG.Models.lieModel_B 2 q hv e with hm | hm <;>
-      exact l3_finite_isSimpleGroup_of_lieModel (by norm_num) hm
+      exact finite_isSimpleGroup_of_lieModel (by norm_num) hm
   ·
     dsimp only at hd
     subst hd
@@ -45,12 +38,12 @@ theorem l3_list93_finite_simple {Q₀ : Type} [Group Q₀] (h : catalogIs Q₀ (
   ·
     dsimp only at hd
     subst hd
-    exact l3_finite_isSimpleGroup_of_lieModel (by norm_num)
+    exact finite_isSimpleGroup_of_lieModel (by norm_num)
       (CFSG.Models.lieModel_twistedA 3 q hv e)
   ·
     dsimp only at hd
     subst hd
-    exact l3_finite_isSimpleGroup_of_lieModel (by norm_num)
+    exact finite_isSimpleGroup_of_lieModel (by norm_num)
       (CFSG.Models.lieModel_twistedA 5 q hv e)
   ·
     dsimp only at hd
@@ -65,11 +58,11 @@ theorem l3_list93_finite_simple {Q₀ : Type} [Group Q₀] (h : catalogIs Q₀ (
   ·
     dsimp only at hd
     subst hd
-    exact l3_finite_isSimpleGroup_of_lieModel (by norm_num) (CFSG.Models.lieModel_A 2 q hv e)
+    exact finite_isSimpleGroup_of_lieModel (by norm_num) (CFSG.Models.lieModel_A 2 q hv e)
   ·
     dsimp only at hd
     subst hd
-    exact l3_finite_isSimpleGroup_of_lieModel (by norm_num)
+    exact finite_isSimpleGroup_of_lieModel (by norm_num)
       (CFSG.Models.lieModel_twistedA 2 q hv e)
 
 end Simple
@@ -138,7 +131,7 @@ theorem core3Group_of_SL3cover (Q : Type) [Group Q] [Finite Q] (_hQ : CFSG.Open.
   obtain ⟨hcard, ⟨e⟩⟩ := hcov
   let eQ : Q ⧸ Subgroup.center Q ≃* StatedProj (StatedSL 3 K) :=
     (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).trans
-      (QuotientGroup.quotientMulEquivOfEq (CFSG.GH74.L5U5.center_statedSL_eq 3))
+      (QuotientGroup.quotientMulEquivOfEq (Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL 3))
   exact Core3Group.of_mulEquiv eQ (core3Group_statedProj_SL3 hcard hn hn1)
 
 end Main

@@ -5,6 +5,10 @@ import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L617
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Steps
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -14,40 +18,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 open CFSG.LocalAnalysis.RankThreeTheoremC (IsTwoInvariantIn IsMaxTwoInvariantIn Prop614Pair)
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x z : G}
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_pCoreOf' (L : Subgroup G) :
-    normalizer (L : Set G) ≤ normalizer (pCoreOf 2 L : Set G) := by
-  have key : ∀ {g : G}, g ∈ normalizer (L : Set G) → ∀ {y : G}, y ∈ pCoreOf 2 L →
-      g * y * g⁻¹ ∈ pCoreOf 2 L := by
-    intro g hg y hy
-    let φ : ↥L ≃* ↥L :=
-      ((MulAut.conj g).subgroupMap L).trans
-        (MulEquiv.subgroupCongr (Subgroup.mem_normalizer_iff_map_conj_eq.mp hg))
-    obtain ⟨y, hy, rfl⟩ := hy
-    have hfix := (inferInstance : (CFSG.pCore 2 ↥L).Characteristic).fixed φ
-    have hy' : φ y ∈ CFSG.pCore 2 ↥L := by
-      have : y ∈ (CFSG.pCore 2 ↥L).comap φ.toMonoidHom := by rw [hfix]; exact hy
-      exact Subgroup.mem_comap.mp this
-    exact ⟨φ y, hy', rfl⟩
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => key hg hy, fun hy => ?_⟩
-  have := key (Subgroup.inv_mem _ hg) hy
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem pCoreOf_le_of_isSylowTwoOf {N S : Subgroup G} (hS : CFSG.QuasithinUnique.IsSylowTwoOf S N) :
-    pCoreOf 2 N ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hSN, hS2, hSi⟩ := hS
-  let P2 : Sylow 2 ↥N := (hS2.comap_subtype : IsPGroup 2 (S.subgroupOf N)).toSylow hSi
-  have h1 : CFSG.pCore 2 ↥N ≤ (P2 : Subgroup ↥N) :=
-    (CFSG.pCore_isPGroup (p := 2) (G := ↥N)).le_sylow_of_normal P2
-  have h2 : (CFSG.pCore 2 ↥N).map N.subtype ≤ (S.subgroupOf N).map N.subtype :=
-    Subgroup.map_mono h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hSN] at h2
 
 theorem stepL617_of_kfact' (hB : KFactBlocksInSylowCentralizerQS)
     (hA3 : StepL617PrimeTop) : StepL617 := by
@@ -80,7 +50,7 @@ theorem stepL617_of_kfact' (hB : KFactBlocksInSylowCentralizerQS)
     CFSG.AGLEmbedding.catalogSimpleSections_iff_isKGroup.mp
       (CFSG.AGLEmbedding.catalogSimpleSections_of_isKProper hS.toGlobal.d1Global.kProper N hNtop)
   have hBN : zpowers x ⊔ zpowers z ≤ normalizer (N : Set G) := fun b hb =>
-    mem_normalizer_sup (hHO (hBH hb)) (hBS hb)
+    mem_normalizer_sup_of_mem (hHO (hBH hb)) (hBS hb)
   have hSsylow : CFSG.QuasithinUnique.IsSylowTwoOf S N := by
     obtain ⟨S₁, hS₁, hSS₁, hBS₁⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
       hprime Nat.prime_two hB3 hNp hBN le_sup_right hS2 hBS
@@ -103,10 +73,10 @@ theorem stepL617_of_kfact' (hB : KFactBlocksInSylowCentralizerQS)
   have hcore_le : pCoreOf 2 H ≤ pCoreOf 2 N :=
     pCoreOf_le_pCoreOf hNH (hopt.core_le.trans le_sup_right)
   have hSN : S ≤ N := le_sup_right
-  have hN2S : pCoreOf 2 N ≤ S := pCoreOf_le_of_isSylowTwoOf hSsylow
+  have hN2S : pCoreOf 2 N ≤ S := UniquenessCase.UC22.uc22r3e5c_pCoreOf_le_of_sylow hSsylow
   have hBN2 : S ⊔ (zpowers x ⊔ zpowers z) ≤ normalizer (pCoreOf 2 N : Set G) :=
     sup_le (hSN.trans (localGroup_le_normalizer_pCoreOf 2 N))
-      (fun b hb => normalizer_le_normalizer_pCoreOf' N (hBN hb))
+      (fun b hb => RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf N (hBN hb))
   by_cases hlt : pCoreOf 2 H < pCoreOf 2 N
   · exact hNM ((localGroup_le_normalizer_pCoreOf 2 N).trans
       (hopt.norm_le (pCoreOf 2 N) hlt hN2S hBN2))
@@ -114,13 +84,13 @@ theorem stepL617_of_kfact' (hB : KFactBlocksInSylowCentralizerQS)
   obtain ⟨Y, hY, hYM⟩ := CFSG.CGT.PushingUpLit.AschbacherLocalFactorization.relative
     CFSG.LocalAnalysis.RankThreeTheoremC.aschbacherLocalFactorization_proved
     (CFSG.AGLEmbedding.LocalCGT.kProper_of_isKGroup hKN)
-    (CFSG.AGLEmbedding.LocalCGT.isCharacteristicP_of_charTwo hchar)
+    (GH74.QTGen4.U42.VertexGen4.isCharP_of_charTwo hchar)
     (CFSG.AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf hSsylow)
     ((CFSG.AGLEmbedding.LocalCGT.centralizer_inf_le_cgsIn hS2 hopt.ext.pair.ne_bot).trans hcgs)
     (fun B hB0 hBS' hBc =>
       (CFSG.AGLEmbedding.LocalCGT.normalizer_inf_le_cgsIn B hB0 hBS' hBc).trans hcgs) hNM
-  have hzN : z ∈ normalizer (N : Set G) := hBN (mem_sup_right (mem_zpowers z))
-  have hzS : z ∈ normalizer (S : Set G) := hBS (mem_sup_right (mem_zpowers z))
+  have hzN : z ∈ normalizer (N : Set G) := hBN (Subgroup.mem_sup_right (mem_zpowers z))
+  have hzS : z ∈ normalizer (S : Set G) := hBS (Subgroup.mem_sup_right (mem_zpowers z))
   by_cases hq : CFSG.IsQuasisimple (↥Y ⧸ CFSG.pCore 2 ↥Y) ∨ z ∈ normalizer (Y : Set G)
   · exact hYM ((hB G p N S z hprime hS.p_ge hKN hchar hSsylow hNp hzN hzS hz.pow_eq_one Y hY
       hq).trans (sup_le hSM (inf_le_right.trans (centralizer_singleton_le hS hz))))

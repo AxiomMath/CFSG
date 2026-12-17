@@ -4,7 +4,6 @@ public import CFSG.Quasithin.Background.D2Basic
 public import CFSG.Quasithin.Background.E3Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -18,7 +17,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLocal
 public import CFSG.LocalAnalysis.RankThreeUC.Asc1930
 public import CFSG.Quasithin.Background.B1Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -26,6 +24,9 @@ public import CFSG.Quasithin.Background.E1Solv
 public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,15 +36,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private lemma zpow_eq_one_or_self_of_sq_eq_one {G : Type*} [Group G] {a z : G}
-    (ha : a ^ 2 = 1) (hz : z ∈ Subgroup.zpowers a) : z = 1 ∨ z = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have ha' : a ^ (2 : ℤ) = 1 := by simpa using ha
-  rw [zpow_eq_zpow_emod k (n := (2 : ℤ)) ha']
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [h]; simp
-  · right; rw [h]; simp
 
 private lemma padicValNat_prod_finset {ι : Type*} (s : Finset ι) (f : ι → ℕ)
     (h : ∀ i ∈ s, f i ≠ 0) :
@@ -67,60 +59,6 @@ private lemma finsum_mem_eq_subtype_sum {α : Type*} {s : Set α} [Fintype s] (f
     ∑ᶠ i ∈ s, f i = ∑ i : s, f i.1 := by
   rw [finsum_mem_eq_toFinset_sum f s]
   simp [Set.toFinset]
-
-private lemma odd_prod_finset {ι : Type*} (s : Finset ι) (f : ι → ℕ)
-    (h : ∀ i ∈ s, Odd (f i)) : Odd (∏ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha]
-    exact (h a (Finset.mem_insert_self a s)).mul
-      (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
-
-private lemma mem_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ y ∈ H, ∃ z ∈ K, y * z = x := by
-  constructor
-  · intro h
-    rw [Subgroup.sup_eq_closure] at h
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ h
-    · rintro w (hw | hw)
-      · exact ⟨w, hw, 1, K.one_mem, by simp⟩
-      · exact ⟨1, H.one_mem, w, hw, by simp⟩
-    · exact ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-      refine ⟨y₁ * y₂, H.mul_mem hy₁ hy₂, z₁ * z₂, K.mul_mem hz₁ hz₂, ?_⟩
-      calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by group
-        _ = y₁ * (z₁ * y₂) * z₂ := by rw [hcomm y₂ hy₂ z₁ hz₁]
-        _ = y₁ * z₁ * (y₂ * z₂) := by group
-    · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-      refine ⟨y⁻¹, H.inv_mem hy, z⁻¹, K.inv_mem hz, ?_⟩
-      simpa [mul_inv_rev] using (congrArg Inv.inv (hcomm y hy z hz)).symm
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact H.mul_mem_sup hy hz
-
-private theorem open_isSubnormal_map {G K : Type*} [Group G] [Group K] (f : G →* K)
-    {L M : Subgroup G} (h : CFSG.Open.IsSubnormal L M) :
-    CFSG.Open.IsSubnormal (L.map f) (M.map f) := by
-  induction h with
-  | refl => exact CFSG.Open.IsSubnormal.refl _
-  | @step H M K hle hnormal _ ih =>
-    refine CFSG.Open.IsSubnormal.step (Subgroup.map_mono hle) ?_ ih
-    rw [Subgroup.normal_subgroupOf_iff (Subgroup.map_mono hle)]
-    rintro _ _ ⟨h, hh, rfl⟩ ⟨m, hm, rfl⟩
-    rw [Subgroup.normal_subgroupOf_iff hle] at hnormal
-    exact ⟨m * h * m⁻¹, hnormal h m hh hm, by simp⟩
-
-private theorem open_isQuasisimple_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : CFSG.Open.IsQuasisimple H) : CFSG.Open.IsQuasisimple G := by
-  have : Group.IsPerfect H := ⟨h.1⟩
-  have : IsSimpleGroup (H ⧸ Subgroup.center H) := h.2
-  have hperfect : Group.IsPerfect G :=
-    Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  exact ⟨hperfect.commutator_eq_top,
-    (QuotientGroup.congr (Subgroup.center G) (Subgroup.center H) e
-      (Subgroup.map_center_eq e)).isSimpleGroup⟩
 
 theorem s15_Lin_exists_ne_one_mem_fixV {W : Type*} [CommGroup W] [Finite W]
     {P : Subgroup (MulAut W)} (hP : IsPGroup 2 P) (hW : ∀ w : W, w ^ 2 = 1) {U : Subgroup W}
@@ -362,9 +300,9 @@ theorem s15_Lin_exists_hyperplane {W : Type*} [CommGroup W] [Finite W]
       change b ∈ E'
       exact hE'Aeq.symm ▸ hb
     obtain ⟨y, hyE, z, hz, hyz⟩ :=
-      (mem_sup_of_commute (H := E) (K := Subgroup.zpowers a)
+      (mem_sup_iff_of_comm (A := E) (B := Subgroup.zpowers a)
         (fun x hx y hy => hA.1 x (hEltA.1 hx) y (hZA hy))).mp hb'
-    obtain hz1 | hza := zpow_eq_one_or_self_of_sq_eq_one (hA.2 a haA) hz
+    obtain hz1 | hza := mem_zpowers_of_sq (hA.2 a haA) hz
     · rw [hz1] at hyz
       have hbE : b ∈ E := by
         rw [← hyz]
@@ -416,11 +354,6 @@ theorem s15_Lin_map_eq_iff_mem_stabSub {W : Type*} [CommGroup W] [Finite W] (U :
     · intro hx
       refine ⟨e.symm x, (mem_stabSub.mp h (e.symm x)).mp ?_, by simp⟩
       simpa using hx
-
-theorem s15_Lin_rk_map {W : Type*} [CommGroup W] (U : Subgroup W) (e : MulAut W) :
-    rk ↥(U.map e.toMonoidHom) = rk ↥U := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
 
 theorem s15_Lin_relIndex_centralizer_le {E F : Subgroup G} {v : G}
     (h : ∀ e ∈ E, v⁻¹ * (e⁻¹ * v * e) ∈ F) :
@@ -544,7 +477,7 @@ theorem s15_Lin_odd_card_iSup {A : Type*} [Group A] [Finite A] {ι : Type*}
     rintro ⟨S, ⟨j, rfl⟩⟩
     exact hodd j
   have hprod_odd : Odd (∏ i : Set.range K, Nat.card ↥(H i)) :=
-    odd_prod_finset Finset.univ _ (fun i _ => hodd' i)
+    odd_finset_prod Finset.univ _ (fun i _ => hodd' i)
   have hdvd : Nat.card ↥(⨆ i : ι, K i) ∣ ∏ i : Set.range K, Nat.card ↥(H i) := by
     rw [hcard_eq, ← Nat.card_pi]
     exact Subgroup.card_range_dvd φ
@@ -561,9 +494,9 @@ theorem s15_Lin_exists_component_or_isNilpotent {A : Type} [Group A] [Finite A]
   · obtain ⟨L, hL⟩ := hc
     refine Or.inl ⟨L.map H.subtype, ?_⟩
     refine ⟨Subgroup.map_subtype_le L, ?_, ?_⟩
-    · have hsn := open_isSubnormal_map H.subtype hL.2.1
+    · have hsn := Open.IsSubnormal.map H.subtype hL.2.1
       rwa [← MonoidHom.range_eq_map, Subgroup.range_subtype] at hsn
-    · exact open_isQuasisimple_of_mulEquiv
+    · exact Open.IsQuasisimple.of_mulEquiv
         (Subgroup.equivMapOfInjective L H.subtype H.subtype_injective).symm hL.2.2
   · have hset : {L : Subgroup ↥H | CFSG.Open.IsComponentOf L ⊤} = ∅ := by
       rw [Set.eq_empty_iff_forall_notMem]

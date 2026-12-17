@@ -47,7 +47,7 @@ theorem ggTwE6SCFourSetting_descend (hψ : Function.Surjective ψ)
     (h : GGTwE6SCFourSetting I ψ A a₀ J₁) {φ₀ : MulAut R} (hφ₀ : ∀ l, φ₀ (ψ l) = ψ (a₀ l)) :
     GGTwE6SCFourSettingAd I (TypeA.inducedSub ψ A) φ₀ (J₁.map ψ) := by
   obtain ⟨hE, hI, hcard, -, ha₀, hne, hcomp, hnorm, hcent⟩ := h
-  have hJ := commutator_eq_self_of_isComponentOf hcomp
+  have hJ := ggComponent_perfect hcomp
   refine ⟨TypeA.isElemAbelian_inducedSub hψ hE, inducedSub_subset hψ hI, ?_,
     TypeA.mem_inducedSub.2 ⟨a₀, ha₀, hφ₀⟩, fun h1 => hne ((induced_eq_one_iff hψ hker hL hφ₀).1 h1),
     (isComponentOf_map_iff hψ hker hφ₀ hJ).1 hcomp, fun φ hφ => ?_, fun φ hφ hfix => ?_⟩
@@ -64,7 +64,7 @@ theorem ggTwE6A5LKnown_of_ad (h : GGTwE6A5LKnownAd) : GGTwE6A5LKnown := by
   refine LargeEvenLabelAll.mono ?_ (h lab hlab)
   rintro R _ _ _ hR hs hna L' _ _ ψ hψ hker hL B s n hB hBI hsB hs1 hcard hn J₁ hJ₁ hBJ hmark
   have hfin : Finite R := Finite.of_surjective ψ hψ
-  have hJ := commutator_eq_self_of_isComponentOf hJ₁
+  have hJ := ggComponent_perfect hJ₁
   have hA : ∀ a ∈ B, ∃ φ : MulAut R, ∀ l, φ (ψ l) = ψ (a l) := fun a ha =>
     (hBI a ha).imp fun _ hφ => hφ.2
   obtain ⟨φs, -, hφs⟩ := hBI s hsB

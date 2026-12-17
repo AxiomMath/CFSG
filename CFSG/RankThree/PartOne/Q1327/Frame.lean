@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.Q1327.Defs
 public import CFSG.RankThree.PartOne.K1327.Assemble
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -17,16 +18,12 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 set_option maxRecDepth 100000
 
-theorem psl_two_deg_unique {X : Type} [Group X] {f g : ℕ}
-    (h1 : StatedClassicalModel X .PSL 2 2 f) (h2 : StatedClassicalModel X .PSL 2 2 g) : f = g :=
-  CFSG.RankThree.PartOne.K1320.psl_two_degree_eq h1 h2
-
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
 omit [Finite G] in
 theorem kfAt_deg_unique {E : Subgroup G} {t : MulAut E} {f g : ℕ} (h1 : KFAt p E f t)
     (h2 : KFAt p E g t) : f = g :=
-  psl_two_deg_unique h1.2.1 h2.2.1
+  K1320.psl_two_degree_eq h1.2.1 h2.2.1
 
 omit [Finite G] in
 theorem kfAt_not_two_mul {E : Subgroup G} {t : MulAut E} {f : ℕ} (h1 : KFAt p E f t)
@@ -59,9 +56,9 @@ theorem type_f_eq (fr : Row8Frame p A L E f K) (h : Sec12Hyp G p A c L E)
   set a : DihedralGroup 4 := eL ⟨fr.r₀, fr.mem₀L⟩ with ha
   set b : DihedralGroup 4 := eL ⟨fr.r₁, fr.mem₁L⟩ with hb
   set x : DihedralGroup 4 := eL ⟨t, htL⟩ with hx
-  have hr02 : fr.r₀ * fr.r₀ = 1 := RefFacts.mul_self_eq_one fr.mem₀.1
-  have hr12 : fr.r₁ * fr.r₁ = 1 := RefFacts.mul_self_eq_one fr.mem₁.1
-  have ht2 : t * t = 1 := RefFacts.mul_self_eq_one ht.1
+  have hr02 : fr.r₀ * fr.r₀ = 1 := S15K.ReflCtx.mul_self_eq_one_of fr.mem₀.1
+  have hr12 : fr.r₁ * fr.r₁ = 1 := S15K.ReflCtx.mul_self_eq_one_of fr.mem₁.1
+  have ht2 : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of ht.1
   have hmul : ∀ (u v : MulAut E) (hu : u ∈ torusImage E L) (hv : v ∈ torusImage E L),
       eL ⟨u, hu⟩ * eL ⟨v, hv⟩ = eL ⟨u * v, (torusImage E L).mul_mem hu hv⟩ := fun u v hu hv => by
     rw [← map_mul]; rfl
@@ -220,7 +217,7 @@ theorem R_eq_lft (fr : Row8Frame p A L E f K) (h : Sec12Hyp G p A c L E)
     intro x hx
     have h1 := hSle hx
     have h2 : x ∈ Subgroup.centralizer ((slB K 0 1 ⊔ slB K 2 3 : Subgroup ↥(M8 K)) :
-        Set ↥(M8 K)) := mem_centralizer_sup.2 ⟨h1.1.2, h1.2⟩
+        Set ↥(M8 K)) := mem_centralizer_sup_iff.2 ⟨h1.1.2, h1.2⟩
     rwa [centralizer_slB_blocks] at h2
   have hcardS : Nat.card S = r := by
     rw [← fr.lft_card hZ S, ← hRS]
@@ -318,7 +315,7 @@ theorem theta_commute (hGA : CFSG.Open.GriessAllModelsStatement)
     rw [Subgroup.card_map_of_injective E.subtype_injective, h2]
   have hBE : autFixedInG E zs ≤ E := Subgroup.map_subtype_le _
   have hB : IsElemAbelian p (autFixedInG E zs) :=
-    ⟨(isElementaryAbelian_of_le' hE hBE).toIsMulCommutative, fun x hx =>
+    ⟨(AlphaTheory.isElementaryAbelian_of_le_alpha hE hBE).toIsMulCommutative, fun x hx =>
       Sec12Three.pow_eq_one_of_mem_E h (hBE hx)⟩
   have hBV : autFixedInG E zs ≤ Subgroup.normalizer (Vof p J : Set G) := fun b hb =>
     le_normalizer_Vof p J (hEJ b (hBE hb))
@@ -377,7 +374,7 @@ theorem refData (hGA : CFSG.Open.GriessAllModelsStatement)
   have hL₁ := fr.mem₁L
   refine ⟨fr.r₀, fr.r₀', fr.r₁, g₀, fr.mem₀, fr.mem₀', fr.mem₁, hL₀, fr.mem₀'L, hL₁, hss, hcomm₀,
     fr.r₀_ne h H.hF13 hZ, fr.ord₀₁, ?_, hucen, hfixu,
-    fun g hg hcE => apply_c_of_mem_torusImage' h hcE hg, hg₀X, hg₀,
+    fun g hg hcE => Sec13Base.fixes_c_of_mem_torusImage h hcE hg, hg₀X, hg₀,
     fun h1 => hcore.notL (h1 ▸ hL₀), fun h1 => hcore.notL (h1 ▸ hL₁),
     fun h1 => hcore.notL (h1 ▸ (torusImage E L).mul_mem ((torusImage E L).mul_mem hL₀ hL₁)
       ((torusImage E L).inv_mem hL₀)),

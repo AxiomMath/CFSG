@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcWeyl
 public import CFSG.HardMathSupport.Malle.E27Lie.ExcTwisted.SylowN
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLRestField
 public import CFSG.LieType.Chevalley.DiagonalFieldActorData
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -27,14 +28,6 @@ namespace ExcFrames
 
 section Holds
 
-
-private theorem isElemAbelian_top_f4 :
-    IsElemAbelian 3 (⊤ : Subgroup (Multiplicative (Fin Tag.F4.rank → ZMod 3))) := by
-  refine ⟨inferInstance, fun x _ => ?_⟩
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  rw [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 
 private theorem card_range_of_injective {f : ℕ}
     {ι : Multiplicative (Fin Tag.F4.rank → ZMod 3) →*
@@ -86,7 +79,7 @@ theorem twistedE6ThreeRefFrame_holds : TwistedE6ThreeRefFrame := by
   obtain ⟨x, δ, hδ, hβeq⟩ := exists_inner_normalForm_twistedE6 hf h3 β hβ
   have hδfix : δ ((ζ : (GaloisField 2 (2 * f))ˣ) : GaloisField 2 (2 * f)) =
       (ζ : GaloisField 2 (2 * f)) := by
-    apply OrdPRest.ringAut_fix_of_pow_eq_one Nat.prime_three hδ
+    apply ringAut_fix_of_pow_eq_one Nat.prime_three hδ
     have h := congrArg Units.val hζ
     simpa using h
   have hδfixU : Units.map δ.toRingHom.toMonoidHom ζ = ζ := Units.ext hδfix
@@ -173,7 +166,7 @@ theorem mem_range_twE6ThreeFrameHom_of_mem_torus
       (σ := frobQ 2 f)).1 hHc
   have hroot : (h : ModGL TwistTag.E6.tag (GaloisField 2 (2 * f))) =
       rootDiagUnit TwistTag.E6.tag (cartanChar (τ := TwistTag.E6.tag) c) := by
-    rw [← hct, CFSG.RankThree.PartOne.TCX.Tri.torusCoordHom_eq_rootDiagUnit
+    rw [← hct, HardMathSupport.Timmesfeld.Tables.T1b.torusCoordHom_eq_rootDiagUnit'
       (τ := TwistTag.E6.tag) (K := GaloisField 2 (2 * f)) c]
     rfl
   have hv3 : (rootDiagUnit TwistTag.E6.tag
@@ -184,7 +177,7 @@ theorem mem_range_twE6ThreeFrameHom_of_mem_torus
     apply rootDiagUnit_injective
     simpa [rootDiagUnit_pow, rootDiagUnit_one] using hv3
   have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 :=
-    TwE6Toral.card_galoisField_two_mul f hf
+    LieKnownR2.ExcPos.excU7Cover_card_field f hf
   have hg : Nat.gcd 3 (2 ^ f + 1) = 1 :=
     Nat.Coprime.gcd_eq_one ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3)
   have hc3 : c ^ 3 = 1 := by

@@ -34,7 +34,7 @@ theorem fh_smul_of_cubes {a : V₈ ≃ₗ[𝔽₃] V₈} {β : MulAut (D4P 𝔽�
     (hy : ∀ v, (u₁ * u₂ * u₃) ((u₁ * u₂ * u₃) v) = -v) :
     β • statedPointFamily (coe_quadPlus 4 𝔽₃) = statedPointFamily (coe_quadPlus 4 𝔽₃) := by
   have hK : Nat.card 𝔽₃ = 3 :=
-    CFSG.ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three
+    Q3Z.natCard_galoisField_three
   have key : ∀ u : V₈ ≃ₗ[𝔽₃] V₈, u ∈ elementaryGroup Q₄ → u * a = a * u → u ^ 3 = 1 →
       ∃ x : spinGroup Q₄, spinAction Q₄ x = u ∧
         β (Q3T.d4Proj 𝔽₃ x) = Q3T.d4Proj 𝔽₃ x := by

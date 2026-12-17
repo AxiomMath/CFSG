@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.Burnside.Mag568A
 public import CFSG.Quasithin.MS93.Burnside.Mag568LA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,108 +18,12 @@ section Group
 
 variable {Γ : Type} [Group Γ]
 
-theorem burnsideMag568_commutator_mem_of_mem {X : Subgroup Γ} {v a : Γ} (hv : v ∈ X)
-    (ha : a ∈ Subgroup.normalizer (X : Set Γ)) : ⁅v, a⁆ ∈ X := by
-  rw [commutatorElement_def]
-  have h1 : a * v⁻¹ * a⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp ha _).mp (X.inv_mem hv)
-  have e : v * a * v⁻¹ * a⁻¹ = v * (a * v⁻¹ * a⁻¹) := by group
-  rw [e]
-  exact X.mul_mem hv h1
-
 end Group
 
 section Dict
 
 variable {G : Type} [Group G] {K V : Subgroup G} {F : Type} [Field F]
   {φ : ↥K →* ↥(StatedSL 3 F)}
-
-theorem burnsideMag568_mem_commutator_iff (h : IsSumOfNaturalModulesVia K V ⊥ φ false 1)
-    {A : Subgroup G} (hA : A ≤ K) (v : ↥V) :
-    (v : G) ∈ ⁅V, A⁆ ↔ natVec h v ∈ commN (natImage φ A) := by
-  have hVA : ⁅V, A⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp (hA.trans h.1)
-  constructor
-  · intro hv
-    have hp : ∀ y ∈ ⁅V, A⁆, ∃ hy : y ∈ V, natVec h ⟨y, hy⟩ ∈ commN (natImage φ A) := by
-      intro y hy
-      rw [Subgroup.commutator_def] at hy
-      induction hy using Subgroup.closure_induction with
-      | mem y hy =>
-        obtain ⟨v, hv, a, ha, rfl⟩ := hy
-        have hmem : ⁅v, a⁆ ∈ V := hVA (Subgroup.commutator_mem_commutator hv ha)
-        refine ⟨hmem, ?_⟩
-        rw [natVec_commutator h ⟨a, hA ha⟩ ⟨v, hv⟩ ⟨_, hmem⟩ rfl]
-        have hg : toSL3 φ ⟨a, hA ha⟩ ∈ natImage φ A := mem_natImage.mpr ⟨_, ha, rfl⟩
-        have := sub_mem_commN hg (natVec h ⟨v, hv⟩)
-        rw [← neg_sub]
-        exact Submodule.neg_mem _ this
-      | one =>
-        refine ⟨V.one_mem, ?_⟩
-        rw [show (⟨1, V.one_mem⟩ : ↥V) = 1 from rfl, natVec_one]
-        exact Submodule.zero_mem _
-      | mul a b _ _ iha ihb =>
-        obtain ⟨ha, ha'⟩ := iha
-        obtain ⟨hb, hb'⟩ := ihb
-        refine ⟨V.mul_mem ha hb, ?_⟩
-        rw [show (⟨a * b, V.mul_mem ha hb⟩ : ↥V) = ⟨a, ha⟩ * ⟨b, hb⟩ from rfl, natVec_mul]
-        exact Submodule.add_mem _ ha' hb'
-      | inv a _ iha =>
-        obtain ⟨ha, ha'⟩ := iha
-        refine ⟨V.inv_mem ha, ?_⟩
-        rw [show (⟨a⁻¹, V.inv_mem ha⟩ : ↥V) = (⟨a, ha⟩ : ↥V)⁻¹ from rfl, natVec_inv]
-        exact Submodule.neg_mem _ ha'
-    obtain ⟨_, hv'⟩ := hp v hv
-    exact hv'
-  · intro hv
-    have hcl : natVec h v ∈ (commN (natImage φ A)).toAddSubgroup := hv
-    rw [commN_eq_closure] at hcl
-    have hp : ∀ x ∈ AddSubgroup.closure {y | ∃ g ∈ natImage φ A, ∃ x : Fin 3 → F,
-        ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x - x = y},
-        ∀ w : ↥V, natVec h w = x → (w : G) ∈ ⁅V, A⁆ := by
-      intro x hx
-      induction hx using AddSubgroup.closure_induction with
-      | mem y hy =>
-        intro w hw
-        obtain ⟨g, hg, x, rfl⟩ := hy
-        obtain ⟨a, haA, rfl⟩ := mem_natImage.mp hg
-        obtain ⟨u, rfl⟩ := natVec_surjective h x
-        have hmem : ⁅(u : G), (a : G)⁆ ∈ V := hVA (Subgroup.commutator_mem_commutator u.2 haA)
-        have hc := natVec_commutator h a u ⟨_, hmem⟩ rfl
-        have hw' : w = (⟨_, hmem⟩ : ↥V)⁻¹ := by
-          apply natVec_injective h
-          rw [hw, natVec_inv, hc, neg_sub]
-        rw [hw']
-        exact Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator u.2 haA)
-      | zero =>
-        intro w hw
-        have : w = 1 := natVec_injective h (by rw [hw, natVec_one])
-        rw [this]
-        exact Subgroup.one_mem _
-      | add x y _ _ ihx ihy =>
-        intro w hw
-        obtain ⟨u, hu⟩ := natVec_surjective h x
-        obtain ⟨u', hu'⟩ := natVec_surjective h y
-        have : w = u * u' := natVec_injective h (by rw [hw, natVec_mul, hu, hu'])
-        rw [this]
-        exact Subgroup.mul_mem _ (ihx u hu) (ihy u' hu')
-      | neg x _ ihx =>
-        intro w hw
-        obtain ⟨u, hu⟩ := natVec_surjective h x
-        have : w = u⁻¹ := natVec_injective h (by rw [hw, natVec_inv, hu])
-        rw [this]
-        exact Subgroup.inv_mem _ (ihx u hu)
-    exact hp _ hcl v rfl
-
-theorem burnsideMag568_mem_centralizer_iff (h : IsSumOfNaturalModulesVia K V ⊥ φ false 1)
-    {A : Subgroup G} (hA : A ≤ K) (v : ↥V) :
-    (v : G) ∈ Subgroup.centralizer (A : Set G) ↔ natVec h v ∈ fixN (natImage φ A) := by
-  rw [Subgroup.mem_centralizer_iff, mem_fixN]
-  constructor
-  · intro hv g hg
-    obtain ⟨a, haA, rfl⟩ := mem_natImage.mp hg
-    exact (commute_iff_natVec h a v).mp (hv _ haA)
-  · intro hv a haA
-    have := hv _ (mem_natImage.mpr ⟨⟨a, hA haA⟩, haA, rfl⟩)
-    exact (commute_iff_natVec h ⟨a, hA haA⟩ v).mpr this
 
 theorem burnsideMag568_natVec_commutator_of_normalizer
     (h : IsSumOfNaturalModulesVia K V ⊥ φ false 1) {x : G} (v u w : ↥V)
@@ -155,9 +60,9 @@ theorem burnsideMag568_le_of_orbit [Finite F] (h : IsSumOfNaturalModulesVia K V 
   set v' : ↥V := ⟨v, hXV hvX⟩
   set r' : ↥V := ⟨r, hVA hr⟩
   have hrc : natVec h r' ∈ commN (natImage φ A) :=
-    (burnsideMag568_mem_commutator_iff h hA r').mp hr
+    (S4A.mem_commutator_iff_natVec h hA r').mp hr
   have hvf : natVec h v' ∉ fixN (natImage φ A) := fun hv =>
-    hvC ((burnsideMag568_mem_centralizer_iff h hA v').mpr hv)
+    hvC ((S4A.mem_centralizer_iff_natVec h hA v').mpr hv)
   obtain ⟨g, hg, hgv⟩ := burnsideMag568_exists_mulVec_sub_eq hf hcard hvf
     (Submodule.neg_mem _ hrc)
   obtain ⟨a, haA, rfl⟩ := mem_natImage.mp hg
@@ -169,7 +74,7 @@ theorem burnsideMag568_le_of_orbit [Finite F] (h : IsSumOfNaturalModulesVia K V 
     rw [hc, ← neg_sub, hgv, neg_neg]
   have hr'' : r = ⁅(v : G), (a : G)⁆ := (congrArg Subtype.val heq).symm
   rw [hr'']
-  exact burnsideMag568_commutator_mem_of_mem hvX (hAX haA)
+  exact comm_mem_of_normalizer hvX (hAX haA)
 
 theorem burnsideMag568_sup_eq_of_ne {A B W : Submodule F (Fin 3 → F)}
     (hA : Module.finrank F A = 1) (hB : Module.finrank F B = 1) (hW : Module.finrank F W = 2)
@@ -189,8 +94,8 @@ theorem burnsideMag568_mem_sup_of_natVec (h : IsSumOfNaturalModulesVia K V ⊥ �
   obtain ⟨u₂, rfl⟩ := natVec_surjective h y₂
   have hw' : w = u₁ * u₂ := natVec_injective h (by rw [natVec_mul, hsum])
   rw [hw', Subgroup.coe_mul]
-  exact Subgroup.mul_mem_sup ((burnsideMag568_mem_commutator_iff h hA u₁).mpr hy₁)
-    ((burnsideMag568_mem_commutator_iff h hB u₂).mpr hy₂)
+  exact Subgroup.mul_mem_sup ((S4A.mem_commutator_iff_natVec h hA u₁).mpr hy₁)
+    ((S4A.mem_commutator_iff_natVec h hB u₂).mpr hy₂)
 
 end Dict
 
@@ -205,7 +110,7 @@ theorem burnsideMag568_isLine (h : PUHyp M T L) (hU : IsSL3U M T L) {δ : Vtx (p
     mag568_IsLine h δ (Uloc h.le L δ ⊓ Subgroup.centralizer (E : Set _)) := by
   obtain ⟨n, F, _, _, φ, hcardF, hφs, hnat⟩ := exists_natural_flat h hU
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcardF]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   obtain ⟨ψ, -, hψ⟩ := exists_natural_flat_at h hφs hnat hδ
   have hℓ := burnsideMag568_finrank_fixN_eq_one hψ hE hcard
   refine ⟨inf_le_left, fun x hxf hxN hx2 => ?_⟩
@@ -220,18 +125,18 @@ theorem burnsideMag568_isLine (h : PUHyp M T L) (hU : IsSL3U M T L) {δ : Vtx (p
       ((toSL3 ψ a : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ y ∈ fixN (natImage ψ E) := by
     intro y hy
     obtain ⟨v, rfl⟩ := natVec_surjective hψ y
-    have hvC := (burnsideMag568_mem_centralizer_iff hψ hE v).mpr hy
+    have hvC := (S4A.mem_centralizer_iff_natVec hψ hE v).mpr hy
     have hvZ : (v : (puAmalgam h.le).Universal) ∈
         Uloc h.le L δ ⊓ Subgroup.centralizer (E : Set _) := ⟨v.2, hvC⟩
     have hxv := (Subgroup.mem_normalizer_iff.mp hxN v).mp hvZ
     have h1 := natVec_conj hψ a v ⟨_, hxv.1⟩ rfl
     rw [← h1]
-    exact (burnsideMag568_mem_centralizer_iff hψ hE _).mp hxv.2
+    exact (S4A.mem_centralizer_iff_natVec hψ hE _).mp hxv.2
   have hfix := burnsideMag568_fix_of_line hℓ hgk hstab
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
   have hzf : natVec hψ ⟨z, hz.1⟩ ∈ fixN (natImage ψ E) :=
-    (burnsideMag568_mem_centralizer_iff hψ hE ⟨z, hz.1⟩).mp hz.2
+    (S4A.mem_centralizer_iff_natVec hψ hE ⟨z, hz.1⟩).mp hz.2
   exact ((commute_iff_natVec hψ a ⟨z, hz.1⟩).mpr (hfix _ hzf)).symm
 
 theorem burnsideMag568_rootGroup (h : PUHyp M T L) (hU : IsSL3U M T L)

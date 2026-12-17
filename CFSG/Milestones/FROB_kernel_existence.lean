@@ -16,7 +16,7 @@ theorem _root_.CFSG.Milestones.frobenius_kernel (G X : Type) [Group G] [Fintype 
     (hfrob : ∀ g : G, g ≠ 1 → ∀ x y : X, g • x = x → g • y = y → x = y) :
     ∃ N : Subgroup G, N.Normal ∧
       (N : Set G) = {1} ∪ {g : G | ∀ x : X, g • x ≠ x} :=
-  _root_.CFSG.FrobeniusKernel.frobenius_kernel_isNormal G X hcard htrans hstab hfrob
+  _root_.CFSG.FrobeniusKernel.Frobenius.frobenius_kernel_isNormal G X hcard htrans hstab hfrob
 
 end CFSG.FrobeniusKernel
 

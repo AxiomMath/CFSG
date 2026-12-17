@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.E3A.ThreeBase
 public import CFSG.CGT.PushingUpLit.E3A.Prime
 public import CFSG.CGT.Timmesfeld75.ListWCAlt
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,48 +24,6 @@ theorem perm3_eq_one_of_pow_seven {α : Type} [Finite α] (hα : Nat.card α = 3
   have h1 : orderOf σ ∣ 7 := orderOf_dvd_of_pow_eq_one h
   have h2 : orderOf σ ∣ 6 := hcard ▸ orderOf_dvd_natCard σ
   exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes (by norm_num : Nat.Coprime 7 6) h1 h2)
-
-theorem orderOf_ne_twenty_one {k : ℕ} (hk : k ≤ 9) (σ : Equiv.Perm (Fin k)) :
-    orderOf σ ≠ 21 := by
-  intro h
-  have hl := Equiv.Perm.lcm_cycleType σ
-  have hs := Equiv.Perm.sum_cycleType_le σ
-  rw [Fintype.card_fin] at hs
-  rw [h] at hl
-  have hmem : ∀ x ∈ σ.cycleType, x = 1 ∨ x = 3 ∨ x = 7 := by
-    intro x hx
-    have h1 : x ∣ 21 := hl ▸ Multiset.dvd_lcm hx
-    have h2 : x ≤ 9 := (Multiset.le_sum_of_mem hx).trans (hs.trans hk)
-    interval_cases x <;> omega
-  have h7 : 7 ∈ σ.cycleType := by
-    by_contra h7
-    have h3 : σ.cycleType.lcm ∣ 3 := Multiset.lcm_dvd.2 fun x hx => by
-      rcases hmem x hx with rfl | rfl | rfl
-      · exact one_dvd _
-      · exact dvd_rfl
-      · exact absurd hx h7
-    rw [hl] at h3
-    omega
-  have h3 : 3 ∈ σ.cycleType := by
-    by_contra h3
-    have h4 : σ.cycleType.lcm ∣ 7 := Multiset.lcm_dvd.2 fun x hx => by
-      rcases hmem x hx with rfl | rfl | rfl
-      · exact one_dvd _
-      · exact absurd hx h3
-      · exact dvd_rfl
-    rw [hl] at h4
-    omega
-  obtain ⟨s, hs3⟩ := Multiset.exists_cons_of_mem h3
-  have h7' : 7 ∈ s := by
-    have : 7 ∈ (3 ::ₘ s) := hs3 ▸ h7
-    rcases Multiset.mem_cons.1 this with h | h
-    · omega
-    · exact h
-  obtain ⟨t, ht⟩ := Multiset.exists_cons_of_mem h7'
-  have hsum : σ.cycleType.sum = 3 + (7 + t.sum) := by
-    rw [hs3, ht]
-    simp
-  omega
 
 theorem card_sub_one_dvd_card_normalizer {G : Type} [Group G] [Finite G] {R : Subgroup G}
     (hR : 1 < Nat.card R)

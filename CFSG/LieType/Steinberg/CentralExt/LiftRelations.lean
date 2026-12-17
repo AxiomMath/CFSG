@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.WeylLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -64,7 +66,7 @@ theorem commute_of_rev_sep_elem {k : Type*} [Field k] {x : k → G} {X : k → E
     exact hxz s)
   have hadd : ∀ s s', ⁅X (s + s'), z⁆ = ⁅X s, z⁆ * ⁅X s', z⁆ := fun s s' => by
     rw [hX]
-    exact TorusLift.commutatorElement_mul_left_of_central (hc s')
+    exact commutatorElement_mul_left_of_mem_center (hc s')
   have hinv : ∀ s, ⁅X (a * s), z⁆ = ⁅X s, z⁆ := fun s => by
     have e1 : e * ⁅X s, z⁆ * e⁻¹ = ⁅X (a * s), z⁆ := by
       rw [conjugate_commutatorElement, h1]
@@ -126,8 +128,8 @@ theorem commPairing_eq_zero_of_card_three {k : Type} [Field k] [Finite k] (hk : 
     TorusLift.commPairing hcen hπ hx = 0 := by
   refine AddMonoidHom.ext fun s => AddMonoidHom.ext fun t => ?_
   have h11 := TorusLift.commPairing_self hcen hπ hx 1
-  rcases WeylLift.eq_zero_or_one_or_neg_one hk s with rfl | rfl | rfl <;>
-    rcases WeylLift.eq_zero_or_one_or_neg_one hk t with rfl | rfl | rfl <;>
+  rcases eq_zero_or_one_or_neg_one hk s with rfl | rfl | rfl <;>
+    rcases eq_zero_or_one_or_neg_one hk t with rfl | rfl | rfl <;>
     simp [h11]
 
 end CFSG.LieType.Steinberg.CentralExt.LiftRel

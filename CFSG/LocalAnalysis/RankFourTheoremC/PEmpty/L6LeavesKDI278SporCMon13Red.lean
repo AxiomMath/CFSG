@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKDI278SporCMon1
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKDI278SporCMon13Mon
 public import CFSG.Sporadic.Bridge.MonsterModelsGriess
 public import CFSG.HardMathSupport.Dickson.BMRows.M13Normal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Sporadic.Co2Schreier.FullAut
 
 public section
 
@@ -62,21 +64,6 @@ theorem balance_mulAut_of_inner {X : Type} [Group X] [Finite X]
   rw [Subgroup.mem_bot]
   exact hfinj (hmem.trans (map_one f).symm)
 
-theorem gmat_center_eq_bot :
-    Subgroup.center CFSG.Monster.Generated.Gmat = ⊥ := by
-  have : IsSimpleGroup ↥CFSG.Monster.Generated.Gmat :=
-    generated_rational_group_finite_simple.2.1
-  have : Finite ↥CFSG.Monster.Generated.Gmat := generated_rational_group_finite_simple.2.2
-  have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
-  obtain ⟨-, -, -, -, -, hdg, -, -⟩ := d13_gw_facts
-  apply CFSG.HardMathSupport.Dickson.BMRows.M13Normal.center_eq_bot_of_simple_nonab
-  refine ⟨gw genD13W2, gw genD13W0, fun h => ?_⟩
-  have h1 := h.symm.trans hdg
-  have h2 : gw genD13W1 ^ 4 = 1 := by simpa using (mul_left_cancel h1).symm
-  have h3 : orderOf (gw genD13W1) ∣ 4 := orderOf_dvd_of_pow_eq_one h2
-  rw [orderOf_c13] at h3
-  norm_num at h3
-
 theorem kdI278SporCMonster_of_xE
     (hD : ∀ R Y : Subgroup CFSG.Monster.Generated.Gmat, CFSG.Open.IsElemAbelian 13 R →
       Nat.card R = 13 ^ 2 → gw thirteenX ∈ R →
@@ -88,7 +75,7 @@ theorem kdI278SporCMonster_of_xE
   have hx : orderOf (gw thirteenX) = 13 := orderOf_xE
   have hc : orderOf (gw genD13W1) = 13 := orderOf_c13
   have hbal := balance_of_census_local hc hx census_thirteen balance_gmat_c13 hD
-  have hZ : Subgroup.center ↥CFSG.Monster.Generated.Gmat = ⊥ := gmat_center_eq_bot
+  have hZ : Subgroup.center ↥CFSG.Monster.Generated.Gmat = ⊥ := ComponentClassification.RankTwoSporadic.Monster.center_Gmat
   have hiso : Nonempty (CFSG.Monster.Generated.Gmat ≃*
       (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.M).Group) :=
     CFSG.Blueprint.NativeSporadic.MonsterModel.iso_gmat_tauCeti

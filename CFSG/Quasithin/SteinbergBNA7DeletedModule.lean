@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.SteinbergBNA7Transvection
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public noncomputable section
 
@@ -127,7 +129,7 @@ theorem wForm_separatingLeft (w : deletedW m) (hw : ∀ w', wForm m w w' = 0) : 
 
 theorem wForm_nondegenerate : (wForm m).Nondegenerate := by
   refine ⟨wForm_separatingLeft m, fun w hw => wForm_separatingLeft m w fun w' => ?_⟩
-  rw [isAlt_apply_comm (wForm_isAlt m)]
+  rw [alt_comm (wForm_isAlt m)]
   exact hw w'
 
 @[expose] def permL (σ : Equiv.Perm (Fin m)) : (Fin m → ZMod 2) →ₗ[ZMod 2] (Fin m → ZMod 2) :=

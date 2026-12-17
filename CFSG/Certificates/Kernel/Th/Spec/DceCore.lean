@@ -8,6 +8,8 @@ public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.NormNum.Ineq
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -20,9 +22,6 @@ set_option exponentiation.threshold 700
 
 theorem M576_eq : M576 = 2 ^ 576 - 1 := rfl
 
-
-theorem land255_lt (x : ℕ) : Nat.land x 255 < 256 :=
-  Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
 
 theorem land_M576_lt (x : ℕ) : Nat.land x M576 < 2 ^ 576 :=
   Nat.lt_of_le_of_lt Nat.and_le_right
@@ -59,7 +58,7 @@ theorem let24_lt (LT c : ℕ) : let24 LT c < 2 ^ 576 := land_M576_lt _
 
 theorem isN_iff {TL VL NL c : ℕ} : isN TL VL NL c = true ↔ c < NL ∧ c ≠ TL ∧ c ≠ VL := by
   unfold isN
-  rw [andB_iff, andB_iff, notB_iff, notB_iff, Nat.blt_eq]
+  rw [stAndB, stAndB, notB_iff, notB_iff, Nat.blt_eq]
   refine and_congr_right fun _ => and_congr ⟨fun h e => ?_, fun h => ?_⟩
     ⟨fun h e => ?_, fun h => ?_⟩
   · rw [e] at h
@@ -84,10 +83,10 @@ structure LetOK (LT LC LI TL VL NL : ℕ) : Prop where
 theorem lettersOK_spec {LT LC LI TL VL NL : ℕ} (h : DceS.lettersOK LT LC LI TL VL NL = true) :
     LetOK LT LC LI TL VL NL := by
   unfold DceS.lettersOK at h
-  obtain ⟨h1, r⟩ := andB_iff.1 h
-  obtain ⟨h2, r⟩ := andB_iff.1 r
-  obtain ⟨h3, r⟩ := andB_iff.1 r
-  obtain ⟨h4, h5⟩ := andB_iff.1 r
+  obtain ⟨h1, r⟩ := stAndB.1 h
+  obtain ⟨h2, r⟩ := stAndB.1 r
+  obtain ⟨h3, r⟩ := stAndB.1 r
+  obtain ⟨h4, h5⟩ := stAndB.1 r
   have hall := (allB_iff (fun c => letterOK LT LC LI TL VL NL c) NL).1 h5
   have hTL : TL < NL := Nat.blt_eq.mp h2
   have hVL : VL < NL := Nat.blt_eq.mp h3
@@ -103,9 +102,9 @@ theorem lettersOK_spec {LT LC LI TL VL NL : ℕ} (h : DceS.lettersOK LT LC LI TL
     intro c hc
     have e := hall c hc
     unfold letterOK at e
-    obtain ⟨e1, r⟩ := andB_iff.1 e
-    obtain ⟨e2, r⟩ := andB_iff.1 r
-    obtain ⟨e3, e4⟩ := andB_iff.1 r
+    obtain ⟨e1, r⟩ := stAndB.1 e
+    obtain ⟨e2, r⟩ := stAndB.1 r
+    obtain ⟨e3, e4⟩ := stAndB.1 r
     exact ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2, Nat.blt_eq.mp e3, e4⟩
   have hT : TL ≠ VL := Nat.ne_of_beq_eq_false ((notB_iff).1 h4)
   have hNT : isN TL VL NL TL = false := by
@@ -120,7 +119,7 @@ theorem lettersOK_spec {LT LC LI TL VL NL : ℕ} (h : DceS.lettersOK LT LC LI TL
     fun c hc' => ⟨(hc c hc').2.1, (hc c hc').2.2.1, (hc c hc').1⟩, fun c hN => ?_, ?_, ?_⟩
   · obtain ⟨-, -, -, e⟩ := hc c (isN_iff.1 hN).1
     rw [hN] at e
-    obtain ⟨e1, e2⟩ := andB_iff.1 e
+    obtain ⟨e1, e2⟩ := stAndB.1 e
     exact ⟨Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2⟩
   · obtain ⟨-, -, -, e⟩ := hc TL hTL
     rw [hNT, Nat.beq_refl] at e
@@ -387,26 +386,26 @@ theorem hdrOK_spec {HB FA : ℕ → ℕ} {LT TL VL NL shA wdA NFA h d : ℕ}
               exact absurd hh Bool.false_ne_true
             · intro hh
               change andB (impOK FA shA wdA NFA a) (Nat.beq H (rFI (rec FA shA wdA a))) = true at hh
-              obtain ⟨e1, e2⟩ := andB_iff.1 hh
+              obtain ⟨e1, e2⟩ := stAndB.1 hh
               exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨a, e1, Nat.eq_of_beq_eq_true e2⟩))))
           · intro hh
             change andB (impOK FA shA wdA NFA a) (Nat.beq H (rN (rec FA shA wdA a))) = true at hh
-            obtain ⟨e1, e2⟩ := andB_iff.1 hh
+            obtain ⟨e1, e2⟩ := stAndB.1 hh
             exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨a, e1, Nat.eq_of_beq_eq_true e2⟩))))
         · intro hh
           change andB (Nat.blt a h) (Nat.beq (mul24 H (mat HB a)) ident24) = true at hh
-          obtain ⟨e1, e2⟩ := andB_iff.1 hh
+          obtain ⟨e1, e2⟩ := stAndB.1 hh
           exact Or.inr (Or.inr (Or.inr (Or.inl ⟨a, Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2⟩)))
       · intro hh
         change andB (Nat.blt a h) (andB (Nat.blt b h)
           (Nat.beq H (mul24 (mat HB a) (mat HB b)))) = true at hh
-        obtain ⟨e1, r⟩ := andB_iff.1 hh
-        obtain ⟨e2, e3⟩ := andB_iff.1 r
+        obtain ⟨e1, r⟩ := stAndB.1 hh
+        obtain ⟨e2, e3⟩ := stAndB.1 r
         exact Or.inr (Or.inr (Or.inl ⟨a, b, Nat.blt_eq.mp e1, Nat.blt_eq.mp e2,
           Nat.eq_of_beq_eq_true e3⟩))
     · intro hh
       change andB (isN TL VL NL a) (Nat.beq H (let24 LT a)) = true at hh
-      obtain ⟨e1, e2⟩ := andB_iff.1 hh
+      obtain ⟨e1, e2⟩ := stAndB.1 hh
       exact Or.inr (Or.inl ⟨a, e1, Nat.eq_of_beq_eq_true e2⟩)
   · intro hh
     change Nat.beq H ident24 = true at hh
@@ -416,9 +415,6 @@ theorem runHdr_eq (HB FA : ℕ → ℕ) (LT TL VL NL shA wdA NFA : ℕ) (Cs : Li
     runHdr HB FA LT TL VL NL shA wdA NFA Cs S = cntRun
       (fun k J => hdrOK HB FA LT TL VL NL shA wdA NFA k (bits J 0 43)) (fun _ => 43) 255 8 Cs S :=
   rfl
-
-theorem andBK_iff {a b : Bool} : CFSG.KC.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
 
 theorem relsNorm_spec {RR : ℕ → ℕ} {NR : ℕ} (h : CFSG.KC.relsNorm RR NR = true) :
     ∀ r < NR, Nat.shiftRight (RR r) 12 < 256 ^ bits (RR r) 2 10 := by
@@ -433,7 +429,7 @@ theorem relsNorm_spec {RR : ℕ → ℕ} {NR : ℕ} (h : CFSG.KC.relsNorm RR NR 
       have h' : CFSG.KC.andB (CFSG.KC.relsNorm RR n)
           (Nat.blt (Nat.shiftRight (RR n) 12)
             (Nat.shiftLeft 1 (Nat.mul 8 (Nat.land (Nat.shiftRight (RR n) 2) 1023)))) = true := h
-      rw [andBK_iff] at h'
+      rw [KDenseP.rpAnd] at h'
       rcases Nat.lt_succ_iff_lt_or_eq.mp hr with hr | rfl
       · exact ih h'.1 r hr
       · exact h'.2
@@ -457,9 +453,9 @@ theorem relOK_spec {RR : ℕ → ℕ} {LT LC TL VL NL RH r : ℕ}
         segProd LT TL VL NL (Nat.shiftRight (RR r) 12) 0 (bits (RR r) 2 10) = ident24) := by
   unfold relOK at h
   beta_reduce at h
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h4⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := stAndB.1 h
+  obtain ⟨h2, h⟩ := stAndB.1 h
+  obtain ⟨h3, h4⟩ := stAndB.1 h
   refine ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2, fun i hi => Nat.blt_eq.mp
     ((allB_iff (fun i => Nat.blt (byte (Nat.shiftRight (RR r) 12) i) NL) _).1 h3 i hi),
     fun hN => ?_⟩
@@ -497,8 +493,8 @@ theorem wordOK_spec {WD RR : ℕ → ℕ} {LI NL NR WH w : ℕ} (h : wordOK WD R
         (Nat.shiftRight (RR (byte WH w)) 12) (bits (RR (byte WH w)) 2 10) = true := by
   unfold wordOK at h
   beta_reduce at h
-  obtain ⟨e1, r⟩ := andB_iff.1 h
-  obtain ⟨e2, e3⟩ := andB_iff.1 r
+  obtain ⟨e1, r⟩ := stAndB.1 h
+  obtain ⟨e2, e3⟩ := stAndB.1 r
   refine ⟨Nat.blt_eq.mp e1, fun q hq => ?_, e3⟩
   have := (allB_iff (fun i => orB (Nat.blt (byte (Nat.shiftRight (WD w) 12) i) NL)
     (Nat.beq (byte (Nat.shiftRight (WD w) 12) i) 255)) _).1 e2 q hq
@@ -545,36 +541,17 @@ theorem usqOK_spec {RR : ℕ → ℕ} {LT LI TL VL NL NR USQ W Wi h : ℕ}
           (CFSG.KC.Th.wInv LI (Nat.shiftRight USQ 12) (bits USQ 2 10))) = true := by
   unfold usqOK at hu
   beta_reduce at hu
-  obtain ⟨e1, r⟩ := andB_iff.1 hu
-  obtain ⟨e2, r⟩ := andB_iff.1 r
-  obtain ⟨e3, r⟩ := andB_iff.1 r
-  obtain ⟨e4, e5⟩ := andB_iff.1 r
+  obtain ⟨e1, r⟩ := stAndB.1 hu
+  obtain ⟨e2, r⟩ := stAndB.1 r
+  obtain ⟨e3, r⟩ := stAndB.1 r
+  obtain ⟨e4, e5⟩ := stAndB.1 r
   exact ⟨Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2, Nat.eq_of_beq_eq_true e3,
     Nat.eq_of_beq_eq_true e4, e5⟩
 
-theorem TT_eq {T : ℕ} (hT : T < 256) : Nat.lor T (Nat.shiftLeft T 8) = T + 256 * T := by
-  have := lor_mul T T 1 (by simpa using hT)
-  simpa using this
-
 theorem TT_lt {T : ℕ} (hT : T < 256) : Nat.lor T (Nat.shiftLeft T 8) < 256 ^ 2 := by
-  rw [TT_eq hT]
+  rw [Certificates.DS5.TT_eq hT]
   norm_num
   omega
-
-theorem wv_TT {G : Type*} [Group G] (f : ℕ → G) {T : ℕ} (hT : T < 256) :
-    wv f (Nat.lor T (Nat.shiftLeft T 8)) 2 = f T * f T := by
-  have e := TT_eq hT
-  have b0 : byteG (Nat.lor T (Nat.shiftLeft T 8)) 0 = T := by
-    rw [byteG_eq, e, CFSG.Certificates.KB.Sound.byte_eq']
-    simp [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hT]
-  have b1 : byteG (Nat.lor T (Nat.shiftLeft T 8)) 1 = T := by
-    rw [byteG_eq, e, CFSG.Certificates.KB.Sound.byte_eq']
-    rw [pow_one, Nat.add_mul_div_left _ _ (by norm_num), Nat.div_eq_of_lt hT, Nat.zero_add,
-      Nat.mod_eq_of_lt hT]
-  unfold wv
-  rw [show List.range 2 = [0, 1] from rfl]
-  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-  rw [b0, b1]
 
 section Usq
 
@@ -603,7 +580,7 @@ theorem usq_sem {USQ W Wi h : ℕ} (hu : usqOK RR LT LI TL VL NL NR USQ W Wi h =
   rw [hlen, hs] at hval
   have hTL : TL < 256 := by have := hC.hL.tl; have := hC.hL.nl; omega
   rw [show bits USQ 2 10 + 2 = 2 + bits USQ 2 10 from Nat.add_comm _ _, wv_wCat x (TT_lt hTL)
-    (wInv_lt _ _ _), wv_TT x hTL, wv_wInv x _ _ _ (fun q hq => by
+    (wInv_lt _ _ _), Certificates.DS5.wv_TT x hTL, wv_wInv x _ _ _ (fun q hq => by
       have h1 := hN q hq
       rw [Nat.zero_add] at h1
       exact hxi _ (isN_iff.1 h1).1 h1)] at hval
@@ -628,12 +605,12 @@ theorem relVisOK_spec {RR : ℕ → ℕ} {LT TL VL NL NR S P r s ns : ℕ}
         (ns + 2) (bits (RR r) 2 10 - (ns + 2))) = ident24 := by
   unfold relVisOK at h
   beta_reduce at h
-  obtain ⟨e1, r⟩ := andB_iff.1 h
-  obtain ⟨-, r⟩ := andB_iff.1 r
-  obtain ⟨e3, r⟩ := andB_iff.1 r
-  obtain ⟨e4, r⟩ := andB_iff.1 r
-  obtain ⟨e5, r⟩ := andB_iff.1 r
-  obtain ⟨e6, e7⟩ := andB_iff.1 r
+  obtain ⟨e1, r⟩ := stAndB.1 h
+  obtain ⟨-, r⟩ := stAndB.1 r
+  obtain ⟨e3, r⟩ := stAndB.1 r
+  obtain ⟨e4, r⟩ := stAndB.1 r
+  obtain ⟨e5, r⟩ := stAndB.1 r
+  obtain ⟨e6, e7⟩ := stAndB.1 r
   exact ⟨Nat.blt_eq.mp e1, Nat.le_of_ble_eq_true e3, Nat.eq_of_beq_eq_true e4,
     Nat.eq_of_beq_eq_true e5, Nat.eq_of_beq_eq_true e6, Nat.eq_of_beq_eq_true e7⟩
 
@@ -708,11 +685,11 @@ theorem tOK_spec {HB TB OB RR FA : ℕ → ℕ}
           tPsi HB TB e = rFI (rec FA shA wdA f))) := by
   unfold tOK at ht
   beta_reduce at ht
-  obtain ⟨e1, r⟩ := andB_iff.1 ht
-  obtain ⟨e2, r⟩ := andB_iff.1 r
-  obtain ⟨e3, r⟩ := andB_iff.1 r
-  obtain ⟨e4, r⟩ := andB_iff.1 r
-  obtain ⟨e5, e6⟩ := andB_iff.1 r
+  obtain ⟨e1, r⟩ := stAndB.1 ht
+  obtain ⟨e2, r⟩ := stAndB.1 r
+  obtain ⟨e3, r⟩ := stAndB.1 r
+  obtain ⟨e4, r⟩ := stAndB.1 r
+  obtain ⟨e5, e6⟩ := stAndB.1 r
   refine ⟨Nat.blt_eq.mp e1, Nat.blt_eq.mp e2, ⟨_, Nat.blt_eq.mp e3, Nat.eq_of_beq_eq_true e4⟩,
     e5, ?_⟩
   revert e6
@@ -722,15 +699,15 @@ theorem tOK_spec {HB TB OB RR FA : ℕ → ℕ}
       · intro e6
         exact absurd e6 Bool.false_ne_true
       · intro e6
-        obtain ⟨f1, f2⟩ := andB_iff.1 e6
-        obtain ⟨f2, f3⟩ := andB_iff.1 f2
+        obtain ⟨f1, f2⟩ := stAndB.1 e6
+        obtain ⟨f2, f3⟩ := stAndB.1 f2
         exact Or.inr (Or.inr ⟨_, f1, Nat.eq_of_beq_eq_true f2, Nat.eq_of_beq_eq_true f3⟩)
     · intro e6
       exact Or.inr (Or.inl ⟨_, _, _, e6⟩)
   · intro e6
-    obtain ⟨f1, r⟩ := andB_iff.1 e6
-    obtain ⟨f2, r⟩ := andB_iff.1 r
-    obtain ⟨f3, f4⟩ := andB_iff.1 r
+    obtain ⟨f1, r⟩ := stAndB.1 e6
+    obtain ⟨f2, r⟩ := stAndB.1 r
+    obtain ⟨f3, f4⟩ := stAndB.1 r
     exact Or.inl ⟨_, _, Nat.blt_eq.mp f1, Nat.blt_eq.mp f2, Nat.eq_of_beq_eq_true f3,
       Nat.eq_of_beq_eq_true f4⟩
 
@@ -780,10 +757,10 @@ theorem gomOK_spec {HB GB OB : ℕ → ℕ} {osh owd om NB sel I0 nH j tau : ℕ
       (NB = 1 ∨ rowsOK NB (pt OB osh owd om j) = true) := by
   unfold gomOK at hg
   beta_reduce at hg
-  obtain ⟨e1, r⟩ := andB_iff.1 hg
-  obtain ⟨e2, r⟩ := andB_iff.1 r
-  obtain ⟨e3, r⟩ := andB_iff.1 r
-  obtain ⟨e4, e5⟩ := andB_iff.1 r
+  obtain ⟨e1, r⟩ := stAndB.1 hg
+  obtain ⟨e2, r⟩ := stAndB.1 r
+  obtain ⟨e3, r⟩ := stAndB.1 r
+  obtain ⟨e4, e5⟩ := stAndB.1 r
   refine ⟨Nat.blt_eq.mp e1, Nat.blt_eq.mp e2, e3, Nat.eq_of_beq_eq_true e4, ?_⟩
   cases hn : Nat.beq NB 1
   · rw [hn] at e5
@@ -847,3 +824,11 @@ end Table
 end CFSG.KC.Th.Spec.Dce
 
 end
+
+namespace CFSG.KC.Th.Spec.Dce
+open CFSG.KC.Th
+open CFSG.KC.Th.DceS
+open CFSG.Certificates.DceLoop
+set_option exponentiation.threshold 700
+
+end CFSG.KC.Th.Spec.Dce

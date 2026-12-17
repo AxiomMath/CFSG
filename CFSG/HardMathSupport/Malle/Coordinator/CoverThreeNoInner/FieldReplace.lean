@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharE
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCentral
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -95,24 +96,6 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-theorem card_sup_of_commute_disjoint (H K : Subgroup G)
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, Commute h k) (hdisj : Disjoint H K) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  let φ : H × K →* G := MonoidHom.noncommCoprod H.subtype K.subtype
-    (fun h k => hcomm h.1 h.2 k.1 k.2)
-  have hr : φ.range = H ⊔ K := by
-    have := MonoidHom.noncommCoprod_range H.subtype K.subtype (fun h k => hcomm h.1 h.2 k.1 k.2)
-    rw [Subgroup.range_subtype, Subgroup.range_subtype] at this
-    exact this
-  have hinj : Function.Injective φ := by
-    refine (MonoidHom.noncommCoprod_injective H.subtype K.subtype
-      (fun h k => hcomm h.1 h.2 k.1 k.2)).2 ⟨Subtype.val_injective, Subtype.val_injective, ?_⟩
-    simpa only [Subgroup.range_subtype] using hdisj
-  have h1 : Nat.card ↥(H ⊔ K) = Nat.card (H × K) := by
-    rw [← hr]
-    exact (Nat.card_congr (Equiv.ofInjective φ hinj)).symm
-  rw [h1, Nat.card_prod]
-
 theorem isElemAbelian_sup_zpowers {a b c : G} (hab : Commute a b) (hac : Commute a c)
     (hbc : Commute b c) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hc : c ^ 3 = 1) :
     IsElemAbelian 3 ((Subgroup.zpowers a ⊔ Subgroup.zpowers b) ⊔ Subgroup.zpowers c) := by
@@ -167,42 +150,6 @@ theorem mem_of_zpow_mem_of_pow_three {H : Subgroup G} {x : G} (hx : x ^ 3 = 1) {
     exact H.zpow_mem hxk 2
 
 end Helpers
-
-theorem apply_eq_of_pow_three_eq_one {F : Type} [Field F] {σ : F ≃+* F} (hσ : orderOf σ = 3)
-    {ω : F} (hω : ω ^ 3 = 1) : σ ω = ω := by
-  have h3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
-  have hσ3 : σ (σ (σ ω)) = ω := by
-    have := congrArg (fun τ : F ≃+* F => τ ω) h3
-    simpa [pow_succ, RingAut.mul_apply] using this
-  have hω' : (σ ω) ^ 3 = 1 := by rw [← map_pow, hω, map_one]
-  by_cases h1 : ω = 1
-  · rw [h1, map_one]
-  have hsum : ω ^ 2 + ω + 1 = 0 := by
-    have : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination hω
-    rcases mul_eq_zero.1 this with h | h
-    · exact absurd (sub_eq_zero.1 h) h1
-    · exact h
-  have hfac : (σ ω - ω) * (σ ω - ω ^ 2) * (σ ω - 1) = 0 := by
-    linear_combination hω' + (σ ω - σ ω ^ 2) * hsum + (σ ω - 1) * hω
-  have hω0 : ω ≠ 0 := by
-    rintro rfl
-    norm_num at hω
-  rcases mul_eq_zero.1 hfac with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · exact sub_eq_zero.1 h
-    · exfalso
-      have h2 : σ ω = ω ^ 2 := sub_eq_zero.1 h
-      have h4 : σ (σ ω) = ω := by
-        rw [h2, map_pow, h2]
-        linear_combination ω * hω
-      rw [h4, h2] at hσ3
-      have : ω * (ω - 1) = 0 := by linear_combination hσ3
-      rcases mul_eq_zero.1 this with h | h
-      · exact hω0 h
-      · exact h1 (sub_eq_zero.1 h)
-  · exfalso
-    have h2 : σ ω = 1 := sub_eq_zero.1 h
-    exact h1 (σ.injective (h2.trans (map_one σ).symm))
 
 @[expose] noncomputable def diagHom (F : Type) [Field F] : (Fin 3 → Fˣ) →* GL (Fin 3) F where
   toFun := diagGL
@@ -350,7 +297,7 @@ theorem coverThreeNoInnerFieldLinear_holds : CoverThreeNoInnerFieldLinear := by
   set cD : MulAut (projectiveSL 3 F) := conjAut 3 F (diagGL (dvec 1 0 ωu)) with hcD
   have hφz : φ z = 1 := by
     rw [hz, hφψ]
-    refine (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff le_rfl _).2
+    refine (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl _).2
       ⟨ωu, ?_⟩
     apply Units.ext
     rw [hZ]
@@ -362,7 +309,7 @@ theorem coverThreeNoInnerFieldLinear_holds : CoverThreeNoInnerFieldLinear := by
   have hcD1 : cD ≠ 1 := by
     intro h1
     obtain ⟨u, hu⟩ :=
-      (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff le_rfl _).1 h1
+      (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl _).1 h1
     have h00 := congrArg (fun M : GL (Fin 3) F => (M : Matrix (Fin 3) (Fin 3) F) 0 0) hu
     have h11 := congrArg (fun M : GL (Fin 3) F => (M : Matrix (Fin 3) (Fin 3) F) 1 1) hu
     simp [coe_diagGL, dvec] at h00 h11
@@ -448,8 +395,8 @@ theorem coverThreeNoInnerFieldLinear_holds : CoverThreeNoInnerFieldLinear := by
     have hay : Commute a y := Subgroup.mem_centralizer_singleton_iff.1 (hle ha)
     exact hay.zpow_right j
   have hE₁c : Nat.card E₁ = 3 ^ 3 := by
-    rw [hE₁, card_sup_of_commute_disjoint _ _ hcomm₂ hdisj₂,
-      card_sup_of_commute_disjoint _ _ hcomm₁ hdisj₁, Nat.card_zpowers, Nat.card_zpowers,
+    rw [hE₁, card_join_of_commuting_disjoint _ _ hcomm₂ hdisj₂,
+      card_join_of_commuting_disjoint _ _ hcomm₁ hdisj₁, Nat.card_zpowers, Nat.card_zpowers,
       Nat.card_zpowers, hoz, hod, hoy]
     norm_num
   have hyE₁ : y ∈ E₁ := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)

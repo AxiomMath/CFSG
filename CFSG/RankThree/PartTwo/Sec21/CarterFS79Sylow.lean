@@ -197,9 +197,9 @@ theorem FS79Hyp.isSylow_B_N (h : FS79Hyp b t b₁ b₂ J) :
     intro o
     constructor
     · intro ho
-      exact L14.Opp_conj_mem (hKN hk) ho
+      exact FF79.m42_Opp_conj_mem (hKN hk) ho
     · intro ho
-      have h := L14.Opp_conj_mem (N.inv_mem (hKN hk)) ho
+      have h := FF79.m42_Opp_conj_mem (N.inv_mem (hKN hk)) ho
       convert h using 1
       group
   have hNeq : setMul O K = N := by

@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsL52Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSL
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActual
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -273,7 +276,7 @@ theorem mem_q234_iff_beta3 (g : ↥(flagStabilizer 5 (ZMod 2) {2})) :
 theorem relIndex_stab2 : (unitriangular 5 (ZMod 2)).relIndex (S125Tr.stabK 2) = 63 := by
   have hq : q234 ≤ S125Tr.stabK 2 := fun g hg => S125Tr.mem_stabK.2 (mem_q234.1 hg).1
   have hU : unitriangular 5 (ZMod 2) ≤ q234 := by
-    rw [q234]; exact BinaryParabolic.unitriangular_le_flagStabilizer _
+    rw [q234]; exact KG1297.unitriangular_le_flag _
   rw [← Subgroup.relIndex_mul_relIndex _ _ _ hU hq, relIndex_q234]
   have h21 : q234.relIndex (S125Tr.stabK 2) = 21 := by
     rw [stabK_eq, Subgroup.relIndex]
@@ -284,7 +287,7 @@ theorem relIndex_stab2 : (unitriangular 5 (ZMod 2)).relIndex (S125Tr.stabK 2) = 
       exact mem_q234_iff_beta3 g
     rw [hc, Subgroup.index_comap_of_surjective (unitriangular 3 (ZMod 2)) beta3_surjective]
     have hm := Subgroup.card_mul_index (unitriangular 3 (ZMod 2))
-    rw [card_unitriangular, Nat.card_zmod, card_sl_three_zmod_two] at hm
+    rw [card_unitriangular, Nat.card_zmod, E9P2.FinL3.card_sl3] at hm
     norm_num at hm
     omega
   rw [h21]
@@ -351,7 +354,7 @@ theorem mem_normalizer_sub_iff (S : Finset (Fin 10)) (x : ↥(L ⊔ T)) :
     have h1 := (Subgroup.mem_normalizer_iff.mp hx v).mp hv
     exact h1
   · intro hmap
-    apply S125St.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro w hw
     have hwV : w ∈ V := S125St.sub_le F S hw
     exact hmap ⟨w, hwV⟩ hw
@@ -383,13 +386,13 @@ theorem centralizer_le_T (h1222 : Stmt12_2_2) (hH : Hyp125 G T L V) :
   have hf := S125Ex.Facts125.of h1222 hH
   have hC := S125Tr2.isPGroup_centralizer hH hf
   have hS : QuasithinUnique.IsSylowTwoOf T (L ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo hH.hyp.sylow le_sup_right
   have hN : L ⊔ T ≤ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
     fun x hx => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx,
-      CFSG.Quasithin.normalizer_le_normalizer_centralizer V (sup_le hf.normalizes hf.T_le hx)⟩
+      normalizer_le_centralizer_normalizer V (sup_le hf.normalizes hf.T_le hx)⟩
   exact (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hN hC).trans
-    (pCoreOf_two_le_of_isSylowTwoOf hS)
+    (F53Push.pCoreOf_le_of_sylow hS)
 
 theorem mem_P_iff (F : Frame125 T L V) {hLV : L ≤ Subgroup.normalizer (V : Set G)}
     {hTV : T ≤ Subgroup.normalizer (V : Set G)} (x : ↥(L ⊔ T)) :
@@ -417,7 +420,7 @@ theorem mem_T_iff (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine ⟨phi_mem_U F x, fun hx => ?_⟩
   have hS : QuasithinUnique.IsSylowTwoOf T (L ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo hH.hyp.sylow le_sup_right
   set H : Subgroup G := ((unitriangular 5 (ZMod 2)).comap (phi F hLV hTV)).map (L ⊔ T).subtype
     with hHdef
   have hTH : T ≤ H := fun t ht => ⟨⟨t, (le_sup_right : T ≤ L ⊔ T) ht⟩, phi_mem_U F _ ht, rfl⟩
@@ -538,7 +541,7 @@ theorem oTwoUpper_P_le (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G 
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
       (sup_le Subgroup.le_normalizer (centralizer_le_normalizer_l6 h1222 F hH))
   exact (oTwoUpper_mono hPle).trans
-    (L1295.oTwoUpper_le_of_normal_sup le_sup_left hN hC₀2 le_sup_right le_rfl)
+    (oTwoUpper_le_of_normal_sup_ch6 le_sup_left hN hC₀2 le_sup_right le_rfl)
 
 theorem mi_le_normalizer (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V) :
     mi T L F.V1 ≤ Subgroup.normalizer (oTwoUpper F.P : Set G) := by
@@ -564,7 +567,7 @@ theorem mi_le_normalizer (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 
     have hmLT : m ∈ L ⊔ T := (inf_le_left : mi T L F.V1 ≤ L ⊔ T) hm
     have hm2 := (mem_mi_iff (hLV := hf.normalizes) (hTV := hf.T_le) F ⟨m, hmLT⟩).1 hm
     have hmN := stabK2_le_normalizer hm2
-    apply S125St.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨y, hy, rfl⟩
     have hy : Φ y ∈ oTwoUpper q234 := Subgroup.mem_comap.1 hy
     have hz : Φ (⟨m, hmLT⟩ * y * ⟨m, hmLT⟩⁻¹) ∈ oTwoUpper q234 := by

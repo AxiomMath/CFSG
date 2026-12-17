@@ -62,13 +62,13 @@ theorem normal_pComponent_image (p : ℕ) [Fact p.Prime]
   let q := QuotientGroup.mk' (pPrimeCore p G)
   let I := Y.map q
   let : I.Normal := Subgroup.Normal.map inferInstance q (QuotientGroup.mk'_surjective _)
-  have hI : IsSubnormal I ⊤ := Components.chain_of_mathlib_subnormal
+  have hI : IsSubnormal I ⊤ := IsSubnormal.of_mathlib
     (inferInstance : I.Normal).isSubnormal
   have hC := (LocalComponents.equiv_iff (normalQuotientEquivImage p Y)
     (quotientImage p Y L)).mpr (pComponent_image p Y L hL)
   have h := LocalComponents.of_subnormal_subgroup I hI
     ((quotientImage p Y L).map (normalQuotientEquivImage p Y).toMonoidHom) hC
-  rwa [quotientImage_normal_transport p Y L (subnormal_le hL.1)] at h
+  rwa [quotientImage_normal_transport p Y L (IsSubnormal.le hL.1)] at h
 
 theorem normal_quotientImage_eq_iff (p : ℕ) [Fact p.Prime]
     (Y J L : Subgroup G) [Y.Normal] (hJY : J ≤ Y) (hLY : L ≤ Y) :
@@ -126,17 +126,17 @@ theorem pComponent_normal_extension (p : ℕ) [Fact p.Prime]
     lBalanceIsPComponent p ⊤ L := by
   apply (pComponent_top_iff_minimal_image p L).mpr
   refine ⟨?_, normal_pComponent_image p Y L hL, ?_⟩
-  · have hY : IsSubnormal Y ⊤ := Components.chain_of_mathlib_subnormal
+  · have hY : IsSubnormal Y ⊤ := IsSubnormal.of_mathlib
       (inferInstance : Y.Normal).isSubnormal
-    have h := Components.mathlib_subnormal_of_chain hL.1
-      (Components.mathlib_subnormal_of_chain hY Subgroup.IsSubnormal.top)
-    exact Components.chain_of_mathlib_subnormal h
+    have h := IsSubnormal.mathlib hL.1
+      (IsSubnormal.mathlib hY Subgroup.IsSubnormal.top)
+    exact IsSubnormal.of_mathlib h
   · intro J hJL hJ hmap
-    have hJY : J ≤ Y := hJL.trans (subnormal_le hL.1)
+    have hJY : J ≤ Y := hJL.trans (IsSubnormal.le hL.1)
     have hJchain : IsSubnormal J Y := (subnormal_subgroupOf_iff hJY).mp (by
       simpa only [Subgroup.top_subgroupOf] using subnormal_subgroupOf hJ Y)
-    exact ((pComponent_iff_minimal_image p Y L (subnormal_le hL.1)).mp hL).2.2
-      J hJL hJchain ((normal_quotientImage_eq_iff p Y J L hJY (subnormal_le hL.1)).mpr hmap)
+    exact ((pComponent_iff_minimal_image p Y L (IsSubnormal.le hL.1)).mp hL).2.2
+      J hJL hJchain ((normal_quotientImage_eq_iff p Y J L hJY (IsSubnormal.le hL.1)).mpr hmap)
 
 theorem pLayer_normal_mono (p : ℕ) [Fact p.Prime] (Y : Subgroup G) [Y.Normal] :
     lBalancePLayer p Y ≤ lBalancePLayer p ⊤ := by

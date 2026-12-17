@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd7Ms
 public import CFSG.Quasithin.EmptyFaithful.A38c10MSa
 public import CFSG.Quasithin.EmptyFaithful.S153F19
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -47,7 +49,7 @@ theorem charTwo_sup_of_le {L P S : Subgroup G} (hL : CharTwo L) (hS : IsPGroup 2
   set K' : Subgroup G := H ⊓ Subgroup.centralizer (P' : Set G) with hK'
   have hKN : H ≤ Subgroup.normalizer (K' : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-      S153F.mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_pCoreOf 2 H hg)⟩
+      mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_pCoreOf 2 H hg)⟩
   have hK2 : IsPGroup 2 ↥K' := by
     rintro ⟨x, hxK⟩
     obtain ⟨hxH, hxC⟩ := hxK
@@ -81,7 +83,7 @@ theorem isMSPair_sup_S_of_K {T Mc M V₁ V₂ Yp I L K : Subgroup G} {t : G}
   have hset : ((K ⊔ Sgp153 T V₁ : Subgroup G) : Set G) = (K : Set G) * (Sgp153 T V₁ : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left K _ hSK
   have hsyl : IsSylowTwoOf (Sgp153 T V₁) (K ⊔ Sgp153 T V₁) :=
-    SBd7.isSylowTwoOf_of_le_of_le' c.facts.sylow le_sup_right hKSI
+    ya7_isSylowTwoOf_restrict c.facts.sylow le_sup_right hKSI
   have hV₁S : V₁ ≤ Sgp153 T V₁ :=
     le_inf (hh.decomp.le₁.trans hyp.VZ_le_T) Subgroup.le_normalizer
   have hS0 : Sgp153 T V₁ ≠ ⊥ := by
@@ -118,8 +120,8 @@ theorem isMSPair_sup_S_of_K {T Mc M V₁ V₂ Yp I L K : Subgroup G} {t : G}
       pCoreOf 2 ((K ⊔ Sgp153 T V₁) ⊓ Subgroup.normalizer (Sgp153 T V₁ : Set G)) := by
     apply le_antisymm
     · exact le_pCoreOf_of_le_normalizer 2 hSH' (fun g hg => hg.2) hSp
-    · exact pCoreOf_le_of_isSylowTwoOf (SBd7.isSylowTwoOf_of_le_of_le' hsyl hSH' hH'le)
-  exact ⟨⟨B5.sqtk_of_le hsqI hKSI, hchar, K, hcomp, hset, hLie⟩,
+    · exact pCoreOf_le_of_isSylowTwoOf (ya7_isSylowTwoOf_restrict hsyl hSH' hH'le)
+  exact ⟨⟨InternalSec.sqtkGroup_mono hsqI hKSI, hchar, K, hcomp, hset, hLie⟩,
     Or.inl ⟨_, hlt, hodd, hcore⟩, hno⟩
 
 omit [Finite G] in

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.HSL3Two
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -29,7 +31,7 @@ theorem card_le_card_fixV_sq {W : Type*} [CommGroup W] [Finite W] (hW : ∀ v : 
     rfl
   have hker : φ.ker = fixV (Subgroup.zpowers t) := by
     ext v
-    rw [MonoidHom.mem_ker, hφ, mul_inv_eq_one, H.mem_fixV_zpowers_iff]
+    rw [MonoidHom.mem_ker, hφ, mul_inv_eq_one, mem_fixV_zpowers_iff_apply]
   have hle : φ.range ≤ φ.ker := by
     rintro _ ⟨v, rfl⟩
     rw [MonoidHom.mem_ker, hφ, hφ, map_mul, map_inv, htt, _root_.mul_inv_rev, inv_inv]
@@ -80,11 +82,6 @@ theorem isElemAbelian2_zpowers_of_mul_self {W : Type*} [CommGroup W] {t : MulAut
   · rintro a ⟨m, rfl⟩
     rw [← _root_.zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul,
       _root_.zpow_natCast, sq, ht, _root_.one_zpow]
-
-theorem card_zpowers_eq_two {W : Type*} [Group W] {t : W} (ht : t * t = 1) (ht1 : t ≠ 1) :
-    Nat.card (Subgroup.zpowers t) = 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime (by rw [sq]; exact ht) ht1
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
@@ -156,7 +153,7 @@ theorem card_le_four (hK : Nat.card K = 2) {E : Subgroup (MulAut (PairMod K))}
 theorem pRank_le (hK : Nat.card K = 2) {X : Subgroup (MulAut (PairMod K))}
     (hXN : X ≤ pairNorm K) : CFSG.Open.pRank 2 X ≤ 2 := by
   have : Finite (MulAut (PairMod K)) := MulEquiv.finite_left
-  obtain ⟨E, hEX, hE, hEc⟩ := exists_isElemAbelian_card_pRank X
+  obtain ⟨E, hEX, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness X
   have hE2 : IsElemAbelian2 E := isElemAbelian2_iff.mpr hE
   have h4 := card_le_four hK (hEX.trans hXN) hE2
   rw [hEc] at h4
@@ -191,8 +188,8 @@ theorem sixteen_le_card_fixV (hK : Nat.card K = 2) {x : MulAut (PairMod K)}
     rw [← Nat.card_prod]
     refine Nat.card_le_card_of_injective
       (fun p => ⟨((p.1 : StdMod (Fin 3) K), (p.2 : StdMod (Fin 3) K)), ?_⟩) ?_
-    · rw [H.mem_fixV_zpowers_iff, hxe, pairAut_apply, H.mem_fixV_zpowers_iff.mp p.1.2,
-        H.mem_fixV_zpowers_iff.mp p.2.2]
+    · rw [mem_fixV_zpowers_iff_apply, hxe, pairAut_apply, mem_fixV_zpowers_iff_apply.mp p.1.2,
+        mem_fixV_zpowers_iff_apply.mp p.2.2]
     · intro p q h
       have h' := congrArg (fun z : ↥(fixV (Subgroup.zpowers x)) => (z : PairMod K)) h
       exact Prod.ext (Subtype.ext (congrArg Prod.fst h')) (Subtype.ext (congrArg Prod.snd h'))
@@ -208,7 +205,7 @@ theorem card_fixV_le_sixteen (hK : Nat.card K = 2) {x : MulAut (PairMod K)}
   have hle : Subgroup.zpowers x ≤ pairNorm K := Subgroup.zpowers_le.mpr hx
   have hne : Subgroup.zpowers x ≠ ⊥ := fun h => hx1 (Subgroup.zpowers_eq_bot.mp h)
   have h := card_mul_le_two hK hle (isElemAbelian2_zpowers_of_mul_self hx2) hne
-  rw [card_zpowers_eq_two hx2 hx1] at h
+  rw [card_zpowers_of_sq hx2 hx1] at h
   have e : (2 : ℕ) ^ 5 = 2 * 16 := by norm_num
   rw [e] at h
   exact Nat.le_of_mul_le_mul_left h (by norm_num)
@@ -350,7 +347,7 @@ theorem not_mem_aSet (hK : Nat.card K = 2) {X : Subgroup (MulAut (PairMod K))}
       E3.mQuot A B < k → fixV B = fixV A := hB
   have hA1' : A ≠ (⊥ : Subgroup (MulAut (PairMod K))) := hA1
   have hAN : A ≤ pairNorm K := hAX.trans hXN
-  have hpg : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hA2
+  have hpg : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA2
   have h4 := card_le_four hK hAN hA2
   by_cases h2 : Nat.card A ≤ 2
   ·
@@ -361,7 +358,7 @@ theorem not_mem_aSet (hK : Nat.card K = 2) {X : Subgroup (MulAut (PairMod K))}
       push Not at h
       have : 2 ^ 2 ≤ 2 ^ rk ↥A := Nat.pow_le_pow_right (by norm_num) h
       omega
-    have h1 := hB' ⊥ bot_le (by rw [mQuot_bot_eq_rk]; omega)
+    have h1 := hB' ⊥ bot_le (by rw [E3.mQuot_bot_eq_rk]; omega)
     refine hA1' ((Subgroup.eq_bot_iff_forall A).mpr fun a ha => MulEquiv.ext fun v => ?_)
     have hv0 : v ∈ fixV (⊥ : Subgroup (MulAut (PairMod K))) := fun x hx => by
       rw [Subgroup.mem_bot.mp hx]
@@ -388,7 +385,7 @@ theorem not_mem_aSet (hK : Nat.card K = 2) {X : Subgroup (MulAut (PairMod K))}
       exact hA2.2 x hxA
     have hBA : Subgroup.zpowers x ≤ A := Subgroup.zpowers_le.mpr hxA
     have hm := E3.card_eq_two_pow_mul hpg hBA
-    rw [card_zpowers_eq_two hxx hx1] at hm
+    rw [card_zpowers_of_sq hxx hx1] at hm
     have hm1 : E3.mQuot A (Subgroup.zpowers x) < k := by
       by_contra h
       push Not at h
@@ -519,15 +516,15 @@ theorem card_sup_ge_of_swap (hK : Nat.card K = 2) {E : Subgroup (MulAut (PairMod
         intro u hu
         rw [hxe, pairAut_apply] at hu
         exact congrArg Prod.fst hu
-      exact key _ (H.mem_fixV_zpowers_iff.mp v.2.1)
+      exact key _ (mem_fixV_zpowers_iff_apply.mp v.2.1)
     · intro v w h
       have h' : (v : PairMod K).1 = (w : PairMod K).1 := congrArg Subtype.val h
       have key : ∀ u : PairMod K, y u = u → u.2 = fstHom K s u.1 := by
         intro u hu
         rw [hyeq] at hu
         exact (congrArg Prod.snd hu).symm
-      have hv2 := key _ (H.mem_fixV_zpowers_iff.mp v.2.2)
-      have hw2 := key _ (H.mem_fixV_zpowers_iff.mp w.2.2)
+      have hv2 := key _ (mem_fixV_zpowers_iff_apply.mp v.2.2)
+      have hw2 := key _ (mem_fixV_zpowers_iff_apply.mp w.2.2)
       exact Subtype.ext (Prod.ext h' (by rw [hv2, hw2, h']))
   have hprod := card_mul_le_card_inf_mul_card_sup (fixV (Subgroup.zpowers x))
     (fixV (Subgroup.zpowers y))

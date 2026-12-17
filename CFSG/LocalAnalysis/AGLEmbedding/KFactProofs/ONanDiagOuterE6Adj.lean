@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterE6Torus
 public import CFSG.LieType.Chevalley.OrdinaryEOuterOrder
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

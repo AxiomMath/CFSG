@@ -2,6 +2,10 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Setup
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210gAux
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,7 +17,7 @@ variable {Γ : Type*} [Group Γ]
 
 theorem admits_cenIn {Q X Y : Subgroup Γ} (hX : Admits Q X) (hY : Admits Q Y) :
     Admits Q (cenIn X (Y : Set Γ)) := by
-  refine Thm210.le_normalizer_of_conj_mem fun q hq x hx => ?_
+  refine le_normalizer_of_forall_conj fun q hq x hx => ?_
   obtain ⟨hxX, hxY⟩ := Subgroup.mem_inf.1 hx
   refine Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 (hX hq) x).1 hxX, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
@@ -24,20 +28,9 @@ theorem admits_cenIn {Q X Y : Subgroup Γ} (hX : Admits Q X) (hY : Admits Q Y) :
     _ = q * (x * (q⁻¹ * y * q)) * q⁻¹ := by rw [h1]
     _ = (q * x * q⁻¹) * y := by group
 
-theorem centralizer_bot : Subgroup.centralizer ((⊥ : Subgroup Γ) : Set Γ) = ⊤ :=
-  Subgroup.centralizer_eq_top_iff_subset.mpr fun x hx => by
-    rw [SetLike.mem_coe, Subgroup.mem_bot] at hx
-    rw [hx]
-    exact Subgroup.one_mem _
-
-theorem ne_bot_of_mem_lcal {X J : Subgroup Γ} (hJ : J ∈ lcal X) : J ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨-, -, -, hnc⟩ := mem_lcal_iff.mp hJ
-  exact hnc inferInstance
-
 theorem eq_one_of_forall_commute {J : Subgroup Γ} (hJs : IsSimpleGroup ↥J)
     (hnc : ¬ IsMulCommutative ↥J) {z : ↥J} (hz : ∀ t : ↥J, t * z = z * t) : z = 1 := by
-  have h := Diagonal.center_eq_bot (exists_mul_ne_of_not_isMulCommutative hnc)
+  have h := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (exists_mul_ne_mul hnc)
   have hmem : z ∈ Subgroup.center ↥J := Subgroup.mem_center_iff.mpr hz
   rwa [h, Subgroup.mem_bot] at hmem
 
@@ -52,7 +45,7 @@ theorem isDirectPair_cenIn {K₁ K₂ K A : Subgroup Γ} (h : IsDirectPair K₁ 
     intro d hd
     obtain ⟨hdK, hdA⟩ := Subgroup.mem_inf.1 hd
     rw [← h.sup_eq] at hdK
-    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (mem_sup_iff_of_commute h.commute).1 hdK
+    obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute h.commute).1 hdK
     have key : ∀ a ∈ A, a * k₁ * a⁻¹ = k₁ ∧ a * k₂ * a⁻¹ = k₂ := by
       intro a ha
       have huv : (a * k₁ * a⁻¹) * (a * k₂ * a⁻¹) = k₁ * k₂ := by

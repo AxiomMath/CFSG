@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ClassicalThreeLeaves
 public import CFSG.LieType.SeitzGeneration.SpPlaneThree
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,18 +31,6 @@ theorem three_ne_zero_of_card_prime_pow {K : Type} [Field K] [Finite K] {ℓ f :
     rw [← hcard]
     exact dvd_pow_self ℓ hf
   exact hℓ3 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).1 (hℓ.dvd_of_dvd_pow h1))
-
-theorem exists_ne_zero_ne_one_of_card_three_le {K : Type} [Field K] [Finite K]
-    (h : 3 ≤ Nat.card K) : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  by_contra! hc
-  have hsurj : Function.Surjective fun b : Bool => if b then (1 : K) else 0 := by
-    intro s
-    by_cases hs : s = 0
-    · exact ⟨false, by simp [hs]⟩
-    · exact ⟨true, by simp [hc s hs]⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  rw [show Nat.card Bool = 2 by simp] at hle
-  omega
 
 theorem planeGen_inner_sp_model_three (hF2 : SpPlaneThreeF2Gen) {d : TauCeti.ValidLieTypeIndex}
     {K : Type} [Field K] [Finite K] {r ℓ f : ℕ}
@@ -90,7 +79,7 @@ theorem planeGen_inner_sp_model_three (hF2 : SpPlaneThreeF2Gen) {d : TauCeti.Val
         exact hrq ⟨by rw [← hK]; exact h2, by omega⟩
       exact hF2 K h2 r hr5 E' hc' he' hcard9
     · exact closure_centralizers_spPlane_three h3K
-        (exists_ne_zero_ne_one_of_card_three_le (by omega)) (by omega) hc' he' hcard9
+        (exists_ne_zero_ne_one_of_three_le_card (by omega)) (by omega) hc' he' hcard9
 
 theorem seitzInnerThreeSymplecticHigh_of_F2 (hF2 : SpPlaneThreeF2Gen) :
     SeitzInnerThreeSymplecticHigh := by

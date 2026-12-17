@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Ree.LargeReeInvolutionCentralizersCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -34,15 +35,6 @@ theorem rankOne_canonicalRep_one_mem_reeGamma :
       F4.reeGamma K a :=
   (canonicalRep_mem_reeFixedMonomial F4 K a (fixedOrbitElement_mem _)).2
 
-theorem rankOneGroupOne_le_reeGamma
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    rankOneGroupOne K a ≤ F4.reeGamma K a := by
-  rw [rankOneGroupOne, Subgroup.closure_le]
-  rintro g ((hg | hg) | rfl)
-  · exact (Subgroup.mem_inf.1 hg).2
-  · exact (Subgroup.mem_inf.1 (rankOneTorusOne_le hK hg)).2
-  · exact rankOne_canonicalRep_one_mem_reeGamma
-
 theorem rankOneGroupOne_le_normalizer_complement
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     rankOneGroupOne K a ≤ Subgroup.normalizer
@@ -50,8 +42,8 @@ theorem rankOneGroupOne_le_normalizer_complement
   rw [rankOneGroupOne, Subgroup.closure_le]
   rintro g ((hg | hg) | rfl)
   · exact reeFixedPosUnipotent_le_normalizer _ (reeFixedOrbitUnipotent_le _ hg)
-  · exact reeFixedTorus_le_normalizer_complement _ (rankOneTorusOne_le hK hg)
-  · exact mem_normalizer_of_map_eq (map_conj_reeFixedOrbitComplementUnipotent _)
+  · exact reeFixedTorus_le_normalizer_complement _ (QuasithinUnique.Setup.X6.rankOneTorusOne_le_reeFixedTorus hK hg)
+  · exact mem_normalizer_of_map_conj_eq' (map_conj_reeFixedOrbitComplementUnipotent _)
 
 theorem rankOneTorusTwo_le_normalizer_rankOneGroupOne
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :

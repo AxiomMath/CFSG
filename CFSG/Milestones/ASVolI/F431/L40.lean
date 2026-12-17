@@ -4,6 +4,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.Milestones.ASVolI.F431.JRed
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Quasithin.H13.A5F91
 
 public section
 
@@ -50,7 +52,7 @@ theorem burnsideF4m_F_4_40_inst (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z)
   have hu2 : u * u = 1 := by rw [← hu, ← map_mul, hv2, map_one]
   have huC : u ∈ Subgroup.centralizer ({u} : Set M) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  obtain ⟨P, hP, hPu⟩ := burnsideF4ja_exists_isSylowOf_ge (burnsideF4ja_isPGroup_zpowers hu2)
+  obtain ⟨P, hP, hPu⟩ := burnsideF4ja_exists_isSylowOf_ge (isPGroup_zpowers_of_mul_self hu2)
     (Subgroup.zpowers_le.mpr huC)
   have huP : u ∈ P := hPu (Subgroup.mem_zpowers u)
   obtain ⟨x, -, hPx⟩ := F7.isSylowTwoOf_exists_conj_le (T := SinM Gp β ε) (H := ⊤) hS le_top
@@ -99,7 +101,7 @@ theorem burnsideF4m_F_4_40_inst (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z)
       Nat.card ↥(pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) ⊓ Subgroup.centralizer ({(v : E)} : Set E)) := by
     have h1 := burnsideF4ja_card_le_of_isSylowOf hA' (inf_le_inf_right _ hSbGp)
       (hSbP.to_le inf_le_left)
-    rwa [burnsideF4ja_card_conjSub] at h1
+    rwa [GH74.QTGen4.DSGen4.dsa6_card_conjSub] at h1
   have hCSv : SinM Gp β ε ⊓ Subgroup.centralizer ({bM β ε v} : Set M) =
       subImg (burnsideF4d_bOne β ε)
         (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) ⊓ Subgroup.centralizer ({(v : E)} : Set E)) := by
@@ -113,7 +115,7 @@ theorem burnsideF4m_F_4_40_inst (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z)
   have hM₁ : ∀ X : Subgroup E, pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) ⊓ X ≤ M₁ := fun X =>
     inf_le_left.trans (hSbH.trans inf_le_left)
   have hle2 : Nat.card ↥P ≤ Nat.card ↥(SinM Gp β ε ⊓ Subgroup.centralizer ({u'} : Set M)) := by
-    rw [← burnsideF4ja_card_conjSub x⁻¹ P]
+    rw [← GH74.QTGen4.DSGen4.dsa6_card_conjSub x⁻¹ P]
     exact Subgroup.card_le_of_le hP'S
   rw [hCSv', L3.card_subImg _ hb₁ (hM₁ _)] at hle2
   have hfinal : Nat.card ↥P ≤

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveGrCount
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -103,7 +107,7 @@ theorem seitzTilde_fusion_facts
   have hsurj := tcomm_surjective_of_card hW₁2 ht2 htN
     (by rw [hW₁c, card_wOne_inf_centralizer e hK hW₁t]; norm_num)
   intro g hg
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htNNt hg with h | h
+  rcases diag_mem_sup_zpowers ht2 htNNt hg with h | h
   · exact absurd (by simpa using h) (hconj g⁻¹)
   · have hyN : g * t * g⁻¹ ∈ N := hMN hg
     have hy2 : g * t * g⁻¹ * (g * t * g⁻¹) = 1 := by
@@ -144,7 +148,7 @@ theorem seitzTilde_fusion_facts
           (κ : G)⁻¹ * (g * t * g⁻¹ * (g * t * g⁻¹)) * κ := by group
         _ = 1 := by rw [hy2]; group
     obtain ⟨u, huW, hu⟩ := exists_conj_eq_of_mul_self_eq_one hW₁2 ht2 hsurj hw hwt
-    refine ⟨(κ : G) * u, mem_sup_left (mul_mem hκNt (hW₁Nt huW)), ?_⟩
+    refine ⟨(κ : G) * u, Subgroup.mem_sup_left (mul_mem hκNt (hW₁Nt huW)), ?_⟩
     have h1 : g * t * g⁻¹ = (κ : G) * ((κ : G)⁻¹ * (g * t * g⁻¹) * κ * t⁻¹ * t) * (κ : G)⁻¹ := by
       group
     rw [h1, hu]
@@ -188,7 +192,7 @@ theorem two_dvd_index_of_le_seitzTilde_sup_of_graph
     (zpowers_le).2 (mem_centralizer_singleton_iff.2 rfl)
   have hzL : zpowers t ≤ centralizer (L : Set G) := (zpowers_le).2 htC
   have hLtc : Nat.card (L ⊔ zpowers t : Subgroup G) = 2 ^ 11 * 9765 := by
-    rw [card_sup_eq_mul_of_le_centralizer_of_inf_eq_bot hzL
+    rw [card_sup_of_commute hzL
       (inf_zpowers_eq_bot hset.center_eq_bot htC ht), Nat.card_congr e.toEquiv,
       card_projectiveSL_five_of_card_two hK, Nat.card_zpowers, ht]
     norm_num
@@ -199,7 +203,7 @@ theorem two_dvd_index_of_le_seitzTilde_sup_of_graph
   have htNL : t ∈ normalizer (L : Set G) := cKind_mem_normalizer hLt
   have hg₀L : g₀ ∉ L ⊔ zpowers t := by
     intro h
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htNL h with h1 | h1
+    rcases diag_mem_sup_zpowers ht2 htNL h with h1 | h1
     · obtain ⟨x, -, hx⟩ := hg₀ g₀ h1
       exact hx rfl
     · obtain ⟨x, hxL, hx⟩ := hg₀ (g₀ * t) h1

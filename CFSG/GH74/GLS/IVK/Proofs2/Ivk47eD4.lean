@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47eOmega
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -73,7 +74,7 @@ theorem omegaGen_graphFixedPosUnipotent {K : Type} [Field K] {p : ℕ} [Fact p.P
       permLattice TwistTag.D4.perm α ∈
         {α : Fin TwistTag.D4.tag.rank → ℤ | IsRoot TwistTag.D4.tag α ∧ 0 < height α} :=
     fun α hα => ⟨hα.1.permLattice TwistTag.D4.cartan_perm, by
-      rw [height_permLattice]
+      rw [ToralSign.height_permLattice]
       exact hα.2⟩
   have hclosed : ∀ α ∈ {α : Fin TwistTag.D4.tag.rank → ℤ | IsRoot TwistTag.D4.tag α ∧ 0 < height α},
       ∀ β ∈ {α : Fin TwistTag.D4.tag.rank → ℤ | IsRoot TwistTag.D4.tag α ∧ 0 < height α},
@@ -116,7 +117,7 @@ theorem sylow_D4 {K : Type} [Group K] [Finite K] {p n : ℕ} (hp : p.Prime)
   have hFcard' : Nat.card F = p ^ (n * 3) := by
     rw [hFcard, ← pow_mul]
     rfl
-  have hcharF : CharP F p := charP_of_natCard_eq_pow hp hFcard'
+  have hcharF : CharP F p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hFcard'
   have hσinj : Function.Injective σ := σ.injective
   have hσsurj : Function.Surjective σ := Finite.surjective_of_injective hσinj
   let σ' : F ≃+* F := RingEquiv.ofBijective σ ⟨hσinj, hσsurj⟩

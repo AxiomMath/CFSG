@@ -125,7 +125,7 @@ theorem w183Pgl_adj_equiv :
       ext v
       simp [w183PglLin_apply]
     rw [this]
-    exact LinearMap.toMatrix'_toLin' _
+    exact Matrix.toMatrix'_mulVecLin _
   have hsymm : (w183PglLin g).symm = w183PglLin g⁻¹ := by
     ext y
     simp

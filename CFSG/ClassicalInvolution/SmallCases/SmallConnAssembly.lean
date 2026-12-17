@@ -53,6 +53,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -78,7 +79,7 @@ theorem lieSystem_of_noDataBootD (hN : NoDataBootD p f)
     routeD_deltaConnected_of_dConnected_of_exact hnab hp2 hq hz hBelow hD hex hp1
   have S : RouteDSetup p f K z := mk_routeDSetup hp2 hq hz hBelow hconn hex hp1
   rcases exists_shape_or_multi S.ih (mem_conjClass_self K) hz
-    (singleton_not_subset_center hnab hz.ne_one) with ⟨a, t, n, hsh⟩ | hm
+    (not_subset_center_of_ne_one hnab hz.ne_one) with ⟨a, t, n, hsh⟩ | hm
   · exact hshape a t n G hnab K z S hsh
   · exact hmulti G hnab K z S hm
 

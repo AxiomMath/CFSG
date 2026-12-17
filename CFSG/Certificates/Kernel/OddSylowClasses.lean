@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.OddSylowSound
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.KS.OddSyl
 open CFSG.KD.OddSyl CFSG.Sporadic.Schreier CFSG.GroupTheory.SylowOddClasses
 
 variable {n : ℕ}
-
-theorem factorization_pow_mul {p k m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) :
-    (p ^ k * m).factorization p = k := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero k hp.ne_zero) hm0, Finsupp.add_apply,
-    hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
-    add_zero]
 
 theorem mem_of_prime_dvd_prod {q : ℕ} (hq : q.Prime) :
     ∀ {l : List ℕ}, (∀ p ∈ l, p.Prime) → q ∣ l.prod → q ∈ l
@@ -39,8 +31,8 @@ theorem exists_conj_mem_list_of_le {p : ℕ} [Fact p.Prime] {H : Subgroup (Equiv
       p ^ (Nat.card H).factorization p := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, card_listSubgroup h1 hmul hV,
       hcard]
-  obtain ⟨c, hc⟩ := exists_conj_mem_of_card ((listSubgroup V h1 hmul).subgroupOf H) hP
-    (g := ⟨g, hg⟩) (k := k) (by rw [Subgroup.orderOf_mk]; exact hgk)
+  obtain ⟨c, hc⟩ := exists_conj_mem ((listSubgroup V h1 hmul).subgroupOf H) hP
+    (x := ⟨g, hg⟩) (k := k) (by rw [Subgroup.orderOf_mk]; exact hgk)
   rw [Subgroup.mem_subgroupOf, mem_listSubgroup] at hc
   exact ⟨c, c.2, by simpa using hc⟩
 

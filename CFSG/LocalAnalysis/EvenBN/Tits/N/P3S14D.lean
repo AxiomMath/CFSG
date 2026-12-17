@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S14A
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S14B
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S17
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -40,11 +45,11 @@ theorem exists_R (hd : d.Hyp) :
     rw [show c₄ * x * c₄⁻¹ * (c₄ * x * c₄⁻¹) = c₄ * (x * x) * c₄⁻¹ by group, hE2 x hx]
     group
   have hX32 : Nat.card (Model.hatE.map (MulAut.conj c₄).toMonoidHom) = 32 := by
-    rw [Model.card_map_conj, hE32]
+    rw [card_map_conj, hE32]
   obtain ⟨hRcomm, hRsq⟩ := d.liftSub_elemAbelian hXc hX2
   have hc₀ : d.lift c₄ ∈ centralizer ({d.t} : Set G) := hd.L_le (d.lift_mem c₄)
   refine ⟨d.liftSub (Model.hatE.map (MulAut.conj c₄).toMonoidHom), d.liftSub_le _,
-    isElemAbelian_of_comm_sq hRcomm hRsq,
+    P2b.elemAb_of hRcomm hRsq,
     by rw [d.card_liftSub hXD, hX32],
     Data.mem_liftSub.2 ⟨Model.parrottV 2, hv2, parrottV_two_mem_titsD, rfl⟩, ?_, ?_, d.lift c₄, hc₀, ?_⟩
   · intro r hr
@@ -65,8 +70,8 @@ theorem six_seven_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z�
   have hP1t := t_not_mem_P1 hd h13 hP1a
   have hU := inf_centralizer_eq_conj_F hd h11 hkt hP1t hDB hVP
   have ht2 := hd.t_mul_self
-  have hRcomm : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a := fun a ha b hb => elemAbelian_comm hRa ha hb
-  have hRsq : ∀ a ∈ R, a * a = 1 := fun a ha => elemAbelian_sq hRa ha
+  have hRcomm : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a := fun a ha b hb => RankThreeTheoremC.parity_comm hRa ha hb
+  have hRsq : ∀ a ∈ R, a * a = 1 := fun a ha => IsElemAbelian.mul_self_eq_one hRa ha
   have hRt : ∀ r ∈ R, r * d.t = d.t * r := fun r hr => hd.L_comm_t (hRL hr)
   have hv2L : d.pv 2 ∈ d.L := pv_mem_L 2
   have hv2t : d.pv 2 * d.t = d.t * d.pv 2 := hd.L_comm_t hv2L
@@ -79,7 +84,7 @@ theorem six_seven_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z�
       _ = d.t * d.pv 2 * r := by group
   have hRN : R ≤ normalizer ((d.s56V ⊓ centralizer ({d.t * d.pv 2} : Set G) : Subgroup G) : Set G) := by
     intro r hr
-    exact mem_normalizer_inf (M_le_Hg h49 hd (hRM hr)) (mem_normalizer_centralizer_singleton (hRcs r hr))
+    exact mem_normalizer_inf_C (M_le_Hg h49 hd (hRM hr)) (mem_normalizer_centralizer_singleton (hRcs r hr))
   have hR₁N := map_conj_inv_le_normalizer hRN hU
   obtain ⟨R₁, hR₁⟩ : ∃ R₁ : Subgroup G, R₁ = R.map (MulAut.conj k⁻¹).toMonoidHom := ⟨_, rfl⟩
   rw [← hR₁] at hR₁N
@@ -103,12 +108,12 @@ theorem six_seven_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z�
     have e : d.t = (d.t * d.pv 2) * d.pv 2 := by rw [mul_assoc, pv2_mul_self, mul_one]
     rw [e]
     exact mul_mem (hRL h1) hv2L
-  have hR₁a : IsElemAbelian 2 R₁ := by rw [hR₁]; exact isElemAbelian_map_conj hRa _
-  have hR₁32 : Nat.card R₁ = 32 := by rw [hR₁, card_map_conj', hR32]
-  have hR₁comm : ∀ a ∈ R₁, ∀ b ∈ R₁, a * b = b * a := fun a ha b hb => elemAbelian_comm hR₁a ha hb
-  have hR₁sq : ∀ a ∈ R₁, a * a = 1 := fun a ha => elemAbelian_sq hR₁a ha
+  have hR₁a : IsElemAbelian 2 R₁ := by rw [hR₁]; exact StandardType.GGSFCore.isElemAbelian_map_conj hRa _
+  have hR₁32 : Nat.card R₁ = 32 := by rw [hR₁, card_map_conj, hR32]
+  have hR₁comm : ∀ a ∈ R₁, ∀ b ∈ R₁, a * b = b * a := fun a ha b hb => RankThreeTheoremC.parity_comm hR₁a ha hb
+  have hR₁sq : ∀ a ∈ R₁, a * a = 1 := fun a ha => IsElemAbelian.mul_self_eq_one hR₁a ha
   obtain ⟨hA''comm, hA''sq⟩ := Data.sup_zpowers_elemAbelian ht2 hR₁t hR₁comm hR₁sq
-  have hA''a : IsElemAbelian 2 (R₁ ⊔ zpowers d.t) := isElemAbelian_of_comm_sq hA''comm hA''sq
+  have hA''a : IsElemAbelian 2 (R₁ ⊔ zpowers d.t) := P2b.elemAb_of hA''comm hA''sq
   have hA''C : R₁ ⊔ zpowers d.t ≤ centralizer ({d.t} : Set G) :=
     sup_le (fun y hy => mem_centralizer_singleton_iff.2 (hR₁t y hy))
       (zpowers_le.2 d.t_mem_centralizer)
@@ -118,14 +123,14 @@ theorem six_seven_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z�
   have hbot : R₁ ⊓ zpowers d.t = ⊥ := by
     refine eq_bot_iff.2 fun a ha => ?_
     obtain ⟨haR, haT⟩ := ha
-    rcases eq_one_or_of_mem_zpowers ht2 haT with h | h
+    rcases mem_zpowers_involution ht2 haT with h | h
     · rw [h]; exact one_mem _
     · exact absurd (h ▸ haR) hts
   have hzN : zpowers d.t ≤ normalizer (R₁ : Set G) := by
     rw [zpowers_le]
     exact Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun h hh => hR₁t h hh)
   have hA''64 : Nat.card (R₁ ⊔ zpowers d.t : Subgroup G) = 2 ^ 6 := by
-    rw [card_sup_of_inf_eq_bot' hzN hbot, hts2, hR₁32]
+    rw [inv_card_sup hzN hbot, hts2, hR₁32]
     norm_num
   have hs2 : (d.t * d.pv 2) * (d.t * d.pv 2) = 1 := by
     calc d.t * d.pv 2 * (d.t * d.pv 2) = d.t * (d.pv 2 * d.t) * d.pv 2 := by group
@@ -134,10 +139,10 @@ theorem six_seven_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z�
       _ = 1 := by rw [ht2, pv2_mul_self]; group
   have hA'eq : R ⊔ zpowers d.t = R ⊔ zpowers (d.t * d.pv 2) := by
     have h1 : d.t * d.pv 2 ∈ R ⊔ zpowers d.t :=
-      mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hv2R)
+      mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hv2R)
     have h2 : d.t ∈ R ⊔ zpowers (d.t * d.pv 2) := by
       have h3 : (d.t * d.pv 2) * d.pv 2 ∈ R ⊔ zpowers (d.t * d.pv 2) :=
-        mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hv2R)
+        mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hv2R)
       rwa [mul_assoc, pv2_mul_self, mul_one] at h3
     exact le_antisymm (sup_le le_sup_left (zpowers_le.2 h2)) (sup_le le_sup_left (zpowers_le.2 h1))
   have hAc₀ : d.A.map (MulAut.conj c₀).toMonoidHom = R ⊔ zpowers d.t := by
@@ -148,13 +153,13 @@ theorem six_seven_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z�
     rw [mem_centralizer_singleton_iff.1 hc₀]
     group
   have hA'' : R₁ ⊔ zpowers d.t = d.A.map (MulAut.conj (k⁻¹ * c₀)).toMonoidHom := by
-    rw [← map_conj_map_conj', hAc₀, hA'eq, Subgroup.map_sup, ← hR₁, MonoidHom.map_zpowers]
+    rw [← Subgroup.map_conj_map_conj, hAc₀, hA'eq, Subgroup.map_sup, ← hR₁, MonoidHom.map_zpowers]
     congr 2
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     rw [← hkt]
     group
   have hNA'' : Nat.card (normalizer ((R₁ ⊔ zpowers d.t : Subgroup G) : Set G)) = Nat.card d.M := by
-    rw [hA'', card_normalizer_map_conj]
+    rw [hA'', CFSG.card_normalizer_map_conj]
     rfl
   obtain ⟨c, hc, hcAB⟩ := hd.exists_map_conj_eq_A_or_B hA''C hA''a hA''64
   rcases hcAB with hA | hB
@@ -214,8 +219,8 @@ theorem six_seven_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z�
       omega
     have hPL : d.E.map (MulAut.conj c⁻¹).toMonoidHom ⊓ d.F ≤ d.L := inf_le_right.trans hFL
     have hPcard := (hd.tSup_facts hPL).2.2.2
-    have htB : d.t ∈ d.B := mem_sup_right (mem_zpowers _)
-    have htA'' : d.t ∈ R₁ ⊔ zpowers d.t := mem_sup_right (mem_zpowers _)
+    have htB : d.t ∈ d.B := Subgroup.mem_sup_right (mem_zpowers _)
+    have htA'' : d.t ∈ R₁ ⊔ zpowers d.t := Subgroup.mem_sup_right (mem_zpowers _)
     have hPle : d.E.map (MulAut.conj c⁻¹).toMonoidHom ⊓ d.F ⊔ zpowers d.t ≤
         d.B ⊓ (R₁ ⊔ zpowers d.t) :=
       sup_le (le_inf (inf_le_right.trans (le_sup_left : d.F ≤ d.B)) (inf_le_left.trans hE'A''))
@@ -231,19 +236,19 @@ theorem six_seven_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z�
     have hbot' : (R₁ ⊓ d.B) ⊓ zpowers d.t = ⊥ := by
       refine eq_bot_iff.2 fun a ha => ?_
       obtain ⟨haR, haT⟩ := ha
-      rcases eq_one_or_of_mem_zpowers ht2 haT with h | h
+      rcases mem_zpowers_involution ht2 haT with h | h
       · rw [h]; exact one_mem _
       · exact absurd (h ▸ haR.1) hts
     have hzN' : zpowers d.t ≤ normalizer ((R₁ ⊓ d.B : Subgroup G) : Set G) := by
       rw [zpowers_le]
       exact Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun h hh => hRB_t h hh)
     have hcard' : Nat.card ((R₁ ⊓ d.B) ⊔ zpowers d.t : Subgroup G) = Nat.card (R₁ ⊓ d.B : Subgroup G) * 2 := by
-      rw [card_sup_of_inf_eq_bot' hzN' hbot', hts2]
+      rw [inv_card_sup hzN' hbot', hts2]
     have hR₁B : R₁ ⊓ d.B = (R ⊓ d.B.map (MulAut.conj k).toMonoidHom).map (MulAut.conj k⁻¹).toMonoidHom := by
-      rw [map_conj_inf, ← hR₁, map_conj_map_conj', inv_mul_cancel, map_conj_one']
+      rw [burnsideJ4NP_map_conj_inf, ← hR₁, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
     have hcardR₁B : Nat.card (R₁ ⊓ d.B : Subgroup G) =
         Nat.card (R ⊓ d.B.map (MulAut.conj k).toMonoidHom : Subgroup G) := by
-      rw [hR₁B, card_map_conj']
+      rw [hR₁B, card_map_conj]
     have hCMt : ∀ y, y ∈ d.s56V → y ∈ centralizer ({d.t} : Set G) → y ∈ d.E := by
       intro y hyV hyC
       rw [← CMt_inf_V h49 hd]
@@ -285,7 +290,7 @@ theorem six_seven_false (h49 : d.Thm49Statement) (hd : d.Hyp) (h11 : Node11 d z�
   ·
     have h1 := eq_map_conj_inv_of_map_conj_eq hB
     have hNB : Nat.card (normalizer ((R₁ ⊔ zpowers d.t : Subgroup G) : Set G)) = Nat.card d.N := by
-      rw [h1, card_normalizer_map_conj]
+      rw [h1, CFSG.card_normalizer_map_conj]
       rfl
     rw [hNA''] at hNB
     rcases hd.card_M_N_values h49 with ⟨-, hM, hN⟩ | ⟨-, hM, hN⟩ <;>

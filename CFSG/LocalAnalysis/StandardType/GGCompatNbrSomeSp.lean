@@ -16,13 +16,6 @@ namespace CompatSp
 
 variable {n : ℕ} {F : Type} [Field F]
 
-theorem diag_conj_elt (t : Fin n → Fˣ) (r : RootSubgroupIndex n) (c : F) :
-    equivStatedSp n F (diagonal t) * elt r c * (equivStatedSp n F (diagonal t))⁻¹ =
-      elt r ((r.character t : F) * c) := by
-  simp only [elt]
-  rw [← map_inv, ← map_mul, ← map_mul, diagonal_mul_rootSubgroup_mul_inv]
-  rfl
-
 theorem diagonal_mem_ggTorus (t : Fin n → Fˣ) :
     equivStatedSp n F (diagonal t) ∈ ggTorus (Symplectic.rootDatum n F) := by
   simp only [ggTorus, Subgroup.mem_iInf]
@@ -47,19 +40,13 @@ theorem diagonal_mem_ggTorus (t : Fin n → Fˣ) :
     rw [e, hD, diag_conj_elt]
     exact elt_mem_rootGroup hr _
 
-theorem stdVec_difference_eq {k : Fin n} (hk : k.val + 1 < n) :
-    stdVec (RootSubgroupIndex.difference k ⟨k.val + 1, hk⟩ (ne_succ' hk)) =
-      toStd n (Pi.single k 1) := by
-  rw [toStd_single_of_lt' hk]
-  rfl
-
 theorem spLeviBlock_torus_match {k : Fin n} (hk : k.val + 1 < n) {h' : StatedSp n F}
     (hh' : h' ∈ ggTorus (Symplectic.rootDatum n F)) :
     ∃ h ∈ ggTorus (Symplectic.rootDatum (n + 1) F),
       ∀ z ∈ (Symplectic.rootDatum (n + 1) F).rootGroup
           (Fin.cons 0 (Pi.single k 1) : Fin (n + 1) → ℤ),
         h * z * h⁻¹ = spLeviBlock n F h' * z * (spLeviBlock n F h')⁻¹ := by
-  have hr₀ := stdVec_difference_eq hk
+  have hr₀ := CFSG.LieType.Universal.Symplectic.SpExtras.stdVec_shortPos_eq hk
   have hδ : (Pi.single k 1 : Fin n → ℤ) ∈ roots (isFiniteType_cartanC n) ∅ :=
     mem_roots_of_stdVec hr₀
   have hN : h' ∈ Subgroup.normalizer (rootGroup n F (Pi.single k 1) : Set (StatedSp n F)) := by
@@ -95,7 +82,7 @@ theorem ggCompatPresented_spBlock {G : Type*} [Group G] {n f : ℕ} (hn : 3 ≤ 
       (ψ.comp (spLeviBlock n (GaloisField 2 f))).range := by
   have hk : (⟨0, by omega⟩ : Fin n).val + 1 < n := by simp only; omega
   have hδ : (Pi.single (⟨0, by omega⟩ : Fin n) 1 : Fin n → ℤ) ∈ roots (isFiniteType_cartanC n) ∅ :=
-    mem_roots_of_stdVec (CompatSp.stdVec_difference_eq hk)
+    mem_roots_of_stdVec (CFSG.LieType.Universal.Symplectic.SpExtras.stdVec_shortPos_eq hk)
   refine ggCompatPresented_comp_of_conj (t' := .PSp) (n' := n) (f' := f) hker
     ⟨Nat.prime_two, hf, by omega, fun h => by simp at h; omega⟩ (by change 2 ≤ n; omega)
     (ι := spLeviBlock n (GaloisField 2 f)) spLeviBlock_injective hδ (cons_mem_roots hδ)

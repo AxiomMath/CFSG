@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolK.Cfg
 public import CFSG.CGT.PushingUpLit.SolK.Local
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,7 +51,7 @@ theorem normalizer_Q_eq : Subgroup.normalizer (pCoreOf 2 M : Set G) = M := by
     apply S.W_ne_bot
     exact le_bot_iff.1 (hbot ▸ S.W_le_Q)
   have hloc : IsPLocal 2 (Subgroup.normalizer (pCoreOf 2 M : Set G)) :=
-    ⟨pCoreOf 2 M, hne, isPGroup_pCoreOf' M, rfl⟩
+    ⟨pCoreOf 2 M, hne, LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M, rfl⟩
   by_contra hne'
   exact S.hyp.maxLocal.2 _ (lt_of_le_of_ne hM (Ne.symm hne')) hloc
 
@@ -64,9 +66,9 @@ theorem centralizer_le_M (hchar : IsCharTwoType G)
   set K : Subgroup G := Subgroup.centralizer (B : Set G) with hK
   set K1 : Subgroup G := M ⊓ K with hK1
   set P : Subgroup G := pCoreOf 2 K with hP
-  have hB2 : IsPGroup 2 B := isPGroup_of_le (isPGroup_pCoreOf' M) hBQ
-  have hQ2 : IsPGroup 2 Q := isPGroup_pCoreOf' M
-  have hP2 : IsPGroup 2 P := isPGroup_pCoreOf' K
+  have hB2 : IsPGroup 2 B := S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hBQ
+  have hQ2 : IsPGroup 2 Q := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M
+  have hP2 : IsPGroup 2 P := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf K
   have hQK : Q ≤ K := fun q hq => Subgroup.mem_centralizer_iff.2 fun b hb => hQab b (hBQ hb) q hq
   have hQM : Q ≤ M := pCoreOf_le_self M
   have hQK1 : Q ≤ K1 := le_inf hQM hQK
@@ -100,7 +102,7 @@ theorem centralizer_le_M (hchar : IsCharTwoType G)
     have hgM : g ∈ M := by rw [← hnormM]; exact hg.2
     have hle : (P ⊔ Q) ⊓ M ≤ pCoreOf 2 K1 := by
       refine le_pCoreOf_of_normalized (fun t ht => ⟨ht.2, hTK ht.1⟩) (fun k hk z hz => ?_)
-        (isPGroup_of_le hT2 inf_le_left)
+        (S36_isPGroup_mono hT2 inf_le_left)
       exact Subgroup.mem_inf.2 ⟨hTnorm k hk z hz.1, Subgroup.mul_mem _ (Subgroup.mul_mem _ hk.1
         hz.2) (M.inv_mem hk.1)⟩
     exact hQ1.le (hle ⟨hg.1, hgM⟩)
@@ -111,7 +113,7 @@ theorem centralizer_le_M (hchar : IsCharTwoType G)
       apply hnot
       rw [heq]
       exact le_sup_left
-    obtain ⟨t, htT, htQ, htN⟩ := exists_mem_normalizer_of_lt hT2 le_sup_right hne
+    obtain ⟨t, htT, htQ, htN⟩ := sec11_exists_normalizing_of_lt hT2 le_sup_right hne
     exact htQ (hNQ ⟨htT, htN⟩)
   have hPeq : P = Q := by
     refine le_antisymm hPQ ?_
@@ -123,7 +125,7 @@ theorem centralizer_le_M (hchar : IsCharTwoType G)
   refine ⟨hPeq, ?_⟩
   intro n hn
   have hKnorm : ∀ n ∈ Subgroup.normalizer (B : Set G), ∀ k ∈ K, n * k * n⁻¹ ∈ K :=
-    fun n hn k hk => centralizer_normalized hn hk
+    fun n hn k hk => HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hn hk
   have hPn : ∀ n ∈ Subgroup.normalizer (B : Set G), ∀ p ∈ P, n * p * n⁻¹ ∈ P :=
     fun n hn p hp => pCoreOf_normalized_of_normal hKnorm hn hp
   have hnP : n ∈ Subgroup.normalizer (Q : Set G) := by

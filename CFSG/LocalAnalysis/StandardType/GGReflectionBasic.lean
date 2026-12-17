@@ -71,7 +71,7 @@ theorem GGIsReflection.eqLocus_sup_zpowers_of_inverted_three
   have hx : f * d = x := by dsimp [f]; group
   rw [← hx]
   exact (φ.toMonoidHom.eqLocus (MonoidHom.id E) ⊔ zpowers e).mul_mem
-    (mem_sup_left hf) (mem_sup_right hδ)
+    (Subgroup.mem_sup_left hf) (Subgroup.mem_sup_right hδ)
 
 
 end CFSG.StandardType

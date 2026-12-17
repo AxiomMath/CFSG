@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S8A5LA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -53,18 +56,18 @@ theorem comm_F_F₁ {f f₁ : Γ} (hf : f ∈ A ⊓ normalizer (conjSubgroup x A
 
 theorem F₁_le_normalizer_F : conjSubgroup x A ⊓ normalizer (A : Set Γ) ≤
     normalizer ((A ⊓ normalizer (conjSubgroup x A : Set Γ) : Subgroup Γ) : Set Γ) :=
-  S9.TIX.le_normalizer_of_comm' fun _ hf₁ _ hf => (P.comm_F_F₁ hf hf₁).symm
+  shift_le_normalizer_of_comm fun _ hf₁ _ hf => (P.comm_F_F₁ hf hf₁).symm
 
 theorem exists_mul_of_mem_E {e : Γ} (he : e ∈ Epair A x) :
     ∃ f ∈ A ⊓ normalizer (conjSubgroup x A : Set Γ),
       ∃ f₁ ∈ conjSubgroup x A ⊓ normalizer (A : Set Γ), e = f * f₁ :=
-  S9.TIX.exists_mul_of_mem_sup' P.F₁_le_normalizer_F he
+  exists_mul_of_sup P.F₁_le_normalizer_F he
 
 theorem comm_E {e e' : Γ} (he : e ∈ Epair A x) (he' : e' ∈ Epair A x) : e * e' = e' * e := by
   obtain ⟨f, hf, f₁, hf₁, rfl⟩ := P.exists_mul_of_mem_E he
   obtain ⟨g', hg, g₁, hg₁, rfl⟩ := P.exists_mul_of_mem_E he'
-  have h1 := S9.TIX.comm_of_sq P.hsq hf.1 hg.1
-  have h2 := S9.TIX.comm_of_sq P.hsq₁ hf₁.1 hg₁.1
+  have h1 := comm_of_sq P.hsq hf.1 hg.1
+  have h2 := comm_of_sq P.hsq₁ hf₁.1 hg₁.1
   have h3 := P.comm_F_F₁ hf hg₁
   have h4 := P.comm_F_F₁ hg hf₁
   calc f * f₁ * (g' * g₁) = (f * g') * (f₁ * g₁) := by
@@ -88,17 +91,17 @@ theorem sup_le_normalizer_E :
   refine sup_le (fun a ha => key a (P.hsq a ha) fun e he => ?_)
     (fun b hb => key b (P.hsq₁ b hb) fun e he => ?_)
   · obtain ⟨f, hf, f₁, hf₁, rfl⟩ := P.exists_mul_of_mem_E he
-    have h1 : a * f * a⁻¹ = f := by rw [S9.TIX.comm_of_sq P.hsq ha hf.1]; group
+    have h1 : a * f * a⁻¹ = f := by rw [comm_of_sq P.hsq ha hf.1]; group
     have h2 : a * f₁ * a⁻¹ = (f₁ * a * f₁⁻¹ * a⁻¹)⁻¹ * f₁ := by group
     rw [show a * (f * f₁) * a⁻¹ = (a * f * a⁻¹) * (a * f₁ * a⁻¹) by group, h1, h2]
-    exact mul_mem (mem_sup_left hf) (mul_mem (mem_sup_left (inv_mem (P.comm_mem_F hf₁ ha)))
-      (mem_sup_right hf₁))
+    exact mul_mem (Subgroup.mem_sup_left hf) (mul_mem (Subgroup.mem_sup_left (inv_mem (P.comm_mem_F hf₁ ha)))
+      (Subgroup.mem_sup_right hf₁))
   · obtain ⟨f, hf, f₁, hf₁, rfl⟩ := P.exists_mul_of_mem_E he
-    have h1 : b * f₁ * b⁻¹ = f₁ := by rw [S9.TIX.comm_of_sq P.hsq₁ hb hf₁.1]; group
+    have h1 : b * f₁ * b⁻¹ = f₁ := by rw [comm_of_sq P.hsq₁ hb hf₁.1]; group
     have h2 : b * f * b⁻¹ = (f * b * f⁻¹ * b⁻¹)⁻¹ * f := by group
     rw [show b * (f * f₁) * b⁻¹ = (b * f * b⁻¹) * (b * f₁ * b⁻¹) by group, h1, h2]
-    exact mul_mem (mul_mem (mem_sup_right (inv_mem (P.comm_mem_F₁ hf hb))) (mem_sup_left hf))
-      (mem_sup_right hf₁)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_right (inv_mem (P.comm_mem_F₁ hf hb))) (Subgroup.mem_sup_left hf))
+      (Subgroup.mem_sup_right hf₁)
 
 theorem sup_le_M : A ⊔ conjSubgroup x A ≤ M := sup_le P.hAM P.hA₁M
 

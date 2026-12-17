@@ -11,6 +11,8 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 import CFSG.Sporadic.ON
 public import CFSG.RankThree.PartTwo.Sec15.Item15Type
 public import CFSG.RankThree.PartTwo.Sec15.Y4CoreProofRead
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -62,24 +64,6 @@ theorem nonempty_img148_equiv_map {A Y X : Subgroup G} (hY : A ≤ Subgroup.norm
     (QuotientGroup.quotientMulEquivOfEq hk)).trans
     ((QuotientGroup.quotientKerEquivRange f₂).trans (MulEquiv.subgroupCongr hr₂))⟩
 
-theorem alternatingGroup_five_nonabelian :
-    ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    fun h => ?_⟩
-  have := congrArg Subtype.val h
-  revert this
-  decide
-
-theorem alternatingGroup_six_nonabelian :
-    ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    fun h => ?_⟩
-  have := congrArg Subtype.val h
-  revert this
-  decide
-
 theorem isSimpleGroup_alternatingGroup (n : ℕ) (hn : 5 ≤ n) :
     IsSimpleGroup (alternatingGroup (Fin n)) :=
   alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hn)
@@ -102,7 +86,7 @@ theorem good3_alternatingGroup_five : Good3 (alternatingGroup (Fin 5)) :=
 
 theorem good3_alternatingGroup_six : Good3 (alternatingGroup (Fin 6)) :=
   have := isSimpleGroup_alternatingGroup 6 (by norm_num)
-  good3_of_isSimpleGroup alternatingGroup_six_nonabelian (three_dvd_card_alternatingGroup 6
+  good3_of_isSimpleGroup LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian (three_dvd_card_alternatingGroup 6
     (by norm_num))
 
 theorem prodComp_of_mulEquiv_simple {X T : Type*} [Group X] [Group T] [Finite X] [Finite T]
@@ -124,7 +108,7 @@ theorem prodComp_of_isTripleCover {X S : Type*} [Group X] [Group S] [Finite X] [
   have hS := exists_ne_comm_of_isPerfect hSp
   exact ProdComp.of_isQuasisimple (isQuasisimple_of_isTripleCover hS hX ⟨hz, ⟨φ⟩⟩)
     (Sec17.Proof171Steps.oPrimeResidual_eq_top_of_isTripleCover ⟨hz, ⟨φ⟩⟩
-      (Sec17.Proof171Steps.oPrimeResidual_eq_top_of_isSimpleGroup h3))
+      (Sec21.Item222Proof.oPrimeResidual_three_eq_top h3))
 
 theorem prodComp_case7 {M : Type} [Group M] [Finite M] {X J₁ J₂ B : Subgroup M}
     (hX : Group.IsPerfect ↥X) (hsup : J₁ ⊔ J₂ = X) (hinf : J₁ ⊓ J₂ = ⊥) (hcomm : ⁅J₁, J₂⁆ = ⊥)
@@ -213,7 +197,7 @@ theorem prodComp_img148
     rcases hcases with hON | hCP | hA6A5 | hφ | hφ | ⟨h7', hφ⟩
     · have := CFSG.Sporadic.ON.fam_on_simplicity.1
       have := CFSG.Sporadic.ON.fam_on_simplicity.2.2
-      exact prodComp_of_isTripleCover hperf hON (by rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+      exact prodComp_of_isTripleCover hperf hON (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
     · obtain ⟨U, V, hU, hV, hsup, hcomm, -, hU6, hV6⟩ := hCP
       exact ProdComp.of_central hperf hsup hcomm
         (good3_alternatingGroup_six.of_isTripleCover hU6)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KEXC.A1Key
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -68,7 +69,7 @@ theorem a1_level (h : A1Pair i j) (hK : Nat.card K = 2 ^ (2 * a + 1))
     rw [hρ₁, hρ₁] at hBB
     have hB := hfA B
     have hB' := hfA B'
-    obtain ⟨h1, -⟩ := mul_inj_of_disjoint hdisj hB hB' (hφA _ hB) (hφA _ hB') hBB
+    obtain ⟨h1, -⟩ := eq_of_mul_eq_mul hdisj hB hB' (hφA _ hB) (hφA _ hB') hBB
     exact hfinj h1
   have hrange : ρ₁.range = rootSpan ReeTag.F4.tag L (parabolicRoots ReeTag.F4.tag
       (({i, j} : Finset (Fin ReeTag.F4.tag.rank)) : Set (Fin ReeTag.F4.tag.rank))) ⊓

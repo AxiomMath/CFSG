@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdCase1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -37,7 +38,7 @@ theorem normalC_case1 (hI : Inputs2519) (hsimple : IsSimpleGroup G)
   have hj2' : j ^ 2 = 1 := by rw [sq]; exact hj2
   have hi2' : i ^ 2 = 1 := by rw [sq]; exact hi2
   have hKiType : IsL2pType ↥Ki := IsL2pType.of_mulEquiv e c.type
-  have hpc : pCoreOf 2 (Subgroup.centralizer ({j} : Set G)) ≠ ⊥ := pCoreOf_centralizer_ne_bot hj1 hj2
+  have hpc : pCoreOf 2 (Subgroup.centralizer ({j} : Set G)) ≠ ⊥ := H13.L32A.pCoreOf_centralizer_ne_bot hj1 hj2
   obtain ⟨hKY, hcase⟩ := step2 hI.i32 hI.p121_3 hI.p121_5 hsimple hnonab hq hj1 hj2' hi1 hi2' hji
     hX hXe hX4
   have hcneT : CFSG.conjugate Ki t ≠ Ki := fun h => c.ne h.symm
@@ -66,9 +67,9 @@ theorem normalC_case1 (hI : Inputs2519) (hsimple : IsSimpleGroup G)
         · exact isCaseGroup_of_pat (K := Ki) (t := i) (Or.inr (Or.inl hP))
       rcases hI.p121_3 G hsimple hnonab hq _ hpc J hJc with hnorm | ⟨-, hlist⟩
       · have htJ : t ∈ Subgroup.normalizer (J : Set G) := hnorm htCj
-        have hJt : CFSG.conjugate J t = J := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr htJ
+        have hJt : CFSG.conjugate J t = J := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr htJ
         have hKitJ : CFSG.conjugate Ki t ≤ J := by
-          have := BenderBranch.conjugate_mono hKJ t
+          have := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hKJ t
           rwa [hJt] at this
         obtain ⟨e'⟩ := nonempty_conjugateEquiv Ki t
         exact hI.nonEmbed.no_pair G J Ki (CFSG.conjugate Ki t) hJq hJ2 hcase34 hKJ hKitJ c.comm
@@ -84,7 +85,7 @@ theorem normalC_case1 (hI : Inputs2519) (hsimple : IsSimpleGroup G)
         exact eq_of_isComponentIn_of_isQuasisimple hKiJ hJq
       subst hJKi
       rcases hI.p121_3 G hsimple hnonab hq _ hpc Ki hJc with hnorm | ⟨hcard, -⟩
-      · exact absurd (BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (hnorm htCj)).symm c.ne
+      · exact absurd (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hnorm htCj)).symm c.ne
       · have := normalizes_sup_of_two_orbit hcard htCj hcneT
         rwa [← c.KP_eq] at this
   ·
@@ -93,7 +94,7 @@ theorem normalC_case1 (hI : Inputs2519) (hsimple : IsSimpleGroup G)
     have hJc : J ∈ cComp (Subgroup.centralizer ({j} : Set G)) := mem_cComp_of_isComponentIn hJ
     have hJneC : CFSG.conjugate J i ≠ J := fun h => hJne h.symm
     rcases hI.p121_3 G hsimple hnonab hq _ hpc J hJc with hnorm | ⟨hcard, -⟩
-    · exact hJneC (BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (hnorm hiCj))
+    · exact hJneC (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hnorm hiCj))
     · have hN := normalizes_sup_of_two_orbit hcard hiCj hJneC
       have htY : t ∈ Subgroup.normalizer ((J ⊔ CFSG.conjugate J i : Subgroup G) : Set G) := hN htCj
       obtain ⟨z, hz⟩ := exists_lemma115Cases hI.list115 hsimple hnonab hq hj1 hj2 hJ
@@ -115,9 +116,9 @@ theorem normalC_case1 (hI : Inputs2519) (hsimple : IsSimpleGroup G)
         hinfJ hcomm hKiY hcard'
       have htKi : t ∈ Subgroup.normalizer (Ki : Set G) := by
         rw [hKiEq]
-        exact mem_normalizer_inf htY (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr
+        exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htY (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr
           hti))
-      exact c.ne (BenderBranch.conjugate_eq_iff_mem_normalizer.mpr htKi).symm
+      exact c.ne (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr htKi).symm
 
 end NormC1
 

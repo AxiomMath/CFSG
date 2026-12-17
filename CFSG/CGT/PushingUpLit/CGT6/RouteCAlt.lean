@@ -7,6 +7,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.Emb5Coinv
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEight
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCommV
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG CFSG.Quasithin CFSG.CGT.PushingUp
 section Aux
 
 variable {V : Type} [CommGroup V]
-
-theorem commV_invariant_normalizer {N : Subgroup (MulAut V)} {x : MulAut V}
-    (hx : x ∈ Subgroup.normalizer (N : Set (MulAut V))) {w : V} (hw : w ∈ commV N) :
-    x w ∈ commV N :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer hx hw
 
 end Aux
 
@@ -167,11 +163,11 @@ theorem Emb5Cfg.lift_of_alt (hNL : NatLiftStatement) (hNR : NatRecogStatement)
       exact sup_le (sup_le (le_sup_of_le_left (Subgroup.zpowers_le.mpr hdN))
         (le_sup_of_le_left hYN)) le_sup_right
     have h1 : commV G ≤ commV N ⊔ commV (Subgroup.zpowers t) :=
-      (commV_mono hGle).trans (commV_sup_le N (Subgroup.zpowers t))
+      (GroupTheory.commV_mono_g7m hGle).trans (Quasithin.commV_sup_le151c N (Subgroup.zpowers t))
     rw [cfg.comm, top_le_iff] at h1
     have hzt : Subgroup.zpowers t ≤ G := Subgroup.zpowers_le.mpr htG
-    exact eq_top_of_sup_commV_eq_top hV (isPGroup_zpowers_of_sq ht2)
-      (fun x hx w' hw' => commV_invariant_normalizer
+    exact eq_top_of_sup_commV_eq_top hV (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2)
+      (fun x hx w' hw' => LRed4.commV_invariant_of_normalizer
         (le_normalizer_conjClosure (Y := Y) (hzt hx)) hw') h1
   have hnat' : IsNatSectionWith (altAct (2 * a + 1)) θ (commV N) ⊥ := by
     rw [hcommN, ← horb]
@@ -188,11 +184,11 @@ theorem Emb5Cfg.lift_of_alt (hNL : NatLiftStatement) (hNR : NatRecogStatement)
   have hθy : θ ⟨y, hyN⟩ = (⟨py, h3.mem_alternatingGroup⟩ : ↥(alternatingGroup (Fin (2 * a + 1)))) :=
     Subtype.ext hψy
   have hYmap : (Y.subgroupOf N).map θ.toMonoidHom =
-      altStabilizer (2 * a + 1) (Finset.univ \ py.support) := by
+      altStabilizer (2 * a + 1) (Finset.univ \ py.supportFinset) := by
     rw [hYsub, MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom, hθy,
       altStabilizer_eq_zpowers_of_isThreeCycle (π := ⟨py, h3.mem_alternatingGroup⟩) h3]
-  have hF : (Finset.univ \ py.support).card = (2 * a + 1) - (2 * 1 + 1) := by
-    rw [Finset.card_univ_sdiff, h3.card_support, Fintype.card_fin]
+  have hF : (Finset.univ \ py.supportFinset).card = (2 * a + 1) - (2 * 1 + 1) := by
+    rw [Finset.card_univ_sdiff, h3.card_supportFinset, Fintype.card_fin]
   obtain ⟨hX, harr⟩ := hNL V hV N Y a 1 ha le_rfl (by omega) θ hnat' _ hF hYN hYmap
   have hNn : ((N.subgroupOf G)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNG).2 le_normalizer_conjClosure

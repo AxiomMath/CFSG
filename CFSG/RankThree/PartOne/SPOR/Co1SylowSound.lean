@@ -32,7 +32,7 @@ theorem gtOK_valid {G : Array (Array ℕ)} {T : GTree} (h : gtOK G T = true) :
   unfold gtOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, hall⟩, -⟩, -⟩ := h
-  have hpt := CFSG.Sporadic.Th.allIn_eq_true.1 hall
+  have hpt := KS.PK.mth_allIn_iff.1 hall
   intro i hi
   have hp := hpt i (Nat.zero_le _) hi
   simp only [gtPointOK, Bool.and_eq_true] at hp
@@ -97,7 +97,7 @@ theorem co1Sylow_sound [Finite A] (hι : Function.Injective ι) {baseG : List GL
         (CFSG.Sporadic.Co1.Module.TwoB.validRows_mulRows hGv (hvalid i hi')) hc
     have hc0 := hcomm1 0 (by simp [hGs])
     have hc1 := hcomm1 1 (by simp [hGs])
-    have hpt := CFSG.Sporadic.Th.allIn_eq_true.1 hcen i (Nat.zero_le _) hi'
+    have hpt := KS.PK.mth_allIn_iff.1 hcen i (Nat.zero_le _) hi'
     simp only [co1SylowCentreOK, Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff,
       List.any_eq_true, List.mem_range, beq_iff_eq] at hpt
     rcases hpt with hne | ⟨k, hk, hk'⟩

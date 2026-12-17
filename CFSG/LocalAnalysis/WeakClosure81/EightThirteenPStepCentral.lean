@@ -12,12 +12,6 @@ open CFSG.Open Subgroup
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-private theorem wc813pscen_commute_of_sq_one {G : Type*} [Group G] {u v : G}
-    (hu : u * u = 1) (hv : v * v = 1) (huv : (u * v) * (u * v) = 1) : u * v = v * u := by
-  calc u * v = (u * v)⁻¹ := eq_inv_of_mul_eq_one_right huv
-    _ = v⁻¹ * u⁻¹ := mul_inv_rev u v
-    _ = v * u := by rw [inv_eq_of_mul_eq_one_right hv, inv_eq_of_mul_eq_one_right hu]
-
 private theorem wc813pscen_pairwise_commute {G : Type*} [Group G] {u : G}
     (h : ∀ w : G, Commute u (w * u * w⁻¹)) :
     (Group.conjugatesOfSet ({u} : Set G)).Pairwise Commute := by
@@ -71,7 +65,7 @@ theorem central_of_commuting_conjugates {J : Subgroup Q}
     have hv2 : (π w * u * (π w)⁻¹) * (π w * u * (π w)⁻¹) = 1 := by
       have hconj := congrArg (fun t => π w * t * (π w)⁻¹) hu2
       simpa [mul_assoc] using hconj
-    exact wc813pscen_commute_of_sq_one hu2 hv2 hsq
+    exact Monster.GMS.mul_comm_of_mul_self_eq_one hu2 hv2 hsq
   have hkey' : ∀ c : ↥J ⧸ Subgroup.center ↥J, Commute u (c * u * c⁻¹) := by
     intro c
     obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥J) c

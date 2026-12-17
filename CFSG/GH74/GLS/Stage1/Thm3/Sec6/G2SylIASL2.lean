@@ -3,6 +3,8 @@ module
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -61,14 +63,6 @@ theorem natCard_mod_two_of_two_ne_zero (h2 : (2 : F) ≠ 0) : Nat.card F % 2 = 1
     rwa [h, Nat.cast_ofNat] at this
   rw [Nat.card_eq_fintype_card]
   exact FiniteField.odd_card_of_char_ne_two hne
-
-theorem natCard_sl2 : Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  let := Fintype.ofFinite F
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
 
 end Card
 
@@ -141,10 +135,6 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem isPGroup_zpowers_two {a : G} {k : ℕ} (h : a ^ (2 ^ k) = 1) :
-    IsPGroup 2 (zpowers a) :=
-  IsPGroup.of_card_dvd_pow (n := k) (by rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one h)
-
 theorem isPGroup_sup_zpowers {I J : G} (hI : I ^ 4 = 1) (hJ : J ^ 4 = 1)
     (hJI : J * I * J⁻¹ = I⁻¹) : IsPGroup 2 (zpowers I ⊔ zpowers J : Subgroup G) := by
   have h1 : J * I⁻¹ * J⁻¹ = I := by
@@ -213,8 +203,8 @@ theorem sl2_sylow_card {F : Type*} [Field F] [Finite F] (h2 : (2 : F) ≠ 0)
       2 ^ ((Nat.card F ^ 2 - 1).factorization 2) := by
   have hq : 1 < Nat.card F := Finite.one_lt_card
   have hq2 : 1 < Nat.card F ^ 2 := Nat.one_lt_pow two_ne_zero hq
-  rw [Sylow.card_eq_multiplicity, natCard_sl2, Nat.factorization_mul (by omega) (by omega),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd, zero_add]
+  rw [Sylow.card_eq_multiplicity, card_specialLinear_two, Nat.factorization_mul (by omega) (by omega),
+    add_apply, Nat.factorization_eq_zero_of_not_dvd, zero_add]
   have := natCard_mod_two_of_two_ne_zero h2
   omega
 

@@ -37,8 +37,8 @@ theorem tab_ok : tabOK CFSG.KD.KDF.F CFSG.KD.KDT.T = true :=
 
 theorem data_ok : dataOK CFSG.KD.KDF.F CFSG.KD.KDT.T CFSG.KD.KDF.KT CFSG.KD.KDF.TH CFSG.KD.KDF.OCT
     CFSG.KD.KDF.DU1 = true :=
-  andB_true CFSG.KD.KDF.th_ok (andB_true CFSG.KD.KDF.oct_ok (andB_true CFSG.KD.KDF.du1_ok
-    (andB_true CFSG.KD.KDF.keys_ok (andB_true CFSG.KD.KDF.keyPlanes_ok (andB_true CFSG.KD.KDF.fix_ok
+  CFSG.KC.KDense.andB_true CFSG.KD.KDF.th_ok (CFSG.KC.KDense.andB_true CFSG.KD.KDF.oct_ok (CFSG.KC.KDense.andB_true CFSG.KD.KDF.du1_ok
+    (CFSG.KC.KDense.andB_true CFSG.KD.KDF.keys_ok (CFSG.KC.KDense.andB_true CFSG.KD.KDF.keyPlanes_ok (CFSG.KC.KDense.andB_true CFSG.KD.KDF.fix_ok
       tab_ok)))))
 
 end CertificateChecks.KernelKDense

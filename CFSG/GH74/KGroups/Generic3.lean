@@ -1,34 +1,11 @@
 module
 
 public import CFSG.GH74.KGroups.Generic2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.GH74.KGroups
-
-theorem exists_unique_ne_one_of_card_two {G : Type*} [Group G] (Z : Subgroup G)
-    (h : Nat.card Z = 2) : ∃ z0 ∈ Z, z0 ≠ 1 ∧ ∀ z ∈ Z, z = 1 ∨ z = z0 := by
-  obtain ⟨x, y, hxy, hs⟩ := Nat.card_eq_two_iff.1 h
-  have h1 : (1 : Z) ∈ ({x, y} : Set Z) := by rw [hs]; trivial
-  have hall : ∀ w : Z, w = x ∨ w = y := fun w => by
-    have : w ∈ ({x, y} : Set Z) := by rw [hs]; trivial
-    simpa using this
-  rcases h1 with h1 | h1
-  · refine ⟨(y : G), y.2, fun h => hxy ?_, fun z hz => ?_⟩
-    · apply Subtype.ext
-      rw [← h1, h]
-      rfl
-    · rcases hall ⟨z, hz⟩ with h | h
-      · left; rw [← h1] at h; simpa using congrArg Subtype.val h
-      · right; exact congrArg Subtype.val h
-  · simp only [Set.mem_singleton_iff] at h1
-    refine ⟨(x : G), x.2, fun h => hxy ?_, fun z hz => ?_⟩
-    · apply Subtype.ext
-      rw [← h1, h]
-      rfl
-    · rcases hall ⟨z, hz⟩ with h | h
-      · right; exact congrArg Subtype.val h
-      · left; rw [← h1] at h; simpa using congrArg Subtype.val h
 
 theorem sq_eq_one_of_card_two {G : Type*} [Group G] (Z : Subgroup G) (h : Nat.card Z = 2)
     (z : G) (hz : z ∈ Z) : z ^ 2 = 1 := by
@@ -58,7 +35,7 @@ theorem elementary_of_transitive {K : Type*} [Group K] (A Z : Subgroup K)
     (hsq : ∀ a ∈ A, a ^ 2 ∈ Z) (s : K) (htrans : ∀ x ∈ A, x ∉ Z → ∀ y ∈ A, y ∉ Z →
       ∃ k : ℕ, ∃ z ∈ Z, s ^ k * x * (s ^ k)⁻¹ = y * z) :
     ∀ a ∈ A, a ^ 2 = 1 ∧ ∀ b ∈ A, a * b = b * a := by
-  obtain ⟨z0, hz0Z, hz01, hZe⟩ := exists_unique_ne_one_of_card_two Z hZ2
+  obtain ⟨z0, hz0Z, hz01, hZe⟩ := exists_pair_of_card_two Z hZ2
   have hz0sq : z0 ^ 2 = 1 := sq_eq_one_of_card_two Z hZ2 z0 hz0Z
   have hZsq : ∀ z ∈ Z, z ^ 2 = 1 := fun z hz => sq_eq_one_of_card_two Z hZ2 z hz
   have hz0c : ∀ g : K, g * z0 = z0 * g := hZc z0 hz0Z
@@ -80,7 +57,7 @@ theorem elementary_of_transitive {K : Type*} [Group K] (A Z : Subgroup K)
         _ = y * y * (z * z) := by rw [hzc]; group
         _ = y ^ 2 := by rw [← pow_two z, hz2, mul_one, pow_two]
     rw [← h1, hk, h2]
-  obtain ⟨a0, ha0A, ha0L⟩ := exists_mem_notMem_list A [1, z0] (by simp; omega)
+  obtain ⟨a0, ha0A, ha0L⟩ := exists_not_mem_of_length_lt A [1, z0] (by simp; omega)
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at ha0L
   have ha0Z : a0 ∉ Z := hnotZ a0 ha0L.1 ha0L.2
   obtain ⟨c, hcZ, hc⟩ : ∃ c ∈ Z, ∀ x ∈ A, x ∉ Z → x ^ 2 = c :=
@@ -115,9 +92,9 @@ theorem elementary_of_transitive {K : Type*} [Group K] (A Z : Subgroup K)
       · apply h3
         have : y = x⁻¹ * z0 := by rw [← h]; group
         rw [this, hinv x hx hxZ, mul_assoc, ← pow_two, hz0sq, mul_one]
-    obtain ⟨b, hbA, hbL⟩ := exists_mem_notMem_list A [1, z0, a0, a0 * z0] (by simp; omega)
+    obtain ⟨b, hbA, hbL⟩ := exists_not_mem_of_length_lt A [1, z0, a0, a0 * z0] (by simp; omega)
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hbL
-    obtain ⟨d, hdA, hdL⟩ := exists_mem_notMem_list A
+    obtain ⟨d, hdA, hdL⟩ := exists_not_mem_of_length_lt A
       [1, z0, a0, a0 * z0, b, b * z0, a0 * b, a0 * b * z0] (by simp; omega)
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hdL
     have hbZ : b ∉ Z := hnotZ b hbL.1 hbL.2.1
@@ -145,28 +122,6 @@ theorem elementary_of_transitive {K : Type*} [Group K] (A Z : Subgroup K)
     rw [e1, e2, e3, hz0c b] at hid
     rw [mul_inv_cancel_right] at hid
     exact hz01 (by simpa using hid)
-
-theorem card_comap_of_surjective {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) (B : Subgroup H) :
-    Nat.card (B.comap f) = Nat.card B * Nat.card f.ker := by
-  let g : B.comap f →* H := f.comp (B.comap f).subtype
-  have hrange : g.range = B := by
-    ext y
-    simp only [MonoidHom.mem_range, g, MonoidHom.comp_apply, Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact x.2
-    · intro hy
-      obtain ⟨k, rfl⟩ := hf y
-      exact ⟨⟨k, hy⟩, rfl⟩
-  have hker : Nat.card g.ker = Nat.card f.ker := by
-    refine Nat.card_congr ⟨fun x => ⟨x.1.1, x.2⟩, fun x => ⟨⟨x.1, ?_⟩, x.2⟩, fun x => rfl,
-      fun x => rfl⟩
-    rw [Subgroup.mem_comap, x.2]
-    exact B.one_mem
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv, hrange, hker] at h
-  exact h
 
 theorem card_subtype_mem {G : Type*} [Group G] (S : Subgroup G) (q : G → Prop) :
     Nat.card {g : G // g ∈ S ∧ q g} = Nat.card {g : S // q g} :=

@@ -91,18 +91,6 @@ theorem normZ_eq_zero_of_pAct {lam : ZMod 5} (hlam : lam = 2 ∨ lam = 3)
 
 variable {τ : Tag} {p : ℕ}
 
-theorem pReflect_add (i : Fin τ.rank) (b b' : Fin τ.rank → ZMod p) :
-    pReflect i (b + b') = pReflect i b + pReflect i b' := by
-  funext j
-  simp only [pReflect, Pi.add_apply]
-  ring
-
-theorem pReflect_smul (i : Fin τ.rank) (c : ZMod p) (b : Fin τ.rank → ZMod p) :
-    pReflect i (c • b) = c • pReflect i b := by
-  funext j
-  simp only [pReflect, Pi.smul_apply, smul_eq_mul]
-  ring
-
 theorem pReflect_pReflect (i : Fin τ.rank) (b : Fin τ.rank → ZMod p) :
     pReflect i (pReflect i b) = b := by
   funext j
@@ -113,22 +101,6 @@ theorem pReflect_pReflect (i : Fin τ.rank) (b : Fin τ.rank → ZMod p) :
 theorem pAct_append (ω ω' : List (Fin τ.rank)) (b : Fin τ.rank → ZMod p) :
     pAct (ω ++ ω') b = pAct ω (pAct ω' b) := by
   simp only [pAct, List.foldr_append]
-
-theorem pAct_add (ω : List (Fin τ.rank)) (b b' : Fin τ.rank → ZMod p) :
-    pAct ω (b + b') = pAct ω b + pAct ω b' := by
-  induction ω with
-  | nil => rfl
-  | cons i ω ih =>
-    change pReflect i (pAct ω (b + b')) = pReflect i (pAct ω b) + pReflect i (pAct ω b')
-    rw [ih, pReflect_add]
-
-theorem pAct_smul (ω : List (Fin τ.rank)) (c : ZMod p) (b : Fin τ.rank → ZMod p) :
-    pAct ω (c • b) = c • pAct ω b := by
-  induction ω with
-  | nil => rfl
-  | cons i ω ih =>
-    change pReflect i (pAct ω (c • b)) = c • pReflect i (pAct ω b)
-    rw [ih, pReflect_smul]
 
 theorem pAct_reverse_pAct (ω : List (Fin τ.rank)) (b : Fin τ.rank → ZMod p) :
     pAct ω.reverse (pAct ω b) = b := by

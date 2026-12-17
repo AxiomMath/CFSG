@@ -11,12 +11,9 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem subgroupOf_pCoreOf (K : Subgroup G) : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := by
-  exact Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
-
 theorem mk_eq_one_iff {K : Subgroup G} (k : ↥K) :
     (k : ↥K ⧸ CFSG.pCore 2 ↥K) = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
-  rw [QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf, Subgroup.mem_subgroupOf]
+  rw [QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
 
 theorem le_pCoreOf_of_commutator_le {K X : Subgroup G}
     (hc : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥) (hXK : X ≤ K)

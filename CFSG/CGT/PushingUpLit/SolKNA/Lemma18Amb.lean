@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.Lemma18
 public import CFSG.CGT.PushingUpLit.SolKNA.Prop18Sz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,8 +16,7 @@ namespace CFSG.CGT.PushingUpLit.SolKNA
 set_option linter.unusedSectionVars false
 
 open CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.GH74.Uniqueness.Bender
-open CFSG.RankThree.GF2n (conjSubgroup_mul card_conjSubgroup isTI_conjSubgroup
-  conjSubgroup_eq_self_iff)
+open CFSG.RankThree.GF2n (conjSubgroup_mul isTI_conjSubgroup)
 open CFSG.RankThree.GF2n.Tim77 (mem_normalizer_of_commute_of_isTI conjSubgroup_eq_of_inf_ne_bot)
 open scoped MatrixGroups
 
@@ -39,7 +42,7 @@ theorem conjSubgroup_eq_of_isTIIn [Finite G] {Z R : Subgroup G} (h : IsTIIn Z R)
   · have hle : R ≤ conjSubgroup z R := calc
       R = R ⊓ conjSubgroup z R := h'.symm
       _ ≤ conjSubgroup z R := inf_le_right
-    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [CFSG.RankThree.GF2n.card_conjSubgroup])).symm
+    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup])).symm
 
 theorem isTIIn_conj {Z R : Subgroup G} (h : IsTIIn Z R) {g : G} (hg : g ∈ Z) :
     IsTIIn Z (conjSubgroup g R) := by
@@ -61,7 +64,7 @@ theorem isTIIn_conj {Z R : Subgroup G} (h : IsTIIn Z R) {g : G} (hg : g ∈ Z) :
 theorem mem_normalizer_of_commute_of_isTIIn [Finite G] {Z R : Subgroup G} (h : IsTIIn Z R)
     {c x : G} (hc : c ∈ Z) (hx : x ∈ R) (hx1 : x ≠ 1) (hcx : c * x = x * c) :
     c ∈ Subgroup.normalizer (R : Set G) := by
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   refine conjSubgroup_eq_of_isTIIn h hc fun hbot => hx1 ?_
   have hmem : x ∈ R ⊓ conjSubgroup c R := by
     refine Subgroup.mem_inf.mpr ⟨hx, ?_⟩
@@ -103,10 +106,6 @@ theorem isTI_subgroupOf_of_isTIIn {T Z : Subgroup G} (Y : Subgroup G) (hYZ : Y �
         rw [h]
         exact h1
       exact (Subgroup.mem_inf.mp this).2
-
-theorem card_subgroupOf_of_le {A Y : Subgroup G} (h : A ≤ Y) :
-    Nat.card (A.subgroupOf Y) = Nat.card A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 end Transport
 
@@ -184,8 +183,8 @@ theorem prop18Setup_of_ambient {R : Subgroup G} {g : G} {Z : Subgroup G} (hgZ : 
   have hN2 : ∀ x ∈ N, x * x = 1 := by
     intro x hx
     rw [hN] at hx
-    obtain ⟨c, hc, t, ht, rfl⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup
-      (CFSG.RankThree.GF2n.le_normalizer_of_comm (X := T) (N := C)
+    obtain ⟨c, hc, t, ht, rfl⟩ := exists_mul_of_sup
+      (shift_le_normalizer_of_comm (A := T) (B := C)
         fun t ht c hc => (hCT' c hc t ht).symm) hx
     have h1 := hC2 c hc
     have h2 := hT2 t ht
@@ -220,8 +219,8 @@ theorem prop18Setup_of_ambient {R : Subgroup G} {g : G} {Z : Subgroup G} (hgZ : 
     rw [hyb] at hne'
     have := conjSubgroup_eq_of_inf_ne_botIn hTI (hYZ x.2) (Z.mul_mem (hYZ y.2) hgZ) hne'
     rw [hyb, this]
-  · rw [card_subgroupOf_of_le hRbY, card_subgroupOf_of_le hRY, hRb,
-      CFSG.RankThree.GF2n.card_conjSubgroup]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hRbY, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hRY, hRb,
+      RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   · rw [hCL]
     ext x
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_subgroupOf,
@@ -248,7 +247,7 @@ theorem prop18Setup_of_ambient {R : Subgroup G} {g : G} {Z : Subgroup G} (hgZ : 
   · intro x hx y hy
     exact Subgroup.mem_subgroupOf.mpr
       (hΦb₂ _ (Subgroup.mem_subgroupOf.mp hx) _ (Subgroup.mem_subgroupOf.mp hy))
-  · rw [card_subgroupOf_of_le hTY, card_subgroupOf_of_le hCY]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hTY, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hCY]
     exact (Nat.card_congr e.toEquiv).symm
   · intro hbot
     apply hT0
@@ -304,9 +303,9 @@ theorem relIndex_subgroupOf_of_le {A B Y : Subgroup G} (hA : A ≤ B) (hB : B �
   have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
   have hle : A.subgroupOf Y ≤ B.subgroupOf Y := fun x hx =>
     Subgroup.mem_subgroupOf.mpr (hA (Subgroup.mem_subgroupOf.mp hx))
-  rw [inf_of_le_left hle, card_subgroupOf_of_le (hA.trans hB)] at h1
+  rw [inf_of_le_left hle, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (hA.trans hB)] at h1
   rw [inf_of_le_left hA] at h2
-  rw [card_subgroupOf_of_le hB] at h1
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hB] at h1
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans h2.symm)
 
 theorem lemma18_abelian_eq
@@ -334,7 +333,7 @@ theorem lemma18_abelian_eq
   have hTRb : T ≤ conjSubgroup g R := hT ▸ inf_le_left
   have hrel : (C.subgroupOf (R ⊔ conjSubgroup g R)).relIndex (R.subgroupOf (R ⊔ conjSubgroup g R))
       = Nat.card (T.subgroupOf (R ⊔ conjSubgroup g R)) := by
-    rw [relIndex_subgroupOf_of_le hCR' le_sup_left, card_subgroupOf_of_le (hTRb.trans le_sup_right)]
+    rw [relIndex_subgroupOf_of_le hCR' le_sup_left, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (hTRb.trans le_sup_right)]
     exact he
   intro a ha b hb
   have := S.abelian_of_models hCen hU

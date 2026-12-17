@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCyclicSemiregularPrime
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCyclicSemiregularPairs
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureInvertedOddFixedSet
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,7 +44,7 @@ theorem proper_pair_torus_prime_fixed_set
     exact (Nat.not_even_iff_odd.mpr hXodd) (even_iff_two_dvd.mpr hpX)
   have htorder : orderOf t = 2 :=
     order_two_of_mem_pointClass h.local_datum.distinguished_order ht.1
-  have htt : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two htorder
+  have htt : t * t = 1 := mul_self_of_orderOf_eq_two htorder
   have hAab : A ≤ rightCosetStabilizer H (rightCosetMk H 1) ⊓ rightCosetStabilizer H beta :=
     (Subgroup.zpowers_le).mpr (hXB hxX)
   have hAodd : Odd (Nat.card A) := by
@@ -52,7 +54,7 @@ theorem proper_pair_torus_prime_fixed_set
   have hAt : ⁅A, Subgroup.zpowers t⁆ ≠ ⊥ := by
     intro h0
     have hxt : x ∈ Subgroup.centralizer ({t} : Set G) :=
-      (commutator_zpowers_eq_bot_iff A t).mp h0 (Subgroup.mem_zpowers x)
+      (zjr_commutator_zpowers_eq_bot_iff A t).mp h0 (Subgroup.mem_zpowers x)
     have hxx : x⁻¹ = x := by
       have hconj := hinv x hxX
       change t⁻¹ * x * t = x⁻¹ at hconj

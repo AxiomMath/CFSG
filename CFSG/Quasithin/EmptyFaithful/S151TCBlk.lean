@@ -58,13 +58,13 @@ theorem exists_block_data_of_asc129_of_charTwo (h129 : ASC129Statement G) {M R H
         refine ⟨n, hn, ?_⟩
         have := IsLin2Type.map_equiv hlin c
         rwa [hBL] at this
-      · exact absurd (C2Six.natCard_pCore_quotient_of_isAltType_three h3) hi
+      · exact absurd (H13.Sec77.card_quot_of_isAltType_three h3) hi
       · right
-        have := L238.IsAltType.map_equiv h5 c
+        have := AppCS2.isAltType_map_equiv h5 c
         rwa [hBL] at this
     · have h1 := isBorelOfBlock_map_conj hBor ρ⁻¹
       have h2 : (Lb i ⊓ (Y ⊓ H)).map (MulAut.conj ρ⁻¹).toMonoidHom = L ⊓ H := by
-        rw [← hc, map_equiv_inf, map_equiv_inf, hBL, hYc', hHc]
+        rw [← hc, Literature.GL52.map_inf_equiv, Literature.GL52.map_inf_equiv, hBL, hYc', hHc]
         ext x
         exact ⟨fun hx => ⟨hx.1, hx.2.2⟩, fun hx => ⟨hx.1, hLY hx.1, hx.2⟩⟩
       rw [← hc] at h1

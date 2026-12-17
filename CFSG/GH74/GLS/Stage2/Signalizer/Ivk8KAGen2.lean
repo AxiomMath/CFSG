@@ -59,7 +59,7 @@ theorem ka_all_of_torus_fix_comm (hinj : Function.Injective (MulAut.conj : Y →
   have hX0p : IsPGroup p ↥(kaInner P) := kaInner_isPGroup hinj hPp
   have hX0C : kaInner P ≤ fixSub α := kaInner_le_fixSub hinj hcomm
   have hX0R : kaInner P ≤ R₀ := fun x hx =>
-    hodd x (hX0C hx) (ka_odd_of_mem_pGroup hp hp2 hX0p hx)
+    hodd x (hX0C hx) (odd_orderOf_of_isPGroup hp hp2 hX0p hx)
   have hX0c : ∀ x ∈ kaInner P, ∀ l ∈ L, x * l = l * x :=
     ka_centralizes_of_perfect L (kaInner P) hLperf (fun l hl => mem_normalizer_kaInner (hLN l hl))
       (fun x hx => hLn x (hX0R hx)) hX0p (hLp p hp hp2)

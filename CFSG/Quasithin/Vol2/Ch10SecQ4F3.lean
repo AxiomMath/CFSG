@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ4F2
 public import CFSG.Quasithin.Background.G64Linear
 public import CFSG.Quasithin.Background.G64Statement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -22,7 +24,7 @@ theorem exists_proper_of_fix_three [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1)
   have hGK : ∀ g ∈ G, ∀ k ∈ K, g⁻¹ * k * g ∈ K := fun g hg k hk =>
     (Subgroup.mem_normalizer_iff''.mp (le_normalizer_conjClosure _ G hg) k).mp hk
   have hC : ∀ g ∈ G, ∀ c ∈ C, g c ∈ C := fun g hg _ hc =>
-    apply_mem_fixV_of_normalizes (hGK g hg) hc
+    Setup.X1.Tight.fixV_stable (hGK g hg) hc
   have haK : a ∈ K := le_conjClosure _ G (Subgroup.mem_zpowers a)
   have hCtop : C ≠ ⊤ := by
     intro h
@@ -80,7 +82,7 @@ theorem exists_proper_of_fix_three [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1)
       refine conjClosure_le fun h hh z hz => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
       rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
-      rcases zpow_eq_one_or_eq' h61.sq_eq_one k with hk | hk
+      rcases zpow_sq_eq h61.sq_eq_one k with hk | hk
       · rw [hk, mul_one, mul_inv_cancel, MulAut.one_apply]
       · rw [hk]
         have hmem := hall _ (G.mul_mem (G.mul_mem hh h61.mem) (G.inv_mem hh))

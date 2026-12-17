@@ -62,8 +62,8 @@ theorem c24_setup (hs : Hyp23 Ω K K' z) {W : Subgroup G} (hW : W ∈ WSet Ω) (
     T7C.exists_orderOf_four_mem_inf hΩ hW hWS hK hR hRS hz
   obtain ⟨x₂, hx₂, o₂⟩ :=
     T7C.exists_orderOf_four_mem_inf hΩ hW hWS hK' hR' hR'S hz'
-  have s₁ : x₁ * x₁ = z := Q3.PhilipHall.Frame.TwinPerp.sq_eq_of_orderOf_four hz hx₁.1 o₁
-  have s₂ : x₂ * x₂ = z := Q3.PhilipHall.Frame.TwinPerp.sq_eq_of_orderOf_four hz' hx₂.1 o₂
+  have s₁ : x₁ * x₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hx₁.1 o₁
+  have s₂ : x₂ * x₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' hx₂.1 o₂
   have hc : x₁ * x₂ = x₂ * x₁ := hWab x₁ hx₁.2 x₂ hx₂.2
   have hx₁₂ : x₁ ∈ K ⊓ W := ⟨hx₁.1, hx₁.2⟩
   have hx₂₂ : x₂ ∈ K' ⊓ W := ⟨hx₂.1, hx₂.2⟩

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma102
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsSetup
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Bridge
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Setup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -20,33 +23,19 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ}
 theorem sstar_triple {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStarMax p B x L) :
     IsSTriple p B x L := h.1.1.1
 
-theorem sstar_norm {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStarMax p B x L) :
-    B ≤ Subgroup.normalizer (L : Set G) := h.1.2.2
-
 theorem sstar_s0 {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStarMax p B x L) :
     IsS0 p B x L := h.1.1
-
-theorem sstar_cyc {B : Subgroup G} {x : G} {L : Subgroup G} (h : IsSStarMax p B x L) :
-    CycModSylow p L := h.2
 
 omit [Finite G] in
 theorem centMod_zpowers_of_le {x g : G} {L : Subgroup G} (hL : L ≤ cx x) (hg : g ∈ Subgroup.zpowers x) :
     CentMod p L g := by
-  refine centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun l hl => ?_)
+  refine Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun l hl => ?_)
   have hx : x ∈ Subgroup.centralizer (L : Set G) :=
     Subgroup.mem_centralizer_iff.2 fun l hl =>
       Subgroup.mem_centralizer_singleton_iff.1 (hL hl)
   have hz : Subgroup.zpowers x ≤ Subgroup.centralizer (L : Set G) :=
     Subgroup.zpowers_le.2 hx
   exact Subgroup.mem_centralizer_iff.1 (hz hg) l hl
-
-omit [Finite G] in
-theorem inducesInnerMod_of_centMod {L : Subgroup G} {g : G} (h : CentMod p L g) :
-    InducesInnerMod p L g := by
-  refine ⟨1, Subgroup.one_mem _, fun y hy => ?_⟩
-  have hg : g⁻¹ ∈ centModSubgroup p L := (centModSubgroup p L).inv_mem (centMod_iff.1 h)
-  have := hg.2 y⁻¹ (L.inv_mem hy)
-  simpa [commutatorElement_def, mul_assoc] using this
 
 omit [Finite G] in
 theorem dgrp_eq_sup (b x : G) : Dgrp b x = Subgroup.zpowers b ⊔ Subgroup.zpowers x := by
@@ -63,7 +52,7 @@ theorem sstar_layer (hc : S10Ctx G p) {B : Subgroup G} {x : G} {L : Subgroup G} 
   have hLc : GLAPComponent p (cx x) L := hS.2.2
   have hxp : x ^ p = 1 := hS.1.1.2 x hxB
   have hxL : x ∈ centModSubgroup p L := by
-    refine centMod_iff.1 (centMod_of_mem_centralizer ?_)
+    refine centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ?_)
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact Subgroup.mem_centralizer_singleton_iff.1 (hLc.1 hl)
@@ -73,7 +62,7 @@ theorem sstar_layer (hc : S10Ctx G p) {B : Subgroup G} {x : G} {L : Subgroup G} 
     · exact hJL ▸ le_rfl
     exfalso
     have hJCm : J ≤ centModSubgroup p L := le_centModSubgroup_of_ne hp hJ hLc hJL
-    obtain ⟨w, hwJ, hwp, k, hkJ, hkw⟩ := exists_pow_eq_one_noncomm_of_component hp hp2 hJ
+    obtain ⟨w, hwJ, hwp, k, hkJ, hkw⟩ := exists_pow_eq_one_noncomm hp hp2 hJ
     have hkx : Commute k x := Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hkJ)
     have hwx : w * x = x * w := Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hwJ)
     have hwnx : w ∉ Subgroup.zpowers x := by
@@ -85,7 +74,7 @@ theorem sstar_layer (hc : S10Ctx G p) {B : Subgroup G} {x : G} {L : Subgroup G} 
       sup_le (Subgroup.zpowers_le.2 (hJCm hwJ)) (Subgroup.zpowers_le.2 hxL)
     have hcycS : IsCyclic (Subgroup.zpowers w ⊔ Subgroup.zpowers x : Subgroup G) :=
       h.2 (Subgroup.zpowers w ⊔ Subgroup.zpowers x)
-        (fun g hg => centMod_iff.2 (hle hg)) (isPGroup_of_isElemAbelian hE)
+        (fun g hg => centMod_iff.2 (hle hg)) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
     have hdiv : Nat.card (Subgroup.zpowers w ⊔ Subgroup.zpowers x : Subgroup G) ≤ p :=
       card_le_of_isCyclic_of_pow hp hcycS (fun d hd => hE.2 d hd)
     rw [hcard] at hdiv
@@ -98,7 +87,7 @@ theorem card_Dgrp {B : Subgroup G} {b x : G} (hB : IsElemAbelian p B) (hp : p.Pr
     Dgrp b x ≤ B ∧ IsElemAbelian p (Dgrp b x) ∧ Nat.card (Dgrp b x) = p ^ 2 := by
   have hbp : b ^ p = 1 := hB.2 b hbB
   have hxp : x ^ p = 1 := hB.2 x hxB
-  have hcomm : b * x = x * b := isElemAbelian_commute hB hbB hxB
+  have hcomm : b * x = x * b := RankThreeUC.S15.tiPair_comm hB hbB hxB
   obtain ⟨hE, hc⟩ := Prop53.isElemAbelian_card_sup_zpowers hp hcomm hbp hxp hx1 hbx
   rw [dgrp_eq_sup]
   exact ⟨sup_le (Subgroup.zpowers_le.2 hbB) (Subgroup.zpowers_le.2 hxB), hE, hc⟩
@@ -141,7 +130,7 @@ theorem exists_nid (hc : S10Ctx G p) (hin : AutCalcAt G p) (hnot : ¬ Alt1 G p) 
   have hch : IsChevSimple 2 (PSimple p L) := hc.stage8.1 B x L hstar
   have hq : CFSG.Open.IsQuasisimple ↥L := (hc.stage9.1 B x L hstar).1
   have hL := (sstar_triple hstar).2.2
-  have hN := sstar_norm hstar
+  have hN := IsSStarMax.normalizes hstar
   have hall : ∀ a ∈ B, InnDiagOn p (Subgroup.zpowers a) L := fun a ha => by
     by_contra hn
     exact hcon a ha ⟨hN ha, hn⟩
@@ -209,7 +198,7 @@ private theorem setup_exists_D {p : ℕ} (hp : p.Prime) {E : Subgroup G} {x : G}
   have hd2p : d2 ^ p = 1 := hE.2 d2 hd2E
   have hd2d1 : d2 ∉ Subgroup.zpowers d1 := fun h => hd2H (Subgroup.mem_sup_left h)
   obtain ⟨hD, hDc⟩ := Prop53.isElemAbelian_card_sup_zpowers hp
-    (isElemAbelian_commute hE hd2E hd1E) hd2p hd1p hd1ne hd2d1
+    (RankThreeUC.S15.tiPair_comm hE hd2E hd1E) hd2p hd1p hd1ne hd2d1
   refine ⟨Subgroup.zpowers d2 ⊔ Subgroup.zpowers d1,
     sup_le (Subgroup.zpowers_le.2 hd2E) (Subgroup.zpowers_le.2 hd1E), hD, hDc, ?_⟩
   by_contra hne
@@ -287,9 +276,9 @@ theorem isGStar_of_td4_big (hc : S10Ctx G 3) (hg2 : TD4G2At G) {B' : Subgroup G}
   have hLx : L ≤ cx x := hLc.1
   have hb'p : b' ^ 3 = 1 := hBel.2 b' hb'B
   have hb'x : b' ∉ Subgroup.zpowers x := fun hz =>
-    hnb.2 (inducesInnerMod_of_centMod (centMod_zpowers_of_le hLx hz))
+    hnb.2 (S3.inducesInnerMod_of_centMod (centMod_zpowers_of_le hLx hz))
   obtain ⟨hD0, hD0c⟩ := Prop53.isElemAbelian_card_sup_zpowers hp
-    (isElemAbelian_commute hBel hb'B hxB) hb'p hxp hx1 hb'x
+    (RankThreeUC.S15.tiPair_comm hBel hb'B hxB) hb'p hxp hx1 hb'x
   set D : Subgroup G := Subgroup.zpowers b' ⊔ Subgroup.zpowers x with hDdef
   have hDB : D ≤ B' := sup_le (Subgroup.zpowers_le.2 hb'B) (Subgroup.zpowers_le.2 hxB)
   obtain ⟨e, heB', heD⟩ : ∃ e ∈ B', e ∉ D := by
@@ -304,8 +293,8 @@ theorem isGStar_of_td4_big (hc : S10Ctx G 3) (hg2 : TD4G2At G) {B' : Subgroup G}
   have he1 : e ≠ 1 := fun h => heD (h ▸ D.one_mem)
   have heZ : Subgroup.zpowers e ≤ B' := Subgroup.zpowers_le.2 heB'
   have hEel : IsElemAbelian 3 (D ⊔ Subgroup.zpowers e) :=
-    Prop53.isElemAbelian_sup_of_commute hD0 (Prop53.isElemAbelian_zpowers he3)
-      (fun d hd c hc => isElemAbelian_commute hBel (hDB hd) (heZ hc))
+    RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hD0 (idiag_elemAbelian_zpowers he3)
+      (fun d hd c hc => RankThreeUC.S15.tiPair_comm hBel (hDB hd) (heZ hc))
   have hce : Nat.card (Subgroup.zpowers e) = 3 := card_zpowers_eq_of_pow hp he3 he1
   have hinf : Nat.card (D ⊓ Subgroup.zpowers e : Subgroup G) = 1 := by
     have hdvd : Nat.card (D ⊓ Subgroup.zpowers e : Subgroup G) ∣ 3 := by
@@ -323,9 +312,9 @@ theorem isGStar_of_td4_big (hc : S10Ctx G 3) (hg2 : TD4G2At G) {B' : Subgroup G}
   have hnorm : Subgroup.zpowers e ≤ Subgroup.normalizer (D : Set G) := by
     rw [Subgroup.zpowers_le]
     exact Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.2 fun d hd => isElemAbelian_commute hBel (hDB hd) heB')
+      (Subgroup.mem_centralizer_iff.2 fun d hd => RankThreeUC.S15.tiPair_comm hBel (hDB hd) heB')
   have hEc : Nat.card (D ⊔ Subgroup.zpowers e : Subgroup G) = 3 ^ 3 := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hnorm
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [hinf, hD0c, hce] at h1
     norm_num at h1 ⊢
     omega
@@ -362,7 +351,7 @@ theorem isGStar_of_td4_big (hc : S10Ctx G 3) (hg2 : TD4G2At G) {B' : Subgroup G}
         Subgroup.mem_centralizer_singleton_iff.1 (hEle hh')⟩
   rw [hsub]
   exact hg2 (cx x) L b' hLc hchev hbig (hN hb'B) hb'p hnb.2 hcc e (hN heB') he3
-    (isElemAbelian_commute hBel heB' hb'B)
+    (RankThreeUC.S15.tiPair_comm hBel heB' hb'B)
 
 theorem not_isGStar_of_td42 (hperf : TD42PerfAt G) {B₀ : Subgroup G} {x : G} {L : Subgroup G}
     (hS : IsSTriple 3 B₀ x L) (hcyc : CycModSylow 3 L) (htd2 : catalogIs (PSimple 3 L) S9.isTD4two)
@@ -372,10 +361,10 @@ theorem not_isGStar_of_td42 (hperf : TD42PerfAt G) {B₀ : Subgroup G} {x : G} {
   have hp : Nat.Prime 3 := Nat.prime_three
   rw [closureIn_eq_self hN] at hLE
   have hLc : GLAPComponent 3 (cx x) L := hS.2.2
-  have hCel : IsElemAbelian 3 (E ⊓ centModSubgroup 3 L) := isElemAbelian_mono hE inf_le_left
+  have hCel : IsElemAbelian 3 (E ⊓ centModSubgroup 3 L) := MovingAround.l1110_isElemAbelian_of_le hE inf_le_left
   have hCcyc : IsCyclic ↥(E ⊓ centModSubgroup 3 L) :=
     hcyc (E ⊓ centModSubgroup 3 L) (fun g hg => centMod_iff.2 (Subgroup.mem_inf.1 hg).2)
-      (isPGroup_of_isElemAbelian hCel)
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hCel)
   obtain ⟨c, hcE, hc1, hCc⟩ : ∃ c ∈ E, c ≠ 1 ∧ ∀ g ∈ E, CentMod 3 L g → g ∈ Subgroup.zpowers c := by
     by_cases hbot : E ⊓ centModSubgroup 3 L = ⊥
     · have hEne : ∃ y ∈ E, y ≠ 1 := by
@@ -408,7 +397,7 @@ theorem not_isGStar_of_td42 (hperf : TD42PerfAt G) {B₀ : Subgroup G} {x : G} {
         exact Subgroup.mem_bot.2 hk.symm
       exact ⟨g0, hg0E, hg01, fun g hgE hg => hCeq g (Subgroup.mem_inf.2 ⟨hgE, centMod_iff.1 hg⟩)⟩
   obtain ⟨F, hFE, hFel, hFc, hFinf⟩ :=
-    setup_exists_D hp hE hE27 (fun e he => isElemAbelian_commute hE he hcE) (hE.2 c hcE) hc1
+    setup_exists_D hp hE hE27 (fun e he => RankThreeUC.S15.tiPair_comm hE he hcE) (hE.2 c hcE) hc1
   have hFN : F ≤ Subgroup.normalizer (L : Set G) := hFE.trans (hEB.trans hN)
   have hFfaith : ∀ g ∈ F, CentMod 3 L g → g = 1 := by
     intro g hgF hg
@@ -473,7 +462,7 @@ theorem star_replace_level (hc : S10Ctx G 3) (hin : SetupInputs G 3) {B B' : Sub
   have hBS := sstar_triple hstar
   by_cases hq2 : catalogIs (PSimple 3 L) S9.isTD4two
   · refine tripleLevel_eq_of_gStar_imp hstar hS (fun hG => absurd hG ?_)
-    exact not_isGStar_of_td42 hin.perf hBS (sstar_cyc hstar) hq2 hBS.1.1 (sstar_norm hstar)
+    exact not_isGStar_of_td42 hin.perf hBS (IsSStarMax.cycMod hstar) hq2 hBS.1.1 (IsSStarMax.normalizes hstar)
   · exact tripleLevel_eq_of_gStar_imp hstar hS (fun _ =>
       isGStar_of_td4_big hc hin.g2 hS hN hb'B hnb hcc
         (td4_big_of_not_two (fun r hr hr2 => hc.stage6 B x L hstar r hr hr2) htd hq2) hchev)
@@ -483,7 +472,7 @@ theorem star_replace (hc : S10Ctx G 3) (hin : SetupInputs G 3) {B B' : Subgroup 
     (hN : B' ≤ Subgroup.normalizer (L : Set G)) (hb'B : b' ∈ B') (hnb : NonInner 3 b' L)
     (hcc : centCard2 3 L b' = Nat.sqrt (card2 3 L)) : IsSStarMax 3 B' x L := by
   have hS0 : IsS0 3 B' x L := ⟨hS, star_replace_level hc hin hstar htd hS hN hb'B hnb hcc⟩
-  have hcm : CycModSylow 3 L := sstar_cyc hstar
+  have hcm : CycModSylow 3 L := IsSStarMax.cycMod hstar
   exact ⟨hc.stage4o.2.2.2.2.1 B' x L hS0 hcm, hcm⟩
 
 theorem three_pow_four_le_card_of_sstar (hc : S10Ctx G 3) {B : Subgroup G} {x : G} {L : Subgroup G}
@@ -505,7 +494,7 @@ theorem i2023C3_of_sstar (hc : S10Ctx G 3) (hpow : Lemma103PowCore G) {B : Subgr
   have hxc : ∀ g ∈ cx x, g * x = x * g := fun g hg => Subgroup.mem_centralizer_singleton_iff.1 hg
   have hN : cx x ≤ Subgroup.normalizer (L : Set G) := fun g hg => by
     rw [← hLX]
-    exact mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
+    exact HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
   have hpow3 := hpow 3 Nat.prime_three (by norm_num) hL hLX hN hstar.2 hxX hxo hxc
   intro g hg h
   have hgL : g ∈ Subgroup.normalizer (L : Set G) := hN hg
@@ -550,10 +539,10 @@ theorem exists_goodB (hc : S10Ctx G p) (hin : SetupInputs G p) (hpow : Lemma103P
   have hLx : L ≤ cx x := hL.1
   have hb₀x : b₀ ∉ Subgroup.zpowers x := fun hz =>
     hb₀n (hin.aut.inner_innDiag _ L b₀ hL hch hb₀N
-      (inducesInnerMod_of_centMod (centMod_zpowers_of_le hLx hz)))
+      (S3.inducesInnerMod_of_centMod (centMod_zpowers_of_le hLx hz)))
   have hKx : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({x} : Set G)) :=
     isKGroup_of_isKProper hc.ctx.kProper
-      (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hS.2.1.2.1)
+      (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hS.2.1.2.1)
   rcases hin.dich B x L hS hKx hch b₀ hb₀B ⟨hb₀N, hb₀n⟩ with hf | ⟨hp3, htd⟩
   · have hnTD : ¬ (p = 3 ∧ IsTD4 3 L) := by
       rintro ⟨hp3, htd⟩
@@ -645,13 +634,13 @@ theorem exclude_U38_notG (hc : S10Ctx G 3) (hin : SetupInputs G 3) {B : Subgroup
   have hLc : GLAPComponent 3 (cx x) L := hS.2.2
   have hLx : L ≤ cx x := hLc.1
   have hLay : GLAPLayer 3 (cx x) = L := sstar_layer hc hstar
-  have hNL : B ≤ Subgroup.normalizer (L : Set G) := sstar_norm hstar
+  have hNL : B ≤ Subgroup.normalizer (L : Set G) := IsSStarMax.normalizes hstar
   rw [closureIn_eq_self hNL] at hLE
   have hBx : B ≤ cx x := isElemAbelian_le_centralizer hBel hxB
   have hKx : CFSG.Open.IsKGroup ↥(cx x) :=
     isKGroup_of_isKProper hc.ctx.kProper
-      (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1)
-  have hEx : ∀ e ∈ E, e * x = x * e := fun e he => isElemAbelian_commute hBel (hEB he) hxB
+      (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1)
+  have hEx : ∀ e ∈ E, e * x = x * e := fun e he => RankThreeUC.S15.tiPair_comm hBel (hEB he) hxB
   obtain ⟨D, hDE, hD, hD9, hDx⟩ := setup_exists_D hp hE hE27 hEx hx3 hx1
   have hDB : D ≤ B := hDE.trans hEB
   have hDcent : D ⊓ centModSubgroup 3 L = ⊥ := by
@@ -669,7 +658,7 @@ theorem exclude_U38_notG (hc : S10Ctx G 3) (hin : SetupInputs G 3) {B : Subgroup
     catalogIs_imp (fun _ hi => Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hi))))) hU
   have hI269 : GLAPLayer 3 (L ⊓ cs D) = ⊥ := hin.i269 (cx x) L D hKx hLc hL269 hD hDN hcardD
   have hDX : D ≤ cx x := hDB.trans hBx
-  have hDp : IsPGroup 3 D := isPGroup_of_isElemAbelian hD
+  have hDp : IsPGroup 3 D := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hD
   have hBal1 : GLAPLayer 3 (cx x ⊓ cs D) ≤ L := by
     have h := hin.lbal (cx x) D hKx hDX hDp
     rw [hLay] at h
@@ -686,9 +675,9 @@ theorem exclude_U38_notG (hc : S10Ctx G 3) (hin : SetupInputs G 3) {B : Subgroup
     rw [hI269] at hKl
     exact hKl
   have hEcD : E ≤ cs D := fun e he =>
-    Subgroup.mem_centralizer_iff.2 fun d hd => isElemAbelian_commute hE (hDE hd) he
+    Subgroup.mem_centralizer_iff.2 fun d hd => RankThreeUC.S15.tiPair_comm hE (hDE hd) he
   have hCD : cs E ≤ cs D := Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hDE)
-  have hEp : IsPGroup 3 E := isPGroup_of_isElemAbelian hE
+  have hEp : IsPGroup 3 E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
   have hEM : E ≤ cx x ⊓ cs D := le_inf (hEB.trans hBx) hEcD
   have hMK : CFSG.Open.IsKGroup ↥(cx x ⊓ cs D) := CFSG.Open.IsKGroup.of_le hKx inf_le_left
   have hKMlay : GLAPLayer 3 ((cx x ⊓ cs D) ⊓ cs E) ≤ GLAPLayer 3 (cx x ⊓ cs D) :=
@@ -705,7 +694,7 @@ theorem exclude_U38_notG (hc : S10Ctx G 3) (hin : SetupInputs G 3) {B : Subgroup
     obtain ⟨g, hgA⟩ := g
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     have hgN : g ∈ Subgroup.normalizer (GLAPLayer 3 (cx x) : Set G) :=
-      mem_normalizer_glaPLayer (Subgroup.le_normalizer hgA.1)
+      HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hgA.1)
     rw [hLay] at hgN
     refine ⟨(Subgroup.mem_normalizer_iff.1 hgN _).1 hn.1, ?_⟩
     refine Subgroup.mem_centralizer_iff.2 fun e he => ?_
@@ -738,7 +727,7 @@ theorem exclude_U38 (hc : S10Ctx G 3) (hin : SetupInputs G 3) {B : Subgroup G} {
   obtain ⟨-, -, T, hTc, hT2, hTB, hne, -⟩ := hS.2.1
   have hTO : T ≤ GLAPPrimeCoreOf 3 (cx x) := by
     by_contra hTO
-    have hle := hin.u38 x L hx3 hS.2.2 hU (sstar_cyc hstar) (sstar_layer hc hstar) B T
+    have hle := hin.u38 x L hx3 hS.2.2 hU (IsSStarMax.cycMod hstar) (sstar_layer hc hstar) B T
       (isElemAbelian_le_centralizer hBel hxB) hBel hTc hT2 hTB hTO
     have h4 : 4 ≤ GLATwoLocalRank 3 G := hc.ctx.rank_ge
     have h5 : 3 ^ 4 ≤ 3 ^ GLATwoLocalRank 3 G := Nat.pow_le_pow_right (by norm_num) h4
@@ -754,7 +743,7 @@ theorem cfg_I (hc : S10Ctx G p) (hin : SetupInputs G p) {B : Subgroup G} {x : G}
   have hch156 : IsChevSimple 2 (PSimple p L) := sstar_chev2 hc hstar
   have hKx156 : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({x} : Set G)) :=
     isKGroup_of_isKProper hc.ctx.kProper
-      (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hS156.2.1.2.1)
+      (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hS156.2.1.2.1)
   rcases hin.i156 B x L b hstar hch156 (fun c hcB hn => hin.dich B x L hS156 hKx156 hch156 c hcB hn)
       hgood.mem hgood.prop hgood.td4_g2 (p3_mul_cent_le hc hstar) with
     ⟨hI, hcI, hinn⟩ | ⟨hp3, hU⟩

@@ -5,6 +5,9 @@ public import CFSG.GroupTheory.SubnormalJoin
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.Blueprint.Catalog
 public import CFSG.LocalAnalysis.ComponentInitial.KProperPumpUpStatement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -45,7 +48,7 @@ theorem normalizer_and_core_of_commutator_mem {b e : G} {M : Subgroup G}
       _ = q e' * q m' := by rw [h1, mul_one]
   have hnorm : e' ∈ normalizer (M' : Set Hb) :=
     mem_normalizer_of_map hM (centralizer_le_normalizer _ hcen)
-  have heM : e ∈ normalizer (M : Set G) := mem_normalizer_of_subgroupOf hMb hnorm
+  have heM : e ∈ normalizer (M : Set G) := AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hMb hnorm
   refine ⟨heM, fun m hm => ?_⟩
   have hsub : M'.IsSubnormal := by
     obtain ⟨_, _, h, _, _⟩ := hM
@@ -72,7 +75,7 @@ theorem conjugate_isPComponent_centralizer {a b : G} (hab : a * b = b * a) {L : 
       IsPComponent 2 ((conjugate L a).subgroupOf (centralizer ({b} : Set G))) := by
   have haHb : a ∈ centralizer ({b} : Set G) := mem_centralizer_singleton_iff.mpr hab
   refine ⟨fun x hx => ?_, ?_⟩
-  · rw [mem_conjugate_iff] at hx
+  · rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h2 := mul_mem (mul_mem (inv_mem haHb) (hLb hx)) haHb
     rwa [show a⁻¹ * (a * x * a⁻¹) * a = x by group] at h2
   · have h := isPComponent_conjugate hL (⟨a, haHb⟩ : centralizer ({b} : Set G))
@@ -109,9 +112,9 @@ theorem core_trivial_orbit_fixed_layer_containment {G : Type} [Group G]
   have heHb : e ∈ Hb := mem_centralizer_singleton_iff.mpr hbe.symm
   obtain ⟨hLaHb, hLa⟩ := conjugate_isPComponent_centralizer hab hLb hL
   obtain ⟨heL, hcoreL⟩ := normalizer_and_core_of_commutator_mem hLb hL heHb
-    fun l hl => hKe l (mem_sup_left hl)
+    fun l hl => hKe l (Subgroup.mem_sup_left hl)
   obtain ⟨heLa, hcoreLa⟩ := normalizer_and_core_of_commutator_mem hLaHb hLa heHb
-    fun l hl => hKe l (mem_sup_right hl)
+    fun l hl => hKe l (Subgroup.mem_sup_right hl)
   obtain ⟨hLsub, -, hLq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 L Hb hLb).mp hL
   have hLasub := ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 _ Hb hLaHb).mp hLa).1
   have hTpc := UnbalancedCorr.gsFixedLayer_isPComponent hLb hLsub heHb he heL hLq hcoreL
@@ -136,7 +139,7 @@ theorem core_trivial_orbit_fixed_layer_containment {G : Type} [Group G]
     rw [subgroupOf_sup hLb hLaHb]
     exact GroupTheory.isSubnormal_sup hLsub hLasub
   have hCKsub : (((L ⊔ conjugate L a) ⊓ Ce).subgroupOf (Hb ⊓ Ce)).IsSubnormal := by
-    have h := CatalogueBPrimeJoin.subgroupOf_isSubnormal_of_le (inf_le_left : Hb ⊓ Ce ≤ Hb) hKsub
+    have h := subgroupOf_isSubnormal_of_le (inf_le_left : Hb ⊓ Ce ≤ Hb) hKsub
     have heq : ((L ⊔ conjugate L a) ⊓ Ce).subgroupOf (Hb ⊓ Ce) =
         (L ⊔ conjugate L a).subgroupOf (Hb ⊓ Ce) := by
       ext x
@@ -216,3 +219,13 @@ theorem kProper_core_trivial_orbit_fixed_layer_containment_of_schreier {G : Type
   exact core_trivial_orbit_fixed_layer_containment hb he hab hbe hLb hL hKe
 
 end CFSG.ComponentClassification.UGSChain
+
+end
+
+namespace CFSG.ComponentClassification.CatLeaf
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {M : Type} [Group M] [Finite M]
+
+end CFSG.ComponentClassification.CatLeaf

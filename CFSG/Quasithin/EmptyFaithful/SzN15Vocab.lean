@@ -93,15 +93,10 @@ theorem fixV_iff_apply {X : Subgroup (MulAut V)} {a : MulAut V}
     have h2 : a (x u) = a u := by simpa [MulAut.mul_apply] using h1
     exact a.injective h2
 
-theorem commV_apply_mem_of_normalizer {X : Subgroup (MulAut V)} {a : MulAut V}
-    (ha : a ∈ Subgroup.normalizer (X : Set (MulAut V))) {u : V} (hu : u ∈ commV X) :
-    a u ∈ commV X :=
-  CFSG.Quasithin.commV_apply_mem_of_mem_normalizer ha hu
-
 theorem commV_iff_apply {X : Subgroup (MulAut V)} {a : MulAut V}
     (ha : a ∈ Subgroup.normalizer (X : Set (MulAut V))) : ∀ u, u ∈ commV X ↔ a u ∈ commV X :=
-  fun u => ⟨commV_apply_mem_of_normalizer ha, fun h => by
-    have := commV_apply_mem_of_normalizer (inv_mem ha) h
+  fun u => ⟨LRed4.commV_invariant_of_normalizer ha, fun h => by
+    have := LRed4.commV_invariant_of_normalizer (inv_mem ha) h
     simpa using this⟩
 
 theorem inf_iff_apply {A B : Subgroup V} {a : MulAut V} (hA : ∀ u, u ∈ A ↔ a u ∈ A)

@@ -32,13 +32,13 @@ section Seven
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-theorem card_support_le (hα : Fintype.card α = 7) (σ : Perm α) : σ.support.card ≤ 7 :=
+theorem card_support_le (hα : Fintype.card α = 7) (σ : Perm α) : σ.supportFinset.card ≤ 7 :=
   hα ▸ Finset.card_le_univ _
 
 theorem orderOf_dvd_420 (hα : Fintype.card α = 7) (σ : Perm α) : orderOf σ ∣ 420 := by
   rw [← Perm.lcm_cycleType]
   refine Multiset.lcm_dvd.mpr fun n hn => ?_
-  have h1 := (Perm.le_card_support_of_mem_cycleType hn).trans (card_support_le hα σ)
+  have h1 := (Perm.le_card_supportFinset_of_mem_cycleType hn).trans (card_support_le hα σ)
   have h2 := Perm.two_le_of_mem_cycleType hn
   have key : ∀ m : ℕ, 2 ≤ m → m ≤ 7 → m ∣ 420 := by decide
   exact key n h2 h1
@@ -91,12 +91,12 @@ theorem exists_pow_apply_eq (hα : Fintype.card α = 7) {g : Perm α} (h7 : orde
     (x y : α) : ∃ i : ℕ, (g ^ i) x = y := by
   have hct := cycleType_of_orderOf_prime hα (by norm_num) (by norm_num) h7
   have hcyc : g.IsCycle := Perm.card_cycleType_eq_one.mp (by rw [hct]; rfl)
-  have hsupp : g.support = Finset.univ := by
+  have hsupp : g.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← Perm.sum_cycleType, hct, hα]
     rfl
-  have hx : g x ≠ x := Perm.mem_support.mp (hsupp ▸ Finset.mem_univ x)
-  have hy : g y ≠ y := Perm.mem_support.mp (hsupp ▸ Finset.mem_univ y)
+  have hx : g x ≠ x := Perm.mem_supportFinset_iff.mp (hsupp ▸ Finset.mem_univ x)
+  have hy : g y ≠ y := Perm.mem_supportFinset_iff.mp (hsupp ▸ Finset.mem_univ y)
   exact hcyc.exists_pow_eq hx hy
 
 theorem card_normalizer_le (hα : Fintype.card α = 7) {g : Perm α} (h7 : orderOf g = 7) :

@@ -31,7 +31,7 @@ theorem rel_ji : tauj * evalWord TA wi = taui⁻¹ * tauj := by decide +kernel
 
 theorem sign_conj_pa (τ : Perm (Fin 6)) :
     Equiv.Perm.sign (pa⁻¹ * τ * pa) = Equiv.Perm.sign τ := by
-  simp [Equiv.Perm.sign_mul, Equiv.Perm.sign_inv, sign_pa]
+  simp [Equiv.Perm.sign_mul, Equiv.Perm.sign_inv, CertificateChecks.Batch17009.sign_pa_0]
 
 namespace OuterData
 
@@ -42,8 +42,8 @@ theorem L3
     ∀ a b : Fin 3 → (↥h.L ⧸ h.K.subgroupOf h.L), Function.Injective a → Function.Injective b →
       ∃! g : ↥h.L, ∀ i, g • a i = b i := by
   classical
-  let ℓ2 : ↥h.L := ⟨c.ρ pa, (h.rho_mem_L pa).2 sign_pa⟩
-  let ℓ3 : ↥h.L := ⟨c.ρ sig3, (h.rho_mem_L sig3).2 sign_sig3⟩
+  let ℓ2 : ↥h.L := ⟨c.ρ pa, (h.rho_mem_L pa).2 CertificateChecks.Batch17009.sign_pa_0⟩
+  let ℓ3 : ↥h.L := ⟨c.ρ sig3, (h.rho_mem_L sig3).2 CertificateChecks.Batch17009.sign_sig3_1⟩
   let p : Fin 3 → (↥h.L ⧸ h.K.subgroupOf h.L) :=
     ![QuotientGroup.mk 1, QuotientGroup.mk ℓ2, QuotientGroup.mk ℓ3]
   have hmk : ∀ a b : ↥h.L, (QuotientGroup.mk a : ↥h.L ⧸ h.K.subgroupOf h.L) = QuotientGroup.mk b ↔
@@ -53,14 +53,14 @@ theorem L3
     intro hK
     have : c.ρ pa ∈ h.K := by simpa [ℓ2] using hK
     have := ((h.rho_mem_K pa).1 this).2
-    rw [pa_not_norm] at this
+    rw [CertificateChecks.Batch17009.pa_not_norm_2] at this
     exact absurd this (by decide)
   have hne02 : (QuotientGroup.mk 1 : ↥h.L ⧸ h.K.subgroupOf h.L) ≠ QuotientGroup.mk ℓ3 := by
     rw [Ne, hmk]
     intro hK
     have : c.ρ sig3 ∈ h.K := by simpa [ℓ3] using hK
     have := ((h.rho_mem_K sig3).1 this).2
-    rw [sig3_not_norm] at this
+    rw [CertificateChecks.Batch17009.sig3_not_norm_3] at this
     exact absurd this (by decide)
   have hne12 : (QuotientGroup.mk ℓ2 : ↥h.L ⧸ h.K.subgroupOf h.L) ≠ QuotientGroup.mk ℓ3 := by
     rw [Ne, hmk]
@@ -71,7 +71,7 @@ theorem L3
       rw [← e]
       exact hK
     have := ((h.rho_mem_K _).1 this).2
-    rw [pa_sig3_not_norm] at this
+    rw [CertificateChecks.Batch17009.pa_sig3_not_norm_4] at this
     exact absurd this (by decide)
   have hp : Function.Injective p := by
     intro i j hij
@@ -106,7 +106,7 @@ theorem L3
         simp only [ℓ3] at this
         rw [e] at this
         exact ((h.rho_mem_K _).1 this).2
-      have := stab_D τ hτ k1 k2 k3
+      have := CertificateChecks.Batch17009.stab_D_5 τ hτ k1 k2 k3
       subst this
       apply Subtype.ext
       simp
@@ -122,7 +122,7 @@ theorem L3
         simp only [ℓ3] at this
         rw [h.conj_rho_rhoy, outerAlpha_sig3] at this
         exact ((h.rhoy_mem_K _).1 this).2
-      exact stab_E τ hτ k1 k2 k3
+      exact CertificateChecks.Batch17009.stab_E_6 τ hτ k1 k2 k3
   exact sharp3_of_free h.L_card h.pts p hp hfree
 
 end OuterData

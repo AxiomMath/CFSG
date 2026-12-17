@@ -22,31 +22,6 @@ theorem component_le_or_commute {K N : Subgroup Q} (hK : Open.IsComponentOf K �
     K ≤ N ∨ ⁅K, N⁆ = ⊥ :=
   CFSG.LocalCores.component_normal_subgroup ((CFSG.isComponent_iff_open K).2 hK) hN
 
-omit [Finite Q] in
-theorem not_le_centralizer_of_isQuasisimple {K : Subgroup Q} (hK : Open.IsQuasisimple K) :
-    ¬ K ≤ Subgroup.centralizer (K : Set Q) := by
-  intro h
-  obtain ⟨a, b, hab⟩ :=
-    CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hK
-  apply hab
-  have hz : ∀ z : K ⧸ Subgroup.center K, z = 1 := by
-    intro z
-    obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective z
-    rw [QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp (h z.2)) g g.2)
-  rw [hz a, hz b]
-
-omit [Finite Q] in
-theorem ne_bot_of_isComponentOf {K : Subgroup Q} (hK : Open.IsComponentOf K ⊤) : K ≠ ⊥ := by
-  intro hbot
-  have hs : Subsingleton K := by
-    subst hbot
-    infer_instance
-  have hs2 : Subsingleton (K ⧸ Subgroup.center K) :=
-    (QuotientGroup.mk'_surjective (Subgroup.center K)).subsingleton
-  exact (not_nontrivial_iff_subsingleton.2 hs2) hK.2.2.2.toNontrivial
-
 theorem component_eq_of_le_sup_normal {ι : Type*} (M : ι → Subgroup Q) (hMn : ∀ i, (M i).Normal)
     (hMq : ∀ i, M i = ⊥ ∨ Open.IsQuasisimple (M i)) {K : Subgroup Q}
     (hK : Open.IsComponentOf K ⊤) (hKM : K ≤ ⨆ i, M i) : ∃ i, K = M i := by
@@ -57,7 +32,7 @@ theorem component_eq_of_le_sup_normal {ι : Type*} (M : ι → Subgroup Q) (hMn 
     rcases component_le_or_commute hK (hMn i) with h | h
     · exfalso
       rcases hMq i with hbot | hq
-      · exact ne_bot_of_isComponentOf hK (le_bot_iff.1 (hbot ▸ h))
+      · exact AGLEmbedding.ne_bot_of_component hK (le_bot_iff.1 (hbot ▸ h))
       · have h1 : CFSG.Assembly.IsComponentOf K ⊤ := CFSG.Assembly.isComponentOf_iff_open.2 hK
         have h2 := CFSG.Assembly.IsComponentOf.of_le_of_le h1 h le_top
         have h3 : Open.IsComponentOf K (M i) := CFSG.Assembly.isComponentOf_iff_open.1 h2
@@ -66,7 +41,7 @@ theorem component_eq_of_le_sup_normal {ι : Type*} (M : ι → Subgroup Q) (hMn 
     · exact (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
         (by rw [Subgroup.commutator_comm]; exact h))
   have hKc : K ≤ Subgroup.centralizer (K : Set Q) := hKM.trans (iSup_le hcomm)
-  exact not_le_centralizer_of_isQuasisimple hK.2.2 hKc
+  exact EvenSmallLie.UnitarySix.YamadaEnd.not_le_centralizer_self_of_quasisimple hK.2.2 hKc
 
 end Quotient
 

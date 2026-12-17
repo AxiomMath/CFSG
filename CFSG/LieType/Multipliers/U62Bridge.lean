@@ -18,6 +18,8 @@ public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.BorelTits.CompleteFlag
 public meta import CFSG.LieType.Multipliers.CoverWords
 public meta import CFSG.Open.Defs
+import Certificates.Kernel.Misc.Coset.C10015B
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C10015
 
 public section
 
@@ -32,20 +34,17 @@ noncomputable def genP
 noncomputable def genE
     (i : Fin 5) : T46 := ⟨genP i, t46_wordG_mem t46G_mem _⟩
 
-theorem bridge_check : bridgeCheck = true :=
-  Certificates.certificate10015.1
-
 private theorem bridge_parts :
     (∀ r ∈ relWords, t46FixAll (wordT 693 t46Gen (expand r)) = true) ∧
       t46TblEq (wordT 693 t46Gen (expand xWord)) t46XT = true ∧
       t46TblEq (wordT 693 t46Gen (expand yWord)) t46YT = true ∧
       ∀ k : ℕ, k < 46 →
         t46FixAll (compT 693 (t46Gen ((k : ℤ) + 1)) (t46Gen ((k : ℤ) + 1))) = true := by
-  have h := bridge_check
+  have h := CertificateChecks.KernelMiscCoset.C10015.bridge
   unfold bridgeCheck at h
   simp only [Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
-  exact ⟨h1, h2, h3, fun k hk => (allIn_eq_true.1 h4) k (Nat.zero_le _) hk⟩
+  exact ⟨h1, h2, h3, fun k hk => (KS.PK.mth_allIn_iff.1 h4) k (Nat.zero_le _) hk⟩
 
 theorem t46G_mul_self
     (z : ℤ) : t46G z * t46G z = 1 := by
@@ -151,24 +150,9 @@ theorem closure_genE :
   · rw [hx]; exact lift_genE_mem_closure _
   · rw [hy]; exact lift_genE_mem_closure _
 
-theorem card_le_of_subsetCheckShortCC_nil {m : ℕ} (ws : List (List (Fin m × Bool)))
-    {k cap n : ℕ} (h : subsetCheckShortCC ws [] k cap n = true) :
-    Finite (PG m ws) ∧ Nat.card (PG m ws) ≤ n := by
-  have hS : subsetOf m [] = [] := by simp [subsetOf]
-  have : Finite (PG (subsetOf m []).length (restrictWords (subsetOf m []) ws)) := by
-    rw [hS]; exact (inferInstance : Finite (PG 0 _))
-  have hc : Nat.card (PG (subsetOf m []).length (restrictWords (subsetOf m []) ws)) = 1 := by
-    rw [hS]; exact card_PG_zero _
-  have := card_le_of_subsetCheckShortCC ws [] h
-  rwa [hc, mul_one] at this
-
-theorem finite_card_le :
-    Finite (PG 5 rels) ∧ Nat.card (PG 5 rels) ≤ 9196830720 :=
-  Certificates.certificate10015.2
-
 theorem isPresentation_T46 :
     IsPresentation genE (wordSet rels) := by
-  obtain ⟨hfin, hle⟩ := finite_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelMiscCoset.C10015.card_le
   have : Finite (PresentedGroup (wordSet rels)) := hfin
   exact IsPresentation.of_card_le lift_genE_rels closure_genE (by
     rw [card_T46]; exact hle)
@@ -180,7 +164,7 @@ theorem nonempty_mulEquiv_T46
   · have := Fintype.ofFinite F
     have : Fintype CFSG.Blueprint.Fischer.K := Fintype.ofFinite _
     have hc : Fintype.card F = Fintype.card CFSG.Blueprint.Fischer.K := by
-      rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, card_K]
+      rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, CFSG.Fischer.Classification.Unitary.card_K]
     exact ⟨((e.trans (statedProjSUEquiv (FiniteField.ringEquivOfCardEq hc) 6 (2 ^ 1))).trans
       psuOneEquivStatedProj.symm).trans (psuEquiv.symm.trans suQuotEquiv)⟩
   all_goals exact absurd h0 (by norm_num)

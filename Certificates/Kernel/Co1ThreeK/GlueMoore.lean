@@ -11,6 +11,7 @@ public import CFSG.Certificates.Kernel.SporSch.Co1StabSound
 public import CFSG.Certificates.Kernel.Co1BSound
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylData
+import CFSG.Shared.Certificates.Kernel.Co1BSound
 
 public section
 
@@ -21,17 +22,9 @@ namespace CertificateChecks.KernelCo1ThreeK
 open CFSG.KS.SporSch.M24 CFSG.KS.Raw CFSG.Sporadic.Co1Schreier.Native CFSG.KC.Co1Moore
   CFSG.HardMathSupport.Dickson.I271.TabCo1 CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeMoore
 
-theorem one_unpack : one () = unpack 24 24 CFSG.KC.Co1B.oneK := by
-  rw [CFSG.KC.Co1B.one_eq, unpackR_eq_unpack]
-
-theorem beq_unpackW (A B : Nat) :
-    (unpack 24 24 A == unpack 24 24 B) = CFSG.KC.Co1B.eqK A B := by
-  rw [← unpackR_eq_unpack, ← unpackR_eq_unpack]
-  exact CFSG.KC.Co1B.beq_unpack A B
-
 theorem pow_unpackW (X : Nat) :
     ∀ e : Nat, pow (unpack 24 24 X) e = unpack 24 24 (CFSG.KC.Co1B.powWK X e)
-  | 0 => one_unpack
+  | 0 => KernelCo1Syl5.one_u
   | e + 1 => by
     have h : CFSG.KC.Co1B.powWK X (e + 1) = CFSG.KC.Co1B.mulWK (CFSG.KC.Co1B.powWK X e) X :=
       CFSG.KC.F2W.strictN_eq _ _
@@ -45,7 +38,7 @@ theorem nd_unpack {M : Nat → Nat} {N : Nat} {L : List Rows} {b : Bool} (i : Na
   · rename_i h
     rw [List.getD_eq_getElem _ _ (by simpa using h), List.getElem_map, List.getElem_range]
   · rename_i h
-    rw [List.getD_eq_default _ _ (by simpa using h), one_unpack]
+    rw [List.getD_eq_default _ _ (by simpa using h), KernelCo1Syl5.one_u]
 
 theorem moore_of {M MI : Nat → Nat} {X : Nat}
     (hD : kDag ext = ((List.range 94).map (fun k => unpack 24 24 (M k)),
@@ -55,7 +48,7 @@ theorem moore_of {M MI : Nat → Nat} {X : Nat}
   unfold mooreCheck
   rw [hD, hX]
   unfold mooreK at h
-  simp only [nd_unpack, mul_unpackW, pow_unpackW, one_unpack, beq_unpackW, bne,
+  simp only [nd_unpack, mul_unpackW, pow_unpackW, KernelCo1Syl5.one_u, KernelCo1B.C25171.eqU, bne,
     StabL.wf_unpack', Bool.true_and, Bool.and_true, Bool.and_eq_true, List.all_eq_true,
     decide_eq_true_eq] at h ⊢
   exact h

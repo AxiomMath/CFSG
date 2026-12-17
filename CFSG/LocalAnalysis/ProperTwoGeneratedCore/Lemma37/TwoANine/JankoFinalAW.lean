@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFinalAElement
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFinalAOrbit
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveN3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -26,8 +31,8 @@ theorem card_U_inf_s : Nat.card (fr.U ⊓ centralizer ({s} : Set G) : Subgroup G
 include p12 hm hs in
 theorem m_mem_normalizer : m ∈ normalizer ((fr.U ⊓ centralizer ({s} : Set G) : Subgroup G) :
     Set G) :=
-  inf_mem_normalizer (p12.K_le_normalizer_U hm.mem_K)
-    (mem_normalizer_centralizer_singleton (m_mul_s hs))
+  mem_normalizer_inf_of_mem (p12.K_le_normalizer_U hm.mem_K)
+    (CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve.mem_normalizer_centralizer_singleton (m_mul_s hs))
 
 include h hm in
 theorem zpowers_inf_U_inf : zpowers m ⊓ (fr.U ⊓ centralizer ({s} : Set G)) = ⊥ :=
@@ -35,7 +40,7 @@ theorem zpowers_inf_U_inf : zpowers m ⊓ (fr.U ⊓ centralizer ({s} : Set G)) =
 
 include h p12 hm hs hs3 in
 theorem card_W : Nat.card (Wof fr m s) = 3 ^ 8 := by
-  rw [Wof, sup_comm, card_sup_of_inf_eq_bot (zpowers_le.mpr (m_mem_normalizer p12 hm hs))
+  rw [Wof, sup_comm, card_sup_mul (zpowers_le.mpr (m_mem_normalizer p12 hm hs))
     (zpowers_inf_U_inf h hm), Nat.card_zpowers, hm.orderOf_m, card_U_inf_s h p12 hs hs3]
   norm_num
 
@@ -45,7 +50,7 @@ theorem W_inf_U : Wof fr m s ⊓ fr.U = fr.U ⊓ centralizer ({s} : Set G) := by
   have hw1 := hw.1
   rw [Wof, sup_comm] at hw1
   obtain ⟨y, hy, x, hx, rfl⟩ :=
-    exists_mul_of_mem_sup (zpowers_le.mpr (m_mem_normalizer p12 hm hs)) hw1
+    mem_sup_prod (zpowers_le.mpr (m_mem_normalizer p12 hm hs)) hw1
   have hyU : y ∈ fr.U := by
     have := fr.U.mul_mem hw.2 (fr.U.inv_mem hx.1)
     rwa [mul_inv_cancel_right] at this
@@ -89,7 +94,7 @@ theorem R_inf_centralizer : fr.R m ⊓ centralizer ({s} : Set G) = Wof fr m s :=
   refine (eq_of_le_of_card_ge hle ?_).symm
   have hRU : fr.R m ⊓ centralizer ({s} : Set G) ≤ normalizer (fr.U : Set G) :=
     inf_le_left.trans (sup_le le_normalizer (zpowers_le.mpr (p12.K_le_normalizer_U hm.mem_K)))
-  have h1 := card_sup_mul_card_inf hRU
+  have h1 := nfCard_sup_mul_card_inf hRU
   have hinf : fr.R m ⊓ centralizer ({s} : Set G) ⊓ fr.U = fr.U ⊓ centralizer ({s} : Set G) := by
     rw [inf_right_comm, inf_eq_right.mpr (h.U_le_R (m := m))]
   rw [hinf, card_U_inf_s h p12 hs hs3, p12.card_U] at h1
@@ -99,24 +104,16 @@ theorem R_inf_centralizer : fr.R m ⊓ centralizer ({s} : Set G) = Wof fr m s :=
   rw [card_W h p12 hm hs hs3]
   nlinarith
 
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_comm {g a : G} (hga : g * a = a * g) :
-    g ∈ normalizer (zpowers a : Set G) :=
-  le_normalizer_of_commute (fun x hx y hy => by
-    obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
-    obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
-    exact (Commute.zpow_zpow hga i j).eq) (mem_zpowers g)
-
 include h hm hs in
 theorem z_mem_normalizer_W : z ∈ normalizer (Wof fr m s : Set G) := by
   have hzs : z * s = s * z := (mem_centralizer_singleton_iff.mp (fr.E_le (s_mem_E hs))).symm
   have hzm : z * m = m * z := (mem_centralizer_singleton_iff.mp (fr.K_le hm.mem_K)).symm
-  exact mem_normalizer_sup (inf_mem_normalizer h.z_mem_normalizer_U
-    (mem_normalizer_centralizer_singleton hzs)) (mem_normalizer_zpowers_of_comm hzm)
+  exact mem_normalizer_sup_of_mem (mem_normalizer_inf_of_mem h.z_mem_normalizer_U
+    (CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve.mem_normalizer_centralizer_singleton hzs)) (CGT.Hall82.Setting.normalizer_zpowers_of_commute hzm)
 
 include h hm hs hs3 in
 theorem t_mem_normalizer_W : fr.t ∈ normalizer (Wof fr m s : Set G) :=
-  mem_normalizer_sup (inf_mem_normalizer h.t_mem_normalizer_U
+  mem_normalizer_sup_of_mem (mem_normalizer_inf_of_mem h.t_mem_normalizer_U
     (mem_normalizer_centralizer_of_inv (t_mul_s h hm hs hs3)))
     (h.t_mem_normalizer_zpowers hm.t_mul_m)
 

@@ -6,6 +6,7 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -14,27 +15,11 @@ namespace CFSG.StandardType.ReeB2Fixed
 private def E (e : ℕ) (p : Fin e) : ZMod (2 ^ e - 1) :=
   2 ^ (p : ℕ) * R e
 
-private theorem two_pow_e_eq_one (e : ℕ) (_he : Odd e) :
-    (2 : ZMod (2 ^ e - 1)) ^ e = 1 := by
-  have hsub : ((2 ^ e - 1 : ℕ) : ZMod (2 ^ e - 1)) = 0 := ZMod.natCast_self _
-  have hsplit : (2 ^ e : ℕ) = (2 ^ e - 1) + 1 := by
-    have hpos : 1 ≤ 2 ^ e := Nat.one_le_two_pow
-    omega
-  have hsplit_cast : ((2 ^ e : ℕ) : ZMod (2 ^ e - 1)) =
-      ((2 ^ e - 1 : ℕ) : ZMod (2 ^ e - 1)) + 1 := by
-    have h := congrArg (fun n : ℕ => (n : ZMod (2 ^ e - 1))) hsplit
-    simpa [Nat.cast_add, Nat.cast_one] using h
-  calc
-    (2 : ZMod (2 ^ e - 1)) ^ e = ((2 ^ e : ℕ) : ZMod (2 ^ e - 1)) :=
-      (Nat.cast_pow 2 e).symm
-    _ = ((2 ^ e - 1 : ℕ) : ZMod (2 ^ e - 1)) + 1 := hsplit_cast
-    _ = 1 := by rw [hsub, zero_add]
-
 private theorem two_pow_succσ (e : ℕ) (he : Odd e) (p : Fin e) :
     (2 : ZMod (2 ^ e - 1)) ^ (succσ e p : ℕ) =
       2 ^ (p : ℕ) * 2 ^ ((e + 1) / 2) := by
   have hval : (succσ e p : ℕ) = ((p : ℕ) + (e + 1) / 2) % e := rfl
-  rw [hval, ← pow_eq_pow_mod ((p : ℕ) + (e + 1) / 2) (two_pow_e_eq_one e he)]
+  rw [hval, ← pow_eq_pow_mod ((p : ℕ) + (e + 1) / 2) (CFSG.two_pow_e_eq_one e he)]
   rw [pow_add]
 
 private theorem succσ_injective (e : ℕ) (_he : Odd e) [NeZero e] :
@@ -65,7 +50,7 @@ private theorem two_pow_h_sq (e : ℕ) (he : Odd e) :
     ring
   rw [hh, ← pow_mul, hexp]
   rw [pow_succ]
-  rw [two_pow_e_eq_one e heodd]
+  rw [CFSG.two_pow_e_eq_one e heodd]
   ring
 
 private theorem sum_E_eq_zero (e : ℕ) (he : Odd e) [NeZero e] :

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.C22HoldsA37
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212C
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,38 +19,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T M L I H K : Subgroup G}
 
-omit [Finite G] in
-private theorem le_normalizer_sup_inf_centralizer {N A : Subgroup G}
-    (hN : N ≤ Subgroup.normalizer (A : Set G)) :
-    N ≤ Subgroup.normalizer ((N ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) := by
-  intro n hn
-  exact CFSG.Quasithin.A4.mem_normalizer_inf (Subgroup.le_normalizer hn)
-    (CFSG.Quasithin.A1b.le_normalizer_centralizer hN hn)
-
-omit [Finite G] in
-private theorem exists_pow_mem_of_mem_sup {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) (hB2 : IsPGroup 2 ↥B) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a : ℕ, x ^ 2 ^ a ∈ A := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left A B hB, Set.mem_mul] at hx
-  obtain ⟨k, hk, r, hr, rfl⟩ := hx
-  obtain ⟨a, ha⟩ := hB2 ⟨r, hr⟩
-  have hr' : r ^ 2 ^ a = 1 := congrArg Subtype.val ha
-  have hconj : ∀ k' ∈ A, r * k' * r⁻¹ ∈ A := fun k' hk' =>
-    (Subgroup.mem_normalizer_iff.mp (hB hr) k').mp hk'
-  have key : ∀ n : ℕ, ∃ k' ∈ A, (k * r) ^ n = k' * r ^ n := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, A.one_mem, by simp⟩
-    | succ n ih =>
-      obtain ⟨k', hk', he⟩ := ih
-      refine ⟨k * (r * k' * r⁻¹), A.mul_mem hk (hconj k' hk'), ?_⟩
-      rw [pow_succ' (k * r) n, he, pow_succ' r n]
-      simp only [mul_assoc, inv_mul_cancel_left]
-  obtain ⟨k', hk', he⟩ := key (2 ^ a)
-  refine ⟨a, ?_⟩
-  rw [he, hr', mul_one]
-  exact hk'
-
 theorem D_le_R (c : Conf4212 G T M L I H K) (h37 : A37ForSQTK)
     (hKH : H ≤ Subgroup.normalizer (K : Set G))
     (hZ : K ⊓ Subgroup.centralizer (K : Set G) ≤ pCoreOf 2 K) :
@@ -60,11 +30,11 @@ theorem D_le_R (c : Conf4212 G T M L I H K) (h37 : A37ForSQTK)
     _root_.sup_le (fun x hx => Subgroup.le_normalizer hx) hRK
   have hDN : K ⊔ pCoreOf 2 I ≤ Subgroup.normalizer
       (((K ⊔ pCoreOf 2 I) ⊓ Subgroup.centralizer (K : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_sup_inf_centralizer hKRN
+    normalizer_inf_centralizer hKRN
   have hR2 : IsPGroup 2 ↥(pCoreOf 2 I) := pCoreOf_isPGroup 2 I
   have hD2 : IsPGroup 2 ↥((K ⊔ pCoreOf 2 I) ⊓ Subgroup.centralizer (K : Set G)) := by
     intro g
-    obtain ⟨a, ha⟩ := exists_pow_mem_of_mem_sup hRK hR2 (Subgroup.mem_inf.mp g.2).1
+    obtain ⟨a, ha⟩ := pow_two_mem_of_sup hRK hR2 (Subgroup.mem_inf.mp g.2).1
     have hC : (g : G) ^ 2 ^ a ∈ Subgroup.centralizer (K : Set G) :=
       pow_mem (Subgroup.mem_inf.mp g.2).2 _
     obtain ⟨b, hb⟩ := pCoreOf_isPGroup 2 K ⟨(g : G) ^ 2 ^ a, hZ ⟨ha, hC⟩⟩
@@ -88,7 +58,7 @@ theorem omega_inf_centralizer_ne_bot_of_ne_bot (c : Conf4212 G T M L I H K)
   have hKRN : K ⊔ R ≤ Subgroup.normalizer (K : Set G) :=
     _root_.sup_le (fun x hx => Subgroup.le_normalizer hx) hRK
   have hDN : R ≤ Subgroup.normalizer (D : Set G) :=
-    (le_sup_right : R ≤ K ⊔ R).trans (le_normalizer_sup_inf_centralizer hKRN)
+    (le_sup_right : R ≤ K ⊔ R).trans (normalizer_inf_centralizer hKRN)
   have hR2 : IsPGroup 2 ↥R := pCoreOf_isPGroup 2 I
   have hDR : D.subgroupOf R ≠ ⊥ := by
     intro h

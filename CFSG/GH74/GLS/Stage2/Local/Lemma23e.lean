@@ -5,6 +5,9 @@ public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.GH74.GLS.Stage2.Local.Concl
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,7 +32,7 @@ theorem normal_commutator_Cen (z : G) {U : Subgroup G} (hU : U ≤ Cen z) :
 theorem commutator_top_le_barOf (z : G) {U : Subgroup G} :
     ⁅(⊤ : Subgroup (CentralizerBar z)), barOf z U⁆ ≤ barOf z ⁅Cen z, U⁆ := by
   refine Subgroup.commutator_le.mpr fun x _ y hy => ?_
-  obtain ⟨c, rfl⟩ := toBar_surjective z x
+  obtain ⟨c, rfl⟩ := Stage1.Thm6.Prod.toBar_surj z x
   obtain ⟨⟨u, huC⟩, hu, rfl⟩ := hy
   refine ⟨⁅c, ⟨u, huC⟩⁆, ?_, map_commutatorElement _ _ _⟩
   refine Subgroup.mem_subgroupOf.mpr ?_
@@ -52,7 +55,7 @@ theorem le_commutator_of_barOf_le [Finite G] (z : G) {U : Subgroup G} (hU : U �
 theorem LC_le_commutator_sup_of_LBar_le (z : G) {U : Subgroup G}
     (h : LBar z ≤ barOf z ⁅Cen z, U⁆) : LC z ≤ ⁅Cen z, U⁆ ⊔ OddCore z := by
   intro l hl
-  have hlC : l ∈ Cen z := LC_le_Cen z hl
+  have hlC : l ∈ Cen z := Stage1.Main.lc_le_cen z hl
   have hmem : toBar z ⟨l, hlC⟩ ∈ barOf z ⁅Cen z, U⁆ := h ⟨⟨l, hlC⟩, hl, rfl⟩
   obtain ⟨n, hn, hnl⟩ := hmem
   have hker : n⁻¹ * ⟨l, hlC⟩ ∈ (toBar z).ker := by
@@ -68,28 +71,6 @@ end Reduction
 section Core
 
 variable {Y : Type} [Group Y]
-
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup Y} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : Y} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let T : Subgroup Y :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have : b * a' = a' * b := (hc a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [this]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have : a * b = b * a := hc a ha b hb
-        calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [this]
-          _ = a⁻¹ * b⁻¹ := by group }
-  have hA : A ≤ T := fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩
-  have hB : B ≤ T := fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩
-  exact (sup_le hA hB) hx
 
 theorem exists_two_involutions_of_isFour {U : Subgroup Y} (hU : IVK.IsFourSubgroup U) :
     ∃ x ∈ U, ∃ y ∈ U, orderOf x = 2 ∧ orderOf y = 2 ∧ x ≠ y := by
@@ -110,12 +91,6 @@ theorem exists_two_involutions_of_isFour {U : Subgroup Y} (hU : IVK.IsFourSubgro
     · have hc : (c : Y) ≠ 1 := fun h => hbc (Subtype.ext (hb.trans h.symm))
       exact ⟨a, a.2, c, c.2, hord a a.2 ha, hord c c.2 hc, fun h => hac (Subtype.ext h)⟩
     · exact ⟨a, a.2, b, b.2, hord a a.2 ha, hord b b.2 hb, fun h => hab (Subtype.ext h)⟩
-
-theorem normal_commutator_top (U : Subgroup Y) : (⁅(⊤ : Subgroup Y), U⁆).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hg : g ∈ normalizer ((⁅(⊤ : Subgroup Y), U⁆ : Subgroup Y) : Set Y) :=
-    Subgroup.normalizer_commutator_ge_left (⊤ : Subgroup Y) U (Subgroup.mem_top g)
-  exact (Subgroup.mem_normalizer_iff.mp hg n).mp hn
 
 theorem mem_center_of_commutators_central {Q : Type*} [Group Q] (hq : CFSG.IsQuasisimple Q) {a : Q}
     (h : ∀ g : Q, ⁅g, a⁆ ∈ center Q) : a ∈ center Q := by
@@ -142,7 +117,7 @@ theorem le_commutator_top_of_two_comps {L₁ L₂ U : Subgroup Y}
     by_contra hcon
     have hUL₂ : U ≤ L₂ := by
       intro u hu
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm (hUle hu)
+      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm (hUle hu)
       have hcen : ∀ c ∈ L₁, c * a = a * c := by
         intro c hc
         by_contra hne
@@ -163,7 +138,7 @@ theorem le_commutator_top_of_two_comps {L₁ L₂ U : Subgroup Y}
         _ = ⁅g, a⁆ := by simp [commutatorElement_def]; group
     rwa [e] at h1
   have : ((⁅(⊤ : Subgroup Y), U⁆).subgroupOf L₁).Normal := hN.subgroupOf L₁
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq₁
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq₁
     ((⁅(⊤ : Subgroup Y), U⁆).subgroupOf L₁) with hle | htop
   · exfalso
     have hcen : (⟨a, ha⟩ : ↥L₁) ∈ center ↥L₁ := by
@@ -185,7 +160,7 @@ theorem commutator_top_eq_top_of_isFour {Q : Type} [Group Q] (hq : CFSG.IsQuasis
     (hZ : Nat.card (center Q) = 2) {U : Subgroup Q} (hU : IVK.IsFourSubgroup U) :
     ⁅(⊤ : Subgroup Q), U⁆ = ⊤ := by
   have hN := normal_commutator_top U
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
     (⁅(⊤ : Subgroup Q), U⁆) with hle | htop
   · exfalso
     have hUc : U ≤ center Q := fun u hu =>
@@ -236,28 +211,9 @@ theorem card_center_SL2_eq_two' (hF : ringChar F ≠ 2) :
       (Subtype.ext_iff (a1 := A) (a2 := (-1 : SpecialLinearGroup (Fin 2) F))).symm
   rw [← SetLike.coe_sort_coe, hset, Nat.card_coe_set_eq, Set.ncard_pair hne]
 
-theorem isQuasisimple_of_perfect_simple' {Q : Type*} [Group Q] (hperf : commutator Q = ⊤)
-    (hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q)) : CFSG.IsQuasisimple Q := by
-  refine ⟨Group.isPerfect_def.mpr hperf, hsimple, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (Subgroup.center Q)) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def,
-      hab ((QuotientGroup.mk' (Subgroup.center Q)) x), mul_inv_cancel_right,
-      mul_inv_cancel]
-  rw [hperf] at hle
-  obtain ⟨a, b, hne⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle (Subgroup.mem_top _)))
-
 theorem isQuasisimple_sl2'' [Finite F] (h4 : 4 ≤ Nat.card F) :
     CFSG.IsQuasisimple (SpecialLinearGroup (Fin 2) F) :=
-  isQuasisimple_of_perfect_simple'
+  QuasithinUnique.Ch1.isQuasisimple_of_perfect_simple
     (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F h4).commutator_eq_top
     (Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4)
 
@@ -266,7 +222,7 @@ theorem SL2_unique_involution (hF : ringChar F ≠ 2) {A B : SpecialLinearGroup 
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hF
   have key : ∀ X : SpecialLinearGroup (Fin 2) F, orderOf X = 2 → (X : Matrix (Fin 2) (Fin 2) F) = -1 := by
     intro X hX
-    refine CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 X ?_ ?_
+    refine SL2_coe_eq_neg_one_of_sq h2 X ?_ ?_
     · have h := pow_orderOf_eq_one X
       rw [hX] at h
       exact h
@@ -422,7 +378,7 @@ theorem lemma23e_of_LBar_le (h : Stage2Ctx G z k S) {U : Subgroup G} (hUS : U �
     (hLB : LBar z ≤ ⁅(⊤ : Subgroup (CentralizerBar z)), barOf z U⁆) :
     U ≤ LC z ⊓ ⁅Cen z, U⁆ ∧ LC z ≤ ⁅Cen z, U⁆ ⊔ OddCore z := by
   have hUL : U ≤ LC z := h.data.base.four_le U hUS h4 hnorm
-  have hUC : U ≤ Cen z := hUL.trans (LC_le_Cen z)
+  have hUC : U ≤ Cen z := hUL.trans (Stage1.Main.lc_le_cen z)
   have hLBle : LBar z ≤ barOf z ⁅Cen z, U⁆ := hLB.trans (commutator_top_le_barOf z)
   refine ⟨le_inf hUL (le_commutator_of_barOf_le z hUC (isFour_orderOf h4)
     ((barOf_le_LBar hUL).trans hLBle)), LC_le_commutator_sup_of_LBar_le z hLBle⟩
@@ -432,7 +388,7 @@ theorem Stage2Ctx.LBar_le_commutator (h : Stage2Ctx G z k S)
     (h4 : IVK.IsFourSubgroup U) (hnorm : ∀ s ∈ S, ∀ u ∈ U, s * u * s⁻¹ ∈ U) :
     LBar z ≤ ⁅(⊤ : Subgroup (CentralizerBar z)), barOf z U⁆ := by
   have hUL : U ≤ LC z := h.data.base.four_le U hUS h4 hnorm
-  have hUC : U ≤ Cen z := hUL.trans (LC_le_Cen z)
+  have hUC : U ≤ Cen z := hUL.trans (Stage1.Main.lc_le_cen z)
   have h4bar := isFour_barOf z hUC h4
   have hUbar := barOf_le_LBar hUL
   have hd := h.data

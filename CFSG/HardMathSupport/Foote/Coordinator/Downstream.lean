@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.Final
 public import CFSG.CGT.PushingUpLit.ThmOne.SectionThreeInputs
 public import CFSG.CGT.PushingUpLit.K1R.Dispatch
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.NoA5.Final
+import CFSG.Shared.Goldschmidt.Final
 
 public section
 
@@ -24,7 +25,7 @@ theorem aschbacherEmbeddingK_proved : CFSG.CGT.PushingUpLit.CGT6.AschbacherEmbed
       CFSG.ComponentClassification.Asc75T4.stepEndgame
       (CFSG.ComponentClassification.Asc75T4.stepRankOne
         CFSG.ComponentClassification.AschbacherTheorem3.theorem_3_holds))
-    CFSG.CGT.PushingUpLit.K1R.stdKernelTwo_holds FamilyReduction.griessAllModelsStatement
+    CFSG.CGT.PushingUpLit.K1R.stdKernelTwo_holds CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
     endFoote_holds (ComponentClassification.RankTwoAlt.rankTwoAlternatingStandard_of_open
         (ComponentClassification.RankTwoAltFive.altFiveCaseI_of
             (ComponentClassification.RankTwoAlt.altGenerationFive_of

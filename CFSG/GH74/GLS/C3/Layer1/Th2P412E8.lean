@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412Ev
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -56,8 +59,8 @@ theorem tt_one_z : tt a (1 : G) z = x := by unfold tt; rw [F.a_z_a, one_mul]
 
 theorem xz_comm [Finite G] : ∀ a' ∈ zpowers x, ∀ b ∈ zpowers z, a' * b = b * a' := by
   intro a' ha b hb
-  rcases mem_zpowers_of_sq F.x_sq ha with rfl | rfl <;>
-    rcases mem_zpowers_of_sq F.z_sq hb with rfl | rfl
+  rcases zpowers_cases F.x_sq ha with rfl | rfl <;>
+    rcases zpowers_cases F.z_sq hb with rfl | rfl
   · simp
   · simp
   · simp
@@ -66,9 +69,9 @@ theorem xz_comm [Finite G] : ∀ a' ∈ zpowers x, ∀ b ∈ zpowers z, a' * b =
 theorem mem_V4 [Finite G] {e : G} (he : e ∈ zpowers x ⊔ zpowers z) :
     e = 1 ∨ e = x ∨ e = z ∨ e = x * z := by
   obtain ⟨f₁, hf₁, f₂, hf₂, rfl⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.xz_comm he
-  rcases mem_zpowers_of_sq F.x_sq hf₁ with rfl | rfl <;>
-    rcases mem_zpowers_of_sq F.z_sq hf₂ with rfl | rfl
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.xz_comm he
+  rcases zpowers_cases F.x_sq hf₁ with rfl | rfl <;>
+    rcases zpowers_cases F.z_sq hf₂ with rfl | rfl
   · left; simp
   · right; right; left; simp
   · right; left; simp
@@ -78,14 +81,14 @@ theorem V4_card [Finite G] : Nat.card ↥(zpowers x ⊔ zpowers z) = 4 := by
   have hd : zpowers x ⊓ zpowers z = ⊥ := by
     rw [eq_bot_iff]
     intro u hu
-    rcases mem_zpowers_of_sq F.x_sq hu.1 with rfl | rfl
+    rcases zpowers_cases F.x_sq hu.1 with rfl | rfl
     · exact one_mem _
-    · rcases mem_zpowers_of_sq F.z_sq hu.2 with h | h
+    · rcases zpowers_cases F.z_sq hu.2 with h | h
       · exact absurd h F.x_ne
       · exact absurd h F.x_ne_z
   have hxo : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact F.x_sq) F.x_ne
   have hzo : orderOf z = 2 := orderOf_eq_prime (by rw [sq]; exact F.z_sq) F.z_ne
-  rw [card_sup_of_commute_of_disjoint F.xz_comm hd, Nat.card_zpowers, Nat.card_zpowers, hxo, hzo]
+  rw [card_sup_of_commute_of_inf F.xz_comm hd, Nat.card_zpowers, Nat.card_zpowers, hxo, hzo]
 
 theorem y0_not_mem_V4 [Finite G] {s₁ : G} (hs₁ : s₁ ∈ T ⊓ K) (hs₁1 : s₁ ≠ 1) (hs₁z : s₁ ≠ z) :
     tt a s₁ s₁ ∉ zpowers x ⊔ zpowers z := by
@@ -113,7 +116,7 @@ theorem y0_comm_V4 [Finite G] {s₁ : G} (hs₁ : s₁ ∈ T ⊓ K) (hs₁2 : s�
     · exact Subgroup.mem_centralizer_singleton_iff.2 (F.T_comm_x hy0T).symm
     · exact Subgroup.mem_centralizer_singleton_iff.2 (F.T_comm_z hy0T).symm
   intro a' ha b hb
-  rcases mem_zpowers_of_sq (F.y0_sq hs₁ hs₁2) ha with rfl | rfl
+  rcases zpowers_cases (F.y0_sq hs₁ hs₁2) ha with rfl | rfl
   · simp
   · exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hb)).symm
 
@@ -123,21 +126,21 @@ theorem Esub_card [Finite G] {s₁ : G} (hs₁ : s₁ ∈ T ⊓ K) (hs₁2 : s�
   have hd : zpowers (tt a s₁ s₁) ⊓ (zpowers x ⊔ zpowers z) = ⊥ := by
     rw [eq_bot_iff]
     intro u hu
-    rcases mem_zpowers_of_sq (F.y0_sq hs₁ hs₁2) hu.1 with rfl | rfl
+    rcases zpowers_cases (F.y0_sq hs₁ hs₁2) hu.1 with rfl | rfl
     · exact one_mem _
     · exact absurd hu.2 hy0V4
   have hy0o : orderOf (tt a s₁ s₁) = 2 :=
     orderOf_eq_prime (by rw [sq]; exact F.y0_sq hs₁ hs₁2) (fun h => hy0V4 (h ▸ one_mem _))
   unfold Esub
-  rw [card_sup_of_commute_of_disjoint (F.y0_comm_V4 hs₁ hs₁2) hd, Nat.card_zpowers, hy0o,
+  rw [card_sup_of_commute_of_inf (F.y0_comm_V4 hs₁ hs₁2) hd, Nat.card_zpowers, hy0o,
     F.V4_card]
 
 theorem Esub_el [Finite G] {s₁ : G} (hs₁ : s₁ ∈ T ⊓ K) (hs₁2 : s₁ * s₁ = 1) :
     CFSG.IsElementaryAbelian 2 ↥(Esub x z a s₁) := by
   have hV4 : CFSG.IsElementaryAbelian 2 ↥(zpowers x ⊔ zpowers z) :=
-    isElementaryAbelian_sup_of_commute (isElementaryAbelian_zpowers_of_sq F.x_sq)
-      (isElementaryAbelian_zpowers_of_sq F.z_sq) F.xz_comm
-  exact isElementaryAbelian_sup_of_commute (isElementaryAbelian_zpowers_of_sq (F.y0_sq hs₁ hs₁2))
+    isElementaryAbelian_sup_of_commute (C3.Layer1.Thm1G33.elemAbelian_zpowers F.x_sq)
+      (C3.Layer1.Thm1G33.elemAbelian_zpowers F.z_sq) F.xz_comm
+  exact isElementaryAbelian_sup_of_commute (C3.Layer1.Thm1G33.elemAbelian_zpowers (F.y0_sq hs₁ hs₁2))
     hV4 (F.y0_comm_V4 hs₁ hs₁2)
 
 theorem Esub_le_T [Finite G] {s₁ : G} (hs₁ : s₁ ∈ T ⊓ K) : Esub x z a s₁ ≤ T :=
@@ -149,8 +152,8 @@ theorem mem_Esub_cases [Finite G] {s₁ e : G} (hs₁ : s₁ ∈ T ⊓ K) (hs₁
     e = 1 ∨ e = x ∨ e = z ∨ e = x * z ∨ e = tt a s₁ s₁ ∨ e = tt a s₁ s₁ * x ∨
       e = tt a s₁ s₁ * z ∨ e = tt a s₁ s₁ * (x * z) := by
   obtain ⟨g, hg, f, hf, rfl⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute (F.y0_comm_V4 hs₁ hs₁2) he
-  rcases mem_zpowers_of_sq (F.y0_sq hs₁ hs₁2) hg with rfl | rfl <;>
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (F.y0_comm_V4 hs₁ hs₁2) he
+  rcases zpowers_cases (F.y0_sq hs₁ hs₁2) hg with rfl | rfl <;>
     rcases F.mem_V4 hf with rfl | rfl | rfl | rfl <;> simp
 
 theorem tt_s_zs [Finite G] {s₁ : G} (hs₁ : s₁ ∈ T ⊓ K) :

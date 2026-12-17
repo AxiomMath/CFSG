@@ -101,7 +101,7 @@ theorem rckTw_cover_E78_of_field
   have hrangeφ0 := rckTw78_phi_range h hh nv hL _ _ hP (hconj.trans hrange)
   have hqsP := rckTw78_phi_quasisimple h hh (nv * hL⁻¹) _ hrangeφ0
   have hR : rationalComponent S.ρ S.Γ (rootCharHom a) i = rootSpan τ CoeffField Ψ ⊓ S.D.model :=
-    rationalComponent_eq_of_layer S i hρ hqsP
+    HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqsP
   have hfin : Ψ.Finite :=
     (root_character_kernel_orthogonal_central_product τ CoeffField (rootCharHom a)).1.subset
       (fun α hα => by

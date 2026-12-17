@@ -38,17 +38,12 @@ theorem eq_of_vmul (hS : Spans d V) {X Y : ℕ} (hX : X < 2 ^ (d * d)) (hY : Y <
         ih fun j hj => hl' j (List.mem_cons_of_mem _ hj)]
   exact this l hl
 
-theorem eqA_refl (n : ℕ) (t : Array ℕ) : eqA n t t = true := by
-  rw [eqA, CFSG.Monster.B.Co2.allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
-
 theorem eqA_permOfMat (hS : Spans d V) {X Y : ℕ} (hX : ∀ v ∈ V, vmul d v X ∈ V)
     (hY : ∀ v ∈ V, vmul d v Y ∈ V) (hXl : X < 2 ^ (d * d)) (hYl : Y < 2 ^ (d * d)) :
     eqA V.size (permOfMat d V X) (permOfMat d V Y) = Nat.beq X Y := by
   by_cases e : X = Y
   · rw [e, Nat.beq_refl]
-    exact eqA_refl _ _
+    exact KC.B0SuzK.eqA_self _ _
   · have hb : Nat.beq X Y = false := Bool.eq_false_iff.2 fun h => e (Nat.eq_of_beq_eq_true h)
     rw [hb]
     by_contra hne

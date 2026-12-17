@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.Quasithin.EmptyFaithful.R3c3Lie
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4ThreeLocalProofRank
 public import CFSG.RankThree.PartTwo.Sec21.Item223Rank2ProofD4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,7 +37,7 @@ theorem pRank_three_eq_two_of_reeTitsModel_twistedF4
   obtain ⟨E⟩ :=
     (CFSG.LieType.Ree.ReeTag.large_Ree_model_Schreier X 2 f hX).2.2.2.2.2 a K hfa hK ⟨e⟩
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.RankThree.PartTwo.Sec21.Item223RankResProof.center_eq_bot_of_mulEquiv E
+    GorensteinWalter.center_eq_bot_of_mulEquiv E
       (CFSG.LieType.Ree.ReeTag.large_Ree_fixed_group_center_trivial a K hK')
   let eX : X ⧸ Subgroup.center X ≃* X :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
@@ -62,7 +64,7 @@ theorem pRank_three_eq_two_of_chevalleyExceptionalModel_trialityD4
     CFSG.RankThree.PartTwo.Sec21.trialityD4EvenThreeRankTwo_holds X f hX
   obtain ⟨⟨hp, hf, -⟩, K, _, _, hK, σ, hσ, ⟨e⟩⟩ := hX
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.RankThree.PartTwo.Sec21.Item223RankResProof.center_eq_bot_of_mulEquiv
+    GorensteinWalter.center_eq_bot_of_mulEquiv
       (e.trans (CFSG.TauCetiBridge.Twisted.nativeEquiv hp hf hK hσ))
       (CFSG.TauCetiBridge.Twisted.center_graphFixedRootGroup_eq_bot σ)
   let eX : X ⧸ Subgroup.center X ≃* X :=

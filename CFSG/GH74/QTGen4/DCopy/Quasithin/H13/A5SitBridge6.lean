@@ -47,7 +47,7 @@ variable {G : Type} [Group G] [CFSG.GH74.QTGen4.Finite4 G] {T L V : Subgroup G} 
     A5SitY (S.toA5Sit_F4 hNS h13315 h1356two hH hna) (l0 L) where
   Y_le_L1 := S.l0_le_L1
   normalizer_le := fun _ hx => S.normalizer_le_l0 hx.2
-  oTwoRes_eq := oTwoRes_oTwoRes (o2Z L)
+  oTwoRes_eq := S14.oTwoRes_idem (o2Z L)
   c := Classical.choose (l0_decomp hhat)
   c_mem := (Classical.choose_spec (l0_decomp hhat)).1
   c_cube := (Classical.choose_spec (l0_decomp hhat)).2.1

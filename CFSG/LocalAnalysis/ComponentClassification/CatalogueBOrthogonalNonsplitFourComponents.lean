@@ -79,7 +79,7 @@ theorem orthogonal_four_nonsplit_pComponent_quasisimple (hodd : Odd (Nat.card K)
   have hquasi := hermitian_pComponent_quasisimple (delta : K)
     (CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd) p (L.map e.toMonoidHom) hmap
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (L.equivMapOfInjective e.toMonoidHom e.injective)
+    (Open.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective e.toMonoidHom e.injective)
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
 
 theorem orthogonal_four_nonsplit_actual_p_component_verification (hodd : Odd (Nat.card K))

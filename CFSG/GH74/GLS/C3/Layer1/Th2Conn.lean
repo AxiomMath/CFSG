@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2Shape
 public import CFSG.GH74.GLS.C3.Layer1.Th2L74
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.StronglyEmbedded.SteinbergBURankTwoOddCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Foundations.HigherElementaryThompson
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -101,13 +106,13 @@ theorem mem_projQ {A : Subgroup G} {p q : G} (hp : p ∈ P) (hq : q ∈ Q) (hA :
 
 theorem le_projP_sup_projQ {A : Subgroup G} (hA : A ≤ P ⊔ Q) : A ≤ h.projP A ⊔ h.projQ A := by
   intro a ha
-  obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute h.comm (hA ha)
+  obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm h.comm (hA ha)
   exact Subgroup.mul_mem_sup (h.mem_projP hp hq ha) (h.mem_projQ hp hq ha)
 
 theorem isElementaryAbelian_projP {A : Subgroup G} (hA : CFSG.IsElementaryAbelian 2 ↥A) :
     CFSG.IsElementaryAbelian 2 ↥(h.projP A) := by
   obtain ⟨hAc, hAs⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hA
-  refine C3.Layer1.Back.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+  refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
   · obtain ⟨huP, qu, hqu, hu⟩ := hu
     obtain ⟨hvP, qv, hqv, hv⟩ := hv
     have h1 := hAc _ hu _ hv
@@ -136,7 +141,7 @@ theorem isElementaryAbelian_projP {A : Subgroup G} (hA : CFSG.IsElementaryAbelia
 theorem isElementaryAbelian_projQ {A : Subgroup G} (hA : CFSG.IsElementaryAbelian 2 ↥A) :
     CFSG.IsElementaryAbelian 2 ↥(h.projQ A) := by
   obtain ⟨hAc, hAs⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hA
-  refine C3.Layer1.Back.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+  refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
   · obtain ⟨huQ, pu, hpu, hu⟩ := hu
     obtain ⟨hvQ, pv, hpv, hv⟩ := hv
     have h1 := hAc _ hu _ hv
@@ -207,7 +212,7 @@ theorem isS_sup {U E : Subgroup G} (hU : IsS P U) (hE : IsS Q E) : IsS (P ⊔ Q)
     exact (C3.Layer1.Back.forall_of_isElementaryAbelian hel).1 c hc b hb
   · refine (Subgroup.closure_le _).2 ?_
     rintro u ⟨⟨huPQ, huC⟩, hu2⟩
-    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute h.comm huPQ
+    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm h.comm huPQ
     have e : p * q * (p * q) = (p * p) * (q * q) := by
       calc p * q * (p * q) = p * (q * p) * q := by group
         _ = p * (p * q) * q := by rw [← h.comm p hp q hq]
@@ -274,7 +279,7 @@ theorem isS_proj {B : Subgroup G} (hB : IsS (P ⊔ Q) B) :
       refine Subgroup.subset_closure ⟨⟨Subgroup.mem_sup_left huP, Subgroup.mem_centralizer_iff.2 ?_⟩, hu2⟩
       intro b hb
       have hb' : b ∈ h.projP B ⊔ h.projQ B := hBeq' ▸ hb
-      obtain ⟨p', hp', q', hq', rfl⟩ := exists_mul_of_mem_sup_of_commute
+      obtain ⟨p', hp', q', hq', rfl⟩ := exists_mul_of_mem_sup_of_comm
         (fun k hk l hl => h.comm k ((h.projP_le_left B) hk) l ((h.projQ_le_right B) hl)) hb'
       have hc1 : p' * u = u * p' := (Subgroup.mem_centralizer_iff.1 huC) p' hp'
       calc p' * q' * u = p' * (q' * u) := by group
@@ -295,7 +300,7 @@ theorem isS_proj {B : Subgroup G} (hB : IsS (P ⊔ Q) B) :
       refine Subgroup.subset_closure ⟨⟨Subgroup.mem_sup_right huQ, Subgroup.mem_centralizer_iff.2 ?_⟩, hu2⟩
       intro b hb
       have hb' : b ∈ h.projP B ⊔ h.projQ B := hBeq' ▸ hb
-      obtain ⟨p', hp', q', hq', rfl⟩ := exists_mul_of_mem_sup_of_commute
+      obtain ⟨p', hp', q', hq', rfl⟩ := exists_mul_of_mem_sup_of_comm
         (fun k hk l hl => h.comm k ((h.projP_le_left B) hk) l ((h.projQ_le_right B) hl)) hb'
       have hc1 : q' * u = u * q' := (Subgroup.mem_centralizer_iff.1 huC) q' hq'
       calc p' * q' * u = p' * (q' * u) := by group
@@ -370,39 +375,6 @@ theorem mem_of_isS_of_central {Q E : Subgroup G} (hE : IsS Q E) {z : G} (hzQ : z
   obtain ⟨hEQ, -, hEeq⟩ := hE
   rw [hEeq]
   exact Subgroup.subset_closure ⟨⟨hzQ, Subgroup.mem_centralizer_iff.2 fun e he => (hzc e (hEQ he)).symm⟩, hz2⟩
-
-theorem exists_central_involution [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 ↥Q) (hne : Q ≠ ⊥) :
-    ∃ z ∈ Q, orderOf z = 2 ∧ ∀ q ∈ Q, z * q = q * z := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥Q := hQ.isNilpotent
-  have hnt : (⊤ : Subgroup ↥Q) ≠ ⊥ := by
-    intro h0
-    apply hne
-    rw [eq_bot_iff]
-    intro q hq
-    have : (⟨q, hq⟩ : ↥Q) ∈ (⊤ : Subgroup ↥Q) := trivial
-    rw [h0, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
-  have hZ := Group.IsNilpotent.inf_center_ne_bot_of_normal hnt
-  have hZp : IsPGroup 2 ↥((⊤ : Subgroup ↥Q) ⊓ Subgroup.center ↥Q) := hQ.to_subgroup _
-  have hZ2 : 2 ∣ Nat.card ↥((⊤ : Subgroup ↥Q) ⊓ Subgroup.center ↥Q) := by
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hZp
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      apply hZ
-      rw [← Subgroup.card_eq_one]
-      simpa using hk
-    rw [hk]
-    exact dvd_pow_self 2 hk0
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 hZ2
-  refine ⟨((z : ↥Q) : G), (z : ↥Q).2, ?_, fun t ht => ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hz]
-  · have hc := (Subgroup.mem_center_iff.1 z.2.2) ⟨t, ht⟩
-    exact congrArg Subtype.val hc.symm
-
-theorem mul_self_eq_one_of_orderOf_eq_two {z : G} (hz : orderOf z = 2) : z * z = 1 := by
-  have := pow_orderOf_eq_one z
-  rwa [hz, pow_two] at this
 
 theorem connStep_of_le_elem [Finite G] {r n : ℕ} {X W A' A'' : Subgroup G} (hW : IsE n X W)
     (h' : A' ≤ W) (h'' : A'' ≤ W) (hr : IsE r X A'') : ConnStep r n X A' A'' := by
@@ -511,7 +483,7 @@ theorem isS_pRank_three_of_isConn2 {Q E : Subgroup G} (hQp : IsPGroup 2 ↥Q)
     have hQrank0 : CFSG.pRank 2 ↥Q = 0 := by
       rw [← hWrk, hrank]
     omega
-  obtain ⟨z, hzQ, hz2, hzc⟩ := exists_central_involution hQp hQne
+  obtain ⟨z, hzQ, hz2, hzc⟩ := exists_central_involution_of_isPGroup hQp hQne
   have hzsq : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
   have hz1 : z ≠ 1 := by
     rintro rfl
@@ -771,7 +743,7 @@ theorem conn_core [Finite G] {P Q : Subgroup G} (h : CommDisj P Q) (hP : RankTwo
       rw [hcard]; exact Nat.pow_le_pow_right (by norm_num) hE₀rk
     rw [hE₀bot, Subgroup.card_bot] at h4
     omega
-  obtain ⟨zQ, hzQ, hzQ2, hzQc⟩ := exists_central_involution hQ hQne
+  obtain ⟨zQ, hzQ, hzQ2, hzQc⟩ := exists_central_involution_of_isPGroup hQ hQne
   have hzQsq := mul_self_eq_one_of_orderOf_eq_two hzQ2
   have hzQ1 : zQ ≠ 1 := by
     rintro rfl
@@ -915,7 +887,7 @@ theorem conn_core_T [Finite G] {P Q T : Subgroup G} (h : CommDisj P Q)
       rw [hcard]; exact Nat.pow_le_pow_right (by norm_num) hE₀rk
     rw [hE₀bot, Subgroup.card_bot] at h4
     omega
-  obtain ⟨zQ, hzQ, hzQ2, hzQc⟩ := exists_central_involution hQ hQne
+  obtain ⟨zQ, hzQ, hzQ2, hzQc⟩ := exists_central_involution_of_isPGroup hQ hQne
   have hzQsq := mul_self_eq_one_of_orderOf_eq_two hzQ2
   have hzQ1 : zQ ≠ 1 := by
     rintro rfl
@@ -968,15 +940,15 @@ theorem conn_core_T [Finite G] {P Q T : Subgroup G} (h : CommDisj P Q)
       3 ≤ pRank 2 ↥((P ⊔ Q) ⊓ C) := by
     intro C hCT hCel hCrk
     have h1 := hidx C hCT
-    have hel : CFSG.IsElementaryAbelian 2 ↥((P ⊔ Q) ⊓ C) := elemAbelian_of_le hCel inf_le_right
+    have hel : CFSG.IsElementaryAbelian 2 ↥((P ⊔ Q) ⊓ C) := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hCel inf_le_right
     have h2 : 2 ^ 4 ≤ Nat.card ↥C := by
       rw [C3.Layer1.Back.card_eq_two_pow_pRank hCel]
       exact Nat.pow_le_pow_right (by norm_num) hCrk
     exact le_pRank_of_le_card hel (by omega)
   have hA₁rk := hrk3 A (hAX.trans hXT) hAel hArk
   have hB₁rk := hrk3 B hB.1.1 hB.1.2.1 hB.2
-  have hA₁el : CFSG.IsElementaryAbelian 2 ↥((P ⊔ Q) ⊓ A) := elemAbelian_of_le hAel inf_le_right
-  have hB₁el : CFSG.IsElementaryAbelian 2 ↥((P ⊔ Q) ⊓ B) := elemAbelian_of_le hB.1.2.1 inf_le_right
+  have hA₁el : CFSG.IsElementaryAbelian 2 ↥((P ⊔ Q) ⊓ A) := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel inf_le_right
+  have hB₁el : CFSG.IsElementaryAbelian 2 ↥((P ⊔ Q) ⊓ B) := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hB.1.2.1 inf_le_right
   have hs1 : ConnStep 3 4 X A ((P ⊔ Q) ⊓ A) :=
     connStep_of_le_elem ⟨hAX, hAel, hArk⟩ le_rfl inf_le_right
       ⟨inf_le_right.trans hAX, hA₁el, hA₁rk⟩
@@ -1045,23 +1017,23 @@ theorem isConn2_of_four_extend [Finite G] {Q : Subgroup G}
     have hcard : Nat.card ↥E ≤ 2 * Nat.card ↥(R ⊓ E) :=
       card_le_two_mul_inf hRQ hcardQ hEQ
     have hEcard : 8 ≤ Nat.card ↥E := by
-      simpa using CFSG.GH74.GLS.Th2Sig8.two_pow_le_card hEel hErank
+      simpa using Th2Sig6.two_pow_le_card hEel hErank
     have hREcard : 4 ≤ Nat.card ↥(R ⊓ E) := by omega
     have hREel : CFSG.IsElementaryAbelian 2 ↥(R ⊓ E) :=
-      CFSG.GH74.GLS.Th2Sig8.isElementaryAbelian_of_le hEel inf_le_right
+      RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hEel inf_le_right
     have hRErank : 2 ≤ pRank 2 ↥(R ⊓ E) :=
       le_pRank_of_le_card hREel (k := 2) (by simpa using hREcard)
     obtain ⟨F, hFRE, hFfourRE⟩ := exists_isFourSub_of_two_le_pRank (H := R ⊓ E) hRErank
     refine ⟨F, hFRE.trans inf_le_right, hFRE.trans inf_le_left,
       ⟨(hFRE.trans inf_le_left).trans hRQ, hFfourRE.2.1, hFfourRE.2.2⟩, ?_⟩
     intro a ha f hf
-    exact CFSG.GH74.GLS.Th2Sig8.mul_comm_of_isElementaryAbelian hEel (hA'E ha) (hFRE.trans inf_le_right hf)
+    exact LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hEel (hA'E ha) (hFRE.trans inf_le_right hf)
   obtain ⟨FA, hFAE, hFAR, hFA4, hFAcomm⟩ := exists_F hA hAEA hEAfull
   obtain ⟨EB, hBEB, hEB⟩ := hext B hB
   obtain ⟨FB, hFBE, hFBR, hFB4, hFBcomm⟩ := exists_F hB hBEB hEB
   have step1 : (fun A' B' : Subgroup G => IsFourSub Q B' ∧
       ∀ a ∈ A', ∀ b ∈ B', a * b = b * a) A FA :=
-    ⟨hFA4, fun a ha f hf => CFSG.GH74.GLS.Th2Sig8.mul_comm_of_isElementaryAbelian hEAel (hAEA ha) (hFAE hf)⟩
+    ⟨hFA4, fun a ha f hf => LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hEAel (hAEA ha) (hFAE hf)⟩
   have step2 : (fun A' B' : Subgroup G => IsFourSub Q B' ∧
       ∀ a ∈ A', ∀ b ∈ B', a * b = b * a) FA U :=
     ⟨hUfour, fun f hf u hu => hcentR f (hFAR hf) u hu⟩
@@ -1070,7 +1042,7 @@ theorem isConn2_of_four_extend [Finite G] {Q : Subgroup G}
     ⟨hFB4, fun u hu f hf => (hcentR f (hFBR hf) u hu).symm⟩
   have step4 : (fun A' B' : Subgroup G => IsFourSub Q B' ∧
       ∀ a ∈ A', ∀ b ∈ B', a * b = b * a) FB B :=
-    ⟨hB, fun f hf b hb => CFSG.GH74.GLS.Th2Sig8.mul_comm_of_isElementaryAbelian hEB.2.1 (hFBE hf) (hBEB hb)⟩
+    ⟨hB, fun f hf b hb => LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hEB.2.1 (hFBE hf) (hBEB hb)⟩
   exact Relation.ReflTransGen.head step1
     (Relation.ReflTransGen.head step2
       (Relation.ReflTransGen.head step3
@@ -1094,7 +1066,7 @@ theorem isConn2_of_centralizer_pRank [Finite G] {Q : Subgroup G}
     have hle := Subgroup.card_le_of_le hAle
     rw [Subgroup.card_bot] at hle
     omega
-  obtain ⟨z, hzQ, hz2, hzc⟩ := exists_central_involution hQp hQne
+  obtain ⟨z, hzQ, hz2, hzc⟩ := exists_central_involution_of_isPGroup hQp hQne
   have hzsq : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
   have hz1 : z ≠ 1 := by
     intro hz1eq
@@ -1170,7 +1142,7 @@ theorem isConn2_of_centralizer_pRank [Finite G] {Q : Subgroup G}
     have ha_z : ∀ t ∈ Subgroup.zpowers a, ∀ s ∈ Subgroup.zpowers z,
         t * s = s * t := by
       intro t ht s hs
-      exact CFSG.GH74.GLS.Th2Sig8.mul_comm_of_isElementaryAbelian hAel
+      exact LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hAel
         (Subgroup.zpowers_le.2 haA ht) (Subgroup.zpowers_le.2 hzA hs)
     let E : Subgroup G := (H ⊔ Subgroup.zpowers a) ⊔ Subgroup.zpowers z
     have hE1 : CFSG.IsElementaryAbelian 2 ↥(H ⊔ Subgroup.zpowers a) :=
@@ -1179,7 +1151,7 @@ theorem isConn2_of_centralizer_pRank [Finite G] {Q : Subgroup G}
         x * s = s * x := by
       intro x hx s hs
       obtain ⟨h, hh, t, ht, rfl⟩ :=
-        exists_mul_of_mem_sup_of_commute (fun x hx y hy => hH_a x hx y hy) hx
+        exists_mul_of_mem_sup_of_comm (fun x hx y hy => hH_a x hx y hy) hx
       calc h * t * s = h * (t * s) := by group
         _ = h * (s * t) := by rw [ha_z t ht s hs]
         _ = (h * s) * t := by group

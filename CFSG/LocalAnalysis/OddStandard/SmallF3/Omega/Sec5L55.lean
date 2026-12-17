@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5L55a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5L55b
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,7 +20,7 @@ theorem asc82Lemma55_of (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h52a : Asc82L
   by_cases hconj : ∃ h' : G, h'⁻¹ * t * h' = t * z
   · exact Or.inl hconj
   · refine Or.inr fun g hsC hne => ?_
-    have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [orderOf_conjugate_eq]; exact h.involution
+    have hs2 : orderOf (g⁻¹ * t * g) = 2 := by rw [GF2Type.CenterFour.orderOf_conj_eq']; exact h.involution
     have hsN : g⁻¹ * t * g ∈ normalizer (L : Set G) :=
       sec4_mem_normalizer h36 h.toSec3SettingLB _ hsC
     rcases tab.classify G L h.toSec5Setting.isOm6Z2 _ hs2 hsN with

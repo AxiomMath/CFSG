@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.AutPSp4Odd
 public import CFSG.RankThree.PartTwo.Sec4.Item47Diag
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneCore
 public import CFSG.ClassicalInvolution.Orders.Symplectic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -189,7 +190,7 @@ variable [Finite K]
 
 theorem five_eq_zero (hK : Nat.card K = 5) : (5 : K) = 0 := by
   have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
+  have h := Nat.cast_card_eq_zero K
   rw [Fintype.card_eq_nat_card, hK] at h
   exact_mod_cast h
 
@@ -198,13 +199,6 @@ theorem two_ne_zero_of_card (hK : Nat.card K = 5) : (2 : K) ≠ 0 := by
   have h5 := five_eq_zero hK
   have : (1 : K) = 0 := by linear_combination h5 - 2 * h
   exact one_ne_zero this
-
-theorem ringChar_ne_two (hK : Nat.card K = 5) : ringChar K ≠ 2 := by
-  intro h
-  apply two_ne_zero_of_card hK
-  have := ringChar.Nat.cast_ringChar (R := K)
-  rw [h] at this
-  exact_mod_cast this
 
 theorem card_psp (hK : Nat.card K = 5) : Nat.card (StatedProj (StatedSp 2 K)) = 4680000 := by
   have h := CFSG.ClassicalInvolution.card_statedProj_statedSp_of_two_ne_zero (K := K) (n := 2)
@@ -261,7 +255,7 @@ theorem exists_involution_of_isPGroup (hK : Nat.card K = 5)
 theorem exists_conj_eq_of_pow_three (hK : Nat.card K = 5)
     {β : MulAut (StatedProj (StatedSp 2 K))} (h3 : β ^ 3 = 1) :
     ∃ f : StatedProj (StatedSp 2 K), MulAut.conj f = β := by
-  obtain ⟨A, σ, rfl⟩ := KFacts.psp4_odd_automorphism_normal_form (ringChar_ne_two hK) β
+  obtain ⟨A, σ, rfl⟩ := KFacts.psp4_odd_automorphism_normal_form (ringChar_ne_two_of_card_five hK) β
   have : Subsingleton (K ≃+* K) :=
     (Nat.card_eq_one_iff_unique.mp (Sec4.card_ringAut_eq (p := 5) (f := 1) (by norm_num) le_rfl
       (by rw [hK, pow_one]))).1

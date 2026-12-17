@@ -50,12 +50,8 @@ theorem exists_isHStar_le_KzT (hW : FactSymFiveWrTwo) (h37 : Vol2Native.A37ForSQ
   obtain ⟨-, -, h3', -⟩ := h1023 G T L I h H hH (by rw [hn]; norm_num)
   obtain ⟨-, -, he⟩ := h3' h3.1
   refine ⟨H, hH, hHz, hO, ?_, he⟩
-  rw [← oTwoUpper_sup_eq (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hH.1.1)]
+  rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hH.1.1)]
   exact sup_le_sup_right hO T
-
-theorem card_symFiveWrTwo : Nat.card SymFiveWrTwo = 28800 := by
-  rw [RegularWreathProduct.card, Nat.card_perm, Nat.card_eq_fintype_card (α := Multiplicative _)]
-  simp [Fintype.card_fin, Nat.factorial]
 
 theorem twentyFive_dvd_card (hW : FactSymFiveWrTwo) (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (h1023 : Stmt10_2_3) (h10213 : Stmt10_2_13)

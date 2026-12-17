@@ -28,7 +28,7 @@ namespace CertificateChecks.Batch111
 
 open CFSG CFSG.GorensteinWalter
 
-private theorem aSeven_order_four_not_centralizes_a7a :
+public theorem aSeven_order_four_not_centralizes_a7a :
     ∀ x : ASevenCertificateGroup, x ^ 4 = 1 → x ^ 2 ≠ 1 →
       x * a7a ≠ a7a * x := by
   decide +kernel
@@ -38,10 +38,5 @@ end CertificateChecks.Batch111
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG CFSG.GorensteinWalter in
-theorem certificate111 : (∀ x : ASevenCertificateGroup, x ^ 4 = 1 → x ^ 2 ≠ 1 →
-      x * a7a ≠ a7a * x) := by
-  exact CertificateChecks.Batch111.aSeven_order_four_not_centralizes_a7a
 
 end Certificates

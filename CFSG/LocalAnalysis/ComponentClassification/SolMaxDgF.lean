@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxDgFLift
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxDgFPerm
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxDgE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,7 +25,7 @@ theorem DgF.false_of_diag_core [Finite X] {β c t a x' : X} {M' Y : Subgroup X}
     {ψ : ↥M' ⧸ Open.fusionZStar ↥M' ≃* alternatingGroup (Fin 7)}
     {ρ' : ↥(normalizer (M' : Set X)) →* Perm (Fin 7)} (hρ' : IsPermActionZ ψ ρ')
     (haMM : a ∈ M' ⊔ M'.map (MulAut.conj c).toMonoidHom) (haN : a ∈ normalizer (M' : Set X))
-    (h3 : (ρ' ⟨a, haN⟩).supportᶜ.card = 3)
+    (h3 : (ρ' ⟨a, haN⟩).supportFinsetᶜ.card = 3)
     (hYodd : Odd (Nat.card Y)) (hYN : Y ≤ normalizer (M' : Set X))
     (hYa : Y ≤ centralizer ({a} : Set X))
     (hYn : ∀ g : X, g * a = a * g → g * β = β * g → ∀ y ∈ Y, g * y * g⁻¹ ∈ Y)
@@ -40,7 +43,7 @@ theorem DgF.false_of_diag_core [Finite X] {β c t a x' : X} {M' Y : Subgroup X}
   have hcak : M'.map (MulAut.conj c).toMonoidHom ≤ UnbalancedLayer.coreActionKernel M' :=
     GSThmB.B5a.le_coreActionKernel_of_ne hM'Y hM'cY hM'pc hM'cpc hne.symm
   have hρcak : ∀ (g : X) (hg : g ∈ UnbalancedLayer.coreActionKernel M'), ρ' ⟨g, hg.1⟩ = 1 :=
-    fun g hg => DgF.eq_one_of_mem_coreActionKernel hρ' (by norm_num) hg
+    fun g hg => IsPermActionZ.eq_one_of_mem_coreActionKernel hρ' (by norm_num) hg
   have hconjc : ∀ m ∈ M', c⁻¹ * m * c ∈ M'.map (MulAut.conj c).toMonoidHom := fun m hm =>
     ⟨m, hm, by simp [MulAut.conj_apply, hcinv]⟩
   have htcN : t * c ∈ normalizer (M' : Set X) := by
@@ -51,16 +54,16 @@ theorem DgF.false_of_diag_core [Finite X] {β c t a x' : X} {M' Y : Subgroup X}
       ext x
       simp [MulAut.conj_apply, mul_assoc]
     have h2 : M'.map (MulAut.conj (t * c)).toMonoidHom = M' := by
-      rw [h1, ← htc', map_conj_map_conj_of_mul_self ht2]
+      rw [h1, ← htc', map_conj_conj_of_sq ht2]
     exact mem_normalizer_iff_map_conj_eq.mpr h2
   set σ := ρ' ⟨a, haN⟩ with hσdef
   have hσ2 : σ * σ = 1 := by
     rw [hσdef, ← map_mul]
     convert map_one ρ'
     exact Subtype.ext ha2
-  have hσ4 : σ.support.card = 4 := by
-    have h1 := Finset.card_compl σ.support
-    have h2 := Finset.card_le_univ σ.support
+  have hσ4 : σ.supportFinset.card = 4 := by
+    have h1 := Finset.card_compl σ.supportFinset
+    have h2 := Finset.card_le_univ σ.supportFinset
     rw [Fintype.card_fin] at h1 h2
     omega
   set ζ := ρ' ⟨x', hYN hx'⟩ with hζdef
@@ -78,12 +81,12 @@ theorem DgF.false_of_diag_core [Finite X] {β c t a x' : X} {M' Y : Subgroup X}
       rwa [Subgroup.orderOf_mk] at this
     exact (hYodd.of_dvd_nat h2).of_dvd_nat h1
   have hζD := DgF.fixes_of_odd_commute hσ2 hσ4 hζσ hζodd
-  have hζF : ∀ v ∉ σ.supportᶜ, ζ v = v := fun v hv =>
+  have hζF : ∀ v ∉ σ.supportFinsetᶜ, ζ v = v := fun v hv =>
     hζD v (by rwa [Finset.mem_compl, not_not] at hv)
   have hζ3 : ζ ^ 3 = 1 := DgF.pow_three_of_odd h3 hζF hζodd
-  have hpres : ∀ π : Perm (Fin 7), π * σ = σ * π → ∀ v, π v ∈ σ.supportᶜ ↔ v ∈ σ.supportᶜ := by
+  have hpres : ∀ π : Perm (Fin 7), π * σ = σ * π → ∀ v, π v ∈ σ.supportFinsetᶜ ↔ v ∈ σ.supportFinsetᶜ := by
     intro π hπ v
-    rw [Finset.mem_compl, Finset.mem_compl, apply_mem_support_iff_of_commute hπ]
+    rw [Finset.mem_compl, Finset.mem_compl, mem_support_iff_of_comm hπ]
   set τ := ρ' ⟨t * c, htcN⟩ with hτdef
   have htca : t * c * a = a * (t * c) := by
     rw [mul_assoc, ← hac, ← mul_assoc, ← hat, mul_assoc]
@@ -262,7 +265,7 @@ theorem signalizerDiagInvertedInput_holds : SignalizerDiagInvertedInput := by
     obtain ⟨hyO, hyβ⟩ := mem_inf.mp hy
     have hgCa : g ∈ Ca := mem_centralizer_singleton_iff.mpr hga
     refine mem_inf.mpr ⟨?_, ?_⟩
-    · exact (mem_normalizer_iff.mp (Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca) hgCa) y).mp
+    · exact (mem_normalizer_iff.mp (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca) hgCa) y).mp
         hyO
     · have hgβ' : g ∈ centralizer ({β} : Set X) := mem_centralizer_singleton_iff.mpr hgβ
       exact mul_mem (mul_mem hgβ' hyβ) (inv_mem hgβ')

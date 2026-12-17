@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.UnitaryTwoPlane
 public import CFSG.LieType.SeitzGeneration.InnerSymplecticThree
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryWitness
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -200,7 +201,7 @@ theorem exists_plane_proj (hU : UnitaryFieldData ℓ f K) (hq2 : ℓ ^ f = 2) (h
       rw [← hπ, map_mul, ← hk3, zpow_two]
       exact (pow_three (π x₁')).symm.trans ha3
   refine ⟨Subgroup.closure {π x₁', π x₂'}, isElemAbelian_closure_of_comm ?_ ?_,
-    card_closure_pair' Nat.prime_three hcommπ hao hbo hind, ?_⟩
+    card_closure_pair_sq Nat.prime_three hcommπ hao hbo hind, ?_⟩
   · intro x hx y hy
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
       first | exact Commute.refl _ | exact hcommπ | exact hcommπ.symm

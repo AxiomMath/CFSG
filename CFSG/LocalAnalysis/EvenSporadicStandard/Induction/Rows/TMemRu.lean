@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.TMemStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Stage3Glob
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -25,9 +26,9 @@ theorem ru_conj_u (hL : IsSporadic ↥L .Ru) (hQ : RuPair H L K u) :
   have hu2 : orderOf (⟨u, hQ.1⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hQ.2.1
   have hw2' : orderOf (⟨w, hwL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hw2
   have hcu' : Nat.card (centralizer ({(⟨u, hQ.1⟩ : ↥L)} : Set ↥L)) = 116480 := by
-    rw [card_centralizer_subtype L ⟨u, hQ.1⟩]; exact hcu
+    rw [card_centralizer_subgroup L ⟨u, hQ.1⟩]; exact hcu
   have hcw' : Nat.card (centralizer ({(⟨w, hwL⟩ : ↥L)} : Set ↥L)) = 116480 := by
-    rw [card_centralizer_subtype L ⟨w, hwL⟩]; exact hcw
+    rw [card_centralizer_subgroup L ⟨w, hwL⟩]; exact hcw
   obtain ⟨x, hx⟩ := isConj_iff.1 ((ruFacts_of_isSporadic hL).isConj_B _ _ hu2 hw2' hcu' hcw')
   exact ⟨x, x.2, congrArg Subtype.val hx⟩
 

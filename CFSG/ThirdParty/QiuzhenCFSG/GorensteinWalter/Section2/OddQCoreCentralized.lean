@@ -55,7 +55,7 @@ public theorem mem_centralizer_qCoreOf_of_minimalCounterexample
   have hQle : Q ≤ qCoreOf c.Hhat p := by rfl
   have hHQ : c.H ≤ Subgroup.normalizer (Q : Set G) := by
     exact c.H_le_Hhat.trans (by
-      simpa [Q] using le_normalizer_of_isNormalIn (qCoreOf_normal_in c.Hhat p))
+      simpa [Q] using le_normalizer_of_isNormalIn_local (qCoreOf_normal_in c.Hhat p))
   have hQcomm : ⁅Q, Z⁆ ≠ ⊥ := by
     intro hbot
     have hQcentZ : Q ≤ Subgroup.centralizer (Z : Set G) :=

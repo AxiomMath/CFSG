@@ -90,3 +90,31 @@ theorem torusSub_le_borelSub : torusSub F ≤ borelSub F := fun _ h => h.2
 end SBc17
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.SBc17.BlkStd
+
+public theorem uElt_injective {F : Type} [Field F] : Function.Injective (uElt : F → SL2 F) := by
+  intro x y h
+  have h01 := congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
+  simpa [uElt] using h01
+
+end CFSG.Quasithin.SBc17.BlkStd
+
+namespace CFSG.Quasithin.S153G93D.SL2C
+open SBc17
+variable {F : Type} [Field F]
+
+public theorem coe_uElt (x : F) : (uElt x : Matrix (Fin 2) (Fin 2) F) = !![1, x; 0, 1] := rfl
+
+end CFSG.Quasithin.S153G93D.SL2C
+
+namespace CFSG.Quasithin.SBc17.Coc
+variable {F : Type} [Field F]
+
+public theorem det_eq (g : SL2 F) : g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 := by
+  have := g.2
+  rwa [Matrix.det_fin_two] at this
+
+end CFSG.Quasithin.SBc17.Coc

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoStarProj
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieLambdaAux
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDataBase
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

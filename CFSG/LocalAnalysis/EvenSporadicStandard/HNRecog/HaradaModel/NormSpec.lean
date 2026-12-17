@@ -34,7 +34,7 @@ theorem wordSubgroupP_normGens_le_normalizer :
         rw [List.getD_eq_getElem _ _ hi]
         exact hiw
       have hi6 : i < 6 := by rw [← hlen]; exact hi
-      obtain ⟨k, -, e⟩ := aFacts.norm w hw i hi6
+      obtain ⟨k, -, e⟩ := Certificates.certificate441663.norm w hw i hi6
       have e' : elemW w * elemW (uWords.getD i []) * (elemW w)⁻¹ =
           ((iotaFun (vecOfCode k) : ↥P1408) : Equiv.Perm (Fin 1408)) := e
       refine Subgroup.mem_comap.mpr ?_
@@ -53,25 +53,6 @@ theorem wordSubgroupP_normGens_le_normalizer :
   show x ∈ normalizer ((wordSubgroup uWords).subgroupOf P1408 : Set ↥P1408)
   rw [mem_normalizer_subgroupOf_P (wordSubgroup_le uWords)]
   exact hnorm hx
-
-omit hι in
-theorem card_centralizer_pZ₁ (hP : Nat.card ↥P1408 = 177408000) :
-    Nat.card (centralizer ({pZ₁} : Set ↥P1408)) = 3840 := by
-  have hspec := (invClasses_classSpec hP).2.2.2
-  have hcent : Nat.card ↥(P1408 ⊓
-      centralizer ({elemZ₁} : Set (Equiv.Perm (Fin 1408)))) = 3840 := hspec.cent_card
-  have heq : centralizer ({pZ₁} : Set ↥P1408) =
-      (P1408 ⊓ centralizer ({elemZ₁} : Set (Equiv.Perm (Fin 1408)))).subgroupOf P1408 := by
-    ext y
-    rw [mem_centralizer_singleton_P, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      exact ⟨y.2, by rw [coe_pZ₁] at h; exact h⟩
-    · rintro ⟨-, h⟩
-      rw [coe_pZ₁]; exact h
-  rw [heq, card_subgroupOf_P inf_le_left]
-  exact hcent
 
 omit hι in
 theorem centralizer_pZ₁_le_normGens (hP : Nat.card ↥P1408 = 177408000) :
@@ -115,7 +96,7 @@ theorem ncard_conjClass_normalizer_z₁ (hP : Nat.card ↥P1408 = 177408000) :
     rw [← codeOfVec_vecOfCode a ha', ← codeOfVec_vecOfCode b hb']
     exact congrArg codeOfVec (Multiplicative.ofAdd.injective h2)
   have hz1 : pZ₁ ∈ ι.range :=
-    ⟨Multiplicative.ofAdd (vecOfCode 45), by rw [hι]; exact aFacts.iota_z₁⟩
+    ⟨Multiplicative.ofAdd (vecOfCode 45), by rw [hι]; exact Certificates.certificate441663.iota_z₁⟩
   have heq : conjClass (normalizer (ι.range : Set ↥P1408)) pZ₁ =
       (fun k => iotaFun (vecOfCode k)) '' ↑S := by
     ext x
@@ -129,7 +110,7 @@ theorem ncard_conjClass_normalizer_z₁ (hP : Nat.card ↥P1408 = 177408000) :
         exact hv
       refine ⟨codeOfVec (Multiplicative.toAdd v),
         Finset.mem_filter.2 ⟨Finset.mem_range.2 hk, ?_⟩, hfk⟩
-      refine aFacts.conj_z₁ hP _ hk ((n⁻¹ : ↥P1408) : Equiv.Perm (Fin 1408)) (n⁻¹).2 ?_
+      refine Certificates.certificate441663.conj_z₁ hP _ hk ((n⁻¹ : ↥P1408) : Equiv.Perm (Fin 1408)) (n⁻¹).2 ?_
       have h2 : (n⁻¹ * (n * pZ₁ * n⁻¹) * n⁻¹⁻¹ : ↥P1408) = pZ₁ := by group
       have h3 := congrArg (fun y : ↥P1408 => (y : Equiv.Perm (Fin 1408))) h2
       simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h3
@@ -144,13 +125,13 @@ theorem ncard_conjClass_normalizer_z₁ (hP : Nat.card ↥P1408 = 177408000) :
       have hk16 : k ≠ 16 := by
         rintro rfl
         exact absurd ht (by decide)
-      obtain ⟨n, hn, e⟩ := aFacts.fuse 45 (by norm_num) k (Finset.mem_range.1 hk64)
+      obtain ⟨n, hn, e⟩ := Certificates.certificate441663.fuse 45 (by norm_num) k (Finset.mem_range.1 hk64)
         (by norm_num) (by norm_num) hk0 hk16 (by rw [ht]; decide)
       refine ⟨⟨n, wordSubgroup_le normGens hn⟩,
         wordSubgroupP_normGens_le_normalizer ι hι (mem_wordSubgroupP.2 hn), ?_⟩
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      rw [← aFacts.iota_z₁]
+      rw [← Certificates.certificate441663.iota_z₁]
       exact e.symm
   rw [heq, Set.InjOn.ncard_image hinj, Set.ncard_coe_finset, hScard]
 

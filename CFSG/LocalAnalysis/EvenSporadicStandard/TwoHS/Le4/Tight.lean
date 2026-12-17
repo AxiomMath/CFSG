@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Layer0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -78,7 +79,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.exists_tight_cyclic (h : StdHyp 
     rw [hyw]
     refine Subgroup.mem_inf.mpr ⟨hwC, ?_⟩
     rw [mem_centralizer_singleton_iff]
-    have hcomm : t₁ * y = y * t₁ := mul_comm_of_mem_isCyclic hTcyc ht₁T hy
+    have hcomm : t₁ * y = y * t₁ := mul_comm_of_isCyclic hTcyc ht₁T hy
     have hcteq : c_t = g'⁻¹ * t₁ * g' := by rw [← hct']; group
     have hwy : w = g'⁻¹ * y * g' := by rw [← hw']; group
     rw [hcteq, hwy]

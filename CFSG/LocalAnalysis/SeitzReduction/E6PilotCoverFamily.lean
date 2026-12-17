@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverFamilyPieces
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverCT
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -424,12 +425,12 @@ theorem fix_coverFamilyE6
       rw [← F4Pilot.levi_pair, ← hJ]
       exact hx
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      exists_mul_eq_of_mem_sup_of_commute_E6 (commute_adLevi_one (K := fixSubfield σ) hj) hx'
+      exists_mul_eq_of_mem_sup_of_commute (commute_adLevi_one (K := fixSubfield σ) hj) hx'
     obtain ⟨a', ha'⟩ := exists_levi_adjDatumE6_baseChangeGL (K := K) (fixSubfield σ).subtype ha
     obtain ⟨b', hb'⟩ := exists_levi_adjDatumE6_baseChangeGL (K := K) (fixSubfield σ).subtype hb
     have hyab : (⟨y, hy⟩ : ↥(CFSG.LieType.CurtisTits.levi (adjDatumE6 K).rootGroup {1} ⊔
         CFSG.LieType.CurtisTits.levi (adjDatumE6 K).rootGroup {j})) =
-        ⟨a', mem_sup_left a'.2⟩ * ⟨b', mem_sup_right b'.2⟩ := by
+        ⟨a', Subgroup.mem_sup_left a'.2⟩ * ⟨b', Subgroup.mem_sup_right b'.2⟩ := by
       refine Subtype.ext (Subtype.ext ?_)
       change ((y : adjointGroup .E6 K) : ModGL .E6 K) =
         ((a' : adjointGroup .E6 K) : ModGL .E6 K) * ((b' : adjointGroup .E6 K) : ModGL .E6 K)

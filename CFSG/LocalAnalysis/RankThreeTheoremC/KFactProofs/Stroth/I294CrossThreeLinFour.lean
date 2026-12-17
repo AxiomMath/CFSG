@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossT
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODEigen
 public import CFSG.RankThree.PartOne.KF.UnitaryTorus
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -44,13 +46,6 @@ theorem prod_torusThreeFour (a : Fin 3 → Kˣ) : ∏ i, torusThreeFour a i = 1 
   simp [torusThreeFour, Fin.prod_univ_four]
 
 end Torus
-
-theorem scalar_pow_four_eq_one {K : Type} [Field K] (c : Kˣ)
-    (hc : Matrix.GeneralLinearGroup.scalar (Fin 4) c ∈ StatedSL 4 K) : c ^ 4 = 1 := by
-  have h := det_of_mem_statedSL hc
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal] at h
-  apply Units.ext
-  simpa using h
 
 end LinThree
 

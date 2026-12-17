@@ -22,8 +22,6 @@ theorem V_sq (k : Mod) (v : Mod.V n k) : v ^ 2 = 1 := by
     rw [this]
     rfl
 
-theorem V_sq' (k : Mod) : ∀ v : Mod.V n k, v ^ 2 = 1 := V_sq k
-
 theorem cntF_id (k : Mod) :
     Nat.card (Mod.V n k) * cN n k = cntF n k [idT n] := by
   have h := card_fix_cnt k (⊥ : Subgroup (Gp n)) [idT n]
@@ -35,7 +33,7 @@ theorem cntF_id (k : Mod) :
       rw [Subgroup.mem_bot, ← tab_one]
       simp only [List.mem_singleton]
       exact ⟨fun h => by rw [h], fun h => tab_injective h⟩)
-  rw [Subgroup.map_bot, B1.fixV_bot, Subgroup.card_top] at h
+  rw [Subgroup.map_bot, S146zU.UF0.fixV_bot, Subgroup.card_top] at h
   exact h
 
 theorem index_fixV_mul_cntF (k : Mod) {L : List Tab} {K : Subgroup (Gp n)}

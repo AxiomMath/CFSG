@@ -22,8 +22,8 @@ theorem s134_lemma13_2_2_seven_F4 (hC137 : C137StatementFiveZ_F4)
     left
     have hJ := s134_thompsonJ_r1Of_eq S hT6
     have hJB : thompsonJ (baum (r1Of T L V)) = thompsonJ (r1Of T L V) :=
-      B6.thompsonJ_eq_of_le (B6.thompsonJ_le_baum _) inf_le_left
-    refine ⟨thompsonJ (r1Of T L V), B6.thompsonJ_le_baum _, ?_, ?_, ?_⟩
+      GammaExtra.thompsonJ_eq_of_le (C5.thompsonJ_le_baum' _) inf_le_left
+    refine ⟨thompsonJ (r1Of T L V), C5.thompsonJ_le_baum' _, ?_, ?_, ?_⟩
     · intro h
       have hV := (s134_lemma13_2_2_six S).2.2
       rw [h] at hV

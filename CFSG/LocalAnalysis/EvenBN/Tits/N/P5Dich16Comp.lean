@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5ExclComp
 import CFSG.Goldschmidt.Steps.LemmaXCore
 import CFSG.Goldschmidt.Steps.Red2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -121,7 +122,7 @@ theorem comp_odd_transitive16 {Q : Type} [Group Q] [Finite Q] (hO : goldschmidtO
     have := hK.2.2.2
     exact e.symm.isSimpleGroup
   have hGT : goldschmidtSimpleType Q :=
-    Red2.goldschmidtSimpleType_of_mulEquiv e.symm (hgold _ hK)
+    ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv e.symm (hgold _ hK)
   have hAbS : Ab ≤ (Sb : Subgroup Q) := by
     rw [hAb]
     exact sup_le (by rw [hR]; exact bot_le) ((closure_le _).2 fun t ht => ht.1.1)

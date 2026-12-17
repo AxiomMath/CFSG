@@ -88,15 +88,15 @@ theorem false_of_noncentral (hc5 : Fintype.card Ω = 5) {i₀ j₀ : Ω} (hij : 
   have hodd : Odd (Fintype.card Ω) := ⟨2, by omega⟩
   have hyp := C.amalgamHypV
   have hVP : ∀ p ∈ L2 ⊔ S, conjSub p (conjClosure Zs L2) = conjClosure Zs L2 :=
-    fun p hp => F7.conjSub_eq_of_mem_normalizer (hyp.normalizes hp)
+    fun p hp => SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hyp.normalizes hp)
   have hVW : conjClosure Zs L2 ≤ vBeta K1 L2 S Zs := le_conjClosure (conjClosure Zs L2) (K1 ⊔ S)
   have hZV : Zs ≤ conjClosure Zs L2 := le_conjClosure Zs L2
   have hzpV : C.zf C.D.pt ∈ conjClosure Zs L2 := by
     rw [← C.Vf_pt]
     exact C.zf_mem C.D.pt
   have hZZ : Zs ⊓ conjSub a Zs = ⊥ :=
-    Vert.inf_eq_bot_of_card_two C.h.card_Z ((Vert.card_conjSub a Zs).trans C.h.card_Z)
-      (fun h => haZ (Vert.mem_normalizer_of_conjSub_eq h))
+    Vert.inf_eq_bot_of_card_two C.h.card_Z ((Loc442Q.card_conjSub_eq a Zs).trans C.h.card_Z)
+      (fun h => haZ (SBc13.mem_normalizer_of_conjSub_eq_self h))
   have huW : u ∈ vBeta K1 L2 S Zs := (hTW huT).1
   have hxc : ∀ t ∈ vBeta K1 L2 S Zs, u * t = t * u := fun t ht => hus t (C.vBeta_le_S ht)
   have hTsq : ∀ t ∈ T, t * t = 1 := by
@@ -332,8 +332,8 @@ theorem gprod_mem_Zs_of_central (hodd : Odd (Fintype.card Ω)) {i₀ j₀ : Ω} 
           _ = (b * u * b⁻¹) ^ n := (conj_zpow).symm
       rw [this]
       exact Subgroup.zpow_mem _ hy' n
-    exact mem_normalizer_of_conjSub_eq'
-      (Subgroup.eq_of_le_of_card_ge hsub (CosetGeom.card_conjSub b Zs).ge)
+    exact mem_normalizer_of_conjSub_eq152
+      (Subgroup.eq_of_le_of_card_ge hsub (Loc442Q.card_conjSub_eq b Zs).ge)
   have hG := C.gramRel hij
   have hz : C.zU i₀ j₀ ≠ 1 := fun h => C.cm_ne_one hij (congrArg Subtype.val h)
   have hcomm : ⁅vBeta K1 L2 S Zs, S⁆ ≤ hG.evenSub.map (vBeta K1 L2 S Zs).subtype := by

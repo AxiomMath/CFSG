@@ -363,3 +363,37 @@ end SL2Pair
 end SL2Pair
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.StandardType.AutOm
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+variable {K : Type} [Field K]
+
+public theorem upper_mul_lower_pow_three [CharP K 2] :
+    (upperSL2 (1 : K) * lowerSL2 1) ^ 3 = 1 := by
+  have h2 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
+  ext i j
+  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_mul]
+  change ((!![(1 : K), 1; 0, 1] * !![(1 : K), 0; 1, 1]) ^ 3) i j =
+    (1 : Matrix (Fin 2) (Fin 2) K) i j
+  fin_cases i <;> fin_cases j <;>
+    simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two, h2]
+
+end CFSG.StandardType.AutOm
+
+namespace CFSG.ClassicalInvolution.RouteD.Exotic
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+open scoped MatrixGroups
+variable {F : Type} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem _root_.CFSG.ClassicalInvolution.G2D4Models.Twin.diagSL2_neg_one_eq : diagSL2 (-1 : Fˣ) = (-1 : SL(2, F)) := by
+  apply Subtype.ext
+  rw [coe_diagSL2, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.ClassicalInvolution.RouteD.Exotic

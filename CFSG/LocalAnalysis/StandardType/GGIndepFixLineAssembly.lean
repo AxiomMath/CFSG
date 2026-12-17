@@ -68,7 +68,7 @@ private lemma l6ka_monomial_symm {p n : ℕ} [Fact p.Prime] {U : Type} [AddCommG
     have heq : (C i)⁻¹ • f i = (C i')⁻¹ • f i' := by
       rw [← hsym i, ← hsym i', hij]
     have hcoord := congrArg (fun v => f.repr v i) heq
-    simp only [map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+    simp only [map_smul, Module.Basis.repr_self, smul_apply,
       Finsupp.single_eq_same, smul_eq_mul, mul_one] at hcoord
     rw [Finsupp.single_eq_of_ne hne, mul_zero] at hcoord
     exact inv_ne_zero (hC i) hcoord

@@ -9,45 +9,6 @@ namespace CFSG.QuasithinUnique.Setup.Family
 open Subgroup
 open scoped commutatorElement
 
-theorem mem_normalizer_zpowers_of_conj {T : Type*} [Group T] {g d : T}
-    (h : g * d * g⁻¹ = d ∨ g * d * g⁻¹ = d⁻¹) : g ∈ normalizer (zpowers d : Set T) := by
-  have hinv : g⁻¹ * d * g = d ∨ g⁻¹ * d * g = d⁻¹ := by
-    rcases h with h | h
-    · left
-      calc g⁻¹ * d * g = g⁻¹ * (g * d * g⁻¹) * g := by rw [h]
-        _ = d := by group
-    · right
-      have : d = (g⁻¹ * d * g)⁻¹ := by
-        calc d = g⁻¹ * (g * d * g⁻¹) * g := by group
-          _ = g⁻¹ * d⁻¹ * g := by rw [h]
-          _ = (g⁻¹ * d * g)⁻¹ := by group
-      calc g⁻¹ * d * g = (g⁻¹ * d * g)⁻¹⁻¹ := by simp
-        _ = d⁻¹ := by rw [← this]
-  have key : ∀ (c c' : T), c' = c⁻¹ → (c * d * c⁻¹ = d ∨ c * d * c⁻¹ = d⁻¹) → ∀ k : ℤ,
-      c * d ^ k * c' ∈ zpowers d := by
-    intro c c' hc' hc k
-    subst hc'
-    have : c * d ^ k * c⁻¹ = (c * d * c⁻¹) ^ k := by
-      rw [← MulAut.conj_apply, ← MulAut.conj_apply]
-      simp [map_zpow]
-    rw [this]
-    rcases hc with hc | hc <;> rw [hc]
-    · exact zpow_mem (mem_zpowers d) k
-    · exact zpow_mem (inv_mem (mem_zpowers d)) k
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hn
-    exact key g g⁻¹ rfl h k
-  · intro hn
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hn
-    have hn' : n = g⁻¹ * d ^ k * g⁻¹⁻¹ := by
-      calc n = g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ := by group
-        _ = g⁻¹ * d ^ k * g⁻¹⁻¹ := by rw [← hk]
-    rw [hn']
-    exact key g⁻¹ g⁻¹⁻¹ rfl (by simpa using hinv) k
-
 theorem stem_conj_identities {T : Type*} [Group T] (x y : T)
     (hX : ∀ g : T, g * (x * x) = (x * x) * g) (hY : ∀ g : T, g * (y * y) = (y * y) * g) :
     y⁻¹ * (x⁻¹ * y⁻¹ * x * y) * y = (x⁻¹ * y⁻¹ * x * y)⁻¹ ∧
@@ -83,13 +44,13 @@ theorem two_involution_central_stem_bound {T : Type*} [Group T] [Finite T]
   set d : T := x⁻¹ * y⁻¹ * x * y with hd
   set D := Subgroup.zpowers d with hD
   have hxN : x ∈ normalizer (D : Set T) := by
-    have h := mem_normalizer_zpowers_of_conj (g := x⁻¹) (d := d) (Or.inr (by simpa using hxd))
+    have h := ComponentClassification.AS81.HeCompl.mem_normalizer_zpowers_of_conj (g := x⁻¹) (w := d) (Or.inr (by simpa using hxd))
     simpa using (Subgroup.inv_mem _ h)
   have hyN : y ∈ normalizer (D : Set T) := by
-    have h := mem_normalizer_zpowers_of_conj (g := y⁻¹) (d := d) (Or.inr (by simpa using hyd))
+    have h := ComponentClassification.AS81.HeCompl.mem_normalizer_zpowers_of_conj (g := y⁻¹) (w := d) (Or.inr (by simpa using hyd))
     simpa using (Subgroup.inv_mem _ h)
   have hAN : A ≤ normalizer (D : Set T) := fun a ha => by
-    apply mem_normalizer_zpowers_of_conj
+    apply ComponentClassification.AS81.HeCompl.mem_normalizer_zpowers_of_conj
     left
     have := Subgroup.mem_center_iff.1 (hAZ ha) d
     rw [← this]; group

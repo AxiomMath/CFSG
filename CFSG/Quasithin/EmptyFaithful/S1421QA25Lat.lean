@@ -22,7 +22,6 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Quasithin.Background.FLcAutMat
 public import CFSG.Quasithin.EmptyFaithful.FLcMLEGrp
@@ -186,10 +185,6 @@ open scoped Pointwise
 
 abbrev Gm : Type := ↥CFSG.Blueprint.NativeSporadic.M23
 
-theorem img_wordTabA {tabs : Array (Array ℕ)} {n : ℕ} {w : List ℕ} {p : ℕ} (hp : p < n) :
-    img (wordTabA tabs n w) p = wordImg tabs w p := by
-  simp [img, wordTabA, Array.getD_eq_getD_getElem?, hp]
-
 theorem letters_pair :
     ∀ t ∈ m23Letters 2, (img t 15 = 15 ∨ img t 15 = 18) ∧ (img t 18 = 15 ∨ img t 18 = 18) := by
   intro t ht
@@ -207,7 +202,7 @@ theorem letters_pair :
     exact hS t ht
   · rw [List.mem_singleton] at ht
     subst ht
-    rw [img_wordTabA (by norm_num), img_wordTabA (by norm_num)]
+    rw [KC.LQT.QS.img_wordTabA (by norm_num), KC.LQT.QS.img_wordTabA (by norm_num)]
     constructor <;> decide +kernel
 
 
@@ -291,7 +286,7 @@ theorem fixing_eq_of_lattice
       · exfalso
         obtain ⟨V, hVn, hV, hY⟩ := m23_shape_y5 hSsyl.2.1 hAfam hjeq
         have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-        rw [Ch1Four.card_alt7 hY, card_isE2_four hV, hAcard] at h1
+        rw [S146zX.card_isAlt_seven hY, card_isE2_four hV, hAcard] at h1
         omega
     · exfalso
       have hj16' : j = 16 := by omega

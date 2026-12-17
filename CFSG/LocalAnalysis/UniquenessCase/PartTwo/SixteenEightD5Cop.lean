@@ -17,51 +17,6 @@ private noncomputable instance s16e_d5_fintypeMulAut : Fintype (MulAut W) := by
   exact Fintype.ofInjective (fun f : MulAut W => (f : W → W))
     (fun _ _ h => MulEquiv.ext (congrFun h))
 
-omit [Finite W] in
-private lemma s16e_d5_card_L {L : Subgroup (MulAut W)}
-    (hL : IsElemAbelianOfRank 3 2 ↥L) : Nat.card ↥L = 9 := by
-  obtain ⟨e⟩ := hL
-  rw [Nat.card_congr e.toEquiv,
-    Nat.card_congr (Multiplicative.toAdd (α := Fin 2 → ZMod 3)), Nat.card_pi]
-  simp [ZMod.card]
-
-omit [Finite W] in
-private lemma s16e_d5_mul_comm {L : Subgroup (MulAut W)}
-    (hL : IsElemAbelianOfRank 3 2 ↥L) (x y : ↥L) : x * y = y * x := by
-  obtain ⟨e⟩ := hL
-  exact e.injective (by rw [map_mul, map_mul, mul_comm])
-
-omit [Finite W] in
-private lemma s16e_d5_mul_comm_coe {L : Subgroup (MulAut W)}
-    (hL : IsElemAbelianOfRank 3 2 ↥L) {x y : MulAut W} (hx : x ∈ L) (hy : y ∈ L) :
-    x * y = y * x :=
-  congrArg Subtype.val (s16e_d5_mul_comm hL ⟨x, hx⟩ ⟨y, hy⟩)
-
-private lemma s16e_d5_zpowers_eq_of_card_three {K : Subgroup (MulAut W)}
-    (hcK : Nat.card ↥K = 3) {x : MulAut W} (hx : x ∈ K) (hx1 : x ≠ 1) :
-    Subgroup.zpowers x = K := by
-  have hx3 : x ^ 3 = 1 := by
-    have hdvd : orderOf x ∣ 3 := by
-      rw [← hcK]
-      exact Subgroup.orderOf_dvd_natCard K hx
-    exact orderOf_dvd_iff_pow_eq_one.1 hdvd
-  have hxord : orderOf x = 3 := by
-    have hdvd : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-    rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hx1
-    · exact h
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hx) ?_
-  rw [Nat.card_zpowers, hxord, hcK]
-
-theorem s16e_d5_fixV_L_eq_bot (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)}
-    (hL : IsElemAbelianOfRank 3 2 ↥L) (hWL : commSub ⊤ L = ⊤) : fixV L = ⊥ := by
-  have hodd : Odd (Nat.card ↥L) := by
-    rw [s16e_d5_card_L hL]
-    norm_num
-  have h := Asc81c.fixV_inf_commSub_eq_bot' hW hodd (Y := L)
-  rw [hWL, inf_top_eq] at h
-  exact h
-
 theorem s16e_d5_rk_fixV_zpowers (hW : ∀ w : W, w ^ 2 = 1) {x : MulAut W} (hx3 : x ^ 3 = 1)
     (hrk8 : rk ↥(⊤ : Subgroup W) = 8) (hrk6 : rk ↥(commSub ⊤ (Subgroup.zpowers x)) = 6) :
     rk ↥(fixV (Subgroup.zpowers x)) = 2 := by
@@ -138,7 +93,7 @@ theorem s16e_d5_le_commSub (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)}
     have hyK : y ∈ K := by
       rw [← hzp]
       exact hy
-    have hcomm : k' * y = y * k' := s16e_d5_mul_comm_coe hL (hK' hk') (hK hyK)
+    have hcomm : k' * y = y * k' := s16h_e3_CycTwo_comm_of_rank hL (hK' hk') (hK hyK)
     calc k' (y m) = (k' * y) m := by rw [MulAut.mul_apply]
       _ = (y * k') m := by rw [hcomm]
       _ = y (k' m) := by rw [MulAut.mul_apply]
@@ -178,7 +133,7 @@ theorem s16e_d5_Z_indep (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)}
     have hYodd : Odd (Nat.card ↥(Subgroup.zpowers (a : MulAut W))) := by
       rw [hzp, hcK i]
       norm_num
-    exact Asc81c.fixV_inf_commSub_eq_bot' hW hYodd (Y := Subgroup.zpowers (a : MulAut W))
+    exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hYodd (Y := Subgroup.zpowers (a : MulAut W))
   exact Disjoint.mono_right hle hdisj
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

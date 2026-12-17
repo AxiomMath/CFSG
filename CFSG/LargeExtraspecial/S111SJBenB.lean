@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S111SJBenA
 public import CFSG.LargeExtraspecial.S111SJMin
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,32 +17,6 @@ namespace CFSG.LargeExtraspecial.S11
 open Subgroup CFSG.Open CFSG.ComponentClassification CFSG.GH74.Uniqueness.Bender
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
-theorem card_le_two_of_isCyclic {G : Type*} [Group G] [IsCyclic G] (H : Subgroup G)
-    (hH : ∀ h ∈ H, h * h = 1) : Nat.card H ≤ 2 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := H)
-  have hcard : Nat.card H = orderOf g := (orderOf_eq_card_of_forall_mem_zpowers hg).symm
-  have hdvd : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by
-    rw [pow_two]; exact Subtype.ext (hH g g.2))
-  rw [hcard]
-  exact Nat.le_of_dvd (by norm_num) hdvd
-
-theorem conj_injective_of_center {Q : Type*} [Group Q] (hQ : center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have : g ∈ center Q := mem_center_iff.mpr fun y => by
-    have := congrArg (fun σ : MulAut Q => σ y) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc y * g = (g * y * g⁻¹) * g := by rw [this]
-      _ = g * y := by group
-  rw [hQ, mem_bot] at this
-  exact this
-
-theorem mul_conj_mul_inv {Q : Type*} [Group Q] (σ : MulAut Q) (g : Q) :
-    σ * MulAut.conj g * σ⁻¹ = MulAut.conj (σ g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem card_le_two_mul_inf_inner {Q : Type*} [Group Q] [IsCyclic (Outer Q)]
     (Λ : Subgroup (MulAut Q)) (hΛ : ∀ l ∈ Λ, l * l = 1) :
     Nat.card Λ ≤ 2 * Nat.card (Λ ⊓ inner Q : Subgroup (MulAut Q)) := by
@@ -46,7 +24,7 @@ theorem card_le_two_mul_inf_inner {Q : Type*} [Group Q] [IsCyclic (Outer Q)]
   set ψ := π.comp Λ.subtype with hψ
   have h1 : Nat.card ψ.ker * Nat.card ψ.range = Nat.card Λ := by
     rw [← Subgroup.index_ker, Subgroup.card_mul_index]
-  have h2 : Nat.card ψ.range ≤ 2 := card_le_two_of_isCyclic _ (by
+  have h2 : Nat.card ψ.range ≤ 2 := card_le_two_of_cyclic_sq _ (by
     rintro _ ⟨l, rfl⟩
     rw [← map_mul]
     have : l * l = 1 := Subtype.ext (hΛ l l.2)
@@ -90,7 +68,7 @@ theorem commute_of_mem_O [Finite X] [E.Normal] [hO : O.Normal] (C : LayerCfg E O
   have := C.perfect
   have hN : ((E ⊓ O).subgroupOf E).Normal := Subgroup.normal_subgroupOf
   have hcen : (E ⊓ O).subgroupOf E ≤ center E := by
-    rcases Quasisimple.normal_le_center_or_eq_top C.quasi ((E ⊓ O).subgroupOf E) with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple C.quasi ((E ⊓ O).subgroupOf E) with h | h
     · exact h
     · exfalso
       have hle : E ≤ O := fun x hx => by
@@ -118,14 +96,14 @@ theorem eq_four_of_field [Finite X] [FiniteDimensional (ZMod 2) V]
     (hl : l ∈ L.map (barAct E)) (hout : ¬ ∃ g, ∀ x, l x = g * x * g⁻¹) : w = 4 ∧ f = 4 := by
   have hperf := C.perfect
   obtain ⟨m, hfm, ⟨eφ⟩, -⟩ := hB.fixed_linear l (C.lam_sq hl) hout
-  have hconj := conj_injective_of_center C.center_eq_bot
+  have hconj := conj_injective_of_center_bot C.center_eq_bot
   set Λ := L.map (barAct E) with hΛdef
   set A₀ : Subgroup (E ⧸ center E) := Λ.comap MulAut.conj with hA₀
   have hA₀fix : A₀ ≤ autFixed l := by
     intro q hq
     have h1 := C.lam_comm hl hq
     have h2 : MulAut.conj (l q) = MulAut.conj q := by
-      rw [← mul_conj_mul_inv, h1, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, h1, mul_inv_cancel_right]
     exact hconj h2
   have hA₀sq : ∀ q ∈ A₀, q * q = 1 := fun q hq => hconj (by
     rw [map_mul, map_one]; exact C.lam_sq hq)

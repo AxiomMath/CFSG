@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291Zero
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29ExcRankE7Final
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29ExcRankE8Holds
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29Final3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,10 +21,6 @@ open CFSG.LocalAnalysis.RankFourTheoremC (IsLinearOrUnitaryAt)
 open CFSG.AGLEmbedding (CatalogSimpleSections)
 
 namespace L6KD291
-
-theorem centralizer_singleton_eq_zpowers' {G : Type*} [Group G] (w : G) :
-    centralizer ({w} : Set G) = centralizer ((zpowers w : Subgroup G) : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem hasNormalPComplement_of_ker_coprime {G H : Type*} [Group G] [Group H] [Finite G] {p : ℕ}
     [hp : Fact p.Prime] (f : G →* H) (hker : Nat.Coprime p (Nat.card f.ker))
@@ -61,8 +58,8 @@ theorem hasNormalPComplement_centralizer_of_map {X Y : Type*} [Group X] [Finite 
   have hmap :=
     CFSG.RankThreeEvenClassification.Helpers.centralizer_map_eq_of_pGroup_prime_complement_kernel
       p hp.out π hπs ((Nat.Prime.coprime_iff_not_dvd hp.out).1 hker) (zpowers x) hxp
-  rw [MonoidHom.map_zpowers, ← centralizer_singleton_eq_zpowers',
-    ← centralizer_singleton_eq_zpowers'] at hmap
+  rw [MonoidHom.map_zpowers, ← centralizer_singleton_eq_centralizer_zpowers,
+    ← centralizer_singleton_eq_centralizer_zpowers] at hmap
   set C : Subgroup X := centralizer ({x} : Set X) with hC
   set C' : Subgroup Y := centralizer ({π x} : Set Y) with hC'
   let ρ : ↥C →* ↥C' := (π.comp C.subtype).codRestrict C'
@@ -173,7 +170,7 @@ theorem kd291a3_of_data (hMult : KDMultP5) (hFld : KDFieldP5) (hZero : KD291LinU
   have hcfg := hYD.cfg
   have hcat : CatalogSimpleSections (X ⧸ D) := hcfg.catalog
   have hcore : primeComplementCore (G := X ⧸ D) p = ⊥ := hcfg.core
-  have hLn : L.Normal := I291.normal_of_unique hL hLu
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hLu
   have hq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hcatQ : IsCatalogGroup (↥L ⧸ center ↥L) := hcat.isCatalogGroup_center_quotient hL
   refine L6KD291.hasNormalPComplement_centralizer_of_map π hπs

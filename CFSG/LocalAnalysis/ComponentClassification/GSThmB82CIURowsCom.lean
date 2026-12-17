@@ -21,17 +21,13 @@ theorem five_le_pow_two_mul {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
     _ ≤ p ^ 2 := Nat.pow_le_pow_left hp3 2
     _ ≤ p ^ (2 * f) := Nat.pow_le_pow_right hp.pos (by omega)
 
-theorem statedClassicalModel_of_lieModel {X : Type} [Group X] {τ : StatedLieTag} {n p f : ℕ}
-    (hn : n ≠ 0) (h : Blueprint.LieModel X τ n p f) : StatedClassicalModel X τ n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero hn h
-
 theorem isSimpleGroup {X : Type} [Group X] {p f : ℕ} (hX : IsL4U4Mod4 X p f) :
     IsSimpleGroup X := by
   rcases hX with ⟨hX, -⟩ | ⟨hX, -⟩
   · exact (LieType.Simplicity.fam_PSL_simplicity X 4 p f
-      (statedClassicalModel_of_lieModel (by norm_num) hX)).2
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hX)).2
   · exact (ClassicalGroups.Unitary.fam_PSU_simplicity X 4 p f
-      (statedClassicalModel_of_lieModel (by norm_num) hX)).2
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hX)).2
 
 theorem not_dvd_pow_sub_one_add_one {p f k : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hk : 1 ≤ k) :
     ¬ p ∣ (p ^ f) ^ k - 1 ∧ ¬ p ∣ (p ^ f) ^ k + 1 := by
@@ -87,7 +83,7 @@ theorem order_data (hO : CatLeaf.LieOrderFormulasInput) {X : Type} [Group X] {p 
       ((p ^ f) ^ 2 - 1) * (b * ((p ^ f) ^ 4 - 1)) :=
     Nat.mul_dvd_mul_left _ (Dvd.intro_left _ rfl)
   rcases hX with ⟨hX, hm⟩ | ⟨hX, hm⟩
-  · obtain ⟨-, hc, -⟩ := hO X .PSL 4 p f (statedClassicalModel_of_lieModel (by norm_num) hX).1 hX
+  · obtain ⟨-, hc, -⟩ := hO X .PSL 4 p f (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hX).1 hX
     have hg : Nat.gcd 4 (p ^ f - 1) = 2 := by
       rw [Nat.gcd_rec, show (p ^ f - 1) % 4 = 2 by omega]
       norm_num
@@ -99,7 +95,7 @@ theorem order_data (hO : CatLeaf.LieOrderFormulasInput) {X : Type} [Group X] {p 
       hfac⟩
     have h1 : (p ^ f) ^ 3 ≤ (p ^ f) ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
     omega
-  · obtain ⟨-, hc, -⟩ := hO X .PSU 4 p f (statedClassicalModel_of_lieModel (by norm_num) hX).1 hX
+  · obtain ⟨-, hc, -⟩ := hO X .PSU 4 p f (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hX).1 hX
     have hg : Nat.gcd 4 (p ^ f + 1) = 2 := by
       rw [Nat.gcd_rec, show (p ^ f + 1) % 4 = 2 by omega]
       norm_num

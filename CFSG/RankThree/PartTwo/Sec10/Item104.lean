@@ -3,6 +3,14 @@ module
 public import CFSG.RankThree.PartTwo.Sec10.Item102Proof
 public import CFSG.RankThree.PartTwo.KFacts.KS10Lines
 public import CFSG.RankThree.PartTwo.Sec11.Item116Coords
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,31 +24,10 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_zpowers (g c : G) :
-    (Subgroup.zpowers c).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers (g * c * g⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
-
 theorem map_conj_normalizer_zpowers (g c : G) :
     (Subgroup.normalizer (Subgroup.zpowers c : Set G)).map (MulAut.conj g).toMonoidHom =
       Subgroup.normalizer (Subgroup.zpowers (g * c * g⁻¹) : Set G) := by
   rw [← map_conj_zpowers, Subgroup.map_equiv_normalizer_eq]
-
-theorem IsSylowOf.map_conj [Finite G] {p : ℕ} [Fact p.Prime] {P K : Subgroup G}
-    (h : IsSylowOf p P K) (g : G) :
-    IsSylowOf p (P.map (MulAut.conj g).toMonoidHom) (K.map (MulAut.conj g).toMonoidHom) :=
-  CFSG.ABGLocalTools.isSylowOf_of_card (Subgroup.map_mono h.le) (by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective,
-      Subgroup.card_map_of_injective (MulAut.conj g).injective, h.card_eq])
-
-theorem mem_map_conj_iff {P : Subgroup G} {g x : G} :
-    x ∈ P.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ P := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change g⁻¹ * (g * y * g⁻¹) * g ∈ P
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by change g * (g⁻¹ * x * g) * g⁻¹ = x; group⟩
 
 end General
 
@@ -99,7 +86,7 @@ theorem false_of_lines {A : Subgroup G} [Finite A] {c b e d x y : G}
   have hzpow : ∀ (s : Fin 3) (k : ℤ), (f (Multiplicative.ofAdd (Pi.single s 1)) : G) ^ k =
       (f (Multiplicative.ofAdd ((k : ZMod 3) • Pi.single s 1)) : G) := by
     intro s k
-    rw [hfsmul, ← Sec11.zpow_eq_pow_val (hexp _ (f _).2)]
+    rw [hfsmul, ← zpow_eq_pow_val (hexp _ (f _).2)]
   have hd3 := hexp d hdA
   have he3 := hexp e heA
   obtain ⟨m₁, hm₁⟩ := Subgroup.mem_zpowers_iff.mp (hxA _ hbA)
@@ -110,13 +97,13 @@ theorem false_of_lines {A : Subgroup G} [Finite A] {c b e d x y : G}
   set t : ZMod 3 := (n : ZMod 3) with ht
   have hxb : x * (g₀ * c * g₀⁻¹) * x⁻¹ = (g₀ * c * g₀⁻¹) * d ^ r.val := by
     have h1 : x * (g₀ * c * g₀⁻¹) * x⁻¹ = d ^ m₁ * (g₀ * c * g₀⁻¹) := by rw [hm₁]; group
-    rw [h1, Sec11.zpow_eq_pow_val hd3, hcomm _ (A.pow_mem hdA _) _ hbA]
+    rw [h1, zpow_eq_pow_val hd3, hcomm _ (A.pow_mem hdA _) _ hbA]
   have hxe : x * e * x⁻¹ = e * d ^ q.val := by
     have h1 : x * e * x⁻¹ = d ^ m₂ * e := by rw [hm₂]; group
-    rw [h1, Sec11.zpow_eq_pow_val hd3, hcomm _ (A.pow_mem hdA _) _ heA]
+    rw [h1, zpow_eq_pow_val hd3, hcomm _ (A.pow_mem hdA _) _ heA]
   have hycc : y * c * y⁻¹ = c * e ^ t.val := by
     have h1 : y * c * y⁻¹ = e ^ n * c := by rw [hn]; group
-    rw [h1, Sec11.zpow_eq_pow_val he3, hcomm _ (A.pow_mem heA _) _ hcA]
+    rw [h1, zpow_eq_pow_val he3, hcomm _ (A.pow_mem heA _) _ hcA]
   set X : Subgroup.normalizer (A : Set G) := ⟨x, hxN⟩ with hX
   set Y : Subgroup.normalizer (A : Set G) := ⟨y, hyN⟩ with hY
   have hMX : Sec11.coordMat f X = KFacts.lineMatX r q δ := by
@@ -162,9 +149,9 @@ theorem false_of_lines {A : Subgroup G} [Finite A] {c b e d x y : G}
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hv
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
       rcases hv with hv | hv | hv <;> rw [hv]
-      · exact Sec11.mul_comm_of_conj_eq h1
-      · exact Sec11.mul_comm_of_conj_eq h2
-      · exact Sec11.mul_comm_of_conj_eq h3
+      · exact mul_comm_of_conj_eq h1
+      · exact mul_comm_of_conj_eq h2
+      · exact mul_comm_of_conj_eq h3
     have := Subgroup.mem_centralizer_singleton_iff.mp (hle (hgen ▸ hu))
     rw [← this, mul_inv_cancel_right]
   have hrq : r ≠ 0 ∨ q ≠ 0 := by
@@ -314,7 +301,7 @@ theorem zpowers_eq_of_mem_of_ne_one {x y : G} (hx : orderOf x = 3) (hy : y ∈ S
     (hy1 : y ≠ 1) : Subgroup.zpowers y = Subgroup.zpowers x := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact le_antisymm (Subgroup.zpowers_le.mpr hy)
-    (Subgroup.zpowers_le.mpr (KFacts.mem_zpowers_of_mem_zpowers_of_ne_one' hx hy hy1))
+    (Subgroup.zpowers_le.mpr (mem_zpowers_of_orderOf_eq_prime hx hy hy1))
 
 end Std
 
@@ -360,7 +347,7 @@ theorem rank3II_10_4 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
   have hdc : d ∉ Subgroup.zpowers c := by
     intro hdc
     apply h.c_not_mem_L
-    exact Subgroup.zpowers_le.mpr hdRL.2 (KFacts.mem_zpowers_of_mem_zpowers_of_ne_one' hco hdc hd1)
+    exact Subgroup.zpowers_le.mpr hdRL.2 (mem_zpowers_of_orderOf_eq_prime hco hdc hd1)
   obtain ⟨g₀, hg₀A, hg₀ne⟩ := h98 G A c L a R h.toHyp91
   rw [map_conj_zpowers] at hg₀A hg₀ne
   set b := g₀ * c * g₀⁻¹ with hb
@@ -376,12 +363,12 @@ theorem rank3II_10_4 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
   have hbc : b ∉ Subgroup.zpowers c := fun hbc =>
     hg₀ne (zpowers_eq_of_mem_of_ne_one hco hbc hb1)
   have hbN : A ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) := fun u hu =>
-    Sec10.mem_normalizer_zpowers_of_conj_mem (by
+    mem_normalizer_zpowers (by
       rw [hcommA u hu b hbA, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers b)
   have hR0 : IsSylowOf 3 (R.map (MulAut.conj g₀).toMonoidHom)
       (Subgroup.normalizer (Subgroup.zpowers b : Set G)) := by
-    have h1 := IsSylowOf.map_conj h.isSylowOf g₀
+    have h1 := GH74.Generic.isSylowOf_map_conj_aux h.isSylowOf g₀
     rwa [map_conj_normalizer_zpowers] at h1
   have hA3 : IsPGroup 3 A := fun u => ⟨1, Subtype.ext (by simpa using hexp u u.2)⟩
   obtain ⟨Q, hQ⟩ := (hA3.comap_subtype
@@ -396,7 +383,7 @@ theorem rank3II_10_4 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
   have hAk : ∀ u ∈ A, k⁻¹ * u * k ∈ R := by
     intro u hu
     have h1 := (hh' u).mp (hAS hu)
-    rw [mem_map_conj_iff] at h1
+    rw [mem_map_conj_iff'] at h1
     rw [hk]
     simpa [mul_assoc] using h1
   have hkc : Subgroup.zpowers (k * c * k⁻¹) = Subgroup.zpowers b := by
@@ -425,7 +412,7 @@ theorem rank3II_10_4 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
     rw [← hΩ]
     exact Subgroup.subset_closure ⟨hwR, hw3⟩
   have haND : a ∈ Subgroup.normalizer (D : Set G) := by
-    apply Sec11.mem_normalizer_of_forall_conj_mem
+    apply uc611_fus_mem_normalizer_of_conj_le
     have hle : D ≤ D.comap (MulAut.conj a⁻¹).toMonoidHom := by
       rw [hDdef, sec10D]
       apply sup_le
@@ -497,7 +484,7 @@ theorem rank3II_10_4 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
       exact Subgroup.inv_mem _ ihu
   have hxN : x ∈ Subgroup.normalizer (A : Set G) := by
     have : x⁻¹ ∈ Subgroup.normalizer (A : Set G) := by
-      apply Sec11.mem_normalizer_of_forall_conj_mem
+      apply uc611_fus_mem_normalizer_of_conj_le
       intro u hu
       rw [inv_inv]
       have h1 := hxA u hu
@@ -517,7 +504,7 @@ theorem rank3II_10_4 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
   have hkcDk : k * c * k⁻¹ ∈ Dk := ⟨c, hcD, rfl⟩
   have heDk : e ∈ Dk := ⟨d, hdD, rfl⟩
   have hbDk : b ∈ Dk := Subgroup.zpowers_le.mpr hkcDk (hkc ▸ Subgroup.mem_zpowers b)
-  have hcDk : c ∉ Dk := fun hc => hwD (mem_map_conj_iff.mp hc)
+  have hcDk : c ∉ Dk := fun hc => hwD (mem_map_conj_iff'.mp hc)
   have hyc0 : y * (k * c * k⁻¹) * y⁻¹ = k * c * k⁻¹ := by
     calc y * (k * c * k⁻¹) * y⁻¹ = k * (x * c * x⁻¹) * k⁻¹ := by rw [hy]; group
       _ = k * c * k⁻¹ := by rw [hxc]
@@ -533,7 +520,7 @@ theorem rank3II_10_4 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
   have hδxa : δx * a = a * δx := h.comm hδxA haA
   have hτ : τ ∈ Subgroup.zpowers d ∧ τ ≠ 1 := by
     have hδx3 : δx ^ 3 = 1 := hexp _ hδxA
-    rcases zpow_cases_of_pow_three ha3 j with hj | hj | hj
+    rcases Sec15.Sylow155R3.zpow_cases_of_pow_three ha3 j with hj | hj | hj
     · exfalso
       apply hwD
       rw [hwz, hj, one_mul]
@@ -600,7 +587,7 @@ theorem rank3II_10_4 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
         rw [hkc, hij]
         exact Subgroup.npow_mem_zpowers _ _
       rw [← map_conj_zpowers, he] at h1
-      have h2 := mem_map_conj_iff.mp h1
+      have h2 := mem_map_conj_iff'.mp h1
       simpa [mul_assoc] using h2
     · rw [pow_one] at hciDk
       exact hcDk hciDk
@@ -624,7 +611,7 @@ theorem rank3II_10_4 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
       · rw [hyb]; exact hbA
       · rw [hye]; exact heA
     have : y⁻¹ ∈ Subgroup.normalizer (A : Set G) := by
-      apply Sec11.mem_normalizer_of_forall_conj_mem
+      apply uc611_fus_mem_normalizer_of_conj_le
       intro u hu
       rw [inv_inv]
       exact hle (hgen ▸ hu)
@@ -640,7 +627,7 @@ theorem rank3II_10_4 (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
       rintro _ (rfl | rfl)
       · exact hbDk
       · exact heDk
-    have h1 := mem_map_conj_iff.mp (hbe hg)
+    have h1 := mem_map_conj_iff'.mp (hbe hg)
     have h2 := hW (k⁻¹ * g) (by
       rw [show k⁻¹ * g * c * (k⁻¹ * g)⁻¹ = k⁻¹ * (g * c * g⁻¹) * k by group]
       exact h1)

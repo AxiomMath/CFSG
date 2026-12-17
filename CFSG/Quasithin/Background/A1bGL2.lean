@@ -2,6 +2,8 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,12 +17,6 @@ namespace GL2
 
 
 variable {F : Type*} [Field F]
-
-theorem cayley_hamilton_two (m : Matrix (Fin 2) (Fin 2) F) :
-    m * m = m.trace • m - m.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two, Matrix.trace_fin_two] <;> ring
 
 theorem smul_one_eq_one_or_neg {s : F} (h : (s • (1 : Matrix (Fin 2) (Fin 2) F)) *
     (s • (1 : Matrix (Fin 2) (Fin 2) F)) = 1) :
@@ -111,13 +107,6 @@ section GLTwo
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem two_ne_zero_zmod (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  have := (Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).1 h'
-  exact hp2 this
-
 theorem conj_eq_or_neg (hp2 : p ≠ 2) {A : Subgroup (GL (Fin 2) (ZMod p))}
     (hA2 : ∀ a ∈ A, a * a = 1) (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     {g : GL (Fin 2) (ZMod p)} (hg : ∀ a ∈ A, g * a * g⁻¹ ∈ A) {b : GL (Fin 2) (ZMod p)}
@@ -179,7 +168,7 @@ theorem conj_eq_or_neg (hp2 : p ≠ 2) {A : Subgroup (GL (Fin 2) (ZMod p))}
         (g : Matrix (Fin 2) (Fin 2) (ZMod p)) = 1 := by
       rw [← Units.val_mul, hgi, Units.val_one]
     rw [hb_eq, h, e1, hgi']
-  exact eq_or_eq_neg_of_commute (two_ne_zero_zmod hp2) (hmat b hb) (hmat _ hb') hc h1 h1' h2 h2'
+  exact eq_or_eq_neg_of_commute (two_ne_zero_of_ne_two hp2) (hmat b hb) (hmat _ hb') hc h1 h1' h2 h2'
 
 theorem centralizes_of_odd_order (hp2 : p ≠ 2) {A : Subgroup (GL (Fin 2) (ZMod p))}
     (hA2 : ∀ a ∈ A, a * a = 1) (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)

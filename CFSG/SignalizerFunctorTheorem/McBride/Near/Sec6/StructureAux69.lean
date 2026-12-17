@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.StructureAux68
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.StructureAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -53,10 +54,10 @@ theorem admits_fitting :
   have H := hyp h hB
   have hS : A ≤ Subgroup.normalizer (ssol p A θ : Set G) := h.ssol_mem_assoc.1
   refine sup_le (fun g hg => ?_) (fun a ha => ?_)
-  · exact Lemma216.mem_normalizer_fittingSubgroupOf (Lemma216.mem_normalizer_inf
-      (Subgroup.le_normalizer hg.2) (Nonsolv.le_normalizer_kOf _ hg.1))
+  · exact Lemma216.mem_normalizer_fittingSubgroupOf (i183_mem_normalizer_inf
+      (Subgroup.le_normalizer hg.2) (Thm41Aux.le_normalizer_kOf _ hg.1))
   · exact Lemma216.mem_normalizer_fittingSubgroupOf
-      (Lemma216.mem_normalizer_inf (hS ha) (H.A_le_normalizer ha))
+      (i183_mem_normalizer_inf (hS ha) (H.A_le_normalizer ha))
 
 end Setting
 
@@ -191,7 +192,7 @@ theorem eq_fitting_of_minimal
       ((thetaOf θ B ⊓ ssol p A θ) ⊔ A) := ⟨fitting_le_gamma _ _, admits_fitting h hB⟩
   have hinf : IsNormalIn (N ⊓ CFSG.fittingSubgroupOf (ssol p A θ ⊓ kOf (thetaOf θ B)))
       ((thetaOf θ B ⊓ ssol p A θ) ⊔ A) :=
-    ⟨inf_le_left.trans hN.1, fun g hg => Lemma216.mem_normalizer_inf (hN.2 hg) (hFN.2 hg)⟩
+    ⟨inf_le_left.trans hN.1, fun g hg => i183_mem_normalizer_inf (hN.2 hg) (hFN.2 hg)⟩
   have hdK : dOne p A θ ≤ kOf (thetaOf θ B) :=
     (Subgroup.map_subtype_le _).trans ((dZero_eq h hB).le.trans inf_le_right)
   have hadm : Admits (cenIn (kOf (thetaOf θ B)) A ⊔ A) (dOne p A θ) := by
@@ -201,7 +202,7 @@ theorem eq_fitting_of_minimal
     rw [cenIn_kOf_eq h hB] at h1
     exact Lemma216.mem_normalizer_fittingSubgroupOf h1
   have hdFM : dOne p A θ ≤ CFSG.fittingSubgroupOf (ssol p A θ ⊓ kOf (thetaOf θ B)) := by
-    have := thm210f hK (X := dOne p A θ) hdK hadm (isNilpotent_fittingSubgroupOf _)
+    have := thm210f hK (X := dOne p A θ) hdK hadm (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _)
     rwa [mOf_eq h hB] at this
   rcases hmin _ hinf inf_le_left with h0 | h0
   · exfalso

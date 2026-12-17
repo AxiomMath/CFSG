@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F918Fine4PfCen
 public import CFSG.Quasithin.Background.F918C0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -76,25 +78,6 @@ theorem exists_mem_irrPlus_le {X : Subgroup (MulAut U)} (hX : ⁅X, X⁆ = X) {M
     have hJlt : J < I := lt_of_le_of_ne hJ2 hJI
     have hJfix : J ≤ fixV X := commSub_eq_bot_iff.1 (hmin' J hJinv hJlt)
     exact le_antisymm (le_inf hJ2 hJfix) hJ1
-
-omit [Finite U] in
-theorem commSub_top_invariant {Y : Subgroup (MulAut U)} {g : MulAut U}
-    (hg : g ∈ Subgroup.normalizer (Y : Set (MulAut U))) :
-    ∀ m ∈ commSub ⊤ Y, g m ∈ commSub ⊤ Y := by
-  intro m hm
-  refine Subgroup.closure_induction (p := fun m _ => g m ∈ commSub ⊤ Y) ?_ ?_ ?_ ?_ hm
-  · rintro _ ⟨y, hy, w, -, rfl⟩
-    refine Subgroup.subset_closure
-      ⟨g * y * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg y).mp hy, g w, Subgroup.mem_top _, ?_⟩
-    simp only [MulAut.mul_apply, MulAut.inv_apply_self, map_mul, map_inv]
-  · rw [map_one]
-    exact one_mem _
-  · intro a b _ _ ha hb
-    rw [map_mul]
-    exact mul_mem ha hb
-  · intro a _ ha
-    rw [map_inv]
-    exact inv_mem ha
 
 omit [Finite U] in
 theorem mem_normalizer_map_center {X : Subgroup (MulAut U)} {g : MulAut U}
@@ -204,7 +187,7 @@ theorem exists_irrPlus_fixFree (h : HypF918 T V L V₁ Vp H K) (hK : conjClosure
       I' := by
     unfold subM tildeOf
     rw [secImg_secPre]
-    exact map_subtype_subgroupOf' I'
+    exact map_subtype_subgroupOf_eq I'
   have hV₁I : V₁ ≤ secPre (Subgroup.normalizer (V₁ : Set G)) V₁ Y :=
     le_secPre Subgroup.le_normalizer Y
   have hIU : secPre (Subgroup.normalizer (V₁ : Set G)) V₁ Y ≤ conjClosure Vp H :=

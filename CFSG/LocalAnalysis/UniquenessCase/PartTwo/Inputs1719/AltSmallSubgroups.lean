@@ -101,9 +101,9 @@ private theorem alt8_false_index_ten (H : Subgroup AltEightGroup)
     exact no_fixed_coset_a8 hno5 c
   have hcardQ : Fintype.card (AltEightGroup ⧸ H) = 10 := by
     rw [← Nat.card_eq_fintype_card, ← Subgroup.index_eq_card, hidx]
-  have hsupp5 : (φ a8c5).support = Finset.univ := by
+  have hsupp5 : (φ a8c5).supportFinset = Finset.univ := by
     ext c
-    simp [Equiv.Perm.mem_support, hfree5 c]
+    simp [Equiv.Perm.mem_supportFinset_iff, hfree5 c]
   have hsum5 : (φ a8c5).cycleType.sum = 10 := by
     rw [Equiv.Perm.sum_cycleType, hsupp5, Finset.card_univ, hcardQ]
   have hord5 : orderOf (φ a8c5) = 5 := by
@@ -160,9 +160,9 @@ private theorem alt8_false_index_nine (H : Subgroup AltEightGroup)
     exact no_fixed_coset_a8 hno3 c
   have hcardQ : Fintype.card (AltEightGroup ⧸ H) = 9 := by
     rw [← Nat.card_eq_fintype_card, ← Subgroup.index_eq_card, hidx]
-  have hsupp3 : (φ a8c3).support = Finset.univ := by
+  have hsupp3 : (φ a8c3).supportFinset = Finset.univ := by
     ext c
-    simp [Equiv.Perm.mem_support, hfree3 c]
+    simp [Equiv.Perm.mem_supportFinset_iff, hfree3 c]
   have hsum3 : (φ a8c3).cycleType.sum = 9 := by
     rw [Equiv.Perm.sum_cycleType, hsupp3, Finset.card_univ, hcardQ]
   have hord3 : orderOf (φ a8c3) = 3 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFieldPrimeSetup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,16 +20,8 @@ theorem rightPairFlipFiber_swap [Finite G] {H : Subgroup G} {z : G} (hz : orderO
     {beta : rightCosetSpace H} {s : G} (hs : s ∈ rightPairFlipFiber H z beta) :
     rightCosetTranslate H beta s = rightCosetMk H 1 := by
   have hss : s * s = 1 :=
-    mul_self_eq_one_of_orderOf_eq_two (order_two_of_mem_pointClass hz hs.1)
+    mul_self_of_orderOf_eq_two (order_two_of_mem_pointClass hz hs.1)
   rw [← hs.2, rightCosetTranslate_mul, hss, rightCosetTranslate_one]
-
-theorem rightPairFlipFiber_not_mem {H : Subgroup G} {z : G} {beta : rightCosetSpace H}
-    (hbeta : beta ≠ rightCosetMk H 1) {s : G} (hs : s ∈ rightPairFlipFiber H z beta) :
-    s ∉ H := by
-  intro hsH
-  apply hbeta
-  rw [← hs.2]
-  exact (translate_base_iff H s).mpr hsH
 
 theorem exists_centralizing_flip [Finite G] {H : Subgroup G} {z : G} (hz : orderOf z = 2)
     {beta : rightCosetSpace H} {t : G} (ht : t ∈ rightPairFlipFiber H z beta)

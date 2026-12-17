@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.PCentralElement
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.RankThree.PartTwo.J2Residue.KG1Holds
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,7 +17,7 @@ theorem card_sylow_inf_centralizer_J2
     Nat.card ↥((S : Subgroup J2) ⊓ Subgroup.centralizer (S : Set J2)) = 3 := by
   have h := Sec4.Sporadic.J2.forall_sylow_of_P3 (fun _ _ P => Sec4.Sporadic.J2.Pt123 P)
     (fun _ _ _ _ φ _ hP => hP.map φ) Sec4.Sporadic.J2.pt123_P3 J2 ⟨MulEquiv.refl _⟩ S
-  exact card_inf_centralizer_eq_three h.1.1
+  exact Sec13.Item134Arg128Fail.card_inf_centralizer_of_heis h.1.1
 
 theorem orderOf_eq_three_J2
     {a : J2} (ha : a ≠ 1)

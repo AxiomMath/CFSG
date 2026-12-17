@@ -3,6 +3,7 @@ module
 public import TauCeti.Algebra.AlgebraicGroup.Representation.SubspaceStabilizer
 public import TauCeti.Algebra.AlgebraicGroup.Tangent.InvariantDerivation
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Tangent
+import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.InvariantDerivation
 
 public noncomputable section
 
@@ -44,23 +45,6 @@ universe u
 
 variable {k : Type u} [Field k] {H : _root_.CommHopfAlgCat.{u} k}
 
-theorem leftInvariantDerivation_mem {I : HopfIdeal k H}
-    {d : Derivation k H (Bialgebra.CounitAlgebra k H k)}
-    (hd : d ∈ I.lieSubalgebra (B := k)) {x : H} (hx : x ∈ I) :
-    Bialgebra.leftInvariantDerivation d x ∈ I := by
-  let e := (I.quotientLieEquiv (B := k)).symm ⟨d, hd⟩
-  have he : I.quotientLieHom e = d :=
-    (quotientLieEquiv_apply_coe I e).symm.trans
-      (congrArg Subtype.val ((I.quotientLieEquiv (B := k)).apply_symm_apply ⟨d, hd⟩))
-  rw [← he]
-  apply Ideal.Quotient.eq_zero_iff_mem.mp
-  change (Bialgebra.Quotient.mkBialgHom (R := k) I.toIdeal)
-    (Bialgebra.leftInvariantDerivation (I.quotientLieHom e) x) = 0
-  rw [quotientLieHom_apply, Bialgebra.map_leftInvariantDerivation]
-  have hx' : (Bialgebra.Quotient.mkBialgHom (R := k) I.toIdeal) x = 0 :=
-    Ideal.Quotient.eq_zero_iff_mem.mpr hx
-  rw [hx', map_zero]
-
 theorem coe_differential_regularSubcomodule
     (V : Subcomodule k H H)
     (d : Derivation k H (Bialgebra.CounitAlgebra k H k)) (v : V) :
@@ -85,7 +69,7 @@ theorem mem_lieSubalgebra_iff_preserves_definingSubspace
   constructor
   · intro hd v hv
     rw [mem_definingSubspace, coe_differential_regularSubcomodule (k := k) (H := H)]
-    exact leftInvariantDerivation_mem hd ((mem_definingSubspace I V v).mp hv)
+    exact I.leftInvariantDerivation_mem hd ((mem_definingSubspace I V v).mp hv)
   · intro hpres
     have hspan : I.toIdeal = Ideal.span ((V : Set H) ∩ (I : Set H)) := by
       apply le_antisymm hgen

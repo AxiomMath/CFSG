@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFSpB
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFGBlock
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFSpG
+public import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -88,7 +89,7 @@ theorem finrank_gauss_four :
     {e f : Fin 2 ⊕ Fin 2 → F} (hef : spBilin (omega F 2) hω hωa e f = 1) :
     (Fin 2 → GaussField F) ≃ₗ[GaussField F] (Fin 2 ⊕ Fin 2 → F) :=
   have hinj := phiLin_injective (spBilin_skew hω hωa omega_skew)
-    (spBilin_self (Q3MFOD.two_ne_zero_of_card_three Fact.out) hω hωa omega_skew) hef
+    (spBilin_self (two_ne_zero_of_card_three Fact.out) hω hωa omega_skew) hef
   LinearEquiv.ofBijective (phiLin e f) ⟨hinj,
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
       (by rw [Module.finrank_fin_fun, finrank_gauss_four])).mp hinj⟩
@@ -100,7 +101,7 @@ theorem beta_phiEquiv (hω : ∀ v, (QuadraticAlgebra.omega : GaussField F) • 
     spBilin (omega F 2) hω hωa (phiEquiv hω hωa hef x) (phiEquiv hω hωa hef y) =
       x 0 * y 1 - x 1 * y 0 :=
   beta_phiLin (spBilin_skew hω hωa omega_skew)
-    (spBilin_self (Q3MFOD.two_ne_zero_of_card_three Fact.out) hω hωa omega_skew) hef x y
+    (spBilin_self (two_ne_zero_of_card_three Fact.out) hω hωa omega_skew) hef x y
 
 @[expose] noncomputable def theta
     (hω : ∀ v, (QuadraticAlgebra.omega : GaussField F) • v = glLin A v)

@@ -222,7 +222,7 @@ public theorem firstCase_cyclic_a7_theoremC_data_of_a7model
     exact fittingSubgroupOf_le U
   have hUodd : Odd (Nat.card (↥U)) := by
     have hcop : Nat.Coprime 2 (Nat.card (↥U)) :=
-      BenderGlauberman.U_coprime_two od.d.bg
+      BenderGlauberman.U_card_coprime_two od.d.bg
     exact Nat.coprime_two_left.mp hcop
   have hPleM : P ≤ M := by
     simpa [P] using (firstCase_cyclic_primeCore_le_M_of_a7
@@ -408,7 +408,7 @@ public theorem firstCase_cyclic_a7_theoremC_data_of_a7model
       (qCoreOf_normal_in U od.p) hkU hkPB with ⟨p, hpP, b0, hb0B, hkpb⟩
     have hpF : p ∈ c.FU := by
       simpa [P, hFUeq] using
-        (fstar_qCoreOf_le_fittingSubgroupOf U od.p od.p_prime hpP)
+        (qCoreOf_le_fittingSubgroupOf U od.p od.p_prime hpP)
     have hkF : k ∈ c.FU := hQ3leFU hkQ
     have hb0_eq : b0 = p⁻¹ * k := by
       calc

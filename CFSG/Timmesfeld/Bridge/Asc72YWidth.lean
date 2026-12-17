@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.Asc72YConj
 public import CFSG.Timmesfeld.Bridge.Asc72YRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -129,7 +130,7 @@ theorem sylow_data (hS : Setup G D)
     rintro ⟨y, hy⟩
     refine ⟨1, Subtype.ext ?_⟩
     have hyy : y * y = 1 := by
-      rcases (mem_zpowers_of_mul_self (Subtype.ext hbb : (⟨g * z * g⁻¹, hbC⟩ : C) *
+      rcases (mem_zpowers_sq (Subtype.ext hbb : (⟨g * z * g⁻¹, hbC⟩ : C) *
         ⟨g * z * g⁻¹, hbC⟩ = 1)).mp hy with rfl | rfl
       · exact one_mul 1
       · exact Subtype.ext hbb

@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCor
 public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreDegrees
 public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreBlocks
 public import CFSG.CharacterTheory.Semidihedral.Principal.RegularityInvertedOddFactor
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -46,7 +48,7 @@ theorem actual_field_factor_one_nontrivial_fixed_core_is_regular_and_has_no_inve
   obtain ⟨hz, ht2, hcent, hsC, hs2, hst⟩ := supplied_t_s_facts hn fS ht
   have hts : t ≠ s₀ := fun h => hst h.symm
   have hG : ∀ U : Subgroup G, U.index ≠ 2 :=
-    PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab
+    CFSG.index_ne_two_of_isSimpleGroup hGnonab
   have hSC : (S : Subgroup G) ≤ C t := sylow_le_centralizer_of_eq hn fS ht
   have htS : t ∈ (S : Subgroup G) := hz ▸ (fS (z n)).2
   have htZ : ∀ x ∈ (S : Subgroup G), x * t = t * x := fun x hx =>
@@ -80,7 +82,7 @@ theorem actual_field_factor_one_nontrivial_fixed_core_is_regular_and_has_no_inve
     rintro x (rfl | rfl)
     · exact htS
     · exact hsS
-  have hcTC : cT t = C t := StationaryOddLocalization.centralizer_zpowers_eq t
+  have hcTC : cT t = C t := centralizer_zpowers_om t
   have hsC' : s₀ ∈ cT t := hcTC ▸ hsC
   have hDmem : ∀ x : G, t * x = x * t → s₀ * x = x * s₀ → x ∈ dV V := fun x h1 h2 =>
     mem_centralizer_closure_pair_iff.mpr ⟨h1.symm, h2.symm⟩
@@ -132,7 +134,7 @@ theorem actual_field_factor_one_nontrivial_fixed_core_is_regular_and_has_no_inve
   have hds : d * s₀ * d⁻¹ = t * s₀ := by
     have hmem : d * s₀ * d⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hdM s₀).mp hsV
     have hdt : d * t = t * d := Subgroup.mem_centralizer_singleton_iff.mp hdC
-    rcases mem_closure_pair_cases htsc htt hss hmem with h | h | h | h
+    rcases TwoLinearLocal.mem_closure_pair htsc htt hss hmem with h | h | h | h
     · exfalso
       have : s₀ = 1 := by
         calc s₀ = d⁻¹ * (d * s₀ * d⁻¹) * d := by group
@@ -274,7 +276,7 @@ theorem actual_field_factor_one_nontrivial_fixed_core_is_regular_and_has_no_inve
       exact ⟨⟨hx, hxN⟩, hxs⟩
   have hCNa : C t ≤ Subgroup.normalizer (Na : Set G) := by
     intro c hc
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨y, hy, rfl⟩
     exact ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, (inferInstance : (N t).Normal).conj_mem y hy ⟨c, hc⟩, rfl⟩
   have hUnormal : (U.subgroupOf (C t)).Normal := by

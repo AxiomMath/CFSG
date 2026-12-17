@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OPAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,19 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 
-private theorem sec5ophyp_h_normal {G : Type} [Group G] (z : G) :
-    ((zpowers z).subgroupOf (centralizer ({z} : Set G))).Normal := by
-  have hzH : zpowers z ≤ centralizer ({z} : Set G) :=
-    Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
-  refine (Subgroup.normal_subgroupOf_iff hzH).mpr ?_
-  intro a b ha hb
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have hcomm : Commute b z := Subgroup.mem_centralizer_singleton_iff.mp hb
-  have hcz : b * z ^ n = z ^ n * b := hcomm.zpow_right n
-  have h1 : b * z ^ n * b⁻¹ = z ^ n := by
-    rw [hcz, mul_assoc, mul_inv_cancel, mul_one]
-  exact Subgroup.mem_zpowers_iff.mpr ⟨n, h1.symm⟩
-
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r ρ : G}
   {B A : Subgroup G} {φ : (Fin 6 → ZMod 2) → G} {K₁ K₂ : Subgroup G} {a b : G}
 
@@ -33,7 +21,7 @@ theorem sec5op_exists_hyp_gen (h : Sec510Ctx G t L S z r ρ B A φ)
       Sec5OPHyp t z (sec5p510_T t z (sec5p510_R S (twoCoreIn K₁) (twoCoreIn K₂))) π := by
   let H : Subgroup G := centralizer ({z} : Set G)
   let N : Subgroup ↥H := (zpowers z).subgroupOf H
-  have : N.Normal := sec5ophyp_h_normal z
+  have : N.Normal := normal_subgroupOf_zpowers_centralizer z
   refine ⟨↥H ⧸ N, inferInstance, QuotientGroup.mk' N, ?_⟩
   exact
     { tH := by

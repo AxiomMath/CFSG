@@ -5,25 +5,15 @@ public meta import Certificates.Data.CFSGNative.CTIB.Coset
 public import Certificates.Certificate3122
 public import Certificates.Certificate3100
 public import Certificates.Certificate3110
-public import Certificates.Certificate3011
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3098
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 
 public section
@@ -38,30 +28,18 @@ open MulOpposite CFSG.Blueprint CFSG.Monster.B Native
 local notation "MatB" => Matrix (Fin 4370) (Fin 4370) (ZMod 2)
 local notation "βr" s => ((betaRow Dyadic.betaS s : MatBˣ) : MatB)
 
-theorem qmul_4204845 : qmul gArr 10541 (2 ^ 22) = 4204845 :=
-  Certificates.certificate3122.1
-
-theorem isInv_4204845 :
-    isInv gArr (liftImgsN 6).toArray (sqCode 6) 4204845 = true :=
-  Certificates.certificate3122.2.1
-
 theorem validK_4204845 : validK 6 4204845 = true := by
-  rw [validK, ← liftImgsN_eq, isInv_4204845]
+  rw [validK, ← liftImgsN_eq, CertificateChecks.Batch3122.isInv_4204845]
   decide
-
-theorem fuseBfs_4204845 : (natBfs (fuseAct (liftImgsN 6).toArray
-    ((List.range 15).map fun j => wordAut (genInvImgs ()) (centWordN 6 j)).toArray
-    ((List.range 15).map fun j => deltaN 6 j).toArray) 37 46090 65).1.contains 4204845 = true :=
-  Certificates.certificate3122.2.2
 
 theorem fuseCert_4204845 : (fuseCert 6 (1, 64, 46090)).1.contains
     4204845 = true :=
-  fuseBfs_4204845
+  CertificateChecks.Batch3122.fuseBfs_4204845
 
 theorem rs6_mul_xs :
     rs 6 * xs = cosetElt 6
     4204845 := by
-  rw [rs6_eq, cosetElt, cosetElt, mul_assoc, ← qS_two_pow_22, qS_mul, qmul_4204845]
+  rw [rs6_eq, cosetElt, cosetElt, mul_assoc, ← qS_two_pow_22, qS_mul, CertificateChecks.Batch3122.qmul_4204845]
 
 theorem rs8_eq :
     rs 8 = cosetElt 6 46090 := rfl

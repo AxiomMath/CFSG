@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10Red
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalTwoFrontier
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporFiveHSMcL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +33,7 @@ theorem ltbFive_conj_bot {p : ℕ} {M : Type*} [Group M] {R : Subgroup M} {k : M
     exact h
   have h2 : (GLAPPrimeCoreOf p (R ⊓ Subgroup.centralizer ({x} : Set M))).map ψ = ⊥ := by
     rw [h1, Subgroup.map_bot]
-  rw [map_glaPPrimeCoreOf_of_injective p ψ hψ, map_inf_centralizer_of_injective ψ hψ R x, hR]
+  rw [map_glaPPrimeCoreOf_of_injective p ψ hψ, map_inf_centralizer_singleton ψ hψ R x, hR]
     at h2
   rw [inf_comm]
   exact h2
@@ -97,7 +98,7 @@ theorem ltbFive_witness_of_lines {M : Type*} [Group M] [Finite M] {P R Q : Subgr
   have : Nontrivial (Q' : Subgroup P) :=
     (Finite.one_lt_card_iff_nontrivial).1 (by rw [hQ'c]; norm_num)
   have hbot := IsPGroup.bot_lt_center Q'.isPGroup
-  obtain ⟨c, hcC, hc⟩ := _root_.IsConcreteLE.exists_of_lt hbot
+  obtain ⟨c, hcC, hc⟩ := _root_.exists_mem_notMem_of_lt hbot
   have hc1 : (c : P) ≠ 1 := fun h => hc (Subgroup.mem_bot.2 (Subtype.ext h))
   set z : P := (c : P) with hzdef
   have hzQ' : z ∈ Q' := c.2
@@ -141,7 +142,7 @@ theorem sporadicTwoBalanceFive_HS : SporadicTwoBalanceFive .HS := by
   obtain ⟨e0⟩ := he
   let θ : S ≃* hs100P := e0.trans (eB.symm.trans hs100Equiv)
   have hcen : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) ≤ 2 :=
     (Nat.card_congr
       (CFSG.ComponentClassification.OuterAutomorphisms.equivalence θ).toEquiv).le.trans

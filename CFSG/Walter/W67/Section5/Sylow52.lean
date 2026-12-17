@@ -138,22 +138,6 @@ theorem card_pow_eq_one_mul_le [Finite G] {p : ℕ} [hp : Fact p.Prime] {P₁ : 
     _ = Nat.card M := hidx
     _ = Nat.card P₁ := hMcard
 
-theorem card_sup_mul_card_inf [Finite G] {A C : Subgroup G}
-    (hC : C ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (C ⊔ A : Subgroup G) * Nat.card (A ⊓ C : Subgroup G) = Nat.card A * Nat.card C := by
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hC
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hC
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient C A hC
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf C)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf (C ⊔ A))
-  have h3 : Nat.card (A.subgroupOf (C ⊔ A)) = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  have h4 : Nat.card (A.subgroupOf C) = Nat.card (A ⊓ C : Subgroup G) := by
-    rw [← Subgroup.inf_subgroupOf_right]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  have h5 := Nat.card_congr e.toEquiv
-  rw [h2, h3, ← h5, ← h4, mul_comm (Nat.card _) (Nat.card A), mul_assoc, ← h1]
-
 omit [Group G] in
 theorem card_le_mul_card_inf [Group G] [Finite G] {Q P₁ A : Subgroup G} (hAQ : A ≤ Q) :
     Nat.card A ≤ P₁.relIndex Q * Nat.card (P₁ ⊓ A : Subgroup G) := by

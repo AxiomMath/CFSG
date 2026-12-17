@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoS5Defs
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -15,11 +19,8 @@ private lemma ggQ2s6_sig_sig (i : Fin 6) : ggQ2s6_sig (ggQ2s6_sig i) = i := by
 
 private abbrev ggQ2s6_Adj (i j : Fin 6) : Prop := i ≠ j ∧ (CartanMatrix.E 6 i j : ZMod 3) ≠ 0
 
-private lemma ggQ2s6_E6_symm (i j : Fin 6) : CartanMatrix.E 6 i j = CartanMatrix.E 6 j i := by
-  fin_cases i <;> fin_cases j <;> decide
-
 private lemma ggQ2s6_adj_sym {i j : Fin 6} (h : ggQ2s6_Adj i j) : ggQ2s6_Adj j i :=
-  ⟨h.1.symm, by rw [ggQ2s6_E6_symm]; exact h.2⟩
+  ⟨h.1.symm, by rw [lr7dk_E6_symm]; exact h.2⟩
 
 private lemma ggQ2s6_adj_cartan {i j : Fin 6} (h : ggQ2s6_Adj i j) :
     (CartanMatrix.E 6 i j : ZMod 3) = -1 := by
@@ -180,21 +181,12 @@ private lemma ggQ2s6_matOf_sR (j : Fin 6) : ggQ2s6_matOf (ggQ2s6_sR j) = ggQ2s6_
     Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   by_cases h : i = j <;> simp [h, Pi.single_apply]
 
-private lemma ggQ2s6_single_expand (x : Fin 6 → ZMod 3) :
-    x = ∑ k, x k • Pi.single k 1 := by
-  funext i
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro b _ hb; rw [Pi.single_eq_of_ne (Ne.symm hb), mul_zero]
-  · intro hi; exact absurd (Finset.mem_univ i) hi
-
 private lemma ggQ2s6_matOf_mul (e1 e2 : (Fin 6 → ZMod 3) →ₗ[ZMod 3] (Fin 6 → ZMod 3)) :
     ggQ2s6_matOf (e1 * e2) = ggQ2s6_matOf e1 * ggQ2s6_matOf e2 := by
   funext i k
   change e1 (e2 (Pi.single k 1)) i = ∑ x, e1 (Pi.single x 1) i * e2 (Pi.single k 1) x
   conv_lhs => rw [show e2 (Pi.single k 1) = ∑ x, e2 (Pi.single k 1) x • Pi.single x 1 from
-    ggQ2s6_single_expand (e2 (Pi.single k 1))]
+    ggQ2hD_eq_sum_single (e2 (Pi.single k 1))]
   simp only [map_sum, map_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   apply Finset.sum_congr rfl; intro x _
   ring
@@ -376,10 +368,6 @@ private lemma ggQ2s6_Wfun_coroot (D : GGQ2Lin 3) (f : Fin 6 ≃ {k // k ≠ D.a}
   rw [← ggQ2s6_Wfun_coe] at h2
   exact h2.symm
 
-private lemma ggQ2s6_zmod3_eq_one_or_neg_one {x : ZMod 3} (hx : x ≠ 0) :
-    x = 1 ∨ x = -1 :=
-  (by decide : ∀ y : ZMod 3, y ≠ 0 → y = 1 ∨ y = -1) x hx
-
 theorem ggQ2s5_of_E6 (D : GGQ2Lin 3) (f : Fin 6 ≃ {k // k ≠ D.a})
     (hf : ∀ i j, D.cartan (f i) (f j) = CartanMatrix.E 6 i j)
     {π : {k // k ≠ D.a} ≃ {k // k ≠ D.a}} {μ : {k // k ≠ D.a} → ZMod 3}
@@ -424,7 +412,7 @@ theorem ggQ2s5_of_E6 (D : GGQ2Lin 3) (f : Fin 6 ≃ {k // k ≠ D.a})
     · exact h34.symm.trans (h23.symm.trans h02.symm)
     · exact h45.symm.trans (h34.symm.trans (h23.symm.trans h02.symm))
   rcases hclass with hid | hsig
-  · refine ⟨μ' 0, ggQ2s6_zmod3_eq_one_or_neg_one (h.1 (f 0)), 1, Subgroup.one_mem _, ?_⟩
+  · refine ⟨μ' 0, eq_one_or_of_ne_zero (h.1 (f 0)), 1, Subgroup.one_mem _, ?_⟩
     intro i
     have hpi : π i = i := by
       have h := hπ (f.symm i)
@@ -435,7 +423,7 @@ theorem ggQ2s5_of_E6 (D : GGQ2Lin 3) (f : Fin 6 ≃ {k // k ≠ D.a})
     rw [show (1 : D.V ≃ₗ[ZMod 3] D.V) (D.coroot i) = D.coroot i from by simp]
     rw [show μ i = μ' (f.symm i) from by simp [μ'], hmu (f.symm i)]
   · refine ⟨-μ' 0, ?_, ggQ2s6_Wfun D f, ggQ2s6_Wfun_mem D f, ?_⟩
-    · rcases ggQ2s6_zmod3_eq_one_or_neg_one (h.1 (f 0)) with h0 | h0
+    · rcases eq_one_or_of_ne_zero (h.1 (f 0)) with h0 | h0
       · right; change -μ (f 0) = -1; simp only [h0]
       · left; change -μ (f 0) = 1; rw [h0]; decide
     · intro i

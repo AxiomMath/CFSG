@@ -162,7 +162,7 @@ private theorem weylTuple_longWord_l7y {L : Type} [Field L]
   rw [wordProd_longWord_neg_l7y]
   rw [show -(Pi.single i (1 : ℤ) : Fin TwistTag.D4.tag.rank → ℤ) =
       (-1 : ℤ) • Pi.single i 1 by rw [neg_one_smul]]
-  rw [rootChar_zsmul, CFSG.RankThree.PartOne.KE.CTTorus.rootChar_single, zpow_neg_one]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, CFSG.RankThree.PartOne.KE.CTTorus.rootChar_single, zpow_neg_one]
 
 private theorem weylTuple_triWord_pow_three_l7y {L : Type} [Field L]
     (b : Fin TwistTag.D4.tag.rank → Lˣ) :
@@ -180,15 +180,6 @@ private theorem canonicalRep_longWord_l7y {L : Type} [Field L] :
     List.prod_append, ← canonicalRep_wordProd hT, cElt]
   simp [pow_succ]
 
-private theorem units_map_entrywiseHom_weylElt_one_l7y {L : Type} [Field L]
-    (σ : L →+* L) (i : Fin TwistTag.D4.tag.rank) :
-    Units.map (entrywiseHom σ) (weylElt TwistTag.D4.tag L i 1) =
-      weylElt TwistTag.D4.tag L i 1 := by
-  rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul, map_mul, map_mul,
-    CFSG.LieType.Chevalley.units_map_entrywiseHom_xUnit,
-    CFSG.LieType.Chevalley.units_map_entrywiseHom_yUnit, inv_one, Units.val_one]
-  simp only [map_one, map_neg]
-
 private theorem units_map_entrywiseHom_canonicalRep_l7y {L : Type} [Field L]
     (σ : L →+* L) (w : WeylGroup TwistTag.D4.tag) :
     Units.map (entrywiseHom σ) (canonicalRep (coxeterSystem TwistTag.D4.tag) L w) =
@@ -196,7 +187,7 @@ private theorem units_map_entrywiseHom_canonicalRep_l7y {L : Type} [Field L]
   obtain ⟨ω, hω, rfl⟩ := (coxeterSystem TwistTag.D4.tag).exists_isReduced w
   rw [canonicalRep_wordProd hω, map_list_prod, List.map_map]
   exact congrArg List.prod
-    (List.map_congr_left fun i _ => units_map_entrywiseHom_weylElt_one_l7y σ i)
+    (List.map_congr_left fun i _ => Quasithin.B42D4.units_map_entrywiseHom_weylElt_one' σ i)
 
 private theorem twistHom_canonicalRep_triWord_l7y {L : Type} [Field L]
     (Fr : L →+* L) :
@@ -340,7 +331,7 @@ private theorem weylTuple_r4_zero_l7y {L : Type} [Field L]
         (Pi.single (3 : Fin TwistTag.D4.tag.rank) (1 : ℤ) :
           Fin TwistTag.D4.tag.rank → ℤ)) := by rw [neg_one_smul]
   rw [hneg]
-  rw [rootChar_zsmul, rootChar_add,
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, rootChar_add,
     rootChar_add,
     CFSG.RankThree.PartOne.KE.CTTorus.rootChar_single,
     CFSG.RankThree.PartOne.KE.CTTorus.rootChar_single,

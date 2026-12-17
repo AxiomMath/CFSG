@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1F431Kit
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSpLift
 public import CFSG.RankThree.PartTwo.KFacts.K412AlternatingSix
 public import CFSG.RankThree.PartTwo.KFacts.K412Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,21 +32,13 @@ theorem s16c1G_exists_noncyclic_three_of_isSym_six {X : Type} [Group X] (h : IsS
   obtain ⟨e⟩ := h
   have hE9 : IsPGroup 3 ↥eSix := IsPGroup.of_card (n := 2) (by rw [card_eSix]; norm_num)
   exact ⟨eSix.map e.symm.toMonoidHom, hE9.map e.symm.toMonoidHom,
-    SpLift.not_isCyclic_map e.symm.toMonoidHom e.symm.injective s16c1G_not_isCyclic_eSix⟩
+    not_isCyclic_map e.symm.toMonoidHom e.symm.injective s16c1G_not_isCyclic_eSix⟩
 
 end Sym
 
 section Result
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16c1G_quadF2_one {W : Type*} [CommGroup W] {Q : W → ZMod 2} (hQ : IsQuadF2 Q) :
-    Q 1 = 0 := by
-  have h := hQ.1 1 1 1
-  simp only [polarQ, mul_one] at h
-  generalize Q 1 = a at h ⊢
-  revert a
-  decide
 
 @[expose] def R16_41_fin (D : Data G) : Prop :=
   ∀ (V₀ V L : Subgroup G) (hV : IsElemAbelian 2 V), Sect16 D V₀ V L hV →
@@ -81,7 +74,7 @@ theorem r16_41_of_fin (D : Data G) (h61 : UC6.R6_1 D) (h : R16_41_fin D) : R16_4
     have h1 : mkTil V₀ V hV x = 1 := (QuotientGroup.eq_one_iff (N := modNull V₀ V hV) x).2 h0
     apply hw
     rw [← hx, h1]
-    exact s16c1G_quadF2_one hQ.1.1
+    exact quadF2_one hQ.1.1
   obtain ⟨E, hEp, hEc⟩ := s16c1G_exists_noncyclic_three_of_isSym_six (hSym w hw)
   have hle : E.map (ptCent (lBar V₀ V hV L) w).subtype ≤
       ptCent (Mbar D.M V₀ V hV) (mkTil V₀ V hV x) := by
@@ -90,7 +83,7 @@ theorem r16_41_of_fin (D : Data G) (h61 : UC6.R6_1 D) (h : R16_41_fin D) : R16_4
     exact Subgroup.mem_inf.2 ⟨barSub_mono V₀ V hV hS.setting.hyp151.le hcL, by rw [hx]; exact hcw⟩
   exact centralizer_le_of_noncyclic_bar D h61 Nat.prime_three (by norm_num) h3 hV hP hcase
     h4 x hx0 hle (hEp.map _)
-    (SpLift.not_isCyclic_map _ (Subgroup.subtype_injective _) hEc)
+    (not_isCyclic_map _ (Subgroup.subtype_injective _) hEc)
 
 theorem r16_41_fin_of_kit (D : Data G) (hkitC : OmegaKitC) (hkitF : OmegaKitF) :
     R16_41_fin D := by
@@ -99,7 +92,7 @@ theorem r16_41_fin_of_kit (D : Data G) (hkitC : OmegaKitC) (hkitF : OmegaKitF) :
   have hC := hkitC (Vtil V₀ V hV) (lBar V₀ V hV L) hc.2.1
   refine ⟨hF.1, fun Q hQ hQi => ⟨fun w hw hQw => hF.2.1 w hw ((hC.1 Q hQ hQi w hw).1 hQw),
     fun w hw => ?_⟩⟩
-  have hw1 : w ≠ 1 := fun h => hw (h ▸ s16c1G_quadF2_one hQ.1.1)
+  have hw1 : w ≠ 1 := fun h => hw (h ▸ quadF2_one hQ.1.1)
   exact hF.2.2 w hw1 fun h960 => hw ((hC.1 Q hQ hQi w hw1).2 h960)
 
 theorem r16_41_of (D : Data G) (h61 : UC6.R6_1 D) (hkitC : OmegaKitC) (hkitF : OmegaKitF) :

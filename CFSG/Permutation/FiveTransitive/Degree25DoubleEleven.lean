@@ -35,7 +35,7 @@ theorem dvd_twenty_two_of_dvd_two_hundred_forty_two
     have htarget : (22 : ℕ).factorization 11 = 1 := by
       rw [show 22 = 11 * 2 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 11 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -44,10 +44,10 @@ theorem dvd_twenty_two_of_dvd_two_hundred_forty_two
   · have horiginal :
         (242 : ℕ).factorization p =
           (22 : ℕ).factorization p := by
-      have hp' : 11 ≠ p := Ne.symm hp
+      have hp' : p ≠ 11 := hp
       rw [show 242 = 11 * 22 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 11 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']
@@ -77,9 +77,9 @@ theorem order_eleven_cycleType_eq_double
   have hsum := g.sum_cycleType
   rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgorder] at hsum
-  have hsupportLe : g.support.card ≤ 25 := by
+  have hsupportLe : g.supportFinset.card ≤ 25 := by
     calc
-      g.support.card ≤ Fintype.card X :=
+      g.supportFinset.card ≤ Fintype.card X :=
         Finset.card_le_univ _
       _ = 25 := hcard
   have hmLe : m + 1 ≤ 2 := by
@@ -89,7 +89,7 @@ theorem order_eleven_cycleType_eq_double
   · have hgcycle : g.IsCycle := by
       rw [← Equiv.Perm.card_cycleType_eq_one, hm,
         Multiset.card_replicate, hmOne]
-    have hgsupport : g.support.card = 11 := by
+    have hgsupport : g.supportFinset.card = 11 := by
       rw [← hgcycle.orderOf, hgorder]
     exact False.elim
       (hnotAlt

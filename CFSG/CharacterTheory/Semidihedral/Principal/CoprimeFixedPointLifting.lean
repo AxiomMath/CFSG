@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map_3
 
 public section
 
@@ -103,16 +104,6 @@ theorem coprime_invariant_coset_fixed {A : Type u} {G : Type v} [Group A] [Group
 namespace CoprimeFixedPoint
 
 variable {A : Type u} {G : Type v} [Group A] [Group G]
-
-theorem map_eq (α : A →* MulAut G) (N : Subgroup G) (hN : ∀ a : A, ∀ n ∈ N, α a n ∈ N)
-    (a : A) : N.map ((α a : G ≃* G) : G →* G) = N := by
-  apply le_antisymm
-  · rintro _ ⟨n, hn, rfl⟩
-    exact hN a n hn
-  · intro n hn
-    refine ⟨α a⁻¹ n, hN a⁻¹ n hn, ?_⟩
-    change α a (α a⁻¹ n) = n
-    rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
 
 @[expose] noncomputable def quotientAction (α : A →* MulAut G) (N : Subgroup G) [N.Normal]
     (hN : ∀ a : A, ∀ n ∈ N, α a n ∈ N) : A →* MulAut (G ⧸ N) where

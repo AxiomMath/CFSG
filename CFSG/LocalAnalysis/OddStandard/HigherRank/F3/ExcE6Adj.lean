@@ -34,11 +34,11 @@ theorem rootTorusSL2_eq_thetaDiag_e6 {γ : Fin (Tag.rank .E6) → ℤ} (hγ : Is
     rw [rootDiag_rootVec _ (isRoot_single .E6 i), hs]
   rw [h2] at h1
   have hne : rootVec .E6 K (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single .E6 i)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single .E6 i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h3 := smul_left_injective K hne h1
   have h4 : 2 * iform γ (Pi.single i 1) / iform γ γ = iform γ (Pi.single i 1) := by
-    rw [iform_self_isRoot_E6 hγ]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hγ]
     omega
   rw [h4] at h3
   exact Units.ext h3
@@ -48,17 +48,6 @@ end Torus
 section Adjoint
 
 variable {K : Type} [Field K]
-
-theorem mem_stdRankOne_e6_iff_gen {γ : Fin (Tag.rank .E6) → ℤ} (hγ : IsRoot .E6 γ)
-    (r : ↥(adjointGroup .E6 K)) :
-    r ∈ stdRankOne (e6AdjDatum K) γ ↔
-      ∃ A : SL2 K, (r : ModGL .E6 K) = rootSL2 .E6 K γ A := by
-  have hb := subgroupOf_rootSubgroup_sup_eq (K := K) (rootOperatorFamily .E6) hγ
-  have hL := (exceptional_Lang_root_rank_one_torus_transport .E6 K hγ).1
-  change r ∈ rootGroup (rootOperatorFamily .E6) K γ ⊔
-    rootGroup (rootOperatorFamily .E6) K (-γ) ↔ _
-  rw [← hb, Subgroup.mem_subgroupOf, ← hL, rootRankOneGroup, MonoidHom.mem_range]
-  exact exists_congr fun A => eq_comm
 
 theorem central_stdRankOne_e6_gen (hK : ringChar K ≠ 2) {γ : Fin (Tag.rank .E6) → ℤ}
     (hγ : IsRoot .E6 γ) {z : ↥(adjointGroup .E6 K)} (hz : z ∈ stdRankOne (e6AdjDatum K) γ)

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T2021RedA
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T2021RankMod
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsSetup
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015Data
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -33,7 +35,7 @@ theorem card_zpowers_sup {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p.Prime
   have := Fact.mk hp
   have hnorm : Subgroup.zpowers v ≤ Subgroup.normalizer (Subgroup.zpowers u : Set K) :=
     le_normalizer_of_comm hK _ _
-  have hmul := card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hmul := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [Nat.card_zpowers, Nat.card_zpowers, hu, hv] at hmul
   have hI : Nat.card ↥(Subgroup.zpowers u ⊓ Subgroup.zpowers v) = 1 := by
     have hdvd : Nat.card ↥(Subgroup.zpowers u ⊓ Subgroup.zpowers v) ∣ Nat.card ↥(Subgroup.zpowers u) :=
@@ -53,12 +55,6 @@ theorem card_zpowers_sup {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p.Prime
   rw [pow_two]
   exact hmul
 
-theorem coprime_card_of_isPGroup_two {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {T : Subgroup G} (hT : IsPGroup 2 T) : Nat.Coprime p (Nat.card T) := by
-  obtain ⟨n, hn⟩ := isPGroup_iff_card_dvd_pow.1 hT
-  exact Nat.Coprime.coprime_dvd_right hn
-    (Nat.Coprime.pow_right n ((Nat.coprime_primes hp Nat.prime_two).2 hp2))
-
 end Helpers
 
 section Main
@@ -72,7 +68,7 @@ theorem i2021_of_facts (hRank : T2021RankFact) (hFix : T2021FixFact) (hLay : T20
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨⟨⟨⟨hBmax, hxE, hcompL⟩, -⟩, -, hBN⟩, -⟩ := hS
   have hBel : CFSG.Open.IsElemAbelian p B := hBmax.1
-  have hBcomm : ∀ g ∈ B, ∀ h ∈ B, g * h = h * g := fun g hg h hh => isElemAbelian_commute hBel hg hh
+  have hBcomm : ∀ g ∈ B, ∀ h ∈ B, g * h = h * g := fun g hg h hh => RankThreeUC.S15.tiPair_comm hBel hg hh
   have hBcomm' : ∀ g h : ↥B, g * h = h * g := fun g h =>
     Subtype.ext (by simp only [Subgroup.coe_mul]; exact hBcomm g.1 g.2 h.1 h.2)
   have hBexp : ∀ g : ↥B, g ^ p = 1 := fun g => Subtype.ext (by simpa using hBel.2 g.1 g.2)
@@ -99,7 +95,7 @@ theorem i2021_of_facts (hRank : T2021RankFact) (hFix : T2021FixFact) (hLay : T20
   obtain ⟨T, hT₀T, hTL, hT2, hTB, hTmax⟩ := exists_maximal_B_subgroup B L T₀ hT₀L hT₀2 hT₀B
   have hTO : ¬ T ≤ GLAPPrimeCoreOf p L := fun h => hT₀O (hT₀T.trans h)
   set TH : Subgroup ↥L := T.subgroupOf L with hTH
-  have hTH2 : IsPGroup 2 TH := isPGroup_subgroupOf hT2
+  have hTH2 : IsPGroup 2 TH := sec31_isPGroup_subgroupOf hT2
   have hTHmap : TH.map L.subtype = T := Subgroup.map_subgroupOf_eq_of_le hTL
   have hTHinv : ∀ g : ↥B, ∀ t ∈ TH, ψ g t ∈ TH := by
     intro g t ht
@@ -155,7 +151,7 @@ theorem i2021_of_facts (hRank : T2021RankFact) (hFix : T2021FixFact) (hLay : T20
     have hcardDG : Nat.card ↥DG = p ^ 2 := by
       rw [← hcardD]
       exact Nat.card_congr (Subgroup.equivMapOfInjective D B.subtype B.subtype_injective).symm
-    have hDGab : CFSG.Open.IsElemAbelian p DG := isElemAbelian_mono hBel hDGle
+    have hDGab : CFSG.Open.IsElemAbelian p DG := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hBel hDGle
     have hDGN : DG ≤ Subgroup.normalizer (T : Set G) := hDGle.trans hTB
     have hcopT : Nat.Coprime p (Nat.card T) := coprime_card_of_isPGroup_two hp hp2 hT2
     have hperf : commutator (ppQuot p ↥L) = ⊤ :=
@@ -215,7 +211,7 @@ theorem i2021_of_facts (hRank : T2021RankFact) (hFix : T2021FixFact) (hLay : T20
         simpa [hψ, conjHom_apply, conjAutOf_apply] using h0
       · intro h
         apply hbt
-        have h' := (mem_glaPPrimeCoreOf_iff (p := p) (H := L) (g := _)).2 ⟨_, h, rfl⟩
+        have h' := (H81.mem_glaPPrimeCoreOf_iff' (p := p) (J := L) (g := _)).2 ⟨_, h, rfl⟩
         simpa [hψ, conjHom_apply, conjAutOf_apply] using h'
     obtain ⟨T', hT'lay, hT'2, hT'inv, hT'O⟩ := hLay ↥L p ↥B ψ TH c b₁ hp hp2 hChev hTD hBexp hBcomm' hTH2
       hTHinv hrankD hcFix hb₁inn hb₁nt hcb hexO

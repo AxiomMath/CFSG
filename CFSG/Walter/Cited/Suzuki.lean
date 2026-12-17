@@ -73,8 +73,8 @@ theorem suzukiFourGroupTheorem :
   · right
     have hcen := h.le_center_core hs
     obtain ⟨L, hL, hd⟩ := Suzuki.exists_isInternalDirectProduct (CFSG.pPrimeCore 2 M)
-      Suzuki.odd_card_pPrimeCore hcen h60
-    refine ⟨L, CFSG.pPrimeCore 2 M, hL, ?_, Suzuki.odd_card_pPrimeCore, hd⟩
+      ComponentClassification.Burgoyne.C.odd_card_pPrimeCore hcen h60
+    refine ⟨L, CFSG.pPrimeCore 2 M, hL, ?_, ComponentClassification.Burgoyne.C.odd_card_pPrimeCore, hd⟩
     exact ⟨⟨fun a b => Subtype.ext (Subgroup.mem_center_iff.mp (hcen b.2) a)⟩⟩
 
 end CFSG.Walter

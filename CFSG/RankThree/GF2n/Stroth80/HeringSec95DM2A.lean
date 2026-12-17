@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95CTypeA
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Tensor
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -50,39 +53,6 @@ end Algebra
 section Helpers
 
 variable {ι G Kg K' : Type} [Group G] [Field Kg] [Field K'] {Q Z V : Subgroup G} {γ : G → Kg}
-
-theorem addEquiv_imgSub_smul' (M₀ : Tim79.QuadModel Q Z Kg γ) (_hVQ : V ≤ Q)
-    (hS : ∀ (c : Kg) (e : M₀.E), e ∈ M₀.img V → c • e ∈ M₀.img V)
-    [(Z.subgroupOf V).Normal] (ψ : ↥V ⧸ Z.subgroupOf V ≃* Multiplicative (ι → K'))
-    (θ : Kg ≃+* K')
-    (hθ : ∀ (c : Kg) (v w : ↥V), M₀.π w = c • M₀.π v →
-      Multiplicative.toAdd (ψ (QuotientGroup.mk w)) =
-        θ c • Multiplicative.toAdd (ψ (QuotientGroup.mk v)))
-    (Ψ : ↥(imgSub M₀ V hS) ≃+ (ι → K'))
-    (hΨ : ∀ (v : ↥V) (h : M₀.π v ∈ imgSub M₀ V hS),
-      Ψ ⟨M₀.π v, h⟩ = Multiplicative.toAdd (ψ (QuotientGroup.mk v))) :
-    ∀ (c : Kg) (e : ↥(imgSub M₀ V hS)), Ψ (c • e) = θ c • Ψ e := by
-  intro c e
-  obtain ⟨v, hvV, hvQ, hv⟩ := M₀.mem_img.mp ((mem_imgSub (M₀ := M₀) (hS := hS)).mp e.2)
-  obtain ⟨v', hv'V, hv'Q, hv'⟩ :=
-    M₀.mem_img.mp (hS c _ ((mem_imgSub (M₀ := M₀) (hS := hS)).mpr (M₀.pi_mem_img hvV hvQ)))
-  have hve : (e : M₀.E) = M₀.π v := hv.symm
-  have hv'm : M₀.π v' = c • M₀.π v := by rw [hv']
-  have hce : c • e = ⟨M₀.π v', (mem_imgSub (M₀ := M₀)).mpr
-      (M₀.pi_mem_img hv'V hv'Q)⟩ := Subtype.ext (by
-    show c • (e : M₀.E) = M₀.π v'
-    rw [hve, ← hv'])
-  have he : e = ⟨M₀.π v, (mem_imgSub (M₀ := M₀)).mpr
-      (M₀.pi_mem_img hvV hvQ)⟩ := Subtype.ext hve
-  calc
-    Ψ (c • e) = Multiplicative.toAdd (ψ (QuotientGroup.mk ⟨v', hv'V⟩)) := by
-      rw [hce]
-      exact hΨ ⟨v', hv'V⟩ _
-    _ = θ c • Multiplicative.toAdd (ψ (QuotientGroup.mk ⟨v, hvV⟩)) :=
-      hθ c ⟨v, hvV⟩ ⟨v', hv'V⟩ hv'm
-    _ = θ c • Ψ e := by
-      rw [he]
-      exact congrArg (θ c • ·) (hΨ ⟨v, hvV⟩ _).symm
 
 @[expose] noncomputable def coordsEquiv' (M₀ : Tim79.QuadModel Q Z Kg γ)
     (hS : ∀ (c : Kg) (e : M₀.E), e ∈ M₀.img V → c • e ∈ M₀.img V)
@@ -166,7 +136,7 @@ theorem exists_vdescPre95 (h34 : Stroth34Statement) (hA : Sec9AExistsStatement) 
   have := hnorm
   have hcardKn : Nat.card K = Nat.card Kn := hglob.card.trans C.hK.symm
   have hq4n : 4 ≤ Nat.card Kn := C.hK ▸ hc.hyp.q4
-  obtain ⟨c0, hc0, hc1⟩ := exists_ne_zero_ne_one_of_nat_card_ge_four hq4n
+  obtain ⟨c0, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq4n
   have hX := addCommutantScalar_statedOmegaPlus_two ⟨c0, hc0, hc1⟩
   set V := Vt M (LB M Q B) B Z t with hVdef
   have hS : ∀ (c : K) (e : M₀.E), e ∈ M₀.img V → c • e ∈ M₀.img V := fun c e he =>
@@ -179,7 +149,7 @@ theorem exists_vdescPre95 (h34 : Stroth34Statement) (hA : Sec9AExistsStatement) 
   obtain ⟨θ, hθ⟩ := exists_ringEquiv_natural hcardKn M₀ (hc.Vt_le_Q t) hX hS hlin C.φ C.hφ
     (hc.Rt_normalizes_Vt ht) C.ψ C.hψ
   obtain ⟨Ψa, hΨa⟩ := exists_addEquiv_imgSub M₀ (hc.Vt_le_Q t) hS C.ψ
-  have hΨsmul := addEquiv_imgSub_smul' M₀ (hc.Vt_le_Q t) hS C.ψ θ hθ Ψa hΨa
+  have hΨsmul := addEquiv_imgSub_smul M₀ (hc.Vt_le_Q t) hS C.ψ θ hθ Ψa hΨa
   let L := coordsEquiv' M₀ hS θ Ψa hΨsmul
   have hrange : ((Ψ Kn).toMonoidHom.comp C.φ).range = (rho' Kn).range := by
     have h1 : ((Ψ Kn).toMonoidHom.comp C.φ).range = C.φ.range.map (Ψ Kn).toMonoidHom :=
@@ -355,24 +325,16 @@ section Normalize
 
 variable {K : Type} [Field K]
 
-theorem coe_inv_mul_sl (a : SL(2, K)) :
-    ((a⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * (a : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-theorem coe_mul_inv_sl (a : SL(2, K)) :
-    (a : Matrix (Fin 2) (Fin 2) K) * ((a⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
 theorem conj_tensor_identity (g₀ h₀ ρ₁ ρ₂ : SL(2, K)) (X : Matrix (Fin 2) (Fin 2) K) :
     (g₀ : Matrix (Fin 2) (Fin 2) K) * (((ρ₁ : Matrix (Fin 2) (Fin 2) K) * X *
         (ρ₂ : Matrix (Fin 2) (Fin 2) K)ᵀ) * (h₀ : Matrix (Fin 2) (Fin 2) K)ᵀ) =
       ((g₀ * ρ₁ * g₀⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) *
         ((g₀ : Matrix (Fin 2) (Fin 2) K) * (X * (h₀ : Matrix (Fin 2) (Fin 2) K)ᵀ)) *
           ((h₀ * ρ₂ * h₀⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)ᵀ := by
-  have e1 := coe_inv_mul_sl g₀
+  have e1 := coe_inv_mul_SL g₀
   have e2 : (h₀ : Matrix (Fin 2) (Fin 2) K)ᵀ * ((h₀⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)ᵀ =
       1 := by
-    rw [← Matrix.transpose_mul, coe_inv_mul_sl, Matrix.transpose_one]
+    rw [← Matrix.transpose_mul, coe_inv_mul_SL, Matrix.transpose_one]
   have e1' : ∀ Y : Matrix (Fin 2) (Fin 2) K, ((g₀⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) *
       ((g₀ : Matrix (Fin 2) (Fin 2) K) * Y) = Y := fun Y => by
     rw [← Matrix.mul_assoc, e1, Matrix.one_mul]
@@ -407,20 +369,20 @@ theorem exists_vdesc95_of_pre (P : VDesc95Pre hc t M₀ φ) : Nonempty (VDesc95 
       (X * ((h₀⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)ᵀ) := fun X => rfl
   have e2 : (h₀ : Matrix (Fin 2) (Fin 2) K)ᵀ * ((h₀⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)ᵀ =
       1 := by
-    rw [← Matrix.transpose_mul, coe_inv_mul_sl, Matrix.transpose_one]
+    rw [← Matrix.transpose_mul, coe_inv_mul_SL, Matrix.transpose_one]
   have e3 : ((h₀⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)ᵀ * (h₀ : Matrix (Fin 2) (Fin 2) K)ᵀ =
       1 := by
-    rw [← Matrix.transpose_mul, coe_mul_inv_sl, Matrix.transpose_one]
+    rw [← Matrix.transpose_mul, coe_mul_inv_SL, Matrix.transpose_one]
   have hLL' : ∀ X, Lm' (Lm X) = X := by
     intro X
     rw [hLm', hLm]
     simp only [Matrix.mul_assoc]
-    rw [e2, Matrix.mul_one, ← Matrix.mul_assoc, coe_inv_mul_sl, Matrix.one_mul]
+    rw [e2, Matrix.mul_one, ← Matrix.mul_assoc, coe_inv_mul_SL, Matrix.one_mul]
   have hL'L : ∀ X, Lm (Lm' X) = X := by
     intro X
     rw [hLm, hLm']
     simp only [Matrix.mul_assoc]
-    rw [e3, Matrix.mul_one, ← Matrix.mul_assoc, coe_mul_inv_sl, Matrix.one_mul]
+    rw [e3, Matrix.mul_one, ← Matrix.mul_assoc, coe_mul_inv_SL, Matrix.one_mul]
   let δ : SL(2, K) × SL(2, K) := (g₀, h₀)
   have hρ' : ∀ z : SL(2, K) × SL(2, K), (MulAut.conj δ) z = (g₀ * z.1 * g₀⁻¹, h₀ * z.2 * h₀⁻¹) :=
     fun z => rfl

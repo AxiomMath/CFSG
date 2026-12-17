@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre44b
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4BCore
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre41b
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre44a
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,21 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
 open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF84
 
 variable {G : Type} [Group G] [Finite G] {b b₁ b₂ : G} {L B K : Subgroup G}
-
-omit [Finite G] in
-theorem eq_one_of_two_odd {V N : Subgroup G} (hV : IsPGroup 2 V) (hNodd : Odd (Nat.card N))
-    {u : G} (huV : u ∈ V) (huN : u ∈ N) : u = 1 := by
-  obtain ⟨k, hk⟩ := hV ⟨u, huV⟩
-  have hk' : u ^ (2 ^ k) = 1 := congrArg Subtype.val hk
-  have h1 : orderOf u ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf u ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N huN
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card N) := by
-    apply Nat.Coprime.pow_left
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 fun hd => by
-      have := Nat.odd_iff.1 hNodd
-      omega
-  have h3 : orderOf u ∣ 1 := hcop ▸ Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
 
 omit [Finite G] in
 theorem conj_mem_cen {g x β : G} (hx : x ∈ Cen β) : g * x * g⁻¹ ∈ Cen (g * β * g⁻¹) := by
@@ -78,9 +65,9 @@ theorem S44_X_trivial (hA : A8Model L)
   have hXB : X ≤ CenS B := X_le_cenS_B hA h
   have hXL : X ≤ CenS L := X_le_cenS_L h.hyp hA
   have hXn : ∀ c ∈ Cen b, ∀ x ∈ X, c * x * c⁻¹ ∈ X := fun c hc x hx =>
-    FF79.L14.Opp_conj_mem hc hx
+    FF79.m42_Opp_conj_mem hc hx
   have hYn : ∀ c ∈ Cen (b * b₁), ∀ y ∈ Y, c * y * c⁻¹ ∈ Y := fun c hc y hy =>
-    FF79.L14.Opp_conj_mem hc hy
+    FF79.m42_Opp_conj_mem hc hy
   have hs'b : s⁻¹ * b * s = b₁ := by rw [← hsb₁]; group
   have hs'b₁ : s⁻¹ * b₁ * s = b := by rw [← hsb]; group
   have hX₁le : X.map (MulAut.conj s).toMonoidHom ≤ X := by
@@ -157,7 +144,7 @@ theorem S44_X_trivial (hA : A8Model L)
   have h2K : 2 ∣ Nat.card K := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥K)
     have h2 : Nat.card (↥K ⧸ Subgroup.center ↥K) = 60 := by
-      rw [Nat.card_congr e5.toEquiv, card_alt5]
+      rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_fin_five]
     rw [h1, h2]
     exact Dvd.dvd.mul_right (by norm_num) _
   obtain ⟨t', ht'⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 2 h2K
@@ -197,10 +184,10 @@ theorem S44_X_trivial (hA : A8Model L)
       intro x hx
       exact (comm_of_odd_normal hXN hN hNodd hV2 hXV v hv x hx).symm
     rcases E_four h ha ha1 with h1 | h1 | h1 | h1
-    · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans (key b X le_rfl hXn hXodd)
-    · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans (key b₁ X le_rfl hN₂ hXodd)
-    · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans (key (b * b₁) Y hXY hYn hodd)
-    · exact (inf_le_inf_left _ (cen_le_of_mem_zpowers h1)).trans
+    · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans (key b X le_rfl hXn hXodd)
+    · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans (key b₁ X le_rfl hN₂ hXodd)
+    · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans (key (b * b₁) Y hXY hYn hodd)
+    · exact (inf_le_inf_left _ (FF81.cen_le_cen_of_mem_zpowers h1)).trans
         (key (b * b₁ ^ 2) _ hXY' hYn' hYodd')
   have hXV' : X ≤ Nor T ⊓ CenS V := by
     intro x hx

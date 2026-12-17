@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.C2E6MinusSixForm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -179,7 +180,7 @@ theorem finrank_le_finrank_map_oProj {U : Submodule (ZMod 2) OV} (hU3 : ∀ v �
     intro u hu
     rw [LinearMap.mem_ker, LinearMap.domRestrict_apply] at hu
     have h1 := eq_smul_of_oProj_eq_zero (hU3 u u.2) hu
-    rcases C2E6Overlap.zmod_two_eq_zero_or_one ((u : OV) 0) with h0 | h0
+    rcases zmod2_cases ((u : OV) 0) with h0 | h0
     · rw [Submodule.mem_bot]
       exact Subtype.ext (by rw [h1, h0, zero_smul]; rfl)
     · exfalso

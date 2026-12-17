@@ -12,6 +12,12 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_5_b
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_6
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Core
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.DegreeBounds
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.Basic
 
 namespace CFSG
 end CFSG
@@ -84,130 +90,6 @@ private theorem exceptionalLinear_apply
   ext g
   simp [exceptionalLinear, correctionLinear, inducedCFLinear_apply]
   ring
-
-private theorem map_evalCoeff
-    {L : Type u} [Group L]
-    {G : Type u} [Group G]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (T : ClassFunction L →ₗ[ℂ] ClassFunction G)
-    (mu : ι → ClassFunction L) (v : CoeffVector ι) :
-    T (evalCoeff mu v) = evalCoeff (fun i => T (mu i)) v := by
-  classical
-  ext g
-  simp [evalCoeff, Finset.sum_apply]
-
-private theorem scalarProduct_evalCoeff_eq_of_gram_eq
-    {L : Type u} [Group L] [Finite L]
-    {G : Type*} [Group G] [Finite G]
-    {ι : Type*} [Fintype ι]
-    (mu : ι → ClassFunction L) (nu : ι → ClassFunction G)
-    (hgram : ∀ i j, scalarProduct G (nu i) (nu j) =
-      scalarProduct L (mu i) (mu j))
-    (v w : CoeffVector ι) :
-    scalarProduct G (evalCoeff nu v) (evalCoeff nu w) =
-      scalarProduct L (evalCoeff mu v) (evalCoeff mu w) := by
-  have hleftG :
-      (∑ i : ι, (v i : ℂ) • nu i) =
-        (fun g : G => ∑ i : ι, ((v i : ℂ) • nu i) g) := by
-    ext g
-    simp
-  have hrightG :
-      (∑ i : ι, (w i : ℂ) • nu i) =
-        (fun g : G => ∑ i : ι, ((w i : ℂ) • nu i) g) := by
-    ext g
-    simp
-  have hleftL :
-      (∑ i : ι, (v i : ℂ) • mu i) =
-        (fun g : L => ∑ i : ι, ((v i : ℂ) • mu i) g) := by
-    ext g
-    simp
-  have hrightL :
-      (∑ i : ι, (w i : ℂ) • mu i) =
-        (fun g : L => ∑ i : ι, ((w i : ℂ) • mu i) g) := by
-    ext g
-    simp
-  calc
-    scalarProduct G (evalCoeff nu v) (evalCoeff nu w) =
-        ∑ i : ι, ∑ j : ι,
-          (v i : ℂ) * (star (w j : ℂ) * scalarProduct G (nu i) (nu j)) := by
-      simp only [evalCoeff]
-      rw [hleftG, hrightG, scalarProduct_fintype_sum_left]
-      simp_rw [scalarProduct_smul_left]
-      refine Finset.sum_congr rfl ?_
-      intro i _hi
-      rw [scalarProduct_fintype_sum_right]
-      simp_rw [scalarProduct_smul_right]
-      rw [Finset.mul_sum]
-    _ = ∑ i : ι, ∑ j : ι,
-          (v i : ℂ) * (star (w j : ℂ) * scalarProduct L (mu i) (mu j)) := by
-      refine Finset.sum_congr rfl ?_
-      intro i _hi
-      refine Finset.sum_congr rfl ?_
-      intro j _hj
-      rw [hgram i j]
-    _ = scalarProduct L (evalCoeff mu v) (evalCoeff mu w) := by
-      symm
-      simp only [evalCoeff]
-      rw [hleftL, hrightL, scalarProduct_fintype_sum_left]
-      simp_rw [scalarProduct_smul_left]
-      refine Finset.sum_congr rfl ?_
-      intro i _hi
-      rw [scalarProduct_fintype_sum_right]
-      simp_rw [scalarProduct_smul_right]
-      rw [Finset.mul_sum]
-
-private theorem virtual_zsmul
-    {G : Type u} [Group G] [Finite G]
-    (n : ℤ) {chi : ClassFunction G}
-    (hchi : Theory.Character.IsVirtualCharacter chi) :
-    Theory.Character.IsVirtualCharacter ((n : ℂ) • chi) := by
-  classical
-  rcases hchi with ⟨r, m, k, rho, rfl⟩
-  refine ⟨r, fun i => n * m i, k, rho, ?_⟩
-  ext g
-  calc
-    ((n : ℂ) • Theory.Character.virtualCharacterOfRepresentations r m k rho) g
-        = (n : ℂ) * Theory.Character.virtualCharacterOfRepresentations r m k rho g := by
-      simp
-    _ = (n : ℂ) * (∑ i : Fin r, ((m i : ℤ) : ℂ) * ((rho i).character g)) := rfl
-    _ = ∑ i : Fin r, (((n : ℤ) * (m i : ℤ) : ℤ) : ℂ) * ((rho i).character g) := by
-      simp [Finset.mul_sum, mul_assoc]
-    _ = Theory.Character.virtualCharacterOfRepresentations r (fun i : Fin r => n * m i) k rho g := by
-      simp [Theory.Character.virtualCharacterOfRepresentations]
-
-private theorem virtual_finset_sum
-    {G : Type u} [Group G] [Finite G]
-    {ι : Type*} (s : Finset ι) (Phi : ι → ClassFunction G)
-    (hPhi : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (Phi i)) :
-    Theory.Character.IsVirtualCharacter (Finset.sum s Phi) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      refine ⟨0, (fun i => nomatch i), (fun i => nomatch i),
-        (fun i => nomatch i), ?_⟩
-      ext g
-      simp [Theory.Character.virtualCharacterOfRepresentations]
-  | @insert a s ha ih =>
-      have ha' := hPhi a (Finset.mem_insert_self a s)
-      have hs' : Theory.Character.IsVirtualCharacter (Finset.sum s Phi) := by
-        apply ih
-        intro i hi
-        exact hPhi i (Finset.mem_insert_of_mem hi)
-      simpa [Finset.sum_insert ha] using Section3.isVirtualCharacter_add ha' hs'
-
-private theorem virtual_evalCoeff
-    {G : Type u} [Group G] [Finite G]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (mu : ι → ClassFunction G)
-    (hmu : ∀ i, Theory.Character.IsVirtualCharacter (mu i))
-    (v : CoeffVector ι) :
-    Theory.Character.IsVirtualCharacter (evalCoeff mu v) := by
-  classical
-  rw [evalCoeff]
-  apply virtual_finset_sum (Finset.univ : Finset ι)
-    (fun i => ((v i : ℂ) • mu i))
-  intro i _hi
-  simpa using virtual_zsmul (v i) (hmu i)
 
 private theorem coherent_of_TI_exceptional
     {G : Type u} [Group G] [Finite G]
@@ -282,13 +164,13 @@ private theorem coherent_of_TI_exceptional
     exact Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup
       (hirr chi hchi)
   · rintro phi psi ⟨v, rfl⟩ ⟨w, rfl⟩
-    rw [map_evalCoeff, map_evalCoeff]
-    exact scalarProduct_evalCoeff_eq_of_gram_eq
+    rw [Section5.map_evalCoeff, Section5.map_evalCoeff]
+    exact Section5.scalarProduct_evalCoeff_eq_of_gram_eq
       (fun i : chars => (i : ClassFunction R))
       (fun i : chars => T' (i : ClassFunction R)) hgram v w
   · rintro phi ⟨v, rfl⟩
-    rw [map_evalCoeff]
-    apply virtual_evalCoeff
+    rw [Section5.map_evalCoeff]
+    apply Section5.isVirtualCharacter_evalCoeff_pf56
     intro i
     exact Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup
       (hTirr i i.property)
@@ -320,7 +202,7 @@ private theorem isZGroup_of_odd_subgroup_of_frobenius_complement
     (Subgroup.nontrivial_iff_ne_bot K).2 hfrob.kernel_ne_bot
   have hR0Rodd : Odd (Nat.card R0R) := by
     change Odd (Nat.card (R0.subgroupOf R))
-    rw [natCard_subgroupOf_eq R0 R hR0le]
+    rw [rankThree_card_subgroupOf_eq R0 R hR0le]
     exact hR0odd
   have hZR0R : IsZGroup R0R := by
     rw [isZGroup_iff]
@@ -398,7 +280,7 @@ private theorem FeitSibleyData.isNilpotent_Q1_of_D_ne_bot
     Group.IsNilpotent d.Q1 := by
   let : d.Q1.Normal := d.Q1_normal
   apply
-    External.huppert_V_8_14_thompson_fixedPointFree_conjugation_nilpotent_subgroup
+    External.thompson_fixedPointFree_conjugation_nilpotent_subgroup
       d.Q1 d.D
   · exact Subgroup.le_normalizer_of_normal (H := d.Q1)
   · obtain ⟨x, hx⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hD
@@ -665,7 +547,7 @@ private theorem FeitSibleyData.exists_exceptional_mem_derived_kernel
   have hindPhi : subgroupInKernel' (inducedCF d.Q phi) A := by
     simpa [hphiEq] using hindA
   refine ⟨inducedCF d.Q phi, ?_, ?_⟩
-  · exact (lemma_2_a d chars hchars (inducedCF d.Q phi)).mpr
+  · exact (lemma_2_a_source_core d chars hchars (inducedCF d.Q phi)).mpr
       ⟨phi,
         Section3.linearCharacterProductOverInternalDirectProduct_irreducible
           hprod 1 eta,
@@ -899,7 +781,7 @@ private theorem FeitSibleyData.degree_eq_relIndex_of_exceptional_derived_kernel
           (derivedSubgroup d.Q))) :
     degree eta =
       (d.Q.relIndex (⊤ : Subgroup d.H) : Complex) := by
-  rcases (lemma_2_a d chars hchars eta).mp hetaChars with
+  rcases (lemma_2_a_source_core d chars hchars eta).mp hetaChars with
     ⟨phi, hphiIrr, _hphiNotKernel, hind⟩
   let : d.Q.Normal := d.Q_normal
   let A : Subgroup d.H :=
@@ -1219,36 +1101,6 @@ private theorem subgroupInKernel'_mono_appendixIV
   intro a
   exact hchi ⟨a, hAB a.property⟩
 
-private theorem subgroupInKernel'_sup_of_irreducible_appendixIV
-    {L : Type*} [Group L] [Finite L]
-    {A B : Subgroup L} {chi : ClassFunction L}
-    (hirr : IsIrreducibleCharacterOnGroup chi)
-    (hA : subgroupInKernel' chi A)
-    (hB : subgroupInKernel' chi B) :
-    subgroupInKernel' chi (A ⊔ B) := by
-  rcases hirr with ⟨n, rho, hrho, hchi⟩
-  have hAchar : subgroupInKernel' rho.character A :=
-    subgroupInKernel'_of_eq hchi hA
-  have hBchar : subgroupInKernel' rho.character B :=
-    subgroupInKernel'_of_eq hchi hB
-  have hArep : subgroupInRepresentationKernel rho A :=
-    (subgroupInKernel'_character_iff_subgroupInRepresentationKernel rho A).mp hAchar
-  have hBrep : subgroupInRepresentationKernel rho B :=
-    (subgroupInKernel'_character_iff_subgroupInRepresentationKernel rho B).mp hBchar
-  have hAle : A ≤ rho.ker := by
-    intro a ha
-    exact hArep ⟨a, ha⟩
-  have hBle : B ≤ rho.ker := by
-    intro b hb
-    exact hBrep ⟨b, hb⟩
-  have hsupRep : subgroupInRepresentationKernel rho (A ⊔ B) := by
-    intro x
-    exact (sup_le hAle hBle) x.property
-  have hsupChar : subgroupInKernel' rho.character (A ⊔ B) :=
-    (subgroupInKernel'_character_iff_subgroupInRepresentationKernel
-      rho (A ⊔ B)).mpr hsupRep
-  exact subgroupInKernel'_of_eq hchi.symm hsupChar
-
 private theorem exceptional_kernel_degree_sq_sum_appendixIV
     {L : Type*} [Group L] [Finite L]
     (R Z : Subgroup L) [R.Normal] [Z.Normal]
@@ -1522,7 +1374,7 @@ private theorem chiefFactor_le_centerModulo_preimage_appendixIV
   let : Q2bar.Normal := by
     dsimp [Q2bar]
     infer_instance
-  obtain ⟨a, haQ2, haQ3⟩ := _root_.IsConcreteLE.exists_of_lt hchief.lt
+  obtain ⟨a, haQ2, haQ3⟩ := _root_.exists_mem_notMem_of_lt hchief.lt
   let a1 : Q1 := ⟨a, hQ2le haQ2⟩
   have ha1Q2sub : a1 ∈ Q2sub := haQ2
   have hma_mem : QuotientGroup.mk' K a1 ∈ Q2bar :=
@@ -1680,7 +1532,7 @@ private theorem
     subgroupInKernel' chi (feitSibleyQderivedH d) := by
   classical
   let : d.Q.Normal := d.Q_normal
-  rcases (lemma_2_a d chars hchars chi).mp hchiChars with
+  rcases (lemma_2_a_source_core d chars hchars chi).mp hchiChars with
     ⟨phi, hphiIrr, _hphiNotKernel, hind⟩
   rcases hphiIrr with ⟨n, rho, hrhoIrr, hphiEq⟩
   have hdegreeInd :
@@ -2375,82 +2227,6 @@ private theorem feitSibley_step1_regular_index_contradiction_core
     positivity
   exact (not_lt_of_ge hupper) hstrict
 
-private theorem actor_dvd_group_card_sub_one_appendixIV
-    {A E : Type*} [Group A] [Finite A] [Group E] [Finite E]
-    [MulDistribMulAction A E]
-    (hfree : forall a : A, a ≠ 1 -> forall e : E, a • e = e -> e = 1) :
-    Nat.card A ∣ Nat.card E - 1 := by
-  classical
-  let alpha := {e : E // e ≠ 1}
-  let : MulAction A alpha :=
-    { smul := fun a e => ⟨a • (e : E), by
-        intro h
-        apply e.2
-        have h' := congrArg (fun x : E => a⁻¹ • x) h
-        simpa using h'⟩
-      one_smul := by
-        intro e
-        apply Subtype.ext
-        change (1 : A) • (e : E) = (e : E)
-        simp
-      mul_smul := by
-        intro a b e
-        apply Subtype.ext
-        change (a * b) • (e : E) = a • (b • (e : E))
-        rw [mul_smul] }
-  have hstab : forall e : alpha, MulAction.stabilizer A e = ⊥ := by
-    intro e
-    rw [eq_bot_iff]
-    intro a ha
-    have hae : a • e = e := by
-      simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha_not_bot
-    have ha_ne : a ≠ 1 := by
-      intro ha1
-      apply ha_not_bot
-      simp [ha1]
-    have hfix : a • (e : E) = (e : E) := congrArg Subtype.val hae
-    exact e.2 (hfree a ha_ne (e : E) hfix)
-  have hcard_equiv := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  have hcard_alpha : Nat.card alpha = Nat.card E - 1 := by
-    let : Fintype E := Fintype.ofFinite E
-    let : Fintype alpha := Fintype.ofFinite alpha
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    change Fintype.card {e : E // e ≠ 1} = Fintype.card E - 1
-    simp
-  rw [hcard_alpha, Nat.card_prod] at hcard_equiv
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A alpha)), by
-    rw [mul_comm]
-    exact hcard_equiv⟩
-
-private theorem two_mul_add_one_le_of_odd_dvd_card_sub_one_appendixIV
-    {a e : Nat} (haodd : Odd a) (heodd : Odd e)
-    (he : 1 < e) (hdiv : a ∣ e - 1) :
-    2 * a + 1 ≤ e := by
-  rcases hdiv with ⟨k, hk⟩
-  have heven_sub : Even (e - 1) := by
-    apply (Nat.even_sub' (by omega)).2
-    exact ⟨fun _ => odd_one, fun _ => heodd⟩
-  have heven_mul : Even (a * k) := by
-    rw [← hk]
-    exact heven_sub
-  have hk_even : Even k := by
-    rw [← Nat.not_odd_iff_even]
-    intro hkodd
-    exact (Nat.not_even_iff_odd.mpr (haodd.mul hkodd)) heven_mul
-  have hkpos : 0 < k := by
-    by_contra hknpos
-    have hkzero : k = 0 := by omega
-    rw [hkzero, mul_zero] at hk
-    omega
-  rcases hk_even with ⟨m, hm⟩
-  have hktwo : 2 ≤ k := by omega
-  calc
-    2 * a + 1 = a * 2 + 1 := by omega
-    _ ≤ a * k + 1 := Nat.add_le_add_right (Nat.mul_le_mul_left a hktwo) 1
-    _ = (e - 1) + 1 := by rw [hk]
-    _ = e := Nat.sub_add_cancel (by omega)
-
 set_option synthInstance.maxHeartbeats 200000 in
 set_option backward.isDefEq.respectTransparency false in
 private theorem feitSibley_step2_center_card_lower_bound_nilpotent_core
@@ -2487,9 +2263,9 @@ private theorem feitSibley_step2_center_card_lower_bound_nilpotent_core
     exact hz1
   have hdiv :
       Nat.card d.D ∣ Nat.card (Subgroup.center d.Q1) - 1 :=
-    actor_dvd_group_card_sub_one_appendixIV hfreeCenter
+    Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfreeCenter
   have hcenterOdd : Odd (Nat.card (Subgroup.center d.Q1)) :=
-    odd_of_card_dvd d.Q1_odd
+    Odd.of_dvd_nat d.Q1_odd
       (Subgroup.card_subgroup_dvd_card (Subgroup.center d.Q1))
   have hQ1ne : d.Q1 ≠ ⊥ := by
     intro hQ1
@@ -2507,7 +2283,7 @@ private theorem feitSibley_step2_center_card_lower_bound_nilpotent_core
     (Subgroup.nontrivial_iff_ne_bot (Subgroup.center d.Q1)).2 hcenterne
   have hcenterCard : 1 < Nat.card (Subgroup.center d.Q1) :=
     Finite.one_lt_card_iff_nontrivial.mpr inferInstance
-  exact two_mul_add_one_le_of_odd_dvd_card_sub_one_appendixIV
+  exact odd_divisor_sub_one_lower_bound
     hDodd hcenterOdd hcenterCard hdiv
 private theorem feitSibley_step2_center_card_lower_bound_core
     {G : Type u} [Group G] [Finite G] (d : FeitSibleyData G)
@@ -2789,9 +2565,9 @@ private theorem feitSibley_coherent_of_D_eq_bot_core
       chars hchars hsolvQ1 d.internalDirectProduct_Q
   have hbarChars : conjugateCharacter chi ∈ chars := by
     let : d.Q.Normal := d.Q_normal
-    rcases (lemma_2_a d chars hchars chi).mp hchiChars with
+    rcases (lemma_2_a_source_core d chars hchars chi).mp hchiChars with
       ⟨phi, hphiIrr, hphiNotKernel, hind⟩
-    apply (lemma_2_a d chars hchars (conjugateCharacter chi)).mpr
+    apply (lemma_2_a_source_core d chars hchars (conjugateCharacter chi)).mpr
     refine ⟨conjugateCharacter phi,
       isIrreducibleCharacterOnGroup_conjugateCharacter hphiIrr, ?_, ?_⟩
     · intro hbarKernelQ1
@@ -2941,7 +2717,7 @@ private theorem feitSibley_step2_chief_factor_contradiction_core
           degree psi = (n : Complex) * degree chi0 := by
     intro psi hpsiV
     have hpsiChars : psi ∈ chars := hVsub hpsiV
-    rcases (lemma_2_a d chars hchars psi).mp hpsiChars with
+    rcases (lemma_2_a_source_core d chars hchars psi).mp hpsiChars with
       ⟨phi, hphiIrr, _hphiNotKernel, hind⟩
     rcases hphiIrr with ⟨n, rho, hrhoIrr, hphiEq⟩
     refine ⟨n, ?_⟩
@@ -2969,7 +2745,7 @@ private theorem feitSibley_step2_chief_factor_contradiction_core
   have hpsiKernel : subgroupInKernel' psi R2 :=
     (Finset.mem_filter.mp hpsiV).2
   have hpsiChars : psi ∈ chars := hVsub hpsiV
-  rcases (lemma_2_a d chars hchars psi).mp hpsiChars with
+  rcases (lemma_2_a_source_core d chars hchars psi).mp hpsiChars with
     ⟨phi, hphiIrr, _hphiNotKernel, hind⟩
   rcases hphiIrr with ⟨n, rho, hrhoIrr, hphiEq⟩
   have hR2leQ : R2 ≤ d.Q := hR2leS.trans d.S_le_Q
@@ -3735,11 +3511,11 @@ private theorem feitSibley_step3_degree_shape_core
   classical
   let : d.Q.Normal := d.Q_normal
   let : d.S.Normal := d.S_normal
-  rcases (lemma_2_a d chars hchars chi).mp hchiChars with
+  rcases (lemma_2_a_source_core d chars hchars chi).mp hchiChars with
     ⟨phi, hphiIrr, _hphiNotKernel, hind⟩
   rcases hphiIrr with ⟨n, rho, hrhoIrr, hphiEq⟩
   have hnpos : 0 < n := by
-    rcases Section6.theorem_6_6_positive_degree_nat_of_irreducible
+    rcases Section4.positiveNatDegree_of_irreducible_pf43
         (show IsIrreducibleCharacterOnGroup phi from
           ⟨n, rho, hrhoIrr, hphiEq⟩) with
       ⟨n0, hn0, hdeg0⟩
@@ -4111,14 +3887,14 @@ private theorem feitSibley_step3_base_degree_data_core
   let degOf : ClassFunction d.H → Nat := fun chi =>
     if hchi : chi ∈ chars then
       Classical.choose
-        (Section6.theorem_6_6_positive_degree_nat_of_irreducible
+        (Section4.positiveNatDegree_of_irreducible_pf43
           ((hchars chi).mp hchi).1)
     else 0
   have hdegOf (chi : ClassFunction d.H) (hchi : chi ∈ chars) :
       0 < degOf chi ∧ degree chi = (degOf chi : Complex) := by
     simpa only [degOf, dite_eq_left hchi] using
       (Classical.choose_spec
-        (Section6.theorem_6_6_positive_degree_nat_of_irreducible
+        (Section4.positiveNatDegree_of_irreducible_pf43
           ((hchars chi).mp hchi).1))
   have hpowerOf (chi : ClassFunction d.H) (hchi : chi ∈ chars)
       (hchiKernel : subgroupInKernel' chi (feitSibleySderivedH d)) :
@@ -4333,7 +4109,7 @@ private theorem feitSibley_step3_exists_base_companion_core
       simpa [feitSibleyCenterQ1H] using
         Subgroup.map_subtype_le (Subgroup.center d.Q1))
   have hRleQ : R ≤ d.Q := hRleQ1.trans d.Q1_le_Q
-  rcases (lemma_2_a d chars hchars psi).mp hpsiChars with
+  rcases (lemma_2_a_source_core d chars hchars psi).mp hpsiChars with
     ⟨phi, hphiIrr, _hphiNotQ1, hind⟩
   rcases hphiIrr with ⟨n, rho, hrhoIrr, hphiEq⟩
   have hphiNotR :
@@ -4485,7 +4261,7 @@ private theorem feitSibley_step3_exists_base_companion_core
     exact map_one W.toRepresentation
   let chi : ClassFunction d.H := inducedCF d.Q phiComp
   have hchiChars : chi ∈ chars :=
-    (lemma_2_a d chars hchars chi).mpr
+    (lemma_2_a_source_core d chars hchars chi).mpr
       ⟨phiComp, hphiCompIrr, hphiCompNotNQ, rfl⟩
   have hchiNotR : ¬ subgroupInKernel' chi R := by
     intro hchiR
@@ -4765,7 +4541,7 @@ private theorem feitSibley_step3_chief_factor_contradiction_core
   have hpsiData := (hVmem psi).mp hpsiV
   have hpsiKernel : subgroupInKernel' psi R2 := hpsiData.2.2
   have hpsiChars : psi ∈ chars := hpsiData.1.1
-  rcases (lemma_2_a d chars hchars psi).mp hpsiChars with
+  rcases (lemma_2_a_source_core d chars hchars psi).mp hpsiChars with
     ⟨phi, hphiIrr, _hphiNotKernel, hind⟩
   rcases hphiIrr with ⟨n, rho, hrhoIrr, hphiEq⟩
   have hR2leQ : R2 ≤ d.Q := hR2leS.trans d.S_le_Q
@@ -5064,19 +4840,19 @@ private theorem feitSibley_step3_chief_factor_contradiction_core
       _ = 1 := rfl
   have hdivR :
       Nat.card d.D ∣ Nat.card R - 1 :=
-    actor_dvd_group_card_sub_one_appendixIV hfreeR
+    Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfreeR
   have hRcardDvd : Nat.card R ∣ Nat.card d.Q1 := by
     have hdvd := Subgroup.card_subgroup_dvd_card RQ1
     rw [hRQ1card] at hdvd
     exact hdvd
   have hRodd : Odd (Nat.card R) :=
-    odd_of_card_dvd d.Q1_odd hRcardDvd
+    Odd.of_dvd_nat d.Q1_odd hRcardDvd
   let : Nontrivial R :=
     (Subgroup.nontrivial_iff_ne_bot R).2 hRne
   have hRcard : 1 < Nat.card R :=
     Finite.one_lt_card_iff_nontrivial.mpr inferInstance
   have hzLower : 2 * Nat.card d.D + 1 ≤ Nat.card R :=
-    two_mul_add_one_le_of_odd_dvd_card_sub_one_appendixIV
+    odd_divisor_sub_one_lower_bound
       hDodd hRodd hRcard hdivR
   exact feitSibley_step3_arithmetic_contradiction_core
     (Nat.card d.D) R1S.index (Nat.card R)
@@ -5546,9 +5322,9 @@ private theorem feitSibley_step5_cross_orthogonality_core
   have hbarChars (theta : ClassFunction d.H) (htheta : theta ∈ chars) :
       conjugateCharacter theta ∈ chars := by
     let : d.Q.Normal := d.Q_normal
-    rcases (lemma_2_a d chars hchars theta).mp htheta with
+    rcases (lemma_2_a_source_core d chars hchars theta).mp htheta with
       ⟨phi, hphiIrr, hphiNotKernel, hind⟩
-    apply (lemma_2_a d chars hchars (conjugateCharacter theta)).mpr
+    apply (lemma_2_a_source_core d chars hchars (conjugateCharacter theta)).mpr
     refine ⟨conjugateCharacter phi,
       isIrreducibleCharacterOnGroup_conjugateCharacter hphiIrr, ?_, ?_⟩
     · intro hbarKernel
@@ -5607,7 +5383,7 @@ private theorem feitSibley_step5_cross_orthogonality_core
   have hsignedX (theta : feitSibleyX d chars) :
       Section3.IsSignedIrreducibleCharacter
         (TX (theta : ClassFunction d.H)) := by
-    apply Section5.signed_irreducible_of_virtual_norm_one_pf59
+    apply Section3.signed_irreducible_of_virtual_norm_one_pf39
     · exact hTX.2.1 (theta : ClassFunction d.H)
         (integerSpan_of_mem _ theta.property)
     · calc
@@ -5622,7 +5398,7 @@ private theorem feitSibley_step5_cross_orthogonality_core
   have hsignedY (theta : feitSibleyY d chars) :
       Section3.IsSignedIrreducibleCharacter
         (TY (theta : ClassFunction d.H)) := by
-    apply Section5.signed_irreducible_of_virtual_norm_one_pf59
+    apply Section3.signed_irreducible_of_virtual_norm_one_pf39
     · exact hTY.2.1 (theta : ClassFunction d.H)
         (integerSpan_of_mem _ theta.property)
     · calc
@@ -5791,107 +5567,6 @@ private theorem feitSibley_step5_cross_orthogonality_core
     (by simpa using hmixed) hdegTXdiff
     (by simpa using hdegTYdiff)
   exact hpair.2.1
-
-private theorem appendixIV_unionImage_agreesOnIntegerSpanOn_of_split
-    {G : Type u} [Group G] [Finite G]
-    {L : Subgroup G} {W1 : Subgroup L}
-    {U : Finset (ClassFunction L)}
-    {Tnew T : ClassFunction L →ₗ[Complex] ClassFunction G}
-    {eta1 : ClassFunction L} {Ycf : ClassFunction G}
-    {img : U → ClassFunction G}
-    (hsplit : ∀ eta : U,
-      T ((eta : ClassFunction L) -
-          (degree (eta : ClassFunction L) /
-            (Nat.card W1 : Complex)) • eta1) =
-        img eta -
-          (degree (eta : ClassFunction L) /
-            (Nat.card W1 : Complex)) • Ycf)
-    (hTnew : ∀ eta : U,
-      Tnew (eta : ClassFunction L) = img eta) :
-    agreesOnIntegerSpanOn U puncturedSet T Tnew := by
-  classical
-  intro chi hchi
-  rcases hchi with ⟨⟨coeff, hcoeff⟩, hchiOn⟩
-  let mu : U → ClassFunction L := fun eta => (eta : ClassFunction L)
-  let ratio : U → Complex := fun eta =>
-    degree (eta : ClassFunction L) / (Nat.card W1 : Complex)
-  let gen : U → ClassFunction L := fun eta =>
-    (eta : ClassFunction L) - ratio eta • eta1
-  let s : Complex := ∑ eta : U, (coeff eta : Complex) * ratio eta
-  have hcardNe : (Nat.card W1 : Complex) ≠ 0 := by
-    exact_mod_cast (Nat.card_pos (α := W1)).ne'
-  have hdegreeChi : degree chi = 0 :=
-    (supportedOn_puncturedSet_iff_degree_eq_zero chi).1 hchiOn
-  have hdegreeEval :
-      degree chi =
-        ∑ eta : U,
-          (coeff eta : Complex) * degree (eta : ClassFunction L) := by
-    change chi 1 =
-      ∑ eta : U, (coeff eta : Complex) * (eta : ClassFunction L) 1
-    rw [hcoeff, evalCoeff]
-    simp
-  have hfactor :
-      (∑ eta : U,
-          (coeff eta : Complex) * degree (eta : ClassFunction L)) =
-        s * (Nat.card W1 : Complex) := by
-    calc
-      (∑ eta : U,
-          (coeff eta : Complex) * degree (eta : ClassFunction L)) =
-          ∑ eta : U,
-            (coeff eta : Complex) * ratio eta *
-              (Nat.card W1 : Complex) := by
-            refine Finset.sum_congr rfl ?_
-            intro eta _heta
-            dsimp [ratio]
-            field_simp [hcardNe]
-      _ = s * (Nat.card W1 : Complex) := by
-            simp [s, Finset.sum_mul, mul_assoc]
-  have hs : s = 0 := by
-    apply (mul_eq_zero.mp ?_).resolve_right hcardNe
-    rw [← hfactor, ← hdegreeEval, hdegreeChi]
-  have hsourceEval : evalCoeff gen coeff = chi - s • eta1 := by
-    rw [hcoeff]
-    ext g
-    simp [evalCoeff, gen, ratio, s, Pi.smul_apply,
-      Finset.sum_add_distrib, Finset.sum_neg_distrib,
-      mul_comm, mul_left_comm, sub_eq_add_neg]
-    rw [Finset.mul_sum]
-  have htargetEval :
-      evalCoeff (fun eta : U => T (gen eta)) coeff =
-        evalCoeff img coeff - s • Ycf := by
-    have hsplitEval :
-        evalCoeff (fun eta : U => T (gen eta)) coeff =
-          evalCoeff
-            (fun eta : U => img eta - ratio eta • Ycf) coeff := by
-      congr 1
-      funext eta
-      exact hsplit eta
-    rw [hsplitEval]
-    ext g
-    simp [evalCoeff, ratio, s, Pi.smul_apply,
-      Finset.sum_add_distrib, Finset.sum_neg_distrib,
-      mul_comm, mul_left_comm, sub_eq_add_neg]
-    rw [Finset.mul_sum]
-  have himgEval : evalCoeff img coeff = T chi := by
-    have heq : evalCoeff img coeff - s • Ycf = T (chi - s • eta1) := by
-      calc
-        evalCoeff img coeff - s • Ycf =
-            evalCoeff (fun eta : U => T (gen eta)) coeff :=
-          htargetEval.symm
-        _ = T (evalCoeff gen coeff) :=
-          (map_evalCoeff T gen coeff).symm
-        _ = T (chi - s • eta1) := by rw [hsourceEval]
-    rw [hs, zero_smul, sub_zero] at heq
-    simpa using heq
-  calc
-    Tnew chi = Tnew (evalCoeff mu coeff) := by rw [hcoeff]
-    _ = evalCoeff (fun eta : U => Tnew (eta : ClassFunction L)) coeff :=
-      map_evalCoeff Tnew mu coeff
-    _ = evalCoeff img coeff := by
-      congr 1
-      funext eta
-      exact hTnew eta
-    _ = T chi := himgEval
 
 private theorem appendixIV_step6_norm_cases
     (a m : Nat) (x r : Int) (ha : 1 < a) (hm : 2 ≤ m)
@@ -6133,8 +5808,8 @@ private theorem feitSibley_step6_union_coherence_of_normalized_core
         (ai chi : Complex) • (chi1 : ClassFunction d.H) from rfl] at hpair
       rw [show sourceBridge = (chi1 : ClassFunction d.H) -
         (a : Complex) • (eta1 : ClassFunction d.H) from rfl] at hpair
-      simp only [Section5.scalarProduct_sub_left,
-        Section5.scalarProduct_sub_right,
+      simp only [Section5.scalarProduct_sub_left_pf53,
+        Section5.scalarProduct_sub_right_pf53,
         Section1.scalarProduct_smul_left,
         Section1.scalarProduct_smul_right] at hpair
       rw [hcross chi eta1, hcross chi1 eta1,
@@ -6154,7 +5829,7 @@ private theorem feitSibley_step6_union_coherence_of_normalized_core
       rw [hsourceXX] at hpair
       simpa using hpair
     rw [show u = v - TX (chi1 : ClassFunction d.H) from rfl,
-      Section5.scalarProduct_sub_right, hTXgram chi chi1]
+      Section5.scalarProduct_sub_right_pf53, hTXgram chi chi1]
     dsimp [c]
     split_ifs with heq
     · subst chi
@@ -6171,8 +5846,8 @@ private theorem feitSibley_step6_union_coherence_of_normalized_core
     simpa [map_mul, mul_comm] using hstar.symm
   have huu : scalarProduct G u u = -(c + star c) := by
     rw [show u = v - TX (chi1 : ClassFunction d.H) from rfl]
-    simp only [Section5.scalarProduct_sub_left,
-      Section5.scalarProduct_sub_right]
+    simp only [Section5.scalarProduct_sub_left_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     have hTX1v :
         scalarProduct G (TX (chi1 : ClassFunction d.H)) v = c + 1 := by
       simp [c]
@@ -6193,8 +5868,8 @@ private theorem feitSibley_step6_union_coherence_of_normalized_core
     simp [u]
   have himgXvirt (chi : X) :
       Theory.Character.IsVirtualCharacter (imgX chi) := by
-    apply Section3.isVirtualCharacter_add (hTXvirt chi)
-    simpa using virtual_zsmul (ai chi : Int)
+    apply Section2.isVirtualCharacter_add (hTXvirt chi)
+    simpa using Section5.isVirtualCharacter_zsmul_pf53 (ai chi : Int)
       (Section3.isVirtualCharacter_sub hvvirt (hTXvirt chi1))
   have himgXgram (chi psi : X) :
       scalarProduct G (imgX chi) (imgX psi) =
@@ -6204,7 +5879,7 @@ private theorem feitSibley_step6_union_coherence_of_normalized_core
     rw [show imgX psi = TX (psi : ClassFunction d.H) +
       (ai psi : Complex) • u from rfl]
     simp only [Section1.scalarProduct_add_left,
-      Section5.scalarProduct_add_right,
+      Section3.sp_add_right,
       Section1.scalarProduct_smul_left,
       Section1.scalarProduct_smul_right]
     rw [hTXgram chi psi, hTXu chi, huTX psi, huu]
@@ -6218,7 +5893,7 @@ private theorem feitSibley_step6_union_coherence_of_normalized_core
       Section1.scalarProduct_smul_left, hcross chi eta]
     have huEY : scalarProduct G u (EY eta) = 0 := by
       rw [show u = v - TX (chi1 : ClassFunction d.H) from rfl,
-        Section5.scalarProduct_sub_left, hvorth eta, hcross chi1 eta]
+        Section5.scalarProduct_sub_left_pf53, hvorth eta, hcross chi1 eta]
       ring
     rw [huEY]
     ring
@@ -6820,7 +6495,7 @@ private theorem feitSibley_step6_lambda_decomposition_core
   have hsignedY (eta : Y) :
       Section3.IsSignedIrreducibleCharacter
         (TY (eta : ClassFunction d.H)) := by
-    apply Section5.signed_irreducible_of_virtual_norm_one_pf59
+    apply Section3.signed_irreducible_of_virtual_norm_one_pf39
     · exact hTY.2.1 (eta : ClassFunction d.H)
         (integerSpan_of_mem _ eta.property)
     · calc
@@ -6897,7 +6572,7 @@ private theorem feitSibley_step6_lambda_decomposition_core
           scalarProduct G w
             (TY (eta : ClassFunction d.H) -
               TY (eta1 : ClassFunction d.H)) := by
-            rw [Section5.scalarProduct_sub_right]
+            rw [Section5.scalarProduct_sub_right_pf53]
       _ = scalarProduct G w (TY diff) := by rw [map_sub]
       _ = scalarProduct G
           (Section1.inducedCFLinear d.H source)
@@ -6911,9 +6586,9 @@ private theorem feitSibley_step6_lambda_decomposition_core
           (a : Complex) • (eta1 : ClassFunction d.H) from rfl]
         rw [show diff = (eta : ClassFunction d.H) -
           (eta1 : ClassFunction d.H) from rfl]
-        rw [Section5.scalarProduct_sub_left,
-          Section5.scalarProduct_sub_right,
-          Section5.scalarProduct_sub_right,
+        rw [Section5.scalarProduct_sub_left_pf53,
+          Section5.scalarProduct_sub_right_pf53,
+          Section5.scalarProduct_sub_right_pf53,
           Section1.scalarProduct_smul_left]
         rw [hsourceCross chi1 eta, hsourceCross chi1 eta1,
           Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
@@ -6924,7 +6599,7 @@ private theorem feitSibley_step6_lambda_decomposition_core
           Section1.scalarProduct_irreducibleCharacter_self (hirrY eta1)]
         simp
   obtain ⟨k, hk⟩ :=
-    Section3.scalarProduct_isVirtualCharacter_eq_int hwvirt (hTYvirt eta1)
+    Section2.scalarProduct_isVirtualCharacter_eq_int hwvirt (hTYvirt eta1)
   let lambda : Int := k + a
   let component : ClassFunction G :=
     -(a : Complex) • TY (eta1 : ClassFunction d.H) +
@@ -6967,7 +6642,7 @@ private theorem feitSibley_step6_lambda_decomposition_core
   have hvorth (eta : Y) :
       scalarProduct G v (TY (eta : ClassFunction d.H)) = 0 := by
     rw [show v = w - component from rfl]
-    rw [Section5.scalarProduct_sub_left]
+    rw [Section5.scalarProduct_sub_left_pf53]
     rw [show component =
       -(a : Complex) • TY (eta1 : ClassFunction d.H) +
         (lambda : Complex) •
@@ -6988,14 +6663,14 @@ private theorem feitSibley_step6_lambda_decomposition_core
   have hsumVirt :
       Theory.Character.IsVirtualCharacter
         (∑ eta : Y, TY (eta : ClassFunction d.H)) := by
-    apply virtual_finset_sum (Finset.univ : Finset Y)
+    apply Section5.isVirtualCharacter_finset_sum_pf56 (Finset.univ : Finset Y)
       (fun eta => TY (eta : ClassFunction d.H))
     intro eta _heta
     exact hTYvirt eta
   have hcomponentVirt : Theory.Character.IsVirtualCharacter component := by
-    apply Section3.isVirtualCharacter_add
-    · simpa using virtual_zsmul (-(a : Int)) (hTYvirt eta1)
-    · simpa using virtual_zsmul lambda hsumVirt
+    apply Section2.isVirtualCharacter_add
+    · simpa using Section5.isVirtualCharacter_zsmul_pf53 (-(a : Int)) (hTYvirt eta1)
+    · simpa using Section5.isVirtualCharacter_zsmul_pf53 lambda hsumVirt
   have hvvirt : Theory.Character.IsVirtualCharacter v :=
     Section3.isVirtualCharacter_sub hwvirt hcomponentVirt
   have hwDecomp : w = component + v := by
@@ -7005,7 +6680,7 @@ private theorem feitSibley_step6_lambda_decomposition_core
   · intro hlambda
     rcases hlambda with ⟨x, hlambda⟩
     obtain ⟨r, hr⟩ :=
-      Section3.scalarProduct_isVirtualCharacter_eq_int hvvirt hvvirt
+      Section2.scalarProduct_isVirtualCharacter_eq_int hvvirt hvvirt
     have hrnonneg : (0 : Int) ≤ r := by
       have hnonneg := Section5.cfNormSq_nonneg v
       have hrReal : (0 : Real) ≤ (r : Real) := by
@@ -7049,7 +6724,7 @@ private theorem feitSibley_step6_lambda_decomposition_core
         -(a : Complex) • TY (eta1 : ClassFunction d.H) +
           (lambda : Complex) • sumY from rfl]
       simp only [Section1.scalarProduct_add_left,
-        Section5.scalarProduct_add_right,
+        Section3.sp_add_right,
         Section1.scalarProduct_smul_left,
         Section1.scalarProduct_smul_right]
       rw [hTYgram eta1 eta1, hSumEta, hEtaSum, hsumYSelf]
@@ -7059,7 +6734,7 @@ private theorem feitSibley_step6_lambda_decomposition_core
       rw [show component =
         -(a : Complex) • TY (eta1 : ClassFunction d.H) +
           (lambda : Complex) • sumY from rfl]
-      rw [Section5.scalarProduct_add_right,
+      rw [Section3.sp_add_right,
         Section1.scalarProduct_smul_right,
         Section1.scalarProduct_smul_right, hvorth eta1]
       have hvSum : scalarProduct G v sumY = 0 := by
@@ -7093,8 +6768,8 @@ private theorem feitSibley_step6_lambda_decomposition_core
         _ = 1 + (a : Complex) ^ 2 := by
           rw [show source = (chi1 : ClassFunction d.H) -
             (a : Complex) • (eta1 : ClassFunction d.H) from rfl]
-          simp only [Section5.scalarProduct_sub_left,
-            Section5.scalarProduct_sub_right,
+          simp only [Section5.scalarProduct_sub_left_pf53,
+            Section5.scalarProduct_sub_right_pf53,
             Section1.scalarProduct_smul_left,
             Section1.scalarProduct_smul_right]
           rw [hsourceCross chi1 eta1, hsourceCrossRev,
@@ -7107,7 +6782,7 @@ private theorem feitSibley_step6_lambda_decomposition_core
           scalarProduct G component component + scalarProduct G v v := by
       rw [hwDecomp]
       simp only [Section1.scalarProduct_add_left,
-        Section5.scalarProduct_add_right]
+        Section3.sp_add_right]
       rw [hvComponent, hComponentV]
       ring
     have hcomponentFormula :
@@ -7271,8 +6946,8 @@ private theorem feitSibley_step6_lambda_decomposition_core
               if eta = zeta then 1 else 0 := by
           rw [show EY eta = TY (eta : ClassFunction d.H) - sumY from rfl]
           rw [show EY zeta = TY (zeta : ClassFunction d.H) - sumY from rfl]
-          simp only [Section5.scalarProduct_sub_left,
-            Section5.scalarProduct_sub_right]
+          simp only [Section5.scalarProduct_sub_left_pf53,
+            Section5.scalarProduct_sub_right_pf53]
           rw [hTYgram eta zeta, hsumEta zeta, hetaSum eta,
             hsumYSelf, hYcardEq]
           simp
@@ -7303,7 +6978,7 @@ private theorem feitSibley_step6_lambda_decomposition_core
         have hEYcross (chi : X) (eta : Y) :
             scalarProduct G (TX (chi : ClassFunction d.H)) (EY eta) = 0 := by
           rw [show EY eta = TY (eta : ClassFunction d.H) - sumY from rfl,
-            Section5.scalarProduct_sub_right, hcrossLocal chi eta, hTXsum chi]
+            Section5.scalarProduct_sub_right_pf53, hcrossLocal chi eta, hTXsum chi]
           ring
         have hvSum : scalarProduct G v sumY = 0 := by
           have hsumEq : sumY =
@@ -7322,7 +6997,7 @@ private theorem feitSibley_step6_lambda_decomposition_core
         have hvEY (eta : Y) :
             scalarProduct G v (EY eta) = 0 := by
           rw [show EY eta = TY (eta : ClassFunction d.H) - sumY from rfl,
-            Section5.scalarProduct_sub_right, hvorth eta, hvSum]
+            Section5.scalarProduct_sub_right_pf53, hvorth eta, hvSum]
           ring
         have hEYdiff (eta : Y) :
             Section1.inducedCF d.H
@@ -7508,7 +7183,7 @@ private theorem FeitSibleyData.QInG_card_coprime_index_appendixIV
       rw [← hpre, hmapbot]
       ext x
       simp
-    rcases IsConcreteLE.not_le_iff_exists.mp hnotle with ⟨x, hxPG, hxBot⟩
+    rcases not_le_iff_exists_mem_notMem.mp hnotle with ⟨x, hxPG, hxBot⟩
     have hxne : x ≠ 1 := by simpa using hxBot
     have hconjPG : g * x * g⁻¹ ∈ PG :=
       (Subgroup.mem_normalizer_iff.mp hg x).1 hxPG
@@ -7969,190 +7644,6 @@ private theorem FeitSibleyData.card_conjClass_eq_QInG_index_of_mem_map_Z_appendi
   rw [hcard, ← d.QInG.index_mul_card]
   simp
 
-private theorem step7_congr_zero_of_dvd
-    {n m : Nat} (hdiv : n ∣ m) :
-    algebraicIntegerCongruentModNat n (m : Complex) 0 := by
-  rcases hdiv with ⟨k, rfl⟩
-  unfold algebraicIntegerCongruentModNat
-  constructor
-  · exact_mod_cast
-      (isIntegral_algebraMap (R := Int) (A := Complex) (x := ((n * k : Nat) : Int)))
-  constructor
-  · exact_mod_cast
-      (isIntegral_algebraMap (R := Int) (A := Complex) (x := (0 : Int)))
-  · by_cases hn : n = 0
-    · subst n
-      simp
-      exact_mod_cast
-        (isIntegral_algebraMap (R := Int) (A := Complex) (x := (0 : Int)))
-    · have hnC : (n : Complex) ≠ 0 := by exact_mod_cast hn
-      convert (isIntegral_algebraMap (R := Int) (A := Complex) (x := (k : Int))) using 1
-      field_simp [hnC]
-      norm_num [Nat.cast_mul]
-
-private theorem step7_congr_refl
-    {n : Nat} {alpha : Complex} (halpha : IsIntegral Int alpha) :
-    algebraicIntegerCongruentModNat n alpha alpha := by
-  unfold algebraicIntegerCongruentModNat
-  exact ⟨halpha, halpha, by simpa using (isIntegral_zero : IsIntegral Int (0 : Complex))⟩
-
-private theorem step7_congr_mul_right
-    {n : Nat} {alpha beta gamma : Complex}
-    (h : algebraicIntegerCongruentModNat n alpha beta)
-    (hgamma : IsIntegral Int gamma) :
-    algebraicIntegerCongruentModNat n (alpha * gamma) (beta * gamma) := by
-  rcases h with ⟨halpha, hbeta, hq⟩
-  unfold algebraicIntegerCongruentModNat
-  refine ⟨halpha.mul hgamma, hbeta.mul hgamma, ?_⟩
-  have hqgamma : IsIntegral Int (((alpha - beta) / (n : Complex)) * gamma) :=
-    hq.mul hgamma
-  convert hqgamma using 1
-  ring
-
-
-private theorem step7_congr_sum
-    {n : Nat} {ι : Type*} (s : Finset ι) (alpha beta : ι → Complex)
-    (h : ∀ i ∈ s, algebraicIntegerCongruentModNat n (alpha i) (beta i)) :
-    algebraicIntegerCongruentModNat n (s.sum alpha) (s.sum beta) := by
-  classical
-  unfold algebraicIntegerCongruentModNat
-  constructor
-  · exact IsIntegral.sum (s := s) (fun i => alpha i) (fun i hi => (h i hi).1)
-  constructor
-  · exact IsIntegral.sum (s := s) (fun i => beta i) (fun i hi => (h i hi).2.1)
-  · have hq : IsIntegral Int
-        (s.sum fun i => (alpha i - beta i) / (n : Complex)) :=
-      IsIntegral.sum (s := s) (fun i => (alpha i - beta i) / (n : Complex))
-        (fun i hi => (h i hi).2.2)
-    convert hq using 1
-    rw [← Finset.sum_sub_distrib, Finset.sum_div]
-
-private theorem step7_congr_trans
-    {n : Nat} {alpha beta gamma : Complex}
-    (h1 : algebraicIntegerCongruentModNat n alpha beta)
-    (h2 : algebraicIntegerCongruentModNat n beta gamma) :
-    algebraicIntegerCongruentModNat n alpha gamma := by
-  rcases h1 with ⟨halpha, _hbeta, hq1⟩
-  rcases h2 with ⟨_hbeta', hgamma, hq2⟩
-  unfold algebraicIntegerCongruentModNat
-  refine ⟨halpha, hgamma, ?_⟩
-  have hq : IsIntegral Int
-      (((alpha - beta) / (n : Complex)) + ((beta - gamma) / (n : Complex))) :=
-    hq1.add hq2
-  convert hq using 1
-  ring
-
-private theorem step7_congr_symm
-    {n : Nat} {alpha beta : Complex}
-    (h : algebraicIntegerCongruentModNat n alpha beta) :
-    algebraicIntegerCongruentModNat n beta alpha := by
-  rcases h with ⟨halpha, hbeta, hq⟩
-  unfold algebraicIntegerCongruentModNat
-  refine ⟨hbeta, halpha, ?_⟩
-  convert hq.neg using 1
-  ring
-
-private theorem step7_congr_cancel_nat_mul_left
-    {n C : Nat} (hn : n ≠ 0) (hcop : Nat.Coprime C n)
-    {alpha beta : Complex} (halpha : IsIntegral Int alpha)
-    (hbeta : IsIntegral Int beta)
-    (h : algebraicIntegerCongruentModNat n
-      ((C : Complex) * alpha) ((C : Complex) * beta)) :
-    algebraicIntegerCongruentModNat n alpha beta := by
-  rcases h with ⟨_hCalpha, _hCbeta, hq⟩
-  rcases hcop.isCoprime with ⟨u, v, huv⟩
-  have hbez : (u : Complex) * (C : Complex) + (v : Complex) * (n : Complex) = 1 := by
-    exact_mod_cast huv
-  unfold algebraicIntegerCongruentModNat
-  refine ⟨halpha, hbeta, ?_⟩
-  have huInt : IsIntegral Int (u : Complex) := by
-    exact_mod_cast (isIntegral_algebraMap (R := Int) (A := Complex) (x := u))
-  have hvInt : IsIntegral Int (v : Complex) := by
-    exact_mod_cast (isIntegral_algebraMap (R := Int) (A := Complex) (x := v))
-  have hlin : IsIntegral Int
-      ((u : Complex) * (((C : Complex) * alpha - (C : Complex) * beta) /
-          (n : Complex)) + (v : Complex) * (alpha - beta)) :=
-    (huInt.mul hq).add (hvInt.mul (halpha.sub hbeta))
-  have hrewrite : (alpha - beta) / (n : Complex) =
-      (u : Complex) * (((C : Complex) * alpha - (C : Complex) * beta) /
-          (n : Complex)) + (v : Complex) * (alpha - beta) := by
-    have hnC : (n : Complex) ≠ 0 := by exact_mod_cast hn
-    field_simp [hnC]
-    nth_rewrite 1 [← one_mul (alpha - beta)]
-    rw [← hbez]
-    ring
-  rw [hrewrite]
-  exact hlin
-
-private theorem step7_congr_cancel_add_right
-    {n : Nat} {alpha beta gamma : Complex}
-    (halpha : IsIntegral Int alpha) (hbeta : IsIntegral Int beta)
-    (h : algebraicIntegerCongruentModNat n
-      (alpha + gamma) (beta + gamma)) :
-    algebraicIntegerCongruentModNat n alpha beta := by
-  rcases h with ⟨_halphagamma, _hbetagamma, hq⟩
-  unfold algebraicIntegerCongruentModNat
-  refine ⟨halpha, hbeta, ?_⟩
-  convert hq using 1
-  ring
-
-private theorem step7_natCast_isIntegral (m : Nat) :
-    IsIntegral Int (m : Complex) := by
-  exact_mod_cast (isIntegral_algebraMap (R := Int) (A := Complex) (x := (m : Int)))
-
-private theorem step7_value_isIntegral_of_irreducible
-    {G : Type u} [Group G] [Finite G]
-    {psi : ClassFunction G}
-    (hpsi : IsIrreducibleCharacterOnGroup psi) (g : G) :
-    IsIntegral Int (psi g) := by
-  rcases hpsi with ⟨_n, rho, _hrho, hpsiEq⟩
-  rw [hpsiEq]
-  exact Theory.Character.representation_character_isIntegral (ρ := rho) g
-
-private theorem step7_character_one_ne_zero_of_irreducible
-    {G : Type u} [Group G] [Finite G]
-    {psi : ClassFunction G}
-    (hpsi : IsIrreducibleCharacterOnGroup psi) : psi 1 ≠ 0 := by
-  have hdegree : degree psi ≠ 0 :=
-    Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup psi hpsi
-  simpa [degree] using hdegree
-
-private theorem step7_card_actor_dvd_of_fixedPointFree
-    {A Omega : Type*} [Group A] [Finite A] [Finite Omega] [MulAction A Omega]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ x : Omega, a • x = x → False) :
-    Nat.card A ∣ Nat.card Omega := by
-  classical
-  have hstab : ∀ x : Omega, MulAction.stabilizer A x = ⊥ := by
-    intro x
-    rw [eq_bot_iff]
-    intro a ha
-    have hax : a • x = x := by simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra haNotBot
-    have haNe : a ≠ 1 := by
-      intro ha1
-      apply haNotBot
-      simp [ha1]
-    exact hfree a haNe x hax
-  have hcardEquiv := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  rw [Nat.card_prod] at hcardEquiv
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A Omega)), by
-    rw [mul_comm]
-    exact hcardEquiv⟩
-
-private theorem step7_conj_mem_conjClass
-    {G : Type u} [Group G] {c : ConjClasses G} {x : G}
-    (hx : x ∈ c.carrier) (g : G) :
-    g * x * g⁻¹ ∈ c.carrier := by
-  rw [ConjClasses.mem_carrier_iff_mk_eq] at hx ⊢
-  rw [← hx]
-  rw [ConjClasses.mk_eq_mk_iff_isConj, isConj_iff]
-  refine ⟨g⁻¹, ?_⟩
-  simp [mul_assoc]
-
-private theorem step7_conj_product_eq
-    {G : Type u} [Group G] (g u v : G) :
-    (g * u * g⁻¹) * (g * v * g⁻¹) = g * (u * v) * g⁻¹ := by
-  simp [mul_assoc]
 
 private def step7_classProductPairEquiv
     {G : Type u} [Group G] [Finite G]
@@ -8233,11 +7724,11 @@ private def step7_classProductFiberConjEquiv
             step7_conj_mem_conjClass pair.1.2.2 g⁻¹⟩), ?_⟩
       left_inv := ?_
       right_inv := ?_ }
-  · rw [step7_conj_product_eq, pair.2, hg]
+  · rw [conj_mul_conj_inv, pair.2, hg]
   · have hg' : g⁻¹ * y * (g⁻¹)⁻¹ = x := by
       rw [← hg]
       simp [mul_assoc]
-    rw [step7_conj_product_eq, pair.2, hg']
+    rw [conj_mul_conj_inv, pair.2, hg']
   · intro pair
     apply Subtype.ext
     rcases pair with ⟨pair, _hpair⟩
@@ -8298,7 +7789,7 @@ private theorem step7_off_Z_coefficient_congr_zero
           rcases w.2 with ⟨hu, hv, hprod⟩
           exact ⟨step7_conj_mem_conjClass hu (q : G),
             step7_conj_mem_conjClass hv (q : G), by
-              rw [step7_conj_product_eq]
+              rw [conj_mul_conj_inv]
               exact step7_conj_mem_conjClass hprod (q : G)⟩⟩
       one_smul := by
         intro w
@@ -8348,84 +7839,6 @@ private theorem step7_off_Z_coefficient_congr_zero
   exact step7_congr_zero_of_dvd (by
     rw [← hcard]
     exact hdiv)
-
-private theorem step7_conjClass_one_eq_one
-    {G : Type u} [Group G] {x : (ConjClasses.mk (1 : G)).carrier} :
-    (x : G) = 1 := by
-  have hxmk : ConjClasses.mk (x : G) = ConjClasses.mk (1 : G) :=
-    (ConjClasses.mem_carrier_iff_mk_eq).1 x.2
-  rw [ConjClasses.mk_eq_mk_iff_isConj] at hxmk
-  rcases isConj_iff.mp hxmk with ⟨g, hg⟩
-  have h := congrArg (fun t : G => g⁻¹ * t * g) hg
-  simpa [mul_assoc] using h
-
-private theorem step7_card_conjClass_one
-    {G : Type u} [Group G] [Finite G] :
-    Nat.card (ConjClasses.mk (1 : G)).carrier = 1 := by
-  classical
-  let c : ConjClasses G := ConjClasses.mk (1 : G)
-  have : Unique c.carrier :=
-    { default := ⟨1, (ConjClasses.mem_carrier_iff_mk_eq).2 rfl⟩
-      uniq := by
-        intro x
-        apply Subtype.ext
-        exact step7_conjClass_one_eq_one (x := x) }
-  rw [Nat.card_eq_fintype_card]
-  exact Fintype.card_unique
-
-private theorem step7_classSumScalar_eq_alpha
-    {G : Type u} {V : Type*} [Group G] [Finite G]
-    [AddCommGroup V] [Module Complex V] [FiniteDimensional Complex V]
-    (rho : Representation Complex G V) [Representation.IsIrreducible rho]
-    {Z : Subgroup G} {psi : ClassFunction G} {alpha : Complex}
-    (hpsiEq : psi = rho.character)
-    (halpha : theorem_6_7_alphaData Z psi alpha)
-    {s : ConjClasses G} (hs : conjugacyClassMeetsPuncturedSubgroup s Z) :
-    Theory.Character.classSumScalar (ρ := rho) s = alpha := by
-  rcases halpha s hs with ⟨z, hzs, _hzZ, _hzne, halpha⟩
-  have hscalar := Theory.Character.classSumScalar_eq_card_mul_character_div
-    (ρ := rho) s hzs
-  rw [hpsiEq] at halpha
-  exact hscalar.trans halpha.symm
-
-private theorem step7_classSumScalar_one
-    {G : Type u} {V : Type*} [Group G] [Finite G]
-    [AddCommGroup V] [Module Complex V] [FiniteDimensional Complex V]
-    (rho : Representation Complex G V) [Representation.IsIrreducible rho] :
-    Theory.Character.classSumScalar (ρ := rho) (ConjClasses.mk (1 : G)) = 1 := by
-  have hmem : (1 : G) ∈ (ConjClasses.mk (1 : G)).carrier :=
-    (ConjClasses.mem_carrier_iff_mk_eq).2 rfl
-  have hscalar := Theory.Character.classSumScalar_eq_card_mul_character_div
-    (ρ := rho) (ConjClasses.mk (1 : G)) hmem
-  have : Nontrivial V := Theory.Character.irreducible_nontrivial (ρ := rho)
-  have hdimPos : 0 < Module.finrank Complex V :=
-    (Module.finrank_pos_iff (R := Complex) (M := V)).2 inferInstance
-  have hcharNe : rho.character 1 ≠ 0 := by
-    have hdimNe : ((Module.finrank Complex V : Complex) ≠ 0) := by
-      exact_mod_cast Nat.ne_of_gt hdimPos
-    simpa [Representation.character] using hdimNe
-  rw [hscalar, step7_card_conjClass_one]
-  field_simp [hcharNe]
-  norm_num
-
-private theorem step7_not_meets_conjClass_one
-    {G : Type u} [Group G] (Z : Subgroup G) :
-    ¬ conjugacyClassMeetsPuncturedSubgroup (ConjClasses.mk (1 : G)) Z := by
-  rintro ⟨z, hzclass, _hzZ, hzne⟩
-  exact hzne (step7_conjClass_one_eq_one (x := ⟨z, hzclass⟩))
-
-private theorem step7_conjClass_disjoint_of_not_one_not_meets
-    {G : Type u} [Group G] (Z : Subgroup G) {s : ConjClasses G}
-    (hsone : s ≠ ConjClasses.mk (1 : G))
-    (hsnot : ¬ conjugacyClassMeetsPuncturedSubgroup s Z) :
-    conjugacyClassDisjointFromSubgroup s Z := by
-  intro z hzclass hzZ
-  by_cases hz1 : z = 1
-  · have hmk : ConjClasses.mk z = s :=
-      (ConjClasses.mem_carrier_iff_mk_eq).1 hzclass
-    apply hsone
-    rw [← hmk, hz1]
-  · exact hsnot ⟨z, hzclass, hzZ, hz1⟩
 
 private theorem step7_disjoint_classSumScalar_term_congr_zero
     {G : Type u} {V : Type*} [Group G] [Finite G]
@@ -8592,19 +8005,6 @@ private theorem step7_alphaData_of_constant_card
   have hpsi : psi y = psi z0 := hconst yZ z0 hyZne hz0ne
   rw [hyCard, hpsi]
 
-private theorem step7_inv_mem_conjClass_inv
-    {G : Type u} [Group G] {z u : G}
-    (hu : u ∈ (ConjClasses.mk z).carrier) :
-    u⁻¹ ∈ (ConjClasses.mk z⁻¹).carrier := by
-  have hmk : ConjClasses.mk u = ConjClasses.mk z :=
-    (ConjClasses.mem_carrier_iff_mk_eq).1 hu
-  rw [ConjClasses.mem_carrier_iff_mk_eq]
-  rw [ConjClasses.mk_eq_mk_iff_isConj] at hmk ⊢
-  rcases isConj_iff.mp hmk with ⟨g, hg⟩
-  refine isConj_iff.mpr ⟨g, ?_⟩
-  rw [← hg]
-  simp [mul_assoc]
-
 private theorem step7_a_self_self_one_eq_zero
     {G : Type u} [Group G] [Finite G]
     {a : ConjClasses G → ConjClasses G → ConjClasses G → Nat}
@@ -8635,42 +8035,6 @@ private theorem step7_a_self_self_one_eq_zero
     have hmk2 : ConjClasses.mk (u⁻¹) = ConjClasses.mk z⁻¹ :=
       (ConjClasses.mem_carrier_iff_mk_eq).1 huInvZ
     exact (ConjClasses.mk_eq_mk_iff_isConj).1 (hmk1.symm.trans hmk2)⟩
-
-private theorem step7_a_self_inv_one_eq_card
-    {G : Type u} [Group G] [Finite G]
-    {a : ConjClasses G → ConjClasses G → ConjClasses G → Nat}
-    (hdata : classProductCoefficientData a) (z : G) :
-    a (ConjClasses.mk z) (ConjClasses.mk z⁻¹) (ConjClasses.mk (1 : G)) =
-      Nat.card (ConjClasses.mk z).carrier := by
-  have hcoeff := hdata (ConjClasses.mk z) (ConjClasses.mk z⁻¹)
-    (ConjClasses.mk (1 : G)) (1 : G)
-      ((ConjClasses.mem_carrier_iff_mk_eq).2 rfl)
-  rw [hcoeff]
-  let e : (ConjClasses.mk z).carrier ≃
-      {p : (ConjClasses.mk z).carrier × (ConjClasses.mk z⁻¹).carrier //
-        p.1.1 * p.2.1 = (1 : G)} :=
-    { toFun := fun u =>
-        ⟨(u, ⟨(u : G)⁻¹, step7_inv_mem_conjClass_inv u.2⟩), by simp⟩
-      invFun := fun p => ⟨p.1.1.1, p.1.1.2⟩
-      left_inv := by
-        intro u
-        apply Subtype.ext
-        rfl
-      right_inv := by
-        intro p
-        apply Subtype.ext
-        let u : G := p.1.1.1
-        let v : G := p.1.2.1
-        have hp : u * v = 1 := p.2
-        have hvEq : v = u⁻¹ := by
-          have h := congrArg (fun t : G => u⁻¹ * t) hp
-          simpa [mul_assoc] using h
-        apply Prod.ext
-        · apply Subtype.ext
-          rfl
-        · apply Subtype.ext
-          exact hvEq.symm }
-  exact (Nat.card_congr e).symm
 
 private theorem step7_class_algebra_congruence
     {G : Type u} [Group G] [Finite G]
@@ -8918,55 +8282,6 @@ private theorem feitSibley_step7_class_algebra_congruence_core
   rw [hQcard] at hcongr
   simpa [zG] using hcongr.2.2
 
-private theorem step8_subgroupRestriction_isVirtualCharacter
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) {phi : ClassFunction G}
-    (hphi : Theory.Character.IsVirtualCharacter phi) :
-    Theory.Character.IsVirtualCharacter (subgroupRestriction H phi) := by
-  classical
-  rcases hphi with ⟨r, m, n, rho, hphiEq⟩
-  refine ⟨r, m, n, fun i => (rho i).comp H.subtype, ?_⟩
-  ext h
-  rw [hphiEq]
-  simp [Theory.Character.virtualCharacterOfRepresentations,
-    subgroupRestriction, Representation.character]
-
-private theorem step8_source_scalarProduct_star_eq_self_of_virtual
-    {G : Type u} [Group G] [Finite G]
-    {L : Subgroup G} {chi : ClassFunction L}
-    (hchi : IsIrreducibleCharacterOnGroup chi)
-    {psi : ClassFunction G}
-    (hpsi : Theory.Character.IsVirtualCharacter psi) :
-    star (scalarProduct L chi (subgroupRestriction L psi)) =
-      scalarProduct L chi (subgroupRestriction L psi) := by
-  have hchiVirt : Theory.Character.IsVirtualCharacter chi :=
-    Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup hchi
-  have hresVirt :
-      Theory.Character.IsVirtualCharacter (subgroupRestriction L psi) :=
-    step8_subgroupRestriction_isVirtualCharacter L hpsi
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hchiVirt hresVirt with
-    ⟨n, hn⟩
-  rw [hn]
-  simp
-
-private theorem step8_isClassFunction_of_irreducible
-    {G : Type u} [Group G] [Finite G]
-    {chi : ClassFunction G}
-    (hchi : IsIrreducibleCharacterOnGroup chi) :
-    IsClassFunction chi := by
-  rcases hchi with ⟨n, rho, _hirr, rfl⟩
-  intro x g
-  simpa [mul_assoc] using Representation.char_conj (ρ := rho) g x
-
-private theorem step8_isClassFunction_of_signed
-    {G : Type u} [Group G] [Finite G]
-    {chi : ClassFunction G}
-    (hchi : Section3.IsSignedIrreducibleCharacter chi) :
-    IsClassFunction chi := by
-  rcases hchi with ⟨epsilon, _hepsilon, mu, hmu, rfl⟩
-  exact isClassFunction_smul epsilon mu
-    (step8_isClassFunction_of_irreducible hmu)
-
 private theorem step8_isClassFunction_subgroupRestriction
     {G : Type u} [Group G] [Finite G]
     (H : Subgroup G) {chi : ClassFunction G}
@@ -8975,189 +8290,6 @@ private theorem step8_isClassFunction_subgroupRestriction
   intro x g
   change chi (((x * g * x⁻¹ : H) : G)) = chi (g : G)
   simpa using hchi (x : G) (g : G)
-
-private theorem step8_isClassFunction_weightedFamilySum
-    {G : Type u} [Group G]
-    {iota : Type*} [Finite iota]
-    (w : iota → Complex) (phi : iota → ClassFunction G)
-    (hphi : ∀ i : iota, IsClassFunction (phi i)) :
-    IsClassFunction (weightedFamilySum w phi) := by
-  classical
-  intro x g
-  rw [weightedFamilySum]
-  exact Finset.sum_congr rfl fun i _hi => by
-    simp [hphi i x g]
-
-private theorem step8_X_weighted_degree_sum_scalarProduct
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    {X : Finset (ClassFunction L)}
-    (hXchar : ∀ chi : ClassFunction L, chi ∈ X ↔
-      IsIrreducibleCharacterOnGroup chi ∧ ¬ subgroupInKernel' chi Z)
-    (dX : X → Nat) (chi : X) :
-    scalarProduct L
-      (weightedFamilySum (fun xi : X => (dX xi : Complex))
-        (fun xi : X => (xi : ClassFunction L)))
-      (chi : ClassFunction L) = (dX chi : Complex) := by
-  classical
-  have horth : ∀ i j : X,
-      scalarProduct L (i : ClassFunction L) (j : ClassFunction L) =
-        if i = j then 1 else 0 := by
-    intro i j
-    by_cases hij : i = j
-    · subst j
-      rw [ite_eq_left rfl]
-      exact scalarProduct_irreducibleCharacter_self
-        ((hXchar (i : ClassFunction L)).1 i.2).1
-    · rw [ite_eq_right hij]
-      exact scalarProduct_irreducibleCharacter_eq_zero_of_ne
-        ((hXchar (i : ClassFunction L)).1 i.2).1
-        ((hXchar (j : ClassFunction L)).1 j.2).1
-        (by intro h; exact hij (Subtype.ext h))
-  exact scalarProduct_weightedFamilySum_left_orthonormal
-    (fun xi : X => (dX xi : Complex))
-    (fun xi : X => (xi : ClassFunction L)) horth chi
-
-private theorem step8_source_residual_subgroupInKernel
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    {X : Finset (ClassFunction L)}
-    (hXchar : ∀ chi : ClassFunction L, chi ∈ X ↔
-      IsIrreducibleCharacterOnGroup chi ∧ ¬ subgroupInKernel' chi Z)
-    (dX : X → Nat)
-    {psi : ClassFunction L} (hpsiClass : IsClassFunction psi)
-    (chi0 : X) {c : Complex} (hcstar : star c = c)
-    (hdeg0Ne : (dX chi0 : Complex) ≠ 0)
-    (hcoeff : ∀ chi : X,
-      scalarProduct L (chi : ClassFunction L) psi =
-        ((dX chi : Complex) / (dX chi0 : Complex)) * c) :
-    subgroupInKernel'
-      (psi - (c / (dX chi0 : Complex)) •
-        weightedFamilySum (fun chi : X => (dX chi : Complex))
-          (fun chi : X => (chi : ClassFunction L))) Z := by
-  classical
-  let W : ClassFunction L :=
-    weightedFamilySum (fun chi : X => (dX chi : Complex))
-      (fun chi : X => (chi : ClassFunction L))
-  have hWClass : IsClassFunction W := by
-    exact step8_isClassFunction_weightedFamilySum
-      (fun chi : X => (dX chi : Complex))
-      (fun chi : X => (chi : ClassFunction L))
-      (fun chi => step8_isClassFunction_of_irreducible
-        ((hXchar (chi : ClassFunction L)).1 chi.2).1)
-  have hphiClass : IsClassFunction (psi - (c / (dX chi0 : Complex)) • W) := by
-    intro x g
-    change psi (x * g * x⁻¹) -
-        (c / (dX chi0 : Complex)) * W (x * g * x⁻¹) =
-      psi g - (c / (dX chi0 : Complex)) * W g
-    rw [hpsiClass x g, hWClass x g]
-  have horth : ∀ chi : X,
-      scalarProduct L (psi - (c / (dX chi0 : Complex)) • W)
-        (chi : ClassFunction L) = 0 := by
-    intro chi
-    have hpsiChi : scalarProduct L psi (chi : ClassFunction L) =
-        ((dX chi : Complex) / (dX chi0 : Complex)) * c := by
-      calc
-        scalarProduct L psi (chi : ClassFunction L) =
-            star (scalarProduct L (chi : ClassFunction L) psi) := by
-          exact (scalarProduct_star_swap (G := L)
-            (phi := psi) (psi := (chi : ClassFunction L))).symm
-        _ = star (((dX chi : Complex) / (dX chi0 : Complex)) * c) := by
-          rw [hcoeff chi]
-        _ = ((dX chi : Complex) / (dX chi0 : Complex)) * c := by
-          simp [hcstar]
-    have hWChi : scalarProduct L W (chi : ClassFunction L) =
-        (dX chi : Complex) :=
-      step8_X_weighted_degree_sum_scalarProduct hXchar dX chi
-    rw [Section5.scalarProduct_sub_left, scalarProduct_smul_left,
-      hpsiChi, hWChi]
-    field_simp [hdeg0Ne]
-    ring
-  simpa [W] using
-    theorem_6_6_orthogonal_Xset_complement_subgroupInKernel
-      hXchar hphiClass horth
-
-private theorem step8_sub_values_of_residual_kernel_weighted_X
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    {X : Finset (ClassFunction L)}
-    (hXchar : ∀ chi : ClassFunction L, chi ∈ X ↔
-      IsIrreducibleCharacterOnGroup chi ∧ ¬ subgroupInKernel' chi Z)
-    (dX : X → Nat)
-    (hdegX : ∀ chi : X, degree (chi : ClassFunction L) = (dX chi : Complex))
-    {psi : ClassFunction L} {A : Complex}
-    (hker : subgroupInKernel'
-      (psi - A • weightedFamilySum (fun chi : X => (dX chi : Complex))
-        (fun chi : X => (chi : ClassFunction L))) Z)
-    (z : Z) (hz : z ≠ 1) :
-    psi 1 - psi (z : L) = A * (Nat.card L : Complex) := by
-  classical
-  let W : ClassFunction L :=
-    weightedFamilySum (fun chi : X => (dX chi : Complex))
-      (fun chi : X => (chi : ClassFunction L))
-  have hker' : subgroupInKernel' (psi - A • W) Z := by
-    simpa [W] using hker
-  have hkerz : (psi - A • W) (z : L) = (psi - A • W) (1 : L) :=
-    (hker' z).trans (hker' (1 : Z)).symm
-  have hW1 : W (1 : L) =
-      (Nat.card L : Complex) - (Nat.card (L ⧸ Z) : Complex) := by
-    dsimp [W]
-    rw [weightedFamilySum]
-    have huniv : (@Finset.univ X (Fintype.ofFinite X)) =
-        (@Finset.univ X (Finset.Subtype.fintype X)) := by
-      ext chi
-      simp
-    rw [huniv]
-    exact theorem_6_6_Xset_weighted_degree_sum_eq_card_sub_quotient_at_one
-      hXchar dX hdegX
-  have hWz : W (z : L) = - (Nat.card (L ⧸ Z) : Complex) := by
-    dsimp [W]
-    rw [weightedFamilySum]
-    have huniv : (@Finset.univ X (Fintype.ofFinite X)) =
-        (@Finset.univ X (Finset.Subtype.fintype X)) := by
-      ext chi
-      simp
-    rw [huniv]
-    exact theorem_6_6_Xset_weighted_degree_sum_eq_neg_quotient_card_of_mem_Z_ne_one
-      hXchar dX hdegX z hz
-  have hsub : psi 1 - psi (z : L) = A * (W 1 - W (z : L)) := by
-    have hpsi1 : psi 1 = psi (z : L) - A * W (z : L) + A * W 1 := by
-      have h := hkerz
-      change psi (z : L) - A * W (z : L) = psi 1 - A * W 1 at h
-      calc
-        psi 1 = (psi 1 - A * W 1) + A * W 1 := by ring
-        _ = (psi (z : L) - A * W (z : L)) + A * W 1 := by rw [← h]
-        _ = psi (z : L) - A * W (z : L) + A * W 1 := by ring
-    rw [hpsi1]
-    ring
-  have hWdiff : W 1 - W (z : L) = (Nat.card L : Complex) := by
-    rw [hW1, hWz]
-    ring
-  rw [hsub, hWdiff]
-
-private theorem step8_constantOnNonidentitySubgroup_of_residual_kernel
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    {X : Finset (ClassFunction L)}
-    (hXchar : ∀ chi : ClassFunction L, chi ∈ X ↔
-      IsIrreducibleCharacterOnGroup chi ∧ ¬ subgroupInKernel' chi Z)
-    (dX : X → Nat)
-    (hdegX : ∀ chi : X, degree (chi : ClassFunction L) = (dX chi : Complex))
-    {psi : ClassFunction L} {A : Complex}
-    (hker : subgroupInKernel'
-      (psi - A • weightedFamilySum (fun chi : X => (dX chi : Complex))
-        (fun chi : X => (chi : ClassFunction L))) Z) :
-    constantOnNonidentitySubgroup Z psi := by
-  intro z1 z2 hz1 hz2
-  have h1 := step8_sub_values_of_residual_kernel_weighted_X
-    hXchar dX hdegX hker z1 hz1
-  have h2 := step8_sub_values_of_residual_kernel_weighted_X
-    hXchar dX hdegX hker z2 hz2
-  calc
-    psi (z1 : L) = psi 1 - (psi 1 - psi (z1 : L)) := by ring
-    _ = psi 1 - A * (Nat.card L : Complex) := by rw [h1]
-    _ = psi 1 - (psi 1 - psi (z2 : L)) := by rw [h2]
-    _ = psi (z2 : L) := by ring
 
 private theorem step8_restriction_divisibility
     {G : Type u} [Group G] [Finite G]
@@ -9222,18 +8354,18 @@ private theorem step8_restriction_divisibility
           hTY.1 eta1.property eta1.property
       _ = 1 := scalarProduct_irreducibleCharacter_self (hYirr eta1)
   have heSigned : Section3.IsSignedIrreducibleCharacter e :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 heVirt heSelf
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 heVirt heSelf
   have heClass : IsClassFunction e :=
-    step8_isClassFunction_of_signed heSigned
+    Section3.isClassFunction_of_signedIrreducible heSigned
   have hresVirt : Theory.Character.IsVirtualCharacter res :=
-    step8_subgroupRestriction_isVirtualCharacter L heVirt
+    Section4.isVirtualCharacter_subgroupRestriction_pf43 L heVirt
   have hresClass : IsClassFunction res :=
     step8_isClassFunction_subgroupRestriction L heClass
   have hetaVirt : Theory.Character.IsVirtualCharacter
       (eta1 : ClassFunction L) :=
     Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup (hYirr eta1)
   obtain ⟨m, hm⟩ :=
-    Section3.scalarProduct_isVirtualCharacter_eq_int hresVirt hetaVirt
+    Section2.scalarProduct_isVirtualCharacter_eq_int hresVirt hetaVirt
   let mu : Int := m - 1
   let ai : X → Nat := fun chi =>
     if chi = chi1 then 1 else Classical.choose (hdivX chi)
@@ -9289,14 +8421,14 @@ private theorem step8_restriction_divisibility
       change scalarProduct G e
         (TX ((chi : ClassFunction L) -
           (ai chi : Complex) • (chi1 : ClassFunction L))) = 0
-      rw [map_sub, map_smul, Section5.scalarProduct_sub_right,
+      rw [map_sub, map_smul, Section5.scalarProduct_sub_right_pf53,
         scalarProduct_smul_right, hcrossRev chi, hcrossRev chi1]
       simp
     rw [inducedClassFunction_frobenius_right L diff e heClass] at hglobal
     change scalarProduct L res
       ((chi : ClassFunction L) -
         (ai chi : Complex) • (chi1 : ClassFunction L)) = 0 at hglobal
-    rw [Section5.scalarProduct_sub_right, scalarProduct_smul_right] at hglobal
+    rw [Section5.scalarProduct_sub_right_pf53, scalarProduct_smul_right] at hglobal
     simpa using sub_eq_zero.mp hglobal
   have hTYsum (eta : Y) :
       scalarProduct G (∑ zeta : Y, TY (zeta : ClassFunction L))
@@ -9352,7 +8484,7 @@ private theorem step8_restriction_divisibility
           scalarProduct L source res := by
         rw [show source = (chi1 : ClassFunction L) -
           (a : Complex) • (eta1 : ClassFunction L) from rfl]
-        rw [Section5.scalarProduct_sub_left, scalarProduct_smul_left]
+        rw [Section5.scalarProduct_sub_left_pf53, scalarProduct_smul_left]
       _ = scalarProduct G w e := by
         exact (scalarProduct_inducedCF_left L source e heClass).symm
       _ = ((lambda - a : Int) : Complex) := hwCoeff
@@ -9602,9 +8734,9 @@ public theorem feitSibley_theorem
       exact Finset.mem_filter.mpr ⟨hchiChars, hchiKernel⟩
     have hbarChars : conjugateCharacter chi ∈ chars := by
       let : d.Q.Normal := d.Q_normal
-      rcases (lemma_2_a d chars hchars chi).mp hchiChars with
+      rcases (lemma_2_a_source_core d chars hchars chi).mp hchiChars with
         ⟨phi, hphiIrr, hphiNotKernel, hind⟩
-      apply (lemma_2_a d chars hchars (conjugateCharacter chi)).mpr
+      apply (lemma_2_a_source_core d chars hchars (conjugateCharacter chi)).mpr
       refine ⟨conjugateCharacter phi,
         isIrreducibleCharacterOnGroup_conjugateCharacter hphiIrr, ?_, ?_⟩
       · intro hbarKernelQ1
@@ -9667,7 +8799,7 @@ public theorem feitSibley_theorem
         have hetaChars : (eta : ClassFunction d.H) ∈ chars :=
           hYsub eta.property
         rcases
-            (lemma_2_a d chars hchars
+            (lemma_2_a_source_core d chars hchars
               (eta : ClassFunction d.H)).mp hetaChars with
           ⟨phi, hphiIrr, _hphiNotKernel, hind⟩
         let : d.Q.Normal := d.Q_normal
@@ -9720,9 +8852,9 @@ public theorem feitSibley_theorem
     have hchiChars : chi ∈ chars := (Finset.mem_filter.mp hchiY).1
     have hbarChars : conjugateCharacter chi ∈ chars := by
       let : d.Q.Normal := d.Q_normal
-      rcases (lemma_2_a d chars hchars chi).mp hchiChars with
+      rcases (lemma_2_a_source_core d chars hchars chi).mp hchiChars with
         ⟨phi, hphiIrr, hphiNotKernel, hind⟩
-      apply (lemma_2_a d chars hchars (conjugateCharacter chi)).mpr
+      apply (lemma_2_a_source_core d chars hchars (conjugateCharacter chi)).mpr
       refine ⟨conjugateCharacter phi,
         isIrreducibleCharacterOnGroup_conjugateCharacter hphiIrr, ?_, ?_⟩
       · intro hbarKernelQ1
@@ -9888,7 +9020,7 @@ public theorem feitSibley_theorem
                 degree psi = (n : Complex) * degree chi0 := by
           intro psi hpsiV
           have hpsiChars : psi ∈ chars := hVsub hpsiV
-          rcases (lemma_2_a d chars hchars psi).mp hpsiChars with
+          rcases (lemma_2_a_source_core d chars hchars psi).mp hpsiChars with
             ⟨phi, hphiIrr, _hphiNotKernel, hind⟩
           rcases hphiIrr with ⟨n, rho, hrhoIrr, hphiEq⟩
           refine ⟨n, ?_⟩
@@ -9921,7 +9053,7 @@ public theorem feitSibley_theorem
             subgroupInKernel' psi (SderivedH ⊔ Q3) :=
           (Finset.mem_filter.mp hpsiV).2
         have hpsiChars : psi ∈ chars := hVsub hpsiV
-        rcases (lemma_2_a d chars hchars psi).mp hpsiChars with
+        rcases (lemma_2_a_source_core d chars hchars psi).mp hpsiChars with
           ⟨phi, hphiIrr, _hphiNotKernel, hind⟩
         rcases hphiIrr with ⟨n, rho, hrhoIrr, hphiEq⟩
         have hQderivedLe : QderivedH ≤ d.Q := by

@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1L3Aux
 public import CFSG.GH74.GLS.SP.Local.SPLCtW
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -101,7 +102,7 @@ theorem map_dihedralMax {P₀ : Subgroup X} (hP₀ : IsDihedralMaxIn P₀ P) :
     exact h2
   · refine ⟨n - 1, by omega, ?_⟩
     rw [← hP₀card]
-    exact SP.Local.CtW.isDihedralOrder_of_mulEquiv (D.equivMap hP₀P) hdihP₀
+    exact Stage1.Thm3.Sec7.dihOrder_transport (D.equivMap hP₀P) hdihP₀
 
 section Fin
 
@@ -231,7 +232,7 @@ theorem normalizer_iff (hAJ : AutLevelJ A) {E₀ : Subgroup X} (hE₀T : E₀ �
   constructor
   · intro hconj
     have hτn : φ t ∈ normalizer ((P₀.map φ : Subgroup (MulAut A)) : Set (MulAut A)) := by
-      refine Thm1L3.mem_normalizer_of_conj_le fun w hw => ?_
+      refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
       obtain ⟨u, hu, rfl⟩ := hw
       exact ⟨t * u * t⁻¹, hconj u hu, by rw [map_mul, map_mul, map_inv]⟩
     obtain ⟨q, hq, hqR⟩ := hdec (φ t) (Subgroup.mem_map_of_mem φ ht) hτn

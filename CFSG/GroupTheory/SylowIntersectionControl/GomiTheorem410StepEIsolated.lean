@@ -7,6 +7,7 @@ import CFSG.GroupTheory.SylowIntersectionControl.IsolatedBender
 import CFSG.GroupTheory.SylowIntersectionControl.GomiL2StatedSL
 import CFSG.GroupTheory.SylowIntersectionControl.AlternatingNotBender
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,14 +16,6 @@ namespace CFSG.GroupTheory
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.RankThree.PartOne
 
 variable {Ω : Type} [Group Ω] [Finite Ω] {G : Subgroup Ω}
-
-private theorem center_eq_bot_of_mulEquiv_alternating_eni {L : Type*} [Group L] {n : ℕ}
-    (hn : 4 ≤ n) (e : L ≃* alternatingGroup (Fin n)) : Subgroup.center L = ⊥ := by
-  have hmap : Subgroup.map (e : L →* alternatingGroup (Fin n)) (Subgroup.center L) = ⊥ := by
-    rw [Subgroup.map_center_eq e]
-    exact alternatingGroup.center_eq_bot (α := Fin n) (by simpa using hn)
-  exact (Subgroup.map_eq_bot_iff_of_injective (H := Subgroup.center L)
-    (f := (e : L →* alternatingGroup (Fin n))) e.injective).mp hmap
 
 private theorem eq_bot_of_normal_isPGroup_two_eni {Y X : Type} [Group Y] [Group X]
     (hY : CFSG.pCore 2 Y = ⊥) (e : Y ≃* X) (N : Subgroup X) (hN : N.Normal)
@@ -109,13 +102,13 @@ theorem not_isPIsolatedOver_autOn (hBender : GomiBender) (hBSL : GomiBenderSL2)
     let : Field F := hF
     let : Finite F := hFfin
     exact hL2 (isGomiL2_of_mulEquiv_statedSL hm2 hFcard eSL)
-  · have hc := center_eq_bot_of_mulEquiv_alternating_eni (L := ↥B ⧸ CFSG.pCore 2 ↥B)
-      (n := 2 * m) (by omega) eA
+  · have hc := center_eq_bot_of_mulEquiv_alt (X := ↥B ⧸ CFSG.pCore 2 ↥B)
+      (N := 2 * m) (by omega) eA
     have eQ := (QuotientGroup.quotientMulEquivOfEq hc).trans
       (QuotientGroup.quotientBot.trans eA)
     exact not_fusionIsBenderGroup_of_mulEquiv_alternatingGroup (by omega) eQ hBendK
-  · have hc := center_eq_bot_of_mulEquiv_alternating_eni (L := ↥B ⧸ CFSG.pCore 2 ↥B)
-      (n := 7) (by norm_num) eA7
+  · have hc := center_eq_bot_of_mulEquiv_alt (X := ↥B ⧸ CFSG.pCore 2 ↥B)
+      (N := 7) (by norm_num) eA7
     have eQ := (QuotientGroup.quotientMulEquivOfEq hc).trans
       (QuotientGroup.quotientBot.trans eA7)
     exact not_fusionIsBenderGroup_of_mulEquiv_alternatingGroup (by norm_num) eQ hBendK

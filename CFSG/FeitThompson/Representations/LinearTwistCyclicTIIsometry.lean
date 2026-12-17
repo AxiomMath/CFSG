@@ -23,20 +23,9 @@ theorem classFun.mul_mem {f h : G → ℂ} (hf : f ∈ classFun G) (hh : h ∈ c
     f * h ∈ classFun G := mem_classFun.2 fun x y hxy => by
   simp only [Pi.mul_apply, classFun.apply_eq_of_isConj hf hxy, classFun.apply_eq_of_isConj hh hxy]
 
-theorem exists_monoidHom_units_eq_of_mem_Irr_of_apply_one_eq_one {χ : G → ℂ} (hχ : χ ∈ Irr G)
-    (h1 : χ 1 = 1) : ∃ ν : G →* ℂˣ, (fun g => (ν g : ℂ)) = χ := by
-  obtain ⟨V, hirr, rfl⟩ := mem_Irr.1 hχ
-  have hd : (finrank ℂ V.V : ℂ) = 1 := by rw [← FDRep.char_one V]; exact h1
-  have hd1 : finrank ℂ V.V = 1 := by exact_mod_cast hd
-  obtain ⟨ν, hν⟩ := Representation.exists_monoidHom_units_of_finrank_eq_one V.ρ hd1
-  refine ⟨ν, funext fun g => ?_⟩
-  have hg : V.ρ g = (ν g : ℂ) • LinearMap.id := by ext v; simpa using hν g v
-  rw [FDRep.character, hg]
-  simp [hd1]
-
 theorem mul_mem_Irr_of_apply_one_eq_one {lam χ : G → ℂ} (hlam : lam ∈ Irr G) (hlam1 : lam 1 = 1)
     (hχ : χ ∈ Irr G) : lam * χ ∈ Irr G := by
-  obtain ⟨ν, hν⟩ := exists_monoidHom_units_eq_of_mem_Irr_of_apply_one_eq_one hlam hlam1
+  obtain ⟨ν, hν⟩ := FrobeniusQuotientLayer.exists_monoidHom_units_coe_eq hlam hlam1
   refine (show (fun x => (ν x : ℂ) * χ x) = lam * χ from by rw [← hν]; rfl) ▸ mul_mem_Irr ν hχ
 
 theorem mul_mem_signedIrr_of_apply_one_eq_one {lam f : G → ℂ} (hlam : lam ∈ Irr G)
@@ -81,7 +70,7 @@ theorem classFun.resMul_smul (W : Subgroup G) (lam : classFun G) (c : ℂ) (f : 
 theorem classFun.resMul_mem_Irr {W : Subgroup G} {lam : classFun G}
     (hlam : (lam : G → ℂ) ∈ Irr G) (hlam1 : (lam : G → ℂ) 1 = 1) {f : classFun ↥W}
     (hf : (f : ↥W → ℂ) ∈ Irr ↥W) : (classFun.resMul W lam f : ↥W → ℂ) ∈ Irr ↥W := by
-  obtain ⟨ν, hν⟩ := exists_monoidHom_units_eq_of_mem_Irr_of_apply_one_eq_one hlam hlam1
+  obtain ⟨ν, hν⟩ := FrobeniusQuotientLayer.exists_monoidHom_units_coe_eq hlam hlam1
   refine (show (fun x : ↥W => ((ν.comp W.subtype) x : ℂ) * (f : ↥W → ℂ) x)
       = (classFun.resMul W lam f : ↥W → ℂ) from ?_) ▸ mul_mem_Irr (ν.comp W.subtype) hf
   ext x

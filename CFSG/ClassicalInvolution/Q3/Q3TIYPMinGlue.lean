@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3ZModel
 public import CFSG.ClassicalInvolution.Q3.Q3EXTwin
 public import CFSG.ClassicalInvolution.RouteD.TWZPlanes
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -28,7 +29,7 @@ local notation "GFund" => CFSG.ClassicalInvolution.Generic.fundamentalSubgroups
 theorem ncard_fund_psp2_le3 :
     (GFund .PSp (modelUniv .PSp 2 3 1 Nat.prime_three).D).ncard ≤ 2160 := by
   have hcard : Nat.card (GaloisField 3 1) = 3 := Q3W.card_gf3
-  have hadm : StatedLieAdmissible .PSp 2 3 1 := Q3Z.statedLieAdmissible_psp2
+  have hadm : StatedLieAdmissible .PSp 2 3 1 := Q3Z.admissible_psp_two_three
   have hsub : GFund .PSp (modelUniv .PSp 2 3 1 Nat.prime_three).D ⊆
       (fun P : Submodule (GaloisField 3 1) (Fin 2 ⊕ Fin 2 → GaloisField 3 1) => planeGroup P) ''
         {P | IsHyperbolicPlane P} := by
@@ -77,7 +78,7 @@ theorem false_of_minus_component3 (h3 : OddThreeFreeInput) (hnab : ∃ x y : G, 
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
   have hz2 : z * z = 1 := hR.cls.isCentralInvolution.sq
   have hKz : K ≤ Subgroup.centralizer ({z} : Set G) :=
-    CFSG.ClassicalInvolution.isSubnormal_le hR.cls.subnormal
+    Open.IsSubnormal.le hR.cls.subnormal
   have hKT : Commutes K T := hT.comm_K T hT.mem hT.ne
   have hKiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ K → Commutes K N :=
     fun N hN hNK => hT.comm_K N hN hNK
@@ -113,7 +114,7 @@ theorem false_of_minus_component3 (h3 : OddThreeFreeInput) (hnab : ∃ x y : G, 
   have hsqt : locMk (conjClass3 K) e.u ⟨t, hty⟩ * locMk (conjClass3 K) e.u ⟨t, hty⟩ = 1 := by
     rw [← map_mul]
     have : (⟨t, hty⟩ : ↥(locLayer (conjClass3 K) e.u)) * ⟨t, hty⟩ = 1 :=
-      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two3 hJt.orderOf_eq_two)
+      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hJt.orderOf_eq_two)
     rw [this, map_one]
   have hnt : locMk (conjClass3 K) e.u ⟨t, hty⟩ ≠ 1 := locMk_involution_ne_one3 hJu hJt
   obtain ⟨hxJ2, hxJ1⟩ := involution_lift3 D i hnc hRJ.2.1 hxJR hsqt hnt hxJ
@@ -132,8 +133,8 @@ theorem false_of_minus_component3 (h3 : OddThreeFreeInput) (hnab : ∃ x y : G, 
   have hccN : e.a * e.a ∈ Subgroup.normalizer (locLayer (conjClass3 K) e.u : Set G) :=
     Subgroup.mul_mem _ hcN hcN
   have hzu : z * e.u = e.u * z :=
-    (e.u_comm_z (CFSG.ClassicalInvolution.isSubnormal_le hR.cls.subnormal)
-      (CFSG.ClassicalInvolution.isSubnormal_le clsT.subnormal)).symm
+    (e.u_comm_z (Open.IsSubnormal.le hR.cls.subnormal)
+      (Open.IsSubnormal.le clsT.subnormal)).symm
   have hzN : z ∈ Subgroup.normalizer (locLayer (conjClass3 K) e.u : Set G) :=
     centralizer_le_normalizer_centralizingLayer hΩ.conjInvariant e.u
       (Subgroup.mem_centralizer_singleton_iff.mpr hzu)

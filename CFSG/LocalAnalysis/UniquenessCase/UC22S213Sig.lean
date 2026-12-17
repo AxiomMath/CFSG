@@ -15,6 +15,7 @@ import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFIdSyl
 public import CFSG.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

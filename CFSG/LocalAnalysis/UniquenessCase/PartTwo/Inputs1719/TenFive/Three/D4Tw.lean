@@ -94,7 +94,7 @@ theorem exists_inv_extraGood_D4tw_twist {k : Type} [Field k] [IsAlgClosed k] [Ch
       | intro i
         fin_cases i <;>
           (rw [ToralSign.wordElt]
-           simp only [CFSG.LieType.Chevalley.wordProd_smul, d4Word4_1, d4Word4_2, d4Word4_3]
+           simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', d4Word4_1, d4Word4_2, d4Word4_3]
            ext j
            fin_cases j <;> decide)
       | intro i
@@ -119,7 +119,7 @@ theorem exists_inv_extraGood_D4tw_twist {k : Type} [Field k] [IsAlgClosed k] [Ch
           exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
             rootsCommute_of_list (by decide) (by decide) (by decide)⟩
       | rw [ToralSign.wordElt]
-        simp only [CFSG.LieType.Chevalley.wordProd_smul, d4Word4_1, d4Word4_2, d4Word4_3]
+        simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', d4Word4_1, d4Word4_2, d4Word4_3]
         ext i
         fin_cases i <;> decide
       | exact rootsCommute_of_list (by decide) (by decide) (by decide)

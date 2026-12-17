@@ -17,7 +17,7 @@ theorem uc22pdiag_invPairs_of_hasInvMax {M : Type} [Group M] [Finite M]
     (h : ∀ U : Subgroup M, IsSylowTwoOf U ⊤ → HasInvariantMaximalOvergroups M U)
     (V : Sylow 2 M) : uc22pdiag_InvPair M V := by
   obtain ⟨Q₁, Q₂, -, -, hsup, hn₁, hn₂, hinv⟩ :=
-    h (V : Subgroup M) (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow V)
+    h (V : Subgroup M) (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow V)
   exact ⟨Q₁, Q₂, fun h => hn₁ (h ▸ Subgroup.normal_top), fun h => hn₂ (h ▸ Subgroup.normal_top),
     hsup, hinv⟩
 
@@ -25,7 +25,7 @@ theorem uc22pdiag_invPairs_of_hasUnequalCovers {M : Type} [Group M] [Finite M] {
     (h : ∀ U : Subgroup M, IsSylowTwoOf U ⊤ → HasUnequalCovers M U n₁ n₂)
     (V : Sylow 2 M) : uc22pdiag_InvPair M V := by
   obtain ⟨P₁, P₂, hcov, h1, h2, hsup, hi₁, hi₂⟩ :=
-    h (V : Subgroup M) (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow V)
+    h (V : Subgroup M) (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow V)
   have hinv := CFSG.QuasithinUnique.Vol2Native.L239.Lie.D4.invariant_of_unequal_covers hcov
     (by rw [hi₁, hi₂]; exact hn)
   exact ⟨P₁, P₂, h1, h2, hsup, hinv⟩

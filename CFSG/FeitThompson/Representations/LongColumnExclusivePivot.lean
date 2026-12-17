@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.GramArrayLineNoOppositeSigns
 public import CFSG.FeitThompson.Representations.IntegerVectorSquaredLengthThree
 import CFSG.FeitThompson.Representations.FourRowsCommonColumnCoordinate
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -16,33 +17,6 @@ open Finset Matrix
 theorem eq_of_mul_nonneg_of_eq_one_or_neg_one {x y : ℤ} (hx : x = 1 ∨ x = -1)
     (hy : y = 1 ∨ y = -1) (h : 0 ≤ x * y) : x = y := by
   rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> simp_all
-
-theorem exists_ne_three_of_four_le {m : ℕ} (hm : 4 ≤ m) (i₁ i₂ i₃ : Fin m) :
-    ∃ i₄ : Fin m, i₁ ≠ i₄ ∧ i₂ ≠ i₄ ∧ i₃ ≠ i₄ := by
-  classical
-  have h1 := Finset.card_insert_le i₁ ({i₂, i₃} : Finset (Fin m))
-  have h2 := Finset.card_insert_le i₂ ({i₃} : Finset (Fin m))
-  simp only [Finset.card_singleton] at h2
-  have hle : #({i₁, i₂, i₃} : Finset (Fin m)) ≤ 3 := by omega
-  have hne : ({i₁, i₂, i₃} : Finset (Fin m)) ≠ Finset.univ := by
-    intro h
-    rw [h, Finset.card_univ, Fintype.card_fin] at hle
-    omega
-  obtain ⟨i₄, hi₄⟩ := not_forall.mp (fun h => hne (Finset.eq_univ_iff_forall.mpr h))
-  refine ⟨i₄, fun h => hi₄ ?_, fun h => hi₄ ?_, fun h => hi₄ ?_⟩ <;> subst h <;> simp
-
-theorem exists_three_ne_of_four_le {m : ℕ} (hm : 4 ≤ m) (i : Fin m) :
-    ∃ r₁ r₂ r₃ : Fin m, r₁ ≠ r₂ ∧ r₁ ≠ r₃ ∧ r₂ ≠ r₃ ∧ r₁ ≠ i ∧ r₂ ≠ i ∧ r₃ ≠ i := by
-  classical
-  have hcard : 3 ≤ #(({i} : Finset (Fin m))ᶜ) := by
-    rw [Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
-    omega
-  obtain ⟨t, hts, ht3⟩ := Finset.exists_subset_card_eq hcard
-  obtain ⟨r₁, r₂, r₃, h12, h13, h23, rfl⟩ := Finset.card_eq_three.mp ht3
-  have hne : ∀ r ∈ ({r₁, r₂, r₃} : Finset (Fin m)), r ≠ i := by
-    intro r hr
-    simpa using hts hr
-  exact ⟨r₁, r₂, r₃, h12, h13, h23, hne _ (by simp), hne _ (by simp), hne _ (by simp)⟩
 
 theorem exists_isSignedCoordVec_dotProduct_eq_delta {d m n : ℕ} (hm : 4 ≤ m) (hn : 2 ≤ n)
     {b : Fin m → Fin n → Fin d → ℤ} (hb : IsGramArray b) (j : Fin n) :
@@ -64,7 +38,7 @@ theorem exists_isSignedCoordVec_dotProduct_eq_delta {d m n : ℕ} (hm : 4 ≤ m)
     have hne0 : b i j a ≠ 0 := by
       by_cases hii2 : i = i₂
       · rw [hii2, ← ha12, hs]; exact hs0
-      · obtain ⟨i₄, hq1, hq2, hq3⟩ := exists_ne_three_of_four_le hm i₁ i₂ i
+      · obtain ⟨i₄, hq1, hq2, hq3⟩ := exists_ne_three_fin hm i₁ i₂ i
         exact hb.mem_support_of_four_rows hn h12 (Ne.symm hii) hq1 (Ne.symm hii2) hq2 hq3 j ha
     have hsign : 0 ≤ b i j a * s :=
       hs ▸ mul_nonneg_of_isGramArray_fin hm2 hn hb (i := i) (j := j) (k := i₁) (l := j)

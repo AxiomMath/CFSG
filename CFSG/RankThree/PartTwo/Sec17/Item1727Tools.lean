@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaTools
 public import CFSG.RankThree.PartTwo.Sec17.Item17TailEnd
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,44 +15,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Late
 
 variable {G : Type} [Group G]
-
-theorem zpow_eq_zpow_emod_three {e : G} (he : e ^ 3 = 1) (k : ℤ) : e ^ k = e ^ (k % 3) := by
-  conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-  rw [zpow_add, zpow_mul, show e ^ (3 : ℤ) = 1 by exact_mod_cast he, one_zpow, mul_one]
-
-theorem inf_centralizer_mul_of_mem {V : Subgroup G} {x y : G}
-    (hy : y ∈ Subgroup.centralizer (V : Set G)) :
-    V ⊓ Subgroup.centralizer ({x * y} : Set G) = V ⊓ Subgroup.centralizer ({x} : Set G) := by
-  ext v
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-  constructor
-  · rintro ⟨hv, h⟩
-    refine ⟨hv, ?_⟩
-    have hyv : v * y = y * v := (Subgroup.mem_centralizer_iff.mp hy v hv)
-    have h' : v * x * y = x * v * y := by
-      calc v * x * y = v * (x * y) := by rw [mul_assoc]
-        _ = (x * y) * v := h
-        _ = x * (y * v) := by rw [mul_assoc]
-        _ = x * (v * y) := by rw [hyv]
-        _ = x * v * y := by rw [mul_assoc]
-    exact mul_right_cancel h'
-  · rintro ⟨hv, h⟩
-    refine ⟨hv, ?_⟩
-    have hyv : v * y = y * v := (Subgroup.mem_centralizer_iff.mp hy v hv)
-    calc v * (x * y) = v * x * y := by rw [mul_assoc]
-      _ = x * v * y := by rw [h]
-      _ = x * (v * y) := by rw [mul_assoc]
-      _ = x * (y * v) := by rw [hyv]
-      _ = x * y * v := by rw [mul_assoc]
-
-theorem conj_mem_centralizer_of_mem_normalizer {V : Subgroup G} {g y : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (hy : y ∈ Subgroup.centralizer (V : Set G)) :
-    g * y * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  have hCV : g ∈ Subgroup.normalizer ((Subgroup.centralizer (V : Set G) : Subgroup G) :
-      Set G) := by
-    refine mem_normalizer_of_map_conj_eq' ?_
-    rw [Sec14.map_conj_centralizer, Late.map_conj_eq_of_mem_normalizer hg]
-  exact (Subgroup.mem_normalizer_iff.mp hCV y).mp hy
 
 theorem inf_centralizer_inv (V : Subgroup G) (x : G) :
     V ⊓ Subgroup.centralizer ({x⁻¹} : Set G) = V ⊓ Subgroup.centralizer ({x} : Set G) := by
@@ -103,24 +68,24 @@ theorem mem_centralizer_of_inverts {p : ℕ} [hp : Fact p.Prime] (hp3 : p ≠ 3)
     rcases (show k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 by omega) with h0 | h1 | h2
     · exfalso
       apply he
-      rw [zpow_eq_zpow_emod_three he3, h0, zpow_zero, one_mul] at hsek
+      rw [zpow_emod_three he3, h0, zpow_zero, one_mul] at hsek
       have hCV : s⁻¹ ∈ Subgroup.normalizer ((Subgroup.centralizer (V : Set G) : Subgroup G) :
           Set G) := by
         refine inv_mem (mem_normalizer_of_map_conj_eq' ?_)
-        rw [Sec14.map_conj_centralizer, Late.map_conj_eq_of_mem_normalizer hsV]
+        rw [burnsideMag568_map_conj_centralizer, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hsV]
       have := (Subgroup.mem_normalizer_iff.mp hCV y).mp hyC
       rwa [← hsek, show s⁻¹ * (s * e * s⁻¹) * s⁻¹⁻¹ = e by group] at this
     · exact Or.inl h1
     · exact Or.inr h2
   have hsek' : V ⊓ Subgroup.centralizer ({s * e * s⁻¹} : Set G) =
       V ⊓ Subgroup.centralizer ({e} : Set G) := by
-    rw [hsek, inf_centralizer_mul_of_mem hyC, zpow_eq_zpow_emod_three he3]
+    rw [hsek, inf_centralizer_mul_of_mem hyC, zpow_emod_three he3]
     rcases hk with h1 | h2
     · rw [h1, zpow_one]
     · rw [h2, show (2 : ℤ) = -1 + 3 by norm_num, zpow_add, show e ^ (3 : ℤ) = 1 by
         exact_mod_cast he3, mul_one, zpow_neg_one, inf_centralizer_inv]
   have hcCe : c ∈ Subgroup.normalizer ((V ⊓ Subgroup.centralizer ({e} : Set G) : Subgroup G) :
-      Set G) := mem_normalizer_inf_centralizer hcV hce
+      Set G) := h1b_mem_normalizer_inf_centralizer hcV hce
   by_cases hCe1 : V ⊓ Subgroup.centralizer ({e} : Set G) = ⊥
   ·
     obtain ⟨hVeq, hdisj⟩ := eq_sup_inf_centralizer_mul hVab hcop hce hc3 he3 hcV heV hfix hCe1
@@ -154,7 +119,7 @@ theorem mem_centralizer_of_inverts {p : ℕ} [hp : Fact p.Prime] (hp3 : p ≠ 3)
       rw [hbot, Subgroup.card_bot] at hℓ₁p
       exact hp.out.one_lt.ne hℓ₁p
     have hcℓ₁ : c ∈ Subgroup.normalizer (ℓ₁ : Set G) :=
-      mem_normalizer_inf_centralizer hcV (by rw [mul_assoc c e c, ← hce])
+      h1b_mem_normalizer_inf_centralizer hcV (by rw [mul_assoc c e c, ← hce])
     have hℓfix : ℓ₁ ⊓ Subgroup.centralizer ({c} : Set G) = ⊥ :=
       le_bot_iff.mp ((inf_le_inf_right _ inf_le_left).trans hfix.le)
     have hsce : V ⊓ Subgroup.centralizer ({s * (c * e) * s⁻¹} : Set G) =
@@ -165,20 +130,20 @@ theorem mem_centralizer_of_inverts {p : ℕ} [hp : Fact p.Prime] (hp3 : p ≠ 3)
       have hs21 : ℓ₂.map (MulAut.conj s).toMonoidHom = ℓ₁ := by
         rw [hℓ₂, map_conj_inf_centralizer hsV,
           show s * (c * e⁻¹) * s⁻¹ = (s * c * s⁻¹) * (s * e * s⁻¹)⁻¹ by group, hsc, hsek,
-          zpow_eq_zpow_emod_three he3, h1, zpow_one,
+          zpow_emod_three he3, h1, zpow_one,
           show c⁻¹ * (e * y)⁻¹ = (c⁻¹ * e⁻¹) * (e * y⁻¹ * e⁻¹) by group,
-          inf_centralizer_mul_of_mem (conj_mem_centralizer_of_mem_normalizer heV (inv_mem hyC)),
+          inf_centralizer_mul_of_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer heV (inv_mem hyC)),
           ← mul_inv_rev, inf_centralizer_inv, show e * c = c * e from hce.symm]
       have hst : s * t ∈ Subgroup.normalizer (ℓ₁ : Set G) := by
         refine mem_normalizer_of_map_conj_eq' ?_
-        rw [map_conj_mul, ht12, hs21]
+        rw [map_conj_mul_eq, ht12, hs21]
       have hstc : s * t * c * (s * t)⁻¹ = c⁻¹ := by
         calc s * t * c * (s * t)⁻¹ = s * (t * c * t⁻¹) * s⁻¹ := by group
           _ = c⁻¹ := by rw [htc, hsc]
       exact card_ne_of_inverts hℓ₁e hℓ₁1 hc3 hcℓ₁ hℓfix hst hstc hℓ₁p
     ·
       have hs11 : ℓ₁.map (MulAut.conj s).toMonoidHom = ℓ₁ := by
-        rw [hℓ₁, map_conj_inf_centralizer hsV, hsce, hsek, zpow_eq_zpow_emod_three he3, h2,
+        rw [hℓ₁, map_conj_inf_centralizer hsV, hsce, hsek, zpow_emod_three he3, h2,
           show (2 : ℤ) = -1 + 3 by norm_num, zpow_add, show e ^ (3 : ℤ) = 1 by
             exact_mod_cast he3, mul_one, zpow_neg_one, ← mul_assoc,
           inf_centralizer_mul_of_mem hyC, ← mul_inv_rev, inf_centralizer_inv,
@@ -218,7 +183,7 @@ theorem conj_eq_mul_zpow_of_pow_three {d e w : G} (he3 : e ^ 3 = 1) (hde : d * e
     (Commute.zpow_left (show Commute d e from hde) b).eq
   have he3' : e ^ (3 : ℤ) = 1 := by exact_mod_cast he3
   have hj : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2 := by omega
-  rw [zpow_eq_zpow_emod_three he3] at hwe
+  rw [zpow_emod_three he3] at hwe
   rcases hj with h0 | h1 | h2
   · exfalso
     rw [h0, zpow_zero, one_mul] at hwe
@@ -301,7 +266,7 @@ theorem le_centralizer_of_forall_pow_eq_one' [Finite G] {p : ℕ} [hp : Fact p.P
     have := hle hx
     rw [FixedPoints.mem_subgroup] at this
     exact this ⟨a, Subgroup.mem_zpowers a⟩
-  have htriv := theorem_1_11 (G := K) (A := B) hp2 hB hΩ
+  have htriv := theorem_1_11_direct (G := K) (A := B) hp2 hB hΩ
   intro y hy
   rw [Subgroup.mem_centralizer_iff]
   intro x hx

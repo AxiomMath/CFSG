@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Orders.LieType
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExterior
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P
 open CFSG.ComponentClassification.UnbalancedCatalog CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.Assembly.LowTwoRank Polynomial
-
-theorem pow_card_eq_zero_of_isNilpotent {K n : Type*} [Field K] [Fintype n] [DecidableEq n]
-    {M : Matrix n n K} (h : IsNilpotent M) : M ^ Fintype.card n = 0 := by
-  have h1 : M.charpoly = X ^ Fintype.card n :=
-    sub_eq_zero.mp (Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent h).eq_zero
-  have h2 := Matrix.aeval_self_charpoly M
-  rw [h1] at h2
-  simpa using h2
 
 theorem pow_four_eq_one_of_pow_two_pow_eq_one {K : Type} [Field K] [CharP K 2]
     {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K} {k : ℕ} (h : M ^ (2 ^ k) = 1) :
@@ -28,7 +21,7 @@ theorem pow_four_eq_one_of_pow_two_pow_eq_one {K : Type} [Field K] [CharP K 2]
   have h1 : (M - 1) ^ (2 ^ k) = 0 := by
     rw [sub_pow_char_pow_of_commute (p := 2) (n := k) hc, h, one_pow, sub_self]
   have hnil : IsNilpotent (M - 1) := ⟨2 ^ k, h1⟩
-  have h4 := pow_card_eq_zero_of_isNilpotent hnil
+  have h4 := matrix_pow_card_eq_zero hnil
   rw [show Fintype.card (Fin 2 ⊕ Fin 2) = 2 ^ 2 by simp,
     sub_pow_char_pow_of_commute (p := 2) (n := 2) hc, one_pow, sub_eq_zero] at h4
   simpa using h4
@@ -37,7 +30,7 @@ theorem pow_four_eq_one_of_lieModel {X : Type} [Group X] {Y : Subgroup X}
     (hY : CFSG.Blueprint.LieModel ↥Y .PSp 2 2 2) {y : X} (hy : y ∈ Y) {k : ℕ}
     (hk : y ^ (2 ^ k) = 1) : y ^ 4 = 1 := by
   obtain ⟨⟨-, hf1, -, -⟩, K, _, _, hKcard, ⟨θ⟩⟩ :=
-    CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hY
+    Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hY
   have hch : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hf1 hKcard
   set ψ : ↥Y ≃* StatedSp 2 K := θ.trans (projSpEquiv K).symm with hψ
   set g : StatedSp 2 K := ψ ⟨y, hy⟩ with hg

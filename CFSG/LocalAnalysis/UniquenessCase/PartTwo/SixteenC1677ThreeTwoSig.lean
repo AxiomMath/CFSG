@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeTwoCommon
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonFam
+import CFSG.Mathlib.Data.Nat.Prime.Infinite
 
 public section
 
@@ -23,13 +24,6 @@ private theorem s168e3_two_no_sq {N : ℕ} (S : Finset ℕ) (hN : N ≠ 0)
   · exact hp3 h3
   · exact h' h
 
-private theorem s168e3_two_not_sq_dvd_factorial_nine {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
-    ¬ p ^ 2 ∣ Nat.factorial 9 := by
-  intro h
-  have hd : p ∣ Nat.factorial 9 := (dvd_pow_self p (by norm_num)).trans h
-  have hle : p ≤ 9 := (hp.dvd_factorial).mp hd
-  interval_cases p <;> (first | (norm_num at hp; done) | norm_num at h)
-
 private theorem s168e3_two_alt_arith {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3)
     (hn9 : n ≤ 9) : ¬ p ^ 2 ∣ 6 * Nat.factorial n := by
   intro h
@@ -40,7 +34,7 @@ private theorem s168e3_two_alt_arith {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
         intro hd
         have hle : p ≤ 6 := Nat.le_of_dvd (by norm_num) hd
         interval_cases p <;> (first | (norm_num at hp; done) | norm_num at hd)))
-  exact s168e3_two_not_sq_dvd_factorial_nine hp hp5
+  exact not_sq_dvd_factorial_nine hp hp5
     ((hcop.dvd_of_dvd_mul_left h).trans (Nat.factorial_dvd_factorial hn9))
 
 private theorem s168e3_two_alt6_arith :

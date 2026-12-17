@@ -13,20 +13,6 @@ open CFSG CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.Spin CFSG.Open
 open CFSG.GroupTheory.WeirSylow
 open scoped commutatorElement
 
-theorem nondegenerate_polarBilin_of_model {H : Type} [Group H] {QF V : Subgroup H} {K : Type}
-    [Field K] {γ : H → K} (M₀ : Tim79.QuadModel QF V K γ) :
-    LinearMap.Nondegenerate (QuadraticMap.polarBilin M₀.toQuadraticForm) := by
-  have hanti : ∀ a b, M₀.B a b = - M₀.B b a := fun a b => by
-    have h := M₀.alt (a + b)
-    simp only [map_add, LinearMap.add_apply, M₀.alt] at h
-    linear_combination h
-  refine ⟨fun x hx => M₀.nondeg x (fun f => ?_), fun y hy => M₀.nondeg y (fun f => ?_)⟩
-  · have h := hx f
-    simpa [QuadraticMap.polarBilin_apply_apply, Tim79.QuadModel.polar_toQuadraticForm] using h
-  · have h := hy f
-    simp only [QuadraticMap.polarBilin_apply_apply, Tim79.QuadModel.polar_toQuadraticForm] at h
-    rw [hanti, h, neg_zero]
-
 @[expose] def DicksonOmegaPlusFourStatement : Prop :=
   ∀ (K : Type) [Field K] [Finite K] [CharP K 2]
     (hQ : LinearMap.Nondegenerate (QuadraticMap.polarBilin (quadPlus 4 K))),

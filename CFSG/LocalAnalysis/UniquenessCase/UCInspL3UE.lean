@@ -38,13 +38,6 @@ theorem conjTr_conjTr (hσ : ∀ c : F, σ (σ c) = c) {n : ℕ} (A : Matrix (Fi
   ext i j
   simp [conjTr, hσ]
 
-theorem conjTr_diagonal {n : ℕ} (d : Fin n → F) :
-    conjTr σ (diagonal d) = diagonal (fun i => σ (d i)) := by
-  ext i j
-  by_cases h : i = j
-  · subst h; simp [conjTr]
-  · simp [conjTr, diagonal_apply_ne _ h, diagonal_apply_ne _ (Ne.symm h)]
-
 theorem det_conjTr {n : ℕ} (A : Matrix (Fin n) (Fin n) F) :
     (conjTr σ A).det = σ A.det := by
   rw [conjTr, Matrix.det_transpose, RingEquiv.map_det]
@@ -109,7 +102,7 @@ theorem exists_normalForm (hσ : ∀ c : F, σ (σ c) = c) {ω : F} (h3 : (3 : F
   have hli : LinearIndependent F U.col := by
     have := Module.End.eigenvectors_linearIndependent' (Matrix.toLin' M) lam hinj vs
       (fun j => by
-        rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+        rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         exact ⟨hev j, hne j⟩)
     exact this
   have hUunit : IsUnit U := Matrix.linearIndependent_col_iff_isUnit.1 hli

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S32Basic
 public import CFSG.Quasithin.MS93.M15Quot
 public import CFSG.Quasithin.Background.InternalSecB51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.C2Blocks
 
 public section
 
@@ -24,46 +28,24 @@ structure IsSecW (M L W : Subgroup G) : Prop where
 
 variable {M T L W : Subgroup G}
 
-theorem conj_mem_commutator_left' {H K : Subgroup G} {y : G} (hy : y ∈ H) {d : G}
-    (hd : d ∈ ⁅H, K⁆) : y * d * y⁻¹ ∈ ⁅H, K⁆ := by
-  rw [Subgroup.commutator_def] at hd ⊢
-  induction hd using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    have e : y * ⁅a, b⁆ * y⁻¹ = ⁅y * a, b⁆ * ⁅y, b⁆⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨y * a, H.mul_mem hy ha, b, hb, rfl⟩)
-      (Subgroup.inv_mem _ (Subgroup.subset_closure ⟨y, hy, b, hb, rfl⟩))
-  | one => simp
-  | mul x z _ _ hx hz =>
-    have e : y * (x * z) * y⁻¹ = (y * x * y⁻¹) * (y * z * y⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ hx hz
-  | inv x _ hx =>
-    have e : y * x⁻¹ * y⁻¹ = (y * x * y⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ hx
-
 namespace IsSecW
 
 variable (hs : IsSecW M L W)
 include hs
 
 theorem isElemAbelian [Finite G] (h : PUHyp M T L) : IsElemAbelian 2 W :=
-  isElemAbelian_of_le h.isElemAbelian_Xq hs.le_Xq
+  RankThree.PartTwo.Sec5.isElemAbelian_of_le h.isElemAbelian_Xq hs.le_Xq
 
 theorem pCoreOf_le_centralizer : pCoreOf 2 M ≤ Subgroup.centralizer (W : Set G) := by
   rw [← Subgroup.le_centralizer_iff]
-  exact hs.le_Xq.trans ((PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right)
+  exact hs.le_Xq.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right)
 
 theorem L_le_normalizer [Finite G] (h : PUHyp M T L) : L ≤ Subgroup.normalizer (W : Set G) :=
   h.L_le.trans hs.le_normalizer
 
 theorem le_normalizer_kernel :
     M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) :=
-  le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer hs.le_normalizer)
+  le_normalizer_inf' Subgroup.le_normalizer (le_normalizer_centralizer_of_le_normalizer hs.le_normalizer)
 
 theorem not_le_kernel : ¬ L ≤ M ⊓ Subgroup.centralizer (W : Set G) :=
   fun hL => hs.not_le (hL.trans inf_le_right)
@@ -166,7 +148,7 @@ noncomputable def quotHom :
       apply Subtype.ext
       have hoQ : (o : G) ∈ pCoreOf 2 M :=
         pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer
-          (mem_pCoreOf_of_mem_pCore_two ho)
+          (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 ho)
       exact (convI_eq_one_iff _ _).mpr (hs.pCoreOf_le_centralizer hoQ))
 
 theorem quotHom_surjective : Function.Surjective (hs.quotHom h) := by
@@ -192,14 +174,14 @@ theorem quasisimple : CFSG.IsQuasisimple ↥(autI (hs.isElemAbelian h) L) :=
 theorem rankTwo :
     IsRankTwoLie2Derived (↥(autI (hs.isElemAbelian h) L) ⧸
       Subgroup.center ↥(autI (hs.isElemAbelian h) L)) :=
-  isRankTwoLie2Derived_of_mulEquiv
+  Vol2.Ch11.SecA.IsRankTwoLie2Derived.of_mulEquiv
     (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple h.quasisimple
       (hs.quotHom_surjective h)
       (CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple h.quasisimple
         (hs.quotHom_ne_one h))) h.rankTwo
 
 theorem sqtk (hSQ : SQTKQuot) : SQTKGroup ↥(autI (hs.isElemAbelian h) L) := by
-  have hL : SQTKGroup ↥(L.subgroupOf M) := InternalSec.sqtkGroup_subgroup h.sqtk _
+  have hL : SQTKGroup ↥(L.subgroupOf M) := SBd19F.sqtkGroup_subgroup h.sqtk _
   let f : ↥(L.subgroupOf M) →* ↥(autI (hs.isElemAbelian h) L) :=
     ((hs.quotHom h).comp (QuotientGroup.mk' _)).comp
       (Subgroup.subgroupOfEquivOfLe h.L_le).toMonoidHom
@@ -231,7 +213,7 @@ theorem commutator_eq_bot_of_le_center {A : Subgroup (MulAut (IntMod W (hs.isEle
           Set (MulAut (IntMod W (hs.isElemAbelian h)))) := fun H x _ => by
       rw [Subgroup.normalizer_eq_top]
       exact Subgroup.mem_top x
-    refine three_subgroups_le (N := ⊥) (hbn _) (hbn _) (hbn _) ?_ ?_
+    refine covtwoc_three_subgroups_le (N := ⊥) (hbn _) (hbn _) (hbn _) ?_ ?_
     · rw [hcK]
     · rw [Subgroup.commutator_comm A K, hcK]
   rw [hs.autI_L_perfect h] at h3
@@ -246,8 +228,8 @@ theorem commutator_eq_of_isPGroup {A : Subgroup (MulAut (IntMod W (hs.isElemAbel
   set N : Subgroup ↥K := (⁅K, A⁆).subgroupOf K
   have hNn : N.Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact conj_mem_commutator_left' g.2 hn⟩
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple (hs.quasisimple h) N
+    exact commutator_conj_mem_of_mem g.2 hn⟩
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy (hs.quasisimple h) N
     with hc | htop
   · exfalso
     have hc' : ⁅K, A⁆ ≤ (Subgroup.center ↥K).map K.subtype := fun x hx =>

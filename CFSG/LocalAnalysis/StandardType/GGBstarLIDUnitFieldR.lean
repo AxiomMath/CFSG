@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDvdField
 public import CFSG.LocalAnalysis.StandardType.GGBstarLIDUnitFieldGlue
 public import CFSG.LocalAnalysis.StandardType.GGBstarLIDUnitFieldCase1
 public import CFSG.LocalAnalysis.StandardType.GGBstarLIDUnitFieldCase2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -91,7 +92,7 @@ theorem ggFieldInnR_unitary_dvd (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n) (
   have := Fact.mk hp
   have : NeZero p := ⟨hp.ne_zero⟩
   have : CharP K 2 := h.charP
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -114,7 +115,7 @@ theorem ggFieldInnR_unitary_dvd (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n) (
   obtain ⟨Q, hQ, hfr⟩ := exists_frame_inndiag hK hd hdq hq hp hpq hEb hEbD hbig
   set Wb := frameWeights h Q hQ hd1 p Eb with hWb
   obtain ⟨V, hV1, hV2, hEbV⟩ := hV
-  have hcinj := mulAut_conj_injective (TableBUE.center_proj_eq_bot hK hd hdq)
+  have hcinj := conj_injective_of_center_bot (TableBUE.center_proj_eq_bot hK hd hdq)
   set φ₀ := (MulAut.conj : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)) →* MulAut _).comp
     (frameMk h Q hQ) with hφ₀
   have hkerφ₀ : φ₀.ker ≤ Subgroup.center ↥(unitarySU 2 n K d) := by
@@ -315,3 +316,13 @@ end TableBUD
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.LIDTwDF
+
+public theorem data_torus {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
+    (h : (∃ r, 2 ≤ r ∧ GGTorusLift p r R ∧ GGFieldInnR p r R I) ∧ GGOutdiagOdd p R I) :
+    (∃ r, 2 ≤ r ∧ GGTorusLift p r R) ∧ GGOutdiagOdd p R I := by
+  obtain ⟨⟨r, hr, hlift, -⟩, hO⟩ := h
+  exact ⟨⟨r, hr, hlift⟩, hO⟩
+
+end CFSG.StandardType.LIDTwDF

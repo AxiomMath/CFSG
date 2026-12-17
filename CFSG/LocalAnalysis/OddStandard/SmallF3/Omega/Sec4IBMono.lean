@@ -103,12 +103,12 @@ theorem sec4IMono_injective (fr : Sec4IFrame Q) {σ τ : Equiv.Perm (Fin 7)}
     have hσ : σ i = τ i := by
       by_contra hne
       have h2 := congrArg (fun v => fr.b.repr v (σ i)) h1
-      simp only [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply,
-        ite_true, ite_eq_right (Ne.symm hne), smul_eq_mul, mul_one, mul_zero] at h2
+      simp only [map_smul, Module.Basis.repr_self, smul_apply, Finsupp.single_apply,
+        ite_true, ite_eq_right hne, smul_eq_mul, mul_one, mul_zero] at h2
       exact hc h2
     rw [hσ] at h1
     have h3 := congrArg (fun v => fr.b.repr v (τ i)) h1
-    simp only [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply,
+    simp only [map_smul, Module.Basis.repr_self, smul_apply, Finsupp.single_apply,
       ite_true, smul_eq_mul, mul_one] at h3
     exact ⟨hσ, sec4ISgn_injective (Units.ext h3)⟩
   exact ⟨Equiv.ext fun i => (key i).1, funext fun i => (key i).2⟩
@@ -193,5 +193,16 @@ theorem sec4IT_repr (fr : Sec4IFrame Q) (s : Fin 7 → ZMod 2) (x : V) (k : Fin 
     rw [map_sum]
     simp only [map_smul, sec4IT_apply_basis, smul_smul]
   rw [h, Module.Basis.repr_sum_self, mul_comm]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public lemma sec4ISgn_eq_neg_one_of_ne_zero {u : ZMod 2} (hu : u ≠ 0) :
+    sec4ISgn u = -1 := by
+  revert u
+  decide
 
 end CFSG.OddStandard.SmallF3.Omega

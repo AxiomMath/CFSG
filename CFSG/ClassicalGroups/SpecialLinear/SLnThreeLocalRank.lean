@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.SpecialLinear.SLnThreeLocalBlock
+import CFSG.Shared.GroupTheory.PGroup.ElemAbelianSq
 
 public section
 

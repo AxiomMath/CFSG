@@ -108,7 +108,7 @@ theorem commutator_mem_outsideOrbit
     exact mul_mem this (inv_mem hx)
   · have hcK : c ∈ kOf G := orbitClosure_le_kOf hAG hsol hJ.1 (smear_le_orbitClosure J A hc)
     have hxK := (Subgroup.mem_normalizer_iff.mp
-      (mem_normalizer_kOf hsol (Subgroup.le_normalizer (hXG hx))) c⁻¹).mp (inv_mem hcK)
+      (Near.Lemma213.mem_normalizer_kOf hsol (Subgroup.le_normalizer (hXG hx))) c⁻¹).mp (inv_mem hcK)
     have : ⁅c, x⁆ = c * (x * c⁻¹ * x⁻¹) := by simp [commutatorElement_def, mul_assoc]
     rw [this]
     exact mul_mem hcK hxK

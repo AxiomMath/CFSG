@@ -3,6 +3,12 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingLocalComponents
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,44 +18,7 @@ open Equiv Subgroup
 
 variable {Ω : Type*}
 
-theorem exists_three_ne_of_four_le_card {α : Type*} [Fintype α] [DecidableEq α]
-    (h : 4 ≤ Fintype.card α) (x : α) :
-    ∃ y z w : α, y ≠ x ∧ z ≠ x ∧ w ≠ x ∧ y ≠ z ∧ y ≠ w ∧ z ≠ w := by
-  obtain ⟨y, -, hy⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({x} : Finset α)) (t := Finset.univ)
-    (by rw [Finset.card_univ, Finset.card_singleton]; omega)
-  obtain ⟨z, -, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({x, y} : Finset α)) (t := Finset.univ)
-    (by rw [Finset.card_univ]; exact Finset.card_le_two.trans_lt (by omega))
-  obtain ⟨w, -, hw⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({x, y, z} : Finset α)) (t := Finset.univ)
-    (by rw [Finset.card_univ]; exact Finset.card_le_three.trans_lt (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy hz hw
-  exact ⟨y, z, w, hy, hz.1, hw.1, fun h => hz.2 h.symm, fun h => hw.2.1 h.symm,
-    fun h => hw.2.2 h.symm⟩
-
-theorem centralizer_subgroupOf_eq {G : Type*} [Group G] {L T : Subgroup G} (hLT : L ≤ T) :
-    centralizer (L.subgroupOf T : Set T) = (centralizer (L : Set G)).subgroupOf T := by
-  ext c
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h l hl
-    exact congrArg Subtype.val (h ⟨l, hLT hl⟩ (Subgroup.mem_subgroupOf.mpr hl))
-  · intro h l hl
-    exact Subtype.ext (h l (Subgroup.mem_subgroupOf.mp hl))
-
-theorem card_subgroupOf_eq_card_inf {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card (H.subgroupOf K) = Nat.card ↥(K ⊓ H) := by
-  rw [← Subgroup.card_map_of_injective K.subtype_injective, Subgroup.subgroupOf_map_subtype,
-    inf_comm]
-
 variable [DecidableEq Ω]
-
-theorem commute_swap_of_apply_eq {z : Perm Ω} {a b : Ω} (ha : z a = a) (hb : z b = b) :
-    Commute z (swap a b) := by
-  have h : z * swap a b * z⁻¹ = swap a b := by rw [← swap_apply_apply, ha, hb]
-  calc z * swap a b = z * swap a b * z⁻¹ * z := by group
-    _ = swap a b * z := by rw [h]
 
 theorem apply_mem_of_commute_three_cycle {c : Perm Ω} {x y z : Ω} (hzx : z ≠ x) (hzy : z ≠ y)
     (hc : c * (swap x y * swap x z) = swap x y * swap x z * c) :
@@ -144,19 +113,19 @@ theorem natural_permutation_standard_core [Fintype Ω] {T : Subgroup (Perm Ω)}
       exact pow_orderOf_eq_one σ
     intro x
     rw [← Perm.mul_apply, ← sq, h2, Perm.one_apply]
-  rw [LocalAnalysis.ComponentInitial.centralizer_singleton_eq_normalizer_zpowers hσ] at hL
+  rw [centralizer_singleton_eq_normalizer_zpowers hσ] at hL
   obtain ⟨hF5, hLeq⟩ :=
     LocalAnalysis.ComponentInitial.ordinary_permutation_local_component_fixed_support hT
       Nat.prime_two (zpowers_le.2 hσT)
-      (LocalAnalysis.ComponentInitial.isPGroup_zpowers_of_orderOf_eq_two hσ) hL
+      (isPGroup_zpowers_of_orderOf_two hσ) hL
   have hF : 5 ≤ Nat.card {x // σ x = x} := by
     rwa [← Nat.card_congr (Equiv.subtypeEquivRight fun x =>
-      LocalAnalysis.ComponentInitial.mem_fixedPoints_zpowers_iff)]
+      mem_fixedPoints_zpowers)]
   have hLmem : ∀ g, g ∈ L ↔ (∀ x, ¬ σ x = x → g x = x) ∧ Perm.sign g = 1 := by
     intro g
     classical
     rw [hLeq, mem_map_ofSubtype_alternatingGroup_iff]
-    simp only [LocalAnalysis.ComponentInitial.mem_fixedPoints_zpowers_iff]
+    simp only [mem_fixedPoints_zpowers]
   have hLalt : L = (alternatingGroup {x // σ x = x}).map Perm.ofSubtype := by
     ext g
     rw [hLmem, mem_map_ofSubtype_alternatingGroup_iff]
@@ -192,7 +161,7 @@ theorem natural_permutation_standard_core [Fintype Ω] {T : Subgroup (Perm Ω)}
     have hzx : z (eF 0) = eF 0 := ((hCmem z).mp hz).2 _ hx
     have hzy : z (eF 1) = eF 1 := ((hCmem z).mp hz).2 _ hy
     have hgz : swap u (eF 0) * swap u (eF 1) * z = z * (swap u (eF 0) * swap u (eF 1)) :=
-      ((commute_swap_of_apply_eq hzu hzx).mul_right (commute_swap_of_apply_eq hzu hzy)).eq.symm
+      ((GroupTheory.AltCore.commute_swap_of_fix hzu hzx).mul_right (GroupTheory.AltCore.commute_swap_of_fix hzu hzy)).eq.symm
     have hgc := hnorm _ hgT z hz hz2 hgz c hc
     have hgu : (swap u (eF 0) * swap u (eF 1)) u = eF 1 := by
       rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne (Ne.symm huy) (Ne.symm hxy)]
@@ -410,9 +379,9 @@ theorem natural_permutation_standard_involution_fixed_support_size [Fintype Ω]
   obtain ⟨-, heven, hodd, -, -⟩ := hstd
   have hmemC : ∀ k : T, k ∈ centralizer (L.subgroupOf T : Set T) ↔
       (k : Perm Ω) ∈ centralizer (L : Set (Perm Ω)) := fun k => by
-    rw [centralizer_subgroupOf_eq hLT, Subgroup.mem_subgroupOf]
+    rw [StandardSubgroupAPI.centralizer_subgroupOf hLT, Subgroup.mem_subgroupOf]
   refine natural_permutation_standard_core hT hσT hσ hL ?_ ?_
-  · rwa [centralizer_subgroupOf_eq hLT, card_subgroupOf_eq_card_inf] at heven
+  · rwa [StandardSubgroupAPI.centralizer_subgroupOf hLT, OddStandard.SmallF3.Omega.sec12W_card_subgroupOf] at heven
   · intro g hg z hz hz2 hgz c hc
     have hgN : (⟨g, hg⟩ : T) ∈ normalizer (centralizer (L.subgroupOf T : Set T) : Set T) := by
       by_contra hgN
@@ -455,9 +424,9 @@ theorem natural_permutation_standard_involution_fixed_support_size_shared [Finty
   obtain ⟨-, heven, hodd, -, -⟩ := hstd
   have hmemC : ∀ k : T, k ∈ centralizer (L.subgroupOf T : Set T) ↔
       (k : Perm Ω) ∈ centralizer (L : Set (Perm Ω)) := fun k => by
-    rw [centralizer_subgroupOf_eq hLT, Subgroup.mem_subgroupOf]
+    rw [StandardSubgroupAPI.centralizer_subgroupOf hLT, Subgroup.mem_subgroupOf]
   refine natural_permutation_standard_core hT hσT hσ hL' ?_ ?_
-  · rwa [centralizer_subgroupOf_eq hLT, card_subgroupOf_eq_card_inf] at heven
+  · rwa [StandardSubgroupAPI.centralizer_subgroupOf hLT, OddStandard.SmallF3.Omega.sec12W_card_subgroupOf] at heven
   · intro g hg z hz hz2 hgz c hc
     have hgN : (⟨g, hg⟩ : T) ∈ normalizer (centralizer (L.subgroupOf T : Set T) : Set T) := by
       by_contra hgN

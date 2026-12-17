@@ -13,29 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Open
 
-private theorem ggL45NtVacSz_card_le_of_isElemAbelian_of_isCyclic {Y : Type*} [Group Y] [Finite Y]
-    {p : ℕ} (hp : p.Prime) {B : Subgroup Y} (hB : IsElemAbelian p B) (hc : IsCyclic B) :
-    Nat.card B ≤ p := by
-  obtain ⟨g, hg⟩ := hc.exists_generator
-  have hord : orderOf g = Nat.card B := orderOf_eq_card_of_forall_mem_zpowers hg
-  have hgp : g ^ p = 1 := Subtype.ext (by simpa using hB.2 g g.2)
-  rw [← hord]
-  exact Nat.le_of_dvd hp.pos (orderOf_dvd_of_pow_eq_one hgp)
-
-private theorem ggL45NtVacSz_conj_injective_of_center_eq_bot {R : Type*} [Group R]
-    (hR : Subgroup.center R = ⊥) : Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [injective_iff_map_eq_one]
-  intro r hr
-  have hc : r ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut R => φ g) hr
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * r = r * g * r⁻¹ * r := by rw [this]
-      _ = r * g := by group
-  rw [hR] at hc
-  exact Subgroup.mem_bot.mp hc
-
 private theorem ggL45NtVacSz_vac
     {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -52,7 +29,7 @@ private theorem ggL45NtVacSz_vac
     · have hperf := (CFSG.LieType.Ree.suzuki_perfect (a := a) ha (K := K) hK).1
       rw [(commutator_eq_bot_iff_center_eq_top (suzukiGroup a K)).2 h] at hperf
       exact absurd hperf bot_ne_top
-  obtain ⟨e1⟩ := nonempty_centerQuot_congr (largeEvenSzGroup_eq a K)
+  obtain ⟨e1⟩ := nonempty_centerQuot_congr (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
   let e2 : LargeEvenCenterQuot (suzukiGroup a K) ≃* suzukiGroup a K :=
     (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
   let e3 : suzukiGroup a K ≃* GLASzGroup a K :=
@@ -80,7 +57,7 @@ private theorem ggL45NtVacSz_vac
   have hconj_inj : Function.Injective
       (MulAut.conj : LargeEvenCenterQuot (LargeEvenSzGroup a K) →*
         MulAut (LargeEvenCenterQuot (LargeEvenSzGroup a K))) :=
-    ggL45NtVacSz_conj_injective_of_center_eq_bot hcenterR
+    conj_injective_of_center_bot hcenterR
   have hSylow : ∀ (q : ℕ) [Fact q.Prime], q ≠ 2 →
       ∀ P : Sylow q (LargeEvenCenterQuot (LargeEvenSzGroup a K)), IsCyclic P :=
     CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator.suzuki_model_oddSylow_cyclic

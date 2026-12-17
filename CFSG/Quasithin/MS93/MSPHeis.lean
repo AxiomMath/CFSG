@@ -184,3 +184,20 @@ theorem exists_eq_qe_of_mem_Q₂ {g : Sp4 F} (hg : g ∈ Q₂ F) : ∃ x y s : F
 end CharTwo
 
 end CFSG.Quasithin.MS93.MSP
+
+end
+
+namespace CFSG.Quasithin.MS93.S37
+open CFSG.Quasithin
+open CFSG.Quasithin.MS93
+open CFSG.Quasithin.MS93.MSP
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem qe_mem_Q₁ (x s : F) : qe x 0 s ∈ Q₁ F := fun v hv => by
+  obtain ⟨h0, h1⟩ := mem_ln₀.1 hv
+  rw [qe_mulVec]
+  simp [h0, h1]
+
+end CFSG.Quasithin.MS93.S37

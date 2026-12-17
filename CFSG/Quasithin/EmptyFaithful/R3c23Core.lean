@@ -335,7 +335,7 @@ theorem exists_fixed_vector {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V,
     exact C.one_mem
   · intro A hAmem
     have hAoff := hA A hAmem
-    have hAG : A ≤ G₁ ⊔ G₂ := (B6.le_ffJ hAoff).trans hX
+    have hAG : A ≤ G₁ ⊔ G₂ := (B19.le_ffJ hAoff).trans hX
     have hcard : Nat.card V ≤ Nat.card A * Nat.card (fixV A) := by
       have h := hAoff.card_le (bot_le : (⊥ : Subgroup (MulAut V)) ≤ A)
       rwa [B1.card_bot_mul_card_fixV] at h

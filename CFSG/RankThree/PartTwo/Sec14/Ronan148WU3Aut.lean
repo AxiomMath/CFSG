@@ -16,7 +16,6 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.Chevalley.LangRootArithmetic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -35,6 +34,12 @@ import CFSG.RankThree.PartTwo.Sec19.Item194Used
 import CFSG.RankThree.PartTwo.Sec19.Step1915W
 import CFSG.RankThree.PartTwo.Sec19.Step1917ProofDefs
 import CFSG.RankThree.PartTwo.Sec4.Item462AltProofSetup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -49,14 +54,6 @@ open Matrix
 local notation "pmk" => Matrix.ProjGenLinGroup.mk
 
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
-
-theorem conj_injective_projImage (hK : PiField π p f K) (hq : ModThree π (p ^ f))
-    (hq2 : 2 < p ^ f) :
-    Function.Injective (MulAut.conj : projImage (slPi π 3 (p ^ f) K) →*
-      MulAut (projImage (slPi π 3 (p ^ f) K))) := by
-  intro u v h
-  have h1 : MulAut.conj (u * v⁻¹) = 1 := by rw [map_mul, map_inv, h, mul_inv_cancel]
-  exact mul_inv_eq_one.mp (eq_one_of_conj_eq_one hK hq hq2 h1)
 
 theorem card_hessian (hK : PiField π p f K) {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     (hdS : diagTau hτ ∈ slPi π 3 (p ^ f) K)
@@ -75,7 +72,7 @@ theorem card_hessian (hK : PiField π p f K) {τ : K} (hτ : τ ^ 3 = 1) (hτ1 :
   have cx₁ : (x₁ : ProjGenLinGroup (Fin 3) K) = ProjGenLinGroup.mk d := rfl
   have cx₂ : (x₂ : ProjGenLinGroup (Fin 3) K) = ProjGenLinGroup.mk c := rfl
   have hd3 : d ^ 3 = 1 := diagTau_pow_three hτ
-  have hc3 : c ^ 3 = 1 := cycThree_pow_three
+  have hc3 : c ^ 3 = 1 := Sec13.RonanItem137PGL.cycThree_cube
   have hx12 : x₁ * x₂ = x₂ * x₁ := Subtype.ext (by
     simp only [Subgroup.coe_mul, cx₁, cx₂]
     exact mk_diagTau_cycThree hτ)
@@ -149,8 +146,8 @@ theorem exists_mk_diagUnits_eq_pow {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     rw [show diagUnits a b c * (cycThree * (diagUnits a b c)⁻¹ * cycThree⁻¹) =
         (diagUnits a b c * cycThree * (diagUnits a b c)⁻¹) * cycThree⁻¹ by group, h,
       mul_inv_cancel_right]
-  rw [Sec12.KS128Move.diagUnits_inv, cycThree_conj_diagUnits, diagUnits_mul,
-    Sec12.KS128Move.scalar_eq_diagUnits, Sec12.KS128Move.diagUnits_eq_iff] at h1
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, cycThree_conj_diagUnits, diagUnits_mul,
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, Sec12.KS128Move.diagUnits_eq_iff] at h1
   obtain ⟨e1, e2, e3⟩ := h1
   have hμ3 : μ ^ 3 = 1 := by
     rw [show μ ^ 3 = μ * μ * μ by rw [pow_succ, pow_two]]
@@ -175,7 +172,7 @@ theorem exists_mk_diagUnits_eq_pow {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
   · refine ⟨0, ?_⟩
     rw [h0, pow_zero, pow_zero, one_pow, Sec12.KS128Move.diagUnits_one, map_one]
   · refine ⟨2, ?_⟩
-    rw [hdT, ← map_pow, Sec12.KS128Move.diagUnits_pow, h2]
+    rw [hdT, ← map_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, h2]
     refine (RonanK432.L3Hard.mk_diagUnits_eq_iff _ _ _ _ _ _).mpr ⟨t ^ 2, ?_, ?_, ?_⟩
     · rw [one_mul]
     · rw [← pow_add, ← pow_mul]
@@ -201,7 +198,7 @@ theorem card_le_nine_of_isElemAbelian_mulAut_model (hK : PiField π p f K)
   have := hK.finite
   have : Finite (ProjGenLinGroup (Fin 3) K) :=
     Finite.of_surjective (ProjGenLinGroup.mk : GL (Fin 3) K →* _) (QuotientGroup.mk'_surjective _)
-  have := finite_mulAut (projImage (slPi π 3 (p ^ f) K))
+  have := finite_mulAut_of_finite (projImage (slPi π 3 (p ^ f) K))
   have hf : 1 ≤ f := hK.one_le
   have hπ : π = false → UnitaryFieldData p f K := fun h => by subst h; exact hK.unitary
   have hq' : π = false → ModThree false (p ^ f) := fun h => by subst h; exact hq
@@ -272,7 +269,7 @@ theorem card_le_nine_of_isElemAbelian_mulAut_model (hK : PiField π p f K)
   have hSmap : S.map (MulAut.conj : projImage (slPi π 3 (p ^ f) K) →* MulAut (projImage (slPi π 3 (p ^ f) K))) = Inn ⊓ E :=
     Subgroup.map_comap_eq_self inf_le_left
   have hS9 : Nat.card S = 9 := by
-    rw [← hIE, ← hSmap, Subgroup.card_map_of_injective (conj_injective_projImage hK hq hq2)]
+    rw [← hIE, ← hSmap, Subgroup.card_map_of_injective (Sec11.Item1120V0Bar.conj_injective_projImage hK hq hq2)]
   have hSylS : CFSG.ABGLocalTools.IsSylowOf 3 S ⊤ :=
     CFSG.ABGLocalTools.isSylowOf_of_card le_top (by rw [hS9, Subgroup.card_top, hfac]; norm_num)
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
@@ -284,7 +281,7 @@ theorem card_le_nine_of_isElemAbelian_mulAut_model (hK : PiField π p f K)
   have hSylH : CFSG.ABGLocalTools.IsSylowOf 3
       (Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ : Subgroup (projImage (slPi π 3 (p ^ f) K))) ⊤ :=
     CFSG.ABGLocalTools.isSylowOf_of_card le_top (by rw [hH9, Subgroup.card_top, hfac]; norm_num)
-  obtain ⟨n, -, hn⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hSylH hSylS
+  obtain ⟨n, -, hn⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hSylH hSylS
   obtain ⟨g, hgE, hgI⟩ : ∃ g ∈ E, g ∉ Inn := by
     by_contra hcon
     push Not at hcon
@@ -297,8 +294,8 @@ theorem card_le_nine_of_isElemAbelian_mulAut_model (hK : PiField π p f K)
     have hcomm : g * MulAut.conj s = MulAut.conj s * g :=
       congrArg Subtype.val (hE.1.is_comm.comm ⟨g, hgE⟩ ⟨_, hsE⟩)
     have h1 : MulAut.conj (g s) = MulAut.conj s := by
-      rw [mulAut_conj_apply_eq, hcomm, mul_inv_cancel_right]
-    exact conj_injective_projImage hK hq hq2 h1
+      rw [conj_apply_eq, hcomm, mul_inv_cancel_right]
+    exact Sec11.Item1120V0Bar.conj_injective_projImage hK hq hq2 h1
   set g' : MulAut (projImage (slPi π 3 (p ^ f) K)) := (MulAut.conj n)⁻¹ * g * MulAut.conj n with hg'
   have hg'H : ∀ h ∈ (Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ : Subgroup (projImage (slPi π 3 (p ^ f) K))), g' h = h := by
     intro h hh
@@ -352,9 +349,9 @@ theorem card_le_nine_of_isElemAbelian_mulAut {X : Type} [Group X] {p e : ℕ} [F
     (he : 1 ≤ e) (hiso : Sec4.IsoLThreePi X p e) (hq2 : 2 < p ^ e)
     (h9 : ¬ (p ^ e % 9 = 1 ∨ p ^ e % 9 = 8)) {E : Subgroup (MulAut X)}
     (hE : CFSG.Open.IsElemAbelian 3 E) : Nat.card E ≤ 9 := by
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have h := card_le_nine_of_isElemAbelian_mulAut_model hK hq hq2 h9
-    (E := E.map (MulAut.congr φ).toMonoidHom) (isElemAbelian_map _ hE)
+    (E := E.map (MulAut.congr φ).toMonoidHom) (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map _ hE)
   rwa [Subgroup.card_map_of_injective (MulAut.congr φ).injective] at h
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148W

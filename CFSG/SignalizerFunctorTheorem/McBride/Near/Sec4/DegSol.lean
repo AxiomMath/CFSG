@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.PermDegBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -8,26 +9,7 @@ open CFSG.SignalizerFunctorTheorem.Nonsolvable
 
 namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Deg
 
-theorem eq_one_of_isPerfect_of_isSolvable {P S : Type*} [Group P] [Group S] [Group.IsPerfect P]
-    [Group.IsSolvable S] (φ : P →* S) (x : P) : φ x = 1 := by
-  have hP : ∀ n, Subgroup.derivedSeries P n = ⊤ := by
-    intro n
-    induction n with
-    | zero => exact Subgroup.derivedSeries_zero P
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ, ih]
-      exact (Group.IsPerfect.commutator_eq_top (G := P))
-  obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable S).solvable
-  have h := Subgroup.map_derivedSeries_le_derivedSeries φ n
-  rw [hP n, hn, Subgroup.map_top, le_bot_iff] at h
-  exact Subgroup.mem_bot.mp (h ▸ MonoidHom.mem_range.mpr ⟨x, rfl⟩)
-
 variable {G : Type*} [Group G]
-
-theorem isSolvable_subgroupOf (R H : Subgroup G) [Group.IsSolvable R] :
-    Group.IsSolvable (R.subgroupOf H) :=
-  Group.isSolvable_of_isSolvable_injective (f := H.subtype.subgroupComap R)
-    (MonoidHom.subgroupComap_injective _ _ H.subtype_injective)
 
 theorem le_of_isPerfect_of_le_sup {X R P : Subgroup G} [R.Normal] [Group.IsSolvable R]
     (hRX : R ≤ Subgroup.normalizer (X : Set G)) (hP : Group.IsPerfect P) (h : P ≤ X ⊔ R) :
@@ -58,7 +40,7 @@ theorem le_of_isPerfect_of_le_sup {X R P : Subgroup G} [R.Normal] [Group.IsSolva
   have : Group.IsSolvable (Y ⧸ X.subgroupOf Y) := Group.isSolvable_of_surjective hρ
   have := hP
   intro x hx
-  have h1 : ψ ⟨x, hx⟩ = 1 := eq_one_of_isPerfect_of_isSolvable ψ ⟨x, hx⟩
+  have h1 : ψ ⟨x, hx⟩ = 1 := eq_one_of_perfect_of_isSolvable ψ ⟨x, hx⟩
   have h2 : (QuotientGroup.mk ⟨x, h hx⟩ : Y ⧸ X.subgroupOf Y) = 1 := h1
   rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h2
   exact h2
@@ -67,7 +49,7 @@ theorem map_solvableRadical_le_of_surjective {X P : Type*} [Group X] [Finite X] 
     (φ : X →* P) (hφ : Function.Surjective φ) :
     (CFSG.solvableRadical X).map φ ≤ CFSG.solvableRadical P := by
   have : Group.IsSolvable (CFSG.solvableRadical X) := isSolvable_solvableRadical
-  exact le_solvableRadical (Subgroup.Normal.map inferInstance φ hφ)
+  exact Timmesfeld.Bridge.le_solvableRadical' (Subgroup.Normal.map inferInstance φ hφ)
     (Group.isSolvable_of_surjective (φ.subgroupMap_surjective _))
 
 theorem deg_eq_permDeg_of_surjective {X P : Type*} [Group X] [Finite X] [Group P]
@@ -75,7 +57,7 @@ theorem deg_eq_permDeg_of_surjective {X P : Type*} [Group X] [Finite X] [Group P
     (hP : CFSG.solvableRadical P = ⊥) : deg X = permDeg P := by
   have : Finite P := Finite.of_surjective φ hφ
   have hsol : CFSG.solvableRadical X = φ.ker := by
-    refine le_antisymm ?_ (le_solvableRadical φ.normal_ker hk)
+    refine le_antisymm ?_ (Timmesfeld.Bridge.le_solvableRadical' φ.normal_ker hk)
     have h := map_solvableRadical_le_of_surjective φ hφ
     rw [hP, le_bot_iff] at h
     exact (Subgroup.map_eq_bot_iff _).mp h

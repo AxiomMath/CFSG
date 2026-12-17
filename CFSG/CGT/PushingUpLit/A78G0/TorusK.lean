@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78G0.Torus
 public import CFSG.CGT.PushingUpLit.A78G0.KData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -85,7 +87,7 @@ variable {G : Type} [Group G] [Finite G] {L₁ L₂ V W Z Z₂ : Subgroup G} {e 
 include h
 
 theorem V_le_normalizer_W : V ≤ Subgroup.normalizer (W : Set G) := fun _ hv =>
-  le_normalizer_of_conj' h.jst.conj_V₂ ((le_sup_left : V ≤ V ⊔ W) hv)
+  le_normalizer_of_conj h.jst.conj_V₂ ((le_sup_left : V ≤ V ⊔ W) hv)
 
 theorem inf_V_of_mem_cliq {B : Subgroup G} (hB : B ∈ cliq Z W) : B ⊓ V = ⊥ := by
   obtain ⟨g, hg⟩ := hB.1

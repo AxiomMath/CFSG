@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RowD2c
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2HR8
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalModel
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RowNeighbour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

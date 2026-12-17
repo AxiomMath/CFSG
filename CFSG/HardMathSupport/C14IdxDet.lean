@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcIdx
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -24,25 +25,6 @@ variable {τ : Tag} {L : Type} [Field L] {ι : Type}
 @[expose] def wtClass (Ψ : Set (Fin τ.rank → ℤ)) (ℓ₀ : Label τ) : Set (Label τ) :=
   {ℓ | WtEquiv Ψ (labelWt τ ℓ) (labelWt τ ℓ₀)}
 
-theorem rootChar_mul_left (a b : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-theorem rootChar_one_left (v : Fin τ.rank → ℤ) : rootChar (1 : Fin τ.rank → Lˣ) v = 1 := by
-  simp [rootChar]
-
-theorem rootChar_inv_left (a : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a⁻¹ v = (rootChar a v)⁻¹ := by
-  simp only [rootChar, Pi.inv_apply, inv_zpow, Finset.prod_inv_distrib]
-
-theorem rootChar_zsmul (a : Fin τ.rank → Lˣ) (k : ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar a (k • v) = rootChar a v ^ k := by
-  simp only [rootChar, Pi.smul_apply, smul_eq_mul, ← Finset.prod_zpow, ← zpow_mul, mul_comm]
-
-theorem rootChar_neg (a : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  rw [← neg_one_zsmul, rootChar_zsmul, zpow_neg_one]
-
 theorem rootChar_cochar (lam : Fin τ.rank → ℤ) (c : Lˣ) (v : Fin τ.rank → ℤ) :
     rootChar (cochar lam c) v = c ^ (∑ i, v i * lam i) := by
   simp only [rootChar, cochar, ← zpow_mul, mul_comm (lam _)]
@@ -61,9 +43,9 @@ theorem rootChar_eq_one_of_mem_closure {Ψ : Set (Fin τ.rank → ℤ)} {s : Fin
     have := hv lam hlam
     simp only [Pi.zero_apply, sub_zero] at this
     rw [this, zpow_zero]
-  | one => exact rootChar_one_left v
-  | mul x y _ _ hx hy => rw [rootChar_mul_left, hx, hy, one_mul]
-  | inv x _ hx => rw [rootChar_inv_left, hx, inv_one]
+  | one => exact RankThree.PartOne.KE.CTTorus.rootChar_one v
+  | mul x y _ _ hx hy => rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, hx, hy, one_mul]
+  | inv x _ hx => rw [C14Torus.rootChar_inv_left, hx, inv_one]
 
 theorem rootChar_eq_of_wtEquiv {Ψ : Set (Fin τ.rank → ℤ)} {s : Fin τ.rank → Lˣ}
     (hs : s ∈ Subgroup.closure (zGen Ψ)) {u v : Fin τ.rank → ℤ} (huv : WtEquiv Ψ u v) :
@@ -96,31 +78,15 @@ theorem rootDiagUnit_apply_apply (s : Fin τ.rank → Lˣ) (w : RootModule τ L)
   change rootDiag s w ℓ = _
   induction w using Finsupp.induction_linear with
   | zero => simp
-  | add f g hf hg => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, hf, hg, mul_add]
+  | add f g hf hg => rw [map_add, add_apply, add_apply, hf, hg, mul_add]
   | single b r =>
     rw [← mul_one r, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, rootDiag_single, smul_smul,
-      Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul]
+      smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
     by_cases hb : b = ℓ
     · subst hb
       simp only [Finsupp.single_eq_same]
       ring
     · simp [hb]
-
-theorem exists_zpow_ne_one [IsAlgClosed L] {k : ℤ} (hk : k ≠ 0) : ∃ c : Lˣ, c ^ k ≠ 1 := by
-  classical
-  have hn : 0 < k.natAbs := Int.natAbs_pos.2 hk
-  obtain ⟨x, hx⟩ := Infinite.exists_notMem_finset
-    ((Polynomial.nthRoots k.natAbs (1 : L)).toFinset ∪ {0})
-  rw [Finset.mem_union, not_or, Multiset.mem_toFinset, Finset.mem_singleton] at hx
-  have hx0 : x ≠ 0 := hx.2
-  refine ⟨Units.mk0 x hx0, fun h => hx.1 ?_⟩
-  rw [Polynomial.mem_nthRoots hn]
-  have h' : (Units.mk0 x hx0) ^ k.natAbs = 1 := by
-    rcases Int.natAbs_eq k with h1 | h1
-    · rw [h1] at h; exact_mod_cast h
-    · rw [h1, zpow_neg, inv_eq_one] at h; exact_mod_cast h
-  have := congrArg Units.val h'
-  simpa using this
 
 @[expose] noncomputable def wtSpace (Ψ : Set (Fin τ.rank → ℤ)) (ℓ₀ : Label τ) :
     Submodule L (RootModule τ L) :=
@@ -137,7 +103,7 @@ theorem rootDiagUnit_apply_of_mem_wtSpace {Ψ : Set (Fin τ.rank → ℤ)} {s : 
     (rootDiagUnit τ s : Module.End L (RootModule τ L)) w =
       (rootChar s (labelWt τ ℓ₀) : L) • w := by
   ext ℓ
-  rw [rootDiagUnit_apply_apply, Finsupp.smul_apply, smul_eq_mul]
+  rw [rootDiagUnit_apply_apply, smul_apply, smul_eq_mul]
   by_cases hℓ : WtEquiv Ψ (labelWt τ ℓ) (labelWt τ ℓ₀)
   · rw [rootChar_eq_of_wtEquiv hs hℓ]
   · rw [mem_wtSpace.1 hw ℓ hℓ, mul_zero, mul_zero]
@@ -150,14 +116,14 @@ theorem apply_mem_wtSpace [IsAlgClosed L] {a : ι → Fin τ.rank → Lˣ} {m : 
   intro ℓ hℓ
   simp only [WtEquiv, not_forall] at hℓ
   obtain ⟨lam, hlam, hk⟩ := hℓ
-  obtain ⟨c, hc⟩ := exists_zpow_ne_one (L := L) hk
+  obtain ⟨c, hc⟩ := ggLieAut_exists_zpow_ne_one (L := L) hk
   have hzs : cochar lam c ∈ Subgroup.closure (zGen (familyKernel a)) :=
     Subgroup.subset_closure ⟨lam, c, hlam, rfl⟩
   have hzZ : rootDiagUnit τ (cochar lam c) ∈ famZ a := Subgroup.subset_closure ⟨lam, c, hlam, rfl⟩
   have hcomm := congrArg (fun u : ModGL τ L => (u : Module.End L (RootModule τ L)) w ℓ) (hm _ hzZ)
   simp only [Units.val_mul, mul_apply_eq_comp] at hcomm
   rw [rootDiagUnit_apply_apply, rootDiagUnit_apply_of_mem_wtSpace hzs hw, map_smul,
-    Finsupp.smul_apply, smul_eq_mul, rootChar_cochar, rootChar_cochar] at hcomm
+    smul_apply, smul_eq_mul, rootChar_cochar, rootChar_cochar] at hcomm
   have hne : ((c ^ (∑ i, labelWt τ ℓ i * lam i) : Lˣ) : L) ≠
       ((c ^ (∑ i, labelWt τ ℓ₀ i * lam i) : Lˣ) : L) := by
     intro h
@@ -329,10 +295,10 @@ theorem exists_pow_eq_one_of_mem_famZ_famS
     | mem v hv =>
       rcases hv with hv | ⟨ℓ, rfl⟩
       · exact rootChar_eq_one_of_mem_closure hs hv
-      · rw [rootChar_zsmul, zpow_natCast, hdet]
+      · rw [Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast, hdet]
     | zero => exact rootChar_zero s
     | add u v _ _ hu hv => rw [rootChar_add, hu, hv, one_mul]
-    | neg u _ hu => rw [rootChar_neg, hu, inv_one]
+    | neg u _ hu => rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hu, inv_one]
   have hsN : s ^ N = 1 := funext fun i => by
     have := hchar _ (hlat i)
     rw [rootChar_nsmul_single] at this

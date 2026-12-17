@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5Good
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP3
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5Tr
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -21,7 +22,7 @@ theorem isGoodInv_conj {g a : Ah} (hg : IsGoodInv g)
     simpa [mul_assoc] using this
   · calc (a * g * a⁻¹) ^ 2 = a * g ^ 2 * a⁻¹ := by rw [pow_two, pow_two]; group
       _ = 1 := by rw [hg2]; group
-  · rw [card_centralizer_conj g a]
+  · rw [card_centralizer_conj24650 g a]
     exact hgc
 
 theorem good_conj_That {f : Ah}
@@ -59,7 +60,7 @@ theorem good_conj_That {f : Ah}
     have h2 : f = h * e0A * h⁻¹ := by
       calc f = (f * h) * h⁻¹ := by group
         _ = h * e0A * h⁻¹ := by rw [h1]
-    rw [h2, card_centralizer_conj e0A h] at hfc
+    rw [h2, card_centralizer_conj24650 e0A h] at hfc
     have := card_cent_e0_lt
     omega
 

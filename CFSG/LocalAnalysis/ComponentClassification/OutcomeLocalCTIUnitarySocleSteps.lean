@@ -7,6 +7,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearTwo
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalEvenSymplecticSource
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFieldTransfer
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryDescent
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -22,38 +29,16 @@ open LinearMap (BilinForm)
 
 section Tools
 
-theorem map_commutator_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (commutator G).map (e : G →* H) = commutator H := by
-  rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-    ← MonoidHom.range_eq_map,
-    MonoidHom.range_eq_top.2 e.surjective]
-
-theorem nonabelian_of_isQuasisimple {G : Type*} [Group G] {L : Subgroup G}
-    (hL : CFSG.Assembly.IsQuasisimple L) : ∃ x y : L, x * y ≠ y * x := by
-  have : Group.IsPerfect L := ⟨hL.1⟩
-  have : IsSimpleGroup (L ⧸ center L) := hL.2
-  have : Nontrivial L := (QuotientGroup.mk'_surjective (center L)).nontrivial
-  by_contra hc
-  push Not at hc
-  exact Group.IsPerfect.not_isMulCommutative L (isMulCommutative_iff.mpr hc)
-
 theorem socle_images {A Q : Type*} [Group A] [Group Q] {W : Subgroup A} {ρ : A →* MulAut Q}
     (hinj : Function.Injective ρ) (φ : W ≃* Q) (hρW : ∀ w : W, ρ w = MulAut.conj (φ w))
     (a : A) :
     W.map ρ = inner Q ∧ (W ⊓ centralizer {a}).map ρ = inner Q ⊓ centralizer {ρ a} ∧
       (centralizer {a}).map ρ = ρ.range ⊓ centralizer {ρ a} := by
   have h1 : W.map ρ = inner Q := map_eq_range_conj φ hρW
-  have h3 := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have h3 := map_centralizer_single ρ hinj a
   have hle : inner Q ≤ ρ.range := h1 ▸ Subgroup.map_le_range ρ W
   refine ⟨h1, ?_, h3⟩
   rw [Subgroup.map_inf_eq _ _ _ hinj, h1, h3, ← inf_assoc, inf_eq_left.mpr hle]
-
-theorem card_alternatingGroup_fin_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_card_alternatingGroup (α := Fin 6)
-  rw [Fintype.card_perm, Fintype.card_fin] at h
-  rw [Nat.card_eq_fintype_card]
-  have h6 : Nat.factorial 6 = 720 := rfl
-  omega
 
 end Tools
 
@@ -82,10 +67,10 @@ theorem source_of_alternating_six (eX : X ≃* alternatingGroup (Fin 6)) (hp2 : 
       StatedClassicalModel X .PSL 3 2 2) :
     p = 3 ∧ f = 2 ∧ StatedClassicalModel X .PSL 2 p f ∧
       IsEmpty (X ≃* alternatingGroup (Fin 7)) ∧ ¬ StatedClassicalModel X .PSL 3 2 2 := by
-  have hX : Nat.card X = 360 := (Nat.card_congr eX.toEquiv).trans card_alternatingGroup_fin_six
+  have hX : Nat.card X = 360 := (Nat.card_congr eX.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hA7 : IsEmpty (X ≃* alternatingGroup (Fin 7)) := ⟨fun e7 => by
     have h1 := (Nat.card_congr e7.toEquiv).symm.trans hX
-    rw [UnbalancingLocal.card_alternating_seven] at h1
+    rw [card_alt7] at h1
     omega⟩
   have hP34 : ¬ StatedClassicalModel X .PSL 3 2 2 := by
     rintro ⟨-, K₃, _, _, hK₃, ⟨χ⟩⟩
@@ -105,7 +90,7 @@ theorem source_of_alternating_six (eX : X ≃* alternatingGroup (Fin 6)) (hp2 : 
 
 theorem nonempty_quotient_center_mulEquiv {L S : Type*} [Group L] [Group S] [IsSimpleGroup L]
     (hnab : ∃ x y : L, x * y ≠ y * x) (e : L ≃* S) : Nonempty (L ⧸ center L ≃* S) :=
-  ⟨((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_isSimpleGroup hnab)).trans
+  ⟨((QuotientGroup.quotientMulEquivOfEq (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)).trans
     QuotientGroup.quotientBot).trans e⟩
 
 end Sources
@@ -141,7 +126,7 @@ theorem symplectic_component_dichotomy {G O : Type*} [Group G] [Group O] [Finite
     obtain ⟨E₁⟩ := nonempty_altIsometry_mulEquiv_sympFour (by rw [hk, pow_one]) B hB hnd
       (by rw [hdim])
     set E₀ : O ≃* PresentationLocal.sympFour := eO.trans E₁ with hE₀
-    have hcomm := map_commutator_of_mulEquiv E₀
+    have hcomm := map_commutator_equiv E₀
     have eC : commutator O ≃* commutator PresentationLocal.sympFour :=
       (E₀.subgroupMap (commutator O)).trans (MulEquiv.subgroupCongr hcomm)
     have : IsSimpleGroup (commutator PresentationLocal.sympFour) :=
@@ -214,7 +199,7 @@ theorem socle_field_factor_bar (ha : orderOf a = 2)
   have hα₁ : orderOf (ρ₁ a) = 2 := by rw [orderOf_injective ρ₁ hρ₁inj a]; exact ha
   obtain ⟨-, hρ₁CW, -⟩ := socle_images hρ₁inj φ₁ hρ₁W a
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ₁) (inner _ ⊓ centralizer {ρ₁ a}) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ₁ hρ₁inj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ₁ hρ₁inj hLCW
     rwa [hρ₁CW] at this
   obtain ⟨hcases, hrefl, -, -⟩ :=
     even_unitary_involution_matrix_lifts h isPrimeFormGram_one hn hq (ρ₁ a) hα₁
@@ -252,7 +237,7 @@ theorem socle_descent [W.Normal] (ha : orderOf a = 2)
         ∀ w : W, (MulAut.congr ψ).toMonoidHom.comp ρ w = MulAut.conj ((φ.trans ψ) w) := by
     intro Q _ ψ
     refine ⟨(MulAut.congr ψ).injective.comp hinj, fun w => ?_⟩
-    rw [MonoidHom.comp_apply, hρW, MulEquiv.coe_toMonoidHom, mulAut_congr_conj]
+    rw [MonoidHom.comp_apply, hρW, MulEquiv.coe_toMonoidHom, congr_conj_eq]
     rfl
   obtain ⟨ι, hιdef⟩ : ∃ ι, ι = primeFormOneEquiv h n := ⟨_, rfl⟩
   obtain ⟨ρ₁, hρ₁def⟩ : ∃ ρ₁, ρ₁ = (MulAut.congr ι.symm).toMonoidHom.comp ρ := ⟨_, rfl⟩
@@ -294,7 +279,7 @@ theorem socle_descent [W.Normal] (ha : orderOf a = 2)
   have hnotinner : ρ a ∉ inner (unitaryPSU h n) := by
     rintro ⟨y, hy⟩
     have h1 : ρC a = MulAut.conj (θ.symm y) := by
-      rw [hρCdef, MonoidHom.comp_apply, ← hy, MulEquiv.coe_toMonoidHom, mulAut_congr_conj]
+      rw [hρCdef, MonoidHom.comp_apply, ← hy, MulEquiv.coe_toMonoidHom, congr_conj_eq]
     have h2 : primeFormFieldHom h hC σ ∈ primeFormD h (C : Matrix (Fin n) (Fin n) K) := by
       rw [← hρCa, h1]
       obtain ⟨s, hs⟩ := QuotientGroup.mk_surjective (θ.symm y)
@@ -365,7 +350,7 @@ theorem socle_transfer (hLCW : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer 
       K)).comp (fixedIsometryHom h hCl)).range := by
     rw [hρCCW, hρCa, hInnM]
   refine ⟨hM, huniqΨ, hinjU, hNinner, hNM, hNnormal, by rw [hρCC, hρCa], hCWN, ?_⟩
-  have := SymmetricLocal.isComponentOf_map_of_injective ρC hρCinj hLCW
+  have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρC hρCinj hLCW
   rwa [hCWN] at this
 
 end Socle

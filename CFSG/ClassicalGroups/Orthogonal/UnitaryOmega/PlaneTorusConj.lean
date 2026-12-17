@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentSplit
 import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitOmFrame
 import CFSG.ClassicalInvolution.Phan.PhanDn.QTwo.ModelParabNorm
 import CFSG.Mathlib.GroupTheory.CyclicPrimeExponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -236,13 +237,13 @@ private theorem linearIndependent_frames [CharP F 2]
       simp [hij]
   · by_cases hij : i = j
     · subst hij
-      rw [CFSG.StandardType.OrdPNsOm.polar_self_charTwo]
+      rw [StandardType.ChoiceTwoOm.polar_self_eq_zero]
       simp
     · rw [horth i j hij (a i) (by simp) (a j) (by simp)]
       simp
   · by_cases hij : i = j
     · subst hij
-      rw [CFSG.StandardType.OrdPNsOm.polar_self_charTwo]
+      rw [StandardType.ChoiceTwoOm.polar_self_eq_zero]
       simp
     · rw [horth i j hij (b i) (by simp) (b j) (by simp)]
       simp
@@ -271,8 +272,8 @@ private theorem frames_polar_eq [CharP F 2]
   rintro (i | i) (j | j) <;> simp only [Sum.elim_inl, Sum.elim_inr]
   · by_cases hij : i = j
     · subst hij
-      rw [CFSG.StandardType.OrdPNsOm.polar_self_charTwo,
-        CFSG.StandardType.OrdPNsOm.polar_self_charTwo]
+      rw [StandardType.ChoiceTwoOm.polar_self_eq_zero,
+        StandardType.ChoiceTwoOm.polar_self_eq_zero]
     · rw [horth' i j hij (a' i) (by simp) (a' j) (by simp),
         horth i j hij (a i) (by simp) (a j) (by simp)]
   · by_cases hij : i = j
@@ -290,8 +291,8 @@ private theorem frames_polar_eq [CharP F 2]
         horth i j hij (b i) (by simp) (a j) (by simp)]
   · by_cases hij : i = j
     · subst hij
-      rw [CFSG.StandardType.OrdPNsOm.polar_self_charTwo,
-        CFSG.StandardType.OrdPNsOm.polar_self_charTwo]
+      rw [StandardType.ChoiceTwoOm.polar_self_eq_zero,
+        StandardType.ChoiceTwoOm.polar_self_eq_zero]
     · rw [horth' i j hij (b' i) (by simp) (b' j) (by simp),
         horth i j hij (b i) (by simp) (b j) (by simp)]
 
@@ -585,7 +586,7 @@ private theorem exists_chi_eq [Finite F] [CharP F 2] [FiniteDimensional F K]
     rwa [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card] at h
   have hchip : χ c₀ ^ p = 1 := by rw [← map_pow, hc0p, map_one]
   have hchi1 : χ c₀ ≠ 1 := fun h => hc01 (hχ (h.trans (map_one χ).symm))
-  have hmem := CFSG.GroupTheory.mem_zpowers_of_pow_eq_one_of_prime hp hchip hchi1 huup
+  have hmem := mem_zpowers_of_pow_eq_one_of_prime hp hchip hchi1 huup
   have hle : Subgroup.zpowers (χ c₀) ≤ χ.range :=
     Subgroup.zpowers_le.mpr (show χ c₀ ∈ χ.range from ⟨c₀, rfl⟩)
   obtain ⟨c, hc⟩ := MonoidHom.mem_range.mp (hle hmem)

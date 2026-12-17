@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Uniform.U4Delta
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS5
 public import CFSG.ClassicalInvolution.Uniform.U4Fix
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -166,7 +167,7 @@ theorem typeI {K : Subgroup F} {z : F} (hK : Mem3 K z)
   have hv2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_four hv4
   have hvv : v * v = t := mul_self_eq_of_orderOf_four (hJ.isUniqueInvolution) hvJ hv4
   obtain ⟨R, hR2, hvR, -, hRK, -, hRcomm, hRinv⟩ :=
-    exists_twin_sylow hK hv2 hvz (conjSub_inv_ne hv) hvK
+    exists_twin_sylow hK hv2 hvz (A7Core.conjSub_inv_ne hv) hvK
   have htR : t ∈ R := hvv ▸ R.mul_mem hvR hvR
   obtain ⟨a₀, ha₀, ha₀2, hta₀⟩ := noQuasidihedral hK hJ hne hvJ hv4 hvz hvK hv hR2 htR hRK
   have hnt := nontrivAction hK hJ hne hvJ hv4 hvz hvK hv

@@ -5,6 +5,8 @@ public import Certificates.Kernel.SporSch.Ru.CChain
 public import Certificates.Kernel.SporSch.Ru.NChain
 public import Certificates.Kernel.SporSch.Ru.C2253P
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -64,13 +66,11 @@ theorem bindsC : Binds 4060 12 RuCS.S 7 3 RuCS.BP (ruField4060 1) (ruBaseArr 406
 theorem bindsN : Binds 4060 12 RuNS.S 6 3 RuNS.BP (ruField4060 2) (ruBaseArr 4060 ruNBase) :=
   binds4060 rfl (by norm_num) sN rfl bN
 
-theorem le_of {a b : Nat} (h : Nat.ble a b = true) : a ≤ b := Nat.le_of_ble_eq_true h
-
 theorem factsC : ruChainOK 4060 (ruField4060 1) 2 7 ruCBase ruCDerivations = true ∧
     rawOrbitSizes 4060 (ruField4060 1) (ruBaseArr 4060 ruCBase) = [1920, 64, 2] ∧
     (∀ i < 4, ruSift 4060 (ruField4060 1) ruCBase ruSGensA[i]! = true) ∧
     (∀ i < 8, ruSift 4060 (ruField4060 1) ruCBase ruKGensA[i]! = true) := by
-  refine ⟨rawChainK_sound (NS := RuCS.NS) bindsC RuCS.head RuCS.hl (le_of (by quickRfl)) RuCS.hs,
+  refine ⟨rawChainK_sound (NS := RuCS.NS) bindsC RuCS.head RuCS.hl (CFSG.KC.Co2R3.Snd.ble_t (by quickRfl)) RuCS.hs,
     ?_, fun i hi => ?_, fun i hi => ?_⟩
   · rw [rawOrbitSizesK_sound bindsC pC RuCS.hl]
     simp [List.range_succ, Nat.eq_of_beq_eq_true cC0, Nat.eq_of_beq_eq_true cC1,
@@ -87,7 +87,7 @@ theorem factsC : ruChainOK 4060 (ruField4060 1) 2 7 ruCBase ruCDerivations = tru
 
 theorem factsN : ruChainOK 4060 (ruField4060 2) 2 6 ruNBase ruNDerivations = true ∧
     rawOrbitSizes 4060 (ruField4060 2) (ruBaseArr 4060 ruNBase) = [3584, 48, 2] := by
-  refine ⟨rawChainK_sound (NS := RuNS.NS) bindsN RuNS.head RuNS.hl (le_of (by quickRfl)) RuNS.hs,
+  refine ⟨rawChainK_sound (NS := RuNS.NS) bindsN RuNS.head RuNS.hl (CFSG.KC.Co2R3.Snd.ble_t (by quickRfl)) RuNS.hs,
     ?_⟩
   rw [rawOrbitSizesK_sound bindsN pN RuNS.hl]
   simp [List.range_succ, Nat.eq_of_beq_eq_true cN0, Nat.eq_of_beq_eq_true cN1,
@@ -96,3 +96,30 @@ theorem factsN : ruChainOK 4060 (ruField4060 2) 2 6 ruNBase ruNDerivations = tru
 end CertificateChecks.KernelSporSch.RuCNF
 
 end
+
+namespace CertificateChecks.KernelMisc.RuBigZ
+open CFSG.KS
+open CFSG.KS.Raw
+open CertificateChecks.KernelSporSch
+
+public theorem c2R : rcnt (RuCS.LR 2) = 2 := Nat.eq_of_beq_eq_true RuCNF.cC2
+
+end CertificateChecks.KernelMisc.RuBigZ
+
+namespace CertificateChecks.KernelMisc.RuBigZ
+open CFSG.KS
+open CFSG.KS.Raw
+open CertificateChecks.KernelSporSch
+
+public theorem c0R : rcnt (RuCS.LR 0) = 1920 := Nat.eq_of_beq_eq_true RuCNF.cC0
+
+end CertificateChecks.KernelMisc.RuBigZ
+
+namespace CertificateChecks.KernelMisc.RuBigZ
+open CFSG.KS
+open CFSG.KS.Raw
+open CertificateChecks.KernelSporSch
+
+public theorem c1R : rcnt (RuCS.LR 1) = 64 := Nat.eq_of_beq_eq_true RuCNF.cC1
+
+end CertificateChecks.KernelMisc.RuBigZ

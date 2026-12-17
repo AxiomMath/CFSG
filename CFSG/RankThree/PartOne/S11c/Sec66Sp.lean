@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
 public import CFSG.RankThree.PartOne.S11c.Sec66Conj
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
 public import CFSG.RankThree.PartOne.S11d.OutLinear
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

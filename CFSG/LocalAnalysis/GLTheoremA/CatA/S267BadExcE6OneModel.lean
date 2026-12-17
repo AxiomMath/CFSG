@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourSc
 import CFSG.LieType.SemisimpleCentralizers.HeldLangCover
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SchurFactsCore
 import CFSG.CGT.T75P.SylowSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -63,7 +65,7 @@ theorem exists_mulEquiv_comp_eq_of_central_cover {U L X : Type} [Group U] [Group
     intro x y
     obtain ⟨g, z, hz, rfl⟩ := hdec x
     obtain ⟨g', z', hz', rfl⟩ := hdec y
-    rw [CFSG.LieType.SemisimpleCentralizers.HeldLang.commutatorElement_mul_central_mul_central hz
+    rw [commutatorElement_mul_center hz
       hz']
     exact ⟨⁅g, g'⁆, by simp [commutatorElement_def]⟩
   have hsurj : Function.Surjective φ := by
@@ -99,7 +101,7 @@ theorem eq_of_comp_eq_of_isPerfect {G X : Type*} [Group G] [Group X] (hG : Group
     have e1 : β₁ x = β₂ x * ((β₂ x)⁻¹ * β₁ x) := by group
     have e2 : β₁ y = β₂ y * ((β₂ y)⁻¹ * β₁ y) := by group
     rw [map_commutatorElement, map_commutatorElement, e1, e2,
-      CFSG.LieType.SemisimpleCentralizers.HeldLang.commutatorElement_mul_central_mul_central
+      commutatorElement_mul_center
         (hz x) (hz y)]
   rw [hG.commutator_eq_top] at hle
   exact MonoidHom.ext fun x => hle (Subgroup.mem_top x)
@@ -154,7 +156,7 @@ theorem e6Isogeny_minBC_eq [Finite K] (σ : K ≃+* K) (g : ↥(e6Data_valid.min
       entrywiseAdjointAut .E6 σ (e6Isogeny K g) := by
   apply Subtype.ext
   rw [e6Isogeny_minBC, coe_entrywiseAdjointAut,
-    units_map_entrywiseHom_eq_baseChangeGL]
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
 
 theorem minBC_minTorus_of_fix {σ : K ≃+* K} {u : Fin Tag.E6.rank → Kˣ}
     (hu : ∀ i, σ ((u i : Kˣ) : K) = u i) :
@@ -339,18 +341,18 @@ theorem hypLift_of_not_injective {Ω : Type} [Group Ω] [Finite Ω] {S : Subgrou
   have hK5 : 5 ≤ Nat.card K := five_le_card_of_dvd_sq_sub_one hK2 Nat.prime_three (by norm_num)
     (h3.trans (Nat.sub_one_dvd_pow_sub_one _ 2))
   have hperf' : Group.IsPerfect ↥S :=
-    ⟨CFSG.LocalAnalysis.GLTheoremA.S267.perfect_of_commutator_self_eq hperf⟩
+    ⟨commutator_top_of_perfect hperf⟩
   have hkerE : (e6Isogeny K).ker = Subgroup.center ↥(e6Data_valid.minGroup K) :=
     le_antisymm (CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple
       (CFSG.LieType.CurtisTits.isQuasisimple_e6 K) (e6Isogeny_ne_one K))
-      (center_le_ker_of_surjective (e6Isogeny_surjective K) center_adjointGroup_eq_bot)
+      (CFSG.LieType.Steinberg.CentralExt.MinusculeClosed.center_le_ker_of_surjective (e6Isogeny_surjective K) center_adjointGroup_eq_bot)
   have hkerEc : Nat.card (e6Isogeny K).ker = 3 := by
     rw [hkerE, (card_center_e6 K).1]
     exact Nat.gcd_eq_left h3
   have hker3 : 3 ≤ Nat.card π.ker := by
     have hne : π.ker ≠ ⊥ := fun h => hπi ((MonoidHom.ker_eq_bot_iff π).1 h)
     have hp3 : IsPGroup 3 π.ker :=
-      (CFSG.LocalAnalysis.GLTheoremB.MovingAround.SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot
+      (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup
         Nat.prime_three hcore).to_le hπZ
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hp3
     have hk0 : k ≠ 0 := by
@@ -414,7 +416,7 @@ theorem hypLift_of_not_injective {Ω : Type} [Group Ω] [Finite Ω] {S : Subgrou
   refine ⟨M, t, CFSG.SectionRank.isElemAbelian_map (CFSG.SectionRank.isElemAbelian_map hT3el _) _,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hM, Subgroup.card_map_of_injective S.subtype_injective,
-      Subgroup.card_map_of_injective f.injective, hT3, card_range_of_injective' (zetaTorus_injective hζo hζ),
+      Subgroup.card_map_of_injective f.injective, hT3, card_range_eq_of_injective (zetaTorus_injective hζo hζ),
       card_multiplicative_fun]
     rfl
   · have hΓS := actHom_coe_eq_conj hS hπ hΓ

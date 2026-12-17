@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.Quasithin.Background.A4
 public import CFSG.Quasithin.Background.C1GNA7Base
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 
 public section
 
@@ -12,20 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isShort2_eq_oTwoUpper {L : Subgroup G} (hL : IsShort2 L) : L = oTwoUpper L := by
-  have hN : ((oTwoUpper L).subgroupOf L).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (oTwoUpper_le L)).mpr
-      (le_normalizer_oTwoUpper L)
-  have h2 : IsPGroup 2 (↥L ⧸ (oTwoUpper L).subgroupOf L) := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H x =>
-      obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper L x.2
-      refine ⟨k, ?_⟩
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      simpa using hk
-  exact le_antisymm (Subgroup.subgroupOf_eq_top.mp (hL.1 _ h2)) (oTwoUpper_le L)
 
 theorem isBlock2_normal_sup_pCore {H B : Subgroup G} (hB : IsBlock2 H B) :
     B = oTwoUpper (B ⊔ pCoreOf 2 H) ∧ (B.subgroupOf (B ⊔ pCoreOf 2 H)).Normal := by
@@ -45,7 +32,7 @@ theorem blockQ_eq_inf_pCoreOf {H B : Subgroup G} (hB : IsBlock2 H B) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hBH : B ≤ H := hB.2.1
   apply le_antisymm
-  · exact le_inf (C1.blockQ_le B)
+  · exact le_inf (Setup.Campbell.blockQ_le_self B)
       (A4.pCoreOf_le_of_subnormal 2 (C1GN.isSubnormal_of_isBlock2 hB))
   · refine C1.le_pCoreOf_of_normalized inf_le_left ?_
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H).to_le inf_le_right)
@@ -54,3 +41,28 @@ theorem blockQ_eq_inf_pCoreOf {H B : Subgroup G} (hB : IsBlock2 H B) :
       (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H (hBH hg))
 
 end CFSG.Quasithin.C1Pack
+
+end
+
+namespace CFSG.Quasithin.E6.A3Push
+open CFSG.QuasithinUnique
+open CFSG.Open
+open scoped commutatorElement MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_normalizer_of_mem_pCoreOf {H B : Subgroup G} (hB : IsBlock2 H B) {y : G}
+    (hy : y ∈ pCoreOf 2 H) : y ∈ Subgroup.normalizer (B : Set G) := by
+  have hn := (C1Pack.isBlock2_normal_sup_pCore hB).2
+  exact ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).1 hn)
+    (le_sup_right (a := B) hy)
+
+end CFSG.Quasithin.E6.A3Push
+
+namespace CFSG.ASVolI
+open CFSG.Open
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+
+end CFSG.ASVolI

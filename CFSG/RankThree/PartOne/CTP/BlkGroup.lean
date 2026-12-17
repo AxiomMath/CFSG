@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.Spectrum
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -10,16 +11,6 @@ open Matrix
 open scoped MatrixGroups
 
 variable {F : Type*} [Field F]
-
-theorem glInv_mulVec (P : GL (Fin 3) F) (v : Fin 3 → F) :
-    ((P⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
-      ((P : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-
-theorem gl_mulVec_inv (P : GL (Fin 3) F) (v : Fin 3 → F) :
-    (P : Matrix (Fin 3) (Fin 3) F) *ᵥ
-      (((P⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
 
 theorem mem_blkGroup_map_iff (P : GL (Fin 3) F) (W ℓ : Submodule F (Fin 3 → F))
     {g g' : SL(3, F)}
@@ -121,7 +112,7 @@ private theorem exists_sl_transvection (b : Module.Basis (Fin 3) F (Fin 3 → F)
     ext k l
     rw [LinearMap.toMatrix_apply, hf]
     simp only [Matrix.transvection, Matrix.add_apply, Matrix.single_apply, Matrix.one_apply,
-      Module.Basis.repr_self, map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply,
+      Module.Basis.repr_self, map_add, map_smul, add_apply, smul_apply,
       Finsupp.single_apply, smul_eq_mul]
     by_cases h1 : l = k <;> by_cases h2 : l = j <;> by_cases h3 : i = k <;> simp_all [eq_comm]
   have hdet : (LinearMap.toMatrix' f).det = 1 := by
@@ -129,7 +120,7 @@ private theorem exists_sl_transvection (b : Module.Basis (Fin 3) F (Fin 3 → F)
       Matrix.det_transvection_of_ne _ _ hij]
   refine ⟨⟨LinearMap.toMatrix' f, hdet⟩, fun x => ?_⟩
   show (LinearMap.toMatrix' f) *ᵥ x = _
-  rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix', hf]
+  rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix', hf]
 
 private theorem transvection_mem_blkGroup (b : Module.Basis (Fin 3) F (Fin 3 → F)) {i j : Fin 3}
     (hi : i ≠ 2) (hj : j ≠ 2) {g : SL(3, F)}
@@ -145,7 +136,7 @@ private theorem transvection_mem_blkGroup (b : Module.Basis (Fin 3) F (Fin 3 →
       simp [Module.Basis.repr_self, Ne.symm hi]
     have h2 : ∀ x, b.repr ((g : Matrix (Fin 3) (Fin 3) F) *ᵥ x) 2 = b.repr x 2 := by
       intro x
-      rw [hg, map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, h0, smul_zero, add_zero]
+      rw [hg, map_add, map_smul, add_apply, smul_apply, h0, smul_zero, add_zero]
     rw [mem_span_pair_iff_repr, mem_span_pair_iff_repr, h2]
 
 theorem normalizer_blkGroup {W ℓ : Submodule F (Fin 3 → F)} (hc : IsCompl W ℓ)

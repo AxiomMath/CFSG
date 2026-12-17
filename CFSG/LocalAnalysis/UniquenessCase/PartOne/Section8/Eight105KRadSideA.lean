@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105KRadFix
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105KRadTrans
 import CFSG.LinearAlgebra.RootGroupSL.NormalizerYWAux
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -197,7 +198,7 @@ private theorem pCoreOf_inf_stabSU_fixes_generator (hS : RadSetup ε b ω)
         _ = 0 := sub_self v₀
     exact sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right hv₀ne)
   have hlam1 : lam = 1 :=
-    CFSG.LinearAlgebra.RootGroupSL.NormalizerYWAux.eq_one_of_pow_two_pow_eq_one h1
+    eq_one_of_pow_two_pow h1
   rw [← hlam, hlam1, one_smul]
 
 private theorem pCoreOf_inf_stabSU_fixes_eig_one (hS : RadSetup ε b ω)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenAbs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecDefs
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -228,7 +229,7 @@ theorem absorb_abstract (hOodd : Odd (Nat.card O)) {z : N} (hz : z * z = 1)
     exact Subtype.ext (inv_mul_eq_one.1 h4)
   have hrange : (π.comp P.subtype).range = P.map π := by
     ext x
-    simp [MonoidHom.mem_range, Subgroup.mem_map]
+    simp [Subgroup.mem_map]
   let eP' : ↥(P.map π) ≃* alternatingGroup (Fin k) :=
     (MulEquiv.subgroupCongr hrange.symm).trans ((MonoidHom.ofInjective hinj).symm.trans eP)
   have hperf : ⁅P.map π, P.map π⁆ = P.map π :=

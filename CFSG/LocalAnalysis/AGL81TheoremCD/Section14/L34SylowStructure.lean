@@ -300,17 +300,17 @@ private theorem card_sylow_three {J' S' : Subgroup G}
     rw [← Subgroup.card_mul_index (CFSG.pPrimeCore 3 ↥J'), Subgroup.index_eq_card]
   have hfact : (Nat.card J').factorization 3 = 3 := by
     rw [hJcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
           (CFSG.pPrimeCore_coprime_card (p := 3) (G := ↥J'))), zero_add]
     rcases hcardL with h | h
     · rw [h, show 60480 = 3 ^ 3 * 2240 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     · rw [h, show 1080 = 3 ^ 3 * 40 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [hS'.card_eq, hfact]

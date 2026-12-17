@@ -37,18 +37,15 @@ import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Bridge.TableSurj
 import CFSG.Sporadic.HN.LevelChainSpec
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.McL
 import CFSG.Sporadic.Presentation.Common
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
-import Certificates.Certificate3085Base
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -320,7 +317,7 @@ private theorem k328r6s_card_X {F : Type} [Field F] [Fintype F] [DecidableEq F]
         Subgroup.center ↥(X.subgroupOf (StatedSU 4 8 F))) * 3 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup, hcen]
   have hcardX : Nat.card X = Nat.card ↥(X.subgroupOf (StatedSU 4 8 F)) :=
-    (card_subgroupOf_of_le hXH).symm
+    (PartTwo.s16c4v1_shp_card_subgroupOf hXH).symm
   have hquot : Nat.card (↥(X.subgroupOf (StatedSU 4 8 F)) ⧸
       Subgroup.center ↥(X.subgroupOf (StatedSU 4 8 F))) = 20160 ∨
       Nat.card (↥(X.subgroupOf (StatedSU 4 8 F)) ⧸

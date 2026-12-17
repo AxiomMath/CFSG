@@ -10,17 +10,10 @@ namespace CFSG.Quasithin.J4Seven
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2
 open scoped Classical Matrix
 
-theorem vorb_wf {O : VOrb} {r : V2} {m : ℕ} (hok : vorbOK locTabs r O m = true) {q : ℕ}
-    (hq : q < m) : (O.pts[q]!).wf = true := by
-  have h := vorb_at hok hq
-  unfold vorbAt at h
-  simp only [Bool.and_eq_true] at h
-  exact h.1.1.1
-
 theorem Dlt_five_eq
     (hF : J4Facts) : Dlt 5 = ↑((Finset.range 15180).image (vecP orbS5)) := by
   have hM := hF.mat
-  obtain ⟨-, -, -, hok, -⟩ := chkSeven_parts
+  obtain ⟨-, -, -, hok, -⟩ := Certificates.certificate4219
   have hrep : rep 5 = toRow rep5S.toVec := rep_toVec hM (by norm_num)
   have hsub : Dlt 5 ⊆ ↑((Finset.range 15180).image (vecP orbS5)) := by
     rintro v ⟨h, hh, hvh⟩
@@ -32,7 +25,7 @@ theorem Dlt_five_eq
 theorem smul_vecP_eq_iff (hM : MatFacts) {q : ℕ} (hq : q < 15180) :
     sevenElt • vecP orbS5 q = vecP orbS5 q ↔
       (frApply (frTable sevenR) (orbS5.pts[q]!)).beq (orbS5.pts[q]!) = true := by
-  obtain ⟨-, -, ⟨-, hw⟩, hok, -⟩ := chkSeven_parts
+  obtain ⟨-, -, ⟨-, hw⟩, hok, -⟩ := Certificates.certificate4219
   have hv : (orbS5.pts[q]!).wf = true := vorb_wf hok hq
   have hw' : (frApply (frTable sevenR) (orbS5.pts[q]!)).wf = true := frApply_frTable_wf hw _
   have e1 : sevenElt • vecP orbS5 q = vecP orbS5 q ↔ sevenElt⁻¹ • vecP orbS5 q = vecP orbS5 q := by
@@ -51,7 +44,7 @@ theorem sevenFix_length : sevenFix.length = 4 := rfl
 
 theorem getD_wf {i : ℕ} (hi : i < 4) :
     (sevenFix.getD i rootV).wf = true := by
-  obtain ⟨-, -, -, -, -, h6, -⟩ := chkSeven_parts
+  obtain ⟨-, -, -, -, -, h6, -⟩ := Certificates.certificate4219
   have hl : i < sevenFix.length := by rw [sevenFix_length]; exact hi
   rw [List.getD_eq_getElem _ _ hl]
   exact h6 _ (List.getElem_mem hl)
@@ -60,7 +53,7 @@ theorem fixed_orbit_eq
     (hF : J4Facts) :
     {p : Row | (∃ j : J, j • w₀ = p) ∧ sevenElt • p = p} = insert w₀ (Set.range fixPt) := by
   have hM := hF.mat
-  obtain ⟨-, -, -, hok, hfixS, -⟩ := chkSeven_parts
+  obtain ⟨-, -, -, hok, hfixS, -⟩ := Certificates.certificate4219
   have hsz : orbS5.pts.size = 15180 := vorb_size hok
   ext p
   constructor
@@ -105,7 +98,7 @@ theorem fixed_orbit_eq
       exact Dlt_orbit hD
 
 theorem fixPt_injective : Function.Injective fixPt := by
-  obtain ⟨-, -, -, -, -, -, -, -, h9, -⟩ := chkSeven_parts
+  obtain ⟨-, -, -, -, -, -, -, -, h9, -⟩ := Certificates.certificate4219
   intro i j hij
   by_contra hne
   have hne' : (i : ℕ) ≠ j := fun h => hne (Fin.ext h)
@@ -116,7 +109,7 @@ theorem fixPt_injective : Function.Injective fixPt := by
   exact Bool.noConfusion h
 
 theorem root_notMem_range_fixPt : w₀ ∉ Set.range fixPt := by
-  obtain ⟨-, -, -, -, -, h6, h7, h8, -⟩ := chkSeven_parts
+  obtain ⟨-, -, -, -, -, h6, h7, h8, -⟩ := Certificates.certificate4219
   rintro ⟨i, hi⟩
   have hl : (i : ℕ) < sevenFix.length := by rw [sevenFix_length]; exact i.2
   have heq : (sevenFix.getD i rootV).toVec = rootV.toVec := hi

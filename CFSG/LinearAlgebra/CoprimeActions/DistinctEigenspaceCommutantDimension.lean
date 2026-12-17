@@ -119,13 +119,13 @@ theorem ext_U (U : I → Submodule F V) (hU : DirectSum.IsInternal U) {g h : Mod
     (decompEquiv U hU).symm.toLinearMap
   map_add' f g := by
     ext v
-    simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearEquiv.coe_coe, ← map_add]
+    simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearEquiv.coe_toLinearMap, ← map_add]
     congr 1
     ext j
     simp
   map_smul' c f := by
     ext v
-    simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearEquiv.coe_toLinearMap,
       RingHom.id_apply]
     rw [← map_smul (decompEquiv U hU)]
     refine congrArg _ ?_
@@ -137,7 +137,7 @@ omit [FiniteDimensional F V] in
 theorem assemble_apply (U : I → Submodule F V) (hU : DirectSum.IsInternal U)
     (f : ∀ i, Module.End F (U i)) (i : I) (u : U i) :
     assemble U hU f (u : V) = (f i u : V) := by
-  simp only [assemble, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [assemble, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     decompEquiv_symm_of]
   have : DirectSum.lmap (fun i => f i) (DirectSum.of (fun j => U j) i u)
       = DirectSum.of (fun j => U j) i (f i u) := by

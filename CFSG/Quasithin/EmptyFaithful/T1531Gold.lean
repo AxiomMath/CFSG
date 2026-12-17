@@ -111,3 +111,16 @@ structure Res15368 {G : Type} [Group G] (T Mc M E : Subgroup G) (s : G) : Prop w
         Res15367 T Mc M V₁ V₂ E → GoldLine153 T V₁ E s → Res15368 T Mc M E s
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.C1Pack153
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {E : Subgroup G}
+
+omit [Finite G] in
+public theorem R_le_TE (L : LineData153 T M V₁ V₂ E) :
+    T ⊓ Subgroup.centralizer (VZ T M : Set G) ≤ TE153 T E :=
+  inf_le_inf_left T ((Subgroup.centralizer_le L.le_V).trans (Subgroup.centralizer_le_normalizer _))
+
+end CFSG.Quasithin.C1Pack153

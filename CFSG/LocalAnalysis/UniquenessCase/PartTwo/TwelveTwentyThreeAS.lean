@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThreeOne
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22tc
 public import CFSG.LocalAnalysis.WeakClosure81.InFASMulEquiv
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASLift
 
 public section
 
@@ -29,15 +30,15 @@ theorem twelve_eighteen_three_of_no_calO1_AS (hH : Hyp6H M V₀ V) (hV₀ : V₀
   set J := H ⊓ centralizer (E3.cClos V k S : Set G) with hJ
   have hSJ : S ≤ normalizer (J : Set G) :=
     A1a.le_normalizer_inf (hS.le.trans Subgroup.le_normalizer)
-      (A1a.le_normalizer_centralizer
+      (le_normalizer_centralizer_of
         (Subgroup.le_normalizer.trans (E3.normalizer_le_normalizer_cClos (V := V) (i := k) S)))
   suffices hres : twoResidual H ≤ J by
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 (hres.trans inf_le_right)
   by_cases hHM : H ≤ J ⊔ S
-  · exact CFSG.Quasithin.RonanE111.twoResidual_le_of_le_sup_two hSJ hS.isPGroup hHM
+  · exact twoResidual_le_of_le_sup_two hSJ hS.isPGroup hHM
   · exfalso
-    obtain ⟨A, hA, K, hK, hKM⟩ := UC22.uc22p22tc_exists_isE_not_le hH.elemAbelian hS hF
+    obtain ⟨A, hA, K, hK, hKM⟩ := WeakClosure81.exists_gammaSet_isE_not_le_of_inFSqAS hH.elemAbelian hS hF
       le_sup_right hHM (exists_gammaSet_not_le_pCoreOf hS hHN)
     have hcomm := commutator_twoResidual_cClos_eq_bot_of_no_calO1_gen hH hV₀ hink hkr hkm
       hno hS hA hK
@@ -79,7 +80,7 @@ theorem TwelveTwentyTwo.twelve_eighteen_three_AS (D : Data G) (hx : DataExt D)
     · have h0 : i + n = 0 := by omega
       rw [h0]
       exact lt_of_lt_of_le (by norm_num)
-        (TwelveEighteen.one_le_rMV (B2F.isPGroup_of_isElemAbelian hV) hH.normalizer_eq)
+        (TwelveEighteen.one_le_rMV (G92.isPGroup_two_of_elem hV) hH.normalizer_eq)
   have hno : ∀ g : G, ¬ InCalO1 (i + n) D.M V₀ V g := fun g hg => hemp g hg.1
   exact TwelveEighteen.twelve_eighteen_three_of_no_calO1_AS hH hV₀ le_rfl hkr hjm hno hS hF
 
@@ -105,7 +106,7 @@ theorem twelve_twentyTwo_three_AS (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 
   have hNi : ¬ normalizer (E3.wClos V (Δ.sup ι) D.T : Set G) ≤ D.M :=
     twelve_twentyTwo_two D hx h61 h127 h1114 h162 hTor h1482 h126 h hV₀ hXM hXn hX1 (by omega)
       (TwelveTwentyTwo.xCond1218_anti (by omega) hab)
-  have hVT := TwelveTwentyTwo.le_T_of_hyp125 h
+  have hVT := s15_13A_le_T h
   have hW0 : E3.wClos V 0 D.T ≠ ⊥ := E3.wClos_ne_bot hV hVT (by omega)
   have hW02 : IsPGroup 2 (E3.wClos V 0 D.T) :=
     (TwelveTwentyTwo.isPGroup_T D).to_le (E3.wClos_le 0 D.T)
@@ -121,7 +122,7 @@ theorem twelve_twentyTwo_three_AS (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 
   rw [Subgroup.commutator_comm] at hC
   have hR : twoResidual H ≤ centralizer (E3.cClos V (Δ.sup ι) D.T : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 hC
-  obtain ⟨g, hgN, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 hNi
+  obtain ⟨g, hgN, hgM⟩ := not_le_iff_exists_mem_notMem.1 hNi
   exact hO2 H hH g hgM
     (TwelveTwentyTwo.le_conjSubgroup_of_le_centralizer_cClos h hV₀ (by omega) hR hgN)
 

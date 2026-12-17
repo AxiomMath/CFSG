@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.QRCPairedDihedral
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -35,13 +37,13 @@ theorem dihedral_pair {S B E₁ : Subgroup A} {e x₁ : A} {ℓ : ℕ} (hℓ : �
     rw [h1, hex, inv_inv]
   set L₁ := E₁ ⊔ conjugate E₁ x₁ with hL₁
   have hconj_e : x₁⁻¹ * e * x₁ ∈ conjugate E₁ x₁ := by
-    rw [mem_conjugate_iff, show x₁ * (x₁⁻¹ * e * x₁) * x₁⁻¹ = e by group]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show x₁ * (x₁⁻¹ * e * x₁) * x₁⁻¹ = e by group]
     exact heE
   have hx₁sq : e * (x₁⁻¹ * e * x₁) = x₁ ^ 2 := by
     calc e * (x₁⁻¹ * e * x₁) = (e * x₁⁻¹ * e⁻¹) * x₁ := by rw [heinv]; group
       _ = x₁ ^ 2 := by rw [hex', sq]
   have hx₁L : x₁ ∈ L₁ := by
-    have h2 : x₁ ^ 2 ∈ L₁ := hx₁sq ▸ L₁.mul_mem (mem_sup_left heE) (mem_sup_right hconj_e)
+    have h2 : x₁ ^ 2 ∈ L₁ := hx₁sq ▸ L₁.mul_mem (Subgroup.mem_sup_left heE) (Subgroup.mem_sup_right hconj_e)
     have h3 : x₁ = (x₁ ^ 2) ^ ((ℓ + 1) / 2) := by
       rw [← pow_mul, show 2 * ((ℓ + 1) / 2) = ℓ + 1 by omega, pow_succ, hx₁ℓ, one_mul]
     rw [h3]
@@ -66,18 +68,18 @@ theorem dihedral_pair {S B E₁ : Subgroup A} {e x₁ : A} {ℓ : ℕ} (hℓ : �
   have hLz : L₁ = zpowers x₁ ⊔ zpowers e := by
     apply le_antisymm
     · refine sup_le (by rw [hE₁z]; exact le_sup_right) fun y hy => ?_
-      rw [mem_conjugate_iff] at hy
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
       have h1 : y = x₁⁻¹ * (x₁ * y * x₁⁻¹) * x₁ := by group
       rw [h1]
-      exact mul_mem (mul_mem (mem_sup_left (inv_mem (mem_zpowers x₁)))
-        (mem_sup_right (hE₁z ▸ hy))) (mem_sup_left (mem_zpowers x₁))
-    · exact sup_le (zpowers_le.2 hx₁L) (zpowers_le.2 (mem_sup_left heE))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (inv_mem (mem_zpowers x₁)))
+        (Subgroup.mem_sup_right (hE₁z ▸ hy))) (Subgroup.mem_sup_left (mem_zpowers x₁))
+    · exact sup_le (zpowers_le.2 hx₁L) (zpowers_le.2 (Subgroup.mem_sup_left heE))
   have heC : e ∉ zpowers x₁ := by
     intro h
     have h1 := orderOf_dvd_of_mem_zpowers h
     rw [hoe, hox] at h1
     exact hℓ2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hℓ).1 h1).symm
-  obtain ⟨φ⟩ := CFSG.Glauberman.Dickson.nonempty_sup_zpowers_mulEquiv_dihedral (zpowers x₁)
+  obtain ⟨φ⟩ := nonempty_sup_zpowers_mulEquiv_dihedral (zpowers x₁)
     inferInstance e heC hee hinv
   have hCℓ : Nat.card (zpowers x₁) = ℓ := by rw [Nat.card_zpowers, hox]
   rw [hCℓ] at φ
@@ -128,11 +130,11 @@ theorem dihedral_pair {S B E₁ : Subgroup A} {e x₁ : A} {ℓ : ℕ} (hℓ : �
     rw [mem_bot]
     by_contra hy1
     have hyE : y ∈ E₁ := by simpa using hy 1 (one_mem L₁)
-    have hye : y = e := H13.QRC.eq_of_mem_zpowers_of_orderOf_two hoe (hE₁z ▸ hyE) hy1
+    have hye : y = e := eq_of_mem_zpowers_of_ne_one hoe (hE₁z ▸ hyE) hy1
     have h1 : x₁ * y * x₁⁻¹ ∈ E₁ := hy x₁ hx₁L
     rw [hye] at h1
     have h2 : x₁ * e * x₁⁻¹ = e := by
-      refine H13.QRC.eq_of_mem_zpowers_of_orderOf_two hoe (hE₁z ▸ h1) fun h => he1' ?_
+      refine eq_of_mem_zpowers_of_ne_one hoe (hE₁z ▸ h1) fun h => he1' ?_
       have h3 : e = x₁⁻¹ * (x₁ * e * x₁⁻¹) * x₁ := by group
       rw [h3, h, mul_one, inv_mul_cancel]
     have h4 : x₁ * e = e * x₁ := by

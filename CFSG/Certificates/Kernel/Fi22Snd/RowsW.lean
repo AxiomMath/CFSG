@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.Fi22Nbr3153W
 public import CFSG.Certificates.Kernel.Fi22Snd.Rows
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -20,7 +24,7 @@ theorem roundK_testBit {x H s : Nat} {P : Nat → Prop} {pos pos' : Nat → Nat}
     (hpos : ∀ p, P p → (b p → pos' p = pos p + s) ∧ (¬ b p → pos' p = pos p)) :
     ∀ q, (roundK H s x).testBit q = true ↔ ∃ p, P p ∧ q = pos' p := by
   intro q
-  rw [roundK, CFSG.KC.Pack.strictN_eq]
+  rw [roundK, KS.QMdlK.strictN_q]
   change ((x ^^^ (x &&& H)) ||| ((x &&& H) <<< s)).testBit q = true ↔ _
   have e1 : (x ^^^ (x &&& H)).testBit q = (x.testBit q && !H.testBit q) := by
     rw [Nat.testBit_xor, Nat.testBit_and]
@@ -65,9 +69,6 @@ theorem round_step {x H B e s : Nat} {m : Nat}
     ∀ q, (roundK H s x).testBit q = true ↔ ∃ _p, (_p < 4096 ∧ m.testBit _p = true) ∧ q = posF e _p :=
   roundK_testBit hx (fun _p hp => mask_testBit hH hp.1) (fun _p _ => hpos _p)
 
-theorem testBit_ge {m k q : Nat} (hm : m < 2 ^ k) (hq : k ≤ q) : m.testBit q = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hm (Nat.pow_le_pow_right (by norm_num) hq))
-
 theorem start_testBit {m : Nat} (hm : m < 2 ^ 4096) :
     ∀ q, m.testBit q = true ↔ ∃ p, (p < 4096 ∧ m.testBit p = true) ∧ q = posF 4096 p := by
   intro q
@@ -75,7 +76,7 @@ theorem start_testBit {m : Nat} (hm : m < 2 ^ 4096) :
   · intro h
     have hq : q < 4096 := by
       by_contra hq
-      rw [testBit_ge hm (by omega)] at h
+      rw [bit_hi hm (by omega)] at h
       exact Bool.noConfusion h
     exact ⟨q, ⟨hq, h⟩, by unfold posF; omega⟩
   · rintro ⟨p, ⟨hp, h⟩, rfl⟩
@@ -126,7 +127,7 @@ theorem testBit_sum_pow {f : Nat → Nat} : ∀ m, (∀ i, i + 1 < m → f i < f
         have hno : ¬ ∃ i < m, f i = q := by
           rintro ⟨i, hi, rfl⟩
           have h1 := (A (f i)).2 ⟨i, hi, rfl⟩
-          rw [testBit_ge hlt (by omega)] at h1
+          rw [bit_hi hlt (by omega)] at h1
           exact Bool.noConfusion h1
         rw [decide_eq_true_iff]
         constructor
@@ -143,13 +144,13 @@ theorem rowOK_of_W {n d : Nat} {R M S D : Nat → Nat} (hn : n ≤ 4096) (hd : d
     (hD : DilOK D) {x : Nat} (h : rowOKW n d R M S D x = true) : rowOK n d R M S x = true := by
   unfold rowOKW at h
   rw [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h'⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h''⟩ := CFSG.KC.Pack.band_iff.1 h'
-  obtain ⟨h3, h'''⟩ := CFSG.KC.Pack.band_iff.1 h''
-  obtain ⟨h4, h5⟩ := CFSG.KC.Pack.band_iff.1 h'''
+  obtain ⟨h1, h'⟩ := band_true.1 h
+  obtain ⟨h2, h''⟩ := band_true.1 h'
+  obtain ⟨h3, h'''⟩ := band_true.1 h''
+  obtain ⟨h4, h5⟩ := band_true.1 h'''
   unfold rowOK
   rw [CFSG.KC.Pack.strictB_eq]
-  refine CFSG.KC.Pack.band_iff.2 ⟨h1, CFSG.KC.Pack.band_iff.2 ⟨h2, CFSG.KC.Pack.band_iff.2 ⟨h3, ?_⟩⟩⟩
+  refine band_true.2 ⟨h1, band_true.2 ⟨h2, band_true.2 ⟨h3, ?_⟩⟩⟩
   set r := R x with hr
   set m := M x with hmd
   have hm : m < 2 ^ 4096 := by

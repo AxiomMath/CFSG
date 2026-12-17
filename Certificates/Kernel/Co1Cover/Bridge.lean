@@ -86,9 +86,6 @@ theorem facts10061 :
       h1, h2]
     rfl
 
-private theorem presentation_eq :
-    TauCeti.SporadicName.M24.presentation = TauCeti.Sporadic.m24Presentation := rfl
-
 theorem fget_zero (X : Nat) : fget X 0 24 = X / 2 ^ (24 * 0) % 2 ^ 24 := by
   have h := Nat.and_two_pow_sub_one_eq_mod X 24
   simp only [fget, maskN, pw2, Nat.mul_zero, pow_zero, Nat.div_one]
@@ -102,9 +99,9 @@ theorem facts10063 :
     ∧ (CFSG.Sporadic.SmallF2.rowsMatrix 24 (mulRows 24 (rrCov 4) (rrCov 5)) ≠
       CFSG.Sporadic.SmallF2.rowsMatrix 24 (mulRows 24 (rrCov 5) (rrCov 4))) := by
   refine ⟨?_, ?_, ?_⟩
-  · rw [presentation_eq, CFSG.KBAlt.M24.rels_eq, rr4, rr5, inv_sound inv4_ok, inv_sound inv5_ok]
+  · rw [TauCeti.SporadicName.presentation_M24, CFSG.KBAlt.M24.rels_eq, rr4, rr5, inv_sound inv4_ok, inv_sound inv5_ok]
     exact relCheck_sound rel24_ok
-  · rw [presentation_eq, CFSG.KBAlt.M24.rels_eq, Aa_eq, Ba_eq, mul_sound bb_ok]
+  · rw [TauCeti.SporadicName.presentation_M24, CFSG.KBAlt.M24.rels_eq, Aa_eq, Ba_eq, mul_sound bb_ok]
     exact relCheck_sound rel11_ok
   · rw [rr4, rr5, mul_sound (Nat.beq_refl (mulF 24 R4 R5)), mul_sound (Nat.beq_refl (mulF 24 R5 R4))]
     intro h

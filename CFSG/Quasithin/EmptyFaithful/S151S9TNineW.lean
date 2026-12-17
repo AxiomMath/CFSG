@@ -33,17 +33,13 @@ theorem evalElt_replicate (els : Array Γ) (l k : ℕ) :
     evalElt els (List.replicate k l) = els.getD l 1 ^ k := by
   simp [evalElt, List.map_replicate, List.prod_replicate]
 
-theorem evalElt_append (els : Array Γ) (u v : List ℕ) :
-    evalElt els (u ++ v) = evalElt els u * evalElt els v := by
-  simp [evalElt]
-
 theorem evalElt_conj9Word {x₁ x₆ r : Γ} (h1 : x₁ * x₁ * x₁ = 1) (h6 : x₆ * x₆ * x₆ = 1)
     {a b : ℕ} (ha : a < 3) (hb : b < 3) :
     evalElt #[x₁, x₆, r] (conj9Word a b) = (x₁ ^ a * x₆ ^ b)⁻¹ * r * (x₁ ^ a * x₆ ^ b) := by
   have e0 : (#[x₁, x₆, r] : Array Γ).getD 0 1 = x₁ := rfl
   have e1 : (#[x₁, x₆, r] : Array Γ).getD 1 1 = x₆ := rfl
   have e2 : evalElt (#[x₁, x₆, r] : Array Γ) [2] = r := by simp [evalElt]
-  simp only [conj9Word, evalElt_append, evalElt_replicate, e0, e1, e2,
+  simp only [conj9Word, KD.AutJ2Lat.evalElt_app, evalElt_replicate, e0, e1, e2,
     pow_three_sub_mod h1 ha, pow_three_sub_mod h6 hb, mul_inv_rev, mul_assoc]
 
 end Words

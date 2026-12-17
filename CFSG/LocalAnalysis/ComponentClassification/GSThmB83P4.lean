@@ -161,7 +161,7 @@ theorem normalizer_P_le_centralizer (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCen
       have hmax := T.maximal_isPGroup.eq_of_ge hsup le_sup_left
       have hn'T : n' ∈ (T : Subgroup ↥h.C0) := by
         rw [← hmax]
-        exact mem_sup_right (mem_zpowers n')
+        exact Subgroup.mem_sup_right (mem_zpowers n')
       rw [hT] at hn'T
       have hc : (n' : X) * d.b = d.b * n' := d.P_comm_Q hn'T d.b_mem_Q
       rw [hc, mul_inv_cancel_right] at hn'b

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFour
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.ClassicalGroups.Orthogonal.Models
 public import CFSG.Blueprint.Catalog
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

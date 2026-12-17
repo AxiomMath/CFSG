@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Quasithin.Recognition.M12AscS6b
-public import Certificates.Certificate8083
 import CFSG.Assembly.LowTwoRankDefs
 
 public section
@@ -12,7 +11,7 @@ namespace CertificateChecks.Batch8950
 
 open Equiv CFSG.Quasithin
 
-private theorem ρ_pcp_0 : pcp = swap 3 4 * pa * swap 3 4 := by
+public theorem ρ_pcp_0 : pcp = swap 3 4 * pa * swap 3 4 := by
   decide +kernel
 
 private theorem z_ne_a_0 : ¬swap 0 1 = pa := by

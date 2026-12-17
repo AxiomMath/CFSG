@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SchurFactsCore
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,11 +28,11 @@ theorem center_eq_bot_of_multiplier {p : ℕ} (hp : p.Prime) (hperf : ⁅S, S⁆
     (hM : ¬ p ∣ Nat.card (CFSG.Open.griessHopfMultiplier T)) : Subgroup.center ↥S = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   have hperf' : Group.IsPerfect ↥S :=
-    ⟨CFSG.LocalAnalysis.GLTheoremA.S267.perfect_of_commutator_self_eq hperf⟩
+    ⟨commutator_top_of_perfect hperf⟩
   have hdvd := CFSG.AGLEmbedding.card_center_dvd_card_griessHopfMultiplier hperf'
     ((psimpleEquivCenterQuotOfCore hcore).symm.trans e)
   have hpg :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot
+    HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup
       hp hcore
   by_contra hne
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hpg

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.D2Tools
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,11 +12,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.LieType.BorelTits
 
 variable {V : Type*} [CommGroup V] [Finite V]
-
-omit [Finite V] in
-theorem apply_apply_of_sq {t : MulAut V} (ht2 : t ^ 2 = 1) (w : V) : t (t w) = w := by
-  have := congrArg (fun g : MulAut V => g w) ht2
-  simpa [pow_two, MulAut.mul_apply] using this
 
 omit [Finite V] in
 theorem exists_fixed_of_invariant (hV : ∀ v : V, v ^ 2 = 1) {W : Subgroup V} {t : MulAut V}
@@ -25,7 +23,7 @@ theorem exists_fixed_of_invariant (hV : ∀ v : V, v ^ 2 = 1) {W : Subgroup V} {
   by_cases hu : (c : V) * t (c : V) = 1
   · refine ⟨c, hcW, hc1, ?_⟩
     have h1 : t (c : V) = (c : V)⁻¹ := eq_inv_of_mul_eq_one_right hu
-    rw [h1, inv_eq_self_of_sq_eq_one hV]
+    rw [h1, inv_eq_self_of hV]
   · refine ⟨(c : V) * t (c : V), W.mul_mem hcW (hW _ hcW), hu, ?_⟩
     rw [map_mul, apply_apply_of_sq ht2, mul_comm]
 
@@ -62,7 +60,7 @@ theorem even_rk_of_free (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut V)}
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have h := prime_dvd_card_sub_one hY hF hfix
   rw [card_eq_two_pow hV F] at h
-  exact even_of_three_dvd_two_pow_sub_one h
+  exact even_of_three_dvd h
 
 omit [Finite V] in
 theorem mem_stabSub_of_zpowers {g : MulAut V} {W : Subgroup V}
@@ -105,7 +103,7 @@ theorem commSub_fixV_eq (hV : ∀ v : V, v ^ 2 = 1) {Q : Subgroup (MulAut V)}
     commSub (fixV (Subgroup.zpowers t)) Q = commV Q ⊓ fixV (Subgroup.zpowers t) := by
   have hinv : ∀ g ∈ Q, ∀ w ∈ fixV (Subgroup.zpowers t), g w ∈ fixV (Subgroup.zpowers t) := by
     intro g hg w hw
-    rw [mem_fixV_zpowers_iff] at hw ⊢
+    rw [mem_fixV_zpowers_iff_apply] at hw ⊢
     have h1 : t (g w) = g (t w) := by
       calc t (g w) = (t * g) w := rfl
         _ = (g * t) w := by rw [hcomm g hg]

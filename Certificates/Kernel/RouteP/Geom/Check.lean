@@ -6,6 +6,7 @@ public import Certificates.Data.Kernel.RouteP.Geom
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.Repo
 public import Mathlib
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 #kc_repo #kc_ktree CFSG.KD.RouteP.GeomLv R "Certificates/Kernel/RouteP/Geom/data/geom.bin" 196608 4
   26345472 17983003297635026719
@@ -16,27 +17,9 @@ namespace CFSG.KD.RouteP.GeomLv
 
 open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.RouteP
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem letB_eq (v : Nat) (f : Nat → Bool) : letB v f = f v := by cases v <;> rfl
-
-theorem andB_t {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
-  rw [ha, hb]
-  rfl
-
-theorem closeS_one {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {gens : List Int} {n a b c : Nat}
-    (h : Nat.beq (roundS NW KA KB gens a) b = true) (hc : closeS NW KA KB gens n b = c) :
-    closeS NW KA KB gens (n + 1) a = c := by
-  change strictN (roundS NW KA KB gens a) (closeS NW KA KB gens n) = c
-  rw [strictN_eq, Nat.eq_of_beq_eq_true h]
-  exact hc
-
-theorem closeS_zero (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (gens : List Int) (a : Nat) :
-    closeS NW KA KB gens 0 a = a := rfl
-
 theorem allI_of {f : Nat → Bool} : ∀ {n : Nat}, (∀ i < n, f i = true) → allI n f = true
   | 0, _ => rfl
-  | n + 1, h => andB_t (h n (by omega)) (allI_of fun i hi => h i (by omega))
+  | n + 1, h => Certificates.LCE.andB_intro (h n (by omega)) (allI_of fun i hi => h i (by omega))
 
 theorem lt7 {p : Nat → Prop} (h0 : p 0) (h1 : p 1) (h2 : p 2) (h3 : p 3) (h4 : p 4) (h5 : p 5)
     (h6 : p 6) : ∀ i < 7, p i := by
@@ -53,10 +36,6 @@ theorem lt7 {p : Nat → Prop} (h0 : p 0) (h1 : p 1) (h2 : p 2) (h3 : p 3) (h4 :
       Nat.add (nIf(Nat.blt (Nat.add (Nat.shiftLeft h 6) l) 24576,
         pc64 (fld(y, Nat.mul l 64, nat_lit 18446744073709551615)), 0)) ih2) 64)) ih) hi
 
-theorem testBit_onesG (w i : Nat) : (Nat.sub (Nat.shiftLeft 1 w) 1).testBit i = decide (i < w) := by
-  change (1 <<< w - 1).testBit i = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_sub_one]
-
 theorem fld_geoBlk (x h l : Nat) (hl : l < 64) :
     fld(x, Nat.mul (Nat.add (Nat.shiftLeft h 6) l) (nat_lit 64), nat_lit 18446744073709551615) =
       fld(geoBlk x h, Nat.mul l 64, nat_lit 18446744073709551615) := by
@@ -69,7 +48,7 @@ theorem fld_geoBlk (x h l : Nat) (hl : l < 64) :
     ((((x >>> (h * 4096)) &&& (Nat.sub (Nat.shiftLeft 1 4096) 1)) >>> (l * 64)) &&&
       (2 ^ 64 - 1)).testBit i
   rw [Nat.testBit_and, Nat.testBit_and, Nat.testBit_two_pow_sub_one, Nat.testBit_shiftRight,
-    Nat.testBit_shiftRight, Nat.testBit_and, testBit_onesG, Nat.testBit_shiftRight,
+    Nat.testBit_shiftRight, Nat.testBit_and, testBit_onesY, Nat.testBit_shiftRight,
     Nat.shiftLeft_eq]
   by_cases hi : i < 64
   · have e : (h * 2 ^ 6 + l) * 64 + i = h * 4096 + (l * 64 + i) := by ring
@@ -110,7 +89,7 @@ theorem pcount_eq_pcountG (x : Nat) : pcount x = pcountG x (nat_lit 384) := by
     | zero => rfl
     | succ n ih =>
       change Nat.add _ _ = Nat.add _ _
-      rw [ih, strictN_eq, pcountG_inner x n 64 le_rfl]
+      rw [ih, KS.Ord.strictN_eqO, pcountG_inner x n 64 le_rfl]
   have e1 : pcount x = sumBelow (nat_lit 24576) (nat_lit 384)
       (fun c => pc64 (fld(x, Nat.mul c (nat_lit 64), nat_lit 18446744073709551615))) := rfl
   have e2 : ∀ n, sumBelow (nat_lit 24576) n
@@ -142,10 +121,10 @@ theorem geomSetOK_of {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {NWO : Nat
       (letB (Nat.land (imgS NWO KAO KBO (-10) (S 1)) (S 1)) fun X => Nat.beq (Nat.land X A) X) = true) :
     geomSetOK NW KA KB NWO KAO KBO zg ag = true := by
   unfold geomSetOK
-  simp only [letB_eq]
+  simp only [KS.Fi24Net.letB_eq']
   rw [h0, h1, h2, h3, h4, h5, h6, hA, hS]
-  exact andB_t (andB_t (allI_of fun i hi => andB_t (hcl i hi) (cnt_of (hm i hi))) hdc)
-    (andB_t (allI_of hd) (andB_t (andB_t hAc (cnt_of hAm)) hr))
+  exact Certificates.LCE.andB_intro (Certificates.LCE.andB_intro (allI_of fun i hi => Certificates.LCE.andB_intro (hcl i hi) (cnt_of (hm i hi))) hdc)
+    (Certificates.LCE.andB_intro (allI_of hd) (Certificates.LCE.andB_intro (Certificates.LCE.andB_intro hAc (cnt_of hAm)) hr))
 
 theorem s1_0 : Nat.beq (roundS NWP KAP KBP [-29, -30, -31, -32, -33, -34, -35, -36, -38, -39] (single 1479)) (R 0) = true := by
   quickRfl

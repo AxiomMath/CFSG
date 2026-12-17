@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TripleCoverWideHolds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.NoncyclicCentre
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ScopeBFrontier
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 
 public section
 

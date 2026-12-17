@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.EvenSporadicStandard.TwoHS
 open Subgroup
 
 variable {X : Type*} [Group X]
-
-theorem comm_of_conj_eq {n a : X} (h : n * a * n⁻¹ = a) : n * a = a * n := by
-  calc n * a = (n * a * n⁻¹) * n := by group
-    _ = a * n := by rw [h]
 
 theorem mem_Q_or_of_normalizes (Q : Subgroup X) {τ v x n : X}
     (hQ : ∀ y : X, (y * τ = τ * y ∧ y * v = v * y) ↔ y ∈ Q) (hτvc : τ * v = v * τ)
@@ -40,7 +37,7 @@ theorem mem_Q_or_of_normalizes (Q : Subgroup X) {τ v x n : X}
   · rcases hv' with h2 | h2 | h2 | h2
     · exact absurd h2 (hne1 n hv1)
     · exact absurd (h1.trans h2.symm) hneq
-    · exact Or.inl ((hQ n).1 ⟨comm_of_conj_eq h1, comm_of_conj_eq h2⟩)
+    · exact Or.inl ((hQ n).1 ⟨commute_of_conj_eq h1, commute_of_conj_eq h2⟩)
     · exfalso
       apply hnc
       refine ⟨n * x, ?_⟩
@@ -51,10 +48,10 @@ theorem mem_Q_or_of_normalizes (Q : Subgroup X) {τ v x n : X}
     · exact absurd h2 (hne1 n hv1)
     · right
       refine (hQ _).1 ⟨?_, ?_⟩
-      · apply comm_of_conj_eq
+      · apply commute_of_conj_eq
         calc x⁻¹ * n * τ * (x⁻¹ * n)⁻¹ = x⁻¹ * (n * τ * n⁻¹) * x := by group
           _ = τ := by rw [h1, ← hxτ']
-      · apply comm_of_conj_eq
+      · apply commute_of_conj_eq
         calc x⁻¹ * n * v * (x⁻¹ * n)⁻¹ = x⁻¹ * (n * v * n⁻¹) * x := by group
           _ = v := by rw [h2, ← hxv']
     · exact absurd (h1.trans h2.symm) hneq
@@ -85,7 +82,7 @@ theorem le_of_isPGroup (P Q : Subgroup X) (hQP : Q ≤ P) {τ v x : X}
     (R : Subgroup X) (hR : IsPGroup 2 R) (hPR : P ≤ R) : R ≤ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hRP
-  obtain ⟨g, hgR, hgP⟩ := IsConcreteLE.not_le_iff_exists.1 hRP
+  obtain ⟨g, hgR, hgP⟩ := not_le_iff_exists_mem_notMem.1 hRP
   have hnil : Group.IsNilpotent ↥R := hR.isNilpotent
   have hnc' := Group.normalizerCondition_of_isNilpotent (G := ↥R)
   set P' : Subgroup ↥R := P.subgroupOf R with hP'
@@ -95,7 +92,7 @@ theorem le_of_isPGroup (P Q : Subgroup X) (hQP : Q ≤ P) {τ v x : X}
     apply hgP
     have : (⟨g, hgR⟩ : ↥R) ∈ P' := by rw [h]; exact Subgroup.mem_top _
     exact this
-  obtain ⟨n', hn'N, hn'P⟩ := (IsConcreteLE.lt_iff_le_and_exists.1 (hnc' P' hlt)).2
+  obtain ⟨n', hn'N, hn'P⟩ := (lt_iff_le_and_exists_mem_notMem.1 (hnc' P' hlt)).2
   set n : X := n'.1 with hn
   have hnorm : ∀ p ∈ P, n * p * n⁻¹ ∈ P ∧ n⁻¹ * p * n ∈ P := by
     intro p hp

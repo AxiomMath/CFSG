@@ -110,9 +110,9 @@ theorem autMatrix_mulVec (ψ : Multiplicative (Fin n → ZMod 2) ≃* Multiplica
 theorem autMatrix_mul_symm
     (ψ : Multiplicative (Fin n → ZMod 2) ≃* Multiplicative (Fin n → ZMod 2)) :
     autMatrix ψ * autMatrix ψ.symm = 1 := by
-  refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-  rw [Matrix.toLin'_mul, LinearMap.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
-    autMatrix_mulVec, autMatrix_mulVec, Matrix.toLin'_one, LinearMap.id_apply]
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+  rw [Matrix.mulVecLin_mul, LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    autMatrix_mulVec, autMatrix_mulVec, Matrix.mulVecLin_one, LinearMap.id_apply]
   simp
 
 theorem det_autMatrix (ψ : Multiplicative (Fin n → ZMod 2) ≃* Multiplicative (Fin n → ZMod 2)) :

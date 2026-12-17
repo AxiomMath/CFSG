@@ -34,7 +34,7 @@ theorem four_le_ker {S : Finset Nat} (hS : XorClosed S) (h8 : S.card = 8) (φ : 
       · intro x hx
         simp only [Finset.coe_filter, Set.mem_ofPred_eq, Bool.not_eq_false] at hx ⊢
         refine ⟨hS.2.2 x hx.1 w hw, ?_⟩
-        rw [form_xor_right, hx.2, hφw]
+        rw [CFSG.SmithL6.Kernel.form_xor, hx.2, hφw]
         rfl
       · intro x _ y _ e
         have e' := congrArg (· ^^^ w) e

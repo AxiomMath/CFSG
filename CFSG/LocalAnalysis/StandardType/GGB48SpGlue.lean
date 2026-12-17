@@ -38,7 +38,7 @@ theorem center_eq_bot_of_quasisimple_psp63 {Y : Type} [Group Y] [Finite Y]
     simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional, hg, he,
       Nat.card_prod, h1, mul_one]
   have hdvd :=
-    CFSG.ComponentClassification.CatFactsL4U4.Cover82.Mult.card_center_dvd_hopfMultiplier
+    Quasithin.H13.SLMult.card_center_dvd_multiplier
       (Q := Y) (S := Y ⧸ Subgroup.center Y) (MulEquiv.refl (Y ⧸ Subgroup.center Y))
   rw [hcard] at hdvd
   exact Subgroup.card_eq_one.1 (Nat.dvd_one.1 hdvd)
@@ -52,7 +52,7 @@ theorem ggB48_of_sp_six_four
     (hmod : StatedClassicalModel (↥N ⧸ Subgroup.center ↥N) .PSp 3 2 2) :
     48 ≤ Nat.card (ggAutomizer N Bs) := by
   have hqs : CFSG.Assembly.IsQuasisimple N := isQuasisimple_of_largeEvenMarking hinn
-  have hY : CFSG.IsQuasisimple ↥N := (TableBSymp.isQuasisimple_iff ↥N).mp hqs
+  have hY : CFSG.IsQuasisimple ↥N := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥N).mp hqs
   have hZ : Subgroup.center ↥N = ⊥ := center_eq_bot_of_quasisimple_psp63 hY hmod
   have hnorm : Bs ≤ Subgroup.normalizer (N : Set G) := GGInnerDiagOn.le_normalizer hinn
   obtain ⟨hadm, K, _, _, hK, ⟨eK⟩⟩ := hmod

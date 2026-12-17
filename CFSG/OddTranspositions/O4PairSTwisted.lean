@@ -1,6 +1,7 @@
 module
 
 public import CFSG.OddTranspositions.O4PairTenInvolutions
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -74,7 +75,7 @@ private theorem map_frob25t_map_frob25t (p : Matrix.SpecialLinearGroup (Fin 2) F
   intro i j
   simp [Matrix.SpecialLinearGroup.map_apply_coe, frob25t]
 
-private theorem psl2FieldAut_mk (e : F25t ≃+* F25t)
+public theorem psl2FieldAut_mk (e : F25t ≃+* F25t)
     (A : Matrix.SpecialLinearGroup (Fin 2) F25t) :
     CFSG.GorensteinWalter.psl2FieldAut F25t e (CFSG.PSL2Table.mk A) =
       CFSG.PSL2Table.mk (Matrix.SpecialLinearGroup.map e.toRingHom A) := by
@@ -375,7 +376,7 @@ private theorem map_frob_eq_neg_of_mk_eq {A : Matrix.SpecialLinearGroup (Fin 2) 
       rw [← h'] at hh
       exact hh
     rw [h2] at h1
-    exact (CFSG.PSL2Table.neg_one_ne_one_SL two_ne_zero_f25t) h1
+    exact (neg_one_ne_one_sl2 two_ne_zero_f25t) h1
   · have h3 := congrArg (fun X : Matrix.SpecialLinearGroup (Fin 2) F25t => -X) h'
     rw [neg_neg] at h3
     exact h3.symm

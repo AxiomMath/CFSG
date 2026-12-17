@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicMovedPer
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalOut
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalDefs
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,16 +25,6 @@ open scoped commutatorElement
 section Perfect
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_mul_eq {a b c d : G} (hcb : c * b = b * c) (hcd : c * d = d * c)
-    (hda : d * a = a * d) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hda' : d * a⁻¹ = a⁻¹ * d := (Commute.inv_right (show Commute d a from hda)).eq
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-      = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by group
-    _ = a * b * (c * d * c⁻¹) * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hcb]; group
-    _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by rw [hcd, mul_inv_cancel_right]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hda']; group
 
 theorem commutator_closure_pair {a b : G} {p q r : ℕ} (ha : a ^ p = 1) (hb : b ^ q = 1)
     (hab : (a * b) ^ r = 1) (hpq : p.Coprime q) (hpr : p.Coprime r) (hqr : q.Coprime r) :
@@ -218,7 +214,7 @@ theorem sporadicCaseOdd_of_perfectCentralizerBound
   obtain ⟨g, hg, T, hT1, hT2⟩ := h33 G A hyp
   obtain ⟨ψ, hψ⟩ := exists_isActionHom hW hq.1 e
   have hR := h32 G A hyp
-  have hK := tightlyEmbedded_centralizer_of_standard hyp.standard
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hyp.standard
   have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [hyp.standard.2.2.2.1]
     exact hg
@@ -237,7 +233,7 @@ theorem sporadicCaseOdd_of_perfectCentralizerBound
     simpa [mul_assoc] using this
   have hTN : T ≤ normalizer (A : Set G) := hT1.le.trans inf_le_right
   have hTC : T ⊓ centralizer (A : Set G) = ⊥ := by
-    refine two_subgroup_of_odd_eq_bot _ (centralizer (A : Set G) ⊓
+    refine two_in_odd_eq_bot _ (centralizer (A : Set G) ⊓
       rightConjugate (centralizer (A : Set G)) g) (hT2.isPGroup.to_inf_left) (hK.2 g hgK) ?_
     exact le_inf inf_le_right (inf_le_left.trans hT2.le)
   have hT4 : 4 ≤ Nat.card T := by
@@ -296,7 +292,7 @@ theorem sporadicCaseOdd_of_perfectCentralizerBound
     exact hinj a 1 ha (one_mem T) (h.trans h1.symm)
   have hcomm : ψ ⟨b, hTN hbT⟩ * ψ ⟨t, hTN htT⟩ = ψ ⟨t, hTN htT⟩ * ψ ⟨b, hTN hbT⟩ := by
     rw [← map_mul, ← map_mul]
-    exact congrArg ψ (Subtype.ext (commute_of_sq_eq_one hTab hbT htT))
+    exact congrArg ψ (Subtype.ext (FooteLit.commute_of_sq_eq_one hTab hbT htT))
   have hne : ψ ⟨b, hTN hbT⟩ ≠ ψ ⟨t, hTN htT⟩ := fun h => hbt (hinj b t hbT htT h)
   obtain ⟨P, hP, hPt, hPb⟩ := hr _ (hsq t htT) (hne1 t htT ht1)
   have hlt1 := hPb _ (key t htT ht1 P hP hPt b hbT) hcomm (hsq b hbT) (hne1 b hbT hb1) hne

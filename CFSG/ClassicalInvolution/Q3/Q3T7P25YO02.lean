@@ -26,8 +26,8 @@ theorem om5StabDiag_proved : Om5StabDiag := by
   intro K₀ K₀' _ _ L hL s hA hA'
   obtain ⟨Φ, z', a₀, b₀, hD⟩ := hL
   obtain ⟨fr⟩ := C5O.M.exists_frame hD
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := C5O.M.two_ne_zero_gf 1 (by norm_num : (3 : ℕ) ≠ 2)
-  have h4 : Nat.card (GaloisField 3 1) = 3 := Q3T7P25.natCard_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := ModelFacts.two_ne_zero_galoisField 1 (by norm_num : (3 : ℕ) ≠ 2)
+  have h4 : Nat.card (GaloisField 3 1) = 3 := CFSG.ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three
   obtain ⟨M, σ, hs⟩ := fr.exists_lift_aut h2 s
   have hi := C5O.M.Frame.lift_longInv h2 h4 fr fr s M σ hs hA.le
   obtain ⟨g, hg, hdet⟩ := C5O.M.exists_gl_blocks M (C5O.M.isBD_gm_of_conjSp_longInv h2 M σ hi)

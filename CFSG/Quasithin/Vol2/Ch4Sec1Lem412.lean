@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec1Defs
 public import CFSG.Quasithin.Background.A4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.Quasithin.H13.Ch4
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Quasithin.A4
 
 variable {G : Type} [Group G] [Finite G] {T M Mp Mm : Subgroup G}
-
-omit [Finite G] in
-theorem isSylowTwoOf_of_le {T H : Subgroup G} (hT : quasithinIsSylowTwo T) (hTH : T ≤ H) :
-    IsSylowTwoOf T H :=
-  ⟨hTH, hT.1, fun h => hT.2 (h.trans (by
-    simpa [Subgroup.relIndex] using Subgroup.relIndex_dvd_index_of_le hTH))⟩
-
-omit [Finite G] in
-theorem mem_sup_of_le_normalizer {H N : Subgroup G} (hH : H ≤ Subgroup.normalizer (N : Set G))
-    {x : G} : x ∈ H ⊔ N ↔ ∃ h ∈ H, ∃ n ∈ N, h * n = x := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right H N hH]
-  rfl
 
 omit [Finite G] in
 theorem le_normalizer_centralizerSection' {M X : Subgroup G}
@@ -34,14 +24,14 @@ theorem map_conj_inf_normalizer {M P : Subgroup G} {c : G} (hc : c ∈ M) :
     (M ⊓ Subgroup.normalizer (P : Set G)).map (MulAut.conj c).toMonoidHom =
       M ⊓ Subgroup.normalizer ((P.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G) := by
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj c).injective,
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hc), Subgroup.map_equiv_normalizer_eq]
+    map_conj_eq_self (Subgroup.le_normalizer hc), Subgroup.map_equiv_normalizer_eq]
 
 namespace Hyp4_1_1
 
 variable (h : Hyp4_1_1 G T M Mp)
 include h
 
-theorem isSylowTwoOf_T : IsSylowTwoOf T M := isSylowTwoOf_of_le h.sylow h.T_le
+theorem isSylowTwoOf_T : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo h.sylow h.T_le
 
 theorem le_normalizer_C :
     M ≤ Subgroup.normalizer (centralizerSection M Mp (pCoreOf 2 Mp) : Set G) :=
@@ -51,7 +41,7 @@ theorem le_normalizer_pCoreOf_Mp : M ≤ Subgroup.normalizer (pCoreOf 2 Mp : Set
   h.normal.trans (normalizer_le_normalizer_pCoreOf 2 Mp)
 
 theorem subnormal_Mp : IsSubnormal Mp M :=
-  subnormal_of_normal h.Mp_le (Subgroup.normal_subgroupOf_of_le_normalizer h.normal)
+  A3.subnormal_of_normal h.Mp_le (Subgroup.normal_subgroupOf_of_le_normalizer h.normal)
 
 theorem Mp_eq_oTwoUpper : Mp = oTwoUpper Mp := h.oTwoUpper_eq.symm
 
@@ -89,7 +79,7 @@ theorem lemma_4_1_2 (h : Hyp4_1_1 G T M Mp) {Rp : Subgroup G}
   obtain ⟨c, hc, hcR⟩ := exists_conj_of_isSylowTwoOf hTC hR
   have hRc : Rp = (T ⊓ C).map (MulAut.conj c).toMonoidHom := by
     ext x
-    rw [mem_map_conj_iff]
+    rw [mem_conj_map]
     exact hcR x
   have hcM : c ∈ M := (centralizerSection_le_left M Mp (pCoreOf 2 Mp)) hc
   rw [hRc, ← map_conj_inf_normalizer hcM]
@@ -114,7 +104,7 @@ theorem lemma_4_1_3_one (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I I₀ I
   have h2 : Mp ≤ I₁ ⊔ pCoreOf 2 Mp := by
     intro m hm
     have hm' : m ∈ I₀ ⊔ pCoreOf 2 Mp := sup_le_sup_right hII₀ _ (hI.2.2.1 hm)
-    obtain ⟨i, hi, o, ho, rfl⟩ := (mem_sup_of_le_normalizer hI₀n).mp hm'
+    obtain ⟨i, hi, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hI₀n).mp hm'
     have hiMp : i ∈ Mp := by
       have := Mp.mul_mem hm (Mp.inv_mem (pCoreOf_le 2 Mp ho))
       simpa using this

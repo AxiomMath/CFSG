@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec18.Item1810Core
 import CFSG.RankThree.PartTwo.Sec18.Item1810Group
 import CFSG.RankThree.PartTwo.Sec18.Item1810Weak
 import CFSG.RankThree.PartTwo.Sec11.Item113
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -23,14 +24,6 @@ section Certified
 
 variable {A M H : Subgroup G} {c : G}
 
-omit [Finite G] in
-private theorem isElemAbelian_of_le {E B : Subgroup G} (hB : CFSG.Assembly.IsElemAbelian 3 B)
-    (hEB : E ≤ B) : CFSG.Assembly.IsElemAbelian 3 E := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => hB.2 y (hEB hy)⟩
-  have h := hB.1.is_comm.comm ⟨a, hEB a.2⟩ ⟨b, hEB b.2⟩
-  have h2 : (a : G) * b = b * a := congrArg Subtype.val h
-  exact h2
-
 theorem conjugatesIn_eq_of_le_normalizer_zpowers (h1812 : Item181_2) (h184 : Item184_1)
     (h1842 : Item184_2) (h1844 : Item184_4) (h1846 : Item184_6) (hH : Sec18H G A M H c)
     (hWc : Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G))
@@ -44,7 +37,7 @@ theorem conjugatesIn_eq_of_le_normalizer_zpowers (h1812 : Item181_2) (h184 : Ite
   have hPW : P ≤ Subgroup.normalizer (A : Set G) := hP.le
   have hPp : IsPGroup 3 P := hP.isPGroup
   have hPC : P ≤ Subgroup.centralizer ({c} : Set G) :=
-    Sec11.le_centralizer_of_le_normalizer_zpowers hc3 hPp (hPW.trans hWc)
+    Sec12.le_centralizer_of_isPGroup hc3 hPp (hPW.trans hWc)
   have hAp : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hA.2]; norm_num)
   have hAP : A ≤ P := by
     obtain ⟨k, hk, hkA⟩ :=
@@ -62,7 +55,7 @@ theorem conjugatesIn_eq_of_le_normalizer_zpowers (h1812 : Item181_2) (h184 : Ite
         conjugatesIn (Subgroup.zpowers c) A := ⟨⟨g, rfl⟩, hg⟩
     rw [h1844 G A M H c hH] at hmem
     obtain ⟨w, hw, hweq⟩ := hmem
-    exact hweq.trans (Item1810Proof.map_conj_eq_self (hWc hw))
+    exact hweq.trans (map_conj_eq_self (hWc hw))
   obtain ⟨hΩ, hcΦ⟩ := SylowFive.omegaOne_of_le_normalizer_zpowers h1812 h184 h1842 hH hP hWc
   have hAX : A ≤ omegaOneThree P := Item1810Proof.le_omegaOneThree hAP hA.1.2
   ext F
@@ -70,7 +63,7 @@ theorem conjugatesIn_eq_of_le_normalizer_zpowers (h1812 : Item181_2) (h184 : Ite
   constructor
   swap
   · rintro rfl
-    exact ⟨⟨1, (Item1810Proof.map_conj_eq_self (Subgroup.one_mem _)).symm⟩,
+    exact ⟨⟨1, (map_conj_eq_self (Subgroup.one_mem _)).symm⟩,
       Subgroup.zpowers_le.mpr (hAP hcA)⟩
   rintro ⟨⟨g, rfl⟩, hFP⟩
   by_contra hne
@@ -95,7 +88,7 @@ theorem conjugatesIn_eq_of_le_normalizer_zpowers (h1812 : Item181_2) (h184 : Ite
     exact hdA (hself d hd3 h)
   have hE9 := Item1810Proof.card_inf_centralizer_eq_nine hA.1 hA.2 (hPW hdP) hd3 hexp hnc
   set E := A ⊓ Subgroup.centralizer ({d} : Set G) with hEdef
-  have hEab : CFSG.Assembly.IsElemAbelian 3 E := isElemAbelian_of_le hA.1 inf_le_left
+  have hEab : CFSG.Assembly.IsElemAbelian 3 E := StandardType.NbrGraphD4Small.isElemAbelian_of_le hA.1 inf_le_left
   obtain ⟨hDab, hDcard⟩ :=
     Item1810Proof.sup_zpowers_isElemAbelian hEab inf_le_right hd3 fun h => hdA h.1
   set D := E ⊔ Subgroup.zpowers d with hDdef
@@ -168,8 +161,8 @@ theorem conjugatesIn_eq_of_le_normalizer_zpowers (h1812 : Item181_2) (h184 : Ite
       exact ha
     have h2 : x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
       simpa using (Subgroup.normalizer _).inv_mem
-        (Item1810Proof.mem_normalizer_of_map_conj_eq_self h1)
-    have h3 := Item1810Proof.map_conj_eq_self h2
+        (mem_normalizer_of_map_conj_eq_self h1)
+    have h3 := map_conj_eq_self h2
     rw [MonoidHom.map_zpowers] at h3
     rw [hFd, hxd]
     exact h3

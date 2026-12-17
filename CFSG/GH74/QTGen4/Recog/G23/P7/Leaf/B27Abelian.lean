@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,27 +21,6 @@ section Generic
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem mem_sup_iff_of_normalizes {A B : Subgroup G} (hB : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A)
-    {x : G} : x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  refine ⟨fun hx => ?_, fun ⟨a, ha, b, hb, h⟩ => h ▸ mul_mem (Subgroup.mem_sup_left ha)
-    (Subgroup.mem_sup_right hb)⟩
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, mul_one x⟩
-    · exact ⟨1, A.one_mem, x, hx, one_mul x⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, one_mul 1⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hx
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hy
-    exact ⟨a₁ * (b₁ * a₂ * b₁⁻¹), A.mul_mem ha₁ (hB b₁ hb₁ a₂ ha₂), b₁ * b₂, B.mul_mem hb₁ hb₂,
-      by group⟩
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    have h1 := hB b⁻¹ (B.inv_mem hb) a⁻¹ (A.inv_mem ha)
-    refine ⟨b⁻¹ * a⁻¹ * b, by simpa using h1, b⁻¹, B.inv_mem hb, by group⟩
 
 theorem card_sup_of_normalizes [Finite G] {A B : Subgroup G}
     (hB : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A) (hAB : A ⊓ B = ⊥) :
@@ -64,7 +47,7 @@ theorem card_sup_of_normalizes [Finite G] {A B : Subgroup G}
     rfl
   have hsurj : Function.Surjective f := by
     rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_normalizes hB).mp hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (loc5_mem_sup hB).mp hx
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
   rw [← Nat.card_prod]
   exact (Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)).symm
@@ -75,32 +58,10 @@ theorem zpowers_central {M : Subgroup G} {σ : G} (hσc : ∀ m ∈ M, σ * m = 
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
   exact (Commute.zpow_left (show Commute σ m from hσc m hm) k).eq
 
-theorem conj_of_commute_zpowers {σ g : G} (h : g * σ = σ * g) {c : G}
-    (hc : c ∈ Subgroup.zpowers σ) : g * c * g⁻¹ = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  have hk : g * σ ^ k = σ ^ k * g := (Commute.zpow_right (show Commute g σ from h) k).eq
-  rw [hk, mul_inv_cancel_right]
-
 theorem zpow_three_mod {σ : G} (h3 : orderOf σ = 3) (k : ℤ) : σ ^ k = σ ^ (k % 3) := by
   have := zpow_mod_orderOf σ k
   rw [h3] at this
   simpa using this.symm
-
-theorem cube_of_mem_zpowers {σ : G} (h3 : σ ^ 3 = 1) {c : G} (hc : c ∈ Subgroup.zpowers σ) :
-    c ^ 3 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h3, one_zpow]
-
-theorem eq_one_of_sq_cube {d : G} (h2 : d * d = 1) (h3 : d ^ 3 = 1) : d = 1 := by
-  have : d = d ^ 3 * (d * d)⁻¹ := by group
-  rw [this, h2, h3]
-  simp
-
-theorem zpowers_comm_zpowers {σ : G} {s s' : G} (hs : s ∈ Subgroup.zpowers σ)
-    (hs' : s' ∈ Subgroup.zpowers σ) : s * s' = s' * s := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-  obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs'
-  exact zpow_mul_comm σ k l
 
 theorem conj_fix {M : Subgroup G} {σ : G} (hσc : ∀ m ∈ M, σ * m = m * σ) {c : G}
     (hc : c ∈ Subgroup.zpowers σ) {g : G} (hg : g ∈ M) : g * c * g⁻¹ = c := by
@@ -198,7 +159,7 @@ theorem inv_mod_of_involution [Finite G] {M : Subgroup G} (hM : Nat.card ↥M = 
         calc z * (z * y * z⁻¹) * z⁻¹ = (z * z) * y * (z⁻¹ * z⁻¹) := by group
           _ = y := by rw [hz2, hzi2, one_mul, mul_one]
   have h2 : c⁻¹ * c⁻¹ = 1 := mul_left_cancel (a := y) (by rw [mul_one, ← mul_assoc]; exact h1)
-  have hc1 : c⁻¹ = 1 := eq_one_of_sq_cube h2 (cube_of_mem_zpowers hσ3' hd)
+  have hc1 : c⁻¹ = 1 := eq_one_of_mul_self_of_pow_three h2 (zpowers_cube hσ3' hd)
   have hyz : z * y * z⁻¹ = y := by rw [hzy', hc1, mul_one]
   have hyz' : z * y = y * z := by
     calc z * y = (z * y * z⁻¹) * z := by group
@@ -257,12 +218,12 @@ theorem centralize_of_trivial [Finite G] {M : Subgroup G} {σ τ z : G} (hσ3 : 
             _ = s * (τ * y⁻¹ * τ⁻¹ * y) * s⁻¹ := by group
       _ = s * c⁻¹ * s⁻¹ := by rw [hX]
       _ = c⁻¹ := by
-          rw [zpowers_comm_zpowers hs (Subgroup.inv_mem _ hc)]
+          rw [OddStandard.SmallF3.Omega.sec4F_commute_mem_zpowers hs (Subgroup.inv_mem _ hc)]
           group
   have hcc : c * c = 1 := by
     have hceq : c = c⁻¹ := hc1.symm.trans hc2
     exact mul_eq_one_iff_eq_inv.mpr hceq
-  have hc1' : c = 1 := eq_one_of_sq_cube hcc (cube_of_mem_zpowers hσ3 hc)
+  have hc1' : c = 1 := eq_one_of_mul_self_of_pow_three hcc (zpowers_cube hσ3 hc)
   calc τ * y = (τ * y * τ⁻¹ * y⁻¹) * y * τ := by group
     _ = y * τ := by rw [← hc_def, hc1']; group
 
@@ -397,7 +358,7 @@ theorem center_sup_le [Finite G] {M : Subgroup G} (hM : Nat.card ↥M = 27) {σ 
   have hτM : ∀ m ∈ M, τ * m * τ⁻¹ ∈ M := fun m hm => (Subgroup.mem_normalizer_iff.mp hτN m).mp hm
   have hBn : ∀ b ∈ Subgroup.zpowers τ, ∀ a ∈ M, b * a * b⁻¹ ∈ M := fun b hb a ha =>
     (Subgroup.mem_normalizer_iff.mp (Subgroup.zpowers_le.mpr hτN hb) a).mp ha
-  obtain ⟨m, hm, b, hb, rfl⟩ := (mem_sup_iff_of_normalizes hBn).mp hg
+  obtain ⟨m, hm, b, hb, rfl⟩ := (loc5_mem_sup hBn).mp hg
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
   have hk := zpow_three_mod hτo k
   rcases (by omega : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2) with h | h | h
@@ -469,20 +430,6 @@ theorem not_pow5_dvd [Finite G] {A : Subgroup G} {σ : G} (hA : Nat.card ↥A = 
   norm_num at hd
 
 
-theorem inf_zpowers_eq_bot [Finite G] {M : Subgroup G} {τ : G} (hτo : orderOf τ = 3) (hτM : τ ∉ M) :
-    M ⊓ Subgroup.zpowers τ = ⊥ := by
-  have hle : M ⊓ Subgroup.zpowers τ ≤ Subgroup.zpowers τ := inf_le_right
-  have hd := Subgroup.card_dvd_of_le hle
-  rw [Nat.card_zpowers, hτo] at hd
-  rcases (Nat.dvd_prime Nat.prime_three).mp hd with h1 | h3
-  · exact Subgroup.eq_bot_of_card_eq _ h1
-  · exfalso
-    have heq : M ⊓ Subgroup.zpowers τ = Subgroup.zpowers τ :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [Nat.card_zpowers, hτo, h3])
-    have hτX : τ ∈ M ⊓ Subgroup.zpowers τ := by
-      rw [heq]; exact Subgroup.mem_zpowers τ
-    exact hτM (Subgroup.mem_inf.mp hτX).1
-
 theorem vertex_comm [Finite G] {σ τ z t : G} {M N : Subgroup G}
     (hM : Nat.card ↥M = 27) (hσo : orderOf σ = 3) (hσM : σ ∈ M)
     (hσc : ∀ m ∈ M, σ * m = m * σ)
@@ -507,9 +454,9 @@ theorem vertex_comm [Finite G] {σ τ z t : G} {M N : Subgroup G}
     (Subgroup.mem_normalizer_iff.mp (Subgroup.zpowers_le.mpr hτN hb) a).mp ha
   have hσzp : ∀ b ∈ Subgroup.zpowers σ, ∀ n ∈ N, b * n * b⁻¹ ∈ N := fun b hb n hn =>
     (Subgroup.mem_normalizer_iff.mp (Subgroup.zpowers_le.mpr hσN hb) n).mp hn
-  have hdisj := inf_zpowers_eq_bot hτo hτM
+  have hdisj := inf_zpowers_eq_bot_of_not_mem' hτo hτM
   have hdisjN : N ⊓ Subgroup.zpowers σ = ⊥ := by
-    exact inf_zpowers_eq_bot hσo hσN'
+    exact inf_zpowers_eq_bot_of_not_mem' hσo hσN'
   have hA : Nat.card ↥(M ⊔ Subgroup.zpowers τ) = 81 := by
     rw [card_sup_of_normalizes hτzp hdisj, hM, Nat.card_zpowers, hτo]
   have hB : Nat.card ↥(N ⊔ Subgroup.zpowers σ) = 81 := by
@@ -519,7 +466,7 @@ theorem vertex_comm [Finite G] {σ τ z t : G} {M N : Subgroup G}
     exact ((Commute.zpow_right (show Commute σ τ from hστ) k)).eq
   have hσ𝔐 : ∀ a ∈ M ⊔ Subgroup.zpowers τ, σ * a = a * σ := by
     intro a ha
-    obtain ⟨m, hm, b, hb, rfl⟩ := (mem_sup_iff_of_normalizes hτzp).mp ha
+    obtain ⟨m, hm, b, hb, rfl⟩ := (loc5_mem_sup hτzp).mp ha
     rw [← mul_assoc, hσc m hm, mul_assoc, hστz b hb, mul_assoc]
   have hNorm : ∀ x ∈ Subgroup.normalizer ((M ⊔ Subgroup.zpowers τ : Subgroup G) : Set G),
       x * σ * x⁻¹ ∈ Subgroup.zpowers σ := by
@@ -593,7 +540,7 @@ theorem vertex_comm [Finite G] {σ τ z t : G} {M N : Subgroup G}
     exact (Commute.zpow_right (show Commute τ σ from hστ.symm) k).eq
   have hτcent : ∀ n ∈ N ⊔ Subgroup.zpowers σ, τ * n = n * τ := by
     intro n hn
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_normalizes hσzp).mp hn
+    obtain ⟨a, ha, b, hb, rfl⟩ := (loc5_mem_sup hσzp).mp hn
     rw [← mul_assoc, hNτ a ha, mul_assoc, hτb b hb, mul_assoc]
   have hτ𝔑 : τ ∈ N ⊔ Subgroup.zpowers σ := Subgroup.mem_sup_left hτN_mem
   obtain ⟨w, hw_def⟩ : ∃ w, w = g⁻¹ * τ * g := ⟨_, rfl⟩
@@ -742,7 +689,7 @@ theorem cube_one_of_comm [Finite G] {σ z t : G} {M : Subgroup G} (hM : Nat.card
       _ = (x * p) * ((x * p⁻¹) * σ ^ (-a)) * σ ^ a := by group
   have hcube1 : (x * p) ^ 3 = 1 := cube_eq_one_of_card_three hMCt hx1
   have hcube_r : r ^ 3 = 1 := cube_eq_one_of_card_three hMCtz hrC'
-  have hcube_s : (σ ^ a) ^ 3 = 1 := cube_of_mem_zpowers hσ3 (Subgroup.mem_zpowers_iff.mpr ⟨a, rfl⟩)
+  have hcube_s : (σ ^ a) ^ 3 = 1 := zpowers_cube hσ3 (Subgroup.mem_zpowers_iff.mpr ⟨a, rfl⟩)
   have hx6 : x ^ 6 = 1 := by
     have hc1 : Commute (x * p) r := hcomm (x * p) hx1M r hrM
     have hc2 : Commute ((x * p) * r) (σ ^ a) := hcomm _ (M.mul_mem hx1M hrM) (σ ^ a) (hσk a)
@@ -758,13 +705,6 @@ theorem cube_one_of_comm [Finite G] {σ z t : G} {M : Subgroup G} (hM : Nat.card
     _ = x ^ 27 := by rw [← pow_mul, ← pow_add]
     _ = 1 := h27
 
-
-theorem comm_of_word {a b : G} (h : a⁻¹ * b⁻¹ * a * b = 1) : a * b = b * a := by
-  have h' : b⁻¹ * a * b = a := by
-    calc b⁻¹ * a * b = a * (a⁻¹ * b⁻¹ * a * b) := by group
-      _ = a := by rw [h, mul_one]
-  calc a * b = b * (b⁻¹ * a * b) := by group
-    _ = b * a := by rw [h']
 
 theorem sq_eq_one_of_card_two {I : Subgroup G} [Finite G] (hI : Nat.card ↥I = 2) {w : G}
     (hw : w ∈ I) (hw1 : w ≠ 1) : w * w = 1 := by
@@ -887,7 +827,7 @@ theorem leafB27Abelian : LeafB27Abelian := by
     simpa [FreeGroup.lift_mk, mul_assoc] using h'
   have hσ3 : e 0 ^ 3 = 1 := by rw [pow_three, ← mul_assoc]; exact r0
   have hτ3 : e 2 ^ 3 = 1 := by rw [pow_three, ← mul_assoc]; exact r3
-  have hστ : e 0 * e 2 = e 2 * e 0 := comm_of_word r7
+  have hστ : e 0 * e 2 = e 2 * e 0 := comm_of_form r7
   have ht2 : e 4 * e 4 = 1 := r11
   have ht_inv : (e 4)⁻¹ = e 4 := inv_eq_of_mul_eq_one_right ht2
   have htσ : e 4 * e 0 * (e 4)⁻¹ = (e 0)⁻¹ := by
@@ -921,9 +861,9 @@ theorem leafB27Abelian : LeafB27Abelian := by
       rw [Set.mem_singleton_iff] at hg
       rw [hg]; exact hcw.symm
     rw [hF.centL₁, hz1, Subgroup.zpowers_one_eq_bot, sup_bot_eq] at hw_cent
-    have hw3 : w ^ 3 = 1 := cube_of_mem_zpowers hσ3 hw_cent
+    have hw3 : w ^ 3 = 1 := zpowers_cube hσ3 hw_cent
     have hw2 : w * w = 1 := sq_eq_one_of_card_two hcardI hwI hw1
-    exact hw1 (eq_one_of_sq_cube hw2 hw3)
+    exact hw1 (eq_one_of_mul_self_of_pow_three hw2 hw3)
   have hz2' : zOf e ^ 2 = 1 := by
     rw [sq]; exact sq_eq_one_of_card_two hcardI hzI hz1
   have hz2 : zOf e * zOf e = 1 := by rw [← sq]; exact hz2'

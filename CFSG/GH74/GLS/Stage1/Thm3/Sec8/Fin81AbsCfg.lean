@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81Cfg
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81AutSL2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx66
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx16
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -52,7 +57,7 @@ theorem val_card_of_equiv_sl2 {X : Type*} [Group X] {F : Type} [Field F] [Finite
     (e : X ≃* Matrix.SpecialLinearGroup (Fin 2) F) (hmod : Nat.card F % 8 = 3 ∨ Nat.card F % 8 = 5) :
     (Nat.card X).factorization 2 = 3 := by
   rw [Nat.card_congr e.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two]
-  exact factorization_two_card_sl2 _ hmod
+  exact factorization_two_mul_sq_sub_one _ hmod
 
 theorem prod_of_card {K₁ K₂ S : Subgroup A} (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
     (hinf : Nat.card ↥(K₁ ⊓ K₂) = 2) (hS2 : IsPGroup 2 ↥S) (hz : ∃ z, z ∈ S ∧ z ∈ K₁ ⊓ K₂ ∧ z ≠ 1)
@@ -63,8 +68,8 @@ theorem prod_of_card {K₁ K₂ S : Subgroup A} (hc : ∀ a ∈ K₁, ∀ b ∈ 
     sup_le (inf_le_inf_left _ le_sup_left) (inf_le_inf_left _ le_sup_right)
   refine (Subgroup.eq_of_le_of_card_ge hXY ?_).symm
   have hXc : ∀ a ∈ S ⊓ K₁, ∀ b ∈ S ⊓ K₂, a * b = b * a := fun a ha b hb => hc a ha.2 b hb.2
-  have h1 := Basic.card_sup_mul_card_inf' (A := S ⊓ K₁) (B := S ⊓ K₂)
-    (Basic.le_normalizer_of_commute' hXc)
+  have h1 := M.card_sup_mul_card_inf (A := S ⊓ K₁) (B := S ⊓ K₂)
+    (le_normalizer_of_elementwise_commute hXc)
   have hinf' : Nat.card ↥((S ⊓ K₁) ⊓ (S ⊓ K₂)) = 2 := by
     have hle : Nat.card ↥((S ⊓ K₁) ⊓ (S ⊓ K₂)) ≤ 2 := by
       rw [← hinf]
@@ -81,7 +86,7 @@ theorem prod_of_card {K₁ K₂ S : Subgroup A} (hc : ∀ a ∈ K₁, ∀ b ∈ 
     omega
   rw [hc₁, hc₂, hinf'] at h1
   have hsup32 : Nat.card ↥((S ⊓ K₁) ⊔ (S ⊓ K₂)) = 32 := by omega
-  have h2 := Basic.card_sup_mul_card_inf' (A := K₁) (B := K₂) (Basic.le_normalizer_of_commute' hc)
+  have h2 := M.card_sup_mul_card_inf (A := K₁) (B := K₂) (le_normalizer_of_elementwise_commute hc)
   rw [hinf] at h2
   have hK₁0 : Nat.card ↥K₁ ≠ 0 := Nat.card_pos.ne'
   have hK₂0 : Nat.card ↥K₂ ≠ 0 := Nat.card_pos.ne'
@@ -91,7 +96,7 @@ theorem prod_of_card {K₁ K₂ S : Subgroup A} (hc : ∀ a ∈ K₁, ∀ b ∈ 
     have h3 : (Nat.card ↥(K₁ ⊔ K₂) * 2).factorization 2 =
         (Nat.card ↥K₁ * Nat.card ↥K₂).factorization 2 := by rw [h2]
     rw [Nat.factorization_mul hM0 two_ne_zero, Nat.factorization_mul hK₁0 hK₂0] at h3
-    simp only [Finsupp.add_apply, hv₁, hv₂, h2fac] at h3
+    simp only [add_apply, hv₁, hv₂, h2fac] at h3
     omega
   have h4 := card_inf_le_two_pow_val (K₁ ⊔ K₂) hS2
   rw [hv] at h4
@@ -117,7 +122,7 @@ theorem imgBar_le_of_le {P Q : Subgroup G} (hQC : Q ≤ Cz z) (hPQ : P ≤ Q) :
 
 theorem piC_inj_of_mem {S : Subgroup G} (hSC : S ≤ Cz z) (hS2 : IsPGroup 2 ↥S) {x y : G}
     (hx : x ∈ S) (hy : y ∈ S) (h : piC z ⟨x, hSC hx⟩ = piC z ⟨y, hSC hy⟩) : x = y := by
-  have hbot : S ⊓ Oz z = ⊥ := M.inf_eq_bot_of_pgroup_odd hS2 card_Oz_odd
+  have hbot : S ⊓ Oz z = ⊥ := RankThree.OddKernel.inf_eq_bot_of_odd hS2 card_Oz_odd
   have h1 : (⟨x, hSC hx⟩ : ↥(Cz z))⁻¹ * ⟨y, hSC hy⟩ ∈ pPrimeCore 2 ↥(Cz z) := QuotientGroup.eq.1 h
   have h2 : x⁻¹ * y ∈ Oz z := ⟨_, h1, rfl⟩
   have h3 : x⁻¹ * y ∈ S ⊓ Oz z := ⟨S.mul_mem (S.inv_mem hx) hy, h2⟩

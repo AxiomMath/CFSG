@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OrthGenLinear
 public import CFSG.LieType.SeitzGeneration.OrthSdBig
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem exists_pivot_of_data_gen (hK : KernelLineData Q p E) (hp : p.Prime)
   have hE1 : eichler Q (θ • s) (-p₂) ∈ orthCentralizerSpan Q E :=
     eichler_mem_span_of_mem_sup hEΩ hN0 hθsP (Submodule.neg_mem _ hp₂)
   have hE2 : eichler Q (θ • s) (-(g w)) ∈ orthCentralizerSpan Q E := by
-    rw [← eichler_swap hQw' hQs' hpol]
+    rw [← SeitzReduction.OmegaPilot.eichler_eq_eichler_neg hQw' hQs' hpol]
     exact hW
   have hE3 : eichler Q (θ • s) (-a₂) ∈ orthCentralizerSpan Q E := by
     have : eichler Q (θ • s) (-a₂) =

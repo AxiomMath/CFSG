@@ -213,13 +213,13 @@ theorem exists_hyperbolic_pair (hA : A ∈ gramSU h (idGram K n)) (hÂp : linOf 
   let i1 : Fin (Module.finrank K (LinearMap.ker (linOf A - 1))) := ⟨1, by omega⟩
   have h01 : i0 ≠ i1 := fun e => by simpa [i0, i1] using congrArg Fin.val e
   have hn00 : idForm h n ((e i0 : LinearMap.ker (linOf A - 1)) : Fin n → K)
-      ((e i0 : LinearMap.ker (linOf A - 1)) : Fin n → K) = 1 := by rw [hn]; simp
+      ((e i0 : LinearMap.ker (linOf A - 1)) : Fin n → K) = 1 := by rw [hn, ite_eq_left rfl]
   have hn11 : idForm h n ((e i1 : LinearMap.ker (linOf A - 1)) : Fin n → K)
-      ((e i1 : LinearMap.ker (linOf A - 1)) : Fin n → K) = 1 := by rw [hn]; simp
+      ((e i1 : LinearMap.ker (linOf A - 1)) : Fin n → K) = 1 := by rw [hn, ite_eq_left rfl]
   have hn01 : idForm h n ((e i0 : LinearMap.ker (linOf A - 1)) : Fin n → K)
-      ((e i1 : LinearMap.ker (linOf A - 1)) : Fin n → K) = 0 := by rw [hn]; simp [h01]
+      ((e i1 : LinearMap.ker (linOf A - 1)) : Fin n → K) = 0 := by rw [hn, ite_eq_right h01]
   have hn10 : idForm h n ((e i1 : LinearMap.ker (linOf A - 1)) : Fin n → K)
-      ((e i0 : LinearMap.ker (linOf A - 1)) : Fin n → K) = 0 := by rw [hn]; simp [Ne.symm h01]
+      ((e i0 : LinearMap.ker (linOf A - 1)) : Fin n → K) = 0 := by rw [hn, ite_eq_right (Ne.symm h01)]
   set a₀ : LinearMap.ker (linOf A - 1) := e i0 + e i1 with ha₀def
   have ha₀ : (idForm h n).domRestrict₁₂ (LinearMap.ker (linOf A - 1))
       (LinearMap.ker (linOf A - 1)) a₀ a₀ = 0 := by

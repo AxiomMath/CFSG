@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H11
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -67,7 +69,7 @@ theorem eq_stabV_of_le {X S Q : Subgroup SL4} {v : Fin 4 → ZMod 2} (hv : v ≠
       refine ⟨h1, ?_⟩
       have h3 := X.mul_mem (X.mul_mem (X.inv_mem hx) hyX) hx
       rwa [show x⁻¹ * (x * y * x⁻¹) * x = y by group] at h3
-  have hc1 := card_sup_mul_card_inf' hXR
+  have hc1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hXR
   have hle1 : Nat.card (elV v ⊔ X : Subgroup SL4) ≤ 1344 :=
     hst ▸ Subgroup.card_le_of_le (sup_le hRS hX)
   have hle2 : Nat.card (elV v ⊓ X : Subgroup SL4) ≤ Nat.card Q := Subgroup.card_le_of_le hRXQ
@@ -82,7 +84,7 @@ theorem eq_stabV_of_le {X S Q : Subgroup SL4} {v : Fin 4 → ZMod 2} (hv : v ≠
   · exfalso
     have hX168 : Nat.card X = 168 := by rw [hcard, hQ1, one_mul]
     have hRX1 : elV v ⊓ X = ⊥ := Subgroup.eq_bot_of_card_eq _ (heq2.trans hQ1)
-    have hc2 := card_sup_mul_card_inf' hSX
+    have hc2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hSX
     rw [hX168, hS64] at hc2
     have hdvd : Nat.card (X ⊓ S : Subgroup SL4) ∣ 8 := by
       have h1 : Nat.card (X ⊓ S : Subgroup SL4) ∣ 168 := hX168 ▸ Subgroup.card_dvd_of_le inf_le_left

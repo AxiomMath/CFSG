@@ -84,7 +84,7 @@ theorem ggMarkedModel_card_ne_three_sixty {lab : LargeEvenLabel} (ht : lab.tag �
   · have hY := lieModel_of_markedModel (markChar_eq_two_of_ne ht hg) h
     rw [CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hY]
     exact ClNonsplit.evenLieOrder_ne_three_sixty_of_admissible
-      (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hY)
+      (LieModel.admissible hY)
 
 theorem ggInnSubsetLabel_of_markedModel_dFour {lab lab' : LargeEvenLabel} (h1 : lab.tag = .D)
     (h4 : lab.rank = 4) (hb : lab'.tag ≠ .B2der) {X : Type} [Group X] (hM : MarkedModel lab X)

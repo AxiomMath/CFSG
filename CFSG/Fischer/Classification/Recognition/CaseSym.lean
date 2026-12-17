@@ -83,14 +83,14 @@ theorem card_quotient_center_of_isComponentOf_perm (hab : a ≠ b) (hn : 7 ≤ n
     (IsQuasisimple.le_commutator hK.2.2).trans ((Subgroup.commutator_mono hK.1 hK.1).trans
       (Subgroup.commutator_le.mpr fun _ h₁ _ h₂ => commutatorElement_mem_altCompl hab h₁ h₂))
   have hKeq : K = altCompl a b := by
-    rcases IsSubnormal.inf_eq_bot_or_le hK.2.1 altCompl_le_centralizer hA with h | h
+    rcases LocalAnalysis.RankThreeTheoremC.ONPair.isSubnormal_inf_eq_bot_or_le hK.2.1 altCompl_le_centralizer hA with h | h
     · rw [inf_eq_left.mpr hKA] at h
-      refine (IsQuasisimple.not_le_of_comm hK.2.2 (A := ⊥) (fun x hx z hz => ?_) h.le).elim
+      refine (HardMathSupport.Solomon.UniquenessMaximal.not_isQuasisimple_of_le_comm hK.2.2 (A := ⊥) (fun x hx z hz => ?_) h.le).elim
       rw [Subgroup.mem_bot.mp hx, Subgroup.mem_bot.mp hz]
     · exact le_antisymm hKA h
   have hKs : IsSimpleGroup K := (MulEquiv.subgroupCongr hKeq).isSimpleGroup
   have hZ : Subgroup.center K = ⊥ :=
-    (hKs.eq_bot_or_eq_top_of_normal (Subgroup.center K)).resolve_right (center_ne_top hK.2.2)
+    (hKs.eq_bot_or_eq_top_of_normal (Subgroup.center K)).resolve_right (LocalAnalysis.GLTheoremA.S9.center_ne_top_of_quasisimple hK.2.2)
   rw [hZ, ← Subgroup.index, Subgroup.index_bot,
     Nat.card_congr (MulEquiv.subgroupCongr hKeq).toEquiv, ← Nat.card_congr e.toEquiv,
     nat_card_alternatingGroup, hΩ]
@@ -108,8 +108,8 @@ theorem componentOrder_case1 {G : Type} [Group G] {D : Set G}
   obtain ⟨m, -, φ, hφ⟩ := hN
   obtain ⟨a, b, hab, hdab⟩ := (hφ d).mp hd
   have hK' : IsComponentOf (K.map φ.toMonoidHom) (Subgroup.centralizer {swap a b}) := by
-    rw [← hdab, ← map_centralizer_singleton]
-    exact IsComponentOf.map_mulEquiv φ hK
+    rw [← hdab, ← Walter.map_centralizer_singleton_mulEquiv]
+    exact S2MathAs3_1619Final.ltrspb3b_isComponentOf_map φ hK
   rw [← card_quotient_center_map_mulEquiv φ K]
   rcases Nat.lt_or_ge m 7 with hm | hm
   · refine notMem_of_lt (lt_of_le_of_lt (Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card _))

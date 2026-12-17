@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeFourte
 public import CFSG.Quasithin.Background.B69Cent
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenT7Proof
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rk
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -41,23 +42,6 @@ theorem commV_le_fixV_of_isDirSumOver {W : Type} [CommGroup W]
     have hle := hdisj.le_bot ⟨hmemX, hmemK⟩
     simpa using hle
   exact mul_inv_eq_one.mp hbot
-
-theorem fixV_sup_eq {W : Type} [CommGroup W] (K K' : Subgroup (MulAut W)) :
-    fixV (K ⊔ K') = fixV K ⊓ fixV K' := by
-  refine le_antisymm (le_inf (CFSG.Quasithin.fixV_anti le_sup_left)
-    (CFSG.Quasithin.fixV_anti le_sup_right)) ?_
-  intro w hw
-  obtain ⟨hK, hK'⟩ := Subgroup.mem_inf.mp hw
-  rw [mem_fixV]
-  intro x hx
-  have hstabK : K ≤ MulAction.stabilizer (MulAut W) w := fun k hk => by
-    rw [MulAction.mem_stabilizer_iff]
-    simpa using mem_fixV.mp hK k hk
-  have hstabK' : K' ≤ MulAction.stabilizer (MulAut W) w := fun k hk => by
-    rw [MulAction.mem_stabilizer_iff]
-    simpa using mem_fixV.mp hK' k hk
-  have hx' : x ∈ MulAction.stabilizer (MulAut W) w := (sup_le hstabK hstabK') hx
-  rwa [MulAction.mem_stabilizer_iff] at hx'
 
 theorem fixV_barSub_eq_bot {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     {A : Subgroup G} (hA : IsElemAbelian 2 A) (hAV : A ≤ c.V)
@@ -104,7 +88,7 @@ theorem isSU3_of_surjective_central {X Y : Type} [Group X] [Group Y] [Finite X]
     exact ⟨x, hy⟩
   refine ⟨(CFSG.Foundations.SteinbergCA.quasisimple_iff Y).2.2.1.mp
     (CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hqC (φ := q) hq hnt), ?_⟩
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hqC hq hker) h.2
 
 theorem isSL3_of_surjective_central {X Y : Type} [Group X] [Group Y] [Finite X]
@@ -118,7 +102,7 @@ theorem isSL3_of_surjective_central {X Y : Type} [Group X] [Group Y] [Finite X]
     exact ⟨x, hy⟩
   refine ⟨(CFSG.Foundations.SteinbergCA.quasisimple_iff Y).2.2.1.mp
     (CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hqC (φ := q) hq hnt), ?_⟩
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hqC hq hker) h.2
 
 theorem nParamSingle_of_surjective_central {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y]
@@ -182,7 +166,7 @@ theorem false_of_case_one_of_fixV_eq_bot {W : Type} [CommGroup W] [Finite W]
   have hXmem' : L.map (MulAut.conj g).toMonoidHom ∈ conjSet L Y := hXmem0
   set X : Subgroup (MulAut W) := L.map (MulAut.conj g).toMonoidHom with hXdef
   have hXcomp : CFSG.Open.IsComponentOf X Y := hXdef ▸
-    CFSG.Quasithin.B113.isComponentOf_conj hcomp hgY
+    CGT.Foote82.BranchAAux.isComponentOf_conj hcomp hgY
   have hXne_bot : X ≠ ⊥ :=
     (Subgroup.nontrivial_iff_ne_bot X).mp
       (CFSG.LocalCores.isQuasisimple_nontrivial
@@ -214,7 +198,7 @@ theorem false_of_case_one_of_three_conjugates {W : Type} [CommGroup W] [Finite W
     commV_le_fixV_of_isDirSumOver hsum hKmem hXmem hXK
       (le_normalizer_of_isComponentOf_ne hcompK hcompX hXK.symm)
   have hle : commV X ≤ fixV LA := by
-    rw [← hLA, fixV_sup_eq]
+    rw [← hLA, RankThreeUC.fixV_sup_RT]
     exact le_inf hleL hleK
   rw [hfixLA] at hle
   exact commV_ne_bot_of_faithful hfaith hXne_bot hXleY (le_bot_iff.mp hle)

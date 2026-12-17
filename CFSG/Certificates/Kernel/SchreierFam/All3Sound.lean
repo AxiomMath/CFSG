@@ -7,6 +7,7 @@ public import CFSG.Sporadic.Schreier.RuEnum
 import CFSG.Certificates.Kernel.Spor.PackFld
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Sporadic.Schreier.TitsChain
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -39,7 +40,7 @@ theorem prod3A_eq (hb : Binds n w PS kS nb BP S base)
     have hi : i < n := by simpa [prod3A, CFSG.Monster.B.Co2.Native.compA] using h1
     rw [← getElem!_pos _ i h1, ← getElem!_pos _ i (by simpa [unpack] using hi), unpack_getT hi]
     unfold prod3A
-    rw [CFSG.Monster.B.Co2.compA_get hi, E2 i hi, CFSG.Monster.B.Co2.compA_get (r2 i hi),
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, E2 i hi, CertificateChecks.KernelSpor.OddCore.compA_get (r2 i hi),
       E1 _ (r2 i hi), E0 _ (r1 _ (r2 i hi)), PackFld.pg_pcomp (by omega) hi,
       PackFld.pg_pcomp (by omega) (r2 i hi)]
 

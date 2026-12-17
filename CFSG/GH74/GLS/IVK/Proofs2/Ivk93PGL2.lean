@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Leaves2
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecPGL
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -44,9 +45,9 @@ theorem Ivk93Cfg2.exists_pgl {F : Type} [Field F] [Finite F] {n : ℕ}
 theorem ivk93_l32 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     Ivk93Empty2 (fun X _ => LieModel X .PSL 3 p f) := by
   intro p f hp hp2 hf J _ _ hJ x hx q₁ q₂ L₁ L₂ h
-  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   have hodd : Odd (Nat.card F) := by rw [hF]; exact (hp.odd_of_ne_two hp2).pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have : Finite (StatedProj (StatedSL 3 F)) := Finite.of_equiv _ e.toEquiv
   obtain ⟨A, -, hne, hinv, L₁', L₂', h₁, h₂, hL⟩ := (h.of_equiv e).exists_pgl
   obtain ⟨r, s, hr, hs, hrs⟩ := split_of_two_pComponents h2 (by norm_num) A hne hinv h₁ h₂ hL

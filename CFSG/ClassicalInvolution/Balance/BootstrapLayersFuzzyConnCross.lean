@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyConnToral
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyClass
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -63,7 +64,7 @@ theorem exists_crossFrame (ld : LinkData p f 𝒞 a) (hp2 : p ≠ 2) (hq : 5 ≤
   have hMcan : IsCanonical M a := isCanonical_of_mem_canonicalMembers hp2 hq (hcan hM𝒞) hM
   have hJcan := isCanonical_of_mem_canonicalMembers hp2 hq (hcan hJ𝒞) hJ
   have hNcan := isCanonical_of_mem_canonicalMembers hp2 hq (hcan hN𝒞) hN
-  have ha2 := (isCentralInvolution_of_isClassicalMember hM).sq
+  have ha2 := (IsClassicalMember.isCentralInvolution hM).sq
   have hsJ := isSectionMember_triangleResidual hJ ha2 haJ
   have hsN := isSectionMember_triangleResidual hN ha2 haN
   have htC : t ∈ Subgroup.centralizer ({a} : Set G) := hsJ.le hsJ.mem
@@ -113,7 +114,7 @@ theorem exists_frame_of_cross (ld : LinkData p f 𝒞 a) (hp2 : p ≠ 2) (hq : 5
     exact oddCoreIn_le _ hx
   refine ⟨B.map (MulAut.conj x⁻¹).toMonoidHom, FuzzyFrameOn.map hinv hB x⁻¹, ?_, ?_⟩
   · have := mem_fuzzyVertices_map hinv haB x⁻¹
-    rwa [conj_eq_of_mem_centralizer_singleton (inv_mem hxC)] at this
+    rwa [t_conj_of_mem_C (inv_mem hxC)] at this
   · have hv : x * u * x⁻¹ ∈ fuzzyVertices p f 𝒞 B :=
       ⟨hxuB, conjSub x N, hinv x N hN𝒞, hN.conj x, hBN⟩
     have := mem_fuzzyVertices_map hinv hv x⁻¹
@@ -135,7 +136,7 @@ theorem exists_frame_of_comp (ld : LinkData p f 𝒞 a) (hp2 : p ≠ 2) (hinv : 
     (isSectionMember_triangleResidual hJ₀ ha2 ha₀).isCentralInvolution hcJ hc₀
   refine ⟨A.map (MulAut.conj g).toMonoidHom, FuzzyFrameOn.map hinv hb.frame g, ?_, ?_⟩
   · have := mem_fuzzyVertices_map hinv hb.vertex g
-    rwa [conj_eq_of_mem_centralizer_singleton hg] at this
+    rwa [t_conj_of_mem_C hg] at this
   · have hv : t ∈ fuzzyVertices p f 𝒞 A := ⟨hb.tB, J, hb.memJ, hb.clsJ, hb.tqJ⟩
     have := mem_fuzzyVertices_map hinv hv g
     rwa [hgt] at this
@@ -168,7 +169,7 @@ theorem frames_link_of_cross (ld : LinkData p f 𝒞 a) (hp2 : p ≠ 2) (hq : 5 
   have hne : x * t₃ * x⁻¹ ≠ a := by
     intro h
     apply ht₃a
-    have := conj_eq_of_mem_centralizer_singleton (inv_mem hxC)
+    have := t_conj_of_mem_C (inv_mem hxC)
     calc t₃ = x⁻¹ * (x * t₃ * x⁻¹) * x⁻¹⁻¹ := by group
       _ = x⁻¹ * a * x⁻¹⁻¹ := by rw [h]
       _ = a := this

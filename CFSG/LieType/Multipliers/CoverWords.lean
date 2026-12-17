@@ -119,7 +119,7 @@ theorem IsPresentation.of_wordProd {G : Type*} [Group G] {x y : G}
       · exact ⟨0, by simp [CFSG.Sporadic.Bridge.TwoGen.img2]⟩
       · exact ⟨1, by simp [CFSG.Sporadic.Bridge.TwoGen.img2]⟩
 
-private theorem card_finite_of_orderCheck {ws : List (List (Fin m × Bool))} {k cap n fuel : ℕ}
+public theorem card_finite_of_orderCheck {ws : List (List (Fin m × Bool))} {k cap n fuel : ℕ}
     {words : List (List (Fin m × Bool) × ℕ)} (h : orderCheck ws [] k cap n words fuel = true) :
     Finite (PG m ws) ∧ Nat.card (PG m ws) ≤ n := by
   have hS : subsetOf m [] = [] := by simp [subsetOf]

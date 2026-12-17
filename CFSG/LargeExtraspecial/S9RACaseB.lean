@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S9RAStep1
 public import CFSG.LargeExtraspecial.S9RACoverB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -81,7 +83,7 @@ theorem typeII_symm (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t ∈ S.Lba
     rw [S8.commSpace_conj, (commSpace_t_eq H C ht ht1 hVQ).1, hv']
     exact ⟨_, hcV, rfl⟩
   rw [hinf, Submodule.mem_bot] at hmem
-  apply cl_conj_z_ne_zero S (conj_mem_QG' S k.2 haQ) (conj_ne_z' S k.2 H.conj_ne)
+  apply Setting.cl_conj_z_ne_zero S (conj_mem_QG' S k.2 haQ) (conj_ne_z' S k.2 H.conj_ne)
   rw [hmem] at hv
   simpa using hv.symm
 
@@ -145,7 +147,7 @@ theorem mul_eq_one_or_conj_of_caseB [hN : NQHyp S g t] (h4 : finrank (ZMod 2) (V
       _ = t * ((r₃ : S.O))⁻¹ := by group
   generalize hA : r₁ * f₁ * r₁⁻¹ * (r₂ * f₂ * r₂⁻¹) = A at hue ⊢
   have hf' : ∃ f' ∈ Fbar S g t, A = (r₃ : S.O) * f' * ((r₃ : S.O))⁻¹ := by
-    rcases S8.eq_one_or_eq_of_mem_zpowers htt hue with h1 | h1
+    rcases mem_zpowers_involution htt hue with h1 | h1
     · exact ⟨x₃, hx₃F, (inv_mul_eq_one.mp h1).symm⟩
     · refine ⟨x₃ * t, mul_mem hx₃F (self_mem_Fbar ht), ?_⟩
       calc A = (r₃ : S.O) * x₃ * ((r₃ : S.O))⁻¹ *

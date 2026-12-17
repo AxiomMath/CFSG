@@ -8,6 +8,7 @@ import CFSG.HardMathSupport.RichardWeiss.Proving.ThreeCycleTransport
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.L3Leaves
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGen147.Monomial
 import CFSG.RankThree.PartTwo.Sec17.Item17Res10ProofGTwoSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,11 +18,6 @@ open Subgroup Matrix CFSG.LieType.SeitzGeneration
 open scoped MatrixGroups
 
 namespace L3Normal
-
-theorem diagSL_coe_diagonal {F : Type} [Field F] (a b d : F) (h : a * b * d = 1) :
-    ((diagSL a b d h : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = diagonal ![a, b, d] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [diagSL]
 
 theorem shiftSL_coe_matrix {F : Type} [Field F] :
     ((shiftSL : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = !![0, 0, 1; 1, 0, 0; 0, 1, 0] := by
@@ -34,18 +30,6 @@ theorem shiftSL_matrix_pow_two {F : Type} [Field F] :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [pow_two, Matrix.mul_apply, Fin.sum_univ_three]
 
-theorem mul_eq_mul_of_isDiag {F : Type} [Field F] {u v : SL(3, F)}
-    (hu : ((u : SL(3, F)) : Matrix (Fin 3) (Fin 3) F).IsDiag)
-    (hv : ((v : SL(3, F)) : Matrix (Fin 3) (Fin 3) F).IsDiag) :
-    u * v = v * u := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    ← hu.diagonal_diag, ← hv.diagonal_diag, Matrix.diagonal_mul_diagonal,
-    Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
-
 theorem diagSL_mul_shift {F : Type} [Field F] {t0 t1 t2 : F} (ht : t0 * t1 * t2 = 1)
     {d : Fin 3 → F} (h02 : t0 * d 0 = t2) (h10 : t1 * d 1 = t0) (h21 : t2 * d 2 = t1)
     {b : SL(3, F)}
@@ -54,7 +38,7 @@ theorem diagSL_mul_shift {F : Type} [Field F] {t0 t1 t2 : F} (ht : t0 * t1 * t2 
     diagSL t0 t1 t2 ht * b = shiftSL * diagSL t0 t1 t2 ht := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hb,
-    diagSL_coe_diagonal, shiftSL_coe_matrix]
+    RankThree.PartTwo.Sec19.Item19Res5Proof.coe_diagSL_eq, shiftSL_coe_matrix]
   rw [← Matrix.mul_assoc, Matrix.diagonal_mul_diagonal]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -68,7 +52,7 @@ theorem diagSL_mul_shift_sq {F : Type} [Field F] {t0 t1 t2 : F} (ht : t0 * t1 * 
     diagSL t0 t1 t2 ht * b = shiftSL ^ 2 * diagSL t0 t1 t2 ht := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hb,
-    diagSL_coe_diagonal]
+    RankThree.PartTwo.Sec19.Item19Res5Proof.coe_diagSL_eq]
   rw [Matrix.SpecialLinearGroup.coe_pow, shiftSL_coe_matrix, shiftSL_matrix_pow_two]
   rw [← Matrix.mul_assoc, Matrix.diagonal_mul_diagonal]
   ext i j
@@ -254,7 +238,7 @@ theorem exists_diagSL_mul_shift_pow {F : Type} [Field F] [Finite F]
       have h : s * (s * d 0 * d 2) * (s * d 0) = s ^ 3 * (d 0) ^ 2 * d 2 := by ring
       rw [h, hs', mul_assoc, inv_mul_cancel₀ (mul_ne_zero (pow_ne_zero 2 hd0) hd2)]
     refine ⟨diagSL s (s * d 0 * d 2) (s * d 0) ht, ?_, ?_⟩
-    · rw [diagSL_coe_diagonal]
+    · rw [RankThree.PartTwo.Sec19.Item19Res5Proof.coe_diagSL_eq]
       exact Matrix.isDiag_diagonal _
     · have hb' : ((b : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) =
           diagonal d * !![0, 0, 1; 1, 0, 0; 0, 1, 0] := by
@@ -271,7 +255,7 @@ theorem exists_diagSL_mul_shift_pow {F : Type} [Field F] [Finite F]
       have h : s * (s * d 0) * (s * d 0 * d 1) = s ^ 3 * (d 0) ^ 2 * d 1 := by ring
       rw [h, hs', mul_assoc, inv_mul_cancel₀ (mul_ne_zero (pow_ne_zero 2 hd0) hd1)]
     refine ⟨diagSL s (s * d 0) (s * d 0 * d 1) ht, ?_, ?_⟩
-    · rw [diagSL_coe_diagonal]
+    · rw [RankThree.PartTwo.Sec19.Item19Res5Proof.coe_diagSL_eq]
       exact Matrix.isDiag_diagonal _
     · have hb' : ((b : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) =
           diagonal d * !![0, 1, 0; 0, 0, 1; 1, 0, 0] := by
@@ -309,7 +293,7 @@ theorem exists_conj_eq_zpowers_shiftSL {F : Type} [Field F] [Finite F]
   have htfix : ∀ u ∈ R₁, (MulAut.conj t).toMonoidHom u = u := by
     intro u hu
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      L3Normal.mul_eq_mul_of_isDiag htdiag (hdiag₁ u hu), mul_assoc, mul_inv_cancel, mul_one]
+      mul_eq_mul_of_isDiag htdiag (hdiag₁ u hu), mul_assoc, mul_inv_cancel, mul_one]
   have hRfix : R₁.map (MulAut.conj t).toMonoidHom = R₁ := by
     refine le_antisymm ?_ ?_
     · intro x hx
@@ -341,8 +325,8 @@ theorem exists_conj_eq_zpowers_shiftSL {F : Type} [Field F] [Finite F]
   intro a b d h
   rw [hRmap, Subgroup.mem_centralizer_iff]
   intro u hu
-  exact (L3Normal.mul_eq_mul_of_isDiag (u := diagSL a b d h) (v := u) (by
-    rw [L3Normal.diagSL_coe_diagonal]
+  exact (mul_eq_mul_of_isDiag (u := diagSL a b d h) (v := u) (by
+    rw [RankThree.PartTwo.Sec19.Item19Res5Proof.coe_diagSL_eq]
     exact Matrix.isDiag_diagonal _) (hdiag₁ u hu)).symm
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGen

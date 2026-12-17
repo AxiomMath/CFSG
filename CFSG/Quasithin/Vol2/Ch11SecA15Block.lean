@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA13Basic
 public import CFSG.Quasithin.Vol2.Ch11SecA15Q
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -11,22 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_commutator {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at *
-  rw [Subgroup.map_commutator, hA, hB]
-
-theorem L_le_normalizer_blockU (L : Subgroup G) :
-    L ≤ Subgroup.normalizer (blockU L : Set G) := fun _ hl =>
-  mem_normalizer_commutator (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hl)
-    (Subgroup.le_normalizer hl)
-
-theorem L_le_normalizer_blockZ (L : Subgroup G) :
-    L ≤ Subgroup.normalizer (blockZ L : Set G) := fun _ hl =>
-  Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨L_le_normalizer_blockU L hl, mem_normalizer_centralizer (Subgroup.le_normalizer hl)⟩
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -45,7 +33,7 @@ theorem fsuV_sup_blockZ (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n) (hS : IsShort
   obtain ⟨_, hirr, -, -, -⟩ := h1102 G T L I n h
   rcases hS.2.2.2.2.2 (fsuV T I ⊔ blockZ L) le_sup_right
       (sup_le (fsuV_le_blockU h1102 h) inf_le_left)
-      (fun l hl => mem_normalizer_sup (L_le_normalizer_fsuV h hl) (L_le_normalizer_blockZ L hl))
+      (fun l hl => mem_normalizer_sup_of (L_le_normalizer_fsuV h hl) (H13.le_normalizer_blockZ' L hl))
     with h0 | h0
   · exfalso
     have hVZ : fsuV T I ≤ Subgroup.centralizer (L : Set G) :=
@@ -92,7 +80,7 @@ theorem normalizer_le_normalizer_fsuV (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
     Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (fsuV T I : Set G) := by
   intro x hx
   rw [← commutator_blockU_eq h1102 h hS]
-  exact mem_normalizer_commutator (mem_normalizer_commutator
+  exact mem_normalizer_commutator_of_mem (mem_normalizer_commutator_of_mem
     (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L hx) hx) hx
 
 theorem fsuV_eq_VM (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n) (hS : IsShort2 L) :

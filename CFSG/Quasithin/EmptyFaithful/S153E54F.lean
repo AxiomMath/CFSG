@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153E54E
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.G2Omega4Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,22 +30,18 @@ theorem conjClosure_Zp_eq (cx : Ctx15350 T Mc M V₁ V₂ t) :
   · exact conjClosure_le fun h hh z hz => U_conj_mem hh hz.2
   · exact conjClosure_mono (le_inf (ZS_le_V cx) (ZS_le_U cx)) le_rfl
 
-theorem T_le_normalizer_U (cx : Ctx15350 T Mc M V₁ V₂ t) :
-    T ≤ Subgroup.normalizer (UH153 T M V₁ Mc : Set G) :=
-  (cx.hF.almostSpecialHyp.g22.three.2)
-
 theorem base54 (cx : Ctx15350 T Mc M V₁ V₂ t) :
     AlmostSpecialBase (Zp54 T M V₁ Mc) (quasithinOmegaOneCenter T) (Y153 Mc M) T Mc := by
   have hb := cx.hF.almostSpecialHyp.toBase
   exact
-    { elemAbelian := F7.isElemAbelian_mono cx.c.hyp.elemAbelian inf_le_left
+    { elemAbelian := RankThree.PartTwo.Sec5.isElemAbelian_of_le cx.c.hyp.elemAbelian inf_le_left
       ne_bot := hb.ne_bot
       le_V := le_inf ((Z_le_ZS cx).trans (ZS_le_V cx)) ((Z_le_ZS cx).trans (ZS_le_U cx))
       oTwo_eq := hb.oTwo_eq
       V_le_T := inf_le_right.trans (U_le_T cx)
       T_le_normV₁ := hb.T_le_normV₁
       T_le_normV := fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨T_le_N cx hx, T_le_normalizer_U cx hx⟩
+        ⟨T_le_N cx hx, S153E55.T_le_normalizer_U cx hx⟩
       T_le_normL := hb.T_le_normL
       sylow_LT := hb.sylow_LT
       H_le := hb.H_le
@@ -76,7 +74,7 @@ theorem mem_pCoreOf_YT_iff (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V
     exact ⟨hy, h.2⟩
   · intro h
     rw [Hyp153.lemma_15_3_7_pCore h113 cx.c.hyp]
-    refine ⟨pCoreOf_Y_le_T cx h, ?_⟩
+    refine ⟨S153E59.pCoreOf_Y_le_T cx h, ?_⟩
     rw [cx.r49.case_one.1] at h
     exact h.2
 
@@ -114,7 +112,7 @@ theorem exists_starImg_equiv (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁
       rw [map_eq_one_iff _ pi2Equiv.injective, map_eq_one_iff _ e.injective,
         QuotientGroup.eq_one_iff]
       have h : (pCoreOf 2 (Y153 Mc M)).subgroupOf (Y153 Mc M) = CFSG.Open.pCore 2 ↥(Y153 Mc M) :=
-        map_subtype_subgroupOf' _
+        map_subtype_subgroupOf_eq _
       rw [← h, Subgroup.mem_subgroupOf])
   exact ⟨E⟩
 
@@ -157,7 +155,7 @@ theorem om4Data_aux (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t)
       · intro h a ha
         rcases hzgen a ha with rfl | rfl
         · refine ⟨(1 : VZ T M).2, v.2, ?_⟩
-          exact quadPolar_one_left hq1 _
+          exact S153.polar_one_left hq1 _
         · rw [hwz] at h
           exact h
     have h2 : Orth153 cx.c (w : G) (v : G) ↔ quadPolar (qW cx) w v = 0 := by

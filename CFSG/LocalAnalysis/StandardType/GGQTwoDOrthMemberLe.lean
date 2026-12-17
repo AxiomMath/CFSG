@@ -11,11 +11,6 @@ open CFSG.StandardType CFSG.StandardType.OrthTorus CFSG.ClassicalInvolution.Phan
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private lemma qtwoDOrthLe_oTwoPrime_mono {H K : Subgroup G} (h : H ≤ K) :
-    ggOTwoPrime H ≤ ggOTwoPrime K :=
-  Subgroup.closure_mono fun _ hy => ⟨h hy.1, hy.2⟩
-
 theorem qtwoMemberFacts_of_le_orth {p : ℕ} {Bs X Y : Subgroup G} {ι : Type}
     {M : CoxeterMatrix ι} {A : Subgroup (MulAut ↥Bs)} {e : M.Group ≃* ↥A} (hXY : X ≤ Y)
     (hY : QTwoOrthMemberFacts p Bs Y) (hrefl : ∀ r ∈ ggCoxRefl M e, GGIsReflection p r)

@@ -13,15 +13,6 @@ open CFSG.Open (pCoreOf)
 
 namespace Sp4Z
 
-theorem map_mem_statedSp {K K' : Type} [Field K] [Field K'] (f : K →+* K')
-    {g : GL (Fin 2 ⊕ Fin 2) K} (hg : g ∈ StatedSp 2 K) :
-    Matrix.GeneralLinearGroup.map f g ∈ StatedSp 2 K' := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.mem_statedSp_iff] at hg ⊢
-  have h1 := congrArg (fun M => M.map f) hg
-  simp only [Matrix.map_mul, Matrix.transpose_map, Matrix.fromBlocks_map, Matrix.map_zero _
-    (map_zero f), Matrix.map_one _ (map_zero f) (map_one f), Matrix.map_neg _ (map_neg f)] at h1
-  exact h1
-
 theorem map_injective {K K' : Type} [Field K] [Field K'] (e : K ≃+* K') :
     Function.Injective (Matrix.GeneralLinearGroup.map (n := Fin 2 ⊕ Fin 2) e.toRingHom) := by
   intro g h hgh
@@ -50,7 +41,7 @@ theorem card_blockZ_le_four {G : Type} [Group G] [Finite G] {L : Subgroup G}
   have hcardU := card_blockU hL
   obtain ⟨hS, F, _, _, hF, α, hαs, hαk, β, hβs, hβk, hβe⟩ := hL
   let e : F ≃+* F4 := FiniteField.ringEquivOfCardEq (by rw [hF, F4.card])
-  have hUQ : (blockU L) ≤ (blockQ L) := C1.blockU_le_blockQ hS
+  have hUQ : (blockU L) ≤ (blockQ L) := Ch4.G2Ru.blockU_le_blockQ hS
   have hU : ∀ x ∈ (blockU L), ∀ y ∈ (blockU L), x * y = y * x := fun x hx y hy =>
     C1.blockU_comm hS x hx y (hUQ hy)
   have hLU : L ≤ Subgroup.normalizer ((blockU L) : Set G) := C1.le_normalizer_blockU L
@@ -62,7 +53,7 @@ theorem card_blockZ_le_four {G : Type} [Group G] [Finite G] {L : Subgroup G}
   let α' : ↥L →* GL Idx F4 :=
     (Matrix.GeneralLinearGroup.map e.toRingHom).comp ((StatedSp 2 F).subtype.comp α)
   have hα'mem : ∀ l, α' l ∈ StatedSp 2 F4 := fun l =>
-    map_mem_statedSp e.toRingHom (α l).2
+    RankThree.PartTwo.Sec6.BThreeCensus.map_mem_statedSp_two e.toRingHom (α l).2
   have hα'k : ∀ l, α' l = 1 → l ∈ CFSG.pCore 2 ↥L := by
     intro l h1
     rw [← hαk, MonoidHom.mem_ker]
@@ -72,7 +63,7 @@ theorem card_blockZ_le_four {G : Type} [Group G] [Finite G] {L : Subgroup G}
     exact h1
   have hα'surj : ∀ g ∈ StatedSp 2 F4, ∃ l, α' l = g := by
     intro g hg
-    obtain ⟨l, hl⟩ := hαs ⟨_, map_mem_statedSp e.symm.toRingHom hg⟩
+    obtain ⟨l, hl⟩ := hαs ⟨_, RankThree.PartTwo.Sec6.BThreeCensus.map_mem_statedSp_two e.symm.toRingHom hg⟩
     refine ⟨l, ?_⟩
     show Matrix.GeneralLinearGroup.map e.toRingHom ((α l : GL (Fin 2 ⊕ Fin 2) F)) = g
     rw [hl]

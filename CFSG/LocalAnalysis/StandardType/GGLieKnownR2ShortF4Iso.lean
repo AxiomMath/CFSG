@@ -42,7 +42,7 @@ theorem finiteExceptionalAut_F4_map_rootGroup
     let β' : Fin (f4Datum K).rank → ℤ :=
       weylAction (f4Datum K).isFiniteType ((datumCS (f4Datum K)).wordProd (ω.map ρ))
         (Pi.single (ρ i) 1)
-    have hct := f4_isCTGroupDatum_exact K
+    have hct := LieType.Steinberg.Adjoint.f4_isCTGroupDatum K
     have hacts := CFSG.LieType.Steinberg.actsAs_list_prod hct ω
     have hacts' := CFSG.LieType.Steinberg.actsAs_list_prod hct (ω.map ρ)
     have hsingle : Pi.single i 1 ∈ (f4Datum K).roots :=

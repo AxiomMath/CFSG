@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.WreathInner
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -17,7 +20,7 @@ theorem eq_one_of_mem_oddCore {D : Subgroup K} (hD : IsPGroup 2 D) {x : K} (hxD 
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hD) ⟨x, hxD⟩
   rw [Subgroup.orderOf_mk] at hk
   have hdvd : orderOf x ∣ Nat.card (fusionOddCore K) := Subgroup.orderOf_dvd_natCard _ hxO
-  have hodd := odd_natCard_fusionOddCore K
+  have hodd := CGT.Timmesfeld75.odd_card_fusionOddCore K
   by_cases hk0 : k = 0
   · rw [hk0, pow_zero] at hk
     exact orderOf_eq_one_iff.1 hk
@@ -60,14 +63,6 @@ theorem wreathData_of_conj {Γ : Type*} [Group Γ] {N₁ N₂ : Subgroup Γ} {σ
     rw [h1]
     exact ha
 
-theorem commutator_le_of_index_two {Γ : Type*} [Group Γ] {H : Subgroup Γ} (h : H.index = 2) :
-    _root_.commutator Γ ≤ H := by
-  rw [_root_.commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  rw [commutatorElement_def]
-  simp only [Subgroup.mul_mem_iff_of_index_two h, inv_mem_iff]
-  tauto
-
 theorem swap_inner_on_D_wreath {z t y : K} (hz2 : z * z = 1)
     {N₁ N₂ : Subgroup (K ⧸ fusionOddCore K)} (e₁ : ↥N₁ ≃* alternatingGroup (Fin 6))
     (hcomm : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a) (hdisj : Disjoint N₁ N₂)
@@ -93,7 +88,7 @@ theorem swap_inner_on_D_wreath {z t y : K} (hz2 : z * z = 1)
     exact (Nat.card_congr eDP.toEquiv).symm
   have hPN : P ≤ N₁ ⊔ N₂ := by
     rintro _ ⟨x, hx, rfl⟩
-    apply commutator_le_of_index_two hidx
+    apply Wreathed.BrauerWong.commutator_le_of_index_two hidx
     have := Subgroup.map_derivedSeries_le_derivedSeries q 1
     rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one] at this
     exact this ⟨x, hDK hx, rfl⟩

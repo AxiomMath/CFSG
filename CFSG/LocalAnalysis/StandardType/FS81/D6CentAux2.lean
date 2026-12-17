@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.D6CentAux
 public import CFSG.LocalAnalysis.StandardType.FS81.NoTransvSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -60,7 +62,7 @@ private theorem d6Cent_three_mem_zpowers {G : Type} [Group G] [Finite G] {b₀ :
     mem_zpowers_of_isCyclic_sup hb₀ord hHcyc
       (Subgroup.pow_mem _ (Subgroup.mem_zpowers z) _) he3
   have hev : e = b₀ ∨ e = b₀⁻¹ :=
-    CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hb₀ord he_mem he1
+    eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hb₀ord he_mem he1
   have hcube : ∃ w : G, w ∈ Subgroup.centralizer ({b₀} : Set G) ⊓
       Subgroup.centralizer (K : Set G) ∧ w ^ 3 = b₀ := by
     have hstep : 3 ^ (c - 2) * 3 = 3 ^ (c - 1) := by
@@ -215,7 +217,7 @@ theorem exists_cent_D6_aux {G : Type} [Group G] [Finite G] {b₀ : G} {K E : Sub
       rw [← hi]
       exact (show Commute b₀ b from
         Subgroup.mem_centralizer_iff.mp (hKC hb) b₀ (by simp)).zpow_left i
-    obtain ⟨r, hr, a, ha, hxra⟩ := fs81Sp_mem_sup_of_commute hcommT hxT
+    obtain ⟨r, hr, a, ha, hxra⟩ := exists_mul_of_mem_sup_of_comm hcommT hxT
     have hrCK : r ∈ Subgroup.centralizer (K : Set G) := by
       obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hr
       rw [← hi]

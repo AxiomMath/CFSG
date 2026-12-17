@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootCentralizer
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.BenderOutcomes
 public import CFSG.LocalAnalysis.EvenBN.GMSK.ConsumerSectionsBender
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -21,39 +27,12 @@ section Generic
 variable {X : Type*} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem injective_mk'_comp_of_isPGroup (O : Subgroup X) [O.Normal] (hO : Odd (Nat.card O))
-    {Q : Subgroup X} (hQ : IsPGroup 2 Q) :
-    Function.Injective ((QuotientGroup.mk' O).comp Q.subtype) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxO : (x : X) ∈ O := (QuotientGroup.eq_one_iff _).1 hx
-  obtain ⟨k, hk⟩ := hQ x
-  have h1 : orderOf (x : X) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : orderOf (x : X) ∣ Nat.card O := by
-    have := orderOf_dvd_natCard (⟨x, hxO⟩ : O)
-    rwa [Subgroup.orderOf_mk] at this
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hO)
-  exact Subtype.ext (orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2))
-
-omit [Finite X] in
 theorem eq_of_mk'_eq_of_isPGroup (O : Subgroup X) [O.Normal] (hO : Odd (Nat.card O))
     {Q : Subgroup X} (hQ : IsPGroup 2 Q) {x y : X} (hx : x ∈ Q) (hy : y ∈ Q)
     (h : QuotientGroup.mk' O x = QuotientGroup.mk' O y) : x = y :=
   congrArg Subtype.val (injective_mk'_comp_of_isPGroup O hO hQ
     (show (QuotientGroup.mk' O).comp Q.subtype ⟨x, hx⟩ =
       (QuotientGroup.mk' O).comp Q.subtype ⟨y, hy⟩ from h))
-
-omit [Finite X] in
-theorem card_map_mk'_of_isPGroup (O : Subgroup X) [O.Normal] (hO : Odd (Nat.card O))
-    {Q : Subgroup X} (hQ : IsPGroup 2 Q) :
-    Nat.card (Q.map (QuotientGroup.mk' O)) = Nat.card Q := by
-  have hinj := injective_mk'_comp_of_isPGroup O hO hQ
-  have hr : ((QuotientGroup.mk' O).comp Q.subtype).range = Q.map (QuotientGroup.mk' O) := by
-    rw [MonoidHom.range_comp, range_subtype]
-  rw [← hr]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 theorem exists_lift_of_odd (O : Subgroup X) [O.Normal] {Qb : Subgroup (X ⧸ O)}
     (hQb : IsPGroup 2 Qb) {P : Subgroup X} (hP : IsPGroup 2 P)
@@ -81,17 +60,10 @@ theorem exists_lift_of_odd (O : Subgroup X) [O.Normal] {Qb : Subgroup (X ⧸ O)}
   rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, htop, ← MonoidHom.range_eq_map,
     range_subtype]
 
-omit [Finite X] in
-theorem exists_isSylowOf_ge {K B : Subgroup X} (hBK : B ≤ K) (hB : IsPGroup 2 B) :
-    ∃ P : Subgroup X, IsSylowOf 2 P K ∧ B ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS⟩ := (hB.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨_, ⟨S, rfl⟩, fun x hx => ⟨⟨x, hBK hx⟩, hS hx, rfl⟩⟩
-
 theorem exists_conj_le_of_isSylowOf {P K B : Subgroup X} (hP : IsSylowOf 2 P K) (hBK : B ≤ K)
     (hB : IsPGroup 2 B) : ∃ k ∈ K, ∀ x ∈ B, k⁻¹ * x * k ∈ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P', hP', hBP'⟩ := exists_isSylowOf_ge hBK hB
+  obtain ⟨P', hP', hBP'⟩ := EvenSporTransfer.exists_isSylowOf_ge hBK hB
   obtain ⟨k, hk, hk'⟩ := hP.exists_mem_conj hP'
   exact ⟨k, hk, fun x hx => (hk' x).mp (hBP' hx)⟩
 
@@ -111,7 +83,7 @@ theorem le_zpowers_of_inf_centralizer_le {S : Subgroup X} (hS : IsPGroup 2 S) {t
     have := mem_center_iff.1 z.2 ⟨t, htS⟩
     exact (congrArg Subtype.val this).symm
   have hzt : ((z : S) : X) = t := by
-    rcases eq_one_or_eq_of_mem_zpowers htt (hC hzS) with h1 | h1
+    rcases mem_zpowers_involution htt (hC hzS) with h1 | h1
     · exact absurd (Subtype.ext (Subtype.ext h1)) hz
     · exact h1
   intro s hs
@@ -167,7 +139,7 @@ theorem exists_lift_benderSylow_of_odd (O : Subgroup X) [O.Normal] (hO : Odd (Na
     exact sup_le_sup_right hB.le _
   obtain ⟨Q, hVTQ, hQ2, hQmap⟩ := exists_lift_of_odd O hB.isPGroup_sup hV hVTle
   set WX : Subgroup X := Q ⊓ Wb.comap π with hWXdef
-  have haQ : a ∈ Q := hVTQ (mem_sup_right (mem_zpowers _))
+  have haQ : a ∈ Q := hVTQ (Subgroup.mem_sup_right (mem_zpowers _))
   have hVQ : V ≤ Q := le_sup_left.trans hVTQ
   have hWXQ : WX ≤ Q := inf_le_left
   have hWXmap : WX.map π = Wb := by
@@ -176,7 +148,7 @@ theorem exists_lift_benderSylow_of_odd (O : Subgroup X) [O.Normal] (hO : Odd (Na
     · intro w hw
       have hw' : w ∈ Q.map π := by
         rw [hQmap]
-        exact mem_sup_left hw
+        exact Subgroup.mem_sup_left hw
       obtain ⟨q, hq, rfl⟩ := hw'
       exact ⟨q, mem_inf.2 ⟨hq, hw⟩, rfl⟩
   have hQWt : Q ≤ WX ⊔ zpowers a := by
@@ -190,11 +162,11 @@ theorem exists_lift_benderSylow_of_odd (O : Subgroup X) [O.Normal] (hO : Odd (Na
     rcases hcase with hc | hc
     · have := eq_of_mk'_eq_of_isPGroup O hO hQ2 hq (hWXQ hw) hc
       rw [this]
-      exact mem_sup_left hw
+      exact Subgroup.mem_sup_left hw
     · have := eq_of_mk'_eq_of_isPGroup O hO hQ2 hq (mul_mem (hWXQ hw) haQ)
         (by rw [map_mul]; exact hc)
       rw [this]
-      exact mul_mem (mem_sup_left hw) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right (mem_zpowers _))
   set ψ : Q →* X ⧸ O := π.comp Q.subtype with hψdef
   have hψ : Function.Injective ψ := injective_mk'_comp_of_isPGroup O hO hQ2
   have hVQmap : (V.subgroupOf Q).map ψ = V.map π := by
@@ -277,13 +249,13 @@ theorem exists_lift_benderSylow_of_odd (O : Subgroup X) [O.Normal] (hO : Odd (Na
   have hxa' : x * a * x⁻¹ = a := by rw [hxa, mul_inv_cancel_right]
   have hS : ((WX ⊔ zpowers a).map (MulAut.conj x).toMonoidHom) ≤ WX ⊔ zpowers a := by
     refine huniq _ (hBX.isPGroup_sup.map _) (sup_le (fun v hv => ?_) (zpowers_le.2 ?_))
-    · refine ⟨x⁻¹ * v * x, mem_sup_left (hBX.le ?_), ?_⟩
+    · refine ⟨x⁻¹ * v * x, Subgroup.mem_sup_left (hBX.le ?_), ?_⟩
       · have := (mem_normalizer_iff.1 (inv_mem hxV) v).1 hv
         rwa [inv_inv] at this
       · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         group
-    · exact ⟨a, mem_sup_right (mem_zpowers a), hxa'⟩
-  have h1 : x * w * x⁻¹ ∈ WX ⊔ zpowers a := hS ⟨w, mem_sup_left hw, rfl⟩
+    · exact ⟨a, Subgroup.mem_sup_right (mem_zpowers a), hxa'⟩
+  have h1 : x * w * x⁻¹ ∈ WX ⊔ zpowers a := hS ⟨w, Subgroup.mem_sup_left hw, rfl⟩
   refine hcap _ (sup_le hWXQ (zpowers_le.2 haQ) h1) ?_
   rw [map_mul, map_mul, map_inv]
   exact (inferInstance : D.Normal).conj_mem _ (hB.le_D (mem_comap.1 (mem_inf.1 hw).2)) _
@@ -409,7 +381,7 @@ theorem L_inf_zpowers_t : h.L ⊓ zpowers h.t = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxL, hxt⟩ := mem_inf.1 hx
-  rcases eq_one_or_eq_of_mem_zpowers h.t_mul_t hxt with h1 | h1
+  rcases mem_zpowers_involution h.t_mul_t hxt with h1 | h1
   · rw [h1]; exact one_mem _
   · exact absurd (h1 ▸ hxL) h.t_not_mem_L
 
@@ -460,8 +432,8 @@ theorem rank_NH {i : Idx} (hi : i.isCenter = false)
     exact congrArg Subtype.val this
   have htY : zpowers h.t ≤ Y := zpowers_le.2 (mem_inf.2 ⟨h.t_mem_CH i,
     mem_centralizer_iff.2 fun n hn => (h.t_commute_L (h.N_le_L i hn)).symm⟩)
-  obtain ⟨S, hSY, hPS⟩ := exists_isSylowOf_ge hP'Y (hP2.map _)
-  obtain ⟨S', hS'Y, htS'⟩ := exists_isSylowOf_ge htY h.isPGroup_zpowers_t
+  obtain ⟨S, hSY, hPS⟩ := EvenSporTransfer.exists_isSylowOf_ge hP'Y (hP2.map _)
+  obtain ⟨S', hS'Y, htS'⟩ := EvenSporTransfer.exists_isSylowOf_ge htY h.isPGroup_zpowers_t
   have hS'le : S' ≤ zpowers h.t := by
     refine le_zpowers_of_inf_centralizer_le hS'Y.isPGroup h.t_mul_t (htS' (mem_zpowers _)) ?_
     rintro x ⟨hxS', hxt⟩
@@ -618,7 +590,7 @@ theorem not_normal_NH {i : Idx} (hi : i.isSz = true)
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxA, hxC⟩ := mem_inf.1 hx
-    exact (eq_one_of_forall_commute_of_isSimpleGroup hAs hAne hxA fun y hy =>
+    exact (eq_one_of_mem_center hAs hAne hxA fun y hy =>
       (mem_centralizer_iff.1 hxC y hy).symm) ▸ one_mem _
   obtain ⟨S, hSX, hS2', hlt⟩ := hns
   set SX := S.subgroupOf (h.CH i)
@@ -637,7 +609,7 @@ theorem not_normal_NH {i : Idx} (hi : i.isSz = true)
     obtain ⟨l, hl, hlc⟩ := exists_inv_mul_mem_centralizer_of_odd_outer hOut hsN hk'
     have e : s = l * (l⁻¹ * s) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right hlc)
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hlc)
   have hfA : (Nat.card A).factorization 2 = 2 * (2 * h.a + 1) := by
     have := (h.isSylowOf_VH_bar hic).card_eq
     rw [h.card_VH_bar hi] at this
@@ -654,7 +626,7 @@ theorem not_normal_NH {i : Idx} (hi : i.isSz = true)
   obtain ⟨SM, hSM⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 (A ⊔ CA)
   have hcardSM : Nat.card SM = 2 ^ (2 * (2 * h.a + 1) + 1) := by
     rw [hSM.card_eq, hcardM, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply, hfA, hfC]
+      add_apply, hfA, hfC]
   have hle : Nat.card Sb ≤ Nat.card SM := card_le_of_isSylowOf hSM hSbAC (hSX2.map π)
   have hcardVt : Nat.card (h.V i ⊔ zpowers h.t : Subgroup G) = 2 ^ (2 * (2 * h.a + 1) + 1) := by
     rw [h.card_V_sup_t, h.card_V]
@@ -674,7 +646,7 @@ theorem oddCore_centralizer_mem {i : Idx} (hi : i.isCenter = false)
         ∃ z ∈ center (h.CH i), ∃ c ∈ zpowers (h.tH i), o = z * c := by
   intro o ho hoc
   have hot : o * h.tH i = h.tH i * o := by
-    have h1 := hoc (h.tH i) (mem_sup_right (mem_zpowers _))
+    have h1 := hoc (h.tH i) (Subgroup.mem_sup_right (mem_zpowers _))
     calc o * h.tH i = o * (o⁻¹ * h.tH i * o) := by rw [h1]
       _ = h.tH i * o := by group
   have hoCG : (o : G) ∈ h.C ⊓ centralizer (h.Ht i : Set G) :=
@@ -745,8 +717,8 @@ theorem exists_lift_benderSylow {i : Idx} (hi : i.isCenter = false)
     rwa [h.map_VH hi] at this
   · intro S hSX hS2 hVS
     have hVS' : h.VH i ⊔ zpowers (h.tH i) ≤ S.subgroupOf (h.CH i) := by
-      refine sup_le (fun v hv => mem_subgroupOf.2 (hVS (mem_sup_left (mem_subgroupOf.1 hv))))
-        (zpowers_le.2 (mem_subgroupOf.2 (hVS (mem_sup_right (mem_zpowers h.t)))))
+      refine sup_le (fun v hv => mem_subgroupOf.2 (hVS (Subgroup.mem_sup_left (mem_subgroupOf.1 hv))))
+        (zpowers_le.2 (mem_subgroupOf.2 (hVS (Subgroup.mem_sup_right (mem_zpowers h.t)))))
     have h1 := huniq (S.subgroupOf (h.CH i)) hS2.comap_subtype hVS'
     intro x hx
     rw [← hmap]
@@ -767,7 +739,7 @@ theorem sec3_2_sz (hGMS : GMSK.GMSSuzukiSharpKRankOneStatement)
         ∀ w ∈ W, x * w * x⁻¹ ∈ W := by
   have hic : i.isCenter = false := by cases i <;> simp_all [Idx.isSz, Idx.isCenter]
   have hS := GMSK.sharpOutcomeSz_oddCore_quotient hGMS
-    (CFSG.QuasithinUnique.isKGroupCat_of_kProper hK (h.CH_ne_top i)) (h.lieModel_NH hi)
+    (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK (h.CH_ne_top i)) (h.lieModel_NH hi)
     (h.orderOf_tH i) (h.tH_mem_centralizer_NH i) (h.normal_NH hic) (h.rank_NH hic hσ)
     (h.not_normal_NH hi hσ hns)
   have htt : QuotientGroup.mk' (standardComponentOddCore (h.CH i)) (h.tH i) *
@@ -803,7 +775,7 @@ theorem exists_gt_V5_sup_t :
   have hVR : h.V .i5 ≤ h.R := h.pull_mono (rootV_le_rootJoin (by decide))
   have hVt : h.V .i5 ⊔ zpowers h.t ≤ h.RT := sup_le_sup_right hVR _
   have hHY : h.Ht .i5 ≤ normalizer (Y : Set G) := fun b hb =>
-    mem_normalizer_of_conj_mem (hYN b (h.Ht5_le_normalizer_E hb)) fun y hy => by
+    mem_normalizer_of_both (hYN b (h.Ht5_le_normalizer_E hb)) fun y hy => by
       have := hYN b⁻¹ (inv_mem (h.Ht5_le_normalizer_E hb)) y hy
       rwa [inv_inv] at this
   have hbt : ∀ b ∈ h.Ht .i5, b ∈ normalizer ((zpowers h.t : Subgroup G) : Set G) := by

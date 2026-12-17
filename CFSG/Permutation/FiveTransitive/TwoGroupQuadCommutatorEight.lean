@@ -3,20 +3,13 @@ module
 public import CFSG.Permutation.FiveTransitive.TwoGroupQuadCommutatorImage
 public import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG
 
 namespace FiveTransitive.TwoGroupQuadCommutatorEight
-
-private theorem card_commutator_congr
-    {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (commutator G) = Nat.card (commutator H) := by
-  have hm : (commutator G).map e.toMonoidHom = commutator H := by
-    rw [map_commutator_eq,MonoidHom.range_eq_top.mpr e.surjective]
-    rfl
-  rw [← hm,Subgroup.card_map_of_injective e.injective]
 
 private theorem exists_noncommutative_eight :
     ∃ D : Subgroup (Equiv.Perm (Fin 4)), Nat.card D = 8 ∧

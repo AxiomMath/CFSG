@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.RuTypeJ44f
 public import CFSG.Quasithin.Recognition.F112TitsMain
 public import CFSG.Quasithin.Recognition.RuTypeJ44e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -152,7 +153,7 @@ theorem pCoreOf_F_eq_bot :
   have hTK : M.TF ≤ Subgroup.normalizer (K : Set G) := hTF.trans hFK
   have hKTF : IsPGroup 2 ↥(K ⊔ M.TF) := by
     obtain ⟨a, ha⟩ := hKp.exists_card_eq
-    have h := card_sup_mul_inf_of_normalizes (A := M.TF) (B := K) hTK
+    have h := card_sup_mul_card_inf_of_normalizes (H := M.TF) (N := K) hTK
     rw [sup_comm, M.card_TF, ha] at h
     have hdvd : Nat.card ↥(K ⊔ M.TF) ∣ 2 ^ (12 + a) := by
       rw [pow_add]
@@ -285,7 +286,7 @@ theorem pCoreOf_F_eq_bot :
   have hKF1 : K ⊓ M.F1 ≤ M.Ygrp := by
     rw [← M.pCoreOf_F1]
     refine le_pCoreOf_of_le_normalizer 2 inf_le_right (fun f hf => ?_) (hKp.to_le inf_le_left)
-    refine mem_normalizer_of_conj_mem fun x hx => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
+    refine A4.mem_normalizer_of_conj_mem fun x hx => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (hFK (hF1 hf)) x).mp (Subgroup.mem_inf.mp hx).1
     · exact mul_mem (mul_mem hf (Subgroup.mem_inf.mp hx).2) (inv_mem hf)
   have hle : M.conjU M.x2el ≤ ruQ M.T := by

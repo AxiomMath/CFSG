@@ -46,22 +46,10 @@ section Gold
 
 variable {X : Type} [Group X]
 
-theorem goldschmidtSimpleType_of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (h : goldschmidtSimpleType L) : goldschmidtSimpleType L' := by
-  rcases h with ⟨f, hf, ⟨φ⟩⟩ | ⟨n, hn, ⟨φ⟩⟩ | ⟨f, hf, ⟨φ⟩⟩ | ⟨p, f, hp, h1, h2, h3, h4, ⟨φ⟩⟩ |
-    ⟨m, hm, hc⟩ | ⟨⟨φ⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans φ⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans φ⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans φ⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, h1, h2, h3, h4, ⟨e.symm.trans φ⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨m, hm, (Nat.card_congr e.toEquiv).symm.trans hc⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans φ⟩))))
-
 theorem isComponentOf_top_of_normal {E : Subgroup X} [hEn : E.Normal]
     (hE : CFSG.Open.IsQuasisimple E) :
     CFSG.Open.IsComponentOf E ⊤ :=
-  ⟨le_top, CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_top
+  ⟨le_top, Quasithin.A3.subnormal_of_normal le_top
     (Subgroup.normal_subgroupOf), hE⟩
 
 theorem le_of_not_commute {E K : Subgroup X} [E.Normal] [hK : K.Normal]
@@ -69,7 +57,7 @@ theorem le_of_not_commute {E K : Subgroup X} [E.Normal] [hK : K.Normal]
     E ≤ K := by
   have : Group.IsPerfect E := ⟨hE.1⟩
   have hN : ((E ⊓ K).subgroupOf E).Normal := Subgroup.normal_subgroupOf
-  rcases Quasisimple.normal_le_center_or_eq_top hE
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hE
       ((E ⊓ K).subgroupOf E) with h | h
   · exfalso
     apply hnc
@@ -115,7 +103,7 @@ theorem goldschmidtSimpleType_of_le [Finite X] {E K : Subgroup X} [E.Normal]
   let ψ : EK →* EK.map π := π.subgroupMap EK
   have hψ : Function.Surjective ψ := π.subgroupMap_surjective EK
   have hker : ψ.ker ≤ center EK := by
-    rcases Quasisimple.normal_le_center_or_eq_top hc.2.2 ψ.ker with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hc.2.2 ψ.ker with h | h
     · exact h
     · exfalso
       apply hnk
@@ -133,7 +121,7 @@ theorem goldschmidtSimpleType_of_le [Finite X] {E K : Subgroup X} [E.Normal]
     exact one_mem _
   let e0 := CFSG.ShultStronglyClosedTI.centralLiftCenterQuotientEquiv φ.toMonoidHom
     φ.surjective hφker
-  exact goldschmidtSimpleType_of_mulEquiv (e0.trans e1).symm hGT
+  exact Goldschmidt.goldschmidtSimpleType_congr (e0.trans e1).symm hGT
 
 end Gold
 

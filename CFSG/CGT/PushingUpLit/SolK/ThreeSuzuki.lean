@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.SolK.GenFour
 public import CFSG.CGT.PushingUpLit.SolK.Local
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7SuzTau
 public import CFSG.GroupTheory.KleinFourAutomorphism
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -149,7 +151,7 @@ theorem sectionalTwoRankLE_four_of_selfCentralizing_four {S W : Subgroup G} (hS 
       intro s hsS hsu
       by_contra hsW
       set T : Subgroup G := S ⊓ Subgroup.centralizer ({u} : Set G) with hT
-      have hT2 : IsPGroup 2 ↥T := isPGroup_of_le hS inf_le_left
+      have hT2 : IsPGroup 2 ↥T := S36_isPGroup_mono hS inf_le_left
       have hcomm : ∀ x ∈ W, x * u = u * x := fun x hx => hWab x hx u huW
       have hWT : W ≤ T := fun w hw =>
         Subgroup.mem_inf.2 ⟨hWS hw, Subgroup.mem_centralizer_singleton_iff.2 (hcomm w hw)⟩
@@ -157,7 +159,7 @@ theorem sectionalTwoRankLE_four_of_selfCentralizing_four {S W : Subgroup G} (hS 
         calc s * u = (s * u * s⁻¹) * s := by group
           _ = u * s := by rw [hsu])⟩
       have hneT : W ≠ T := fun h => hsW (h ▸ hsT)
-      obtain ⟨t, htT, htW, htN⟩ := exists_mem_normalizer_of_lt hT2 hWT hneT
+      obtain ⟨t, htT, htW, htN⟩ := sec11_exists_normalizing_of_lt hT2 hWT hneT
       have htu : t * u * t⁻¹ = u := by
         have := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 htT).2
         calc t * u * t⁻¹ = (u * t) * t⁻¹ := by rw [this]
@@ -203,7 +205,7 @@ theorem sectionalTwoRankLE_four_of_selfCentralizing_four {S W : Subgroup G} (hS 
     push Not at hN
     have hSW : S = W := by
       by_contra hne
-      obtain ⟨t, htS, htW, htN⟩ := exists_mem_normalizer_of_lt hS hWS (fun h => hne h.symm)
+      obtain ⟨t, htS, htW, htN⟩ := sec11_exists_normalizing_of_lt hS hWS (fun h => hne h.symm)
       exact htW (hN t htS htN)
     have h4 : Nat.card ↥S = 4 := by rw [hSW]; exact hW4
     have hsq : ∀ s ∈ S, s * s = 1 := by rw [hSW]; exact hWsq

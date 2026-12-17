@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223QJ
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

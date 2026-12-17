@@ -22,6 +22,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFullW
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensus
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPairCensus
 public import CFSG.Monster.Code.Weights
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -126,10 +127,6 @@ theorem kNS : Nat.beq l34Nodes.size 248 = true := by quickRfl
 theorem kG : ((List.range l34SG.size).all fun k =>
     canon1 42 6 l34SG[k]! && pinXL l34RegsP l34SG[k]!) = true := by quickRfl
 
-theorem getElem!_map_lt {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {k : Nat} (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos a k hk]
-
 theorem l34CheckWII_eq_true : l34CheckWII l34Prog l34SG l34Roots l34Nodes l34CS l34WCS = true := by
   have hin : ∀ P, canon1 42 6 P = true → pvalid 42 6 P = true →
       inP P = l34InSW (unpackP 42 6 P) := fun P hP hv => inP_eq hP hv
@@ -155,7 +152,7 @@ theorem l34CheckWII_eq_true : l34CheckWII l34Prog l34SG l34Roots l34Nodes l34CS 
     rw [Array.size_map] at hk
     have h := List.all_eq_true.1 kG k (List.mem_range.2 hk)
     simp only [Bool.and_eq_true] at h
-    rw [getElem!_map_lt _ _ hk, ← pinXL_slpRegs_proved (by norm_num) (by norm_num) kGc kGv h.1, regs_eq]
+    rw [CFSG.getElem!_map_lt _ _ hk, ← pinXL_slpRegs_proved (by norm_num) (by norm_num) kGc kGv h.1, regs_eq]
     exact h.2
   · simp only [ArrCertP.toMain, Array.size_map]
     decide +kernel
@@ -163,3 +160,17 @@ theorem l34CheckWII_eq_true : l34CheckWII l34Prog l34SG l34Roots l34Nodes l34CS 
 end CertificateChecks.KernelCensus.L34K
 
 end
+
+namespace CertificateChecks.KernelCensus.L34K
+open CFSG.KC.Census
+open CFSG.ComponentClassification
+open CFSG.ComponentClassification.RankTwoL3Four.HypII
+set_option maxRecDepth 1000000
+
+public theorem canon_parts : l34SG.toList.all (canon1 42 6) = true ∧
+    l34CS.pts.toList.all (canon1 42 6) = true := by
+  have h := kCanon
+  simp only [canonP, Bool.and_eq_true] at h
+  exact ⟨h.1.1.1, h.1.2⟩
+
+end CertificateChecks.KernelCensus.L34K

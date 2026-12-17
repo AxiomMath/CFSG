@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15AltModData
 public import CFSG.LocalAnalysis.RankThreeUC.GN15Sym
 public import CFSG.LocalAnalysis.RankThreeUC.GN15ParaSharp
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.BlockLift
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -48,7 +50,7 @@ theorem ρ_eq_one_iff (hn : 4 ≤ n) (x : ↥(Subgroup.normalizer (gnPre T L : S
     have h4 : toStar T x * l * (toStar T x)⁻¹ = l := congrArg Subtype.val h3
     exact (mul_inv_eq_iff_eq_mul.1 h4).symm
   · intro hc
-    refine CFSG.CGT.PushingUpLit.BHS.eq_one_of_commute_alt hn fun σ hσ => ?_
+    refine eq_one_of_commute_alt hn fun σ hσ => ?_
     obtain ⟨l, hl⟩ := S.g_bij.2 ⟨σ, hσ⟩
     have hlσ : (g l : Perm (Fin n)) = σ := congrArg Subtype.val hl
     have hxl : toStar T x * (l : X ⧸ gnC T) * (toStar T x)⁻¹ ∈ L :=
@@ -79,7 +81,7 @@ theorem R_spec (hX : GNSetting X T) {a b : Fin n} (hab : a ≠ b) (hs : swap a b
     rw [S.ρ_C ⟨x, hxN⟩ hxC]
     exact Subgroup.one_mem _
   have hQR : pCoreOf 2 (⊤ : Subgroup X) ≤ S.R a b :=
-    (le_inf (B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow) (pCoreOf_le_gnC hX)).trans hCR
+    (le_inf (Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow) (pCoreOf_le_gnC hX)).trans hCR
   exact ⟨hBR, inf_le_left, hQR, hCR⟩
 
 omit [Finite X] in
@@ -147,7 +149,7 @@ theorem threeElement_spec {a b c₀ : Fin n} (hab : a ≠ b) (hc₀ : ∀ q ∈ 
     intro hcB
     have hcN := hcB (Subgroup.mem_zpowers _)
     obtain ⟨x, hxJ, hxs⟩ := hs
-    have hxB : (x : X) ∈ baum T := B6.thompsonJ_le_baum T (Subgroup.mem_subgroupOf.1 hxJ)
+    have hxB : (x : X) ∈ baum T := C5.thompsonJ_le_baum' T (Subgroup.mem_subgroupOf.1 hxJ)
     have h1 : (ℓ : X ⧸ gnC T) * toStar T x * (ℓ : X ⧸ gnC T)⁻¹ ∈ gnImg T (baum T) :=
       (Subgroup.mem_normalizer_iff.1 hcN (toStar T x)).1 (Subgroup.mem_map_of_mem _ hxB)
     obtain ⟨z, hzB, hz⟩ := Subgroup.mem_map.1 h1

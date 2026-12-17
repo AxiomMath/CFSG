@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T10
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T5
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T6
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S10.InputsBeta
 
 public section
 
@@ -70,17 +72,17 @@ theorem twoPart_card_fixSub_eq {S : Type} [Group S] [Finite S] {β : MulAut S} {
 
 theorem twoPart_12096 : twoPart 12096 = 64 := by
   have h : (12096 : ℕ) = 189 * 2 ^ 6 := by norm_num
-  rw [h, FP.twoPart_mul_odd (by decide) (by positivity), CFSG.LocalAnalysis.GLTheoremA.I91T.twoPart_pow_two]
+  rw [h, FP.twoPart_mul_odd (by decide) (by positivity), K148Inner.twoPart_two_pow]
   norm_num
 
 theorem twoPart_17971200 : twoPart 17971200 = 2048 := by
   have h : (17971200 : ℕ) = 8775 * 2 ^ 11 := by norm_num
-  rw [h, FP.twoPart_mul_odd (by decide) (by positivity), CFSG.LocalAnalysis.GLTheoremA.I91T.twoPart_pow_two]
+  rw [h, FP.twoPart_mul_odd (by decide) (by positivity), K148Inner.twoPart_two_pow]
   norm_num
 
 theorem twoPart_35942400 : twoPart 35942400 = 4096 := by
   have h : (35942400 : ℕ) = 8775 * 2 ^ 12 := by norm_num
-  rw [h, FP.twoPart_mul_odd (by decide) (by positivity), CFSG.LocalAnalysis.GLTheoremA.I91T.twoPart_pow_two]
+  rw [h, FP.twoPart_mul_odd (by decide) (by positivity), K148Inner.twoPart_two_pow]
   norm_num
 
 theorem exc_fieldOn (G : Type) [Group G] [Finite G] (hcls : ExcChev2Class) (hA6 : A6NoChar2Lambda)
@@ -92,7 +94,7 @@ theorem exc_fieldOn (G : Type) [Group G] [Finite G] (hcls : ExcChev2Class) (hA6 
   have hp3 : (3 : ℕ).Prime := Nat.prime_three
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hb : b ∈ Subgroup.normalizer (L : Set G) := hF.1
-  have hap : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hbp
+  have hap : IsPGroup 3 (Subgroup.zpowers b) := ggIsPGroup_zpowers hbp
   have hcompT := glaPComponent_chevTransfer hp3 hb hap hI
   have hTC : chevTransfer 3 L (Ipart 3 L b) ≤ FP.fixSub (indAut 3 L b hb) := by
     rw [FR.fixSub_indAut hb]
@@ -162,7 +164,7 @@ theorem exc_fieldOn (G : Type) [Group G] [Finite G] (hcls : ExcChev2Class) (hA6 
         have hke' : k % 2 = 0 := Nat.even_iff.1 hke
         exact catalogIs_imp (fun _ h => Or.inr (Or.inl h))
           (catalogIs_isL3char2_of_lieModel (by omega) (Nat.even_iff.2 (by omega)) hML)
-      · have hX := lieModel_of_catalogIs_isU3n hkc
+      · have hX := T158.fixU3_lieModel hkc
         obtain ⟨ht, hr, hn⟩ := label_of_markedModel_U3 hMD hX
         have ht' : lab.tag = .twA := ht
         have hr' : lab.rank = 2 := hr

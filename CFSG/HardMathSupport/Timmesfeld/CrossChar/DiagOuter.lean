@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.DiagField
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSLDescent
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLInnerInvolution
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -108,13 +109,6 @@ theorem dvd_card_projectiveSL_of_dvd_card_sub_one {E : Type*} [Field E] [Finite 
   rw [← hy]
   exact orderOf_dvd_natCard y
 
-theorem dvd_sub_one_of_dvd_pow_self_sub_one {p q : ℕ} (hp : p.Prime) (hq : 1 ≤ q)
-    (h : p ∣ q ^ p - 1) : p ∣ q - 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [← ZMod.natCast_eq_zero_iff] at h ⊢
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hq), Nat.cast_pow, ZMod.pow_card] at h
-  rwa [Nat.cast_sub hq]
-
 end Subfield
 
 section Outer
@@ -172,7 +166,7 @@ theorem localDeltaIn_eq_bot_of_mem_semilinear_not_linear (hn : 3 ≤ n) {p : ℕ
     f.pos hn hFc hp x hxE hxD (orderOf_eq_prime hxp hx1)
   refine localDeltaIn_eq_bot_of_conj_fieldAut hn hp hσ ?_ hH hx h hxh
   rw [hk]
-  refine dvd_sub_one_of_dvd_pow_self_sub_one hp (Nat.one_le_pow _ _ hℓ.pos) ?_
+  refine dvd_sub_one_of_dvd_pow_sub_one hp (Nat.one_le_pow _ _ hℓ.pos) ?_
   rw [← pow_mul, Nat.div_mul_cancel hpf, ← hFc]
   exact hpF
 
@@ -181,7 +175,7 @@ theorem localDeltaIn_eq_bot_of_not_le_linearAutGroup (hn : 3 ≤ n) {p : ℕ} (h
     (hD : IsElemAbelian p D) (hDl : ¬ D ≤ linearAutGroup n F)
     {H : Subgroup (MulAut (projectiveSL n F))} (hH : innerAut (projectiveSL n F) ≤ H) :
     localDeltaIn p H D = ⊥ := by
-  obtain ⟨x, hx, hxl⟩ := IsConcreteLE.not_le_iff_exists.1 hDl
+  obtain ⟨x, hx, hxl⟩ := not_le_iff_exists_mem_notMem.1 hDl
   have hxp := hD.2 x hx
   have hxE : x ∈ semilinearAutGroup n F := by
     refine mem_semilinearAutGroup_of_odd hn ?_

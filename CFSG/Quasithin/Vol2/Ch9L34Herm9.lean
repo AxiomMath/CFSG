@@ -157,11 +157,11 @@ theorem bvec_maskOf : ∀ (n : ℕ) (v : Fin n → ZMod 2), bvec n (maskOf n v) 
       exact ih
 
 theorem maskOf_bvec {n m : ℕ} (hm : m < 2 ^ n) : maskOf n (bvec n m) = m :=
-  bvec_inj (maskOf_lt n _) hm (bvec_maskOf n _)
+  KC.BvecLoop.bvec_inj (maskOf_lt n _) hm (bvec_maskOf n _)
 
 theorem maskOf_add (n : ℕ) (v w : Fin n → ZMod 2) :
     maskOf n (v + w) = maskOf n v ^^^ maskOf n w := by
-  refine bvec_inj (maskOf_lt n _) (Nat.xor_lt_two_pow (maskOf_lt n _) (maskOf_lt n _)) ?_
+  refine KC.BvecLoop.bvec_inj (maskOf_lt n _) (Nat.xor_lt_two_pow (maskOf_lt n _) (maskOf_lt n _)) ?_
   rw [bvec_xor, bvec_maskOf, bvec_maskOf, bvec_maskOf]
 
 @[expose] def dgE (a : ZMod 2) : F4 := mk a 0

@@ -19,10 +19,6 @@ open CFSG.RankThree.PartOne.K128 (phiF4 phiF4_ne_zero sylowShape_ree ree_class z
 
 open CFSG.RankThree.PartOne.K1214 (SylowShape)
 
-theorem two_le_pRank_of_sylowShape_w {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) {X : Type*} [Group X]
-    [Finite X] (h : SylowShape p 2 e X) : 2 ≤ CFSG.pRank p X :=
-  CFSG.RankThree.PartOne.K1214.two_le_pRank_of_sylowShape_sq hp he h
-
 section Certificates
 
 theorem f4ReeClass_holds : F4ReeClass := by
@@ -48,7 +44,7 @@ theorem f4ReeRank_holds : F4ReeRank := by
   have hsh := sylowShape_ree hK hd hp hp5 hpd
   have hone : 1 ≤ (phiF4 d (2 ^ (2 * a + 1))).factorization p :=
     (hp.dvd_iff_one_le_factorization (phiF4_ne_zero hd hQ)).1 hpd
-  exact two_le_pRank_of_sylowShape_w hp hone hsh
+  exact RankThree.PartOne.K1214.two_le_pRank_of_sylowShape_sq hp hone hsh
 
 end Certificates
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSingerU
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -100,17 +101,10 @@ theorem ordProj_qSubPi_cube {q : ℕ} (hq : ModThree π q) (h0 : qSubPi π q ≠
   set B := q / 3
   have hr : ¬ 3 ∣ 3 * A + 3 * B + 1 := by omega
   have hr0 : 3 * A + 3 * B + 1 ≠ 0 := by omega
-  rw [Nat.factorization_mul h0 (by omega), Finsupp.add_apply,
-    Nat.factorization_mul (by norm_num) hr0, Finsupp.add_apply,
+  rw [Nat.factorization_mul h0 (by omega), add_apply,
+    Nat.factorization_mul (by norm_num) hr0, add_apply,
     Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd hr,
     add_zero, pow_add, pow_one, mul_comm]
-
-theorem scalar_injective_three :
-    Function.Injective (GeneralLinearGroup.scalar (Fin 3) : Kˣ →* GL (Fin 3) K) := by
-  intro a b h
-  have := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) h
-  simp only [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, diagonal_apply_eq] at this
-  exact Units.ext this
 
 theorem irreducible_case (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ : K}
     (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {x : GL (Fin 3) K} (hxH : x ∈ glPi π 3 (p ^ f) K) {c : Kˣ}

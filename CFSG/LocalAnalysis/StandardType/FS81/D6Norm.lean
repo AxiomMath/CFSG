@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.LocalOrthCore
 public import CFSG.LocalAnalysis.StandardType.FS81.BasisMonomial
 public import CFSG.LocalAnalysis.StandardType.FS81.RowElemAbOrth
 public import CFSG.LocalAnalysis.StandardType.FS81.LocalOrthModels
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -18,49 +19,6 @@ namespace CFSG.StandardType.FrameRoute.FS81
 open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.OmC
 open CFSG.RankThree.Classical2 (orthDerived)
 open Module
-
-private theorem Basis3.b_ne_b_ne_inv {G : Type} [Group G] {k : ℕ} (B : Basis3 G k)
-    {a b : Fin k} (hab : a ≠ b) : B.b a ≠ B.b b ∧ B.b a ≠ (B.b b)⁻¹ := by
-  constructor
-  · intro h
-    have h1 : B.vec (Pi.single a 1 - Pi.single b 1) = 1 := by
-      have h2 : B.vec (Pi.single a 1 - Pi.single b 1) = B.b a * (B.b b)⁻¹ := by
-        calc B.vec (Pi.single a 1 - Pi.single b 1)
-            = B.vec (Pi.single a 1) * B.vec (-(Pi.single b 1 : Coords k)) := by
-              rw [sub_eq_add_neg, B.vec_add]
-          _ = B.b a * (B.b b)⁻¹ := by
-              rw [B.vec_single, show B.vec (-(Pi.single b 1 : Coords k)) =
-                (B.vec (Pi.single b 1 : Coords k))⁻¹ from Basis3.vec_neg B _, B.vec_single]
-      rw [h2, h, mul_inv_cancel]
-    have h0 : (Pi.single a 1 - Pi.single b 1 : Coords k) = 0 := B.indep _ h1
-    have h2 : (Pi.single a 1 - Pi.single b 1 : Coords k) a = 0 := by rw [h0]; rfl
-    simp only [Pi.sub_apply, Pi.single_eq_same, Pi.single_eq_of_ne hab, sub_zero] at h2
-    exact one_ne_zero h2
-  · intro h
-    have h1 : B.vec (Pi.single a 1 + Pi.single b 1) = 1 := by
-      have h2 : B.vec (Pi.single a 1 + Pi.single b 1) = B.b a * B.b b := by
-        rw [B.vec_add, B.vec_single, B.vec_single]
-      rw [h2, h, inv_mul_cancel]
-    have h0 : (Pi.single a 1 + Pi.single b 1 : Coords k) = 0 := B.indep _ h1
-    have h2 : (Pi.single a 1 + Pi.single b 1 : Coords k) a = 0 := by rw [h0]; rfl
-    simp only [Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hab, add_zero] at h2
-    exact one_ne_zero h2
-
-private theorem disjoint_zpowers_of_le_centralizer {G : Type} [Group G] {b₀ : G} {K : Subgroup G}
-    (hKC : K ≤ Subgroup.centralizer ({b₀} : Set G)) (hcenter : Subgroup.center K = ⊥) :
-    Disjoint (Subgroup.zpowers b₀) K := by
-  rw [Subgroup.disjoint_def]
-  intro x hx hxK
-  have hxZ : (⟨x, hxK⟩ : ↥K) ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hc : Commute b₀ (y : G) :=
-      (Subgroup.mem_centralizer_singleton_iff.mp (hKC y.2)).symm
-    exact Subtype.ext (hc.zpow_left z).eq.symm
-  rw [hcenter] at hxZ
-  have hx1 : (⟨x, hxK⟩ : ↥K) = 1 := Subgroup.mem_bot.mp hxZ
-  simpa using congrArg Subtype.val hx1
 
 open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.OmC in
 private theorem exists_mulEquiv_frame_D6_of_match {G : Type} [Group G] [Finite G] {b₀ : G}
@@ -209,7 +167,7 @@ theorem exists_mulEquiv_frame_D6 {G : Type} [Group G] [Finite G] {b₀ : G} {K E
   obtain ⟨hrow, hdisj, hsup, hmax, hcard, -⟩ := hCanon
   obtain ⟨-, ⟨e₀⟩⟩ := isSimpleGroup_and_mulEquiv_of_isRow_D6 hrow hcenter
   have hdisjK : Disjoint (Subgroup.zpowers b₀) K :=
-    disjoint_zpowers_of_le_centralizer hKC hcenter
+    disjoint_zpowers_of_center hKC hcenter
   obtain ⟨B', F, hB', heven, hU, hφB'⟩ := exists_basis_frame_of_model
     (V := D6M.V12) (Q := D6M.Q12)
     (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadPlus 6 (ZMod 2))

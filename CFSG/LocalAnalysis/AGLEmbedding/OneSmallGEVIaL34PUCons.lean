@@ -24,8 +24,8 @@ theorem D1OneSmallData.normalizer_twoCore_inf_le (hUE : KFactUPrimeExc)
     hd.cfg.ext.maxTwoLocal_H.2 _
       ⟨C, hC1, (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 (H ⊓ M)).to_le hCU,
         rfl⟩ hHC
-  have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-    (H := pCoreOf 2 (H ⊓ M)) (C.subgroupOf (pCoreOf 2 (H ⊓ M)))
+  have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+    (M := pCoreOf 2 (H ⊓ M)) (C.subgroupOf (pCoreOf 2 (H ⊓ M)))
   rw [Subgroup.map_subgroupOf_eq_of_le hCU] at h1
   exact h1.trans hNC.le
 

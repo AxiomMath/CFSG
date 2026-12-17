@@ -11,16 +11,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate_iff (H : Subgroup G) (g x : G) :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using ha
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
 theorem Sec3SettingLB.conjugate [Finite G] {t : G} {L : Subgroup G} (h : Sec3SettingLB G t L)
     (g : G) : Sec3SettingLB G (g⁻¹ * t * g) (CFSG.conjugate L g) := by
   refine ⟨⟨h.simple, h.a1, h.a2, h.notChev3, ?_, ?_, h.inF.conjugate g⟩, h.lBalance, h.kProper,
@@ -51,18 +41,6 @@ theorem IsI4PlusIn.conjugate {X : Subgroup G} {y : G} (h : IsI4PlusIn X y) (g : 
 theorem IsI4PlusIn.mem {X : Subgroup G} {y : G} (h : IsI4PlusIn X y) : y ∈ X := by
   obtain ⟨-, K, hK⟩ := h
   exact (hK.2.1 hK.1).1
-
-theorem orderOf_conjugate_eq (x g : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj g⁻¹) x
-  simpa [MulAut.conj_apply] using h
-
-theorem mem_normalizer_of_conjugate_eq {H : Subgroup G} {c : G} (h : CFSG.conjugate H c = H) :
-    c ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h2 := mem_conjugate_iff H c x
-  rw [h] at h2
-  exact h2
 
 theorem isOmegaPlusIn_conjugate {Y : Subgroup G} (h : IsOmegaPlusIn Y) (g : G) :
     IsOmegaPlusIn (CFSG.conjugate Y g) :=

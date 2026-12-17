@@ -176,7 +176,7 @@ theorem e8TwoSeven_centralizer_component_family_of_layers
     exact e8_eigen_count hz0 (Or.inl rfl) hzM'
   obtain ⟨u, J, hΦJ, hJne⟩ := exists_smul_rootKernel_eq_parabolicRoots_of_card z hU
   have hSneg : ∀ α ∈ rootCharKernel b', -α ∈ rootCharKernel b' := fun α hα =>
-    ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   have hSw : ∀ α ∈ rootCharKernel b', e8T3We 1 • α ∈ rootCharKernel b' := fun α hα =>
     ⟨CFSG.LieType.Chevalley.IsRoot.smul hα.1 _, by
       rw [← weylMatrix_mulVec, mem_fixedCharTuples_iff.1 hb' α, hα.2]

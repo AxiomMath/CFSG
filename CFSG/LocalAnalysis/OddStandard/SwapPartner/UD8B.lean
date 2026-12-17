@@ -5,6 +5,8 @@ import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -167,12 +169,12 @@ theorem mem_closure_iff (h : D8Rel z g x) (q : G) :
   · intro hq
     rcases hq with e1 | e2 | e3 | e4 | e5 | e6 | e7 | e8
     · rw [e1]; exact one_mem _
-    · rw [e2]; exact z_mem z g
+    · rw [e2]; exact mem_closure_pair_left z g
     · rw [e3]; exact g_mem z g
-    · rw [e4]; exact mul_mem (z_mem z g) (g_mem z g)
-    · rw [e5]; exact mul_mem (g_mem z g) (z_mem z g)
-    · rw [e6]; exact mul_mem (mul_mem (z_mem z g) (g_mem z g)) (z_mem z g)
-    · rw [e7]; exact mul_mem (mul_mem (g_mem z g) (z_mem z g)) (g_mem z g)
+    · rw [e4]; exact mul_mem (mem_closure_pair_left z g) (g_mem z g)
+    · rw [e5]; exact mul_mem (g_mem z g) (mem_closure_pair_left z g)
+    · rw [e6]; exact mul_mem (mul_mem (mem_closure_pair_left z g) (g_mem z g)) (mem_closure_pair_left z g)
+    · rw [e7]; exact mul_mem (mul_mem (g_mem z g) (mem_closure_pair_left z g)) (g_mem z g)
     · rw [e8, ← u_A_sq_zpow h]
       exact Subgroup.zpow_mem _ (mul_mem (subset_closure (by simp)) (subset_closure (by simp))) 2
 

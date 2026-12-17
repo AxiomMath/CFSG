@@ -176,7 +176,7 @@ theorem IsA4Block.commutator_eq [Finite G] {L U A : Subgroup G} (h : IsA4Block L
       calc (c * z * c⁻¹) * a = (a * (c * z * c⁻¹) * a⁻¹) * a := by rw [e3]
         _ = a * (c * z * c⁻¹) := by group
     have hmem := (hcenty a haB han _ hz''U).mpr hcomm
-    rcases (mem_zpowers_iff_of_sq_eq_one hz2).mp hmem with h1 | h1
+    rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one hz2).mp hmem with h1 | h1
     · exact hz''1 h1
     · exact hz''z h1
   have hcN' : c ∈ ⁅L, A⁆ := by
@@ -214,3 +214,35 @@ theorem IsA4Block.commutator_eq [Finite G] {L U A : Subgroup G} (h : IsA4Block L
     _ ≤ ⁅L, A⁆ := sup_le hUN ((Subgroup.zpowers_le).mpr hcN')
 
 end CFSG.QuasithinUnique.DoubleA3
+
+end
+
+namespace CFSG.Quasithin.YG.DoubleA3
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+omit [Finite G] in
+public theorem blockU_conjR (L : Subgroup G) (g : G) : blockU (conjR L g) = conjR (blockU L) g := by
+  have := E3.conjSubgroup_commutator (pCoreOf 2 L) L g
+  rw [C5.conjSubgroup_pCoreOf] at this
+  exact this.symm
+
+end CFSG.Quasithin.YG.DoubleA3
+
+namespace CFSG.Quasithin.C58
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.DoubleA3
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem IsA4Block.le_normalizer_U {L U : Subgroup G} (h : IsA4Block L U) :
+    L ≤ normalizer (U : Set G) := by
+  obtain ⟨c, -, -, hcN, -, hLc⟩ := h.exists_c
+  rw [hLc]
+  exact sup_le Subgroup.le_normalizer (zpowers_le.mpr hcN)
+
+end CFSG.Quasithin.C58

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBOneChar
 import CFSG.LocalAnalysis.AGLEmbedding.PrimeBlockClose
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitGW36
 import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeBlockRank
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -84,7 +85,7 @@ theorem sq_dvd_card_sup_of_commute {X : Type*} [Group X] [Finite X] {p : ℕ} [h
       (hc' ((Subgroup.zpowers_le.mpr b₀.2) hxb)) (y : X) y.2
     simpa using this
   have : Group.IsPerfect V₁ := Subgroup.isPerfect_iff.mpr h₁
-  exact ComponentClassification.GrSLit.not_dvd_card_of_perfect_of_sylow_le_center Q hQc hd₁
+  exact not_dvd_card_of_perfect_of_sylow_le_center Q hQc hd₁
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M H R : Subgroup G}
 

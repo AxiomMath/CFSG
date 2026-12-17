@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SOInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzCoverRank
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.OddExt
 public import CFSG.Timmesfeld.Final.Simple
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -14,18 +18,12 @@ namespace CFSG.EvenSporadicStandard.Induction
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStandard.Solomon78
   CFSG.EvenSporadicStandard.Induction.Hyp CFSG.ONSchreier CFSG.Sporadic.SuzOddCore Cover
 
-theorem upFacts_nil : UpFacts [] where
-  fi23 _ h := absurd h List.not_mem_nil
-  not_exc _ h := absurd h List.not_mem_nil
-  odd _ h := absurd h List.not_mem_nil
-  rank _ h := absurd h List.not_mem_nil
-
 theorem onL_cq_lieModel : LieModel (↥onL ⧸ center ↥onL) .PSL 3 2 2 :=
   Or.inl ⟨by decide, lQuot_classicalModel⟩
 
 theorem onL_quasisimple : CFSG.IsQuasisimple ↥onL :=
   isQuasisimple_of_perfect_simple_quotient inferInstance (MulEquiv.refl _)
-    (CFSG.Timmesfeld.isSimpleGroup_of_lieModel onL_cq_lieModel)
+    (Evidence.isSimpleGroup_of_lieModel onL_cq_lieModel)
 
 theorem finite_onL : Finite ↥onL :=
   Nat.finite_of_card_ne_zero (by rw [card_onL]; norm_num)
@@ -38,7 +36,7 @@ theorem onL_oddCore_eq_bot : CFSG.oddCore ↥onL = ⊥ := by
   have hdvd : Nat.card ↥(CFSG.oddCore ↥onL) ∣ 4 := by
     rw [← card_center_onL]
     exact Subgroup.card_dvd_of_le hle
-  have hodd : Odd (Nat.card ↥(CFSG.oddCore ↥onL)) := odd_card_oddCore' ↥onL
+  have hodd : Odd (Nat.card ↥(CFSG.oddCore ↥onL)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥onL
   have h1 : Nat.card ↥(CFSG.oddCore ↥onL) = 1 :=
     Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right 2 (Nat.coprime_two_right.2 hodd)) hdvd
   exact Subgroup.card_eq_one.1 h1
@@ -50,7 +48,7 @@ theorem isKON_cq_equiv {X : Type} [Group X] (hX : IsKON X) :
 theorem lieModel_cq_of_isKON {X : Type} [Group X] (hX : IsKON X) :
     LieModel (X ⧸ center X) .PSL 3 2 2 := by
   obtain ⟨e⟩ := isKON_cq_equiv hX
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm onL_cq_lieModel
+  exact LieModel.of_mulEquiv e.symm onL_cq_lieModel
 
 theorem even_center_of_isKON_quot {K₁ : Type} [Group K₁] [Finite K₁]
     (hq : CFSG.IsQuasisimple K₁) (hK : IsKON (K₁ ⧸ CFSG.oddCore K₁)) :
@@ -67,9 +65,9 @@ theorem isKON_of_pair {Y : Type} [Group Y] [Finite Y] {N' P : Subgroup Y} (hN : 
     (hZ : Nonempty (↥(center ↥P) ≃* Multiplicative (ZMod 4)))
     (hQ : LieModel (↥P ⧸ center ↥P) .PSL 3 2 2) (hle : P ≤ N') : IsKON ↥P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hNZ : center ↥N' = ⊥ := Hyp.center_eq_bot_of_simple hN.isSimpleGroup hN.nonabelian
+  have hNZ : center ↥N' = ⊥ := center_eq_bot_of_simple' hN.isSimpleGroup hN.nonabelian
   have hcov : OddCover .ONan N' :=
-    ⟨isQuasisimple_of_simple_nonabelian hN.isSimpleGroup hN.nonabelian, by
+    ⟨Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hN.isSimpleGroup hN.nonabelian, by
       rw [hNZ]
       simp, by
       obtain ⟨f⟩ := hsN
@@ -82,7 +80,7 @@ theorem isKON_of_pair {Y : Type} [Group Y] [Finite Y] {N' P : Subgroup Y} (hN : 
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥P)
     rw [card_of_lieModel_psl_three hQ, hZcard] at h1
     rw [h1]
-    norm_num [ordA_two]
+    norm_num [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := center ↥P) 2 (by rw [hZcard]; norm_num)
   have hz2 : orderOf (((z : ↥P)) : Y) = 2 := by
     rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe]
@@ -120,13 +118,13 @@ theorem on_loPair (lit : Sol78Lit) : LoPair IsKON [.ONan] [] [.Suz] SOR := by
     by_contra hne
     exact hlow (Nat.not_even_iff_odd.1 hne) ⟨.Suz, List.mem_singleton_self _, h⟩
   have hL3 := so_pair_suz (lit.thm46 Y hUY) hN hidx hK hP hq (so_hty hR hnON) hsuz hsN
-  have hs3 : IsSimpleGroup ↥P' := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL3
+  have hs3 : IsSimpleGroup ↥P' := Evidence.isSimpleGroup_of_lieModel hL3
   have hcard : Nat.card ↥P' = 20160 := by
     rw [card_of_lieModel_psl_three hL3]
-    norm_num [ordA_two]
+    norm_num [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
   have hnc : ∃ a b : ↥P', a * b ≠ b * a :=
-    nonabelian_of_isSimpleGroup_of_not_prime (by rw [hcard]; norm_num)
-  have hZ : center ↥P' = ⊥ := center_eq_bot_of_isSimpleGroup_nonabelian hnc
+    exists_noncomm_of_simple_not_prime (by rw [hcard]; norm_num)
+  have hZ : center ↥P' = ⊥ := center_eq_bot_of_nonabelian hnc
   obtain ⟨e⟩ := lieModel_psl_three_four_equiv hL3 onL_cq_lieModel
   refine ⟨⟨↥onL, inferInstance, IsOddCentralExt.self onL_quasisimple,
     ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩⟩, ?_⟩

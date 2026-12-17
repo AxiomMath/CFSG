@@ -7,6 +7,8 @@ public import CFSG.GroupTheory.SylowInfNormal
 public import CFSG.GroupTheory.PermutingProducts
 public import CFSG.GroupTheory.PermutesPullback
 public import Certificates.Certificate5176
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,13 +24,13 @@ private theorem center_P_bot :
   have hPSL : Subgroup.center (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3)) = ⊥ := by
     let ePSL : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3) ≃*
         Matrix.SpecialLinearGroup (Fin 3) (ZMod 3) :=
-      (QuotientGroup.quotientMulEquivOfEq center_bot).trans QuotientGroup.quotientBot
+      (QuotientGroup.quotientMulEquivOfEq center_SL3_three).trans QuotientGroup.quotientBot
     rw [Subgroup.eq_bot_iff_forall]
     intro z hz
     apply ePSL.injective
     rw [map_one]
     apply (Subgroup.eq_bot_iff_forall (Subgroup.center
-      (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)))).mp center_bot (ePSL z)
+      (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)))).mp center_SL3_three (ePSL z)
     rw [Subgroup.mem_center_iff]
     intro y
     obtain ⟨x, rfl⟩ := ePSL.surjective y
@@ -646,7 +648,7 @@ theorem k_L33ParabolicPair_holds :
     refine isSylowIn_of_card_eq (p := 2) le_top ?_
     have hfac : (5616 : ℕ).factorization 2 = 4 := by
       have h1 : (5616 : ℕ) = 2 ^ 4 * 351 := by norm_num
-      rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ (351 : ℕ))]
     rw [hS0Pcard, Subgroup.card_top, hPcard, hfac]

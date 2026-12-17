@@ -3,6 +3,9 @@ module
 import CFSG.LocalAnalysis.ABGTheoremB.V4Hall
 public import CFSG.LocalAnalysis.GH72.Sec4C
 public import CFSG.LocalAnalysis.GH72.Sec5DTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +26,7 @@ omit [Finite G] in
 theorem O_eq_self_of_odd {H : Subgroup G} (hH : Odd (Nat.card H)) : O H = H := by
   refine le_antisymm (map_subtype_le _) (fun h hh => ?_)
   have hle : (⊤ : Subgroup H) ≤ CFSG.oddCore H :=
-    CFSG.ABGLocalTools.le_oddCore_of_normal inferInstance (by rwa [card_top])
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance (by rwa [card_top])
   exact ⟨⟨h, hh⟩, hle (mem_top _), rfl⟩
 
 omit [Finite G] in
@@ -119,11 +122,11 @@ theorem pCore_sup_eq_bot_of_le {A P T F : Subgroup G} (hP : IsMaxInvIn p A ⊤ P
   have hAR : A ≤ normalizer (R : Set G) := by
     intro a ha
     rw [hR]
-    exact normalizer_le_normalizer_pCore_map p _ (mem_normalizer_sup (hP.2.2.1 ha) (hAF ha))
+    exact normalizer_le_normalizer_pCore_map p _ (mem_normalizer_sup' (hP.2.2.1 ha) (hAF ha))
   have hRP : R ≤ P := by
     have h2 : IsPGroup p (R ⊔ P : Subgroup G) :=
       IsPGroup.to_sup_of_normal_left' hRp hP.2.1 (le_sup_left.trans hPFR)
-    have h3 := hP.2.2.2 (R ⊔ P) le_top h2 (fun a ha => mem_normalizer_sup (hAR ha) (hP.2.2.1 ha))
+    have h3 := hP.2.2.2 (R ⊔ P) le_top h2 (fun a ha => mem_normalizer_sup' (hAR ha) (hP.2.2.1 ha))
       le_sup_right
     exact le_sup_left.trans h3.le
   have hRPT : R ≤ P ⊔ T := hRP.trans le_sup_left
@@ -150,7 +153,7 @@ theorem le_normalizer_ambientMaxCardZJ_of_odd {K U : Subgroup G} (hK : Odd (Nat.
     rw [CFSG.map_ambientMaxCardZJ_of_injective K.subtype _
       (K.subtype_injective.comp Subtype.val_injective), map_subgroupOf_eq_of_le hU.le]
   have : (CFSG.ambientMaxCardZJ (U.subgroupOf K)).Normal := h62
-  have hN := CFSG.ABGLocalTools.le_normalizer_map_subtype K (CFSG.ambientMaxCardZJ (U.subgroupOf K))
+  have hN := le_normalizer_map_subtype' K (CFSG.ambientMaxCardZJ (U.subgroupOf K))
   rwa [hmap] at hN
 
 end Permutable
@@ -171,7 +174,7 @@ theorem mem_iff_mk_mem_bar {J R : Subgroup G} (hOR : O J ≤ R) (k : J) :
 
 theorem le_iff_bar_le_bar {J K R : Subgroup G} (hKJ : K ≤ J) (hOR : O J ≤ R) :
     K ≤ R ↔ bar J K ≤ bar J R := by
-  refine ⟨fun h => G4c.bar_mono h, fun h k hk => ?_⟩
+  refine ⟨fun h => G4b.bar_mono h, fun h k hk => ?_⟩
   exact (mem_iff_mk_mem_bar hOR ⟨k, hKJ hk⟩).mpr
     (h (mem_map_of_mem _ (show (⟨k, hKJ hk⟩ : J) ∈ K.subgroupOf J from hk)))
 
@@ -234,7 +237,7 @@ theorem bar_eq_of_isSylowOf [Finite G] {q : ℕ} [Fact q.Prime] {J U K : Subgrou
     by_contra hk0
     exact hcop ((dvd_pow_self q hk0).trans (hk ▸ hdvd))
   rw [hk0, pow_zero, relIndex_eq_one] at hk
-  exact le_antisymm (G4c.bar_mono hU.le) hk
+  exact le_antisymm (G4b.bar_mono hU.le) hk
 
 theorem bar_mul_comm {J P F : Subgroup G} (hPJ : P ≤ J) (hFJ : F ≤ J)
     (hPF : (P : Set G) * (F : Set G) = (F : Set G) * (P : Set G)) :
@@ -255,15 +258,6 @@ theorem bar_mul_comm {J P F : Subgroup G} (hPJ : P ≤ J) (hFJ : F ≤ J)
     congr 1
     exact Subtype.ext he
   exact Set.Subset.antisymm (key hPJ hFJ hPF) (key hFJ hPJ hPF.symm)
-
-theorem bar_le_centralizer {J X P : Subgroup G} (h : X ≤ centralizer (P : Set G)) :
-    bar J X ≤ centralizer (bar J P : Set (Bar J)) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [mem_centralizer_iff]
-  rintro _ ⟨y, hy, rfl⟩
-  rw [← map_mul, ← map_mul]
-  congr 1
-  exact Subtype.ext (mem_centralizer_iff.mp (h hx) y hy)
 
 theorem le_normalizer_of_bar_le_normalizer [Finite G] {J A R : Subgroup G} (hAJ : A ≤ J)
     (hOR : O J ≤ R) (hRJ : R ≤ J) (h : bar J A ≤ normalizer (bar J R : Set (Bar J))) :
@@ -310,7 +304,7 @@ theorem isSylowOf_bar_centralizer {A J : Subgroup G} (hA2 : IsPGroup 2 A) (hAJ :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hAc : A ≤ centralizer (A : Set G) := hsyl.le
   have hĀ2 : IsPGroup 2 (bar J A) := G4c.isPGroup_bar hA2
-  have hĀc : bar J A ≤ centralizer (bar J A : Set (Bar J)) := bar_le_centralizer hAc
+  have hĀc : bar J A ≤ centralizer (bar J A : Set (Bar J)) := G4b.bar_le_centralizer_bar hAc
   obtain ⟨S₀, hS₀⟩ := (hĀ2.comap_subtype (K := centralizer (bar J A : Set (Bar J)))).exists_le_sylow
   obtain ⟨S, hS⟩ : ∃ S : Subgroup (Bar J), S =
       (S₀ : Subgroup (centralizer (bar J A : Set (Bar J)))).map (centralizer _).subtype :=
@@ -349,7 +343,7 @@ theorem isSylowOf_bar_centralizer {A J : Subgroup G} (hA2 : IsPGroup 2 A) (hAJ :
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
       exact ⟨_, h1, rfl⟩
     have hbot : O J ⊓ B = ⊥ :=
-      G4c.inf_eq_bot_of_odd_of_isPGroup (card_O_odd J) hBsyl.isPGroup
+      LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup (card_O_odd J) hBsyl.isPGroup
     have h1 : b * a * b⁻¹ * a⁻¹ ∈ O J ⊓ B := ⟨hc2, hc1⟩
     rw [hbot, mem_bot] at h1
     calc a * b = (b * a * b⁻¹ * a⁻¹)⁻¹ * (b * a) := by group
@@ -389,10 +383,10 @@ theorem exists_isSylowOf_mul_comm {p t : ℕ} [hp : Fact p.Prime] [ht : Fact t.P
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq q.2 hp.out).mp (q.2.dvd_of_dvd_pow h))
     · exact Or.inr ((Nat.prime_dvd_prime_iff_eq q.2 ht.out).mp (q.2.dvd_of_dvd_pow h))
   obtain ⟨H, hHK, hPFH, hAH, hHπ, hHidx⟩ := CFSG.ABGTheoremB.V4.exists_invariant_hall hA2 hAK hK
-    (sup_le hPK hFK) (fun a ha => mem_normalizer_sup (hP.2.2.1 ha) (hAF ha)) π hPFπ
+    (sup_le hPK hFK) (fun a ha => mem_normalizer_sup' (hP.2.2.1 ha) (hAF ha)) π hPFπ
   have hHodd : Odd (Nat.card H) := G4c.odd_card_of_le hHK hK
   have hOH : O H = H := O_eq_self_of_odd hHodd
-  obtain ⟨F', hF'max, hFF'⟩ := exists_isMaxInvIn_ge (A := A) (H := H)
+  obtain ⟨F', hF'max, hFF'⟩ := exists_isMaxInvIn_le (A := A) (H := H)
     (le_sup_right.trans hPFH) hF hAF
   have hF'H : IsSylowOf t F' H := by
     have h := isSylowOf_inf_O_of_isMaxInvIn ht.out hA2 hAH hF'max

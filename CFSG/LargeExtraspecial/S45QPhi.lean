@@ -4,6 +4,10 @@ public import CFSG.LargeExtraspecial.S45QSix
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIsometryBasis
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -80,15 +84,11 @@ theorem coe_symm_mem_of_mem_img {H : Subgroup G} {σ : Perm (Fin 6)} (hσ : σ �
   rw [MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
   exact hh
 
-theorem commutator_subgroupOf_self : ⁅S, S⁆.subgroupOf S = commutator S := by
-  rw [← map_subtype_commutator]
-  exact comap_map_eq_self_of_injective S.subtype_injective _
-
 theorem img_commutator : img Φ ⁅S, S⁆ = alternatingGroup (Fin 6) := by
   have h5 : 5 ≤ Nat.card (Fin 6) := by
     rw [Nat.card_eq_fintype_card, Fintype.card_fin]
     omega
-  rw [img, commutator_subgroupOf_self, commutator_def, map_commutator,
+  rw [img, commutator_self_subgroupOf_self, commutator_def, map_commutator,
     map_top_of_surjective _ Φ.surjective, ← commutator_def,
     alternatingGroup.commutator_perm_eq h5]
 
@@ -105,7 +105,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZM
 
 theorem nonempty_isometryGroup_equiv_perm (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) :
-    Nonempty (LinearMap.BilinForm.isometryGroup β ≃* Perm (Fin 6)) := by
+    Nonempty (LinearMap.isometryGroup β ≃* Perm (Fin 6)) := by
   obtain ⟨m, b, hm, hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis β hβ hnd
   obtain rfl : m = 2 := by omega
@@ -119,27 +119,27 @@ theorem finite_linearEquiv : Finite (V ≃ₗ[ZMod 2] V) := by
 
 theorem commutator_isometryGroup_four (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) :
-    (⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆.subgroupOf
-        (LinearMap.BilinForm.isometryGroup β)).Normal ∧
-      IsSimpleGroup (⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆ :
+    (⁅LinearMap.isometryGroup β, LinearMap.isometryGroup β⁆.subgroupOf
+        (LinearMap.isometryGroup β)).Normal ∧
+      IsSimpleGroup (⁅LinearMap.isometryGroup β, LinearMap.isometryGroup β⁆ :
         Subgroup (V ≃ₗ[ZMod 2] V)) ∧
-      ⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆.relIndex
-        (LinearMap.BilinForm.isometryGroup β) = 2 ∧
+      ⁅LinearMap.isometryGroup β, LinearMap.isometryGroup β⁆.relIndex
+        (LinearMap.isometryGroup β) = 2 ∧
       S5.NonabelianSylowTwo
-        ⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆ := by
-  set Sp := LinearMap.BilinForm.isometryGroup β
+        ⁅LinearMap.isometryGroup β, LinearMap.isometryGroup β⁆ := by
+  set Sp := LinearMap.isometryGroup β
   obtain ⟨Φ⟩ := nonempty_isometryGroup_equiv_perm hβ hnd h4
   have hle : ⁅Sp, Sp⁆ ≤ Sp := commutator_le_self Sp
   have himg := img_commutator Φ
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [commutator_subgroupOf_self]
+  · rw [commutator_self_subgroupOf_self]
     infer_instance
-  · have := isSimpleGroup_alternatingGroup_six
+  · have := isSimpleGroup_alt6
     exact ((imgEquiv Φ hle).trans (MulEquiv.subgroupCongr himg)).isSimpleGroup
   · have hm := (⁅Sp, Sp⁆.subgroupOf Sp).card_mul_index
     change _ * ⁅Sp, Sp⁆.relIndex Sp = _ at hm
     rw [Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv, ← card_img Φ hle, himg,
-      card_alternatingGroup_six, card_self_of_equiv Φ] at hm
+      ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, card_self_of_equiv Φ] at hm
     omega
   · have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv
     obtain ⟨hx, hy, hxx, hyy, hxy, hne⟩ := dihedral_pair_mem
@@ -156,9 +156,9 @@ theorem commutator_isometryGroup_four (hβ : β.IsAlt) (hnd : β.Nondegenerate)
 
 theorem exists_simple_normal_of_fifteen_dvd (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) {X : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hX : X ≤ LinearMap.BilinForm.isometryGroup β) (h15 : 15 ∣ Nat.card X) :
+    (hX : X ≤ LinearMap.isometryGroup β) (h15 : 15 ∣ Nat.card X) :
     ∃ M₀ ≤ X, (M₀.subgroupOf X).Normal ∧ IsSimpleGroup M₀ ∧ M₀.relIndex X ≤ 2 := by
-  set Sp := LinearMap.BilinForm.isometryGroup β
+  set Sp := LinearMap.isometryGroup β
   have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv
   obtain ⟨Φ⟩ := nonempty_isometryGroup_equiv_perm hβ hnd h4
   have hNle : ⁅Sp, Sp⁆ ≤ Sp := commutator_le_self Sp
@@ -202,8 +202,8 @@ theorem polarBilin_isAlt (Q : QuadraticForm (ZMod 2) V) : Q.polarBilin.IsAlt := 
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem orthogonalGroup_le_isometryGroup (Q : QuadraticForm (ZMod 2) V) :
-    TauCeti.QuadraticMap.orthogonalGroup Q ≤ LinearMap.BilinForm.isometryGroup Q.polarBilin :=
-  fun _ hg => LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => by
+    TauCeti.QuadraticMap.orthogonalGroup Q ≤ LinearMap.isometryGroup Q.polarBilin :=
+  fun _ hg => LinearMap.mem_isometryGroup_iff.mpr fun x y => by
     rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply,
       TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg]
 

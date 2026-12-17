@@ -62,7 +62,7 @@ theorem LongFundSetE3.toSet {R : Subgroup Y} {t : Y} (htU : IsUniqueInvolution (
   refine ⟨Λ, hΛ, hcomm, ?_⟩
   set V := twinSet (CoreAssembly.conjClass (tightCore R)) (tightCore R) with hV
   set C : Subgroup Y := Subgroup.centralizer ({t} : Set Y) with hC
-  have hle : (⨆ J ∈ V, Λ J) ≤ C := iSup₂_le fun J hJ => isSubnormal_le (hΛ J hJ).2.subnormal
+  have hle : (⨆ J ∈ V, Λ J) ≤ C := iSup₂_le fun J hJ => IsSubnormal.le (hΛ J hJ).2.subnormal
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
   refine mem_normalizer_of_conjSub_le (fun c hc => C.inv_mem hc) ?_
   intro c hc

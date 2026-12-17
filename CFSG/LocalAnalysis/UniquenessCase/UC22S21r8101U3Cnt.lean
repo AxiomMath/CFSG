@@ -84,7 +84,7 @@ theorem u81_exists_elem (u : U4P D L K n p) (hsp : IsStronglyPEmbedded p D.M)
     obtain ⟨m, hm, rfl⟩ := uc22p21c_mem_barImage.1 hy
     refine uc22ine229_mk_mem_normalizer (uc22p2214_mem_normalizer_of_odd u.hc2 m.2 ?_)
     exact (hn.odd_of_ne_two hn2).of_dvd_nat (orderOf_dvd_of_pow_eq_one (hEel.2 _ hm))
-  · rw [barImage, UC6S846.card_map_of_disjoint_ker _ _ hdisj, ← hEc]
+  · rw [barImage, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ hdisj, ← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEM).toEquiv
 
 theorem u81_exists_mem_centralizer (u : U4P D L K n p) (hsp : IsStronglyPEmbedded p D.M)
@@ -132,7 +132,7 @@ theorem u81_exists_mem_centralizer (u : U4P D L K n p) (hsp : IsStronglyPEmbedde
             Set (Bar2 D.M)) := by
         refine ⟨?_, pow_mem hcC p⟩
         rw [h1]
-        exact pow_mem (inv_mem (mul_mem (mem_sup_left hy) (mem_sup_right hx₁))) p
+        exact pow_mem (inv_mem (mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hx₁))) p
       rw [hXC, Subgroup.mem_bot] at h2
       exact h2
     have hc1 : (e : Bar2 D.M) * (y * x₁)⁻¹ = 1 := by
@@ -140,7 +140,7 @@ theorem u81_exists_mem_centralizer (u : U4P D L K n p) (hsp : IsStronglyPEmbedde
       exact hno ⟨_, hcC, orderOf_eq_prime hcn hc1⟩
     show (e : Bar2 D.M) ∈ barImage D.M L ⊔ barImage D.M K
     rw [mul_inv_eq_one.1 hc1]
-    exact mul_mem (mem_sup_left hy) (mem_sup_right hx₁)
+    exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hx₁)
   have hel : IsElemAbelian p (χ.ker.map E.subtype) := hEel.mono (Subgroup.map_subtype_le _)
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.1 hel.isPGroup
   have hj3 : 3 ≤ j := by
@@ -175,8 +175,8 @@ theorem u81_exists_mem_normalizer (u : U4P D L K n p) {r : ℕ} (hr : r.Prime)
       centralizer ((barImage D.M L ⊔ barImage D.M K : Subgroup (Bar2 D.M)) : Set (Bar2 D.M)) :=
     fun β hβ => by
       obtain ⟨x₀, hx₀, x₁, hx₁, c, hc, rfl⟩ := u.u81_decomp hr hrp hR hβ
-      exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hx₀.2))
-        (mem_sup_left (mem_sup_right hx₁.2))) (mem_sup_right hc.2)
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hx₀.2))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right hx₁.2))) (Subgroup.mem_sup_right hc.2)
   obtain ⟨E, -, -, hEel, hEc⟩ := u.u81_exists_elem hsp hfour
   have hEH : ¬ E ≤ barImage D.M L ⊔ barImage D.M K ⊔
       centralizer ((barImage D.M L ⊔ barImage D.M K : Subgroup (Bar2 D.M)) : Set (Bar2 D.M)) := by
@@ -190,7 +190,7 @@ theorem u81_exists_mem_normalizer (u : U4P D L K n p) {r : ℕ} (hr : r.Prime)
     have h₀ := pRank_le_one_of_isL2_or_isSz (Or.inl u.isL2_barImage) hn hn2
     have h₁ := pRank_le_one_of_isL2_or_isSz (Or.inl u.symm.isL2_barImage) hn hn2
     omega
-  obtain ⟨e, heE, heH⟩ := IsConcreteLE.not_le_iff_exists.1 hEH
+  obtain ⟨e, heE, heH⟩ := not_le_iff_exists_mem_notMem.1 hEH
   obtain ⟨S, hS⟩ := (u4x_isSylowOf_barImage hR).of_le hRH le_top
   obtain ⟨x, hxo, hxN⟩ := CFSG.RankThree.PartOne.KFSU5.exists_orderOf_eq_normalizer_sylow_of_pow
     _ S (hEel.2 e heE) heH

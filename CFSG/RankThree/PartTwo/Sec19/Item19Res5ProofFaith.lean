@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19Res4ProofXGen
 import CFSG.RankThree.PartTwo.Sec19.Item194Proof
 import CFSG.RankThree.PartTwo.Sec19.Step199Proof
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -61,7 +64,7 @@ theorem closure_fix_eq_top_of_not_inner {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f
       Subgroup.closure ({x | c x = x} ∪ {x | ∀ φ ∈ F₀, φ x = x}) = ⊤ := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK3 : p ^ (3 * f) % 3 = 1 := by rw [pow_mul', pow_three_mod_three148, hK]
+  have hK3 : p ^ (3 * f) % 3 = 1 := by rw [pow_mul', pow_three_mod_three, hK]
   have hf3 : 1 ≤ 3 * f := by omega
   have hcD : c ∉ linearAutGroup 3 K := by
     intro hcD
@@ -156,7 +159,7 @@ theorem isInnerAut_of_congr (ψ : Y ≃* projectiveSL 3 K) {τ : MulAut Y}
     (h : IsInnerAut (MulAut.congr ψ τ)) : IsInnerAut τ := by
   obtain ⟨z, hz⟩ := h
   refine ⟨ψ.symm z, ?_⟩
-  have h1 := congr_conj ψ.symm z
+  have h1 := congr_conj_eq ψ.symm z
   rw [hz, congr_symm_congr] at h1
   exact h1.symm
 
@@ -249,7 +252,7 @@ theorem le_sup_of_closure_fix_eq_top {X E : Subgroup G}
       have := X.mul_mem x.2 (hOX hy₁)
       simpa using this
     refine ⟨⟨y₁, hy₁X⟩, Subgroup.mem_subgroupOf.mpr (hS'S (hS' y₁ hy₁X hy₁F)), ?_⟩
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Item194Proof.mem_pCore_iff, Subgroup.coe_mul,
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff, Subgroup.coe_mul,
       Subgroup.coe_inv]
     have := O.inv_mem hy₁
     simpa using this
@@ -267,7 +270,7 @@ theorem le_sup_of_closure_fix_eq_top {X E : Subgroup G}
       · rintro ⟨b, hbE⟩ ⟨m, rfl⟩
         have hb : (⟨c ^ m, hbE⟩ : E) = ⟨c, hcE⟩ ^ m := Subtype.ext (by simp)
         rw [hb, map_zpow]
-        exact Item19Res4Proof.zpow_apply_eq_self hy m
+        exact zpow_apply_eq_self hy m
     · obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
       refine hlift F hFE (X ⊓ Subgroup.centralizer (F : Set G)) ?_
         (le_sup_right.trans le_sup_left) x ?_
@@ -281,7 +284,7 @@ theorem le_sup_of_closure_fix_eq_top {X E : Subgroup G}
   intro x hx
   have hxT : ((⟨x, hx⟩ : X) : X ⧸ CFSG.pCore 2 X) ∈ T := by rw [hTtop]; trivial
   obtain ⟨s, hs, hsx⟩ := hxT
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Item194Proof.mem_pCore_iff, Subgroup.coe_mul,
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff, Subgroup.coe_mul,
     Subgroup.coe_inv] at hsx
   have hsS : (s : G) ∈ S := Subgroup.mem_subgroupOf.mp hs
   have e : x = (s : G) * ((s : G)⁻¹ * x) := by group
@@ -309,7 +312,7 @@ theorem ks1917XGenFaithful_linear
   set K := GaloisField p (3 * e) with hKdef
   have hcard : Nat.card K = p ^ (3 * e) := GaloisField.card p (3 * e) (by omega)
   have hK1 : p ^ e % 3 = 1 := by
-    rw [pow_mul', pow_three_mod_three148] at hq1
+    rw [pow_mul', pow_three_mod_three] at hq1
     exact hq1
   have hq4 : 4 ≤ p ^ e := by omega
   obtain ⟨φ⟩ := nonempty_projSL_mulEquiv 3 K

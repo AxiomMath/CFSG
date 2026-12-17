@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeFibreOdd
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeFibreHbar
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeOddFrame
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,23 +16,13 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
   {ρ : ↥K →* Equiv.Perm (ZMod p)}
 
-omit [Finite G] in
-private theorem nine3_inv_mul_mem_of_relIndex_two {L K' : Subgroup G}
-    (hrel : L.relIndex K' = 2) {a b : G} (ha : a ∈ K') (hb : b ∈ K') (haL : a ∉ L)
-    (hbL : b ∉ L) : a⁻¹ * b ∈ L := by
-  have key := (Subgroup.mul_mem_iff_of_index_two (H := L.subgroupOf K') hrel
-    (a := (⟨a, ha⟩ : K')⁻¹) (b := ⟨b, hb⟩)).2 (by
-      rw [inv_mem_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact iff_of_false haL hbL)
-  exact Subgroup.mem_subgroupOf.1 key
-
 theorem nine3_mk_eq_of_mem (hc : Nine3Choice V T A K S X p g x) {U : Subgroup G}
     (hU : U ∈ omegaIn V K (nineE V K)) {u u' : ↥(nineH V K)} (hu : (u : G) ∈ U)
     (hu' : (u' : G) ∈ U) (huR : (u : G) ∉ pCoreOf 2 K) (hu'R : (u' : G) ∉ pCoreOf 2 K) :
     (QuotientGroup.mk u : Nine3Hbar V K) = QuotientGroup.mk u' := by
   rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
   have hmem : (u : G)⁻¹ * (u' : G) ∈ U ⊓ pCoreOf 2 K :=
-    nine3_inv_mul_mem_of_relIndex_two (nine3_relIndex_of_mem_omegaIn hc hU) hu hu'
+    inv_mul_mem_of_relIndex_two (nine3_relIndex_of_mem_omega hc hU) hu hu'
       (fun h => huR h.2) (fun h => hu'R h.2)
   exact (le_iSup₂_of_le U hU le_rfl : U ⊓ pCoreOf 2 K ≤ nineI V K) (by simpa using hmem)
 
@@ -49,7 +41,7 @@ theorem nine3_eq_of_mk_eq (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFacts
         ((le_iSup₂_of_le U' hU' le_rfl : U' ⊓ pCoreOf 2 K ≤ nineI V K) ⟨hw, hwR⟩)
     · have hwI : (u' : G)⁻¹ * w ∈ nineI V K :=
         (le_iSup₂_of_le U' hU' le_rfl : U' ⊓ pCoreOf 2 K ≤ nineI V K)
-          (nine3_inv_mul_mem_of_relIndex_two (nine3_relIndex_of_mem_omegaIn hc hU') hu' hw
+          (inv_mul_mem_of_relIndex_two (nine3_relIndex_of_mem_omega hc hU') hu' hw
             (fun hh => hu'R hh.2) (fun hh => hwR hh.2))
       have hprod : (u : G) * ((u : G)⁻¹ * (u' : G)) * ((u' : G)⁻¹ * w) = w := by group
       rw [← hprod]

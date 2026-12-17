@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.NotInChev2
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.FixedComponent
 public import CFSG.LocalAnalysis.OddStandard.ChildHeHeld
 public import CFSG.LocalAnalysis.OddStandard.OddLieHarris82
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI_2
 
 public section
 
@@ -25,7 +26,7 @@ theorem oddLieType_of_catalog_of_not_inChev2
   have hnot' := not_inChev2_fusionZStar_of_standard hstd hnot
   rcases hP1 G hS.simple hS.nonab hcat (MulAut.conj t) L hpf r hr hr2 hchev hnot' with
     ⟨⟨τ, n, f, hm⟩, -⟩ | ⟨-, h17⟩
-  · exact oddLieType_of_lieModel_of_ne_two hm hr hr2
+  · exact ComponentClassification.Foote5.oddLieType_of_lieModel_ne_two hm hr hr2
   · exact absurd (Or.inl ⟨17, 1,
       (lieModel_fusionZStar_iff_of_standard hstd .PSL 2 17 1).2 h17⟩) hL2
 

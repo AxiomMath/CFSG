@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8Table
 import CFSG.Certificates.Kernel.TS8JKSound
 import Certificates.Kernel.TS8J.Checks27800
 import Certificates.Kernel.U43Rho.Glue
+import CFSG.Shared.LieType.Multipliers.U43Bridge
 
 set_option maxRecDepth 400000
 
@@ -19,16 +20,6 @@ theorem prep_SI {j : Nat} (hj : j < 7) {g : Equiv.Perm (Fin 820)}
   have e2 : g (g⁻¹ y) = y := by simp
   rw [hP (g⁻¹ y), e2] at e
   exact e
-
-theorem prep_A : PRep 820 10 (KernelU43B.C.S 0) (psi xElt) := by
-  apply prep_of_rep
-  rw [← KernelU43B.unpack_of_bind (by decide) KernelU43B.bindA]
-  exact rep_tabA
-
-theorem prep_B : PRep 820 10 (KernelU43B.C.S 1) (psi yElt) := by
-  apply prep_of_rep
-  rw [← KernelU43B.unpack_of_bind (by decide) KernelU43B.bindB]
-  exact rep_tabB
 
 theorem LT_ge {l : Nat} (hl : 4 ≤ l) : CFSG.KD.TS8J.LT l = KernelU43Rho.RH 0 := by
   unfold CFSG.KD.TS8J.LT

@@ -67,21 +67,8 @@ theorem e6BlockPairWords_complete :
         l ∈ e6BlockPairWords.map Prod.fst := by
   decide +kernel
 
-theorem wordProd_smul_E6' (l : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
-    (coxeterSystem Tag.E6).wordProd l • v = l.foldr (reflect Tag.E6) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 section
 
-
-theorem iform_self_E6 {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α) : iform α α = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hα
-  have h1 : Tag.E6.symmetrizer j j = 1 := by
-    change (1 : Matrix (Fin 6) (Fin 6) ℤ) j j = 1
-    exact Matrix.one_apply_eq j
-  rw [hj, h1, mul_one]
 
 theorem exists_weyl_a2Pair_E6 {α β : Fin Tag.E6.rank → ℤ} (h : IsA2Pair α β) :
     ∃ v : WeylGroup Tag.E6, v • (Pi.single 0 1 : Fin Tag.E6.rank → ℤ) = α ∧
@@ -89,7 +76,7 @@ theorem exists_weyl_a2Pair_E6 {α β : Fin Tag.E6.rank → ℤ} (h : IsA2Pair α
   obtain ⟨w, j, hw⟩ := isRoot_iff_exists_smul_single.1 h.isRoot_fst
   set t := (coxeterSystem Tag.E6).wordProd (e6BlockWord (e6BlockRootWords j)) with ht
   have htj : t • (Pi.single 0 1 : Fin Tag.E6.rank → ℤ) = Pi.single j 1 := by
-    rw [ht, wordProd_smul_E6']
+    rw [ht, Malle.SeitzCube.wordProd_smul_E6]
     exact e6BlockRootWords_spec j
   set u := w * t with hu
   have hu0 : u • (Pi.single 0 1 : Fin Tag.E6.rank → ℤ) = α := by rw [hu, mul_smul, htj, hw]
@@ -99,15 +86,15 @@ theorem exists_weyl_a2Pair_E6 {α β : Fin Tag.E6.rank → ℤ} (h : IsA2Pair α
     have e : iform (Pi.single 0 1 : Fin Tag.E6.rank → ℤ) β' = iform α β := by
       rw [← iform_smul u, hu0, hβ', smul_inv_smul]
     have h2 := h.two_iform
-    rw [iform_self_E6 h.isRoot_fst] at h2
+    rw [Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self h.isRoot_fst] at h2
     rw [e]
     omega
   obtain ⟨l, hl, hβ'l⟩ := isRoot_iff_exists_mem.1 hβ'r
   obtain ⟨ent, hent, hentl⟩ := List.mem_map.1 (e6BlockPairWords_complete l hl (hβ'l ▸ hform))
   obtain ⟨h0, h2⟩ := e6BlockPairWords_spec ent hent
   refine ⟨u * (coxeterSystem Tag.E6).wordProd (e6BlockWord ent.2), ?_, ?_⟩
-  · rw [mul_smul, wordProd_smul_E6', h0, hu0]
-  · rw [mul_smul, wordProd_smul_E6', h2, hentl, ← hβ'l, hβ', smul_inv_smul]
+  · rw [mul_smul, Malle.SeitzCube.wordProd_smul_E6, h0, hu0]
+  · rw [mul_smul, Malle.SeitzCube.wordProd_smul_E6, h2, hentl, ← hβ'l, hβ', smul_inv_smul]
 
 end
 

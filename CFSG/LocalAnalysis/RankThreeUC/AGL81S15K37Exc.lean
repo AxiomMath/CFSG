@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoNoTwoSplit
 public import CFSG.LieType.SeitzGeneration.QuasiHigh
 import CFSG.LocalAnalysis.UniquenessCase.UC6K316Sp
 import CFSG.RankThree.PartOne.HNB.InnerAction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81S15K37Split
+import CFSG.Shared.RankThree.PartTwo.KFacts.AutPSp
 
 public section
 
@@ -53,7 +56,7 @@ theorem orderOf_of_inner (h : K37Setting X K E S) (hZ : Subgroup.center ↥K = �
     (he : e ∈ E) (he1 : e ≠ 1) (hk : k ∈ K) (hek : ∀ y ∈ K, e * y * e⁻¹ = k * y * k⁻¹) :
     orderOf (⟨k, hk⟩ : ↥K) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hinj := CFSG.RankThree.PartOne.HNB.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set n : ↥(Subgroup.normalizer (K : Set X)) := ⟨e, h.le_normalizer_K he⟩ with hn
   have hφ : K.normalizerMonoidHom n = MulAut.conj (⟨k, hk⟩ : ↥K) :=
     MulEquiv.ext fun y => Subtype.ext (by
@@ -76,7 +79,7 @@ theorem exists_card_eq_le_gamma (h : K37Setting X K E S) (hZ : Subgroup.center �
     ∃ R : Subgroup ↥K, Nat.card R = 3 ^ 3 ∧ ∀ g ∈ R, (g : X) ∈ rankThreeGamma 1 3 E := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hinj := CFSG.RankThree.PartOne.HNB.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set F : Subgroup ↥K := (autIm E K).comap (MulAut.conj : ↥K →* MulAut ↥K) with hF
   have hF9 : Nat.card F = 3 ^ 2 := by
     rw [← h.card_autIm, ← Subgroup.map_comap_eq_self hin, Subgroup.card_map_of_injective hinj]
@@ -148,7 +151,7 @@ theorem eq_bot_of_normalizes_sp6 (hF : Nat.card F = 2) {U R : Subgroup (StatedSp
 theorem exists_eq_conj_sp6 (hF : Nat.card F = 2) {L : Type} [Group L]
     (eP : L ≃* StatedProj (StatedSp 3 F)) (α : MulAut L) : ∃ k : L, α = MulAut.conj k := by
   obtain ⟨x, hx⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UCK.exists_eq_conj_statedProj_sp hF le_rfl (MulAut.congr eP α)
+    StandardType.SpTwoThree.all_inner_statedProj hF le_rfl (MulAut.congr eP α)
   refine ⟨eP.symm x, (MulAut.congr eP).injective ?_⟩
   rw [hx, CFSG.ComponentClassification.OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply]
 
@@ -167,7 +170,7 @@ theorem le_centralizer_sp6 (h : K37Setting X K E S) (hZ : Subgroup.center ↥K =
   have hF2 : Nat.card F = 2 := by rw [hF, hq2, hq1, pow_one]
   have hinn : ∀ α : MulAut ↥K, α ∈ (MulAut.conj : ↥K →* MulAut ↥K).range := fun α =>
     (exists_eq_conj_sp6 hF2 eP α).elim fun k hk => ⟨k, hk.symm⟩
-  have hinj := CFSG.RankThree.PartOne.HNB.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have h27 : 3 ^ 3 ∣ Nat.card ↥K := by
     rw [Nat.card_congr eP.toEquiv,
       CFSG.LocalAnalysis.UniquenessCase.UCK.card_statedProj_sp hF2 3 (by norm_num)]

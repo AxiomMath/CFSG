@@ -17,13 +17,6 @@ open CFSG.Sporadic.SmallF2.Native CFSG.KS.SporSch.J3F.Pad CFSG.KS.SporSch.J3F.Tr
 
 variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
 
-private theorem strictB_c (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem bAnd_c {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
-
 theorem img_sound (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat} (hX : Wf80 X)
     {z w : Nat}
     (h : imgK c rm t0 t1 t2 t3 t4 t5 t6 usK dgK (enc80 X) (trJ t0 t1 t2 t3 t4 t5 t6 (enc80 X)) z =
@@ -49,10 +42,6 @@ theorem pull_sound' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {L : List Na
   rw [img_sound hK hW (Nat.eq_of_beq_eq_true h)]
   exact beq_self_eq_true _
 
-private theorem unpack_get {n w P r : Nat} (hr : r < n) : (unpack n w P)[r]! = pg w (mask w) P r := by
-  unfold unpack
-  rw [getElem!_pos _ r (by simpa using hr), Array.getElem_ofFn]
-
 set_option exponentiation.threshold 3240 in
 theorem forms_sound' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {bytes : ByteArray}
     {S : Array (Array Nat)} {L1 L2 : List Nat} {F : Nat → Nat} {S0 S1 : Nat}
@@ -71,23 +60,23 @@ theorem forms_sound' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {bytes : By
     rw [getElem!_pos _ s (by simpa using hs), Array.getElem_ofFn, hF s hs]
   unfold formsCheckWith
   dsimp only
-  apply PF2.parLt_of_forall
+  apply CFSG.KC.Fi22Snd.parLt_of_all
   intro r hr
   have hr' := h r hr
   unfold formsF at hr'
-  rw [hp1, hp2, strictB_c] at hr'
-  obtain ⟨hw, hr'⟩ := bAnd_c hr'
-  rw [strictB_c] at hr'
-  obtain ⟨hs0, hr'⟩ := bAnd_c hr'
-  obtain ⟨hi0, hr'⟩ := bAnd_c hr'
-  rw [strictB_c] at hr'
-  obtain ⟨hs1, hi1⟩ := bAnd_c hr'
+  rw [hp1, hp2, KC.C690.gcSB] at hr'
+  obtain ⟨hw, hr'⟩ := Pf.band_t hr'
+  rw [KC.C690.gcSB] at hr'
+  obtain ⟨hs0, hr'⟩ := Pf.band_t hr'
+  obtain ⟨hi0, hr'⟩ := Pf.band_t hr'
+  rw [KC.C690.gcSB] at hr'
+  obtain ⟨hs1, hi1⟩ := Pf.band_t hr'
   have hs0' : pg 13 (mask 13) S0 r < 6156 := Nat.blt_eq.mp hs0
   have hs1' : pg 13 (mask 13) S1 r < 6156 := Nat.blt_eq.mp hs1
   have hw' : F r < 2 ^ 3240 := by
     have := Nat.blt_eq.mp hw
     rwa [Nat.shiftLeft_eq', Nat.one_shiftLeft] at this
-  rw [hS0, hS1, unpack_get hr, unpack_get hr, htri r hr, htri _ hs0', htri _ hs1']
+  rw [hS0, hS1, unpack_getT hr, unpack_getT hr, htri r hr, htri _ hs0', htri _ hs1']
   unfold pullOKRows
   rw [img_sound hK hW1 (Nat.eq_of_beq_eq_true hi0), img_sound hK hW2 (Nat.eq_of_beq_eq_true hi1),
     pack_tri hw', hF r hr]

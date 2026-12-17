@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GH72.Sec5CTools
 public import CFSG.LocalAnalysis.GH72.Sec5Config
 public import CFSG.GroupTheory.CyclicSubgroup.NormalizerCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 

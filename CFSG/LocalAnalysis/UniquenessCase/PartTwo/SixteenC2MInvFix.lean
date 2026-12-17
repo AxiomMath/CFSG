@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MFixDef
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MJoin
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBTrans
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -54,7 +55,7 @@ theorem s16c2m_invFix_abs {W : Type} [CommGroup W] [Finite W] {X L K L₀ : Subg
   have hL₀X : L₀ ≤ X := by rw [← hdir.2.2]; exact le_sup_right
   intro φ hφ _ hrkφ z hz hz1
   have hφsup : φ ∈ K ⊔ L₀ := by rw [hdir.2.2]; exact hφ
-  obtain ⟨κ, hκ, l, hl, hκl⟩ := s16c2m_exists_mul_of_mem_sup hKL0 hφsup
+  obtain ⟨κ, hκ, l, hl, hκl⟩ := GroupTheory.exists_mul_of_mem_sup_of_commute hKL0 hφsup
   have hπl : π ⟨l, hL₀X hl⟩ = 1 := hcomm _ (fun k hk => (hKL0 k hk l hl).symm)
   have hπx : π ⟨φ, hφ⟩ = π ⟨κ, hKX hκ⟩ := by
     have : (⟨φ, hφ⟩ : ↥X) = ⟨κ, hKX hκ⟩ * ⟨l, hL₀X hl⟩ := Subtype.ext hκl.symm

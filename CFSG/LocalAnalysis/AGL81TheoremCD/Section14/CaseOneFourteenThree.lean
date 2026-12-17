@@ -199,7 +199,7 @@ private theorem two_kComp_frattini
     have hnorm : (J.map (MulAut.conj n).toMonoidHom).map (MulAut.conj k⁻¹).toMonoidHom =
         J.map (MulAut.conj n).toMonoidHom :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp hk
-    rw [show t = k⁻¹ * n from rfl, ← CFSG.QuasiDihedralFusion.map_conj_mul J k⁻¹ n]
+    rw [show t = k⁻¹ * n from rfl, ← szz_map_conj_mul J k⁻¹ n]
     exact hnorm.trans hJ'eq.symm
   refine ⟨t, htN', htQ, ?_⟩
   have hc := h'.map_conj_J htM htN' htQ
@@ -449,7 +449,7 @@ theorem fourteenThreeCaseOneAt_of
   have hloc : IsTwoLocal (Subgroup.normalizer (CFSG.Open.pCoreOf 2 J : Set G)) :=
     ⟨CFSG.Open.pCoreOf 2 J, hO2ne,
       CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 J, rfl⟩
-  obtain ⟨N₁, hN₁, hN₁O⟩ := CFSG.Quasithin.exists_maxTwoLocal_ge hloc
+  obtain ⟨N₁, hN₁, hN₁O⟩ := Quasithin.H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hNGJ : Subgroup.normalizer (J : Set G) ≤
       Subgroup.normalizer (CFSG.Open.pCoreOf 2 J : Set G) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 J

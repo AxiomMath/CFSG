@@ -3,6 +3,8 @@ module
 public import CFSG.Dihedral.DihedralFusionDecomposition
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GWLemma21Trichotomy
 import CFSG.GroupTheory.DihedralTwoClassFusionSupport
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

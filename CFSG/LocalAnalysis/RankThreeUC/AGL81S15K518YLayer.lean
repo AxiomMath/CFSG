@@ -5,6 +5,7 @@ import CFSG.LieType.SeitzGeneration.ExcPlanePair
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1512E
 import CFSG.RankThree.PartOne.S12.Sec12Three
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,7 +35,7 @@ theorem two_le_pRank_of_mem_centralizer {B L : Subgroup Y} {q : ℕ} (hq : q.Pri
   have hup : u ^ q = 1 := by rw [← hu]; exact pow_orderOf_eq_one u
   have hap : (a : Y) ^ q = 1 := by rw [← hao]; exact pow_orderOf_eq_one _
   have hE := CFSG.LieType.SeitzGeneration.isElemAbelian_closure_pair (p := q) hcomm hup hap
-  have hcard := CFSG.LieType.SeitzGeneration.card_closure_pair_sq hq hcomm hu hao hind
+  have hcard := card_closure_pair_sq hq hcomm hu hao hind
   have hEB : Subgroup.closure ({u, (a : Y)} : Set Y) ≤ B := by
     rw [Subgroup.closure_le]
     rintro w (rfl | rfl)

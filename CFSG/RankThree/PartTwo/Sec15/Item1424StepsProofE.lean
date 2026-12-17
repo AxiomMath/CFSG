@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,19 +44,12 @@ namespace Proof1424Steps
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem lA_eq_of_zpowers_eq {A : Subgroup G} {c c' : G}
-    (h : Subgroup.zpowers c = Subgroup.zpowers c') : lA A c = lA A c' := by
-  ext K
-  simp only [mem_lA_iff, thetaComponentsAt_eq_thetaComponentsIn,
-    centralizer_singleton_eq_of_zpowers_eq h, h]
-  rw [h]
-
 theorem lB_eq_bot_of_ctx {A L Y : Subgroup G} {c : G} {n : ℕ} (hctx : Ctx1424 G A c L Y n)
     (B : Subgroup G) : lB A B = ⊥ := by
   refine lB_eq_bot fun b d L' hcfg => ?_
   obtain ⟨-, hbΩ, hLb, ⟨φ⟩, -⟩ := hcfg
   rw [hctx.omegaA_eq, Set.mem_singleton_iff] at hbΩ
-  have hL : L ∈ lA A b := (lA_eq_of_zpowers_eq hbΩ).symm ▸ hctx.std.toSec13Data.mem_lA
+  have hL : L ∈ lA A b := (Sec13.lA_congr hbΩ).symm ▸ hctx.std.toSec13Data.mem_lA
   rw [hLb, Set.mem_singleton_iff] at hL
   subst hL
   have : IsSimpleGroup ↥L := hctx.simple
@@ -128,7 +124,7 @@ theorem map_pPrimeCoreOf_centralizer_le {A Y B : Subgroup G} {M : Type*} [Group 
     rw [← map_mul, ← map_mul]
     exact congrArg f (Subtype.ext hbw)
   · rw [hC]
-    refine map_le_normalizer_map f ?_
+    refine transfer_normalizer f ?_
     intro γ hγ
     rw [Subgroup.mem_normalizer_iff]
     intro w
@@ -157,7 +153,7 @@ theorem sup_iSup_pPrimeCoreOf_eq_top {A L Y : Subgroup G} {c : G} {n : ℕ}
   have hD := hctx.std.toSec13Data
   have hAe := hD.isElemAbelian
   have hA27 := hD.card_eq
-  have hA3 : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hAe
+  have hA3 : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe
   have hAab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy => hD.commute hx hy
   set Ā := (A.subgroupOf (A ⊔ Y)).map f with hĀ
   set J := Subgroup.centralizer (Ā : Set M) ⊔
@@ -214,25 +210,6 @@ theorem sup_iSup_pPrimeCoreOf_eq_top {A L Y : Subgroup G} {c : G} {n : ℕ}
   obtain ⟨γ, rfl⟩ := hfs m
   exact map_mem_of_le_map_comap f hAYK γ.2
 
-theorem sylow_of_fusionIsSylowIn {X : Type} [Group X] {p : ℕ} [Fact p.Prime] {T U : Subgroup X}
-    (h : CFSG.Open.fusionIsSylowIn p T U) :
-    ∃ P : Sylow p ↥U, (P : Subgroup ↥U) = T.subgroupOf U := by
-  obtain ⟨hTU, hT, hmax⟩ := h
-  refine ⟨⟨T.subgroupOf U, hT.comap_subtype, fun {Q} hQ hTQ => ?_⟩, rfl⟩
-  have h1 := hmax (Q.map U.subtype) (Subgroup.map_subtype_le Q) (hQ.map U.subtype) fun s hs =>
-    ⟨⟨s, hTU hs⟩, hTQ (show (⟨s, hTU hs⟩ : U) ∈ T.subgroupOf U from hs), rfl⟩
-  rw [← h1]
-  exact Subgroup.le_comap_map (f := U.subtype) Q
-
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers' (c : G) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  have h : Subgroup.centralizer ({c} : Set G) =
-      Subgroup.centralizer (Subgroup.zpowers c : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [h]
-  exact Subgroup.centralizer_le_normalizer _
-
 theorem exists_isE1424_of_torus {A L Y : Subgroup G} {c : G} {n : ℕ}
     (hctx : Ctx1424 G A c L Y n) (h142 : Concl142 A (lB A)) {M : Type*} [Group M] [Finite M]
     {f : ↥(A ⊔ Y) →* M} (hfs : Function.Surjective f) (hker : f.ker = kerAO2 A Y)
@@ -246,7 +223,7 @@ theorem exists_isE1424_of_torus {A L Y : Subgroup G} {c : G} {n : ℕ}
   have hD := hctx.std.toSec13Data
   have hA27 := hD.card_eq
   have hAe := hD.isElemAbelian
-  have hA3 : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hAe
+  have hA3 : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe
   have : Fact p.Prime := ⟨hp⟩
   have hp3' : p ≠ 3 := by omega
   have hYn : (Y.subgroupOf (A ⊔ Y)).Normal :=
@@ -273,9 +250,9 @@ theorem exists_isE1424_of_torus {A L Y : Subgroup G} {c : G} {n : ℕ}
       exact ⟨γ, ⟨hγ, he⟩, rfl⟩
   have hA'3 : IsPGroup 3 (A.subgroupOf (A ⊔ Y)) := hA3.comap_subtype
   have hA'H₀ : A.subgroupOf (A ⊔ Y) ≤ Subgroup.normalizer (H₀ : Set ↥(A ⊔ Y)) := by
-    refine Late.le_normalizer_inf ?_ ?_
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ ?_
     · have hAYL : A ≤ Subgroup.normalizer ((Y ⊓ L : Subgroup G) : Set G) :=
-        Late.le_normalizer_inf hctx.le_normalizer hD.le_normalizer
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hctx.le_normalizer hD.le_normalizer
       intro a ha
       rw [Subgroup.mem_normalizer_iff]
       intro x
@@ -289,7 +266,7 @@ theorem exists_isE1424_of_torus {A L Y : Subgroup G} {c : G} {n : ℕ}
     exact hp3' ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
       (Nat.prime_three.dvd_of_dvd_pow h)).symm
   have hH₀3 : ¬ 3 ∣ Nat.card H₀ := by
-    have h1 := not_three_dvd_card_comap f hE3 (not_three_dvd_card_ker hker)
+    have h1 := not_dvd_card_comap f hE3 (not_three_dvd_card_ker hker)
     exact fun h => h1 (h.trans (Subgroup.card_dvd_of_le inf_le_right))
   obtain ⟨EΓ, hEsyl, -, hAEΓ⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
     Nat.prime_three hp hA'3 hH₀3 hA'H₀ bot_le IsPGroup.of_bot
@@ -344,7 +321,7 @@ theorem exists_isE1424_of_torus {A L Y : Subgroup G} {c : G} {n : ℕ}
     rw [hE, Subgroup.map_le_iff_le_comap]
     exact hEH₀.trans inf_le_left
   have hAEn : A ≤ Subgroup.normalizer (E : Set G) := by
-    have h := map_le_normalizer_map (A ⊔ Y).subtype hAEΓ
+    have h := transfer_normalizer (A ⊔ Y).subtype hAEΓ
     rwa [Subgroup.map_subgroupOf_eq_of_le le_sup_left] at h
   have hinj : ∀ {x y : ↥(A ⊔ Y)}, (x : G) ∈ E → (y : G) ∈ E → f x = f y → x = y :=
     fun hx hy hxy => eq_of_map_eq hker hEP hx hy hxy
@@ -382,7 +359,7 @@ theorem exists_isE1424_of_torus {A L Y : Subgroup G} {c : G} {n : ℕ}
   have hEQ : E ∈ scriptQ A (lB A) := by
     have hEN : E ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
       (hEYL.trans inf_le_right).trans
-        (hD.le_centralizer.trans (centralizer_le_normalizer_zpowers' c))
+        (hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c))
     have hEn3 : ¬ 3 ∣ Nat.card E := by
       rw [hEc]
       intro h

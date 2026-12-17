@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AM289S4LFrame
 public import CFSG.ClassicalInvolution.Q3.Q3AM289S4LOver
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -235,9 +236,9 @@ theorem elementaryGroup_le_of_frames (hodd : Odd (Nat.card F)) (hQ : (polarBilin
     (h₂ : elemOn Q (frC hw h3).span ≤ H) (h₃ : elemOn Q (frA hw h3).perp ≤ H) :
     elementaryGroup Q ≤ H :=
   elementaryGroup_le_of_pairs hodd hQ hdim hw hHO
-    ((elemOn_mono_S4L (Sp_a_le_span hw h3)).trans h₁)
-    ((elemOn_mono_S4L (Sp_c_le_span hw h3)).trans h₂)
-    ((elemOn_mono_S4L (Sp_cmp_le_perp hw h3)).trans h₃)
+    ((ModelFacts.Orth15.elemOn_mono (Sp_a_le_span hw h3)).trans h₁)
+    ((ModelFacts.Orth15.elemOn_mono (Sp_c_le_span hw h3)).trans h₂)
+    ((ModelFacts.Orth15.elemOn_mono (Sp_cmp_le_perp hw h3)).trans h₃)
 
 end Props
 

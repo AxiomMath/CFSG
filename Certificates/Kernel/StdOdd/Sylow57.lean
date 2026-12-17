@@ -26,16 +26,6 @@ open CFSG.KC.Misc CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc.E6Std CFSG.KD.Misc.E6St
 
 set_option maxRecDepth 100000
 
-theorem rep_mul' {a b : ℕ} {P Q : Native.Mat} (ha : Rep a (toMat P)) (hb : Rep b (toMat Q)) :
-    Rep (mulB a b) (toMat (Native.mul P Q)) := by
-  rw [toMat_mul]
-  exact rep_mulB ha hb
-
-theorem rep_pow' {a : ℕ} {P : Native.Mat} (n : ℕ) (ha : Rep a (toMat P)) :
-    Rep (powB a n) (toMat (Native.pow P n)) := by
-  rw [toMat_pow]
-  exact rep_powB ha n
-
 theorem fusion_of_blow {p : ℕ} {X Y : Native.Mat} {C r : ℕ → Native.Mat} {x y : ℕ}
     {c rr : ℕ → ℕ} (hX : Rep x (toMat X)) (hY : Rep y (toMat Y))
     (hC : ∀ i < p, Rep (c i) (toMat (C i))) (hr : ∀ i < p, Rep (rr i) (toMat (r i)))
@@ -46,13 +36,13 @@ theorem fusion_of_blow {p : ℕ} {X Y : Native.Mat} {C r : ℕ → Native.Mat} {
   unfold sylowFusionCheck
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range]
   refine ⟨⟨⟨ordP_of_ordB hY h1, ?_⟩, fun k hk => ?_⟩, fun i hi => ?_⟩
-  · rw [eqM_iff_of_rep (rep_mul' hX hY) (rep_mul' hY hX)]
+  · rw [eqM_iff_of_rep (KC.TwistedE6Two.rep_mul hX hY) (KC.TwistedE6Two.rep_mul hY hX)]
     exact h2
   · have h := allN_true h3 k hk
-    rw [notB_eq'] at h
-    rw [eqM_iff_of_rep (rep_pow' k hX) hY]
+    rw [KC.LQT.Cov.Parse.notB_eq'] at h
+    rw [eqM_iff_of_rep (E6Std.rep_powM k hX) hY]
     exact h
-  · rw [eqM_iff_of_rep (rep_mul' (hC i hi) (hr i hi)) (rep_mul' (rep_mul' (rep_pow' i hX) hY)
+  · rw [eqM_iff_of_rep (KC.TwistedE6Two.rep_mul (hC i hi) (hr i hi)) (KC.TwistedE6Two.rep_mul (KC.TwistedE6Two.rep_mul (E6Std.rep_powM i hX) hY)
       (hC i hi))]
     exact h4 i hi
 
@@ -175,7 +165,34 @@ theorem sylow7 : sylow7Check = true := by
     · simp only [h, Bool.false_eq_true, ↓reduceIte]
       exact hX
   · interval_cases i
-    exacts [S7.conj0, S7.conj1, S7.conj2, S7.conj3, S7.conj4, S7.conj5, S7.conj6]
+    · rw [ite_eq_right (by decide)]
+      have hc := S7.conj0
+      unfold z7 at hc
+      exact hc
+    · rw [ite_eq_left (by decide)]
+      have hc := S7.conj1
+      unfold z7 at hc
+      exact hc
+    · rw [ite_eq_left (by decide)]
+      have hc := S7.conj2
+      unfold z7 at hc
+      exact hc
+    · rw [ite_eq_left (by decide)]
+      have hc := S7.conj3
+      unfold z7 at hc
+      exact hc
+    · rw [ite_eq_right (by decide)]
+      have hc := S7.conj4
+      unfold z7 at hc
+      exact hc
+    · rw [ite_eq_left (by decide)]
+      have hc := S7.conj5
+      unfold z7 at hc
+      exact hc
+    · rw [ite_eq_right (by decide)]
+      have hc := S7.conj6
+      unfold z7 at hc
+      exact hc
 
 theorem facts : sylow5Check = true ∧ sylow7Check = true := ⟨sylow5, sylow7⟩
 

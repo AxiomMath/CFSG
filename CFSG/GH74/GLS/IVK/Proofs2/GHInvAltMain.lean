@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltInv
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltCent
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -44,10 +45,10 @@ theorem exists_altOn_eq (hΩ : Fintype.card Ω ≤ 11) {N K Q : Subgroup (Perm �
     · exact ⟨b, hb, hb2, hb1, h⟩
     · exact ⟨a * b, Q.mul_mem ha hb, mul_self_eq_one_of_commute ha2 hb2 habc, hab', h⟩
   obtain ⟨y, hyQ, hy2, hy1, hyc⟩ := hex
-  let F : Finset Ω := y.supportᶜ
+  let F : Finset Ω := y.supportFinsetᶜ
   have hF : ∀ x, x ∈ F ↔ y x = x := by
     intro x
-    simp [F, Equiv.Perm.mem_support]
+    simp [F, Equiv.Perm.mem_supportFinset_iff]
   have hKsym : K ≤ symOn F := by
     intro k hk x hx
     have hyx : y x ≠ x := fun h => hx ((hF x).2 h)
@@ -131,9 +132,9 @@ theorem card_le_card_compl {Q : Subgroup (Perm Ω)} (hQ2 : IsPGroup 2 Q) {F : Fi
 
 
 theorem support_eq_compl {F : Finset Ω} {y : Perm Ω}
-    (hfix : ∀ x ∈ F, y x = x) (hmov : ∀ x, x ∉ F → y x ≠ x) : y.support = Fᶜ := by
+    (hfix : ∀ x ∈ F, y x = x) (hmov : ∀ x, x ∉ F → y x ≠ x) : y.supportFinset = Fᶜ := by
   ext x
-  rw [Equiv.Perm.mem_support, Finset.mem_compl]
+  rw [Equiv.Perm.mem_supportFinset_iff, Finset.mem_compl]
   constructor
   · intro h hx
     exact h (hfix x hx)
@@ -142,7 +143,7 @@ theorem support_eq_compl {F : Finset Ω} {y : Perm Ω}
 
 theorem four_dvd_card_compl {F : Finset Ω} {a b : Perm Ω}
     (ha2 : a * a = 1) (hb2 : b * b = 1) (hab : a * b = b * a)
-    (hsa : a.support = Fᶜ) (hsb : b.support = Fᶜ) (hsab : (a * b).support = Fᶜ) :
+    (hsa : a.supportFinset = Fᶜ) (hsb : b.supportFinset = Fᶜ) (hsab : (a * b).supportFinset = Fᶜ) :
     4 ∣ Fᶜ.card := by
   obtain ⟨ha1, ha3⟩ := involution_cycle_data ha2
   obtain ⟨hb1, hb3⟩ := involution_cycle_data hb2
@@ -229,9 +230,9 @@ theorem alt_main (hΩ : Fintype.card Ω ≤ 11) {N K Q : Subgroup (Perm Ω)} {a 
     rw [← this]
     exact (inv_eq_of_mul_eq_one_right ha2).symm
   have hab2 := mul_self_eq_one_of_commute ha2 hb2 habc
-  have hsa : a.support = Fᶜ := support_eq_compl (hfixQ a ha) (hmovQ a ha ha2 ha1)
-  have hsb : b.support = Fᶜ := support_eq_compl (hfixQ b hb) (hmovQ b hb hb2 hb1)
-  have hsab : (a * b).support = Fᶜ :=
+  have hsa : a.supportFinset = Fᶜ := support_eq_compl (hfixQ a ha) (hmovQ a ha ha2 ha1)
+  have hsb : b.supportFinset = Fᶜ := support_eq_compl (hfixQ b hb) (hmovQ b hb hb2 hb1)
+  have hsab : (a * b).supportFinset = Fᶜ :=
     support_eq_compl (hfixQ _ (Q.mul_mem ha hb)) (hmovQ _ (Q.mul_mem ha hb) hab2 hab')
   have hdvd := four_dvd_card_compl ha2 hb2 habc hsa hsb hsab
   have hcard : F.card + Fᶜ.card = Fintype.card Ω := Finset.card_add_card_compl F

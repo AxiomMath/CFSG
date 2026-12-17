@@ -2,25 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.ConjClassCount
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HSStd.HL34
 
 open CFSG.ComponentClassification.PSL3Four Subgroup
-
-theorem card_carrier_mul_card_centralizer {G : Type*} [Group G] [Finite G] (x : G) :
-    Nat.card (ConjClasses.mk x).carrier * Nat.card (centralizer ({x} : Set G)) = Nat.card G := by
-  rw [← CFSG.EvenSporadicStandard.SuzOuter.card_conj_mul_card_centralizer x]
-  congr 1
-  refine Nat.card_congr (Equiv.subtypeEquivRight fun y => ?_)
-  rw [ConjClasses.mem_carrier_iff_mk_eq, ConjClasses.mk_eq_mk_iff_isConj, isConj_iff]
-  constructor
-  · intro h
-    obtain ⟨c, hc⟩ := h
-    exact ⟨c⁻¹, by rw [← hc]; group⟩
-  · rintro ⟨c, hc⟩
-    exact ⟨c⁻¹, by rw [hc]; group⟩
 
 theorem mem_inf_centralizer_conj {c y x : Equiv.Perm (Fin 42)}
     (hc : c ∈ R) :
@@ -54,11 +43,6 @@ theorem card_inf_centralizer_conj {c : Equiv.Perm (Fin 42)}
   Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj c⁻¹).toEquiv fun y => by
     simpa using mem_inf_centralizer_conj hc)
 
-theorem orderOf_eq_two_of_mul_self {G : Type*} [Group G] {x : G} (hx : x * x = 1) (h1 : x ≠ 1) :
-    orderOf x = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rwa [sq]) h1
-
 theorem sixty_le_card_inf_centralizer (x : R) (hx : x * x = 1) :
     60 ≤ Nat.card ↥(centralizer ({(x : Equiv.Perm (Fin 42))} : Set (Equiv.Perm (Fin 42))) ⊓ S) := by
   by_cases h1 : x = 1
@@ -69,7 +53,7 @@ theorem sixty_le_card_inf_centralizer (x : R) (hx : x * x = 1) :
       simp
     rw [hc, top_inf_eq, card_S]
     norm_num
-  · have hx2 := orderOf_eq_two_of_mul_self hx h1
+  · have hx2 := orderOf_eq_two' hx h1
     rcases (orderOf_eq_two_iff x).1 hx2 with h | h | h | h
     · obtain ⟨c, hc, hxc⟩ := eq_conj_of_isConj h
       rw [hxc, card_inf_centralizer_conj hc]

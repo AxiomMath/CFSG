@@ -7,6 +7,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergBMSectionTenSetup
 import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 import CFSG.GH74.EvenRank
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
@@ -162,7 +163,7 @@ theorem sectionTenSetup_kProper {G : Type} [Group G] [Finite G] {p : ℕ} {A : S
 
 theorem sectionTenSetup_charTwo {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G}
     (h : SteinbergBM.SectionTenSetup G p A) : IsCharTwoType G :=
-  (CFSG.GH74.isCharTwoType_iff.mpr h.2.2.2.1)
+  (Assembly.isCharTwoType_iff_isCharacteristicPType.mpr h.2.2.2.1)
 
 theorem sectionTenSetup_sec9Hyp {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G}
     (h : SteinbergBM.SectionTenSetup G p A) : Sec9Hyp G p where

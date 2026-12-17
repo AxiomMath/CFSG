@@ -173,7 +173,7 @@ variable {X : Type*} [Group X] [Finite X]
 
 theorem card_le_maxAbelianOrder {S : Type*} [Group S] [Finite S] (A : Subgroup S)
     (hA : IsMulCommutative A) : Nat.card A ≤ GlaubermanReplacement.maxAbelianOrder S :=
-  CFSG.card_le_maxAbelianOrder_of_isMulCommutative hA
+  RankThree.PGroups.card_le_maxAbelianOrder hA
 
 theorem exists_card_eq_maxAbelianOrder (S : Type*) [Group S] [Finite S] :
     ∃ A : Subgroup S, IsMulCommutative A ∧ Nat.card A = GlaubermanReplacement.maxAbelianOrder S :=

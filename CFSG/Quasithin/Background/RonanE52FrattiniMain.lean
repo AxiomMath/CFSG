@@ -45,9 +45,9 @@ theorem le_normalizer_sup_thompsonJi {P C : Subgroup G} (hP : IsSylowIn 2 P ⊤)
       ⟨hAJ.trans hX, hA.2.1, by rw [hrank hX]; exact hA.2.2⟩
     exact le_iSup₂_of_le A hAX le_rfl
   have hJP : thompsonJi P i ≤ P := iSup_le fun _ => iSup_le fun hA => hA.1
-  obtain ⟨S, hS, hJS⟩ := A4.exists_isSylowTwoOf_ge (hJX hJC) (hP2.2.1.to_le hJP)
+  obtain ⟨S, hS, hJS⟩ := Loc442Q.exists_sylowTwo_ge (hJX hJC) (hP2.2.1.to_le hJP)
   have hJS' : thompsonJi S i = thompsonJi P i := by
-    obtain ⟨R, hR, hSR⟩ := A4.exists_isSylowTwoOf_ge (le_top : S ≤ ⊤) hS.2.1
+    obtain ⟨R, hR, hSR⟩ := Loc442Q.exists_sylowTwo_ge (le_top : S ≤ ⊤) hS.2.1
     obtain ⟨g, -, hRg⟩ := B6.isSylowTwoOf_exists_conj hP2 hR
     have hpS : CFSG.Open.pRank 2 S = CFSG.Open.pRank 2 R :=
       (hrank hJS).trans (hrank (hJS.trans hSR)).symm

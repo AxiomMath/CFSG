@@ -66,7 +66,7 @@ theorem uniqueTwoLocalKy (hK11 : K11) (hK32 : CFSG.LocalAnalysis.UniquenessCase.
     t.pCoreOf_le_of_isCalH hη hY hCalH
   have hYS : Y ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 (H ⊓ c.S.M) : Set G) :=
     (le_inf hYH hYM).trans
-      (CFSG.LocalAnalysis.UniquenessCase.UC6.le_normalizer_pCoreOf 2 (H ⊓ c.S.M))
+      (LieType.BorelTits.le_normalizer_pCoreOf 2 (H ⊓ c.S.M))
   have hS2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 (H ⊓ c.S.M)) := by
     rw [CFSG.openPCoreOf_eq_map_pCore]
     exact (CFSG.pCore_isPGroup (p := 2) (G := ↥(H ⊓ c.S.M))).map _

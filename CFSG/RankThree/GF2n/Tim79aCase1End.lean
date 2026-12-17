@@ -87,7 +87,7 @@ theorem pCap_wOf_le_V
     have hL' : m ∈ Subgroup.normalizer (L : Set G) :=
       Subgroup.mem_normalizer_iff.2 fun x => ⟨hconj m hm x, fun hx => by
         simpa [mul_assoc] using hconj m⁻¹ (M.inv_mem hm) _ hx⟩
-    exact mem_normalizer_inf hL' (mem_normalizer_centralizer hL')
+    exact ABGLocalTools.mem_normalizer_inf hL' (mem_normalizer_centralizer hL')
   exact fun e he => hc.maxAb.2 ⟨hUM, hMU, hUc⟩ hVU (hEU he)
 
 theorem sq_central_of_mem_P
@@ -113,7 +113,7 @@ theorem sq_central_of_mem_P
     obtain ⟨k, hk⟩ := hc.isPGroup_P ⟨x, hxP⟩
     have hxk : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hcent := Tim78.tim78_2_1 hc.wOf_isElemAbelian.1
-      (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian)
+      (Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian)
       (H_le_normalizer_wOf V H (hc.PleH hxP)) ⟨k, hxk⟩ hC
     intro w hw
     have hxw : w * x = x * w := Subgroup.mem_centralizer_singleton_iff.1 (hcent hw)

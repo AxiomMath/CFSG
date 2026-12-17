@@ -204,12 +204,6 @@ theorem card_torus [Finite F] (hF : ringChar F ≠ 2) : 2 * Nat.card (torus F) =
 theorem isCyclic_torus [Finite F] : IsCyclic (torus F) :=
   isCyclic_of_surjective (torusHom F).rangeRestrict (torusHom F).rangeRestrict_surjective
 
-theorem fieldAut_quotientMap (σ : F ≃+* F) (A : SL(2, F)) :
-    psl2FieldAut F σ (psl2QuotientMap F A) =
-      psl2QuotientMap F (Matrix.SpecialLinearGroup.map σ.toRingHom A) := by
-  rw [psl2FieldAut_apply]
-  exact psl2RingEquiv_mk σ A
-
 theorem fieldAut_mem_unip (σ : F ≃+* F) {y : PSL(2, F)} (hy : y ∈ unip F) :
     psl2FieldAut F σ y ∈ unip F := by
   obtain ⟨x, rfl⟩ := (mem_psl2UpperUnipotentSubgroup_iff y).mp hy

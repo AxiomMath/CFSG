@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.CStruct2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -51,33 +54,6 @@ end LUCtx
 variable {G : Type} [Group G] [Finite G] {q : ℕ} {z : G} {S : Sylow 2 G} {K₁ K₂ : Subgroup G}
   {t u : G}
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {z w : G} (hz : z * z = 1) (hw : w ∈ zpowers z) :
-    w = 1 ∨ w = z := by
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hw
-  by_cases hz1 : z = 1
-  · left; rw [hz1, one_zpow]
-  · have hz2 : z ^ 2 = 1 := by rw [pow_two]; exact hz
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hord : orderOf z = 2 := orderOf_eq_prime hz2 hz1
-    have hmod : z ^ (i % 2) = z ^ i := by
-      have := zpow_mod_orderOf z i
-      rwa [hord, Nat.cast_ofNat] at this
-    rw [← hmod]
-    rcases Int.emod_two_eq_zero_or_one i with h0 | h1
-    · left; rw [h0]; simp
-    · right; rw [h1]; simp
-
-theorem mem_normalizer_of_forall {K : Subgroup G} {w : G} (h : ∀ k ∈ K, w * k * w⁻¹ ∈ K) :
-    w ∈ normalizer (K : Set G) := by
-  have hle : K.map (MulAut.conj w).toMonoidHom ≤ K := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  have hcard : Nat.card ↥K ≤ Nat.card ↥(K.map (MulAut.conj w).toMonoidHom) :=
-    (card_map_conj K w).ge
-  have := Subgroup.eq_of_le_of_card_ge hle hcard
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr this
-
 theorem u_norm₂ (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S K₁ K₂ t u) :
     u ∈ normalizer (K₂ : Set G) := by
   rcases hc.perm hs.u_mem_Cz with ⟨e1, e2⟩ | ⟨e1, e2⟩
@@ -100,7 +76,7 @@ theorem u_not_cent (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S K₁ K₂ t 
   by_contra h
   push Not at h
   have h1 := inv_cent_mem_zpowers hc hs hq hK hs.u_mem_Cz hs.u_sq h
-  rcases eq_one_or_eq_of_mem_zpowers hs.z_sq h1 with h2 | h2
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hs.z_sq h1 with h2 | h2
   · exact u_ne_one hs h2
   · exact hs.u_ne h2
 
@@ -184,7 +160,7 @@ theorem normalizes_L {p f : ℕ} {ε : ℤ} (X : LUCtx G p f z S K₁ K₂ t u �
   rcases hcu.perm hwC with ⟨e1, -⟩ | ⟨e1, e2⟩
   · exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr e1
   · exfalso
-    have hsw : ∀ a ∈ cj K₁ h₀, w * a * w⁻¹ ∈ cj K₂ h₀ := fun a ha => LUComps.mem_of_map e1 ha
+    have hsw : ∀ a ∈ cj K₁ h₀, w * a * w⁻¹ ∈ cj K₂ h₀ := fun a ha => mem_of_map e1 ha
     obtain ⟨D, hDperf, hDne, hDw, hDu⟩ := diag_exists hcu hw2 hsw
     set w' : G := g * u * g⁻¹ with hw'
     have hzw : z = g * w * g⁻¹ := by rw [← hgw]; group
@@ -208,11 +184,11 @@ theorem normalizes_L {p f : ℕ} {ε : ℤ} (X : LUCtx G p f z S K₁ K₂ t u �
       refine ⟨1, ?_⟩
       have : w' ^ 2 = 1 := by rw [pow_two]; exact hw'2
       simpa using orderOf_eq_prime this hw'ne
-    have hw'n₁ : w' ∈ normalizer (K₁ : Set G) := mem_normalizer_of_forall hn₁
-    have hw'n₂ : w' ∈ normalizer (K₂ : Set G) := mem_normalizer_of_forall hn₂
+    have hw'n₁ : w' ∈ normalizer (K₁ : Set G) := mem_normalizer_of_forall_conj_mem hn₁
+    have hw'n₂ : w' ∈ normalizer (K₂ : Set G) := mem_normalizer_of_forall_conj_mem hn₂
     have hnotz : w' ∉ zpowers z := by
       intro hmem
-      rcases eq_one_or_eq_of_mem_zpowers hs.z_sq hmem with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hs.z_sq hmem with h1 | h1
       · exact hw'ne h1
       · apply hne
         calc u = g⁻¹ * w' * g := by rw [hw']; group

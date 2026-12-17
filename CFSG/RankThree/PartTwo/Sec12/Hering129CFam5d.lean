@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec12.Hering129CFam0
 import CFSG.RankThree.PartTwo.Sec4.Ronan148SRowJ2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -83,7 +84,7 @@ theorem PPair.isTripleCover_J2 {S Lb : Type} [Group S] [Finite S] [Group Lb] {s 
     Subgroup.mem_centralizer_singleton_iff.mp (hPC hh')⟩
   obtain ⟨⟨hHeis, -⟩, -, ⟨-, hext, -⟩, -⟩ :=
     CFSG.RankThree.PartTwo.Sec4.Sporadic.rank3II_4_15 S ⟨e⟩ P Z hZdef _ rfl
-  have hZcard : Nat.card Z = 3 := card_inf_centralizer_of_isHeisThree hHeis
+  have hZcard : Nat.card Z = 3 := Sec13.Item134Arg128Fail.card_inf_centralizer_of_heis hHeis
   have hZeq : Subgroup.zpowers s = Z := by
     apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hsZ)
     exact le_of_eq (by rw [Nat.card_zpowers, h.orderOf_s, hZcard])
@@ -125,7 +126,7 @@ theorem PPair.isTripleCover_J2 {S Lb : Type} [Group S] [Finite S] [Group Lb] {s 
   have hLext : Sec4.IsExtOf Lb (alternatingGroup (Fin 6)) (Multiplicative (ZMod 3)) :=
     isExtOf_congr ((MulEquiv.subgroupCongr hJeq.symm).trans eL) hext
   exact (Sec4.isTripleCover_iff_isExtOf h.quasisimple_Lb
-    (center_alternatingGroup_eq_bot (by norm_num : 4 ≤ 6))).mpr hLext
+    (center_alt_bot (by norm_num : 4 ≤ 6))).mpr hLext
 
 theorem kFCensus46Five_J2 :
     KFCensusOn (fun Q _ => Nonempty (Q ≃* NativeSporadic.Carrier .J2)) := by

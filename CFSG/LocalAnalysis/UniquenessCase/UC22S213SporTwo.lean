@@ -22,6 +22,8 @@ import CFSG.LocalAnalysis.StronglyEmbedded.GammaOne
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -46,7 +48,7 @@ theorem uc22s213_inf_centralizerBar_eq_bot {P Q L : Subgroup G} (hQL : Q ≤ L)
   rintro z ⟨hzQ, hzC⟩
   have hcen : (QuotientGroup.mk (⟨z, hQL hzQ⟩ : ↥L) : Bar2 L) ∈ center (Bar2 L) :=
     CFSG.SectionRank.Ccomm.mk_mem_center_iff.mpr fun y =>
-      (CFSG.mem_openPCoreOf_iff _).mp (hzC.2 y y.2)
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp (hzC.2 y y.2)
   obtain ⟨k, hk⟩ := hQ3 ⟨z, hzQ⟩
   have hdvd3 : orderOf (QuotientGroup.mk (⟨z, hQL hzQ⟩ : ↥L) : Bar2 L) ∣ 3 ^ k := by
     refine (orderOf_map_dvd (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) _).trans ?_
@@ -57,7 +59,7 @@ theorem uc22s213_inf_centralizerBar_eq_bot {P Q L : Subgroup G} (hQL : Q ≤ L)
   have h1 : orderOf (QuotientGroup.mk (⟨z, hQL hzQ⟩ : ↥L) : Bar2 L) = 1 :=
     Nat.eq_one_of_dvd_coprimes hcop hdvd3 (Subgroup.orderOf_dvd_natCard _ hcen)
   have hzO : z ∈ CFSG.Open.pCoreOf 2 L :=
-    (CFSG.mem_openPCoreOf_iff (⟨z, hQL hzQ⟩ : ↥L)).mpr
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨z, hQL hzQ⟩ : ↥L)).mpr
       ((QuotientGroup.eq_one_iff _).mp (orderOf_eq_one_iff.mp h1))
   have hmem : z ∈ Q ⊓ CFSG.Open.pCoreOf 2 L := ⟨hzQ, hzO⟩
   rwa [hQO2] at hmem
@@ -147,7 +149,7 @@ theorem uc22s213_strong_of_center (hS : Standing4 G) (hU : uniqueFourUnique G) (
   obtain ⟨B, hBM, hBel, hBc⟩ :=
     UC6S846.exists_elemAbelian_card_of_le_pRank hpp (UC6.four_le_pRank_of_sigma S.hp)
   have hLtop : L ≠ ⊤ :=
-    ne_top_of_le_ne_top (uc22p20a_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
+    ne_top_of_le_ne_top (uc22br4_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
   have hF := UC6.R869S.two_le_pRank_centralizer_of_pRank_mulAut hLM hpp hp2
     (UC6.R869S.pRank_mulAut_bar2_le_two hOut (hS.kProper.isKGroup L hLtop) hL.2.2 hpp hp2 hp)
     hBM (hBM.trans hMN) hBel hBc Nat.prime_three (by norm_num) inf_le_right hQ.isPGroup
@@ -161,8 +163,8 @@ theorem uc22s213_strong_of_center (hS : Standing4 G) (hU : uniqueFourUnique G) (
     rw [hE1, card_bot] at hEc
     omega
   exact hnot (CFSG.RankThree.PartOne.isStronglyPEmbedded_of_normalizer_sylow_le
-    (uc22p20a_M_ne_top (UC6.dataOfSetup4 hS hU S)) hP hP1
-    ((CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore le_rfl
+    (uc22br4_M_ne_top (UC6.dataOfSetup4 hS hU S)) hP hP1
+    ((GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' le_rfl
       (le_trans (by norm_num) hQr)).trans hΓ)
     fun y hy hyo => CFSG.RankThree.PartOne.centralizer_le_of_rankThreeGamma_le hΓ hy hyo)
 

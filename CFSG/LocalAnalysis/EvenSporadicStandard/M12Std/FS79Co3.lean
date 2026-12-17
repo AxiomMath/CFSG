@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SmallOddCore.Co3Classes
 public import CFSG.RankThree.PartTwo.Census.Sporadic.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -20,7 +21,7 @@ theorem card_centralizer_co3_involution {u : NativeSporadic.Co3} (hu : orderOf u
   have hcard : Nat.card (Subgroup.centralizer ({u} : Set NativeSporadic.Co3)) =
       Nat.card ↥(co3P ⊓ Subgroup.centralizer
         ({((co3PermEquiv u : co3P) : Equiv.Perm (Fin 276))} : Set (Equiv.Perm (Fin 276)))) := by
-    rw [@card_centralizer_mulEquiv NativeSporadic.Co3 co3P Units.instGroup (Subgroup.toGroup _)
+    rw [@card_centralizer_congr NativeSporadic.Co3 co3P Units.instGroup (Subgroup.toGroup _)
       co3PermEquiv u, card_centralizer_subgroup]
   have hv2 : orderOf ((co3PermEquiv u : co3P) : Equiv.Perm (Fin 276)) = 2 := by
     rw [Subgroup.orderOf_coe, @MulEquiv.orderOf_eq NativeSporadic.Co3 Units.instMonoid co3P _
@@ -53,7 +54,7 @@ theorem card_centralizer_of_isSporadic_co3 {G : Type} [Group G] (hG : IsSporadic
     Nat.card (Subgroup.centralizer ({t} : Set G)) = 2903040 ∨
       Nat.card (Subgroup.centralizer ({t} : Set G)) = 190080 := by
   obtain ⟨e⟩ := hG
-  have hcard := @card_centralizer_mulEquiv G NativeSporadic.Co3 _ Units.instGroup e t
+  have hcard := @card_centralizer_congr G NativeSporadic.Co3 _ Units.instGroup e t
   rw [hcard]
   exact card_centralizer_co3_involution (by
     rw [@MulEquiv.orderOf_eq G _ NativeSporadic.Co3 Units.instMonoid e t, ht])

@@ -6,6 +6,7 @@ public import CFSG.GH74.E2.ComponentsShape
 public import CFSG.LargeExtraspecial.S12TriG2
 public import CFSG.Quasithin.EmptyFaithful.E22SUK1
 public import CFSG.GH74.GLS.LU.Local.FiveSL2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -65,7 +66,7 @@ theorem nonempty_alt5_of_sl25 {K : Type} [Group K]
   have h4 : 4 ≤ Nat.card (ZMod 5) := by rw [Nat.card_zmod]; norm_num
   have : IsSimpleGroup (K ⧸ Subgroup.center K) :=
     CFSG.Quasithin.E22S.UK1.isSimpleGroup_quotient_center_of_equiv_sl2 h4 e
-  exact CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
+  exact QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
     (card_quotient_center_of_sl25 e)
 
 theorem smallCentralQuotient_of_sl25 {K : Type} [Group K]

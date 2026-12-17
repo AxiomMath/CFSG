@@ -29,21 +29,6 @@ section Coordinates
 
 variable {K : Type} [Field K] {a : ℕ}
 
-private theorem centralZ_one_eq_sylowVec :
-    centralZ K a 1 = sylowVec a K (Pi.single 8 1) := by
-  rw [← sylowH_zero_eq_centralZ]
-  simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowJ, sylowK, sylowL, sylowX,
-    largeReeSigma_zero, pinnedX_zero]
-
-private theorem sylowL_one_eq_sylowVec :
-    sylowL a K 1 = sylowVec a K (Pi.single 11 1) := by
-  simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowH, sylowJ, sylowK, sylowX,
-    largeReeSigma_zero, pinnedX_zero]
-
-private theorem sylowVec_zero_eq_one : sylowVec a K 0 = 1 := by
-  simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowH, sylowJ, sylowK, sylowL, sylowX,
-    largeReeSigma_zero, pinnedX_zero]
-
 end Coordinates
 
 section Elements
@@ -52,7 +37,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
 theorem centralZ_one_mem_Rf (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K) :
     centralZ K a 1 ∈ Rf K a β := by
-  rw [centralZ_one_eq_sylowVec, sylowVec_mem_Rf_iff hK]
+  rw [FusTwo.centralZ_one_eq_sylowVec, sylowVec_mem_Rf_iff hK]
   intro i
   by_cases hi : i = 8
   · subst hi
@@ -61,19 +46,12 @@ theorem centralZ_one_mem_Rf (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
 
 theorem sylowL_one_mem_Rf (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K) :
     sylowL a K 1 ∈ Rf K a β := by
-  rw [sylowL_one_eq_sylowVec, sylowVec_mem_Rf_iff hK]
+  rw [FusTwo.sylowL_one_eq_sylowVec, sylowVec_mem_Rf_iff hK]
   intro i
   by_cases hi : i = 11
   · subst hi
     simp
   · simp [hi]
-
-theorem sylowL_one_ne_one (hK : Nat.card K = 2 ^ (2 * a + 1)) : sylowL a K 1 ≠ 1 := by
-  intro h
-  have h1 : sylowVec a K (Pi.single 11 1) = sylowVec a K 0 := by
-    rw [← sylowL_one_eq_sylowVec, h, sylowVec_zero_eq_one]
-  have h2 := congrFun ((bijOn_sylowVec hK).injOn (Set.mem_univ _) (Set.mem_univ _) h1) 11
-  simp at h2
 
 omit [Finite K] [CharP K F4.prime] in
 theorem centralZ_one_ne_one : centralZ K a 1 ≠ 1 := fun h =>

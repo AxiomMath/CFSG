@@ -2,10 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterGood
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.XFiveQuot
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterStructCatalog
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupEight
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5AutHS
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5SecOdd
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.NoAbelianNormal
+public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 
 public section
 
@@ -43,7 +45,7 @@ theorem exactShape_outerSection (h : HSOuterSetup G L t S z n v s) (hF : F v t) 
 theorem isKGroupCat_outerSection (h : HSOuterSetup G L t S z n v s) :
     CFSG.SectionRank.IsKGroupCat (OuterSection v) :=
   (Zassenhaus.isKGroupCat_of_kProper_aux h.setting.1.kProper
-    (centralizer_singleton_ne_top h.setting.1.simple h.setting.1.nonabelian
+    (asm_centralizer_ne_top h.setting.1.simple h.setting.1.nonabelian
       h.v_ne_one)).quotient _
 
 theorem oddCore_outerSection (h : HSOuterSetup G L t S z n v s) :

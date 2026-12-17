@@ -64,22 +64,6 @@ private theorem s16kRealizesRestrict {W : Type} [CommGroup W] {H : Subgroup (Mul
     rw [h1]
     exact hβe γ ((Subgroup.topEquiv (G := ↥I)) u) m hu' hm hβu
 
-private theorem s16kMapCentralizer {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (S : Subgroup X) :
-    (Subgroup.centralizer (S : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ((S.map e.toMonoidHom : Subgroup Y) : Set Y) := by
-  apply le_antisymm
-  · exact Subgroup.map_centralizer_le_centralizer_image (S : Set X) e.toMonoidHom
-  · intro y hy
-    rw [Subgroup.mem_map]
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro s hs
-    have h2 := hy (e s) (Subgroup.mem_map_of_mem _ hs)
-    apply e.injective
-    rw [map_mul, map_mul]
-    simpa using h2
-
 private noncomputable def s16kProdHom {Q : Type} [CommGroup Q] (A B : Subgroup Q) :
     ↥A × ↥B →* Q where
   toFun x := (x.1 : Q) * (x.2 : Q)
@@ -376,7 +360,7 @@ theorem s16k_pRank_mbar_le_two (h : S16gRowCtx D V₀ V L hV) {n : ℕ} (hn : n 
             Set (MulAut (↥Q₁ × ↥Q₂)))) := by
       have h := CFSG.SectionRank.pRank_le_map hp.one_lt (MulAut.congr e).symm.toMonoidHom
         (MulAut.congr e).symm.injective (Subgroup.centralizer (L' : Set (MulAut Q)))
-      rwa [s16kMapCentralizer (MulAut.congr e).symm L', hmap'] at h
+      rwa [map_centralizer_of_equiv (MulAut.congr e).symm L', hmap'] at h
     exact le_antisymm (hbound.trans hcent) (Nat.zero_le _)
   have hbound := s16k_pRank_le_of_normalizer (Q := Q) (L' := L') (N := N) hNnorm hp
   have hAutL' : CFSG.Open.pRank p (⊤ : Subgroup (MulAut ↥L')) ≤ 2 := by

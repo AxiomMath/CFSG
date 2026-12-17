@@ -78,9 +78,9 @@ theorem Ea_eq_secImage (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZData t u e Z
   apply le_antisymm
   · refine Ea_le (fun L hL hLc => ?_)
     obtain ⟨R', hR', hR'C, rfl⟩ := hL
-    have hR'X : R' ≤ X := le_rLayerSub_of_mem hR' hR'C
+    have hR'X : R' ≤ X := F7C.le_rLayerSub hR' hR'C
     obtain ⟨n, hn, hnc⟩ := exists_conj_cent_sec (Ω := Om R) (A := V)
-      (F7C.isPGroup_of_mem_RSet hR') hR'X hfX hf2 hLc
+      (Thm3Step.S5.isPGroup_two_of_mem_RSet hR') hR'X hfX hf2 hLc
     have hnC : (n : Y) ∈ Subgroup.centralizer (V : Set Y) :=
       F7C.rLayerSub_le_centralizer V n.2
     have hR'' : conjSub (n : Y) R' ∈ RSet (Om R) := Q3CL.Thompson.conjSub_mem_RSet hΩ hR' (n : Y)
@@ -111,7 +111,7 @@ theorem Ea_eq_secImage (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZData t u e Z
       unfold rLayerSub
       refine iSup₂_le fun R'' hR'' => iSup_le fun hC => ?_
       have hRV : R'' ≤ Subgroup.centralizer (V : Set Y) := hC.trans (Subgroup.centralizer_le (le_sup_left : V ≤ V ⊔ Subgroup.zpowers f))
-      have hRX : R'' ≤ X := le_rLayerSub_of_mem hR'' hRV
+      have hRX : R'' ≤ X := F7C.le_rLayerSub hR'' hRV
       intro r hr
       refine ⟨⟨r, hRX hr⟩, ?_, rfl⟩
       have hmem : secImage X R'' ∈ p23SecFamV R V := ⟨R'', hR'', hRV, rfl⟩

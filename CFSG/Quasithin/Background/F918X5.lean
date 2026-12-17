@@ -18,7 +18,7 @@ section Kernel
 variable {X : Type} [CommGroup X] [Finite X] {Mb Tb Lb : Subgroup (MulAut X)} {Vb : Subgroup X}
 
 @[expose] noncomputable def rho (hZ : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) : ↥Lb →* MulAut ↥Vb :=
-  resHomOn Vb (z35_le_stabSub hZ hML)
+  resHomOn Vb (n7_Lb_le_stabSub hZ hML)
 
 theorem rho_apply (hZ : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) (l : ↥Lb) (v : ↥Vb) :
     ((rho hZ hML l v : ↥Vb) : X) = (l : MulAut X) v := rfl
@@ -81,13 +81,13 @@ theorem conj_inv_central (hZ : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) {s : MulAut X} (
 
 theorem rho_mem_autSub (hZ : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) (l : ↥Lb) :
     rho hZ hML l ∈ autSub Lb Vb := by
-  rw [autSub_eq_range_resHomOn (z35_le_stabSub hZ hML)]
+  rw [autSub_eq_range_resHomOn (n7_Lb_le_stabSub hZ hML)]
   exact ⟨l, rfl⟩
 
 theorem exists_rho_eq (hZ : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) {φ : MulAut ↥Vb}
     (h : φ ∈ autSub Lb Vb) : ∃ g : ↥Lb, rho hZ hML g = φ := by
-  have h' : φ ∈ (resHomOn Vb (z35_le_stabSub hZ hML)).range := by
-    rwa [← autSub_eq_range_resHomOn (z35_le_stabSub hZ hML)]
+  have h' : φ ∈ (resHomOn Vb (n7_Lb_le_stabSub hZ hML)).range := by
+    rwa [← autSub_eq_range_resHomOn (n7_Lb_le_stabSub hZ hML)]
   exact h'
 
 @[expose] noncomputable def rho' (hZ : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) :
@@ -134,12 +134,12 @@ theorem isQuasisimple_autSub_Lb (hZ : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) :
 
 theorem isIrrSec_autSub_Lb (hZ : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) :
     XMod.IsIrrSec ↥(autSub Lb Vb) (⊥ : Subgroup ↥Vb) ⊤ := by
-  have hLs := z35_le_stabSub hZ hML
+  have hLs := n7_Lb_le_stabSub hZ hML
   have hirr : XMod.IsIrr ↥Lb Vb := hML ▸ hZ.irr
   obtain ⟨-, hlt, hJ⟩ := hirr
   refine ⟨?_, fun J hJinv _ _ => ?_⟩
-  · obtain ⟨u, hu, hu1⟩ := IsConcreteLE.exists_of_lt hlt
-    refine IsConcreteLE.lt_iff_le_and_exists.mpr ⟨bot_le, ⟨u, hu⟩, trivial, fun h1 => hu1 ?_⟩
+  · obtain ⟨u, hu, hu1⟩ := exists_mem_notMem_of_lt hlt
+    refine lt_iff_le_and_exists_mem_notMem.mpr ⟨bot_le, ⟨u, hu⟩, trivial, fun h1 => hu1 ?_⟩
     rw [Subgroup.mem_bot] at h1 ⊢
     exact congrArg Subtype.val h1
   · have hinv : XMod.IsInv ↥Lb (J.map Vb.subtype) := by
@@ -162,7 +162,7 @@ theorem ker_rho_odd (hZ : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) :
   have hirr := isIrrSec_autSub_Lb hZ hML
   have hodd : Odd (Nat.card ↥(XMod.eqvAut ↥(autSub Lb Vb) ↥Vb)) :=
     InternalSec.odd_card_eqvAut_of_irr hexp hirr
-      (InternalSec.exists_noncomm_of_isQuasisimple hq)
+      (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
   intro z hz
   by_contra hev
   have h2dvd : 2 ∣ orderOf z := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hev)

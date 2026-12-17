@@ -39,12 +39,12 @@ theorem commT_of_commute_valG {y : G} {T : Table} {a : Multiplicative (ZMod 2)} 
   have h2 := jH_injective e₀ h
   have h3 : kapM ((a, σ) * wordVal w) = kapM (wordVal w * (a, σ)) := by rw [h2]
   rw [map_mul, map_mul] at h3
-  exact (tblEq_iff_eq (Rep.compT hT (rep_tblW w)) (Rep.compT (rep_tblW w) hT)).2 h3
+  exact (KS.Tbl.tblEq_iff_eq (Rep.compT hT (rep_tblW w)) (Rep.compT (rep_tblW w) hT)).2 h3
 
 theorem eq_valG_of_tblEq {y : G} {T : Table} {a : Multiplicative (ZMod 2)} {σ : G12}
     (hy : y = jH e₀ (a, σ)) (hT : Rep 14 T (kapP (a, (σ : Equiv.Perm (Fin 12)))))
     {w : List (Fin 5 × Bool)} (h : tblEq 14 T (tblW w) = true) : y = valG e₀ w := by
-  have h5 := (tblEq_iff_eq hT (rep_tblW w)).1 h
+  have h5 := (KS.Tbl.tblEq_iff_eq hT (rep_tblW w)).1 h
   have h6 : (a, σ) = wordVal w := kapM_injective h5
   rw [hy, h6]
   rfl

@@ -101,7 +101,7 @@ theorem commutator_comap_specialBlock_eq (h : UnitaryFieldData ℓ f K)
   have hperfSB : ⁅specialBlock (idForm h n) x (a : K[X]), specialBlock (idForm h n) x (a : K[X])⁆ =
       specialBlock (idForm h n) x (a : K[X]) := by
     have := ((specialBlockFacts_of_good H hq2 a hgood).quasisimple hgood.1).1
-    exact CFSG.GroupTheory.commutator_eq_self_of_isPerfect_subgroup
+    exact Subgroup.commutator_eq_self
   apply Subgroup.map_injective (toLinSU_injective (h := h) (n := n))
   rw [Subgroup.map_commutator, Subgroup.map_comap_eq_self hSBle, hperfSB]
 

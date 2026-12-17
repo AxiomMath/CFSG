@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,15 +13,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K]
 
-private theorem J₁_mul_self : (J₁ : Matrix (Fin 2) (Fin 2) K) * J₁ = -1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [J₁]
-
-theorem kron_neg_one_neg_one : kron (-1 : Matrix (Fin 2) (Fin 2) K) (-1) = 1 := by
-  rw [← kron_one_one]
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;> simp [kron]
-
 theorem u2_mul_w0_conj (h2 : (2 : K) ≠ 0) :
     ∃ g : StatedProj (StatedSp 2 K), g⁻¹ * (u2 K * w0 K) * g = u1 K := by
   set T : StatedSp 2 K := T2 K * diagSL K J₁SL with hT
@@ -31,7 +23,7 @@ theorem u2_mul_w0_conj (h2 : (2 : K) ≠ 0) :
     rfl
   have hTT : ((T : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
       ((T : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) = 1 := by
-    rw [hTm, kron_mul, J₁_mul_self, kron_neg_one_neg_one]
+    rw [hTm, kron_mul, J₁_mul_J₁_eq, kron_neg_one_neg_one]
   have h1 : ((T : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) ≠ 1 := by
     rw [hTm]
     intro h
@@ -68,11 +60,11 @@ theorem exists_sl2_component_P [Finite K] (hodd : Odd (Nat.card K))
     ∃ N : Subgroup (StatedProj (StatedSp 2 K)), N ≤ centralizer {t * w} ∧
       CFSG.IsPComponent 2 (N.subgroupOf (centralizer {t * w})) ∧ t * w ∈ N ∧
       Nonempty (↥N ≃* Matrix.SpecialLinearGroup (Fin 2) K) := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨φ, hφ⟩ := exists_model_conj hodd ht
   have hM' := isPComponent_map_subgroupOf 2 φ hMt hM
   have hMX' := Subgroup.map_mono (f := φ.toMonoidHom) hMt
-  rw [map_centralizer_singleton] at hM' hMX'
+  rw [map_centralizer_singleton_eq] at hM' hMX'
   have hw' : φ w ∈ M.map φ.toMonoidHom := mem_map_of_mem _ hwM
   have hwo' : orderOf (φ w) = 2 := by rw [MulEquiv.orderOf_eq, hw]
   rcases hφ with h | h <;> rw [h] at hM' hMX'
@@ -93,7 +85,7 @@ theorem exists_sl2_component_P [Finite K] (hodd : Odd (Nat.card K))
     have hE1 := isPComponent_map_subgroupOf 2 ψ.symm (E1_le_centralizer_u1 h2)
       (isPComponent_E1 h2 h4)
     have hE1X := Subgroup.map_mono (f := ψ.symm.toMonoidHom) (E1_le_centralizer_u1 h2)
-    rw [map_centralizer_singleton, hψs] at hE1 hE1X
+    rw [map_centralizer_singleton_eq, hψs] at hE1 hE1X
     refine ⟨(E1 K).map ψ.symm.toMonoidHom, hE1X, hE1, ?_, ?_⟩
     · rw [← hψs]
       exact mem_map_of_mem _ u1_mem_E1
@@ -144,7 +136,7 @@ theorem cfSp4Prod :
     ⟨p, f, hp, hp.odd_of_ne_two hp2, hf, hK⟩
   have hM' := isPComponent_map_subgroupOf 2 e hMt hM
   have hMX' := Subgroup.map_mono (f := e.toMonoidHom) hMt
-  rw [map_centralizer_singleton] at hM' hMX'
+  rw [map_centralizer_singleton_eq] at hM' hMX'
   have hwt' : e w ≠ e t := fun h => hwt (e.injective h)
   obtain ⟨N, hNt, hN, htwN, ⟨eN⟩⟩ := exists_sl2_component_P hodd hpp
     (by rw [MulEquiv.orderOf_eq, ht]) (by rw [MulEquiv.orderOf_eq, hw]) hwt' hMX' hM'
@@ -152,8 +144,8 @@ theorem cfSp4Prod :
   have hs : e.symm (e t * e w) = t * w := by rw [← map_mul, MulEquiv.symm_apply_apply]
   have hN' := isPComponent_map_subgroupOf 2 e.symm hNt hN
   have hNX' := Subgroup.map_mono (f := e.symm.toMonoidHom) hNt
-  rw [map_centralizer_singleton, hs] at hN' hNX'
-  have h2 := two_ne_zero_of_odd_card hodd
+  rw [map_centralizer_singleton_eq, hs] at hN' hNX'
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hchar : ringChar K ≠ 2 := by
     intro h
     apply h2

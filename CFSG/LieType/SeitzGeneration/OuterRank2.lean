@@ -2,6 +2,10 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OrthThree
 public import CFSG.LieType.SeitzGeneration.RegimesOuterNarrow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -97,14 +101,6 @@ section Scope
 
 variable {P : Type*} [Group P] {p : ℕ}
 
-theorem finite_mulAut [Finite P] : Finite (MulAut P) :=
-  Finite.of_injective (fun α : MulAut P => (α : P → P)) fun _ _ h => MulEquiv.ext (congrFun h)
-
-theorem mulAut_mul_conj_mul_inv (φ : MulAut P) (x : P) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
-
 theorem mem_range_conj_of_pow_mem {f : MulAut P} (hp : p.Prime) (hf : f ^ p = 1) {l : ℤ}
     (hl : ¬ (p : ℤ) ∣ l) (h : f ^ l ∈ (MulAut.conj : P →* MulAut P).range) :
     f ∈ (MulAut.conj : P →* MulAut P).range := by
@@ -128,7 +124,7 @@ theorem NarrowScope.false_of_fixed_pair [Finite P] (hp : p.Prime)
     (hfα : f α = α) (hfβ : f β = β) : False := by
   rcases hs.2 with h1 | h2
   · exact false_of_two_independent hp h1 hcomm hα hβ hind
-  · have := finite_mulAut (P := P)
+  · have := finite_mulAut_82 (G := P)
     set X : Subgroup (MulAut P) := (MulAut.conj : P →* MulAut P).range ⊔ E with hX
     have hαX : MulAut.conj α ∈ X := Subgroup.mem_sup_left ⟨α, rfl⟩
     have hβX : MulAut.conj β ∈ X := Subgroup.mem_sup_left ⟨β, rfl⟩
@@ -137,7 +133,7 @@ theorem NarrowScope.false_of_fixed_pair [Finite P] (hp : p.Prime)
     let e₂ : X := ⟨MulAut.conj β, hβX⟩
     let e₃ : X := ⟨f, hfX⟩
     have hcf : ∀ x : P, f x = x → Commute (MulAut.conj x) f := fun x hx => by
-      have := mulAut_mul_conj_mul_inv f x
+      have := Fischer.mul_conj_mul_inv f x
       rw [hx] at this
       exact ((mul_inv_eq_iff_eq_mul.mp this).symm : MulAut.conj x * f = f * MulAut.conj x)
     refine false_of_three_independent (e₁ := e₁) (e₂ := e₂) (e₃ := e₃) hp h2 ?_ ?_ ?_ ?_ ?_ ?_ ?_

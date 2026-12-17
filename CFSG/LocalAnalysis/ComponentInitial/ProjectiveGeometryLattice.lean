@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.RingTheory.Length
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -18,16 +19,6 @@ abbrev Point (n : ℕ) (K : Type*) [Field K] : Type _ :=
 
 abbrev Hyperplane (n : ℕ) (K : Type*) [Field K] : Type _ :=
   {H : Submodule K (Fin n → K) // finrank K H = n - 1}
-
-theorem exists_eq_span_singleton {L : Submodule K (Fin n → K)} (hL : finrank K L = 1) :
-    ∃ v : Fin n → K, v ≠ 0 ∧ L = K ∙ v := by
-  have hL0 : L ≠ ⊥ := fun h => by
-    rw [h, finrank_bot] at hL
-    exact zero_ne_one hL
-  obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hL0
-  refine ⟨v, hv0, (Submodule.eq_of_le_of_finrank_eq
-    ((Submodule.span_singleton_le_iff_mem _ _).mpr hv) ?_).symm⟩
-  rw [finrank_span_singleton hv0, hL]
 
 theorem eq_of_le_of_finrank_eq_one {L L' : Submodule K (Fin n → K)} (hL : finrank K L = 1)
     (hL' : finrank K L' = 1) (h : L ≤ L') : L = L' :=
@@ -63,7 +54,7 @@ theorem exists_hyperplane_of_notMem {W : Submodule K (Fin n → K)} {v : Fin n �
 theorem le_iff_forall_hyperplane {W L : Submodule K (Fin n → K)} (hL : finrank K L = 1) :
     L ≤ W ↔ ∀ H : Submodule K (Fin n → K), finrank K H = n - 1 → W ≤ H → L ≤ H := by
   refine ⟨fun h H _ hWH => h.trans hWH, fun h => ?_⟩
-  obtain ⟨v, -, rfl⟩ := exists_eq_span_singleton hL
+  obtain ⟨v, -, rfl⟩ := exists_eq_span_of_finrank_eq_one hL
   rw [Submodule.span_singleton_le_iff_mem]
   by_contra hv
   obtain ⟨H, hH, hWH, hvH⟩ := exists_hyperplane_of_notMem hv
@@ -199,3 +190,26 @@ theorem incidence_lattice (f : Point n K ≃ Point n K) (h : Hyperplane n K ≃ 
 end ProjectiveGeometry
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Quasithin.RonanF13
+
+public theorem ringEquiv_eq_frobenius {F : Type*} [Field F] [Finite F] [CharP F 2] (φ : F ≃+* F) :
+    ∃ k : ℕ, ∀ c : F, φ c = c ^ 2 ^ k := by
+  classical
+  let : Algebra (ZMod 2) F := ZMod.algebra _ _
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : FiniteDimensional (ZMod 2) F := Module.Finite.of_finite
+  let φa : F ≃ₐ[ZMod 2] F := AlgEquiv.ofCommutes (e := φ) (fun x => by
+    have := RingHom.ext_zmod ((φ : F →+* F).comp (algebraMap (ZMod 2) F)) (algebraMap (ZMod 2) F)
+    exact DFunLike.congr_fun this x)
+  obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod 2) F).2 φa
+  refine ⟨n.1, fun c => ?_⟩
+  have h1 : (FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) F ^ n.1) c = φa c := by
+    rw [← hn]
+  have h2 : φ c = φa c := rfl
+  rw [h2, ← h1, AlgEquiv.coe_pow, FiniteField.coe_frobeniusAlgEquivOfAlgebraic_iterate]
+  simp
+
+end CFSG.Quasithin.RonanF13

@@ -5,6 +5,8 @@ public import CFSG.LargeExtraspecial.DWModelMat
 public import CFSG.LargeExtraspecial.S45QLin
 public import CFSG.LargeExtraspecial.GLRCent
 public import CFSG.LargeExtraspecial.OfFStar
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,9 +27,6 @@ theorem coe_tZero :
     ((tZero m : SL(m + 1 + 1, ZMod 2)) : Matrix (Fin (m + 1 + 1)) (Fin (m + 1 + 1)) (ZMod 2)) =
       affMat (Pi.single 0 1) 1 :=
   coe_cornerTransvection_eq_affMat (m := m + 1) (by omega)
-
-theorem vec_add_self_zmod_two {k : ℕ} (v : Fin k → ZMod 2) : v + v = 0 :=
-  funext fun i => CharTwo.add_self_eq_zero (v i)
 
 theorem exists_affMat_of_mem (c : centralizer ({tZero m} : Set SL(m + 1 + 1, ZMod 2))) :
     ∃ w g, cmat c = affMat w g ∧ g *ᵥ Pi.single 0 1 = Pi.single 0 1 := by
@@ -162,7 +161,7 @@ theorem isPGroup_ker_leviHom : IsPGroup 2 (leviHom (m := m)).ker := by
   have h2 : affMat w g ^ 2 = affMat (w + g *ᵥ w) 1 := by rw [sq, affMat_mul, hgg]
   have h4 : cmat ((x : centralizer ({tZero m} : Set _)) ^ 2 ^ 2) = 1 := by
     rw [cmat_pow, hc, show 2 ^ 2 = 2 * 2 by norm_num, pow_mul, h2, sq, affMat_mul, one_mulVec,
-      one_mul, vec_add_self_zmod_two, affMat_zero_one]
+      one_mul, inv_add_self_fin, affMat_zero_one]
   exact Subtype.ext (cmat_injective (by rw [Subgroup.coe_pow, h4]; rfl))
 
 theorem conclusion_tZero : Conclusion (SL(8 + 1 + 1, ZMod 2)) (tZero 8) := by

@@ -13,20 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_centerOf_eq (Q : Subgroup G) :
-    Nat.card ↥(centerOf Q) = Nat.card ↥(Subgroup.center ↥Q) := by
-  have h : (Subgroup.center ↥Q).map Q.subtype = centerOf Q := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      refine ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
-      exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨h, hh⟩)
-    · rintro ⟨hxQ, hxC⟩
-      refine ⟨⟨x, hxQ⟩, Subgroup.mem_center_iff.mpr fun h => Subtype.ext ?_, rfl⟩
-      exact Subgroup.mem_centralizer_iff.mp hxC h h.2
-  rw [← h, Subgroup.card_map_of_injective Q.subtype_injective]
-
 theorem le_centralizer_of_isL2Quot {L Z : Subgroup G} {n f : ℕ} (hn : 2 ≤ n) (hfn : f < 2 * n)
     (hL : IsL2Quot n (oTwoQuot ↥L)) (hZ : Nat.card Z = 2 ^ f)
     (hLZ : L ≤ Subgroup.normalizer (Z : Set G))
@@ -216,7 +202,7 @@ theorem stmt5_2_6_orient_holds : Stmt5_2_6_orient := by
       L1 ≤ Subgroup.normalizer (Q : Set G) →
       L1 ≤ Subgroup.centralizer (centerOf Q : Set G) := by
     intro Q n f hn hfn hq hZ hOQ hLQ
-    refine le_centralizer_of_isL2Quot hn hfn hq (by rw [card_centerOf_eq, hZ])
+    refine le_centralizer_of_isL2Quot hn hfn hq (by rw [l32n_card_centerOf, hZ])
       (hLQ.trans (A4.normalizer_le_normalizer_centerOf Q)) fun o ho => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro c hc

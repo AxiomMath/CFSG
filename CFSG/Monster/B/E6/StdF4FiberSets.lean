@@ -16,10 +16,6 @@ open CFSG.LieType.Chevalley.C2E6Overlap (K)
 open CFSG.Monster.B.Classical
 open scoped Pointwise
 
-theorem stdLevi_le_stdGroup' :
-    stdLevi firstJ ≤ stdGroup :=
-  (stdLevi_le_nativeParabolic two_mem_firstJ).trans (nativeParabolic_le_stdGroup firstJ)
-
 theorem leviStar_le_parStar :
     leviStar ≤ parStar firstJ := fun _ hγ =>
   stdLevi_le_nativeParabolic two_mem_firstJ hγ
@@ -28,7 +24,7 @@ theorem leviProj_betaPar
     (b : betaGroup) (p : nativeParabolic firstJ) :
     ((leviProj two_mem_firstJ (betaPar b p) : stdLevi firstJ) : ModGL Tag.E6 K) =
       (((b : MulAut stdGroup) ⟨(leviProj two_mem_firstJ p : ModGL Tag.E6 K),
-        stdLevi_le_stdGroup' (leviProj two_mem_firstJ p).2⟩ : stdGroup) : ModGL Tag.E6 K) := by
+        CFSG.Monster.B.E6.StdF4.stdLevi_firstJ_le_stdGroup (leviProj two_mem_firstJ p).2⟩ : stdGroup) : ModGL Tag.E6 K) := by
   rcases mem_betaGroup_iff.mp b.2 with h | h
   · have e : betaPar b p = p := Subtype.ext (by simp [h])
     rw [e, h]
@@ -41,7 +37,7 @@ theorem leviProj_betaPar
 @[expose] def piStar :
     parStar firstJ →* leviStar where
   toFun γ := ⟨⟨⟨(leviProj two_mem_firstJ (parLeft γ) : ModGL Tag.E6 K),
-    stdLevi_le_stdGroup' (leviProj two_mem_firstJ (parLeft γ)).2⟩, γ.1.right⟩,
+    CFSG.Monster.B.E6.StdF4.stdLevi_firstJ_le_stdGroup (leviProj two_mem_firstJ (parLeft γ)).2⟩, γ.1.right⟩,
     (leviProj two_mem_firstJ (parLeft γ)).2⟩
   map_one' := by
     refine Subtype.ext (SemidirectProduct.ext (Subtype.ext ?_) rfl)
@@ -53,7 +49,7 @@ theorem leviProj_betaPar
     change ((leviProj two_mem_firstJ (parLeft (γ * γ')) : stdLevi firstJ) : ModGL Tag.E6 K) =
       (leviProj two_mem_firstJ (parLeft γ) : ModGL Tag.E6 K) *
         (((γ.1.right : MulAut stdGroup) ⟨(leviProj two_mem_firstJ (parLeft γ') : ModGL Tag.E6 K),
-          stdLevi_le_stdGroup' (leviProj two_mem_firstJ (parLeft γ')).2⟩ : stdGroup) :
+          CFSG.Monster.B.E6.StdF4.stdLevi_firstJ_le_stdGroup (leviProj two_mem_firstJ (parLeft γ')).2⟩ : stdGroup) :
             ModGL Tag.E6 K)
     rw [parStar_left_mul, map_mul, Subgroup.coe_mul, leviProj_betaPar]
 
@@ -111,7 +107,7 @@ theorem exists_mul_of_mem_parIStar
     rw [← coe_nativeParabolic_eq_mul (fibIF_subset d)]
     exact hδ
   obtain ⟨q, hq, l, hl, e⟩ := hδ'
-  have hqG : q ∈ stdGroup := stdRadical_le_stdGroup' hq
+  have hqG : q ∈ stdGroup := FieldInvF4.stdRadical_firstJ_le_stdGroup hq
   have hlG : l ∈ stdGroup := fibLevi_le_stdGroup d hl
   refine ⟨SemidirectProduct.inl ⟨q, hqG⟩, mem_radStar.2 ⟨hq, rfl⟩,
     ⟨⟨l, hlG⟩, δ.right⟩, hl, SemidirectProduct.ext ?_ ?_⟩

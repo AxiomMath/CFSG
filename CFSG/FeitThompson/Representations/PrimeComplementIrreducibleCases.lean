@@ -218,12 +218,6 @@ theorem exists_primeTIres_eq_or_indClassFun_mem_Irr (h : IsPrimeCyclicTIHyp K W�
   · exact Or.inr (h.indClassFun_mem_Irr_of_not_le_inertiaGroup hq hθ hinv)
 
 omit [K.Normal] in
-theorem indClassFun_primeTIres_eq_primeTIrow [Fintype ↑(Irr ↥W₁)]
-    (h : IsPrimeCyclicTIHyp K W₁ W₂) (hσ : IsCyclicTIIsometry (W₁ ⊔ W₂) W₁ W₂ σ) (j : Irr ↥W₂) :
-    indClassFun K (h.primeTIres σ j) = h.primeTIrow σ j :=
-  h.indClassFun_primeTIres hσ j
-
-omit [K.Normal] in
 theorem indClassFun_primeTIres_notMem_Irr (h : IsPrimeCyclicTIHyp K W₁ W₂)
     (hσ : IsCyclicTIIsometry (W₁ ⊔ W₂) W₁ W₂ σ) (hq : (Nat.card ↥W₁).Prime) (j : Irr ↥W₂) :
     indClassFun K (h.primeTIres σ j) ∉ Irr L := by

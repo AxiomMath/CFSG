@@ -4,16 +4,13 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzScopeProofDefs
 public import CFSG.LieType.SeitzGeneration.UnitaryHeisCoreMain
 public import CFSG.LieType.SeitzGeneration.UnitaryToralNine
 public import CFSG.LieType.SeitzGeneration.ClassicalAssembly
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec19.SeitzScopeProof
 
 open CFSG.LieType.SeitzGeneration CFSG.AGLEmbeddingD2 TauCeti
-
-theorem three_le_card_of_valid_twistedA_two {q : PrimePower}
-    (hv : (LieTypeIndex.twistedA 2 q).Valid) : 3 ≤ q.card :=
-  ((LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1).2 rfl
 
 theorem seitzThreeLThreePiInner :
     SeitzPlanes fun d p E => InnerPlane d p E ∧ p = 3 ∧ IsLThreePiIndex d.1 := by

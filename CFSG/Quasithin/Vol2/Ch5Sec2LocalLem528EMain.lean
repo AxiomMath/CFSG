@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528ECfg
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528EBlock
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528ESp4
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528EKG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -78,13 +81,6 @@ theorem map_subgroupOf_eq_modO2Image {H Kh K : Subgroup G} (hKKh : K ≤ Kh) (hK
     refine ⟨⟨k, hKKh hk⟩, hk, Subtype.ext ?_⟩
     rw [hρ, ← hkx]
     rfl
-
-theorem perfectCore_subgroupOf [Finite G] {P L : Subgroup G} (hPL : P ≤ L) :
-    (perfectCore P).subgroupOf L = perfectCore (P.subgroupOf L) := by
-  have hcore : (perfectCore (P.subgroupOf L)).map L.subtype = perfectCore P := by
-    rw [CFSG.Quasithin.map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hPL]
-  rw [← hcore]
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
 
 theorem exists_sl3Data (hSL : FactSL3SmallModule) [Finite G] {Y R : Subgroup G}
     [(R.subgroupOf Y).Normal] {m : ℕ} (hm : 2 ≤ m) (hRY : R ≤ Y) (hR2 : IsPGroup 2 R)
@@ -193,7 +189,7 @@ theorem stmt5_2_8_U4_SL3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForS
     rw [inf_eq_left.mpr le_sup_left] at h1
     have h2 : Nat.card ↥(Q ⊔ Subgroup.zpowers t) ≤ 2 * Nat.card Q := by
       rw [sup_comm]
-      refine (card_sup_le_mul_of_normalizes ((Subgroup.zpowers_le).mpr htN)).trans ?_
+      refine (v_card_sup_le ((Subgroup.zpowers_le).mpr htN)).trans ?_
       rw [Nat.card_zpowers, ht2]
     have hpos : 0 < Nat.card Q := Nat.card_pos
     by_contra hgt
@@ -304,13 +300,13 @@ theorem stmt5_2_8_U4_SL3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForS
   have hφρ : ∀ y : ↥Kh, c₀.φ y = ε (ρ y) := fun y => by rw [hc₀φ]; rfl
   set P' := (P.subgroupOf (modO2Image H' Kh)).map ε.toMonoidHom with hP'
   have hP'max : CFSG.Quasithin.IsMaxParabolic2 ⊤ P' :=
-    Vol2Native.A312L.isMaxParabolic2_top_map_equiv ε (isMaxParabolic2_top_subgroupOf hP)
+    Vol2Native.A312L.isMaxParabolic2_top_map_equiv ε (L3312.isMaxParabolic2_subgroupOf hP)
   have himg₀ : c₀.img K = perfectCore P' := by
     have h1 : c₀.img K = ((K.subgroupOf Kh).map ρ).map ε.toMonoidHom := by
       rw [SL3E.SL3Data.img, Subgroup.map_map]
       congr 1
       exact MonoidHom.ext fun y => hφρ y
-    rw [h1, map_subgroupOf_eq_modO2Image hlt.le hKhH' ρ hρv, hBP, perfectCore_subgroupOf hP.1.1,
+    rw [h1, map_subgroupOf_eq_modO2Image hlt.le hKhH' ρ hρv, hBP, LocalAnalysis.UniquenessCase.PartTwo.s16c1_subgroupOf_perfectCore hP.1.1,
       CFSG.Quasithin.map_perfectCore]
   have hkerψ : Nat.card c₀.ψ.ker ≤ 2 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup c₀.ψ.ker
@@ -326,7 +322,7 @@ theorem stmt5_2_8_U4_SL3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForS
       by_contra hz1
       exact hcon ⟨z, hz, hz1⟩
     have h1 := Subgroup.card_le_of_le hle
-    rw [SL3E.card_subgroupOf_eq, inf_eq_left.mpr (hZR₀.trans inf_le_right), hZq] at h1
+    rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr (hZR₀.trans inf_le_right), hZq] at h1
     omega
   have hz₀K : ∀ k ∈ K, k * (z₀ : G) * k⁻¹ = z₀ := fun k hk => by
     have h1 := Subgroup.mem_centralizer_iff.mp (hcent hk) z₀ hz₀Z
@@ -397,13 +393,13 @@ theorem stmt5_2_8_U4_SL3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForS
     have h2 : 2 ^ a * (T ⊓ K).relIndex K = 2 ^ (6 * m) * oSL2 m := by
       rw [mul_comm, h1, hcardK, hQcard]
       ring
-    obtain ⟨rfl, -⟩ := CFSG.Quasithin.Ch1Four.two_pow_mul_odd_inj hodd (odd_oSL2 (by omega)) h2
+    obtain ⟨rfl, -⟩ := two_pow_mul_odd_eq hodd (odd_oSL2 (by omega)) h2
     rw [ha, ← pow_mul, mul_comm]
   have hSKh : T ⊓ K ≤ Kh := inf_le_right.trans hlt.le
   have hSL : T ⊓ K ≤ L := by
     rw [← hSL2, hSL1]
     exact inf_le_right
-  have hQS : Q ≤ T ⊓ K := CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf hSyl
+  have hQS : Q ≤ T ⊓ K := F53Push.pCoreOf_le_of_sylow hSyl
   have hRS : R ≤ T ⊓ K := hRQ.trans hQS
   obtain ⟨g₂, hg₂⟩ := c₁.exists_conj_img_eq_unitriangular hSKh hS2 (by
     rw [inf_eq_right.mpr hRS, hcardR, hcardS, hF]
@@ -420,7 +416,7 @@ theorem stmt5_2_8_U4_SL3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForS
       (sup_le (le_normalizer_pCoreOf 2 L)
         (h.T_le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 L)))
       (pCoreOf_isPGroup 2 L)).trans ?_
-    exact CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf (h.isSylowTwoOf le_sup_right)
+    exact F53Push.pCoreOf_le_of_sylow (h.isSylowTwoOf le_sup_right)
   have hUS : U ≤ T ⊓ K := by
     rw [hSL2.symm.trans hSL1]
     exact le_inf (hUQL.trans hQLT) (hUQL.trans (pCoreOf_le 2 L))
@@ -430,13 +426,13 @@ theorem stmt5_2_8_U4_SL3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForS
     rw [← hUdef, hU] at h1
     exact not_lt_bot h1
   have hTU : T ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_commutator_of (h.T_le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 L))
+    A5.le_normalizer_commutator (h.T_le_normalizer.trans (normalizer_le_normalizer_pCoreOf 2 L))
       h.T_le_normalizer
   have hNUL : Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer (L : Set G) := by
     have hloc : IsTwoLocal (Subgroup.normalizer (U : Set G)) :=
       ⟨U, hUne, (pCoreOf_isPGroup 2 L).to_le hUQL, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
-    have hLT : L ⊔ T ≤ M' := (sup_le (Omega4.le_normalizer_blockU L) hTU).trans hle
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
+    have hLT : L ⊔ T ≤ M' := (sup_le (C1GN.le_normalizer_blockU' L) hTU).trans hle
     have hU := lemma_1_2_7_three h.qtke h.simple h.nonabelian h37 h38 h39 h.sylow h.maximal
     have h1 := hU.2 M' ⟨hM', hLT⟩
     have h2 := hU.2 M ⟨h.maxTwoLocal, h.sup_le_M⟩
@@ -445,7 +441,7 @@ theorem stmt5_2_8_U4_SL3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForS
     rw [hF]
     exact Omega4.card_blockU_ge hLb
   refine c₃.false_of_fixed hK4 (hUS.trans hSKh) (fun a ha => Omega4.blockU_mul_self hS₁ ha)
-    (fun a ha b hb => Omega4.blockU_comm hS₁ ha hb) hUcard hUS hSKh hg₂ hRS hSL hR2 hNUL ?_
+    (fun a ha b hb => AppC.blockU_comm_blockU hS₁ ha hb) hUcard hUS hSKh hg₂ hRS hSL hR2 hNUL ?_
   intro y hy hyq
   rw [hF] at hyq
   exact Omega4.exists_fixed_of_pow (by omega) hLb hy hyq

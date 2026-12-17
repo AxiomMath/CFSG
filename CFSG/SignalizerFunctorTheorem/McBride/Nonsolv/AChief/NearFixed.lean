@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.NearModels.Main
 public import CFSG.SignalizerFunctorTheorem.Inheritance.TransportA.NearPSolvable
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.UnitaryOuterSmall
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,19 +52,19 @@ theorem signalizerFixedSubgroup_ne_bot_of_model
   rw [← Subgroup.nontrivial_iff_ne_bot]
   rcases hX with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨n, rfl, ⟨e⟩⟩ | ⟨⟨e⟩⟩
   · obtain ⟨φ⟩ := psl2_fixedSubgroup_mulEquiv 2 hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     have := nontrivial_psl2 (ZMod 2)
     exact ((fixedSubgroupCongr e f).trans φ).symm.injective.nontrivial
   · obtain ⟨φ⟩ := psl2_fixedSubgroup_mulEquiv 3 hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     have := nontrivial_psl2 (ZMod 3)
     exact ((fixedSubgroupCongr e f).trans φ).symm.injective.nontrivial
   · obtain ⟨φ⟩ := sz_fixedSubgroup_mulEquiv n hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     have := nontrivial_sz_zero
     exact ((fixedSubgroupCongr e f).trans φ).symm.injective.nontrivial
   · obtain ⟨φ⟩ := psu3_fixedSubgroup_mulEquiv hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     have := nontrivial_psu3_two_one
     exact ((fixedSubgroupCongr e f).trans φ).symm.injective.nontrivial
 

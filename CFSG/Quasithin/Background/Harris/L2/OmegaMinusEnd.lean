@@ -60,7 +60,7 @@ theorem endIsField_of_card [Finite V] (hL : IsIrr L ⊤) (φ : ↥L ≃* SL(2, F
   have : Fintype (GaloisField 2 a) := Fintype.ofFinite _
   obtain ⟨r⟩ : Nonempty (GaloisField 2 e ≃+* GaloisField 2 a) :=
     ⟨FiniteField.ringEquivOfCardEq (by simpa only [Nat.card_eq_fintype_card] using hcard)⟩
-  refine ⟨E.trans (AlgEquiv.ofRingEquiv (f := r) fun x => ?_)⟩
+  refine ⟨E.trans (AlgEquiv.ofCommutes (e := r) fun x => ?_)⟩
   exact congrFun (congrArg DFunLike.coe
     (RingHom.ext_zmod (r.toRingHom.comp (algebraMap (ZMod 2) (GaloisField 2 e)))
       (algebraMap (ZMod 2) (GaloisField 2 a)))) x

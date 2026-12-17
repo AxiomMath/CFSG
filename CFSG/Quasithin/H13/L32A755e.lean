@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A753c
 public import CFSG.Quasithin.H13.L32A753f
 public import CFSG.Quasithin.H13.L32A755c
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -41,7 +42,7 @@ variable {G : Type} [Group G] [Finite G] {T L V K : Subgroup G}
 theorem l1_le (C : Ctx753 T L V K) : l1 T L V ≤ K := by
   rw [← C.kz_eq]
   refine oTwoUpper_mono ?_
-  rw [normalizer_eq_centralizer_of_card_two C.card_V1]
+  rw [CFSG.normalizer_eq_centralizer_of_card_two C.card_V1]
   exact inf_le_right
 
 theorem U_le_normalizer (C : Ctx753 T L V K) :

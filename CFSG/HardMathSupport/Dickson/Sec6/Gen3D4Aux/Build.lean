@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Gen3D4Aux.Real
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,11 +20,6 @@ variable {X C : Type} [Group X] [Group C] (ρ : X →* MulAut C) (ψ : C →* GL
 
 variable {ρ ψ φ}
 
-theorem mulAut_mul_conj_eq (α : MulAut C) (h : C) :
-    α * MulAut.conj h = MulAut.conj (α h) * α := by
-  refine MulEquiv.ext fun c => ?_
-  simp [MulAut.conj_apply]
-
 theorem psi_phi_pow (hφψ : ∀ g, (ψ (φ g) : Matrix (Fin 8) (Fin 8) GF64) =
     (ψ g : Matrix (Fin 8) (Fin 8) GF64).map frobF) (n : ℕ) (h : C) :
     (ψ ((φ ^ n) h) : Matrix (Fin 8) (Fin 8) GF64) =
@@ -33,9 +29,6 @@ theorem psi_phi_pow (hφψ : ∀ g, (ψ (φ g) : Matrix (Fin 8) (Fin 8) GF64) =
   | zero => rfl
   | succ n ih =>
     rw [pow_succ', MulAut.mul_apply, hφψ, ih, Function.iterate_succ_apply']
-
-theorem phi_pow_mod (hφ3 : φ ^ 3 = 1) (n : ℕ) : φ ^ n = φ ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hφ3, one_pow, one_mul]
 
 theorem pairRep_mul (hφ3 : φ ^ 3 = 1) (hφψ : ∀ g, (ψ (φ g) : Matrix (Fin 8) (Fin 8) GF64) =
     (ψ g : Matrix (Fin 8) (Fin 8) GF64).map frobF) {p q : Pr} {x y : X}

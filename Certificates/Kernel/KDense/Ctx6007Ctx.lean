@@ -4,21 +4,13 @@ public import Certificates.Data.CFSGNative.MonsterAxis.Basic
 import CFSG.Certificates.Kernel.KDense.KeysSound
 import CFSG.Certificates.Kernel.KDense.Data.Checks
 import CFSG.Certificates.Kernel.KDense.Data.KeySort
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
 namespace CertificateChecks.KernelKDense
 
 open CFSG.Monster.AxisCount.Native
-
-theorem foldl_insert_getElem?_of_ne (f : Nat → Nat) (k : Nat) :
-    ∀ (l : List Nat) (m : Std.HashMap Nat Nat), (∀ q ∈ l, f q ≠ k) →
-      (l.foldl (fun m p => m.insert (f p) p) m)[k]? = m[k]?
-  | [], _, _ => rfl
-  | a :: l, m, h => by
-    rw [List.foldl_cons, foldl_insert_getElem?_of_ne f k l _ fun q hq => h q (List.mem_cons_of_mem _ hq),
-      Std.HashMap.getElem?_insert]
-    simp [h a List.mem_cons_self]
 
 theorem foldl_insert_getElem? (f : Nat → Nat) :
     ∀ (l : List Nat) (m : Std.HashMap Nat Nat), l.Nodup → (∀ p ∈ l, ∀ q ∈ l, f p = f q → p = q) →
@@ -27,24 +19,19 @@ theorem foldl_insert_getElem? (f : Nat → Nat) :
   | a :: l, m, hnd, hinj, p, hp => by
     rw [List.foldl_cons]
     rcases List.mem_cons.1 hp with rfl | hp
-    · rw [foldl_insert_getElem?_of_ne f _ l _ ?_, Std.HashMap.getElem?_insert_self]
+    · rw [CFSG.kn_foldl_insert_of_ne f _ l _ ?_, Std.HashMap.getElem?_insert_self]
       intro q hq hfq
       obtain rfl := hinj q (List.mem_cons_of_mem _ hq) p List.mem_cons_self hfq
       exact (List.nodup_cons.1 hnd).1 hq
     · exact foldl_insert_getElem? f l _ (List.nodup_cons.1 hnd).2
         (fun p hp q hq => hinj p (List.mem_cons_of_mem _ hp) q (List.mem_cons_of_mem _ hq)) p hp
 
-theorem mkCtx_keys : (mkCtx ()).keys = (Array.range 98280).map (keyAt (thetaTab ())) := rfl
-
-theorem mkCtx_pos : (mkCtx ()).pos = mkPos (mkCtx ()).keys := by
-  simp only [mkCtx, mkCtxOf]
-
 theorem mkCtx_keys_size : (mkCtx ()).keys.size = 98280 := by
-  rw [mkCtx_keys, Array.size_map, Array.size_range]
+  rw [CFSG.KC.KStep.kn_mkCtx_keys, Array.size_map, Array.size_range]
 
 theorem ctx_keys_getElem! {p : Nat} (hp : p < 98280) :
     (mkCtx ()).keys[p]! = keyAt (thetaTab ()) p := by
-  rw [mkCtx_keys, getElem!_pos _ p (by rw [Array.size_map, Array.size_range]; exact hp),
+  rw [CFSG.KC.KStep.kn_mkCtx_keys, getElem!_pos _ p (by rw [Array.size_map, Array.size_range]; exact hp),
     Array.getElem_map, Array.getElem_range]
 
 theorem keyAt_facts :

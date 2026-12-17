@@ -11,9 +11,8 @@ namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section7
 
 open CFSG.RankThree.PartTwo.Sec4
 open CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route (K332Rows K33Cover K33Models K34Models
-  isQuasisimple_open nonabelian_of_isQuasisimple goodRow_of_pRank_le_one pRank_quot_le_one
-  k33_holds goodRow_of_k33Cover isSimpleGroup_of_k33Models goodRow_quot_of_simple
-  goodRow_of_k33Models goodRow_of_isSpor goodRow_of_k34Models)
+  goodRow_of_pRank_le_one pRank_quot_le_one k33_holds goodRow_of_k33Cover isSimpleGroup_of_k33Models
+  goodRow_quot_of_simple goodRow_of_k33Models goodRow_of_isSpor goodRow_of_k34Models)
 
 section K332
 
@@ -23,10 +22,10 @@ theorem Conv76.goodRow_quot_of_catalog
     (hq : CFSG.IsQuasisimple L) (hcat : CFSG.Open.IsCatalogGroup (L ⧸ Subgroup.center L))
     (hr3 : CFSG.Open.pRank 3 (⊤ : Subgroup L) ≤ 3) (hZ3 : IsPGroup 3 (Subgroup.center L)) :
     RonanK432.GoodRow (L ⧸ Subgroup.center L) := by
-  have hqo := isQuasisimple_open hq
+  have hqo := LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq
   have hS : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2.1
   have hnaS := hq.2.2
-  have hnaL := nonabelian_of_isQuasisimple hq
+  have hnaL := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hq
   rcases (show CFSG.Open.pRank 3 (⊤ : Subgroup L) ≤ 1 ∨ CFSG.Open.pRank 3 (⊤ : Subgroup L) = 2 ∨
       CFSG.Open.pRank 3 (⊤ : Subgroup L) = 3 by omega) with h1 | h2 | h3
   · exact goodRow_of_pRank_le_one hS hnaS hcat (pRank_quot_le_one h1)

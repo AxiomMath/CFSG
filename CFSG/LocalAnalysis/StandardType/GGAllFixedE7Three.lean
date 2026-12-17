@@ -31,7 +31,7 @@ theorem e7_three_adjoint_full_centralizer_solvable
   · have h3 : 3 ∣ Nat.card K ^ 2 - 1 := by
       change 3 ∣ Nat.card K ^ 2 - 1 ^ 2
       rw [Nat.sq_sub_sq]
-      rcases OrthTorus.three_dvd_card_sub_or_add (K := K) with h | h
+      rcases three_dvd_card_sub_or_add (K := K) with h | h
       · exact dvd_mul_of_dvd_right h _
       · exact dvd_mul_of_dvd_left h _
     exact adjoint_full_toral_centralizer_solvable
@@ -59,12 +59,12 @@ theorem ggFixedSubgroup_isSolvable_of_recipe_E7Three
     obtain ⟨g, hg⟩ := hinner ha
     refine ⟨eR g, ?_⟩
     rw [← hg]
-    exact (mulAut_congr_conj eR g).symm
+    exact (congr_conj_eq eR g).symm
   let A : Subgroup (adjointGroup .E7 K) := E'.comap (MulAut.conj :
     adjointGroup .E7 K →* MulAut (adjointGroup .E7 K))
   have hconj : Function.Injective (MulAut.conj : adjointGroup .E7 K →*
       MulAut (adjointGroup .E7 K)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot center_adjointGroup_eq_bot
+    conj_injective_of_center_bot center_adjointGroup_eq_bot
   have hAmap : A.map (MulAut.conj : adjointGroup .E7 K →*
       MulAut (adjointGroup .E7 K)) = E' := Subgroup.map_comap_eq_self hE'range
   have hA : IsElemAbelian 3 A := (hE.map (MulAut.congr eR).toMonoidHom).comap hconj

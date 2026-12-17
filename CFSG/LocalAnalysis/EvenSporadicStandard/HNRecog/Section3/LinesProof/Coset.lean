@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.LinesProof.Fig
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,35 +11,13 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G] {a z p b' : G}
 
-private theorem lines_not_isConj_a_one (h : IsF5Type a z) : ¬ IsConj a 1 := by
-  intro h1
-  have h2 := h.orderOf_a
-  rw [isConj_one_left.mp h1, orderOf_one] at h2
-  exact absurd h2 (by decide)
-
-private theorem lines_not_isConj_z_one (h : IsF5Type a z) : ¬ IsConj z 1 := by
-  intro h1
-  have h2 := h.orderOf_z
-  rw [isConj_one_left.mp h1, orderOf_one] at h2
-  exact absurd h2 (by decide)
-
-private theorem lines_ne_one_of_isConj_a (h : IsF5Type a z) {x : G} (hx : IsConj a x) :
-    x ≠ 1 :=
-  fun h1 => lines_not_isConj_a_one h (h1 ▸ hx)
-
-private theorem lines_mul_self_mul (hp2 : p ^ 2 = 1) (s : G) : p * (p * s) = s := by
-  rw [← mul_assoc, ← pow_two, hp2, one_mul]
-
-private theorem lines_b'_mul_self_mul (hb2 : b' ^ 2 = 1) (s : G) : b' * (b' * s) = s := by
-  rw [← mul_assoc, ← pow_two, hb2, one_mul]
-
 private theorem lines_mul_self_pbs (hp2 : p ^ 2 = 1) (s : G) : p * (p * b' * s) = b' * s := by
   rw [show p * (p * b' * s) = (p * p) * (b' * s) by group, ← pow_two, hp2, one_mul]
 
 private theorem lines_pb_mul_ps (hp2 : p ^ 2 = 1) (hcomm : p * b' = b' * p) (s : G) :
     p * b' * (p * s) = b' * s := by
   rw [hcomm, show (b' * p) * (p * s) = b' * (p * (p * s)) by group]
-  rw [lines_mul_self_mul hp2 s]
+  rw [q8d8_tt hp2 s]
 
 theorem lines_AAA (h : IsF5Type a z) (hnc : ¬ IsConj a z) (hp : IsConj a p)
     (hb : b' ∈ orb2A p p) (hX : IsShapeTwoTwoTimesA8 ↥(Gxy p b')) (hPic : A8Pictures p z)
@@ -55,11 +34,11 @@ theorem lines_AAA (h : IsF5Type a z) (hnc : ¬ IsConj a z) (hp : IsConj a p)
     intro h1
     rcases hcase' with h' | h' | h' | h'
     · exact lines_ne_one_of_isConj_a h htA (h'.trans h1)
-    · apply lines_not_isConj_a_one h
-      have hpt : p * t = 1 := by rw [h', lines_mul_self_mul hp2 s, h1]
+    · apply lines_not_isConj_one h
+      have hpt : p * t = 1 := by rw [h', q8d8_tt hp2 s, h1]
       rwa [hpt] at hptA
-    · apply lines_not_isConj_a_one h
-      have hbt : b' * t = 1 := by rw [h', lines_b'_mul_self_mul hb2 s, h1]
+    · apply lines_not_isConj_one h
+      have hbt : b' * t = 1 := by rw [h', q8d8_tt hb2 s, h1]
       rwa [hbt] at hbtA
     · exact hne (h'.trans (by rw [h1, mul_one]))
   rcases lines_fig hp hb hPic φ hs hs2 hs1 with hA | hB
@@ -75,9 +54,9 @@ theorem lines_AAA (h : IsF5Type a z) (hnc : ¬ IsConj a z) (hp : IsConj a p)
   · rcases hcase with h' | h' | h' | h'
     · have ht' : IsConj a s := by rwa [h'] at htA
       exact absurd (ht'.trans hB.2.1.symm) hnc
-    · have hpt : IsConj a s := by rwa [h', lines_mul_self_mul hp2 s] at hptA
+    · have hpt : IsConj a s := by rwa [h', q8d8_tt hp2 s] at hptA
       exact absurd (hpt.trans hB.2.1.symm) hnc
-    · have hbt : IsConj a s := by rwa [h', lines_b'_mul_self_mul hb2 s] at hbtA
+    · have hbt : IsConj a s := by rwa [h', q8d8_tt hb2 s] at hbtA
       exact absurd (hbt.trans hB.2.1.symm) hnc
     · exact ⟨s, hs, hs2, h', hB.2.1⟩
 
@@ -118,7 +97,7 @@ theorem lines_coset (h : IsF5Type a z) (hnc : ¬ IsConj a z) (hp : IsConj a p)
       exact absurd (hp'.trans hA.2.2.2.1.symm) hnc
   · rcases hcase with h' | h' | h' | h'
     · rw [h']; exact hB.2.2.2.1
-    · have hp' : IsConj a s := by rwa [h', lines_mul_self_mul hp2 s] at hpw
+    · have hp' : IsConj a s := by rwa [h', q8d8_tt hp2 s] at hpw
       exact absurd (hp'.trans hB.2.1.symm) hnc
     · have ha : IsConj a w := by rw [h']; exact hB.2.2.2.1
       exact absurd (ha.trans hwB.symm) hnc

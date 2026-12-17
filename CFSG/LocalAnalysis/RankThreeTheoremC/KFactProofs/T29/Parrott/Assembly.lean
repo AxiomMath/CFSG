@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.Main
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.RankTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.Split
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -28,7 +30,7 @@ open CFSG.LocalAnalysis.RankThreeTheoremC (IsLinThreeCover3)
 theorem card_mod_three_ne_zero {q : PrimePower} (hp3 : q.p ≠ 3) : q.card % 3 ≠ 0 := by
   intro h
   rw [PrimePower.card_def] at h
-  exact not_three_dvd_prime_pow q.prime_p hp3 (Nat.dvd_of_mod_eq_zero h)
+  exact not_three_dvd_pow q.prime_p hp3 (Nat.dvd_of_mod_eq_zero h)
 
 theorem isOpenIndex_cases (d : ValidLieTypeIndex) (hch : d.1.characteristic ≠ 3)
     (hL3 : ¬ IsLinThreeCover3 d) (hd : IsOpenIndex d.1) :

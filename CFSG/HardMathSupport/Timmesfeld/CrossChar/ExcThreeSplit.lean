@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldD4Family
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldTwE6Family
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcField
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4ThreeLocalProofRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -61,7 +62,7 @@ theorem crossCharFamAt_reeF4_open_of
     by_cases hf : 3 ∣ 2 * m + 1
     · exact h3 idx ⟨m, hm⟩ 3 hp hp2 hch ⟨m, hm, rfl, hf⟩
     · exact crossCharFamAt_reeF4_three_inner idx ⟨m, hm⟩ 3 hp hp2 hch ⟨m, hm, rfl, hf⟩
-  · have hp5 : 5 ≤ p := (eq_three_or_five_le hp hp2).resolve_left hp3
+  · have hp5 : 5 ≤ p := (StandardType.tw3f_prime_three_or_five_le hp hp2).resolve_left hp3
     refine h5 idx ⟨m, hm⟩ p hp hp2 hch ⟨m, hm, hp5, ?_, ?_⟩
     · by_contra hnd
       exact hR (Or.inl ⟨m, hm, hnd⟩)
@@ -80,7 +81,7 @@ theorem crossCharFamAt_trialityD4_open_of_three
   obtain ⟨q, hq⟩ := hidx
   by_cases hp3 : p = 3
   · exact h3 idx ⟨q, hq⟩ p hp hp2 hch hp3
-  · have hp5 : 5 ≤ p := (eq_three_or_five_le hp hp2).resolve_left hp3
+  · have hp5 : 5 ≤ p := (StandardType.tw3f_prime_three_or_five_le hp hp2).resolve_left hp3
     refine crossCharFamAt_trialityD4_field idx ⟨q, hq⟩ p hp hp2 hch ⟨q, hq, hp5, ?_, ?_⟩
     · by_contra hnd
       exact hR (Or.inl ⟨q, hq, hnd⟩)

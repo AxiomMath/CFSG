@@ -14,11 +14,7 @@ namespace CFSG.GH74.Filter
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 
-theorem fi23_secCheck :
-    (ops3 253).secCheck fi23Sec = true :=
-  Certificates.certificate5028
-
 theorem not_gen4_Fi23 : ¬ Gen4 NativeSporadic.Fi23 :=
-  (spec3 253).not_gen4_of_secCheck fi23Sec fi23_secCheck (by decide)
+  (spec3 253).not_gen4_of_secCheck fi23Sec Certificates.certificate5028 (by decide)
 
 end CFSG.GH74.Filter

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.S11.PlaneData
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2QPlusCentralizers
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 public import CFSG.RankThree.PartOne.S11c.G2Involution
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -66,9 +69,6 @@ end Abstract
 section G2
 
 variable {K : Type} [Field K] {a : Fin Tag.G2.rank → Kˣ} {α β : Fin Tag.G2.rank → ℤ}
-
-theorem rootChar_one' {τ : Tag} (v : Fin τ.rank → ℤ) : rootChar (1 : Fin τ.rank → Kˣ) v = 1 := by
-  simp [rootChar]
 
 theorem exists_decomp (hK : ringChar K ≠ 2) (ha : ∀ i, a i = 1 ∨ a i = -1) (h : G2SignPair α β)
     (hS : (g2Mul h K).range = rootSpan .G2 K (rootCharKernel a)) {g : ModGL .G2 K}
@@ -195,36 +195,17 @@ theorem mem_range_of_pgl_beta (hK : ringChar K ≠ 2) (ha : ∀ i, a i = 1 ∨ a
   exact (g2Mul h K).range.mul_mem ⟨(HSL c₁, HSL c₂), g2Mul_apply h _ _⟩
     ⟨(A, B), g2Mul_apply h A B⟩
 
-theorem units_eq_one_or_neg_one {u : Kˣ} (hu : u * u = 1) : u = 1 ∨ u = -1 := by
-  have h : (u : K) * u = 1 := by rw [← Units.val_mul, hu, Units.val_one]
-  rcases mul_self_eq_one_iff.1 h with h | h
-  · exact Or.inl (Units.ext h)
-  · exact Or.inr (Units.ext (by simpa using h))
-
-theorem HSL_mul_HSL' (t t' : Kˣ) : HSL t * HSL t' = HSL (t * t') := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
-theorem HSL_one' : HSL (1 : Kˣ) = 1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  fin_cases i <;> fin_cases j <;> simp [HSL]
-
-theorem HSL_neg_one_mul_self : HSL (-1 : Kˣ) * HSL (-1 : Kˣ) = 1 := by
-  rw [HSL_mul_HSL']
-  simp [HSL_one']
-
 theorem rootSL2_neg_one_sq {τ : Tag} (γ : Fin τ.rank → ℤ) :
     rootSL2 τ K γ (HSL (-1)) * rootSL2 τ K γ (HSL (-1)) = 1 := by
-  rw [← map_mul, HSL_neg_one_mul_self, map_one]
+  rw [← map_mul, HardMathSupport.Timmesfeld.Tables.Census.HSL_neg_one_sq, map_one]
 
 theorem rootSL2_of_mem_center {τ : Tag} (γ : Fin τ.rank → ℤ) {A : SL2 K}
     (hA : A ∈ Subgroup.center (SL2 K)) :
     rootSL2 τ K γ A = 1 ∨ rootSL2 τ K γ A = rootSL2 τ K γ (HSL (-1)) := by
   obtain ⟨u, hu, rfl⟩ := exists_eq_HSL_of_mem_center hA
-  rcases units_eq_one_or_neg_one hu with rfl | rfl
+  rcases GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one hu with rfl | rfl
   · left
-    rw [HSL_one', map_one]
+    rw [LieType.Chevalley.HSL_one, map_one]
   · right
     rfl
 
@@ -236,18 +217,12 @@ theorem rootSL2_sq_eq_one (hK : ringChar K ≠ 2) {τ : Tag} (γ : Fin τ.rank �
   · left
     rw [hA1, map_one]
   · right
-    have h1 := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq (Ring.two_ne_zero hK) A hA hA1
+    have h1 := SL2_coe_eq_neg_one_of_sq (Ring.two_ne_zero hK) A hA hA1
     have : A = HSL (-1) := Subtype.ext (by
       rw [h1, coe_HSL]
       ext i j
       fin_cases i <;> fin_cases j <;> simp)
     rw [this]
-
-theorem eq_one_of_sq_eq_one_of_pow_odd {G : Type*} [Group G] {z : G} {m : ℕ} (hm : Odd m)
-    (h2 : z ^ 2 = 1) (hz : z ^ m = 1) : z = 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  calc z = z ^ (2 * k + 1) := by rw [pow_succ, pow_mul, h2, one_pow, one_mul]
-    _ = 1 := hz
 
 theorem involution_of_central_component (hK : ringChar K ≠ 2) (h : G2SignPair α β) {A B : SL2 K}
     (hg2 : g2Mul h K (A, B) ^ 2 = 1)
@@ -297,7 +272,7 @@ theorem odd_order_of_central_components (h : G2SignPair α β) {A B : SL2 K}
     · rw [sq, h1, rootSL2_neg_one_sq]
   have hsq : g2Mul h K (A, B) ^ 2 = 1 := by
     rw [g2Mul_apply, hc.mul_pow, hx, hy, one_mul]
-  exact eq_one_of_sq_eq_one_of_pow_odd hm hsq hz
+  exact eq_one_of_sq_of_pow_odd hm hsq hz
 
 theorem pgl_image_aux (hk : ringChar K ≠ 2) {M : Type*} [Group M] {X : Subgroup M} (t₀ : M)
     (π : X →* PGL(2, K))
@@ -401,9 +376,9 @@ theorem g2_toral_elementary_two (hK : ringChar K ≠ 2) (ha : ∀ i, a i = 1 ∨
   have hzm : (⟨z, hz⟩ : toralCentralizer .G2 K a) ^ orderOf z = 1 :=
     Subtype.ext (by simp)
   have hπα1 : πα ⟨z, hz⟩ = 1 :=
-    eq_one_of_sq_eq_one_of_pow_odd hodd hα2 (by rw [← map_pow, hzm, map_one])
+    eq_one_of_sq_of_pow_odd hodd hα2 (by rw [← map_pow, hzm, map_one])
   have hπβ1 : πβ ⟨z, hz⟩ = 1 :=
-    eq_one_of_sq_eq_one_of_pow_odd hodd hβ2 (by rw [← map_pow, hzm, map_one])
+    eq_one_of_sq_of_pow_odd hodd hβ2 (by rw [← map_pow, hzm, map_one])
   obtain ⟨⟨A, B⟩, hAB⟩ := mem_range_of_pgl_alpha hK ha h hS hπα (g := ⟨z, hz⟩)
     ⟨1, by rw [map_one, hπα1]⟩
   have hgAB : z = g2Mul h K (A, B) := hAB.symm

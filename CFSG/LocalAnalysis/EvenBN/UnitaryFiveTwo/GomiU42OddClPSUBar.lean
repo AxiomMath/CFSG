@@ -145,7 +145,7 @@ theorem u42_psu_bar {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 3 f K
   have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
     have h1 := congrArg h.fixedField.subtype h0
     rw [map_ofNat, map_zero] at h1
-    exact two_ne_zero_of_odd h (by norm_num) h1
+    exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h (by norm_num) h1
   have hrc : ringChar h.fixedField ≠ 2 := fun h0 => by
     apply h2
     have : CharP h.fixedField 2 := ringChar.of_eq h0

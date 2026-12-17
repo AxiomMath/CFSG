@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43GDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Lemma43GPData
 public import CFSG.LocalAnalysis.AGLEmbedding.NongenerationTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -40,21 +41,10 @@ private theorem a10t1_Y_orderOf {A : Subgroup G} (hA : IsPGroup 5 A) {a : G} (ha
   · exact h1
 
 omit [Finite G] in
-private theorem a10t1_Y_zpowers_subgroupOf {a : G} (ha : a ∈ M) :
-    (Subgroup.zpowers a).subgroupOf M = Subgroup.zpowers (⟨a, ha⟩ : ↥M) := by
-  ext m
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by simp⟩
-
-omit [Finite G] in
 private theorem a10t1_Y_img_zpowers {a : G} (ha : a ∈ M) :
     a10Img M (Subgroup.zpowers a) = Subgroup.zpowers (a10π M ⟨a, ha⟩) := by
   unfold a10Img
-  rw [a10t1_Y_zpowers_subgroupOf ha, MonoidHom.map_zpowers]
+  rw [main_subgroupOf_zpowers ha, MonoidHom.map_zpowers]
 
 omit [Finite G] in
 private theorem a10t1_Y_img_sup {A B : Subgroup G} (hA : A ≤ M) (hB : B ≤ M) :

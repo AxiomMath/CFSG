@@ -59,7 +59,7 @@ theorem isSymDirect_of_quotient {n : ℕ} [NeZero n] (hn : n = 4 ∨ n = 5) (h :
       norm_num at this
       exact this
     have hkO : (k : X) ∈ O := (hπO _).mp h1
-    have := odd_orderOf_of_mem_pPrimeCore hkO
+    have := ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hkO
     rw [hk'] at this
     exact absurd this (by decide)
   have hdK : ∀ k ∈ K, d₀ * k * d₀⁻¹ ∈ K := by
@@ -136,7 +136,7 @@ theorem isSymDirect_of_quotient {n : ℕ} [NeZero n] (hn : n = 4 ∨ n = 5) (h :
     rintro z ⟨hzX₀, hzO⟩
     exact (Subgroup.mem_bot).mpr (eq_one_of_mem_normalClosure_of_commute h.sq_eq_one
       h.injective h.transvection hzX₀ (fun a ha => hcomm a ha z hzO)
-      (odd_orderOf_of_mem_pPrimeCore hzO))
+      (ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hzO))
   have h01 : (0 : Fin n) ≠ 1 := fin_zero_ne_one_of hn
   have hsup : X₀ ⊔ O = ⊤ := by
     have hmap : X₀.map π = ⊤ := by

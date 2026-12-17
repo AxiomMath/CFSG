@@ -56,3 +56,36 @@ structure Sec18H (G : Type) [Group G] [Finite G] (A M H : Subgroup G) (c : G) : 
       (CFSG.Open.pCoreOf 2 (inSubgroup perfectResidual H)) = (Subgroup.zpowers c : Set G)
 
 end CFSG.RankThree.PartTwo.Sec18
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec20.Res7
+
+public theorem isMaxParabolicRankTwo_map {Q S : Type*} [Group Q] [Group S] [Finite Q] (ε : Q ≃* S)
+    {X : Subgroup Q} (h : Sec18.IsMaxParabolicRankTwo X) :
+    Sec18.IsMaxParabolicRankTwo (X.map ε.toMonoidHom) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨hX, T, hT⟩ := h
+  have hs : Function.Surjective ε.toMonoidHom := fun y => by
+    obtain ⟨a, ha⟩ := ε.surjective y
+    exact ⟨a, ha⟩
+  refine ⟨(OrderIso.isCoatom_iff (MulEquiv.mapSubgroup ε) X).mpr hX, T.mapSurjective hs, ?_⟩
+  show Subgroup.normalizer (((T : Subgroup Q).map ε.toMonoidHom : Subgroup S) : Set S) ≤ _
+  rw [← Subgroup.map_equiv_normalizer_eq]
+  exact Subgroup.map_mono hT
+
+end CFSG.RankThree.PartTwo.Sec20.Res7
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item187Proof
+open scoped commutatorElement
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {M : Subgroup G} {H : Subgroup G} {c : G}
+
+public theorem r187_A_le (hH : Sec18H G A M H c) : A ≤ H :=
+  (le_sup_right.trans le_sup_left :
+      A ≤ inSubgroup perfectResidual H ⊔ A ⊔ CFSG.Open.pCoreOf 2 (H ⊓ M)).trans
+    (le_of_eq hH.mem_scriptH.2.1.symm)
+
+end CFSG.RankThree.PartTwo.Sec18.Item187Proof

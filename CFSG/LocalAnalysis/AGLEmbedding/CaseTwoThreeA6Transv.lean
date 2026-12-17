@@ -4,6 +4,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPOdd
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPOmega
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeAux
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -237,7 +239,7 @@ theorem card_le_of_transvection [Finite X] {D : Subgroup X} (hD : IsPGroup 3 D) 
       have : (⟨x, hx⟩ : D) ∈ H := htop ▸ Subgroup.mem_top _
       exact Subgroup.mem_subgroupOf.mp this
     obtain ⟨y, hyN, hyH⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent H hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent H hlt)
     apply hyH
     refine Subgroup.mem_subgroupOf.mpr (hNB y y.2 fun b hb => ?_)
     have h1 := (Subgroup.mem_normalizer_iff.mp hyN ⟨b, hBD hb⟩).mp (Subgroup.mem_subgroupOf.mpr hb)
@@ -256,11 +258,11 @@ theorem card_le_of_transvection [Finite X] {D : Subgroup X} (hD : IsPGroup 3 D) 
       exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun x hx => by
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         exact ((hcwc.zpow_right n).eq).symm)
-    have h1 := card_sup_mul_card_inf_eq_of_le_normalizer hcN
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hcN
     rw [sup_comm, inf_comm, Nat.card_zpowers, Nat.card_zpowers, hwo, hco] at h1
     have h2 : 0 < Nat.card (Subgroup.zpowers c ⊓ W : Subgroup X) := Nat.card_pos
     nlinarith
-  have hcard := card_sup_mul_card_inf_eq_of_le_normalizer hdN
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hdN
   rw [sup_comm, inf_comm] at hcard
   have hW3 : 3 ≤ Nat.card (Subgroup.zpowers d ⊓ F₀ : Subgroup X) := by
     have := Subgroup.card_le_of_le (le_inf hWd (le_sup_right : W ≤ F₀))

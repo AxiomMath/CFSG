@@ -111,6 +111,6 @@ theorem uc22s2114_exists_fortyNine_of_is3D4 {L : Subgroup G} {f : ℕ}
   · exact CFSG.SectionRank.isElemAbelian_map
       (UC6S846.isElemAbelian_of_disjoint_ker π Q hQdisj (by rw [hQmap]; exact hPel)) _
   · rw [Subgroup.card_map_of_injective L.subtype_injective,
-      ← UC6S846.card_map_of_disjoint_ker π Q hQdisj, hQmap, hPcard]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj, hQmap, hPcard]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

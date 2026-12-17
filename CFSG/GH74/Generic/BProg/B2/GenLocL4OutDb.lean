@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutTrans
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutAsm
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutPlane
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneNine
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +20,7 @@ theorem le_normalizer_w128 (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V : 
   have hUT : T ≤ Subgroup.normalizer (u128 V V₁ : Set G) :=
     (hs.almostSpecial h1222 h12213).G22_three.2
   have hCT : T ≤ Subgroup.normalizer (Subgroup.centralizer (V₂ : Set G) : Set G) :=
-    hs.v2.2.2.trans (normalizer_le_normalizer_centralizer'' V₂)
+    hs.v2.2.2.trans (normalizer_le_centralizer_normalizer V₂)
   exact fun t ht => Subgroup.inf_normalizer_le_normalizer_inf ⟨hUT ht, hCT ht⟩
 
 theorem w128_eq_inf_pCoreOf (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V : Subgroup G}

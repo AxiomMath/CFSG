@@ -2,29 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Vocab
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.HarrisU33.Outside
-
-private lemma card_alt8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-private lemma prime_dvd_20160 {p : ℕ} (hp : p.Prime) (h : p ∣ 20160) :
-    p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 := by
-  have h' : p ∣ 2 ^ 6 * (3 ^ 2 * (5 * 7)) := by
-    rwa [show (20160 : ℕ) = 2 ^ 6 * (3 ^ 2 * (5 * 7)) by norm_num] at h
-  rcases hp.dvd_mul.mp h' with h | h
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-  · rcases hp.dvd_mul.mp h with h | h
-    · exact Or.inr (Or.inl
-        ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow h)))
-    · rcases hp.dvd_mul.mp h with h5 | h7
-      · exact Or.inr (Or.inr (Or.inl
-          ((Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 5)).mp h5)))
-      · exact Or.inr (Or.inr (Or.inr
-          ((Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 7)).mp h7)))
 
 theorem gh23_exists_order_five_or_seven {H : Subgroup (Equiv.Perm (Fin 8))}
     (hH : H ≤ alternatingGroup (Fin 8)) (hns : ¬ Group.IsSolvable ↥H) :
@@ -50,7 +33,7 @@ theorem gh23_exists_order_five_or_seven {H : Subgroup (Equiv.Perm (Fin 8))}
     rw [Nat.support_factorization] at hp
     have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
     have hpdvd : p ∣ Nat.card ↥H := Nat.dvd_of_mem_primeFactors hp
-    rcases prime_dvd_20160 hpp (hpdvd.trans hcard20160) with h | h | h | h
+    rcases prime_dvd_L34 hpp (hpdvd.trans hcard20160) with h | h | h | h
     · subst h; simp
     · subst h; simp
     · exfalso

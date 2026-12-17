@@ -8,6 +8,9 @@ import CFSG.RankThree.PartOne.S12.ModelTransport
 import CFSG.RankThree.PartOne.CTP.PhanBridge
 import CFSG.RankThree.PartOne.CTP.PhanFour
 import CFSG.RankThree.PartOne.CTP.UnitaryEdge
+import CFSG.Open.PGLModelStated
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item22Sec7
 
 public section
 
@@ -20,17 +23,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G]
 
-theorem phan_ctTorusCondition [Finite G] {r : ℕ} {E : Subgroup G} {K : Fin r → Subgroup G}
-    (h : IsChainSystem r E K) : PartOne.CTTorusCondition 3 E K := by
-  have key : ∀ (H : Subgroup G) (c : ℕ), H ≤ E → Nat.card E = c * Nat.card H →
-      H.relIndex E = c := by
-    intro H c hHE hc
-    have h1 := Subgroup.relIndex_mul_card H E
-    rw [inf_eq_left.mpr hHE, hc] at h1
-    exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
-  refine ⟨fun i => ⟨h.split i, key _ 3 inf_le_left (h.index i)⟩, fun i j hij => ?_⟩
-  exact key _ (3 ^ 2) inf_le_left (by rw [h.index₂ i j hij]; norm_num)
-
 theorem phan_centrallyUThree_of_isSUThree {Y : Subgroup G} {m : ℕ} (hm : 1 < m)
     (h : IsSUThree Y m) : PartOne.CentrallyUThree m ↥Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -39,7 +31,7 @@ theorem phan_centrallyUThree_of_isSUThree {Y : Subgroup G} {m : ℕ} (hm : 1 < m
   rcases h with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · refine Or.inl ⟨GaloisField 2 (2 * m), inferInstance, inferInstance, hF,
       ⟨e.trans (MulEquiv.subgroupCongr ?_)⟩⟩
-    rw [PartOne.statedSU_eq_closure_det]
+    rw [PGLModel.statedSU_eq_closure_det]
     rfl
   · have hne : ((3 : ℕ), 2 ^ m) ≠ (3, 2) := by
       intro h
@@ -117,7 +109,7 @@ theorem phanChain :
     (U := fun i => (K i).subgroupOf (⨆ i, K i)) (by omega) (by omega) Nat.prime_three
     (by norm_num) (by simpa using Odd.nat_add_dvd_pow_add_pow 2 1 hodd)
     (PartOne.iSup_subgroupOf_eq_top hKI rfl) (fun i => ?_) (fun i j hij x hx y hy => ?_)
-    (fun i j hij => ?_) (PartOne.ctTorusCondition_subgroupOf hEI hKI (phan_ctTorusCondition hC))
+    (fun i j hij => ?_) (PartOne.ctTorusCondition_subgroupOf hEI hKI (IsChainSystem.ctTorusCondition hC))
   · exact ⟨(projSLTwoEquivSL (GaloisField 2 m)).symm.trans
       ((hK i).some.symm.trans (Subgroup.subgroupOfEquivOfLe (hKI i)).symm)⟩
   · exact Subtype.ext (hC.commute i j hij (x : G) (Subgroup.mem_subgroupOf.mp hx) (y : G)

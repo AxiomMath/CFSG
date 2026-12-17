@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.SporData
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2HoldsSpor
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.OddCoversLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicModelGlue
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -60,7 +61,7 @@ theorem k_SporadicThreePermutingLe_three_holds : K_SporadicThreePermutingLe 3 :=
   rw [CFSG.OddStandard.HigherRank.YamadaG23.l2Sporadic_holds s] at hdvd
   have h12 : Nat.card (Subgroup.center ↥K) ∣ 12 :=
     hdvd.trans (sporadicMultiplierOrder_dvd_twelve s)
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   by_cases hZ : Subgroup.center ↥K = ⊥
   ·
     let eK : ↥K ≃* CFSG.Blueprint.NativeSporadic.Carrier s :=

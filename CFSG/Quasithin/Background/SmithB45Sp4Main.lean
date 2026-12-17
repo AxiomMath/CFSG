@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.SmithB45Sp4Up
 public import CFSG.Quasithin.Background.SmithB45Families
 public import CFSG.Quasithin.Background.SmithB42Sp4Main
 public import CFSG.Quasithin.Background.D2Misc
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -110,7 +111,7 @@ theorem w_bounds {a : ℕ} (ha : 1 ≤ a)
   have hπ'nt : ∃ g, repOf π g ≠ 1 :=
     ⟨invX K, fun h1 => invX_ne_one (hπ'inj (h1.trans (map_one (repOf π)).symm))⟩
   obtain ⟨hnontriv, hirr⟩ :=
-    (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (repOf π)).mp Fact.out
+    (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (repOf π)).mp Fact.out
   have hsum : SimpleSummandsStable π A := by
     obtain ⟨g, hg⟩ := hπ'nt
     obtain ⟨x, hx⟩ : ∃ x, repOf π g x ≠ x := by
@@ -287,17 +288,9 @@ section Transfer
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-theorem two_le_rAV_iff (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} (hA : IsA2 X A) :
-    (2 : ℚ) ≤ rAV A ↔ Nat.card A ^ 2 * Nat.card ↥(fixV A) ≤ Nat.card V :=
-  CFSG.Quasithin.RAV.two_le_rAV_iff hV hA
-
-theorem two_lt_rAV_iff (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} (hA : IsA2 X A) :
-    (2 : ℚ) < rAV A ↔ Nat.card A ^ 2 * Nat.card ↥(fixV A) < Nat.card V :=
-  CFSG.Quasithin.RAV.two_lt_rAV_iff hV hA
-
 theorem rAV_le_two_iff' (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} (hA : IsA2 X A) :
     rAV A ≤ 2 ↔ Nat.card V ≤ Nat.card A ^ 2 * Nat.card ↥(fixV A) := by
-  rw [← not_lt, two_lt_rAV_iff hV hA, not_lt]
+  rw [← not_lt, RAV.two_lt_rAV_iff hV hA, not_lt]
 
 @[expose] def cm (g : MulAut V) (v : V) : V := g v * v⁻¹
 
@@ -471,7 +464,7 @@ theorem part3_of_sp4 (hV : ∀ v : V, v ^ 2 = 1)
   have hπinj : Function.Injective πW := fun g g' h => by
     have h1 := ψ.injective h
     exact θL.symm.injective (Subtype.ext h1)
-  have hirrV := Bridge.TypeList.irr_of_isIrrSec hHyp.2.2.2
+  have hirrV := B42Ln.irr_of_isIrrSec hHyp.2.2.2
   have hirr : ∀ U : Submodule (ZMod 2) W, (∀ g, ∀ u ∈ U, πW g u ∈ U) → U = ⊥ ∨ U = ⊤ := by
     intro U hU
     refine B42L2.irr_map θ hirrV U fun x hx u hu => ?_
@@ -479,13 +472,13 @@ theorem part3_of_sp4 (hV : ∀ v : V, v ^ 2 = 1)
     have h1 := hU (θL ⟨l, hl⟩) u hu
     rwa [hπW, MulEquiv.symm_apply_apply] at h1
   have hntW : Nontrivial W := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hHyp.2.2.2.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hHyp.2.2.2.1
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)
     simpa using congrArg θ.symm h1
   have : Fact (repOf πW).IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (repOf πW)).mpr ⟨hntW, hirr⟩⟩
+    ⟨(Setup.SL2Modules.isIrreducible_iff (repOf πW)).mpr ⟨hntW, hirr⟩⟩
   have hπ'inj : Function.Injective (repOf πW) := fun g g' hg =>
     hπinj (LinearEquiv.toLinearMap_injective hg)
   have hπ'nt : ∃ g, repOf πW g ≠ 1 :=
@@ -628,18 +621,18 @@ theorem part3_of_sp4 (hV : ∀ v : V, v ^ 2 = 1)
   have hcardV : Nat.card V = Nat.card K ^ 8 := by
     rw [hcardVW, Nat.card_congr φ.toEquiv, card_hermA_eq ha hK2]
   have hXr : rAV X = 2 := by
-    refine le_antisymm ((rAV_le_two_iff' hV hX2).mpr ?_) ((two_le_rAV_iff hV hX2).mpr (hbd X hX2).1)
+    refine le_antisymm ((rAV_le_two_iff' hV hX2).mpr ?_) ((RAV.two_le_rAV_iff hV hX2).mpr (hbd X hX2).1)
     rw [hXcard, hcardV]
     calc Nat.card K ^ 8 = (Nat.card K ^ 3) ^ 2 * Nat.card K ^ 2 := by ring
       _ ≤ (Nat.card K ^ 3) ^ 2 * Nat.card ↥(fixV X) := Nat.mul_le_mul_left _ hXfix
   refine ⟨?_, ?_, Or.inl ⟨a, ha, twistedTensorSp4_of hK2 θ L δ φ hφL⟩⟩
   ·
     rw [qhatOf, kq_eq_coe_iff]
-    exact ⟨⟨X, hX2, hXcubic, hXr⟩, fun B hB _ => (two_le_rAV_iff hV hB).mpr (hbd B hB).1⟩
+    exact ⟨⟨X, hX2, hXcubic, hXr⟩, fun B hB _ => (RAV.two_le_rAV_iff hV hB).mpr (hbd B hB).1⟩
   ·
     rw [qOf, lt_kq_iff]
     intro B hB hB2
-    exact (two_lt_rAV_iff hV hB).mpr ((hbd B hB).2 ((isQuadratic_iff_commSeries_two B).mpr hB2))
+    exact (RAV.two_lt_rAV_iff hV hB).mpr ((hbd B hB).2 ((isQuadratic_iff_commSeries_two B).mpr hB2))
 
 end Main
 

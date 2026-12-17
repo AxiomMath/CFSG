@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterSylowBasic
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterTorus
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,14 +71,14 @@ theorem exists_core_centralizer (h : EqualParameterData G t s₀ d d₁ J p f F 
         C t ⊓ Subgroup.centralizer (Q₁ : Set G) := le_inf hSt hSCq
   rw [hCC] at hSle
   have hBnorm : Q₁ ≤ Subgroup.normalizer (((N t).map (C t).subtype : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_of_conj_mem fun y hy => hL.B_conj x (hQC hx) y hy
+    fun x hx => mem_normalizer_of_forall fun y hy => hL.B_conj x (hQC hx) y hy
   have hQB := card_sup_dvd_mul_of_le_normalizer hBnorm
   have htnorm : Q₁ ⊔ (N t).map (C t).subtype ≤
       Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
     intro x hx
     have hxC : x ∈ C t := sup_le hQC hL.B_le hx
     have hc : Commute x t := Subgroup.mem_centralizer_singleton_iff.mp hxC
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
@@ -163,11 +166,11 @@ theorem exists_odd_sup
     rw [torusW]
     exact Subgroup.map_subtype_le _
   have htW : t ∈ Subgroup.normalizer ((torusW G t s₀ : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem fun w hw => by
+    mem_normalizer_of_forall fun w hw => by
       rw [(h.mem_centralizer_V_iff.mp (hWV hw)).1, mul_inv_cancel_right]
       exact hw
   have hsW' : s₀ ∈ Subgroup.normalizer ((torusW G t s₀ : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem fun w hw => by
+    mem_normalizer_of_forall fun w hw => by
       rw [(h.mem_centralizer_V_iff.mp (hWV hw)).2, mul_inv_cancel_right]
       exact hw
   have hWN : torusW G t s₀ ≤ Subgroup.normalizer (Q₁ : Set G) := le_sup_right.trans hsW
@@ -175,9 +178,9 @@ theorem exists_odd_sup
     hsW (Subgroup.mem_sup_left (Subgroup.mem_zpowers s₀))
   have hNM : Subgroup.normalizer (Q₁ : Set G) ≤ Subgroup.normalizer (M : Set G) := by
     intro g hg
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro m hm
-    apply hMmem _ (conj_mem_centralizer hg (hMC hm))
+    apply hMmem _ (centralizer_normalized hg (hMC hm))
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact Odd.of_dvd_nat hModd (Subgroup.orderOf_dvd_natCard _ hm)
   have hRodd : Odd (Nat.card (torusW G t s₀ ⊔ M : Subgroup G)) :=
@@ -197,7 +200,7 @@ theorem exists_odd_sup
   have hVR : Subgroup.zpowers t ⊔ Subgroup.zpowers s₀ ≤
       Subgroup.normalizer ((torusW G t s₀ ⊔ M : Subgroup G) : Set G) := by
     rw [sup_le_iff, Subgroup.zpowers_le, Subgroup.zpowers_le]
-    exact ⟨sup_mem_normalizer htW (hNM (hCqN htCq)), sup_mem_normalizer hsW' (hNM hsN)⟩
+    exact ⟨conj_sup_mem htW (hNM (hCqN htCq)), conj_sup_mem hsW' (hNM hsN)⟩
   have hRH : (torusW G t s₀ ⊔ M) ⊓ torusH G t s₀ = torusW G t s₀ ⊔ (N t).map (C t).subtype := by
     apply h.odd_subgroup_H_eq_of_mod_four_eq_three he inf_le_right
     · exact Odd.of_dvd_nat hRodd (Subgroup.card_dvd_of_le inf_le_left)

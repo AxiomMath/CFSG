@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.BaseOmega
 public import CFSG.CharacterTheory.TwoRankLowerBound.AbelianRankOne
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,11 +28,6 @@ theorem wreath_isPGroup (k : ℕ) : IsPGroup 2 (Wreath (2 ^ (k + 1))) := by
 
 theorem baseSubgroup_normal (m : ℕ) : (baseSubgroup m).Normal :=
   MonoidHom.normal_ker _
-
-theorem exists_element {m : ℕ} (g : Wreath m) :
-    ∃ (u v : ZMod m) (e : ZMod 2), g = element m u v e := by
-  obtain ⟨⟨u, v, e⟩, rfl⟩ := (coordinateEquiv m).symm.surjective g
-  exact ⟨u, v, e, rfl⟩
 
 theorem half_smul_of_parity_ne_zero {k : ℕ} {c : ZMod (2 ^ (k + 1))} (hc : parity k c ≠ 0) :
     (2 ^ k) • c = ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) := by
@@ -75,7 +72,7 @@ theorem involution_of_mem_base {k : ℕ} {g : Wreath (2 ^ (k + 1))}
     (hg : g ∈ U (2 ^ (k + 1))) (ho : orderOf g = 2) :
     g = element (2 ^ (k + 1)) (2 ^ k : ℕ) (2 ^ k : ℕ) 0 ∨
       g = element (2 ^ (k + 1)) (2 ^ k : ℕ) 0 0 ∨ g = element (2 ^ (k + 1)) 0 (2 ^ k : ℕ) 0 := by
-  obtain ⟨p, q, e, rfl⟩ := exists_element g
+  obtain ⟨p, q, e, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element g
   rw [U_eq, element_mem_base] at hg
   subst hg
   rcases (element_base_involution_iff k p q).mp ho with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -83,16 +80,12 @@ theorem involution_of_mem_base {k : ℕ} {g : Wreath (2 ^ (k + 1))}
   · exact Or.inr (Or.inl rfl)
   · exact Or.inr (Or.inr rfl)
 
-theorem half_add_half (k : ℕ) :
-    ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) + ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) = 0 := by
-  rw [← Nat.cast_add, ← two_mul, ← pow_succ', ZMod.natCast_self]
-
 theorem three_involutions_mem {k : ℕ} (X : Subgroup (Wreath (2 ^ (k + 1))))
     {u v : Wreath (2 ^ (k + 1))} (hu : u ∈ X) (hv : v ∈ X) (huU : u ∈ U (2 ^ (k + 1)))
     (hvU : v ∈ U (2 ^ (k + 1))) (huo : orderOf u = 2) (hvo : orderOf v = 2) (huv : u ≠ v) :
     element (2 ^ (k + 1)) (2 ^ k : ℕ) (2 ^ k : ℕ) 0 ∈ X ∧
       element (2 ^ (k + 1)) (2 ^ k : ℕ) 0 0 ∈ X ∧ element (2 ^ (k + 1)) 0 (2 ^ k : ℕ) 0 ∈ X := by
-  have hh := half_add_half k
+  have hh := two_pow_add_self k
   have hxy : element (2 ^ (k + 1)) (2 ^ k : ℕ) (2 ^ k : ℕ) 0 *
       element (2 ^ (k + 1)) (2 ^ k : ℕ) 0 0 = element (2 ^ (k + 1)) 0 (2 ^ k : ℕ) 0 := by
     rw [element_base_mul, hh, add_zero]
@@ -143,16 +136,16 @@ theorem x_mem_of_not_isCyclic {k : ℕ} (hk : 1 ≤ k) (X : Subgroup (Wreath (2 
       exact (three_involutions_mem X u.2 v.2 (hXU u.2) (hXU v.2)
         (by rwa [Subgroup.orderOf_coe]) (by rwa [Subgroup.orderOf_coe]) huv').1
     · obtain ⟨b, hbX, hbU⟩ := Set.not_subset.mp hXU
-      obtain ⟨p, q, eb, rfl⟩ := exists_element b
+      obtain ⟨p, q, eb, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element b
       rw [U_eq, SetLike.mem_coe, element_mem_base] at hbU
       have heb : eb = 1 := by
-        rcases swap_exponent_cases eb with h | h
+        rcases zmod2_cases eb with h | h
         · exact absurd h hbU
         · exact h
       subst heb
       have hXUc : ∀ c ∈ X, c ∈ U (2 ^ (k + 1)) → c ∈ Subgroup.center (Wreath (2 ^ (k + 1))) := by
         intro c hcX hcU
-        obtain ⟨c₁, c₂, ec, rfl⟩ := exists_element c
+        obtain ⟨c₁, c₂, ec, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element c
         rw [U_eq, element_mem_base] at hcU
         subst hcU
         have h := congrArg Subtype.val (habel ⟨_, hcX⟩ ⟨_, hbX⟩)

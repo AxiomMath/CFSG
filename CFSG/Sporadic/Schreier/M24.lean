@@ -10,6 +10,8 @@ public import CFSG.Sporadic.Schreier.M24Data
 public meta import CFSG.Sporadic.Schreier.M24Data
 public import Certificates.Data.CFSGNative.Mathieu.M24
 public import CFSG.Monster.B.Mathieu.M24CheckInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.Mathieu.M24Facts
 
 public section
 
@@ -28,8 +30,8 @@ theorem at_m24_image_pair_count :
         orderOf p.2 = 3 ∧ orderOf (p.1 * p.2) = 23 ∧
         orderOf (p.1 * p.2 * p.1⁻¹ * p.2⁻¹) = 12} = 979292160 := by
   have hQ : ValidSchreier m24Certificate := m24Certificate_check
-  obtain ⟨ha, hb, hab⟩ := m24_word_orders
-  obtain ⟨hc2, hc3, hcl, htot⟩ := m24_counts
+  obtain ⟨ha, hb, hab⟩ := CertificateChecks.KernelSporSch.M24OC.wordOrders
+  obtain ⟨hc2, hc3, hcl, htot⟩ := CertificateChecks.KernelSporSch.M24OC.counts
   have ha' : orderOf m24gA = 2 := (ordTest_iff perm_faithful (rep_toTable (by norm_num) _)
     (by norm_num)).1 ha
   have hb' : orderOf m24gB = 3 := (ordTest_iff perm_faithful (rep_toTable (by norm_num) _)
@@ -60,7 +62,7 @@ theorem at_m24_schreier :
     Nat.card (Outer NativeSporadic.M24) ≤ 4 ∧ IsMulCommutative (Outer NativeSporadic.M24) ∧
       Group.IsSolvable (Outer NativeSporadic.M24) := by
   obtain ⟨ha, hb, hab, hc, -, -, hT⟩ := at_m24_image_pair_count
-  exact outer_schreier_of_counts fam_m24_simplicity.2.2 (closure_pair_eq_top m24_eq _ _) ha hb
-    hab hc (by norm_num) m24_card (by norm_num) hT (by norm_num) le_rfl
+  exact outer_schreier_of_counts fam_m24_simplicity.2.2 (closure_pair_top m24_eq _ _) ha hb
+    hab hc (by norm_num) CFSG.Sporadic.Mathieu.card_M24 (by norm_num) hT (by norm_num) le_rfl
 
 end CFSG.Sporadic.Schreier

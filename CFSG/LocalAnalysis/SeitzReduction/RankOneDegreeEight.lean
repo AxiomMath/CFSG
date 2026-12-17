@@ -8,8 +8,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,11 +28,6 @@ theorem mem_of_sq_eq_one_of_odd_card_quotient {G : Type*} [Group G] [Finite G] {
   rw [hk, pow_succ, pow_mul, ← QuotientGroup.mk_pow, hg, QuotientGroup.mk_one, one_pow,
     one_mul] at h1
   exact (QuotientGroup.eq_one_iff g).1 h1
-
-theorem two_pow_mod_seven (j : ℕ) : 2 ^ j % 7 = 1 ∨ 2 ^ j % 7 = 2 ∨ 2 ^ j % 7 = 4 := by
-  induction j with
-  | zero => left; rfl
-  | succ j ih => rw [pow_succ, Nat.mul_mod]; rcases ih with h | h | h <;> rw [h] <;> simp
 
 section GMS
 
@@ -187,10 +182,10 @@ theorem gms_regular_normal_package [Finite D] (h : GMSNormalRootData J R X U P n
     have haR' : a R₀ = x R₀ := haR
     have hm : a⁻¹ * x ∈ gmsPermStabilizer U R := GMSDichotomy.mem_gmsPermStabilizer.2
       ⟨mul_mem (inv_mem (hEN ha)) hx, by rw [Equiv.Perm.mul_apply, ← haR',
-        GMSAffine.perm_inv_apply]⟩
+        pinv_apply_self]⟩
     have hx' : x = a * (a⁻¹ * x) := by group
     rw [hx']
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hm)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hm)
   obtain ⟨hEc1, hEc2, hEc3⟩ := comap_gmsRootConjugateAction_package (U ⊔ R) R hEN hEn
   obtain ⟨hFc1, hFc2, hFc3⟩ := comap_gmsRootConjugateAction_package (U ⊔ R) R hFN hFn
   exact ⟨hinv, hEel, hEcard, hET, hENR, hFN, hFn, hFcard, hFtrans, hFfrob, hEc1, hEc2, hEc3,
@@ -266,7 +261,7 @@ theorem exists_degreeEight_label [Finite D] (h : GMSNormalRootData J R X U P 3)
   have hfR : ∀ i : ZMod 7, (a ^ i.val) β ≠ R₀ := by
     intro i hi
     apply hβ
-    have h1 : β = (a ^ i.val)⁻¹ R₀ := by rw [← hi, GMSAffine.perm_inv_apply]
+    have h1 : β = (a ^ i.val)⁻¹ R₀ := by rw [← hi, pinv_apply_self]
     have h2 : (a ^ i.val)⁻¹ R₀ = R₀ := by rw [Equiv.Perm.inv_eq_iff_eq, hapowR]
     rw [h1, h2]
   let f : Option (ZMod 7) → gmsRootConjugates (U ⊔ R) R := fun z =>
@@ -280,7 +275,7 @@ theorem exists_degreeEight_label [Finite D] (h : GMSNormalRootData J R X U P 3)
       have h1 : (a ^ j.val)⁻¹ * a ^ i.val ∈ gmsSingerPermImage X U R :=
         mul_mem (inv_mem (pow_mem ha _)) (pow_mem ha _)
       have h2 : ((a ^ j.val)⁻¹ * a ^ i.val) β = β := by
-        rw [Equiv.Perm.mul_apply, hij', GMSAffine.perm_inv_apply]
+        rw [Equiv.Perm.mul_apply, hij', pinv_apply_self]
       have h4 : a ^ i.val = a ^ j.val :=
         inv_mul_eq_one.1 (GMSDichotomy.eq_one_of_mem_gmsSingerPermImage h h3 h1 hβ h2) |>.symm
       have h5 : i.val = j.val :=

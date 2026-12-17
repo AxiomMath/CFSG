@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5L34
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 public import CFSG.GH74.KGroups.Cover
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.ComponentClassification.CatFactsSmall
 
 open CFSG.GH74.KGroups CFSG.ComponentClassification.GSThmB Subgroup
 open scoped commutatorElement
-
-theorem nonempty_equiv_psl34_of_lieModel {X : Type} [Group X]
-    (h : Blueprint.LieModel X .PSL 3 2 2) : Nonempty (X ≃* PSL3Four.S) := by
-  have hst : Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 2 2 := by
-    rcases h with ⟨-, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-    · exact h
-    all_goals omega
-  exact PSL3Four.exact_model.2.2.2.1 X hst
 
 theorem comm_of_isPGroup_two_of_card_twelve {Q : Type*} [Group Q] (hQ : Nat.card Q = 12)
     (H : Subgroup Q) (hH : IsPGroup 2 H) : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a := by
@@ -53,7 +46,7 @@ theorem mem_range_conj_of_inducedHom (hY : Group.IsPerfect Y) (φ : MulAut Y)
 
 theorem cfL34CoverOut : CFL34CoverOut := by
   intro Y _ _ hperf _ hL R' hR' u hu v hv
-  obtain ⟨ψ⟩ := nonempty_equiv_psl34_of_lieModel hL
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hL
   obtain ⟨eR, -, hinn⟩ := PSL3Four.full_automorphism_action
   let f : MulAut Y →* PSL3Four.R :=
     eR.symm.toMonoidHom.comp ((MulAut.congr ψ).toMonoidHom.comp inducedHom)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AN4D
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -43,13 +45,13 @@ theorem perm_pow_four_of_two_pow {X : Type} [Finite X] (hX : Nat.card X = 4)
 
 theorem n4_S_le_normalizer_O2 (h : L41GPh1 t L S x₁ x₂ lam rho) :
     S ≤ normalizer ((l41O2 t x₁ x₂ : Subgroup G) : Set G) := fun _s hs =>
-  mem_normalizer_of_conj_mem fun _q hq => pCoreOf_two_conj_mem (n4_S_le_N h hs) hq
+  HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun _q hq => Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a (n4_S_le_N h hs) hq
 
 theorem n4_V_le_N (h : L41GPh1 t L S x₁ x₂ lam rho) : l41V S t x₁ x₂ ≤ l41N t x₁ x₂ :=
-  sup_le (pCoreOf_two_le _) (n4_S_le_N h)
+  sup_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _) (n4_S_le_N h)
 
 theorem n4_V_pGroup (h : L41GPh1 t L S x₁ x₂ lam rho) : IsPGroup 2 (l41V S t x₁ x₂) :=
-  (pCoreOf_two_isPGroup (l41N t x₁ x₂)).to_sup_of_normal_left' h.isPGroup
+  (LocalAnalysis.UniquenessCase.UC22.uc22main1_isPGroup_pCoreOf (l41N t x₁ x₂)).to_sup_of_normal_left' h.isPGroup
     (n4_S_le_normalizer_O2 h)
 
 theorem n4_W_le_V (h : L41GPh1 t L S x₁ x₂ lam rho) : ctxW t x₁ x₂ ≤ l41V S t x₁ x₂ :=
@@ -82,13 +84,13 @@ theorem n4_phi_ker (h : L41GPh3 t L S x₁ x₂ lam rho) :
 theorem n4_O2_fix (h : L41GPh3 t L S x₁ x₂ lam rho) {c : G} (hc : c ∈ l41O2 t x₁ x₂) {f : G}
     (hf : f ∈ fourGrp x₁ x₂) : c * f * c⁻¹ = f := by
   rw [n4_O2_eq h] at hc
-  exact n4_conj_eq_of_comm ((Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hc).2) f hf)
+  exact comm_of_conj_eq_inv ((Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hc).2) f hf)
 
 theorem n4_mem_O2 (h : L41GPh3 t L S x₁ x₂ lam rho) {c : G} (hc : c ∈ l41N t x₁ x₂)
     (hfix : ∀ f ∈ fourGrp x₁ x₂, c * f * c⁻¹ = f) : c ∈ l41O2 t x₁ x₂ := by
   rw [n4_O2_eq h]
   exact Subgroup.mem_inf.mpr ⟨hc, Subgroup.mem_centralizer_iff.mpr fun f hf =>
-    n4_comm_of_conj_eq (hfix f hf)⟩
+    mul_comm_of_conj_eq (hfix f hf)⟩
 
 theorem n4_exists_c1 (h : L41GPh3 t L S x₁ x₂ lam rho) :
     ∃ c ∈ l41O2 t x₁ x₂, c * t * c⁻¹ = t * x₁ ^ 2 := by
@@ -201,9 +203,6 @@ theorem n4_quot_V (h : L41GPh3 t L S x₁ x₂ lam rho) :
     rw [map_mul, map_mul, map_mul, map_inv] at h1
     exact mul_eq_one_iff_eq_inv.mp h1
   exact exists_dihedral_section hV2 (dvd_of_eq (card_perm_four hcard)) (n4Phi h) hker hr hs hrel
-
-theorem card_dihedral_four : Nat.card (DihedralGroup 4) = 8 := by
-  rw [DihedralGroup.nat_card]
 
 theorem n4_card_V (h : L41GPh3 t L S x₁ x₂ lam rho) :
     Nat.card (l41V S t x₁ x₂) = 8 * Nat.card (ctxW t x₁ x₂) := by

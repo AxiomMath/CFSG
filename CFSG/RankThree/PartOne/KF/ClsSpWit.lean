@@ -5,6 +5,9 @@ public import CFSG.RankThree.Classical.SiegelRadical
 public import CFSG.RankThree.PartTwo.Census.Exceptional.Basic
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
 import CFSG.RankThree.PartTwo.Sec4.Census.Symplectic46
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -24,7 +27,7 @@ variable {K : Type} [Field K]
 theorem le_localRank_statedSp_torus [Finite K] [CharP K 2] {r n : ℕ} (hr : r.Prime)
     (hr2 : r ≠ 2) (hrK : r ∣ Nat.card Kˣ) (hn : 1 ≤ n) :
     n ≤ localRank r (StatedProj (StatedSp n K)) := by
-  have hμ := card_rootsOfUnity_of_dvd hr hrK
+  have hμ := PartTwo.Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hr hrK
   set μ := rootsOfUnity r K
   set incl := μ.subtype
   set τ : (Fin n → μ) →* StatedSp n K := torusHom.comp (incl.compLeft (Fin n))
@@ -40,7 +43,7 @@ theorem le_localRank_statedSp_torus [Finite K] [CharP K 2] {r n : ℕ} (hr : r.P
   have h0 : (⟨0, hn⟩ : Fin n) = ⟨0, hn⟩ := rfl
   refine le_localRank_quotient_of_le_normalizer _ hr
     (E := τ.range) (P := (siegelSpHom n K).range)
-    (isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) τ)
+    (AGLEmbedding.P1Lie.isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) τ)
     ?_ ?_ ?_ ?_ ?_
   · rw [← Nat.card_congr (MonoidHom.ofInjective hτ).toEquiv]
     exact card_fun_rootsOfUnity hμ
@@ -97,7 +100,7 @@ theorem le_localRank_statedSp_torus [Finite K] [CharP K 2] {r n : ℕ} (hr : r.P
     rw [scalar_apply, diagonal_apply_ne _ Sum.inl_ne_inr, siegelMat, fromBlocks_apply₁₂,
       Matrix.single_apply_same] at this
     exact zero_ne_one this
-  · refine le_normalizer_of_conj_mem ?_
+  · refine le_normalizer_of_conj ?_
     rintro _ ⟨s, rfl⟩ _ ⟨B, rfl⟩
     set D : Matrix (Fin n) (Fin n) K := diagonal fun i => ((incl.compLeft (Fin n) s i : Kˣ) : K)
     have hsym : (D * (B.toAdd : Matrix (Fin n) (Fin n) K) * D)ᵀ =

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.TiRecognition
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Action
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -10,25 +12,18 @@ namespace CFSG.RankThree.GF2n.Smith81
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Stroth80
 
-private theorem odd_two_pow_pow_sub_one' {f n : ℕ} (hf : 1 ≤ f) (hn : 1 ≤ n) :
-    Odd ((2 ^ f) ^ n - 1) := by
-  have h : 2 ∣ (2 ^ f) ^ n := dvd_pow (dvd_pow_self 2 (by omega)) (by omega)
-  have h1 : 1 ≤ (2 ^ f) ^ n := Nat.one_le_pow _ _ (by positivity)
-  rw [Nat.odd_iff]
-  omega
-
 theorem factorization_two_pow_sub_pow {f m i : ℕ} (hf : 1 ≤ f) (hi : i < m) :
     ((2 ^ f) ^ m - (2 ^ f) ^ i).factorization 2 = f * i := by
   obtain ⟨d, rfl⟩ : ∃ d, m = i + d + 1 := ⟨m - i - 1, by omega⟩
-  have hodd : Odd ((2 ^ f) ^ (d + 1) - 1) := odd_two_pow_pow_sub_one' hf (Nat.succ_pos d)
-  refine factorization_two_eq_of_odd (m := (2 ^ f) ^ (d + 1) - 1) ?_ hodd
+  have hodd : Odd ((2 ^ f) ^ (d + 1) - 1) := odd_pow_sub_one_two_pow hf (Nat.succ_pos d)
+  refine factorization_two_eq_of_odd (u := (2 ^ f) ^ (d + 1) - 1) ?_ hodd
   have h1 : 1 ≤ (2 ^ f) ^ (d + 1) := Nat.one_le_pow _ _ (by positivity)
   rw [show i + d + 1 = i + (d + 1) by ring, pow_add, ← pow_mul, Nat.mul_sub_one]
 
 theorem factorization_prod_GL {f m : ℕ} (hf : 1 ≤ f) :
     (∏ i : Fin m, ((2 ^ f) ^ m - (2 ^ f) ^ (i : ℕ))).factorization 2 = f * (m * (m - 1) / 2) := by
   rw [Nat.factorization_prod]
-  · rw [_root_.Finsupp.finsetSum_apply]
+  · rw [sum_apply]
     have : ∀ i ∈ (Finset.univ : Finset (Fin m)),
         ((2 ^ f) ^ m - (2 ^ f) ^ (i : ℕ)).factorization 2 = f * (i : ℕ) := fun i _ =>
       factorization_two_pow_sub_pow hf i.2
@@ -75,7 +70,7 @@ theorem card_ringEquiv_self [CharP K 2] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
     rw [hK, Nat.card_zmod] at h
     exact (Nat.pow_right_injective (le_refl 2) h).symm
   have e : (K ≃+* K) ≃ (K ≃ₐ[ZMod 2] K) :=
-    { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) (fun x => by
+    { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) (fun x => by
         have := RingHom.ext_zmod ((σ : K →+* K).comp (algebraMap (ZMod 2) K))
           (algebraMap (ZMod 2) K)
         exact congrArg (fun g => g x) this)
@@ -196,7 +191,7 @@ theorem factorization_card_semilinearPerm_le [CharP K 2] [Module.Finite K E] {f 
   have hne : (∏ i : Fin m, ((2 ^ f) ^ m - (2 ^ f) ^ (i : ℕ))) * f ≠ 0 :=
     mul_ne_zero hP (by omega)
   have hle := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' hne).mpr hdvd 2
-  rw [Nat.factorization_mul hP (by omega), Finsupp.add_apply, factorization_prod_GL hf] at hle
+  rw [Nat.factorization_mul hP (by omega), add_apply, factorization_prod_GL hf] at hle
   exact hle
 
 end SemilinearOrder
@@ -264,7 +259,7 @@ theorem factorization_card_le (H : StrothHyp M Q Z) {n : ℕ} (hn : 1 ≤ n) (hw
   have hrne : Nat.card ρ.range ≠ 0 := fun h0 => hMne (by rw [← hmul, h0, mul_zero])
   have hv : (Nat.card M).factorization 2 =
       f * (2 * n + 1) + (Nat.card ρ.range).factorization 2 := by
-    rw [← hmul, Nat.factorization_mul (by rw [hQcard]; positivity) hrne, Finsupp.add_apply,
+    rw [← hmul, Nat.factorization_mul (by rw [hQcard]; positivity) hrne, add_apply,
       hQcard, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   have hRdvd : Nat.card ρ.range ∣ Nat.card (semilinearPerm K M₀.E) :=
     Subgroup.card_subgroup_dvd_card ρ.range

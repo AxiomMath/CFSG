@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.BProg.B3.S3T2A7Defs
 public import CFSG.GH74.Generic.BProg.B2.GenLoc4Defs
 public import CFSG.GH74.Generic.BProg.B3.Obs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,21 +13,6 @@ namespace CFSG.GH74.Generic.BProg.B3.S3T2A7
 
 open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank Subgroup
 open scoped commutatorElement
-
-theorem le_normalizer_of_forall_comm {X : Type*} [Group X] {H K : Subgroup X}
-    (h : ∀ g ∈ K, ∀ x ∈ H, g * x = x * g) : K ≤ normalizer (H : Set X) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h g hg x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h2 := h g⁻¹ (inv_mem hg) _ hx
-    have hx' : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-    rw [hx', h2, inv_mul_cancel_right]
-    exact hx
 
 theorem exists_compl_zpowers {Y : Type} [Group Y] [Finite Y] {B : Subgroup Y} {z : Y}
     (hBel : CFSG.IsElementaryAbelian 2 ↥B) (hzB : z ∈ B) :
@@ -69,10 +56,10 @@ theorem exists_compl_zpowers {Y : Type} [Group Y] [Finite Y] {B : Subgroup Y} {z
       apply heCU
       have : e = c⁻¹ * (c * e) := by group
       rw [this]
-      exact mul_mem (mem_sup_left (inv_mem hc)) (mem_sup_right hx2)
+      exact mul_mem (Subgroup.mem_sup_left (inv_mem hc)) (Subgroup.mem_sup_right hx2)
   have hlt : C < C ⊔ zpowers e :=
-    lt_of_le_of_ne le_sup_left fun h => heCU (mem_sup_left (h ▸ mem_sup_right (mem_zpowers e)))
-  have h2 := Obs.two_mul_card_le_of_lt hlt
+    lt_of_le_of_ne le_sup_left fun h => heCU (Subgroup.mem_sup_left (h ▸ Subgroup.mem_sup_right (mem_zpowers e)))
+  have h2 := card_ge_of_lt hlt
   have hC'mem : C ⊔ zpowers e ∈ Finset.univ.filter
       (fun C : Subgroup Y => C ≤ B ∧ C ⊓ zpowers z = ⊥) :=
     Finset.mem_filter.mpr ⟨Finset.mem_univ _, hC'B, hC'U⟩
@@ -97,14 +84,14 @@ theorem compl_facts {Y : Type} [Group Y] [Finite Y] {L B X₀ : Subgroup Y} {z :
     exact this
   have hBcard : Nat.card ↥B = 2 ^ 4 := by
     rw [C3.Layer1.Back.card_eq_two_pow_pRank hs.B_el, hs.B_rank]
-  have hDel : CFSG.IsElementaryAbelian 2 ↥D := Th2Sig6.isElementaryAbelian_of_le hs.B_el hDB
+  have hDel : CFSG.IsElementaryAbelian 2 ↥D := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hs.B_el hDB
   have hle : Nat.card ↥D * 2 ≤ 2 ^ 4 := by
     have := Obs.card_mul_le_of_trivial_inter hDB (zpowers_le.mpr hs.z_mem) (htriv le_rfl)
     rwa [hzcard, hBcard] at this
   have hge : 2 ^ 4 ≤ Nat.card ↥D * 2 := by
     rw [← hBcard, ← hzcard, ← Nat.card_prod]
     refine Nat.card_le_card_of_surjective (fun p : ↥D × ↥(zpowers z) =>
-      (⟨(p.1 : Y) * (p.2 : Y), hDsup ▸ mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ : ↥B))
+      (⟨(p.1 : Y) * (p.2 : Y), hDsup ▸ mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ : ↥B))
       ?_
     rintro ⟨b, hb⟩
     have hN : zpowers z ≤ normalizer (D : Set Y) :=
@@ -117,10 +104,10 @@ theorem compl_facts {Y : Type} [Group Y] [Finite Y] {L B X₀ : Subgroup Y} {z :
     exact ⟨(⟨d, hd⟩, ⟨c, hc⟩), rfl⟩
   have hDcard : Nat.card ↥D = 2 ^ 3 := by omega
   refine ⟨CFSG.pRank_eq_of_card_eq_pow one_lt_two hDcard, fun E hED hE2 => ?_⟩
-  have hEel : CFSG.IsElementaryAbelian 2 ↥E := Th2Sig6.isElementaryAbelian_of_le hDel hED
+  have hEel : CFSG.IsElementaryAbelian 2 ↥E := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hDel hED
   have hE'B : E ⊔ zpowers z ≤ B := sup_le (hED.trans hDB) (zpowers_le.mpr hs.z_mem)
   have hE'el : CFSG.IsElementaryAbelian 2 ↥(E ⊔ zpowers z) :=
-    Th2Sig6.isElementaryAbelian_of_le hs.B_el hE'B
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hs.B_el hE'B
   have h1 := Obs.card_mul_le_of_trivial_inter (le_sup_left : E ≤ E ⊔ zpowers z) le_sup_right
     (htriv hED)
   rw [C3.Layer1.Back.card_eq_two_pow_pRank hEel, C3.Layer1.Back.card_eq_two_pow_pRank hE'el,
@@ -142,11 +129,11 @@ theorem false_of_weakSig2NormG4 {Y : Type} [Group Y] [Finite Y] {L B X₀ : Subg
     (hW : B2.WeakSig2NormG4 ↥L) : False := by
   obtain ⟨D, hDB, hDz, hDsup⟩ := exists_compl_zpowers hs.B_el hs.z_mem
   obtain ⟨hDr, hEr⟩ := compl_facts hs hDB hDz hDsup
-  have hDel : CFSG.IsElementaryAbelian 2 ↥D := Th2Sig6.isElementaryAbelian_of_le hs.B_el hDB
+  have hDel : CFSG.IsElementaryAbelian 2 ↥D := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hs.B_el hDB
   set W : Subgroup Y := pPrimeCoreOf 2 X₀ with hWdef
   have hWodd : Odd (Nat.card ↥W) := by
     rw [hWdef, pPrimeCoreOf, Subgroup.card_map_of_injective X₀.subtype_injective]
-    exact TwoThin.odd_card_pPrimeCore _
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
   have hXW : X₀ ≤ normalizer (W : Set Y) := fun x hx =>
     TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hx)
   have hDW : D ≤ normalizer (W : Set Y) := hDB.trans ((le_X₀ hs).trans hXW)

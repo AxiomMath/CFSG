@@ -78,9 +78,9 @@ theorem transfer_classicalMember {A B : Subgroup Γ} (hAB : A ≤ B) (hAs : IsSu
       exact ⟨QuotientGroup.mk' (classicalInvolutionOddCore ↥A) ⟨b, Subgroup.mem_subgroupOf.mp hb⟩, rfl⟩
   have hsub : IsSubnormal φ.range ⊤ := by
     rw [hrange]
-    have h1 := isSubnormal_subgroupOf hAs B
+    have h1 := ComponentClassification.LBalance.subnormal_subgroupOf hAs B
     rw [Subgroup.subgroupOf_self] at h1
-    have h2 := CFSG.ComponentClassification.Components.chain_map
+    have h2 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map
       (QuotientGroup.mk' (classicalInvolutionOddCore ↥B)) h1
     rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
   have h3 := IsClassicalMember3.map_mulEquiv e hL

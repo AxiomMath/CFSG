@@ -129,3 +129,21 @@ open CFSG.ComponentClassification.J2Cover CFSG.Certificates.Native CFSG.Monster.
   chkElts && chkEnum && chkClass && chkNP && chkFix && chkSix && chkTen && chkSets && chkDelta
 
 end CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
+
+end
+
+namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section7
+open CFSG.RankThree.PartTwo.Sec4.Sporadic
+open scoped Pointwise
+
+public theorem gensNZArr_size : J2.gensNZArr.size = 3 := rfl
+
+end CFSG.LocalAnalysis.AGL81TheoremCD.Section7
+
+namespace CFSG.ComponentClassification.RankTwoClassical.J2Std
+open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
+open scoped commutatorElement
+
+public theorem keyPts_lt : ∀ p ∈ keyPts, p < 315 := by decide
+
+end CFSG.ComponentClassification.RankTwoClassical.J2Std

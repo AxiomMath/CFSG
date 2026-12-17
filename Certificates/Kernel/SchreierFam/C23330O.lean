@@ -9,6 +9,7 @@ public import Certificates.Kernel.Misc.Perm.HexCmd
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import Certificates.Kernel.SporSch.Ru.RowsGen
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 set_option maxHeartbeats 0
@@ -289,13 +290,6 @@ theorem kL {i : Nat} (hi : i < 2) :
     bAnd(szOK 8330 14, bAnd(lettersK 3 (WC i), Nat.beq (WP i (WKk i)) (CW i))) = true :=
   KL.all i hi
 
-theorem andT {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
-
-theorem ofAndT {a : Bool} (h : (a && true) = true) : a = true := by
-  rwa [Bool.and_true] at h
-
 theorem kCI : allN 2 (fun i => invK (CW i) (CWI i)) = true := PK.allN_iff.2 KCI.all
 
 theorem kD0 : wordEqK 8330 14 (mask 14) (pidn 8330 14) CW CWI 2 (heDerivedV.getD 0 []) (DW 0) =
@@ -322,9 +316,9 @@ theorem kE : (Nat.beq (pc F1 F1) ID && !Nat.beq F1 ID && Nat.beq (pc F2 F2) ID &
     Nat.beq (pc CC (pc CC CC)) ID && !Nat.beq CC ID && Nat.beq (pc CC F1) (pc F1 CC) &&
     Nat.beq (pc CC F2) (pc F2 CC) && !Nat.beq (pc CC (DW 0)) (pc (DW 0) CC) &&
     Nat.beq (pg 14 (mask 14) G0 0) 4065 && !Nat.beq (pg 14 (mask 14) (DW 2) 4065) 4065) = true :=
-  andT (andT (andT (andT (andT (andT (andT (andT (andT (andT (andT (andT (ofAndT KE0.c0) KE1.c0)
-    (ofAndT KE2.c0)) KE3.c0) KE4.c0) (ofAndT KE5.c0)) (ofAndT KE6.c0)) KE7.c0) (ofAndT KE8.c0))
-    (ofAndT KE9.c0)) KE10.c0) (ofAndT KE11.c0)) KE12.c0
+  Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (CFSG.ofAndT KE0.c0) KE1.c0)
+    (CFSG.ofAndT KE2.c0)) KE3.c0) KE4.c0) (CFSG.ofAndT KE5.c0)) (CFSG.ofAndT KE6.c0)) KE7.c0) (CFSG.ofAndT KE8.c0))
+    (CFSG.ofAndT KE9.c0)) KE10.c0) (CFSG.ofAndT KE11.c0)) KE12.c0
 
 theorem kS : allN 9 (fun k => bAnd(invK (SG k) (SGI k),
     (!Nat.beq (pg 14 (mask 14) (SG k) 0) 0 || FP.all fun x => stabK (SG k) (SGI k) x))) =

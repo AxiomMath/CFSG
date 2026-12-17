@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGResJOpenLabel
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S171ExtremalTorus
 import CFSG.GroupTheory.PGroup.LtInfNormalizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

@@ -214,7 +214,7 @@ omit [Finite V] in
 theorem isQuadratic_map_congr {W : Type} [CommGroup W] (e : W ≃* V) {B : Subgroup (MulAut W)}
     (hB : IsQuadratic B) : IsQuadratic (B.map (MulAut.congr e).toMonoidHom) := by
   change commV _ ≤ fixV _
-  rw [commV_map_congr, fixV_map_congr]
+  rw [commV_map_congr, H11P.fixV_map_congr]
   exact Subgroup.map_mono hB
 
 end Transport
@@ -248,7 +248,7 @@ theorem asB45U33_holds : AsB45U33 := by
     (LinearEquiv.automorphismGroup.toLinearMapMonoidHom (R := ZMod 2) (M := M)).comp
       (ψ.toMonoidHom.comp (L.subtype.comp θL.symm.toMonoidHom))
   have hσ : ∀ h u, σ h u = ψ ((θL.symm h : ↥L) : MulAut V) u := fun _ _ => rfl
-  have hirrW := CFSG.QuasithinUnique.Bridge.TypeList.irr_of_isIrrSec hHyp.2.2.2
+  have hirrW := B42Ln.irr_of_isIrrSec hHyp.2.2.2
   have hirrM : ∀ U : Submodule (ZMod 2) M, (∀ h, ∀ u ∈ U, σ h u ∈ U) → U = ⊥ ∨ U = ⊤ := by
     intro U hU
     refine B42L2.irr_map θ hirrW U fun x hx u hu => ?_
@@ -324,7 +324,7 @@ theorem asB45U33_holds : AsB45U33 := by
     have hEcard : Nat.card E = 8 := by
       rw [hE, Subgroup.card_map_of_injective (MulAut.congr e.symm).injective, hE0card]
     have hEfix : Nat.card (fixV E) = 8 := by
-      rw [hE, fixV_map_congr, Subgroup.card_map_of_injective e.symm.injective, hE₀, subE8,
+      rw [hE, H11P.fixV_map_congr, Subgroup.card_map_of_injective e.symm.injective, hE₀, subE8,
         card_fixV_sListSub, l8_fix]
     have hEe : IsElemAbelian2 E := by
       rw [hE, hE₀]
@@ -356,7 +356,7 @@ theorem asB45U33_holds : AsB45U33 := by
         hB.2.1 ((Subgroup.map_eq_bot_iff_of_injective _ hφinj).1 h0)
       have hcardB : Nat.card (B.map φ) = Nat.card B := Subgroup.card_map_of_injective hφinj
       have hfixB : Nat.card (fixV (B.map φ)) = Nat.card (fixV B) := by
-        rw [hφ, fixV_map_congr, Subgroup.card_map_of_injective e.injective]
+        rw [hφ, H11P.fixV_map_congr, Subgroup.card_map_of_injective e.injective]
       have h8 := (B42U33.offender_exact hle' hne' (isElemAbelian2_map_congr e hB.2.2)
         (by rw [hcardB, hfixB, hQ]; exact hff)).1
       rw [hcardB, ha] at h8
@@ -390,7 +390,7 @@ theorem asB45U33_holds : AsB45U33 := by
   have hBcard : Nat.card B = 4 := by
     rw [hB, Subgroup.card_map_of_injective (MulAut.congr e.symm).injective, hB0card]
   have hBfix : Nat.card (fixV B) = 8 := by
-    rw [hB, fixV_map_congr, Subgroup.card_map_of_injective e.symm.injective, hB₀, subB2,
+    rw [hB, H11P.fixV_map_congr, Subgroup.card_map_of_injective e.symm.injective, hB₀, subB2,
       card_fixV_sListSub, l4_fix]
   have hBe : IsElemAbelian2 B := by
     rw [hB, hB₀]

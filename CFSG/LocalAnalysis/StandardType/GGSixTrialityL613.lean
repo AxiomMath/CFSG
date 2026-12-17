@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613Defs
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixElevenTwelve
 public import CFSG.LocalAnalysis.StandardType.GGLayerCenterCyclicTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -277,7 +278,7 @@ theorem ggSixTrialityInput_of_central (h611 : GGSixLSixElevenV2Input)
     rwa [heq] at hwm
   obtain ⟨hzK, hperf, hcard⟩ :=
     hKG G (ggG0 3 B x L D J) t n f ψ hctx.presents hC (g⁻¹ * b * g) hg hyo htri' z hzo hzcen
-  have hkz : k⁻¹ * z * k ∈ M := hPM (hQ.1 (conj_inv_mem_of_mem_normalizer hk hzQ))
+  have hkz : k⁻¹ * z * k ∈ M := hPM (hQ.1 (inv_conj_mem_of_mem_normalizer hk hzQ))
   rcases h611 G 3 B Bs x L D J t n f ψ hctx hC hU h9 z hzBs hCz k hkz hkM with hlin | htz
   · exact absurd hlin.1 (by norm_num)
   · obtain ⟨-, -, -, -, hninner, hlie⟩ := htz

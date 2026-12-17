@@ -54,7 +54,7 @@ theorem equiv_A_or_central_involution {Yb Gh : Type} [Group Yb]
       apply M.actHom_injective N hC
       exact congrArg (fun z : Ah => (z : P45)) h
     have hbij : Function.Bijective act :=
-      hinj'.bijective_of_nat_card_le (by rw [hcard, card_A])
+      hinj'.bijective_of_nat_card_le (by rw [hcard, RankThree.GF2n.Parrott.card_QA45])
     exact ⟨MulEquiv.ofBijective act hbij⟩
   · right
     obtain ⟨⟨c, hc⟩, hc1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hC

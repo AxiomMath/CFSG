@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.OddStandard.RouteWAlt
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionRank
 import CFSG.ClassicalInvolution.OrderForm
 public import CFSG.LocalAnalysis.ComponentClassification.SolAltLitBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -74,7 +76,7 @@ theorem standardReductionOddPair_of_inputs (hmax : MaximalAltComponentInput)
       exact one_mem _
     have hyJ : y ∉ J := not_mem_of_le_centralizer (by omega) e hy hJy
     have hy1 : y ≠ 1 := fun h => by rw [h, orderOf_one] at hy; norm_num at hy
-    have h := hθ y hy hyE hyK hyJ y (mem_sup_right (mem_zpowers y)) hy1
+    have h := hθ y hy hyE hyK hyJ y (Subgroup.mem_sup_right (mem_zpowers y)) hy1
     have h1 : ⁅(pPrimeCore 2 (centralizer ({y} : Set X))).map
         (centralizer ({y} : Set X)).subtype, E⁆ = ⊥ :=
       le_bot_iff.1 (h ▸ le_sup_left)
@@ -88,7 +90,7 @@ theorem standardReductionOddPair_of_inputs (hmax : MaximalAltComponentInput)
     have hEOJ : E ≤ centralizer (((pPrimeCore 2 J).map J.subtype : Subgroup X) : Set X) :=
       (hθy t ht hJC).trans (centralizer_le hOJt)
     have hJN : J ≤ normalizer (((pPrimeCore 2 J).map J.subtype : Subgroup X) : Set X) :=
-      le_normalizer_map_subtype (pPrimeCore 2 J)
+      burnsideA315y_le_normalizer_map (pPrimeCore 2 J)
     have hcen := le_centralizer_of_le_centralizer (by omega) hJC hJP e hJN hEJ hEO hEOJ
     have hZ : pPrimeCore 2 J ≤ center J := by
       intro o ho
@@ -102,7 +104,7 @@ theorem standardReductionOddPair_of_inputs (hmax : MaximalAltComponentInput)
     alternatingGroup.isSimpleGroup (by simpa using (show 5 ≤ n by omega))
   have : IsSimpleGroup J := eJ.isSimpleGroup
   have hq : IsQuasisimple J := LocalCores.isQuasisimple_of_mulEquiv eJ.symm
-    (LocalCores.isQuasisimple_of_isSimpleGroup (alternating_nonabelian (by omega))).1
+    (LocalCores.isQuasisimple_of_isSimpleGroup (alternatingGroup_nonabelian (by omega))).1
   have hJ2 : 2 ∣ Nat.card J := by
     rw [Nat.card_congr eJ.toEquiv]
     have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
@@ -117,7 +119,7 @@ theorem standardReductionOddPair_of_inputs (hmax : MaximalAltComponentInput)
     intro y hy hJy
     have hJnO : J ≤ normalizer (((pPrimeCore 2 (centralizer ({y} : Set X))).map
         (centralizer ({y} : Set X)).subtype : Subgroup X) : Set X) :=
-      hJy.trans (le_normalizer_map_subtype _)
+      hJy.trans (burnsideA315y_le_normalizer_map _)
     have hcent := le_centralizer_of_le_centralizer (by omega) hJC hJP e hJnO hEJ hEO
       (hθy y hy hJy)
     have hconj := fun c hc => conjugate_eq_of_centralizes_core hJ2 hOJ (hmaxii y hy hJy)

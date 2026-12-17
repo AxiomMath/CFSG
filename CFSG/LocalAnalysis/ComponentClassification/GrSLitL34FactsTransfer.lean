@@ -4,6 +4,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inv
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma44
 public import CFSG.LieType.Multipliers.L34Data
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -120,7 +121,7 @@ theorem exists_mem_of_mem_center [Finite G] {J P : Subgroup G} (hP : IsSylowTwoI
   obtain ⟨hPJ, T, hT⟩ := hP
   set T' : Sylow 2 (Jhat J) := T.mapSurjective (QuotientGroup.mk'_surjective _)
   have hle : center (Jhat J) ≤ (T' : Subgroup (Jhat J)) :=
-    (GrS4.isPGroup_center_quotient ↥J).le_sylow_of_normal T'
+    (FooteLit.isPGroup_center_quotient_pPrimeCore ↥J).le_sylow_of_normal T'
   have hmem := hle hζ
   rw [Sylow.coe_mapSurjective] at hmem
   obtain ⟨x, hx, rfl⟩ := hmem

@@ -13,22 +13,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem card_sup_mul_card_inf' [Finite G] {A C : Subgroup G}
-    (hC : C ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (C ⊔ A : Subgroup G) * Nat.card (A ⊓ C : Subgroup G) = Nat.card A * Nat.card C := by
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hC
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hC
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient C A hC
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf C)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf (C ⊔ A))
-  have h3 : Nat.card (A.subgroupOf (C ⊔ A)) = Nat.card A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  have h4 : Nat.card (A.subgroupOf C) = Nat.card (A ⊓ C : Subgroup G) := by
-    rw [← Subgroup.inf_subgroupOf_right]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  have h5 := Nat.card_congr e.toEquiv
-  rw [h2, h3, ← h5, ← h4, mul_comm (Nat.card _) (Nat.card A), mul_assoc, ← h1]
-
 theorem card_dvd_card_sub_one_of_free {B M : Type*} [Group B] [Finite B] [MulAction B M]
     [Finite M] (m₀ : M) (hm₀ : ∀ b : B, b • m₀ = m₀)
     (hfix : ∀ b : B, b ≠ 1 → ∀ y : M, b • y = y → y = m₀) : Nat.card B ∣ Nat.card M - 1 := by
@@ -96,23 +80,6 @@ theorem exists_sylow_normalized_of_coprime [Finite G] {K H : Subgroup G} [Group.
     have h2 : (⟨k, hk⟩ : ↥K) • (⟨x, hxH⟩ : ↥H) = y := Subtype.ext (by rw [hsmul]; exact hye.symm)
     have h3 := (hP.invariant ⟨k, hk⟩ ⟨x, hxH⟩).mpr (h2 ▸ hy)
     exact ⟨_, h3, rfl⟩
-
-theorem eq_one_of_isPGroup_of_not_dvd [Finite G] {p : ℕ} (hp : p.Prime) {S C : Subgroup G}
-    (hS : IsPGroup p S) (hC : ¬ p ∣ Nat.card C) {c : G} (hcS : c ∈ S) (hcC : c ∈ C) :
-    c = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨c, hcS⟩
-  have h1 : orderOf c ∣ p ^ k := orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : orderOf c ∣ Nat.card C := by
-    have := orderOf_dvd_natCard (⟨c, hcC⟩ : C)
-    rwa [Subgroup.orderOf_mk] at this
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp h1
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    exact orderOf_eq_one_iff.mp hj
-  · exfalso
-    apply hC
-    rw [hj, pow_succ] at h2
-    exact dvd_trans (dvd_mul_left p _) h2
 
 theorem exists_commute_of_pow_central {A : Set G} (hA : A.Finite) {x : G} {p : ℕ}
     (hp : p.Prime) (hinv : ∀ a ∈ A, x * a * x⁻¹ ∈ A)

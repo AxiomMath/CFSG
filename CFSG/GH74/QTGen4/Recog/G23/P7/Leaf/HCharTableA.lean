@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.HCharTableEigen
 public import CFSG.CharacterTheory.SteinbergBSExceptionalCharacterTools
+import CFSG.Walter.ReeOrder.Ward.Seven
 
 public section
 
@@ -161,19 +162,6 @@ open Classical
 
 variable [Fintype X]
 
-omit [Fintype X] in
-theorem irr_one {θ : X → ℂ} (hθ : θ ∈ CFSG.BlocksIrr X) : ∃ n : ℕ, 0 < n ∧ θ 1 = (n : ℂ) := by
-  obtain ⟨ρ, hρ, hρθ⟩ := (Set.ext_iff.mp (CFSG.blocksIrr_eq_irreducible_characters X) θ).mp hθ
-  have hdim : 0 < Module.finrank ℂ ρ.vector := by
-    apply Nat.pos_of_ne_zero
-    intro hzero
-    apply CFSG.TwoRankLowerBound.Helpers.irreducible_character_degree_ne_zero ρ hρ
-    rw [CFSG.TwoRankLowerBound.Helpers.FiniteComplexRepresentation.character,
-      Representation.char_one, hzero, Nat.cast_zero]
-  refine ⟨Module.finrank ℂ ρ.vector, hdim, ?_⟩
-  rw [← hρθ, CFSG.TwoRankLowerBound.Helpers.FiniteComplexRepresentation.character,
-    Representation.char_one]
-
 theorem irr_orth (h : TabHyp X z rep) {θ χ : X → ℂ} (hθ : θ ∈ CFSG.BlocksIrr X)
     (hχ : χ ∈ CFSG.BlocksIrr X) :
     ∑ j, (hcSize j : ℂ) * (θ (rep j) * starRingEnd ℂ (χ (rep j))) =
@@ -254,7 +242,7 @@ theorem central_rel (h : TabHyp X z rep) {θ : X → ℂ} (hθ : θ ∈ CFSG.Blo
       (hcSize (hcI r) : ℂ) * θ (rep (hcI r)) * ((hcSize j : ℂ) * θ (rep j)) := by
   set 𝓘 := (CFSG.BlockSectionOrthogonality.Helpers.irreducibles_finite X).toFinset with h𝓘
   have hθI : θ ∈ 𝓘 := (Set.Finite.mem_toFinset _).2 hθ
-  obtain ⟨n, hn, hθ1⟩ := irr_one hθ
+  obtain ⟨n, hn, hθ1⟩ := Walter.Ward.exists_deg hθ
   have hθ1' : θ 1 ≠ 0 := by
     rw [hθ1]
     exact_mod_cast hn.ne'
@@ -305,7 +293,7 @@ theorem central_rel (h : TabHyp X z rep) {θ : X → ℂ} (hθ : θ ∈ CFSG.Blo
 
 theorem irr_eq_row (h : TabHyp X z rep) {θ : X → ℂ} (hθ : θ ∈ CFSG.BlocksIrr X) :
     ∃ m : Fin 20, θ = h.tab (fun j => (hcT m j : ℂ)) := by
-  obtain ⟨n, hn, hθ1⟩ := irr_one hθ
+  obtain ⟨n, hn, hθ1⟩ := Walter.Ward.exists_deg hθ
   have hθ0 : θ (rep 0) = (n : ℂ) := by rw [h.rep_zero, hθ1]
   have ht0 : θ (rep 0) ≠ 0 := by
     rw [hθ0]

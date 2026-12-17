@@ -103,3 +103,23 @@ end IsActionModel
 end FFModel
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13
+
+public theorem card_mod_nat {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K]
+    (Γ : Subgroup (Matrix.GeneralLinearGroup ι K)) :
+    Nat.card (FFModel.nat Γ).Mod = Nat.card K ^ Fintype.card ι := by
+  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
+    ((FFModel.nat Γ).ker.subgroupOf (FFModel.nat Γ).sec)
+  have h1 : Nat.card ↥((FFModel.nat Γ).ker.subgroupOf (FFModel.nat Γ).sec) = 1 := by
+    rw [Subgroup.card_eq_one]
+    exact Subgroup.bot_subgroupOf _
+  rw [h1, mul_one] at h
+  rw [← h]
+  show Nat.card ↥(⊤ : Subgroup (Multiplicative (ι → K))) = _
+  rw [Subgroup.card_top, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
+    Nat.card_eq_fintype_card (α := ι)]
+
+end CFSG.Quasithin.H13

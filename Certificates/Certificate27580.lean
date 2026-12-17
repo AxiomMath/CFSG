@@ -8,6 +8,9 @@ public import Certificates.Kernel.SporSch.Tits.Inv2266
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 public import Certificates.Certificate7050Base
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -22,12 +25,6 @@ open CertificateChecks.KernelSporSch.TitsHelp CertificateChecks.KernelEvenBN
 open CertificateChecks.KernelEvenBN.E32
 open Certificates.TitsAschbacherParrott Certificates.TitsAschbacherE32 Certificates.TitsAschbacherSecFour
 
-theorem eqA_self (x : Array Nat) : eqA 1755 x x = true := by
-  unfold eqA
-  rw [allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
-
 theorem partA (L : Array Level) (p : Array Nat → Bool) :
     all5 1755 L (fun y => !p y || (survivors5 1755 L p).any (eqA 1755 y)) = true := by
   unfold all5
@@ -40,13 +37,7 @@ theorem partA (L : Array Level) (p : Array Nat → Bool) :
       simp only [survivors5, List.mem_flatMap, List.mem_filter, List.mem_map, List.mem_range]
       exact ⟨a, ha, b, hb, c, hc, d, hd, ⟨e, he, rfl⟩, hq⟩
     rw [Bool.not_true, Bool.false_or]
-    exact List.any_eq_true.2 ⟨_, hmem, eqA_self _⟩
-
-theorem ndS : (baseArr 1755 titsSBase).toList.Nodup := by decide
-
-theorem canTRS : allN 5 (fun i => allN (rcnt (TitsS.LR i)) (fun a =>
-    canonK 1755 11 (mask 11) (1755 * 11) (trAt 1755 (1755 * 11) TitsS.LR TitsS.TR i a))) = true := by
-  quickRfl
+    exact List.any_eq_true.2 ⟨_, hmem, TitsHelp.eqA_self _⟩
 
 theorem agrI : Agrees TitsS.LR TitsS.TR invK isInvol := fun t0 t1 t2 t3 t4 htr => by
   obtain ⟨k0, k1, k2, k3, k4⟩ := TitsInv.canOf canTRS htr
@@ -79,7 +70,7 @@ theorem repS {A : Nat} (cA : C A) (sA : sS A = true) : ∃ σ, Rep 1755 (unpack 
 theorem commP_eq {A B : Nat} (cA : C A) (sA : sS A = true) (cB : C B) (sB : sS B = true) :
     commP A B = commA (unpack 1755 11 A) (unpack 1755 11 B) := by
   obtain ⟨G, hmem, hsep⟩ := chain_group bindsS TitsS.head TitsS.hl (NS := 220) (CH := 8)
-    (by norm_num) TitsS.hs ndS
+    (by norm_num) TitsS.hs TitsCentral.ndSc
   have hbl := CFSG.KS.Raw.Orb.base_lt_of_levels bindsS TitsS.hl
   obtain ⟨σ, rA⟩ := repS cA sA
   obtain ⟨τ, rB⟩ := repS cB sB
@@ -115,9 +106,7 @@ theorem piv_eq {A : Nat} (hA : A ∈ SI.L) :
   unfold pivotOK pivK XL
   simp only [hE]
   rw [hom, eArrs_eq.1, fArrs_eq.1, List.any_map, List.any_map]
-  exact congrArg (EL.any (Nat.beq A) || ·) (any_congr_mem fun e he => hX e he)
-
-theorem pivAll : SI.L.all pivK = true := pivAllK27
+  exact congrArg (EL.any (Nat.beq A) || ·) (CFSG.KTabPack.any_congr_mem fun e he => hX e he)
 
 theorem partB : xkData.all (fun e => (if e.1 then nLetters e.2.2 else hLetters e.2.2) &&
     isInvA 1755 (xkConj e) (invCand 1755 (xkConj e))) = true := by
@@ -132,8 +121,8 @@ theorem partB : xkData.all (fun e => (if e.1 then nLetters e.2.2 else hLetters e
 theorem e32_ok : e32Check () = true := by
   have hC : (sInvs ()).all (pivotOK (eArrs ()) (sInvs ())
       (xkData.map (xkSet (eArrs ()) (fArrs ())))) = true := by
-    rw [sInvs_eq, List.all_map, ← pivAll]
-    exact all_congr_mem fun A hA => piv_eq hA
+    rw [sInvs_eq, List.all_map, ← CertificateChecks.KernelEvenBN.E32.pivAllK27]
+    exact CFSG.all_eq_of fun A hA => piv_eq hA
   have hA : (all5 1755 titsSLevels fun y => !isInvol y || (sInvs ()).any (eqA 1755 y)) = true :=
     partA titsSLevels isInvol
   unfold e32Check
@@ -146,7 +135,5 @@ end CertificateChecks.Batch27580
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate27580 : Certificates.TitsAschbacherE32.e32Check () = true := CertificateChecks.Batch27580.e32_ok
 
 end Certificates

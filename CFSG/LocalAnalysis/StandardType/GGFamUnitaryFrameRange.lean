@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFamTypeAFrames
 public import CFSG.LocalAnalysis.StandardType.GGFamInnerCover
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcSuNHom
 public import CFSG.LocalAnalysis.StandardType.GGFamTameRange
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -125,7 +126,7 @@ theorem fam_two_suN_exists_hom
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp
@@ -219,7 +220,7 @@ theorem fam_two_suN_exists_hom
         Commute w y := fun w hw y => (Subgroup.mem_center_iff.1 hw y).symm
     have hfixc : stdUnitary σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+      exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
         (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     refine ⟨⟨⁅X, X'⁆, (hCmem _).2 hfixc⟩, ?_⟩
     rw [hθ]

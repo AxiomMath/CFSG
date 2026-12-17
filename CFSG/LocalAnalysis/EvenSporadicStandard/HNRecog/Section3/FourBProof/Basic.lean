@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.N
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion3.Conj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableVProof.TableVBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.FourBProof.Hyps
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -18,9 +21,6 @@ private theorem fourB_comm_sq_of_comm {p q g : G} (hp : p * g = g * p) (hq : q *
   have hpq : (p * q) * g = g * (p * q) := by
     rw [mul_assoc, hq, ← mul_assoc, hp, mul_assoc]
   exact (show Commute (p * q) g from hpq).pow_left 2
-
-theorem fourB_isConj_iff {y : G} (hp : IsConj a p) : IsConj p y ↔ IsConj a y :=
-  ⟨fun h => hp.trans h, fun h => hp.symm.trans h⟩
 
 theorem fourB_orderOf_p (H : FourBHyps a z) (P : FourBPair a p q) : orderOf p = 2 :=
   perp_orderOf_of_isConj_a H.h P.hp
@@ -137,11 +137,6 @@ theorem fourB_isConj_qb (H : FourBHyps a z) (P : FourBPair a p q) :
   refine isConj_iff.mpr ⟨p, ?_⟩
   rw [inv_eq_of_mul_eq_one_right (fourB_mul_self_p H P)]
 
-theorem fourB_Gxyz_eq_inf (p t q : G) : Gxyz p t q = Gxy p q ⊓ Gx t := by
-  ext g
-  simp only [mem_Gxyz, mem_Gxy, Subgroup.mem_inf]
-  tauto
-
 theorem fourB_Gxyz_mul_b (p t q : G) : Gxyz p t q = Gxyz p (t * (p * q) ^ 2) q := by
   ext g
   simp only [mem_Gxyz, mem_Gx]
@@ -196,32 +191,7 @@ theorem fourB_row (H : FourBHyps a z) (P : FourBPair a p q) :
   exact tableV_orb4B_row hpz hq4B
 
 theorem fourB_not_both (H : FourBHyps a z) {y : G} (h1 : IsConj a y) (h2 : IsConj z y) : False := by
-  exact not_isConj_of_isF5Type H.hI H.h (h1.trans h2.symm)
-
-theorem fourB_comm_of_orders {u t : G} (hu : orderOf u = 2) (ht : orderOf t = 2)
-    (hut : orderOf (u * t) = 2) : u * t = t * u := by
-  have hu2 : u ^ 2 = 1 := by rw [← hu]; exact pow_orderOf_eq_one u
-  have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
-  have hut2 : (u * t) ^ 2 = 1 := by rw [← hut]; exact pow_orderOf_eq_one (u * t)
-  exact comm_of_sq_mul hu2 ht2 hut2
-
-theorem fourB_orderOf_mul_of_comm {u t : G} (hu : orderOf u = 2) (ht : orderOf t = 2)
-    (hc : u * t = t * u) (hne : u ≠ t) : orderOf (u * t) = 2 := by
-  have hu2 : u ^ 2 = 1 := by rw [← hu]; exact pow_orderOf_eq_one u
-  have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
-  have hu1 : u * u = 1 := by simpa [pow_two] using hu2
-  have h2 : (u * t) ^ 2 = 1 := by
-    rw [(show Commute u t from hc).mul_pow 2, hu2, ht2, mul_one]
-  have hne1 : u * t ≠ 1 := by
-    intro h
-    apply hne
-    calc u = u * 1 := (mul_one u).symm
-      _ = u * (u * t) := by rw [h]
-      _ = u * u * t := (mul_assoc u u t).symm
-      _ = 1 * t := by rw [hu1]
-      _ = t := one_mul t
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime h2 hne1
+  exact not_isConj_of_isF5Type' H.hI H.h (h1.trans h2.symm)
 
 theorem fourB_shape_K (H : FourBHyps a z) (P : FourBPair a p q) :
     IsShapeZ2TimesSym 6 ↥(Gxy p q) := by
@@ -237,6 +207,6 @@ theorem fourB_comm_of_cls (H : FourBHyps a z) {y t : G} (hy : IsConj a y ∨ IsC
   have ht2 : orderOf t = 2 := ht.elim (perp_orderOf_of_isConj_a H.h) (perp_orderOf_of_isConj_z H.h)
   have hyt2 : orderOf (y * t) = 2 :=
     hyt.elim (perp_orderOf_of_isConj_a H.h) (perp_orderOf_of_isConj_z H.h)
-  exact fourB_comm_of_orders hy2 ht2 hyt2
+  exact comm_of_orderOf_two hy2 ht2 hyt2
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zUD1
 public import CFSG.Quasithin.EmptyFaithful.S146zUBOrd
 public import CFSG.Quasithin.EmptyFaithful.SBc15C2Dec
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -45,7 +46,7 @@ theorem false_of_two_fixed [Finite W]
   have hle : X₁ ⊔ X₂ ≤ fixV (Subgroup.zpowers a ⊔ Subgroup.zpowers b) :=
     sup_le (hfix h₁a h₁b) (hfix h₂a h₂b)
   have hcard : Nat.card ↥(X₁ ⊔ X₂) = 2 ^ 4 * 2 ^ 4 := by
-    rw [SBc15.card_sup_eq_mul_of_commute (fun x _ y _ => mul_comm x y) (disjoint_iff.mpr hinf),
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint (fun x _ y _ => mul_comm x y) (disjoint_iff.mpr hinf),
       hc₁, hc₂]
   have h := (Subgroup.card_le_of_le hle).trans
     (card_fixV_le_sixteen hV e hcase hMp hcomm ha hb ha1 hb1 ha2 hb2)

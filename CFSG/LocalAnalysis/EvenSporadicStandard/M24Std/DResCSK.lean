@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSQuasi
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResE81
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,46 +11,6 @@ namespace CFSG.EvenSporadicStandard.M24Std.DRes
 
 open Subgroup CFSG.Open
 open scoped commutatorElement
-
-theorem perm6_cent (σ : Equiv.Perm (Fin 6))
-    (h : ∀ a ∈ alternatingGroup (Fin 6), σ * a = a * σ) : σ = 1 := by
-  refine Equiv.ext fun x => ?_
-  by_contra hx
-  have hx' : σ x ≠ x := hx
-  obtain ⟨p, q, hpq, hpx, hpy, hqx, hqy⟩ : ∃ p q : Fin 6, p ≠ q ∧ p ≠ x ∧ p ≠ σ x ∧ q ≠ x ∧
-      q ≠ σ x := by
-    have : ∀ x y : Fin 6, ∃ p q : Fin 6, p ≠ q ∧ p ≠ x ∧ p ≠ y ∧ q ≠ x ∧ q ≠ y := by decide
-    exact this x (σ x)
-  set a : Equiv.Perm (Fin 6) := Equiv.swap x p * Equiv.swap p q with ha
-  have ha6 : a ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup, ha, map_mul, Equiv.Perm.sign_swap (Ne.symm hpx),
-      Equiv.Perm.sign_swap hpq]
-    decide
-  have hax : a x = p := by
-    rw [ha, Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne (Ne.symm hpx) (Ne.symm hqx),
-      Equiv.swap_apply_left]
-  have hay : a (σ x) = σ x := by
-    rw [ha, Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne (Ne.symm hpy) (Ne.symm hqy),
-      Equiv.swap_apply_of_ne_of_ne hx' (Ne.symm hpy)]
-  have hc := congrArg (fun f : Equiv.Perm (Fin 6) => f x) (h a ha6)
-  simp only [Equiv.Perm.mul_apply, hax, hay] at hc
-  exact hpx (σ.injective hc)
-
-theorem commutator_mul_central {Y : Type} [Group Y] {a b x x' : Y} (hxb : x * b = b * x)
-    (hxx' : x * x' = x' * x) (hx'a : x' * a = a * x') : ⁅a * x, b * x'⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def]
-  have h1 : x' * a⁻¹ = a⁻¹ * x' := (Commute.inv_right hx'a).eq
-  have h5 : x * x' * x⁻¹ = x' := by
-    calc x * x' * x⁻¹ = x' * x * x⁻¹ := by rw [← hxx']
-      _ = x' := by group
-  calc a * x * (b * x') * (a * x)⁻¹ * (b * x')⁻¹
-      = a * (x * b) * x' * x⁻¹ * a⁻¹ * x'⁻¹ * b⁻¹ := by group
-    _ = a * (b * x) * x' * x⁻¹ * a⁻¹ * x'⁻¹ * b⁻¹ := by rw [hxb]
-    _ = a * b * (x * x' * x⁻¹) * a⁻¹ * x'⁻¹ * b⁻¹ := by group
-    _ = a * b * x' * a⁻¹ * x'⁻¹ * b⁻¹ := by rw [h5]
-    _ = a * b * (x' * a⁻¹) * x'⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * x') * x'⁻¹ * b⁻¹ := by rw [h1]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 section CYHyp
 
@@ -149,7 +111,7 @@ theorem quasi : QuasiData (K0 φ) (Zk φ) (piK0 φ) where
 
 theorem centralizer_K0 : ∀ k ∈ K, (∀ g ∈ K0 φ, k * g = g * k) → k ∈ Zk φ := by
   intro k hk hc
-  refine mem_Zk.2 ⟨⟨k, hk⟩, perm6_cent _ fun a ha => ?_, rfl⟩
+  refine mem_Zk.2 ⟨⟨k, hk⟩, centralizer_alt_six _ fun a ha => ?_, rfl⟩
   obtain ⟨g, hg⟩ := (hY.quasi).surj ⟨a, ha⟩
   have h1 := hc g.1 g.2
   have h2 : φ ⟨k, hk⟩ * φ ⟨g.1, K0_le_K g.2⟩ = φ ⟨g.1, K0_le_K g.2⟩ * φ ⟨k, hk⟩ := by
@@ -264,7 +226,7 @@ theorem dichotomy_Gam {N : Subgroup Y} (hNG : N ≤ centralizer ({t} : Set Y))
         have e3 : n * ⁅g, h⁆ * n⁻¹ = ⁅n * g * n⁻¹, n * h * n⁻¹⁆ := by
           simp only [commutatorElement_def]; group
         rw [e3, e1, e2, ← c1, ← c2]
-        exact commutator_mul_central (a := g) (b := h)
+        exact commutator_mul_commuting (x := g) (y := h)
           ((hY.quasi.central h hh _ hzg).symm)
           (hY.quasi.central _ (hY.quasi.Z_le hzg) _ hzh)
           ((hY.quasi.central g hg _ hzh).symm)

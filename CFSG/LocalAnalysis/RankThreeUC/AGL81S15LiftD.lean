@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftLeaves
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -12,20 +13,13 @@ open scoped commutatorElement
 
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding
 
-open scoped MatrixGroups in
-theorem not_k63List_three_aux_psl23_solvable : Group.IsSolvable PSL(2, ZMod 3) := by
-  have h1 : Group.IsSolvable SL(2, ZMod 3) :=
-    CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (p := 2) (q := 3)
-      (a := 3) (b := 1) Nat.prime_two Nat.prime_three (by norm_num) (by decide)
-  exact Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective (Subgroup.center SL(2, ZMod 3)))
-
 theorem not_k63List_three (hList : KListI1) {S : Type} [Group S] [Finite S] (hI1 : ShapeI1 S)
     (hS : IsSimpleGroup S) (hnab : ¬ IsMulCommutative S) : ¬ K63List 3 S := by
   intro h
   unfold K63List at h
   rcases h with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨h5, -⟩ | ⟨h7, -⟩
   · have := hS
-    have := not_k63List_three_aux_psl23_solvable
+    have := Quasithin.Vol2.Ch10.SecD.isSolvable_psl2_three
     have : Group.IsSolvable S :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
     exact hnab ⟨⟨fun a b => IsSimpleGroup.comm_iff_isSolvable.2 inferInstance a b⟩⟩

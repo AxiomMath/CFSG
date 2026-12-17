@@ -71,11 +71,11 @@ theorem sporL3DownInner_Ly (hbr : SporadicBridges) : SporL3DownInner .Ly := by
   have : Finite (NativeSporadic.Carrier .Ly) :=
     Nat.finite_of_card_ne_zero (by
       show Nat.card NativeSporadic.Ly ≠ 0
-      rw [CFSG.Sporadic.Ly.card_Ly]
+      rw [CFSG.Sporadic.Ly.card_Ly']
       norm_num)
   refine sporL3DownInner_of_comp (NativeSporadic.Carrier .Ly) (hbr .Ly) ?_ ?_
   · show NoL3Eq (Nat.card NativeSporadic.Ly)
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     exact noL3Eq_51765179004000000
   · intro x hx
     exact ly_noL3Comp (MulEquiv.refl _) hx

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatAssembly
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR8Field
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviAutFacts
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,8 +35,8 @@ theorem neighbour_overgroup_E6_torus_field_of_four_le (hcat : SLmCatalogueClause
     NeighbourOvergroupSLField (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
       ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) 6 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KRankOneBorel.Dich
 import CFSG.Goldschmidt75.B1Perfect
 import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -28,14 +30,6 @@ private theorem rankOneOver_quotient {Y : Type} [Group Y] [Finite Y] {Y₁ Y₂ 
     [Y₂.Normal] (hsup : Y₁ ⊔ Y₂ = ⊤) (hr : RankOneOver ↥Y₁) : RankOneOver (Y ⧸ Y₂) :=
   RankOneOver.of_surjective ((QuotientGroup.mk' Y₂).comp Y₁.subtype)
     (surjective_quotient_comp_subtype hsup) hr
-
-private theorem sup_eq_top_of_map_quotient_eq_top {Y : Type} [Group Y] {Y₂ H : Subgroup Y}
-    [Y₂.Normal] (h : Subgroup.map (QuotientGroup.mk' Y₂) H = ⊤) : H ⊔ Y₂ = ⊤ := by
-  have h1 : Subgroup.comap (QuotientGroup.mk' Y₂)
-      (Subgroup.map (QuotientGroup.mk' Y₂) H) = ⊤ := by
-    rw [h, Subgroup.comap_top]
-  rw [QuotientGroup.comap_map_mk' Y₂ H, sup_comm] at h1
-  exact h1
 
 private theorem le_normalizer_sup_of_quotient {Y : Type} [Group Y] [Finite Y]
     {Y₁ Y₂ : Subgroup Y} [Y₂.Normal] (hsup : Y₁ ⊔ Y₂ = ⊤) (hr : RankOneOver ↥Y₁)
@@ -68,7 +62,7 @@ private theorem le_normalizer_sup_of_quotient {Y : Type} [Group Y] [Finite Y]
           Subgroup (Y ⧸ Y₂))) = (S : Subgroup Y) ⊔ Y₂ := by
       rw [Sylow.coe_mapSurjective, QuotientGroup.comap_map_mk', sup_comm]
     rwa [heq] at hcomap'
-  · exact absurd (sup_eq_top_of_map_quotient_eq_top htop) hHY₂
+  · exact absurd (sup_eq_top_of_map_eq_top htop) hHY₂
 
 private theorem le_of_sup_eq_top_of_perfect {Y : Type} [Group Y] [Finite Y]
     {Y₁ Y₂ : Subgroup Y} [Y₁.Normal] [Y₂.Normal] (_hsup : Y₁ ⊔ Y₂ = ⊤)
@@ -96,7 +90,7 @@ private theorem le_of_sup_eq_top_of_perfect {Y : Type} [Group Y] [Finite Y]
     exact le_top.trans hHN
   have hNnormal : ((H ⊓ Y₁).subgroupOf Y₁).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr hnorm
-  obtain ⟨P, hP⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal S Y₁
+  obtain ⟨P, hP⟩ := exists_sylow_inf_normal S Y₁
   have hPN : (P : Subgroup ↥Y₁) ≤ (H ⊓ Y₁).subgroupOf Y₁ := by
     intro x hx
     rw [Subgroup.mem_subgroupOf]
@@ -116,7 +110,7 @@ private theorem sup_eq_inf_sup_of_isSylow {Y : Type} [Group Y] [Finite Y]
     {Y₁ Y₂ : Subgroup Y} [Y₁.Normal] [Y₂.Normal] (hsup : Y₁ ⊔ Y₂ = ⊤) (S : Sylow 2 Y) :
     (S : Subgroup Y) ⊔ Y₂ = ((S : Subgroup Y) ⊓ Y₁) ⊔ Y₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal S Y₁
+  obtain ⟨P, hP⟩ := exists_sylow_inf_normal S Y₁
   have hf₁ : Function.Surjective ((QuotientGroup.mk' Y₂).comp Y₁.subtype) :=
     surjective_quotient_comp_subtype hsup
   let Q : Sylow 2 (Y ⧸ Y₂) := P.mapSurjective hf₁

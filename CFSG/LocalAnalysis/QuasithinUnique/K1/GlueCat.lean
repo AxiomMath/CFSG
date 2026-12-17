@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.Interface
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognition
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.Helpers
 public import CFSG.Milestones.CL_LIT_SQTK_simple_listBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -76,7 +78,7 @@ theorem centralQuotientRankOneRecognition_of_families
     ⟨hS, hUS, hd.elem, hcl, hL.1, Subgroup.isPerfect_iff.mp hQ.1, hL.2.2, hUL⟩
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hQ.2.1
   have hLX : L ≤ Subgroup.normalizer (Subgroup.zpowers u : Set G) :=
-    hL.1.trans (centralizer_singleton_le_normalizer_zpowers u)
+    hL.1.trans (ggCentralizer_le_normalizer_zpowers u)
   have hX : ∀ p : ℕ, p.Prime → p ≠ 2 →
       CFSG.Open.pRank p (Subgroup.normalizer (Subgroup.zpowers u : Set G)) ≤ 2 := fun p hp hp2 =>
     (CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank p hp hp2 _
@@ -88,9 +90,9 @@ theorem centralQuotientRankOneRecognition_of_families
   have hcore : CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) ≠ ⊥ := by
     intro hbot
     have hle : Subgroup.zpowers u ≤ CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) :=
-      CFSG.QuasithinUnique.le_pCoreOf_of_normalizes
+      GroupTheory.le_pCoreOf_of_le_normalizer'
         (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr rfl))
-        (centralizer_singleton_le_normalizer_zpowers u)
+        (ggCentralizer_le_normalizer_zpowers u)
         (isPGroup_zpowers_of_mem_elem hd.elem hu)
     rw [hbot] at hle
     exact hu1 (Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers u)))

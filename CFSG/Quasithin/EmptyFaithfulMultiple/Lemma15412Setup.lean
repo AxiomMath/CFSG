@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Mbar
 public import CFSG.Quasithin.Background.A1bTransvection
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem setup_of {T : Subgroup G} (hyp : MultipleCentralizerHypothesis G T)
   obtain ⟨hO, -, -, hJ⟩ := h11 M hM
   refine ⟨⟨S, rfl⟩, hM, hF, h2 M hM, fun p hp hp2 => ?_, hel, hred, hT, hO.symm, ?_, h8,
     hyp.qtke.2.1⟩
-  · exact (A1b.pRank_le_evenRank hp hp2 hM.1.1).trans hyp.qtke.2.2
+  · exact (RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal hp hp2 hM.1.1).trans hyp.qtke.2.2
   · intro hle
     apply hJ
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -68,7 +69,7 @@ theorem inf_le_T : M ⊓ Subgroup.centralizer (VZ T M : Set G) ≤ T := by
   exact pCoreOf_le_of_isSylowTwoOf h.sylowM
 
 theorem V_le_T : VZ T M ≤ T :=
-  (le_pCoreOf_of_isTwoReducedIn h.red).trans (pCoreOf_le_of_isSylowTwoOf h.sylowM)
+  (A4.le_pCoreOf_of_isTwoReducedIn h.red).trans (pCoreOf_le_of_isSylowTwoOf h.sylowM)
 
 theorem T_le_normalizer : T ≤ Subgroup.normalizer (VZ T M : Set G) :=
   h.T_le.trans h.le_normalizer
@@ -98,13 +99,6 @@ theorem pCoreOf_le_pCoreOf {H : Subgroup G} (hTH : T ≤ H) (hHM : H ≤ M) :
     (hHM.trans (le_normalizer_pCoreOf 2 M)) (pCoreOf_isPGroup 2 M)
 
 variable {Y : Subgroup G}
-
-omit h [Finite G] in
-theorem basic (hY : IsYFamily T Y) :
-    Y = oTwoUpper Y ∧ T ≤ Subgroup.normalizer (Y : Set G) ∧ pCoreOf 2 (Y ⊔ T) ≠ ⊥ := by
-  rcases hY.1 with h' | h'
-  · exact ⟨h'.1, h'.2.1, h'.2.2.1⟩
-  · exact ⟨h'.1, h'.2.1, h'.2.2.1.2⟩
 
 theorem le_thompsonJ (hY : IsYFamily T Y) (hYM : Y ≤ M) : Y ≤ thompsonJ M := by
   rw [← hY.2]
@@ -138,7 +132,7 @@ theorem autI_eq_oTwoUpper (hY : IsYFamily T Y) (hYM : Y ≤ M) :
     autI h.elem Y = oTwoUpper (autI h.elem Y) := by
   have h1 : oTwoUpper (autI h.elem Y) = autI h.elem (oTwoUpper Y) :=
     A4.oTwoUpper_autOn (hYM.trans h.le_normalizer)
-  rw [h1, ← (basic hY).1]
+  rw [h1, ← (isYFamily_basic hY).1]
 
 theorem autI_le_normalizer (hY : IsYFamily T Y) :
     autI h.elem T ≤
@@ -146,11 +140,11 @@ theorem autI_le_normalizer (hY : IsYFamily T Y) :
         Set (MulAut (IntMod (VZ T M) h.elem))) := by
   intro x hx
   obtain ⟨g, hgT, rfl⟩ := (mem_autI h.elem).1 hx
-  rw [mem_normalizer_iff_conjAut, conjAut_eq_map]
+  rw [mem_normalizer_iff_conjAut, B3.conjAut_eq_map_conj]
   have hgN : (g : G) ∈ Subgroup.normalizer (VZ T M : Set G) := g.2
   have e := autI_cjSub h.elem hgN Y
   rw [show (⟨(g : G), hgN⟩ : Subgroup.normalizer (VZ T M : Set G)) = g from rfl] at e
-  rw [e, cjSub_eq_of_mem_normalizer ((basic hY).2.1 hgT)]
+  rw [e, cjSub_eq_of_mem_normalizer ((isYFamily_basic hY).2.1 hgT)]
 
 theorem autI_ne_bot (hY : IsYFamily T Y) (hYM : Y ≤ M) : autI h.elem Y ≠ ⊥ := by
   intro hbot
@@ -163,8 +157,8 @@ theorem autI_le_thompsonJ (hY : IsYFamily T Y) (hYM : Y ≤ M) :
 
 theorem eq_psi (hY : IsYFamily T Y) (hYM : Y ≤ M) :
     Y = psi h.elem h.le_normalizer (autI h.elem Y) :=
-  eq_psi_autI h.elem h.le_normalizer hYM (basic hY).1
-    (h.inf_le_T.trans (basic hY).2.1) h.isPGroup_inf
+  eq_psi_autI h.elem h.le_normalizer hYM (isYFamily_basic hY).1
+    (h.inf_le_T.trans (isYFamily_basic hY).2.1) h.isPGroup_inf
 
 end Setup
 

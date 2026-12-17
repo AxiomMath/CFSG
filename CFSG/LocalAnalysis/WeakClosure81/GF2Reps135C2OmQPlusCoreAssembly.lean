@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQPlusRankNode
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQPlusKappaOne
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQPlusNodeZero
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

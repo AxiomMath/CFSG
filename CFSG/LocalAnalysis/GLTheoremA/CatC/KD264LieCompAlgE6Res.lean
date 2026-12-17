@@ -126,7 +126,7 @@ private theorem lieModel_tauDatum_kd264e6 :
   have h4S : (4 : Fin Tag.E6.rank) ∈ d4Support := by
     change (4 : Fin Tag.E6.rank) ≠ 0 ∧ (4 : Fin Tag.E6.rank) ≠ 5
     decide
-  refine lieModel_orbitGroup_of_datum_four (τ := Tag.E6) (Or.inr (Or.inl rfl))
+  refine lieModel_orbitGroup_of_datum_four_of_root_data (τ := Tag.E6) (Or.inr (Or.inl rfl))
     (tauDatum L ℓ f hf) (m := 4) le_rfl (CompsPTwoDChainO.twoDChainRecog_all hf le_rfl) bTau
     bTau_root bTau_injective iform_bTau ?_ ?_ ?_ ?_ ?_
   ·
@@ -554,7 +554,7 @@ private theorem notEight_rationalComponent_of_d4_outer_kd264e6 (h2 : ringChar L 
     · exact hswap h24 hv2 hv4 hact
     · exact htri h12 h24 h14 hv1 hv2 hv4 hact
     · exact htri h14 h24.symm h12 hv1 hv4 hv2 hact
-  rw [rationalComponent_eq_of_layer S i hρ hlayer.1]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1]
   exact hlayer.2
 
 end Component
@@ -568,26 +568,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6UniqAbs
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn
 
-private theorem kc_single24_kd264e6 : ∀ m0 m1 m2 m3 m4 m5 : Fin 4,
-    (m0.val + 2 * m1.val + 2 * m2.val + 3 * m3.val + 2 * m4.val + m5.val ≤ 3) →
-    ∀ x ∈ zlC m0 m1 m2 m3 m4 m5, szF (zlC m0 m1 m2 m3 m4 m5) x = 24 →
-      cntB m0.val m1.val m2.val m3.val m4.val m5.val = 24 := by
-  decide +kernel
-
-
-private theorem kernelRoots_subset_of_ncard24_kd264e6 {L : Type} [Field L] [IsAlgClosed L]
-    (h3 : ((3 : ℕ) : L) ≠ 0) {a : Fin Tag.E6.rank → Lˣ} (hap : ∀ j, a j ^ 3 = 1)
-    (i : KernelComponent (rootCharHom a)) (hc : (componentRoots (rootCharHom a) i).ncard = 24) :
-    kernelRoots (rootCharHom a) ⊆ componentRoots (rootCharHom a) i := by
-  obtain ⟨ζ, w, m0, m1, m2, m3, m4, m5, hζ, hsum, hchar, hcl⟩ := kac_class_data h3 hap
-  obtain ⟨x, hx, -, hncard, -, -⟩ := hcl i
-  have hcnt := ncard_kernelRoots_eq_cntB hζ w hchar
-  have h24 := kc_single24_kd264e6 m0 m1 m2 m3 m4 m5 hsum x hx (hncard.symm.trans hc)
-  have hk : (kernelRoots (rootCharHom a)).ncard = 24 := hcnt.trans h24
-  have hle : componentRoots (rootCharHom a) i ⊆ kernelRoots (rootCharHom a) := fun γ hγ => hγ.1
-  have hfin : (kernelRoots (rootCharHom a)).Finite :=
-    (finite_setOf_isRoot Tag.E6).subset fun γ hγ => hγ.1
-  exact (Set.eq_of_subset_of_ncard_le hle (by rw [hk, hc]) hfin).ge
 
 end Kac
 
@@ -612,7 +592,7 @@ theorem e6D4OuterNotEight_holds :
       rw [show (3 : ℕ) = 2 + 1 from rfl, Nat.cast_add, h2, zero_add, Nat.cast_one]
     rw [h3]
     exact one_ne_zero
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨v, hv, hρ⟩ := S.d4_pinnedT_of_prime Nat.prime_three h3L facts_E6 kacCount_E6_four
     (by decide) (by decide)
     (fun y hy => far_d4_E6 y fun z hz => by
@@ -635,7 +615,7 @@ theorem e6D4OuterNotEight_holds :
     rw [hs, Function.iterate_one] at hnin
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hq : S.D.q = 2 ^ 3 := by rw [hq8]; norm_num
-    have hall := kernelRoots_subset_of_ncard24_kd264e6 h3L hap i hc
+    have hall := HStdExcl.kernelRoots_subset_of_ncard24 h3L hap i hc
     obtain ⟨⟨e⟩, hZ⟩ := d4t2out_rationalComponent_equiv S ⟨t, ht, Fr, hFr, hΦ⟩
       (ℓ := 2) (f := 3) (by norm_num) hq (by norm_num) hT hap i v hv hall hρ hnin
     have := CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.finite_rationalComponent S a i

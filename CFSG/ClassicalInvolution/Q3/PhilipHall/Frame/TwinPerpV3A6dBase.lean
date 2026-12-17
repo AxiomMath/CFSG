@@ -52,8 +52,6 @@ theorem h8Of : ∀ J ∈ Ω[R], Nat.card ↥J = 8 := by
 theorem aEmptyOf : ∀ J ∈ Ω[R], AEmpty Ω[R] J :=
   fun J hJ => (CoreData.of_S H.ex.1.perp.core).aEmpty_all J hJ
 
-theorem tmemW : t ∈ W := H.ex.1.datum.sq₁ ▸ W.mul_mem H.hu₁ H.hu₁
-
 theorem K_le_M : K ≤ MGrp Ω[R] W :=
   le_iSup₂_of_le K H.hK le_rfl
 
@@ -106,7 +104,7 @@ theorem K₄_mem_D : K₄ ∈ DSet Ω[R] W := by
   have hP := (CoreData.of_S hStd.perp.core).partIHypG
   have hF := H.ex.2.1
   have hz₄ : IsUniqueInvolution K₄ t := isUniqueInvolution_of_mem_twinSet hd.hz hF.1
-  exact twin_mem_DSet hP (h2Of H) H.hW (tmemW H) hF.1.1 hz₄
+  exact twin_mem_DSet hP (h2Of H) H.hW (A6jA.t_mem_W H) hF.1.1 hz₄
 
 theorem fourTwins_of : FourTwins (ae6ConjIn (ae6I Ω[R] W (u₁ * u₂)) K) t K K' K₃ K₄ := by
   have hStd := H.ex.1

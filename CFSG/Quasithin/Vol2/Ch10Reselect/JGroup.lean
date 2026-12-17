@@ -121,7 +121,7 @@ theorem fsuV_eq (h37 : Vol2Native.A37ForSQTKCat)
     · rw [h] at hc
       exact Subgroup.mem_sup_right hc
   · intro x hx
-    exact Subgroup.subset_closure ⟨t⁻¹, T.inv_mem ht, t * x * t⁻¹, mem_conjugate_iff.mp hx,
+    exact Subgroup.subset_closure ⟨t⁻¹, T.inv_mem ht, t * x * t⁻¹, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx,
       by group⟩
 
 theorem fsuM_le_normalizer_sup (h37 : Vol2Native.A37ForSQTKCat)
@@ -154,12 +154,12 @@ theorem conjugate_le_centralizer (hJ : JData T L I J) {t : G} (ht : t ∈ T)
     (htn : t ∉ Subgroup.normalizer (L : Set G))
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat) :
     CFSG.conjugate J t ≤ Subgroup.centralizer (L : Set G) :=
-  (conjugate_mono hJ.le_U t).trans
+  (GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hJ.le_U t).trans
     (conjugate_UL_le_centralizer h37 h38 hJ.fsu hJ.lt hJ.hA ht htn)
 
 theorem conjugate_le_fsuVM (hJ : JData T L I J) {t : G} (ht : t ∈ T) :
     CFSG.conjugate J t ≤ fsuVM T L I :=
-  (conjugate_mono hJ.le_U t).trans (conjugate_UL_le_fsuVM T L I (le_fsuM T L ht))
+  (GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hJ.le_U t).trans (conjugate_UL_le_fsuVM T L I (le_fsuM T L ht))
 
 theorem sup_le_fsuVM (hJ : JData T L I J) {t : G} (ht : t ∈ T) :
     J ⊔ CFSG.conjugate J t ≤ fsuVM T L I :=

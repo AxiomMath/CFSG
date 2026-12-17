@@ -5,6 +5,8 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Esc
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeS
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeSixW
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnSyl
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -164,7 +166,7 @@ theorem exists_steinberg_frame_inputs2311z {q : ℕ} (hq1 : 1 ≤ q) (Φ : D4Phi
   obtain ⟨s, hsT, hs⟩ := d4_torus_adjust Φ.Fr Φ.hFr hnεM (d4T36M (-1)) hnεw
     (d4T36M_sub_det_ne_zero hε hq1) htT
   have hsG : s ∈ adjointGroup TwistTag.D4.tag (AlgebraicClosure K) :=
-    torusGroup_le_adjointGroup' hsT
+    RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hsT
   refine ⟨Φ.g0 * s⁻¹, mul_mem Φ.hg0C (inv_mem hsG), ?_, fun e he => ?_⟩
   · have hFs : twistHom TwistTag.D4 (AlgebraicClosure K) Φ.Fr s = nε⁻¹ * (s * t) * nε := by
       rw [← hs]; group
@@ -449,9 +451,9 @@ theorem exists_frame_core_transvection_inputs2311z {ℓ f : ℕ} (hℓ : ℓ.Pri
       obtain ⟨hαr, hα1⟩ := hα
       obtain ⟨k, rfl⟩ := exists_d4RootVec_eq hαr
       have h2 := (rootChar_tup hζ3 (phiExp i j) (d4RootVec k)).symm.trans hα1
-      exact hμx k (pow_val_inj hζ (by rw [ZMod.val_zero, pow_zero]; exact h2)))
+      exact hμx k (StandardType.QTwo.qtwoDU5_pow_val_inj hζ (by rw [ZMod.val_zero, pow_zero]; exact h2)))
     have h2 := (rootChar_tup hζ3 (phiExp i' j') μ).symm.trans h1
-    exact hμy (pow_val_inj hζ (by rw [ZMod.val_zero, pow_zero]; exact h2))
+    exact hμy (StandardType.QTwo.qtwoDU5_pow_val_inj hζ (by rw [ZMod.val_zero, pow_zero]; exact h2))
   have hN3 : R ≤ Subgroup.closure {k | k * x = x * k ∧ ∃ n : ℕ, k ^ (ℓ ^ n) = 1} := by
     have hℓR : ℓ ∣ Nat.card R := by
       rw [hRcard]
@@ -474,7 +476,7 @@ theorem exists_frame_core_transvection_inputs2311z {ℓ f : ℕ} (hℓ : ℓ.Pri
         exact hdvd.trans (by exact_mod_cast h')
       exact hℓ3 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).1 h3)
     have htop : N = ⊤ := by
-      rcases CFSG.GH74.GLS.IVK.Proofs2.Lemma31g.normal_le_center_or_eq_top hQS.1 hQS.2.1 N with
+      rcases CFSG.normal_le_center_or_eq_top' hQS.1 hQS.2.1 N with
         hc | htop
       · exact absurd hc hNc
       · exact htop

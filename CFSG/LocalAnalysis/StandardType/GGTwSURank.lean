@@ -36,7 +36,7 @@ private theorem twsur_exists_maxElemAb_le {f n : ℕ} {K : Type} [Field K]
   obtain ⟨E, hE, hEN⟩ : P N := Nat.findGreatest_spec (hbound _ hP0) hP0
   refine ⟨E, ⟨hp, hp2, hpq, hE.2.1, hE.2.2, fun g hg hgE => ?_⟩, hE.1⟩
   set E' := Subgroup.closure ((E : Set ↥(unitarySU 2 f K n)) ∪ {g}) with hE'
-  have h1 := OrdPNsU.closure_comm_pow (S := (E : Set ↥(unitarySU 2 f K n)) ∪ {g}) (p := p)
+  have h1 := closure_comm_pow (S := (E : Set ↥(unitarySU 2 f K n)) ∪ {g}) (p := p)
     (by
       rintro x (hx | hx) y (hy | hy)
       · exact hE.2.2 x hx y hy

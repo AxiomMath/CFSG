@@ -4,18 +4,13 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.D
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion2.Reps
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion2.TwoFourMap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion2.QuFinal
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private theorem orderOf_eq_of_isConj' {G : Type} [Group G] {x y : G} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  simpa [MulAut.conj_apply] using (MulEquiv.orderOf_eq (MulAut.conj c) x).symm
 
 private theorem mem_derived_iff_of_fusion1 (hI : TwoHSInterface) {G : Type} [Group G] {a z : G}
     (h : IsF5Type a z) (hF1 : Fusion1Facts a z) (t : G) (htG : t ∈ Gx a) (ht2 : t ^ 2 = 1) :
@@ -38,9 +33,9 @@ private theorem mem_derived_iff_of_fusion1 (hI : TwoHSInterface) {G : Type} [Gro
       rcases inv_mem_derivedOf_cases hI h hF1 hmem ho with hta | ⟨hzt, hat, -⟩ | ⟨hat, hzat⟩
       · rw [hta, haa]
         exact ⟨fun _ => hnot1, fun _ => IsConj.refl a⟩
-      · exact ⟨fun hc => absurd (hc.trans hzt.symm) (not_isConj_of_isF5Type hI h),
+      · exact ⟨fun hc => absurd (hc.trans hzt.symm) (not_isConj_of_isF5Type' hI h),
           fun hn => absurd hat hn⟩
-      · exact ⟨fun _ hc => not_isConj_of_isF5Type hI h (hc.trans hzat.symm), fun _ => hat⟩
+      · exact ⟨fun _ hc => not_isConj_of_isF5Type' hI h (hc.trans hzat.symm), fun _ => hat⟩
     · intro hiff
       by_contra hnot
       obtain ⟨z', b', u', hF⟩ := exists_labelled_facts hI h
@@ -78,7 +73,7 @@ theorem fusion2_of_a8Shapes (hI : TwoHSInterface) (hS : SuborbitFacts) {G : Type
     (isF5Type_of_isConj h (IsConj.refl a) huB).cent_z
   have hC' : IsExtraspecialPlusByA5WrTwo ↥(Gx (a * (u : G))) :=
     (isF5Type_of_isConj h (IsConj.refl a) hauB).cent_z
-  have huord : orderOf (u : G) = 2 := by rw [← orderOf_eq_of_isConj' huB, hz2]
+  have huord : orderOf (u : G) = 2 := by rw [← orderOf_eq_of_isConj_class huB, hz2]
   have hu2 : (u : G) ^ 2 = 1 := by rw [← huord]; exact pow_orderOf_eq_one _
   have hu1 : (u : G) ≠ 1 := by
     intro h1
@@ -86,7 +81,7 @@ theorem fusion2_of_a8Shapes (hI : TwoHSInterface) (hS : SuborbitFacts) {G : Type
     norm_num at huord
   have hau : a ≠ (u : G) := by
     intro hau
-    apply not_isConj_of_isF5Type hI h
+    apply not_isConj_of_isF5Type' hI h
     rw [hau]
     exact huB.symm
   have hcomm : a * (u : G) = (u : G) * a := mem_Gx.mp u.2

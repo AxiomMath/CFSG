@@ -148,9 +148,9 @@ theorem twin_partner_spin_odd3 (hn : 4 ≤ n) (hodd : Odd (Nat.card F))
   refine ⟨conjSub g (oddTwR1 (F := F) hn3), conjSub_mem_fundamentalSubgroups hR₁mem g, ?_, ?_⟩
   · obtain ⟨W, hW⟩ := exists_standardPair_oddTw_R0_R1 (F := F) hn3
     rw [hg]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
   · obtain ⟨W, hW⟩ := exists_standardPair_oddTw_R1_twin (F := F) hn3
     rw [hR'eq]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
 
 end CFSG.ClassicalInvolution.Q3.Q3V.F4S

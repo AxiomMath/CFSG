@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263GSmall
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 

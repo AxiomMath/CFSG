@@ -19,7 +19,7 @@ variable {p : ℕ} {G : Type} [Group G] [Finite G] {D : Subgroup G}
 private theorem kof_pCore_p_eq_bot (h : Base45 p G D) :
     CFSG.pCore p ↥(Kof G) = ⊥ := by
   have hmap : (CFSG.pCore p ↥(Kof G)).map (Kof G).subtype ≤ CFSG.pCore p G := by
-    refine CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup ?_ ?_
+    refine Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup ?_ ?_
     · have : (CFSG.pCore p ↥(Kof G)).Characteristic := inferInstance
       exact ConjAct.normal_of_characteristic_of_normal
     · exact (CFSG.pCore_isPGroup (p := p) (G := ↥(Kof G))).map (Kof G).subtype
@@ -43,7 +43,7 @@ private theorem kof_pPrimeCore_two_eq_bot (h : Base45 p G D)
     · exact absurd (h2 ▸ hdd) ((Nat.prime_two.coprime_iff_not_dvd).1 hcop)
     · exact hp
   have hle : N ≤ CFSG.pCore p ↥(Kof G) :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hN hpN
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hN hpN
   rw [kof_pCore_p_eq_bot h] at hle
   exact le_bot_iff.mp hle
 

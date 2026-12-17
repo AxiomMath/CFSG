@@ -4,6 +4,8 @@ public import Certificates.Kernel.PropA.YFacts
 public import Certificates.Kernel.PropA.PChk
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.Conj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.A5Perfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,38 +22,6 @@ open scoped commutatorElement
 section Conj
 
 variable {G : Type*} [Group G] {D : Subgroup G} {k : G}
-
-theorem pa450010_map_conj_D (hk : ∀ d ∈ D, k * d * k⁻¹ ∈ D) (hk' : ∀ d ∈ D, k⁻¹ * d * k⁻¹⁻¹ ∈ D) :
-    D.map (MulAut.conj k).toMonoidHom = D := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact hk z hz
-  · intro hy
-    refine ⟨k⁻¹ * y * k, ?_, ?_⟩
-    · have h := hk' y hy
-      rwa [inv_inv] at h
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
-theorem pa450010_map_conj_inv_map (Q : Subgroup G) (k : G) :
-    (Q.map (MulAut.conj k⁻¹).toMonoidHom).map (MulAut.conj k).toMonoidHom = Q := by
-  rw [Subgroup.map_map]
-  have hcomp : (MulAut.conj k).toMonoidHom.comp (MulAut.conj k⁻¹).toMonoidHom = MonoidHom.id G := by
-    ext y
-    simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    group
-  rw [hcomp, Subgroup.map_id]
-
-theorem pa450010_map_conj_inv (hD : D.map (MulAut.conj k).toMonoidHom = D) :
-    D.map (MulAut.conj k⁻¹).toMonoidHom = D := by
-  have h := pa450010_map_conj_inv_map D k⁻¹
-  rw [inv_inv] at h
-  calc D.map (MulAut.conj k⁻¹).toMonoidHom
-      = (D.map (MulAut.conj k).toMonoidHom).map (MulAut.conj k⁻¹).toMonoidHom := by rw [hD]
-    _ = D := h
 
 theorem pa450010_conj_inf_cent (hD : D.map (MulAut.conj k).toMonoidHom = D) (x : G) :
     (D ⊓ centralizer ({x} : Set G)).map (MulAut.conj k).toMonoidHom =
@@ -85,7 +55,7 @@ theorem pa450010_goodPerf_conj {r : G} (h : GoodPerf D (centralizer ({r} : Set G
     (hD : D.map (MulAut.conj k).toMonoidHom = D) :
     GoodPerf D (centralizer ({k * r * k⁻¹} : Set G)) := by
   intro Q hQ hQperf
-  have hD' := pa450010_map_conj_inv hD
+  have hD' := CFSG.pa450010_map_conj_inv hD
   have e : k⁻¹ * (k * r * k⁻¹) * k⁻¹⁻¹ = r := by group
   have hstep : (D ⊓ centralizer ({k * r * k⁻¹} : Set G)).map (MulAut.conj k⁻¹).toMonoidHom
       = D ⊓ centralizer ({r} : Set G) := by
@@ -95,7 +65,7 @@ theorem pa450010_goodPerf_conj {r : G} (h : GoodPerf D (centralizer ({r} : Set G
   have hperf : ⁅Q.map (MulAut.conj k⁻¹).toMonoidHom, Q.map (MulAut.conj k⁻¹).toMonoidHom⁆ =
       Q.map (MulAut.conj k⁻¹).toMonoidHom := by
     rw [← Subgroup.map_commutator, hQperf]
-  have hQ' := (pa450010_map_conj_inv_map Q k).symm
+  have hQ' := (CFSG.conj_inv_conj Q k).symm
   rcases h _ hmap hperf with hbot | ⟨y, hy, hj⟩
   · left
     rw [hQ', hbot, Subgroup.map_bot]
@@ -228,7 +198,7 @@ theorem pa450010_prepZd : PRep 28 5 (pcomp 28 5 (mask 5) (pcomp 28 5 (mask 5) (p
   rw [bAnd_eq, Bool.and_eq_true] at h
   have hd : PRep 28 5 (pa450010PD 0) pa450010d := pa450010_root (b := false) (by norm_num) h.1
   exact prep_pcomp (by norm_num) (prep_pcomp (by norm_num) hd pa450010_prepX)
-    (CFSG.KC.OrbGroup.prep_inv hd h.2)
+    (SporSch.MOC.prep_inv_of_permOK hd h.2)
 
 theorem pa450010_CKG (b : Bool) :
     K28 b ⊓ centralizer ({pG b} : Set (Perm (Fin 28))) ≤
@@ -318,7 +288,7 @@ theorem pa450010_perfect_cent (b : Bool) :
   have ht : c ≠ pT := fun h => hcn (h ▸ mem_zpowers pT)
   obtain ⟨i, hi, ⟨k, hk, rfl⟩, -⟩ := pa450010_cover b hc hsq h1 ht
   have hD : D28.map (MulAut.conj k).toMonoidHom = D28 :=
-    pa450010_map_conj_D (D28_conj b k hk) (D28_conj b k⁻¹ (inv_mem hk))
+    CFSG.pa450010_map_conj_D (D28_conj b k hk) (D28_conj b k⁻¹ (inv_mem hk))
   rcases pa450010_goodPerf_conj (pa450010_good b i hi) hD Q hQ hperf with hbot | ⟨x', hx', hQx'⟩
   · exact Or.inl hbot
   · exact Or.inr ⟨x', hx'.mem, hx'.orderOf_eq, hx'.card_cent, hQx', hx'.cent_jOf⟩

@@ -211,8 +211,4 @@ theorem sum_three {M : Type*} [AddCommMonoid M] {a b c : Fin 3} (hab : a ≠ b) 
     | exact absurd rfl hbc
     | (rw [Fin.sum_univ_three]; ac_rfl)
 
-theorem cover_three : ∀ {a b c : Fin 3}, a ≠ b → a ≠ c → b ≠ c → ∀ i : Fin 3,
-    i = a ∨ i = b ∨ i = c := by
-  decide
-
 end CFSG.RankThree.PartOne.KFOUT3

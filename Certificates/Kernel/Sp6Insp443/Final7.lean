@@ -13,18 +13,16 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.Sp6I CFSG.KC.KGC31P C
   CFSG.Quasithin.KGC31.Native CFSG.Sporadic.Th.Native
 open CFSG.KC.Child3 (tabP)
 
-theorem sz36 : szOK 36 6 = true := by decide +kernel
-
 theorem cand7 {k : Nat} (hk : k < 6) :
     cands7.getD k [] = ((cands7.getD k []).map (packT 6)).map (tabP 36 6) ∧
       ∀ a ∈ (cands7.getD k []).map (packT 6), PP 36 6 a := by
   have hl : k < cands7.length := hk
-  refine tabsK_spec sz36 (List.all_eq_true.mp ch725107k.1 _ ?_)
+  refine tabsK_spec CertificateChecks.KernelLC.Sp6J.kSz (List.all_eq_true.mp ch725107k.1 _ ?_)
   rw [List.getD_eq_getElem _ _ hl]
   exact List.getElem_mem _
 
 theorem x7_tab : x7T = tabP 36 6 (packT 6 x7T) ∧ PP 36 6 (packT 6 x7T) := by
-  obtain ⟨e, h⟩ := tabsK_spec sz36 ch725107k.2
+  obtain ⟨e, h⟩ := tabsK_spec CertificateChecks.KernelLC.Sp6J.kSz ch725107k.2
   exact ⟨List.head_eq_of_cons_eq e, h _ List.mem_cons_self⟩
 
 theorem sub7 {k j : Nat} (hk : k < 6) (hj : j < 6)
@@ -32,7 +30,7 @@ theorem sub7 {k j : Nat} (hk : k < 6) (hj : j < 6)
     subOK 36 (cands7.getD k []) (cands7.getD j []) = true := by
   obtain ⟨e1, p1⟩ := cand7 hk
   obtain ⟨e2, p2⟩ := cand7 hj
-  exact (congrArg₂ (subOK 36) e1 e2).trans ((subOK_tabP sz36 p1 p2).trans h)
+  exact (congrArg₂ (subOK 36) e1 e2).trans ((subOK_tabP CertificateChecks.KernelLC.Sp6J.kSz p1 p2).trans h)
 
 theorem irr7 {k j : Nat} (hk : k < 6) (hj : j < 6) {R : List (List Nat)}
     (h : pirrW 36 6 7 (packT 6 x7T) (pinv 36 6 (packT 6 x7T)) ((cands7.getD k []).map (packT 6))
@@ -41,7 +39,7 @@ theorem irr7 {k j : Nat} (hk : k < 6) (hj : j < 6) {R : List (List Nat)}
   obtain ⟨e1, p1⟩ := cand7 hk
   obtain ⟨e2, p2⟩ := cand7 hj
   obtain ⟨ex, px⟩ := x7_tab
-  have key := irrOK_of_pirrW sz36 px p1 p2 h
+  have key := irrOK_of_pirrW CertificateChecks.KernelLC.Sp6J.kSz px p1 p2 h
   have tr : ∀ X U W, X = tabP 36 6 (packT 6 x7T) →
       U = ((cands7.getD k []).map (packT 6)).map (tabP 36 6) →
       W = ((cands7.getD j []).map (packT 6)).map (tabP 36 6) →

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33f
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34E54NoFF
 public import CFSG.Quasithin.Vol2.Ch9KGFFB51
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -32,18 +36,6 @@ theorem eq_one_of_commute_conj (hZ : Subgroup.center S = ⊥) {φ : MulAut S}
   rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at h2
   exact h2.symm
 
-theorem conj_injective (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro s hs
-  rw [MonoidHom.mem_ker] at hs
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have := congrArg (fun ψ : MulAut S => ψ g) hs
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc g * s = s * g * s⁻¹ * s := by rw [this]
-    _ = s * g := by group
-
 theorem centralizer_eq_bot_of_aut [Finite S] (hZ : Subgroup.center S = ⊥) (e : X ≃* MulAut S)
     {N : Subgroup X} (hNn : N.Normal) (hN : IsSimpleGroup ↥N) (hc : Nat.card ↥N = Nat.card S) :
     Subgroup.centralizer (N : Set X) = ⊥ := by
@@ -54,7 +46,7 @@ theorem centralizer_eq_bot_of_aut [Finite S] (hZ : Subgroup.center S = ⊥) (e :
     ext y : 1
     simp [MulAut.mul_apply, MulAut.conj_apply]⟩
   have hcInn : Nat.card ↥Inn = Nat.card S :=
-    (Nat.card_congr (MonoidHom.ofInjective (conj_injective hZ)).toEquiv).symm
+    (Nat.card_congr (MonoidHom.ofInjective (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)).toEquiv).symm
   set M : Subgroup X := Inn.comap e.toMonoidHom with hM
   have hMn : M.Normal := hInnN.comap _
   have hNM : N ≤ M := by
@@ -195,7 +187,7 @@ theorem lieModel_psl3Model {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4)
 theorem center_psl3Model_eq_bot {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4) :
     Subgroup.center (PSL3Model F) = ⊥ := by
   have hLie := lieModel_psl3Model hF
-  have : IsSimpleGroup (PSL3Model F) := E54.isSimpleGroup_of_lieModel hLie
+  have : IsSimpleGroup (PSL3Model F) := OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four hLie
   rcases (Subgroup.center (PSL3Model F)).normal_of_characteristic.eq_bot_or_eq_top with h | h
   · exact h
   · exfalso
@@ -213,7 +205,7 @@ theorem centralizer_star_le_of_case1 (h918 : HypF918 T V L V₁ Vp H K) (h1 : Ca
         z ^ 3 = 1 := by
   have hKn := star_normal_of_case1 h918 h1
   rcases h1.2.1 with ⟨F, _, _, hF, ⟨e₁⟩, ⟨e₂⟩⟩ | ⟨F, _, _, hF, ⟨e₁⟩, -, hsq⟩
-  · have : IsSimpleGroup (PSL3Model F) := E54.isSimpleGroup_of_lieModel (lieModel_psl3Model hF)
+  · have : IsSimpleGroup (PSL3Model F) := OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four (lieModel_psl3Model hF)
     have hN : IsSimpleGroup ↥(S126.star H K) := e₁.isSimpleGroup
     have hC := centralizer_eq_bot_of_aut (center_psl3Model_eq_bot hF) e₂ hKn hN
       (Nat.card_congr e₁.toEquiv)
@@ -227,14 +219,14 @@ theorem centralizer_star_le_of_case1 (h918 : HypF918 T V L V₁ Vp H K) (h1 : Ca
       have hc3 : Nat.card ↥(Subgroup.center ↥(S126.star H K)) = 3 := by
         rw [Nat.card_congr (Subgroup.centerCongr
           (e₁.trans (specialLinearGroupEquivStatedSL 3 F).symm)).toEquiv]
-        exact Ch9.KGFF.card_center_sl3_four hF
+        exact card_center_slThree hF
       have h1' := pow_card_eq_one' (G := ↥(Subgroup.center ↥(S126.star H K)))
         (x := ⟨⟨z, hz⟩, hcen⟩)
       rw [hc3] at h1'
       exact congrArg (fun w : ↥(Subgroup.center ↥(S126.star H K)) =>
         (((w : ↥(S126.star H K)) : S126.HStar H))) h1'
     exact ⟨centralizer_le_of_sq_mem hKn hsq
-      (CFSG.QuasithinUnique.Setup.Campbell.pCore_quotient_pCore_eq_bot' 2) h3, h3⟩
+      (SteinbergBS.pCore_quotient_pCore_eq_bot 2) h3, h3⟩
 
 theorem exists_outer_pair (h918 : HypF918 T V L V₁ Vp H K) (h1 : Case1 T L H K)
     (hidx : (S126.star H K).index = 4) (hsq : ∀ x : S126.HStar H, x ^ 2 ∈ S126.star H K) :

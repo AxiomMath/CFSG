@@ -240,9 +240,9 @@ private theorem modV_card_range_modEq_one
   let σR : Equiv.Perm ↥R := MulAction.toPermHom L ↥R x
   have hσR3 : σR ^ 3 = 1 := by
     rw [show σR = MulAction.toPermHom L ↥R x from rfl, ← map_pow, hx3pow, map_one]
-  have hsupp : σR.supportᶜ = ({1} : Finset ↥R) := by
+  have hsupp : σR.supportFinsetᶜ = ({1} : Finset ↥R) := by
     ext r
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, Finset.mem_singleton]
     constructor
     · intro hr
       have hxr : x • r = r := by
@@ -257,7 +257,7 @@ private theorem modV_card_range_modEq_one
         exact hone x
       rw [h1]
       simp
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1) hσR3
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) hσR3
   rw [hsupp] at hmod
   simpa [Nat.card_eq_fintype_card] using hmod.symm
 

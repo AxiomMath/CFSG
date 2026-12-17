@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCentralizerB1
 public import CFSG.LieType.BorelTits.Symplectic
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -108,10 +109,6 @@ theorem conj_mem_lagR0 [CharP F 2] {C : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin 
 end Alt
 
 section Groups
-
-theorem lag_neg_eq [CharP F 2] {ι κ : Type*} (M : Matrix ι κ F) : -M = M := by
-  ext a b
-  rw [Matrix.neg_apply, CharTwo.neg_eq]
 
 theorem spJ_mul_spJ_of_charTwo [CharP F 2] : spJ m F * spJ m F = 1 := by
   rw [CFSG.LieType.BorelTits.spJ_mul_spJ, lag_neg_eq]

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARem
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Prod
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cm
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -55,7 +56,7 @@ theorem p0_center_O (hc : Ctx8e t L S x₁ x₂ lam rho tau) :
     exact ((Subgroup.mem_centralizer_iff.mp hkM.2) v hv).symm
   have hVcases : ∀ c ∈ closure {t, tau}, c ≠ 1 → c = t ∨ c = tau ∨ c = t * tau := by
     intro c hc_cl hc1
-    have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+    have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
     have htau2 : tau * tau = 1 := by simpa [pow_two] using hc.l44.1
     have httau : t * tau = tau * t :=
       (S4A.mem_invCent_iff.mp (hc.le_invCent hc.tau_mem)).symm

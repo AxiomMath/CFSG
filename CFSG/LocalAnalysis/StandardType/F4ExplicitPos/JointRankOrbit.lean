@@ -39,7 +39,7 @@ theorem componentRoots_image_eq_of_rank_ge_two
     have hδj : δ ∈ componentRoots χ j := by
       rw [← hj]
       exact hδ
-    refine ⟨iform_eq_zero_of_mem_componentRoots' hij hγ hδj, ?_⟩
+    refine ⟨LieType.Chevalley.iform_eq_zero_of_ne_class hij hγ hδj, ?_⟩
     have hmk : (⟦⟨γ, hγ.1⟩⟧ : KernelComponent χ) ≠ ⟦⟨δ, hδj.1⟩⟧ := by
       rw [hγ.2, hδj.2]
       exact hij

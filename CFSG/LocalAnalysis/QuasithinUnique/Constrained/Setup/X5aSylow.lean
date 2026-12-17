@@ -14,13 +14,6 @@ open Matrix CFSG.LinearGroups.UnitaryThreeOverNine CFSG.LocalAnalysis.ComponentI
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
   CFSG.Assembly.LowTwoRank
 
-theorem isPrimeFormGram_one' {K : Type} [Field K] {n : ℕ} : IsPrimeFormGram (1 : GL (Fin n) K) := by
-  refine ⟨by rw [Units.val_one, transpose_one], fun i j => ?_⟩
-  rw [Units.val_one, Matrix.one_apply]
-  split_ifs
-  · exact one_mem _
-  · exact zero_mem _
-
 @[expose] noncomputable def unitaryBarEquiv {p f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) : K ≃+* K :=
   RingEquiv.ofBijective h.bar (Function.Involutive.bijective h.bar_bar)

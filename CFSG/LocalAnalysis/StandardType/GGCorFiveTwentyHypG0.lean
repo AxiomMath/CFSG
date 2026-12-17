@@ -46,9 +46,9 @@ theorem commutes_ggAutNormalClosure_of_not_le {p : ℕ} (hp : p.Prime) {Bs L J G
     have hf : Function.Injective (MulAut.conj w).toMonoidHom := (MulAut.conj w).injective
     rcases hD (ggConjAut Bs hwN * t * (ggConjAut Bs hwN)⁻¹) (Jt.map (MulAut.conj w).toMonoidHom)
         (hr.conj' _) (mem_ggInduced_map_conj hwN hind)
-        (by rw [ggFixG_conj hwN, centralizer_map_conj]; exact Subgroup.map_mono hJC)
+        (by rw [ggFixG_conj hwN, centralizer_map_conj_eq]; exact Subgroup.map_mono hJC)
         (by
-          rw [ggFixG_conj hwN, centralizer_map_conj]
+          rw [ggFixG_conj hwN, centralizer_map_conj_eq]
           exact (CFSG.ComponentClassification.Burgoyne.isPComponent_subgroupOf_map_iff p hp
             hf).mp hpc) with hle | hcomm
     ·
@@ -99,5 +99,46 @@ theorem ggHypG0Input_of_dichotomy (hD : GGHypDichotomyInput) (hE : GGExcReflInpu
     exact mem_ggAutomizer_iff.mpr ⟨g, Subgroup.mem_top g, hgN, hg⟩
   · exact commutes_ggAutNormalClosure_of_not_le hHyp.1.1.2.2.2.2.2.1.1 (le_ggG0_left p B x L D J)
       (hD G p B Bs x L D J hHyp hq hN hW) hr hind hJC hpc hJt
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem tb_normal {G : Type} [Group G] {Bs L J : Subgroup G} {c : MulAut ↥Bs}
+    (hc : c ∈ ggAutomizer L Bs)
+    {φ : MulAut ↥Bs} (hφ : φ ∈ ggAutNormalClosure L J Bs) :
+    c * φ * c⁻¹ ∈ ggAutNormalClosure L J Bs := by
+  have hcI : c ∈ ggInduced L Bs := by
+    rw [ggAutomizer_eq] at hc
+    exact hc
+  refine Subgroup.closure_induction
+    (p := fun φ _ => c * φ * c⁻¹ ∈ ggAutNormalClosure L J Bs) ?_ ?_ ?_ ?_ hφ
+  · rintro _ ⟨c', hc', a, ha, rfl⟩
+    apply Subgroup.subset_closure
+    refine ⟨c * c', mul_mem_ggInduced hcI hc', a, ha, ?_⟩
+    group
+  · simp
+  · intro x y _ _ hx hy
+    have e : c * (x * y) * c⁻¹ = (c * x * c⁻¹) * (c * y * c⁻¹) := by group
+    rw [e]
+    exact Subgroup.mul_mem _ hx hy
+  · intro x _ hx
+    have e : c * x⁻¹ * c⁻¹ = (c * x * c⁻¹)⁻¹ := by group
+    rw [e]
+    exact Subgroup.inv_mem _ hx
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem tb_le_normalClosure {G : Type} [Group G] {Bs L J : Subgroup G} {a : MulAut ↥Bs}
+    (ha : a ∈ ggAutomizer J Bs) : a ∈ ggAutNormalClosure L J Bs := by
+  have haI : a ∈ ggInduced J Bs := by
+    rw [ggAutomizer_eq] at ha
+    exact ha
+  apply Subgroup.subset_closure
+  exact ⟨1, one_mem_ggInduced L Bs, a, haI, by group⟩
 
 end CFSG.StandardType

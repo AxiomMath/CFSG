@@ -18,46 +18,6 @@ section Formulas
 
 variable {τ : Tag} {R : Type*} [CommRing R]
 
-theorem rootVec_eq_single {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ R β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 :=
-  dite_eq_left hβ
-
-theorem rootVec_eq_zero {β : Fin τ.rank → ℤ} (hβ : ¬IsRoot τ β) : rootVec τ R β = 0 :=
-  dite_eq_right hβ
-
-theorem xOp_hVec_eq (i j : Fin τ.rank) (c : R) :
-    xOp τ R i c (hVec τ R j) =
-      hVec τ R j + (((τ.cartan j i).natAbs : R) * c) • rootVec τ R (Pi.single i 1) := by
-  change xOp τ R i c (Finsupp.single (Sum.inl j) 1) = _
-  rw [xOp, Finsupp.linearCombination_single, one_smul]
-
-theorem xOp_rootVec_single_eq (i : Fin τ.rank) (c : R) :
-    xOp τ R i c (rootVec τ R (Pi.single i 1)) = rootVec τ R (Pi.single i 1) := by
-  rw [rootVec_eq_single (isRoot_single τ i), xOp, Finsupp.linearCombination_single, one_smul]
-  exact ite_eq_left rfl
-
-theorem xOp_rootVec_neg_single_eq (i : Fin τ.rank) (c : R) :
-    xOp τ R i c (rootVec τ R (-Pi.single i 1)) =
-      rootVec τ R (-Pi.single i 1) + c • hVec τ R i + c ^ 2 • rootVec τ R (Pi.single i 1) := by
-  rw [rootVec_eq_single (isRoot_neg_single τ i), xOp, Finsupp.linearCombination_single,
-    one_smul]
-  exact (ite_eq_right (single_ne_neg_single i).symm).trans (ite_eq_left rfl)
-
-theorem xOp_rootVec_of_ne_eq (i : Fin τ.rank) (c : R) {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) :
-    xOp τ R i c (rootVec τ R α) =
-      ∑ k ∈ Finset.range (stringUp τ i α + 1),
-        (((stringDown τ i α + k).choose k : R) * c ^ k) •
-          rootVec τ R (α + (k : ℤ) • Pi.single i 1) := by
-  rw [rootVec_eq_single hα, xOp, Finsupp.linearCombination_single, one_smul]
-  exact (ite_eq_right h₁).trans (ite_eq_right h₂)
-
-theorem yOp_rootVec_single_eq (i : Fin τ.rank) (c : R) :
-    yOp τ R i c (rootVec τ R (Pi.single i 1)) =
-      rootVec τ R (Pi.single i 1) + c • hVec τ R i + c ^ 2 • rootVec τ R (-Pi.single i 1) := by
-  rw [rootVec_eq_single (isRoot_single τ i), yOp, Finsupp.linearCombination_single, one_smul]
-  exact (ite_eq_right (single_ne_neg_single i)).trans (ite_eq_left rfl)
-
 end Formulas
 
 variable {F : Type} [Field F]
@@ -77,7 +37,7 @@ theorem xOp_one_rootVec_of_ne (i : Fin Tag.E8.rank) {α : Fin Tag.E8.rank → �
   · have : ¬ IsRoot .E8 (α + (1 : ℤ) • Pi.single i 1) := by
       rw [h1]; omega
     rw [one_smul] at this
-    simp [rootVec_eq_zero this]
+    simp [Blueprint.Chevalley.rootVec_of_not_isRoot this]
   · have hq : q = 0 := by omega
     subst hq
     simp [Finset.sum_range_succ]
@@ -90,16 +50,16 @@ theorem Dop_apply (i : Fin Tag.E8.rank) (v : AdjMod F) : Dop F i v = xOp .E8 F i
 theorem Dop_hVec (i j : Fin Tag.E8.rank) :
     Dop F i (hVec .E8 F j) = ((Tag.E8.cartan j i).natAbs : F) •
       rootVec .E8 F (Pi.single i 1) := by
-  rw [Dop_apply, xOp_hVec_eq, mul_one]; abel
+  rw [Dop_apply, Survivors.xOp_hVec_eq, mul_one]; abel
 
 theorem Dop_rootVec_single (i : Fin Tag.E8.rank) :
     Dop F i (rootVec .E8 F (Pi.single i 1)) = 0 := by
-  rw [Dop_apply, xOp_rootVec_single_eq, sub_self]
+  rw [Dop_apply, Survivors.xOp_rootVec_single_eq, sub_self]
 
 theorem Dop_rootVec_neg_single (i : Fin Tag.E8.rank) :
     Dop F i (rootVec .E8 F (-Pi.single i 1)) =
       hVec .E8 F i + rootVec .E8 F (Pi.single i 1) := by
-  rw [Dop_apply, xOp_rootVec_neg_single_eq]
+  rw [Dop_apply, Survivors.xOp_rootVec_neg_single_eq]
   simp only [one_smul, one_pow]
   abel
 
@@ -136,21 +96,21 @@ theorem coordR_rootVec {α : Fin Tag.E8.rank → ℤ} (hα : IsRoot .E8 α) (β 
     coordR (rootVec .E8 F α) β = if α = β then 1 else 0 := by
   classical
   unfold coordR
-  rw [rootVec_eq_single hα]
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
   by_cases hβ : IsRoot .E8 β
   · rw [dite_eq_left hβ, Finsupp.single_apply]
     by_cases h : α = β
     · subst h; simp
     · rw [ite_eq_right h, ite_eq_right]
       intro h'
-      exact h (congrArg Subtype.val (Sum.inr.inj h'))
+      exact h (congrArg Subtype.val (Sum.inr.inj h')).symm
   · rw [dite_eq_right hβ, ite_eq_right]
     rintro rfl
     exact hβ hα
 
 theorem coordR_rootVec_of_not {α : Fin Tag.E8.rank → ℤ} (hα : ¬ IsRoot .E8 α)
     (β : Fin Tag.E8.rank → ℤ) : coordR (rootVec .E8 F α) β = 0 := by
-  rw [rootVec_eq_zero hα, coordR_zero]
+  rw [Blueprint.Chevalley.rootVec_of_not_isRoot hα, coordR_zero]
 
 theorem coordR_Dop (i : Fin Tag.E8.rank) (v : AdjMod F) {β : Fin Tag.E8.rank → ℤ}
     (hβ : IsRoot .E8 β) (hβe : β ≠ Pi.single i 1) :
@@ -167,7 +127,7 @@ theorem coordR_Dop (i : Fin Tag.E8.rank) (v : AdjMod F) {β : Fin Tag.E8.rank �
         mul_zero]
     · change coordR (Dop F i (Finsupp.single (Sum.inr ⟨α, hα⟩) 1)) β =
         coordR (Finsupp.single (Sum.inr ⟨α, hα⟩) 1) _
-      rw [← rootVec_eq_single hα]
+      rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
       by_cases h1 : α = Pi.single i 1
       · subst h1
         rw [Dop_rootVec_single, coordR_zero, coordR_rootVec (isRoot_single _ i), ite_eq_right]
@@ -216,7 +176,7 @@ theorem adj_induction {P : AdjMod F → Prop} (h0 : P 0) (hadd : ∀ v w, P v �
     refine hsmul a _ ?_
     rcases b with j | ⟨α, hα⟩
     · exact hH j
-    · rw [← rootVec_eq_single hα]; exact hR α
+    · rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]; exact hR α
 
 theorem rootVec_inl (α : Fin Tag.E8.rank → ℤ) (k : Fin Tag.E8.rank) :
     (rootVec .E8 F α : AdjMod F) (Sum.inl k) = 0 := by
@@ -226,7 +186,7 @@ theorem rootVec_inl (α : Fin Tag.E8.rank → ℤ) (k : Fin Tag.E8.rank) :
 theorem hVec_inl (j k : Fin Tag.E8.rank) :
     (hVec .E8 F j : AdjMod F) (Sum.inl k) = if j = k then 1 else 0 := by
   unfold hVec
-  simp [Finsupp.single_apply]
+  simp [Finsupp.single_apply, eq_comm]
 
 theorem Dop_inl (i : Fin Tag.E8.rank) (v : AdjMod F) (k : Fin Tag.E8.rank) :
     (Dop F i v) (Sum.inl k) = if k = i then coordR v (-Pi.single i 1) else 0 := by
@@ -234,18 +194,18 @@ theorem Dop_inl (i : Fin Tag.E8.rank) (v : AdjMod F) (k : Fin Tag.E8.rank) :
     if k = i then coordR v (-Pi.single i 1) else 0) ?_ ?_ ?_ ?_ ?_ v
   · simp [coordR_zero]
   · intro v w hv hw
-    simp only [map_add, Finsupp.add_apply, hv, hw, coordR_add]
+    simp only [map_add, add_apply, hv, hw, coordR_add]
     split_ifs <;> simp
   · intro c v hv
-    simp only [map_smul, Finsupp.smul_apply, hv, coordR_smul, smul_eq_mul]
+    simp only [map_smul, smul_apply, hv, coordR_smul, smul_eq_mul]
     split_ifs <;> simp
   · intro j
-    rw [Dop_hVec, Finsupp.smul_apply, rootVec_inl, coordR_hVec]
+    rw [Dop_hVec, smul_apply, rootVec_inl, coordR_hVec]
     split_ifs <;> simp
   · intro α
     by_cases hα : IsRoot .E8 α
     swap
-    · rw [rootVec_eq_zero hα]; simp [coordR_zero]
+    · rw [Blueprint.Chevalley.rootVec_of_not_isRoot hα]; simp [coordR_zero]
     by_cases h1 : α = Pi.single i 1
     · subst h1
       rw [Dop_rootVec_single, coordR_rootVec (isRoot_single _ i),
@@ -253,7 +213,7 @@ theorem Dop_inl (i : Fin Tag.E8.rank) (v : AdjMod F) (k : Fin Tag.E8.rank) :
       split_ifs <;> simp
     by_cases h2 : α = -Pi.single i 1
     · subst h2
-      rw [Dop_rootVec_neg_single, Finsupp.add_apply, rootVec_inl, hVec_inl,
+      rw [Dop_rootVec_neg_single, add_apply, rootVec_inl, hVec_inl,
         coordR_rootVec (isRoot_neg_single _ i), ite_eq_left rfl]
       by_cases hk : k = i
       · subst hk; simp
@@ -270,10 +230,10 @@ theorem coordR_Dop_single (i : Fin Tag.E8.rank) (v : AdjMod F) :
         ∑ j, ((Tag.E8.cartan j i).natAbs : F) * v (Sum.inl j)) ?_ ?_ ?_ ?_ ?_ v
   · simp [coordR_zero]
   · intro v w hv hw
-    simp only [map_add, coordR_add, hv, hw, Finsupp.add_apply, mul_add, Finset.sum_add_distrib]
+    simp only [map_add, coordR_add, hv, hw, add_apply, mul_add, Finset.sum_add_distrib]
     abel
   · intro c v hv
-    simp only [map_smul, coordR_smul, hv, Finsupp.smul_apply, smul_eq_mul, mul_add,
+    simp only [map_smul, coordR_smul, hv, smul_apply, smul_eq_mul, mul_add,
       Finset.mul_sum]
     congr 1
     refine Finset.sum_congr rfl fun j _ => by ring
@@ -284,7 +244,7 @@ theorem coordR_Dop_single (i : Fin Tag.E8.rank) (v : AdjMod F) :
   · intro α
     by_cases hα : IsRoot .E8 α
     swap
-    · rw [rootVec_eq_zero hα]; simp [coordR_zero]
+    · rw [Blueprint.Chevalley.rootVec_of_not_isRoot hα]; simp [coordR_zero]
     simp only [rootVec_inl, mul_zero, Finset.sum_const_zero, add_zero]
     by_cases h1 : α = Pi.single i 1
     · subst h1
@@ -303,10 +263,6 @@ theorem coordR_Dop_single (i : Fin Tag.E8.rank) (v : AdjMod F) :
         exact add_right_cancel this
       · rw [coordR_rootVec_of_not hr]
 
-
-theorem cartan_symm (i j : Fin Tag.E8.rank) : Tag.E8.cartan i j = Tag.E8.cartan j i := by
-  have h : ∀ i j : Fin Tag.E8.rank, Tag.E8.cartan i j - Tag.E8.cartan j i = 0 := by decide +kernel
-  exact sub_eq_zero.1 (h i j)
 
 theorem natAbs_cartan_cast [CharP F 2] (i j : Fin Tag.E8.rank) :
     (((Tag.E8.cartan i j).natAbs : ℕ) : F) = ((Tag.E8.cartan i j : ℤ) : F) := by
@@ -339,7 +295,7 @@ theorem cartan_mod_two_inj [CharP F 2] : ∀ x : Fin Tag.E8.rank → F,
     have := hx c
     rw [← this]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [natAbs_cartan_cast, cartan_symm]
+    rw [natAbs_cartan_cast, StandardType.TableBExc.Three.cartan_symm_E8]
   have hΩ : ∀ l j : Fin Tag.E8.rank,
       ∑ c, ((e8Omega c l : ℤ) : F) * ((Tag.E8.cartan c j : ℤ) : F) = if l = j then 1 else 0 := by
     intro l j
@@ -375,13 +331,13 @@ theorem eq_smul_rootVec_theta_of_fixed [CharP F 2] (v : AdjMod F) (h : ∀ i, Do
     congrFun (cartan_mod_two_inj (fun j => v (Sum.inl j)) hcart) j
   ext b
   rcases b with j | ⟨α, hα⟩
-  · rw [Finsupp.smul_apply, rootVec_inl, hH, smul_zero]
-  · rw [Finsupp.smul_apply]
+  · rw [smul_apply, rootVec_inl, hH, smul_zero]
+  · rw [smul_apply]
     by_cases hθ : α = e8Theta
     · subst hθ
-      rw [rootVec_eq_single isRoot_theta, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+      rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot isRoot_theta, Finsupp.single_eq_same, smul_eq_mul, mul_one]
       simp [coordR, isRoot_theta]
-    · rw [rootVec_eq_single isRoot_theta, Finsupp.single_apply, ite_eq_right, smul_zero]
+    · rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot isRoot_theta, Finsupp.single_apply, ite_eq_right, smul_zero]
       · by_cases hj : ∃ j : Fin Tag.E8.rank, α = -Pi.single j 1
         · obtain ⟨j, rfl⟩ := hj
           have := hneg j
@@ -397,6 +353,6 @@ theorem eq_smul_rootVec_theta_of_fixed [CharP F 2] (v : AdjMod F) (h : ∀ i, Do
           rw [h i, coordR_zero, add_sub_cancel_right] at this
           simpa [coordR, hα] using this.symm
       · intro h'
-        exact hθ (congrArg Subtype.val (Sum.inr.inj h')).symm
+        exact hθ (congrArg Subtype.val (Sum.inr.inj h'))
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc

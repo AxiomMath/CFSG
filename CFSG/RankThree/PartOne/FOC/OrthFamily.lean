@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.FOC.OrthOuter
 public import CFSG.RankThree.PartOne.FOC.LieAssemble
 import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
 import CFSG.RankThree.PartOne.KF.F128Cls
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -68,7 +69,7 @@ theorem fieldInnerT_orth_odd {T : Type} [Group T] [Finite T] {n f ℓ p : ℕ} (
   have hout : OuterComp p (matrixProjectiveDerived (coordinateQuadOdd n K)) :=
     outerComp_matrix_odd hC hp (by omega) hpℓ K hK e
   exact FieldInnerT.of_mulEquiv ξ hp
-    (fieldInnerT_of_comp (center_eq_bot_of_nonab hsP hnabP) hin hout)
+    (fieldInnerT_of_comp (center_eq_bot_of_simple' hsP hnabP) hin hout)
 
 theorem fieldInnerT_orth_plus {T : Type} [Group T] [Finite T] {n f ℓ p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hpℓ : p ≠ ℓ) (hs : IsSimpleGroup T) (hnab : ∃ a b : T, a * b ≠ b * a)
@@ -96,7 +97,7 @@ theorem fieldInnerT_orth_plus {T : Type} [Group T] [Finite T] {n f ℓ p : ℕ} 
   have hout : OuterComp p (matrixProjectiveDerived (coordinateQuadPlus n K)) :=
     outerComp_matrix_plus hC hp (by omega) hpℓ K hK e
   exact FieldInnerT.of_mulEquiv ξ hp
-    (fieldInnerT_of_comp (center_eq_bot_of_nonab hsP hnabP) hin hout)
+    (fieldInnerT_of_comp (center_eq_bot_of_simple' hsP hnabP) hin hout)
 
 theorem fieldInnerT_orth_minus {T : Type} [Group T] [Finite T] {n f ℓ p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hpℓ : p ≠ ℓ) (hs : IsSimpleGroup T) (hnab : ∃ a b : T, a * b ≠ b * a)
@@ -127,7 +128,7 @@ theorem fieldInnerT_orth_minus {T : Type} [Group T] [Finite T] {n f ℓ p : ℕ}
   have hout : OuterComp p (matrixProjectiveDerived (coordinateQuadMinus n K hn b c')) :=
     outerComp_matrix_minus hC hn hp (by omega) hpℓ K hK b c' hirr e
   exact FieldInnerT.of_mulEquiv ξ hp
-    (fieldInnerT_of_comp (center_eq_bot_of_nonab hsP hnabP) hin hout)
+    (fieldInnerT_of_comp (center_eq_bot_of_simple' hsP hnabP) hin hout)
 
 theorem fieldInnerLie_POmegaOdd (hdefI : DefInnerComponent) (hdefO : DefOuterComponent) (ℓ : ℕ) :
     FieldInnerLie .POmegaOdd ℓ :=

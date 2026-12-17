@@ -25,7 +25,7 @@ theorem ffSplitT (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 = 1) (ρ : SL
     refine Subgroup.mem_sup_right ?_
     rintro _ ⟨g, rfl⟩
     exact hnt g x
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   set B : Subgroup (SL3 F) := Subgroup.zpowers t with hBdef
   have ht2' : t ^ 2 = 1 := by rw [pow_two]; exact ht2
   have hB2 : ∀ b ∈ B, b ^ 2 = 1 := zpowers_sq_eq_one ht2'
@@ -61,12 +61,12 @@ theorem ffSplitT (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 = 1) (ρ : SL
   obtain ⟨F', iF', fF', hFF', σ, θ, hθ⟩ : ∃ (F' : Type) (_ : Field F') (_ : Finite F'),
       Nat.card F' = Nat.card F ∧ ∃ (σ : SL3 F' ≃* ↥ρS.range)
         (θ : Sec Y M₀ ≃* Multiplicative (Fin 3 → F')), IsNatCoord σ θ := by
-    rcases natCoord_or_large hF (sec_sq hX2) ρS hirrS hntS ht1 ht2 with ⟨σ, θ, hθ⟩ | hbig
+    rcases natCoord_or_large hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) ρS hirrS hntS ht1 ht2 with ⟨σ, θ, hθ⟩ | hbig
     · exact ⟨F, inferInstance, inferInstance, rfl, σ, θ, hθ⟩
     · exfalso
       have hq2 : 2 ≤ Nat.card F := Finite.one_lt_card
       nlinarith [hbig.trans hcS]
-  have : CharP F' 2 := FFC.charP_two_of_card_pow (hFF'.trans hF)
+  have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hFF'.trans hF)
   have hb := S4A.F.card_mul_card_fixV_le hθ (Subgroup.map_le_range ρS B)
     (map_ne_bot ρS hntS hB hB2)
   rw [hFF', hρS, map_secRho] at hb
@@ -125,7 +125,7 @@ theorem ffSplitT (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 = 1) (ρ : SL
   have hτc : ∀ k, τ k = 1 → k ^ 3 = 1 := by
     intro k hk
     have h1 : ρS k = 1 := by rw [← hστ k, hk, map_one]; rfl
-    exact pow_three_eq_one_of_mem_center (ker_le_center ρS hntS (MonoidHom.mem_ker.mpr h1))
+    exact ML3.pow_three_eq_one_of_mem_center (ker_le_center ρS hntS (MonoidHom.mem_ker.mpr h1))
   have hBτ : B.map τ ≠ ⊥ := by
     intro hbot
     apply hB
@@ -179,7 +179,7 @@ theorem transvDecomp (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 = 1)
               Multiplicative.ofAdd ((τ g : Matrix (Fin 3) (Fin 3) F') *ᵥ
                 Multiplicative.toAdd (θ p)) := by
   have : Group.IsPerfect (SL3 F) := isPerfect_SL3
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   set B : Subgroup (SL3 F) := Subgroup.zpowers t with hBdef
   have ht2' : t ^ 2 = 1 := by rw [pow_two]; exact ht2
   have hB2 : ∀ b ∈ B, b ^ 2 = 1 := zpowers_sq_eq_one ht2'
@@ -214,7 +214,7 @@ theorem transvDecomp (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 = 1)
     left
     obtain ⟨M₀, hM₀inv, hJM₀, hM₀P, -, hntS⟩ := exists_irr_sec ρ hJ hJP hJe
     have hlow : Nat.card F ≤ Nat.card (commV (B.map (secRho ρ hPinv hM₀inv))) := by
-      have := le_card_commV_zpowers hF (sec_sq hX2) (secRho ρ hPinv hM₀inv) hntS ht1 ht2
+      have := le_card_commV_zpowers hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) (secRho ρ hPinv hM₀inv) hntS ht1 ht2
       rwa [hBdef, MonoidHom.map_zpowers]
     have hmul := card_commV_sec_mul_le ρ hPinv hM₀inv hM₀P B
     have hle := Subgroup.card_le_of_le (commOn_le_commV (B.map ρ) P)
@@ -283,7 +283,7 @@ theorem transvDecomp (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 = 1)
         exact hcommP.trans hcomm
       have hq2 : 2 ≤ Nat.card F := Finite.one_lt_card
       nlinarith [hbig.trans h1]
-  have : CharP F' 2 := FFC.charP_two_of_card_pow (hFF'.trans hF)
+  have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hFF'.trans hF)
   set τ : SL3 F →* SL3 F' := σ.symm.toMonoidHom.comp ρP.rangeRestrict with hτ
   have hτs : Function.Surjective τ := σ.symm.surjective.comp ρP.rangeRestrict_surjective
   have hστ : ∀ g, (σ (τ g) : MulAut ↥P) = ρP g := by
@@ -296,7 +296,7 @@ theorem transvDecomp (hF : Nat.card F = 2 ^ n) (hX2 : ∀ x : X, x ^ 2 = 1)
   have hτc : ∀ k, τ k = 1 → k ^ 3 = 1 := by
     intro k hk
     have h1 : ρP k = 1 := by rw [← hστ k, hk, map_one]; rfl
-    exact pow_three_eq_one_of_mem_center (ker_le_center ρP hntP (MonoidHom.mem_ker.mpr h1))
+    exact ML3.pow_three_eq_one_of_mem_center (ker_le_center ρP hntP (MonoidHom.mem_ker.mpr h1))
   refine ⟨hPC, ?_, F', iF', fF', hFF', τ, θ, hτs, hτe⟩
   have htB : t ∈ B := Subgroup.mem_zpowers t
   have ht1' : t ≠ 1 := ht1

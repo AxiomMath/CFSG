@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.Final
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515e.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,15 +51,6 @@ theorem DistE.isSolvable
   rw [Subgroup.card_bot, pow_one] at this
   exact h.hyp.prime.one_lt.ne this
 
-omit [Finite G] in
-theorem map_conj_map_conj (J : Subgroup G) (a b : G) :
-    (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      J.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [mul_assoc]
-
 section Apply
 
 variable {h : Counterexample p A θ} {E : Subgroup G} {f : G}
@@ -103,7 +96,7 @@ theorem Data.lcal_nonempty
   rw [Set.not_nonempty_iff_eq_empty] at hne
   have hK := d.isDirectProduct.sSup_eq
   rw [hne, sSup_empty] at hK
-  exact Counterexample.kOf_ne_bot_of_not_isSolvable d.not_isSolvable hK.symm
+  exact Thm53B.kOf_ne_bot_of_not_isSolvable d.not_isSolvable hK.symm
 
 theorem Data.eq_khat
     (d : Data h E f) : θ f = khat (θ f) := by
@@ -145,32 +138,6 @@ theorem Data.sup_le (d : Data h E f) : E ⊔ Subgroup.zpowers f ≤ A :=
 
 end Apply
 
-omit [Finite G] in
-theorem card_sup_of_commute {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, Commute x y)
-    (hd : H ⊓ K = ⊥) : Nat.card (H ⊔ K : Subgroup G) = Nat.card H * Nat.card K := by
-  let φ : H × K → (H ⊔ K : Subgroup G) := fun xy =>
-    ⟨(xy.1 : G) * xy.2, mul_mem (Subgroup.mem_sup_left xy.1.2) (Subgroup.mem_sup_right xy.2.2)⟩
-  have hinj : Function.Injective φ := by
-    rintro ⟨x, y⟩ ⟨x', y'⟩ hxy
-    have h1 : (x : G) * y = x' * y' := congrArg Subtype.val hxy
-    have h2 : (x' : G)⁻¹ * x = y' * (y : G)⁻¹ := by
-      have : (x' : G)⁻¹ * (x * y) = y' := by rw [h1]; group
-      calc (x' : G)⁻¹ * x = (x' : G)⁻¹ * (x * y) * (y : G)⁻¹ := by group
-        _ = y' * (y : G)⁻¹ := by rw [this]
-    have hmem : (x' : G)⁻¹ * x ∈ H ⊓ K :=
-      ⟨H.mul_mem (H.inv_mem x'.2) x.2, h2 ▸ K.mul_mem y'.2 (K.inv_mem y.2)⟩
-    rw [hd, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-    have hx : x = x' := Subtype.ext hmem.symm
-    subst hx
-    have : (y : G) = y' := mul_left_cancel h1
-    exact Prod.ext rfl (Subtype.ext this)
-  have hsurj : Function.Surjective φ := by
-    rintro ⟨z, hz⟩
-    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_commute hc).mp hz
-    exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective φ ⟨hinj, hsurj⟩)).symm
-
 section Orbit
 
 variable {h : Counterexample p A θ} {E : Subgroup G} {f : G}
@@ -185,7 +152,7 @@ theorem Data.card_sup (d : Data h E f) :
   have hcE : Nat.card E = p := by rw [d.distE.mem.2, pow_one]
   have hnle : ¬ Subgroup.zpowers f ≤ E := fun hle => d.not_mem (hle (Subgroup.mem_zpowers f))
   have hd := inf_eq_bot_of_not_le hθ.prime d.card_zpowers hnle
-  rw [card_sup_of_commute (fun x hx y hy => comm_of_mem_of_isMulCommutative hθ.elemAbelian.1
+  rw [RankThree.S4Free.Stell.card_sup_of_commute_of_inf_eq_bot (fun x hx y hy => szb_comm_of_isMulComm hθ.elemAbelian.1
     (d.distE.mem.1 hx) (Subgroup.zpowers_le.mpr d.mem hy)) hd, hcE, d.card_zpowers, sq]
 
 theorem Data.exists_mem_sdiff (d : Data h E f) : ∃ e ∈ A, e ∉ E ⊔ Subgroup.zpowers f := by
@@ -208,7 +175,7 @@ theorem Data.sup_sup_zpowers_eq (d : Data h E f) {e : G} (he : e ∈ A)
     hen (hle (Subgroup.mem_zpowers e))
   have hd := inf_eq_bot_of_not_le hθ.prime hce hnle
   have hcard : Nat.card ((E ⊔ Subgroup.zpowers f) ⊔ Subgroup.zpowers e : Subgroup G) = p ^ 3 := by
-    rw [card_sup_of_commute (fun x hx y hy => comm_of_mem_of_isMulCommutative hθ.elemAbelian.1
+    rw [RankThree.S4Free.Stell.card_sup_of_commute_of_inf_eq_bot (fun x hx y hy => szb_comm_of_isMulComm hθ.elemAbelian.1
       (d.sup_le hx) (Subgroup.zpowers_le.mpr he hy)) hd, d.card_sup, hce]
     ring
   exact Subgroup.eq_of_le_of_card_ge (_root_.sup_le d.sup_le (Subgroup.zpowers_le.mpr he))
@@ -244,7 +211,7 @@ theorem Data.exists_conj
   have hthe := h.hyp.isFunctor.thetaOf_zpowers d.mem d.ne_one
   obtain ⟨g, hg, hLg⟩ := Sec6S31.exists_conj h d.zpowers_mem_rSet
     (by rw [hthe, d.lcal_kOf]; exact hJ) (by rw [hthe, d.lcal_kOf]; exact hL)
-  obtain ⟨x, hx, a, ha, rfl⟩ := (mem_sup_iff_of_commute (commute_dsub_A h)).mp hg
+  obtain ⟨x, hx, a, ha, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (commute_dsub_A h)).mp hg
   exact ⟨x, hx, a, ha, hLg⟩
 
 theorem Data.inf_normalizer_eq
@@ -259,7 +226,7 @@ theorem Data.inf_normalizer_eq
     have hJa : J.map (MulAut.conj a).toMonoidHom = J :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp haJ
     have hxa : a * x = x * a := (commute_dsub_A h x hx a haA).eq.symm
-    have haa' : a * a' = a' * a := comm_of_mem_of_isMulCommutative hθ.elemAbelian.1 haA ha'
+    have haa' : a * a' = a' * a := szb_comm_of_isMulComm hθ.elemAbelian.1 haA ha'
     have hag : a * (x * a') = (x * a') * a := by
       calc a * (x * a') = (a * x) * a' := by rw [mul_assoc]
         _ = (x * a) * a' := by rw [hxa]
@@ -268,10 +235,10 @@ theorem Data.inf_normalizer_eq
         _ = (x * a') * a := by rw [mul_assoc]
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     calc (J.map (MulAut.conj (x * a')).toMonoidHom).map (MulAut.conj a).toMonoidHom
-        = J.map (MulAut.conj (a * (x * a'))).toMonoidHom := map_conj_map_conj J _ _
+        = J.map (MulAut.conj (a * (x * a'))).toMonoidHom := Subgroup.map_conj_map_conj J _ _
       _ = J.map (MulAut.conj ((x * a') * a)).toMonoidHom := by rw [hag]
       _ = (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj (x * a')).toMonoidHom :=
-          (map_conj_map_conj J _ _).symm
+          (Subgroup.map_conj_map_conj J _ _).symm
       _ = J.map (MulAut.conj (x * a')).toMonoidHom := by rw [hJa]
   · intro a ha
     exact ⟨d.sup_le ha, (d.mem_sup_iff (d.sup_le ha)).mp ha J hJ⟩
@@ -285,8 +252,8 @@ theorem Data.exists_zpow_conj
   have ha' : a ∈ (E ⊔ Subgroup.zpowers f) ⊔ Subgroup.zpowers e := by
     rw [d.sup_sup_zpowers_eq he hen]
     exact ha
-  obtain ⟨n, hn, y, hy, rfl⟩ := (mem_sup_iff_of_commute (fun u hu v hv =>
-    comm_of_mem_of_isMulCommutative hθ.elemAbelian.1 (d.sup_le hu)
+  obtain ⟨n, hn, y, hy, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (fun u hu v hv =>
+    szb_comm_of_isMulComm hθ.elemAbelian.1 (d.sup_le hu)
       (Subgroup.zpowers_le.mpr he hv))).mp ha'
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   refine ⟨k, ?_⟩
@@ -300,7 +267,7 @@ theorem Data.exists_zpow_conj
   rw [hLa]
   calc J.map (MulAut.conj (x * (n * e ^ k))).toMonoidHom
       = (J.map (MulAut.conj (e ^ k)).toMonoidHom).map (MulAut.conj (x * n)).toMonoidHom := by
-        rw [map_conj_map_conj, mul_assoc]
+        rw [Subgroup.map_conj_map_conj, mul_assoc]
     _ = J.map (MulAut.conj (e ^ k)).toMonoidHom := Subgroup.mem_normalizer_iff_map_conj_eq.mp hxn
 
 omit [Finite G] in
@@ -320,10 +287,10 @@ theorem Data.conj_pow_eq_iff
   have hθ := h.hyp.nearFunctor
   have h1 : (J.map (MulAut.conj (e ^ k)).toMonoidHom).map (MulAut.conj (e ^ (-l))).toMonoidHom
       = J := by
-    rw [hkl, map_conj_map_conj, ← zpow_add, neg_add_cancel, zpow_zero]
+    rw [hkl, Subgroup.map_conj_map_conj, ← zpow_add, neg_add_cancel, zpow_zero]
     ext x
     simp
-  rw [map_conj_map_conj, ← zpow_add] at h1
+  rw [Subgroup.map_conj_map_conj, ← zpow_add] at h1
   have hmem : e ^ (-l + k) ∈ A ⊓ Subgroup.normalizer (J : Set G) :=
     ⟨zpow_mem he _, Subgroup.mem_normalizer_iff_map_conj_eq.mpr h1⟩
   rw [d.inf_normalizer_eq hJ] at hmem
@@ -425,7 +392,7 @@ theorem Data.coord_bijective
     obtain ⟨k, hk⟩ := d.exists_zpow_conj he hen hJ hK'
     exact ⟨e ^ k, Subgroup.zpow_mem_zpowers e k, hk⟩
   have hcent : Subgroup.centralizer ((Subgroup.zpowers e : Subgroup G) : Set G) =
-      Subgroup.centralizer ({e} : Set G) := centralizer_zpowers_eq_singleton e
+      Subgroup.centralizer ({e} : Set G) := centralizer_zpowers_om e
   have hinj := inf_centralizer_inf_sSup_eq_bot_of_transitive hD hconj hJ htrans
   have hproj := projIn_centralizer_eq hD hconj hJ
   have hN : Subgroup.zpowers e ⊓ Subgroup.normalizer (J : Set G) = ⊥ := by
@@ -461,10 +428,6 @@ theorem Data.coord_bijective
     refine ⟨⟨(y : G), hy.1, hcent ▸ hy.2⟩, Subtype.ext ?_⟩
     exact hyj
 
-omit [Finite G] in
-theorem ne_one_of_not_mem_sup {S : Subgroup G} {e : G} (hen : e ∉ S) : e ≠ 1 :=
-  fun h1 => hen (h1 ▸ one_mem _)
-
 theorem Data.card_plane (d : Data h E f) {e : G} (he : e ∈ A)
     (hen : e ∉ E ⊔ Subgroup.zpowers f) :
     Nat.card (Subgroup.zpowers f ⊔ Subgroup.zpowers e : Subgroup G) = p ^ 2 := by
@@ -475,7 +438,7 @@ theorem Data.card_plane (d : Data h E f) {e : G} (he : e ∈ A)
   have hnle : ¬ Subgroup.zpowers e ≤ Subgroup.zpowers f := fun hle =>
     hen (Subgroup.mem_sup_right (hle (Subgroup.mem_zpowers e)))
   have hd := inf_eq_bot_of_not_le hθ.prime hce hnle
-  rw [card_sup_of_commute (fun x hx y hy => comm_of_mem_of_isMulCommutative hθ.elemAbelian.1
+  rw [RankThree.S4Free.Stell.card_sup_of_commute_of_inf_eq_bot (fun x hx y hy => szb_comm_of_isMulComm hθ.elemAbelian.1
     (Subgroup.zpowers_le.mpr d.mem hx) (Subgroup.zpowers_le.mpr he hy)) hd, d.card_zpowers,
     hce, sq]
 
@@ -486,7 +449,7 @@ theorem Data.plane_le (d : Data h E f) {e : G} (he : e ∈ A) :
 theorem Data.thetaOf_plane (d : Data h E f) {e : G} (he : e ∈ A) :
     thetaOf θ (Subgroup.zpowers f ⊔ Subgroup.zpowers e) = θ f ⊓ Subgroup.centralizer {e} := by
   rw [← h.hyp.isFunctor.inf_centralizer_eq_thetaOf d.mem d.ne_one (Subgroup.zpowers_le.mpr he),
-    centralizer_zpowers_eq_singleton]
+    centralizer_zpowers_om]
 
 theorem Data.not_isSolvable_cen
     (d : Data h E f) {e : G} (he : e ∈ A)
@@ -553,7 +516,7 @@ theorem Data.kOf_plane
       (h.perfRes_thetaOf_eq_kOf hB1 hBA hns).symm
     refine le_inf ?_ ?_
     · rw [h1, ← d.perfRes_eq]
-      exact Sec6S33.perfRes_mono (thetaOf_le_apply (Subgroup.mem_sup_left
+      exact Thm53A.perfRes_mono (thetaOf_le_apply (Subgroup.mem_sup_left
         (Subgroup.mem_zpowers f)) d.ne_one)
     · exact (kOf_le _).trans (hHB ▸ inf_le_right)
   · have := (isDirectProduct_lcal_kOf hsolB).sSup_eq

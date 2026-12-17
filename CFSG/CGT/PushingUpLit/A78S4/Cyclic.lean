@@ -98,7 +98,7 @@ theorem sp4_isCyclic_quot (hB : Sp4Base G V V₂ J T S M M₂ e)
       intro w
       obtain ⟨z, hz, hzπ, hzζ⟩ := c.ζ_surj (0, w)
       have hzZ : z ∈ Z := (hZc z hz).2 ⟨hzπ, by rw [hzζ]⟩
-      have hgz : (g : G) * z * (g : G)⁻¹ ∈ Z := hTZ g hgT ▸ mul_mem_cj' (g : G) hzZ
+      have hgz : (g : G) * z * (g : G)⁻¹ ∈ Z := hTZ g hgT ▸ A78Sp4.mul_mem_cj (g : G) hzZ
       have h1 := ((hZc _ (hconjJ g g.2 z hz)).1 hgz).2
       rw [(hA g).ζ_conj z hz hzπ, hzζ] at h1
       exact h1
@@ -107,7 +107,7 @@ theorem sp4_isCyclic_quot (hB : Sp4Base G V V₂ J T S M M₂ e)
       intro w
       obtain ⟨z, hz, hzπ, hzζ⟩ := c.ζ_surj (0, w)
       have hzZ : z ∈ Z := (hZc z hz).2 ⟨hzπ, by rw [hzζ]⟩
-      have hgz : (g : G) * z * (g : G)⁻¹ ∈ Z₂ := hsZ g g.2 hgT ▸ mul_mem_cj' (g : G) hzZ
+      have hgz : (g : G) * z * (g : G)⁻¹ ∈ Z₂ := hsZ g g.2 hgT ▸ A78Sp4.mul_mem_cj (g : G) hzZ
       have h1 := ((hZ₂c _ (hconjJ g g.2 z hz)).1 hgz).2
       rw [(hA g).ζ_conj z hz hzπ, hzζ] at h1
       exact h1

@@ -10,13 +10,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s16c1G43_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  intro x y h
-  rw [mkTil_eq_iff, Subgroup.mem_bot, mul_inv_eq_one] at h
-  exact IntMod.val_injective h
-
 theorem s16c1G43_fixed_mem {D : Data G} (h42 : R16_42 D) {V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hS : Sect16 D ⊥ V L hV) (hc : Case167_1 D ⊥ V hV L)
     {B : Subgroup G} {g : G} (hBM : B ≤ D.M) (hBg : B ≤ conjSubgroup V g)
@@ -70,7 +63,7 @@ theorem s16c1G43_fixed_mem {D : Data G} (h42 : R16_42 D) {V L : Subgroup G}
     exact Subgroup.one_mem _
   have hrelB : X₀.relIndex B = 16 := by
     rw [← hB16]
-    exact s16c1G44_relIndex_inf_preBarSub_eq_card_barSub (V₀ := ⊥) (V := V) (hV := hV) hBM hBst
+    exact s16c1_relIndex_inf_preBarSub_eq_card_barSub (V₀ := ⊥) (V := V) (hV := hV) hBM hBst
   have hX₀eq : X ⊓ preBarSub D.M ⊥ V hV ⊥ = X₀ := by
     ext a
     constructor
@@ -80,7 +73,7 @@ theorem s16c1G43_fixed_mem {D : Data G} (h42 : R16_42 D) {V L : Subgroup G}
       exact ⟨hX₀X ⟨haB, hpre⟩, hpre⟩
   have hX₀rel : X₀.relIndex X = 2 := by
     rw [← hX₀eq,
-      s16c1G44_relIndex_inf_preBarSub_eq_card_barSub (V₀ := ⊥) (V := V) (hV := hV) hXM hXst,
+      s16c1_relIndex_inf_preBarSub_eq_card_barSub (V₀ := ⊥) (V := V) (hV := hV) hXM hXst,
       hXbar]
     exact hZcard
   have hXB8 : X.relIndex B = 8 := by
@@ -117,7 +110,7 @@ theorem s16c1G43_fixed_mem {D : Data G} (h42 : R16_42 D) {V L : Subgroup G}
         mkTil ⊥ V hV (IntMod.mk hV ⟨v, hv⟩) := by
       simpa [MulAut.smul_def] using hax
     rw [actTil_mk] at hax'
-    have h2 := congrArg IntMod.val (s16c1G43_mkTil_bot_injective hV hax')
+    have h2 := congrArg IntMod.val (s16c167_mkTil_bot_injective hV hax')
     rw [actStab_apply_val] at h2
     calc a * v = (a * v * a⁻¹) * a := by group
       _ = v * a := by rw [show a * v * a⁻¹ = v from h2]

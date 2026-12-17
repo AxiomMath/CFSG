@@ -33,41 +33,6 @@ private abbrev involutionsInRightCoset
 
 namespace IsStronglyEmbedded
 
-private theorem involutions_conjugate_by_inf_rightConjugate_core
-    {X : Type u} [Group X] [Finite X] {M : Subgroup X}
-    (hM : IsStronglyEmbedded M) {t a b : X}
-    (ht : IsInvolution t) (htM : t ∉ M)
-    (haM : a ∈ M) (ha : IsInvolution a)
-    (hbM : b ∈ M) (hb : IsInvolution b) :
-    ∃ d : X, d ∈ M ⊓ rightConjugate M t ∧
-      rightConjugateElem a d = b := by
-  obtain ⟨m, hmM, ham⟩ := hM.involutions_conjugate_in haM ha hbM hb
-  have hprod :=
-    hM.centralizer_mul_inf_rightConjugate_eq haM ha ht htM
-  have hmProd :
-      m ∈ (Subgroup.centralizer ({a} : Set X) : Set X) *
-        ((M ⊓ rightConjugate M t : Subgroup X) : Set X) := by
-    rw [hprod]
-    exact hmM
-  rcases hmProd with ⟨c, hc, d, hd, hcd⟩
-  have hac : rightConjugateElem a c = a := by
-    have hcomm : c * a = a * c :=
-      Subgroup.mem_centralizer_singleton_iff.mp hc
-    dsimp [rightConjugateElem]
-    calc
-      c⁻¹ * a * c = c⁻¹ * (a * c) := by rw [mul_assoc]
-      _ = c⁻¹ * (c * a) := by rw [hcomm]
-      _ = a := by simp
-  refine ⟨d, hd, ?_⟩
-  calc
-    rightConjugateElem a d =
-        rightConjugateElem (rightConjugateElem a c) d := by rw [hac]
-    _ = rightConjugateElem a (c * d) := by
-      rw [rightConjugateElem_comp]
-    _ = rightConjugateElem a m :=
-      congrArg (rightConjugateElem a) hcd
-    _ = b := ham
-
 /-- The unique-involution centralizer-coset theorem identifies the
 involutions in the right coset `M * t` with the involutions in `M`. -/
 private noncomputable def involutionsInRightCosetEquivInvolutionsIn
@@ -119,7 +84,7 @@ private noncomputable def involutionsInRightCosetEquivInvolutionsIn
   have hFSurjective : Function.Surjective F := by
     intro y
     obtain ⟨d, hdD, hzy⟩ :=
-      involutions_conjugate_by_inf_rightConjugate_core hM
+      involutions_conjugate_by_inf_rightConjugate hM
         ht htM hzM hz y.property.1 y.property.2
     let x : X := d * t
     have hxM : x ∉ M := by
@@ -329,19 +294,6 @@ public theorem theorem4bProposition63Subgroup_eq_involutionCore
   · intro x hx
     rcases Subgroup.mem_map.mp hx with ⟨xL, _hxCore, rfl⟩
     exact xL.property
-
-/-- Proposition 3.6(c), in the exact form needed in Lemma 8.3(b): the
-involutions of `M` are conjugate by `D = M ⊓ M^t`. -/
-public theorem involutions_conjugate_by_inf_rightConjugate
-    {X : Type u} [Group X] [Finite X] {M : Subgroup X}
-    (hM : IsStronglyEmbedded M) {t a b : X}
-    (ht : IsInvolution t) (htM : t ∉ M)
-    (haM : a ∈ M) (ha : IsInvolution a)
-    (hbM : b ∈ M) (hb : IsInvolution b) :
-    ∃ d : X, d ∈ M ⊓ rightConjugate M t ∧
-      rightConjugateElem a d = b :=
-  involutions_conjugate_by_inf_rightConjugate_core
-    hM ht htM haM ha hbM hb
 
 private theorem natCard_inf_centralizer_eq_of_rightConjugateElem_eq
     {X : Type u} [Group X] (D : Subgroup X) {a b d : X}

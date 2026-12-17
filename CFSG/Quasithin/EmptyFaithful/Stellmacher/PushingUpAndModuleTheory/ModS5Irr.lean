@@ -99,7 +99,7 @@ theorem exists_even_of_klein {B : Subgroup (Perm (Fin n))} (hcard : Nat.card B =
     have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hexp x hxB)
     have := Nat.le_of_dvd (by norm_num) h2
     omega
-  obtain ⟨y, hyB, hyx⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨y, hyB, hyx⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hy1 : y ≠ 1 := fun h => hyx (h ▸ Subgroup.one_mem _)
   by_cases hsx : Perm.sign x = 1
   · exact ⟨x, hxB, hx1', hsx⟩

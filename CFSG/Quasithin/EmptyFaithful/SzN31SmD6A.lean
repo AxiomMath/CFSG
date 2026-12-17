@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SzN31SmallStmt
 public import CFSG.Quasithin.EmptyFaithful.SzN31Cover
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntM3p
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -72,16 +73,6 @@ theorem card_le_27_of_isPGroup (hT : SylowGL6NoCover) (hd : Module.finrank (ZMod
     rw [hx]
   exact hT V hd S' hS'p hS'card Phat hPp hrank π' hsurj
 
-theorem three_dvd_of_seven_dvd_two_pow_sub_one {n : ℕ} (h : 7 ∣ 2 ^ n - 1) : 3 ∣ n := by
-  have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have h1 : 2 ^ n % 7 = 1 := by omega
-  obtain ⟨k, r, hr, rfl⟩ : ∃ k r, r < 3 ∧ n = 3 * k + r :=
-    ⟨n / 3, n % 3, Nat.mod_lt _ (by norm_num), (Nat.div_add_mod n 3).symm⟩
-  have h2 : 2 ^ (3 * k + r) % 7 = 2 ^ r % 7 := by
-    rw [pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  interval_cases r <;> omega
-
 variable {Γ A : Subgroup (GLV V)}
 
 omit [Finite V] in
@@ -148,7 +139,7 @@ theorem Ctx.exists_frame (hC : Ctx Γ A) :
   have h81 : G81 (pCoreOf 3 Γ) A A :=
     { elemAbelian := hyp.A_elem
       le_pGroup := le_rfl
-      pGroup := isPGroup_of_isElemAbelian hyp.A_elem
+      pGroup := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hyp.A_elem
       le_normalizer := fun a ha => le_normalizer_pCoreOf 3 Γ (hyp.A_le ha)
       nilpotent := hYp.isNilpotent
       odd := odd_card_pCoreOf Nat.prime_three (by norm_num) Γ

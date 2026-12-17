@@ -3,7 +3,8 @@ module
 public import CFSG.Quasithin.Background.F7TwoInvSporModel
 public import CFSG.Quasithin.Background.F7TwoInvL2Model
 public import CFSG.Sporadic.Schreier.RuAutInner
-public import Certificates.Certificate7418
+import Certificates.Kernel.SporSch.Ru.Seven
+public import CFSG.Quasithin.Background.F7TwoInvSporRuInputs
 
 public section
 
@@ -19,7 +20,7 @@ theorem ruInvChk_spec :
     (ruA0 * ruA1 * ruA0⁻¹ * ruA1⁻¹) ^ 7 = 1 ∧ ruA0 * ruA1 * ruA0⁻¹ * ruA1⁻¹ ≠ 1 ∧
     (ruA1 ^ 2 * ruA0 * (ruA1 ^ 2)⁻¹ * ruA0⁻¹) ^ 7 = 1 ∧
       ruA1 ^ 2 * ruA0 * (ruA1 ^ 2)⁻¹ * ruA0⁻¹ ≠ 1 := by
-  have h := Certificates.certificate7418
+  have h := CertificateChecks.KernelSporSch.RuSeven.c7418
   simp only [ruInvChk, ruSevenChk, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3, h4⟩ := h
   have rA := rep_ruA0
@@ -87,10 +88,10 @@ theorem invAutGen_ruP :
   · intro ρ hρ
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hρ
     rcases hρ with rfl | rfl
-    · refine ⟨ruP.pow_mem ruA1_mem 2, 1, one_mem _, ?_⟩
+    · refine ⟨ruP.pow_mem EvenSporadicStandard.Induction.TMemRu.tmA1_mem 2, 1, one_mem _, ?_⟩
       simp only [one_mul, inv_one, mul_one]
       exact seedOK_pair (Or.inl ha) (Or.inr ((Commute.refl ruA1).pow_left 2).eq) (Or.inl ha)
-    · refine ⟨ruA0_mem, 1, one_mem _, ?_⟩
+    · refine ⟨EvenSporadicStandard.Induction.TMemRu.tmA0_mem, 1, one_mem _, ?_⟩
       simp only [one_mul, inv_one, mul_one]
       exact seedOK_pair (Or.inr rfl) (Or.inl hb) (Or.inr hb)
 

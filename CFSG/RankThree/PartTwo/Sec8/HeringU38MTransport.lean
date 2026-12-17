@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec8.HeringU38Syl
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,13 +13,9 @@ section Transport
 
 variable {M N : Type*} [Group M] [Group N]
 
-theorem congr_apply_e (e : M ≃* N) (φ : MulAut M) (x : M) :
-    MulAut.congr e φ (e x) = e (φ x) := by
-  simp [MulAut.congr_apply]
-
 theorem mem_u38Fix_congr (e : M ≃* N) (φ : MulAut M) (x : M) :
     e x ∈ u38Fix (MulAut.congr e φ) ↔ x ∈ u38Fix φ := by
-  rw [mem_u38Fix, mem_u38Fix, congr_apply_e]
+  rw [mem_u38Fix, mem_u38Fix, mulAut_congr_apply_apply]
   exact e.injective.eq_iff
 
 theorem u38Fix_congr (e : M ≃* N) (φ : MulAut M) :
@@ -98,7 +95,7 @@ theorem syl_conclusion_congr (e : M ≃* N) {α β : MulAut M}
     exact Subgroup.card_map_of_injective e.symm.injective
   · intro x hx
     have := hTβ (e x) hx
-    rw [congr_apply_e] at this
+    rw [mulAut_congr_apply_apply] at this
     exact this
   · intro x hx
     have hx' : e x ∈ T := hx

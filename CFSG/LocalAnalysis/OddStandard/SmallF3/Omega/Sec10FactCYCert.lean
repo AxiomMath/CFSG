@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ModelInv
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109CInputs
 public import Certificates.Certificate442006
 public import Certificates.Certificate442018
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem asc82FactCY_of_pockets
   have hzL : z ∈ L := (Subgroup.mem_inf.1 (hK1.2.1 hK1.1)).1
   have hzS : z ∈ S := hctx.mem_S
   have hzP : z ∈ centerIn (S ⊓ L) :=
-    mem_centerIn_iff.2 ⟨Subgroup.mem_inf.2 ⟨hzS, hzL⟩, fun y hy =>
+    sec5_mem_centerIn_iff.2 ⟨Subgroup.mem_inf.2 ⟨hzS, hzL⟩, fun y hy =>
       (hctx.central y (Subgroup.mem_inf.1 hy).1).symm⟩
   obtain ⟨F, hFP, hQL, hQ⟩ := exists_frame_Q32 hP5 hL hP hzP hz2 hK1 hK2 hctx.ne
   have hSet := PspFrame.Setup107.of_ctx hctx hSN hCS
@@ -148,7 +149,7 @@ theorem asc82FactCY_of_pockets
     exact h
   · intro hmem
     rw [← key] at hmem
-    rcases (mem_zpowers_of_sq hz1).1 hmem with h | h
+    rcases (mem_zpowers_iff_of_sq hz1).1 hmem with h | h
     · exact hu1 (Subtype.ext h)
     · exact huz (Subtype.ext h)
 

@@ -114,7 +114,7 @@ theorem mem_zpowers_sup_center_of_commute {A : Subgroup G} (hA : A ∈ partTwoF 
       _ = uQ * π y := by rw [← hdecompQ]
   let E : Subgroup Q := At ⊔ Subgroup.zpowers uQ
   have hEel : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_sup_zpowers hAelQ hupow (by
+    LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hAelQ hupow (by
       intro e he
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp he
       exact hcommA' y hy)

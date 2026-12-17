@@ -12,7 +12,7 @@ theorem pow_factorization_dvd_of_not_dvd_cofactor {n M R p : ℕ} (hn : n = M * 
     (hR : ¬ p ∣ R) : p ^ n.factorization p ∣ M := by
   have hR0 : R ≠ 0 := fun h => hR (h ▸ dvd_zero p)
   have hv : n.factorization p = M.factorization p := by
-    rw [hn, Nat.factorization_mul hM hR0, Finsupp.add_apply,
+    rw [hn, Nat.factorization_mul hM hR0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hR, add_zero]
   rw [hv]
   exact Nat.ordProj_dvd M p

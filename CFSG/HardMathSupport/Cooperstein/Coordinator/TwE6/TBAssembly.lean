@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.TBCopies
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.AdjDispTorus
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.Copies
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.TBExistsDigitF2
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -46,7 +48,7 @@ theorem relCs_wordProd_smul (l : List TwN) (v : Fin TwistTag.E6.tag.rank → ℤ
   | cons a l ih =>
     rw [CoxeterSystem.wordProd_cons, Subgroup.coe_mul, mul_smul, ih, relCs_simple]
     show TwistTag.E6.orbitReflection a • _ = _
-    rw [TwistTag.orbitReflection, wordProd_smul_foldr]
+    rw [TwistTag.orbitReflection, CurtisExc.wordProd_smul']
     rfl
 
 theorem twUWords_permute_check : ∀ (s : Fin Tag.F4.rank) (j : Fin 8),
@@ -125,7 +127,7 @@ theorem twWSL_HSL {F : Type} [Field F] (z : Fˣ) :
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
     fin_cases i <;> fin_cases j <;> simp [WSL, HSL, Matrix.mul_apply, Fin.sum_univ_two]
   have hinv : (HSL z : SL2 F)⁻¹ = HSL z⁻¹ :=
-    inv_eq_of_mul_eq_one_right (by rw [← HSL_mul, mul_inv_cancel, HSL_one])
+    inv_eq_of_mul_eq_one_right (by rw [← HSL_mul, mul_inv_cancel, RankThree.Automorphisms.HSL_one_eq_one])
   rw [← h1, hinv, mul_assoc, ← HSL_mul]
 
 include hf hK hσ in
@@ -275,7 +277,7 @@ theorem twCopiesConjX (a : TwN) (w : ↥(relWeylTwist TwistTag.E6))
         ((twistedE6CoverData hf hK σ hσ).nhatW w)⁻¹ = hatX hf hK σ hσ a c' := by
     intro c
     obtain ⟨c', hc'⟩ := conj_orbit_prod σ a (w : WeylGroup TwistTag.E6.tag)
-      (fun i => Pi.single i 1) (fun i => isRoot_single Tag.E6 i) single_injective
+      (fun i => Pi.single i 1) (fun i => isRoot_single Tag.E6 i) single_one_injective
       (fun i hi j hj hij c d => by
         have := commute_slMin (K := K) hi hj hij (uSL c) (uSL d)
         have e1 : e6Data_valid.xm K (Pi.single i 1) c = slMin K i (uSL c) :=
@@ -519,7 +521,7 @@ theorem twTranslates_linearIndependent {k : Type} [Field k] [Finite k] [CharP k 
   have hfw : ∀ j, foldedWeylEquiv TwistTag.E6 (w j) • v =
       (twWd (F4Exc.uWord s j)).foldr (reflect TwistTag.E6.foldedTag) v := fun j => by
     show foldedWeylEquiv TwistTag.E6 ((relCs TwistTag.E6).wordProd _) • v = _
-    rw [relCs_wordProd, wordProd_smul_foldr]
+    rw [relCs_wordProd, CurtisExc.wordProd_smul']
   have hinj : ∀ i j : Fin 8, i ≠ j →
       foldedWeylEquiv TwistTag.E6 (w i) • v ≠ foldedWeylEquiv TwistTag.E6 (w j) • v := by
     intro i j hij h
@@ -777,7 +779,7 @@ theorem twPeriodic_dvd {k : Type} [Field k] [CharP k 2] [Algebra K k]
     rw [hχ z, ← pow_mul] at this
     exact this
   have hle : b ≤ b * 2 ^ g := Nat.le_mul_of_pos_right _ (by positivity)
-  have h2 := CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.dvd_of_forall_pow_eq (K := orbitField TwistTag.E6 K σ a) (k := k)
+  have h2 := dvd_of_forall_pow_eq (K := orbitField TwistTag.E6 K σ a) (k := k)
     (twCard_orbitField hf K hK σ hσ a) hle (fun z => (h1 z).symm)
   have : b * 2 ^ g - b = (2 ^ g - 1) * b := by
     rw [Nat.sub_one_mul, mul_comm]

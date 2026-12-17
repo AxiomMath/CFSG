@@ -59,11 +59,9 @@ theorem glMatrix_mem_torus3 {g : LinearMap.GeneralLinearGroup K V}
   have hmat : LinearMap.toMatrix e e (g : V →ₗ[K] V) = Matrix.diagonal c := by
     ext i j
     rw [LinearMap.toMatrix_apply, hc, map_smul, e.repr_self, Matrix.diagonal_apply]
-    simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
-    split_ifs with h1 h2 h2
-    · rw [h2]
-    · exact absurd h1.symm h2
-    · exact absurd h2.symm h1
+    simp only [_root_.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
+    split_ifs with h1
+    · rw [h1]
     · rfl
   refine (mem_torus3 _).2 ⟨fun i => Units.mk0 (c i) (hc0 i), fun i => ?_, ?_, ?_⟩
   · exact (mem_normOne_iff_norm hK).2 (hN i)
@@ -710,21 +708,21 @@ theorem odd_solvable_unitary_homology_forces_orthogonal_monomial_action
     obtain ⟨d, hd, hgd⟩ := hcyc
     have hgX : glMatrix e g ∈ monomialX (normOne K (2 ^ f)) := by
       rw [hgd]
-      exact mul_mem (mem_sup_left hd) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right (mem_zpowers _))
     refine ⟨fun h hh => ?_, d, hd, hgd⟩
     rcases hthree h hh with h' | h' | h'
     · have hfix' : ℓ.map ((g⁻¹ * h : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) = ℓ := by
         rw [map_mul_eq, h', hℓ0def, map_inv_map]
       have hm := hdiag _ (H.mul_mem (H.inv_mem hgH) hh) hfix'
       rw [show h = g * (g⁻¹ * h) by group, map_mul]
-      exact mul_mem hgX (mem_sup_left hm)
+      exact mul_mem hgX (Subgroup.mem_sup_left hm)
     · have hfix' :
           ℓ.map (((g * g)⁻¹ * h : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) = ℓ := by
         rw [map_mul_eq, h', hℓ1def, map_inv_map]
       have hm := hdiag _ (H.mul_mem (H.inv_mem hgg) hh) hfix'
       rw [show h = (g * g) * ((g * g)⁻¹ * h) by group, map_mul, map_mul]
-      exact mul_mem (mul_mem hgX hgX) (mem_sup_left hm)
-    · exact mem_sup_left (hdiag h hh h')
+      exact mul_mem (mul_mem hgX hgX) (Subgroup.mem_sup_left hm)
+    · exact Subgroup.mem_sup_left (hdiag h hh h')
   have hl1 : ℓ.map ((1 : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) = ℓ := map_one_eq ℓ
   have hu₀0 : u₀ ≠ 0 := fun h => by simp [h] at hc₀
   let ev : Fin 3 → V :=

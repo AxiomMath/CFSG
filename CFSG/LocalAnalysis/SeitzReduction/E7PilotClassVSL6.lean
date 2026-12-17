@@ -48,9 +48,6 @@ theorem isRoot_e7A5Root {i j : Fin 6} (h : i ≠ j) : IsRoot .E7 (e7A5Root i j) 
 theorem vLevel_e7A5Root {i j : Fin 6} (h : i ≠ j) : vLevel (e7A5Root i j) = 0 :=
   (e7A5Root_check i j h).2
 
-theorem e7A5Root_add (i j l : Fin 6) : e7A5Root i j + e7A5Root j l = e7A5Root i l :=
-  e7A5Root_add_check i j l
-
 theorem e7A5Root_injective {i j k l : Fin 6} (hij : i ≠ j) (h : e7A5Root i j = e7A5Root k l) :
     i = k ∧ j = l :=
   e7A5Root_injective_check i j k l hij h
@@ -85,7 +82,7 @@ theorem e7A5_commutator [CharP K 2] {i j k l : Fin 6} (hij : i ≠ j) (hkl : k �
   · subst hjk
     have hil : i ≠ l := fun h => hex ⟨rfl, h.symm⟩
     rw [ite_eq_left rfl]
-    have hs : e7A5Root i j + e7A5Root j l = e7A5Root i l := e7A5Root_add i j l
+    have hs : e7A5Root i j + e7A5Root j l = e7A5Root i l := CFSG.SeitzReduction.E7Pilot.e7A5Root_add_check i j l
     have hne : e7A5Root i j ≠ e7A5Root j l := fun h => hij (e7A5Root_injective hij h).1
     rw [CFSG.SeitzReduction.commutatorElement_pinnedX_of_oddDerivLaced h2 oddDerivLacedCheck_E7
       hα hβ hne hne' (hs ▸ isRoot_e7A5Root hil) c d, hs]
@@ -95,7 +92,7 @@ theorem e7A5_commutator [CharP K 2] {i j k l : Fin 6} (hij : i ≠ j) (hkl : k �
       rw [ite_eq_left rfl]
       have hkj : k ≠ j := fun h => hjk h.symm
       have hs : e7A5Root i j + e7A5Root k i = e7A5Root k j := by
-        rw [add_comm, e7A5Root_add]
+        rw [add_comm, CFSG.SeitzReduction.E7Pilot.e7A5Root_add_check]
       have hne : e7A5Root i j ≠ e7A5Root k i := fun h => by
         exact hij (e7A5Root_injective hij h).2.symm
       rw [CFSG.SeitzReduction.commutatorElement_pinnedX_of_oddDerivLaced h2 oddDerivLacedCheck_E7
@@ -148,3 +145,29 @@ theorem slToAdjointE7_transvection [Finite K] [CharP K 2] {i j : Fin 6} (hij : i
   (exists_slToAdjointE7 (K := K)).choose_spec i j hij c
 
 end CFSG.SeitzReduction.E7Pilot
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoExceptional.E7Sec8
+open Subgroup
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.SeitzReduction
+open CFSG.SeitzReduction.E7Pilot
+variable {K : Type} [Field K]
+
+public theorem parabolicLevi_vNodes_le_sup :
+    parabolicLevi .E7 K vNodes ≤
+      rootSpan .E7 K (parabolicRoots .E7 vNodes) ⊔ torusGroup .E7 K := by
+  refine sup_le le_sup_right ((Subgroup.closure_le _).2 ?_)
+  rintro _ ⟨j, hj, c, rfl | rfl⟩
+  · rw [SetLike.mem_coe, ← pinnedX_single]
+    refine Subgroup.mem_sup_left (pinnedX_mem_rootSpan (S := parabolicRoots .E7 vNodes)
+      ⟨isRoot_single .E7 j, fun i hi => ?_⟩ c)
+    exact Pi.single_eq_of_ne (by rintro rfl; exact hi hj) _
+  · rw [SetLike.mem_coe, ← pinnedX_neg_single]
+    refine Subgroup.mem_sup_left (pinnedX_mem_rootSpan (S := parabolicRoots .E7 vNodes)
+      ⟨isRoot_neg_single .E7 j, fun i hi => ?_⟩ c)
+    rw [Pi.neg_apply, Pi.single_eq_of_ne (by rintro rfl; exact hi hj), neg_zero]
+
+end CFSG.ComponentClassification.RankTwoExceptional.E7Sec8

@@ -53,14 +53,14 @@ theorem altSub_le_of_cyc3 {T : Finset α} {H : Subgroup (Perm α)}
     rw [Perm.closure_three_cycles_eq_alternating]; exact k'.2
   refine Subgroup.closure_induction (p := fun σ _ => Perm.ofSubtype σ ∈ H) ?_ ?_ ?_ ?_ hmem
   · intro σ hσ
-    have hne : σ.support.Nonempty := by
-      rw [← Finset.card_pos, hσ.card_support]; norm_num
+    have hne : σ.supportFinset.Nonempty := by
+      rw [← Finset.card_pos, hσ.card_supportFinset]; norm_num
     obtain ⟨a, ha⟩ := hne
-    have heq := (hσ.eq_swap_mul_swap_iff_mem_support (a := a)).2 ha
-    have hnd := (hσ.nodup_iff_mem_support (a := a)).2 ha
+    have heq := (hσ.eq_swap_mul_swap_iff_mem_supportFinset (a := a)).2 ha
+    have hnd := (hσ.nodup_iff_mem_supportFinset (a := a)).2 ha
     simp only [List.nodup_cons, List.mem_cons, not_or, List.nodup_nil, and_true,
       List.mem_nil_iff, or_false] at hnd
-    have h1 : a ≠ σ a := fun e => (Perm.mem_support.1 ha) e.symm
+    have h1 : a ≠ σ a := fun e => (Perm.mem_supportFinset_iff.1 ha) e.symm
     have h2 : σ a ≠ σ (σ a) := fun e => h1 (σ.injective e)
     have h3 : a ≠ σ (σ a) := hnd.1.2
     rw [heq, map_mul, Perm.ofSubtype_swap_eq, Perm.ofSubtype_swap_eq]

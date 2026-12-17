@@ -9,22 +9,16 @@ open Equiv
 
 namespace CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.A7AutFix
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 20000 in
-theorem orbit_full : ∀ σ : Perm (Fin 7), σ ^ 7 = 1 → σ ≠ 1 →
-    ∀ i : Fin 7, ∃ k : Fin 7, (σ ^ (k : ℕ)) 0 = i :=
-  A7AutFixPack.orbit_full_K
-
 theorem centralizer_pow (σ : Perm (Fin 7)) (h7 : σ ^ 7 = 1) (h1 : σ ≠ 1)
     (π : Perm (Fin 7)) (hπ : Commute π σ) : ∃ k : ℕ, π = σ ^ k := by
-  obtain ⟨j, hj⟩ := orbit_full σ h7 h1 (π 0)
+  obtain ⟨j, hj⟩ := CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.A7AutFixPack.orbit_full_K σ h7 h1 (π 0)
   have hcomm : Commute ((σ ^ (j : ℕ))⁻¹ * π) σ :=
     (((Commute.refl σ).pow_left (j : ℕ)).inv_left).mul_left hπ
   have h0 : ((σ ^ (j : ℕ))⁻¹ * π) 0 = 0 := by
     rw [Equiv.Perm.mul_apply, ← hj, Equiv.Perm.inv_def, Equiv.symm_apply_apply]
   have hfix : ∀ i, ((σ ^ (j : ℕ))⁻¹ * π) i = i := by
     intro i
-    obtain ⟨k, hk⟩ := orbit_full σ h7 h1 i
+    obtain ⟨k, hk⟩ := CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.A7AutFixPack.orbit_full_K σ h7 h1 i
     have e1 := congrArg (fun f : Perm (Fin 7) => f 0) (hcomm.pow_right (k : ℕ)).eq
     simp only [Equiv.Perm.mul_apply, h0] at e1
     rw [← hk, Equiv.Perm.mul_apply]

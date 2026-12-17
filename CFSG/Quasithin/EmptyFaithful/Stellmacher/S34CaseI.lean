@@ -52,11 +52,6 @@ theorem Wtri_le_Qv (hA : F53Amalgam H M S) (hb5 : 5 ≤ bMin H M) {α δ : Geo H
     omega
 
 omit [Finite G] in
-theorem stab_le_normalizer_Qv' (δ : Geo H M) :
-    stab δ ≤ Subgroup.normalizer (Qv δ : Set G) :=
-  le_normalizer_pCoreOf 2 (stab δ)
-
-omit [Finite G] in
 theorem stab_le_normalizer_Wtri (α : Geo H M) :
     stab α ≤ Subgroup.normalizer (Wtri α : Set G) := by
   have key : ∀ x ∈ stab α, conjSub x (Wtri α) ≤ Wtri α := by
@@ -68,9 +63,9 @@ theorem stab_le_normalizer_Wtri (α : Geo H M) :
     have := Vn_smul (⟨x, hmem⟩ : ↥(H ⊔ M)) ν
     simp only at this
     rw [← this]
-    exact Vn_le_Wtri (smul_mem_nbrs_of_mem_stab (g := ⟨x, hmem⟩) hx hν)
+    exact Vn_le_Wtri (smul_mem_nbrs (g := ⟨x, hmem⟩) hx hν)
   intro x hx
-  refine mem_normalizer_of_conjSub_eq (le_antisymm (key x hx) ?_)
+  refine SBc13.mem_normalizer_of_conjSub_eq_self (le_antisymm (key x hx) ?_)
   rw [le_conjSub_iff]
   exact key x⁻¹ (inv_mem hx)
 
@@ -86,7 +81,7 @@ theorem Vn_le_normalizer_Wtri (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15S
       exact le_sup_left
     · exact hW ν hν h
   have hmul : ((Vn δ ⊔ Qv δ' : Subgroup G) : Set G) = (Vn δ : Set G) * (Qv δ' : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right _ _ (hl1.trans (stab_le_normalizer_Qv' δ'))
+    Subgroup.coe_mul_of_left_le_normalizer_right _ _ (hl1.trans (stab_le_normQv δ'))
   have key : ∀ y ∈ Vn δ', ∀ w ∈ Wtri α, y * w * y⁻¹ ∈ Wtri α := by
     intro y hy w hw
     have hw' : w ∈ (Vn δ : Set G) * (Qv δ' : Set G) := hmul ▸ hWle hw
@@ -133,7 +128,7 @@ theorem case_i_false (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng 
       have hmulX : ((((stab δ ⊓ stab α) ⊔ Vn δ') ⊔ Qv δ : Subgroup G) : Set G) =
           (((stab δ ⊓ stab α) ⊔ Vn δ' : Subgroup G) : Set G) * (Qv δ : Set G) :=
         Subgroup.coe_mul_of_left_le_normalizer_right _ _
-          (hXδ.trans (stab_le_normalizer_Qv' δ))
+          (hXδ.trans (stab_le_normQv δ))
       have hgX' : (g : G) ∈ (((stab δ ⊓ stab α) ⊔ Vn δ' : Subgroup G) : Set G) *
           (Qv δ : Set G) := by
         rw [← hmulX]

@@ -9,27 +9,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
 
-private theorem ggQ2x_lin_simple {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
-    {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K) (k : M.ι) :
-    ggLin (p := p) M.model (M.simple k) = M.toLin.simpleRefl k :=
-  ggLin_eq_reflection (p := p) M.model (M.toLin.root_coroot_self k) (M.simple_apply k)
-
-private theorem ggQ2x_mem_zpowers_of_smul {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x : G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (model : Additive ↥Bs ≃+ V) (ψ : MulAut ↥Bs) (hx : x ∈ Bs) (c : ZMod p)
-    (h : ggLin (p := p) model ψ (model (Additive.ofMul ⟨x, hx⟩)) =
-      c • model (Additive.ofMul ⟨x, hx⟩)) :
-    ψ ⟨x, hx⟩ ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs) := by
-  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  refine Subgroup.mem_zpowers_iff.mpr ⟨(c.val : ℤ), ?_⟩
-  rw [zpow_natCast]
-  have h2 : Additive.ofMul (ψ ⟨x, hx⟩) = Additive.ofMul (⟨x, hx⟩ ^ c.val) := by
-    apply model.injective
-    rw [← ggLin_apply_ofMul (p := p) model ψ ⟨x, hx⟩, h]
-    conv_lhs => rw [← ZMod.natCast_zmod_val c]
-    rw [Nat.cast_smul_eq_nsmul, ofMul_pow, map_nsmul]
-  exact (Additive.ofMul.injective h2).symm
-
 theorem ggQ2_HL_lin {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G}
     {x y : G} {L D J K : Subgroup G} (hHL : GGLineStabNormalizesInput)
     (hS : GGQTwoSetting p B Bs x L D J) (M : GGQTwoModel p Bs x y D L J K) :

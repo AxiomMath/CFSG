@@ -355,3 +355,23 @@ theorem not_four_lines {R : Subgroup (GL (Fin 12) (ZMod 2))}
   omega
 
 end CFSG.Quasithin.H.Mathieu.H12Cert
+
+namespace CFSG.Quasithin.AppendixH.H12.Model
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Quasithin.H.Mathieu.H12Cert
+
+public theorem tU_append (w w' : List ℕ) : tU (w ++ w') = tU w * tU w' := by
+  simp only [tU, List.map_append, List.prod_append]
+
+end CFSG.Quasithin.AppendixH.H12.Model
+
+namespace CFSG.Quasithin.AppendixH.H12.Model
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Quasithin.H.Mathieu.H12Cert
+
+public theorem tU_nil : tU ([] : List ℕ) = 1 := by
+  simp only [tU, List.map_nil, List.prod_nil]
+
+end CFSG.Quasithin.AppendixH.H12.Model

@@ -9,6 +9,12 @@ import CFSG.Goldschmidt.Steps.Sec85b
 import CFSG.CharacterTheory.TwoRankLowerBound.AbelianRankOne
 import CFSG.Walter.Bender1970.S4.Rank
 import CFSG.Walter.Bender1970.S38.JR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -39,7 +45,7 @@ theorem le_qCoreOf_two_of_le_centralizer {H Y : Subgroup G} (hE : componentLayer
     exact iSup_le fun q =>
       Subgroup.le_centralizer_iff.mp (hYq _ (Nat.prime_of_mem_primeFactors q.1.2))
   have hYF : Y ≤ CFSG.fittingSubgroupOf H := fun y hy => by
-    have h1 := Walter.inf_centralizer_generalizedFitting_le H ⟨hYH hy, hYC hy⟩
+    have h1 := Walter.Bender35.inf_centralizer_le_generalizedFitting H ⟨hYH hy, hYC hy⟩
     rwa [hF] at h1
   exact Walter.le_qCoreOf_of_le_fittingSubgroupOf Nat.prime_two hYF hY2
 
@@ -63,7 +69,7 @@ theorem exists_not_isCyclic (h81 : S_G81) (h84 : S_G84) (hset : GoldSetting G S 
   have hPp : IsPGroup 2 P := qCoreOf_isPGroup H 2
   have hSH : (S : Subgroup G) ≤ H := le_of_mem_benderM hset h4 ha hH
   have hHP : H ≤ Subgroup.normalizer (P : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H 2)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H 2)
   have hPS : P ≤ S := by
     have hR : IsPGroup 2 ((S : Subgroup G) ⊔ P : Subgroup G) :=
       IsPGroup.to_sup_of_normal_right' S.isPGroup hPp (hSH.trans hHP)
@@ -73,7 +79,7 @@ theorem exists_not_isCyclic (h81 : S_G81) (h84 : S_G84) (hset : GoldSetting G S 
   obtain ⟨n, hn, hnc⟩ := exists_not_mem_centralizer hset h4
   obtain ⟨hca, -⟩ := conj_conj_eq_mul hset h4 hn hnc ha ha1
   obtain ⟨x, -, hxS, hxa⟩ := exists_conj_normalizer hset h4 (N := ⊤) le_top ha
-    (Subgroup.mem_top n⁻¹) (by simpa using conj_mem hn ha)
+    (Subgroup.mem_top n⁻¹) (by simpa using conj_mem_of_norm hn ha)
   have hxa' : x⁻¹ * a * x ≠ a := by
     rw [hxa]
     simpa using hca
@@ -86,7 +92,7 @@ theorem exists_not_isCyclic (h81 : S_G81) (h84 : S_G84) (hset : GoldSetting G S 
     simpa [mul_assoc] using hxS'' _ (hPS (mem_conjSub.mp hz))
   have hXH : X ≤ H := hXS.trans hSH
   have hSX : (S : Subgroup G) ≤ Subgroup.normalizer (X : Set G) := fun s hs =>
-    mem_normalizer_of_conj_le fun z hz => by
+    uc611_fus_mem_normalizer_of_conj_le fun z hz => by
       rw [mem_conjSub] at hz ⊢
       have e : x * (s⁻¹ * z * s) * x⁻¹ =
           (x * s * x⁻¹)⁻¹ * (x * z * x⁻¹) * (x * s * x⁻¹)⁻¹⁻¹ := by group
@@ -95,8 +101,8 @@ theorem exists_not_isCyclic (h81 : S_G81) (h84 : S_G84) (hset : GoldSetting G S 
         (Subgroup.inv_mem _ (hHP (hSH (hxS' s hs)))) _).mp hz
   have hXP : X ⊓ P = ⊥ := by
     by_contra hne
-    obtain ⟨t, ⟨htX, htP⟩, ht1, ht2⟩ := exists_involution (hPp.to_le inf_le_right) hne
-    have h1 := hinv _ (mem_conjSub.mp htX) (conj_sq_eq_one ht2) (conj_ne_one ht1)
+    obtain ⟨t, ⟨htX, htP⟩, ht1, ht2⟩ := exists_involution_of_ne_bot (hPp.to_le inf_le_right) hne
+    have h1 := hinv _ (mem_conjSub.mp htX) (conj_sq_eq_one ht2) (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one ht1)
     rw [hinv t htP ht2 ht1] at h1
     apply hxa'
     calc x⁻¹ * a * x = x⁻¹ * (x * a * x⁻¹) * x := by rw [h1]
@@ -113,16 +119,16 @@ theorem exists_not_isCyclic (h81 : S_G81) (h84 : S_G84) (hset : GoldSetting G S 
       calc y * z = (z * y * z⁻¹ * y⁻¹)⁻¹ * (z * y) := by group
         _ = z * y := by rw [h, inv_one, one_mul]
   have hX' : ⁅X, X⁆ ≤ P := by
-    refine le_qCoreOf_two_of_le_centralizer hE ((commutator_self_le X).trans hXH)
-      (S.isPGroup.to_le ((commutator_self_le X).trans hXS)) fun q hq => ?_
+    refine le_qCoreOf_two_of_le_centralizer hE ((sd_commutator_self_le X).trans hXH)
+      (S.isPGroup.to_le ((sd_commutator_self_le X).trans hXS)) fun q hq => ?_
     by_cases hq2 : q = 2
     · subst hq2
-      exact (commutator_self_le X).trans hXC
+      exact (sd_commutator_self_le X).trans hXC
     · have := hno q hq hq2
       exact commutator_le_centralizer_of_isCyclic
-        (hXH.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H q)))
+        (hXH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H q)))
   have hXab : ∀ z₁ ∈ X, ∀ z₂ ∈ X, z₁ * z₂ = z₂ * z₁ := fun z₁ h₁ z₂ h₂ => by
-    have h : ⁅z₁, z₂⁆ ∈ X ⊓ P := ⟨commutator_self_le X (Subgroup.commutator_mem_commutator h₁ h₂),
+    have h : ⁅z₁, z₂⁆ ∈ X ⊓ P := ⟨sd_commutator_self_le X (Subgroup.commutator_mem_commutator h₁ h₂),
       hX' (Subgroup.commutator_mem_commutator h₁ h₂)⟩
     rw [hXP, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h
     exact h
@@ -144,23 +150,23 @@ theorem exists_not_isCyclic (h81 : S_G81) (h84 : S_G84) (hset : GoldSetting G S 
       exact absurd hw (by norm_num)
     rw [key u hu, key v hv]
   have hS'P : ⁅(S : Subgroup G), (S : Subgroup G)⁆ ≤ P := by
-    refine le_qCoreOf_two_of_le_centralizer hE ((commutator_self_le _).trans hSH)
-      (S.isPGroup.to_le (commutator_self_le _)) fun q hq => ?_
+    refine le_qCoreOf_two_of_le_centralizer hE ((sd_commutator_self_le _).trans hSH)
+      (S.isPGroup.to_le (sd_commutator_self_le _)) fun q hq => ?_
     by_cases hq2 : q = 2
     · subst hq2
       exact commutator_le_centralizer_of_isCyclic (hSH.trans hHP)
     · have := hno q hq hq2
       exact commutator_le_centralizer_of_isCyclic
-        (hSH.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H q)))
+        (hSH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H q)))
   have hS' : ⁅(S : Subgroup G), (S : Subgroup G)⁆ = ⊥ := by
     by_contra hne
-    obtain ⟨t, htS, ht1, ht2⟩ := exists_involution (S.isPGroup.to_le (commutator_self_le _)) hne
+    obtain ⟨t, htS, ht1, ht2⟩ := exists_involution_of_ne_bot (S.isPGroup.to_le (sd_commutator_self_le _)) hne
     rw [hinv t (hS'P htS) ht2 ht1] at htS
     have h1 : x⁻¹ * a * x ∈ ⁅(S : Subgroup G), (S : Subgroup G)⁆ := by
       simpa using (Subgroup.mem_normalizer_iff.mp
         (mem_normalizer_commutator (Subgroup.inv_mem _ hxS)) a).mp htS
     have h2 : (x⁻¹ * a * x) ^ 2 = 1 := by simpa using conj_sq_eq_one (g := x⁻¹) ha2
-    have h3 : x⁻¹ * a * x ≠ 1 := by simpa using conj_ne_one (n := x⁻¹) ha1
+    have h3 : x⁻¹ * a * x ≠ 1 := by simpa using LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := x⁻¹) ha1
     exact hxa' (hinv _ (hS'P h1) h2 h3)
   refine hS ⟨⟨fun u v => Subtype.ext ?_⟩⟩
   have h := Subgroup.commutator_mem_commutator u.2 v.2

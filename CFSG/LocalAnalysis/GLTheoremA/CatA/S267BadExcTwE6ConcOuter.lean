@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenB
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinTransferS3
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcHRConcB
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ConcModel
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -20,15 +24,6 @@ open CFSG.LocalAnalysis.GLTheoremA.S267.BadExc.TwE6Conc
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen (ModelBGen)
 open scoped commutatorElement
-
-theorem ringEquiv_pow_apply_eq {K : Type} [Field K] {δ : K ≃+* K} {x : K} (h : δ x = x) (k : ℕ) :
-    (δ ^ k) x = x := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [pow_succ]
-    show (δ ^ k) (δ x) = x
-    rw [h, ih]
 
 section Model
 
@@ -228,11 +223,11 @@ theorem modelBGen_twistedE6_spec_of_inj (hℓ2 : ℓ ≠ 2) {p : ℕ} [Fact p.Pr
   have hnatk : ∀ (k : ℕ) y, (ψ ^ k) (ι y) = ι (suidMap σ 6 (hδσ (δ ^ k)) y) := by
     intro k y
     rw [hψ, fieldActor_pow]
-    exact entrywise_leviSU hK hf hζ hσζ P hP (ringEquiv_pow_apply_eq hδζ k)
-      (fun i j => ringEquiv_pow_apply_eq (hPδ i j) k) y
+    exact entrywise_leviSU hK hf hζ hσζ P hP (fixed_pow hδζ k)
+      (fun i j => fixed_pow (hPδ i j) k) y
   have hψr₀ : ψ r₀ = r₀ := fieldActor_twE6R0 c hct hδc
   have hJq : CFSG.Open.IsQuasisimple ↥J :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (twE6LeviSA_le_twistedE6RootGroup hK hf)).symm
       (isQuasisimple_twE6LeviSA hζ hσζ hK).1
   have hφp : ∀ x, φ x ^ p = 1 := fun x => by rw [← map_pow, pow_eq_one_of_fin, map_one]
@@ -386,7 +381,7 @@ theorem modelBGen_twistedE6_spec_of_inj (hℓ2 : ℓ ≠ 2) {p : ℕ} [Fact p.Pr
       rw [map_mul, map_mul]
       exact (commute_of_coe_eq_smul _ hμ _).symm
     have hLq : CFSG.Open.IsQuasisimple ↥L :=
-      CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.isQuasisimple_of_surjective_of_ker_le_center
+      ComponentClassification.CentralTwoKernel.quasisimple_of_surjective
         ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2 hQF)
         ιF.rangeRestrict (MonoidHom.rangeRestrict_surjective _) hker
     obtain ⟨y₀, hy₀⟩ := mem_range_suidSub hp hp2 hK hδ hz₀δ
@@ -476,22 +471,6 @@ theorem exists_eq_mul_of_orderOf (hK : Nat.card K = (ℓ ^ f) ^ 2) {p : ℕ} (hp
   rcases (Nat.Prime.dvd_mul hp).1 hdvd with h1 | h1
   · exact h1
   · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h1) hp2
-
-theorem dvd_sub_one_of_dvd_pow_sub_one {p a : ℕ} (hp : p.Prime) (ha : 1 ≤ a)
-    (h : p ∣ a ^ p - 1) : p ∣ a - 1 := by
-  have := Fact.mk hp
-  rw [← ZMod.natCast_eq_zero_iff] at h ⊢
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ ha), Nat.cast_pow, ZMod.pow_card, Nat.cast_one] at h
-  rw [Nat.cast_sub ha, Nat.cast_one]
-  exact h
-
-theorem dvd_add_one_of_dvd_pow_add_one {p a : ℕ} (hp : p.Prime) (h : p ∣ a ^ p + 1) :
-    p ∣ a + 1 := by
-  have := Fact.mk hp
-  rw [← ZMod.natCast_eq_zero_iff] at h ⊢
-  rw [Nat.cast_add, Nat.cast_pow, ZMod.pow_card] at h
-  rw [Nat.cast_add]
-  exact h
 
 theorem commute_yLam_of_mem_coordBlockSU {J : Finset (Fin 6)}
     {g : Su K ℓ f 6} (hg : g ∈ coordBlockSU K ℓ f J) {u : Kˣ} (hu : u ^ (ℓ ^ f + 1) = 1)
@@ -621,7 +600,7 @@ theorem modelBGen_twistedE6_of_dvd_add_one (hK : Nat.card K = (ℓ ^ f) ^ 2) (hf
     rw [show ((ℓ ^ d) ^ 2) ^ p = (ℓ ^ (p * d)) ^ 2 by ring]
     exact hpQ2
   have hpF1 : p ∣ ℓ ^ d + 1 := by
-    refine dvd_add_one_of_dvd_pow_add_one hp ?_
+    refine dvd_succ_of_dvd_pow_succ hp ?_
     rw [show (ℓ ^ d) ^ p = ℓ ^ (p * d) by ring]
     exact hpQ
   obtain ⟨ζ, hζ, hσζ, hεζ⟩ := exists_unitaryInvolution_eq_neg_fixed hp hp2 hK hε

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3E5CTorus
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -92,7 +93,7 @@ theorem uc22r3e5c_rhoL_conj_swap {L : Subgroup G} {b g : G}
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]⟩
   have hycoe : (y : G) = b⁻¹ * (x : G) * b := by
     show ((Subgroup.normalizerMonoidHom L ⟨b⁻¹, Subgroup.inv_mem _ hbL⟩ x : ↥L) : G) = _
-    rw [UC6S846.rhoL_mk_coe]
+    rw [actN_mk_coe]
     simp
   rw [hφ x hxK, ← map_inv (UC6S846.rhoL L) ⟨b, hbL⟩, hbLinv, UC6S846.rhoL_mk]
   rw [UC6S846.rhoL_mk]
@@ -100,7 +101,7 @@ theorem uc22r3e5c_rhoL_conj_swap {L : Subgroup G} {b g : G}
   change ((Subgroup.normalizerMonoidHom (L.map (MulAut.conj g).toMonoidHom) ⟨b, hbK⟩
     ⟨g * (x : G) * g⁻¹, hxK⟩ : ↥(L.map (MulAut.conj g).toMonoidHom)) : G) =
     g * (y : G) * g⁻¹
-  rw [UC6S846.rhoL_mk_coe, hycoe]
+  rw [actN_mk_coe, hycoe]
   exact hgroup
 
 omit [Finite G] in

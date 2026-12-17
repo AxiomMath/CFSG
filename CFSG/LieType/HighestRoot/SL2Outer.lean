@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutPGammaL
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutInner
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
 public import CFSG.LocalAnalysis.ComponentInitial.ScalarSemilinearNormalizer
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -16,12 +17,6 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F]
 
-theorem psl2MulAutOf_mul (α β : MulAut SL(2, F)) :
-    psl2MulAutOf (α * β) = psl2MulAutOf α * psl2MulAutOf β := by
-  ext x
-  induction x using QuotientGroup.induction_on with
-  | H b => rfl
-
 theorem psl2MulAutOf_one : psl2MulAutOf (1 : MulAut SL(2, F)) = 1 := by
   ext x
   induction x using QuotientGroup.induction_on with
@@ -30,7 +25,7 @@ theorem psl2MulAutOf_one : psl2MulAutOf (1 : MulAut SL(2, F)) = 1 := by
 @[expose] noncomputable def psl2MulAutHom : MulAut SL(2, F) →* MulAut (PSL2 F) where
   toFun := psl2MulAutOf
   map_one' := psl2MulAutOf_one
-  map_mul' := psl2MulAutOf_mul
+  map_mul' := ClassicalInvolution.Disconnected.AschTight.psl2MulAutOf_mul
 
 theorem psl2FieldAut_mul_pglAction (σ : F ≃+* F) (x : PGL2 F) :
     psl2FieldAut F σ * pglAction F x = pglAction F (pgl2FieldAut F σ x) * psl2FieldAut F σ := by
@@ -38,13 +33,6 @@ theorem psl2FieldAut_mul_pglAction (σ : F ≃+* F) (x : PGL2 F) :
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
   rw [h]
   group
-
-theorem exists_eq_pglAction_mul_psl2FieldAut [Finite F] (γ : MulAut (PSL2 F)) :
-    ∃ (g : PGL2 F) (σ : F ≃+* F), γ = pglAction F g * psl2FieldAut F σ := by
-  obtain ⟨x, rfl⟩ := semilinearAction_surjective F γ
-  refine ⟨x.left, x.right, ?_⟩
-  conv_lhs => rw [← SemidirectProduct.inl_left_mul_inr_right x]
-  rw [map_mul, semilinearAction_inl, semilinearAction_inr]
 
 theorem commutator_pglAction_mul_psl2FieldAut [Finite F] (g h : PGL2 F) (σ τ : F ≃+* F) :
     pglAction F g * psl2FieldAut F σ * (pglAction F h * psl2FieldAut F τ) *
@@ -70,14 +58,6 @@ theorem commutator_pglAction_mul_psl2FieldAut [Finite F] (g h : PGL2 F) (σ τ :
         rw [psl2FieldAut_mul_pglAction, map_inv (pgl2FieldAut F τ), map_mul, map_mul, map_mul,
           map_inv, map_inv]
         group
-
-theorem isSquare_ringEquiv_mul_inv [Finite F] (hF : ringChar F ≠ 2) (σ : F ≃+* F) {x : F}
-    (hx : x ≠ 0) : IsSquare (σ x * x⁻¹) := by
-  have : Fintype F := Fintype.ofFinite F
-  have hσx : σ x ≠ 0 := (map_ne_zero σ).mpr hx
-  rw [FiniteField.isSquare_iff hF (mul_ne_zero hσx (inv_ne_zero hx)), mul_pow, inv_pow,
-    ← map_pow]
-  rcases FiniteField.pow_dichotomy hF hx with h | h <;> rw [h] <;> simp
 
 theorem pgl2FieldAut_mk (σ : F ≃+* F) (H : GL (Fin 2) F) :
     pgl2FieldAut F σ (ProjGenLinGroup.mk H) =
@@ -116,13 +96,13 @@ theorem commutator_mem_range_toPGL [Finite F] (hF : ringChar F ≠ 2) (g h : PGL
     field_simp
   change IsSquare ((GeneralLinearGroup.det _ : Fˣ) : F)
   rw [e]
-  exact (isSquare_ringEquiv_mul_inv hF σ hH).mul (isSquare_ringEquiv_mul_inv hF τ hG).inv
+  exact (isSquare_map_mul_inv hF σ hH).mul (isSquare_map_mul_inv hF τ hG).inv
 
 theorem sl2OuterComm : SL2OuterComm := by
   intro F _ _ hodd α β
-  have hF : ringChar F ≠ 2 := ringChar_ne_two_of_odd_card hodd
-  obtain ⟨g, σ, hα⟩ := exists_eq_pglAction_mul_psl2FieldAut (psl2MulAutOf α)
-  obtain ⟨h, τ, hβ⟩ := exists_eq_pglAction_mul_psl2FieldAut (psl2MulAutOf β)
+  have hF : ringChar F ≠ 2 := ringChar_ne_two_of_odd hodd
+  obtain ⟨g, σ, hα⟩ := LocalAnalysis.AGL81TheoremCD.Section12.L227.exists_eq_pglAction_mul (psl2MulAutOf α)
+  obtain ⟨h, τ, hβ⟩ := LocalAnalysis.AGL81TheoremCD.Section12.L227.exists_eq_pglAction_mul (psl2MulAutOf β)
   obtain ⟨x, hx⟩ := commutator_mem_range_toPGL hF g h σ τ
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
   refine ⟨y, eq_conj_of_inv_mul_conj_mem_center hF _ y fun b => ?_⟩

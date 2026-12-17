@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZSigW
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7M1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -93,12 +94,12 @@ theorem index_dvd_three {A B : Subgroup Q} {z : Q} (hz : ∀ q : Q, q * z = z * 
       simp only [ρ, MonoidHom.prod_apply, MonoidHom.comp_apply, Prod.fst_one,
         Subgroup.normalizerMonoidHom_apply_apply_coe, Subgroup.coe_inclusion,
         MulAut.one_apply] at h1
-      exact (comm_of_conj_eq' h1).symm
+      exact (Sec13.L94.comm_of_conj_eq h1).symm
     · have h1 := congrArg (fun φ : MulAut ↥B => ((φ ⟨x, hx⟩ : ↥B) : Q)) hnB
       simp only [ρ, MonoidHom.prod_apply, MonoidHom.comp_apply, Prod.snd_one,
         Subgroup.normalizerMonoidHom_apply_apply_coe, Subgroup.coe_inclusion,
         MulAut.one_apply] at h1
-      exact (comm_of_conj_eq' h1).symm
+      exact (Sec13.L94.comm_of_conj_eq h1).symm
   obtain ⟨kA, hkA⟩ := card_aut_dvd hz hsA h8A
   obtain ⟨kB, hkB⟩ := card_aut_dvd hz hsB h8B
   have hωN : ω ∈ N₀ := ⟨mem_normalizer_of_conjSub_eq' hωA, mem_normalizer_of_conjSub_eq' hωB⟩
@@ -118,7 +119,7 @@ theorem index_dvd_three {A B : Subgroup Q} {z : Q} (hz : ∀ q : Q, q * z = z * 
       simp only [ρ, MonoidHom.prod_apply, MonoidHom.comp_apply,
         Subgroup.normalizerMonoidHom_apply_apply_coe, Subgroup.coe_inclusion,
         Prod.fst_one, MulAut.one_apply] at h1
-      exact (comm_of_conj_eq' h1).symm
+      exact (Sec13.L94.comm_of_conj_eq h1).symm
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hp)
     have hi0 : i ≠ 0 := by
       rintro rfl

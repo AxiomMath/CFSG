@@ -50,14 +50,6 @@ theorem s16h_nonthin_shape_F (D : Data G) (h163 : R16_3FComp D) {V₀ V L : Subg
   exact s16h_nonthin_shape_concl163 D hV hs hcomp hq hq2 hr
     (s16h_concl163_of_concl163F hs (h163 V₀ V L hV h hc hs hcomp ⟨q, hq, hq2, hr⟩))
 
-private theorem s16h_free_sq_dvd_card_of_two_le_pRank {X : Type} [Group X] [Finite X]
-    {q : ℕ} (hq : q.Prime) {H : Subgroup X} (hr : 2 ≤ CFSG.Open.pRank q H) :
-    q ^ 2 ∣ Nat.card H := by
-  obtain ⟨E, hE, -, hEcard⟩ := CFSG.SectionRank.exists_pRank hq.one_lt H
-  have hdiv : q ^ 2 ∣ q ^ CFSG.Open.pRank q H := pow_dvd_pow q hr
-  rw [← hEcard] at hdiv
-  exact hdiv.trans (Subgroup.card_dvd_of_le hE)
-
 private theorem s16h_free_q_eq_three_of_sq_dvd_factorial_div_two {q n : ℕ} (hq : q.Prime)
     (hq2 : q ≠ 2) (h2n : 2 ≤ n) (hn : n ≤ 8) (h : q ^ 2 ∣ n.factorial / 2) : q = 3 := by
   have hq_dvd : q ∣ n.factorial / 2 := by
@@ -80,27 +72,6 @@ private theorem s16h_free_q_eq_three_of_sq_dvd_factorial_div_two {q n : ℕ} (hq
   · norm_num at hq
   · exfalso; interval_cases n <;> norm_num at h
   · norm_num at hq
-
-private theorem s16h_free_list880_of_isA6Z3 {X : Type} [Group X] (h : F08.IsA6Z3 X) :
-    F08.List880 X :=
-  Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
-
-private theorem s16h_free_list880_of_isA7Z3 {X : Type} [Group X] (h : F08.IsA7Z3 X) :
-    F08.List880 X :=
-  Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
-
-private theorem s16h_free_list880_of_isAlt_six {X : Type} [Group X] (h : UC22.IsAlt X 6) :
-    F08.List880 X :=
-  Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))))
-
-private theorem s16h_free_list880_of_isAlt_seven {X : Type} [Group X] (h : UC22.IsAlt X 7) :
-    F08.List880 X :=
-  Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))))))
-
-private theorem s16h_free_list880_of_isAlt_eight {X : Type} [Group X] (h : UC22.IsAlt X 8) :
-    F08.List880 X :=
-  Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-    (Or.inl h))))))))))
 
 private theorem s16h_free_list880_and_alt_center_of_isAlt_cover
     (D : Data G) {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V} {K : Subgroup G}
@@ -142,12 +113,12 @@ private theorem s16h_free_list880_and_alt_center_of_isAlt_cover
   refine ⟨?_, hAltCenter⟩
   rcases hn with rfl | rfl | rfl
   · rcases hsch.1 hAltCenter with h | h
-    · exact s16h_free_list880_of_isAlt_six h
-    · exact s16h_free_list880_of_isA6Z3 h
+    · exact S17.list880_of_isAlt_six h
+    · exact S17.list880_of_isA6Z3 h
   · rcases hsch.2.1 hAltCenter with h | h
-    · exact s16h_free_list880_of_isAlt_seven h
-    · exact s16h_free_list880_of_isA7Z3 h
-  · exact s16h_free_list880_of_isAlt_eight (hsch.2.2.1 hAltCenter)
+    · exact S17.list880_of_isAlt_seven h
+    · exact S17.list880_of_isA7Z3 h
+  · exact S17.list880_of_isAlt_eight (hsch.2.2.1 hAltCenter)
 
 theorem s16h_nonthin_dichotomy_free
     (D : Data G) (h127 : R127 D) (h119 : F11.R119 D) (h880 : F08.R880 D) (h163 : R16_3FComp D)
@@ -167,7 +138,7 @@ theorem s16h_nonthin_dichotomy_free
   have hshape := s16h_nonthin_shape_F D h163 h hc hs hcomp hq hq2 hr
   have hq3 : q = 3 := by
     have hdiv : q ^ 2 ∣ Nat.card ↥(lBar V₀ V hV L) :=
-      s16h_free_sq_dvd_card_of_two_le_pRank hq hr
+      s16h_sq_dvd_card_of_two_le_pRank hq hr
     rcases hshape with h6 | h7 | h8
     · have hcard : Nat.card ↥(lBar V₀ V hV L) = Nat.factorial 6 / 2 := by
         obtain ⟨e⟩ := h6

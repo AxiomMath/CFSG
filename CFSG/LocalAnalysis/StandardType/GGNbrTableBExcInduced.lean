@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyWeylNormModel
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKnownDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndModel
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,11 +44,6 @@ private theorem mem_ggTorusInvolSet {p : ℕ} {R : Type} [Group R] {k : ℕ}
       ∃ w : R, ∀ f, w * τ f * w⁻¹ = τ (s f) :=
   Iff.rfl
 
-private theorem mulAut_congr_apply {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (f : MulAut G) (x : H) : MulAut.congr e f x = e (f (e.symm x)) := by
-  rw [MulAut.congr_apply]
-  simp only [MulEquiv.trans_apply]
-
 theorem ggTorusInvolSet_comp_mulEquiv {R' : Type} [Group R'] {k : ℕ} (e : R ≃* R')
     (τ : Multiplicative (Fin k → ZMod p) →* R) :
     ggTorusInvolSet p (e.toMonoidHom.comp τ) = ggTorusInvolSet p τ := by
@@ -77,14 +73,14 @@ theorem mem_ggTorusInvolSet_comp_equiv {k m : ℕ}
           Nat.card {g : Multiplicative (Fin m → ZMod p) //
             MulAut.congr γ s g = g} :=
         Nat.card_congr (Equiv.subtypeEquiv γ.toEquiv fun f => by
-          simp only [mulAut_congr_apply, MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv,
+          simp only [szT_congr_apply, MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv,
             MulEquiv.symm_apply_apply]
           exact γ.injective.eq_iff.symm)
       have hcardVW : Nat.card (Multiplicative (Fin k → ZMod p)) =
           Nat.card (Multiplicative (Fin m → ZMod p)) := Nat.card_congr γ.toEquiv
       rw [← hfix', hfix, hcardVW]
     · have h1 := hw (γ.symm f)
-      simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, mulAut_congr_apply,
+      simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, szT_congr_apply,
         MulEquiv.apply_symm_apply] using h1
   · rintro ⟨hs2, hfix, w, hw⟩
     refine ⟨?_, ?_, w, fun f => ?_⟩
@@ -95,14 +91,14 @@ theorem mem_ggTorusInvolSet_comp_equiv {k m : ℕ}
           Nat.card {g : Multiplicative (Fin m → ZMod p) //
             MulAut.congr γ s g = g} :=
         Nat.card_congr (Equiv.subtypeEquiv γ.toEquiv fun f => by
-          simp only [mulAut_congr_apply, MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv,
+          simp only [szT_congr_apply, MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv,
             MulEquiv.symm_apply_apply]
           exact γ.injective.eq_iff.symm)
       have hcardVW : Nat.card (Multiplicative (Fin k → ZMod p)) =
           Nat.card (Multiplicative (Fin m → ZMod p)) := Nat.card_congr γ.toEquiv
       rw [hfix', hfix, hcardVW]
     · have h1 := hw (γ f)
-      simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, mulAut_congr_apply,
+      simpa only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, szT_congr_apply,
         MulEquiv.symm_apply_apply] using h1
 
 theorem ggTorusInducedReflElt_of_mulEquiv {R' : Type} [Group R'] (e : R ≃* R')

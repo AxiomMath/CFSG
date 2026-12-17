@@ -199,3 +199,60 @@ structure FF84Sec4 [Finite G] (b : G) (L B K : Subgroup G) (b₁ b₂ : G) : Pro
       FF84MData b (Op 2 (Nor U)) s t → IsExtraspecialPlus 4 (Op 2 (Cen t))
 
 end CFSG.RankThree.PartTwo.Sec21.FF84
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+variable {G : Type} [Group G]
+
+public theorem mem_nor_of_forward {H : Subgroup G} {n : G} (h1 : ∀ y ∈ H, n * y * n⁻¹ ∈ H)
+    (h2 : ∀ y ∈ H, n⁻¹ * y * n ∈ H) : n ∈ Nor H := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro y
+  refine ⟨h1 y, fun hy => ?_⟩
+  have := h2 _ hy
+  simpa [mul_assoc] using this
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S4
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem op2_of_normal {H N : Subgroup G} (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal)
+    (hp : IsPGroup 2 N) : N ≤ Op 2 H := by
+  have hp' : IsPGroup 2 (N.subgroupOf H) := by
+    intro g
+    obtain ⟨k, hk⟩ := hp ⟨(g : G), Subgroup.mem_subgroupOf.1 g.2⟩
+    refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
+    have h1 := congrArg Subtype.val hk
+    simpa using h1
+  have hle : N.subgroupOf H ≤ pCore 2 H := le_sSup ⟨hN, hp'⟩
+  intro x hx
+  show x ∈ (pCore 2 H).map H.subtype
+  exact Subgroup.mem_map.2 ⟨⟨x, hNH hx⟩, hle (Subgroup.mem_subgroupOf.2 hx), rfl⟩
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S4
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S3
+open CFSG
+variable {G : Type} [Group G]
+
+public theorem Cen_conjBy (g x : G) : Cen (g * x * g⁻¹) = conjBy g (Cen x) := by
+  ext y
+  rw [StandardType.GGFF.mem_conjBy, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  constructor
+  · intro h
+    have h' : g⁻¹ * y * g * x = x * (g⁻¹ * y * g) := by
+      have := congrArg (fun z => g⁻¹ * z * g) h
+      simpa [mul_assoc] using this
+    first | exact h'
+  · intro h
+    have := congrArg (fun z => g * z * g⁻¹) h
+    first | simpa [Commute, SemiconjBy, mul_assoc] using this
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S3

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.MS93.S34FGen
 public import CFSG.Quasithin.MS93.S43FC1
 public import CFSG.Quasithin.MS93.S4L5KeyFix
 public import CFSG.Quasithin.MS93.S4L5KeyTmpl
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -32,7 +33,7 @@ theorem burnsideSp4A_psub_smul (h : PUHyp M T L) (g : (puAmalgam h.le).Universal
   rw [burnsideSp4A_psub, burnsideSp4A_psub, uloc_smul h, qv_smul,
     show S34F.flat h (g • δ) = (S34F.flat h δ).map (MulAut.conj g).toMonoidHom from
       puTrans_smul h.le (S34F.flat_subgroupOf_normal h) g δ,
-    ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, PU.centralizer_map_mulEquiv,
+    ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, centralizer_map_mulEquiv_toMonoidHom,
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective]
 
 @[expose] noncomputable def burnsideSp4A_zstar (h : PUHyp M T L) (α : Vtx (puAmalgam h.le)) :
@@ -55,7 +56,7 @@ theorem burnsideSp4A_psub_le_zstar (h : PUHyp M T L) {α γ δ : Vtx (puAmalgam 
 theorem burnsideSp4A_stab_le_normalizer_zstar (h : PUHyp M T L) (α : Vtx (puAmalgam h.le)) :
     stab (puAmalgam h.le) α ≤
       Subgroup.normalizer (burnsideSp4A_zstar h α : Set (puAmalgam h.le).Universal) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
   have hgα : g • α = α := (mem_stab _).mp hg
   rw [burnsideSp4A_zstar, Subgroup.map_sup]
   refine sup_le ?_ ?_
@@ -78,7 +79,7 @@ theorem burnsideSp4A_stab_le_normalizer_zstar (h : PUHyp M T L) (α : Vtx (puAma
 theorem burnsideSp4A_stab_le_normalizer_wsub (h : PUHyp M T L) (β : Vtx (puAmalgam h.le)) :
     stab (puAmalgam h.le) β ≤
       Subgroup.normalizer (burnsideSp4A_wsub h β : Set (puAmalgam h.le).Universal) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
   have hgβ : g • β = β := (mem_stab _).mp hg
   rw [burnsideSp4A_wsub, Subgroup.map_iSup]
   refine iSup_le fun δ => ?_
@@ -148,16 +149,16 @@ theorem burnsideSp4A_wsub_le_uloc_sup_dloc (h : PUHyp M T L) (hU : S34F.IsSp4UEv
       Uloc h.le L (baseA _) ⊔ Dloc h.le L (baseA _)) :
     burnsideSp4A_wsub h (baseB _) ≤ Uloc h.le L (baseA _) ⊔ Dloc h.le L (baseA _) := by
   obtain ⟨m, F, _, _, φ, hm, hcard, hφs, hφ⟩ := IsSp4UEven.exists_natural_flat h hU
-  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, S34F.four_pow_eq]
+  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, four_pow]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP F 2 := charP_of_card_eq_prime_pow hcard'
   have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
-  have hUl : Uloc h.le L (baseA _) = imM h.le (Uq M T L) := puTrans_baseA h.le (S4A.Uq_normal h)
+  have hUl : Uloc h.le L (baseA _) = imM h.le (Uq M T L) := puTrans_baseA h.le (S36.Uq_normal h)
   have hDl : Dloc h.le L (baseA _) = imM h.le (Dq M L) := puTrans_baseA h.le (S4A.Dq_normal h)
-  have hLt : Ltil h.le L (baseA _) = imM h.le L := puTrans_baseA h.le (S4A.L_normal h)
+  have hLt : Ltil h.le L (baseA _) = imM h.le L := puTrans_baseA h.le (S36.L_normal h)
   have hUD : Uloc h.le L (baseA _) ⊔ Dloc h.le L (baseA _) = imM h.le (Uq M T L ⊔ Dq M L) := by
-    rw [hUl, hDl, ← S33.imM_sup h.le (Uq_le h.L_le) (inf_le_left.trans (pCoreOf_le' M))]
+    rw [hUl, hDl, ← S33.imM_sup h.le (Uq_le h.L_le) (inf_le_left.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M))]
   refine iSup₂_le fun δ hδ => ?_
   have hβδ : (puAmalgam h.le).treeGraph.Adj (baseB _) δ := hδ
   have hδM : IsMVtx (puAmalgam h.le) δ := by
@@ -180,10 +181,10 @@ theorem burnsideSp4A_wsub_le_uloc_sup_dloc (h : PUHyp M T L) (hU : S34F.IsSp4UEv
     have hlM : l ∈ M := h.L_le hl
     have hl' : (puAmalgam h.le).ofA ⟨l, hlM⟩ ∈ Ltil h.le L (baseA _) := by
       rw [hLt]
-      exact (S33.ofA_mem_imM_iff h.le _).2 hl
+      exact (S512N.ofA_mem_imM_iff h.le _).2 hl
     have h1 := hG2 (Subgroup.commutator_mem_commutator hxZ hl')
     rw [hUD, ← map_commutatorElement] at h1
-    have h2 := (S33.ofA_mem_imM_iff h.le _).1 h1
+    have h2 := (S512N.ofA_mem_imM_iff h.le _).1 h1
     have e : ((⁅w, (⟨l, hlM⟩ : ↥M)⁆ : ↥M) : G) = ⁅(w : G), l⁆ := by
       simp [commutatorElement_def]
     rw [e] at h2
@@ -204,7 +205,7 @@ theorem burnsideSp4A_wsub_le_uloc_sup_dloc (h : PUHyp M T L) (hU : S34F.IsSp4UEv
     (burnsideSp4A_pCoreOf_le_normalizer_pre_ycrit h) hYw
     (burnsideSp4A_rigid_pre_ycrit burnsideSp4A_lemmaR h hU hcard' (by omega) hφs hφ)
   rw [hUD]
-  exact (S33.ofA_mem_imM_iff h.le w).2 hwUD
+  exact (S512N.ofA_mem_imM_iff h.le w).2 hwUD
 
 theorem burnsideSp4A_noNonlinSp_of_g2star (hG : burnsideSp4A_G2star) : NoNonlinSp := by
   intro G _ _ M T L h hmin hb hU hF
@@ -224,7 +225,7 @@ theorem burnsideSp4A_noNonlinSp_of_g2star (hG : burnsideSp4A_G2star) : NoNonlinS
   have hUDn : stab (puAmalgam h.le) (baseA _) ≤
       Subgroup.normalizer ((Uloc h.le L (baseA _) ⊔ Dloc h.le L (baseA _) : Subgroup _) :
         Set (puAmalgam h.le).Universal) :=
-    le_normalizer_sup (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) _)
+    A1a.le_normalizer_sup (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) _)
       (stab_le_normalizer_puTrans h.le (S4A.Dq_normal h) _)
   have hG2' := S34F.commutator_ltil_le_of_commutator_le_gen h hα hαρ
     (burnsideSp4A_stab_le_normalizer_zstar h _) hUDn hG2 hKρ hc'.2.2

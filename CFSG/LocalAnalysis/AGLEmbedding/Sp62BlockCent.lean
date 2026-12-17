@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp62Core
 public import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -149,7 +150,7 @@ theorem Sp62Block.le_centralizer_component
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H).comap_subtype).map _
     have hn : J ≤ Subgroup.normalizer (barM M (pCoreOf 2 H) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
       hbar ▸ barM_le_normalizer_barM hJS
-    have hc := commutator_eq_bot_of_le_normalizer hJ hT hn
+    have hc := LocalAnalysis.GLTheoremB.commutator_eq_bot_of_normalizes hJ hT hn
     rw [Subgroup.commutator_comm] at hc
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc
   · exact absurd (hbar ▸ hL J' ⟨hJ', hJS⟩) hJL
@@ -164,7 +165,7 @@ theorem D1Sp62Data.blockCentralizer_le_primeCore (h : D1Sp62Data P M H R V)
   set Cb := Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) with hCb
   have : (barM M L).Normal := hLn
   have hCS : Cb ≤ Subgroup.centralizer (barM M (pCoreOf 2 H) : Set _) :=
-    Sp62Block.centralizer_le_centralizer_of_component (pCore_quotient_pCore_eq_bot' 2)
+    Sp62Block.centralizer_le_centralizer_of_component (SteinbergBS.pCore_quotient_pCore_eq_bot 2)
       (((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H).comap_subtype).map _)
       (by rw [Subgroup.normalizer_eq_top]; exact le_top)
       (h3.oddCore_le_centralizer h84 hD2)

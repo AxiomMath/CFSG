@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B2.T4PGVTBasic
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2OutLieModel
 import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem q3In_g2 (p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
   have ht2 : orderOf (⟨t, htH⟩ : ↥H) = 2 := by
     rw [← Subgroup.orderOf_coe]; exact hs.inv
   obtain ⟨F, _, _, S, hcard, -⟩ := exists_shape_G2 hp hp2 hH _ ht2
-  have h3 : 3 ≤ Nat.card F := by rw [hcard]; exact PumpupTableExc.three_le_pow hp hp2 hf
+  have h3 : 3 ≤ Nat.card F := by rw [hcard]; exact three_le_prime_pow hp hp2 hf
   have hk : ringChar F ≠ 2 := CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hp hp2 hcard
   exact PumpupTableExc.false_of_shape_centralizer hs.comp htH hs.two S h3 h3 hk hk
 
@@ -33,7 +34,7 @@ theorem q3In_d4
   have ht2 : orderOf (⟨t, htH⟩ : ↥H) = 2 := by
     rw [← Subgroup.orderOf_coe]; exact hs.inv
   obtain ⟨F₁, F₂, _, _, _, _, S, hc₁, hc₂, -⟩ := exists_shape_D4 hp hp2 hH _ ht2
-  have h3 : 3 ≤ p ^ f := PumpupTableExc.three_le_pow hp hp2 hf
+  have h3 : 3 ≤ p ^ f := three_le_prime_pow hp hp2 hf
   have h₁ : 3 ≤ Nat.card F₁ := by
     rw [hc₁]
     calc 3 ≤ p ^ f := h3
@@ -58,7 +59,7 @@ theorem q3Out_g2
       (PumpupOutOrders.conjNormal_not_inner hs.faithful htH)
   have hcK := hs.card_eq_of_fixSub_le L0 hL0 hcomm hsimple
   rw [hs.card_K, CFSG.GH74.card_of_lieModel_G2 hp2 hmodel] at hcK
-  exact (lt_ordG2 (three_le_pow hp hp2 he')).ne hcK
+  exact (lt_ordG2 (three_le_prime_pow hp hp2 he')).ne hcK
 
 theorem q3Out_d4
     {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
@@ -74,6 +75,6 @@ theorem q3Out_d4
     hmodel
   have hcK := hs.card_eq_of_fixSub_simple hs'
   rw [hs.card_K, CFSG.GH74.card_of_lieModel_trialityD4 hp2 hmodel'] at hcK
-  exact (lt_ordTrialityD4 (three_le_pow hp hp2 he')).ne hcK
+  exact (lt_ordTrialityD4 (three_le_prime_pow hp hp2 he')).ne hcK
 
 end CFSG.GH74.Generic.BProg.B2.T4.PGV

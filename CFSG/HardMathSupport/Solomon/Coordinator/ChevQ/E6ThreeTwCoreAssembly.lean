@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwInnCard
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CatTw
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwA2ConjStmt
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -77,7 +78,7 @@ theorem twE6DiagNonParCubes_of_core (hS : AGLEmbeddingD2.KFactSeitzRankTwo)
   swap
   · exact hNot K σ q hK3 hσ hKq h3 hq2 E hE hEc hED hEi hER hall
   obtain ⟨h₀, L, T, n, hline⟩ := hS1 K σ q hK3 hσ hKq h3 hq2
-  obtain ⟨hp, f, hf, hqf⟩ := prime_ringChar_and_eq_pow_of_card_sq K q hKq (by omega)
+  obtain ⟨hp, f, hf, hqf⟩ := LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq K q hKq (by omega)
   let qp : TauCeti.PrimePower := ⟨ringChar K, f, hp, by omega⟩
   have hqp : qp.card = q := by
     rw [TauCeti.PrimePower.card_def]

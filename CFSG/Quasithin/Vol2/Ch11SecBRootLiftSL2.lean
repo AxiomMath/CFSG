@@ -42,30 +42,6 @@ theorem le_borel_or_eq_top {R : Subgroup SL(2, F)} (hU : utri F ≤ R) :
   have h1 : b₁ * (b₁⁻¹ * x * b₁) * b₁⁻¹ ∈ R := hx
   simpa [mul_assoc] using h1
 
-theorem borel_le_normalizer_utri : borel F ≤ Subgroup.normalizer (utri F : Set SL(2, F)) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨conj_mem_utri_of_mem_borel hg, fun hh => ?_⟩
-  have := conj_mem_utri_of_mem_borel (inv_mem hg) hh
-  simpa [mul_assoc] using this
-
-theorem normalizer_utri_eq_borel :
-    Subgroup.normalizer (utri F : Set SL(2, F)) = borel F := by
-  refine le_antisymm (fun g hg => ?_) borel_le_normalizer_utri
-  by_contra hgB
-  have h1 := inf_borel_conj_utri_eq_bot hgB
-  have h2 : conjSubgroup g (utri F) = utri F := by
-    ext x
-    rw [mem_conjSubgroup]
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x)
-    simp only [inv_inv] at this
-    exact this.symm
-  rw [h2, inf_eq_right.mpr utri_le_borel] at h1
-  have h3 : (utriElt 1 : SL(2, F)) ∈ utri F := utriElt_mem_utri 1
-  rw [h1, Subgroup.mem_bot] at h3
-  exact utriElt_ne_one one_ne_zero h3
-
 theorem isSolvable_borel [Finite F] : Group.IsSolvable ↥(borel F) := by
   have hU : Group.IsSolvable ↥(utri F) := Group.isSolvable_of_comm fun a b => by
     obtain ⟨s, hs⟩ := mem_utri_iff.mp a.2
@@ -80,29 +56,13 @@ theorem isSolvable_borel [Finite F] : Group.IsSolvable ↥(borel F) := by
   have hTN : torus F ≤ Subgroup.normalizer (utri F : Set SL(2, F)) :=
     torus_le_borel.trans borel_le_normalizer_utri
   rw [borel_eq_sup]
-  exact A3.isSolvable_sup_of_le_normalizer hTN
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hTN
 
 end Field
 
 section CharTwo
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-theorem exists_conj_utri_eq {P : Subgroup SL(2, F)} (hP : IsPGroup 2 P)
-    (hcard : Nat.card P = Nat.card F) : ∃ g : SL(2, F), conjSubgroup g (utri F) = P := by
-  have h := Subgroup.card_mul_index P
-  rw [hcard, card_sl2] at h
-  have hidx : P.index = Nat.card F ^ 2 - 1 := Nat.eq_of_mul_eq_mul_left Nat.card_pos h
-  have hodd : Odd P.index := by
-    obtain ⟨n, hn1, hn⟩ := exists_natCard_eq_two_pow (F := F)
-    rw [hidx, hn]
-    refine Nat.Even.sub_odd (Nat.one_le_pow _ _ (by positivity)) ?_ odd_one
-    exact Nat.even_pow.mpr ⟨Nat.even_pow.mpr ⟨even_two, hn1.ne'⟩, two_ne_zero⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set Q : Sylow 2 SL(2, F) := IsPGroup.toSylow hP (by
-    rw [← even_iff_two_dvd, Nat.not_even_iff_odd]
-    exact hodd) with hQ
-  exact exists_conjSubgroup_utri_eq_of_sylow Q
 
 theorem le_normalizer_or_eq_top {P R : Subgroup SL(2, F)} (hP : IsPGroup 2 P)
     (hcard : Nat.card P = Nat.card F) (hPR : P ≤ R) :
@@ -139,7 +99,7 @@ theorem isSolvable_normalizer {P : Subgroup SL(2, F)} (hP : IsPGroup 2 P)
       (borel F).map (MulAut.conj g).toMonoidHom := by
     intro x hx
     refine ⟨g⁻¹ * x * g, (?_ : g⁻¹ * x * g ∈ borel F), by simp [MulAut.conj_apply, mul_assoc]⟩
-    rw [← normalizer_utri_eq_borel, Subgroup.mem_normalizer_iff]
+    rw [← CGT.Timmesfeld75.normalizer_utri, Subgroup.mem_normalizer_iff]
     intro y
     have h1 := Subgroup.mem_normalizer_iff.mp hx (g * y * g⁻¹)
     rw [mem_conjSubgroup, mem_conjSubgroup] at h1

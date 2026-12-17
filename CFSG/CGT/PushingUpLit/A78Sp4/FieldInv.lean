@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78Sp4.Stmts
 public import CFSG.CGT.PushingUpLit.A78Sp4.CentAux
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -47,9 +48,6 @@ theorem cj_eq_of_fix {k : G} {H : Subgroup G} (h : ∀ x ∈ H, k * x * k⁻¹ =
 
 theorem cj_inf_eq (g : G) (A B : Subgroup G) : cj g (A ⊓ B) = cj g A ⊓ cj g B :=
   Subgroup.map_inf _ _ _ (MulAut.conj g).injective
-
-theorem cj_sup_eq (g : G) (A B : Subgroup G) : cj g (A ⊔ B) = cj g A ⊔ cj g B :=
-  Subgroup.map_sup _ _ _
 
 section NoFixed
 

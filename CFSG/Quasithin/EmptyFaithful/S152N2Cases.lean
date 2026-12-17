@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152Defs
 public import CFSG.Quasithin.EmptyFaithful.S152N2Shapes
 public import CFSG.Quasithin.EmptyFaithful.S152N2Z15
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,12 +36,6 @@ theorem nonempty_d3_equiv_perm : Nonempty (DihedralGroup 3 ≃* Equiv.Perm (Fin 
   ⟨MulEquiv.ofBijective d3Hom (by constructor <;> decide)⟩
 
 variable {Γ : Type*} [Group Γ]
-
-theorem sq_eq_one_of_mem_card_two {B : Subgroup Γ} (hBc : Nat.card B = 2) {b : Γ} (hbB : b ∈ B) :
-    b ^ 2 = 1 := by
-  have hpow : (⟨b, hbB⟩ : B) ^ (Nat.card B) = 1 := pow_card_eq_one'
-  rw [hBc] at hpow
-  exact congrArg Subtype.val hpow
 
 theorem case_one [Finite Γ] {X Tb : Subgroup Γ} (hTb : IsSylowTwoOf Tb X)
     (hX : Nonempty (↥X ≃* DihedralGroup 3)) (Bs : Set (Subgroup Γ))

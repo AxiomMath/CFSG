@@ -92,18 +92,18 @@ theorem weakSig2TwoG4_of_weakSig2D4 {J : Type} [Group J] (hs : IsSimpleGroup J)
       push Not at hcon
       exact hDL hcon
     obtain ⟨L', hL'⟩ := hO
-    have hss : s * s = 1 := (forall_of_isElementaryAbelian hD).2 s hsD
+    have hss : s * s = 1 := (GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD).2 s hsD
     have hLs' : conjugate L s = L' :=
-      (hL' s hsD).resolve_left fun h' => hsN (conjugate_eq_self_iff.mp h')
+      (hL' s hsD).resolve_left fun h' => hsN (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp h')
     have hdich : ∀ d ∈ D, d ∈ normalizer (L : Set Y) ∨ d * s ∈ normalizer (L : Set Y) := by
       intro d hd
       by_cases hdN : d ∈ normalizer (L : Set Y)
       · exact Or.inl hdN
       · right
         have h1 : conjugate L d = L' :=
-          (hL' d hd).resolve_left fun h' => hdN (conjugate_eq_self_iff.mp h')
-        rw [← conjugate_eq_self_iff, ← conjugate_conjugate, h1, ← hLs', conjugate_conjugate, hss,
-          conjugate_one]
+          (hL' d hd).resolve_left fun h' => hdN (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp h')
+        rw [← OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff, ← GF2Type.CenterFour.cj_conj_conj, h1, ← hLs', GF2Type.CenterFour.cj_conj_conj, hss,
+          OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
     have hJcen := center_trivial_of_simple hs hq
     have hcen : ∀ l ∈ L, (∀ y ∈ L, y * l = l * y) → l = 1 := by
       intro l hl hcl

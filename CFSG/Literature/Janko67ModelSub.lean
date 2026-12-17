@@ -17,8 +17,6 @@ open CFSG.RankThree.GF2n.Parrott.Pack45 (h45 pk_t pk_u pk_a1 pk_b1 pk_a2 pk_b2 p
   pk_a1i pk_b1i pk_s1i pk_s2i)
 
 
-private instance factPrimeTwo : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
 private def q0Word (p : Fin 5 → Fin 2) : C0 :=
   a1C ^ (p 0 : ℕ) * b1C ^ (p 1 : ℕ) * a2C ^ (p 2 : ℕ) * b2C ^ (p 3 : ℕ) *
     tC ^ (p 4 : ℕ)
@@ -83,7 +81,7 @@ private theorem q0Set_subset : (q0Set : Set C0) ⊆ (CFSG.pCore 2 C0 : Set C0) :
   have ht : tC ∈ Subgroup.closure ({a1C, b1C, a2C, b2C} : Set C0) := by
     rw [show tC = a1C * a1C from by
       apply Subtype.ext; apply Subtype.ext; show t = alpha1 * alpha1
-      exact alpha1_sq.symm]
+      exact CertificateChecks.Parrott946.Alg.alpha1_sq.symm]
     exact Subgroup.mul_mem _ ha1 ha1
   exact Subgroup.mul_mem _
     (Subgroup.mul_mem _
@@ -121,9 +119,9 @@ private theorem orderOf_uC : orderOf uC = 2 := by
     apply Subtype.ext
     apply Subtype.ext
     show u * u = 1
-    exact u_sq
+    exact CertificateChecks.Parrott946.Alg.u_sq
   · intro h
-    apply u_ne_one
+    apply CertificateChecks.Parrott946.Alg.u_ne_one
     have h1 : (uC : C0).val = (1 : C0).val := Subtype.ext_iff.mp h
     have h2 : ((uC : C0).val).val = ((1 : C0).val).val := Subtype.ext_iff.mp h1
     exact h2
@@ -189,7 +187,7 @@ theorem S0_le_P0 : S0 ≤ P0 := by
   rcases hx with rfl | rfl | rfl | rfl
   · rw [show tC = a1C * a1C from by
       apply Subtype.ext; apply Subtype.ext; show t = alpha1 * alpha1
-      exact alpha1_sq.symm]
+      exact CertificateChecks.Parrott946.Alg.alpha1_sq.symm]
     exact P0.mul_mem (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
   · exact Subgroup.subset_closure (by simp)
   · exact P0.mul_mem (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
@@ -361,7 +359,7 @@ private theorem uC_sq : uC * uC = 1 := by
   apply Subtype.ext
   apply Subtype.ext
   show u * u = 1
-  exact u_sq
+  exact CertificateChecks.Parrott946.Alg.u_sq
 
 private theorem zpowers_uC_eq : (Subgroup.zpowers uC : Set C0) = {1, uC} := by
   ext x
@@ -657,10 +655,6 @@ theorem pCore_C0_le_normalizer_S0 : CFSG.pCore 2 C0 ≤ Subgroup.normalizer (S0 
       exact S0.mul_mem tC_mem_S0 a1a2_mem_S0
     · rw [conj_b2_b1b2]; exact b1b2_mem_S0
 
-private theorem a1C_val : a1C.val.val = alpha1 := rfl
-
-private theorem b1C_val : b1C.val.val = beta1 := rfl
-
 private theorem uC_mul_tC_val : (uC * tC).val.val = u * t := rfl
 
 private def conjCandidatesC0 : Finset C0 := {1, b1C, a1C, b1C * a1C}
@@ -674,8 +668,8 @@ private theorem exists_conjCandidateC0 {g0 : Equiv.Perm (Fin 45)}
   simp only [conjPermCandidates, Finset.mem_insert, Finset.mem_singleton] at hg
   rcases hg with rfl | rfl | rfl | rfl
   · exact ⟨1, by simp [conjCandidatesC0], rfl⟩
-  · exact ⟨b1C, by simp [conjCandidatesC0], b1C_val⟩
-  · exact ⟨a1C, by simp [conjCandidatesC0], a1C_val⟩
+  · exact ⟨b1C, by simp [conjCandidatesC0], coe_b1C⟩
+  · exact ⟨a1C, by simp [conjCandidatesC0], coe_a1C⟩
   · exact ⟨b1C * a1C, by simp [conjCandidatesC0], rfl⟩
 
 private def outPermWord (p : Fin 4 → Fin 2) : Equiv.Perm (Fin 45) :=
@@ -904,12 +898,6 @@ private theorem expr_b2_ut :
     (pk_conj h45 pk_b1 pk_b1i hut)) (pk_conj h45 pk_s1 pk_s1i hut))
     (pk_conj h45 pk_a1 pk_a1i hut)) pk_b2 (by decide +kernel)
 
-private theorem tC_sq : tC * tC = 1 := by
-  apply Subtype.ext
-  apply Subtype.ext
-  show t * t = 1
-  exact t_sq
-
 private theorem Q0_le_of_mem_u {K : Subgroup C0} [K.Normal] {b : C0} (hb : b ∈ K)
     (hb' : b = uC) : Subgroup.closure ({a1C, b1C, a2C, b2C} : Set C0) ≤ K := by
   subst b
@@ -976,7 +964,7 @@ theorem P0_le_of_uC_mul_tC_mem {K : Subgroup C0} [K.Normal] (hu : uC * tC ∈ K)
   have htK : tC ∈ K := by
     rw [show tC = a1C * a1C from by
       apply Subtype.ext; apply Subtype.ext; show t = alpha1 * alpha1
-      exact alpha1_sq.symm]
+      exact CertificateChecks.Parrott946.Alg.alpha1_sq.symm]
     exact K.mul_mem ha1 ha1
   have huK : uC ∈ K := by
     have h := K.mul_mem hu htK

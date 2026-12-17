@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongLemma9
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -52,7 +54,7 @@ theorem permFive1_conj_decomp : ∀ i j i' j' : Fin 3,
 
 theorem factorization_five_360 : (360 : ℕ).factorization 5 = 1 := by
   have h : (360 : ℕ) = 5 * 72 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num : Nat.Prime 5)]
   have h72 : (72 : ℕ).factorization 5 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
   simp [h72]
@@ -84,7 +86,7 @@ theorem mem_of_normalized_of_orderOf_prime {M : Type*} [Group M] [Finite M] {p :
     rw [Nat.card_zpowers, Subgroup.orderOf_mk, hyo, hT, pow_one]
   have hrc : Nat.card (zpowers (⟨r, hrT⟩ : T)) = p ^ (Nat.card T).factorization p := by
     rw [Nat.card_zpowers, Subgroup.orderOf_mk, hro, hT, pow_one]
-  obtain ⟨g, hg⟩ := sylow_conj_mem (Sylow.ofCard _ hyc) (Sylow.ofCard _ hrc)
+  obtain ⟨g, hg⟩ := exists_conj_sylow (Sylow.ofCard _ hyc) (Sylow.ofCard _ hrc)
   have h1 : (⟨r, hrT⟩ : T) ∈ ((Sylow.ofCard _ hrc : Sylow p T) : Subgroup T) := by
     rw [Sylow.coe_ofCard]; exact Subgroup.mem_zpowers _
   have h2 := (hg _).mp h1

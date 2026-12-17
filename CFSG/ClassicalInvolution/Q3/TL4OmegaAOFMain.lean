@@ -23,7 +23,7 @@ theorem autOddFreeInner_d4 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ 4 3 1 Nat.prime_three (by norm_num) hFT hadm S hS
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have h := Q3NM.autOddFreeInnerOn_of_centralizing_inner (X := S) (fun _ => True) hZ
     (fun x _ hx => oddCentralizerFreeTag_POmegaPlus 4 Nat.prime_three hFT hadm S ψ hψ hker x hx)
     (fun s _ hs α hα hfix => by

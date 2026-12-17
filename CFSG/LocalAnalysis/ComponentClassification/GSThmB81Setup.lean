@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bInputsB
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma512
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB71Step2a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -58,7 +59,7 @@ theorem card_quot_T : Nat.card (↥h.T ⧸ h.B.subgroupOf h.T) = 2 := by
   have hT := h.toHyp52.card_T H₁.NP_eq
   have hBT : h.B ≤ h.T := h.toHyp52.B_le_T'
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (h.B.subgroupOf h.T)
-  rw [Six.card_subgroupOf_eq, inf_eq_left.mpr hBT, hT] at h1
+  rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr hBT, hT] at h1
   have hpos : 0 < Nat.card h.B := Nat.card_pos
   have h2 : 2 * Nat.card h.B = Nat.card (↥h.T ⧸ h.B.subgroupOf h.T) * Nat.card h.B := h1
   exact (Nat.eq_of_mul_eq_mul_right hpos h2).symm

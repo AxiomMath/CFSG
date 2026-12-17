@@ -29,18 +29,18 @@ theorem Zv_le_Vv {u v : CosetGeom (A ⊔ B) A B} (huv : (graph (A ⊔ B) A B).Ad
 
 theorem card_Zv {v : CosetGeom (A ⊔ B) A B} (hv : vtype v = true) : Nat.card (Zv z v) = 2 := by
   obtain ⟨g, rfl⟩ := exists_smul_eq_γ₁ hv
-  rw [Zv_smul_γ₁ h.normalizes_zpowers, card_conjSub]
+  rw [Zv_smul_γ₁ h.normalizes_zpowers, Loc442Q.card_conjSub_eq]
   exact card_zpowers_eq_two h.natural
 
 theorem card_Vv_A {u : CosetGeom (A ⊔ B) A B} (hu : vtype u = false) : Nat.card (Vv V u) = 4 := by
   obtain ⟨g, rfl⟩ := exists_smul_eq_γ₀ hu
-  rw [Vv_smul_γ₀ h.natural.reduced.2.1, card_conjSub]
+  rw [Vv_smul_γ₀ h.natural.reduced.2.1, Loc442Q.card_conjSub_eq]
   exact h.natural.card_eq
 
 theorem card_Vv_B (hU : Nat.card (conjClosure V B) = 8) {v : CosetGeom (A ⊔ B) A B}
     (hv : vtype v = true) : Nat.card (Vv V v) = 8 := by
   obtain ⟨g, rfl⟩ := exists_smul_eq_γ₁ hv
-  rw [Vv_smul h.natural.reduced.2.1, Vv_γ₁ le_sup_right h.natural.reduced.2.1, card_conjSub]
+  rw [Vv_smul h.natural.reduced.2.1, Vv_γ₁ le_sup_right h.natural.reduced.2.1, Loc442Q.card_conjSub_eq]
   exact hU
 
 variable [Finite D]
@@ -79,7 +79,7 @@ theorem eq_of_Zv_eq {u v w : CosetGeom (A ⊔ B) A B} (hu : vtype u = false)
   rw [Zv_smul_γ₁ h.normalizes_zpowers, Zv_smul_γ₁ h.normalizes_zpowers, Subgroup.coe_mul,
     conjSub_mul] at hzz
   have hkN : (k : D) ∈ Subgroup.normalizer (Subgroup.zpowers z : Set D) :=
-    mem_normalizer_of_conjSub_eq ((conjSub_inj (g : D)).mp hzz).symm
+    SBc13.mem_normalizer_of_conjSub_eq_self ((conjSub_inj (g : D)).mp hzz).symm
   have hkA : (k : D) ∈ A := by
     have := mem_stab_of_smul_eq hk0
     rwa [stab_γ₀ (le_sup_left : A ≤ A ⊔ B)] at this

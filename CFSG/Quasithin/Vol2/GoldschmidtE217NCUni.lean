@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217NCAbs
 public import CFSG.Quasithin.Vol2.Ch3E213MOLA8
+import CFSG.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -104,7 +105,7 @@ theorem not_oddCube_uni {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p.Prime]
     (hker : θ.ker ≤ Subgroup.center (Phan.Su F p 1 3)) {z : E} (hz : orderOf z = 2) :
     ¬ OddCube z := by
   have hp : p.Prime := Fact.out
-  have h2 : (2 : F) ≠ 0 := Models.two_ne_zero_of_charP_ne_two (p := p) (by omega)
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (p := p) (by omega)
   obtain ⟨s, hs⟩ := exists_pow_eq_neg_one (hp.odd_of_ne_two (by omega)) (by omega)
     (by simpa using hF)
   set σ := unitaryInvolution F p 1 with hσ

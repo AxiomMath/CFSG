@@ -126,7 +126,7 @@ theorem not_three_dvd_card_Mb1_D : ¬ 3 ∣ Nat.card titsSetting.Mb1 := by
 
 theorem three_dvd_card_cent_G0_D :
     3 ∣ Nat.card (Subgroup.centralizer ({thetaD tD} : Set titsSetting.ι.G0)) := by
-  rw [map_centralizer_singleton thetaD tD,
+  rw [StandardType.RootCentExc.centralizer_map_mulEquiv thetaD tD,
     Subgroup.card_map_of_injective (f := thetaD.toMonoidHom) thetaD.injective]
   exact three_dvd_card_cent_tD
 

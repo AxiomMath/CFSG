@@ -36,7 +36,7 @@ theorem barImage_Hinf_oTwoEOf (M : Subgroup G) :
   have hb : (Hinf (oTwoEOf M)).subgroupOf M = Hinf K' := by
     rw [← ha]; exact Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
   have hlay : Hinf (CFSG.layer (Bar2 M)) = CFSG.layer (Bar2 M) :=
-    le_antisymm (uc22p21c_Hinf_le _) (uc22p21c_le_Hinf le_rfl CFSG.LocalCores.layer_perfect)
+    le_antisymm (UC22.uc22s209_hinf_le _) (uc22p21c_le_Hinf le_rfl CFSG.LocalCores.layer_perfect)
   show ((Hinf (oTwoEOf M)).subgroupOf M).map (QuotientGroup.mk' (CFSG.pCore 2 ↥M)) = _
   rw [hb, Hinf_map]
   have hc : K'.map (QuotientGroup.mk' (CFSG.pCore 2 ↥M)) = CFSG.layer (Bar2 M) :=
@@ -182,11 +182,11 @@ theorem sp_five_ne_bot_of_ctx1768 (D : Data G) {V₀ V : Subgroup G} {L L' : Sub
         have hc := congrArg Subtype.val (Commute.pow_left (hzcomm ⟨_, hxbar⟩) (2 ^ a)).eq
         simp only [Subgroup.coe_mul] at hc
         rw [hc]; group
-      exact (CFSG.mem_openPCoreOf_iff (y * ⟨x, hxM⟩ * y⁻¹ * ⟨x, hxM⟩⁻¹)).2 hw
-    refine uc22p21c_le_pCoreOf (P := pCoreOf 2 D.M ⊓ S17.Lp D 5) inf_le_right
-      ((uc22p21c_isPGroup_pCoreOf D.M).to_le inf_le_left) ?_ ⟨hwO2, hwLp⟩
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (y * ⟨x, hxM⟩ * y⁻¹ * ⟨x, hxM⟩⁻¹)).2 hw
+    refine UC22.uc22main1_le_pCoreOf (W := pCoreOf 2 D.M ⊓ S17.Lp D 5) inf_le_right
+      ((Quasithin.H13.I1277.pcore_isPGroup D.M).to_le inf_le_left) ?_ ⟨hwO2, hwLp⟩
     intro k hk w hw
-    exact ⟨uc22p21c_conj_mem_pCoreOf_self (S17.Lp_le_M D 5 hk) hw.1,
+    exact ⟨Quasithin.H13.kzPCoreOfConj_kz3 (S17.Lp_le_M D 5 hk) hw.1,
       (S17.Lp D 5).mul_mem ((S17.Lp D 5).mul_mem hk hw.2) ((S17.Lp D 5).inv_mem hk)⟩
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_five).1
     (orderOf_dvd_of_pow_eq_one

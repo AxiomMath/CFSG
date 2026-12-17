@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Solvable
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSmallAlternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,21 +12,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.InvCent.Harada
 open Subgroup
 open scoped commutatorElement
 
-theorem isMulCommutative_of_card_dvd_four {H : Type*} [Group H] [Finite H]
-    (h : Nat.card H ∣ 4) : IsMulCommutative H := by
-  have h4 : Nat.card H ∣ 2 ^ 2 := by simpa using h
-  obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h4
-  interval_cases k
-  · have h1 : Nat.card H = 1 := by simpa using hk'
-    have : Subsingleton H := (Nat.card_eq_one_iff_unique.1 h1).1
-    exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-  · have : Fact (Nat.Prime (Nat.card H)) :=
-      ⟨by rw [show Nat.card H = 2 by simpa using hk']; exact Nat.prime_two⟩
-    have : IsCyclic H := isCyclic_of_prime_card (p := Nat.card H) rfl
-    infer_instance
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (by simpa using hk')
-
 theorem commutator_eq_bot_of_isMulCommutative {H : Type*} [Group H] [IsMulCommutative H] :
     commutator H = ⊥ := by
   rw [eq_bot_iff]
@@ -32,14 +19,6 @@ theorem commutator_eq_bot_of_isMulCommutative {H : Type*} [Group H] [IsMulCommut
   rw [Subgroup.mem_bot]
   exact commutatorElement_eq_one_iff_mul_comm.2
     ((inferInstance : IsMulCommutative H).is_comm.comm a b)
-
-theorem commutator_eq_bot_of_comm {H : Type*} [Group H] {N : Subgroup H}
-    (hN : IsMulCommutative N) : ⁅N, N⁆ = ⊥ := by
-  rw [eq_bot_iff]
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  rw [Subgroup.mem_bot]
-  have h := hN.is_comm.comm (⟨a, ha⟩ : N) ⟨b, hb⟩
-  exact commutatorElement_eq_one_iff_mul_comm.2 (congrArg Subtype.val h)
 
 theorem derivedSeries_two_eq_bot_of_normal {H : Type*} [Group H] (N : Subgroup H) [N.Normal]
     (hN : IsMulCommutative N) (hQ : IsMulCommutative (H ⧸ N)) : Subgroup.derivedSeries H 2 = ⊥ := by
@@ -50,7 +29,7 @@ theorem derivedSeries_two_eq_bot_of_normal {H : Type*} [Group H] (N : Subgroup H
     change (QuotientGroup.mk' N) ⁅a, b⁆ = 1
     rw [map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.2 h
-  rw [eq_bot_iff, ← commutator_eq_bot_of_comm hN]
+  rw [eq_bot_iff, ← CFSG.commutator_eq_bot_of_isMulCommutative hN]
   exact Subgroup.commutator_mono hle hle
 
 theorem derivedSeries_two_alternatingGroup_four :
@@ -71,7 +50,7 @@ theorem derivedSeries_two_alternatingGroup_four :
   have hle : commutator (alternatingGroup (Fin 4)) ≤ V :=
     Subgroup.commutator_le.2 fun a _ b _ => hcom a b
   rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one, eq_bot_iff,
-    ← commutator_eq_bot_of_comm hV]
+    ← CFSG.commutator_eq_bot_of_isMulCommutative hV]
   exact Subgroup.commutator_mono hle hle
 
 theorem derivedSeries_two_eq_bot_of_card_dvd_twelve {H : Type*} [Group H] [Finite H]

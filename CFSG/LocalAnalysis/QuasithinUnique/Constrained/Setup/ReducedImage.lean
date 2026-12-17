@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.AutOnSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,17 +16,13 @@ section Rho
 
 variable {V P : Subgroup G}
 
-theorem coe_conjAct_apply (g : Subgroup.normalizer (V : Set G)) (v : V) :
-    ((conjAct V g v : V) : G) = g * v * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V (Subgroup.inclusion le_rfl g) v
-
 @[expose] noncomputable def rho (V P : Subgroup G) (hP : P ≤ Subgroup.normalizer (V : Set G)) :
     P →* MulAut V :=
   (conjAct V).comp (Subgroup.inclusion hP)
 
 theorem rho_apply_coe (hP : P ≤ Subgroup.normalizer (V : Set G)) (p : P) (v : V) :
     ((rho V P hP p v : V) : G) = p * v * (p : G)⁻¹ :=
-  coe_conjAct_apply (Subgroup.inclusion hP p) v
+  Quasithin.F95gens_conjAct_apply (Subgroup.inclusion hP p) v
 
 theorem range_rho (hP : P ≤ Subgroup.normalizer (V : Set G)) :
     (rho V P hP).range = autOn P V := by
@@ -49,14 +46,10 @@ theorem rho_eq_one_iff (hP : P ≤ Subgroup.normalizer (V : Set G)) (p : P) :
     show (p : G) * v * (p : G)⁻¹ = v
     rw [← h, mul_inv_cancel_right]
 
-theorem mem_autOn_iff {X : Subgroup G} {φ : MulAut V} :
-    φ ∈ autOn X V ↔ ∃ g : Subgroup.normalizer (V : Set G), (g : G) ∈ X ∧ conjAct V g = φ :=
-  CFSG.Quasithin.AutOn.mem_autOn_iff
-
 theorem mem_autOn_iff_rho (hP : P ≤ Subgroup.normalizer (V : Set G)) {X : Subgroup G}
     (hXP : X ≤ P) {φ : MulAut V} :
     φ ∈ autOn X V ↔ ∃ p : P, (p : G) ∈ X ∧ rho V P hP p = φ := by
-  rw [mem_autOn_iff]
+  rw [CGT.PushingUpLit.BHS.mem_autOn_iff]
   constructor
   · rintro ⟨g, hgX, rfl⟩
     exact ⟨⟨g, hXP hgX⟩, hgX, rfl⟩
@@ -100,7 +93,7 @@ theorem rhoPreimage_le (hP : P ≤ Subgroup.normalizer (V : Set G)) (N : Subgrou
 theorem le_normalizer_rhoPreimage (hP : P ≤ Subgroup.normalizer (V : Set G))
     {N : Subgroup (MulAut V)} (hN : autOn P V ≤ Subgroup.normalizer (N : Set (MulAut V))) :
     P ≤ Subgroup.normalizer (rhoPreimage V P hP N : Set G) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine le_normalizer_of_forall_map_conj_le fun g hg => ?_
   rintro _ ⟨x, ⟨hx, hxN⟩, rfl⟩
   have hgx : g * x * g⁻¹ ∈ P := P.mul_mem (P.mul_mem hg hx) (P.inv_mem hg)
   refine ⟨hgx, ?_⟩
@@ -117,10 +110,6 @@ end Rho
 section Image
 
 variable [Finite G] {V P S : Subgroup G}
-
-theorem isSylowTwoOf_autOn (hSP : IsSylowTwoOf S P) (hP : P ≤ Subgroup.normalizer (V : Set G)) :
-    IsSylowTwoOf (autOn S V) (autOn P V) :=
-  CFSG.Quasithin.AutOn.isSylowTwoOf_autOn hSP hP
 
 omit [Finite G] in
 theorem pCoreOf_autOn_eq_bot (hV : IsTwoReducedIn P V) :
@@ -151,14 +140,14 @@ theorem not_normal_autOn (hSP : IsSylowTwoOf S P) (hP : P ≤ Subgroup.normalize
     (hnn : ¬ P ≤ Subgroup.normalizer (S : Set G)) :
     ¬ ((autOn S V).subgroupOf (autOn P V)).Normal := by
   intro hnormal
-  have hsyl := isSylowTwoOf_autOn hSP hP
+  have hsyl := AutOn.isSylowTwoOf_autOn hSP hP
   have hle : autOn S V ≤ pCoreOf 2 (autOn P V) :=
     CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hsyl.le hnormal
       hsyl.isPGroup
   rw [hΛ] at hle
   have hSC : S ≤ Subgroup.centralizer (V : Set G) := by
     by_contra h
-    exact autOn_ne_bot_of_not_le_centralizer (hSP.le.trans hP) h (le_bot_iff.mp hle)
+    exact AutOn.autOn_ne_bot_of_not_le_centralizer (hSP.le.trans hP) h (le_bot_iff.mp hle)
   have hS : S = pCoreOf 2 P := by rw [← hCS]; exact (inf_of_le_left hSC).symm
   exact hnn (hS ▸ CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 P)
 
@@ -220,7 +209,7 @@ theorem autOn_oddOrderSubgroup (hP : P ≤ Subgroup.normalizer (V : Set G)) :
     have hmem : rho V P hP p ^ (2 ^ k) ∈ autOn (oddOrderSubgroup P) V := by
       rw [← map_pow]
       exact (mem_autOn_iff_rho hP hK).mpr ⟨p ^ (2 ^ k), hk, rfl⟩
-    exact mem_of_odd_orderOf_of_pow_mem hy.2 hmem
+    exact mem_of_pow_two_mem hy.2 hmem
 
 end Image
 
@@ -235,3 +224,32 @@ theorem ReducedAction.isKGroupCat_autOn {G : Type} [Group G] {S P V : Subgroup G
   exact CFSG.SectionRank.IsKGroupCat.of_mulEquiv h2 (MulEquiv.subgroupCongr (range_rho hP).symm)
 
 end CFSG.QuasithinUnique.Setup
+
+end
+
+namespace CFSG.Quasithin.SzN15
+open CFSG.QuasithinUnique
+open scoped IsMulCommutative
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.conjAct_mem_autOn1527d {A W : Subgroup G} (hAW : A ≤ Subgroup.normalizer (W : Set G)) {g : G}
+    (hg : g ∈ A) : conjAct W ⟨g, hAW hg⟩ ∈ autOn A W :=
+  CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨g, hAW hg⟩, hg, rfl⟩
+
+end CFSG.Quasithin.SzN15
+
+namespace CFSG.Quasithin.H13.Sec77
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conj_mem_autOn {V Z : Subgroup G} {t : G} (htV : t ∈ Subgroup.normalizer (V : Set G))
+    (htZ : t ∈ Subgroup.normalizer (Z : Set G)) {a : MulAut ↥V} (ha : a ∈ autOn Z V) :
+    conjAct V ⟨t, htV⟩ * a * (conjAct V ⟨t, htV⟩)⁻¹ ∈ autOn Z V := by
+  obtain ⟨g, hgZ, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
+  rw [← map_inv, ← map_mul, ← map_mul]
+  refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, ?_, rfl⟩
+  exact (Subgroup.mem_normalizer_iff.1 htZ g).1 hgZ
+
+end CFSG.Quasithin.H13.Sec77

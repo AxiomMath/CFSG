@@ -12,15 +12,11 @@ open CFSG.ClassicalInvolution.Balance (OddQuot oddQuotMk modOdd)
 
 variable {G : Type} [Group G]
 
-theorem isSubnormal_of_open {M K : Subgroup G} (h : IsSubnormal M K) (hK : K.IsSubnormal) :
-    M.IsSubnormal :=
-  h.mathlib hK
-
 theorem isSubnormal_modOdd {c : G} {M : Subgroup G}
     (h : IsSubnormal M (Subgroup.centralizer ({c} : Set G))) : (modOdd c M).IsSubnormal := by
-  have h1 := isSubnormal_subgroupOf h (Subgroup.centralizer ({c} : Set G))
+  have h1 := ComponentClassification.LBalance.subnormal_subgroupOf h (Subgroup.centralizer ({c} : Set G))
   rw [Subgroup.subgroupOf_self] at h1
-  exact (isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map (QuotientGroup.mk'_surjective _)
+  exact (LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map (QuotientGroup.mk'_surjective _)
 
 theorem commute_modOdd {c : G} {M M' : Subgroup G}
     (h : ⁅M, M'⁆ ≤ oddCoreOf (Subgroup.centralizer ({c} : Set G))) :
@@ -72,7 +68,7 @@ theorem hyp51At_of_triangle {c : G} (hc2 : c * c = 1) (hc1 : c ≠ 1) {B : Subgr
     ⟨fun L₁ _ h₁ _ m₁ _ => absurd m₁ (hno L₁ h₁), fun L hL hm => absurd hm (hno L hL)⟩
   intro L hL hmov
   have hle := fun {M : Subgroup G} (hs : IsSubnormal M (Subgroup.centralizer ({c} : Set G))) =>
-    isSubnormal_le hs
+    IsSubnormal.le hs
   have hmv : ∀ {a : G} (hB : a ∈ B), a * a = 1 → a ≠ 1 → a ≠ c →
       ∃ y ∈ L, oddQuotMk c ⟨a, hBc hB⟩ * y ≠ y * oddQuotMk c ⟨a, hBc hB⟩ := fun hB hsq hn hc =>
     hmov _ ⟨_, hB, rfl⟩ (not_mem_modOdd_zpowers hc2 hc1 hsq hn hc (hBc hB))

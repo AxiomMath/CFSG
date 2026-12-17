@@ -11,28 +11,9 @@ namespace CertificateChecks.KernelCo2
 
 open CFSG.KC CFSG.KC.LceS CFSG.Certificates CFSG.Certificates.LCE
 
-theorem letV_map {G H : Type*} [Group G] [Group H] (φ : G →* H) (gen : ℕ → G) (c : ℕ) :
-    φ (letV gen c) = letV (fun k => φ (gen k)) c := by
-  unfold letV
-  split_ifs <;> simp
-
-theorem bval_map {G H : Type*} [Group G] [Group H] (φ : G →* H) (gen : ℕ → G) (W n : ℕ) :
-    φ (bval gen W n) = bval (fun k => φ (gen k)) W n := by
-  unfold bval
-  rw [map_list_prod, List.map_map]
-  congr 1
-  apply List.map_congr_left
-  intro q _
-  exact letV_map φ gen _
-
 theorem bval_congr {G : Type*} [Group G] {gen gen' : ℕ → G} (h : ∀ k, gen k = gen' k) (W n : ℕ) :
     bval gen W n = bval gen' W n := by
   rw [show gen = gen' from funext h]
-
-theorem wLet_eq (W i : ℕ) : wLet W i = W / 2 ^ (8 * i) % 256 := by
-  change (W >>> (8 * i)) &&& (2 ^ 8 - 1) = _
-  rw [Nat.shiftRight_eq_div_pow]
-  exact Nat.and_two_pow_sub_one_eq_mod _ 8
 
 theorem bval_succ {G : Type*} [Group G] (gen : ℕ → G) (W n : ℕ) :
     bval gen W (n + 1) = letV gen (wLet W 0) * bval gen (W / 256) n := by
@@ -168,3 +149,12 @@ theorem relsNorm_spec {RT : ℕ → ℕ} {nR : ℕ} (h : relsNorm RT nR = true) 
 end CertificateChecks.KernelCo2
 
 end
+
+namespace CertificateChecks.KernelFi22
+open CertificateChecks.KernelCo2
+
+public theorem swd_append {G : Type*} [Group G] (gen : ℕ → G) (a b : List (ℕ × Bool)) :
+    swd gen (a ++ b) = swd gen a * swd gen b := by
+  simp [swd, List.map_append, List.prod_append]
+
+end CertificateChecks.KernelFi22

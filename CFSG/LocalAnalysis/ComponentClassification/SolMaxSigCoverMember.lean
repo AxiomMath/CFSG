@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78HAltPairGen
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L315a
 public import CFSG.LocalAnalysis.ComponentClassification.SolAltLitSol78
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,12 +13,6 @@ namespace CFSG.ComponentClassification.SolMax
 open CFSG Subgroup Equiv
 
 variable {X : Type} [Group X]
-
-theorem mem_normalizer_inf_of_mem {A B : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [mem_inf, mem_inf, hA h, hB h]
 
 theorem isTwoComponentIn_oddResidualIn [Finite X] {J P : Subgroup X} (hJP : J ≤ P)
     (hJn : P ≤ normalizer (J : Set X)) {n : ℕ} (hn : 8 ≤ n)
@@ -30,12 +26,12 @@ theorem isTwoComponentIn_oddResidualIn [Finite X] {J P : Subgroup X} (hJP : J �
   set K := FooteLit.oddResidualIn J with hK
   have hKJ : K ≤ J := FooteLit.oddResidualIn_le J
   have hKn : P ≤ normalizer (K : Set X) := fun p hp =>
-    Sol78H.mem_normalizer_oddResidualIn (hJn hp)
+    FooteLit.mem_normalizer_oddResidualIn (hJn hp)
   have hsupK : K ⊔ FooteLit.oddCoreIn J = J := by
     set W := K ⊔ FooteLit.oddCoreIn J with hW
     have hWJ : W ≤ J := sup_le hKJ (map_subtype_le _)
     have hJW : J ≤ normalizer (W : Set X) :=
-      Sol76T13.le_normalizer_sup (hJP.trans hKn) (Sol76.le_normalizer_oddCoreIn J)
+      le_normalizer_sup_of (hJP.trans hKn) (Sol76.le_normalizer_oddCoreIn J)
     have hWn : (W.subgroupOf J).Normal := (normal_subgroupOf_iff_le_normalizer hWJ).mpr hJW
     have : IsSimpleGroup (alternatingGroup (Fin n)) :=
       alternatingGroup.isSimpleGroup (by simpa using (by omega : 5 ≤ n))
@@ -48,7 +44,7 @@ theorem isTwoComponentIn_oddResidualIn [Finite X] {J P : Subgroup X} (hJP : J �
       exfalso
       have hKO : K ≤ FooteLit.oddCoreIn J := by
         intro k hk
-        have hkW : (⟨k, hKJ hk⟩ : ↥J) ∈ W.subgroupOf J := mem_subgroupOf.mpr (mem_sup_left hk)
+        have hkW : (⟨k, hKJ hk⟩ : ↥J) ∈ W.subgroupOf J := mem_subgroupOf.mpr (Subgroup.mem_sup_left hk)
         have h1 : π ⟨k, hKJ hk⟩ = 1 := by
           have := mem_map_of_mem π hkW
           rw [hbot, mem_bot] at this
@@ -68,7 +64,7 @@ theorem isTwoComponentIn_oddResidualIn [Finite X] {J P : Subgroup X} (hJP : J �
       exact absurd (Nat.Coprime.eq_one_of_dvd (Sol76.coprime_card_oddCoreIn J) h1) (by norm_num)
     ·
       have hker : pPrimeCore 2 ↥J ≤ W.subgroupOf J := fun y hy =>
-        mem_subgroupOf.mpr (mem_sup_right ⟨y, hy, rfl⟩)
+        mem_subgroupOf.mpr (Subgroup.mem_sup_right ⟨y, hy, rfl⟩)
       have h1 : W.subgroupOf J = ⊤ := by
         have h2 := congrArg (Subgroup.comap π) htop
         rwa [comap_map_eq, QuotientGroup.ker_mk', comap_top, sup_eq_left.mpr hker] at h2
@@ -89,7 +85,7 @@ theorem isTwoComponentIn_oddResidualIn [Finite X] {J P : Subgroup X} (hJP : J �
     have : IsSimpleGroup (alternatingGroup (Fin n)) :=
       alternatingGroup.isSimpleGroup (by simpa using (by omega : 5 ≤ n))
     exact LocalCores.isQuasisimple_of_mulEquiv θK.symm
-      (LocalCores.isQuasisimple_of_isSimpleGroup (SolAltLit.alternating_nonabelian (by omega))).1
+      (LocalCores.isQuasisimple_of_isSimpleGroup (alternatingGroup_nonabelian (by omega))).1
   have hKn' : (K.subgroupOf P).Normal := (normal_subgroupOf_iff_le_normalizer hKP).mpr hKn
   exact ⟨⟨hKP, (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K P hKP).mpr
     ⟨hKn'.isSubnormal, hprim, hq⟩⟩, hsupK, ⟨θK⟩⟩

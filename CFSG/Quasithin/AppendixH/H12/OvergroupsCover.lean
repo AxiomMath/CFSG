@@ -36,6 +36,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -68,26 +70,6 @@ theorem ker_le_of_isCoatom_of_perfect [Finite Y] (hperf : Group.IsPerfect Y) {Z 
     calc (⊤ : Subgroup Y) = ⁅⊤, ⊤⁆ := (Group.IsPerfect.commutator_eq_top).symm
       _ = ⁅X, X⁆ := hder
   exact hX.ne_top (top_le_iff.mp (h1.trans_le (Subgroup.commutator_le_self X)))
-
-theorem isCoatom_comap_of_surjective (π : Y →* S) (hπ : Function.Surjective π) {A : Subgroup S}
-    (hA : IsCoatom A) : IsCoatom (A.comap π) :=
-  Subgroup.isCoatom_comap_of_surjective hπ hA
-
-theorem card_eq_card_ker_mul_card_map [Finite Y] (π : Y →* S) {X : Subgroup Y} (hX : π.ker ≤ X) :
-    Nat.card X = Nat.card π.ker * Nat.card (X.map π) := by
-  let φ : ↥X →* S := π.comp X.subtype
-  have h1 := Subgroup.card_ker_mul_card_range φ
-  have hφk : φ.ker = π.ker.subgroupOf X := by
-    ext x
-    simp [φ, MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-  have hφr : φ.range = X.map π := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hφk, hφr] at h1
-  have hc : Nat.card ↥(π.ker.subgroupOf X) = Nat.card ↥π.ker := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_eq_left.mpr hX]
-  rw [hc] at h1
-  exact h1.symm
 
 theorem maximal_overgroups_of_central_cover [Finite Y] (π : Y →* S) (hπ : Function.Surjective π)
     (hker : π.ker ≤ Subgroup.center Y) (hperf : Group.IsPerfect Y) {T : Subgroup Y}
@@ -131,15 +113,15 @@ theorem maximal_overgroups_of_central_cover [Finite Y] (π : Y →* S) (hπ : Fu
     apply hB
     have hm := congrArg (Subgroup.map π) h
     rwa [Subgroup.map_comap_eq_self_of_surjective hπ B, Subgroup.map_top_of_surjective π hπ] at hm
-  have hA'c : IsCoatom (A.comap π) := isCoatom_comap_of_surjective π hπ hAc
-  have hB'c : IsCoatom (B.comap π) := isCoatom_comap_of_surjective π hπ hBc
+  have hA'c : IsCoatom (A.comap π) := LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductLayerAux.isCoatom_comap_of_surjective π hπ hAc
+  have hB'c : IsCoatom (B.comap π) := LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductLayerAux.isCoatom_comap_of_surjective π hπ hBc
   have hA'neB' : A.comap π ≠ B.comap π := by
     intro h
     exact hAB (le_of_eq (Subgroup.comap_injective hπ h))
   have hcardA' : Nat.card (A.comap π) = Nat.card π.ker * Nat.card A := by
-    rw [card_eq_card_ker_mul_card_map π hKA', Subgroup.map_comap_eq_self_of_surjective hπ A]
+    rw [EvenSmallLie.UnitarySix.Hunt.card_eq_card_ker_mul_card_map π hKA', Subgroup.map_comap_eq_self_of_surjective hπ A]
   have hcardB' : Nat.card (B.comap π) = Nat.card π.ker * Nat.card B := by
-    rw [card_eq_card_ker_mul_card_map π hKB', Subgroup.map_comap_eq_self_of_surjective hπ B]
+    rw [EvenSmallLie.UnitarySix.Hunt.card_eq_card_ker_mul_card_map π hKB', Subgroup.map_comap_eq_self_of_surjective hπ B]
   have hpos : 0 < Nat.card π.ker := by
     have : Nonempty ↥π.ker := ⟨1, (π.ker).one_mem⟩
     exact Nat.card_pos
@@ -157,7 +139,7 @@ theorem maximal_overgroups_of_central_cover [Finite Y] (π : Y →* S) (hπ : Fu
       Nat.card X = Nat.card π.ker * Nat.card A → X = A.comap π := by
     intro X hTX hKX hcard
     have hmaple : T.map π ≤ X.map π := Subgroup.map_mono hTX
-    have hcX : Nat.card X = Nat.card π.ker * Nat.card (X.map π) := card_eq_card_ker_mul_card_map π hKX
+    have hcX : Nat.card X = Nat.card π.ker * Nat.card (X.map π) := EvenSmallLie.UnitarySix.Hunt.card_eq_card_ker_mul_card_map π hKX
     have hcardmap : Nat.card (X.map π) = Nat.card A :=
       Nat.eq_of_mul_eq_mul_left hpos (by rw [← hcX, hcard])
     rw [← Subgroup.comap_map_eq_self hKX, hAcard (X.map π) hmaple hcardmap]
@@ -165,7 +147,7 @@ theorem maximal_overgroups_of_central_cover [Finite Y] (π : Y →* S) (hπ : Fu
       Nat.card X = Nat.card π.ker * Nat.card B → X = B.comap π := by
     intro X hTX hKX hcard
     have hmaple : T.map π ≤ X.map π := Subgroup.map_mono hTX
-    have hcX : Nat.card X = Nat.card π.ker * Nat.card (X.map π) := card_eq_card_ker_mul_card_map π hKX
+    have hcX : Nat.card X = Nat.card π.ker * Nat.card (X.map π) := EvenSmallLie.UnitarySix.Hunt.card_eq_card_ker_mul_card_map π hKX
     have hcardmap : Nat.card (X.map π) = Nat.card B :=
       Nat.eq_of_mul_eq_mul_left hpos (by rw [← hcX, hcard])
     rw [← Subgroup.comap_map_eq_self hKX, hBcard (X.map π) hmaple hcardmap]

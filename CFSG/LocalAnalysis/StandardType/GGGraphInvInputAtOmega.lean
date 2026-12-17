@@ -50,7 +50,7 @@ private theorem ggOmW6e_modelAt_POmegaPlus_of_four
       GGGraphInvInputModel C := by
   have h4 : 3 ≤ 4 := by norm_num
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [ggU_POmegaPlus_eq h4]
+  rw [ggU_pOmegaPlus h4]
   exact ⟨Triality.Om8 (GaloisField 2 f), inferInstance,
     AutOm.spinModelPlus h4, AutOm.spinModelPlus_surjective h4, AutOm.ker_spinModelPlus h4,
     ggGraphInvInputModel_plus_four⟩

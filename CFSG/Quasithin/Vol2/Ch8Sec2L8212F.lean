@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210F
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,7 +31,7 @@ theorem setup_82 (h3228 : Stmt3_2_2_eight) (h3109 : Stmt3_2_10_nine) (h37 : A37F
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hV, hN⟩ := stmtFSUModule_of_eight h3228 G T L I hyp.fsu
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_case82 h711n hyp hrow
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hLN : L ≤ Subgroup.normalizer (fsuV T I : Set G) := by
     rw [← hL0]
     exact le_sup_left.trans hN
@@ -97,7 +98,7 @@ theorem mem_of_le_of_normalizer_82 {V U : Subgroup G} {z : G} (hT : IsPGroup 2 �
     (hUV : U ≤ V) (hUT : U ≤ T) (hTU : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥)
     (hz : orderOf z = 2)
     (hzV : V ⊓ Subgroup.centralizer (T : Set G) = Subgroup.zpowers z) : z ∈ U := by
-  have h1 := inf_center_ne_bot_of_82 hT hUT hTU hU
+  have h1 := inf_center_ne_bot' hT hUT hTU hU
   obtain ⟨w, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h1
   obtain ⟨u, hu⟩ := w
   obtain ⟨huU, huTC⟩ := hu

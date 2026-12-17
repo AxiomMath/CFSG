@@ -12,33 +12,24 @@ open CFSG Subgroup
 
 variable {H : Type*} [Group H]
 
-theorem mem_conjugate_iff {X : Subgroup H} {g x : H} :
-    x ∈ conjugate X g ↔ g * x * g⁻¹ ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    refine ⟨g * x * g⁻¹, h, ?_⟩
-    simp [mul_assoc]
-
 theorem conjugate_conjugate_inv (X : Subgroup H) (g : H) :
     conjugate (conjugate X g⁻¹) g = X := by
   ext x
-  rw [mem_conjugate_iff, mem_conjugate_iff]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   simp [mul_assoc]
 
 theorem le_conjugate_inv_of_conjugate_le {X Y : Subgroup H} {g : H} (h : conjugate X g ≤ Y) :
     X ≤ conjugate Y g⁻¹ := by
   intro x hx
-  rw [mem_conjugate_iff]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   apply h
-  rw [mem_conjugate_iff]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   simpa [mul_assoc] using hx
 
 theorem normal_of_forall_conjugate_eq {J : Subgroup H} (h : ∀ g : H, conjugate J g = J) :
     J.Normal := by
   refine ⟨fun n hn g => ?_⟩
-  rw [← h g⁻¹, mem_conjugate_iff]
+  rw [← h g⁻¹, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   simpa [mul_assoc] using hn
 
 variable {J : Subgroup H}
@@ -102,7 +93,7 @@ theorem exists_conjugate_commutator_ne_bot (hO : pPrimeCore 2 H = ⊥)
   have hK1 : K ≤ centralizer (J : Set H) := by
     have := hle 1
     rwa [show conjugate K 1 = K from by
-      ext x; rw [mem_conjugate_iff]; simp] at this
+      ext x; rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]; simp] at this
   have hK2 : K ≤ conjugate (centralizer (J : Set H)) g := by
     have := le_conjugate_inv_of_conjugate_le (hle g⁻¹)
     rwa [inv_inv] at this

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoBound
 public import CFSG.Quasithin.Recognition.Stroth.F112U3Vertex
 public import CFSG.Quasithin.Recognition.Stroth.Y9Transport
 public import CFSG.Quasithin.Recognition.Stroth.Str86LinearVertex
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -124,7 +125,7 @@ theorem exists_mem_mul_inv_mem_of_relIndex {H B S Q : Subgroup G} (hBH : B ≤ H
     omega
   have hle' : C'.ncard ≤ O.ncard := by
     rw [← Nat.card_coe_set_eq C', ← Nat.card_coe_set_eq O, hC'card, hOcard, hstabindex]
-    exact Subgroup.relIndex_le_of_le_left (hstab g hg hgB) (D15Proof.relIndex_ne_zero _ _)
+    exact Subgroup.relIndex_le_of_le_left (hstab g hg hgB) (relIndex_ne_zero_of_finite' _ _)
   have heq : O = C' := Set.eq_of_subset_of_ncard_le hOC' hle'
   have hx'C' : (QuotientGroup.mk g' : G ⧸ B) ∈ C' := by
     refine ⟨?_, hnotbase g' hg' hg'B⟩
@@ -201,7 +202,7 @@ theorem str86_relIndex_u3B {L1 L2 S : Subgroup G}
     rw [sup_assoc, show S ⊔ bigB L1 L2 S = bigB L1 L2 S from
       sup_eq_right.mpr (le_sup_right : S ≤ bigB L1 L2 S)]
   have hnorm : bigB L1 L2 S ≤ Subgroup.normalizer ((L1 ⊔ S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (bigB_le_normalizer_of_hyp111 hF.1) hSB
+    A1a.le_normalizer_sup (bigB_le_normalizer_of_hyp111 hF.1) hSB
   have hrel := F112W.relIndex_sup_eq_relIndex_inf (N := L1 ⊔ S) (B := bigB L1 L2 S) hnorm
   rw [hsup] at hrel
   calc (bigB L1 L2 S ⊓ (L1 ⊔ S)).relIndex (L1 ⊔ S)
@@ -290,7 +291,7 @@ theorem not_two_dvd_index_imageOTwoQuot {H S : Subgroup G} (hS : IsSylowTwoOf S 
   have hNle : N ≤ S.subgroupOf H := by
     intro x hx
     rw [Subgroup.mem_subgroupOf]
-    exact F7.isSylowTwoOf_pCoreOf_le hS ((F1.mem_pCore_iff_coe x).mp hx)
+    exact F7.isSylowTwoOf_pCoreOf_le hS ((A38c8.mem_pCore_iff_coe' x).mp hx)
   have hsup : S.subgroupOf H ⊔ N = S.subgroupOf H := sup_eq_left.mpr hNle
   rw [hker, hrange, Subgroup.index_top, mul_one, hsup] at hmap
   rw [hmap]
@@ -357,7 +358,7 @@ private theorem str86_sq_mem_q2_aux {L1 L2 S H2 : Subgroup G}
   have hmemN : (x * x : ↥H2) ∈ CFSG.Open.pCore 2 ↥H2 :=
     (QuotientGroup.eq_one_iff (x * x)).mp hf1
   have hmemP : (s * s : G) ∈ pCoreOf 2 H2 := by
-    have h' := (F1.mem_pCore_iff_coe (x * x)).mp hmemN
+    have h' := (A38c8.mem_pCore_iff_coe' (x * x)).mp hmemN
     simpa [x] using h'
   rwa [hcoreH2] at hmemP
 
@@ -443,7 +444,7 @@ theorem str86_u3Y_conj_sup_q2_of_chief
     · exact (str86_u3Y_conj_le_q1 hg).trans hQ1S
     · exact hQ2S
   have hYQ2 : Y ≤ Q2 L1 L2 S :=
-    (u3Y_le_z2 (L1 := L1) (L2 := L2) (S := S)).trans (omegaOneCenterOf_le (Q2 L1 L2 S))
+    (u3Y_le_z2 (L1 := L1) (L2 := L2) (S := S)).trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S))
   have hYR : Y ≤ R := hYQ2.trans le_sup_right
   have hcomm : ∀ a ∈ S, ∀ b ∈ S, a * b * a⁻¹ * b⁻¹ ∈ Q2 L1 L2 S :=
     fun a ha b hb => str86_commutator_mem_q2 hF hSB hn hL2 ha hb

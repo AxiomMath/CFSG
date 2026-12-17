@@ -20,9 +20,6 @@ noncomputable abbrev shortCls (hr : IsShortCoord (coordOf r)) : ShortIdx := ⟨c
 
 theorem uQ_eq_ratVec (c : ShortIdx) : uQ c = ratVec (uvec c) := rfl
 
-theorem uQ_dotProduct_uQ_self (c : ShortIdx) : uQ c ⬝ᵥ uQ c = 32 :=
-  ratVec_dotProduct_self (uvec_mem c)
-
 theorem axisE_coe (hr : IsShortCoord (coordOf r)) :
     (axisE r : Matrix (Fin 24) (Fin 24) ℚ) = (32 : ℚ)⁻¹ • vecMulVec (uQ (shortCls hr))
       (uQ (shortCls hr)) := by
@@ -163,11 +160,9 @@ theorem sum_xs_axis_tau (hr : IsShortCoord (coordOf r)) (d : ShortIdx) :
   · rw [h, tau_self_left, mul_zero]
   · rw [zero_mul]
 
-theorem sgn_sq (t : ZMod 2) : sgn t * sgn t = 1 := sgn_mul_self t
-
 theorem axis_mul_self (hr : IsShortCoord (coordOf r)) :
     gmul (axis r) (axis r) = (16 : ℚ) • axis r := by
-  have hσ := sgn_sq (centralCoord r)
+  have hσ := CFSG.Monster.sgn_mul_self (centralCoord r)
   have hE := axisE_mul_self hr
   refine Prod.ext (Subtype.ext ?_) (Prod.ext (funext fun d => ?_) ?_)
   · rw [axisMul_A hr, xs_axis_apply hr, ite_eq_left rfl]
@@ -183,7 +178,7 @@ theorem axis_mul_self (hr : IsShortCoord (coordOf r)) :
     rw [xs_axis_apply hr]
     split_ifs with h
     · subst h
-      rw [Am_axis, qf_smul, qf_axisE hr, uQ_dotProduct_uQ_self]
+      rw [Am_axis, qf_smul, qf_axisE hr, uQ_dotProduct_self]
       linear_combination (-16 * sgn (centralCoord r)) * hσ + 16 * sgn (centralCoord r) * hσ
     · ring
   · rw [axisMul_W hr, Nm_axis]
@@ -191,7 +186,7 @@ theorem axis_mul_self (hr : IsShortCoord (coordOf r)) :
     simp [Nm_axis]
 
 theorem bform_axis_self (hr : IsShortCoord (coordOf r)) : bform (axis r) (axis r) = 8 := by
-  have hσ := sgn_sq (centralCoord r)
+  have hσ := CFSG.Monster.sgn_mul_self (centralCoord r)
   rw [bform_apply]
   change trace (Am (axis r) * Am (axis r)) + ∑ c, xs (axis r) c * xs (axis r) c +
     ∑ j, ∑ i, Nm (axis r) j i * Nm (axis r) j i = 8
@@ -341,7 +336,7 @@ theorem cubicQ_Kop_single {σ : ℚ} (hσ : σ * σ = 1) {c d : ShortIdx} (hcd :
     have hpe : pair e.1.1 c.1.2 = pair d.1.1 c.1.2 := by
       rw [he, Prod.fst_add, pair_add_left, pair_eq_zero_of_isShortCoord c.2, zero_add]
     have hss : (2 * σ * sgn (pair d.1.1 c.1.2)) * (2 * σ * sgn (pair d.1.1 c.1.2)) = 4 := by
-      have := sgn_sq (pair d.1.1 c.1.2)
+      have := CFSG.Monster.sgn_mul_self (pair d.1.1 c.1.2)
       linear_combination 4 * sgn (pair d.1.1 c.1.2) ^ 2 * hσ + 4 * this
     have k1 := Kop_single_of_eq_add σ he
     have k2 := Kop_single_of_eq_add σ he'
@@ -515,17 +510,11 @@ theorem isPerpAx_gmul (hr : IsShortCoord (coordOf r)) {v : SpaceB} (hv : IsPerpA
     refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun f _ => ?_)
     rw [tau_self_right, mul_zero]
 
-theorem sgn_eq_one_or (t : ZMod 2) : sgn t = 1 ∨ sgn t = -1 := by
-  unfold sgn
-  split_ifs
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 theorem cubicQ_axis_perp (hr : IsShortCoord (coordOf r)) {v : SpaceB} (hv : IsPerpAx hr v) :
     cubicQ (gmul (axis r)) v = 0 := by
   have hv1 := isPerpAx_gmul hr hv
   have hv2 := isPerpAx_gmul hr hv1
-  have hσ := sgn_sq (centralCoord r)
+  have hσ := CFSG.Monster.sgn_mul_self (centralCoord r)
   refine Prod.ext (Subtype.ext ?_) (Prod.ext ?_ ?_)
   · change ((cubicQ (gmul (axis r)) v).1 : Matrix (Fin 24) (Fin 24) ℚ) = 0
     rw [cubicQ_apply]
@@ -594,7 +583,7 @@ theorem xs_axis_zQ_apply (hr : IsShortCoord (coordOf r)) (d : ShortIdx) :
   split_ifs <;> ring
 
 theorem axis_mul_axis_zQ (hr : IsShortCoord (coordOf r)) : gmul (axis r) (axis (zQ * r)) = 0 := by
-  have hσ := sgn_sq (centralCoord r)
+  have hσ := CFSG.Monster.sgn_mul_self (centralCoord r)
   have hE := axisE_mul_self hr
   refine Prod.ext (Subtype.ext ?_) (Prod.ext (funext fun d => ?_) ?_)
   · rw [axisMul_A hr, xs_axis_zQ_apply hr, ite_eq_left rfl, Am_axis_zQ hr]
@@ -615,7 +604,7 @@ theorem axis_mul_axis_zQ (hr : IsShortCoord (coordOf r)) : gmul (axis r) (axis (
     change _ = (0 : ℚ)
     split_ifs with h
     · subst h
-      rw [Am_axis_zQ hr, qf_smul, qf_axisE hr, uQ_dotProduct_uQ_self]
+      rw [Am_axis_zQ hr, qf_smul, qf_axisE hr, uQ_dotProduct_self]
       linear_combination 0 * hσ
     · ring
   · rw [axisMul_W hr, Nm_axis_zQ hr]
@@ -676,9 +665,9 @@ theorem bform_axis_zQ_left (hr : IsShortCoord (coordOf r)) (v : SpaceB) :
 
 theorem isPerpAx_perpPart (hr : IsShortCoord (coordOf r)) (v : SpaceB) :
     IsPerpAx hr (perpPart r v) := by
-  have hσ := sgn_sq (centralCoord r)
+  have hσ := CFSG.Monster.sgn_mul_self (centralCoord r)
   have hqE : qf (shortCls hr) (axisE r : Matrix (Fin 24) (Fin 24) ℚ) = 32 := by
-    rw [qf_axisE hr, uQ_dotProduct_uQ_self]
+    rw [qf_axisE hr, uQ_dotProduct_self]
     norm_num
   constructor
   · change qf (shortCls hr) ((perpPart r v).1 : Matrix (Fin 24) (Fin 24) ℚ) = 0
@@ -799,9 +788,6 @@ theorem axis_eigen_decomposition (hr : IsShortCoord (coordOf r)) (v : SpaceB) :
       module
     rw [this]
     module
-
-theorem inW_smul' (t : ℚ) (N : SpaceW) : inW (t • N) = t • inW N := by
-  rw [inW, inW, Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero]
 
 theorem axis_mul_inW (hr : IsShortCoord (coordOf r)) (N : SpaceW) :
     gmul (axis r) (inW N) = inW (N * ((4 : ℚ)⁻¹ • (1 : Matrix (Fin 24) (Fin 24) ℚ) +

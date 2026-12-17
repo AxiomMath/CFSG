@@ -6,6 +6,13 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4TwistOuter
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RDefs
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
 public import CFSG.Certificates.Kernel.TcRes.Moved8Sound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -77,9 +84,9 @@ theorem cbK_dcode {e r c kd : ℕ} (he : e < 16) (hr : r < 16) (hc : c < 256) :
     dK (e + (16 * r + (256 * c + 65536 * kd))) = kd := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [dE, land15]; omega
-  · rw [dR, land15, shr_eq]; norm_num; omega
-  · rw [dN, land255, shr_eq]; norm_num; omega
-  · rw [dK, shr_eq]; norm_num; omega
+  · rw [dR, land15, sh_div]; norm_num; omega
+  · rw [dN, land_255, sh_div]; norm_num; omega
+  · rw [dK, sh_div]; norm_num; omega
 
 theorem cbK_olen (ph : ℕ → ℕ) (psi : ℕ) :
     ∀ f x s, 0 < olen ph psi f x s → s ≤ olen ph psi f x s ∧ olen ph psi f x s < s + f ∧
@@ -115,12 +122,6 @@ theorem cbK_olen (ph : ℕ → ℕ) (psi : ℕ) :
         · have hq : t - s + 1 = (t - (s + 1) + 1) + 1 := by omega
           rw [hq, Function.iterate_succ_apply]
           exact h4 t (by omega) ht2
-
-theorem cbK_lt72 {psi g : ℕ} (hlt : psi < 2 ^ 72) (h : psi.testBit g = true) : g < 72 := by
-  by_contra hg
-  rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by norm_num)
-    (by omega)))] at h
-  exact absurd h (by decide)
 
 theorem cbK_treeM_zero (ADJ Φ rest C NB : ℕ) : treeM ADJ Φ 0 rest C NB =
     Bool.rec (motive := fun _ => ℕ) (1 <<< 72) C
@@ -177,7 +178,7 @@ theorem cbK_tree_inv {ADJ Φ psi : ℕ} (hlt : psi < 2 ^ 72) : ∀ c rest C NB,
     swap
     · exact absurd h hbig
     simp only [andB_eq_true, notB_eq_true, cbK_bit_false, bit_iff, boolRec_true, beq_eq_true,
-      beq_eq_false] at hb
+      beqF_iff] at hb
     obtain ⟨hΦg, hCg, hpa⟩ := hb
     rw [← cbEnt_zero rest] at hΦg hCg hpa
     rw [← cbEnt_zero (rest >>> 7)] at hpa
@@ -485,7 +486,7 @@ theorem cbK_decOK {vec : ℕ → Fin Tag.E6.rank → ℤ} {RT X Y POS DEC : ℕ}
     have e1 : ipK X Y g d = spk (dP 6 (fld X 192 g * fld Y 192 d)) (dQ 6 (fld X 192 g * fld Y 192 d)) :=
       strictN_eq _ _
     rw [e1]
-    simp only [spk, OFS, nadd, nsub]
+    simp only [spk, OFS, CFSG.r_add, CFSG.r_sub]
     omega
   rw [← hip, ← andB_eq_true, ← andB_eq_true]
   constructor
@@ -644,7 +645,7 @@ theorem cbK_applyW (RT : ℕ) : ∀ wl w v, applyW RT wl w v =
     rw [strictN_eq, ih, List.range_succ_eq_map, List.map_cons, List.foldl_cons, List.map_map]
     have h127 : (127 : ℕ) = 2 ^ 7 - 1 := by norm_num
     have h0 : fld w 7 0 = Nat.land w 127 := by
-      rw [fld_eq, nland, h127, Nat.and_two_pow_sub_one_eq_mod]
+      rw [fld_eq, raw_land, h127, Nat.and_two_pow_sub_one_eq_mod]
       simp
     rw [h0]
     congr 1
@@ -810,38 +811,6 @@ theorem cbK_sDvd (d x : ℕ) : sDvd d x = true ↔ (d : ℤ) ∣ cbSv x := by
     ring
   rw [e, dvd_neg]
 
-theorem cbK_abs_iform_le {τ : Tag}
-    (hsym1 : ∀ i, τ.symmetrizer i i = 1) {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α)
-    (hβ : IsRoot τ β) : |iform α β| ≤ 2 := by
-  have h2 : ∀ {x}, IsRoot τ x → iform x x = 2 := fun hx => by
-    obtain ⟨j, hj⟩ := iform_self_of_isRoot hx
-    rw [hj, hsym1]
-    norm_num
-  by_cases e1 : α = β
-  · subst e1
-    rw [h2 hα]
-    norm_num
-  by_cases e2 : α = -β
-  · subst e2
-    have : iform (-β) β = -iform β β := by
-      have := iform_smul_left (-1) β β
-      rwa [neg_one_smul, neg_one_mul] at this
-    rw [this, h2 hβ]
-    norm_num
-  have := iform_sq_lt hα hβ e1 e2
-  rw [h2 hα, h2 hβ] at this
-  rw [abs_le]
-  constructor <;> nlinarith
-
-theorem cbK_iform_sum_left {τ : Tag} {ι : Type*} (s : Finset ι) (f : ι → Fin τ.rank → ℤ)
-    (y : Fin τ.rank → ℤ) : iform (∑ i ∈ s, f i) y = ∑ i ∈ s, iform (f i) y := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    have := iform_smul_left 0 y y
-    simpa using this
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, iform_add_left, ih]
-
 theorem cbK_iform_sum_right {τ : Tag} {ι : Type*} (s : Finset ι) (f : ι → Fin τ.rank → ℤ)
     (x : Fin τ.rank → ℤ) : iform x (∑ i ∈ s, f i) = ∑ i ∈ s, iform x (f i) := by
   classical
@@ -932,7 +901,7 @@ theorem cbK_odOK
     obtain ⟨hs1, -⟩ := cbSv_ssum _ (128 * 2) r (fun j hj => (hterm j hj).2) (by linarith)
     have key : iform (∑ j : Fin r, cbSv (adjE cb a j) • vec (dlt cb j)) (vec (cbEnt (cb >>> 6) jj)) =
         cbSv (ssum r fun j => smul (adjE cb a j) (ipK X Y (dlt cb j) (cbEnt (cb >>> 6) jj))) := by
-      rw [cbK_iform_sum_left]
+      rw [CFSG.LieType.Chevalley.iform_finset_sum_left]
       simp only [iform_smul_left]
       rw [Fin.sum_univ_eq_sum_range (fun j => cbSv (adjE cb a j) *
         iform (vec (dlt cb j)) (vec (cbEnt (cb >>> 6) jj))), hs1]
@@ -1002,7 +971,7 @@ theorem cbK_odOK
           ((Nat.add (fld cb 8 83) (fld cb 8 84) : ℕ) : ℤ) := Nat.cast_mul _ _
     rw [e, ho, Finset.sum_congr rfl fun j hj => (hin j (Finset.mem_range.1 hj)).1]
     convert hcon using 1
-    rw [cbK_iform_sum_left]
+    rw [CFSG.LieType.Chevalley.iform_finset_sum_left]
     simp only [Finset.sum_range]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [iform_smul_left, iform_sub_right, cbK_iform_sum_right, cbK_iform_sum_right,
@@ -1080,7 +1049,7 @@ theorem compRaw_of_cbK {vec : ℕ → Fin Tag.E6.rank → ℤ} {neg : ℕ → �
       g ∈ mset 72 psi := by
     intro g hg
     have e1 : Nat.sub (Nat.shiftLeft 1 72) 1 = 2 ^ 72 - 1 := rfl
-    rw [e1, nland, Nat.and_two_pow_sub_one_eq_mod, Nat.testBit_mod_two_pow, Bool.and_eq_true,
+    rw [e1, raw_land, Nat.and_two_pow_sub_one_eq_mod, Nat.testBit_mod_two_pow, Bool.and_eq_true,
       decide_eq_true_eq] at hg
     rw [← hsm] at hg
     rcases cbK_simpM_mask POS DEC psi _ _ 0 hentlt g hg.1 hg.2 with h0 | ⟨j, hj, rfl⟩
@@ -1275,16 +1244,16 @@ theorem compRank_of_compRaw {N : ℕ}
   exact hinj a (h.lt a ((hSm a).1 ha).1) b (h.lt b ((hSm b).1 hb).1) hab
 
 theorem famA_iff (r N : ℕ) : famA r N = true ↔ 2 ≤ r ∧ N = r * (r + 1) := by
-  simp [famA, andB_eq, nble_eq, nbeq_eq]
+  simp [famA, andB_eq, ble_dec, cen_beq]
 
 theorem famD_iff (r N : ℕ) : famD r N = true ↔ 4 ≤ r ∧ N = 2 * r * (r - 1) := by
-  simp [famD, andB_eq, nble_eq, nbeq_eq]
+  simp [famD, andB_eq, ble_dec, cen_beq]
 
 theorem famE_iff (r N : ℕ) : famE r N = true ↔ r = 6 ∧ N = 72 := by
-  simp [famE, andB_eq, nbeq_eq]
+  simp [famE, andB_eq, cen_beq]
 
 theorem famD4_iff (r N : ℕ) : famD4 r N = true ↔ r = 4 ∧ N = 24 := by
-  simp [famD4, andB_eq, nbeq_eq]
+  simp [famD4, andB_eq, cen_beq]
 
 theorem kind_of_kindRaw {N : ℕ}
     {vec : ℕ → Fin τ.rank → ℤ} {rt : ℕ → ℕ → ℕ} {adj : ℕ → ℕ → Bool} {neg : ℕ → ℕ}
@@ -1413,24 +1382,18 @@ theorem fld_fld (T W w g v : ℕ) (h : w * v + w ≤ W) :
   have e1 : ∀ a b : ℕ, Nat.land a b = a &&& b := fun _ _ => rfl
   have e2 : ∀ a b : ℕ, Nat.shiftRight a b = a >>> b := fun _ _ => rfl
   have e3 : ∀ k : ℕ, Nat.sub (Nat.shiftLeft 1 k) 1 = 2 ^ k - 1 := fun k => by
-    rw [nsub_eq]
+    rw [r_sub]
     congr 1
     exact (Nat.shiftLeft_eq 1 k).trans (one_mul _)
   apply Nat.eq_of_testBit_eq
   intro i
-  simp only [fld, e1, e2, e3, nmul_eq]
+  simp only [fld, e1, e2, e3, CFSG.r_mul]
   simp only [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
   by_cases hi : i < w
   · have h1 : w * v + i < W := by nlinarith
     have h2 : W * g + (w * v + i) = W * g + w * v + i := by ring
     simp [hi, h1, h2]
   · simp [hi]
-
-theorem rtv_eq_fld (RT g v : ℕ) (hv : v < 72) : rtv RT g v = fld (fld RT 504 g) 7 v := by
-  rw [fld_fld RT 504 7 g v (by omega)]
-  have h2 : (g * 72 + v) * 7 = 504 * g + 7 * v := by ring
-  simp only [rtv, nmul_eq, nadd_eq, h2]
-  rfl
 
 theorem compRaw_of_crK8
     {vec : ℕ → Fin Tag.E8.rank → ℤ} {neg : ℕ → ℕ}
@@ -1460,7 +1423,7 @@ theorem compRaw_of_crK8
   generalize hpsi : treeM8 ADJ Φ c rest 0 0 = psi at h
   generalize he : olen ph psi 12 (Nat.land rest 255) 1 = e at h
   generalize hr : simpN8 POS DEC psi c rest 0 = r at h
-  simp only [Lane.andB_eq_true, Lane.blt_eq_true] at h
+  simp only [Lane.andB_eq_true, blt_eq_true] at h
   obtain ⟨hlt, hg0, hepos, hk⟩ := h
   have h240 : Nat.shiftLeft 1 240 = 2 ^ 240 := by decide
   rw [h240] at hlt
@@ -1490,7 +1453,7 @@ theorem compRaw_of_crK8
     rw [hmem] at hg ⊢
     obtain ⟨hxl, hxΦ⟩ := (hmemΦ x).1 hx
     have ha := (hD.adj g (hbit g hg) x hxl).2 (by rwa [iform_comm])
-    rw [Lane.beq_eq_true, Lane.fld_one_eq_one] at ha
+    rw [beq_eq_true, Lane.fld_one_eq_one] at ha
     exact t3 g hg x ha hxΦ
   obtain ⟨o1, o2, o3, o4⟩ := olen8_spec ph psi 12 (Nat.land rest 255) 1 le_rfl (he ▸ hepos)
   rw [he] at o1 o2 o3 o4
@@ -1504,7 +1467,7 @@ theorem compRaw_of_crK8
       (fun g hg => pos8_iff hvec (hpos g hg))
       (fun g hg d hd => dec8_iff hD hvec hVl hYc hYl hQb hq hmv hpos hdec hg hd)
       hψN hψΦ hclosed hΦsub hg]
-    rw [Lane.andB_eq_true, Lane.beq_eq_true, land_eq_zero_iff]
+    rw [Lane.andB_eq_true, beq_eq_true, land_eq_zero_iff]
     refine and_congr Iff.rfl ⟨fun h x hx => ?_, fun h d hd => ?_⟩
     · have := h x ((hmem x).2 hx)
       rw [Lane.bit_iff] at this
@@ -1546,7 +1509,7 @@ theorem compRaw_of_crK8
       refine ih.tail ⟨(hmem _).2 hab.1, (hmem _).2 hab.2.1, ?_⟩
       have ha := (hD.adj _ (hbit _ hab.2.1) _ (hbit _ hab.1)).1
       apply ha
-      rw [Lane.beq_eq_true, Lane.fld_one_eq_one]
+      rw [beq_eq_true, Lane.fld_one_eq_one]
       exact hab.2.2
   · rw [dE_eq]
     exact hepos

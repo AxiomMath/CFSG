@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecS12K
 public import CFSG.Quasithin.Vol2.Ch11SecS12YF
 public import CFSG.Quasithin.Vol2.Ch11SecSCartan
 public import CFSG.Quasithin.Vol2.Ch11SecSFacts4
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -86,7 +87,7 @@ theorem not_normalizer_xOne_le (hW : SecS.FactShapeWeyl) (hAm : SecS.Obl11_1_2St
   have hSI : QuasithinUnique.IsSylowTwoOf (T ⊓ I₀) I₀ :=
     A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
       le_sup_left (sup_le Subgroup.le_normalizer hTI₀)
-  have hOI : pCoreOf 2 I₀ ≤ T := (pCoreOf_two_le_of_isSylowTwoOf hSI).trans inf_le_left
+  have hOI : pCoreOf 2 I₀ ≤ T := (F53Push.pCoreOf_le_of_sylow hSI).trans inf_le_left
   have hL₂M : LOf L V₂ ≤ Subgroup.normalizer (L : Set G) :=
     ((perfectCore_le _).trans inf_le_left).trans Subgroup.le_normalizer
   have hXM : X ≤ Subgroup.normalizer (L : Set G) := fun x hx =>
@@ -114,7 +115,7 @@ theorem not_normalizer_xOne_le (hW : SecS.FactShapeWeyl) (hAm : SecS.Obl11_1_2St
     intro hb
     rw [hb, Subgroup.card_bot] at hcard₂
     norm_num at hcard₂
-  obtain ⟨q', hq'E, hq'B⟩ := IsConcreteLE.not_le_iff_exists.mp (hweyl _ hE₂le hE₂ne)
+  obtain ⟨q', hq'E, hq'B⟩ := not_le_iff_exists_mem_notMem.mp (hweyl _ hE₂le hE₂ne)
   obtain ⟨q, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥I₀) q'
   have hN2 : ¬ 3 ∣ Nat.card ↥(QuotientGroup.mk' (CFSG.pCore 2 ↥I₀)).ker := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -176,10 +177,10 @@ theorem pRank_pCoreOf_le_two (h128 : ASInputs.AS_A_1_28)
   push Not at hlt
   have hG0 : ∀ P : Subgroup G, P ≠ ⊥ → IsPGroup 2 P →
       CFSG.pRank p ↥(Subgroup.normalizer (P : Set G)) ≤ 2 := fun P hP h2 => by
-    rw [BlueprintB2.pRank_eq_open_pRank]
+    rw [SectionRank.pRank_coe_eq_openPRank]
     exact pRank_le_two_of_isTwoLocal hqtke ⟨P, hP, h2, rfl⟩ hp hp2
-  have h3 := (h128 G p hp hp2 hG0 H (by rw [BlueprintB2.pRank_eq_open_pRank]; exact hlt)).1
-  rw [BlueprintB2.pRank_eq_open_pRank] at h3
+  have h3 := (h128 G p hp hp2 hG0 H (by rw [SectionRank.pRank_coe_eq_openPRank]; exact hlt)).1
+  rw [SectionRank.pRank_coe_eq_openPRank] at h3
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hE2 : IsPGroup 2 ↥E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hE2

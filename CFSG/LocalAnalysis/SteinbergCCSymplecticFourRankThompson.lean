@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bCent
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.GeneratorRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.GeneratorRank
 
 public section
 
@@ -89,14 +91,6 @@ open CFSG.PreuniquenessRankFour.Helpers
 
 theorem omegaOneOf_le {G : Type*} [Group G] (A : Subgroup G) [IsMulCommutative A] :
     omegaOneOf A ≤ A := fun _ hx => hx.1
-
-theorem card_frattini_quotient_eq {X : Type*} [Group X] [Finite X] (hX : IsPGroup 2 X) :
-    Nat.card (X ⧸ frattini X) = 2 ^ Group.rank X := by
-  let : IsMulCommutative (X ⧸ frattini X) := pGroup_frattini_quotient_isMulCommutative 2 hX
-  let : CommGroup (X ⧸ frattini X) := IsMulCommutative.instCommGroup
-  let := pGroup_binary_frattini_quotient_module hX
-  rw [← twoGroup_frattini_finrank_eq_group_rank hX]
-  exact (FiniteField.pow_finrank_eq_natCard 2 (Additive (X ⧸ frattini X))).symm
 
 theorem two_pow_rank_le_card_omegaOneOf {G : Type*} [Group G] [Finite G] (A : Subgroup G)
     [IsMulCommutative A] (hA : IsPGroup 2 A) : 2 ^ Group.rank A ≤ Nat.card (omegaOneOf A) := by
@@ -277,11 +271,6 @@ theorem mul_uElt_ne (g : antiSp K) : g * uElt 0 1 0 0 ≠ uElt 0 0 1 0 * g := by
 
 variable [Finite K]
 
-theorem minorAut_sq_pow_uElt (m : ℕ) (a b c d : K) :
-    ((minorAut K ^ 2) ^ m) (uElt a b c d) =
-      uElt (a ^ 2 ^ m) (b ^ 2 ^ m) (c ^ 2 ^ m) (d ^ 2 ^ m) :=
-  antiSp_ext (by rw [glMat_minorAut_sq_pow, glMat_uElt, uMat_map_pow, glMat_uElt])
-
 theorem minorAut_odd_pow_uElt (m : ℕ) :
     (minorAut K ^ (2 * m + 1)) (uElt 0 0 1 0) = uElt 0 1 0 0 := by
   apply antiSp_ext
@@ -381,7 +370,7 @@ theorem centralizer_map_conj (A : Subgroup (antiSp K)) (hAc : ∀ x ∈ A, ∀ y
     obtain ⟨g, hg, rfl⟩ := hA α fun a ha => by
       have h1 : MulAut.conj a * α = α * MulAut.conj a := hα _ ⟨a, ha, rfl⟩
       apply conj_injective (K := K)
-      rw [conj_apply_eq' α a, ← h1, mul_inv_cancel_right]
+      rw [StandardType.conj_apply_mulAut α a, ← h1, mul_inv_cancel_right]
     exact ⟨g, hg, rfl⟩
   · rintro _ ⟨g, hg, rfl⟩
     rw [Subgroup.mem_centralizer_iff]
@@ -471,7 +460,7 @@ theorem abelian_rank_bound (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
         (centralizer_map_conj _ (fun x hx y hy => radA2_comm hx hy)
           fun α hα => exists_mem_radA2_eq_conj hn1 hK hα)
       exact ⟨hr, fun h => Or.inr (hr' h)⟩
-  · obtain ⟨θ, hθE, hθi⟩ := IsConcreteLE.not_le_iff_exists.mp hEi
+  · obtain ⟨θ, hθE, hθi⟩ := not_le_iff_exists_mem_notMem.mp hEi
     obtain ⟨-, hbound, -⟩ := hθ θ hθE.2 hθi
     have := hcyc
     have h2E := card_le_two_mul_card_inf (inner (antiSp K)) (omegaOneOf A) (fun x hx => hx.2)
@@ -486,7 +475,7 @@ theorem abelian_rank_bound (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
       have hc : θ * MulAut.conj y = MulAut.conj y * θ := setLike_mul_comm hθE.1 hy.1.1
       rw [mem_fixedSubgroup]
       apply conj_injective (K := K)
-      rw [conj_apply_eq', hc, mul_inv_cancel_right]
+      rw [StandardType.conj_apply_mulAut, hc, mul_inv_cancel_right]
     have hE₁el : ∀ y ∈ E₁, y * y = 1 := fun y hy =>
       conj_injective (by rw [map_mul, map_one]; exact hy.1.2)
     have hb := hbound E₁ hE₁fix hE₁el

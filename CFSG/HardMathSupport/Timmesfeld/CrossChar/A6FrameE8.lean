@@ -63,9 +63,9 @@ theorem a6VE8_smul_two : ∀ c : Fin 5,
 theorem a6ChainFrames_E8 : A6ChainFrames Tag.E8 a6chainE8 := by
   intro L _ c
   have h01 : sigmaRootE8 (a6VE8 c) 0 1 = Pi.single (a6chainE8 c.castSucc) 1 := by
-    rw [sigmaRootE8_eq_smul, e8chainRoot13_values.1, a6VE8_smul_zero]
+    rw [sigmaRootE8_eq_smul, CertificateChecks.Batch1952.e8chainRoot13_values_13.1, a6VE8_smul_zero]
   have h12 : sigmaRootE8 (a6VE8 c) 1 2 = Pi.single (a6chainE8 c.succ) 1 := by
-    rw [sigmaRootE8_eq_smul, e8chainRoot13_values.2.1, a6VE8_smul_two]
+    rw [sigmaRootE8_eq_smul, CertificateChecks.Batch1952.e8chainRoot13_values_13.2.1, a6VE8_smul_two]
   have h10 : sigmaRootE8 (a6VE8 c) 1 0 = -Pi.single (a6chainE8 c.castSucc) 1 := by
     rw [← sigmaRootE8_neg, h01]
   have h21 : sigmaRootE8 (a6VE8 c) 2 1 = -Pi.single (a6chainE8 c.succ) 1 := by

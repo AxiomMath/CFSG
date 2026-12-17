@@ -19,7 +19,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallShape
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4RRepBase
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
@@ -33,7 +32,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -50,7 +48,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -58,13 +55,11 @@ public import CFSG.Quasithin.Background.E1Solv
 public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Sporadic.J4.QT2LocCntMainBase
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
-public import Certificates.Certificate2269
 public import Certificates.Data.HSFiveCheck
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
 
 public section
 
@@ -73,11 +68,7 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 section Tits
 
 
-theorem tits_gfree : TitsFacts := titsFacts_holds
-
 end Tits
-
-theorem a10_gfree : A10Facts := a10Facts_holds
 
 section McL
 

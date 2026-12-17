@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofCover
 import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofTools
 import CFSG.RankThree.PartTwo.Sec18.Item186a
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -54,8 +57,8 @@ theorem inf_le_pCoreOf_of_coprime {K J : Subgroup G}
       have hc1 : π ⟨c, hcK⟩ ≠ 1 := by
         intro h1
         rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-          Sec18.mem_pCore_iff_mem_pCoreOf] at h1
-        exact Res6.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hc h1
+          Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h1
+        exact Late.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hc h1
       have hc3 : (π ⟨c, hcK⟩) ^ 3 = 1 := by
         rw [← map_pow]
         have : (⟨c, hcK⟩ : K) ^ 3 = 1 := Subtype.ext (by
@@ -70,7 +73,7 @@ theorem inf_le_pCoreOf_of_coprime {K J : Subgroup G}
   intro x hx
   have hmem : π ⟨x, hx.1⟩ ∈ I.map π := ⟨⟨x, hx.1⟩, Subgroup.mem_subgroupOf.mpr hx.2, rfl⟩
   rw [hIm, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
-  exact (Sec18.mem_pCore_iff_mem_pCoreOf _).mp hmem
+  exact (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp hmem
 
 end Res7
 
@@ -86,7 +89,7 @@ theorem step204YKO3_of_comm (h : Step204YKO3Comm) : Step204YKO3 := by
   have hKX : K ≤ X := fun x hx => hX.2 (Subgroup.mem_sup_left hx)
   have hKY : K ≤ Y := Res6.kTwenty_le_yTwenty hset hKX
   have hO3Y : O3 ≤ Y := Res6.inSubgroup_pPrimeCore_le 3 Y
-  have hYO3 : Y ≤ Subgroup.normalizer (O3 : Set G) := Res6.le_normalizer_inSubgroup_pPrimeCore 3 Y
+  have hYO3 : Y ≤ Subgroup.normalizer (O3 : Set G) := Late.le_normalizer_inSubgroup_pPrimeCore 3 Y
   have hYQ : Y ≤ Subgroup.normalizer (Q₂ : Set G) :=
     hYO3.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 O3)
   have hc := Res6.orderOf_c_of_setting204 hset
@@ -105,7 +108,7 @@ theorem step204YKO3_of_comm (h : Step204YKO3Comm) : Step204YKO3 := by
       rw [h2]
       exact (K ⊔ Q₂).mul_mem (Subgroup.mem_sup_left hcK) (Subgroup.mem_sup_right h1)
     have hkn : k ∈ Subgroup.normalizer ((K ⊔ Q₂ : Subgroup G) : Set G) :=
-      Res6.mem_normalizer_sup (Subgroup.le_normalizer hk) (hYQ (hKY hk))
+      mem_normalizer_sup_of_mem (Subgroup.le_normalizer hk) (hYQ (hKY hk))
     have h4 := (Subgroup.mem_normalizer_iff.mp hkn _).mp h3
     rw [SetLike.mem_coe]
     convert h4 using 1

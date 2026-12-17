@@ -52,7 +52,7 @@ theorem agl81TenThirteenAt_of (hKA : KFactThreeFourOne) (hKB : KFactThreeFourTwo
       rw [hσrange] at h
       exact (map_mk_le_centralizer_iff (K := K) hI₀H).mp h
     have hperf : commutator ↥I₀ = ⊤ :=
-      ((CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq I₀).mpr
+      ((isPerfect_iff_commutator_eq I₀).mpr
         ha.perfect).commutator_eq_top
     set ψ : ↥I₀ →* ↥(barM I₀ I₀) :=
       CFSG.HardMathSupport.Cooperstein.Proving.barMHomSub (le_rfl : I₀ ≤ I₀) with hψ

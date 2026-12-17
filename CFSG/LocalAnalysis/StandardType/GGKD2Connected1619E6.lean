@@ -22,7 +22,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -34,7 +33,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -51,8 +49,6 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.ExcResComplete
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.KeyAbstract
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.LiftShell
@@ -211,7 +207,7 @@ theorem noSetupAt_E6_labelAll
     (hlab : LargeEvenInLambda2 lab) (htag : lab.tag = .E6 ∨ lab.tag = .twE6) :
     LargeEvenLabelAll lab (fun R _ I _ => NoSetupAt R I) := by
   have hpair : GGKacExcPair lab 3 :=
-    ⟨Nat.prime_three, by norm_num, ggThree_dvd_two_pow_sub_or_add lab.n, by tauto⟩
+    ⟨Nat.prime_three, by norm_num, StandardType.ltqS1_three_dvd lab.n, by tauto⟩
   have ha : LargeEvenLabelAll lab (fun R _ I _ => RawActionAt R I) := by
     rcases htag with he | he
     · exact e6_rawAction_labelAll_of_producer (Omega := AlgebraicClosure (ZMod 2))

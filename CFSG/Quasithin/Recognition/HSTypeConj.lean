@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.HSTypeSetting
 public import CFSG.Quasithin.EmptyFaithful.S14113bFStar
 import CFSG.GroupTheory.Fitting.MulEquiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,43 +13,13 @@ open CFSG.Open
 
 variable {G : Type*} [Group G]
 
-theorem fitting_map_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.ComponentClassification.Fitting.subgroup A).map e.toMonoidHom =
-      CFSG.ComponentClassification.Fitting.subgroup B :=
-  CFSG.WholeGroup.fittingSubgroup_map_mulEquiv e
-
-theorem generalizedFitting_map_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.ComponentClassification.GeneralizedFitting.subgroup A).map e.toMonoidHom =
-      CFSG.ComponentClassification.GeneralizedFitting.subgroup B := by
-  simp only [CFSG.ComponentClassification.GeneralizedFitting.subgroup.eq_sup]
-  rw [Subgroup.map_sup, fitting_map_equiv e, CFSG.ComponentClassification.Layer.equiv_invariant e]
-
 theorem quasithinGenFitting_map_mulEquiv (σ : G ≃* G) (Y : Subgroup G) :
     quasithinGenFitting (Y.map σ.toMonoidHom) = (quasithinGenFitting Y).map σ.toMonoidHom := by
   rw [CFSG.Quasithin.quasithinGenFitting_eq_map_subtype,
     CFSG.Quasithin.quasithinGenFitting_eq_map_subtype]
   set e := Y.equivMapOfInjective σ.toMonoidHom σ.injective
-  rw [← generalizedFitting_map_equiv e, Subgroup.map_map, Subgroup.map_map]
+  rw [← B5.genFitting_map_equiv e, Subgroup.map_map, Subgroup.map_map]
   congr 1
-
-theorem centralizer_map_mulEquiv (σ : G ≃* G) (z : G) :
-    Subgroup.centralizer ({σ z} : Set G) =
-      (Subgroup.centralizer ({z} : Set G)).map σ.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map]
-  constructor
-  · intro hx
-    refine ⟨σ.symm x, Subgroup.mem_centralizer_singleton_iff.mpr ?_, by simp⟩
-    apply σ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hx]
-  · rintro ⟨y, hy, rfl⟩
-    have := Subgroup.mem_centralizer_singleton_iff.mp hy
-    simpa only [MulEquiv.coe_toMonoidHom] using this.map σ.toMonoidHom
-
-theorem normalizer_map_mulEquiv (σ : G ≃* G) (V : Subgroup G) :
-    Subgroup.normalizer ((V.map σ.toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.normalizer (V : Set G)).map σ.toMonoidHom :=
-  (Subgroup.map_normalizer_eq_of_bijective V σ.bijective).symm
 
 @[expose] noncomputable def mapEquivOfEq (σ : G ≃* G) {Y Y' : Subgroup G}
     (hY : Y' = Y.map σ.toMonoidHom) :
@@ -64,7 +35,7 @@ variable {z : G} {V : Subgroup G}
 
 theorem map_mulEquiv (h : HSSetting z V) (σ : G ≃* G) :
     HSSetting (σ z) (V.map σ.toMonoidHom) := by
-  have hC := centralizer_map_mulEquiv σ z
+  have hC := centralizer_mulEquiv_apply σ z
   have hN := normalizer_map_mulEquiv σ V
   have hQ : quasithinGenFitting (Subgroup.centralizer ({σ z} : Set G)) =
       (quasithinGenFitting (Subgroup.centralizer ({z} : Set G))).map σ.toMonoidHom := by
@@ -144,18 +115,9 @@ end HSSetting
 
 theorem hsQ_conj (z g : G) :
     hsQ (g * z * g⁻¹) = (hsQ z).map (MulAut.conj g).toMonoidHom := by
-  have h1 := centralizer_map_mulEquiv (MulAut.conj g) z
+  have h1 := centralizer_mulEquiv_apply (MulAut.conj g) z
   simp only [MulAut.conj_apply] at h1
   show quasithinGenFitting (Subgroup.centralizer ({g * z * g⁻¹} : Set G)) = _
   rw [h1, quasithinGenFitting_map_mulEquiv]
-
-theorem mem_map_conj_iff {Y : Subgroup G} {g x : G} :
-    x ∈ Y.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ Y := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 end CFSG.Quasithin.HSType

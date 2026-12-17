@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.TwoConjugateL2Trace
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -60,7 +63,7 @@ theorem sl2_eq_top_of_two_root_pairs {F : Type} [Field F] [Finite F]
     (hux : u2 x ∈ M) (huy : u2 y ∈ M) (hlx : l2 (μ * x) ∈ M) (hly : l2 (μ * y) ∈ M) :
     M = ⊤ := by
   classical
-  obtain ⟨f, hf1, hF⟩ := exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hF⟩ := spHomTriv_card F
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinj := mkPSL_injective (F := F)
   obtain ⟨hν0, hν1⟩ := ne_zero_and_ne_one_of_forall_subfield hμ hx hy hxy
@@ -93,7 +96,7 @@ theorem sl2_eq_top_of_two_root_pairs {F : Type} [Field F] [Finite F]
       · rw [one_mul, one_mul, u2_add]
         exact M.mul_mem hux huy
     have h1 := card_sq_dvd_card hx hk hu
-    obtain ⟨m₀, hm₀1, hkc⟩ := exists_card_eq_two_pow (frobFixed F 1)
+    obtain ⟨m₀, hm₀1, hkc⟩ := spHomTriv_card (frobFixed F 1)
     have h2 : 2 ∣ Nat.card (frobFixed F 1) := by
       rw [hkc]
       exact dvd_pow_self 2 (by omega)
@@ -171,7 +174,7 @@ theorem sl2_eq_top_of_two_root_pairs {F : Type} [Field F] [Finite F]
         simp
         exact CharTwo.two_eq_zero
       exact hν' (htr.symm.trans h0)
-    rcases alternatingFive_pow_cases (e h₁) with hk | hk | hk
+    rcases alt_five_orders (e h₁) with hk | hk | hk
     · exfalso
       have h1 : h₁ ^ 2 = 1 := e.injective (by rw [map_pow, hk, map_one])
       have h2 := trace_eq_zero_of_pow_two_eq_one (hpow 2 h1)
@@ -208,7 +211,7 @@ theorem sl2_eq_top_of_two_root_pairs {F : Type} [Field F] [Finite F]
         rw [← hHcard, Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
         simp [Fintype.card_fin]
         decide
-      exact Subgroup.eq_top_of_card_eq M (by rw [h60, card_sl2, hFcard]; norm_num)
+      exact Subgroup.eq_top_of_card_eq M (by rw [h60, card_specialLinearGroup_two, hFcard]; norm_num)
   ·
     exfalso
     have htodd : Odd t :=

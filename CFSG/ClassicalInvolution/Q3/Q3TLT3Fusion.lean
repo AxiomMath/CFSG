@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TLT3Act
 public import CFSG.ClassicalInvolution.Q3.Q3TLTDatum
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution QuaternionGroup
 open scoped commutatorElement
 
 section Group
-
-theorem orderOf_conj_eq {G : Type*} [Group G] (c g : G) : orderOf (c * g * c⁻¹) = orderOf g := by
-  have := (MulAut.conj c).orderOf_eq g
-  rwa [MulAut.conj_apply] at this
 
 theorem eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_four {N : Type*} [Group N] [Finite N] {y h : N}
     (hy : orderOf y = 4) (hh : orderOf h = 4) (hmem : y ∈ Subgroup.zpowers h) :
@@ -51,7 +48,7 @@ theorem tl3_exists_conj_mem_zpowers (hO : OddByQuat R S t) (hS8 : Nat.card S = 8
     (hmem : (QuotientGroup.mk (⟨c * g * c⁻¹, hcg⟩ : R) : R ⧸ oddCore R) ∈
       Subgroup.zpowers (QuotientGroup.mk (⟨h, hO.S_le hh⟩ : R) : R ⧸ oddCore R)) :
     ∃ c' ∈ Subgroup.centralizer ({t} : Set G), c' * g * c'⁻¹ ∈ Subgroup.zpowers h := by
-  have hyo : orderOf (c * g * c⁻¹) = 4 := (orderOf_conj_eq c g).trans hog
+  have hyo : orderOf (c * g * c⁻¹) = 4 := (Monster.GMS.orderOf_conj_aux c g).trans hog
   have hP2 : IsPGroup 2 (Subgroup.zpowers (c * g * c⁻¹)) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hyo]; norm_num)
   have hPR : Subgroup.zpowers (c * g * c⁻¹) ≤ R := Subgroup.zpowers_le.mpr hcg
@@ -232,7 +229,7 @@ theorem TightDatum.threeAct_iff_fusion (d : TightDatum R S t)
       have hcs : c * (s : G) * c⁻¹ ∈ R := d.conj_mem hc hsR
       have hact := d.act_mk hc hsR hcs
       rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_four
-        ((orderOf_conj_eq c (s : G)).trans hs) hs' hmem with h0 | h0
+        ((Monster.GMS.orderOf_conj_aux c (s : G)).trans hs) hs' hmem with h0 | h0
       · left
         show d.act ⟨c, hc⟩ (QuotientGroup.mk ⟨(s : G), hsR⟩) = QuotientGroup.mk ⟨(s' : G), hs'R⟩
         rw [hact]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Cfg
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Sec42
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_complement_E8 {A : Subgroup S} (hA : IsElemAbelian 2 A) (hA8 : Na
       obtain ⟨y, hy, f, hf, hyf⟩ := hz'
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       have hyf' : x ^ n * f = z := hyf
-      rcases zpow_eq_one_or_self x (hsq x hxA) n with h1 | h1
+      rcases zpow_parity x (hsq x hxA) n with h1 | h1
       · rw [h1, one_mul] at hyf'
         exact hzF (hyf' ▸ hf)
       · rw [h1] at hyf'
@@ -114,25 +115,6 @@ theorem card_finset_le_of_forall_mem (H : Subgroup S) (T : Finset S) (hT : ∀ t
   have h4 : Nat.card H = (H : Set S).ncard := Nat.card_coe_set_eq (H : Set S)
   omega
 
-theorem eq_one_or_of_card_two {H : Subgroup S} (h : Nat.card H = 2) {z : S} (hz : z ∈ H)
-    (hz1 : z ≠ 1) : ∀ x ∈ H, x = 1 ∨ x = z := by
-  classical
-  intro x hx
-  by_contra hcon
-  push Not at hcon
-  have hcard := card_finset_le_of_forall_mem H {1, z, x} (by
-    intro t ht
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-    rcases ht with rfl | rfl | rfl
-    · exact H.one_mem
-    · exact hz
-    · exact hx)
-  have h3 : ({1, z, x} : Finset S).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair (Ne.symm hcon.2)]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨hz1.symm, hcon.1.symm⟩
-  omega
-
 omit [Finite S] in
 theorem commutes_of_cover {A F : Subgroup S} {z : S} (hzz : z * z = 1)
     (hcover : ∀ x ∈ A, x ∈ F ∨ x * z ∈ F) {y : S} (hyF : ∀ f ∈ F, y * f = f * y)
@@ -169,7 +151,7 @@ theorem cfg2_of_AE (hS : IsPGroup 2 S) {A E : Subgroup S} (hA : IsElemAbelian 2 
       exact Subgroup.mem_bot.mpr (hcon x hx)
     rw [this, Subgroup.card_bot] at hAE2
     omega
-  have hZ := eq_one_or_of_card_two hAE2 hzAE hz1
+  have hZ := OddStandard.Harada75.eq_one_or_eq_of_card_two hAE2 hzAE hz1
   obtain ⟨F, hFA, hF4, hzF, hcover⟩ := exists_complement_E8 hA hA8 hzAE.1 hz1
   have hzz : z * z = 1 := hAsq z hzAE.1
   have hAE_mem : ∀ x : S, x ∈ A → x ∈ E → x = 1 ∨ x = z := fun x hxA hxE => hZ x ⟨hxA, hxE⟩

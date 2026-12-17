@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Goldschmidt.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,7 +17,7 @@ theorem topFor_of_coreFor (Y : Type) [Group Y] [Finite Y]
   have hAbar : A.map (QuotientGroup.mk' (goldschmidtOddCore Y)) ≤ Sbar := by
     rw [hSbar]
     exact Subgroup.map_mono hAS
-  obtain ⟨h1, h2, h3⟩ := h Sbar _ hAbar (isMulCommutative_map hAab _) hclbar
+  obtain ⟨h1, h2, h3⟩ := h Sbar _ hAbar (isMulCommutative_map_conjSub hAab _) hclbar
     (normalClosure_map_eq_top htop _ (QuotientGroup.mk'_surjective _))
     (goldschmidtOddCore_quotient_eq_bot Y)
   refine ⟨h1, ?_, h3⟩

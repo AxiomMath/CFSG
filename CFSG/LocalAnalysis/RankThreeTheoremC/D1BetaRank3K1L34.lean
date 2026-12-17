@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.D1BetaRank3K1Out
 import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryComplements
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34OuterDefs
 public import Certificates.Data.L34OuterData
+import Certificates.Kernel.L34Outer.Glue
 
 public section
 
@@ -76,7 +77,7 @@ theorem card_le_nine_of_isElemAbelian_R
     (E : Subgroup ↥R) (hE : IsElemAbelian 3 E) :
     Nat.card E ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have facts := CFSG.AGLEmbeddingD2.l34_outer_check
+  have facts := CertificateChecks.KernelL34Outer.outerFacts_l34
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_openIsElemAbelian hE)
   have hdvd : 3 ^ k ∣ 241920 := card_R ▸ hk ▸ Subgroup.card_subgroup_dvd_card E
   have hk3 : k ≤ 3 := by

@@ -1,9 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlSteinEnc
-public import CFSG.Sporadic.Co2Smith.GlU62SteinCheck
 public import CFSG.Sporadic.Co2Smith.GlDataRoot
 public import CFSG.LieType.Steinberg.Presentation
+import Certificates.Kernel.Co2Smith.Stein
 
 public section
 
@@ -14,10 +14,10 @@ open CFSG.LieType.Universal CFSG.LieType.Universal.Unitary CFSG.LieType.CurtisTi
   Native
 
 theorem su6D_steinbergPresentation : su6D.SteinbergPresentation.{0, 0} := by
-  obtain ⟨ζ, hζ⟩ := exists_traceZero_ne_zero natCard_F4
+  obtain ⟨ζ, hζ⟩ := exists_traceZero_ne_zero Quasithin.H13.Ch9.L34N.card_F4_eq
   exact CFSG.LieType.Steinberg.steinbergPresentation_of_extras
-    (isCTGroupDatum natCard_F4 6 (by norm_num) ζ hζ)
-    (steinbergExtras natCard_F4 6 (by norm_num) ζ hζ)
+    (isCTGroupDatum Quasithin.H13.Ch9.L34N.card_F4_eq 6 (by norm_num) ζ hζ)
+    (steinbergExtras Quasithin.H13.Ch9.L34N.card_F4_eq 6 (by norm_num) ζ hζ)
 
 section Graph
 
@@ -252,7 +252,7 @@ theorem glStein_parts :
     (∀ r < 18, ∀ s < 18, stOpp r s = true ∨ stCheck (stGens (stBlock r s)) = true) ∧
       stCheck (stGens [3, 9]) = true ∧ stCheck (stGens [5, 11]) = true ∧
       stCheck (stGens [14, 17]) = true := by
-  have h := glStein_check
+  have h := CertificateChecks.KernelCo2Smith.stein_ok
   simp only [glSteinOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true,
     List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq] at h
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩

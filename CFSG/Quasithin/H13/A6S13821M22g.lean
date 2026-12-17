@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.A6S13821M22e
 public import CFSG.Quasithin.H13.A6S13821M22f
 public import CFSG.Quasithin.H13.A6S13821M22c
 public import CFSG.Quasithin.H13.A6S13821e
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -86,7 +87,7 @@ theorem false_of_hatM22
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup : IsPGroup 2 O)
     have h1 := Subgroup.relIndex_mul_relIndex K₁' (O ⊔ K₁') P' le_sup_right (sup_le hOP hK₁P)
     have h2 : K₁'.relIndex (O ⊔ K₁') ∣ 2 ^ n := by
-      rw [A4.relIndex_sup_eq_of_le_normalizer' (hOP.trans hPN), ← hn]
+      rw [relIndex_sup_of_le_normalizer_ctl (hOP.trans hPN), ← hn]
       exact Subgroup.relIndex_dvd_card (H := K₁') (K := O)
     have h3 : (O ⊔ K₁').relIndex P' ∣ 16 := by
       have e : O ⊔ K₁' = W.comap (QuotientGroup.mk' O) := by

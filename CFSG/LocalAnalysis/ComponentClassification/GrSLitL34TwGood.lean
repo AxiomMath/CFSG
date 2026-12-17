@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwDefs
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GrSLitL34TwDefs
 
 public section
 
@@ -44,69 +46,13 @@ private theorem card_map_of_inj {A B : Type*} [Group A] [Group B] {f : A →* B}
     f.subgroupMap_surjective U⟩).symm
   exact Subtype.ext (hinj a b a.2 b.2 (congrArg Subtype.val hab))
 
-private theorem exists_sylow_subgroupOf {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
-    (N : Subgroup H) [N.Normal] (P : Sylow p H) :
-    ∃ Q : Sylow p N, (Q : Subgroup N) = (P : Subgroup H).subgroupOf N := by
-  let intersection := (P : Subgroup H).subgroupOf N
-  have hintersectionP : IsPGroup p intersection := P.isPGroup.comap_subtype
-  obtain ⟨relative, hrelative⟩ := hintersectionP.exists_le_sylow
-  let mapped := (relative : Subgroup N).map N.subtype
-  have hmappedP : IsPGroup p mapped := relative.isPGroup.map N.subtype
-  obtain ⟨overgroup, hovergroup⟩ := hmappedP.exists_le_sylow
-  obtain ⟨actor, hactor⟩ := MulAction.exists_smul_eq H overgroup P
-  have hconjugateSylow : (overgroup : Subgroup H).map (MulAut.conj actor).toMonoidHom =
-      (P : Subgroup H) := by
-    rw [← hactor, Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
-    rfl
-  let conjugated := mapped.map (MulAut.conj actor).toMonoidHom
-  have hconjugatedSylow : conjugated ≤ (P : Subgroup H) := by
-    rw [← hconjugateSylow]
-    exact Subgroup.map_mono hovergroup
-  have hconjugatedNormal : conjugated ≤ N := by
-    intro element hmem
-    obtain ⟨original, horiginal, rfl⟩ := Subgroup.mem_map.mp hmem
-    obtain ⟨relativeElement, _, rfl⟩ := Subgroup.mem_map.mp horiginal
-    exact (inferInstance : N.Normal).conj_mem relativeElement relativeElement.property actor
-  have hle : conjugated ≤ (P : Subgroup H) ⊓ N := le_inf hconjugatedSylow hconjugatedNormal
-  have hcardConjugated : Nat.card conjugated = Nat.card (relative : Subgroup N) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj actor).injective,
-      Subgroup.card_map_of_injective N.subtype_injective]
-  have hcardIntersection : Nat.card ↥((P : Subgroup H) ⊓ N) = Nat.card intersection := by
-    rw [← Subgroup.subgroupOf_map_subtype, Subgroup.card_map_of_injective N.subtype_injective]
-  have hcardGe : Nat.card (relative : Subgroup N) ≤ Nat.card intersection := by
-    have hdvd := Subgroup.card_dvd_of_le hle
-    rw [hcardConjugated, hcardIntersection] at hdvd
-    exact Nat.le_of_dvd Nat.card_pos hdvd
-  exact ⟨relative, (Subgroup.eq_of_le_of_card_ge hrelative hcardGe).symm⟩
-
-private theorem mul_e (x y : WrE) : (x * y).e = xor x.e y.e := by
-  rw [WrE.mul_def]; split <;> rfl
-
-private theorem mem_wrR_iff {x : WrE} : x ∈ wrR ↔ x.a ∈ R ∧ x.b ∈ R := Iff.rfl
-
-private theorem mem_ssS_iff {x : WrE} : x ∈ ssS ↔ x.e = false ∧ x.a ∈ S ∧ x.b ∈ S := Iff.rfl
-
-private theorem conj_mem_ssS {c x : WrE} (hc : c ∈ wrR)
-    (hx : x ∈ ssS) : c * x * c⁻¹ ∈ ssS := by
-  rcases c with ⟨ca, cb, ce⟩
-  rcases x with ⟨xa, xb, xe⟩
-  obtain ⟨hxe, hxa, hxb⟩ := mem_ssS_iff.mp hx
-  obtain ⟨hca, hcb⟩ := mem_wrR_iff.mp hc
-  simp only at hxe hxa hxb hca hcb
-  subst hxe
-  cases ce
-  · show (⟨ca * xa * ca⁻¹, cb * xb * cb⁻¹, false⟩ : WrE) ∈ ssS
-    exact mem_ssS_iff.mpr ⟨rfl, conj_mem_S hca hxa, conj_mem_S hcb hxb⟩
-  · show (⟨cb * xb * cb⁻¹, ca * xa * ca⁻¹, false⟩ : WrE) ∈ ssS
-    exact mem_ssS_iff.mpr ⟨rfl, conj_mem_S hcb hxb, conj_mem_S hca hxa⟩
-
 private theorem card_ssS_eq_sq : Nat.card ssS = Nat.card S ^ 2 := by
   let e : ssS ≃ S × S :=
-    { toFun := fun x => (⟨x.1.a, (mem_ssS_iff.mp x.2).2.1⟩, ⟨x.1.b, (mem_ssS_iff.mp x.2).2.2⟩)
-      invFun := fun p => ⟨⟨p.1.1, p.2.1, false⟩, mem_ssS_iff.mpr ⟨rfl, p.1.2, p.2.2⟩⟩
+    { toFun := fun x => (⟨x.1.a, (mem_ssS.mp x.2).2.1⟩, ⟨x.1.b, (mem_ssS.mp x.2).2.2⟩)
+      invFun := fun p => ⟨⟨p.1.1, p.2.1, false⟩, mem_ssS.mpr ⟨rfl, p.1.2, p.2.2⟩⟩
       left_inv := by
         rintro ⟨⟨xa, xb, xe⟩, hx⟩
-        have hxe : xe = false := (mem_ssS_iff.mp hx).1
+        have hxe : xe = false := (mem_ssS.mp hx).1
         subst hxe
         rfl
       right_inv := fun p => rfl }
@@ -134,25 +80,13 @@ private theorem normal_comap_ssS (hρ : TwModel M K t ρ) :
     rw [map_mul, map_mul, map_inv]
     exact conj_mem_ssS (hρ.mem_wrR g) hn⟩
 
-omit [Finite G] in
-private theorem ssS_le_range (hρ : TwModel M K t ρ) : ssS ≤ ρ.range := by
-  rintro ⟨xa, xb, xe⟩ hx
-  obtain ⟨hxe, hxa, hxb⟩ := mem_ssS_iff.mp hx
-  simp only at hxe hxa hxb
-  subst hxe
-  obtain ⟨m, -, hm⟩ := hρ.K_surj xa hxa
-  obtain ⟨m', -, hm'⟩ := hρ.Kt_surj xb hxb
-  refine MonoidHom.mem_range.mpr ⟨m * m', ?_⟩
-  rw [map_mul, hm, hm']
-  simp [WrE.mul_def]
-
 private theorem card_ss_eq (hρ : TwModel M K t ρ)
     (hsyl : ∃ P : Sylow 2 ↥M, (P : Subgroup ↥M) = T.subgroupOf M)
     (hinj : ∀ a b : ↥M, a ∈ T.subgroupOf M → b ∈ T.subgroupOf M → ρ a = ρ b → a = b) :
     Nat.card ↥(imgT T M ρ ⊓ ssS) = 2 ^ 12 := by
   obtain ⟨P, hP⟩ := hsyl
   have : (ssS.comap ρ).Normal := normal_comap_ssS hρ
-  obtain ⟨Q, hQ⟩ := exists_sylow_subgroupOf (ssS.comap ρ) P
+  obtain ⟨Q, hQ⟩ := exists_sylow_subgroupOf_eq (ssS.comap ρ) P
   have hrange : (ρ.comp (ssS.comap ρ).subtype).range = ssS := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype, Subgroup.map_comap_eq]
     exact inf_eq_right.mpr (ssS_le_range hρ)

@@ -24,11 +24,11 @@ theorem Ctx.Vt_le_QB_conj (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) (hn : 
   set R := Rt M (LB M Q B) t with hRdef
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hC : Ctx M Q Z (conjSubgroup m B) := hc.conj_of_mem hm
-  have hCV : conjSubgroup m B ≤ V := sec39_conjB_le_Vt hm htm
+  have hCV : conjSubgroup m B ≤ V := aux_le_Vt hm htm
   have hVr : ∀ r ∈ R, V ≤ QB (conjSubgroup r B) := by
     intro r hr
     have hnr : conjSubgroup r V = V :=
-      conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr)
     calc V = conjSubgroup r V := hnr.symm
       _ ≤ conjSubgroup r (QB B) := Subgroup.map_mono hV
       _ = QB (conjSubgroup r B) := (QB_conj r B).symm

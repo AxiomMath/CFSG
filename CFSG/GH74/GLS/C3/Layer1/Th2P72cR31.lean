@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR29
 import CFSG.GH74.GLS.C3.Layer1.Th2HYGrp
 import CFSG.GH74.GLS.IVK.Proofs2.GHInvSym
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -65,7 +67,7 @@ theorem Z7_core (Eb Pb : Subgroup (Perm (Fin 7))) (hE4 : Nat.card ↥Eb = 4)
   have hEn : Eb ≤ normalizer (Pb : Set (Perm (Fin 7))) := fun e he =>
     Subgroup.centralizer_le_normalizer (Pb : Set (Perm (Fin 7)))
       (Subgroup.mem_centralizer_iff.2 (fun p hp => hcomm p hp e he))
-  have hprod := Th2.HY.card_sup_mul_card_inf_of_le_normalizer hEn
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hEn
   rw [hE4, hPcard] at hprod
   have hinf_le : Eb ⊓ Pb ≤ zpowers z₀ := by
     intro x hx
@@ -119,7 +121,7 @@ theorem Z7_core (Eb Pb : Subgroup (Perm (Fin 7))) (hE4 : Nat.card ↥Eb = 4)
   have hfcen : ∀ x ∈ Eb ⊔ Pb, f * x = x * f := by
     intro x hx
     rw [← hsup'] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm
       (fun a ha b hb => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         exact (Commute.zpow_right (show Commute a f from hfc a ha) k).eq) hx
@@ -132,7 +134,7 @@ theorem Z7_core (Eb Pb : Subgroup (Perm (Fin 7))) (hE4 : Nat.card ↥Eb = 4)
       _ = a * (f * b) := by group
       _ = a * (b * f) := by rw [hfb]
       _ = a * b * f := by group
-  obtain ⟨e, he, p, hp, hfep⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨e, he, p, hp, hfep⟩ := exists_mul_of_mem_sup_of_comm
     (fun e he p hp => (hcomm p hp e he).symm) hfR
   have hpe : p = e⁻¹ * f := by rw [hfep]; group
   have hecomm : ∀ q ∈ Pb, e⁻¹ * q = q * e⁻¹ := by
@@ -328,19 +330,6 @@ theorem W7_rep3 : W7 1 (swap 0 1 * swap 2 3 * swap 4 5) (swap 0 1 * swap 3 4) :=
   unfold W7
   decide +kernel
 
-theorem cyc1 : (swap 0 1 : Perm (Fin 7)).cycleType = {2} :=
-  Equiv.Perm.isSwap_iff_cycleType.mp ⟨0, 1, by decide, rfl⟩
-
-theorem cyc2 : (swap 0 1 * swap 2 3 : Perm (Fin 7)).cycleType = {2, 2} :=
-  Equiv.Perm.cycleType_swap_mul_swap_of_nodup (by decide)
-
-theorem cyc3 : (swap 0 1 * swap 2 3 * swap 4 5 : Perm (Fin 7)).cycleType = {2, 2, 2} := by
-  have hd : Equiv.Perm.Disjoint (swap 0 1 * swap 2 3 : Perm (Fin 7)) (swap 4 5) := by
-    intro x
-    fin_cases x <;> decide
-  rw [hd.cycleType_mul, cyc2, Equiv.Perm.isSwap_iff_cycleType.mp (⟨4, 5, by decide, rfl⟩ : (swap 4 5 : Perm (Fin 7)).IsSwap)]
-  rfl
-
 theorem U7_one (σ : Perm (Fin 7)) (hσ2 : σ * σ = 1) (hσ1 : σ ≠ 1) : ∃ c, W7 1 σ c := by
   have hsq : σ ^ 2 = 1 := by rw [sq]; exact hσ2
   have hct := involution_cycleType σ hsq hσ1
@@ -352,9 +341,9 @@ theorem U7_one (σ : Perm (Fin 7)) (hσ2 : σ * σ = 1) (hσ1 : σ ≠ 1) : ∃ 
     rw [hg] at this
     simpa using this
   rcases hct with h | h | h
-  · exact key _ _ (by rw [h]; exact cyc1) W7_rep1
-  · exact key _ _ (by rw [h]; exact cyc2) W7_rep2
-  · exact key _ _ (by rw [h]; exact cyc3) W7_rep3
+  · exact key _ _ (by rw [h]; exact CFSG.ComponentClassification.GrSLit.cycleType_swap_zero_one) W7_rep1
+  · exact key _ _ (by rw [h]; exact s7_sym7_cycleType_two) W7_rep2
+  · exact key _ _ (by rw [h]; exact s7_sym7_cycleType_three) W7_rep3
 
 
 @[expose] def s5Ok (π c : Perm (Fin 5)) : Bool :=
@@ -609,7 +598,7 @@ theorem autU_A7 {X : Type} [Group X] [Finite X] (e : X ≃* alternatingGroup (Fi
       · exact card_centralizer_A7_two_two_two h hsq hne
     have hsolvA : Group.IsSolvable ↥(centralizer ({θ ε} : Set (Perm (Fin 7))) ⊓
         alternatingGroup (Fin 7)) :=
-      CFSG.GH74.GLS.IVK.GHInv.isSolvable_of_card_dvd_two_pow_mul_three_pow (a := 3) (b := 1)
+      HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three (a := 3) (b := 1)
         (by rw [hcard]; norm_num)
     exact Group.isSolvable_of_isSolvable_injective
       (f := (fixedSubgroupEquivA7 e ε).toMonoidHom) (fixedSubgroupEquivA7 e ε).injective

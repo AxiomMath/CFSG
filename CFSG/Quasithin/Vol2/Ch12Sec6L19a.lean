@@ -114,7 +114,7 @@ theorem isPGroup_ker [Finite G] (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) :
   have hqs : Function.Surjective q := QuotientGroup.lift_surjective_of_surjective _ _ hφ _
   have hqmk : ∀ l : ↥L, q (l : ↥L ⧸ N) = φ l := fun l => rfl
   have hqn : q.ker.Normal := MonoidHom.normal_ker q
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq q.ker with hc | htop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq q.ker with hc | htop
   · have hmap := CFSG.RankThree.PerfectCover.map_hopfMultiplier_hopfLift q hqs hc
     have hcard : Nat.card ↥q.ker ∣ 2 := by
       have h1 := Subgroup.card_map_dvd (CFSG.RankThree.PerfectCover.hopfMultiplier

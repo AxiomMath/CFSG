@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2G4LA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,29 +17,9 @@ section SL3
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem sl3_center_eq_bot (hF : Nat.card F = 3) :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F) = ⊥ := by
-  ext A
-  rw [Subgroup.mem_bot, Matrix.SpecialLinearGroup.mem_center_iff]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have hr3 : r ^ 3 = r := by
-      have : Fintype F := Fintype.ofFinite F
-      have h := FiniteField.pow_card r
-      rwa [← Nat.card_eq_fintype_card, hF] at h
-    have h1 : r = 1 := by
-      rw [Fintype.card_fin] at hr
-      rw [← hr3, hr]
-    subst h1
-    apply Subtype.ext
-    rw [← hA]
-    simp
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
-
 noncomputable def sl3EquivPSL3 (hF : Nat.card F = 3) :
     SL(3, F) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) F :=
-  ((QuotientGroup.quotientMulEquivOfEq (sl3_center_eq_bot hF)).trans QuotientGroup.quotientBot).symm
+  ((QuotientGroup.quotientMulEquivOfEq (CFSG.center_sl3_eq_bot hF)).trans QuotientGroup.quotientBot).symm
 
 theorem lieModel_L33_of_equiv_sl3 (hF : Nat.card F = 3) {M : Type} [Group M] (e : M ≃* SL(3, F)) :
     LieModel M .PSL 3 3 1 := by
@@ -45,32 +28,11 @@ theorem lieModel_L33_of_equiv_sl3 (hF : Nat.card F = 3) {M : Type} [Group M] (e 
   exact e.trans ((sl3EquivPSL3 hF).trans
     (Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F))
 
-theorem isSimpleGroup_sl3 (hF : Nat.card F = 3) : IsSimpleGroup SL(3, F) := by
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) F) :=
-    CFSG.BenderSuzuki.External.huppert_II_6_13 3 (by norm_num) (Or.inl (by norm_num))
-      (Or.inl (by norm_num))
-  exact (sl3EquivPSL3 hF).isSimpleGroup
-
 end SL3
 
 section Central
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_central_mul_left {z : G} (hz : z ∈ Subgroup.center G) (a b : G) :
-    ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  calc ⁅z * a, b⁆ = z * (a * b * a⁻¹) * z⁻¹ * b⁻¹ := by rw [commutatorElement_def]; group
-    _ = a * b * a⁻¹ * z * z⁻¹ * b⁻¹ := by rw [← hz' (a * b * a⁻¹)]
-    _ = ⁅a, b⁆ := by rw [commutatorElement_def]; group
-
-theorem commutatorElement_central_mul_right {z : G} (hz : z ∈ Subgroup.center G) (a b : G) :
-    ⁅a, z * b⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  calc ⁅a, z * b⁆ = a * z * (b * a⁻¹ * b⁻¹) * z⁻¹ := by rw [commutatorElement_def]; group
-    _ = z * (a * (b * a⁻¹ * b⁻¹)) * z⁻¹ := by rw [hz' a]; group
-    _ = a * (b * a⁻¹ * b⁻¹) * z * z⁻¹ := by rw [← hz' (a * (b * a⁻¹ * b⁻¹))]
-    _ = ⁅a, b⁆ := by rw [commutatorElement_def]; group
 
 end Central
 
@@ -143,7 +105,7 @@ theorem map_fixSylGen_eq (hT : TwinSProp3 Φ K K' k k' σ) (f : W →* Q)
       have ea : σ a = (σ a * a⁻¹) * a := by group
       have eb : σ b = (σ b * b⁻¹) * b := by group
       rw [ea, eb, commutatorElement_central_mul_left (hz a ha),
-        commutatorElement_central_mul_right (hz b hb)]
+        comm_central_mul_right (hz b hb)]
     calc C = ⁅C, C⁆ := hCperf.symm
       _ = ⁅H.map f, H.map f⁆ := by rw [Subgroup.map_comap_eq_self_of_surjective hf]
       _ = ⁅H, H⁆.map f := (Subgroup.map_commutator H H f).symm

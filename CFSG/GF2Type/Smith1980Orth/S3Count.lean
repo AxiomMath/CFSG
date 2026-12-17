@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1980Orth.S3Types
 public import CFSG.LargeExtraspecial.S14SMKTransLift
 public import CFSG.LargeExtraspecial.FS77Orth
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -34,7 +36,7 @@ theorem clSub_Dl_apply_mem {h : G} (hxM : h * S.z * h⁻¹ ∈ S.M)
   obtain ⟨d, hdΔ, hdQ, rfl⟩ := S.mem_clSub_iff.mp hv
   have hρ : S.ρ m' = S.ρ m := congrArg Subtype.val hm'
   rw [← hρ, S.ρ_cl m' hdQ]
-  have hd' := S14.SMK.conj_mem_Dl S m'.2 hm'c hdΔ
+  have hd' := SmithTypeE.E7.conj_mem_Dl S m'.2 hm'c hdΔ
   exact S.cl_mem_clSub hd' hd'.1
 
 namespace S2Data
@@ -148,18 +150,13 @@ private theorem exists_polar_pair_eq_one {V : Type*} [AddCommGroup V] [Module (Z
   · rw [polar_add_right, polar_comm Q p' x₁, polar_comm Q p' x₂, h₁p', h₂p']
     simp
 
-private theorem lin_apply_inv_apply {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻¹ v) = v := by
-  rw [← mul_apply_eq_comp, mul_inv_cancel]
-  rfl
-
 private theorem mul_comm_of_isTypeA_of_apply_mem {V : Type*} [AddCommGroup V]
     [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
     (hQ : Q.polarBilin.Nondegenerate) {c E : V ≃ₗ[ZMod 2] V} (hc : IsTypeA Q c 2)
     (hE : ∀ v, Q (E v) = Q v) (hEP : ∀ x ∈ commSpace c, E x ∈ commSpace c) :
     E * c = c * E := by
   have hEi : ∀ v, Q (E⁻¹ v) = Q v := fun v => by
-    rw [← hE (E⁻¹ v), lin_apply_inv_apply]
+    rw [← hE (E⁻¹ v), mul_inv_apply]
   have hc' : IsTypeA Q (E * c * E⁻¹) 2 := by
     refine ⟨fun v => ?_, fun h => hc.2.1 ?_, ?_, ?_, ?_⟩
     · rw [mul_apply_eq_comp, mul_apply_eq_comp, hE, hc.1, hEi]
@@ -172,7 +169,7 @@ private theorem mul_comm_of_isTypeA_of_apply_mem {V : Type*} [AddCommGroup V]
     · intro v hv
       rw [CFSG.RankThree.OrthogonalInvolutions.commSpace_conj] at hv
       obtain ⟨w, hw, rfl⟩ := hv
-      rw [LinearEquiv.coe_coe, hE]
+      rw [LinearEquiv.coe_toLinearMap, hE]
       exact hc.2.2.2.2 w hw
   have hspace : commSpace (E * c * E⁻¹) = commSpace c := by
     rw [CFSG.RankThree.OrthogonalInvolutions.commSpace_conj]
@@ -182,11 +179,6 @@ private theorem mul_comm_of_isTypeA_of_apply_mem {V : Type*} [AddCommGroup V]
   have h := OrthoF2.eq_of_commSpace_eq hQ hc' hc hspace
   calc E * c = E * c * E⁻¹ * E := by group
     _ = c * E := by rw [h]
-
-private theorem coord_add_coord (a b a' b' : Vt S D.g D.t) :
-    D.coord (a, b) + D.coord (a', b') = D.coord (a + a', b + b') := by
-  rw [← map_add]
-  rfl
 
 theorem eq_commSpace_of_isUInv {c : S.O} (hc : c ∈ D.Cbar)
     (hcA : IsTypeA D.QV (D.resC ⟨c, hc⟩) 2)
@@ -213,14 +205,14 @@ theorem eq_commSpace_of_isUInv {c : S.O} (hc : c ∈ D.Cbar)
     intro u v hw
     have h1 : D.coord (v, 0) ∈ W := by
       have h := W.add_mem hw (hWt _ hw)
-      rwa [D.t_apply_coord, coord_add_coord, ← add_assoc, OrthoF2.vec_add_self u, zero_add,
-        OrthoF2.vec_add_self v] at h
+      rwa [D.t_apply_coord, coord_add_coord, ← add_assoc, f2_add_self u, zero_add,
+        f2_add_self v] at h
     have h2 : D.coord (0, v) ∈ W := by
       have h := hWk _ h1
       rwa [D.k_apply_coord, add_zero] at h
     have h3 : D.coord (u, 0) ∈ W := by
       have h := W.add_mem hw h2
-      rwa [coord_add_coord, add_zero, OrthoF2.vec_add_self v] at h
+      rwa [coord_add_coord, add_zero, f2_add_self v] at h
     exact ⟨(hY u).mpr h3, (hY v).mpr h1⟩
   have hYP : ∀ u ∈ Y, u ∈ P := fun u hu =>
     ((D.coord_mem_commSpace_Cbar_iff ⟨c, hc⟩ u 0).mp (hWc ((hY u).mp hu))).1
@@ -242,7 +234,7 @@ theorem eq_commSpace_of_isUInv {c : S.O} (hc : c ∈ D.Cbar)
       exact P.add_mem hx (P.smul_mem _ haP)
     have hEp : eichler D.QV (p + q) u₀ p = q := by
       rw [hEx p, hpol p hpP _ haP, zero_smul, add_zero, mul_zero, add_zero, hu₁, one_smul,
-        ← add_assoc, OrthoF2.vec_add_self p, zero_add]
+        ← add_assoc, f2_add_self p, zero_add]
     have hEQ : ∀ v, D.QV (eichler D.QV (p + q) u₀ v) = D.QV v := fun v =>
       TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup
         (CFSG.ClassicalGroups.Orthogonal.eichler_mem_orthogonalGroup D.QV (p + q) u₀) v
@@ -323,23 +315,6 @@ private theorem ncard_singN_odd : Odd D.singN.ncard := by
     · rintro ⟨s, ⟨hs0, hsQ⟩, rfl⟩
       exact ⟨s, hs0, hsQ, rfl⟩
   rwa [e, Set.ncard_image_of_injective _ (Submodule.injective_subtype _)] at h
-
-private theorem coord_mem_orbitMbar_iff {p q : Vt S D.g D.t} :
-    D.coord (p, q) ∈ D.orbitMbar ↔ (q = 0 ∧ p ≠ 0 ∧ D.QV p = 0) ∨ (p = 0 ∧ q ≠ 0 ∧ D.QV q = 0) ∨
-      (p = q ∧ p ≠ 0 ∧ D.QV p = 0) := by
-  rw [D.mem_orbitMbar_iff_coord]
-  constructor
-  · rintro ⟨s, hs0, hsQ, h | h | h⟩
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (D.coord.injective h)
-      exact Or.inl ⟨rfl, hs0, hsQ⟩
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (D.coord.injective h)
-      exact Or.inr (Or.inl ⟨rfl, hs0, hsQ⟩)
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (D.coord.injective h)
-      exact Or.inr (Or.inr ⟨rfl, hs0, hsQ⟩)
-  · rintro (⟨rfl, h1, h2⟩ | ⟨rfl, h1, h2⟩ | ⟨rfl, h1, h2⟩)
-    · exact ⟨p, h1, h2, Or.inl rfl⟩
-    · exact ⟨q, h1, h2, Or.inr (Or.inl rfl)⟩
-    · exact ⟨p, h1, h2, Or.inr (Or.inr rfl)⟩
 
 private theorem odd_ncard_orbitMbar_inter_of_injective {C : Submodule (ZMod 2) S.Qt}
     (φ : Vt S D.g D.t → S.Qt) (hφ : Function.Injective φ) (hC : ∀ x, x ∈ C ↔ ∃ u, x = φ u)
@@ -502,10 +477,10 @@ private theorem kkt_sub_coord (a b : Vt S D.g D.t) :
   refine congrArg D.coord (Prod.ext ?_ ?_)
   · show a + b + b - a = 0
     calc a + b + b - a = b + b := by abel
-      _ = 0 := OrthoF2.vec_add_self b
+      _ = 0 := f2_add_self b
   · show b + (a + b + b) - b = a
     calc b + (a + b + b) - b = a + (b + b) := by abel
-      _ = a := by rw [OrthoF2.vec_add_self, add_zero]
+      _ = a := by rw [f2_add_self, add_zero]
 
 private theorem Cbar_sub_coord {c : S.O} (hc : c ∈ D.Cbar) (a b : Vt S D.g D.t) :
     (c : S.Qt ≃ₗ[ZMod 2] S.Qt) (D.coord (a, b)) - D.coord (a, b) =
@@ -548,7 +523,7 @@ private theorem sub_eq_zero_or_mem_of_isTInv {a : S.O} (ha : D.IsTInv a) {σ : V
     rw [kt_sub_coord, zero_add]
     exact h3
   · left
-    rw [kt_sub_coord, OrthoF2.vec_add_self, h0]
+    rw [kt_sub_coord, f2_add_self, h0]
   · right
     rw [kkt_sub_coord]
     exact h2

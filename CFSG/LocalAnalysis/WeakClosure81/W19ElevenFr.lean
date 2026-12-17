@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.WeakClosure81.W19Conf
 public import CFSG.LocalAnalysis.WeakClosure81.W19Four
 public import CFSG.LocalAnalysis.WeakClosure81.W19KSeries
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,15 +17,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_normalizer_inf_aux {x : G} {P Q : Subgroup G}
-    (hP : x ∈ normalizer (P : Set G)) (hQ : x ∈ normalizer (Q : Set G)) :
-    x ∈ normalizer ((P ⊓ Q : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.1 hP y,
-    Subgroup.mem_normalizer_iff.1 hQ y]
 
 omit [Finite G] in
 private theorem conjSub_inv_eq_conjSubgroup (t : G) (A : Subgroup G) :
@@ -77,7 +69,7 @@ theorem le_inf_sup_T (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g K) :
       (sup_le le_sup_right (sup_le le_sup_left (hQT.trans le_sup_right)))
   have hTN : D.T ≤ normalizer (N : Set G) := le_sup_right.trans hHN
   have hKN : K ≤ normalizer ((K ⊓ N : Subgroup G) : Set G) := fun k hk =>
-    mem_normalizer_inf_aux (Subgroup.le_normalizer hk) (hHN (hc.le_H hk))
+    mem_normalizer_inf_of (Subgroup.le_normalizer hk) (hHN (hc.le_H hk))
   have h2 : ∀ y ∈ K, ∃ k : ℕ, y ^ 2 ^ k ∈ K ⊓ N := by
     intro y hy
     have hyH : y ∈ D.T ⊔ N := hHeq ▸ hc.le_H hy

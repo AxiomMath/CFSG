@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.S3.FourGroup
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryThreeInvolutions
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -159,7 +162,7 @@ theorem singleInv_psl {K : Type} [Field K] (h2 : (2 : K) ≠ 0) :
     (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 K) ?_
   exact SingleInv.of_central_cube (QuotientGroup.mk' (center SL(3, K))) (QuotientGroup.mk'_surjective _)
     (fun z hz => by rwa [QuotientGroup.ker_mk'] at hz)
-    (fun z hz => CFSG.GH74.GLS.LU.center_pow_three z (by rwa [QuotientGroup.ker_mk'] at hz))
+    (fun z hz => center_pow_three z (by rwa [QuotientGroup.ker_mk'] at hz))
     (singleInv_sl3 h2)
 
 theorem singleInv_psu {K : Type} [Field K] {p f : ℕ}
@@ -184,7 +187,7 @@ theorem b_L3_class : B_L3_class := by
     rcases ht with rfl | rfl
     · obtain ⟨-, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psl_data hmod
       exact SingleInv.of_mulEquiv e.symm
-        (singleInv_psl (Ring.two_ne_zero (ringChar_ne_two_of_card_pow hp hp2 hF)))
+        (singleInv_psl (Ring.two_ne_zero (ringChar_ne_two_of_card hp hp2 hF)))
     · obtain ⟨-, hf, F, _, _, hF, ⟨e⟩⟩ := lieModel_psu_data hmod
       have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f F :=
         ⟨hp, hf, by rw [hF, ← pow_mul, mul_comm]⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Case4Sym
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Norm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,31 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
   CFSG.LocalAnalysis.WeakClosure81
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16c1610_comm_of_isElemAbelianOfRank {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : ∀ a b : X, a * b = b * a := by
-  obtain ⟨e⟩ := h
-  intro a b
-  exact e.injective (by rw [map_mul, map_mul, mul_comm])
-
-private theorem s16c1610_false_of_isQuasisimple_of_comm {X : Type*} [Group X]
-    (hcomm : ∀ a b : X, a * b = b * a) (h : CFSG.Open.IsQuasisimple X) : False := by
-  have hcenter : Subgroup.center X = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact hcomm y x
-  have hbot : commutator X = ⊥ := (commutator_eq_bot_iff_center_eq_top X).mpr hcenter
-  have hperf : commutator X = ⊤ := h.1
-  have htopbot : (⊤ : Subgroup X) = ⊥ := hperf ▸ hbot
-  have : Subsingleton X := by
-    rw [Subgroup.eq_bot_iff_forall] at htopbot
-    exact ⟨fun a b => (htopbot a trivial).trans (htopbot b trivial).symm⟩
-  have : Subsingleton (X ⧸ Subgroup.center X) := Quotient.instSubsingletonQuotient _
-  have hnt : Nontrivial (X ⧸ Subgroup.center X) := h.2.toNontrivial
-  obtain ⟨a, b, hab⟩ := hnt.exists_pair_ne
-  exact hab (Subsingleton.elim a b)
 
 private theorem s16c1610_rk_commSub_eq_six_of_conc4133 {W : Type} [CommGroup W] [Finite W]
     {A L : Subgroup (MulAut W)} {t : MulAut W}
@@ -85,7 +61,7 @@ theorem s16c1610_lBar_normal_of_case4_two (D : Data G) {V₀ V L : Subgroup G}
     have h := A38.card_eq_of_isElemAbelianOfRank (q := 3) (n := 2) (by norm_num) h4.1
     simpa using h
   have hcommL : ∀ a b : ↥(lBar V₀ V hV L), a * b = b * a :=
-    s16c1610_comm_of_isElemAbelianOfRank h4.1
+    s16e_comm_of_elem h4.1
   have hrkW : rk (Vtil V₀ V hV) = 6 := (s16c1610_case4_two_card D hV h4).1
   have hrk6 : rk ↥(commSub ⊤ (lBar V₀ V hV L)) = 6 := by
     rcases hthird with h133 | ⟨K, hKmem, g, hgA, hKg, hLK, htens⟩ |
@@ -184,18 +160,6 @@ private theorem s16c1610_ker_restrictAutHom {X : Type*} [Group X]
     show ((s16c1610_restrictAut (l : MulAut X) Y (h l hlL)) y : X) = ((1 : MulAut ↥Y) y : X)
     rw [s16c1610_coe_restrictAut, MulAut.one_apply]
     exact hlY y y.2
-
-private theorem s16c1610_map_inf {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Injective f) (H K : Subgroup X) :
-    (H ⊓ K).map f = H.map f ⊓ K.map f := by
-  apply le_antisymm (Subgroup.map_inf_le H K f)
-  intro x hx
-  obtain ⟨hxH, hxK⟩ := hx
-  obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hxH
-  obtain ⟨z, hz, hzx⟩ := Subgroup.mem_map.mp hxK
-  have hyz : y = z := hf (hyx.trans hzx.symm)
-  subst hyz
-  exact Subgroup.mem_map.mpr ⟨y, ⟨hy, hz⟩, hyx⟩
 
 private theorem s16c1610_zpowers_subgroupOf {W : Type} [Group W] (L : Subgroup W) (x : ↥L) :
     (Subgroup.zpowers (x : W)).subgroupOf L = Subgroup.zpowers x := by
@@ -480,7 +444,7 @@ theorem s16c1610_exists_normal_three_of_symSum_two {W : Type} [CommGroup W] [Fin
             _ = (a : MulAut W) w := by rw [hy w hw]
       rw [show ((a • Z : ↥Xs) : Subgroup W)
           = (Z : Subgroup W).map (a : MulAut W).toMonoidHom from rfl, hPS,
-        ← hLbconj, ← s16c1610_map_inf (MulAut.conj (a : MulAut W)).toMonoidHom
+        ← hLbconj, ← ggStB_map_inf (MulAut.conj (a : MulAut W)).toMonoidHom
           (MulAut.conj (a : MulAut W)).injective]
     have hKi_card : ∀ Y : ↥Xs, Nat.card ↥(Ki Y) = 3 := by
       intro Y
@@ -687,7 +651,7 @@ theorem s16c1610_out10_of_case4_two_three (D : Data G) (hin : In10 D) {V₀ V L 
     (h4 : Case168_4At D V₀ V hV L 3 2) : Out10 D V₀ V hV := by
   have h125 : Hyp125 D V₀ V := hc.setting.hyp16.hyp125
   obtain ⟨hrk6, h5, h7⟩ := s16c1610_case4_two_card D hV h4
-  have hd : dParam 3 = 2 := s16c1610_dParam_three
+  have hd : dParam 3 = 2 := s16n9b_dParam_three
   have hLM : lBar V₀ V hV L ≤ Mbar D.M V₀ V hV := by
     unfold lBar Mbar
     exact barSub_mono V₀ V hV hc.setting.hyp151.le

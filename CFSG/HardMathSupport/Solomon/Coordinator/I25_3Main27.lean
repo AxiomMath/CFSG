@@ -37,6 +37,6 @@ theorem i253_any_of_isSL3Eps {X : Type} [Group X] [Finite X] (hq : CFSG.Open.IsQ
     · have : ModThree true (p ^ f) := hmod
       simp only [ModThree, Bool.cond_true] at this
       omega
-  exact isSLThreeEpsAny_of_mulEquiv e.symm (isSLThreeEpsAny_slPi hK hmod h2)
+  exact Lemma512Ns.isSLThreeEpsAny_congr e.symm (isSLThreeEpsAny_slPi hK hmod h2)
 
 end CFSG.HardMathSupport.Solomon.Coordinator

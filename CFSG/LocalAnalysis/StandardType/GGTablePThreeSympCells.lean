@@ -4,32 +4,14 @@ public import CFSG.LocalAnalysis.StandardType.GGTablePThreeSympDefs
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGSporKLamOrders
 import CFSG.RankThree.PartOne.S12K.OrdRigidL
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly
-
-private theorem one_le_of_card_eq_two_pow {K : Type} [Field K] [Finite K] {n : ℕ}
-    (h : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  by_contra hn
-  have hn0 : n = 0 := by omega
-  subst hn0
-  have h2 : 2 ≤ Nat.card K := Finite.one_lt_card
-  rw [h] at h2
-  norm_num at h2
-
-private theorem one_le_n_of_lambda2 {lab : LargeEvenLabel} (h : LargeEvenInLambda2 lab) :
-    1 ≤ lab.n := by
-  have h' := h
-  simp only [LargeEvenInLambda2] at h'
-  exact h'.1
-
-private theorem two_pow_dvd_360_le {k : ℕ} (h : 2 ^ k ∣ 360) : k ≤ 3 := by
-  by_contra hk
-  have h4 : 2 ^ 4 ∣ 2 ^ k := pow_dvd_pow 2 (by omega)
-  exact absurd (h4.trans h) (by decide)
 
 private theorem sympCell_label {X : Type} [Group X] {J : Subgroup X} {P : LargeEvenMarkProp J}
     (hJ : LargeEvenMarking J P) :
@@ -50,31 +32,19 @@ private theorem one_le_n_of_ggHasLabel_A {N : Type} [Group N] {r n : ℕ}
   obtain ⟨K, hK, hKfin, hKcard, -⟩ := h
   have := hK
   have := hKfin
-  exact one_le_of_card_eq_two_pow hKcard
+  exact one_le_of_card_field hKcard
 
 private theorem one_le_n_of_ggHasLabel_C {N : Type} [Group N] {r n : ℕ}
     (h : GGHasLabel (⟨.C, r, n⟩ : LargeEvenLabel) N) : 1 ≤ n := by
   obtain ⟨K, hK, hKfin, hKcard, -⟩ := h
   have := hK
   have := hKfin
-  exact one_le_of_card_eq_two_pow hKcard
-
-private theorem two_le_of_three_dvd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n)
-    (h : 3 ∣ 2 ^ n - 1) : 2 ≤ n := by
-  by_contra hlt
-  have hn1 : n = 1 := by omega
-  subst hn1
-  norm_num at h
+  exact one_le_of_card_field hKcard
 
 private theorem lambda2_A_of {a n : ℕ} (ha : 2 ≤ a) (hn : 1 ≤ n) (h3 : 3 ∣ 2 ^ n - 1) :
     LargeEvenInLambda2 (⟨.A, a - 1, n⟩ : LargeEvenLabel) := by
   simp only [LargeEvenInLambda2]
   exact ⟨hn, by omega, fun _ => two_le_of_three_dvd_two_pow_sub_one hn h3⟩
-
-private theorem lambda2_twA_of {a : ℕ} (ha : 4 ≤ a) :
-    LargeEvenInLambda2 (⟨.twA, a - 1, 1⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  exact ⟨le_rfl, by omega, fun h => by omega⟩
 
 private theorem lambda2_C_of {s n : ℕ} (hs : 2 ≤ s) (hn : 1 ≤ n)
     (hne : ¬ (s = 2 ∧ n = 1)) : LargeEvenInLambda2 (⟨.C, s, n⟩ : LargeEvenLabel) := by
@@ -110,7 +80,7 @@ private theorem labOrd_ne_360_of_g2 {lab : LargeEvenLabel} (hlab : LargeEvenInLa
       have h := h360 ▸ hpow
       simpa only [hl] using h
     have hdvd' : 2 ^ (n * 6) ∣ 360 := by simpa only [pow_mul] using hdvd
-    have := two_pow_dvd_360_le hdvd'
+    have := lred3_le_three_of_two_pow_dvd hdvd'
     omega
   · have ht' : t = .G2der := by simpa using ht
     subst ht'
@@ -156,7 +126,7 @@ private theorem labOrd_ne_360_of_a2 {lab : LargeEvenLabel} (hlab : LargeEvenInLa
       have h := h360 ▸ hpow
       simpa only [hl] using h
     have hdvd' : 2 ^ (n * 3) ∣ 360 := by simpa only [pow_mul] using hdvd
-    have := two_pow_dvd_360_le hdvd'
+    have := lred3_le_three_of_two_pow_dvd hdvd'
     omega
   · subst ht
     subst hrank'
@@ -175,7 +145,7 @@ private theorem labOrd_ne_360_of_a2 {lab : LargeEvenLabel} (hlab : LargeEvenInLa
       have h := h360 ▸ hpow
       simpa only [hl] using h
     have hdvd' : 2 ^ (n * 3) ∣ 360 := by simpa only [pow_mul] using hdvd
-    have := two_pow_dvd_360_le hdvd'
+    have := lred3_le_three_of_two_pow_dvd hdvd'
     omega
 
 private theorem labOrd_ne_360_of_triD4 {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
@@ -183,7 +153,7 @@ private theorem labOrd_ne_360_of_triD4 {lab : LargeEvenLabel} (hlab : LargeEvenI
   obtain ⟨t, l, n⟩ := lab
   have ht : t = .triD4 := by simpa using h
   subst ht
-  have hn : 1 ≤ n := one_le_n_of_lambda2 hlab
+  have hn : 1 ≤ n := tabcNPos hlab
   have hl : CFSG.EvenSmallLie.CatalogOrders.lieExp
       (markTag (⟨.triD4, l, n⟩ : LargeEvenLabel))
       (markRank (⟨.triD4, l, n⟩ : LargeEvenLabel)) = 12 := by
@@ -200,7 +170,7 @@ private theorem labOrd_ne_360_of_triD4 {lab : LargeEvenLabel} (hlab : LargeEvenI
     have h := h360 ▸ hpow
     simpa only [hl] using h
   have hdvd' : 2 ^ (n * 12) ∣ 360 := by simpa only [pow_mul] using hdvd
-  have := two_pow_dvd_360_le hdvd'
+  have := lred3_le_three_of_two_pow_dvd hdvd'
   omega
 
 private theorem labOrd_ne_360_of_D4 {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
@@ -211,7 +181,7 @@ private theorem labOrd_ne_360_of_D4 {lab : LargeEvenLabel} (hlab : LargeEvenInLa
   have hl' : l = 4 := by simpa using hl
   subst ht'
   subst hl'
-  have hn : 1 ≤ n := one_le_n_of_lambda2 hlab
+  have hn : 1 ≤ n := tabcNPos hlab
   have htagD : markTag (⟨.D, 4, n⟩ : LargeEvenLabel) = .POmegaPlus := by simp [markTag]
   have hrankD : markRank (⟨.D, 4, n⟩ : LargeEvenLabel) = 4 := by simp [markRank]
   have hl : CFSG.EvenSmallLie.CatalogOrders.lieExp
@@ -234,7 +204,7 @@ private theorem labOrd_ne_360_of_D4 {lab : LargeEvenLabel} (hlab : LargeEvenInLa
     have h := h360 ▸ hpow
     simpa only [hl] using h
   have hdvd' : 2 ^ (n * 12) ∣ 360 := by simpa only [pow_mul] using hdvd
-  have := two_pow_dvd_360_le hdvd'
+  have := lred3_le_three_of_two_pow_dvd hdvd'
   omega
 
 private theorem labOrd_ne_360_of_A1 {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
@@ -266,7 +236,7 @@ private theorem labOrd_ne_360_of_A1 {lab : LargeEvenLabel} (hlab : LargeEvenInLa
   have hdvd : 2 ^ n ∣ 360 := by
     have h := h360 ▸ hpow
     simpa only [hl, pow_one] using h
-  have hle : n ≤ 3 := two_pow_dvd_360_le hdvd
+  have hle : n ≤ 3 := lred3_le_three_of_two_pow_dvd hdvd
   rcases (by omega : n = 2 ∨ n = 3) with rfl | rfl
   · have hval : SporadicShape.labOrd (⟨.A, 1, 2⟩ : LargeEvenLabel) = 60 := by
       rw [hform]; norm_num

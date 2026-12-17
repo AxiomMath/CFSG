@@ -55,8 +55,8 @@ theorem res1340_commutator_deltaZero_le {A : Subgroup G} {LB : Subgroup G → Su
     have hS : V ⊓ Subgroup.centralizer {v} ∈
         invariantPiSubgroups (Subgroup.centralizer {v}) (A ⊔ Q) (piCompl 3) :=
       ⟨inf_le_right, isPiSubgroup_piCompl_of_le hV.2.1 inf_le_left,
-        sup_le (le_normalizer_inf hV.2.2 hAv)
-          (le_normalizer_inf (hQK.trans hKV) (hQv.2.trans Subgroup.le_normalizer))⟩
+        sup_le (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hV.2.2 hAv)
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hQK.trans hKV) (hQv.2.trans Subgroup.le_normalizer))⟩
     have hmem := h444 v hvA hv1 Q hQv _ hS
     have hle : ⁅Q, V ⊓ Subgroup.centralizer {v}⁆ ≤ V := by
       refine (Subgroup.commutator_mono le_rfl inf_le_left).trans ?_
@@ -94,7 +94,7 @@ theorem res1340_mem_scriptQ_of_commutator_eq {A : Subgroup G} {c : G} {L : Subgr
       (fun W hW => delta_mem_scriptQ hA h146 hW) hZ hXZ)
   have hXΦ : X ≤ Subgroup.normalizer (Φ : Set G) := fun x hx =>
     CFSG.RankThree.GF2n.mem_normalizer_inSubgroup_frattini (hXZ hx)
-  have hXH : X ≤ Subgroup.normalizer (H : Set G) := Sec14.le_normalizer_sup hXΔ hXΦ
+  have hXH : X ≤ Subgroup.normalizer (H : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hXΔ hXΦ
   have hZZ : ⁅Z, Z⁆ ≤ Φ := by
     rw [Subgroup.commutator_le]
     intro a ha b hb

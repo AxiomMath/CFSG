@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCaseTwoLift
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma21
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36O
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -23,7 +24,7 @@ open CFSG Subgroup Equiv
       (∀ g ∈ normalizer (Sol78.signalizerCompletion E E : Set X),
         g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g)) →
       (∀ (x : X) (hx : x ∈ normalizer (Sol78.signalizerCompletion E E : Set X)), x * x = 1 →
-        (ρ ⟨x, hHN hx⟩).support.card = 4 →
+        (ρ ⟨x, hHN hx⟩).supportFinset.card = 4 →
           centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
       (∀ g : X, g * t * g⁻¹ ∈ normalizer (Sol78.signalizerCompletion E E : Set X) →
         g ∈ normalizer (Sol78.signalizerCompletion E E : Set X)) →
@@ -48,14 +49,14 @@ theorem signalizerCaseTwoFinishInput_of_w (h33 : Sol78.BalanceLemmaInput)
     rw [h, orderOf_one] at htord
     omega
   have htH : t ∈ H := CaseTwo.mem_of_conj_mem_of_sylow htord hfus hSyl
-  have ht4 : (ρ ⟨t, hHN htH⟩).support.card = 4 :=
+  have ht4 : (ρ ⟨t, hHN htH⟩).supportFinset.card = 4 :=
     S.card_support_t_of_add_four hT13 hML hSch hMH hMpc (hHN htH) hJM hρ
   have hHtop : H ≠ ⊤ := S.normalizer_completion_ne_top h33 hWne
   have hCt : ∀ c ∈ centralizer ({t} : Set X), c ∈ H := fun c hc => hfus c (by
     rw [show c * t * c⁻¹ = t by rw [mem_centralizer_singleton_iff.mp hc]; group]
     exact htH)
   have hfixt : ∃! ω : X ⧸ H, t • ω = ω := by
-    refine CaseTwo.existsUnique_fixed htH fun g hg => ?_
+    refine existsUnique_fixed htH fun g hg => ?_
     have h1 := hfus g⁻¹ (by rwa [inv_inv])
     simpa using H.inv_mem h1
   have hprod : ∀ z₁ z₂ : X, IsConj t z₁ → IsConj t z₂ → z₁ ≠ z₂ → Commute z₁ z₂ →
@@ -107,7 +108,7 @@ theorem signalizerCaseTwoFinishInput_of_w (h33 : Sol78.BalanceLemmaInput)
         exact hρ.mem_of_conj_mem_of_centralizer_le (by omega) hMH hHN hk htH ht2 ht4 hfus hw2
           hCw hc
     rw [hzz]
-    exact CaseTwo.existsUnique_fixed_conj a (CaseTwo.existsUnique_fixed hwH hw)
+    exact CaseTwo.existsUnique_fixed_conj a (existsUnique_fixed hwH hw)
   have hO : Open.standardComponentOddCore X = ⊥ := by
     unfold Open.standardComponentOddCore
     refine sSup_eq_bot.mpr fun N hN => ?_
@@ -123,7 +124,7 @@ theorem signalizerCaseTwoFinishInput_of_w (h33 : Sol78.BalanceLemmaInput)
   have h21 := Asc76X.asc76Lemma21 X H t hO hHtop htH htord hfixt hprod
   obtain ⟨-, -, -, -, -, -, hse, -⟩ := h21
   have hL : normalClosure ({t} : Set X) = ⊤ := by
-    rw [← Asc76X.involutionPointHull_eq_normalClosure]
+    rw [← ShultStronglyClosedTI.minimalLocalFailure_hull_eq_normalClosure]
     exact ProperTwoGeneratedCore.Assembly.involutionPointHull_eq_top ht1
   have hcomm : ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ with
@@ -144,7 +145,7 @@ theorem signalizerCaseTwoFinishInput_of_w (h33 : Sol78.BalanceLemmaInput)
     rw [← map_inv, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hc.symm
-  rw [hρy, Perm.card_support_conj, ht4] at hy8
+  rw [hρy, Perm.card_supportFinset_conj, ht4] at hy8
   omega
 
 end CFSG.ComponentClassification.SolMax

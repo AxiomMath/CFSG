@@ -44,11 +44,11 @@ theorem l29M12NoConj_proved : L29M12NoConj := by
     have h4 := hU.2
     rw [this, Subgroup.card_bot] at h4
     omega
-  have hx2' : x * x = 1 := four_sq_eq_one hU hxU
+  have hx2' : x * x = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU hxU
   have hx2 : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx2') hx1
   obtain ⟨u, huU, hux⟩ := exists_mem_not_zpowers hU hxU
   have hu1 : u ≠ 1 := fun h => hux (h ▸ one_mem _)
-  have hu2' : u * u = 1 := four_sq_eq_one hU huU
+  have hu2' : u * u = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU huU
   have hu2 : orderOf u = 2 := orderOf_eq_prime (by rw [pow_two]; exact hu2') hu1
   have huN : u ∈ centralizer ({x} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]

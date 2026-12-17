@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KHupGeFive
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Row159
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairStrong3Lift
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.HardMathSupport.Malle.OvergroupTransport.Transport
 
 public section
 

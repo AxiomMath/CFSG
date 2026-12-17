@@ -2,22 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111Config
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1BlockPushUp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.TwoRest3A6
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_mem_sup_of {H K : Subgroup G} {b : G}
-    (hH : ∀ x ∈ H, b * x * b⁻¹ ∈ H ⊔ K) (hK : ∀ x ∈ K, b * x * b⁻¹ ∈ H ⊔ K) :
-    ∀ x ∈ H ⊔ K, b * x * b⁻¹ ∈ H ⊔ K := by
-  intro x hx
-  have h : H ⊔ K ≤ (H ⊔ K).comap (MulAut.conj b).toMonoidHom :=
-    sup_le (fun y hy => Subgroup.mem_comap.mpr (by simpa using hH y hy))
-      (fun y hy => Subgroup.mem_comap.mpr (by simpa using hK y hy))
-  simpa using Subgroup.mem_comap.mp (h hx)
 
 theorem le_normalizer_sup {B H K : Subgroup G} (hBH : B ≤ Subgroup.normalizer (H : Set G))
     (hBK : ∀ b ∈ B, ∀ x ∈ K, b * x * b⁻¹ ∈ H ⊔ K) :

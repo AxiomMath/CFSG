@@ -7,28 +7,42 @@ public import CFSG.CGT.Timmesfeld75.OddCenter
 public import CFSG.LocalAnalysis.WeakClosure81.W19EightAbs
 public import CFSG.RankThree.PartOne.U5K.Perfect
 public import CFSG.CGT.Timmesfeld75.CentralQuotient
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.LocalAnalysis.WeakClosure81.TenFive
 public import CFSG.LocalAnalysis.WeakClosure81.Twelve
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure38Facts
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Basic
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Offenders
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Foundations.Catalog
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -75,7 +89,7 @@ private theorem w85g_bar_ker_isPGroup {G : Type} [Group G] [Finite G] {K : Subgr
   rw [w85g_bar_ker_eq_pCore hφ]
   exact CFSG.LieType.BorelTits.pCore_isPGroup (r := 2) (G := ↥K)
 
-private theorem w85g_bar_restrict {G : Type} [Group G] [Finite G] {K : Subgroup G} {X : Type}
+public theorem w85g_bar_restrict {G : Type} [Group G] [Finite G] {K : Subgroup G} {X : Type}
     [Group X] {φ : ↥K →* X} (hφ : IsBarMap K (pCoreOf 2 K) φ) :
     ∃ ψ : ↥((commutator X).comap φ) →* ↥(commutator X), Function.Surjective ψ ∧
       (∀ n, (ψ n : X) = φ n) ∧ IsPGroup 2 ψ.ker := by
@@ -291,19 +305,13 @@ theorem not_isPGroup_range_conjRep {G : Type} [Group G] [Finite G] {K I : Subgro
   have : Nontrivial ↥(commutator X) := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
   exact (Group.IsPerfect.not_isNilpotent ↥(commutator X)) hYp.isNilpotent
 
-theorem exists_bar_restriction {G : Type} [Group G] [Finite G] {K : Subgroup G} {X : Type}
-    [Group X] {φ : ↥K →* X} (hφ : IsBarMap K (pCoreOf 2 K) φ) :
-    ∃ ψ : ↥((commutator X).comap φ) →* ↥(commutator X), Function.Surjective ψ ∧
-      (∀ n, (ψ n : X) = φ n) ∧ IsPGroup 2 ψ.ker :=
-  w85g_bar_restrict hφ
-
 theorem exists_sigma_of_bar {M Y : Type} [Group M] [Group Y] (ψ : M →* Y)
     (hψ : Function.Surjective ψ) (hker : IsPGroup 2 ψ.ker) {F : Type} [AddCommGroup F]
     [Module (ZMod 2) F] [Finite F] (σM : M →* LGL 2 F) (hirr : IsChiefFactor σM ⊤ ⊥) :
     ∃ σ : Y →* LGL 2 F, (∀ m, σ (ψ m) = σM m) ∧ IsChiefFactor σ ⊤ ⊥ := by
   classical
   obtain ⟨hlt, hW1, hW2, hmin⟩ := hirr
-  obtain ⟨hle, x, hx, hxn⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hlt
+  obtain ⟨hle, x, hx, hxn⟩ := lt_iff_le_and_exists_mem_notMem.mp hlt
   have : Nontrivial F := ⟨x, 0, fun h => hxn (by rw [h]; exact Submodule.zero_mem _)⟩
   have hle_ker : ψ.ker ≤ σM.ker := by
     have hirr' : ∀ U : Submodule (ZMod 2) F,
@@ -476,9 +484,9 @@ theorem sigma_ne_one_of_not_mem_center {X : Type} [Group X]
       (Subgroup.mem_sup_of_normal_right (s := Nsub) (t := Subgroup.center X)).mp hb_sup
     have hcomm : ⁅a, b⁆ = ⁅n1, n2⁆ := by
       rw [← h1, ← h2, Subgroup.mem_center_iff.mp hz1 n1,
-        CFSG.RankThree.PartOne.U5K.commutatorElement_mul_central_left hz1 n1 (n2 * z2),
+        commutatorElement_central_mul_left hz1 n1 (n2 * z2),
         Subgroup.mem_center_iff.mp hz2 n2,
-        CFSG.RankThree.PartOne.U5K.commutatorElement_mul_central_right hz2 n1 n2]
+        comm_central_mul_right hz2 n1 n2]
     rw [hcomm]
     exact Subgroup.commutator_le_self Nsub (Subgroup.commutator_mem_commutator hn1 hn2)
   have hzmem : (z : X) ∈ Nsub := hcomm_le z.2
@@ -499,7 +507,7 @@ theorem exists_irreducible_section_of_bar {G : Type} [Group G] [Finite G] {K I :
   have : Fact (IsElemAbelian 2 I) := ⟨hI⟩
   have : Nontrivial (X ⧸ Subgroup.center X) := hS.toNontrivial
   obtain ⟨hvX, hYperf, hYne⟩ := bar_commutator_facts hφ hperf inferInstance hv
-  obtain ⟨ψ, hψs, hψφ, hψker⟩ := exists_bar_restriction hφ
+  obtain ⟨ψ, hψs, hψφ, hψker⟩ := w85g_bar_restrict hφ
   let ρ : ↥((commutator X).comap φ) →* LGL 2 (Additive ↥I) :=
     (CFSG.Goldschmidt.G2.conjRep hK).comp ((commutator X).comap φ).subtype
   obtain ⟨W₁, W₂, hcf, hnc⟩ := exists_noncentral_chief_factor ρ

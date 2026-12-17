@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8H1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -35,7 +39,7 @@ theorem mem_sup_centralizer_conjugate (h37 : QuasithinUnique.Vol2Native.A37ForSQ
         Subgroup.centralizer (L : Set G))) : Set G) :=
     mem_sup_centralizer_fsuUL h37 h38 hyp h1011 h1012 h1027 h484 h3210 h3 hne hz'
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _
-    (le_normalizer_of_comm hXc hV1X inf_le_left)] at h1
+    (le_normalizer_of_le_of_abelian hXc hV1X inf_le_left)] at h1
   obtain ⟨v, hv, c, hc, hvc⟩ := h1
   have hvc' : v * c = t * z * t⁻¹ := hvc
   have e : z = (t⁻¹ * v * t) * (t⁻¹ * c * t) := by
@@ -44,7 +48,7 @@ theorem mem_sup_centralizer_conjugate (h37 : QuasithinUnique.Vol2Native.A37ForSQ
     group
   rw [e]
   refine Subgroup.mul_mem_sup ?_ (Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
-  · rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht), SecA.mem_conjugate_iff]
+  · rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht), ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e2 : t * (t⁻¹ * v * t) * t⁻¹ = v := by group
     rw [e2]
     exact hv
@@ -52,7 +56,7 @@ theorem mem_sup_centralizer_conjugate (h37 : QuasithinUnique.Vol2Native.A37ForSQ
     rwa [inv_inv] at h2
   · rw [Subgroup.mem_centralizer_iff]
     intro m hm
-    have hm' : t * m * t⁻¹ ∈ L := SecA.mem_conjugate_iff.mp hm
+    have hm' : t * m * t⁻¹ ∈ L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hm
     have hc' := Subgroup.mem_centralizer_iff.mp hc.2 _ hm'
     calc m * (t⁻¹ * c * t) = t⁻¹ * ((t * m * t⁻¹) * c) * t := by group
       _ = t⁻¹ * (c * (t * m * t⁻¹)) * t := by rw [hc']
@@ -84,14 +88,14 @@ theorem le_sup_centralizer_fsuL0 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat
         Subgroup.centralizer (L : Set G))) : Set G) :=
     mem_sup_centralizer_fsuUL h37 h38 hyp h1011 h1012 h1027 h484 h3210 h3 hne hz
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _
-    (le_normalizer_of_comm hXc (hV1V.trans hVX) inf_le_left)] at h1
+    (le_normalizer_of_le_of_abelian hXc (hV1V.trans hVX) inf_le_left)] at h1
   obtain ⟨v1, hv1, c1, hc1, hvc1⟩ := h1
   have h2 : c1 ∈ (↑(⁅fsuVM T L I, CFSG.conjugate L t⁆ ⊔
       (omegaOneCenterOf (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) ⊓
         Subgroup.centralizer (CFSG.conjugate L t : Set G))) : Set G) :=
     mem_sup_centralizer_conjugate h37 h38 hyp h1011 h1012 h1027 h484 h3210 h3 hne ht hc1.1
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _
-    (le_normalizer_of_comm hXc (hV2V.trans hVX) inf_le_left)] at h2
+    (le_normalizer_of_le_of_abelian hXc (hV2V.trans hVX) inf_le_left)] at h2
   obtain ⟨v2, hv2, c2, hc2, hvc2⟩ := h2
   have hvc1' : v1 * c1 = z := hvc1
   have hvc2' : v2 * c2 = c1 := hvc2

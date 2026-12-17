@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item413AutU3
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryHeisenberg
 public import CFSG.GH74.GLS.LU.Local.L3Cover
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -14,13 +17,6 @@ open CFSG CFSG.Open Subgroup
 open CFSG.RankThree.PartTwo.KFacts CFSG.RankThree.PartTwo.Sec4 CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut)
-
-theorem od_three_ne_zero_of_charP {K : Type} [Field K] {r : ℕ} [CharP K r] (hr : r.Prime)
-    (hr3 : r ≠ 3) : (3 : K) ≠ 0 := by
-  intro h
-  have h' : ((3 : ℕ) : K) = 0 := by exact_mod_cast h
-  have := (CharP.cast_eq_zero_iff K r 3).1 h'
-  exact hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1 this)
 
 theorem od_cube_mul_eq {G : Type*} [Group G] (a φ a₁ a₂ : G) (h1 : φ * a = a₁ * φ)
     (h2 : φ * a₁ = a₂ * φ) : (a * φ) ^ 3 = a * a₁ * a₂ * φ ^ 3 := by
@@ -84,7 +80,7 @@ theorem uniThree_two_false {p f : ℕ} {K : Type} [Field K] [Finite K] [Fact p.P
   have hsolv : Group.IsSolvable L := by
     have h72 : Nat.card L ∣ 72 := by
       rw [Nat.card_congr e.toEquiv, hc]
-    exact CFSG.SignalizerFunctorTheorem.McBride.UnitaryHeisenberg.isSolvable_of_card_dvd_seventy_two
+    exact AGLEmbedding.ToralReduce.isSolvable_of_card_dvd_seventyTwo
       h72
   obtain ⟨a, b, hab⟩ := hnab
   exact hab ((IsSimpleGroup.comm_iff_isSolvable (G := L)).2 hsolv a b)

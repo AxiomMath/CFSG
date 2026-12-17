@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.ExcOuter
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.LayerMore
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.PsuGoodAux.Descent
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -47,7 +49,7 @@ theorem noL34_of_commutator_solvable {P : Type} [Group P] [Finite P] (ψ : MulAu
   have : Group.IsSolvable ↥A :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hAS)
   have : Group.IsPerfect ↥A := Subgroup.isPerfect_iff.mpr hperf
-  have : Nontrivial ↥A := (Subgroup.nontrivial_iff_ne_bot A).mpr (glaPComponent_ne_bot hA)
+  have : Nontrivial ↥A := (Subgroup.nontrivial_iff_ne_bot A).mpr (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA)
   exact Group.IsPerfect.not_isSolvable ↥A inferInstance
 
 section Field
@@ -85,7 +87,7 @@ theorem noL34Layer_fieldAut_psu (h : UnitaryFieldData 2 f K) (hn : 3 ≤ n) {σ 
     have hcard72 := card_primeFormP_three_two h₀ hq2
     have : Group.IsSolvable (primeFormP h₀ ((1 : GL (Fin 3) (fixSubfield σ)) :
         Matrix (Fin 3) (Fin 3) (fixSubfield σ))) :=
-      CFSG.SignalizerFunctorTheorem.McBride.UnitaryHeisenberg.isSolvable_of_card_dvd_seventy_two
+      AGLEmbedding.ToralReduce.isSolvable_of_card_dvd_seventyTwo
         (by rw [hcard72])
     have : Group.IsSolvable ↥j.range :=
       Group.isSolvable_of_isSolvable_injective (f := eJ.symm.toMonoidHom) eJ.symm.injective

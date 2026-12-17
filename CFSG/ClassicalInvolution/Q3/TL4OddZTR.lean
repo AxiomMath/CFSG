@@ -21,7 +21,7 @@ theorem xMem_mul_of_mem_omegaNbr (h : TypeRFam r Ω) {K J : Subgroup G}
   have ctu : t * u = u * t := Q3CL.T8.mul_comm_of_mem_omegaNbr h.hyp ht hJK hu
   obtain ⟨hJΩ, -, T, hT, hTJ, hTN⟩ := hJK
   refine ⟨hJΩ, h.tight J hJΩ u hu (Subgroup.mem_centralizer_singleton_iff.mpr ?_),
-    T, Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hJΩ hT hTJ, fun x hx => ?_⟩
+    T, Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hJΩ hT hTJ, fun x hx => ?_⟩
   · calc t * u * u = u * t * u := by rw [ctu]
       _ = u * (t * u) := by group
   · have hxt : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.mp

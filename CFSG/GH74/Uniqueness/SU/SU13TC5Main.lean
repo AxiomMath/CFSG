@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU13TC5Q
 public import CFSG.GH74.Uniqueness.SU.SU13TC5Gen
 public import CFSG.Walter.W67.W2Cor32A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -22,7 +24,7 @@ theorem not_odd_orderOf_mul_z (hz : orderOf z = 2)
   intro ⟨k, hk⟩
   have hz1 : z ≠ 1 := by
     intro h; rw [h, orderOf_one] at hz; exact absurd hz (by norm_num)
-  have hz2 : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have hz2 : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have ha' : z * a * z⁻¹ ∈ Asub E9 hWc := z_conj_A f E9 hWc a ha
   have hsq : (a * z) * (a * z) = a * (z * a * z⁻¹) := by
     calc (a * z) * (a * z) = a * (z * a * z⁻¹) * (z * z) := by group
@@ -74,7 +76,7 @@ theorem Q_inf_cent_z (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s
         _ = z * (g * n * g⁻¹) := by group
     · exact Odd.of_dvd_nat (odd_card_oc X) (Subgroup.card_dvd_of_le inf_le_left)
   · intro x hx
-    exact mem_inf.mpr ⟨hAQ (mem_sup_left hx),
+    exact mem_inf.mpr ⟨hAQ (Subgroup.mem_sup_left hx),
       mem_centralizer_singleton_iff.mpr (E9.Es_comm x (E9.Es_ge hx))⟩
 
 theorem card_Q (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s₁} : Set G))) = 3 ^ 5)
@@ -117,7 +119,7 @@ theorem card_Q (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s₁} :
       have hAodd : Odd (Nat.card (Asub E9 hWc)) := by rw [A_card f E9 hWc hz hW5]; decide
       have hAQ : Asub E9 hWc ≤ oc X :=
         le_oc_of_normal_odd le_normalizer (fun g hg a ha => (mem_normalizer_iff.mp hg a).mp ha) hAodd
-      refine mem_inf.mpr ⟨hAQ (mem_sup_left hxE), mem_centralizer_iff.mpr fun y hy => ?_⟩
+      refine mem_inf.mpr ⟨hAQ (Subgroup.mem_sup_left hxE), mem_centralizer_iff.mpr fun y hy => ?_⟩
       obtain ⟨k, rfl⟩ := hx
       have hcy : Commute y e.s₂ := by
         rcases kfour_mem hz e hy with rfl | rfl | rfl | rfl
@@ -126,7 +128,7 @@ theorem card_Q (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s₁} :
         · exact e.s₂_comm.symm
         · exact Commute.one_left _
       exact (hcy.zpow_right k).eq
-  have htz2 : orderOf (e.t * z) = 2 := orderOf_mul_eq_two_of_commute e.t_ord hz e.t_comm e.t_ne
+  have htz2 : orderOf (e.t * z) = 2 := orderOf_mul_of_commute e.t_ord hz e.t_comm e.t_ne
   have htzz : e.t * z ≠ z := by
     intro h
     apply ht1
@@ -144,7 +146,7 @@ theorem card_Q (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s₁} :
 
 theorem card_A_sup_V (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s₁} : Set G))) = 3 ^ 5) :
     Nat.card (Asub E9 hWc ⊔ Vsub z e.s₁ hWc : Subgroup G) = 3 ^ 7 := by
-  have h := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes
     (V_le_normalizer_A f E9 hWc hz hW5)
   rw [A_inf_V f E9 hWc, A_card f E9 hWc hz hW5, V_card hz f hWc hW5, Z_card f E9 hWc hz hW5] at h
   have h2 : Nat.card (Asub E9 hWc ⊔ Vsub z e.s₁ hWc : Subgroup G) * 9 = 3 ^ 7 * 9 := by
@@ -163,7 +165,7 @@ theorem S3_ne_seven (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s�
     rw [← hSeq]
     refine sup_le (fun x hx => ?_) (fun v hv => ?_)
     · exact mem_centralizer_singleton_iff.mpr
-        (A_comm f E9 hWc x hx e.s₁ (mem_sup_left E9.s₁_mem))
+        (A_comm f E9 hWc x hx e.s₁ (Subgroup.mem_sup_left E9.s₁_mem))
     · exact mem_centralizer_singleton_iff.mpr (zpowers_comm_V hWc e.s₁ (mem_zpowers e.s₁) v hv).symm
   let P : Subgroup G :=
     { carrier := {x | x ∈ E9.E ∧ ∀ s ∈ S₃, x * s = s * x}

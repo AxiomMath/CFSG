@@ -159,7 +159,7 @@ theorem letterOK_localWord
 theorem matW_restrictW
     {H : Array W} {g : J} (hH : LetterOK H (mat g)) :
     matW 253 253 (restrictW gramInvW H) = mL * mat g * mRᵀ := by
-  obtain ⟨hRs, hRw⟩ := rootForm_facts
+  obtain ⟨hRs, hRw⟩ := CFSG.Sporadic.Fi24.rootForm_facts'
   have hFw := matrixFacts.F_wf
   have hFs := matrixFacts.F_size
   have hSw := RowsWF.of_canonRows baseFacts.S_canon
@@ -182,7 +182,7 @@ theorem restrict_mul_mQ
   have hX := matW_restrictW (letterOK_localWord hi)
   have hXw : RowsWF (restrictW gramInvW (wordW (genLetterW sgW sgiW) localWords[i]!)) :=
     RowsWF.mulW (RowsWF.mulW (RowsWF.of_canonRows baseFacts.S_canon)
-      (RowsWF.mulW rootForm_facts.2 matrixFacts.F_wf))
+      (RowsWF.mulW CFSG.Sporadic.Fi24.rootForm_facts'.2 matrixFacts.F_wf))
       (RowsWF.mulW (letterOK_localWord hi).wf (RowsWF.transposeW (by norm_num) _ _))
   have e := congrArg (matW 253 253) (eq_of_eqRows h).2
   rw [matW_mulW (m := 253) (by norm_num) hXw (RowsWF.of_canonRows localFacts.Q_canon)
